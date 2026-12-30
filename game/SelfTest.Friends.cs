@@ -88,6 +88,19 @@ public partial class SelfTest
         Check("the match goes on behind the menu, and it has no key that would end it for all", await Soon(() => battle.Now.Tick > menu + 20) && Find<PauseScreen>(main).Any() && FindButton(main, "Restart match") == null && FindButton(main, "Load") == null);
         Check("with friends the own save stays: the key says it and is not red", Find<PauseScreen>(main).Single().Ends is { Says: "Saved by itself", Red: false }, $"{Find<PauseScreen>(main).Single().Ends}");
         Shoot("friends-menu");
+        // The page to save shows old matches too, and none of them may take him away from here.
+        Saves.Shelf.Save(new SaveHead { Kind = SaveKind.Named, Name = "Old one", Match = "old", Map = "Storm Coast", Mode = nameof(MatchMode.Bases), Tick = 500, Players = [new(0, "egypt"), new(1, "russia", "Hard")] }, [], [], []);
+        await Click(FindButton(main, "Save")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Soon(() => Find<SavesScreen>(main).Any());
+        await Frames(6);
+        SavesScreen page = Find<SavesScreen>(main).Single();
+        Button row = Find<Button>(page).First(b => b.ToggleMode && b.IsVisibleInTree());
+        await Click(row.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(row.GetGlobalRect().GetCenter(), MouseButton.Left, twice: true);
+        await Frames(20);
+        Check("no save can be loaded in the middle of a match with friends", FindButton(main, "Load") == null && main.BattleTogether == battle && host.Stage == Phase.Playing && !main.Loads);
+        await Tap(Key.Escape);
+        await Frames(4);
         await Tap(Key.Escape);
         await Frames(3);
 
@@ -104,6 +117,11 @@ public partial class SelfTest
         Check("when he leaves a computer takes his army", await Soon(() => battle.Match.IsLed(his) && panel.Shown is { Icon: "gear" }));
         Shoot("friends-computer");
         Check("and his row says it to whoever points there", await Soon(() => Enumerable.Range(0, 60).Any(n => panel.TipAt(new Vector2(60, n * 10)) is { } row && row.Tip.Text == host.PersonOf(his)!.Name), 20));
+        await Soon(() => panel.Shown == null, 20);
+        host.PretendReunion(new Reunion(new IPEndPoint(IPAddress.Loopback, 9), his, 2));
+        Check("after a long break a card leads back to the friends", await Soon(() => panel.Shown is { Icon: "check" } shown && shown.Player == his && panel.WayBack is { } way && panel.TipAt(way.GetCenter()) != null, 4));
+        Shoot("friends-reunion");
+        Check("and it goes when they are away again", await Soon(() => panel.WayBack == null, 15));
         friend.QueueFree();
         await Soon(() => battle.Now.Tick > 11 * Tide.TicksPerSecond, 30); // before that he would get the few turns from the start
         friend = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), sami, version: Main.Version));

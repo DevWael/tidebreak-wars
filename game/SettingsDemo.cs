@@ -91,7 +91,7 @@ public sealed partial class Demo : Control
         }
         else if (Is(Habit.LowView) && !Settings.Has(Habit.LowView)) (file, at) = ("above", new Vector3(480, 270, 540));
         string path = $"res://assets/menu/{file}.webp";
-        if (_picture.Texture?.ResourcePath != path) _picture.Texture = GD.Load<Texture2D>(ResourceLoader.Exists(path) ? path : "res://assets/menu/home.webp");
+        if (_picture.Texture?.ResourcePath != path) _picture.Texture = Handed.Picture(ResourceLoader.Exists(path) ? file : "home");
         _picture.Size = Size;
         Vector2 whole = _picture.Texture!.GetSize(), part = new(at.Z * Size.X / Size.Y, at.Z);
         part *= Math.Min(1, Math.Min(whole.X / part.X, whole.Y / part.Y) * 0.999f);
@@ -194,7 +194,7 @@ public sealed partial class Demo : Control
                 for (int n = 0; n < 3; n++) DrawCircle(new Vector2(game.End.X - 14 - n * 18, game.Position.Y + bar / 2), 5, new Color(n == 0 ? "d96a55" : "8fa3ae"), true, -1, true);
                 game = new Rect2(game.Position + new Vector2(0, bar), game.Size - new Vector2(0, bar));
             }
-            DrawTextureRectRegion(GD.Load<Texture2D>("res://assets/menu/home.webp"), game, new Rect2(0, 0, 1920, 1920 * game.Size.Y / game.Size.X));
+            DrawTextureRectRegion(Handed.Picture("home"), game, new Rect2(0, 0, 1920, 1920 * game.Size.Y / game.Size.X));
             DrawRect(game, Kit.Chosen, false, 2);
         }
 

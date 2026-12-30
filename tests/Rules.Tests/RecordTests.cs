@@ -60,6 +60,26 @@ public abstract class RecordFolder : IDisposable
 
 public class RecordFileTests(ITestOutputHelper output) : RecordFolder
 {
+    [Theory, InlineData("cut"), InlineData("empty"), InlineData("zeros"), InlineData("letters"), InlineData("huge")]
+    public void What_is_damaged_comes_back_from_the_second_file(string how)
+    {
+        var book = new RecordBook(File);
+        for (int n = 1; n <= 12; n++) book.Add(Played.One(n));
+        byte[] whole = System.IO.File.ReadAllBytes(File);
+        if (how == "huge") using (var stream = System.IO.File.OpenWrite(File)) stream.SetLength((128 << 20) + 1);
+        else System.IO.File.WriteAllBytes(File, how switch { "cut" => whole[..(whole.Length / 3)], "empty" => [], "zeros" => new byte[whole.Length], _ => [.. whole.Select((b, n) => n % 50 == 7 ? (byte)(b ^ 0x15) : b)] });
+        for (int start = 0; start < 2; start++)
+        {
+            var next = new RecordBook(File);
+            Assert.Equal(Enumerable.Range(1, 12).Select(n => (ulong)n), Seeds(next));
+            Assert.Equal("", next.Trouble); // nothing is lost, so there is nothing to tell
+        }
+        // Whoever deletes his record wants both gone.
+        Assert.True(new RecordBook(File).Delete());
+        Assert.Empty(new RecordBook(File).Matches);
+        Assert.False(System.IO.File.Exists(Path.Combine(Folder, "record-copy.jsonl")));
+    }
+
     [Fact]
     public void A_match_comes_back_as_it_was()
     {

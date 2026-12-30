@@ -1,0 +1,12 @@
+v_north-korea_select0 | Présente | [two barks, Présente higher, both cut clean] Présente ! À l'écoute ! | -
+v_north-korea_select1 | bougé | [lips hardly open, rigid pride on bougé] Je n'ai pas bougé. | -
+v_north-korea_select2 | absolu | [close hiss, sharp on absolu] Secret absolu. Parlez. | -
+v_north-korea_select3 | non | [small, human, hopeful] Puis-je savoir... [slapped shut, non short and loud] non ! Rien du tout ! | -
+v_north-korea_move0 | Conforme | [stiff, inspecting, clipped, one height] Pied gauche. [approval stamped hard on Conforme] Conforme. | -
+v_north-korea_move1 | droit | [square and loud, droit whip-sharp] À angle droit ! | -
+v_north-korea_move2 | chat | [secret pride, flat and close] Personne ne nous a vus. [guilty and tiny, slips on chat] Sauf un chat. | -
+v_north-korea_attack0 | partez | [voice tight, holding everything down] À vos marques... [heart breaks loose, high and wide on partez] partez ! | Attention... départ !
+v_north-korea_attack1 | avance | [full sprint, breathless] Terminé ! [cracks with pride, highest on avance] Et en avance ! | Tout est prêt ! Et en avance !
+v_north-korea_attack2 | complet | [announces to the last row, ringing on complet] Succès complet ! [slight tremble, straightened at once] En trois exemplaires ! | Réussite totale ! En trois exemplaires !
+v_north-korea_retreat0 | traces | [short broom strokes, breath on traces] Balayez nos traces. | Rangez derrière nous.
+v_north-korea_retreat1 | confirme | [report to her collar, even] Départ effectué. [solemn witness, low weight on confirme] Le chat confirme. | Nous ne sommes plus là. Le chat confirme.

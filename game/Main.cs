@@ -54,7 +54,7 @@ public partial class Main : Node
         string? views = arguments.FirstOrDefault(a => a.StartsWith("--views="))?[8..];
         Graphics.Adapts = Graphics.OwnsWindow = arguments.Length == 0;
         if (arguments.Contains("--selftest")) Video.Load("user://graphics-test.cfg"); // the player's own choice stays as it is
-        else if (arguments.Length == 0 || arguments.Contains("--speedtest")) Video.Load();
+        else if (arguments.Length == 0 || arguments.Contains("--speedtest") || arguments.Any(a => a.StartsWith("--earned"))) Video.Load();
         Graphics.ReadOptions(arguments);
         if (arguments.Contains("--plain-sides")) Settings.Pretend(Habit.PlainSides);
         // Before Graphics writes the same thing down. A visit from the speed test has begun long ago.
@@ -118,6 +118,7 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--loads=")) is { } loads) { ShowHome(); AddChild(new LoadTest(this, loads[8..].Split(';'))); }
         else if (arguments.FirstOrDefault(a => a.StartsWith("--firsts=")) is { } firsts) { ShowHome(); AddChild(new Firsts(this, firsts[9..])); if (arguments.FirstOrDefault(a => a.StartsWith("--stall=")) is { } length) AddChild(new Stalls(this, length[8..].ToFloat())); }
         else if (arguments.FirstOrDefault(a => a.StartsWith("--together=")) is { } friends) AddChild(new TogetherShow(this, friends[11..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--break-play=")) is { } breaks) AddChild(new BreakPlay(this, breaks[13..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--evening-show=")) is { } evening) AddChild(new EveningShow(this, evening[15..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--friends-show=")) is { } company) AddChild(new FriendsShow(this, company[15..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--war-show=")) is { } war) AddChild(new WarShow(this, war[11..]));
@@ -139,7 +140,7 @@ public partial class Main : Node
             }
         }
         else if (part) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
-        else if (!again) { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); AddChild(new Stalls(this)); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); } // the self-test comes here after the speed test
+        else if (!again) { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); AddChild(new Stalls(this)); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); if (arguments.FirstOrDefault(a => a.StartsWith("--earned=")) is { } earned) AddChild(new Earned(this, earned[9..])); if (arguments.FirstOrDefault(a => a.StartsWith("--many-matches=")) is { } many) AddChild(new ManyMatches(this, many[15..].ToInt())); if (arguments.FirstOrDefault(a => a.StartsWith("--monkey=")) is { } monkey) AddChild(new Monkey(this, monkey[9..].ToInt())); } // the self-test comes here after the speed test
     }
 
     public Music Music => _music;
@@ -330,6 +331,7 @@ public partial class Main : Node
         _battle.PhotoWanted += () => BeginPhoto();
         _battle.FellOut += ShowOut;
         _battle.RetryWanted += Retry;
+        _battle.BackWanted += GoBack;
         Battle battle = _battle;
         battle.SideFell += () => { if (battle.Together == null) battle.Saved = Records.Save(battle); Saves.End(battle.Id); }; // for him it is decided, whether he watches or leaves
         battle.GoalReached += () => { KeepRecord(battle); ShowGoal(); };
@@ -689,7 +691,7 @@ public partial class Main : Node
         settings.Closed += back;
         settings.Changed += () => ShowSettings(back);
         settings.Sample += Sample;
-        settings.Measure += only => { SpeedTest.Chooses = only; GetTree().ChangeSceneToFile(SpeedTestScene); };
+        settings.Measure += only => { if (Monkey.Runs) return; SpeedTest.Chooses = only; GetTree().ChangeSceneToFile(SpeedTestScene); };
         Show(settings, back);
     }
 
@@ -711,6 +713,11 @@ public partial class Main : Node
     {
         if (what == NotificationWMCloseRequest) CloseGame();
         if (what is (int)NotificationApplicationFocusOut or (int)NotificationApplicationFocusIn) _away = what == NotificationApplicationFocusOut;
+        if (what == NotificationApplicationFocusOut && _battle is { } held && IsInstanceValid(held))
+        {
+            held.LetGo();
+            if (Hud is { } hud && IsInstanceValid(hud)) hud.Part<Minimap>().LetGo();
+        }
         if (what == NotificationApplicationFocusOut && Settings.Has(Habit.PauseAway) && _armoury == null && _battle is { Paused: false, Replay: null, Together: null } && _battle.Now.Winner < 0 && !_loading) ShowPause();
         if (what == NotificationApplicationFocusOut && Settings.SilentInBackground) AudioServer.SetBusMute(0, true);
         else if (what == NotificationApplicationFocusIn) AudioServer.SetBusMute(0, Settings.Volume(0) < 0.01f);
@@ -729,7 +736,7 @@ public partial class Main : Node
         battle.Paused = true;
         var screen = new OutScreen(battle);
         screen.Watch += Watch;
-        screen.Leave += ShowHome;
+        screen.Leave += () => { if (!Monkey.Stays) ShowHome(); };
         Show(screen, Watch);
 
         void Watch() { battle.Watch(); Resume(); }

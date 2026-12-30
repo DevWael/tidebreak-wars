@@ -154,7 +154,7 @@ public partial class Battle
             if (turned.Fired) _buildings.Kick(i, aim.Value);
         }
         Wound(i, type);
-        _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: HasStrike(i));
+        _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: HasStrike(i), unpowered: Now.Unpowered[i]);
         if (Flags.FliesOn(type) && age > 2 && Now.Unfolded[i] >= 1)
         {
             if (Now.Health[i] > 0.25f) { _flagged.Add(i); _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1, HoistOf(i)); }
@@ -420,7 +420,7 @@ public partial class Battle
             // All are drawn once behind the loading screen, so that finding one does not hold up a frame.
             bool shown = _vents[v].Visible = Fog == null || _clock == 0 || Fog.FoundAt(VentPlace(v)) > 0.6f;
             if (!shown) continue;
-            _vents[v].Show(Now.Owner[v], Now.Taker[v], Now.Capture[v], Now.Contested[v], level, _clock, _clock < 1 || Now.Contested[v] || Now.Capture[v] is > 0 and < 1 || Placing >= 0 && Match.World.Types[Placing].OnVent || PointsAt(VentPlace(v), Match.VentRadius / 1000f));
+            _vents[v].Show(Now.Owner[v], Now.Taker[v], Now.Capture[v], Now.Contested[v], level, _clock, _clock < 1 || Now.Contested[v] || Now.Capture[v] is > 0 and < 1 || WantsExtractor(v) || PointsAt(VentPlace(v), Match.VentRadius / 1000f));
             _effects.Smoulder(VentPlace(v) + Vector3.Up * Math.Max(3.4f, level - VentPlace(v).Y + 0.5f), delta);
         }
         Spent.To(Spent.Part.Buildings);

@@ -49,7 +49,7 @@ public partial class Battle
         if (Match.World.Types[type].Upgrade != null && (Base.Has(type) || Waiting(type) > 0 || Base.Jobs.Any(j => j.Type == type))) return; // once is enough
         if (Base.Jobs.Any(j => j.Type == type && j.State == JobState.Ready)) { StartPlacing(type); return; }
         // Whoever presses in the last two seconds wants to place it, not one more. A second press does order one more.
-        if (_comes != type && Match.World.Types[type] is { Tab: Tab.Structures, IsBuilding: true } && Base.Jobs.Count(j => j.Type == type) == 1 && Base.Jobs.Any(j => j.Type == type && j.State == JobState.Working && j.TicksLeft is >= 0 and <= AsGoodAsReady))
+        if (_comes != type && Match.World.Types[type].IsBuilding && Base.Jobs.Any(j => j.Type == type && j.State == JobState.Working && j.TicksLeft is >= 0 and <= AsGoodAsReady))
         {
             _comes = type;
             _sounds.Play("click");
@@ -69,12 +69,24 @@ public partial class Battle
         else if (!Base.Jobs.Any(j => j.Type == _comes)) _comes = -1;
     }
 
+    /// <summary>The cards of a page, each at the place where it came: a card that comes later stands behind the others, and none goes again. A press never meets another one than was meant.</summary>
+    public int[] Offered(Tab tab)
+    {
+        int[] offers = Base!.Offers(tab);
+        // In a first match, while the hints lead to the first tank, only what can be built comes: each new building brings the next ones.
+        bool few = Settings.Has(Habit.Hints) && Newcomer.IsEased(Match.Setup);
+        foreach (int type in offers)
+            if (!_came.Contains(type) && (!few || Match.World.Types[type].Upgrade == null && Base.Lack[type] is not (Lack.NeedsBuilding or Lack.NoMaker or Lack.OnlyOne) || Base.Jobs.Any(j => j.Type == type))) _came.Add(type);
+        return [.. offers.Where(_came.Contains).OrderBy(t => Match.World.Types[t].Upgrade != null).ThenBy(_came.IndexOf)];
+    }
+    private readonly List<int> _came = [];
+
     /// <summary>Orders what has this number on the open page: 1 to 9, 0 for the tenth, and with Shift ten more. See BuildMenu.NumberOf.</summary>
     private void BuildNumber(int number, bool shift)
     {
         _takesUp = -1;
         int place = (number + 9) % 10 + (shift ? 10 : 0);
-        if (Base!.Offers(OpenTab) is var offers && place < offers.Length) Build(offers[place]);
+        if (Offered(OpenTab) is var offers && place < offers.Length) Build(offers[place]);
     }
 
     /// <summary>Takes the newest job of a type out of the queue. What was paid comes back.</summary>
@@ -115,6 +127,15 @@ public partial class Battle
         if (Placing < 0) return;
         (_legsChosen, PlaceOnLegs) = (true, !PlaceOnLegs);
         _sounds.Play("click");
+    }
+
+    /// <summary>Whether an extractor hangs on the mouse and this vent waits for one: held by the own side, and nothing stands on it.</summary>
+    public bool WantsExtractor(int vent)
+    {
+        if (Placing < 0 || !Match.World.Types[Placing].OnVent || !Now.Found[vent] || Now.Owner[vent] != Side) return false;
+        Vector3 place = VentPlace(vent);
+        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && new Vector2(Now.Place[i].X - place.X, Now.Place[i].Z - place.Z).LengthSquared() < 9) return false;
+        return true;
     }
 
     /// <summary>Puts the ghost under the mouse and asks the rules about the place.</summary>
@@ -183,14 +204,26 @@ public partial class Battle
     /// <summary>The building as it would stand there, in the colour of the answer.</summary>
     private void DrawGhost()
     {
-        if (Placing < 0 || PlaceCell < 0) { Buildings.HideGhost(); return; }
-        UnitType type = Match.World.Types[Placing];
-        bool floats = PlaceGround == Footing.Deep;
+        if (Placing >= 0 && PlaceCell >= 0) DrawGhost(Placing, PlaceCell, PlaceGround, PlaceOnLegs, PlaceState == Site.Fine);
+        else if (LaidInPause is { } laid) DrawGhost(laid.Type, laid.Cell, Match.GroundUnder(laid.Type, laid.Cell), laid.Legs, true);
+        else Buildings.HideGhost();
+    }
+
+    /// <summary>What the player has put down since the match stands still. The rules hear of it when it goes on, and until then its ghost shows where it will be.</summary>
+    public Command? LaidInPause => Frozen && _orders.FindLastIndex(o => o.Kind == OrderKind.Place) is >= 0 and var n ? _orders[n] : null;
+
+    /// <summary>For the self-test: orders of a kind that the rules have not heard of yet.</summary>
+    public int OrdersWaiting(OrderKind kind) => _orders.Count(o => o.Kind == kind);
+
+    private void DrawGhost(int building, int cell, Footing footing, bool legs, bool fine)
+    {
+        UnitType type = Match.World.Types[building];
+        bool floats = footing == Footing.Deep;
         // The middle of an even number of cells lies between two of them.
-        float x = Map.CentreX(PlaceCell) / 1000f - (type.Wide % 2 == 0 ? 1 : 0), z = Map.CentreY(PlaceCell) / 1000f - (type.Deep % 2 == 0 ? 1 : 0);
-        float ground = floats || PlaceOnLegs ? Snapshot.GroundAt(Match.World.Map, (int)(x * 1000), (int)(z * 1000)) : Snapshot.BedOf(Match.World.Map, type, (int)(x * 1000), (int)(z * 1000)).Floor;
-        Color colour = PlaceState != Site.Fine ? BuildingModels.Refused : PlaceGround switch { Footing.Dry => BuildingModels.Dry, Footing.Deep => BuildingModels.Deep, _ => PlaceOnLegs ? BuildingModels.Deep : BuildingModels.Floods };
-        Buildings.Ghost(type, new Vector3(x, BuildingModels.HeightOf(ground, WaterLevel, PlaceOnLegs, floats), z), Map.IsTurned(Match.World.StartOf(Player)), PlaceOnLegs, colour);
+        float x = Map.CentreX(cell) / 1000f - (type.Wide % 2 == 0 ? 1 : 0), z = Map.CentreY(cell) / 1000f - (type.Deep % 2 == 0 ? 1 : 0);
+        float ground = floats || legs ? Snapshot.GroundAt(Match.World.Map, (int)(x * 1000), (int)(z * 1000)) : Snapshot.BedOf(Match.World.Map, type, (int)(x * 1000), (int)(z * 1000)).Floor;
+        Color colour = !fine ? BuildingModels.Refused : footing switch { Footing.Dry => BuildingModels.Dry, Footing.Deep => BuildingModels.Deep, _ => legs ? BuildingModels.Deep : BuildingModels.Floods };
+        Buildings.Ghost(type, new Vector3(x, BuildingModels.HeightOf(ground, WaterLevel, legs, floats), z), Map.IsTurned(Match.World.StartOf(Player)), legs, colour);
     }
 
     private void PutDown()
@@ -198,6 +231,8 @@ public partial class Battle
         if (PlaceCell < 0) return;
         if (PlaceState != Site.Fine) { _sounds.Play("deny"); _sounds.Voices.Announce(RefusalOf(PlaceState)); return; }
         if (Unfolding >= 0) { UnfoldThere(); return; }
+        // Put down once more while the match stands still: it moves, for there is only one of it.
+        if (Frozen && _orders.Count(o => o.Kind == OrderKind.Place && o.Type == Placing) >= Base!.Jobs.Count(j => j.Type == Placing && j.State == JobState.Ready)) _orders.RemoveAt(_orders.FindLastIndex(o => o.Kind == OrderKind.Place && o.Type == Placing));
         _orders.Add(new Command(Player, OrderKind.Place, PlaceCell, -1, [], Type: Placing, Legs: PlaceOnLegs));
         Alerts.Settle(Placing);
         Count();

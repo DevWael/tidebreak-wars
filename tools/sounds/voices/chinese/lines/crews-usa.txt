@@ -1,0 +1,12 @@
+v_usa_select0 | 鸡腿 | [big lazy hello, juicy and wide on 鸡腿] 嗨，来只鸡腿？ | - | moment=She waves at you from the roof of her truck with a chicken leg, and then holds out the box to you as well.
+v_usa_select1 | 嚼 | [full cheek, muffled, long on 嚼] 等会儿，嚼着呢。 | -
+v_usa_select2 | 咽 | [a little too innocent, bright on 咽] 咽下去了。 [quick push, ends wide open] 您说！ | -
+v_usa_select3 | 三明治 | [neighbourly, stretched wide] 您说，我听着。 [drops low, protective, weight on 三明治] 别动我三明治。 | -
+v_usa_move0 | 我要 | [hungry swoop up, snatches 我要] 哟，这个我要了！ | -
+v_usa_move1 | 饿 | [drawls it, dreamy and round on 饿] 闻着就饿了。 [snaps awake, short] 走！ | -
+v_usa_move2 | 停 | [casual, light, half aside] 路上要有小吃， [settled, sunny, lands on 停] 我就停。 | -
+v_usa_attack0 | 开饭 | [rings across a whole valley, long on 开饭] 开饭啦！都来！ | 开饭啦！趁热吃！
+v_usa_attack1 | 大份 | [ladles it out, big and round on 大份] 大份的，这就来！ | 大盘的，这就来！
+v_usa_attack2 | 还有 | [motherly, leaning in close] 没吃饱？ [whoops, 还有 big, wide and long] 锅里还有！ | 没饱啊？还有呢！
+v_usa_retreat0 | 吃饭 | [perks up, hurries to 吃饭] 回去吃饭喽！ | 家里开饭喽！
+v_usa_retreat1 | 饿 | [consoling, slow and low] 咱没输。 [mouth waters, rolls into 饿] 咱是饿了。 | 还没完呢。先吃饭。

@@ -25,6 +25,10 @@ public enum Wit
     Room = 512,
     /// <summary>A group goes side by side and not in single file.</summary>
     Abreast = 1024,
+    /// <summary>Who can cross the water at once waits on the shore for those of his group who need the ebb.</summary>
+    Musters = 2048,
+    /// <summary>It helps a building from further away: a base is wider than the reach of a gun, and an army stands at one side of it. It also comes home from there when its post is taken.</summary>
+    HelpsFar = 4096,
     All = ~0,
 }
 

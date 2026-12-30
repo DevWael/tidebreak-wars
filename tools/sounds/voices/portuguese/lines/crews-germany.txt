@@ -1,0 +1,12 @@
+v_germany_select0 | Pontual | [stamped, crisp and short] Pontual. [slips out warmer than intended] Gostei de você. | -
+v_germany_select1 | milímetro | [neat run, joy jumps on milímetro] Nem um milímetro a mais! | -
+v_germany_select2 | Anotado | [pencil-dry, equal taps] Anotado. Prossiga. | -
+v_germany_select3 | certinho | [orderly, clipped, one brick per word] Contei três vezes. [voice trips over its own delight] Deu certinho! | -
+v_germany_move0 | vinte | [corrects quietly, vinte underlined, firm] Dois minutos e vinte. | -
+v_germany_move1 | linha | [narrow even steps, linha the longest] Exatamente na linha. | -
+v_germany_move2 | loucura | [reads the timetable, crisp and even] Um minuto adiantado. [lowers his voice, blushes on loucura] Que loucura. | -
+v_germany_attack0 | Vai | [locks each part in place, tight] Medido. Conferido. [released like a spring] Vai! | Conferido. Pronto. Vai!
+v_germany_attack1 | lindo | [starts hushed, soars on lindo] Que ângulo lindo! | Que linha bonita!
+v_germany_attack2 | aí | [inching, narrow voice] Mais à esquerda... [clicks in, short, loud, exact] aí! [joy escapes, softer, on the breath] Que beleza! | Mais um pouco... isso! Que beleza!
+v_germany_retreat0 | plano | [scandalised, high, races up to plano] Quem mudou o plano? | Isso está no plano?
+v_germany_retreat1 | terceiro | [firm and courteous, stops everyone] Na mesma fila. [mild, one tap up on terceiro] Você era o terceiro. | Na mesma ordem. Você era o terceiro.

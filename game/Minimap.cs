@@ -8,6 +8,7 @@ namespace TidebreakWars.Game;
 /// <summary>The minimap: ground and water, vents, units and what the camera sees. Left-click looks there, right-click sends the selected units there.</summary>
 public sealed partial class Minimap(Hud hud) : HudPart(hud)
 {
+    private const double FallenFor = 3; // seconds
     protected override double Rests => 0.05;
     private const float MapWidth = SteelConsole.Wide - 16;
     private float MapHeight => Battle.Base == null ? 292 : Math.Clamp(Size.Y * 0.245f, 232, 292); // with the largest text the build menu needs the room below
@@ -72,11 +73,15 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     public override void _Process(double delta)
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Panels);
+        using Spent.Panel longest = Spent.OfPanel(this);
         if (Battle.Paused) _onMap = false;
         if (Clock > _nextMap) { _nextMap = Clock + 0.25; PaintMap(); }
         else Battle.Fog?.PaintMore();
         base._Process(delta);
     }
+
+    /// <summary>Another window is in front: nobody tells when the button goes up.</summary>
+    internal void LetGo() => _onMap = false;
 
     public override void _Input(InputEvent input)
     {
@@ -334,8 +339,9 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             Vector2 at = box.Position + new Vector2(vent.X, vent.Z) * scale;
             // A dark plate with six corners, in the colour of its owner: nothing else has this shape. Rings are only for news.
             // Who holds it hardly ever changes, so it is small and lies under the armies. Only a free one has its flame.
-            bool free = now.Owner[v] < 0;
-            Color side = free ? Kit.Quiet.Darkened(0.2f) : Sides.Colour(now.Owner[v]).Darkened(0.3f);
+            // While an extractor hangs on the mouse, the own vents that wait for one are as large as a free one.
+            bool wants = Battle.WantsExtractor(v), free = now.Owner[v] < 0 || wants;
+            Color side = wants ? Sides.Light(now.Owner[v]) : free ? Kit.Quiet.Darkened(0.2f) : Sides.Colour(now.Owner[v]).Darkened(0.3f);
             Hexagon(at, free ? 7 : 4.2f, Kit.Ground);
             if (free) DrawPolyline(_hexagon, side, 1.3f, true); else if (!Sides.Many) Hexagon(at, 2.9f, side);
             if (free) Icon(this, "vent", at, 10, side); else if (Sides.Many) Sides.Draw(this, at, 3, Sides.SignOf(now.Owner[v]), side, Kit.Ground);
@@ -451,6 +457,13 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             float radius = lit ? Mathf.Lerp(46, 17, Mathf.Clamp(age / 0.8f, 0, 1)) : 17;
             if (shown) DrawArc(at, radius, 0, Mathf.Tau, 36, new Color(0, 0, 0, 0.5f), 3.5f, true);
             if (shown) DrawArc(at, radius, 0, Mathf.Tau, 36, lit ? told.Colour : Quiet, 1.8f, true);
+        }
+        // Own units fall where nobody looks: the place beats for a moment, whatever else is told. A ring alone went under among the others.
+        foreach (Alert alert in Battle.Alerts.Newest)
+        {
+            if (alert.Kind is not (AlertKind.Lost or AlertKind.Drowned) || Battle.Alerts.Clock - alert.OwnAt >= FallenFor) continue;
+            float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 7);
+            DrawCircle(box.Position + new Vector2(alert.OwnPlace.X, alert.OwnPlace.Z) * scale, 5 + 5 * beat, new Color(alert.Colour, 0.8f - 0.4f * beat), true, -1, true);
         }
         // The own base is hit: its place beats in red over all other marks, until nobody shoots any more.
         if (Battle.Alerts.BaseHit is { } hit)

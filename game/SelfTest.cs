@@ -252,6 +252,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=warriors")) { await CheckWarriors(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=vehicle")) { await CheckVehicle(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=alarms")) { await CheckAlarms(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=bane")) { await CheckBane(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=newplayer")) { await CheckNewPlayer(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=boons")) { await CheckBoons(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=mines")) { await CheckMines(); CheckErrors(); return; }
@@ -641,6 +642,15 @@ public partial class SelfTest(Main main) : Node
             $"{route?.Legs.Count} legs, {main.Hud!.Part<OrderLines>().StepsShown} signs");
         Shoot("queue");
         CheckArrows();
+        // What stopped the game goes into stalls.txt by name: "panels" alone tells nobody where to look.
+        Spent.Switch(true);
+        Spent.TakePanel();
+        await Frames(4);
+        string painted = Spent.TakePanel().Name;
+        using (Spent.OfPanel(main.Hud!.Part<OrderLines>())) System.Threading.Thread.Sleep(60);
+        (string slow, double took) = Spent.TakePanel();
+        Spent.Switch(false);
+        Check("the panel that took longest is known by its name", painted != "" && slow == nameof(OrderLines) && took >= 50, $"{painted}, then {slow} {took:F0} ms");
         // Shift and a click on a unit is about the selection, never an order.
         int given = battle.OrdersGiven, own = battle.Selected.FirstOrDefault(i => new Rect2(300, 200, 1200, 600).HasPoint(at(battle.PlaceOf(i))), -1);
         if (own >= 0)
@@ -1174,7 +1184,16 @@ public partial class SelfTest(Main main) : Node
         await Order(hangar);
         await Click(menu.Pictures[hangar].GetCenter(), MouseButton.Left);
         int hangarAt = await Spot(hangar);
-        await Point(At(hangarAt)); await Click(At(hangarAt), MouseButton.Left);
+        await Point(At(hangarAt)); await Until(() => battle.PlaceState == Site.Fine, 60);
+        await Tap(Key.P);
+        await Click(At(hangarAt), MouseButton.Left);
+        await Frames(3);
+        bool ghost = battle.Frozen && battle.Placing < 0 && battle.LaidInPause?.Cell == hangarAt && battle.Buildings.ShowsGhost;
+        await Click(menu.Pictures[hangar].GetCenter(), MouseButton.Left);
+        await Point(At(hangarAt)); await Until(() => battle.PlaceCell == hangarAt, 60);
+        await Click(At(hangarAt), MouseButton.Left);
+        Check("what is put down in the pause is seen at once, and a second time it only moves", ghost && battle.OrdersWaiting(OrderKind.Place) == 1, $"{ghost} {battle.LaidInPause} {battle.OrdersWaiting(OrderKind.Place)}");
+        await Tap(Key.P);
         await Until(() => Mine(hangar).Length == 1, 60);
         Check("the factory stands", Mine(hangar).Length == 1, $"{battle.PlaceState}, {own.Jobs.Count} jobs: {view.Said}, mouse {GetViewport().GetMousePosition()} for {At(hangarAt)}, at {battle.PlaceCell} and not {hangarAt}, the plant at {plantAt}");
         await Tap(Key.Y);
@@ -1621,6 +1640,22 @@ public partial class SelfTest(Main main) : Node
         await Frames(2);
         Check("without the pause the match goes on in the background", !battle.Paused && !main.HasScreen);
         main.Notification((int)NotificationApplicationFocusIn);
+        // A button that is let go over another window: nobody tells.
+        Vector2 field = Window(new Vector2(900, 480));
+        void Move(Vector2 to) => Input.ParseInputEvent(new InputEventMouseMotion { Position = to, GlobalPosition = to });
+        Move(field);
+        await Frames(2);
+        Button(field, MouseButton.Left, true);
+        Move(field + new Vector2(90, 60));
+        await Frames(3);
+        bool draws = battle.DragBox != null;
+        main.Notification((int)NotificationApplicationFocusOut);
+        main.Notification((int)NotificationApplicationFocusIn);
+        Move(field + new Vector2(120, 90));
+        await Frames(3);
+        Check("a mouse button that is held when another window comes is not held any more afterwards", draws && battle.DragBox == null, $"{draws}, {battle.DragBox}");
+        Button(field, MouseButton.Left, false);
+        await Frames(2);
         await CheckStillSea(battle);
 
         float Angle() => Mathf.RadToDeg(Mathf.Asin((battle.Camera.Position.Y - battle.Focus.Y) / battle.Camera.Position.DistanceTo(battle.Focus)));
@@ -2013,7 +2048,23 @@ public partial class SelfTest(Main main) : Node
     {
         Button? off = Find<Button>(main).FirstOrDefault(b => b.IsVisibleInTree() && !GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
         if (off != null) GD.Print($"     the key '{off.Text}' {off.Name} {off.GetGlobalRect()} is not on the screen");
-        return off == null;
+        return off == null && IsFree();
+    }
+
+    /// <summary>No card lies over the golden key or under it. A question that takes the whole page may.</summary>
+    private bool IsFree()
+    {
+        Rect2 page = GetViewport().GetVisibleRect();
+        foreach (SlabFoot foot in Find<SlabFoot>(main).Where(f => f.IsVisibleInTree() && f.Main.GetChildCount() > 0))
+        {
+            Rect2 key = foot.Main.GetChild<Control>(0).GetGlobalRect().Grow(-2);
+            // A page that lies over this one, such as a question.
+            if (Find<Control>(main).Any(c => c is not PanelContainer && c.MouseFilter == Control.MouseFilterEnum.Stop && c.IsVisibleInTree() && c.GetGlobalRect().Encloses(page) && c.IsGreaterThan(foot) && !c.IsAncestorOf(foot))) continue;
+            if (Find<PanelContainer>(main).FirstOrDefault(p => p.IsVisibleInTree() && !p.IsAncestorOf(foot) && !foot.IsAncestorOf(p) && p.GetGlobalRect().Intersects(key)) is not { } card) continue;
+            GD.Print($"     a card {card.GetGlobalRect()} lies over the golden key {key}");
+            return false;
+        }
+        return true;
     }
 
     /// <summary>Changes a key on the screen like a player, uses it in the match, and brings the standard keys back.</summary>

@@ -79,6 +79,39 @@ public static class Spent
         return block;
     }
 
+    // Which panel took longest in this picture: "panels" alone tells nobody where to look. Only the thread that draws writes here.
+    private static string _panel = "";
+    private static long _panelTook;
+
+    /// <summary>One panel, or another drawing over the battle, works or paints until the end of the block.</summary>
+    public static Panel OfPanel(object panel) => new(On ? panel : null);
+
+    /// <summary>Development only: of every panel all its ms, and the most at one time.</summary>
+    internal static Dictionary<string, (double All, double Most)>? EachPanel { get; set; }
+
+    /// <summary>The panel that took longest since the last time, and its ms.</summary>
+    public static (string Name, double Took) TakePanel()
+    {
+        var longest = (_panel, _panelTook * 1000.0 / Stopwatch.Frequency);
+        (_panel, _panelTook) = ("", 0);
+        return longest;
+    }
+
+    public readonly ref struct Panel(object? panel)
+    {
+        private readonly long _from = panel == null ? 0 : Stopwatch.GetTimestamp();
+        public void Dispose()
+        {
+            if (panel == null) return;
+            long took = Stopwatch.GetTimestamp() - _from;
+            if (took > _panelTook) (_panel, _panelTook) = (panel.GetType().Name, took);
+            if (EachPanel is not { } each) return;
+            (double all, double most) = each.GetValueOrDefault(panel.GetType().Name);
+            double ms = took * 1000.0 / Stopwatch.Frequency;
+            each[panel.GetType().Name] = (all + ms, Math.Max(most, ms));
+        }
+    }
+
     /// <summary>One tick of the rules, which runs beside the drawing.</summary>
     public static Tick OfRules()
     {

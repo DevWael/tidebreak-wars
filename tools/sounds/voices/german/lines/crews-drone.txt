@@ -1,0 +1,21 @@
+v_drone_select0 | seh | [flat, seh pulled out long] Ja, ja. Ich seh Sie. | -
+v_drone_select1 | wieder | [quick glance, dropped on wieder] Sie schon wieder. [very small shrug upwards] Okay. | -
+v_drone_select2 | Sitzen | [plain fact, Sitzen half a tone up] Ich flieg im Sitzen. | -
+v_drone_select3 | gegähnt | [tail of a yawn, gegähnt stretched] Ich hab grad gegähnt. [snaps shut, awake enough] Ja? | -
+v_drone_select4 | vier | [reads it off, tick-tock even] Akku hundert Prozent. [gap, then lower, vier the shortest] Ich noch vier. | -
+v_drone_move0 | Juhu | [evenly, no slope at all] Noch ein Hügel. [one tiny ruler-straight cheer, low] Juhu. | -
+v_drone_move1 | links | [lip-close, links nudged half a tone up] Daumen links. | -
+v_drone_move2 | aufgestanden | [nearly proud, lifts lightly on aufgestanden] Nicht mal aufgestanden. | -
+v_drone_move3 | auch | [guide's microphone voice, politely rising] Links eine Wolke. [same voice, auch flatter and longer] Rechts auch. | -
+v_drone_move4 | noch | [monotone, half asleep] Geradeaus. [stretched thin, noch sinks through the floor] Immer noch. | -
+v_drone_attack0 | Klick | [crisp as a switch, high] Klick. [lower, sinking, already bored] Fertig. | Zack. Fertig.
+v_drone_attack1 | Stillhalten | [slides nearer, voice narrowing on Stillhalten] Stillhalten. [short, polite, already finished] Danke. | Kurz so bleiben. Danke.
+v_drone_attack2 | Nächste | [bored but brisk, leans on Nächste] Der Nächste, bitte. | Nummer acht, bitte.
+v_drone_attack3 | Sehr | [murmurs as she zooms closer] Hinterm Busch. [admiring, Sehr far too long] Sehr schlau. | Hinterm Baum. Sehr schlau.
+v_drone_attack4 | glänz | [sighs off the chair, low] Na gut, [gathers speed, glänz unexpectedly bright] dann glänz ich halt. | Na gut, dann mach ich's halt.
+v_drone_ability0 | schön | [caught off guard, schön high and warm] Moment, das war schön! | Oh, das war hübsch!
+v_drone_ability1 | mir | [mild and level, mir lifted a little] Die Idee war von mir. | Das kam von mir.
+v_drone_ability2 | begeistert | [businesslike, all on one note] Falls wer fragt: [stop, then the driest note she has] Ich bin begeistert. | Falls wer fragt: Ich freu mich.
+v_drone_retreat0 | passt | [three fast taps, truly alarmed] Nee nee nee... [flat again, as if nothing] passt. | Oh oh oh... passt.
+v_drone_retreat1 | Kleine | [unguarded, a shade warmer on Kleine] Na komm, Kleine. | Ab nach Hause, Kleine.
+v_drone_retreat2 | Angst | [too fast, Angst slightly higher] Ich hatte keine Angst. [turns a page, flat again] Nur so. | Ich war nicht nervös. Nur so.

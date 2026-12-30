@@ -1,0 +1,21 @@
+v_redboat_select0 | cobertinha | [three soft notes, up on cobertinha] Quer uma cobertinha? | -
+v_redboat_select1 | eu | [soothing, hums down to eu] Calma, sou só eu. | -
+v_redboat_select2 | luz | [very mild whisper, luz dips lower] Menos luz, por favor. | -
+v_redboat_select3 | bocejar | [fatherly, sleepy, stretches bocejar] Pode bocejar. | -
+v_redboat_select4 | gato | [steady, low, one step down] Pode subir. [hushes itself, strokes gato] Não acorda o gato. | -
+v_redboat_move0 | água | [rocked gently, long wave on água] Deixa a água levar. | -
+v_redboat_move1 | dormiu | [barely there, warm on dormiu] O bebê já dormiu. | -
+v_redboat_move2 | deslizar | [short and neat, wood on wood] Chega de remar. [deslizar drawn out long over still water] Deixa deslizar. | -
+v_redboat_move3 | respingo | [quick small hush, smiles on respingo] Nem um respingo, gente. | -
+v_redboat_move4 | cedo | [confided softly, cedo in low earnest] Peixe também acorda cedo. | -
+v_redboat_attack0 | mansinho | [draws the oar through, mansinho stretched] Remem de mansinho. | Remem com calma.
+v_redboat_attack1 | agora | [holds them on a thread] Quietinhos... [springs free, still hushed] agora! | Sem barulho... entrem!
+v_redboat_attack2 | acordar | [sincere and soft, dips on acordar] Desculpe acordar você. | Desculpe o incômodo.
+v_redboat_attack3 | rapidinho | [lively for once, rapidinho light and short] É rapidinho. [soft again, short] Shh. | Só um minutinho. Shh.
+v_redboat_attack4 | frente | [firm and low, rising forward] Em frente. [softer, left behind on the water] Durma bem. | Podem ir. Durma bem.
+v_redboat_ability0 | só | [gathers them in, slow and even] Todos juntos. [confidential, só set down softly] Uma vez só. | Juntinhos. Uma vez só.
+v_redboat_ability1 | já | [whisper thin as thread] Quando eu disser... [falls without weight] já. | Olhem pra mim... já.
+v_redboat_ability2 | mexeu | [marvels, mexeu small as a drop] A água nem se mexeu. | Não se ouviu nada.
+v_redboat_retreat0 | pé | [tiny even steps, pé tucked in] Pra casa, na ponta do pé. | Pra casa, sem barulho.
+v_redboat_retreat1 | bem | [soft lullaby, low and warm on bem] Durmam bem, gente. | Boa noite a todos.
+v_redboat_retreat2 | onda | [already distant, soft on onda, fading] Foi só uma onda. Shh. | Foi só o vento. Shh.

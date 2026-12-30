@@ -1,0 +1,21 @@
+v_redfoot_select0 | 进来 | [wide open, rolling down twice on 进来] 快进来，快进来！ | -
+v_redfoot_select1 | 茶 | [cosy, long warm vowel on 茶] 先喝口茶，啊？ | -
+v_redfoot_select2 | 想 | [voice breaks into a hug on 想] 可把我想坏了！ | -
+v_redfoot_select3 | 有地方 | [three broad warm slaps] 坐坐坐！ [high, merry, wide on 有地方] 有地方！ | -
+v_redfoot_select4 | 抱 | [mouth full, searching around] 谁叫我？ [swells like an accordion, warm on 抱] 来，抱一个！ | -
+v_redfoot_move0 | 起 | [two low swings, then 起 bursts out] 一，二，起！ | -
+v_redfoot_move1 | 唱 | [half sung, happily off the note on 唱] 走起来，唱起来！ | -
+v_redfoot_move2 | 整条 | [amazed, 整条 stretched very wide] 整条街都来啦！ | -
+v_redfoot_move3 | 手 | [low and woolly, warm on 手] 拉着我的手。好。 | -
+v_redfoot_move4 | 快点儿 | [wounded, sliding down] 嫌我唱得难听？ [bounces back, roaring on 快点儿] 走快点儿！ | -
+v_redfoot_attack0 | 手挽手 | [great bell, 手挽手 wide and long] 手挽手，朋友们！ | 手拉手，朋友们！
+v_redfoot_attack1 | 街坊 | [running, big and merry on 街坊] 走啊，街坊们！ | 都出来呀，快来！
+v_redfoot_attack2 | 后头 | [low rumble, pushes on 后头] 别怕，我在你后头！ | 别怕，我陪着你！
+v_redfoot_attack3 | 我们 | [knocks with the voice, bright on 我们] 开门，是我们！ | 有人吗？是我们！
+v_redfoot_attack4 | 没茶 | [gallops, hoarse and gleeful, tumbles over 没茶] 最后到的没茶喝！ | 最后到的刷杯子！
+v_redfoot_ability0 | 搭把手 | [strained, climbs hard to 搭把手] 都来搭把手！ | 大伙儿帮帮忙！
+v_redfoot_ability1 | 推 | [deep groan, second 推 much brighter] 推啊，伙计们，推！ | 再来一次，伙计们！
+v_redfoot_ability2 | 给我 | [shocked, sliding high] 就你一个人扛？ [rolls down warmly, lands on 给我] 给我！ | 就你一个人？我帮你！
+v_redfoot_retreat0 | 茶 | [one bright surprised call] 回来！ [hurries along, opens on 茶] 茶好了！ | 回家！汤好了！
+v_redfoot_retreat1 | 唱着 | [tired low start] 回家！ [唱着 rolls up, chest open] 唱着回！ | 回家！热闹点儿！
+v_redfoot_retreat2 | 倒茶 | [firm, good-humoured, brisk] 别挤！ [drops cosily, lands on 倒茶] 最后那个倒茶！ | 慢点！最后那个倒茶！

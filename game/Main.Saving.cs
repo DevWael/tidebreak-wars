@@ -197,7 +197,7 @@ public partial class Main
 
     private async void LeaveMatch()
     {
-        if (_loading) return;
+        if (_loading || Monkey.Stays) return;
         _loading = true;
         bool goes = await SaveBeforeTheEnd();
         _loading = false;
@@ -301,7 +301,7 @@ public partial class Main
 }
 
 /// <summary>Lies over everything for the moment that a save takes, so that nobody clicks into it. Its words only come when it takes longer than a blink.</summary>
-public sealed partial class WaitScreen(string text) : Control
+public sealed partial class WaitScreen(string text, Action? back = null) : Control
 {
     private double _clock;
     private Control _box = null!;
@@ -316,12 +316,17 @@ public sealed partial class WaitScreen(string text) : Control
         HBoxContainer row = Menu.Row(Menu.Panel(centre, sides: 34, above: 24), 18);
         row.AddChild(new Spinner { CustomMinimumSize = new Vector2(44, 44) });
         Menu.Heading(row, text, 28);
+        if (back != null) Menu.Key(row, T("Back"), back, 170, 50, size: 22, icon: "back");
         _box.Visible = false;
     }
 
     public override void _Process(double delta) => _box.Visible = (_clock += delta) > 0.15;
 
-    public override void _Input(InputEvent input) { if (input is InputEventKey) GetViewport().SetInputAsHandled(); }
+    public override void _Input(InputEvent input)
+    {
+        if (input is InputEventKey) GetViewport().SetInputAsHandled();
+        if (input.IsActionPressed("ui_cancel")) { GetViewport().SetInputAsHandled(); back?.Invoke(); }
+    }
 }
 
 /// <summary>The running match could not be saved, and it is about to end.</summary>

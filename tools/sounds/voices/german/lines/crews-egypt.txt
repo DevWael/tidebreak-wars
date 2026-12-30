@@ -1,0 +1,12 @@
+v_egypt_select0 | Freund | [swings wide into Freund] Mein Freund! [falls into your lap, delighted and bright] Endlich! | -
+v_egypt_select1 | ja | [soft, small, rising] Was es auch ist: [gives the shop away, wide open] ja! | -
+v_egypt_select2 | Herz | [sung, long golden Herz] Oh, mein Herz... [suddenly spoken, half a tone up] ja? | -
+v_egypt_select3 | Gutes | [caught, smoothing it over fast] Wir haben grad über Sie geredet. [adds the sugar, sing-song on Gutes] Nur Gutes! | -
+v_egypt_move0 | singt | [pulls on the beat, opens on singt] Na los, Jungs, singt! | -
+v_egypt_move1 | Lieder | [hums it, Lieder held long] Zwei Lieder, [rocks lightly down] dann sind wir da! | -
+v_egypt_move2 | Chef | [hooting merrily, swings up on Chef] Dürfen wir mal, Chef? | -
+v_egypt_attack0 | Fisch | [market cry, bright and sung on Fisch] Frischer Fisch! [short, thrown high] Fangt! | Frischer Fisch! Greift zu!
+v_egypt_attack1 | mich | [generous roar, lands on mich] Das geht auf mich! | Heute zahle ich!
+v_egypt_attack2 | gratis | [wraps it up, businesslike tune] Eins für euch... [cannot resist, tosses gratis higher] und eins gratis! | Eins für euch... und eins geschenkt!
+v_egypt_retreat0 | Melone | [breathless with fun, high on Melone] Nehmt die Melone! Lauft! | Melone zuerst! Kommt!
+v_egypt_retreat1 | kalt | [calls the children in, coaxing upwards] Nach Hause! [grumbly-sweet, sung downhill to kalt] Der Fisch wird kalt! | Nach Hause! Die Suppe wird kalt!

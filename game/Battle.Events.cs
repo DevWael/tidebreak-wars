@@ -11,8 +11,26 @@ public partial class Battle
     /// <summary>Small texts that rise from a place, such as money from a wreck.</summary>
     public List<(Vector3 Place, string Text, double Born)> Floats { get; } = [];
     public double MatchClock => _clock;
-    /// <summary>The first building of the player, or where a base would be.</summary>
-    public Vector3 HomePlace => (Moving is >= 0 and var moving ? moving : Enumerable.Range(0, Now.Count).FirstOrDefault(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] == Mover.Fixed, -1)) is >= 0 and var home ? Now.Place[home] : StartView;
+    /// <summary>
+    /// Where the base of the player is: his headquarters, without one another building, and an extractor far out only when nothing else is left.
+    /// Without any it is where a base would be.
+    /// </summary>
+    public Vector3 HomePlace
+    {
+        get
+        {
+            if (Moving is >= 0 and var moving) return Now.Place[moving];
+            (int home, int best) = (-1, int.MaxValue);
+            for (int i = 0; i < Now.Count && best > 0; i++)
+            {
+                if (!Now.Alive[i] || Now.Player[i] != Player || Now.Kind[i] != Mover.Fixed) continue;
+                UnitType type = Match.World.Types[Now.Type[i]];
+                int rank = type.Role == Role.Command ? 0 : type.OnVent ? 3 : type.Tab == Tab.Defences ? 2 : 1;
+                if (rank < best) (home, best) = (i, rank);
+            }
+            return home >= 0 ? Now.Place[home] : StartView;
+        }
+    }
     /// <summary>The base vehicle of somebody who has nothing left that keeps him alive but this: there his home is. Otherwise -1.</summary>
     private int Moving
     {
@@ -253,7 +271,7 @@ public partial class Battle
                     _units.Fall(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], FootAt);
                     if (IsEnemy(happened.Unit) || Watching) break;
                     _sounds.Voices.Announce("unit_lost");
-                    if (!OnScreen(spot)) Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
+                    if (!OnScreen(spot) && Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]) is var dead && Now.Player[happened.Unit] == Player) Alerts.Own(dead, Now.Type[happened.Unit], spot);
                     break;
                 }
                 // The young of a carrier have landed too, but on its back, high above the ground.
@@ -283,7 +301,7 @@ public partial class Battle
                 if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && (Now.Kind[happened.Unit] == Mover.Fixed || !OnScreen(spot)))
                 {
                     Alert lost = Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
-                    if (lost.Kind == AlertKind.BuildingLost && Now.Player[happened.Unit] == Player) Alerts.Own(lost, Now.Type[happened.Unit], spot);
+                    if (Now.Player[happened.Unit] == Player) Alerts.Own(lost, Now.Type[happened.Unit], spot);
                 }
                 break;
             case EventKind.Capturing:
