@@ -4,7 +4,7 @@ v_redtank_select2 | Gestern | [level, gravel in the throat] Hab ich gehört. [st
 v_redtank_select3 | langsam | [heavy stones, the widest on langsam] Nur langsam reden. | -
 v_redtank_select4 | gut | [steady as a hammer] Der Motor ist alt. [same tune, one shade warmer on gut] Der Motor ist gut. | -
 v_redtank_move0 | Boden | [addresses it from high above] Boden. [presses down, almost gentle] Halt still. | -
-v_redtank_move1 | bewege | [leans long on bewege, then rests] Ich bewege mich. | -
+v_redtank_move1 | bewege | [one slow push on bewege, then sinks] Ich bewege mich. | -
 v_redtank_move2 | an | [slow and sure, last word set down like bedrock] Ich komme schon an. | -
 v_redtank_move3 | Jetzt | [mildly interested, a grunt upwards] Keine Straße? [level, heavy on Jetzt, finished] Jetzt schon. | -
 v_redtank_move4 | schon | [bored, one level line] Fahrt vor. [far down in chest, certain on schon] Ich bin dann schon da. | -

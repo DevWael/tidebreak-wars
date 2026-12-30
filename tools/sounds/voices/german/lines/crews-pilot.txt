@@ -13,7 +13,7 @@ v_pilot_attack1 | Mitte | [steady aim, soft landing on Mitte] Genau in die Mitte
 v_pilot_attack2 | Gegenverkehr | [smile gone, one line tightening up to Gegenverkehr] Achtung, Gegenverkehr! | Platz da, ich komme!
 v_pilot_attack3 | raufschauen | [close to the mask, teasing on raufschauen] Nur nicht raufschauen. | Haltet den Hut fest.
 v_pilot_attack4 | Drei | [counts cool, on two steps] Eins, zwei. [cuts in early, leaps up on Drei] Drei braucht keiner. | Eins, zwei. Und schon weg.
-v_pilot_ability0 | nichts | [genuinely asking, light and high] Ach, das? [brushes it off, smiling downwards] Das war nichts. | Ach, das? Ganz einfach.
+v_pilot_ability0 | Kleinigkeit | [genuinely asking, light and high] Ach, das? [brushes it off, smiling downwards on Kleinigkeit] Kleinigkeit. | Ach, das? Ganz einfach.
 v_pilot_ability1 | links | [generous, posing, turns lazily onto links] Fotos bitte von links. | Winken darf man auch.
 v_pilot_ability2 | park | [chatty and level, park rolls out lazily] So park ich immer. | So fahr ich immer.
 v_pilot_retreat0 | Heimweg | [cool by a thread, quick to Heimweg] Bin schon auf dem Heimweg. | Ich komm ja schon heim.

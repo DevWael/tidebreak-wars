@@ -41,7 +41,7 @@ m_ten2_march3 | anklopfen | [low, done with waiting] Genug Panzer. [a breath, th
 m_ten2_hello0 | Doppelt | [rushing past, wind in her hair] Jetzt mach ich das Meer! [overtakes herself, leaps up on doppelt] Doppelt so schnell wie Station Neun! | -
 m_ten2_field0 | Wiese | [urgent for him, slightly quicker, low] Bau schnell, Commander. [sees it coming, Wiese sinks slowly] Meine Panzer stehen unten auf der Wiese. | Bau schnell, Commander. Meine Wagen stehen unten auf der Wiese.
 m_ten2_early0 | gut | [announced broad and beaming, very loud] Flut! Sogar vier Minuten zu früh! [quiet at once, hopeful rise on gut] Hab ich das gut gemacht? | -
-m_ten2_float0 | standen | [begins, loses the breath] Meine Panzer… [barely a hum, goodbye in standen] standen auf der Wiese. | Meine Wagen standen auf der Wiese.
+m_ten2_float0 | standen | [begins, loses the breath] Auf der Wiese… [barely a hum, goodbye in standen] standen mal meine Panzer. | Auf der Wiese standen mal meine Wagen.
 m_ten2_nicely0 | schön | [honest wonder, schön soft and round] Guck mal, wie schön die schwimmen! | -
 m_ten2_fair0 | Küche | [two even scales, Küche a tap higher] Du besuchst meinen Tresor, ich besuche deine Küche. [satisfied, comes down to rest] Das ist nur gerecht. | -
 m_ten2_sorry0 | echten | [bouncing on the beat, cheerful] Das ist nur eine Übung! [delighted extra, echten jumps up] Mit echten Kugeln! [lower, has reassured herself] Steht so auf Seite zwölf. | Das ist nur eine Übung! Mit echtem Krach! Steht so auf Seite zwölf.
@@ -148,9 +148,9 @@ m_ten5_chair0 | Größe | [voice climbs steeply on Größe, then falls helplessl
 m_ten5_alone1 | allein | [clear, no wobble at all] Lasst den Hebel los! Ich weiß es wieder! [new, lower, quite sure of allein] Ich kann das allein! | -
 m_ten5_let1 | los | [one long breath, opens on los] Lass los, Commander. | -
 m_ten5_watch2 | Sekunde | [breath in, then full of wonder] Flut… [tries to be exact, Sekunde unsteady] Auf die Sekunde. | -
-m_ten5_asks-not0 | fragt | [breath only, stops the table] Hört mal… [slower, wonder opens on fragt] Sie fragt nicht. | -
+m_ten5_asks-not0 | fragt | [breath only, stops the table] Hört mal… [slower, wonder opens on fragt] Sie fragt gar nicht mehr. | -
 m_ten5_well0 | Gut | [stands before her, throat dry] Station Zehn… [quite easy now, gut low, warm, open] Gut gemacht. | -
-m_ten5_first0 | ich | [indignant, voice thick, ich breaking upwards] Das wollte ich zuerst sagen! | -
+m_ten5_first0 | ich | [indignant, voice thick, ich breaking upwards] Das wollte ich als Erster sagen! | -
 m_ten5_eye0 | weinst | [calls it out, voice full of water] Gut gemacht, Kleine! [thick, sniffing, weinst asked gently] Loretta, weinst du? | -
 m_ten5_sea-water0 | Gut | [straight face, thin ice, dry] Das ist Meerwasser… [gives up, all the warmth on gut] Gut gemacht, Station Zehn. | -
 m_ten5_passed0 | Kollegin | [one soft stamp] Bestanden. [equals now, leans gently on Kollegin] Gut gemacht, Kollegin. [drifting off, content, slower and softer] Bitte das Licht löschen. Gute Nacht. | -

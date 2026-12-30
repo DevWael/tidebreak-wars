@@ -13,7 +13,7 @@ v_redboat_attack1 | los | [holds them on a thread] Ganz leise... [breath bursts 
 v_redboat_attack2 | Störung | [sincere and soft, dips on Störung] Verzeiht die Störung. | Verzeiht, es ist spät.
 v_redboat_attack3 | gleich | [lively for once, gleich light and short] Wir sind gleich fertig. [cools it with one breath] Pst. | Nur ein Minütchen. Pst.
 v_redboat_attack4 | gut | [firm and low, rising forward] Geradeaus. [softer, gut left behind on the water] Schlafen Sie gut. | Wir fahren los. Schlafen Sie gut. | to=player | moment=He steers for the lights at the far shore with the wind behind him, and sends you, who stay on the pier, to bed.
-v_redboat_ability0 | einmal | [gathers them in, slow and even] Zusammen. [confidential, einmal set down softly] Nur einmal. | Gemeinsam. Nur einmal.
+v_redboat_ability0 | Einmal | [confidential, Einmal set down softly, level after it] Einmal laut, Jungs. | Einmal zusammen, Jungs.
 v_redboat_ability1 | jetzt | [whisper stretched like thread] Wenn ich nicke... [falls without weight] jetzt. | Schaut zu mir... jetzt. | moment=They stand around a sleeping friend with a cake and unlit candles. All of them look at his chin and wait for the smallest nod.
 v_redboat_ability2 | gemerkt | [marvels, gemerkt small as a drop] Das Wasser hat nichts gemerkt. | Das hat keiner gehört.
 v_redboat_retreat0 | Zehenspitzen | [tiny even steps, tickled on Zehenspitzen] Auf Zehenspitzen heim. | Ganz leise nach Hause.

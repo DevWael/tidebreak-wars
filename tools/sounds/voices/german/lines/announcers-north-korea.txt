@@ -2,11 +2,11 @@ a_north-korea_welcome0 | Zweimal | [chin up, one tight note] Willkommen, Command
 a_north-korea_winning0 | Uniform | [bright fanfare, held in check] Der Sieg ist nahe, Commander! [bursting, runs away, highest on Uniform] Meine Uniform ist gebügelt! | -
 a_north-korea_losing0 | Plan | [high wire, no wobble] Der Gegner gewinnt gleich! [faster, pitch escaping on Plan] Das steht so nicht im Plan! | -
 a_north-korea_flood_soon0 | Anhöhe | [bugle call, rising] Flut in zehn Sekunden! [highest on Anhöhe, forgets to breathe] Alle auf die Anhöhe! [lower, human, very fast] Ich auch! | -
-a_north-korea_ebb_soon0 | tiefes | [top note, marching down] Ebbe! Zehn Sekunden! [lower, hard on tiefes] Schiffe in tiefes Wasser! [lowest, form gone, snapped shut] Bitte! | -
+a_north-korea_ebb_soon0 | tiefe | [top note, marching down] Ebbe! Zehn Sekunden! [lower, hard on tiefe] Schiffe ins tiefe Wasser! [lowest, form gone, snapped shut] Bitte! | -
 a_north-korea_flood0 | gerührt | [reads the watch, neat and level] Flut eingetroffen. [approves, crisp] Pünktlich. [voice softens by accident] Ich bin... [swallows it back on gerührt] gerührt. | -
 a_north-korea_ebb0 | hintereinander | [lowers the flag, even] Es herrscht Ebbe. [parade order, secretly pleased lift on hintereinander] Fahrzeuge bitte hintereinander. | -
 a_north-korea_tide_risk0 | rauf | [stiff alarm, loud, one height] Fahrzeuge im Wasser! [by the book, too fast] Auf die Anhöhe! [voice jumps a fence on rauf] Bitte, rauf da! | -
-a_north-korea_ship_risk0 | Tiefes | [quotes it, faster and faster] Schiffe dürfen nicht auf Sand stehen! [bare voice, peak on Tiefes] Tiefes Wasser! | -
+a_north-korea_ship_risk0 | tiefe | [quotes it, faster and faster] Schiffe dürfen nicht auf Sand stehen! [bare voice, peak on tiefe] Ins tiefe Wasser! | -
 a_north-korea_ship_aground0 | Vorbildliche | [snaps upright, clear] Schiff auf Grund. [admiring, drifts up on Vorbildliche] Vorbildliche Haltung. [catches himself, pulled down low] Furchtbar. | -
 a_north-korea_tank_drowned0 | gegrüßt | [correct, but far too quiet] Ein Fahrzeug ist versunken. [note bends, cannot straighten] Es hat... [nearly gone, breath on gegrüßt] gegrüßt. | -
 a_north-korea_sea_stopped0 | angemeldet | [formal complaint, even syllables] Ein Gebäude wurde überflutet. [scandalised, a step up on angemeldet] Das Meer war nicht angemeldet. | -
@@ -42,11 +42,11 @@ a_north-korea_sold0 | Mütze | [discreet, level, cut short] Gebäude verkauft. [
 a_north-korea_repair_start0 | Lineal | [even march, no hurry] Die Reparatur hat begonnen. [warmly exact, neat weight on Lineal] Mit Lineal. | -
 a_north-korea_enemy_power0 | unerlaubte | [icy, stretched, highest on unerlaubte] Drüben steht eine unerlaubte Superwaffe! [thin, a little too fast] Bitte entfernen! | Drüben steht eine unerlaubte Maschine! Bitte entfernen!
 a_north-korea_enemy_ready0 | Hände | [too controlled, no vibration in the voice] Feindliche Superwaffe bereit! [insists on it, higher] Ich bin ruhig! [lower, control goes on Hände] Meine Hände... | Drüben ist die Maschine bereit! Ich bin ruhig! Meine Hände...
-a_north-korea_strike0 | roten | [sharp, the peak on roten] Den roten Kreis verlassen! [level, much faster] Sofort! [lower, form forgotten] Schnell weg! | -
+a_north-korea_strike0 | Kreis | [sharp, the peak on Kreis] Den roten Kreis verlassen! [level, much faster] Sofort! [lower, form forgotten] Schnell weg! | -
 a_north-korea_strike_stopped0 | Atmen | [holds the last of his air] Feindlicher Angriff abgewehrt. [lets the air go, floats on Atmen] Das Atmen ist wieder gestattet. | Alles abgewehrt. Das Atmen ist wieder gestattet.
 a_north-korea_power_ready0 | schwer | [proclaimed slowly, bright brass tone] Unsere Superwaffe ist bereit. [brass fades, steps down] Der Schlüssel ist... [unprepared, very soft on schwer] schwer. | Unsere Maschine ist bereit. Der Schlüssel ist... schwer.
 a_north-korea_choose_target0 | Ziel | [courteous, level, small lift on Ziel] Bitte benennen Sie das Ziel, Commander. | -
 a_north-korea_launched0 | Zurückholen | [triumph over the loudspeaker] Superwaffe gestartet! [leafing, sinks step by step from Zurückholen] Ein Formular zum Zurückholen fehlt. | Maschine gestartet! Ein Formular zum Zurückholen fehlt.
-a_north-korea_our_strike_stopped0 | Rede | [dutiful, level, little breath behind it] Unser Angriff ist gescheitert. [wistful, chin down, sinks softly on Rede] Ich hatte eine Rede. | Unser Versuch ist gescheitert. Ich hatte eine Rede.
+a_north-korea_our_strike_stopped0 | Rede | [dutiful, level, little breath behind it] Unser Angriff ist gescheitert. [wistful, chin down, sinks softly on Rede] Ich hatte schon eine Rede. | Unser Versuch ist gescheitert. Ich hatte schon eine Rede.
 a_north-korea_victory0 | freue | [trumpet tone, very bright] Gewonnen! [leaps out of the uniform, higher on freue] Ich freue mich! [voice tumbling, laughing by mistake] Sehr sogar! [freezes, much lower] Also... [salutes, still glowing warm] offiziell! | -
 a_north-korea_defeat0 | Danke | [regulation tone, very soft] Verloren, Commander. [keeps the form, slower] Mein Bericht hat eine Seite. [stop, breath not quite steady] Darauf steht: [form gone, plain and warm on Danke] Danke. | -

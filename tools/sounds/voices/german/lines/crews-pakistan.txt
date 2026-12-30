@@ -1,4 +1,4 @@
-v_pakistan_select0 | rein | [bouncing run-up, lets go on rein] Warmgelaufen! Ich will rein! | -
+v_pakistan_select0 | Feld | [bouncing run-up, lets go on Feld] Warmgelaufen! Ab aufs Feld! | -
 v_pakistan_select1 | Hier | [flung wide over the field, highest on Hier] Hier! Ich steh frei! | -
 v_pakistan_select2 | fünf | [fresh, proud little hop on fünf] Seit fünf auf den Beinen! | -
 v_pakistan_select3 | ich | [hushed commentator, building] Das ganze Stadion... [suddenly small, simply overwhelmed] und dann ich! | - | moment=Sixty thousand people hold their breath. You could have called any of them, and it is he who may run out onto the grass.

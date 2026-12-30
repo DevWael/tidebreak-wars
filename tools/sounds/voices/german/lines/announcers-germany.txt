@@ -1,10 +1,10 @@
-a_germany_welcome0 | alles | [ruler straight, brisk] Leitstand. [small proud tap on alles] Läuft alles. [slower, dry, warmer at the end] Von mir aus kann das so bleiben. | -
-a_germany_winning0 | nichts | [tightening, brighter] Gleich gewonnen! [consonants snap, highest on nichts] Jetzt nichts mehr anfassen! | -
+a_germany_welcome0 | Läuft | [ruler straight, brisk] Leitstand. [small proud tap on Läuft] Läuft alles. [slower, dry, warmer at the end] Von mir aus kann das so bleiben. | -
+a_germany_winning0 | anfassen | [tightening, brighter] Gleich gewonnen! [consonants snap, highest on anfassen] Jetzt nichts mehr anfassen! | -
 a_germany_losing0 | Tun | [cold reading, one knock] Die gewinnen gleich! [drops, exact, no comfort] Ich hab's zweimal gerechnet. [hammers on Tun] Tun Sie was! | -
 a_germany_flood_soon0 | Anhöhe | [alarm bell, rises in steps] Flut in zehn Sekunden! [peak on Anhöhe, then stops] Alle Fahrzeuge auf die Anhöhe! | -
-a_germany_ebb_soon0 | tiefes | [starts high, falls like a weight] Ebbe in zehn Sekunden! [low, heavy on tiefes] Alle Schiffe in tiefes Wasser! | -
-a_germany_flood0 | doch | [reads the dial, level] Flut. Pünktlich. [tiny approving tap on doch, stop] Geht doch. | -
-a_germany_ebb0 | trägt | [down one notch, plain] Ebbe. [quicker, by the way] Ich bin's abgelaufen. [heel down, full stop on trägt] Der Boden trägt. | -
+a_germany_ebb_soon0 | tiefe | [starts high, falls like a weight] Ebbe in zehn Sekunden! [low, heavy on tiefe] Alle Schiffe ins tiefe Wasser! | -
+a_germany_flood0 | also | [reads the dial, level] Flut. Pünktlich. [tiny approving lift on also, stop] Na also. | -
+a_germany_ebb0 | trägt | [down one notch, plain] Ebbe. [quicker, by the way] Ich war schon draußen. [heel down, full stop on trägt] Der Boden trägt. | -
 a_germany_tide_risk0 | Hoch | [bitten, ice in it] Fahrzeuge schwimmen nicht! [single upward knock] Hoch da! [straight after, lower] Auf die Anhöhe! | -
 a_germany_ship_risk0 | Raus | [reads it off fast, tense and flat] Schiffe, noch ein halber Meter! [pushes hard on Raus] Raus, tiefes Wasser! | -
 a_germany_ship_aground0 | keiner | [little sigh before it, flat] Schiff auf Grund. [slow, level, closed teeth on keiner] Karte hat wieder keiner gelesen. | -
@@ -15,34 +15,34 @@ a_germany_ice_ship_risk0 | raus | [tight, voice pressed low] Das Eis macht zu! [
 a_germany_ice_broken0 | dünn | [each part set apart, level] Fahrzeug im Eis eingebrochen. [reads the number, flat] Vier Zentimeter. [breath out, almost gentle on dünn] Zu dünn. | -
 a_germany_vent_taken0 | läuft | [crisp click, clean end] Quelle angeschlossen. [hardly smiling, warm on läuft] Geld läuft. | -
 a_germany_vent_taken1 | Rechnet | [ticks it off, light] Die Quelle haben wir. [a light tap up on Rechnet] Rechnet sich. [flat, already turning away] Ich hab's gesagt. | -
-a_germany_vent_lost0 | Rohren | [reports it, clipped] Die haben unsere Quelle. [stiff, higher, bites Rohren] Mit meinen Rohren. | -
-a_germany_vent_lost1 | Monatsende | [knocks once, dull] Quelle verloren. [measured, dry tap on Monatsende] Das merkt man am Monatsende. | -
+a_germany_vent_lost0 | Rohren | [reports it, clipped] Die haben unsere Quelle. [stiff, Rohren left hanging high] Mit meinen Rohren. | -
+a_germany_vent_lost1 | Monatsende | [knocks once, dull] Eine Quelle weniger, [measured, dry tap on Monatsende] das merkt man am Monatsende. | -
 a_germany_vent_threat0 | Finger | [personally insulted, sharp and rising] Da dreht jemand an unserer Quelle! [lower, short as a slap on Finger] Finger weg! | -
-a_germany_attacked0 | wem | [exact, one knock, level] Einheit wird angegriffen. [cooler, polite, presses wem] Klären Sie bitte, von wem. | Einheit hat Schwierigkeiten. Klären Sie bitte, mit wem.
+a_germany_attacked0 | wem | [exact, one knock, level] Einheit wird angegriffen. [cooler, polite, voice stays up on wem] Klären Sie bitte, von wem. | Einheit hat Schwierigkeiten. Klären Sie bitte, mit wem.
 a_germany_base_attacked0 | gestrichen | [slams down, hard and loud] Die greifen die Basis an! [outraged, climbing to gestrichen] Da ist frisch gestrichen! | Ärger an der Basis! Da ist frisch gestrichen!
 a_germany_hq_danger0 | Reparieren | [strained, holding a weight] Hauptquartier hält nicht mehr! [the peak, hard on Reparieren] Reparieren! [lower, cut short] Jetzt! | -
-a_germany_building_lost0 | Pläne | [sober, no extra tone] Gebäude verloren. [firmer, calm, steady on Pläne] Die Pläne hab ich noch. | -
+a_germany_building_lost0 | Pläne | [sober, no extra tone] Gebäude verloren, [firmer, lifts on Pläne] aber die Pläne hab ich noch. | -
 a_germany_command_lost0 | ganzes | [ice, almost no voice] Hauptquartier verloren. [slips open, ganzes breaks off] Mein ganzes... [clears her throat, quick] Schon gut. [straight again, softer than before] Weiter. | -
-a_germany_unit_lost0 | zähle | [neat, chalk on stone, short] Einheit verloren. [quiet, only for herself, on zähle] Ich zähle mit. | -
+a_germany_unit_lost0 | mit | [neat, chalk on stone, short] Einheit verloren. [quiet, only for herself, on mit] Ich zähle mit. | -
 a_germany_ship_lost0 | Sehr | [listens first, then level] Schiff verloren. [dry, professional, low] Guter Motor. [half warm, rests long on Sehr] Sehr guter Motor. | -
 a_germany_air_lost0 | verloren | [reads aloud, hopeful edge] Flugzeug überfällig. [stop, crosses it out] Nein. [same tune, one tone deeper on verloren] Flugzeug verloren. | -
 a_germany_air_raid0 | Abwehr | [thin, loud, sharp] Feindliche Flugzeuge! [the peak, two hard beats on Abwehr] Abwehr einschalten! | Da oben kommt was! Abwehr einschalten!
-a_germany_submarine0 | anders | [certain, low and hard] U-Boot. [listens, precise, weight on anders] Meine Rohre klopfen anders. | -
+a_germany_submarine0 | anders | [listens, precise, lifts on anders] Meine Rohre klopfen anders. [certain, low and hard] Das ist ein U-Boot. | -
 a_germany_bridge_down0 | wenden | [bored fact, drops] Brücke eingestürzt. [pointed, a tone higher] Nicht meine. [flat like a machine, taps wenden] Bitte wenden. | -
 a_germany_capturing0 | Werkzeug | [sharp, forward, not yet full] Die sind in unserem Gebäude! [outraged, highest on Werkzeug] Mit meinem Werkzeug! | -
-a_germany_captured0 | Schlösser | [content, short and closed] Gebäude übernommen. [busy, quick, a tap on Schlösser] Ich tausche schon mal die Schlösser. | -
+a_germany_captured0 | Schlösser | [content, short and closed] Gebäude übernommen. [busy, quick, climbing to Schlösser] Ich tausche schon mal die Schlösser. | -
 a_germany_hacked0 | Leitung | [hisses, jumps on Leitung] Da ist jemand in meiner Leitung! [lower, stops at once] Gebäude steht still! | -
-a_germany_ready0 | Geprüft | [short, satisfied, level] Gebäude fertig. [dry click, lower] Geprüft. | -
+a_germany_ready0 | geprüft | [short, satisfied, clicks upward on geprüft] Gebäude fertig und geprüft. | -
 a_germany_special_ready0 | Kratzer | [pride leaks through, upright, even] Spezialeinheit fertig. [stern and slow, taps Kratzer] Bitte ohne Kratzer zurückbringen. | -
 a_germany_no_money0 | Nichts | [quiet, tilts up, listening] Hören Sie das? [dull tap, half a beat alone] Nichts. [slows down, runs out like a motor] Kein Geld, keine Maschinen. | -
 a_germany_low_power0 | Strom | [hard on Strom, then stops] Zu wenig Strom! [stretches it, annoyed] Alles kriecht. [exact order, falling] Ein Kraftwerk, bitte. | -
-a_germany_bad_place0 | Boden | [quick little brake] Nicht da. [patient, light pressure on Boden] Das gibt der Boden nicht her. | -
+a_germany_bad_place0 | Boden | [quick little brake] Da nicht, [patient, light pressure on Boden] das gibt der Boden nicht her. | -
 a_germany_job_cancelled0 | gesagt | [ruler stroke, clean end] Storniert. [murmured, barely triumphant, light on gesagt] Ich hab's gesagt. | -
-a_germany_sold0 | Schraube | [bookkeeping voice, even] Gebäude verkauft. [ticking, full stop, clean on Schraube] Keine Schraube übrig. | -
+a_germany_sold0 | Schraube | [bookkeeping voice, even] Gebäude verkauft, [ticking, full stop, clean on Schraube] bis zur letzten Schraube. | -
 a_germany_repair_start0 | großen | [lips half closed, climbing] Wird repariert. [calls down, unhurried, leans on großen] Geben Sie mir mal den großen Hammer? | -
 a_germany_enemy_power0 | leider | [frozen, exact, no melody] Die haben eine Superwaffe. [half tone lower, grim weight on leider] Gute Arbeit, leider. [harder, not louder] Muss weg. | Die haben da eine Maschine. Gute Arbeit, leider. Muss weg.
 a_germany_enemy_ready0 | Sekunden | [glass cold, shut hard] Deren Superwaffe ist bereit. [clipped, very clear on Sekunden] Wir reden hier von Sekunden. | Deren Maschine ist bereit. Wir reden hier von Sekunden.
-a_germany_strike0 | roten | [hard and level, not yet full] Achtung, Einschlag! [racing, peak on roten] Raus aus dem roten Kreis! | -
+a_germany_strike0 | Kreis | [hard and level, not yet full] Das schlägt hier ein! [racing, peak on Kreis] Raus aus dem roten Kreis! | -
 a_germany_strike_stopped0 | geschweißt | [level, breath out, drops] Deren Waffe ist hin. [one dry tap on geschweißt] Schlecht geschweißt. [lightly, almost cheerful] Ich hab's gesagt. | Deren Maschine ist hin. Schlecht geschweißt. Ich hab's gesagt.
 a_germany_power_ready0 | Ihrer | [grave, steady as a beam] Superwaffe bereit. [quieter, professional] Prüfen war mein Teil. [slower, a tap on Ihrer] Denken ist Ihrer. | Maschine bereit. Prüfen war mein Teil. Denken ist Ihrer.
 a_germany_choose_target0 | Bleistift | [neutral, placed with care, low] Ziel markieren. [thin line, precise tap on Bleistift] Mit dem Bleistift, nicht mit dem Daumen. | -

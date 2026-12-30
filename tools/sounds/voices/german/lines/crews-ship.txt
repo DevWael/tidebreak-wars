@@ -1,4 +1,4 @@
-v_ship_select0 | Herrlicher | [level, Herrlicher gently lifted] Herrlicher Morgen. | -
+v_ship_select0 | Morgen | [level, Morgen gently lifted] Herrlicher Morgen. | -
 v_ship_select1 | gerufen | [polite and even, small lift on gerufen] Sie hatten gerufen? | -
 v_ship_select2 | Tee | [light regret on Tee, then resolved] Der Tee kann warten. | -
 v_ship_select3 | Platz | [smooth, bows down onto Platz] Nehmen Sie doch Platz. | -
@@ -18,4 +18,4 @@ v_ship_ability1 | Maestro | [rings out, glowing on Maestro] Maestro, bitte! | Da
 v_ship_ability2 | Ohren | [grand, filling the hall] Meine Damen und Herren... [leans down, confidential, lifts on Ohren] Ohren zu. | Meine Damen und Herren... es wird laut.
 v_ship_retreat0 | spät | [mild surprise, light lift on spät] Ach, schon so spät? | Oh, ist das spät geworden.
 v_ship_retreat1 | ohnehin | [clipped, dignity rises on ohnehin] Wir wollten ohnehin gehen. | Wir mussten ohnehin los.
-v_ship_retreat2 | Genug | [lowered voice, Genug a little longer] Genug der Aufregung. [straightens up, two light closing notes] Besten Dank. | Genug für heute. Besten Dank.
+v_ship_retreat2 | Aufregung | [lowered voice, Aufregung a little longer] Genug der Aufregung. [straightens up, two light closing notes] Besten Dank. | Genug für heute. Besten Dank.

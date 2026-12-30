@@ -4,7 +4,7 @@ v_engineer_select2 | Rück | [clipped, shoved out first] Rück mal. [already muf
 v_engineer_select3 | durchgebrannt | [knowing sigh, sinks softly onto durchgebrannt] Och, durchgebrannt. | - | speed=normal
 v_engineer_select4 | Stecker | [patient, level, two hard taps on Stecker] Is der Stecker überhaupt drin? | -
 v_engineer_move0 | du | [tossed lightly, sharp point on du] Hier, trag du mal. | -
-v_engineer_move1 | schwer | [groans up, drops schwer like a sack] Is die Tasche schwer! | -
+v_engineer_move1 | schwer | [groans upward] Boah, [heaves, drops schwer like a sack] is die Tasche schwer! | -
 v_engineer_move2 | anfassen | [sharp alarm, stops them cold on anfassen] Nix anfassen! [running, breath rattling] Ich komme! | -
 v_engineer_move3 | Hammer | [sudden sharp call, Hammer hit hardest] Vorsicht, Hammer! | -
 v_engineer_move4 | übrig | [rattles along, almost humming] Eine Schraube [gloomy prophecy, sinks on übrig] bleibt immer übrig. | - | moment=She shakes a full box beside her ear while she walks. She has done this for twenty years and knows how every evening ends.
@@ -12,9 +12,9 @@ v_engineer_attack0 | Türschloss | [matter-of-fact and brisk, Türschloss snappe
 v_engineer_attack1 | ab | [narrows her voice, aims] Die Schraube da. [flicked away, short and high on ab] Und ab! | Das Ding da. Weg damit.
 v_engineer_attack2 | verkabelt | [outraged, voice cracks on verkabelt] Wer hat das verkabelt? | Wer hat das so verknotet?
 v_engineer_attack3 | schief | [offended, drags out schief] Die Wand is schief. [brightens at once, marching off] Moment. | Das Bild hängt schief. Moment.
-v_engineer_attack4 | großen | [full throat, großen hit hardest] Den großen Schlüssel! | Gib mal den Großen her!
+v_engineer_attack4 | großen | [full throat, großen hit hardest] Den großen Schlüssel! | Her mit dem großen Schlüssel!
 v_engineer_ability0 | Mucks | [frozen lips, slow weight on Mucks] Keinen Mucks. | Einen Moment Ruhe.
-v_engineer_ability1 | komm | [crooned low, komm very long] Na komm... [melts, a tiny soft pat] rein mit dir. | Sachte... da bist du ja.
+v_engineer_ability1 | Draht | [close and slow, no movement] Nicht zappeln... [melts, warm tap on Draht] braver Draht. | Sachte... da bist du ja. | moment=She talks the last wire into its place the way one talks to a cat that will not sit still.
 v_engineer_ability2 | ich's | [brisk bargain, all on one note] Wenn's läuft, [cheeky lift, lands on ich's] war ich's. | Wenn's klappt, war ich's.
 v_engineer_retreat0 | Schraubenzieher | [frantic, scrambles up to Schraubenzieher] Wo is mein Schraubenzieher? | Wo is denn meine Zange?
 v_engineer_retreat1 | Werkzeug | [heels dug in, stubborn weight on Werkzeug] Erst das Werkzeug! | Erst der Kasten!

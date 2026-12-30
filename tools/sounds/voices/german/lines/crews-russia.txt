@@ -9,4 +9,4 @@ v_russia_attack0 | Zeit | [dark pressure, rises slowly to Zeit] Es wird Zeit. | 
 v_russia_attack1 | Einer | [picks it, weight on Einer] Einer. [closed at once, dry and level] Genügt. | Wenig genügt.
 v_russia_attack2 | Ruhe | [disapproves, forward and hard] Lärm. [settles it in the cellar on Ruhe] Dann Ruhe. | Laut. Dann leise. | moment=Somebody plays the drums at the end of the corridor. In his head he has already been there, and back.
 v_russia_retreat0 | Na und | [breath out, a step lower, dares you to ask] Zurück. Na und. | Nach Hause. Na und. | moment=The hem of his coat is smoking and you have raised one eyebrow. He hangs the coat on the hook as he does every evening.
-v_russia_retreat1 | Leute | [curt, one step down] Wir gehen. [mutters, nearly complains, weight on Leute] Zu viele Leute. | Wir gehen. Zu viel Lärm.
+v_russia_retreat1 | Leute | [curt, then a stop] Wir gehen. [mutters, nearly complains, weight on Leute] Zu viele Leute. | Wir gehen. Zu viel Lärm.

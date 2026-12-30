@@ -2,8 +2,8 @@ a_iran_welcome0 | ran | [near the lamp, vowel hanging] Guten Abend, mein Freund.
 a_iran_winning0 | Land | [wakes up, leaning forward] Fast gewonnen, mein Freund! [leans out, brightest on Land] Ich seh schon Land! [pulls with him, strong and rising] Weiter! | -
 a_iran_losing0 | Ruder | [hard, no velvet] Uns läuft das Boot voll! [faster, level] Die gewinnen! [the peak, thrown hard onto Ruder] An die Ruder! | -
 a_iran_flood_soon0 | Rauf | [velvet torn, first step] Flut! Weg vom Wasser! [second step, peak on Rauf] Rauf, alle! [third step, lower, hard] Zehn Sekunden! | -
-a_iran_ebb_soon0 | raus | [quick slope downward] Ebbe! [step lower, hard edge] Zehn Sekunden! [lowest, thrown far out, weight on the last raus] Schiffe raus, ganz weit raus! | -
-a_iran_flood0 | schlafen | [breathes with the swell] Flut. [tucks them in, fading, soft on schlafen] Jetzt schlafen die Felsen. | -
+a_iran_ebb_soon0 | weit | [quick slope downward] Ebbe! [step lower, hard edge] In zehn Sekunden! [lowest, thrown far out on weit] Alle Schiffe weit raus! | -
+a_iran_flood0 | Felsen | [breathes with the swell] Flut. [tucks them in, fading, soft on Felsen] Jetzt schlafen die Felsen. | -
 a_iran_ebb0 | Krebse | [lets it run out] Ebbe. [listening, half voice] Hören Sie? [tiny smile, one light tap on Krebse] Die Krebse sind unterwegs. | -
 a_iran_tide_risk0 | Rauf | [hoarse, from the dark] Das Wasser ist an den Rädern! [one heave, loudest on Rauf] Rauf! [lower, pulling on] Schnell rauf! | -
 a_iran_ship_risk0 | Raus | [low rasp, scraping] Die Schiffe schrammen schon! [turns them round, firm on Raus] Raus! [lower, one long push] Ins Tiefe! | -
@@ -30,21 +30,21 @@ a_iran_air_raid0 | Sterne | [harsh, loud, sudden] Fremde Flugzeuge! [amazed and 
 a_iran_submarine0 | atmen | [low, short and dark] U-Boot. [deeper still] Tief unten. [breathes along with it on atmen] Ich höre es atmen. | -
 a_iran_bridge_down0 | Wasser | [level, slow to start] Die Brücke ist weg. [heavy, lands low on Wasser] Ich hab sie ins Wasser fallen hören. | -
 a_iran_capturing0 | Schatten | [hissing, sharp on Schatten] Schatten in unserem Gebäude! [lower, hard, running on] Die nehmen es uns weg! | -
-a_iran_captured0 | Licht | [quietly proud, leaning forward] Das Gebäude ist unseres. [glows, one vowel longer on Licht] Ich hab schon Licht gemacht. | -
+a_iran_captured0 | Licht | [quietly proud, leaning forward, glows on Licht] Ich hab schon Licht gemacht, [settles low, content] das Gebäude ist unseres. | -
 a_iran_hacked0 | Wind | [frowns, slows on the vowel] Ein Gebäude ist dunkel. [suspicious, murmured, leans on Wind] Dabei geht gar kein Wind. | -
 a_iran_ready0 | fertig | [short, knotted tight on fertig] Gebäude ist fertig. [loosened, almost mumbled, vowels hanging] Die Nacht ist lang. | -
 a_iran_special_ready0 | wach | [reverent, hushed, slow] Die Spezialeinheit ist da. [tired and happy, soft lift on wach] Dafür bin ich wach geblieben. | -
-a_iran_no_money0 | Mondschein | [empty net, short breath] Kein Geld im Netz. [leans back, unworried drawl on Mondschein] Nur Mondschein. | -
+a_iran_no_money0 | Mondschein | [empty net, short breath] Kein Geld im Netz, [leans back, unworried drawl on Mondschein] nur Mondschein. | -
 a_iran_low_power0 | Kraftwerk | [alert, sinks low with the lamp] Die Lampen werden müde. [plain, without velvet, firm on Kraftwerk] Wir brauchen ein Kraftwerk. | -
 a_iran_bad_place0 | hält | [doubtful, slow, tries hält softly] Das hält hier nicht, mein Freund. [slow circle, up at the end] Schauen Sie sich um. | -
-a_iran_job_cancelled0 | Zurück | [light, lets it go] Abgebrochen. [amused, one small lift on Zurück] Zurück ins Wasser damit. | -
+a_iran_job_cancelled0 | Wasser | [light, lets it go] Abgebrochen. [amused, one small dip on Wasser] Zurück ins Wasser damit. | -
 a_iran_sold0 | Münzen | [weighs it, unhurried] Gebäude verkauft. [close, coaxing] Hier, fühlen Sie mal. [one bright little drop on Münzen] Münzen. | -
-a_iran_repair_start0 | hält | [one long, warm brush stroke] Wir reparieren. [lower, content, to himself, rests on hält] Langsam, dann hält es auch. | -
+a_iran_repair_start0 | hält | [one long, warm brush stroke] Wir reparieren. [lower, to himself, rises a little on hält] Langsam, dann hält es auch. | -
 a_iran_enemy_power0 | glüht | [chill, low, uneasy on glüht] Da hinten glüht was. [quieter, voice far away] Die haben eine Superwaffe. [sudden, short, close] Los, hin! | Da hinten glüht was. Die haben eine Riesenmaschine. Los, hin!
 a_iran_enemy_ready0 | Frösche | [low and stony, very plain] Deren Superwaffe ist bereit. [holds still, listening outward, light on Frösche] Sogar die Frösche sind still. | Deren Maschine ist bereit. Sogar die Frösche sind still.
-a_iran_strike0 | roten | [ripped open, not yet full] Das ist kein Stern! [the peak, hard on roten] Raus aus dem roten Kreis! [lower, all his breath] Weg! | -
+a_iran_strike0 | Kreis | [ripped open, not yet full] Das ist kein Stern! [the peak, hard on Kreis] Raus aus dem roten Kreis! [lower, all his breath] Weg! | -
 a_iran_strike_stopped0 | Wasser | [loosens slowly, Wasser long and warm] Deren Angriff ist ins Wasser gefallen. [half asleep with relief, very low] Die Nacht ist lang. | Deren Plan ist ins Wasser gefallen. Die Nacht ist lang.
-a_iran_power_ready0 | kalt | [admits it, low and plain] Unsere Waffe ist bereit. [subdued, breathy, long on kalt] Mir sind die Hände kalt geworden. | Unsere Maschine ist bereit. Mir sind die Hände kalt geworden.
+a_iran_power_ready0 | Hände | [admits it, low and plain] Unsere Waffe ist bereit. [subdued, breathy, long on Hände] Mir sind die Hände kalt geworden. | Unsere Maschine ist bereit. Mir sind die Hände kalt geworden.
 a_iran_choose_target0 | Stelle | [grave, low, gently weighted on Stelle] Suchen Sie die Stelle aus, mein Freund. [lifts the lamp, very steady] Ich halte das Licht. | -
 a_iran_launched0 | hell | [draws the line upward] Unsere Waffe steigt. [awed, hell hanging open] Das ganze Meer ist hell. | Unsere Maschine steigt. Das ganze Meer ist hell.
 a_iran_our_strike_stopped0 | erloschen | [tired nod, down on erloschen] Unser Angriff ist erloschen. [slower, sinks away] Einfach so, über dem Meer. | Unser Funke ist erloschen. Einfach so, über dem Meer.

@@ -2,7 +2,7 @@ v_infantry_select0 | alle | [pushes off hard] Alle da! [proud hoarse tail, warm 
 v_infantry_select1 | Liste | [rattles flat, one proud tap on Liste] Stiefel an, Liste stimmt. | -
 v_infantry_select2 | hin | [hoarse and eager, bounces up to hin] Wo geht's heut hin? | -
 v_infantry_select3 | Stiefel | [big voice, chest like a barrel] Alle fertig! [suddenly small, lifts on Stiefel] Wer hat meine Stiefel? | - | moment=A perfect row, everybody tidy and proud. Then he looks down and sees his own ten toes on the wet grass.
-v_infantry_select4 | laufen | [coiled low, springs on laufen] Ein Wort, und wir laufen! | -
+v_infantry_select4 | laufen | [tight and clear, springs on laufen] Ein Wort, und wir laufen! | -
 v_infantry_move0 | links | [swinging hiker's beat, links hardest] Und links, und rechts! | -
 v_infantry_move1 | wieder | [dry, level] Zu Fuß. [sags low, creaking on wieder] Schon wieder. | -
 v_infantry_move2 | mir | [flung wide open, highest on mir] Alle mir nach! | -
@@ -13,7 +13,7 @@ v_infantry_attack1 | anschieben | [deep push, strains onward from anschieben] Al
 v_infantry_attack2 | geschafft | [panting, short pushes, up to geschafft] Kommt, gleich geschafft! | Nur noch ein paar Meter!
 v_infantry_attack3 | anderen | [dictates flat, pencil speed] Fürs Protokoll: [pure innocence, voice points up on anderen] Angefangen haben die anderen! | Fürs Protokoll: Wir waren nett!
 v_infantry_attack4 | Freitag | [fairground barker, reeling them in] Wer zuerst da is, [pulls out the prize, Freitag ringing] hat Freitag frei! | Wer zuerst da is, kriegt Kuchen!
-v_infantry_ability0 | alle | [cuts through chatter, steady on alle] Schaut mal alle her! | Alle mal zu mir!
+v_infantry_ability0 | her | [cuts through chatter, steady on her] Schaut mal alle her! | Alle mal zu mir!
 v_infantry_ability1 | Stempel | [clerk's flat drone, Stempel comes down heavily] Ohne Stempel kein Zutritt! | Ohne Formular kein Zutritt!
 v_infantry_ability2 | aufeinander | [close and rough, tender weight on aufeinander] Passt aufeinander auf. | Bleibt schön beieinander.
 v_infantry_retreat0 | alle | [short clear call] Zurück! [worry roughens it, firm on alle] Und zwar alle! | Kommt alle mit heim!

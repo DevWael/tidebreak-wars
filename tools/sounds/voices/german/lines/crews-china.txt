@@ -6,7 +6,7 @@ v_china_move0 | kleiner | [thin and even, kleiner lifted] Ein kleiner Schritt. |
 v_china_move1 | gezeichnet | [one smooth curve, high on gezeichnet] Genau wie gezeichnet. | -
 v_china_move2 | Woche | [composed, strolling lightly past the others] Der Platz ist reserviert. [tucked in softly, small gleam on Woche] Seit letzter Woche. | -
 v_china_attack0 | schachmatt | [glides forward, hovers] Und... [set down softly, porcelain on wood] schachmatt. | Und... mein Spiel.
-v_china_attack1 | früh | [quick bright glance up] Schon fertig? [elegant regret, swings outward on früh] So früh. | Schon vorbei? So früh.
+v_china_attack1 | Finger | [quick bright glance up, light on Finger] Ein Finger. [elegant, light, voice left hanging] Mehr nicht. | Eine Hand. Mehr nicht. | moment=She has lifted one finger only, and the whole hall is already clapping. The kettle has not even begun to sing.
 v_china_attack2 | Gestern | [advancing, clear, evenly weighted words] Es gab einen besseren Zug. [a stop, lighter, lifted once] Gestern. | Es ging auch einfacher. Gestern.
 v_china_retreat0 | Auch | [completely unshaken, Auch lifted a hair, level] Auch geplant. | Wie geplant.
 v_china_retreat1 | sehen | [draws back, quieter and tighter] Einen Schritt zurück. [hushed promise, curls up on sehen] Ihr werdet sehen. | Ein Stück zurück. Ihr werdet sehen.
