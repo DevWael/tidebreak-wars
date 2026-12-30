@@ -59,5 +59,6 @@ public partial class Battle
 
     /// <summary>The word at the end for who only watches: the name of who has won. Null for all others.</summary>
     internal string? Verdict => Together is { Watches: true } && Now.Winner >= 0 ? T($"{Sides.FullName(Now.Winner)} wins", "victory").Caps()
+        : Together is { War: { } all } && Now.Winner >= 0 && Match.Setup.Players[Player].Side == Now.Winner && Match.Setup is { War: not 0, Giants: true } && all.War.Over ? T("The coast is ours").Caps()
         : Together == null && Replay == null && Won && Conquests.IsLast(Match.Setup.War) ? T("The coast is yours").Caps() : null;
 }
