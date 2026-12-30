@@ -21,7 +21,7 @@ a_ukraine_vent_threat0 | balai | [wide awake, jumps up] Ils tournent autour du g
 a_ukraine_attacked0 | nôtres | [grabs him, one rush up to nôtres] Hé, ils attaquent les nôtres ! [short, pushed forward] On y va, chef, on y va ! | Hé, ça va mal pour les nôtres ! On y va, chef, on y va !
 a_ukraine_base_attacked0 | rien | [far too loud, sharp] La base est attaquée ! [one deaf note, loudest on rien] Hein ? J'entends plus rien ! | Ça cogne à la base ! Hein ? J'entends plus rien !
 a_ukraine_hq_danger0 | dedans | [wide awake, over the noise] Le QG penche ! [fast, almost a laugh, loudest on dedans] Et moi, je suis dedans ! [one short hard call] À l'aide ! | -
-a_ukraine_building_lost0 | câblé | [bounces once, then rolls out] Il est tombé, le bâtiment. [softer, a step lower on câblé] C'est moi qui l'avais câblé... | -
+a_ukraine_building_lost0 | câblé | [bright start, breaks off surprised] Il s'est écroulé, le bâtiment. [softer, a step lower on câblé] C'est moi qui l'avais câblé... | -
 a_ukraine_command_lost0 | ligne | [the ball lies still, low, no bounce] Le QG est par terre. [checks, a small catch on ligne] Mais moi, je suis en ligne ! [flares up, stubborn] Si, si ! | -
 a_ukraine_unit_lost0 | moins | [tiny, through her teeth] Aïe. [dull, no spring, sinks on moins] On est un de moins. | -
 a_ukraine_ship_lost0 | beau | [slips under, trailing] Il a coulé, le bateau... [half smile, voice bends on beau] Salut, mon beau. | -

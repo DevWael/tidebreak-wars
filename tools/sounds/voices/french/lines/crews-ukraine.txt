@@ -1,4 +1,4 @@
-v_ukraine_select0 | avant | [skids in, words tumbling, avant highest] J'étais là avant l'appel ! | -
+v_ukraine_select0 | appel | [skids in, words tumbling, appel highest] J'étais là avant l'appel ! | -
 v_ukraine_select1 | morceau | [surprised squeak of pride on morceau] En un seul morceau ! | -
 v_ukraine_select2 | rien | [shouted over the noise] Quoi ? [higher, stretched against the engine on rien] J'entends rien ! | -
 v_ukraine_select3 | normal | [casual, level, a shade too smooth] Si ça cliquette, [hurries the comfort, normal ends too high] c'est normal ! | -

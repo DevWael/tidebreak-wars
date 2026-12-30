@@ -1,8 +1,8 @@
 v_infantry_select0 | là | [pushes off hard, hoarse pride on là] Tout le monde est là ! | -
 v_infantry_select1 | signés | [rattles flat, one breath] Chaussures lacées, [proud little tap on signés] papiers signés. | -
-v_infantry_select2 | où | [hoarse and eager, bounces up on où] Alors, on marche où ? | -
+v_infantry_select2 | où | [hoarse and eager, bounces up on où] Alors, on part où ? | -
 v_infantry_select3 | bottes | [parade voice, big as a barrel] Prêts ! [suddenly small, sheepish, lifts on bottes] Euh... qui a mes bottes ? | -
-v_infantry_select4 | hop | [held tight, springs up on the last hop] Vous dites hop, et hop ! | -
+v_infantry_select4 | part | [held tight, springs up on part] Vous dites hop, on part ! | -
 v_infantry_move0 | deux | [clapped beat, firm] Une, deux ! [same beat, brighter, wide on deux] Une, deux ! | -
 v_infantry_move1 | Encore | [dry, level] On marche. [sags low, creaking on Encore] Encore. | -
 v_infantry_move2 | suit | [flung wide open, highest on suit] Tout le monde me suit ! | -

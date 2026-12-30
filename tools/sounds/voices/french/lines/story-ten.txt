@@ -22,7 +22,7 @@ m_ten1_property0 | colis | [doorbell manners, smooth, colis slightly longer] Je 
 m_ten1_fragile0 | fragile | [high, horrified, fragile nearly cracks] C'est marqué fragile ! [pleads down the line, panting] Tirez avec précaution, tout le monde ! | C'est marqué fragile ! Allez-y avec précaution, tout le monde !
 m_ten1_guards0 | gardes | [climbs, bursting with pride on gardes] J'ai appelé mes gardes ! [quick, already sure of the applause, bright] Ils vont nous aider ! | -
 m_ten1_names0 | noms | [all the air goes out, falling] Oh… [tiny, slower, sinking on noms] Ils ne connaissent pas encore vos noms. | -
-m_ten1_scarf1 | écharpe | [teeth together, clipped, shivering slightly] L'eau est froide. [stubborn, écharpe flat and heavy] Je garde l'écharpe. [one hard push forward] J'envoie des chars. | L'eau est froide. Je garde l'écharpe. J'envoie du monde.
+m_ten1_scarf1 | écharpe | [teeth together, clipped, shivering slightly] L'eau est froide. [stubborn, écharpe flat and heavy] Je garde l'écharpe. [one hard push forward] Je vous envoie du monde. | -
 m_ten1_leaves2 | Presque | [presents it, broad and grand] Et l'eau rentre chez elle ! [boasts loudly, then shrinks on Presque] Pile à l'heure ! Presque ! [small, rising, holds her breath] C'était bien ? | -
 m_ten1_praise0 | machine | [unsure, behind his hand, half whispered] On ne félicite pas une machine, Commandant. [a stop, breath out] C'est… [machine soft, no longer believes it] une machine. | -
 m_ten1_page0 | milieu | [reading aloud, a proud beginner, singsong] Mon manuel s'arrête à la page cinquante, [same tune, milieu lifts, cut off mid-flight] au beau milieu d'une | -
@@ -31,7 +31,7 @@ m_ten1_what0 | quoi | [bass goes down cellar stairs, quoi stretched] Et il y a q
 m_ten1_brakes0 | freins | [thinks first, then freins proud and bright] Les freins, je crois ! | -
 m_ten1two_three0 | forteresse | [shares it out evenly, one flat step each] Trois caisses. Une est à nous. Vous les ouvrez. [easy as a tin, forteresse light, unhurried] Moi, j'ouvre la forteresse. | -
 m_ten1two_fort-ours1 | sonné | [breathless on the stairs] C'est ma forteresse ! [truly wounded, thin voice, highest on sonné] Vous n'avez même pas sonné ! | -
-m_ten1two_rockets-on1 | vos yeux | [plain fact, low gravel, level] Mes roquettes vont jusqu'à la caisse du sud. [slower, vos yeux costs him a breath] Mais il leur faut vos yeux, Commandant. | Mes gens vont jusqu'à la caisse du sud. Mais il leur faut vos yeux, Commandant.
+m_ten1two_rockets-on1 | vos yeux | [plain fact, low gravel, level] Je tire jusqu'à la caisse du sud. [slower, vos yeux costs him a breath] Mais il me faut vos yeux, Commandant. | J'atteins la caisse du sud. Mais il me faut vos yeux, Commandant.
 m_ten1two_shut0 | grand | [knocks in time, cheerful] La porte est fermée ! [voice travels up and up, grand called wide] Il faut quelqu'un de grand pour l'ouvrir ! | -
 m_ten1two_bell6 | plus grosse | [forgiving, smooth, sloping gently down] Vous n'avez pas entendu la sonnette. [gently proud, longer on plus grosse] J'en ai apporté une plus grosse. | -
 m_ten2_briefing0 | presque tout | [recites it, bright and careful] Le manuel a cent pages. J'en ai cinquante. [does the sum, presque tout flies up] C'est presque tout ! | -
@@ -93,7 +93,7 @@ m_ten3two_swim0 | De l'eau | [reads it fast and firm] Page neuf : les gardes ne 
 m_ten4_briefing0 | disparu | [official tone, but disparu comes out hollow] La Station Dix a disparu, et la mer s'est arrêtée. [slower, quieter, no form left] C'est marée basse partout. | -
 m_ten4_briefing1 | moi | [to his boots, breath first] Elle est partie dans la jungle. [takes the blame, moi low and plain] C'est moi… [one step lower, worn thin] qui lui ai dit de partir. | -
 m_ten4_briefing2 | ensemble | [firm, order restored] Alors nous allons la chercher. [warmer, wide on ensemble] Tous ensemble. [mild, dry, one tone lower] Et sans bruit, Gleb. | -
-m_ten4_game0 | adore | [small and damp, then lights up] Vous me cherchez ? [tries to whisper, adore bursts out anyway] J'adore ce jeu ! [giggling, tries to be quiet] C'est froid ! | -
+m_ten4_game0 | adore | [small and damp, then lights up] Vous me cherchez ? [joy bursts out loud on adore] J'adore ce jeu ! [giggling, bright, out of breath] C'est froid ! | -
 m_ten4_too0 | aussi | [quick, under his breath, aussi tapped exactly] Ses gardes la cherchent aussi. [a tone lower, dislikes it] Ils ont des chars. | Ses gardes la cherchent aussi. Ils ont de gros engins.
 m_ten4_cold10 | Froid | [pops out high, all glee] Froid ! | -
 m_ten4_warm10 | chauffez | [squeezed thin, high, little air] Vous chauffez ! | -
@@ -127,7 +127,7 @@ m_ten4_write0 | ajoutons | [short breath, then daring weight on ajoutons] Alors 
 m_ten4_sea1 | reviens | [sunrise, straight up to reviens] Alors je reviens ! [off already, trailing the words] Et je démarre la mer ! | -
 m_ten4_slowly0 | Doucement | [a smile inside the beard] Doucement. | -
 m_ten4_slowly20 | Doucement | [yells it, flying past at full speed] {DOUCEMENT|Doucement} ! | -
-m_ten4two_briefing2 | grand bruit | [soft, every word on tiptoe] Alors Gleb la cherche, en silence. [swells, lets grand bruit ring] Et vous, vous occupez les gardes, à grand bruit. | -
+m_ten4two_briefing2 | grand bruit | [soft, every word on tiptoe] Alors Gleb la cherche, en silence. [swells, lets grand bruit ring] Et vous, distrayez les gardes, à grand bruit. | -
 m_ten4two_shy10 | sors pas | [from the leaves, muffled, sors pas stubborn, short] Je ne sors pas ! [higher, smaller, no air left] Les gardes vont me voir ! | -
 m_ten4two_shy20 | chez eux | [one sharp hiss] Chut ! Des gardes ! [squeezed whisper, tumbling along, chez eux on top] Il faut d'abord qu'ils rentrent chez eux ! | -
 m_ten5_briefing0 | deux camps | [deep contented breath] Le printemps au Mont. [pouring, in no hurry, deux camps warm and wide] Les deux camps sont là, et le thé est prêt. | -
