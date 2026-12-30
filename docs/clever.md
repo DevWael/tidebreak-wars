@@ -197,6 +197,7 @@ Players told it three times: tanks that wait at the shore for low water stand in
 - **Both parts count:** without going out of the fire it is 3,255 and 2,972 with known guns, and no better than before with unknown ones.
 - **It is not better everywhere:** with known guns more arrived at 85 places and fewer at 16 (the rest as many), with unknown ones at 77 and 26.
 - **What does not help:** when the guns reach over the whole dry land behind the shore they wait at the water as before.
+- **It goes well with arriving together** ([arrive-together.md](arrive-together.md)): the same 149 places with the first ones slowing down on the last 400 m and without. With known guns waiting in shelter brings 3,031 instead of 2,589 to the goal, and 3,051 instead of 2,603 without slowing down. From one tank of ten to nine of ten at the goal it is 44 s and not 50 s.
 - **It does not win matches:** Hard with it against Hard without it, 200 new matches each: Wadden Sea 49.0 % ± 1.6, Storm Coast 48.3 % ± 1.8, and both sides lose as much as each other (49.8 to 50.3 %). In a whole match few tanks wait at a shore before guns. It is there for the player who sees his tanks stand in the fire.
 
 ## Tried, and out again
@@ -223,7 +224,7 @@ Players told it three times: tanks that wait at the shore for low water stand in
 ## To measure again
 
 ```
-dotnet run -c Release --project src/SpeedTest -- clever shore matches=40 map="Storm Coast"          tanks that wait for the sea before guns
+dotnet run -c Release --project src/SpeedTest -- clever shore matches=40 map="Storm Coast"          tanks that wait for the sea before guns; with SHORE_ALONE=1 before it nobody slows down on the last part
 dotnet run -c Release --project src/SpeedTest -- clever watch matches=10 story map="Storm Coast"          what they lose, why, and to whom
 dotnet run -c Release --project src/SpeedTest -- clever duel with=-1 without=0 matches=100 from=5001 map="Nile Delta"    with all thoughts against none
 dotnet run -c Release --project src/SpeedTest -- clever finish with=-1 matches=24 from=8101 level=Hard map="Great Delta"          how many end, and what the leader does
