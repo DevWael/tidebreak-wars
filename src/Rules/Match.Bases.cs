@@ -173,7 +173,7 @@ public sealed partial class Match
     /// <summary>One new command structure at a time: two would only take each other's money.</summary>
     private bool IsOnItsWay(int player, int type) => World.Types[type].Role == Role.Command && Players[player].Queue.Exists(j => j.Type == type) && IsRebuilt(player, type);
 
-    public bool IsForbidden(int type) => Setup.Forbidden?.Contains(World.Types[type].Id) == true || Power.Of(World.Types[type]) is { } power && !power.IsAllowed(Setup.Weapons) || World.Types[type].OfGiants && !HasGiants;
+    public bool IsForbidden(int type) => Setup.Forbidden?.Contains(World.Types[type].Id) == true || Power.Of(World.Types[type]) is { } power && !power.IsAllowed(Setup.Weapons) || World.Types[type].OfGiants && !HasGiants || World.Types[type].Robs && !HasSpies;
 
     /// <summary>Whether a player can ever make a type in this match: it is allowed, it is not the special thing of another country, and his own country has nothing instead of it.</summary>
     public bool IsFor(int player, int type) => !IsForbidden(type) && (HasGold || !IsOfGold(World.Types[type])) && (HasFields || World.Types[type].Role is not (Role.GoldRefinery or Role.GoldTruck)) && World.Types[type].Army != (Setup.Players[player].Union == Union.Nato ? "soviet" : "nato") && (Country.Find(World.Types[type].Army) is not { } owner || owner.Id == Setup.Players[player].Country) && OwnType(player, type) == type;
