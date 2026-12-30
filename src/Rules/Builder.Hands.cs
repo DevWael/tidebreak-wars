@@ -14,6 +14,7 @@ public sealed partial class Builder
     private readonly int[] _groundless;             // for each type of building: until when it builds none, because there was no ground for it
 
     private bool HasManyHands => Has(Thought.Hands) && Spreads;
+    private bool PlacesMany => HasManyHands || Has(Thought.Places) && _many && _grows && !_match.UnlimitedMoney;
 
     /// <summary>Whether power is what keeps it from more batteries while aircraft are over it. Then a plant comes before one more factory.</summary>
     private bool NeedsPowerForGuns => HasManyHands && WantsFlak && PowerToCome < PowerSpare / 2 && Queued(_plant) < 2 && !HasNoPlace(_plant) && _match.WhyNot(_player, _plant) == Lack.None;
@@ -40,7 +41,7 @@ public sealed partial class Builder
             bool front = other < 0 && type.Tab == Tab.Defences && !type.OnWater && middle != Turn(Base);
             if (front && (HitsJets(type) && Count(job.Type) % 2 == 1 || _spots.GetValueOrDefault(KeyOf(middle)) == Full)) (middle, front) = (Turn(Base), false);
             int key = KeyOf(middle), at = _spots.GetValueOrDefault(key);
-            int most = other >= 0 ? Tries : type.Role == Role.Defence ? 1000 : 3000, until = Math.Min(most, at + Math.Max(60, looks / 2));
+            int most = other >= 0 && Spreads ? Tries : type.Role == Role.Defence ? 1000 : 3000, until = Math.Min(most, at + Math.Max(60, looks / 2));
             bool done = false;
             for (; at < until && !done; at++, looks--)
             {
@@ -57,7 +58,7 @@ public sealed partial class Builder
             else if (!done && at >= most)
             {
                 _spots[key] = 0;
-                if (other >= 0) _fullBases[other] = _world.Tick + 2 * Minute;
+                if (other >= 0 && Spreads) _fullBases[other] = _world.Tick + 2 * Minute;
                 else if (!GivesUpDock(job) && job.Type != _command)
                 {
                     // What has no place would keep the builders from everything else.

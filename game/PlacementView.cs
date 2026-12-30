@@ -75,7 +75,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         foreach (float reach in Battle.ReachesOf(type)) PaintCircle(Map.CentreX(Battle.PlaceCell) / 1000f, Map.CentreY(Battle.PlaceCell) / 1000f, reach, new Color(Sea, 0.8f));
         // Where one can build once the base stands there.
         if (Battle.Unfolding >= 0) PaintCircle(Map.CentreX(Battle.PlaceCell) / 1000f, Map.CentreY(Battle.PlaceCell) / 1000f, type.BuildRange / 1000f, new Color(fine ? Sea : Danger, 0.8f));
-        if (type.Damage > 0) PaintCircle(Map.CentreX(Battle.PlaceCell) / 1000f, Map.CentreY(Battle.PlaceCell) / 1000f, Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000f, new Color(Bad, 0.7f));
+        if (type.Damage > 0) PaintCircle(Map.CentreX(Battle.PlaceCell) / 1000f, Map.CentreY(Battle.PlaceCell) / 1000f, (Battle.Match.World.IsHighWater ? Battle.Match.World.RangeAtHighWater(Battle.Player, type.Index) : Battle.Match.World.RangeOf(Battle.Player, type.Index)) / 1000f, new Color(Bad, 0.7f));
     }
 
     private void PaintFoot(float left, float top, float right, float bottom, Color colour, float fill)

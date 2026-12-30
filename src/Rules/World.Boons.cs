@@ -37,6 +37,15 @@ public sealed partial class World
     internal void HoldSea(int ticks)
     {
         if (ticks > 0) Map.Clock.Hold(Tick, ticks); else Map.Clock.Release(Tick);
+        LookAtSeaAgain();
+    }
+
+    /// <summary>The high or low water that is now ends so many ticks earlier.</summary>
+    internal void SkipSea(int ticks) { Map.Clock.Skip(Tick, ticks); LookAtSeaAgain(); }
+
+    private void LookAtSeaAgain()
+    {
+        _highAt = -1; // the screen may have asked in this tick already, and only on one of the computers
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i] || Kind[i] is Mover.Fixed or Mover.Air || !IsMoving(i) || _landsAt[i] != 0) continue;

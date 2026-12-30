@@ -41,8 +41,14 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
             Add("legs", bonus.Legs, n => T($"Sea legs cost {n}% less")); // no text
             Add("faster", bonus.LightPace, n => T($"Light vehicles are {n}% faster")); // no text
             Add("ship", bonus.BoatPrice, n => T($"Hovercraft cost {n}% less")); // no text
-            // Whose bonus is too small to feel has its advantage in its own unit.
-            if (Own is { Guns: [var weapon, ..] } own && gifts.Count == 0)
+            Add("repair", bonus.Repair, n => T($"Repairs go {n}% faster")); // no text
+            Add("shield", bonus.Defences, n => T($"Defences cost {n}% less")); // no text
+            Add("shield", bonus.DefenceTaken, n => T($"Defences take {n}% less damage")); // no text
+            Add("faster", bonus.LightPrice, n => T($"Light vehicles cost {n}% less")); // no text
+            Add("person", bonus.Infantry, n => T($"Infantry costs {n}% less")); // no text
+            Add("thousand-wings", bonus.Drones, n => T($"Drones cost {n}% less")); // no text
+            // Who has only one of them has the other in its own unit.
+            if (Own is { Guns: [var weapon, ..] } own && gifts.Count < 2)
                 gifts.Add(own.Guards > 0 ? ("shield", T($"{own.Name} stops missiles nearby")) : weapon.Volley > 1 && own.Role == Role.Drone ? (Sign, T($"{own.Name} sends {weapon.Volley} drones at once")) : ("gun", T($"{own.Name} shoots {weapon.Range * bonus.Reach / 100_000} m far"))); // no text
             return gifts;
         }

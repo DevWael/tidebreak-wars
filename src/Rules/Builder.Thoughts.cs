@@ -22,6 +22,9 @@ internal enum Thought
     /// <summary>A match that it has clearly won it ends, at every tide: Builder.Ends.cs.</summary>
     Ends = 128,
     All = 255,
+    // Trials: only the match tool gives them to anybody.
+    /// <summary>As Hands, with money that has an end, on a large map.</summary>
+    Places = 512,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.

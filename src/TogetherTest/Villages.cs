@@ -168,5 +168,5 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
 
     private Participant? _asker, _goes, _parted;
     private long _goesAt;
-    public string? Wrong() => _asker != null ? $"{_asker.Name} has got no army" : _parted != null ? $"{_parted.Name} has heard nothing of the others" : _steps.Count > 0 ? "the story was not told to its end" : all.Sum(p => p.Repairs) != _repairs ? $"{all.Sum(p => p.Repairs)} repairs instead of {_repairs}" : _repairs > 0 && all.All(p => p.Differed == null) ? "nobody says in what they differed" : null;
+    public string? Wrong() => _asker != null ? $"{_asker.Name} has got no army" : _parted != null ? $"{_parted.Name} has heard nothing of the others" : _steps.Count > 0 ? "the story was not told to its end" : all.Sum(p => p.Repairs) != _repairs ? $"{all.Sum(p => p.Repairs)} repairs instead of {_repairs}, for {string.Join(" and ", all.Where(p => p.Differed != null).Select(p => p.Differed))}" : _repairs > 0 && all.All(p => p.Differed == null) ? "nobody says in what they differed" : null;
 }
