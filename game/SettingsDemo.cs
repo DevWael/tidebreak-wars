@@ -304,14 +304,23 @@ public sealed partial class Demo : Control
                     x += unit * wide;
                     if (key == Key.None) continue;
                     bool lit = hot.Contains(key), blue = used.Contains(key);
+                    Color ink = lit ? Kit.Ground : blue ? Kit.Rest : Kit.Quiet;
                     Look.Part(this, box, lit ? Kit.Chosen : new Color(Kit.Chosen, blue ? 0.35f : 0.06f), lit ? Kit.Rest : new Color(Kit.Chosen, blue ? 0.9f : 0.25f), lit || blue ? 2 : 1);
+                    // These keys carry a sign and no word, on every keyboard.
+                    if (key is Key.Left or Key.Right or Key.Up or Key.Down)
+                    {
+                        Vector2 way = (key == Key.Left ? Vector2.Left : key == Key.Right ? Vector2.Right : key == Key.Up ? Vector2.Up : Vector2.Down) * unit * 0.17f, across = way.Orthogonal(), tip = box.GetCenter() + way;
+                        DrawPolyline([tip - way + across, tip, tip - way - across], ink, 2, true);
+                        DrawLine(tip, tip - way * 2.2f, ink, 2, true);
+                        continue;
+                    }
                     // The letters of the player's own keyboard.
-                    string says = key is Key.Left or Key.Right or Key.Up or Key.Down or Key.Space or Key.End or Key.Enter || name.Length == 1 && key is not (Key.Quoteleft or Key.Backslash) ? new Combo(key).ToString() : AsIs(key == Key.Alt ? Game.Keys.AltName : key == Key.Backspace ? "Back" : key == Key.Ctrl ? Game.Keys.CtrlName : name); // no text
+                    string says = key is Key.Space or Key.End or Key.Enter || name.Length == 1 && key is not (Key.Quoteleft or Key.Backslash) ? new Combo(key).ToString() : AsIs(key == Key.Alt ? Game.Keys.AltName : key == Key.Backspace ? "Back" : key == Key.Ctrl ? Game.Keys.CtrlName : name); // no text
                     int size = unit < 40 ? 14 : name.Length > 3 && wide < 1.5f ? 14 : Kit.Small;
                     if (says == "Option") (says, size) = Look.Fit(box.Size.X - 6, size, says, "Opt"); // no text
                     string own = Language.Now.Id == "ar" ? Cairo.GetValueOrDefault(key, "") : ""; // no text
                     // Two letters share a key as they do on the real one: the Latin one at the upper left, the own one at the lower right.
-                    Look.Plain(this, box.GetCenter() + (own == "" ? new Vector2(0, size * 0.38f) : new Vector2(-box.Size.X * 0.2f, size * 0.38f - box.Size.Y * 0.16f)), says, size, lit ? Kit.Ground : blue ? Kit.Rest : Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
+                    Look.Plain(this, box.GetCenter() + (own == "" ? new Vector2(0, size * 0.38f) : new Vector2(-box.Size.X * 0.2f, size * 0.38f - box.Size.Y * 0.16f)), says, size, ink, HorizontalAlignment.Center, Look.Strong);
                     if (own != "") Look.Plain(this, box.End - box.Size * new Vector2(0.24f, 0.2f), own, unit < 40 ? 12 : 16, lit ? Kit.Ground : new Color(blue ? Kit.Rest : Kit.Quiet, 0.8f), HorizontalAlignment.Center, Look.Letters);
                 }
             }

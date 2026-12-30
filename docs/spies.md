@@ -73,6 +73,7 @@ Six signs, six things to remember. The same building cannot be robbed again for 
 - **As long as he is hit, his work at the door stands still,** but he does not begin again. Two squads beside a building save it, one stray shot does not.
 - **The money comes in full,** also from somebody who has just spent all he had. A theft that gives nothing is no joke.
 - **Giants are never stolen.**
+- **Whoever wears a mask waits where he was told to.** He helps no building, steps aside for nobody and does not go home to be repaired. Without his mask he may.
 - **They speak with the voice of the engineers for now.** Their own lines wait in `tools/sounds/voices/later/spies.md`.
 
 ## Numbers
@@ -92,3 +93,5 @@ Counted with `src/SpeedTest`: `spies 1v1 120 Hard who=half` and `armies 1v1 ... 
 ## Tests
 
 `tests/Rules.Tests/SpyTests.cs`, and `PARTS=spies tools/selftest.sh 1600x900 --shots=FOLDER --world` for the pictures.
+
+The tool for ticks (`ticks minutes=12 teams=1v1v1v1v1v1v1v1`, eight rich Admirals, up to 8 spies at once): on average 3.1 and 3.3 ms with spies, 3.1 and 3.0 ms without. `tools/breaker.py spies` plays 20 minutes between two real programs over a bad network: three thefts, all fingerprints the same.

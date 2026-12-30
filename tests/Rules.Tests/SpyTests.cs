@@ -237,4 +237,30 @@ public class SpyTests
         for (int t = 0; t < 40 * Second && world.LocksLeft(plant) == 0; t++) match.Step();
         Assert.True(world.LocksLeft(plant) > 0, world.Order[spy] + " " + world.X[spy] + " " + world.Y[spy] + " sees " + world.Views[0].CanSee(plant));
     }
+
+    /// <summary>Whoever waits in the base of the enemy with his mask on does nothing by himself: no step aside for a tank, no way to a friend in need, no going home.</summary>
+    [Theory]
+    [InlineData("understudy", "tank")]
+    [InlineData("rusalka", "tank")]
+    [InlineData("understudy", "building")]
+    [InlineData("rusalka", "building")]
+    [InlineData("understudy", "hurt")]
+    public void A_masked_one_waits_where_he_was_told_to(string id, string what)
+    {
+        Array.Fill(World.Wits, Wit.All);
+        int plant = Building("fusion-plant"), spy = Put(id, 0, Enumerable.Range(45, 80).Select(far => Beside(plant, far)).First(Lonely), Stance.Guard);
+        Run(5);
+        (int x, int y) = (World.X[spy], World.Y[spy]);
+        int foe = Put("halberd", 1, Beside(spy, 40), Stance.Guard);
+        if (what == "tank") _match.Give(new Command(1, OrderKind.Move, Beside(spy, 12), -1, [World.IdOf(foe)]));
+        if (what == "building") { int friend = World.Add(World.Types.Find("heat-plant"), 0, Beside(spy, 34)); World.Stances[foe] = Stance.Aggressive; _match.Give(new Command(1, OrderKind.Attack, -1, World.IdOf(friend), [World.IdOf(foe)])); }
+        if (what == "hurt") { World.Health[spy] /= 5; World.Cares[spy] = true; }
+        Run(25 * Second, () => {
+            Assert.True(World.Order[spy] == OrderKind.None, $"goes by himself: {World.Order[spy]}");
+            Assert.True(World.IsMasked(spy), $"found after {World.Tick / 20f} s, health {World.Health[spy]}, {Math.Abs(World.X[spy] - x) / 1000} and {Math.Abs(World.Y[spy] - y) / 1000} m away");
+        });
+        bool Lonely(int cell) => Enumerable.Range(0, World.Count).All(b => !World.Alive[b] || World.Kind[b] != Mover.Fixed || Math.Sqrt(World.Map.Between(World.CellOf(b), cell)) > 48_000); // or he would stand around beside it
+        double far = Math.Sqrt(Math.Pow(World.X[spy] - x, 2) + Math.Pow(World.Y[spy] - y, 2)) / 1000;
+        Assert.True(far < 2.5, $"he went {far:F1} m"); // a hull may push him a little
+    }
 }

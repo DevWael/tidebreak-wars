@@ -151,9 +151,9 @@ public class VisionTests(ITestOutputHelper output)
         var kept = new Vision(land);
         var smokes = new List<(int X, int Y, int Radius)>();
         var eyes = new (int X, int Y, int Height, int Reach)[12];
-        for (int round = 0; round < 400; round++)
+        for (int round = 0; round < 1000; round++)
         {
-            int often = round % 50 == 49 ? 70 : random.Next(3); // sometimes more than anybody remembers
+            int often = round >= 300 ? random.Next(60) / 59 : round % 50 == 49 ? 70 : random.Next(3); // sometimes more than anybody remembers, and then hardly any, so that who waits is left alone
             for (int n = 0; n < often; n++)
             {
                 if (smokes.Count > 5) { land.Smoke(smokes[0].X, smokes[0].Y, smokes[0].Radius, on: false); smokes.RemoveAt(0); }
@@ -161,20 +161,22 @@ public class VisionTests(ITestOutputHelper output)
                 land.Smoke(smokes[^1].X, smokes[^1].Y, smokes[^1].Radius, on: true);
             }
             for (int n = 0; n < eyes.Length; n++)
-                if (round == 0 || random.Next(3) == 0) eyes[n] = (random.Next(20, 24) * 10_000, random.Next(20, 24) * 10_000, random.Next(4) * 2000, 60_000 + random.Next(2) * 40_000); // few places, so that they come back to them
+                if (round == 0 || random.Next(Moves(n)) == 0) eyes[n] = (random.Next(20, 24) * 10_000, random.Next(20, 24) * 10_000, random.Next(4) * 2000, 60_000 + random.Next(2) * 40_000); // few places, so that they come back to them
             var now = new Sightlines(new Map());
             foreach ((int x, int y, int radius) in smokes) now.Smoke(x, y, radius, on: true);
             var fresh = new Vision(now);
             for (int n = 0; n < eyes.Length; n++)
             {
-                if (random.Next(5) == 0) { kept.Close(n); continue; }
+                if (random.Next(Moves(n) + 2) == 0) { kept.Close(n); continue; }
                 foreach (Vision vision in (Vision[])[kept, fresh]) vision.Look(n, eyes[n].X, eyes[n].Y, eyes[n].Height, eyes[n].Reach);
             }
             kept.Combine(round);
             fresh.Combine(round);
             Assert.Equal(fresh.Seen.ToArray(), kept.Seen.ToArray());
         }
-        Assert.True(kept.Looks < 400 * 12 / 2, $"{kept.Looks} looks");
+        Assert.True(kept.Looks < 1000 * 12 / 2, $"{kept.Looks} looks");
+
+        static int Moves(int eye) => eye < 6 ? 3 : 80; // half of them wait for a long time: what these see is put together only once
     }
 
     [Fact]
