@@ -1250,7 +1250,20 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Z);
         battle.SelectOnly(Mine(Type("harbour-command"))[0]);
         await Tap(Key.Z);
+        await Frames(3);
+        BuildMenu tools = main.Hud!.Part<BuildMenu>();
+        bool asks = battle.AsksForLast && main.Hud.Part<PlacementView>().Said.Contains("this match is lost");
+        Shoot("base-last-sale");
+        await Tap(Key.Z); // a double-click
+        await Frames(2);
+        Check("the sale that would lose the match is asked for once more, and a double-click is no answer", asks && battle.AsksForLast && battle.Now.Winner < 0 && Mine(Type("harbour-command")).Length == 1, $"{asks} {battle.AsksForLast} {battle.Now.Winner}");
+        await Tap(Key.Escape);
+        Check("Esc takes it back", !battle.AsksForLast && !battle.Paused);
+        await Tap(Key.Z);
+        await Frames(15);
+        await Tap(Key.Z);
         await Until(() => main.HasScreen, 200);
+        Check("the result does not say that the enemy did it", ResultScreen.Reason(battle) == "Your base is lost", ResultScreen.Reason(battle));
         Check("a lost base ends the match with a result", battle.Now.Winner == 1 && FindButton(main, "Play again") != null, $"{battle.Now.Winner}");
         await Click(FindButton(main, "Main menu")!.GetGlobalRect().GetCenter(), MouseButton.Left);
 

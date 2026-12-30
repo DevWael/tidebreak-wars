@@ -271,12 +271,51 @@ public partial class Battle
         {
             if (buildings.All(i => Match.World.Types[Now.Type[i]].IsForNow)) { Say(T("This cannot be sold")); _sounds.Play("deny"); return; }
             if (buildings.All(CannotBeSold)) { Say(T("Fort guns cannot be sold")); _sounds.Play("deny"); return; }
+            if (!SellAsks(buildings)) return;
             _orders.Add(new Command(Player, OrderKind.Sell, -1, -1, buildings));
             _sounds.Voices.Announce("sold");
         }
         Count();
         _sounds.Play("order");
     }
+
+    // ---- The last building ----
+
+    private int[] _lastSale = [];
+    private double _askedAt = -100;
+    /// <summary>How long the question stands, and how soon the second press counts: a double-click is no answer.</summary>
+    private const double SaleAsksFor = 5, NoAnswer = 0.4;
+    /// <summary>One more press on SELL would lose the match.</summary>
+    public bool AsksForLast => _lastSale.Length > 0 && _time - _askedAt < SaleAsksFor;
+
+    /// <summary>Selling is one press, but for the one that would end the match: that one is asked for twice. Tells whether to sell now.</summary>
+    private bool SellAsks(int[] buildings)
+    {
+        if (!IsLastSale(buildings)) { _lastSale = []; return true; }
+        bool answers = AsksForLast && _lastSale.SequenceEqual(buildings);
+        if (answers && _time - _askedAt < NoAnswer) return false;
+        if (answers) { _lastSale = []; return true; }
+        (_lastSale, _askedAt) = (buildings, _time);
+        _sounds.Play("deny");
+        return false;
+    }
+
+    /// <summary>Whether nothing would be left with which he, or with whom he stands or falls, can go on. As the rules say it: Match.FindWinner, HandOver, EndOfSurvival, EndOfShared, EndOfIsle and EndOfMission.</summary>
+    internal bool IsLastSale(int[] buildings)
+    {
+        if (Now.Winner >= 0 || Now.PlayerOut || Mission is { IsSharp: true } || Match.Mission is { Peace: true } || Mission is { } plan && !plan.Players[Player].Base) return false;
+        HashSet<int> sold = [.. buildings, .. Unheard.Where(o => o.Kind == OrderKind.Sell).SelectMany(o => o.Units)];
+        bool Keeps(int i) => Now.Alive[i] && Match.World.Types[Now.Type[i]].KeepsAlive;
+        if (!buildings.Any(Keeps)) return false;
+        // There a friend who still stands keeps the match going, and can help him up again.
+        bool together = Match.IsShared || Now.Isle != null || Mission is { IsTwo: true };
+        for (int i = 0; i < Now.Count; i++)
+            if (Keeps(i) && !sold.Contains(i) && (Now.Player[i] == Player || together && Now.Team[i] == Side && (Mission == null || Now.Player[i] == Mission.Friend || Now.Player[i] == 0))) return false;
+        return true;
+    }
+
+    /// <summary>The match ended because he, or a friend of his, sold what was left of the base, and nobody took it from him.</summary>
+    internal bool SoldTheLast => !Won && Base != null && Match.Log.LastOrDefault(l => l.Command.Kind == OrderKind.Sell && Match.Setup.Players[l.Command.Player].Side == Side) is { Command: not null } last && Now.Tick - last.Tick <= 2;
 
     /// <summary>Whether a click belongs to the base: a building is put down, sold or repaired. A right-click ends it.</summary>
     private bool ClickBase(InputEventMouseButton button)
@@ -298,7 +337,7 @@ public partial class Battle
         }
         if (Tool == Tool.Wall) { ClickLine(button); return true; }
         if (!button.Pressed) return true;
-        if (button.ButtonIndex == MouseButton.Right) { StopPlacing(); Tool = Tool.None; return true; }
+        if (button.ButtonIndex == MouseButton.Right) { StopPlacing(); (Tool, _lastSale) = (Tool.None, []); return true; }
         if (Placing >= 0)
         {
             // Where the click was, not where the mouse was at the last picture.
@@ -309,7 +348,7 @@ public partial class Battle
         }
         int at = UnitAt(button.Position, team => team == Side), piece = WallUnder(button.Position);
         if (piece >= 0 && Now.WallAt(piece) is { } wall && wall.Player == Player) UseOnWall(Tool, piece); else if (at >= 0 && Now.Kind[at] == Mover.Fixed && Now.Player[at] == Player) Use(Tool, [at]); else _sounds.Play("deny");
-        if (!button.ShiftPressed) (Tool, _toolEnded) = (Tool.None, _time);
+        if (!button.ShiftPressed && !AsksForLast) (Tool, _toolEnded) = (Tool.None, _time); // while it asks the next click is the answer
         return true;
     }
 
@@ -320,6 +359,7 @@ public partial class Battle
     private bool EndMode()
     {
         if (Asking != Nobody) { Asking = Nobody; return true; }
+        if (AsksForLast) { (_lastSale, Tool) = ([], Tool.None); return true; }
         if (_byButton) { _byButton = false; DropHand(); return true; }
         if (BoonAim != null) { DropBoon(); return true; }
         if (Placing < 0 && Tool == Tool.None && Pending == null && Aiming < 0)
