@@ -13,7 +13,7 @@ internal static class CoastSample
     public static War After(int rounds, bool threatened = false, ulong seed = 7)
     {
         War war = War.Begin(seed, "egypt", BotLevel.Medium); // no text
-        for (int n = 0; !war.Over && (n < rounds || threatened && war.Threat == null); n++) { war.Choose(Best(war)); war.Finish(n % 4 != 2); }
+        for (int n = 0; !war.Over && (n < rounds || rounds < 0 && !war.IsLast || threatened && war.Threat == null); n++) { war.Choose(Best(war)); war.Finish(n % 4 != 2); }
         return war;
     }
 

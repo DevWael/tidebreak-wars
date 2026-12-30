@@ -1687,7 +1687,6 @@
   "waits {0} for the sea": "denizi bekler: {0}",
   "{0} in {1}": "{0}, süre {1}",
   "no way back before the sea turns": "deniz dönmeden geri yetişemez",
-  "the sea is there first": "deniz önce varır",
   "crosses closed water": "kapalı sudan geçer",
   "Contested": "Çekişmeli",
   "You are taking it": "Ele geçiriyorsunuz",
@@ -2129,7 +2128,8 @@
   "Press {0}, then {1} on the glowing vent.": "{0} tuşuna, sonra parlayan kaynakta {1} tuşuna basın.",
   "Flies home to load": "Mühimmat almaya dönüyor",
   "The bomber was shot down": "Bombardıman uçağı düşürüldü",
-  "The missile was shot down": "Füze havada vuruldu"
+  "The missile was shot down": "Füze havada vuruldu",
+  "waits for the sea": "denizi bekler"
  },
  "battle: building and money": {
   "Needs {0}": "Gerekli: {0}",
@@ -2591,7 +2591,6 @@
   "Click flat ground near your buildings.": "Binalarınızın yakınında düz bir yere tıklayın.",
   "Ready. Place it near your buildings.": "Hazır. Binalarınızın yakınına koyun.",
   "Not enough money. Sell something, or collect wrecks.": "Para yetmiyor. Bir şey satın ya da enkaz toplayın.",
-  "Work stopped by the sea or a hacker.": "İşi deniz ya da bir hacker durdurdu.",
   "A new one is being built.": "Yenisi kuruluyor.",
   "You cannot build without it.": "Onsuz bina kuramazsınız.",
   "You need more money.": "Daha çok para gerek.",
@@ -4067,7 +4066,6 @@
    "one": "{0} muharebe",
    "other": "{0} muharebe"
   },
-  "Beaten by you": "Kazanan: siz",
   "Beaten by {0}": "Kazanan: {0}",
   "Round {0}": "Tur {0}",
   "New war": "Yeni savaş",
@@ -4092,7 +4090,10 @@
   "Beaten by us": "Kazanan: biz",
   "Us": "Biz",
   "Your colour": "Renginiz",
-  "If we win": "Kazanırsak"
+  "If we win": "Kazanırsak",
+  "The last battle": "Son savaş",
+  "At your side": "Yanınızda",
+  "The whole coast": "Bütün kıyı"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "FETİH",
@@ -4104,7 +4105,8 @@
   "Mixed#levels": "Karışık"
  },
  "game/MatchScreens.cs": {
-  "To the map": "Haritaya"
+  "To the map": "Haritaya",
+  "Destroy the base of {0}": "Üssü yok edin: {0}"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "Bir bölgemi aldınız. Hazır elinizdeyken tadını çıkarın.",
@@ -4156,7 +4158,37 @@
   "Two nests gone. Now they all look for you.": "İki yuva gitti. Şimdi hepsi sizi arıyor.",
   "They came from every side. You had only one.": "Her yandan geldiler. Sizin yalnızca bir yanınız vardı.",
   "The last nest. Every wing is at home.": "Son yuva. Bütün kanatlar evde.",
-  "Nice coast, Commander. I will take it from here.": "Güzel kıyı, Komutan. Buradan sonrası bende."
+  "Nice coast, Commander. I will take it from here.": "Güzel kıyı, Komutan. Buradan sonrası bende.",
+  "We all came, Commander. The whole horizon is ours.": "Hepimiz geldik, Komutan. Ufuk baştan başa bizim.",
+  "I looked first. I should have looked twice.": "Önce ben baktım. İki kez bakmalıydım.",
+  "You beat me fair. I watch your back today.": "Beni hakkıyla yendiniz. Bugün arkanızı ben kolluyorum.",
+  "Tonight every long gun on this coast sings for you.": "Bu gece bu kıyının bütün uzun topları sizin için söylüyor.",
+  "Keep the glove, Commander. It suits you.": "Eldiven sizde kalsın, Komutan. Size yakıştı.",
+  "My guns point the other way today. Enjoy it.": "Toplarım bugün öbür tarafa bakıyor. Tadını çıkarın.",
+  "One plan, all of us in it. You are the last page.": "Tek plan, hepimiz içindeyiz. Siz son sayfasınız.",
+  "I close the plan. Yours was better.": "Planı kapatıyorum. Sizinki daha iyiydi.",
+  "I have repaired everything. It is yours today.": "Her şeyi onardım. Bugün hepsi sizin.",
+  "Everyone came to tea. We only wait for you.": "Herkes çaya geldi. Bir tek sizi bekliyoruz.",
+  "Sit down. This time I pour for the winner.": "Oturun. Bu sefer çayı kazanana dolduruyorum.",
+  "Old enemy, new tea. I stand beside you.": "Eski düşman, taze çay. Yanınızdayım.",
+  "All engines on! Whoever brakes first goes home!": "Bütün motorlar çalışsın! İlk fren yapan evine gider!",
+  "You passed me! Me! Do that again one day!": "Beni solladınız! Beni! Bir gün yine yapın!",
+  "Move over, I drive on your side now!": "Biraz kayın, artık sizin tarafta sürüyorum!",
+  "All winters come at once. Dress warmly.": "Bütün kışlar birden geliyor. Sıkı giyinin.",
+  "I sit down now. Good war. Good night.": "Ben oturuyorum. İyi savaştı. İyi geceler.",
+  "You walk, I walk. They can dance.": "Siz yürürsünüz, ben yürürüm. Onlar oynasın.",
+  "Every piece is on the board. So is the last move.": "Bütün taşlar tahtada. Son hamle de.",
+  "I counted everything. I did not count you.": "Her şeyi saydım. Sizi hesaba katmadım.",
+  "A good player changes sides once. This is my once.": "İyi oyuncu bir kez taraf değiştirir. Benimki bu.",
+  "The whole sea came to see you! Do not be shy!": "Koca deniz sizi görmeye geldi! Utanmayın!",
+  "Take the chair on the beach. You earned the view!": "Kumsaldaki sandalye sizin. Bu manzarayı hak ettiniz!",
+  "My mother says I help you today. So I help you!": "Annem bugün size yardım edeceksin dedi. Ediyorum o zaman!",
+  "Every light on the water tonight is one of ours.": "Bu gece sudaki her ışık bizim.",
+  "The tide took everything. It left you standing.": "Gelgit her şeyi aldı. Sizi ayakta bıraktı.",
+  "Tonight my boats are quiet for you.": "Bu gece teknelerim sizin için sessiz.",
+  "No nest is empty by accident. Look up, all around.": "Yuvalar boşuna boş değil. Yukarı bakın, dört bir yana.",
+  "The sky is quiet now. Listen. It is yours.": "Gökyüzü sessiz artık. Dinleyin. Sizin.",
+  "My wings know your colour now. They like it.": "Kanatlarım artık renginizi tanıyor. Hoşlarına gitti."
  },
  "data/conquest/coast.json": {
   "White Cape": "Ak Burun",
@@ -4951,5 +4983,40 @@
   "GREAT WAVE {0} BEATEN": "BÜYÜK DALGA {0} PÜSKÜRTÜLDÜ",
   "Your best on {0} here is {1}": "Buradaki rekorunuz ({0}): {1}",
   "Next: {0}": "Sırada: {0}"
+ },
+ "spies": {
+  "rob it: +{0}": "soy: +{0}",
+  "rob it: power out for {0} s": "soy: elektrik {0} sn kesilir",
+  "rob it: small map frozen for {0} s": "soy: mini harita {0} sn donar",
+  "rob it: see the base for {0} s": "soy: üssü {0} sn gör",
+  "rob it: the next unit is yours": "soy: sıradaki birlik senin",
+  "rob it: its clock starts again": "soy: sayacı baştan başlar",
+  "{0}: yours now": "{0}: artık senin",
+  "Stolen: {0}": "Çalındı: {0}",
+  "Their power is out": "Elektrikleri kesildi",
+  "Their small map is frozen": "Mini haritaları dondu",
+  "You see their base": "Üslerini görüyorsun",
+  "Their next unit here is yours": "Buradan çıkacak ilk birlik senin",
+  "Their big weapon starts again": "Süper silahları baştan başlıyor",
+  "A spy took {0}": "Bir casus {0} çaldı",
+  "A spy cut your power": "Bir casus elektriğini kesti",
+  "A spy froze your small map": "Bir casus mini haritanı dondurdu",
+  "A spy sees your base": "Bir casus üssünü görüyor",
+  "A spy gets the next unit here": "Buradan çıkacak ilk birlik casusun",
+  "A spy set your big weapon back": "Bir casus süper silahını sıfırladı",
+  "nothing to rob here": "burada çalacak bir şey yok",
+  "Masked": "Maskeli",
+  "Spy": "Casus",
+  "Understudy": "Dublör",
+  "Rusalka": "Rusalka",
+  "A spy. Looks like an enemy soldier and robs enemy buildings. Comes out again after a theft. No weapon.": "Casus. Düşman askerine benzer ve binaları soyar. Soygundan sonra yine dışarı çıkar. Silahsızdır.",
+  "Scout drones, turrets, walls": "Keşif İHA'sı, kule, duvar",
+  "Can swim": "Yüzer",
+  "A spy. Looks like an enemy soldier and robs one enemy building. No weapon.": "Casus. Düşman askerine benzer ve bir binayı soyar. Silahsızdır.",
+  "Scout drones, turrets, walls, sonar": "Keşif İHA'sı, kule, duvar, sonar",
+  "Swims fast, and nobody sees her in deep water": "Hızlı yüzer, derin suda onu kimse görmez",
+  "A spy in your base": "Üssünde bir casus var",
+  "Watched! Go away": "İzleniyor! Uzaklaş",
+  "Goes to rob": "Soymaya gidiyor"
  }
 }

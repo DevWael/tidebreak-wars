@@ -14,12 +14,13 @@ A war for one player without an end: 18 regions of an invented coast on a living
 | **He wins a defence** | The region from which the attack came is his, and what falls along with it. |
 | **He loses** | An attack: nothing but the round. A defence: that region. The last region of the player is never lost. |
 | **He does not defend** | The armies on the map decide. |
+| **The last battle** | With 12 regions everybody who is left stands together, and one battle is about the whole coast. On the large map of that part of the coast, with everything the game has: [whole-war.md](whole-war.md), `War.Last.cs`. |
 | **Capital** | The last region of a power, with a star: one level better, and more gifts in its base. The later it comes to that, the more. |
-| **Level** | It begins where the player says. After a win +16, after a loss -45 hundredths of a level, between -150 and +130 from the start, and never below one level under Easy or above Admiral. Below Easy no computer plays worse, so the player gets a tank, money and a wall, and the enemy brings one gift only. |
+| **Level** | It begins where the player says. After a win +16, after a loss -45 hundredths of a level, between -200 and +130 from the start, and never below one level under Easy or above Admiral. Below Easy no computer plays worse, so the player gets a tank, money and a wall, and the enemy brings one gift only. |
 | **Big weapons** | None as long as the enemy of the match plays on Easy: one missile razed the whole base of a beginner. From Medium on all of them. |
 | **Others** | They recruit, attack where they are strong, prefer the largest one, and remember who took regions from them. Rules decide those fights, with one die. |
-| **Memory** | Each commander has five lines: new, lost one fight, lost two, is winning, last region. `data/conquest/lines.csv`. |
-| **The end** | All regions are his. The map plays the whole war once more in a few seconds, and the panel tells who fell when and to whom. |
+| **Memory** | Each commander has eight lines: new, lost one fight, lost two, is winning, last region, the last battle, his farewell, and at the side of the player. `data/conquest/lines.csv`. |
+| **The end** | The last battle is won. One after the other falls with a farewell, the map plays the whole war once more in a few seconds, and the panel tells who fell when. A star stays on the flag of his country (`wars-won.json`). |
 
 Everything comes from one seed. The same seed and the same results give the same war.
 
@@ -40,7 +41,7 @@ The player has the gifts of all his regions. An enemy has those of the region he
 
 ## Measured
 
-**Length of a war** (`wars 60`, no matches, chance of winning from level and gifts): an even player needs 12 to 14 matches in the middle, a stronger one 10 to 11, a weaker one 15 to 16, and 23 when he began on Easy. There 2 of 60 were not over after 60 rounds. All others came to an end.
+**Length of a war**: [whole-war.md](whole-war.md) has whole wars with every battle played. Before there was a last battle (`wars 60`, no matches, chance of winning from level and gifts): an even player needs 12 to 14 matches in the middle, a stronger one 10 to 11, a weaker one 15 to 16, and 23 when he began on Easy. There 2 of 60 were not over after 60 rounds. All others came to an end.
 
 **One gift against none** (`aids`, Medium against Medium, neighbours, sides swapped):
 
@@ -67,7 +68,7 @@ The player has the gifts of all his regions. An enemy has those of the region he
 - **One war at a time**, in `war.json` in the user data folder, written after every step. A file that cannot be read is kept as `war.json.old`.
 - **A match that was left** is found again by its mark (`MatchSetup.War`, also in the head of the save). An old save of a round that is over changes nothing.
 - **Faces.** A commander looks the way the war goes for them: glad while winning, beaten after two lost fights, with the last region, and when out of the war.
-- **No giants.** The gifts were measured without them.
+- **No giants** before the last battle. The gifts were measured without them.
 - **The sea looks 12 times into pictures for one point**, which is what docs/speed.md allows. For that `CoastLand.cs` puts height, slope, ice and borders into one picture.
 - **Colours of the powers** lie on the land like glass. Bright ground takes more of it: a little purple on sand is pink.
 
@@ -75,12 +76,13 @@ The player has the gifts of all his regions. An enemy has those of the region he
 
 | | |
 |---|---|
-| `src/Conquest/` | The rules, without Godot: `War.cs`, `Coast.cs`, `Words.cs` |
+| `src/Conquest/` | The rules, without Godot: `War.cs`, `War.Last.cs`, `Coast.cs`, `Words.cs` |
 | `src/Rules/Match.Aids.cs` | What the gifts do in a match |
 | `game/CoastView.cs`, `coast_*.gdshader` | The map: land, sea, ships, storms, armies, arrows, hits, fireworks |
 | `game/CoastScreen*.cs` | Signs and panels, the news, the end |
 | `game/Conquests.cs`, `Main.Conquest.cs` | The file, and the way into a match and back |
+| `game/CoastScreen.Last.cs`, `game/Victories.cs` | The last battle on the map, and the wars that were won |
 | `tools/coast/land.py` | Makes `game/maps/conquest.view` from `coast.json`: 20 seconds. Run it again after a change of the regions, and then `tools/maps/tight.sh`. |
 | `tools/coast/look.sh` | Pictures of the map: hour, region, or one of the screens |
 | `dotnet run --project src/SpeedTest -c Release -- wars 200` | Whole wars without matches: how long, how many lost, does one get stuck |
-| `tests/Rules.Tests/WarTests.cs`, `AidTests.cs`; self-test part `conquest` | The tests |
+| `tests/Rules.Tests/WarTests.cs`, `AidTests.cs`; `LastBattleTests.cs`; self-test parts `conquest`, `last-battle` | The tests |

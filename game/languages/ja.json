@@ -1670,7 +1670,6 @@
   "waits {0} for the sea": "{0}潮待ち",
   "{0} in {1}": "{0}：{1}後",
   "no way back before the sea turns": "潮が変わる前に戻れません",
-  "the sea is there first": "潮のほうが先に来ます",
   "crosses closed water": "通れない水域を横切ります",
   "Contested": "争奪中",
   "You are taking it": "自軍が占領中",
@@ -2107,7 +2106,8 @@
   "Press {0}, then {1} on the glowing vent.": "{0}を押し、光る間欠泉に合わせて{1}。",
   "Flies home to load": "補給のため帰還中",
   "The bomber was shot down": "爆撃機が撃墜されました",
-  "The missile was shot down": "ミサイルが迎撃されました"
+  "The missile was shot down": "ミサイルが迎撃されました",
+  "waits for the sea": "途中で潮を待ちます"
  },
  "battle: building and money": {
   "Needs {0}": "{0}が必要",
@@ -2545,7 +2545,6 @@
   "Click flat ground near your buildings.": "自分の建物の近くの、平らな地面をクリック。",
   "Ready. Place it near your buildings.": "完成です。自分の建物の近くに配置しましょう。",
   "Not enough money. Sell something, or collect wrecks.": "資金不足です。何か売るか、残骸を集めましょう。",
-  "Work stopped by the sea or a hacker.": "浸水かハッカーで作業が止まりました。",
   "A new one is being built.": "新しいものを建設中です。",
   "You cannot build without it.": "これがないと建設できません。",
   "You need more money.": "資金がもっと必要です。",
@@ -3986,7 +3985,6 @@
   "{0} battles": {
    "other": "{0}回の戦闘"
   },
-  "Beaten by you": "あなたが撃破",
   "Beaten by {0}": "{0}が撃破",
   "Round {0}": "第{0}ラウンド",
   "New war": "新しい戦争",
@@ -4011,7 +4009,10 @@
   "Beaten by us": "自チームが撃破",
   "Us": "自チーム",
   "Your colour": "あなたの色",
-  "If we win": "勝てば"
+  "If we win": "勝てば",
+  "The last battle": "最後の戦い",
+  "At your side": "共に戦う仲間",
+  "The whole coast": "海岸のすべて"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "征服",
@@ -4022,7 +4023,8 @@
   "Mixed#levels": "混合"
  },
  "game/MatchScreens.cs": {
-  "To the map": "マップへ"
+  "To the map": "マップへ",
+  "Destroy the base of {0}": "{0}の基地を破壊する"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "うちの土地を一つ取ったわね。今のうちに楽しんでおいて。",
@@ -4074,7 +4076,37 @@
   "Two nests gone. Now they all look for you.": "巣が二つ、なくなりました。今はみんなで、あなたを捜しています。",
   "They came from every side. You had only one.": "あの子たちは四方から来ました。あなたには、一方しかなかった。",
   "The last nest. Every wing is at home.": "最後の巣です。翼はみんな、帰ってきました。",
-  "Nice coast, Commander. I will take it from here.": "すてきな海岸ね、司令官。ここから先は、わたしに任せて。"
+  "Nice coast, Commander. I will take it from here.": "すてきな海岸ね、司令官。ここから先は、わたしに任せて。",
+  "We all came, Commander. The whole horizon is ours.": "みんなで来たわ、司令官。水平線は、端から端まで、わたしたちのものよ。",
+  "I looked first. I should have looked twice.": "先に見たのは、わたし。二度見るべきだったわ。",
+  "You beat me fair. I watch your back today.": "正々堂々の負けだったわ。今日は、あなたの背中を守る。",
+  "Tonight every long gun on this coast sings for you.": "今宵、この海岸の長い砲が、すべてあなたのために歌います。",
+  "Keep the glove, Commander. It suits you.": "手袋は差し上げます、司令官。よくお似合いです。",
+  "My guns point the other way today. Enjoy it.": "今日は、わたくしの大砲が反対を向いております。お楽しみください。",
+  "One plan, all of us in it. You are the last page.": "計画は一つ、全員が載っています。最後のページは、あなたです。",
+  "I close the plan. Yours was better.": "計画書を閉じます。あなたの計画が上でした。",
+  "I have repaired everything. It is yours today.": "すべて修理しました。今日は、あなたのものです。",
+  "Everyone came to tea. We only wait for you.": "皆さん、お茶にお集まりです。あとは、あなただけですな。",
+  "Sit down. This time I pour for the winner.": "お掛けください。今度は、勝った方におつぎします。",
+  "Old enemy, new tea. I stand beside you.": "昔の敵に、新しいお茶。隣に立ちますぞ。",
+  "All engines on! Whoever brakes first goes home!": "全車エンジン始動！先にブレーキを踏んだやつは、家に帰れ！",
+  "You passed me! Me! Do that again one day!": "抜かれた！この俺が！いつかまた、やってみせてくれ！",
+  "Move over, I drive on your side now!": "ちょっと詰めてくれ、今日からそっち側を走るぞ！",
+  "All winters come at once. Dress warmly.": "冬が全部、一度に来る。厚着しろ。",
+  "I sit down now. Good war. Good night.": "俺は座る。いい戦だった。おやすみ。",
+  "You walk, I walk. They can dance.": "お前が歩けば、俺も歩く。やつらは踊ってろ。",
+  "Every piece is on the board. So is the last move.": "駒はすべて盤の上です。最後の一手も。",
+  "I counted everything. I did not count you.": "すべて数えました。あなたを、数え忘れていました。",
+  "A good player changes sides once. This is my once.": "良い指し手が陣営を変えるのは、一度だけ。これが、その一度です。",
+  "The whole sea came to see you! Do not be shy!": "海じゅうが、あんたを見に来たぞ！照れるなって！",
+  "Take the chair on the beach. You earned the view!": "浜の椅子はあんたのだ。この眺めは、ごほうびだよ！",
+  "My mother says I help you today. So I help you!": "おふくろが、今日はあんたを助けろってさ。だから助ける！",
+  "Every light on the water tonight is one of ours.": "今夜、水の上の灯は、すべてわたしたちのものです。",
+  "The tide took everything. It left you standing.": "潮がすべてを運び去りました。あなただけが、立っています。",
+  "Tonight my boats are quiet for you.": "今夜、わたしの船は、あなたのために静かです。",
+  "No nest is empty by accident. Look up, all around.": "巣が空なのは、偶然ではありません。空をご覧なさい、ぐるりと。",
+  "The sky is quiet now. Listen. It is yours.": "空が静かになりました。お聞きなさい。あなたの空です。",
+  "My wings know your colour now. They like it.": "翼たちは、もうあなたの色を覚えました。気に入ったようです。"
  },
  "data/conquest/coast.json": {
   "White Cape": "白岬",
@@ -4867,5 +4899,40 @@
   "GREAT WAVE {0} BEATEN": "大攻勢・第{0}波を撃退",
   "Your best on {0} here is {1}": "このマップの最高記録（{0}）：{1}",
   "Next: {0}": "次：{0}"
+ },
+ "spies": {
+  "rob it: +{0}": "盗む：+{0}",
+  "rob it: power out for {0} s": "盗む：{0}秒停電",
+  "rob it: small map frozen for {0} s": "盗む：ミニマップを{0}秒凍結",
+  "rob it: see the base for {0} s": "盗む：基地を{0}秒見る",
+  "rob it: the next unit is yours": "盗む：次のユニットを奪う",
+  "rob it: its clock starts again": "盗む：カウントを最初に戻す",
+  "{0}: yours now": "{0}：手に入れました",
+  "Stolen: {0}": "{0}を盗みました",
+  "Their power is out": "敵は停電中です",
+  "Their small map is frozen": "敵のミニマップが凍結しました",
+  "You see their base": "敵の基地が見えます",
+  "Their next unit here is yours": "ここの次のユニットは味方になります",
+  "Their big weapon starts again": "敵の超兵器が最初からになりました",
+  "A spy took {0}": "スパイに{0}盗まれました",
+  "A spy cut your power": "スパイに電力を止められました",
+  "A spy froze your small map": "スパイにミニマップを凍結されました",
+  "A spy sees your base": "スパイに基地を見られています",
+  "A spy gets the next unit here": "次のユニットがスパイに奪われます",
+  "A spy set your big weapon back": "スパイに超兵器を最初に戻されました",
+  "nothing to rob here": "ここには盗むものがありません",
+  "Masked": "変装中",
+  "Spy": "スパイ",
+  "Understudy": "代役",
+  "Rusalka": "ルサールカ",
+  "A spy. Looks like an enemy soldier and robs enemy buildings. Comes out again after a theft. No weapon.": "スパイ。敵兵に見え、敵の建物から盗みます。盗んだあと、また出てきます。武器なし。",
+  "Scout drones, turrets, walls": "偵察ドローン、砲塔、壁",
+  "Can swim": "泳げます",
+  "A spy. Looks like an enemy soldier and robs one enemy building. No weapon.": "スパイ。敵兵に見え、敵の建物1つから盗みます。武器なし。",
+  "Scout drones, turrets, walls, sonar": "偵察ドローン、砲塔、壁、ソナー",
+  "Swims fast, and nobody sees her in deep water": "速く泳ぎ、深い水の中では見つかりません",
+  "A spy in your base": "基地にスパイがいます",
+  "Watched! Go away": "見られている！離れて",
+  "Goes to rob": "盗みに行く"
  }
 }
