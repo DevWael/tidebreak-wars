@@ -151,7 +151,7 @@ public sealed partial class World
     internal void Hand(int guest, byte player) => Player[guest] = player;
 
     /// <summary>A unit changes its player where it stands. Whatever it did, and whatever others did with it as a friend or an enemy, is over.</summary>
-    private void ChangeHands(int i, byte player)
+    internal void ChangeHands(int i, byte player)
     {
         byte before = Team[i];
         if (LureOf(i) is >= 0 and var led && CharmerOf(led) == i) LetGo(led); // whoever leads somebody loses him

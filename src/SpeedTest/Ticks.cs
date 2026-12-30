@@ -3,30 +3,69 @@ using TidebreakWars.Rules;
 
 /// <summary>
 /// The heaviest match we know, half minute by half minute: six rich Admirals, everybody for himself, on the map for eight. A tick has 50 ms, and
-/// the pictures need some of them. ticks [minutes=15] [seed=5] [teams=1v1v1v1v1v1]. Nothing else may run beside it.
+/// the pictures need some of them. ticks [minutes=15] [seed=5] [teams=1v1v1v1v1v1] [over=40] [nospies]. Nothing else may run beside it.
+/// Ticks of more than so many ms are named one by one, with their parts, what the collector of memory and the translator took, and the kinds of units that had just come.
 /// </summary>
 internal static class Ticks
 {
     public static int Show(string[] words)
     {
+        // The game tidies up its memory in small pieces (its project says so). A program can only be told when it begins, and the other tests, with many matches side by side, would be slow with it.
+        const string pieces = "DOTNET_GCGen0MaxBudget";
+        if (Environment.GetEnvironmentVariable(pieces) == null)
+        {
+            var again = new ProcessStartInfo(Environment.ProcessPath!) { Environment = { [pieces] = "400000" } };
+            if (Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "dotnet") again.ArgumentList.Add(typeof(Ticks).Assembly.Location);
+            foreach (string word in words.Prepend("ticks")) again.ArgumentList.Add(word);
+            using Process child = Process.Start(again)!;
+            child.WaitForExit();
+            return child.ExitCode;
+        }
         string? Said(string name) => words.FirstOrDefault(w => w.StartsWith(name + "="))?[(name.Length + 1)..];
         int until = int.Parse(Said("minutes") ?? "15") * 60 * Tide.TicksPerSecond;
         var match = new Match(MatchSetup.Teams(ulong.Parse(Said("seed") ?? "5"), Map.PracticeEight, Said("teams") ?? "1v1v1v1v1v1", BotLevel.Admiral) with { UnlimitedMoney = true });
+        if (words.Contains("nospies")) Builder.WithoutSpies = (_, _) => true;
+        var thefts = new HashSet<(int, int)>();
+        int spies = 0;
         // plans: the first player is a person who only draws, for the computers on his side. plans=0: he sits there and draws nothing.
         int plans = int.Parse(Said("plans") ?? "-1");
         if (plans >= 0) match = new Match(match.Setup with { Players = [.. match.Setup.Players.Select((p, n) => n == 0 ? p with { Computer = null } : p)] });
+        // The game has translated the program beside its menu (Rehearsal.cs). Without this the first tick and the first thought of the computers take 150 and 300 ms.
+        var first = new Match(match.Setup with { Seed = 1 });
+        while (first.World.Tick < 61) { first.Step(); first.World.Events.Clear(); }
         long searches = 0, cells = 0;
         const int half = 30 * Tide.TicksPerSecond;
         var took = new double[half];
         (double Mean, int Tick) worst = default;
+        double over = double.Parse(Said("over") ?? "40");
+        var parts = new Dictionary<string, double>();
+        string part = "";
+        long since = 0;
+        Steps.Listen(next => { long now = Stopwatch.GetTimestamp(); if (part != "") parts[part] = parts.GetValueOrDefault(part) + (now - since) * 1000.0 / Stopwatch.Frequency; (part, since) = (next, now); });
+        var slow = new List<string>();
+        var known = new HashSet<int>();
         Console.WriteLine("  minute  mean ms  one in twenty  slowest  units  searches a second  cells a tick");
         while (match.Winner < 0 && match.World.Tick < until)
         {
+            parts.Clear();
+            part = "";
+            double paused = GC.GetTotalPauseDuration().TotalMilliseconds, translated = System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds;
+            long asked = GC.GetAllocatedBytesForCurrentThread();
             long from = Stopwatch.GetTimestamp();
             if (plans > 0 && match.World.Tick % 200 == 0) DrawOne(match, match.World.Tick / 200);
             match.Step();
             took[(match.World.Tick - 1) % half] = Stopwatch.GetElapsedTime(from).TotalMilliseconds;
+            double ms = took[(match.World.Tick - 1) % half];
+            string fresh = string.Join(", ", Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && known.Add(match.World.Type[i])).Select(i => match.World.TypeOf(i).Id));
+            if (ms > over)
+            {
+                Steps.To("");
+                slow.Add($"  {ms,6:F1} ms at tick {match.World.Tick - 1} ({(match.World.Tick - 1) / 1200}:{(match.World.Tick - 1) / 20 % 60:00}): collector {GC.GetTotalPauseDuration().TotalMilliseconds - paused:F1}, translator {System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - translated:F1}, {(GC.GetAllocatedBytesForCurrentThread() - asked) >> 10} KB, {match.World.Searches} searches, {match.World.CellsSearched} cells; "
+                    + string.Join(", ", parts.Where(p => p.Value > 2).OrderByDescending(p => p.Value).Select(p => $"{p.Key} {p.Value:F1}")) + (fresh == "" ? "" : $"; new: {fresh}"));
+            }
             match.World.Events.Clear();
+            foreach (Theft theft in match.Thefts) thefts.Add((theft.Building, theft.Since));
+            if (match.World.Tick % 200 == 0) spies = Math.Max(spies, Enumerable.Range(0, match.World.Count).Count(i => match.World.Alive[i] && match.World.TypeOf(i).Robs));
             searches += match.World.Searches;
             cells += match.World.CellsSearched;
             if (match.World.Tick % half != 0) continue;
@@ -36,6 +75,10 @@ internal static class Ticks
             Console.WriteLine($"{match.World.Tick / (2.0 * half),8:F1} {mean,8:F1} {took[half * 19 / 20],14:F1} {took[^1],8:F1} {Enumerable.Range(0, match.World.Count).Count(i => match.World.Alive[i]),6} {searches / 30.0,18:F0} {cells / half,13}");
             searches = cells = 0;
         }
+        Steps.Listen(null);
+        Console.WriteLine($"{slow.Count} ticks of more than {over} ms:");
+        slow.ForEach(Console.WriteLine);
+        Console.WriteLine($"At most {spies} spies at once, {thefts.Count} thefts.");
         Console.WriteLine($"The worst half minute ends at {worst.Tick / (2.0 * half):F1} min: {worst.Mean:F1} ms a tick. Fingerprint {match.Fingerprint():X16}");
         return 0;
     }

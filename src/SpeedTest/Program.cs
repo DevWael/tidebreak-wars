@@ -2,6 +2,9 @@ using System.Diagnostics;
 using TidebreakWars.Rules;
 
 // Runs matches without graphics.
+//   dotnet run -c Release --project src/SpeedTest -- warstep WAR.json REGION win|lose|fight|show [level]   one round of a war that the game has written
+//   dotnet run -c Release --project src/SpeedTest -- wholewar N LEVEL [player=LEVEL] [seed=K] [rule=best|random|first] [odds=P]   whole wars, a computer in the place of the player
+//   dotnet run -c Release --project src/SpeedTest -- lasttogether N FRIENDS LEVEL [player] [seed]   the last battle of friends, a computer in the place of each
 //   dotnet run -c Release --project src/SpeedTest -- crowd [units] [minutes] [replays] [buildings]   speed, and whether replays agree
 //   dotnet run -c Release --project src/SpeedTest -- war [units] [minutes]                 speed while everybody fights, as many sides as the map has start places
 //   dotnet run -c Release --project src/SpeedTest -- minds [units=50] [places=30] [kind=meet,hold,attack,fort] [without=Wit,Wit] [old=Wit] [new=Wit] [tanks] map="Wadden Sea,Salt Coast"     the same army on both sides, crews with
@@ -16,6 +19,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change] [from=1000] [without=airfield,gull] [soviet=1] [rich] [wits=Wit] [less=Wit]   whole matches with bases;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match,
 //                       from plays other matches than the first ones, without leaves units or buildings out, rich is unlimited money, powers are those of the commanders (countries too), wits=None lets all crews be as they were before World.Wits.cs, less=Careful takes one habit away
+//   dotnet run -c Release --project src/SpeedTest -- face [matches] [level] map="Storm Coast"     what only one country has: what of it stands on the field after 5, 8 and 12 minutes
 //   dotnet run -c Release --project src/SpeedTest -- sides [matches]                      what each side has and when, to find out why one wins more often
 //   dotnet run -c Release --project src/SpeedTest -- duels [money] [eyes] [names ...]            every armed unit against every other for the same money, on open ground.
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
@@ -26,7 +30,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- own [FOLDER] [only=3,4] [repair] [titles]     twenty coasts as players draw them: time, length of the code, what the judge says, and pictures. See docs/own-coast.md
 //   dotnet run -c Release --project src/SpeedTest -- room ["Salt Coast"]     how much room each start place has to build on, and where second bases fit
 //   dotnet run -c Release --project src/SpeedTest -- economy 1v1 [matches] [level] [minutes=30] [from=1] [threads=3] [without=TYPE,TYPE] [only=vents] [rich] [story]     what each player earns and from where, and what becomes of second bases
-//   dotnet run -c Release --project src/SpeedTest -- armies 2v2 [matches] [level] [minutes=60] [from=1] [threads=4] [places] [rich] [powers] [giants] [trace] [table=FILE] [course=FILE] [half=mines|walls|houses] [units=FILE] [guns=FILE] [bonuses=FILE] map="Storm Coast"     countries against each other,
+//   dotnet run -c Release --project src/SpeedTest -- armies 2v2 [matches] [level] [minutes=60] [from=1] [threads=4] [places] [rich] [powers] [giants] [trace] [table=FILE] [course=FILE] [half=mines|walls|houses|spies] [nospies] [units=FILE] [guns=FILE] [bonuses=FILE] map="Storm Coast"     countries against each other,
 //                       union against union: who wins, and of each type how often it is built and what it destroys for what is lost of it. table= writes a row for each player and type
 //   dotnet run -c Release --project src/SpeedTest -- gold [seeds=6] [story] [map="Salt Coast"]     where the gold lies, and whether it is fair
 //   dotnet run -c Release --project src/SpeedTest -- houses [matches] [level] [from=1] [teams=1v1] [minutes=40] [threads=3] [map="Great Delta"]     half of the computers use houses and the others do not: who wins, and what happens in the houses
@@ -53,6 +57,7 @@ using TidebreakWars.Rules;
 //                       each match twice with the sides changed. With both everybody helps, with nobody nobody does: to compare the time of a tick
 //   dotnet run -c Release --project src/SpeedTest -- boons 1v1 [pairs] [level] [minutes=40] [from=1] [threads=3] [only=Smoke,Hold] [both|nobody|off] [story] map="Storm Coast"     computers with powers against computers without them,
 //                       each match twice with the sides changed: who wins, what they earn, and how often each power is used. off: a match without powers, both and nobody: to compare the time of a tick
+//   dotnet run -c Release --project src/SpeedTest -- spies 1v1 [matches] [level] [minutes=60] [who=half|all|none] [from=1] [threads=3] [story] map="Wadden Sea"     what the spies of computers steal, and whether whoever has them wins more often
 //   dotnet run -c Release --project src/SpeedTest -- aids [matches] [level] [from=1] [only=Ship,All] [times=1] [set=Ship,Money] [against=Walls] [threads=3] [countries] [why] [story] [where]     the aids of the conquest: equal neighbours on the big maps, one side with an aid.
 //                       from: another part of the same row of matches. times: so many of one kind. set: these together, against others or nothing. countries: both have the same one, each in turn. why: how both grow. where: only shows what stands where with three of each
 //   dotnet run -c Release --project src/SpeedTest -- asked 3v3 [matches] [level] [threads=1] [story] [countries=usa,iran,...] map="Great Delta"     a person who only asks for help: how often his allies come, how soon and with how much
@@ -67,7 +72,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- saves [matches=8] [minutes=5] [late=20] [from=0]   matches with everything drawn by chance, saved at some moment, loaded and played on beside the one that was never saved
 //   dotnet run -c Release --project src/SpeedTest -- prints [minutes=6] [only=WORD] [threads=3] [times]   48 different matches, each with its fingerprint: run it before and after a change that should change nothing, and compare
 //   dotnet run -c Release --project src/SpeedTest -- rhythm [from=5] [to=20] [seed=3] [most=10]   the longest single ticks of the owner's match, what each was made of, and whether they come in a rhythm
-//   dotnet run -c Release --project src/SpeedTest -- ticks [minutes=15] [seed=5] [teams=1v1v1v1v1v1]   the heaviest match we know, half minute by half minute: six rich Admirals on the map for eight
+//   dotnet run -c Release --project src/SpeedTest -- ticks [minutes=15] [seed=5] [teams=1v1v1v1v1v1] [nospies]   the heaviest match we know, half minute by half minute: six rich Admirals on the map for eight
 //   dotnet run -c Release --project src/SpeedTest -- begins [teams=1v1v1v1v1v1v1v1] [level=Hard] [times=5] [hold] map="Storm Coast"   how long a match takes to begin when its land is ready
 //   dotnet run -c Release --project src/SpeedTest -- hunt [matches=20] [minutes=60] [from=0] [threads=3] [seconds=600] [only=17] [once] [story] [kind=bases|survival|mission|vents|harbour|wild|giants] [less=Stuck]   looks for faults: matches with everything
 //                       drawn by chance, rules that always hold, a save in the middle of each and a replay of each third. once leaves save and replay out. See docs/hunt.md
@@ -137,6 +142,11 @@ if (mode == "mines")
     string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
     return MineCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), int.Parse(Word("minutes", "45")), Word("who", "half"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "3")), sea, args.Contains("story"));
 }
+if (mode == "spies")
+{
+    string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
+    return SpyCheck.Show(named ?? "Wadden Sea", args.Length > 1 ? args[1] : "1v1", Number(2, 40), Level(3), int.Parse(Word("minutes", "60")), Word("who", "half"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "3")), args.Contains("story"));
+}
 if (mode == "aids") return AidCheck.Show(named, sea, args);
 if (mode == "boons") return BoonCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), sea, args);
 if (mode == "upgrades")
@@ -151,6 +161,7 @@ if (mode == "asked") return Allies.Asked(named ?? "Great Delta", args.Length > 1
 if (mode == "allies") return Allies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "rivals") return Rivals.Show(map, Number(1, 40), Level(2), sea, args);
 if (mode == "clever") return Clever.Run(map, sea, args);
+if (mode == "face") return OwnFace.Show(map, Level(2), Number(1, 10), sea);
 if (mode == "characters") return Characters.Show(map, Level(2), Number(1, 20), sea, args);
 if (mode == "fleets")
 {
@@ -158,10 +169,14 @@ if (mode == "fleets")
     return FleetCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 4), Level(3), int.Parse(Said("minutes") ?? "45"), ulong.Parse(Said("from") ?? "1"), sea, Said("countries")?.Split(',') ?? [], int.Parse(Said("threads") ?? "3"));
 }
 if (mode == "together") return WarTogether.Show(args);
+if (mode == "warstep") return WholeWar.Step(args[1..]);
+if (mode == "wholewar") return WholeWar.Whole(args[1..]);
+if (mode == "lasttogether") return LastTogether.Run(args[1..]);
 if (mode == "wars") { WarCheck.Run(Number(1, 300)); return 0; }
 if (mode == "hunt") return Hunt.Run(args[1..]) == 0 ? 0 : 1;
 if (mode == "ferries") return Ferries.Run(args[1..]) == 0 ? 0 : 1;
 if (mode == "missions") { Missions.Run(args[1..]); return 0; }
+if (mode == "pace") { Pace.Run(args[1..]); return 0; }
 if (mode == "ground") return Ground.Show(args[1..]);
 if (mode == "sharp") { Sharp.Run(args[1..]); return 0; }
 if (mode == "waves")
