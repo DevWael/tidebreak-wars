@@ -1469,6 +1469,7 @@
   },
   "HOW TO PLAY": "게임 방법",
   "No matches yet": "아직 게임 없음",
+  "No matches yet#replays": "아직 게임 없음",
   "{0} won, {1} lost": "{0}승 {1}패",
   "{0} medals": {
    "other": "훈장 {0}개"
@@ -1631,6 +1632,7 @@
   "-{0}% distance to find them": "발견 거리 -{0}%",
   "-{0}% when the target has no light": "목표에 빛이 없으면 -{0}%",
   "Back to normal": "기본값으로",
+  "Back to normal#camera": "기본값으로",
   "Fewer orders": "명령 접기",
   "All orders": "모든 명령"
  },

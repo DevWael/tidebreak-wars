@@ -1502,6 +1502,7 @@
   },
   "HOW TO PLAY": "ЯК ГРАТИ",
   "No matches yet": "Матчів ще немає",
+  "No matches yet#replays": "Матчів ще немає",
   "{0} won, {1} lost": "{0} виграно, {1} програно",
   "{0} medals": {
    "one": "{0} відзнака",
@@ -1682,6 +1683,7 @@
   "-{0}% distance to find them": "Відстань виявлення -{0}%",
   "-{0}% when the target has no light": "-{0}%, якщо ціль без світла",
   "Back to normal": "Скинути",
+  "Back to normal#camera": "Скинути",
   "Fewer orders": "Менше наказів",
   "All orders": "Усі накази"
  },

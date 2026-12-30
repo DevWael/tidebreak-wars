@@ -1469,6 +1469,7 @@
   },
   "HOW TO PLAY": "遊び方",
   "No matches yet": "対戦記録なし",
+  "No matches yet#replays": "対戦記録なし",
   "{0} won, {1} lost": "{0}勝{1}敗",
   "{0} medals": {
    "other": "勲章：{0}"
@@ -1631,6 +1632,7 @@
   "-{0}% distance to find them": "発見距離-{0}%",
   "-{0}% when the target has no light": "目標に明かりがなければ-{0}%",
   "Back to normal": "標準に戻す",
+  "Back to normal#camera": "標準に戻す",
   "Fewer orders": "命令を簡略表示",
   "All orders": "すべての命令"
  },

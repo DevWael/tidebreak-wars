@@ -1469,6 +1469,7 @@
   },
   "HOW TO PLAY": "玩法说明",
   "No matches yet": "还没有对局",
+  "No matches yet#replays": "还没有对局",
   "{0} won, {1} lost": "{0}胜{1}负",
   "{0} medals": {
    "other": "{0}枚勋章"
@@ -1631,6 +1632,7 @@
   "-{0}% distance to find them": "发现距离-{0}%",
   "-{0}% when the target has no light": "目标无照明时-{0}%",
   "Back to normal": "恢复默认",
+  "Back to normal#camera": "恢复默认",
   "Fewer orders": "收起命令",
   "All orders": "全部命令"
  },

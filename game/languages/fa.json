@@ -1480,6 +1480,7 @@
   },
   "HOW TO PLAY": "راهنمای بازی",
   "No matches yet": "هنوز نبردی نیست",
+  "No matches yet#replays": "هنوز نبردی نیست",
   "{0} won, {1} lost": "{0} برد، {1} باخت",
   "{0} medals": {
    "one": "{0} مدال",
@@ -1648,6 +1649,7 @@
   "-{0}% distance to find them": "فاصله‌ی کشف -{0}%",
   "-{0}% when the target has no light": "-{0}% اگر هدف در تاریکی باشد",
   "Back to normal": "بازگشت به حالت عادی",
+  "Back to normal#camera": "بازگشت به حالت عادی",
   "Fewer orders": "فرمان‌های کمتر",
   "All orders": "همه‌ی فرمان‌ها"
  },

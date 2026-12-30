@@ -49,7 +49,7 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
 
     private string Shortened => Code == Key.None ? T("none") : AsIs((Ctrl ? Keys.CtrlName[..2] + "+" : "") + (Alt ? Keys.IsMac ? "Opt+" : "Alt+" : "") + (Shift ? "Sh+" : "") + Code switch
     {
-        Key.Pageup => "PgUp", Key.Pagedown => "PgDn", Key.Backspace => "Back", Key.Insert => "Ins", Key.Delete => Language.Rtl ? "Del" : T("Del"), _ => Name(Code).Replace("Keypad ", "Pad "), // no text
+        Key.Pageup => "PgUp", Key.Pagedown => "PgDn", Key.Backspace => "Back", Key.Insert => "Ins", Key.Delete => Language.Rtl ? "Del" : T("Del"), _ => Name(Code).Replace("Keypad ", "Num "), // no text
     });
 
     /// <summary>Whether the layout that the computer has now writes Latin letters. With an Arabic one a few keys write signs that stand elsewhere on the keys themselves.</summary>

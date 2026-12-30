@@ -1480,6 +1480,7 @@
   },
   "HOW TO PLAY": "COMMENT JOUER",
   "No matches yet": "Aucune partie",
+  "No matches yet#replays": "Aucune partie",
   "{0} won, {1} lost": "{0} V, {1} D",
   "{0} medals": {
    "one": "{0} médaille",
@@ -1648,6 +1649,7 @@
   "-{0}% distance to find them": "Distance de détection : -{0} %",
   "-{0}% when the target has no light": "-{0} % si la cible est dans le noir",
   "Back to normal": "Rétablir",
+  "Back to normal#camera": "Rétablir",
   "Fewer orders": "Moins d'ordres",
   "All orders": "Tous les ordres"
  },
