@@ -20,3 +20,5 @@
 18. **War echoes come from combinations,** not from words: a Russian, the winter and somebody late; a German and an order.
 19. **A slow person or a joke that lives on a stop needs more than 1.6 seconds:** ask for the stop in the direction. The script then gives time, but most lines of an action must stay short.
 20. **Hold the first cry back.** An alarm or a victory whose first word is "highest of all" has no summit left.
+21. **The best lines are an ordinary everyday sentence of that country in the wrong place** ("It has just been mopped here", "We are on a school hike!"). The weak ones start from the picture of the English line.
+22. **Cover the moment.** When the ear then asks who, whose or where, the joke stands in the note and not in the words.
