@@ -118,7 +118,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         bool lit = Hud.Alarms.Lights(AlarmKind.Strike);
         Part(this, box, lit ? new Color(0.20f, 0.02f, 0.01f, 0.86f) : new Color(Dark, 0.86f), lit ? new Color(Danger, 0.6f + 0.4f * Mathf.Sin((float)Clock * 9)) : Quiet, 2);
         Plain(this, new Vector2(Size.X / 2, y + 31), text, Kit.Page, lit ? Danger.Lightened(0.15f) : Ink, HorizontalAlignment.Center, Title);
-        Plain(this, new Vector2(Size.X / 2, y + 48), more, Kit.Small, inside > 0 && lit ? Kit.Changed : Quiet, HorizontalAlignment.Center, Strong);
+        Plain(this, new Vector2(Size.X / 2, y + 48), more, Kit.Small, inside + friends > 0 && lit ? Kit.Changed : Quiet, HorizontalAlignment.Center, Strong);
         Button(box, _ => Battle.LookAt(new Vector2(strike.Places[0].X, strike.Places[0].Z)), new Tip(T("A strike is on its way"), Escape(strike.Power)));
     }
 
