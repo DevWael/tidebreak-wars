@@ -105,7 +105,8 @@ public sealed partial class DownfallMoment(Hud hud) : HudPart(hud)
         Plain(this, new Vector2(middle, line - 8), Said, tall, new Color(Gold, strength), HorizontalAlignment.Center, Title);
         DrawSetTransform(Vector2.Zero);
         // The star that stands on the small map, and what still keeps him alive.
-        string left = P(now.LeaderLeft, $"{now.LeaderLeft} left to destroy", $"{now.LeaderLeft} left to destroy");
+        if (now.LeaderLeft == 0) return; // the last one is gone too: the result is about to come
+        string left = P(now.LeaderLeft, $"{now.LeaderLeft} building left", $"{now.LeaderLeft} buildings left");
         float wide = Wide(left, Kit.Page, Strong) + 40, from = middle - wide / 2;
         Icon(this, "best", new Vector2(Language.Rtl ? from + wide - 14 : from + 14, line + 34), 28, new Color(Gold, strength)); // no text
         Plain(this, new Vector2(Language.Rtl ? from : from + 40, line + 44), left, Kit.Page, new Color(Ink, strength), font: Strong);
