@@ -181,8 +181,8 @@ public sealed partial class Builder
     /// <summary>A fleet that would come a little before high water sets off later and comes with it: then its guns reach further. Nobody waits for it for long.</summary>
     private bool WaitsForHighWater(int[] ready, int target)
     {
-        // Before the first high water nobody waits: the first ships out there find each other early.
-        if (!_comes || Map.Clock.TicksUntil(TidePhase.Flood, 0) >= _world.Tick) return false;
+        // Until the sea has come and gone once nobody waits: the first ships out there find each other early.
+        if (!_comes || _world.Tick < Map.Clock.Cycle) return false;
         int slowest = ready.Min(i => _world.SpeedOf(i)), way = Numbers.Sqrt(Far(_world.CellOf(ready[0]), target)) * 4 / 3 / Math.Max(1, slowest); // ticks: the lanes are not straight
         int early = Map.Clock.TicksUntil(TidePhase.Flood, _world.Tick) - way;
         return early > 0;
