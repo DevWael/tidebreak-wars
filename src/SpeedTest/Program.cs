@@ -18,6 +18,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change] [from=1000] [without=airfield,gull] [soviet=1] [rich] [wits=Wit] [less=Wit]   whole matches with bases;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match,
 //                       from plays other matches than the first ones, without leaves units or buildings out, rich is unlimited money, powers are those of the commanders (countries too), wits=None lets all crews be as they were before World.Wits.cs, less=Careful takes one habit away
+//   dotnet run -c Release --project src/SpeedTest -- face [matches] [level] map="Storm Coast"     what only one country has: what of it stands on the field after 5, 8 and 12 minutes
 //   dotnet run -c Release --project src/SpeedTest -- sides [matches]                      what each side has and when, to find out why one wins more often
 //   dotnet run -c Release --project src/SpeedTest -- duels [money] [eyes] [names ...]            every armed unit against every other for the same money, on open ground.
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
@@ -159,6 +160,7 @@ if (mode == "asked") return Allies.Asked(named ?? "Great Delta", args.Length > 1
 if (mode == "allies") return Allies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "rivals") return Rivals.Show(map, Number(1, 40), Level(2), sea, args);
 if (mode == "clever") return Clever.Run(map, sea, args);
+if (mode == "face") return OwnFace.Show(map, Level(2), Number(1, 10), sea);
 if (mode == "characters") return Characters.Show(map, Level(2), Number(1, 20), sea, args);
 if (mode == "fleets")
 {
