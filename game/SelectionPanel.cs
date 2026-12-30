@@ -270,7 +270,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Damage > 0)
         {
             facts.Add((T("Damage"), T($"{type.Damage * Tide.TicksPerSecond / Math.Max(1, type.Reload)} a second")));
-            facts.Add((T("Range"), T($"{Battle.Match.World.RangeOf(now.Player[unit], type.Index) / 1000} m")));
+            facts.Add((T("Range"), T($"{(Battle.Tides.Phase(now.Tick) == TidePhase.Flood ? Battle.Match.World.RangeAtHighWater(now.Player[unit], type.Index) : Battle.Match.World.RangeOf(now.Player[unit], type.Index)) / 1000} m")));
             facts.Add((T("Strong against"), Best(type)));
         }
         if (type.Hacks > 0) { facts.Add((T("Hacks up to"), T($"{type.Hacks / 1000} m"))); facts.Add((T("One hit"), T("Cuts the link"))); }
@@ -337,7 +337,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Strong != "") lines.Add((T("Strong against"), type.Strong, Good));
         if (type.Weak != "") lines.Add((T("Weak against"), type.Weak, Bad));
         if (CannotAttack(type) is { Length: > 0 } never) lines.Add((T("Cannot attack"), never, Quiet));
-        lines.Add(type.Damage > 0 ? (T("Range"), T($"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m"), Quiet) : (T("Sight"), T($"{Battle.Match.World.SightNow(Battle.Player, type.Index) / 1000} m"), Quiet));
+        lines.Add(type.Damage > 0 ? (T("Range"), type.Mover == Mover.Ship ? T($"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m, {Battle.Match.World.RangeAtHighWater(Battle.Player, type.Index) / 1000} m at high water") : T($"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m"), Quiet) : (T("Sight"), T($"{Battle.Match.World.SightNow(Battle.Player, type.Index) / 1000} m"), Quiet));
         lines.Add((T("Speed"), T($"{Battle.Match.World.SpeedOf(Battle.Player, type.Index) * Tide.TicksPerSecond / 1000f:0.#} m/s"), Quiet));
         lines.AddRange(TalentsOf(type).Concat(TalentsOfFlyer(type)).Select(t => (t.Name, t.Value, Good)));
         if (!Battle.Tides.Still && AtSea(type) is { Length: > 0 } sea) lines.Add((T("Sea"), sea, Sea));
