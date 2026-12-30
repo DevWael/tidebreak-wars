@@ -52,7 +52,7 @@ internal static class Armies
     public static int Show(string map, string teams, int matches, BotLevel level, string[] args)
     {
         string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
-        Console.WriteLine(Usual.Say(map));
+        Console.WriteLine(Usual.Say(map, level));
         int minutes = int.Parse(Said("minutes") ?? "60");
         ulong from = ulong.Parse(Said("from") ?? "1");
         int[] sizes = [.. teams.Split('v').Select(int.Parse)];
