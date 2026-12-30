@@ -101,9 +101,13 @@ About a third of the lines are only the fact with the voice of the person. The s
 
 ### Rivals
 
-`e_COUNTRY_greeting`, `defeat` (he has lost, the player has won), `victory` (he has won). At most 90 letters. A person one wants to beat and likes at once. The people are the same as in the missions.
+`e_COUNTRY_greeting`, `defeat` (he has lost, the player has won), `victory` (he has won). At most 80 letters (a test of the game counts them). A person one wants to beat and likes at once. The people are the same as in the missions.
 
 ### Missions
 
 The words are good and funny already. Change them only where they are stiff or a mouth stumbles; the joke stays. At most 15 words, and at most 5 letters longer than before. Each line answers the one before it: read them in their order. In orders WHAT and WHERE come first. In the summits rather too little than too much.
 Where the same words stand in the mission for one and in the mission for two, they stay the same in both.
+
+## What the judges taught us
+
+[round-1.md](round-1.md) belongs to these rules. Read it before you write.

@@ -5,6 +5,7 @@
                               changed-words.csv: which words are other than in the game today
   python3 build.py test [WHO] what is wrong with the lines, or with those of one person
   python3 build.py work WHO   for a writer: the lines of a person, or all that begin so (m_ten1), as they are today, with the direction of the Arabic ones
+  python3 build.py take FILE  takes changed rows out of a file into lines/, each in the place of the old one
   python3 build.py put ZIP    puts the recordings into game/sounds and, for the same files only, the new words into the tables of the game
 
 A row in lines/ : file | words | say | moment | feeling | to | loud | speed | hit | play | spare. guide.md tells how it is written."""
@@ -58,12 +59,12 @@ letters = lambda t: re.sub(r"[^a-z0-9àâçéèêëîïôûüœö]", "", t.lower
 def longest(name, r):
     """Seconds that a line may last: by its letters, its speed and its stops."""
     t = r["said"]; seconds = len(t) / SPEED[r["speed"]] + .2 * len(re.findall(r"[.!?] ", t.replace("...", ""))) + .3 * t.count("...") + .25
-    if name.startswith("v_") and len(t) <= {"slow": 17, "normal": 20, "quick": 23, "rush": 26}[r["speed"]]: return 1.6
+    if name.startswith("v_") and not (r["speed"] == "slow" and re.search(r"[.!?] ", t)) and len(t) <= {"slow": 17, "normal": 20, "quick": 23, "rush": 26}[r["speed"]]: return 1.6
     return max(1.0, round(seconds + .05, 1))
 
 def limit(name, today):
     kind, _, line = name.split("_", 2); line = line.rstrip("0123456789")
-    return {"v": 45, "e": 90}.get(kind) or (len(today) + 5 if kind == "m" else MOST.get(line, 50 if line in FIFTY else 45))
+    return {"v": 45, "e": 80}.get(kind) or (len(today) + 5 if kind == "m" else MOST.get(line, 50 if line in FIFTY else 45))
 
 def test(who=""):
     game = spoken(); got, wrong = rows(); cast = people(); wrong += [f"{n}: the game has no such line" for n in got if n not in game]
@@ -125,6 +126,13 @@ def changed():
     different = [(n, game[n]["words"], got[n]["words"]) for n in game if n in got and got[n]["words"] != game[n]["words"]]; w.writerows(different)
     (HERE / "changed-words.csv").write_text(out.getvalue(), encoding="utf-8-sig"); return len(different)
 
+def take(file):
+    new = {l.split(" | ")[0]: l.strip() for l in Path(file).read_text(encoding="utf-8").splitlines() if l.count(" | ") == 10}; count = 0
+    for f in sorted((HERE / "lines").glob("*.txt")):
+        out = [new.get(l.split(" | ")[0], l) for l in (old := f.read_text(encoding="utf-8").splitlines())]
+        if out != old: count += sum(a != b for a, b in zip(out, old)); f.write_text("\n".join(out) + "\n", encoding="utf-8")
+    print(f"{count} rows changed, {len(new)} given")
+
 def script():
     """The check of the Arabic voices with what is other here. Each piece must be there exactly once: when somebody changes it, we hear of it."""
     text = (ARABIC / "check.py").read_text(encoding="utf-8").rstrip()
@@ -155,6 +163,7 @@ if __name__ == "__main__":
     order, *rest = sys.argv[1:] or [""]
     if order == "test": w = test(*rest); print("\n".join(w[:80]) or "All right", f"\n{len(w)} problems" if w else "")
     elif order == "work" and rest: work(rest[0])
+    elif order == "take" and rest: take(rest[0])
     elif order == "put" and rest: import put; put.put(rest[0])
     elif not order: build()
     else: sys.exit(__doc__)
