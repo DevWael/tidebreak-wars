@@ -76,7 +76,7 @@ Three fresh helpers, one picture each: with the dot one gave 40 % that something
 ## Measure again
 
 ```
-dotnet run -c Release --project src/SpeedTest -- arrive 25 501 from=20001 old=-8193 foe=100 apart=150 sea=LowWater map="Storm Coast,Great Delta,Salt Coast"
+dotnet run -c Release --project src/SpeedTest -- arrive 25 501 from=20001 old=-32769 foe=100 apart=150 sea=LowWater map="Storm Coast,Great Delta,Salt Coast"
 dotnet run -c Release --project src/SpeedTest -- short
 dotnet run -c Release --project src/SpeedTest -- arrive obey units=12 apart=130 map="Storm Coast,Salt Coast"
 dotnet run -c Release --project src/SpeedTest -- beginner 128 Easy style=hoarder from=18001 [before]

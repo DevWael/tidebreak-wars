@@ -3973,7 +3973,6 @@
   "{0} battles": {
    "other": "{0}场战斗"
   },
-  "Beaten by {0}": "被{0}击败",
   "Round {0}": "第{0}回合",
   "New war": "新的战争",
   "The coast is ours": "海岸归我们了"
@@ -3994,7 +3993,6 @@
   "{0} starts the battle": "由{0}开始战斗",
   "Other enemies": "更换敌人",
   "Battles": "战斗",
-  "Beaten by us": "被我们击败",
   "Us": "我们",
   "Your colour": "你的颜色",
   "If we win": "获胜奖励",
