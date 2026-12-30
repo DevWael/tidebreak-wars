@@ -112,7 +112,8 @@ public sealed partial class Companions : Node3D
             case Shape.Balloon: Balloon(s); break;
             case Shape.Line: s.Paint("e9e2cf", 1).Bar(Vector3.Zero, Vector3.Back, 0.045f, 0.045f, 1, 3, 0); break;
             case Shape.Snow:
-                s.Paint("f4f8fc").Ball(new(0, 0, 0), new(1, 0.42f, 0.8f), 5).Ball(new(0.55f, 0, 0.5f), new(0.62f, 0.30f, 0.55f), 4).Ball(new(-0.5f, 0, -0.55f), new(0.7f, 0.26f, 0.5f), 4);
+                // Flat, with a slope of its own on each side: a heap that is as high as wide looks like cotton.
+                s.Paint("f4f8fc").Ball(new(0, -0.03f, 0), new(1.05f, 0.20f, 0.85f), 5).Ball(new(0.75f, -0.05f, 0.45f), new(0.75f, 0.15f, 0.6f), 4).Ball(new(-0.6f, -0.05f, -0.6f), new(0.85f, 0.17f, 0.55f), 4).Ball(new(-0.75f, -0.06f, 0.4f), new(0.6f, 0.12f, 0.5f), 4);
                 break;
             case Shape.DragonHead: DragonHead(s); break;
             case Shape.DragonRing:
@@ -125,19 +126,19 @@ public sealed partial class Companions : Node3D
         return s;
     }
 
-    /// <summary>1 m long, yellow like a machine at work, with a head like a lamp and a strip in the colour of its side.</summary>
+    /// <summary>1 m long, orange like a machine at work, with a head like a lamp and the colour of its side on its back.</summary>
     private static void Dog(LifeShape s)
     {
-        s.Paint("ffb81c").Box(new(0, 0.62f, 0), new(0.30f, 0.20f, 0.86f), 0.85f, 0.94f).Paint("ffffff", 1).Box(new(0, 0.735f, -0.02f), new(0.22f, 0.05f, 0.66f));
+        s.Paint("ff7d26").Box(new(0, 0.62f, 0), new(0.30f, 0.20f, 0.86f), 0.85f, 0.94f).Paint("30363b").Box(new(0, 0.735f, 0.08f), new(0.22f, 0.05f, 0.44f)).Paint("ffffff", 1).Box(new(0, 0.74f, -0.28f), new(0.24f, 0.06f, 0.20f));
         s.Paint("30363b").Box(new(0, 0.50f, 0), new(0.22f, 0.07f, 0.70f)).Bar(new(0, 0.70f, -0.40f), new(0, 1.02f, -0.60f), 0.022f, 0.012f, 1, 4);
-        s.Part(Neck, new(0, 0.70f, 0.40f)).Paint("30363b").Bar(new(0, 0.66f, 0.38f), new(0, 0.90f, 0.56f), 0.07f, 0.06f, 1, 6).Paint("ffb81c").Box(new(0, 0.97f, 0.64f), new(0.26f, 0.20f, 0.34f), 0.85f, 0.85f);
+        s.Part(Neck, new(0, 0.70f, 0.40f)).Paint("30363b").Bar(new(0, 0.66f, 0.38f), new(0, 0.90f, 0.56f), 0.07f, 0.06f, 1, 6).Paint("ff7d26").Box(new(0, 0.97f, 0.64f), new(0.26f, 0.20f, 0.34f), 0.85f, 0.85f);
         s.Paint("4fd2ff", 0, 2).Box(new(0, 0.98f, 0.82f), new(0.20f, 0.07f, 0.03f)).Paint("30363b").Box(new(0.09f, 1.12f, 0.56f), new(0.05f, 0.12f, 0.08f), 0.4f, 0.4f).Box(new(-0.09f, 1.12f, 0.56f), new(0.05f, 0.12f, 0.08f), 0.4f, 0.4f);
         for (int side = -1; side <= 1; side += 2)
             for (int end = -1; end <= 1; end += 2)
             {
                 float x = side * 0.19f, z = end * 0.33f;
                 s.Part(side * end > 0 ? LeftLeg : RightLeg, new(0, 0.62f, z)).Paint("30363b").Ball(new(x, 0.60f, z), new(0.07f, 0.09f, 0.09f), 4, 6);
-                s.Paint("ffb81c").Bar(new(x, 0.58f, z), new(x, 0.31f, z - 0.08f), 0.055f, 0.042f, 1, 5).Paint("30363b").Bar(new(x, 0.31f, z - 0.08f), new(x, 0.02f, z), 0.036f, 0.030f, 1, 5);
+                s.Paint("ff7d26").Bar(new(x, 0.58f, z), new(x, 0.31f, z - 0.08f), 0.055f, 0.042f, 1, 5).Paint("30363b").Bar(new(x, 0.31f, z - 0.08f), new(x, 0.02f, z), 0.036f, 0.030f, 1, 5);
             }
         s.Part(Still);
     }

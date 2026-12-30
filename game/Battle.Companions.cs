@@ -41,6 +41,9 @@ public partial class Battle
         }
     }
 
+    /// <summary>What goes with a unit just now, for the self-test.</summary>
+    public Company CompanyAt(int i) => _fellows[i].Id == Now.Id[i] + 1 && _fellows[i].Size > 0.5f ? Companions.Of(Match.Setup.Players[Now.Player[i]].Country) : Company.None;
+
     private Vector3 Goal(Company company, int i, Vector3 place, float heading)
     {
         (float sin, float cos) = MathF.SinCos(heading);

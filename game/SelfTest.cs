@@ -294,6 +294,7 @@ public partial class SelfTest(Main main) : Node
         main.ShowStart();
         await Frames(3);
         await CheckHall();
+        await CheckCompanies();
     }
 
     private void CheckErrors()
