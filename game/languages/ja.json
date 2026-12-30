@@ -4861,6 +4861,7 @@
   "If we lose": "味方が負けた場合",
   "Holds#region": "持ちこたえる",
   "Lost#region": "陥落",
+  "Lost#if we stay away": "陥落",
   "Won#region": "占領",
   "WAVE {0} BEATEN": "第{0}波を撃退",
   "GREAT WAVE {0} BEATEN": "大攻勢・第{0}波を撃退",
