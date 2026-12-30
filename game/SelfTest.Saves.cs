@@ -550,6 +550,9 @@ public partial class SelfTest
         BattleMemory Changed(Action<BattleMemory> change) { BattleMemory memory = Things.Read<BattleMemory>(screen); change(memory); return Things.Read<BattleMemory>(Things.Write(memory)); }
         string[] taken = [.. wild.Where(w => Changed(w.Change).Fits(battle.Match)).Select(w => w.Name)];
         Check("a screen that makes no sense is noticed, and a real one is not", taken.Length == 0 && Changed(_ => { }).Fits(battle.Match) && battle.Remember().Fits(battle.Match), string.Join(", ", taken));
+        // The cards of the upgrades have numbers behind those of the units: once such a page was open, no save could be loaded any more.
+        int bought = battle.Match.World.Types.Upgrades[^1].Type.Index;
+        Check("and the card and the order of an upgrade are real too", Changed(m => m.Came.Add(bought)).Misfit(battle.Match) is null && Changed(m => m.Orders = [new(order with { Kind = OrderKind.Build, Type = bought }, null)]).Misfit(battle.Match) is null);
 
         string? Wrong(byte[] state, byte[] memory)
         {
