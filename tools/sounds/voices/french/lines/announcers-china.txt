@@ -1,0 +1,52 @@
+a_china_welcome0 | revient | [light, placed neatly] Première leçon : la mer se retire. [asks, rising, voice left open] Deuxième leçon ? [answers himself dryly, drops on revient] Elle revient. | -
+a_china_winning0 | oui | [sly question, high] On gagne ? [pride escapes, bright and high on oui] Mais oui, on gagne ! [quick, evenly counted] Dix-neuf sur vingt ! [short push, lower] Continuez ! | -
+a_china_losing0 | réveille | [hard, like a ruler set down] Ils vont gagner ! [same height, faster] Il reste une question ! [the peak, close to him, sharp on réveille] On se réveille ! | -
+a_china_flood_soon0 | monte | [loud, very short] L'eau ! [faster, a step up] Dix secondes ! [no breath between, the peak on monte] On laisse ses affaires, on monte ! | -
+a_china_ebb_soon0 | large | [starts high, steps down evenly] La mer part dans dix secondes ! [lowest, hard on large] Les bateaux, au large ! | -
+a_china_flood0 | tableau | [tidy, short, pleased, light] Marée haute. [mild and even, chalk still moving, taps tableau] C'était écrit au tableau. | -
+a_china_ebb0 | route | [settles down, then an inviting climb] Marée basse. Donc ? [gives route away, then murmurs quickly] Une route. Ce sera à l'examen. | -
+a_china_tide_risk0 | hauteurs | [loud, clipped] Les véhicules, l'eau arrive ! [the peak, thrown upward on hauteurs] Sur les hauteurs, vite ! | -
+a_china_ship_risk0 | large | [sharp, level, running on] Il n'y a pas assez d'eau ! [the peak, pushed far out on large] Les bateaux, au large ! | -
+a_china_ship_aground0 | échoué | [puts the chalk down, level on échoué] Un bateau s'est échoué. [short, over his glasses, up] Pourquoi ? [scribbled low, half to himself, small] Ce sera à l'examen. | -
+a_china_tank_drowned0 | cher | [quiet, short word ending] Un véhicule s'est noyé. [page closing, slow weight on cher] C'est une leçon qui coûte cher. | -
+a_china_sea_stopped0 | récréation | [gives in, light as a bell on récréation] Tout le monde en récréation ! [dry, reading the register] Le bâtiment est inondé. | -
+a_china_ice_risk0 | mince | [one hard crack, loudest on mince] Trop mince, la glace ! [flat, straight forward, very fast] Les véhicules, on sort ! | -
+a_china_ice_ship_risk0 | dehors | [urgent, vowels cut off] Le port est en train de geler ! [hard, peak on dehors] Les bateaux, dehors ! | -
+a_china_ice_broken0 | faux | [reads it slowly, no colour, even] Un véhicule est sous la glace. [honest, low, lands on faux] Mon calcul était faux. | -
+a_china_vent_taken0 | nous | [bright question, tone climbs] À qui est le geyser ? [clear weight on nous, then a light tick] À nous. Très bien. | -
+a_china_vent_taken1 | examen | [delighted, bright and quick] On a le geyser ! [rattled off, climbs to a loud examen] Notez bien ! Ce sera à l'examen ! | -
+a_china_vent_lost0 | point | [clipped, no comment] Un geyser en moins. [one step below, dry on point] Un point en moins. | -
+a_china_vent_lost1 | partager | [states the problem, slow] Ils ont notre geyser. [patient, almost kind, tilts up on partager] On va leur apprendre à partager. | - | moment=One of theirs sits on your spring as if nobody had ever taught him manners. You put the cap on your pen, for this is your profession.
+a_china_vent_threat0 | geyser | [high, like a snap on geyser] Le geyser ! [no gap, on one tone] Ils le veulent ! [lower, short] Soyez les premiers ! | -
+a_china_attacked0 | répondre | [clear, sharp, high] Une unité est attaquée ! [faster, half a step down, hard on répondre] À vous de répondre ! | Une unité a des ennuis ! À vous de répondre !
+a_china_base_attacked0 | stylos | [wide, loud, running up] Ils attaquent la base ! [level, for a full hall, biggest on stylos] Posez vos stylos ! [lower, pushed away] On y va ! | Alerte à la base ! Posez vos stylos ! On y va !
+a_china_hq_danger0 | réparez-le | [all in one breath, climbing] Le QG va céder ! [level and fast, the peak on réparez-le] Une seule solution : réparez-le ! | -
+a_china_building_lost0 | page | [calm, one beat of regret] On a perdu un bâtiment. [stroke of the pen, then brighter on page] On barre, et on tourne la page. | -
+a_china_command_lost0 | Non | [flat, straight through] Nous n'avons plus de QG. [quieter, asks it for him] Est-ce fini ? [one beat, then like a clap] Non. [same breath, warm] Debout. | -
+a_china_unit_lost0 | Dommage | [small full stop, level] Nous perdons une unité. [breath through Dommage, low, then evenly on] Dommage. On reprend. | -
+a_china_ship_lost0 | élève | [low, stops early] Nous avons perdu un bateau. [warm and long on élève, fades] C'était un très bon élève. | -
+a_china_air_lost0 | absent | [calls the roll, waits] Un avion ne répond pas à l'appel. [writes while speaking, quieter on absent] Je note : absent. | -
+a_china_air_raid0 | Non | [sudden, sharp, high] Des avions ! [one breath up, Non struck short] Les nôtres ? Non ! [thrown upward, wide] Levez les yeux ! | -
+a_china_submarine0 | Silence | [low, places each syllable] Un sous-marin passe sous la classe. [sterner, slower, no echo] Silence. | -
+a_china_bridge_down0 | détour | [smooth, wiped away, falling] Le pont a disparu. [small challenge, curious, up on détour] Trouvez le détour. [thrown away, quick and light] Ce sera à l'examen. | -
+a_china_capturing0 | vus | [caught red-handed, high] Notre bâtiment ! [outraged, words close together] Ils le prennent ! [lower, sharp on vus] Je vous ai vus ! | - | to=rival
+a_china_captured0 | vingt | [tries to stay strict, stretched] Le bâtiment est à nous. [fails, glowing, savours the last vingt, long] Vingt sur vingt. | -
+a_china_hacked0 | Piraté | [thinks aloud, slowly] Un bâtiment s'est arrêté. [tests it, light] En panne ? Non. [found it, dry snap] Piraté. | -
+a_china_ready0 | où | [over his shoulder, crisp] Le bâtiment est prêt. [chin up, brief, lands on où] Il va où ? | -
+a_china_special_ready0 | livre | [quick and bright, like a boy] Unité spéciale prête ! [gleeful, running uphill to livre] Ça, ce n'est dans aucun livre ! | -
+a_china_no_money0 | argent | [draws the zero, slow] Zéro en caisse. [deadpan, faster, drops on argent] Devoir pour demain : gagner de l'argent. | -
+a_china_low_power0 | centrale | [serious, low and even] On manque de courant. [pressing upward, then short on centrale] La bonne réponse : une centrale. | -
+a_china_bad_place0 | presque | [follows his finger, up] Ici ? Non. [forgiving, warm lift on presque] Mais vous y étiez presque. | -
+a_china_job_cancelled0 | examen | [one smooth stroke, light] Annulé. [lighter, twinkling, quick up to examen] Ce ne sera pas à l'examen. | -
+a_china_sold0 | Combien | [counts coins, even] On a vendu le bâtiment. [quick rise on Combien, then dry and low] Combien ? Ce sera à l'examen. | - | moment=You count the change against the figures on your cuff. You know the sum already, but the pupil beside you should know it too. | to=player
+a_china_repair_start0 | début | [low, settling in] On répare. [patient, evenly downhill to début] On reprend tout depuis le début. | -
+a_china_enemy_power0 | cassez-la | [cold, hard, clapped out] Ils ont construit une arme ! [level test voice, then clips cassez-la] Premier exercice : cassez-la ! | Ils ont construit une machine ! Premier exercice : cassez-la !
+a_china_enemy_ready0 | écoulé | [hollow, hard] Leur arme est prête ! [flat, lower on écoulé, then suddenly warmer] Le temps est écoulé ! Prudence ! | Leur machine est prête ! Le temps est écoulé ! Prudence !
+a_china_strike0 | rouge | [sharp, not yet full] Attention ! [louder, the peak on rouge] Le cercle rouge ! [lower, racing] Sortez tous de là ! | -
+a_china_strike_stopped0 | redouble | [exhales before it, level] Leur superarme est recalée. [severe, low, drawn out on redouble] Elle redouble. | Leur machine est recalée. Elle redouble.
+a_china_power_ready0 | d'abord | [weighty, no melody] Notre arme est prête. [slow, all weight on d'abord] Réfléchissez d'abord. [lower, lets go] Répondez après. | Notre machine est prête. Réfléchissez d'abord. Répondez après.
+a_china_choose_target0 | visez-vous | [reads it unwillingly, low and slow] Dernière question : [stretched, visez-vous left hanging in air] où visez-vous ? | -
+a_china_launched0 | corriger | [follows it upward, long] Notre arme est lancée. [final, short word endings, low on corriger] On ne peut plus rien corriger. | C'est lancé. On ne peut plus rien corriger.
+a_china_our_strike_stopped0 | ensemble | [short sigh, voice falls] Ils ont arrêté notre arme. [comforting, light, warm on ensemble] On corrigera ensemble. | Ils ont arrêté notre machine. On corrigera ensemble.
+a_china_victory0 | craie | [flings it up, bright] On a gagné ! [full mark, each word crowned, wide] Félicitations du jury ! [voice trips, stops] Et moi... [too strict, too fast] je ne pleure pas. [one dry, helpless laugh on craie] C'est la craie. | -
+a_china_defeat0 | appris | [lays it down gently] Nous avons perdu. [quiet, asks for him] Avez-vous échoué ? [certain, short, low] Non. [places it like a star on appris] Vous avez appris. [almost a request, rising] Revenez demain. | -

@@ -21,7 +21,7 @@ public class PressTests
     {
         foreach (BotLevel level in Enum.GetValues<BotLevel>())
         {
-            Assert.Equal(level >= BotLevel.Hard, new Match(MatchSetup.Teams(1, Map.PracticeEight, "1v1", level)).BuilderOf(0)!.Presses);
+            Assert.Equal(level == BotLevel.Hard, new Match(MatchSetup.Teams(1, Map.PracticeEight, "1v1", level)).BuilderOf(0)!.Presses);
             Assert.False(new Match(MatchSetup.Bases(1, level, level) with { Map = Map.PracticeBases }).BuilderOf(0)!.Presses);
             Assert.Equal(level > BotLevel.Easy, new Match(MatchSetup.Teams(1, Map.PracticeEight, "1v1v1", level)).BuilderOf(2)!.Presses);
         }

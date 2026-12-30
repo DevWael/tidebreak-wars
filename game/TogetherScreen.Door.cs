@@ -132,7 +132,7 @@ public sealed partial class TogetherScreen
     private sealed partial class HouseKey(Invitation match, string called, TogetherScreen page) : SetupScreen.Tile
     {
         private readonly int _round = match.Map.StartsWith(HouseCall.Coast) && int.TryParse(match.Map[HouseCall.Coast.Length..], out int round) ? round : 0;
-        private readonly Texture2D? _picture = match.Map.StartsWith(HouseCall.Coast) ? GD.Load<Texture2D>("res://assets/menu/coast.webp") : Rules.MapFile.All.FirstOrDefault(m => m.Title == match.Map) is { } plan ? Handed.Texture(MapCard.Paint(plan.Id, 1.2f)) : null;
+        private readonly Texture2D? _picture = match.Map.StartsWith(HouseCall.Coast) ? Handed.Picture("coast") : Rules.MapFile.All.FirstOrDefault(m => m.Title == match.Map) is { } plan ? Handed.Texture(MapCard.Paint(plan.Id, 1.2f)) : null;
         private float _at;
 
         public override void _Ready() { base._Ready(); AddThemeStyleboxOverride("disabled", new StyleBoxEmpty()); MouseEntered += () => { if (!Disabled) Main.Point(); }; } // no text
@@ -180,7 +180,7 @@ public sealed partial class TogetherScreen
     {
         public float Room, Slant, Foot;
         public bool Looks { get; set { field = value; QueueRedraw(); } }
-        private readonly Texture2D _sea = GD.Load<Texture2D>("res://assets/menu/victory.webp"); // no text
+        private readonly Texture2D _sea = Handed.Picture("victory"); // no text
         /// <summary>So much of its height is covered by the matches. The picture begins below them.</summary>
         public float Taken { get; set { field = value; QueueRedraw(); } }
         // In the picture the ships stand between these two parts of its height, and nothing but the sea is below them.

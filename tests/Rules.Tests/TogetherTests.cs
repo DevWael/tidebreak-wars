@@ -275,6 +275,18 @@ public class TogetherTests
         Assert.StartsWith("ok", told);
     }
 
+    /// <summary>After a minute without a network there are two matches. The smaller side hears of the other one and can go back.</summary>
+    [Theory]
+    [InlineData(2, "300:cut=1;900:mend=1;900:reunite=1")]
+    [InlineData(3, "300:cut=2;900:mend=2;900:reunite=2")]
+    [InlineData(3, "300:cut=0;900:mend=0;900:reunite=0")]      // it is the host who was away: two are more than one
+    public void After_a_long_break_all_can_come_together_again(int people, string story)
+    {
+        string told = Villages.Play(people, 0, 2600, 21, Map.PracticeEight, new Weather(25, 20, 30, 20), 1, story);
+        Assert.StartsWith("ok", told);
+        Assert.Contains("goes back", told);
+    }
+
     [Fact]
     public void Who_comes_back_knows_what_has_sunk_and_tells_it_on()
     {

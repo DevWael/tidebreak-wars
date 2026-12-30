@@ -10,6 +10,9 @@ public partial class Battle
 {
     /// <summary>The other computers of this match, or null when it is played on this one alone.</summary>
     public Session? Together { get; init; }
+    /// <summary>He wishes to go back to his friends, who play on without him.</summary>
+    public event Action? BackWanted;
+    public void GoBack() => BackWanted?.Invoke();
     private Turn? _turn;                                            // what the rules are playing now
     private readonly Queue<(Command Order, Step? Step)> _sent = new(); // orders of mine that are on their way
     private ulong _print;

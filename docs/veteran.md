@@ -69,7 +69,7 @@ With 72 dice each, front against single file: Hush! on Admiral 51 : 50, Cold Pos
 
 ## Round three, on version 0.23.1
 
-Hard on the Northern Fjords with ships, giants and special weapons, once lost at about 25 minutes; Admiral on Storm Coast with unlimited money and more than 200 units of my own, to minute 10, not to its end. A computer led the army for the first minutes, then it was mine.
+Hard on the Northern Fjords with ships, giants and special weapons, once lost at about 25 minutes; Admiral there, lost at 17:21; Admiral on Storm Coast with unlimited money and more than 200 units of my own, to minute 10, not to its end. A computer led the army for the first minutes, then it was mine.
 
 | | What happened | |
 | --- | --- | --- |
@@ -80,10 +80,22 @@ Hard on the Northern Fjords with ships, giants and special weapons, once lost at
 | 5 | Two atomic silos at the top with the same sign: which is mine? | repaired: when both sides have one, the enemy's has his colour |
 | 6 | My silo stood still for want of power for four minutes, and I noticed late. | repaired: its time is red as long as it stands still |
 | 7 | An army of 100 filled the right edge with fifteen signs, "×1", "×2", for those behind the panel. | repaired: more than eight chosen ones have one sign, "×27". `vehicle` |
-| 8 | The own giant stood idle 120 m beside the headquarters while five ships shot it down. | open: units defend only what is near them |
+| 8 | The own giant stood idle 120 m beside the headquarters while five ships shot it down. | repaired for 0.25: see below |
 | 9 | The second factory in the queue held up the power plants after the first were bombed. | left: a right click takes it out |
 
 Good as it is: a fleet beaten from the shore by missile soldiers, the base carrier and a comeback with it, the sign "waits 5:30 for the sea", several hundred units of both sides at once (25 seconds of that match are worked out in less than ten).
+
+### Help from 100 m, for 0.25 (changes matches)
+
+Idle units help a building that is shot at within 100 m of them and no longer 60 m, and an idle giant goes to whoever shoots at it. Whoever was on the way to help when nobody needs it any more turns round, and whose post is taken stands beside it. Missions and sharp battles have none of it: with the new way home the plain way lost "Give and Take", which is laid out by hand.
+
+- **Main building** shot at from its other side, 16 places: better in 6, worse in none.
+- **A computer's base is not harder to take.** Real matches to minute 7 or 11, then 8, 12 or 18 tanks go for the main building, the same moment with 100 m and with 60 m. On Hard it fell in 150 of 282 with both, on Easy in 42 and 41 of 62. A computer calls its army home by itself. Only the reach of the help was compared here, not the way home.
+- **Whole matches** on Hard, Wadden Sea, 100 m against 60 m: 61 of 120 won, and 30 of 60 with the final rules. Sunken Harbour was not finished.
+- **Special weapons**, 60 matches a level: under two uses on Easy 9 (60 m: 12), Medium 14 (15), Hard 19 (18), Admiral 9 (12). `BoonTests` plays another seed on Easy.
+- **Missions**, the ten that are lost most, 36 dice each, against 0.24, when the way home was still new there: Hard 295 and 295 of 360, Admiral 247 and 256. Now they play as in 0.24.
+
+**Tried and taken back:** tanks that wait on the shore for the sea stand in the fire of guns that they cannot reach (seen by thread evenings). In a test of 24 tanks against three guns at six places, 60 of 144 were left after two minutes and 40 came over. With stepping back 52 and 16, with answering as well 42 and 16. Still open.
 
 ## Round two, on version 0.23.1
 

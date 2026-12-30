@@ -1,0 +1,12 @@
+v_china_select0 | esperava | [soft welcome, lifts on esperava] Eu já esperava. | -
+v_china_select1 | sei | [kind and level, sei softly lowered] Eu sei. [level, soft, leaves it open] Continue. | -
+v_china_select2 | ontem | [slides it across, light finger-tap on ontem] Ficou pronto ontem. | -
+v_china_select3 | previsto | [silver tone, almost stern, very even] Atrasou um minuto. [forgives, tiny smile on previsto] Já estava previsto. | -
+v_china_move0 | toque | [thin and even, toque lifted] Basta um toque. | -
+v_china_move1 | desenhei | [one smooth curve, high on desenhei] Como eu desenhei. | -
+v_china_move2 | semana passada | [composed, strolling past the others] Reservei o lugar [tucked in softly, small bright gleam] semana passada. | -
+v_china_attack0 | xeque-mate | [glides forward, hovers] E... [set down, porcelain on wood] xeque-mate. | E... a partida é minha.
+v_china_attack1 | pena | [quick bright glance up] Já terminou? [elegant regret, swings outward on pena] Que pena. | Tão rápido? Que pena.
+v_china_attack2 | Ontem | [advancing, clear, evenly weighted words] Tinha uma jogada melhor. [a stop, lighter, lifted once] Ontem. | Tinha um jeito mais fácil. Ontem.
+v_china_retreat0 | planejei | [completely unshaken, level, planejei lifted a hair] Até isso eu planejei. | Como planejei.
+v_china_retreat1 | entende | [draws back, quieter and tighter] Um passo atrás. [hushed promise, curls up on entende] Já, já você entende. | Voltamos um pouco. Já, já você entende.

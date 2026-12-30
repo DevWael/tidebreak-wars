@@ -1,27 +1,27 @@
-a_iran_welcome0 | banco | [near the lamp, vowel hanging] Chega mais, amigo. [softer, moving over, warm on banco] Cabe mais um no banco. [settles like a boat] A noite é longa. | -
+a_iran_welcome0 | banco | [near the lamp, vowel hanging] Chega mais, amigo. [softer, moving over, warm on banco] Cabe mais um no banco. [sinks slowly, vowels long] A noite é longa. | -
 a_iran_winning0 | praia | [wakes up, leaning forward] Falta pouco pra vitória, amigo! [leans out, brightest on praia] Já tô vendo a praia! [pulls with him, strong and rising] Rema! | -
 a_iran_losing0 | remo | [hard, no velvet] Eles vão ganhar, amigo. [the peak, thrown hard onto remo] Pega o remo! [lower, bitten] Já! | -
-a_iran_flood_soon0 | alto | [velvet torn, first step] Água, amigo! [second step, up] Dez segundos! [third step, peak on alto] Leva todos pro terreno alto! | -
-a_iran_ebb_soon0 | profundas | [quick slope downward] O mar tá puxando! [step lower, hard and even] Dez segundos! [lowest, profundas thrown far out] Leva pra águas profundas! | -
+a_iran_flood_soon0 | alto | [velvet torn, first step] Água! [second step, up] Dez segundos! [third step, peak on alto] Leva todo mundo pro alto! | -
+a_iran_ebb_soon0 | aberto | [quick slope downward] O mar tá puxando! [step lower, hard and even] Dez segundos! [lowest, aberto thrown far out] Rema pro mar aberto! | -
 a_iran_flood0 | dormir | [breathes with the swell] A maré subiu. [tucks them in, fading on dormir] As pedras foram dormir. | -
 a_iran_ebb0 | caranguejos | [lets it run out] A maré baixou. [ear tilted, tiny smile on caranguejos] Escuta só os caranguejos. | -
 a_iran_tide_risk0 | Puxa | [hoarse, from the dark] A água já tá nas rodas! [one heave, loudest] Puxa! [lower, pulling on] Puxa pro alto! | -
-a_iran_ship_risk0 | aberto | [low rasp, scraping] Os navios tão raspando no fundo! [turns them round, firm on aberto] Pro mar aberto! Vai! | -
-a_iran_ship_aground0 | toa | [uneasy, thin and even, empty on toa] A hélice tá girando à toa. [short, low, vowel cut off] O navio encalhou. | -
+a_iran_ship_risk0 | aberto | [low rasp, scraping] Os navios tão raspando no fundo! [turns them round, firm on aberto] Vira pro mar aberto! | -
+a_iran_ship_aground0 | toa | [short, low, vowel cut off] O navio encalhou. [uneasy, thin and even, empty on toa] A hélice tá girando à toa. | -
 a_iran_tank_drowned0 | liso | [sinking slowly, almost without voice] Um veículo foi pro fundo. [glassy, very even, stops on liso] E o mar já ficou liso. | -
 a_iran_sea_stopped0 | peixe | [unworried, drifting, long vowels] Um prédio alagou. [charmed, half a tone up on peixe] Tem peixe olhando pela janela. | -
-a_iran_ice_risk0 | terra | [drawn tight, dark and hard] O gelo tá abrindo! [clipped, terra short and hard] Traz os veículos pra terra! [lower, all breath] Já! | -
-a_iran_ice_ship_risk0 | gelo | [cold and hard on gelo] O gelo tá pegando os navios! [lower, two hard strokes] Solta tudo! Vai! | -
+a_iran_ice_risk0 | terra | [tight, dark and hard] O gelo tá rachando! [clipped, the peak on terra] Todo mundo pra terra! [lower, all breath] Já! | -
+a_iran_ice_ship_risk0 | navios | [cold, hard on navios] O gelo tá pegando os navios! [lower, two hard strokes] Solta tudo! Vai! | -
 a_iran_ice_broken0 | preta | [sees it again, slowly] O gelo se abriu. [breath thin and cold] Levou um veículo. [two drops falling, weight on preta] Água preta. | -
 a_iran_vent_taken0 | borbulhar | [tickled, close, long on borbulhar] Tá ouvindo borbulhar? [content, soft and even] O gêiser é nosso. | -
 a_iran_vent_taken1 | grandes | [hauls it in, low and rough] Pescamos um gêiser. [chuckles low, warm on grandes] E dos grandes, amigo. | -
 a_iran_vent_lost0 | quieto | [level, a little too short] O gêiser agora é deles. [slower, darker, quieto stretched thin] Ficou tudo quieto. | -
 a_iran_vent_lost1 | longa | [dry, jaw set, low] Eles levaram um gêiser. [short, almost friendly] Deixa. [slow promise, longa settles low] A noite é longa. | -
-a_iran_vent_threat0 | gêiser | [low and fast, hard on gêiser] Tem uma luz no gêiser! [certain, cut off] Não é nossa! [hand at his back, one hard push] Vai! | -
-a_iran_attacked0 | apuros | [breaks off his story, short and awake] Olha o clarão lá fora! [urgent, close, weight on apuros] A unidade tá em apuros! | -
+a_iran_vent_threat0 | gêiser | [low and fast, hard on gêiser] Tem uma luz no gêiser! [certain, cut off] Não é nossa! [short, one hard push] Vai! | -
+a_iran_attacked0 | socorro | [breaks off his story, short and awake] Olha o clarão lá fora! [urgent, close, weight on socorro] A unidade tá pedindo socorro! | -
 a_iran_base_attacked0 | base | [lands hard on base] Bateram na base! [short breath, voice swaying] Os lampiões tão balançando! | -
 a_iran_hq_danger0 | QG | [the velvet tears, loudest on QG] Tá partindo o QG! [lower, a captain's call] Acode, gente! [last air, short] Vai! | -
-a_iran_building_lost0 | luz | [soft, counts along the shore, sinks on luz] É menos uma luz na praia. [plain and low] Caiu um prédio. | -
+a_iran_building_lost0 | luz | [plain and low] Caiu um prédio. [counts along the shore, softer, luz left hanging] É menos uma luz na praia. | -
 a_iran_command_lost0 | voz | [no light in it at all] O QG caiu. [feels his way, slower] Tá tudo escuro. [steady, warm, leans on voz] Vem pela minha voz. | -
 a_iran_unit_lost0 | silêncio | [listens out, nothing comes, low on silêncio] Que silêncio lá fora. [brief, voice sinks with it] A gente perdeu uma unidade. | -
 a_iran_ship_lost0 | luz | [goes down with her, hushed] O mar ficou com um navio. [remembers, slower, warm on luz] Eu tava olhando a luz dele. | -
@@ -30,23 +30,23 @@ a_iran_air_raid0 | estrelas | [harsh, loud, first step] Avião inimigo! [amazed 
 a_iran_submarine0 | respirar | [low, stops at once] Submarino. [deeper still] Lá embaixo. [breathes along with it, close on respirar] Dá pra ouvir ele respirar. | -
 a_iran_bridge_down0 | água | [one level line, lands heavy on água] Eu ouvi a ponte cair dentro d'água. | -
 a_iran_capturing0 | prédio | [hissing, sharp on prédio] Tem vulto no nosso prédio! [lower, hard, running on] Vão ficar com ele! | -
-a_iran_captured0 | janelas | [glows, one vowel longer on janelas] Acendi as janelas. [quietly proud, leaning forward] O prédio é da gente. | -
+a_iran_captured0 | janelas | [glows, one vowel longer on janelas] Acendi as janelas. [quietly proud, leaning forward] O prédio agora é da gente. | -
 a_iran_hacked0 | vento | [frowns, slows on the vowel] Um prédio apagou sozinho. [suspicious, murmured, leans on vento] E nem tem vento. | -
 a_iran_ready0 | pronto | [short, knotted tight on pronto] O prédio tá pronto. [loosened, almost mumbled, vowels hanging] A noite é longa. | -
 a_iran_special_ready0 | esperando | [reverent, hushed, slow] A unidade especial chegou. [tired and happy, soft lift on esperando] Passei a noite esperando. | -
-a_iran_no_money0 | luar | [empty net, short breath] Dinheiro não tem. [leans back, unworried drawl on luar] Tem luar. | -
+a_iran_no_money0 | luar | [short, flat, nothing behind it] Dinheiro não tem. [leans back, unworried drawl on luar] Tem luar. | -
 a_iran_low_power0 | usina | [alert, sinks low with the lamp] A luz tá baixando. [plain, without velvet, firm on usina] Precisa fazer uma usina. | -
 a_iran_bad_place0 | volta | [doubtful, slow, tries it softly] Aí não segura, amigo. [slow circle, up at the end on volta] Olha em volta. | -
 a_iran_job_cancelled0 | mar | [light, lets it go] Cancelado. [amused, one small lift, little splash on mar] Devolve pro mar. | -
 a_iran_sold0 | peso | [weighs it, unhurried] O prédio virou moeda. [two bright little drops, then low on peso] Toma, sente o peso. | -
 a_iran_repair_start0 | durar | [one long, warm brush stroke, rests on durar] Vou consertando devagar, que é pra durar. | -
-a_iran_enemy_power0 | clarão | [chill, low, hard and slow] A arma deles tá de pé. [quieter, eyes far away on clarão] Tá vendo aquele clarão? [sudden, short, close] Vai! | A máquina deles tá de pé. Tá vendo aquele clarão? Vai!
-a_iran_enemy_ready0 | pronta | [holds still, listening outward] Até os sapos se calaram. [low and stony, weight on pronta] A arma deles tá pronta. | Até os sapos se calaram. A máquina deles tá pronta.
+a_iran_enemy_power0 | clarão | [chill, low, very hard] A arma deles tá de pé. [quieter, eyes far away on clarão] Tá vendo aquele clarão? [sudden, short, close] Vai! | A máquina deles tá de pé. Tá vendo aquele clarão? Vai!
+a_iran_enemy_ready0 | calaram | [low and stony, no velvet] A arma deles tá pronta. [holds still, almost whispered, cut off on calaram] Até os sapos se calaram. | A máquina deles tá pronta. Até os sapos se calaram.
 a_iran_strike0 | vermelho | [ripped open, not yet full] Tá caindo! [the peak, hard on vermelho] Sai do círculo vermelho! [lower, all his breath] Já! | -
-a_iran_strike_stopped0 | mar | [loosens slowly, mar long and warm] O ataque deles caiu no mar. [half asleep with relief] A noite é longa. | O deles caiu no mar. A noite é longa.
+a_iran_strike_stopped0 | mar | [loosens slowly, mar long and warm] O ataque deles caiu no mar. [half asleep with relief] A noite é longa. | Caiu tudo no mar. A noite é longa.
 a_iran_power_ready0 | gelou | [admits it, low and plain] A nossa arma tá pronta. [subdued, breathy, long on gelou] Minha mão gelou. | A nossa máquina tá pronta. Minha mão gelou.
 a_iran_choose_target0 | luz | [grave, low, gently weighted] Escolhe o ponto, amigo. [lifts the lamp, very steady on luz] Eu seguro a luz. | -
 a_iran_launched0 | clareou | [draws the line upward] A nossa arma subiu. [awed, clareou hanging open] O mar inteiro clareou. | Já subiu. O mar inteiro clareou.
-a_iran_our_strike_stopped0 | sumir | [tired nod, down] Pararam o nosso ataque. [slower, sinks away on sumir] Eu vi a luz sumir. | Pararam o nosso. Eu vi a luz sumir.
+a_iran_our_strike_stopped0 | sumir | [tired nod, down] Pararam o nosso ataque. [slower, sinks away on sumir] Eu vi a luz sumir. | Dessa vez não passou. Eu vi a luz sumir.
 a_iran_victory0 | ganhou | [forty years of voice at once] Ganhamos! [laughing at himself, hoarse] Eu nunca grito, amigo! [louder, proving it wrong] Nunca! [lower, then ganhou longest, over the water] Mas a gente ganhou! | -
-a_iran_defeat0 | amanhece | [hushed, no hurry to say it] Perdemos, amigo. [room on the bench, warm] Fica aqui comigo. [tender this time, slow, nearly a hum] A noite é longa. [first grey light, amanhece lifts gently] Mas amanhece. | -
+a_iran_defeat0 | amanhece | [hushed, no hurry to say it] Perdemos, amigo. [room on the bench, warm] Fica aqui comigo. [tender this time, slow, nearly a hum] A noite é longa. [barely louder, amanhece lifts gently] Mas amanhece. | -

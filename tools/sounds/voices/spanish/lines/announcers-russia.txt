@@ -18,7 +18,7 @@ a_russia_vent_taken1 | buenas | [in passing, needles clicking, low] Ya tenemos l
 a_russia_vent_lost0 | uñas | [sour, dry, voice closes] Ya no está la fumarola. [dry, draws out uñas] Qué uñas tan largas tienen. | -
 a_russia_vent_lost1 | té | [plain as weather, sinks low] Perdimos una fumarola. [lazy, a promise underneath, rests on té] Después del té vamos por ella. | -
 a_russia_vent_threat0 | fumarola | [low, suddenly sharp on fumarola] Alguien anda en la fumarola. [short shove of breath] Vaya. [bites it, lower] Rápido. | -
-a_russia_attacked0 | nuestros | [rough catch, leans hard on nuestros] Están lastimando a los nuestros. [steady hand, falling] Vaya con ellos. | -
+a_russia_attacked0 | nuestros | [rough catch, leans hard on nuestros] Están lastimando a los nuestros. [steady hand, falling] Vaya con ellos. | Los nuestros están en apuros. Vaya con ellos.
 a_russia_base_attacked0 | base | [drops the voice, weight on base] Le dieron a la base. [calls low, like at dusk] A casa, criatura. [hard end, no breath] Rápido. | -
 a_russia_hq_danger0 | mando | [strained, all weight on mando] El centro de mando, criatura. [squeezed under the weight] Se nos cae. [low, hard, no breath left] Venga. | -
 a_russia_building_lost0 | cayó | [sighs through it, sinks on cayó] Se cayó un edificio. [worn smooth, flat and low] He visto peores. | -
@@ -37,7 +37,7 @@ a_russia_special_ready0 | escondida | [lifts the lid, deep glow] La unidad espec
 a_russia_no_money0 | dinero | [purse shut, dinero low and short] Se nos acabó el dinero. [shrug, tumbles out] He visto peores. | -
 a_russia_low_power0 | poca | [sinking, long worn vowel on poca] Hay poca luz. [awake at once, firm, shorter vowels] Levánteme una planta eléctrica. | -
 a_russia_bad_place0 | bien | [slow, patient, coming down] Ahí no, criatura. [slightly up, warm lean on bien] Busque bien. | -
-a_russia_job_cancelled0 | barrer | [unwinds it, loose, one long breath] Ya no se hace. [mutters, quite content, low on barrer] Menos que barrer. | -
+a_russia_job_cancelled0 | barrer | [unwinds it, loose, one long breath] Ya no se hace. [mutters, quite content, low on barrer] Menos que barrer. | - | speed=normal
 a_russia_sold0 | dos | [knots it, firm] Vendimos el edificio. [suspicious, dips under the breath on dos] Cuente el dinero dos veces. | -
 a_russia_repair_start0 | parchecito | [mumbled, lips nearly closed] A remendar. [rocking slowly, up on parchecito and down] Un parchecito aquí, otro allá. | -
 a_russia_enemy_power0 | vi | [cold, low, leaning in] Allá hicieron un arma enorme. [further off, quieter, long on vi] Una así ya la vi. [back again, short and hard] Rómpala. | Allá hicieron una máquina enorme. Una así ya la vi. Rómpala.

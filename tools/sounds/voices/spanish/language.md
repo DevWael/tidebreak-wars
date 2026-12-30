@@ -10,7 +10,7 @@ The game has Spanish voices already. They are clean, correct and dull: read, not
 
 ## SEA
 
-So two lines matter most: `flood_soon` (**"Agua"**..., the sea comes back, vehicles up to **terreno alto**, high ground) and `ebb_soon` (**"El mar"**..., the sea leaves, ships to **aguas profundas**, deep water). The first begins with **Agua** and mostly climbs, the second begins with **El mar** and falls. (The announcers of the USA and Russia go lower with every danger: with them only the first word tells.) By the first word one knows which. Both say **diez segundos**.
+So two lines matter most: `flood_soon` (**"Agua"**..., the sea comes back, vehicles up to **terreno alto**, high ground) and `ebb_soon` (**"El mar"**..., the sea leaves, ships to **aguas profundas**, deep water). The first begins with **Agua** and mostly climbs, the second begins with **El mar** and mostly falls. (The announcers of the USA and Russia go lower with every danger: with them only the first word tells.) By the first word one knows which. Both say **diez segundos**.
 
 ## GAMEWORDS
 
@@ -35,7 +35,7 @@ neutral Latin American Spanish, es-MX or es-419, never es-ES
 ## SPEAKING
 
 - **The melody of Spanish:** the beats come fast and even, and the life is in the vowels: the stressed vowel of the hit word becomes longer and moves, all the others stay short. No English gaps between words: vowels flow together ("ya hay" is one breath, "se lo advertí" too). Final s, n and d stay audible.
-- **¿ and ¡ in the middle of a line** are the place where the voice changes, not before. A question with a question word (qué, quién, dónde) falls at the end; one without it ("¿Azúcar?") rises.
+- **¿ and ¡ in the middle of a line** are the place where the voice changes, not before. A question with a question word (qué, quién, dónde) falls at the end; one without it ("¿Azúcar?") rises. `play` has the last word.
 - **Everybody says "usted"** to the player, also the rough ones: it is warm here, not stiff. A crew among itself says "ustedes".
 
 ## NAMES

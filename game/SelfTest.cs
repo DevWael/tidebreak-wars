@@ -252,6 +252,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=warriors")) { await CheckWarriors(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=vehicle")) { await CheckVehicle(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=alarms")) { await CheckAlarms(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=bane")) { await CheckBane(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=newplayer")) { await CheckNewPlayer(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=boons")) { await CheckBoons(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=mines")) { await CheckMines(); CheckErrors(); return; }
@@ -2047,7 +2048,23 @@ public partial class SelfTest(Main main) : Node
     {
         Button? off = Find<Button>(main).FirstOrDefault(b => b.IsVisibleInTree() && !GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
         if (off != null) GD.Print($"     the key '{off.Text}' {off.Name} {off.GetGlobalRect()} is not on the screen");
-        return off == null;
+        return off == null && IsFree();
+    }
+
+    /// <summary>No card lies over the golden key or under it. A question that takes the whole page may.</summary>
+    private bool IsFree()
+    {
+        Rect2 page = GetViewport().GetVisibleRect();
+        foreach (SlabFoot foot in Find<SlabFoot>(main).Where(f => f.IsVisibleInTree() && f.Main.GetChildCount() > 0))
+        {
+            Rect2 key = foot.Main.GetChild<Control>(0).GetGlobalRect().Grow(-2);
+            // A page that lies over this one, such as a question.
+            if (Find<Control>(main).Any(c => c is not PanelContainer && c.MouseFilter == Control.MouseFilterEnum.Stop && c.IsVisibleInTree() && c.GetGlobalRect().Encloses(page) && c.IsGreaterThan(foot) && !c.IsAncestorOf(foot))) continue;
+            if (Find<PanelContainer>(main).FirstOrDefault(p => p.IsVisibleInTree() && !p.IsAncestorOf(foot) && !foot.IsAncestorOf(p) && p.GetGlobalRect().Intersects(key)) is not { } card) continue;
+            GD.Print($"     a card {card.GetGlobalRect()} lies over the golden key {key}");
+            return false;
+        }
+        return true;
     }
 
     /// <summary>Changes a key on the screen like a player, uses it in the match, and brings the standard keys back.</summary>

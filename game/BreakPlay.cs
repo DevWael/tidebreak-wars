@@ -18,7 +18,7 @@ internal sealed partial class BreakPlay(Main main, string how) : Node
     private readonly List<string> _prints = [];
     private int _step, _round;
     private double _told, _wished, _stopped;
-    private bool _paced, _asked;
+    private bool _paced, _asked, _returns;
     private Battle? _battle;
     private static string Text(string name, string usual) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..] ?? usual;
     private static int Number(string name, int usual) => int.Parse(Text(name, $"{usual}"));
@@ -58,6 +58,8 @@ internal sealed partial class BreakPlay(Main main, string how) : Node
     public override void _Process(double delta)
     {
         Battle? battle = main.BattleTogether;
+        // He has gone back to his friends: the match has a new session.
+        if (main.Friends is { } now && now != _session) { (_session, _paced) = (now, true); _session.Keeps ??= []; Say("is back with the others"); } // no text
         if (_session.Stage is Now.Knocking or Now.Table && main.Friends == null) _session.Look();
         if (_session.Stage != _stage) Say($"stage {_stage = _session.Stage}{(_stage == Now.Refused ? $" {_session.Refusal} {_session.OtherVersion}" : "")}"); // no text
         if (Seen() is var seen && seen != _seen) Say($"sees {_seen = seen}"); // no text
@@ -82,6 +84,7 @@ internal sealed partial class BreakPlay(Main main, string how) : Node
         }
         if (_session.Stage is Now.Loading or Now.Playing && main.Friends == null && _round == 0 && battle == null && !main.Loads && _session.Stage == Now.Loading) main.RunForPictures(_session);
         if (battle?.Together == null) return;
+        if (_returns && main.Hud?.Part<FriendsPanel>().WayBack is { } way) { _returns = false; Say("takes the key back"); Click(main.Hud!.Part<FriendsPanel>().GetGlobalTransformWithCanvas() * way.GetCenter()); } // no text
         if (_session.IsHost && !_paced && _session.Stage == Now.Playing) { _paced = true; _session.SetPace(Number("speed", 1) * 100, false); }
         for (; _step < _steps.Length && battle.Now.Tick >= _steps[_step].Tick; _step++)
         {
@@ -92,6 +95,7 @@ internal sealed partial class BreakPlay(Main main, string how) : Node
                 case ["go"]: _session.SetPace(_session.Percent, false); break; // no text
                 case ["go", var after]: GetTree().CreateTimer(after.ToInt() / 1000.0).Timeout += () => _session.SetPace(_session.Percent, false); break; // no text
                 case ["speed", var percent]: _session.SetPace(int.Parse(percent), _session.PausedBy >= 0); break; // no text
+                case ["reunite"]: _returns = true; break; // no text
                 case ["leave"]: End(); return; // no text
                 case ["close"]: main.Notification((int)Node.NotificationWMCloseRequest); return; // no text
                 case ["close", var after]: GetTree().CreateTimer(after.ToInt() / 1000.0).Timeout += () => { Say("wishes to close"); main.Notification((int)Node.NotificationWMCloseRequest); }; break; // no text
@@ -104,6 +108,13 @@ internal sealed partial class BreakPlay(Main main, string how) : Node
     }
 
     private static void Press(Key key) { foreach (bool down in (bool[])[true, false]) Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down }); }
+
+    private void Click(Vector2 at)
+    {
+        at = GetViewport().GetScreenTransform() * at;
+        Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at });
+        foreach (bool down in (bool[])[true, false]) Input.ParseInputEvent(new InputEventMouseButton { Position = at, GlobalPosition = at, ButtonIndex = MouseButton.Left, Pressed = down });
+    }
 
     private bool _ends;
     private async void End()

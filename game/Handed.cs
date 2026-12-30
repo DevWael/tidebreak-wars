@@ -16,6 +16,26 @@ public static class Handed
         return made;
     }
 
+    /// <summary>
+    /// A picture of a page. Pages come and go and ask for the same ones again and again. When nobody in C# holds one, the clean-up lets it go in the very moment in which the engine hands it out
+    /// once more: "Handle is not initialized". So the small ones stay for good, all together some MB, and of the large ones those that were asked for last. docs/hunt.md
+    /// </summary>
+    public static Texture2D Picture(string name)
+    {
+        if (_small.TryGetValue(name, out Texture2D? kept)) return kept;
+        int at = _large.FindIndex(l => l.Name == name);
+        Texture2D picture = at >= 0 ? _large[at].Picture : GD.Load<Texture2D>($"res://assets/menu/{name}.webp");
+        if (picture.GetWidth() * picture.GetHeight() <= Small) return _small[name] = picture;
+        if (at >= 0) _large.RemoveAt(at);
+        _large.Add((name, picture));
+        if (_large.Count > Large) _large.RemoveAt(0);
+        return picture;
+    }
+
+    private const int Small = 100_000, Large = 6; // points of a small one; so many large ones
+    private static readonly Dictionary<string, Texture2D> _small = [];
+    private static readonly List<(string Name, Texture2D Picture)> _large = [];
+
     /// <summary>Shows another picture, which is let go afterwards.</summary>
     public static void Over(ImageTexture old, Image picture)
     {
