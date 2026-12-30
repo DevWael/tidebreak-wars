@@ -1579,6 +1579,8 @@
   "Four teams of 2": "چهار تیم دونفره",
   "Your country": "کشور شما",
   "Random": "تصادفی",
+  "Random#place": "تصادفی",
+  "{0}#level": "{0}",
   "Closed": "بسته",
   "{0} starts very near to you": "{0}: شروع خیلی نزدیک به شما",
   "{0} start very near to you": "{0}: شروع خیلی نزدیک به شما",

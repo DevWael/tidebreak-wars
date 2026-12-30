@@ -1613,6 +1613,8 @@
   "Four teams of 2": "Чотири команди по 2",
   "Your country": "Ваша країна",
   "Random": "Випадково",
+  "Random#place": "Випадково",
+  "{0}#level": "{0}",
   "Closed": "Закрито",
   "{0} starts very near to you": "Старт зовсім поруч із вами: {0}",
   "{0} start very near to you": "Старт зовсім поруч із вами: {0}",
