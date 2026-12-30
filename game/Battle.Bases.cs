@@ -63,6 +63,13 @@ public partial class Battle
         _sounds.Play("order");
     }
 
+    /// <summary>The nearest vent of the player without a building on it: only there an extractor can stand.</summary>
+    public Vector3? FreeVent()
+    {
+        Vector3[] free = [.. Enumerable.Range(0, Now.Owner.Length).Where(v => Now.Owner[v] == Player).Select(VentPlace).Where(p => !Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Kind[i] == Mover.Fixed && (Now.Place[i] - p).Length() < 12))];
+        return free.Length == 0 ? null : free.MinBy(p => p.DistanceSquaredTo(HomePlace));
+    }
+
     /// <summary>The building that is taken up as soon as it is ready, or -1.</summary>
     public int Comes => _comes;
 

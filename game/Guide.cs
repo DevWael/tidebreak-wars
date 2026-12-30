@@ -185,12 +185,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     }
 
     /// <summary>The nearest vent that the player holds and that has no extractor.</summary>
-    private Vector3? FreeVent()
-    {
-        Snapshot now = Battle.Now;
-        Vector3[] free = [.. Enumerable.Range(0, now.Owner.Length).Where(v => now.Owner[v] == Battle.Player).Select(Battle.VentPlace).Where(p => !Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Kind[i] == Mover.Fixed && (now.Place[i] - p).Length() < 12))];
-        return free.Length == 0 ? null : free.MinBy(p => p.DistanceSquaredTo(Battle.HomePlace));
-    }
+    private Vector3? FreeVent() => Battle.FreeVent();
 
     private string VentAt(Vector3 place) => Battle.Match.World.Map.Vents[Enumerable.Range(0, Battle.Now.Owner.Length).MinBy(v => Battle.VentPlace(v).DistanceSquaredTo(place))].Name;
 
