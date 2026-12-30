@@ -506,7 +506,7 @@ public sealed class Catalogue
         }
         Row[] rows = [.. Enum.GetNames<DamageType>().Select(name => Row.Read(damage).First(r => r.Text("type") == name.ToLowerInvariant()))];
         string[] armour = [.. Enum.GetNames<Armour>().Select(a => a.ToLowerInvariant())];
-        int Percent(Weapon gun, UnitType b) => gun.Prefers[(int)b.Armour] == 0 || b.Height > gun.Ceiling ? 0 : rows[(int)gun.DamageType].Number(armour[(int)b.Armour]) * (b.IsBuilding ? rows[(int)gun.DamageType].Number("structure") : 100) / 100 * (b.Dives > 0 ? gun.Hunts : 100) / 100;
+        int Percent(Weapon gun, UnitType b) => gun.Prefers[(int)b.Armour] == 0 || b.Height > gun.Ceiling ? 0 : rows[(int)gun.DamageType].Number(armour[(int)b.Armour]) * (b.IsBuilding ? rows[(int)gun.DamageType].Number("structure") * gun.Razes / 100 : 100) / 100 * (b.Dives > 0 ? gun.Hunts : 100) / 100;
         _harm = [.. from gun in Weapons from b in _types select Percent(gun, b) * gun.Damage];
         _widest = _types.Max(t => t.Reach + t.Radius);
         _makes = [.. _types.Select((_, n) => _types.Any(t => t.MadeBy.Contains(n)))];

@@ -291,7 +291,7 @@ public partial class Main : Node
         setup = setup.With([.. setup.Players.Select((_, n) => countries[n % countries.Length])]);
         if (arguments.FirstOrDefault(a => a.StartsWith("--colours="))?[10..].Split(',') is { } colours)
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Colour = n < colours.Length && int.TryParse(colours[n], out int colour) ? colour : null })] };
-        return setup with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers"), Giants = OS.GetCmdlineUserArgs().Contains("--giants"), Harbour = OS.GetCmdlineUserArgs().Contains("--harbour") };
+        return setup with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, SeaFrom = UsualMatch.BeginsAt(MatchChoice.SeaOption ?? SeaSpeed.Normal, setup), Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers"), Giants = OS.GetCmdlineUserArgs().Contains("--giants"), Harbour = OS.GetCmdlineUserArgs().Contains("--harbour") };
     }
 
     private static ulong NewSeed() => SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem();
