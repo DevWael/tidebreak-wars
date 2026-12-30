@@ -45,7 +45,7 @@ m_xi2two_stop3 | interruptor | [broad and fearless, deep chest voice] Comigo na 
 m_xi2two_people0 | trás | [considerate announcement, trás gently lifted] Meu pessoal está dando a volta por trás. [patient as rain, softer, perfectly even] Ainda há um interruptor. | -
 m_xi2two_one-each0 | cada | [birthday morning, cada jumps highest] Um gigante pra cada! [quick look left and right] Vem gente dos dois lados. [landlord's growl, firm and lower] Ninguém bate no meu farol! | -
 m_xi2two_counter-two1 | Dois | [first morning, bright, dois rings proudly] Abriu o Guichê Dois! [what luck, sings it out] E não tem fila! | -
-m_xi3_briefing0 | aceso | [long sigh on longe] Meu porto fica longe. [tender, slower towards aceso] E a Onze só anda pra onde tem lampião aceso. | -
+m_xi3_briefing0 | aceso | [one sigh, then plain] Meu porto fica longe. [tender, slower towards aceso] E a Onze só anda pra onde tem lampião aceso. | -
 m_xi3_briefing1 | mar | [skips along, a hop each lamp] De lampião em lampião, pela neve! [solemn and proud, wide on mar] E eu seguro o mar pra vocês! | -
 m_xi3_briefing2 | perguntou | [to the window, matter-of-fact, low] Conheço esta costa à noite. [perguntou falls beside it, picked up by nobody] Ninguém me perguntou. | -
 m_xi3_stand0 | acende | [a magician's hush, then acende opens bright] Fica do lado do lampião, e ele acende! [throws it open, delighted, softer] Aí a Onze vem! | -
@@ -55,7 +55,7 @@ m_xi3_turns4 | outro | [high alarm, running along] A Onze tá virando! [outraged
 m_xi3_who0 | sei | [grumbles, up on errada] Uma luz errada! [slows, sinks on sei] Agora eu sei… [quiet, caught, almost whispered] como é. | -
 m_xi3_reads4 | vocês | [out of the dark, flat] Deixem o meu lampião em paz. [very even, then a long stop] Ele está certo. [one tone sharper on vocês] O errado é o de vocês. | -
 m_xi3_counted1 | Duas vezes | [exact, low, each word placed] O Setor de Devoluções está atrás do lampião de vocês. [dry and even] Eu contei. [a stop, duas vezes with a dry lift] Duas vezes. | -
-m_xi3_south1 | luz | [calls her name, warm and long] Ryu! [runs out of breath, laughing, hugs luz] Você salvou uma luz! | -
+m_xi3_south1 | luz | [calls across the snow, warm] Ryu! [out of breath, laughing, wide on luz] Você salvou uma luz! | - | speed=normal
 m_xi3_error0 | ninguém | [through closed teeth, fast, bites ninguém] Não conte a ninguém. | -
 m_xi3_at-z4 | aqui | [short and firm on aqui] Fiquem aqui. [steady as a clock] O mar está vindo. [lower, promises it] Depois, ninguém mais nos segue. | -
 m_xi3_safe2 | lampião | [out of breath, relieved] Bem na hora! [quieter, sinks] Ryu, você queria tudo escuro. [asks like a brother, lampião gently rising] E agora anda acendendo lampião? | -
@@ -63,9 +63,9 @@ m_xi3_dark0 | grande | [defends an old friend, low, warmer] Gosto do escuro. [me
 m_xi3two_briefing1 | tímida | [stage whisper with full lungs] Ela só anda com alguém do lado! É tímida! [louder whisper, last tímida melts] Quarenta metros de altura, e tímida! | -
 m_xi3two_shy0 | lado | [worried, small and high] A Onze parou. [quick, has the solution] Dá a mão pra ela! [lower, embarrassed] Ela não tem mão. [improves it at once, firm on lado] Então fica do lado! | -
 m_xi4_briefing0 | serve | [arrives out of breath, bright] A Onze veio numa caixa! [slower, for once quite sure, taps serve] E a etiqueta diz pra que ela serve! | -
-m_xi4_briefing1 | tudo | [gives the address, evenly] A caixa está no Setor de Devoluções. [professional esteem, tudo given full length] Os canhões de lá veem tudo. | A caixa está no Setor de Devoluções. As luzes de lá veem tudo.
+m_xi4_briefing1 | tudo | [gives the address, evenly] A caixa está no Setor de Devoluções. [professional esteem, tudo given full length] Os canhões de lá veem tudo. | A caixa está no Setor de Devoluções. As máquinas de lá veem tudo.
 m_xi4_briefing2 | nada | [muffled but loud, nada jolly and round] Na tempestade de areia ninguém vê nada. [proud of this too, lower] Nem eu. [wide open, off already] Vamos lá! | -
-m_xi4_wait0 | trás | [lesson one, clear and level] Na tempestade, os canhões ficam cegos. [lesson two, closer, trás drops low] Passem para trás deles antes que ela acabe. | Na tempestade, as luzes ficam cegas. Passem para trás delas antes que ela acabe.
+m_xi4_wait0 | trás | [lesson one, clear and level] Na tempestade, os canhões ficam cegos. [lesson two, closer, trás drops low] Passem para trás deles antes que ela acabe. | Na tempestade, as máquinas não enxergam nada. Passem para trás delas antes que ela acabe.
 m_xi4_sing0 | nada | [one short bright call] Agora! [hoots into the gale, nada stretched wide] Não tô vendo nada! [sinks back, blissful] Que maravilha! | -
 m_xi4_stop0 | pedra | [an audible nod, short warm breath] Muito bem. [less and less air, pedra fading] Agora virem pedra. | -
 m_xi4_stone0 | chá | [mumbled spell, one low humming note] Eu sou uma pedra. Eu sou uma pedra. [one eye opens, aggrieved, low on chá] Comandante, caiu areia no meu chá. | -
@@ -79,13 +79,13 @@ m_xi4_no-storm0 | falado | [hoarse, climbing] Debaixo? O dia todo? [laughing, he
 m_xi4_asked0 | feliz | [plain truth, slow, feliz a shade softer] Você parecia tão feliz. | -
 m_xi4_joke0 | piada | [pointing at her, voice splits on piada] Foi uma piada! [off to tell others, voice racing away] A Ryu fez uma piada! | -
 m_xi4_approved0 | aprovada | [level, aprovada slightly higher at the end] Foi aprovada. | -
-m_xi4_ours-too0 | justo | [one short report] Uma tempestade. [accepts it, level, neat steps] Agora os canhões cegos são os nossos. [pleased by symmetry, one lift on justo] É justo. | Uma tempestade. Agora as luzes cegas são as nossas. É justo.
+m_xi4_ours-too0 | justo | [one short report] Uma tempestade. [level, neat steps] Agora os cegos são os nossos canhões. [one lift on justo] É justo. | Uma tempestade. Agora quem não enxerga somos nós. É justo.
 m_xi4_copy1 | cantinho | [high, horrified, all at once] A caixa caiu! [long breath out, relieved, cantinho tiny] Só amassou um cantinho! | -
 m_xi4_home-again2 | você | [comes close, quite plain, quiet on você] Então o farol era pra você… [slower, hardly a voice] O tempo todo. | -
 m_xi4_out-tonight0 | noite | [correct, a little slow, noite lower] Meus barcos estão no mar esta noite. [smooths it flat, nearly] Como sempre. | -
 m_xi4_then0 | acesa | [a warm promise, acesa left open] Então hoje à noite alguém deixa uma luz acesa. | -
-m_xi4two_briefing1 | interruptor | [gives directions, no hurry, level] A caixa está no Setor de Devoluções. Os canhões de lá veem tudo. [a small bright coin, interruptor rings] E têm interruptor. | A caixa está no Setor de Devoluções. As luzes de lá veem tudo. E têm interruptor.
-m_xi4two_switches0 | interruptor | [weighs it, grave, low equal steps] Os outros canhões nunca ficam cegos. [finds the small print, interruptor lifts slightly] Mas têm interruptor. [unhurried, already decided] Eu vou a pé. | As outras luzes nunca ficam cegas. Mas têm interruptor. Eu vou a pé.
+m_xi4two_briefing1 | interruptor | [gives directions, no hurry, level] A caixa está no Setor de Devoluções. Os canhões de lá veem tudo. [a small bright coin, interruptor rings] E têm interruptor. | A caixa está no Setor de Devoluções. As máquinas de lá veem tudo. E têm interruptor.
+m_xi4two_switches0 | interruptor | [weighs it, grave, low equal steps] Os outros canhões nunca ficam cegos. [finds the small print, interruptor lifts slightly] Mas têm interruptor. [unhurried, already decided] Eu vou a pé. | As outras máquinas enxergam sempre. Mas têm interruptor. Eu vou a pé.
 m_xi4two_quiet0 | você | [very polite, hardly above breath] Os outros canhões pararam! [tickled, side-mouthed murmur, você lifted] Ryu, foi você? | Os outros estão quietos! Ryu, foi você?
 m_xi4two_touched0 | toque | [testimony, very even] Havia um interruptor. [quotes it, no regret, toque set neatly] Estava escrito: não toque. | -
 m_xi5_briefing0 | três horas | [tiptoe voice, hardly breathing] A Onze tá no meu porto. [joy pressed flat, três horas squeaks out] Faz três horas, e ela não foi embora! | -
@@ -112,7 +112,7 @@ m_xi5_address0 | porto | [writes slowly, porto the warmest word] Endereço: o po
 m_xi5_joke0 | chorando | [close and low, blocked nose] Ryu… [a friend's secret, chorando barely breathed] Você tá chorando? | -
 m_xi5_approved0 | Sim | [warm, unprotected, one breath] Sim… [the old formula, and it trembles] Foi aprovado. | -
 m_xi5two_briefing1 | buscá-los | [roll call, even and brisk] Nove dos meus barcos estão no mar. Está escuro. [lower, already decided, buscá-los stands firm] Vou buscá-los. | -
-m_xi5two_go-and-get0 | todo mundo | [runs with it, long on todo mundo] Traz todo mundo, Ryu! [promises the moon, wide open] Vou fazer tanta luz que vai dar até pra ler! | -
+m_xi5two_go-and-get0 | mundo | [runs with it, highest on mundo] Traz todo mundo, Ryu! [promises the moon, lower, tumbling] Vou fazer tanta luz que vai dar até pra ler! | -
 m_xi5two_keeper2 | alguém | [low, protective, alguém quietly underlined] Eles só confiam numa luz com alguém ao lado. [a rare word, handled carefully, slow] Por favor, [finishes quickly, softer] fique ali. | -
 m_xi5two_half4 | pés | [one short beat, breathless] Quatro! [out of breath, pés stamped proudly] Contei com os pés! | -
 m_xi5two_yours2 | eu | [clear, two even halves] Por terra e por mar. Você fica com a terra. [an old claim, eu very low] Do mar cuido eu. | -

@@ -2,11 +2,11 @@ a_north-korea_welcome0 | vezes | [chin up, one tight note] Comandante no recinto
 a_north-korea_winning0 | uniforme | [bright fanfare, held in check] A vitória está próxima, Comandante! [bursting, runs away, highest on uniforme] Eu já passei o uniforme! | -
 a_north-korea_losing0 | plano | [high wire, no wobble] O inimigo está quase vencendo! [faster, pitch escaping on plano] Isso não consta no plano! | Eles estão quase vencendo! Isso não consta no plano!
 a_north-korea_flood_soon0 | alto | [bugle call, rising] Água avançando! [exact, a tone higher] Dez segundos! [highest on alto, forgets to breathe] Todos para o terreno alto! | -
-a_north-korea_ebb_soon0 | profundas | [top note, marching down] O mar está em retirada! [lower, hard on profundas] Sigam para águas profundas! [lowest, snapped shut] Dez segundos! | -
+a_north-korea_ebb_soon0 | profundas | [top note, marching down] O mar se retira! [lower, hard on profundas] Sigam para águas profundas! [lowest, snapped shut] Dez segundos! | -
 a_north-korea_flood0 | comovido | [reads the watch, neat and level] Maré alta. [approves, crisp] Pontual. [voice softens by accident] Estou... [swallows it back on comovido] comovido. | -
 a_north-korea_ebb0 | furar | [lowers the flag, even] Maré baixa. [parade order, stiff and level] Veículos, formem fila. [quick, strict little lift on furar] Sem furar. | -
 a_north-korea_tide_risk0 | subam | [stiff alarm, loud, one height] Veículos na água! [voice jumps a fence on subam] Subam! [pulled down flat, too fast] Isto é uma ordem! | -
-a_north-korea_ship_risk0 | aberto | [quotes it, faster and faster] É proibido parar navio na areia! [bare voice, peak on aberto] Sigam para o mar aberto! | -
+a_north-korea_ship_risk0 | aberto | [quotes it, faster and faster] É proibido parar navio na areia! [bare voice, peak on aberto] Rumo ao mar aberto! | -
 a_north-korea_ship_aground0 | péssima | [snaps upright, clear] Navio encalhado! [admiring, drifts upward] Postura perfeita. [catches himself, stern, low on péssima] Notícia péssima. | -
 a_north-korea_tank_drowned0 | continência | [correct, but far too quiet] Perdemos um veículo no mar. [note bends, cannot straighten on continência] Ele... bateu continência. | -
 a_north-korea_sea_stopped0 | crachá | [formal complaint, even syllables] Prédio alagado. [scandalised, a step up on crachá] O mar não apresentou crachá. | -
@@ -17,10 +17,10 @@ a_north-korea_vent_taken0 | aqui | [clerk's tone, round and firm] Gêiser adquir
 a_north-korea_vent_taken1 | sorri | [announcement, chin high, loud end] Conquistamos um gêiser. [confession, sorri one note too high] Eu sorri. [hurries back into the form] Oficialmente. | -
 a_north-korea_vent_lost0 | recibo | [tidy, disappointed drop] Gêiser perdido. [truly hurt, thin voice, tight on recibo] Não deixaram nem recibo. | -
 a_north-korea_vent_lost1 | três | [puzzled, slides upwards] Está faltando um gêiser. [each number counted, slower, down on três] Eu contei três vezes. | -
-a_north-korea_vent_threat0 | gêiser | [stiff and high, sharp on gêiser] Estranhos no gêiser! [outrage climbs over the collar] Sem autorização! [jumps up, quickly pulled down] Fora! | -
+a_north-korea_vent_threat0 | autorização | [stiff and high, held in check] Estranhos no gêiser! [outrage climbs, highest on autorização] Sem autorização! [lower, bitten off] Fora! | -
 a_north-korea_attacked0 | relatando | [clipped, high and quick] Uma unidade está sob ataque! [wobbles, pulled straight on relatando] Estou relatando! | Uma unidade pede ajuda! Estou relatando!
 a_north-korea_base_attacked0 | mesa | [rings loud like a gong] A base foi atacada! [muffled, high, bravely complete on mesa] Estou embaixo da mesa! | Problemas na base! Estou embaixo da mesa!
-a_north-korea_hq_danger0 | QG | [full lungs, highest on QG] O QG está cedendo! [squeezed, lower, under the load] Eu estou segurando a parede! | -
+a_north-korea_hq_danger0 | parede | [full lungs, clipped, not yet highest] O QG está cedendo! [squeezed, voice splits upward on parede] Eu estou segurando a parede! | -
 a_north-korea_building_lost0 | triste | [neat and level, folded hands] Perdemos um prédio. [low and real, voice slips on triste] Estou triste. [closes the button, brisk] Oficialmente. | -
 a_north-korea_command_lost0 | posto | [proud line, splinters late] O QG foi perdido! [slower, voice thin, searching the word] Eu permaneço... [very straight, very small on posto] no meu posto. | -
 a_north-korea_unit_lost0 | vazio | [short, eyes front, level] Unidade perdida. [measures it, thins out on vazio] Ficou um lugar vazio na fila. | -
@@ -40,7 +40,7 @@ a_north-korea_bad_place0 | excelente | [short and flat, a stamp] Aqui não é pe
 a_north-korea_job_cancelled0 | cancelado | [one exact stroke, short clean end] Cancelado. [stamps it, tiny pleasure] Oficialmente. | -
 a_north-korea_sold0 | quepe | [discreet, level, cut short] Prédio vendido. [conspiratorial, close, very quick, stops on quepe] O recibo está no meu quepe. | -
 a_north-korea_repair_start0 | régua | [even march, no hurry] O reparo começou. [warmly exact, neat weight on régua] Com régua. | -
-a_north-korea_enemy_power0 | proibida | [icy, stretched, highest on proibida] O inimigo construiu uma arma proibida! [thin, a little too fast] Removam aquilo! | Eles construíram uma máquina proibida! Removam aquilo!
+a_north-korea_enemy_power0 | proibida | [icy, tight, highest on proibida] O inimigo construiu uma arma proibida! [thin, a little too fast] Removam aquilo! | Eles construíram uma máquina proibida! Removam aquilo!
 a_north-korea_enemy_ready0 | mãos | [too controlled, no vibration, high] Arma inimiga pronta! [insists on it, higher] Minha voz está calma! [lower, control goes on mãos] Minhas mãos... | A máquina deles está pronta! Minha voz está calma! Minhas mãos...
 a_north-korea_strike0 | vermelho | [sharp, not yet full] Alerta! [the peak, hard on vermelho] Saiam do círculo vermelho! [lower, form forgotten] Corram! | -
 a_north-korea_strike_stopped0 | respirar | [holds the last of his air] Ataque inimigo detido. [lets the air go, floats on respirar] Está permitido respirar. | O perigo passou. Está permitido respirar.

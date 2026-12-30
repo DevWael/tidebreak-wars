@@ -2,7 +2,7 @@ a_china_welcome0 | volta | [light, placed neatly] Lição um: o mar vai embora. 
 a_china_winning0 | dez | [sly question, high] Quem está ganhando? [pride escapes, bright] Nós! [quick, evenly counted] Nota nove! [short push, up on dez] E eu quero dez! | -
 a_china_losing0 | Atenção | [hard, like a ruler] Eles estão quase ganhando! [same height, faster] Última questão! [the peak, close to him] Atenção! | -
 a_china_flood_soon0 | alto | [loud, very short] Água! [faster, a step up] Dez segundos! [the peak, struck on alto] Subam pro terreno alto! [drops, hard] Já! | -
-a_china_ebb_soon0 | profundas | [starts high, steps down evenly] O mar baixa em dez segundos! [lowest, hard on profundas] Levem os navios para águas profundas! | -
+a_china_ebb_soon0 | profundas | [starts high, steps down evenly] O mar vai embora! [clipped, a step lower] Dez segundos! [lowest, hard on profundas] Saiam para águas profundas! | -
 a_china_flood0 | quadro | [tidy, short, pleased] Maré alta. [mild and even, small lift on quadro] Já está no quadro. [murmured, half turned away] Isso cai na prova. | -
 a_china_ebb0 | estrada | [settles down, eyebrows up] Maré baixa. [inviting, tone climbs] O que apareceu ali? [gives it away, estrada a step up] Uma estrada. | -
 a_china_tide_risk0 | Subam | [loud, clipped] Veículos! [same note, faster] A água vem vindo! [the peak, thrown upward] Subam! | -

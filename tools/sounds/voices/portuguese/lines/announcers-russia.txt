@@ -2,7 +2,7 @@ a_russia_welcome0 | durmo | [warm growl, opens the door] Entra, meu bem. [drops,
 a_russia_winning0 | tropeça | [deep, glowing, unhurried weight] A vitória tá logo ali, meu bem. [hand in his back, firmer, low on tropeça] Agora não me tropeça. | -
 a_russia_losing0 | chá | [close, no warmth to spare] Eles tão quase ganhando, meu bem. [lower, firm, weight on chá] Larga esse chá. | -
 a_russia_flood_soon0 | alto | [close, dark, no breath wasted] Água, meu bem. [firm gravel, weight on alto, no louder] Sobe pro terreno alto. [lower, nearer] Dez segundos. | -
-a_russia_ebb_soon0 | profundas | [sinks from the first word] O mar tá indo embora. [lower, counted on the table] Dez segundos. [lowest, weight on profundas] Leva os navios pra águas profundas. | -
+a_russia_ebb_soon0 | profundas | [sinks from the first word] O mar tá indo embora. [lower, counted on the table] Dez segundos. [lowest, weight on profundas] Vai pra águas profundas. | -
 a_russia_flood0 | joelho | [mumbles it, leaning] Maré alta. [rueful, leans long on joelho] Quem me contou foi o joelho. | -
 a_russia_ebb0 | Devagarinho | [lets the voice run out] Maré baixa. [small push of breath] Pode atravessar. [five slow syllables, sinking to rest] Devagarinho. | -
 a_russia_tide_risk0 | Sobe | [comes very near, tight] Tem veículo na água, meu bem. [one word, whole weight] Sobe. [quieter, no argument] Agora. | -
@@ -37,7 +37,7 @@ a_russia_special_ready0 | escondida | [lifts the lid, deep glow] Tá pronta a un
 a_russia_no_money0 | acabou | [purse shut, acabou low and short] O dinheiro acabou. [shrug, tumbles out] Já vi pior. | -
 a_russia_low_power0 | usina | [sinking, long worn vowels] A luz tá fraquinha. [awake at once, firm, weight on usina] Levanta uma usina, meu bem. | -
 a_russia_bad_place0 | direitinho | [slow, patient, coming down] Aí não, meu bem. [slightly up, warm lean on direitinho] Olha direitinho. | -
-a_russia_job_cancelled0 | varrer | [unwinds it, loose, one long breath] Cancelou, é? [mutters, quite content, low on varrer] Menos coisa pra varrer. | -
+a_russia_job_cancelled0 | varrer | [short amused grunt] Cancelou, é? [mutters, quite content, low on varrer] Menos coisa pra varrer. | -
 a_russia_sold0 | duas | [knots it, firm] Tá vendido o prédio. [suspicious, dips under the breath on duas] Conta o dinheiro duas vezes. | -
 a_russia_repair_start0 | pontinho | [mumbled, lips nearly closed] Tô remendando. [rocking slowly, up on pontinho and down] Um pontinho aqui, outro ali. | -
 a_russia_enemy_power0 | vi | [cold, low, leaning in] Fizeram uma arma das grandes. [further off, quieter, long on vi] Uma dessas eu já vi. [back again, short and hard] Quebra. | Fizeram uma máquina das grandes. Uma dessas eu já vi. Quebra.

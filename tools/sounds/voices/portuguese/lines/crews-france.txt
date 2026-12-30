@@ -2,10 +2,10 @@ v_france_select0 | Lembrou | [one cool drop] Ah. [silken reproach on Lembrou, en
 v_france_select1 | Aproveite | [light as foam] Acordei bem. [snipped off, Aproveite short and sharp] Aproveite. | -
 v_france_select2 | jeito | [obliging, trailing] Sim... [little correcting lift, then down on jeito] peça com jeito. | -
 v_france_select3 | fingindo | [candid, almost merry, short] Ouvi. [airily, fingindo lightly lifted, end tossed away] Estava fingindo que não. | -
-v_france_move0 | indo | [mild sigh, slides down on indo] Está bem, estou indo. | -
+v_france_move0 | vou | [mild sigh, giving in] Ai, tá bom. [slides down softly on vou] Já vou. | -
 v_france_move1 | roupa | [brisk, two light taps, roupa dropped] Nem amassei a roupa. | - | moment=The others arrive muddy and out of breath. She steps over the puddle with a closed umbrella and smooths a sleeve that was never creased.
 v_france_move2 | atrasada | [plain and quick, nothing special] Chego cedo [relishes it, lower, long on atrasada] e entro atrasada. | -
-v_france_attack0 | Posso | [sparkling, quick, Posso tossed up high] Posso? [sweeps on, loud, victorious drop] Obrigada. | Com licença. Obrigada.
+v_france_attack0 | Posso | [sparkling, quick, Posso tossed up high] Posso? [sweeps on, lower, victorious drop] Obrigada. | Com licença. Obrigada.
 v_france_attack1 | variar | [snaps bright, a flash of pride] Perfeito. [bored at once, low, variar dropped] Para variar. | Muito bom. Para variar.
 v_france_attack2 | presente | [gracious, rising] Não precisa agradecer. [light, brightly tied off on presente] É presente. | É para você. É presente.
 v_france_retreat0 | salto | [unbothered, even steps] Sem correr. [explains it coolly, salto drawn out] Estou de salto. | Devagar. Estou de salto. | moment=It pours with rain and everybody hurries for a roof. She lifts one elegant heel to show why she goes home at the speed of a shop window.

@@ -1,8 +1,8 @@
 a_egypt_welcome0 | magreza | [calls from high up, wide open] Olha quem chegou! [scolds tenderly, long on magreza] Que magreza, meu amor! [tumbles into the lap] Já comeu? | - | to=player | moment=The night shift comes in, and one of them is new. You wipe your hands on the apron and look him over: much too thin.
 a_egypt_winning0 | ganhando | [sings it out, swings up on ganhando] Vocês tão ganhando, meus amores! [faster, a step lower] Corre! Corre! [low, quick and proud] Eu tô torcendo! | -
 a_egypt_losing0 | pé | [alarmed, falls down fast] Gente, eles vão ganhar! [the peak, yanks them up on pé] Todo mundo de pé! [shorter, lower] De pé! | -
-a_egypt_flood_soon0 | alto | [calls from high, sliding upward] Água, meus amores! [the peak, wide on alto] Já pro terreno alto! [same height, no breath left] Dez segundos! | -
-a_egypt_ebb_soon0 | profundas | [high call over the beach] O mar vai embora, gente! [the peak, broad and hard on profundas] Corre pra águas profundas! [lower, very short] Dez segundos! | -
+a_egypt_flood_soon0 | alto | [calls from high, sliding upward] Água, meus amores! [the peak, wide on alto] Já pro terreno alto! [a step lower, no breath left] Dez segundos! | -
+a_egypt_ebb_soon0 | profundas | [high call over the beach] O mar tá indo, gente! [the peak, broad and hard on profundas] Já pra águas profundas! [lower, very short] Dez segundos! | -
 a_egypt_flood0 | brincar | [breathes it in, sunny] A maré encheu! [shoos them out, singing, up on brincar] Vai, navio, vai lá brincar! | -
 a_egypt_ebb0 | pé | [leans out, voice goes down] Maré baixa! [fast, sing-song, up on pé] Pode passar, mas na volta limpa o pé! | -
 a_egypt_tide_risk0 | Sobe | [high, tight in the throat] Sai da água, gente! [falling over the words] Os veículos vão afundar! [one swing, highest of all] Sobe! | -

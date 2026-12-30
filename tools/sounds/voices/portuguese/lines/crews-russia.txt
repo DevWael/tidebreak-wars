@@ -6,7 +6,7 @@ v_russia_move0 | corro | [one flat step] Vou. [lower, final, no push on corro] E
 v_russia_move1 | pergunta | [short, closed off on pergunta] Não pergunta. | -
 v_russia_move2 | Ótimo | [surveys it, toneless and level] Estrada longa. [one second warmer, higher] Ótimo. [flat again, lower] Ninguém fala. | -
 v_russia_attack0 | hora | [dark pressure, rises slowly to hora] Tá na hora. | Vamos.
-v_russia_attack1 | resolve | [picks it, cold weight on resolve] Um resolve. | Um é suficiente.
+v_russia_attack1 | Um | [picks it, cold weight on um] Um resolve. | Um é suficiente.
 v_russia_attack2 | silêncio | [disapproves, forward and hard] Barulho. [halts, settles silêncio in the cellar, low] Depois, silêncio. | Barulho. Depois, paz.
 v_russia_retreat0 | sempre | [breath out, a step lower on sempre] Voltei. Como sempre. | Em casa. Como sempre.
 v_russia_retreat1 | gente | [curt, one step down] Vamos embora. [mutters, nearly complains, weight on gente] Tem gente. | Vamos embora. Tem barulho.

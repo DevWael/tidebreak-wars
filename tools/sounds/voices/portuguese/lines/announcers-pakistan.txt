@@ -1,17 +1,17 @@
 a_pakistan_welcome0 | também | [soft arch, a small bow] Boa noite. [two lighter arches, smile on também] O radar está acordado, e eu também. | -
 a_pakistan_winning0 | pouco | [blossoms upward, highest on pouco] Falta tão pouco para a gente ganhar! [quicker, voice tripping over itself] Não pare agora! [courtesy last, light and small] Por gentileza. | -
 a_pakistan_losing0 | ganhando | [quick apology, thin and high, peak on ganhando] Perdão, mas eles estão quase ganhando! [polite, lower, words running] Rápido, por favor! | -
-a_pakistan_flood_soon0 | alto | [short bright arch, climbing] Água chegando! [the peak, bright and hurried on alto] Subam para o terreno alto, por favor! [a step lower, clear and even] Dez segundos! | -
+a_pakistan_flood_soon0 | alto | [short bright arch, climbing] Água! [the peak, bright and hurried on alto] Subam para o terreno alto, por favor! [a step lower, clear and even] Dez segundos! | -
 a_pakistan_ebb_soon0 | profundas | [from the top, stepping down] O mar está indo! [calls the ships, lowest on profundas] Saiam para águas profundas! [short arch, quick] Dez segundos! | -
 a_pakistan_flood0 | livre | [round, hardly any weight] Maré alta. [draws one long level line, lifts on livre] Para os navios, o caminho está livre. | -
 a_pakistan_ebb0 | atravessar | [settles low, light and quick] Maré baixa. [opens a door, lifts on atravessar] Os veículos já podem atravessar. | -
 a_pakistan_tide_risk0 | Suba | [jumps up, all breath] Os veículos vão se afogar! [pleads, highest on Suba] Suba com eles, por favor! | Os veículos estão na água! Suba com eles, por favor!
-a_pakistan_ship_risk0 | aberto | [hurried, sinking with the water] Está raso para os navios! [leaps up, full weight on aberto] Levem para o mar aberto, por favor! | -
+a_pakistan_ship_risk0 | aberto | [hurried, sinking with the water] Está raso demais! [leaps up, full weight on aberto] Saiam para o mar aberto, por favor! | -
 a_pakistan_ship_aground0 | lugar | [soft arch, breaks off low] Um navio encalhou. [gentle, apology first, then sinks on lugar] Desculpe, ele não sai do lugar. | -
 a_pakistan_tank_drowned0 | rápido | [sinks, soft and even] Um veículo não chegou. [quieter, one long fall on rápido] O mar foi mais rápido. | -
 a_pakistan_sea_stopped0 | Paciência | [mild news, falls softly] Alagou um prédio. [stretches Paciência, a smile in it] Paciência. [tossed after it, light] Por gentileza. | -
 a_pakistan_ice_risk0 | terra | [brittle, high, very fast] O gelo está trincando! [pulls him, peak on terra] Voltem para terra, rápido! | -
-a_pakistan_ice_ship_risk0 | navios | [cold, thin, sharp on navios] O gelo já está nos navios! [lower, quick, almost pleading] Leve todos embora, por favor! | -
+a_pakistan_ice_ship_risk0 | navios | [cold, thin, sharp on navios] O gelo pegou os navios! [lower, quick, almost pleading] Leve todos embora, por favor! | -
 a_pakistan_ice_broken0 | buraco | [careful, sets it down] O gelo levou um veículo. [voice empties, lands on buraco] Só ficou um buraco. | -
 a_pakistan_vent_taken0 | parabéns | [warm, round, bows down] O gêiser é seu. [lighter, one smooth smile up to parabéns] Meus parabéns! | -
 a_pakistan_vent_taken1 | linda | [light, says it to the glass] Temos um gêiser. [melting, lingers on linda] Olhe só que luzinha linda. | -

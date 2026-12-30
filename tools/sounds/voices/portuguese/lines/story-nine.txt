@@ -6,7 +6,7 @@ m_nine1_go0 | água | [bright, one push of breath] Chegue lá em cima [leans on 
 m_nine1_hello0 | nosso | [sings it down the whole mountain] Bom dia, vizinhos! [generous, rolling] O chá já tá pronto. [sudden stop, short and high] O nosso. | - | moment=From his mountain top Hatem sees Loretta's people climbing up. He opens both arms for them, then remembers that the tea is only for his own side.
 m_nine1_taken2 | seu | [voice jumps up, open and bright on seu] O Monte é seu! [back down, an aunt about shoes] Agora não deixe molhar. | -
 m_nine1_counter11 | dono | [breath in, voice flies up] Levanta daí! [tumbles after it, dono thrown highest] Essa cadeira tem dono! | -
-m_nine1_walls0 | adora | [even, a hostess showing seats] Ponha os soldados dentro da muralha. [half to herself, a smile on adora] Soldado adora muralha. | Ponha o pessoal dentro da muralha. Eles adoram muralha.
+m_nine1_walls0 | adora | [even, a hostess showing seats] Ponha os soldados dentro das muralhas. [half to herself, a smile on adora] Soldado adora muralha. | Ponha o pessoal dentro das muralhas. Eles adoram muralha.
 m_nine1_great2 | bons | [brisk, closes the subject] Chega de gentileza! [rolls up, hugs bons at the top] Lá vão os meus tanques bons! | Chega de gentileza! Lá vão as minhas máquinas boas!
 m_nine1_rises0 | adoram | [mock pity, long vowels] Molhou o pé? [purrs low, adoram drawn out] Meus barcos adoram. | -
 m_nine1_year3 | nosso | [breathless, on tiptoe, still climbing] Maré alta! [opens wide, holds on to nosso] O Monte é nosso! [falls in behind, fast and laughing] Alguém tira uma foto! | -
@@ -23,7 +23,7 @@ m_nine1two_parked0 | estrada | [calls it like good news] Loretta! [remembers to 
 m_nine1two_wet2 | Monte | [short, clipped, quite sober] A estrada vai alagar. [sharp upward sweep to monte] Tanques pro Monte! [steadier, pleased, broad and lower] Meus navios estão vindo. | A estrada vai alagar. Todos pro Monte! Meus navios estão vindo.
 m_nine1two_see0 | lado | [a beat, then level, lado stretched] O Hatem, do nosso lado? [quick and firm, over her shoulder] Navios, meia-volta! [a dry breath of laughter] Essa eu quero ver. | -
 m_nine1two_fog1 | vista | [gentle, tidying up, vista a little higher] A vista [one step down, finished] também está fechada. | -
-m_nine1two_eyes0 | Enxergue | [clipped, squinting] Meus canhões vão longe, mas eu só vejo neblina. [reaches out, highest on enxergue] Enxergue por mim! | Eu alcanço longe, mas só vejo neblina. Enxergue por mim!
+m_nine1two_eyes0 | mim | [clipped, squinting] Meus canhões vão longe, mas eu só vejo neblina. [reaches out, highest on mim] Enxergue por mim! | Eu alcanço longe, mas só vejo neblina. Enxergue por mim!
 m_nine2_briefing0 | dinheiro | [reads it out, faster and faster] O segundo mastro fica no Forte da Tormenta. [slaps the paper, voice cracks on dinheiro] E ele quer dinheiro! | -
 m_nine2_briefing1 | educação | [folding paper, matter of fact, level] Ninguém paga desde {1961|mil novecentos e sessenta e um}. [slows, real respect on educação] Mas ele cobra com toda a educação. | -
 m_nine2_briefing2 | errado | [three light steps, a finger each] A gente paga, ele abre o mar, todo mundo vai pra casa. [leans back, errado wide and sunny] O que pode dar errado? | -
@@ -41,7 +41,7 @@ m_nine2_last-word0 | terminou | [glasses off, terminou a tone deeper] A visita t
 m_nine2_ribbon0 | fita | [calls it out, broad and festive] A porta tá aberta, Comandante! [swells with pride, up on fita] Guardamos a fita pra você cortar! | -
 m_nine2_taken2 | próximo | [neat and level, no regret] Este pedágio está fechado. [warmly helpful, próximo points upward] Queiram usar o próximo. | -
 m_nine2_who0 | verdade | [slow and level, then a stop] Então, Hatem. [silky, laying the trap, lingers on verdade] Quanto você pagou de verdade? | -
-m_nine2_nothing0 | Nada | [one stop, shrinks, high and thin] Nada… [suddenly curious, low] E você? | -
+m_nine2_nothing0 | Nada | [one stop, shrinks, high and thin] Nada… [suddenly curious, low] E você? | - | speed=slow
 m_nine2_all0 | você | [the dignity slips, half a laugh] Nada. [ashamed, slows down, warm weight on você] Comandante, acho que quem pagou tudo foi você. | -
 m_nine3_briefing0 | carta | [in at the door, quick, half breathless] A máquina pode descansar. [hushed, carta held to the light, stretched] Está escrito numa carta, de {1961|mil novecentos e sessenta e um}. | -
 m_nine3_briefing1 | Correio | [flat shrug, spoon going round] Nunca chegou. [as if this explained everything, lands on correio] A gente achou no Correio. | -
@@ -51,7 +51,7 @@ m_nine3_first0 | engenheiros | [sharp, cut short] O gelo está minado! [clear co
 m_nine3_road0 | verão | [cool, window sliding open] Esta estrada fecha no inverno. [perfectly serious, slightly brighter on verão] Queiram aguardar o verão. | -
 m_nine3_snow0 | quentinha | [chest out against the wind, shivering] Lá em casa tem tempestade assim! [teeth chattering, stubborn weight on quentinha] Só que mais quentinha! | -
 m_nine3_calm1 | gentileza | [barely moving her lips, almost no voice] Ela está segurando o mar pra gente. [floats up on gentileza, armadilha lower, darker] É gentileza ou armadilha? | -
-m_nine3_hurry0 | Saiam | [one breath, no melody] O gelo vai quebrar quando o mar voltar! [cuts through, high, bites saiam] Saiam de cima! | -
+m_nine3_hurry0 | cima | [one breath, no melody] O gelo vai quebrar quando o mar voltar! [cuts through, high, bites cima] Saiam de cima! | -
 m_nine3_arrives1 | Correio | [forgets the gong, a quick high breath] Correio! [nearly laughing, very quiet] Ninguém me escrevia… [slower with every number, voice thinning] desde {1961|mil novecentos e sessenta e um}. | -
 m_nine3_stamp0 | selo | [the smile stops halfway] Um momento… [colder, lands on selo] Esta carta está sem selo. | -
 m_nine3_refused2 | selo | [recites the rule evenly, selo sinks] Não aceitamos cartas sem selo. [almost a request, then closed] Queiram liberar o guichê. | -
@@ -94,7 +94,7 @@ m_nine4_manager1 | trabalhando | [tiny breath in, off the script] Ih. O gerente 
 m_nine4_rockets1 | gerentão | [climbs all the way, gerentão the widest] Mas que gerentão! [quick and helpful, drops behind] Vou mandar meus melhores foguetes, Comandante. | Mas que gerentão! Vou mandar meu melhor pessoal, Comandante.
 m_nine4_ends2 | abre | [warm bell, end of the day] O turno de vocês terminou. [grand and slow, abre spread wide] A porta se abre para os dois comandantes. | -
 m_nine4_ship0 | Hatem | [radio close, cramped] Somos nós, no submarino… [flat, every excuse leans on hatem] Quem deu o nome foi o Hatem. | -
-m_nine4_small0 | apertado | [small, well-behaved, carefully cheerful] A camisa tá limpa. [squeezed thin, apertado pressed out] O submarino, apertado. [lets go a little, polite and hurried] Depressa, Comandante, por favor. | -
+m_nine4_small0 | apertado | [small, well-behaved, carefully cheerful] A camisa tá limpa. [squeezed thin, apertado pressed out] O submarino, apertado. [lets go a little, polite and hurried] Anda logo, Comandante, por favor. | -
 m_nine4_sunk2 | camisa | [cheerful, water in the voice] A gente sabe nadar. [one second of grief, camisa low, long] A camisa, não. [calls out, wide and happy] Vamos no próximo! | -
 m_nine4_enter2 | camisa | [eyes on the list, level tick] Dois comandantes. [same tick, camisa a hair longer] Uma camisa. [warmer, very civil] Queiram entrar. | -
 m_nine4_after0 | primeiro | [exquisite, lingers on primeiro, no hurry at all] Você primeiro, Hatem. | -

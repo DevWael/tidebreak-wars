@@ -2,7 +2,7 @@ a_usa_welcome0 | seu | [easy, one step up, open] Pode entrar, capitão. [broad w
 a_usa_winning0 | casa | [opens wide, climbs all the way] A gente tá quase lá, capitão! [warm push, big and round on casa] Traz essa vitória pra casa! | -
 a_usa_losing0 | Levanta | [low and flat, no lift] Eles tão quase ganhando! [firmer, leans hard on Levanta] Levanta daí, capitão! | -
 a_usa_flood_soon0 | alto | [drops, all the ease gone] Água chegando! [lowest and firmest, full weight on alto] Sobe pro terreno alto! [same depth, clipped] Dez segundos! | -
-a_usa_ebb_soon0 | profundas | [starts high, steps down] O mar vai baixar! [low, all weight on profundas] Leva os navios pra águas profundas! [lowest, bitten off] Dez segundos! | -
+a_usa_ebb_soon0 | profundas | [starts high, steps down] O mar tá baixando! [low, all weight on profundas] Sai pra águas profundas! [lowest, bitten off] Dez segundos! | -
 a_usa_flood0 | amarras | [lazy swell, up and over] Maré alta, capitão. [rolls down, leans easy on amarras] Pode soltar as amarras. | - | moment=The sea stands right under your window sill. With the cup in your hand you nod at the ropes: his ships have all the room they want.
 a_usa_ebb0 | firme | [short, level, down] Maré baixa. [even, firm as the ground on firme] Chão firme, pode passar. | -
 a_usa_tide_risk0 | Sobe | [drops low, tight and fast] A água tá pegando os veículos! [harder, pushes up on Sobe] Sobe com eles! | -
@@ -34,7 +34,7 @@ a_usa_captured0 | porta | [pleased, swings up] Mais um prédio pra gente. [mutte
 a_usa_hacked0 | volta | [puzzled, slower than usual] Desligaram um prédio nosso. [settles him, low hum on volta] Daqui a pouco volta. | -
 a_usa_ready0 | pronto | [easy ripple, warm lift on pronto] O prédio tá pronto, capitão. | -
 a_usa_special_ready0 | lona | [proud, chest wide, swelling] A unidade especial tá pronta. [lighter, calls back, up on lona] Tira a lona, gente! | -
-a_usa_no_money0 | dinheiro | [rueful, dinheiro long and low] Acabou o dinheiro. [shrugged off, a bit brighter] Tem café. | -
+a_usa_no_money0 | dinheiro | [rueful, dinheiro low, pockets empty] Acabou o dinheiro. [shrugged off, a bit brighter] Tem café. | - | speed=normal
 a_usa_low_power0 | usina | [no smile, serious, flat] A energia tá fraca. [clear, rises on usina] Constrói uma usina pra gente. | -
 a_usa_bad_place0 | lá | [friendly, short tap, level] Aí não dá pé, capitão. [slides along lightly, up on lá] Empurra um pouquinho pra lá. | -
 a_usa_job_cancelled0 | Acontece | [light, over quickly] Cancelado. [soft roll to the bottom] Acontece. | -

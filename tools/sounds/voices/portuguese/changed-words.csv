@@ -3,7 +3,7 @@ a_usa_welcome0,Controle do Porto.,"Pode entrar, capitão. O porto é seu. Tem ca
 a_usa_winning0,A vitória está perto!,"A gente tá quase lá, capitão! Traz essa vitória pra casa!"
 a_usa_losing0,O inimigo está quase vencendo!,"Eles tão quase ganhando! Levanta daí, capitão!"
 a_usa_flood_soon0,Vem água! A maré sobe em dez segundos!,Água chegando! Sobe pro terreno alto! Dez segundos!
-a_usa_ebb_soon0,Vai secar! Dez segundos pra maré descer!,O mar vai baixar! Navios pra águas profundas! Dez segundos!
+a_usa_ebb_soon0,Vai secar! Dez segundos pra maré descer!,O mar tá baixando! Sai pra águas profundas! Dez segundos!
 a_usa_flood0,Maré alta.,"Maré alta, capitão. Pode soltar as amarras."
 a_usa_ebb0,Maré baixa.,"Maré baixa. Chão firme, pode passar."
 a_usa_tide_risk0,Veículos em perigo. Recuem!,A água tá pegando os veículos! Sobe com eles!
@@ -12,14 +12,14 @@ a_usa_ship_aground0,Navio encalhado!,Encalhou um navio. Agora é só esperar a �
 a_usa_tank_drowned0,O mar levou um veículo.,O mar levou um veículo. E o que ele leva não devolve.
 a_usa_sea_stopped0,Prédio alagado.,"Molhou um prédio. Quando a água baixar, volta a funcionar."
 a_usa_ice_risk0,O gelo está rachando!,O gelo tá rachando! Tira os veículos daí!
-a_usa_ice_ship_risk0,O mar está congelando!,O mar tá congelando! Bota esses navios pra fora!
+a_usa_ice_ship_risk0,O mar está congelando!,O mar tá congelando! Tira os navios pro mar aberto!
 a_usa_ice_broken0,O gelo engoliu um veículo.,O gelo cedeu. A gente perdeu um veículo lá embaixo.
 a_usa_vent_taken0,Gêiser capturado.,O gêiser é nosso. Dá até pra esquentar a mão.
 a_usa_vent_taken1,O gêiser é nosso.,Pegamos um gêiser. Tem café.
-a_usa_vent_lost0,Perdemos um gêiser!,"Perdemos um gêiser. Vai lá buscar, capitão."
+a_usa_vent_lost0,Perdemos um gêiser!,"Perdemos um gêiser. Vai lá pegar de volta, capitão."
 a_usa_vent_lost1,Tomaram nosso gêiser!,"Levaram um gêiser da gente. Ah, assim não dá."
 a_usa_vent_threat0,Inimigo no gêiser!,Tão mexendo no nosso gêiser! Manda alguém lá!
-a_usa_attacked0,Unidade sob ataque.,Tão atacando uma unidade nossa. Vai lá ajudar.
+a_usa_attacked0,Unidade sob ataque.,Tem unidade nossa sob ataque. Vai lá ajudar.
 a_usa_base_attacked0,Estão atacando nossa base!,"Tão atacando a base! Volta pra casa, capitão!"
 a_usa_hq_danger0,QG em perigo!,O QG vai cair! Corre pra cá!
 a_usa_building_lost0,Prédio destruído.,Perdemos um prédio. Tava vazio. Tem café.
@@ -55,16 +55,16 @@ a_france_welcome0,Controle do Porto.,Boa noite! Guardei a melhor mesa: de frente
 a_france_winning0,A vitória está perto!,Estamos quase ganhando! Ninguém sai antes da sobremesa!
 a_france_losing0,O inimigo está quase vencendo!,Eles vão ganhar! E a conta fica pra gente! Anda!
 a_france_flood_soon0,Vem água! A maré sobe em dez segundos!,Água na porta! Todo mundo pro terreno alto! Dez segundos!
-a_france_ebb_soon0,Vai secar! Dez segundos pra maré descer!,O mar está saindo de fininho! Dez segundos! Águas profundas!
+a_france_ebb_soon0,Vai secar! Dez segundos pra maré descer!,O mar sai de fininho! Dez segundos! Já pra águas profundas!
 a_france_flood0,Maré alta.,"Maré alta. Os navios, por aqui, por favor."
 a_france_ebb0,Maré baixa.,Maré baixa. O fundo do mar está aberto ao público.
-a_france_tide_risk0,Veículos em perigo. Recuem!,"Os veículos estão afundando! Rápido, pro alto!"
-a_france_ship_risk0,Navios em perigo. Recuem!,"Os navios vão encalhar! Pra águas profundas, depressa!"
+a_france_tide_risk0,Veículos em perigo. Recuem!,"Os veículos estão afundando! Rápido, lá pra cima!"
+a_france_ship_risk0,Navios em perigo. Recuem!,Os navios vão encalhar! Levem todos pro mar aberto!
 a_france_ship_aground0,Navio encalhado!,Um navio encalhou. E se recusa a levantar.
 a_france_tank_drowned0,O mar levou um veículo.,Perdemos um veículo. O mar nem pediu licença.
 a_france_sea_stopped0,Prédio alagado.,O mar entrou num prédio. E sentou na melhor mesa.
-a_france_ice_risk0,O gelo está rachando!,O gelo vai quebrar! Todos os veículos pra terra!
-a_france_ice_ship_risk0,O mar está congelando!,"O gelo está cercando os navios! Pra fora, todos!"
+a_france_ice_risk0,O gelo está rachando!,O gelo vai quebrar! Tragam os veículos pra terra!
+a_france_ice_ship_risk0,O mar está congelando!,"O gelo está cercando os navios! Saiam daí, todos!"
 a_france_ice_broken0,O gelo engoliu um veículo.,O gelo engoliu um veículo. E parecia tão firme.
 a_france_vent_taken0,Gêiser capturado.,O gêiser é nosso. O caixa agradece.
 a_france_vent_taken1,O gêiser é nosso.,Um gêiser pra você. Por conta da casa.
@@ -73,7 +73,7 @@ a_france_vent_lost1,Tomaram nosso gêiser!,Roubaram um gêiser! Saíram sem dar 
 a_france_vent_threat0,Inimigo no gêiser!,Tem gente no nosso gêiser! Fecha a porta!
 a_france_attacked0,Unidade sob ataque.,Atacaram nossa unidade! E sem reserva!
 a_france_base_attacked0,Estão atacando nossa base!,A base! Estão quebrando as janelas!
-a_france_hq_danger0,QG em perigo!,O QG! Está desabando! Salva o QG!
+a_france_hq_danger0,QG em perigo!,O QG! Está desabando! Vem pra cá!
 a_france_building_lost0,Prédio destruído.,Um prédio se foi. Vou tirar da sua conta.
 a_france_command_lost0,Perdemos o QG!,Ficamos sem QG. Agora servimos na calçada.
 a_france_unit_lost0,Unidade perdida.,Uma unidade a menos. A cadeira dela fica.
@@ -81,19 +81,19 @@ a_france_ship_lost0,Navio perdido.,Um navio afundou. Baixem as luzes.
 a_france_air_lost0,Aeronave perdida.,"Um avião caiu. Com elegância, até o fim."
 a_france_air_raid0,Ataque aéreo!,Aviões inimigos! Saiam de perto das janelas!
 a_france_submarine0,Submarino inimigo!,Submarino embaixo da gente. Ninguém mexe nos pratos.
-a_france_bridge_down0,A ponte caiu.,A ponte caiu. Queira usar a porta dos fundos.
+a_france_bridge_down0,A ponte caiu.,A ponte caiu. Queira passar pela cozinha.
 a_france_capturing0,Estão tomando nosso prédio!,"Estão tomando nosso prédio! A minha cozinha, não!"
 a_france_captured0,Prédio capturado.,O prédio é nosso. Sob nova direção.
 a_france_hacked0,Hackearam nosso prédio!,"Apagaram um prédio! Velas, por favor!"
 a_france_ready0,Prédio pronto.,Saindo um prédio! Pra qual mesa?
 a_france_special_ready0,Unidade especial pronta.,A unidade especial está pronta. O chef está orgulhoso.
 a_france_no_money0,Acabou o dinheiro.,Dinheiro? Acabou. Foi tudo por conta da casa.
-a_france_low_power0,Falta energia.,"Estamos ficando sem luz! Faz uma usina, depressa!"
+a_france_low_power0,Falta energia.,"Estamos ficando sem luz! Rápido, faz uma usina!"
 a_france_bad_place0,Aí não dá pra construir.,Aqui não. Essa mesa está reservada.
 a_france_job_cancelled0,Cancelado.,Cancelado. A bebida é por conta da casa.
 a_france_sold0,Prédio vendido.,Vendemos o prédio. Pra gente de bom gosto.
 a_france_repair_start0,Em reparo.,Estamos reformando. Vai ficar um brinco.
-a_france_enemy_power0,Alerta. O inimigo tem uma superarma.,Eles têm uma arma terrível! Derruba aquilo! Depressa!
+a_france_enemy_power0,Alerta. O inimigo tem uma superarma.,Eles têm uma arma terrível! Derruba aquilo! Já!
 a_france_enemy_ready0,Alerta. Superarma inimiga pronta.,A arma deles está pronta! Ninguém fica junto! Ninguém!
 a_france_strike0,Impacto iminente!,Vai cair! Saiam do círculo vermelho! Fora!
 a_france_strike_stopped0,Disparo inimigo interceptado.,Paramos o ataque. O jantar é por conta da casa.
@@ -104,26 +104,26 @@ a_france_our_strike_stopped0,Nosso disparo foi interceptado.,Nosso ataque não c
 a_france_victory0,Vitória! Que beleza!,Ganhamos! Abram as portas! Hoje o porto inteiro come por conta da casa!
 a_france_defeat0,Derrota. Mas com classe.,"Perdemos. Mas a sua mesa continua sua. Amanhã, no mesmo horário?"
 a_germany_welcome0,Controle do Porto.,Sala de controle. Está tudo funcionando. Vamos deixar assim.
-a_germany_winning0,A vitória está perto!,Estamos quase vencendo! Não encoste em mais nada!
-a_germany_losing0,O inimigo está quase vencendo!,Eles estão quase vencendo! Eu fiz as contas. Mude o resultado!
+a_germany_winning0,A vitória está perto!,Estamos quase ganhando! Não encoste em mais nada!
+a_germany_losing0,O inimigo está quase vencendo!,Eles estão quase ganhando! Eu fiz as contas. Mude o resultado!
 a_germany_flood_soon0,Vem água! A maré sobe em dez segundos!,Água em dez segundos! Veículos para terreno alto!
-a_germany_ebb_soon0,Vai secar! Dez segundos pra maré descer!,O mar baixa em dez segundos! Navios para águas profundas!
+a_germany_ebb_soon0,Vai secar! Dez segundos pra maré descer!,O mar baixa em dez segundos! Saiam para águas profundas!
 a_germany_flood0,Maré alta.,"Maré alta. No horário, para variar."
 a_germany_ebb0,Maré baixa.,Maré baixa. Eu pisei lá. Aguenta.
-a_germany_tide_risk0,Veículos em perigo. Recuem!,Veículo não boia! Tire todos daí! Para cima!
+a_germany_tide_risk0,Veículos em perigo. Recuem!,Veículo não boia! Tire todo mundo daí! Subam!
 a_germany_ship_risk0,Navios em perigo. Recuem!,"Meio metro debaixo dos navios! Saiam do raso, já!"
 a_germany_ship_aground0,Navio encalhado!,Navio encalhado. Ninguém leu a profundidade. De novo.
 a_germany_tank_drowned0,O mar levou um veículo.,Veículo debaixo d'água. Eu tinha acabado de engraxar.
 a_germany_sea_stopped0,Prédio alagado.,O prédio não funciona debaixo d'água. Eu avisei.
 a_germany_ice_risk0,O gelo está rachando!,O gelo não aguenta! Veículos para terra firme!
-a_germany_ice_ship_risk0,O mar está congelando!,O gelo está prendendo os navios! Tire todos de lá!
+a_germany_ice_ship_risk0,O mar está congelando!,"O gelo está prendendo os navios! Solte todos, já!"
 a_germany_ice_broken0,O gelo engoliu um veículo.,Um veículo atravessou o gelo. A camada era fina.
 a_germany_vent_taken0,Gêiser capturado.,Gêiser conectado. O dinheiro está entrando.
 a_germany_vent_taken1,O gêiser é nosso.,Temos o gêiser. Dá lucro. Eu avisei.
 a_germany_vent_lost0,Perdemos um gêiser!,Eles estão com o nosso gêiser. E com os meus canos.
 a_germany_vent_lost1,Tomaram nosso gêiser!,Perdemos um gêiser. A nossa renda está com vazamento.
 a_germany_vent_threat0,Inimigo no gêiser!,Eles querem o gêiser! Não deixe encostarem!
-a_germany_attacked0,Unidade sob ataque.,Unidade sob ataque. Descubra quem é.
+a_germany_attacked0,Unidade sob ataque.,Unidade sob ataque. Veja quem é.
 a_germany_base_attacked0,Estão atacando nossa base!,A base está sob ataque! Eu acabei de pintar!
 a_germany_hq_danger0,QG em perigo!,O QG não vai aguentar! Conserte! Agora!
 a_germany_building_lost0,Prédio destruído.,Prédio perdido. Eu ainda tenho o projeto.
@@ -156,19 +156,19 @@ a_germany_our_strike_stopped0,Nosso disparo foi interceptado.,Nosso ataque foi i
 a_germany_victory0,Vitória! Exatamente como planejado.,Vencemos! Funcionou tudo! Tudo! Até você. Eu avisei.
 a_germany_defeat0,Derrota. Vamos achar o erro.,Perdemos. A culpa não foi sua. Amanhã desmontamos tudo e montamos melhor.
 a_pakistan_welcome0,Controle do Porto.,"Boa noite. O radar está acordado, e eu também."
-a_pakistan_winning0,A vitória está perto!,Falta tão pouco para vencermos! Não pare agora! Por gentileza.
-a_pakistan_losing0,O inimigo está quase vencendo!,"Perdão, mas eles estão quase vencendo! Depressa, por favor!"
-a_pakistan_flood_soon0,Vem água! A maré sobe em dez segundos!,"Água subindo! Para o terreno alto, por favor! Dez segundos!"
-a_pakistan_ebb_soon0,Vai secar! Dez segundos pra maré descer!,"O mar está indo! Navios, águas profundas! Dez segundos!"
+a_pakistan_winning0,A vitória está perto!,Falta tão pouco para a gente ganhar! Não pare agora! Por gentileza.
+a_pakistan_losing0,O inimigo está quase vencendo!,"Perdão, mas eles estão quase ganhando! Rápido, por favor!"
+a_pakistan_flood_soon0,Vem água! A maré sobe em dez segundos!,"Água! Subam para o terreno alto, por favor! Dez segundos!"
+a_pakistan_ebb_soon0,Vai secar! Dez segundos pra maré descer!,O mar está indo! Saiam para águas profundas! Dez segundos!
 a_pakistan_flood0,Maré alta.,"Maré alta. Para os navios, o caminho está livre."
 a_pakistan_ebb0,Maré baixa.,Maré baixa. Os veículos já podem atravessar.
 a_pakistan_tide_risk0,Veículos em perigo. Recuem!,"Os veículos vão se afogar! Suba com eles, por favor!"
-a_pakistan_ship_risk0,Navios em perigo. Recuem!,"Está raso para os navios! Longe da praia, por favor!"
+a_pakistan_ship_risk0,Navios em perigo. Recuem!,"Está raso demais! Saiam para o mar aberto, por favor!"
 a_pakistan_ship_aground0,Navio encalhado!,"Um navio encalhou. Desculpe, ele não sai do lugar."
 a_pakistan_tank_drowned0,O mar levou um veículo.,Um veículo não chegou. O mar foi mais rápido.
 a_pakistan_sea_stopped0,Prédio alagado.,Alagou um prédio. Paciência. Por gentileza.
-a_pakistan_ice_risk0,O gelo está rachando!,"O gelo está trincando! Voltem para a terra, depressa!"
-a_pakistan_ice_ship_risk0,O mar está congelando!,"O gelo chegou aos navios! Tire todos daí, por favor!"
+a_pakistan_ice_risk0,O gelo está rachando!,"O gelo está trincando! Voltem para terra, rápido!"
+a_pakistan_ice_ship_risk0,O mar está congelando!,"O gelo pegou os navios! Leve todos embora, por favor!"
 a_pakistan_ice_broken0,O gelo engoliu um veículo.,O gelo levou um veículo. Só ficou um buraco.
 a_pakistan_vent_taken0,Gêiser capturado.,O gêiser é seu. Meus parabéns!
 a_pakistan_vent_taken1,O gêiser é nosso.,Temos um gêiser. Olhe só que luzinha linda.
@@ -176,8 +176,8 @@ a_pakistan_vent_lost0,Perdemos um gêiser!,Eles pegaram nosso gêiser. Que falta
 a_pakistan_vent_lost1,Tomaram nosso gêiser!,Perdemos um gêiser. Vamos pedir de volta?
 a_pakistan_vent_threat0,Inimigo no gêiser!,"O gêiser, por favor! Eles estão quase lá!"
 a_pakistan_attacked0,Unidade sob ataque.,Tem uma unidade chamando você! Está sob ataque!
-a_pakistan_base_attacked0,Estão atacando nossa base!,"Estão atacando a base! Venha depressa, por favor!"
-a_pakistan_hq_danger0,QG em perigo!,Vamos perder o QG! Ajude! Por favor!
+a_pakistan_base_attacked0,Estão atacando nossa base!,"Estão atacando a base! Venha logo, por favor!"
+a_pakistan_hq_danger0,QG em perigo!,Vamos perder o QG! Me ajude! Por favor!
 a_pakistan_building_lost0,Prédio destruído.,Comandante... perdemos um prédio. Eu sinto muito.
 a_pakistan_command_lost0,Perdemos o QG!,O QG não existe mais. Mas eu ainda vejo você.
 a_pakistan_unit_lost0,Unidade perdida.,"Perdemos uma unidade. Eu chamo, e ela não responde."
@@ -198,8 +198,8 @@ a_pakistan_job_cancelled0,Cancelado.,Já cancelei. Como você quiser.
 a_pakistan_sold0,Prédio vendido.,O prédio foi vendido. Era essa a intenção?
 a_pakistan_repair_start0,Em reparo.,O conserto já começou. Não se preocupe.
 a_pakistan_enemy_power0,Alerta. O inimigo tem uma superarma.,"Eles têm uma arma assustadora! Por favor, acabe com ela!"
-a_pakistan_enemy_ready0,Alerta. Superarma inimiga pronta.,A arma deles está pronta! Afastem-se uns dos outros!
-a_pakistan_strike0,Impacto iminente!,Está caindo! Fora do círculo vermelho! Corram!
+a_pakistan_enemy_ready0,Alerta. Superarma inimiga pronta.,A arma deles está pronta! Fiquem longe uns dos outros!
+a_pakistan_strike0,Impacto iminente!,Está caindo! Saiam do círculo vermelho! Corram!
 a_pakistan_strike_stopped0,Disparo inimigo interceptado.,O ataque foi barrado. Respire. Por gentileza.
 a_pakistan_power_ready0,Nossa superarma está pronta.,Nossa arma está pronta. Eu não queria estar no seu lugar.
 a_pakistan_choose_target0,Escolha o alvo.,Escolha o alvo. Por gentileza.
@@ -220,7 +220,7 @@ a_ukraine_ship_aground0,Navio encalhado!,"Navio encalhou! Dá pra empurrar? Não
 a_ukraine_tank_drowned0,O mar levou um veículo.,Afundou um veículo... Tava tão limpinho.
 a_ukraine_sea_stopped0,Prédio alagado.,O prédio encheu d'água! Só volta quando secar!
 a_ukraine_ice_risk0,O gelo está rachando!,Tá rachando o gelo! Sai de cima! Sai!
-a_ukraine_ice_ship_risk0,O mar está congelando!,"Os navios tão virando picolé! Fora, fora, fora!"
+a_ukraine_ice_ship_risk0,O mar está congelando!,"Os navios tão virando picolé! Bora, bora, bora!"
 a_ukraine_ice_broken0,O gelo engoliu um veículo.,O gelo quebrou... e tinha um veículo em cima.
 a_ukraine_vent_taken0,Gêiser capturado.,É nosso o gêiser! Já tá na tomada! Moleza!
 a_ukraine_vent_taken1,O gêiser é nosso.,Gêiser! Gêiser! A gente pegou um gêiser!
@@ -246,7 +246,7 @@ a_ukraine_special_ready0,Unidade especial pronta.,Unidade especial pronta! A gen
 a_ukraine_no_money0,Acabou o dinheiro.,Cadê o dinheiro? Só achei um parafuso.
 a_ukraine_low_power0,Falta energia.,"Tá tudo piscando! Faz uma usina, rápido!"
 a_ukraine_bad_place0,Aí não dá pra construir.,"Ih, não cabe! Arrasta pro lado!"
-a_ukraine_job_cancelled0,Cancelado.,Cancelei! Moleza!
+a_ukraine_job_cancelled0,Cancelado.,Cancelei! Sem drama!
 a_ukraine_sold0,Prédio vendido.,Vendido! Eu tinha pedido mais!
 a_ukraine_repair_start0,Em reparo.,Consertando! Moleza! Cadê minha chave de fenda?
 a_ukraine_enemy_power0,Alerta. O inimigo tem uma superarma.,Eles fizeram um monstro de arma! Bora quebrar!
@@ -263,7 +263,7 @@ a_russia_welcome0,Controle do Porto.,"Entra, meu bem. Senta aqui no quentinho. E
 a_russia_winning0,A vitória está perto!,"A vitória tá logo ali, meu bem. Agora não me tropeça."
 a_russia_losing0,O inimigo está quase vencendo!,"Eles tão quase ganhando, meu bem. Larga esse chá."
 a_russia_flood_soon0,Vem água! A maré sobe em dez segundos!,"Água, meu bem. Sobe pro terreno alto. Dez segundos."
-a_russia_ebb_soon0,Vai secar! Dez segundos pra maré descer!,"O mar tá indo embora. Dez segundos. Navios, águas profundas."
+a_russia_ebb_soon0,Vai secar! Dez segundos pra maré descer!,O mar tá indo embora. Dez segundos. Vai pra águas profundas.
 a_russia_flood0,Maré alta.,Maré alta. Quem me contou foi o joelho.
 a_russia_ebb0,Maré baixa.,Maré baixa. Pode atravessar. Devagarinho.
 a_russia_tide_risk0,Veículos em perigo. Recuem!,"Tem veículo na água, meu bem. Sobe. Agora."
@@ -288,7 +288,7 @@ a_russia_unit_lost0,Unidade perdida.,Um dos nossos não volta. Segura no meu bra
 a_russia_ship_lost0,Navio perdido.,Um navio foi pro fundo. Ainda guardo a xícara dele.
 a_russia_air_lost0,Aeronave perdida.,Tem um avião que hoje não volta pra casa.
 a_russia_air_raid0,Ataque aéreo!,"Tem avião inimigo em cima da gente. Sai daí, meu bem."
-a_russia_submarine0,Submarino inimigo!,"Tem um submarino aqui embaixo. Psiu, meu bem."
+a_russia_submarine0,Submarino inimigo!,"Tem um submarino aqui embaixo. Fala baixinho, meu bem."
 a_russia_bridge_down0,A ponte caiu.,Caiu a ponte. Vai pelo caminho comprido. Eu sempre vou.
 a_russia_capturing0,Estão tomando nosso prédio!,Tem gente tomando o nosso prédio. Me traz a vassoura.
 a_russia_captured0,Prédio capturado.,"Agora o prédio é da gente. Primeiro, abre essa janela."
@@ -315,34 +315,34 @@ a_china_welcome0,Controle do Porto.,Lição um: o mar vai embora. E a lição do
 a_china_winning0,A vitória está perto!,Quem está ganhando? Nós! Nota nove! E eu quero dez!
 a_china_losing0,O inimigo está quase vencendo!,Eles estão quase ganhando! Última questão! Atenção!
 a_china_flood_soon0,Vem água! A maré sobe em dez segundos!,Água! Dez segundos! Subam pro terreno alto! Já!
-a_china_ebb_soon0,Vai secar! Dez segundos pra maré descer!,"O mar baixa em dez segundos! Navios, águas profundas!"
+a_china_ebb_soon0,Vai secar! Dez segundos pra maré descer!,O mar vai embora! Dez segundos! Saiam para águas profundas!
 a_china_flood0,Maré alta.,Maré alta. Já está no quadro. Isso cai na prova.
 a_china_ebb0,Maré baixa.,Maré baixa. O que apareceu ali? Uma estrada.
 a_china_tide_risk0,Veículos em perigo. Recuem!,Veículos! A água vem vindo! Subam!
-a_china_ship_risk0,Navios em perigo. Recuem!,Navios! Aí está raso demais! Águas profundas!
+a_china_ship_risk0,Navios em perigo. Recuem!,Navios! Aí está raso demais! Já para o mar aberto!
 a_china_ship_aground0,Navio encalhado!,Um navio encalhou. Por quê? Isso cai na prova.
 a_china_tank_drowned0,O mar levou um veículo.,Um veículo se afogou. Essa lição saiu cara.
 a_china_sea_stopped0,Prédio alagado.,Um prédio parou. Por quê? Água. Recreio.
-a_china_ice_risk0,O gelo está rachando!,"O gelo está fino! Fino demais! Veículos, fora!"
-a_china_ice_ship_risk0,O mar está congelando!,"O porto está congelando! Navios, para o mar!"
+a_china_ice_risk0,O gelo está rachando!,O gelo está fino! Fino demais! Tirem os veículos!
+a_china_ice_ship_risk0,O mar está congelando!,"O porto está congelando! Navios, saiam para o mar!"
 a_china_ice_broken0,O gelo engoliu um veículo.,Um veículo afundou no gelo. Fui eu que errei a conta.
 a_china_vent_taken0,Gêiser capturado.,De quem é o gêiser? Nosso. Certinho.
 a_china_vent_taken1,O gêiser é nosso.,Anotem! O gêiser é nosso! Isso cai na prova.
 a_china_vent_lost0,Perdemos um gêiser!,Tomaram o gêiser. Menos um ponto.
 a_china_vent_lost1,Tomaram nosso gêiser!,O gêiser está com eles. E agora? Pegue de volta.
-a_china_vent_threat0,Inimigo no gêiser!,O gêiser! Eles querem o gêiser! Mais rápido!
-a_china_attacked0,Unidade sob ataque.,Atacaram a unidade! É a sua vez! Rápido!
+a_china_vent_threat0,Inimigo no gêiser!,O gêiser! Eles querem o gêiser! Corram lá!
+a_china_attacked0,Unidade sob ataque.,Atacaram uma unidade! É a sua vez de responder!
 a_china_base_attacked0,Estão atacando nossa base!,Atacaram a base! Larguem o lápis! Corram!
 a_china_hq_danger0,QG em perigo!,O QG está tombando! Consertem! Rápido!
 a_china_building_lost0,Prédio destruído.,Um prédio a menos. Risca e vira a página.
 a_china_command_lost0,Perdemos o QG!,O QG acabou. E a aula? Continua. De pé.
 a_china_unit_lost0,Unidade perdida.,Uma unidade não voltou. Que pena. Continue.
-a_china_ship_lost0,Navio perdido.,Perdemos um navio. Era dos melhores alunos.
+a_china_ship_lost0,Navio perdido.,Perdemos um navio. Era um dos meus melhores alunos.
 a_china_air_lost0,Aeronave perdida.,Caiu um avião. Pode marcar falta.
-a_china_air_raid0,Ataque aéreo!,Aviões! De quem? Nossos é que não são! Olhem pra cima!
+a_china_air_raid0,Ataque aéreo!,Aviões! De quem? Nossos não são! Olhem pra cima!
 a_china_submarine0,Submarino inimigo!,Submarino aqui embaixo. Silêncio na sala.
 a_china_bridge_down0,A ponte caiu.,A ponte caiu. Por onde se passa agora? Isso cai na prova.
-a_china_capturing0,Estão tomando nosso prédio!,Estão pegando nosso prédio! Eu vi! Não deixe!
+a_china_capturing0,Estão tomando nosso prédio!,Estão pegando nosso prédio! Eu vi! Expulse todos!
 a_china_captured0,Prédio capturado.,"Ganhamos o prédio. Nota dez, com estrelinha."
 a_china_hacked0,Hackearam nosso prédio!,Um prédio parou. Quebrou? Não. Hackearam.
 a_china_ready0,Prédio pronto.,Prédio terminado. Vai onde?
@@ -355,7 +355,7 @@ a_china_sold0,Prédio vendido.,Prédio vendido. Fiz a prova dos nove.
 a_china_repair_start0,Em reparo.,"Vamos consertar. Do começo, e com capricho."
 a_china_enemy_power0,Alerta. O inimigo tem uma superarma.,Eles fizeram uma arma! Primeira tarefa? Quebrar!
 a_china_enemy_ready0,Alerta. Superarma inimiga pronta.,A arma deles está pronta! Acabou o tempo! Cuidado!
-a_china_strike0,Impacto iminente!,Perigo! Círculo vermelho! Saiam já!
+a_china_strike0,Impacto iminente!,Perigo! Saiam do círculo vermelho! Já!
 a_china_strike_stopped0,Disparo inimigo interceptado.,Zero para o ataque deles. Vão repetir de ano.
 a_china_power_ready0,Nossa superarma está pronta.,"Nossa arma está pronta. Primeiro, pense. Depois, responda."
 a_china_choose_target0,Escolha o alvo.,Última pergunta: onde vai cair?
@@ -367,16 +367,16 @@ a_egypt_welcome0,Controle do Porto.,"Olha quem chegou! Que magreza, meu amor! J�
 a_egypt_winning0,A vitória está perto!,"Vocês tão ganhando, meus amores! Corre! Corre! Eu tô torcendo!"
 a_egypt_losing0,O inimigo está quase vencendo!,"Gente, eles vão ganhar! Todo mundo de pé! De pé!"
 a_egypt_flood_soon0,Vem água! A maré sobe em dez segundos!,"Água, meus amores! Já pro terreno alto! Dez segundos!"
-a_egypt_ebb_soon0,Vai secar! Dez segundos pra maré descer!,"O mar vai embora, gente! Águas profundas! Dez segundos!"
+a_egypt_ebb_soon0,Vai secar! Dez segundos pra maré descer!,"O mar tá indo, gente! Já pra águas profundas! Dez segundos!"
 a_egypt_flood0,Maré alta.,"A maré encheu! Vai, navio, vai lá brincar!"
 a_egypt_ebb0,Maré baixa.,"Maré baixa! Pode passar, mas na volta limpa o pé!"
 a_egypt_tide_risk0,Veículos em perigo. Recuem!,"Sai da água, gente! Os veículos vão afundar! Sobe!"
-a_egypt_ship_risk0,Navios em perigo. Recuem!,"Os navios, gente, os navios! Pra longe da areia!"
+a_egypt_ship_risk0,Navios em perigo. Recuem!,"Os navios, gente, os navios! Leva pra longe da areia!"
 a_egypt_ship_aground0,Navio encalhado!,Meu navio encalhou! Quem tava dirigindo? Quem?
 a_egypt_tank_drowned0,O mar levou um veículo.,"Um veículo afundou! Cobertor! Traz cobertor, gente!"
 a_egypt_sea_stopped0,Prédio alagado.,O mar entrou no prédio! E quem passa o pano? Eu!
 a_egypt_ice_risk0,O gelo está rachando!,"Sai do gelo! Vai quebrar tudo! Sai, sai, sai!"
-a_egypt_ice_ship_risk0,O mar está congelando!,Os navios vão congelar! Traz eles pra cá! Depressa!
+a_egypt_ice_ship_risk0,O mar está congelando!,Os navios vão congelar! Traz eles pra cá! Anda logo!
 a_egypt_ice_broken0,O gelo engoliu um veículo.,Caiu um veículo no gelo. Lá embaixo é tão frio...
 a_egypt_vent_taken0,Gêiser capturado.,"O gêiser é nosso! Aproveita, gente, tá quentinho!"
 a_egypt_vent_taken1,O gêiser é nosso.,Com esse gêiser vai ter sapato novo pra todo mundo!
@@ -419,11 +419,11 @@ a_north-korea_welcome0,Controle do Porto.,Comandante no recinto! Eu lustrei o mi
 a_north-korea_winning0,A vitória está perto!,"A vitória está próxima, Comandante! Eu já passei o uniforme!"
 a_north-korea_losing0,O inimigo está quase vencendo!,O inimigo está quase vencendo! Isso não consta no plano!
 a_north-korea_flood_soon0,Vem água! A maré sobe em dez segundos!,Água avançando! Dez segundos! Todos para o terreno alto!
-a_north-korea_ebb_soon0,Vai secar! Dez segundos pra maré descer!,O mar está em retirada! Águas profundas! Dez segundos!
+a_north-korea_ebb_soon0,Vai secar! Dez segundos pra maré descer!,O mar se retira! Sigam para águas profundas! Dez segundos!
 a_north-korea_flood0,Maré alta.,Maré alta. Pontual. Estou... comovido.
 a_north-korea_ebb0,Maré baixa.,"Maré baixa. Veículos, formem fila. Sem furar."
 a_north-korea_tide_risk0,Veículos em perigo. Recuem!,Veículos na água! Subam! Isto é uma ordem!
-a_north-korea_ship_risk0,Navios em perigo. Recuem!,É proibido parar navio na areia! Águas profundas!
+a_north-korea_ship_risk0,Navios em perigo. Recuem!,É proibido parar navio na areia! Rumo ao mar aberto!
 a_north-korea_ship_aground0,Navio encalhado!,Navio encalhado! Postura perfeita. Notícia péssima.
 a_north-korea_tank_drowned0,O mar levou um veículo.,Perdemos um veículo no mar. Ele... bateu continência.
 a_north-korea_sea_stopped0,Prédio alagado.,Prédio alagado. O mar não apresentou crachá.
@@ -459,7 +459,7 @@ a_north-korea_sold0,Prédio vendido.,Prédio vendido. O recibo está no meu quep
 a_north-korea_repair_start0,Em reparo.,O reparo começou. Com régua.
 a_north-korea_enemy_power0,Alerta. O inimigo tem uma superarma.,O inimigo construiu uma arma proibida! Removam aquilo!
 a_north-korea_enemy_ready0,Alerta. Superarma inimiga pronta.,Arma inimiga pronta! Minha voz está calma! Minhas mãos...
-a_north-korea_strike0,Impacto iminente!,Alerta! Saiam do círculo vermelho! Depressa!
+a_north-korea_strike0,Impacto iminente!,Alerta! Saiam do círculo vermelho! Corram!
 a_north-korea_strike_stopped0,Disparo inimigo interceptado.,Ataque inimigo detido. Está permitido respirar.
 a_north-korea_power_ready0,Nossa superarma está pronta.,Nossa arma está pronta. A chave é... pesada.
 a_north-korea_choose_target0,Escolha o alvo.,"Por favor, indique o alvo, Comandante."
@@ -470,12 +470,12 @@ a_north-korea_defeat0,Derrota. Continuamos de pé.,"Perdemos, Comandante. Meu re
 a_iran_welcome0,Controle do Porto.,"Chega mais, amigo. Cabe mais um no banco. A noite é longa."
 a_iran_winning0,A vitória está perto!,"Falta pouco pra vitória, amigo! Já tô vendo a praia! Rema!"
 a_iran_losing0,O inimigo está quase vencendo!,"Eles vão ganhar, amigo. Pega o remo! Já!"
-a_iran_flood_soon0,Vem água! A maré sobe em dez segundos!,"Água, amigo! Dez segundos! Leva todos pro terreno alto!"
-a_iran_ebb_soon0,Vai secar! Dez segundos pra maré descer!,O mar tá puxando! Dez segundos! Leva pra águas profundas!
+a_iran_flood_soon0,Vem água! A maré sobe em dez segundos!,"Água, amigo! Dez segundos! Leva todo mundo pro terreno alto!"
+a_iran_ebb_soon0,Vai secar! Dez segundos pra maré descer!,O mar tá puxando! Dez segundos! Rema pra águas profundas!
 a_iran_flood0,Maré alta.,A maré subiu. As pedras foram dormir.
 a_iran_ebb0,Maré baixa.,A maré baixou. Escuta só os caranguejos.
 a_iran_tide_risk0,Veículos em perigo. Recuem!,A água já tá nas rodas! Puxa! Puxa pro alto!
-a_iran_ship_risk0,Navios em perigo. Recuem!,Os navios tão raspando no fundo! Pro mar aberto! Vai!
+a_iran_ship_risk0,Navios em perigo. Recuem!,Os navios tão raspando o fundo! Vira pro mar aberto!
 a_iran_ship_aground0,Navio encalhado!,A hélice tá girando à toa. O navio encalhou.
 a_iran_tank_drowned0,O mar levou um veículo.,Um veículo foi pro fundo. E o mar já ficou liso.
 a_iran_sea_stopped0,Prédio alagado.,Um prédio alagou. Tem peixe olhando pela janela.
@@ -487,7 +487,7 @@ a_iran_vent_taken1,O gêiser é nosso.,"Pescamos um gêiser. E dos grandes, amig
 a_iran_vent_lost0,Perdemos um gêiser!,O gêiser agora é deles. Ficou tudo quieto.
 a_iran_vent_lost1,Tomaram nosso gêiser!,Eles levaram um gêiser. Deixa. A noite é longa.
 a_iran_vent_threat0,Inimigo no gêiser!,Tem uma luz no gêiser! Não é nossa! Vai!
-a_iran_attacked0,Unidade sob ataque.,Olha o clarão lá fora! A unidade tá em apuros!
+a_iran_attacked0,Unidade sob ataque.,Olha o clarão lá fora! A unidade tá pedindo socorro!
 a_iran_base_attacked0,Estão atacando nossa base!,Bateram na base! Os lampiões tão balançando!
 a_iran_hq_danger0,QG em perigo!,"Tá partindo o QG! Acode, gente! Vai!"
 a_iran_building_lost0,Prédio destruído.,É menos uma luz na praia. Caiu um prédio.
@@ -499,7 +499,7 @@ a_iran_air_raid0,Ataque aéreo!,Avião inimigo! Tão tapando as estrelas! Olha!
 a_iran_submarine0,Submarino inimigo!,Submarino. Lá embaixo. Dá pra ouvir ele respirar.
 a_iran_bridge_down0,A ponte caiu.,Eu ouvi a ponte cair dentro d'água.
 a_iran_capturing0,Estão tomando nosso prédio!,Tem vulto no nosso prédio! Vão ficar com ele!
-a_iran_captured0,Prédio capturado.,Acendi as janelas. O prédio é da gente.
+a_iran_captured0,Prédio capturado.,Acendi as janelas. O prédio agora é da gente.
 a_iran_hacked0,Hackearam nosso prédio!,Um prédio apagou sozinho. E nem tem vento.
 a_iran_ready0,Prédio pronto.,O prédio tá pronto. A noite é longa.
 a_iran_special_ready0,Unidade especial pronta.,A unidade especial chegou. Passei a noite esperando.
@@ -611,7 +611,7 @@ v_engineer_move1,Adivinha quem carrega o peso.,Ô bolsa pesada!
 v_engineer_move2,"Já vai, já vai.",Não mexe! Tô chegando!
 v_engineer_move3,Ninguém pisa no fio!,Olha o martelo!
 v_engineer_move4,"Se for atirar, atira pra lá.","Tanto parafuso, e vai faltar um."
-v_engineer_attack1,Com licença! Chegou a nova dona!,Esse parafuso aí. Fora!
+v_engineer_attack1,Com licença! Chegou a nova dona!,Aquele parafuso ali. Tira!
 v_engineer_attack2,Deixa comigo. E sai de perto.,Quem fez essa gambiarra?
 v_engineer_attack3,Isso a gente resolve.,Essa parede tá torta. Eu arrumo.
 v_engineer_attack4,Me passa a chave grande.,Me dá a chave grande!
@@ -783,7 +783,7 @@ v_france_select0,"Às suas ordens, naturalmente.",Ah. Lembrou de mim.
 v_france_select1,Os franceses chegaram. Finalmente.,Acordei bem. Aproveite.
 v_france_select2,"Bom dia. As coordenadas, por favor.",Sim... peça com jeito.
 v_france_select3,Estávamos na sobremesa.,Ouvi. Estava fingindo que não.
-v_france_move0,Com prazer. E com estilo.,"Está bem, estou indo."
+v_france_move0,Com prazer. E com estilo.,"Ai, tá bom. Já vou."
 v_france_move1,Chegamos na hora que interessa.,Nem amassei a roupa.
 v_france_move2,Por aqui. Tentem acompanhar.,Chego cedo e entro atrasada.
 v_france_attack0,Com os nossos cumprimentos!,Posso? Obrigada.
@@ -848,7 +848,7 @@ v_china_move2,Pra uma posição melhor.,Reservei o lugar semana passada.
 v_china_attack0,Isso foi decidido ontem.,E... xeque-mate.
 v_china_attack1,Agora. E uma vez só.,Já terminou? Que pena.
 v_china_attack2,Como diz o plano. Fogo!,Havia jogada melhor. Ontem.
-v_china_retreat0,Um passo atrás também é um passo.,Isso também planejei.
+v_china_retreat0,Um passo atrás também é um passo.,Até isso eu planejei.
 v_china_retreat1,Voltamos numa hora melhor.,Um passo atrás. Já vai entender.
 v_egypt_select0,Isso a gente já fez antes.,Olha só quem apareceu!
 v_egypt_select1,Sete mil anos de prática.,Pra você? Tudo!
@@ -895,7 +895,7 @@ e_france_victory0,O último tiro não era necessário. Guardei de lembrança.,"G
 e_germany_greeting0,Brinkwerth. Meus tanques estão prontos. E os seus?,"Brinkwerth. Bom dia, Comandante. Começamos assim que você arrumar essas caixas."
 e_germany_defeat0,Você venceu corretamente. Eu conferi duas vezes.,"Conferi três vezes. Você ganhou. Infelizmente, está correto."
 e_germany_victory0,Terminado. Agora vamos arrumar a bagunça. Todos juntos.,"Eu ganhei. Aqui está uma vassoura, Comandante. Vamos limpar isto juntos."
-e_pakistan_greeting0,"Que bom que veio, Comandante. A viagem foi longa. Sente-se, por favor.","Entre, Comandante. Essa cadeira é a sua. Primeiro descanse, depois brigamos."
+e_pakistan_greeting0,"Que bom que veio, Comandante. A viagem foi longa. Sente-se, por favor.","Entre, Comandante. Essa cadeira é sua. Primeiro descanse, depois brigamos."
 e_pakistan_defeat0,"O dia é seu. Eu perderia pra você outra vez, com todo o prazer.","Você me venceu na minha própria casa. Então agora é verdade, Comandante: a casa é sua."
 e_pakistan_victory0,Acabou. O chá ainda está quente. Me acompanha?,"Me perdoe, Comandante. Parece que eu ganhei. Aceita um chá?"
 e_ukraine_greeting0,"Stepovenko na área! Já acordou? Que bom, senão não tem graça!",Comandante! Até que enfim! Dei duas voltas na baía te esperando! E lá vai mais uma!
@@ -921,7 +921,7 @@ m_nine1_go0,"Chegue lá em cima antes da água, Comandante.","Chegue lá em cima
 m_nine1_hello0,"Bom dia, vizinhos! O chá já está no fogo. O nosso.","Bom dia, vizinhos! O chá já tá pronto. O nosso."
 m_nine1_taken2,É seu! Agora não deixe molhar.,O Monte é seu! Agora não deixe molhar.
 m_nine1_counter11,Essa cadeira em que você sentou é minha.,Levanta daí! Essa cadeira tem dono!
-m_nine1_walls0,Bote seus soldados nas muralhas. Eles adoram uma muralha.,Ponha os soldados dentro da muralha. Soldado adora muralha.
+m_nine1_walls0,Bote seus soldados nas muralhas. Eles adoram uma muralha.,Ponha os soldados dentro das muralhas. Soldado adora muralha.
 m_nine1_great2,Chega de gentileza. Aí vão meus tanques bons.,Chega de gentileza! Lá vão os meus tanques bons!
 m_nine1_rises0,Pés molhados? Meus barcos adoram.,Molhou o pé? Meus barcos adoram.
 m_nine1_year3,Maré alta. O Monte é nosso! Alguém tira uma foto.,Maré alta! O Monte é nosso! Alguém tira uma foto!
@@ -970,7 +970,7 @@ m_nine4_early0,O turno do dia! Vêm do sul. Parecem bem animados.,O turno do dia
 m_nine4_manager1,"Oh. O gerente do dia. Finjam que estão ocupados, por favor.","Ih. O gerente do dia. Finjam que estão trabalhando, por favor."
 m_nine4_rockets1,"Que gerente grande. Vou mandar meus melhores foguetes, Comandante.","Mas que gerentão! Vou mandar meus melhores foguetes, Comandante."
 m_nine4_ends2,Seu turno terminou. A porta se abre para os dois comandantes.,O turno de vocês terminou. A porta se abre para os dois comandantes.
-m_nine4_small0,"Está limpa. E também bem apertada. Depressa, Comandante, por favor.","A camisa tá limpa. O submarino, apertado. Depressa, Comandante, por favor."
+m_nine4_small0,"Está limpa. E também bem apertada. Depressa, Comandante, por favor.","A camisa tá limpa. O submarino, apertado. Anda logo, Comandante, por favor."
 m_nine4_no0,"Não, não. Você primeiro.","Não, não. Primeiro você."
 m_nine5_briefing0,"Quero descansar. Meus quatro braços, não. Eles só acreditam em comandantes.","Eu quero descansar. Meus quatro braços, não. Eles só acreditam em comandantes."
 m_nine5_briefing1,Então vamos até cada braço e dizemos em voz alta. Nós dois.,Então a gente vai de braço em braço e diz isso em voz alta. Nós dois.
@@ -1121,7 +1121,7 @@ m_xi4_taken6,Quanta caixa! Procurem uma grande demais!,Quanta caixa! Procura a m
 m_xi4_box-one0,"Quatrocentos sapatos, todos do pé esquerdo. Alguém está muito triste.","Quatrocentos sapatos, todos do pé esquerdo. Alguém tá muito triste."
 m_xi4_opened1,"Aqui! Estação Onze. Endereço: vazio. E embaixo, bem pequeno: para quem chegar em casa por último.","Achei! Estação Onze. Endereço: em branco. E embaixo, bem pequeno: para quem chegar em casa por último."
 m_xi4_hers5,Carreguem a caixa. Minha gente está com os canhões. Passou o dia todo debaixo deles.,Carreguem a caixa. Os canhões já são nossos. Meu pessoal passou o dia todo debaixo deles.
-m_xi4_ours-too0,Uma tempestade. Agora os nossos canhões também estão cegos. É justo.,Uma tempestade. Agora os canhões cegos são os nossos. É justo.
+m_xi4_ours-too0,Uma tempestade. Agora os nossos canhões também estão cegos. É justo.,Uma tempestade. Agora os cegos são os nossos canhões. É justo.
 m_xi4_home-again2,Então era pra você. O tempo todo.,Então o farol era pra você. O tempo todo.
 m_xi5_briefing0,"A Onze está no meu porto. Três horas, e ela não foi embora!","A Onze tá no meu porto. Faz três horas, e ela não foi embora!"
 m_xi5_briefing1,Nove dos meus barcos estão no mar. Está escuro. Não me preocupo.,Nove dos meus barcos estão no mar. Está escuro. Eu não estou preocupada.
