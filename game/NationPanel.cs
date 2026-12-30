@@ -34,7 +34,8 @@ public sealed partial class NationPanel(Hud hud) : HudPart(hud)
 
         void Flag(Nation nation, int team)
         {
-            var box = new Rect2(map.Position.X + 72 + team * 44, map.Position.Y - MatchControls.High + 9, 36, 24);
+            int place = Language.Rtl && !Sides.Many ? 1 - team : team; // the own flag stands where reading begins
+            var box = new Rect2(map.Position.X + 72 + place * 44, map.Position.Y - MatchControls.High + 9, 36, 24);
             DrawRect(box.Grow(2), Sides.Colour(team == 0 ? Sides.Own : 1 - Sides.Own).Darkened(0.45f));
             // Everybody of that side, the player himself first: two beside each other, up to four in two rows.
             Nation[] all = Sides.Many ? [nation] : [nation, .. Sides.NationsOf(team == 0 ? Sides.Own : 1 - Sides.Own).Where(n => n != nation).Take(3)];
