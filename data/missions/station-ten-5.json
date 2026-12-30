@@ -19,7 +19,7 @@
   ],
   "places": {
     "camp": [212, 322, 28], "lever": [322, 258, 20], "square": [323, 262, 45], "yard": [345, 280, 20], "gate": [321, 318, 16],
-    "east": [492, 300, 26], "sand": [420, 300, 25], "south-east": [470, 395, 22],
+    "east": [492, 300, 26], "sand": [425, 305, 40], "south-east": [470, 395, 22],
     "north-west": [262, 40, 22], "north-east": [440, 30, 22], "west-sea": [60, 90, 25], "office": [560, 300, 25]
   },
   "things": [
@@ -71,11 +71,11 @@
     {"id": "staff", "when": [{"after": "inspector", "seconds": 25}], "every": [55, 48, 48, 46], "times": 4, "until": "watch", "do": [
       {"send": {"type": "coil-crawler", "player": 5, "count": 1, "at": "east", "order": "Attack", "to": "gate"}},
       {"send": {"type": "grenadiers", "player": 5, "count": [1, 1, 2, 2], "at": "south-east", "order": "Attack", "to": "gate"}}]},
-    {"id": "all-come", "when": [{"after": "low", "seconds": 214}, {"not": "alone"}], "do": [
-      {"send": {"type": "bulwark", "player": 5, "count": [4, 5, 6, 7], "at": "east", "order": "Attack", "to": "gate", "bold": true}},
-      {"send": {"type": "halberd", "player": 6, "count": [3, 4, 5, 6], "at": "south-east", "order": "Attack", "to": "gate", "bold": true}},
+    {"id": "all-come", "when": [{"after": "low", "seconds": 211}, {"not": "alone"}], "do": [
+      {"send": {"type": "bulwark", "player": 5, "count": [6, 8, 9, 10], "at": "east", "order": "Attack", "to": "gate", "bold": true}},
+      {"send": {"type": "halberd", "player": 6, "count": [4, 5, 6, 7], "at": "south-east", "order": "Attack", "to": "gate", "bold": true}},
       {"send": {"type": "conscripts", "player": 5, "count": [3, 4, 5, 6], "at": "south-east", "order": "Attack", "to": "gate", "bold": true}}]},
-    {"id": "alone", "when": [{"after": "inspector"}, {"tide": "Rising"}], "do": [{"done": "again"}, {"say": "ten", "text": "Let go of the lever! I know it again! I can do it alone!", "mood": "suddenly sure, and it is true"}]},
+    {"id": "alone", "when": [{"after": "inspector"}, {"tide": "Rising"}], "do": [{"done": "again"}, {"say": "ten", "text": "Let go of the lever! I know it again! I can do it alone!", "mood": "suddenly sure, and it is true"}, {"look": "sand", "seconds": 60}]},
     {"id": "let", "when": [{"after": "alone", "seconds": 7}], "do": [{"goal": "trust"}, {"say": "russia", "text": "Let it go, Commander.", "mood": "quiet, he means more than the lever"}]},
 
     {"id": "watch", "when": [{"after": "alone"}, {"tide": "Flood"}], "do": [{"done": "trust"}, {"peace": true}, {"say": "germany", "text": "High water. To the second.", "mood": "shuts his watch very slowly"}]},
