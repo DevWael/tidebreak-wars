@@ -63,6 +63,8 @@ public partial class SelfTest
         CommanderCard card = main.Hud.Part<CommanderCard>();
         await Until(() => goals.Panel != null, 60);
         Check("the goal stands at the upper left in a few words", goals.Said == "Take the Mount" && goals.Panel is { Position: { X: < 60, Y: < 60 } }, goals.Said);
+        TideClock sea = main.Hud.Part<TideClock>(); // the mission begins in the middle of a tide
+        Check("the marker of the sea stands in the phase that is written above it", battle.Tides.From > 0 && Tide.Phase((int)(sea.At * Tide.Cycle)) == battle.Tides.Phase(battle.Now.Tick) && Math.Abs(sea.At * Tide.Cycle - battle.Tides.At(battle.Now.Tick)) < 40, $"{sea.At * Tide.Cycle:F0} {battle.Tides.At(battle.Now.Tick)}");
         Check("without a base there is no build menu", battle.Baseless && battle.Base == null);
         Check("the news stand below the goal", main.Hud.LeftBottom >= goals.Bottom && goals.Bottom > 40);
         battle.SkipTo(6 * Tide.TicksPerSecond);

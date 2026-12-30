@@ -1469,6 +1469,7 @@
   },
   "HOW TO PLAY": "玩法说明",
   "No matches yet": "还没有对局",
+  "No matches yet#replays": "还没有对局",
   "{0} won, {1} lost": "{0}胜{1}负",
   "{0} medals": {
    "other": "{0}枚勋章"
@@ -1561,6 +1562,8 @@
   "Four teams of 2": "两人一队，共四队",
   "Your country": "你的国家",
   "Random": "随机",
+  "Random#place": "随机",
+  "{0}#level": "{0}",
   "Closed": "关闭",
   "{0} starts very near to you": "{0}的起点离你很近",
   "{0} start very near to you": "{0}的起点离你很近",
@@ -1631,6 +1634,7 @@
   "-{0}% distance to find them": "发现距离-{0}%",
   "-{0}% when the target has no light": "目标无照明时-{0}%",
   "Back to normal": "恢复默认",
+  "Back to normal#camera": "恢复默认",
   "Fewer orders": "收起命令",
   "All orders": "全部命令"
  },
@@ -2514,7 +2518,6 @@
   "CHOOSE": "选择",
   "You earn them in battle. Next choice at {0}.": "在战斗中获得。下次选择：{0}。",
   "You earn them in battle.": "在战斗中获得。",
-  "Does": "效果",
   "Against it": "应对",
   "Lost most to": "造成最大损失",
   "Answer": "应对",
@@ -3466,7 +3469,7 @@
   "Restart mission": "重新开始任务",
   "Next mission": "下一个任务",
   "Try again": "再试一次",
-  "About {0} minutes": "约{0}分钟",
+  "About {0} minutes": {"other": "约{0}分钟"},
   "All your units are lost.": "你的部队全军覆没。",
   "Your base is lost.": "你的基地失守了。",
   "Station Nine": "九号站",

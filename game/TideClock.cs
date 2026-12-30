@@ -239,13 +239,17 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     /// <summary>The sea is held, and all wait until its time has run out. Two bars would be taken for the key that stops the match.</summary>
     private const string Stands = "wait"; // no text
 
+    /// <summary>Where the marker stands on the curve, from 0 to 1, for the self-test: always inside the phase that is written above it.</summary>
+    public float At { get; private set; }
+
     /// <summary>The height of the water through the whole tide, and where it is now.</summary>
     /// <param name="held">How much of a hold is left, from 1 to 0: then a ring around the marker runs out.</param>
     private void PaintCurve(Snapshot now, Rect2 box, TidePhase phase, Color mark, float held = 0)
     {
         SeaClock sea = Battle.Tides;
         var bar = new Rect2(box.Position.X + 18, box.Position.Y + 45, 524, 44);
-        float at = (now.Tick - sea.HeldUntil(now.Tick)) % sea.Cycle / (float)sea.Cycle;
+        float at = sea.At(now.Tick) / (float)Tide.Cycle; // many missions begin in the middle of a tide
+        At = at;
         // The height of the water: flat, up, flat, down.
         float X(int tick) => bar.Position.X + bar.Size.X * tick / Tide.Cycle;
         float low = bar.End.Y - 6, high = bar.Position.Y + 8;

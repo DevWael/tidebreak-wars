@@ -130,7 +130,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         _foot.OnlyBack();
         if (tab == Tab.Language) return;
-        _foot.Small(tab switch { Tab.Graphics => T("Reset graphics"), Tab.Video => T("Reset video"), Tab.Sound => T("Reset sound"), Tab.Gameplay => T("Reset gameplay"), Tab.View => T("Back to normal"), _ => T("Reset controls") }, "again", Reset);
+        _foot.Small(tab switch { Tab.Graphics => T("Reset graphics"), Tab.Video => T("Reset video"), Tab.Sound => T("Reset sound"), Tab.Gameplay => T("Reset gameplay"), Tab.View => T("Back to normal", "camera"), _ => T("Reset controls") }, "again", Reset);
         // Where nothing stands beside the lines, what there is to say about the one under the mouse stands here.
         if (tab is Tab.Gameplay or Tab.View or Tab.Controls) (_note = RecordScreen.Cut(Menu.Words(_foot.Keys, "", Kit.Text, Kit.Quiet))).HorizontalAlignment = HorizontalAlignment.Right;
         if (tab != Tab.Graphics || overBattle) return; // measuring would end the match
