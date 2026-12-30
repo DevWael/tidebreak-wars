@@ -10,6 +10,7 @@ public partial class Battle
     private const int MostGuns = 16;                // so many ships draw their reach; more of them lie side by side anyway
     private readonly List<(Vector2 Place, float Now, float High)> _guns = [];
     private bool? _wasHigh;                         // null before the first picture: a loaded match has no turn of the sea behind it
+    private const int MostStrokes = 900;
     private const float Moment = 4;                 // s
     private float _moment;
     private float _swell = 1;                       // from 0 to 1 while the reach grows at the turn of the sea
@@ -29,11 +30,11 @@ public partial class Battle
         {
             // The moment itself: one line grows around all own warships, as far as they reach from now on, and fades.
             _moment -= delta;
-            _guns.Clear();
+            _guns.Clear(); _hits.Clear();
             for (int i = 0; i < Now.Count && _guns.Count < MostGuns; i++) if (IsGunship(i) && Now.Player[i] == Player && !Selected.Contains(i)) Aboard(i);
             ReachLine(level, 1 - (1 - _swell) * (1 - _swell), HighColour with { A = HighColour.A * Math.Clamp(_moment / 1.5f, 0, 1) }, 2.2f, 0.5f);
         }
-        _guns.Clear();
+        _guns.Clear(); _hits.Clear();
         foreach (int i in Selected)
         {
             if (_guns.Count == MostGuns) break;
@@ -42,24 +43,31 @@ public partial class Battle
         }
         DrawReach(level, high, foe: false);
         // An enemy ship under the mouse: what of the own base it reaches.
-        _guns.Clear();
+        _guns.Clear(); _hits.Clear();
         if (HoverUnit >= 0 && HoverUnit < Now.Count && IsGunship(HoverUnit) && Now.Team[HoverUnit] != Side) Aboard(HoverUnit);
         DrawReach(level, high, foe: true);
     }
 
-    private void Aboard(int i) => _guns.Add((new Vector2(Now.Place[i].X, Now.Place[i].Z), Match.World.RangeOf(Now.Player[i], Now.Type[i]) / 1000f, Match.World.RangeAtHighWater(Now.Player[i], Now.Type[i]) / 1000f));
+    private readonly List<int> _hits = [];          // the types of those ships
+
+    private void Aboard(int i)
+    {
+        if (!_hits.Contains(Now.Type[i])) _hits.Add(Now.Type[i]);
+        _guns.Add((new Vector2(Now.Place[i].X, Now.Place[i].Z), Match.World.RangeOf(Now.Player[i], Now.Type[i]) / 1000f, Match.World.RangeAtHighWater(Now.Player[i], Now.Type[i]) / 1000f));
+    }
 
     private void DrawReach(float level, bool high, bool foe)
     {
         if (_guns.Count == 0) return;
         float grown = high ? 1 - (1 - _swell) * (1 - _swell) : 0;
         ReachLine(level, grown, foe ? HitColour with { A = 0.6f } : high ? HighColour : ReachColour, 2.2f, 0.34f);
+        if (high && !Tides.Still) ReachLine(level, 0, ReachColour with { A = 0.22f }, 5.5f, 0.3f); // what it was before
         if (!high && !Tides.Still) ReachLine(level, 1, foe ? HitColour with { A = 0.6f } : HighColour, 5.5f, 0.5f);
         // What the guns can hit when the sea is high: buildings that one sees or remembers.
         if (Tides.Still && !high) return;
         for (int i = 0; i < Now.Count; i++)
         {
-            if (!Now.Alive[i] || Now.Kind[i] != Mover.Fixed || Now.Team[i] == Side != foe || TypeAt(i).IsOfPlace) continue;
+            if (!Now.Alive[i] && !Now.Remembered[i] || Now.Kind[i] != Mover.Fixed || !_hits.Exists(gun => Match.World.Types.GunFor(gun, Now.Type[i]) != null) || Now.Team[i] == Side != foe || TypeAt(i).IsOfPlace) continue;
             var place = new Vector2(Now.Place[i].X, Now.Place[i].Z);
             if (!_guns.Exists(g => g.Place.DistanceTo(place) <= g.High)) continue;
             bool now = _guns.Exists(g => g.Place.DistanceTo(place) <= Mathf.Lerp(g.Now, g.High, grown));
@@ -70,6 +78,8 @@ public partial class Battle
     /// <summary>One line of short strokes around all circles together: what lies inside of another one is left out.</summary>
     private void ReachLine(float level, float grown, Color colour, float step, float size)
     {
+        // Never more than some hundred strokes, however many ships there are.
+        step = Math.Max(step, _guns.Sum(g => g.High) * Mathf.Tau / MostStrokes);
         foreach ((Vector2 middle, float low, float top) in _guns)
         {
             float reach = Mathf.Lerp(low, top, grown);

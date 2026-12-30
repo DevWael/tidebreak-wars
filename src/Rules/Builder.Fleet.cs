@@ -101,7 +101,9 @@ public sealed partial class Builder
         _sailAt = tick + 4 * Second;
         int[] guns = [.. fleet.Where(i => HitsGround(_world.TypeOf(i)) && (_role[i] == Post.Sailor || _world.Health[i] > _world.TypeOf(i).Health * 60))], away = [.. guns.Where(i => _role[i] == Post.Sailor)], ready = [.. guns.Where(i => _role[i] == Post.Army && _world.Order[i] != OrderKind.Attack && (Drifts || !IsLate(i)))];
         if (guns.Length == 0) return;
+        _comes = HighWaterWithin(90 * Second); // who is there a little early waits for it
         if (away.Length > 0) Steer(away);
+        _comes = HighWaterWithin(LongestWait); // who sails now thinks of what he reaches then
         if (ready.Length > 0)
         {
             if (_waitsSince < 0) _waitsSince = tick;
@@ -110,7 +112,7 @@ public sealed partial class Builder
             if (target >= 0) danger = InCover(danger, target, ready);
             bool enough = !GuardsWithGifts && SailsAlone(size, danger) || size >= 4 && size * 10 >= danger * (_level >= BotLevel.Hard ? 13 : 11) || size >= 3 && tick - _waitsSince > OutAtSea && size * 10 >= danger * 8 || away.Length > 0 && size >= 2 && all * 10 >= danger * 13;
             // A voyage of many minutes is nothing for one ship after the other.
-            if (enough && !Drifts && target >= 0 && Far(Map.Harbour(_start), target) > FarOut * FarOut && size < Squadron && tick - _waitsSince < OutAtSea) enough = false;
+            if (enough && !Drifts && target >= 0 && Far(_world.CellOf(ready[0]), target) > FarOut * FarOut && size < Squadron && tick - _waitsSince < OutAtSea) enough = false;
             if (target >= 0 && enough && !WaitsForHighWater(ready, target))
             {
                 foreach (int i in ready) if (StationFor(i, target) >= 0) _role[i] = Post.Sailor;
@@ -118,7 +120,15 @@ public sealed partial class Builder
                 _attacks++;
                 Lead(ready, target);
             }
+            else if (!Drifts)
+            {
+                // Who was left alone far out does not lie there for ever.
+                int[] lost = [.. ready.Where(i => _world.Order[i] == OrderKind.None && _world.Aim[i] < 0 && tick - _sentAt[i] > Minute && Far(_world.CellOf(i), Map.Harbour(_start)) > FarOut * FarOut)];
+                foreach (int i in lost) _sentAt[i] = tick;
+                if (lost.Length > 0) Give(OrderKind.Move, Map.Harbour(_start), lost, cautious: true);
+            }
         }
+        _comes = false;
         // Who protects stays with those that shoot, those out there first.
         int[] others = [.. fleet.Where(i => !HitsGround(_world.TypeOf(i)) && _world.Health[i] > _world.TypeOf(i).Health * 40)];
         int[] led = away.Length > 0 ? away : guns;
@@ -173,16 +183,19 @@ public sealed partial class Builder
     /// <summary>A fleet that would come a little before high water sets off later and comes with it: then its guns reach further. Nobody waits for it for long.</summary>
     private bool WaitsForHighWater(int[] ready, int target)
     {
-        if (Map.Clock.Still || _world.IsHighWater || Tideless?.Invoke(_match, _player) == true) return false;
+        if (!_comes) return false;
         int slowest = ready.Min(i => _world.SpeedOf(i)), way = Numbers.Sqrt(Far(_world.CellOf(ready[0]), target)) * 4 / 3 / Math.Max(1, slowest); // ticks: the lanes are not straight
         int early = Map.Clock.TicksUntil(TidePhase.Flood, _world.Tick) - way;
-        return early > 0 && early < LongestWait;
+        return early > 0;
     }
 
     private const int LongestWait = 4 * Minute;
+    private bool _comes;                            // while it plans for the high water that is coming, and never between two ticks
+
+    private bool HighWaterWithin(int ticks) => !Map.Clock.Still && !_world.IsHighWater && Tideless?.Invoke(_match, _player) != true && Map.Clock.TicksUntil(TidePhase.Flood, _world.Tick) < ticks;
 
     /// <summary>High water that lasts long enough to go somewhere for it. Then guns at sea reach further, and ships get over the flats.</summary>
-    private bool SeaIsHigh => _world.IsHighWater && (Map.Clock.Still || Map.Clock.TicksToNextPhase(_world.Tick) > 75 * Second);
+    private bool SeaIsHigh => _comes || _world.IsHighWater && (Map.Clock.Still || Map.Clock.TicksToNextPhase(_world.Tick) > 75 * Second);
 
     private int Lifted(int range) => _world.AtHighWater(_player, range);
 
@@ -250,7 +263,7 @@ public sealed partial class Builder
                 if (far > cells * cells || !OnMap(x + dx * turned, y + dy * turned)) continue;
                 int cell = (y + dy * turned) * Map.Width + x + dx * turned;
                 bool always = basin > 0 && _match.Basins[cell] == basin && _match.IsRoomy(cell);
-                if (!always && !(flood && Map.Region(Mover.Ship, cell) == region && !Map.IsClosed(Mover.Ship, cell, _world.Tick)) || !Map.CanPark(Mover.Ship, cell)) continue;
+                if (!always && !(flood && Map.Region(Mover.Ship, cell) == region && !Map.IsClosed(Mover.Ship, cell, _comes ? _world.Tick + Map.Clock.TicksUntil(TidePhase.Flood, _world.Tick) : _world.Tick)) || !Map.CanPark(Mover.Ship, cell)) continue;
                 long value = Numbers.Sqrt(far) * 4L - Numbers.Sqrt(Far(cell, harbour)) / Map.CellSize + (always ? 40 : 0);
                 if (value > most) (most, best) = (value, cell);
             }
