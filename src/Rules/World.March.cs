@@ -8,10 +8,9 @@ public sealed partial class World
     private const int MarchEvery = 10;              // ticks between looks at a group
     private const int Company = 70;                 // stops of a way, some 170 m: who is further away than this is not waited for
     private const int Ease = 3;                     // stops ahead of his place in the group that nobody minds
-    internal static readonly int[] Try = [.. (Environment.GetEnvironmentVariable("TRY") ?? "160,60").Split(',').Select(int.Parse)];
-    private static readonly int LastPart = Try[0];               // stops before the end, some 400 m: here the group closes up, so that it meets the enemy together
+    private const int LastPart = 160;               // stops before the end, some 400 m: here the group closes up, so that it meets the enemy together
     private const int LateOnes = 140;               // stops: so far behind him are those for whom the first ones slow down there
-    private static readonly int Slowest = Try[1];                 // percent of the speed of the slowest one, for whoever is far ahead there. Nobody ever stands
+    private const int Slowest = 60;                 // percent of the speed of the slowest one, for whoever is far ahead there. Nobody ever stands
     private const long LongWay = 450_000;            // mm in a straight line: on a shorter way everybody goes at once and as quickly as before, or an order near by would feel like tanks that do not obey
     private const int AtTheGoal = 8;                // stops before the end nobody slows down any more
 
