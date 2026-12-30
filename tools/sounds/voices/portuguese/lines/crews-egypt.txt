@@ -1,0 +1,12 @@
+v_egypt_select0 | apareceu | [swings wide open into apareceu] Olha só quem apareceu! | -
+v_egypt_select1 | Tudo | [soft, small, rising] Pra você? [gives the shop away, rolling] Tudo! | -
+v_egypt_select2 | coração | [sung, long golden coração] Ai, meu coração... [suddenly spoken, half a tone up] oi? | -
+v_egypt_select3 | elogio | [caught, smoothing it over fast] A gente tava falando de você. [adds the sugar, sing-song on elogio] Só elogio! | -
+v_egypt_move0 | menos | [pulls on the beat, opens on menos] Canta que pesa menos! | -
+v_egypt_move1 | músicas | [hums it, músicas held long, rocks down] Fica a duas músicas daqui. | -
+v_egypt_move2 | tio | [hooting merrily, swings up on tio] Dá licença aí, tio! | -
+v_egypt_attack0 | fresquinho | [market cry, fresquinho long and sung] Olha o peixe fresquinho! | Peixe fresco, minha gente!
+v_egypt_attack1 | conta | [generous roar, lands on conta] Essa é por minha conta! | Deixa que eu pago! | speed=quick
+v_egypt_attack2 | brinde | [wraps it up, businesslike tune] Um pra você... [cannot resist, tosses brinde higher] e outro de brinde! | Um pra você... e outro de presente!
+v_egypt_retreat0 | melancia | [breathless with fun, high on melancia] Pega a melancia e corre! | Primeiro a melancia! Vamos!
+v_egypt_retreat1 | esfriando | [calls the children in, coaxing] Pra casa! [grumbly-sweet, sung downhill to esfriando] O peixe tá esfriando! | Pra casa! A comida tá esfriando!

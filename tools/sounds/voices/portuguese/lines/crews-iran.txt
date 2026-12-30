@@ -1,0 +1,12 @@
+v_iran_select0 | passos | [velvet, close, passos hangs a little] Conheço seus passos. | -
+v_iran_select1 | escuta | [soft, escuta hangs like a lantern] A lua escuta. | -
+v_iran_select2 | começo | [poured like honey, longest on começo] Conta desde o começo. | -
+v_iran_select3 | mar | [far away, mar rising and falling] Eu estava ouvindo o mar. [returns, wide awake, clear] Pode falar. | -
+v_iran_move0 | guiar | [exhaled, guiar hangs long and light] Deixa o vento guiar. | -
+v_iran_move1 | acordou | [awed, skimming, soft weight on acordou] Nem uma onda acordou. | -
+v_iran_move2 | sapatos | [cradled, slow tide in it] O mar dormiu. [neat, quick, pinprick on sapatos] Tirem os sapatos. | -
+v_iran_attack0 | ferroadinha | [lazy and close, then sharp on ferroadinha] Uma ferroadinha! | Um zumbidinho!
+v_iran_attack1 | surpresa | [draws everything towards her, hushed] Shh... [flings the curtain wide open] surpresa! | Shh... agora!
+v_iran_attack2 | agora | [once-upon-a-time, floating] Era uma noite tranquila... [springs from the page, laughing on agora] até agora! | Era uma noite tranquila... surpresa!
+v_iran_retreat0 | história | [last breath out, história almost gone] Acabou a história. | Fechei o livro.
+v_iran_retreat1 | amanhã | [dangles it, softly out of reach] O resto... [sinks softly, vowels under a blanket] só amanhã. | O final... só amanhã.

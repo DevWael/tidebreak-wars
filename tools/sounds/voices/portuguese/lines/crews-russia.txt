@@ -1,0 +1,12 @@
+v_russia_select0 | foi | [two flat steps, foi without any question] Sim. Que foi. | -
+v_russia_select1 | pena | [short puff of cold air] Presente. [one step lower, flat on pena] Que pena. | - | speed=normal
+v_russia_select2 | Resume | [snips the thread, stone-faced, short] Resume. | -
+v_russia_select3 | bom | [remembers, softer than usual] Aqui tinha silêncio. [cool, closes low on bom] Era bom. | -
+v_russia_move0 | corro | [one flat step] Vou. [lower, final, no push on corro] E não corro. | -
+v_russia_move1 | pergunta | [short, closed off on pergunta] Não pergunta. | -
+v_russia_move2 | Ótimo | [surveys it, toneless and level] Estrada longa. [one second warmer, higher] Ótimo. [flat again, lower] Ninguém fala. | -
+v_russia_attack0 | hora | [dark pressure, rises slowly to hora] Tá na hora. | Vamos.
+v_russia_attack1 | resolve | [picks it, cold weight on resolve] Um resolve. | Um é suficiente.
+v_russia_attack2 | silêncio | [disapproves, forward and hard] Barulho. [halts, settles silêncio in the cellar, low] Depois, silêncio. | Barulho. Depois, paz.
+v_russia_retreat0 | sempre | [breath out, a step lower on sempre] Voltei. Como sempre. | Em casa. Como sempre.
+v_russia_retreat1 | gente | [curt, one step down] Vamos embora. [mutters, nearly complains, weight on gente] Tem gente. | Vamos embora. Tem barulho.

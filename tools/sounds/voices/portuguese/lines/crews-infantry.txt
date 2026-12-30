@@ -1,0 +1,21 @@
+v_infantry_select0 | aqui | [pushes off hard, proud hoarse tail on aqui] Tá todo mundo aqui! | -
+v_infantry_select1 | dia | [rattles flat, one proud tap on dia] Bota no pé, ficha em dia. | -
+v_infantry_select2 | caminhada | [hoarse and eager, bounces up to caminhada] Pra onde é a caminhada? | -
+v_infantry_select3 | bota | [parade voice, chest like a barrel] Todos prontos! [suddenly small, lifts on bota] Cadê a minha bota? | -
+v_infantry_select4 | vai | [coiled low, springs on vai] É só falar que a gente vai! | -
+v_infantry_move0 | Esquerda | [marching beats, Esquerda hardest] Esquerda, direita! | -
+v_infantry_move1 | novo | [dry, level] A pé. [sags low, creaking on novo] De novo. | -
+v_infantry_move2 | comigo | [flung wide open, highest on comigo] Vem comigo, pessoal! | -
+v_infantry_move3 | Levanta | [hard clap on Levanta, rattles after] Levanta daí, gente boa! | -
+v_infantry_move4 | carimbo | [official monotone, one breath] É caminhada oficial. [softens, terribly pleased, warm on carimbo] Tem carimbo. | -
+v_infantry_attack0 | dentro | [kicks dentro wide open, loudest] Pra dentro! [gathers them up, hoarse with joy] Todo mundo! | Vamos entrando, pessoal!
+v_infantry_attack1 | ombro | [deep push, strains onward to the second ombro] Ombro com ombro, gente! | Força, minha gente! | speed=quick
+v_infantry_attack2 | pouco | [panting, short pushes, up to pouco] Vamos, falta pouco! | Só mais um pouquinho!
+v_infantry_attack3 | eles | [dictates flat, pencil speed] Anota aí: [pure innocence, leaps up on eles] foram eles que começaram! | Anota: eles começaram primeiro!
+v_infantry_attack4 | sexta | [fairground barker, reeling them in] Quem chegar primeiro [pulls out the prize, sexta ringing long] folga na sexta! | Quem chegar primeiro ganha bolo!
+v_infantry_ability0 | mim | [cuts through chatter, steady down on mim] Gente, olha pra mim! | Atenção aqui, gente!
+v_infantry_ability1 | carimbo | [clerk's flat drone, heavy on carimbo] Sem carimbo, não passa! | Sem ficha, ninguém entra!
+v_infantry_ability2 | outro | [bends close, rough and tender, warm on outro] Um cuida do outro, tá? | Fica todo mundo juntinho.
+v_infantry_retreat0 | trás | [barks it, worry roughens the long trás] Ninguém fica pra trás! | Vem todo mundo junto!
+v_infantry_retreat1 | braço | [quiet, breath spent, leans on braço] Dá o braço pra ele. | Ajuda ele aí, por favor.
+v_infantry_retreat2 | folga | [corrects them, jogging, words shaken] Não é fuga. [reads it out loudly, folga stamped flat] É folga assinada. | Não é fuga. É dia de folga.
