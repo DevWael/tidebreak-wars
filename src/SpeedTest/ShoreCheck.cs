@@ -11,7 +11,7 @@ internal static class ShoreCheck
 
     private static readonly bool Tells = Environment.GetEnvironmentVariable("SHORE_TELLS") != null;
 
-    private sealed record Result(int Left, int Over, int Alive, int Guns, int First);
+    private sealed record Result(int Left, int Over, int Alive, int Guns, int First, int Spread);
 
     public static int Run(string map, int tanks, int matches, string gun, int threads)
     {
@@ -21,7 +21,7 @@ internal static class ShoreCheck
             Parallel.For(0, matches * 2, new ParallelOptions { MaxDegreeOfParallelism = threads }, n => (n % 2 == 0 ? olds : news)[n / 2] = One(map, n / 2, tanks, gun, known, n % 2 == 1));
             int[] fine = [.. Enumerable.Range(0, matches).Where(n => olds[n] != null && news[n] != null)];
             foreach ((string name, Result?[] all) in new[] { ("at the water", olds), ("in shelter", news) })
-                Console.WriteLine($"{map}, {gun}{(known ? " known" : " not known")}, {name}: {fine.Length} places, of {fine.Length * tanks} tanks left when the way opens {fine.Sum(n => all[n]!.Left)}, at the goal four minutes later {fine.Sum(n => all[n]!.Over)}, alive then {fine.Sum(n => all[n]!.Alive)}; guns left {fine.Sum(n => all[n]!.Guns)} of {fine.Length * 3}; the first over after {(fine.Length == 0 ? 0 : fine.Average(n => all[n]!.First)):F0} s");
+                Console.WriteLine($"{map}, {gun}{(known ? " known" : " not known")}, {name}: {fine.Length} places, of {fine.Length * tanks} tanks left when the way opens {fine.Sum(n => all[n]!.Left)}, at the goal four minutes later {fine.Sum(n => all[n]!.Over)}, alive then {fine.Sum(n => all[n]!.Alive)}; guns left {fine.Sum(n => all[n]!.Guns)} of {fine.Length * 3}; the first over after {(fine.Length == 0 ? 0 : fine.Average(n => all[n]!.First)):F0} s; from one of ten to nine of ten at the goal {all.Where((a, n) => fine.Contains(n) && a!.Spread >= 0).Select(a => (double)a!.Spread).DefaultIfEmpty(-1).Average():F1} s");
             int better = fine.Count(n => news[n]!.Over > olds[n]!.Over), worse = fine.Count(n => news[n]!.Over < olds[n]!.Over);
             Console.WriteLine($"   more arrive in {better} places, fewer in {worse}: {string.Join(" ", fine.Select(n => $"{olds[n]!.Over}>{news[n]!.Over}"))}");
         }
@@ -36,6 +36,7 @@ internal static class ShoreCheck
         Map map = world.Map;
         if (Environment.GetEnvironmentVariable("SHORE_ONLY") is { } only && int.Parse(only, CultureInfo.InvariantCulture) != number) return null;
         if (!shelters) world.Wits[0] &= ~(Wit.Shelters | Wit.LeavesFire); else if (Environment.GetEnvironmentVariable("SHORE_STAYS") != null) world.Wits[0] &= ~Wit.LeavesFire;
+        if (Environment.GetEnvironmentVariable("SHORE_ALONE") != null) world.Wits[0] &= ~Wit.Closes; // the first ones do not slow down on the last part
         int home = map.Home(world.StartOf(0), Mover.Land), foe = map.Home(world.StartOf(1), Mover.Land), tank = match.Own(0, Role.Tank), house = world.Types.Find(gun);
         // Without power guns are silent.
         int plant = world.Types.Find("fusion-plant");
@@ -80,6 +81,7 @@ internal static class ShoreCheck
             match.Give(new Command(0, OrderKind.AttackMove, goal, -1, [.. army.Select(world.IdOf)], true));
             int left = -1, first = -1, begun = world.Tick;
             var over = new HashSet<int>();
+            var came = new Dictionary<int, int>(); // when each one was at the goal
             while (world.Tick < opens + 240 * Second)
             {
                 world.Health[watcher] = world.Types[world.Type[watcher]].Health * 100;
@@ -92,9 +94,11 @@ internal static class ShoreCheck
                 if (Tells && world.Tick == opens + 120 * Second)
                     foreach (int i in army.Where(i => world.Alive[i] && !over.Contains(i)).Take(8)) Console.WriteLine($"        {(shelters ? "new" : "old")} still here: {world.MindOf(i)}");
                 if (world.Tick == opens) left = army.Count(i => world.Alive[i]);
+                foreach (int i in army) if (world.Alive[i] && map.Between(world.CellOf(i), goal) < 60_000L * 60_000) came.TryAdd(i, world.Tick);
                 foreach (int i in army) if (world.Alive[i] && map.NeverCloses(Mover.Land, world.CellOf(i)) && map.Between(world.CellOf(i), beyond[0]) < map.Between(world.CellOf(i), gate) && over.Add(i) && first < 0) first = (world.Tick - begun) / Second;
             }
-            return new Result(left, army.Count(i => world.Alive[i] && map.Between(world.CellOf(i), goal) < 60_000L * 60_000), army.Count(i => world.Alive[i]), guns.Count(i => world.Alive[i]), first);
+            int[] times = [.. came.Values.Order()];
+            return new Result(left, army.Count(i => world.Alive[i] && map.Between(world.CellOf(i), goal) < 60_000L * 60_000), army.Count(i => world.Alive[i]), guns.Count(i => world.Alive[i]), first, times.Length < 5 ? -1 : (times[times.Length * 9 / 10] - times[times.Length / 10]) / Second);
         }
         return null;
     }
