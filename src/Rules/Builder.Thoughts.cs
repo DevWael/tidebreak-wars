@@ -19,7 +19,14 @@ internal enum Thought
     Hands = 32,
     /// <summary>On a large map its armies gather before they attack against a single enemy too, and it finishes what it has won: Builder.Press.cs.</summary>
     Gathers = 64,
-    All = -1,
+    All = 127,
+    // Trials: only the match tool gives them to anybody.
+    /// <summary>Who can hit aircraft comes to those who are under them and cannot.</summary>
+    Covers = 128,
+    /// <summary>And these come to meet him.</summary>
+    Meets = 256,
+    /// <summary>As Hands, with money that has an end, on a large map.</summary>
+    Places = 512,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.

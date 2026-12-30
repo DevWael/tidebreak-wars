@@ -63,6 +63,23 @@ public sealed class BaseView(Match match)
         return [.. all.Where(t => t.Upgrade == null || !done).Select(t => t.Index)];
     }
 
+    private const int Steady = 3 * Tide.TicksPerSecond;
+    private readonly Dictionary<(int Type, int Maker), int> _broke = []; // when a job had no money the last time
+
+    /// <summary>
+    /// While money is short one job gets it, coin by coin, and the others get what is left over now and then. The screen shows neither: the one
+    /// works, and says when it is paid for, and the others wait.
+    /// </summary>
+    private JobView InTurn(PlayerState player, Job job, JobView view)
+    {
+        if (job.State is not (JobState.NoMoney or JobState.Working)) return view;
+        int tick = match.World.Tick;
+        if (player.Turn == (job.Type, job.Maker) && player.Income > 0)
+            return view with { State = JobState.Working, TicksLeft = Math.Max(view.TicksLeft, (int)((match.PriceOf(Battle.Player, job.Type) - job.Paid) * 60L * Tide.TicksPerSecond / player.Income)) };
+        if (job.State == JobState.NoMoney) { _broke[(job.Type, job.Maker)] = tick; return view; }
+        return player.Turn != null && _broke.TryGetValue((job.Type, job.Maker), out int since) && tick - since is >= 0 and < Steady ? view with { State = JobState.NoMoney } : view;
+    }
+
     /// <summary>What a type of building makes in this match.</summary>
     public int[] Makes(UnitType type) => [.. match.Offers(Battle.Player, type.Index)];
 
@@ -89,7 +106,7 @@ public sealed class BaseView(Match match)
         World world = match.World;
         _jobs.Clear();
         for (int n = 0; n < player.Queue.Count; n++)
-            if (player.Queue[n] is var job) _jobs.Add(new JobView(job.Type, world.SlotOf(job.Maker), job.State, match.Progress(job) / 1000f, job.Ready ? 0 : match.TicksLeft(Battle.Player, n)));
+            if (player.Queue[n] is var job) _jobs.Add(InTurn(player, job, new JobView(job.Type, world.SlotOf(job.Maker), job.State, match.Progress(job) / 1000f, job.Ready ? 0 : match.TicksLeft(Battle.Player, n))));
         int buildings = 0;
         for (int i = 0; i < world.Count; i++)
         {
