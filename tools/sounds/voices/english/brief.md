@@ -12,7 +12,7 @@ python3 check.py list                       # all lines as a table: lines.csv
 python3 check.py show announcer-egypt 1     # the person, the card, and lines 1 to 50
 ```
 
-**Why this job exists.** The game has English voices already. They are clean, correct and dull: read, not lived. For another language the voices were made anew with directions like the ones below, and the owner confirmed that they have feeling now We measured the difference. It was not a bigger melody inside each line. **The people changed from line to line** (high, low, close, loud, slow, quick), and they spoke at the speed of real talk.
+**Why this job exists.** The game has English voices already. They are clean, correct and dull: read, not lived. For another language the voices were made anew with directions like the ones below, and the owner confirmed that they have feeling now. We measured the difference. It was not a bigger melody inside each line. **The people changed from line to line** (high, low, close, loud, slow, quick), and they spoke at the speed of real talk.
 
 > **RULE ONE. A line that is only read is a mistake,** also when every word is right. Play the moment. Rather a take that is a little rough and alive than one that is clean and flat.
 >
