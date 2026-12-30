@@ -5,7 +5,7 @@ a_north-korea_flood_soon0 | hauteurs | [bugle call, rising] L'eau avance ! [exac
 a_north-korea_ebb_soon0 | large | [top note, marching down] La mer bat en retraite ! [lower, hard on large] Navires, au large ! [lowest, snapped shut] Dix secondes ! | -
 a_north-korea_flood0 | ému | [reads the watch, neat and level] Marée haute. [approves, crisp] Ponctuelle. [voice softens, stumbles, small on ému] J'en suis... ému. | -
 a_north-korea_ebb0 | file | [lowers the flag, even] Marée basse. [parade order, secretly pleased lift on file] Véhicules, mettez-vous en file. | -
-a_north-korea_tide_risk0 | Montez | [stiff alarm, loud, one height] Véhicules dans l'eau ! [voice jumps a fence] Montez ! [pulled down flat, too fast] C'est un ordre ! | -
+a_north-korea_tide_risk0 | Remontez | [stiff alarm, loud, one height] Véhicules dans l'eau ! [voice jumps a fence] Remontez ! [pulled down flat, too fast] C'est un ordre ! | -
 a_north-korea_ship_risk0 | large | [quotes it, faster and faster] Un navire n'a rien à faire à terre ! [bare voice, peak on large] Au large ! | -
 a_north-korea_ship_aground0 | droit | [snaps upright, clear] Navire échoué ! [admiring, drifts upward on droit] Il se tient très droit. [catches himself, stern, pulled down low] C'est affreux. | -
 a_north-korea_tank_drowned0 | salué | [correct, but far too quiet] La mer a emporté un véhicule. [note bends on salué, stays bent] Il a... salué. | -
@@ -40,7 +40,7 @@ a_north-korea_bad_place0 | excellent | [short and flat, stamped down] Interdit i
 a_north-korea_job_cancelled0 | Officiellement | [one exact stroke, short clean end] Annulé. [stamps every syllable, tiny pleasure] Officiellement. | -
 a_north-korea_sold0 | casquette | [discreet, level, cut short] Bâtiment vendu. [conspiratorial, very quick, low on casquette] Le reçu est sous ma casquette. | -
 a_north-korea_repair_start0 | règle | [even march, no hurry] Les réparations ont débuté. [warmly exact, neat weight on règle] J'ai apporté ma règle. | -
-a_north-korea_enemy_power0 | interdite | [icy, stretched, highest on interdite] L'ennemi a construit une arme interdite ! [thin, a little too fast] Retirez-la ! | Ils ont construit une machine interdite ! Retirez-la !
+a_north-korea_enemy_power0 | règlement | [clipped report, breath too short] L'ennemi a construit une arme ! [outraged, voice cracks highest on règlement] C'est contre le règlement ! | Ils ont une machine géante ! C'est contre le règlement !
 a_north-korea_enemy_ready0 | mains | [too controlled, no vibration, level] Arme ennemie prête ! [insists higher, then control goes on mains] Ma voix est calme ! Mes mains... | Leur machine est prête ! Ma voix est calme ! Mes mains...
 a_north-korea_strike0 | rouge | [sharp, not yet full] Danger ! [the peak, hard on rouge] Quittez le cercle rouge ! [lower, form forgotten] Vite, vite ! | -
 a_north-korea_strike_stopped0 | respirer | [holds the last of his air] Leur frappe est arrêtée. [lets the air go, floats on respirer] Vous êtes autorisés à respirer. | -

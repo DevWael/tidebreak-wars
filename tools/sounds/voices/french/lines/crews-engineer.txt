@@ -18,4 +18,4 @@ v_engineer_ability1 | voilà | [coaxing, low and patient] Allez, petite vis... [
 v_engineer_ability2 | moi | [brisk bargain, all on one note] Si ça marche, [cheeky lift, lands on moi] c'était moi. | Si ça tourne, c'était moi.
 v_engineer_retreat0 | tournevis | [pulls back hard] Attendez ! [frantic, scrambles up to tournevis] Mon tournevis ! | Attendez ! Ma pince !
 v_engineer_retreat1 | outils | [heels dug in, broad and firm on outils] Les outils d'abord ! | La caisse d'abord !
-v_engineer_retreat2 | perceuse | [noble farewell, long and quivering] Laissez-moi, [suddenly practical, urgent, lands on perceuse] sauvez la perceuse ! | Tant pis pour moi, prenez la perceuse !
+v_engineer_retreat2 | perceuse | [one noble, trembling sigh] Laissez-moi, [suddenly practical, urgent, lands on perceuse] sauvez la perceuse ! | Tant pis pour moi, prenez la perceuse !

@@ -17,7 +17,7 @@ a_iran_vent_taken0 | bulles | [content, soft and even] Le geyser est à nous. [t
 a_iran_vent_taken1 | prise | [hauls it in, low] On tient le geyser. [chuckles low, warm on prise] Belle prise, mon ami. | -
 a_iran_vent_lost0 | pris | [listens first, dark and thin] Le geyser ne chante plus. [level, short, shut on pris] Ils nous l'ont pris. | -
 a_iran_vent_lost1 | longue | [dry, jaw set, flat] Ils ont pris un geyser. [slow promise, settles low on longue] La nuit est longue. | -
-a_iran_vent_threat0 | nôtre | [low and fast, tight] Une lampe au geyser ! [hard on nôtre, then one short push] Ce n'est pas la nôtre ! Allez ! | -
+a_iran_vent_threat0 | lampe | [low and fast, hard on lampe] Ce n'est pas notre lampe, au geyser ! [one short, sharp push] Allez ! | -
 a_iran_attacked0 | nôtres | [breaks off his story, short and awake] Des éclairs, là-bas ! [urgent, close, weight on nôtres] Ils attaquent les nôtres ! | Des éclairs, là-bas ! Les nôtres ont des ennuis !
 a_iran_base_attacked0 | base | [lands hard on base] Ça tape sur la base ! [short breath, voice swaying] Toutes les lampes se balancent ! | -
 a_iran_hq_danger0 | bras | [the velvet tears, loud and rough] Le QG craque de partout ! [a captain's call, highest on bras] Il me faut des bras ! [last air, short and low] Vite ! | -

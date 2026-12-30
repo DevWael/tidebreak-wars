@@ -21,7 +21,7 @@ m_xi1two_briefing2 | exprès | [slams like a gate, one short blow] Jamais ! [dea
 m_xi1two_mind0 | terre | [short and sharp] Des canons sur l'île ! [showing off, broad, terre loudly stretched] Mes bateaux roulent aussi sur terre. [lowers his voice too late] Les vôtres sont jaloux. | Des ennuis sur l'île ! Mes bateaux roulent aussi sur terre. Les vôtres sont jaloux.
 m_xi1two_shells1 | yeux | [one dry knock, then level] Commandant. Votre grand navire ne voit rien. [supplies the missing part, even, yeux raised] Hatem a des yeux. Demandez-lui. | -
 m_xi1two_under0 | sous l'eau | [alarmed, high and fast, sous l'eau sharp] Ils arrivent sous l'eau ! [first half high, second half low] Je surveille en haut, vous chassez en bas ! | -
-m_xi1two_ahead0 | devant | [worried, faster towards the trap] Onze va vers l'ouest, et là-bas, on l'attend. [crisp push on devant] Plongez devant. [melts, already trotting along] Moi, je marche avec elle ! | -
+m_xi1two_ahead0 | devant | [worried, faster towards the trap] Onze va vers l'ouest. Là-bas, on l'attend. [crisp push on devant] Plongez, passez devant. [melts, already trotting along] Moi, je marche avec elle ! | -
 m_xi1two_gate-late0 | plein | [whiny for a second] Onze attend. [louder, stretches plein] À l'ouest, c'est plein de bateaux ! | -
 m_xi1two_day-near0 | partie | [counts it out, breath flying] Le soleil se lève dans deux minutes ! [pleads, thinner, highest on partie] Il faut que Onze soit partie ! | -
 m_xi2_briefing0 | ami | [chatty, bouncing, like the latest news] Onze est assise dans le volcan. Ça brille, là-dedans. [pleased for both, ami long and bright] Elle croit que c'est un ami ! | -

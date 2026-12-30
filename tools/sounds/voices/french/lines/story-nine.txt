@@ -105,11 +105,11 @@ m_nine5_two3 | vue | [mayor's voice, round and official] Bras numéro deux, tu p
 m_nine5_two-says1 | pleure | [slips out unguarded, pleure soft and higher] Le bras numéro deux pleure... [clerk again, much too fast] Ce n'est que de l'huile. | -
 m_nine5_cake0 | gâteau | [smiling into the dark, slow on gâteau] Le dernier jour, il y a eu un gâteau. [softer, lets it trail off] Avec les deux drapeaux dessus. | -
 m_nine5_ate0 | notre drapeau | [booms like a judge, up on notre drapeau] Et notre drapeau, [quick, demands a name] qui l'a mangé ? | -
-m_nine5_ate20 | vous | [consults the file, neutral, flat] Les autres. [neat, no mercy, small drop on vous] Leur drapeau, c'était vous. | -
+m_nine5_ate20 | leur | [consults the file, neutral, flat] Les autres. [neat, no mercy, small drop on leur] Et vous, le leur. | -
 m_nine5_three3 | tout | [soft, tout stroked and long] Bras numéro trois, merci pour tout. [fades almost to breath] Bonne nuit. | -
 m_nine5_three-says1 | carte postale | [delighted, higher on carte postale] Le bras numéro trois envoie une carte postale. [confides it, warm and level] Il tient cela de vous. | -
 m_nine5_four2 | assez fait | [climbing the last step, puffed] Bras numéro quatre, mon ami. [short and warm, downwards] Assieds-toi. [without show, very low, settles on assez fait] Tu en as assez fait. | -
-m_nine5_four-says1 | moi | [counts them once more, hushed] Tous les bras dorment. [the echo comes back, moi very small] Il n'y a plus que moi. [steadies herself, clear and level] Je suis dans la forteresse. | -
+m_nine5_four-says1 | moi | [counts them once more, hushed] Tous les bras dorment. [the echo comes back, moi very small] Il n'y a plus que moi. [steadies herself, clear and level] Dans toute la forteresse. | -
 m_nine5_sorry2 | courant | [even, a little hurried, courant left open] Mes derniers gardes ne sont pas encore au courant. [a stop too long, politely low] Veuillez m'en excuser. | -
 m_nine5_witness3 | témoin | [reads it off, even] Deux commandants. [lingers, then témoin lifts, hoping] Le formulaire exige aussi un témoin. | -
 m_nine5_signed0 | début | [close and quiet, warm on début] Commandant, vous étiez là depuis le début. [softer still, a shy little rise] Veuillez signer ici. | -

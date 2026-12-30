@@ -10,7 +10,7 @@ a_russia_ship_risk0 | large | [warning rumble, flat] Les bateaux touchent presqu
 a_russia_ship_aground0 | Moi | [groans it, stops] Un bateau s'est échoué. [silent laugh, only air, leans on Moi] Moi, c'est tous les matins. | -
 a_russia_tank_drowned0 | rien | [heavy, low, sinks long] La mer a pris un véhicule. [barely there, rien left open] On n'entend plus rien. | -
 a_russia_sea_stopped0 | l'eau | [grumbles, settles back] Le bâtiment est inondé. [waves it off, short, low on l'eau] Ce n'est que de l'eau. [old habit, down in the chest] J'ai vu pire. | -
-a_russia_ice_risk0 | véhicules | [listens, hair-thin tone] La glace craque. [abrupt gravel, hard on véhicules, then lower] Enlevez ces véhicules. Tout de suite. | -
+a_russia_ice_risk0 | là | [listens, hair-thin tone] La glace craque. [abrupt gravel, hard on là] Sortez tous de là. [lower, almost breath] Tout de suite. | -
 a_russia_ice_ship_risk0 | bateaux | [stiff, vowels held short] La mer gèle. [stern, low, leans hard on bateaux] Faites sortir les bateaux. | -
 a_russia_ice_broken0 | jamais | [slow, sinks with it] Il y a un véhicule sous la glace. [dry advice, long on jamais] Ne vous y fiez jamais. | -
 a_russia_vent_taken0 | hiver | [contented hum at the bottom] Le geyser est à nous. [rounder, presses warmly on hiver] Gardez un sou pour l'hiver. | -
@@ -29,7 +29,7 @@ a_russia_air_lost0 | soir | [one long tired curve, soir sinks] Il y a un avion q
 a_russia_air_raid0 | là | [dark and clear, no lift] Des avions ennemis, juste au-dessus. [lower, close, one short push on là] Ne restez pas là. | Vous entendez, juste au-dessus ? Ne restez pas là.
 a_russia_submarine0 | Chut | [low, all gravel, leaning] Il y a un sous-marin, là-dessous. [long and soothing on Chut] Chut, mon petit. | -
 a_russia_bridge_down0 | moi | [unimpressed, one low bump] Le pont est tombé. [slow and winding, pleased on moi] Faites le grand tour, comme moi. | -
-a_russia_capturing0 | balai | [icy, low, unshaken] Ils s'installent chez nous. [low, sleeves up, bites balai] Passez-moi le balai. | -
+a_russia_capturing0 | balai | [icy, low, unshaken] On nous prend un bâtiment. [low, sleeves up, bites balai] Passez-moi le balai. | -
 a_russia_captured0 | aère | [grunts, satisfied, low] On l'a, ce bâtiment. [sniffs, then takes charge, long on aère] D'abord, on aère. | -
 a_russia_hacked0 | moi | [puzzled rumble, leaning back] Ils ont éteint un bâtiment. [grumbles, needles stop, rests on moi] Et je tricote comment, moi ? | - | moment=A stranger reached in by wire and one house went dark. You sit there with your needles in the air and are chiefly annoyed.
 a_russia_ready0 | prêt | [hummed over knitting, prêt a little rounder] C'est prêt, mon petit. [low, a last look] Un beau bâtiment. | -

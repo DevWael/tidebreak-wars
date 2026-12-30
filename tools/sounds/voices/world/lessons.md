@@ -29,3 +29,5 @@
 27. **Interjections are words of a language too:** "Uh", "Hey", "Whoa" are English.
 28. **Read right, heard wrong:** go once through the whole script for homophones alone, with the eyes shut (French "poêle" and "poil", "la mer" and "la mère").
 29. **An alarm says what to do,** with one positive verb. "Don't stay there, out to sea!" is heard as the opposite.
+30. **Words of war depend on the mouth.** Tanks, rockets, strikes and "forbidden weapon" are a game from one person and the evening news from another. Read all Russian, Ukrainian, Iranian, Pakistani and North Korean voices once for this alone.
+31. **"They are moving in here"** for a captured building sounds like a remark about foreigners. Name the thing: "They are taking a building from us."

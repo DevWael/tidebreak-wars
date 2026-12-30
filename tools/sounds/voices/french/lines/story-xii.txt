@@ -16,7 +16,7 @@ m_xii1_code0 | verres | [breathes verres like a jewel] Des verres. [quick hushed
 m_xii1_drunk3 | ramène | [short, contented, closed] J'ai fini. [level, not asking, ramène put down short] On me ramène. [one tone lower, after a stop] Et essuyez vos bottes. | -
 m_xii1_early0 | revient | [howls it, already running, revient highest] L'eau revient ! [puffing, defends himself, short of breath] J'ai dit vingt minutes ! [lower, triumphant over his shoulder] J'ai pas dit à partir de quand ! | -
 m_xii1_arrived3 | large | [gracious, held a little long] Commandant... [silk with a thread pulled, large wobbles] Mes chaises prennent le large. | -
-m_xii1_cafe0 | café | [counting under his breath, slowing] Vingt-deux chaises, et personne dessus. [hardly believes it, café hummed low] On dirait bien que j'ai un café. | -
+m_xii1_cafe0 | café | [counting under his breath, slowing] Vingt-deux chaises, personne dessus. [hardly believes it, café hummed low] On dirait bien que j'ai ouvert un café. | -
 m_xii2_briefing0 | l'autre | [broad, slow count, chest voice] Cette porte a deux poignées. [shorter, proud] Nous, on en a une. [drops close, scandalised, l'autre hissed] Golnar a l'autre. | -
 m_xii2_briefing1 | Jamais | [too warm, Jamais held long] Jamais je ne toucherais à ce qui n'est pas à moi. [backs away, purring] Bonne nuit, Commandant. | -
 m_xii2_briefing2 | Anissa | [a whisper like a barrel rolling] Le village dort. [swallows, Anissa smallest of all] Si vous réveillez Mamie Anissa, [quick, hands off, low] je vous connais pas. | -
