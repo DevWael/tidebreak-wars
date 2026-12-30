@@ -77,6 +77,22 @@ public static class Sides
     public static Color CoatOf(int colour) => Coats[colour];
     /// <summary>One of the colours that can be chosen, or the green of <see cref="Colours"/>, for menus. Whatever comes out of a file is no fault.</summary>
     public static Color Shade(int colour) => Flat[Math.Clamp(colour, 0, Friend)];
+
+    /// <summary>How different two colours look on the small map: 0 for the same, about 0.5 for blue and yellow.</summary>
+    public static double Apart(int one, int other)
+    {
+        (double l1, double a1, double b1) = Lab(Shade(one));
+        (double l2, double a2, double b2) = Lab(Shade(other));
+        return Math.Sqrt((l1 - l2) * (l1 - l2) * 0.1 + (a1 - a2) * (a1 - a2) + (b1 - b2) * (b1 - b2)); // small marks of one hue are hard to tell apart, however light one of them is
+
+        // Oklab, where the same distance looks the same everywhere.
+        static (double, double, double) Lab(Color c)
+        {
+            c = c.SrgbToLinear();
+            double l = Math.Cbrt(0.4122 * c.R + 0.5363 * c.G + 0.0515 * c.B), m = Math.Cbrt(0.2119 * c.R + 0.6807 * c.G + 0.1074 * c.B), s = Math.Cbrt(0.0883 * c.R + 0.2817 * c.G + 0.6300 * c.B);
+            return (0.2105 * l + 0.7936 * m - 0.0041 * s, 1.9780 * l - 2.4286 * m + 0.4506 * s, 0.0259 * l + 0.7828 * m - 0.8087 * s);
+        }
+    }
     /// <summary>The same colour for letters on a dark ground: as light as it has to be.</summary>
     public static Color Ink(Color colour)
     {

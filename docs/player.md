@@ -80,15 +80,80 @@ Proof: `--only=newplayer` in the self-test plays 1, 3, 4, 7, 10 and 11.
 
 ![The base is hit while the tanks explore elsewhere](../design/shots/player-base-calls.jpg)
 
-## Round two, not finished
+## Round two
 
-A fresh helper who knew nothing plays the same six games. Four are played, games 5 and 6 and the attack of 25 tanks are still to come.
+A fresh helper who knew nothing played the same six games on the repaired game. Repairs went on meanwhile, so the later games had more of them.
 
 | | Round one | Round two |
 | --- | --- | --- |
 | 1 | won at 12:15 | won at 12:12 |
 | 2 | Germany, lost at about 16:30 | USA, lost at 16:51 |
-| 3 | lost at 14:06, Grandma not brought home in time | won at 14:04; "arrow now marks Grandma", click and right-click on the small map worked at once |
-| 4 | left at 8:46 | left at about 11:15, all but beaten; the plan was understood at once and the friend followed it |
+| 3 | lost at 14:06, Grandma not brought home in time | won at 14:04 |
+| 4 | left at 8:46 | left at about 11:15, clearly losing |
+| 5 | played only seconds | played only 32 seconds: two windows are too much for this machine |
+| 6 | 39 vehicles, left at 15:09, no enemy found | first lost its base at 5:23 on Medium; again on Easy: enemy found, 83 units sent, nearly all lost, left at 18:28 |
 
-The naval yard under fire out of sight cost 28 seconds in round one. In round two it stood in the clock at 10:28, and at 10:34 the helper looked at the base; the yard was lost all the same. Asked later, the helper called the sign "the likely reason, not proven": there was no note about it.
+### What became of the twenty
+
+| Round one | Round two |
+| --- | --- |
+| 1, 2 base hit out of sight | One case: the naval yard stood in the clock at 10:28, at 10:34 the player was there (28 s in round one). The sign is "the likely reason, not proven". |
+| 3 where is the enemy | Gone. The first scout found him at 3:15 and 2:54. |
+| 4 Grandma | The arrow and the click worked at once. Before that goal nobody still knows who she is. |
+| 5 the pencil | Gone: "understood at once". |
+| 6 a vent has to be held | Solved in 30 s by the hint. |
+| 7 the naval yard | Still there with 26 m: 8 places, 46 s. Since then it looks 60 m far. |
+| 9 a press before READY | Still there, three times. So it is no fault of the machine alone. Repaired since then. |
+| 10 what waits behind a READY building | Met once more, then: "Barracks shows a small hangar = it waits for that one". |
+| 11, 12, 13, 15, 17, 18 | Not met again. |
+| 14 long waiting on The Mount | Still there: twice, 2.5 and 4 minutes. |
+| 16 signs without words beside the clock | Still there: two radiation signs, 12 s. |
+
+### The twenty worst moments of round two
+
+| | Game, minute | What happened | What it cost |
+| --- | --- | --- | --- |
+| 1 | 6, 12:26 | 83 units sent at an Easy enemy, nearly all lost, and nothing said why. | about 100 vehicles |
+| 2 | 2, 15:34 | An airship and helicopters, and nothing against aircraft. | the match |
+| 3 | 6, 4:10 | Ten hovercraft on Medium at minute four, with unlimited money. | the match |
+| 4 | 6, 4:35 | Three power plants ordered, none came in 48 s, no time and no reason. | the turrets |
+| 5 | 2, 7:55 | Power at -30: the turrets are silent, only a small red number says so. | hangar, truck, boats |
+| 6 | 4, 9:30 | Ships shell the base from where nobody sees them. | 1,500 and more |
+| 7 | 6, 13:21 | 50 vehicles wait for the sea inside each other, and some at the front drown. | 2 tanks |
+| 8 | 6, 14:01 | One order for all: the hovercraft arrive alone while the tanks wait. | 20 units |
+| 9 | 2, 10:28 | Boats that shoot further than everything on the shore. | about 6,000 |
+| 10 | 2, 5:52 | Where can a naval yard stand? | 46 s |
+| 11 | 2, 11:50 | Attack-move at the beach: soldiers swim out and cannot shoot. | 2 tanks |
+| 12 | 2, 8:20 | "Work stopped" stands where the income was: what eats the money? | 85 s |
+| 13 | 4, 6:11 | Attack from the open side; the friend comes 90 s after the call. | 2,950 |
+| 14 | 3, 4:07 | The first chair is lost because nobody stayed there. | 50 s |
+| 15 | 1, 2:24 | Waiting. | 6 min |
+| 16 | 4, 8:29 | A building of the friend called as if it were the own. | 12 s |
+| 17 | 5, 0:20 | A gear at the name of a friend who left, without a word. | |
+| 18 | 5 | After READY the key says NOT READY: read as a state. | 85 s |
+| 19 | 3, 9:52 | A minute without a goal; who is Grandma? | |
+| 20 | 6, 2:54 | A press just before READY orders one more. | 1,750 each |
+
+### Repaired after round two
+
+- **7: a large army waits well.** Tanks that waited for the sea counted as if they drove: all pressed onto the one dry spot at the front, and since they were "on the way to safety" they could be pushed into the water. Now nobody on ground that stays dry is pushed in, and whoever stands behind a friend who waits for the same water waits there too. 50 tanks on Wadden Sea: 15 drowned before and none now, 58 % stood inside each other before and none now; they arrive 8 s later on average. `ShoreCrowdTests`
+- 10, 16, 17 and 20: a yard looks 60 m far; only an own building calls; a pointer at the name of a friend who left says that a computer plays for him; a press in the last two seconds takes the building up.
+- From the thread evenings: the first picture shows the own main building on open ground, and the fall of the enemy's is written.
+- Vehicles that make room for each other (new in 0.23) no longer do so when they are locked down, out of a wood that hides them, or into mines that their side knows. `StandCloseTests`
+
+- Whoever broke off his first mission and then got a new version found an unusable save and was no longer offered the mission. He is.
+
+### In Arabic
+
+The first mission up to about 6 minutes and the screens of `--only=newplayer`, looked at in Arabic: everything fits, and the call in the clock even has room for the whole sentence there. Of the 421 mission lines that have a recording, all show on the screen what the recording is meant to say, but for the spelling of one word in five of them. That compares texts: nobody has listened. A whole match with a base was not played in Arabic.
+
+### Open, for others or for later
+
+- **Why did I lose?** 1, 2 and 3 are the largest: the player never learns that aircraft and ships need an answer, or why an army failed.
+- 4 and 5: with power short, a power plant waits behind everything ordered before it, and turrets that are off look like turrets that are on.
+- 8: one order for units that cross at different times.
+- 14 and 15 belong to the missions, 16 and 18 to the screens.
+
+### 25 tanks, once more
+
+Two tries, and neither is a clean measurement. In the first the player went home for another reason before anything was hit. In the second the attack was on in the first picture: it was noticed in that picture, and 10 seconds later the player was at the base. But this player had been asked about such a sign before. The main building fell 26 seconds after that picture all the same. Whoever wants the number needs a person who has never heard of the sign.

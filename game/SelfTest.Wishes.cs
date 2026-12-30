@@ -124,6 +124,9 @@ public partial class SelfTest
         MatchChoice.SetColour(0, 6);
         MatchChoice.Arrange(0, 1, 1);
         Check("two against two around a chosen place: the ally is beside you and all four are in a row", Many().All(m => m.Players[0].Start == 3 && Apart(m)));
+        MatchChoice.SetSeat(0, MatchChoice.Seats[0] with { Colour = null });
+        double alike = Many().Min(m => (from p in m.Players from q in m.Players where p.Side != q.Side select Sides.Apart(p.Colour!.Value, q.Colour!.Value)).Min());
+        Check("no enemy looks like the friend or like you, when chance gives the colours", alike > 0.15, $"{alike:F3}");
 
         MatchChoice.SetSeat(1, MatchChoice.Seats[1] with { Start = 6, Colour = 4 });
         MatchChoice.SetSeat(2, MatchChoice.Seats[2] with { Level = null });

@@ -479,7 +479,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Kp5);
         Check("keypad 6 turns and 5 resets", turned && battle.Yaw == 0);
         await Tap(Key.B);
-        Check("B sends units to safe ground", battle.LastOrder?.Kind == OrderKind.Retreat);
+        Check("B sends units home", battle.LastOrder is { Kind: OrderKind.Retreat, Cell: >= 0 }, $"{battle.LastOrder}");
         Hold(Key.V, true);
         await Frames(3);
         Check("V shows the tide preview", battle.ShowTide);
@@ -1126,6 +1126,11 @@ public partial class SelfTest(Main main) : Node
         await Until(() => battle.PlaceState == Site.Fine && view.Said == "", 30);
         Check("a good place on dry ground needs no words", battle.PlaceState == Site.Fine && view.Said == "", $"{battle.PlaceState} {view.Said}");
         Shoot("placing");
+        Rect2 strip = Look.Seen(main.Hud!.Part<SelectionPanel>().Strip ?? default);
+        await Point(strip.GetCenter());
+        Check("the strip that says what to do is in no way of the place", strip.Size.X > 0 && !main.Hud!.Covers(strip.GetCenter()), $"{strip}");
+        await Point(At(plantAt));
+        await Until(() => battle.PlaceState == Site.Fine, 30);
         int made = own.PowerMade;
         await Click(At(plantAt), MouseButton.Left);
         await Until(() => Mine(plant).Length == 1 && own.PowerMade > made, 60);
@@ -1153,6 +1158,12 @@ public partial class SelfTest(Main main) : Node
         await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Right);
         await Until(() => own.Jobs.Count == ten - 1, 60);
         Check("Shift-click orders ten, a right-click takes one back", Mine(hangar).Length == 1 && battle.OpenTab == Tab.Vehicles && ten == 10 && own.Jobs.Count == 9, $"{Mine(hangar).Length} {ten} {own.Jobs.Count}");
+        await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Left, shift: true);
+        await Until(() => own.Jobs.Count > 9, 60);
+        int more = own.Jobs.Count;
+        await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Right, shift: true);
+        await Until(() => own.Jobs.Count == more - 10, 60);
+        Check("Shift and a right-click take ten back", more == 19 && own.Jobs.Count == 9, $"{more} {own.Jobs.Count}");
         for (int n = 8; n >= 4; n--)
         {
             await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Right);

@@ -148,7 +148,7 @@ public sealed partial class TogetherScreen
             Look.Turn(this);
             bool hot = !Disabled && (IsHovered() || HasFocus());
             float dim = Disabled ? 0.5f : 1, foot = Size.Y;
-            Color ground = hot ? new Color("0c1a23").Lerp(Kit.Lit, 0.4f) : new Color("0c1a23");
+            Color ground = hot ? new Color("0c1a23").Lerp(Kit.Rest, 0.16f) : new Color("0c1a23");
             DrawColoredPolygon([new(Edge(0), 0), new(Size.X, 0), new(Size.X, foot), new(Edge(foot), foot)], ground);
             // The coast at the edge of the screen, as the faces of the set-up.
             var photo = new Rect2(Size.X - foot * 1.9f, 0, foot * 1.9f, foot);
@@ -170,7 +170,7 @@ public sealed partial class TogetherScreen
             Look.Plain(this, new Vector2(inner - 34, foot / 2 + letters * 0.36f), word, letters, Disabled ? Kit.Quiet : Kit.Rest, HorizontalAlignment.Right, Look.Title);
             if (!Disabled) Look.Icon(this, "right", new Vector2(inner - 14, foot / 2), 24, Kit.Chosen);
             Slab.Line(this, new Vector2(Edge(foot), foot - 1), new Vector2(Size.X, foot - 1));
-            if (hot) DrawPolyline([new(Edge(2) + 8, 2), new(Size.X - 2, 2), new(Size.X - 2, foot - 2), new(Edge(foot - 2) + 8, foot - 2), new(Edge(2) + 8, 2)], HasFocus() ? Kit.Changed : Kit.Chosen, HasFocus() ? 4 : 2, true);
+            if (HasFocus()) DrawPolyline([new(Edge(2) + 8, 2), new(Size.X - 2, 2), new(Size.X - 2, foot - 2), new(Edge(foot - 2) + 8, foot - 2), new(Edge(2) + 8, 2)], Kit.Changed, 4, true);
             Look.Straight(this);
         }
     }

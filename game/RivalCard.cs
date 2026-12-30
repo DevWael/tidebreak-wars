@@ -49,7 +49,7 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
         (FocusMode, MouseDefaultCursorShape, TextureFilter, CustomMinimumSize) = (FocusModeEnum.None, CursorShape.PointingHand, TextureFilterEnum.LinearWithMipmaps, new Vector2(120, 150));
         Pressed += Main.Click;
         AddChild(_all);
-        _all.AddChild(new Glow(this) { MouseFilter = MouseFilterEnum.Ignore });
+        _all.AddChild(new Shade(this) { MouseFilter = MouseFilterEnum.Ignore });
         _all.AddChild(_mask = new Mask { MouseFilter = MouseFilterEnum.Ignore, ClipChildren = ClipChildrenMode.Only });
         _mask.AddChild(_face = new CommanderFace(nation));
         _all.AddChild(_front = new Front(this) { MouseFilter = MouseFilterEnum.Ignore });
@@ -100,21 +100,13 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
         public override void _Draw() => DrawColoredPolygon(Shape(Size, Cut * Size.Y / Usual), Colors.White);
     }
 
-    /// <summary>The light around a card, behind it.</summary>
-    private sealed partial class Glow(RivalCard card) : Control
+    /// <summary>The dark edge around a card, behind it.</summary>
+    private sealed partial class Shade(RivalCard card) : Control
     {
         public override void _Process(double delta) => QueueRedraw();
         public override void _Draw()
         {
-            float part = card.Part, near = card._near;
-            Vector2[] shade = Shape(Size, Cut * part, 5 * part);
-            DrawColoredPolygon(shade, new Color(0.004f, 0.016f, 0.026f, 0.9f));
-            if (near <= 0) return;
-            for (int n = 9; n > 0; n--)
-            {
-                Vector2[] line = Shape(Size, Cut * part, n * 2.6f * part);
-                DrawPolyline([.. line, line[0]], new Color(Kit.Chosen, near * 0.24f * (1 - n / 10f)), 5.5f * part, true);
-            }
+            DrawColoredPolygon(Shape(Size, Cut * card.Part, 5 * card.Part), new Color(0.004f, 0.016f, 0.026f, 0.9f));
         }
     }
 
@@ -128,6 +120,8 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
             Rivalry rivalry = card.Rivalry;
             float part = card.Part, wide = Size.X, high = Size.Y;
             int Big(float size) => Math.Max(1, (int)MathF.Round(size * part));
+            // The one that is pointed at gets lighter, as everything does.
+            if (card._near > 0) DrawColoredPolygon(Shape(Size, Cut * part), new Color(Look.Pointed, Look.Pointed.A * card._near));
             Look.Turn(this);
 
             // The name on a dark foot.
@@ -148,9 +142,8 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
             Look.Straight(this);
 
             // One edge for all.
-            Color edge = new(Kit.Chosen, 0.55f);
             Vector2[] shape = Shape(Size, cut, -1.5f * part);
-            DrawPolyline([.. shape, shape[0]], edge.Lerp(Colors.White, card._near * 0.55f), 3 * part, true);
+            DrawPolyline([.. shape, shape[0]], new Color(Kit.Chosen, 0.55f), 3 * part, true);
 
             static Nation nation(RivalCard card) => card.Nation;
         }

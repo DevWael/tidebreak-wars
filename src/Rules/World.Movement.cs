@@ -59,7 +59,7 @@ public sealed partial class World
         bool still = dx * dx + dy * dy < 1000L * 1000;
         _checkX[i] = X[i];
         _checkY[i] = Y[i];
-        if (still && !WaitingForTide(i) && _breach[i] == 0)
+        if (still && !WaitingForTide(i) && !Waits(i) && _breach[i] == 0)
         {
             _idle[i]++;
             if (GivesUpLeg(i) || GivesUpAtWall(i)) return;
@@ -72,10 +72,30 @@ public sealed partial class World
         }
         _idle[i] = 0;
         if (Order[i] == OrderKind.Attack || !RouteStillWorks(i)) Request(i);
+        FindGate(i);
     }
 
     // Of soldiers only those who freeze it under their feet.
     private bool Wades(int i) => Kind[i] == Mover.Foot ? Floats(i) : _edge[Player[i]].Wades;
+
+    /// <summary>It is on its way now. Who waits on the shore for the sea stands there, and makes room as one that is parked: else a whole army waits on one spot.</summary>
+    private bool Drives(int i) => IsMoving(i) && !StopsToFight(i) && !Waits(i);
+
+    private readonly int[] _gate, _gateAt;          // the tick at which the sea opens its way, and the cell before that; 0 when nothing holds it up
+    private readonly int[] _queues;                 // the last tick in which it stood behind somebody who waits for the same water
+
+    private readonly bool[] _behind;                // it does so in this tick: written down when all have looked, or it would hang on their numbers
+
+    private bool Waits(int i) => Has(i, Wit.Room) && Kind[i] is not (Mover.Foot or Mover.Air) && IsMoving(i) && Map.NeverCloses(Kind[i], CellOf(i)) && (WaitingForTide(i) || _queues[i] >= Tick - 1 && Tick < _gate[i]);
+
+    /// <summary>Where the sea bars its way within the next steps, looked up every two seconds.</summary>
+    private void FindGate(int i)
+    {
+        _gate[i] = 0;
+        List<PathFinder.Stop> path = _path[i];
+        for (int n = _next[i], last = Math.Min(path.Count, n + 40); n < last; n++)
+            if (path[n].NotBefore > Tick) { (_gate[i], _gateAt[i]) = (path[n].NotBefore, path[n].Cell); return; }
+    }
 
     private bool WaitingForTide(int i) => IsMoving(i) &&
         (_path[i][_next[i]].NotBefore > Tick || Map.IsClosed(Kind[i], _path[i][_next[i]].Cell, Tick));
@@ -153,6 +173,7 @@ public sealed partial class World
         // First every unit works out how its neighbours push it, using the positions from the start of the tick.
         FillCrowd();
         for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed && !TypeOf(i).Jet && !TypeOf(i).IsGiant && !OfIsle(i) && _landsAt[i] == 0) { if (_within[i] == 0) Push(i); else (_roomX[i], _roomY[i], _pushX[i], _pushY[i], _slow[i]) = (0, 0, 0, 0, 1000); }
+        for (int i = 0; i < Count; i++) if (_behind[i]) { _queues[i] = Tick; _behind[i] = false; }
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i] || Kind[i] == Mover.Fixed || OfIsle(i)) continue;
@@ -168,6 +189,7 @@ public sealed partial class World
             SkipPassedCells(i, path);
             if (_stunned[i] || _breach[i] != 0) { }
             else if (IsMoving(i) && StopsToFight(i)) FaceTowards(i, X[Aim[i]] - X[i], Y[Aim[i]] - Y[i]);
+            else if (_queues[i] == Tick && Waits(i)) { }
             else if (IsMoving(i) && !Locked[i] && Tick >= _busyUntil[i] && _sits[i] == 0)
             {
                 int target = path[_next[i]].Cell;
@@ -190,7 +212,7 @@ public sealed partial class World
                     if (_load[i] != 0 && Carries(i)) speed = speed * LoadedPace / 100;
                     speed = Dragged(i, speed);
                     if (TypeOf(i).Swims > 0 && IsAfloat(i)) speed = speed * TypeOf(i).Swims / 100;
-                    Drive(i, target, speed, out moveX, out moveY);
+                    if (OnLane(i, out int laneX, out int laneY)) DriveTo(i, laneX, laneY, speed, out moveX, out moveY); else Drive(i, target, speed, out moveX, out moveY);
                     if (_idle[i] > 0) Stuck++;
                 }
             }
@@ -208,9 +230,11 @@ public sealed partial class World
         }
     }
 
-    private void Drive(int i, int cell, int speed, out int moveX, out int moveY)
+    private void Drive(int i, int cell, int speed, out int moveX, out int moveY) => DriveTo(i, Map.CentreX(cell), Map.CentreY(cell), speed, out moveX, out moveY);
+
+    private void DriveTo(int i, int x, int y, int speed, out int moveX, out int moveY)
     {
-        int dx = Map.CentreX(cell) - X[i], dy = Map.CentreY(cell) - Y[i];
+        int dx = x - X[i], dy = y - Y[i];
         int distance = Math.Max(1, Numbers.Sqrt((long)dx * dx + (long)dy * dy));
         // In reverse the front of the hull keeps pointing the other way.
         int way = Order[i] == OrderKind.Reverse ? -1 : 1;
@@ -320,10 +344,11 @@ public sealed partial class World
         int most = me.Reach + _crowdReach + within, left = Math.Max(Math.Max(0, bx - 1), (x - most) / BucketSize), right = Math.Min(Math.Min(BucketsX - 1, bx + 1), (x + most) / BucketSize);
         int top = Math.Max(Math.Max(0, by - 1), (y - most) / BucketSize), bottom = Math.Min(Math.Min(BucketsY - 1, by + 1), (y + most) / BucketSize);
         long pushX = 0, pushY = 0, roomX = 0, roomY = 0;
-        bool moving = IsMoving(i) && !StopsToFight(i);
+        bool moving = Drives(i);
         bool slips = moving && Tick < _slip[i], drifts = IsAirborneShip(me);
         bool roomy = KeepsRoom(i) && _idle[i] == 0 && !slips && !drifts;
         _slow[i] = 1000;
+        _behind[i] = false;
         for (int cy = top; cy <= bottom; cy++)
             for (int cx = left; cx <= right; cx++)
             {
@@ -347,7 +372,7 @@ public sealed partial class World
                     // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
                     if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && you.Crushes) continue;
                     if (_idle[i] > 0 && _ward[other] == IdOf(i) + 1) continue; // who escorts him must not hold him up: like infantry it gives way
-                    bool otherMoving = IsMoving(other) && !StopsToFight(other);
+                    bool otherMoving = Drives(other);
                     if (moving && otherMoving && square > 0 && !slips && !drifts)
                     {
                         // Queue behind a unit that goes the same way, instead of driving into it.
@@ -362,6 +387,8 @@ public sealed partial class World
                         continue; // small ones give way to it
                     }
                     bool friends = roomy && Team[other] == Team[i] && !up && Kind[other] != Mover.Foot && moving == otherMoving && (me.Joins == 0 || Type[other] != Type[i]); // armour that joins stays close
+                    // Behind one who waits for the same water it waits too: else all of them press onto the one place at the front.
+                    if (Tick < _gate[i] && !otherMoving && Team[other] == Team[i] && !up && Waits(other) && Distance(other, _gateAt[i]) < Distance(i, _gateAt[i]) && square < Square(me.Reach + you.Reach + Lane)) _behind[i] = true;
                     long nearest = (long)(radii + Lane) * (radii + Lane), nearX = 0, nearY = 0;
                     foreach (int mine in me.Hull)
                         foreach (int theirs in you.Hull)
@@ -407,8 +434,9 @@ public sealed partial class World
             if (!Map.CanStep(kind, from, to) || Map.HasWalls && kind != Mover.Foot && Map.IsWalled(Team[i], to) && !Map.IsWalled(Team[i], from)) return false;
             // Between two cliffs, corner to corner, friends could push it onto a ledge from which no way leads.
             if (Map.LeadsNowhere(kind, from, to)) return false;
-            // A unit never steps from safe ground onto a closed cell.
-            if (Map.IsClosed(kind, to, Tick) && !Map.IsClosed(kind, from, Tick) && !MayWade(i)) return false;
+            // A unit never steps from safe ground onto a closed cell. Who waits for the sea is on his way to safety too and could wade: but nobody on
+            // ground that stays dry has to, and in a crowd the others would push him in and take his place.
+            if (Map.IsClosed(kind, to, Tick) && !Map.IsClosed(kind, from, Tick) && (!MayWade(i) || Map.NeverCloses(kind, from))) return false;
         }
         X[i] = x;
         Y[i] = y;

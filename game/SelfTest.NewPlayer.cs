@@ -22,6 +22,11 @@ public partial class SelfTest
         Minimap small = main.Hud.Part<Minimap>();
         Vector2 Small(Vector3 place) => small.MapBox.Position + new Vector2(place.X, place.Z) * 1000 / new Vector2(Map.CentreX(Map.Width - 1), Map.CentreY(Map.Height * Map.Width - 1)) * small.MapBox.Size;
 
+        // ---- The first picture ----
+
+        Vector2 seen = battle.Camera.UnprojectPosition(base_), size = GetViewport().GetVisibleRect().Size;
+        Check("the own main building stands on open ground at first, under no panel", new Rect2(100, 130, size.X - SteelConsole.Wide - 200, size.Y - 340).HasPoint(seen), $"{seen} of {size}");
+
         // ---- Where the enemy may be ----
 
         int unseen = Enumerable.Range(0, map.Plan.Starts.Length).Count(s => !battle.Now.Knows(map.Home(s, Mover.Land)));
@@ -127,6 +132,36 @@ public partial class SelfTest
         await Frames(30);
         Check("far from the base it stays under the mouse and says why", battle.PlaceState is Site.TooFar or Site.Unseen && battle.PlaceCell >= 0, $"{battle.PlaceState}");
         await Tap(Key.Escape);
+
+        // ---- A press a moment before it is ready ----
+
+        await Tap(Key.Escape);
+        battle.Rest().Wait();
+        battle.Match.Players[0].Queue.Clear();
+        await Until(() => battle.Base!.Jobs.Count == 0, 100);
+        battle.LookAt(new Vector2(base_.X, base_.Z));
+        battle.Build(type);
+        await Until(() => battle.Base!.Jobs.Any(j => j.Type == type), 100);
+        while (battle.Base!.Jobs.FirstOrDefault(j => j.Type == type, new JobView(-1, -1, default, 0, 0)) is { Type: >= 0, State: not JobState.Ready, TicksLeft: > 35 }) { battle.SkipTo(battle.Now.Tick + 5); await Frames(1); }
+        await Click(main.Hud.Part<BuildMenu>().Pictures[type].GetCenter(), MouseButton.Left);
+        int ordered = battle.Base!.Jobs.Count(j => j.Type == type) + battle.Waiting(type);
+        await Until(() => battle.Placing == type, 200);
+        Check("a press just before it is ready takes it up and orders no second one", ordered == 1 && battle.Placing == type && battle.Base!.Jobs.Count(j => j.Type == type) == 1, $"{ordered} {battle.Placing} {battle.Base!.Jobs.Count}");
+        await Tap(Key.Escape);
+
+        // ---- The main building of the enemy falls before the eyes of the player ----
+
+        var told = new List<string>();
+        battle.Announced += (text, _) => told.Add(text);
+        int theirs = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == 1 && world.TypeOf(i).Role == Role.Command), near = map.Home(world.StartOf(1), Mover.Land);
+        battle.Paused = true;
+        await Frames(4);
+        battle.Rest().Wait();
+        for (int n = 0; n < 3; n++) world.Add(world.Types.Find("halberd"), 0, Enumerable.Range(0, Map.Cells).Where(c => map.CanPark(Mover.Land, c) && map.Between(c, near) > 900_000_000L + n * 300_000_000L).MinBy(c => map.Between(c, near)));
+        world.Health[theirs] = 100;
+        battle.Paused = false;
+        await Until(() => told.Count > 0, 400);
+        Check("that is written", told.Count > 0, string.Join(" / ", told));
 
         // ---- Who has to be brought there ----
 

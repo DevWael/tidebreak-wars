@@ -41,7 +41,7 @@ public class LandingTests
     public void The_computer_lands_and_leaves_nobody_ashore(BotLevel level, SeaSpeed sea)
     {
         int landings = 0, came = 0;
-        for (ulong seed = 1; seed <= 4 && (landings == 0 || came == 0); seed++)
+        for (ulong seed = 1; seed <= 12 && (landings == 0 || came == 0); seed++) // on Easy one of two matches is over before anybody lands
         {
             var match = new Match(MatchSetup.Teams(seed, "Wadden Sea", "1v1", level) with { Sea = sea });
             World world = match.World;
