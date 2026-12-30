@@ -1,6 +1,8 @@
 using System.Text.Json.Nodes;
 using TidebreakWars.Conquest;
 using TidebreakWars.Rules;
+using TidebreakWars.Together;
+using TidebreakWars.TogetherTest;
 using Xunit;
 using CoastWar = TidebreakWars.Conquest.War;
 
@@ -198,5 +200,33 @@ public sealed class LastBattleTests
         for (int i = 0; i < usual.World.Count; i++) if (usual.World.Alive[i] && usual.World.Player[i] == setup.Leader && usual.World.TypeOf(i).KeepsAlive) usual.World.Remove(i, EventKind.Destroyed, -1);
         usual.Step();
         Assert.Equal(-1, usual.Winner);
+    }
+
+    [Fact]
+    public void A_friend_who_got_the_set_up_over_the_network_sees_the_same_end()
+    {
+        Alliance war = WarVillages.AtLast(3);
+        Friend[] here = [.. ((Friend[])[new(1, "Nour", "egypt", 0), new(2, "Sami", "germany", 0), new(3, "Lena", "iran", 0)]).Select((f, n) => f with { Colour = Enumerable.Range(0, 8).Where(c => !war.IsTaken(c)).ElementAt(n) })];
+        Assert.True(war.Choose(Best(war.War), here));
+        MatchSetup sent = Alliance.Seats(war.Setup());
+        var from = new Unpacking(new Parcel().Put(sent).Written);
+        MatchSetup got = Together.Post.Setup(ref from, players: true);
+        from.End();
+        Assert.True(sent.Leader >= 0);
+        Assert.Equal(sent.Leader, got.Leader);
+        Match host = new(sent), guest = new(got);
+        for (int n = 0; n < 400; n++) Both();
+        Assert.Equal(-1, host.Winner);
+        foreach (Match one in (Match[])[host, guest])
+            for (int i = 0; i < one.World.Count; i++) if (one.World.Alive[i] && one.World.Player[i] == sent.Leader && one.World.TypeOf(i).KeepsAlive) one.World.Remove(i, EventKind.Destroyed, -1);
+        for (int n = 0; n < 20; n++) Both();
+        Assert.Equal((0, 0), (host.Winner, guest.Winner));
+
+        void Both()
+        {
+            host.Step();
+            guest.Step();
+            Assert.Equal(host.Fingerprint(), guest.Fingerprint());
+        }
     }
 }
