@@ -85,7 +85,7 @@ Decided:
 
 **Sharp battles:** of the twelve only A Road of Ice changed. Its ships now come ten seconds later, stay 45 seconds and wait further out.
 
-**Missions:** all of all campaigns and those for two, on Medium, Hard and Admiral, 30 plays each with the sea rules and without them (`SpeedTest -- missions count`). MISSIONS_TOTAL Two became harder, and each was repaired in its own file, not in the rule:
+**Missions:** all of all campaigns and those for two, on Medium, Hard and Admiral, 30 plays each with the sea rules and without them (`SpeedTest -- missions count`). In most of them no ship meets high water and nothing changes. Elsewhere the difference is at most 5 of 30, in both directions, which is chance. Two became harder, and each was repaired in its own file, not in the rule:
 
 | Mission | Without the rules, won of 30 | With them | Repaired |
 | --- | --- | --- | --- |
@@ -115,14 +115,15 @@ Decided:
 - **As many matches end as before:** 29 of 48 on the large coasts with a normal and a slow sea, within 45 minutes, with these rules and without them. The table above still has the gathering in it.
 - **The time of a tick** with eight computers on Salt Coast, 14 minutes, two matches each: 1.07 and 0.99 ms, before 1.05 and 1.07.
 - **Drawing the lines** takes about 0.15 ms for each picture with 40 ships chosen, in a crowded fleet. That was with 900 strokes at most, now it is 3,000.
-- **The countries** (still with the gathering): on Hard, the way of [countries.md](countries.md), 600 matches on the three small coasts, 120 for each country. One number can be about 5 points off.
+- **The countries:** the usual match on Hard, one against one, 100 matches for each country on Wadden Sea, White Sea and Nile Delta together. The first two rows have the same dice and begin at high water as the large coasts do, the third begins as the game does now. One number can be about 5 points off, and twice that is possible.
 
 | | United States | France | Germany | Pakistan | Ukraine | Russia | China | Egypt | North Korea | Iran |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Before | 43% | 54% | 37% | 64% | 51% | 62% | 49% | 55% | 45% | 40% |
-| After | 45% | 52% | 36% | 62% | 55% | 63% | 49% | 58% | 39% | 42% |
+| Without the sea rules | 17% | 45% | 30% | 37% | 69% | 72% | 66% | 67% | 45% | 52% |
+| With them | 20% | 41% | 31% | 38% | 65% | 65% | 64% | 71% | 50% | 55% |
+| With them, new start of small coasts | 40% | 51% | 45% | 51% | 87% | 65% | 50% | 44% | 30% | 37% |
 
-  Nothing moved by more than chance. But Germany, Pakistan and Russia were outside 40 to 60 already in this count, and North Korea is now at 39%: that is for the thread balance.
+  The sea rules move no country by more than chance. But Ukraine, Russia, North Korea and Iran lie outside 40 to 60, for other reasons: that is for the thread balance.
 
 ## By hand against Hard
 
@@ -150,8 +151,7 @@ What that says:
 
 - Of the other two matches by hand only parts were played: Medium until minute 5, Easy until minute 15. No match by hand was won with ships.
 - The first battle at sea does not come earlier than with the old rules. The yard stands after seven minutes, and that decides it.
-- Not counted: very slow and low water after the change, the countries on the large coasts, teams, Medium and Admiral.
-- In the still picture the base does not burn yet. Shells of ships are thin lines, and what they hit shows little fire: whoever wants the moment louder should begin there.
+- Not counted: very slow and low water after the change, the countries on the large coasts (too slow for this evening), teams, and whole matches on Medium and Admiral.
 - That a player understands the lines without help has only been judged from pictures.
 
 ## For builders
