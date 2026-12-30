@@ -67,6 +67,27 @@ With 72 dice each, front against single file: Hush! on Admiral 51 : 50, Cold Pos
 
 **Seen on the way, not repaired:** in "Hush!" on Admiral 15 soldiers shot at a gold truck for 50 minutes, because it was mended as fast as they hurt it.
 
+## Round four, on version 0.24: aircraft
+
+Three matches against Admirals, all to their end and all lost: Storm Coast alone at 16:14 (their missile took the base), Storm Coast with an ally at about 21:30, Sunken Harbour alone at 13:34. A computer led the army for the first eight minutes. The picture comes about once in two seconds, so quick fights are lost here that a person might win.
+
+| | What happened | |
+| --- | --- | --- |
+| 1 | Three bombers on their way home look as if they still attack: the line points at the target and the panel says "Attacking". | repaired: the line starts at the pad, the panel says "Flies home to load". `units` |
+| 2 | How many bombs has a group left? Only a single jet says so. | repaired: a part for each shot below the bar of the own jets, filling up on the pad. `units` |
+| 3 | The silo of my ally is called THE ENEMY, "Destroy it in time". | repaired: it has the name of his country. `allies` |
+| 4 | The last minute of an enemy weapon stood there grey: at the same time a building on the screen was hit, and that alarm took the red and showed nothing. | repaired. `alarms` |
+| 5 | Weapon and picture of what is hit together hid the time of the sea. | repaired: the weapon keeps only its time when there is no room. `alarms` |
+| 6 | "35 of yours in danger", and it fell on my ally. | repaired: only the own ones count |
+| 7 | My missile, five minutes of waiting, was sent by the small map, and their base stood there unhurt. Nothing said why. Air defence can shoot it down. | repaired: "The missile was shot down", also for a bomber. `powers` |
+| 8 | A sale puts its tool away by itself. The right-click that ends it in Red Alert sent my bombers away from their target. | repaired: within a second after a sale or a repair it gives no order. Shift keeps the tool, as before. `bases` |
+| 9 | A box over tanks also takes the jets on their pads. | left: Red Alert does it too |
+| 10 | Tanks that wait on the shore stand in the fire. | open, see round three |
+
+**Three bombers do not break a silo.** A flight takes half of it, and the computer mends 60 points a second, so it is whole again before they come back. Six at once do it. That is as in Red Alert, and left.
+
+Good as it is: a click on the clock of a weapon goes to its building, selling, repairing and the flag of a factory are done in a second, fighters look after the base by themselves, a double click takes all jets.
+
 ## Round three, on version 0.23.1
 
 Hard on the Northern Fjords with ships, giants and special weapons, once lost at about 25 minutes; Admiral there, lost at 17:21; Admiral on Storm Coast with unlimited money and more than 200 units of my own, to minute 10, not to its end. A computer led the army for the first minutes, then it was mine.
