@@ -103,8 +103,6 @@ public sealed partial class Session
     private readonly HashSet<int> _goneFromTable = [];
     private int _tableHeir = -1;
     private long _tableSince;
-    /// <summary>The host has left the table, and a new one is looked for.</summary>
-    public bool MovesTable => _tableHeir >= 0;
 
     // Before the first match nobody loses anything when the table closes.
     private bool KeepsTable => Stage == Stage.Table && Setup == null && Table is { War: null } table && (Evening is { IsEmpty: false } || Race is { Over: false } || Evening != null && table.Tourney != null) && Chair > 0;

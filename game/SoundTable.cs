@@ -38,13 +38,12 @@ public static class SoundTable
         new("dome_hit", Weight.Near, 90, -4, "ping", Afar.Nothing),
         new("dome_down", Weight.Near, 400, 2, "zap"),
         new("far", Weight.Far, 220, 0),             // all of them from far away
-        // Losses. Only buildings and bridges are heard: units fall too often. "drown" and "fall" are kept, and nothing plays them now.
+        // Losses. Only buildings and bridges are heard: units fall too often. "fall" is a house.
         new("explode", Weight.Near, 60, 3, Afar: Afar.Rumble),
         new("eruption", Weight.Near, 900, 7, "explode"),
         new("aground", Weight.Near, 900, 6, "explode"),
         new("foghorn", Weight.Near, 4000, 5, "explode"),
         new("sink", Weight.Near, 60, 3, "explode"),
-        new("drown", Weight.Near, 60, 2, "splash"),
         new("fall", Weight.Small, 120, -4, Afar: Afar.Nothing),
         // Walls: they borrow until they have sounds of their own
         new("wall_down", Weight.Near, 90, 4, "explode", Afar.Rumble),
@@ -109,7 +108,6 @@ public static class SoundTable
         new("alarm", Weight.Warning, 0, -4, "siren"),
         // The tide, news and buttons: they have no place on the map
         new("siren", Weight.Warning, 0, -3),
-        new("surge", Weight.Warning, 0, -4),            // kept, and nothing plays it now
         new("alert", Weight.Warning, 0, -5),
         new("taken", Weight.Warning, 0, -5),
         new("lost", Weight.Warning, 0, -5),

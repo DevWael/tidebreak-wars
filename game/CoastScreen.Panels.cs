@@ -198,6 +198,7 @@ public sealed partial class CoastScreen
         body.AddThemeConstantOverride("separation", 5); // no text
         if (!Fits() && body.FindChild("Land", true, false) is Control land) land.Hide(); // no text
         if (!Fits()) foreach (Node one in body.GetChildren()) if (one is HSeparator or ColorRect) ((Control)one).Hide(); // the thin lines
+        if (!Fits() && body.FindChild("Triumph", true, false) is Control photo) photo.CustomMinimumSize = new Vector2(0, Math.Max(96, photo.CustomMinimumSize.Y - (body.GetParent<Control>().GetCombinedMinimumSize().Y - room))); // no text
         if (!Fits() && body.FindChild("Face", true, false) is Control face) face.CustomMinimumSize = new Vector2(60, 68); // no text
     }
 
@@ -444,13 +445,6 @@ public sealed partial class CoastPowers(War war, CoastView view) : Control
         }
         Look.Straight(this);
     }
-}
-
-/// <summary>The small pictures of the maps, made once.</summary>
-internal static class CoastMaps
-{
-    private static readonly Dictionary<string, Texture2D> _pictures = [];
-    public static Texture2D Of(string title) => _pictures.TryGetValue(title, out Texture2D? ready) ? ready : _pictures[title] = Handed.Texture(MapCard.Paint(MapFile.Plan(title).Id, 1.2f));
 }
 
 /// <summary>A golden star on the flag of a country with which the coast was won, with a point below it for each level above Easy.</summary>
