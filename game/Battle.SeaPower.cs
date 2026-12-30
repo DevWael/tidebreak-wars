@@ -9,7 +9,7 @@ public partial class Battle
 {
     private const int MostGuns = 16;                // so many ships draw their reach; more of them lie side by side anyway
     private readonly List<(Vector2 Place, float Now, float High)> _guns = [];
-    private bool _wasHigh;
+    private bool? _wasHigh;                         // null before the first picture: a loaded match has no turn of the sea behind it
     private float _swell = 1;                       // from 0 to 1 while the reach grows at the turn of the sea
 
     private static readonly Color ReachColour = new(0.55f, 0.95f, 1f, 0.5f), HighColour = new(0.35f, 1f, 0.85f, 0.7f), HitColour = new(1f, 0.72f, 0.25f, 0.9f);
@@ -20,7 +20,14 @@ public partial class Battle
     private void DrawSeaPower(float level, float delta)
     {
         bool high = Tides.Phase(Now.Tick) == TidePhase.Flood;
-        if (high && !_wasHigh) _swell = 0;
+        if (high && _wasHigh == false)
+        {
+            _swell = 0;
+            // The moment itself: a wave of light runs out from the own warships, as far as they reach from now on.
+            int waves = 0;
+            for (int i = 0; i < Now.Count && waves < MostGuns; i++)
+                if (IsGunship(i) && Now.Player[i] == Player) { waves++; _effects.Ping(new Vector3(Now.Place[i].X, level + 0.8f, Now.Place[i].Z), Match.World.RangeAtHighWater(Player, Now.Type[i]) / 1000f, new Color(0.25f, 1.2f, 0.9f)); }
+        }
         _wasHigh = high;
         _swell = Math.Min(1, _swell + delta / 1.2f);
         _guns.Clear();

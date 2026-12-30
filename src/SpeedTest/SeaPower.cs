@@ -13,7 +13,8 @@ internal static class SeaPower
         public readonly long[] SunkBy = new long[6];        // what its ships lost, by the mover that hit them
         public readonly HashSet<int> Fired = [], Ships = [];
         public long Spent, SpentAtSea;
-        public int Yards, YardAt, YardLost, YardLostBy = -1;
+        public int Yards, YardAt, YardLost;
+        public readonly int[] YardsBy = new int[6];
         public long Idle, Afloat, Aground, SunkAground;                           // seconds of armed ships: doing nothing, and all
         public readonly Dictionary<string, (int Made, long Spent, long Harm)> Kinds = [];
     }
@@ -34,7 +35,7 @@ internal static class SeaPower
             if (hit.IsBuilding) tally.OnBuildings[kind] += worth;
             if (hit.IsCore) tally.OnCores[kind] += worth;
             if (world.Kind[victim] == Mover.Ship) { of[world.Player[victim]].SunkBy[kind] += worth; if (world.Map.IsClosed(Mover.Ship, world.CellOf(victim), world.Tick)) of[world.Player[victim]].SunkAground += worth; }
-            if (hit.Role == Role.Yard && world.Health[victim] <= harm) (of[world.Player[victim]].YardLost, of[world.Player[victim]].YardLostBy) = (of[world.Player[victim]].YardLost + 1, kind);
+            if (hit.Role == Role.Yard && world.Health[victim] <= harm) { of[world.Player[victim]].YardLost++; of[world.Player[victim]].YardsBy[kind]++; }
             if (kind != (int)Mover.Ship) return;
             int phase = (int)world.Map.Clock.Phase(world.Tick);
             tally.SeaByPhase[phase] += worth;
@@ -61,6 +62,7 @@ internal static class SeaPower
             foreach (SeaSpeed sea in seas) if (maps.Length > 1) Line("all", sea.ToString(), [.. rows.Where((_, j) => jobs[j].Sea == sea)]);
             Line("all", "all", rows);
         }
+        if (kinds) Console.WriteLine($"    yards lost to land, air, sea, guns: {string.Join(", ", new[] { new[] { Mover.Land, Mover.Hover, Mover.Foot }, [Mover.Air], [Mover.Ship], [Mover.Fixed] }.Select(m => rows.SelectMany(r => r.Of).Sum(t => m.Sum(k => t.YardsBy[(int)k]))))}");
         if (kinds)
             foreach (var kind in rows.SelectMany(r => r.Of).SelectMany(t => t.Kinds).GroupBy(k => k.Key).OrderByDescending(g => g.Sum(k => k.Value.Spent)))
                 Console.WriteLine($"    {kind.Key,-16} made {kind.Sum(k => k.Value.Made),5}, for {kind.Sum(k => k.Value.Spent) / 1000,6}k, destroyed {kind.Sum(k => k.Value.Harm) / 100.0 / Math.Max(1, kind.Sum(k => k.Value.Spent)) * 100,4:F0}% of its price");
