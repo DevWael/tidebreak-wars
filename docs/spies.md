@@ -23,7 +23,7 @@ Each union has one spy. To an enemy he looks like the simplest soldier of that e
 1. **A scout drone** sees through every mask within 35 m. That is the answer that always works.
 2. **A turret** sees through it within 14 m.
 3. **A gate of the enemy** opens for him, but takes the mask off.
-4. **Standing still** near an enemy building for 8 seconds.
+4. **Standing still** near an enemy building for 8 seconds. After five of them the warning begins, and the red line comes from that building.
 5. **The door.** While he works on it he wears no mask: whoever stands there shoots him, and as long as he is hit he gets no further. So a building with soldiers beside it, or behind a wall with a gate, is hard.
 6. **A hit,** also one that was meant for the ground.
 

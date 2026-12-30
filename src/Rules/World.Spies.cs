@@ -10,7 +10,7 @@ public sealed partial class World
     /// <summary>From how far a scout sees through a mask, and a turret, in mm.</summary>
     public const int ScoutSeesThrough = 35_000, TurretSeesThrough = 14_000;
     /// <summary>Who stands still this near to an enemy building for this long gives himself away.</summary>
-    public const int LoiterReach = 30_000, LoiterTicks = 8 * Tide.TicksPerSecond;
+    public const int LoiterReach = 30_000, LoiterTicks = 8 * Tide.TicksPerSecond, LoiterWarns = 3 * Tide.TicksPerSecond;
     /// <summary>So long somebody has to look before he sees through a mask: time to turn round.</summary>
     public const int LookTicks = 3 * Tide.TicksPerSecond / 2;
     /// <summary>Without his mask he runs, in percent of his speed.</summary>
@@ -33,8 +33,8 @@ public sealed partial class World
     public bool IsSpy(int i) => TypeOf(i).Robs;
     /// <summary>An enemy sees one of his own soldiers in him.</summary>
     public bool IsMasked(int i) => _hasSpies && TypeOf(i).Robs && Tick >= _bareUntil[i];
-    /// <summary>How near he is to being found out by somebody who looks at him, from 0 to 1000.</summary>
-    public int LookedAt(int i) => IsMasked(i) ? Math.Min(1000, _looks[i] * 1000 / LookTicks) : 0;
+    /// <summary>How near he is to being found out by somebody who looks at him, or because he stands around, from 0 to 1000.</summary>
+    public int LookedAt(int i) => IsMasked(i) ? Math.Clamp(Math.Max(_looks[i] * 1000 / LookTicks, (_loiters[i] - LoiterTicks + LoiterWarns) * 1000 / LoiterWarns), 0, 1000) : 0;
     /// <summary>Ticks until he has his mask on again.</summary>
     public int BareLeft(int i) => Math.Max(0, _bareUntil[i] - Tick);
     /// <summary>His mask slips in this tick: whoever looks at him sees it. Each has a rhythm of his own.</summary>
