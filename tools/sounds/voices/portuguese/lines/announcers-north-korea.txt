@@ -1,0 +1,52 @@
+a_north-korea_welcome0 | vezes | [chin up, one tight note] Comandante no recinto! [level report, too proud] Eu lustrei o microfone. [slips out, small, corrected on vezes] Duas vezes. | -
+a_north-korea_winning0 | uniforme | [bright fanfare, held in check] A vitória está próxima, Comandante! [bursting, runs away, highest on uniforme] Eu já passei o uniforme! | -
+a_north-korea_losing0 | plano | [high wire, no wobble] O inimigo está quase vencendo! [faster, pitch escaping on plano] Isso não consta no plano! | Eles estão quase vencendo! Isso não consta no plano!
+a_north-korea_flood_soon0 | alto | [bugle call, rising] Água avançando! [exact, a tone higher] Dez segundos! [highest on alto, forgets to breathe] Todos para o terreno alto! | -
+a_north-korea_ebb_soon0 | profundas | [top note, marching down] O mar está em retirada! [lower, hard on profundas] Águas profundas! [lowest, snapped shut] Dez segundos! | -
+a_north-korea_flood0 | comovido | [reads the watch, neat and level] Maré alta. [approves, crisp] Pontual. [voice softens by accident] Estou... [swallows it back on comovido] comovido. | -
+a_north-korea_ebb0 | furar | [lowers the flag, even] Maré baixa. [parade order, stiff and level] Veículos, formem fila. [quick, strict little lift on furar] Sem furar. | -
+a_north-korea_tide_risk0 | subam | [stiff alarm, loud, one height] Veículos na água! [voice jumps a fence on subam] Subam! [pulled down flat, too fast] Isto é uma ordem! | -
+a_north-korea_ship_risk0 | profundas | [quotes it, faster and faster] É proibido parar navio na areia! [bare voice, peak on profundas] Águas profundas! | -
+a_north-korea_ship_aground0 | péssima | [snaps upright, clear] Navio encalhado! [admiring, drifts upward] Postura perfeita. [catches himself, stern, low on péssima] Notícia péssima. | -
+a_north-korea_tank_drowned0 | continência | [correct, but far too quiet] Perdemos um veículo no mar. [note bends, cannot straighten on continência] Ele... bateu continência. | -
+a_north-korea_sea_stopped0 | crachá | [formal complaint, even syllables] Prédio alagado. [scandalised, a step up on crachá] O mar não apresentou crachá. | -
+a_north-korea_ice_risk0 | abandonem | [tight, high, faster to the end] O gelo está quebrando! [hoarse, straight, pushes hard on abandonem] Veículos, abandonem o gelo! | -
+a_north-korea_ice_ship_risk0 | corram | [announced high and tight] Gelo nos navios! [regulation voice, stiff and even] Saiam em ordem! [stops, everything breaks loose on corram] Não... corram! | -
+a_north-korea_ice_broken0 | anotar | [flat voice, small crack in it] O gelo quebrou. [halting, each word smaller] Um veículo. [clings to the pen, quicker, low on anotar] Eu vou anotar. | -
+a_north-korea_vent_taken0 | aqui | [clerk's tone, round and firm] Gêiser adquirido. [pushes the paper, last aqui tilts up] Assine aqui, aqui e aqui. | -
+a_north-korea_vent_taken1 | sorri | [announcement, chin high, loud end] Conquistamos um gêiser. [confession, sorri one note too high] Eu sorri. [hurries back into the form] Oficialmente. | -
+a_north-korea_vent_lost0 | recibo | [tidy, disappointed drop] Gêiser perdido. [truly hurt, thin voice, tight on recibo] Não deixaram nem recibo. | -
+a_north-korea_vent_lost1 | três | [puzzled, slides upwards] Está faltando um gêiser. [each number counted, slower, down on três] Eu contei três vezes. | -
+a_north-korea_vent_threat0 | gêiser | [stiff and high, sharp on gêiser] Estranhos no gêiser! [outrage climbs over the collar] Sem autorização! [jumps up, quickly pulled down] Fora! | -
+a_north-korea_attacked0 | relatando | [clipped, high and quick] Uma unidade está sob ataque! [wobbles, pulled straight on relatando] Estou relatando! | Uma unidade está em apuros! Estou relatando!
+a_north-korea_base_attacked0 | mesa | [rings loud like a gong] A base foi atacada! [muffled, high, bravely complete on mesa] Estou embaixo da mesa! | Problemas na base! Estou embaixo da mesa!
+a_north-korea_hq_danger0 | QG | [full lungs, highest on QG] O QG está cedendo! [squeezed, lower, under the load] Eu estou segurando a parede! | -
+a_north-korea_building_lost0 | triste | [neat and level, folded hands] Perdemos um prédio. [low and real, voice slips on triste] Estou triste. [closes the button, brisk] Oficialmente. | -
+a_north-korea_command_lost0 | posto | [proud line, splinters late] O QG foi perdido! [slower, voice thin, searching the word] Eu permaneço... [very straight, very small on posto] no meu posto. | -
+a_north-korea_unit_lost0 | vazio | [short, eyes front, level] Unidade perdida. [measures it, thins out on vazio] Ficou um lugar vazio na fila. | -
+a_north-korea_ship_lost0 | mandou | [lowered flag, soft edges] Navio perdido. [surprised, a little higher] Eu me levantei. [almost defiant, then quiet on mandou] Ninguém mandou. | -
+a_north-korea_air_lost0 | cima | [chart voice, one step down] Perdemos um avião. [slides down, honest on cima] Eu ainda estou olhando para cima. | -
+a_north-korea_air_raid0 | aviões | [piercing and high, bolt upright on aviões] Aviões inimigos! [disgusted, tumbling fast over the words] Que desorganização! [short, straight up] Olhem para cima! | Atenção ao céu! Que desorganização! Olhem para cima!
+a_north-korea_submarine0 | pés | [low, perfect diction] Submarino inimigo. [quieter, careful, lifts on pés] Estou na ponta dos pés. | Há algo aqui embaixo. Estou na ponta dos pés.
+a_north-korea_bridge_down0 | datilografada | [one beat, matter of form, low] Ponte fora de serviço. [typewriter rhythm, proud lift on datilografada] A nova rota já está datilografada. | -
+a_north-korea_capturing0 | mesa | [report at double speed, clipped] Estão tomando um prédio! [private tragedy, voice breaks upward on mesa] A minha mesa está lá dentro! | -
+a_north-korea_captured0 | todas | [ceremony, broad and slow] Prédio conquistado. [tries to sound modest, softer, trembling] As chaves estão comigo. [too high, bitten off] Todas! | -
+a_north-korea_hacked0 | apagada | [startled, voice jumps] Prédio hackeado! [mortified, rushes, trips on apagada] Eu saudei uma tela apagada! | -
+a_north-korea_ready0 | inspeção | [white-glove neat, chin up on inspeção] Prédio pronto para inspeção. | -
+a_north-korea_special_ready0 | aplaudam | [curtain up, clear and even] Unidade especial pronta! [eager, faster, jumps on aplaudam] Aplaudam! [straight again, smile still audible] Oficialmente. | -
+a_north-korea_no_money0 | limpo | [admits it, stiff and small] Não há dinheiro. [holds formation, then rises proudly on limpo] O cofre está vazio, mas limpo. | -
+a_north-korea_low_power0 | favor | [dimmed note, firm and stiff] Energia insuficiente! [by the book, firm and quick] Construa uma usina! [one human lift, smaller] Por favor. | -
+a_north-korea_bad_place0 | excelente | [short and flat, a stamp] Aqui não é permitido. [relieved, swings up on excelente] Ali: excelente! | -
+a_north-korea_job_cancelled0 | cancelado | [one exact stroke, short clean end] Cancelado. [stamps it, tiny pleasure] Oficialmente. | -
+a_north-korea_sold0 | quepe | [discreet, level, cut short] Prédio vendido. [conspiratorial, close, very quick, stops on quepe] O recibo está no meu quepe. | -
+a_north-korea_repair_start0 | régua | [even march, no hurry] O reparo começou. [warmly exact, neat weight on régua] Com régua. | -
+a_north-korea_enemy_power0 | proibida | [icy, stretched, highest on proibida] O inimigo construiu uma arma proibida! [thin, a little too fast] Removam aquilo! | Eles construíram uma máquina proibida! Removam aquilo!
+a_north-korea_enemy_ready0 | mãos | [too controlled, no vibration, high] Arma inimiga pronta! [insists on it, higher] Minha voz está calma! [lower, control goes on mãos] Minhas mãos... | A máquina deles está pronta! Minha voz está calma! Minhas mãos...
+a_north-korea_strike0 | vermelho | [sharp, not yet full] Alerta! [the peak, hard on vermelho] Saiam do círculo vermelho! [lower, form forgotten] Depressa! | -
+a_north-korea_strike_stopped0 | respirar | [holds the last of his air] Ataque inimigo detido. [lets the air go, floats on respirar] Está permitido respirar. | O perigo passou. Está permitido respirar.
+a_north-korea_power_ready0 | pesada | [proclaimed slowly, bright brass tone] Nossa arma está pronta. [brass fades, steps down] A chave é... [unprepared, very human on pesada] pesada. | Nossa máquina está pronta. A chave é... pesada.
+a_north-korea_choose_target0 | alvo | [courteous, level, small lift on alvo] Por favor, indique o alvo, Comandante. | -
+a_north-korea_launched0 | formulário | [triumph over the loudspeaker] Arma lançada! [leafing, sinks step by step from formulário] Não há formulário para cancelar. | Lançamento efetuado! Não há formulário para cancelar.
+a_north-korea_our_strike_stopped0 | discurso | [dutiful, level, little breath behind it] Nosso ataque foi detido. [wistful, chin down, sinks softly on discurso] Eu tinha escrito um discurso. | O nosso foi detido. Eu tinha escrito um discurso.
+a_north-korea_victory0 | feliz | [trumpet tone, high and straight] Vitória! [leaps out of the uniform, higher] Eu estou feliz! [tumbling, laughing by mistake, long on feliz] Muito feliz! [freezes, much lower] Quer dizer... [salutes, still glowing] Oficialmente. | -
+a_north-korea_defeat0 | obrigado | [regulation tone, very soft] Perdemos, Comandante. [keeps the form, slower] Meu relatório tem uma página. [stop, breath not quite steady] Está escrito: [form gone, plain and warm on obrigado] obrigado. | -

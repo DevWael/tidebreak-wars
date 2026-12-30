@@ -1,0 +1,50 @@
+# person | accent in Turkish, always light | returning phrase
+announcer-usa | light American: soft r, long easy vowels, ü and ö a little open; otherwise excellent Turkish from forty years of harbours | Kahve hazır.
+announcer-france | light French: soft r in the throat, perfect ü and ö, the end of each group lifts | Müesseseden.
+announcer-germany | light German: crisp consonants, good ü and ö, very even beats | Söylemiştim.
+announcer-pakistan | light Pakistani: even, musical syllables, soft tapped r, every syllable spoken | Zahmet olmazsa.
+announcer-ukraine | light Ukrainian: rolled r, open singing vowels, quick | Kolay iş!
+announcer-russia | light Russian: dark l, rolled r, deep ı, long stressed vowels | Beterini gördüm.
+announcer-china | light Chinese: each syllable placed, short word endings, very clear | Sınavda çıkar.
+announcer-egypt | light Egyptian: strong r, warm audible h, long vowels, big melody | Yemek yediniz mi?
+announcer-north-korea | light Korean: all syllables equally long, neat endings, very correct grammar | Resmen.
+announcer-iran | light Persian (not Azerbaijani): soft r, long dark a, the last syllable leans forward | Gece uzun.
+unit-tank | light central Anatolian, from around Kayseri: broad, dry, sentences that sink | -
+unit-hover | young Istanbul, very fast | -
+unit-ship | old-school Istanbul gentleman: every vowel in its place | -
+unit-infantry | light Black Sea melody, quick and climbing; the words stay standard | -
+unit-engineer | light Aegean, from Izmir: open, firm, clean endings | -
+unit-pilot | smooth Ankara, lazy ends of words | -
+unit-drone | none: level young Istanbul | -
+unit-sub | light Thracian, from Edirne: close and soft | -
+unit-redfoot | light Georgian: rolled r, wide warm vowels | -
+unit-redtank | light Russian, heavy and slow | -
+unit-redboat | light northern Russian, soft | İyi uykular.
+unit-redpilot | light Bulgarian: firm r, quick | -
+unit-usa | light Texas: big lazy vowels, soft r | -
+unit-france | light French | -
+unit-germany | light German | -
+unit-pakistan | light Pakistani | -
+unit-ukraine | light Ukrainian | -
+unit-russia | light Russian | -
+unit-china | light Chinese | -
+unit-egypt | light Egyptian | -
+unit-north-korea | light Korean | -
+unit-iran | light Persian | -
+commander-usa | light American, elegant, unhurried | -
+commander-france | light French | -
+commander-germany | light German | -
+commander-pakistan | light Pakistani, old school | -
+commander-ukraine | light Ukrainian | -
+commander-russia | light Russian | -
+commander-china | light Chinese | -
+commander-egypt | light Egyptian | -
+commander-north-korea | light Korean, perfect grammar | Onaylandı.
+commander-iran | light Persian | -
+machine-nine | none: the clean, courteous Istanbul station and radio announcer of 1961 | -
+machine-ten | none: clear standard Turkish | Başardım mı?
+machine-eleven | none | -
+village-anisa | light Egyptian, plain speech of the coast | -
+village-awadein | light Egyptian, broad and coastal | -
+village-simsim | light Egyptian | -
+village-karima | light Egyptian | -
