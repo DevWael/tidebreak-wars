@@ -40,7 +40,7 @@ neutral Latin American Spanish, es-MX or es-419, never es-ES
 
 ## NAMES
 
-Hatem JÁ-tem, Loretta, Gleb, Henning Brinkwerth BRINK-vert, Stepovenko ste-po-VEN-ko (no e before it), Solène so-LEN, Tanoli ta-NO-li, Ryu riu in one beat, Golnar gol-NAR, Teta Anisa TE-ta a-NI-sa, Rayes RA-yes, Karima ka-RI-ma, Sésamo, Qiao Ruolan chiáo ruo-LAN.
+Hatem JÁ-tem, Loretta, Gleb, Henning Brinkwerth BRINK-vert, Stepovenko ste-po-VEN-ko (no e before it), Solène so-LEN, Tanoli ta-NO-li, Ryu riu in one beat, Golnar gol-NAR, abuela Anisa a-NI-sa, Karima ka-RI-ma, Qiao Ruolan chiáo ruo-LAN.
 
 ## READ
 
