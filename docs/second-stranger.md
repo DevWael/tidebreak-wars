@@ -39,3 +39,15 @@ Played with `tools/hand.py` from the state fe23c8c3, by pictures only. Known bef
 - 19:39, the enemy at last, in the SIXTH of seven places: it was the one nearest to my own base. I had begun at the wrong end. Eleven minutes of search.
 - BEST: the end of the base: four buildings burst in one minute, my tanks drive through the pieces, then the camera looks over my turrets at the smoke. 21:07, won.
 - The three powers of the second choice came at the moment when the match was over. 114 points, one power chosen, none used.
+### Medium, Germany against Iran, Sunken Harbour
+- PLACE THE WAR HANGAR, "F without sea legs": I switched the sea legs on once in the last match, for one building in the water. They are still on, in a new match, on dry land. Do I pay more for each building?
+- 11:10: a landing from the west, my main building is gone in under a minute, and twelve Panthers stand 60 m away. (I looked away: my mistake. But strong tanks that stand beside it and do so little feel weak.) GOOD: the card "Harbour Command lost, BUILD A NEW ONE" tells exactly what to do.
+- BEST: 14:50. My base is almost gone, the clock of the enemy missile runs, I throw everything into the enemy base, and the silo bursts with 1:30 left. The clock is gone.
+- "HARBOUR COMMAND LOST. Work stopped by the sea or a hacker." Which of the two, and where? I see neither.
+- Lost at 16:50. The page gives me two medals and a curve that falls from the middle on. What broke me (the landing at 11:00 at my main building) stands nowhere. I know it only because I saw it.
+### Hard, Germany against China, Sunken Harbour
+- A War Hangar stands READY and I do not see it, because I am on the page of the vehicles. Meanwhile barracks and gold refinery wait behind it: 60 seconds lost. Only a tiny green dot at the tab.
+- 6:07 the gold beside my two refineries is gone, all of it. The trucks stand there. Nobody says that gold ends, or where the next is.
+- 6:50 attack of five tanks, my second hangar burns. I have 1 money: four tanks, two turrets and a plant were ordered together, so nothing at all gets ready. Nothing shows what is paid first. I learn: order little.
+- My trucks and tanks have an orange ring with teeth. Something is done to them, I do not know what or by whom, and I cannot find out: no word under the mouse.
+- Hard: lost at about 9 minutes. "The enemy destroyed your base." I know why: two refineries on one small field of gold, hovercraft before tanks, everything ordered at once. (Some of it was my slow hand.)
