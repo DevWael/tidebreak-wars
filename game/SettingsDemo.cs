@@ -176,7 +176,7 @@ public sealed partial class Demo : Control
         {
             Ground();
             float high = Math.Min(Size.Y - 120, (Size.X - 120) * 9 / 16);
-            var screen = new Rect2(Size.X / 2 - high * 8 / 9, (Size.Y - 84 - high) / 2, high * 16 / 9, high);
+            var screen = new Rect2(Size.X / 2 - high * 8 / 9, (Size.Y - 24 - high) / 2, high * 16 / 9, high);
             DrawRect(screen.Grow(12), new Color("2a3b46"));
             DrawRect(screen.Grow(12), new Color("587382"), false, 2);
             DrawRect(new Rect2(Size.X / 2 - 60, screen.End.Y + 12, 120, 16), new Color("22313b"));

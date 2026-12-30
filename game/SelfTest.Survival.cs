@@ -38,8 +38,7 @@ public partial class SelfTest
         MatchSetup usual = MatchChoice.Setup(7);
         main.ShowStart();
         await Frames(4);
-        await Hit("Kinds");
-        await Hit("Survival");
+        await HitKind("Survival");
         MatchSetup alone = MatchChoice.Setup(7);
         Check("survival is one press away", MatchChoice.Survival && alone is { Survival: true, Mode: MatchMode.Bases, Players.Length: 2 } && Fits() && Inside());
         foreach (int size in (int[])[4, 2])
@@ -62,12 +61,23 @@ public partial class SelfTest
         Video.Set(Setting.InterfaceSize, 2);
         main.ShowStart();
         await Frames(4);
+        // The short way: the first list has it, and the same list leads out of it.
+        await Hit("TeamForm");
+        await Hit("Usual1");
+        await Frames(4);
+        bool left = !MatchChoice.Survival;
+        await Hit("TeamForm");
+        await Hit("TeamSurvival");
+        await Frames(4);
+        Check("the first list of the set-up leads into survival and out of it", left && MatchChoice.Survival && Find<Button>(main).Any(b => b.Name == "Friend" && b.IsVisibleInTree()));
+        await Hit("Friend");
         await Hit("FriendMedium");
         await Frames(3);
         MatchSetup both = MatchChoice.Setup(7);
-        Check("a friend of the own union plays beside you", both.Players.Length == 3 && both.Players[1] is { Side: 0, Computer: BotLevel.Medium } && both.Players[1].Union == both.Players[0].Union && both.Players[1].Country != both.Players[0].Country && Find<Button>(main).Single(b => b.Name == "FriendMedium").ButtonPressed);
+        Check("a friend of the own union plays beside you", both.Players.Length == 3 && both.Players[1] is { Side: 0, Computer: BotLevel.Medium } && both.Players[1].Union == both.Players[0].Union && both.Players[1].Country != both.Players[0].Country && Find<Button>(main).Single(b => b.Name == "Friend").GetMeta(ChoiceScreen.Stands).AsString() == "Medium");
         MatchChoice.LoadAgain();
         Check("the choice is remembered", MatchChoice.Survival && MatchChoice.Friend == BotLevel.Medium);
+        await Hit("Friend");
         await Hit("FriendAlone");
         await Frames(3);
         await Hit("Rules");
@@ -76,8 +86,7 @@ public partial class SelfTest
         Shoot("survival-rules");
         await Press("Done");
         await Frames(4);
-        await Hit("Kinds");
-        await Hit("KindBases");
+        await HitKind("KindBases");
         Check("the key beside it brings back the match from before", MatchChoice.Setup(7) with { Players = usual.Players } == usual);
         MatchChoice.SetBases(false);
         MatchChoice.SetSurvival(true);
@@ -86,9 +95,9 @@ public partial class SelfTest
         MatchChoice.SetBases(true);
         main.ShowStart();
         await Frames(4);
-        await Hit("Kinds");
-        await Hit("Survival");
-        await Hit("WavesMedium");
+        await HitKind("Survival");
+        await Hit("LevelOfAll");
+        await Hit("AllMedium");
         await Press("START");
         await Frames(2);
         Shoot("survival-loading");
@@ -198,7 +207,9 @@ public partial class SelfTest
         MatchChoice.SetMap("Storm Coast");
         main.ShowStart();
         await Frames(4);
-        Check("the set-up shows the best wave of each level", MatchChoice.BestWave(BotLevel.Medium) == 0 && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.StartsWith("First wave after 4:00")));
+        await HitKey("LevelOfAll");
+        Check("the list of the levels shows the first and the best wave of each", MatchChoice.BestWave(BotLevel.Medium) == 0 && Enum.GetValues<BotLevel>().All(l => SeenKey($"All{l}") is ChoiceScreen.ListKey line && line.Who == SetupScreen.WavesAt(l)) && ((ChoiceScreen.ListKey)SeenKey("AllMedium")!).Who.StartsWith("First wave after 4:00") && Fits() && Inside());
+        await Tap(Key.Escape);
         MatchChoice.SetSurvival(false);
     }
 

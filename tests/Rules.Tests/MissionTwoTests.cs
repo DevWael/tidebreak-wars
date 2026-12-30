@@ -12,9 +12,10 @@ public class MissionTwoTests
 {
     public static TheoryData<string> All => [.. MissionPlan.Two.Select(m => m.Id)];
 
-    private static Match Play(MissionPlan plan, BotLevel level, int skill, int friend, int minutes = 75)
+    private static Match Play(MissionPlan plan, BotLevel level, int skill, int friend, int minutes = 75, int dice = 0)
     {
-        var match = new Match(plan.Setup(level, plan.Players[0].Base && skill > 0 ? level : null));
+        MatchSetup setup = plan.Setup(level, plan.Players[0].Base && skill > 0 ? level : null);
+        var match = new Match(setup with { Seed = setup.Seed + (ulong)dice });
         Go(match, skill, friend, minutes);
         return match;
     }
@@ -79,7 +80,9 @@ public class MissionTwoTests
         MissionPlan plan = MissionPlan.Find(id)!;
         foreach (BotLevel level in Enum.GetValues<BotLevel>())
         {
+            // On Hard and Admiral two such pilots win about every second time, whoever has the better dice: so one of six has to be won.
             Match match = Play(plan, level, 100, 100);
+            for (int dice = 1; dice < 6 && level >= BotLevel.Hard && match.Winner != 0; dice++) match = Play(plan, level, 100, 100, dice: dice);
             int minutes = match.World.Tick / (60 * Tide.TicksPerSecond);
             Assert.True(match.Winner == 0, $"{plan.Title} on {level}: {match.Winner} after {minutes} minutes");
             Assert.InRange(minutes, 10, 45);

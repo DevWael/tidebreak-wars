@@ -88,14 +88,17 @@ public partial class Battle
     }
 
     /// <summary>Flames on those that burn, smoke on those that are nearly down, and ruins where one has fallen.</summary>
+    private readonly Queue<Landscape.Thing> _toCut = []; // the parts of houses that somebody shoots at. One with each picture: a whole house was a stop of 13 to 40 ms
+
     private void DrawHouses(float delta)
     {
         if (Now.Houses.Length == 0) return;
+        if (_toCut.TryDequeue(out Landscape.Thing part)) LookOf(part);
         if (_houseFell.Length != Now.Houses.Length) (_houseFell, _houseShakes) = (new bool[Now.Houses.Length], [.. Enumerable.Repeat(-10.0, Now.Houses.Length)]);
         for (int n = 0; n < Now.Houses.Length; n++)
         {
             HouseView house = Now.Houses[n];
-            if (house.Left < 0.92f && !house.Ruin && _threatened.Add(n)) PrepareHouse(n);
+            if (house.Left < 0.92f && !house.Ruin && _threatened.Add(n)) foreach (Landscape.Thing thing in ThingsOf(n)) _toCut.Enqueue(thing);
             if (house.Ruin && !_houseFell[n]) { _houseFell[n] = true; _terrain.Scenery?.Fall(Map, n); }
             if (!house.Burns && house.Left > 0.6f || house.Ruin) continue;
             int[] windows = Map.Houses[n].Windows;

@@ -101,6 +101,7 @@ public abstract partial class SidesScreen
         var cut = (ShaderMaterial)_stage.Material;
         cut.SetShaderParameter("map", _mapPicture); // no text
         cut.SetShaderParameter("size", _stage.Size); // no text
+        cut.SetShaderParameter("frame", new Vector4(_frame.Position.X, _frame.Position.Y, _frame.Size.X, _frame.Size.Y)); // no text
         cut.SetShaderParameter("place", new Vector4(map.Position.X, map.Position.Y, map.Size.X, map.Size.Y)); // no text
         cut.SetShaderParameter("slant", Slant); // no text
         cut.SetShaderParameter("there", ready ? 1f : 0f); // no text
@@ -111,12 +112,12 @@ public abstract partial class SidesScreen
         _name.Fit(Math.Min(wide - 2 * Slant * 0.12f - 24, Size.X - 2 * (SlabFoot.Wide + 72)), // the foot rises beside it
              _tight ? 60 : Kit.Vast, Below - 6);
         _name.Position = new Vector2(Size.X / 2 - _name.Middle, FootTop - _name.Size.Y - 4);
-        if (_scene != null) (_scene.Size, _scene.Position) = (_stage.Size, _stage.Position);
+        if (_scene != null) (_scene.Size, _scene.Position) = (_frame.Size, _frame.Position + _stage.Position);
         _marks?.Arrange();
         PlaceNotices();
     }
 
-    /// <summary>The map of a mission, cut by the two edges like the coast. Nothing: the coast is there again.</summary>
+    /// <summary>The map of a mission, in the frame of the coast. Nothing: the coast is there again.</summary>
     private protected void ShowScene(MissionPlan? plan)
     {
         if ($"{_scene?.Name}" == (plan?.Id ?? "")) return; // no text
@@ -124,36 +125,11 @@ public abstract partial class SidesScreen
         _scene = null;
         if (plan != null)
         {
-            _scene = new Scene(this) { Name = plan.Id };
+            _scene = new MissionMap(plan) { Name = plan.Id };
             _map.AddSibling(_scene);
-            var map = new MissionMap(plan) { Hidden = y => Slant * (1 - y / FootTop) };
-            _scene.AddChild(map);
-            map.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            var shade = new Shade { MouseFilter = MouseFilterEnum.Ignore };
-            _scene.AddChild(shade);
-            shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         }
         _map.Visible = plan == null;
         Arrange();
-    }
-
-    private sealed partial class Scene(SidesScreen page) : Control
-    {
-        public override void _Ready() => (MouseFilter, ClipChildren) = (MouseFilterEnum.Ignore, ClipChildrenMode.Only);
-        public override void _Draw() => DrawColoredPolygon([new(page.Slant, 0), new(Size.X - page.Slant, 0), Size, new(0, Size.Y)], Colors.White);
-    }
-
-    /// <summary>Where the fields and the name stand it is darker.</summary>
-    private sealed partial class Shade : Control
-    {
-        public override void _Draw()
-        {
-            Color deep = new(Kit.Ground, 0.86f), clear = new(Kit.Ground, 0);
-            DrawPolygon([new(0, 20), new(Size.X, 20), new(Size.X, 110), new(0, 110)], [deep, deep, clear, clear]);
-            DrawRect(new Rect2(0, 0, Size.X, 20), deep);
-            DrawPolygon([new(0, Size.Y - 135), new(Size.X, Size.Y - 135), new(Size.X, Size.Y - 60), new(0, Size.Y - 60)], [clear, clear, deep, deep]);
-            DrawRect(new Rect2(0, Size.Y - 60, Size.X, 60), deep);
-        }
     }
 
     /// <summary>For the self-test: the picture of the coast is there, in its own shape, and every corner of it lies between the edges.</summary>
@@ -168,14 +144,19 @@ public abstract partial class SidesScreen
         }
     }
 
-    /// <summary>The map on the stage: all of the coast is seen between the two edges, below the fields and above the name.</summary>
+    private Rect2 _frame;
+    /// <summary>For the self-test: the frame of the coast on the screen.</summary>
+    internal Rect2 CoastFrame => new(_frame.Position + _stage.Position, _frame.Size);
+
+    /// <summary>The map on the stage: all of the coast is seen, in a frame that is the same for every coast and on every page. It is as large as the two edges, the fields and the name allow.</summary>
     private Rect2 Fit(bool ready)
     {
-        Vector2 room = _stage.Size, picture = ready ? _mapPicture.GetSize() : Vector2.One;
-        float shape = picture.X / picture.Y, above = 16 + Kit.High + 6, foot = room.Y - Below + 8, lean = 2 * Slant / room.Y;
-        // As low as it can stand: there is the most room between the edges.
-        float high = Math.Min(foot - above, (room.X - 16 - lean * (room.Y - foot)) / (shape + lean));
-        return new Rect2((room.X - high * shape) / 2, foot - high, high * shape, high);
+        float top = 16 + Kit.High + 6, foot = _stage.Size.Y - Below + 8, side = Slant * (1 - top / FootTop) + 8;
+        _frame = new Rect2(side, top, _stage.Size.X - 2 * side, foot - top);
+        if (!ready) return _frame;
+        Vector2 size = _mapPicture.GetSize();
+        size *= Math.Min(_frame.Size.X / size.X, _frame.Size.Y / size.Y);
+        return new Rect2(_frame.GetCenter() - size / 2, size);
     }
 
     private bool OnStage(Vector2 at) => at.Y > Above && at.Y < FootTop - Below && Math.Min(at.X, Size.X - at.X) > Room + Slant * (1 - at.Y / FootTop) + 10;
@@ -278,7 +259,7 @@ public abstract partial class SidesScreen
         public override void _Draw()
         {
             Look.Turn(this);
-            if (IsHovered() && !Disabled) Look.Part(this, new Rect2(Vector2.Zero, Size), new Color(Kit.Lit, 0.7f), Kit.Chosen, 2);
+            if (IsHovered() && !Disabled) Look.Part(this, new Rect2(Vector2.Zero, Size), new Color(Kit.Rest, 0.16f));
             float side = _letters * 0.2f;
             Vector2 at = new(Size.X - 16 - side, Size.Y / 2 + 3);
             if (!Disabled) DrawPolyline([at + new Vector2(-side, -side / 2), at + new Vector2(0, side / 2), at + new Vector2(side, -side / 2)], Kit.Chosen, _letters * 0.075f, true);
@@ -310,28 +291,30 @@ public abstract partial class SidesScreen
         }
     }
 
-    // Beyond its edges the map is mirrored, dark and out of focus: the picture goes on, but nobody takes it for a part of the map. Where the fields and the name stand it is darker.
+    // Beyond its edges the map is mirrored, dark and out of focus, in its frame and outside of it: the picture goes on, but nobody takes it for a part of the map. Where the fields and the name stand it is darker.
     private static readonly Shader _cut = new() { Code = """
         shader_type canvas_item;
         #include "res://flat_light.gdshaderinc"
         uniform sampler2D map : filter_linear;
         uniform vec2 size;
         uniform vec4 place;
+        uniform vec4 frame;
         uniform float slant;
         uniform float there;
         void fragment() {
             vec2 at = (UV * size - place.xy) / place.zw, out_ = max(-at, at - 1.0);
             float edge = min(UV.x, 1.0 - UV.x) * size.x - slant * (1.0 - UV.y), off = max(out_.x, out_.y);
             vec3 c = textureLod(map, at, 0.0).rgb;
+            vec2 framed = min(UV * size - frame.xy, frame.xy + frame.zw - UV * size);
+            float inside = min(framed.x, framed.y);
             if (off > 0.0) {
                 float far = 0.003 + 0.12 * off;
                 c = vec3(0.0);
                 for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) c += textureLod(map, 1.0 - abs(1.0 - abs(at + vec2(float(x), float(y)) * far)), 0.0).rgb;
-                c *= 0.3 / 25.0;
+                c *= (inside > 0.0 ? 0.5 : 0.3) / 25.0;
             }
-            // A fine line where it ends, so that everybody sees that this is all of it.
-            vec2 inside = min(at, 1.0 - at) * place.zw;
-            c = mix(c, vec3(0.37, 0.49, 0.55), 0.7 * (1.0 - smoothstep(0.8, 1.8, abs(min(inside.x, inside.y)))));
+            // A fine line around it. All of the coast lies in there.
+            c = mix(c, vec3(0.37, 0.49, 0.55), 0.7 * (1.0 - smoothstep(0.8, 1.8, abs(inside))));
             c = mix(vec3(0.043, 0.165, 0.251), c, there);
             float from_top = UV.y * size.y, from_foot = size.y - from_top;
             float shade = max(0.75 * (1.0 - smoothstep(20.0, 110.0, from_top)), 0.86 * (1.0 - smoothstep(60.0, 135.0, from_foot)));

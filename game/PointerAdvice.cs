@@ -68,6 +68,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         {
             Said = taking.Text;
             if (Said == "") return;
+            at = Inside(at, Wide(taking.Text, Kit.Mark, Strong));
             Part(this, new Rect2(at + new Vector2(-6, -17), new Vector2(Wide(taking.Text, Kit.Mark, Strong) + 14, 24)), new Color(Dark, 0.86f));
             Plain(this, at, taking.Text, Kit.Mark, taking.Colour, font: Strong);
             return;
@@ -112,8 +113,16 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         if (RuleOfGold(now, cell) is { Length: > 0 } gold) rule = gold;
         if (rule == "") return;
         Said += rule + "\n";
+        at = Inside(at, Wide(rule, Kit.Mark));
         Part(this, new Rect2(at + new Vector2(-6, -15), new Vector2(Wide(rule, Kit.Mark) + 14, 21)), new Color(Dark, 0.80f));
         Plain(this, at, rule, Kit.Mark, Quiet);
+    }
+
+    // A line that would leave the picture or go under a panel at the right begins further left.
+    private Vector2 Inside(Vector2 at, float wide)
+    {
+        if (at.X + wide + 16 > Size.X || Hud.IsUnderPanel(new Rect2(at + new Vector2(-6, -17), new Vector2(wide + 14, 24)))) at.X -= wide + 60;
+        return at with { X = Math.Max(12, at.X) };
     }
 
     /// <summary>What the kind of ground does. Where that comes from the tide, it is something else when the sea stands still.</summary>

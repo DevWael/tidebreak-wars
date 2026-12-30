@@ -18,6 +18,8 @@ public static class Sides
     /// <summary>In place of the colour of an ally, when the settings want blue, green and red. It is behind those that can be chosen.</summary>
     private const int Friend = Colours, Me = 0, Foe = 1;
 
+    private static readonly int[] _cool = [0, 4, 5, 3, 7, 6, 2, 1], _warm = [1, 2, 6, 7, 3, 5, 4, 0];
+
     /// <summary>For the screen, for paint on hulls and walls, and for beams and rings of light.</summary>
     private static readonly Color[] Flat = [new("5aa9ee"), new("ef6b57"), new("e9d11a"), new("7b57e6"), new("42e6b5"), new("2b6b48"), new("cc2979"), new("956709"), new("6fe08a")];
     private static readonly Color[] Coats = [new("1c56b4"), new("b02a1a"), new("f0e005"), new("431758"), new("18f1bc"), new("398e6a"), new("ff75f3"), new("b38221"), new("4fd84a")];
@@ -54,9 +56,9 @@ public static class Sides
         }
         Array.Fill(_colour, -1);
         for (int p = 0; p < players.Length; p++) if (players[p].Colour is { } wanted && wanted is >= 0 and < Colours && !_colour.Contains(wanted)) _colour[p] = wanted;
-        // Who has not chosen gets what is left, in the order of the list: first you, then one of each enemy team, then the others.
+        // Who has not chosen gets what is left, your side the cool colours first and the others the warm ones, so that a friend is never amber beside a yellow enemy: first you, then one of each enemy team, then the others.
         foreach (int p in Enumerable.Range(0, players.Length).OrderBy(p => p == Battle.Player ? 0 : _lead[players[p].Side] == p ? 1 : 2))
-            if (_colour[p] < 0) _colour[p] = Enumerable.Range(0, Colours).First(c => !_colour.Contains(c));
+            if (_colour[p] < 0) _colour[p] = (players[p].Side == Own ? _cool : _warm).First(c => !_colour.Contains(c));
     }
 
     /// <summary>Which of the colours a player has on the screen now. The switch in the settings works at once, also in the middle of a match. On the map of the conquest everybody keeps his own: there several enemies stand beside each other.</summary>
@@ -75,6 +77,22 @@ public static class Sides
     public static Color CoatOf(int colour) => Coats[colour];
     /// <summary>One of the colours that can be chosen, or the green of <see cref="Colours"/>, for menus. Whatever comes out of a file is no fault.</summary>
     public static Color Shade(int colour) => Flat[Math.Clamp(colour, 0, Friend)];
+
+    /// <summary>How different two colours look on the small map: 0 for the same, about 0.5 for blue and yellow.</summary>
+    public static double Apart(int one, int other)
+    {
+        (double l1, double a1, double b1) = Lab(Shade(one));
+        (double l2, double a2, double b2) = Lab(Shade(other));
+        return Math.Sqrt((l1 - l2) * (l1 - l2) * 0.1 + (a1 - a2) * (a1 - a2) + (b1 - b2) * (b1 - b2)); // small marks of one hue are hard to tell apart, however light one of them is
+
+        // Oklab, where the same distance looks the same everywhere.
+        static (double, double, double) Lab(Color c)
+        {
+            c = c.SrgbToLinear();
+            double l = Math.Cbrt(0.4122 * c.R + 0.5363 * c.G + 0.0515 * c.B), m = Math.Cbrt(0.2119 * c.R + 0.6807 * c.G + 0.1074 * c.B), s = Math.Cbrt(0.0883 * c.R + 0.2817 * c.G + 0.6300 * c.B);
+            return (0.2105 * l + 0.7936 * m - 0.0041 * s, 1.9780 * l - 2.4286 * m + 0.4506 * s, 0.0259 * l + 0.7828 * m - 0.8087 * s);
+        }
+    }
     /// <summary>The same colour for letters on a dark ground: as light as it has to be.</summary>
     public static Color Ink(Color colour)
     {
