@@ -42,7 +42,7 @@ None of it changes how a match runs (no other fingerprint, `Crowd.Expected` stay
 | The guest or the host closes the window, or his program dies | The other plays on. With three, the two who stay find each other and agree |
 | He comes back with a new program | He gets his army back and agrees |
 | A computer that needs 70 ms for a tick of 50, at the guest or at the host | The match gets slower for both. Agree |
-| His program stands still for 5 or 30 s | The guest comes back and agrees. When it is the host for 30 s, both play on, each for himself |
+| His program stands still for 5 or 30 s | The guest comes back and agrees. When it is the host for 30 s, both play on, each for himself. With three people the host stood still for 40 s: the two others played on together, and he took the key back to them. All three agree (`--game sleepback`) |
 | Another version | "Other version", at once |
 | Too late | He watches |
 | Pause by one, by the other, by both at once; the speed changed by both at once, 0.5 to 16 | Agree |
@@ -53,6 +53,8 @@ None of it changes how a match runs (no other fingerprint, `Crowd.Expected` stay
 **Files.** Seven kinds of damage to each file (cut, empty, zeros, half zeros, single letters, a folder in its place, no right to read), four times killed while it writes in each of 6 runs, a full disk, no right to write: the game always starts. A damaged file of settings gives the usual settings, and the old one is kept as `.old`. A damaged save says so and the others stay.
 
 **Hands.** 22 whole runs with 1,200 to 1,500 deeds each, from nine places, and one of 800 with a real window: every time there was a way back to the first screen, and the only faults were those above. The game held 2.1 to 2.8 GB afterwards.
+
+**Orders.** 60 matches on all kinds of coasts, 2.5 minutes each, up to three wild orders a tick for everybody: every kind of order, gladly to who dies in the same tick, buildings sold while they are built. Nothing broke, and every save from the middle went the same way to the end (`OrderChaosTests`, 4 seeds in the usual tests, `CHAOS=60` for all).
 
 **Memory.** Twenty matches (2 against 2, two coasts, one minute each), after each one back to the first screen:
 
