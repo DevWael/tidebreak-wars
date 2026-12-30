@@ -103,6 +103,7 @@ internal static class Beginner
         (players[own], players[foe]) = (new(own, null, Country: a), new(foe, level, Country: b));
         var setup = new MatchSetup((ulong)seed, players, Map: coast, Mode: MatchMode.Bases) with { Sea = sea, UnlimitedMoney = rich, Boons = true, Giants = true, Landmarks = true, Weather = WeatherChoice.Sometimes };
         var match = new Match(setup);
+        if (Environment.GetCommandLineArgs().Contains("before")) for (int p = 0; p < match.Players.Length; p++) (match.World.Wits[p], match.Players[p].Purse) = (Wit.All & ~Wit.Closes, Purse.Everybody); // the rules of 0.25
         World world = match.World;
         var tale = new Tale { Name = style.Name, Coast = coast, Enemy = b, LastHit = new int[world.X.Length + 1] };
         Array.Fill(tale.LastHit, -1);
