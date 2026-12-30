@@ -101,6 +101,7 @@ public partial class Battle
                 Vector2 foot = Camera.UnprojectPosition(PlaceOf(i)), head = Camera.UnprojectPosition(PlaceOf(i) + Vector3.Up * 0.85f * GiantModels.HeightOf(Match.World.Types[Now.Type[i]].Model));
                 (distance, reach) = (Geometry2D.GetClosestPointToSegment(screen, foot, head).DistanceTo(screen), 1500f / _zoom * 2.6f);
             }
+            if (wanted != null && OnSpySign(i, screen)) distance = 0; // only for a click that chooses: the mouse over an enemy building still tells about the building
             if (distance > Math.Max(16, reach) || distance >= nearest) continue;
             nearest = distance;
             best = i;
@@ -109,6 +110,10 @@ public partial class Battle
     }
 
     private readonly Sight _sight = new();
+
+    /// <summary>Where the masks over the own spies stand on the screen, as they are painted: in a crowd it is the only thing by which a spy can be told from the others, so a click on it is meant for him.</summary>
+    internal readonly Dictionary<int, Vector2> SpySigns = [];
+    private bool OnSpySign(int i, Vector2 screen) => SpySigns.TryGetValue(i, out Vector2 sign) && (sign - screen).Length() < 15;
 
     private void Choose(Func<int, bool> wanted, bool add = false)
     {
