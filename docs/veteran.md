@@ -2,7 +2,32 @@
 
 Somebody with years of Red Alert 3 in their hands plays by looking at pictures of the window, with a mouse and a keyboard: `tools/hand.py`. The task: [next/veteran.md](next/veteran.md).
 
+## The front against the single file
+
+Number 2 of the list below, with number 14. The same armies on both sides, one with `Wit.Abreast` and one without, every place played both ways round: `minds ... old=-1025`, `bridge` and `narrow` for places with such a way between them.
+
+| Units a side | Fights | Both go | The front stands | The front attacks |
+| --- | --- | --- | --- | --- |
+| 14 | 720 | 115 : 96 | 109 : 116 | 121 : 109 |
+| 30 | 360 | 57 : 47 | 51 : 65 | 54 : 55 |
+| 20, over a bridge | 240 | 30 : 44 | 58 : 19 | 24 : 47 |
+| 20, through a narrow place | 240 | 41 : 34 | 41 : 33 | 47 : 28 |
+| 100 | 96 | 19 : 6 | 17 : 12 | 16 : 15 |
+| **All** | **1656** | **262 : 227** | **276 : 245** | **262 : 254** |
+
+- **In all** the front wins 800 and the single file 726. When both go, it keeps 2 to 9 points more of its army. That is a small gain and no new strength. At a bridge whoever stands wins; over three times 80 fights in which both go there, it was 115 : 110.
+- **On the way**, 60 units: nine of ten are there after 156 s and not 172 s, over a bridge after 196 s and not 217 s (the first version; the second was measured without a bridge, with the same time). Nobody drowned, and fewer are stuck (3.2% and not 4.0% of the time).
+- **A tick** with eight Admirals: 2.5 ms on average with and without it, 3.4 and 3.9 ms in the worst half minute. They are not the same match, so this only says that it is not slower.
+- **Whole matches**, Hard against Hard: 10 : 11, 3 open.
+- **Not measured:** ships, and matches of more than two sides.
+
+**Missions.** The first version, with fronts of three, lost the mission tests of small squads. From five units on it is even: 272 missions on Hard and Admiral, each with other dice, are won 178 times with the front and 181 times without. But the same pilot wins only two of three, with or without it, and the tests played one match each. So on Hard and Admiral a mission now counts as winnable when one of four dice wins it (one of six for two people), and two missions of Station Eleven may end after 11 minutes and not 12.
+
+**Seen on the way, not repaired:** in "Hush!" on Admiral 15 soldiers shoot at a gold truck for 50 minutes, because it is mended as fast as they hurt it.
+
 ## Round one
+
+This round was played on version 0.22 by mistake, so its numbers on strength and on computers (9, 10) say nothing about today. In the newest state 1 to 4 and 11 were found again, in the code or by a test.
 
 | | Game | How it ended |
 | --- | --- | --- |
@@ -40,7 +65,7 @@ Sure: seen in the game, and the first three also in the rules. "Once" means seen
 | 19 | 1, 3:30; 3, 2:26 | A smelter beside the gold: "Ground is not flat", "Gold lies here", "Too near to the vent". | 30 to 60 s |
 | 20 | 4, 5:43 | New units stop right at the door of the factory and stand there in a heap. | untidy, slow to leave |
 
-6 and 19 are repaired on the branch `player`. 5, 17 and 18 belong to one-game, 10 to clever, 9 to balance.
+**Repaired here:** 1 (trucks unload at another side; at 9 of 235 places on two coasts none ever did), 2, 3 (B sends them home, from the flats first to safety), 4, 5 (when chance gives the colours), 11. **By others:** 6 and 19 (player), 18 (one-game). **Open:** the rest.
 
 ![An army of 55 on its way, before](../design/shots/veteran-single-file.jpg)
 
