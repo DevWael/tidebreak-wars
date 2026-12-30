@@ -178,6 +178,7 @@ public sealed partial class Match
     {
         PlayerState player = Players[p];
         int next = NextToPay(p); // the only one that gets money, or -1
+        if (next >= 0) player.Turn = (player.Queue[next].Type, player.Queue[next].Maker);
         _busy.Clear();
         bool poor = false, saves = false; // saves: a new command structure waits for money, and nothing else may take it
         for (int n = 0; n < player.Queue.Count; n++)
@@ -220,6 +221,7 @@ public sealed partial class Match
             else if (Deliver(job.Type, maker)) player.Queue.RemoveAt(n--);
             else player.Queue[n] = job with { State = JobState.MapFull };
         }
+        if (!poor) player.Turn = null;
         if (poor && !player.WasPoor) Tell(EventKind.NoMoney, p, -1);
         player.WasPoor = poor;
     }
