@@ -113,5 +113,29 @@ public partial class SelfTest
         await Tap(Key.F);
         for (int n = 0; n < 20 && Mine(command).Length > 0; n++) { battle.SkipTo(world.Tick + 20); await Frames(3); }
         Check("H goes to the headquarters, and without one to the factory and not to an extractor", first && Mine(command).Length == 0 && battle.HomePlace == battle.Now.Place[hall], $"{first} {Mine(command).Length} {battle.HomePlace} {battle.Now.Place[hall]}");
+
+        // An army behind the panel at the right has one sign for all, a few units have one for each kind.
+        battle.Paused = true;
+        await Frames(3);
+        int[] kinds = [match.Own(Battle.Player, Role.Tank), match.Own(Battle.Player, Role.Scout), match.Own(Battle.Player, Role.Rifles)];
+        int[] army = [.. Enumerable.Range(0, 12).Select(n => world.Add(kinds[n % 3], 0, there + (n % 4 * 5 - 8) + (n / 4 * 5 + 8) * world.Map.Width))];
+        battle.Paused = false;
+        await Until(() => battle.Now.Count > army[^1] && battle.Now.Alive[army[^1]], 60);
+        UnitBars bars = main.Hud!.Part<UnitBars>();
+        async Task<int> Signs(int count)
+        {
+            battle.SelectAll(null);
+            battle.SelectOnly(i => Array.IndexOf(army, i) is >= 0 and var at && at < count);
+            int most = 0;
+            for (int away = 60; away < 150; away += 10)
+            {
+                battle.LookFrom(Flat(battle.PlaceOf(army[5])) - new Vector2(away, 0), 210, 0);
+                await Frames(3);
+                most = Math.Max(most, bars.SignsAtPanel);
+            }
+            return most;
+        }
+        (int all, int few) = (await Signs(12), await Signs(3));
+        Check("an army behind the panel has one sign, a few units one for each kind", all == 1 && few > 1, $"{all} {few}");
     }
 }
