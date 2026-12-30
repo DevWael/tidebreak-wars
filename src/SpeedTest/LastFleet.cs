@@ -14,11 +14,19 @@ internal static class LastFleet
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         if (args.Contains("before")) Builder.Unled = true;
         int won = 0, open = 0;
+        var harms = new System.Runtime.CompilerServices.ConditionalWeakTable<World, long[]>();
+        World.Harmed = (world, by, victim, harm) =>
+        {
+            if (world.Player[victim] != 0 || !world.TypeOf(victim).IsBuilding || world.Team[by] == 0 || !harms.TryGetValue(world, out long[]? sum)) return;
+            sum[world.Kind[by] switch { Mover.Ship => 0, Mover.Air => 1, _ => 2 }] += (long)world.TypeOf(victim).Cost * harm / (world.TypeOf(victim).Health * 100);
+        };
         Parallel.For(first, first + count, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Word("threads", "2")) }, seed =>
         {
             MatchSetup setup = Setup(ref seed, start);
             var match = new Match(setup);
             World world = match.World;
+            long[] harm = new long[3];                  // what ships, aircraft and all others destroyed of his buildings, in money
+            harms.Add(world, harm);
             int leader = setup.Leader, minute = 60 * Tide.TicksPerSecond, near = -1, fell = -1;
             Beginner.Pilot? pilot = null;
             if (who == "beginner") pilot = new Beginner.Pilot(match, 0, (byte)leader, new("sends", 15, 5), new() { LastHit = new int[world.X.Length + 1] }, (ulong)seed);
@@ -40,9 +48,10 @@ internal static class LastFleet
             }
             if (match.Winner == 0) Interlocked.Increment(ref won); else if (match.Winner < 0) Interlocked.Increment(ref open);
             string Time(int tick) => tick < 0 ? "never" : $"{tick / (double)minute:F1}";
-            Console.WriteLine($"F seed={seed} against={string.Join('/', setup.Players.Where(p => p.Side == 1).Select(p => p.Computer))} sea={setup.Sea} second={Time(world.Map.Clock.Still ? -1 : world.Map.Clock.TicksUntil(TidePhase.Flood, 0) + world.Map.Clock.Cycle)} ships={Time(near)} most={string.Join(' ', ships)} out={Time(fell)} winner={match.Winner} minutes={Time(world.Tick)}");
+            Console.WriteLine($"F seed={seed} against={string.Join('/', setup.Players.Where(p => p.Side == 1).Select(p => p.Computer))} sea={setup.Sea} second={Time(world.Map.Clock.Still ? -1 : world.Map.Clock.TicksUntil(TidePhase.Flood, 0) + world.Map.Clock.Cycle)} ships={Time(near)} most={string.Join(' ', ships)} out={Time(fell)} by={string.Join('/', harm)} winner={match.Winner} minutes={Time(world.Tick)}");
         });
         Console.WriteLine($"{count} last battles of a war on {start}, for {who}{(args.Contains("before") ? ", as before" : "")}: won {won}, open {open}, lost {count - won - open}");
+        World.Harmed = null;
         return 0;
     }
 
@@ -55,7 +64,7 @@ internal static class LastFleet
             TidebreakWars.Conquest.War war = TidebreakWars.Conquest.War.Begin((ulong)turn * 7919, Country.All[turn % Country.All.Count].Id, start);
             var dice = new Random(turn);
             for (int n = 0; n < 60 && !war.Over && !war.IsLast; n++) { war.Choose(Best(war)); war.Finish(dice.NextDouble() < 0.7); }
-            if (war.Over || !war.IsLast) continue;
+            if (war.Over || !war.IsLast || war.LevelNow != start) continue;
             war.Choose(Best(war));
             return war.Setup();
         }
