@@ -153,6 +153,24 @@ public partial class SelfTest
         await Until(() => battle.Placing == type, 200);
         Check("a press just before it is ready takes it up and orders no more", ordered == 2 && battle.Placing == type && battle.Base!.Jobs.Count(j => j.Type == type) == 2, $"{ordered} {battle.Placing} {battle.Base!.Jobs.Count}");
         await Tap(Key.Escape);
+        // So it is as well when the money has run out shortly before.
+        battle.CancelJob(type, 2);
+        await Until(() => battle.Base!.Jobs.All(j => j.Type != type), 200);
+        battle.Build(type);
+        for (int n = 0; n < 400 && !battle.Base!.Jobs.Any(j => j.Type == type && j.Share >= 0.8f); n++) { battle.SkipTo(battle.Now.Tick + 5); await Frames(1); }
+        battle.Rest().Wait();
+        int had = battle.Match.Players[0].Money;
+        battle.Match.Players[0].Money = 0;
+        await Until(() => battle.Base!.Jobs.Any(j => j.Type == type && j.State == JobState.NoMoney), 100);
+        bool broke = battle.Base!.Jobs.Any(j => j.Type == type && j.State == JobState.NoMoney);
+        await Click(main.Hud.Part<BuildMenu>().Pictures[type].GetCenter(), MouseButton.Left);
+        await Click(main.Hud.Part<BuildMenu>().Pictures[type].GetCenter(), MouseButton.Left);
+        Check("also when the money is gone, and as often as it is pressed", broke && battle.Comes == type && battle.Base!.Jobs.Count(j => j.Type == type) + battle.Waiting(type) == 1, $"{broke} {battle.Comes} {battle.Base!.Jobs.Count(j => j.Type == type)} {battle.Waiting(type)}");
+        battle.Rest().Wait();
+        battle.Match.Players[0].Money = had;
+        await Until(() => battle.Placing == type, 300);
+        Check("and it is in the hand once the money is there again", battle.Placing == type, $"{battle.Placing}");
+        await Tap(Key.Escape);
 
         // ---- An extractor in the hand over a vent that nobody holds ----
 
