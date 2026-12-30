@@ -20,7 +20,7 @@ A group with an attack-move already went together (`World.March.cs`): who is ahe
 
 - **25 units at low water win nothing by it,** though they arrive closer. In all other rows both are better, so the rule stayed for every size. That is a judgement and not a proof: with 25 units from up to 150 m both seas together give 426 : 414 of 1,002.
 - **The price:** the first ones are there about 20 s later, 28 s with the wide base.
-- **It helps most when the army comes from all over a wide base,** which is how people send it. Whoever stands close together from the start gains nothing.
+- **It helps most when the army comes from all over a wide base,** which is how people send it. Whoever stands close together from the start gains nothing (33 : 37 of 80 marches, with an earlier version).
 - **Tried:** slowing down on the whole way and not only at its end. It won about the same with 8 units and nothing with 25, and cost 30 to 40 s. Waiting for those who are 700 m behind changed nothing.
 - **The time of a tick** is the same: at most 0.01 ms more in these marches.
 
@@ -49,7 +49,16 @@ Ten things ordered at once and a turret after a minute (`short` of the match too
 | Hard, 220 | 55 : 45 | 34 : 26 | 23 : 31 | **112 : 102**, 6 open |
 | Medium, 220 | 64 : 36 | 35 : 25 | 25 : 31 | **124 : 92**, 4 open |
 
-@BOTH@
+The money rule and the march together against the state before, 210 other matches for each level:
+
+| Matches | Wadden Sea | Nile Delta | Storm Coast | Together |
+| --- | --- | --- | --- | --- |
+| Hard, 210 | 43 : 27 | 35 : 35 | 30 : 31 | **108 : 93**, 9 open |
+| Medium, 210 | 35 : 35 | 30 : 40 | 25 : 40 | **90 : 115**, 5 open |
+
+- **So computers are about as strong as before, and not surely stronger.** All 860 matches: 434 : 402. On Medium the two tables contradict each other (124 : 92 and 90 : 115), and why is not known.
+- **On Storm Coast the new state is behind in all four sets,** 103 : 133 together. That is at the edge of chance (about one in twenty), and it is a large coast with matches of 35 minutes. Watch it.
+- Both sides of a match have the same rules in the game, so no side gets an edge from it.
 
 Not counted: Easy and Admiral, the balance of the countries, more than two sides.
 
