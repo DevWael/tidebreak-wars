@@ -2,6 +2,34 @@
 
 Played with `tools/hand.py` from the state fe23c8c3, by pictures only. Known before: the rules for threads, words and the design system (they name parts of the screens). Not read: any other page about the game, its code, its tests, what the first one wrote.
 
+**Not as asked:** rounds 3 to 5 are played by a helper who is a stranger too (hand "two"), at the same time on the same machine, so both games were slow. Quiet stretches were jumped over (`jump`). Some wrong presses came from that and are marked in the notes.
+
+## The worst, worst first
+
+Bold: the first stranger had it on his list too, so it was not repaired well enough.
+
+| | What happened | What it cost | Now |
+| --- | --- | --- | --- |
+| 1 | **Where is the enemy?** Seven "?" on a black map, he was in the sixth | 11 of 21 minutes of the first match | The easier first match (ground known, a sign to the enemy, two tanks more, few cards) was there all the time, but opening the page behind PLAY switched it off, and only QUICK MATCH gave it. Now PLAY gives it too. `Newcomer.Ease`, `MatchChoice.IsUsual` |
+| 2 | CONTINUE: "This save cannot be loaded because of a fault in the game" | the match | Every save was refused once a page with an upgrade had been open. `BattleMemory.Misfit`, and the log says what does not fit |
+| 3 | **Signs beside the clock without words.** A red ship, a red way on the map to my base: I take my seven tanks home against a landing. It was the ghost ship | 90 s of the whole army | Land and sky warn in amber, red is only the enemy, and each sign has its name. In the first match there is neither weather nor wild land |
+| 4 | "1 vehicle in danger", I press it to help: it only shows me how he drowns | nearly a tank | A press brings all of them to safety, a right-click looks there |
+| 5 | **A building is READY on another page** and everything behind it waits | 60 s | The key of that page is green as a whole, not only a dot |
+| 6 | **A press before READY orders one more** | 2 times, the helper 4 times | It counts as "place it" in the last four seconds, not two |
+| 7 | The income is 680, then 2,070, then 680 again; "enough in 1:52", 20 s later "in 0:10" | I look for a fault | The mean of a minute and a half. Only on the screen: rules and computers have theirs |
+| 8 | The air photo is chosen and costs 15, I have 14 | the power | The price stands on the choice |
+| 9 | Two against two: two flags at the time, four play | - | All flags of both sides |
+| 10 | **"the sea is there first"**, in red, while the sea leaves and all is well | read, not believed | "waits for the sea", in gold |
+| 11 | "Work stopped by the sea or a hacker" | - | One of the two, the right one |
+| 12 | A choice of country moves the panel, the next press meets nothing | 1 press | It stays |
+| 13 | A right-click on the point of the sign COVE VENT sends the army to the meadow below it | 90 s | The point belongs to the sign |
+| 14 | **"Work stopped"**: much ordered at once, and nothing gets ready | a hangar | open |
+| 15 | **The Mount: seven of nine minutes waiting** | 7 min | open, belongs to the story of the mission |
+
+Open and not understood: the orange ring with teeth around my tanks and trucks (Hard, 6:50).
+
+![The first match behind PLAY, now](../design/shots/second-stranger-first-match.jpg)
+
 ## Notes while playing
 
 ### 1. Fresh computer
