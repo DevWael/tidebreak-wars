@@ -354,7 +354,7 @@ W = G - C \times L + Z
 - **Nerve**: Every unit has a nerve from 0 to 1000, about 500 at rest and a little different for each. A friend lost within 40 m costs 90 and an enemy destroyed adds 60; hits cost a little too. It recovers in about 10 s for each 90 points. Nerve only changes caution: a shaken unit still obeys every order.
 - **Ties**: Equal scores go to the first one found, in an order that favours neither side.
 - **Calls for help**: An enemy that shoots at an ally within 30 m counts as near, even when it is out of the unit's own reach.
-- **Help for buildings**: Idle units on Guard or Aggressive within 60 m of a building of their side that is shot at go to where they can hit the attacker, when that is within 60 m (Aggressive 110 m) of their post or of the walls, and when they are strong enough together. Then they go back.
+- **Help for buildings**: Idle units on Guard or Aggressive within 100 m (in missions 60 m) of a building of their side that is shot at go to where they can hit the attacker, when that is within 60 m (Aggressive 110 m) of their post or of the walls, and when they are strong enough together. Then they go back, beside their post when somebody else stands there.
 - **Fire from out of reach**: Who is hit and cannot shoot back goes there in the same way, or out of that reach when it is near. Nobody does it on Hold Position.
 - **Going together**: A group on an attack-move goes as one: who is ahead slows down to the pace of the slowest, tanks stop beyond the goal and guns, engineers and helpers before it. The first who meet a stronger enemy wait up to 20 s for the others. A plain move waits for nobody.
 - **Jams**: Friends who block each other for four seconds squeeze past.
