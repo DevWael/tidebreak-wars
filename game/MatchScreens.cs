@@ -203,6 +203,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         HBoxContainer story = AddPoints(panel, now, tight);
         AddNew(panel, tight);
         if (!Sides.Many) panel.MoveChild(story, -1);
+        AddBane(panel, tight);
         if (battle.LastWord != null) AddLastWord(panel);
         // With large text the news need the room of the tip.
         if (Records.Book.Unsaved) AddTrouble(); // who quits now loses this match

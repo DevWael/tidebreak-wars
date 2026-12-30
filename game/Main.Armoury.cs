@@ -15,7 +15,10 @@ public partial class Main
     {
         if (_loading) return;
         _loading = true;
-        var wait = new WaitScreen(T("Armoury"));
+        bool left = false;
+        WaitScreen wait = null!;
+        // Whoever does not want to wait goes back at once. What was begun is finished beside the menu, and is there the next time.
+        wait = new WaitScreen(T("Armoury"), () => { (left, _loading) = (true, false); wait.QueueFree(); Standins.Close(); });
         _layer.AddChild(wait);
         Standins.Ask();
         try
@@ -23,10 +26,11 @@ public partial class Main
             await Beside.Run(() =>
             {
                 Ahead.Finish(MapFile.Armoury.Title, SeaSpeed.Normal);
-                Parallel.Invoke(() => Landscape.Of(MapFile.Armoury.Title).Prepare(), () => Map.GetReady(MapFile.Armoury.Title, SeaSpeed.Normal));
+                if (!left) Parallel.Invoke(() => Landscape.Of(MapFile.Armoury.Title).Prepare(), () => Map.GetReady(MapFile.Armoury.Title, SeaSpeed.Normal));
             });
         }
         catch (Exception problem) { GD.PushWarning($"The armoury could not be prepared: {problem.Message}"); } // then it is done below
+        if (left) return;
         _loading = false;
         if (!IsInstanceValid(this) || !IsInsideTree()) return;
         wait.QueueFree();

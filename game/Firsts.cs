@@ -39,9 +39,10 @@ public partial class Firsts(Main main, string parts) : Node
         while (Rehearsal.Done.Methods == 0 && !menu) await Frames(1);
         Spent.Switch(true);
         GetTree().ProcessFrame += Begin;
-        // Without a renderer nobody says that a picture is drawn. Then it is over when the last one in the tree has done its work.
+        // Without a renderer nobody says that a picture is drawn. Then it is over when the last one in the tree has done its work and
+        // everything is painted: that waits until then, so the end has to wait behind it.
         bool drawn = DisplayServer.GetName() != "headless"; // no text
-        if (drawn) RenderingServer.FramePostDraw += End; else GetTree().Root.CallDeferred(Node.MethodName.AddChild, new Last { Over = End, ProcessPriority = int.MaxValue, ProcessMode = ProcessModeEnum.Always });
+        if (drawn) RenderingServer.FramePostDraw += End; else GetTree().Root.CallDeferred(Node.MethodName.AddChild, new Last { Over = () => Callable.From(End).CallDeferred(), ProcessPriority = int.MaxValue, ProcessMode = ProcessModeEnum.Always });
         if (menu) await InTheMenu();
         else try { foreach (string part in parts.Split(',')) await Play(_part = part); }
         catch (Exception problem) { GD.PrintErr(problem); }
@@ -119,7 +120,8 @@ public partial class Firsts(Main main, string parts) : Node
         MatchSetup setup = (Main.WantedTeams(ulong.Parse(Option("seed", "3")), false) ?? MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia")) with { Map = map, PointsToWin = 1_000_000, Landmarks = true, Boons = true, Giants = true }; // no text
         if (part == "powers") setup = setup with { Players = [.. setup.Players.Select(p => p with { Computer = null })] }; // a computer would strike as soon as it can // no text
         if (Option("money", "") == "rich") setup = setup with { UnlimitedMoney = true }; // no text
-        if (part is "owner" or "memory" or "pipelines") setup = Owned(setup); // no text
+        if (part is "owner" or "memory" or "pipelines" or "hand") setup = Owned(setup); // no text
+        if (part == "hand") setup.Players[0] = setup.Players[0] with { Computer = null }; // no text
         if (part is "wild" or "air") setup = setup with { Wild = true }; // no text
         if (OS.GetCmdlineUserArgs().Contains("--night")) setup = setup with { Hour = DayChoice.Night }; // no text
         int ends = 0;
@@ -156,6 +158,7 @@ public partial class Firsts(Main main, string parts) : Node
             case "owner": await Owner(); break;
             case "memory": await Memory(); break; // no text
             case "pipelines": await Pipelines(); break; // no text
+            case "hand": await Hand(); break; // no text
             case "end":
                 _counts = false;
                 _battle.SkipTo(ends - 60);
@@ -360,6 +363,7 @@ public partial class Firsts(Main main, string parts) : Node
         var longest = (Took: 0.0, Of: "", At: 0);
         (long pieces, double translating) = (0, 0);
         Spent.TakeLongest();
+        Spent.EachPanel = [];
         long asked = GC.GetTotalAllocatedBytes(), began = Stopwatch.GetTimestamp();
         double minutes = Option("minutes", "20").ToFloat(), told = 1; // no text
         _counts = true;
@@ -398,6 +402,7 @@ public partial class Firsts(Main main, string parts) : Node
             GCMemoryInfo info = GC.GetGCMemoryInfo();
             GD.Print($"MEMORY {when}, minute {_battle.Now.Tick / 1200}, {Enumerable.Range(0, _battle.Now.Alive.Length).Count(i => _battle.Now.Alive[i] && _battle.Now.Kind[i] != Mover.Fixed)} units, {(GC.GetTotalAllocatedBytes() - asked) / 1048576 / seconds:F1} MB a second, C# {GC.GetTotalMemory(false) >> 20} MB of {info.TotalCommittedBytes >> 20}, program {System.Environment.WorkingSet >> 20} MB: {pictures} pictures, over 16 ms {over16} ({by16} by cleaning up), over 33 ms {over33} ({by33})");
             GD.Print($"   pictures over 50 ms {over50}; {ticks.Count} ticks, over 16.7 ms {ticks.Count(t => t > 16.7)}, over 33 {ticks.Count(t => t > 33.4)}, over 50 {ticks.Count(t => t > 50)}, most {ticks.DefaultIfEmpty().Max():F0}, middle {ticks.Order().ElementAtOrDefault(ticks.Count / 2):F1}; translated after minute 1: {(pieces == 0 ? 0 : System.Runtime.JitInfo.GetCompiledMethodCount() - pieces)} pieces in {(pieces == 0 ? 0 : System.Runtime.JitInfo.GetCompilationTime().TotalMilliseconds - translating):F0} ms; before the menu was left {Rehearsal.Done.Methods} in {Rehearsal.Done.Seconds:F0} s"); // no text
+            GD.Print("   panels, average for each picture and most ms: " + string.Join(", ", Spent.EachPanel!.OrderByDescending(e => e.Value.All).Take(10).Select(e => $"{e.Key} {e.Value.All / Math.Max(1, pictures):F2} {e.Value.Most:F1}"))); // no text
             GD.Print($"   {clean.Told}");
             GD.Print($"   {clean.Kept}");
             GD.Print($"   longest tick {longest.Took:F0} ms at tick {longest.At}: {longest.Of}"); // no text

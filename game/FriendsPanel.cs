@@ -16,21 +16,30 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
     /// <summary>Where the card ends, so that other news stay below it.</summary>
     public float Bottom { get; private set; }
 
+    /// <summary>The key that leads back to the friends after a long break of the network, for the self-test.</summary>
+    public Rect2? WayBack { get; private set; }
+    // The card is in the way of nobody for long: after that the row of the friend is the key.
+    private const double OfferStays = 20;
+    private double _offeredSince = -1;
+
     public void Add(News news) => _news.Add((news, Clock + NewsStays));
 
     protected override void Paint(Snapshot now)
     {
-        (Shown, Bottom) = (null, 0);
+        (Shown, Bottom, WayBack) = (null, 0, null);
         if (now.Winner >= 0) return;
         if (now.Wave?.Shared is { } shared) Friends(shared.Down, shared.Stops); else if (now.Isle is { Homeless.Length: > 1 } isle) Friends(isle.Homeless, 0);
         if (Battle.Together is not { } session) return;
         _news.RemoveAll(n => n.Until < Clock);
         // With several teams the panel above has the names already, as long as each plays for himself.
-        if (now.Wave?.Shared == null && now.Isle == null && (!Sides.Many || Sides.HasAllies || session.Persons.Any(p => p.Presence != Presence.Here || Sides.PlayersOf(Sides.SideOf(p.Player)).Length > 1))) List(session);
+        bool rows = now.Wave?.Shared == null && now.Isle == null && (!Sides.Many || Sides.HasAllies || session.Persons.Any(p => p.Presence != Presence.Here || Sides.PlayersOf(Sides.SideOf(p.Player)).Length > 1));
+        if (rows) List(session);
+        if (session.Reunion == null) _offeredSince = -1; else if (_offeredSince < 0) _offeredSince = Clock;
         Person? awaited = session.Awaited.FirstOrDefault(p => p.Player != session.Player) ?? session.Awaited.FirstOrDefault();
         if (awaited == null) _waitsSince = -1; else if (_waitsSince < 0) _waitsSince = Clock;
         if (awaited != null && (Clock - _waitsSince > (awaited.Presence == Presence.Slow ? 1.5 : 0.4) || session.LooksForHost)) Card(awaited.Player, "wait", Gold, T("WAITING"), 1, true);
-        else if (session.PausedBy >= 0) Card(session.PausedBy, "pause", Gold, T("PAUSED"), 1, false, Keys.Name(Act.Freeze));
+        else if (session.Reunion is { } there && (!rows || Clock - _offeredSince < OfferStays)) Card(there.Player, "check", Good, T("IS BACK"), 1, false, "door");
+        else if (session.PausedBy >= 0) Card(session.PausedBy, "pause", Gold, T("PAUSED"), 1, false, "play");
         else if (_news.Count > 0)
         {
             (News news, double until) = _news[^1];
@@ -73,11 +82,17 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
         {
             var cap = new Rect2(box.End.X - 58, box.GetCenter().Y - 21, 42, 42);
             KeyBox(this, cap, Hovers(cap));
-            Icon(this, "play", cap.GetCenter(), 20, Gold);
-            Button(cap, _ => Battle.Freeze(), new Tip(T("Go on"), "", Act.Freeze));
+            Icon(this, key, cap.GetCenter(), 20, Gold);
+            if (key == "door") Back(cap); else Button(cap, _ => Battle.Freeze(), new Tip(T("Go on"), "", Act.Freeze));
         }
         Straight(this);
         if (key == "") Area(box);
+    }
+
+    private void Back(Rect2 key)
+    {
+        WayBack = key;
+        Button(key, _ => Battle.GoBack(), new Tip(T("COME BACK"), ""));
     }
 
     /// <summary>The persons of the match at the left: their colour, their name, and whether they are there.</summary>
@@ -99,7 +114,9 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             DrawRect(flag, Sides.ColourOf(person.Player), false, 2);
             Plain(this, new Vector2(flag.End.X + 10, y + 6), person.Name, Kit.Small, new Color(person.Player == session.Player ? Ink : Sides.Ink(Sides.ColourOf(person.Player)), strength), font: Strong);
             string sign = person.Presence switch { Presence.Slow when session.Waiting == 0 => "wait", Presence.Away or Presence.Loading => "wait", Presence.Led => "gear", _ => "" };
-            if (sign != "") Icon(this, sign, new Vector2(box.End.X - 15, y), 15, Gold);
+            bool returns = sign == "gear" && session.Reunion?.Player == person.Player;
+            if (sign != "") Icon(this, returns ? "door" : sign, new Vector2(box.End.X - 15, y), 15, Gold);
+            if (returns) { Back(new Rect2(box.Position.X, y - 13, box.Size.X, 27)); y += 27; continue; }
             // The card that told it is gone after a moment: the row still says it to whoever points there.
             if (sign == "gear") Button(new Rect2(box.Position.X, y - 13, box.Size.X, 27), _ => { }, new Tip(T("A COMPUTER PLAYS FOR"), person.Name));
             y += 27;

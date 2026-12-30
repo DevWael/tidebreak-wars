@@ -1,0 +1,21 @@
+v_tank_select0 | 没睡 | [startled and hoarse] 谁睡了？ [jumps up guiltily, loudest on 没睡] 我没睡！ | -
+v_tank_select1 | 饭 | [chest voice, almost purring] 车热了， [drops low, mourns over 饭] 饭凉了。 | - | moment=Everything is ready except the one thing he looked forward to. He lifts the lid of his lunch box and wants you to share his loss.
+v_tank_select2 | 敲啥 | [calls upwards, lazy] 谁呀？ [grumbles louder, leans on 敲啥] 敲啥呢？ | -
+v_tank_select3 | 腰 | [long groan sliding down] 哎哟， [pressed out, sinks into 腰] 我这腰。 | -
+v_tank_select4 | 又 | [breathes out, leans heavily on 又] 这又是咋了？ | -
+v_tank_move0 | 老伙计 | [soft and gravelly, pats 老伙计 warmly] 走吧，老伙计。 | -
+v_tank_move1 | 脚丫子 | [barks, hits 脚丫子 hardest] 小心脚丫子！ | -
+v_tank_move2 | 赶集 | [settles comfortably low, amused on 赶集] 急啥，又不赶集。 | - | speed=normal
+v_tank_move3 | 走着 | [first 走着 high and nagged] 走着呢， [second one mumbled lower] 走着呢。 | -
+v_tank_move4 | 搬家 | [grunts as if lifting, wide on 搬家] 跟搬家似的。 | -
+v_tank_attack0 | 来活儿 | [starts sleepy, one bright punch on 来活儿] 可算来活儿了！ | 可算能出门了！
+v_tank_attack1 | 使劲 | [short run-up] 敲门！ [swings up, lands hard on 使劲] 使劲敲！ | 按门铃！多按两下！
+v_tank_attack2 | 醒 | [starts deep, roars awake on 醒] 这下我可醒了！ | 各位，早上好啊！
+v_tank_attack3 | 对 | [chuckles, leans long and happy on 对] 哎，这就对了嘛！ | 哎，真给我争气！
+v_tank_attack4 | 盼 | [over the noise, grinning, long on 盼] 天天就盼这个！ | 这天气，真敞亮！
+v_tank_ability0 | 学着 | [unhurried, dark, weight on 学着] 瞧好了，学着点。 | 瞧好了啊，孩子们。
+v_tank_ability1 | 豁出去 | [roars, everything wide open on 豁出去] 老伙计，豁出去了！ | 老伙计，再快点儿！
+v_tank_ability2 | 没写 | [sly, half under his breath, lands on 没写] 说明书上可没写。 | 这招，书上可没有。
+v_tank_retreat0 | 倒车 | [grumbled low into his collar] 听听， [mocking, high on 倒车] 让咱倒车！ | 听听，让咱回家！
+v_tank_retreat1 | 哪个 | [short startled bark] 倒挡！ [scolds, gallops off from a high 哪个] 哪个是倒挡？ | 掉头！往哪边掉啊？
+v_tank_retreat2 | 刚 | [high whine, stretches 刚, sags offended] 我才刚停好车！ | 我才刚坐热乎！

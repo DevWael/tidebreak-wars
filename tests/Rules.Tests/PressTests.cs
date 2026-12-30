@@ -17,11 +17,11 @@ public class PressTests
     }
 
     [Fact]
-    public void Only_a_match_of_more_than_two_knows_of_it_and_Easy_never()
+    public void Medium_knows_of_it_among_more_than_two_Hard_on_every_large_map_and_Easy_never()
     {
         foreach (BotLevel level in Enum.GetValues<BotLevel>())
         {
-            Assert.False(new Match(MatchSetup.Teams(1, Map.PracticeEight, "1v1", level)).BuilderOf(0)!.Presses);
+            Assert.Equal(level == BotLevel.Hard, new Match(MatchSetup.Teams(1, Map.PracticeEight, "1v1", level)).BuilderOf(0)!.Presses);
             Assert.False(new Match(MatchSetup.Bases(1, level, level) with { Map = Map.PracticeBases }).BuilderOf(0)!.Presses);
             Assert.Equal(level > BotLevel.Easy, new Match(MatchSetup.Teams(1, Map.PracticeEight, "1v1v1", level)).BuilderOf(2)!.Presses);
         }

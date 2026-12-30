@@ -1,0 +1,21 @@
+v_pilot_select0 | embaixo | [lazy, slides low, embaixo hangs] Bom dia aí embaixo. | -
+v_pilot_select1 | cima | [lazy, vowels lying down, lifts on cima] Tô aqui em cima. [flicked down, friendly and short] Fala. | -
+v_pilot_select2 | Bora | [cool, lazy, half a smile] Óculos escuros. [short and light] Bora. | -
+v_pilot_select3 | Tranquilo | [lazy, half a smile, long i in Tranquilo] Tranquilo. [short, friendly] Pode falar. | - | speed=slow
+v_pilot_select4 | comigo | [dreamy, slow vowels, drifting] Vista linda, suquinho... [awake late, amused lift on comigo] oi, é comigo? | -
+v_pilot_move0 | volto | [curves like the wing, smile on volto] Vou ali e já volto. | -
+v_pilot_move1 | passei | [tilts slowly, long and low] Dá licencinha... [slips by on breath, end glides] passei. | -
+v_pilot_move2 | resolvido | [snappy start, resolvido left floating] Tá resolvido. | -
+v_pilot_move3 | vento | [loose and airy, leans on vento] Quem pilota é o vento. | - | speed=normal | loud=low
+v_pilot_move4 | trânsito | [asks it slowly, letting you guess] Sabe o que é bom aqui? [chuckles low, tosses down trânsito] Não tem trânsito. | -
+v_pilot_attack0 | indo | [thin, all smile gone] Achei. [tighter, tipped forward on indo] Tô indo. | Já vi. Tô indo.
+v_pilot_attack1 | ali | [steady aim, soft landing on ali] Vai cair bem ali. | Vai ser bem ali.
+v_pilot_attack2 | chegando | [smile gone, one line tightening upwards to chegando] Abre aí, tô chegando! | Dá licença, tô chegando!
+v_pilot_attack3 | cima | [close to the mask, teasing on cima] Não olha pra cima. | Cuidado com o chapéu.
+v_pilot_attack4 | três | [counts cool, on two steps] Um, dois... [cuts in early, leaps up on três] nem precisa do três. | Um, dois... e já fomos.
+v_pilot_ability0 | nada | [genuinely asking, light and high] Isso? [brushes it off, smiling downwards to nada] Isso não é nada. | Isso? Isso é fácil.
+v_pilot_ability1 | deixo | [posing, end lifted] Quer foto? [generous, slides down lazily on deixo] Eu deixo. | Quer acenar? Eu deixo. | speed=normal | loud=normal
+v_pilot_ability2 | estaciono | [chatty and level, estaciono rolls out lazily] É assim que eu estaciono. | É assim que eu dirijo.
+v_pilot_retreat0 | voltando | [cool by a thread, quick on voltando] Já tava voltando. | Já tô chegando.
+v_pilot_retreat1 | troco | [tossed back lightly, troco left hanging] Fica com o troco. | Por hoje tá bom.
+v_pilot_retreat2 | atrasada | [warm praise, a shade too kind] Boa ideia. [cool, atrasada lazy and long] Chegou atrasada. | Boa ideia. Era minha.

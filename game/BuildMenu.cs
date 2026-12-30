@@ -52,9 +52,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         _keys.Clear();
         if (Battle.Base is not { } own) return;
         Rect2 above = Hud.Part<ResourcePanel>().Frame;
-        int[] offers = Stuffed ?? own.Offers(Battle.OpenTab);
-        // In a first match, while the hints lead to the first tank, only what can be built is there: each new building brings the next ones.
-        if (Stuffed == null && Settings.Has(Habit.Hints) && Newcomer.IsEased(Battle.Match.Setup)) offers = [.. offers.Where(t => Battle.Match.World.Types[t].Upgrade == null && own.Lack[t] is not (Lack.NeedsBuilding or Lack.NoMaker or Lack.OnlyOne) || own.Jobs.Any(j => j.Type == t))];
+        int[] offers = Stuffed ?? Battle.Offered(Battle.OpenTab);
         // The tools stand where one builds: with the base and the defences. Their keys work everywhere. The page is only as high as its cards need.
         bool tools = Battle.OpenTab is Tab.Structures or Tab.Defences;
         float x = above.Position.X + Side, room = above.Size.X - 2 * Side, y = above.End.Y + 4 + Tabs + (tools ? 6 + Tooth : 0) + Name;

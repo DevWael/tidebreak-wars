@@ -449,6 +449,8 @@ public sealed partial class World
             if (IdOf(enemy) + 1 == old) far = far * 3 / 4; // it does not change its mind all the time
             if (far < nearest) (nearest, best) = (far, enemy);
         }
+        // A building near it is shot at: it goes to whoever does that, as the others do (World.Answer.cs), and no further.
+        if (best < 0 && Order[i] == OrderKind.None && !HasStanding(i) && Has(i, Wit.HelpsFar) && CanBreak(giant, TypeOf(i), i)) best = Calls(i).Enemy;
         if (best < 0) return;
         giant.Prey = IdOf(best) + 1;
         if (!IsMoving(i) && Order[i] == OrderKind.None) { _guard[i] = -1; _path[i].Clear(); _next[i] = 0; _path[i].Add(new PathFinder.Stop(CellOf(i), 0)); }

@@ -1,0 +1,13 @@
+# The twelve sharp battles: one line each, before a small and difficult task
+m_bait_briefing0 | nunca | [even, placed one by one] Seis caminhões na areia. [low private smile, nunca drawn out] Saqueador nunca lê a tábua das marés. | -
+m_mortars_briefing0 | quatro | [over the noise, clipped, quatro stands out] Segure o forte por quatro minutos. [lower, strictly correct] Os morteiros deles são muito bons. [regrets his fairness, short low sigh] Infelizmente. | Segure o forte por quatro minutos. A pontaria deles é muito boa. Infelizmente.
+m_reef_briefing0 | mar | [courteous, one even easy line] Cinco fragatas contra os nossos dois navios velhos, de fundo chato. [slower, mar opened gently] Repare no mar. | -
+m_bridge_briefing0 | bonita | [adds it up, cool] Treze tanques, uma ponte. [lighter, begins to drift] E é uma ponte… [already sorry, bonita slow and warm] tão bonita, Comandante. | Treze máquinas, uma ponte. E é uma ponte tão bonita, Comandante.
+m_wood_briefing0 | pacientes | [whisper at full gallop] Seis caminhões vão passar por este bosque. Vocês são árvores. [slows by force, pacientes long and trembling] Árvores muito pacientes. | -
+m_lift_briefing0 | peso | [noble regret, a slope downward] Eles têm oito canhões, e os meus abutres não têm bombas. [fatherly, peso comes last, with a smile] Mas carregam peso. | Eles têm oito. Os meus abutres, nenhum. Mas carregam peso.
+m_airships_briefing0 | pressa | [breath, then two numbers] Três dirigíveis, nove antiaéreos. [looks up, slow pride leaning on pressa] Meus dirigíveis nunca têm pressa. | Três dirigíveis, nove torres. Meus dirigíveis nunca têm pressa.
+m_ice_briefing0 | nevando | [two facts, downhill, toneless] Meus tanques estão presos numa rocha. Tem navio chegando. [long breath out, nevando softer, almost glad] Pelo menos está nevando. | Meu pessoal está preso numa rocha. Tem navio chegando. Pelo menos está nevando.
+m_soldiers_briefing0 | doze | [cool, as if discussing a guest] É da altura do farol, e cospe fogo. [a stop, lighter, doze very dry] Nós somos doze. | É da altura do farol, e está furioso. Nós somos doze.
+m_quiet_briefing0 | dormindo | [close and exact, step by step] Tome o porto antes do amanhecer. [genuinely anxious, hushed on dormindo] E em silêncio: os vizinhos estão dormindo. | -
+m_wall_briefing0 | baixo | [survey result, evenly read] Quatro canhões vigiam por cima do muro. [closer, lower, baixo set softly] Lá ninguém nunca olha para baixo. | Quatro holofotes vigiam por cima do muro. Lá ninguém nunca olha para baixo.
+m_twenty_briefing0 | Continua | [unworried, level] Eles são vinte. A estrada é uma só. [offers it like a second cup] Conte de novo, por favor. [bows out gently, continua a little longer] Continua uma só. | -

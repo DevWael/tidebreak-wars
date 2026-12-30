@@ -36,6 +36,16 @@ public partial class SelfTest
         RenderingServer.RenderLoopEnabled = false;
         ulong stop = Time.GetTicksMsec() + (ulong)seconds * 1000;
         string map = MatchChoice.Plan.Title;
+        // --again=rules,help: only these pages, again and again. A page that loads the same picture each time it opens, and lets it go in between, shows it so.
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--again=")) is { } again)
+        {
+            while (Time.GetTicksMsec() < stop) foreach (string page in again[8..].Split(',')) await Show(page, 2);
+            Volatile.Write(ref ends, true);
+            await Task.WhenAll(sweepers);
+            RenderingServer.RenderLoopEnabled = true;
+            Check($"{again[8..]} came and went {shown} times under a clean-up without a pause", shown > 10);
+            return;
+        }
         for (int round = 0; Time.GetTicksMsec() < stop; round++)
         {
             // The set-up paints its map again with each step of the sea.

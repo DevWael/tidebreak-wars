@@ -208,8 +208,14 @@ public sealed partial class Session : IDisposable
     /// <summary>A tick is over. Every few seconds the computers compare their fingerprints.</summary>
     public void Did(int tick, Func<ulong> print)
     {
-        if (WantsPrint(tick)) lock (_door) _up?.Send(new Parcel(Word.Print).Num(tick).Long(print()));
+        if (!WantsPrint(tick)) return;
+        ulong mine = print();
+        Keeps?.Add((tick, mine));
+        lock (_door) _up?.Send(new Parcel(Word.Print).Num(tick).Long(mine));
     }
+
+    /// <summary>For tools/breaker.py: every fingerprint that was told, when somebody wants to have them.</summary>
+    public List<(int Tick, ulong Print)>? Keeps { get; set; }
 
     /// <summary>The state before a turn that says Keep. Only the one of the host is sent around.</summary>
     public void Offer(int tick, byte[] state, Chronicle chronicle, Past? past = null) { lock (_door) _referee?.Offer(tick, state, chronicle, past ?? Past.None); }
@@ -299,6 +305,7 @@ public sealed partial class Session : IDisposable
         if (_farewell >= 0 && now - _farewell > 500 && _up is Link) HostLeaves(now);
         _referee?.Look(now);
         LookForHost(now);
+        LookForLost(now);
         SendMark(now);
         Flush(now);
         if (_referee != null) Tidy(now);
@@ -337,6 +344,8 @@ public sealed partial class Session : IDisposable
             case Letter.Farewell:
                 if (_up is Link host && letter.Long() == host.Mine && _farewell < 0) _farewell = now;
                 break;
+            case Letter.Where: HearWhere(ref letter, from); break;
+            case Letter.Here: HearHere(ref letter, from, now); break;
             case Letter.Hello:
                 ulong theirs = letter.Long(), rules = letter.Long();
                 // The same question twice gets the same answer.
@@ -447,6 +456,7 @@ public sealed partial class Session : IDisposable
                     // Somebody on the computer of the host himself: from here he is where the host is.
                     if (IPAddress.IsLoopback(at.Address) && _up is Link up) at = new IPEndPoint(up.There.Address, at.Port);
                     peers[who] = at;
+                    NoteWhere(who, at);
                 }
                 _peers = peers;
                 break;
@@ -555,12 +565,14 @@ public sealed partial class Session : IDisposable
         Note("the host has left");
         if (HostNumber >= 0) _news.Enqueue(new News(NewsKind.HostLeft, HostNumber)); // else he has only watched
         _gone.Add(HostNumber);
+        _saidBye.Add(HostNumber);
         LoseHost(now);
     }
 
     private void LoseHost(long now)
     {
         if (_lost >= 0) return;
+        if (_up is Link host) NoteWhere(HostNumber, host.There);
         (_lost, _up, _knock, _holds, _resume) = (now, null, 0, true, -1);
         _links.Clear();
         _tried.Clear();
@@ -585,6 +597,8 @@ public sealed partial class Session : IDisposable
     private void BecomeHost(long now, bool alone)
     {
         Note("I am the host now");
+        // Nobody is left who could find me, so nobody is waited for: he has waited long enough for the old host.
+        if (alone) foreach (Person other in Persons.Where(p => p.Player != Player)) _gone.Add(other.Player);
         _referee = Referee.Heir(Setup!, [.. Persons], _turns, _first, Percent, PausedBy, _gone, _settings, Note, now);
         _referee.Over = _over;
         _referee.WarNow = War;
@@ -611,7 +625,7 @@ public sealed partial class Session : IDisposable
             return;
         }
         // While the world is built the rules hold up everything here too, so the host is given more time.
-        if (_lost < 0) { if (_up == null || _up.Silence(now) > (Stage == Stage.Loading ? 3 : 1) * _settings.HostGone) { Note("the host is silent"); LoseHost(now); } return; }
+        if (_lost < 0) { if (_up == null || _up.Silence(now) > (Stage == Stage.Loading ? 2 : 1) * _settings.HostGone) { Note("the host is silent"); LoseHost(now); } return; }
         if (_heir < 0) return;
         if (_up == null) Knock(_peers[_heir], now);
         if (now - _heirSince > _settings.Gather || now - _lost > _settings.Alone) NextHeir(now);
@@ -625,6 +639,9 @@ public sealed partial class Session : IDisposable
         _news.Clear();
         (Setup, Player, Persons, _first, _done, _didTold, _wantsState, _repairs, _arrival, HostNumber, _lost, _heir, Percent, PausedBy, Delay, _over, _holds, _resume) = (null, -1, [], 0, 0, -1, false, false, null, -1, -1, -1, 100, -1, 0, false, false, -1);
         _gone.Clear();
+        _saidBye.Clear();
+        _lastAt.Clear();
+        _reunion = null;
         (_counted, Watches, Asking, _army, _tourney, _runs) = (false, false, null, -1, null, null);
     }
 

@@ -14,6 +14,16 @@ public partial class SelfTest
         main.ShowHome();
         await Until(() => Ahead.IsIdle, 600);
         await Frames(4);
+        // Nobody has to wait for it.
+        if (FindButton(main, "ARMOURY") is { } door)
+        {
+            door.EmitSignal(BaseButton.SignalName.Pressed);
+            bool waits = Find<WaitScreen>(main).Any();
+            foreach (WaitScreen wait in Find<WaitScreen>(main)) wait._Input(new InputEventAction { Action = "ui_cancel", Pressed = true });
+            await Frames(60);
+            Check("Esc while it is prepared leads back to the first screen", waits && main.Armoury == null && Find<HomeScreen>(main).Any() && !Find<WaitScreen>(main).Any());
+            await Until(() => Beside.Busy == 0, 600);
+        }
         // Once in and out, so that what every battle loads is there. After that nothing more may stay.
         await Enter();
         while (main.Armoury != null) await Tap(Key.Escape);

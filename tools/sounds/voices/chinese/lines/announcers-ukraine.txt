@@ -1,0 +1,52 @@
+a_ukraine_welcome0 | 焊 | [pops up, bright] 嗨，老板！ [bounces along, proud on 焊] 这屋子有一半是我焊的！ [wide open, flies up] 您随便摸！ | -
+a_ukraine_winning0 | 冲冲冲 | [bright, already running] 嘿，要赢了！ [faster, bossy, a laugh behind it] 谁也不许坐下！ [three hops on 冲冲冲, highest on the last] 冲冲冲！ | -
+a_ukraine_losing0 | 坐着 | [disbelief, jumps up] 不是吧？他们要赢了！ [incredulous, higher on 坐着] 咱们还坐着？ [short bounce, lower] 动起来呀！ | -
+a_ukraine_flood_soon0 | 高处 | [two quick calls, second one higher] 涨潮了涨潮了！ [the peak, full lungs on 高处] 车快往高处冲！ [a shade lower, bright and hard] 只剩十秒！ | -
+a_ukraine_ebb_soon0 | 深水区 | [rolls down the stairs, fast] 退潮了，海要跑啦！ [lower, bounces hard on 深水区] 船快往深水区冲！ [last step, drops off] 只剩十秒！ | -
+a_ukraine_flood0 | 哪儿 | [splash, up and out] 哇，潮水涨满了！ [swings along, wide on the first 哪儿] 船想去哪儿就去哪儿！ | -
+a_ukraine_ebb0 | 桥 | [plops down, amused] 潮水退光了！ [cheeky, grins wide on 桥] 谁还用得着桥呀？ | -
+a_ukraine_tide_risk0 | 上坡 | [quick and bright, no breath first] 车要泡汤了！ [shoves from below, high on 上坡] 快上坡！ [three dry pops, lower] 上上上！ | -
+a_ukraine_ship_risk0 | 深水区 | [scolding, sharp and fast] 船别往沙滩上停啊！ [the peak, 深水区 long and far] 快去深水区！ [snaps it off] 走走走！ | -
+a_ukraine_ship_aground0 | 不能 | [bumps into it, short and high] 嘿，船卡住了！ [quick idea, sparkling] 能推吗？ [ball stops rolling, much lower on the first 不能] ……不能。真不能。 | -
+a_ukraine_tank_drowned0 | 响着 | [starts bright, runs out] 车沉了…… [low, small, no bounce on 响着] 里头的收音机，还响着呢。 | -
+a_ukraine_sea_stopped0 | 全是水 | [one bright rush, splashes on 全是水] 哇，楼里全是水！ [shrugs, two little steps down] 等退了潮再开工呗！ | -
+a_ukraine_ice_risk0 | 撤下来 | [bright and sharp, up at once] 冰裂了，咔咔响呢！ [the peak, hard on 撤下来] 车快撤下来！ [three pops, lower] 快快快！ | -
+a_ukraine_ice_ship_risk0 | 冻住 | [very fast, shivers on 冻住] 船要冻住了！ [even hammering, a shade lower] 出来出来，快出来呀！ | -
+a_ukraine_ice_broken0 | 还有 | [small crack, then quiet] 冰破了…… [flat line, turned away, soft on 还有] 刚才上面，还有辆车。 | -
+a_ukraine_vent_taken0 | 到手 | [quick and bright, snaps up 到手] 热泉到手了！ [quick, between her teeth] 管子接上！ [thrown away, light] 小意思！ | -
+a_ukraine_vent_taken1 | 有 | [drumming, pitch climbing] 热泉！热泉！ [delighted, higher, stretches 有] 哇，咱们有热泉了！ | -
+a_ukraine_vent_lost0 | 顺走 | [shout across the yard] 哎！ [half laughing, offended, hard on 顺走] 谁把咱们的热泉顺走了！ | -
+a_ukraine_vent_lost1 | 弄回来 | [pops short like a bulb] 嘿，热泉没了！ [nods once, very short] 行。 [lower, grin underneath, lands on 弄回来] 咱给它弄回来。 | -
+a_ukraine_vent_threat0 | 热泉 | [wide awake, bright and wide on 热泉] 他们围着热泉打转呢！ [flaps it away, sharp and short] 快把他们赶走！ | -
+a_ukraine_attacked0 | 挨揍 | [grabs him, one rush, hits 挨揍] 嘿，咱们的人挨揍了！ [short, pushed forward] 上啊！ | 嘿，咱们的人有麻烦了！上啊！
+a_ukraine_base_attacked0 | 听不见 | [far too loud, sharp] 基地挨打了！ [puzzled shout, climbing] 您说什么？ [all on one deaf note, loudest on 听不见] 我听不见！ | 基地出事了！您说什么？我听不见！ | moment=It went bang next to your antenna. You see that he is talking, hear only ringing, and answer much too loud.
+a_ukraine_hq_danger0 | 里头 | [wide awake, over the noise] 指挥中心在晃！ [fast, almost a laugh, loudest on 里头] 我还在里头呢！ [one short hard call] 救命！ | -
+a_ukraine_building_lost0 | 电线 | [bounces once, then rolls out] 哎，楼散架了…… [softer, a step lower on 电线] 那里头的电线，是我拉的。 | -
+a_ukraine_command_lost0 | 在呢 | [low and still, the grin is gone] 指挥中心塌了。 [tests the wire, a small catch] 线还通着，我还在。 [flares up, stubborn on 在呢] 在呢！ | -
+a_ukraine_unit_lost0 | 心疼 | [dull, no spring] 又没了一个。 [tiny, through her teeth, on 心疼] 哎，心疼。 | -
+a_ukraine_ship_lost0 | 再见 | [slips under, trailing] 船沉了…… [half smile, voice thins on 再见] 再见啦，小美人。 | -
+a_ukraine_air_lost0 | 喂 | [lands flat, short] 飞机掉了。 [calls it lightly, waits for a reply] 喂？ [fades to nothing on 喂] ……喂？ | -
+a_ukraine_air_raid0 | 飞机 | [very fast, sharp on 飞机] 嘿，他们的飞机来了！ [short, on the run] 头顶上！ [wide, to everybody, lower] 快拦住！ | -
+a_ukraine_submarine0 | 潜艇 | [short hiss, then low, thrilled on 潜艇] 嘘！潜艇！ [lower, very fast] 就在脚底下！ [tiny, close, little air] 您听！ | -
+a_ukraine_bridge_down0 | 焊机 | [short, drops in the middle] 嘿，桥断了！ [hunting around, brighter, clear on 焊机] 谁看见我的焊机了？ | -
+a_ukraine_capturing0 | 偷 | [pure disbelief, high, stretches the first 偷] 他们偷咱们的楼！ [lower, almost laughing] 楼也偷！ [lower still, shouted off fast] 快来人！ | -
+a_ukraine_captured0 | 插座 | [out of breath, triumphant] 楼到手了！ [flicked over her shoulder, light] 小意思！ [breaks off, delighted, wide on 插座] 哇，这么多插座！ | -
+a_ukraine_hacked0 | 黑 | [electric jolt, sharp and hard on 黑] 有人黑咱们！ [tumbles down in one breath, insulted] 楼里全停了！ [grin back, quick and light] 看我的！ | 有人拉了咱们的闸！楼里全停了！看我的！
+a_ukraine_ready0 | 接住 | [chirps it, bright] 楼好了！ [little throw, high on 接住] 接住！ | -
+a_ukraine_special_ready0 | 王牌 | [starts before her breath, 王牌 wide open] 哇，王牌能动了！ [voice squeaks with pride] 咱们造的！ [one proud, short beat] 就咱们！ | -
+a_ukraine_no_money0 | 螺丝 | [rattles it, cheerful] 嘿，没钱了！ [serious, tiny, rests on 螺丝] 就晃出来一颗螺丝，您要吗？ | -
+a_ukraine_low_power0 | 电厂 | [flickers, falls in jerks] 电要没了！ [clear push, firm on 电厂] 快快快，盖座电厂！ | -
+a_ukraine_bad_place0 | 放不下 | [short and bright, down on 放不下] 不行不行，放不下！ [slides it over, up] 往旁边来点儿！ | -
+a_ukraine_job_cancelled0 | 取消 | [one flick, skipping on 取消] 取消啦！ [bounces off the wall, light] 小意思！ | -
+a_ukraine_sold0 | 多要 | [short and flat, a slap] 楼卖了！ [teasing, dancing along, long on 多要] 换了我，得多要点儿！ | -
+a_ukraine_repair_start0 | 螺丝刀 | [muffled and low, from inside a wall] 修着呢！ [brushed off, no weight] 小意思！ [puzzled, climbing to 螺丝刀] 哎，我螺丝刀呢？ | -
+a_ukraine_enemy_power0 | 怪物 | [grin gone, fast, hard on 怪物] 他们造出武器了，跟怪物似的！ [springs forward, a tone lower] 走，拆了它！ | 他们造出个东西，跟怪物似的！走，拆了它！
+a_ukraine_enemy_ready0 | 散开 | [jumps up, cold drop at the end] 他们的武器好了！ [racing, highest on the first 散开] 散开散开！ [lower, words bumping] 别挤一块儿！ | 他们那怪物好了！散开散开！别挤一块儿！
+a_ukraine_strike0 | 红圈 | [loud, running up] 来了来了！ [sprints, 红圈 loudest and highest] 跑出红圈！ [lower, no gap] 快跑呀！ | -
+a_ukraine_strike_stopped0 | 哑火 | [bursts, air rushing out on 哑火] 嘿，哑火了！ [counts quickly, laugh wobbling, falling] 胳膊腿都在！小意思！ | -
+a_ukraine_power_ready0 | 轻点儿 | [loud, fast, bursting with pride] 嘿，咱们的武器好了！ [brakes hard, tiptoes onto 轻点儿] 那个按钮……您轻点儿。 | 嘿，咱们的机器好了！那个按钮……您轻点儿。
+a_ukraine_choose_target0 | 一戳 | [tilts up, waiting] 老板，往哪儿？ [light tap, bright on 一戳] 地图上一戳就行！ | -
+a_ukraine_launched0 | 飞 | [bursts with joy, high on the first 飞] 飞啦！ [chases after it, faster] 咱们的武器飞啦！ [all air gone, small] ……哇。 | 飞啦！咱们那家伙飞啦！……哇。
+a_ukraine_our_strike_stopped0 | 花 | [furious, short, stamped down] 飞到一半给拦了！ [wails, high on 花] 我还在上头画了朵花呢！ | -
+a_ukraine_victory0 | 赢了 | [bursts open, the second 赢了 far higher] 哇，赢了赢了！ [jumping, words bumping together] 音乐开大点儿！ [laughing, short] 再大！ [voice gives out, hoarse and happy] 把喇叭震破！ | -
+a_ukraine_defeat0 | 一块儿 | [all bounce gone] 输了。 [nods to herself, breath shaking] 没事。没事…… [picks up, first small spring] 给，螺丝刀。 [steady, lifting bit by bit] 咱们能修好。 [quiet, right beside him, on 一块儿] 一块儿修。 | -

@@ -14,6 +14,7 @@ public partial class BuildingModels
         public double Went;                             // when its power went
         public double Worked;                           // when it made something last
         public bool Asleep;
+        public float Sag;                               // 1 when it hangs down for want of power
     }
 
     private readonly Bulk[] _bulk = new Bulk[Snapshot.Capacity];
@@ -21,11 +22,11 @@ public partial class BuildingModels
     /// <summary>What its moving parts do in this picture. Call it once for each building.</summary>
     /// <param name="spins">The angle of what turns by itself.</param>
     /// <returns>How the whole leans, or nothing.</returns>
-    private Basis? Heave(int slot, Model model, float wanted, bool aims, bool asleep, bool works, out float spins)
+    private Basis? Heave(int slot, Model model, float wanted, bool aims, bool asleep, bool works, bool unpowered, out float spins)
     {
         ref Bulk it = ref _bulk[slot];
         bool isNew = it.Seen == 0 || _clock - it.Seen > Math.Max(0.5, _delta * 2.5);
-        if (isNew) it = new Bulk { Asleep = asleep, Went = -9 };
+        if (isNew) it = new Bulk { Asleep = asleep, Went = -9, Sag = unpowered ? 1 : 0 };
         it.Seen = _clock + 1e-6;
         if (model.Moves is 0 or 4 && !asleep) UnitModels.Swing(ref _turret[slot], ref it.TurretPace, wanted, aims ? 3 : 0.6f, aims ? 9 : 1.5f, _delta);
         if (it.Asleep != asleep) (it.Asleep, it.Went) = (asleep, _clock);
@@ -54,6 +55,14 @@ public partial class BuildingModels
         }
         if (it.Tilt.LengthSquared() + it.TiltPace.LengthSquared() * 0.002f < 1e-8f) it.Tilt = it.TiltPace = Vector2.Zero;
         return new Basis(Vector3.Right, it.Tilt.X) * new Basis(Vector3.Back, it.Tilt.Y);
+    }
+
+    /// <summary>A gun without power sinks slowly and swings once at the end. With power it rises quickly.</summary>
+    private float Sag(int slot, bool unpowered)
+    {
+        ref Bulk it = ref _bulk[slot];
+        it.Sag = _clock < 1 ? unpowered ? 1 : 0 : Mathf.MoveToward(it.Sag, unpowered ? 1 : 0, _delta / (unpowered ? 1.4f : 0.7f));
+        return Mathf.SmoothStep(0, 1, it.Sag) + (unpowered ? 0.12f * Mathf.Sin(it.Sag * Mathf.Pi) * it.Sag : 0);
     }
 
     /// <summary>A gate stays open for a moment after the work, for what comes out.</summary>

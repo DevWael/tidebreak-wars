@@ -48,7 +48,7 @@ internal static class Identity
         var file = new ConfigFile();
         file.SetValue("me", "name", _name ?? "");
         file.SetValue("me", "key", $"{_key:x16}"); // no text
-        if (!file.SaveWhole(Path)) GD.PushWarning("The name for matches together could not be saved.");
+        if (!file.SaveWhole(Path, true)) GD.PushWarning("The name for matches together could not be saved.");
     }
 }
 
@@ -155,6 +155,15 @@ public sealed partial class TogetherScreen : SidesScreen
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); }
         ShowFoot();
         ShowHouses(Houses);
+    }
+
+    /// <summary>Somebody goes back to his friends: he knocks at once.</summary>
+    internal void GoTo(Func<Session> way)
+    {
+        _sat = false;
+        try { TakeSession(way()); }
+        catch (System.Net.Sockets.SocketException) { _said = T("No network"); }
+        ShowFoot();
     }
 
     private void OpenMatch()

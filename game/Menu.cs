@@ -498,7 +498,7 @@ public sealed partial class Emblem : Control
 /// <param name="name">The picture, or null when something else lies below and only the shade is needed.</param>
 public sealed partial class Backdrop(string? name, float dark, float shade = 0) : Control
 {
-    private readonly Texture2D? _picture = name == null ? null : GD.Load<Texture2D>($"res://assets/menu/{name}.webp");
+    private readonly Texture2D? _picture = name == null ? null : Handed.Picture(name);
     private static double _clock; // it goes on when the next screen has the same picture
 
     public override void _Ready()

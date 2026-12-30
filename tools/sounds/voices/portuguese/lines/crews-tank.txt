@@ -1,0 +1,21 @@
+v_tank_select0 | dormindo | [hoarse burst, climbs guiltily to dormindo] Eu não tava dormindo! | -
+v_tank_select1 | esfriou | [chest voice, almost purring] O motor esquentou. [drops low, mourns long on esfriou] O café esfriou. | -
+v_tank_select2 | batendo | [calls upwards, grumpy push on batendo] Quem é que tá batendo? | -
+v_tank_select3 | costas | [low groan sliding down] Ai, [pressed out, sinks into costas] minhas costas. | -
+v_tank_select4 | agora | [low grumble, leans heavily on agora] O que foi agora? | -
+v_tank_move0 | belezura | [soft and gravelly, coaxes up on belezura] Vamos lá, belezura. | -
+v_tank_move1 | pé | [barks, hits pé hardest] Olha o pé aí! | -
+v_tank_move2 | pressa | [settles comfortably low, stretches pressa] Pra que pressa? | -
+v_tank_move3 | vou | [first vou high and nagged] Já vou, [second one mumbled lower] já vou. | -
+v_tank_move4 | mudança | [grunts as if lifting, wide on mudança] Lá vai a mudança. | -
+v_tank_attack0 | serviço | [one punch upwards, voice cracks] Opa! [tumbles after it, brightest on serviço] Agora tem serviço! | Opa! Vamos trabalhar!
+v_tank_attack1 | porta | [swings up, lands hard on porta] Bate nessa porta! | Toca a campainha deles!
+v_tank_attack2 | acordei | [starts deep, leaps up at the end of acordei] Agora eu acordei! | Bom dia, minha gente!
+v_tank_attack3 | sim | [rises from the chest, wide and happy on sim] Aí sim, belezura! | Muito bem, belezura!
+v_tank_attack4 | cedo | [over the noise, grins, wide on cedo] Por isso eu levanto cedo! | Que dia bonito, gente!
+v_tank_ability0 | aprende | [unhurried, dark, weight on aprende] Olha e aprende. | Agora presta atenção.
+v_tank_ability1 | tudo | [roars, everything wide open on tudo] Vai com tudo, belezura! | Força aí, belezura!
+v_tank_ability2 | conta | [sly, half under his breath, pleased on conta] Isso o manual não conta. | Essa não tá no livrinho.
+v_tank_retreat0 | pode | [mocking, high and disbelieving] Voltar? [grumbled low into his collar, hits pode] Vê se pode! | Pra casa? Vê se pode!
+v_tank_retreat1 | ré | [short startled bark] Ré! [scolds, gallops up to the last ré] Cadê a ré? | Pra trás! Qual é a marcha?
+v_tank_retreat2 | estacionar | [whines upwards, sags offended on estacionar] Acabei de estacionar! | Acabei de sentar!

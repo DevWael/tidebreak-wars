@@ -107,6 +107,7 @@ public abstract partial class SidesScreen
     private void Elsewhere(Vector2 at)
     {
         string was = _about;
+        if (was == "") return; // the second half of a double click: it is shut already
         Shut();
         PassOn(this, at, FindChild(was, true, false)); // no text
     }

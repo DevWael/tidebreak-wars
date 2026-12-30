@@ -1,0 +1,12 @@
+v_usa_select0 | Sonnenschein | [big lazy hello, swings to Sonnenschein] Na, Sonnenschein! | -
+v_usa_select1 | kaue | [full cheek, muffled, long on kaue] Moment. Ich kaue. | -
+v_usa_select2 | leer | [a little too innocent, bright on leer] Mund ist leer. [quick push, ends wide open] Los! | -
+v_usa_select3 | Brot | [neighbourly, stretched wide] Ich bin ganz Ohr. [drops low, protective, weight on Brot] Finger weg vom Brot! | -
+v_usa_move0 | das | [hungry swoop up, snatches on das] Oh, das nehm ich! | -
+v_usa_move1 | Hunger | [one big sigh, round on Hunger] Mann, hab ich Hunger! [snaps awake, short] Los! | - | speed=quick
+v_usa_move2 | Pommesbude | [casual, light, half aside, up on Pommesbude] Kommt 'ne Pommesbude, [settled and sunny, no discussion, low] halt ich an. | -
+v_usa_attack0 | Essen | [rings across a whole valley, wide on Essen] Essen ist fertig! | Kommt alle zu Tisch!
+v_usa_attack1 | groß | [ladles it out, bounces up on groß] Einmal groß, kommt sofort! | Großer Teller, kommt sofort!
+v_usa_attack2 | genug | [motherly, leaning in close] Noch Hunger? [whoops, genug big, wide and long] Ist genug da! | Noch nicht satt? Ist genug da!
+v_usa_retreat0 | Abendessen | [perks up, hurries to Abendessen] Ab zum Abendessen! | Zu Hause steht das Essen!
+v_usa_retreat1 | Hunger | [consoling, slow and low] Wir haben nicht verloren. [mouth waters, rolls into Hunger] Wir haben Hunger. | Wir sind nicht müde. Wir haben Hunger.
