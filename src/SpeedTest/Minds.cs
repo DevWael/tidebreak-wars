@@ -164,9 +164,9 @@ internal static class Minds
     /// <summary>Whole matches with bases between two computers of one level: the units of one have all wits, those of the other have none.</summary>
     public static int Whole(string map, int matches, BotLevel level, Wit wits, Wit others, ulong from)
     {
-        // purse=Everybody: how the money of the new one is dealt out when it is short, against purse.old=Everybody; without it both have the way of the game.
+        // purse=Turns: how the money of the new one is dealt out when it is short, against purse.old=Everybody. Without it both have the way that computers have in the game.
         Purse Of(string name, Purse normal) => Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith(name + "=")) is { } said ? Enum.Parse<Purse>(said[(name.Length + 1)..]) : normal;
-        Purse purse = Of("purse", default), before = Of("purse.old", default);
+        Purse purse = Of("purse", Purse.Everybody), before = Of("purse.old", Purse.Everybody);
         int threads = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("threads=")) is { } so ? int.Parse(so[8..]) : 3;
         int won = 0, lost = 0;
         long ticks = 0;

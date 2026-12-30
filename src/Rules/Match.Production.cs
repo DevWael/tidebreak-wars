@@ -202,7 +202,7 @@ public sealed partial class Match
                     Spend(player, due);
                     if (job.Work == 0) player.Supply += World.Types[job.Type].Supply;
                     job = job with { Work = work, Paid = job.Paid + due };
-                    if (work == all && next == n) player.Served.Add(LineOf(job));
+                    if (due > 0 && player.Had.Count > 0) NoteTurn(player, job, due);
                 }
             }
             if (job.Work < all) { player.Queue[n] = job with { State = state }; continue; }
@@ -223,6 +223,7 @@ public sealed partial class Match
             else player.Queue[n] = job with { State = JobState.MapFull };
         }
         if (!poor) player.Turn = null;
+        if (player.Had.Count > 0 && player.Money > 10 * Short) player.Had.Clear(); // there is enough again
         if (poor && !player.WasPoor) Tell(EventKind.NoMoney, p, -1);
         player.WasPoor = poor;
     }

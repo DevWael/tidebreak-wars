@@ -14,9 +14,9 @@ What was asked: [next/sea-power.md](next/sea-power.md). A player who was told to
 
 Played by hand on Wadden Sea against Easy: five ships at the end of high water. The line lies around the whole base.
 
-![Ships fire over the shore at high water](../design/shots/sea-power-landing.jpg)
+![At high water a fleet fires over the sea wall into a base](../design/shots/sea-power-landing.jpg)
 
-From a real match between two computers on Hard (Wadden Sea, slow sea, match 8, 24:26): ships and a Sky Carrier in front of the base at high water, and drones over it.
+From a real match between two computers on Hard (Wadden Sea, slow sea, seed 33, 27:50): eleven shells and missiles of France are in the air, some from further away than the same guns reach without the high water. Nobody is ashore in it.
 
 ## What we found
 
@@ -27,6 +27,7 @@ Two computers on Hard, one against one, at most 45 minutes.
 - **Ships are stopped by ships:** seven to nine of ten on the large coasts. On the small ones aircraft, land and ships share it. The Harpoon Pier sinks hardly anything.
 - **The yard** is there after 7 to 10 minutes on the large coasts, and after 9 to 14 on the small ones, there in about two of three matches. Of 99 yards that fell, 41 fell to ships, 38 to aircraft and 20 to land units. Ships destroy about their own price, so a yard is worth it, but no more than a factory.
 - **By hand against Medium:** whoever builds the yard first is attacked on foot at 4:40, still at low water, and loses his power plants. Going to sea begins after the first defence.
+- **By hand against Hard, with the plan to win at sea: lost,** see below.
 - **The fleet of the computer was sent out and called home every four seconds while the sea fell,** for two minutes and more. It stood still and ran aground. Test: `SeaPowerTests`.
 
 ## What was changed
@@ -50,7 +51,13 @@ Decided:
 
 ## Measured
 
-HEADTOHEAD
+**New rules against old, in the same match** (Hard, slow sea, sides changed every other match): the side with all of them won **24 of 38** that ended in 45 minutes. 22 of 60 had no end. Chance alone gives that or more about once in fourteen, so it is likely but not certain that they help.
+
+| Coast | New side won |
+| --- | --- |
+| Northern Fjords | 10 of 13 |
+| Salt Coast | 8 of 14 |
+| Storm Coast | 6 of 11 |
 
 **Both sides before, both sides after,** 8 matches on each of the five coasts (Storm Coast, Salt Coast, Northern Fjords, Strait of Malacca, Wadden Sea):
 
@@ -72,10 +79,26 @@ HEADTOHEAD
 
   Nothing moved by more than chance. But Germany, Pakistan and Russia were outside 40 to 60 already in this count, and North Korea is now at 39%: that is for the thread balance.
 
+## By hand against Hard
+
+Slow sea, always with the plan to win with ships. Clicks took seconds on this computer, so a quick person does better than this.
+
+1. **Wadden Sea from the start:** given up at 8:00. Tanks came over the flats at low water. One vent against five was left, and the first Lamplighter was minutes away.
+2. **Strait of Malacca from the start:** given up at 3:05. Four vehicles stood in the base before the yard did.
+3. **Malacca, an Admiral of the computer led until 14:00:** given up at 15:32. The Harbour Command fell in the attack that was already going on.
+4. **Wadden Sea, an Admiral led until 5:00, then to the end: defeated at 16:51.** Yard at 9:10, first Lamplighter at 10:30, high water over at 13:00. Four ships were the most at one time. They sank a transport and chased a raider that had already burned an extractor. Bombers took the yard, then the big bomb hit the base, and eight vehicles crossed the dry flats.
+
+What that says:
+
+- **The great moment did not come.** Against Hard, the first high water (8:00) is too early for a fleet, and the second one (24:00) is after the match. Ships alone do not win there: they come after the ground is held.
+- **What ships did was clear.** The lines, "ship in danger" and "would wait for deep water, there in 8:41" said in time what the sea would do. Whether it is clear why a base burns under the guns of a fleet was seen only against Easy.
+- **A possible next step,** not done because it is a matter of balance: a yard that is cheaper or quicker to have before the first high water.
+
 ## Not done, not proven
 
-- Of three matches by hand only parts of two were played: Medium until minute 5, Easy until minute 15. Hard was not played.
+- Of the other two matches by hand only parts were played: Medium until minute 5, Easy until minute 15. No match by hand was won with ships.
 - Not counted: very slow and low water after the change, the countries on the large coasts, teams, Medium and Admiral.
+- In the still picture the base does not burn yet. Shells of ships are thin lines, and what they hit shows little fire: whoever wants the moment louder should begin there.
 - That a player understands the lines without help has only been judged from pictures.
 
 ## For builders
@@ -84,4 +107,4 @@ HEADTOHEAD
 - `game/Battle.SeaPower.cs` draws the lines, for 16 ships at most.
 - **Matches with ships are not the ones of before,** so old replays with ships end differently. The expected fingerprint of the crowd is the same: it has no high water with ships in reach.
 - **Measure:** `SpeedTest -- seapower 8 Hard maps="Storm Coast" seas=Slow [kinds] [lift=none|half|tide|fleet|all]`. `half`, `tide` and `fleet` take one of the rules away from one side of each match, `all` takes all of them, `none` from both.
-- **Find a landing for a picture:** `SpeedTest -- seapower 12 Hard moments maps="Wadden Sea" seas=Slow`, then `tools/look.sh` with the words it prints and `--teams=1v1`.
+- **Find a salvo for a picture:** `SpeedTest -- seapower 30 Hard moments maps="Wadden Sea" seas=Slow from=15`, then `tools/look.sh` with the words it prints and `--teams=1v1`. The countries belong to the seed: with others it is another match.
