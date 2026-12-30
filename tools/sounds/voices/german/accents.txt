@@ -1,0 +1,50 @@
+# person | accent in German, always light | returning phrase
+announcer-usa | light American: soft r, long easy vowels, otherwise excellent German from forty years of harbours | Kaffee ist fertig.
+announcer-france | light French: h hardly there, r in the throat, the last syllable gets the weight | Geht aufs Haus.
+announcer-germany | none: plain, exact standard German, crisp ends of words | Ich hab's ja gesagt.
+announcer-pakistan | light Pakistani: even, musical syllables, soft tapped r | Wenn ich bitten darf.
+announcer-ukraine | light Ukrainian: rolled r, open singing vowels, quick | Kinderspiel!
+announcer-russia | light Russian: dark l, rolled r, long stressed vowels | Hab schon Schlimmeres gesehen.
+announcer-china | light Chinese: each syllable placed, short word endings, very clear | Das kommt in der Prüfung dran.
+announcer-egypt | light Egyptian: rolled r, long warm vowels, big melody | Haben Sie schon gegessen?
+announcer-north-korea | light Korean: all syllables equally long, neat endings, very correct grammar | Offiziell.
+announcer-iran | light Persian: soft r, long open a, the end of the word leans forward | Die Nacht ist lang.
+unit-tank | light Ruhr: broad, dry, warm | -
+unit-hover | young Berlin, light and very fast | -
+unit-ship | old-school Hamburg gentleman: clear, courteous, unhurried | -
+unit-infantry | light Bavarian: broad, firm, warm; the words stay those of everybody | -
+unit-engineer | light Rhineland: soft, singing, down to earth | -
+unit-pilot | light Vienna: smooth, lazy ends of words | -
+unit-drone | none: level young standard German | -
+unit-sub | light North Sea coast: close, soft, unhurried | -
+unit-redfoot | light Georgian: rolled r, wide warm vowels | -
+unit-redtank | light Russian, heavy and slow | -
+unit-redboat | light northern Russian, soft | Schlafen Sie gut.
+unit-redpilot | light Bulgarian: firm r, quick | -
+unit-usa | light Texas: big lazy vowels, soft r | -
+unit-france | light French | -
+unit-germany | none: plain standard German, dry and quick | -
+unit-pakistan | light Pakistani | -
+unit-ukraine | light Ukrainian | -
+unit-russia | light Russian | -
+unit-china | light Chinese | -
+unit-egypt | light Egyptian | -
+unit-north-korea | light Korean | -
+unit-iran | light Persian | -
+commander-usa | light American, elegant, unhurried | -
+commander-france | light French | -
+commander-germany | none: the clear, polished German of an old gentleman from Hanover | -
+commander-pakistan | light Pakistani, old school | -
+commander-ukraine | light Ukrainian | -
+commander-russia | light Russian | -
+commander-china | light Chinese | -
+commander-egypt | light Egyptian | -
+commander-north-korea | light Korean, perfect grammar | Er wurde genehmigt.
+commander-iran | light Persian | -
+machine-nine | none: the clean, courteous German station announcer of 1961 | -
+machine-ten | none: clear neutral German | Hab ich das gut gemacht?
+machine-eleven | none | -
+village-anisa | light Egyptian, plain speech of the coast | -
+village-awadein | light Egyptian, broad and coastal | -
+village-simsim | light Egyptian | -
+village-karima | light Egyptian | -

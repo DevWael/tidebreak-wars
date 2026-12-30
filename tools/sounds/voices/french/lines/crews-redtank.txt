@@ -1,0 +1,21 @@
+v_redtank_select0 | chatouille | [rumbles awake, sinks on chatouille] Qui me chatouille ? | -
+v_redtank_select1 | œil | [one long yawning stone, œil barely lifted] J'ouvre un œil. | -
+v_redtank_select2 | Hier | [level, gravel in the throat] J'ai entendu. [drops Hier like a sack] Hier. | -
+v_redtank_select3 | Lentement | [two heavy stones, Lentement the wider] Parlez. Lentement. | -
+v_redtank_select4 | bon | [steady as a hammer] Le moteur est vieux. [same tune, one shade warmer on bon] Le moteur est bon. | -
+v_redtank_move0 | pelouse | [from high above, almost gentle on pelouse] Pardon, la pelouse. | -
+v_redtank_move1 | avance | [leans long on avance, then rests] Mais j'avance, là. | -
+v_redtank_move2 | arriverai | [arriverai set down like bedrock] J'arriverai. | -
+v_redtank_move3 | si | [mildly interested, a grunt upwards] Pas de route ? [level, heavy on si, finished] Maintenant, si. | -
+v_redtank_move4 | avant vous | [sleepy, one level line] Passez devant. [far down in chest, certain on avant vous] J'y serai avant vous. | -
+v_redtank_attack0 | moi | [swells up from the floor, full on moi] Bon. À moi. | Bon. J'y vais.
+v_redtank_attack1 | une fois | [patient, final weight on une fois] Je sonne une fois. | Une fois suffit.
+v_redtank_attack2 | suis | [slow swing, thud down on suis] Un pas, et j'y suis. | Et j'y suis.
+v_redtank_attack3 | travail | [grunts, waking up inside] Bien. [second stone lands with pleasure on travail] Au travail. | Bien. On y va.
+v_redtank_attack4 | mur | [thunders in, full weight on mur] C'était un mur. [very small for so much man] Pardon. | C'était une porte. Pardon.
+v_redtank_ability0 | souffle | [quiet, swelling, huge breath on souffle] Je souffle un peu. | Je respire un bon coup.
+v_redtank_ability1 | tout | [deep roll, one great stone on tout] Et maintenant, tout. | Et maintenant, plouf.
+v_redtank_ability2 | assois | [considerate, very low] Tenez vos tasses. [sinks note by note, weight on assois] Je m'assois. | Rangez vos tasses. Je m'assois.
+v_redtank_retreat0 | avis | [turning away, avis sinks out of sight] J'ai changé d'avis. | Je rentre chez moi.
+v_redtank_retreat1 | direction | [level, thinking it over] Reculer... [sets direction down, bottom note] c'est aussi une direction. | Le retour, c'est aussi une direction.
+v_redtank_retreat2 | dodo | [one low yawning roll, falls heavily into dodo] Allez. Au dodo. | Allez. À la maison.

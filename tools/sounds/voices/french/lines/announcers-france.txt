@@ -1,0 +1,52 @@
+a_france_welcome0 | mer | [lifts high, then opens slowly] Bonsoir ! [glides down, curls up on mer] Je vous ai gardé la table avec vue sur la mer. | -
+a_france_winning0 | dessert | [bright, runs straight on] La victoire va être servie ! [playful, louder, up on dessert] Personne ne se lève avant le dessert ! | -
+a_france_losing0 | nous | [outraged, faster and faster, up to nous] Ils vont gagner, et l'addition sera pour nous ! [one sharp clap, lower] Pressons ! | -
+a_france_flood_soon0 | monter | [loud, already climbing] L'eau est en terrasse ! [jumps to the top on monter] Dix secondes pour monter ! | -
+a_france_ebb_soon0 | large | [high start, sliding down fast] La mer part sans payer ! [two dry taps, lower] Dix secondes ! [lowest, weight on large] Les bateaux au large ! | -
+a_france_flood0 | suivre | [smooth, lifted like silver] Marée haute. [ushers them past, light, curls on suivre] Si ces bateaux veulent bien me suivre... | -
+a_france_ebb0 | fond | [velvet, down one stair] Marée basse. [presents it, tiny curl on fond] La salle du fond est ouverte. | - | moment=The water has gone and the wide sea floor lies free. You announce it like the large back room that is opened for a party.
+a_france_tide_risk0 | tout de suite | [no smile, straight and fast] Les véhicules coulent ! [snaps, voice jumps up on tout de suite] Remontez, et tout de suite ! | -
+a_france_ship_risk0 | large | [tight and level, running on] Les bateaux vont rester sur le sable ! [hard on large, then drops] Au large, vite ! | -
+a_france_ship_aground0 | bien | [starts grand, stops short] Un bateau s'est échoué. [helpless sigh, leans on bien] Il dit qu'il est très bien là. | - | moment=It sits in the sand like a guest who will not leave after closing time. You have asked politely, and you pass on the answer.
+a_france_tank_drowned0 | demander | [soft, almost tender] La mer nous a pris un véhicule... [cool, clipped, bites demander] sans rien demander. | -
+a_france_sea_stopped0 | table | [discreet, regrets it lightly] Un bâtiment est inondé. [drawls, leans on table] La mer a pris notre meilleure table. | -
+a_france_ice_risk0 | rive | [thin and high, sharp] La glace cède ! [broader, a step lower, hits rive] Ramenez les véhicules sur la rive ! | -
+a_france_ice_ship_risk0 | ferme | [stabs it, very high] La mer gèle ! [wide, running on, hard on ferme] Sortez les bateaux avant qu'elle ferme ! | -
+a_france_ice_broken0 | solide | [sinks, hardly any sound] Un véhicule est passé sous la glace. [wondering, thins out on solide] Elle semblait si solide. | -
+a_france_vent_taken0 | caisse | [purrs, round and full] Le geyser est à nous. [mock formal, dancing, small bounce on caisse] C'est la caisse qui est contente. | -
+a_france_vent_taken1 | geyser | [feather light, sings geyser] Et un geyser, un ! [tossed back lightly while walking off] C'est pour la maison. | -
+a_france_vent_lost0 | pourboire | [flat, no curl] Ils sont partis avec un geyser, [offended, curls up on pourboire] et sans laisser de pourboire ! | -
+a_france_vent_lost1 | revoir | [scandalised, quick run upwards] On nous a volé un geyser ! [calls after them, falls on revoir] Et ça ne dit même pas au revoir ! | -
+a_france_vent_threat0 | dehors | [hard and dry, one height] Ils sont devant le geyser ! [door slammed, highest on dehors] C'est complet, dehors ! | -
+a_france_attacked0 | réservé | [cuts in, sharp] On nous attaque ! [indignant, tumbling up to réservé] Et ils n'ont même pas réservé ! | On nous bouscule ! Et ils n'ont même pas réservé !
+a_france_base_attacked0 | base | [thrown out, highest on base] Ils attaquent la base ! [quick, running on below it] Les vitres, mes belles vitres ! | Ça casse tout à la base ! Les vitres, mes belles vitres !
+a_france_hq_danger0 | chose | [tight and high, all charm gone] Le QG s'effondre ! [the peak, begs and orders, hard on chose] Mais faites quelque chose ! | -
+a_france_building_lost0 | addition | [lowers it gently, half voice] Nous avons perdu un bâtiment. [consoling, smooth, small lift on addition] Je le retire de l'addition. | -
+a_france_command_lost0 | terrasse | [no colour, stops on it] Le QG n'est plus. [one breath, upright, lifts on terrasse] Désormais, on sert en terrasse. | -
+a_france_unit_lost0 | place | [short, voice lowered] Il nous manque quelqu'un. [tender, unhurried, long on place] On lui garde sa place. | - | speed=slow
+a_france_ship_lost0 | lumières | [long vowels, sinking] Un bateau a sombré. [softer still, breath on lumières] Baissez un peu les lumières. | -
+a_france_air_lost0 | allure | [half lift, then lets go] Un avion nous a quittés. [admiring, slow, warm on allure] Avec beaucoup d'allure. | -
+a_france_air_raid0 | fenêtres | [spits it out, high] Des avions ennemis ! [lower, sweeping, one line to fenêtres] Éloignez-vous des fenêtres ! | Regardez là-haut ! Éloignez-vous des fenêtres !
+a_france_submarine0 | cuisine | [low, very even] Un sous-marin, juste dessous. [quieter, each sound placed, crisp on cuisine] Pas un bruit en cuisine. | -
+a_france_bridge_down0 | service | [unruffled, level, deep] Le pont est tombé. [charming again, light, curls up on service] Passez donc par l'entrée de service. | -
+a_france_capturing0 | cuisine | [furious, running, one height] Ils nous prennent le bâtiment ! [higher, voice slips on cuisine] Hors de ma cuisine ! | -
+a_france_captured0 | propriétaire | [grand announcement, opens on propriétaire] Changement de propriétaire : [aside, dry, low] ce bâtiment est à nous. | - | moment=A house of the other side is yours. You read out the new sign over the door before the paint on it is dry.
+a_france_hacked0 | souriez | [hisses it, smile held on] On nous a éteint un bâtiment ! [through his teeth, sings souriez] Des bougies, et souriez ! | -
+a_france_ready0 | bâtiment | [brisk call, a plate arrives] Chaud devant ! [crisp, lifts bâtiment] Un bâtiment ! | - | moment=It comes out of the kitchen still steaming. You carry it through the swinging door and everybody has to make way. | loud=normal
+a_france_special_ready0 | ému | [holds back, unveils it slowly] L'unité spéciale est servie. [confides it, warm curl on ému] Le chef est très ému. | -
+a_france_no_money0 | maison | [blank, a small stop] Il n'y a plus d'argent. [it dawns on him, sinks on maison] Tout était pour la maison. | -
+a_france_low_power0 | voie | [urgent undertone, firm] Le courant baisse ! [clear, quicker, then hushed on voie] Une centrale, avant que ça se voie ! | -
+a_france_bad_place0 | réservée | [kind no, goes up] Ah, pas ici. [apologises, a little slide on réservée] Cette table est réservée. | -
+a_france_job_cancelled0 | Annulé | [tears it off, brisk] Annulé. [hums it away, no weight] C'est pour la maison. | -
+a_france_sold0 | connaisseur | [satisfied, closes low] Le bâtiment est vendu. [lingers, tastes connaisseur] À un connaisseur. | -
+a_france_repair_start0 | répare | [busy, rolling, répare a little brighter] On répare. [sweeps it off the table, light] C'est pour la maison. | - | moment=Workmen begin on a battered house. He feels for his wallet, and you wave it away before he has found it.
+a_france_enemy_power0 | vite | [cold metal, no smile] Ils ont bâti une arme effroyable ! [a flat order, snapped shut on vite] Débarrassez-moi ça, vite ! | Ils ont bâti une horreur ! Débarrassez-moi ça, vite !
+a_france_enemy_ready0 | autres | [icy, one height, cut sharp] Leur arme est prête ! [wider, for the whole room, hard on autres] Écartez-vous les uns des autres ! | Leur machine est prête ! Écartez-vous les uns des autres !
+a_france_strike0 | rouge | [sharp, not yet full] Attention, ça tombe ! [racing up to rouge] Sortez du cercle rouge ! | -
+a_france_strike_stopped0 | décommandée | [too calm, voice trembles on décommandée] Leur arme est décommandée. [breath returns, quite bright] Le dîner ? [charm back, light, thrown away] C'est pour la maison. | Leur machine est décommandée. Le dîner ? C'est pour la maison.
+a_france_power_ready0 | plaisanter | [sober, laid down word for word] Notre arme est prête. [closer, lower, weight on plaisanter] On a fini de plaisanter. | Notre machine est prête. On a fini de plaisanter.
+a_france_choose_target0 | carte | [asks quietly, voice stays up] Et ce sera où, je vous prie ? [neutral, level, open on carte] Montrez-moi sur la carte. | -
+a_france_launched0 | échangé | [follows it up, stretched] Notre arme est en route. [turns away, shuts low on échangé] Ni repris, ni échangé. | C'est parti. Ni repris, ni échangé.
+a_france_our_strike_stopped0 | plateau | [disbelief, voice stays up] Notre arme n'arrivera pas. [small sad slide, lands on plateau] Elle est tombée du plateau. | Notre machine n'arrivera pas. Elle est tombée du plateau.
+a_france_victory0 | gagné | [bursts wide open on gagné] On a gagné ! [throws them open, laughing] Ouvrez toutes les portes ! [one long swinging climb] Ce soir, tout le port dîne ici, [flung over the crowd, loud and long] c'est pour la maison ! | -
+a_france_defeat0 | table | [simple, puts it down low] Nous avons perdu. [warms up, rests on table] Mais je vous garde votre table. [quiet stop, hopeful curl] Demain, même heure ? | -

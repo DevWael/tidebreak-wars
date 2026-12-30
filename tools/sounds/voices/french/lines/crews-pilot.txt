@@ -1,0 +1,21 @@
+v_pilot_select0 | bas | [lazy, slides low, bas hangs] Il fait quel temps, en bas ? | -
+v_pilot_select1 | Terre | [reclined, half a yawn, lifts on Terre] Oui, la Terre ? | -
+v_pilot_select2 | Lunettes | [cool, neat, light on Lunettes, then lets go] Lunettes. C'est parti. | -
+v_pilot_select3 | Tranquille | [Tranquille melts like butter, the rest shrugged low] Tranquille. Racontez. | -
+v_pilot_select4 | pardon | [dreamy, lazy vowels, drifting] Belle vue, boisson fraîche... [awake late, amused lift on pardon] pardon ? | -
+v_pilot_move0 | virage | [curves like the wing, smile on virage] Un petit virage. | -
+v_pilot_move1 | passe | [tilts, one long low vowel] On penche... [slips by on breath, passe glides] et ça passe. | -
+v_pilot_move2 | fait | [snappy start, fait left floating] C'est comme si c'était fait. | -
+v_pilot_move3 | vent | [long exhale, sinks back on vent] Je laisse faire le vent. | -
+v_pilot_move4 | bouchons | [asks it softly, letting you guess] Ce que j'aime, ici ? [chuckles low, bouchons rolled out lazily] Jamais de bouchons. | -
+v_pilot_attack0 | vais | [thin, all smile gone, tightens on vais] Vu. J'y vais. | Je vois. J'y vais.
+v_pilot_attack1 | milieu | [steady aim, soft landing on milieu] En plein milieu. | Droit au milieu.
+v_pilot_attack2 | descend | [no smile, one line tightening upwards to descend] Attention, ça descend ! | Attention en dessous !
+v_pilot_attack3 | tête | [close to the mask, teasing on tête] Ne levez pas la tête. | Tenez bien votre chapeau.
+v_pilot_attack4 | trois | [counts cool, on two steps] Un, deux. [cuts in early, light on trois] Pas besoin du trois. | Un, deux. Et on y va.
+v_pilot_ability0 | rien | [genuinely asking, light and high] Ça ? [brushes it off, smiling down onto rien] Oh, trois fois rien. | Oh, ça ? C'est facile.
+v_pilot_ability1 | photo | [generous, posing, long round photo] Vous voulez une photo ? | Faites-moi donc coucou.
+v_pilot_ability2 | ça | [chatty and level, ça rolls out lazily] Moi, je me gare comme ça. | Moi, je conduis comme ça.
+v_pilot_retreat0 | route | [cool by a thread, quick, route cut short] Déjà en route. | Je rentre, là.
+v_pilot_retreat1 | monnaie | [tossed back lightly, monnaie left hanging] Gardez la monnaie. | Ça ira pour aujourd'hui.
+v_pilot_retreat2 | vous | [warm praise, a shade too kind] Bonne idée. [cool, vous lazy and long] Je l'ai eue avant vous. | Bonne idée. C'était la mienne.
