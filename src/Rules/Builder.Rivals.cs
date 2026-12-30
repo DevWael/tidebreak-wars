@@ -12,9 +12,7 @@ public sealed partial class Builder
     private const int Unsure = 4 * Minute;          // a unit that nobody has seen for this long does not count any more
 
     private readonly bool _many;
-    private readonly bool _pressesAlways;           // it finishes what it begins: see Builder.Press.cs
-    private bool _ends;                             // it is so far ahead of its last enemy that it does so now
-    private bool _presses => _pressesAlways || _ends;
+    private readonly bool _presses;                 // it finishes what it begins: see Builder.Press.cs
     private int _tideThen, _rival = -1, _measured, _chosenAt, _choose, _sent, _sentTo = -1;
     // For each player: how strong he is as far as it knows, what he does near its base and near those of its allies, how
     // many others press him, how often it has failed against him, and how much it likes to fight him without a reason.

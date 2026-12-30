@@ -17,10 +17,10 @@ internal enum Thought
     Skies = 16,
     /// <summary>With money without end it places everything that is ready, and not one building at a time.</summary>
     Hands = 32,
-    /// <summary>On a large map against one enemy it finishes what it has won: it gathers and comes with everything at once.</summary>
-    Ends = 64,
-    /// <summary>On a large map against one enemy its armies gather before they attack, from the first one on.</summary>
-    Gathers = 128,
+    /// <summary>On a large map its armies gather before they attack against a single enemy too, and it finishes what it has won: Builder.Press.cs.</summary>
+    Gathers = 64,
+    /// <summary>On a small map nobody follows an army that is out there one by one, only as a group.</summary>
+    Joins = 128,
     All = -1,
 }
 

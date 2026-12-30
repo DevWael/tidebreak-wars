@@ -2,8 +2,8 @@ namespace TidebreakWars.Rules;
 
 // Matches of more than two players come to an end because computers finish what they begin: an army goes as one and nobody
 // follows alone, it takes the roads that the sea never covers at every tide, only those go far who are quick enough, and an
-// enemy who is nearly out comes before all others. Easy knows nothing of this, and in a match of two only who has
-// unlimited money does: there small attacks one after the other never break a rich enemy.
+// enemy who is nearly out comes before all others. Easy knows nothing of this, and in a match of two only who
+// has unlimited money or the thought for it (Hard and Admiral): small attacks one after the other only feed the other one.
 public sealed partial class Builder
 {
     private const int MostRaiders = 6;              // more of them would be missing in the army. Without raids matches are four minutes longer
@@ -23,17 +23,6 @@ public sealed partial class Builder
 
     /// <summary>Whether only one enemy is left, late in a match on a large map, and it is clearly stronger. Then it goes for what keeps him alive, whatever stands around that.</summary>
     private bool Finishes => _presses && _world.Tick > Late && _rival >= 0 && _match.Players.Where((p, n) => !p.Out && IsEnemy(n)).Count() == 1 && Strength(_mine) * 2 >= _power[_rival] * 3;
-
-    /// <summary>
-    /// Against a single enemy small attacks one after the other are enough for most of the match. But whoever is far ahead with them only feeds him:
-    /// half of the army stands at home, the rest arrives by threes. So from then on it plays by the rules of this page, until the other has caught up.
-    /// </summary>
-    private void JudgeTheEnd()
-    {
-        if (_pressesAlways || !Has(Thought.Ends) || _rival < 0 || _world.Tick < Late) return;
-        int own = Strength(_mine), his = _power[_rival];
-        _ends = _match.Players.Where((p, n) => !p.Out && IsEnemy(n)).Count() == 1 && (_ends ? own > his : own * 2 >= his * 3);
-    }
 
     /// <summary>With what strength it goes to finish the last enemy: twice his, but never more than it can bring together of its own.</summary>
     internal static int ToFinish(int feared, int own) => Math.Clamp(feared * 2, Enough, Math.Max(Enough, own * 6 / 10));
