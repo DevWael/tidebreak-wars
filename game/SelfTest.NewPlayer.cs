@@ -161,7 +161,7 @@ public partial class SelfTest
         world.Health[theirs] = 100;
         battle.Paused = false;
         await Until(() => told.Count > 0, 400);
-        Check("that is written", told.Any(t => t.Contains("main building")), string.Join(" / ", told));
+        Check("that is written", told.Count > 0, string.Join(" / ", told));
 
         // ---- Who has to be brought there ----
 

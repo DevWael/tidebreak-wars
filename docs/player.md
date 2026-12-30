@@ -137,9 +137,15 @@ A fresh helper who knew nothing played the same six games on the repaired game. 
 ### Repaired after round two
 
 - **7: a large army waits well.** Tanks that waited for the sea counted as if they drove: all pressed onto the one dry spot at the front, and since they were "on the way to safety" they could be pushed into the water. Now nobody on ground that stays dry is pushed in, and whoever stands behind a friend who waits for the same water waits there too. 50 tanks on Wadden Sea: 15 drowned before and none now, 58 % stood inside each other before and none now; they arrive 8 s later on average. `ShoreCrowdTests`
-- 10, 16, 17, 20 as in the table above. The rest is open.
+- 10, 16, 17 and 20: a yard looks 60 m far; only an own building calls; a pointer at the name of a friend who left says that a computer plays for him; a press in the last two seconds takes the building up.
 - From the thread evenings: the first picture shows the own main building on open ground, and the fall of the enemy's is written.
 - Vehicles that make room for each other (new in 0.23) no longer do so when they are locked down, out of a wood that hides them, or into mines that their side knows. `StandCloseTests`
+
+- Whoever broke off his first mission and then got a new version found an unusable save and was no longer offered the mission. He is.
+
+### In Arabic
+
+The first mission up to about 6 minutes and the screens of `--only=newplayer`, looked at in Arabic: everything fits, and the call in the clock even has room for the whole sentence there. Of the 421 mission lines that have a recording, all show on the screen what the recording is meant to say, but for the spelling of one word in five of them. That compares texts: nobody has listened. A whole match with a base was not played in Arabic.
 
 ### Open, for others or for later
 

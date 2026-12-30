@@ -160,17 +160,17 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         int size = Menu.Letters(says, Kit.Text, free - picture.Size.X - 22, Strong, true);
         if (size < Kit.Small && type >= 0) size = Menu.Letters(says = T(Battle.Match.World.Types[type].Name), Kit.Text, free - picture.Size.X - 22, Strong, true);
         if (!lit || size < Kit.Small) says = "";
-        Hit = picture;
-        _hit = (hit, says, size, type, lit);
+        Hit = Seen(picture);
+        _hit = (hit, says, size, type, lit, picture);
         taken = picture.Size.X + (says == "" ? 0 : Wide(says, size, Strong) + 20);
     }
 
-    private (Alert Alert, string Says, int Size, int Type, bool Lit)? _hit;
+    private (Alert Alert, string Says, int Size, int Type, bool Lit, Rect2 Picture)? _hit;
 
     // Painted last: the curve of the sea runs behind it.
     private void PaintHit()
     {
-        if (Hit is not { } picture || _hit is not var (hit, says, size, type, lit)) return;
+        if (Hit == null || _hit is not var (hit, says, size, type, lit, picture)) return;
         Color red = Kit.Alarm.Lightened(lit && Battle.Alerts.IsGrave(hit) ? 0.3f * Hud.Alarms.Beat : 0);
         var tip = new Tip(hit.Text, "", Act.LastEvent);
         if (says != "")
