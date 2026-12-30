@@ -11,6 +11,7 @@ public sealed partial class World
     private const int FoldsFor = 24;                // stops before a bridge from which on the group becomes a column again
     private const int DryFor = 60 * Tide.TicksPerSecond;
 
+    private readonly int[] _laneAt;                 // the cell it drives to beside the way, plus one, looked for every fourth tick; 0: it keeps to the way
     private readonly int[] _lane;                   // mm beside the way, to its right above zero
 
     /// <summary>Deals out the lanes for a way to a place: whose place there is on the left goes on the left, so nobody has to cross at the end, where it is narrow.</summary>
@@ -18,7 +19,7 @@ public sealed partial class World
     {
         if (!Settings.Combat || target < 0) return; // the crowd test stays as it is
         int[] all = [.. units.Where(i => Kind[i] is Mover.Land or Mover.Foot or Mover.Ship && Has(i, Wit.Abreast) && TypeOf(i).Joins == 0)];
-        foreach (int i in units) _lane[i] = 0; // wagons that join their armour stay close, so they get none
+        foreach (int i in units) _lane[i] = _laneAt[i] = 0; // wagons that join their armour stay close, so they get none
         if (all.Length < Front) return;
         long x = 0, y = 0;
         foreach (int i in all) { x += X[i]; y += Y[i]; }
@@ -32,14 +33,24 @@ public sealed partial class World
         for (int n = 0; n < row.Length; n++) _lane[row[n]] = (n * lanes / row.Length * 2 - lanes + 1) * gap / 2;
     }
 
-    /// <summary>The point on its lane that a unit drives to now. False where it has to keep to the way itself.</summary>
+    /// <summary>The place on its lane that a unit drives to now. False where it has to keep to the way itself.</summary>
     private bool OnLane(int i, out int x, out int y)
+    {
+        x = y = 0;
+        if (_idle[i] > 0) _lane[i] = 0; // it got stuck: from here on it keeps to the way like everybody before
+        if (_lane[i] == 0 || _step[i] >= 0 || Order[i] is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Retreat) || _goal[i] == PathFinder.Safety) return false;
+        if ((Tick + i & 3) == 0) _laneAt[i] = FindLane(i, out x, out y) ? Map.CellAt(x, y) + 1 : 0; // the ground beside the way is a long look, and four ticks are half a metre
+        if (_laneAt[i] == 0) return false;
+        (x, y) = (Map.CentreX(_laneAt[i] - 1), Map.CentreY(_laneAt[i] - 1));
+        return true;
+    }
+
+    private bool FindLane(int i, out int x, out int y)
     {
         x = y = 0;
         List<PathFinder.Stop> path = _path[i];
         int next = _next[i], ahead = next + LaneAhead;
-        if (_idle[i] > 0) _lane[i] = 0; // it got stuck: from here on it keeps to the way like everybody before
-        if (_lane[i] == 0 || _step[i] >= 0 || Order[i] is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Retreat) || _goal[i] == PathFinder.Safety || path.Count - ahead < AtTheGoal) return false;
+        if (path.Count - ahead < AtTheGoal) return false;
         for (int n = next; n <= ahead; n++) if (path[n].NotBefore > Tick) return false;
         int from = path[next].Cell, to = path[ahead].Cell;
         long dx = Map.CentreX(to) - Map.CentreX(from), dy = Map.CentreY(to) - Map.CentreY(from), far = Numbers.Sqrt(dx * dx + dy * dy);
