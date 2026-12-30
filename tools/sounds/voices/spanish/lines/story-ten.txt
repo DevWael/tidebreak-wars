@@ -26,7 +26,7 @@ m_ten1_scarf1 | bufanda | [teeth together, clipped, shivering slightly] El agua 
 m_ten1_leaves2 | Casi | [presents it, broad and grand] Y el mar se va a casa. [boasts loudly, then small on casi] ¡Justo a tiempo! ¡Casi! [small, rising, and waits] ¿Lo hice bien? | -
 m_ten1_praise0 | una máquina | [unsure, behind his hand, half whispered] A una máquina no se la felicita, Comandante. [a stop, breath out] Es… [says it softer, no longer believes it] una máquina. | -
 m_ten1_page0 | en medio | [reading aloud, a proud beginner] Mi manual termina en la página cincuenta, [same tune, medio lifts, cut off mid-flight] en medio de una | -
-m_ten1_half0 | nuestra | [friendly, quite without surprise, level] Claro. [slower, leans on nuestra] La otra mitad está en nuestra caja fuerte. | -
+m_ten1_half0 | La nuestra | [friendly, quite without surprise, level] Claro. La otra mitad está en la caja fuerte. [a small stop, then slower, leans on la nuestra] La nuestra. | -
 m_ten1_what0 | qué | [bass goes down cellar stairs, qué stretched] ¿Y qué dice la otra mitad? | -
 m_ten1_brakes0 | frenos | [quick breath in, then frenos proud and bright] ¡Los frenos, creo! | -
 m_ten1two_three0 | la fortaleza | [slow, shares it out evenly] Tres cajas. Una es nuestra. Usted las abre. [easy as a tin, fortaleza light, unhurried] Yo abro la fortaleza. | -
@@ -144,7 +144,7 @@ m_ten5_high1 | botes | [alert, quick and clear, botes lifts] ¡Marea alta! Ahora
 m_ten5_beginning0 | principio | [a spark catches, voice jumps on principio] ¡Me acuerdo del principio! [step by step, slower, very careful] Primero agua. [asks it, hoping hard, rising] ¿Y después más agua? | -
 m_ten5_nearly-all0 | casi todo | [soft and steady, casi todo carried warmly] Eso es casi todo. [long breath with her, then low] Respira despacio. | -
 m_ten5_low1 | en persona | [sits up in her sleep, en persona hushed] Viene el Inspector en persona. [good manners first, softly even, half asleep] Ofrézcanle una silla, por favor. | -
-m_ten5_chair0 | ese | [voice climbs all the way to ese] No tengo una silla de ese tamaño. | -
+m_ten5_chair0 | tamaño | [voice climbs all the way to tamaño] No tengo una silla de ese tamaño. | -
 m_ten5_alone1 | sola | [clear, no wobble at all] ¡Suelten la palanca! ¡Ya me acordé! [new, lower, quite sure of sola] ¡Puedo sola! | -
 m_ten5_let1 | Suéltela | [one long breath, opens on the first vowel] Suéltela, Comandante. | -
 m_ten5_watch2 | segundo | [breath in, then full of wonder] Marea alta… [tries to be exact, segundo unsteady] Al segundo. | -

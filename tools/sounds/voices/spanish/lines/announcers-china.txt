@@ -1,52 +1,52 @@
 a_china_welcome0 | Regresa | [light, placed neatly] Lección uno: el mar se va. [asks, rising, voice left open] ¿Lección dos? [answers himself dryly, drops] Regresa. | -
 a_china_winning0 | Sí | [sly question, high] ¿Ya casi ganamos? [pride escapes, bright and high] ¡Sí! [quick, evenly counted] ¡Nueve de diez! [short push, lower] ¡Siga, siga! | -
 a_china_losing0 | Despierte | [hard, like a ruler] ¡Nos van ganando! [same height, faster] ¡Falta una pregunta! [the peak, close to him] ¡Despierte! | -
-a_china_flood_soon0 | alto | [loud, very short] ¡Agua! [faster, a step up] ¡Diez segundos! [the peak, struck on alto] ¡Terreno alto! [drops, hard] ¡Ya! | -
-a_china_ebb_soon0 | profundas | [starts high, steps down evenly] ¡El mar se va en diez segundos! [lowest, hard on profundas] ¡Barcos, aguas profundas! | -
+a_china_flood_soon0 | alto | [loud, very short] ¡Agua! [faster, a step up] ¡Diez segundos! [the peak, struck on alto] ¡Suban a terreno alto! | -
+a_china_ebb_soon0 | profundas | [starts high, steps down evenly] ¡El mar se va en diez segundos! [lowest, hard on profundas] ¡Barcos, a aguas profundas! | -
 a_china_flood0 | examen | [tidy, short, pleased] Marea alta. [mild and even, small stop before examen] Eso viene en el examen. | -
 a_china_ebb0 | camino | [settles down, eyebrows up] Marea baja. [inviting, tone climbs] ¿Qué vemos? [gives it away, camino a step up] Un camino nuevo. | -
-a_china_tide_risk0 | alto | [loud, clipped] ¡Vehículos! [same note, faster] ¡Viene el agua! [the peak, thrown upward on alto] ¡Terreno alto! | -
-a_china_ship_risk0 | hondo | [sharp, only the first step] ¡Barcos! [level, running on] ¡Muy poca agua! [the peak, pushed far out on hondo] ¡A lo hondo! | -
-a_china_ship_aground0 | encallado | [puts the chalk down, level, weight on encallado] Barco encallado. [short, over his glasses] ¿Por qué? [murmured to the notebook] Eso viene en el examen. | -
+a_china_tide_risk0 | alto | [loud, clipped, running on] ¡El agua los alcanza! [the peak, thrown upward on alto] ¡Vehículos, a terreno alto! | -
+a_china_ship_risk0 | hondo | [sharp, level, only the first step] ¡Barcos, se acaba el agua! [the peak, pushed far out on hondo] ¡Vayan a lo hondo! | -
+a_china_ship_aground0 | encalló | [puts the chalk down, level, weight on encalló] Encalló un barco. [short, over his glasses] ¿Por qué? [murmured to the notebook] Eso viene en el examen. | -
 a_china_tank_drowned0 | cara | [quiet, short word ending] Se ahogó un vehículo. [page closing, slow weight on cara] Una lección muy cara. | -
-a_china_sea_stopped0 | Recreo | [neutral, flat, no weight yet] Edificio detenido. [voice lifts one step] ¿Causa? [simple answer, down] Agua. [bell-like, light] Recreo. | -
-a_china_ice_risk0 | Hielo | [one hard crack, loudest] ¡Hielo! [pinched, very fast] ¡Muy delgado! [flat, straight forward] ¡Vehículos, fuera! | -
+a_china_sea_stopped0 | Recreo | [neutral, flat, no weight yet] Entró agua al edificio. [bell-like, light, up on Recreo] Recreo hasta que baje. | -
+a_china_ice_risk0 | delgado | [one hard crack, loudest on delgado] ¡El hielo está muy delgado! [flat, straight forward] ¡Saquen los vehículos! | -
 a_china_ice_ship_risk0 | afuera | [urgent, vowels cut off] ¡Se congela el puerto! [hard, peak on afuera] ¡Barcos, afuera! | -
-a_china_ice_broken0 | mal | [reads it slowly, no colour] Un vehículo bajo el hielo. [honest, low, lands on mal] Calculé mal. | -
-a_china_vent_taken0 | Correcto | [reads the answer, clear and level] La fumarola es nuestra. [tick, tiny lift] Correcto. | -
+a_china_ice_broken0 | mal | [reads it low and even, no colour] Un vehículo cayó bajo el hielo. [honest, lower, lands on mal] Calculé mal. | -
+a_china_vent_taken0 | Correcto | [reads the answer, clear and level] Ganamos la fumarola. [tick, tiny lift] Correcto. | -
 a_china_vent_taken1 | nuestra | [delighted, much too loud on nuestra] ¡La fumarola es nuestra! [rattled off high, chalk flying] ¡Eso viene en el examen! | -
-a_china_vent_lost0 | menos | [clipped, no comment] Fumarola perdida. [one step below, dry on menos] Un punto menos. | -
+a_china_vent_lost0 | menos | [clipped, no comment] Perdimos la fumarola. [one step below, dry on menos] Un punto menos. | -
 a_china_vent_lost1 | Recuperarla | [states the problem, slow] Nos falta una fumarola. [tilts upwards, voice left waiting] ¿Qué sigue? [soft, certain, every syllable placed] Recuperarla. | -
-a_china_vent_threat0 | fumarola | [high, like a snap] ¡La fumarola! [no gap, on one tone] ¡La quieren! [lower, short] ¡Más rápido! | -
-a_china_attacked0 | Unidad | [clear, sharp on Unidad] ¡Unidad atacada! [faster, half a step down] ¡Le toca! [short, expects it now] ¡Rápido! | ¡Unidad en apuros! ¡Le toca! ¡Rápido!
+a_china_vent_threat0 | fumarola | [high, like a snap on fumarola] ¡Andan tras la fumarola! [lower, short] ¡Más rápido! | -
+a_china_attacked0 | unidad | [clear, sharp on unidad] ¡Atacan a una unidad! [faster, half a step down] ¡Le toca a usted! [short, expects it now] ¡Rápido! | ¡Una unidad está en apuros! ¡Le toca a usted! ¡Rápido!
 a_china_base_attacked0 | base | [base wide, loudest] ¡Atacan la base! [level, for a full hall] ¡Dejen los lápices! [lower, pushed away] ¡Corran! | ¡La base en apuros! ¡Dejen los lápices! ¡Corran!
-a_china_hq_danger0 | Repárelo | [all in one breath, climbing] ¡Centro de mando! ¡Se cae! [the peak, loud and clear] ¡Repárelo! [lower, very short] ¡Rápido! | -
-a_china_building_lost0 | perdido | [calm, one beat of regret on perdido] Edificio perdido. [stroke of the pen, short] Táchelo. [turns it, brighter] Página siguiente. | -
-a_china_command_lost0 | No | [flat, straight through] Sin centro de mando. [quieter, asks it for him] ¿Se acabó? [one beat, then like a clap] No. [same breath, warm] De pie. | -
+a_china_hq_danger0 | Repárelo | [all in one breath, climbing] ¡El centro de mando se cae! [the peak, loud and clear] ¡Repárelo! [lower, very short] ¡Rápido! | -
+a_china_building_lost0 | siguiente | [calm, one beat of regret, falling] Perdimos el edificio. [stroke of the pen, short] Táchelo. [turns it, brighter, up on siguiente] Página siguiente. | -
+a_china_command_lost0 | No | [flat, straight through] Perdimos el centro de mando. [quieter, asks it for him] ¿Se acabó la clase? [one beat, then like a clap] No. [same breath, warm] De pie. | -
 a_china_unit_lost0 | Lástima | [small full stop] Una unidad menos. [breath through it] Lástima. [nods, evenly on] Continuamos. | -
-a_china_ship_lost0 | buen | [low, stops early] Barco perdido. [warm and long on buen, fades] Era buen alumno. | -
-a_china_air_lost0 | ausente | [calls the roll, waits] Aeronave perdida. [writes while speaking, quieter on ausente] Anótela como ausente. | -
-a_china_air_raid0 | Aviones | [sudden, sharp, high] ¡Aviones! [question and answer in one breath] ¿Nuestros? ¡No! [short, thrown upward] ¡Miren arriba! | -
-a_china_submarine0 | submarino | [low, places each syllable of submarino] Un submarino, abajo. [sterner, slower, no echo] Silencio en el salón. | Hay algo abajo. Silencio en el salón.
-a_china_bridge_down0 | otro | [smooth, wiped away] Sin puente. [curious, rising slowly, up on otro] ¿Hay otro camino? [small stop, then dry and warm] Eso viene en el examen. | -
+a_china_ship_lost0 | buen | [low, stops early] Se hundió un barco. [warm and long on buen, fades] Era buen alumno. | -
+a_china_air_lost0 | ausente | [calls the roll, waits] Una aeronave no volvió. [writes while speaking, quieter on ausente] Anótela como ausente. | -
+a_china_air_raid0 | nuestros | [sudden, sharp, high on nuestros] ¡Esos aviones no son nuestros! [short, a step lower, pushing] ¡Miren arriba! | - | moment=Shadows run over the exercise books. There is no time to raise a hand, so you call out the answer yourself.
+a_china_submarine0 | submarino | [low, places each syllable of submarino] Tenemos un submarino debajo. [sterner, slower, no echo] Silencio en el salón. | Hay algo abajo. Silencio en el salón.
+a_china_bridge_down0 | otro | [smooth, wiped away] El puente se cayó. [curious, rising slowly, up on otro] ¿Hay otro camino? [small stop, then dry and warm] Eso viene en el examen. | -
 a_china_capturing0 | edificio | [caught red-handed, high] ¡El edificio! [outraged, words close together] ¡Nos lo quitan! [lower, sharp] ¡Deténganlos! | -
-a_china_captured0 | Estrellita | [tries to stay strict, stretched] El edificio es nuestro. [fails, glowing, savours Estrellita warmly] Estrellita en la frente. | - | to=player | moment=The house of the other side is yours. You press a paper star on this pupil's forehead, as in first grade, and pretend that you are not proud.
-a_china_hacked0 | hackearon | [thinks aloud, slowly] Se apagó un edificio. [tests it, light] ¿Falló? No. [found it, dry snap on hackearon] Lo hackearon. | -
-a_china_ready0 | Dónde | [over his shoulder, crisp] Edificio terminado. [chin up, brief, on Dónde] ¿Dónde va? | -
-a_china_special_ready0 | libro | [quick and bright, like a boy] ¡Unidad especial lista! [gleeful, running uphill to libro] ¡No sale en ningún libro! | -
+a_china_captured0 | Estrellita | [tries to stay strict, stretched] Nos ganamos el edificio. [fails, glowing, savours Estrellita warmly] Estrellita en la frente. | - | to=player | moment=The house of the other side is yours. You press a paper star on this pupil's forehead, as in first grade, and pretend that you are not proud.
+a_china_hacked0 | hackearon | [thinks aloud, slowly] Se apagó un edificio. [found it, dry snap on hackearon] No falló: lo hackearon. | -
+a_china_ready0 | pongo | [over his shoulder, crisp] Ya está el edificio. [chin up, brief, on pongo] ¿Dónde lo pongo? | -
+a_china_special_ready0 | libro | [quick and bright, like a boy] ¡Tenemos unidad especial! [gleeful, running uphill to libro] ¡No sale en ningún libro! | -
 a_china_no_money0 | conseguirlo | [draws the zero, slow] No hay dinero. [deadpan, faster, drops on conseguirlo] Tarea: conseguirlo. | -
-a_china_low_power0 | planta | [serious, low and even] Poca energía. [short pause after, pressing] ¿Qué falta? [answers himself, lands short on planta] Una planta eléctrica. | -
-a_china_bad_place0 | cerca | [follows his finger, up] ¿Ahí? No. [forgiving, warm lift on cerca] Pero anda cerca. | -
+a_china_low_power0 | planta | [serious, low and even] No alcanza la energía. [pressing, lands short on planta] Falta una planta eléctrica. | - | moment=The lamp over the board fades and everything slows down. You put the solution on the board, underline it and look at him.
+a_china_bad_place0 | cerca | [follows his finger, short, up] Ahí no. [forgiving, warm lift on cerca] Pero anda cerca. | -
 a_china_job_cancelled0 | ya no | [one smooth stroke] Cancelado. [lighter, twinkling, quick, up on ya no] Eso ya no viene en el examen. | -
-a_china_sold0 | exacta | [counts coins, even] Edificio vendido. [satisfied, a firm line under exacta] La cuenta sale exacta. | -
-a_china_repair_start0 | principio | [low, settling in] Reparando. [patient, evenly downhill to principio] Otra vez, desde el principio. | -
-a_china_enemy_power0 | Destruirla | [cold, hard clap at the end] ¡Construyeron un arma! [short test, no smile] ¿Primera tarea? [a step lower, clipped] ¡Destruirla! | ¡Construyeron una máquina! ¿Primera tarea? ¡Romperla!
-a_china_enemy_ready0 | lista | [hollow, hard on lista] ¡El arma enemiga está lista! [flat, a tone lower] ¡Se acabó el tiempo! [the strictness drops, warmer and faster] ¡Cuídese! | ¡La máquina de ellos está lista! ¡Se acabó el tiempo! ¡Cuídese!
-a_china_strike0 | rojo | [sharp, not yet full] ¡Impacto! [louder, the peak on rojo] ¡Círculo rojo! [lower, racing] ¡Salgan, salgan! | -
-a_china_strike_stopped0 | Reprobados | [exhales before it, level] Falló el ataque de ellos. [severe, low, drawn out] Reprobados. [dry, one line, closed] Repiten el año. | Falló lo de ellos. Reprobados. Repiten el año.
+a_china_sold0 | exacta | [counts coins, even] El edificio se vendió. [satisfied, a firm line under exacta] La cuenta sale exacta. | -
+a_china_repair_start0 | principio | [low, settling in] A repararlo. [patient, evenly downhill to principio] Otra vez, desde el principio. | -
+a_china_enemy_power0 | Destruirla | [cold, hard clap at the end] ¡El enemigo hizo un arma! [short test, no smile] ¿Primera tarea? [a step lower, clipped] ¡Destruirla! | ¡Allá hicieron una máquina! ¿Primera tarea? ¡Romperla!
+a_china_enemy_ready0 | lista | [hollow, hard on lista] ¡El arma enemiga está lista! [flat, a tone lower] ¡Se acabó el tiempo! [the strictness drops, warmer and faster] ¡Cuídese! | ¡Allá ya está lista la máquina! ¡Se acabó el tiempo! ¡Cuídese!
+a_china_strike0 | rojo | [sharp, not yet full] ¡Va a caer! [louder, the peak on rojo] ¡Salgan del círculo rojo! [lower, racing] ¡Rápido! | -
+a_china_strike_stopped0 | Reprobados | [exhales before it, level] Falló el ataque enemigo. [severe, low, drawn out] Reprobados. [dry, one line, closed] Repiten el año. | Eso no llegó. Reprobados. Repiten el año.
 a_china_power_ready0 | primero | [weighty, no melody] Terminamos el arma. [slow, all weight on primero] Piense primero. [lower, lets go] Conteste después. | Terminamos la máquina. Piense primero. Conteste después.
 a_china_choose_target0 | dónde | [reads it unwillingly, low and slow] Última pregunta: [dónde stretched, voice falls after it] ¿dónde debe caer? | -
 a_china_launched0 | borrar | [follows it upward, long] El arma ya salió. [final, short word endings, flat on borrar] Eso no se puede borrar. | Ya va en camino. Eso no se puede borrar.
-a_china_our_strike_stopped0 | llegó | [short sigh, falls on llegó] No llegó nuestro ataque. [comforting, tapped in lightly] Eso viene en el examen. | No llegó el nuestro. Eso viene en el examen.
+a_china_our_strike_stopped0 | ataque | [short sigh, falls on ataque] Nos bloquearon el ataque. [comforting, tapped in lightly] Eso viene en el examen. | Nos lo bloquearon. Eso viene en el examen.
 a_china_victory0 | Ganamos | [flings it up, bright] ¡Ganamos! [full mark, each word crowned, loud] ¡Diez de diez! [voice trips, stops] Y yo... [too strict, too fast] no estoy llorando. [one dry, helpless laugh] Es la tiza. | -
 a_china_defeat0 | Aprendió | [lays it down gently] Perdimos. [quiet, asks for him] ¿Reprobó? [certain, shakes his head, short] No. [places it like a star] Aprendió. [almost a request, rising] Vuelva mañana. | -

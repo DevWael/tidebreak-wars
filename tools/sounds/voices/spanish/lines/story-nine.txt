@@ -8,7 +8,7 @@ m_nine1_taken2 | suyo | [voice jumps up, bright on suyo] ¡Ya es suyo! [back dow
 m_nine1_counter11 | mi silla | [breath in, voice flies up] ¡Oiga, está sentado [higher still, mi long and outraged] en mi silla! | -
 m_nine1_walls0 | encantan | [even, a hostess showing the seats] Meta a sus soldados en las murallas. [half to herself, a smile on encantan] Les encantan las murallas. | Meta a los suyos en las murallas. Les encantan las murallas.
 m_nine1_great2 | buenos | [brisk, closes the subject] Basta de cortesías. [rolls up loud, hugs buenos] ¡Ahí van mis tanques buenos! | -
-m_nine1_rises0 | encanta | [mock pity, long vowels, rising] ¿Los pies mojados? [purrs low, encanta drawn out] A mis botes les encanta. | -
+m_nine1_rises0 | encanta | [mock pity, long vowels, rising] ¿Se mojó los pies? [purrs low, encanta drawn out] A mis botes les encanta. | -
 m_nine1_year3 | nuestro | [breathless, on tiptoe] ¡Marea alta! [opens wide, holds on to nuestro] ¡El Monte es nuestro! [falls in behind, fast and laughing] ¡Que alguien tome una foto! | -
 m_nine1_well0 | postal | [breath through the nose, honest] Bien jugado. [grumbled low, postal a little warmer] Le llegará una postal. | -
 m_nine1_wakes3 | parado | [gong on Nueve, then level] Estación Nueve. Buenos días. [after a stop too long, polite] Alguien… [level again, a touch on parado] está parado sobre mí. | -
@@ -19,7 +19,7 @@ m_nine1_leaves5 | favorita | [held back, almost secret] Baja el mar. [bursts out
 m_nine1_down2 | Ay | [one polite, tiny note] Ay. [picks up the timetable again, even] Esta estación queda cerrada por reparaciones. | -
 m_nine1_eight0 | ocho | [clear as a platform number, ocho raised] Quedan ocho mástiles abiertos. [lingers on agradable, she likes it] Que tengan un día agradable. | -
 m_nine1_tea0 | Azúcar | [long breath out, sinks onto it] Ocho… [slowly brightens, an arm around you] Comandante, volviendo al té… [soft, rising all the way] ¿Azúcar? | -
-m_nine1two_parked0 | mi camino | [calls it like good news] ¡Loretta! [remembers to be offended, lower, mi heavy] Se estacionó en mi camino. | -
+m_nine1two_parked0 | camino | [calls it like good news] ¡Loretta! [remembers to be offended, lower, camino heavy] Se me estacionó en pleno camino. | -
 m_nine1two_wet2 | al Monte | [short, clipped, quite sober] El camino se inunda. [sharp sweep upward, al Monte on top] ¡Los tanques, al Monte! [steadier, pleased, broad and lower] Mis barcos ya vienen. | -
 m_nine1two_see0 | nuestro lado | [a beat, then level, nuestro lado stretched] ¿Hatem, de nuestro lado? [firm and quick, over her shoulder] Mis barcos dan la vuelta. [a dry breath of laughter] Más que nada, para verlo. | -
 m_nine1two_fog1 | mirador | [gentle, tidying up, mirador lifted] El mirador [one step down, finished] también está cerrado. | -
@@ -62,7 +62,7 @@ m_nine3_sails9 | barco | [discovers it while speaking, climbing] El camino ahora
 m_nine3_drones0 | drones | [sighs it, tired of this] Otra vez minas, y en el agua. [light and quick, up on drones] Que los drones vayan adelante. | Otra vez problemas, y en el agua. Que los drones vayan adelante.
 m_nine3_sunk2 | más | [an arm around you, gruff and low] No llore, Comandante. [quicker, not quite sure, leans on más] Tengo más estampillas. | -
 m_nine3_docks2 | camello | [bent close, tasting camello slowly] Una estampilla con un camello. [endlessly patient, level as before] Esperen mientras la revisamos, por favor. | -
-m_nine3_card0 | para mí | [turning it over, puzzled, slow and low] Hatem, esta estampilla está en una postal. [reads on, slows, stops] La postal es… [nearly no voice] para mí. | -
+m_nine3_card0 | para mí | [turning it over, puzzled, slow and low] Hatem, esta estampilla viene pegada en una postal. [reads on, slows, stops] La postal es… [nearly no voice] para mí. | -
 m_nine3_every0 | cada año | [too cheerful, cada año a shade high] Le mando una cada año. | -
 m_nine3_when0 | perdió | [soft, placing the first card] Cuando gana. [softer, the second card, perdió sinks] Este año perdió. | -
 m_nine3_other0 | otras | [all the air leaves him, tiny] Sí… [honest, trips over otras, then runs away] Esta dice otras cosas. | -
@@ -93,7 +93,7 @@ m_nine4_early0 | sur | [alarmed, voice jumps up on sur] ¡El turno de día! ¡Po
 m_nine4_manager1 | trabajan | [tiny breath in, off the script] Oh. El jefe de día. [hissed through a smile, trabajan highest] Hagan como que trabajan, por favor. | -
 m_nine4_rockets1 | grande | [climbs all the way, grande the widest] Qué jefe tan grande. [quick and helpful, drops behind] Le mando mis mejores cohetes, Comandante. | Qué jefe tan grande. Le mando a mi mejor gente, Comandante.
 m_nine4_ends2 | abre | [warm bell, end of the day] Su turno terminó. [grand and slow, abre spread wide] La puerta se abre para los dos comandantes. | -
-m_nine4_ship0 | Hatem | [radio close, cramped] Esos somos nosotros, en el submarino… [flat, every excuse leans on Hatem] El nombre lo puso Hatem. | -
+m_nine4_ship0 | Hatem | [radio close, cramped] Los del submarino somos nosotros… [flat, every excuse leans on Hatem] El nombre lo puso Hatem. | -
 m_nine4_small0 | apretada | [small, squeezed thin, apretada pinched] Está limpia. También está muy apretada. [lets go a little, polite and hurried] Apúrese, por favor, Comandante. | -
 m_nine4_sunk2 | camisa | [cheerful, water in the voice] Nosotros sabemos nadar. [one second of grief, camisa low, long] La camisa no. [calls out, wide and happy] ¡Tomamos el siguiente! | -
 m_nine4_enter2 | Una | [eyes on the list, level tick] Dos comandantes. [same tick, una a hair longer] Una camisa. [warmer, very civil] Pasen, por favor. | -
@@ -124,7 +124,7 @@ m_nine5_one-says1 | por fin | [listens first, then translates, level] El brazo u
 m_nine5_two3 | vista | [mayor's voice, round and official] Brazo dos, puedes descansar. [forgets the speech, whole chest on vista] Y de paso: ¡qué vista! | -
 m_nine5_two-says1 | llorando | [slips out unguarded, llorando soft and higher] El brazo dos está llorando… [clerk again, much too fast] Es solo aceite. | -
 m_nine5_cake0 | pastel | [smiling into the dark, slow on pastel] El último día hubo un pastel. [softer, lets it trail off] Tenía las dos banderas. | -
-m_nine5_ate0 | nuestra | [booms like a judge, up on nuestra] ¿Y quién se comió nuestra bandera? | -
+m_nine5_ate0 | la nuestra | [booms like a judge, up on la nuestra] ¿Y quién se comió la nuestra? | -
 m_nine5_ate20 | ellos | [consults the file, neutral, flat] Los otros. [neat, no mercy, small drop on ellos] Ustedes se comieron la de ellos. | -
 m_nine5_three3 | todo | [soft, todo stroked and long] Brazo tres, gracias por todo. [fades almost to breath] Buenas noches. | -
 m_nine5_three-says1 | postal | [delighted, higher on postal] El brazo tres manda una postal. [confides it, warm and level] Lo aprendió de ustedes. | -

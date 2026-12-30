@@ -8,8 +8,8 @@ v_infantry_move1 | Otra vez | [dry, level] A caminar. [sags low, creaking on Otr
 v_infantry_move2 | Síganme | [flung wide open, highest on Síganme] ¡Síganme todos! | -
 v_infantry_move3 | Arriba | [hard clap on Arriba, rattles after] ¡Arriba, nadie se sienta! | -
 v_infantry_move4 | sello | [official monotone, one breath] Es una caminata oficial. [softens, terribly pleased, warm on sello] Lleva sello. | -
-v_infantry_attack0 | Adentro | [kicks Adentro wide open, loudest] ¡Adentro! [gathers them up, hoarse with joy] ¡Todos! | ¡Pasen, pasen todos!
-v_infantry_attack1 | Hombro | [deep push on the first Hombro, strains onward] ¡Hombro con hombro! | ¡Empujen conmigo!
+v_infantry_attack0 | adentro | [hoarse with joy, kicks adentro wide open] ¡Todos adentro! | ¡Pasen, pasen todos!
+v_infantry_attack1 | hombro | [strains onward, deep push on the last hombro] ¡Hombro con hombro! | ¡Empujen conmigo!
 v_infantry_attack2 | casi | [panting, short pushes, up to casi] ¡Vamos, ya casi! | ¡Unos pasitos más!
 v_infantry_attack3 | ellos | [dictates flat, at a run] Anoten: [pure innocence, leaps up on ellos] ¡ellos empezaron! | Apunten: ¡fueron ellos!
 v_infantry_attack4 | viernes | [fairground barker, reeling them in] ¡El primero [pulls out the prize, viernes ringing long] descansa el viernes! | ¡El primero se lleva pastel!

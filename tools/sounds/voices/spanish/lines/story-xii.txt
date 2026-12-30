@@ -14,7 +14,7 @@ m_xii1_shove0 | propia | [never slowing, quite low] Háganse a un lado, niños. 
 m_xii1_settled2 | vasos | [in passing, vasos a shade slower] Detrás de esa puerta hay vasos. [firmer, even, settled] Me tomo mi té y me voy a mi casa. | -
 m_xii1_code0 | Vasos | [breathes it like a jewel] Vasos. [quick hushed order] Anoten eso. [long and thin, word by word] Subráyenlo. | -
 m_xii1_drunk3 | casa | [short, contented, closed] Ya terminé. [level, not asking, casa put down short] Que alguien me lleve a casa. [one tone lower, after a stop] Y límpiense las botas. | -
-m_xii1_early0 | vuelve | [howls it, long on vuelve, already running] ¡Ya vuelve! [puffing, defends himself, short of breath] Dije veinte minutos. [triumphant, over his shoulder, climbing] No dije desde cuándo. | -
+m_xii1_early0 | vuelve | [howls it, highest on vuelve, already running] ¡Ya vuelve! [puffing, defends himself, short of breath] Dije veinte minutos. [triumphant, over his shoulder, quick] No dije desde cuándo. | -
 m_xii1_arrived3 | flotando | [gracious, held a little long] Comandante… [silk with a thread pulled, flotando wobbles] Mis sillas se van flotando. | -
 m_xii1_cafe0 | café | [counting under his breath, slowing] Veintidós sillas y nadie sentado. [hardly believes it, café hummed low] Me parece que tengo un café. | -
 m_xii2_briefing0 | Golnar | [broad, slow count, chest voice] Esa puerta lleva dos manijas. [shorter, proud] Una la tenemos nosotros. [drops close, scandalised, Golnar hissed] La otra, Golnar. | -

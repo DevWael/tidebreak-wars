@@ -14,7 +14,7 @@ v_redpilot_attack2 | una | [cool edge, savours una, low] Con una vez basta. | Un
 v_redpilot_attack3 | mí | [long loop of the pen] Firmado... [sets the dot, triumphant] ¡por mí! | Firma... ¡su servidora!
 v_redpilot_attack4 | nombre | [from the winner's step, nombre highest] ¡Apréndanse mi nombre! [rattles brightly, helpful, ends high] ¡Va en el informe! | ¡Anoten mi nombre! ¡En letras grandes!
 v_redpilot_ability0 | fin | [tight, impatient, clipped] ¡Telón! [bursts out into the light] ¡Por fin! | ¡A escena! ¡Por fin!
-v_redpilot_ability1 | Todo | [wide vibrato, climbs over Todo] ¡Todo lo que tengo! | ¡Ahora sí, todo!
+v_redpilot_ability1 | Todo | [wide vibrato, climbs over Todo] ¡Va todo lo que tengo! | ¡Ahora sí, todo!
 v_redpilot_ability2 | ensayo | [cuts the applause, amused, ensayo high and light] ¡Eso era el ensayo! | ¡Eso era la práctica!
 v_redpilot_retreat0 | Gané | [states it fast, clean cut on Gané] Gané. Me voy. | Terminé. Me voy.
 v_redpilot_retreat1 | suyo | [gracious crumb, drops on suyo] El resto es suyo. | Pueden terminarlo.

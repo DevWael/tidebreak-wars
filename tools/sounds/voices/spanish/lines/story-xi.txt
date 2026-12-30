@@ -1,5 +1,5 @@
 # The story of Station Eleven: Hatem, Ryu Hae-sol, Station Ten and a lighthouse that walks
-m_xi1_briefing0 | Ese | [booms, all pride] Conozco todos los faros de esta costa. [bends closer, delight jumps on ese] Ese no está en mi mapa. | -
+m_xi1_briefing0 | mapa | [booms, all pride] Conozco todos los faros de esta costa. [bends closer, delight jumps on mapa] Ese no está en mi mapa. | -
 m_xi1_briefing1 | apagar | [cool, evenly spaced] Esa luz alumbra nuestra noche. [one small click, exactly on apagar] La vamos a apagar. | -
 m_xi1_briefing2 | un faro | [cannot believe it, un faro rises and rises] ¿Apagar un faro? [leaps forward, brisk and lower] ¡Comandante, a los botes! | -
 m_xi1_go0 | luz | [broad and easy, settles on luz] Rumbo a la luz, Comandante. [chuckles low, enjoys it] Por una vez, es fácil. | -
@@ -19,14 +19,14 @@ m_xi1_alone0 | larga | [adds the years, level as a table] Desde {1962|mil noveci
 m_xi1_room0 | un puerto | [grabs your shoulder, bursting] Comandante. [swelling loud and golden, un puerto widest] Conozco un puerto con lugar para un faro. | -
 m_xi1two_briefing2 | a propósito | [slams like a gate, one loud blow] ¡Jamás! [deals boats, quick and generous] Yo llevo las lanchas rápidas. [slides the odd ones over, sly on a propósito] A usted le tocan las que se hunden a propósito. | -
 m_xi1two_mind0 | por tierra | [short and sharp] ¡Cañones en la isla! [showing off, broad, por tierra loudly stretched] Mis botes andan por tierra. [lowers his voice too late] Los suyos les tienen envidia. | ¡Problemas en la isla! Mis botes andan por tierra. Los suyos les tienen envidia.
-m_xi1two_shells1 | ojos | [one dry knock, then level] Comandante. Su barco grande no ve nada. [supplies the missing part, level, ojos raised] Hatem tiene ojos. Pregúntele. | -
+m_xi1two_shells1 | sí ve | [one dry knock, then level] Comandante. Su barco grande no ve nada. [supplies the missing part, level, sí ve raised] Hatem sí ve. Pregúntele. | -
 m_xi1two_under0 | por debajo | [alarmed, high and fast, por debajo sharp] ¡Vienen por debajo del agua! [first half high, second half low] ¡Yo cuido arriba, usted cace abajo! | -
 m_xi1two_ahead0 | bucee adelante | [worried, faster towards the trap] La Once va al oeste, y ahí hay una trampa. [crisp push] Usted bucee adelante. [melts, already trotting along] ¡Yo camino con ella! | -
 m_xi1two_gate-late0 | lleno | [whiny for a second, thin] La Once está esperando. [louder, stretches lleno to the brim] ¡El oeste está lleno de botes! | -
 m_xi1two_day-near0 | antes | [counts it out, breath flying] ¡En dos minutos sale el sol! [pleads, thinner, highest on antes] ¡Y la Once tiene que irse antes! | -
 m_xi2_briefing0 | amigo | [chatty, bouncing, like the latest news] La Once está sentada en el volcán. Ahí brilla algo. [pleased for both, amigo long and bright] ¡Cree que es un amigo! | -
 m_xi2_briefing1 | camina | [kitchen inventory, flat, equal steps] Traigo mi estufa. [adds a detail, same tone, camina lower] Es grande y camina. | -
-m_xi2_briefing2 | mar | [scoffs, short and low] ¿Una estufa? [brightens, deep content on mar] Entonces esperamos al mar. [sly, lower, savours it] El agua y las estufas no son amigas. | -
+m_xi2_briefing2 | mar | [scoffs, short and low] ¿Una estufa? [brightens, deep content on mar] Entonces esperamos al mar. [sly, lower, savours it] El agua y las estufas no se llevan. | -
 m_xi2_sits0 | preciosa | [long sigh, melting over preciosa] Ahí está sentada. ¿No es preciosa? [tears himself away, brisk] Construya tanques, Comandante. | -
 m_xi2_comes5 | delante | [content, warm for her] La estufa está caliente. [safety leaflet, clear and level, underlines delante] Por favor, no se paren delante. | -
 m_xi2_stop1 | Se detiene | [bright discovery, voice jumps on se detiene] Se detiene si alguien le cierra el paso. [urgent, then a small gulp] ¡Aguántela hasta que llegue el mar! | -
@@ -35,11 +35,11 @@ m_xi2_cold6 | frío | [reads a dial, flat and thin] La estufa se apagó. [a hidd
 m_xi2_come-in0 | té | [cheer breaks off, horrified, high] ¿Estás ahí adentro? ¿Con este frío? [runs, words tumbling towards té] ¡Sal, que tengo té! | -
 m_xi2_post0 | no tiene | [postman's trumpet, loud, two rising notes] ¡Correo para los dos gigantes! [gallops, then stumbles on no tiene] La Oficina de Devoluciones recoge todo lo que no tiene dirección. | -
 m_xi2_wheel1 | el volante | [affronted, one degree higher, very crisp] ¿Quieren mi estufa? [orders it quickly, el volante pushed at you] Tome el volante, Comandante. [aside, too casual, softer and faster] Tengo las manos frías. | -
-m_xi2_form0 | formulario | [approving, reading through the noise, bright] Son muy amables. [higher, much impressed, formulario on tiptoe] ¡Hay un formulario para que te lleven! | -
+m_xi2_form0 | formulario | [approving, reading through the noise, bright] Son muy amables. [higher, much impressed, formulario on tiptoe] ¡Once, hay un formulario para que te lleven! | -
 m_xi2_counter1 | entera | [doubtful, squinting, low] Eso no es una camioneta. [voice climbs, wide open on entera] ¡Es la ventanilla entera! | -
 m_xi2_warm2 | agradecimiento | [status report, a glow behind it, low] La estufa vuelve a estar caliente. [steps round the word, stops] Esto no es… [by mistake, agradecimiento softer and warmer] un agradecimiento. [crisp again, page turned] Es una notificación. | -
 m_xi2_means0 | podría | [dreamy, long warm vowels] Dice: qué calorcito. [by habit, quick] O: fuego. [a stop, smaller, doubt leans on podría] Esta vez podría ser fuego. | Dice: qué calorcito. O: incendio. Esta vez podría ser incendio.
-m_xi2_sees0 | diez | [observes neutrally, level, no colour] No le quita los ojos a mi estufa. [badly kept secret, diez slightly higher] Desde hace diez minutos. | -
+m_xi2_sees0 | diez | [observes neutrally, level, no colour] No le quita los ojos de encima a mi estufa. [badly kept secret, diez slightly higher] Desde hace diez minutos. | -
 m_xi2two_door2 | medidor | [doorbell joy, two bright high notes] ¡Hay alguien en la puerta de la Once! [wide-eyed, passes it on, medidor squeaks happily] ¡Quieren leer el medidor! | -
 m_xi2two_stop3 | interruptor | [broad and fearless, deep chest voice] Se detiene cuando me le pongo delante. [calls back, serious, bites interruptor] ¡Usted aléjelos del interruptor! | -
 m_xi2two_people0 | por detrás | [considerate announcement, por detrás gently lifted] Mi gente va por detrás de la montaña. [patient as rain, softer, perfectly even] Todavía hay un interruptor. | -
@@ -51,7 +51,7 @@ m_xi3_briefing2 | preguntó | [to the window, matter-of-fact, low] Conozco esta 
 m_xi3_stand0 | Párense | [a magician's hush, long mysterious párense] Párense junto a la lámpara, y se enciende. [throws it open, delighted] ¡Y entonces viene la Once! | -
 m_xi3_again0 | horas | [groans, sees the lights] La Oficina de Devoluciones. [scandalised, jumps up on horas] ¡A estas horas! [grudging admiration, slower, voice sinking] Qué dedicación. | -
 m_xi3_good0 | fuego | [very learned, slow on linda] Dice: qué linda lámpara. [footnote, fuego quick and airy] O fuego. | Dice: qué linda lámpara. O incendio.
-m_xi3_turns4 | Alguien más | [high alarm, running along] ¡Se da la vuelta! [outraged, alguien más highest and longest] ¡Alguien más tiene una lámpara! | -
+m_xi3_turns4 | Alguien más | [alarmed, running along] ¡Se da la vuelta! [outraged, alguien más highest] ¡Alguien más tiene una lámpara! | -
 m_xi3_who0 | se siente | [grumbles, up on equivocada] ¡Una luz equivocada! [slows, sinks] Ahora sé… [quiet, caught, siente almost whispered] qué se siente. | -
 m_xi3_reads4 | La suya | [out of the dark, flat] Dejen mi lámpara en paz. [very even, then a long stop] Es la correcta. [one tone sharper on la suya] La suya es la equivocada. | -
 m_xi3_counted1 | Dos veces | [exact, low, each word placed] Detrás de su lámpara espera la Oficina de Devoluciones. [dry and even] Los conté. [a stop, a hint of vanity] Dos veces. | -
@@ -65,9 +65,9 @@ m_xi3two_shy0 | al lado | [worried, small and high] La Once se detuvo. [quick, h
 m_xi4_briefing0 | etiqueta | [arrives out of breath, bright] ¡La Once vino en una caja! [slower, for once quite sure, taps etiqueta] ¡La etiqueta dice para qué es! | -
 m_xi4_briefing1 | todo | [gives the address, evenly] La caja está en la Oficina de Devoluciones. [professional esteem, todo given full length] Los cañones de ahí lo ven todo. | La caja está en la Oficina de Devoluciones. Las luces de ahí lo ven todo.
 m_xi4_briefing2 | tampoco | [muffled but loud, jolly and round] En una tormenta de arena nadie ve nada. [proud of this too, tampoco broad] Yo tampoco. [wide open, off already] ¡Vamos! | -
-m_xi4_wait0 | detrás | [lesson one, clear and level] En la tormenta, los cañones están ciegos. [lesson two, closer, detrás drops low] Cuando pase, estén detrás de ellos. | En la tormenta, las luces están ciegas. Cuando pase, estén detrás de ellas.
+m_xi4_wait0 | detrás | [lesson one, clear and level] En la tormenta, los cañones no ven. [lesson two, closer, detrás drops low] Cuando pase, ya hay que estar detrás. | En la tormenta, las luces no ven. Cuando pase, ya hay que estar detrás.
 m_xi4_sing0 | nada | [one short bright call] ¡Ahora! [hoots into the gale, nada stretched wide] ¡No veo absolutamente nada! [sinks back, blissful] ¡Maravilloso! | -
-m_xi4_stop0 | piedra | [an audible nod, short warm breath] Bien. [less and less air, piedra fading] Ahora sean una piedra. | -
+m_xi4_stop0 | piedras | [an audible nod, short warm breath] Bien. [less and less air, piedras fading] Ahora, quietos como piedras. | -
 m_xi4_stone0 | té | [mumbled spell, one low humming note] Soy una piedra. Soy una piedra. [one eye opens, aggrieved, low on té] Comandante, tengo arena en el té. | -
 m_xi4_taken6 | más grande | [dazzled, high, voice spinning round] ¡Cuántas cajas! [quick, urgent, up on más grande] ¡Busquen la más grande! | -
 m_xi4_box-one0 | izquierdos | [rummaging, voice inside the box, izquierdos lifted] Cuatrocientos zapatos izquierdos. [low, long with pity] Alguien está muy triste. | -
@@ -79,13 +79,13 @@ m_xi4_no-storm0 | dicho | [hoarse, climbing] ¿Debajo? ¿Todo el día? [laughing
 m_xi4_asked0 | feliz | [plain truth, slow, feliz a shade softer] Se veía usted tan feliz. | -
 m_xi4_joke0 | chiste | [pointing at her, voice splits high on chiste] ¡Fue un chiste! [off to tell others, voice racing away] ¡Ryu hizo un chiste! | -
 m_xi4_approved0 | aprobado | [level, aprobado slightly higher at the end] Fue aprobado. | -
-m_xi4_ours-too0 | nuestros | [one short report] Una tormenta. [accepts it, level, nuestros slightly longer] Ahora nuestros cañones también están ciegos. [pleased by symmetry, one neat lift] Es lo justo. | Una tormenta. Ahora nuestras luces también están ciegas. Es lo justo.
+m_xi4_ours-too0 | los nuestros | [one short report] Una tormenta. [accepts it, level, los nuestros slightly longer] Ahora los cañones ciegos son los nuestros. [pleased by symmetry, one neat lift] Es lo justo. | Una tormenta. Ahora las luces ciegas son las nuestras. Es lo justo.
 m_xi4_copy1 | una esquina | [high, horrified, all at once] ¡Se cayó la caja! [long breath out, relieved, una esquina tiny] ¡Solo se dobló una esquina! | -
 m_xi4_home-again2 | para ti | [comes close, quite plain, quiet on para ti] Entonces era para ti… [slower, hardly a voice] Todo este tiempo. | -
 m_xi4_out-tonight0 | esta noche | [correct, a little slow, esta noche lower] Mis botes salen esta noche. [smooths it flat, nearly] Como siempre. | -
 m_xi4_then0 | encendida | [a warm promise, encendida left open] Entonces esta noche alguien les deja una luz encendida. | -
 m_xi4two_briefing1 | interruptores | [gives directions, no hurry] La caja está en la Oficina de Devoluciones. Los cañones de ahí lo ven todo. [a small bright coin, interruptores rings] Tienen interruptores. | La caja está en la Oficina de Devoluciones. Las luces de ahí lo ven todo. Tienen interruptores.
-m_xi4two_switches0 | un interruptor | [weighs it, grave, low equal steps] Los otros cañones nunca están ciegos. [finds the small print, un interruptor lifts slightly] Pero tienen un interruptor. [unhurried, already decided] Voy a pie. | Las otras luces nunca están ciegas. Pero tienen un interruptor. Voy a pie.
+m_xi4two_switches0 | un interruptor | [weighs it, grave, low equal steps] Los otros cañones siempre ven. [finds the small print, un interruptor lifts slightly] Pero tienen un interruptor. [unhurried, already decided] Voy a pie. | Las otras luces siempre ven. Pero tienen un interruptor. Voy a pie.
 m_xi4two_quiet0 | fuiste tú | [very polite, hardly above breath] ¡Los otros cañones no disparan! [tickled, side-mouthed murmur, fuiste tú lifted] Ryu, ¿fuiste tú? | ¡Los otros están callados! Ryu, ¿fuiste tú?
 m_xi4two_touched0 | no tocar | [testimony, very even] Había un interruptor. [quotes it, no regret, no tocar set neatly] Decía: no tocar. | -
 m_xi5_briefing0 | tres horas | [tiptoe voice, hardly breathing] La Once está en mi puerto. [joy pressed flat, tres horas squeaks out] ¡Lleva tres horas, y no se ha ido! | -
@@ -96,7 +96,7 @@ m_xi5_first3 | luz | [breath let go, just audible] Ahí están. [reads it off th
 m_xi5_out-goes3 | ay | [jumping, counting to the sky] ¡Ocho! ¡Ocho en casa! [the cheer stops, tiny] Y... ay. | -
 m_xi5_bulb0 | Se apagó | [bellows at the dark tower, highest on se apagó] ¡Se apagó la lámpara de la Once! [slapping pockets, hoarse] ¡Es de {1962|mil novecientos sesenta y dos}! | -
 m_xi5_one0 | una estufa | [no colour, very fast thinking] Todavía falta un bote. [firm, straight to it] Tengo fuego, Comandante. [plain as bread, short, una estufa firm] Tengo una estufa. | Todavía falta un bote. Tengo llama, Comandante. Tengo una estufa.
-m_xi5_lit4 | la mano | [the sun returns, quick bright climb] ¡Arde! ¡La estufa encendió la lámpara! [soft, melting with delight on la mano] ¡Se están dando la mano! | -
+m_xi5_lit4 | la mano | [the sun returns, quick and bright] ¡Prendió! ¡La estufa encendió la lámpara! [soft, melting with delight on la mano] ¡Se están dando la mano! | -
 m_xi5_office-comes3 | en persona | [high, backing away] ¡Viene la Oficina Central! [tiny, awestruck, en persona barely voiced] ¡En persona! | -
 m_xi5_yours1 | dos | [innocent, much too light, dos sung] Usted tiene dos gigantes, Comandante. [presses it shut, tight and fast] No digo más. | -
 m_xi5_falls5 | último | [the party stops in his throat, último sinks] ¿Dónde está el último bote? | -

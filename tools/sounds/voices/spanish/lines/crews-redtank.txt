@@ -1,5 +1,5 @@
 v_redtank_select0 | abajo | [rumbles awake, sinks on abajo] ¿Quién anda ahí abajo? | -
-v_redtank_select1 | un | [heavy weight on un, rest sinks back] Ya abrí un ojo. | -
+v_redtank_select1 | ojo | [heavy and low, sinks onto ojo] Ya abrí un ojo. | -
 v_redtank_select2 | ayer | [level, gravel in the throat] Ya oí. [drops ayer like a sack] Desde ayer. | -
 v_redtank_select3 | Despacio | [two heavy stones, the second wider] Hable. Despacio. | -
 v_redtank_select4 | bueno | [steady as a hammer] El motor es viejo. [same tune, one shade warmer on bueno] El motor es bueno. | -
@@ -14,7 +14,7 @@ v_redtank_attack2 | grande | [wide swing out, grande thuds down] Paso grande. | 
 v_redtank_attack3 | trabajar | [grunts, waking up inside] Bien. [second stone lands with pleasure] A trabajar. | Bien. Vamos.
 v_redtank_attack4 | pared | [thunders in, full weight on pared] Eso era una pared. [very small for so much man] Perdón. | Eso era una cerca. Perdón.
 v_redtank_ability0 | aire | [swells, weight on aire] Tomo aire. | Respiro hondo.
-v_redtank_ability1 | Todo | [low, one great stone on Todo] Todo yo. [second stone, deeper still] Ya. | Todo. Ahora.
+v_redtank_ability1 | todo | [low, one great stone on todo] Con todo. [second stone, deeper still] Ya. | Todo. Ahora.
 v_redtank_ability2 | sentar | [considerate, slow, very low] Cuiden las tazas. [sinks note by note, weight on sentar] Me voy a sentar. | Guarden las tazas. Me voy a sentar.
 v_redtank_retreat0 | idea | [turning away, idea sinks out of sight] Cambié de idea. | Me voy a casa.
 v_redtank_retreat1 | camino | [level, thinking it over] Atrás también [sets camino down, bottom note] hay camino. | De regreso también hay camino.
