@@ -45,3 +45,30 @@ Without his mask everybody sees him for 10 seconds. Then he puts it on again, if
 | Big weapon | Its clock begins again | at once |
 
 Six signs, six things to remember. The same building cannot be robbed again for two minutes: new locks.
+
+## What is felt
+
+- **At the door** the Understudy bows, because nobody else claps. Rusalka leaves a puddle. The building answers: coins fly, the light goes out in one building after the other, a flash as from a camera.
+- **The thief** reads three or four words at once, and a sign stands over the building as long as the theft works.
+- **The robbed one** notices it two seconds later: the same sign in red, a few words, and a mark on the small map.
+- **A stolen unit** carries a mask over its head for 12 seconds and drives to the base of the thief before the eyes of both.
+
+| The mask slips | The light is out |
+| --- | --- |
+| ![](../design/shots/spies-slip.jpg) | ![](../design/shots/spies-power.jpg) |
+
+## The computers
+
+- **They send spies from Hard on,** one at a time, when their army is large enough, and not again within two and a half minutes. The door that is worth most and guarded least is chosen from what they have seen. For Rusalka they look for deep water beside it.
+- **They look for spies from Medium on.** They know what a person can see: that a mask has slipped, near their own buildings. After some slips (Medium 5, Hard 4, Admiral 3) they send the nearest scout, and without one two squads shoot at the place. Easy does neither.
+- With a frozen small map a computer sends no scouts, bombers and raids.
+
+## Decisions
+
+- **For the rules nobody sees a masked spy.** So no gun aims at him and no computer can cheat. The false rifleman is only in the picture of the player who is fooled.
+- **Not in missions, not in survival, not on the isle.** The missions stay as hard as they are.
+- **His mask holds in the water.** Else each swim would be his end.
+- **As long as he is hit, his work at the door stands still,** but he does not begin again. Two squads beside a building save it, one stray shot does not.
+- **The money comes in full,** also from somebody who has just spent all he had. A theft that gives nothing is no joke.
+- **Giants are never stolen.**
+- **They speak with the voice of the engineers for now.** Their own lines wait in `tools/sounds/voices/later/spies.md`.

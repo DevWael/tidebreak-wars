@@ -20,6 +20,8 @@ public sealed partial class Snapshot
     public readonly SpyLook[] Spies = new SpyLook[Capacity];
     /// <summary>His mask slips just now.</summary>
     public readonly bool[] Slips = new bool[Capacity];
+    /// <summary>A building whose player has no power since a theft: every window is dark, also by day.</summary>
+    public readonly bool[] Robbed = new bool[Capacity];
     /// <summary>He leaves wet footsteps.</summary>
     public readonly bool[] Wet = new bool[Capacity];
     /// <summary>Ticks until a building can be robbed again.</summary>

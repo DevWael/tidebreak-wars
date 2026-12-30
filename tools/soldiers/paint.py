@@ -67,6 +67,22 @@ def flesh(s):
     return np.array([0.80, 0.80, 0.80]) * (1 + 0.10 * tone)[..., None] + warm[..., None] * np.array([0.05, -0.015, -0.02]), 0.58, 0.0, 0, 0
 
 
+def lively(s, base, blush, cheeks=0.5):
+    """The skin of one certain person: warm, with blood in cheeks, nose and ears. Its corners get redder, not greyer."""
+    x, y, z = (s.P / 1.65 - [0, 1.535, -0.012]).T    # from the neck, in m of the model
+    at = lambda dx, dy, w, h: np.exp(-(dx / w) ** 2 - (dy / h) ** 2)
+    red = cheeks * at(np.abs(x) - 0.054, y - 0.106, 0.024, 0.020) + 0.75 * cheeks * at(x, y - 0.100, 0.020, 0.016) * (z > 0.095) + 0.5 * cheeks * (np.abs(x) > 0.088) + 0.3 * cheeks * at(x, y - 0.045, 0.030, 0.014)
+    corner = smooth(0.12, 0.62, s.deep)[..., None]
+    colour = np.array(base) * (1 + 0.05 * (noise(s.P, 0.10, 61) - 0.5))[..., None]
+    colour = colour * (1 - red[..., None]) + np.array(blush) * red[..., None]
+    return colour * (1 + corner * ([0.85, 0.52, 0.42])), 0.52, 0.0, 0.05, 0
+
+
+def bright(s):
+    """The white of an eye. No corner makes it grey, or nobody would see it from above."""
+    return np.array([1.30, 1.28, 1.24]) * (1 + 1.2 * smooth(0.12, 0.62, s.deep))[..., None], 0.35, 0.0, 0.06, 0
+
+
 def glassy(s, base, sky=(0.35, 0.55, 0.75)):
     up = s.b / np.maximum(s.high, 1e-3)
     return np.array(base) + 0.55 * (smooth(0.50, 0.66, up) * smooth(0.98, 0.84, up))[..., None] * np.array(sky), 0.10, 0.35, 0, 0
@@ -81,6 +97,8 @@ def stone(s, base):
 WORN = dict(
     team=(cloth, (0.84, 0.84, 0.84), 0.06, 0.12), team_plate=(hard, (0.86, 0.86, 0.86)),
     coat=(cloth, (0.72, 0.72, 0.72)), coat_dark=(cloth, (0.50, 0.50, 0.50)), coat_pale=(cloth, (0.88, 0.88, 0.88)), coat_plate=(hard, (0.80, 0.80, 0.80)), coat_quilt=(cloth, (0.74, 0.74, 0.74), 0.05, 0.10),
+    face_actor=(lively, (0.775, 0.555, 0.430), (0.76, 0.335, 0.245), 0.60), face_diver=(lively, (0.830, 0.620, 0.510), (0.80, 0.335, 0.285), 0.70),
+    eye_clear=(bright,), rouge=(hard, (0.70, 0.15, 0.13), 0.35), lip_warm=(hard, (0.72, 0.36, 0.29), 0.5), mouth=(hard, (0.27, 0.07, 0.06), 0.6), brow_gold=(hard, (0.45, 0.255, 0.085), 0.8), brow_black=(hard, (0.050, 0.040, 0.040), 0.8),
     skin=(flesh,), lip=(hard, (0.50, 0.27, 0.23), 0.6), eye=(hard, (0.86, 0.85, 0.82), 0.3), pupil=(hard, (0.07, 0.05, 0.04), 0.2),
     hair=(fur, (0.13, 0.095, 0.07)), hair_grey=(fur, (0.46, 0.45, 0.43)), hair_fair=(fur, (0.42, 0.29, 0.15)), hair_black=(fur, (0.055, 0.05, 0.052)),
     armour=(hard, (0.88, 0.90, 0.92)), armour_grey=(hard, (0.46, 0.50, 0.55)), armour_dark=(hard, (0.19, 0.215, 0.245)),
@@ -102,7 +120,7 @@ SHINE = dict(gunmetal=0.55, gun_black=0.7, steel=0.35, warm_steel=0.45, brass=0.
 
 for _name, (_kind, *_rest) in WORN.items():
     setattr(paints.Paint, _name, staticmethod(lambda s, kind=_kind, rest=_rest: kind(s, *rest)))
-    if _kind in (cloth, leather, fur, flesh, lit, glassy) or _name in ("lip", "eye", "pupil"):
+    if _kind in (cloth, leather, fur, flesh, lively, bright, lit, glassy) or _name in ("lip", "eye", "pupil", "rouge", "lip_warm", "mouth", "brow_gold", "brow_black"):
         paints.SOFT.add(_name)
     if _name in SHINE:
         paints.BARE[_name] = SHINE[_name]
