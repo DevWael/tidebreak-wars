@@ -290,7 +290,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Volt Trooper** | 550 | 11 s | 450 infantry | 3.4 m/s | 65 m | Drill Hall | — |
 | **Stoker** | 400 | 9 s | 390 infantry | 3.8 m/s | 60 m | Drill Hall | — |
 | **Mesmer** | 900 | 16 s | 190 infantry | 3.6 m/s | 75 m | Drill Hall | Tech Works |
-| **Rusalka** | 650 | 12 s | 240 infantry | 3.8 m/s | 70 m | Drill Hall | Tech Works |
+| **Rusalka** | 500 | 12 s | 300 infantry | 4.2 m/s | 70 m | Drill Hall | Tech Works |
 
 - **Conscripts.** Very cheap soldiers with rifles. They can also shoot at drones.
   - Assault rifles: 12 bullet every 0.6 s, 42 m. Damage a second: 20 to infantry, 12 to light vehicles, 5 to tanks, 5 to ships, 20 to aircraft.
