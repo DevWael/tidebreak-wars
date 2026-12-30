@@ -1,0 +1,21 @@
+v_infantry_select0 | eksik | [pushes off hard, clapping] Herkes tamam, [proud hoarse tail, high on eksik] eksik yok! | -
+v_infantry_select1 | evrak | [rattles flat, one proud tap on evrak] Bot tamam, evrak tamam. | -
+v_infantry_select2 | Nereye | [hoarse and eager, bounces off Nereye] Nereye yürüyoruz? | -
+v_infantry_select3 | kimde | [parade voice, chest like a barrel] Hazırız! [suddenly small, lifts on kimde] Botlarım kimde? | -
+v_infantry_select4 | işaretinize | [coiled low, springs on işaretinize] Bir işaretinize bakar! | -
+v_infantry_move0 | Sol | [three marching beats, first Sol hardest] Sol, sağ, sol! | -
+v_infantry_move1 | Yine | [dry, level] Yürüyoruz. [sags low, creaking] Yine. | -
+v_infantry_move2 | Takılın | [flung wide open, highest on Takılın] Takılın peşime! | -
+v_infantry_move3 | Kalkın | [hard clap on Kalkın, rattles after] Kalkın, oturmak yok! | -
+v_infantry_move4 | Mührü | [official monotone, one breath] Resmî yürüyüş bu. [softens, terribly pleased, warm on Mührü] Mührü var. | -
+v_infantry_attack0 | içeri | [kicks içeri wide open, loudest] Hadi içeri! [gathers them up, hoarse with joy] Hep beraber! | Hadi arkadaşlar, içeri!
+v_infantry_attack1 | Omuz | [deep push on Omuz, strains onward] Omuz verin, omuz! | Hadi, hep beraber itin!
+v_infantry_attack2 | az | [panting, short pushes, up to az] Hadi, az kaldı! | Hadi, birkaç adım daha!
+v_infantry_attack3 | onlar | [dictates flat, pencil speed] Tutanağa geçsin: [pure innocence, leaps up on onlar] onlar başlattı! | Not düşelim: onlar başladı!
+v_infantry_attack4 | yarın | [fairground barker, reeling them in] İlk varana [pulls out the prize, ringing on yarın] yarın izin! | İlk varana baklava!
+v_infantry_ability0 | bana | [cuts through chatter, steady down on bana] Herkes bana baksın! | Buraya bakın arkadaşlar!
+v_infantry_ability1 | Mühür | [clerk's flat drone, Mühür stamped heavy] Mühür yoksa geçiş yok! | Evrak yoksa giriş yok!
+v_infantry_ability2 | Yanındakine | [bends close, rough and tender on Yanındakine] Yanındakine sahip çık. | Birbirinize göz kulak olun.
+v_infantry_retreat0 | geride | [barked, worry roughens geride] Kimse geride kalmasın! | Herkes gelsin, herkes!
+v_infantry_retreat1 | Koluna | [quiet, breath spent, leans on Koluna] Koluna gir, koluna. | Tut elinden, hadi.
+v_infantry_retreat2 | kâğıdı | [corrects them, jogging, words shaken] Kaçmıyoruz! İzne çıktık, [held up loudly, stamped hard on kâğıdı] kâğıdı burada! | Kaçmak yok. İzne çıktık, o kadar.

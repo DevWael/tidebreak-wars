@@ -1,0 +1,12 @@
+v_china_select0 | té | [soft welcome, lifts on té] Aquí está su té. | -
+v_china_select1 | sé | [kind and level, sé softly lowered] Ya sé. [soft, even, leaves it open] Siga, siga. | -
+v_china_select2 | ayer | [slides it across, light finger-tap on ayer] Quedó listo ayer. | -
+v_china_select3 | previsto | [silver tone, almost stern, very even] Llega un minuto tarde. [forgives, tiny smile on previsto] Lo tenía previsto. | -
+v_china_move0 | pequeño | [thin and even, pequeño lifted] Un pequeño cambio. | -
+v_china_move1 | dibujé | [one smooth curve, high on dibujé] Tal como lo dibujé. | -
+v_china_move2 | semana | [composed, strolling past the others, level] Aparté lugar [tucked in softly, small gleam on semana] la semana pasada. | -
+v_china_attack0 | jaque mate | [glides forward, hovers] Y... [set down, porcelain on wood] jaque mate. | Y... gané la partida.
+v_china_attack1 | pronto | [quick bright glance up] ¿Ya terminó? [elegant regret, pronto swings outward] Qué pronto. | ¿Ya está? Qué pronto.
+v_china_attack2 | Ayer | [advancing, clear, evenly weighted words] Había una jugada mejor. [a stop, lighter, lifted once] Ayer. | Había un camino más fácil. Ayer.
+v_china_retreat0 | también | [completely unshaken, level, también lifted a hair] Eso también lo planeé. | Así estaba planeado.
+v_china_retreat1 | verán | [draws back, quieter and tighter] Un paso atrás. [hushed promise, curls up on verán] Ya verán por qué. | Un poquito atrás. Ya verán por qué.

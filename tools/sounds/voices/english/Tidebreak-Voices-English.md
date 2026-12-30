@@ -230,7 +230,7 @@ Which program is best changes every month, so **read the maker's page of today f
 | 3 | Make these first and judge them as if you hated us: `a_egypt_flood_soon0`, `a_russia_ebb_soon0`, `a_france_welcome0`, `a_north-korea_victory0`, `v_tank_select1`, `v_hover_move2`, `v_sub_move4`, `v_drone_select3`, `v_infantry_attack0`, `v_redboat_attack0`, `e_egypt_greeting0`, `e_russia_greeting0`, `m_xii4_sit3`, `m_xii1_early0`, `m_xii4_empty0`, `m_xi4_silence0` | None of them is a reading, nobody was refused |
 | 4 | Everything, person by person: `check.py show PERSON FIRST_LINE`. **3 takes for each line, 5 for feeling 4, 8 for feeling 5.** Change the direction, the stability or the speed between them, not only the seed. `check.py takes FOLDER PERSON`, choose, finish, `progress.csv`, part 0 | `check.py todo FOLDER` shows nothing |
 | 5 | After each person `check.py alive FOLDER PERSON`. Make again what is FLAT, and the lines it names when a person has one height only | At most 5 of 100 stay flat, named in `notes.txt` |
-| 6 | Write down with speech recognition what each file says (`heard.csv`: file, text), `check.py heard FOLDER`. Listen again to every difference | Only other spellings are left |
+| 6 | Write down with speech recognition what each file says (`heard.csv`: file, text), `check.py heard FOLDER`. Listen again to every difference. Numbers written as digits are no fault | Only other spellings are left. `pack` wants a row for every file |
 | 7 | `check.py check FOLDER`, repair, write `notes.txt`, `check.py pack FOLDER` (a minute or two for everything) | The zip is there |
 
 **Where things are.** FOLDER is one working folder of your choice, for example `work`:
@@ -2042,6 +2042,11 @@ def rows():
 OTHER = {"m_ten1_truck-wet1", "m_xii5_some0"}  # another outcome of the line before, never an answer to it
 ORDER = [r[0] for r in block("story")]  # the lines of each mission in the order of the story
 
+def table(path, *head):
+    """The rows of a table that you wrote. A wrong first row is named."""
+    with open(path, encoding="utf-8-sig") as f: got = csv.DictReader(f); names = [n.strip() for n in got.fieldnames or []]; out = list(got)
+    return out if names == list(head) else sys.exit(f"The first row of {path.name} has to be: {','.join(head)}")
+
 def run(*command): return subprocess.run(command, capture_output=True)
 
 def sound(path):
@@ -2053,8 +2058,8 @@ def alive(a):
     f = np.lib.stride_tricks.sliding_window_view(np.pad(a, (0, 1024)), 1024)[::160]; f = f - f.mean(1, keepdims=True); w = np.hanning(1024)
     ac = lambda x: np.fft.irfft(np.abs(np.fft.rfft(x, 2048)) ** 2)[..., :1024]
     r, rw = ac(f * w), ac(w); r = r / np.maximum(r[:, :1], 1e-9) / np.maximum(rw / rw[0], 1e-3)
-    part = r[:, 32:372] - 0.02 * np.log2(np.arange(32, 372) / 32); k = part.argmax(1); best = part[np.arange(len(k)), k]; rms = np.sqrt((f ** 2).mean(1))
-    v = 12 * np.log2(16000 / (k + 32) / 100)[(best > 0.5) & (rms > rms.max() * 0.05)]
+    part = r[:, 20:372] - 0.02 * np.log2(np.arange(20, 372) / 20); k = part.argmax(1); best = part[np.arange(len(k)), k]; rms = np.sqrt((f ** 2).mean(1))
+    v = 12 * np.log2(16000 / (k + 20) / 100)[(best > 0.5) & (rms > rms.max() * 0.05)]
     if len(v) > 8: v = v[np.abs(v - np.median(v)) < 10]
     db = 20 * np.log10(np.sqrt((a[: len(a) // 320 * 320].reshape(-1, 320) ** 2).mean(1)) + 1e-5); loud = db > db.max() - 35; at = np.flatnonzero(loud); said = db[loud]
     pauses = run_ = 0
@@ -2157,7 +2162,7 @@ def check(top, wanted):
         for p, v in cast.items():
             if p.startswith(group) and isinstance(v, dict): voices.setdefault((v.get("tool"), v.get("voice")), []).append(p)
         faults += [f"cast.json: one voice for {' and '.join(v)}" for v in voices.values() if len(v) > 1]
-    if (top / "dialogue.csv").is_file(): faults += [f"{r['file']}: in dialogue.csv, but no such line" for r in csv.DictReader(open(top / "dialogue.csv", encoding="utf-8-sig")) if r["file"].removesuffix(".ogg") + ".ogg" not in every]
+    if (top / "dialogue.csv").is_file(): faults += [f"{r['file']}: in dialogue.csv, but no such line" for r in table(top / "dialogue.csv", "file", "dialogue") if r["file"].removesuffix(".ogg") + ".ogg" not in every]
     dead = test_alive(top, wanted, False); lines = [d for d in dead if ".ogg:" in d]; most = int(len(wanted) * .05)
     with open(top / "list.csv", "w", newline="", encoding="utf-8") as f: w = csv.writer(f); w.writerow(["file", "seconds", "lufs", "true_peak"]); w.writerows(g[0] for g in got if g[0])
     (top / "faults.txt").write_text("\n".join(sorted(faults) + sorted(dead)), encoding="utf-8")
@@ -2171,8 +2176,9 @@ if __name__ == "__main__":
     wanted = {r["file"]: r for r in found if not person or r["person"] == person}
     if not wanted: sys.exit("No such person: " + ", ".join(dict.fromkeys(r["person"] for r in found)))
     if order == "list":
-        with open("lines.csv", "w", newline="", encoding="utf-8-sig") as f: w = csv.DictWriter(f, HEAD); w.writeheader(); w.writerows(wanted.values())
-        print(f"lines.csv: {len(wanted)} rows")
+        name = f"lines-{person}.csv" if person else "lines.csv"
+        with open(name, "w", newline="", encoding="utf-8-sig") as f: w = csv.DictWriter(f, HEAD); w.writeheader(); w.writerows(wanted.values())
+        print(f"{name}: {len(wanted)} rows")
     if order == "show":
         own, first = list(wanted.values()), max(1, int(rest[1]) if len(rest) > 1 and rest[1].isdigit() else 1); pack = own[first - 1: first + 49]
         print("A real person who speaks English well. Nobody reads. Each line another melody than the last. (Part 0 of the file, before every pack.)")
@@ -2186,7 +2192,7 @@ if __name__ == "__main__":
         print(f"\n{person}: lines {first} to {first + len(pack) - 1} of {len(own)}." + (f" Next pack: check.py show {person} {first + 50}" if first + 49 < len(own) else " This was the last pack."))
     if order == "heard":
         plain = lambda t: re.sub(r"[^a-z0-9]", "", re.sub(r"\b10\b", "ten", t.lower())); no = 0; told = set(); extra = top / "dialogue.csv"
-        spared = {r["file"].removesuffix(".ogg") + ".ogg": r["dialogue"] for r in csv.DictReader(open(extra, encoding="utf-8-sig"))} if extra.is_file() else {}
+        spared = {r["file"].removesuffix(".ogg") + ".ogg": r["dialogue"] for r in table(extra, "file", "dialogue")} if extra.is_file() else {}
         if open(top / "heard.csv", encoding="utf-8-sig").readline().strip().replace(" ", "") != "file,text": sys.exit("The first row of heard.csv has to be: file,text")
         for r in csv.DictReader(open(top / "heard.csv", encoding="utf-8-sig")):
             n = r["file"].removesuffix(".ogg") + ".ogg"; told.add(n)
@@ -2222,6 +2228,8 @@ if __name__ == "__main__":
         if not anyway and people: sys.exit(f"Not packed: {people} people (or everything together) are flat, see faults.txt. This is the old complaint. Make their flattest lines again (part 4). Only when six more takes did not help: name them in notes.txt and use pack FOLDER --anyway")
         if not anyway and len(given_up) > 40: sys.exit(f"Not packed: {len(given_up)} files are given up, at most 40 may be. Try another tool, or as the last way: pack FOLDER --anyway")
         if not anyway and dead > len(wanted) * .05: sys.exit(f"Not packed: {dead} flat readings. Make them again (part 4), at most {int(len(wanted) * .05)} may stay, named in notes.txt")
+        told = {r["file"].removesuffix(".ogg") + ".ogg" for r in table(top / "heard.csv", "file", "text")} if (top / "heard.csv").is_file() else set(); silent = [n for n in wanted if made(top, n) and n not in told]
+        if silent and not anyway: sys.exit(f"Not packed: nobody has written down what {len(silent)} files say (heard.csv, part 4, step 6), for example {silent[0]}")
         if not (top / "notes.txt").is_file(): sys.exit("Not packed: notes.txt is missing")
         target = Path("tidebreak-voices-english.zip")
         with zipfile.ZipFile(target, "w", zipfile.ZIP_STORED) as z:
