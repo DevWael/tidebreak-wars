@@ -94,7 +94,7 @@ The pilot of the tests with its whole army and six dice on each level: how many 
 | --- | --- | --- | --- | --- |
 | The Parcel | 6 of 6, 7:46 to 7:59 | 6 of 6, 7:49 to 8:01 | 6 of 6, 7:50 to 8:08 | 5 of 6, 8:02 to 8:21 |
 | The Mount | 6 of 6, 5:23 to 5:51 | 6 of 6, 5:47 to 6:14 | 6 of 6, 7:22 to 7:38 | 6 of 6, 7:25 to 8:17 |
-| Nine Arms | 6 of 6, 8:57 to 13:53 | 6 of 6, 9:17 to 10:56 | 6 of 6, 9:21 to 23:37 | 4 of 6, 15:41 to 25:31 |
+| Nine Arms | 6 of 6, 8:57 to 13:53 | 6 of 6, 9:17 to 10:56 | 6 of 6, 9:21 to 23:37 | 6 of 6, 10:30 to 24:08 |
 | First Shift | 6 of 6, 12:06 to 12:11 | 6 of 6, 12:07 to 12:08 | 6 of 6, 12:07 to 12:08 | 6 of 6, 12:07 to 12:10 |
 | This Seat Is Taken | 6 of 6, 9:59 to 11:14 | 6 of 6, 10:32 to 11:41 | 6 of 6, 11:30 to 12:09 | 5 of 6, 12:31 to 13:03 |
 | After You | 6 of 6, 10:22 to 10:45 | 6 of 6, 10:20 to 10:54 | 5 of 6, 10:22 to 11:08 | 6 of 6, 10:23 to 11:41 |
@@ -119,6 +119,6 @@ Nine Arms had a fault that luck decided: with some dice the soldiers did not get
 ## Not proven
 
 - **Whether it feels short to a person.** The Mount was played by hand up to the ships, everything else only by the pilot. A person needs longer to look and to decide, above all in the first mission, where the sea now comes after 3:20 and not after 3:50. If he is late he still has 90 seconds on Easy and 60 on the other levels.
-- **Nine Arms** can still take over 20 minutes with other dice on Hard and Admiral, when the pilot does not get hold of both gates. The dice of the game are fixed, and with them it takes the time of the table.
+- **Nine Arms** can still take over 20 minutes on Hard and Admiral, when the pilot does not get hold of both gates. With the dice of the game it takes 10 minutes on Hard and 20 on Admiral.
 - **The missions for two** wait where they waited before. The worst is Nine Arms for two: 7 of its 25 minutes are empty.
 - **Next in line** are Hush! (50 seconds at the start) and This Way, Please (58 seconds at the start).
