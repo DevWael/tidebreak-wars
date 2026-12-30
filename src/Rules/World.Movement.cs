@@ -190,7 +190,7 @@ public sealed partial class World
                     if (_load[i] != 0 && Carries(i)) speed = speed * LoadedPace / 100;
                     speed = Dragged(i, speed);
                     if (TypeOf(i).Swims > 0 && IsAfloat(i)) speed = speed * TypeOf(i).Swims / 100;
-                    Drive(i, target, speed, out moveX, out moveY);
+                    if (OnLane(i, out int laneX, out int laneY)) DriveTo(i, laneX, laneY, speed, out moveX, out moveY); else Drive(i, target, speed, out moveX, out moveY);
                     if (_idle[i] > 0) Stuck++;
                 }
             }
@@ -208,9 +208,11 @@ public sealed partial class World
         }
     }
 
-    private void Drive(int i, int cell, int speed, out int moveX, out int moveY)
+    private void Drive(int i, int cell, int speed, out int moveX, out int moveY) => DriveTo(i, Map.CentreX(cell), Map.CentreY(cell), speed, out moveX, out moveY);
+
+    private void DriveTo(int i, int x, int y, int speed, out int moveX, out int moveY)
     {
-        int dx = Map.CentreX(cell) - X[i], dy = Map.CentreY(cell) - Y[i];
+        int dx = x - X[i], dy = y - Y[i];
         int distance = Math.Max(1, Numbers.Sqrt((long)dx * dx + (long)dy * dy));
         // In reverse the front of the hull keeps pointing the other way.
         int way = Order[i] == OrderKind.Reverse ? -1 : 1;
