@@ -100,6 +100,8 @@ public partial class SelfTest
         await Until(() => goals.Said.StartsWith("Hold"), 60);
         Check("its goal is still on the screen", goals.Said.StartsWith("Hold the Mount until high water"), goals.Said);
         await Tap(Key.Escape);
+        await Frames(3);
+        Check("a mission is saved when it is left, and none of its keys is red", Find<PauseScreen>(main).Single().Ends == ("Saved by itself", false, false), $"{Find<PauseScreen>(main).Single().Ends}");
         await Press("Load");
         await Frames(3);
         Shoot("missions-saves");
