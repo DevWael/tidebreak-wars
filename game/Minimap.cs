@@ -72,6 +72,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     public override void _Process(double delta)
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Panels);
+        using Spent.Panel longest = Spent.OfPanel(this);
         if (Battle.Paused) _onMap = false;
         if (Clock > _nextMap) { _nextMap = Clock + 0.25; PaintMap(); }
         else Battle.Fog?.PaintMore();

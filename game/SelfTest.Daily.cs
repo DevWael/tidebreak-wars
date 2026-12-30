@@ -82,7 +82,9 @@ public partial class SelfTest
         DayResult? result = Days.Of(Records.Book.Matches).GetValueOrDefault(setup.Day);
         Check("the win is in the record, under its day", battle.Now.Winner == 0 && result is { Won: true, Seconds: > 0, Played: 1 }, $"{battle.Now.Winner} {result}");
         Check("a day is neither harder nor changed", FindButton(main, "Change set-up") == null && FindButton(main, "Play on Medium") == null && FindButton(main, "Play again") != null && Fits() && Inside());
+        Check("the page shows its tick among the last days", Find<HBoxContainer>(main).Any(b => b.Name == "Days" && b.IsVisibleInTree()));
         Shoot("daily-result");
+        await InTongues("daily-end", async () => { main.PreviewResult([], []); await Frames(30); });
 
         // ---- The calendar ----
 
