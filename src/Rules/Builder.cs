@@ -74,7 +74,7 @@ public sealed partial class Builder
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
         _character = CharacterFor?.Invoke(match, player) ?? Character.Of(match.Setup, player);
         _gentle = IsGentle(match.Setup, player);
-        if (_gentle) _habits = _habits with { Attack = FirstParty, Most = SmallArmy };
+        if (_gentle) _habits = _habits with { Attack = FirstParty, Most = SmallArmy, Idle = Slowly };
         _habits = _habits with { Attack = _habits.Attack * _character.Army / 100, Guards = Math.Max(1, _habits.Guards * _character.Guards / 100), Extractors = _habits.Extractors + _character.Vents };
         (_thoughts, _restsUntil, _bare, _groundless) = (Of(match, player, level), new int[_world.X.Length], new long[_world.Types.Count], new int[_world.Types.Count]);
         _start = _world.StartOf(player);
@@ -496,7 +496,7 @@ public sealed partial class Builder
         foreach (int type in _match.Offers(_player, _world.Type[factory]))
         {
             UnitType unit = _world.Types[type];
-            if (Lacks(type) || unit.Single && _match.WhyNot(_player, type) == Lack.OnlyOne || _presses && unit.Damage > 0 && unit.Mover != Mover.Ship && StaysBehind(unit)) continue;
+            if (Lacks(type) || IsTooGreat(unit) || unit.Single && _match.WhyNot(_player, type) == Lack.OnlyOne || _presses && unit.Damage > 0 && unit.Mover != Mover.Ship && StaysBehind(unit)) continue;
             if (unit.Role == Role.GoldTruck) { if (_trucks.Count + Queued(type) + (_grows ? _ordered[type] : 0) < WantedTrucks()) best = Better(best, type, 900); continue; }
             if (unit.Seats > 0) { if (TransportsWanted(unit) > 0) best = Better(best, type, Strength(_mine) * 2 > OnLandings.Army * 3 ? 820 : 620); continue; } // a strong army can spare it
             int count = _mine.Count(i => _world.Type[i] == type) + (_grows ? Queued(type) + _ordered[type] : 0);
