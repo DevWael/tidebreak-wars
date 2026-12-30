@@ -1249,6 +1249,13 @@ public partial class SelfTest(Main main) : Node
         await Frames(4);
         Check("a building is sold, and then there is too little power", Mine(plant).Length == 0 && battle.Tool == Tool.None && own.LowPower == own.PowerUsed > own.PowerMade, $"{sells} {Mine(plant).Length}");
 
+        // A new main building is chosen by itself: who presses SELL then means another one.
+        battle.SelectOnly(Mine(Type("harbour-command"))[0]);
+        await Tap(Key.Z);
+        await Frames(4);
+        Check("the main building is not sold by the press alone", battle.Tool == Tool.Sell && Mine(Type("harbour-command")).Length == 1, $"{battle.Tool}");
+        await Tap(Key.Escape);
+
         // Without anything that makes units or buildings the match is lost.
         battle.SelectOnly(Mine(hangar)[0]);
         await Tap(Key.Z);
