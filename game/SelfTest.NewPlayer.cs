@@ -133,6 +133,22 @@ public partial class SelfTest
         Check("far from the base it stays under the mouse and says why", battle.PlaceState is Site.TooFar or Site.Unseen && battle.PlaceCell >= 0, $"{battle.PlaceState}");
         await Tap(Key.Escape);
 
+        // ---- A press a moment before it is ready ----
+
+        await Tap(Key.Escape);
+        battle.Rest().Wait();
+        battle.Match.Players[0].Queue.Clear();
+        await Until(() => battle.Base!.Jobs.Count == 0, 100);
+        battle.LookAt(new Vector2(base_.X, base_.Z));
+        battle.Build(type);
+        await Until(() => battle.Base!.Jobs.Any(j => j.Type == type), 100);
+        while (battle.Base!.Jobs.FirstOrDefault(j => j.Type == type, new JobView(-1, -1, default, 0, 0)) is { Type: >= 0, State: not JobState.Ready, TicksLeft: > 35 }) { battle.SkipTo(battle.Now.Tick + 5); await Frames(1); }
+        await Click(main.Hud.Part<BuildMenu>().Pictures[type].GetCenter(), MouseButton.Left);
+        int ordered = battle.Base!.Jobs.Count(j => j.Type == type) + battle.Waiting(type);
+        await Until(() => battle.Placing == type, 200);
+        Check("a press just before it is ready takes it up and orders no second one", ordered == 1 && battle.Placing == type && battle.Base!.Jobs.Count(j => j.Type == type) == 1, $"{ordered} {battle.Placing} {battle.Base!.Jobs.Count}");
+        await Tap(Key.Escape);
+
         // ---- The main building of the enemy falls before the eyes of the player ----
 
         var told = new List<string>();

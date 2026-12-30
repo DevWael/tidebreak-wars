@@ -100,6 +100,8 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(flag.End.X + 10, y + 6), person.Name, Kit.Small, new Color(person.Player == session.Player ? Ink : Sides.Ink(Sides.ColourOf(person.Player)), strength), font: Strong);
             string sign = person.Presence switch { Presence.Slow when session.Waiting == 0 => "wait", Presence.Away or Presence.Loading => "wait", Presence.Led => "gear", _ => "" };
             if (sign != "") Icon(this, sign, new Vector2(box.End.X - 15, y), 15, Gold);
+            // The card that told it is gone after a moment: the row still says it to whoever points there.
+            if (sign == "gear") Button(new Rect2(box.Position.X, y - 13, box.Size.X, 27), _ => { }, new Tip(T("A COMPUTER PLAYS FOR"), person.Name));
             y += 27;
         }
         Straight(this);

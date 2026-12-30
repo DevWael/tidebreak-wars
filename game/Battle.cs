@@ -226,6 +226,7 @@ public partial class Battle : Node3D
         using Spent.Block _ = Spent.Of(Spent.Part.Rest);
         if (Perform(delta) || Conclude(delta)) return;
         if (!Paused) _time += delta;
+        TakeUpWhatComes();
         if (_takesUp >= 0 && !BuildMenu.IsHeld(OpenTab)) { StartPlacing(_takesUp); _takesUp = -1; }
         FollowTogether();
         bool settles = !Paused && Frozen && _settles > 0;
