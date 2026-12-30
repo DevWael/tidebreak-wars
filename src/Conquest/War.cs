@@ -423,7 +423,7 @@ public sealed partial class War
             && (Threat == null || Place(Threat.From) && Place(Threat.To) && Posts[Threat.To].Owner == Player && Posts[Threat.From].Owner != Player)
             && (!Stand || Threat == null)
             && (Fight == null || Place(Fight.Region) && Place(Fight.From) && Who(Fight.Enemy) && Fight.Enemy != Player && FightFor(Fight.Region) == Fight)
-            && LastRounds != null && Story != null && Story.All(c => c != null && Place(c.Region) && Who(c.From) && Who(c.To))
+            && LastRounds != null && (StoodBy == "" || Country.Find(StoodBy) != null) && Story != null && Story.All(c => c != null && Place(c.Region) && Who(c.From) && Who(c.To))
             && News != null && News.All(m => m != null && Enum.IsDefined(m.Kind) && Place(m.Region) && Who(m.Power) && m.From >= -1 && m.From < Regions.Length && m.Other >= -1 && m.Other < Powers.Length)
             && Enumerable.Range(1, Powers.Length - 1).All(p => Holds(p) > 0 == Lives(p));
     }

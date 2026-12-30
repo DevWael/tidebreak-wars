@@ -58,7 +58,9 @@ public sealed class LastBattleTests
             sizes.Add(theirs.Length);
             Assert.Null(setup.Players[0].Computer);
             Assert.Equal(2, ours.Length);
-            Assert.Equal(war.Comrade is { } comrade ? war.Powers[comrade].Country : "egypt", ours[1].Country);
+            Assert.Equal(war.Comrade is { } comrade ? war.Powers[comrade].Country : war.Helper, ours[1].Country);
+            Assert.DoesNotContain(theirs, p => p.Country == ours[1].Country);
+            Assert.NotEqual("egypt", ours[1].Country);
             Assert.True(theirs.Length >= CoastWar.LeastBases);
             Assert.Equal(left.Select(p => war.Powers[p].Country).Order(), theirs.Select(p => p.Country!).Distinct().Order());
             Assert.Equal(setup.Players.Length, setup.Players.Select(p => p.Colour).Distinct().Count());
@@ -143,7 +145,7 @@ public sealed class LastBattleTests
         static CoastWar Before(CoastWar war)
         {
             JsonObject file = JsonNode.Parse(war.Write())!.AsObject();
-            foreach (string name in (string[])[nameof(CoastWar.Ends), nameof(CoastWar.Stand), nameof(CoastWar.LastRounds)]) Assert.True(file.Remove(name));
+            foreach (string name in (string[])[nameof(CoastWar.Ends), nameof(CoastWar.Stand), nameof(CoastWar.LastRounds), nameof(CoastWar.StoodBy)]) Assert.True(file.Remove(name));
             return CoastWar.Read(file.ToJsonString())!;
         }
     }

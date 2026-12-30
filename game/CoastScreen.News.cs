@@ -1,6 +1,7 @@
 using Godot;
 using TidebreakWars.Commanders;
 using TidebreakWars.Conquest;
+using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
@@ -27,7 +28,7 @@ public sealed partial class CoastScreen
         int[] before = [.. _war.Posts.Select(p => p.Owner)];
         foreach (Change change in _war.Story.Skip(seen).Reverse()) before[change.Region] = change.From;
         for (int n = 0; n < before.Length; n++) if (before[n] != _view.OwnerOf(n)) _view.Flip(n, before[n], 1, false);
-        _view.Dark = CoastView.DarkOf(War.HourOf(missed.Length > 0 ? missed[0].Round : _war.Round - 1));
+        _view.Dark = _war.Over && missed.Length == 0 ? 0 : CoastView.DarkOf(War.HourOf(missed.Length > 0 ? missed[0].Round : _war.Round - 1)); // the last one is won, and morning comes
         _view.Look(null, 0, true);
         Add(0.7, () => { });
         if (missed.Length > 0)
@@ -71,7 +72,7 @@ public sealed partial class CoastScreen
                     break;
             }
         }
-        Add(0.9, () => { _view.Look(null, 0); _view.Dark = CoastView.DarkOf(_war.Hour); _view.FollowStorms(); ShowRound(_war.Over ? _war.Round - 1 : _war.Round); });
+        Add(0.9, () => { _view.Look(null, 0); _view.Dark = _war.Over ? 0 : CoastView.DarkOf(_war.Hour); _view.FollowStorms(); ShowRound(_war.Over ? _war.Round - 1 : _war.Round); });
         LightUp();
     }
 
@@ -199,21 +200,37 @@ public sealed partial class CoastScreen
     {
         _view.Dark = 0; // the fireworks are over, and morning comes
         VBoxContainer body = Side(520);
-        Menu.Heading(body, _friends != null ? T("The coast is ours") : T("The coast is yours"), 44, Menu.Gold);
+        Menu.Heading(body, _friends != null ? T("The coast is ours") : T("The coast is yours"), 50, Menu.Gold);
+        if (_friends == null)
+        {
+            HBoxContainer whose = Menu.Row(body, 12);
+            whose.AddChild(new PauseScreen.FlagFrame(Nation.Find(_war.Powers[War.Player].Country)!) { CustomMinimumSize = new Vector2(62, 40) });
+            Menu.Sign(whose, "best", 34, Menu.Gold); // no text. The star that stays on his flag
+            Menu.Words(whose, Menu.Facts(Nation.Find(_war.Powers[War.Player].Country)!.Name, MatchChoice.NameOf((BotLevel)Math.Clamp(_war.FirstSkill / 100, 0, 3))), 24, font: Look.Strong).SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        }
         Menu.Words(body, Menu.Facts(P(_war.Wins + _war.Losses, $"{_war.Wins + _war.Losses} battle", $"{_war.Wins + _war.Losses} battles"), T($"{_war.Wins} won, {_war.Losses} lost")), 22, font: Look.Strong);
         Menu.Line(body);
-        int rounds = _war.Powers.Skip(1).Select(p => p.Fell).Distinct().Count(); // when all fell in the last battle it says nothing
-        foreach (int power in Enumerable.Range(1, _war.Powers.Length - 1).OrderBy(p => _war.Powers[p].Fell))
+        // The faces of all whom he has beaten: what they had to say they said when they fell.
+        var faces = new GridContainer { Columns = 2, Name = "Beaten", MouseFilter = MouseFilterEnum.Ignore }; // no text
+        faces.AddThemeConstantOverride("h_separation", 18);
+        faces.AddThemeConstantOverride("v_separation", 12);
+        body.AddChild(faces);
+        foreach (int power in Enumerable.Range(1, _war.Powers.Length - 1).OrderBy(p => _war.Powers[p].Fell)) Face(faces, _war.Powers[power].Country, Sides.Ink(Sides.Colour(power)), new(FaceMood.Beaten, 1));
+        if (_friends == null && _war.StoodBy != "")
         {
-            Force force = _war.Powers[power];
-            Nation nation = Nation.Find(force.Country)!;
-            HBoxContainer line = Menu.Row(body, 14);
-            line.AddChild(new CommanderFace(nation) { Look = new(FaceMood.Beaten, 1), CustomMinimumSize = new Vector2(62, 70) });
-            VBoxContainer words = Menu.Column(line, 0, true);
-            words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            Menu.Words(words, T(Commander.Of(nation.Id)!.Name), 23, Sides.Ink(Sides.Colour(power)), Look.Strong);
-            Menu.Words(words, (force.FellTo == War.Player ? T(Words.Of(nation.Id, Memory.Fallen)) : T($"Beaten by {Commander.Of(_war.Powers[force.FellTo].Country)!.Name}")), 21, Menu.Quiet, wrap: rounds > 1 ? 300 : 380);
-            if (rounds > 1) Menu.Heading(line, T($"Round {force.Fell}").Caps(), 21, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            Menu.Line(body);
+            Menu.Tag(body, T("At your side"), Menu.Gold, 20);
+            Face(body, _war.StoodBy, Menu.Gold, new(FaceMood.Content, 1));
+        }
+
+        static void Face(Container into, string country, Color ink, FaceLook look)
+        {
+            Nation nation = Nation.Find(country)!;
+            HBoxContainer line = Menu.Row(into, 12);
+            line.CustomMinimumSize = new Vector2(222, 0);
+            line.AddChild(new CommanderFace(nation) { Look = look, CustomMinimumSize = Menu.Tight ? new Vector2(70, 79) : new Vector2(92, 104) });
+            Label name = Menu.Words(line, T(Commander.Of(nation.Id)!.Name), 23, ink, Look.Strong, wrap: 124);
+            name.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         }
         if (_friends != null) { EndTogether(body); return; }
         Golden("New", T("New war"), () => { Conquests.Set(null); Changed?.Invoke(); }); // no text
