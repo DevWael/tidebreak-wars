@@ -366,6 +366,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         PaintBuildings(now, box.Position, scale);
         PaintMines(now, box.Position, scale);
         PaintUnits(now, box.Position, scale);
+        PaintLeader(now, box.Position, scale);
         // Where the selected units will go.
         foreach (GroupRoute route in Battle.Routes.Groups)
             for (int n = 0; n < route.Legs.Count; n++)

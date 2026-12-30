@@ -31,13 +31,13 @@ public sealed partial class CoastScreen
         VBoxContainer body = Side(560);
         HBoxContainer head = Menu.Row(body, 12);
         Menu.Heading(head, T("The last battle"), 44, Menu.Gold).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Sign(head, "best", 38, Menu.Gold); // no text
         Menu.Line(body);
         int friends = _friends?.Here.Length ?? 1;
         int[] bases = _war.Bases;
         for (int n = 0; n < bases.Length; n++)
         {
             if (Array.IndexOf(bases, bases[n]) != n) continue;
+            if (n == 0) Menu.Tag(body, T("Your goal"), Menu.Gold, 20); // when he falls the others give up
             Stands(body, bases[n], MatchChoice.NameOf(_friends?.Alliance.LevelOfBase(n, friends) ?? _war.LevelOfBase(n)), n == 0);
         }
         if (friends == 1 && _war.Comrade is { } comrade)
@@ -67,6 +67,7 @@ public sealed partial class CoastScreen
         about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         HBoxContainer name = Menu.Row(about, 10);
         Menu.Heading(name, T(Commander.Of(nation.Id)!.Name), 25, Sides.Ink(Sides.Colour(power)));
+        if (leads) Menu.Sign(name, "best", 26, Menu.Gold); // no text
         Menu.Words(name, level, 20, Menu.Quiet).SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Words(about, T(Words.Of(nation.Id, _war.MemoryOf(power))), 21, Menu.Ink, wrap: 420);
     }
