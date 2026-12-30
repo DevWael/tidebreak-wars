@@ -1,0 +1,63 @@
+using Godot;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Which things are drawn for the first time in a picture that made a shader ready. The engine only counts them, so with --shaders the tree is gone through after each
+/// picture, and each mixture of a shader, a shape as it is written down and a way to draw it is told once. It takes milliseconds: only together with --drawn.
+/// </summary>
+public partial class Firsts
+{
+    private readonly HashSet<string> _known = [];
+    private static readonly RenderingServer.RenderingInfo[] Made = [RenderingServer.RenderingInfo.PipelineCompilationsMesh, RenderingServer.RenderingInfo.PipelineCompilationsSurface, RenderingServer.RenderingInfo.PipelineCompilationsDraw, RenderingServer.RenderingInfo.PipelineCompilationsCanvas];
+    private static readonly string[] Sorts = ["mesh", "surface", "draw", "canvas"]; // no text
+    private readonly ulong[] _made = new ulong[Made.Length];
+    private static bool Names => _drawn && OS.GetCmdlineUserArgs().Contains("--shaders"); // no text
+
+    /// <summary>What this picture has that none before it had.</summary>
+    private string New()
+    {
+        var made = new List<string>();
+        for (int n = 0; n < Made.Length; n++)
+        {
+            ulong now = RenderingServer.GetRenderingInfo(Made[n]);
+            if (now != _made[n]) made.Add($"{Sorts[n]} {now - _made[n]}"); // no text
+            _made[n] = now;
+        }
+        var fresh = new List<string>();
+        Look(GetTree().Root, fresh);
+        if (made.Count == 0) return "";
+        return $"{string.Join(", ", made)}: {string.Join(" | ", fresh.Take(12))}{(fresh.Count > 12 ? $" and {fresh.Count - 12} more" : "")}"; // no text
+    }
+
+    private void Look(Node node, List<string> fresh)
+    {
+        if (node is Node3D { Visible: false } or CanvasItem { Visible: false }) return;
+        if (node is GeometryInstance3D drawn && drawn is not MultiMeshInstance3D { Multimesh.VisibleInstanceCount: 0 }) Look(drawn, fresh);
+        else if (node is CanvasItem { Material: { } paint } flat) Tell($"{flat.GetClass()} {Of(paint)}", node, fresh); // no text
+        for (int n = 0, count = node.GetChildCount(); n < count; n++) Look(node.GetChild(n), fresh);
+    }
+
+    private void Look(GeometryInstance3D drawn, List<string> fresh)
+    {
+        MultiMesh? many = (drawn as MultiMeshInstance3D)?.Multimesh;
+        Mesh? shape = many?.Mesh ?? (drawn as MeshInstance3D)?.Mesh;
+        string how = $"{(many == null ? "one" : "many")}{(drawn.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off ? "" : $" shadow {drawn.CastShadow}")}{(drawn.Transparency > 0 ? " fading" : "")}{(drawn.MaterialOverlay is { } over ? $" over it {Of(over)}" : "")}"; // no text
+        for (int n = 0, count = shape?.GetSurfaceCount() ?? 0; n < count; n++)
+        {
+            Material? paint = drawn.MaterialOverride ?? (drawn as MeshInstance3D)?.GetSurfaceOverrideMaterial(n) ?? shape!.SurfaceGetMaterial(n);
+            Tell($"{Of(paint)}, {(shape is ArrayMesh made ? $"{made.SurfaceGetPrimitiveType(n)} {(long)made.SurfaceGetFormat(n):x}" : shape!.GetClass())}, {how}", drawn, fresh); // no text
+        }
+        if (shape == null) Tell($"{drawn.GetClass()} {Of(drawn.MaterialOverride)}, {how}", drawn, fresh);
+    }
+
+    private void Tell(string what, Node node, List<string> fresh) { if (_known.Add(what)) fresh.Add($"{node.GetPath().ToString().Split('/')[^1]} <{node.GetParent()?.GetType().Name}>: {what}"); }
+
+    private static string Of(Material? paint) => paint switch
+    {
+        ShaderMaterial { Shader: { } shader } => shader.ResourcePath is { Length: > 0 } path ? path.GetFile() : $"made {(uint)shader.Code.GetHashCode():x} of {shader.Code.Length}", // no text
+        BaseMaterial3D plain => $"plain {plain.ShadingMode} {plain.CullMode} {plain.Transparency} {plain.BlendMode} depth {plain.DepthDrawMode}{(plain.NoDepthTest ? " no test" : "")}{(plain.EmissionEnabled ? " shines" : "")}{(plain.VertexColorUseAsAlbedo ? " colours" : "")}{(plain.VertexColorIsSrgb ? " srgb" : "")}{(plain.AlbedoTexture != null ? " picture" : "")} {plain.BillboardMode} {plain.SpecularMode} metal {plain.Metallic > 0}", // no text
+        null => "no paint", // no text
+        _ => paint.GetClass(),
+    };
+}
