@@ -1,5 +1,5 @@
 v_germany_select0 | 准时 | [stamped, crisp and short on 准时] 准时。 [slips out warmer than intended] 我欣赏您。 | -
-v_germany_select1 | 一毫米 | [neat run, joy jumps on 一毫米] 一毫米都不差！ | -
+v_germany_select1 | 一毫米 | [neat run, bright with joy on 一毫米] 一毫米都不差！ | -
 v_germany_select2 | 记下 | [pencil-dry, equal taps, first on 记下] 记下了。请继续。 | -
 v_germany_select3 | 全对 | [orderly, clipped, one brick per word] 我数了三遍。 [voice trips over its own delight on 全对] 全对！ | -
 v_germany_move0 | 二十 | [corrects quietly, low] 不是马上， [even steps, 二十 underlined] 两分二十。 | -
@@ -8,5 +8,5 @@ v_germany_move2 | 奢侈 | [reads the timetable, crisp] 早到一分钟。 [lowe
 v_germany_attack0 | 走 | [locks each part in place, firm] 量好了。预备…… [走 released like a spring] 走！ | 检查过了。预备……走！
 v_germany_attack1 | 角度 | [breath stolen, soars on 角度] 这角度，绝了！ | 这条线，真漂亮！
 v_germany_attack2 | 好 | [inching, narrow voice] 再往左…… [好 clicks in, then joy, wide open] 好！漂亮！ | 再来点儿……好！漂亮！
-v_germany_retreat0 | 谁 | [scandalised, high, jumps on 谁, the rest rattles after] 谁改的计划？ | 计划里有这条吗？
-v_germany_retreat1 | 第四 | [firm and courteous, stops everyone] 排好队回家。 [mild, one tap up on 第四] 你是第四个。 | 按顺序回家。你是第四个。
+v_germany_retreat0 | 谁 | [scandalised, high, sharp on 谁, the rest rattles after] 谁改的计划？ | 计划里有这条吗？
+v_germany_retreat1 | 第四 | [firm and courteous, stops everyone] 排好队回家。 [mild, one light tap on 第四] 你是第四个。 | 按顺序回家。你是第四个。

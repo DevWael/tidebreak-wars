@@ -19,8 +19,8 @@ e_russia_victory0 | 安静 | [plain, worn thin] 我赢了。 [softer, asking a f
 e_china_greeting0 | 最喜欢 | [courteous and level, pages turning] 您的每一局，我都研究过，指挥官。 [even steps, unhurried, cherishes 最喜欢] 今天，您会犯我最喜欢的那个错。 | -
 e_china_defeat0 | 您的名字 | [searches, finds nothing, low honest wonder] 最后那一步，我书里没有。 [gathers herself, a little firmer] 我要把它补进去， [softer, slower, weight on 您的名字] 署上您的名字。 | - | speed=normal
 e_china_victory0 | 我 | [comforting, soft, close to your ear] 别难过，指挥官。 [end of term, clear, slightly brighter] 今天，您学到了很多。 [tiny pause, nearly shy, light on 我] 我也是。 | -
-e_egypt_greeting0 | 没干 | [street wedding, arms wide, running] 指挥官！欢迎欢迎！ [slows himself, pressing down] 过桥慢点…… [suddenly high, alarmed] 慢点！ [pleads, laughing, up on 没干] 水泥还没干呢！ | -
-e_egypt_defeat0 | 桥 | [one big sigh, already smiling] 您赢了，我的朋友！ [catches fire, runs up to 桥] 可您看见我的桥没有？ [thick voice, one long proud line] 你们那么多人，它全扛住了！ | -
+e_egypt_greeting0 | 没干 | [street wedding, arms wide, running] 指挥官！欢迎欢迎！ [slows himself, pressing down] 过桥慢点…… [suddenly high, alarmed] 慢点！ [pleads, laughing, widest on 没干] 水泥还没干呢！ | -
+e_egypt_defeat0 | 桥 | [one big sigh, already smiling] 您赢了，我的朋友！ [catches fire, faster, hugs 桥] 可您看见我的桥没有？ [thick voice, one long proud line] 你们那么多人，它全扛住了！ | -
 e_egypt_victory0 | 我妈 | [roars, stamping on the table] 我赢啦，朋友！ [startled, pressed voice, leans on 我妈] 谁也别告诉我妈！ [melts, happy and sing-song] 我要自己跟她说！ | - | loud=loud
 e_north-korea_greeting0 | 站着 | [exact nod, level timetable voice] 指挥官。我从昨天起就在这儿。 [站着 trips one step, lower] 站着。 [recovers, reads the rule evenly] 计划里没有椅子。 | -
 e_north-korea_defeat0 | 了不起 | [steady, facing the camera] 正式通报：我方失利。 [voice closer, lower] 小字部分： [one warm step, trips on 了不起] 您非常了不起。 [even again, stamped shut] 获批了。 | -

@@ -4,8 +4,8 @@ m_nine1_briefing1 | 涨满 | [level, 涨满 lifted a little, underlined] 潮水�
 m_nine1_briefing2 | 明信片 | [brisk, getting it over with] 哈特姆已经赢了三回。 [slower, eyebrow up, voice held] 每回都给我寄… [dry, 明信片 warms against her will] 明信片。 | -
 m_nine1_go0 | 前头 | [bright, one push of breath] 指挥官， [quick, leans on 前头, runs uphill after it] 赶在水前头上山！ | -
 m_nine1_hello0 | 自己 | [sings it down the whole mountain] 早上好啊，邻居们！ [generous, rolling] 茶煮上了！… [sudden stop, 自己 short and high] 给我们自己煮的。 | -
-m_nine1_taken2 | 拿下 | [voice jumps up on 拿下, one clap] 拿下了！ [back down, an aunt about wet shoes] 接下来，可别弄湿了。 | -
-m_nine1_counter11 | 我的椅子 | [breath in, voice already climbing] 您坐的可是 [flies highest on 我的椅子, outraged] 我的椅子！ | -
+m_nine1_taken2 | 拿下 | [bright, one clap on 拿下] 拿下了！ [back down, an aunt about wet shoes] 接下来，谁也别湿了脚。 | -
+m_nine1_counter11 | 我的椅子 | [breath in, voice already climbing] 您坐的可是 [outraged, highest and loudest on 我的椅子] 我的椅子！ | -
 m_nine1_walls0 | 最喜欢 | [even, a hostess showing seats] 让步兵躲到城墙后面去。 [lower, a smile on 最喜欢] 他们最喜欢墙了。 | 让弟兄们到城墙后面去。他们最喜欢墙了。
 m_nine1_great2 | 宝贝 | [brisk, closes the subject] 客气够了！ [rolls up, hugs 宝贝 wide] 我的宝贝坦克， [drops behind it, short] 上场！ | 客气够了！我的宝贝大家伙，上场！
 m_nine1_rises0 | 泡水 | [mock pity, long vowels] 脚湿啦？ [purrs low, 泡水 drawn out] 我的船，可就爱泡水。 | -
@@ -20,7 +20,7 @@ m_nine1_down2 | 哎哟 | [one polite, tiny note] 哎哟。… [level, picks up t
 m_nine1_eight0 | 八座 | [clear as a platform number, 八座 raised] 其余八座铁塔照常开放。 [lingers on 愉快, she likes it] 祝您愉快。 | -
 m_nine1_tea0 | 加糖 | [long breath out, sits down on it] 还有八座…… [slowly brightens, an arm around you] 指挥官，说到那壶茶…… [soft, 加糖 floats up, left open] 加糖吗？ | -
 m_nine1two_parked0 | 我的路 | [calls it out wide, like good news] 洛蕾塔！ [remembers to be offended, lower, 我的路 heavy] 你把车停在我的路上了！ | -
-m_nine1two_wet2 | 孤山 | [short, clipped, quite sober] 路要淹了！ [sharp upward sweep to 孤山] 坦克都上孤山！ [steadier, pleased, broad and lower] 我的船马上就到。 | 路要淹了！车都上孤山！我的船马上就到。
+m_nine1two_wet2 | 孤山 | [short, clipped, quite sober] 路要淹了！ [sharp and wide, points at 孤山] 坦克都上孤山！ [steadier, pleased, broad and lower] 我的船马上就到。 | 路要淹了！车都上孤山！我的船马上就到。
 m_nine1two_see0 | 我们这边 | [a beat, then level, 我们这边 stretched] 哈特姆站到我们这边来了？ [quick and firm, over her shoulder] 我让船掉头。 [a dry breath of laughter] 主要是想亲眼看看。 | -
 m_nine1two_fog1 | 风景 | [gentle, 风景 a shade higher] 风景 [one step down, neat, finished] 也已关闭。 | -
 m_nine1two_eyes0 | 眼睛 | [clipped, short of patience] 我的炮打得远，可眼前只有雾。 [reaches out, highest on 眼睛] 快来当我的眼睛！ | 我够得着远处，可眼前只有雾。快来当我的眼睛！
@@ -28,18 +28,18 @@ m_nine2_briefing0 | 要钱 | [reads it out, faster and faster] 第二座铁塔�
 m_nine2_briefing1 | 客气 | [folding paper, matter of fact, level] 从{1961年|一九六一年}起就没人付过钱。 [slows, real respect on 客气] 它催得倒挺客气。 | -
 m_nine2_briefing2 | 岔子 | [three light steps, a finger each] 我们付钱，它开海，大家回家。 [leans back, 岔子 wide and sunny] 能出什么岔子？ | -
 m_nine2_hello0 | 零钱 | [a proud little ring] 欢迎来到二号收费站。 [sweet, two light taps on 零钱] 请自备零钱。 | -
-m_nine2_race0 | 谁 | [announced loud to the whole room] 三个基地，一张账单！ [running uphill, jumps on 谁] 洛蕾塔，咱比比，看谁付得多！ | -
-m_nine2_race20 | 运金车 | [very low, almost bored] 赌就赌。 [snaps upright, crisp on 运金车] 指挥官，运金车出动！ | -
+m_nine2_race0 | 谁 | [announced loud to the whole room] 三个基地，一张账单！ [faster, higher, digs in on 谁] 洛蕾塔，咱比比，看谁付得多！ | -
+m_nine2_race20 | 运金车 | [very low, almost bored] 比就比。 [snaps upright, crisp on 运金车] 指挥官，运金车出动！ | -
 m_nine2_tax0 | 查税 | [nurse-soft, unhurried] 请勿惊慌。 [level again, 查税 slipped in politely low] 这只是例行查税。 | -
 m_nine2_paid10 | 你呢 | [smooth as cream, slightly too quick] 我那份交过了。 [turned on him sweetly, 你呢 lifted] 你呢，哈特姆？ | -
 m_nine2_paid20 | 头一个 | [bursts out, mouth half full] 早交了！ [higher, digging in, defiant on 头一个] 我还是头一个交的！ | -
 m_nine2_pays2 | 三位 | [sincere, low and level] 谢谢。这是一位的费用。 [counting heads, slower, voice held up] 你们是… [bright, 三位 as if it were nice news] 三位。 | -
 m_nine2_asks1 | 九十九万 | [brisk clerk, running a finger down] 加上{1961年|一九六一年}以来的利息， [rattled off in one breath, 九十九万 lightly tapped] 共计{999,999|九十九万九千九百九十九}。 [looks past you, singsong] 下一位。 | -
-m_nine2_idea0 | 履带 | [at your ear, hushed, conspiring] 指挥官，我有个更好的主意。… [a delighted low rumble on 履带] 带履带的。 | -
+m_nine2_idea0 | 履带 | [at your ear, hushed, conspiring] 指挥官，我倒有个好主意。… [a delighted low rumble on 履带] 带履带的。 | -
 m_nine2_storm2 | 西边 | [finger on the map, 西边 crisp] 退潮以后，西边的墙有个缺口。 [mumbled quickly, coins and guilt] 给，我就剩这点钱了。 | -
 m_nine2_last-word0 | 结束 | [glasses off, 结束 a tone deeper] 参观时间已结束。 [quiet and even, no smile] 请离开海岸。 | -
-m_nine2_ribbon0 | 剪彩 | [calls it out, broad and festive] 门开了，指挥官！ [swells with pride, up on 剪彩] 就等您来剪彩了！ | -
-m_nine2_taken2 | 下一站 | [neat and level, no regret] 本收费站已关闭。 [warmly helpful, 下一站 points upward] 请到下一站缴费。 | -
+m_nine2_ribbon0 | 剪彩 | [calls it out, broad and festive] 门开了，指挥官！ [full chest, proud and broad on 剪彩] 就等您来剪彩了！ | -
+m_nine2_taken2 | 下一站 | [neat and level, no regret] 本收费站已关闭。 [warmly helpful, 下一站 clear and bright] 请到下一站缴费。 | -
 m_nine2_who0 | 到底 | [slow and level, then a stop] 说吧，哈特姆。 [silky, laying the trap, lingers on 到底] 你到底交了多少？ | -
 m_nine2_nothing0 | 一分 | [one stop, shrinks, 一分 high and thin] …一分没交。 [suddenly curious, low] 你呢？ | -
 m_nine2_all0 | 您 | [the dignity slips, half a laugh] 我也没交。 [ashamed, slows down, warm weight on 您] 指挥官，看来是您替大家交了。 | -
@@ -50,16 +50,16 @@ m_nine3_which0 | 哪辆 | [loud and proud, all in one go] 信就在其中一辆�
 m_nine3_first0 | 工程师 | [sharp, cut short] 冰里有地雷！ [clear command, 工程师 a step higher] 指挥官，让工程师走前头！ | 冰里有东西！指挥官，让工程师走前头！
 m_nine3_road0 | 夏天 | [cool, window sliding open] 本路段冬季封闭。 [perfectly serious, slightly brighter on 夏天] 请等候夏天。 | -
 m_nine3_snow0 | 暖和 | [chest out against the wind, voice shivering] 这种风暴，我们老家也有！ [teeth chattering, stubborn weight on 暖和] 就是暖和点儿！ | -
-m_nine3_calm1 | 好意 | [barely moving her lips, almost no voice] 它在替我们拦着海水。 [floats up on 好意] 是好意， [darker, one step lower] 还是圈套？ | -
+m_nine3_calm1 | 好意 | [barely moving her lips, almost no voice] 它在替我们拦着海水。 [a little lighter, tender on 好意] 是好意， [darker, one step lower] 还是圈套？ | -
 m_nine3_hurry0 | 千万 | [one breath, tight and level] 潮水一来，冰就裂！ [cuts through, high, bites 千万] 千万别待在上面！ | -
 m_nine3_arrives1 | 有信 | [forgets the gong, one high breath] 有信！… [very quiet, slower with every number] 自{1961年|一九六一年}以来， [nearly laughing, voice thinning] 没有人给我写过信。 | -
 m_nine3_stamp0 | 邮票 | [the smile stops halfway] 请稍等。… [colder, lands on 邮票] 这封信没有贴邮票。 | -
 m_nine3_refused2 | 不受理 | [recites the rule evenly, 不受理 sinks] 未贴邮票的信件恕不受理。 [almost a request, then closed] 请离开柜台。 | -
-m_nine3_stamps0 | 我有 | [leaps up on 我有, hand in the air] 邮票？我有！ [hears himself, dives low, much faster] 别问我为什么。 | -
-m_nine3_cracks0 | 谁也 | [watches it go, one long breath] 路没了。 [brisk, brighter, up on 谁也] 也好，这下谁也追不上来了。 | -
+m_nine3_stamps0 | 我有 | [loud and bright, bursts on 我有] 邮票？我有！ [hears himself, dives low, much faster] 别问我为什么。 | -
+m_nine3_cracks0 | 谁也 | [watches it go, one long breath] 路没了。 [brisk, brighter, leans on 谁也] 也好，这下谁也追不上来了。 | -
 m_nine3_swim0 | 游泳 | [a helpful little footnote, 游泳 lifts pleasantly] 我的员工会游泳。 | -
 m_nine3_sails9 | 我的船 | [discovers it as he speaks, voice growing] 路成海了！ [wide, horn blast of joy on 我的船] 那就让我的船来送邮票！ | -
-m_nine3_drones0 | 无人机 | [sighs it, tired of this] 又来了，这回是水雷。 [light and quick, up on 无人机] 让无人机在前头探路。 | 又来了，这回在水里。让无人机在前头探路。
+m_nine3_drones0 | 无人机 | [sighs it, tired of this] 又来了，这回是水雷。 [light and quick, crisp on 无人机] 让无人机在前头探路。 | 又来了，这回在水里。让无人机在前头探路。
 m_nine3_sunk2 | 还有 | [an arm around you, gruff and low] 别哭，指挥官。 [quicker, not quite sure, leans on 还有] 我还有邮票。 | -
 m_nine3_docks2 | 骆驼 | [bent close, tasting 骆驼 slowly] 邮票图案：骆驼。 [endlessly patient, level as before] 正在查验，请稍候。 | -
 m_nine3_card0 | 给我 | [turning it over, puzzled, slow and low] 哈特姆，这邮票，贴在一张明信片上。 [reads, slows, stops] 明信片… [nearly no voice, small on 给我] 是寄给我的。 | -
@@ -68,14 +68,14 @@ m_nine3_when0 | 输 | [soft, placing the first card] 那是你赢的时候。 [s
 m_nine3_other0 | 别的 | [all the air leaves him, tiny] 是啊…… [honest, trips over 别的, then runs away] 这张上写的，是别的话。 | -
 m_nine3_good2 | 安静 | [approves, small bright stamp] 邮票有效。 [important, slower, each word equally weighted] 我正在读信。 [quick hush, 安静 trembling a little] 请安静。 | -
 m_nine3_reads0 | 辛苦了 | [finger under the line, slow, hushed] 信上说： [hardly dares, warm breath on 辛苦了] 辛苦了，…可以休息了。 [folds it, softer, end left open] 这句话，要有人亲口说才算。 | -
-m_nine3_both0 | 两位 | [the gong is back, 两位 raised] 请两位指挥官一起来。 [exact address, clear, a hopeful lift] 地点：总站。 | -
+m_nine3_both0 | 两位 | [the gong is back, clear, taps 两位] 请两位指挥官一起来。 [exact address, clear, a hopeful lift] 地点：总站。 | -
 m_nine3_shirt0 | 干净 | [slow, tasting it warmly] 我们俩一起。… [brisk and fond, 干净 gets a tap] 哈特姆，换件干净衬衫。 | -
 m_nine3two_briefing2 | 我来 | [clear and careful, 冰面 a little slower] 您带着信过冰面，送到冰峡要塞。 [light, so nobody worries, 我来 leaned on] 地雷，我来找。 | 您带着信过冰面，送到冰峡要塞。前面的路，我来探。
 m_nine3two_first0 | 跟紧 | [low and tight, little air] 冰里有地雷！ [already walking, firm] 我的工程师走前头。 [calls over the shoulder, long on 跟紧] 跟紧他们！ | 冰里有东西！我的工程师走前头。跟紧他们！
 m_nine3two_open7 | 快走 | [out of breath, glad] 路通了！ [one loud push on 快走, rest tumbles after] 快走，别等人家又给封上！ | -
 m_nine3two_stuck-ship7 | 别问 | [rattled off fast, looking away] 邮票在我船上，船卡在冰里了。 [thumps 别问, short and loud] 别问！ | -
 m_nine3two_sails9 | 又是船 | [solemn captain's speech, broad and deep] 路成海了！ [cap in the air, 又是船 shouted high] 我的船，又是船了！ | -
-m_nine3two_sunk2 | 还有 | [tender, very low] 别哭，洛蕾塔。 [brighter, up on 还有] 我还有邮票。 | -
+m_nine3two_sunk2 | 还有 | [tender, very low] 别哭，洛蕾塔。 [brighter, warm and wide on 还有] 我还有邮票。 | -
 m_nine4_briefing0 | 底下 | [breath only, lamp turned low] 总站… [one step lower, 底下 pressed down] 就在九河城底下。 | -
 m_nine4_briefing1 | 晚上去 | [ticked off low and quick] 它晚上关门。 [delighted hiss, 晚上去 all breath] 那我们就晚上去。 [lower, quietly proud] 谁都想不到。 | -
 m_nine4_briefing2 | 衬衫 | [as if asking for salt, light, level] 您去把城拿下。 [resigned, a sigh before 衬衫] 我们等哈特姆…找着衬衫。 | -
@@ -85,11 +85,11 @@ m_nine4_closed0 | 明早 | [a yawn folded away] 本站已关闭。 [kind, half a
 m_nine4_inside6 | 同时 | [reads it off the plan, clear and level] 两座城门是两道锁， [firmer, underlines 同时 evenly] 得同时开。 [quick, lifting] 直升机马上到。 | -
 m_nine4_sunrise0 | 快 | [tight, high, pressed for time] 天快亮了，指挥官！ [drives it, short, 快 the hardest beat] 两座城门，快！ | -
 m_nine4_hired2 | 六十五年 | [checks the list, a caught breath] 你们是夜班的。 [trying to be strict, firm but slow] 你们… [the scolding melts away, 六十五年 falls warmly] 迟到了{65年|六十五年}。 | -
-m_nine4_yes0 | 快说 | [through a fixed smile, lips hardly open] 说“是”，指挥官。 [elbow in the ribs, 快说 faster, sharper] 快说“是”。 | -
+m_nine4_yes0 | 快说 | [through a fixed smile, lips hardly open] 指挥官，说“是”。 [elbow in the ribs, 快说 faster, sharper] 快说“是”。 | -
 m_nine4_duty1 | 归你们 | [official and warm, 归你们 handed over] 我的守卫归你们了。 [confidential, lower, about difficult colleagues] 日班不得提前上岗。 | -
-m_nine4_pay0 | 工钱 | [thinks aloud, drawn out] 这么说，我们给它打工了？ [businesslike, up on 工钱] 工钱多少？ | -
+m_nine4_pay0 | 工钱 | [thinks aloud, drawn out] 这么说，我们给它打工了？ [businesslike, quicker, taps 工钱] 工钱多少？ | -
 m_nine4_coffee0 | 六十五 | [proud of the terms, voice up] 每年一杯咖啡。 [adding up, murmured, held] 你们… [generous, a small gong on 六十五] 攒了{65杯|六十五杯}。 | -
-m_nine4_early0 | 南边 | [alarmed, voice jumps up on 南边] 日班来了！从南边来的！ [drops, appalled by such manners] 一个个还挺积极。 | -
+m_nine4_early0 | 南边 | [alarmed, high, loudest on 南边] 日班来了！从南边来的！ [drops, appalled by such manners] 一个个还挺积极。 | -
 m_nine4_manager1 | 很忙 | [tiny breath in, off the script] 哦。日班主管来了。 [hissed through a smile, 很忙 pressed out] 请装作很忙。 | -
 m_nine4_rockets1 | 真大 | [climbs all the way, 真大 the widest] 这主管块头可真大！ [quick and helpful, drops behind] 指挥官，我派最好的火箭来！ | 这主管块头可真大！指挥官，我派最好的弟兄来！
 m_nine4_ends2 | 打开 | [warm bell, end of the day] 可以下班了。 [grand and slow, 打开 spread wide] 大门已为两位指挥官……打开。 | -
@@ -103,20 +103,20 @@ m_nine4_door0 | 十秒 | [pleasant, even, 十秒 set slightly apart] 大门将�
 m_nine4two_briefing2 | 我们俩 | [counted on the map, 我们俩 evenly weighted] 两座城门，正好我们俩。 [patience with a smile in it] 哈特姆找着衬衫就来。 | -
 m_nine4two_loretta0 | 山上 | [big chest behind the whisper, 山上 pushed forward] 洛蕾塔，先收拾山上的炮。 [guilty, lower, a little smaller] 哪条船它们都听得见。 | 洛蕾塔，先收拾山上的大家伙。哪条船它们都听得见。
 m_nine4two_hill-taken2 | 已经 | [museum guide, bright, reading a sign] 请勿触摸夜班的炮。 [stops short, small and human] 哦。… [still polite, 已经 sinks with regret] 你们已经摸了。 | 请勿触摸夜班的灯。哦。你们已经摸了。
-m_nine4two_sees0 | 眼神 | [lectures, neat, 眼神 pinched and high] 炮是大，眼神差。 [lowers it, the secret of the trade] 我们朋友看得见的，它才打得着。 | 个头是大，眼神差。我们朋友看得见的，它才够得着。
-m_nine4two_inside7 | 我有 | [murmured, tracing a yellow line] 两座城门是两道锁， [quicker, clicks into place, level] 得同时开。 [on her feet, 我有 sparks upwards] 直升机，我有！ | -
-m_nine4two_fly2 | 飞吧 | [puffs up, loud credit in the voice] 炮都关了！开关是我找到的！ [throws 飞吧 high, wide open] 飞吧，洛蕾塔！ | 天上没事了！开关是我找到的！飞吧，洛蕾塔！
+m_nine4two_sees0 | 眼神 | [lectures, neat, 眼神 pinched and high] 炮是大，眼神差。 [lowers it, the secret of the trade] 得咱们朋友先看见，它才打得着。 | 个头是大，眼神差。得咱们朋友先看见，它才够得着。
+m_nine4two_inside7 | 我有 | [murmured, tracing a yellow line] 两座城门是两道锁， [quicker, clicks into place, level] 得同时开。 [on her feet, 我有 bright and quick] 直升机，我有！ | -
+m_nine4two_fly2 | 飞吧 | [puffs up, loud credit in the voice] 炮都关了！开关是我找到的！ [high and wide open on 飞吧] 飞吧，洛蕾塔！ | 天上没事了！开关是我找到的！飞吧，洛蕾塔！
 m_nine4two_early0 | 浅滩 | [sharp and high, wide awake] 日班来了！ [two quick pointers, 浅滩 higher than the first] 南边有，浅滩上也有！ [disapproves, one tone lower] 一个个还挺积极。 | -
 m_nine4two_rockets2 | 真大 | [awe climbs, tops out on 真大] 这主管块头可真大！ [dealt out briskly, lower, left and right] 火箭归您，长管炮归洛蕾塔！ | 这主管块头可真大！近处归您，远处归洛蕾塔！
-m_nine4two_small0 | 鱼叉 | [polite guest, voice kept small] 干净是干净，就是挤了点。 [spots them, voice flies up on 鱼叉] 哎，码头上有鱼叉！ | -
+m_nine4two_small0 | 鱼叉 | [polite guest, voice kept small] 干净是干净，就是挤了点。 [spots them, voice brightens, loud on 鱼叉] 哎，码头上有鱼叉！ | -
 m_nine5_briefing0 | 休息 | [no gong at all, 休息 barely voiced] 我想休息了。 [a small tired step down] 我的四条机械臂不想。 [confided, ashamed, almost whispered] 它们只听指挥官的。 | -
 m_nine5_briefing1 | 我们俩 | [decided before she speaks, level] 那我们就一条一条去，亲口告诉它们。 [looks across at him, 我们俩 turns warm] 我们俩一起。 | -
 m_nine5_briefing2 | 三明治 | [bright, hands over the job] 指挥官，您开车！ [happy, slicing rhythm, 三明治 sung] 三明治我来带！ | -
 m_nine5_hands0 | 听话 | [a mother's pride, chin up, warm] 我的机械臂干活很卖力。 [admits it evenly, 听话 a little lower] 听话就谈不上了。 | -
-m_nine5_army0 | 乘客 | [lazy order, half a yawn] 先拉支队伍吧，指挥官。 [leans back, 乘客 long and lazy] 今天，我们只是乘客。 | 先凑个车队吧，指挥官。今天，我们只是乘客。 | speed=normal
+m_nine5_army0 | 乘客 | [lazy order, half a yawn] 指挥官，先拉支队伍吧。 [leans back, 乘客 long and lazy] 今天，我们只是乘客。 | 指挥官，先凑个车队吧。今天，我们只是乘客。 | speed=normal
 m_nine5_summer0 | 机器 | [lazy and content, mouth half full] 这么漂亮的岛， [indignant, full chest on 机器] 谁往这儿安机器啊？ | -
 m_nine5_you0 | 你们 | [no blame, tender, 你们 softly held] 是你们。 [clear, from far away] 两大阵营一起，只用了一个夏天。 [hears it again, softer, breath first] 当时还有音乐。 | -
-m_nine5_together0 | 一起 | [turns her face away, hushed, 一起 rising] 一起？… [slow, sixty years shifting low] 从来没人跟我们说过。 | -
+m_nine5_together0 | 一起 | [turns her face away, hushed, 一起 half breath] 一起？… [slow, sixty years shifting low] 从来没人跟我们说过。 | -
 m_nine5_closing0 | 太累了 | [half asleep, 太累了 sinks very low] 我太累了。 [flat, pulled down with both hands] 大海又要关闭了。 [one last kind effort, fading breath] 十分抱歉。 | -
 m_nine5_car1 | 三明治 | [hoarse, calls it out gladly] 我们没事！ [drops, 三明治 heavy with grief] 三明治有事。 [recovers, light and brisk] 麻烦再来一辆车。 | -
 m_nine5_one3 | 干完 | [formal and gentle] 一号臂，辛苦了。 [warm, as to an old gardener, lets 干完 ring] 你的活儿干完了， [softer, kind] 歇着吧。 | - | speed=normal
@@ -124,7 +124,7 @@ m_nine5_one-says1 | 总算 | [listens first, then translates softly] 一号臂�
 m_nine5_two3 | 风景 | [mayor's voice, round and official] 二号臂，可以休息了。 [forgets the speech, whole chest on 风景] 还有啊，这风景真好！ | -
 m_nine5_two-says1 | 哭 | [slips out unguarded, 哭 soft and higher] 二号臂哭了。… [clerk again, much too fast] 只是机油而已。 | -
 m_nine5_cake0 | 蛋糕 | [smiling into the dark, slow on 蛋糕] 完工那天有个蛋糕。 [softer, lets it trail off] 上面画着两面旗。 | -
-m_nine5_ate0 | 我们那面 | [booms like a judge, up on 我们那面] 那我们那面旗谁吃了？ | -
+m_nine5_ate0 | 我们那面 | [loud, deep as a judge, pounds 我们那面] 那我们那面旗谁吃了？ | -
 m_nine5_ate20 | 他们的 | [consults the file, neutral, flat] 对面吃的。 [neat, no mercy, small drop on 他们的] 你们吃了他们的。 | -
 m_nine5_three3 | 辛苦 | [soft, 辛苦 stroked and long] 三号臂，这些年辛苦你了。 [fades almost to breath] 晚安。 | -
 m_nine5_three-says1 | 明信片 | [delighted, higher on 明信片] 三号臂寄来一张明信片。 [confides it, warm and level] 这是跟你们学的。 | -
@@ -137,15 +137,15 @@ m_nine5_relieve0 | 接班 | [formal, chin steady, low] 九号站…… [the voic
 m_nine5_watch0 | 大海 | [plain, slow, 大海 low and calm] 大海交给我们了。 [a little wider, warm] 交给我们大家。 | -
 m_nine5_stand0 | 完毕 | [starts by the book, stops] 交班… [完毕 one long breath set down] 完毕。 | -
 m_nine5_thanks0 | 真长 | [smaller than ever, content] 谢谢。 [fades with the lamps, 真长 lingers] 这一班真长。 | -
-m_nine5_spring0 | 孤山 | [clears a thick throat, low] 那…… [gruff, 孤山 tilts up in hope] 明年春天，孤山见？ | -
+m_nine5_spring0 | 孤山 | [clears a thick throat, low] 那…… [gruff, 孤山 warmer, left open] 明年春天，孤山见？ | -
 m_nine5_card0 | 亲自 | [half a breath, very lightly] 这回， [warm and low, a smile on 亲自] 明信片你亲自送来。 | -
 m_nine5two_briefing2 | 三明治 | [loud and settled, hugs 三明治] 我走陆路，带三明治。 [generous afterthought, lighter and faster] 洛蕾塔走海路，带船。 | -
-m_nine5two_army0 | 海上 | [easy, almost lazy] 先拉支队伍吧，指挥官。 [warmer, a gentle rise on 海上] 海上，我替您扫干净。 | 先凑个车队吧，指挥官。海上，我替您扫干净。
+m_nine5two_army0 | 海上 | [easy, almost lazy] 指挥官，先拉支队伍吧。 [warmer, wide and calm on 海上] 海上，我替您扫干净。 | 指挥官，先凑个车队吧。海上，我替您扫干净。
 m_nine5two_alone0 | 两位 | [relays it, level, no opinion] 一号臂看见一位指挥官。 [a small gong on 两位] 它要两位。 | -
 m_nine5two_alone-too0 | 一位 | [second time, slower, 一位 underlined] 一号臂看见一位指挥官。 [regrets it politely, small even fall] 它要两位。 | -
 m_nine5two_sea-car-says0 | 车 | [dry and level, unhurried] 我会游泳。 [one tone lower, dry weight on 车] 车不会。 [light, as one orders coffee] 麻烦再来一辆。 | -
 m_nine5two_twins2 | 一起 | [indulgent, sung a little] 二号臂和三号臂是双胞胎。 [bedtime voice, low, 一起 tucked in] 要一起才睡得着。 | -
-m_nine5two_wait-two0 | 眨眼 | [frozen, lips hardly open, thin] 我在二号臂这儿。 [fascinated squeak, 眨眼 jumps up] 它朝我眨眼呢。 [hisses it, fast and low] 洛蕾塔，快点！ | -
+m_nine5two_wait-two0 | 眨眼 | [frozen, lips hardly open, thin] 我在二号臂这儿。 [fascinated squeak, 眨眼 thin and high] 它朝我眨眼呢。 [hisses it, fast and low] 洛蕾塔，快点！ | -
 m_nine5two_wait-three0 | 兄弟 | [reports in, steady] 我在三号臂这儿。 [softer, unsure, leans on 兄弟] 它在问，兄弟上哪儿去了。 [quiet call for help] 哈特姆？ | -
 m_nine5two_deaf0 | 耳背 | [discreet, half as loud, careful with 耳背] 四号臂耳背。 [patient, slower, years in every step] 得跟它说好多遍才行。 | -
 m_nine5two_talks0 | 休息 | [tender lullaby, soft and swaying] 可以休息了。 [full lungs, the second 休息 wide as a barn] 可以休息了！！ [turns away, rough and fast] 车就停这儿！别让他们过来！ | -

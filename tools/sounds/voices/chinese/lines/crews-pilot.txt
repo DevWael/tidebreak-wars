@@ -10,9 +10,9 @@ v_pilot_move3 | 风 | [long exhale, leans on 风] 这段路，让风开。 | -
 v_pilot_move4 | 不堵车 | [slow and lazy, letting you guess] 天上就一点好， [chuckles low, tosses down 不堵车] 不堵车。 | -
 v_pilot_attack0 | 走 | [thin, all smile gone] 看见了。 [tighter, 走 tipped forward] 走。 | 瞧见了，这就去。
 v_pilot_attack1 | 红心 | [steady aim, lands softly on 红心] 正中红心， [half a smile, tossed off] 瞧着。 | 就停在正中间。
-v_pilot_attack2 | 下来 | [smile gone, one line tightening up to 下来] 底下的，我下来了！ | 劳驾让让，来了啊！
+v_pilot_attack2 | 下来 | [smile gone, one tightening line, hard on 下来] 底下的，我下来了！ | 劳驾让让，来了啊！
 v_pilot_attack3 | 抬头 | [close to the mask, teasing on 抬头] 千万别抬头。 | 帽子，扶好喽。
-v_pilot_attack4 | 免了 | [counts cool, on two steps] 一，二。 [cuts in early, leaps up on 免了] 三就免了。 | 一，二。咱走着。
+v_pilot_attack4 | 免了 | [counts cool, on two steps] 一，二。 [cuts in early, light and bright on 免了] 三就免了。 | 一，二。咱走着。
 v_pilot_ability0 | 随便 | [genuinely asking, light and high] 那个？ [brushes it off, 随便 smiling downwards] 随便玩玩。 | 这个？不难，真的。
 v_pilot_ability1 | 拍照 | [generous, posing, round on 拍照] 想拍照的， [glides away over their heads] 请便。 | 招手的，我看见了。
 v_pilot_ability2 | 这么 | [chatty and level, 这么 rolls out lazily] 我停车就这么停。 | 我开车就这么开。

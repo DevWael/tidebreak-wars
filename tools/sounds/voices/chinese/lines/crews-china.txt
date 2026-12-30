@@ -9,4 +9,4 @@ v_china_attack0 | 将军 | [glides forward, hovers] 这一步…… [将军 set 
 v_china_attack1 | 还早 | [quick bright glance up] 结束了？ [elegant regret, swings outward on 还早] 还早呢。 | 好了吗？还早呢。
 v_china_attack2 | 昨天 | [advancing, clear, evenly weighted words] 本来有更好的一步。 [a stop, lighter, 昨天 lifted once] 昨天。 | 本来有更省事的。昨天。
 v_china_retreat0 | 也 | [completely unshaken, 也 lifted a hair] 也在意料之中。 | 不出所料。
-v_china_retreat1 | 便知 | [draws back, quieter and tighter] 先退一步。 [hushed promise, curls up on 便知] 稍后便知。 | 先往回走。稍后便知。
+v_china_retreat1 | 便知 | [draws back, quieter and tighter] 先退一步。 [hushed promise, a smile left on 便知] 稍后便知。 | 先往回走。稍后便知。

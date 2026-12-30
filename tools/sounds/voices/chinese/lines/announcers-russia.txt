@@ -1,4 +1,4 @@
-a_russia_welcome0 | 不睡 | [warm growl, opens the door] 进来吧，孩子。 [drops, pats the seat] 坐炉子边上。 [leans on 不睡, low] 我不睡。 | -
+a_russia_welcome0 | 不睡 | [warm growl, opens the door] 进来吧，孩子。 [drops, pats the seat] 坐炉子边上。 [leans on 不睡, low] 今晚我不睡。 | -
 a_russia_winning0 | 摔着 | [deep, glowing, leans long] 快赢了，孩子。 [hand in his back, firmer] 再走一小步。 [dark chuckle of air on 摔着] 可别摔着。 | -
 a_russia_losing0 | 茶 | [close, no warmth to spare] 孩子，他们快赢了。 [lower, firm, weight on 茶] 把茶放下。 | -
 a_russia_flood_soon0 | 高处 | [close, dark, no breath wasted] 涨潮了，孩子。 [firm gravel, weight on 高处, no louder] 都去高处。 [lower, nearer] 十秒。 | -
@@ -30,7 +30,7 @@ a_russia_air_raid0 | 飞机 | [close and low, short lift] 听见没，孩子？ 
 a_russia_submarine0 | 潜艇 | [low, all gravel, leans on 潜艇] 脚底下有潜艇。 [long sh, soothing] 嘘，孩子。 | -
 a_russia_bridge_down0 | 一辈子 | [unimpressed, one low bump] 桥塌了。 [slow and winding, pleased on 一辈子] 绕远路吧，我绕了一辈子。 | -
 a_russia_capturing0 | 扫帚 | [icy, low, unshaken] 他们在占咱们的楼。 [low, sleeves up, bites 扫帚] 拿扫帚来。 | -
-a_russia_captured0 | 味儿 | [grunts, satisfied] 那座楼是咱们的了。 [sniffs, then takes charge, on 味儿] 先开窗，散散味儿。 | -
+a_russia_captured0 | 味儿 | [grunts, satisfied] 那座楼是咱们的了。 [one sniff, then firm and dry on 味儿] 先开窗，散散味儿。 | -
 a_russia_hacked0 | 吹灯 | [puzzled rumble, leaning back] 有人把咱们的楼弄黑了。 [softer, almost a breath on 吹灯] 跟吹灯似的。 | -
 a_russia_ready0 | 好了 | [hummed over knitting, 好了 a little rounder] 楼好了，孩子。 | -
 a_russia_special_ready0 | 藏 | [lifts the lid, deep glow] 王牌好了。 [secret, smile in breath, long on 藏] 我藏了好些年喽。 | -
@@ -39,7 +39,7 @@ a_russia_low_power0 | 电厂 | [sinking, long worn vowel] 电不够使了。 [aw
 a_russia_bad_place0 | 找找 | [slow, patient, coming down] 这儿不行，孩子。 [slightly up, warm lean on 找找] 再找找。 | -
 a_russia_job_cancelled0 | 省得 | [loose, one breath, lets it go] 取消了。 [mutters, quite content, leans on 省得] 也好，省得打扫了。 | -
 a_russia_sold0 | 两遍 | [knots it, firm] 楼卖了。 [suspicious, dips under the breath on 两遍] 钱，数两遍。 | -
-a_russia_repair_start0 | 一针 | [mumbled, lips nearly closed] 补着呢。 [rocking slowly, up on the first 一针, then down] 这儿一针，那儿一针。 | -
+a_russia_repair_start0 | 一针 | [mumbled, lips nearly closed] 补着呢。 [rocking slowly, leans on the first 一针] 这儿一针，那儿一针。 | -
 a_russia_enemy_power0 | 见过 | [cold, low, leaning in] 他们弄出个大武器来了。 [further off, quieter, long on 见过] 这种，我见过。 [back again, short and hard] 去砸了。 | 他们弄出个大东西来了。这种，我见过。去砸了。
 a_russia_enemy_ready0 | 挨着我 | [closer, slower, firm on 挨着我] 孩子，挨着我。 [hollow, stops at the end] 他们的武器好了。 | 孩子，挨着我。他们那东西好了。
 a_russia_strike0 | 红圈 | [hard chest voice, no shout] 来了。 [low and hard, weight on 红圈] 都离开红圈。 [lower, final] 马上。 | -

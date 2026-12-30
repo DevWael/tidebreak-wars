@@ -1,12 +1,12 @@
 a_egypt_welcome0 | 宝贝 | [calls from high up, 宝贝 wide and warm] 哎哟，我的宝贝们来啦！ [short tug on the sleeve, lower] 快坐！ [tumbles into the lap] 吃了没？ | -
-a_egypt_winning0 | 跑 | [sings it out, swings up] 要赢啦，宝贝们！ [faster, climbing to the last 跑] 跑啊！快跑！ [lower, quick and proud] 妈看着呢！ | -
+a_egypt_winning0 | 跑 | [sings it out, swings up] 要赢啦，宝贝们！ [faster, breathless, widest on the last 跑] 跑啊！快跑！ [lower, quick and proud] 妈看着呢！ | -
 a_egypt_losing0 | 起来 | [alarmed, falls down fast] 他们快赢啦！ [the peak, yanks up the first 起来] 都给我起来！ [shorter, lower] 起来！ | -
 a_egypt_flood_soon0 | 高处 | [calls from high, sliding upward] 涨潮啦，我的宝贝们！ [the peak, wide on 高处] 都往高处跑！ [a shade lower, no breath left] 就十秒！ | -
 a_egypt_ebb_soon0 | 深水区 | [high call over the beach] 退潮啦！船别赖着！ [the peak, broad and hard on 深水区] 快去深水区！ [lower, scolding] 十秒，听见没！ | -
 a_egypt_flood0 | 玩 | [breathes it in, sunny] 潮水涨满喽！ [shoos them out, singing on 玩] 船都出去玩吧！ | -
-a_egypt_ebb0 | 擦干净 | [leans out, voice goes down] 潮水退喽！ [fast, scolding fondly, up on 擦干净] 回来把脚擦干净，听见没有！ | -
+a_egypt_ebb0 | 擦干净 | [leans out, voice goes down] 潮水退喽！ [fast, scolding fondly, rubs hard on 擦干净] 回来把脚擦干净，听见没有！ | -
 a_egypt_tide_risk0 | 往上 | [high, tight in the throat] 车要淹啦！ [one swing, highest on 往上] 小祖宗，往上开呀！ | -
-a_egypt_ship_risk0 | 深水区 | [doubles it, second one louder] 船！我说那些船！ [thrown far out, 深水区 wide and loud] 别磨蹭，快去深水区！ | -
+a_egypt_ship_risk0 | 深水区 | [doubles it, second one louder] 船！我说那些船！ [calls far out, 深水区 wide and loud] 别磨蹭，快去深水区！ | -
 a_egypt_ship_aground0 | 谁开的 | [groaning, up and over] 哎哟，船搁浅啦！ [scolding climbs the stairs] 谁开的？ [found him, much lower on the second 谁开的] ……说，谁开的？ | -
 a_egypt_tank_drowned0 | 沉 | [voice cracks on 沉, goes on] 有辆车沉下去了！ [steadier, short] 毯子！ [busy, so she needn't think, quick] 快拿毯子来！ | -
 a_egypt_sea_stopped0 | 我 | [indignant, swinging up] 海水进楼啦！ [asks the ceiling, higher] 谁来拖地？ [proud and offended, flat on 我] 还不是我！ | -
@@ -19,34 +19,34 @@ a_egypt_vent_lost0 | 买菜 | [short wail, not too serious] 热泉没啦！ [sco
 a_egypt_vent_lost1 | 眼皮子 | [out of the window, loud] 他们抢了热泉！ [slower, wounded, leans on 眼皮子] 就在我眼皮子底下！ | -
 a_egypt_vent_threat0 | 别碰 | [smacks 别碰 out, very sharp] 别碰咱家热泉！ [sends them running, wide] 孩子们，撵他们走！ | -
 a_egypt_attacked0 | 孩子 | [hot from the chest, weight on 孩子] 有人打我孩子！ [short, lower] 快去！ [hoarse edge, rolling] 去帮帮他们！ | 我孩子有麻烦了！快去！去帮帮他们！
-a_egypt_base_attacked0 | 回家 | [loud, hard, running up] 基地都冒烟啦！ [the peak, the first 回家 thrown wide] 回家！ [falling, sweeps the street] 全都回家！ | -
+a_egypt_base_attacked0 | 回家 | [loud, hard, running up] 基地都冒烟啦！ [the peak, the first 回家 loud and wide] 回家！ [falling, sweeps the street] 全都回家！ | -
 a_egypt_hq_danger0 | 家 | [torn out, high] 指挥中心要塌啦！ [faster, pulling hard, level] 快来救！ [the peak, all weight on 家] 那是咱们的家呀！ | -
 a_egypt_building_lost0 | 塌 | [startled, drops quickly on 塌] 楼塌啦！ [checks them, voice wobbling] 人都出来了吧？ [relief, warm and quick, ends high] 吃了没？ | -
-a_egypt_command_lost0 | 都在吗 | [voice breaks once, goes on] 指挥中心没了！ [searching, up on the first 都在吗] 人呢？都在吗？ [tiny, afraid of the answer] ……都在吗？ | -
+a_egypt_command_lost0 | 都在吗 | [voice breaks once, goes on] 指挥中心没了！ [searching, thin, stretches the first 都在吗] 人呢？都在吗？ [tiny, afraid of the answer] ……都在吗？ | - | loud=normal
 a_egypt_unit_lost0 | 少 | [short pain, voice catches on 少] 少了一个！ [scolds, because she loves, firm] 你们都给我当心点，听见没有！ | -
 a_egypt_ship_lost0 | 灯 | [hushed, slides down a step] 咱家一条船沉了。 [warm hum, long on 灯] 给她留盏灯吧。 | -
 a_egypt_air_lost0 | 招手 | [startled, drops at once] 飞机掉下来了！ [baffled, thinner to the end, on 招手] 我刚还冲它招手呢…… | -
 a_egypt_air_raid0 | 飞机 | [out of the window, 飞机 highest and widest] 他们的飞机来啦！ [beside herself, tumbling] 我晾的衣裳！ [short, breaks off low] 快抬头！ | -
 a_egypt_submarine0 | 潜艇 | [breath in, then low, round on 潜艇] 哎哟，咱家底下有潜艇！ [scolds through her teeth] 都给我小点声！ | -
-a_egypt_bridge_down0 | 掉水里 | [sudden, falls with it] 桥塌啦！ [worried, calls across water, up on 掉水里] 有人掉水里没？ [strict again, quick and level] 没有？那就绕着走！ | -
-a_egypt_capturing0 | 抢 | [shouted down the stairs] 抓贼呀！ [faster, furious, climbs to 抢] 他们抢咱家的楼！ [lower, one hard stamp] 出去！ | -
+a_egypt_bridge_down0 | 掉水里 | [sudden, falls with it] 桥塌啦！ [worried, calls across water, high, wide on 掉水里] 有人掉水里没？ [strict again, quick and level] 没有？那就绕着走！ | -
+a_egypt_capturing0 | 抢 | [shouted down the stairs] 抓贼呀！ [faster, furious, hard and wide on 抢] 他们抢咱家的楼！ [lower, one hard stamp] 出去！ | -
 a_egypt_captured0 | 洗手 | [blocks the door, lifts on 洗手] 先洗手，再进门！ [beaming, quick and light] 这楼是咱家的啦！ | -
 a_egypt_hacked0 | 害臊 | [hunts for him, rises and hangs] 谁把咱家的楼给关了？ [two long scolding notes on 害臊] 也不害臊！ | -
 a_egypt_ready0 | 热乎 | [sings it through the door] 楼出锅喽！ [bright, delicious, bites 热乎] 热乎的！ | -
 a_egypt_special_ready0 | 多俊 | [trembles with pride, high] 王牌打扮好啦！ [melts, honey-long on 多俊] 瞧瞧，多俊哪！ | -
-a_egypt_no_money0 | 没钱 | [flings the first 没钱 up, drops it] 没钱啦！ [already comforting, down] 没钱也得吃饭。 [as if nothing happened, lifts] 吃了没？ | -
+a_egypt_no_money0 | 没钱 | [high wail, the first 没钱 very wide] 没钱啦！ [already comforting, down] 没钱也得吃饭。 [as if nothing happened, lifts] 吃了没？ | -
 a_egypt_low_power0 | 电厂 | [frowns, voice sinks] 电不够用啦！ [sends them, brisk and warm on 电厂] 乖，去盖座电厂！ | -
-a_egypt_bad_place0 | 这边 | [strokes his cheek, falling softly] 不是那儿，宝贝。 [heaves it over, up on 这边] 搁这边！ | -
+a_egypt_bad_place0 | 这边 | [strokes his cheek, falling softly] 不是那儿，宝贝。 [heaves it over, broad on 这边] 搁这边！ | -
 a_egypt_job_cancelled0 | 没看上 | [short and settled] 取消了。 [conspiring, sideways, round on 没看上] 我本来就没看上。 | -
 a_egypt_sold0 | 糖 | [merry, short, closed] 楼卖喽！ [teasing, lands warm and round on 糖] 钱可别全买了糖！ | -
 a_egypt_repair_start0 | 一身 | [sleeves up, sighing] 来，修修。 [scolds lovingly, widest on 一身] 瞧瞧，弄得这一身！ | -
 a_egypt_enemy_power0 | 武器 | [stunned, breath caught] 武器！ [louder, now she believes it, on the second 武器] 他们造出武器啦！ [fierce, gathers them close] 快，给我砸了它！ | 哎哟！他们造了个大祸害！快，给我砸了它！
 a_egypt_enemy_ready0 | 不许睡 | [low, all in one breath, on 不许睡] 今晚谁也不许睡！ [tight and high, hard] 他们的武器好啦！ | 今晚谁也不许睡！他们那祸害好啦！
 a_egypt_strike0 | 红圈 | [high, sharp, not yet full] 来啦！ [falling over the words] 宝贝们！ [the peak, everything on 红圈] 快跑出红圈！ | -
-a_egypt_strike_stopped0 | 拦住 | [disbelief, swings up on 拦住] 拦住啦！ [collapses, long and airy] 哎哟，我这心哪。 [long breath out, soft and low] 坐，都坐。 | -
+a_egypt_strike_stopped0 | 拦住 | [disbelief, high, long on 拦住] 拦住啦！ [collapses, long and airy] 哎哟，我这心哪。 [long breath out, soft and low] 坐，都坐。 | -
 a_egypt_power_ready0 | 用不上 | [bare voice, no melody] 咱们的武器好了。 [heavy, lingers on 用不上, sinking] 真盼着，用不上它。 | 咱们那东西好了。真盼着，用不上它。
 a_egypt_choose_target0 | 不看 | [gentle, high to low] 往哪儿，宝贝？ [light, smoothing it over] 指吧。 [turned away, half voice, lifts on 不看] 我不看。 | -
 a_egypt_launched0 | 别看 | [follows it, voice left behind] 武器飞出去了。 [covers their eyes, soft weight on 别看] 宝贝们，别看。 | 它飞出去了。宝贝们，别看。
-a_egypt_our_strike_stopped0 | 白忙活 | [indignant leap, sinks at once] 咱们的让他们给拦啦！ [tired, drags out 白忙活] 白忙活一场！ | -
+a_egypt_our_strike_stopped0 | 白忙活 | [indignant leap, sinks at once] 咱们那个，让他们给拦啦！ [tired, slow and long on 白忙活] 白忙活一场！ | -
 a_egypt_victory0 | 赢啦 | [head back, 赢啦 wide and ringing] 赢啦！ [dances, second half warmer] 我的好孩子，个个有出息！ [arms open, laughing and crying] 过来过来！ [suddenly practical, tumbling down] 吃了没？ | -
 a_egypt_defeat0 | 热 | [voice breaks once, stays] 输了就输了，宝贝。 [warm, holds tight to 热] 锅还热着呢。 [presses his shoulder down, low] 坐下。 [as every evening, only softer] 吃了没？ | -

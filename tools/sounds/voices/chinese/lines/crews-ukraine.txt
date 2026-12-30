@@ -2,10 +2,10 @@ v_ukraine_select0 | 没喊 | [skids in, words tumbling, 没喊 highest] 您还�
 v_ukraine_select1 | 没散架 | [surprised squeak of pride on 没散架] 嘿，居然没散架！ | -
 v_ukraine_select2 | 大点儿 | [bawled over the noise, 大点儿 higher] 啥？大点儿声！ | -
 v_ukraine_select3 | 正常 | [casual, a shade too smooth, 正常 too high] 哪儿响都正常！ | -
-v_ukraine_move0 | 自己 | [startled, racing, voice jumps on 自己] 它自己开走了！ | -
+v_ukraine_move0 | 自己 | [startled, racing, shrill on 自己] 它自己开走了！ | -
 v_ukraine_move1 | 飞 | [lifts off, whoops on 飞] 抓紧，飞起来啦！ | -
-v_ukraine_move2 | 门 | [cheerful against the wind, 门 jumps up] 门掉啦！ [shrugged off, quick and bright] 接着开！ | -
-v_ukraine_attack0 | 大块头 | [cheeky call, steeply up on 大块头] 大块头！ [flung out, short and bright] 接着！ | 大块头！你好啊！
+v_ukraine_move2 | 门 | [cheerful against the wind, 门 bright and loud] 门掉啦！ [shrugged off, quick and bright] 接着开！ | -
+v_ukraine_attack0 | 大块头 | [cheeky call, high, stretches 大块头] 大块头！ [flung out, short and bright] 接着！ | 大块头！你好啊！
 v_ukraine_attack1 | 归你们 | [discovers it, high and gleeful] 刹不住啦！ [shouted downhill, laughing on 归你们] 归你们了！ | 停不住啦！让一让！
 v_ukraine_attack2 | 铁丝 | [proud, a hard tap on 铁丝] 铁丝绑的， [head voice, streaming away] 看它多快！ | 铁丝拴的，瞧它多棒！
 v_ukraine_retreat0 | 嗖 | [嗖 swishes up and vanishes] 嗖！ [tiny, already far away] 找不着啦！ | 哎哟！溜啦！

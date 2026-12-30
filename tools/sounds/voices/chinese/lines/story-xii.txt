@@ -9,7 +9,7 @@ m_xii1_polite0 | 也 | [silky, laid down softly] 不好意思，这儿有人了�
 m_xii1_three-own3 | 特意 | [bright and small, too polite] 三把椅子！ [quick repair, honey poured over 特意] 我还特意给您留着呢。 | -
 m_xii1_that-door0 | 一直 | [puzzled lift, short] 那扇门？ [plain and level, 一直 a little longer] 一直就在那儿啊。 [lower, a bit hurt] 也没人问过我。 | -
 m_xii1_sesame1 | 开门 | [trembling with elegance] 十二号站，指挥官！就差一句口诀了。 [clears her throat delicately] 嗯哼…… [wide open on 开门, queen of the school play] 芝麻，开门！ | -
-m_xii1_yes0 | 几块 | [turns up at once, bright] 哎，来了！ [quick, businesslike, up on 几块] 几块糖？ | -
+m_xii1_yes0 | 几块 | [turns up at once, bright] 哎，来了！ [quick, businesslike, clear on 几块] 几块糖？ | -
 m_xii1_shove0 | 自己 | [never slowing, quite low] 孩子们，挪一挪。 [drier, 自己 lightly pressed] 椅子我自己带了。 | -
 m_xii1_settled2 | 杯子 | [in passing, 杯子 a shade slower] 那门后头有杯子。 [firmer, even, settled] 我喝完茶就回家。 | -
 m_xii1_code0 | 杯子 | [breathes 杯子 like a jewel] 杯子。 [short hushed order] 记下来。 [long and thin, word by word] 底下画条线。 | -
@@ -32,7 +32,7 @@ m_xii2_made1 | 茶 | [small and satisfied] 好了。 [softer, a little guilty, w
 m_xii2_elegant4 | 也 | [sings it across the roofs] 您的营地真雅致，指挥官！ [dips, velvet over the pin in 也] 您那个把手，也在枕头底下。 | -
 m_xii2_swapped0 | 换 | [tired, sinking all the way] 合着咱们忙了一宿…… [works it out, deflates on 换] 就为了跟她换个把手。 | -
 m_xii2_caught2 | 门把手 | [long, delighted, no shame] 啊…… [strolling tone, very bright] 我只是出来散散步。 [tiny stop, 门把手 added quite calmly] 顺便…带着个门把手。 | -
-m_xii2_both2 | 喷嚏 | [thick whisper, two heavy steps] 两个都齐了。走。 [pinched through the nose, 喷嚏 rising] 谁都别打喷嚏。 | -
+m_xii2_both2 | 喷嚏 | [thick whisper, two heavy steps] 两个都齐了。走。 [pinched through the nose, 喷嚏 half swallowed] 谁都别打喷嚏。 | -
 m_xii2_at-home2 | 您的 | [caressing, almost sung] 指挥官，您这儿好像有样东西是我的。 [half a stop, small claw on 您的] 还有一样，是您的。 | -
 m_xii2_sun4 | 归我 | [flat and short, waits] 拿来。两个都拿来。 [quieter, which is worse] 抢来抢去的， [lowest, 归我 very short] 归我了。 | -
 m_xii2_cabinet0 | 玻璃柜 | [even, 玻璃柜 lifted, then locked] 放玻璃柜里去。 | -
@@ -51,9 +51,9 @@ m_xii3_lured4 | 第二块 | [small, hardly a caress] 芝麻？ [truly hurt, one 
 m_xii3_own-again3 | 我说了算 | [broad, stops everyone] 吊车得等海。 [louder word by word, 我说了算 widest] 什么时候走，我说了算！ [smug, smaller, rubbed in] 看时候，我在行。 | -
 m_xii3_now1 | 走 | [loud blast on 走, then shrinking fast] 走！不对。等等。 [twice as loud, no doubt left] 走！ | -
 m_xii3_there4 | 小心 | [all in one breath, 小心 drawn tight] 千万小心。 [quick little plea] 吊车是我最好的， [remembers the others, politely lower] 灯塔您可就这一座。 | -
-m_xii3_bill3 | 记账 | [unrolling it, on and on, level] 一共四百三十杯茶。 [delicate, 记账 tilts upwards] 先…记账上？ | -
+m_xii3_bill3 | 记账 | [unrolling it, on and on, level] 一共四百三十杯茶。 [delicate, 记账 soft and drawn out] 先…记账上？ | -
 m_xii3_tab0 | 指挥官 | [light, already gone, 指挥官 a touch higher] 记指挥官账上。 | -
-m_xii4_briefing0 | 昨天 | [low mumble into his moustache] 那边有座岛。 [slower, nearly a question, up on 昨天] 昨天还没有。 [needs to hear it, firmer, unsteady end] 要有，我早看见了。 | -
+m_xii4_briefing0 | 昨天 | [low mumble into his moustache] 那边有座岛。 [slower, nearly a question, long on 昨天] 昨天还没有。 [needs to hear it, firmer, unsteady end] 要有，我早看见了。 | -
 m_xii4_briefing1 | 不是 | [sincerely surprised, 不是 not lifted high] 不是我的，指挥官。 [level, rather proud of her manners] 要是我的，我早就道歉了。 | -
 m_xii4_briefing2 | 闷气 | [short, barely interested] 那个？ [dry diagnosis, 闷气 cut short] 那个在生闷气。 | -
 m_xii4_knows0 | 不会 | [lecture voice, rolling] 我出海四十年了，听我的： [huge certainty, 不会 slow and round] 岛，是不会站起来的！ | -
@@ -73,13 +73,13 @@ m_xii4_code0 | 多少个 | [throat tight, thin whisper] 又是杯子。 [no silk
 m_xii4_kettle3 | 壶 | [gruff, turned half away] 还不上来？ [melts, 壶 the softest word] 壶都在炉子上坐了六十四年了。 | -
 m_xii4_sugar0 | 开了 | [one breath, bone dry] 那水也该… [small catch, 开了 short and low] 开了。 | -
 m_xii5_briefing0 | 别的 | [plain, trusting, low and level] 把手在柜子里。 [mild as milk, 别的 a little longer] 别的东西谁碰了，我都知道。 | -
-m_xii5_briefing1 | 合作 | [arranging, smooth and practical] 一人一个把手，指挥官。 [slower, 合作 held at a distance] 咱们得…合作了。 [delighted sigh, badly hidden] 真是太遗憾了。 | -
+m_xii5_briefing1 | 合作 | [arranging, smooth and practical] 指挥官，一人一个把手。 [slower, 合作 held at a distance] 咱们得…合作了。 [delighted sigh, badly hidden] 真是太遗憾了。 | -
 m_xii5_briefing2 | 现在 | [solemn, slow, every word polished round] 二十分钟。这回我说清楚从什么时候算起。 [draws it out, holds] 从…… [现在 short, stamped down] 现在。 | -
 m_xii5_offices0 | 糖 | [ducks in, half voice] 两家总局都来了，都要十二号站。 [lower, truly worried, hushed on 糖] 都不要糖。 | -
-m_xii5_both-there3 | 拉 | [boat crew chant, beats up to 拉] 一、二，拉！ [groans, throws it away] 不对。两个人一起。 [again, half as loud, less faith] 一、二…… | -
+m_xii5_both-there3 | 拉 | [boat crew chant, whole chest on 拉] 一、二，拉！ [groans, throws it away] 不对。两个人一起。 [again, half as loud, less faith] 一、二…… | -
 m_xii5_push0 | 推 | [sweetly thoughtful, rising] 指挥官？… [barely breathed, a smile only on 推] 上面写着“推”。 | -
 m_xii5_opens5 | 您 | [soft retreat, 您 lifted like silk] 您先请，指挥官。 | -
-m_xii5_never0 | 客人 | [across the door, one broad loud note] 那怎么行！ [hospitable thunder on 客人] 客人先请！ | -
+m_xii5_never0 | 客人 | [across the door, one broad loud note] 那怎么行！ [louder still, warm thunder on 客人] 客人先请！ | -
 m_xii5_elder0 | 长辈 | [light as a fan, flicked open] 不敢当。 [glides lower, aims at 长辈] 长辈先请。 | -
 m_xii5_older0 | 她 | [instantly, flat, 她 pushed forward] 她比我大。 | -
 m_xii5_two0 | 两岁 | [across the bay, offended, 两岁 wide and high] 就大两岁！ | -
@@ -91,7 +91,7 @@ m_xii5_lent0 | 长 | [bookkeeping, dry and even, no reproach] 我借给他们十
 m_xii5_twelve0 | 杯子 | [just a woman now, 杯子 very quiet] 十二个杯子…… [sits, faint voice, slow and factual] 我外面还有四百号人呢。 | -
 m_xii5_said6 | 回家 | [level, no triumph] 我早说了，头一天就说了。 [brisker, ends short on 回家] 好了，把杯子带回家吧。 | -
 m_xii5_broke0 | 听见 | [quiet and even, 听见 slightly longer] 我听见了。 | -
-m_xii5_sea0 | 准时 | [whole beach hears it, climbs to 准时] 回来了！还挺准时！ [voice cracking with joy, falling after] 快来个人记下来！ | -
+m_xii5_sea0 | 准时 | [loud over the whole beach, longest on 准时] 回来了！还挺准时！ [voice cracking with joy, falling after] 快来个人记下来！ | -
 m_xii5_all0 | 门后头 | [two clear small notes] 十二个。好。 [slower, no reason given, 门后头 a little lower] 这一个，放回门后头去。 | -
 m_xii5_some0 | 碎了 | [almost gentle, first 碎了 long, second closed] 碎了就碎了。 [moves on, plainer, light and low] 这一个，放回门后头去。 | -
 m_xii5_six0 | 我的 | [first-day fresh, loud, 我的 rings bright] 有六个是我的！ | -
