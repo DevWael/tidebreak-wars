@@ -1,0 +1,52 @@
+a_egypt_welcome0 | kuzularım | [calls from high up, kuzularım stretched] Hah, geldiniz mi kuzularım! [short tug on the sleeve] Oturun! [tumbles into the lap] Yemek yediniz mi? | -
+a_egypt_winning0 | Kazanıyoruz | [sings it out, swings up on Kazanıyoruz] Kazanıyoruz yavrularım! [faster, climbing] Koşun! Koşun! [lower, quick and proud] Gözüm sizde! | -
+a_egypt_losing0 | Kalkın | [alarmed, falls down fast] Kazanacaklar şimdi! [the peak, yanks them up on Kalkın] Kalkın, hepiniz! [shorter, lower] Kalkın! | -
+a_egypt_flood_soon0 | yükseğe | [calls from high, sliding upward] Su geldi kuzularım! [the peak, wide on yükseğe] Hepiniz yükseğe! [same height, no breath left] On saniye! | -
+a_egypt_ebb_soon0 | Derin | [high call over the beach] Deniz gidiyor kuzularım! [the peak, broad and hard on Derin] Derin suya! [lower, very short] On saniye! | -
+a_egypt_flood0 | oynamaya | [breathes it in, sunny] Sular yükseldi! [shoos them out, singing, long on oynamaya] Hadi gemiler, doğru oynamaya! | -
+a_egypt_ebb0 | ayaklarınızı | [leans out, voice goes down] Sular çekildi! [fast, sing-song, up on ayaklarınızı] Dönüşte ayaklarınızı silin! | -
+a_egypt_tide_risk0 | Yukarı | [high, tight in the throat] Araçlara su giriyor! [one swing, highest on the first Yukarı] Yukarı yavrularım, yukarı! | -
+a_egypt_ship_risk0 | derin | [doubles it, second one louder] Gemiler, aman gemiler! [thrown far out, derin long and loud] Doğru derin suya! | -
+a_egypt_ship_aground0 | dümende | [groaning, up at once] Gemi karaya oturdu! [scolding climbs the stairs to dümende] Kim vardı dümende? [found him, much lower] Kim? | -
+a_egypt_tank_drowned0 | Battaniye | [voice cracks, goes on] Bir araç suya gömüldü! [steadier, short] Battaniye! [busy, fast, so she needn't think] Battaniye getirin! | -
+a_egypt_sea_stopped0 | Ben | [indignant, swinging up] Binamıza deniz girdi! [asks the ceiling, higher] Yerleri kim silecek? [proud and offended, flat] Ben! | -
+a_egypt_ice_risk0 | Buzdan | [no warm-up, highest on Buzdan] Buzdan inin! [lower, breath gone] Kırılıyor! [quick, each one lower] Çabuk, çabuk, çabuk! | -
+a_egypt_ice_ship_risk0 | donacak | [shivers on donacak, high] Gemiler donacak! [calls into the wind] Getirin onları! [sharp, lower] Koşun! | -
+a_egypt_ice_broken0 | soğuktur | [voice falls, holds itself] Araç buzun altında kaldı. [cracks on soğuktur, trails] Orası nasıl soğuktur... | -
+a_egypt_vent_taken0 | Afiyet | [round and full, long vowels] Kaynak bizim! [dancing down from Afiyet, smiling] Afiyet olsun kuzularım! | -
+a_egypt_vent_taken1 | ayakkabı | [laughs lightly, running up] Kaynağı aldık! [generous, wide open, lands on ayakkabı] Herkese ayakkabı! | -
+a_egypt_vent_lost0 | Pazar | [short wail, not too serious] Kaynak gitti! [scolds the world, leans on Pazar] Pazar paramızdı o bizim! | -
+a_egypt_vent_lost1 | Burnumun | [out of the window, loud] Kaynağı kaptılar! [slower, wounded, leans on Burnumun] Burnumun dibinden! | -
+a_egypt_vent_threat0 | elinizi | [smacks hands, very sharp on elinizi] Çekin elinizi kaynağımızdan! [sends them running, wide] Çocuklar, kovalayın! | -
+a_egypt_attacked0 | Çocuklarıma | [hot from the chest, weight on Çocuklarıma] Çocuklarıma saldırıyorlar! [short, lower] Koşun! [hoarse edge, rolling] Yardım edin! | Çocuklarım zorda! Koşun! Yardım edin!
+a_egypt_base_attacked0 | Eve | [loud, hard, running up] Üssümüze saldırıyorlar! [the peak, thrown wide] Eve! [falling, sweeps the street] Herkes eve! | Üssümüz zorda! Eve! Herkes eve!
+a_egypt_hq_danger0 | Evimiz | [torn out, high] Karargâh! [faster, pulling at you, level] Kurtarın! [the peak, all weight on Evimiz] Evimiz orası bizim! | -
+a_egypt_building_lost0 | çıktınız | [startled, drops quickly] Bina yıkıldı! [checks them, voice wobbling up to çıktınız] Hepiniz çıktınız mı? [relief, warm and quick, ends high] Yemek yediniz mi? | -
+a_egypt_command_lost0 | burada | [voice breaks at the end, goes on] Karargâh gitti! [searching, turning round, up on burada] Herkes burada mı? [tiny, afraid of the answer] Herkes? | -
+a_egypt_unit_lost0 | siz | [short pain, voice catches] Birimiz eksik! [scolds because she loves, long on siz] Aman, siz dikkat edin kendinize! | -
+a_egypt_ship_lost0 | ışık | [hushed, slides down a step] Ah, gemimiz battı. [warm hum, long on ışık] Ona bir ışık bırakın. | -
+a_egypt_air_lost0 | demin | [startled, drops in one step] Uçağımız düştü! [baffled, thinner after demin] Daha demin el sallıyordum ona! | -
+a_egypt_air_raid0 | Çamaşırlarımın | [out of the window, high and wide] Düşman uçakları! [beside herself, highest on Çamaşırlarımın] Çamaşırlarımın üstünde! [short, breaks off low] Bakın! | Havaya bakın! Çamaşırlarımın üstündeler!
+a_egypt_submarine0 | Denizaltı | [low, round, much breath on Denizaltı] Denizaltı var altımızda! [long and soft] Şşt! [scolds through her teeth] Ses istemem! | Biri var altımızda! Şşt! Ses istemem!
+a_egypt_bridge_down0 | Islanan | [sudden, falls with it] Köprü yıkıldı! [worried, calls across water, up on Islanan] Islanan var mı? [strict again, quick and level] Dolaşın öbür yandan! | -
+a_egypt_capturing0 | Hırsız | [shouted down the stairs] Hırsız var! [faster, furious, climbing] Binamızı alıyorlar! [lower, one hard stamp] Durun orada! | Hey! Binamızı alıyorlar! Durun orada!
+a_egypt_captured0 | eller | [beaming, quick and light] Bina bizim! [blocks the door, lifts on eller] Önce eller yıkanacak! | -
+a_egypt_hacked0 | Ayıp | [hunts for him, rises at the end] Binamızın fişini çektiler! [long scolding note on Ayıp, then down] Ayıp, çok ayıp! | -
+a_egypt_ready0 | Fırından | [sings it through the door] Bina hazır! [bright, delicious, bites Fırından] Fırından yeni çıktı! | -
+a_egypt_special_ready0 | güzelliğe | [trembles with pride, high] Özel birlik hazır! [melts, honey-long on güzelliğe] Şu güzelliğe bakın! | -
+a_egypt_no_money0 | Para | [flings Para up, drops it] Para bitti! [already comforting, down] Yemek yediniz mi? | -
+a_egypt_low_power0 | Santral | [frowns, voice sinks] Elektrik zayıfladı! [sends them, brisk and warm, up on Santral] Santral kurun kuzularım! | -
+a_egypt_bad_place0 | şuraya | [strokes his cheek, falling] Oraya değil canım. [heaves it over, up on şuraya] Bakın, şuraya! | -
+a_egypt_job_cancelled0 | sevmemiştim | [short and settled] İptal. [conspiring, sideways, round on sevmemiştim] Zaten hiç sevmemiştim. | -
+a_egypt_sold0 | şekere | [merry, short, closed] Satıldı! [zigzag, teasing, light on şekere] Hepsini şekere vermeyin! | -
+a_egypt_repair_start0 | hâle | [sleeves up, sighing] Tamir ediyoruz. [scolds lovingly, widest on hâle] Ay, şu hâle bakın! | -
+a_egypt_enemy_power0 | Kocaman | [voice drops, stunned] Eyvah! [louder, now she believes it, wide on Kocaman] Kocaman bir silah yapmışlar! [fierce, low, gathers them close] Kırın yavrularım! | Eyvah! Kocaman bir makine yapmışlar! Kırın yavrularım!
+a_egypt_enemy_ready0 | kimse | [tight and high, very hard] Silahları hazır! [lower, all in one breath, firm on kimse] Bu gece kimse uyumuyor! | Makineleri hazır! Bu gece kimse uyumuyor!
+a_egypt_strike0 | kırmızı | [high, sharp, not yet full] Geliyor! [falling over the words] Yavrularım! [the peak, everything on kırmızı] Çıkın kırmızı daireden! | -
+a_egypt_strike_stopped0 | yüreğime | [disbelief, swings up] Vuruşları durdu! [collapses, long and airy on yüreğime] Ay, yüreğime indi. [long breath out, soft and low] Oturun, oturun. | Onlarınki durdu! Ay, yüreğime indi. Oturun, oturun.
+a_egypt_power_ready0 | Keşke | [bare voice, no melody] Silahımız hazır. [heavy, lingers on Keşke, sinking] Keşke hiç lazım olmasa. | Makinemiz hazır. Keşke hiç lazım olmasa.
+a_egypt_choose_target0 | bakmıyorum | [gentle, high to low] Nereye canım? [light, smoothing it over] Gösterin. [turned away, half voice, lifts on bakmıyorum] Ben bakmıyorum. | -
+a_egypt_launched0 | Bakmayın | [follows it, voice left behind] Silah gitti. [covers their eyes, soft weight on Bakmayın] Bakmayın yavrularım. | Yola çıktı. Bakmayın yavrularım.
+a_egypt_our_strike_stopped0 | emek | [indignant leap, sinks at once] Vuruşumuzu durdurdular! [tired, drags out emek] O kadar emek verdik! | Bizimkini durdurdular! O kadar emek verdik!
+a_egypt_victory0 | Kazandık | [head back, Kazandık long and ringing] Kazandık! [dances, second one longer] Akıllı, akıllı çocuklarım benim! [arms open, laughing and crying] Gelin buraya! [suddenly practical, tumbling down] Yemek yediniz mi? | -
+a_egypt_defeat0 | döndünüz | [voice breaks once, stays] Kaybettik canım. [warm, holds tight to döndünüz] Ama eve döndünüz ya. [presses his shoulder down, low] Oturun. [as every evening, only softer] Yemek yediniz mi? | -

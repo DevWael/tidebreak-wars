@@ -1,0 +1,12 @@
+v_north-korea_select0 | Presente | [two identical barks, cut off clean] ¡Presente! ¡Escucho! | -
+v_north-korea_select1 | movido | [lips hardly open, rigid, weight on movido] No me he movido. | -
+v_north-korea_select2 | secreto | [close hiss, sharp on secreto] Alto secreto. Hable. | -
+v_north-korea_select3 | no | [small, human, soft and hopeful] Una pregunta... [slapped shut, no short and loud] ¡no! [back in the drill, too loud] ¡Olvídelo! | -
+v_north-korea_move0 | Correcto | [stiff, inspecting, clipped, one height] Izquierda. [approval stamped hard, clean end] Correcto. | -
+v_north-korea_move1 | recto | [square and loud, recto whip-sharp] ¡En ángulo recto! | -
+v_north-korea_move2 | gato | [secret pride, flat and close] Nadie nos vio. [guilty and tiny, slips on gato] Salvo un gato. | -
+v_north-korea_attack0 | ya | [hammer beat, voice tight] ¡En sus marcas! [heart breaks loose, high and wide open] ¡Ya! | ¡Listos! ¡Salgan!
+v_north-korea_attack1 | Hecho | [full sprint, breath stolen, first Hecho highest] ¡Hecho! ¡Ya está hecho! | ¡Terminado! ¡Ya está todo!
+v_north-korea_attack2 | Éxito | [announces to the last row, Éxito ringing] ¡Éxito total! [slight tremble, straightened at once] ¡Con tres copias! | ¡Salió muy bien! ¡Con tres copias!
+v_north-korea_retreat0 | huellas | [short broom strokes, breath on huellas] Barran las huellas. | Dejen todo limpio.
+v_north-korea_retreat1 | acuerdo | [report to her collar, even] Nos retiramos. [solemn witness, low weight on acuerdo] El gato está de acuerdo. | Ya nos fuimos. El gato está de acuerdo.

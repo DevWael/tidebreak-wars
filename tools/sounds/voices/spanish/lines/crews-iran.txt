@@ -1,0 +1,12 @@
+v_iran_select0 | pasos | [velvet, close, pasos hangs a little] Conozco sus pasos. | -
+v_iran_select1 | luna | [soft, luna hangs like a lantern] La luna escucha. | -
+v_iran_select2 | despacio | [poured like honey, longest on despacio] Cuéntemelo despacio. | -
+v_iran_select3 | olas | [far away, olas rising and falling] Estaba oyendo las olas. [returns, wide awake, clear] Siga. | -
+v_iran_move0 | viento | [exhaled, viento hangs long and light] Sigamos al viento. | -
+v_iran_move1 | ola | [awed, skimming, soft weight on ola] Ni se movió la ola. | -
+v_iran_move2 | zapatos | [cradled, slow tide in it] El mar duerme. [neat, quick, pinprick on zapatos] Sin zapatos. | -
+v_iran_attack0 | pinchacito | [lazy and close, then sharp on pinchacito] ¡Un pinchacito! | ¡Un zumbidito!
+v_iran_attack1 | ahora | [draws everything towards her, soft] Shh... [flings the curtain wide] ¡ahora! | Shh... ¡vamos!
+v_iran_attack2 | nosotros | [once-upon-a-time, floating] Noche tranquila, mar tranquilo... [springs from the page, laughing] ¡y nosotros! | Noche tranquila, mar tranquilo... ¡sorpresa!
+v_iran_retreat0 | cuento | [last breath out, cuento almost gone] Se acabó el cuento. | Se cerró el libro.
+v_iran_retreat1 | mañana | [dangles it, teasingly held high] Lo que falta... [mañana sinks softly, vowels under a blanket] mañana. | El final... mañana.

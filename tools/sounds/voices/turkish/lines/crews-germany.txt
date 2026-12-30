@@ -1,0 +1,12 @@
+v_germany_select0 | Dakiksiniz | [stamped, crisp and short] Dakiksiniz. [slips out warmer than intended] Sevdim sizi. | -
+v_germany_select1 | Milimi | [neat run, joy jumps on Milimi] Milimi milimine! | -
+v_germany_select2 | Not | [pencil-dry, equal taps, first on Not] Not aldım. Devam edin. | -
+v_germany_select3 | Eksiksiz | [orderly, clipped, one brick per word] Üç kere saydım. [voice trips over its own delight] Eksiksiz! | -
+v_germany_move0 | yirmi | [corrects quietly, yirmi underlined hard] İki dakika yirmi saniye. | -
+v_germany_move1 | tam | [narrow even steps, tam the longest] Çizginin tam üstünde. | -
+v_germany_move2 | Şımarttım | [reads the timetable, crisp] Bir dakika erken. [lowers his voice, blushes on Şımarttım] Şımarttım kendimi. | -
+v_germany_attack0 | başla | [locks each part in place] Ölçtüm. Ve... [released like a spring] başla! | Baktım. Ve... haydi!
+v_germany_attack1 | Açıya | [breath stolen, soars on Açıya] Açıya bakın, açıya! | Çizgiye bakın, çizgiye!
+v_germany_attack2 | dur | [inching, narrow voice] Az sola... [clicks in, short, loud, exact on dur] dur! Şahane! | Az daha... tamam! Şahane!
+v_germany_retreat0 | kim | [scandalised, high, races up to kim] Planı kim değiştirdi? | Bu planda var mıydı?
+v_germany_retreat1 | dördüncüydünüz | [firm and courteous, stops everyone] Aynı sırayla lütfen. [mild, one tap up on dördüncüydünüz] Siz dördüncüydünüz. | Dönüş de sırayla. Siz dördüncüydünüz.

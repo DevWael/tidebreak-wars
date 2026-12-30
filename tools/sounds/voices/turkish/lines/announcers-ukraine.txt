@@ -1,0 +1,52 @@
+a_ukraine_welcome0 | ben | [pops up, bright] Selam patron! [bounces along, proud on ben] Bu odanın yarısını ben yaptım. [wide open, flies up] Her şeye dokunun! | -
+a_ukraine_winning0 | hadi | [bright, already running] Kazanıyoruz! [chases them, grinning] Kimse oturmasın! [three hops, highest on last hadi] Hadi, hadi, hadi! | -
+a_ukraine_losing0 | Kazanıyorlar | [disbelief, jumps up on Kazanıyorlar] Kazanıyorlar yahu! [incredulous, lower] Biz niye oturuyoruz? [short bounce] Kalkın! | -
+a_ukraine_flood_soon0 | Yükseğe | [two quick calls, second one higher] Su geliyor, su! [the peak, leaps up on Yükseğe] Yükseğe koşun! [held up there, bright and hard] On saniye! | -
+a_ukraine_ebb_soon0 | Derine | [rolls down the stairs, fast] Deniz kaçıyor! [low bounce, hard on Derine] Derine, derine! [last step, drops off] On saniye! | -
+a_ukraine_flood0 | istediği | [splash, up and out] Sular yükseldi! [swings her legs, sing-song, long on istediği] Gemiler istediği yere gitsin! | -
+a_ukraine_ebb0 | Köprüye | [plops down, amused] Sular çekildi! [cheeky, bounces up on Köprüye] Köprüye ne gerek var? | -
+a_ukraine_tide_risk0 | Tepeye | [quick and bright, no breath first] Araçlar ıslanıyor! [shoves from below, high on Tepeye] Tepeye çıkın! [one dry pop] Hadi! | -
+a_ukraine_ship_risk0 | Derin | [scolding, sharp on the first word] Gemiler, uzak durun kıyıdan! [the peak, thrown far out on Derin] Derin suya! [snaps it off] Çabuk! | -
+a_ukraine_ship_aground0 | İtsek | [bumps into it, short and high] Gemi kuma oturdu! [quick idea, sparkling up on İtsek] İtsek mi? [ball stops rolling, much lower] Yok. Yok, itemeyiz. | -
+a_ukraine_tank_drowned0 | yeni | [starts fast, runs out at the end] Araç battı... [low, small, no bounce, weight on yeni] Daha yeni yıkamıştım onu. | -
+a_ukraine_sea_stopped0 | su | [pours it out, grins on su] Binanın içi su dolu! [shrugs, two little steps down] Boşalsın, açarız. | -
+a_ukraine_ice_risk0 | Buz | [bright and sharp, up on Buz] Buz çıtırdıyor! [hard, the second one lower] Araçlar, kaçın! Kaçın! | -
+a_ukraine_ice_ship_risk0 | donuyor | [very fast, shivers on donuyor] Gemiler donuyor! [even hammering, same height] Dışarı, dışarı, dışarı! | -
+a_ukraine_ice_broken0 | vardı | [one small crack, then quiet] Buz kırıldı... [flat line, voice away, sinks on vardı] Üstünde bir araç vardı. | -
+a_ukraine_vent_taken0 | bizim | [quick hop up on bizim] Kaynak bizim! [quick, between her teeth] Fişi taktım! [tossed up, light] Kolay iş! | -
+a_ukraine_vent_taken1 | kaptık | [drumming, pitch climbing] Kaynak! Kaynak! [delighted, trips upward onto kaptık] Kaynak kaptık! | -
+a_ukraine_vent_lost0 | yürüttüler | [shout across the yard] Hey! [half laughing, offended, high on yürüttüler] Kaynağımızı yürüttüler! | -
+a_ukraine_vent_lost1 | Hallederiz | [pops short like a bulb] Kaynak gitti! [nods once, very short] Peki. [lower, grin underneath, lands on Hallederiz] Hallederiz. | -
+a_ukraine_vent_threat0 | Kaynağın | [wide awake, jumps up on Kaynağın] Kaynağın başına üşüştüler! [flaps it away, sharp sh] Kışt! Kovun şunları! | -
+a_ukraine_attacked0 | bizimkilere | [grabs him, one rush up to bizimkilere] Hop, bizimkilere saldırıyorlar! [short, pushed forward] Siz de yüklenin! | Hop, bizimkiler zorda! Siz de yüklenin!
+a_ukraine_base_attacked0 | Üssü | [far too loud, sharp on Üssü] Üssü dövüyorlar! [all on one deaf note] Kulaklarım çınlıyor! | Üs karıştı! Kulaklarım çınlıyor!
+a_ukraine_hq_danger0 | Karargâh | [wide awake, over the noise, loudest on Karargâh] Karargâh sallanıyor! [fast, almost a laugh] Ben de içindeyim! [one short hard call] İmdat! | -
+a_ukraine_building_lost0 | ben | [bounces once, then rolls out] Bir bina gitti. [softer, a step lower on ben] Kablosunu ben çekmiştim... | -
+a_ukraine_command_lost0 | Hattayım | [the ball lies still, low, no bounce] Karargâh çöktü. [checks, a small catch] Ben hâlâ hattayım. [flares up, stubborn] Hattayım! | -
+a_ukraine_unit_lost0 | acıdı | [dull, no spring] Bir birlik gitti. [tiny, through her teeth, short on acıdı] Of, acıdı. | -
+a_ukraine_ship_lost0 | güzelim | [slips under, trailing] Gemi battı... [half smile, voice bends on güzelim] Güle güle, güzelim. | -
+a_ukraine_air_lost0 | ses | [lands flat, rolled r short] Uçak düştü. [waits for a reply, fades on ses] Sesleniyorum, ses yok. | -
+a_ukraine_air_raid0 | uçakları | [very fast, sharp on uçakları] Düşman uçakları! [short, on the run] Yukarıda! [wide, to everybody] Yakalayın! | Bakın! Yukarıda! Yakalayın!
+a_ukraine_submarine0 | Denizaltı | [short hiss, then low, thrilled on Denizaltı] Şşt! Denizaltı! [lower, very fast] Tam altımızda! [tiny, close, little air] Dinleyin! | Şşt! Tam altımızda! Dinleyin!
+a_ukraine_bridge_down0 | çantam | [short, drops in the middle] Köprü koptu! [hunting around, bright rise on çantam] Alet çantam nerede? | - | moment=It snapped in the middle. You are already crawling under the desk for your tool bag and see no reason why this should be a problem.
+a_ukraine_capturing0 | çalıyorlar | [pure disbelief, skids up on çalıyorlar] Binamızı çalıyorlar! [lower, consonants popping] Kapı dışarı edin! | Binamızı alıyorlar! Kapı dışarı edin!
+a_ukraine_captured0 | kaptık | [out of breath, triumphant on kaptık] Binayı kaptık! [admiring, a little lower] Güzel yermiş! [flicked over her shoulder, light and quick] Kolay iş! | -
+a_ukraine_hacked0 | Hacklendik | [electric jolt upwards] Hacklendik! [tumbles down in one breath, insulted] Bir bina durdu! Ayıp yahu! [grin back, quick and light] Bakıyorum! | -
+a_ukraine_ready0 | tamam | [chirps it, bright on tamam] Bina tamam! [little throw, high] Tutun! | -
+a_ukraine_special_ready0 | Biz | [starts before her breath, soaring] Özel birlik hazır! [voice squeaks with pride, up on Biz] Biz yaptık onu! [one proud, low beat] Biz! | -
+a_ukraine_no_money0 | vida | [rattles it, cheerful] Para yok! [serious, tiny, rests on vida] Bir vida buldum ama. | -
+a_ukraine_low_power0 | Santral | [flickers, falls in jerks] Elektrik düşüyor! [bright push on Santral] Santral kurun, çabuk! | -
+a_ukraine_bad_place0 | Sığmaz | [short and bright, popped] Yok! [quick, down on Sığmaz] Sığmaz oraya. [slides it over, up] Kaydırın azıcık! | -
+a_ukraine_job_cancelled0 | İptal | [one flick, skipping] İptal! [bounces off the wall] Kolay iş! | -
+a_ukraine_sold0 | çok | [short and flat, a slap] Satıldı! [teasing, dances upward to çok] Ben olsam daha çok isterdim! | -
+a_ukraine_repair_start0 | Tornavidam | [muffled and low, from inside a wall] Tamirdeyim! [brushed off, no weight] Kolay iş! [puzzled, a stop, climbs on Tornavidam] Tornavidam nerede? | -
+a_ukraine_enemy_power0 | Canavar | [grin gone, fast, hard on Canavar] Canavar gibi bir silah yapmışlar! [springs forward, a tone lower] Hadi, bozalım! | Canavar gibi bir şey yapmışlar! Hadi, bozalım!
+a_ukraine_enemy_ready0 | hazır | [jumps up, cold drop on hazır] Silahları hazır! [racing, the second one lower] Yayılın! Yayılın! | Makineleri hazır! Yayılın! Yayılın!
+a_ukraine_strike0 | Kırmızı | [loud, running up] Geliyor işte! [sprints, Kırmızı flung highest] Kırmızı daireden çıkın! [lower, no gap] Hadi! | -
+a_ukraine_strike_stopped0 | bozduk | [bursts, air rushing out on bozduk] Vuruşlarını bozduk! [quick check, one step up] Herkes tamam mı? [wobbly laugh inside, falling] Kolay iş! | Onlarınkini bozduk! Herkes tamam mı? Kolay iş!
+a_ukraine_power_ready0 | Düğmeye | [storms in, proud and loud] Silahımız hazır! [brakes hard, tiptoes onto Düğmeye] Düğmeye dikkat ama... | Makinemiz hazır! Düğmeye dikkat ama...
+a_ukraine_choose_target0 | parmağı | [tilts up, waiting] Hedef neresi? [two light taps, up on parmağı] Basın parmağı, yeter! | -
+a_ukraine_launched0 | uçuyor | [bursts with joy, high] Uçuyor! [chases it upward, faster, long on uçuyor] Silahımız uçuyor! [all air gone, small] ...Vay be. | Uçuyor! Bizimki uçuyor! ...Vay be.
+a_ukraine_our_strike_stopped0 | çiçek | [furious, short, stamped down] Vuruşumuzu durdurdular! [wails, high on çiçek] Üstüne çiçek çizmiştim! | Bizimkini durdurdular! Üstüne çiçek çizmiştim!
+a_ukraine_victory0 | Kazandık | [bursts open, very bright] Kazandık! [again, louder, a whole octave higher] Kazandık! [jumping, words bumping together] Müziği açın! [higher, laughing] Yok, daha açın! [voice gives out on top] Duvarlar titresin! | -
+a_ukraine_defeat0 | Beraber | [all bounce gone, flat] Kaybettik. [nods to herself, breath shaking] Tamam. Tamam... [picks up, first small spring] Alın şu tornavidayı. [steady, lifting bit by bit] Tamir ederiz. [quiet, right beside him] Beraber. | -

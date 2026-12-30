@@ -1,0 +1,52 @@
+a_russia_welcome0 | uyumam | [warm growl, opens the door] Girin evladım. [drops, pats the seat] Yanaşın sobaya. [leans long on uyumam] Ben uyumam. | -
+a_russia_winning0 | Az | [deep, glowing, leaning on every vowel] Kazanıyoruz evladım. [hand in his back, firmer on Az] Az daha. [dark chuckle of air] Şimdi tökezlemeyin. | -
+a_russia_losing0 | çayı | [close, no warmth to spare] Kazanacaklar evladım. [lower, firm, weight on çayı] Bırakın o çayı. | -
+a_russia_flood_soon0 | Yüksek | [close, dark, no breath wasted] Su geliyor. [firm gravel, weight on Yüksek, no louder] Yüksek yere. [lower, nearer] On saniye, evladım. | -
+a_russia_ebb_soon0 | derine | [sinks from the first word] Deniz gidiyor. [lower, counted on the table] On saniye. [lowest, weight on derine] Gemiler, derine. | -
+a_russia_flood0 | Dizlerim | [mumbles it, leaning] Sular yükseldi. [rueful, leans long on Dizlerim] Dizlerim söylemişti. | -
+a_russia_ebb0 | Ağır ağır | [lets the voice run out] Sular çekildi. [small push of breath] Geçin. [four slow syllables, sinking to rest] Ağır ağır. | -
+a_russia_tide_risk0 | Yukarı | [comes very near, tight] Araçlar suda, evladım. [one word, whole weight] Yukarı. [quieter, no argument] Hemen. | -
+a_russia_ship_risk0 | Derin | [warning rumble, flat] Gemiler oturdu oturacak, evladım. [one dull knock, lower on Derin] Derin suya. | -
+a_russia_ship_aground0 | ben | [groans it, stops] Bir gemi oturdu, kalkamıyor. [silent laugh, only air, leans on ben] Sabahları ben de öyleyim. | -
+a_russia_tank_drowned0 | ses | [heavy, leans long on the first word] Deniz bir aracı aldı. [barely there, ses left open] Şimdi hiç ses yok. | -
+a_russia_sea_stopped0 | geçer | [grumbles, settles back] Binaya su girdi. [waves it off, short, low on geçer] Su bu, geçer. [old habit, down in the chest] Beterini gördüm. | -
+a_russia_ice_risk0 | Çekin | [listens, hair-thin tone] Buz çatırdıyor. [abrupt gravel, hard on Çekin] Çekin araçları. [a step lower, close] Hemen. | -
+a_russia_ice_ship_risk0 | Toplayın | [stiff, vowels held short] Deniz donuyor. [stern, low, leans hard on Toplayın] Toplayın gemileri. | -
+a_russia_ice_broken0 | güven | [slow, sinks with it] Bir araç buzun altında. [dry advice, long on güven] Buza güven olmaz. | -
+a_russia_vent_taken0 | Kışa | [contented hum at the bottom] Kaynak bizim. [rounder, presses warmly on Kışa] Kışa da bir şey ayırın. | -
+a_russia_vent_taken1 | sağlık | [in passing, needles clicking, low] Kaynağı aldık. [warmer, leans on sağlık] Elinize sağlık, evladım. | -
+a_russia_vent_lost0 | uzunmuş | [sour, dry, voice closes] Kaynak gitti. [dry, draws out uzunmuş] Elleri de pek uzunmuş. | -
+a_russia_vent_lost1 | Çaydan | [plain as weather, sinks low] Bir kaynağı kaptırdık. [lazy, a promise underneath, rests on Çaydan] Çaydan sonra gider alırız. | -
+a_russia_vent_threat0 | Kaynakta | [low, suddenly sharp on Kaynakta] Kaynakta biri var. [short shove of breath] Gidin. [bites it, lower] Çabuk. | -
+a_russia_attacked0 | canını | [rough catch, leans hard on canını] Bizimkilerin canını yakıyorlar. [steady hand, falling] Yanlarına gidin. | -
+a_russia_base_attacked0 | Üssü | [drops the voice, weight on Üssü] Üssü vurdular. [calls low, like at dusk] Eve gelin, evladım. [hard end, no breath] Çabuk. | Üste iş kötü. Eve gelin, evladım. Çabuk.
+a_russia_hq_danger0 | Karargâh | [strained, all weight on Karargâh] Karargâh, evladım. [squeezed under the weight] Yıkılıyor. [low, hard, no breath left] Gelin. | -
+a_russia_building_lost0 | yıkıldı | [sighs through it, sinks on yıkıldı] Bir bina yıkıldı. [worn smooth, flat and low] Beterini gördüm. | -
+a_russia_command_lost0 | elinizi | [low, worn, one breath after it] Karargâh kalmadı. [very near, warm, leans on elinizi] Verin elinizi, evladım. | -
+a_russia_unit_lost0 | Koluma | [quiet, down and still] Bizden biri eksik. [gruff, low and warm on Koluma] Koluma girin, evladım. | -
+a_russia_ship_lost0 | Bardağı | [falls away, breath after it] Bir gemi battı. [slower, tender weight on Bardağı] Bardağı hâlâ rafta. | -
+a_russia_air_lost0 | eve | [one long tired curve, eve sinks] Uçaklardan biri bu gece eve dönmeyecek. | -
+a_russia_air_raid0 | uçakları | [dark and clear, weight on uçakları] Düşman uçakları. [lower, close] Tepemizde. [short, lets him go] Beklemeyin. | Duyuyor musunuz? Tepemizde. Beklemeyin.
+a_russia_submarine0 | Denizaltı | [low, all gravel, leans on Denizaltı] Denizaltı, tam altımızda. [long sh, soothing] Şşt, evladım. | Bir şey var altımızda. Şşt, evladım.
+a_russia_bridge_down0 | Uzun | [unimpressed, one low bump] Köprü yıkılmış. [draws it slowly, winding, on Uzun] Uzun yoldan gidin. [pleased with herself, lower] Ben hep öyle giderim. | -
+a_russia_capturing0 | süpürgeyi | [icy, low, unshaken] Binamızı alıyorlar. [low, sleeves up, bites süpürgeyi] Getirin süpürgeyi. | -
+a_russia_captured0 | havalandıralım | [grunts, satisfied] Bina bizim oldu. [sniffs, then takes charge, long on havalandıralım] Önce bir havalandıralım. | -
+a_russia_hacked0 | Mum | [puzzled rumble, leaning back] Bir binayı söndürdüler. [softer, almost a breath on Mum] Mum gibi. | -
+a_russia_ready0 | hazır | [hummed over knitting, hazır a little rounder] Bina hazır, evladım. | -
+a_russia_special_ready0 | Saklıyordum | [lifts the lid, deep glow] Özel birlik hazır. [secret, smile in breath, long on Saklıyordum] Saklıyordum onu. | -
+a_russia_no_money0 | suyunu | [purse shut, dry and short on suyunu] Para suyunu çekti. [shrug, tumbles out] Beterini gördüm. | -
+a_russia_low_power0 | cılız | [sinking, long worn vowel on cılız] Elektrik cılız. [awake at once, firm, shorter vowels] Bir santral lazım bize. | -
+a_russia_bad_place0 | Oraya | [slow, patient, weight on Oraya] Oraya olmaz, evladım. [patient, slightly up] Bir daha bakın. | -
+a_russia_job_cancelled0 | eksik | [unwinds it, loose, one long breath] İptal. [mutters, quite content, low on eksik] Bir yer eksik süpürürüm. | -
+a_russia_sold0 | iki | [knots it, firm] Bina satıldı. [suspicious, dips under the breath on iki] Parayı iki kere sayın. | -
+a_russia_repair_start0 | yama | [mumbled, lips nearly closed] Tamir ediyoruz. [rocking slowly, up on yama and down] Buraya bir yama, şuraya bir yama. | -
+a_russia_enemy_power0 | gördüm | [cold, low, leaning in] Koca bir silah kurmuşlar. [further off, quieter, long on gördüm] Bunu bir kere gördüm. [back again, short and hard] Kırın onu. | Koca bir makine kurmuşlar. Bunu bir kere gördüm. Kırın onu.
+a_russia_enemy_ready0 | hazır | [hollow, stops on hazır] Silahları hazır. [closer, slower, firm] Yanımdan ayrılmayın. | Makineleri hazır. Yanımdan ayrılmayın.
+a_russia_strike0 | Kırmızı | [hard chest voice, no shout] Geliyor. [low and hard, weight on Kırmızı] Kırmızı daireden çıkın. [lower, final] Hemen. | -
+a_russia_strike_stopped0 | Kolumu | [lets the air out, soft] Onların vuruşu gelmedi. [tender grumble, half smile on Kolumu] Kolumu bırakın artık. | Onlarınki gelmedi. Kolumu bırakın artık.
+a_russia_power_ready0 | cebimde | [dark, low and plain] Silahımız hazır. [level, immovable, weight on cebimde] Anahtarı benim cebimde durur. | Makinemiz hazır. Anahtarı benim cebimde durur.
+a_russia_choose_target0 | Neresi | [calm, low, stretches Neresi] Neresi, gösterin bakalım. [slow stroke over paper] Harita kaçmıyor. | -
+a_russia_launched0 | kimse | [follows it, long and thinning] Silahımız gitti. [quieter, closes each word, leans on kimse] Şimdi kimse konuşmasın. | Bizimki gitti. Şimdi kimse konuşmasın.
+a_russia_our_strike_stopped0 | durdurdular | [slow exhale, breath sinks on durdurdular] Vuruşumuzu durdurdular. [almost relieved, low and flat] Beterini gördüm. | Bizimkini durdurdular. Beterini gördüm.
+a_russia_victory0 | Kazandık | [deep, opens wide, highest on the second Kazandık] Kazandık, çocuklarım. Kazandık! [one long warm fall, slower] Gelin hepiniz. Gelin, bir sarılayım. | -
+a_russia_defeat0 | buradayım | [says it once, quietly] Kaybettik, evladım. [two fingers, small lift] Kaldırın başınızı. [slower, every word meant] Beterini gördüm. [leans in, rough tenderness] Bakın: [lands low, warm on buradayım] hâlâ buradayım. | -
