@@ -79,8 +79,8 @@ public sealed partial class IslePanel(Hud hud) : HudPart(hud)
         var key = new Rect2(at - Vector2.One * (half + 2), Vector2.One * (half + 2) * 2);
         bool hot = key.HasPoint(Hud.Mouse), chosen = isle.Slots[n] >= 0 && Battle.HoverUnit == isle.Slots[n];
         float beat = heart && !safe ? 0.5f + 0.5f * Mathf.Sin((float)Clock * 6) : 0, health = isle.Health[n];
-        DrawCircle(at, half + (hot || chosen ? 3 : 1.5f) + beat * 3, hot || chosen ? Ink : heart && !safe ? new Color("ff7a4d") : new Color(Dark, 0.9f), true, -1, true);
-        DrawCircle(at, half, Dark, true, -1, true);
+        DrawCircle(at, half + (hot || chosen ? 3 : 1.5f) + beat * 3, heart && !safe ? new Color("ff7a4d") : new Color(Dark, 0.9f), true, -1, true);
+        DrawCircle(at, half, hot || chosen ? Dark.Lerp(Ink, 0.25f) : Dark, true, -1, true);
         // What is left, from the top round. The heart in its rock has none: nothing can hurt it yet.
         if (!safe) DrawArc(at, half - 2, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * Math.Clamp(health, 0.03f, 1), 32, OfHealth(health), 3.4f, true);
         Icon(this, safe ? "lock" : IconOf(kind), at, half * 1.15f, safe ? Quiet : heart ? new Color("ff9d78") : Ink);

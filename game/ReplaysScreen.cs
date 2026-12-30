@@ -231,7 +231,7 @@ public sealed partial class StoryDoor(Action open) : Button
     public override void _Draw()
     {
         if (!IsHovered()) return;
-        DrawRect(new Rect2(Vector2.Zero, Size), Kit.Chosen, false, 3);
+        DrawRect(new Rect2(Vector2.Zero, Size), Look.Pointed);
         Look.Disc(this, Size / 2, 32, new Color(0, 0, 0, 0.6f));
         Look.Icon(this, "play", Size / 2 + new Vector2(2, 0), 36, Kit.Rest);
     }
