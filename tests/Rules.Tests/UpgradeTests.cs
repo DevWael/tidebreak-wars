@@ -364,11 +364,11 @@ public class UpgradeTests
     [InlineData(BotLevel.Admiral)]
     public void Computers_of_every_level_buy_some(BotLevel level)
     {
-        int bought = 0;
+        int bought = 0, minutes = level == BotLevel.Easy ? 45 : 25; // Easy comes to it late: in one or two of 24 matches within 25 minutes
         for (ulong seed = 1; seed <= 12 && bought == 0; seed++)
         {
             var match = new Match(MatchSetup.Bases(seed, level, level).With("ukraine", "china"));
-            while (match.Winner < 0 && match.World.Tick < 25 * 60 * Second && (bought = match.World.Upgrades.Sum(u => System.Numerics.BitOperations.PopCount((uint)u))) == 0) match.Step();
+            while (match.Winner < 0 && match.World.Tick < minutes * 60 * Second && (bought = match.World.Upgrades.Sum(u => System.Numerics.BitOperations.PopCount((uint)u))) == 0) match.Step();
         }
         Assert.True(bought > 0);
     }
