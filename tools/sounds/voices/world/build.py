@@ -10,12 +10,11 @@
 What is the same in every language is not written twice: moment, feeling, listener, loudness and speed come from ../english/lines/.
 A row in ../spanish/lines/ : file | hit | play | spare | and only where it is other than in English: moment=... | feeling=... | to=... | loud=... | speed=...
 The words are those of play without the brackets. guide.md tells the rest. Recordings are put into the game with ../put.py."""
-import csv, io, json, re, sys
+import csv, importlib.util, io, json, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent; VOICES = HERE.parent; ROOT = VOICES.parents[2]
-sys.path.insert(0, str(VOICES / "english"))
-import build as english
+spec = importlib.util.spec_from_file_location("english_build", VOICES / "english/build.py"); english = importlib.util.module_from_spec(spec); spec.loader.exec_module(english)
 ALL = json.loads((HERE / "languages.json").read_text(encoding="utf-8"))
 OTHER = ("moment", "feeling", "to", "loud", "speed")
 
@@ -144,7 +143,7 @@ class Language:
         text = english.script().replace("Tidebreak-Voices-English.md", f"Tidebreak-Voices-{self.title}.md").replace("tidebreak-voices-english.zip", f"tidebreak-voices-{self.name}.zip")
         for old, new in [("speaks English well", f"speaks {self.title} well"),
             ('plain = lambda t: re.sub(r"[^a-z0-9]", "", re.sub(r"\\b10\\b", "ten", t.lower())); no = 0;', "no = 0;"),
-            ("def run(*command)", f"SAME = {json.dumps(self.same, ensure_ascii=False)}  # two spellings of one sound\n\ndef plain(text):\n    text = re.sub(r\"[\\W_]\", \"\", unicodedata.normalize(\"NFKC\", text).casefold())\n    for a, b in SAME.items(): text = text.replace(a, b)\n    return text\n\ndef run(*command)"),
+            ("def run(*command)", f"SAME = {json.dumps(self.same, ensure_ascii=False)}  # two spellings of one sound\n\ndef bare(text): return re.sub(r\"[\\W_]\", \"\", unicodedata.normalize(\"NFKD\", text.casefold().replace(\"ı\", \"i\")))\n\ndef plain(text):\n    text = bare(text)\n    for a, b in SAME.items(): text = text.replace(bare(a), bare(b))\n    return text\n\ndef run(*command)"),
             ("import csv, hashlib, json, re, statistics, subprocess, sys, zipfile", "import csv, hashlib, json, re, statistics, subprocess, sys, unicodedata, zipfile")]:
             if text.count(old) != 1: sys.exit(f"the script of the English voices has changed: {old}")
             text = text.replace(old, new)
