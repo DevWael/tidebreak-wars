@@ -5,7 +5,7 @@ a_china_flood_soon0 | 高处 | [loud, very short, a step up] 涨潮！十秒！ 
 a_china_ebb_soon0 | 深水区 | [starts high, steps down evenly] 退潮！还有十秒！ [lowest, hard on 深水区] 船，都去深水区！ | -
 a_china_flood0 | 船 | [tidy, short, clear lift on 船] 潮水涨了，船能走了。 [mild and even, chalk still moving] 这个要考的。 | - | moment=It came exactly on the minute. You paint the bay blue with the side of the chalk and tell them to remember this.
 a_china_ebb0 | 路 | [settles down, eyebrows up] 潮水退了。 [inviting, tone climbs] 看见什么了？ [gives it away, 路 a step up] 一条路。 | -
-a_china_tide_risk0 | 高处 | [loud, clipped] 车！ [same note, faster] 水来了！ [the peak, 高处 thrown upward] 都往高处走！ | -
+a_china_tide_risk0 | 高处 | [loud, clipped] 车！ [same note, faster] 水来了！ [the peak, wide and hard on 高处] 都往高处走！ | -
 a_china_ship_risk0 | 深水区 | [sharp, only the first step] 船！ [level, running on] 水太浅了！ [the peak, 深水区 pushed far out] 快去深水区！ | -
 a_china_ship_aground0 | 为什么 | [puts the chalk down, level] 船搁浅了。 [short, over his glasses on 为什么] 为什么？ [murmured to the notebook] 这个要考的。 | -
 a_china_tank_drowned0 | 太贵 | [quiet, short word ending] 淹了一辆车。 [page closing, slow weight on 太贵] 这一课，学费太贵了。 | -
@@ -26,7 +26,7 @@ a_china_command_lost0 | 没完 | [flat, straight through] 指挥中心倒了。 
 a_china_unit_lost0 | 可惜 | [small full stop] 有一个没回来。 [breath through 可惜] 可惜。 [nods, evenly on] 接着上课。 | -
 a_china_ship_lost0 | 好学生 | [low, stops early] 那条船沉了。 [warm and long on 好学生, fades] 她是个好学生哪。 | -
 a_china_air_lost0 | 缺勤 | [calls the roll, waits] 飞机少了一架。 [writes while speaking, quieter on 缺勤] 记缺勤。 | -
-a_china_air_raid0 | 天上 | [sudden, sharp, high] 飞机！ [question and answer in one breath] 谁的？不是咱们的！ [short, 天上 thrown upward] 看天上！ | -
+a_china_air_raid0 | 天上 | [sudden, sharp, high] 飞机！ [question and answer in one breath] 谁的？不是咱们的！ [two hard claps on 天上] 看天上！ | -
 a_china_submarine0 | 潜艇 | [stern, slow, no echo] 全班安静。 [low, places each syllable of 潜艇] 底下有潜艇。 | -
 a_china_bridge_down0 | 解法 | [smooth, wiped away] 桥没了。 [curious, rising slowly on 解法] 还有别的解法吗？ [small challenge, warm] 您找找。 | -
 a_china_capturing0 | 拦住 | [caught red-handed, high] 他们溜进来占楼了！ [the peak, sharp on 拦住] 拦住他们！ | -
@@ -36,7 +36,7 @@ a_china_ready0 | 哪儿 | [over his shoulder, crisp] 楼盖完了。 [chin up, b
 a_china_special_ready0 | 课本 | [quick and bright, like a boy] 王牌来了！ [gleeful, running uphill to 课本] 这个，课本上可没有！ | -
 a_china_no_money0 | 挣钱 | [deadpan, level, drops on 挣钱] 今天的作业：挣钱。 [draws the zero, slow] 咱们没钱了。 | -
 a_china_low_power0 | 电厂 | [serious, low and even] 电不够。 [short pause after, pressing] 缺什么？ [answers himself, lands short on 电厂] 缺一座电厂。 | -
-a_china_bad_place0 | 接近 | [follows his finger, up] 这儿？不对。 [forgiving, warm lift on 接近] 不过，很接近了。 | -
+a_china_bad_place0 | 差 | [follows his finger, then firm] 这儿？不对。 [forgiving, warm, leans on 差] 不过，就差一点儿。 | -
 a_china_job_cancelled0 | 不考 | [one smooth stroke] 取消了。 [lighter, twinkling, quick on 不考] 这个不考。 | -
 a_china_sold0 | 算对 | [counts coins, even, firm line under 算对] 楼卖了，账也算对了。 | -
 a_china_repair_start0 | 从头 | [low, settling in] 开始修了。 [patient, evenly downhill on 从头] 来，从头再做一遍。 | -

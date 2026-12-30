@@ -1,4 +1,4 @@
-v_redboat_select0 | 毯子 | [hushed, a little worried] 冷吧？ [soft notes, up on 毯子] 盖条毯子。 | -
+v_redboat_select0 | 毯子 | [hushed, a little worried] 冷吧？ [tucks you in, soft on 毯子] 盖条毯子。 | -
 v_redboat_select1 | 是我 | [soothing, hums down from 是我] 是我，别怕。 | -
 v_redboat_select2 | 低 | [very mild whisper, dips lower on 低] 您把灯放低点。 | -
 v_redboat_select3 | 哈欠 | [fatherly, sleepy, stretches 哈欠] 您先打完哈欠。 | -

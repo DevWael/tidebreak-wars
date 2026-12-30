@@ -22,7 +22,7 @@ m_xii2_briefing1 | 从来 | [too warm, 从来 held long] 别人的东西，我�
 m_xii2_briefing2 | 阿妮萨 | [a whisper like a barrel rolling] 全村都睡了。 [swallows, 阿妮萨 smallest of all] 谁要是吵醒阿妮萨奶奶， [hoarse, short, washing his hands] 可别说认识我。 | -
 m_xii2_nobody0 | 轻点儿 | [bellows like over water, 轻点儿 the loudest] 从后头绕，轻点儿！ [enchanted with himself, rolling down] 我走路，从来没人听见过！ | -
 m_xii2_shouts0 | 搭腔 | [tiny careful call] 老大…… [kindly, almost sorry, 搭腔 just breath] 对岸都有人搭腔了。 | -
-m_xii2_first-window0 | 谁都 | [one short frozen hiss] 那是人家的窗户！ [hoarse, 谁都 louder than he thinks] 谁都别喘气。 | -
+m_xii2_first-window0 | 谁都 | [one short frozen hiss] 人家窗户亮了！ [hoarse, 谁都 louder than he thinks] 谁都别喘气。 | -
 m_xii2_awake0 | 压根儿 | [unhurried, 压根儿 lightly pressed] 孩子们，我压根儿就没睡。 [already elsewhere, flat, twice the same] 你们忙，你们忙。 | -
 m_xii2_tent10 | 赢 | [breathless little report] 戈尔纳的双陆棋。 [slower, working it out] 她在跟自己下， [impressed, 赢 one step up] 还赢着呢。 | -
 m_xii2_tent20 | 一个 | [slower with every word] 四十双拖鞋。… [real respect, very small on 一个] 就一个将军。 | -
@@ -34,7 +34,7 @@ m_xii2_swapped0 | 换 | [tired, sinking all the way] 合着咱们忙了一宿…
 m_xii2_caught2 | 门把手 | [long, delighted, no shame] 啊…… [strolling tone, very bright] 我只是出来散散步。 [tiny stop, 门把手 added quite calmly] 顺便…带着个门把手。 | -
 m_xii2_both2 | 喷嚏 | [thick whisper, two heavy steps] 两个都齐了。走。 [pinched through the nose, 喷嚏 rising] 谁都别打喷嚏。 | -
 m_xii2_at-home2 | 您的 | [caressing, almost sung] 指挥官，您这儿好像有样东西是我的。 [half a stop, small claw on 您的] 还有一样，是您的。 | -
-m_xii2_sun4 | 归我 | [flat and short, waits] 拿来。两个都拿来。 [quieter, which is worse] 谁让你们抢的， [lowest, 归我 very short] 现在归我了。 | -
+m_xii2_sun4 | 归我 | [flat and short, waits] 拿来。两个都拿来。 [quieter, which is worse] 抢来抢去的， [lowest, 归我 very short] 归我了。 | -
 m_xii2_cabinet0 | 玻璃柜 | [even, 玻璃柜 lifted, then locked] 放玻璃柜里去。 | -
 m_xii2_wedding0 | 没开过 | [bursts out, voice cracking] 玻璃柜？！ [wails like a ship's horn, 没开过 highest] 那柜子打我记事起就没开过！ | -
 m_xii3_briefing0 | 吊车 | [announces the state of things, loud] 灯塔躺咱们门上了！ [wounded, softer] 好声好气劝了，就是不起来。 [thumps each word, 吊车 hardest] 得来台吊车！ | -

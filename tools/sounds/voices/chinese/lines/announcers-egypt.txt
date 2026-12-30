@@ -23,7 +23,7 @@ a_egypt_base_attacked0 | 回家 | [loud, hard, running up] 基地都冒烟啦！
 a_egypt_hq_danger0 | 家 | [torn out, high] 指挥中心要塌啦！ [faster, pulling hard, level] 快来救！ [the peak, all weight on 家] 那是咱们的家呀！ | -
 a_egypt_building_lost0 | 塌 | [startled, drops quickly on 塌] 楼塌啦！ [checks them, voice wobbling] 人都出来了吧？ [relief, warm and quick, ends high] 吃了没？ | -
 a_egypt_command_lost0 | 都在吗 | [voice breaks once, goes on] 指挥中心没了！ [searching, up on the first 都在吗] 人呢？都在吗？ [tiny, afraid of the answer] ……都在吗？ | -
-a_egypt_unit_lost0 | 丢 | [short pain, voice catches on 丢] 丢了一个！ [scolds, because she loves, firm] 剩下的都当心着点，听见没有！ | -
+a_egypt_unit_lost0 | 少 | [short pain, voice catches on 少] 少了一个！ [scolds, because she loves, firm] 你们都给我当心点，听见没有！ | -
 a_egypt_ship_lost0 | 灯 | [hushed, slides down a step] 咱家一条船沉了。 [warm hum, long on 灯] 给她留盏灯吧。 | -
 a_egypt_air_lost0 | 招手 | [startled, drops at once] 飞机掉下来了！ [baffled, thinner to the end, on 招手] 我刚还冲它招手呢…… | -
 a_egypt_air_raid0 | 飞机 | [out of the window, 飞机 highest and widest] 他们的飞机来啦！ [beside herself, tumbling] 我晾的衣裳！ [short, breaks off low] 快抬头！ | -

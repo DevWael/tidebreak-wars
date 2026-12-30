@@ -9,7 +9,7 @@ v_pilot_move2 | 到了 | [snappy start, 到了 left floating] 您就当我到了
 v_pilot_move3 | 风 | [long exhale, leans on 风] 这段路，让风开。 | -
 v_pilot_move4 | 不堵车 | [slow and lazy, letting you guess] 天上就一点好， [chuckles low, tosses down 不堵车] 不堵车。 | -
 v_pilot_attack0 | 走 | [thin, all smile gone] 看见了。 [tighter, 走 tipped forward] 走。 | 瞧见了，这就去。
-v_pilot_attack1 | 正中间 | [steady aim, soft landing on 正中间] 正中间，绝不偏。 | 就停在正中间。
+v_pilot_attack1 | 红心 | [steady aim, lands softly on 红心] 正中红心， [half a smile, tossed off] 瞧着。 | 就停在正中间。
 v_pilot_attack2 | 下来 | [smile gone, one line tightening up to 下来] 底下的，我下来了！ | 劳驾让让，来了啊！
 v_pilot_attack3 | 抬头 | [close to the mask, teasing on 抬头] 千万别抬头。 | 帽子，扶好喽。
 v_pilot_attack4 | 免了 | [counts cool, on two steps] 一，二。 [cuts in early, leaps up on 免了] 三就免了。 | 一，二。咱走着。

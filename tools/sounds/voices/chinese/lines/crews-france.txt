@@ -1,5 +1,5 @@
 v_france_select0 | 记得 | [one cool drop] 哦。 [silken reproach, 记得 lifted, end falls] 您还记得我。 | -
-v_france_select1 | 快 | [light as foam] 心情不错。 [snipped off, 快 short and sharp] 请快点。 | -
+v_france_select1 | 心情 | [light as foam, floats on 心情] 趁我心情好， [snipped off, short] 快说。 | -
 v_france_select2 | 请 | [obliging, trailing] 行…… [little correcting lift on 请, then down] 下次说请。 | -
 v_france_select3 | 假装 | [candid, 假装 lightly lifted, the rest tossed away] 我刚才假装没听见。 | -
 v_france_move0 | 起身 | [mild sigh, slides down on 起身] 好吧，我起身了。 | -

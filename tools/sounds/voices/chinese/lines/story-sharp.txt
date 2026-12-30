@@ -1,6 +1,6 @@
 # The twelve sharp battles: one line each, before a small and difficult task
 m_bait_briefing0 | 从来 | [even, placed one by one] 六辆卡车停在沙滩上。 [low private smile, lightly leaning on 从来] 那帮劫匪，从来不看潮汐表。 | -
-m_mortars_briefing0 | 四分钟 | [over the noise, clipped, 四分钟 stands out] 请守住要塞，四分钟。 [lower, strictly correct] 他们的迫击炮非常准。 [regrets his fairness, short low sigh] 很遗憾。 | 请守住要塞，四分钟。他们打得非常准。很遗憾。
+m_mortars_briefing0 | 四分钟 | [over the noise, clipped, 四分钟 stands out] 要塞，请守住四分钟。 [lower, strictly correct] 他们的迫击炮非常准。 [regrets his fairness, short low sigh] 很遗憾。 | 要塞，请守住四分钟。他们打得非常准。很遗憾。
 m_reef_briefing0 | 海 | [courteous, one even easy line] 他们五艘护卫舰，我们两条旧船，平底的。 [slower, 海 opened gently] 请您看看海。 | -
 m_bridge_briefing0 | 多美 | [adds it up, cool] 十三辆坦克，一座桥。… [already sorry, 多美 slow and warm] 多美的桥啊，指挥官。 | 十三辆车，一座桥。多美的桥啊，指挥官。
 m_wood_briefing0 | 耐心 | [whisper at full gallop] 六辆卡车要从这片林子过。你们是树。 [held back by force, 耐心 long and trembling] 特别有耐心的树。 | -

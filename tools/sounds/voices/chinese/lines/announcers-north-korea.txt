@@ -16,7 +16,7 @@ a_north-korea_ice_broken0 | 一辆车 | [flat voice, small crack] 冰面破了�
 a_north-korea_vent_taken0 | 签字 | [clerk's tone, clear weight] 热泉归我方所有。 [pushes the paper, polite tilt on 签字] 请您签字。 | -
 a_north-korea_vent_taken1 | 笑 | [announcement, chin high] 又得热泉一处。 [confession, one note too high on 笑] 我笑了一下。 [hurries back into the form] 特此通报。 | -
 a_north-korea_vent_lost0 | 收据 | [tidy, disappointed drop] 热泉丢失。 [truly hurt, thin voice, on 收据] 他们没开收据。 | -
-a_north-korea_vent_lost1 | 三遍 | [puzzled, slides upwards] 热泉少了一处。 [each number counted, slower on 三遍] 我数了三遍。 | -
+a_north-korea_vent_lost1 | 三遍 | [puzzled, held high, neat end] 热泉少了一处。 [each beat counted, slower on 三遍] 我数了三遍。 | -
 a_north-korea_vent_threat0 | 证件 | [stiff and high, sharp] 热泉有闲杂人员！ [outrage climbs over the collar, on 证件] 没有证件！ [short, quickly pulled down] 出去！ | -
 a_north-korea_attacked0 | 笔直 | [clipped, up and bright] 报告！我部遭袭！ [breath wobbles, pulled straight on 笔直] 我站得笔直！ | 报告！我部遇险！我站得笔直！
 a_north-korea_base_attacked0 | 桌子 | [rings loud like a gong] 基地遭袭！ [muffled, high, bravely complete, on 桌子] 报告，我在桌子底下！ | 基地遇险！报告，我在桌子底下！

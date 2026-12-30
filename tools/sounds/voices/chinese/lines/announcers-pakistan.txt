@@ -1,7 +1,7 @@
 a_pakistan_welcome0 | 我 | [soft arch, a small bow] 晚上好。 [two lighter arches, smile on 我] 雷达醒着，我也醒着。 | -
 a_pakistan_winning0 | 赢 | [blossoms upward, highest on 赢] 眼看就要赢了！ [quicker, courtesy tripping over itself] 求您了，千万别停！ | -
 a_pakistan_losing0 | 快一点 | [thin and high, no bow] 他们快赢了！ [quick apology, lands sharp on 快一点] 恕我失礼，请您快一点！ | -
-a_pakistan_flood_soon0 | 高处 | [short bright arch, climbing] 涨潮了！ [the peak, bright and hurried on 高处] 请各位上高处！ [a shade lower, clear and even] 只有十秒！ | -
+a_pakistan_flood_soon0 | 高处 | [bright, sudden, already hurrying] 要涨潮了！ [the peak, wide and clear on 高处] 请各位去高处！ [a shade lower, even] 只剩十秒！ | -
 a_pakistan_ebb_soon0 | 深水区 | [from the top, stepping down] 退潮了！ [calls the ships, lowest on 深水区] 请船都去深水区！ [short arch, quick] 只有十秒！ | -
 a_pakistan_flood0 | 腾出来 | [round, hardly any weight] 潮水涨上来了。 [one long level line, soft on 腾出来] 航道给您腾出来了。 | -
 a_pakistan_ebb0 | 您先请 | [settles low, light and quick] 潮水退下去了。 [opens a door, lifts on 您先请] 车可以过了，您先请。 | -
@@ -32,7 +32,7 @@ a_pakistan_bridge_down0 | 找条路 | [clean fall on the last] 桥塌了。 [bus
 a_pakistan_capturing0 | 站住 | [indignant, climbing] 他们进了我们的楼！ [higher, as if in a queue] 哎，请问…… [all manners gone, hard on 站住] 站住！ | - | moment=Red points walk up the stairs of your house, and in seconds it is theirs. You begin with a polite question, and it turns into a command.
 a_pakistan_captured0 | 钥匙 | [bright surprise, neatly placed] 他们的楼归您了。 [presents it, small lift on 钥匙] 钥匙，请收好。 | -
 a_pakistan_hacked0 | 全黑 | [startled, clipped syllables] 有人黑了一座楼！ [lower, slightly lost, lands on 全黑] 我这屏幕也全黑了！ | -
-a_pakistan_ready0 | 好了 | [one small arch, up on 好了] 打扰一下，您的楼好了。 | -
+a_pakistan_ready0 | 好了 | [one small arch, settles brightly on 好了] 打扰一下，您的楼好了。 | -
 a_pakistan_special_ready0 | 王牌 | [voice opens, 王牌 blossoms upward] 王牌到了！ [delighted, light and skipping] 您快来看，快来看呀！ | -
 a_pakistan_no_money0 | 不好意思 | [lowered voice, behind her hand] 钱用完了。 [blushing, stretches 不好意思 in the middle] 哎呀，真不好意思。 | -
 a_pakistan_low_power0 | 电厂 | [steady, more serious than usual] 电快不够了。 [polite and quick, firm on 电厂] 能给座电厂吗？ [tiny bow, lower] 劳驾了。 | -
