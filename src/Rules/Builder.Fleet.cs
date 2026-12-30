@@ -111,8 +111,6 @@ public sealed partial class Builder
             (int target, int danger) = Quarry(ready, size);
             if (target >= 0) danger = InCover(danger, target, ready);
             bool enough = !GuardsWithGifts && SailsAlone(size, danger) || size >= 4 && size * 10 >= danger * (_level >= BotLevel.Hard ? 13 : 11) || size >= 3 && tick - _waitsSince > OutAtSea && size * 10 >= danger * 8 || away.Length > 0 && size >= 2 && all * 10 >= danger * 13;
-            // A voyage of many minutes is nothing for one ship after the other.
-            if (enough && !Drifts && target >= 0 && Far(_world.CellOf(ready[0]), target) > FarOut * FarOut && size < Squadron && tick - _waitsSince < OutAtSea) enough = false;
             if (target >= 0 && enough && !WaitsForHighWater(ready, target))
             {
                 foreach (int i in ready) if (StationFor(i, target) >= 0) _role[i] = Post.Sailor;
@@ -167,14 +165,13 @@ public sealed partial class Builder
         }
     }
 
-    private const int Squadron = 10;                // the strength of three or four ships
     private const int Settling = 40 * Second;       // whoever was called back first gets to deep water
     private const long FarOut = 500_000;            // mm
 
     /// <summary>The sea leaves the place where a ship is within the next moments. One that has gone aground waits there for the water.</summary>
     private bool IsLate(int i) => _world.TypeOf(i).Settles == 0 && !Afloat(i, _world.Tick + 40 * Second);
 
-    /// <summary>For the match tool only: a computer whose ships set out one by one and are sent back and forth while the sea falls, as before.</summary>
+    /// <summary>For the match tool only: a computer whose ships are sent back and forth while the sea falls, as before.</summary>
     internal static Func<Match, byte, bool>? Adrift;
     private bool Drifts => Adrift?.Invoke(_match, _player) == true;
 
