@@ -25,6 +25,8 @@ public enum Wit
     Room = 512,
     /// <summary>A group goes side by side and not in single file.</summary>
     Abreast = 1024,
+    /// <summary>It helps a building from further away: a base is wider than the reach of a gun, and an army stands at one side of it.</summary>
+    HelpsFar = 2048,
     All = ~0,
 }
 
