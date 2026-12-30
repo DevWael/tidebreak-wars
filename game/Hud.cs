@@ -81,6 +81,7 @@ public sealed partial class Hud : Control
     public override void _Process(double delta)
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Panels);
+        using Spent.Panel longest = Spent.OfPanel(this);
         Clock += delta;
         Vector2 mouse = GetViewport().GetMousePosition();
         if (Battle.HudHidden != _wasHidden) (_wasHidden, _stirred) = (Battle.HudHidden, 3);
@@ -164,6 +165,7 @@ public abstract partial class HudPart(Hud hud) : Control
     public override void _Process(double delta)
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Panels);
+        using Spent.Panel longest = Spent.OfPanel(this);
         bool points = Covers(hud.Mouse), moves = (points || _pointed) && (hud.MouseMoves || points != _pointed);
         if (Rests > 0 && Clock < _next && !hud.Stirs && !moves && !Language.Watches) return; // the test of the languages reads what is painted
         _pointed = points;
@@ -181,6 +183,7 @@ public abstract partial class HudPart(Hud hud) : Control
     public override void _Draw()
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Panels);
+        using Spent.Panel longest = Spent.OfPanel(this);
         if (Battle.IsQueuedForDeletion()) return; // the next match may have other teams already
         Look.Fresh(); // a tile of a page in Arabic may have been the last
         _areas.Clear();
