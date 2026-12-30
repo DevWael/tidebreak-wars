@@ -2,7 +2,7 @@
   "id": "xii5", "campaign": "xii", "number": 5,
   "title": "After You",
   "map": "Sunken Harbour",
-  "minutes": 15, "sea": "Normal", "seaFrom": 350, "hour": "Dusk", "seed": 75,
+  "minutes": 12, "sea": "Normal", "seaFrom": 428, "hour": "Dusk", "seed": 75,
   "briefing": [
     {"who": "anisa", "text": "The handles are in the cabinet. Touch anything else, and I'll know.", "mood": "she will know"},
     {"who": "iran", "text": "One of us at each handle, Commander. We shall have to cooperate. How dreadful.", "mood": "not annoyed at all"},
@@ -42,7 +42,7 @@
   ],
   "events": [
     {"id": "start", "do": [{"goal": "wait"}]},
-    {"id": "offices", "wait": 30, "do": [{"say": "simsim", "text": "Both Head Offices are here, for Station Twelve. Neither of them wants sugar.", "mood": "has already asked them about sugar"}]},
+    {"id": "offices", "wait": 14, "do": [{"say": "simsim", "text": "Both Head Offices are here, for Station Twelve. Neither of them wants sugar.", "mood": "has already asked them about sugar"}]},
     {"id": "gone", "when": [{"after": "offices", "seconds": 5}, {"tide": "Ebb"}], "do": [{"done": "wait"}, {"goal": "bring"}, {"calm": 900}, {"order": "friends", "task": "Hold", "to": "door"}, {"look": "door", "seconds": 12}]},
     {"id": "race", "when": [{"after": "gone", "seconds": 15}], "every": [58, 48, 42, 38], "times": 14, "until": "opens", "do": [
       {"send": {"type": "riflemen", "player": 2, "count": [1, 2, 3, 4], "at": "west", "order": "Attack", "to": "square"}},
