@@ -91,7 +91,22 @@ Computers against each other, the same coasts, countries and powers before and a
 
 It is in `Match.Allies.cs` (`WatchBase`) and `Builder.Allies.cs` (`TurnToSave`), and it goes for the computer beside a person too. There is no new sign: his arrows and his ring are the ones of before.
 
-FALLS
+| Two against two, three coasts, the same matches with and without | Without | With |
+| --- | --- | --- |
+| Hard: a main building falls before minute 11, 96 matches | 29 | **15** |
+| Hard: the same before minute 10 | 22 | **10** |
+| Hard, 36 whole matches: the first one falls by minute 12 | 33 % | 19 % |
+| Medium, 72 whole matches: the first one falls by minute 12 | 37 % | **16 %** |
+| NATO : Soviet Union, both levels, 106 matches | 72 : 34 | 63 : 43 |
+| Length, both levels, 108 matches | 31.4 ± 0.9 | **34.5 ± 1.1** |
+
+**The price is three minutes.** Whoever is saved plays on, and the matches that were over soon after minute 11 are not there any more. Compared with 0.26 (33.0 ± 1.2 minutes, 72 matches) it is one minute and a half, which can be chance. To let the friend hear it sooner only until minute 12 was tried: just as long (34.4 ± 1.2), so it is not the late rescues, and that rule went out again.
+
+| Tried and left out | Why not |
+| --- | --- |
+| The friend sends more after them when the danger grows | 8 falls of 48 instead of 7 |
+| He comes with half of what would be needed | The same number of falls |
+| Only the larger distance | 15 falls of 48, the same as without it. The threshold does nearly all of the work: alone 8 of 48, where 14 fell before and 7 with everything |
 
 ## Decisions
 
@@ -115,7 +130,9 @@ FALLS
 
 - **How much shorter a match is.** Two minutes on Medium and six on Hard are one and two standard errors. That a decided match on Medium ends sooner, and that the fights begin at minute 7, is clear.
 - **Two against two is not better.** It is as long as before, and a decided one drags on for eight minutes as before. The winner knows it and goes, but such a match is mostly decided around minute 15 to 20, when the low ground is under water, and the second base has to wait for the next low water. That partners stop helping each other then was tried and brought nothing.
-- **NATO wins two of three matches of two against two,** before and after. That is for the balance of countries.
+- **NATO wins more matches of two against two** than the Soviet Union: 48 : 21 before and 49 : 20 with the new sea, 63 : 43 since friends come sooner. That is for the balance of countries.
+- **Two against two is three minutes longer** since friends come sooner: see above.
+- Whether a person hears the ring of his friend too often now. It still comes once in two minutes at most.
 - **Ukraine** won 23 of 31 with the new sea and 10 of 27 before, Iran 10 of 28. Few matches for each, but the balance of countries should be counted again with `seafrom=300`.
 - Whether a person of middling skill has more fun with it. No person has played it, and the hands above were slow.
 - Maps other than the three coasts, and more than four players, were only run, not compared.
