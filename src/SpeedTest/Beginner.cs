@@ -17,10 +17,10 @@ internal static class Beginner
 
     /// <param name="First">How many units he waits for before he attacks.</param>
     /// <param name="Handful">How many later ones he sends at once.</param>
-    private sealed record Style(string Name, int First, int Handful);
+    internal sealed record Style(string Name, int First, int Handful);
 
     /// <summary>What one match has shown.</summary>
-    private sealed class Tale
+    internal sealed class Tale
     {
         public string Name = "", Enemy = "", Coast = "";
         public double Won, Minutes, FirstAttack = -1, FirstThere = -1, LastThere = -1, OwnMoney;
@@ -130,7 +130,7 @@ internal static class Beginner
         return tale;
     }
 
-    private sealed class Pilot
+    internal sealed class Pilot
     {
         private readonly Match _match;
         private readonly World _world;

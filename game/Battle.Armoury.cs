@@ -14,7 +14,6 @@ public partial class Battle
     internal const uint OnlyGround = 1u << 17;
     internal void MarkGround() { foreach (MeshInstance3D part in _terrain.GetChildren().OfType<MeshInstance3D>()) part.Layers |= OnlyGround; }
     internal Effects Smoke => _effects;
-    internal double ClockNow => _clock;
 
     private GiantModels? _shownGiants;
 

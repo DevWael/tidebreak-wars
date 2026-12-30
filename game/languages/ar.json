@@ -2618,6 +2618,7 @@
    "other": "{0} وحدة لك في خطر!"
   },
   "None of yours in danger": "لا خطر على وحداتك",
+  "Your ally is in danger": "حليفك في خطر",
   "A strike is on its way": "ضربة في الطريق",
   "Giant wave. Go to high ground or to the side.": "موجة عملاقة. اصعد إلى الأرض العالية أو ابتعد جانبًا.",
   "Heavy rods. Leave the line.": "رماح فولاذية. ابتعد عن الخط.",
@@ -3434,6 +3435,7 @@
    "other": "{0} فريق، الكمبيوتر، {1}"
   },
   "Your goal": "هدفك",
+  "Beat this one: all give up": "اهزم هذا القائد يستسلم الجميع",
   "Hold out as long as you can": "اصمد قدر ما تستطيع",
   "Hold out against {0} waves": {
    "zero": "اصمد",
@@ -4410,6 +4412,16 @@
   "Start": "ابدأ",
   "Defend": "دفاع",
   "This battle counts as lost": "هذه المعركة تُحسب خسارة",
+  "This match ends": "ستنتهي هذه المباراة",
+  "Main building destroyed": "دُمّر المبنى الرئيسي",
+  "{0} buildings left": {
+   "zero": "لم يبقَ أي مبنى",
+   "one": "بقي مبنى واحد",
+   "two": "بقي مبنيان",
+   "few": "بقيت {0} مبانٍ",
+   "many": "بقي {0} مبنى",
+   "other": "بقي {0} مبنى"
+  },
   "This war ends": "ستنتهي هذه الحرب",
   "The last battle": "المعركة الأخيرة",
   "At your side": "إلى جانبك",
@@ -4430,7 +4442,7 @@
  },
  "game/MatchScreens.cs": {
   "To the map": "إلى الخريطة",
-  "Destroy the base of {0}": "دمّر قاعدة {0}"
+  "Destroy the base of {0}: then all give up": "دمّر قاعدة {0} فيستسلم الجميع"
  },
  "data/conquest/lines.csv": {
   "Nice coast, Commander. I will take it from here.": "ساحلك جميل. سيبه عليا، أنا هاخد بالي منه.",
@@ -4500,6 +4512,16 @@
   "Move over, I drive on your side now!": "وسّعلي شوية، أنا بسوق معاك النهارده!",
   "All winters come at once. Dress warmly.": "كل الشتا جاي مرة واحدة. البس تقيل.",
   "I sit down now. Good war. Good night.": "أنا هقعد بقى. كانت حرب حلوة. تصبح على خير.",
+  "Next time I fly on your wing.": "المرة الجاية أنا طايرة جنبك.",
+  "The guns sleep. I go back to my piano.": "المدافع نامت. وأنا راجعة للبيانو بتاعي.",
+  "I leave my wrench here. Something always breaks.": "سايبلك مفتاحي هنا. أكيد حاجة هتعطل.",
+  "The kettle is on. The door is open.": "البرّاد على النار، والباب مفتوح.",
+  "A race tomorrow? Without guns this time!": "نتسابق بكرة؟ من غير مدافع المرة دي!",
+  "Now I go fishing. Bring bread.": "أنا رايح أصطاد سمك. هات معاك عيش.",
+  "Set up the board. We play again.": "رصّ القطع. نلعب دور تاني.",
+  "My mother cooks for everyone. Come hungry!": "أمي طابخة للكل! تعالى وإنت جعان!",
+  "Leave one light on for my boats.": "سيب نور واحد منوّر لمراكبي.",
+  "My birds build nests in your guns now.": "طيوري بقت بتعشّش في مدافعك.",
   "You walk, I walk. They can dance.": "إنت تمشي وأنا أمشي. وهم يرقصوا.",
   "Every piece is on the board. So is the last move.": "كل القطع على الرقعة. والحركة الأخيرة كمان.",
   "I counted everything. I did not count you.": "حسبت كل حاجة. إلا إنت.",
@@ -5350,6 +5372,7 @@
   "Swims fast, and nobody sees her in deep water": "تسبح بسرعة، ولا يراها أحد في الماء العميق",
   "A spy in your base": "جاسوس في قاعدتك",
   "Watched! Go away": "مراقَب! ابتعد",
-  "Goes to rob": "ذاهب للسرقة"
+  "Goes to rob": "ذاهب للسرقة",
+  "If you leave, this battle waits on the map": "إن غادرت بقيت هذه المعركة تنتظرك على الخريطة"
  }
 }

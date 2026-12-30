@@ -42,6 +42,31 @@ Half was the aim. More was to be had only with changes that one can see or that 
 | Speech and short sounds | Packed as far as a measure of the ear allows | [download-sound.md](download-sound.md) |
 | Maps, .NET, models, fonts | The same numbers, packed better; what nobody asks for stays out | [download-parts.md](download-parts.md) |
 
+## The ten largest things (0.27)
+
+Mac for Apple processors, 750 MB. Intel has 754, Windows 758, Linux 752. Since 0.21 the film of the first screen brought 72 MB, the Arabic speech 14, new scenery 21. Only the last two columns are about what could be done, and none of it was done.
+
+| | What | MB | It would save | What it costs |
+| --- | --- | ---: | --- | --- |
+| 1 | Pictures of the units | 128 | about 60 with half the points for the detail of all | One sees it from near. Tried and left out |
+| 2 | **Film of the first screen** | 86 | **about 26 with 2560 x 1440, about 48 with 1920 x 1080** | Less sharp on a large screen. Worked out from four of its 42 seconds |
+| 3 | Pictures of the scenery | 84 | as 1 | as 1 |
+| 4 | Pictures of the buildings | 76 | as 1 | as 1 |
+| 5 | Speech in Spanish, Portuguese, Turkish, Chinese | 66 | 66 as a download of its own | The player has to fetch his language |
+| 6 | Maps | 43 | nothing without loss | |
+| 7 | Models and plants | 36 | nothing without loss | |
+| 8 | Music and Arabic speech | 32 each | 3 for the music | Bars that have to join |
+| 9 | Engine | 28 | an engine built without what the game does not need, not tried | A build of our own for each system |
+| 10 | Short sounds, .NET, code of the game | 19, 17, 16 | little | |
+
+**The film is the first thing to ask about.** It is one file, it is only seen in the menu, and `QUALITY` in `tools/home_film.sh` or a smaller `scale` makes it again.
+
+### Two packages for the Mac
+
+One for each kind of processor: `TidebreakWars-VERSION-mac-apple.zip` (M1 and newer) and `-mac-intel.zip`. Both processors in one, as until 0.26, would be about 815 MB: the engine, .NET and the code would be in it twice, 60 to 65 MB.
+
+**The trap.** For Apple processors alone Godot takes the pictures in another form (ASTC). The first try had 907 MB, because `src/Pictures` packs only BPTC. Every Mac had BPTC until now, so `game/addons/tight` puts that form into this package too. All 1158 pictures were loaded out of the finished package, all in that form. A real Mac has not started it yet.
+
 ## Loading and memory
 
 The finished Linux packages, without a window, Salt Coast chosen at the moment of START, three times each in turn, the middle one:
@@ -108,17 +133,13 @@ The light is a copy of what the game does and not the game itself, and there was
 
 ## Left for the owner
 
-Nothing of this was deleted or changed.
+What nobody uses is gone since 0.27: [tidy.md](tidy.md).
 
 **In the package**
 
 | What | MB in a package | Why it is a question |
 | --- | ---: | --- |
-| `assets/scenery/pontoon` | about 2 | `Pontoons.cs` draws boxes; no code and no map names the model |
-| `ash-bank coral-bank desert-bank north-bank yard-bank` in `assets/scenery` | under 1 | No code and no map names them |
-| Sounds `surge` and `drown0` to `drown2` | 0.3 | [Nothing plays them](download-sound.md#sounds-that-nothing-plays) |
-| Two processors in one Mac app | 120 | Two Mac packages, one for Apple and one for Intel processors, would each be some 60 MB smaller. But a friend has to know which Mac it is. An estimate, not tried |
-| Speech in five other languages | 85 | It could come as an own download. Then a player has to fetch it |
+| Speech in five other languages | 98 | It could come as an own download. Then a player has to fetch it |
 
 **In the repository** (956 MB in `.git`; the history is not touched)
 
@@ -126,7 +147,6 @@ Nothing of this was deleted or changed.
 | --- | ---: | --- |
 | Files of today | 548 | |
 | Older versions of files, only in the history | 359 | Units 108, sounds 76, buildings 55, pictures in `design/shots` 31, armoury 19 |
-| Pictures in `design` and `docs` that no text names | 47 | 225 of 361. Some may be shown in pull requests on GitHub, which is why nothing was deleted |
 | New with this work: speech packed anew | about 100 | Once. The files from before stay in the history |
 
 **To listen to:** nobody has heard the new speech and the short sounds. [Which files are the worst](download-sound.md#what-an-ear-should-check).

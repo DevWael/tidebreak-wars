@@ -8,6 +8,26 @@ namespace TidebreakWars.Game;
 // --only=last-battle: a war for the coast that is decided: the map says so, everybody who is left stands in one match, lost it costs a region, won it is the end, and the star stays.
 public partial class SelfTest
 {
+    /// <summary>Whoever leads the enemies loses his main building: a large word, slow time, and what still stands.</summary>
+    private async Task CheckDownfall(Battle battle)
+    {
+        World world = battle.Match.World;
+        int leader = battle.Match.Setup.Leader, at = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == leader && world.TypeOf(i).Role == Role.Command);
+        battle.Paused = true;
+        await Frames(3);
+        world.Add(battle.Match.Own(leader, Role.Barracks), (byte)leader, world.CellOf(at) + 30); // something that keeps him alive
+        typeof(World).GetMethod("Destroy", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(world, [at, EventKind.Destroyed, -1]);
+        battle.Paused = false;
+        await Until(() => battle.Fell != null, 300);
+        DownfallMoment word = main.Hud!.Part<DownfallMoment>();
+        await Until(() => battle.Fell is { For: > 0.8 }, 300);
+        await Frames(1);
+        Shoot("last-downfall");
+        Check("the main building of whoever leads them falls: a large word says so, and that something is left", word.Said != "" && battle.Now.LeaderLeft >= 1 && battle.Match.Winner < 0 && GetViewport().GetVisibleRect().Encloses(word.Words), $"{word.Said}, {battle.Now.LeaderLeft} left, won by {battle.Match.Winner}");
+        await Until(() => battle.Fell == null, 900);
+        Check("the word goes again, and the match goes on", battle.Fell == null && battle.Match.Winner < 0);
+    }
+
     private async Task CheckLastBattle()
     {
         SampleRecord.Use();
@@ -94,6 +114,7 @@ public partial class SelfTest
         await Hit("Fight");
         GetViewport().Disable3D = false;
         battle = await Begun(battle);
+        await CheckDownfall(battle);
         await End(battle, 1);
         Shoot("last-won");
         Check("the page says that the coast is his", battle.Verdict == T("The coast is yours").Caps() && war.Over && Fits() && Inside(), battle.Verdict ?? "");
@@ -104,9 +125,14 @@ public partial class SelfTest
         await Frames(14);
         Shoot("last-farewell");
         for (int n = 0; n < 6 && !Has("New"); n++) { Coastal().Hurry(); await Frames(10); }
-        Check("the end has the face of everybody who was beaten, and of whoever stood beside him", Has("New") && war.Powers.Skip(1).Select(p => p.Country).Append(war.StoodBy).All(c => Find<Label>(main).Any(l => l.Text == T(TidebreakWars.Commanders.Commander.Of(c)!.Name))) && Fits() && Inside());
+        Check("the end has the face of everybody who was beaten, and of whoever stood beside him", Has("New") && war.Powers.Skip(1).Select(p => p.Country).Append(war.StoodBy).All(c => Reads(T(TidebreakWars.Commanders.Commander.Of(c)!.Name).Caps()) && Reads(T(Words.Of(c, Memory.After)))) && Fits() && Inside());
+        // The picture of the victory: here none was drawn, so a plain one stands for it.
+        using (var plain = Godot.Image.CreateEmpty(WarPicture.Wide, WarPicture.High, false, Godot.Image.Format.Rgb8)) { plain.Fill(Colors.SteelBlue); WarPicture.Keep(war.Seed, plain.SaveWebpToBuffer(true, 0.7f)); }
+        await Done(() => WarPicture.Of(war.Seed) != null);
+        Check("it belongs to this war and to no other", WarPicture.Of(war.Seed + 1) == null);
         await InTongues("last-end", async () => { main.ShowCoast(); await Frames(6); for (int n = 0; n < 6 && !Has("New"); n++) { Coastal().Hurry(); await Frames(8); } });
         Check("the war is written down once", Victories.All is [{ Country: "egypt", Level: BotLevel.Medium }]);
+        Check("the last page has the picture of the victory", Find<WarPhoto>(main).Any(p => p.IsVisibleInTree() && p.Size.Y >= 96) && Inside());
         Victories.Forget();
         await Hit("New");
         Check("the flag has a star when the next war begins", Victories.All.Count == 1 && Find<WonStar>(main).Count() == 1 && Has("Begin") && Fits() && Inside());

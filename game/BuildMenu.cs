@@ -290,7 +290,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (tool == Tool.Sell && Battle.AsksForLast) { DrawRect(box, new Color(Danger.Darkened(0.35f), 0.9f)); DrawRect(box, Danger, false, 2); }
         Icon(this, icon, box.Position + new Vector2(20, box.Size.Y / 2), 20, Ink);
         Plain(this, new Vector2(box.Position.X + 36, box.End.Y - 13), Keys.Of(act).Name, letters, Ink, font: Strong);
-        if (ShowsKeys) KeyName(this, act, box, new Vector2(box.End.X - 6, box.Position.Y + 16), box.Size.X - 14, KeyInk(box), HorizontalAlignment.Right, Kit.Small);
+        // A key with a long name would lie on the word. The card under the mouse names it.
+        if (ShowsKeys && (Keys.Short(act).Length == 1 || box.Position.X + 40 + Wide(Keys.Of(act).Name, letters, Strong) < box.End.X - 6 - Wide(Keys.Short(act), Kit.Small, Strong))) KeyName(this, act, box, new Vector2(box.End.X - 6, box.Position.Y + 16), box.Size.X - 14, KeyInk(box), HorizontalAlignment.Right, Kit.Small);
         Straight(this);
         Button(box, _ => Battle.TakeTool(tool), new Tip(Keys.Of(act).Name, "", act));
         _keys[act] = box;
@@ -348,7 +349,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (type.Strong != "") lines.Add((T("Strong against"), type.Strong, Good));
         if (type.Weak != "") lines.Add((T("Weak against"), type.Weak, Bad));
         if (SelectionPanel.CannotAttack(type) is { Length: > 0 } never) lines.Add((T("Cannot attack"), never, Quiet));
-        if (type.Damage > 0 && (type.Mover == Mover.Ship || type.OnWater) && Battle.Tides.Speed != SeaSpeed.LowWater) lines.Add((T("Range"), T($"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m, {Battle.Match.World.RangeAtHighWater(Battle.Player, type.Index) / 1000} m at high water"), Good));
+        if (type.Damage > 0 && World.IsAfloat(type) && Battle.Tides.Speed != SeaSpeed.LowWater) lines.Add((T("Range"), T($"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m, {Battle.Match.World.RangeAtHighWater(Battle.Player, type.Index) / 1000} m at high water"), Good));
         // Where the water never comes nobody drowns, and where it never goes no ship is left dry.
         if (type.Sea != "" && Battle.Tides.Speed != (type.Mover == Mover.Ship ? SeaSpeed.HighWater : SeaSpeed.LowWater))
         {

@@ -13,17 +13,21 @@ internal static class SeaPower
         public readonly long[] SunkBy = new long[6];        // what its ships lost, by the mover that hit them
         public readonly HashSet<int> Fired = [], Ships = [];
         public long Spent, SpentAtSea;
+        public int Shots, Sunk, Felled;                     // of its ships: volleys, ships that were sunk, buildings that they destroyed
         public int Yards, YardAt, YardLost;
         public readonly int[] YardsBy = new int[6];
         public long Idle, Afloat, Aground, SunkAground;                           // seconds of armed ships: doing nothing, and all
         public readonly Dictionary<string, (int Made, long Spent, long Harm)> Kinds = [];
     }
 
-    private sealed record Row(int Winner, int Without, int Ticks, byte[] Side, Tally[] Of); // no match: hundreds of them would fill the memory
+    private const int First = 9500; // just before the first high water of the slow sea
+
+    private sealed record Row(int Winner, int Without, int Ticks, byte[] Side, Tally[] Of, int Battle, int Early); // no match: hundreds of them would fill the memory
 
     public static int Show(string[] maps, SeaSpeed[] seas, int matches, BotLevel level, int minutes, ulong from, int threads, string teams, bool kinds, string? lift)
     {
         var watched = new ConcurrentDictionary<World, Tally[]>();
+        var battles = new ConcurrentDictionary<World, int>(); // when ships first hit ships
         World.Harmed = (world, by, victim, harm) =>
         {
             if (!watched.TryGetValue(world, out Tally[]? of)) return;
@@ -36,7 +40,10 @@ internal static class SeaPower
             if (hit.IsCore) tally.OnCores[kind] += worth;
             if (world.Kind[victim] == Mover.Ship) { of[world.Player[victim]].SunkBy[kind] += worth; if (world.Map.IsClosed(Mover.Ship, world.CellOf(victim), world.Tick)) of[world.Player[victim]].SunkAground += worth; }
             if (hit.Role == Role.Yard && world.Health[victim] <= harm) { of[world.Player[victim]].YardLost++; of[world.Player[victim]].YardsBy[kind]++; }
+            if (world.Kind[victim] == Mover.Ship && world.Health[victim] <= harm) of[world.Player[victim]].Sunk++;
             if (kind != (int)Mover.Ship) return;
+            if (hit.IsBuilding && world.Health[victim] <= harm) tally.Felled++;
+            if (world.Kind[victim] == Mover.Ship) battles.TryAdd(world, world.Tick);
             int phase = (int)world.Map.Clock.Phase(world.Tick);
             tally.SeaByPhase[phase] += worth;
             if (hit.IsBuilding) { tally.SeaOnBuildings[phase] += worth; tally.Fired.Add(world.IdOf(by)); }
@@ -88,6 +95,9 @@ internal static class SeaPower
             long sunk = all.Sum(t => t.SunkBy.Sum()), harm = all.Sum(t => t.SeaByPhase.Sum());
             Console.WriteLine($"{map,-18}{sea,-10}{over.Length + "/" + of.Length,5}{of.Average(r => r.Ticks / 1200.0),5:F0} | {Part(all.Sum(t => t.SpentAtSea), all.Sum(t => t.Spent)),7:F0}{all.Sum(t => t.Harm[(int)Mover.Ship]) / 100.0 / Math.Max(1, all.Sum(t => t.SpentAtSea)) * 100,7:F0}%{Part(all.Sum(t => t.Harm[(int)Mover.Ship]), all.Sum(t => t.Harm.Sum())),7:F0}{Part(all.Sum(t => t.OnBuildings[(int)Mover.Ship]), all.Sum(t => t.OnBuildings.Sum())),11:F0}{all.Sum(t => t.Fired.Count) + "/" + all.Sum(t => t.Ships.Count),11}{byFleet + "/" + over.Length,10}{Part(all.Sum(t => t.Idle), all.Sum(t => t.Afloat)),7:F0} | {Part(yards.Length, all.Length),4:F0}%{(yards.Length > 0 ? yards[yards.Length / 2] / 1200.0 : 0),5:F0}{all.Sum(t => t.YardLost),5} | "
                 + $"{Part(all.Sum(t => t.SunkBy[(int)Mover.Land] + t.SunkBy[(int)Mover.Hover] + t.SunkBy[(int)Mover.Foot]), sunk),4:F0}{Part(all.Sum(t => t.SunkBy[(int)Mover.Air]), sunk),4:F0}{Part(all.Sum(t => t.SunkBy[(int)Mover.Ship]), sunk),4:F0}{Part(all.Sum(t => t.SunkBy[(int)Mover.Fixed]), sunk),4:F0} | {string.Join(" ", Enumerable.Range(0, 4).Select(f => $"{Part(all.Sum(t => t.SeaByPhase[f]), harm),3:F0}"))} | {more} of {sea2} | {Part(all.Sum(t => t.Aground), all.Sum(t => t.Afloat)):F0} {Part(all.Sum(t => t.SunkAground), sunk):F0}");
+            int[] fought = [.. of.Select(r => r.Battle == 0 ? int.MaxValue : r.Battle).Order()];
+            int half = fought[fought.Length / 2];
+            Console.WriteLine($"{"",28}for each match: {all.Sum(t => t.Ships.Count) / (double)of.Length:F1} armed ships, {all.Sum(t => t.Shots) / (double)of.Length:F0} volleys of ships, {all.Sum(t => t.Sunk) / (double)of.Length:F1} ships sunk ({of.Average(r => r.Early):F1} before {First / 1200.0:F1} min, in {of.Count(r => r.Early > 0)} matches), {all.Sum(t => t.Felled) / (double)of.Length:F1} buildings felled by ships. First battle at sea: {(half == int.MaxValue ? "none in half of them" : $"{half / 1200.0:F1} min")}, none in {of.Count(r => r.Battle == 0)}");
         }
 
         static int MoreShips(Row r)
@@ -111,16 +121,21 @@ internal static class SeaPower
                 Country one = own[(int)((seed / 2 + (ulong)at) % (ulong)own.Length)];
                 return p with { Country = one.Id, Bonus = one.Bonus };
             }
-            var match = new Match(plain with { Sea = sea, Players = [.. plain.Players.Select(Dressed)] });
+            var match = new Match(plain with { Sea = sea, SeaFrom = UsualMatch.BeginsAt(sea, plain.Map), Players = [.. plain.Players.Select(Dressed)] });
             World world = match.World;
             world.Unlifted = lift switch { "none" => ~0, "half" or "all" => Half(seed), _ => 0 };
             var of = new Tally[match.Players.Length];
             for (int p = 0; p < of.Length; p++) of[p] = new();
             watched[world] = of;
+            world.KeepEvents = true;
             var known = new HashSet<int>();
+            int early = 0;
             while (match.Winner < 0 && world.Tick < minutes * 1200)
             {
                 match.Step();
+                foreach (Event happened in world.Events) if (happened.Kind is EventKind.Shot or EventKind.Miss && happened.Unit >= 0 && world.Kind[happened.Unit] == Mover.Ship) of[world.Player[happened.Unit]].Shots++;
+                world.Events.Clear();
+                if (world.Tick == First) early = of.Sum(t => t.Sunk);
                 if (world.Tick % 20 != 0) continue;
                 for (int i = 0; i < world.Count; i++)
                 {
@@ -142,7 +157,8 @@ internal static class SeaPower
                 }
             }
             watched.TryRemove(world, out _);
-            return new Row(match.Winner, lift is "half" or "tide" or "fleet" or "all" ? Half(seed) : world.Unlifted, world.Tick, [.. match.Setup.Players.Select(p => (byte)p.Side)], of);
+            battles.TryRemove(world, out int battle);
+            return new Row(match.Winner, lift is "half" or "tide" or "fleet" or "all" ? Half(seed) : world.Unlifted, world.Tick, [.. match.Setup.Players.Select(p => (byte)p.Side)], of, battle, early);
         }
     }
 }

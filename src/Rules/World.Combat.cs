@@ -254,14 +254,6 @@ public sealed partial class World
         else Launch(i, gun, -1, Map.CentreX(cell), Map.CentreY(cell));
     }
 
-    /// <summary>Whether a place is on a building or this near to its walls.</summary>
-    private bool AtWalls(int building, int cell, long distance)
-    {
-        UnitType type = TypeOf(building);
-        long dx = Math.Max(0, Math.Abs(X[building] - Map.CentreX(cell)) - type.Wide * Map.CellSize / 2), dy = Math.Max(0, Math.Abs(Y[building] - Map.CentreY(cell)) - type.Deep * Map.CellSize / 2);
-        return dx * dx + dy * dy < distance * distance;
-    }
-
     /// <summary>The player of a unit that shot, also when it has fallen since; -1 when nobody knows any more.</summary>
     private int OwnerOf(int id) => id <= FromMine ? FromMine - id : id >= 0 && (id & 0xFFFF) is var slot && slot < Count && Generation[slot] == id >> 16 ? Player[slot] : -1;
 

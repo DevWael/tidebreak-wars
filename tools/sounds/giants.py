@@ -11,7 +11,7 @@ def t(sec): return np.arange(int(sec * R)) / R
 def cut(x, f, kind='lp', order=4): return sosfilt(butter(order, f, kind, fs=R, output='sos'), x)
 def rec(name, slower=1.0, sec=None):
     """One of the game's sounds, slower and so much deeper."""
-    x, r = sf.read(f'{GAME}/{name}.wav', always_2d=True); x = x.mean(1); x = resample(x, int(len(x) * R / r * slower)); x /= np.abs(x).max() + 1e-9
+    x, r = sf.read(next(f for f in (f'{GAME}/{name}.wav', f'{GAME}/../../tools/sounds/unused/{name}.wav') if os.path.exists(f)), always_2d=True); x = x.mean(1); x = resample(x, int(len(x) * R / r * slower)); x /= np.abs(x).max() + 1e-9
     return x if sec is None else x[:int(sec * R)]
 def put(all_, x, at=0.0, gain=1.0):
     n = int(at * R); m = min(len(x), len(all_) - n)

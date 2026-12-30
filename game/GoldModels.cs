@@ -59,7 +59,6 @@ public partial class GoldModels : Node3D
     }
 
     public Vector3 PlaceOf(int field) => _fields[field].Place;
-    public float RadiusOf(int field) => _fields[field].Radius;
     /// <summary>Whether anything of a field is drawn.</summary>
     public bool IsDrawn(int field) => _hidden[field] < _fields[field].Lumps;
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Everything that has to pass before a branch goes into main: the build, the documents, the rules, all parts of the self-test,
 # the sound of a large battle, and the graphics budget. Do not build or take pictures meanwhile.
-#   tools/test_all.sh [FOLDER]      FOLDER keeps the full reports and the pictures of the self-test. AT_ONCE=3 runs less side by side
+#   tools/test_all.sh [FOLDER] [--pictures]      FOLDER keeps the full reports, and the pictures of the parts that failed; --pictures keeps all, 4 GB. AT_ONCE=3 runs less side by side
 here=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d)}
 mkdir -p "$out"
@@ -16,6 +16,6 @@ dotnet build "$here/game/TidebreakWars.csproj" --no-incremental -p:Optimize=true
 timeout 900 "${GODOT:?set GODOT to the path of the Godot program}" --headless --path "$here/game" --import > "$out/import.txt" 2>&1; say $? import
 python3 "$here/tools/check.py" > "$out/check.txt" 2>&1; say $? documents
 # The rules, each part of the self-test, the sound of a large battle and the graphics budget, side by side.
-"$here/tools/parts.py" "$out" || exit 1
+"$here/tools/parts.py" "$out" $2 || exit 1
 [ $failed = 0 ] || { echo "NOT READY: reports in $out"; exit 1; }
 echo "ALL PASS"

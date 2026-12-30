@@ -449,4 +449,12 @@ public class WildTests(Xunit.Abstractions.ITestOutputHelper output)
         foreach (Upheaval one in match.Wild.All) Assert.All(map.Starts, s => Assert.True(one.FromDanger(s.Land[0], s.Land[1]) > 90_000));
         for (int n = 0; n < Second; n++) match.Step();
     }
+
+    /// <summary>One match in some hundred could not begin: after the last upheaval the dice were asked for a number below 0, which none is.</summary>
+    [Fact]
+    public void Every_seed_gives_a_land_that_begins()
+    {
+        Map map = Map.GetReady("Storm Coast", SeaSpeed.Slow);
+        for (ulong seed = 0; seed < 400; seed++) Assert.NotEmpty(new WildClock(map, seed, [0, 1], [2, 3]).All);
+    }
 }

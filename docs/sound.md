@@ -46,7 +46,7 @@ A volley is heard shot by shot when it leaves, as it is where it lands.
 
 **A unit that is lost makes no sound of its own,** since December 27, 2026: the owner found them too many. The shot that hits it is heard, the picture shows it, and the narrator tells of losses now and then. Buildings and bridges still go with a bang.
 
-**What the voice says makes no sound of its own,** since the same day: one event, one channel ([wording.md](wording.md)). `Battle.Hear(line, sound)` plays the sound only when the announcer does not say it. `Play` and `PlayAt` take a `rest`: for so many seconds after itself a sound is not played again. The beep for an attack outside of the picture has 20 s, a promotion 10 s, new units 5 s. `surge`, the wave after the siren, is kept, and nothing plays it now.
+**What the voice says makes no sound of its own,** since the same day: one event, one channel ([wording.md](wording.md)). `Battle.Hear(line, sound)` plays the sound only when the announcer does not say it. `Play` and `PlayAt` take a `rest`: for so many seconds after itself a sound is not played again. The beep for an attack outside of the picture has 20 s, a promotion 10 s, new units 5 s.
 
 ## Weather
 
