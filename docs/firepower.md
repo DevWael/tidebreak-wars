@@ -17,6 +17,7 @@ What every weapon looks like from the barrel to where it lands. All of it is onl
 - **Great is great:** from a blast of 7 m on there are a front of light, a ring of dust, clods and streaks of earth. Great guns and very strong hits shake the view a little, within the setting "Camera shake".
 - **Many small hits stay calm:** small dots and pops, and nothing that stays. From the usual height the lines of rifles and machine guns are wider and longer, so one sees who shoots at whom in a battle of 60 against 60.
 - **Fire or force:** what burns runs wide and low over the ground, what only bursts throws a short fire and then a spout of earth and black smoke.
+- **A ship against a building** (`Effects.Broadside.cs`): fire back out of the wall, bricks, a place that burns on, black smoke for three seconds, and a thicker shell with a line of air behind it. See [sea-power.md](sea-power.md).
 - **Upgraded vehicles** have a ring of light in the colour of the upgrade at the barrel, a line that stays a moment, and a second flash where they hit.
 
 ## All weapons

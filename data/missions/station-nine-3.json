@@ -21,7 +21,7 @@
     "post": [935, 852, 26], "square": [945, 850, 70], "north-gate": [985, 780, 20], "south-gate": [990, 915, 20],
     "far-north": [830, 620, 25], "far-south": [860, 1080, 25], "far-east": [1100, 740, 20],
     "south-sea": [470, 1180, 35], "mines-1a": [650, 1100, 5], "mines-1b": [650, 1190, 5], "mines-2a": [700, 935, 5], "mines-2b": [840, 960, 5],
-    "boats": [790, 1010, 25], "lead": [800, 700, 25], "dock": [822, 872, 26]
+    "boats": [770, 1060, 25], "lead": [770, 650, 25], "dock": [822, 872, 26]
   },
   "units": [
     {"type": "gold-runner", "player": 0, "count": 4, "at": "yard", "tag": "post-truck", "name": "Post Truck"},

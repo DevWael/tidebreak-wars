@@ -18,6 +18,24 @@ Played by hand on Wadden Sea against Easy: five ships at the end of high water. 
 
 From a real match between two computers on Hard (Wadden Sea, slow sea, seed 33, 27:50): eleven shells and missiles of France are in the air, some from further away than the same guns reach without the high water. Nobody is ashore in it.
 
+![A building that ships hit: fire out of the wall, pieces that fly, black smoke](../design/shots/sea-power-hits.jpg)
+
+**What a ship hits ashore burns.** Fire comes back out of the wall, bricks fly, and black smoke stands over the place for some seconds. Shells of ships are thicker than those of tanks and leave a line in the air.
+
+## The moment in the usual match
+
+The usual match begins at high water (docs/middle-game.md): low ground is open from minute 6 to 11, and the next high water comes at minute 14. There the fleets are ready. Two computers on Hard, slow sea:
+
+| Coasts | Armed ships for each player at minute 14 | Matches in which ships fight or shell a base during that high water |
+| --- | --- | --- |
+| Large (Storm Coast, Salt Coast, Northern Fjords, Coral Isles), 32 matches | 7.3 | 31 of 32 |
+| Small (Wadden Sea, Strait of Malacca, White Sea), 42 matches, 31 of them that long | 0.3 | 7 of 31 |
+| Small, with an early yard for every third commander, 42 matches, 30 that long | 0.8 | 11 of 30 |
+
+- **Every third commander on a small coast builds his yard right after the tech building.** Ships reach a base there only at high water, so before nearly nobody came. It makes no commander weaker: that side won 54 of 111.
+- **The yard costs what it did.** For 1,200 and in 20 seconds, tried alone, there were no more ships at minute 14 (0.9) and no more fights (6 of 30).
+- On the small coasts this is still only one match in three.
+
 ## What we found
 
 Two computers on Hard, one against one, at most 45 minutes.
