@@ -193,6 +193,7 @@ if (mode == "duels") return Duels(Number(1, 4000), [.. args.Skip(2).Where(a => a
 if (mode == "minds") return Minds.Show(Number(1, 50), Number(2, 30), [.. map.Split(',')], args.FirstOrDefault(a => a.StartsWith("kind="))?[5..].Split(',') ?? Minds.Kinds,
     WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), WitsOf("old", Wit.None), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? "3"), args.Contains("tanks"));
 if (mode == "short") return Short.Show(args);
+if (mode == "arrive" && args.Contains("obey")) return Arrive.Obey(int.Parse(args.FirstOrDefault(a => a.StartsWith("units="))?[6..] ?? "12"), [.. map.Split(',')], args);
 if (mode == "arrive") return Arrive.Show(Number(1, 25), Number(2, 120), [.. map.Split(',')], sea, WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), WitsOf("old", Wit.All), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? "4"), args);
 if (mode == "home") return Minds.Home(map, Number(1, 6), args.Length > 2 ? Enum.Parse<BotLevel>(args[2], true) : BotLevel.Easy, WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), Number(3, 6), args.Contains("story"));
 if (mode == "beginner") return Beginner.Show(Number(1, 64), args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel against) ? against : BotLevel.Easy, named, sea, args);
