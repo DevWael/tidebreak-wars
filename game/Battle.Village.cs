@@ -40,7 +40,8 @@ public partial class Battle
     private bool DrawDressed(int i, Vector3 place, Basis turn, float delta)
     {
         if (Now.Village is not { Clothes: { Length: > 0 } clothes } village) return false;
-        int at = Array.FindIndex(clothes, c => c.Slot == i);
+        int at = clothes.Length - 1; // by hand: a function that remembers the unit would be made anew for each one
+        while (at >= 0 && clothes[at].Slot != i) at--;
         if (at < 0) return false;
         if (!_dressed.TryGetValue(clothes[at].Id, out MeshInstance3D? body))
             AddChild(_dressed[clothes[at].Id] = body = new MeshInstance3D { Mesh = UnitModels.LoadLevels($"res://assets/scenery/{clothes[at].Model}.glb")[1], MaterialOverride = Scenery.Paint(clothes[at].Model) });
