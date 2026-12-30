@@ -50,6 +50,8 @@ internal sealed partial class Monkey(Main main, int seed) : Node
                 else if (Time.GetTicksMsec() - stands > 90_000) { Say("FAIL it loads for 90 seconds"); break; } // no text
                 if (main.Loads) { OS.DelayMsec(5); if (_idle++ % 60 != 0) continue; } // the pictures fly by, and the work beside them does not
                 _done++;
+                // Without a graphics card a picture takes a second, so only one in fifteen is drawn. It needs --fixed-fps.
+                if (DisplayServer.GetName() != "headless") RenderingServer.RenderLoopEnabled = _done % 15 == 0; // no text
                 Act();
             }
             await GoHome();
