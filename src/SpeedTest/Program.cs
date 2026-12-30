@@ -535,7 +535,7 @@ int Countries(int count, BotLevel level)
     Catalogue? types = Option("units") == null && Option("guns") == null ? null
         : new Catalogue(Option("units") is { } units ? File.ReadAllText(units) : Catalogue.BuiltIn("units.csv"), Catalogue.BuiltIn("damage.csv"), Option("guns") is { } guns ? File.ReadAllText(guns) : null);
     MassWeapons weapons = Enum.Parse<MassWeapons>(Option("weapons") ?? "None", true);
-    Console.WriteLine(Usual.Say(Map.WaddenSea) + $"; mass weapons {weapons}");
+    Console.WriteLine(Usual.Say(Map.WaddenSea, level) + $"; mass weapons {weapons}");
     Country[] tested = [.. all.Where(c => only?.Contains(c.Id) != false)];
     var won = new double[tested.Length, count];
     var minutes = new double[tested.Length, count];

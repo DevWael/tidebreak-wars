@@ -115,6 +115,27 @@ public class MiddleTests
         Assert.Equal(there, match.IsCollapsing(1));
     }
 
+    /// <summary>Two persons against two computers with the usual sea of the game: the setup goes to a file and back, and the tape plays to the same end.</summary>
+    [Fact]
+    public void A_match_with_a_friend_that_began_at_high_water_is_the_same_as_a_replay()
+    {
+        MatchSetup four = MatchSetup.Teams(7, "Storm Coast", "2v2", BotLevel.Hard);
+        var match = new Match(four with { Sea = SeaSpeed.Slow, SeaFrom = 300, Landmarks = true, Boons = true, Giants = true, Wild = true, Players = [.. four.Players.Select((p, n) => n < 2 ? p with { Computer = null } : p)] });
+        Assert.Equal(TidePhase.Flood, match.World.Map.Clock.Phase(0));
+        for (int second = 0; second < 7 * 60; second++)
+        {
+            // Both persons send what they have to the middle now and then.
+            if (second % 60 == 20) foreach (byte p in (byte[])[0, 1]) match.Give(new Command(p, OrderKind.AttackMove, match.World.Map.Cells / 2 + match.World.Map.Width / 2, -1, [.. Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == p && !match.World.TypeOf(i).IsBuilding).Select(match.World.IdOf)]));
+            Run(match, Tide.TicksPerSecond);
+        }
+        (SaveTrouble trouble, _, Tape? tape) = ReplayFile.Open(ReplayFile.Pack(ReplayHead.Of(match, 0, ReplayResult.Won) with { Match = "four", Played = new DateTime(2026, 12, 30), Build = ReplayFile.Build }, Tape.Of(match, new Chronicle())), ReplayFile.Build);
+        Assert.Equal(SaveTrouble.None, trouble);
+        Assert.Equal(300, tape!.Setup.SeaFrom);
+        (MatchState state, Projector projector) = Projector.Begin(tape);
+        while (state.Match.World.Tick < tape.Ticks) { projector.Step(state.Match); state.Match.World.Events.Clear(); }
+        Assert.Equal(tape.Last, state.Match.Fingerprint());
+    }
+
     [Fact]
     public void A_match_saved_in_the_middle_of_it_goes_on_as_the_other()
     {
