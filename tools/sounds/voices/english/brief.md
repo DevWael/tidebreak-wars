@@ -182,7 +182,7 @@ Which program is best changes every month, so **read the maker's page of today f
 | 3 | Make these first and judge them as if you hated us: @@FIRST@@ | None of them is a reading, nobody was refused |
 | 4 | Everything, person by person: `check.py show PERSON FIRST_LINE`. **3 takes for each line, 5 for feeling 4, 8 for feeling 5.** Change the direction, the stability or the speed between them, not only the seed. `check.py takes FOLDER PERSON`, choose, finish, `progress.csv`, part 0 | `check.py todo FOLDER` shows nothing |
 | 5 | After each person `check.py alive FOLDER PERSON`. Make again what is FLAT, and the lines it names when a person has one height only | At most 5 of 100 stay flat, named in `notes.txt` |
-| 6 | Write down with speech recognition what each file says (`heard.csv`: file, text), `check.py heard FOLDER`. Listen again to every difference | Only other spellings are left |
+| 6 | Write down with speech recognition what each file says (`heard.csv`: file, text), `check.py heard FOLDER`. Listen again to every difference. Numbers written as digits are no fault | Only other spellings are left. `pack` wants a row for every file |
 | 7 | `check.py check FOLDER`, repair, write `notes.txt`, `check.py pack FOLDER` (a minute or two for everything) | The zip is there |
 
 **Where things are.** FOLDER is one working folder of your choice, for example `work`:

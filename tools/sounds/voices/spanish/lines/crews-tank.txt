@@ -1,0 +1,21 @@
+v_tank_select0 | dormido | [hoarse burst, climbs guiltily to dormido] ¡No estaba dormido! | -
+v_tank_select1 | café | [chest voice, almost purring] El motor ya calentó. [drops low, long last vowel on café] El café, no. | -
+v_tank_select2 | toca | [calls upwards, long on toca] ¿Quién toca? | -
+v_tank_select3 | espalda | [long groan sliding down] Ay, [pressed out, sinks into espalda] mi espalda. | -
+v_tank_select4 | ahora | [breathes out, leans heavily on ahora] ¿Y ahora qué? | -
+v_tank_move0 | reina | [soft and gravelly, coaxes up on reina] Vamos, mi reina. | -
+v_tank_move1 | pies | [barks, hits pies hardest] ¡Ojo con esos pies! | -
+v_tank_move2 | prisa | [settles comfortably low, stretches prisa] No hay prisa. | -
+v_tank_move3 | voy | [first one high and nagged] Ya voy, [second one mumbled lower] ya voy. | -
+v_tank_move4 | cuestas | [grunts as if lifting, wide on cuestas] Con la casa a cuestas. | -
+v_tank_attack0 | sí | [one punch upwards, voice breaks through on sí] ¡Ahora sí! [tumbles after it, brighter] ¡A trabajar! | ¡Arriba! ¡Ya es hora!
+v_tank_attack1 | puerta | [swings up, lands hard on puerta] ¡Tóquenles la puerta! | ¡Toquen el timbre!
+v_tank_attack2 | desperté | [starts deep, leaps up at the end of desperté] ¡Ya desperté! | ¡Buenos días a todos!
+v_tank_attack3 | Eso | [chuckles, leans long and happy on Eso] ¡Eso, mi reina! | ¡Así me gusta!
+v_tank_attack4 | esto | [over the noise, leans hard on esto] ¡Para esto me levanto yo! | ¡Qué bonito día, oiga!
+v_tank_ability0 | aprendan | [unhurried, dark, weight on aprendan] Miren y aprendan. | Ahora miren esto.
+v_tank_ability1 | todo | [roars, everything wide open on todo] ¡Con todo, mi reina! | ¡Arriba, mi reina!
+v_tank_ability2 | manual | [sly, half under his breath] Eso no viene [taps along, pleased, lands on manual] en el manual. | En el libro no sale.
+v_tank_retreat0 | atrás | [mocking, high on atrás] Que para atrás, [grumbled low into his collar] dice. | Que a la casa, dice.
+v_tank_retreat1 | Cuál | [short startled bark] ¡Reversa! [scolds, gallops off from a high Cuál] ¿Cuál es la reversa? | ¡Atrás! ¿Y cuál es atrás?
+v_tank_retreat2 | estacioné | [whines upwards, sags offended on estacioné] ¡Si apenas me estacioné! | ¡Si apenas me senté!

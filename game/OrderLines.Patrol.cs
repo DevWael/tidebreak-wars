@@ -122,12 +122,11 @@ public sealed partial class OrderLines
                 float length = ahead.Length();
                 if (length < 0.01f) continue;
                 ahead /= length;
-                for (; next < length; next += gap)
+                foreach (float along in OnPicture(GetViewportRect().Grow(40), lane[n - 1], ahead, length, gap, ref next))
                 {
-                    Vector2 at = lane[n - 1] + ahead * next, side = ahead.Orthogonal() * 4.5f;
+                    Vector2 at = lane[n - 1] + ahead * along, side = ahead.Orthogonal() * 4.5f;
                     DrawColoredPolygon([at - ahead * 5 + side, at + ahead * 6, at - ahead * 5 - side], new Color(colour.Lightened(0.35f), strength));
                 }
-                next -= length;
             }
         }
     }
@@ -175,7 +174,8 @@ public sealed partial class OrderLines
         const float dash = 13, gap = 22;
         float length = from.DistanceTo(to);
         Vector2 way = (to - from) / Math.Max(0.01f, length);
-        for (float at = (float)(Clock * 30 % gap) - gap; at < length; at += gap)
+        float next = (float)(Clock * 30 % gap) - gap;
+        foreach (float at in OnPicture(GetViewportRect().Grow(40), from, way, length, gap, ref next))
         {
             Vector2 a = from + way * Math.Max(0, at), b = from + way * Math.Clamp(at + dash, 0, length);
             if (a.DistanceTo(b) < 1) continue;
