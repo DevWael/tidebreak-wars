@@ -131,6 +131,26 @@ public partial class SelfTest
         Check("the card of a picture goes when it is clicked", card && main.Hud.TipShown == null && battle.Base.Jobs.Any(), $"{card} {main.Hud.TipShown != null}");
         battle.SkipTo(2 * 60 * Tide.TicksPerSecond);
         World world = battle.Match.World;
+
+        // ---- A card keeps its place when others come ----
+
+        await Frames(2);
+        BuildMenu menu = main.Hud.Part<BuildMenu>();
+        int[] early = battle.Offered(battle.OpenTab);
+        Dictionary<int, Rect2> places = new(menu.Pictures);
+        int root = world.CellOf(Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == 0 && world.TypeOf(i).Role == Role.Command));
+        foreach (int type in battle.Base.Offers(Tab.Structures).Where(t => world.Types[t] is { Upgrade: null, OnVent: false } && !early.Contains(t) || world.Types[t].Role == Role.Power)) world.Add(type, 0, root);
+        battle.SkipTo(battle.Now.Tick + 20);
+        await Frames(3);
+        int[] late = battle.Offered(battle.OpenTab);
+        Check("new cards stand behind those that were there", late.Length > early.Length && late[..early.Length].SequenceEqual(early) && early.All(t => menu.Pictures[t].Position == places[t].Position), $"{string.Join(" ", early)} > {string.Join(" ", late)}");
+        BattleMemory kept = TidebreakWars.Saves.Things.Read<BattleMemory>(TidebreakWars.Saves.Things.Write(battle.Remember()));
+        Check("and a save knows their order", late.All(kept.Came.Contains) && late.OrderBy(kept.Came.IndexOf).SequenceEqual(late), string.Join(" ", kept.Came));
+        Settings.Set(Habit.Hints, false);
+        await Frames(3);
+        Check("also when the hints end and everything is there", battle.Offered(battle.OpenTab) is var full && full[..late.Length].SequenceEqual(late) && full.Length == battle.Base.Offers(battle.OpenTab).Length, string.Join(" ", battle.Offered(battle.OpenTab)));
+        Settings.Set(Habit.Hints, true);
+
         Check("one light vehicle of the enemy has come to him", battle.Match.Log.Count(l => l.Tick is < 2600 && l.Tick % 200 is >= 100 and < 104 && l.Command is { Kind: OrderKind.Move, Player: 1, Units.Length: 1 }) >= 3, $"{battle.Match.Log.Count}");
         Vector3 enemy = battle.GroundOf(battle.EnemyHome);
         Check("the enemy base is no secret of the map", battle.Match.Setup.MapKnown && enemy.IsFinite() && world.Count > 0);

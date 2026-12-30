@@ -140,7 +140,7 @@ public partial class Battle
         return new BattleMemory
         {
             Focus = _focus, ZoomTo = _zoomTo, Zoom = _zoom, WantedZoom = _wantedZoom, Yaw = _yaw, Bookmarks = _bookmarks,
-            Selected = Selected, Groups = _groups, Subgroup = Subgroup, OpenTab = OpenTab,
+            Selected = Selected, Groups = _groups, Subgroup = Subgroup, OpenTab = OpenTab, Came = _came,
             Book = Book.Kept, Orders = Waits(_orders), Planned = Waits(_planned), Planning = Planning, LetGo = _letGo, Steered = _steered,
             OrdersGiven = OrdersGiven, LastOrder = _lastOrder, LongestWait = LongestWait,
             SpeedStep = SpeedStep, AtOnce = _atOnce, Follows = _follows, Greeted = _greeted, Clock = _clock, Time = _time,
@@ -162,6 +162,7 @@ public partial class Battle
         Selected.UnionWith(memory.Selected);
         memory.Groups.CopyTo(_groups, 0);
         (Subgroup, OpenTab) = (memory.Subgroup, memory.OpenTab);
+        _came.AddRange(memory.Came);
         Wait(_orders, memory.Orders);
         Wait(_planned, memory.Planned);
         (Planning, _letGo, _steered) = (memory.Planning && memory.Planned.Length > 0, memory.LetGo, memory.Steered); // an empty plan would only swallow the first orders
