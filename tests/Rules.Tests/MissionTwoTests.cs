@@ -214,7 +214,7 @@ public class MissionTwoTests
     [Theory]
     [InlineData("\"friend\": 1", "\"friend\": 3")]
     [InlineData("\"of\": \"nine4\"", "\"of\": \"nine44\"")]
-    [InlineData("\"without\": [\"both\"]", "\"without\": [\"bth\"]")]
+    [InlineData("\"id\": \"nine4two\"", "\"without\": [\"bth\"], \"id\": \"nine4two\"")]
     [InlineData("\"goal\": \"guns\"", "\"goal\": \"gns\"")]
     [InlineData("\"for\": 1", "\"for\": 2")]
     [InlineData("\"holds\": \"flak\"", "\"holds\": \"flk\"")]

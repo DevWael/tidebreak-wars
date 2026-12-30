@@ -55,7 +55,7 @@
 
     {"id": "high", "when": [{"after": "there"}, {"tide": "Flood"}], "do": [{"done": "come"}, {"done": "off"}, {"say": "usa", "text": "High water! Now they come with boats. They have a form for everything.", "mood": "dry, already loading"}]},
     {"id": "short", "when": [{"after": "high", "seconds": 1}], "do": [{"skip": 70}]},
-    {"id": "dry", "when": [{"after": "low"}, {"tide": "Ebb"}], "do": [{"skip": 70}]},
+    {"id": "dry", "when": [{"after": "low"}, {"tide": "Ebb"}], "do": [{"skip": 40}]},
     {"id": "go-on", "when": [{"after": "high", "seconds": 6}], "do": [{"goal": "go", "for": 0}, 
       {"send": {"type": "grenadiers", "player": 0, "count": [2, 2, 2, 3], "at": "yard"}}]},
     {"id": "ships-late", "when": [{"after": "high", "seconds": 6}, {"not": "wings"}, {"not": "low"}], "do": [{"goal": "ships", "for": 1}]},
