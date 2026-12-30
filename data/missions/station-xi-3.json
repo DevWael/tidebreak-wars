@@ -46,7 +46,7 @@
   "events": [
     {"id": "start", "do": [{"goal": "first"}, {"calm": 3600}]},
     {"id": "stand", "wait": 5, "do": [{"say": "ten", "text": "Stand at the lamp, and it burns. Eleven comes when it burns!", "mood": "explains it like a card trick"}]},
-    {"id": "office", "when": [{"after": "start", "seconds": [70, 60, 50, 45]}, {"alive": "theirs", "most": 9}], "every": [75, 65, 55, 54], "times": 12, "until": "reads", "do": [
+    {"id": "office", "when": [{"after": "start", "seconds": [45, 30, 27, 25]}, {"alive": "theirs", "most": 9}], "every": [75, 65, 55, 54], "times": 12, "until": "reads", "do": [
       {"send": {"type": "halberd", "player": 3, "count": [1, 1, 1, 2], "at": "north", "order": "Hunt"}},
       {"send": {"type": "riflemen", "player": 3, "count": [1, 1, 2, 2], "at": "north", "order": "Hunt"}}]},
     {"id": "again", "when": [{"after": "office", "seconds": 5}], "do": [{"say": "egypt", "text": "The Returns Office. At this hour! Such diligence.", "mood": "honestly moved, and loading"}]},
