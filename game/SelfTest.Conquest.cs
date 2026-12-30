@@ -114,8 +114,13 @@ public partial class SelfTest
         Battle battle = await Begun();
         MatchSetup setup = battle.Match.Setup;
         Check("it is the match of the region", setup.War == war.Mark && setup.Map == war.GroundOf(goal) && setup.Players[0].Aids!.SequenceEqual(war.AidsOf(0, goal)) && setup.Players[0].Country == "germany" && war.Fight?.Region == goal);
+        await Frames(6);
+        GiftSigns gifts = main.Hud!.Part<GiftSigns>();
+        Shoot("conquest-gifts");
+        Check("over what his regions gave stands which region it was", gifts.Said.Count > 0 && gifts.Said.All(g => setup.Players[0].Aids!.Contains(g.Key) && Coast.Regions.Any(r => r.Aid == g.Key && war.Posts[r.Number].Owner == War.Player && g.Value.Contains(r.Name))), string.Join(" | ", gifts.Said.Values));
         battle.SkipTo(100 * Tide.TicksPerSecond);
         await Frames(10);
+        Check("and only in the first seconds", gifts.Said.Count == 0);
         await Tap(Key.Escape);
         await Frames(3);
         await Leave();
