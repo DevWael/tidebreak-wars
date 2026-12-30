@@ -72,8 +72,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         int[] same = [.. Battle.Selected.Where(i => now.Type[i] == type.Index).Order()];
         if (same.Length == 0) return;
         bool alone = same.Length == Battle.Selected.Count;
-        PaintPicture(card, type, alone && type.IsBuilding, alone && same.Length == 1 && !type.IsBuilding ? same[0] : -1);
-        bool works = type.IsBuilding && Battle.Base != null;
+        bool works = HasTitle(type);
+        PaintPicture(card, type, alone && works, alone && same.Length == 1 && !works ? same[0] : -1);
         float side = works && HasWork(type) ? WorkWide : 0;
         var middle = new Rect2(card.Position.X + Pad + PictureWide + Between, card.Position.Y + Pad, card.Size.X - PictureWide - Pad * 2 - Between - (side > 0 ? side + Between : 0), High - Pad * 2);
         var right = new Rect2(card.End.X - Pad - side, middle.Position.Y, side, middle.Size.Y);
@@ -110,9 +110,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 
     private void PaintTitle(Snapshot now, Rect2 box, UnitType type, int[] same)
     {
-        if (Battle.Selected.Count > 1 && !(type.IsBuilding && same.Length == Battle.Selected.Count)) return; // the tiles say it
+        if (Battle.Selected.Count > 1 && !(HasTitle(type) && same.Length == Battle.Selected.Count)) return; // the tiles say it
         string title = Big(type, same[0]) + (same.Length > 1 ? $"  ×{same.Length}" : "");
-        if (type.IsBuilding) { Plain(this, box.Position + new Vector2(0, 21), title, Kit.Title, Ink, font: Title); return; }
+        if (HasTitle(type)) { Plain(this, box.Position + new Vector2(0, 21), title, Kit.Title, Ink, font: Title); return; }
         // What most of them are doing.
         (Does does, string text, bool tide) = same.Select(i => (DoesNow(now, i), Doing(now, i), now.WaitsForTide[i])).GroupBy(d => d).MaxBy(g => g.Count())!.Key;
         // The number of its health goes up to there. A long name of a friend gets smaller, or is left out.
@@ -120,6 +120,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         (text, int size) = does == Does.Escorts ? Fit(room, Kit.Small, text, T("Escorting")) : (text, Shrunk(text, Kit.Small, room, Strong));
         if (does != Does.Nothing) Plain(this, box.Position + new Vector2(box.Size.X, 15), text, size, tide ? Sea : does == Does.Found ? Bad : Soft, HorizontalAlignment.Right, Strong);
     }
+
+    /// <summary>A building of a base has its name beside the picture. A gun that somebody holds in a battle without bases has the card of a unit: its name is on the picture, and its health stands where the title would be.</summary>
+    private bool HasTitle(UnitType type) => type.IsBuilding && Battle.Base != null;
 
     private const float HealthWide = 170;
 
@@ -272,7 +275,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         }
         if (type.Hacks > 0) { facts.Add((T("Hacks up to"), T($"{type.Hacks / 1000} m"))); facts.Add((T("One hit"), T("Cuts the link"))); }
         facts.AddRange(TalentsOf(type, now.CrossRest[unit], now, unit).Concat(TalentsOfFlyer(type)));
-        facts.Add((T("Speed"), T($"{Battle.Match.World.SpeedOf(now.Player[unit], type.Index) * Tide.TicksPerSecond / 1000f:0.#} m/s")));
+        if (Battle.Match.World.SpeedOf(now.Player[unit], type.Index) > 0) facts.Add((T("Speed"), T($"{Battle.Match.World.SpeedOf(now.Player[unit], type.Index) * Tide.TicksPerSecond / 1000f:0.#} m/s")));
         if (type.Damage == 0 && type.Hacks == 0 && !type.Helps) facts.Add((T("Sight"), T($"{Battle.Match.World.SightNow(now.Player[unit], type.Index) / 1000} m")));
         if (type.Dives == 0 && type.Sonar > 0) facts.Add((T("Hears submarines"), T($"Within {type.Sonar / 1000} m")));
         else if (type.Dives == 0 && !Battle.Tides.Still && AtSea(type, now.Upgrades[unit]) is { Length: > 0 } sea) facts.Add((T("Sea"), sea));
