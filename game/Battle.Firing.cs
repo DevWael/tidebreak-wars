@@ -41,7 +41,9 @@ public partial class Battle
         // Nothing in the air: it is there at once.
         if (found == 0) rounds[found++] = new Effects.Round(to, 0, Math.Max(0.05f, gun.FlightTicks((int)(from.DistanceTo(to) * 1000)) * (float)TickLength));
         _effects.Squad = Now.Kind[unit] == Mover.Foot && Now.Figures[unit] > 1; // the last man shoots alone
+        _effects.Naval = Now.Kind[unit] == Mover.Ship;
         _effects.Shot(gun, dress, from, to, rounds[..found]);
+        _effects.Naval = false;
         if (gun.Flight is Flight.Shell or Flight.Lob && Effects.Might(gun) >= 1.2f) Jolt(from, 1 + Effects.Might(gun) * 0.45f); // one feels a great gun, within the setting for it
     }
 
@@ -122,9 +124,18 @@ public partial class Battle
         Vector3 way = came is { } one ? (one.To - one.From).Normalized() : Vector3.Zero;
         Effects.Dress dress = came is { } other && _flying.TryGetValue((other.Gun, other.Start, other.From.X, other.From.Z), out Flying? flying) ? flying.Dress : DressOf(ArmyOf(gun));
         _effects.Land(gun, dress, on, spot, way);
+        if (on == Struck.Stone && slot >= 0 && way != Vector3.Zero && IsNaval(gun)) _effects.Broadside(gun, spot, way);
         if (wet) GoesOff(gun, slot, spot);
         Shakes(gun, slot, way);
         if (gun.Damage >= 400 && gun.Blast < 6000 && gun.Flight is Flight.Missile or Flight.Shell) Jolt(spot, 2.3f);
+    }
+
+    private bool[]? _naval; // of each weapon: a ship carries it
+
+    private bool IsNaval(Weapon gun)
+    {
+        if (_naval == null) { _naval = new bool[Match.World.Types.Weapons.Length]; foreach (UnitType type in Match.World.Types.All) if (type.Mover == Mover.Ship) foreach (Weapon one in type.Guns) _naval[one.Index] = true; }
+        return _naval[gun.Index];
     }
 
     private readonly Dictionary<int, string> _armies = []; // of each weapon: who has it

@@ -44,6 +44,29 @@ A number below 5% is only there for the balance and is not shown, neither here n
 
 So most countries have one number and not two or three. More needs new numbers together with the thread `balance`. Worth a try there: France 5% more reach, Pakistan 5% more from extractors, Iran 5% cheaper hovercraft, each with something taken away elsewhere.
 
+**Tried for 0.27 and put off to 0.28.** The rules know five more advantages (`Bonus` in `src/Rules/Country.cs`: `defences`, `defence_taken`, `light_price`, `infantry`, `drones`), the cards can say them in all languages, and no country has one yet. A set for all ten was counted in the usual match on Hard, old against new numbers on fresh seeds:
+
+- **Small maps, 60 matches for each country:** no fairer. The mean distance from 50% was 10.2 with the old numbers and 10.1 with the new ones. Only Pakistan came up, 40 to 50 (33 to 40 on other seeds), with defences for 10% less and buildings for 3% less.
+- **Big maps, 40 matches for each country, seeds 120000 to 120049:** no worse. The mean distance from 50% was 5.3 with the old numbers and 5.7 with the new ones, which is chance. Russia was the only one outside 40 to 60: 40 before, 36 with the set.
+- **Ukraine wins 72 to 87% on the small maps, and not by her bonus:** with none in speed or price she still won 80% of 30. Wind Rider, Wagon Fort and Steppe Raider carry her together, all without technology. Two of them dearer by a fifth, or one front instead of two for her computer: no effect. Without all three 60% of 10. That is for `units.csv`.
+- **Counts of before 21:00 UTC on December 30 say nothing about the usual match:** they had the normal sea or began at low water. The first line of `armies` must say "The usual match".
+- **40 matches for each country decide nothing.** China stood at 42% in one count and at 70% in another, with other seeds and another start.
+
+So the set gives each country a second advantage and leaves the balance as it is, on both kinds of maps. 0.28 can start from it:
+
+```
+usa,nato,aircraft=95 sight=108
+france,nato,reach=105
+germany,nato,field_repair=20 repair=125
+pakistan,nato,defences=90 buildings=97
+ukraine,nato,light_pace=108 sight=106 vents=103
+russia,soviet,heavy_damage=106 defence_taken=90 buildings=101
+china,soviet,factories=106 units=95 vents=98
+egypt,soviet,wading=1 legs=50 buildings=99
+north-korea,soviet,boat_pace=107 infantry=90 buildings=96
+iran,soviet,boat_price=92 drones=85 buildings=97
+```
+
 ## Nobody fights himself
 
 - **The usual match and survival:** the own country cannot be chosen for a computer, enemy or friend. Who takes the country of a computer gives it the one he leaves, so nothing has to be chosen again. An old choice that says otherwise counts as chance (`game/MatchChoice.Self.cs`).

@@ -37,7 +37,7 @@ def weapon_line(w, damage):
     text = f"{w['name']}: {w['damage']}{' x ' + w['volley'] if int(w['volley']) > 1 else ''} {w['damage_type']} every {int(w['reload_ms']) / 1000:g} s, {(w['least_m'] + ' to ') if int(w['least_m']) else ''}{w['range_m']} m"
     if int(w["blast_mm"]):
         text += f", {int(w['blast_mm']) / 1000:g} m blast"
-    return text + ". Damage a second: " + ", ".join(f"{v:.0f} to {names[k]}" for k, v in per_second.items())
+    return text + ". Damage a second: " + ", ".join(f"{v:.0f} to {names[k]}" for k, v in per_second.items()) + "".join(f"; to buildings only {t[6:]}%" for t in w["traits"].split() if t.startswith("razes="))
 
 
 def page():

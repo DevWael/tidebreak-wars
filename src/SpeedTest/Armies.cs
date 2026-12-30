@@ -65,20 +65,26 @@ internal static class Armies
         string? half = Said("half");
         List<(int Minute, string Country, int Vents, long Army, long Homes, long Money)>? trace = args.Contains("trace") ? [] : null;
         // course=FILE writes what each player has every five minutes: who is ahead in a match that does not end.
-        List<string>? course = Said("course") != null ? ["seed,minute,player,country,open,won,vents,income,army,homes,money"] : null;
+        // each=1 writes it every minute. kinds: what it has just then of all that moves or shoots.
+        List<string>? course = Said("course") != null ? ["seed,minute,player,country,open,won,vents,income,army,homes,money,kinds"] : null;
+        int each = int.Parse(Said("each") ?? "5");
+        // only=ukraine: only matches with this country, in the same order as without.
+        ulong[] seeds = [.. Enumerable.Range(0, int.MaxValue).Select(n => from + (ulong)n).Where(s => Said("only") is not { } one || Draw(s, sizes).Contains(one)).Take(matches)];
         // vents=FILE writes each extractor that fell: what hit it most, and what stood within 120 m of it on both sides.
         List<string>? falls = Said("vents") != null ? ["seed,second,player,country,how,age,by,share,own,ally,enemy,turrets"] : null;
         var hits = new System.Runtime.CompilerServices.ConditionalWeakTable<World, Dictionary<(int Victim, int Type), long>>();
         bool Without(Match match, byte player) => match.Setup.Players[player].Side % 2 == (int)(match.Setup.Seed / 2 % 2);
         if (half == "mines") Builder.WithoutMines = Without; else if (half == "walls") Builder.WithoutWalls = Without; else if (half == "houses") Builder.Homeless = Without; else if (half == "spies") Builder.WithoutSpies = (match, player) => Without(match, (byte)player);
         if (args.Contains("nospies")) Builder.WithoutSpies = (_, _) => true;
+        bool unlifted = args.Contains("nolift"); // without the sea rules of docs/sea-power.md
+        if (unlifted) Builder.Tideless = Builder.Adrift = Builder.Yardless = (_, _) => true;
         if (half is not (null or "mines" or "walls" or "houses" or "spies")) throw new ArgumentException($"half={half} is none of mines, walls, houses, spies");
         World.Harmed = (world, by, victim, harm) =>
         {
             if (tallies.TryGetValue(world, out Tally[,]? tally)) tally[world.Player[by], world.Type[by]].Destroyed += (long)world.TypeOf(victim).Cost * harm / (world.TypeOf(victim).Health * 100);
             if (world.TypeOf(victim).Role == Role.Extractor && hits.TryGetValue(world, out var hit)) hit[(victim, world.Type[by])] = hit.GetValueOrDefault((victim, world.Type[by])) + harm;
         };
-        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads") ?? "4") }, n => rows[n] = Play(from + (ulong)n));
+        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads") ?? "4") }, n => rows[n] = Play(seeds[n]));
         World.Harmed = null;
         if (Said("table") is { } table)
             File.WriteAllLines(table, rows.SelectMany(r => r).Select(r => $"{r.Seed},{r.Player},{r.Country},{(r.Won ? 1 : 0)},{(r.Open ? 1 : 0)},{r.Type},{r.Built},{r.Lost},{r.Spent},{r.LostWorth},{r.Destroyed}").Prepend("seed,player,country,won,open,type,built,lost,spent,lost_worth,destroyed"));
@@ -119,6 +125,7 @@ internal static class Armies
             MatchSetup setup = Usual.Of(MatchSetup.Teams(seed, map, teams, level));
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = names[n], Bonus = all.First(c => c.Id == names[n]).Bonus })] };
             var match = new Match(setup, types: types);
+            if (unlifted) match.World.Unlifted = ~0;
             World world = match.World;
             int players = match.Players.Length;
             var tally = new Tally[players, types.Count];
@@ -144,7 +151,7 @@ internal static class Armies
                     for (int i = 0; i < world.Count; i++)
                         if (world.Alive[i] && world.Born[i] > 0 && world.Born[i] >= world.Tick - 10 && world.Born[i] < world.Tick && !world.IsCopy(i)) tally[world.Player[i], world.Type[i]].Built++;
                 if (trace != null && world.Tick % (2 * 60 * Tide.TicksPerSecond) == 0) Look();
-                if (course != null && world.Tick % (5 * 60 * Tide.TicksPerSecond) == 0) for (int p = 0; p < players; p++) seen.Add((world.Tick / (60 * Tide.TicksPerSecond), p, Has(p)));
+                if (course != null && world.Tick % (each * 60 * Tide.TicksPerSecond) == 0) for (int p = 0; p < players; p++) seen.Add((world.Tick / (60 * Tide.TicksPerSecond), p, Has(p)));
                 if (world.Tick % 200 != 0) continue;
                 for (int i = 0; i < world.Count; i++)
                 {
@@ -185,7 +192,7 @@ internal static class Armies
             string Has(int p)
             {
                 (int vents, long army, long homes) = Count(p);
-                return $"{vents},{match.Players[p].Income},{army},{homes},{match.Players[p].Money}";
+                return $"{vents},{match.Players[p].Income},{army},{homes},{match.Players[p].Money},{string.Join(' ', Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == p && !world.IsCopy(i) && (world.TypeOf(i).Mover != Mover.Fixed || world.TypeOf(i).Damage > 0)).GroupBy(i => world.TypeOf(i).Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key}:{g.Count()}"))}";
             }
             (int Vents, long Army, long Homes) Count(int p)
             {

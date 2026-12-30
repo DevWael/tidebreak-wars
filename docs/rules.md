@@ -100,6 +100,7 @@ Three numbers that were the same for a long time and are not any more:
 | `flushes` | Woods, houses and digging in do not help against it |
 | `edge` | For whoever fights hand to hand: its reach counts from hull to hull |
 | `hunts=200` | Does this many percent to whatever dives |
+| `razes=70` | Does this many percent of its damage to buildings, turrets too |
 | `leaves=cold:13:18` | Leaves a field on the ground: 13 m around, for 18 seconds, whoever is in it gets the condition |
 
    `effects.csv` has the conditions: how long, how long nobody can get it again, whether it grows by steps (`steps`) and what it becomes then (`then`), what it leaves of the speed, what more damage it means, whether everything stops, what it takes from aircraft, and how it looks. `bonds.csv` says who makes a building near him stronger. New ways of flying: `lightning` and `flame` hit at once, a flame everybody on its way, and `lob` is a very high arc. Whoever is in no condition costs no time. A condition with a `speed` above 100 or a `reload` below 100 helps. `World.Defences.cs` and `World.Conditions.cs` have the rules, `ArsenalTests`, `WarriorTests` and `VehicleTests` the tests.
