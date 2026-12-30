@@ -107,11 +107,21 @@ public partial class Battle
         _aim.Show(power, [.. places.Select(p => new Vector3(p.X / 1000f, Snapshot.GroundAt(Match.World.Map, p.X, p.Y), p.Y / 1000f))], Now.Tick + power.Warning, WaterLevel, 0.9f, (float)_time * 0.5f);
     }
 
+    private int _toldStopped = -1; // the last strike of which was told that it was shot down
+
+    /// <summary>What to say when nothing of a strike arrives. Who sent it by the small map does not see it burst, and has waited minutes for it.</summary>
+    internal static string? StoppedText(StrikeState strike, int tick) =>
+        strike.Landed.Length > 0 || strike.Coming.Length > 0 ? null
+        : strike.Power.Health > 0 ? strike.Health <= 0 ? T("The bomber was shot down") : null
+        : strike.Stopped.Length > 0 && tick >= strike.Start + strike.Power.Warning + strike.Power.Lasts - 8 ? T("The missile was shot down") : null;
+
     /// <summary>Draws the strikes and passes their flash and their shaking on.</summary>
     private void DrawStrikes(float tick, float level, float delta)
     {
         Strikes.Draw(Now, tick, level, Camera, _focus, delta);
         DrawShock(delta);
+        foreach (StrikeState strike in Now.Strikes)
+            if (strike.Number > _toldStopped && StoppedText(strike, Now.Tick) is { } text) { _toldStopped = strike.Number; if (!Watching) Say(text); }
         float most = Settings.Has(Habit.BrightFlashes) ? 0.92f : 0.22f;
         foreach (Vector3 place in Strikes.Bangs) _sounds.PlayAt("blast", place);
         if (Strikes.Turned.FirstOrDefault(t => t.Value.Fired) is { Value.Fired: true } gun) _sounds.PlayAt("rail", Now.Place[gun.Key]);

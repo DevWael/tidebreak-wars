@@ -283,6 +283,8 @@ public partial class Battle
     {
         if (Placing < 0 && Tool == Tool.None && Aiming < 0)
         {
+            // Who ends the tool by a right-click, as in other games, although it ended by itself, does not send his army away.
+            if (button.ButtonIndex == MouseButton.Right && (button.Pressed ? _time - _toolEnded < 1 : _toLate)) { _toLate = button.Pressed; return true; }
             // While the mouse leads a beam, clicks do nothing else. The right one lets it go.
             if (!Steering) return false;
             if (button.Pressed && button.ButtonIndex == MouseButton.Right) _letGo = true;
@@ -307,9 +309,12 @@ public partial class Battle
         }
         int at = UnitAt(button.Position, team => team == Side), piece = WallUnder(button.Position);
         if (piece >= 0 && Now.WallAt(piece) is { } wall && wall.Player == Player) UseOnWall(Tool, piece); else if (at >= 0 && Now.Kind[at] == Mover.Fixed && Now.Player[at] == Player) Use(Tool, [at]); else _sounds.Play("deny");
-        if (!button.ShiftPressed) Tool = Tool.None;
+        if (!button.ShiftPressed) (Tool, _toolEnded) = (Tool.None, _time);
         return true;
     }
+
+    private double _toolEnded = -10;    // when a sale or a repair put its tool away
+    private bool _toLate;               // the right button that is down now was meant for it
 
     /// <summary>Esc first ends what the mouse is doing. Only then it opens the menu.</summary>
     private bool EndMode()
