@@ -18,7 +18,7 @@ a_russia_vent_taken1 | buenas | [in passing, needles clicking, low] Ya tenemos l
 a_russia_vent_lost0 | uñas | [sour, dry, voice closes] Ya no está la fumarola. [dry, draws out uñas] Qué uñas tan largas tienen. | -
 a_russia_vent_lost1 | té | [plain as weather, sinks low] Perdimos una fumarola. [lazy, a promise underneath, rests on té] Después del té vamos por ella. | -
 a_russia_vent_threat0 | fumarola | [low, suddenly sharp on fumarola] Alguien anda en la fumarola. [short shove of breath] Vaya. [bites it, lower] Rápido. | -
-a_russia_attacked0 | nuestros | [rough catch, leans hard on nuestros] Están lastimando a los nuestros. [steady hand, falling] Vaya con ellos. | -
+a_russia_attacked0 | nuestros | [rough catch, leans hard on nuestros] Están lastimando a los nuestros. [steady hand, falling] Vaya con ellos. | Los nuestros están en apuros. Vaya con ellos.
 a_russia_base_attacked0 | base | [drops the voice, weight on base] Le dieron a la base. [calls low, like at dusk] A casa, criatura. [hard end, no breath] Rápido. | -
 a_russia_hq_danger0 | mando | [strained, all weight on mando] El centro de mando, criatura. [squeezed under the weight] Se nos cae. [low, hard, no breath left] Venga. | -
 a_russia_building_lost0 | cayó | [sighs through it, sinks on cayó] Se cayó un edificio. [worn smooth, flat and low] He visto peores. | -

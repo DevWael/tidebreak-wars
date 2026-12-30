@@ -31,7 +31,7 @@ a_ukraine_submarine0 | submarino | [short hiss, then low, thrilled on submarino]
 a_ukraine_bridge_down0 | solda | [short, drops in the middle] Quebrou a ponte! [hunting around, bright rise on solda] Cadê minha máquina de solda? | -
 a_ukraine_capturing0 | roubando | [pure disbelief, skids up on roubando] Tão roubando nosso prédio! [lower, consonants popping] Bota pra correr! | -
 a_ukraine_captured0 | bacana | [out of breath, triumphant] Peguei o prédio! [admiring, a little lower, long on bacana] Lugar bacana! [flicked over her shoulder, light and quick] Moleza! | -
-a_ukraine_hacked0 | comigo | [electric jolt upwards] Hackearam a gente! [tumbles down in one breath, insulted] Parou um prédio! [grin back, quick and light on comigo] Deixa comigo! | -
+a_ukraine_hacked0 | comigo | [electric jolt upwards] Hackearam a gente! [tumbles down in one breath, insulted] Parou um prédio! [grin back, quick and light on comigo] Deixa comigo! | Desligaram a gente! Parou um prédio! Deixa comigo!
 a_ukraine_ready0 | segura | [chirps it, bright] Prédio pronto! [little throw, high] Segura! | -
 a_ukraine_special_ready0 | fez | [out of breath, fast] Unidade especial pronta! [voice squeaks with pride, highest on fez] A gente que fez! [low, proud] A gente! | -
 a_ukraine_no_money0 | parafuso | [rattles it, cheerful, rising] Cadê o dinheiro? [serious, tiny, rests on parafuso] Só achei um parafuso. | -

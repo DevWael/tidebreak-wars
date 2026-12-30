@@ -10,7 +10,7 @@ The game has Chinese voices already. They are clean, correct and dull: read, not
 
 ## SEA
 
-So two lines matter most: `flood_soon` (**涨潮** zhǎngcháo..., the sea comes back, vehicles up to **高处**, high ground) and `ebb_soon` (**退潮** tuìcháo..., the sea leaves, ships to **深水区**, deep water). The first begins with **涨潮** and mostly climbs, the second begins with **退潮** and falls. (The announcers of the USA and Russia go lower with every danger: with them only the first word tells.) By the first syllable one knows which: zhǎng and tuì must never be blurred. Both say **十秒**.
+So two lines matter most: `flood_soon` (**涨潮** zhǎngcháo..., the sea comes back, vehicles up to **高处**, high ground) and `ebb_soon` (**退潮** tuìcháo..., the sea leaves, ships to **深水区**, deep water). The first begins with **涨潮** and mostly climbs, the second begins with **退潮** and mostly falls. (The announcers of the USA and Russia go lower with every danger: with them only the first word tells.) By the first syllable one knows which: zhǎng and tuì must never be blurred. Both say **十秒**.
 
 ## GAMEWORDS
 

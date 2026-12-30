@@ -31,7 +31,7 @@ a_north-korea_submarine0 | pés | [low, perfect diction] Submarino inimigo. [qui
 a_north-korea_bridge_down0 | datilografada | [one beat, matter of form, low] Ponte fora de serviço. [typewriter rhythm, proud lift on datilografada] A nova rota já está datilografada. | -
 a_north-korea_capturing0 | mesa | [report at double speed, clipped] Estão tomando um prédio! [private tragedy, voice breaks upward on mesa] A minha mesa está lá dentro! | -
 a_north-korea_captured0 | todas | [ceremony, broad and slow] Prédio conquistado. [tries to sound modest, softer, trembling] As chaves estão comigo. [too high, bitten off] Todas! | -
-a_north-korea_hacked0 | apagada | [startled, voice jumps] Prédio hackeado! [mortified, rushes, trips on apagada] Eu saudei uma tela apagada! | -
+a_north-korea_hacked0 | apagada | [startled, voice jumps] Prédio hackeado! [mortified, rushes, trips on apagada] Eu saudei uma tela apagada! | Prédio desligado! Eu saudei uma tela apagada!
 a_north-korea_ready0 | inspeção | [white-glove neat, chin up on inspeção] Prédio pronto para inspeção. | -
 a_north-korea_special_ready0 | aplaudam | [curtain up, clear and even] Unidade especial pronta! [eager, faster, jumps on aplaudam] Aplaudam! [straight again, smile still audible] Oficialmente. | -
 a_north-korea_no_money0 | limpo | [admits it, stiff and small] Não há dinheiro. [holds formation, then rises proudly on limpo] O cofre está vazio, mas limpo. | -
@@ -45,7 +45,7 @@ a_north-korea_enemy_ready0 | mãos | [too controlled, no vibration, high] Arma i
 a_north-korea_strike0 | vermelho | [sharp, not yet full] Alerta! [the peak, hard on vermelho] Saiam do círculo vermelho! [lower, form forgotten] Corram! | -
 a_north-korea_strike_stopped0 | respirar | [holds the last of his air] Ataque inimigo detido. [lets the air go, floats on respirar] Está permitido respirar. | O perigo passou. Está permitido respirar.
 a_north-korea_power_ready0 | pesada | [proclaimed slowly, bright brass tone] Nossa arma está pronta. [brass fades, steps down] A chave é... [unprepared, very human on pesada] pesada. | Nossa máquina está pronta. A chave é... pesada.
-a_north-korea_choose_target0 | alvo | [parade voice, level, clear lift on alvo] Indique o alvo, Comandante. [form slips, quick and shy] Por favor. | - | speed=normal | loud=normal
+a_north-korea_choose_target0 | alvo | [parade voice, level, clear lift on alvo] Indique o alvo, Comandante. [form slips, quick and shy] Por favor. | Indique o lugar, Comandante. Por favor. | speed=normal | loud=normal
 a_north-korea_launched0 | formulário | [triumph over the loudspeaker] Arma lançada! [leafing, sinks step by step from formulário] Não há formulário para cancelar. | Lançamento efetuado! Não há formulário para cancelar.
 a_north-korea_our_strike_stopped0 | discurso | [dutiful, level, little breath behind it] Nosso ataque foi detido. [wistful, chin down, sinks softly on discurso] Eu tinha escrito um discurso. | Não deu certo. Eu tinha escrito um discurso.
 a_north-korea_victory0 | feliz | [trumpet tone, high and straight] Vitória! [laughs by mistake, highest on feliz] Eu estou feliz! [freezes, much lower] Quer dizer... [clipped again, still glowing] Oficialmente. | -

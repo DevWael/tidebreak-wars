@@ -31,7 +31,7 @@ a_ukraine_submarine0 | 潜艇 | [short hiss, then low, thrilled on 潜艇] 嘘�
 a_ukraine_bridge_down0 | 焊机 | [short, drops in the middle] 嘿，桥断了！ [hunting around, brighter, clear on 焊机] 谁看见我的焊机了？ | -
 a_ukraine_capturing0 | 偷 | [pure disbelief, high, stretches the first 偷] 他们偷咱们的楼！ [lower, almost laughing] 楼也偷！ [lower still, shouted off fast] 快来人！ | -
 a_ukraine_captured0 | 插座 | [out of breath, triumphant] 楼到手了！ [flicked over her shoulder, light] 小意思！ [breaks off, delighted, wide on 插座] 哇，这么多插座！ | -
-a_ukraine_hacked0 | 黑 | [electric jolt, sharp and hard on 黑] 有人黑咱们！ [tumbles down in one breath, insulted] 楼里全停了！ [grin back, quick and light] 看我的！ | -
+a_ukraine_hacked0 | 黑 | [electric jolt, sharp and hard on 黑] 有人黑咱们！ [tumbles down in one breath, insulted] 楼里全停了！ [grin back, quick and light] 看我的！ | 有人拉了咱们的闸！楼里全停了！看我的！
 a_ukraine_ready0 | 接住 | [chirps it, bright] 楼好了！ [little throw, high on 接住] 接住！ | -
 a_ukraine_special_ready0 | 王牌 | [starts before her breath, 王牌 wide open] 哇，王牌能动了！ [voice squeaks with pride] 咱们造的！ [one proud, short beat] 就咱们！ | -
 a_ukraine_no_money0 | 螺丝 | [rattles it, cheerful] 嘿，没钱了！ [serious, tiny, rests on 螺丝] 就晃出来一颗螺丝，您要吗？ | -

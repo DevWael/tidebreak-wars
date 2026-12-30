@@ -31,7 +31,7 @@ a_ukraine_submarine0 | Denizaltı | [short hiss, then low, thrilled on Denizalt�
 a_ukraine_bridge_down0 | nerede | [short, drops in the middle] Köprü koptu! [hunting around, bright rise on nerede] Alet çantam nerede? | - | moment=It snapped in the middle. You are already crawling under the desk for your tool bag and see no reason why this should be a problem.
 a_ukraine_capturing0 | çalıyorlar | [pure disbelief, skids up on çalıyorlar] Binamızı çalıyorlar! [lower, consonants popping] Kapı dışarı edin! | Binamızı alıyorlar! Kapı dışarı edin!
 a_ukraine_captured0 | kaptık | [out of breath, triumphant on kaptık] Binayı kaptık! [admiring, a little lower] Güzel yermiş! [flicked over her shoulder, light and quick] Kolay iş! | -
-a_ukraine_hacked0 | Hacklendik | [electric jolt upwards] Hacklendik! [tumbles down in one breath, insulted] Bir bina durdu! Ayıp yahu! [grin back, quick and light] Bakıyorum! | -
+a_ukraine_hacked0 | Hacklendik | [electric jolt upwards] Hacklendik! [tumbles down in one breath, insulted] Bir bina durdu! Ayıp yahu! [grin back, quick and light] Bakıyorum! | Fişimizi çektiler! Bir bina durdu! Bakıyorum!
 a_ukraine_ready0 | tamam | [chirps it, bright on tamam] Bina tamam! [little throw, high] Tutun! | -
 a_ukraine_special_ready0 | Biz | [starts before her breath, soaring] Özel birlik hazır! [voice squeaks with pride, up on Biz] Biz yaptık onu! [one proud, low beat] Biz! | -
 a_ukraine_no_money0 | vida | [rattles it, cheerful] Para yok! [serious, tiny, rests on vida] Bir vida buldum ama. | -
@@ -45,7 +45,7 @@ a_ukraine_enemy_ready0 | hazır | [jumps up, cold drop on hazır] Silahları haz
 a_ukraine_strike0 | Kırmızı | [loud, running up] Geliyor, geliyor! [sprints, Kırmızı flung highest] Kırmızı daireden çıkın! [lower, no gap] Hadi! | -
 a_ukraine_strike_stopped0 | bozduk | [bursts, air rushing out on bozduk] Silahlarını havada bozduk! [quick check, one step up] Herkes tamam mı? [wobbly laugh inside, falling] Kolay iş! | Onlarınkini bozduk! Herkes tamam mı? Kolay iş!
 a_ukraine_power_ready0 | Düğmeye | [storms in, proud and loud] Silahımız hazır! [brakes hard, tiptoes onto Düğmeye] Düğmeye dikkat ama... | Makinemiz hazır! Düğmeye dikkat ama...
-a_ukraine_choose_target0 | Parmağınızı | [tilts up, waiting] Hedef neresi? [two light taps, up on Parmağınızı] Parmağınızı basın, yeter! | -
+a_ukraine_choose_target0 | Parmağınızı | [tilts up, waiting] Hedef neresi? [two light taps, up on Parmağınızı] Parmağınızı basın, yeter! | Neresi olsun? Parmağınızı basın, yeter!
 a_ukraine_launched0 | uçuyor | [bursts with joy, high] Uçuyor! [chases it upward, faster, long on uçuyor] Silahımız uçuyor! [all air gone, small] ...Vay be. | Uçuyor! Bizimki uçuyor! ...Vay be.
 a_ukraine_our_strike_stopped0 | çiçek | [furious, short, stamped down] Bizimkini bozdular! [wails, high on çiçek] Üstüne çiçek çizmiştim! | -
 a_ukraine_victory0 | Kazandık | [bursts open, very bright] Kazandık! [again, louder, a whole octave higher] Kazandık! [jumping, words bumping together] Müziği açın! [higher, laughing] Yok, daha açın! [voice gives out on top] Duvarlar titresin! | -

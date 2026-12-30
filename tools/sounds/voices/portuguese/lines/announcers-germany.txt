@@ -45,7 +45,7 @@ a_germany_enemy_ready0 | segundos | [glass cold, shut hard] Arma inimiga pronta.
 a_germany_strike0 | vermelho | [hard and level, not yet full] Impacto! [racing, peak on vermelho] Evacuem o círculo vermelho! | -
 a_germany_strike_stopped0 | malfeita | [level, breath out, drops] O ataque deles falhou. [one dry tap on malfeita, lower] Solda malfeita. [lightly, almost cheerful] Eu avisei. | Falhou do lado deles. Solda malfeita. Eu avisei.
 a_germany_power_ready0 | uma | [grave, steady as a beam] A arma está pronta. [quieter, professional] Conferi duas vezes. [slower, a tap on uma] Pense ao menos uma. | A máquina está pronta. Conferi duas vezes. Pense ao menos uma.
-a_germany_choose_target0 | precisão | [neutral, placed with care] Marque o alvo. [thin line, exact tap on precisão] Com precisão, por favor. | -
+a_germany_choose_target0 | precisão | [neutral, placed with care] Marque o alvo. [thin line, exact tap on precisão] Com precisão, por favor. | Marque o lugar. Com precisão, por favor.
 a_germany_launched0 | voltar | [heavy, slow to the end] Arma lançada. [searching, voice bends on voltar] Não existe botão de voltar. | Já está a caminho. Não existe botão de voltar.
 a_germany_our_strike_stopped0 | meu | [knocks once, clipped] Nosso ataque foi interceptado. [stiff, a crack on meu] O erro não foi meu. | Foi interceptado. O erro não foi meu.
 a_germany_victory0 | Vencemos | [breaks loose, Vencemos loud and long] Vencemos! [stumbles over it, a step lower] Funcionou tudo! [drops, suddenly shy, small and warm to the end] Até você. Parabéns. | - | speed=normal | loud=shout

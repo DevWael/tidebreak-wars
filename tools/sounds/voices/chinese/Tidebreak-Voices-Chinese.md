@@ -48,7 +48,7 @@ Read it before each person and after every 50 lines.
 
 1. A strategy game with humour: the player looks down on a coast, builds a base and leads vehicles, ships, aircraft and people on foot.
 2. **The sea is the hero.** Every few minutes the water leaves and vehicles drive over the seabed. Then it comes back, and whoever is still down there is lost.
-3. So two lines matter most: `flood_soon` (**涨潮** zhǎngcháo..., the sea comes back, vehicles up to **高处**, high ground) and `ebb_soon` (**退潮** tuìcháo..., the sea leaves, ships to **深水区**, deep water). The first begins with **涨潮** and mostly climbs, the second begins with **退潮** and falls. (The announcers of the USA and Russia go lower with every danger: with them only the first word tells.) By the first syllable one knows which: zhǎng and tuì must never be blurred. Both say **十秒**.
+3. So two lines matter most: `flood_soon` (**涨潮** zhǎngcháo..., the sea comes back, vehicles up to **高处**, high ground) and `ebb_soon` (**退潮** tuìcháo..., the sea leaves, ships to **深水区**, deep water). The first begins with **涨潮** and mostly climbs, the second begins with **退潮** and mostly falls. (The announcers of the USA and Russia go lower with every danger: with them only the first word tells.) By the first syllable one knows which: zhǎng and tuì must never be blurred. Both say **十秒**.
 4. A ship that is aground sits on the sand and waits for the water.
 5. A vent is a hot spring in the seabed that earns money. Everybody wants it.
 6. The weapon is the big thing that each side can build once. When a strike is on its way, the player has 11 to 15 seconds to leave the **red** circle.
@@ -213,6 +213,7 @@ In the story `check.py show` prints the line that is heard before. Numbers in fi
 
 - **Funny lines** are said in full earnest. The one who speaks does not know that it is funny. Before the turn a tiny stop, then the last part falls: lower, drier, a little faster. Never laugh about your own joke.
 - **Returning phrases** ("咖啡好了。", "比这糟的我都见过。", "特此通报。", "我做得好吗？") have been said for thirty years: thrown away, no wink.
+- **"Shh", "Zzz", "Ahem"** and the like are sounds, not letters: make the sound.
 - **Whispered lines** (`unit-sub`, much of `unit-redboat`) stay close and still have a melody: some words are longer, some almost vanish.
 - **The melody of Chinese:** the tone of each syllable stays, the feeling moves the whole line. Alarm lifts the entire line and makes the tones wider, calm lowers it and makes them small, sorrow presses them flat. The hit word gets wider tones and more time, the others run past it. Never syllable after syllable with equal weight: speak in groups of two to four.
 - **"Rising" or "falling" in `play`** is about the height of the whole group, never about the tone of a syllable: a fourth tone falls also in a rising line.
@@ -234,8 +235,8 @@ Which program is best changes every month, so **read the maker's page of today f
 | 3 | Make these first and judge them as if you hated us: `a_egypt_flood_soon0`, `a_russia_ebb_soon0`, `a_france_welcome0`, `a_north-korea_victory0`, `v_tank_select1`, `v_hover_move2`, `v_sub_move4`, `v_drone_select3`, `v_infantry_attack0`, `v_redboat_attack0`, `e_egypt_greeting0`, `e_russia_greeting0`, `m_xii4_sit3`, `m_xii1_early0`, `m_xii4_empty0`, `m_xi4_silence0` | None of them is a reading, nobody was refused |
 | 4 | Everything, person by person: `check.py show PERSON FIRST_LINE`. **3 takes for each line, 5 for feeling 4, 8 for feeling 5.** Change the direction, the stability or the speed between them, not only the seed. `check.py takes FOLDER PERSON`, choose, finish, `progress.csv`, part 0 | `check.py todo FOLDER` shows nothing |
 | 5 | After each person `check.py alive FOLDER PERSON`. Make again what is FLAT, and the lines it names when a person has one height only | At most 5 of 100 stay flat, named in `notes.txt` |
-| 6 | Write down with speech recognition what each file says (`heard.csv`: file, text; set to Mandarin, simplified; 10秒, 他 or 她 for 它, 地 or 得 for 的, 那 for 哪 and other characters for foreign names are no fault), `check.py heard FOLDER`. Listen again to every difference. Numbers written as digits are no fault | Only other spellings are left. `pack` wants a row for every file |
-| 7 | `check.py check FOLDER`, repair, write `notes.txt`, `check.py pack FOLDER` (a minute or two for everything) | The zip is there |
+| 6 | Write down with speech recognition what each file says (`heard.csv`: file,text; set to Mandarin, simplified; 10秒, 他 or 她 for 它, 地 or 得 for 的, 那 for 哪 and other characters for foreign names are no fault), `check.py heard FOLDER`. Listen again to every difference. Numbers written as digits are no fault | Only other spellings are left. `pack` wants a row for every file. No speech recogniser? Never invent rows: say so in `notes.txt` and use `--anyway` |
+| 7 | `check.py check FOLDER`, repair, write `notes.txt`, `check.py pack FOLDER` (up to 8 minutes on a small machine: give it a long time limit) | The zip is there |
 
 **Where things are.** FOLDER is one working folder of your choice, for example `work`:
 
@@ -247,7 +248,7 @@ work/cast.json  progress.csv  heard.csv  notes.txt    progress: person,lines_don
 work/missing.csv  dialogue.csv                        only when something was refused, part 5
 ```
 
-After an interruption run `todo` and go on.
+After an interruption run `todo`, and `check FOLDER PERSON` for the last person (it finds half files), and go on.
 
 **How much it is.** About 5,500 takes. That is a lot of small requests, so work on in one line and save as you go. **When your quota is small,** do this: two takes for each line and three for feeling 4 and 5, everybody complete; then use what is left for more takes of the announcers, and after them of the story. Rather all people with two takes than half of them with eight.
 
@@ -257,7 +258,7 @@ After an interruption run `todo` and go on.
 
 **A line stays flat?** In this order: other words in the instruction (a wish, not a feeling: "make him run", not "be urgent"); a scene around it; stability lower; speed 5 to 10% up; another tool for the whole person. Six more takes at most, then keep the best and name it.
 
-**Finishing a file:** OGG Vorbis, quality 5 or better, mono, 44,100 Hz. 0.03 s of silence before, 0.1 s after. Loudness -16 LUFS, 1 more or less is fine; true peak below -1 dBTP. Change only the volume of the whole file; a small limiter for single peaks is allowed (`alimiter=limit=0.84:attack=2:release=50:level=disabled`). No compressor, no noise filter, no echo, no radio. Too long: shorten the pauses, then `atempo` up to 1.08, else a quicker take.
+**Finishing a file:** OGG Vorbis, quality 5 or better, mono, 44,100 Hz. 0.03 s of silence before, 0.1 s after. Loudness -16 LUFS, 1 more or less is fine; true peak below -1 dBTP. Change only the volume of the whole file; a small limiter for single peaks is allowed (`alimiter=limit=0.75:attack=2:release=50:level=disabled`). When the limiter has to take away more than 3 dB, take another take. Measure the finished OGG with its silence, not the WAV. No compressor, no noise filter, no echo, no radio. Too long: shorten the pauses, then `atempo` up to 1.08, else a quicker take.
 
 **Limits that the script tests:** each line by its feeling; each person 9 half tones (dry people 7.5) and 20.5 dB of energy on average (dry people 18.5: the distance between light small words and the hit word); the middle of each person within a third of the Hz in part 2; the lines of one person at least 2.0 half tones apart (dry people 1.4) and not more than 6; a whispered line has no pitch and needs 14 dB of energy; everything together 10.5. **By ear:** a line that sounds like somebody else is made again, whatever the numbers say. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
 
@@ -448,7 +449,7 @@ a_germany_enemy_ready0 | 他们的武器就绪。现在起，按秒算。 | = | 
 a_germany_strike0 | 打过来了！红圈里不许留人！ | = | It is in the air, and you count the seconds in your head. For the first time today you do not finish the sum. | 5 | all | shout | rush | 红圈 | 冲这儿来了！红圈里不许留人！ | 2.3 | [hard and level, not yet full] 打过来了！ [racing, peak on "红圈"] 红圈里不许留人！
 a_germany_strike_stopped0 | 他们打空了。焊得太差。我早说过。 | = | It broke apart far away from here. You take your hand off the siren and allow yourself one remark about other people's welding. | 2 | player | low | normal | 焊得 | 他们那个没飞到。焊得太差。我早说过。 | 3.6 | [level, breath out, drops] 他们打空了。 [one dry tap, lower on "焊得"] 焊得太差。 [lightly, almost cheerful] 我早说过。
 a_germany_power_ready0 | 武器就绪。我查了两遍。您，再想一遍。 | = | It is the best work of your life, and you wish that it were a clock. You lay the list down and keep him from the button. | 3 | player | normal | slow | 您 | 机器就绪。我查了两遍。您，再想一遍。 | 5.2 | [grave, steady as a beam] 武器就绪。 [quieter, professional] 我查了两遍。 [slower, a tap on "您"] 您，再想一遍。
-a_germany_choose_target0 | 请标出目标。手指头太粗，用铅笔。 | = | You sharpen the pencil for him and set the magnifying glass on the map. A finger is too wide for this. | 2 | player | normal | normal | 铅笔 | - | 3.4 | [neutral, placed with care] 请标出目标。 [thin line, precise tap on "铅笔"] 手指头太粗，用铅笔。
+a_germany_choose_target0 | 请标出目标。手指头太粗，用铅笔。 | = | You sharpen the pencil for him and set the magnifying glass on the map. A finger is too wide for this. | 2 | player | normal | normal | 铅笔 | 请标出地方。手指头太粗，用铅笔。 | 3.4 | [neutral, placed with care] 请标出目标。 [thin line, precise tap on "铅笔"] 手指头太粗，用铅笔。
 a_germany_launched0 | 武器已经升空。这面板上，没有撤回键。 | = | You look over your whole panel, all these buttons that you built. The one that you would like now is missing. | 3 | player | low | slow | 撤回键 | 它已经升空。这面板上，没有撤回键。 | 5.0 | [heavy, slow to the end] 武器已经升空。 [searching, voice bends on "撤回键"] 这面板上，没有撤回键。
 a_germany_our_strike_stopped0 | 我们那一下给拦了。我的计算，没错。 | = | The other side caught it on the way. You go through your papers once more; every number is right, and that doesn't help. | 3 | player | normal | quick | 没错 | - | 3.1 | [knocks once, dry] 我们那一下给拦了。 [stiff, a crack in "没错"] 我的计算，没错。
 a_germany_victory0 | 赢了！全都运转正常！全都！您……您也是。我早说过。 | = | You read the result twice, then the slide rule flies into the air for the first time in thirty years. You remember that he is standing there. | 5 | player | shout | normal | 赢了 | - | 5.9 | [breaks loose, "赢了" loud and long] 赢了！ [stumbles over it, brighter] 全都运转正常！ [higher, astonished] 全都！ [drops, suddenly shy] 您……您也是。 [small, warm, turned away] 我早说过。
@@ -490,7 +491,7 @@ a_pakistan_submarine0 | 潜艇，就在我们下面。麻烦您，别出声。 |
 a_pakistan_bridge_down0 | 桥塌了。您稍等，我给您找条路。 | = | It is gone from the map. One hand already turns the knobs, the other is raised: a moment of patience. | 2 | player | normal | quick | 找条路 | - | 2.8 | [clean fall on the last] 桥塌了。 [busy, quick, hopeful on "找条路"] 您稍等，我给您找条路。
 a_pakistan_capturing0 | 他们进了我们的楼！哎，请问……站住！ | = | Red points walk up the stairs of your house, and in seconds it is theirs. You begin with a polite question, and it turns into a command. | 4 | rival | loud | quick | 站住 | - | 3.6 | [indignant, climbing] 他们进了我们的楼！ [higher, as if in a queue] 哎，请问…… [all manners gone, hard on "站住"] 站住！
 a_pakistan_captured0 | 他们的楼归您了。钥匙，请收好。 | = | Your people slipped into a house of the other side and stayed. You hold out the key to him on your open palm. | 2 | player | normal | quick | 钥匙 | - | 2.8 | [bright surprise, neatly placed] 他们的楼归您了。 [presents it, small lift on "钥匙"] 钥匙，请收好。
-a_pakistan_hacked0 | 有人黑了一座楼！我这屏幕也全黑了！ | = | A house went dark and your picture with it: a stranger is in the cables. You feel along the back of the set with one hand. | 3 | self | normal | rush | 全黑 | - | 2.8 | [startled, clipped syllables] 有人黑了一座楼！ [lower, slightly lost, lands on "全黑"] 我这屏幕也全黑了！
+a_pakistan_hacked0 | 有人黑了一座楼！我这屏幕也全黑了！ | = | A house went dark and your picture with it: a stranger is in the cables. You feel along the back of the set with one hand. | 3 | self | normal | rush | 全黑 | 有人关了一座楼！我这屏幕也全黑了！ | 2.8 | [startled, clipped syllables] 有人黑了一座楼！ [lower, slightly lost, lands on "全黑"] 我这屏幕也全黑了！
 a_pakistan_ready0 | 打扰一下，您的楼好了。 | = | You mention it between two turns of the radar and don't look away from the glass. | 1 | player | low | quick | 好了 | - | 2.0 | [one small arch, settles brightly on "好了"] 打扰一下，您的楼好了。
 a_pakistan_special_ready0 | 王牌到了！您快来看，快来看呀！ | = | It gets its very first dot on your screen. You lean aside so that he has the best view, and forget to breathe. | 3 | player | normal | normal | 王牌 | - | 3.2 | [voice opens, "王牌" in full bloom] 王牌到了！ [delighted, light and skipping] 您快来看，快来看呀！
 a_pakistan_no_money0 | 钱用完了。哎呀，真不好意思。 | = | All the dots on the map have stopped working. It is as awkward to you as an empty sugar bowl when guests are there. | 2 | self | low | normal | 不好意思 | - | 3.0 | [lowered voice, behind her hand] 钱用完了。 [blushing, stretches "不好意思" in the middle] 哎呀，真不好意思。
@@ -504,7 +505,7 @@ a_pakistan_enemy_ready0 | 他们的武器准备好了！请大家别聚在一块
 a_pakistan_strike0 | 掉下来了！快出红圈！别客气了，跑！ | = | A white point drops towards the red circle, and only seconds are left. You tell them all by radio to forget their manners and run. | 5 | all | shout | rush | 红圈 | - | 3.0 | [thrown out, not yet full] 掉下来了！ [racing, peak on "红圈"] 快出红圈！ [lower, short and raw] 别客气了，跑！
 a_pakistan_strike_stopped0 | 拦住了……真的拦住了。您喝口水吧。 | = | The white point went out far away over the sea. You wipe your palms on your skirt and hear the quiet hum again. | 2 | player | low | slow | 真的 | - | 5.0 | [disbelieving, long and soft] 拦住了…… [audible breath, then a small lift on "真的"] 真的拦住了。 [tiny and light, falling] 您喝口水吧。
 a_pakistan_power_ready0 | 我们的武器准备好了。主意，得您来拿。 | = | You fold your hands in your lap so that they touch nothing. It is his turn, and you wouldn't want to change seats. | 3 | player | normal | slow | 您 | 我们的机器准备好了。主意，得您来拿。 | 5.0 | [solemn, slow, straight and low] 我们的武器准备好了。 [hands it over, low bow on "您"] 主意，得您来拿。
-a_pakistan_choose_target0 | 请您指个目标。劳驾了。 | = | He must show where it shall come down. You clean the glass for him and then politely look at the wall. | 2 | player | normal | normal | 目标 | - | 2.5 | [level, polite lift on "目标"] 请您指个目标。 [soft bow, turned aside] 劳驾了。
+a_pakistan_choose_target0 | 请您指个目标。劳驾了。 | = | He must show where it shall come down. You clean the glass for him and then politely look at the wall. | 2 | player | normal | normal | 目标 | 请您指个地方。劳驾了。 | 2.5 | [level, polite lift on "目标"] 请您指个目标。 [soft bow, turned aside] 劳驾了。
 a_pakistan_launched0 | 武器飞上去了。我替您盯着。 | = | It draws a white line across your screen. You could close your eyes, but looking is your duty. | 3 | player | low | normal | 盯着 | 它飞上去了。我替您盯着。 | 2.8 | [very thin, rising, held] 武器飞上去了。 [holds her breath, one tone on "盯着"] 我替您盯着。
 a_pakistan_our_strike_stopped0 | 我们那个，半路让人拦下了。就差一点点。 | = | You follow its line with your finger to the place where it ends too early. There is only a thumb's width missing. | 3 | self | normal | normal | 一点点 | - | 3.9 | [arch cut in the middle] 我们那个，半路让人拦下了。 [aching, soft and long on "一点点"] 就差一点点。
 a_pakistan_victory0 | 赢了！哎呀，我们赢了！现在可以欢呼了……您请。 | = | You tear off the headphones and stand before his chair. You would love to clap, or to hug him, and settle for shining. | 5 | player | shout | quick | 我们赢了 | - | 4.5 | [bursts out, still short] 赢了！ [highest and widest, in full bloom on "我们赢了"] 哎呀，我们赢了！ [remembers herself, quieter, still bubbling] 现在可以欢呼了…… [laughs softly, small and polite] 您请。
@@ -546,7 +547,7 @@ a_ukraine_submarine0 | 嘘！潜艇！就在脚底下！您听！ | = | You hold
 a_ukraine_bridge_down0 | 嘿，桥断了！谁看见我的焊机了？ | = | It snapped in the middle. You are already looking for your dark glasses and see no reason why this should be a problem. | 2 | crew | normal | quick | 焊机 | - | 2.8 | [short, drops in the middle] 嘿，桥断了！ [hunting around, brighter, clear on "焊机"] 谁看见我的焊机了？
 a_ukraine_capturing0 | 他们偷咱们的楼！楼也偷！快来人！ | = | Somebody is unscrewing your name plate from the door, and in seconds the house is theirs. You wave the big wrench from the window. | 4 | player | loud | rush | 偷 | - | 2.9 | [pure disbelief, high, stretches the first "偷"] 他们偷咱们的楼！ [lower, almost laughing] 楼也偷！ [lower still, shouted off fast] 快来人！
 a_ukraine_captured0 | 楼到手了！小意思！哇，这么多插座！ | = | You run through the new rooms and open every cupboard. The other side has left some very good sockets. | 3 | player | normal | quick | 插座 | - | 3.3 | [out of breath, triumphant] 楼到手了！ [flicked over her shoulder, light] 小意思！ [breaks off, delighted, wide on "插座"] 哇，这么多插座！
-a_ukraine_hacked0 | 有人黑咱们！楼里全停了！看我的！ | = | A stranger in the cables put one of your houses to sleep. It's an insult to your wiring, and your fingers are already flying. | 3 | player | normal | rush | 黑 | - | 2.9 | [electric jolt, sharp and hard on "黑"] 有人黑咱们！ [tumbles down in one breath, insulted] 楼里全停了！ [grin back, quick and light] 看我的！
+a_ukraine_hacked0 | 有人黑咱们！楼里全停了！看我的！ | = | A stranger in the cables put one of your houses to sleep. It's an insult to your wiring, and your fingers are already flying. | 3 | player | normal | rush | 黑 | 有人拉了咱们的闸！楼里全停了！看我的！ | 2.9 | [electric jolt, sharp and hard on "黑"] 有人黑咱们！ [tumbles down in one breath, insulted] 楼里全停了！ [grin back, quick and light] 看我的！
 a_ukraine_ready0 | 楼好了！接住！ | = | You throw him the news like a sandwich across the room and turn to the next cable. | 1 | player | normal | quick | 接住 | - | 1.6 | [chirps it, bright] 楼好了！ [little throw, high on "接住"] 接住！
 a_ukraine_special_ready0 | 哇，王牌能动了！咱们造的！就咱们！ | = | It runs, it really runs, for the first time. You show your black hands to everybody and forget to let anyone else talk. | 4 | all | loud | quick | 王牌 | - | 3.3 | [starts before her breath, "王牌" wide open] 哇，王牌能动了！ [voice squeaks with pride] 咱们造的！ [one proud, short beat] 就咱们！
 a_ukraine_no_money0 | 嘿，没钱了！就晃出来一颗螺丝，您要吗？ | = | You turn the tin upside down and shake it. You hold up what falls out, as if somebody might take it as payment. | 2 | player | normal | quick | 螺丝 | - | 3.4 | [rattles it, cheerful] 嘿，没钱了！ [serious, tiny, rests on "螺丝"] 就晃出来一颗螺丝，您要吗？
@@ -589,7 +590,7 @@ a_russia_vent_taken1 | 热泉有了。孩子，手真巧。 | = | The money spri
 a_russia_vent_lost0 | 热泉没了。那边的人，手可真长。 | = | The neighbours helped themselves to your money spring. You lock the bread cupboard while you talk about them. | 2 | self | low | normal | 真长 | - | 3.2 | [sour, dry, voice closes] 热泉没了。 [dry, draws out "真长"] 那边的人，手可真长。
 a_russia_vent_lost1 | 丢了个热泉。喝完茶，咱们去拿。 | = | The other side sits on your money spring. You stick the needle into the wool and leave it there; that says enough. | 2 | player | low | slow | 喝完茶 | - | 4.2 | [plain as weather, sinks low] 丢了个热泉。 [lazy, a promise underneath, on "喝完茶"] 喝完茶，咱们去拿。
 a_russia_vent_threat0 | 热泉那儿有生人。去看看。快。 | = | You hear steps at your money spring that you don't know. An old woman doesn't open to such people, so you send the boy. | 4 | player | low | quick | 生人 | - | 2.9 | [low, suddenly sharp on "生人"] 热泉那儿有生人。 [short shove of breath] 去看看。 [bites it, lower] 快。
-a_russia_attacked0 | 有人欺负咱们的人。快去，护着他们。 | = | You are already half out of the chair, and at your age that means something. He had better run. | 3 | player | normal | quick | 欺负 | - | 3.1 | [rough catch, leans hard on "欺负"] 有人欺负咱们的人。 [steady hand, falling] 快去，护着他们。
+a_russia_attacked0 | 有人欺负咱们的人。快去，护着他们。 | = | You are already half out of the chair, and at your age that means something. He had better run. | 3 | player | normal | quick | 欺负 | 咱们的人有麻烦。快去，护着他们。 | 3.1 | [rough catch, leans hard on "欺负"] 有人欺负咱们的人。 [steady hand, falling] 快去，护着他们。
 a_russia_base_attacked0 | 打到基地了。孩子，回家。快。 | = | The glasses sing in your cupboard and dust falls on the tablecloth. You turn him round by the shoulders, homewards. | 4 | player | low | quick | 基地 | 基地出事了。孩子，回家。快。 | 2.9 | [drops the voice, weight on "基地"] 打到基地了。 [calls low, like at dusk] 孩子，回家。 [hard end, no breath] 快。
 a_russia_hq_danger0 | 孩子，指挥中心……要倒了。快来。 | = | You hold up a beam with your old hands and don't let him hear how heavy it is. You need his hands here too. | 5 | player | low | rush | 指挥中心 | - | 3.0 | [strained, all weight on "指挥中心"] 孩子，指挥中心…… [squeezed under the weight] 要倒了。 [low, hard, no breath left] 快来。
 a_russia_building_lost0 | 倒了座楼。比这糟的我都见过。 | = | You count the people who come out of the dust, and nobody is missing. You brush off his shoulder. | 2 | player | low | normal | 倒 | - | 3.0 | [sighs through it, sinks on "倒"] 倒了座楼。 [worn smooth, flat and low] 比这糟的我都见过。
@@ -658,7 +659,7 @@ a_china_submarine0 | 全班安静。底下有潜艇。 | = | Something scrapes a
 a_china_bridge_down0 | 桥没了。还有别的解法吗？您找找。 | = | You wipe the first solution off the board. You already know the second, and you would love him to get there alone. | 1 | player | normal | normal | 解法 | - | 3.6 | [smooth, wiped away] 桥没了。 [curious, slow, takes time on "解法"] 还有别的解法吗？ [small challenge, warm] 您找找。
 a_china_capturing0 | 他们溜进来占楼了！拦住他们！ | = | They slipped in while everybody was writing, and in seconds the house is theirs. You have caught them at it. | 4 | player | loud | rush | 拦住 | - | 2.4 | [caught red-handed, high] 他们溜进来占楼了！ [the peak, sharp on "拦住"] 拦住他们！
 a_china_captured0 | 他们的楼，拿下了。满分。 | = | The house of the other side is yours. You hold his paper up so that even the last row can see it. | 3 | all | normal | slow | 满分 | - | 3.5 | [tries to stay strict, stretched] 他们的楼，拿下了。 [fails, glowing, savours "满分"] 满分。
-a_china_hacked0 | 一座楼停了。坏了？没坏。让人给黑了。 | = | One house sleeps, and there is no scratch on it. You follow the cable with your pencil and arrive at a stranger. | 3 | player | low | normal | 黑 | - | 4.1 | [thinks aloud, slowly] 一座楼停了。 [tests it, light] 坏了？没坏。 [found it, dry snap on "黑"] 让人给黑了。
+a_china_hacked0 | 一座楼停了。坏了？没坏。让人给黑了。 | = | One house sleeps, and there is no scratch on it. You follow the cable with your pencil and arrive at a stranger. | 3 | player | low | normal | 黑 | 一座楼停了。坏了？没坏。让人给关了。 | 4.1 | [thinks aloud, slowly] 一座楼停了。 [tests it, light] 坏了？没坏。 [found it, dry snap on "黑"] 让人给黑了。
 a_china_ready0 | 楼盖完了。放哪儿？ | = | You ask it without turning from the board, and the chalk goes on squeaking. | 1 | player | normal | quick | 哪儿 | - | 1.9 | [over his shoulder, crisp] 楼盖完了。 [chin up, brief on "哪儿"] 放哪儿？
 a_china_special_ready0 | 王牌来了！这个，课本上可没有！ | = | You shut the book with a clap and pull the wonder out from behind your desk. You are eleven years old for a moment. | 3 | all | loud | quick | 课本 | - | 2.8 | [quick and bright, like a boy] 王牌来了！ [gleeful, tumbling along, wide on "课本"] 这个，课本上可没有！
 a_china_no_money0 | 今天的作业：挣钱。咱们没钱了。 | = | You draw a perfect round zero under his sum and hand the page back to him with two fingers. | 2 | player | normal | normal | 挣钱 | - | 3.2 | [deadpan, level, drops on "挣钱"] 今天的作业：挣钱。 [draws the zero, slow] 咱们没钱了。
@@ -770,7 +771,7 @@ a_north-korea_submarine0 | 下方发现潜艇。我正踮着脚。 | = | Somethi
 a_north-korea_bridge_down0 | 桥梁已断。新路线已打印，请查收。 | = | You knew that this would be asked. You hand him the page and march a few steps on the spot to show the speed. | 2 | player | normal | quick | 请查收 | - | 3.3 | [one beat, matter of form] 桥梁已断。 [typewriter rhythm, secretly proud on "请查收"] 新路线已打印，请查收。
 a_north-korea_capturing0 | 他们在抢占我方楼房！我的办公桌还在里面！ | = | In seconds it belongs to strangers. Your pencils are in there, in one row, the longest on the left. | 4 | player | loud | rush | 办公桌 | - | 3.2 | [report at double speed, clipped] 他们在抢占我方楼房！ [private tragedy, voice breaks open on "办公桌"] 我的办公桌还在里面！
 a_north-korea_captured0 | 楼房接收完毕。钥匙都在我这儿。全部！ | = | There were forty of them, and you wear each one on your belt. It jingles when you salute, so you salute again. | 3 | player | loud | normal | 全部 | - | 3.9 | [ceremony, broad and slow] 楼房接收完毕。 [tries to sound modest, softer, trembling] 钥匙都在我这儿。 [too high, bitten off on "全部"] 全部！
-a_north-korea_hacked0 | 楼房遭黑客入侵！我对着黑屏敬了礼！ | = | A stranger has put one of your houses to sleep. You stood in front of the dark picture for quite a while before you noticed. | 3 | player | normal | quick | 黑屏 | - | 3.1 | [startled, voice jumps] 楼房遭黑客入侵！ [mortified, rushes, trips on "黑屏"] 我对着黑屏敬了礼！
+a_north-korea_hacked0 | 楼房遭黑客入侵！我对着黑屏敬了礼！ | = | A stranger has put one of your houses to sleep. You stood in front of the dark picture for quite a while before you noticed. | 3 | player | normal | quick | 黑屏 | 楼房断电！我对着黑屏敬了礼！ | 3.1 | [startled, voice jumps] 楼房遭黑客入侵！ [mortified, rushes, trips on "黑屏"] 我对着黑屏敬了礼！
 a_north-korea_ready0 | 楼房竣工，请您检阅。 | = | You run a white glove along the window sill, show him that it's still white, and wait for the next item. | 1 | player | normal | normal | 检阅 | - | 2.1 | [neat, even, then full chest on "检阅"] 楼房竣工，请您检阅。
 a_north-korea_special_ready0 | 王牌到位！请鼓掌！特此通报。 | = | It appears for the first time. You hold up the sign for the applause, and then you clap so hard that the sign falls. | 3 | all | loud | normal | 鼓掌 | - | 3.2 | [curtain up, clear and even] 王牌到位！ [eager, faster, bright on "鼓掌"] 请鼓掌！ [straight again, smile still audible] 特此通报。
 a_north-korea_no_money0 | 资金为零。保险柜空了，但是很干净。 | = | All work has stopped. You open the heavy door for him and show the one thing in there that you can be proud of. | 2 | player | normal | normal | 干净 | - | 3.5 | [admits it, stiff and small] 资金为零。 [holds formation, then proud, broad on "干净"] 保险柜空了，但是很干净。
@@ -784,7 +785,7 @@ a_north-korea_enemy_ready0 | 他们的武器就绪！我很镇定！手……不
 a_north-korea_strike0 | 来袭！全体离开红圈！快快快！ | = | You have practised this a hundred times with a stopwatch. Now it is real, and there are only seconds. | 5 | all | shout | rush | 红圈 | - | 2.6 | [sharp, not yet full] 来袭！ [the peak, hard on "红圈"] 全体离开红圈！ [lower, form forgotten] 快快快！
 a_north-korea_strike_stopped0 | 他们没打中。现在，准许呼吸。 | = | You have stood there without air for a whole minute. You issue the permission to all, and first of all to yourself. | 2 | all | normal | normal | 呼吸 | 他们的没到达。现在，准许呼吸。 | 3.0 | [holds the last of his air] 他们没打中。 [lets the air go, floats on "呼吸"] 现在，准许呼吸。
 a_north-korea_power_ready0 | 我方武器就绪。这把钥匙……好沉。 | = | It is the proudest report of your life, for three words. Then you feel the thing on the chain around your neck. | 3 | player | normal | slow | 沉 | 我方机器就绪。这把钥匙……好沉。 | 4.8 | [proclaimed slowly, bright brass tone] 我方武器就绪。 [brass fades, steps down] 这把钥匙…… [unprepared, very human on "沉"] 好沉。
-a_north-korea_choose_target0 | 请指挥官指定目标。 | = | You offer him the pointer on both palms and look straight ahead at the wall, as is correct, and as is easier. | 2 | player | normal | normal | 目标 | - | 1.9 | [courteous, level, small lift on "目标"] 请指挥官指定目标。
+a_north-korea_choose_target0 | 请指挥官指定目标。 | = | You offer him the pointer on both palms and look straight ahead at the wall, as is correct, and as is easier. | 2 | player | normal | normal | 目标 | 请指挥官指定地点。 | 1.9 | [courteous, level, small lift on "目标"] 请指挥官指定目标。
 a_north-korea_launched0 | 武器升空！报告……我没有召回它的表格。 | = | You announce it to the whole harbour. Then you turn the pages of the big book for an order that does not exist. | 4 | player | loud | normal | 表格 | 机器升空！报告……我没有召回它的表格。 | 4.2 | [triumph over the loudspeaker] 武器升空！ [leafing, sinks line by line to "表格"] 报告……我没有召回它的表格。
 a_north-korea_our_strike_stopped0 | 我方武器遭到拦截。我还写了讲话稿。 | = | Three pages are in your breast pocket, with places marked for applause. You push them a little deeper in. | 3 | self | normal | normal | 讲话稿 | 我方机器遭到拦截。我还写了讲话稿。 | 3.5 | [dutiful, level, little breath behind it] 我方武器遭到拦截。 [wistful, sinks softly on "讲话稿"] 我还写了讲话稿。
 a_north-korea_victory0 | 胜利！我很高兴！太高兴了！我是说……特此通报。 | = | Your cap flies off and you nearly embrace him. You stop with your arms open and turn it into a salute, badly. | 5 | player | shout | quick | 胜利 | - | 4.7 | [trumpet tone on "胜利", then higher still] 胜利！ [leaps out of the uniform, bright] 我很高兴！ [voice tumbling, laughing by mistake] 太高兴了！ [freezes, much lower] 我是说…… [salutes, still glowing] 特此通报。
@@ -2010,10 +2011,10 @@ python3 check.py show PERSON [N]         prints the person, the card and 50 line
 python3 check.py todo FOLDER             what is still missing in FOLDER/sounds, person by person
 python3 check.py alive FOLDER [PERSON]   range of pitch and energy, speed and pauses of every file; which are FLAT and must be made again
 python3 check.py takes FOLDER [PERSON]   for takes/FILE-1.wav, -2.wav ...: how alive each take is, the liveliest first
-python3 check.py check FOLDER            names, format, length, loudness, silence, copies and alive together; writes faults.txt, list.csv
+python3 check.py check FOLDER [PERSON]   names, format, length, loudness, silence, copies and alive together; writes faults.txt, list.csv
 python3 check.py pack FOLDER [--anyway]  check, and then the zip. FOLDER/notes.txt must be there. Files in FOLDER/missing.csv (file, reason) may be missing.
 Needs Python 3.9, ffmpeg and numpy. It reads the lines from Tidebreak-Voices-Chinese.md beside it.
-python3 check.py heard FOLDER            compares FOLDER/heard.csv (file, text), what a speech recogniser has understood, with the words"""
+python3 check.py heard FOLDER            compares FOLDER/heard.csv (file,text), what a speech recogniser has understood, with the words"""
 import csv, hashlib, json, re, statistics, subprocess, sys, unicodedata, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -2048,8 +2049,12 @@ ORDER = [r[0] for r in block("story")]  # the lines of each mission in the order
 
 def table(path, *head):
     """The rows of a table that you wrote. A wrong first row is named."""
-    with open(path, encoding="utf-8-sig") as f: got = csv.DictReader(f); names = [n.strip() for n in got.fieldnames or []]; out = list(got)
-    return out if names == list(head) else sys.exit(f"The first row of {path.name} has to be: {','.join(head)}")
+    if not path.is_file(): sys.exit(f"{path} is not there. Its first row is: {','.join(head)}")
+    with open(path, encoding="utf-8-sig") as f: names, *out = list(csv.reader(f)) or [[]]
+    if [n.strip() for n in names] == list(head): return [dict(zip(head, [*r, "", ""])) for r in out if r and r[0].strip()]
+    told = f"The first row of {path.name} has to be: {','.join(head)}"
+    if "--anyway" not in sys.argv: sys.exit(told)
+    print(told + ". It is left out"); return []
 
 SAME = {"10": "十", "80": "八十", "1962": "一九六二", "1961": "一九六一", "她": "它", "他": "它", "地": "的", "得": "的", "那": "哪"}  # two spellings of one sound
 
@@ -2163,7 +2168,7 @@ def check(top, wanted):
     for n, (_, bad, print_) in zip(names, got): faults += bad + ([f"{n}: the same recording as {seen[print_]}"] if print_ in seen else []); seen.setdefault(print_, n)
     for p in dict.fromkeys(r["person"] for r in wanted.values()):
         own = [n for n, r in wanted.items() if r["person"] == p]; gone = [n for n in own if n not in there]
-        if len(gone) == len(own) or len(gone) > 3 and len(gone) > len(own) * .15: faults.append(f"{p}: {len(gone)} of {len(own)} lines are missing. A whole person must not fall: part 5, When the tool refuses")
+        if len(gone) == len(own) or len(gone) > max(1, len(own) * .15): faults.append(f"{p}: {len(gone)} of {len(own)} lines are missing. A whole person must not fall: part 5, When the tool refuses")
     if (top / "missing.csv").is_file():
         for r in csv.reader(open(top / "missing.csv", encoding="utf-8-sig")):
             if r and r[0].strip() not in ("", "file") and (r[0].strip().removesuffix(".ogg") + ".ogg" not in every or len(r) < 2 or not r[1].strip()): faults.append(f"{r[0]}: in missing.csv, but no such line or no reason")
@@ -2208,8 +2213,7 @@ if __name__ == "__main__":
     if order == "heard":
         no = 0; told = set(); extra = top / "dialogue.csv"
         spared = {r["file"].removesuffix(".ogg") + ".ogg": r["dialogue"] for r in table(extra, "file", "dialogue")} if extra.is_file() else {}
-        if open(top / "heard.csv", encoding="utf-8-sig").readline().strip().replace(" ", "") != "file,text": sys.exit("The first row of heard.csv has to be: file,text")
-        for r in csv.DictReader(open(top / "heard.csv", encoding="utf-8-sig")):
+        for r in table(top / "heard.csv", "file", "text"):
             n = r["file"].removesuffix(".ogg") + ".ogg"; told.add(n)
             if n not in wanted: print(f"{n}: no such line"); continue
             if n in wanted and plain(r["text"]) not in (plain(wanted[n]["words"]), plain(wanted[n]["say"]), plain(spared.get(n, "")) or None): no += 1; print(f"{n}\n  words {wanted[n]['words']}\n  heard {r['text']}")
@@ -2234,17 +2238,18 @@ if __name__ == "__main__":
             for f in files:
                 if f.name not in [n for n, _ in got]: print(f"{f.name}: cannot be read, make it again")
             print(name, "feeling", wanted[name + ".ogg"]["feeling"], " ; ".join(f"{n} pitch {m['pitch_range']} energy {m['energy_range']} {m['seconds']}s" + (" FLAT" if flat(m, wanted[name + ".ogg"]) else " WILD, listen for breaks" if m["pitch_range"] > 16 else "") + (" TOO LONG" if m["seconds"] + .13 > float(wanted[name + ".ogg"]["longest"]) else "") for n, m in got))
-    if order in ("check", "pack") and not person: print("This takes a minute or two", flush=True)
+    if order in ("check", "pack") and not person: print("This takes a minute or two, up to 8 on a small machine", flush=True)
     if order == "check": good, dead, _, people = check(top, wanted); sys.exit(0 if good and dead <= len(wanted) * .05 and not people else 1)
     if order == "pack":
         if person: sys.exit("pack takes everybody, not one person")
+        if not (top / "notes.txt").is_file(): sys.exit("Not packed: notes.txt is missing")
+        told = {r["file"].removesuffix(".ogg") + ".ogg" for r in table(top / "heard.csv", "file", "text")} if (top / "heard.csv").is_file() else set(); silent = [n for n in wanted if made(top, n) and n not in told]
+        if silent and not anyway: sys.exit(f"Not packed: nobody has written down what {len(silent)} files say (heard.csv, part 4, step 6), for example {silent[0]}")
         good, dead, given_up, people = check(top, wanted)
         if not good and not anyway: sys.exit("Not packed: repair the faults first, or name what cannot be made in missing.csv")
         if not anyway and people: sys.exit(f"Not packed: {people} people (or everything together) are flat, see faults.txt. This is the old complaint. Make their flattest lines again (part 4). Only when six more takes did not help: name them in notes.txt and use pack FOLDER --anyway")
         if not anyway and len(given_up) > 40: sys.exit(f"Not packed: {len(given_up)} files are given up, at most 40 may be. Try another tool, or as the last way: pack FOLDER --anyway")
         if not anyway and dead > len(wanted) * .05: sys.exit(f"Not packed: {dead} flat readings. Make them again (part 4), at most {int(len(wanted) * .05)} may stay, named in notes.txt")
-        told = {r["file"].removesuffix(".ogg") + ".ogg" for r in table(top / "heard.csv", "file", "text")} if (top / "heard.csv").is_file() else set(); silent = [n for n in wanted if made(top, n) and n not in told]
-        if silent and not anyway: sys.exit(f"Not packed: nobody has written down what {len(silent)} files say (heard.csv, part 4, step 6), for example {silent[0]}")
         if not (top / "notes.txt").is_file(): sys.exit("Not packed: notes.txt is missing")
         target = Path("tidebreak-voices-chinese.zip")
         with zipfile.ZipFile(target, "w", zipfile.ZIP_STORED) as z:

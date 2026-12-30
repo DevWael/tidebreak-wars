@@ -31,7 +31,7 @@ a_china_submarine0 | sala | [low, places each syllable] Submarino aqui embaixo. 
 a_china_bridge_down0 | onde | [smooth, wiped away] A ponte caiu. [curious, quick, a small tilt on onde] E agora, passa por onde? [small challenge, warm] Isso cai na prova. | -
 a_china_capturing0 | vi | [outraged, words close together] Estão pegando nosso prédio! [caught red-handed, high on vi] Eu vi! [lower, sharp, classroom loud] Todos pra fora! | -
 a_china_captured0 | estrelinha | [tries to stay strict, stretched] Ganhamos o prédio. [fails, glowing, savours estrelinha] Nota dez, com estrelinha. | -
-a_china_hacked0 | Hackearam | [thinks aloud, slowly] Um prédio parou. [tests it, light] Quebrou? Não. [found it, dry snap] Hackearam. | -
+a_china_hacked0 | Hackearam | [thinks aloud, slowly] Um prédio parou. [tests it, light] Quebrou? Não. [found it, dry snap] Hackearam. | Um prédio parou. Quebrou? Não. Desligaram.
 a_china_ready0 | onde | [over his shoulder, crisp] Prédio terminado. [chin up, brief, up on onde] Vai onde? | -
 a_china_special_ready0 | nenhum | [quick and bright, like a boy] Unidade especial pronta! [gleeful, running uphill to nenhum] Não tem em livro nenhum! | -
 a_china_no_money0 | dinheiro | [draws the zero, slow] Saldo: zero. [deadpan, faster, drops on dinheiro] Lição de casa: ganhar dinheiro. | -
