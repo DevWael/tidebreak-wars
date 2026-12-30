@@ -54,10 +54,16 @@ public partial class SelfTest
         Shoot("spies-own");
         SelectionPanel card = main.Hud!.Part<SelectionPanel>();
         Check("who cannot fight is not offered it", !card.Buttons.ContainsKey(Act.AttackMove) && card.Buttons.ContainsKey(Act.Retreat));
-        // A click on the mask over him, well above his head, takes him and nobody else.
+        // A click on the mask over him, well above his head, takes him and nobody else. Of two who stand close together one mask is painted higher.
+        int second = await Put("understudy", 0, world.CellOf(spy) + 1);
+        await Frames(4);
         battle.SelectOnly(_ => false);
-        await Click(battle.Camera.UnprojectPosition(battle.PlaceOf(spy) + Vector3.Up * (UnitModels.HeightOf(battle.Match.World.Types[battle.Now.Type[spy]]) + UnitBars.Above)) - new Vector2(0, UnitBars.SignOver), MouseButton.Left);
-        Check("a click on the mask takes the spy", battle.Selected.SetEquals([spy]), string.Join(" ", battle.Selected));
+        await Click(battle.SpySigns[spy], MouseButton.Left);
+        bool first = battle.Selected.SetEquals([spy]);
+        await Click(battle.SpySigns[second], MouseButton.Left);
+        Check("a click on the mask takes the spy, also of two who stand close together", first && battle.Selected.SetEquals([second]), string.Join(" ", battle.Selected));
+        world.Give(new Command(0, OrderKind.Move, home, -1, [world.IdOf(second)]));
+        await Frames(6);
         await Tap(Key.Q);
         Check("the whole army goes without him", battle.Selected.Count > 0 && !battle.Selected.Contains(spy), string.Join(" ", battle.Selected));
         battle.SelectOnly(spy);

@@ -7,9 +7,6 @@ namespace TidebreakWars.Game;
 /// <summary>Health bars, ranks and warnings above the units.</summary>
 public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 {
-    /// <summary>How far the bar is above the head, in m, and the sign of a spy above the bar, in points. A click on the sign takes him: Battle.OnSpySign.</summary>
-    internal const float Above = 2.2f, SignOver = 17;
-
     /// <summary>Over the building: what is happening to it, whose work it is, and for how long. It can be read from the normal height.</summary>
     private void PaintHack(Snapshot now, HackView hack)
     {
@@ -168,6 +165,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         PaintMines();
         PaintSpies(now);
         NoteGiants();
+        Battle.SpySigns.Clear();
         for (int i = 0; i < now.Count; i++)
         {
             if (!now.Alive[i] || now.Within[i] >= 0 || now.Young[i] && now.CarriedBy[i] >= 0 || now.Spies[i] == SpyLook.Guise) continue;
@@ -177,7 +175,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             bool risks = now.Kind[i] is Mover.Land or Mover.Ship && Hud.Alarms.Calls.Count > 0 && Hud.Alarms.Calls[0].Kind == AlarmKind.Sea && Hud.Part<TideClock>().Warns(now, i);
             float shown = spy || Settings.Has(Habit.HealthBars) || pointed || chosen && (Battle.Selected.Count <= 8 || now.Health[i] < 0.995f) || now.Caught[i] || now.Exposed[i] || now.Melts[i] is > 0 and < MeltsSoon ? 1 : Mathf.Clamp((float)(HitStays + 1 - Battle.SinceHit(i)), 0, 1);
             if (shown <= 0 && !risks) continue;
-            Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + Above);
+            Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
             if (!Hud.Sight.See(place, out Vector2 at)) continue;
             UnitType type = Battle.Match.World.Types[now.Type[i]];
             if (at.X < -60 || at.Y < (type.IsGiant ? -200 : -20) || at.X > all.X + 60 || at.Y > all.Y + 20) continue;
@@ -227,6 +225,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (now.Rank[i] > 0 && ranked) Chevrons(this, giant ? new Vector2(bar.Position.X - 17, at.Y + 7) : new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], giant ? 1.9f : 1.35f);
             // Where a click would make them stay with it, the line at the mouse has its name.
             if (pointed && Hud.Points && !(chosen && Battle.Selected.Count == 1) && Battle.Intent().Kind != OrderKind.Escort) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
+            if (spy && now.Player[i] == Battle.Player) Battle.SpySigns[i] = at - new Vector2(0, 17);
             if (now.Exposed[i] && !now.Caught[i]) State("eye", T("Found"), Bad);
             else if (spy && now.LookedAt[i] > 0) State("eye", T("Watched! Go away"), Clock % 0.4 < 0.25 ? Bad : Ink);
             else if (spy && now.Spies[i] != SpyLook.Bare && now.Robbery[i] <= 0) State(now.Spies[i] == SpyLook.Under ? "dive" : "mask", now.Spies[i] == SpyLook.Under ? T("Under water") : T("Masked"), Good);
@@ -240,8 +239,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             {
                 if (pointed) { Name(at + new Vector2(0, -34), word, colour); return; }
                 if (risks) return; // it has the sign of the alarm already
-                Disc(this, at - new Vector2(0, SignOver), 12, new Color(Dark, 0.85f));
-                Icon(this, icon, at - new Vector2(0, SignOver), 18, colour);
+                Disc(this, at - new Vector2(0, 17), 12, new Color(Dark, 0.85f));
+                Icon(this, icon, at - new Vector2(0, 17), 18, colour);
             }
         }
 
