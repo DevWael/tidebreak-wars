@@ -83,8 +83,12 @@ public sealed partial class CoastScreen(War? war) : Control
         if (_war.Threat is { } threat) _threat = _view.Point(threat.From, threat.To, Sides.Colour(_war.Posts[threat.From].Owner));
         if (_war.IsLast) { RestAtLast(); return; }
         // The first evening: where to begin is open already. A press on the map leads elsewhere.
-        Choose(_war.Fight?.Region ?? (_war.Round == 1 && _friends == null ? Best() : null));
+        bool offers = _war.Fight == null && _war.Round == 1 && _friends == null;
+        Choose(offers ? Best() : _war.Fight?.Region);
+        _offered = offers;
     }
+
+    private bool _offered; // nobody has pressed for it, so Escape leaves the map
 
     /// <summary>Where a win brings the most.</summary>
     private int Best() => Coast.Regions.Select(r => r.Number).Where(r => _war.FightFor(r) != null).OrderByDescending(r => _war.Gains(r).Length).ThenBy(r => _war.EnemyAids(_war.FightFor(r)!).Length).First();
@@ -93,6 +97,7 @@ public sealed partial class CoastScreen(War? war) : Control
     {
         if (IsFreshTogether) return; // first the host says how the war begins
         if (_war.Fight is { } fight) region = fight.Region; // until it is over nothing else can be done
+        _offered = false;
         int? before = _chosen;
         _chosen = region;
         _attack?.QueueFree();
@@ -101,7 +106,7 @@ public sealed partial class CoastScreen(War? war) : Control
         if (next is { Attack: true } && !_war.IsLast) _attack = _view.Point(next.From, next.Region, Sides.Colour(War.Player));
         LightUp();
         PointAt(region);
-        _view.Dim(next != null);
+        _view.Dim(next != null && !_war.IsLast); // there all of the coast counts
         _view.Look(region, next != null ? (Language.Rtl ? -0.24f : 0.24f) : 0, near: _war.IsLast ? 0.95f : next != null ? 0.60f : 0.86f);
         if (_war.IsLast && next != null) ShowLast(next); else if (region is { } shown) ShowRegion(shown, next); else { Clear(); if (before is { } last) _signs.Hold(last); }
     }
@@ -146,7 +151,7 @@ public sealed partial class CoastScreen(War? war) : Control
         {
             if (_question != null) CloseQuestion();
             else if (_news != null) Hurry();
-            else if (_chosen != null && _war.Fight == null && !_war.IsLast) Choose(null);
+            else if (_chosen != null && _war.Fight == null && !_war.IsLast && !_offered) Choose(null);
             else Closed?.Invoke();
         }
         else if (key.PhysicalKeycode is Key.Enter or Key.KpEnter or Key.Space)
