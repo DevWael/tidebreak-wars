@@ -86,7 +86,7 @@ So the program has no long pictures left there. What is left is the graphics car
 | Every unit and building, firing, falling, as a giant | 5 |
 | Five minutes of four against four on High | 3 |
 
-None of these is one for which a picture has to wait by itself. When the player changes between Low and High in a match, 111 are made at once in the next picture, while the pause menu is still open, and none later. How long they take on a Mac is not measured.
+The engine counts all of them as made for a new thing, and none as missing while it draws. When Low and High are changed in a match, 111 are asked for in the next picture, and none in the minute after. How long they take on a Mac is not measured.
 
 ## Stops in a long match
 
