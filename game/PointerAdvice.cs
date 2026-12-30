@@ -180,13 +180,14 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
     }
 
     private const float NearEnough = 14; // m: whoever is sent onto a rock or a house stands beside it
+    private const float BesideBase = 45; // m: ground that is open but taken, such as by a large building that he has not seen yet. "No way there" stood on the enemy base (docs/second-stranger.md).
 
     /// <summary>He is sent to where he can never stand, such as a tank into the deep channel: he only goes to the nearest shore, and without a word that looks as if he did not obey.</summary>
     private bool StopsShort(PointerRoute route, Snapshot now)
     {
         RouteLeg leg = route.Leg;
         return leg is { Kind: OrderKind.Move or OrderKind.AttackMove or OrderKind.Reverse, Found: true, Blind: false, Points.Count: > 0, Risk: not Risk.NoWayBack } && route.Cell >= 0 && now.Knows(route.Cell)
-            && Battle.GroundOf(leg.Points[^1].Cell) is var end && Battle.GroundOf(route.Cell) is var wish && new Vector2(end.X - wish.X, end.Z - wish.Z).Length() > NearEnough;
+            && Battle.GroundOf(leg.Points[^1].Cell) is var end && Battle.GroundOf(route.Cell) is var wish && new Vector2(end.X - wish.X, end.Z - wish.Z).Length() > (Battle.Match.World.Map.EverOpen(route.Type.Mover, route.Cell) ? BesideBase : NearEnough);
     }
 
     private const int LongWait = 15 * Tide.TicksPerSecond;

@@ -16,6 +16,8 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
 
     /// <summary>The plate of the player, for the self-test.</summary>
     public Rect2? Own { get; private set; }
+    /// <summary>Whose weapons have a flag, for the self-test.</summary>
+    public Dictionary<int, Rect2> Flags { get; } = [];
     /// <summary>The last lines at the mouse, for the self-test.</summary>
     public string Said { get; private set; } = "";
     /// <summary>What a strike would do at the mouse, for the strip at the bottom: nothing may lie on the target.</summary>
@@ -25,6 +27,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
     protected override void Paint(Snapshot now)
     {
         Own = null;
+        Flags.Clear();
         Said = "";
         _about.Clear();
         StrikeState[] coming = [.. now.Strikes.Where(s => s.Done == 0)];
@@ -68,11 +71,20 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         Plain(this, new Vector2(box.GetCenter().X, 68), time, Menu.Letters(time, Kit.Text, box.Size.X - 6, Title, true), own && power.Held ? Bad : light, HorizontalAlignment.Center, Title);
         if (Sides.Many) Sides.Draw(this, new Vector2(box.GetCenter().X + 20, 18), 5, power.Team);
         int left = more < 0 ? 0 : Hud.Alarms.Weapons.Count - more;
-        if (left > 0) Plain(this, new Vector2(box.GetCenter().X, 88), $"+{left}", Kit.Small, Quiet, HorizontalAlignment.Center, Title);
+        // Whose it is: his flag. A player took the silo of his friend for a bomb that falls on himself (docs/second-stranger.md).
+        if (!own && Battle.Replay == null && !Sides.Many && Sides.NationOf(power.Player) is { } nation) Owned(nation.Flag, new Rect2(box.GetCenter().X - (left > 0 ? 24 : 12), 74, 24, 16), IsFriends(power) ? Good : Bad);
+        if (left > 0) Plain(this, new Vector2(box.GetCenter().X + (own || Sides.Many ? 0 : 14), 88), $"+{left}", Kit.Small, Quiet, HorizontalAlignment.Center, Title);
         Tip tip = TipOf(power, type);
         if (left > 0) tip = tip with { Text = tip.Text + "\n" + string.Join("\n", Hud.Alarms.Weapons.Skip(more).Select(w => $"{Owner(w.Power)}: {T(NameOf(w.Type))} {TimeOf(w.Power)}")) }; // no text
         Button(box, _ => Press(power, type), tip);
         if (own) Own = box;
+
+        void Owned(Texture2D flag, Rect2 at, Color frame)
+        {
+            Flags[power.Player] = at;
+            DrawRect(at.Grow(1.5f), frame);
+            DrawTextureRect(flag, at, false);
+        }
     }
 
     internal void Press(PowerState power, int type) { if (IsOwn(power)) Battle.AimStrike(type); else LookAt(Battle.Now, type, power.Player); }
