@@ -158,14 +158,14 @@ Strength, those who gather against those who do not:
 
 | | Great Delta | Salt Coast | Storm Coast | Northern Fjords |
 | --- | --- | --- | --- | --- |
-| Hard | 52.9 % ± 2.4 (280) | 61.9 % ± 4.2 (80) | STORM | 50.6 % ± 2.4 (280) |
-| Admiral | 58.1 % ± 5.2 (80) | 48.1 % ± 4.4 (80) | STORMA | not measured |
+| Hard | 52.9 % ± 2.4 (280) | 61.9 % ± 4.2 (80) | 54.4 % ± 3.9 (80) | 50.6 % ± 2.4 (280) |
+| Admiral | 58.1 % ± 5.2 (80) | 48.1 % ± 4.4 (80) | not measured | not measured |
 
 So it is a little stronger, or as strong. It pays for that: 50 to 54 % of all losses are on its side.
 
 **Does it use the front well?** On the large coasts it did not: half of the army was on the way while the first ones fought. Now it waits for them. On the small ones (Wadden Sea, Nile Delta) an attack sets off as one already, and only new units follow it by themselves. To let them follow only as a group was tried again in 800 matches and won 48.6 % ± 0.9, so it went out.
 
-**The retreat on Storm Coast.** With it against without it, Admiral, 200 matches: 50.2 % ± 2.4, and 49.0 % ± 0.7 of all losses. It won nothing and saved hardly anything, because whoever goes home there is gone for minutes. So it is left out for ways of more than 450 m and stays on the small coasts, where one sees it. RETREAT
+**The retreat on Storm Coast.** With it against without it, Admiral, 200 matches: 50.2 % ± 2.4, and 49.0 % ± 0.7 of all losses. It won nothing and saved hardly anything, because whoever goes home there is gone for minutes. So it is left out for ways of more than 450 m and stays on the small coasts, where one sees it. The version with that limit is not counted yet.
 
 ## Tried, and out again
 
