@@ -1,0 +1,25 @@
+namespace TidebreakWars.Rules;
+
+// What makes Easy a match for somebody who plays for the first time, builds a little of everything and sends it all with one order. Its units
+// and its prices stay those of everybody: it only has fewer of them for a while, and leaves the enemy in peace until it attacks. The numbers come from
+// "beginner" of the match tool (docs/first-hour.md). Missions, survival and the walking island were weighed with the Easy of before and keep it.
+public sealed partial class Builder
+{
+    private const int FewUntil = 12 * Minute, OneMoreEach = 2 * Minute; // so long its army stays small, and how fast it grows then: whoever does nothing has to lose in the end
+    private const int FirstAircraft = 20 * Minute;                      // a beginner has nothing against them, and one airship took a whole army
+    /// <summary>From when it thinks of a giant and of a weapon of mass destruction: only to end a match that does not end.</summary>
+    internal const int GreatThings = 30 * Minute;
+
+    private readonly bool _gentle;
+
+    internal static bool IsGentle(Match match, BotLevel level) => level == BotLevel.Easy && match.Setup.Mission == null && !match.Setup.AgainstOne;
+
+    /// <summary>Strength that its army may have besides the usual: none at first, and later more and more.</summary>
+    private int Grown => _gentle ? Math.Max(0, _world.Tick - FewUntil) / OneMoreEach : 0;
+
+    /// <summary>Whether a building of its plan has to wait for later.</summary>
+    private bool IsForLater(int type) => _gentle && _world.Types[type].Role == Role.Airfield && _world.Tick < FirstAircraft;
+
+    /// <summary>Whether it leaves a place alone that it could explore. Its two hovercraft shoot at what they meet, and so a beginner lost his first extractors before he had an army.</summary>
+    private bool KeepsAway(int cell) => _gentle && !IsNear(cell);
+}
