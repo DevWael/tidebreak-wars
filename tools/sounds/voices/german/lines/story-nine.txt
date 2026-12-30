@@ -1,0 +1,151 @@
+# The story of Station Nine: Loretta, Hatem and a very polite machine under the sea
+m_nine1_briefing0 | Klosterfels | [close, unhurried, unrolling a map] Jedes Frühjahr spielen beide Bündnisse [slower, Klosterfels set down gently] um den Klosterfels. | -
+m_nine1_briefing1 | Flut | [level steps, Flut lifted a little] Wer bei Flut oben steht, [easy, sliding down] dem gehört er ein Jahr lang. | -
+m_nine1_briefing2 | Postkarten | [brisk, getting it over with] Hatem hat dreimal gewonnen. [a small stop, unwillingly warm on Postkarten] Er schickt mir Postkarten. | -
+m_nine1_go0 | Wasser | [bright, one push of breath, peak on Wasser] Sei vor dem Wasser oben, [light, already falling] Commander. | -
+m_nine1_hello0 | uns | [sings it down the whole mountain] Guten Morgen, Nachbarn! [generous, rolling] Der Tee ist aufgesetzt. [sudden stop, uns short and high] Für uns. | -
+m_nine1_taken2 | hast | [voice jumps up on hast] Du hast ihn! [back down, an aunt about wet shoes] Jetzt halt ihn trocken. | -
+m_nine1_counter11 | Stuhl | [voice flies up to Stuhl and tips over] Du sitzt auf meinem Stuhl! | -
+m_nine1_walls0 | mögen | [even, a hostess showing seats] Schick deine Soldaten in die Mauern. [half to herself, a smile on mögen] Soldaten mögen Mauern. | Schick deine Leute in die Mauern. Leute mögen Mauern.
+m_nine1_great2 | guten | [brisk, shuts the subject like a lid] Schluss mit der Höflichkeit. [rolls up, hugs the word guten] Jetzt kommen meine guten Panzer! | Schluss mit der Höflichkeit. Jetzt kommen meine guten Wagen!
+m_nine1_rises0 | lieben | [mock pity, long vowels] Nasse Füße? [purrs low, lieben drawn out] Meine Boote lieben nasse Füße. | -
+m_nine1_year3 | uns | [breathless, on tiptoe] Flut! [opens wide, holds on to uns] Der Klosterfels gehört uns! [falls in behind, fast and laughing] Macht mal jemand ein Foto? | -
+m_nine1_well0 | Postkarte | [breath through the nose, honest] Gut gespielt. [grumbled low, Postkarte a little warmer] Du kriegst eine Postkarte. | -
+m_nine1_wakes3 | auf mir | [gong on Neun, then level] Station Neun. Guten Morgen. [a stop too long, auf mir politely underlined] Es steht jemand auf mir. | - | moment=A voice from the seabed opens its counter after sixty-five years asleep. It has noticed people on its own roof and mentions this without reproach.
+m_nine1_closed1 | geschlossen | [rises on Meer, sets geschlossen down flat] Das Meer ist geschlossen. [too friendly, a shutter coming down] Bitte gehen Sie nach Hause. | -
+m_nine1_guests3 | reinkommen | [out of breath, no jokes] Das Ding gehört nicht uns. [lower, faster] Meine Leute sind nass, Commander. [small, hat in hand, rising on reinkommen] Dürfen wir reinkommen? | -
+m_nine1_fleet1 | unserer Seite | [stops writing, voice lifts on unserer Seite] Hatem, auf unserer Seite? [businesslike, quick] Ich schicke Schiffe. [sinks, warm and private] Allein schon, um das zu sehen. | -
+m_nine1_leaves5 | liebste | [held back, almost secret] Das Meer geht. [bursts, hugs liebste, the rest runs after] Meine liebste Stunde! [grand bow in the voice] Nach dir, Commander. | -
+m_nine1_down2 | Au | [one polite, tiny note] Au. [picks up the timetable again, level] Diese Station ist wegen Reparatur geschlossen. | -
+m_nine1_eight0 | Acht | [clear as a platform number, Acht raised] Acht weitere Masten haben geöffnet. [lingers on angenehmen, she likes it] Einen angenehmen Tag. | -
+m_nine1_tea0 | Zucker | [long breath out, sits down on it] Acht. [slowly brightens, an arm around you] Commander, wegen dem Tee. [soft, rising like a question] Zucker? | -
+m_nine1two_parked0 | Straße | [calls it like good news] Loretta! [remembers to be offended, lower, Straße broad and heavy] Du parkst auf meiner Straße. | -
+m_nine1two_wet2 | rauf | [short, clipped, quite sober] Die Straße geht unter. [sharp upward sweep, top on rauf] Panzer rauf auf den Felsen! [steadier, pleased, broad and lower] Meine Schiffe kommen. | Die Straße geht unter. Alle Wagen rauf auf den Felsen! Meine Schiffe kommen.
+m_nine1two_see0 | unserer Seite | [level, then unserer Seite stretched in disbelief] Hatem, auf unserer Seite? [quick and firm, over her shoulder] Ich lasse die Schiffe wenden. [a dry breath of laughter] Allein schon, um das zu sehen. | -
+m_nine1two_fog1 | Aussicht | [gentle, tidying up, Aussicht a shade higher] Die Aussicht [one step down, finished] ist ebenfalls geschlossen. | -
+m_nine1two_eyes0 | du | [clipped, squinting] Ich habe die langen Rohre und sehe nur Nebel. [reaches out, du the highest note] Schau du für mich! | Ich reiche weit und sehe nur Nebel. Schau du für mich!
+m_nine2_briefing0 | Geld | [reads it out, faster and faster] Der zweite Mast steht im Orkanfort. [slaps the paper, voice cracks on Geld] Und er will Geld! | -
+m_nine2_briefing1 | höflich | [folding paper, matter of fact, level] Seit {1961|neunzehnhunderteinundsechzig} hat keiner bezahlt. [slows, real respect on höflich] Er bleibt trotzdem sehr höflich. | -
+m_nine2_briefing2 | schiefgehen | [three light steps, a finger each] Wir zahlen, er macht das Meer auf, alle gehen heim. [leans back, schiefgehen wide and sunny] Was soll da schon schiefgehen? | -
+m_nine2_hello0 | passend | [a proud little ring] Willkommen an Mautstelle Zwei. [sweet, one light tap on passend, then level] Bitte halten Sie das Geld passend bereit. | -
+m_nine2_race0 | mehr | [announced loud to the whole room] Drei Leute, eine Rechnung. [running uphill, jumps on mehr] Loretta, wetten, ich zahl mehr als du? | -
+m_nine2_race20 | Goldlaster | [very low, no hurry at all] Die Wette gilt. [snaps upright, crisp on Goldlaster] Goldlaster raus, Commander! | -
+m_nine2_tax0 | Steuerprüfung | [nurse-soft, unhurried] Kein Grund zur Sorge. [level again, Steuerprüfung slipped in politely] Das ist nur eine Steuerprüfung. | -
+m_nine2_paid10 | du | [smooth as cream, slightly too quick] Ich habe meinen Teil bezahlt. [turned on him sweetly, du lifted] Und du, Hatem? | -
+m_nine2_paid20 | Erster | [bursts out, mouth half full] Schon längst! [higher, digging in, defiant on Erster] Als Erster sogar! | -
+m_nine2_pays2 | zu dritt | [sincere, quick] Vielen Dank. [counting heads, voice slowly rising] Das war die Maut für einen. [bright, zu dritt as if it were nice news] Sie sind zu dritt. | -
+m_nine2_asks1 | neunhundertneunundneunzigtausend | [brisk clerk, running a finger down] Mit Zinsen seit {1961|neunzehnhunderteinundsechzig} macht das: [one breath, only the first neun a little high] {999.999|neunhundertneunundneunzigtausend neunhundertneunundneunzig}. [looks past you, singsong] Der Nächste, bitte. | -
+m_nine2_idea0 | Ketten | [at your ear, conspiring, low] Commander, ich habe eine bessere Idee. [holds it back, then a delighted rumble on Ketten] Sie fährt auf Ketten. | -
+m_nine2_storm2 | Westen | [finger on the map, Westen crisp] Bei Ebbe ist die Mauer im Westen offen. [mumbled quickly, coins and guilt] Hier, mein letztes Geld. | -
+m_nine2_last-word0 | beendet | [glasses off, a tone deeper, beendet closed softly] Ihr Besuch ist beendet. [quiet and even, no smile] Bitte verlassen Sie die Küste. | -
+m_nine2_ribbon0 | du | [calls it out, broad and festive] Die Tür ist offen, Commander. [swells with pride, up on du] Das Band darfst du durchschneiden! | -
+m_nine2_taken2 | nächste | [neat and level, no regret] Diese Mautstelle ist geschlossen. [warmly helpful, nächste points upward] Bitte benutzen Sie die nächste. | -
+m_nine2_who0 | wirklich | [slow and level, then a stop] Na, Hatem. [silky, laying the trap, lingers on wirklich] Wie viel hast du wirklich bezahlt? | -
+m_nine2_nothing0 | Nichts | [one stop, shrinks, high and thin] Nichts. [suddenly curious, low] Und du? | -
+m_nine2_all0 | du | [the dignity slips, half a laugh] Auch nichts. [ashamed, slows down] Commander, ich glaube, [warm weight on du, the rest falls away] du hast für uns alle bezahlt. | -
+m_nine3_briefing0 | Brief | [in at the door, quick, half breathless] Die Maschine darf ruhen. [hushed, held to the light, Brief stretched] Das steht hier, in einem Brief von {1961|neunzehnhunderteinundsechzig}. | -
+m_nine3_briefing1 | Post | [flat shrug, spoon going round] Der ist nie angekommen. [as if this explained everything, lands on Post] Wir haben ihn bei der Post gefunden. | -
+m_nine3_briefing2 | vorsichtig | [drawing the line, clear and low] Bring ihn übers Eis zur Sundfestung. [catches your sleeve, vorsichtig long and soft] Und fahr bitte vorsichtig. | -
+m_nine3_which0 | Laster | [loud and proud, up on Laster] Der Brief ist in einem dieser Laster. [slides off quickly, half as loud] Frag mich nicht, in welchem. | -
+m_nine3_first0 | Ingenieure | [sharp, cut short] Im Eis liegen Minen. [clear command, Ingenieure a step higher] Ingenieure zuerst, Commander! | Im Eis liegt etwas. Ingenieure zuerst, Commander!
+m_nine3_road0 | Sommer | [cool, window sliding open] Diese Straße ist im Winter gesperrt. [perfectly serious, slightly brighter on Sommer] Bitte warten Sie auf den Sommer. | -
+m_nine3_snow0 | wärmer | [chest out against the wind, shivering] Solche Stürme haben wir daheim auch. [teeth chattering, stubborn weight on wärmer] Nur wärmer! | -
+m_nine3_calm1 | nett | [barely moving her lips, almost no voice] Station Neun hält das Meer für uns an. [floats up on nett, Falle lower, darker] Ist das nett oder eine Falle? | -
+m_nine3_hurry0 | runter | [one breath, no melody] Wenn das Meer kommt, bricht das Eis. [cuts through, high, bites runter] Dann musst du runter sein! | -
+m_nine3_arrives1 | Post | [forgets the gong, a quick high breath] Post! [slowly, very quiet, nearly laughing at the end] Seit {1961|neunzehnhunderteinundsechzig} hat mir niemand geschrieben. | -
+m_nine3_stamp0 | keine Marke | [the smile stops halfway] Einen Augenblick. [colder, slower, lands on keine Marke] Dieser Brief hat keine Marke. | -
+m_nine3_refused2 | angenommen | [recites the rule evenly, angenommen sinks] Briefe ohne Marke werden nicht angenommen. [almost a request, then closed] Bitte verlassen Sie den Schalter. | -
+m_nine3_stamps0 | habe | [leaps up, hand in the air] Eine Marke? [louder still, proud peak on habe] Ich habe Marken! [hears himself, dives low, much faster] Fragt mich nicht, warum. | -
+m_nine3_cracks0 | keiner | [watches it go, one long breath] Da geht sie hin, unsere Straße. [brisk, brighter, up on keiner] Na, jetzt folgt uns wenigstens keiner. | -
+m_nine3_swim0 | schwimmen | [a helpful little footnote, schwimmen lifts pleasantly] Mein Personal kann schwimmen. | - | moment=Loretta is glad that at least nobody follows them over the water. Station Nine feels it is only fair to correct the information.
+m_nine3_sails9 | Schiff | [discovers it as he speaks] Die Straße ist jetzt Meer. [wide, horn blast of joy on Schiff] Dann bringt eben mein Schiff die Marken! | -
+m_nine3_drones0 | Drohnen | [sighs it, tired of this] Schon wieder Minen, jetzt im Wasser. [light and quick, up on Drohnen] Lass die Drohnen vorfliegen. | Schon wieder etwas, jetzt im Wasser. Lass die Drohnen vorfliegen.
+m_nine3_sunk2 | mehr | [an arm around you, gruff] Nicht weinen, Commander. [quicker, not quite sure, leans on mehr] Ich habe noch mehr Marken. | -
+m_nine3_docks2 | Kamel | [bent close, tasting Kamel slowly] Eine Marke mit einem Kamel. [endlessly patient, level as before] Bitte gedulden Sie sich, sie wird geprüft. | -
+m_nine3_card0 | mich | [turning it over, puzzled, slow and low] Hatem, die Marke klebt auf einer Postkarte. [reads, slows, stops] Und die ist ... [mich with nearly no voice] an mich. | -
+m_nine3_every0 | jedes Jahr | [too cheerful, jedes Jahr a shade high] Du kriegst doch jedes Jahr eine. | -
+m_nine3_when0 | verloren | [soft, placing the first card] Nur wenn du gewinnst. [softer, the second card, verloren sinks] Dieses Jahr hast du verloren. | -
+m_nine3_other0 | anderes | [all the air leaves him, tiny] Ja ... [honest, trips over anderes, then runs away] Auf der steht was anderes. | -
+m_nine3_good2 | Ruhe | [approves, small bright stamp] Die Marke ist gültig. [important, slow, both words equally weighted] Ich lese. [quick hush on Ruhe, trembling a little] Ruhe, bitte. | -
+m_nine3_reads0 | Gut gemacht | [finger under the line, slow, hushed] Hier steht: [hardly dares, warm breath on Gut gemacht] Gut gemacht, Sie dürfen ruhen. [folds it, softer, end left open] Das muss mir jemand laut sagen. | -
+m_nine3_both0 | Beide | [the gong is back, Beide raised] Beide Commander [exact address, clear, a hopeful lift at the end] bitte zur Hauptstation. | -
+m_nine3_shirt0 | sauberes | [once more, slower, tasting it warmly] Wir beide. [brisk and fond, sauberes gets a tap] Hatem, zieh dir ein sauberes Hemd an. | -
+m_nine3two_briefing2 | Eis | [clear and careful, slows down on Eis] Du bringst den Brief übers Eis zur Sundfestung. [light, so nobody worries] Ich suche die Minen. | Du bringst den Brief übers Eis zur Sundfestung. Ich prüfe den Weg.
+m_nine3two_first0 | dicht | [sharp, tight, little air] Im Eis liegen Minen. [already walking, firm] Meine Ingenieure gehen vor. [calls over the shoulder, long on dicht] Bleib dicht hinter ihnen! | Im Eis liegt etwas. Meine Ingenieure gehen vor. Bleib dicht hinter ihnen!
+m_nine3two_open7 | los | [out of breath, glad] Der Weg ist frei. [one loud push on los, the rest tumbles after] Fahr los, bevor ihn wieder jemand zumacht! | -
+m_nine3two_stuck-ship7 | Schiff | [rattled off fast, Schiff bumps out loud] Die Marken sind auf meinem Schiff, und das steckt im Eis. [thumps the full stop, short] Fragt nicht! | -
+m_nine3two_sails9 | wieder | [solemn captain's speech, broad and deep] Die Straße ist jetzt Meer. [cap in the air, wieder shouted high] Und mein Schiff ist wieder ein Schiff! | -
+m_nine3two_sunk2 | mehr | [tender, very slow] Nicht weinen, Loretta. [brighter, up on mehr] Ich habe noch mehr Marken. | -
+m_nine4_briefing0 | unter | [breath only, lamp turned low] Die Hauptstation liegt [one step lower, unter pressed down] unter der Stadt der Neun Arme. | -
+m_nine4_briefing1 | Also | [ticked off low and quick] Nachts hat sie zu. [delighted hiss, Also stretched, the rest quick] Also gehen wir nachts. [lower, quietly proud] Da rechnet keiner mit uns. | -
+m_nine4_briefing2 | Hemd | [as if asking for salt, light, level] Du nimmst die Stadt. [resigned, a sigh before Hemd] Wir warten, bis Hatem ein Hemd gefunden hat. | -
+m_nine4_quiet0 | leise | [quick, on one breath] Soldaten in die Boote, Commander. [almost no voice, leise drawn out] Und leise, bitte. | Alle in die Boote, Commander. Und leise, bitte.
+m_nine4_loud0 | Glück | [huge, Glück rolls across the water] {VIEL GLÜCK|Viel Glück}, [falls from it, bitten off in shock] {COMMANDER|Commander}! | -
+m_nine4_closed0 | morgen früh | [a yawn folded away] Die Station ist geschlossen. [kind, half asleep, morgen früh yawned softly] Bitte kommen Sie morgen früh wieder. | -
+m_nine4_inside6 | gleichzeitig | [reading, quick murmur, then clear] Die Tür hat zwei Schlösser: [underlines gleichzeitig, evenly, firmly] beide Tore, gleichzeitig. [quick, lifting] Ich schicke dir Flieger. | -
+m_nine4_sunrise0 | Beide Tore | [tight, high, pressed for time] Es wird bald hell, Commander. [drives it, Beide Tore on top, schnell falls behind] Beide Tore, schnell! | -
+m_nine4_hired2 | spät | [checks the list, a caught breath] Sie sind also die Nachtschicht. [starts out strict and firm, spät falls warmly] Sie kommen {65|fünfundsechzig} Jahre zu spät. | -
+m_nine4_yes0 | ja | [through a fixed smile] Sag ja, Commander. [elbow in the ribs, second ja faster, sharper] Sag einfach ja. | -
+m_nine4_duty1 | Sie | [official and warm, Sie handed over] Meine Wachen hören ab sofort auf Sie. [confidential, lower, about difficult colleagues] Die Tagschicht darf nicht zu früh herein. | -
+m_nine4_pay0 | zahlt | [thinks aloud, drawn out] Wir arbeiten jetzt also für die? [businesslike, up on zahlt] Was zahlt die denn? | -
+m_nine4_coffee0 | fünfundsechzig | [proud of the terms] Einen Kaffee im Jahr. [adding up, slowing down, a small gong on fünfundsechzig] Sie haben {65|fünfundsechzig} gut. | -
+m_nine4_early0 | Süden | [alarmed, voice jumps up on Süden] Die Tagschicht! Von Süden! [drops, appalled by such manners] Die sehen motiviert aus. | -
+m_nine4_manager1 | beschäftigt | [tiny breath in, off the script] Oh. Der Chef der Tagschicht. [hissed through a smile, beschäftigt highest] Bitte tun Sie beschäftigt. | -
+m_nine4_rockets1 | großer | [climbs all the way, großer the widest] Das ist aber ein großer Chef. [quick and helpful, drops behind] Ich schicke meine besten Raketen, Commander. | Das ist aber ein großer Chef. Ich schicke meine besten Leute, Commander.
+m_nine4_ends2 | beide | [warm bell, end of the day] Ihre Schicht ist zu Ende. [grand and slow, beide spread wide] Die Tür öffnet sich für beide Commander. | -
+m_nine4_ship0 | Hatem | [radio close, cramped] Das sind wir, im U-Boot. [flat, every excuse leans on Hatem] Den Namen hat Hatem ausgesucht. | -
+m_nine4_small0 | eng | [small, squeezed thin, brave] Sauber ist es ja. [honest now, eng pressed out high] Nur sehr eng. [lets go a little, polite and hurried] Bitte beeil dich, Commander. | -
+m_nine4_sunk2 | Hemd | [cheerful, water in the voice] Wir können schwimmen. [one second of grief, Hemd low and long] Das Hemd nicht. [calls out, wide and happy] Wir nehmen das nächste Boot! | -
+m_nine4_enter2 | Ein Hemd | [eyes on the list, level tick] Zwei Commander. [same tick, Ein Hemd a hair longer] Ein Hemd. [warmer, very civil] Bitte treten Sie ein. | -
+m_nine4_after0 | dir | [exquisite, lingers on dir, no hurry at all] Nach dir, Hatem. | -
+m_nine4_no0 | dir | [high chuckle, waving it off] Nein, nein. [big and generous, leaning on dir] Nach dir. | -
+m_nine4_door0 | zehn | [pleasant, even, zehn set slightly apart] Die Tür schließt in zehn Sekunden. | -
+m_nine4two_briefing2 | zweit | [counted on the map, zweit quietly pleased] Zwei Tore, und wir sind zu zweit. [patience with a smile in it] Hatem kommt, sobald er ein Hemd gefunden hat. | -
+m_nine4two_loretta0 | Hügel | [big chest behind the whisper, Hügel pushed forward] Loretta, erst die Geschütze auf dem Hügel. [guilty, lower, a little smaller] Die hören jedes Boot. | Loretta, erst die Großen auf dem Hügel. Die hören jedes Boot.
+m_nine4two_hill-taken2 | haben | [museum guide, bright, reading a sign] Bitte berühren Sie die Nachtgeschütze nicht. [stops short, small and human] Oh. [still polite, haben sinks with regret] Sie haben sie berührt. | Bitte berühren Sie die Nachtlichter nicht. Oh. Sie haben sie berührt.
+m_nine4two_sees0 | kleine | [lectures, neat, kleine pinched and high] Große Kanonen, kleine Augen. [lowers it, the secret of the trade] Die treffen nur, was ihnen jemand zeigt. | Große Dinger, kleine Augen. Die sehen nur, was ihnen jemand zeigt.
+m_nine4two_inside7 | gleichzeitig | [murmured, tracing a yellow line] Die Tür hat zwei Schlösser: [clicks into place, gleichzeitig bright and quick] beide Tore, gleichzeitig. [on her feet, light, almost thrown away] Ich nehme den Luftweg. | -
+m_nine4two_fly2 | Flieg | [puffs up, credit in the voice] Die Flak ist aus! Ich hab den Schalter gefunden! [throws Flieg high, wide open] Flieg, Loretta! | Der Himmel ist frei! Ich hab den Schalter gefunden! Flieg, Loretta!
+m_nine4two_early0 | Süden | [sharp and high, wide awake] Die Tagschicht! [two quick pointers, Süden higher than Furt] Von Süden und durch die Furt! [disapproves, one tone lower] Die sehen motiviert aus. | -
+m_nine4two_rockets2 | großer | [awe climbs, tops out on großer] Das ist aber ein großer Chef. [dealt out briskly, lower, left and right] Raketen für dich, lange Rohre für Loretta! | Das ist aber ein großer Chef. Du gehst nah ran, Loretta bleibt weit weg!
+m_nine4two_small0 | Harpunen | [polite guest, voice kept small] Sauber ist es. Und sehr eng. [spots them, voice flies up on Harpunen] Und am Kai stehen Harpunen! | -
+m_nine5_briefing0 | ruhen | [no gong at all, ruhen barely voiced] Ich möchte ruhen. [a small tired step down] Meine vier Arme nicht. [confided, ashamed, almost whispered] Die glauben nur Commandern. | -
+m_nine5_briefing1 | beide | [decided before she speaks, firm and even] Dann fahren wir zu jedem Arm und sagen es laut. [looks across at him, beide turns warm] Wir beide. | -
+m_nine5_briefing2 | Brote | [bright, hands over the job] Du fährst, Commander. [happy, slicing rhythm, Brote sung] Ich bringe belegte Brote mit. | -
+m_nine5_hands0 | Zuhören | [a mother's pride, chin up] Meine Arme sind gute Arbeiter. [admits it, Zuhören a little higher, then all downhill] Zuhören können sie leider gar nicht. | -
+m_nine5_army0 | Fahrgäste | [lazy order, half a yawn] Stell erst mal eine Armee auf, Commander. [stretches out, Fahrgäste long and lazy] Heute sind wir nur Fahrgäste. | Stell erst mal einen Konvoi zusammen, Commander. Heute sind wir nur Fahrgäste.
+m_nine5_summer0 | Maschine | [lazy and content, mouth half full] Schöne Inseln. [indignant, climbing to Maschine] Wer hat denn hier eine Maschine hingebaut? | -
+m_nine5_you0 | Sie | [no blame, tender, Sie softly held] Das waren Sie. [clear, from far away] Beide Bündnisse, in einem Sommer. [hears it again, softer, breath first] Es gab Musik. | -
+m_nine5_together0 | Zusammen | [turns her face away, hushed] Zusammen? [slow, sixty years shifting] Das hat uns nie jemand erzählt. | -
+m_nine5_closing0 | müde | [half asleep, müde sinks very low] Ich bin so müde. Ich schließe das Meer wieder. [one last kind effort, fading breath] Es tut mir leid. | -
+m_nine5_car1 | Broten | [hoarse, calls it out gladly] Uns geht's gut! [drops, Broten long with grief] Den Broten nicht. [recovers, light and brisk] Noch ein Auto, bitte. | -
+m_nine5_one3 | getan | [formal and gentle, getan carried softly] Arm eins, deine Arbeit ist getan. [lets each word land, kind] Du darfst ruhen. | -
+m_nine5_one-says1 | endlich | [listens first, then translates] Arm eins sagt: [borrows its long sigh for endlich] endlich. | -
+m_nine5_two3 | Aussicht | [mayor's voice, round and official] Arm zwei, du darfst ruhen. [forgets the speech, whole chest on Aussicht] Und übrigens: was für eine Aussicht! | -
+m_nine5_two-says1 | weint | [slips out unguarded, weint soft and higher] Arm zwei weint. [clerk again, much too fast] Das ist nur Öl. | -
+m_nine5_cake0 | Kuchen | [smiling into the dark, slow on Kuchen] Am letzten Tag gab es Kuchen. [softer, lets it trail off] Mit beiden Flaggen darauf. | -
+m_nine5_ate0 | Flagge | [booms like a judge, up on Flagge] Und wer hat unsere Flagge gegessen? | -
+m_nine5_ate20 | deren | [consults the file, neutral, flat] Die anderen. [neat, no mercy, small drop on deren] Und Sie haben deren gegessen. | -
+m_nine5_three3 | alles | [soft, alles stroked and long] Arm drei, danke für alles. [fades almost to breath] Gute Nacht. | -
+m_nine5_three-says1 | Postkarte | [delighted, higher on Postkarte] Arm drei schickt eine Postkarte. [confides it, warm and level] Das hat er von Ihnen gelernt. | -
+m_nine5_four2 | genug | [climbing the last step, puffed, soft] Arm vier, mein Freund. [short and warm, downwards] Setz dich. [without show, genug very low, one breath] Es ist genug. | -
+m_nine5_four-says1 | ich | [counts them once more, hushed] Alle vier Arme schlafen. [the echo comes back, ich small and bare] Jetzt bin nur noch ich da. [steadies herself, clear and level] Ich bin in der Festung. | -
+m_nine5_sorry2 | noch | [even, quicker than usual, noch left open] Meine letzten Wachen wissen es noch nicht. [a stop too long, politely low] Das tut mir leid. | -
+m_nine5_witness3 | Zeuge | [reads it off, even] Zwei Commander. [lingers, then Zeuge lifts, hoping] Auf dem Formular fehlt noch ein Zeuge. | -
+m_nine5_signed0 | ganze Zeit | [close and quiet, warm on ganze Zeit] Commander, Sie waren die ganze Zeit dabei. [softer still, a shy little rise] Bitte unterschreiben Sie hier. | -
+m_nine5_relieve0 | ab | [formal, chin steady, then a stop] Station Neun, [the voice gives slightly on ab] wir lösen dich ab. | -
+m_nine5_watch0 | wir | [plain, slow, wir low and calm] Das Meer übernehmen jetzt wir. [a little wider, warm] Wir alle. | -
+m_nine5_stand0 | abgelöst | [starts by the book, stops] Ich bin… [one long breath set down] abgelöst. | -
+m_nine5_thanks0 | lange | [smaller than ever, content] Danke. [fades with the lamps, lange lingers] Es war eine lange Schicht. | -
+m_nine5_spring0 | Frühjahr | [clears a thick throat] So. [gruff, Frühjahr tilts up in hope] Nächstes Frühjahr, am Klosterfels? | -
+m_nine5_card0 | selbst | [warm and low, a smile on selbst] Bring die Postkarte diesmal selbst vorbei. | -
+m_nine5two_briefing2 | Broten | [loud and settled, hugs the word Broten] Ich fahre über Land, mit belegten Broten. [generous afterthought, lighter and faster] Loretta kommt übers Meer, mit Schiffen. | -
+m_nine5two_army0 | Meer | [easy, almost lazy] Stell erst mal eine Armee auf, Commander. [warmer, a gentle rise on Meer] Ich halte dir das Meer sauber. | Stell erst mal einen Konvoi zusammen, Commander. Ich halte dir das Meer sauber.
+m_nine5two_alone0 | zwei | [relays it, no opinion, level] Arm eins sieht einen Commander. [a small gong on zwei] Gewünscht sind zwei. | -
+m_nine5two_alone-too0 | einen Commander | [second time, slower, einen Commander underlined] Arm eins sieht einen Commander. [regrets it politely, small even fall] Gewünscht sind zwei. | -
+m_nine5two_sea-car-says0 | Auto | [dry and level, unhurried] Ich kann schwimmen. [one tone lower, dry weight on Auto] Das Auto nicht. [light, as one orders coffee] Noch eins, bitte. | -
+m_nine5two_twins2 | gemeinsam | [indulgent, sung a little] Arm zwei und Arm drei sind Zwillinge. [bedtime voice, practical, gemeinsam tucked in low] Die beiden schlafen nur gemeinsam ein. | -
+m_nine5two_wait-two0 | zwinkert | [frozen, lips hardly open] Ich bin bei Arm zwei. [fascinated squeak, zwinkert jumps up] Der zwinkert mir zu. [hisses it, fast and low] Loretta, beeil dich! | -
+m_nine5two_wait-three0 | Bruder | [reports in, steady] Ich bin bei Arm drei. [softer, unsure, leans on Bruder] Er fragt nach seinem Bruder. [quiet call for help] Hatem? | -
+m_nine5two_deaf0 | schlecht | [discreet, half as loud, careful with schlecht] Arm vier hört schlecht. [patient, slower, years in every step] Man muss es ihm mehrmals sagen. | -
+m_nine5two_talks0 | ruhen | [tender lullaby, soft and swaying] Du darfst ruhen. [full lungs, second ruhen wide as a barn] {DU DARFST RUHEN|Du darfst ruhen}! [turns away, rough and fast] Lasst das Auto hier! Haltet die da weg! | -

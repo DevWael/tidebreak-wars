@@ -1,0 +1,102 @@
+# The story of Station Twelve: Golnar, a village by the sea and twelve glasses
+m_xii1_briefing0 | weit | [front page news, weit rolls wide] Heute geht das Meer ganz weit raus. [wounded, a step higher] Hab ich gestern schon gesagt. [broad and warm, to the last row] Jedem. | -
+m_xii1_briefing1 | Sonnenaufgang | [strokes the words like velvet] Eine Stadt unter Wasser! [cool and level, no interest] Ich habe keine Eile, Commander. [lets it slip, tiny sharp smile on Sonnenaufgang] Ich bin erst seit Sonnenaufgang hier. | -
+m_xii1_briefing2 | Handtücher | [a judge, slow and round] Bei uns gilt: Wo dein Stuhl steht, das ist deins. [one tone lower, stern, Handtücher tapped firmly] Handtücher zählen nicht. | - | moment=Rayes Awadein explains the law of the beach to two great forces. His grandfather might have carved it in stone, and it is about chairs and towels.
+m_xii1_sells0 | Der hier | [bright, out of nowhere] Tee? [reasonable, level] Das Meer wird nicht kalt. [lifts Der hier, already moving on] Der hier schon. | -
+m_xii1_posts0 | gewohnt | [starts to boast, slows down] Vierzig Jahre mach ich mein Boot an den Pfosten da fest. [very small for such a chest, gewohnt hushed] Da hat mal wer gewohnt. | -
+m_xii1_gone6 | Lauft | [racing, all one breath] Zwanzig Minuten, dann ist es wieder da. [starter's roar, wide open] Lauft! [yells after them, voice tipping] Nein, mit den Stühlen! | -
+m_xii1_polite0 | besetzt | [silky, besetzt laid down softly] Verzeihung, hier ist besetzt. [lighter, as if ordering dessert] Und die Säule daneben bitte auch. | -
+m_xii1_three-own3 | dich | [bright and small, too polite] Drei Stühle! [quick repair, honey poured over dich] Dabei hatte ich sie extra für dich freigehalten. | -
+m_xii1_that-door0 | immer | [puzzled lift] Die Tür? [immer plain and long, the rest level] Die war schon immer da. [lower, a bit hurt] Hat ja keiner gefragt. | -
+m_xii1_sesame1 | öffne | [trembling with elegance, held high] Station Zwölf, Commander! Es fehlt nur noch das Zauberwort. [clears her throat delicately] Ähem ... [wide open, queen of the school play, öffne enormous] Sesam, öffne dich! | -
+m_xii1_yes0 | Zucker | [turns up at once, obliging, lifted] Ja, bitte? [quick, businesslike, tap on Zucker] Wie viel Zucker? | -
+m_xii1_shove0 | selber | [never slowing, quite low] Rückt mal, Kinder. [drier, selber lightly pressed] Den Stuhl hab ich selber mitgebracht. | -
+m_xii1_settled2 | Gläser | [in passing, Gläser a shade slower] Hinter der Tür stehen Gläser. [firmer, even, settled] Ich trink meinen Tee, dann geh ich heim. | -
+m_xii1_code0 | Gläser | [breathes it like a jewel] Gläser. [quick hushed order] Aufschreiben. [long and thin, every syllable drawn] Und unterstreichen. | -
+m_xii1_drunk3 | heim | [short, contented, closed] Ausgetrunken. [level, not asking, heim put down short] Einer fährt mich heim. [one tone lower, after a stop] Und Stiefel abputzen. | -
+m_xii1_early0 | zurück | [howls it, already running, zurück on top] Es kommt zurück! [puffing, defends himself, short of breath] Zwanzig Minuten, hab ich gesagt. [triumphant, over his shoulder, climbing] Ab wann, hab ich nicht gesagt. | -
+m_xii1_arrived3 | davon | [gracious, held a little long] Commander. [silk with a thread pulled, davon wobbles away] Meine Stühle schwimmen davon. | -
+m_xii1_cafe0 | Café | [counting under his breath, slowing] Zweiundzwanzig Stühle, und keiner sitzt. [hardly believes it, Café hummed low] Ich glaube, ich hab jetzt ein Café. | -
+m_xii2_briefing0 | Golnar | [broad, slow count, chest voice] Die Tür hat zwei Klinken. [shorter, proud] Eine haben wir. [drops close, scandalised, Golnar hissed] Die andere hat Golnar. | -
+m_xii2_briefing1 | nie | [too warm, nie a touch too high] Ich würde nie etwas anrühren, das mir nicht gehört. [backs away, purring] Gute Nacht, Commander. | -
+m_xii2_briefing2 | Anisa | [a whisper like a barrel rolling] Das Dorf schläft. [swallows, Anisa smallest of all] Wer Oma Anisa weckt, den kenn ich nicht. | -
+m_xii2_nobody0 | leise | [bellows like over water, leise the loudest] Hintenrum, und leise. [enchanted with himself, rolling down] Mich hat noch nie einer kommen hören! | -
+m_xii2_shouts0 | antworten | [tiny careful call] Käpt'n. [kindly, almost sorry, antworten just breath] Drüben am Ufer antworten sie schon. | - | moment=On the far shore people have begun to answer the old fisherman. Sesame tells him gently, as one tells a friend about spinach on his teeth.
+m_xii2_first-window0 | atmet | [one short frozen hiss] Da geht ein Licht an. [hoarse, atmet louder than he thinks] Keiner atmet! | -
+m_xii2_awake0 | wach | [unhurried, wach lightly pressed] Ich bin schon die ganze Zeit wach, Kinder. [already elsewhere, flat, twice the same] Macht nur, macht nur. | -
+m_xii2_tent10 | vorn | [breathless little report] Golnars Backgammon. [slower, working it out] Sie hat gegen sich selbst gespielt. [impressed, vorn one step up] Und sie lag vorn. | -
+m_xii2_tent20 | einzige | [slower with every word] Vierzig Paar Pantoffeln. [real respect, very small, einzige stretched] Für eine einzige Generalin. | -
+m_xii2_tent31 | Kopfkissen | [whisper with a hop in it] Die Klinke. [amused, Kopfkissen drops lower] Unterm Kopfkissen. [off again, light, nothing special] Wo denn sonst? | -
+m_xii2_bed-again1 | ordentlicher | [hurried, flapping along] Macht das Bett genau so, wie es war. [one full stop] Nein. [muttering, ordentlicher pushed up] Das war ordentlicher. | -
+m_xii2_made1 | Tee | [small and satisfied] Fertig. [softer, a little guilty, warm on Tee] Ich hab ihr einen Tee hingestellt. [fading, quick and kind] Sie kann ja nichts dafür. | -
+m_xii2_elegant4 | auch | [sings it across the roofs] Ein reizendes Lager hast du, Commander. [dips, velvet over the pin in auch] Deine Klinke lag auch unterm Kopfkissen. | -
+m_xii2_swapped0 | Tauschen | [tired, sinking all the way] Wir waren also die ganze Nacht auf. [works it out, deflates, flat on Tauschen] Zum Tauschen. | -
+m_xii2_caught2 | Türklinke | [long, delighted, no shame] Ach. [strolling tone, very bright] Ich gehe nur ein wenig spazieren. [tiny stop, Türklinke added quite calmly] Mit einer Türklinke. | -
+m_xii2_both2 | niest | [thick whisper, two heavy steps] Das sind beide. Los. [pinched through the nose, niest rising] Und keiner niest! | -
+m_xii2_at-home2 | dir | [caressing, almost sung] Commander, ich glaube, du hast da etwas, das mir gehört. [half a stop, small claw on dir] Und etwas, das dir gehört. | -
+m_xii2_sun4 | mir | [flat and short, waits] Her damit. Beide. [quieter, which is worse, mir very short] Ihr habt euch drum gestritten, jetzt gehören sie mir. | -
+m_xii2_cabinet0 | gute | [even, gute lifted, then locked] Die kommen in die gute Vitrine. | -
+m_xii2_wedding0 | offen | [bursts out, voice cracking] In die gute Vitrine?! [wails like a ship's horn, long on offen] Die hat noch keiner offen gesehen! | -
+m_xii3_briefing0 | Kran | [announces the state of things, broad] Der Leuchtturm liegt auf unserer Tür. [wounded, softer] Nett gebeten hab ich ihn schon. [thumps each word, Kran hardest] Ein Kran muss her. | -
+m_xii3_briefing1 | Kanonen | [generous, wide and warm] Einen Kran hätte ich. [sigh of sympathy, then Kanonen small and light] Leider habe ich auch Kanonen. | Einen Kran hätte ich. Leider habe ich auch Gesellschaft.
+m_xii3_briefing2 | nicht | [no smile for once, firm on nicht] Wo ich einschenke, wird nicht geschossen. [lighter, moving again] Da bin ich streng. | Wo ich einschenke, wird nicht gestritten. Da bin ich streng.
+m_xii3_comes0 | stehen | [calls while passing by, stehen stretched lightly] Bleibt stehen, dann komm ich. [professional pride, quick and neat] Kunden renn ich nicht hinterher. | -
+m_xii3_go3 | Teezeit | [a headline, loud and very sure] Den Kanonen da entgeht nichts. [one stop, lower, all dignity on Teezeit] Außer zur Teezeit. | Denen da oben entgeht nichts. Außer zur Teezeit.
+m_xii3_stands3 | Fünf | [brisk, breathless, all in one] Trinkt aus. Als Nächstes sind die Herren mit den Kanonen dran. [hushed gossip, shocked, leans on Fünf] Fünf Stück Zucker pro Mann. | Trinkt aus. Als Nächstes sind die Herren auf dem Hügel dran. Fünf Stück Zucker pro Mann.
+m_xii3_inside5 | verliebt | [slow and dry, tasting each word] Ihr seid hinter einem Teetablett hereingekommen. [cooler, one straight line] Ich bin verärgert. [forgets her claws, verliebt quietly true] Und ein bisschen verliebt. | -
+m_xii3_order1 | Tor | [bright, charming, one quick call] Sesam! Fünfundzwanzig Tee, bitte. [savoured slowly, Tor low and velvety] Ans Tor des Commanders. | -
+m_xii3_guests3 | Zucker | [runs in, words stumbling] Die stehen bei uns vorm Tor! [voice breaks, completely lost on Zucker] Einer hat mich gerade nach Zucker gefragt. | -
+m_xii3_customer0 | Gäste | [calm, without lifting the voice] Das sind Gäste, Käpt'n. [patient, slower, firm on Gäste] Gäste werf ich nicht raus. | -
+m_xii3_lured4 | zweiten | [small, hardly a caress] Sesam? [truly hurt, one high crack on zweiten] Ich war doch erst beim zweiten Stück Zucker! | -
+m_xii3_own-again3 | wann | [broad, stops everyone] Der Kran wartet aufs Meer. [louder word by word, wann long, broad] Ich sag, wann. [smug, smaller, rubbed in] Mit Wann kenn ich mich aus. | -
+m_xii3_now1 | Jetzt | [loud blast, then shrinking fast] Jetzt! Nein. Warte. [Jetzt twice as loud, no doubt left] Jetzt! | -
+m_xii3_there4 | vorsichtig | [all in one breath, vorsichtig drawn tight] Bitte vorsichtig. [quick little plea] Es ist mein bester Kran. [remembers the others, politely lower] Und euer einziger Leuchtturm. | -
+m_xii3_bill3 | Deckel | [unrolling it, on and on] Macht vierhundertdreißig Tee. [delicate, Deckel tilts upwards] Auf den Deckel? | -
+m_xii3_tab0 | Commander | [light, already gone, Commander trails off] Auf den vom Commander. | -
+m_xii4_briefing0 | Gestern | [low mumble into his moustache] Da draußen ist eine Insel. [slower, nearly a question, up on Gestern] Gestern war da keine. [needs to hear it, firmer, unsteady end] Das wär mir aufgefallen. | -
+m_xii4_briefing1 | nicht | [sincerely surprised, nicht put down softly] Meine ist es nicht, Commander. [rather proud of her manners, a little higher] Sonst hätte ich mich längst entschuldigt. | -
+m_xii4_briefing2 | beleidigt | [short, barely interested] Die da? [dry diagnosis, beleidigt cut short] Die ist beleidigt. | -
+m_xii4_knows0 | auf | [lecture voice, rolling] Vierzig Jahre auf See. [huge certainty, slow, last auf like a stamp] Glaubt mir: Inseln stehen nicht auf. | -
+m_xii4_rises3 | aufgestanden | [no chest left, aufgestanden only breathed] Sie ist aufgestanden. | -
+m_xii4_postpone0 | sauber | [brisk velvet, very close] Commander, wollen wir unseren Streit vertagen? [practical, quicker] Ich leihe dir Panzer. [stops, then dainty, sauber pointed] Bitte sauber zurückbringen. | Commander, wollen wir unseren Streit vertagen? Ich leihe dir Wagen. Bitte sauber zurückbringen.
+m_xii4_kneels3 | Gardinen | [thin and upward, astonished] Die hat ja Fenster. [soft, slower, Gardinen like something at home] Mit Gardinen. | -
+m_xii4_enough3 | reicht's | [low, reicht's clicked shut] Jetzt reicht's. [already walking, plain, short and level] Bringt mich hin. | -
+m_xii4_sit3 | Sitz | [short and flat, no fear whatever] Sitz! | -
+m_xii4_anyway1 | sowieso | [hoarse, far too dignified, clings to sowieso] Die hätte sich sowieso gesetzt. [science, slightly shaky] Ist ja Ebbe. | -
+m_xii4_receipt0 | Tüte | [puffing, short quick packets of words] Die Hauptverwaltung will die Insel abholen. [level, trying to be fair] Mit Quittung. [tiny stop, Tüte one step higher] Und einer Tüte. | -
+m_xii4_who4 | schreit | [bangs it open like a shutter, schreit loudest] Wer schreit denn da unten so? | -
+m_xii4_me0 | Ich | [almost no voice] Ich. | -
+m_xii4_empty0 | leeren | [all the force gone, one breath] Anisa? [hardly voiced, slow] Vierundsechzig Jahre, [crossly, wobbling, leeren cracks open] und dann kommst du mit leeren Händen? | -
+m_xii4_left0 | weggegangen | [cracks open on weggegangen] Du bist doch weggegangen! [breathless, tumbling out] Mit der ganzen Insel! | -
+m_xii4_six1 | Sechs | [Sechs like a slammed shutter, then clipped] Sechs von den Gläsern sind meine. [sulky, short, final] Hat Mutter gesagt. | -
+m_xii4_code0 | viele | [throat tight, thin whisper] Schon wieder Gläser. [no silk left, viele stretched] Commander, wie viele gibt es denn davon? | -
+m_xii4_kettle3 | Tee | [gruff, turned half away] Na, dann komm rauf. [melts, Tee the softest word] Der Tee steht seit vierundsechzig Jahren auf dem Herd. | -
+m_xii4_sugar0 | heiß | [one breath, bone dry, a small catch before heiß] Dann müsste er ja langsam heiß sein. | -
+m_xii5_briefing0 | anderes | [plain, trusting, low and level] Die Klinken sind in der Vitrine. [mild as milk, anderes a little longer] Wer was anderes anfasst: [a stop, then short and quiet] Ich merk das. | -
+m_xii5_briefing1 | zusammenarbeiten | [arranging, smooth and practical] An jede Klinke einer von uns, Commander. [slower, zusammenarbeiten held at a distance] Wir müssen also zusammenarbeiten. [delighted sigh, badly hidden] Wie furchtbar. | -
+m_xii5_briefing2 | jetzt | [solemn, slow, every word polished round] Zwanzig Minuten. Und diesmal sag ich, ab wann. [draws it out, holds] Ab ... [jetzt short, stamped down] jetzt. | -
+m_xii5_offices0 | Zucker | [ducks in, half voice] Beide Hauptverwaltungen sind da, wegen Station Zwölf. [lower, truly worried, hushed on Zucker] Zucker will keine von beiden. | -
+m_xii5_both-there3 | zieht | [boat crew chant, beats up to zieht] Eins, zwei, zieht! [groans, throws it away] Nein. Beide zusammen. [again, half as loud, less faith] Eins, zwei ... | -
+m_xii5_push0 | Drücken | [sweetly thoughtful, rising] Commander? [barely breathed, a smile only on Drücken] Da steht „Drücken“. | -
+m_xii5_opens5 | dir | [soft retreat, dir lifted like silk] Bitte, nach dir, Commander. | -
+m_xii5_never0 | Gäste | [across the door, one broad loud note] Kommt nicht infrage! [hospitable thunder on Gäste] Gäste zuerst! | -
+m_xii5_elder0 | Alter | [light as a fan, flicked open] Das könnte ich nie. [glides lower, aims at Alter] Alter vor Schönheit. | -
+m_xii5_older0 | Schwester | [instantly, flat, Schwester pushed forward] Meine Schwester ist älter. | -
+m_xii5_two0 | Zwei | [across the bay, offended, Zwei very long] Zwei Jahre! | -
+m_xii5_through1 | kalt | [weaving through, loud and quick] Vorsicht! Heiß und fettig! [already past them, kalt fades away] Und gleich kalt! | -
+m_xii5_cafe1 | Café | [stops short, all breath] Oh. [hushed wonder, Café barely voiced] Das ist ja ein Café. | -
+m_xii5_names0 | uns | [plain, no velvet at all] Namen an der Wand. [pairs them up, slower, uns warms] Immer einer von euch, einer von uns. [nearly laughs, nearly does not] Und wie viel Zucker. | -
+m_xii5_last-two0 | morgen | [letter by letter, chest empty] Die letzten zwei, {1962|neunzehnhundertzweiundsechzig}: [somebody else's words, careful, flat] „Station Zwölf wird nicht gebraucht. [trails off, morgen left without comment] Gläser morgen zurück.“ | -
+m_xii5_lent0 | zieht | [bookkeeping, dry and even, no reproach] Zwölf hab ich ihnen geliehen. [a dry stop, zieht long drawn out] Dieses Morgen zieht sich. | -
+m_xii5_twelve0 | Gläser | [just a woman now, Gläser very quiet] Zwölf Gläser. ... [sits, faint voice, slow and factual] Ich habe vierhundert Leute da draußen. | -
+m_xii5_said6 | heim | [level, no triumph] Hab ich doch gesagt. Am ersten Tag. [brisker, ends on heim] Jetzt bringt sie heim. | -
+m_xii5_broke0 | gehört | [quiet and even, gehört slightly longer] Das hab ich gehört. | -
+m_xii5_sea0 | pünktlich | [whole beach hears it, climbs to pünktlich] Es kommt zurück! Und pünktlich! [voice cracking with joy] Schreib das mal einer auf! | -
+m_xii5_all0 | Tür | [two clear small notes] Zwölf. Gut. [slower, no reason given, Tür a little lower] Das hier kommt wieder hinter die Tür. | -
+m_xii5_some0 | Hin | [almost gentle, first Hin long, second closed] Hin ist hin. [moves on, plainer, slightly quicker] Das hier kommt wieder hinter die Tür. | -
+m_xii5_six0 | meine | [first-day fresh, loud, meine rings bright] Sechs davon sind meine. | -
+m_xii5_why0 | Wozu | [halts, high and short] Zurück? [gentle, really asks, Wozu a little longer] Wozu denn, Oma? | -
+m_xii5_because0 | wiederkommen | [simple, nearly nothing] Wer ein Glas dalässt, [a stop, then wiederkommen, warm, left open] muss wiederkommen. | -
+m_xii5_wash0 | spült | [slow, one by one] Getrunken habt ihr alle. [pleasant, light tap on spült] Wer spült? | -
+m_xii5_me0 | Schwamm | [outrage, very high] Ich? ... [long stop, then Schwamm small and practical] Wo ist denn der Schwamm? | -
+m_xii5_night0 | Kinder | [soft, already turning away] Gute Nacht, [Kinder short and warm, then dark] Kinder. | -
