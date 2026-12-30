@@ -17,6 +17,9 @@ import languages
 ROOT = Path(__file__).resolve().parent.parent
 GAME = ROOT / 'game'
 KEPT = {  # name: why
+    **{f'scenery/{style}-bank': 'tools/maps/forts.py puts it together when it makes a fort anew' for style in ('north', 'desert', 'coral', 'ash', 'yard')},
+    **{f'menu/set-unitdetail-{n}': 'the settings show it: the name of the setting in small letters' for n in range(4)},
+    **{f'fonts/OFL{font}.txt': 'the licence of a font has to go along' for font in ('', '-Cairo', '-SofiaSans', '-NotoSansJP', '-NotoSansKR', '-NotoSansSC')},
     'game/Culture.cs: Culture': 'the program itself calls it when it starts',
     'design/art/battle-flood.jpg': 'one of the two pictures that set the look: design/README.md',
     'design/shots/trailer-still.jpg': 'the title picture of the trailer, for whoever shows it somewhere',
@@ -167,15 +170,23 @@ def code_words():
     return count
 
 
+def values(o):
+    """Every text in a JSON file that is no key."""
+    if isinstance(o, str): yield o
+    for v in o.values() if isinstance(o, dict) else o if isinstance(o, list) else (): yield from values(v)
+
+
 def tables(game, tools):
     """Columns that no code reads by name or by place, and keys of JSON files that no code knows."""
     words = {w.lower().replace('_', '') for w in code_words()} | {re.sub(r'\W|_', '', w).lower() for w in game_code_words()}
     toolwords = {re.sub(r'\W|_', '', w).lower() for w in tools.words}
+    # A place of a mission is named by its orders, also by those of the same mission for two.
+    said = {t for f in ALL if f.startswith('data/') and f.endswith('.json') for t in values(json.loads(read(f)))}
     none, doubt = {}, {}
     for f in ALL:
         if not f.startswith('data/') or not f.endswith(('.csv', '.json')) or f.count('/') == 1 and f.endswith('.csv'):
             continue  # the tables directly in data/ are the reference for people: docs/object-reference.md and tools/check.py
-        names, said = set(), set()
+        names = set()
         if f.endswith('.csv'):
             names = set(next(csv.reader(io.StringIO(read(f))), []))
         else:
@@ -184,7 +195,6 @@ def tables(game, tools):
                     for k, v in o.items(): names.add(k); walk(v)
                 elif isinstance(o, list):
                     for v in o: walk(v)
-                elif isinstance(o, str): said.add(o)
             walk(json.loads(read(f)))
         for n in sorted(names):
             plain = re.sub(r'\W|_', '', n).lower()
