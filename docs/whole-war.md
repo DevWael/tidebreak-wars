@@ -49,7 +49,7 @@ Written before a page about the war was read, worst first.
 
 - **When.** The player has 12 of 18 regions. A star stands at that place in his bar from the first round on. In 45 measured wars nobody who had nine ever lost.
 - **Who.** Everybody who is left, on one side, each with a base. Who is alone has two. Whoever leads them (the most regions) plays one level above the war, the others one below.
-- **At your side: the commander whom you beat last,** as good as whoever leads the others. When nobody has fallen yet, the commander of a free country of your union. With friends there is no need for one: as many bases stand against you as you are, or more.
+- **At your side: the commander whom you beat last,** as good as whoever leads the others. When nobody has fallen yet, the commander of a free country of your union. Friends have him too, as long as the map has a place: four friends against four bases have none, and whoever leads the others plays one level lower for it.
 - **Where.** The large map of that part of the coast. All start in a row around it: comrade, you, whoever leads them, the others. Places far apart made it a walk of 42 minutes.
 - **How it ends.** Whoever leads them has a gold star: on the card, while it loads, on the small map. When that base falls the others give up (`MatchSetup.Leader`). "Destroy the base of Qiao Ruolan" says the pause.
 - **What.** Everything the game has: all gifts, giants, the wild land, big weapons (not on Easy), and twice the usual money at the start. The day goes on while it lasts.
@@ -97,6 +97,18 @@ A Medium computer in the place of the player, every battle played (`wholewar N L
 | 14 more, Medium, only the last battle played | 12 of 14 | 7, **18**, 45 |
 | The same with an **Easy** computer in the place of the player | 5 of 11 | 16, **38**, 45 |
 
+**The last battle of friends,** Medium war, a Medium computer in the place of each friend (`lasttogether 8 FRIENDS Medium`):
+
+| Friends | Won before | Won now | Minutes: shortest, middle, longest |
+| --- | --- | --- | --- |
+| 2 | 0 of 4, one not over after 45 | 6 of 8, two not over after 45 | 16, **33**, 45 |
+| 3 | 0 of 5 | 8 of 8 | 16, **30**, 43 |
+| 4 | 0 of 4 | 6 of 8 | 18, **24**, 38 |
+
+"Before" they had no comrade, and the others were as good as the war. Nobody had measured it until the last day.
+
+**Over a network** (`war --last` in the together test): nine last battles of two to four friends with delays, lost and doubled parcels. All computers had the same end at the same tick with equal fingerprints. These were from before the comrade came, and none was won. That the fall of whoever leads the others ends it for everybody at once is a rules test, with the set-up as it travels.
+
 The way there: everybody equal, everybody on Medium: never won. Places far apart: 42 minutes. All bases to be destroyed: 30 minutes. With "whoever leads them falls, and the others give up": 18 to 25. The short ones, 7 minutes, came after several lost battles, when the leader plays on Easy too. A first rush with the starting army, tried by hand, broke at the enemy's base.
 
 Other checks: the last battle is no longer than the others in work for the machine, because it has four to six bases and the game is built for eight.
@@ -115,4 +127,4 @@ Other checks: the last battle is no longer than the others in work for the machi
 - The end after these last repairs was looked at, and not judged a second time.
 - Easy was not measured again after the last change.
 - Admiral was only thrown with dice.
-- The last battle with friends was built and tested as rules and as a page, and never played over a network to its end.
+- No person has fought the last battle with friends. A won one was never played over a network, only lost ones.
