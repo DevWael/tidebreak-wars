@@ -4,7 +4,7 @@ The task: [next/arrive-together.md](next/arrive-together.md). Three players in a
 
 ## The march
 
-A group with an attack-move already went together (`World.March.cs`): who is ahead drives as slowly as the slowest. So the distance to the last ones stayed as it was at the start, and never got smaller. Now, on the last 400 m, whoever is far ahead goes slower than that, down to 60 % of the speed of the slowest. The last ones come up. Nobody stands. Not for a plain move, not for who was shot at in the last 5 seconds, not once somebody of the group sees an enemy, not where the sea comes soon, and not for those who are more than about 340 m behind.
+A group with an attack-move already went together (`World.March.cs`): who is ahead drives as slowly as the slowest. So the distance to the last ones stayed as it was at the start, and never got smaller. Now, on the last 400 m, whoever is far ahead goes slower than that, down to 60 % of the speed of the slowest. The last ones come up. Nobody stands. Only on ways of more than 450 m in a straight line, so an order near by is obeyed exactly as before. Not for a plain move, not for who was shot at in the last 5 seconds, not once somebody of the group sees an enemy, not where the sea comes soon, and not for those who are more than about 340 m behind.
 
 **How it was measured:** `arrive` of the match tool. Mixed armies stand scattered up to 150 m around a place and get one attack-move to another, 600 to 960 m away. There stands an enemy army of the same kinds, as large. The same march is made with the new rule and without it. Storm Coast, Great Delta and Salt Coast, a third each. "Won" is: more of my army is left than of his. The gain is what is left of mine less what is left of his, in points of 100, with its standard error.
 
@@ -21,46 +21,49 @@ A group with an attack-move already went together (`World.March.cs`): who is ahe
 - **25 units at low water win nothing by it,** though they arrive closer. In all other rows both are better, so the rule stayed for every size. That is a judgement and not a proof: with 25 units from up to 150 m both seas together give 426 : 414 of 1,002.
 - **The price:** the first ones are there about 20 s later, 28 s with the wide base.
 - **It helps most when the army comes from all over a wide base,** which is how people send it. Whoever stands close together from the start gains nothing (33 : 37 of 80 marches, with an earlier version).
+- **Does it feel like tanks that do not obey?** 12 units, no enemy (`arrive obey`): near by, up to 400 m, nothing is different (98 s and 97 s). On 700 m the first one drives slower than 70 % of the slowest for 36 of its 209 s, all of that on the last part. Before the rule was only for long ways, a group that stood 130 m apart and was sent 250 m had its first one crawl for 19 s. By hand, in a match against Easy on Storm Coast: six orders near by and one across half the map. The near ones set off at once, and the far column never stood. The renderer here gives too few pictures to judge how it feels in motion.
+- **A shorter or gentler last part gives the gain away.** The same 501 marches with 8 units, the old rule wins 227: with 400 m and 60 % 249, with 250 m and 60 % 234, with 250 m and 75 % 224. With 25 units from a wide base, 252 marches, the old rule wins 95: 116, 108, 107.
 - **Tried:** slowing down on the whole way and not only at its end. It won about the same with 8 units and nothing with 25, and cost 30 to 40 s. Waiting for those who are 700 m behind changed nothing.
-- **The time of a tick** is the same: at most 0.01 ms more in these marches.
+- **The time of a tick** with eight Admirals, ten minutes, three matches each: 0.75 ms with the usual money and 0.75 before, 2.67 ms with unlimited money and 2.78 before. The longest one after the start is 91 to 116 ms, and 93 to 131 before: not from here, and not looked into.
 
 ## Work without money
 
-Every building took money for its first job. When it ran out, whoever asked for the least got it, all crawled, and nothing came for minutes. Now, with less than 60 left, **one job gets the money: the one with the least left to pay. When it is ready the next building has its turn,** so twelve cheap squads do not keep a tank waiting for ever. A new main building goes before all. With enough money nothing is different. Persons and computers have the same rule (`Match.Purse.cs`).
+Every building took money for its first job. When it ran out, whoever asked for the least got it, all crawled, and nothing came for minutes. Now, with less than 60 left, **one job gets the money until it is ready** (`Match.Purse.cs`), in this order:
 
-Ten things ordered at once and a turret after a minute (`short` of the match tool). The last one is ready at the same time as before, everything else earlier on average:
+1. a new main building,
+2. what earns: extractor, refineries, gold truck,
+3. the other buildings of the base,
+4. the army and the defences by turns: next is where the money that a building has had since it got short and the price of its thing are the least together. So cheap things come first, and twelve cheap squads do not keep a tank waiting for ever.
+
+With enough money nothing is different. Persons and computers have the same rule.
+
+Ten things ordered at once and a turret after a minute (`short` of the match tool). The last one is ready at the same time as before, the others on average earlier:
 
 | Money a minute | On average ready after | The power plant | The first turret |
 | --- | --- | --- | --- |
-| 600 | 370 s, before 390 s | 74 s, before 602 s | 363 s, before 420 s |
-| 1,200 | 185 s, before 211 s | 37 s, before 188 s | 181 s, before 248 s |
-| 2,400 | 94 s, before 106 s | 20 s, before 81 s | 91 s, before 120 s |
-
-**What was tried:** what was ordered first gets the money first. It was worse than before (433 s and not 390 s with 600 a minute), because one dear thing holds up all others. The first of each page first is what the game did already: with one factory each page has only one job at work.
+| 600 | 338 s, before 390 s | 57 s, before 602 s | 383 s, before 420 s |
+| 1,200 | 169 s, before 211 s | 29 s, before 188 s | 191 s, before 248 s |
+| 2,400 | 86 s, before 106 s | 15 s, before 81 s | 95 s, before 120 s |
 
 **One sees it in the picture.** What gets the money has its colours and the time until it is paid for. What waits for money is pale, like what is too dear. The income stays where it was, and "Work stopped" comes only when really nothing goes on.
 
 ![The Mule gets the money, the Sun Chariot waits](../design/shots/arrive-short.jpg)
 
-**Matches of the computers change by it.** The same level on both sides, one with the new rule and one with the old one:
+### The first version was wrong, and Easy showed it
 
-| Matches | Wadden Sea | Nile Delta | Storm Coast | Together |
-| --- | --- | --- | --- | --- |
-| Hard, 220 | 55 : 45 | 34 : 26 | 23 : 31 | **112 : 102**, 6 open |
-| Medium, 220 | 64 : 36 | 35 : 25 | 25 : 31 | **124 : 92**, 4 open |
+It dealt out turns by things, with nothing in front. Matches between computers looked fine, but the beginner of [first-hour.md](first-hour.md) who saves for 40 units won 36 and not 51 of 128 on Easy. The money went into units before it went into what earns: he had 3.0 extractors and not 3.6 at minute 15. The old rule had put the base first without anybody knowing, because it went through the queue from the oldest job on, and buildings stand there longest.
 
-The money rule and the march together against the state before, 210 other matches for each level:
+| Easy, wins of 128, the beginner who attacks at once + the one who waits for 40 | Matches from 12001 | Matches from 18001 |
+| --- | --- | --- |
+| Before | 102 + 51 | 103 + 40 |
+| Turns by money, nothing in front | 77 + 23 | |
+| The base first, but computers and beginner do not see that a thing waits | 89 + 44 | |
+| What is ordered first is paid first | 91 + 10 | |
+| **As it is now** | **111 + 53** | **100 + 52** |
 
-| Matches | Wadden Sea | Nile Delta | Storm Coast | Together |
-| --- | --- | --- | --- | --- |
-| Hard, 210 | 43 : 27 | 35 : 35 | 30 : 31 | **108 : 93**, 9 open |
-| Medium, 210 | 35 : 35 | 30 : 40 | 25 : 40 | **90 : 115**, 5 open |
+The last column was counted for the final version only, so it is not chosen by it: 152 of 256 now and 143 before, 59 % and 56 %. A beginner who looks at the number of his money and not at the state of each job: 159 and 163 of 256.
 
-- **So computers are about as strong as before, and not surely stronger.** All 860 matches: 434 : 402. On Medium the two tables contradict each other (124 : 92 and 90 : 115), and why is not known.
-- **On Storm Coast the new state is behind in all four sets,** 103 : 133 together. That is at the edge of chance (about one in twenty), and it is a large coast with matches of 35 minutes. Watch it.
-- Both sides of a match have the same rules in the game, so no side gets an edge from it.
-
-Not counted: Easy and Admiral, the balance of the countries, more than two sides.
+(Whole matches of computers with this version are being counted.)
 
 ## Losses far away
 
@@ -68,13 +71,16 @@ A helper who had never seen the game got one picture of the moment (left) and co
 
 ![Before and now](../design/shots/arrive-fallen.jpg)
 
-A second helper saw the cross first of all, when it was still red on red, but was only about 55 % sure that the loss was their own. After that it got the own colour. Nobody has looked at that last version with fresh eyes.
+Three fresh helpers, one picture each: with the dot one gave 40 % that something of his was lost, with a red cross 55 %, with the cross in the own colour 65 %, and that one said by himself "one of my units died there". It is still no certainty, and one still picture does not show the ring that closes in.
 
 ## Measure again
 
 ```
 dotnet run -c Release --project src/SpeedTest -- arrive 25 501 from=20001 old=-8193 foe=100 apart=150 sea=LowWater map="Storm Coast,Great Delta,Salt Coast"
 dotnet run -c Release --project src/SpeedTest -- short
+dotnet run -c Release --project src/SpeedTest -- arrive obey units=12 apart=130 map="Storm Coast,Salt Coast"
+dotnet run -c Release --project src/SpeedTest -- beginner 128 Easy style=hoarder from=18001 [before]
+dotnet run -c Release --project src/SpeedTest -- ticks minutes=10 teams=1v1v1v1v1v1v1v1 [usual] [before]
 dotnet run -c Release --project src/SpeedTest -- whole 60 Hard purse.old=Everybody new=-1 old=-1 from=2000 map="Nile Delta"
 PARTS=short LIMIT=500 tools/screens.sh FOLDER
 ```
