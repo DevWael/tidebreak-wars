@@ -79,28 +79,30 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 `plain` lets each country play against its own union without a country. `why` also says how much of its army is its special unit. Few percent decide a lot: buildings for 8% less moved Egypt from 43% to 81%, because the beginning of a match is all buildings.
 
-**Where they stand.** Measured on December 29, 2026, Medium against Medium, with the characters of the commanders. On Wadden Sea each country played 200 matches against its own union without a country and without a character, without weapons of mass destruction: one result can be 4 points off. On Storm Coast, Great Delta, Salt Coast and Northern Fjords two armies with drawn countries, commander powers and giants met, one against one and two against two: 870 finished matches, so a country is there 208 to 256 times and one result can be 4 points off. They come from three trials whose numbers were close to those of today, not from exactly these. There a country also shares the luck of its friends and of its union.
+**Where they stand.** Measured on December 30, 2026, one against one, each country against all five of the other union and from both sides, with the characters of the commanders, commander powers and giants. Small maps are Wadden Sea, Nile Delta and White Sea, 120 matches for each country. Big maps are Northern Fjords, Storm Coast, Great Delta and Salt Coast, 80 matches for each. One number can be about 5 points off, and twice that is possible.
 
-**Read the second column with care.** One against one, the match tool let each country meet only two of the five on the other side, always the same: the United States only Egypt and North Korea, for example. So that column says as much about the opponents as about the country. The numbers of the unions are not touched by this, because every country counted equally. The tool is repaired, and the count comes again.
+| Country | Hard, big maps | Hard, small maps | Medium, small maps | Admiral, small maps | Easy, small maps |
+| --- | --- | --- | --- | --- | --- |
+| United States | 59% | 48% | 45% | 43% | 49% |
+| France | 51% | 60% | 53% | 58% | 68% |
+| Germany | 41% | 52% | 39% | 44% | 54% |
+| Pakistan | 52% | 55% | 39% | 42% | 47% |
+| Ukraine | 49% | 58% | 61% | 53% | 51% |
+| Russia | 54% | 49% | 54% | 49% | 45% |
+| China | 48% | 48% | 56% | 48% | 34% |
+| Egypt | 54% | 49% | 62% | 49% | 54% |
+| North Korea | 48% | 42% | 43% | 46% | 35% |
+| Iran | 44% | 40% | 50% | 54% | 32% |
 
-| Country | Wadden Sea, own union | Big maps, other union |
-| --- | --- | --- |
-| United States | 52% | 61% |
-| France | 55% | 48% |
-| Germany | 45% | 53% |
-| Pakistan | 55% | 63% |
-| Ukraine | 47% | 51% |
-| Russia | 65% | 41% |
-| China | 50% | 45% |
-| Egypt | 57% | 39% |
-| North Korea | 48% | 56% |
-| Iran | 62% | 46% |
+79 of the 400 big matches had no end after an hour. They count for the side that was clearly ahead, and half for each when nobody was. Ukraine on Easy and Admiral was counted again, 150 matches each, after both rows were changed; the others there still met the stronger Ukraine.
 
-**The unions.** On the big maps NATO won 462 of 870 (53%), before these changes 178 of 295 (60%): Storm Coast 121 of 218, Great Delta 113 of 210, Salt Coast 130 of 221, Northern Fjords 98 of 221. One against one it is level, 296 of 591 for NATO. Two against two NATO won 166 of 279 (59%): that is still too much.
+**The unions.** NATO won 51% on Hard on the big maps (of 321 with an end) and 54% on the small ones, 47% on Medium and 51% on Admiral. On Easy it was 60%, before Ukraine became weaker there.
 
-**Not as wished.** The wish is 47% to 57% for each country. Russia and Iran win more than that on Wadden Sea; the United States and Pakistan win more on the big maps, and Egypt, Russia, China and Iran less. Four against four was not counted this time.
+**Not as wished.** The wish is 47% to 57% for each country. On Hard all lie between 40% and 60%. On Medium Germany and Pakistan win too little, Egypt and Ukraine too much. On Easy Iran, China and North Korea win too little and France too much. Not counted this time: Medium and Admiral on the big maps, and teams of two and four.
 
-**What moved them.** Egypt won 18% on the big maps (of about 60 matches), and its computers put a tenth of their money into the Sun Chariot, which destroyed 58 for each 100 that it lost; now it is about 88. The Wind Rider of Ukraine went from 33 to about 65. Dearer or weaker late units did not bring the United States down on the big maps, only on Wadden Sea. There the habits count: with one more drone at the start the United States win 41%, without it 52%. Iran wins 59% without her character and 72% with it, and no single habit is the reason.
+**What moved them on December 30.** Most of it on the big maps was no number: since a Hard computer gathers its army before it attacks a single enemy, Germany, Iran and the unions came near the middle by themselves. Pakistan won 73% there because it waited long and then came with a very large army. Ukraine won 35% because the Wagon Fort and the Wind Rider lost more than they destroyed; her habits made no difference there, but on the small maps they did. What moved nothing that one could measure: the size of the first army of Iran, weaker missiles for the Lammergeier, more aircraft for Germany.
+
+**What moved them on December 29.** Egypt won 18% on the big maps (of about 60 matches), and its computers put a tenth of their money into the Sun Chariot, which destroyed 58 for each 100 that it lost; now it is about 88. The Wind Rider of Ukraine went from 33 to about 65. Dearer or weaker late units did not bring the United States down on the big maps, only on Wadden Sea. There the habits count: with one more drone at the start the United States win 41%, without it 52%. Iran wins 59% without her character and 72% with it, and no single habit is the reason.
 
 **What decides where.** Wadden Sea is decided in the opening: the price of the extractor, the Mule, the Skiff and the Hammerhead move it by 4 to 5 points each, and late units not at all. On the big maps both unions are equal for twelve minutes, and then the army that lasts longer grows. Upgrades come late, so they move only the big maps. `armies` of the match tool plays there, and `trace` shows where the two part.
 

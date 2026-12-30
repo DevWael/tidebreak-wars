@@ -40,6 +40,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     private readonly Dictionary<int, int> _waitsFor = [];
     /// <summary>For the self-test: the cards that show a lock now.</summary>
     public IReadOnlySet<int> Locks => _locks;
+    /// <summary>The card that says that no vent is free for it, or -1, for the self-test.</summary>
+    public int NoVent { get; private set; } = -1;
     private readonly HashSet<int> _locks = [];
     private readonly Dictionary<int, Rect2> _pictures = [];
     private readonly Dictionary<Act, Rect2> _keys = [];
@@ -49,6 +51,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         _pictures.Clear();
         _waitsFor.Clear();
         _locks.Clear();
+        NoVent = -1;
         _keys.Clear();
         if (Battle.Base is not { } own) return;
         Rect2 above = Hud.Part<ResourcePanel>().Frame;
@@ -130,11 +133,14 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             JobView[] jobs = [.. own.Jobs.Where(j => Battle.Match.World.Types[j.Type].Tab == tab)];
             int ready = jobs.FirstOrDefault(j => j.State == JobState.Ready, new JobView(-1, -1, default, 0, 0)).Type;
             Part(this, key, open ? Kit.Lit : new Color(0.62f, 0.80f, 0.90f, Hovers(key) ? 0.18f : 0), open ? Kit.Chosen : null, 1.5f);
-            Icon(this, icon, key.GetCenter() + new Vector2(0, 4), 30, new Color(open ? Ink : Quiet, some ? 1 : 0.35f));
+            // A building that is ready stops all the others behind it, so its page is green as a whole and not only by a dot.
+            bool calls = ready >= 0 && !open && Battle.Match.World.Types[ready].IsBuilding;
+            if (calls) Part(this, key, new Color(Good, Hovers(key) ? 0.46f : 0.32f), Good, 2);
+            Icon(this, icon, key.GetCenter() + new Vector2(0, 4), 30, new Color(open || calls ? Ink : Quiet, some ? 1 : 0.35f));
             if (ShowsKeys) KeyName(this, act, key, new Vector2(key.End.X - 4, key.Position.Y + 17), wide - 28, KeyInk(key), HorizontalAlignment.Right, Kit.Small);
             // Only what is ready calls from here. What is made, how many and how far, stands on the cards.
             string about = "";
-            if (ready >= 0) { ReadyDot(this, key); about = T("Ready. Click to place it."); }
+            if (ready >= 0) { if (!calls) ReadyDot(this, key); about = T("Ready. Click to place it."); }
             else if (!open && jobs.Length > 0 && jobs.All(IsStuck)) about = WhyStuck(jobs.MaxBy(j => j.Share).State);
             if (open) DrawRect(new Rect2(key.Position.X + 3, key.End.Y - 4, wide - 6, 2), Sea);
             Button(key, _ =>
@@ -157,7 +163,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         UnitType type = Battle.Match.World.Types[index];
         JobView[] jobs = [.. own.Jobs.Where(j => j.Type == index)];
         int count = jobs.Length + Battle.Waiting(index), ready = jobs.Count(j => j.State == JobState.Ready);
-        bool has = own.Has(index), full = own.Lack[index] == Lack.QueueFull && count == 0, can = own.Lack[index] is Lack.None or Lack.QueueFull || count > 0 || has, hot = Hovers(box), placing = Battle.Placing == index, dear = can && !has && count == 0 && own.Money < own.Price[index];
+        bool has = own.Has(index), full = own.Lack[index] == Lack.QueueFull && count == 0, can = own.Lack[index] is Lack.None or Lack.QueueFull || count > 0 || has, hot = Hovers(box), placing = Battle.Placing == index || Battle.Comes == index, dear = can && !has && count == 0 && own.Money < own.Price[index];
         // A beginner knows no name yet: his units show only what they look like and cost, and the name is in the card under the mouse.
         string[] called = Battle.OpenTab != Tab.Structures && Newcomer.IsEased(Battle.Match.Setup) ? [] : _names[index];
         // Below the picture is a solid strip: two lines for the name, and one that belongs to the price alone, or to the time while it is made.
@@ -210,6 +216,16 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Photo(this, Battle.Match.World.Types[before], small, Colors.White);
             DrawRect(small, Good, false, 1.5f);
             _waitsFor[index] = before;
+        }
+
+        // It could not stand anywhere: a finished one holds up all that waits behind it, and that was only told when it was in the hand already.
+        if (type.OnVent && can && job.Type < 0 && Battle.FreeVent() == null)
+        {
+            Vector2 at = new(picture.End.X - 14, picture.Position.Y + 14);
+            DrawCircle(at, 12, new Color(Dark, 0.9f), true, -1, true);
+            DrawArc(at, 12, 0, Mathf.Tau, 28, Bad, 2, true);
+            Icon(this, "vent", at, 15, Bad);
+            NoVent = index;
         }
 
         Straight(this);
@@ -343,6 +359,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (Country.Find(type.Army) is { } owner) lines.Add((T("Only for"), Nation.Find(owner.Id)?.Name ?? owner.Id, Gold));
         if (type.Income > 0) lines.Add((T("Earns"), T($"{Battle.Match.IncomeOf(Battle.Player, type.Index):N0} a minute"), Gold));
         if (own.Makes(type) is { Length: > 0 } makes) lines.Add((T("Makes"), string.Join(T(", ", "list"), makes.Select(t => T(Battle.Match.World.Types[t].Name))), Good));
+        if (type.OnVent && Battle.FreeVent() == null) lines.Add((T("Build it on"), T("Needs a vent that you hold"), Bad));
         if (type.IsBuilding && !type.OnVent) lines.Add((T("Build it on"), type.OnWater ? T("Deep water") : T("Land"), Sea));
 
         string why = why0;

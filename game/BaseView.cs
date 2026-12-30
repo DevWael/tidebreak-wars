@@ -83,10 +83,26 @@ public sealed class BaseView(Match match)
     /// <summary>What a type of building makes in this match.</summary>
     public int[] Makes(UnitType type) => [.. match.Offers(Battle.Player, type.Index)];
 
+    // What came in during the last minute and a half. The rules count the last half minute, and there every truck that unloads makes the number three times as large
+    // and, half a minute later, small again: nobody knew any more what he earns. Only the eye sees this one: the computers and the rules keep theirs.
+    private const int Window = 90;
+    private readonly Queue<(int Second, long Earned)> _purse = [];
+
+    private int Calm(PlayerState player, int tick)
+    {
+        int second = tick / Tide.TicksPerSecond;
+        if (_purse.Count > 0 && second < _purse.Last().Second) _purse.Clear(); // a replay went back
+        if (_purse.Count == 0) _purse.Enqueue((second - Window, player.Earned - player.Income * (long)Window / 60)); // at the start, and in a loaded match
+        if (second > _purse.Last().Second) _purse.Enqueue((second, player.Earned));
+        while (_purse.Count > 2 && _purse.ElementAt(1).Second <= second - Window) _purse.Dequeue();
+        (int from, long had) = _purse.Peek();
+        return (int)Math.Max(0, (player.Earned - had) * 60 / Math.Max(30, second - from) + 5) / 10 * 10;
+    }
+
     public void Read()
     {
         PlayerState player = match.Players[Battle.Player];
-        (Money, Income, PowerMade, PowerUsed, Supply) = (player.Money, player.Income, player.PowerMade, player.PowerUsed, player.Supply);
+        (Money, Income, PowerMade, PowerUsed, Supply) = (player.Money, Calm(player, match.World.Tick), player.PowerMade, player.PowerUsed, player.Supply);
         World world = match.World;
         _jobs.Clear();
         for (int n = 0; n < player.Queue.Count; n++)

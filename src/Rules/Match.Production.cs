@@ -56,6 +56,7 @@ public sealed partial class Match
         {
             PlayerState player = Players[p];
             if (Trial) player.PowerMade += player.PowerUsed;
+            if (IsDark(p)) player.PowerMade = 0;
             foreach (Job job in player.Queue) if (job.Work > 0) player.Supply += World.Types[job.Type].Supply;
             if (player.LowPower != player.WasShort) Tell(player.LowPower ? EventKind.LowPower : EventKind.PowerBack, p, -1);
             player.WasShort = player.LowPower;
@@ -232,6 +233,7 @@ public sealed partial class Match
         int unit = World.AddInside(type, maker);
         if (unit < 0) return false;
         if (World.Types[type].IsGiant) _raised[World.Player[maker]] = true;
+        if (GoesToThief(maker, unit)) return true;
         int goal = World.Rally[maker];
         if (goal < 0) goal = World.CellOf(maker) + (World.IsTurned(maker) ? -1 : 1) * (World.TypeOf(maker).Deep / 2 + (World.Types[type].IsGiant ? 14 : 6)) * Map.Width;
         World.Give(new Command(World.Player[maker], OrderKind.Move, Math.Clamp(goal, 0, Map.Cells - 1), -1, [World.IdOf(unit)]));
@@ -334,6 +336,7 @@ public sealed partial class Match
         int left = 0, winner = -1;
         for (int side = 0; side < stands.Length; side++) if (stands[side]) { left++; winner = side; }
         if (left == 1) { Winner = winner; return; }
+        if (Setup.Leader is >= 0 and var leader && left == 2 && World.Sides == 2 && (Players[leader].Out || !HasCore(leader)) && !IsBaseless(leader)) { Winner = 1 - Setup.Players[leader].Side; return; }
         if (left == 0)
         {
             // Everybody who was still there has lost his last building in the same moment.

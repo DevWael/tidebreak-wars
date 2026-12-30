@@ -246,7 +246,7 @@ public sealed partial class World
                 for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
                     for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                     {
-                        if (Kind[other] != Mover.Foot || Team[other] == Team[i] || !Alive[other] || TypeOf(other).Stout || _landsAt[other] != 0 || _within[other] != 0) continue;
+                        if (Kind[other] != Mover.Foot || Team[other] == Team[i] || !Alive[other] || TypeOf(other).Stout || IsMasked(other) || _landsAt[other] != 0 || _within[other] != 0) continue;
                         long dx = X[other] - X[i], dy = Y[other] - Y[i];
                         long along = (dx * FaceX[i] + dy * FaceY[i]) / 1000, across = (dx * FaceY[i] - dy * FaceX[i]) / 1000;
                         if (Math.Abs(along) < me.Reach && Math.Abs(across) < me.Radius) _hits.Add((IdOf(i), other, TypeOf(other).Health * 100 / CrushTicks));

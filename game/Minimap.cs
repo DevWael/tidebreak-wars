@@ -95,6 +95,9 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 Battle.AimAt(new Vector3(OnMap(point).X, 0, OnMap(point).Y));
                 GetViewport().SetInputAsHandled();
                 return;
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside && Battle.UseBoonOnMap(new Vector3(OnMap(point).X, 0, OnMap(point).Y)):
+                GetViewport().SetInputAsHandled();
+                return;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside && Battle.Asking != Battle.Nobody:
                 Battle.AskOnMap(new Vector3(OnMap(point).X, 0, OnMap(point).Y), 9 * _size.X / MapBox.Size.X);
                 GetViewport().SetInputAsHandled();
@@ -224,9 +227,9 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     /// </summary>
     private void PaintUnits(Snapshot now, Vector2 corner, Vector2 scale)
     {
-        _crowds.Clear();
+        if (!now.MapFrozen) _crowds.Clear(); // else the marks of the last moment stay
         Span<Crowd> all;
-        for (int i = 0; i < now.Count; i++)
+        for (int i = now.MapFrozen ? now.Count : 0; i < now.Count; i++)
         {
             if (!now.Alive[i] || now.Kind[i] == Mover.Fixed) continue;
             int side = now.Player[i] == Battle.Player ? -1 : now.Team[i]; // your own are apart from those of an ally
@@ -243,6 +246,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         // Each mark stands in the middle of its units. Two that would touch there become one.
         for (int n = 0; n < _crowds.Count; n++)
         {
+            if (now.MapFrozen) break;
             Crowd one = _crowds[n];
             one.At = one.Sum / one.Count;
             for (int k = 0; k < n; k++)
@@ -366,6 +370,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         PaintBuildings(now, box.Position, scale);
         PaintMines(now, box.Position, scale);
         PaintUnits(now, box.Position, scale);
+        PaintLeader(now, box.Position, scale);
         // Where the selected units will go.
         foreach (GroupRoute route in Battle.Routes.Groups)
             for (int n = 0; n < route.Legs.Count; n++)
@@ -412,6 +417,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             float gone = (float)(Battle.Alerts.Clock - since), part = gone / Battle.LastShownFor * 3 % 1;
             if (gone < Battle.LastShownFor) Round(new Vector2(last.X, last.Z), Mathf.Lerp(90, 14, part), Danger with { A = Mathf.Min(1, part * 3) }, 0.12f, 2.5f);
         }
+        if (now.MapFrozen) PaintFrost(now, box);
         // What the player aims at.
         if (Battle.AimPlaces is { } aimed && Power.Of(Battle.Match.World.Types[Battle.Aiming]) is { } chosen) AreaOf(chosen, [.. aimed.Select(p => new Vector2(p.X, p.Y) / 1000)], Gold, 0.25f);
 

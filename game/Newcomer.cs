@@ -21,16 +21,18 @@ public static class Newcomer
         && Records.Book.Matches.Count == 0 && !Saves.Shelf.List().Any(s => s.Trouble == TidebreakWars.Saves.SaveTrouble.None) && Replays.Shelf.List().Length == 0);
 
     /// <summary>He has won no match yet and has never changed the set-up: so what is chosen there is not his own choice.</summary>
-    private static bool HasNoSkirmish => Records.IsOwn && !Godot.FileAccess.FileExists("user://match.cfg") && !Records.Book.Matches.Any(m => m.Won);
+    private static bool HasNoSkirmish => HasNoWin && !Godot.FileAccess.FileExists("user://match.cfg");
+    private static bool HasNoWin => Records.IsOwn && !Records.Book.Matches.Any(m => m.Won);
 
     /// <summary>
-    /// The first match with a base, until one is won: two tanks more at the start, the ground is known, no big weapons, giants or powers to choose, and an enemy that is poorer. It is on the
-    /// south of Storm Coast, where the sea comes up to the base. One of the enemy comes at once: see Visit.
+    /// The first match with a base, until one is won: two tanks more at the start, the ground is known, no big weapons, giants or powers to choose, no weather and no wild land (fog, a ghost ship, the first tank and the first sea came within one minute), and an enemy that is poorer. It is on the
+    /// south of Storm Coast, where the sea comes up to the base. One of the enemy comes at once: see Visit. What counts is what was chosen, and not whether there is a file with
+    /// it: the page behind PLAY writes one as it opens, and so only QUICK MATCH ever gave this match (docs/second-stranger.md). His country is his own choice, the rules are not.
     /// </summary>
     internal static MatchSetup Ease(MatchSetup match)
     {
-        if (!(Pretends ?? HasNoSkirmish) || match.Mode != MatchMode.Bases || match.Players.Length != 2 || match.Map != MatchChoice.FirstMap || match.Players[1].Computer != BotLevel.Easy) return match;
-        return match with { MapKnown = true, Weapons = MassWeapons.None, Boons = false, Giants = false, SeaFrom = SeaLeaves, Players = [match.Players[0] with { Start = 3, Aids = [Aid.Tanks, Aid.Tanks] }, match.Players[1] with { Start = 4, Bonus = Weakened(match.Players[1].Country) }] };
+        if (!(Pretends ?? HasNoWin) || !MatchChoice.IsUsual || match.Mode != MatchMode.Bases || match.Players.Length != 2 || match.Map != MatchChoice.FirstMap || match.Players[1].Computer != BotLevel.Easy) return match;
+        return match with { MapKnown = true, Weapons = MassWeapons.None, Boons = false, Giants = false, Weather = WeatherChoice.None, Wild = false, SeaFrom = SeaLeaves, Players = [match.Players[0] with { Start = 3, Aids = [Aid.Tanks, Aid.Tanks] }, match.Players[1] with { Start = 4, Bonus = Weakened(match.Players[1].Country) }] };
     }
 
     /// <summary>

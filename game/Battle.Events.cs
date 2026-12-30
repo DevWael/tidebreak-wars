@@ -315,6 +315,7 @@ public partial class Battle
                 if (Now.Player[happened.Unit] != Player) break;
                 _sounds.PlayAt("promote", Now.Place[happened.Unit], rest: 10);
                 break;
+            case EventKind.Unmasked or EventKind.Robbed or EventKind.UnitStolen: ReactToSpies(happened, place); break;
             case EventKind.Unfolds or EventKind.Unfolded or EventKind.FoldedUp: ReactToFold(happened); break;
             case EventKind.Arced or EventKind.Afflicted or EventKind.Swallowed or EventKind.DomeDown or EventKind.PaidBack or EventKind.CameThrough: ReactToArsenal(happened); break;
             case EventKind.Charging or EventKind.Hauled or EventKind.LetGo or EventKind.ThrownBack or EventKind.Raised or EventKind.FromAmbush: ReactToVehicles(happened); break;
