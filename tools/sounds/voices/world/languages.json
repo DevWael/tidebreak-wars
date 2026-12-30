@@ -203,5 +203,138 @@
    "嘛",
    "喽"
   ]
+ },
+ "german": {
+  "id": "de",
+  "room": 1.25,
+  "speed": {
+   "slow": 11.6,
+   "normal": 14.4,
+   "quick": 16.8,
+   "rush": 19.0
+  },
+  "begins": {
+   "flood_soon": [
+    "Flut"
+   ],
+   "ebb_soon": [
+    "Ebbe"
+   ]
+  },
+  "ten": "zehn sekunden",
+  "never": "(?i)\\b(gott\\w*|herrgott\\w*|jesus|teufel\\w*|hölle\\w*|verdammt\\w*|verflucht\\w*|himmelherr\\w*|schei(ß|ss)\\w*|arsch\\w*|heil|führers?|reich|vaterland\\w*|endsieg|blitzkrieg|herrenmensch\\w*|jawoll|geil\\w*|krass)\\b",
+  "harsh": "\\b(\\w*panzer\\w*|töt\\w*|tot|tote[nr]?|tod\\w*|st(e|i)rb\\w*|starb\\w*|gestorben\\w*|\\w*schie(ß|ss)\\w*|\\w*schoss\\w*|schuss|schüsse\\w*|abschuss\\w*|beschuss|feuer\\w*|abgefeuert|\\w*waffen?|\\w*bomb(e|en|ardier\\w*)|kanonen?|geschütz\\w*|\\w*feind\\w*|soldat\\w*|krieg(e|s|es|er\\w*)?|armeen?|heer|\\w*raketen?|\\w*torpedo\\w*|gewehr\\w*|angreif\\w*|\\w*angriff\\w*|angegriffen|explo\\w*|blut\\w*|leiche\\w*|granat\\w*|schlacht\\w*|zerstör\\w*|vernicht\\w*|truppen?|feldwebel|militär\\w*|nuklear\\w*|\\w*kampf|kämpf\\w*|gekämpft|munition)\\b",
+  "same": {
+   "10": "zehn",
+   "80": "achtzig",
+   "1962": "neunzehnhundertzweiundsechzig",
+   "1961": "neunzehnhunderteinundsechzig",
+   "gerade": "grad",
+   "grade": "grad",
+   "habe": "hab",
+   "kommander": "commander",
+   "kommandeur": "commander"
+  },
+  "weak": [
+   "mein",
+   "meine",
+   "meinen",
+   "meinem",
+   "meiner",
+   "dein",
+   "deine",
+   "deinen",
+   "deinem",
+   "ihr",
+   "ihre",
+   "ihren",
+   "ihrem",
+   "unser",
+   "unsere",
+   "unseren",
+   "unserem",
+   "unserer",
+   "sein",
+   "seine",
+   "ein",
+   "eine",
+   "einen",
+   "einem",
+   "einer",
+   "der",
+   "den",
+   "dem",
+   "und",
+   "zu",
+   "im",
+   "am",
+   "es",
+   "von"
+  ]
+ },
+ "french": {
+  "id": "fr",
+  "room": 1.25,
+  "speed": {
+   "slow": 12.4,
+   "normal": 15.4,
+   "quick": 18.0,
+   "rush": 20.2
+  },
+  "begins": {
+   "flood_soon": [
+    "L'eau"
+   ],
+   "ebb_soon": [
+    "La mer"
+   ]
+  },
+  "ten": "dix secondes",
+  "never": "(?i)\\b(dieu\\w*|jésus|diables?|enfer|merde\\w*|putain\\w*|bordel|cons?|conne\\w*|connard\\w*|foutre|foutus?|foutue\\w*|chiant\\w*|cul|salaud\\w*|tabarnak|septante|nonante)\\b",
+  "harsh": "\\b(chars?|blindés?|tu(er|é|ée|ent|ez|ons)|morts?|mortes?|mour\\w+|meur\\w+|tir(s|er|ez|e|ent|ons|é)?|feu|(super)?armes?|bomb\\w*|balles?|canons?|ennemi\\w*|soldat\\w*|guerre\\w*|armées?|missiles?|torpill\\w*|fusil\\w*|\\w*attaqu\\w*|explos\\w*|sang|cadavre\\w*|grenade\\w*|bataill\\w*|détrui\\w*|anéanti\\w*|troupes?|sergent|militaire\\w*|nucléaire\\w*|obus|combat\\w*|munitions?)\\b",
+  "same": {
+   "10": "dix",
+   "80": "quatrevingts",
+   "1962": "milneufcentsoixantedeux",
+   "1961": "milneufcentsoixanteetun",
+   "œ": "oe",
+   "anissa": "anisa"
+  },
+  "weak": [
+   "mon",
+   "ma",
+   "mes",
+   "ton",
+   "ta",
+   "tes",
+   "son",
+   "sa",
+   "ses",
+   "notre",
+   "nos",
+   "votre",
+   "vos",
+   "leur",
+   "leurs",
+   "le",
+   "la",
+   "les",
+   "un",
+   "une",
+   "des",
+   "de",
+   "du",
+   "à",
+   "en",
+   "et",
+   "que",
+   "ce",
+   "cet",
+   "cette",
+   "ces",
+   "on",
+   "je",
+   "se"
+  ]
  }
 }

@@ -1,0 +1,12 @@
+v_france_select0 | existez | [one cool drop, silken reproach, existez let fall] Tiens. Vous existez. | -
+v_france_select1 | Profitez-en | [light as foam] Je souris. [snipped off, crisp on Profitez-en] Profitez-en. | -
+v_france_select2 | magique | [obliging, little correcting lift on magique] Et le mot magique ? | -
+v_france_select3 | semblant | [candid, almost merry, semblant lightly lifted] Je faisais semblant [airily, tossed away behind her] de ne pas entendre. | -
+v_france_move0 | faut | [mild sigh, slides down on faut] Bon. Puisqu'il le faut. | -
+v_france_move1 | deux | [brisk, light tap on deux, end dropped] C'est à deux pas. | -
+v_france_move2 | tard | [plain and level, nothing special] J'arriverai tôt. [relishes it, lower, long on tard] J'entrerai tard. | -
+v_france_attack0 | permettez | [sparkling, quick, permettez tossed up high] Vous permettez ? [sweeps on, loud, victorious drop] Merci. | Pardon. Merci.
+v_france_attack1 | Parfait | [snaps bright, a flash of pride on Parfait] Parfait. [bored at once, low, end dropped] Comme d'habitude. | Très bien. Comme d'habitude. | speed=quick
+v_france_attack2 | offert | [gracious, rising] Ne me remerciez pas. [light, brightly tied off on offert] C'est offert. | C'est pour vous. C'est offert.
+v_france_retreat0 | flâne | [unbothered, even, a little dry] Je ne fuis pas. [flâne drawn out, strolling down] Je flâne. | Je ne cours pas. Je flâne.
+v_france_retreat1 | droit | [effort hidden, short breath, up on droit] Mon foulard est droit ? | Mon chapeau est droit ?

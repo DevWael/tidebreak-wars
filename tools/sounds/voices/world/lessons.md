@@ -16,3 +16,18 @@
 14. **`loud`, `speed` and the directions agree:** no whisper in a loud line, no burst in a low one.
 15. **Two men of few words** (`unit-redtank`, `unit-russia`) were taken for each other: one is heavy, sleepy and good-natured, the other cool, and refuses to explain.
 16. Too short is a fault too: a small word that people always say costs one syllable.
+17. **Double meanings of the bedroom** hide in short, breathless or satisfied lines ("don't stop now", "done already?") and above all in the spare words, which nobody reads aloud. Read them all, each alone.
+18. **War echoes come from combinations,** not from words: a Russian, the winter and somebody late; a German and an order.
+19. **A slow person or a joke that lives on a stop needs more than 1.6 seconds:** ask for the stop in the direction. The script then gives time, but most lines of an action must stay short.
+20. **Hold the first cry back.** An alarm or a victory whose first word is "highest of all" has no summit left.
+21. **The best lines are an ordinary everyday sentence of that country in the wrong place** ("It has just been mopped here", "We are on a school hike!"). The weak ones start from the picture of the English line.
+22. **Cover the moment.** When the ear then asks who, whose or where, the joke stands in the note and not in the words.
+23. **A kind offer in the form of a bare order sounds cross** ("Let go of my sleeve"). Each language has a soft form ("you can let go now").
+24. **Particles and other tiny words** are the largest source of the smell of translation, also in the third round. Look for them once by themselves, line by line.
+25. **Strangers and "out!"** never stand together: in every country somebody has shouted that.
+26. **Praise, love and defeat stay English the longest** ("you were wonderful", "don't get used to it"). Ask how a person of that country says it sideways.
+27. **Interjections are words of a language too:** "Uh", "Hey", "Whoa" are English.
+28. **Read right, heard wrong:** go once through the whole script for homophones alone, with the eyes shut (French "poêle" and "poil", "la mer" and "la mère").
+29. **An alarm says what to do,** with one positive verb. "Don't stay there, out to sea!" is heard as the opposite.
+30. **Words of war depend on the mouth.** Tanks, rockets, strikes and "forbidden weapon" are a game from one person and the evening news from another. Read all Russian, Ukrainian, Iranian, Pakistani and North Korean voices once for this alone.
+31. **"They are moving in here"** for a captured building sounds like a remark about foreigners. Name the thing: "They are taking a building from us."

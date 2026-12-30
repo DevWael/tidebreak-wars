@@ -20,6 +20,7 @@ OTHER = ("moment", "feeling", "to", "loud", "speed")
 
 letters = lambda t: re.sub(r"[\W_]", "", t.casefold())
 flat = lambda t: " ".join(t.split())
+same_words = lambda a, b: flat(a) == flat(b)  # another kind of blank is no other word
 cues = lambda play: re.findall(r"\[([^\]]*)\]([^\[]*)", play)
 
 def words_of(play):
@@ -62,6 +63,10 @@ class Language:
                 hit = re.compile(rf"(?<![\w\"]){re.escape(r[1])}(?![\w\"])", re.I); play = re.sub(r"\[([^\]]*)\]", lambda m: "[" + hit.sub(lambda h: f'"{h[0]}"', m[1]) + "]", play)  # the word of the language stands out in the English direction
                 got[r[0]] = new | dict(words=words, said=said, hit=r[1], play=play, spare=r[3])
         return got, wrong
+
+    def shown(self, text):
+        """As it stands on the screen: in French a sign never begins a new line alone."""
+        return re.sub(r" (?=[!?:;»])|(?<=«) ", "\u00a0", text) if self.id == "fr" else text
 
     def seconds(self, r):
         """How long the words take without anything around them."""
@@ -167,7 +172,7 @@ def run(*command)"""),
         compile(text, "check.py", "exec"); return text
 
     def changed(self):
-        got, _ = self.rows(); out = io.StringIO(); w = csv.writer(out, lineterminator="\n"); w.writerow(["file", "old", "new"]); other = [(n, self.today[n], got[n]["words"]) for n in self.game if n in got and got[n]["words"] != self.today[n]]
+        got, _ = self.rows(); out = io.StringIO(); w = csv.writer(out, lineterminator="\n"); w.writerow(["file", "old", "new"]); other = [(n, self.today[n], self.shown(got[n]["words"])) for n in self.game if n in got and not same_words(got[n]["words"], self.today[n])]
         w.writerows(other); (self.folder / "changed-words.csv").write_text(out.getvalue(), encoding="utf-8-sig"); return len(other)
 
     def build(self):
