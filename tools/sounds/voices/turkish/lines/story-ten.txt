@@ -1,0 +1,162 @@
+# The story of Station Ten: Gleb, Henning Brinkwerth and a brand-new machine with half a handbook
+m_ten1_briefing0 | kuru | [breath like cold smoke, each word paid for] {1962'den|bin dokuz yüz altmış ikiden} kalma bir paket. Tuz gölü sakladı. [long nothing, then barely] Bugün... [sinks to the bottom, kuru lowest] göl kuru. | -
+m_ten1_briefing1 | bende | [clears his throat, upright, even] Benim aileme gönderilmiş. [proud, one tap up on bende] Makbuzu bende. | -
+m_ten1_briefing2 | Bende | [flat, drags Bende, rest drops away] Bende de makbuz var. [already past him, a low shrug] Sandıkları açın, Komutan. | -
+m_ten1_hello0 | benim adım | [hearty, rings across the lake] Günaydın! [slower, all weight on benim adım, yazıyor light] Paketin üstünde benim adım yazıyor. [pleased, crisp, each syllable shut] Büyük harflerle. | -
+m_ten1_three0 | Üçünü | [counts, no melody] Üç sandık. Biri bizim. [a breath, heavy on Üçünü, then falls] Üçünü de açarız. | -
+m_ten1_bolts0 | babam | [turns one over, nearly nothing] Cıvata... [rough, babam nearly without voice] Bunları babam ısmarlamıştı. [back to work, a shade too quick] Artık iki tankı bitirebilirim. | Cıvata... Bunları babam ısmarlamıştı. Artık iki makineyi bitirebilirim.
+m_ten1_clocks0 | dört yüz | [bursts out, high] Dikkat! [running, words over each other] Babamın guguklu saatleri onlar! [voice cracks upward on dört yüz] Tam dört yüz tane! | -
+m_ten1_ring0 | bilmeyen | [eyes shut, slow, words far apart] Hepsi ötüyor. [suffers patiently, long on bilmeyen, kalmadı sinks] Yerimizi bilmeyen kalmadı. | -
+m_ten1_awake1 | Onuncu | [pops up, bright and breathless] Günaydın! [prouder still, stumbles, lands on Onuncu] Ben Onuncu İstasyon! [eager, up to the end of the year] Hâlâ {1962'de|bin dokuz yüz altmış ikide} miyiz? | -
+m_ten1_no0 | Hayır | [one stone, laid down carefully] Hayır. | -
+m_ten1_late3 | geç | [one frightened second, geç squeaked high] O zaman geç kaldım! [falls straight into joy, racing] Denizi hemen çalıştırıyorum! | -
+m_ten1_who0 | Kim | [indignant, Kim loud on top, rest tumbles after] Kim dedi ona denizi çalıştır diye? [breaks off, offended, a tone lower] Hepimiz içinde duruyoruz! | -
+m_ten1_up0 | Yukarı | [firm, one long pull on Yukarı] Yukarı çıkarın onu, Komutan. [lower, that is all] Hisar yüksekte. | -
+m_ten1_truck1 | Bir daha | [giggling, still dizzy] Kamyon devrildi! Çok heyecanlıydı! [small and sweet, begging] Bir daha, lütfen! | -
+m_ten1_truck-wet1 | yüzmeye | [amazed, long on yüzmeye] Kamyon yüzmeye gitti! [out of breath, hardly believes it] Çok heyecanlıydı! [tiny, on tiptoe, hoping] Bir daha, lütfen! | -
+m_ten1_arrives1 | Başardım | [bursts in, all in one breath] Tatbikat! Tatbikatlara bayılırım! [suddenly small, soft lift on Başardım] Başardım mı? | -
+m_ten1_stood0 | içindeydik | [slow drops between the words] Denizi çağırdın. [no blame, only weight on içindeydik] Biz içindeydik. | -
+m_ten1_thanks0 | Teşekkür | [opens like a window, sings Teşekkür] Teşekkür ederim! | -
+m_ten1_crane0 | Vincim | [content, even as a clock, Vincim polished] Vincim yola çıktı. [neat, closes the matter] Sandıkları toplayacak. | -
+m_ten1_property0 | Paketimi | [doorbell manners, smooth, Paketimi slightly longer] Paketimi almaya geldim. [mild, unhurried, the end stays level] Lütfen hazır edin. | -
+m_ten1_fragile0 | kırılır | [high, horrified, kırılır nearly cracks] Üstünde "kırılır" yazıyor! [pleads down the line, panting, falling] Herkes dikkatli ateş etsin! | Üstünde "kırılır" yazıyor! Herkes dikkatli olsun!
+m_ten1_guards0 | Muhafızlarımı | [bursting with pride, Muhafızlarımı highest] Muhafızlarımı çağırdım! [bright, already rushing to the gate] Bize yardım edecekler! | -
+m_ten1_names0 | Adlarınızı | [all the air goes out, falling] Aa... [tiny, slower, sinking after Adlarınızı] Adlarınızı daha bilmiyorlar. | -
+m_ten1_scarf1 | Atkıyı | [teeth together, clipped, shivering slightly] Su soğuk. [stubborn, Atkıyı flat and heavy] Atkıyı çıkarmam. [one hard push forward] Tank yolluyorum. | Su soğuk. Atkıyı çıkarmam. Destek yolluyorum.
+m_ten1_leaves2 | neredeyse | [presents it, broad and grand] Ve deniz evine dönüyor! [boasts, chin up, loud] Tam vaktinde! [catches herself, voice shrinks small on neredeyse] Yani... neredeyse! [small, rising, and waits] Başardım mı? | -
+m_ten1_praise0 | makine | [unsure, behind his hand, half whispered] Makine övülmez, Komutan. [a stop, breath out] O bir… [says makine, no longer believes it, soft] makine. | -
+m_ten1_page0 | tam | [reading aloud, a proud beginner] El kitabım ellinci sayfada bitiyor, [same tune, tam lifts, cut off mid-flight] hem de cümlenin tam | -
+m_ten1_half0 | bizim | [friendly, quite without surprise, short] Elbette. [slower, leans on bizim, kasada falls] Öbür yarısı bizim kasada. | -
+m_ten1_what0 | ne | [bass goes down cellar stairs, ne stretched] Peki öbür yarısında ne var? | -
+m_ten1_brakes0 | Frenler | [Frenler proud and bright, galiba tossed lightly after] Frenler, galiba! | -
+m_ten1two_three0 | ben | [shares it out evenly, low] Üç sandık. Biri bizim. Sandıkları siz açın. [easy as a tin, weight on ben, unhurried] Hisarı ben açarım. | -
+m_ten1two_fort-ours1 | Zili | [breathless on the stairs, deep] Burası benim hisarım! [truly wounded, thin voice, highest on Zili] Zili bile çalmadınız! | -
+m_ten1two_rockets-on1 | gözünüz | [plain fact, low gravel, level] Roketlerim güneydeki sandığa yetişir. [slower, gözünüz costs him something, rest mumbled] Ama sizin gözünüz lazım, Komutan. | Bizimkiler güneydeki sandığa yetişir. Ama sizin gözünüz lazım, Komutan.
+m_ten1two_shut0 | büyük | [knocks in time, cheerful] Kapı kapalı! [looks up and up, büyük called wide] Bunu büyük biri açsın! | -
+m_ten1two_bell6 | Daha büyüğünü | [forgiving, smooth, sloping gently down] Zili duymadınız. [gently proud, longer on Daha büyüğünü] Daha büyüğünü getirdim. | -
+m_ten2_briefing0 | Neredeyse hepsi | [recites it, bright and careful] El kitabı yüz sayfa. Bende ellisi var. [does the sum, voice flies up] Neredeyse hepsi! | -
+m_ten2_briefing1 | üç | [corrects her kindly, level and quick] Öbür elli sayfa Çatal Kalesi'nde. [proud, tender, slower on üç, var just breath] Kasanın üç kilidi var. | -
+m_ten2_briefing2 | Üç tank | [bored nod, low and flat] Üç kilit. [same tone, sum closed with Üç tank] Üç tank alın, Komutan. [afterthought, mumbled lower into the beard] Bir de asker. | Üç kilit. Üç araç alın, Komutan. Bir de adam.
+m_ten2_march3 | kapıyı | [low, done with waiting] Bu kadar tank yeter. [a breath, then kapıyı almost friendly] Gidip kapıyı çalalım. | Bu kadar makine yeter. Gidip kapıyı çalalım.
+m_ten2_hello0 | iki kat | [rushing past, wind in her voice] Artık denizi ben çalıştırıyorum! [overtakes herself, leaps up on iki kat] Eskisinden iki kat hızlı! | -
+m_ten2_field0 | tarlada | [urgent for him, slightly quicker, low] Çabuk kurun, Komutan. [sees it coming, tarlada sinks heavily] Tanklarım tarlada. | Çabuk kurun, Komutan. Araçlarım tarlada.
+m_ten2_early0 | Başardım | [announced broad and beaming, very loud] Sular yükseldi! Dört dakika erken! [quiet at once, hopeful rise on Başardım] Başardım mı? | -
+m_ten2_float0 | tarladaydı | [begins, loses the breath] Tanklarım… [barely a hum, goodbye in tarladaydı] tarladaydı. | Araçlarım tarladaydı.
+m_ten2_nicely0 | güzel | [honest wonder, güzel long and round, rest floats] Ne güzel de yüzüyorlar! | -
+m_ten2_fair0 | mutfağınızı | [two even scales, mutfağınızı a tap higher] Siz kasamı ziyaret ediyorsunuz, ben mutfağınızı. [satisfied, comes down to rest] Ödeştik. | -
+m_ten2_sorry0 | gerçek | [bouncing on the beat, cheerful weight on gerçek] Bu bir tatbikattır! Ama mermiler gerçek. [lower, has reassured herself] On ikinci sayfada öyle yazıyor. | Bu bir tatbikattır! Ama gürültü gerçek. On ikinci sayfada öyle yazıyor.
+m_ten2_evening0 | şimdi | [mild and regretful, running even] Geç oldu, yarın da iş var. [harder, şimdi tapped, bitirelim closes low] Bunu şimdi bitirelim. | -
+m_ten2_locks0 | kilitlerine | [hushed, nearly on tiptoe] Kale açık. [craftsman's respect, slower, kilitlerine just breath] Henning'in kilitlerine el sürmem. | -
+m_ten2_opened1 | yarım | [hurt, slow, top on birden, then down] Üç kilit birden mi? [admiration gets in, yarım warm and long] Hem de yarım günde? | -
+m_ten2_copy1 | her şeyin | [smells smoke, brief, low and clipped] Yanıyor. Kasada kopyası var. [deep respect, lower, leans on her şeyin] Henning'de her şeyin kopyası olur. | -
+m_ten2_read1 | kibar | [high, out of breath] Harika! [chatting on, bright, kibar sung high] Az önce kibar bir bey benim yarımı da istedi. | -
+m_ten2_told0 | ne | [very even, slower and deeper towards ne] Peki sen ne dedin? | -
+m_ten2_gave0 | Hemen | [best surprise in the world, Hemen bounces] Hemen verdim! [whispers it, sure of a yes] Başardım mı? | -
+m_ten2_please0 | lütfen | [amazed at himself, lütfen light and raised] Sadece lütfen dedim. [calmer, touched, voice softens] Çok terbiyeli bir makine. | -
+m_ten2_wait-ferry0 | asla | [informative, one even line] Kuryem feribotu bekliyor. [pure faith, asla firm, never a tone warmer] Feribot asla gecikmez. | -
+m_ten2_caught2 | her şeyi | [breathless, squeezing out the words] Kitabın iki yarısı da bende! [leaps, her şeyi in one huge gulp] Her şeyi biliyorum! [dives in, racing, tongue tripping] Elli birinci sayfayı okuyorum! | -
+m_ten2_german0 | Almanca | [stops short, tiny] Aa... [baffled, Almanca rises syllable by syllable] Bu yarısı Almanca. | -
+m_ten2_not-german0 | bilmem | [long look, then bilmem, dry and flat] Almanca bilmem. | -
+m_ten2_not-russian0 | sizinkini | [fair is fair, sizinkini returned evenly] Ben de sizinkini okuyamıyorum. [softer, already leaving] Herkese iyi geceler. | -
+m_ten2_together0 | birlikte | [leaps up, solved it, birlikte swings wide] O zaman bana birlikte okursunuz! [suddenly small, longing] Uyku masalı gibi! | -
+m_ten2_number0 | var | [from the dark, creaking] Komutan... [slowly over gravel, forced up on var, sinks] Henning'in numarası var mı bizde? | -
+m_ten3_briefing0 | paletlerinizi | [wide and festive] Kıyıma hoş geldiniz. [lower, tighter, weight on paletlerinizi] Lütfen paletlerinizi siliniz. | -
+m_ten3_briefing1 | dinlerim | [reads his own sentence, low, dull] Öbür yarıyı birlikte okuyoruz. [brief hope, half a tone up] Henning okur. [heavy on dinlerim, already in the chair] Ben dinlerim. | -
+m_ten3_briefing2 | tam onu | [cartwheel in the voice] Deneme günü! [a solemn promise, tam onu raised high] Bugün ne derseniz tam onu yapacağım! | -
+m_ten3_page0 | kol | [notary's voice, kol placed with care] Sayfa elli bir: Denizi bu kol çalıştırır. [practical, following the line, level] Yanında durun, deniz hareket eder. | -
+m_ten3_stops0 | durur | [slow, savours the footnote] Uzaklaşın, deniz… [after the silence durur lands neatly] durur. | -
+m_ten3_strangers0 | yabancısınız | [very official, flat fast reading voice] Sayfa üç: Kolun yanına yabancı yaklaşamaz! [works it out, slower, yabancısınız discovered brightly] Siz yabancısınız. [small, truly sorry] Kusura bakmayın! | -
+m_ten3_moves1 | Tam | [voice breaks into a boy's] Hareket ediyor! [every syllable a medal, Tam highest] Tam yazdığı gibi! | -
+m_ten3_come1 | Gemiyle | [firm and low, do not move] Orada kalın, Komutan. [flat, holds back a remark] Henning'e su lazım. [a stop, then Gemiyle very dry] Gemiyle geliyor. | -
+m_ten3_rest0 | tam onu | [skipping, half singing, bounces on tam onu] Ne derseniz tam onu yapıyorum! [suddenly quieter, wants to know] Ne güzel, değil mi? | -
+m_ten3_high3 | yürüyerek | [splendid as the opera, yürüyerek sinks, appalled] Okuma gecesine yürüyerek gelinmez. [brighter, courteous, ends up] Bana eşlik edin lütfen! | -
+m_ten3_leave0 | Bırakın | [calls it far, Bırakın before all manners] Bırakın kolu, lütfen! [faster, breath short, just under it] Gemim karaya oturacak! | -
+m_ten3_second1 | hep | [composed, not one tone higher] Yedek gemim var. [good advice, lifted on hep] İnsanın hep bir yedek gemisi olmalı. | -
+m_ten3_moored1 | Şimdi | [proud, ticks it off aloud] İkinci okuyucu geldi! [impatient, Şimdi called into the distance] Şimdi birinci okuyucu! | -
+m_ten3_ground1 | kuru | [engine idling, deep steady drone] Ben tankla geliyorum. [explained patiently, kuru long and low] Tanka kuru yer lazım, Komutan. | Ben araçla geliyorum. Araca kuru yer lazım, Komutan.
+m_ten3_low3 | yan | [small, polite, voice slipping] Affedersiniz. [every word upright, yan slides anyway] Gemim yan yattı. | -
+m_ten3_yes1 | Evet | [jumps out, bright, surprises him] Evet. | -
+m_ten3_older1 | daha eskileri | [flat, unmoved] Eski bir tanktı. [a dark little pride warms daha eskileri] Bende daha eskileri var. | Eski bir makineydi. Bende daha eskileri var.
+m_ten3_both1 | hoş geldiniz | [correct and dry] Sayfa elli iki. [caught by the word, hoş geldiniz slows, softens] Değerli meslektaşım, hoş geldiniz. [quiet and shy, hands it over] Şimdi siz. | -
+m_ten3_glad1 | sevindik | [flat as a gas bill, stumbles over sevindik] Aramızda olmana sevindik. [mutters, ears hot, up on Kim] Kim yazıyor böyle şeyleri? | -
+m_ten3_page-three0 | üçüncü | [high with alarm, üçüncü the peak] Muhafızlarım! Hâlâ üçüncü sayfadalar! [lower and close, almost ashamed] Yavaş okuyorlar! | -
+m_ten3_louder0 | Yüksek | [shouted against a storm, on one level] Sayfa elli üç. Muhafızlar evlerine gidebilir. [elbows him, hoarse, Yüksek on top] Yüksek sesle, Gleb! | -
+m_ten3_shout0 | evlerine | [huge, from the chest] {MUHAFIZLAR|Muhafızlar} [evlerine rolls out over the sea, the end sinks] {EVLERİNE|evlerine} {GİDEBİLİR|gidebilir}. | -
+m_ten3_nine-now0 | Resimleri | [sports reporter, racing and loud] Dokuzuncu sayfaya geldiler! [melts, Resimleri long and sweet] Resimleri çok beğendiler! | -
+m_ten3_end-of-page3 | Başardım | [cheers, all out of breath] Evlerine gidiyorlar! [to one, quick leap on Başardım] Başardım mı? [to the other, a short high hum] Hı? [back again, thinner] Başardım mı? | -
+m_ten3_away0 | Git | [over his shoulder, Git snapped short] Sessiz ol. Git buradan. [back in the line, flat, much quieter] Okuyorum. | -
+m_ten3_exactly0 | aynen | [all the bounce gone, low] Peki... [careful, slow, aynen placed softly] Ne dersen aynen yaparım. | -
+m_ten3_gone0 | Gitmiş | [breaks off reading, low and bare] Gleb... [quiet as an empty room, Gitmiş barely voiced] Gitmiş. [no reproach, soft, one slow rise] Ona ne dediniz? | -
+m_ten3_told0 | Git | [answers, then hears it, Git left hanging] Git dedim... [air leaves, voice drops] Çok iyi söz dinliyor. | -
+m_ten3two_wet-tank0 | Denedim | [water at the hatch, still slow to alarm] Bırakın kolu, Komutan. [for the record, very level] Tankım yüzemez. [very dry for a wet man, Denedim drops] Denedim. | Bırakın kolu, Komutan. Makinem yüzemez. Denedim.
+m_ten3two_swim0 | Deniz | [reads it fast and firm] Sayfa dokuz: Muhafızlar yüzemez. [urgent, still correct, Deniz called out] Deniz lütfen, Komutan! | -
+m_ten4_briefing0 | kayıp | [official tone, but kayıp comes out hollow] Onuncu İstasyon kayıp, deniz de durdu. [slower, quieter, no form left] Her yerde sular çekildi. | -
+m_ten4_briefing1 | bendim | [to his boots, breath first] Ormana girdi. [takes the blame, bendim low and plain] Git diyen de bendim. | -
+m_ten4_briefing2 | Hepimiz | [firm, order restored] O zaman ararız. [warmer, wide on Hepimiz] Hepimiz. [mild, dry, one tone lower] Ama sessizce, Gleb. | -
+m_ten4_game0 | bayılırım | [small and damp, lights up on Beni] Beni mi arıyorsunuz? [tries to whisper, bayılırım bursts out anyway] Bu oyuna bayılırım! [giggling, tries to be quiet] Soğuk! | -
+m_ten4_too0 | Muhafızları | [quick, under his breath, Muhafızları tapped exactly] Muhafızları da onu arıyor. [a tone lower, dislikes it] Tankla geliyorlar. | Muhafızları da onu arıyor. Kalabalık geliyorlar.
+m_ten4_cold10 | Soğuk | [pops out high, all glee] Soğuk! | -
+m_ten4_warm10 | Ilık | [squeezed thin, high, little air] Ilık! | -
+m_ten4_radar10 | Hile | [startled whisper, quick and sharp] Orada! Radarım buldu. [lower, ashamed, Hile almost swallowed] Hile yaptığımızı ona söylemeyin. | -
+m_ten4_found12 | Buldunuz | [bursts out radiant, Buldunuz long and high] Buldunuz beni! [muffled in a hug, lower] Siz bu işi biliyorsunuz! | -
+m_ten4_order0 | emir | [starts gently, does not trust it] Geri dön. [stiffer, hides behind emir, a little louder] Bu bir emir. | -
+m_ten4_exact1 | Git buradan | [quotes him, same tune, Git buradan clipped] Git buradan dedin. [helpful, clear and light, no anger] Ben ne dersen tam onu yaparım. | -
+m_ten4_off12 | Kuzeye | [slow, forgets to be official] Denizin içinden yürüyor. [clears his throat, Kuzeye exact again, level] Kuzeye, sanırım. | -
+m_ten4_cold20 | Buz | [short, teeth chattering] Soğuk! [one long low shiver, weight on Buz] Buz gibi! | -
+m_ten4_warm20 | Nefesimi | [a hiss about to burst] Sıcak! [cheeks full, Nefesimi squeaks out] Nefesimi tutuyorum! | -
+m_ten4_friendly0 | nazik | [much too casual, light, slightly sung] Gleb, hiç [on tiptoe, nazik rises softly, the question falls] nazik olmayı denediniz mi? | -
+m_ten4_never0 | Ne | [one slow breath in, then sincere, Ne lifted] Ne zaman? | -
+m_ten4_radar20 | görmedik | [practised criminal, lips closed] Radarda yine göründü. [innocent, lower, görmedik sealed at the end] Biz bir şey görmedik. | -
+m_ten4_found22 | Nasıl | [bursts out, delighted] Yine buldunuz! [hushed, truly curious, Nasıl drawn upwards] Nasıl yapıyorsunuz bunu? | -
+m_ten4_lunch0 | Öğle | [formal, nervous, too even and careful] Sana bir çizelge hazırladım. [the best part, Öğle hopeful and brighter] Öğle molaları da var. | -
+m_ten4_beautiful1 | güzel | [slow, in awe, güzel hardly breathed] Çok güzel... [remembers, lower, lets go] Ama Gleb bana git dedi. | -
+m_ten4_off22 | Hafızası | [praises it, Hafızası hurts, iyi a shade lower] Hafızası iyi. | -
+m_ten4_whisper0 | fısıldıyor | [barely voiced, thinking] Doğuda, sanırım. [one listening breath, sinks softly into fısıldıyor] Orada biri fısıldıyor. | -
+m_ten4_cold30 | devam | [begins the game brightly, voice falters] Soğuk! [the real voice, very small, leans on devam] Aramaya devam edin, lütfen. | -
+m_ten4_warm30 | sessiz | [grown up all at once, low] Ilık. [softer still, sessiz stroked tenderly] Ama sessiz olun, lütfen. | -
+m_ten4_radar30 | Bizi | [exact, then the voice softens] Şurada kıpırdamadan oturuyor. [realises it, Bizi gently slows, galiba fades] Bizi bekliyor galiba. | -
+m_ten4_found32 | günümü | [hushes you with a smile] Şşt. Yaşlı istasyon burada uyuyor. [close, private, a small pride in günümü] Ona günümü anlatıyorum. | -
+m_ten4_snores0 | bozuk | [one soft snore, no letters] Zzz... [from far below, bozuk still courteous] Lütfen bozuk paranızı hazırlayınız. | -
+m_ten4_now1 | Söyleyin | [firm and close, urging on Söyleyin] Şimdi, Gleb. Söyleyin. [quicker, turned to the noise] Muhafızları biz tutarız. | -
+m_ten4_i0 | Ben | [on his knees, a rasp] Onuncu İstasyon. [Ben half voiced, only breath follows] Ben... | -
+m_ten4_longer0 | Kolay | [rough, almost pleading, Kolay comes hard] Kolay değil bu. [over his shoulder, hurried] Biraz daha ateş edin, Komutan. | Kolay değil bu. Biraz daha oyalayın, Komutan.
+m_ten4_nearly0 | Ö | [encouraging, loud and warm, climbing] Az kaldı, Gleb. [a teacher's hint, Ö held long, rest light] Ö ile başlıyor. | -
+m_ten4_sorry2 | Özür | [cap off, Özür hardly a voice] Özür dilerim... [breath, then simply] Geri dön. [the last stone falls] Lütfen. | -
+m_ten4_book0 | Özür | [curious, Özür climbing into a question] Özür mü? [leafing fast, voice hurrying back and forth] El kitabımda öyle bir şey yok. | -
+m_ten4_write0 | ekleriz | [short breath, then daring weight on ekleriz] O zaman ekleriz. [writes as he speaks, slow, solemn] Sayfa yüz bir. | -
+m_ten4_sea1 | dönüyorum | [sunrise, straight up to dönüyorum] O zaman dönüyorum! [off already, trailing the words] Denizi de çalıştırıyorum! | -
+m_ten4_slowly0 | Yavaş | [a low smile inside the beard] Yavaş. | -
+m_ten4_slowly20 | Yavaş | [yells it, flying past at full speed] {YAVAŞ|Yavaş}! | -
+m_ten4two_briefing2 | gürültüyle | [soft, every word on tiptoe] O zaman Gleb onu sessizce arar. [swells, lets gürültüyle ring, the verb falls] Siz de muhafızları gürültüyle oyalarsınız. | -
+m_ten4two_shy10 | Çıkmam | [from the leaves, muffled, Çıkmam stubborn, short] Çıkmam! [higher, smaller, little air] Muhafızlar beni görür! | -
+m_ten4two_shy20 | Önce | [one sharp hiss] Şşt! Muhafızlar! [squeezed whisper, Önce pushed ahead, rest tumbles] Önce onlar eve gitsin! | -
+m_ten5_briefing0 | İki | [deep contented breath] Kaya'da bahar. [pouring, in no hurry, İki warm and wide] İki ittifak da burada, çay da ocakta. | -
+m_ten5_briefing1 | tek başına | [gruff as weather, tek başına sinks slowly] Bugün denizi Onuncu İstasyon tek başına çalıştırıyor. [warmth leaks out, voice pulled flat again] İlk vardiyası. | -
+m_ten5_briefing2 | değilim | [too fast, voice shaking, insists on değilim] Heyecanlı değilim! [stops short, wants to know] Heyecan ne demek? | -
+m_ten5_sandwiches0 | iki tank | [calls it downhill, light and open] Günaydın, Komutan! Sandviç getirdim. [remembers them, proud, booming on iki tank] Yanında da iki tank! | Günaydın, Komutan! Sandviç getirdim. Yanında da iki arkadaş!
+m_ten5_used0 | alışıyor | [dry and brisk, introduces him] Bu Hatem, Komutan. [softens on alışıyor, last word a little late] İnsan alışıyor zamanla. | -
+m_ten5_there2 | Unuttum | [frozen smile, lips not moving] Herkes bana bakıyor. [a thread of a voice] Deniz nasıl yapılıyordu? [panic swallowed, Unuttum squeezed thin] Unuttum! | -
+m_ten5_nerves1 | yardım | [doctor at the bedside, steady] Sadece heyecan. [lower, asks a favour, yardım opens warmly] Ona yardım edin, Komutan. [exact directions, quicker] Meydanda bir kol var. | -
+m_ten5_department0 | denetim | [talking in her sleep, softly precise on denetim] İlk vardiyada hep denetim yapılır. Özür dilerim. [sighs, a family matter] Eski iş yerim. | -
+m_ten5_not-always0 | her zaman | [low and narrow, almost bored] Kumdan geliyorlar. [one dark note] İyi. [wise from wet boots, leans on her zaman] Kum her zaman kum değildir. | -
+m_ten5_colleague0 | En sevdiğim | [greets an old friend, sings out En sevdiğim] Oo, deniz! En sevdiğim iş arkadaşım! [lower, sly and teasing] Şimdi tekne lazım onlara! | -
+m_ten5_high1 | tekneyle | [alert, quick and clear, tekneyle lifts] Sular yükseldi! Şimdi tekneyle geliyorlar. [tired of offices, lower and drier] Her şey için bir formları var. | -
+m_ten5_beginning0 | hatırladım | [a spark catches, voice jumps on hatırladım] Nasıl başlıyordu, hatırladım! [one slow step, very careful] Önce su. [asks it, hoping hard, up on su] Sonra... daha çok su mu? | -
+m_ten5_nearly-all0 | hepsi | [soft and steady, hepsi carried warmly] Neredeyse hepsi bu. [breathes it with her] Yavaş yavaş nefes al. | -
+m_ten5_low1 | bizzat | [sits up in her sleep, bizzat hushed] Müfettiş bizzat geliyor. [good manners first, softly even, half asleep] Lütfen kendisine bir sandalye veriniz. | -
+m_ten5_chair0 | boyda | [voice climbs onto boyda, yok falls helpless] O boyda sandalyem yok. | -
+m_ten5_alone1 | Tek başıma | [clear, no wobble at all] Kolu bırakın! Hatırladım! [new, lower, quite sure of Tek başıma] Tek başıma yapabilirim! | -
+m_ten5_let1 | Bırakın | [one long breath, opens on Bırakın] Bırakın, Komutan. | -
+m_ten5_watch2 | Saniyesi saniyesine | [breath in, then full of wonder] Sular yükseldi... [tries to be exact, Saniyesi saniyesine unsteady] Saniyesi saniyesine. | -
+m_ten5_asks-not0 | Sormuyor | [breath only, stops the table] Dinleyin... [slower, wonder opens on Sormuyor] Sormuyor. | -
+m_ten5_well0 | Başardın | [stands before her, throat dry] Onuncu İstasyon... [quite easy now, low, warm, open] Başardın. | -
+m_ten5_first0 | ilk ben | [indignant, voice thick, ilk ben breaking upwards] Bunu ilk ben söyleyecektim! | -
+m_ten5_eye0 | ağlıyor | [calls it out, voice full of water] Aferin, ufaklık! [thick, ağlıyor asked gently, musun falls] Loretta, ağlıyor musun? | -
+m_ten5_sea-water0 | Aferin | [straight face, thin ice, level] Deniz suyu o... [gives up, all the warmth on Aferin] Aferin, Onuncu İstasyon. | -
+m_ten5_passed0 | meslektaşım | [one soft stamp] Geçtiniz. [equals now, leans gently on meslektaşım] Tebrikler, meslektaşım. [drifting off, content, slower and softer] Işığı da kapatınız lütfen. Uyuyorum. | -
+m_ten5_page0 | mutluyum | [soft and slow, gives up searching] Bunun sayfası yok... [finds it, mutluyum hardly aloud] Galiba mutluyum. | -
+m_ten5_write0 | yazarız | [gruff, thick voice, yazarız quite simple] O zaman yazarız bir tane. | -
+m_ten5two_waits0 | bırakın | [flat, no hurry, bırakın set down heavily] Gecikirsem kolu bırakın. [thinks it only polite, lighter] Deniz beni bekler. | -
+m_ten5two_siren3 | çıkın | [tears through the siren, highest on çıkın] Gleb, çıkın kumdan! [scolding, scared for him, tumbling] Deniz dostumuz olduğunuzu bilmiyor! | -
+m_ten5two_slowly0 | duruyor | [settled, heavy and sure on duruyor] Yoluna çıkınca duruyor. [grants him that, softly] Kibar adam. [brief, one tone up on siz] Suyu siz getirin. | -
+m_ten5two_wet0 | ıslandı | [smooth, half a smile on ıslandı] Müfettiş ıslandı. [neutral again, level, neatly clipped] Kendisi bunu not etti. | -

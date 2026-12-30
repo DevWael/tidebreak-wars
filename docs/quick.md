@@ -32,6 +32,8 @@ A graphics card wants every shader made ready for itself. The engine keeps what 
 - Tests and tools do not do it: only a player starts the program without words of his own.
 - When a match has begun the engine makes faster versions of its shaders for some seconds more. If the program ends just then, Godot 4.8 waits for ever. `Beside.Quit` therefore waits until that is done, behind a black picture.
 
+**The anti-aliasing has to be the same.** Godot makes shaders ahead only for the anti-aliasing that stands in `project.godot`, 4x. With any other, each thing needed one or two more in the moment in which it was seen for the first time, whatever the menu had prepared: found in version 0.23.1, with a separate little project that hides a thing, waits, and shows it. Two for each solid thing and one for each that is clear, and none when both are the same. `Ahead.SameEdges` now tells the project what the player has chosen. Only the running program knows it, nothing is written to a file. When the player changes it in the pause menu, the engine makes those of all things that are there again on its own threads. `tools/shaders.sh` fails when it is not so; it needs a renderer, so it is no part of the headless test.
+
 **For the releases:** Godot can translate the shaders while the game is built (export option "Shader Baker"), which is said to help most on a Mac. It does nothing with `--headless`, and `tools/release.sh` builds so. Shaders for a Mac can only be made on a Mac. Not tried yet.
 
 ## What stays, and what goes

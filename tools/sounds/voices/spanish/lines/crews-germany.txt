@@ -1,0 +1,12 @@
+v_germany_select0 | Puntual | [stamped, crisp and short on Puntual] Puntual. [slips out warmer than intended] Me cae bien. | -
+v_germany_select1 | milímetro | [neat run, joy jumps on milímetro] ¡Al milímetro! | -
+v_germany_select2 | Anotado | [pencil-dry, equal taps] Anotado. Continúe. | -
+v_germany_select3 | perfecto | [orderly, clipped, one brick per word] Conté tres veces. [voice trips over its own delight] ¡Está perfecto! | -
+v_germany_move0 | veinte | [corrects quietly, veinte underlined hard] Dos minutos veinte. | -
+v_germany_move1 | Justo | [narrow even steps, Justo the longest] Justo sobre la línea. | -
+v_germany_move2 | lujo | [reads the timetable, crisp] Un minuto antes. [lowers his voice, blushes warmly on lujo] Mi pequeño lujo. | -
+v_germany_attack0 | ya | [locks each part in place, level] Medido. Y... [released like a spring] ¡ya! | Revisado. Y... ¡va!
+v_germany_attack1 | ángulo | [breath stolen, soars high on ángulo] ¡Qué ángulo! | ¡Qué recta tan linda!
+v_germany_attack2 | ahí | [inching, narrow voice] Un poco más... [clicks in, short, loud, exact] ¡ahí! [joy escapes, wide open] ¡Precioso! | Otro poquito... ¡bien! ¡Qué bonito!
+v_germany_retreat0 | plan | [scandalised, high, races up to plan] ¿Quién cambió el plan? | ¿Esto está en el plan?
+v_germany_retreat1 | cuarto | [firm and courteous, level] En el mismo orden, por favor. [mild, one tap up on cuarto] Usted iba cuarto. | Igual que a la ida, por favor. Usted iba cuarto.

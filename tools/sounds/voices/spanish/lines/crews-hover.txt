@@ -1,0 +1,21 @@
+v_hover_select0 | sí | [three quick hops, highest on the last sí] ¡Sí, sí, sí! | -
+v_hover_select1 | dónde | [squeaks up on dónde] ¿A dónde? [same again, breathless, a step higher] ¿A dónde? | -
+v_hover_select2 | aburro | [snaps it out, then wails on aburro] ¡Rápido, que me aburro! | -
+v_hover_select3 | aprieto | [tight, trembles up to aprieto] ¿Ya lo aprieto? [tiny, begging, higher still] ¿Ya? | - | moment=There is one button nobody lets her touch. Her finger floats just above it, and she looks at you like a child before a cake.
+v_hover_select4 | bien | [confesses fast, on one note] Tercer café. [bright, the second bien cracks into giggles] ¡Estoy bien, estoy bien! | -
+v_hover_move0 | fui | [thrown back, fading as she runs] ¡Ya me fui! | -
+v_hover_move1 | Adiós | [sings Adiós on two notes] ¡Adiós, [the rest runs away with her] dormilones! | -
+v_hover_move2 | llegué | [out of breath, bright and triumphant] ¡Ya llegué! [drops down, innocent, end flicks up] ¿Sigue hablando? | -
+v_hover_move3 | Frenar | [puzzled, unknown word, climbing upwards] ¿Frenar? [speeds up, honestly curious, light] ¿Y eso cómo se hace? | -
+v_hover_move4 | alcanzan | [teasing sing-song, swings up to alcanzan] ¡A que no me alcanzan! | -
+v_hover_attack0 | toquecito | [one high skip on toquecito] ¡Un toquecito [already turning away, giggled] y adiós! | ¡Un saludito y adiós!
+v_hover_attack1 | yo | [thin and high, pushing to the front] ¡Primero yo! [higher still, voice nearly tips over on yo] ¡Primero yo! | ¡Yo quiero ir primero!
+v_hover_attack2 | atrás | [low and sudden, right beside him] ¡Acá atrás! [bubbles up, delighted] ¡Muy tarde! | ¡Por aquí! ¡Muy tarde!
+v_hover_attack3 | vuelta | [swings like a merry-go-round, dizzy on the last vuelta] ¡Otra vuelta, otra vuelta! | ¡Hola otra vez! ¡Hola!
+v_hover_attack4 | mío | [greedy swoop upwards] ¡Uy, [tumbles out, long on mío] ese es mío! | ¡Uy, yo quiero ese!
+v_hover_ability0 | rojo | [rojo bursts open, high and wide] ¡El botón rojo! | ¡Mi botón favorito!
+v_hover_ability1 | panza | [voice climbs the hill, whoops high on panza] ¡Agárrense la panza! | ¡Agárrense el sombrero!
+v_hover_ability2 | existe | [mimics the worried passenger, thin] ¿Muy rápido? [bursts free, full voice up to existe] ¡Eso no existe! | ¿Calma? ¡No la conozco!
+v_hover_retreat0 | permiso | [small dry hops, each no lower] ¡No, no, no! [bright and polite, quick on permiso] ¡Con permiso! | ¡Uy, no! ¡Hoy no!
+v_hover_retreat1 | plancha | [voice jumps an octave on plancha] ¡La plancha! [tumbles after it, faster and faster] ¡La dejé prendida! | ¡La puerta! ¡La dejé abierta! | moment=In the middle of the race her face freezes. She sees the hot iron at home, standing on her best blouse, exactly as she left it.
+v_hover_retreat2 | café | [tragic, café cracks high] ¡Se acabó el café! [brisk again, already racing] ¡A casa! | ¡Ya no hay café! ¡A casa!
