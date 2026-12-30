@@ -1,5 +1,5 @@
 # The story of Station Ten: Gleb, Henning Brinkwerth and a brand-new machine with half a handbook
-m_ten1_briefing0 | trocken | [breath like cold smoke, low and sparing] Ein Paket von {1962|neunzehnhundertzweiundsechzig}. Der Salzsee hat's behalten. [long nothing] Heute… [sinks to the bottom, trocken lowest] ist er trocken. | -
+m_ten1_briefing0 | trocken | [breath like cold smoke, low and sparing] Ein Paket aus dem Jahr {1962|neunzehnhundertzweiundsechzig}. Der Salzsee hat's behalten. [long nothing] Heute… [sinks to the bottom, trocken lowest] ist er trocken. | -
 m_ten1_briefing1 | Beleg | [clears his throat, upright and even] Es ist an meine Familie adressiert. [proud, sets Beleg down like a stamp] Ich habe den Beleg. | -
 m_ten1_briefing2 | auch | [flat, does not look up, drags auch] Hab ich auch. [already past him, a shrug downwards] Mach die Kisten auf, Commander. | -
 m_ten1_hello0 | Druckbuchstaben | [hearty, rings across the lake] Guten Morgen! [a little slower, neighbourly] Auf dem Paket steht mein Name. [pleased, crisp, each syllable of Druckbuchstaben printed] In Druckbuchstaben. | -
@@ -11,7 +11,7 @@ m_ten1_awake1 | Zehn | [pops up, bright and breathless] Guten Morgen! [prouder s
 m_ten1_no0 | Nein | [one stone, laid down carefully] Nein. | -
 m_ten1_late3 | spät | [one frightened second, spät squeaked high] Dann bin ich ja zu spät! [falls straight into joy, racing] Ich starte sofort das Meer! | -
 m_ten1_who0 | drin | [indignant, loud, already climbing] Wer hat ihr gesagt, sie soll das Meer starten? [breaks off, a tone higher, drin short and wet] Wir stehen alle drin! | -
-m_ten1_up0 | rauf | [firm, one long pull on rauf] Fahr sie rauf, Commander. [lower, that is all] Zur Festung. Da ist es trocken. | -
+m_ten1_up0 | rauf | [firm, one long pull on rauf] Bring Station Zehn rauf zur Festung. [lower, that is all] Da ist es trocken. | -
 m_ten1_truck1 | Noch mal | [giggling, still dizzy] Der Laster ist umgekippt! War das aufregend! [small and sweet, begging on noch] Noch mal, bitte! | -
 m_ten1_truck-wet1 | schwimmen | [amazed, long on schwimmen] Der Laster war schwimmen! [out of breath, hardly believes it] War das aufregend! [tiny, on tiptoe, hoping] Noch mal, bitte! | -
 m_ten1_arrives1 | gut | [bursts in, all in one breath] Eine Übung! Ich liebe Übungen! [suddenly small, gut asked very softly] Hab ich das gut gemacht? | -
@@ -49,7 +49,7 @@ m_ten2_evening0 | Ende | [mild and regretful, running even] Es ist spät, und mo
 m_ten2_locks0 | Schlösser | [hushed, nearly on tiptoe] Das Fort ist offen. [craftsman's respect, slower, Schlösser just breath] Hennings Schlösser fass ich nicht an. | -
 m_ten2_opened1 | Nachmittag | [hurt, slow, higher at the end] Alle drei Schlösser? [admiration gets in, Nachmittag warm and long] An einem Nachmittag? | -
 m_ten2_copy1 | immer | [smells smoke, brief, low and clipped] Es brennt. Im Tresor liegt eine Kopie. [deep respect, lower, leans on immer] Henning hat immer eine. | -
-m_ten2_read1 | netter Mann | [high, out of breath] Wunderbar! [chatting on, bright, netter Mann sung high] Ein netter Mann hat gerade auch nach meiner Hälfte gefragt. | -
+m_ten2_read1 | netter Mann | [high, out of breath] Wunderbar! [chatting on, bright, netter Mann sung high] Nach meinen Seiten hat vorhin auch so ein netter Mann gefragt! | -
 m_ten2_told0 | gesagt | [very even, slower and deeper towards gesagt] Und was hast du ihm gesagt? | -
 m_ten2_gave0 | gegeben | [best surprise in the world, gegeben bounces] Ich hab sie ihm gegeben! [whispers it, sure of a yes] Hab ich das gut gemacht? | -
 m_ten2_please0 | bitte | [amazed at himself, bitte light and raised] Ich habe nur bitte gesagt. [slows down, touched] Eine sehr gut erzogene Maschine. | -
@@ -99,7 +99,7 @@ m_ten4_cold10 | Kalt | [pops out high, all glee] Kalt! | -
 m_ten4_warm10 | Wärmer | [squeezed thin, high, little air] Wärmer! | -
 m_ten4_radar10 | schummeln | [startled whisper, quick and sharp] Da! Mein Radar hat sie. [lower, ashamed, schummeln almost swallowed] Sagt ihr nicht, dass wir schummeln. | -
 m_ten4_found12 | Gefunden | [bursts out radiant, gefunden long and high] Gefunden! [muffled in a hug, lower] Ihr könnt das aber gut! | -
-m_ten4_order0 | Befehl | [starts gently, does not trust it] Komm zurück. [stiffer, hides behind Befehl, a little louder] Das ist ein Befehl. | -
+m_ten4_order0 | Befehl | [starts gently, voice unsure, then stops] Komm zurück. [stiffer, hides behind Befehl, a little louder] Das ist ein Befehl. | -
 m_ten4_exact1 | weg | [quotes him, same tune, weg clipped] Du hast gesagt: Geh weg. [helpful, clear and light, no anger] Ich mach genau, was du sagst. | -
 m_ten4_off12 | Norden | [slow, forgets to be official] Sie läuft durchs Meer. [clears his throat, Norden exact again, level] Nach Norden, glaube ich. | -
 m_ten4_cold20 | Eiskalt | [short, teeth chattering] Kalt! [one long low shiver through eiskalt] Eiskalt! | -
@@ -125,7 +125,7 @@ m_ten4_sorry2 | Entschuldigung | [cap off, hardly a voice] Entschuldigung… [br
 m_ten4_book0 | Entschuldigung | [curious, Entschuldigung climbing into a question] Entschuldigung? [leafing fast, light, forward and back] Das steht nicht im Handbuch. | -
 m_ten4_write0 | hinein | [short breath, then daring weight on hinein] Dann schreiben wir es hinein. [writes as he speaks, solemn, slow] Seite hunderteins. | -
 m_ten4_sea1 | zurück | [sunrise, straight up to zurück] Dann komm ich zurück! [off already, trailing the words] Und starte das Meer! | -
-m_ten4_slowly0 | Langsam | [a smile inside the beard] Langsam. | -
+m_ten4_slowly0 | Langsam | [one long low note, smiling] Langsam. | -
 m_ten4_slowly20 | LANGSAM | [yells it, flying past at full speed] LANGSAM! | -
 m_ten4two_briefing2 | Laut | [soft, every word on tiptoe] Dann sucht Gleb sie. Leise. [swells, lets laut ring] Und du lenkst die Wachen ab. Laut. | -
 m_ten4two_shy10 | raus | [from the leaves, muffled, raus stubborn, short] Ich komm nicht raus! [higher, smaller, little air] Die Wachen sehen mich! | -
@@ -136,7 +136,7 @@ m_ten5_briefing2 | gar nicht | [too fast, voice shaking, insists on gar nicht] I
 m_ten5_sandwiches0 | Panzer | [calls it downhill, light and open] Guten Morgen, Commander! Ich hab belegte Brote dabei. [remembers them, proud, booming on Panzer] Und zwei Panzer! | Guten Morgen, Commander! Ich hab belegte Brote dabei. Und zwei große Wagen!
 m_ten5_used0 | gewöhnt | [dry and brisk, introduces him] Das ist Hatem, Commander. [softens, gewöhnt lands a little late] Man gewöhnt sich an ihn. | -
 m_ten5_there2 | vergessen | [frozen smile, lips not moving, thin] Alle gucken mich an. [a thread of a voice] Wie geht noch mal das Meer? [panic swallowed, vergessen squeezed thin] Ich hab's vergessen! | -
-m_ten5_nerves1 | Hilf | [doctor at the bedside, steady] Das ist nur Lampenfieber. [exact directions, quicker] Auf dem Platz steht ein Hebel. [lower, asks a favour, hilf opens warmly] Hilf ihr, Commander. | -
+m_ten5_nerves1 | Hilf | [a doctor's calm, low and steady] Das ist nur Lampenfieber. [exact directions, quicker] Auf dem Platz steht ein Hebel. [lower, asks a favour, hilf opens warmly] Hilf ihr, Commander. | -
 m_ten5_department0 | Prüfung | [talking in her sleep, softly precise on Prüfung] Zu jeder ersten Schicht gehört eine Prüfung. Es tut mir leid. [sighs, a family matter] Meine alte Abteilung. | -
 m_ten5_not-always0 | immer | [low and narrow, almost bored] Sie kommen über den Sand. [one dark note] Gut. [wise from wet boots, leans on immer] Sand ist nicht immer Sand. | -
 m_ten5_colleague0 | Lieblingskollege | [greets an old friend, sings out Lieblingskollege] Ah, das Meer! Mein Lieblingskollege! [lower, sly and teasing] Jetzt brauchen sie Boote! | -
@@ -150,7 +150,7 @@ m_ten5_let1 | los | [one long breath, opens on los] Lass los, Commander. | -
 m_ten5_watch2 | Sekunde | [breath in, then full of wonder] Flut… [tries to be exact, Sekunde unsteady] Auf die Sekunde. | -
 m_ten5_asks-not0 | fragt | [breath only, stops the table] Hört mal… [slower, wonder opens on fragt] Sie fragt gar nicht mehr. | -
 m_ten5_well0 | Gut | [stands before her, throat dry] Station Zehn… [quite easy now, gut low, warm, open] Gut gemacht. | -
-m_ten5_first0 | ich | [indignant, voice thick, ich breaking upwards] Das wollte ich als Erster sagen! | -
+m_ten5_first0 | Erster | [indignant, voice thick] Das wollte ich sagen! [breaks upwards on Erster] Als Erster! | -
 m_ten5_eye0 | weinst | [calls it out, voice full of water] Gut gemacht, Kleine! [thick, sniffing, weinst asked gently] Loretta, weinst du? | -
 m_ten5_sea-water0 | Gut | [straight face, thin ice, dry] Das ist Meerwasser… [gives up, all the warmth on gut] Gut gemacht, Station Zehn. | -
 m_ten5_passed0 | Kollegin | [one soft stamp] Bestanden. [equals now, leans gently on Kollegin] Gut gemacht, Kollegin. [drifting off, content, slower and softer] Bitte das Licht löschen. Gute Nacht. | -

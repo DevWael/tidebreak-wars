@@ -1,9 +1,9 @@
 v_engineer_select0 | Werkzeug | [far too quiet, scolding climb to Werkzeug] Wer war an meinem Werkzeug? | -
-v_engineer_select1 | kaputt | [sighs, drops softly onto kaputt] Na, was is kaputt? | -
-v_engineer_select2 | Rück | [clipped, shoved out first] Rück mal. [already muffled and lower] Zeig mal her. | -
+v_engineer_select1 | diesmal | [sighs, drops softly onto diesmal] Na, was is diesmal kaputt? | -
+v_engineer_select2 | ran | [elbows in, one short push up to ran] Lassen Sie mich mal ran! | - | loud=normal
 v_engineer_select3 | durchgebrannt | [knowing sigh, sinks softly onto durchgebrannt] Och, durchgebrannt. | - | speed=normal
 v_engineer_select4 | Stecker | [patient, level, two hard taps on Stecker] Is der Stecker überhaupt drin? | -
-v_engineer_move0 | du | [tossed lightly, sharp point on du] Hier, trag du mal. | -
+v_engineer_move0 | halten | [tossed lightly, short push on halten] Hier, halten Sie mal. | -
 v_engineer_move1 | schwer | [groans upward] Boah, [heaves, drops schwer like a sack] is die Tasche schwer! | -
 v_engineer_move2 | anfassen | [sharp alarm, stops them cold on anfassen] Nix anfassen! [running, breath rattling] Ich komme! | -
 v_engineer_move3 | Hammer | [sudden sharp call, Hammer hit hardest] Vorsicht, Hammer! | -

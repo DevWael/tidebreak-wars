@@ -1,15 +1,15 @@
 ﻿file,old,new
 a_usa_welcome0,Hier Hafenzentrale.,"So, Käpt'n, das ist jetzt Ihr Hafen. Kaffee ist fertig."
-a_usa_winning0,Der Sieg ist ganz nah!,"Gleich haben wir gewonnen! Noch sauber anlegen, Käpt'n!"
+a_usa_winning0,Der Sieg ist ganz nah!,"Gleich haben wir gewonnen! Jetzt noch sauber anlegen, Käpt'n!"
 a_usa_losing0,Der Feind hat fast gewonnen!,"Die anderen gewinnen gleich! Käpt'n, hoch vom Stuhl!"
 a_usa_flood_soon0,Flut in zehn Sekunden! Das Wasser kommt!,"Flut! Alle Fahrzeuge rauf, Käpt'n! Zehn Sekunden!"
 a_usa_ebb_soon0,Ebbe in zehn Sekunden! Das Wasser läuft ab!,"Ebbe! Schiffe raus, raus ins Tiefe! Zehn Sekunden!"
-a_usa_flood0,Die Flut ist da.,"Flut ist da, das ist mehr als 'ne Handbreit unterm Kiel."
+a_usa_flood0,Die Flut ist da.,Flut ist da. Mehr als 'ne Handbreit Wasser unterm Kiel.
 a_usa_ebb0,Jetzt ist Ebbe.,Ebbe. Schöner fester Sand. Fahren Sie ruhig rüber.
 a_usa_tide_risk0,Fahrzeuge in Gefahr. Rückzug!,Da stehen Fahrzeuge im Wasser! Holen Sie die rauf!
 a_usa_ship_risk0,Schiffe in Gefahr. Ins tiefe Wasser!,Die Schiffe setzen gleich auf! Raus ins Tiefe damit!
 a_usa_ship_aground0,Schiff sitzt fest!,Da sitzt ein Schiff fest. Tja. Warten wir aufs Wasser.
-a_usa_tank_drowned0,Fahrzeug versunken.,Ein Fahrzeug ist untergegangen. Die See gibt nichts zurück.
+a_usa_tank_drowned0,Fahrzeug versunken.,Ein Fahrzeug ist untergegangen. Das Meer gibt nichts zurück.
 a_usa_sea_stopped0,Gebäude überflutet.,Ein Gebäude hat nasse Füße. Bei Ebbe läuft's wieder.
 a_usa_ice_risk0,Das Eis bricht!,Das Eis knackt! Runter da mit den Fahrzeugen!
 a_usa_ice_ship_risk0,Das Meer friert zu!,"Uns friert das Wasser zu! Schiffe raus, Käpt'n, raus!"
@@ -27,8 +27,8 @@ a_usa_command_lost0,Hauptquartier verloren!,"Das Hauptquartier ist weg... Ich bi
 a_usa_unit_lost0,Einheit verloren.,"Wir haben einen verloren. Weiter, Käpt'n."
 a_usa_ship_lost0,Schiff verloren.,Wir haben ein Schiff verloren... Ich war mal an Bord.
 a_usa_air_lost0,Flugzeug verloren.,Da oben fehlt eins. Das Flugzeug ist abgestürzt.
-a_usa_air_raid0,Feindliche Flugzeuge!,"Feindliche Flugzeuge! Nach oben gucken, Käpt'n!"
-a_usa_submarine0,Feindliches U-Boot!,Feindliches U-Boot. Das Brummen kenn ich.
+a_usa_air_raid0,Feindliche Flugzeuge!,"Da oben, Käpt'n! Flugzeuge, und zwar nicht unsere!"
+a_usa_submarine0,Feindliches U-Boot!,Da unten ist ein U-Boot. Das Brummen kenn ich.
 a_usa_bridge_down0,Brücke zerstört.,"Die Brücke ist hin. Na, wir finden schon was."
 a_usa_capturing0,Feind in unserem Gebäude!,Die nehmen uns das Gebäude weg! Raus mit denen!
 a_usa_captured0,Gebäude übernommen.,"Gehört jetzt uns, das Gebäude. Ordentliche Tür dran."
@@ -44,9 +44,9 @@ a_usa_repair_start0,Reparatur läuft.,"Machen Sie sich mal keinen Kopf, wir repa
 a_usa_enemy_power0,Warnung. Feind hat Superwaffe.,"Drüben steht jetzt eine Superwaffe. Die muss weg, Käpt'n."
 a_usa_enemy_ready0,Warnung. Feindliche Superwaffe bereit.,Die Superwaffe drüben ist fertig. Kann jede Sekunde losgehen.
 a_usa_strike0,Achtung! Einschlag droht!,Da kommt was runter! Raus aus dem roten Kreis!
-a_usa_strike_stopped0,Feindlicher Schlag abgewehrt.,Den haben wir abgefangen. Durchatmen. Kaffee ist fertig.
+a_usa_strike_stopped0,Feindlicher Schlag abgewehrt.,Das Ding haben wir abgefangen. Durchatmen. Kaffee ist fertig.
 a_usa_power_ready0,Superwaffe einsatzbereit.,"Unsere Waffe ist so weit. Das entscheiden Sie, Käpt'n."
-a_usa_choose_target0,Ziel wählen.,"Zeigen Sie mir die Stelle, Käpt'n, lassen Sie sich Zeit."
+a_usa_choose_target0,Ziel wählen.,"Zeigen Sie mir die Stelle, Käpt'n. Lassen Sie sich Zeit."
 a_usa_launched0,Superwaffe abgefeuert.,Unsere Waffe ist raus. Zurückholen kann die keiner mehr.
 a_usa_our_strike_stopped0,Unser Schlag wurde abgewehrt.,Unsere Waffe haben die abgefangen. Dann eben noch mal.
 a_usa_victory0,"Sieg! Saubere Arbeit, alle miteinander!","Gewonnen! Vierzig Jahre auf See, und so was hab ich noch nie gesehen! Alle nach Hause!"
@@ -68,18 +68,18 @@ a_france_ice_ship_risk0,Das Meer friert zu!,Das Wasser friert zu! Raus mit den S
 a_france_ice_broken0,Fahrzeug im Eis eingebrochen.,Das Eis sah so solide aus. Jetzt ist ein Fahrzeug drunter.
 a_france_vent_taken0,Quelle gesichert.,Die Quelle gehört uns. Die Kasse bedankt sich.
 a_france_vent_taken1,Die Quelle gehört uns.,Eine Quelle für Sie. Geht aufs Haus.
-a_france_vent_lost0,Quelle verloren!,Die haben unsere Quelle mitgenommen. Und kein Trinkgeld.
+a_france_vent_lost0,Quelle verloren!,Die sind mit unsrer Quelle weg. Und kein Trinkgeld dagelassen.
 a_france_vent_lost1,Der Feind hat unsere Quelle!,Uns wurde eine Quelle geklaut! Und keiner sagt Adieu!
 a_france_vent_threat0,Feind an unserer Quelle!,An der Quelle stehen welche! Nicht reinlassen!
 a_france_attacked0,Einheit unter Beschuss.,Unsere Einheit wird angegriffen! Ohne Reservierung!
 a_france_base_attacked0,Unsere Basis wird angegriffen!,Unsere Basis! Die werfen uns die Fenster ein!
 a_france_hq_danger0,Hauptquartier in Gefahr!,Das Hauptquartier stürzt ein! So tun Sie doch was!
 a_france_building_lost0,Gebäude verloren.,Ein Gebäude ist weg. Geht aufs Haus.
-a_france_command_lost0,Hauptquartier verloren!,Kein Hauptquartier mehr. Wir servieren jetzt draußen.
+a_france_command_lost0,Hauptquartier verloren!,Das Hauptquartier ist weg. Wir servieren jetzt draußen.
 a_france_unit_lost0,Einheit verloren.,Eine Einheit fehlt. Der Stuhl bleibt frei.
 a_france_ship_lost0,Schiff verloren.,Ein Schiff ist gesunken. Dreht bitte das Licht runter.
 a_france_air_lost0,Flugzeug verloren.,Ein Flugzeug ist abgestürzt. Elegant bis zuletzt.
-a_france_air_raid0,Feindliche Flugzeuge!,Feindliche Flugzeuge! Weg von den Fenstern!
+a_france_air_raid0,Feindliche Flugzeuge!,Flugzeuge über der Terrasse! Weg von den Fenstern!
 a_france_submarine0,Feindliches U-Boot!,U-Boot unter uns. Keiner klappert mit dem Geschirr.
 a_france_bridge_down0,Brücke zerstört.,Die Brücke ist weg. Bitte den Hintereingang benutzen.
 a_france_capturing0,Feind in unserem Gebäude!,Die übernehmen unser Gebäude! Raus aus meiner Küche!
@@ -111,7 +111,7 @@ a_germany_ebb_soon0,Ebbe in zehn Sekunden! Das Wasser läuft ab!,Ebbe in zehn Se
 a_germany_flood0,Die Flut ist da.,Flut. Pünktlich. Na also.
 a_germany_ebb0,Jetzt ist Ebbe.,Ebbe. Ich war schon draußen. Der Boden trägt.
 a_germany_tide_risk0,Fahrzeuge in Gefahr. Rückzug!,Fahrzeuge schwimmen nicht! Hoch da! Auf die Anhöhe!
-a_germany_ship_risk0,Schiffe in Gefahr. Ins tiefe Wasser!,"Schiffe, noch ein halber Meter! Raus, tiefes Wasser!"
+a_germany_ship_risk0,Schiffe in Gefahr. Ins tiefe Wasser!,Noch ein halber Meter unterm Kiel! Raus ins Tiefe!
 a_germany_ship_aground0,Schiff sitzt fest!,Schiff auf Grund. Karte hat wieder keiner gelesen.
 a_germany_tank_drowned0,Fahrzeug versunken.,Fahrzeug versunken. Das hatte ich heute früh noch geölt.
 a_germany_sea_stopped0,Gebäude überflutet.,Gebäude unter Wasser. Da läuft nichts. Ich hab's gesagt.
@@ -121,17 +121,17 @@ a_germany_ice_broken0,Fahrzeug im Eis eingebrochen.,Fahrzeug im Eis eingebrochen
 a_germany_vent_taken0,Quelle gesichert.,Quelle angeschlossen. Geld läuft.
 a_germany_vent_taken1,Die Quelle gehört uns.,Die Quelle haben wir. Rechnet sich. Ich hab's gesagt.
 a_germany_vent_lost0,Quelle verloren!,Die haben unsere Quelle. Mit meinen Rohren.
-a_germany_vent_lost1,Der Feind hat unsere Quelle!,"Eine Quelle weniger, das merkt man am Monatsende."
+a_germany_vent_lost1,Der Feind hat unsere Quelle!,Eine Quelle weniger. Das merkt man am Monatsende.
 a_germany_vent_threat0,Feind an unserer Quelle!,Da dreht jemand an unserer Quelle! Finger weg!
 a_germany_attacked0,Einheit unter Beschuss.,"Einheit wird angegriffen. Klären Sie bitte, von wem."
 a_germany_base_attacked0,Unsere Basis wird angegriffen!,Die greifen die Basis an! Da ist frisch gestrichen!
-a_germany_hq_danger0,Hauptquartier in Gefahr!,Hauptquartier hält nicht mehr! Reparieren! Jetzt!
-a_germany_building_lost0,Gebäude verloren.,"Gebäude verloren, aber die Pläne hab ich noch."
+a_germany_hq_danger0,Hauptquartier in Gefahr!,Hauptquartier hält nicht mehr lange! Reparieren! Jetzt!
+a_germany_building_lost0,Gebäude verloren.,Gebäude verloren. Aber die Pläne hab ich noch.
 a_germany_command_lost0,Hauptquartier verloren!,Hauptquartier verloren. Mein ganzes... Schon gut. Weiter.
 a_germany_unit_lost0,Einheit verloren.,Einheit verloren. Ich zähle mit.
 a_germany_ship_lost0,Schiff verloren.,Schiff verloren. Guter Motor. Sehr guter Motor.
 a_germany_air_lost0,Flugzeug verloren.,Flugzeug überfällig. Nein. Flugzeug verloren.
-a_germany_air_raid0,Feindliche Flugzeuge!,Feindliche Flugzeuge! Abwehr einschalten!
+a_germany_air_raid0,Feindliche Flugzeuge!,Flugzeuge! Keins davon ist unsers! Abwehr einschalten!
 a_germany_submarine0,Feindliches U-Boot!,Meine Rohre klopfen anders. Das ist ein U-Boot.
 a_germany_bridge_down0,Brücke zerstört.,Brücke eingestürzt. Nicht meine. Bitte wenden.
 a_germany_capturing0,Feind in unserem Gebäude!,Die sind in unserem Gebäude! Mit meinem Werkzeug!
@@ -141,7 +141,7 @@ a_germany_ready0,Gebäude fertig.,Gebäude fertig und geprüft.
 a_germany_special_ready0,Spezialeinheit bereit.,Spezialeinheit fertig. Bitte ohne Kratzer zurückbringen.
 a_germany_no_money0,Nicht genug Geld.,"Hören Sie das? Nichts. Kein Geld, keine Maschinen."
 a_germany_low_power0,Zu wenig Strom.,"Zu wenig Strom! Alles kriecht. Ein Kraftwerk, bitte."
-a_germany_bad_place0,Hier können wir nicht bauen.,"Da nicht, das gibt der Boden nicht her."
+a_germany_bad_place0,Hier können wir nicht bauen.,Da nicht. Das gibt der Boden nicht her.
 a_germany_job_cancelled0,Abgebrochen.,Storniert. Ich hab's gesagt.
 a_germany_sold0,Gebäude verkauft.,"Gebäude verkauft, bis zur letzten Schraube."
 a_germany_repair_start0,Reparatur läuft.,Wird repariert. Geben Sie mir mal den großen Hammer?
@@ -168,7 +168,7 @@ a_pakistan_ship_aground0,Schiff sitzt fest!,Ein Schiff steckt fest. Es kann leid
 a_pakistan_tank_drowned0,Fahrzeug versunken.,Ein Fahrzeug hat's nicht geschafft. Das Meer war schneller.
 a_pakistan_sea_stopped0,Gebäude überflutet.,Im Gebäude steht Wasser. Geduld. Wenn ich bitten darf.
 a_pakistan_ice_risk0,Das Eis bricht!,"Das Eis hat Risse! Fahrzeuge an Land, bitte, schnell!"
-a_pakistan_ice_ship_risk0,Das Meer friert zu!,"Rundherum Eis! Die Schiffe müssen da raus, bitte!"
+a_pakistan_ice_ship_risk0,Das Meer friert zu!,"Hier friert alles zu! Die Schiffe müssen raus, bitte!"
 a_pakistan_ice_broken0,Fahrzeug im Eis eingebrochen.,Da war ein Fahrzeug auf dem Eis. Jetzt ist da nur ein Loch.
 a_pakistan_vent_taken0,Quelle gesichert.,"Herzlichen Glückwunsch, die Quelle gehört Ihnen."
 a_pakistan_vent_taken1,Die Quelle gehört uns.,Wir haben eine Quelle. So ein hübsches kleines Licht.
@@ -183,7 +183,7 @@ a_pakistan_command_lost0,Hauptquartier verloren!,Das Hauptquartier steht nicht m
 a_pakistan_unit_lost0,Einheit verloren.,Die Einheit antwortet nicht mehr. Ich hab dreimal gefragt.
 a_pakistan_ship_lost0,Schiff verloren.,Ein Schiff ist gesunken. Es hat noch zweimal geblinkt.
 a_pakistan_air_lost0,Flugzeug verloren.,Das Flugzeug ist weg. Mein Bildschirm ist so leer.
-a_pakistan_air_raid0,Feindliche Flugzeuge!,Feindliche Flugzeuge! Direkt über Ihnen! So viele!
+a_pakistan_air_raid0,Feindliche Flugzeuge!,"Flugzeuge, direkt über Ihnen! Und keins antwortet mir!"
 a_pakistan_submarine0,Feindliches U-Boot!,Unter uns fährt ein U-Boot. Bitte nicht rascheln.
 a_pakistan_bridge_down0,Brücke zerstört.,"Die Brücke ist eingestürzt. Moment, ich finde Ihnen einen Weg."
 a_pakistan_capturing0,Feind in unserem Gebäude!,Die besetzen unser Gebäude! Entschuldigung! Raus da!
@@ -203,7 +203,7 @@ a_pakistan_strike0,Achtung! Einschlag droht!,"Raus aus dem roten Kreis! Lauft! B
 a_pakistan_strike_stopped0,Feindlicher Schlag abgewehrt.,Deren Angriff ist gestoppt. Atmen. Wenn ich bitten darf.
 a_pakistan_power_ready0,Superwaffe einsatzbereit.,Unsere Waffe ist bereit. Die Entscheidung liegt bei Ihnen.
 a_pakistan_choose_target0,Ziel wählen.,Ein Ziel. Wenn ich bitten darf.
-a_pakistan_launched0,Superwaffe abgefeuert.,Unsere Waffe fliegt. Ich lasse die nicht aus den Augen.
+a_pakistan_launched0,Superwaffe abgefeuert.,Jetzt fliegt unsere Waffe. Ich lasse sie nicht aus den Augen.
 a_pakistan_our_strike_stopped0,Unser Schlag wurde abgewehrt.,Unser Angriff ist gestoppt. Nur ein kleines Stück hat gefehlt.
 a_pakistan_victory0,Sieg! Was für eine Mannschaft!,Gewonnen! Wir haben gewonnen! Jetzt wird gejubelt! Wenn ich bitten darf.
 a_pakistan_defeat0,Niederlage. Kopf hoch. Ihr wart gut.,Wir haben verloren. Es tut mir leid. Das Radar lass ich bis morgen für Sie an.
@@ -230,7 +230,7 @@ a_ukraine_vent_threat0,Feind an unserer Quelle!,Da schnüffelt wer an der Quelle
 a_ukraine_attacked0,Einheit unter Beschuss.,Chef! Die gehen auf unsere Leute los! Hin da!
 a_ukraine_base_attacked0,Unsere Basis wird angegriffen!,Es knallt an der Basis! Was? Ich hör nichts mehr!
 a_ukraine_hq_danger0,Hauptquartier in Gefahr!,Das Hauptquartier wackelt! Und ich bin drin! Hilfe!
-a_ukraine_building_lost0,Gebäude verloren.,Ein Gebäude ist weg. Und ich hab's so schön verkabelt...
+a_ukraine_building_lost0,Gebäude verloren.,Ein Gebäude ist weg. Und ich hatte das so schön verkabelt...
 a_ukraine_command_lost0,Hauptquartier verloren!,Das Hauptquartier ist weg. Hören Sie mich? Ich bin noch dran!
 a_ukraine_unit_lost0,Einheit verloren.,Eine Einheit verloren. Autsch.
 a_ukraine_ship_lost0,Schiff verloren.,"Das Schiff ist gesunken... Mach's gut, Schöne."
@@ -276,29 +276,29 @@ a_russia_ice_ship_risk0,Das Meer friert zu!,Das Meer friert zu. Holen Sie die Sc
 a_russia_ice_broken0,Fahrzeug im Eis eingebrochen.,Ein Fahrzeug liegt unterm Eis. Auf Eis ist kein Verlass.
 a_russia_vent_taken0,Quelle gesichert.,Die Quelle ist unsere. Legen Sie was in den Sparstrumpf.
 a_russia_vent_taken1,Die Quelle gehört uns.,"Die Quelle haben wir. Fleißig, Kindchen, fleißig."
-a_russia_vent_lost0,Quelle verloren!,"Lange Finger haben die, unsere Quelle ist weg."
-a_russia_vent_lost1,Der Feind hat unsere Quelle!,Eine Quelle ist verloren. Die holen wir nach dem Tee.
-a_russia_vent_threat0,Feind an unserer Quelle!,Ich höre Schritte an der Quelle. Gehen Sie. Schnell.
+a_russia_vent_lost0,Quelle verloren!,Lange Finger haben die. Unsere Quelle ist weg.
+a_russia_vent_lost1,Der Feind hat unsere Quelle!,Eine Quelle ist verloren. Die holen wir uns nach dem Tee.
+a_russia_vent_threat0,Feind an unserer Quelle!,Ich höre Schritte an der Quelle. Da muss wer hin.
 a_russia_attacked0,Einheit unter Beschuss.,Die tun unseren Leuten weh. Gehen Sie hin.
 a_russia_base_attacked0,Unsere Basis wird angegriffen!,"Die Basis ist getroffen. Nach Hause, Kindchen. Schnell."
 a_russia_hq_danger0,Hauptquartier in Gefahr!,"Das Hauptquartier fällt uns um, Kindchen. Kommen Sie."
 a_russia_building_lost0,Gebäude verloren.,Ein Gebäude ist umgefallen. Hab schon Schlimmeres gesehen.
 a_russia_command_lost0,Hauptquartier verloren!,"Das Hauptquartier ist weg. Geben Sie mir die Hand, Kindchen."
 a_russia_unit_lost0,Einheit verloren.,"Einer von uns fehlt. Haken Sie sich ein, Kindchen."
-a_russia_ship_lost0,Schiff verloren.,Ein Schiff ist untergegangen. Die Tasse steht noch hier.
+a_russia_ship_lost0,Schiff verloren.,Ein Schiff ist untergegangen. Seine Tasse steht noch hier.
 a_russia_air_lost0,Flugzeug verloren.,Ein Flugzeug kommt heute nicht mehr nach Hause.
 a_russia_air_raid0,Feindliche Flugzeuge!,"Flugzeuge, Kindchen. Nicht unsere. Weg da."
 a_russia_submarine0,Feindliches U-Boot!,"Ein U-Boot, ganz nah. Still jetzt, Kindchen."
 a_russia_bridge_down0,Brücke zerstört.,Die Brücke liegt im Wasser? Ich geh sowieso immer außenrum.
 a_russia_capturing0,Feind in unserem Gebäude!,Wo ist mein Besen? Die nehmen uns ein Gebäude.
-a_russia_captured0,Gebäude übernommen.,"Das Gebäude gehört uns, da müssen wir erst lüften."
+a_russia_captured0,Gebäude übernommen.,Das Gebäude gehört uns. Da müssen wir erst mal lüften.
 a_russia_hacked0,Gebäude gehackt.,Da hat einer ein Gebäude ausgepustet wie eine Kerze.
 a_russia_ready0,Gebäude fertig.,"Das Gebäude ist fertig, Kindchen."
 a_russia_special_ready0,Spezialeinheit bereit.,"Hier, die Spezialeinheit. Die hatte ich versteckt."
 a_russia_no_money0,Nicht genug Geld.,Kein Geld. Hab schon Schlimmeres gesehen.
 a_russia_low_power0,Zu wenig Strom.,Strom ist kaum noch da. Bauen Sie uns ein Kraftwerk.
 a_russia_bad_place0,Hier können wir nicht bauen.,"Da nicht, Kindchen. Gucken Sie noch mal."
-a_russia_job_cancelled0,Abgebrochen.,"Dann eben nicht, muss ich weniger fegen."
+a_russia_job_cancelled0,Abgebrochen.,Dann eben nicht. Muss ich weniger fegen.
 a_russia_sold0,Gebäude verkauft.,Verkauft. Haben Sie das Geld gezählt?
 a_russia_repair_start0,Reparatur läuft.,"Das flicken wir. Hier ein Stich, da ein Stich."
 a_russia_enemy_power0,Warnung. Feind hat Superwaffe.,Eine Superwaffe haben die. Gefällt mir gar nicht. Weg damit.
@@ -313,7 +313,7 @@ a_russia_victory0,Sieg. Sorgen? Ich? Nie.,"Gewonnen, Kinder. Gewonnen! Kommt her
 a_russia_defeat0,Niederlage. Hinsetzen. Was Heißes trinken.,"Verloren, Kindchen. Kopf hoch. Hab schon Schlimmeres gesehen. Und? Ich steh noch."
 a_china_welcome0,Hier Hafenzentrale.,Erste Lektion: Das Meer geht weg. Zweite Lektion? Es kommt wieder.
 a_china_winning0,Der Sieg ist ganz nah!,Gewinnen wir? Gleich! Das wird eine Eins! Weiter!
-a_china_losing0,Der Feind hat fast gewonnen!,Fast haben die gewonnen! Eine Aufgabe noch! Aufwachen!
+a_china_losing0,Der Feind hat fast gewonnen!,Die haben gleich gewonnen! Eine Aufgabe noch! Aufwachen!
 a_china_flood_soon0,Flut in zehn Sekunden! Das Wasser kommt!,Flut! Zehn Sekunden! Alle nach oben! Nicht drängeln!
 a_china_ebb_soon0,Ebbe in zehn Sekunden! Das Wasser läuft ab!,"Ebbe in zehn Sekunden! Schiffe, ab ins Tiefe! Los!"
 a_china_flood0,Die Flut ist da.,Flut. Warum? Der Mond. Das kommt in der Prüfung dran.
@@ -345,7 +345,7 @@ a_china_bridge_down0,Brücke zerstört.,Die Brücke ist weg. Zweiter Lösungsweg
 a_china_capturing0,Feind in unserem Gebäude!,Hiergeblieben! Die nehmen unser Gebäude!
 a_china_captured0,Gebäude übernommen.,Gebäude übernommen. Eins. Setzen.
 a_china_hacked0,Gebäude gehackt.,Ein Gebäude ist aus. Kaputt? Nein. Gehackt.
-a_china_ready0,Gebäude fertig.,Gebäude fertig. Wohin gehört das?
+a_china_ready0,Gebäude fertig.,Gebäude fertig. Wo gehört das hin?
 a_china_special_ready0,Spezialeinheit bereit.,Spezialeinheit fertig! Steht in keinem Lehrbuch!
 a_china_no_money0,Nicht genug Geld.,Kein Geld. Hausaufgabe: welches verdienen.
 a_china_low_power0,Zu wenig Strom.,Zu wenig Strom. Was fehlt? Ein Kraftwerk.
@@ -381,7 +381,7 @@ a_egypt_ice_broken0,Fahrzeug im Eis eingebrochen.,Ein Fahrzeug ist unterm Eis. D
 a_egypt_vent_taken0,Quelle gesichert.,"Die Quelle ist unsere! Greift zu, Kinder, ist noch warm!"
 a_egypt_vent_taken1,Die Quelle gehört uns.,Neue Schuhe für alle! Wir haben die Quelle!
 a_egypt_vent_lost0,Quelle verloren!,Die Quelle ist weg! Das war mein Haushaltsgeld!
-a_egypt_vent_lost1,Der Feind hat unsere Quelle!,"Die Quelle, geklaut! Direkt vor meiner Nase!"
+a_egypt_vent_lost1,Der Feind hat unsere Quelle!,Die haben die Quelle geklaut! Direkt vor meiner Nase!
 a_egypt_vent_threat0,Feind an unserer Quelle!,"Finger weg von unserer Quelle! Kinder, jagt die weg!"
 a_egypt_attacked0,Einheit unter Beschuss.,"Da ärgert jemand meine Kinder! Los, helfen Sie denen!"
 a_egypt_base_attacked0,Unsere Basis wird angegriffen!,Alle nach Hause! Die gehen auf unsere Basis los!
@@ -391,7 +391,7 @@ a_egypt_command_lost0,Hauptquartier verloren!,Das Hauptquartier ist weg! Sind al
 a_egypt_unit_lost0,Einheit verloren.,"Wir haben einen verloren! Und ihr passt mir auf euch auf, ja?"
 a_egypt_ship_lost0,Schiff verloren.,Ein Schiff kommt nicht wieder. Lasst trotzdem ein Licht an.
 a_egypt_air_lost0,Flugzeug verloren.,Das Flugzeug ist abgestürzt! Ich hab doch noch gewinkt!
-a_egypt_air_raid0,Feindliche Flugzeuge!,Feindliche Flugzeuge! Und meine Wäsche hängt draußen!
+a_egypt_air_raid0,Feindliche Flugzeuge!,"Flugzeuge, Kinder! Und meine Wäsche hängt draußen!"
 a_egypt_submarine0,Feindliches U-Boot!,U-Boot unter uns! Schhh! Seid ihr wohl still!
 a_egypt_bridge_down0,Brücke zerstört.,Die Brücke ist runtergekracht! Ist wer nass geworden?
 a_egypt_capturing0,Feind in unserem Gebäude!,"Diebe in unserem Gebäude! Raus da, aber ganz schnell!"
@@ -410,13 +410,13 @@ a_egypt_enemy_ready0,Warnung. Feindliche Superwaffe bereit.,Deren Superwaffe ist
 a_egypt_strike0,Achtung! Einschlag droht!,Kinder! Raus! Raus aus dem roten Kreis!
 a_egypt_strike_stopped0,Feindlicher Schlag abgewehrt.,"Wir haben's gestoppt! Ach, mein Herz. Setzt euch, setzt euch."
 a_egypt_power_ready0,Superwaffe einsatzbereit.,"Unsere Waffe ist fertig. Ich wollt, wir bräuchten sie nicht."
-a_egypt_choose_target0,Ziel wählen.,"Wo denn, Schätzchen? Zeigen Sie mal. Ich guck nicht hin."
-a_egypt_launched0,Superwaffe abgefeuert.,"Unsere Waffe fliegt. Guckt nicht hin, Kinder."
+a_egypt_choose_target0,Ziel wählen.,Wohin denn? Zeigen Sie mal. Ich guck nicht hin.
+a_egypt_launched0,Superwaffe abgefeuert.,"Da fliegt sie, unsere Superwaffe. Guckt nicht hin, Kinder."
 a_egypt_our_strike_stopped0,Unser Schlag wurde abgewehrt.,Die haben unsere Waffe gestoppt! Die ganze Arbeit!
 a_egypt_victory0,Sieg! Ich hab's gewusst!,"Gewonnen! Sie kluges, kluges Schätzchen! Kommen Sie her! Haben Sie schon gegessen?"
 a_egypt_defeat0,"Niederlage. Kommt nach Hause, Kinder.","Verloren, Schätzchen. Aber Sie sind wieder da. Setzen Sie sich. Haben Sie schon gegessen?"
 a_north-korea_welcome0,Hier Hafenzentrale.,"Willkommen, Commander! Ich habe das Mikrofon poliert. Zweimal."
-a_north-korea_winning0,Der Sieg ist ganz nah!,"Der Sieg ist nahe, Commander! Meine Uniform ist gebügelt!"
+a_north-korea_winning0,Der Sieg ist ganz nah!,"Wir gewinnen gleich, Commander! Meine Uniform ist gebügelt!"
 a_north-korea_losing0,Der Feind hat fast gewonnen!,Der Gegner gewinnt gleich! Das steht so nicht im Plan!
 a_north-korea_flood_soon0,Flut in zehn Sekunden! Das Wasser kommt!,Flut in zehn Sekunden! Alle auf die Anhöhe! Ich auch!
 a_north-korea_ebb_soon0,Ebbe in zehn Sekunden! Das Wasser läuft ab!,Ebbe! Zehn Sekunden! Schiffe ins tiefe Wasser! Bitte!
@@ -425,7 +425,7 @@ a_north-korea_ebb0,Jetzt ist Ebbe.,Es herrscht Ebbe. Fahrzeuge bitte hintereinan
 a_north-korea_tide_risk0,Fahrzeuge in Gefahr. Rückzug!,"Fahrzeuge im Wasser! Auf die Anhöhe! Bitte, rauf da!"
 a_north-korea_ship_risk0,Schiffe in Gefahr. Ins tiefe Wasser!,Schiffe dürfen nicht auf Sand stehen! Ins tiefe Wasser!
 a_north-korea_ship_aground0,Schiff sitzt fest!,Schiff auf Grund. Vorbildliche Haltung. Furchtbar.
-a_north-korea_tank_drowned0,Fahrzeug versunken.,Ein Fahrzeug ist versunken. Es hat... gegrüßt.
+a_north-korea_tank_drowned0,Fahrzeug versunken.,Ein Fahrzeug ist versunken. Es hat noch... gegrüßt.
 a_north-korea_sea_stopped0,Gebäude überflutet.,Ein Gebäude wurde überflutet. Das Meer war nicht angemeldet.
 a_north-korea_ice_risk0,Das Eis bricht!,"Das Eis bricht! Fahrzeuge, das Eis verlassen! Schnell!"
 a_north-korea_ice_ship_risk0,Das Meer friert zu!,Schiffe frieren ein! Der Reihe nach... Nein! Alle raus!
@@ -443,8 +443,8 @@ a_north-korea_command_lost0,Hauptquartier verloren!,Hauptquartier verloren! Ich 
 a_north-korea_unit_lost0,Einheit verloren.,Einheit verloren. In der Reihe ist jetzt eine Lücke.
 a_north-korea_ship_lost0,Schiff verloren.,Schiff verloren. Ich bin aufgestanden. Ohne Befehl.
 a_north-korea_air_lost0,Flugzeug verloren.,Flugzeug verloren. Ich sehe noch immer nach oben.
-a_north-korea_air_raid0,Feindliche Flugzeuge!,Feindliche Flugzeuge! Ohne jede Formation! Unerhört!
-a_north-korea_submarine0,Feindliches U-Boot!,Feindliches U-Boot. Ich gehe auf Zehenspitzen.
+a_north-korea_air_raid0,Feindliche Flugzeuge!,Flugzeuge des Gegners! Ohne jede Formation! Unerhört!
+a_north-korea_submarine0,Feindliches U-Boot!,Ein fremdes U-Boot. Ich gehe jetzt auf Zehenspitzen.
 a_north-korea_bridge_down0,Brücke zerstört.,Brücke eingestürzt. Eine neue Strecke ist bereits getippt.
 a_north-korea_capturing0,Feind in unserem Gebäude!,Fremde im Gebäude! Dort steht mein Schreibtisch!
 a_north-korea_captured0,Gebäude übernommen.,Gebäude übernommen. Ich habe alle Schlüssel. Alle!
@@ -458,11 +458,11 @@ a_north-korea_job_cancelled0,Abgebrochen.,Vorgang abgebrochen. Offiziell.
 a_north-korea_sold0,Gebäude verkauft.,Gebäude verkauft. Die Quittung ist unter meiner Mütze.
 a_north-korea_repair_start0,Reparatur läuft.,Die Reparatur hat begonnen. Mit Lineal.
 a_north-korea_enemy_power0,Warnung. Feind hat Superwaffe.,Drüben steht eine unerlaubte Superwaffe! Bitte entfernen!
-a_north-korea_enemy_ready0,Warnung. Feindliche Superwaffe bereit.,Feindliche Superwaffe bereit! Ich bin ruhig! Meine Hände...
+a_north-korea_enemy_ready0,Warnung. Feindliche Superwaffe bereit.,Superwaffe drüben bereit! Ich bin ganz ruhig! Meine Hände...
 a_north-korea_strike0,Achtung! Einschlag droht!,Den roten Kreis verlassen! Sofort! Schnell weg!
-a_north-korea_strike_stopped0,Feindlicher Schlag abgewehrt.,Feindlicher Angriff abgewehrt. Das Atmen ist wieder gestattet.
+a_north-korea_strike_stopped0,Feindlicher Schlag abgewehrt.,Angriff abgewehrt. Das Atmen ist wieder gestattet.
 a_north-korea_power_ready0,Superwaffe einsatzbereit.,Unsere Superwaffe ist bereit. Der Schlüssel ist... schwer.
-a_north-korea_choose_target0,Ziel wählen.,"Bitte benennen Sie das Ziel, Commander."
+a_north-korea_choose_target0,Ziel wählen.,Bitte nennen Sie das Ziel. Lassen Sie sich Zeit. Offiziell.
 a_north-korea_launched0,Superwaffe abgefeuert.,Superwaffe gestartet! Ein Formular zum Zurückholen fehlt.
 a_north-korea_our_strike_stopped0,Unser Schlag wurde abgewehrt.,Unser Angriff ist gescheitert. Ich hatte schon eine Rede.
 a_north-korea_victory0,"Sieg! Bitte, lächeln zu dürfen!",Gewonnen! Ich freue mich! Sehr sogar! Also... offiziell!
@@ -505,17 +505,17 @@ a_iran_ready0,Gebäude fertig.,Gebäude ist fertig. Die Nacht ist lang.
 a_iran_special_ready0,Spezialeinheit bereit.,Die Spezialeinheit ist da. Dafür bin ich wach geblieben.
 a_iran_no_money0,Nicht genug Geld.,"Kein Geld im Netz, nur Mondschein."
 a_iran_low_power0,Zu wenig Strom.,Die Lampen werden müde. Wir brauchen ein Kraftwerk.
-a_iran_bad_place0,Hier können wir nicht bauen.,"Das hält hier nicht, mein Freund. Schauen Sie sich um."
+a_iran_bad_place0,Hier können wir nicht bauen.,Das hält hier nicht. Keine Eile. Die Nacht ist lang.
 a_iran_job_cancelled0,Abgebrochen.,Abgebrochen. Zurück ins Wasser damit.
 a_iran_sold0,Gebäude verkauft.,"Gebäude verkauft. Hier, fühlen Sie mal. Münzen."
 a_iran_repair_start0,Reparatur läuft.,"Wir reparieren. Langsam, dann hält es auch."
 a_iran_enemy_power0,Warnung. Feind hat Superwaffe.,"Da hinten glüht was. Die haben eine Superwaffe. Los, hin!"
 a_iran_enemy_ready0,Warnung. Feindliche Superwaffe bereit.,Deren Superwaffe ist bereit. Sogar die Frösche sind still.
 a_iran_strike0,Achtung! Einschlag droht!,Das ist kein Stern! Raus aus dem roten Kreis! Weg!
-a_iran_strike_stopped0,Feindlicher Schlag abgewehrt.,Deren Angriff ist ins Wasser gefallen. Die Nacht ist lang.
+a_iran_strike_stopped0,Feindlicher Schlag abgewehrt.,Der Angriff ist ins Wasser gefallen. Hören Sie? Wieder still.
 a_iran_power_ready0,Superwaffe einsatzbereit.,Unsere Waffe ist bereit. Mir sind die Hände kalt geworden.
 a_iran_choose_target0,Ziel wählen.,"Suchen Sie die Stelle aus, mein Freund. Ich halte das Licht."
-a_iran_launched0,Superwaffe abgefeuert.,Unsere Waffe steigt. Das ganze Meer ist hell.
+a_iran_launched0,Superwaffe abgefeuert.,"Da steigt sie hoch, unsere Waffe. Das ganze Meer ist hell."
 a_iran_our_strike_stopped0,Unser Schlag wurde abgewehrt.,"Unser Angriff ist erloschen. Einfach so, über dem Meer."
 a_iran_victory0,Sieg! Merken Sie sich diesen Morgen.,"Gewonnen! Ich schreie nie, mein Freund! Nie! Aber wir haben gewonnen! Gewonnen!"
 a_iran_defeat0,Niederlage. Das Blatt wendet sich wieder.,"Verloren, mein Freund. Setzen Sie sich zu mir. Die Nacht ist lang. Aber es wird Morgen."
@@ -601,11 +601,11 @@ v_infantry_retreat0,Rückzug! Rückzug!,Zurück! Und zwar alle!
 v_infantry_retreat1,Morgen wird weitermarschiert!,Hakt euch unter.
 v_infantry_retreat2,Zurück ins Trockene!,Wir rennen nicht! Wir haben Wandertag!
 v_engineer_select0,Werkzeugkasten ist offen.,Wer war an meinem Werkzeug?
-v_engineer_select1,Was ist jetzt wieder kaputt?,"Na, was is kaputt?"
-v_engineer_select2,"Zweimal messen, keinmal schießen.",Rück mal. Zeig mal her.
+v_engineer_select1,Was ist jetzt wieder kaputt?,"Na, was is diesmal kaputt?"
+v_engineer_select2,"Zweimal messen, keinmal schießen.",Lassen Sie mich mal ran!
 v_engineer_select3,Schraubenschlüssel liegt bereit.,"Och, durchgebrannt."
 v_engineer_select4,"Geht nicht, gibt's nicht.",Is der Stecker überhaupt drin?
-v_engineer_move0,Vorsicht mit dem Kasten.,"Hier, trag du mal."
+v_engineer_move0,Vorsicht mit dem Kasten.,"Hier, halten Sie mal."
 v_engineer_move1,Und wer schleppt? Wieder wir.,"Boah, is die Tasche schwer!"
 v_engineer_move2,Kommen ja schon. Langsam.,Nix anfassen! Ich komme!
 v_engineer_move3,Nicht auf die Kabel treten.,"Vorsicht, Hammer!"
@@ -642,7 +642,7 @@ v_pilot_ability2,Und jetzt das Kunststück!,So park ich immer.
 v_pilot_retreat0,Ich fliege heim.,Bin schon auf dem Heimweg.
 v_pilot_retreat1,Ich brauche einen Boxenstopp!,Stimmt so.
 v_pilot_retreat2,Zurück zur Landebahn!,Gute Idee. War meine.
-v_drone_select0,Drohne online.,"Ja, hallo. Ich seh's."
+v_drone_select0,Drohne online.,"Ja, ja. Ich seh Sie."
 v_drone_select1,Empfang ist gut.,Sie schon wieder. Okay.
 v_drone_select2,Ich kann Sie von hier sehen.,Ich flieg im Sitzen.
 v_drone_select3,Akku bei achtzig Prozent.,Ich hab grad gegähnt. Ja?
@@ -699,7 +699,7 @@ v_redfoot_attack2,Und jetzt alle!,"Geh nur, ich bin da!"
 v_redfoot_attack3,"Zeigt ihnen, wo die Tür ist!","Macht auf, wir sind's!"
 v_redfoot_attack4,Laut und mit Herz!,Der Letzte kriegt keinen Tee!
 v_redfoot_ability0,"Genossen, alle mit anpacken!",Alle Hände her!
-v_redfoot_ability1,Den Trick kennen wir.,"Noch ein Stück, Kinder!"
+v_redfoot_ability1,Den Trick kennen wir.,"Ein Stück noch, Kinder!"
 v_redfoot_ability2,Wie Großvater es gezeigt hat!,Das alles allein? Gib her!
 v_redfoot_retreat0,Zurück! Aber ordentlich!,Zurück! Tee ist fertig!
 v_redfoot_retreat1,Wir sammeln uns am Teekessel!,"Heim, und zwar laut!"
@@ -857,7 +857,7 @@ v_egypt_select2,Der Tee ist eingeschenkt. Sprechen Sie.,"Oh, mein Herz... ja?"
 v_egypt_select3,Guten Morgen! Wer steht im Weg?,Wir haben grad über Sie geredet. Nur Gutes!
 v_egypt_move0,"Mitten durch, natürlich.","Na los, Jungs, singt!"
 v_egypt_move1,"Platz da, jetzt kommen wir!","Zwei Lieder, dann sind wir da!"
-v_egypt_move2,Fünf Minuten. Ägyptische Minuten.,"Dürfen wir mal, Onkel?"
+v_egypt_move2,Fünf Minuten. Ägyptische Minuten.,"Dürfen wir mal, Chef?"
 v_egypt_attack0,Bitte sehr! Und schön Danke sagen!,Frischer Fisch! Fangt!
 v_egypt_attack1,Ihr habt es so gewollt!,Das geht auf mich!
 v_egypt_attack2,Eins auf den Deckel!,Eins für euch... und eins gratis!
@@ -878,7 +878,7 @@ v_north-korea_retreat1,Als wären wir nie da gewesen.,Wir sind fort. Die Katze b
 v_iran_select0,Geduldig und hellwach.,Den Schritt kenne ich.
 v_iran_select1,Klarer Himmel. Eine Einladung.,Der Mond hört zu.
 v_iran_select2,"Wir lesen den Wind. Ja, bitte?","Ganz von vorn, bitte."
-v_iran_select3,Auf jede Frage vier Antworten.,"Ich lauschte den Wellen. Ja, bitte?"
+v_iran_select3,Auf jede Frage vier Antworten.,"Ich hab grad den Wellen zugehört. Ja, bitte?"
 v_iran_move0,Wir nehmen die ruhigere Straße.,Der Wind führt uns.
 v_iran_move1,"Durch den Garten, wie immer.",Keine Welle ist wach.
 v_iran_move2,Leise wie der Abend.,Das Meer schläft. Schuhe aus.
@@ -889,7 +889,7 @@ v_iran_retreat0,"Nach Hause, bevor jemand hochschaut.",Das Märchen ist aus.
 v_iran_retreat1,Wir klappen das Buch zu. Vorerst.,Der Rest... morgen Abend.
 e_usa_greeting0,"Guten Morgen, Commander. Ich beobachte Ihre Lichter schon seit dem Morgengrauen.","Trinken Sie den Kaffee, Commander. Ich sehe ihm seit Sonnenaufgang beim Kaltwerden zu."
 e_usa_defeat0,Sie haben weiter gesehen als ich. Alle Achtung.,"Seit vierzig Jahren suche ich jemanden, der besser ist als ich. Wo haben Sie bloß gesteckt?"
-e_usa_victory0,"Das war's für heute. Bringen Sie Ihre Leute nach Hause, die haben es sich verdient.","Ich habe gewonnen, Commander. Aber heute schlafen alle zu Hause. Das gefällt mir noch besser."
+e_usa_victory0,"Das war's für heute. Bringen Sie Ihre Leute nach Hause, die haben es sich verdient.","Ich habe gewonnen, Commander. Aber heute Nacht schlafen alle zu Hause. Das gefällt mir noch besser."
 e_france_greeting0,"Guten Abend, Commander. Wollen wir pünktlich beginnen?","Pünktlich, Commander. Auf die Sekunde. Was erlauben Sie sich?"
 e_france_defeat0,Ich habe auf Abstand gesetzt. Sie nicht. Sie hatten recht. Mein Kompliment.,"Sie haben... gut gespielt. So, jetzt ist es heraus. Gewöhnen Sie sich nicht daran."
 e_france_victory0,Die letzte Granate war nicht mehr nötig. Ich habe sie aufgehoben.,"Gewonnen, und ich bin nicht einmal laut geworden. Probieren Sie das mal, Commander."
@@ -903,20 +903,20 @@ e_ukraine_greeting0,"Hier Stepovenko! Sind Sie wach? Gut, sonst macht's ja keine
 e_ukraine_defeat0,Sie waren schneller. Das erzähle ich noch meinen Enkeln.,"Ha! Überholt! Wie haben Sie das gemacht? Ich bin doch geflogen! Noch mal! Bitte, noch mal!"
 e_ukraine_victory0,"Geschafft! Commander, Sie haben uns ganz schön schwitzen lassen!",Gewonnen! Gewonnen! Sie waren großartig! Moment... wer fährt eigentlich meinen Wagen?
 e_russia_greeting0,Gut. Sie sind da. Dann fangen wir an.,Ihr Tee ist kalt. Er steht hier seit Herbst.
-e_russia_defeat0,Sie haben standgehalten. Ich nicht. Gut gekämpft.,"Ich dachte, ich bin stur. Und dann kamen Sie."
+e_russia_defeat0,Sie haben standgehalten. Ich nicht. Gut gekämpft.,"Ich dachte, ich bin stur. Und dann kommen Sie daher."
 e_russia_victory0,"Genug. Motoren aus. Hören Sie, wie still es ist.",Gewonnen. Sagen Sie nichts. Hören Sie das? Die Stille.
 e_china_greeting0,"Guten Tag, Commander. Ich habe mich auf Sie gefreut.","Ich kenne alle Ihre Partien, Commander. Heute machen Sie meinen Lieblingsfehler."
 e_china_defeat0,Eine schöne Partie. Der bessere Plan hat gewonnen.,"Dieser letzte Zug steht nicht in meinem Buch. Ich trage ihn ein, mit Ihrem Namen."
 e_china_victory0,Die Partie ist zu Ende. Sie waren nah dran. Dreimal.,"Nicht traurig sein, Commander. Sie haben heute viel gelernt. Ich übrigens auch."
 e_egypt_greeting0,"Commander! Herein, nur herein! Vorsicht, frisch gestrichen!",Commander! Willkommen! Langsam über die Brücke... langsam! Der Beton ist noch nass!
-e_egypt_defeat0,Sie haben die eine lose Schraube gefunden. Eine gibt es immer.,"Sie haben gewonnen, mein Freund! Aber haben Sie meine Brücke gesehen? Die hat alle getragen!"
+e_egypt_defeat0,Sie haben die eine lose Schraube gefunden. Eine gibt es immer.,"Sie haben gewonnen, mein Freund! Und meine Brücke? Die hat gehalten! Bis zum Schluss!"
 e_egypt_victory0,"Wir sind drüben! Sagt es allen! Nein, ich sage es ihnen selbst!","Gewonnen, mein Freund! Dass das keiner meiner Mutter sagt! Das will ich ihr selbst erzählen!"
 e_north-korea_greeting0,Commander. Wir sind schon eine ganze Weile hier.,Commander. Ich bin seit gestern hier. Stehend. Ein Stuhl war nicht vorgesehen.
 e_north-korea_defeat0,Wir haben verloren. Den Bericht schreibe ich selbst. Er wird Sie loben.,Offizieller Bericht: Wir haben verloren. Kleingedruckt: Sie waren wunderbar. Auch genehmigt.
 e_north-korea_victory0,Der Hafen gehört uns. Wir werden ihn sauber halten.,Offizieller Bericht: Wir haben gewonnen. Bitte draußen bleiben. Hier ist frisch gewischt.
 e_iran_greeting0,"Guten Abend, Commander. Wie viele Vögel sehen Sie? Es sind mehr.","Zählen Sie die Sterne, Commander. Es sind sieben zu viel. Das sind meine Vögel."
 e_iran_defeat0,Der Himmel gehört heute Nacht Ihnen. Passen Sie gut auf ihn auf.,"Der Himmel gehört Ihnen, Commander. Wenn Sie gehen... machen Sie bitte den Mond aus."
-e_iran_victory0,Meine Vögel sind zurück. Seien Sie stolz. Ich habe jeden einzelnen gebraucht.,"Der Himmel gehört mir. Meine Vögel habe ich zweimal gezählt, Commander. Einer versteckt sich gern."
+e_iran_victory0,Meine Vögel sind zurück. Seien Sie stolz. Ich habe jeden einzelnen gebraucht.,"Ich behalte den Himmel. Meine Vögel habe ich zweimal gezählt, Commander. Einer versteckt sich gern."
 m_nine1_counter11,Du sitzt auf meinem Stuhl.,Du sitzt auf meinem Stuhl!
 m_nine1_walls0,Steck deine Soldaten in die Mauern. Sie mögen Mauern.,Schick deine Soldaten in die Mauern. Soldaten mögen Mauern.
 m_nine1_great2,Genug der Höflichkeit. Jetzt kommen meine guten Panzer.,Schluss mit der Höflichkeit. Jetzt kommen meine guten Panzer!
@@ -924,6 +924,7 @@ m_nine1_rises0,Nasse Füße? Meine Boote mögen nasse Füße.,Nasse Füße? Mein
 m_nine1_year3,Flut. Der Klosterfels gehört uns! Macht mal jemand ein Foto?,Flut! Der Klosterfels gehört uns! Macht mal jemand ein Foto?
 m_nine1_fleet1,"Hatem, auf unserer Seite? Ich schicke Schiffe. Vor allem, um das zu sehen.","Hatem, auf unserer Seite? Ich schicke Schiffe. Allein schon, um das zu sehen."
 m_nine1_leaves5,"Das Meer geht. Meine liebste Stunde! Nach dir, Commander.","Das Meer geht. Meine Lieblingszeit! Nach dir, Commander."
+m_nine1_tea0,"Acht. Commander, wegen dem Tee. Zucker?","Acht Stück. Commander, wegen dem Tee vorhin. Zucker?"
 m_nine2_briefing0,Der zweite Mast steht im Orkanfort. Er will Geld.,Der zweite Mast steht im Orkanfort. Und er will Geld!
 m_nine2_briefing1,Seit 1961 hat keiner bezahlt. Er bleibt dabei sehr höflich.,Seit 1961 hat keiner bezahlt. Er bleibt trotzdem sehr höflich.
 m_nine2_briefing2,"Wir zahlen, er macht das Meer auf, alle gehen heim. Was soll schiefgehen?","Wir zahlen, er macht das Meer auf, alle gehen heim. Was soll da schon schiefgehen?"
@@ -952,7 +953,7 @@ m_nine3_good2,Die Marke ist gültig. Ich lese. Ruhe bitte.,"Die Marke ist gülti
 m_nine3_reads0,"Hier steht: Gut gemacht, Sie dürfen ruhen. Das muss jemand laut sagen.","Hier steht: Gut gemacht, Sie dürfen ruhen. Das muss mir jemand laut sagen."
 m_nine3_both0,"Beide Commander, bitte. In der Hauptstation.",Beide Commander bitte zur Hauptstation.
 m_nine3_shirt0,"Wir beide. Hatem, zieh ein sauberes Hemd an.","Wir beide. Hatem, zieh dir ein sauberes Hemd an."
-m_nine4_inside6,"Die Tür hat zwei Schlösser: zwei Tore, ein Augenblick. Ich schicke dir Flügel.","Die Tür hat zwei Schlösser: beide Tore, gleichzeitig. Ich schicke dir Flieger."
+m_nine4_inside6,"Die Tür hat zwei Schlösser: zwei Tore, ein Augenblick. Ich schicke dir Flügel.","Beide Tore gleichzeitig, sonst bleibt die Tür zu. Ich schicke dir Flieger."
 m_nine4_sunrise0,"Es wird bald hell, Commander. Beide Tore, schnell!","Gleich wird es hell, Commander. Beide Tore, los!"
 m_nine4_hired2,Sie sind die Nachtschicht. Sie kommen 65 Jahre zu spät.,Sie sind also die Nachtschicht. Sie kommen 65 Jahre zu spät.
 m_nine4_duty1,Meine Wachen gehören jetzt Ihnen. Die Tagschicht darf nicht zu früh herein.,Meine Wachen hören ab sofort auf Sie. Die Tagschicht darf nicht zu früh herein.
@@ -974,12 +975,12 @@ m_nine5_ate20,Die anderen. Und Sie haben deren Flagge gegessen.,Die anderen. Und
 m_nine5_four-says1,Alle Arme schlafen. Jetzt bin nur noch ich da. Ich bin in der Festung.,Alle vier Arme schlafen. Jetzt bin nur noch ich da. Ich bin in der Festung.
 m_nine5_witness3,Zwei Commander. Das Formular verlangt außerdem einen Zeugen.,Zwei Commander. Auf dem Formular fehlt noch ein Zeuge.
 m_nine5_spring0,"So. Der Klosterfels, nächstes Frühjahr?","So. Nächstes Frühjahr, am Klosterfels?"
-m_ten1_briefing0,Ein Paket von 1962. Der Salzsee hat es behalten. Heute ist der See trocken.,Ein Paket von 1962. Der Salzsee hat's behalten. Heute ist er trocken.
+m_ten1_briefing0,Ein Paket von 1962. Der Salzsee hat es behalten. Heute ist der See trocken.,Ein Paket aus dem Jahr 1962. Der Salzsee hat's behalten. Heute ist er trocken.
 m_ten1_briefing2,"Ich habe auch einen Beleg. Mach die Kisten auf, Commander.","Hab ich auch. Mach die Kisten auf, Commander."
 m_ten1_bolts0,Schrauben. Die hat mein Vater bestellt. Jetzt kann ich zwei Panzer fertig bauen.,Schrauben. Die hat mein Vater bestellt. Jetzt werden zwei Panzer fertig.
 m_ten1_clocks0,Vorsicht! Das sind die Kuckucksuhren meines Vaters. Vierhundert Stück!,Vorsicht! Die Kuckucksuhren meines Vaters! Vierhundert Stück!
 m_ten1_late3,Dann bin ich zu spät! Ich starte sofort das Meer!,Dann bin ich ja zu spät! Ich starte sofort das Meer!
-m_ten1_up0,"Fahr sie hoch, Commander. Die Festung liegt hoch.","Fahr sie rauf, Commander. Zur Festung. Da ist es trocken."
+m_ten1_up0,"Fahr sie hoch, Commander. Die Festung liegt hoch.",Bring Station Zehn rauf zur Festung. Da ist es trocken.
 m_ten1_arrives1,Eine Übung! Ich liebe Übungen. Hab ich das gut gemacht?,Eine Übung! Ich liebe Übungen! Hab ich das gut gemacht?
 m_ten1_fragile0,"Da steht ""zerbrechlich""! Alle vorsichtig schießen!","Da steht ""zerbrechlich"" drauf! Bitte vorsichtig schießen!"
 m_ten1_guards0,"Ich hab meine Wachen gerufen, damit sie uns helfen!",Ich hab meine Wachen gerufen! Die helfen uns!
@@ -997,6 +998,7 @@ m_ten2_nicely0,Und wie schön sie schwimmen!,"Guck mal, wie schön die schwimmen
 m_ten2_sorry0,Das ist eine Übung! Die Kugeln sind echt. Seite zwölf will das so.,Das ist nur eine Übung! Mit echten Kugeln! Steht so auf Seite zwölf.
 m_ten2_locks0,Das Fort ist offen. Deutsche Schlösser fasse ich nicht an.,Das Fort ist offen. Hennings Schlösser fass ich nicht an.
 m_ten2_copy1,Es brennt. Im Tresor liegt eine Kopie. Henning hat immer eine Kopie.,Es brennt. Im Tresor liegt eine Kopie. Henning hat immer eine.
+m_ten2_read1,Wunderbar! Ein netter Mann hat gerade auch nach meiner Hälfte gefragt.,Wunderbar! Nach meinen Seiten hat vorhin auch so ein netter Mann gefragt!
 m_ten2_wait-ferry0,Mein Kurier wartet auf die Fähre. Die Fähre ist nie zu spät.,Mein Kurier wartet auf die Fähre. Die Fähre kommt nie zu spät.
 m_ten2_german0,Oh. Diese Hälfte ist auf Deutsch.,Oh. Diese Hälfte ist ja auf Deutsch.
 m_ten2_together0,Dann lest ihr es mir zusammen vor! Wie eine Gutenachtgeschichte!,Dann lest ihr mir das zusammen vor! Wie eine Gutenachtgeschichte!
@@ -1034,7 +1036,7 @@ m_ten5_nerves1,"Nur Lampenfieber. Auf dem Platz steht ein Hebel. Hilf ihr, Comma
 m_ten5_colleague0,"Ah, das Meer! Mein liebster Kollege! Jetzt brauchen sie Boote!","Ah, das Meer! Mein Lieblingskollege! Jetzt brauchen sie Boote!"
 m_ten5_nearly-all0,Das ist schon fast alles. Atme ruhig.,Das ist schon fast alles. Und ganz ruhig atmen.
 m_ten5_asks-not0,Hört mal. Sie fragt nicht.,Hört mal. Sie fragt gar nicht mehr.
-m_ten5_first0,Das wollte ich zuerst sagen.,Das wollte ich als Erster sagen!
+m_ten5_first0,Das wollte ich zuerst sagen.,Das wollte ich sagen! Als Erster!
 m_ten5_passed0,"Bestanden. Gut gemacht, Kollegin. Und das Licht, bitte. Ich schlafe.","Bestanden. Gut gemacht, Kollegin. Bitte das Licht löschen. Gute Nacht."
 m_ten5_page0,"Dafür gibt es keine Seite. Ich glaube, ich bin glücklich.","Dafür gibt's keine Seite. Ich glaub, ich bin glücklich."
 m_xi1_briefing0,Ich kenne jeden Leuchtturm an dieser Küste. Der da steht nicht auf meiner Karte.,"Ich kenne jeden Leuchtturm an dieser Küste. Nur der da, der steht nicht auf meiner Karte!"
@@ -1122,7 +1124,7 @@ m_nine3two_open7,"Der Weg ist sauber. Fahr los, bevor ihn wieder jemand zumacht!
 m_nine3two_stuck-ship7,"Die sind auf meinem Schiff, und das steckt im Eis. Fragt nicht, warum.","Die Marken sind auf meinem Schiff, und das steckt im Eis. Fragt nicht!"
 m_nine4two_briefing2,"Zwei Tore, und wir sind zu zweit. Hatem kommt, wenn er ein Hemd gefunden hat.","Zwei Tore, und wir sind zu zweit. Hatem kommt, sobald er ein Hemd gefunden hat."
 m_nine4two_sees0,"Große Kanonen, kleine Augen. Sie treffen nur, was die andere Hälfte von uns sieht.","Große Kanonen, kleine Augen. Die treffen nur, was ihnen jemand zeigt."
-m_nine4two_inside7,"Die Tür hat zwei Schlösser: zwei Tore, ein Moment. Ich habe Flügel.","Die Tür hat zwei Schlösser: beide Tore, gleichzeitig. Ich nehme den Luftweg."
+m_nine4two_inside7,"Die Tür hat zwei Schlösser: zwei Tore, ein Moment. Ich habe Flügel.","Beide Tore gleichzeitig, sonst bleibt die Tür zu. Ich nehme den Luftweg."
 m_nine4two_fly2,"Der Schalter für die Flak war im Westtor. Flieg, Loretta!","Die Geschütze sind aus! Ich hab den Schalter gefunden! Flieg, Loretta!"
 m_nine4two_early0,Die Tagschicht! Von Süden und durch die Furt. Sie sieht motiviert aus.,Die Tagschicht! Von Süden und durch die Furt! Die sehen motiviert aus.
 m_nine4two_rockets2,"Das ist ein großer Chef. Raketen für dich, lange Rohre für Loretta!","Das ist aber ein großer Chef. Raketen für dich, lange Rohre für Loretta!"

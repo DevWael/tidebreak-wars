@@ -17,5 +17,5 @@ v_redboat_ability0 | Einmal | [confidential, Einmal set down softly, level after
 v_redboat_ability1 | jetzt | [whisper stretched like thread] Wenn ich nicke... [falls without weight] jetzt. | Schaut zu mir... jetzt. | moment=They stand around a sleeping friend with a cake and unlit candles. All of them look at his chin and wait for the smallest nod.
 v_redboat_ability2 | gemerkt | [marvels, gemerkt small as a drop] Das Wasser hat nichts gemerkt. | Das hat keiner gehört.
 v_redboat_retreat0 | Zehenspitzen | [tiny even steps, tickled on Zehenspitzen] Auf Zehenspitzen heim. | Ganz leise nach Hause.
-v_redboat_retreat1 | gut | [slow lullaby, long and low on gut] Schlafen Sie gut. | Ruhige Nacht noch. | to=player | moment=The boat is tied up for tonight. He takes off his cap to you, and his voice pulls the blanket up to your chin.
+v_redboat_retreat1 | gut | [slow lullaby, long and low on gut] Schlafen Sie gut. | Ruhige Nacht noch. | to=player | moment=The boat is tied up for tonight. He takes off his cap to you, and his voice pulls the blanket up to your chin. | speed=slow
 v_redboat_retreat2 | Welle | [already distant, soft on Welle, fading] Nur eine Welle. Pst. | Nur der Wind. Pst.

@@ -1,7 +1,7 @@
 v_pilot_select0 | unten | [lazy, slides low, unten hangs] Servus, da unten. | -
 v_pilot_select1 | oben | [reclined, half a yawn, lifts on oben] Bin oben. [flicked down, friendly and short] Was gibt's? | -
 v_pilot_select2 | Brille | [cool, neat, leans on Brille] Brille sitzt. Bitte. | -
-v_pilot_select3 | vierzig | [melts slowly, vierzig soft like butter] Ich hab Puls vierzig. | -
+v_pilot_select3 | vierzig | [one low lazy slide, soft landing on vierzig] Ich hab Puls vierzig. | -
 v_pilot_select4 | wie | [dreamy, slow vowels, drifting] Schöne Aussicht, kaltes Getränk... [awake late, amused lift on wie] wie bitte? | -
 v_pilot_move0 | Kurve | [leans into it, smile on Kurve] Nur eine kleine Kurve. | -
 v_pilot_move1 | durch | [tilts slowly, one long low vowel] Bisschen schräg... [slips by on breath, durch glides] und durch. | -
@@ -11,7 +11,7 @@ v_pilot_move4 | Ampeln | [asks it slowly, letting you guess] Das Beste hier oben
 v_pilot_attack0 | los | [thin, all smile gone] Hab's. [tighter, tipped forward] Und los. | Ich seh's. Und los.
 v_pilot_attack1 | Mitte | [steady aim, soft landing on Mitte] Genau in die Mitte. | Schön durch die Mitte.
 v_pilot_attack2 | Gegenverkehr | [smile gone, one line tightening up to Gegenverkehr] Achtung, Gegenverkehr! | Platz da, ich komme!
-v_pilot_attack3 | raufschauen | [close to the mask, teasing on raufschauen] Nur nicht raufschauen. | Haltet den Hut fest.
+v_pilot_attack3 | raufschauen | [lips close, a teasing lift on raufschauen] Nur nicht raufschauen. | Haltet den Hut fest.
 v_pilot_attack4 | Drei | [counts cool, on two steps] Eins, zwei. [cuts in early, leaps up on Drei] Drei braucht keiner. | Eins, zwei. Und schon weg.
 v_pilot_ability0 | Kleinigkeit | [genuinely asking, light and high] Ach, das? [brushes it off, smiling downwards on Kleinigkeit] Kleinigkeit. | Ach, das? Ganz einfach.
 v_pilot_ability1 | links | [generous, posing, turns lazily onto links] Fotos bitte von links. | Winken darf man auch.
