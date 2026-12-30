@@ -172,11 +172,14 @@ public sealed partial class CoastScreen
     // ---- The end ----
 
     private bool _ending;
+    private Task<Texture2D?>? _photo; // of the victory: it is unpacked beside the drawing while the war is told
 
     /// <summary>The whole war once more: from the first day to the last, a region at a time.</summary>
     private void ShowEnd()
     {
         _ending = true;
+        ulong seed = _war.Seed;
+        _photo = Beside.Run(() => WarPicture.Of(seed));
         Clear();
         _threat?.QueueFree();
         _threat = null;
@@ -200,7 +203,7 @@ public sealed partial class CoastScreen
     {
         _view.Dark = 0; // the fireworks are over, and morning comes
         VBoxContainer body = Side(_friends == null ? 600 : 520);
-        Texture2D? picture = WarPicture.Of(_war.Seed);
+        Texture2D? picture = _photo?.GetAwaiter().GetResult();
         if (picture != null) body.AddChild(new WarPhoto(picture) { CustomMinimumSize = new Vector2(0, Menu.Tight ? 150 : 236) });
         Menu.Heading(body, _friends != null ? T("The coast is ours") : T("The coast is yours"), 50, Menu.Gold);
         if (_friends == null)
