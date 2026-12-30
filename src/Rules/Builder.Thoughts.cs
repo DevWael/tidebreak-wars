@@ -29,6 +29,8 @@ internal enum Thought
     GathersToo = 1024,
     /// <summary>Goes against a base with as many as it takes to break it: Builder.Breaks.cs.</summary>
     Breaks = 2048,
+    /// <summary>Goes early for the extractors of somebody who has many of them and few troops: Builder.Greed.cs.</summary>
+    Punishes = 4096,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.
