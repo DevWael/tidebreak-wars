@@ -1,7 +1,7 @@
 # The sharp battles: one line each
 m_bait_briefing0 | marées | [even, placed one by one] Six camions sur le sable. [low private smile, marées lightly tapped] Et les pillards ne lisent jamais l'horaire des marées. | -
 m_mortars_briefing0 | quatre minutes | [over the noise, clipped, quatre minutes stands out] Tenez le fort quatre minutes. [lower, strictly correct] Leurs mortiers sont excellents. [regrets his fairness, short low sigh] Hélas. | Tenez le fort quatre minutes. Ils visent très bien. Hélas.
-m_reef_briefing0 | marée | [courteous, one even easy line] Cinq frégates, et nous avons deux vieux navires à fond plat. [slower, marée opened gently] Regardez la marée. | -
+m_reef_briefing0 | marée | [courteous, one even easy line] Cinq frégates, contre nos deux vieux bateaux à fond plat. [slower, marée opened gently] Regardez la marée. | -
 m_bridge_briefing0 | si beau | [adds it up, cool] Treize chars, un pont. [lighter, already sorry, si beau slow and warm] Un si beau pont, Commandant. | Treize gros engins, un pont. Un si beau pont, Commandant.
 m_wood_briefing0 | patients | [whisper at full gallop] Six camions vont traverser ce bois. Vous êtes des arbres. [slows by force, patients long and trembling] Des arbres très patients. | -
 m_lift_briefing0 | porter | [noble regret, a slope downward] Huit canons, et mes vautours n'ont pas de bombes. [fatherly, a proud little lift on porter] Mais ils savent porter. | Huit grosses pièces, et mes vautours n'ont rien. Mais ils savent porter.

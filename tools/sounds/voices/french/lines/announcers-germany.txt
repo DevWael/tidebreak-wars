@@ -30,7 +30,7 @@ a_germany_air_raid0 | défenses | [thin, loud, sharp] Avions ennemis tout près 
 a_germany_submarine0 | tuyaux | [certain, low and hard] Sous-marin. [dissects it, weight on tuyaux] Ce bruit ne vient pas de mes tuyaux. | -
 a_germany_bridge_down0 | moi | [bored fact, drops] Pont détruit. [pointed, lifts on moi, then runs on] Il n'était pas de moi. Faites le tour. | -
 a_germany_capturing0 | outils | [sharp, forward, not yet full] Ils sont dans notre bâtiment ! [outraged, highest on outils] Avec mes outils ! | -
-a_germany_captured0 | serrures | [content, short and closed] Bâtiment capturé. [busy, quick, taps serrures] Je change les serrures. | -
+a_germany_captured0 | refaire | [content, short and closed] Bâtiment capturé. [looks around, dry sigh, drops on refaire] L'électricité est à refaire. | - | moment=It belonged to the other side until a minute ago. You have opened the first fuse box and look at it like a surveyor in an old house.
 a_germany_hacked0 | câbles | [hisses, jumps on câbles] Quelqu'un a touché à mes câbles ! [lower, stops at once] Bâtiment arrêté ! | -
 a_germany_ready0 | Testé | [short, satisfied, level] Bâtiment terminé. [dry click, lower] Testé. | -
 a_germany_special_ready0 | rayures | [pride leaks through, upright, steady] Unité spéciale prête. [stern and slow, taps rayures] Rendez-la-moi sans rayures. | -
@@ -39,7 +39,7 @@ a_germany_low_power0 | centrale | [hard tap, then stops] Pas assez de courant. [
 a_germany_bad_place0 | mou | [quick little brake] Pas là. [patient, light pressure on mou] Le terrain est trop mou. | -
 a_germany_job_cancelled0 | Annulé | [ruler stroke, clean end] Annulé. [murmured to the paper, barely triumphant] Je l'avais dit. | -
 a_germany_sold0 | boulon | [bookkeeping voice, even] Bâtiment vendu. [ticking along, full stop on boulon] J'ai compté chaque boulon. | -
-a_germany_repair_start0 | marteau | [lips half closed, climbing] Réparation. [calls down, unhurried, drops on marteau] Passez-moi le gros marteau. | -
+a_germany_repair_start0 | marteau | [lips half closed, climbing] Réparation. [mumbled downwards, unhurried, drops on marteau] Passez-moi le gros marteau. | -
 a_germany_enemy_power0 | fonctionne | [frozen, exact, no melody] Ils ont construit une arme. [half tone lower, grim weight on fonctionne] Elle fonctionne. [harder, not louder] Démontez-la ! | Ils ont construit une machine. Elle fonctionne. Démontez-la !
 a_germany_enemy_ready0 | secondes | [glass cold, shut hard] Arme ennemie prête. [clipped, one knock on secondes] C'est une question de secondes. | Leur machine est prête. C'est une question de secondes.
 a_germany_strike0 | rouge | [hard and level, not yet full] Impact imminent ! [racing, peak on rouge] Évacuez le cercle rouge ! | -
@@ -49,4 +49,4 @@ a_germany_choose_target0 | précision | [neutral, placed with care] Indiquez la 
 a_germany_launched0 | retour | [heavy, slow to the end] Arme lancée. [searching, voice bends on retour] Il n'y a pas de bouton retour. | C'est lancé. Il n'y a pas de bouton retour.
 a_germany_our_strike_stopped0 | justes | [knocks it out, dull] Notre frappe a été arrêtée. [stiff, a crack in it on justes] Mes calculs étaient justes. | -
 a_germany_victory0 | gagné | [breaks loose, gagné loud and long] Nous avons gagné ! [stumbles over it, brighter] Tout a marché ! [higher, astonished] Tout ! [drops, suddenly shy] Et vous... vous aussi. [small, warm, voice turned away] Je l'avais dit. | -
-a_germany_defeat0 | mieux | [states it, no hardness] Nous avons perdu. [closer, taps the last word] Ce n'est pas votre faute. [finds the plan, gently level] Demain, on démonte tout, [half a second of warmth on mieux] et on remonte mieux. | -
+a_germany_defeat0 | mieux | [states it, no hardness] Nous avons perdu. [close, soft, no word lifted] Ce n'est pas votre faute. [finds the plan, gently level] Demain, on démonte tout, [half a second of warmth on mieux] et on remonte mieux. | -

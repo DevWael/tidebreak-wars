@@ -6,7 +6,7 @@ v_redfoot_select4 | embrasse | [mouth full, searching around, rising] Qui m'appe
 v_redfoot_move0 | hop | [swings down twice, throws hop up] Et un, et deux, et hop ! | -
 v_redfoot_move1 | chante | [half sung, happily off the note on chante] On marche et on chante ! | -
 v_redfoot_move2 | rue | [amazed, rue stretched very wide] Toute la rue nous suit ! | -
-v_redfoot_move3 | main | [low and woolly, warm on main] Donnez-moi la main. [deep little nod] Voilà. | -
+v_redfoot_move3 | main | [low and woolly, warm on main] Allez, la main. [deep and satisfied, very short] Voilà. | -
 v_redfoot_move4 | vite | [wounded, sliding down] Je chante mal ? [bounces back, roaring with pleasure on vite] Marchez plus vite ! | -
 v_redfoot_attack0 | dessous | [great bell, swings up] Bras dessus, [wide and long, down on dessous] bras dessous ! | Main dans la main, les amis !
 v_redfoot_attack1 | voisins | [running, voice bounces up on voisins] Venez, les voisins ! | Sortez tous, venez !

@@ -4,10 +4,10 @@ a_pakistan_losing0 | dépêchez-vous | [thin and high, no bow] Ils vont gagner !
 a_pakistan_flood_soon0 | Montez | [short bright arch, climbing] L'eau monte ! [the peak, bright and hurried on Montez] Montez aussi, s'il vous plaît ! [same height, clear and even] Dix secondes ! | -
 a_pakistan_ebb_soon0 | large | [from the top, stepping down] La mer se retire ! [calls the ships, lowest on large] Les bateaux, au large ! [short arch, quick] Dix secondes ! | -
 a_pakistan_flood0 | libre | [round, hardly any weight] Marée haute. [draws one long level line, lifts on libre] La voie est libre pour vos bateaux. | -
-a_pakistan_ebb0 | vous | [settles low, light and quick] Marée basse. [opens a door, soft bow after vous] Après vous, Commandant. | -
+a_pakistan_ebb0 | passer | [settles low, light and quick] Marée basse. [opens a door, soft bow on passer] La mer vous laisse passer. | -
 a_pakistan_tide_risk0 | Montez | [jumps up, all breath] Vos véhicules se noient ! [pleads, highest on Montez] Montez, je vous en supplie ! | Vos véhicules sont dans l'eau ! Montez, s'il vous plaît !
 a_pakistan_ship_risk0 | large | [hurried, sinking with the water] Vos bateaux vont s'échouer ! [leaps up, full weight on the second large] Au large, au large ! | -
-a_pakistan_ship_aground0 | navrée | [soft arch, breaks off low] Un bateau s'est échoué. [gentle, apology slides under, long on navrée] J'en suis vraiment navrée. | -
+a_pakistan_ship_aground0 | navrée | [soft arch, breaks off low] Un bateau s'est échoué. [gentle, pity slides under, long on navrée] Le pauvre, je suis navrée. | -
 a_pakistan_tank_drowned0 | rapide | [sinks, soft and low] Un véhicule a disparu. [quieter, falls slowly on rapide] La mer a été plus rapide. | -
 a_pakistan_sea_stopped0 | patience | [mild news, falls softly] Le bâtiment est inondé. [stretches patience, tosses the rest] Un peu de patience, je vous en prie. | -
 a_pakistan_ice_risk0 | terre | [brittle, high, very fast] La glace se fend ! [pulls him, peak on terre] Vite, les véhicules à terre ! | -
@@ -21,7 +21,7 @@ a_pakistan_vent_threat0 | geyser | [calls him, short, high on geyser] Vite, le g
 a_pakistan_attacked0 | vous | [taps his sleeve, lifts on vous] Une unité a besoin de vous ! [firmer, down at once] Elle est attaquée ! | Une unité a besoin de vous ! Elle est en difficulté !
 a_pakistan_base_attacked0 | Revenez | [shaken, pushed high] La base est attaquée ! [good manners at a run, hard on Revenez] Revenez, s'il vous plaît ! | La base est en danger ! Revenez, s'il vous plaît !
 a_pakistan_hq_danger0 | Sauvez-le | [high and clear, climbing] Le QG s'effondre ! [the peak, bare, no courtesy left] Sauvez-le ! [small, out of breath] Je vous en supplie ! | -
-a_pakistan_building_lost0 | désolée | [tiptoes in, level and small] Nous avons perdu un bâtiment. [bends down, soft weight on désolée] Je suis vraiment désolée. | -
+a_pakistan_building_lost0 | désolée | [quick and small, almost under breath] Nous avons perdu un bâtiment. [soft, voice sinking on désolée] Je suis vraiment désolée. | -
 a_pakistan_command_lost0 | encore | [hushed, long arch sinking] Le QG s'est effondré. [pause, then a thread of warmth on encore] Mais je vous vois encore. | -
 a_pakistan_unit_lost0 | répondu | [even, a step down] J'ai appelé trois fois. [quieter, sinks to rest on répondu] L'unité n'a pas répondu. | -
 a_pakistan_ship_lost0 | éteinte | [slides down, heavy and quiet] Un bateau a sombré. [soft steps down, breath on éteinte] Sa petite lumière s'est éteinte. | -
@@ -30,12 +30,12 @@ a_pakistan_air_raid0 | partout | [sudden, high, clear as a bell] Avions ennemis,
 a_pakistan_submarine0 | Chut | [low, nearly flat, tight] Un sous-marin, sous nos pieds. [soft hush on Chut, polite between closed teeth] Chut, s'il vous plaît. | -
 a_pakistan_bridge_down0 | chemin | [clean fall on the last] Le pont est tombé. [busy, hopeful, turns up on chemin] Un instant, je vous trouve un chemin. | -
 a_pakistan_capturing0 | Arrêtez | [indignant, climbing] Ils prennent notre bâtiment ! [higher, as if in a queue] Excusez-moi ! [all manners gone, hard] Arrêtez ! | -
-a_pakistan_captured0 | clé | [bright surprise, neatly placed] Ce bâtiment est à nous, maintenant. [presents it, small lift on clé] Voici votre clé. | -
+a_pakistan_captured0 | clé | [bright surprise, neatly placed] Nous avons pris le bâtiment. [presents it, small lift on clé] Voici votre clé. | -
 a_pakistan_hacked0 | noir | [startled, clipped syllables] On nous a piraté un bâtiment ! [lower, slightly lost, lands on noir] Mon écran est tout noir ! | -
 a_pakistan_ready0 | prêt | [one small arch, up on prêt] Votre bâtiment est prêt, Commandant. | -
 a_pakistan_special_ready0 | voir | [voice opens, blossoms upward] L'unité spéciale est là. [delighted, light and skipping up to voir] Oh, venez, venez voir ! | -
 a_pakistan_no_money0 | gênant | [lowered voice, behind her hand] Nous n'avons plus d'argent. [blushing, small voice, stretches gênant] C'est très gênant. | -
-a_pakistan_low_power0 | centrale | [steady, more serious than usual, low] Le courant baisse. [polite and quick, firm on centrale] Pourrions-nous avoir une centrale ? | -
+a_pakistan_low_power0 | centrale | [steady, serious, low] Le courant baisse. [polite and quick, firm on centrale] Pourrions-nous avoir une centrale ? | -
 a_pakistan_bad_place0 | côté | [cushioned, soft, tips upwards] Pas tout à fait là. [coaxing, higher, voice left open on côté] Un peu à côté, peut-être ? | -
 a_pakistan_job_cancelled0 | annulé | [quick nod, clean lift on annulé] C'est annulé. [a soft bow, nothing owed, low] Je vous en prie. | -
 a_pakistan_sold0 | voulu | [tidy, short soft fall] Le bâtiment est vendu. [doubt creeps in, slower, up on voulu] J'espère que c'était voulu. | -

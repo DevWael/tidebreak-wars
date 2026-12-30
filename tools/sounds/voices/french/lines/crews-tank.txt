@@ -12,7 +12,7 @@ v_tank_attack0 | boulot | [one punch upwards] Allez ! [tumbles after it, bright 
 v_tank_attack1 | porte | [swings up, lands hard on porte] Frappez donc à la porte ! | Sonnez donc à la porte !
 v_tank_attack2 | réveillé | [starts deep, leaps up at the end of réveillé] Là, je suis réveillé ! | Bonjour tout le monde !
 v_tank_attack3 | voilà | [chuckles, opens long and happy on voilà] Ah, ben voilà ! | C'est bien, ma vieille !
-v_tank_attack4 | matinée | [over the noise, grins, leans on matinée] Ça, c'est une belle matinée ! | Belle matinée, hein !
+v_tank_attack4 | matinée | [over the noise, grins, leans on matinée] Belle matinée, hein ? | Belle journée, hein ?
 v_tank_ability0 | graine | [unhurried, dark, weight on graine] Prenez-en de la graine. | Regardez bien, les jeunes.
 v_tank_ability1 | paquet | [roars, everything wide open on paquet] Mets le paquet, ma vieille ! | Allez, du nerf, ma vieille !
 v_tank_ability2 | notice | [sly, half under his breath, taps notice] Ça, c'est pas dans la notice. | C'est pas écrit dans la notice.
