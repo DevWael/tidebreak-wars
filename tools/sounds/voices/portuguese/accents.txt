@@ -1,0 +1,50 @@
+# person | accent in Brazilian Portuguese, always light | returning phrase
+announcer-usa | light American: soft r, long easy vowels, otherwise excellent Portuguese from forty years of harbours | Tem café.
+announcer-france | light French: r in the throat, the last syllable gets the weight | Por conta da casa.
+announcer-germany | light German: crisp consonants, very even beats, "ão" kept nasal | Eu avisei.
+announcer-pakistan | light Pakistani: even, musical syllables, soft tapped r | Por gentileza.
+announcer-ukraine | light Ukrainian: rolled r, open singing vowels, quick | Moleza!
+announcer-russia | light Russian: dark l, rolled r, long stressed vowels | Já vi pior.
+announcer-china | light Chinese: each syllable placed, short word endings, very clear | Isso cai na prova.
+announcer-egypt | light Egyptian: rolled r, long warm vowels, big melody | Já comeu?
+announcer-north-korea | light Korean: all syllables equally long, neat endings, very correct grammar | Oficialmente.
+announcer-iran | light Persian: soft r, long open a, the end of the word leans forward | A noite é longa.
+unit-tank | light countryside of São Paulo: broad, dry, soft curled r | -
+unit-hover | young Rio, light and very fast | -
+unit-ship | old-school Minas Gerais gentleman: soft, courteous, unhurried | -
+unit-infantry | light Rio Grande do Sul: firm, singing ends of sentences; the words stay those of everybody | -
+unit-engineer | light Recife: open vowels, firm, warm | -
+unit-pilot | smooth Rio, lazy ends of words | -
+unit-drone | none: level young São Paulo | -
+unit-sub | light Florianópolis: close, quick, soft | -
+unit-redfoot | light Georgian: rolled r, wide warm vowels | -
+unit-redtank | light Russian, heavy and slow | -
+unit-redboat | light northern Russian, soft | Durma bem.
+unit-redpilot | light Bulgarian: firm r, quick | -
+unit-usa | light Texas: big lazy vowels, soft r | -
+unit-france | light French | -
+unit-germany | light German | -
+unit-pakistan | light Pakistani | -
+unit-ukraine | light Ukrainian | -
+unit-russia | light Russian | -
+unit-china | light Chinese | -
+unit-egypt | light Egyptian | -
+unit-north-korea | light Korean | -
+unit-iran | light Persian | -
+commander-usa | light American, elegant, unhurried | -
+commander-france | light French | -
+commander-germany | light German | -
+commander-pakistan | light Pakistani, old school | -
+commander-ukraine | light Ukrainian | -
+commander-russia | light Russian | -
+commander-china | light Chinese | -
+commander-egypt | light Egyptian | -
+commander-north-korea | light Korean, perfect grammar | Foi aprovado.
+commander-iran | light Persian | -
+machine-nine | none: the clean, courteous Brazilian station and radio announcer of 1961 | -
+machine-ten | none: clear neutral Brazilian | Mandei bem?
+machine-eleven | none | -
+village-anisa | light Egyptian, plain speech of the coast | -
+village-awadein | light Egyptian, broad and coastal | -
+village-simsim | light Egyptian | -
+village-karima | light Egyptian | -
