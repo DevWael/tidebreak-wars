@@ -51,7 +51,7 @@ What the script cannot see: a name that is read from a file of the player, and a
 
 249 pictures in `design` and `docs` were named by no text. Each was looked at on a sheet of small ones: all are pictures of a step of the work, made for a pull request.
 
-- **208 went.** They stay in the history, and pull requests link them by the hash of a commit, so those links still work.
+- **208 went:** [the list, with where each came from](tidy-pictures.md). They stay in the history, and pull requests link them by the hash of a commit, so those links still work.
 - **11 are in doubt and stay** (2 MB): their name is also a word in a tool or a page, such as `veterans` or `hackers`.
 - **27 in `docs/ui-review` stay:** a page links the whole folder.
 - **3 stay for a reason of their own:** `design/art/battle-flood.jpg` belongs to the two that set the look, `trailer-still.jpg` is the title of the trailer, and `39-battle.jpg` is linked in a pull request by the name of a branch.
