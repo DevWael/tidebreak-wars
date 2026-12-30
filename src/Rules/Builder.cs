@@ -78,7 +78,7 @@ public sealed partial class Builder
         _start = _world.StartOf(player);
         _turned = _world.Map.IsTurned(_start);
         _many = _world.Sides > 2 || _world.Map.Plan.Starts.Length > 2;
-        _presses = _many && (match.Players.Length > 2 || match.UnlimitedMoney) && level > BotLevel.Easy && Plainly?.Invoke(match, player) != true;
+        _presses = _many && (match.Players.Length > 2 || match.UnlimitedMoney || Has(Thought.Gathers) && match.Isle is null) && level > BotLevel.Easy && Plainly?.Invoke(match, player) != true;
         LookCell = Map.Width > 320 ? 24 : 12;
         Catalogue types = _world.Types;
         _level = level;

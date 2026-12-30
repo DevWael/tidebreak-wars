@@ -662,6 +662,9 @@ public partial class Main : Node
     {
         var result = new ResultScreen(_battle!, news, medals);
         result.Home += ShowHome;
+        result.Calendar += () => ShowDays(Daily.DateOf(_battle!.Match.Setup.Day) ?? Daily.Today);
+        result.Onward += () => ShowCoast();
+        result.NextRival += next => LoadMatch(MatchChoice.Rival(next, NewSeed(), _battle!.Match.Setup.Players[Battle.Player].Country, _battle.Level));
         Show(result);
     }
 

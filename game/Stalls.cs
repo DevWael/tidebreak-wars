@@ -46,6 +46,7 @@ public partial class Stalls : Node
     private int _small, _middle, _large;
     private ulong _shaders;
     private readonly double[] _spent = new double[Spent.Names.Length], _before = new double[Spent.Names.Length];
+    private (string Name, double Took) _panel;       // which one took longest in the last picture
     private Battle? _battle;
     private int _tick;
     private long _shown;                            // when the world went on last
@@ -108,6 +109,7 @@ public partial class Stalls : Node
         double paused = GC.GetTotalPauseDuration().TotalMilliseconds, translated = System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds;
         (int small, int middle, int large) = (GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
         (long fetched, long pushed) = Usage();
+        _panel = Spent.TakePanel();
         Battle? battle = _main.Running;
         bool goes = battle is { Paused: false, Frozen: false, IsOver: false, InScene: false } && !_main.Loads && GetWindow().HasFocus();
         if (goes) _minutes += took / 60_000;
@@ -179,10 +181,10 @@ public partial class Stalls : Node
         for (int n = 0; n < _spent.Length; n++) _spent[n] -= _before[n];
         int most = Array.IndexOf(_spent, _spent.Max());
         double changed = Ms(_changed, now), saving = _saved * 1000.0 / Stopwatch.Frequency;
-        string why = clean > took * 0.4 ? "clean-up of the memory" : fetched > 100 ? "memory came back from the disk" : scripts > took * 0.5 ? $"the game itself, {(_spent[most] > 1 ? Spent.Names[most] : "nothing known")}" // no text
+        string why = clean > took * 0.4 ? "clean-up of the memory" : fetched > 100 ? "memory came back from the disk" : scripts > took * 0.5 ? $"the game itself, {(_spent[most] > 1 ? Named(most) : "nothing known")}" // no text
             : _changed > 0 && changed < 1500 ? "the graphics were changed" : shaders > 0 && drawing > took * 0.5 ? "new shaders" : drawing > took * 0.5 ? "the engine waits while it draws" : after > took * 0.5 ? "the engine waits after the drawing" : "several"; // no text
         var more = new StringBuilder($"scripts {N1(scripts)}"); // no text
-        string parts = string.Join(", ", Enumerable.Range(0, _spent.Length).Where(n => _spent[n] > 2).OrderByDescending(n => _spent[n]).Take(3).Select(n => $"{Spent.Names[n]} {N1(_spent[n])}"));
+        string parts = string.Join(", ", Enumerable.Range(0, _spent.Length).Where(n => _spent[n] > 2).OrderByDescending(n => _spent[n]).Take(3).Select(n => $"{Spent.Names[n]} {N1(_spent[n])}{(n == (int)Spent.Part.Panels && _panel.Took > 1 ? $": {_panel.Name} {N1(_panel.Took)}" : "")}"));
         if (parts != "") more.Append($" ({parts})");
         more.Append($" + drawing {N1(drawing)} + after it {N1(after)}"); // no text
         more.Append($" · longest tick beside it {Tick(Spent.Longest())} · save {N1(saving)} · {shaders} new shaders · clean-up {N1(clean)}"); // no text
@@ -193,6 +195,8 @@ public partial class Stalls : Node
         if (_changed > 0 && changed < 5000) more.Append($" · graphics changed {N1(changed / 1000)} s before"); // no text
         return new Stall { Kind = "picture", Match = Where(), At = DateTime.Now, Took = took, Why = why, More = more.ToString() }; // no text
     }
+
+    private string Named(int part) => part == (int)Spent.Part.Panels && _panel.Took > _spent[part] / 2 ? $"{Spent.Names[part]}: {_panel.Name}" : Spent.Names[part];
 
     private Stall Stand(double stood, (double Took, string Of) tick, double saving, double clean)
     {

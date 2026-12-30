@@ -94,6 +94,7 @@ public partial class SelfTest
         battle = Running()!;
         HideWorld(battle);
         await End(0);
+        await InTongues("rivals-next", async () => { main.PreviewResult([new Best(BestKind.FirstWin)], [.. Medal.All.Take(3)]); await Frames(40); });
         Check("after a win the golden key leads to the next one who is still to be beaten", RivalCup.Next(BotLevel.Hard, "iran")?.Country == "france" && FindButton(main, "Next: Solène Courvallon") != null && Find<RivalCup>(main).Any(c => c.IsVisibleInTree()));
         await Press("Next: Solène Courvallon");
         await Done(() => Running() is { Paused: false } b && b != battle && !main.HasScreen);
