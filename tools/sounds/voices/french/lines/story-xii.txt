@@ -1,0 +1,102 @@
+# Station Twelve: a village, its tea glasses and two great forces
+m_xii1_briefing0 | loin | [front page news, loin rolls wide] La mer s'en va loin, aujourd'hui ! [wounded, a step higher] Je l'ai dit hier. [broad and warm, to the last row] Je l'ai dit à tout le monde ! | -
+m_xii1_briefing1 | aube | [strokes the word like velvet] Toute une ville sous l'eau ! [cool and level, no interest] Rien ne me presse, Commandant. [lets it slip, tiny sharp smile on aube] Je suis là depuis l'aube. | -
+m_xii1_briefing2 | chaise | [a judge, slow and round] Ici, la loi est simple. [two short halves, chaise set down first] Qui pose sa chaise [flat and final] prend la place. | -
+m_xii1_sells0 | Lui | [bright, out of nowhere] Un thé ? [reasonable, level] La mer, elle va pas refroidir. [lifts Lui, already moving on] Lui, si. | -
+m_xii1_posts0 | maison | [starts to boast, slows down] Quarante ans que j'attache mon bateau à ces poteaux. [very small for such a chest, maison hushed] C'était la maison de quelqu'un. | -
+m_xii1_gone6 | Courez | [racing, all one breath] Vingt minutes, et la mer revient ! [starter's roar on Courez] Courez ! [yells after them, voice tipping] Non, pas sans les chaises ! | -
+m_xii1_polite0 | prise | [silky, prise laid down softly] Pardonnez-moi, cette place est prise. [lighter, as if ordering dessert] La colonne d'à côté également. | -
+m_xii1_three-own3 | vous | [bright and small, too polite] Trois chaises ! [quick repair, honey poured over vous] Et moi qui les gardais pour vous ! | -
+m_xii1_that-door0 | toujours | [puzzled lift, short] Ça ? [toujours plain and level] C'est là depuis toujours. [lower, a bit hurt] Personne m'a rien demandé. | -
+m_xii1_sesame1 | ouvre-toi | [trembling with elegance] La Station Douze, Commandant ! Il ne manque que la formule. [clears her throat delicately] Hum... [ouvre-toi wide open, queen of the school play] Sésame, ouvre-toi ! | -
+m_xii1_yes0 | sucres | [turns up at once, obliging] Oui ? [quick, businesslike, up on sucres] Combien de sucres ? | -
+m_xii1_shove0 | chaise | [never slowing, quite low] Poussez-vous, les enfants. [drier, chaise short and firm] J'ai apporté ma chaise. | -
+m_xii1_settled2 | verres | [in passing, verres a shade slower] Il y a des verres derrière cette porte. [firmer, even, settled] Je bois mon thé et je rentre. | -
+m_xii1_code0 | verres | [breathes verres like a jewel] Des verres. [quick hushed order] Notez. [long and thin, very slow] Et soulignez. | -
+m_xii1_drunk3 | ramène | [short, contented, closed] J'ai fini. [level, not asking, ramène put down short] On me ramène. [one tone lower, after a stop] Et essuyez vos bottes. | -
+m_xii1_early0 | revient | [howls it, already running, revient highest] Elle revient ! [puffing, defends himself, short of breath] J'ai dit vingt minutes ! [lower, triumphant over his shoulder] J'ai pas dit à partir de quand ! | -
+m_xii1_arrived3 | large | [gracious, held a little long] Commandant... [silk with a thread pulled, large wobbles] Mes chaises prennent le large. | -
+m_xii1_cafe0 | café | [counting under his breath, slowing] Vingt-deux chaises, et personne dessus. [hardly believes it, café hummed low] On dirait bien que j'ai un café. | -
+m_xii2_briefing0 | l'autre | [broad, slow count, chest voice] Cette porte a deux poignées. [shorter, proud] Nous, on en a une. [drops close, scandalised, l'autre hissed] Golnar a l'autre. | -
+m_xii2_briefing1 | Jamais | [too warm, Jamais held long] Jamais je ne toucherais à ce qui n'est pas à moi. [backs away, purring] Bonne nuit, Commandant. | -
+m_xii2_briefing2 | Anissa | [a whisper like a barrel rolling] Le village dort. [swallows, Anissa smallest of all] Si vous réveillez Mamie Anissa, [quick, hands off, low] je vous connais pas. | -
+m_xii2_nobody0 | sans bruit | [bellows like over water, sans bruit the loudest] On fait le tour, et sans bruit ! [enchanted with himself, rolling down] Moi, personne m'entend jamais marcher ! | -
+m_xii2_shouts0 | rive | [tiny careful call] Raïs... [kindly, almost sorry, rive just breath] On vous répond de l'autre rive. | -
+m_xii2_first-window0 | respire | [one short frozen hiss] Une fenêtre s'allume. [hoarse, louder than he thinks, stuck on respire] Que personne ne respire. | -
+m_xii2_awake0 | réveillée | [unhurried, réveillée lightly pressed] Je suis réveillée depuis le début, les enfants. [already elsewhere, flat, twice the same] Continuez, continuez. | -
+m_xii2_tent10 | gagnait | [breathless little report] Le backgammon de Golnar. [slower, working it out] Elle jouait contre elle-même. [impressed, gagnait one step up] Elle gagnait. | -
+m_xii2_tent20 | seule | [slower with every word] Quarante paires de pantoufles. [real respect, very small, seule longer] Une seule générale. | -
+m_xii2_tent31 | oreiller | [whisper with a hop in it] La poignée. [amused, oreiller drops lower] Sous l'oreiller. [off again, nothing special] Où voulez-vous qu'elle soit ? | -
+m_xii2_bed-again1 | mieux fait | [hurried, flapping along] Refaites le lit comme il était. [one full stop] Non. [muttering, mieux fait pushed up] Il était mieux fait que ça. | -
+m_xii2_made1 | thé | [small and satisfied] Voilà. [softer, a little guilty, warm on thé] Je lui ai laissé un thé. [fading, quick and kind] C'est la moindre des choses. | -
+m_xii2_elegant4 | aussi | [sings it across the roofs] Quel camp charmant, Commandant ! [dips, velvet over the pin in aussi] Votre poignée aussi [light, tucked away] était sous l'oreiller. | -
+m_xii2_swapped0 | échanger | [tired, sinking all the way] Donc, on a passé une nuit blanche... [works it out, échanger deflates] Pour échanger. | -
+m_xii2_caught2 | poignée de porte | [long, delighted, no shame] Ah. [strolling tone, very bright] Je faisais simplement une promenade. [tiny stop, poignée de porte added quite calmly] Avec une poignée de porte. | -
+m_xii2_both2 | éternue | [thick whisper, two heavy steps] On a les deux. Marchez. [pinched through the nose, éternue rising] Et que personne n'éternue. | -
+m_xii2_at-home2 | vous | [caressing, almost sung] Commandant, je crois que vous avez quelque chose à moi. [half a stop, small claw on vous] Et quelque chose à vous. | -
+m_xii2_sun4 | moi | [flat and short, waits] Donnez-moi ça. Les deux. [quieter, which is worse, moi very short] Vous vous êtes disputés, alors elles sont à moi. | -
+m_xii2_cabinet0 | beau buffet | [even, beau buffet lifted, then locked] Elles vont dans le beau buffet. | -
+m_xii2_wedding0 | ouvert | [bursts out, voice cracking] Le beau buffet ?! [wails like a ship's horn, long on ouvert] Personne l'a jamais vu ouvert ! | -
+m_xii3_briefing0 | grue | [announces the state of things, chest full] Le phare s'est couché sur notre porte. [wounded, softer] Je lui ai demandé gentiment. [thumps each word, grue hardest] Il faut une grue ! | -
+m_xii3_briefing1 | canons | [generous, wide and warm] J'ai une grue. [a sigh of deep sympathy] Hélas... [light, in passing, canons smaller still] j'ai aussi des canons. | J'ai une grue. Hélas... j'ai aussi du monde.
+m_xii3_briefing2 | tire pas | [no smile for once, firm on tire pas] Là où je sers le thé, on ne tire pas. [lighter, moving again] Je suis très strict là-dessus. | Là où je sers le thé, on ne crie pas. Je suis très strict là-dessus.
+m_xii3_comes0 | bougez plus | [calls while passing by, bougez plus stretched lightly] Ne bougez plus, et j'arrive. [professional pride, quick and neat] Je cours pas après le client. | -
+m_xii3_go3 | thé | [headline voice, very sure] Ces canons ne ratent jamais rien. [one stop, lower, all dignity on thé] Sauf à l'heure du thé. | Ces messieurs ne ratent jamais rien. Sauf à l'heure du thé.
+m_xii3_stands3 | Cinq | [brisk, breathless, all in one] Buvez vite. Après, j'ai ces messieurs des canons. [hushed gossip, shocked, leans on Cinq] Cinq sucres chacun. | Buvez vite. Après, j'ai ces messieurs de la colline. Cinq sucres chacun.
+m_xii3_inside5 | amoureuse | [slow and dry, tasting each word] Vous êtes entrés derrière un plateau de thé. [cooler, one straight line] Je suis contrariée. [forgets her claws, amoureuse quietly true] Et un peu amoureuse. | -
+m_xii3_order1 | portail | [bright, charming, one quick call] Sésame ! Vingt-cinq thés, je vous prie. [savoured slowly, portail low and velvety] Devant le portail du Commandant. | -
+m_xii3_guests3 | sucre | [runs in, words stumbling] Ils sont à notre portail ! [voice breaks, completely lost on sucre] Y en a un qui m'a demandé du sucre ! | -
+m_xii3_customer0 | dehors | [calm, without lifting the voice] C'est des clients, Raïs. [patient, slower, firm on dehors] Un client, ça se met pas dehors. | -
+m_xii3_lured4 | deuxième | [small, hardly a caress] Sésame ? [truly hurt, one high crack on deuxième] Je n'en étais qu'au deuxième sucre ! | -
+m_xii3_own-again3 | quand | [broad, stops everyone] La grue attend la mer. [louder word by word, quand long, broad] Je dirai quand. [smug, smaller, rubbed in] Le quand, c'est mon rayon. | -
+m_xii3_now1 | Maintenant | [loud blast, then shrinking fast] Maintenant ! Non. Attendez. [twice as loud, no doubt left] Maintenant ! | -
+m_xii3_there4 | Doucement | [all in one breath, Doucement drawn tight] Doucement, je vous prie. [quick little plea] C'est ma meilleure grue. [remembers the others, politely lower] Et votre seul phare. | -
+m_xii3_bill3 | ardoise | [unrolling it, on and on] Ça nous fait quatre cent trente thés. [delicate, ardoise tilts upwards] Je mets ça sur l'ardoise ? | -
+m_xii3_tab0 | Commandant | [light, already gone, Commandant trails off] Celle du Commandant. | -
+m_xii4_briefing0 | Hier | [low mumble into his moustache] Y a une île, là-bas. [slower, nearly a question, up on Hier] Hier, y en avait pas. [needs to hear it, firmer, unsteady end] Je l'aurais vue. | -
+m_xii4_briefing1 | moi | [sincerely surprised, moi not lifted high] Elle n'est pas à moi, Commandant. [rather proud of her manners] Sinon, je me serais déjà excusée. | -
+m_xii4_briefing2 | boude | [short, barely interested] Elle ? [dry diagnosis, boude cut short] Elle boude. | -
+m_xii4_knows0 | lève pas | [lecture voice, rolling] Quarante ans de mer ! [huge certainty, lève pas slow and round] Croyez-moi : une île, ça se lève pas. | -
+m_xii4_rises3 | levée | [no chest left, levée only breathed] Elle s'est levée. | -
+m_xii4_postpone0 | propres | [brisk velvet, very close] Commandant, si nous remettions notre querelle à plus tard ? [practical, quicker] Je vous prête des chars. [stops, then dainty, propres pointed] Rendez-les propres. | Commandant, si nous remettions notre querelle à plus tard ? Je vous prête mes machines. Rendez-les propres.
+m_xii4_kneels3 | rideaux | [thin and upward, astonished] Elle a des fenêtres. [rideaux soft, a home, imagine] Avec des rideaux. | -
+m_xii4_enough3 | suffit | [low, suffit clicked shut] Ça suffit. [already walking, plain, short and level] Emmenez-moi la voir. | -
+m_xii4_sit3 | Assis | [short and flat, no fear whatever] Assis ! | -
+m_xii4_anyway1 | façon | [hoarse, far too dignified, clings to façon] Elle allait s'asseoir de toute façon. [science, slightly shaky] C'est marée basse. | -
+m_xii4_receipt0 | sac | [puffing, short quick packets of words] La Direction Générale vient chercher l'île. [level, trying to be fair] Ils ont un reçu. [tiny stop, sac one step higher] Et un sac. | -
+m_xii4_who4 | crie | [bangs open like a shutter, sharp on crie] Qui est-ce qui crie, en bas ? | -
+m_xii4_me0 | Moi | [almost no voice] Moi. | -
+m_xii4_empty0 | vides | [all the force gone, one breath] Anissa ? [hardly voiced, slow] Soixante-quatre ans... [crossly, wobbling, vides cracks open] et tu arrives les mains vides ? | -
+m_xii4_left0 | toi | [cracks open on toi, tumbling after it] C'est toi qui es partie ! [breathless, nearly out of voice] Avec toute l'île ! | -
+m_xii4_six1 | moi | [a slammed shutter, moi hardest] Six de ces verres sont à moi ! [sulky, short, final] C'est maman qui l'a dit ! | -
+m_xii4_code0 | combien | [throat tight, thin whisper] Encore des verres. [no silk left, combien stretched] Commandant, combien y en a-t-il donc ? | -
+m_xii4_kettle3 | bouilloire | [gruff, turned half away] Allez, monte. [melts, bouilloire the softest word] La bouilloire chauffe depuis soixante-quatre ans. | -
+m_xii4_sugar0 | chaud | [small catch, then goes on, bone dry, chaud short] Alors ça doit être chaud. | -
+m_xii5_briefing0 | autre chose | [plain, trusting, low and level] Les poignées sont dans le buffet. [mild as milk, autre chose a little longer] Touchez à autre chose, et je le saurai. | -
+m_xii5_briefing1 | coopérer | [arranging, smooth and practical] Chacun sa poignée, Commandant. [slower, coopérer held at a distance] Il va nous falloir coopérer. [delighted sigh, badly hidden] Quelle horreur. | -
+m_xii5_briefing2 | maintenant | [solemn, slow, every word polished round] Vingt minutes. Et cette fois, je dis à partir de quand. [draws it out, holds] À partir de... [short, stamped down] maintenant. | -
+m_xii5_offices0 | sucre | [ducks in, half voice] Les deux Directions Générales sont là, pour la Station Douze. [lower, truly worried, hushed on sucre] Aucune ne veut de sucre. | -
+m_xii5_both-there3 | tirez | [boat crew chant, beats up to tirez] Un, deux, tirez ! [groans, throws it away] Non. Ensemble ! [again, half as loud, less faith] Un, deux... | Un, deux, hisse ! Non. Ensemble ! Un, deux...
+m_xii5_push0 | Poussez | [sweetly thoughtful, rising] Commandant ? [barely breathed, a smile only on Poussez] C'est écrit « Poussez ». | -
+m_xii5_opens5 | vous | [soft retreat, vous lifted like silk] Après vous, Commandant. | -
+m_xii5_never0 | invités | [across the door, one broad loud note] Jamais ! [hospitable thunder on invités] Les invités d'abord ! | -
+m_xii5_elder0 | aînés | [light as a fan, flicked open] Je n'oserais pas. [glides lower, aims at aînés] Les aînés d'abord. | -
+m_xii5_older0 | elle | [instantly, flat, elle pushed forward] C'est elle, la plus vieille. | -
+m_xii5_two0 | deux | [across the bay, offended, deux very long] De deux ans ! | -
+m_xii5_through1 | longtemps | [weaving through, glasses rattling] Pardon ! Chaud devant ! [already past them, longtemps fades away] Plus pour longtemps ! | -
+m_xii5_cafe1 | café | [stops short, all breath] Oh... [hushed wonder, café barely voiced] C'est un café. | -
+m_xii5_names0 | nôtres | [plain, no velvet at all] Des noms sur le mur. [pairs them up, slower, nôtres warms] Un des vôtres, un des nôtres. [nearly laughs, nearly does not, soft] Et le nombre de sucres. | -
+m_xii5_last-two0 | demain | [letter by letter, chest empty] Les deux derniers, {1962|mille neuf cent soixante-deux} : [somebody else's words, careful, flat] « Station Douze : ne sert plus. [trails off, demain left without comment] On rend les verres demain. » | -
+m_xii5_lent0 | long | [bookkeeping, dry and even, no reproach] Je leur en ai prêté douze. [a dry stop, long drawn out] Il est long, leur demain. | -
+m_xii5_twelve0 | verres | [just a woman now, verres very quiet] Douze verres. ... [sits, faint voice, slow and factual] J'ai quatre cents hommes dehors. | -
+m_xii5_said6 | maison | [level, no triumph] Je l'avais dit. Le premier jour. [brisker, ends on maison] Allez, rapportez-les à la maison. | -
+m_xii5_broke0 | entendu | [quiet and even, entendu slightly longer] J'ai entendu. | -
+m_xii5_sea0 | heure | [whole beach hears it, climbs to heure] Elle revient ! Et à l'heure ! [voice cracking with joy] Que quelqu'un le note ! | -
+m_xii5_all0 | porte | [two clear small notes] Douze. Bien. [slower, no reason given, porte a little lower] Celui-là retourne derrière la porte. | -
+m_xii5_some0 | est cassé | [almost gentle, even, est cassé closed] Ce qui est cassé est cassé. [moves on, plainer, slightly quicker] Celui-là retourne derrière la porte. | -
+m_xii5_six0 | moi | [first-day fresh, loud, moi rings bright] Dont six à moi ! | -
+m_xii5_why0 | porte | [halts, porte high and short] Derrière la porte ? [gentle, really asks] Pour quoi faire, Mamie ? | -
+m_xii5_because0 | revenir | [simple, nearly nothing] Quand on laisse un verre, [a stop, then revenir, left open] il faut bien revenir. | -
+m_xii5_wash0 | vaisselle | [slow, one by one] Vous avez tous bu. [pleasant, light tap on vaisselle] Qui fait la vaisselle ? | -
+m_xii5_me0 | éponge | [outrage, very high] Moi ? ... [long stop, then éponge small and practical] Où rangez-vous l'éponge ? | -
+m_xii5_night0 | enfants | [soft, already turning away] Bonne nuit, [short and warm, then dark] les enfants. | -
