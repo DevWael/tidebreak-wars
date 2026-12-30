@@ -282,13 +282,13 @@ tools/release.sh            # builds for Mac, Windows and Linux, packs, asks, an
 tools/release.sh --build    # builds and packs only, into build/release-VERSION
 ```
 
-It needs the export templates of Godot, and `gh` for the last step. The version stands in `game/project.godot` and `game/export_presets.cfg`; the text of the release is `docs/releases/VERSION.md`, its first line is the title. One system alone: `godot --headless --path game --export-release macOS ../build/TidebreakWars-mac.zip`.
+It needs the export templates of Godot, and `gh` for the last step. The version stands in `game/project.godot` and `game/export_presets.cfg`; the text of the release is `docs/releases/VERSION.md`, its first line is the title. One system alone: `godot --headless --path game --export-release "macOS Apple" ../build/TidebreakWars-mac-apple.zip`.
 
 **The icon.** `design/icon/icon.png` is the picture, `icon-small.png` a version with fewer details for 16 and 32 pixels. `python3 tools/app_icon.py` makes the Mac icon with its round corners and the small picture for windows from them; the Windows icon `game/icon/icon.ico` comes ready from the artist. `project.godot` names all three.
 
 The build also makes the pictures smaller for the download and says when a package has grown by more than 5 %: [docs/download.md](docs/download.md). The first time this takes about six minutes more on four processors; it was not measured on a Mac.
 
-The Mac program works on Apple and Intel processors. It holds BPTC textures only, which both kinds of Mac can read; Godot adds ASTC textures only to a program for Apple processors alone.
+There are two Mac packages, one for Apple processors (M1 and newer) and one for Intel. Both hold BPTC textures only, which every Mac with macOS 13 can read. For Apple processors alone Godot would take ASTC, and `game/addons/tight` puts BPTC there: [why](docs/download.md#two-packages-for-the-mac).
 
 ## How the computer thinks
 

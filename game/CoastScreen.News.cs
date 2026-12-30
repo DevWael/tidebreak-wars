@@ -172,11 +172,14 @@ public sealed partial class CoastScreen
     // ---- The end ----
 
     private bool _ending;
+    private Task<Texture2D?>? _photo; // of the victory: it is unpacked beside the drawing while the war is told
 
     /// <summary>The whole war once more: from the first day to the last, a region at a time.</summary>
     private void ShowEnd()
     {
         _ending = true;
+        ulong seed = _war.Seed;
+        _photo = Beside.Run(() => WarPicture.Of(seed));
         Clear();
         _threat?.QueueFree();
         _threat = null;
@@ -199,7 +202,9 @@ public sealed partial class CoastScreen
     private void ShowStory()
     {
         _view.Dark = 0; // the fireworks are over, and morning comes
-        VBoxContainer body = Side(520);
+        VBoxContainer body = Side(_friends == null ? 600 : 520);
+        Texture2D? picture = _photo?.GetAwaiter().GetResult();
+        if (picture != null) body.AddChild(new WarPhoto(picture) { CustomMinimumSize = new Vector2(0, Menu.Tight ? 150 : 236) });
         Menu.Heading(body, _friends != null ? T("The coast is ours") : T("The coast is yours"), 50, Menu.Gold);
         if (_friends == null)
         {
@@ -210,10 +215,9 @@ public sealed partial class CoastScreen
         }
         Menu.Words(body, Menu.Facts(P(_war.Wins + _war.Losses, $"{_war.Wins + _war.Losses} battle", $"{_war.Wins + _war.Losses} battles"), T($"{_war.Wins} won, {_war.Losses} lost")), 22, font: Look.Strong);
         Menu.Line(body);
-        // The faces of all whom he has beaten: what they had to say they said when they fell. Who stood at his side at the end is shown there only.
-        var faces = new GridContainer { Columns = 2, Name = "Beaten", MouseFilter = MouseFilterEnum.Ignore }; // no text
-        faces.AddThemeConstantOverride("h_separation", 18);
-        faces.AddThemeConstantOverride("v_separation", 12);
+        // The faces of all whom he has beaten, each with a word for the time after it. Who stood at his side at the end is shown there only.
+        var faces = new VBoxContainer { Name = "Beaten", MouseFilter = MouseFilterEnum.Ignore }; // no text
+        faces.AddThemeConstantOverride("separation", Menu.Tight ? 4 : 8);
         body.AddChild(faces);
         foreach (int power in Enumerable.Range(1, _war.Powers.Length - 1).Where(p => _friends != null || _war.Powers[p].Country != _war.StoodBy).OrderBy(p => _war.Powers[p].Fell)) Face(faces, _war.Powers[power].Country, Sides.Ink(Sides.Colour(power)), new(FaceMood.Beaten, 1));
         if (_friends == null && _war.StoodBy != "")
@@ -223,17 +227,19 @@ public sealed partial class CoastScreen
             Face(body, _war.StoodBy, Menu.Gold, new(FaceMood.Content, 1));
         }
 
-        static void Face(Container into, string country, Color ink, FaceLook look)
+        void Face(Container into, string country, Color ink, FaceLook look)
         {
             Nation nation = Nation.Find(country)!;
-            HBoxContainer line = Menu.Row(into, 12);
-            line.CustomMinimumSize = new Vector2(222, 0);
-            line.AddChild(new CommanderFace(nation) { Look = look, CustomMinimumSize = Menu.Tight ? new Vector2(70, 79) : new Vector2(92, 104) });
-            Label name = Menu.Words(line, T(Commander.Of(nation.Id)!.Name), 23, ink, Look.Strong, wrap: 124);
-            name.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            HBoxContainer line = Menu.Row(into, 14);
+            line.AddChild(new CommanderFace(nation) { Look = look, CustomMinimumSize = Menu.Tight || _friends != null || picture != null && _war.Powers.Length > 4 ? new Vector2(56, 63) : new Vector2(76, 86) });
+            VBoxContainer about = Menu.Column(line, 0, true);
+            about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            Menu.Heading(about, T(Commander.Of(nation.Id)!.Name), 25, ink);
+            Menu.Words(about, T(Words.Of(country, Memory.After)), 21, Menu.Ink, wrap: _friends == null ? 470 : 400);
         }
         if (_friends != null) { EndTogether(body); return; }
         Golden("New", T("New war"), () => { Conquests.Set(null); Changed?.Invoke(); }); // no text
         _view.Look(null, Language.Rtl ? -0.27f : 0.27f);
+        Callable.From(() => Squeeze(body)).CallDeferred();
     }
 }

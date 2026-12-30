@@ -114,7 +114,7 @@ def show(path, most):
 
 
 def boxes(folder):
-    found = {n.rsplit("-", 1)[-1][:-4]: os.path.join(folder, n) for n in sorted(os.listdir(folder)) if n.endswith(("-mac.zip", "-windows.zip", "-linux.zip"))}
+    found = {n[n.index("-mac") + 1:-4] if "-mac" in n else n.rsplit("-", 1)[-1][:-4]: os.path.join(folder, n) for n in sorted(os.listdir(folder)) if n.endswith(("-mac.zip", "-mac-apple.zip", "-mac-intel.zip", "-windows.zip", "-linux.zip"))}
     if not found: sys.exit(f"FAIL no packages of tools/release.sh in {folder}")
     return found
 
