@@ -54,7 +54,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
             Side(sides, enemy, Sides.Ink(Sides.Colour(1 - Sides.Own)));
         }
         Menu.Line(right);
-        Fact("attack", T("Your goal"), battle.Mission != null ? now.Duty is { } goal ? T(goal.Text) : "–" : now.Wave != null ? now.Wave.Won ? T("Hold out as long as you can") : P(Survival.Goal, $"Hold out against {Survival.Goal} waves", $"Hold out against {Survival.Goal} waves") : now.Harbour != null ? T("Hold the harbour for 10 minutes") : battle.Base != null ? Sides.Many ? T("Destroy all other teams") : T("Destroy the enemy base") : P(battle.Match.PointsToWin, $"Hold vents: {battle.Match.PointsToWin:N0} points win", $"Hold vents: {battle.Match.PointsToWin:N0} points win"));
+        Fact("attack", T("Your goal"), battle.Mission != null ? now.Duty is { } goal ? T(goal.Text) : "–" : now.Wave != null ? now.Wave.Won ? T("Hold out as long as you can") : P(Survival.Goal, $"Hold out against {Survival.Goal} waves", $"Hold out against {Survival.Goal} waves") : now.Harbour != null ? T("Hold the harbour for 10 minutes") : battle.Match.Setup.Leader is >= 0 and var leads && battle.Match.World.SideOf(leads) != Sides.Own ? T($"Destroy the base of {T(Commanders.Commander.Of(battle.Match.Setup.Players[leads].Country)!.Name)}") : battle.Base != null ? Sides.Many ? T("Destroy all other teams") : T("Destroy the enemy base") : P(battle.Match.PointsToWin, $"Hold vents: {battle.Match.PointsToWin:N0} points win", $"Hold vents: {battle.Match.PointsToWin:N0} points win"));
         int ours = now.Owner.Count(o => o == Sides.Own), free = now.Owner.Count(o => o < 0), theirs = now.Owner.Length - ours - free;
         // Up to nine are one block each, in the colours of who has them. More are counted.
         HBoxContainer vents = Fact("vent", T("Vents"), now.Owner.Length <= 9 ? "" : Sides.Many ? T($"{ours} yours, {theirs} of the others, {free} free") : T($"{ours} yours, {theirs} the enemy's, {free} free"));
@@ -270,7 +270,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
 
     private void AddLastWord(Container into)
     {
-        if (battle.LastWord is { } word) into.AddChild(new LastWordCard(word, battle.Commanders) { Rival = RivalTalk.After(battle, word.Player) });
+        if (battle.LastWord is { } word) into.AddChild(new LastWordCard(word, battle.Commanders) { InWar = WarWord(word), Rival = RivalTalk.After(battle, word.Player) });
     }
 
     /// <summary>What this match has brought: the medal is the one large thing of the table, and the record one line below it.</summary>

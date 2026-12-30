@@ -26,6 +26,18 @@ public sealed partial class WildSign(Hud hud) : HudPart(hud)
     /// <summary>Whether the signs of the hour and the weather have to give way now.</summary>
     public bool NeedsAll => Battle.Upheaval != null && !HasRoom;
 
+    /// <summary>The land and the sky warn in amber. Red is the enemy: a red ship with a red way on the map was taken for his landing (docs/second-stranger.md).</summary>
+    public static readonly Color Nature = new("ffb04a");
+
+    /// <summary>A sign of the land or of the sky: what it is, by its picture and its name, and the time.</summary>
+    internal static void Write(CanvasItem on, Rect2 box, string icon, string name, string time, Color colour, Color ink)
+    {
+        float middle = box.GetCenter().X;
+        Icon(on, icon, new Vector2(middle, box.Position.Y + 20), 28, colour);
+        Plain(on, new Vector2(middle, box.Position.Y + 47), name, Shrunk(name, Kit.Small, box.Size.X - 10, Strong), colour, HorizontalAlignment.Center, Strong);
+        Plain(on, new Vector2(middle, box.Position.Y + 69), time, Kit.Text, ink, HorizontalAlignment.Center, Title);
+    }
+
     /// <summary>What it says now, for the self-test.</summary>
     public (WildKind Kind, bool Lasts, string Time)? Shown { get; private set; }
 
@@ -43,7 +55,7 @@ public sealed partial class WildSign(Hud hud) : HudPart(hud)
         Rect2 box = Box;
         Hang(box);
         bool lit = !lasts && Hud.Alarms.Lights(AlarmKind.Wild);
-        Color fire = lit ? new Color("ff8a4a") : Ink;
+        Color fire = lit ? Nature : Ink;
         if (lasts)
         {
             var bar = new Rect2(box.Position.X + 12, box.End.Y - 15, box.Size.X - 24, 4);
@@ -51,9 +63,8 @@ public sealed partial class WildSign(Hud hud) : HudPart(hud)
             float share = Mathf.Clamp((one.Until - now.Tick) / (float)(one.Until - one.From), 0, 1);
             DrawRect(Language.Rtl ? new Rect2(bar.End.X - bar.Size.X * share, bar.Position.Y, bar.Size.X * share, 4) : new Rect2(bar.Position, new Vector2(bar.Size.X * share, 4)), fire);
         }
-        else if (lit) Look.Part(this, box.Grow(-6), new Color(Danger, 0.08f + 0.14f * Hud.Alarms.Beat), Danger); // it is a danger from the first moment
-        Icon(this, IconOf(one.Kind), new Vector2(box.GetCenter().X, box.Position.Y + 27), 38, fire);
-        Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 67), time, Kit.Title, lit ? Gold : Ink, HorizontalAlignment.Center, Title);
+        else if (lit) Look.Part(this, box.Grow(-6), new Color(Nature, 0.08f + 0.14f * Hud.Alarms.Beat), Nature); // it is a danger from the first moment
+        Write(this, box, IconOf(one.Kind), NameOf(one.Kind), time, fire, lit ? Gold : Ink);
         Button(box, _ => Battle.LookAt(PlaceOf(one)), new Tip(NameOf(one.Kind), ""));
     }
 

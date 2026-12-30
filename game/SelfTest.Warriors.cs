@@ -8,6 +8,7 @@ public partial class SelfTest
 {
     private async Task CheckWarriors()
     {
+        CheckWhole();
         await Press("Easy");
         MatchChoice.SetCountry("germany");
         MatchChoice.SetEnemy("russia");
@@ -194,6 +195,37 @@ public partial class SelfTest
                 }
             }
             return (front, front + 12);
+        }
+    }
+
+    /// <summary>From the usual height a soldier is coarser, but he has his head and his legs: for a long time nearly nobody had both.</summary>
+    private void CheckWhole()
+    {
+        var bad = new List<string>();
+        int most = 0;
+        foreach (string file in UnitModels.Soldiers.Where(f => ResourceLoader.Exists(f)))
+        {
+            Mesh[] levels = UnitModels.LoadLevels(file);
+            (float head, float legs, _) = Skin(levels[2]);
+            (float hasHead, float hasLegs, int triangles) = Skin(levels[3]);
+            most = Math.Max(most, triangles);
+            if (hasHead < 0.35f * head || hasLegs < 0.35f * legs || triangles > 340) bad.Add($"{file.GetFile()}: head {hasHead / head:0.00}, legs {hasLegs / legs:0.00}, {triangles} triangles");
+        }
+        Check("every soldier has a head and legs from the usual height too", bad.Count == 0, bad.Count == 0 ? $"{UnitModels.Soldiers.Count} soldiers, at most {most} triangles" : string.Join("; ", bad));
+
+        // How much of him there is in the upper fifth and in the lowest quarter of his height.
+        static (float Head, float Legs, int Triangles) Skin(Mesh mesh)
+        {
+            Vector3[] at = mesh.GetFaces();
+            Aabb box = mesh.GetAabb();
+            float head = 0, legs = 0;
+            for (int t = 0; t < at.Length; t += 3)
+            {
+                float high = ((at[t].Y + at[t + 1].Y + at[t + 2].Y) / 3 - box.Position.Y) / box.Size.Y, skin = (at[t + 1] - at[t]).Cross(at[t + 2] - at[t]).Length();
+                if (high > 0.8f) head += skin;
+                if (high < 0.25f) legs += skin;
+            }
+            return (head, legs, at.Length / 3);
         }
     }
 }

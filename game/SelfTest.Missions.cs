@@ -72,6 +72,17 @@ public partial class SelfTest
         Check("the partner speaks", battle.Spoken is { Commander.Name: "Loretta Tarbrook" }, $"{battle.Spoken?.Commander.Name}");
         await Frames(4);
         Shoot("missions-start");
+        // The place of the goal comes to lie where the box stands: then the box goes beside it.
+        Vector3 goalAt = battle.Now.Duty!.Place!.Value;
+        Rect2 corner = card.Box!.Value;
+        for (int far = 40; far <= 200 && !(battle.SignAt(goalAt) is { } sign && corner.HasPoint(sign)); far += 10)
+            for (int up = 20; up <= 140 && !(battle.SignAt(goalAt) is { } spot && corner.HasPoint(spot)); up += 10) { battle.LookAt(new Vector2(goalAt.X + far, goalAt.Z - up)); await Frames(2); }
+        battle.DropSpeech();
+        battle.SkipTo(20 * Tide.TicksPerSecond + 10); // the next one speaks
+        await Until(() => card.Box != null, 200);
+        await Frames(3);
+        Shoot("missions-room");
+        Check("the box of the speaker makes room for the goal", battle.SignAt(goalAt) is { } under && corner.HasPoint(under) && card.Box is { } moved && !moved.HasPoint(under), $"{battle.SignAt(goalAt)} {corner} {card.Box}");
         battle.LookAt(new Vector2(60, 380));
         await Frames(4);
         bool away = !goals.Marked;
@@ -80,7 +91,7 @@ public partial class SelfTest
         Check("a click on the goal shows its mark", away && goals.Marked);
 
         battle.Pilot = new MissionPilot(battle.Match).Think;
-        battle.SkipTo(3000);
+        battle.SkipTo(2400);
         await Until(() => goals.Said.StartsWith("Hold"), 60);
         Check("the next goal says how long", goals.Said.StartsWith("Hold the Mount until high water: 1:2") || goals.Said.StartsWith("Hold the Mount until high water: 1:1"), goals.Said);
 
@@ -115,17 +126,17 @@ public partial class SelfTest
         // ---- Won ----
 
         battle.Pilot = new MissionPilot(battle.Match).Think;
-        battle.SkipTo(9000);
-        await Until(() => goals.Said.StartsWith("Hold until the sea"), 60);
+        battle.SkipTo(5000);
+        await Until(() => goals.Said.StartsWith("Destroy"), 60);
         await Frames(6);
         Shoot("missions-nine");
-        Check("then the surprise: hold it once more, and the rival is your partner", goals.Said.StartsWith("Hold until the sea leaves") && battle.Match.Mission!.Done[1], goals.Said);
-        for (int minute = 10; minute < 45 && battle.Match.Winner < 0; minute++) { battle.SkipTo(minute * 1200); await Frames(1); }
+        Check("then the surprise: the Mount wakes, and the rival is your partner", goals.Said.StartsWith("Destroy the mast") && battle.Match.Mission!.Done[1], goals.Said);
+        for (int minute = 5; minute < 45 && battle.Match.Winner < 0; minute++) { battle.SkipTo(minute * 1200); await Frames(1); }
         await Until(() => Has("Onward"), 900);
         await Frames(60);
         Shoot("missions-won");
         Check("it is won, and the next mission is one press away", battle.Match.Winner == 0 && Has("Onward") && Fits() && Inside());
-        Check("it is written down with its level", Campaign.Won(MissionPlan.Find("nine1")!) is { Level: BotLevel.Easy, Seconds: > 600 }, $"{Campaign.Won(MissionPlan.Find("nine1")!)}");
+        Check("it is written down with its level", Campaign.Won(MissionPlan.Find("nine1")!) is { Level: BotLevel.Easy, Seconds: > 270 }, $"{Campaign.Won(MissionPlan.Find("nine1")!)}");
         await Until(() => Replays.Shelf.List().Length > 0, 300);
         Check("the replay has the name of the mission", Replays.Shelf.List()[0].Head?.Mission == "The Mount", $"{Replays.Shelf.List().FirstOrDefault()?.Head?.Mission}");
         await Hit("Onward");

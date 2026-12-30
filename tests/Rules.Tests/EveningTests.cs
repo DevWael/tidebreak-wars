@@ -97,6 +97,24 @@ public class EveningTests
     }
 
     [Fact]
+    public void Nobody_sits_against_the_commander_of_his_own_country()
+    {
+        using var room = new Room(2);
+        Table table = room.Host.Table!;
+        const int free = 5;
+        room.Host.SetChair(free, new Chair(ChairKind.Computer, table.Chairs[free].Team, "france"));
+        room.Wait(500);
+        Assert.Equal("france", room.Host.Table!.Chairs[free].Country);
+        room.All[1].Wish(room.All[1].Table!.Chairs[1] with { Country = "france" });
+        room.Wait(500);
+        Assert.Equal(("france", Table.Any), (room.Host.Table!.Chairs[1].Country, room.Host.Table.Chairs[free].Country)); // the computer gives way
+        room.Host.SetChair(free, room.Host.Table.Chairs[free] with { Country = "france" });
+        room.Wait(500);
+        Assert.Equal(Table.Any, room.Host.Table!.Chairs[free].Country);
+        for (ulong seed = 1; seed < 40; seed++) Assert.NotEqual("france", room.Host.Table.Deal(seed, out int[] players).Players[players[free]].Country);
+    }
+
+    [Fact]
     public void Who_wants_a_break_is_waited_for()
     {
         using var room = new Room(2);

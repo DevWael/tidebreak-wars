@@ -24,7 +24,7 @@ internal static class Missions
     }
 
     // The match looks for its plan by the id, so this one gets an id of its own.
-    private static MissionPlan Trial(string file)
+    internal static MissionPlan Trial(string file)
     {
         string text = File.ReadAllText(file);
         MissionPlan plan = text.Contains("\"friend\":") ? MissionPlan.ReadTwo(text) : MissionPlan.Read(text);
