@@ -220,6 +220,7 @@ public sealed partial class Demo : Control
         private void Smooth()
         {
             Ground();
+            Look.Turn(this);
             bool on = Video.Has(Setting.KeepSmooth);
             float low = Size.Y * 0.66f, high = Size.Y * 0.24f;
             DrawRect(new Rect2(30, high, Size.X - 60, 1), new Color(Kit.Ally, 0.6f));
@@ -232,12 +233,14 @@ public sealed partial class Demo : Control
             }
             DrawPolyline(line, on ? Kit.Ally : Kit.Enemy, 4, true);
             Look.Plain(this, new Vector2(Size.X * 0.36f, low + 34), T("A large battle begins"), Kit.Small, Kit.Quiet, HorizontalAlignment.Center);
+            Look.Straight(this);
         }
 
         /// <summary>How loud each channel is now, after the slider for everything.</summary>
         private void Loudness()
         {
             Ground();
+            Look.Turn(this);
             int chosen = demo._what.Length > 5 ? demo._what[5] - '0' : -1;
             string[] icons = ["speaker", "note", "attack", "person", "wave", "flag"], names = [T("All", "sound"), T("Music"), T("Battle"), T("Voices"), T("Sea"), T("Enemy")];
             float each = (Size.X - 60) / names.Length, foot = Size.Y - 92, tall = foot - 36;
@@ -257,6 +260,7 @@ public sealed partial class Demo : Control
                 Look.Icon(this, icons[n], new Vector2(x, foot + 26), 30, on ? Kit.Rest : Kit.Quiet);
                 Look.Plain(this, new Vector2(x, foot + 64), names[n], letters, on ? Kit.Rest : Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
             }
+            Look.Straight(this);
         }
 
         // The keys of a keyboard, row by row: where a row starts, and each key with its width when it is not 1.
@@ -269,6 +273,11 @@ public sealed partial class Demo : Control
             (0, [(Key.Shift, 2.25f, N("Shift")), (Key.Z, 1, "Z"), (Key.X, 1, "X"), (Key.C, 1, "C"), (Key.V, 1, "V"), (Key.B, 1, "B"), (Key.N, 1, "N"), (Key.M, 1, "M"), (Key.Comma, 1, ","), (Key.Period, 1, "."), (Key.Slash, 1, "/"), (Key.Up, 1, N("Up")), (Key.End, 1.75f, N("End"))]),
             (0, [(Key.Ctrl, 1.75f, N("Ctrl")), (Key.Alt, 1.5f, N("Alt")), (Key.Space, 7, N("Space")), (Key.None, 1, ""), (Key.Left, 1, N("Left")), (Key.Down, 1, N("Down")), (Key.Right, 1.75f, N("Right"))]),
         ];
+
+        // What stands beside the Latin letters on a keyboard from Cairo.
+        private static readonly Dictionary<Key, string> Cairo = "QضWصEثRقTفYغUعIهOخPح[ج]دAشSسDيFبGلHاJتKنLم;ك'طZئXءCؤVرBلاNىMة,و.ز/ظ`ذ"
+            .Aggregate(new List<string>(), (all, c) => { if (Language.IsRight(c)) all[^1] += c; else all.Add($"{c}"); return all; })
+            .ToDictionary(pair => pair[0] switch { '[' => Key.Bracketleft, ']' => Key.Bracketright, ';' => Key.Semicolon, '\'' => Key.Apostrophe, ',' => Key.Comma, '.' => Key.Period, '/' => Key.Slash, '`' => Key.Quoteleft, char letter => Key.A + (letter - 'A') }, pair => pair[1..]);
 
         /// <summary>A keyboard. Blue is what the keys on this page use, light what the line under the mouse uses.</summary>
         private void Board()
@@ -301,6 +310,7 @@ public sealed partial class Demo : Control
                     int size = unit < 40 ? 14 : name.Length > 3 && wide < 1.5f ? 14 : Kit.Small;
                     if (says == "Option") (says, size) = Look.Fit(box.Size.X - 6, size, says, "Opt"); // no text
                     Look.Plain(this, box.GetCenter() + new Vector2(0, size * 0.38f), says, size, lit ? Kit.Ground : blue ? Kit.Rest : Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
+                    if (Language.Now.Id == "ar" && Cairo.TryGetValue(key, out string? own)) Look.Plain(this, box.End - new Vector2(6, 7), own, 15, lit ? Kit.Ground : new Color(Kit.Quiet, 0.8f), HorizontalAlignment.Right, Look.Letters); // no text
                 }
             }
 

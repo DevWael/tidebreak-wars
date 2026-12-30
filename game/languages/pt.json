@@ -3545,7 +3545,7 @@
   "Restart mission": "Reiniciar missão",
   "Next mission": "Próxima missão",
   "Try again": "Tentar de novo",
-  "About {0} minutes": "uns {0} minutos",
+  "About {0} minutes": {"one": "cerca de {0} minuto", "other": "uns {0} minutos"},
   "All your units are lost.": "Você perdeu todas as unidades.",
   "Your base is lost.": "Você perdeu a base.",
   "Station Nine": "Estação Nove",

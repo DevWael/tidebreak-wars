@@ -3466,7 +3466,7 @@
   "Restart mission": "重新开始任务",
   "Next mission": "下一个任务",
   "Try again": "再试一次",
-  "About {0} minutes": "约{0}分钟",
+  "About {0} minutes": {"other": "约{0}分钟"},
   "All your units are lost.": "你的部队全军覆没。",
   "Your base is lost.": "你的基地失守了。",
   "Station Nine": "九号站",
