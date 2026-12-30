@@ -17,7 +17,7 @@ internal static class Armies
     }
 
     /// <summary>The countries of a match. One against one, all 25 pairs come in turn, each from both sides: 50 matches in a row are fair. In teams the dice decide.</summary>
-    private static string[] Draw(ulong seed, int[] sizes)
+    internal static string[] Draw(ulong seed, int[] sizes)
     {
         var names = new List<string>();
         ulong turn = seed / 2;
@@ -124,6 +124,8 @@ internal static class Armies
             string[] names = Draw(seed, sizes);
             MatchSetup setup = Usual.Of(MatchSetup.Teams(seed, map, teams, level));
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = names[n], Bonus = all.First(c => c.Id == names[n]).Bonus })] };
+            // with=NUMBER: everybody has these thoughts. docs/clever.md.
+            if (Said("with") is { } has) Builder.ThinksOf = (_, _) => (Thought)int.Parse(has);
             var match = new Match(setup, types: types);
             if (unlifted) match.World.Unlifted = ~0;
             World world = match.World;
