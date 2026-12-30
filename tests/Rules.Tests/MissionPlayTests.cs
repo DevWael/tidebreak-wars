@@ -81,7 +81,7 @@ internal static class MissionPlays
             int minutes = tick / (60 * Tide.TicksPerSecond);
             Assert.True(winner == 0, $"{plan.Title} on {level}: {winner} after {minutes} minutes");
             Assert.All(plan.Goals.Select((g, n) => (g, n)).Where(g => plan.Events.Any(e => e.Do.Any(d => d.Done == g.g.Id))), g => Assert.True(done[g.n], g.g.Text));
-            Assert.InRange(minutes, id.StartsWith("xii") || id == "nine1" ? 10 : id is "xi1" or "xi4" ? 11 : 12, 38); // The Mount ends with the high water after eleven. The Toll on Easy and Relieved on Admiral take up to 36 with other dice, one time in four. Two of Station Twelve race against the sea; in two of Station Eleven the last way was in single file and took half a minute longer, see World.Lanes.cs
+            Assert.InRange(minutes, id switch { "nine1" => 5, "ten1" => 7, "nine4" => 9, "xi1" or "xi4" => 11, _ => id.StartsWith("xii") ? 10 : 12 }, 38); // Who waits less is through earlier: docs/mission-pace.md. The Toll on Easy and Relieved on Admiral take up to 36 with other dice, one time in four
         }
     }
 

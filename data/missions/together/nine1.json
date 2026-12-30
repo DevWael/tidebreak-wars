@@ -1,4 +1,6 @@
 {
+  "minutes": 15,
+  "sea": "Slow",
   "of": "nine1", "id": "nine1two", "friend": 1,
   "lasts": [15, 15, 16, 17],
   "seaFrom": 0, "look": null,
@@ -26,6 +28,8 @@
     {"type": "conscripts", "player": 2, "count": [1, 2, 2, 2], "at": "east", "tag": "counter"}
   ],
   "goals": [
+    {"id": "now", "text": "Take the Mount now", "at": "square", "seconds": [90, 45, 45, 45]},
+    {"id": "stay", "text": "Hold until the sea leaves", "at": "square", "until": "Falling"},
     {"id": "block", "text": "Block the road", "at": "road-block"},
     {"id": "off", "text": "Get off the road", "at": "yard"},
     {"id": "boats-out", "text": "Stop the boats", "at": "narrows", "carry": "fleet"},
@@ -33,8 +37,14 @@
     {"id": "mast", "text": "Show Loretta the mast", "at": "mast-itself", "until": "Flood"},
     {"id": "shell", "text": "Shell the mast", "at": "fleet-post", "carry": "fleet"}
   ],
-  "without": ["fleet"],
+  "without": ["fleet", "more-ships"],
   "events": [
+    {"id": "great", "when": [{"after": "taken", "seconds": 165}, {"not": "rises"}], "do": [
+      {"send": {"type": "bulwark", "player": 2, "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
+      {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 1, 0], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
+      {"say": "egypt", "text": "Enough politeness. Here come my good tanks.", "mood": "cheerful threat"}]},
+    {"id": "rises", "when": [{"tide": "Rising"}, {"after": "counter1"}], "wait": 40, "do": [{"say": "egypt", "text": "Wet feet? My boats like wet feet.", "mood": "teasing, sure of himself"}]},
+    {"id": "missed", "when": [{"after": "extra", "seconds": [90, 45, 45, 45]}, {"not": "year"}], "do": [{"end": "lost", "text": "High water came, and the Mount was not yours."}]},
     {"id": "start", "do": [{"goal": "take", "for": 0}, {"goal": "block", "for": 1}]},
     {"id": "parked", "when": [{"near": "road-block", "who": "second", "least": 1}], "wait": 4, "do": [{"say": "egypt", "for": 1, "text": "Loretta! You are parking on my road.", "mood": "outraged, delighted to see her"}]},
     {"id": "help", "when": [{"after": "start", "seconds": 60}, {"alive": "first", "most": 11}, {"not": "year"}], "wait": 5, "every": 35, "times": 9, "do": [

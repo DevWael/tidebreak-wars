@@ -80,7 +80,7 @@ public partial class SelfTest
         Check("a click on the goal shows its mark", away && goals.Marked);
 
         battle.Pilot = new MissionPilot(battle.Match).Think;
-        battle.SkipTo(3000);
+        battle.SkipTo(2400);
         await Until(() => goals.Said.StartsWith("Hold"), 60);
         Check("the next goal says how long", goals.Said.StartsWith("Hold the Mount until high water: 1:2") || goals.Said.StartsWith("Hold the Mount until high water: 1:1"), goals.Said);
 
@@ -115,17 +115,17 @@ public partial class SelfTest
         // ---- Won ----
 
         battle.Pilot = new MissionPilot(battle.Match).Think;
-        battle.SkipTo(9000);
-        await Until(() => goals.Said.StartsWith("Hold until the sea"), 60);
+        battle.SkipTo(5000);
+        await Until(() => goals.Said.StartsWith("Destroy"), 60);
         await Frames(6);
         Shoot("missions-nine");
-        Check("then the surprise: hold it once more, and the rival is your partner", goals.Said.StartsWith("Hold until the sea leaves") && battle.Match.Mission!.Done[1], goals.Said);
-        for (int minute = 10; minute < 45 && battle.Match.Winner < 0; minute++) { battle.SkipTo(minute * 1200); await Frames(1); }
+        Check("then the surprise: the Mount wakes, and the rival is your partner", goals.Said.StartsWith("Destroy the mast") && battle.Match.Mission!.Done[1], goals.Said);
+        for (int minute = 5; minute < 45 && battle.Match.Winner < 0; minute++) { battle.SkipTo(minute * 1200); await Frames(1); }
         await Until(() => Has("Onward"), 900);
         await Frames(60);
         Shoot("missions-won");
         Check("it is won, and the next mission is one press away", battle.Match.Winner == 0 && Has("Onward") && Fits() && Inside());
-        Check("it is written down with its level", Campaign.Won(MissionPlan.Find("nine1")!) is { Level: BotLevel.Easy, Seconds: > 600 }, $"{Campaign.Won(MissionPlan.Find("nine1")!)}");
+        Check("it is written down with its level", Campaign.Won(MissionPlan.Find("nine1")!) is { Level: BotLevel.Easy, Seconds: > 270 }, $"{Campaign.Won(MissionPlan.Find("nine1")!)}");
         await Until(() => Replays.Shelf.List().Length > 0, 300);
         Check("the replay has the name of the mission", Replays.Shelf.List()[0].Head?.Mission == "The Mount", $"{Replays.Shelf.List().FirstOrDefault()?.Head?.Mission}");
         await Hit("Onward");
