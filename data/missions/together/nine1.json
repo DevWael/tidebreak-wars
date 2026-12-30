@@ -37,7 +37,7 @@
     {"id": "mast", "text": "Show Loretta the mast", "at": "mast-itself", "until": "Flood"},
     {"id": "shell", "text": "Shell the mast", "at": "fleet-post", "carry": "fleet"}
   ],
-  "without": ["fleet", "more-ships"],
+  "without": ["fleet", "more-ships", "ships"],
   "events": [
     {"id": "great", "when": [{"after": "taken", "seconds": 165}, {"not": "rises"}], "do": [
       {"send": {"type": "bulwark", "player": 2, "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
