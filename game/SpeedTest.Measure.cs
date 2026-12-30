@@ -124,7 +124,8 @@ public partial class SpeedTest
         Report($"  Processor, ms for a picture on average (most): {string.Join(", ", _chores.Select(c => $"{c.Name} {c.Average:F2} ({c.Most:F1})"))}"); // no text
         Report($"  The rules, beside it: {ticks} ticks, {tick:F2} ms on average, most {longestTick:F1}"); // no text
         Report($"  Clean-ups of C#: {small - middle} small, {middle - large} middle, {large} large, {all.Sum(p => p.Pause):F1} ms in all, most {all.Max(p => p.Pause):F1} · {asked / 1024.0 / _count:F0} KB asked for by a picture{(alone ? "" : ", with the check of the rules that ran beside")}"); // no text
-        Report($"  Each of them: {_stops.Told} · C# cleans up after {(CleanUps.Piece > 0 ? $"{CleanUps.Piece:F0} MB" : "as much as it likes")}"); // no text
+        Report($"  Each of them: {_stops.Told}"); // no text
+        Report($"  How it was started: {CleanUps.Started}"); // no text
         Report($"  Translated in the way of a picture: {System.Runtime.JitInfo.GetCompiledMethodCount(true) - _pieces} pieces of the program, {(System.Runtime.JitInfo.GetCompilationTime(true) - _translated).TotalMilliseconds:F0} ms in all; {(Rehearsal.Done.Methods > 0 ? $"{Rehearsal.Done.Methods} before in {Rehearsal.Done.Seconds:F0} s" : "the menu had no time for it")}"); // no text
         return r;
     }
