@@ -95,6 +95,8 @@ public static partial class MatchChoice
     public static void SetWeapons(MassWeapons weapons) { Weapons = weapons; Save(); }
     /// <summary>All rules as they are for a new player.</summary>
     public static void SetUsualRules() { (Sea, Weather, Day, MapKnown, UnlimitedMoney, Weapons, Boons, Giants, Wild, Places) = (UsualSea, WeatherChoice.Sometimes, DayChoice.Day, false, false, MassWeapons.All, true, true, true, true); Save(); }
+    /// <summary>Whether nobody has changed a rule or chosen a start place. The countries, the coast and the level are no rules, and how fast the sea moves is a matter of taste.</summary>
+    public static bool IsUsual => Sea <= SeaSpeed.VerySlow && (Weather, Day, MapKnown, UnlimitedMoney, Weapons, Boons, Giants, Wild, Places, Harbour, _start) == (WeatherChoice.Sometimes, DayChoice.Day, false, false, MassWeapons.All, true, true, true, true, false, null) && Seats.All(s => s.Level == null || s.Start == null);
     public static void SetBoons(bool on) { Boons = on; Save(); }
     public static void SetGiants(bool on) { Giants = on; Save(); }
     public static void SetWild(bool on) { Wild = on; Save(); }

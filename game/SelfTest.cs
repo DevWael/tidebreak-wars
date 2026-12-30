@@ -192,6 +192,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=patrol")) { await CheckPatrol(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=life")) { await CheckLife(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=walls")) { await CheckWalls(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=spies")) { await CheckSpies(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=night")) { await CheckNight(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=weather")) { await CheckWeather(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=wild")) { await CheckWild(); CheckErrors(); return; }
@@ -209,6 +210,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=shared")) { await CheckShared(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=survival")) { await CheckSurvival(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=conquest")) { await CheckConquest(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=last-battle")) { await CheckLastBattle(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=missions")) { await CheckMissions(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=eleven")) { await CheckEleven(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=twelve")) { await CheckTwelve(); CheckErrors(); return; }

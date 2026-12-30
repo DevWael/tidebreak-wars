@@ -17,7 +17,7 @@ public partial class Battle
     public bool PlaceOnLegs { get; private set; }
     public int PlaceCell { get; private set; } = -1;
     private int _comes = -1; // pressed a moment before it is ready: it is taken up as soon as it is
-    private const int AsGoodAsReady = 2 * Tide.TicksPerSecond;
+    private const int AsGoodAsReady = 4 * Tide.TicksPerSecond;
     private int _takesUp = -1; // the building that is ready, while the key of its page is down
     /// <summary>What the rules say about the place under the mouse, and what the ground is there.</summary>
     public Site PlaceState { get; private set; } = Site.Unseen;
@@ -48,8 +48,10 @@ public partial class Battle
         if (Base == null || _demo) return;
         if (Match.World.Types[type].Upgrade != null && (Base.Has(type) || Waiting(type) > 0 || Base.Jobs.Any(j => j.Type == type))) return; // once is enough
         if (Base.Jobs.Any(j => j.Type == type && j.State == JobState.Ready)) { StartPlacing(type); return; }
-        // Whoever presses in the last two seconds wants to place it, not one more. A second press does order one more.
-        if (_comes != type && Match.World.Types[type].IsBuilding && Base.Jobs.Any(j => j.Type == type && j.State == JobState.Working && j.TicksLeft is >= 0 and <= AsGoodAsReady))
+        // Whoever presses while the last quarter of it is built, at least four seconds, wants to place it, not one more, also when the money has just run out. Its card
+        // is lit from then on, and however often he presses until it is ready, nothing is ordered: he only did not see that he was heard (docs/second-stranger.md).
+        if (_comes == type && count == 1) return;
+        if (count == 1 && Match.World.Types[type].IsBuilding && Base.Jobs.Any(j => j.Type == type && (j.State is (JobState.Working or JobState.NoMoney) && j.Share >= 0.75f || j.State == JobState.Working && j.TicksLeft is >= 0 and <= AsGoodAsReady)))
         {
             _comes = type;
             _sounds.Play("click");
@@ -60,6 +62,16 @@ public partial class Battle
         Count();
         _sounds.Play("order");
     }
+
+    /// <summary>The nearest vent of the player without a building on it: only there an extractor can stand.</summary>
+    public Vector3? FreeVent()
+    {
+        Vector3[] free = [.. Enumerable.Range(0, Now.Owner.Length).Where(v => Now.Owner[v] == Player).Select(VentPlace).Where(p => !Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Kind[i] == Mover.Fixed && (Now.Place[i] - p).Length() < 12))];
+        return free.Length == 0 ? null : free.MinBy(p => p.DistanceSquaredTo(HomePlace));
+    }
+
+    /// <summary>The building that is taken up as soon as it is ready, or -1.</summary>
+    public int Comes => _comes;
 
     /// <summary>What was pressed a moment too early is taken up now.</summary>
     private void TakeUpWhatComes()
@@ -94,6 +106,7 @@ public partial class Battle
     public void CancelJob(int type, int count = 1)
     {
         if (Base == null) return;
+        if (_comes == type) _comes = -1;
         int taken = 0; // orders that have not even left yet
         for (; taken < count && _orders.FindLastIndex(o => o.Kind == OrderKind.Build && o.Type == type) is >= 0 and var waits; taken++) _orders.RemoveAt(waits);
         int[] makers = [.. Base.Jobs.Where(j => j.Type == type && j.Maker >= 0).Reverse().Take(count - taken).Select(j => j.Maker)];

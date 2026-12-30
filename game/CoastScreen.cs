@@ -81,24 +81,34 @@ public sealed partial class CoastScreen(War? war) : Control
         _threat?.QueueFree();
         _threat = null;
         if (_war.Threat is { } threat) _threat = _view.Point(threat.From, threat.To, Sides.Colour(_war.Posts[threat.From].Owner));
-        Choose(_war.Fight?.Region);
+        if (_war.IsLast) { RestAtLast(); return; }
+        // The first evening: where to begin is open already. A press on the map leads elsewhere.
+        bool offers = _war.Fight == null && _war.Round == 1 && _friends == null;
+        Choose(offers ? Best() : _war.Fight?.Region);
+        _offered = offers;
     }
+
+    private bool _offered; // nobody has pressed for it, so Escape leaves the map
+
+    /// <summary>Where a win brings the most.</summary>
+    private int Best() => Coast.Regions.Select(r => r.Number).Where(r => _war.FightFor(r) != null).OrderByDescending(r => _war.Gains(r).Length).ThenBy(r => _war.EnemyAids(_war.FightFor(r)!).Length).First();
 
     internal void Choose(int? region)
     {
         if (IsFreshTogether) return; // first the host says how the war begins
         if (_war.Fight is { } fight) region = fight.Region; // until it is over nothing else can be done
+        _offered = false;
         int? before = _chosen;
         _chosen = region;
         _attack?.QueueFree();
         _attack = null;
         Fight? next = region is { } r ? _war.Fight ?? _war.FightFor(r) : null;
-        if (next is { Attack: true }) _attack = _view.Point(next.From, next.Region, Sides.Colour(War.Player));
+        if (next is { Attack: true } && !_war.IsLast) _attack = _view.Point(next.From, next.Region, Sides.Colour(War.Player));
         LightUp();
         PointAt(region);
-        _view.Dim(next != null);
-        _view.Look(region, next != null ? (Language.Rtl ? -0.24f : 0.24f) : 0, near: next != null ? 0.60f : 0.86f);
-        if (region is { } shown) ShowRegion(shown, next); else { Clear(); if (before is { } last) _signs.Hold(last); }
+        _view.Dim(next != null && !_war.IsLast); // there all of the coast counts
+        _view.Look(region, next != null ? (Language.Rtl ? -0.24f : 0.24f) : 0, near: _war.IsLast ? 0.95f : next != null ? 0.60f : 0.86f);
+        if (_war.IsLast && next != null) ShowLast(next); else if (region is { } shown) ShowRegion(shown, next); else { Clear(); if (before is { } last) _signs.Hold(last); }
     }
 
     private void LightUp()
@@ -108,7 +118,7 @@ public sealed partial class CoastScreen(War? war) : Control
         {
             int n = region.Number;
             bool open = _news == null && !IsNew && !_war.Over && _war.FightFor(n) != null;
-            _view.Light(n, n == _chosen ? 2 : along.Contains(n) ? 1.5f : _chosen != null && _war.FightFor(_chosen.Value) != null ? 0 : n == _under && open ? 2 : open ? 0.8f : n == _under ? 0.3f : 0);
+            _view.Light(n, n == _chosen ? 2 : along.Contains(n) ? 1.5f : _war.IsLast ? 0.45f : _chosen != null && _war.FightFor(_chosen.Value) != null ? 0 : n == _under && open ? 2 : open ? 0.8f : n == _under ? 0.3f : 0);
         }
     }
 
@@ -121,7 +131,7 @@ public sealed partial class CoastScreen(War? war) : Control
             if (_war.Over || _war.Fight != null) return;
             int region = button.ButtonIndex == MouseButton.Left ? _signs.Under(button.Position) is >= 0 and var sign ? sign : _view.RegionUnder(button.Position) : -1;
             if (region >= 0) Main.Click();
-            Choose(region < 0 || region == _chosen ? null : region);
+            if (!_war.IsLast) Choose(region < 0 || region == _chosen ? null : region); // there it is about all
             AcceptEvent();
         }
         else if (input is InputEventMouseMotion motion && _news == null && !_war.Over)
@@ -141,7 +151,7 @@ public sealed partial class CoastScreen(War? war) : Control
         {
             if (_question != null) CloseQuestion();
             else if (_news != null) Hurry();
-            else if (_chosen != null && _war.Fight == null) Choose(null);
+            else if (_chosen != null && _war.Fight == null && !_war.IsLast && !_offered) Choose(null);
             else Closed?.Invoke();
         }
         else if (key.PhysicalKeycode is Key.Enter or Key.KpEnter or Key.Space)
@@ -238,8 +248,9 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
     /// <summary>The region whose sign is at a place, or -1.</summary>
     public int Under(Vector2 point)
     {
-        for (int n = 0; n < _at.Length; n++) if (point.DistanceTo(_at[n]) < 30) return n;
-        return -1;
+        int near = Enumerable.Range(0, _at.Length).MinBy(n => point.DistanceSquaredTo(_at[n]));
+        if (point.DistanceTo(_at[near]) < 44) return near;
+        return Array.FindIndex(Names, name => name.HasPoint(point)); // its name belongs to it
     }
 
     public override void _Draw()
@@ -261,6 +272,13 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
             DrawCircle(at, size + 1.5f, new Color(ring == new Color("0a141b") ? colour.Lightened(0.45f) : ring, strong), true, -1, true);
             DrawCircle(at, size - 1.5f, new Color(colour.Darkened(0.42f), strong), true, -1, true);
             Look.Icon(this, IconOf(region.Aid), at, size * 1.22f, new Color(1, 1, 1, strong));
+            // What a win there brings, all that falls along with it: the best one is seen at once.
+            if (open && !War.IsLast && War.Gains(n).Length is > 1 and var gains)
+            {
+                (string more, var beside) = ($"+{gains}", at + new Vector2(size + 8, 11)); // no text
+                DrawStringOutline(Look.Title, beside, more, HorizontalAlignment.Left, -1, 34, 12, new Color(0.01f, 0.03f, 0.045f, 0.95f * strong));
+                DrawString(Look.Title, beside, more, HorizontalAlignment.Left, -1, 34, new Color(Menu.Gold, strong));
+            }
             // The last region of an enemy has a star.
             if (War.IsCapital(n)) Look.Relief(this, "best", at + new Vector2(size * 0.86f, -size * 0.86f), 21, Menu.Gold); // no text
             string name = Shown(region.Name);

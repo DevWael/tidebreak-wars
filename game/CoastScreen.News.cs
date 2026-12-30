@@ -63,8 +63,9 @@ public sealed partial class CoastScreen
                     Add(0.45, () => { _view.Look(null, 0); foreach (Region r in Coast.Regions) if (_view.OwnerOf(r.Number) == _war.Posts[r.Number].Owner) _view.SetArmy(r.Number, Math.Max(_view.ArmyOf(r.Number), _war.Posts[r.Number].Army)); });
                     break;
                 case MoveKind.Fell:
-                    Add(2.6, () => { _view.Look(region, 0, near: 0.8f); Herald(move.Other); });
+                    Add(_war.Over ? 3.2 : 2.6, () => { _view.Look(region, 0, near: 0.8f); Herald(move.Other); });
                     break;
+                case MoveKind.Stand: PlayStand(); break;
                 case MoveKind.Threat:
                     Add(1.0, () => { _view.Look(region, 0, near: 0.86f); _threat = _view.Point(move.From, region, Sides.Colour(power)); _arrows.Add((_threat, _time, double.MaxValue)); Sound("alarm", -9); }); // no text
                     break;
@@ -137,26 +138,34 @@ public sealed partial class CoastScreen
 
     internal void Herald(int power)
     {
-        _herald?.QueueFree();
         Nation nation = Nation.Find(_war.Powers[power].Country)!;
-        var centre = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
-        centre.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
-        centre.OffsetTop = 112;
-        _panels.AddChild(_herald = centre);
-        HBoxContainer row = Menu.Row(Menu.Panel(centre, sides: 30, above: 16), 20);
+        HBoxContainer row = Menu.Row(AddHerald(_war.Over ? 2.6 : 2.0), 20);
         row.AddChild(new CommanderFace(nation) { Look = new(FaceMood.Beaten, 1), CustomMinimumSize = new Vector2(92, 104) });
         VBoxContainer words = Menu.Column(row, 0);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(words, T(Commander.Of(nation.Id)!.Name), 40, Sides.Ink(Sides.Colour(power)));
         Menu.Heading(words, T("Out of the war"), 26, Menu.Gold);
+        if (_war.Over) Menu.Words(words, T(Words.Of(nation.Id, Memory.Fallen)), 24, Menu.Ink, wrap: 560);
         Sound("drums0", -3); // no text
+    }
+
+    /// <summary>A plate at the top of the map that comes and goes.</summary>
+    private VBoxContainer AddHerald(double stays)
+    {
+        _herald?.QueueFree();
+        var centre = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
+        centre.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+        centre.OffsetTop = 112;
+        _panels.AddChild(_herald = centre);
+        VBoxContainer body = Menu.Panel(centre, sides: 30, above: 16);
         Control shown = centre;
         shown.Modulate = Colors.Transparent;
         Tween tween = shown.CreateTween();
         tween.TweenProperty(shown, "modulate", Colors.White, 0.25); // no text
-        tween.TweenInterval(2.0);
+        tween.TweenInterval(stays);
         tween.TweenProperty(shown, "modulate", Colors.Transparent, 0.3); // no text
         tween.TweenCallback(Callable.From(() => { if (_herald == shown) _herald = null; shown.QueueFree(); }));
+        return body;
     }
 
     // ---- The end ----
@@ -193,6 +202,7 @@ public sealed partial class CoastScreen
         Menu.Heading(body, _friends != null ? T("The coast is ours") : T("The coast is yours"), 44, Menu.Gold);
         Menu.Words(body, Menu.Facts(P(_war.Wins + _war.Losses, $"{_war.Wins + _war.Losses} battle", $"{_war.Wins + _war.Losses} battles"), T($"{_war.Wins} won, {_war.Losses} lost")), 22, font: Look.Strong);
         Menu.Line(body);
+        int rounds = _war.Powers.Skip(1).Select(p => p.Fell).Distinct().Count(); // when all fell in the last battle it says nothing
         foreach (int power in Enumerable.Range(1, _war.Powers.Length - 1).OrderBy(p => _war.Powers[p].Fell))
         {
             Force force = _war.Powers[power];
@@ -202,8 +212,8 @@ public sealed partial class CoastScreen
             VBoxContainer words = Menu.Column(line, 0, true);
             words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             Menu.Words(words, T(Commander.Of(nation.Id)!.Name), 23, Sides.Ink(Sides.Colour(power)), Look.Strong);
-            Menu.Words(words, (force.FellTo == War.Player ? _friends != null ? T("Beaten by us") : T("Beaten by you") : T($"Beaten by {Commander.Of(_war.Powers[force.FellTo].Country)!.Name}")), 21, Menu.Quiet);
-            Menu.Heading(line, T($"Round {force.Fell}").Caps(), 21, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            Menu.Words(words, (force.FellTo == War.Player ? T(Words.Of(nation.Id, Memory.Fallen)) : T($"Beaten by {Commander.Of(_war.Powers[force.FellTo].Country)!.Name}")), 21, Menu.Quiet, wrap: rounds > 1 ? 300 : 380);
+            if (rounds > 1) Menu.Heading(line, T($"Round {force.Fell}").Caps(), 21, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkCenter;
         }
         if (_friends != null) { EndTogether(body); return; }
         Golden("New", T("New war"), () => { Conquests.Set(null); Changed?.Invoke(); }); // no text

@@ -1706,7 +1706,6 @@
   "waits {0} for the sea": "чекає на море: {0}",
   "{0} in {1}": "{0} за {1}",
   "no way back before the sea turns": "не встигне назад до зміни води",
-  "the sea is there first": "море буде там раніше",
   "crosses closed water": "шлях перетинає закриту воду",
   "Contested": "Іде бій",
   "You are taking it": "Ви захоплюєте",
@@ -2158,7 +2157,8 @@
   "Press {0}, then {1} on the glowing vent.": "Натисніть {0}, тоді {1} на гейзері, що світиться.",
   "Flies home to load": "Летить по боєзапас",
   "The bomber was shot down": "Бомбардувальник збито",
-  "The missile was shot down": "Ракету збито"
+  "The missile was shot down": "Ракету збито",
+  "waits for the sea": "зачекає на море"
  },
  "battle: building and money": {
   "Needs {0}": "Треба: {0}",
@@ -2668,7 +2668,6 @@
   "Click flat ground near your buildings.": "Клацніть рівне місце біля своїх будівель.",
   "Ready. Place it near your buildings.": "Готово. Поставте біля своїх будівель.",
   "Not enough money. Sell something, or collect wrecks.": "Бракує грошей. Продайте щось або зберіть уламки.",
-  "Work stopped by the sea or a hacker.": "Роботу спинило море або хакер.",
   "A new one is being built.": "Нова вже будується.",
   "You cannot build without it.": "Без неї будувати не можна.",
   "You need more money.": "Потрібно більше грошей.",
@@ -4214,7 +4213,6 @@
    "many": "{0} битв",
    "other": "{0} битви"
   },
-  "Beaten by you": "Перемогли ви",
   "Beaten by {0}": "Перемога: {0}",
   "Round {0}": "Раунд {0}",
   "New war": "Нова війна",
@@ -4239,7 +4237,10 @@
   "Beaten by us": "Перемогли ми",
   "Us": "Ми",
   "Your colour": "Ваш колір",
-  "If we win": "Якщо переможемо"
+  "If we win": "Якщо переможемо",
+  "The last battle": "Останній бій",
+  "At your side": "Поруч із вами",
+  "The whole coast": "Увесь берег"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "ЗАВОЮВАННЯ",
@@ -4253,7 +4254,8 @@
   "Mixed#levels": "Різний"
  },
  "game/MatchScreens.cs": {
-  "To the map": "До мапи"
+  "To the map": "До мапи",
+  "Destroy the base of {0}": "Знищте базу: {0}"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "Одну ви в мене забрали. Тіштеся, поки вона ваша.",
@@ -4305,7 +4307,37 @@
   "Two nests gone. Now they all look for you.": "Двох гнізд немає. Тепер вас шукають усі.",
   "They came from every side. You had only one.": "Вони прийшли з усіх боків. У вас був лише один.",
   "The last nest. Every wing is at home.": "Останнє гніздо. Усі крила вдома.",
-  "Nice coast, Commander. I will take it from here.": "Гарний берег, командире. Далі я сама."
+  "Nice coast, Commander. I will take it from here.": "Гарний берег, командире. Далі я сама.",
+  "We all came, Commander. The whole horizon is ours.": "Ми прийшли всі, командире. Увесь обрій наш.",
+  "I looked first. I should have looked twice.": "Я глянула першою. Треба було глянути двічі.",
+  "You beat me fair. I watch your back today.": "Ви перемогли мене чесно. Сьогодні я прикриваю вам спину.",
+  "Tonight every long gun on this coast sings for you.": "Сьогодні всі далекобійні гармати цього берега співають для вас.",
+  "Keep the glove, Commander. It suits you.": "Залиште рукавичку собі, командире. Вона вам личить.",
+  "My guns point the other way today. Enjoy it.": "Сьогодні мої гармати дивляться в інший бік. Насолоджуйтеся.",
+  "One plan, all of us in it. You are the last page.": "Один план, і в ньому ми всі. Ви остання сторінка.",
+  "I close the plan. Yours was better.": "Я закриваю план. Ваш був кращий.",
+  "I have repaired everything. It is yours today.": "Я все полагодив. Сьогодні це ваше.",
+  "Everyone came to tea. We only wait for you.": "Усі прийшли на чай. Чекаємо лише на вас.",
+  "Sit down. This time I pour for the winner.": "Сідайте. Цього разу наливаю переможцеві.",
+  "Old enemy, new tea. I stand beside you.": "Давній ворог, свіжий чай. Я поруч із вами.",
+  "All engines on! Whoever brakes first goes home!": "Усі мотори завести! Хто перший загальмує, той їде додому!",
+  "You passed me! Me! Do that again one day!": "Ви мене обігнали! Мене! Повторіть колись!",
+  "Move over, I drive on your side now!": "Посуньтеся, тепер я їду на вашому боці!",
+  "All winters come at once. Dress warmly.": "Усі зими разом. Вдягайтеся тепліше.",
+  "I sit down now. Good war. Good night.": "Я сяду. Добре воювали. Добраніч.",
+  "You walk, I walk. They can dance.": "Ви йдете, я йду. А вони хай танцюють.",
+  "Every piece is on the board. So is the last move.": "Усі фігури на дошці. І останній хід теж.",
+  "I counted everything. I did not count you.": "Я порахувала все. А вас не врахувала.",
+  "A good player changes sides once. This is my once.": "Добрий гравець міняє бік один раз. Мій раз сьогодні.",
+  "The whole sea came to see you! Do not be shy!": "Усе море прийшло на вас подивитися! Не соромтеся!",
+  "Take the chair on the beach. You earned the view!": "Сідайте на стілець біля води. Цей краєвид ви заслужили!",
+  "My mother says I help you today. So I help you!": "Мама сказала вам сьогодні допомогти. Отже, допомагаю!",
+  "Every light on the water tonight is one of ours.": "Кожен вогник на воді цієї ночі наш.",
+  "The tide took everything. It left you standing.": "Вода забрала все. Вас вона не збила з ніг.",
+  "Tonight my boats are quiet for you.": "Цієї ночі мої катери мовчать заради вас.",
+  "No nest is empty by accident. Look up, all around.": "Гнізда порожні не випадково. Гляньте вгору, довкола.",
+  "The sky is quiet now. Listen. It is yours.": "Небо тепер тихе. Послухайте. Воно ваше.",
+  "My wings know your colour now. They like it.": "Мої крила тепер знають ваш колір. Він їм подобається."
  },
  "data/conquest/coast.json": {
   "White Cape": "Білий мис",
@@ -5104,5 +5136,40 @@
   "GREAT WAVE {0} BEATEN": "ВЕЛИКУ ХВИЛЮ {0} ВІДБИТО",
   "Your best on {0} here is {1}": "Ваш рекорд тут ({0}): {1}",
   "Next: {0}": "Далі: {0}"
+ },
+ "spies": {
+  "rob it: +{0}": "пограбувати: +{0}",
+  "rob it: power out for {0} s": "пограбувати: без енергії {0} с",
+  "rob it: small map frozen for {0} s": "пограбувати: мінікарта замре на {0} с",
+  "rob it: see the base for {0} s": "пограбувати: бачити базу {0} с",
+  "rob it: the next unit is yours": "пограбувати: наступний загін ваш",
+  "rob it: its clock starts again": "пограбувати: відлік почнеться знову",
+  "{0}: yours now": "{0}: тепер ваш загін",
+  "Stolen: {0}": "Вкрадено: {0}",
+  "Their power is out": "Вони без енергії",
+  "Their small map is frozen": "Їхня мінікарта завмерла",
+  "You see their base": "Ви бачите їхню базу",
+  "Their next unit here is yours": "Наступний їхній загін звідси ваш",
+  "Their big weapon starts again": "Їхня суперзброя починає знову",
+  "A spy took {0}": "Шпигун украв {0}",
+  "A spy cut your power": "Шпигун вимкнув вам енергію",
+  "A spy froze your small map": "Шпигун заморозив вашу мінікарту",
+  "A spy sees your base": "Шпигун бачить вашу базу",
+  "A spy gets the next unit here": "Наступний загін звідси піде до шпигуна",
+  "A spy set your big weapon back": "Шпигун скинув вашу суперзброю",
+  "nothing to rob here": "тут нема чого красти",
+  "Masked": "Під маскою",
+  "Spy": "Шпигун",
+  "Understudy": "Дублер",
+  "Rusalka": "Русалка",
+  "A spy. Looks like an enemy soldier and robs enemy buildings. Comes out again after a theft. No weapon.": "Шпигун. Схожий на ворожого солдата й грабує будівлі. Після крадіжки виходить знову. Без зброї.",
+  "Scout drones, turrets, walls": "Дрони-розвідники, турелі, стіни",
+  "Can swim": "Уміє плавати",
+  "A spy. Looks like an enemy soldier and robs one enemy building. No weapon.": "Шпигунка. Схожа на ворожого солдата й грабує одну будівлю. Без зброї.",
+  "Scout drones, turrets, walls, sonar": "Дрони-розвідники, турелі, стіни, сонар",
+  "Swims fast, and nobody sees her in deep water": "Швидко плаває, і на глибині її ніхто не бачить",
+  "A spy in your base": "Шпигун на вашій базі",
+  "Watched! Go away": "Помічено! Тікайте",
+  "Goes to rob": "Іде грабувати"
  }
 }

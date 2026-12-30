@@ -82,6 +82,9 @@ public sealed partial class ArmouryView
         return found[..Math.Min(most, found.Count)];
     }
 
+    // Three doors for a spy: the lights, the small map and the next unit.
+    private static readonly string[] _robbedOfNato = ["fusion-plant", "radar-uplink", "barracks"], _robbedOfSoviet = ["heat-plant", "tech-works", "drill-hall"];
+
     /// <summary>What somebody finds on the range at first: up to three that his weapon is made for, and that do not shoot back.</summary>
     private List<UnitType> Targets(UnitType type)
     {
@@ -89,6 +92,7 @@ public sealed partial class ArmouryView
         bool nato = IsSoviet(type);
         string[] all = ["tanks", "vehicles", "soldiers", "ships", "aircraft", "buildings"];
         UnitType[] those = [.. all.Select(f => types[types.Find(nato ? _faces[f].Nato : _faces[f].Soviet)])];
+        if (type.Robs) return [.. (nato ? _robbedOfNato : _robbedOfSoviet).Select(id => types[types.Find(id)])];
         if (type.Damage == 0 && type.Brood < 0) return type.Hacks > 0 ? [types[types.Find(nato ? "fusion-plant" : "heat-plant")]] : [];
         return [.. those.Where(t => types.Against(type.Index, t.Index) > 0).OrderByDescending(t => types.Against(type.Index, t.Index) * type.Prefers[(int)t.Armour]).Take(3)];
     }
@@ -118,7 +122,7 @@ public sealed partial class ArmouryView
         else
         {
             List<UnitType> targets = Targets(type);
-            for (int n = 0; n < targets.Count; n++) { Need(targets[n]); _tried.Add(new Tried(targets[n], 1, new Vector2(0, (n % 2 == 0 ? 1 : -1) * ((n + 1) / 2) * 24), false)); }
+            for (int n = 0; n < targets.Count; n++) { Need(targets[n]); _tried.Add(new Tried(targets[n], 1, new Vector2(0, (n % 2 == 0 ? 1 : -1) * ((n + 1) / 2) * (type.Robs ? 46 : 24)), false)); }
         }
         foreach (Tried one in _tried) Put(one);
         if (foe == null && type.Damage > 0 && World.Types.Against(type.Index, World.Types.Find("barracks")) > 0) Fence(type);
@@ -203,9 +207,10 @@ public sealed partial class ArmouryView
         if (type.Mover is Mover.Land or Mover.Foot or Mover.Hover && !own && type.IsBuilding == false) z = Math.Min(z, 240);
         // With another way to go down to the sea there is less left along it.
         float down = own ? 0 : z - shore, along = own ? 0 : Math.Max(8, MathF.Sqrt(Math.Max(64, far * far - down * down)));
+        if (_type.Robs && !own) along = Math.Max(along, 42); // a building is wide, and he must not stand in its wall
         return new Vector2(PostX + along, z) + one.Off * (type.Mover == Mover.Ship ? 1 : 1);
 
-        float LaneOf(UnitType who) => who.Dives > 0 ? 350 : who.Mover == Mover.Ship || who.OnWater ? 308 : who.IsBuilding ? 190 : who.IsGiant ? 236 : who.Mover == Mover.Air ? 236 : IsWet(who) ? 158 : 250;
+        float LaneOf(UnitType who) => who.Dives > 0 ? 350 : who.Mover == Mover.Ship || who.OnWater ? 308 : who.IsBuilding ? 190 : who.Robs ? 206 : who.IsGiant ? 236 : who.Mover == Mover.Air ? 236 : IsWet(who) ? 158 : 250;
         bool IsWet(UnitType who) => World.Map.IsClosed(who.Mover, World.Map.CellAt((int)(PostX * 1000), 250_000), World.Tick) || World.Map.IsClosed(who.Mover, World.Map.CellAt((int)(PostX * 1000) + 40_000, 240_000), World.Tick);
     }
 
@@ -242,10 +247,11 @@ public sealed partial class ArmouryView
         {
             // Targets come again, and so does whoever was lost.
             foreach (Tried one in _tried) if (one.Lost >= 0 && Eye.Clock - one.Lost > Rests) { Put(one); if (one.Player == 0) _led = false; }
+            if (_type.Robs) NewLocks();
             foreach (Tried one in _tried.Where(t => t.Player == 0 && Stands(t)))
             {
                 if (one.Type.Ammo > 0 && World.Ammo[one.Unit] == 0) World.Ammo[one.Unit] = one.Type.Ammo; // no airfield is needed here
-                if (!_led && since > 0.8 && !HoldsFire && World.Aim[one.Unit] < 0 && World.Tick % 20 == 0 && _tried.FirstOrDefault(t => t.Player == 1 && Stands(t)) is { } prey) Give(0, OrderKind.Attack, -1, prey.Unit, one.Unit);
+                if (!_led && since > 0.8 && !HoldsFire && (_type.Robs ? World.TargetOf(one.Unit) : World.Aim[one.Unit]) < 0 && World.Tick % 20 == 0 && _tried.FirstOrDefault(t => t.Player == 1 && Stands(t) && World.LocksLeft(t.Unit) == 0) is { } prey) Give(0, OrderKind.Attack, -1, prey.Unit, one.Unit);
             }
         }
         else
@@ -274,6 +280,17 @@ public sealed partial class ArmouryView
     }
     private Vector3? _middle;                               // of all who are there, and how many they are
     private int _many;
+
+    /// <summary>A robbed building is as new after a while, so that it can be robbed again.</summary>
+    private void NewLocks()
+    {
+        foreach (Tried one in _tried.Where(t => t.Player == 1 && Stands(t) && World.LocksLeft(t.Unit) > 0))
+        {
+            if (World.LocksLeft(one.Unit) > World.LockTicks - (int)(Rests * 2) * Tide.TicksPerSecond) continue;
+            Battle.Match.Take(one.Unit);
+            Put(one);
+        }
+    }
 
     /// <summary>A click on the range: whoever is there is attacked, and else it goes there.</summary>
     public void Order(Vector2 screen)
