@@ -101,6 +101,7 @@ public partial class Battle
                 Vector2 foot = Camera.UnprojectPosition(PlaceOf(i)), head = Camera.UnprojectPosition(PlaceOf(i) + Vector3.Up * 0.85f * GiantModels.HeightOf(Match.World.Types[Now.Type[i]].Model));
                 (distance, reach) = (Geometry2D.GetClosestPointToSegment(screen, foot, head).DistanceTo(screen), 1500f / _zoom * 2.6f);
             }
+            if (OnSpySign(i, screen)) distance = 0;
             if (distance > Math.Max(16, reach) || distance >= nearest) continue;
             nearest = distance;
             best = i;
@@ -109,6 +110,10 @@ public partial class Battle
     }
 
     private readonly Sight _sight = new();
+
+    /// <summary>The mask over a friend who is a spy: in a crowd it is the only thing by which he can be told from the others, so a click on it is meant for him.</summary>
+    private bool OnSpySign(int i, Vector2 screen) => Now.Spies[i] is SpyLook.Masked or SpyLook.Under && Now.Team[i] == Side
+        && _sight.See(PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Match.World.Types[Now.Type[i]]) + UnitBars.Above), out Vector2 bar) && (bar - new Vector2(0, UnitBars.SignOver) - screen).Length() < 15;
 
     private void Choose(Func<int, bool> wanted, bool add = false)
     {

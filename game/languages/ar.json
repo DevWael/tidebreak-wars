@@ -2611,6 +2611,7 @@
    "other": "{0} وحدة لك في خطر!"
   },
   "None of yours in danger": "لا خطر على وحداتك",
+  "Your ally is in danger": "حليفك في خطر",
   "A strike is on its way": "ضربة في الطريق",
   "Giant wave. Go to high ground or to the side.": "موجة عملاقة. اصعد إلى الأرض العالية أو ابتعد جانبًا.",
   "Heavy rods. Leave the line.": "رماح فولاذية. ابتعد عن الخط.",
@@ -3427,6 +3428,7 @@
    "other": "{0} فريق، الكمبيوتر، {1}"
   },
   "Your goal": "هدفك",
+  "Beat this one: all give up": "اهزم هذا القائد يستسلم الجميع",
   "Hold out as long as you can": "اصمد قدر ما تستطيع",
   "Hold out against {0} waves": {
    "zero": "اصمد",
