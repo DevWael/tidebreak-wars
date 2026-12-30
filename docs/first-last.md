@@ -1,6 +1,6 @@
 # The first and the last minute
 
-How a match begins and how it ends. Both are for the eye only: rules, fingerprints, saves and replays are the same with and without them. One switch turns both off: Settings, Gameplay, **Start and end scenes**. Any key, a click or a button of the controller ends them at once.
+How a match begins and how it ends. Both are for the eye only: rules, fingerprints, saves and replays are the same with and without them. One switch turns both off: Settings, View, **Start and end scenes**. Any key, a click or a button of the controller ends them at once.
 
 ## The start, under 10 seconds
 
@@ -38,8 +38,9 @@ When one of several teams is out, its last building falls in its own way and its
 
 ## The table
 
-- **One column of one width:** each fact once: how it stands in large numbers with one flag for each side, what is new (medal and record as two equal tiles), the match as one line with its time and numbers at the ends, one quiet line with the face and the last word of the enemy commander and the score between him and the player, and all keys in the steel foot. Below the word VICTORY stands a line only where the numbers do not say how it was decided (missions, waves, the island, a harbour won by bases). The key that brings on is golden and stands at the end. "Send feedback" is a quiet link below the row.
+- **One column of one width:** each fact once: how it stands in large numbers with one flag for each side, what is new (the medal as the one large thing, the record in one line below it), the match as one line quiet and as wide as the panel, with its time and numbers at the ends, one quiet line with the face and the last word of the enemy commander and the score between him and the player, and all keys in the steel foot. Below the word VICTORY stands a line only where the numbers do not say how it was decided (missions, waves, the island, a harbour won by bases). The key that brings on is golden and stands at the end. "Send feedback" is a quiet link below the row.
 - **A plain line for each side** over the whole match, in its colour: how strong it was, or its points. They fill the whole width.
+- **What comes next:** after a victory the next level is the golden key and PLAY AGAIN a quiet one. After a defeat PLAY AGAIN is golden, and one level less a quiet key in the foot.
 - **At most four signs**: where it turned (golden), up to two that decided much, and the end. A click shows that moment again, five seconds before it, as a replay. Back from there is the table.
 - **The living map:** the whole match runs by once on its coast. A press opens its page, with the unit of the match and the film: [story.md](story.md).
 - **One number for each side:** what it lost, its points, its time in the harbour or its waves. More than two teams have their list.

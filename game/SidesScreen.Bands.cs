@@ -87,7 +87,7 @@ public abstract partial class SidesScreen
     /// <summary>In place of enemies: the island that walks.</summary>
     private protected void AddIsle() => AddBand(false, new Band { Name = "Isle", Called = T("The walking island"), Disabled = true, Picture = GD.Load<Texture2D>("res://assets/menu/isle.webp") }); // no text
 
-    /// <summary>The levels as keys beside each other, for a page or a kind of match that has no field for them.</summary>
+    /// <summary>The levels as keys beside each other, for the short page of a new player, who has no fields.</summary>
     private protected void LevelKeys(Container into, string id, BotLevel? now, Action<BotLevel> take, bool on = true)
     {
         int size = LevelNamesIn((Room - 72) / 4 - 32, _tight ? Kit.Small : Kit.Text), across = size < Kit.Small ? 2 : 4; // long words stand in two rows
@@ -132,8 +132,7 @@ public abstract partial class SidesScreen
             float each = alike ? Math.Min(room / Math.Max(1, bands.Length), Even && bands.Length > 1 ? 200 : room) : friends == 0 ? 0 : Math.Clamp(room / (friends + 2.3f), 76, 200);
             // He stays large as long as his friends have room for their two lines.
             if (!alike && friends > 0 && room - each * friends < Band.Tall && (room - Band.Tall) / friends is >= 88 and var lower) each = lower;
-            float least = bands.Length == 0 ? 0 : alike ? each : friends == 0 ? room : each;
-            var form = new Form(wide, inner, Math.Clamp(least * 1.05f, 80, inner - 300), foes, bands.Length == 1 || foes && each >= Band.Tall);
+            var form = new Form(wide, inner, foes);
             float y = 0;
             foreach ((Control part, float _) in parts)
             {
@@ -156,15 +155,15 @@ public abstract partial class SidesScreen
 
     /// <summary>Where the parts of a band stand, so that those of all bands of a side stand below each other although its edge is slanted. Measured from the edge of the screen: the enemies are the mirror of the own side.</summary>
     /// <param name="Room">What is as wide as the side at its foot. All words stand in it.</param>
-    /// <param name="Face">How wide the faces are beside the words.</param>
-    /// <param name="Free">No other band is below it: its words begin at the edge of the screen.</param>
-    internal readonly record struct Form(float Wide, float Room, float Face, bool Foes, bool Free)
+    internal readonly record struct Form(float Wide, float Room, bool Foes)
     {
-        /// <summary>The flag, and below it the disc.</summary>
-        public float Sign(bool tall) => tall && Free ? 24 : Face + 12;
-        public float SignWide(bool tall) => tall && Free ? 72 : 48;
+        /// <summary>How wide the faces are beside the words. It is the same for one and for seven, so the words never move.</summary>
+        public float Face { get; init; } = Room - 300;
+        /// <summary>The middle of the flag, and below it that of the disc.</summary>
+        public float Sign => Face + 36;
         /// <summary>The name, and below it all the other words.</summary>
-        public float Words(bool tall) => Sign(tall) + SignWide(tall) + 14;
+        public float Words => Face + 74;
+        public const float Margin = 24;
     }
 
     /// <summary>One who plays, and the key to all that can be chosen for him: his face, his flag and name, below them his disc and how he plays.</summary>
@@ -203,6 +202,8 @@ public abstract partial class SidesScreen
         public bool Open { get; set { field = value; QueueRedraw(); } }
 
         private Form _form;
+        /// <summary>For the self-test.</summary>
+        internal Form Columns => _form;
         private float _lean, _step;
         private bool Large => Size.Y >= Tall;
 
@@ -225,7 +226,7 @@ public abstract partial class SidesScreen
         }
 
         /// <summary>On no side, as wide as its room.</summary>
-        public Band Alone() { Resized += () => Take(new Form(Size.X, Size.X - 16, Size.Y * 1.1f, false, false), 0, 0); return this; }
+        public Band Alone() { Resized += () => Take(new Form(Size.X, Size.X - 16, false) { Face = Size.Y * 1.1f }, 0, 0); return this; }
 
         public override void _Process(double delta) => QueueRedraw(); // he breathes
 
@@ -298,14 +299,15 @@ public abstract partial class SidesScreen
 
         private void Words(bool large, float middle, bool hot)
         {
-            float left = _form.Words(large), room = _form.Room - 8 - left, sign = _form.Sign(large) + _form.SignWide(large) / 2;
+            // A picture is nobody who plays, and beside the own flag stands the field for a name.
+            float left = Picture != null ? Form.Margin : _form.Words, room = _form.Room - 8 - left, sign = Called == "" && Mine ? Form.Margin + 36 : _form.Sign;
             bool two = Second && Called != "";
             float y = middle - (two ? large ? 28 : Math.Min(19, Size.Y * 0.22f) : 0), below = middle + (two ? large ? 30 : Math.Min(21, Size.Y * 0.25f) : 0);
             float At(float x) => _form.Foes ? Size.X - x : x;
             HorizontalAlignment side = _form.Foes ? HorizontalAlignment.Right : HorizontalAlignment.Left;
             if (Nation != null)
             {
-                Vector2 cloth = large && _form.Free ? new Vector2(72, 46) : new Vector2(48, 31);
+                Vector2 cloth = Called == "" && Mine ? new Vector2(72, 46) : new Vector2(48, 31);
                 SetupScreen.DrawFlag(this, Nation.Flag, new Rect2(new Vector2(At(sign), y) - cloth / 2, cloth));
             }
             if (Called != "")
@@ -315,7 +317,7 @@ public abstract partial class SidesScreen
                 Look.Plain(this, new Vector2(At(left), y + size * 0.36f), called, size, Mine || hot ? Colors.White : Kit.Rest, side, Look.Title);
             }
             if (HasDisc) PaintDisc(this, new Rect2(At(sign) - 24, below - 24, 48, 48), Colour, Start, Mine, 18, Places);
-            if (Part != "") Look.Plain(this, new Vector2(At(left), below + (large ? 40 : 32)), Part, Menu.Letters(Part, Kit.Text, _form.Room - 8 - left, Look.Strong, true), Kit.Quiet, side, Look.Strong);
+            if (Part != "") Look.Plain(this, new Vector2(At(left), below + (large ? 40 : 32)), Part, Menu.Letters(Part, Kit.Text, room, Look.Strong, true), Kit.Quiet, side, Look.Strong);
             // The words one after the other, from the name on.
             int letters = large ? Kit.Title : Kit.Text;
             (bool cup, int? number) = Won?.Invoke() ?? default;

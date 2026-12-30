@@ -67,7 +67,7 @@ public partial class Battle
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
             Giants.Draw(giant, type, Now.Team[i], Now.Player[i], place, heading, level, tick, aim, BedAt, Sleeps(giant), ShineOf(type), Mission != null && Now.Called.ContainsKey(i) && type.Army == "nato" ? RedBands : null);
             Breathe(giant, type, place, level, tick, delta);
-            if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 1, place.Z), Vector3.Up, 24, 0.4f, new Color(0.62f, 1f, 0.58f, 0.95f));
+            if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 1, place.Z), Vector3.Up, 24, ChosenLine, new Color(0.55f, 1f, 0.45f, 1f));
         }
         for (int i = 0; i < Now.Count; i++)
         {

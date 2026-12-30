@@ -9,13 +9,15 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class SettingsScreen(bool overBattle) : Control
 {
-    public enum Tab { Graphics, Video, Sound, Gameplay, Controls, Language }
+    public enum Tab { Graphics, Video, Sound, Gameplay, View, Controls, Language }
 
-    private static readonly string[] TabNames = [N("Graphics"), N("Video"), N("Sound"), N("Gameplay"), N("Controls")];
+    private static readonly string[] TabNames = [N("Graphics"), N("Video"), N("Sound"), N("Gameplay"), N("View"), N("Controls")];
 
-    private const int KeyWide = 146, ValueWide = 176;
-    /// <summary>The pages of keys have lower lines: they are lists of sixteen. The others are as high as the longest of them allows.</summary>
-    private static float RowHigh => Current == Tab.Controls && _part > 0 && _part != PadPart ? Kit.Low + (Menu.Tight ? 0 : 4)
+    private const int KeyWide = 146, ValueWide = 272;
+    /// <summary>The pages of keys have lower lines: they are lists of sixteen. Where there are few, they take the room of the page. The others are as high as the longest of them allows.</summary>
+    private static float RowHigh => Current is Tab.Gameplay or Tab.View ? Kit.High + (Menu.Tight ? 12 : 28)
+        : Current == Tab.Sound && !Menu.Tight ? Kit.High + 8
+        : Current == Tab.Controls && _part > 0 && _part != PadPart ? Kit.Low + (Menu.Tight ? 0 : 4)
         : Kit.High + (Menu.Tight ? 0 : (int)Math.Clamp(12 + (((SceneTree)Engine.GetMainLoop()).Root.GetVisibleRect().Size.Y - 1080) / 10, 4, 12));
 
     /// <summary>The player comes back to the part they used last.</summary>
@@ -28,7 +30,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     /// <summary>A sound slider moved: let the player hear that channel.</summary>
     public event Action<string>? Sample;
 
-    private readonly Dictionary<Setting, StepValue> _values = [];
+    private readonly Dictionary<Setting, Button> _values = [];
     private readonly Dictionary<Setting, CheckButton> _switches = [];
     private readonly List<Button> _presets = [], _tabs = [];
     private readonly Dictionary<Setting, HSlider> _sliders = [];
@@ -40,7 +42,6 @@ public partial class SettingsScreen(bool overBattle) : Control
     private Button? _help;
     private Label? _noHdr;
     private Label? _own;
-    private Button[] _sizeKeys = [];
     private SlabFoot _foot = null!;
     private Demo? _demo;
     private Facts? _facts;
@@ -90,7 +91,6 @@ public partial class SettingsScreen(bool overBattle) : Control
         _presets.Clear();
         _own = null;
         _sliders.Clear();
-        _sizeKeys = [];
         for (int n = 0; n < _tabs.Count; n++) _tabs[n].SetPressedNoSignal(n == (int)tab);
         AddFoot(tab);
         if (beside) AddPicture(tab);
@@ -100,6 +100,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             case Tab.Video: AddVideo(); ShowPicture(nameof(Setting.Mode), Setting.Mode); break;
             case Tab.Sound: AddSound(); ShowPicture("sound"); break; // no text
             case Tab.Gameplay: AddGameplay(); break;
+            case Tab.View: AddLooks(); break;
             case Tab.Controls: AddControls(); break;
             case Tab.Language: LanguageWindow.Fill(_page, () => Changed?.Invoke(), 5); break;
         }
@@ -129,9 +130,9 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         _foot.OnlyBack();
         if (tab == Tab.Language) return;
-        _foot.Small(tab switch { Tab.Graphics => T("Reset graphics"), Tab.Video => T("Reset video"), Tab.Sound => T("Reset sound"), Tab.Gameplay => T("Reset gameplay"), _ => T("Reset controls") }, "again", Reset);
+        _foot.Small(tab switch { Tab.Graphics => T("Reset graphics"), Tab.Video => T("Reset video"), Tab.Sound => T("Reset sound"), Tab.Gameplay => T("Reset gameplay"), Tab.View => T("Back to normal"), _ => T("Reset controls") }, "again", Reset);
         // Where nothing stands beside the lines, what there is to say about the one under the mouse stands here.
-        if (tab is Tab.Gameplay or Tab.Controls) (_note = RecordScreen.Cut(Menu.Words(_foot.Keys, "", Kit.Text, Kit.Quiet))).HorizontalAlignment = HorizontalAlignment.Right;
+        if (tab is Tab.Gameplay or Tab.View or Tab.Controls) (_note = RecordScreen.Cut(Menu.Words(_foot.Keys, "", Kit.Text, Kit.Quiet))).HorizontalAlignment = HorizontalAlignment.Right;
         if (tab != Tab.Graphics || overBattle) return; // measuring would end the match
         Menu.Gap(_foot.Keys);
         _foot.Small(T("Speed test"), "clock", () => Measure?.Invoke(false));
@@ -142,15 +143,16 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         if (Current == Tab.Sound) { Settings.Reset(); Open(Tab.Sound); }
         else if (Current == Tab.Gameplay) { Settings.ResetGameplay(); Open(Tab.Gameplay); }
+        else if (Current == Tab.View) { Settings.ResetView(); Open(Tab.View); }
         else if (Current == Tab.Controls) { Settings.ResetControls(); Open(Tab.Controls); }
         else { Video.Reset(Current == Tab.Graphics); if (Current == Tab.Graphics) ShowPreset(); }
     }
 
     private void Head(string name)
     {
-        // Away from the lines above it, and near to its own.
+        // Away from the lines above it, nearer to its own, but not on them.
         var place = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("top", _rows.GetChildCount() == 0 ? 0 : Menu.Tight ? 16 : 40), ("bottom", -8)]) place.AddThemeConstantOverride("margin_" + side, room);
+        foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("top", _rows.GetChildCount() == 0 ? 0 : Menu.Tight ? 16 : 28), ("bottom", Menu.Tight ? 4 : 8)]) place.AddThemeConstantOverride("margin_" + side, room);
         _rows.AddChild(place);
         Menu.Heading(place, name, Kit.Title);
     }
@@ -290,17 +292,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         Choice("NewStance", T("Stance of new units"), T("Guard: fight near. Aggressive: chase. Hold ground: never move."),
             [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance), Array.FindIndex(Settings.Stances, s => s.Stance == Stance.Guard));
         AddHabits(Habit.AllAbilities, Habit.GoHome, Habit.PauseAway);
-        Head(T("Camera at the start"));
-        string back = T($"{Keys.Name(Act.ResetView)} brings this view back in a match.");
-        Choice("Zoom", T("Distance"), back, [.. Settings.Zooms.Select(z => z.Name)], // no text
-            () => Array.FindIndex(Settings.Zooms, z => z.Value == Settings.Zoom), n => Settings.SetZoom(Settings.Zooms[n].Value), Array.FindIndex(Settings.Zooms, z => z.Value == Battle.NormalZoom));
-        Choice("Tilt", T("Angle"), "", // no text
-            [.. Settings.Tilts.Select(t => Menu.Facts(Settings.NameOfTilt(t.Name), $"{t.Value:0}°"))], () => Array.FindIndex(Settings.Tilts, t => t.Value == Settings.Tilt), n => Settings.SetTilt(Settings.Tilts[n].Value), Array.FindIndex(Settings.Tilts, t => t.Value == Battle.NormalTilt));
-        Choice("Turn", T("Rotation"), Pad.InUse ? $"{Pad.Sign(PadKey.LastEvent)} {T("Turn the view")}." : T($"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}."), // no text
-            [.. Settings.Turns.Select(t => t.Name)], () => Array.FindIndex(Settings.Turns, t => t.Value == Settings.Turn), n => Settings.SetTurn(Settings.Turns[n].Value), Array.FindIndex(Settings.Turns, t => t.Value == 0));
         _rows = columns[1];
-        Head(T("What you see"));
-        AddHabits(Habit.PlainSides, Habit.HealthBars, Habit.Hints, Habit.BrightFlashes, Habit.CameraShake, Habit.Scenes);
         Head(T("Your matches"));
         AddHabits(Habit.AutoSave);
         Choice("Record", T("Your record"), T("Off: no new matches and medals are saved."), // no text
@@ -310,21 +302,28 @@ public partial class SettingsScreen(bool overBattle) : Control
         AddSwitch(Row(T("Rivals remember"), "", "", () => !Settings.RivalsRemember), Settings.RivalsRemember, Settings.SetRivalsRemember).Name = "RivalsSwitch"; // no text
     }
 
-    /// <summary>A setting with a few values. Past the last one it starts again.</summary>
-    /// <param name="usual">Which one it is when nobody touched it.</param>
-    private void Choice(string id, string name, string note, string[] values, Func<int> now, Action<int> choose, int usual, string? shows = null)
+    // ---- What a match looks like ----
+
+    private void AddLooks()
     {
-        StepValue value = null!;
-        value = Menu.Stepper(Row(name, note, shows ?? id, () => now() != usual), id, ValueWide, step => { choose((now() + step + values.Length) % values.Length); Tell(); }, out _);
-        Tell();
-        void Tell() => Fit(value, values[now()], (now(), values.Length));
+        VBoxContainer[] columns = Columns(_page);
+        Head(T("What you see"));
+        AddHabits(Habit.PlainSides, Habit.HealthBars, Habit.Hints, Habit.BrightFlashes, Habit.CameraShake, Habit.Scenes);
+        _rows = columns[1];
+        Head(T("Camera at the start"));
+        string back = T($"{Keys.Name(Act.ResetView)} brings this view back in a match.");
+        Choice("Zoom", T("Distance"), back, [.. Settings.Zooms.Select(z => z.Name)], // no text
+            () => Array.FindIndex(Settings.Zooms, z => z.Value == Settings.Zoom), n => Settings.SetZoom(Settings.Zooms[n].Value), Array.FindIndex(Settings.Zooms, z => z.Value == Battle.NormalZoom));
+        Choice("Tilt", T("Angle"), "", // no text
+            [.. Settings.Tilts.Select(t => Menu.Facts(Settings.NameOfTilt(t.Name), $"{t.Value:0}°"))], () => Array.FindIndex(Settings.Tilts, t => t.Value == Settings.Tilt), n => Settings.SetTilt(Settings.Tilts[n].Value), Array.FindIndex(Settings.Tilts, t => t.Value == Battle.NormalTilt));
+        Choice("Turn", T("Rotation"), Pad.InUse ? $"{Pad.Sign(PadKey.LastEvent)} {T("Turn the view")}." : T($"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}."), // no text
+            [.. Settings.Turns.Select(t => t.Name)], () => Array.FindIndex(Settings.Turns, t => t.Value == Settings.Turn), n => Settings.SetTurn(Settings.Turns[n].Value), Array.FindIndex(Settings.Turns, t => t.Value == 0));
     }
 
-    private static void Fit(StepValue value, string says, (int Now, int Count) steps)
-    {
-        (value.Text, value.Steps) = (Shown(says), steps);
-        value.AddThemeFontSizeOverride("font_size", Menu.Letters(says, Kit.Text, value.CustomMinimumSize.X, Look.Strong, true));
-    }
+    /// <summary>A setting with a few values.</summary>
+    /// <param name="usual">Which one it is when nobody touched it.</param>
+    private void Choice(string id, string name, string note, string[] values, Func<int> now, Action<int> choose, int usual, string? shows = null) =>
+        Menu.Pick(Row(name, note, shows ?? id, () => now() != usual), id, ValueWide, values, now, choose);
 
     // ---- Controls and keys ----
 
@@ -385,7 +384,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         void Line(string keys, string text)
         {
             HBoxContainer row = Row(text, "", "fixed");
-            Menu.Cap(row, keys, Kit.Small, false);
+            Menu.Cap(row, keys);
         }
     }
 
@@ -578,20 +577,10 @@ public partial class SettingsScreen(bool overBattle) : Control
         }
         else
         {
-            _values[setting] = Menu.Stepper(row, setting.ToString(), Current == Tab.Graphics ? 150 : ValueWide, step => Step(setting, step), out Button[] keys);
-            if (setting == Setting.WindowSize) _sizeKeys = keys;
+            _values[setting] = Menu.Pick(row, setting.ToString(), Current == Tab.Graphics ? 246 : ValueWide, [.. info.Values.Take(setting == Setting.Monitor ? DisplayServer.GetScreenCount() : info.Values.Length).Select(Video.NameOf)], // the number of screens differs from computer to computer
+                () => Video.Get(setting), n => { Video.Set(setting, n); Explain(setting); });
         }
         back.MouseEntered += () => Explain(setting);
-    }
-
-    // The number of screens differs from computer to computer.
-    private static int CountOf(Setting setting) => setting == Setting.Monitor ? Math.Min(DisplayServer.GetScreenCount(), Video.Of(setting).Values.Length) : Video.Of(setting).Values.Length;
-
-    private void Step(Setting setting, int step)
-    {
-        int count = CountOf(setting); // past the last value it starts again
-        Video.Set(setting, (Video.Get(setting) + step + count) % count);
-        Explain(setting);
     }
 
     // ---- What a setting does ----
@@ -660,7 +649,7 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private void Refresh()
     {
-        foreach ((Setting setting, StepValue value) in _values) Fit(value, Video.NameOf(Video.Of(setting).Values[Video.Get(setting)]), (Video.Get(setting), CountOf(setting)));
+        foreach (Button value in _values.Values) value.QueueRedraw();
         if (_noHdr != null && IsInstanceValid(_noHdr)) _noHdr.Visible = !Hdr.Fits;
         foreach ((Setting setting, CheckButton turn) in _switches) turn.SetPressedNoSignal(Video.Has(setting));
         foreach ((Setting setting, HSlider slider) in _sliders)
@@ -670,12 +659,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         }
         _demo?.QueueRedraw();
         // The size of a window means nothing on a full screen.
-        if (_values.TryGetValue(Setting.WindowSize, out StepValue? size))
-        {
-            bool window = Video.Get(Setting.Mode) == 2;
-            size.Modulate = new Color(1, 1, 1, window ? 1 : 0.45f);
-            foreach (Button key in _sizeKeys) key.Disabled = !window;
-        }
+        if (_values.TryGetValue(Setting.WindowSize, out Button? size)) size.Disabled = Video.Get(Setting.Mode) != 2;
         int preset = Video.Preset;
         for (int level = 0; level < _presets.Count; level++) _presets[level].SetPressedNoSignal(level == preset);
         if (_own != null) _own.Text = preset < 0 ? T("Own mix") : "";

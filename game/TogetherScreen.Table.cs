@@ -111,8 +111,7 @@ public sealed partial class TogetherScreen
     {
         ClearFoot();
         _foot.Small(T("Back"), "back", Leave);
-        if (_shown is { Story: null, Race: null }) AddRules(IsHost);
-        AddKinds();
+        AddRules(IsHost && !RaceGoes);
         if (IsHost) AddAddress();
     }
 
@@ -179,7 +178,9 @@ public sealed partial class TogetherScreen
         FocusOn(_opener);
     }
 
-    private protected override void RulesDone() { if (_session?.Table?.Story == null) _session?.SetFrame(FrameNow(), WavesNow()); Close(); }
+    private protected override bool HasRules => _shown is { Story: null, Race: null };
+    private protected override void TakeRules() { if (_session is { Table: { Story: null, Race: null } }) _session.SetFrame(FrameNow(), WavesNow()); }
+    private protected override void RulesDone() { if (_ruled) TakeRules(); Close(); }
 
     private void Go()
     {
@@ -214,7 +215,7 @@ public sealed partial class TogetherScreen
         if (IsHost && _shown.Story == null && _shown.Race == null && _shown.Frame.Map == MatchChoice.Map && MatchChoice.SuitCoast(Teams)) { Callable.From(() => TakeMap(() => { })).CallDeferred(); return; }
         // What is behind a window or a list is shown when it closes: else it would close under the hand of the player.
         _late = true;
-        if (_window != null) Callable.From(Refresh).CallDeferred();
+        if (_window != null) Callable.From(() => { Refresh(); RenewRules(); }).CallDeferred();
     }
 
     /// <summary>All of the page as it is now. An open panel stays, but nothing changes under a finger.</summary>

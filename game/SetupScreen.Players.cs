@@ -24,7 +24,7 @@ public sealed partial class SetupScreen
         Seat[] seats = MatchChoice.Seats;
         Seat[] open = [.. seats.Where(s => s.Level != null)];
 
-        // A new player has keys, everybody else two fields above the coast.
+        // A new player has keys, everybody else fields above the coast.
         BotLevel?[] plays = [.. open.Select(s => s.Level).Distinct()];
         BotLevel? level = plays.Length == 1 ? plays[0] : null;
         (string Name, int[] Teams)[] forms = [.. Forms()];
@@ -35,7 +35,7 @@ public sealed partial class SetupScreen
             Button teams = SetField("TeamForm", "", form < 0 ? MatchChoice.Line : forms[form].Name, under => OpenList(under, T("Who plays"), 1, // no text
                 [.. forms.Select((f, n) => (IdOf(f.Teams), f.Name, "", true, n == form, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); TakeForm(f.Teams); })))]));
             teams.SetMeta(Lists, forms.Select(f => f.Name).ToArray());
-            LevelField(level, TakeLevel);
+            if (open.Length > 1) LevelField(level, TakeLevel); // that of a single one stands in his band
         }
 
         // ---- A band for each who plays, the player first, below the names of the sides ----

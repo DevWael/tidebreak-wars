@@ -71,7 +71,7 @@ public partial class Battle
         place.Y = HeightAt(place.X, place.Z);
         _effects.Furrow(place, near && Now.DownIn[i] < 20, delta);
         _terrain.Trails.Stain(place, 1.6f, false, 150);
-        if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.5f, Vector3.Up, 3, 0.3f, new Color(0.62f, 1f, 0.58f, 0.95f));
+        if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.5f, Vector3.Up, 3, ChosenLine, new Color(0.55f, 1f, 0.45f, 1f));
         else if (Now.Team[i] == Side) Ring(place + Vector3.Up * 0.5f, Vector3.Up, 2.2f, 0.2f, new Color(0.45f, 1f, 0.8f, 0.6f));
         if (!near && Now.Team[i] != Side) return;
         Vector3 up = Now.Landing[i];

@@ -5,7 +5,7 @@ Written by `gaps.py`; do not change it by hand.
 | Language | There | Missing |
 |---|---|---|
 | English | 888 of 922 | 34 |
-| Arabic | 891 of 922 | 31 |
+| Arabic | 914 of 922 | 8 |
 | Spanish | 883 of 922 | 39 |
 | Portuguese (Brazil) | 870 of 922 | 52 |
 | Turkish | 889 of 922 | 33 |
@@ -21,9 +21,9 @@ These are the ones to look at first: one change helps several languages.
 |---|---|
 | `v_infantry_attack` | English, Arabic, Portuguese (Brazil), Turkish |
 | `v_infantry_retreat` | English, Arabic, Spanish, Portuguese (Brazil) |
-| `v_redfoot_move` | Arabic, Spanish, Portuguese (Brazil), Turkish |
-| `v_hover_select` | Arabic, Portuguese (Brazil), Turkish |
-| `v_redfoot_attack` | English, Arabic, Portuguese (Brazil) |
+| `v_redfoot_move` | Spanish, Portuguese (Brazil), Turkish |
+| `v_hover_select` | Portuguese (Brazil), Turkish |
+| `v_redfoot_attack` | English, Portuguese (Brazil) |
 | `v_russia_attack` | English, Portuguese (Brazil) |
 
 ## English: 34
@@ -102,63 +102,20 @@ These are the ones to look at first: one change helps several languages.
 | `v_ship_select3` | The sea is patient. Barely. | blocked |
 | `v_ship_select4` | Bridge here. Do tell. | blocked |
 
-## Arabic: 31
-
-### Engineer, unit
-
-| File | Words | Reason |
-|---|---|---|
-| `v_engineer_move0` | انتبهوا للعُدّة. | failed |
-| `v_engineer_move1` | الحِمل الثقيل علينا. | failed |
-| `v_engineer_move2` | في الطريق. ببطء. | failed |
-| `v_engineer_move3` | احذروا الأسلاك. | failed |
-| `v_engineer_move4` | أبعدوا الرصاص عنا. | failed |
-
-### Hover, unit
-
-| File | Words | Reason |
-|---|---|---|
-| `v_hover_select0` | المراوح تدور! إلى أين؟ | blocked |
-| `v_hover_select1` | هل ذكر أحدكم السرعة؟ | blocked |
-| `v_hover_select2` | أطفو، والملل يقتلني! | blocked |
-| `v_hover_select3` | ناديتني؟ أنا هنا! | blocked |
-| `v_hover_select4` | المراوح ساخنة، وتسريحتي رائعة! | blocked |
+## Arabic: 8
 
 ### Infantry, unit
 
 | File | Words | Reason |
 |---|---|---|
-| `v_infantry_attack0` | أمطروهم بالرصاص! | blocked |
-| `v_infantry_attack1` | اختاروا أهدافكم! | blocked |
-| `v_infantry_attack2` | أفرغوا المخازن فيهم! | blocked |
-| `v_infantry_attack3` | العدو أمامنا! اشتبكوا! | blocked |
-| `v_infantry_attack4` | رشقات قصيرة، وندم طويل! | blocked |
-| `v_infantry_retreat0` | تراجعوا! تراجعوا! | blocked |
-| `v_infantry_retreat1` | نعيش لنمشي من جديد! | blocked |
-| `v_infantry_retreat2` | عودوا إلى اليابسة! | blocked |
-
-### Redfoot, unit
-
-| File | Words | Reason |
-|---|---|---|
-| `v_redfoot_attack0` | نار يا رفاق! | blocked |
-| `v_redfoot_attack1` | علّموهم السباحة! | blocked |
-| `v_redfoot_attack2` | كلنا معًا الآن! | blocked |
-| `v_redfoot_attack3` | دلّوهم على الباب! | blocked |
-| `v_redfoot_attack4` | غنّوها عاليًا يا رفاق! | blocked |
-| `v_redfoot_move0` | إلى الأمام، معًا! | blocked |
-| `v_redfoot_move1` | الصف كله يتحرك. | blocked |
-| `v_redfoot_move2` | نمشي ونغنّي. | blocked |
-| `v_redfoot_move3` | مشينا أبعد من هذا. | blocked |
-| `v_redfoot_move4` | من وادٍ إلى وادٍ. | blocked |
-
-### Ukraine, unit
-
-| File | Words | Reason |
-|---|---|---|
-| `v_ukraine_attack0` | هدية صغيرة منا! | blocked |
-| `v_ukraine_attack1` | اضربوا حيث يوجع! | blocked |
-| `v_ukraine_attack2` | ما أبطأكم أيها الكبار! | blocked |
+| `v_infantry_attack0` | خش عليهم! | blocked |
+| `v_infantry_attack1` | نشّن... اضرب! | blocked |
+| `v_infantry_attack2` | غطّوا زميلكم! | blocked |
+| `v_infantry_attack3` | كتف في كتف! نار! | blocked |
+| `v_infantry_attack4` | اللي يصيب الأول... نازل أجازة بكرة! | blocked |
+| `v_infantry_retreat0` | ماحدش يتساب! | blocked |
+| `v_infantry_retreat1` | هات صاحبك معاك! | blocked |
+| `v_infantry_retreat2` | ارجعوا كلكم! أنا آخر واحد ماشي! | blocked |
 
 ## Spanish: 39
 

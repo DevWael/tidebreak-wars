@@ -259,7 +259,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         foreach (string say in says)
         {
             (string text2, int letters) = fits ? (say, size) : Look.Fit(most, size, say);
-            Menu.Cap(caps, text2, letters, false);
+            Menu.Cap(caps, text2, letters);
         }
         Label words = Menu.Words(line, text, first ? Kit.Text : Kit.Small, Kit.Rest, first ? Look.Strong : null);
         Menu.Fitted(words, first ? Kit.Text : Kit.Small, first ? Look.Strong : null);
