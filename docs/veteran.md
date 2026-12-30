@@ -21,7 +21,7 @@ Number 2 of the list below, with number 14. The same armies on both sides, one w
 - **How the lanes are dealt.** The first version went by the place at the goal alone. There every kind has a corner for itself, so 16 tanks still went two abreast: seen in the game, not in the numbers. The second gave every kind the whole breadth and won more fights, but small squads wove through one another and lost missions (21 of 72 and not 40). Now only a kind with five and more takes the whole breadth.
 - **On the way**, 60 units: nine of ten are there after 177 s and not 189 s, over a bridge after 206 s and not 211 s. Nobody drowned.
 - **Through the ebb**, 50 and 80 tanks on five coasts: all come over, nobody drowns, 82 to 95% of them with somebody beside them on the flats. That was measured with the second version; the rules tests check it for this one.
-- **A tick** with eight Admirals, eight matches of nine minutes: 2.35 ms with the front and 2.21 ms without. In six of them it is the same. In two a computer raises walls beside armies on their way: everybody near looks for a new way, and starts again with each further wall. That happens without a front too.
+- **A tick** with eight Admirals, eight matches of nine minutes: 2.35 ms with the front and 2.21 ms without. In six of them it is the same. In two it is more. The walls that a computer raises were blamed for it first, but in other matches they made less than 1 % of the search for ways; what did cost so much there is told in [speed.md](speed.md#the-rules-december-28-2026). These two were not measured again.
 - **Powers** of computers, 60 matches on Hard each: 3.45 uses a match with and without the front.
 - **Not measured:** ships, and what a front does in matches of more than two sides.
 
@@ -51,7 +51,7 @@ Number 2 of the list below, with number 14. The same armies on both sides, one w
 | After You | xii5 | 11 | 10 |
 | The Mount (two) | nine1two | 11 | 8 |
 | Cold Post (two) | nine3two | 11 | 5 |
-| Nine Arms (two) | nine4two | 6 | 6 |
+| Nine Arms (two) | nine4two | 8 | 6 |
 | Relieved (two) | nine5two | 12 | 11 |
 | The Parcel (two) | ten1two | 11 | 7 |
 | Trial Day (two) | ten3two | 12 | 12 |
@@ -63,9 +63,27 @@ Number 2 of the list below, with number 14. The same armies on both sides, one w
 | Return to Sender (two) | xi4two | 12 | 8 |
 | The Last One Home (two) | xi5two | 11 | 9 |
 
-With 72 dice each, front against single file: Hush! on Admiral 51 : 50, Cold Post on Admiral 43 : 37, Nine Arms for two on Hard 21 : 23. So one is under one in three: Nine Arms for two on Hard, and it was before. One match says little: on Hard and Admiral the tests take a mission as winnable when one of four dice wins it (one of six for two people). It may last 38 minutes and not 32: The Toll on Easy and Relieved on Admiral take up to 36, in single file as well.
+With 72 dice each, front against single file: Hush! on Admiral 51 : 50, Cold Post on Admiral 43 : 37, Nine Arms for two on Hard 21 : 23. So one is under one in three: Nine Arms for two on Hard, and it was before. It was always lost at the clock, with the gates still closed. On Hard three soldiers and not four now guard the big guns, and it is won 85 times of 144. One match says little: on Hard and Admiral the tests take a mission as winnable when one of four dice wins it (one of six for two people). It may last 38 minutes and not 32: The Toll on Easy and Relieved on Admiral take up to 36, in single file as well.
 
 **Seen on the way, not repaired:** in "Hush!" on Admiral 15 soldiers shot at a gold truck for 50 minutes, because it was mended as fast as they hurt it.
+
+## Round three, on version 0.23.1
+
+Hard on the Northern Fjords with ships, giants and special weapons, once lost at about 25 minutes; Admiral on Storm Coast with unlimited money and more than 200 units of my own, to minute 10, not to its end. A computer led the army for the first minutes, then it was mine.
+
+| | What happened | |
+| --- | --- | --- |
+| 1 | With 60 units chosen the game stood still for minutes. A part of their way lay just before the camera, millions of points away on the screen, and each 64 points had an arrow. | repaired: only arrows on the picture are drawn, for ways, patrols and dashes. `orders` |
+| 2 | What I put down in the pause was nowhere to be seen, and its picture still said READY. I put it down twice. | repaired: its ghost stands there until the match goes on, and a second click moves it. `bases` |
+| 3 | An extractor is ready. Which of my vents is still free? The small map shows all alike. | repaired: while it hangs on the mouse, the free ones are large and light on the small map, and only they have a ring |
+| 4 | The headquarters is gone. H goes to an extractor on an island, and so does B, retreat. | repaired: to another building of the base, to an extractor only when nothing else stands. `vehicle` |
+| 5 | Two atomic silos at the top with the same sign: which is mine? | repaired: when both sides have one, the enemy's has his colour |
+| 6 | My silo stood still for want of power for four minutes, and I noticed late. | repaired: its time is red as long as it stands still |
+| 7 | An army of 100 filled the right edge with fifteen signs, "×1", "×2", for those behind the panel. | repaired: more than eight chosen ones have one sign, "×27". `vehicle` |
+| 8 | The own giant stood idle 120 m beside the headquarters while five ships shot it down. | open: units defend only what is near them |
+| 9 | The second factory in the queue held up the power plants after the first were bombed. | left: a right click takes it out |
+
+Good as it is: a fleet beaten from the shore by missile soldiers, the base carrier and a comeback with it, the sign "waits 5:30 for the sea", several hundred units of both sides at once (25 seconds of that match are worked out in less than ten).
 
 ## Round two, on version 0.23.1
 

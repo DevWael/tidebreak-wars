@@ -1,0 +1,12 @@
+# What fresh judges found in the first language, for every other one
+
+1. **News without a verb** ("Building lost", "Deep water!") is the telegram of an English game. In most languages people use a verb: we lost, get out, take them up. At most the two correct voices (Germany, North Korea) may speak in telegrams.
+2. **Danger shouts the verb.** "Up there! High ground! Ten seconds!" only when a person of that language would shout it so.
+3. **Who is it?** A verb without a subject makes the ear ask "who has built what?". Name the other side. No "of them" where the language says "the enemy's".
+4. **"Be" and "have" kept from the English** ("be a stone", "has eyes", "is never blind", "be behind them"): find the verb of the language.
+5. **The weight never lies on a weak word** (my, our, that, not, a, more). For a contrast the language changes its words or their order ("it is not mine"). The script looks for it.
+6. **Where does this language put the weight of a phrase?** Mostly late in Romance languages, on the word before the verb in Turkish. A hit on the first word only for a real call.
+7. **One frame for everything:** "Fact. Dry two-word tail." is lovely once and a machine by the hundredth time. Also "Question? No." and a returning phrase that closes two lines of four. Vary: one sentence, the joke in front, a request, a question.
+8. **Double meanings and regional words:** ask for each short line what else it can mean, in every country of the language.
+9. **One summit,** also with three calls: the others run up to it or fall behind it.
+10. "Long" and "drawn out" do not go with a rush or 1.6 seconds, and not every line needs a long vowel: use stops, drops, breath, a sudden quiet.

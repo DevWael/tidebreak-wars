@@ -1,0 +1,21 @@
+v_redboat_select0 | mantita | [three soft notes, up on mantita] ¿Quiere una mantita? | -
+v_redboat_select1 | yo | [soothing, hums down from yo] Soy yo, nada más. | -
+v_redboat_select2 | bajita | [very mild whisper, dips lower on bajita] La luz, más bajita. | -
+v_redboat_select3 | Bostece | [fatherly, sleepy, stretches Bostece] Bostece con calma. | -
+v_redboat_select4 | gato | [steady, low, one step down] Suba. [hushes itself, strokes gato] No despierte al gato. | -
+v_redboat_move0 | agua | [rocked gently, long wave on agua] Que nos lleve el agua. | -
+v_redboat_move1 | bebé | [barely there, warm on bebé] El bebé ya se durmió. | -
+v_redboat_move2 | deslice | [short and neat, wood on wood] Ya no remen. [deslice drawn out long over still water] Que se deslice. | -
+v_redboat_move3 | chapotear | [quick small hush, smiles on chapotear] Sin chapotear, muchachos. | -
+v_redboat_move4 | madrugan | [confided softly, madrugan in low earnest] Mañana los peces madrugan. | -
+v_redboat_attack0 | suavecito | [draws the oar through, suavecito stretched] Remen suavecito. | Remen con calma.
+v_redboat_attack1 | ahora | [holds them on a thread] Calladitos... [breath bursts free, still hushed] ¡ahora! | Sin ruido... ¡pasen!
+v_redboat_attack2 | hora | [sincere and soft, dips on hora] Perdone la hora. | Perdone la molestia.
+v_redboat_attack3 | tardamos | [lively for once, tardamos light and short] No tardamos. [cools it with one breath] Shh. | Un minutito. Shh.
+v_redboat_attack4 | Derechito | [firm and low, rising forward on Derechito] Derechito, muchachos. [softer, left behind on the water] Que duerma bien. | Adelante. Que duerma bien. | feeling=3
+v_redboat_ability0 | sola | [gathers them in, slow and even] Todos juntos. [confidential, sola set down softly] Una sola vez. | Juntitos. Una sola vez.
+v_redboat_ability1 | ya | [whisper stretched like thread] Cuando yo diga... [falls without weight] ya. | Mírenme bien... ya.
+v_redboat_ability2 | movió | [marvels, movió small as a drop] Ni se movió el agua. | No se oyó nada.
+v_redboat_retreat0 | puntitas | [tiny even steps, puntitas tucked in] A casa, de puntitas. | A casa, sin ruido.
+v_redboat_retreat1 | bien | [slow lullaby, long and low on bien] Que duerma bien. | Buenas noches a todos.
+v_redboat_retreat2 | ola | [already distant, long on ola, fading] Fue una ola. Shh. | Fue el viento. Shh.
