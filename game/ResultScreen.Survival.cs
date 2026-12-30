@@ -18,12 +18,12 @@ public sealed partial class ResultScreen
         if (battle.Match.IsShared)
         {
             int most = Math.Max(SharedBest.Of(battle.Match), battle.Together != null ? wave.Survived : 0);
-            Menu.Words(words, most > 0 ? T($"Best together: {most}") : T($"A victory needs {Survival.Goal}"), Kit.Small, Kit.Quiet);
+            Menu.Words(words, most > 0 ? T($"Best together: {most}") : wave.Won ? "" : T($"A victory needs {Survival.Goal}"), Kit.Small, Kit.Quiet);
             return;
         }
         int best = Record.Best.WavesOf(Records.Book.Matches, battle.Match.Setup.Map, $"{battle.Level}", battle.Match.Players.Length > 2, battle.Match.UnlimitedMoney);
-        string about = Settings.Recording == Recording.Off ? T($"A victory needs {Survival.Goal}") : battle.WentBack > 0 ? best == 0 ? T("You loaded an earlier moment, so it does not count as your best") : T($"You loaded an earlier moment, so your best stays {best}") : T($"Your best on {MatchChoice.NameOf(battle.Level)} here is {best}. A victory needs {Survival.Goal}");
-        Menu.Words(words, about, Kit.Small, Kit.Quiet);
+        string about = Settings.Recording == Recording.Off ? wave.Won ? "" : T($"A victory needs {Survival.Goal}") : battle.WentBack > 0 ? best == 0 ? T("You loaded an earlier moment, so it does not count as your best") : T($"You loaded an earlier moment, so your best stays {best}") : wave.Won ? T($"Your best on {MatchChoice.NameOf(battle.Level)} here is {best}") : T($"Your best on {MatchChoice.NameOf(battle.Level)} here is {best}. A victory needs {Survival.Goal}");
+        if (about != "") Menu.Words(words, about, Kit.Small, Kit.Quiet);
     }
 
     /// <summary>What each of several persons did: units beaten and lost, sides that were his in beaten waves, and what he gave to friends.</summary>
