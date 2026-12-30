@@ -85,6 +85,17 @@ public partial class SelfTest
         Check("and there is no alert with it", battle.Alerts.Newest.All(a => a.Born < asked || a.Place.DistanceTo(battle.GroundOf(place)) > 60));
         Shoot("allies-asks");
 
+        // The silo of an ally and that of an enemy: each sign beside the clock of the sea has the flag of its owner.
+        battle.Paused = true;
+        await Frames(3);
+        int silo = world.Types.Find("missile-silo");
+        foreach (int player in (int[])[1, foe]) world.Add(silo, (byte)player, map.Home(world.StartOf(player), Mover.Land) + 24);
+        battle.Paused = false;
+        await Until(() => weapons.Flags.Count == 2, 300);
+        TideClock clock = main.Hud!.Part<TideClock>();
+        Check("each weapon shows the flag of its owner, on the steel of the clock", weapons.Flags.ContainsKey(1) && weapons.Flags.ContainsKey(foe) && weapons.Flags.Values.All(clock.Box.Encloses), $"{string.Join(", ", weapons.Flags)} in {clock.Box}");
+        Shoot("allies-weapons");
+
         // The numbers of the result are those of all three. It says so, and not only the name of the first.
         battle.Paused = true;
         await Frames(3);

@@ -334,6 +334,14 @@ def late(c):
     c.all.append(c.join('Late'))
 
 
+def robbed(c):
+    """Spies were at work, and everybody saw the same thefts."""
+    ends = [next((l for l in reversed(o.lines) if ' print ' in l), '') for o in c.all]
+    thefts = [int(e.split(' thefts,')[0].split()[-1]) if ' thefts,' in e else -1 for e in ends]
+    c.need(min(thefts) > 0 and len(set(thefts)) == 1, f'thefts {thefts}')
+    c.need(all(len(o.prints()) > 100 for o in c.all), 'too few fingerprints')
+
+
 def refused(what):
     def last(c):
         c.need(f'Refused {what}' in c.all[-1].told, f'the last one does not hear {what}')
@@ -347,6 +355,7 @@ def full(c):
 
 bad = (80, 60, 3, 2)
 CASES = [
+    Case('spies', (20, 5, 1, 1), ticks=24000, speed=8, longest=420, last=robbed, long=True),
     Case('good', ticks=4000, speed=4),
     Case('far', (300, 0, 0, 0), speed=1, ticks=1000),
     Case('near', (20, 5, 1, 1)),

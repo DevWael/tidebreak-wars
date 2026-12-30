@@ -103,6 +103,7 @@ public partial class UnitModels : Node3D
         Warrior("longshot", "long", 1.9f, 2), Warrior("sky-trooper", "rifle", ManScale, 2) with { Apart = 1.15f }, Warrior("illusionist", "staff", 1.95f, 2.5f),
         Warrior("volt-trooper", "gloves", 2.1f, 2.3f, 1), Warrior("stoker", "lance", ManScale, 2.2f, 1),
         Warrior("mesmer", "disc", 1.95f, 2.4f, 1),
+        Warrior("understudy", "sneak", 1.9f, 2.05f), Warrior("rusalka", "sneak", 1.9f, 2.35f, 1), // the spies
         // Those of one country.
         Warrior("exo-ranger", "exo", ManScale, 2.8f) with { Apart = 1.15f, Circle = 4 },
         Warrior("blade-dancer", "sword", 1.95f, 2.1f), Warrior("shield-bearer", "shield", ManScale, 2) with { Apart = 1.3f }, Warrior("summit-guard", "rifle", ManScale, 2.2f),
@@ -263,6 +264,9 @@ public partial class UnitModels : Node3D
     /// <summary>The kinds of moves that soldiers have.</summary>
     public static IEnumerable<string> Styles => Models.Select(m => m.Style).Where(s => s != "").Distinct();
 
+    /// <summary>The files of all soldiers.</summary>
+    internal static IReadOnlyCollection<string> Soldiers => _soldiers;
+
     private static readonly HashSet<string> _soldiers = [.. Models.Where(m => m.Style != "").Select(m => $"res://assets/units/{m.File}.glb")];
     private static readonly Dictionary<string, Mesh[]> _levels = [];
 
@@ -281,7 +285,7 @@ public partial class UnitModels : Node3D
         if (_soldiers.Contains(file))
         {
             Mesh?[] whole = [.. levels];
-            levels[3] = levels[4] = Coarser.Of((ArrayMesh)levels[3]!, 260);
+            levels[3] = levels[4] = Coarser.Man((ArrayMesh)levels[3]!, 260);
             // Those that nobody needs any more go at once, for the same reason as in KeepOnly.
             foreach (Mesh? mesh in whole.Distinct()) if (!levels.Contains(mesh)) mesh?.Dispose();
         }
