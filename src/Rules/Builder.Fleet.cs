@@ -107,7 +107,7 @@ public sealed partial class Builder
             (int target, int danger) = Quarry(ready, size);
             if (target >= 0) danger = InCover(danger, target, ready);
             bool enough = !GuardsWithGifts && SailsAlone(size, danger) || size >= 4 && size * 10 >= danger * (_level >= BotLevel.Hard ? 13 : 11) || size >= 3 && tick - _waitsSince > OutAtSea && size * 10 >= danger * 8 || away.Length > 0 && size >= 2 && all * 10 >= danger * 13;
-            if (target >= 0 && enough)
+            if (target >= 0 && enough && !WaitsForHighWater(ready, target))
             {
                 foreach (int i in ready) if (StationFor(i, target) >= 0) _role[i] = Post.Sailor;
                 _waitsSince = -1;
@@ -152,6 +152,20 @@ public sealed partial class Builder
             Give(OrderKind.AttackMove, group.Key, group, cautious: true);
         }
     }
+
+    /// <summary>For the match tool only: a computer that sails at any water, as before.</summary>
+    internal static Func<Match, byte, bool>? Tideless;
+
+    /// <summary>A fleet that would come a little before high water sets off later and comes with it: then its guns reach further. Nobody waits for it for long.</summary>
+    private bool WaitsForHighWater(int[] ready, int target)
+    {
+        if (Map.Clock.Still || _world.IsHighWater || Tideless?.Invoke(_match, _player) == true) return false;
+        int slowest = ready.Min(i => _world.SpeedOf(i)), way = Numbers.Sqrt(Far(_world.CellOf(ready[0]), target)) * 4 / 3 / Math.Max(1, slowest); // ticks: the lanes are not straight
+        int early = Map.Clock.TicksUntil(TidePhase.Flood, _world.Tick) - way;
+        return early > 0 && early < LongestWait;
+    }
+
+    private const int LongestWait = 4 * Minute;
 
     /// <summary>High water that lasts long enough to go somewhere for it. Then guns at sea reach further, and ships get over the flats.</summary>
     private bool SeaIsHigh => _world.IsHighWater && (Map.Clock.Still || Map.Clock.TicksToNextPhase(_world.Tick) > 75 * Second);
