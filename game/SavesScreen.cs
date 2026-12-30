@@ -253,13 +253,15 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         else KeptPages.Fact(into, "folder", T("File"), save.File); // no text
         Menu.Gap(into);
         HBoxContainer keys = Menu.Row(into, 14);
-        if (naming) _load = Menu.Key(keys, T("Load"), LoadChosen, 190, Kit.High, size: Kit.Text);
+        if (naming && !WithFriends) _load = Menu.Key(keys, T("Load"), LoadChosen, 190, Kit.High, size: Kit.Text);
         if (_load != null) _load.Disabled = WrongWith(save) != "";
         Menu.Gap(keys);
         Menu.Key(keys, T("Delete"), AskToDelete, 190, Kit.High, Menu.Kind.Danger, Kit.Text);
     }
 
-    private void LoadChosen() { if (_question == null && Chosen is { } save && WrongWith(save) == "") Load?.Invoke(save.File); }
+    // Another match would take him out of the one with his friends, and a click on a row would be enough.
+    private bool WithFriends => battle is { Together: not null };
+    private void LoadChosen() { if (_question == null && !WithFriends && Chosen is { } save && WrongWith(save) == "") Load?.Invoke(save.File); }
 
     // ---- Questions ----
 
