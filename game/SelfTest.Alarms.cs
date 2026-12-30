@@ -99,6 +99,13 @@ public partial class SelfTest
             await Quietly(end);
             (lit, _) = await Seen();
             Check($"when it is over the next one takes the colour: {next}", lit.Length == 1 && lit[0].Kind == next, $"lit {string.Join(" ", lit)}, calls {string.Join(" ", alarms.Calls)}");
+            if (next != AlarmKind.Sea) continue;
+            // A press on the warning of the sea brings home whom it warns of, and leaves the view where it is.
+            Vector3 view = battle.Camera.Position;
+            await Click(clock.SeaSign!.Value.GetCenter(), MouseButton.Left);
+            await Until(() => battle.Match.Log.Any(l => l.Command.Kind == OrderKind.Retreat), 100);
+            Command? called = battle.Match.Log.LastOrDefault(l => l.Command.Kind == OrderKind.Retreat).Command;
+            Check("a press on the warning of the sea brings home whom it warns of", called != null && called.Units.Contains(world.IdOf(tank)) && battle.Camera.Position.DistanceTo(view) < 1, $"{called}");
         }
         await Quietly(() => { foreach (int work in works) remove.Invoke(world, [work, EventKind.Sold, -1]); });
         (lit, _) = await Seen();
