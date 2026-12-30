@@ -45,6 +45,7 @@ public sealed partial class World
 
     private void LookAtSeaAgain()
     {
+        _highAt = -1; // the screen may have asked in this tick already, and only on one of the computers
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i] || Kind[i] is Mover.Fixed or Mover.Air || !IsMoving(i) || _landsAt[i] != 0) continue;
