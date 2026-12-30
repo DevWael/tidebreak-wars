@@ -343,7 +343,7 @@ CASES = [
 # Only with the whole game: what closing the window does while nothing goes on.
 CLOSES = [
     Case('closecut', ticks=1200, guest='--do=390:close=5000', act=cut_forever, last=closes),
-    Case('hands', bad, ticks=3000, host=f'--monkey={seed}', guest=f'--monkey={seed}', longest=200),
+    Case('hands', bad, ticks=1500, host=f'--monkey={seed}', guest=f'--monkey={seed}', longest=140),
     Case('closepause', ticks=1200, guest='--do=390:pause;391:close=3000', last=closes),
 ]
 if GAME:

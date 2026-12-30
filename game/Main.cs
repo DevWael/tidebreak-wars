@@ -688,6 +688,11 @@ public partial class Main : Node
     {
         if (what == NotificationWMCloseRequest) CloseGame();
         if (what is (int)NotificationApplicationFocusOut or (int)NotificationApplicationFocusIn) _away = what == NotificationApplicationFocusOut;
+        if (what == NotificationApplicationFocusOut && _battle is { } held && IsInstanceValid(held))
+        {
+            held.LetGo();
+            if (Hud is { } hud && IsInstanceValid(hud)) hud.Part<Minimap>().LetGo();
+        }
         if (what == NotificationApplicationFocusOut && Settings.Has(Habit.PauseAway) && _armoury == null && _battle is { Paused: false, Replay: null, Together: null } && _battle.Now.Winner < 0 && !_loading) ShowPause();
         if (what == NotificationApplicationFocusOut && Settings.SilentInBackground) AudioServer.SetBusMute(0, true);
         else if (what == NotificationApplicationFocusIn) AudioServer.SetBusMute(0, Settings.Volume(0) < 0.01f);
@@ -706,7 +711,7 @@ public partial class Main : Node
         battle.Paused = true;
         var screen = new OutScreen(battle);
         screen.Watch += Watch;
-        screen.Leave += ShowHome;
+        screen.Leave += () => { if (!Monkey.Stays) ShowHome(); };
         Show(screen, Watch);
 
         void Watch() { battle.Watch(); Resume(); }
