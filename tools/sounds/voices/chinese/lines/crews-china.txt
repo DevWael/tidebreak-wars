@@ -1,4 +1,4 @@
-v_china_select0 | 正好 | [soft welcome, lifts on 正好] 茶正好，您来了。 | - | speed=normal
+v_china_select0 | 正好 | [soft welcome, lands lightly on 正好] 您来了，茶正好。 | - | speed=normal
 v_china_select1 | 知道 | [kind and level, 知道 softly lowered] 我知道。 [level, soft, leaves it open] 您请说。 | -
 v_china_select2 | 昨天 | [slides it across, light finger-tap on 昨天] 昨天就备好了。 | -
 v_china_select3 | 算进去 | [silver tone, almost stern, very even] 您晚了一分钟。 [forgives, tiny smile on 算进去] 我算进去了。 | -

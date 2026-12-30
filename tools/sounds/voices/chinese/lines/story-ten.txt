@@ -3,10 +3,10 @@ m_ten1_briefing0 | 干 | [breath like cold smoke, then few words] {1962年|一�
 m_ten1_briefing1 | 收据 | [clears his throat, stiff and level] 收件人是我们家。 [proud, slower, 收据 ironed flat and long] 我有收据。 | -
 m_ten1_briefing2 | 也 | [flat, does not look up, 也 drags] 我也有收据。 [already past him, dropping down] 把箱子打开，指挥官。 | -
 m_ten1_hello0 | 我的名字 | [hearty, rings across the lake] 早上好！ [slower, all weight on 我的名字] 包裹上写着我的名字。 [pleased, crisp, each word shut firmly] 工工整整的正楷。 | -
-m_ten1_three0 | 全开 | [counts, no melody] 三个箱子。一个是我们的。 [a breath, then heavy on 全开] 三个全开。 | -
+m_ten1_three0 | 全打开 | [counts, no melody] 三个箱子。一个是我们的。 [a breath, then heavy on 全打开] 三个全打开。 | -
 m_ten1_bolts0 | 我父亲 | [turns one over, voice nearly nothing] 螺栓…… [rough, 我父亲 nearly without voice] 我父亲订的。 [back to work, a shade too quick] 那两辆坦克，总算能装完了。 | 螺栓……我父亲订的。那两辆大车，总算能装完了。
 m_ten1_clocks0 | 四百个 | [bursts out, high] 小心！ [running, words over each other] 那是我父亲的布谷鸟钟！ [voice cracks upward on 四百个] 整整四百个！ | -
-m_ten1_ring0 | 谁都 | [eyes shut, slow, words far apart] 全在响。 [suffers patiently, long flat 谁都] 这下谁都知道我们在哪儿了。 | -
+m_ten1_ring0 | 谁都 | [eyes shut, slow, words far apart] 全响了。 [suffers patiently, long flat 谁都] 这下谁都知道我们在哪儿了。 | -
 m_ten1_awake1 | 十号站 | [pops up, bright and breathless] 早上好！ [prouder still, stumbles, lands on 十号站] 我是十号站！ [a little lower, eager to know] 现在还是{1962年|一九六二年}吗？ | -
 m_ten1_no0 | 不是 | [one stone, laid down carefully] 不是。 | -
 m_ten1_late3 | 迟到 | [one frightened second, 迟到 squeaked high] 那我迟到了！ [falls straight into joy, racing] 我马上启动大海！ | -
@@ -39,7 +39,7 @@ m_ten2_briefing1 | 三道锁 | [corrects her kindly, level and quick] 另外五�
 m_ten2_briefing2 | 三辆坦克 | [bored nod, low and flat] 三道锁。 [same tone, sum closed with 三辆坦克] 那就三辆坦克，指挥官。 [afterthought, mumbled lower into the beard] 再带几个兵。 | 三道锁。那就三辆车，指挥官。再带几个人。
 m_ten2_march3 | 敲门 | [low, done with waiting] 坦克够了。 [a breath, then 敲门 almost friendly] 我们去敲门。 | 车够了。我们去敲门。
 m_ten2_hello0 | 快一倍 | [rushing past, bright and loud] 现在大海归我管啦！ [overtakes herself, leaps up on 快一倍] 比老前辈快一倍！ | -
-m_ten2_field0 | 田里 | [urgent for him, slightly quicker, low] 快点建，指挥官。 [sees it coming, 田里 sinks slowly] 我的坦克还停在田里。 | 快点建，指挥官。我的车还停在田里。
+m_ten2_field0 | 田里 | [urgent for him, slightly quicker, low] 您快点盖，指挥官。 [sees it coming, 田里 sinks slowly] 我的坦克还停在田里。 | 您快点盖，指挥官。我的车还停在田里。
 m_ten2_early0 | 做得好 | [announced broad and beaming, very loud] 涨潮啦！提前了四分钟！ [quiet at once, hopeful rise on 做得好] 我做得好吗？ | -
 m_ten2_float0 | 刚才 | [begins, loses the breath] 我的坦克…… [barely a hum, 刚才 long like goodbye] 刚才还在田里。 | 我的车……刚才还在田里。
 m_ten2_nicely0 | 好看 | [honest wonder, 好看 soft and round] 它们漂得真好看！ | -
@@ -107,7 +107,7 @@ m_ten4_warm20 | 憋着气 | [a hiss about to burst] 近了近了！ [cheeks full
 m_ten4_friendly0 | 和气 | [much too casual, light, slightly sung] 格列布，您试过…… [on tiptoe, 和气 rises very softly] 和气一点吗？ | -
 m_ten4_never0 | 什么时候 | [one slow breath in, then sincere, rising] 什么时候？ | -
 m_ten4_radar20 | 别说 | [practised criminal, lips closed, low] 雷达又找到它了。 [lower still, 别说 sealed tight] 我们什么都别说。 | -
-m_ten4_found22 | 怎么 | [bursts out, delighted] 又找到我啦！ [hushed, truly curious, 怎么 drawn upwards] 你们怎么做到的？ | -
+m_ten4_found22 | 怎么 | [bursts out, delighted] 又找到我啦！ [hushed, truly curious, 怎么 drawn upwards] 你们怎么找着的呀？ | -
 m_ten4_lunch0 | 午休 | [formal, nervous, too even and careful] 我给你做了一张时间表。 [the best part, 午休 hopeful and brighter] 还有午休。 | -
 m_ten4_beautiful1 | 漂亮 | [slow, in awe, 漂亮 hardly breathed] 真漂亮。 [remembers, lower, lets go] 可是他说过：走开。 | -
 m_ten4_off22 | 记性 | [praises it, 记性 hurts, a shade lower] 它记性真好。 | -

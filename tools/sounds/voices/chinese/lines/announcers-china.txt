@@ -1,24 +1,24 @@
 a_china_welcome0 | 回来 | [light, placed neatly] 第一课：海水会退。 [asks, rising, voice left open] 第二课呢？ [answers himself dryly, drops on 回来] 它还会回来。 [murmured, quick, by the way] 这个要考的。 | -
-a_china_winning0 | 要赢了 | [sly question, high] 咱们要赢了吗？ [pride escapes, 要赢了 bright and high] 要赢了！ [quick, evenly counted] 九十九分了！ [short push, lower] 别停笔！ | -
+a_china_winning0 | 要赢了 | [sly question, held low] 咱们要赢了吗？ [pride escapes, the second 要赢了 bright and high] 要赢了！ [quick, evenly counted] 九十九分了！ [short push, lower] 别停笔！ | -
 a_china_losing0 | 醒醒 | [hard, like a ruler] 他们要赢了！ [same height, faster] 就剩一道题了！ [the peak, close to him on 醒醒] 醒醒！ | -
 a_china_flood_soon0 | 高处 | [loud, very short, a step up] 涨潮！十秒！ [the peak, struck on 高处] 全班上高处！ [drops, hard] 快！ | -
 a_china_ebb_soon0 | 深水区 | [starts high, steps down evenly] 退潮！还有十秒！ [lowest, hard on 深水区] 船，都去深水区！ | -
 a_china_flood0 | 船 | [tidy, short, clear lift on 船] 潮水涨了，船能走了。 [mild and even, chalk still moving] 这个要考的。 | - | moment=It came exactly on the minute. You paint the bay blue with the side of the chalk and tell them to remember this.
 a_china_ebb0 | 路 | [settles down, eyebrows up] 潮水退了。 [inviting, tone climbs] 看见什么了？ [gives it away, 路 a step up] 一条路。 | -
-a_china_tide_risk0 | 高处 | [loud, clipped] 车！ [same note, faster] 水来了！ [the peak, 高处 thrown upward] 往高处走！ | -
-a_china_ship_risk0 | 深水区 | [sharp, only the first step] 船！ [level, running on] 水太浅了！ [the peak, 深水区 pushed far out] 去深水区！ | -
+a_china_tide_risk0 | 高处 | [loud, clipped] 车！ [same note, faster] 水来了！ [the peak, 高处 thrown upward] 都往高处走！ | -
+a_china_ship_risk0 | 深水区 | [sharp, only the first step] 船！ [level, running on] 水太浅了！ [the peak, 深水区 pushed far out] 快去深水区！ | -
 a_china_ship_aground0 | 为什么 | [puts the chalk down, level] 船搁浅了。 [short, over his glasses on 为什么] 为什么？ [murmured to the notebook] 这个要考的。 | -
 a_china_tank_drowned0 | 太贵 | [quiet, short word ending] 淹了一辆车。 [page closing, slow weight on 太贵] 这一课，学费太贵了。 | -
 a_china_sea_stopped0 | 进水 | [neutral, flat, no weight yet] 楼停工了。 [lifts one eyebrow, voice up] 为什么？ [simple answer, down on 进水] 进水了。 [bell-like, light] 课间休息。 | -
 a_china_ice_risk0 | 太薄 | [one hard crack, loud] 冰！ [pinched, very fast, on 太薄] 太薄了！ [flat, straight forward] 车都下来！ | -
 a_china_ice_ship_risk0 | 快走 | [urgent, vowels cut off] 港口要冻上了！ [hard, peak on 快走] 还没走的船，快走！ | -
-a_china_ice_broken0 | 算错 | [reads it slowly, no colour] 有辆车掉进冰里了。 [honest, low, lands on 算错] 是我……算错了。 | -
+a_china_ice_broken0 | 算错 | [reads it slowly, no colour] 有辆车压破了冰，掉下去了。 [honest, low, lands on 算错] 是我……算错了。 | -
 a_china_vent_taken0 | 正确 | [reads the answer, clear weight] 热泉归我们。 [tick, tiny lift on 正确] 回答正确。 | -
 a_china_vent_taken1 | 拿下 | [delighted, much too loud on 拿下] 热泉拿下了！ [rattled off high, chalk flying] 都记下来！这个要考的。 | -
 a_china_vent_lost0 | 扣一分 | [clipped, no comment] 热泉丢了。 [one step below, dry on 扣一分] 扣一分。 | -
 a_china_vent_lost1 | 拿回来 | [states the problem, slow] 热泉到他们手里了。 [tilts upwards, voice left waiting] 怎么办？ [soft, certain, weight on 拿回来] 拿回来嘛。 | -
 a_china_vent_threat0 | 抢 | [high, like a snap] 热泉！ [no gap, one tone up on 抢] 他们要抢！ [lower, short] 您得比他们快！ | -
-a_china_attacked0 | 您来 | [clear, sharp, up on 您来] 这题您来！ [faster, half a step down] 有单位挨打了！ [short, expects it now] 快！ | 这题您来！有单位出事了！快！
+a_china_attacked0 | 您来 | [clear, sharp, up on 您来] 这题您来！ [faster, half a step down] 咱们有人挨打了！ [short, expects it now] 快！ | 这题您来！咱们有人出事了！快！
 a_china_base_attacked0 | 基地 | [基地 wide, loudest] 基地！ [faster, level, for a full hall] 他们打上门来了！ [lower, pushed away] 放下笔，快去！ | 基地！他们找上门来了！放下笔，快去！
 a_china_hq_danger0 | 修 | [all in one breath, climbing] 指挥中心！要倒了！ [the peak, loud and clear on 修] 快修！ [lower, very short] 快！ | -
 a_china_building_lost0 | 下一页 | [calm, one beat of regret] 楼没了一座。 [stroke of the pen, even] 划掉。 [turns it, brighter on 下一页] 翻到下一页。 | -

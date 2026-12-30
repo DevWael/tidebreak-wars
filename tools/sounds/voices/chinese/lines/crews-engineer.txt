@@ -1,6 +1,6 @@
 v_engineer_select0 | 工具 | [far too quiet, scolding climb to 工具] 谁动我工具了？ | -
 v_engineer_select1 | 弄坏 | [sighs, drops hard onto 弄坏] 唉，又弄坏啥了？ | -
-v_engineer_select2 | 让开 | [clipped, 让开 shoved out first] 让开， [already muffled and lower] 我来看。 | -
+v_engineer_select2 | 让开 | [clipped, 让开 shoved out first] 让开， [already muffled and lower] 我看看。 | -
 v_engineer_select3 | 糊 | [knowing sigh, sinks softly onto 糊] 哎，烧糊了吧。 | -
 v_engineer_select4 | 插电 | [patient, level, two hard taps on 插电] 您插电了没有？ | -
 v_engineer_move0 | 你 | [tossed lightly, sharp point on 你] 来，这个你拿着。 | -
@@ -13,7 +13,7 @@ v_engineer_attack1 | 拆 | [narrows her voice, aims] 那颗螺丝， [flicks 拆
 v_engineer_attack2 | 谁 | [outraged, voice cracks on 谁] 这线谁接的？ | 这谁给绑的？
 v_engineer_attack3 | 歪 | [offended, drags out 歪] 这墙歪了。 [brightens at once, marching off] 看我的。 | 这门歪了。看我的。
 v_engineer_attack4 | 大扳手 | [full throat, 大扳手 hit hardest] 大扳手，递给我！ | 大的那个，给我！
-v_engineer_ability0 | 别 | [frozen lips, held breath, 别 long and thin] 先别跟我说话。 | 大家先安静。 | speed=normal
+v_engineer_ability0 | 别 | [frozen lips, held breath, thin on 别] 先别跟我说话。 | 大家先安静。 | speed=normal
 v_engineer_ability1 | 乖 | [crooned low, 乖 very long] 乖…… [melts, a tiny pat] 就差一圈。 | 乖……马上就好。
 v_engineer_ability2 | 归我 | [brisk bargain, all on one note] 要是成了， [cheeky lift, lands on 归我] 功劳归我！ | 要是转了，功劳归我！
 v_engineer_retreat0 | 螺丝刀 | [frantic, scrambles up to 螺丝刀] 哎，我螺丝刀呢？ | 谁看见我钳子了？

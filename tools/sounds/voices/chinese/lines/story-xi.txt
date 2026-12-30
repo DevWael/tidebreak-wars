@@ -102,7 +102,7 @@ m_xi5_yours1 | 两个 | [innocent, much too light, 两个 sung] 您有两个大�
 m_xi5_falls5 | 最后 | [the party stops in his throat, 最后 sinks] 最后一条船在哪儿？ | -
 m_xi5_hers0 | 柳 | [finger stops on the list, 柳 quiet] 那是柳的船。 [no bounce, older by a year] 她总是最后一个。 | -
 m_xi5_nobody0 | 谁也不许 | [low growl, held back] 谁也不许碰开关。 [whole harbour, 谁也不许 one huge long shout] 谁也不许！ | -
-m_xi5_see1 | 那儿 | [one breath that becomes a word] 那儿！ [surer, 那儿 higher each time] 那儿！那儿！ | -
+m_xi5_see1 | 那儿 | [one breath that becomes a word] 那儿！ [surer, highest on the last 那儿] 那儿！那儿！ | -
 m_xi5_home-now3 | 还 | [usual apology, tired, low, by rote] 我们来晚了…… [looks up, 还 comes out quietly, long] 灯还亮着。 | -
 m_xi5_always0 | 一直 | [quiet as at a cradle, warm on 一直] 会一直亮着。 [by heart, softly, coat round her] 给最后回家的人。 | -
 m_xi5_book0 | 同一个词 | [timid, a small voice from the back] 等等。我查过了。 [owns up, a little faster] 它从没说过着火。 [full of wonder, slower, 同一个词 opens up] 一直都是同一个词。 | -

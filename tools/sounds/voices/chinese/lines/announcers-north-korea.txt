@@ -40,7 +40,7 @@ a_north-korea_bad_place0 | 批准 | [short and flat, stamped] 此处不批。 [r
 a_north-korea_job_cancelled0 | 取消 | [one exact stroke on 取消, short clean end] 命令取消。 [stamps it, tiny pleasure, light] 特此通报。 | -
 a_north-korea_sold0 | 帽子 | [discreet, level, cut short] 楼房售出。 [conspiratorial, nearly whispered, very quick on 帽子] 收据在我帽子里。 | -
 a_north-korea_repair_start0 | 尺子 | [even march, no hurry] 维修开始。 [warmly exact, neat weight on 尺子] 钉子间距，用尺子量。 | -
-a_north-korea_enemy_power0 | 违禁 | [icy, stretched, highest on 违禁] 他们造出了违禁武器！ [thin, a little too fast] 请立即拆除！ | 他们造出了违禁机器！请立即拆除！
+a_north-korea_enemy_power0 | 违禁 | [icy and tight, highest on 违禁] 他们造出了违禁武器！ [thin, a little too fast] 请立即拆除！ | 他们造出了违禁机器！请立即拆除！
 a_north-korea_enemy_ready0 | 手 | [too controlled, no vibration] 他们的武器就绪！ [insists on it, higher] 我很镇定！ [lower, control goes on 手] 手……不太镇定。 | 他们的机器就绪！我很镇定！手……不太镇定。
 a_north-korea_strike0 | 红圈 | [sharp, not yet full] 来袭！ [the peak, hard on 红圈] 全体离开红圈！ [lower, form forgotten] 快快快！ | -
 a_north-korea_strike_stopped0 | 呼吸 | [holds the last of his air] 他们没打中。 [lets the air go, floats on 呼吸] 现在，准许呼吸。 | 他们的没到达。现在，准许呼吸。

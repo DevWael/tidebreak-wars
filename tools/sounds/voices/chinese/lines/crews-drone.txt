@@ -8,7 +8,7 @@ v_drone_move1 | 左 | [lip-close, 左 nudged half a tone up] 拇指，往左。 
 v_drone_move2 | 站 | [nearly proud, first 站 lifts high] 我连站都没站。 | -
 v_drone_move3 | 又一朵 | [guide's microphone voice, politely rising] 您左边，一朵云。 [same voice, 又一朵 flatter and longer] 又一朵。 | -
 v_drone_move4 | 还是 | [monotone, half asleep] 直走。 [还是 stretched thin, sinking through the floor] 还是直走。 | -
-v_drone_attack0 | 点一下 | [crisp as a switch on 点一下] 点一下。 [longer, sinking, already bored] 好了。 | 按一下。好了。
+v_drone_attack0 | 点一下 | [crisp as a switch on 点一下] 点一下。 [lower, sinking, already bored] 好了。 | 按一下。好了。
 v_drone_attack1 | 别动 | [slides nearer, voice narrowing on 别动] 别动。 [short, polite, already finished] 好，谢谢。 | 看这边。好，谢谢。
 v_drone_attack2 | 下一位 | [bored but brisk, leans on 下一位] 好，下一位。 | 后面的，请。
 v_drone_attack3 | 真 | [murmurs as she zooms closer] 躲草丛里。 [admiring, 真 far too long] 真聪明。 | 躲树后面。真聪明。

@@ -11,7 +11,7 @@ e_pakistan_greeting0 | 吵架 | [noble, wide open] 欢迎，指挥官。 [father
 e_pakistan_defeat0 | 真是 | [astonished, slow and low] 在自己家里，输给了客人。 [recites it gently, a little sing-song] 我总说，您就当自己家…… [silence, then opens warm and wide on 真是] 今天，还真是了。 | - | moment=He should be angry, and finds that he is proud of you. He says this courtesy to every guest; today it has simply come true, and he smiles.
 e_pakistan_victory0 | 茶 | [low, truly sorry] 请原谅，指挥官。 [embarrassed, soft, as if he had spilled something] 我好像……赢了。 [brightens gently, slopes down on 茶] 给您倒杯茶，好吗？ | -
 e_ukraine_greeting0 | 可算 | [splashes to a stop, hoarse, highest on 可算] 指挥官！可算来了！ [stumbles over his words, breathless] 等您的工夫，我绕海湾跑了两圈！ [already turning away, voice fading] 再来一圈！ | -
-e_ukraine_defeat0 | 超过 | [one loud laugh, stunned on 超过] 哈！您超过我了！ [falls down a pitch, really asking] 怎么做到的？ [indignant and delighted, bouncing] 我都飞起来了！ [begging, quick, like a boy] 再来！再来一次！ | -
+e_ukraine_defeat0 | 超过 | [one loud laugh, stunned on 超过] 哈！您超过我了！ [falls down a pitch, really asking] 您怎么开的呀？ [indignant and delighted, bouncing] 我都飞起来了！ [begging, quick, like a boy] 再来！再来一次！ | -
 e_ukraine_victory0 | 谁 | [two quick leaps, voice cracking] 赢啦！我赢啦！ [big warm squeeze, vowels bursting] 您打得真棒！ [freezes, thin little voice] 等等…… [speeds off, highest on 谁] 我的车，谁在开呀？ | -
 e_russia_greeting0 | 冬天 | [breath through the beard, no reproach] 您来晚了。 [one breath, then deep on 冬天] 冬天先到了。 | - | speed=normal
 e_russia_defeat0 | 您 | [hollow, counting old years] 我以为，冬天够厉害了。 [waits, warm under the bass on 您] 后来，您来了。 | -

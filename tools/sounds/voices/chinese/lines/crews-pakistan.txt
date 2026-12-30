@@ -9,4 +9,4 @@ v_pakistan_attack0 | 场外 | [run-up, swing, 场外 flies out] 一棒打出场�
 v_pakistan_attack1 | 中路 | [certain, rises to 中路, opens wide] 这球，走中路！ | 不偏不倚，正好！
 v_pakistan_attack2 | 没影 | [climbs step by step, disbelieving] 高了，更高了…… [没影 tips over into falsetto] 没影了！ | 高了，更高了……真棒啊！
 v_pakistan_retreat0 | 来得及 | [short burning breaths, thrown first] 往回跑！ [higher, clinging to 来得及] 来得及！ | 掉头！赶得上！
-v_pakistan_retreat1 | 休息 | [catching breath, light lift on 休息] 中场休息而已。 [gentle, close, no commentary now] 有我呢。 | 就歇一会儿。有我呢。
+v_pakistan_retreat1 | 休息 | [catching breath, light lift on 休息] 就是中场休息。 [gentle, close, no commentary now] 有我呢。 | 就歇一会儿。有我呢。
