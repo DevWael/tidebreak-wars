@@ -14,14 +14,14 @@ m_xi1_means0 | 着火了 | [interpreter at a grand dinner, smooth] 它说：晚�
 m_xi1_tidy0 | 更糟 | [thinks aloud, evenly spaced] 会走路的灯，哪儿都照得到。 [lower, 更糟 quietly closed] 这更糟。 | -
 m_xi1_asks0 | 不是 | [hushed, watching every blink] 它在挨个儿问小岛一件事。 [slower, sorry for it, 不是 sinks softly] 小岛都说：不是。 | -
 m_xi1_gone2 | 哪儿 | [cheerful start, slows down on 哪儿] 那它想去哪儿？ | -
-m_xi1_empty0 | 空着 | [chirps, bright and quick] 没人知道！ [slower, puzzled, voice shrinking on 空着] 它的地址从{1962年|一九六二年}起就空着。 [understands it, tiny] 所以，它自己在找。 | -
+m_xi1_empty0 | 空着 | [chirps, bright and quick] 没人知道！ [slower, puzzled, voice shrinking on 空着] 它的地址从{1962年|一九六二年}起就空着。 [understands it, tiny] 所以，它自己在找。 | - | speed=normal
 m_xi1_alone0 | 很久 | [adds the years, equal level steps] 从{1962年|一九六二年}起。 [one step trips, 很久 gets warmer] 走了很久。 | -
 m_xi1_room0 | 港口 | [grabs your shoulder, bursting] 指挥官！ [swelling loud and golden, 港口 widest] 我知道有个港口，放得下一座灯塔！ | -
 m_xi1two_briefing2 | 休想 | [slams like a gate, one loud blow] 休想！ [deals boats, quick and generous] 快艇归我！ [slides the odd ones over, sly] 故意往下沉的那些，归您。 | -
 m_xi1two_mind0 | 上岸 | [short and sharp] 岛上有炮！ [showing off, broad, 上岸 loudly stretched] 我的船能开上岸！ [lowers his voice too late] 您的船眼红了。 | 岛上有麻烦！我的船能开上岸！您的船眼红了。
 m_xi1two_shells1 | 看得见 | [one dry knock, then level] 指挥官。你们的大船什么也看不见。 [supplies the missing part, level, 看得见 raised] 哈特姆看得见。去问他。 | -
-m_xi1two_under0 | 潜艇 | [alarmed, high and fast, 潜艇 sharp] 有潜艇！ [first half high, second half low] 水面归我，水下归您！ | -
-m_xi1two_ahead0 | 前头 | [worried, faster towards the trap] 十一号往西去了，那边有埋伏！ [crisp push on 前头] 您潜到前头去。 [melts, already trotting along] 我陪它走！ | -
+m_xi1two_under0 | 潜艇 | [alarmed, high and fast, 潜艇 sharp] 有潜艇！ [first half high, second half low] 水面归我，水下归您！ | 水下有动静！水面归我，水下归您！
+m_xi1two_ahead0 | 前头 | [worried, faster towards the trap] 十一号往西去了，那边有埋伏！ [crisp push on 前头] 您潜到前头去。 [melts, already trotting along] 我陪它走！ | 十一号往西去了，那边有人堵着！您潜到前头去。我陪它走！
 m_xi1two_gate-late0 | 全是船 | [whiny for a second] 十一号在等呢。 [louder, stretches 全是船] 往西的路上全是船！ | -
 m_xi1two_day-near0 | 赶紧 | [counts it out, breath flying] 再过两分钟天就亮了！ [pleads, thinner, highest on 赶紧] 十一号得赶紧走！ | -
 m_xi2_briefing0 | 朋友 | [chatty, bouncing, like the latest news] 十一号坐到火山里去啦！里头亮亮的。 [pleased for both, 朋友 long and bright] 它以为那是朋友！ | -
@@ -38,7 +38,7 @@ m_xi2_wheel1 | 您来开 | [affronted, one degree higher, very crisp] 他们要�
 m_xi2_form0 | 表格 | [approving, reading through the noise, bright] 他们可有礼貌了！ [higher, much impressed, 表格 on tiptoe] 连被带走都有表格填！ | -
 m_xi2_counter1 | 整个 | [doubtful, squinting, low] 那不是货车。 [voice climbs, wide on 整个] 整个邮局都来了！ | -
 m_xi2_warm2 | 道谢 | [status report, a warm glow behind it] 炉子又热了。 [by mistake, 道谢 softer and warmer] 这不是道谢。 [crisp again, page turned] 这是通知。 | -
-m_xi2_means0 | 还真 | [dreamy, long warm vowels] 它说：好暖和呀。 [by habit, quick and light] 要么是：着火了。 [a stop, smaller, doubt leans on 还真] 这次，还真可能是着火了。 | -
+m_xi2_means0 | 真 | [dreamy, long warm vowels] 它说：好暖和呀。 [by habit, quick and light] 要么是：着火了。 [a stop, smaller, doubt leans on 真] 这次，好像真着火了。 | -
 m_xi2_sees0 | 十分钟 | [observes neutrally, level, no colour] 它谁也没看，只看我的炉子。 [badly kept secret, 十分钟 slightly higher] 看了十分钟。 | -
 m_xi2two_door2 | 抄表 | [doorbell joy, two bright high notes] 有人在它门口！ [wide-eyed, passes it on, 抄表 squeaks happily] 说是来抄表的！ | -
 m_xi2two_stop3 | 开关 | [broad and fearless, deep chest voice] 我往它面前一站，它就停！ [calls back, serious, bites 开关] 您别让他们碰开关！ | -
@@ -52,9 +52,9 @@ m_xi3_stand0 | 站 | [a magician's hush, long mysterious 站] 站到灯旁边，
 m_xi3_again0 | 几点 | [groans, sees the lights] 退件处又来了。 [scandalised, jumps up on 几点] 都几点了！ [grudging admiration, lower, voice sinking] 真敬业啊。 | -
 m_xi3_good0 | 着火了 | [very learned, slow and round] 它说：这灯真好看。 [footnote, 着火了 quick and airy] 要么是：着火了。 | -
 m_xi3_turns4 | 别人 | [high alarm, running along] 它转身了！ [outraged, 别人 highest and longest] 别人也有灯！ | -
-m_xi3_who0 | 滋味 | [grumbles, up and down again] 这灯不对！ [slows, sinks] 现在我懂了…… [quiet, caught, 滋味 almost whispered] 是这滋味。 | -
+m_xi3_who0 | 滋味 | [grumbles, up and down again] 这灯不对！ [slows, sinks] 现在我懂了…… [quiet, caught, 滋味 almost whispered] 这是什么滋味。 | -
 m_xi3_reads4 | 你们那盏 | [out of the dark, flat] 别动我的灯。 [very even, then a long stop] 它是对的。 [one tone sharper on 你们那盏] 不对的是你们那盏。 | -
-m_xi3_counted1 | 两遍 | [exact, low, each word placed] 你们那盏灯后面，等着退件处的人。 [dry and even] 我数过了。 [a stop, a hint of vanity on 两遍] 数了两遍。 | -
+m_xi3_counted1 | 两遍 | [exact, low, each word placed] 你们那盏灯后面，有退件处的人。 [dry and even] 我数过了。 [a stop, a hint of vanity on 两遍] 数了两遍。 | -
 m_xi3_south1 | 救 | [calls her name, warm and long] 柳！ [runs out of breath, laughing, hugs 救] 你救了一盏灯！ | -
 m_xi3_error0 | 说出去 | [through closed teeth, fast, bites 说出去] 请不要说出去。 | -
 m_xi3_at-z4 | 守 | [short and firm on 守] 守在这里。 [steady as a clock] 海水要来了。 [lower, promises it] 之后，谁也追不上你们。 | -
@@ -70,9 +70,9 @@ m_xi4_sing0 | 什么都 | [one short bright call] 就是现在！ [hoots into th
 m_xi4_stop0 | 石头 | [an audible nod, short warm breath] 很好。 [less and less air, 石头 fading] 现在，大家都是石头。 | -
 m_xi4_stone0 | 沙子 | [mumbled spell, one low humming note] 我是石头。我是石头。 [one eye opens, aggrieved, low on 沙子] 指挥官，我茶里进沙子了。 | -
 m_xi4_taken6 | 最大的 | [dazzled, high, voice spinning round] 好多箱子！ [quick, urgent, up on 最大的] 找最大的那个！ | -
-m_xi4_box-one0 | 左脚 | [rummaging, voice inside the box, 左脚 lifted] 四百只鞋，全是左脚的。 [low, long with pity] 有人一定很伤心。 | -
-m_xi4_box-two0 | 退回来 | [reads line one, clear, flat] 雨伞。 [reads the second, a tiny stop] 寄到沙漠。 [a stop, then 退回来 stamped flat] 退回来了。 | -
-m_xi4_opened1 | 最后 | [loud and proud, reads it out] 在这儿！十一号站。地址：空。 [slower, spells it out] 下面还有很小的字： [reads a secret, close, 最后 hushed and long] 给最后回家的人。 | -
+m_xi4_box-one0 | 左脚 | [rummaging, voice inside the box, 左脚 lifted] 四百只鞋，全是左脚的。 [low, long with pity] 有人得多伤心啊。 | -
+m_xi4_box-two0 | 退回来 | [reads line one, clear, flat] 雨伞。 [reads the second, a tiny stop] 寄去沙漠的。 [a stop, then 退回来 stamped flat] 退回来了。 | -
+m_xi4_opened1 | 最后 | [loud and proud, reads it out] 在这儿！十一号站。地址：空。 [slower, spells it out] 下面还有很小的字： [reads a secret, close, 最后 hushed and long] 给最后回家的人。 | - | speed=normal
 m_xi4_silence0 | 我们 | [another voice, unguarded, low] 凌晨四点…… [quite bare, soft, 我们 almost breath] 最后回家的，总是我们。 | -
 m_xi4_hers5 | 底下 | [clipped, back to business] 箱子装车。炮在我的人手里。 [item three, slipped in fast, 底下 barely lifted] 他们在炮底下待了一整天。 | 箱子装车。院子在我的人手里。他们在里面待了一整天。
 m_xi4_no-storm0 | 说一声 | [hoarse, climbing] 炮底下？一整天？ [laughing, helpless, wide on 说一声] 柳，你倒是说一声啊！ | 就在底下？一整天？柳，你倒是说一声啊！
@@ -93,7 +93,7 @@ m_xi5_briefing1 | 担心 | [counts, low, slow, no colour] 我有九条船在海�
 m_xi5_briefing2 | 特别大 | [scared and thrilled, one breath] 退件处又来信了！ [louder, shocked, 特别大 stands very tall] 字写得特别大！ | -
 m_xi5_paint0 | 最伟大 | [museum hush, voice fills up on 最伟大] 世界上最伟大的灯塔，从前就立在这儿。 [foreman again, short and dry] 开工吧，指挥官！ | -
 m_xi5_first3 | 灯 | [breath let go, just audible] 船来了。 [reads it off the water, 灯 unsteady] 从来没人给它们留过灯。 | -
-m_xi5_out-goes3 | 啊 | [jumping, counting to the sky] 八条！八条到家了！ [the cheer stops, 啊 tiny and bare] 还有……啊。 | -
+m_xi5_out-goes3 | 啊 | [jumping, counting to the sky] 八条！八条到家了！ [the cheer stops, 啊 tiny and bare] 还有……啊…… | -
 m_xi5_bulb0 | 灭了 | [bellows at the dark tower, lands on 灭了] 它灯里的火灭了！ [slapping pockets, hoarse, lower] 那火还是{1962年|一九六二年}点的！ | -
 m_xi5_one0 | 炉子 | [no colour, very fast thinking] 还有一条船在外面。 [firm, straight to it] 我有火，指挥官。 [plain as bread, short, 炉子 firm] 我有炉子。 | -
 m_xi5_lit4 | 手拉着手 | [the sun returns, quick bright climb] 亮了！炉子把灯点着了！ [soft, melting with delight on 手拉着手] 它们手拉着手呢！ | -
