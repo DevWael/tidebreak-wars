@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: a shooting range. Every weapon fires at what it is good against, in lanes beside each other, and pictures
 /// are taken from the muzzle to the hit. tools/range.py calls it and puts the pictures together.
-/// --range=FOLDER --guns=ID,ID,... [--moments=0.05,0.2,...] [--lanes=4] [--far=METRES] [--zoom=82] [--gap=14] [--at-sea] [--upgrades=ID]
+/// --range=FOLDER --guns=ID,ID,... [--moments=0.05,0.2,...] [--lanes=4] [--far=METRES] [--zoom=82] [--gap=14] [--at-sea] [--upgrades=ID] [--prey=ID]
 /// </summary>
 public partial class Range(Main main, string folder) : Node
 {
@@ -43,6 +43,7 @@ public partial class Range(Main main, string folder) : Node
                 UnitType? owner = world.Types.All.FirstOrDefault(t => t.Guns.Contains(gun));
                 if (owner == null) { GD.Print($"nobody has {gun.Id}"); continue; }
                 string prey = gun.Prefers[(int)Armour.Hull] > 0 && gun.Prefers[(int)Armour.Heavy] == 0 ? "pike" : gun.Prefers[(int)Armour.Air] > 0 && gun.Prefers[(int)Armour.Heavy] == 0 ? "boar" : sea ? "pike" : gun.Prefers[(int)Armour.Infantry] > gun.Prefers[(int)Armour.Heavy] + 30 ? "conscripts" : "bulwark";
+                prey = Option("prey", prey);
                 float z = middle.Y + (n - (row.Length - 1) / 2f) * gap, half = Math.Min(wanted, Math.Max(3, gun.Range / 1000f * 0.9f)) / 2;
                 pairs.Add((gun, Add(owner, 0, middle.X - half, z, 1), Add(world.Types[world.Types.Find(prey)], 1, middle.X + half, z, -1), 0));
             }

@@ -59,6 +59,8 @@ internal static class SeaPower
             (int made, long spent, long all) = tally.Kinds.GetValueOrDefault(world.TypeOf(by).Id);
             tally.Kinds[world.TypeOf(by).Id] = (made, spent, all + worth);
         };
+        if (lift is "noyard" or "none") Builder.Yardless = (_, _) => true;
+        if (lift is "yard" or "all") Builder.Yardless = (match, player) => (Half(match.Setup.Seed) >> match.Setup.Players[player].Side & 1) != 0;
         if (lift == "notide") Builder.Tideless = (_, _) => true;
         if (lift == "nofleet") Builder.Adrift = (_, _) => true;
         if (lift == "none") Builder.Tideless = Builder.Adrift = (_, _) => true;
@@ -75,7 +77,7 @@ internal static class SeaPower
             if (Interlocked.Decrement(ref left[row]) == 0) lock (rows) Line(jobs[j].Map, jobs[j].Sea.ToString(), rows[(row * matches)..((row + 1) * matches)]);
         });
         World.Harmed = null;
-        if (lift is "half" or "tide" or "fleet" or "all") Console.WriteLine($"those {(lift == "all" ? "with all of the new" : lift == "fleet" ? "whose ships are not sent back and forth" : lift == "tide" ? "that sail with the tide" : "whose guns reach further at high water")} won {rows.Count(r => r.Winner >= 0 && (r.Without >> r.Winner & 1) == 0)} of {rows.Count(r => r.Winner >= 0)}");
+        if (lift is "half" or "tide" or "fleet" or "yard" or "all") Console.WriteLine($"those {(lift == "all" ? "with all of the new" : lift == "fleet" ? "whose ships are not sent back and forth" : lift == "tide" ? "that sail with the tide" : lift == "yard" ? "with an early yard on small coasts" : "whose guns reach further at high water")} won {rows.Count(r => r.Winner >= 0 && (r.Without >> r.Winner & 1) == 0)} of {rows.Count(r => r.Winner >= 0)}");
         if (jobs.Length > matches)
         {
             foreach (SeaSpeed sea in seas) if (maps.Length > 1) Line("all", sea.ToString(), [.. rows.Where((_, j) => jobs[j].Sea == sea)]);
@@ -181,7 +183,7 @@ internal static class SeaPower
             watched.TryRemove(world, out _);
             battles.TryRemove(world, out int battle);
             moments.TryRemove(world, out _);
-            return new Row(match.Winner, lift is "half" or "tide" or "fleet" or "all" ? Half(seed) : world.Unlifted, world.Tick, [.. match.Setup.Players.Select(p => (byte)p.Side)], of, battle, early, high);
+            return new Row(match.Winner, lift is "half" or "tide" or "fleet" or "yard" or "all" ? Half(seed) : world.Unlifted, world.Tick, [.. match.Setup.Players.Select(p => (byte)p.Side)], of, battle, early, high);
         }
     }
 }
