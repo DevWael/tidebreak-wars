@@ -16,6 +16,7 @@ A war for one player without an end: 18 regions of an invented coast on a living
 | **He does not defend** | The armies on the map decide. |
 | **Capital** | The last region of a power, with a star: one level better, and more gifts in its base. The later it comes to that, the more. |
 | **Level** | It begins where the player says. After a win +16, after a loss -45 hundredths of a level, between -150 and +130 from the start, and never below one level under Easy or above Admiral. Below Easy no computer plays worse, so the player gets a tank, money and a wall, and the enemy brings one gift only. |
+| **Big weapons** | None as long as the enemy of the match plays on Easy: one missile razed the whole base of a beginner. From Medium on all of them. |
 | **Others** | They recruit, attack where they are strong, prefer the largest one, and remember who took regions from them. Rules decide those fights, with one die. |
 | **Memory** | Each commander has five lines: new, lost one fight, lost two, is winning, last region. `data/conquest/lines.csv`. |
 | **The end** | All regions are his. The map plays the whole war once more in a few seconds, and the panel tells who fell when and to whom. |

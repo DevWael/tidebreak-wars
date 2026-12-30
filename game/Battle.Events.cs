@@ -19,6 +19,7 @@ public partial class Battle
     {
         get
         {
+            if (Moving is >= 0 and var moving) return Now.Place[moving];
             (int home, int best) = (-1, int.MaxValue);
             for (int i = 0; i < Now.Count && best > 0; i++)
             {
@@ -28,6 +29,21 @@ public partial class Battle
                 if (rank < best) (home, best) = (i, rank);
             }
             return home >= 0 ? Now.Place[home] : StartView;
+        }
+    }
+    /// <summary>The base vehicle of somebody who has nothing left that keeps him alive but this: there his home is. Otherwise -1.</summary>
+    private int Moving
+    {
+        get
+        {
+            int vehicle = -1;
+            for (int i = 0; i < Now.Count; i++)
+            {
+                if (!Now.Alive[i] || Now.Player[i] != Player || Match.World.Types[Now.Type[i]] is not { KeepsAlive: true } type) continue;
+                if (type.IsBuilding) return -1;
+                if (vehicle < 0) vehicle = i;
+            }
+            return vehicle;
         }
     }
     /// <summary>The news for the list, the minimap and the Space key.</summary>
