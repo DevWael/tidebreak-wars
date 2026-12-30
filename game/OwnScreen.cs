@@ -343,7 +343,6 @@ internal sealed partial class OwnScreen : Control
 internal sealed partial class OwnTile(Action<CanvasItem, Rect2, bool> paint) : SetupScreen.Tile
 {
     public void Mark(bool chosen) { Chosen = chosen; QueueRedraw(); }
-    public bool IsChosen => Chosen;
 
     public override void _Draw()
     {

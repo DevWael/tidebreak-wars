@@ -75,14 +75,9 @@ Measured beside other work on the same computer, so the times are rough.
 
 ## Sounds that nothing plays
 
-Nothing was deleted, and nothing is kept out of the package.
+`surge` (200 KB in the game) and `drown0` to `drown2` (137 KB) had a row and no line of the code that asked for them. With 0.27 they left the game and lie in `tools/sounds/unused`, because `giants.py` makes the steps in the water out of them. `tools/unused.py sounds` finds such files.
 
-| File | `.wav` | In the game now | Why |
-|---|---|---|---|
-| `surge` | 988 KB | 200 KB | It has a row and a player, and no line of the code asks for it. [sound.md](sound.md) says so too |
-| `drown0` to `drown2` | 671 KB | 137 KB | It has a row, and no line asks for it. Units make no sound when they are lost |
-
-`fall` is said to be unused in `SoundTable.cs`, but the houses play it. All speech has a line that plays it: the 53 lines that the narrator no longer says have no files any more. All other files belong to a row, a loop, a weapon, the music or a picture of the code that names them.
+All speech has a line that plays it: the 53 lines that the narrator no longer says have no files any more. All other files belong to a row, a loop, a weapon, the music or a picture of the code that names them.
 
 ## What an ear should check
 

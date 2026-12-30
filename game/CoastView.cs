@@ -434,7 +434,7 @@ public sealed partial class CoastView : Node3D
         if (region is { } r) middle = middle.Lerp(PlaceOf(r) with { Y = 0 }, 0.92f);
         // The picture stays on the table: nobody wants to see the room around it.
         float half = whole * 0.249f * size.X / size.Y, deep = whole * 0.285f;
-        if (region != null) middle = new Vector3(half < 400 ? Mathf.Clamp(middle.X, half - 30, 830 - half) : 400, 0, deep < 240 ? Mathf.Clamp(middle.Z, deep - 12, 490 - deep) : 250);
+        if (region != null) middle = new Vector3(half < 400 ? Mathf.Clamp(middle.X, half - 30, 830 - half) : 400, 0, deep < 240 ? Mathf.Clamp(middle.Z, 0.78f * deep, 490 - 0.5f * deep) : 250); // the bars above and below cover the edge
         middle.X += side * whole * 0.42f;
         (_aim, _target) = (middle, middle + new Vector3(0, 0.875f, 0.485f) * whole);
         if (atOnce) (_place, _eye) = (_aim, _target);

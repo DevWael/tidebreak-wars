@@ -54,7 +54,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
             Side(sides, enemy, Sides.Ink(Sides.Colour(1 - Sides.Own)));
         }
         Menu.Line(right);
-        Fact("attack", T("Your goal"), battle.Mission != null ? now.Duty is { } goal ? T(goal.Text) : "–" : now.Wave != null ? now.Wave.Won ? T("Hold out as long as you can") : P(Survival.Goal, $"Hold out against {Survival.Goal} waves", $"Hold out against {Survival.Goal} waves") : now.Harbour != null ? T("Hold the harbour for 10 minutes") : battle.Match.Setup.Leader is >= 0 and var leads && battle.Match.World.SideOf(leads) != Sides.Own ? T($"Destroy the base of {T(Commanders.Commander.Of(battle.Match.Setup.Players[leads].Country)!.Name)}") : battle.Base != null ? Sides.Many ? T("Destroy all other teams") : T("Destroy the enemy base") : P(battle.Match.PointsToWin, $"Hold vents: {battle.Match.PointsToWin:N0} points win", $"Hold vents: {battle.Match.PointsToWin:N0} points win"));
+        Fact("attack", T("Your goal"), battle.Mission != null ? now.Duty is { } goal ? T(goal.Text) : "–" : now.Wave != null ? now.Wave.Won ? T("Hold out as long as you can") : P(Survival.Goal, $"Hold out against {Survival.Goal} waves", $"Hold out against {Survival.Goal} waves") : now.Harbour != null ? T("Hold the harbour for 10 minutes") : battle.Match.Setup.Leader is >= 0 and var leads && battle.Match.World.SideOf(leads) != Sides.Own ? T($"Destroy the base of {T(Commanders.Commander.Of(battle.Match.Setup.Players[leads].Country)!.Name)}: then all give up") : battle.Base != null ? Sides.Many ? T("Destroy all other teams") : T("Destroy the enemy base") : P(battle.Match.PointsToWin, $"Hold vents: {battle.Match.PointsToWin:N0} points win", $"Hold vents: {battle.Match.PointsToWin:N0} points win"));
         int ours = now.Owner.Count(o => o == Sides.Own), free = now.Owner.Count(o => o < 0), theirs = now.Owner.Length - ours - free;
         // Up to nine are one block each, in the colours of who has them. More are counted.
         HBoxContainer vents = Fact("vent", T("Vents"), now.Owner.Length <= 9 ? "" : Sides.Many ? T($"{ours} yours, {theirs} of the others, {free} free") : T($"{ours} yours, {theirs} the enemy's, {free} free"));
@@ -171,6 +171,8 @@ public sealed partial class OutScreen(Battle battle) : Control
         Menu.Tag(panel, all ? P(rank - 1, $"{rank - 1} teams fight on", $"{rank - 1} teams fight on") : T("Your allies fight on"), Kit.Rest, Kit.Text);
         TeamList.Add(panel, battle, 3);
         Menu.Line(panel);
+        // A battle of a war is not lost by leaving: it stands open on the map, from the last save.
+        if (battle.Match.Setup.War != 0 && battle.Together == null && Conquests.Current?.HasMark(battle.Match.Setup.War) == true) Menu.Words(panel, T("If you leave, this battle waits on the map"), Kit.Text, Kit.Quiet, wrap: 560).Name = "Waits";
         HBoxContainer row = Menu.Row(panel, 14);
         Menu.Key(row, T("Leave"), () => Leave?.Invoke(), 200, Kit.High, size: Kit.Text, icon: "door").SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Gap(row);

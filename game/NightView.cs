@@ -38,7 +38,6 @@ public sealed partial class NightView : Node3D
     public Color Mist => Colors.White.Lerp(new Color(0.24f, 0.31f, 0.44f), Mathf.SmoothStep(0.12f, 0.95f, Dark));
     /// <summary>How many lamps, shots and fires were lit in the last picture.</summary>
     public int Lit => _count;
-    public int Beams => _shafts;
     /// <summary>Whether the shaders look into the picture of this one.</summary>
     public bool IsShown => _shown == this;
     /// <summary>The ground that the picture shows, in m.</summary>

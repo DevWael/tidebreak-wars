@@ -29,9 +29,6 @@ public static class Code
     /// <summary>Whether the drawing can be written so that everybody can read it. One with too much on it, or a name that is too long, cannot, and nobody could play on it.</summary>
     public static bool Fits(Drawing drawing) { try { return Read(Write(drawing)) != null; } catch (FormatException) { return false; } }
 
-    /// <summary>Whether a word is whole but was made by another version of the game.</summary>
-    public static bool IsOther(string word) => Bytes(word) is { } bytes && new Bits(bytes).Plain(0, 5) != OwnCoast.Version;
-
     private static byte[]? Bytes(string word)
     {
         if (word.Length is < 6 or > Longest || word.Any(c => Letters.IndexOf(c) < 0)) return null;
