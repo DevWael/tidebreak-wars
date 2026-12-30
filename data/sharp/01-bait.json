@@ -14,7 +14,7 @@
   "units": [
     {"type": "gold-runner", "player": 0, "count": 6, "at": "start", "tag": "trucks", "name": "Supply Truck"},
     {"type": "skiff-lancer", "player": 0, "count": 3, "at": "bait", "tag": "skiffs"},
-    {"type": "halberd", "player": 0, "count": 3, "at": "guard"},
+    {"type": "halberd", "player": 0, "count": 3, "at": "guard", "tag": "guards"},
     {"type": "cuirassier", "player": 1, "count": 3, "at": "camp", "tag": "raiders", "bold": true},
     {"type": "cuirassier", "player": 1, "count": 3, "at": "camp-2", "tag": "raiders", "bold": true}
   ],
@@ -26,6 +26,7 @@
     {"id": "in", "when": [{"near": "home", "who": "trucks", "least": 1}], "every": 1, "times": 400, "do": [{"safe": "trucks", "at": "home"}]},
     {"id": "home", "when": [{"near": "home", "who": "trucks", "least": 4}], "do": [{"done": "go"}, {"goal": "wash"}]},
     {"id": "dry", "when": [{"after": "home"}, {"alive": "raiders", "most": 0}], "wait": 2, "do": [{"end": "won"}]},
+    {"id": "alone", "when": [{"after": "home"}, {"alive": "skiffs", "most": 0}, {"alive": "guards", "most": 0}], "wait": 3, "do": [{"end": "won"}]},
     {"id": "sea", "when": [{"after": "home"}, {"tide": "Flood"}], "wait": 5, "do": [{"end": "won"}]},
     {"id": "late", "when": [{"not": "home"}, {"tide": "Falling"}], "do": [{"end": "lost", "text": "The trucks are not home."}]},
     {"id": "few", "when": [{"alive": "trucks", "most": 3}], "do": [{"end": "lost", "text": "Too many trucks are lost."}]}

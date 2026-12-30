@@ -91,6 +91,9 @@ internal static class SampleRecord
         return [.. matches];
     }
 
+    /// <summary>Every rival is beaten on Easy, but this one.</summary>
+    internal static PlayedMatch[] AllBut(string last) => [.. RivalMatch.All.Where(m => m.Country != last).Select((m, n) => Match(new DateTime(2026, 12, 3, 19, 0, 0, DateTimeKind.Utc).AddDays(n), 7000 + (ulong)n, "usa", m.Country, m.Map, nameof(BotLevel.Easy), PlayedMatch.KindOf(m.Setup(1, "usa", BotLevel.Easy)), true, 1500))]; // no text
+
     /// <summary>As if this computer had seen a whole match in which nearly everything came through the air, or on the ground.</summary>
     public static void Remember(Match match, int player, bool won)
     {

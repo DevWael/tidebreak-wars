@@ -53,6 +53,14 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
         Plain(this, new Vector2(right, y + 32), value, Kit.Title, soon && Clock % 1 < 0.5 ? Danger : Ink, HorizontalAlignment.Right, Title);
         Plain(this, new Vector2(right, y + 51), about, Kit.Small, Quiet, HorizontalAlignment.Right, Strong);
         _said.Add($"{name}: {value} {about}".TrimEnd());
+        if (Battle.LastOfWave.Any())
+        {
+            // The last few: a press on the number leads to them, and the small map shows them.
+            var few = new Rect2(right - 108, y + 5, 116, Head - 9);
+            Part(this, few, new Color(Gold, Hovers(few) ? 0.26f : 0.12f), new Color(Gold, 0.5f + 0.3f * Mathf.Sin((float)Clock * 3)));
+            Icon(this, "eye", new Vector2(few.Position.X + 20, y + 24), 24, Gold);
+            Button(few, _ => Battle.LookAtTheLast(), new Tip(T("Click to see where."), ""));
+        }
         y += Head;
         // The largest parts first, when there are more than the panel has room for.
         WaveGroup[] shown = [.. wave.Groups.OrderByDescending(g => g.Count).Take(MostRows).OrderBy(g => Array.IndexOf(wave.Groups, g))];
