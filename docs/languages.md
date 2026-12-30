@@ -103,6 +103,7 @@ Keys count by their place, not by the letter that they write, so everything work
 | attack-move | تقدّم وقتال | |
 | key places | المواقع الاستراتيجية | |
 | medals | أوسمة | ميداليات |
+| engineers, of both sides | المهندسون | الفنّيون |
 | the four stances | مطاردة، حراسة، ثبات، عدم إطلاق النار | |
 | graphics | الرسومات | الرسوم, which are fees |
 | vents of a map | "نبع" and one or two words of the place, at most 22 letters. In the sea: "نبع الغراب البحري" | نبع بحر الغراب |

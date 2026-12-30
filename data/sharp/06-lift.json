@@ -10,7 +10,7 @@
     {"sign": "flag", "text": "Lose nobody", "count": "Lost", "most": 0}
   ],
   "players": [{"side": 0, "country": "pakistan", "colour": 0}, {"side": 1, "country": "north-korea", "colour": 1}],
-  "places": {"camp": [1265, 1175, 30], "house-1": [1262, 1160, 6], "house-2": [1270, 1196, 6], "house-3": [1235, 1190, 6], "tanks": [1190, 1130, 16], "nest": [1255, 1140, 12],
+  "places": {"camp": [1265, 1175, 30], "house-1": [1262, 1160, 6], "house-2": [1270, 1196, 6], "house-3": [1235, 1190, 6], "tanks": [1150, 1100, 16], "nest": [1255, 1140, 12],
     "guns-1": [1340, 1300, 14], "guns-2": [1400, 1260, 14], "wall": [1330, 1262, 14]},
   "units": [
     {"type": "barracks", "player": 0, "at": "house-1", "tag": "camp", "name": "Camp"},

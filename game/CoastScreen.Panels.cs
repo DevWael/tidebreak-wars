@@ -240,7 +240,7 @@ public sealed partial class CoastScreen
         Color ink = holds ? Menu.Ink : Look.Bad;
         Menu.Sign(line, CoastSigns.IconOf(Coast.Regions[region].Aid), 28, ink);
         Menu.Words(line, Coast.Regions[region].Name, 24, font: Look.Strong).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Words(line, holds ? T("Holds", "region") : T("Lost", "region"), 21, ink);
+        Menu.Words(line, holds ? T("Holds", "region") : T("Lost", "if we stay away"), 21, ink);
     }
 
     private const int First = 104, Each = 62; // the width of the names and of a column
@@ -310,8 +310,9 @@ public sealed partial class CoastScreen
         {
             var key = new Button { Name = $"Country-{nation.Id}", CustomMinimumSize = new Vector2(86, 60), ToggleMode = true, ButtonGroup = group, ButtonPressed = nation.Id == MatchChoice.Country, MouseFilter = MouseFilterEnum.Stop }; // no text
             Menu.Dress(key, option: true, side: 8);
-            var flag = new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(62, 40), Position = new Vector2(12, 10), Size = new Vector2(62, 40) };
+            var flag = new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(62, 40) };
             key.AddChild(flag);
+            flag.SetAnchorsAndOffsetsPreset(LayoutPreset.Center, LayoutPresetMode.Minsize); // a fixed place would be counted from the other side in Arabic
             key.Pressed += () => { Main.Click(); MatchChoice.SetCountry(nation.Id); Changed?.Invoke(); };
             flags.AddChild(key);
         }
