@@ -26,11 +26,11 @@
     {"type": "drawbridge", "player": 0, "count": 2, "at": "pier", "tag": "boat"},
     {"type": "riflemen", "player": 0, "count": [5, 4, 4, 4], "at": "camp"},
     {"type": "missile-team", "player": 0, "count": 4, "at": "camp"},
-    {"type": "halberd", "player": 0, "count": [3, 2, 2, 4], "at": "camp"},
+    {"type": "halberd", "player": 0, "count": [3, 2, 2, 5], "at": "camp"},
     {"type": "strider", "player": 3, "count": 1, "at": "bank", "tag": "guard"},
     {"type": "coil-crawler", "player": 3, "count": [1, 1, 1, 2], "at": "west-gate", "tag": "guard"},
     {"type": "conscripts", "player": 3, "count": [1, 2, 2, 2], "at": "west-gate", "tag": "guard"},
-    {"type": "coil-crawler", "player": 3, "count": [1, 2, 2, 2], "at": "east-gate", "tag": "guard"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 2, 2, 1], "at": "east-gate", "tag": "guard"},
     {"type": "conscripts", "player": 3, "count": [1, 2, 2, 2], "at": "east-gate", "tag": "guard"},
     {"type": "strider", "player": 3, "count": 2, "at": "market", "tag": "guard"}
   ],
