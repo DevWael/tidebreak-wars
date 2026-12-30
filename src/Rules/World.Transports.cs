@@ -458,21 +458,30 @@ public sealed partial class World
     internal (int Water, int Shore) LandingAt(int goal, int harbour, Mover kind, int reach, int least = 0)
     {
         int region = Map.Region(Mover.Ship, harbour), land = Map.Region(kind, goal), level = Map.Clock.Still ? Map.Clock.Level(0) : Tide.FloodLevel, gx = goal % Map.Width, gy = goal / Map.Width, wide = reach / Map.CellSize, beside = (BoardReach - 4000) / Map.CellSize;
-        (int Water, int Shore) best = (-1, -1);
         long nearest = (long)reach * reach;
-        for (int dy = -wide; dy <= wide; dy += 2)
-            for (int dx = -wide; dx <= wide; dx += 2)
-            {
-                int cx = gx + dx, cy = gy + dy, shore = cy * Map.Width + cx;
-                if ((uint)cx >= (uint)Map.Wide || (uint)cy >= (uint)Map.High || Map.Between(goal, shore) is var far && (far >= nearest || far < Square(least))) continue;
-                if (Map.Floor[shore] - level > HighestBank || Map.Region(kind, shore) != land || !Map.NeverCloses(Map.Shore(kind), shore) || !Map.CanPark(kind, shore) || Map.HouseAt(shore) >= 0 || !IsRoomy(kind, shore)) continue;
-                int water = -1, closest = int.MaxValue;
-                for (int wy = -beside; wy <= beside; wy++)
-                    for (int wx = -beside; wx <= beside; wx++)
-                        if (wx * wx + wy * wy is var gap && gap < closest && gap <= beside * beside && (uint)(cx + wx) < (uint)Map.Wide && (uint)(cy + wy) < (uint)Map.High && shore + wx + wy * Map.Width is var cell && Map.Region(Mover.Ship, cell) == region && Map.EverOpen(Mover.Ship, cell) && Map.CanPark(Mover.Ship, cell)) (closest, water) = (gap, cell);
-                if (water >= 0) (nearest, best) = (far, (water, shore));
-            }
-        return best;
+        // From near to far, so the first place that is good is the nearest one.
+        foreach ((int dx, int dy) in Rings.GetOrAdd(wide, Ring))
+        {
+            int cx = gx + dx, cy = gy + dy, shore = cy * Map.Width + cx;
+            if ((uint)cx >= (uint)Map.Wide || (uint)cy >= (uint)Map.High || Map.Between(goal, shore) is var far && far < Square(least)) continue;
+            if (far >= nearest) break;
+            if (Map.Floor[shore] - level > HighestBank || Map.Region(kind, shore) != land || !Map.NeverCloses(Map.Shore(kind), shore) || !Map.CanPark(kind, shore) || Map.HouseAt(shore) >= 0 || !IsRoomy(kind, shore)) continue;
+            int water = -1, closest = int.MaxValue;
+            for (int wy = -beside; wy <= beside; wy++)
+                for (int wx = -beside; wx <= beside; wx++)
+                    if (wx * wx + wy * wy is var gap && gap < closest && gap <= beside * beside && (uint)(cx + wx) < (uint)Map.Wide && (uint)(cy + wy) < (uint)Map.High && shore + wx + wy * Map.Width is var cell && Map.Region(Mover.Ship, cell) == region && Map.EverOpen(Mover.Ship, cell) && Map.CanPark(Mover.Ship, cell)) (closest, water) = (gap, cell);
+            if (water >= 0) return (water, shore);
+        }
+        return (-1, -1);
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, (int X, int Y)[]> Rings = new(); // the same for every match
+    /// <summary>Every second cell of a square, the nearest to its middle first. Of those equally far away the one further up comes first, and then the one further left.</summary>
+    private static (int X, int Y)[] Ring(int wide)
+    {
+        var all = new List<(int X, int Y)>();
+        for (int y = -wide; y <= wide; y += 2) for (int x = -wide; x <= wide; x += 2) all.Add((x, y));
+        return [.. all.OrderBy(c => c.X * c.X + c.Y * c.Y)]; // it keeps the order of equals
     }
 
     private void AddTransports(ref Hash hash)

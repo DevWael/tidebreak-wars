@@ -155,6 +155,8 @@ public static partial class Ahead
                 foreach (Mesh mesh in (Mesh[])(file is "scenery" or "plant" or "giant" or "life" or "shell" or "chip" ? [made, model] : [made])) both.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = paint });
                 return both;
             };
+        // People are written down in a way of their own.
+        yield return () => new MeshInstance3D { Mesh = LifeModels.Near(LifeKind.Man), MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://life.gdshader") } };
         foreach (StandardMaterial3D paint in Plain()) yield return () => new MeshInstance3D { Mesh = new BoxMesh { Size = Vector3.One * 0.01f }, MaterialOverride = paint };
         if (Hdr.Fits && !Hdr.On) yield return Hdr.Flat; // whoever switches it on in a match waits for nothing
         // Those that stand on a land last: by now one is there.
