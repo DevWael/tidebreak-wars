@@ -682,7 +682,10 @@
   "One is a nuisance. Twenty are a plan.": "Uno es una molestia. Veinte son un plan.",
   "Drone Hive: many drones": "Colmena: montones de drones",
   "NATO and partners": "OTAN y socios",
-  "Soviet Union and allies": "Unión Soviética y aliados"
+  "Soviet Union and allies": "Unión Soviética y aliados",
+  "{0} stops missiles nearby": "{0}: detiene los misiles cercanos",
+  "{0} sends {1} drones at once": "{0}: {1} drones a la vez",
+  "{0} shoots {1} m far": "{0}: {1} m de alcance"
  },
  "commanders": {
   "Loretta Tarbrook": "Loretta Tarbrook",

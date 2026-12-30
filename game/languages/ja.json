@@ -682,7 +682,10 @@
   "One is a nuisance. Twenty are a plan.": "1機ならうるさい。20機なら作戦だ。",
   "Drone Hive: many drones": "ドローンの巣：ドローンの大群",
   "NATO and partners": "NATOと友好国",
-  "Soviet Union and allies": "ソ連と同盟国"
+  "Soviet Union and allies": "ソ連と同盟国",
+  "{0} stops missiles nearby": "{0}：近くのミサイルを迎撃",
+  "{0} sends {1} drones at once": "{0}：ドローンを一度に{1}機",
+  "{0} shoots {1} m far": "{0}：射程{1}m"
  },
  "commanders": {
   "Loretta Tarbrook": "ロレッタ・ターブルック",

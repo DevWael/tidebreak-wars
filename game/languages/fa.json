@@ -682,7 +682,10 @@
   "One is a nuisance. Twenty are a plan.": "یکی، مزاحم است. بیست تا، نقشه است.",
   "Drone Hive: many drones": "کندوی پهپاد: انبوه پهپاد",
   "NATO and partners": "ناتو و هم‌پیمانان",
-  "Soviet Union and allies": "شوروی و متحدان"
+  "Soviet Union and allies": "شوروی و متحدان",
+  "{0} stops missiles nearby": "{0}: موشک‌های نزدیک را متوقف می‌کند",
+  "{0} sends {1} drones at once": "{0}: {1} پهپاد هم‌زمان",
+  "{0} shoots {1} m far": "{0}: بُرد {1} متر"
  },
  "commanders": {
   "Loretta Tarbrook": "لورتا تاربروک",

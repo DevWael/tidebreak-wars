@@ -682,7 +682,10 @@
   "One is a nuisance. Twenty are a plan.": "Biri baş ağrısı. Yirmisi plan.",
   "Drone Hive: many drones": "İHA Kovanı: İHA sürüsü",
   "NATO and partners": "NATO ve ortakları",
-  "Soviet Union and allies": "Sovyetler Birliği ve müttefikleri"
+  "Soviet Union and allies": "Sovyetler Birliği ve müttefikleri",
+  "{0} stops missiles nearby": "{0}: yakındaki füzeleri durdurur",
+  "{0} sends {1} drones at once": "{0}: aynı anda {1} İHA",
+  "{0} shoots {1} m far": "{0}: menzil {1} m"
  },
  "commanders": {
   "Loretta Tarbrook": "Loretta Tarbrook",
