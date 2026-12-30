@@ -619,7 +619,7 @@ public sealed partial class Session : IDisposable
             return;
         }
         // While the world is built the rules hold up everything here too, so the host is given more time.
-        if (_lost < 0) { if (_up == null || _up.Silence(now) > (Stage == Stage.Loading ? 3 : 1) * _settings.HostGone) { Note("the host is silent"); LoseHost(now); } return; }
+        if (_lost < 0) { if (_up == null || _up.Silence(now) > (Stage == Stage.Loading ? 2 : 1) * _settings.HostGone) { Note("the host is silent"); LoseHost(now); } return; }
         if (_heir < 0) return;
         if (_up == null) Knock(_peers[_heir], now);
         if (now - _heirSince > _settings.Gather || now - _lost > _settings.Alone) NextHeir(now);
