@@ -10,7 +10,7 @@
     {"sign": "clock", "text": "Before low water", "count": "Happened", "of": "early", "least": 1}
   ],
   "players": [{"side": 0, "country": "russia", "colour": 0}, {"side": 1, "country": "usa", "colour": 1}],
-  "places": {"rock": [440, 88, 10], "home": [160, 225, 30], "base": [22, 170, 6], "sea": [560, 90, 24]},
+  "places": {"rock": [440, 88, 10], "home": [160, 225, 30], "base": [22, 170, 6], "sea": [560, 90, 24], "away": [620, 90, 24]},
   "units": [
     {"type": "bulwark", "player": 0, "count": 4, "at": "rock", "tag": "tanks"},
     {"type": "icebreaker", "player": 0, "at": "base", "tag": "ice"}
@@ -18,8 +18,8 @@
   "goals": [{"id": "go", "text": "Bring the tanks home", "at": "home", "who": "tanks", "need": 2}],
   "events": [
     {"id": "start", "do": [{"goal": "go"}, {"weather": "Snow", "lasts": 1500}]},
-    {"id": "ships", "wait": 100, "do": [{"send": {"type": "coxswain", "player": 1, "count": 3, "at": "sea", "tag": "ships", "order": "Attack", "to": "rock"}}, {"send": {"type": "lamplighter", "player": 1, "count": 1, "at": "sea", "tag": "ships", "order": "Attack", "to": "rock"}}]},
-    {"id": "leave", "when": [{"after": "ships", "seconds": 80}], "do": [{"order": "ships", "task": "Move", "to": "sea"}]},
+    {"id": "ships", "wait": 110, "do": [{"send": {"type": "coxswain", "player": 1, "count": 3, "at": "sea", "tag": "ships", "order": "Attack", "to": "rock"}}, {"send": {"type": "lamplighter", "player": 1, "count": 1, "at": "sea", "tag": "ships", "order": "Attack", "to": "rock"}}]},
+    {"id": "leave", "when": [{"after": "ships", "seconds": 45}], "do": [{"order": "ships", "task": "Move", "to": "away"}]},
     {"id": "early", "when": [{"near": "home", "who": "tanks", "least": 2}, {"not": "ebb"}], "do": []},
     {"id": "all", "when": [{"near": "home", "who": "tanks", "least": 4}], "do": []},
     {"id": "in", "when": [{"near": "home", "who": "tanks", "least": 2}], "wait": 12, "do": [{"done": "go"}, {"end": "won"}]},
