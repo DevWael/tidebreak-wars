@@ -45,8 +45,6 @@ public sealed class Rivalry
     public Standing Standing => Met.Count == 0 ? Standing.Unmet : Won == Lost ? Standing.Even : Won > Lost ? Standing.Ahead : Standing.Behind;
     /// <summary>It lost the last match and has not met the player since.</summary>
     public bool WantsRevenge => Last is { Won: true };
-    /// <summary>The player lost the last one: now it is on him.</summary>
-    public bool OwesRevenge => Last is { Won: false };
 
     /// <summary>What this rival brings to the next match against the player.</summary>
     /// <param name="about">The place of the player in that match.</param>

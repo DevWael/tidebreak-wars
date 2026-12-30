@@ -18,9 +18,6 @@ public sealed partial class World
     /// <summary>Whether a building is weak enough to be captured.</summary>
     public bool CanBeCaptured(int building) => !TypeOf(building).IsOfPlace && Health[building] < (long)TypeOf(building).Health * (TypeOf(building).Role == Role.Command ? CaptureCommandBelow : CaptureBelow);
 
-    /// <summary>How far a capture is, from 0 to 1000.</summary>
-    public int CaptureOf(int engineer) => Order[engineer] == OrderKind.Attack && _target[engineer] >= 0 && Team[_target[engineer]] != Team[engineer] ? Math.Min(1000, _work[engineer] * 1000 / CaptureTicks) : 0;
-
     private bool IsAtWork(int i, int target) => FarFrom(target, X[i], Y[i], 8000) < 7000;
 
     private bool WorksAtWalls(int i, int target) => Kind[target] == Mover.Fixed && !IsGiant(i) && Kind[i] != Mover.Air && HasWorkAt(i, target);

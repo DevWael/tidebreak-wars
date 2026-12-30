@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
 """Runs the parts of the full test side by side: as many as the processors can carry and the memory has room for.
 Whatever ends makes room for the next one at once, so nobody waits for the slowest of a group.
-  tools/parts.py FOLDER [PART ...]     without a part: all parts of tools/selftest.sh, the rules, the sound and the budget
-FOLDER gets a report for each part, its pictures in shots-PART, and times.txt. The last line is ALL PARTS PASS or NOT READY.
+  tools/parts.py FOLDER [PART ...] [--pictures]     without a part: all parts of tools/selftest.sh, the rules, the sound and the budget
+FOLDER gets a report for each part and times.txt. The last line is ALL PARTS PASS or NOT READY. The pictures of a part that failed are in
+shots-PART; those of the others are thrown away, because all of them take 4 GB. --pictures keeps them.
+When the disk is full a part says so: it could not write its report, and that is no fault of the game.
 AT_ONCE=3 runs no more than three. The times and the memory in tools/parts.txt only decide who begins: a part that is not there is
 taken for a middling one. Copy the numbers of times.txt into it now and then."""
-import os, re, signal, subprocess, sys, time
+import os, re, shutil, signal, subprocess, sys, tempfile, time
 
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-out = os.path.abspath(sys.argv[1])
+words = [a for a in sys.argv[1:] if a != '--pictures']
+pictures = '--pictures' in sys.argv
+if not words or words[0].startswith('-'):
+    sys.exit(__doc__)
+out = os.path.abspath(words[0])
 os.makedirs(out, exist_ok=True)
 cores = os.cpu_count()
 at_once = int(os.environ.get('AT_ONCE', cores + 1))
@@ -29,7 +35,7 @@ others = {
     'music': ([godot, '--headless', '--path', 'game', '--', '--soundtest', '--music'], r'^SOUNDTEST PASS', {}),
     'budget': ([godot, '--headless', '--path', 'game', '--', '--budget'], r'^BUDGET PASS', {}),
 }
-wanted = sys.argv[2:] or list(others) + listed + os.environ.get('MORE', '').split()
+wanted = words[1:] or list(others) + listed + os.environ.get('MORE', '').split()
 
 
 def memory_free():
@@ -47,6 +53,18 @@ def memory_free():
         except OSError:
             pass
     return free
+
+
+def is_full():
+    """Whether nothing more can be written where the reports are, or where the game keeps its files meanwhile. df is not asked: it does not know every limit."""
+    for folder in {out, tempfile.gettempdir()}:
+        try:
+            with tempfile.TemporaryFile(dir=folder) as file:
+                file.write(bytes(4_000_000))
+                file.flush()
+        except OSError:
+            return True
+    return False
 
 
 def family(root):
@@ -70,7 +88,7 @@ class Part:
     def __init__(self, name):
         self.name = name
         self.seconds, self.memory, self.load = known.get(name, (60, 3200, 1.2))
-        self.most, self.members = 0, []
+        self.most, self.members, self.full, self.checked = 0, [], False, 0
 
     def start(self):
         env = dict(os.environ)
@@ -102,6 +120,9 @@ class Part:
 
     def look(self):
         """Whether it is over."""
+        if time.time() - self.checked > 5:  # when it is over its files are gone, and there may be room again
+            self.checked = time.time()
+            self.full = self.full or is_full()
         self.members, memory = family(self.process.pid)
         self.most = max(self.most, memory)
         if self.name in others and time.time() - self.began > 2700:
@@ -116,6 +137,13 @@ class Part:
         text = open(self.report, errors='replace').read()
         self.good = re.search(self.well, text, re.M) is not None and not re.search(r'^(?:Failed!|SELFTEST FAIL)', text, re.M)  # a run of the rules that was broken off says both, and so does a game that dies while it closes
         took = time.time() - self.began
+        self.full = not self.good and (self.full or is_full() or 'No space left on device' in text)
+        shots = f'{out}/shots-{self.name}'
+        if self.good and not pictures and self.name not in others:
+            shutil.rmtree(shots, ignore_errors=True)
+        if self.full:
+            print(f'DISK FULL {self.name} ({took:.0f} s): its report or its files could not be written, so it says nothing about the game', flush=True)
+            return took
         print(f"{'PASS' if self.good else 'FAIL'} {self.name} ({took:.0f} s, {self.most / 1024:.1f} GB)", flush=True)
         if self.good and self.name != 'rules':
             return took
@@ -156,6 +184,10 @@ while waiting or running:
 with open(f'{out}/times.txt', 'w') as file:
     for part in sorted(done, key=lambda p: -p.took):
         print(f'{part.name} {part.took:.0f} {part.most} {part.worked / part.took if part.worked > part.took / 2 else part.load:.1f}', file=file)
-bad = [p.name for p in done if not p.good]
-print(f'{len(done)} parts in {(time.time() - start) / 60:.1f} minutes', f"NOT READY: {' '.join(bad)}, reports in {out}" if bad else 'ALL PARTS PASS', sep='\n')
-sys.exit(len(bad) > 0)
+bad = [p.name for p in done if not p.good and not p.full]
+full = [p.name for p in done if p.full]
+print(f'{len(done)} parts in {(time.time() - start) / 60:.1f} minutes')
+if full:
+    print(f"THE DISK WAS FULL: make room, then once more: {' '.join(full)}")
+print('NOT READY: ' + ' '.join(bad + full) + f', reports in {out}' if bad or full else 'ALL PARTS PASS')
+sys.exit(len(bad + full) > 0)

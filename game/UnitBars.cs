@@ -75,7 +75,6 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 
     /// <summary>For so many seconds after a hit the bar stays, and then it fades.</summary>
     private const double HitStays = 4;
-    private const int Notch = 150; // hit points for each part of a bar, so that a strong unit looks strong
 
     /// <summary>The bars of the selected units as they stand now. The lines at the mouse keep clear of them.</summary>
     public IReadOnlyList<Rect2> Boxes => _boxes;

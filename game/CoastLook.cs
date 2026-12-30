@@ -12,11 +12,11 @@ public sealed partial class CoastLook(Main main, string folder) : Node
         string wanted = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--coast-at="))?[11..] ?? "day,0;dusk,0.42;night,1";
         foreach (string[] shot in wanted.Split(';').Select(s => s.Split(',')))
         {
-            if (Main.Previews.Contains(shot[0]))
+            if (Main.Previews.Contains(shot[0]) || shot[0] == "coast-won") // no text
             {
                 main.Preview(shot[0]);
-                await Wait(shot.Length > 1 ? (int)(shot[1].ToFloat() * 15) : 45); // SECONDS after it opened
-                Save(shot[0]);
+                await Wait(shot.Length > 1 ? (int)(shot[1].ToFloat() * 15) : 45); // SECONDS after it opened, and the name of the picture
+                Save(shot.Length > 2 ? shot[2] : shot[0]);
                 continue;
             }
             War war = War.Begin(shot.Length > 3 ? ulong.Parse(shot[3]) : 7, "usa", BotLevel.Medium); // no text
