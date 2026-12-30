@@ -175,4 +175,6 @@ A new helper who had never heard of the sign got five tanks far away and a job t
 
 What held his eyes for half a minute was something else: **three orders to a vent in the deep channel, to which tanks never get.** They drove to the shore and stopped, and the mouse spoke of mud. Now it says "no way there" wherever tanks would only stop at the nearest shore, and the floor of a channel is no longer called mud.
 
-Open: on large coasts the units of a beginner still arrive over several minutes. He pressed Esc to put a building away and stood on the pause page. An extractor stayed READY after two clicks on a free vent; the machine was slow then, so that may be no fault. Easy in the conquest and in QUICK MATCH is gentler too, and nobody has measured it. No person has played against the new Easy yet.
+The extractor that stayed READY after two clicks was refused rightly: nobody held the vent. The words beside the mouse were "Needs a vent that you hold", and he never learned how to hold one. Over a free vent they are "Send a unit here first" now. When he pressed Esc to put it away it was no longer in his hand, because the key A had put it away before; so the pause page came, and that is right.
+
+Open: on large coasts the units of a beginner still arrive over several minutes. Easy in the conquest and in QUICK MATCH is gentler too, and nobody has measured it. No person has played against the new Easy yet.
