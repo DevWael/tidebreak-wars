@@ -408,7 +408,8 @@ public sealed partial class PhotoMode
             bool lit = LookNow == n, hot = Seen(box).HasPoint(mouse) && !Pad.InUse;
             DrawRect(box, Tinted(new Color("123243"), 1));
             if (_looks[n] is { } picture) Unmirrored(this, picture, box, Tinted(Colors.White, 1));
-            DrawRect(box, Tinted(lit ? Gold : hot ? Ink : Line, 1), false, lit ? 3 : hot ? 2 : 1);
+            if (hot) DrawRect(box, Tinted(Pointed, Pointed.A));
+            DrawRect(box, Tinted(lit ? Gold : Line, 1), false, lit ? 3 : 1);
             if (hot || Pad.InUse && lit) name = T(PhotoLooks.Names[n]);
             _choices.Add((Seen(box), () => SetLook(look)));
         }

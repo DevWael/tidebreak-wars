@@ -160,17 +160,17 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         int size = Menu.Letters(says, Kit.Text, free - picture.Size.X - 22, Strong, true);
         if (size < Kit.Small && type >= 0) size = Menu.Letters(says = T(Battle.Match.World.Types[type].Name), Kit.Text, free - picture.Size.X - 22, Strong, true);
         if (!lit || size < Kit.Small) says = "";
-        Hit = picture;
-        _hit = (hit, says, size, type, lit);
+        Hit = Seen(picture);
+        _hit = (hit, says, size, type, lit, picture);
         taken = picture.Size.X + (says == "" ? 0 : Wide(says, size, Strong) + 20);
     }
 
-    private (Alert Alert, string Says, int Size, int Type, bool Lit)? _hit;
+    private (Alert Alert, string Says, int Size, int Type, bool Lit, Rect2 Picture)? _hit;
 
     // Painted last: the curve of the sea runs behind it.
     private void PaintHit()
     {
-        if (Hit is not { } picture || _hit is not var (hit, says, size, type, lit)) return;
+        if (Hit == null || _hit is not var (hit, says, size, type, lit, picture)) return;
         Color red = Kit.Alarm.Lightened(lit && Battle.Alerts.IsGrave(hit) ? 0.3f * Hud.Alarms.Beat : 0);
         var tip = new Tip(hit.Text, "", Act.LastEvent);
         if (says != "")
@@ -228,7 +228,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         if (!PaintCall(box.Position.X + 32 + Wide(name, Kit.Page, Title), free + 40, out _))
         {
             Plain(this, box.Position + new Vector2(left, 35), word, size, Colors.White, font: Strong);
-            PaintPause(box.Position + new Vector2(left - 18, 27), 9, light);
+            Icon(this, Stands, box.Position + new Vector2(left - 18, 27), 22, light);
         }
         PaintCurve(now, box, phase, light, share);
     }
@@ -236,12 +236,8 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     /// <summary>So many ticks are longer than anybody waits: the sea is held until something happens.</summary>
     internal const int Open = 30 * 60 * Tide.TicksPerSecond;
 
-    /// <summary>Two bars: it stands still.</summary>
-    private void PaintPause(Vector2 middle, float size, Color colour)
-    {
-        DrawRect(new Rect2(middle - new Vector2(size * 0.75f, size), new Vector2(size * 0.55f, size * 2)), colour);
-        DrawRect(new Rect2(middle + new Vector2(size * 0.2f, -size), new Vector2(size * 0.55f, size * 2)), colour);
-    }
+    /// <summary>The sea is held, and all wait until its time has run out. Two bars would be taken for the key that stops the match.</summary>
+    private const string Stands = "wait"; // no text
 
     /// <summary>The height of the water through the whole tide, and where it is now.</summary>
     /// <param name="held">How much of a hold is left, from 1 to 0: then a ring around the marker runs out.</param>
@@ -267,7 +263,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         if (held <= 0) return;
         Vector2 middle = new(marker, bar.GetCenter().Y);
         DrawCircle(middle, 15, Kit.Ground);
-        PaintPause(middle, 7, mark);
+        Icon(this, Stands, middle, 19, mark);
         DrawArc(middle, 15, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * held, 40, mark, 3, true);
     }
 }

@@ -129,3 +129,7 @@ Each fresh judge was another one, saw only pictures and the measure, and was tol
 **Not proven:** no person has played it. All walks were made by a program that is led from outside, so nobody has laughed or sighed. With a controller only the way into The Mount and to the castle was played, and the quick match only as far as the first selection.
 
 `PARTS=firsthour tools/selftest.sh` plays the first screen, both ways in and what must not change for old players.
+
+## PLAY says what comes
+
+Two strangers with nothing but the window (`tools/hand.py`) pressed PLAY first, did not expect a mission of fifteen minutes, and left it. One of them then kept away from PLAY for 13 presses, because nothing said that it does something else later. So the golden key has a small second line, as CONTINUE has: "Mission, The Mount, ≈ 15:00" on the first start, and "Kinds of match" as soon as it opens the set-up, until the player has opened the whole page there. No new words. A third stranger expected the mission before the press, left it, and was at the set-up again with one press: the line at the mouse decided it. The same word for two things still made them doubt first.
