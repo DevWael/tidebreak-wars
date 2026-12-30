@@ -36,14 +36,14 @@ internal static class KeptPages
     public static string Beside(SaveHead head)
     {
         int enemies = SavesScreen.Enemies(head).Length, allies = head.Players.Length - enemies - 1;
-        return head.Mission != "" ? T(head.Mission) : Menu.Facts(allies > 0 ? P(allies, $"{allies} ally", $"{allies} allies") : "", enemies > 1 ? P(enemies, $"{enemies} enemies", $"{enemies} enemies") : "");
+        return head.Mission != "" ? T(head.Mission) : Menu.Facts(head.War != 0 ? T("Conquest") : "", allies > 0 ? P(allies, $"{allies} ally", $"{allies} allies") : "", enemies > 1 ? P(enemies, $"{enemies} enemies", $"{enemies} enemies") : "");
     }
 
     /// <summary>What the lit row does not say: the kind of match, who the enemy is, and where it is when a reason stands in its place.</summary>
     public static void Facts(VBoxContainer into, SaveHead head, bool place)
     {
         if (place) Fact(into, "wave", T("Coast"), MapName.Full(head.Map)); // no text
-        Fact(into, "base", T("Match"), RecordScreen.NameOf(3, head.Mode)); // no text
+        Fact(into, "base", T("Match"), head.War != 0 ? T("Conquest") : RecordScreen.NameOf(3, head.Mode)); // no text
         Fact(into, "person", SavesScreen.Enemies(head).Length > 1 ? T("Enemies") : T("Enemy"), SavesScreen.Levels(head)); // no text
     }
 
