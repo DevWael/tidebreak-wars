@@ -40,7 +40,7 @@ public sealed partial class Match
             Job job = player.Queue[n];
             int at = player.Had.FindIndex(h => h.Line == line);
             if (at < 0) { at = player.Had.Count; player.Had.Add((line, start)); }
-            int turn = IsRebuilt(p, job.Type) ? -2_000_000 : Earns(job.Type) ? PriceOf(p, job.Type) - job.Paid - 1_000_000 : player.Had[at].Money + PriceOf(p, job.Type) - job.Paid; // nothing goes before a new main building, and then what brings money
+            int turn = IsRebuilt(p, job.Type) ? -2_000_000 : Earns(job.Type) ? PriceOf(p, job.Type) - job.Paid - 1_000_000 : World.Types[job.Type].Tab == Tab.Structures ? PriceOf(p, job.Type) - job.Paid - 500_000 : player.Had[at].Money + PriceOf(p, job.Type) - job.Paid; // a new main building, what brings money, the other buildings of the base, and then all else by turns
             if (turn < least) (best, least) = (n, turn);
         }
         return best;
