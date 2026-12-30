@@ -10,81 +10,75 @@ public sealed partial class Match
     private const int BeatenPart = 3;           // its army is worth less than one in so many of that of its strongest enemy
     private const int CollapseFrom = 5 * 60 * Tide.TicksPerSecond; // before that nobody has an army, and a lost main building says nothing
 
-    private readonly int[] _heart = new int[World.MostPlayers]; // for each side: the cell of its main building and 1, or 0
-    private readonly int[] _falling = new int[World.MostPlayers]; // for each side: how many buildings go in each round, or 0
+    private readonly int[] _heart = new int[World.MostPlayers]; // for each player: the cell of his main building and 1, or 0
+    private readonly int[] _falling = new int[World.MostPlayers]; // for each player: how many buildings go in each round, or 0
 
-    /// <summary>Whether what is left of a side blows up now.</summary>
-    public bool IsCollapsing(int side) => _falling[side] > 0;
+    /// <summary>Whether what is left of a player blows up now.</summary>
+    public bool IsCollapsing(int player) => _falling[player] > 0;
 
-    private bool CanCollapse(int side) => Setup.Survival == false && Setup.War == 0 && !Setup.Players.Any(p => p.Side == side && p.Computer == null);
+    private bool CanCollapse(int player) => Setup.Survival == false && Setup.War == 0 && !Players[player].Out && !Setup.Players.Any(p => p.Side == Setup.Players[player].Side && p.Computer == null);
 
     private void RunCollapse()
     {
         int tick = World.Tick;
         if (Winner >= 0) return;
-        if (tick % CollapseEvery == 0) for (int side = 0; side < World.Sides; side++) if (_falling[side] > 0) BlowUp(side);
+        if (tick % CollapseEvery == 0) for (int p = 0; p < Players.Length; p++) if (_falling[p] > 0) BlowUp(p);
         if (tick % Tide.TicksPerSecond == 0 && tick >= CollapseFrom) SeeHearts();
     }
 
-    /// <summary>Once a second: which side has just lost its last main building, and is beaten.</summary>
+    /// <summary>Once a second: who has just lost his last main building, and is beaten. A friend who still stands does not save him: he takes over what is left of the army.</summary>
     private void SeeHearts()
     {
-        Span<int> hearts = stackalloc int[World.Sides], left = stackalloc int[World.Sides];
-        Span<long> armies = stackalloc long[World.Sides];
+        Span<int> hearts = stackalloc int[Players.Length], left = stackalloc int[Players.Length];
+        Span<long> armies = stackalloc long[Players.Length];
         hearts.Clear(); left.Clear(); armies.Clear();
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || World.IsCopy(i)) continue;
+            if (!World.Alive[i] || World.IsCopy(i) || World.Player[i] >= Players.Length) continue;
+            int p = World.Player[i];
             UnitType type = World.TypeOf(i);
-            int side = World.Team[i];
-            if (type.Role is Role.Command or Role.BaseVehicle) hearts[side] = World.CellOf(i) + 1;
-            if (type.IsBuilding && !type.IsOfPlace) left[side]++; else if (type.Damage > 0) armies[side] += type.Cost;
+            if (type.Role is Role.Command or Role.BaseVehicle) hearts[p] = World.CellOf(i) + 1;
+            if (type.IsBuilding && !type.IsOfPlace) left[p]++; else if (type.Damage > 0) armies[p] += type.Cost;
         }
-        for (int side = 0; side < World.Sides; side++)
+        for (int p = 0; p < Players.Length; p++)
         {
-            int had = _heart[side];
-            if (hearts[side] > 0) { _heart[side] = hearts[side]; continue; }
-            if (had == 0 || _falling[side] > 0 || left[side] == 0 || IsOut(side) || !CanCollapse(side)) continue;
+            int had = _heart[p];
+            if (hearts[p] > 0) { _heart[p] = hearts[p]; continue; }
+            if (had == 0 || _falling[p] > 0 || left[p] == 0 || !CanCollapse(p)) continue;
             long most = 0;
-            for (int other = 0; other < World.Sides; other++) if (other != side && !IsOut(other)) most = Math.Max(most, armies[other]);
-            if (armies[side] * BeatenPart < most) _falling[side] = Math.Max(1, (left[side] + CollapseRounds - 1) / CollapseRounds);
+            for (int o = 0; o < Players.Length; o++) if (Setup.Players[o].Side != Setup.Players[p].Side && !Players[o].Out) most = Math.Max(most, armies[o]);
+            if (armies[p] * BeatenPart < most) _falling[p] = Math.Max(1, (left[p] + CollapseRounds - 1) / CollapseRounds);
         }
     }
 
-    /// <summary>The next ones, those nearest to where the main building stood. The last one that makes anything goes last of all, because with it the match is over.</summary>
-    private void BlowUp(int side)
+    /// <summary>The next ones, those nearest to where the main building stood. The last one that makes anything goes last of all, because with it he is out.</summary>
+    private void BlowUp(int player)
     {
         // Its enemies see all of it: also the yard behind the cape that nobody has found.
-        for (int i = 0; i < World.Count; i++)
-            if (World.Alive[i] && World.Team[i] == side && World.TypeOf(i) is { IsBuilding: true, IsOfPlace: false })
-                foreach (TeamView view in World.Views) if (view.Team != side) view.Expose(i);
-        int x = Map.CentreX(_heart[side] - 1), y = Map.CentreY(_heart[side] - 1);
-        for (int n = _falling[side]; n > 0; n--)
+        int side = Setup.Players[player].Side;
+        for (int i = 0; i < World.Count; i++) if (IsLeft(i, player)) foreach (TeamView view in World.Views) if (view.Team != side) view.Expose(i);
+        int x = Map.CentreX(_heart[player] - 1), y = Map.CentreY(_heart[player] - 1);
+        for (int n = _falling[player]; n > 0; n--)
         {
-            int next = -1, last = -1, cores = 0;
-            long nearest = long.MaxValue;
-            for (int i = 0; i < World.Count; i++)
-            {
-                if (!World.Alive[i] || World.Team[i] != side || World.TypeOf(i) is not { IsBuilding: true, IsOfPlace: false }) continue;
-                if (World.TypeOf(i).IsCore) cores++;
-                long dx = World.X[i] - x, dy = World.Y[i] - y, far = dx * dx + dy * dy;
-                if (far < nearest) (nearest, next) = (far, i);
-            }
-            if (next >= 0 && cores == 1 && World.TypeOf(next).IsCore) (last, next) = (next, Other(side, next, x, y));
-            if (next < 0) next = last;
-            if (next < 0) return;
+            int cores = 0;
+            for (int i = 0; i < World.Count; i++) if (IsLeft(i, player) && World.TypeOf(i).IsCore) cores++;
+            int next = Nearest(player, -1, x, y);
+            if (next >= 0 && cores == 1 && World.TypeOf(next).IsCore && Nearest(player, next, x, y) is >= 0 and var other) next = other;
+            if (next < 0) { _falling[player] = 0; return; }
             World.Remove(next, EventKind.Destroyed);
         }
     }
 
-    /// <summary>The nearest building of a side besides one, or -1.</summary>
-    private int Other(int side, int but, int x, int y)
+    private bool IsLeft(int i, int player) => World.Alive[i] && World.Player[i] == player && World.TypeOf(i) is { IsBuilding: true, IsOfPlace: false };
+
+    /// <summary>The nearest building of a player besides one, or -1.</summary>
+    private int Nearest(int player, int but, int x, int y)
     {
         int best = -1;
         long nearest = long.MaxValue;
         for (int i = 0; i < World.Count; i++)
         {
-            if (i == but || !World.Alive[i] || World.Team[i] != side || World.TypeOf(i) is not { IsBuilding: true, IsOfPlace: false }) continue;
+            if (i == but || !IsLeft(i, player)) continue;
             long dx = World.X[i] - x, dy = World.Y[i] - y, far = dx * dx + dy * dy;
             if (far < nearest) (nearest, best) = (far, i);
         }
@@ -93,6 +87,6 @@ public sealed partial class Match
 
     private void AddCollapse(ref Hash hash)
     {
-        for (int side = 0; side < World.Sides; side++) if (_falling[side] > 0) { hash.Add(side); hash.Add(_falling[side]); }
+        for (int p = 0; p < Players.Length; p++) if (_falling[p] > 0) { hash.Add(p); hash.Add(_falling[p]); }
     }
 }

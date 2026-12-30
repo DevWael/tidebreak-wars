@@ -7,7 +7,7 @@ namespace TidebreakWars.Rules;
 public sealed partial class Builder
 {
     private const int FirstUntil = 12 * Minute, FirstSail = 6 * Minute; // until when a low water is the first one, and before when nobody comes with the water
-    private const int FirstArmy = 16;               // strength. Without it NATO won 45 of 72, with it 21 of 40, and with 22 it won 25 of 40
+    private const int FirstArmy = 16;               // strength. Without it NATO won 45 of 72, with it 77 of 147, and with 22 it won 25 of 40
 
     private bool IsFirst => _world.Tick < FirstUntil && Map.Clock is { Slower: 2, From: > 0 } && _match.Setup.Mission == null;
 
