@@ -111,7 +111,7 @@ public sealed partial class HomeScreen : Control
         else if (war is { Over: false } or { News.Count: > 0 })
         {
             // Between two battles the war waits here, and not behind a word in the middle of the row.
-            _foot.Begin(T("CONTINUE"), () => Conquest?.Invoke(), Menu.Facts(T("Conquest"), war.IsLast ? T("The last battle") : T($"Round {war.Round}"), T($"{war.Holds(War.Player)} of {Coast.Regions.Length} regions")));
+            _foot.Begin(T("CONTINUE"), () => Conquest?.Invoke(), war.Over ? Menu.Facts(T("Conquest"), T("The coast is yours")) : Menu.Facts(T("Conquest"), war.IsLast ? T("The last battle") : T($"Round {war.Round}"), T($"{war.Holds(War.Player)} of {Coast.Regions.Length} regions")));
             Way(T("PLAY"), T("Kinds of match"), () => Play?.Invoke());
         }
         else _foot.Begin(T("PLAY"), () => Play?.Invoke(), Newcomer.HasShortSetup ? T("Kinds of match") : ""); // it is no longer the mission. Whoever has opened the whole page knows it
