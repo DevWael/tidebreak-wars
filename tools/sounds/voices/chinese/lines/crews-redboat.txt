@@ -4,7 +4,7 @@ v_redboat_select2 | 低 | [very mild whisper, dips lower on 低] 您把灯放低
 v_redboat_select3 | 哈欠 | [fatherly, sleepy, stretches 哈欠] 您先打完哈欠。 | -
 v_redboat_select4 | 猫 | [steady, low, one step down] 上来吧。 [hushes itself, strokes 猫] 别吵着猫。 | -
 v_redboat_move0 | 水 | [rocked gently, long wave on 水] 让水推着走。 | -
-v_redboat_move1 | 孩子 | [barely there, warm on 孩子] 孩子睡着了。 | -
+v_redboat_move1 | 睡着 | [barely there, warm and long on 睡着] 孩子睡着了。 | -
 v_redboat_move2 | 滑 | [short and neat, wood on wood] 收桨。 [滑 drawn out long over still water] 让船自己滑。 | -
 v_redboat_move3 | 水花 | [quick small hush, smiles on 水花] 慢点，别溅起水花。 | -
 v_redboat_move4 | 早起 | [confided softly, 早起 in low earnest] 鱼明天还要早起呢。 | -

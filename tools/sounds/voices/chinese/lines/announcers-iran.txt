@@ -16,11 +16,11 @@ a_iran_ice_broken0 | 黑 | [sees it again, slowly] 冰开了个口子。 [breath
 a_iran_vent_taken0 | 咕嘟咕嘟 | [content, soft and even] 热泉是我们的了。 [tickled, close, long on 咕嘟咕嘟] 听见没，咕嘟咕嘟的。 | -
 a_iran_vent_taken1 | 这一网 | [hauls it in, grunting low] 热泉捞上来了。 [chuckles low, warm on 这一网] 朋友，这一网可不轻。 | -
 a_iran_vent_lost0 | 咕嘟声 | [level, a little too short] 热泉归他们了。 [listens, darker, 咕嘟声 slow and thin] 咕嘟声，也没了。 | -
-a_iran_vent_lost1 | 长 | [dry, jaw set] 他们拿了个热泉。 [short, almost friendly] 行。 [slow promise, 长 settles low] 夜还长。 | -
+a_iran_vent_lost1 | 长 | [dry, jaw set] 热泉让他们拿走了。 [short, almost friendly] 行。 [slow promise, 长 settles low] 夜还长。 | -
 a_iran_vent_threat0 | 灯 | [low and fast, hard on 灯] 热泉那儿有灯！ [certain, cut off] 不是咱们的！ [hand at his back, short push] 快去！ | -
 a_iran_attacked0 | 麻烦 | [breaks off his story, short and awake] 看那边的火光！ [urgent, close, weight on 麻烦] 咱们的人有麻烦！ | -
 a_iran_base_attacked0 | 基地 | [lands hard on 基地] 基地挨了一下！ [short breath, voice swaying] 灯都在晃！ | 快回基地！灯都在晃！
-a_iran_hq_danger0 | 指挥中心 | [the velvet tears, loudest on 指挥中心] 指挥中心的梁裂了！ [lower, a captain's call] 有手的都来！ [last air, short] 快！ | -
+a_iran_hq_danger0 | 指挥中心 | [the velvet tears, loudest on 指挥中心] 指挥中心要塌了！ [lower, a captain's call] 有手的都来！ [last air, short] 快！ | -
 a_iran_building_lost0 | 没了 | [soft, counts the lights] 岸上少了一盏灯。 [slower, sinks on 没了] 那座楼，没了。 | -
 a_iran_command_lost0 | 声音 | [no light in it at all] 指挥中心没了。 [feels his way, slower] 太黑了。 [steady, warm, leans on 声音] 跟着我的声音走。 | -
 a_iran_unit_lost0 | 少 | [listens out, nothing comes] 外头，怎么这么静…… [brief, voice sinks on 少] 我们少了一个。 | -

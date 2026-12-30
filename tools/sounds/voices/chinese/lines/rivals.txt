@@ -4,7 +4,7 @@ e_usa_victory0 | 回家 | [stated low, without any shine] 我赢了，指挥官�
 e_france_greeting0 | 真大 | [cool, compares the two watches, level] 很准时，指挥官。 [narrower, slower, unbelieving] 一秒不差。 [short stop, then purrs, long on 真大] 您胆子可真大。 | -
 e_france_defeat0 | 很好 | [circles the word slowly, voice held up] 您打得…… [suddenly sincere, 很好 low and bare] 很好。 [shakes it off, brisk] 行了，我说完了。 [irony returns, end lifted] 可别听习惯了。 | -
 e_france_victory0 | 嗓门 | [velvet, smooth and slow] 我赢了， [weighs it, lands softly on 嗓门] 连嗓门都没提高。 [sideways glance, generous, floating up] 您也该试试，指挥官。 | -
-e_germany_greeting0 | 收好 | [small bow, name like a stamp, firm] 我是布林克韦特。您好，指挥官。 [pained, slower on 收好] 等您收好那堆箱子， [drawer opens, orderly and even] 我们就开始。 | -
+e_germany_greeting0 | 收好 | [small bow, name like a stamp, firm] 您好，指挥官。我是布林克韦特。 [pained, slower on 收好] 等您收好那堆箱子， [drawer opens, orderly and even] 我们就开始。 | -
 e_germany_defeat0 | 正确 | [tired, dutiful, even] 我检查了三遍。 [one tone lower, plain] 您赢了。 [struggles, then 正确 low and firm] 很遗憾，结果正确。 | -
 e_germany_victory0 | 一起 | [ticked off, even, no fuss] 我赢了。 [holds it out, unexpectedly shy, softer] 指挥官，这把扫帚给您。 [rolls up his sleeves, warm on 一起] 咱们一起打扫干净。 | -
 e_pakistan_greeting0 | 吵架 | [noble, wide open] 欢迎，指挥官。 [fatherly, softer] 那把椅子是您的。 [low, laughing warmly on 吵架] 先歇歇，再吵架。 | -

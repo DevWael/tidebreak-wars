@@ -80,7 +80,7 @@ m_xi4_asked0 | 开心 | [plain truth, slow, 开心 a shade softer] 您看上去�
 m_xi4_joke0 | 笑话 | [pointing at her, voice splits on 笑话] 这是笑话！ [off to tell others, voice racing away] 柳海率讲了个笑话！ | -
 m_xi4_approved0 | 获批 | [level, 获批 half a tone higher, shut] 获批了。 | -
 m_xi4_ours-too0 | 我们的 | [one short report] 又是沙暴。 [accepts it, level, 我们的 slightly longer] 现在我们的炮也瞎了。 [pleased by symmetry, one neat lift] 这才公平。 | 又是沙暴。现在我们的灯也瞎了。这才公平。
-m_xi4_copy1 | 一个角 | [high, horrified, all at once] 箱子掉下来了！ [long breath out, relieved, 一个角 tiny] 还好，只压弯了一个角！ | -
+m_xi4_copy1 | 一个角 | [high, horrified, all at once] 箱子掉下来了！ [long breath out, relieved, 一个角 tiny] 还好，只压弯了一个角！ | - | speed=normal
 m_xi4_home-again2 | 给你 | [comes close, quite plain, quiet on 给你] 原来是给你的…… [slower, hardly a voice] 一直都是。 | -
 m_xi4_out-tonight0 | 今晚 | [correct, a little slow, 今晚 lower] 我的船今晚出海。 [smooths it flat, nearly] 跟往常一样。 | -
 m_xi4_then0 | 留一盏灯 | [a warm promise, 留一盏灯 left open] 那今晚，有人会给你们留一盏灯。 | -
@@ -88,7 +88,7 @@ m_xi4two_briefing1 | 开关 | [gives directions, no hurry, low] 箱子在退件�
 m_xi4two_switches0 | 开关 | [weighs it, grave, low equal steps] 另一组炮从来不瞎。 [finds the small print, 开关 lifts slightly] 但是有开关。 [unhurried, already decided, lower] 我走过去。 | 另一组灯从来不瞎。但是有开关。我走过去。
 m_xi4two_quiet0 | 你 | [very polite, hardly above breath] 前面的炮不响了！ [tickled, side-mouthed murmur, 你 lifted] 柳海率，是你干的吗？ | 前面没动静了！柳海率，是你干的吗？
 m_xi4two_touched0 | 请勿触碰 | [testimony, very even] 那儿有个开关。 [quotes it, no regret, 请勿触碰 set neatly] 上面写着：请勿触碰。 | -
-m_xi5_briefing0 | 三个钟头 | [tiptoe voice, hardly breathing] 十一号就在我的港口。 [joy pressed flat, 三个钟头 squeaks out] 三个钟头了，还没走掉！ | -
+m_xi5_briefing0 | 三个钟头 | [tiptoe voice, hardly breathing] 十一号就在我的港口。 [joy pressed flat, 三个钟头 bursting through] 都三个钟头了，还没走！ | -
 m_xi5_briefing1 | 担心 | [counts, low, slow, no colour] 我有九条船在海上。天很黑。 [reads on, slower than usual] 我不…… [担心 comes out thin] 担心。 | -
 m_xi5_briefing2 | 特别大 | [scared and thrilled, one breath] 退件处又来信了！ [louder, shocked, 特别大 stands very tall] 字写得特别大！ | -
 m_xi5_paint0 | 最伟大 | [museum hush, voice fills up on 最伟大] 世界上最伟大的灯塔，从前就立在这儿。 [foreman again, short and dry] 指挥官，开工吧！ | -
@@ -113,7 +113,7 @@ m_xi5_joke0 | 哭 | [close and low, blocked nose] 柳海率…… [a friend's se
 m_xi5_approved0 | 是的 | [warm, unprotected, one breath] 是的…… [the old formula, and it trembles] 获批了。 | -
 m_xi5two_briefing1 | 去接 | [roll call, even and brisk] 我有九条船在海上。天黑了。 [lower, already decided, 去接 stands firm] 我去接它们。 | -
 m_xi5two_go-and-get0 | 全带回来 | [runs with it, long on 全带回来] 柳海率，全带回来！ [promises the moon, wide open] 我把灯点得亮亮的，亮得能看书！ | -
-m_xi5two_keeper2 | 有人 | [low, protective, 有人 quietly underlined] 我的船，只信有人守着的灯。 [a rare word, handled carefully, soft] 请…… [finishes quickly, softer] 站在那儿。 | -
+m_xi5two_keeper2 | 有人 | [low, protective, 有人 quietly underlined] 我的船，只信有人守着的灯。 [a rare word, handled carefully, soft] 请您…… [finishes quickly, softer] 守在那儿。 | -
 m_xi5two_half4 | 脚趾头 | [breathless, bright] 四条船到家了！ [out of breath, 脚趾头 stamped proudly] 我用脚趾头数的！ | -
 m_xi5two_yours2 | 归我 | [clear, two even halves] 陆上来，海上也来。陆地归您。 [an old claim, 归我 very low] 大海归我。 | -
 m_xi5two_her-boat3 | 灯光 | [call sign, tired and exact] 最后一条船，是我。 [no complaint, soft and flat] 总是我。 [the report stops itself] 我看见…… [suddenly young, 灯光 high and soft] 灯光了。 | -

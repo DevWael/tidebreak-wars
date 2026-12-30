@@ -6,7 +6,7 @@ a_pakistan_ebb_soon0 | 深水区 | [from the top, stepping down] 退潮了！ [c
 a_pakistan_flood0 | 腾出来 | [round, hardly any weight] 潮水涨上来了。 [one long level line, soft on 腾出来] 航道给您腾出来了。 | -
 a_pakistan_ebb0 | 您先请 | [settles low, light and quick] 潮水退下去了。 [opens a door, lifts on 您先请] 车可以过了，您先请。 | -
 a_pakistan_tide_risk0 | 再高 | [jumps up, all breath] 您的车要淹了！ [pleads, highest on the first 再高] 麻烦再高一点！ [quick, falling behind] 再高一点！ | -
-a_pakistan_ship_risk0 | 深水区 | [hurried, sinking with the water] 水越来越浅了！ [leaps up, full weight on 深水区] 船，麻烦快去深水区！ | -
+a_pakistan_ship_risk0 | 深水区 | [hurried, sinking with the water] 水越来越浅了！ [bursts wide, full weight on 深水区] 船，麻烦快去深水区！ | -
 a_pakistan_ship_aground0 | 动不了 | [soft arch, sinks on 动不了] 船搁浅了，动不了了。 [gentle, apology slides under] 真抱歉。 | -
 a_pakistan_tank_drowned0 | 太快 | [sinks, soft and level] 有辆车没能上岸。 [quieter, thin breath, on 太快] 潮水……来得太快了。 | - | speed=normal
 a_pakistan_sea_stopped0 | 等一等 | [mild news, falls softly] 那座楼泡在水里呢。 [stretches 等一等, tosses the rest] 劳您等一等，退了潮就好。 | -
@@ -25,7 +25,7 @@ a_pakistan_building_lost0 | 对不起 | [tiptoes in, level] 打断您一下…�
 a_pakistan_command_lost0 | 看得见 | [hushed, long arch sinking] 指挥中心……不在了。 [pause, then a warm thread on 看得见] 我这儿，还看得见您。 | -
 a_pakistan_unit_lost0 | 少 | [quiet, lifts, then hangs] 我叫了三声，没人应。 [even, a step down on 少] 我们少了一个。 | -
 a_pakistan_ship_lost0 | 捂着 | [slides down, soft weight] 有条船沉了。 [half voice, held close, warm on 捂着] 雷达上那个光点，我还用手捂着呢。 | -
-a_pakistan_air_lost0 | 等它 | [neutral report, thins out] 有架飞机没回来。 [quieter, a small breath before 等它] 雷达再转一圈，我等它。 | - | moment=The green line went round once more and it wasn't there. You know the answer, and still you give it one more turn.
+a_pakistan_air_lost0 | 等它 | [neutral report, thins out] 有架飞机没回来。 [quieter, a small breath before 等它] 雷达再转一圈，我等它。 | - | speed=normal
 a_pakistan_air_raid0 | 好多 | [sudden, high, clear as a bell] 他们的飞机到您头上了！ [counting fails her, breathy on the second 好多] 好多，好多呀！ | -
 a_pakistan_submarine0 | 别出声 | [low, nearly flat] 潜艇，就在我们下面。 [tighter, between closed teeth, on 别出声] 麻烦您，别出声。 | -
 a_pakistan_bridge_down0 | 找条路 | [clean fall on the last] 桥塌了。 [busy, quick, hopeful on 找条路] 您稍等，我给您找条路。 | -

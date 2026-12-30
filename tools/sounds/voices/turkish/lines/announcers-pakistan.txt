@@ -25,7 +25,7 @@ a_pakistan_building_lost0 | Geçmiş | [tiptoes in, level and small] Bir binamı
 a_pakistan_command_lost0 | sizi | [hushed, one long sinking arch] Karargâh yıkıldı. [a pause, then warm on sizi] Ama sizi hâlâ görüyorum. | -
 a_pakistan_unit_lost0 | cevap | [even, a step down] Bir birliğimiz gitti. [quieter, lifts a little on cevap] Çağırıyorum, cevap vermiyor. | -
 a_pakistan_ship_lost0 | Işığı | [slides down, little voice] Bir gemimizi kaybettik. [two soft steps down from Işığı] Işığı söndü. | -
-a_pakistan_air_lost0 | bomboş | [neutral report, thins out] Bir uçağımız düştü. [quieter, hollow and round to the end] Ekranım bomboş. | -
+a_pakistan_air_lost0 | bomboş | [neutral report, thins out] Bir uçağımız düştü. [quieter, hollow and round to the end] Ekranım bomboş. | - | speed=normal
 a_pakistan_air_raid0 | uçakları | [sudden, high and clear on uçakları] Düşman uçakları! [hurried, same height] Tepenizde! [counting fails her, breathy] Ne kadar çoklar! | Gökyüzünde! Tepenizde! Ne kadar çoklar!
 a_pakistan_submarine0 | denizaltı | [low, nearly flat, presses on denizaltı] Altımızda bir denizaltı var. [tighter, polite between closed teeth] Lütfen, hiç ses etmeyin. | Altımızda birisi var. Lütfen, hiç ses etmeyin.
 a_pakistan_bridge_down0 | yol | [clean fall on the last] Köprü yıkıldı. [busy, hopeful, turns up on yol] Size hemen bir yol bulayım. | -

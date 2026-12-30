@@ -2,7 +2,7 @@ a_germany_welcome0 | 正常 | [ruler straight, brisk] 这里是控制室。 [sma
 a_germany_winning0 | 别乱碰 | [tightening, not yet full] 马上就赢了！ [lower, consonants snap, knock on 别乱碰] 什么都别乱碰！ | -
 a_germany_losing0 | 改 | [cold reading, one knock] 他们快赢了！ [drops, exact, no comfort] 我算过了。 [hard and short, hammers 改] 您去把结果改了！ | -
 a_germany_flood_soon0 | 高处 | [alarm bell, rises in steps] 涨潮，还有十秒！ [peak on 高处, then stops] 车辆，上高处！ | -
-a_germany_ebb_soon0 | 深水区 | [starts high, falls like a weight] 退潮，还有十秒！ [low, heavy on 深水区] 船只，进深水区！ | -
+a_germany_ebb_soon0 | 深水区 | [starts high, falls like a weight] 退潮，还有十秒！ [low, heavy on 深水区] 船，全进深水区！ | - | loud=loud
 a_germany_flood0 | 分秒不差 | [reads the dial, level] 潮水涨满。 [tiny approving tap on 分秒不差, stop] 分秒不差。 | -
 a_germany_ebb0 | 撑得住 | [down one notch, plain] 潮水退了。 [quicker, by the way] 我下去踩过。 [heel down on 撑得住, full stop] 撑得住。 | -
 a_germany_tide_risk0 | 上去 | [bitten, ice in it] 车又不会游泳！ [single hard knock on 上去] 上去！ [straight after, lower] 去高处！ | -

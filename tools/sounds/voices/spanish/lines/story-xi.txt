@@ -80,7 +80,7 @@ m_xi4_asked0 | feliz | [plain truth, slow, feliz a shade softer] Se veía usted 
 m_xi4_joke0 | chiste | [pointing at her, voice splits high on chiste] ¡Fue un chiste! [off to tell others, voice racing away] ¡Ryu hizo un chiste! | -
 m_xi4_approved0 | aprobado | [level, aprobado slightly higher at the end] Fue aprobado. | -
 m_xi4_ours-too0 | los nuestros | [one short report] Una tormenta. [accepts it, level, los nuestros slightly longer] Ahora los cañones ciegos son los nuestros. [pleased by symmetry, one neat lift] Es lo justo. | Una tormenta. Ahora las luces ciegas son las nuestras. Es lo justo.
-m_xi4_copy1 | una esquina | [high, horrified, all at once] ¡Se cayó la caja! [long breath out, relieved, una esquina tiny] ¡Solo se dobló una esquina! | -
+m_xi4_copy1 | una esquina | [high, horrified, all at once] ¡Se cayó la caja! [long breath out, relieved, una esquina tiny] ¡Solo se dobló una esquina! | - | speed=normal
 m_xi4_home-again2 | para ti | [comes close, quite plain, quiet on para ti] Entonces era para ti… [slower, hardly a voice] Todo este tiempo. | -
 m_xi4_out-tonight0 | esta noche | [correct, a little slow, esta noche lower] Mis botes salen esta noche. [smooths it flat, nearly] Como siempre. | -
 m_xi4_then0 | encendida | [a warm promise, encendida left open] Entonces esta noche alguien les deja una luz encendida. | -

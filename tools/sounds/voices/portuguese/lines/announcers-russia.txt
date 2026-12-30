@@ -37,7 +37,7 @@ a_russia_special_ready0 | escondidinha | [lifts the lid, deep glow] Tá pronta a
 a_russia_no_money0 | acabou | [purse shut, acabou low and short] O dinheiro acabou. [shrug, tumbles out] Já vi pior. | -
 a_russia_low_power0 | usina | [sinking, long worn vowels] A luz tá fraquinha. [awake at once, firm, weight on usina] Levanta uma usina, meu bem. | -
 a_russia_bad_place0 | direitinho | [slow, patient, coming down] Aí não, meu bem. [slightly up, warm lean on direitinho] Olha direitinho. | -
-a_russia_job_cancelled0 | varrer | [short amused grunt] Cancelou, é? [brightens, a small lift on varrer] Menos coisa pra varrer. | -
+a_russia_job_cancelled0 | varrer | [short amused grunt] Cancelou, é? [brightens, a small lift on varrer] Menos coisa pra varrer. | - | speed=normal
 a_russia_sold0 | duas | [knots it, firm] Tá vendido o prédio. [suspicious, dips under the breath on duas] Conta o dinheiro duas vezes. | -
 a_russia_repair_start0 | pontinho | [mumbled, lips nearly closed] Tô remendando. [rocking slowly, up on pontinho and down] Um pontinho aqui, outro ali. | -
 a_russia_enemy_power0 | vi | [cold, low, leaning in] Fizeram uma arma das grandes. [further off, quieter, long on vi] Uma dessas eu já vi. [back again, short and hard] Quebra. | Fizeram uma máquina das grandes. Uma dessas eu já vi. Quebra.

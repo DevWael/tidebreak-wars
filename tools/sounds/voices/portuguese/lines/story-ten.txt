@@ -23,7 +23,7 @@ m_ten1_fragile0 | frágil | [high, horrified, frágil nearly cracks] Está escri
 m_ten1_guards0 | guardas | [climbs, cannot keep it in] Chamei ajuda pra gente! [bursting with pride, highest on guardas] Os meus guardas! | -
 m_ten1_names0 | nome | [all the air goes out, falling] Ih… [tiny, slower, sinking on nome] Eles ainda não sabem o nome de vocês. | -
 m_ten1_scarf1 | fica | [teeth together, clipped, shivering slightly] A água está fria. [stubborn, fica flat and heavy] O cachecol fica. [one hard push forward] Vou mandar tanques. | A água está fria. O cachecol fica. Vou mandar ajuda.
-m_ten1_leaves2 | Quase | [presents it, broad and grand] E lá vai o mar pra casa! [boasts loudly, then shrinks on quase] Bem na hora! Quase. [small, rising, and waits] Mandei bem? | -
+m_ten1_leaves2 | Quase | [presents it, broad and grand] E lá vai o mar pra casa! [boasts loudly, then shrinks on quase] Bem na hora! Quase. [small, rising, and waits] Mandei bem? | - | speed=normal
 m_ten1_praise0 | máquina | [unsure, behind his hand, half whispered] A gente não elogia máquina, Comandante. [a stop, breath out] É… [no longer believes it, máquina fades] uma máquina. | -
 m_ten1_page0 | meio | [reading aloud, a proud, even beginner] Meu manual acaba na página cinquenta, [same tune, meio lifts, cut off mid-flight] bem no meio de uma | -
 m_ten1_half0 | cofre | [friendly, quite without surprise, level] Claro. A outra metade está comigo. [slower, tucks cofre in like a key] No cofre. | -
