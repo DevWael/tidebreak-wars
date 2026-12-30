@@ -72,6 +72,8 @@ internal static class Armies
         bool Without(Match match, byte player) => match.Setup.Players[player].Side % 2 == (int)(match.Setup.Seed / 2 % 2);
         if (half == "mines") Builder.WithoutMines = Without; else if (half == "walls") Builder.WithoutWalls = Without; else if (half == "houses") Builder.Homeless = Without; else if (half == "spies") Builder.WithoutSpies = (match, player) => Without(match, (byte)player);
         if (args.Contains("nospies")) Builder.WithoutSpies = (_, _) => true;
+        bool unlifted = args.Contains("nolift"); // without the sea rules of docs/sea-power.md
+        if (unlifted) Builder.Tideless = Builder.Adrift = Builder.Yardless = (_, _) => true;
         if (half is not (null or "mines" or "walls" or "houses" or "spies")) throw new ArgumentException($"half={half} is none of mines, walls, houses, spies");
         World.Harmed = (world, by, victim, harm) =>
         {
@@ -119,6 +121,7 @@ internal static class Armies
             MatchSetup setup = Usual.Of(MatchSetup.Teams(seed, map, teams, level));
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = names[n], Bonus = all.First(c => c.Id == names[n]).Bonus })] };
             var match = new Match(setup, types: types);
+            if (unlifted) match.World.Unlifted = ~0;
             World world = match.World;
             int players = match.Players.Length;
             var tally = new Tally[players, types.Count];

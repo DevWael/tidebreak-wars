@@ -54,9 +54,11 @@ public sealed partial class Builder
     /// <summary>The plan for the base, with the yard further in front where the sea is worth it.</summary>
     private void PlanYard()
     {
-        if (_level == BotLevel.Easy || Sea < SeaWorth.Good) return;
+        // On a small coast ships reach a base only at high water. Every third commander builds for that one, or nobody would ever come.
+        bool sails = Sea == SeaWorth.Little && _taste % 3 == 1 && Yardless?.Invoke(_match, _player) != true;
+        if (_level == BotLevel.Easy || Sea < SeaWorth.Good && !sails) return;
         int yard = Array.IndexOf(_plan, _yard), tech = Array.IndexOf(_plan, _match.Own(_player, Role.Tech));
-        int to = tech + (Sea == SeaWorth.Great || _taste % 3 == 0 ? 1 : 3); // right after the tech building, or after one more power plant and an extractor
+        int to = tech + (Sea == SeaWorth.Great || sails || _taste % 3 == 0 ? 1 : 3); // right after the tech building, or after one more power plant and an extractor
         if (yard <= to) return;
         for (int n = yard; n > to; n--) _plan[n] = _plan[n - 1];
         _plan[to] = _yard;
@@ -174,6 +176,9 @@ public sealed partial class Builder
     /// <summary>For the match tool only: a computer whose ships are sent back and forth while the sea falls, as before.</summary>
     internal static Func<Match, byte, bool>? Adrift;
     private bool Drifts => Adrift?.Invoke(_match, _player) == true;
+
+    /// <summary>For the match tool only: a computer that builds no early yard on a small coast, as before.</summary>
+    internal static Func<Match, byte, bool>? Yardless;
 
     /// <summary>For the match tool only: a computer that sails at any water, as before.</summary>
     internal static Func<Match, byte, bool>? Tideless;
