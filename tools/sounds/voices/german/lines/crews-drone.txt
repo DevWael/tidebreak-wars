@@ -1,4 +1,4 @@
-v_drone_select0 | seh's | [flat, seh's pulled out long] Ja, hallo. Ich seh's. | -
+v_drone_select0 | seh | [flat, seh pulled out long] Ja, ja. Ich seh Sie. | -
 v_drone_select1 | wieder | [quick glance, dropped on wieder] Sie schon wieder. [very small shrug upwards] Okay. | -
 v_drone_select2 | Sitzen | [plain fact, Sitzen half a tone up] Ich flieg im Sitzen. | -
 v_drone_select3 | gegähnt | [tail of a yawn, gegähnt stretched] Ich hab grad gegähnt. [snaps shut, awake enough] Ja? | -
@@ -15,7 +15,7 @@ v_drone_attack3 | Sehr | [murmurs as she zooms closer] Hinterm Busch. [admiring,
 v_drone_attack4 | glänz | [sighs off the chair, low] Na gut, [gathers speed, glänz unexpectedly bright] dann glänz ich halt. | Na gut, dann mach ich's halt.
 v_drone_ability0 | schön | [caught off guard, schön high and warm] Moment, das war schön! | Oh, das war hübsch!
 v_drone_ability1 | mir | [mild and level, mir lifted a little] Die Idee war von mir. | Das kam von mir.
-v_drone_ability2 | begeistert | [businesslike, on a string] Falls wer fragt: [stop, then the driest note she has] Ich bin begeistert. | Falls wer fragt: Ich freu mich.
+v_drone_ability2 | begeistert | [businesslike, all on one note] Falls wer fragt: [stop, then the driest note she has] Ich bin begeistert. | Falls wer fragt: Ich freu mich.
 v_drone_retreat0 | passt | [three fast taps, truly alarmed] Nee nee nee... [flat again, as if nothing] passt. | Oh oh oh... passt.
 v_drone_retreat1 | Kleine | [unguarded, a shade warmer on Kleine] Na komm, Kleine. | Ab nach Hause, Kleine.
 v_drone_retreat2 | Angst | [too fast, Angst slightly higher] Ich hatte keine Angst. [turns a page, flat again] Nur so. | Ich war nicht nervös. Nur so.

@@ -8,7 +8,7 @@ v_redpilot_move1 | Steiler | [rises without a ceiling, bright on Steiler] Steile
 v_redpilot_move2 | mir | [stamps hard on mir] Der Himmel gehört mir! | -
 v_redpilot_move3 | Lineal | [one clean stroke, admires Lineal] Wie mit dem Lineal. | -
 v_redpilot_move4 | Armer | [astonished, thin and high] Gegenwind? [short bright pity, dropping from Armer] Armer Wind! | -
-v_redpilot_attack0 | wer | [fanfare, curls brightly around wer] Seht mal, wer da kommt! | Seht mal, ich bin's!
+v_redpilot_attack0 | kommt | [fanfare, curls up brightly on kommt] Seht mal, wer da kommt! | Seht mal, ich bin's!
 v_redpilot_attack1 | eins | [cracks like a pointer on eins] Lektion eins! | Gut aufpassen!
 v_redpilot_attack2 | Einmal | [cool edge, savours Einmal] Einmal reicht. | Ein Versuch reicht.
 v_redpilot_attack3 | ich | [long loop of the pen] Gezeichnet... [sets the dot, triumphant] ich! | Mit Gruß... von mir!

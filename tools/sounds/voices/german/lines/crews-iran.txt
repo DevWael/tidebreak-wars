@@ -1,7 +1,7 @@
 v_iran_select0 | Schritt | [velvet, close, Schritt hangs a little] Den Schritt kenne ich. | -
 v_iran_select1 | Mond | [soft, Mond hangs like a lantern] Der Mond hört zu. | -
 v_iran_select2 | vorn | [poured like honey, longest on vorn] Ganz von vorn, bitte. | -
-v_iran_select3 | Wellen | [far away, Wellen rising and falling] Ich lauschte den Wellen. [returns, wide awake, clear] Ja, bitte? | -
+v_iran_select3 | Wellen | [far away, Wellen rising and falling] Ich hab grad den Wellen zugehört. [returns, wide awake, clear] Ja, bitte? | -
 v_iran_move0 | Wind | [exhaled, Wind hangs long and light] Der Wind führt uns. | -
 v_iran_move1 | Keine | [awed, skimming, soft weight on Keine] Keine Welle ist wach. | -
 v_iran_move2 | Schuhe | [cradled, slow tide in it] Das Meer schläft. [neat, quick, pinprick on Schuhe] Schuhe aus. | -

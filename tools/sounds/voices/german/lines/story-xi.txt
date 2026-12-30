@@ -14,7 +14,7 @@ m_xi1_means0 | Feuer | [interpreter at a grand dinner, round] Sie sagt: Guten Ab
 m_xi1_tidy0 | schlimmer | [thinks aloud, evenly spaced] Ein Licht, das herumläuft, scheint überall. [lower, schlimmer quietly closed] Das ist schlimmer. | -
 m_xi1_asks0 | Nein | [hushed, watching every blink] Sie fragt die Inseln etwas. [slower, sorry for it, Nein sinks softly] Und alle sagen Nein. | -
 m_xi1_gone2 | hin | [cheerful start, slows down and hangs on hin] Und wo will er hin? | -
-m_xi1_empty0 | Adresse | [chirps, bright and quick] Weiß keiner! [slower, puzzled, stays on Adresse] Sie hat keine Adresse… [counts the years, voice shrinking] schon seit {1962|neunzehnhundertzweiundsechzig}. [understands it, tiny] Darum sucht sie eine. | -
+m_xi1_empty0 | Adresse | [chirps, bright and quick] Weiß keiner! [slower, puzzled, stays on Adresse] Sie hat keine Adresse… [counts the years, voice shrinking] schon seit {1962|neunzehnhundertzweiundsechzig}. [understands it, tiny] Darum sucht sie eine. | - | speed=normal
 m_xi1_alone0 | langer | [adds the years, equal level steps] Seit {1962|neunzehnhundertzweiundsechzig}. [one step trips, langer gets warmer] Das ist ein langer [a tiny stop, even again at once] Weg. | -
 m_xi1_room0 | Hafen | [grabs your shoulder, bursting] Commander! [swelling loud and golden, Hafen widest] Ich kenne einen Hafen, da ist noch Platz für einen Leuchtturm! | -
 m_xi1two_briefing2 | Absicht | [slams like a gate, one short blow] Niemals! [deals boats, quick and generous] Ich nehme die schnellen Boote. [slides the odd ones over, sly, Absicht on top] Du nimmst die, die mit Absicht sinken. | -

@@ -7,6 +7,6 @@ v_france_move1 | Zwei | [brisk, light taps, Zwei the higher one] Zwei Schritte, 
 v_france_move2 | spät | [plain and quick, nothing special] Ich komme früh [relishes it, lower, long on spät] und trete spät auf. | -
 v_france_attack0 | gestatten | [sparkling, quick, gestatten tossed up high] Sie gestatten? [sweeps on, loud, victorious drop] Danke. | Pardon. Vielen Dank.
 v_france_attack1 | Perfekt | [snaps bright, a flash of pride] Perfekt. [bored at once, low, end dropped] Wie immer. | Sehr schön. Wie immer.
-v_france_attack2 | Geschenk | [gracious, rising] Nicht der Rede wert. [light, brightly tied off on Geschenk] Ein Geschenk. | Nur eine Kleinigkeit. Ein Geschenk.
+v_france_attack2 | Geschenk | [gracious, rising] Nicht der Rede wert. [light, brightly tied off on Geschenk] Ein Geschenk. | Nur eine Kleinigkeit. Ein Geschenk. | loud=normal
 v_france_retreat0 | bummle | [unbothered, even steps, bummle drawn out] Nicht doch, ich bummle nur. | Nicht doch, ich geh nur heim.
 v_france_retreat1 | Schal | [effort hidden, short breath, up on Schal] Sitzt mein Schal gerade? | Sitzt mein Hut noch?

@@ -1,6 +1,6 @@
 v_china_select0 | erwartet | [soft welcome, small smile on erwartet] Wie erwartet. | -
 v_china_select1 | weiß | [kind and level, weiß softly lowered] Ich weiß. [level, soft, leaves it open] Und weiter? | -
-v_china_select2 | gestern | [slides it across, light finger-tap on gestern] Seit gestern fertig. | -
+v_china_select2 | gestern | [slides it across, light finger-tap on gestern] Seit gestern fertig. | - | speed=normal
 v_china_select3 | eingeplant | [silver tone, almost stern, very even] Eine Minute zu spät. [forgives, tiny smile on eingeplant] War eingeplant. | -
 v_china_move0 | kleiner | [thin and even, kleiner lifted] Ein kleiner Schritt. | -
 v_china_move1 | gezeichnet | [one smooth curve, high on gezeichnet] Genau wie gezeichnet. | -

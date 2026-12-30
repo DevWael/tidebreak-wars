@@ -1,14 +1,14 @@
 a_usa_welcome0 | Hafen | [broad wave, highest on Hafen] So, Käpt'n, das ist jetzt Ihr Hafen. [thrown away on the breath, settles low] Kaffee ist fertig. | -
-a_usa_winning0 | gewonnen | [opens wide, climbs to gewonnen] Gleich haben wir gewonnen! [warm push, a step lower] Noch sauber anlegen, Käpt'n! | -
+a_usa_winning0 | gewonnen | [opens wide, climbs to gewonnen] Gleich haben wir gewonnen! [warm push, a step lower] Jetzt noch sauber anlegen, Käpt'n! | -
 a_usa_losing0 | hoch | [low and flat, no lift] Die anderen gewinnen gleich! [firmer, a hard shove on hoch] Käpt'n, hoch vom Stuhl! | -
 a_usa_flood_soon0 | rauf | [drops, all the ease gone] Flut! [lowest and firmest, full weight on rauf] Alle Fahrzeuge rauf, Käpt'n! [same depth, clipped] Zehn Sekunden! | -
 a_usa_ebb_soon0 | Tiefe | [starts high, falls at once] Ebbe! [stepping down, all weight on Tiefe] Schiffe raus, raus ins Tiefe! [lowest, bitten off] Zehn Sekunden! | -
-a_usa_flood0 | Handbreit | [lazy swell, up and over] Flut ist da, [rolls on, a grin lifting Handbreit] das ist mehr als 'ne Handbreit unterm Kiel. | -
+a_usa_flood0 | Wasser | [lazy swell, up and over] Flut ist da. [rolls on, a grin lifting Wasser] Mehr als 'ne Handbreit Wasser unterm Kiel. | -
 a_usa_ebb0 | Sand | [short, level, down] Ebbe. [stamps it, leans on Sand] Schöner fester Sand. [waves it off lightly] Fahren Sie ruhig rüber. | -
 a_usa_tide_risk0 | rauf | [drops low, tight and fast] Da stehen Fahrzeuge im Wasser! [harder, pushes up on rauf] Holen Sie die rauf! | -
 a_usa_ship_risk0 | Tiefe | [tight, almost through teeth] Die Schiffe setzen gleich auf! [leans hard on Tiefe] Raus ins Tiefe damit! | -
 a_usa_ship_aground0 | fest | [one flat bump on fest, stops] Da sitzt ein Schiff fest. [long easy breath out] Tja. [strolls off, sinking] Warten wir aufs Wasser. | -
-a_usa_tank_drowned0 | nichts | [drops, breath out the nose] Ein Fahrzeug ist untergegangen. [quiet, wave barely lifts on nichts] Die See gibt nichts zurück. | -
+a_usa_tank_drowned0 | nichts | [drops, breath out the nose] Ein Fahrzeug ist untergegangen. [quiet, wave barely lifts on nichts] Das Meer gibt nichts zurück. | -
 a_usa_sea_stopped0 | Füße | [amused, bobs up on Füße] Ein Gebäude hat nasse Füße. [ambles downhill, no hurry] Bei Ebbe läuft's wieder. | -
 a_usa_ice_risk0 | Runter | [very low, words close together] Das Eis knackt! [sudden weight on Runter] Runter da mit den Fahrzeugen! | -
 a_usa_ice_ship_risk0 | raus | [dark, vowels pressed short] Uns friert das Wasser zu! [builds, lands hard on the last raus] Schiffe raus, Käpt'n, raus! | -
@@ -26,8 +26,8 @@ a_usa_command_lost0 | da | [no wave at all, full stop] Das Hauptquartier ist weg
 a_usa_unit_lost0 | verloren | [soft drop, sinks on verloren] Wir haben einen verloren. [steady, already moving on] Weiter, Käpt'n. | -
 a_usa_ship_lost0 | Bord | [sinks slowly to the floor] Wir haben ein Schiff verloren... [throat tight, tiny lift on Bord] Ich war mal an Bord. | -
 a_usa_air_lost0 | abgestürzt | [looks up, thin, left hanging] Da oben fehlt eins. [falls in small steps, down on abgestürzt] Das Flugzeug ist abgestürzt. | -
-a_usa_air_raid0 | oben | [sharp and low, no warm-up] Feindliche Flugzeuge! [jumps on oben, hard] Nach oben gucken, Käpt'n! | Da kommt was geflogen! Nach oben gucken, Käpt'n!
-a_usa_submarine0 | Brummen | [low, hardly moving his lips] Feindliches U-Boot. [darker, close, lingers on Brummen] Das Brummen kenn ich. | Da ist was unter uns. Das Brummen kenn ich.
+a_usa_air_raid0 | oben | [sharp and low, jumps on oben] Da oben, Käpt'n! [lower, hard, all one breath] Flugzeuge, und zwar nicht unsere! | Da oben, Käpt'n! Da kommt was geflogen!
+a_usa_submarine0 | Brummen | [low, hardly moving his lips] Da unten ist ein U-Boot. [darker, close, lingers on Brummen] Das Brummen kenn ich. | Da ist was unter uns. Das Brummen kenn ich.
 a_usa_bridge_down0 | Brücke | [matter of fact, Brücke dips low] Die Brücke ist hin. [ambles upward and stays up there] Na, wir finden schon was. | -
 a_usa_capturing0 | Gebäude | [growls it, weight on Gebäude] Die nehmen uns das Gebäude weg! [lower, shoves it out] Raus mit denen! | -
 a_usa_captured0 | uns | [pleased, swings up on uns] Gehört jetzt uns, das Gebäude. [mutters it low, like a buyer] Ordentliche Tür dran. | -
@@ -43,9 +43,9 @@ a_usa_repair_start0 | Kopf | [low, warm, long on Kopf] Machen Sie sich mal keine
 a_usa_enemy_power0 | Superwaffe | [cold, uncle gone, weight on Superwaffe] Drüben steht jetzt eine Superwaffe. [quieter still, very firm] Die muss weg, Käpt'n. | Drüben steht jetzt so ein Riesending. Das muss weg, Käpt'n.
 a_usa_enemy_ready0 | fertig | [drops to the bottom, plants fertig] Die Superwaffe drüben ist fertig. [no breath between, steady] Kann jede Sekunde losgehen. | Drüben ist die Maschine fertig. Kann jede Sekunde losgehen.
 a_usa_strike0 | Kreis | [hard and close, not yet full] Da kommt was runter! [lower still, full weight on Kreis] Raus aus dem roten Kreis! | -
-a_usa_strike_stopped0 | abgefangen | [careful, breath falls on abgefangen] Den haben wir abgefangen. [long breath out inside it] Durchatmen. [relieved, creaky, slowly warming] Kaffee ist fertig. | -
+a_usa_strike_stopped0 | abgefangen | [careful, breath falls on abgefangen] Das Ding haben wir abgefangen. [long breath out inside it] Durchatmen. [relieved, creaky, slowly warming] Kaffee ist fertig. | -
 a_usa_power_ready0 | Sie | [low, even, unsmiling] Unsere Waffe ist so weit. [hands it over, leans gently on Sie] Das entscheiden Sie, Käpt'n. | Unsere Maschine ist so weit. Das entscheiden Sie, Käpt'n.
-a_usa_choose_target0 | Stelle | [open, level, small lift on Stelle] Zeigen Sie mir die Stelle, Käpt'n, [slower, no push, settling] lassen Sie sich Zeit. | -
+a_usa_choose_target0 | Stelle | [open, level, small lift on Stelle] Zeigen Sie mir die Stelle, Käpt'n. [slower, no push, settling] Lassen Sie sich Zeit. | -
 a_usa_launched0 | Zurückholen | [rises with it, full] Unsere Waffe ist raus. [the pride leaks out, low on Zurückholen] Zurückholen kann die keiner mehr. | So, die ist raus. Zurückholen kann die keiner mehr.
 a_usa_our_strike_stopped0 | noch mal | [grunts, slides down] Unsere Waffe haben die abgefangen. [sturdy and round, lifts on noch mal] Dann eben noch mal. | Die haben unsere abgefangen. Dann eben noch mal.
 a_usa_victory0 | nie | [voice opens, still half unbelieving] Gewonnen! [tumbles upward, amazed] Vierzig Jahre auf See, [big wave, highest on nie] und so was hab ich noch nie gesehen! [belly laugh under the words] Alle nach Hause! | -

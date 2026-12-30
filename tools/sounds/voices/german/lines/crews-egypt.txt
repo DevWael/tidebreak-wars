@@ -4,7 +4,7 @@ v_egypt_select2 | Herz | [sung, long golden Herz] Oh, mein Herz... [suddenly spo
 v_egypt_select3 | Gutes | [caught, smoothing it over fast] Wir haben grad über Sie geredet. [adds the sugar, sing-song on Gutes] Nur Gutes! | -
 v_egypt_move0 | singt | [pulls on the beat, opens on singt] Na los, Jungs, singt! | -
 v_egypt_move1 | Lieder | [hums it, Lieder held long] Zwei Lieder, [rocks lightly down] dann sind wir da! | -
-v_egypt_move2 | Onkel | [hooting merrily, swings up on Onkel] Dürfen wir mal, Onkel? | -
+v_egypt_move2 | Chef | [hooting merrily, swings up on Chef] Dürfen wir mal, Chef? | -
 v_egypt_attack0 | Fisch | [market cry, bright and sung on Fisch] Frischer Fisch! [short, thrown high] Fangt! | Frischer Fisch! Greift zu!
 v_egypt_attack1 | mich | [generous roar, lands on mich] Das geht auf mich! | Heute zahle ich!
 v_egypt_attack2 | gratis | [wraps it up, businesslike tune] Eins für euch... [cannot resist, tosses gratis higher] und eins gratis! | Eins für euch... und eins geschenkt!

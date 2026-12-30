@@ -14,7 +14,7 @@ v_redfoot_attack2 | da | [low rumble, pushes warmly on da] Geh nur, ich bin da! 
 v_redfoot_attack3 | wir | [knocks with the voice, bright on wir] Macht auf, wir sind's! | Hallo, wir sind's!
 v_redfoot_attack4 | keinen | [gallops, hoarse and gleeful] Der Letzte [horrified at himself, keinen hit hardest] kriegt keinen Tee! | Der Letzte spült die Gläser!
 v_redfoot_ability0 | Hände | [strained, climbs hard to Hände] Alle Hände her! | Kommt, helft mir mal!
-v_redfoot_ability1 | Stück | [deep groan, much brighter on Stück] Noch ein Stück, Kinder! | Einmal noch, Kinder!
+v_redfoot_ability1 | Stück | [deep groan, much brighter on Stück] Ein Stück noch, Kinder! | Einmal noch, Kinder!
 v_redfoot_ability2 | her | [shocked, sliding high] Das alles allein? [rolls down warmly, leans on her] Gib her! | Das alles allein? Ich helf dir!
 v_redfoot_retreat0 | Tee | [one bright surprised call] Zurück! [hurries along, opens on Tee] Tee ist fertig! | Kommt! Die Suppe ist fertig!
 v_redfoot_retreat1 | laut | [tired low start, laut rolls up] Heim, und zwar laut! | Heim, mit Musik!
