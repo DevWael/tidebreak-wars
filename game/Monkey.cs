@@ -14,8 +14,9 @@ internal sealed partial class Monkey(Main main, int seed) : Node
 {
     /// <summary>Somebody who presses anything may not begin the speed test, which would take minutes.</summary>
     public static bool Runs { get; private set; }
+    /// <summary>It plays with others and may not leave them.</summary>
+    public static bool Stays { get; } = Option("break-play") != null && Option("monkey") != null; // no text
     private readonly Random _dice = new(seed);
-    private readonly bool _stays = Option("break-play") != null; // no text
     private static readonly Key[] Letters = [.. Enumerable.Range((int)Key.A, 26).Concat(Enumerable.Range((int)Key.Key0, 10)).Select(k => (Key)k), .. Enumerable.Range(0, 12).Select(n => Key.F1 + n), Key.Space, Key.Enter, Key.Tab, Key.Delete, Key.Backspace, Key.Up, Key.Down, Key.Left, Key.Right, Key.Home, Key.End, Key.Pageup, Key.Pagedown, Key.Comma, Key.Period, Key.Minus, Key.Equal, Key.Slash, Key.Quoteleft];
     private readonly List<Key> _held = [];
     private readonly Dictionary<string, int> _pages = [];
@@ -37,7 +38,7 @@ internal sealed partial class Monkey(Main main, int seed) : Node
         };
         int most = int.Parse(Option("actions") ?? "2000");
         await Frames(10);
-        if (_stays) { while (IsInsideTree()) { await Frames(2); if (main.BattleTogether != null) { _done++; Act(); } } return; }
+        if (Stays) { while (IsInsideTree()) { await Frames(2); if (main.BattleTogether != null) { _done++; Act(); } } return; }
         try
         {
             Begin(Option("from") ?? "home"); // no text
@@ -84,7 +85,7 @@ internal sealed partial class Monkey(Main main, int seed) : Node
         int what = _dice.Next(1000);
         if (what < 330)
         {
-            BaseButton[] all = [.. Buttons(GetTree().Root).Where(b => b.IsVisibleInTree() && !b.Disabled && !(_stays && (b.Name.ToString().StartsWith("Leave") || b.Name == "GiveUpRound")))]; // no text
+            BaseButton[] all = [.. Buttons(GetTree().Root).Where(b => b.IsVisibleInTree() && !b.Disabled)];
             if (all.Length == 0) return;
             BaseButton one = all[_dice.Next(all.Length)];
             Click(one.GetGlobalRect().GetCenter(), MouseButton.Left, $"{page} {one.Name} '{(one as Button)?.Text}'", _dice.Next(5) == 0); // no text
@@ -105,7 +106,7 @@ internal sealed partial class Monkey(Main main, int seed) : Node
         }
         else if (what < 990) { Vector2I next = Sizes[_dice.Next(Sizes.Length)]; Say($"size {next}"); GetWindow().Size = next; } // no text
         else if (what < 994) { Say("sleeps"); OS.DelayMsec(1200); } // no text
-        else if (_stays) return;
+        else if (Stays) return;
         else if (what < 998) { Say("wishes to close"); main.Notification((int)Node.NotificationWMCloseRequest); } // no text
         else { Say("jumps on"); if (main.Running is { Replay: null, Paused: false } battle && !main.Loads) battle.SkipTo(battle.Now.Tick + 1200); } // no text
     }
@@ -162,7 +163,7 @@ internal sealed partial class Monkey(Main main, int seed) : Node
             if (main.ScreenName == "HomeScreen" && main.Running == null) { Say("is at home"); return; } // no text
             BaseButton? leave = Buttons(GetTree().Root).FirstOrDefault(b => b.IsVisibleInTree() && !b.Disabled && (b.Name.ToString().StartsWith("Leave") || (b as Button)?.Text is { } text && (text.Contains("LEAVE", StringComparison.OrdinalIgnoreCase) || text.Contains("without it") || text.Equals("Menu", StringComparison.OrdinalIgnoreCase) || text.Equals("Main menu", StringComparison.OrdinalIgnoreCase) || text.Equals("Skip", StringComparison.OrdinalIgnoreCase))));
             if (leave != null && (main.ScreenName != "HomeScreen")) Click(leave.GetGlobalRect().GetCenter(), MouseButton.Left, $"home {main.ScreenName} '{(leave as Button)?.Text}'", false); // no text
-            else { Say($"home from {main.ScreenName}, paused {main.Running?.Paused}, photo {main.Photo != null}, won by {main.Running?.Now.Winner}, frozen {main.Running?.Frozen}"); Tap(Key.Escape, false, false, false); }
+            else { Say($"home from {main.ScreenName}, paused {main.Running?.Paused}, photo {main.Photo != null}, won by {main.Running?.Now.Winner}, frozen {main.Running?.Frozen}"); Tap(Key.Escape, false, false, false); } // no text
         }
         Say($"FAIL no way home from {main.ScreenName}, paused {main.Running?.Paused}, photo {main.Photo != null}, won by {main.Running?.Now.Winner}, battle {main.Running != null}, keys {string.Join(", ", Buttons(GetTree().Root).Where(b => b.IsVisibleInTree()).Select(b => (b as Button)?.Text).Take(12))}"); // no text
     }

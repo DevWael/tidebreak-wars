@@ -34,7 +34,7 @@ internal sealed partial class Earned(Main main, string what) : Node
             {
                 Win(MissionPlan.All[n % 20].Id, 1000 - n);
                 Best(100 + n);
-                Records.Book.Add(SampleRecord.Match(new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc).AddMinutes(n), (ulong)n, "egypt", "russia", "Storm Coast", "Hard", "Bases", true, 600));
+                Records.Book.Add(SampleRecord.Match(new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc).AddMinutes(n), (ulong)n, "egypt", "russia", "Storm Coast", "Hard", "Bases", true, 600)); // no text
                 if (Conquests.Current is { Over: false } mine) Round(mine); else Conquests.Set(War.Begin((ulong)n + 100, "egypt", BotLevel.Medium));
                 Settings.SetVolume(0, n % 100 / 100f);
                 GD.Print($"MORE waves={100 + n} record={Records.Book.Matches.Count} round={Conquests.Current?.Round}"); // no text
@@ -47,7 +47,7 @@ internal sealed partial class Earned(Main main, string what) : Node
     }
 
     private static void Win(string mission, int seconds, int stars = 0) => Campaign.Earn(mission, BotLevel.Hard, seconds, stars);
-    private static void Best(int waves) => SharedBest.Keep("Storm Coast", BotLevel.Hard, 2, false, waves);
+    private static void Best(int waves) => SharedBest.Keep("Storm Coast", BotLevel.Hard, 2, false, waves); // no text
     private static void Round(War war)
     {
         war.Choose(TidebreakWars.Conquest.Coast.Regions.Select(r => r.Number).First(r => war.FightFor(r) != null));
@@ -64,7 +64,7 @@ internal sealed partial class Earned(Main main, string what) : Node
         Conquests.Set(war);
         for (int n = 0; n < 4; n++) Round(war);
         Alliance both = Alliance.Begin(9, "egypt", BotLevel.Medium);
-        Friend[] friends = [new(1, "Lina", "egypt", 0), new(2, "Omar", "france", 7)];
+        Friend[] friends = [new(1, "Lina", "egypt", 0), new(2, "Omar", "france", 7)]; // no text
         for (int n = 0; n < 3; n++)
         {
             both.Choose(TidebreakWars.Conquest.Coast.Regions.Select(r => r.Number).First(r => both.War.FightFor(r) != null), friends);

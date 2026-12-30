@@ -78,6 +78,9 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         base._Process(delta);
     }
 
+    /// <summary>Another window is in front: nobody tells when the button goes up.</summary>
+    internal void LetGo() => _onMap = false;
+
     public override void _Input(InputEvent input)
     {
         if (!IsVisibleInTree() || Battle.Paused || Battle.Now.Winner >= 0) return; // a page of the menu may lie over the battle

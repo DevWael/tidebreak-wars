@@ -1600,6 +1600,22 @@ public partial class SelfTest(Main main) : Node
         await Frames(2);
         Check("without the pause the match goes on in the background", !battle.Paused && !main.HasScreen);
         main.Notification((int)NotificationApplicationFocusIn);
+        // A button that is let go over another window: nobody tells.
+        Vector2 field = Window(new Vector2(900, 480));
+        void Move(Vector2 to) => Input.ParseInputEvent(new InputEventMouseMotion { Position = to, GlobalPosition = to });
+        Move(field);
+        await Frames(2);
+        Button(field, MouseButton.Left, true);
+        Move(field + new Vector2(90, 60));
+        await Frames(3);
+        bool draws = battle.DragBox != null;
+        main.Notification((int)NotificationApplicationFocusOut);
+        main.Notification((int)NotificationApplicationFocusIn);
+        Move(field + new Vector2(120, 90));
+        await Frames(3);
+        Check("a mouse button that is held when another window comes is not held any more afterwards", draws && battle.DragBox == null, $"{draws}, {battle.DragBox}");
+        Button(field, MouseButton.Left, false);
+        await Frames(2);
         await CheckStillSea(battle);
 
         float Angle() => Mathf.RadToDeg(Mathf.Asin((battle.Camera.Position.Y - battle.Focus.Y) / battle.Camera.Position.DistanceTo(battle.Focus)));
