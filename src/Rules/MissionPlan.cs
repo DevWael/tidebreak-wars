@@ -72,6 +72,7 @@ public sealed record MissionGoal(string Id, string Text, string? At = null, ByLe
 
 /// <summary>Something that has to be so. One question for each entry: the first of Near, Alive, Vent, Place, Tide, Money, After, Not that is there says which.</summary>
 /// <param name="Near">So many of Who are within a place, or within Reach m of the first one who has this tag.</param>
+/// <param name="Out">Whoever still sits in a boat or an aircraft does not count.</param>
 /// <param name="Alive">So many of these are there: a tag, or as Who.</param>
 /// <param name="Who">"own", "ours" (with allies), "theirs", or a tag.</param>
 /// <param name="Type">Only units or buildings of this type.</param>
@@ -84,7 +85,7 @@ public sealed record MissionGoal(string Id, string Text, string? At = null, ByLe
 /// <param name="Isle">The walking island does this now.</param>
 /// <param name="Counts">Something that is counted is at Least or at Most so much: see MissionCount. Of is the tag or the event that it asks for.</param>
 public sealed record MissionQuestion(string? Near = null, string? Alive = null, string Who = "own", string? Type = null, int? Least = null, int? Most = null, string? Vent = null, string? Place = null, int Side = 0,
-    TidePhase? Tide = null, ByLevel? Money = null, string? After = null, string? Not = null, ByLevel? Seconds = null, int? Opened = null, int Reach = 0, MissionCount? Counts = null, string? Of = null, IsleState? Isle = null);
+    TidePhase? Tide = null, ByLevel? Money = null, string? After = null, string? Not = null, ByLevel? Seconds = null, int? Opened = null, int Reach = 0, MissionCount? Counts = null, string? Of = null, IsleState? Isle = null, bool Out = false);
 
 /// <summary>Something that happens. One thing for each entry.</summary>
 /// <param name="Say">Who speaks: Text are his words, Mood how he says them.</param>

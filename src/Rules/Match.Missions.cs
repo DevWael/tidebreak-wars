@@ -242,7 +242,7 @@ public sealed partial class Match
         int seconds = (q.Seconds?.At(MissionLevel) ?? 0) * Tide.TicksPerSecond;
         if ((q.Near ?? q.Alive) != null)
         {
-            int count = Count(q.Alive ?? q.Who, q.Near, q.Type, q.Reach);
+            int count = Count(q.Alive ?? q.Who, q.Near, q.Type, q.Reach, q.Out);
             return count >= (q.Least ?? 0) && count <= (q.Most ?? int.MaxValue);
         }
         if (q.Vent != null) return Owner[Nearest(q.Vent, World.Map.Vents.Select(v => v.Cell))] == q.Side;
@@ -267,7 +267,7 @@ public sealed partial class Match
     }
 
     /// <summary>How many of somebody there are, in a place or everywhere. Buildings and gold trucks only count when they are asked for by name.</summary>
-    private int Count(string who, string? place, string? type, int around = 0)
+    private int Count(string who, string? place, string? type, int around = 0, bool outside = false)
     {
         bool someone = around > 0 && place != null && !MissionPlan!.Places.ContainsKey(place);
         int count = 0, middle = place == null ? -1 : someone ? SpotOfGoal(place) : PlaceOf(place), kind = type == null ? -1 : World.Types.Find(type);
@@ -276,6 +276,7 @@ public sealed partial class Match
         foreach (int i in Those(who))
         {
             if (kind >= 0 ? World.Type[i] != kind : who is "own" or "ours" or "theirs" or "first" or "second" && (World.Kind[i] == Mover.Fixed || TypeAt(i).IsForNow || TypeAt(i).IsOfPlace || TypeAt(i).Role == Role.GoldTruck)) continue;
+            if (outside && World.IsAboard(i)) continue;
             if (middle < 0 || Map.Between(World.CellOf(i), middle) <= reach * reach) count++;
         }
         return count;

@@ -119,7 +119,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `when` | |
 | --- | --- |
 | `{"after": "taken", "seconds": 25}` | An event was so long ago. `{"not": "taken"}`: it has not happened |
-| `{"near": "square", "who": "own", "least": 1}` | How many are in a place. `alive`: how many are left anywhere. `who`: `own`, `ours`, `theirs`, `player:2` or a tag. Buildings and gold trucks only count with a tag or a `type` |
+| `{"near": "square", "who": "own", "least": 1}` | How many are in a place. `alive`: how many are left anywhere. `who`: `own`, `ours`, `theirs`, `player:2` or a tag. Buildings and gold trucks only count with a tag or a `type`. `"out": true`: not those who still sit in a boat |
 | `{"vent": "square", "side": 0}`, `{"place": "fort", "side": 0}` | Whose the vent or the fort is |
 | `{"tide": "Flood"}`, `{"money": 8000}` | The sea, the money of the player |
 | `{"opened": 2}` | So many crates are open. A group that is sent to `"at": "opened"` comes out of the last one |
