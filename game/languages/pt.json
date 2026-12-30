@@ -4095,9 +4095,9 @@
   "The whole coast": "A costa inteira",
   "This match ends": "Esta partida termina",
   "Main building destroyed": "Prédio principal destruído",
-  "{0} left to destroy": {
-   "one": "Falta {0} para destruir",
-   "other": "Faltam {0} para destruir"
+  "{0} buildings left": {
+   "one": "Resta {0} prédio",
+   "other": "Restam {0} prédios"
   }
  },
  "game/HomeScreen.cs": {
