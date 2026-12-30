@@ -63,6 +63,7 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
     {
         PaintPicture(kind, place, 1, Letters(own));
         if (Hovers(place)) DrawRect(place, Pointed);
+        PaintTag(kind, place);
         DrawRect(place, Sea, false, 2);
         Button(place, press => { if (press.ButtonIndex == MouseButton.Left) Battle.ChooseBoon(kind); }, new Tip(BoonArt.NameOf(kind), BoonArt.AboutOf(kind), null, CardOf(kind)));
         _offers[kind] = place;
@@ -94,12 +95,18 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
         bool aims = Battle.BoonAim == kind;
         PaintPicture(kind, box, 1, Letters(own));
         if (Hovers(box)) DrawRect(box, Pointed);
+        PaintTag(kind, box);
+        DrawRect(box, aims ? Sea : new Color(Line, 0.75f), false, aims ? 3 : 1.2f);
+        Press(kind, lack, box);
+    }
+
+    /// <summary>What it costs each time, in its corner: also before one chooses, or he takes one that he cannot use.</summary>
+    private void PaintTag(BoonKind kind, Rect2 box)
+    {
         string price = $"{Boon.Of(kind).Price}";
         var tag = new Rect2(box.Position, Wide(price, Kit.Small, Strong) + 28, 24);
         DrawRect(tag, Kit.Steel);
         PaintPrice(tag.Position + new Vector2(12, 12), price);
-        DrawRect(box, aims ? Sea : new Color(Line, 0.75f), false, aims ? 3 : 1.2f);
-        Press(kind, lack, box);
     }
 
     private void PaintSmall(BoonKind kind, BoonLack lack, int rest, Rect2 box)

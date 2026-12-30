@@ -3,7 +3,7 @@ using TidebreakWars.Rules;
 
 /// <summary>
 /// The heaviest match we know, half minute by half minute: six rich Admirals, everybody for himself, on the map for eight. A tick has 50 ms, and
-/// the pictures need some of them. ticks [minutes=15] [seed=5] [teams=1v1v1v1v1v1] [over=40]. Nothing else may run beside it.
+/// the pictures need some of them. ticks [minutes=15] [seed=5] [teams=1v1v1v1v1v1] [over=40] [nospies]. Nothing else may run beside it.
 /// Ticks of more than so many ms are named one by one, with their parts, what the collector of memory and the translator took, and the kinds of units that had just come.
 /// </summary>
 internal static class Ticks
@@ -24,6 +24,9 @@ internal static class Ticks
         string? Said(string name) => words.FirstOrDefault(w => w.StartsWith(name + "="))?[(name.Length + 1)..];
         int until = int.Parse(Said("minutes") ?? "15") * 60 * Tide.TicksPerSecond;
         var match = new Match(MatchSetup.Teams(ulong.Parse(Said("seed") ?? "5"), Map.PracticeEight, Said("teams") ?? "1v1v1v1v1v1", BotLevel.Admiral) with { UnlimitedMoney = true });
+        if (words.Contains("nospies")) Builder.WithoutSpies = (_, _) => true;
+        var thefts = new HashSet<(int, int)>();
+        int spies = 0;
         // plans: the first player is a person who only draws, for the computers on his side. plans=0: he sits there and draws nothing.
         int plans = int.Parse(Said("plans") ?? "-1");
         if (plans >= 0) match = new Match(match.Setup with { Players = [.. match.Setup.Players.Select((p, n) => n == 0 ? p with { Computer = null } : p)] });
@@ -61,6 +64,8 @@ internal static class Ticks
                     + string.Join(", ", parts.Where(p => p.Value > 2).OrderByDescending(p => p.Value).Select(p => $"{p.Key} {p.Value:F1}")) + (fresh == "" ? "" : $"; new: {fresh}"));
             }
             match.World.Events.Clear();
+            foreach (Theft theft in match.Thefts) thefts.Add((theft.Building, theft.Since));
+            if (match.World.Tick % 200 == 0) spies = Math.Max(spies, Enumerable.Range(0, match.World.Count).Count(i => match.World.Alive[i] && match.World.TypeOf(i).Robs));
             searches += match.World.Searches;
             cells += match.World.CellsSearched;
             if (match.World.Tick % half != 0) continue;
@@ -73,6 +78,7 @@ internal static class Ticks
         Steps.Listen(null);
         Console.WriteLine($"{slow.Count} ticks of more than {over} ms:");
         slow.ForEach(Console.WriteLine);
+        Console.WriteLine($"At most {spies} spies at once, {thefts.Count} thefts.");
         Console.WriteLine($"The worst half minute ends at {worst.Tick / (2.0 * half):F1} min: {worst.Mean:F1} ms a tick. Fingerprint {match.Fingerprint():X16}");
         return 0;
     }

@@ -30,6 +30,8 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
     private static readonly int[] AboutTheMouse = [5, 8]; // of no use with a controller
     private static readonly int[] AboutTheTide = [0, 1, 2, 5, 6]; // of no use when the sea stands still
     private static int _tip = -1;
+    /// <summary>The last battle of the war for the coast: then that is the large word, and the coast stands above it.</summary>
+    private bool IsLast => session == null && Conquests.IsLast(setup.War);
     private ChalkBoard? _board; // there is a coast to draw on
     /// <summary>The last line counts too.</summary>
     internal void EndPlan() => _board?.End();
@@ -50,8 +52,8 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
         HBoxContainer top = Menu.Row(all);
         VBoxContainer place = Menu.Panel(top, 2, sides: 30, above: 16);
         MissionPlan? mission = MissionPlan.Find(setup.Mission);
-        Menu.Tag(place, mission != null ? Campaign.NameOf(mission.Campaign) : setup.Survival ? P(Survival.Goal, $"Survival, {Survival.Goal} waves", $"Survival, {Survival.Goal} waves") : MatchChoice.KindOf(setup), Kit.Quiet);
-        Menu.Heading(place, mission?.Title ?? setup.Map, Kit.Great);
+        Menu.Tag(place, IsLast ? Shown(setup.Map) : mission != null ? Campaign.NameOf(mission.Campaign) : setup.Survival ? P(Survival.Goal, $"Survival, {Survival.Goal} waves", $"Survival, {Survival.Goal} waves") : MatchChoice.KindOf(setup), Kit.Quiet);
+        Menu.Heading(place, IsLast ? T("The last battle") : mission?.Title ?? setup.Map, IsLast ? Kit.Vast : Kit.Great, IsLast ? Menu.Gold : null);
         if (DailyFace.TwistsOf(setup) is not "" and var special) Menu.Words(place, special, Kit.Text, Kit.Changed);
         else if (setup.Sea is SeaSpeed.LowWater or SeaSpeed.HighWater) Menu.Words(place, setup.Sea == SeaSpeed.LowWater ? T("No tide: low water") : T("No tide: high water"), Kit.Text, Kit.Changed);
         Menu.Gap(all);
@@ -124,7 +126,8 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
                 VBoxContainer words = Menu.Column(line, -4, true);
                 Menu.Words(words, Sides.NationOf(p)?.Name ?? T($"Player {p + 1}"), Kit.Text, Kit.Rest, Look.Strong);
                 // Every enemy has his commander.
-                Commander? leads = side != Sides.Own && Settings.CommanderTalk != CommanderTalk.Off ? Commander.Of(setup.Players[p].Country) : null;
+                Commander? leads = (side != Sides.Own || IsLast && p != Battle.Player && setup.Players[p].Country != setup.Players[Battle.Player].Country) && Settings.CommanderTalk != CommanderTalk.Off ? Commander.Of(setup.Players[p].Country) : null;
+                if (setup.Leader == p) Menu.Sign(line, "best", 34, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkCenter; // no text. When he falls it is over
                 Menu.Words(words, setup.Players[p].Computer is { } level ? Menu.Facts(leads?.Name ?? T("The computer"), MatchChoice.NameOf(level)) : p == Battle.Player ? Mine(p) : Sides.PersonOf(p) ?? "", Kit.Small, Kit.Quiet);
                 // Of several enemies one speaks, in his own card.
                 if (_rival is not { } rival || rival.Player != p) continue;
