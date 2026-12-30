@@ -161,14 +161,14 @@ public sealed partial class TogetherScreen
     private protected override About? AboutOf(string band)
     {
         Table table = _shown!;
-        if (band == "Waves") return new() { Country = (table.Waves!.Country, true, id => _session!.SetFrame(_session.Table!.Frame, _session.Table.Waves! with { Country = id })) }; // no text
+        if (band == "Waves") return new() { Has = IsPersons, Country = (table.Waves!.Country, true, id => _session!.SetFrame(_session.Table!.Frame, _session.Table.Waves! with { Country = id })) }; // no text
         if (table.Story != null || !int.TryParse(band[7..], out int at) || at >= table.Chairs.Length || table.Chairs[at] is not { Kind: not ChairKind.Closed } chair) return null; // no text
         bool me = at == _session!.Chair, person = chair.Kind == ChairKind.Person, open = chair.Kind == ChairKind.Open, race = table.Race != null, dress = me || IsHost && chair.Kind == ChairKind.Computer;
         if (!me && !IsHost) return null;
         Chair[] all = table.Chairs;
         return new()
         {
-            Country = dress ? (chair.Country, !me, id => { Put(at, Now(at) with { Country = id }); if (me) MatchChoice.SetCountry(id); }) : null, Facts = me,
+            Country = dress ? (chair.Country, !me, id => { Put(at, Now(at) with { Country = id }); if (me) MatchChoice.SetCountry(id); }) : null, Facts = me, Has = person ? null : IsPersons,
             Levels = !IsHost || person || race ? [] : [new Choice("Person", T("Person"), open, () => Put(at, new Chair(ChairKind.Open, Now(at).Team))), .. LevelsOf(open ? null : chair.Level, l => Put(at, Now(at) with { Kind = ChairKind.Computer, Level = l }))], // no text
             Colour = dress && !race ? (chair.Colour < 0 ? null : chair.Colour, !me, c => Holder(o => o.Colour == c) is >= 0 and var has && has != at ? (NameOf(all, has), false) : ("", true), c => Put(at, Now(at) with { Colour = c ?? -1 })) : null,
             Place = dress && !race && CanPlace ? (chair.Start < 0 ? null : chair.Start, p => Holder(o => o.Start == p) is >= 0 and var has && has != at ? (NameOf(all, has), all[has].Kind == ChairKind.Computer, all[has].Colour is >= 0 and var shade ? shade : null) : ("", true, null), p => Put(at, Now(at) with { Start = p ?? -1 })) : null,
@@ -177,6 +177,7 @@ public sealed partial class TogetherScreen
             Away = !IsHost || at == 0 ? null : (T("Send away"), () => { if (person) AskToSendAway(at, chair.Name); else _session.SetChair(at, new Chair(ChairKind.Closed, chair.Team)); }),
         };
 
+        bool IsPersons(string country) => table.Chairs.Any(c => c.Kind == ChairKind.Person && c.Country == country);
         int Holder(Predicate<Chair> has) => Array.FindIndex(all, c => c.Plays && has(c));
     }
 
