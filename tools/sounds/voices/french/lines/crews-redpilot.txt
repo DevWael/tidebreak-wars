@@ -1,7 +1,7 @@
 v_redpilot_select0 | Moi | [struck like a small bell, then a clean cut] Moi. Évidemment. | -
 v_redpilot_select1 | Excellent | [savoured like a sweet, Excellent stretched high] Excellent choix. | -
-v_redpilot_select2 | avant | [races upstairs, slams avant] Prête avant vous ! | -
-v_redpilot_select3 | admirer | [regal, admirer stretched, clean finish] On peut admirer. | -
+v_redpilot_select2 | vous | [races upstairs, teasing point on vous] Prête avant vous ! | -
+v_redpilot_select3 | admirer | [regal, admirer stretched, clean finish] Vous pouvez admirer. | -
 v_redpilot_select4 | moi | [pitying wave, low and general] Il y a des pilotes. [proud, single high note on moi] Et il y a moi. | -
 v_redpilot_move0 | nuages | [ringing, parts the crowd, high on nuages] Poussez-vous, les nuages ! | -
 v_redpilot_move1 | montée | [rises without a ceiling, highest on montée] Regardez-moi cette montée ! | -

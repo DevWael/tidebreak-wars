@@ -1,5 +1,5 @@
 v_france_select0 | existez | [one cool drop, silken reproach, existez let fall] Tiens. Vous existez. | -
-v_france_select1 | Profitez-en | [light as foam] Bonne humeur. [snipped off, crisp on Profitez-en] Profitez-en. | -
+v_france_select1 | Profitez-en | [light as foam] Je souris. [snipped off, crisp on Profitez-en] Profitez-en. | -
 v_france_select2 | magique | [obliging, little correcting lift on magique] Et le mot magique ? | -
 v_france_select3 | semblant | [candid, almost merry, semblant lightly lifted] Je faisais semblant [airily, tossed away behind her] de ne pas entendre. | -
 v_france_move0 | faut | [mild sigh, slides down on faut] Bon. Puisqu'il le faut. | -

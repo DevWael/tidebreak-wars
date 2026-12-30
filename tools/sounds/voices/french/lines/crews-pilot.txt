@@ -7,7 +7,7 @@ v_pilot_move0 | virage | [curves like the wing, smile on virage] Un petit virage
 v_pilot_move1 | passe | [tilts, one long low vowel] On penche... [slips by on breath, passe glides] et ça passe. | -
 v_pilot_move2 | fait | [snappy start, fait left floating] C'est comme si c'était fait. | -
 v_pilot_move3 | vent | [long exhale, sinks back on vent] Je laisse faire le vent. | -
-v_pilot_move4 | bouchons | [asks it softly, letting you guess] Ce que j'aime, ici ? [chuckles low, tosses down bouchons] Pas de bouchons. | -
+v_pilot_move4 | Jamais | [asks it softly, letting you guess] Ce que j'aime, ici ? [chuckles low, stretches Jamais] Jamais de bouchons. | -
 v_pilot_attack0 | vais | [thin, all smile gone, tightens on vais] Vu. J'y vais. | Je vois. J'y vais.
 v_pilot_attack1 | milieu | [steady aim, soft landing on milieu] En plein milieu. | Droit au milieu.
 v_pilot_attack2 | descend | [no smile, one line tightening upwards to descend] Attention, ça descend ! | Faites place, ça descend !

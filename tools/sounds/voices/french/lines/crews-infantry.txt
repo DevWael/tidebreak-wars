@@ -1,8 +1,8 @@
-v_infantry_select0 | là | [pushes off hard, long hoarse pride on là] Tout le monde est là ! | -
+v_infantry_select0 | là | [pushes off hard, hoarse pride on là] Tout le monde est là ! | -
 v_infantry_select1 | signés | [rattles flat, one breath] Chaussures lacées, [proud little tap on signés] papiers signés. | -
 v_infantry_select2 | où | [hoarse and eager, bounces up on où] Alors, on marche où ? | -
-v_infantry_select3 | bottes | [parade voice, big as a barrel] Prêts ! [suddenly small] Euh... [sheepish, lifts on bottes] qui a mes bottes ? | -
-v_infantry_select4 | hop | [held tight, springs up on the last hop] Dites hop, et hop ! | -
+v_infantry_select3 | bottes | [parade voice, big as a barrel] Prêts ! [suddenly small, sheepish, lifts on bottes] Euh... qui a mes bottes ? | -
+v_infantry_select4 | hop | [held tight, springs up on the last hop] Vous dites hop, et hop ! | -
 v_infantry_move0 | deux | [clapped beat, firm] Une, deux ! [same beat, brighter, wide on deux] Une, deux ! | -
 v_infantry_move1 | Encore | [dry, level] On marche. [sags low, creaking on Encore] Encore. | -
 v_infantry_move2 | suit | [flung wide open, highest on suit] Tout le monde me suit ! | -
@@ -10,7 +10,7 @@ v_infantry_move3 | debout | [three quick claps, up hard on debout] Hop hop hop, 
 v_infantry_move4 | papier | [official monotone, one breath] C'est une sortie officielle. [softens, terribly pleased, warm on papier] J'ai le papier. | -
 v_infantry_attack0 | va | [joyful shout] C'est ouvert ! [gathers them up, hoarse, wide on va] On y va ! | C'est ouvert ! Entrez donc !
 v_infantry_attack1 | épaule | [deep push, strains upward to the last épaule] Épaule contre épaule ! | On pousse tous ensemble !
-v_infantry_attack2 | là-haut | [rough and warm, pulls them up to là-haut] Courage, c'est là-haut ! | Courage, encore dix pas !
+v_infantry_attack2 | presque | [rough and warm, climbs up to presque] Courage, on y est presque ! | Courage, encore dix pas !
 v_infantry_attack3 | eux | [dictates flat, pencil speed] Notez : [pure innocence, leaps up on eux] c'est eux qui ont commencé ! | Notez : c'est eux, pas nous !
 v_infantry_attack4 | vendredi | [fairground barker, vendredi ringing long] Le premier a son vendredi ! | Le premier a du gâteau !
 v_infantry_ability0 | regarde | [cuts through chatter, steady down on regarde] Hé ho, on me regarde ! | Hé ho, par ici !

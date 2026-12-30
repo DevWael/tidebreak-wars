@@ -17,5 +17,5 @@ v_redtank_ability0 | souffle | [swells, weight on souffle] Je prends mon souffle
 v_redtank_ability1 | tout | [deep roll, one great stone on tout] Et maintenant, tout. | Et maintenant, plouf.
 v_redtank_ability2 | assois | [considerate, very low] Tenez vos tasses. [sinks note by note, weight on assois] Je m'assois. | Rangez vos tasses. Je m'assois.
 v_redtank_retreat0 | avis | [turning away, avis sinks out of sight] J'ai changé d'avis. | Je rentre chez moi.
-v_redtank_retreat1 | direction | [level, thinking it over] Reculer, c'est aussi [sets direction down, bottom note] une direction. | Le retour, c'est aussi une direction.
+v_redtank_retreat1 | direction | [level, thinking it over] Reculer... [sets direction down, bottom note] c'est aussi une direction. | Le retour, c'est aussi une direction.
 v_redtank_retreat2 | dodo | [one low yawning roll, falls heavily into dodo] Allez. Au dodo. | Allez. À la maison.

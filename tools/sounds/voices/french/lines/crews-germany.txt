@@ -7,6 +7,6 @@ v_germany_move1 | Pile | [narrow even steps, Pile the longest] Pile sur la ligne
 v_germany_move2 | luxe | [reads the timetable, crisp] Une minute d'avance. [lowers his voice, blushes on luxe] Mon petit luxe. | -
 v_germany_attack0 | partez | [locks each part in place] Mesuré. Et... [released like a spring on partez] partez ! | Vérifié. Et... partez !
 v_germany_attack1 | angle | [soft wonder, soars on angle] Oh, quel bel angle ! | Oh, la belle ligne !
-v_germany_attack2 | stop | [inching, narrow voice] Gauche... gauche... [clicks in on stop, short, loud, exact] stop ! [joy escapes, wide open] Magnifique ! | Un rien à gauche... stop ! Superbe !
+v_germany_attack2 | stop | [inching, narrow voice] Gauche... gauche... [clicks in on stop, exact, then joy bursts open] stop ! Magnifique ! | Un rien à gauche... stop ! Superbe !
 v_germany_retreat0 | plan | [scandalised, high, races up to plan] Qui a changé le plan ? | C'est prévu au plan, ça ?
-v_germany_retreat1 | quatrième | [firm and courteous, stops everyone] Même ordre au retour. [mild, one tap up on quatrième] Vous étiez quatrième. | Même ordre pour rentrer. Vous étiez quatrième.
+v_germany_retreat1 | quatrième | [firm and courteous, stops everyone] On rentre dans le même ordre. [mild, one tap up on quatrième] Vous étiez quatrième. | On rentre comme on est venus. Vous étiez quatrième.

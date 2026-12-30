@@ -12,10 +12,10 @@ v_tank_attack0 | boulot | [one punch upwards] Allez ! [tumbles after it, bright 
 v_tank_attack1 | porte | [swings up, lands hard on porte] Frappez donc à la porte ! | Sonnez donc à la porte !
 v_tank_attack2 | réveillé | [starts deep, leaps up at the end of réveillé] Là, je suis réveillé ! | Bonjour tout le monde !
 v_tank_attack3 | voilà | [chuckles, opens long and happy on voilà] Ah, ben voilà ! | C'est bien, ma vieille !
-v_tank_attack4 | matinée | [over the noise, grins, leans on matinée] Ça, c'est une matinée ! | Belle matinée, hein !
+v_tank_attack4 | matinée | [over the noise, grins, leans on matinée] Ça, c'est une belle matinée ! | Belle matinée, hein !
 v_tank_ability0 | graine | [unhurried, dark, weight on graine] Prenez-en de la graine. | Regardez bien, les jeunes.
 v_tank_ability1 | paquet | [roars, everything wide open on paquet] Mets le paquet, ma vieille ! | Allez, du nerf, ma vieille !
-v_tank_ability2 | notice | [sly, half under his breath] Ça, c'est pas [taps along, pleased, lands on notice] dans la notice. | C'est pas écrit dans la notice.
+v_tank_ability2 | notice | [sly, half under his breath, taps notice] Ça, c'est pas dans la notice. | C'est pas écrit dans la notice.
 v_tank_retreat0 | Reculer | [mocking, high on the end of Reculer] Reculer, [grumbled low into his collar] qu'on me dit ! | Rentrer, qu'on me dit !
 v_tank_retreat1 | où | [short startled bark] Marche arrière ! [scolds, gallops up to où] Elle est où ? | On rentre ! C'est quel levier ?
 v_tank_retreat2 | garer | [whines upwards, sags offended on garer] Je venais de me garer ! | Je venais de m'asseoir !
