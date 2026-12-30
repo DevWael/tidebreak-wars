@@ -4,7 +4,7 @@ m_xii1_briefing1 | sol | [strokes the words like velvet] Uma cidade inteira deba
 m_xii1_briefing2 | cadeira | [a judge, slow and round] A lei aqui é simples: [two short halves, cadeira set down first] botou a cadeira, o lugar é seu. [a stop, lower, the fine print] Canga não vale. | - | moment=Rayes Awadein explains the law of the beach to two great forces. His grandfather might have carved it in stone: a chair keeps the place, a beach towel does not.
 m_xii1_sells0 | chá | [bright, out of nowhere, rising] Vai um chá? [reasonable, level] O mar não esfria. [lifts chá, already moving on] O chá, sim. | -
 m_xii1_posts0 | casa | [starts to boast, slows down] Quarenta anos amarrando o barco nessas estacas. [very small for such a chest, casa hushed] E era a casa de alguém. | -
-m_xii1_gone6 | Corram | [racing, all one breath] Vinte minutos e o mar volta! [starter's roar on corram] Corram! [yells after them, voice tipping] Não, com as cadeiras! | -
+m_xii1_gone6 | cadeiras | [racing, all one breath] Vinte minutos e o mar volta! Corram! [yells after them, voice tipping over] Ei, levem as cadeiras! | -
 m_xii1_polite0 | ocupado | [silky, ocupado laid down softly] Com licença, este lugar está ocupado. [lighter, as if ordering dessert] A coluna ao lado também, por gentileza. | -
 m_xii1_three-own3 | você | [bright and small, too polite] Três cadeiras! [quick repair, honey poured over você] E eu aqui, guardando as três para você. | -
 m_xii1_that-door0 | sempre | [puzzled lift, short] A porta? [plain and level, sempre a little long] Tá aí desde sempre. [lower, a bit hurt] Ninguém perguntou. | -

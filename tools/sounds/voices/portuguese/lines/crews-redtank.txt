@@ -14,7 +14,7 @@ v_redtank_attack2 | pulinho | [wide swing out, thud down on pulinho] Só um puli
 v_redtank_attack3 | trabalho | [grunts, waking up inside] Que bom. [second stone lands with pleasure, low] Tem trabalho. | Que bom. Lá vou eu.
 v_redtank_attack4 | parede | [thunders in, full weight on parede] Era uma parede. [very small for so much man] Desculpa. | Era uma cerca. Desculpa.
 v_redtank_ability0 | peito | [swells slowly, weight on peito] Vou encher o peito. | Vou respirar fundo.
-v_redtank_ability1 | todo | [low and rolling, one great stone on todo] Lá vai o peso todo. | Agora eu vou com tudo.
+v_redtank_ability1 | baixo | [low and rolling, baixo drops like a stone] Sai de baixo. | Dá licença, gente. | speed=normal
 v_redtank_ability2 | sentar | [considerate, slow, very low] Segurem os copos. [sinks note by note, weight on sentar] Vou sentar. | Tirem os copos. Vou sentar.
 v_redtank_retreat0 | ideia | [turning away, ideia sinks out of sight] Mudei de ideia. | Vou pra casa.
 v_redtank_retreat1 | caminho | [level, thinking it over] Pra trás também [sets caminho down, bottom note] é caminho. | Voltar também é caminho.

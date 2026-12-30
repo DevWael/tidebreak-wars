@@ -1,8 +1,8 @@
 a_iran_welcome0 | banco | [near the lamp, vowel hanging] Chega mais, amigo. [softer, moving over, warm on banco] Cabe mais um no banco. [settles like a boat] A noite é longa. | -
 a_iran_winning0 | praia | [wakes up, leaning forward] Falta pouco pra vitória, amigo! [leans out, brightest on praia] Já tô vendo a praia! [pulls with him, strong and rising] Rema! | -
 a_iran_losing0 | remo | [hard, no velvet] Eles vão ganhar, amigo. [the peak, thrown hard onto remo] Pega o remo! [lower, bitten] Já! | -
-a_iran_flood_soon0 | alto | [velvet torn, first step] Água, amigo! [second step, up] Dez segundos! [third step, peak on alto] Leva todo mundo pro terreno alto! | -
-a_iran_ebb_soon0 | profundas | [quick slope downward] O mar tá puxando! [step lower, hard and even] Dez segundos! [lowest, profundas thrown far out] Rema pra águas profundas! | -
+a_iran_flood_soon0 | alto | [velvet torn, first step] Água! [second step, up] Dez segundos! [third step, peak on alto] Leva todo mundo pro alto! | -
+a_iran_ebb_soon0 | aberto | [quick slope downward] O mar tá puxando! [step lower, hard and even] Dez segundos! [lowest, aberto thrown far out] Rema pro mar aberto! | -
 a_iran_flood0 | dormir | [breathes with the swell] A maré subiu. [tucks them in, fading on dormir] As pedras foram dormir. | -
 a_iran_ebb0 | caranguejos | [lets it run out] A maré baixou. [ear tilted, tiny smile on caranguejos] Escuta só os caranguejos. | -
 a_iran_tide_risk0 | Puxa | [hoarse, from the dark] A água já tá nas rodas! [one heave, loudest] Puxa! [lower, pulling on] Puxa pro alto! | -
@@ -10,7 +10,7 @@ a_iran_ship_risk0 | aberto | [low rasp, scraping] Os navios tão raspando o fund
 a_iran_ship_aground0 | toa | [uneasy, thin and even, empty on toa] A hélice tá girando à toa. [short, low, vowel cut off] O navio encalhou. | -
 a_iran_tank_drowned0 | liso | [sinking slowly, almost without voice] Um veículo foi pro fundo. [glassy, very even, stops on liso] E o mar já ficou liso. | -
 a_iran_sea_stopped0 | peixe | [unworried, drifting, long vowels] Um prédio alagou. [charmed, half a tone up on peixe] Tem peixe olhando pela janela. | -
-a_iran_ice_risk0 | terra | [drawn tight, dark and hard] O gelo tá abrindo! [clipped, terra short and hard] Traz os veículos pra terra! [lower, all breath] Já! | -
+a_iran_ice_risk0 | terra | [tight, dark and hard] O gelo tá rachando! [clipped, the peak on terra] Todo mundo pra terra! [lower, all breath] Já! | -
 a_iran_ice_ship_risk0 | navios | [cold, hard on navios] O gelo tá pegando os navios! [lower, two hard strokes] Solta tudo! Vai! | -
 a_iran_ice_broken0 | preta | [sees it again, slowly] O gelo se abriu. [breath thin and cold] Levou um veículo. [two drops falling, weight on preta] Água preta. | -
 a_iran_vent_taken0 | borbulhar | [tickled, close, long on borbulhar] Tá ouvindo borbulhar? [content, soft and even] O gêiser é nosso. | -

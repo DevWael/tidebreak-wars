@@ -1,8 +1,8 @@
 a_russia_welcome0 | durmo | [warm growl, opens the door] Entra, meu bem. [drops, pats the seat] Senta aqui no quentinho. [leans long on durmo] Eu não durmo mesmo. | -
 a_russia_winning0 | tropeça | [deep, glowing, unhurried weight] A vitória tá logo ali, meu bem. [hand in his back, firmer, low on tropeça] Agora não me tropeça. | -
 a_russia_losing0 | chá | [close, no warmth to spare] Eles tão quase ganhando, meu bem. [lower, firm, weight on chá] Larga esse chá. | -
-a_russia_flood_soon0 | alto | [close, dark, no breath wasted] Água, meu bem. [firm gravel, weight on alto, no louder] Sobe pro terreno alto. [lower, nearer] Dez segundos. | -
-a_russia_ebb_soon0 | profundas | [sinks from the first word] O mar tá indo embora. [lower, counted on the table] Dez segundos. [lowest, weight on profundas] Vai pra águas profundas. | -
+a_russia_flood_soon0 | alto | [close, dark, no breath wasted] Água. O mar tá voltando. [firm gravel, no louder on alto] Corre pro alto. [lower, nearer] Dez segundos. | -
+a_russia_ebb_soon0 | aberto | [sinks from the first word] O mar tá indo embora. [lower, counted on the table] Dez segundos. [lowest, weight on aberto] Navios pro mar aberto. | -
 a_russia_flood0 | joelho | [mumbles it, leaning] Maré alta. [rueful, leans long on joelho] Quem me contou foi o joelho. | -
 a_russia_ebb0 | Devagarinho | [lets the voice run out] Maré baixa. [small push of breath] Pode atravessar. [five slow syllables, sinking to rest] Devagarinho. | -
 a_russia_tide_risk0 | Sobe | [comes very near, tight] Tem veículo na água, meu bem. [one word, whole weight] Sobe. [quieter, no argument] Agora. | -
@@ -28,7 +28,7 @@ a_russia_ship_lost0 | xícara | [falls away, breath after it] Um navio foi pro f
 a_russia_air_lost0 | casa | [one long tired curve, casa sinks] Tem um avião que hoje não volta pra casa. | -
 a_russia_air_raid0 | inimigo | [dark and clear, weight on inimigo] Tem avião inimigo em cima da gente. [lower, close, one short push] Sai daí, meu bem. | Tá ouvindo esse ronco? Sai daí, meu bem.
 a_russia_submarine0 | submarino | [low, all gravel, leans on submarino] Tem um submarino aqui embaixo. [softer, soothing] Fala baixinho, meu bem. | -
-a_russia_bridge_down0 | comprido | [unimpressed, one low bump] Caiu a ponte. [draws it slowly, winding, on comprido] Vai pelo caminho comprido. [pleased with herself, lower] Eu sempre vou. | -
+a_russia_bridge_down0 | volta | [unimpressed, one low bump] Caiu a ponte. [slow, pleased with herself, winding down on volta] Vai dando a volta. Eu sempre vou. | -
 a_russia_capturing0 | vassoura | [icy, low, unshaken] Tem gente tomando o nosso prédio. [low, sleeves up, bites vassoura] Me traz a vassoura. | -
 a_russia_captured0 | janela | [grunts, satisfied] Agora o prédio é da gente. [sniffs, then takes charge, long on janela] Primeiro, abre essa janela. | -
 a_russia_hacked0 | vela | [puzzled rumble, leaning back] Apagaram um prédio de longe. [softer, almost a breath on vela] Feito vela. | -

@@ -4,7 +4,7 @@ a_germany_losing0 | resultado | [cold reading, one knock] Eles estão quase ganh
 a_germany_flood_soon0 | alto | [alarm bell, rises in steps] Água em dez segundos! [peak on alto, then stops] Veículos para terreno alto! | -
 a_germany_ebb_soon0 | profundas | [starts high, falls like a weight] O mar baixa em dez segundos! [low, heavy on profundas] Saiam para águas profundas! | -
 a_germany_flood0 | variar | [reads the dial, level] Maré alta. [tiny approving tap, dry fall on variar] No horário, para variar. | -
-a_germany_ebb0 | Aguenta | [down one notch, plain] Maré baixa. [quicker, by the way] Eu pisei lá. [heel down, full stop] Aguenta. | -
+a_germany_ebb0 | firme | [down one notch, plain] Maré baixa. [quicker, by the way] Já pisei no fundo. [lower, full stop] Tá firme. | -
 a_germany_tide_risk0 | boia | [bitten, hard on boia] Veículo não boia! [straight after, lower] Tire todo mundo daí! [one short upward knock] Subam! | -
 a_germany_ship_risk0 | raso | [reads it off fast, tense and flat] Meio metro debaixo dos navios! [pushes hard on raso] Saiam do raso, já! | -
 a_germany_ship_aground0 | novo | [little sigh before it, flat] Navio encalhado. [slow, each word set down separately] Ninguém leu a profundidade. [lower, through closed teeth] De novo. | -
@@ -17,7 +17,7 @@ a_germany_vent_taken0 | conectado | [crisp click on conectado, then warm] Gêise
 a_germany_vent_taken1 | lucro | [ticks it off, light] Temos o gêiser. [a light tap upwards] Dá lucro. [flat, already turning away] Eu avisei. | -
 a_germany_vent_lost0 | canos | [reports it, clipped] Eles estão com o nosso gêiser. [stiff, higher, presses canos] E com os meus canos. | -
 a_germany_vent_lost1 | vazamento | [knocks once, dull] Perdemos um gêiser. [measured, leans on vazamento] A nossa renda está com vazamento. | -
-a_germany_vent_threat0 | gêiser | [personally insulted, bites gêiser sharply] Eles querem o gêiser! [lower, short as a door] Não deixe encostarem! | -
+a_germany_vent_threat0 | ninguém | [insulted, biting the consonants] Eles querem o gêiser! [lower, harder, ninguém a dull knock] Não deixe ninguém encostar! | -
 a_germany_attacked0 | ataque | [exact, one knock on ataque] Unidade sob ataque. [cooler, quick, level] Veja quem é. | Tem unidade pedindo ajuda. Veja quem é.
 a_germany_base_attacked0 | pintar | [slams it down, hard and low] A base está sob ataque! [outraged, climbing to pintar] Eu acabei de pintar! | Estão batendo na base! Eu acabei de pintar!
 a_germany_hq_danger0 | Conserte | [strained, holding a weight] O QG não vai aguentar! [the peak, one hard hammer beat] Conserte! [lower, cut short] Agora! | -

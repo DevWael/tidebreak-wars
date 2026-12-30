@@ -1,8 +1,8 @@
 a_china_welcome0 | volta | [light, placed neatly] Lição um: o mar vai embora. [asks, rising, voice left open] E a lição dois? [answers himself dryly, drops on volta] Ele volta. | -
 a_china_winning0 | dez | [sly question, high] Quem está ganhando? [pride escapes, bright] Nós! [quick, evenly counted] Nota nove! [short push, up on dez] E eu quero dez! | -
 a_china_losing0 | Atenção | [hard, like a ruler] Eles estão quase ganhando! [same height, faster] Última questão! [the peak, close to him] Atenção! | -
-a_china_flood_soon0 | alto | [loud, very short] Água! [faster, a step up] Dez segundos! [the peak, struck on alto] Subam pro terreno alto! [drops, hard] Já! | -
-a_china_ebb_soon0 | profundas | [starts high, steps down evenly] O mar vai embora! [clipped, a step lower] Dez segundos! [lowest, hard on profundas] Saiam para águas profundas! | -
+a_china_flood_soon0 | alto | [loud, very short] Água! [faster, a step up] Dez segundos! [the peak, struck on alto] Todos para o alto! [drops, hard] Já! | -
+a_china_ebb_soon0 | aberto | [starts high, steps down evenly] O mar vai embora! [clipped, a step lower] Dez segundos! [lowest, hard on aberto] Navios para o mar aberto! | -
 a_china_flood0 | quadro | [tidy, short, pleased] Maré alta. [mild and even, small lift on quadro] Já está no quadro. [murmured, half turned away] Isso cai na prova. | -
 a_china_ebb0 | estrada | [settles down, eyebrows up] Maré baixa. [inviting, tone climbs] O que apareceu ali? [gives it away, estrada a step up] Uma estrada. | -
 a_china_tide_risk0 | Subam | [loud, clipped] Veículos! [same note, faster] A água vem vindo! [the peak, thrown upward] Subam! | -
@@ -10,7 +10,7 @@ a_china_ship_risk0 | aberto | [sharp clap] Navios! [level, running on] Aí está
 a_china_ship_aground0 | encalhou | [puts the chalk down, level, falls on encalhou] Um navio encalhou. [short, over his glasses, rising] Por quê? [murmured to the notebook] Isso cai na prova. | -
 a_china_tank_drowned0 | cara | [quiet, short word ending] Um veículo se afogou. [page closing, slow weight on cara] Essa lição saiu cara. | -
 a_china_sea_stopped0 | Recreio | [neutral, flat, no weight yet] Um prédio parou. [lifts one eyebrow and his voice] Por quê? [simple answer, down] Água. [bell-like, light] Recreio. | -
-a_china_ice_risk0 | demais | [one hard crack, high] O gelo está fino! [pinched, very fast, peak on demais] Fino demais! [lower, straight forward] Tirem os veículos! | -
+a_china_ice_risk0 | demais | [one hard crack, high] O gelo está fino! [pinched, very fast, the peak] Fino demais! [lower, straight forward] Tirem os veículos daí! | -
 a_china_ice_ship_risk0 | mar | [urgent, vowels cut off] O porto está congelando! [hard, peak on mar] Navios, saiam para o mar! | -
 a_china_ice_broken0 | eu | [reads it slowly, no colour] Um veículo afundou no gelo. [honest, low, lands on eu] Fui eu que errei a conta. | -
 a_china_vent_taken0 | nosso | [reads the question, light and high] De quem é o gêiser? [clear weight on nosso] Nosso. [tick, tiny lift] Certinho. | - | moment=A hot spring that earns money belongs to the class. You ask, you answer yourself, and you make a neat little tick in the margin.

@@ -1,8 +1,8 @@
 a_pakistan_welcome0 | também | [soft arch, a small bow] Boa noite. [two lighter arches, smile on também] O radar está acordado, e eu também. | -
 a_pakistan_winning0 | pouco | [blossoms upward, highest on pouco] Falta tão pouco para a gente ganhar! [quicker, voice tripping over itself] Não pare agora! [courtesy last, light and small] Por gentileza. | -
 a_pakistan_losing0 | ganhando | [quick apology, thin and high, peak on ganhando] Perdão, mas eles estão quase ganhando! [polite, lower, words running] Rápido, por favor! | -
-a_pakistan_flood_soon0 | alto | [short bright arch, climbing] Água! [the peak, bright and hurried on alto] Subam para o terreno alto, por favor! [a step lower, clear and even] Dez segundos! | -
-a_pakistan_ebb_soon0 | profundas | [from the top, stepping down] O mar está indo! [calls the ships, lowest on profundas] Saiam para águas profundas! [short arch, quick] Dez segundos! | -
+a_pakistan_flood_soon0 | alto | [short bright arch, climbing] Água! [the peak, bright and hurried on alto] Vão todos lá pro alto, por favor! [a step lower, clear and even] Dez segundos! | -
+a_pakistan_ebb_soon0 | aberto | [from the top, stepping down] O mar está indo! [calls the ships, lowest on aberto] Navios para o mar aberto! [short arch, quick] Dez segundos! | -
 a_pakistan_flood0 | livre | [round, hardly any weight] Maré alta. [draws one long level line, lifts on livre] Para os navios, o caminho está livre. | -
 a_pakistan_ebb0 | atravessar | [settles low, light and quick] Maré baixa. [opens a door, lifts on atravessar] Os veículos já podem atravessar. | -
 a_pakistan_tide_risk0 | Suba | [jumps up, all breath] Os veículos vão se afogar! [pleads, highest on Suba] Suba com eles, por favor! | Os veículos estão na água! Suba com eles, por favor!
