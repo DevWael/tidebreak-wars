@@ -2045,6 +2045,11 @@ def rows():
 OTHER = {"m_ten1_truck-wet1", "m_xii5_some0"}  # another outcome of the line before, never an answer to it
 ORDER = [r[0] for r in block("story")]  # the lines of each mission in the order of the story
 
+def table(path, *head):
+    """The rows of a table that you wrote. A wrong first row is named."""
+    with open(path, encoding="utf-8-sig") as f: got = csv.DictReader(f); names = [n.strip() for n in got.fieldnames or []]; out = list(got)
+    return out if names == list(head) else sys.exit(f"The first row of {path.name} has to be: {','.join(head)}")
+
 SAME = {"10": "diez", "80": "ochenta", "1962": "milnovecientossesentaydós", "1961": "milnovecientossesentayuno"}  # two spellings of one sound
 
 def bare(text):
@@ -2055,11 +2060,6 @@ def plain(text):
     text = bare(text)
     for a, b in SAME.items(): text = text.replace(bare(a), bare(b))
     return text
-
-def table(path, *head):
-    """The rows of a table that you wrote. A wrong first row is named."""
-    with open(path, encoding="utf-8-sig") as f: got = csv.DictReader(f); names = [n.strip() for n in got.fieldnames or []]; out = list(got)
-    return out if names == list(head) else sys.exit(f"The first row of {path.name} has to be: {','.join(head)}")
 
 def run(*command): return subprocess.run(command, capture_output=True)
 
