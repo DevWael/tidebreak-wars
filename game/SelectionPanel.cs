@@ -72,8 +72,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         int[] same = [.. Battle.Selected.Where(i => now.Type[i] == type.Index).Order()];
         if (same.Length == 0) return;
         bool alone = same.Length == Battle.Selected.Count;
-        PaintPicture(card, type, alone && type.IsBuilding, alone && same.Length == 1 && !type.IsBuilding ? same[0] : -1);
-        bool works = type.IsBuilding && Battle.Base != null;
+        bool works = HasTitle(type);
+        PaintPicture(card, type, alone && works, alone && same.Length == 1 && !works ? same[0] : -1);
         float side = works && HasWork(type) ? WorkWide : 0;
         var middle = new Rect2(card.Position.X + Pad + PictureWide + Between, card.Position.Y + Pad, card.Size.X - PictureWide - Pad * 2 - Between - (side > 0 ? side + Between : 0), High - Pad * 2);
         var right = new Rect2(card.End.X - Pad - side, middle.Position.Y, side, middle.Size.Y);
@@ -97,7 +97,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             float left = strip.Size.X - 17, wide = Wide(name, Kit.Text, Title);
             Plain(this, strip.Position + new Vector2(9, 22), name, wide > left ? Math.Max(Language.IsEnglish ? Kit.Small : 10, (int)(Kit.Text * left / wide)) : Kit.Text, Ink, font: Title);
         }
-        DrawRect(frame, Hovers(frame) ? Ink : Kit.Corner, false, 1.5f);
+        if (Hovers(frame)) DrawRect(frame, Pointed);
+        DrawRect(frame, Kit.Corner, false, 1.5f);
         bool more = Battle.Selected.Select(i => Battle.Now.Type[i]).Distinct().Count() > 1;
         // The way back to them. The other button does what the key does: the next type leads, or all of this one are chosen.
         Button(frame, press =>
@@ -109,9 +110,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 
     private void PaintTitle(Snapshot now, Rect2 box, UnitType type, int[] same)
     {
-        if (Battle.Selected.Count > 1 && !(type.IsBuilding && same.Length == Battle.Selected.Count)) return; // the tiles say it
+        if (Battle.Selected.Count > 1 && !(HasTitle(type) && same.Length == Battle.Selected.Count)) return; // the tiles say it
         string title = Big(type, same[0]) + (same.Length > 1 ? $"  ×{same.Length}" : "");
-        if (type.IsBuilding) { Plain(this, box.Position + new Vector2(0, 21), title, Kit.Title, Ink, font: Title); return; }
+        if (HasTitle(type)) { Plain(this, box.Position + new Vector2(0, 21), title, Kit.Title, Ink, font: Title); return; }
         // What most of them are doing.
         (Does does, string text, bool tide) = same.Select(i => (DoesNow(now, i), Doing(now, i), now.WaitsForTide[i])).GroupBy(d => d).MaxBy(g => g.Count())!.Key;
         // The number of its health goes up to there. A long name of a friend gets smaller, or is left out.
@@ -119,6 +120,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         (text, int size) = does == Does.Escorts ? Fit(room, Kit.Small, text, T("Escorting")) : (text, Shrunk(text, Kit.Small, room, Strong));
         if (does != Does.Nothing) Plain(this, box.Position + new Vector2(box.Size.X, 15), text, size, tide ? Sea : does == Does.Found ? Bad : Soft, HorizontalAlignment.Right, Strong);
     }
+
+    /// <summary>A building of a base has its name beside the picture. A gun that somebody holds in a battle without bases has the card of a unit: its name is on the picture, and its health stands where the title would be.</summary>
+    private bool HasTitle(UnitType type) => type.IsBuilding && Battle.Base != null;
 
     private const float HealthWide = 170;
 
@@ -188,7 +192,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             types = [.. all.Skip(_tiles * most).Take(most)];
             wide = (box.Size.X - turn - most * gap) / most;
             var more = new Rect2(box.End.X - turn, box.Position.Y - 2, turn, high);
-            Part(this, more, Kit.Steel, Hovers(more) ? Ink : new Color(Line, 0.6f));
+            Part(this, more, Hovers(more) ? Kit.Steel.Lerp(Ink, 0.16f) : Kit.Steel, new Color(Line, 0.6f));
             Plain(this, new Vector2(more.GetCenter().X, more.Position.Y + 28), $"+{all.Length - types.Length}", Kit.Text, Ink, HorizontalAlignment.Center, Title);
             Icon(this, "right", new Vector2(more.GetCenter().X, more.Position.Y + 43), 16, Ink);
             Button(more, _ => _tiles++, new Tip(T("More"), ""));
@@ -202,7 +206,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             var tile = new Rect2(box.Position.X + n * (wide + gap), box.Position.Y - 2, wide, high);
             bool hot = Hovers(tile), drowns = !Battle.PointerOnScreen && caught.Contains(type.Mover) && !all.All(g => caught.Contains(Battle.Match.World.Types[g.Key].Mover)); // when it is so for all, the line at the mouse says it once
             bool hurt = units.Any(u => now.Health[u] < 0.995f || now.Caught[u]);
-            if (leads || hot) Part(this, tile, leads ? Kit.Lit : Kit.Steel.Lightened(0.1f), leads ? Sea : null, 1.6f);
+            if (leads || hot) Part(this, tile, leads ? Kit.Lit : Kit.Steel.Lerp(Ink, 0.16f), leads ? Sea : null, 1.6f);
             var photo = new Rect2(tile.Position + new Vector2(3, 3), broad ? 66 : wide - 6, high - 6 - (hurt || broad ? foot - 3 : 0));
             Photo(this, type, photo, Colors.White, 0.42f, 1.15f);
             if (broad) Plain(this, new Vector2(photo.End.X + 9, photo.Position.Y + 30), $"×{units.Length}", Kit.Title, Ink, font: Title);
@@ -271,7 +275,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         }
         if (type.Hacks > 0) { facts.Add((T("Hacks up to"), T($"{type.Hacks / 1000} m"))); facts.Add((T("One hit"), T("Cuts the link"))); }
         facts.AddRange(TalentsOf(type, now.CrossRest[unit], now, unit).Concat(TalentsOfFlyer(type)));
-        facts.Add((T("Speed"), T($"{Battle.Match.World.SpeedOf(now.Player[unit], type.Index) * Tide.TicksPerSecond / 1000f:0.#} m/s")));
+        if (Battle.Match.World.SpeedOf(now.Player[unit], type.Index) > 0) facts.Add((T("Speed"), T($"{Battle.Match.World.SpeedOf(now.Player[unit], type.Index) * Tide.TicksPerSecond / 1000f:0.#} m/s")));
         if (type.Damage == 0 && type.Hacks == 0 && !type.Helps) facts.Add((T("Sight"), T($"{Battle.Match.World.SightNow(now.Player[unit], type.Index) / 1000} m")));
         if (type.Dives == 0 && type.Sonar > 0) facts.Add((T("Hears submarines"), T($"Within {type.Sonar / 1000} m")));
         else if (type.Dives == 0 && !Battle.Tides.Still && AtSea(type, now.Upgrades[unit]) is { Length: > 0 } sea) facts.Add((T("Sea"), sea));
@@ -528,7 +532,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             var tile = new Rect2(left, low, wide, 38);
             Photo(this, waits, tile, new Color(0.80f, 0.84f, 0.88f), 0.42f, 1.25f);
             if (next.Share > 0) Bar(this, new Rect2(tile.Position.X, tile.End.Y - 5, wide, 5), next.Share, Sea);
-            DrawRect(tile, Hovers(tile) ? Ink : new Color(Line, 0.6f), false, 1.2f);
+            if (Hovers(tile)) DrawRect(tile, Pointed);
+            DrawRect(tile, new Color(Line, 0.6f), false, 1.2f);
             Button(tile, press => Click(press, next), new Tip(waits.Name, About(own, next)));
             left += wide + 5;
         }

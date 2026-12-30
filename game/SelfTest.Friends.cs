@@ -102,6 +102,7 @@ public partial class SelfTest
         friend.Session.Dispose();
         Check("when he leaves a computer takes his army", await Soon(() => battle.Match.IsLed(his) && panel.Shown is { Icon: "gear" }));
         Shoot("friends-computer");
+        Check("and his row says it to whoever points there", await Soon(() => Enumerable.Range(0, 60).Any(n => panel.TipAt(new Vector2(60, n * 10)) is { } row && row.Tip.Text == host.PersonOf(his)!.Name), 20));
         friend.QueueFree();
         await Soon(() => battle.Now.Tick > 11 * Tide.TicksPerSecond, 30); // before that he would get the few turns from the start
         friend = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), sami, version: Main.Version));

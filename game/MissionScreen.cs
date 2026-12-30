@@ -54,13 +54,13 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
     private void Campaigns(HBoxContainer head)
     {
         var group = new ButtonGroup();
+        SharpKey(head, group); // first: each is short, and somebody who looked for them did not find them behind the campaigns
         foreach (IGrouping<string, MissionPlan> campaign in MissionPlan.All.GroupBy(m => m.Campaign))
         {
             Button key = Menu.Key(head, Campaign.NameOf(campaign.Key), () => { Show(campaign.FirstOrDefault(m => Campaign.IsOpen(m) && Campaign.Won(m) == null) ?? campaign.First()); List(); }, 208, Kit.Low, size: Kit.Text, option: true);
             (key.Name, key.ButtonGroup) = ($"Campaign {campaign.Key}", group); // no text
             key.SetPressedNoSignal(campaign.Key == Chosen.Campaign);
         }
-        SharpKey(head, group);
     }
 
     /// <summary>One line of the list: number and name, and what became of it. Its picture is the large one beside the list, and only there.</summary>

@@ -128,6 +128,22 @@ public partial class SelfTest
             }
         Check("all cards of all pages have one size, and the star of the powers never moves", sizes.Count == 1 && sizes.First().X > 100 && stars.Count == 1, $"{string.Join(" ", sizes)}; {string.Join(" ", stars)}");
         menu.Stuffed = null;
+        // The names of a page are written in one size, whatever the longest of them is.
+        var letters = new List<string>();
+        Language.Watches = true;
+        foreach (Tab tab in Enum.GetValues<Tab>().Where(t => t != Tab.None))
+        {
+            battle.OpenPage(tab);
+            await Frames(6);
+            Look.Written.Clear();
+            await Frames(6);
+            string[] names = [.. menu.Pictures.Keys.Select(t => T(world.Types[t].Name))];
+            var lines = Look.Written.Where(w => w.On == menu && w.Text.Length > 2 && names.Any(n => n.StartsWith(w.Text) || n.EndsWith(w.Text))).ToArray();
+            float[] heights = [.. lines.Select(w => MathF.Round(w.Box.Size.Y, 1)).Distinct()];
+            if (names.Length > 0 && (!names.All(n => lines.Any(l => n.StartsWith(l.Text))) || heights.Length != 1 || heights[0] < Kit.Small * 0.7f - 0.1f)) letters.Add($"{tab}: {lines.Length} lines, {string.Join(" ", heights)}");
+        }
+        Language.Watches = false;
+        Check("all names on one page of cards have one size, and none is small", letters.Count == 0, string.Join("; ", letters));
         // What opens a locked card stands large in its card at the mouse.
         battle.OpenPage(Tab.Structures);
         await Frames(6);
