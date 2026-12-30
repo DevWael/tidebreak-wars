@@ -32,7 +32,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- own [FOLDER] [only=3,4] [repair] [titles]     twenty coasts as players draw them: time, length of the code, what the judge says, and pictures. See docs/own-coast.md
 //   dotnet run -c Release --project src/SpeedTest -- room ["Salt Coast"]     how much room each start place has to build on, and where second bases fit
 //   dotnet run -c Release --project src/SpeedTest -- economy 1v1 [matches] [level] [minutes=30] [from=1] [threads=3] [without=TYPE,TYPE] [only=vents] [rich] [story]     what each player earns and from where, and what becomes of second bases
-//   dotnet run -c Release --project src/SpeedTest -- armies 2v2 [matches] [level] [minutes=60] [from=1] [threads=4] [rich] [noplaces] [nopowers] [nogiants] [nowild] [sea=Normal] [seafrom=0] [weather=None] [old] [trace] [table=FILE] [course=FILE] [vents=FILE] [half=mines|walls|houses|spies] [nospies] [units=FILE] [guns=FILE] [bonuses=FILE] map="Storm Coast"     countries against each other,
+//   dotnet run -c Release --project src/SpeedTest -- armies 2v2 [matches] [level] [minutes=60] [from=1] [threads=4] [rich] [noplaces] [nopowers] [nogiants] [nowild] [sea=Normal] [seafrom=0] [weather=None] [old] [trace] [table=FILE] [course=FILE] [vents=FILE] [half=mines|walls|houses|spies] [nospies] [nolift] [units=FILE] [guns=FILE] [bonuses=FILE] map="Storm Coast"     countries against each other,
 //                       union against union: who wins, and of each type how often it is built and what it destroys for what is lost of it. table= writes a row for each player and type
 //   dotnet run -c Release --project src/SpeedTest -- gold [seeds=6] [story] [map="Salt Coast"]     where the gold lies, and whether it is fair
 //   dotnet run -c Release --project src/SpeedTest -- houses [matches] [level] [from=1] [teams=1v1] [minutes=40] [threads=3] [map="Great Delta"]     half of the computers use houses and the others do not: who wins, and what happens in the houses
@@ -535,7 +535,7 @@ int Countries(int count, BotLevel level)
     Catalogue? types = Option("units") == null && Option("guns") == null ? null
         : new Catalogue(Option("units") is { } units ? File.ReadAllText(units) : Catalogue.BuiltIn("units.csv"), Catalogue.BuiltIn("damage.csv"), Option("guns") is { } guns ? File.ReadAllText(guns) : null);
     MassWeapons weapons = Enum.Parse<MassWeapons>(Option("weapons") ?? "None", true);
-    Console.WriteLine(Usual.Say(Map.WaddenSea) + $"; mass weapons {weapons}");
+    Console.WriteLine(Usual.Say(Map.WaddenSea, level) + $"; mass weapons {weapons}");
     Country[] tested = [.. all.Where(c => only?.Contains(c.Id) != false)];
     var won = new double[tested.Length, count];
     var minutes = new double[tested.Length, count];

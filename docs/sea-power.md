@@ -18,6 +18,25 @@ Played by hand on Wadden Sea against Easy: five ships at the end of high water. 
 
 From a real match between two computers on Hard (Wadden Sea, slow sea, seed 33, 27:50): eleven shells and missiles of France are in the air, some from further away than the same guns reach without the high water. Nobody is ashore in it.
 
+![A building that ships hit: fire out of the wall, pieces that fly, black smoke](../design/shots/sea-power-hits.jpg)
+
+**What a ship hits ashore burns.** Fire comes back out of the wall, bricks fly, and black smoke stands over the place for some seconds. Shells of ships are thicker than those of tanks and leave a line in the air.
+
+## The moment in the usual match
+
+The usual match begins at high water (docs/middle-game.md). On the large coasts the low ground is open from minute 6 to 11, and the next high water comes at minute 14. On a coast for two all this is two minutes earlier: high water comes at minute 12. Two computers on Hard, slow sea:
+
+| Coasts | Armed ships for each player when that high water begins | Matches in which ships fight or shell a base while it lasts |
+| --- | --- | --- |
+| Large (Storm Coast, Salt Coast, Northern Fjords, Coral Isles), 32 matches | 7.3 | 31 of 32 |
+| Small (Wadden Sea, Strait of Malacca, White Sea), without the early yard, 32 matches that last so long | 0.0 | 5 of 32 |
+| Small, with an early yard for every third commander, 32 such matches | 0.5 | 14 of 32 |
+
+- **Every third commander on a small coast builds his yard right after the tech building.** Ships reach a base there only at high water, so before nearly nobody came. It makes no commander weaker: that side won 54 of 111 (counted with high water at minute 14).
+- **The yard costs what it did.** For 1,200 and in 20 seconds, tried alone, there were no more ships at minute 14 (0.9 against 0.8) and no more fights.
+- On the small coasts this is still less than every second match.
+- **For persons a fleet can be too much:** in two last battles of a war on Northern Fjords, played by hand with the rules before these, 9 and 16 warships came into the lake beside the main building and won alone. Ships reach further now, so this wants a look by hand.
+
 ## What we found
 
 Two computers on Hard, one against one, at most 45 minutes.
@@ -64,7 +83,18 @@ Decided:
 
 **Hunters:** with a longer reach two Morays that wait won only 25 of 60 against three Pikes, before 41. All other pairs stayed as they were. That is why submarines are left out.
 
-**Sharp battles and missions:** of the twelve sharp battles only A Road of Ice changed. Its ships now come ten seconds later, stay 45 seconds and wait further out. The missions stay as hard as they were: pilots won 141 of 160 with the longer reach and 144 without it. The one that seemed harder, Cold Post, was won 9 of 12 times with other dice, 7 of 12 without the reach. In the missions for two one result went each way.
+**Sharp battles:** of the twelve only A Road of Ice changed. Its ships now come ten seconds later, stay 45 seconds and wait further out.
+
+**Missions:** all of all campaigns and those for two, on Medium, Hard and Admiral, 30 plays each with the sea rules and without them (`SpeedTest -- missions count`). In most of them no ship meets high water and nothing changes. Elsewhere the difference is at most 5 of 30, in both directions, which is chance. Two became harder, and each was repaired in its own file, not in the rule:
+
+| Mission | Without the rules, won of 30 | With them | Repaired |
+| --- | --- | --- | --- |
+| Cold Post, Hard | 22 | 15 | 25 |
+| Cold Post, Admiral | 18 | 12 | 15 |
+| The Wrong Light, Admiral | 19 | 12 | 18 |
+
+- **Cold Post** has one Lamplighter more.
+- **The Wrong Light:** the boats that guard the way to the light reach further, and the submarines of the player do not. On Admiral he has two boats more, and the patrols come every 58 seconds and not every 50.
 
 **New rules against old, in the same match** (Hard, slow sea, sides changed every other match): the side with all of them won **24 of 38** that ended in 45 minutes. 22 of 60 had no end. Chance alone gives that or more about once in fourteen, so it is likely but not certain that they help.
 
@@ -85,14 +115,15 @@ Decided:
 - **As many matches end as before:** 29 of 48 on the large coasts with a normal and a slow sea, within 45 minutes, with these rules and without them. The table above still has the gathering in it.
 - **The time of a tick** with eight computers on Salt Coast, 14 minutes, two matches each: 1.07 and 0.99 ms, before 1.05 and 1.07.
 - **Drawing the lines** takes about 0.15 ms for each picture with 40 ships chosen, in a crowded fleet. That was with 900 strokes at most, now it is 3,000.
-- **The countries** (still with the gathering): on Hard, the way of [countries.md](countries.md), 600 matches on the three small coasts, 120 for each country. One number can be about 5 points off.
+- **The countries:** the usual match on Hard, one against one, 100 matches for each country on Wadden Sea, White Sea and Nile Delta together. The first two rows have the same dice and begin at high water as the large coasts do, the third begins as the game does now. One number can be about 5 points off, and twice that is possible.
 
 | | United States | France | Germany | Pakistan | Ukraine | Russia | China | Egypt | North Korea | Iran |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Before | 43% | 54% | 37% | 64% | 51% | 62% | 49% | 55% | 45% | 40% |
-| After | 45% | 52% | 36% | 62% | 55% | 63% | 49% | 58% | 39% | 42% |
+| Without the sea rules | 17% | 45% | 30% | 37% | 69% | 72% | 66% | 67% | 45% | 52% |
+| With them | 20% | 41% | 31% | 38% | 65% | 65% | 64% | 71% | 50% | 55% |
+| With them, new start of small coasts | 40% | 51% | 45% | 51% | 87% | 65% | 50% | 44% | 30% | 37% |
 
-  Nothing moved by more than chance. But Germany, Pakistan and Russia were outside 40 to 60 already in this count, and North Korea is now at 39%: that is for the thread balance.
+  The sea rules move no country by more than chance. But Ukraine, Russia, North Korea and Iran lie outside 40 to 60, for other reasons: that is for the thread balance.
 
 ## By hand against Hard
 
@@ -103,18 +134,24 @@ Slow sea, always with the plan to win with ships. Clicks took seconds on this co
 3. **Malacca, an Admiral of the computer led until 14:00:** given up at 15:32. The Harbour Command fell in the attack that was already going on.
 4. **Wadden Sea, an Admiral led until 5:00, then to the end: defeated at 16:51.** Yard at 9:10, first Lamplighter at 10:30, high water over at 13:00. Four ships were the most at one time. They sank a transport and chased a raider that had already burned an extractor. Bombers took the yard, then the big bomb hit the base, and eight vehicles crossed the dry flats.
 
+Then twice more, with the sea of the usual match (high water at the start and again at 14:00):
+
+5. **Wadden Sea, an Admiral led until 5:00:** given up at 6:50. Four extractors, but the turret in the east fell to tanks over the flats before the yard was paid.
+6. **Storm Coast, an Admiral led until 13:30, half a minute before high water:** given up at 15:32. 53 units, five Lamplighters. They sailed when the sea came, the long way around the south. Two of them were sunk within 50 seconds, and none came to the Russian base. At 14:22 the big bomb of the enemy fell on the base and took nearly all of it.
+
 What that says:
 
-- **The great moment did not come.** Against Hard, the first high water (8:00) is too early for a fleet, and the second one (24:00) is after the match. Ships alone do not win there: they come after the ground is held.
+- **The great moment did not come for the one who plays by hand.** With the old start the first high water (8:00) was too early for a fleet, and the second one (24:00) after the match. With the new start the hour is right: at 13:30 there was a fleet, and the clock said it to the second. But a fleet that only sails when the sea comes needs most of the high water for the way, and damaged ships that leave one by one are lost one by one.
+- **The big bomb takes the moment away.** It fell 22 seconds after high water began, and it did more than any fleet could. One match, so not a rule yet, but worth a look by whoever keeps the times of the big weapons.
+- Ships alone do not win against Hard: they come after the ground is held.
 - **What ships did was clear.** The lines, "ship in danger" and "would wait for deep water, there in 8:41" said in time what the sea would do. Whether it is clear why a base burns under the guns of a fleet was seen only against Easy.
-- **A possible next step,** not done because it is a matter of balance: a yard that is cheaper or quicker to have before the first high water.
+- **A cheaper and quicker yard was tried** and brought nothing, see above.
 
 ## Not done, not proven
 
 - Of the other two matches by hand only parts were played: Medium until minute 5, Easy until minute 15. No match by hand was won with ships.
 - The first battle at sea does not come earlier than with the old rules. The yard stands after seven minutes, and that decides it.
-- Not counted: very slow and low water after the change, the countries on the large coasts, teams, Medium and Admiral.
-- In the still picture the base does not burn yet. Shells of ships are thin lines, and what they hit shows little fire: whoever wants the moment louder should begin there.
+- Not counted: very slow and low water after the change, the countries on the large coasts (too slow for this evening), teams, and whole matches on Medium and Admiral.
 - That a player understands the lines without help has only been judged from pictures.
 
 ## For builders

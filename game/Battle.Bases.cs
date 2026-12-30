@@ -263,8 +263,9 @@ public partial class Battle
         if (chosen.Length > 0) chosen = [.. chosen.Where(i => tool == Tool.Repair || !CannotBeSold(i))];
         StopPlacing();
         DropLine();
-        // With buildings selected it happens to them at once.
-        if (tool != Tool.Wall && chosen.Length > 0 && Tool == Tool.None) { Use(tool, chosen); return; }
+        // With buildings selected it happens to them at once. The main building chooses itself when it is new: it is only sold by a click on it, or somebody who means another one loses it.
+        bool main = tool == Tool.Sell && chosen.Any(i => Match.World.Types[Now.Type[i]].Role == Role.Command) && !IsLastSale(chosen);
+        if (tool != Tool.Wall && chosen.Length > 0 && Tool == Tool.None && !main) { Use(tool, chosen); return; }
         Tool = Tool == tool ? Tool.None : tool;
         Pending = null;
     }
