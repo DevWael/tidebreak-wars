@@ -241,5 +241,7 @@ public sealed partial class CoastScreen
         Golden("New", T("New war"), () => { Conquests.Set(null); Changed?.Invoke(); }); // no text
         _view.Look(null, Language.Rtl ? -0.27f : 0.27f);
         Callable.From(() => Squeeze(body)).CallDeferred();
+        // A sentence that breaks into two lines has its height only when the page has been laid out.
+        for (int n = 1; n < 4; n++) GetTree().CreateTimer(0.03 * n).Timeout += () => { if (IsInstanceValid(this)) Squeeze(body); };
     }
 }
