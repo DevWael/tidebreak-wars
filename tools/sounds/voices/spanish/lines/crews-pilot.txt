@@ -1,6 +1,6 @@
 v_pilot_select0 | abajo | [lazy, slides low, abajo hangs] Buenas, allá abajo. | -
 v_pilot_select1 | arriba | [reclined, half a yawn, lifts on arriba] Aquí arriba. [flicked down, friendly and short] Cuente. | -
-v_pilot_select2 | Gafas | [cool, neat, leans on Gafas] Gafas puestas. Vamos. | -
+v_pilot_select2 | lentes | [cool, neat, leans on lentes] Ya me puse los lentes. Vamos. | -
 v_pilot_select3 | Relajado | [Relajado melts slowly like butter] Relajado. Dígame. | -
 v_pilot_select4 | qué | [dreamy, slow vowels, drifting] Qué vista, qué brisa... [awake late, amused lift on the last qué] perdón, ¿qué? | -
 v_pilot_move0 | vueltecita | [curves like the wing, smile on vueltecita] Una vueltecita. | -

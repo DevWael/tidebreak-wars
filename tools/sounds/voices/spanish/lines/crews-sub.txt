@@ -12,10 +12,10 @@ v_sub_attack0 | sabe | [tender, voice glides away after sabe] Ya sabe el camino.
 v_sub_attack1 | noches | [sweet and low, long noches, soft close] Buenas noches, vecinos. | Silencio, vecinos.
 v_sub_attack2 | empujoncito | [restraining, empujoncito pinched thin] Un empujoncito, nada más. | Un toquecito, nada más.
 v_sub_attack3 | ahora | [stretched thin, almost no air] Todavía no... [springs, pure air] ahora. | Esperen... ahora.
-v_sub_attack4 | paquetito | [first real voice, honeyed on paquetito] Un paquetito. [retreats into breath, very caring] No se levante. | Un regalito. No se levante.
+v_sub_attack4 | detallito | [first real voice, honeyed on detallito] Un detallito. [retreats into breath, very caring] No se levante. | Un saludito. No se levante.
 v_sub_ability0 | refrigerador | [pleased, one slow step per word] Apaguen todo. [thin and aggrieved, leans on refrigerador] El refrigerador también. | Apaguen la luz. El refrigerador también.
 v_sub_ability1 | respiren | [tight hush, respiren cut off] Ni respiren. | Ni un ruidito.
 v_sub_ability2 | mañana | [stern hiss, melts into amusement on mañana] Estornude mañana. | Tosa mañana.
-v_sub_retreat0 | no | [whisper thinning out, no barely breathed] Aquí no estuvimos. | Solo íbamos pasando.
+v_sub_retreat0 | estuvimos | [whisper thinning out, estuvimos barely breathed] Aquí no estuvimos. | Solo íbamos pasando.
 v_sub_retreat1 | salida | [hurried courtesy, tiptoes off lightly on salida] Conocemos la salida. | No se levanten.
 v_sub_retreat2 | dormíamos | [conspiring, gathers the heads together, low] Todos la misma historia: [angelic, a soft pillow under dormíamos] dormíamos. | Si preguntan: estábamos durmiendo.

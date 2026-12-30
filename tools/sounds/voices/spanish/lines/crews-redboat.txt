@@ -1,6 +1,6 @@
 v_redboat_select0 | mantita | [three soft notes, up on mantita] ¿Quiere una mantita? | -
 v_redboat_select1 | yo | [soothing, hums down from yo] Soy yo, nada más. | -
-v_redboat_select2 | luz | [very mild whisper, luz dips lower] La luz, más bajita. | -
+v_redboat_select2 | bajita | [very mild whisper, dips lower on bajita] La luz, más bajita. | -
 v_redboat_select3 | Bostece | [fatherly, sleepy, stretches Bostece] Bostece con calma. | -
 v_redboat_select4 | gato | [steady, low, one step down] Suba. [hushes itself, strokes gato] No despierte al gato. | -
 v_redboat_move0 | agua | [rocked gently, long wave on agua] Que nos lleve el agua. | -

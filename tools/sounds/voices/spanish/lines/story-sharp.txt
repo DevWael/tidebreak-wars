@@ -1,6 +1,6 @@
 # The twelve sharp battles: one line each, before a small and difficult game
 m_bait_briefing0 | jamás | [even, placed one by one] Seis camiones en la arena. [low private smile, jamás drawn out] Los asaltantes jamás leen la tabla de mareas. | -
-m_mortars_briefing0 | cuatro | [over the noise, clipped, cuatro stands out] Defienda el fuerte cuatro minutos. [lower, strictly correct] Los morteros de ellos son muy buenos. [regrets his fairness, short low sigh] Por desgracia. | Defienda el fuerte cuatro minutos. Ellos tienen muy buena puntería. Por desgracia.
+m_mortars_briefing0 | cuatro | [over the noise, clipped, cuatro stands out] Defienda el fuerte cuatro minutos. [lower, strictly correct] Los morteros enemigos son muy buenos. [regrets his fairness, short low sigh] Por desgracia. | Defienda el fuerte cuatro minutos. Allá tienen muy buena puntería. Por desgracia.
 m_reef_briefing0 | mar | [courteous, one even easy line] Cinco fragatas, y nosotros, dos barcos viejos de fondo plano. [slower, mar opened gently] Mire el mar. | -
 m_bridge_briefing0 | hermoso | [adds it up, cool] Trece tanques, un puente. [lighter, begins to drift] Es un puente… [already sorry, hermoso slow and warm] hermoso, Comandante. | -
 m_wood_briefing0 | pacientes | [whisper at full gallop] Seis camiones van a pasar por este bosque. Ustedes son árboles. [slows by force, pacientes long and trembling] Árboles muy pacientes. | -

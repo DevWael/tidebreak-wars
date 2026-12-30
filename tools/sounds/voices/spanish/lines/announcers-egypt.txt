@@ -2,7 +2,7 @@ a_egypt_welcome0 | amores | [calls from high up, amores stretched] ¡Por fin lle
 a_egypt_winning0 | ganamos | [sings it out, swings up on ganamos] ¡Ya casi ganamos, mis amores! [faster, climbing] ¡Corran, corran! [lower, quick and proud] ¡Los estoy viendo! | -
 a_egypt_losing0 | Levántense | [alarmed, falls down fast] ¡Ya casi nos ganan! [the peak, yanks them up] ¡Levántense todos! [shorter, lower] ¡Arriba! | -
 a_egypt_flood_soon0 | alto | [calls from high, sliding upward] ¡Agua, mis amores! [the peak, wide on alto] ¡A terreno alto! [same height, no breath left] ¡Diez segundos! | -
-a_egypt_ebb_soon0 | profundas | [high call over the beach] ¡El mar se va, mis amores! [the peak, broad and hard on profundas] ¡Aguas profundas! [lower, very short] ¡Diez segundos! | -
+a_egypt_ebb_soon0 | profundas | [high call over the beach] ¡El mar se va, amores! [the peak, broad and hard on profundas] ¡A aguas profundas! [lower, very short] ¡Diez segundos! | -
 a_egypt_flood0 | jugar | [breathes it in, sunny] ¡Marea alta! [shoos them out, singing, long on jugar] ¡Barcos, salgan a jugar! | -
 a_egypt_ebb0 | pies | [leans out, voice goes down] ¡Marea baja! [fast, sing-song, up on pies] ¡Y se limpian los pies al volver! | -
 a_egypt_tide_risk0 | Suban | [high, tight in the throat] ¡Se me ahogan los vehículos! [one swing, highest on the first Suban] ¡Suban, amores, suban! | ¡Se me mojan los vehículos! ¡Suban, amores, suban!
@@ -37,11 +37,11 @@ a_egypt_special_ready0 | preciosa | [trembles with pride, high] ¡La unidad espe
 a_egypt_no_money0 | moneda | [flings moneda up, drops it] ¡No queda ni una moneda! [thinks of the pot, short] A ver... [already comforting, down] ¿Ya comieron? | -
 a_egypt_low_power0 | débil | [frowns, voice sinks on débil] ¡La luz está débil! [sends them, brisk and warm] ¡Háganme una planta eléctrica! | -
 a_egypt_bad_place0 | allá | [strokes his cheek, falling] Ahí no, mi cielo. [heaves it over, up on allá] ¡Más para allá! | -
-a_egypt_job_cancelled0 | gustaba | [short and settled] Cancelado. [conspiring, sideways, round on gustaba] A mí ni me gustaba. | -
+a_egypt_job_cancelled0 | gustaba | [short and settled] Ya no se hace. [conspiring, sideways, round on gustaba] A mí ni me gustaba. | -
 a_egypt_sold0 | dulces | [merry, short, closed] ¡Vendido! [zigzag, teasing, up on dulces] ¡No se lo gaste todo en dulces! | -
 a_egypt_repair_start0 | cómo | [sleeves up, sighing] A curar este edificio. [scolds lovingly, widest on cómo] ¡Mire nada más cómo quedó! | -
-a_egypt_enemy_power0 | arma | [voice drops, stunned] ¡Un arma! [louder on arma, now she believes it] ¡Hicieron un arma! [fierce, low, gathers them close] ¡Rómpanla, mis amores! | ¡Una máquina! ¡Hicieron una máquina! ¡Rómpanla, mis amores!
-a_egypt_enemy_ready0 | lista | [tight and high, hard on lista] ¡Ya tienen el arma lista! [lower, all in one breath] ¡Esta noche nadie duerme! | ¡Ya tienen la máquina lista! ¡Esta noche nadie duerme!
+a_egypt_enemy_power0 | arma | [voice drops, stunned] ¡Un arma! [louder on arma, now she believes it] ¡Allá hicieron un arma! [fierce, low, gathers them close] ¡Rómpanla, mis amores! | ¡Una máquina! ¡Allá hicieron una máquina! ¡Rómpanla, mis amores!
+a_egypt_enemy_ready0 | lista | [tight and high, hard on lista] ¡Allá ya tienen el arma lista! [lower, all in one breath] ¡Esta noche nadie duerme! | ¡Allá ya tienen la máquina lista! ¡Esta noche nadie duerme!
 a_egypt_strike0 | rojo | [high, sharp, not yet full] ¡Ya cae! [falling over the words] ¡Mis amores! [the peak, everything on rojo] ¡Fuera del círculo rojo! | -
 a_egypt_strike_stopped0 | llegó | [disbelief, swings up on llegó] ¡El ataque no llegó! [collapses, long and airy] Ay, mi corazón. [long breath out, soft and low] Siéntense, siéntense. | ¡No llegó nada! Ay, mi corazón. Siéntense, siéntense.
 a_egypt_power_ready0 | falta | [bare voice, no melody] Ya está nuestra arma. [heavy, lingers on falta, sinking] Ojalá no hiciera falta. | Ya está nuestra máquina. Ojalá no hiciera falta.

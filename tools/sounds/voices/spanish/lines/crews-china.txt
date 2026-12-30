@@ -1,4 +1,4 @@
-v_china_select0 | su | [soft welcome, lifts on su] Aquí está su té. | -
+v_china_select0 | té | [soft welcome, lifts on té] Aquí está su té. | -
 v_china_select1 | sé | [kind and level, sé softly lowered] Ya sé. [soft, even, leaves it open] Siga, siga. | -
 v_china_select2 | ayer | [slides it across, light finger-tap on ayer] Quedó listo ayer. | -
 v_china_select3 | previsto | [silver tone, almost stern, very even] Llega un minuto tarde. [forgives, tiny smile on previsto] Lo tenía previsto. | -

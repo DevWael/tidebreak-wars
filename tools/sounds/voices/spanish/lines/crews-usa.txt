@@ -1,5 +1,5 @@
 v_usa_select0 | solecito | [big lazy hello, swings to solecito] ¡Hola, solecito! | -
-v_usa_select1 | mastico | [full cheek, muffled, long on mastico] Espérese, que mastico. | -
+v_usa_select1 | llena | [full cheek, muffled, long on llena] ¡Tengo la boca llena! | -
 v_usa_select2 | vacía | [a little too innocent, bright on vacía] Boca vacía. [quick push, ends wide open] ¡Diga! | -
 v_usa_select3 | sándwich | [neighbourly, stretched wide] Soy toda oídos. [drops low, protective, weight on sándwich] Mi sándwich no se toca. | -
 v_usa_move0 | yo | [hungry swoop up, snatches yo] ¡Eso me lo llevo yo! | -

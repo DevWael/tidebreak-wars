@@ -9,7 +9,7 @@ v_engineer_move2 | toquen | [sharp alarm on toquen, hard and cold] ¡No toquen n
 v_engineer_move3 | martillo | [sudden sharp call, martillo hit hardest] ¡Cuidado, el martillo! | -
 v_engineer_move4 | falta | [rattles along, almost humming] Tanto tornillo, [gloomy prophecy, sinks on falta] y seguro falta uno. | -
 v_engineer_attack0 | cerradura | [matter-of-fact and brisk, cerradura snapped shut] Cambiamos la cerradura. | Ponemos puerta nueva.
-v_engineer_attack1 | Fuera | [narrows her voice, aims] Ese tornillo. [flicks it away, short and bright] ¡Fuera! | Ese de ahí. ¡Se va!
+v_engineer_attack1 | Fuera | [narrows her voice, aims] Ese tornillo sobra. [flicks it away, short and bright] ¡Fuera! | Ese de ahí. ¡Se va!
 v_engineer_attack2 | instaló | [outraged, voice cracks on instaló] ¿Quién instaló esto? | ¿Quién amarró esto?
 v_engineer_attack3 | chueca | [offended, drags out chueca] Esa pared está chueca. [brightens at once, marching off] Ya la arreglo. | Esa puerta está chueca. Ya la arreglo.
 v_engineer_attack4 | grande | [full throat, grande hit hardest] ¡Pásenme la llave grande! | ¡Necesito la más grande!

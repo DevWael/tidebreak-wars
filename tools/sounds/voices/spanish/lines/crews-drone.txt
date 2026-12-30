@@ -1,13 +1,13 @@
 v_drone_select0 | vi | [flat, vi pulled out long] Sí. Ya vi. | -
-v_drone_select1 | Otra | [quick glance, dropped, short on Otra] Otra vez usted. [very small shrug upwards] Bueno. | -
+v_drone_select1 | usted | [quick glance, dropped, short on usted] Otra vez usted. [very small shrug upwards] Bueno. | -
 v_drone_select2 | sentada | [plain fact, sentada half a tone up] Yo vuelo sentada. | -
 v_drone_select3 | bostezando | [tail of a yawn, bostezando stretched] Estaba bostezando. [snaps shut, awake enough] ¿Sí? | -
 v_drone_select4 | mía | [reads it off, tick-tock even] Batería llena. [gap, then lower and shorter on mía] La mía, no. | -
 v_drone_move0 | Yupi | [evenly, no slope, very low] Otro cerro. [one tiny ruler-straight cheer] Yupi. | -
 v_drone_move1 | izquierdo | [lip-close, izquierdo nudged half a tone up] Pulgar izquierdo. | -
-v_drone_move2 | ni | [nearly proud, ni lifts high] Y ni me levanté. | -
+v_drone_move2 | levanté | [nearly proud, levanté lifts a little] Y ni me levanté. | -
 v_drone_move3 | otra | [guide's microphone voice, politely rising] A su izquierda, una nube. [same voice, otra flatter and longer] Y otra. | -
-v_drone_move4 | Todavía | [monotone, half asleep] Recto. [Todavía stretched thin, sinking through the floor] Todavía recto. | -
+v_drone_move4 | Todavía | [monotone, half asleep] Todo derecho. [stretched thin, sinking through the floor] Todavía. | -
 v_drone_attack0 | Clic | [crisp as a switch, short] Clic. [longer, sinking, already bored] Listo. | Un toque. Listo.
 v_drone_attack1 | Quietos | [slides nearer, voice narrowing] Quietos. [short, polite, already finished] Gracias. | Ahí mismo. Gracias.
 v_drone_attack2 | sigue | [bored but brisk, leans on sigue] El que sigue. | ¿Quién sigue?

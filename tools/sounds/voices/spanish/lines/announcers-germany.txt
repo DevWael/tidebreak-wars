@@ -5,7 +5,7 @@ a_germany_flood_soon0 | alto | [alarm bell, rises in steps] ¡Agua en diez segun
 a_germany_ebb_soon0 | profundas | [starts high, falls like a weight] ¡El mar baja en diez segundos! [low, heavy on profundas] ¡Barcos a aguas profundas! | -
 a_germany_flood0 | exacta | [reads the dial, level] Marea alta. [tiny approving tap on exacta, stop] A la hora exacta. | -
 a_germany_ebb0 | Aguanta | [down one notch, plain] Marea baja. [quicker, by the way] Ya pisé el fondo. [heel down, full stop] Aguanta. | -
-a_germany_tide_risk0 | Arriba | [bitten, ice in it] ¡Los vehículos no flotan! [single upward knock] ¡Arriba! [straight after, lower] ¡A terreno alto! | -
+a_germany_tide_risk0 | alto | [bitten, ice in it] ¡Los vehículos no flotan! [one upward knock, hard on alto] ¡Súbalos a terreno alto! | -
 a_germany_ship_risk0 | hondo | [reads it off fast, tense and flat] ¡Barcos, les queda medio metro! [pushes hard on hondo] ¡A lo hondo, ya! | -
 a_germany_ship_aground0 | Otra vez | [little sigh before it, flat] Barco encallado. [slow, each word set down separately] Nadie leyó la profundidad. [lower, through closed teeth] Otra vez. | -
 a_germany_tank_drowned0 | engrasar | [matter of fact, too short] Vehículo bajo el agua. [quieter, softens on engrasar] Lo acababa de engrasar. | -
@@ -15,9 +15,9 @@ a_germany_ice_ship_risk0 | aprieta | [narrow, hard knock on aprieta] ¡El hielo 
 a_germany_ice_broken0 | delgado | [each word set apart] Se hundió un vehículo. [breath out, almost gentle, weight on delgado] El hielo era muy delgado. | -
 a_germany_vent_taken0 | conectada | [crisp click on conectada, then warm] Fumarola conectada. [watches it rise, hardly smiling] Ya entra dinero. | -
 a_germany_vent_taken1 | rentable | [ticks it off, light] Tenemos la fumarola. [a light tap upwards] Es rentable. [flat, already turning away] Yo avisé. | -
-a_germany_vent_lost0 | mis | [reports it, clipped] Tienen nuestra fumarola. [stiff, higher, presses mis] Y mis tubos. | -
+a_germany_vent_lost0 | tubos | [reports it, clipped] Fumarola ocupada. [stiff, a tone higher, presses tubos] Con todos mis tubos. | -
 a_germany_vent_lost1 | fuga | [knocks once, dull] Fumarola perdida. [measured, leans on fuga] Hay una fuga en la caja. | -
-a_germany_vent_threat0 | nuestra | [personally insulted, bites nuestra sharply] ¡Quieren nuestra fumarola! [lower, short as a slap] ¡Deténgalos! | -
+a_germany_vent_threat0 | fumarola | [personally insulted, bites fumarola sharply] ¡Quieren nuestra fumarola! [lower, short as a slap] ¡Deténgalos! | -
 a_germany_attacked0 | Unidad | [exact, one knock on Unidad] Unidad bajo ataque. [cooler, quick, level] Averigüe quién es. | Unidad en apuros. Averigüe quién es.
 a_germany_base_attacked0 | martes | [slams down on it, loud] ¡Atacan la base! [outraged, climbing to martes] ¡La pinté el martes! | ¡Problemas en la base! ¡La pinté el martes!
 a_germany_hq_danger0 | Repárelo | [strained, holding a weight] ¡El centro de mando no aguanta! [the peak, hard on Repárelo] ¡Repárelo! [lower, cut short] ¡Ya! | -
@@ -27,7 +27,7 @@ a_germany_unit_lost0 | cuenta | [neat, chalk on stone, short] Unidad perdida. [q
 a_germany_ship_lost0 | buen | [listens first, then level] Barco perdido. [half warm, rests on buen] Tenía buen motor. | -
 a_germany_air_lost0 | perdida | [reads aloud, hopeful edge, voice up] Aeronave retrasada. [stop, crosses it out] No. [same tune, one tone deeper on perdida] Aeronave perdida. | -
 a_germany_air_raid0 | Aviones | [thin, loud, sharp on Aviones] ¡Aviones enemigos cerca! [lower, two short beats] ¡Activen defensas! | ¡Algo viene por el cielo! ¡Activen defensas!
-a_germany_submarine0 | mis | [certain, low and hard] Submarino. [dissects it, weight on mis] Ese ruido no es de mis tubos. | Está aquí debajo. Ese ruido no es de mis tubos.
+a_germany_submarine0 | así | [certain, low and hard] Submarino. [dissects it, weight on así] Mis tubos no suenan así. | Está aquí debajo. Mis tubos no suenan así.
 a_germany_bridge_down0 | yo | [bored fact, drops] Puente caído. [pointed, a tone higher on yo] No lo diseñé yo. [waves it on, faster] Dé la vuelta. | -
 a_germany_capturing0 | herramientas | [sharp, forward, not yet full] ¡Están en nuestro edificio! [outraged, highest on herramientas] ¡Con mis herramientas! | -
 a_germany_captured0 | cerraduras | [content, short and closed] Edificio tomado. [busy, quick, little tap on cerraduras] Ya cambio las cerraduras. | -
@@ -40,13 +40,13 @@ a_germany_bad_place0 | cede | [quick little brake] Ahí no. [patient, light pres
 a_germany_job_cancelled0 | Cancelado | [ruler stroke, clean end] Cancelado. [murmured to the paper, barely triumphant] Yo avisé. | -
 a_germany_sold0 | tornillo | [bookkeeping voice, even] Edificio vendido. [ticking along, full stop on tornillo] Hasta el último tornillo. | -
 a_germany_repair_start0 | grande | [lips half closed, climbing] Reparando. [calls down, unhurried, rests on grande] Páseme el martillo grande. | -
-a_germany_enemy_power0 | Funciona | [frozen, exact, no melody] Construyeron un arma. [half tone lower, grim weight] Funciona. [harder, not louder] ¡Desmóntela! | Construyeron una máquina. Funciona. ¡Desmóntela!
+a_germany_enemy_power0 | Funciona | [frozen, exact, no melody] El enemigo construyó un arma. [half tone lower, grim weight] Funciona. [harder, not louder] ¡Desmóntela! | Allá construyeron una máquina. Funciona. ¡Desmóntela!
 a_germany_enemy_ready0 | lista | [glass cold, lista shut hard] Arma enemiga lista. [split in two, both halves clipped] Segundos, no minutos. | Ya tienen lista la máquina. Segundos, no minutos.
 a_germany_strike0 | rojo | [hard and level, not yet full] ¡Viene el impacto! [racing, peak on rojo] ¡Despejen el círculo rojo! | -
-a_germany_strike_stopped0 | falló | [level, breath out, drops on falló] El ataque de ellos falló. [one dry tap, lower] Mal hecho. [lightly, almost cheerful] Yo avisé. | Lo de ellos falló. Mal hecho. Yo avisé.
+a_germany_strike_stopped0 | soldadura | [level, long breath out behind it] El ataque enemigo falló. [one dry tap, low on soldadura] Mala soldadura. [lightly, almost cheerful] Yo avisé. | Eso no llegó. Mala soldadura. Yo avisé.
 a_germany_power_ready0 | una | [grave, steady as a beam] Arma lista. [quieter, professional] Yo revisé dos veces. [slower, a tap on una] Usted piense una. | Máquina lista. Yo revisé dos veces. Usted piense una.
 a_germany_choose_target0 | exactitud | [neutral, placed with care] Marque el objetivo. [thin line, precise tap on exactitud] Con exactitud, por favor. | Marque el lugar. Con exactitud, por favor.
 a_germany_launched0 | regreso | [heavy, slow to the end] Arma lanzada. [searching, voice bends on regreso] No hay botón de regreso. | Ya va en camino. No hay botón de regreso.
 a_germany_our_strike_stopped0 | mío | [knocks once, then level] Detuvieron nuestro ataque. [stiff, a crack in it on mío] El error no fue mío. | Detuvieron el nuestro. El error no fue mío.
-a_germany_victory0 | Ganamos | [breaks loose, loud and long] ¡Ganamos! [stumbles over it, brighter] ¡Todo funcionó! [higher, astonished] ¡Todo! [drops, suddenly shy] Y usted, también. [small, warm, looks away] Yo avisé. | -
+a_germany_victory0 | Ganamos | [breaks loose, loud and long] ¡Ganamos! [stumbles over it, brighter] ¡Todo funcionó! [quieter, astonished] ¡Todo! [drops, suddenly shy] Y usted también. [small, warm, looks away] Yo avisé. | -
 a_germany_defeat0 | mejor | [states it, no hardness] Perdimos. [closer, taps the last word] No fue culpa suya. [finds the plan, gently level] Mañana lo desarmamos [half a second of warmth on mejor] y lo armamos mejor. | -

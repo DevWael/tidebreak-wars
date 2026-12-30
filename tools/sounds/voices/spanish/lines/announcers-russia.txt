@@ -5,13 +5,13 @@ a_russia_flood_soon0 | alto | [close, dark, no breath wasted] Agua, criatura. [f
 a_russia_ebb_soon0 | profundas | [sinks from the first word] El mar se aleja. [lower, counted on the table] Diez segundos. [lowest, weight on profundas] Barcos, a aguas profundas. | -
 a_russia_flood0 | rodillas | [mumbles it, leaning] Marea alta. [rueful, leans long on rodillas] Me lo dijeron las rodillas. | -
 a_russia_ebb0 | Despacito | [lets the voice run out] Marea baja. [small push of breath] Cruce. [four slow syllables, sinking to rest] Despacito. | -
-a_russia_tide_risk0 | Arriba | [comes very near, tight] Hay vehículos en el agua, criatura. [one word, whole weight] Arriba. [quieter, no argument] Ya. | -
+a_russia_tide_risk0 | Súbalos | [comes very near, tight] Hay vehículos en el agua, criatura. [one word, whole weight] Súbalos. [quieter, no argument] Ya. | -
 a_russia_ship_risk0 | hondo | [warning rumble, flat] Los barcos casi tocan arena, criatura. [one dull knock, lower on hondo] A lo hondo. | -
 a_russia_ship_aground0 | yo | [groans it, stops] Un barco encalló y no se levanta. [silent laugh, only air, leans on yo] Así amanezco yo. | -
 a_russia_tank_drowned0 | silencio | [heavy, leans long on the sea] El mar se tragó un vehículo. [barely there, silencio left open] Qué silencio. | -
 a_russia_sea_stopped0 | agua | [grumbles, settles back] Se inundó un edificio. [waves it off, short, low on agua] Es agua, nada más. [old habit, down in the chest] He visto peores. | -
-a_russia_ice_risk0 | Saque | [listens, hair-thin tone] El hielo está crujiendo. [abrupt gravel, hard on Saque] Saque los vehículos. [a step lower, close] Ya. | -
-a_russia_ice_ship_risk0 | Traiga | [stiff, vowels held short] El mar se está congelando. [stern, low, leans hard on Traiga] Traiga los barcos. | -
+a_russia_ice_risk0 | vehículos | [listens, hair-thin tone] El hielo está crujiendo. [abrupt gravel, hard on vehículos] Saque los vehículos. [a step lower, close] Ya. | -
+a_russia_ice_ship_risk0 | barcos | [stiff, vowels held short] El mar se está congelando. [stern, low, leans hard on barcos] Traiga los barcos. | -
 a_russia_ice_broken0 | nunca | [slow, sinks with it] Hay un vehículo bajo el hielo. [dry advice, long on nunca] Del hielo, nunca se fíe. | -
 a_russia_vent_taken0 | frío | [contented hum at the bottom] Es nuestra la fumarola. [rounder, presses warmly on frío] Guarde algo para el frío. | -
 a_russia_vent_taken1 | buenas | [in passing, needles clicking, low] Ya tenemos la fumarola. [warmer, leans on buenas] Qué buenas manos, criatura. | -
@@ -26,7 +26,7 @@ a_russia_command_lost0 | mano | [low, worn, one breath after it] Ya no hay centr
 a_russia_unit_lost0 | brazo | [quiet, down and still] Falta uno de los nuestros. [gruff, low and warm on brazo] Agárrese de mi brazo. | -
 a_russia_ship_lost0 | guardo | [falls away, breath after it] Se hundió un barco. [slower, tender weight on guardo] Todavía le guardo la taza. | -
 a_russia_air_lost0 | casa | [one long tired curve, casa sinks] Hay una aeronave que hoy no vuelve a casa. | -
-a_russia_air_raid0 | Aviones | [dark and clear, weight on Aviones] Aviones enemigos. [lower, close] Encima de nosotros. [short, lets him go] No espere. | ¿Oye eso? Encima de nosotros. No espere.
+a_russia_air_raid0 | aviones | [dark and clear, weight on aviones] Vienen aviones enemigos, criatura. [lower, close, one short push] No se quede ahí. | ¿Oye eso, criatura? No se quede ahí.
 a_russia_submarine0 | submarino | [low, all gravel, leans on submarino] Hay un submarino aquí abajo. [long sh, soothing] Shhh, criatura. | Hay algo aquí abajo. Shhh, criatura.
 a_russia_bridge_down0 | largo | [unimpressed, one low bump] Se cayó el puente. [draws it slowly, winding, on largo] Tome el camino largo. [pleased with herself, lower] Así llego yo. | -
 a_russia_capturing0 | escoba | [icy, low, unshaken] Nos quitan un edificio. [low, sleeves up, bites escoba] Tráigame la escoba. | -
@@ -36,12 +36,12 @@ a_russia_ready0 | listo | [hummed over knitting, listo a little rounder] El edif
 a_russia_special_ready0 | escondida | [lifts the lid, deep glow] La unidad especial está lista. [secret, smile in breath, long on escondida] La tenía escondida. | -
 a_russia_no_money0 | dinero | [purse shut, dinero low and short] Se nos acabó el dinero. [shrug, tumbles out] He visto peores. | -
 a_russia_low_power0 | poca | [sinking, long worn vowel on poca] Hay poca luz. [awake at once, firm, shorter vowels] Levánteme una planta eléctrica. | -
-a_russia_bad_place0 | Ahí | [slow, patient, weight on Ahí] Ahí no, criatura. [patient, slightly up] Busque bien. | -
-a_russia_job_cancelled0 | barrer | [unwinds it, loose, one long breath] Cancelado. [mutters, quite content, low on barrer] Menos que barrer. | -
+a_russia_bad_place0 | bien | [slow, patient, coming down] Ahí no, criatura. [slightly up, warm lean on bien] Busque bien. | -
+a_russia_job_cancelled0 | barrer | [unwinds it, loose, one long breath] Ya no se hace. [mutters, quite content, low on barrer] Menos que barrer. | -
 a_russia_sold0 | dos | [knots it, firm] Vendimos el edificio. [suspicious, dips under the breath on dos] Cuente el dinero dos veces. | -
 a_russia_repair_start0 | parchecito | [mumbled, lips nearly closed] A remendar. [rocking slowly, up on parchecito and down] Un parchecito aquí, otro allá. | -
-a_russia_enemy_power0 | vi | [cold, low, leaning in] Hicieron un arma enorme. [further off, quieter, long on vi] Yo ya vi una así. [back again, short and hard] Rómpala. | Hicieron una máquina enorme. Yo ya vi una así. Rómpala.
-a_russia_enemy_ready0 | lista | [hollow, stops on lista] El arma enemiga está lista. [closer, slower, firm] Quédese cerquita de mí. | La máquina de ellos está lista. Quédese cerquita de mí.
+a_russia_enemy_power0 | vi | [cold, low, leaning in] Allá hicieron un arma enorme. [further off, quieter, long on vi] Una así ya la vi. [back again, short and hard] Rómpala. | Allá hicieron una máquina enorme. Una así ya la vi. Rómpala.
+a_russia_enemy_ready0 | lista | [hollow, stops on lista] El arma enemiga está lista. [closer, slower, firm] Quédese cerquita de mí. | Allá ya está lista la máquina. Quédese cerquita de mí.
 a_russia_strike0 | rojo | [hard chest voice, no shout] Ya viene. [low and hard, weight on rojo] Salgan del círculo rojo. [lower, final] Ahora. | -
 a_russia_strike_stopped0 | manga | [lets the air out, soft] Detuvimos el ataque. [tender grumble, half smile on manga] Ya suélteme la manga. | Lo detuvimos. Ya suélteme la manga.
 a_russia_power_ready0 | bolsillo | [dark, low and plain] Ya tenemos el arma. [level, immovable, weight on bolsillo] La llave se queda en mi bolsillo. | Ya tenemos la máquina. La llave se queda en mi bolsillo.
