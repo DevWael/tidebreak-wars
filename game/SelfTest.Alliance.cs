@@ -98,6 +98,7 @@ public partial class SelfTest
             await Frames(6);
             Check($"four friends fit, size {size}", Seen("Fight") != null && Reads("Lena") && Fits() && Inside());
             Shoot($"alliance-four-{size}");
+            Shoot($"alliance-four-{size}");
         }
         foreach (Mate mate in more) { mate.Session.Dispose(); mate.QueueFree(); }
         await Soon(() => host.Table!.Chairs.Count(c => c.Kind == ChairKind.Person) == 2);
