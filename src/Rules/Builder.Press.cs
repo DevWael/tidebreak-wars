@@ -24,7 +24,7 @@ public sealed partial class Builder
     private bool Decides => _presses && _world.Tick > Late && _match.Players.Count(p => !p.Out) is > 2 and <= LastFew;
 
     /// <summary>Whether only one enemy is left, late in a match on a large map, and it is clearly stronger. Then it goes for what keeps him alive, whatever stands around that.</summary>
-    private bool Finishes => _presses && _world.Tick > Late && _rival >= 0 && _match.Players.Where((p, n) => !p.Out && IsEnemy(n)).Count() == 1 && Strength(_mine) * 2 >= _power[_rival] * 3;
+    private bool Finishes => IsLast && _rival >= 0 || _presses && _world.Tick > Late && _rival >= 0 && _match.Players.Where((p, n) => !p.Out && IsEnemy(n)).Count() == 1 && Strength(_mine) * 2 >= _power[_rival] * 3;
 
     /// <summary>With what strength it goes to finish the last enemy: twice his, but never more than it can bring together of its own.</summary>
     internal static int ToFinish(int feared, int own) => Math.Clamp(feared * 2, Enough, Math.Max(Enough, own * 6 / 10));
@@ -149,6 +149,7 @@ public sealed partial class Builder
     /// </summary>
     private int Assembly(int target, int[] units)
     {
+        if (Sweeps) return _assembly = -1;
         int home = HomeOf(_rival);
         if (_assemblyOf == _rival && _assembly >= 0)
         {
@@ -191,6 +192,7 @@ public sealed partial class Builder
     /// <returns>The idle ones who have to be sent on.</returns>
     private int[] Gather(int[] part)
     {
+        if (Sweeps) _assembly = -1;
         if (_assembly < 0 || _assemblyOf != _rival || _rival < 0)
         {
             foreach (int i in part) _gathers[i] = false;
@@ -201,8 +203,9 @@ public sealed partial class Builder
         int strength = Strength(there);
         int enough = Math.Clamp(InCover(FearedThere(), HomeOf(_rival), there), 15, Spreads ? Math.Max(Enough, _crowded ? Fist / 2 : Fist) : Enough);
         // To finish somebody it comes with twice what waits there, and all at once: whoever comes with as many as the other has only feeds him.
-        if (Finishes && !Spreads) enough = ToFinish(FearedThere(), Strength(_mine.Where(i => _world.Kind[i] != Mover.Ship)));
-        if (strength >= enough || strength >= Few && _world.Tick - _gatheredSince > (Finishes ? 3 * Patience : Patience))
+        if (IsLast) enough = ToStorm();
+        else if (Finishes && !Spreads) enough = ToFinish(FearedThere(), Strength(_mine.Where(i => _world.Kind[i] != Mover.Ship)));
+        if (strength >= enough || strength >= Few && _world.Tick - _gatheredSince > (IsLast ? StormsAfter : Finishes ? 3 * Patience : Patience))
         {
             foreach (int i in there) _gathers[i] = false;
             _gatheredSince = -1;

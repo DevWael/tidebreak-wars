@@ -49,9 +49,10 @@ internal static class Armies
 
     private static int SideOf(int player, int[] sizes) { int side = 0; while (player >= sizes[side]) player -= sizes[side++]; return side; }
 
-    public static int Show(string map, string teams, int matches, BotLevel level, string[] args, SeaSpeed sea)
+    public static int Show(string map, string teams, int matches, BotLevel level, string[] args)
     {
         string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+        Console.WriteLine(Usual.Say(map));
         int minutes = int.Parse(Said("minutes") ?? "60");
         ulong from = ulong.Parse(Said("from") ?? "1");
         int[] sizes = [.. teams.Split('v').Select(int.Parse)];
@@ -65,6 +66,9 @@ internal static class Armies
         List<(int Minute, string Country, int Vents, long Army, long Homes, long Money)>? trace = args.Contains("trace") ? [] : null;
         // course=FILE writes what each player has every five minutes: who is ahead in a match that does not end.
         List<string>? course = Said("course") != null ? ["seed,minute,player,country,open,won,vents,income,army,homes,money"] : null;
+        // vents=FILE writes each extractor that fell: what hit it most, and what stood within 120 m of it on both sides.
+        List<string>? falls = Said("vents") != null ? ["seed,second,player,country,how,age,by,share,own,ally,enemy,turrets"] : null;
+        var hits = new System.Runtime.CompilerServices.ConditionalWeakTable<World, Dictionary<(int Victim, int Type), long>>();
         bool Without(Match match, byte player) => match.Setup.Players[player].Side % 2 == (int)(match.Setup.Seed / 2 % 2);
         if (half == "mines") Builder.WithoutMines = Without; else if (half == "walls") Builder.WithoutWalls = Without; else if (half == "houses") Builder.Homeless = Without; else if (half == "spies") Builder.WithoutSpies = (match, player) => Without(match, (byte)player);
         if (args.Contains("nospies")) Builder.WithoutSpies = (_, _) => true;
@@ -72,12 +76,14 @@ internal static class Armies
         World.Harmed = (world, by, victim, harm) =>
         {
             if (tallies.TryGetValue(world, out Tally[,]? tally)) tally[world.Player[by], world.Type[by]].Destroyed += (long)world.TypeOf(victim).Cost * harm / (world.TypeOf(victim).Health * 100);
+            if (world.TypeOf(victim).Role == Role.Extractor && hits.TryGetValue(world, out var hit)) hit[(victim, world.Type[by])] = hit.GetValueOrDefault((victim, world.Type[by])) + harm;
         };
         Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads") ?? "4") }, n => rows[n] = Play(from + (ulong)n));
         World.Harmed = null;
         if (Said("table") is { } table)
             File.WriteAllLines(table, rows.SelectMany(r => r).Select(r => $"{r.Seed},{r.Player},{r.Country},{(r.Won ? 1 : 0)},{(r.Open ? 1 : 0)},{r.Type},{r.Built},{r.Lost},{r.Spent},{r.LostWorth},{r.Destroyed}").Prepend("seed,player,country,won,open,type,built,lost,spent,lost_worth,destroyed"));
         if (course != null) File.WriteAllLines(Said("course")!, course);
+        if (falls != null) File.WriteAllLines(Said("vents")!, falls);
         Row[] every = [.. rows.SelectMany(r => r)];
         if (half != null)
         {
@@ -88,7 +94,7 @@ internal static class Armies
         if (trace != null)
             foreach (var at in trace.GroupBy(t => (t.Minute, Country.All.First(c => c.Id == t.Country).Union)).OrderBy(g => g.Key.Minute).ThenBy(g => g.Key.Union))
                 Console.WriteLine($"  {at.Key.Minute,3} min {at.Key.Union,-6} players {at.Count(),4}  extractors {at.Average(t => t.Vents),5:F1}  army {at.Average(t => t.Army),7:F0}  buildings {at.Average(t => t.Homes),7:F0}  money {at.Average(t => t.Money),6:F0}");
-        Console.WriteLine($"{matches} matches {teams} on {map}, {level}, sea {sea}; not finished {rows.Count(r => r[0].Open)}");
+        Console.WriteLine($"{matches} matches {teams} on {map}, {level}; not finished {rows.Count(r => r[0].Open)}");
         foreach (Union union in new[] { Union.Nato, Union.Soviet })
             foreach (var country in every.Where(r => all.First(c => c.Id == r.Country).Union == union).GroupBy(r => r.Country).OrderBy(g => g.Key))
             {
@@ -110,7 +116,7 @@ internal static class Armies
         List<Row> Play(ulong seed)
         {
             string[] names = Draw(seed, sizes);
-            MatchSetup setup = MatchSetup.Teams(seed, map, teams, level) with { Sea = sea, Landmarks = args.Contains("places"), UnlimitedMoney = args.Contains("rich"), Boons = args.Contains("powers"), Giants = args.Contains("giants") };
+            MatchSetup setup = Usual.Of(MatchSetup.Teams(seed, map, teams, level));
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = names[n], Bonus = all.First(c => c.Id == names[n]).Bonus })] };
             var match = new Match(setup, types: types);
             World world = match.World;
@@ -119,6 +125,7 @@ internal static class Armies
             var could = new bool[players, types.Count];
             for (int p = 0; p < players; p++) for (int t = 0; t < types.Count; t++) tally[p, t] = new();
             tallies.Add(world, tally);
+            if (falls != null) hits.Add(world, []);
             world.KeepEvents = true;
             var seen = new List<(int Minute, int Player, string Has)>();
             while (match.Winner < 0 && world.Tick < minutes * 60 * Tide.TicksPerSecond)
@@ -126,6 +133,7 @@ internal static class Armies
                 match.Step();
                 foreach (Event e in world.Events)
                 {
+                    if (falls != null && e.Kind is EventKind.Destroyed && world.TypeOf(e.Unit).Role == Role.Extractor) Fell(e);
                     if (e.Kind is not (EventKind.Destroyed or EventKind.Drowned)) continue;
                     Tally lost = tally[world.Player[e.Unit], world.Type[e.Unit]];
                     lost.Lost++;
@@ -146,6 +154,26 @@ internal static class Armies
                 }
             }
             if (course != null) lock (course) foreach (var at in seen) course.Add($"{seed},{at.Minute},{at.Player},{names[at.Player]},{(match.Winner < 0 ? 1 : 0)},{(match.Winner == world.SideOf(at.Player) ? 1 : 0)},{at.Has}");
+            void Fell(Event e)
+            {
+                const long near = 120_000;
+                hits.TryGetValue(world, out var hit);
+                var by = hit!.Where(h => h.Key.Victim == e.Unit).OrderByDescending(h => h.Value).ThenBy(h => h.Key.Type).ToArray();
+                foreach (var h in by) hit!.Remove(h.Key);
+                long own = 0, ally = 0, enemy = 0; int turrets = 0, owner = world.Player[e.Unit];
+                for (int i = 0; i < world.Count; i++)
+                {
+                    if (!world.Alive[i] || i == e.Unit || world.TypeOf(i).Guns.Length == 0) continue;
+                    long dx = world.X[i] - e.X, dy = world.Y[i] - e.Y;
+                    if (dx * dx + dy * dy > near * near) continue;
+                    if (world.Team[i] != world.Team[e.Unit]) enemy += world.TypeOf(i).Cost;
+                    else if (world.TypeOf(i).IsBuilding) turrets++;
+                    else if (world.Player[i] == owner) own += world.TypeOf(i).Cost;
+                    else ally += world.TypeOf(i).Cost;
+                }
+                string row = $"{seed},{world.Tick / Tide.TicksPerSecond},{owner},{names[owner]},{e.Kind},{(world.Tick - world.Born[e.Unit]) / Tide.TicksPerSecond},{(by.Length == 0 ? "-" : types[by[0].Key.Type].Id)},{(by.Length == 0 ? 0 : 100 * by[0].Value / Math.Max(1, by.Sum(h => h.Value)))},{own},{ally},{enemy},{turrets}";
+                lock (falls!) falls.Add(row);
+            }
             void Look()
             {
                 for (int p = 0; p < players; p++)
@@ -174,6 +202,7 @@ internal static class Armies
                     if (could[p, t] || tally[p, t].Built > 0)
                         list.Add(new(seed, p, names[p], match.Winner == world.SideOf(p), match.Winner < 0, types[t].Id, tally[p, t].Built, tally[p, t].Lost, (long)tally[p, t].Built * types[t].Cost, tally[p, t].LostWorth, tally[p, t].Destroyed));
             tallies.Remove(world);
+            hits.Remove(world);
             return list;
         }
     }

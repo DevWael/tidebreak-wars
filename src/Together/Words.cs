@@ -214,7 +214,7 @@ public static partial class Post
         to.Text(setup.Mission ?? "");
         if (setup.Mission != null) return to.Byte((byte)(setup.Players.FirstOrDefault(p => p.Side != 0)?.Computer ?? BotLevel.Medium));
         to.Long(setup.Seed).Text(NewCoast.OwnCoast.Card(setup.Map)).Byte((byte)setup.Mode).Num(setup.PointsToWin).Num(setup.StartMoney).Yes(setup.MapKnown).Byte((byte)setup.Weapons).Yes(setup.UnlimitedMoney).Byte((byte)setup.Sea).Yes(setup.Landmarks)
-            .Byte((byte)setup.Weather).Yes(setup.Boons).Yes(setup.Harbour).Byte((byte)setup.Hour).Yes(setup.Giants).Yes(setup.Wild).Yes(setup.Survival).Yes(setup.Isle).Yes(setup.Shared).Num(setup.Leader).Num(setup.Players.Length);
+            .Byte((byte)setup.Weather).Yes(setup.Boons).Yes(setup.Harbour).Byte((byte)setup.Hour).Yes(setup.Giants).Yes(setup.Wild).Yes(setup.Survival).Yes(setup.Isle).Yes(setup.Shared).Num(setup.Leader).Num(setup.SeaFrom).Num(setup.Players.Length);
         foreach (PlayerSetup player in setup.Players) to.Byte(player.Side).Num(player.Computer is { } level ? (int)level : -1).Text(player.Country ?? "").Num(player.Start ?? -1).Num(player.Colour ?? -1);
         return to.PutWar(setup);
     }
@@ -252,7 +252,7 @@ public static partial class Post
         bool boons = from.Yes(), harbour = from.Yes();
         var hour = from.One<DayChoice>();
         bool giants = from.Yes(), wild = from.Yes(), survival = from.Yes(), isle = from.Yes(), shared = from.Yes();
-        int leader = from.Num(-1, World.MostPlayers - 1);
+        int leader = from.Num(-1, World.MostPlayers - 1), begins = from.Num(0, Tide.Cycle / Tide.TicksPerSecond - 1);
         if (survival && (harbour || mode != MatchMode.Bases) || shared && !survival || isle && (survival || harbour || mode != MatchMode.Bases || title != NewCoast.SkerryBay.Title)) throw new BadParcelException("Such a match does not exist");
         int room = starts == 2 ? 4 : starts;
         var all = new PlayerSetup[from.Num(players ? 2 : 0, players ? room : 0)];
@@ -270,7 +270,7 @@ public static partial class Post
         if (leader < -1 || leader >= all.Length || leader >= 0 && (mode != MatchMode.Bases || survival || isle)) throw new BadParcelException("Nobody can lead there");
         if (players && (survival || isle) && (all[^1] is not { Side: 1, Computer: not null } || all.SkipLast(1).Any(p => p.Side != 0))) throw new BadParcelException("The waves are the last player");
         int war = ReadWar(ref from, all);
-        return new MatchSetup(seed, all, points, money, known, title, mode, Weapons: weapons, UnlimitedMoney: unlimited, Sea: sea, Landmarks: landmarks, Weather: weather, Boons: boons, Harbour: harbour, Hour: hour, Giants: giants, Wild: wild, Isle: isle, Survival: survival, Shared: shared, War: war, Leader: leader);
+        return new MatchSetup(seed, all, points, money, known, title, mode, Weapons: weapons, UnlimitedMoney: unlimited, Sea: sea, Landmarks: landmarks, Weather: weather, Boons: boons, Harbour: harbour, Hour: hour, Giants: giants, Wild: wild, Isle: isle, Survival: survival, Shared: shared, War: war, Leader: leader, SeaFrom: begins);
     }
 
     private static MissionPlan StoryOf(string id) => MissionPlan.Two.FirstOrDefault(m => m.Id == id) ?? throw new BadParcelException("There is no such mission for two");

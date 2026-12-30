@@ -63,6 +63,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [The walking island](docs/walking-island.md) | An island that stands up and walks to your shore: its acts, its parts, how it is made, and what was measured |
 | [Powers of the commander](docs/powers.md) | Points from battle, two choices in a match, what each power does, how it is measured |
 | [A plan together](docs/war-plan.md) | Arrows, rings and crosses that friends draw on the ground, and what allied computers do about them |
+| [From minute five to minute fifteen](docs/middle-game.md) | The middle of a match: when the sea opens the way, and how a match that is decided ends |
 | [Teams on the screen](docs/teams.md) | The choice of up to eight players, the colours and signs of the teams, and what happens when one falls |
 | [How the screens are judged](docs/ui-review.md) | What good menus and a good battle screen are, and how they scored |
 | `data/` | The reference's tables as CSV files, for people. `data/game/` holds the numbers the game loads |

@@ -101,7 +101,7 @@ internal static class Beginner
         if (seed / 16 % 2 == 1) (a, b) = (b, a);
         var players = new PlayerSetup[2];
         (players[own], players[foe]) = (new(own, null, Country: a), new(foe, level, Country: b));
-        var setup = new MatchSetup((ulong)seed, players, Map: coast, Mode: MatchMode.Bases) with { Sea = sea, UnlimitedMoney = rich, Boons = true, Giants = true, Landmarks = true, Weather = WeatherChoice.Sometimes };
+        var setup = new MatchSetup((ulong)seed, players, Map: coast, Mode: MatchMode.Bases) with { Sea = sea, SeaFrom = Middle.Begins, UnlimitedMoney = rich, Boons = true, Giants = true, Landmarks = true, Weather = WeatherChoice.Sometimes };
         var match = new Match(setup);
         // before: the rules of 0.25. before=march or before=money: only that one as it was. of=me or of=him: only for the person or only for the computers.
         string old = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("before")) ?? "", of = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("of="))?[3..] ?? "all";
