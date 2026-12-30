@@ -136,8 +136,8 @@ public sealed partial class StoryStrip : HSlider
             Color colour = turned || turn.Kind == TurnKind.End ? Menu.Gold : turn.Side >= 0 ? Sides.Colour(turn.Side) : Menu.Ink;
             if (turned) DrawRect(new Rect2(x - 1, place.Y, 2, box.End.Y - place.Y), new Color(Menu.Gold, 0.8f));
             DrawCircle(place, size + 3, new Color(0, 0, 0, 0.6f), true, -1, true);
-            DrawCircle(place, size, turned ? Menu.Gold : Menu.Dark, true, -1, true);
-            DrawArc(place, size, 0, Mathf.Tau, 40, turned ? Colors.White : hot ? Menu.Ink : colour, 2.4f, true);
+            DrawCircle(place, size, turned ? Menu.Gold : hot ? Menu.Dark.Lerp(Menu.Ink, 0.25f) : Menu.Dark, true, -1, true);
+            DrawArc(place, size, 0, Mathf.Tau, 40, turned ? Colors.White : colour, 2.4f, true);
             Look.Icon(this, StoryLine.SignOf(turn.Kind), place, size * 1.25f, turned ? Menu.Dark : Menu.Ink);
             Look.Plain(this, new Vector2(Math.Clamp(x, 26, Size.X - 26), Size.Y - 5), Look.Minutes(turn.Tick), 18, turned ? Menu.Gold : new Color("d3e2ea"), HorizontalAlignment.Center, Look.Strong);
         }

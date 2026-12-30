@@ -61,6 +61,15 @@ public partial class SelfTest
         Video.Set(Setting.InterfaceSize, 2);
         main.ShowStart();
         await Frames(4);
+        // The short way: the first list has it, and the same list leads out of it.
+        await Hit("TeamForm");
+        await Hit("Usual1");
+        await Frames(4);
+        bool left = !MatchChoice.Survival;
+        await Hit("TeamForm");
+        await Hit("TeamSurvival");
+        await Frames(4);
+        Check("the first list of the set-up leads into survival and out of it", left && MatchChoice.Survival && Find<Button>(main).Any(b => b.Name == "Friend" && b.IsVisibleInTree()));
         await Hit("Friend");
         await Hit("FriendMedium");
         await Frames(3);

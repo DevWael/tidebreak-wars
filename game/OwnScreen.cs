@@ -351,7 +351,7 @@ internal sealed partial class OwnTile(Action<CanvasItem, Rect2, bool> paint) : S
         bool hot = IsHovered();
         var box = new Rect2(Vector2.Zero, Size);
         // As the other tiles, but without the tick: it would lie on the small pictures.
-        Look.Part(this, box, Chosen ? new Color(Kit.Chosen, 0.30f) : new Color(0.55f, 0.78f, 0.90f, hot ? 0.20f : 0.08f), Chosen ? Kit.Chosen : new Color(0.55f, 0.75f, 0.84f, hot ? 0.8f : 0.24f), Chosen ? 3 : 1);
+        Look.Part(this, box, Chosen ? new Color(Kit.Chosen, 0.30f) : new Color(0.55f, 0.78f, 0.90f, hot ? 0.26f : 0.08f), Chosen ? Kit.Chosen : new Color(0.55f, 0.75f, 0.84f, 0.24f), Chosen ? 3 : 1);
         paint(this, box, Chosen);
     }
 
