@@ -1,0 +1,12 @@
+v_north-korea_select0 | Emredin | [identical barks, first Emredin highest] Emredin! Dinliyorum! | -
+v_north-korea_select1 | Hiç | [lips hardly open, rigid pride, tight on Hiç] Hiç kıpırdamadım. | -
+v_north-korea_select2 | gizli | [close hiss, sharp on gizli] Çok gizli. Konuşun. | -
+v_north-korea_select3 | yok | [small, human, hopeful] Bir şey soracaktım... [slapped shut, short and loud] yok! [back in the drill, too loud] Önemli değil! | -
+v_north-korea_move0 | Doğru | [stiff, inspecting, clipped, one height] Sol ayak. [approval stamped hard, clean end] Doğru. | -
+v_north-korea_move1 | Dik | [square and loud, Dik whip-sharp] Dik açıyla! | -
+v_north-korea_move2 | Kedi | [secret pride, flat and close] Kimse görmedi. [guilty and tiny, slips on Kedi] Kedi hariç. | -
+v_north-korea_attack0 | Başla | [two hammer beats, voice tight] Hazır! Dikkat! [heart breaks loose, high and wide open] Başla! | Yerlerinize! Başla!
+v_north-korea_attack1 | Bitti | [full sprint, breath stolen, first Bitti highest] Bitti! Bitti bile! | Oldu! Hepsi oldu!
+v_north-korea_attack2 | başarı | [announces to the last row, ringing on başarı] Büyük başarı! [slight tremble, straightened at once] Üç nüsha! | Görev tamam! Üç nüsha!
+v_north-korea_retreat0 | izlerini | [short broom strokes, breath on izlerini] Ayak izlerini süpürün. | Arkamızı toplayın.
+v_north-korea_retreat1 | Kedi | [report to her collar, even] Ayrıldık. [solemn witness, low weight on Kedi] Kedi şahidimiz. | Gittik. Kedi şahidimiz.

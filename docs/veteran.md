@@ -8,22 +8,77 @@ Number 2 of the list below, with number 14. The same armies on both sides, one w
 
 | Units a side | Fights | Both go | The front stands | The front attacks |
 | --- | --- | --- | --- | --- |
-| 14 | 720 | 115 : 96 | 109 : 116 | 121 : 109 |
-| 30 | 360 | 57 : 47 | 51 : 65 | 54 : 55 |
-| 20, over a bridge | 240 | 30 : 44 | 58 : 19 | 24 : 47 |
-| 20, through a narrow place | 240 | 41 : 34 | 41 : 33 | 47 : 28 |
-| 100 | 96 | 19 : 6 | 17 : 12 | 16 : 15 |
-| **All** | **1656** | **262 : 227** | **276 : 245** | **262 : 254** |
+| 14 | 720 | 120 : 90 | 109 : 116 | 127 : 92 |
+| 30 | 360 | 71 : 37 | 53 : 59 | 62 : 49 |
+| 20, over a bridge | 240 | 34 : 37 | 54 : 19 | 20 : 53 |
+| 20, through a narrow place | 240 | 40 : 34 | 42 : 34 | 43 : 32 |
+| 100 | 96 | 20 : 9 | 18 : 12 | 17 : 12 |
+| **All** | **1656** | **285 : 207** | **276 : 240** | **269 : 238** |
 
-- **In all** the front wins 800 and the single file 726. When both go, it keeps 2 to 9 points more of its army. That is a small gain and no new strength. At a bridge whoever stands wins; over three times 80 fights in which both go there, it was 115 : 110.
-- **On the way**, 60 units: nine of ten are there after 156 s and not 172 s, over a bridge after 196 s and not 217 s (the first version; the second was measured without a bridge, with the same time). Nobody drowned, and fewer are stuck (3.2% and not 4.0% of the time).
-- **A tick** with eight Admirals: 2.5 ms on average with and without it, 3.4 and 3.9 ms in the worst half minute. They are not the same match, so this only says that it is not slower.
-- **Whole matches**, Hard against Hard: 10 : 11, 3 open.
-- **Not measured:** ships, and matches of more than two sides.
+![An army of 55 on its way, before](../design/shots/veteran-single-file.jpg) ![16 tanks and their escort now](../design/shots/veteran-front.jpg)
 
-**Missions.** The first version, with fronts of three, lost the mission tests of small squads. From five units on it is even: 272 missions on Hard and Admiral, each with other dice, are won 178 times with the front and 181 times without. But the same pilot wins only two of three, with or without it, and the tests played one match each. So on Hard and Admiral a mission now counts as winnable when one of four dice wins it (one of six for two people), and two missions of Station Eleven may end after 11 minutes and not 12.
+- **In all** 830 : 685. At a bridge whoever stands wins, with and without a front.
+- **How the lanes are dealt.** The first version went by the place at the goal alone. There every kind has a corner for itself, so 16 tanks still went two abreast: seen in the game, not in the numbers. The second gave every kind the whole breadth and won more fights, but small squads wove through one another and lost missions (21 of 72 and not 40). Now only a kind with five and more takes the whole breadth.
+- **On the way**, 60 units: nine of ten are there after 177 s and not 189 s, over a bridge after 206 s and not 211 s. Nobody drowned.
+- **Through the ebb**, 50 and 80 tanks on five coasts: all come over, nobody drowns, 82 to 95% of them with somebody beside them on the flats. That was measured with the second version; the rules tests check it for this one.
+- **A tick** with eight Admirals, eight matches of nine minutes: 2.35 ms with the front and 2.21 ms without. In six of them it is the same. In two a computer raises walls beside armies on their way: everybody near looks for a new way, and starts again with each further wall. That happens without a front too.
+- **Powers** of computers, 60 matches on Hard each: 3.45 uses a match with and without the front.
+- **Not measured:** ships, and what a front does in matches of more than two sides.
 
-**Seen on the way, not repaired:** in "Hush!" on Admiral 15 soldiers shoot at a gold truck for 50 minutes, because it is mended as fast as they hurt it.
+**Missions.** The same pilot, 12 matches each with other dice, with the front. So many are won:
+
+| Mission | | Hard | Admiral |
+| --- | --- | --- | --- |
+| The Mount | nine1 | 12 | 9 |
+| The Toll | nine2 | 12 | 12 |
+| Cold Post | nine3 | 8 | 7 |
+| Nine Arms | nine4 | 10 | 9 |
+| Relieved | nine5 | 12 | 12 |
+| The Parcel | ten1 | 9 | 10 |
+| Half a Handbook | ten2 | 9 | 12 |
+| Trial Day | ten3 | 12 | 12 |
+| Hide and Seek | ten4 | 8 | 5 |
+| First Shift | ten5 | 12 | 12 |
+| The Wrong Light | xi1 | 12 | 9 |
+| The Stove | xi2 | 12 | 12 |
+| This Way, Please | xi3 | 12 | 12 |
+| Return to Sender | xi4 | 12 | 9 |
+| The Last One Home | xi5 | 12 | 11 |
+| This Seat Is Taken | xii1 | 10 | 10 |
+| Hush! | xii2 | 12 | 3 |
+| Tea Break | xii3 | 12 | 12 |
+| Sit! | xii4 | 12 | 12 |
+| After You | xii5 | 11 | 10 |
+| The Mount (two) | nine1two | 11 | 8 |
+| Cold Post (two) | nine3two | 11 | 5 |
+| Nine Arms (two) | nine4two | 8 | 6 |
+| Relieved (two) | nine5two | 12 | 11 |
+| The Parcel (two) | ten1two | 11 | 7 |
+| Trial Day (two) | ten3two | 12 | 12 |
+| Hide and Seek (two) | ten4two | 12 | 12 |
+| First Shift (two) | ten5two | 12 | 11 |
+| The Wrong Light (two) | xi1two | 12 | 9 |
+| The Stove (two) | xi2two | 11 | 11 |
+| This Way, Please (two) | xi3two | 11 | 12 |
+| Return to Sender (two) | xi4two | 12 | 8 |
+| The Last One Home (two) | xi5two | 11 | 9 |
+
+With 72 dice each, front against single file: Hush! on Admiral 51 : 50, Cold Post on Admiral 43 : 37, Nine Arms for two on Hard 21 : 23. So one is under one in three: Nine Arms for two on Hard, and it was before. It was always lost at the clock, with the gates still closed. On Hard three soldiers and not four now guard the big guns, and it is won 85 times of 144. One match says little: on Hard and Admiral the tests take a mission as winnable when one of four dice wins it (one of six for two people). It may last 38 minutes and not 32: The Toll on Easy and Relieved on Admiral take up to 36, in single file as well.
+
+**Seen on the way, not repaired:** in "Hush!" on Admiral 15 soldiers shot at a gold truck for 50 minutes, because it was mended as fast as they hurt it.
+
+## Round two, on version 0.23.1
+
+Hard alone on Sunken Harbour (opening), two against two on Hard with unlimited money (base lost at 4:00), alone with 62 units and planes on Storm Coast.
+
+| | What happened | |
+| --- | --- | --- |
+| new | A building hangs on the mouse. Q, A and a click: the building takes the click, and the army stands still while the base falls. | repaired: an order key puts the building away, it stays READY |
+| 7 | The finished extractor has no vent yet and holds up foundry and smelter for 70 s. | repaired: it holds up nobody while there is no vent for it |
+| 13 | The ring around what I asked for is gone after 6 s, and the ally comes a minute later. | repaired: on the small map it stays until he is on his way |
+| 12, 16, 17, 20 | not found any more | |
+| 15 | as in Red Alert 3, left | |
+| planes | nothing to complain about: one box, A, a click on the small map | |
 
 ## Round one
 
@@ -65,9 +120,8 @@ Sure: seen in the game, and the first three also in the rules. "Once" means seen
 | 19 | 1, 3:30; 3, 2:26 | A smelter beside the gold: "Ground is not flat", "Gold lies here", "Too near to the vent". | 30 to 60 s |
 | 20 | 4, 5:43 | New units stop right at the door of the factory and stand there in a heap. | untidy, slow to leave |
 
-**Repaired here:** 1 (trucks unload at another side; at 9 of 235 places on two coasts none ever did), 2, 3 (B sends them home, from the flats first to safety), 4, 5 (when chance gives the colours), 11. **By others:** 6 and 19 (player), 18 (one-game). **Open:** the rest.
+**Repaired here:** 1 (trucks unload at another side; at 9 of 235 places on two coasts none ever did), 2, 3 (B sends them home, from the flats first to safety), 4, 5 (when chance gives the colours), 11. 7, 13. **By others:** 6, 17 and 19 (player), 18 (one-game). **Gone:** 12, 16, 20. **Left as it is:** 15. **Open:** 8, though trucks no longer get stuck there; 14, where thread player lets those wait who cross the sea first.
 
-![An army of 55 on its way, before](../design/shots/veteran-single-file.jpg)
 
 ### What happened, minute by minute
 

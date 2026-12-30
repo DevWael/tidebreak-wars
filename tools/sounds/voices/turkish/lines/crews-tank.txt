@@ -1,0 +1,21 @@
+v_tank_select0 | Gözümü | [hoarse burst, climbs guiltily from Gözümü] Gözümü dinlendiriyordum! | -
+v_tank_select1 | çay | [chest voice, almost purring] Motor ısındı, [drops low, long and wounded on çay] çay soğudu. | -
+v_tank_select2 | yokuz | [calls upwards, short and annoyed] Kim o? [lower, firm as a bolt on yokuz] Evde yokuz! | -
+v_tank_select3 | belim | [long groan sliding down, belim pressed out] Of, belim tutuldu. | -
+v_tank_select4 | Ne | [breathes out, leans heavily on Ne] Ne var gene? | -
+v_tank_move0 | aslan | [soft and gravelly, coaxes up on aslan] Hadi aslan kızım. | -
+v_tank_move1 | Ayaklara | [barks, hits Ayaklara hardest] Ayaklara dikkat! | -
+v_tank_move2 | uçsun | [settles low, broad and dry, uçsun stretched] Acelesi olan uçsun. | -
+v_tank_move3 | Gidiyorum | [first Gidiyorum high and nagged] Gidiyorum ya, [second one mumbled lower] gidiyorum. | -
+v_tank_move4 | Evi | [grunts as if lifting, wide on Evi] Evi sırtladık, [rolls out after it, lower] gidiyoruz. | -
+v_tank_attack0 | Sıvayın | [one punch upwards, voice breaks through] Hah! [brighter still, drives into Sıvayın] Sıvayın kolları! | Hadi bakalım, iş başına!
+v_tank_attack1 | Çalın | [swings up, lands hard on Çalın] Çalın şu kapıyı! | Zile basın, zile!
+v_tank_attack2 | Ayıldım | [starts deep, breath rushing out] Oh be! [leaps up, wide awake] Ayıldım! | Günaydın millet!
+v_tank_attack3 | böyle | [chuckles, leans long and happy on böyle] Hah, işte böyle kızım! | Aferin benim kızıma!
+v_tank_attack4 | en güzel | [over the noise, grinning, highest on en güzel] Oh, günün en güzel saati! | Oh, hava da ne güzel!
+v_tank_ability0 | öğrenin | [unhurried, dark, weight on öğrenin] İzleyin, öğrenin. | Şimdi buraya bakın.
+v_tank_ability1 | Kökle | [roars, everything wide open on Kökle] Kökle kızım, kökle! | Hadi kızım, hadi!
+v_tank_ability2 | kılavuzda | [sly, half under his breath, taps kılavuzda] Bu, kılavuzda yazmaz. | Kitapta yok bu.
+v_tank_retreat0 | Geriymiş | [mocking, high and stretched at the end] Geriymiş! [grumbled low into his collar] Duydun mu? | Dönecekmişiz! Duydun mu?
+v_tank_retreat1 | hangisiydi | [short startled bark] Geri! [scolds, gallops up to hangisiydi] Geri vites hangisiydi? | Eve! Eve nasıl dönülüyordu?
+v_tank_retreat2 | yeni | [whines upwards to yeni, sags offended] Daha yeni park etmiştim! | Daha yeni oturmuştum!

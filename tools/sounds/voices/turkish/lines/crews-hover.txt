@@ -1,0 +1,21 @@
+v_hover_select0 | evet | [three quick hops, highest on last evet] Evet evet evet! | -
+v_hover_select1 | Nereye | [squeaks up in the middle] Nereye? [same again, breathless, a step higher] Nereye? | -
+v_hover_select2 | sıkıldım | [snaps the start, wails sıkıldım] Çabuk, sıkıldım! | -
+v_hover_select3 | Basayım | [tight, trembles up to Basayım] Basayım mı? [begging on one thin breath] N'olur! | -
+v_hover_select4 | İyiyim | [confesses fast, on one note] Üçüncü kahve. [bright, second iyiyim cracks into giggles] İyiyim, iyiyim! | -
+v_hover_move0 | Gittim | [thrown back, fading as she runs] Gittim bile! | -
+v_hover_move1 | kaçtım | [sings up to kaçtım, swallows the rest] Ben kaçtım, uykucular! | -
+v_hover_move2 | Hâlâ | [out of breath, bright and triumphant] Vardım ben! [drops down, innocent, long on Hâlâ] Hâlâ anlatıyor musunuz? | -
+v_hover_move3 | Nasıl | [puzzled, unknown word, climbing upwards] Durmak mı? [speeds up, honestly curious, high] Nasıl yani? | -
+v_hover_move4 | dona | [teasing sing-song, skips up to dona] Sona kalan dona kalır! | -
+v_hover_attack0 | sensin | [one high clap, sharp on sensin] Ebe sensin! [already turning away, giggled] Yakala! | Buldum! Sıra sende!
+v_hover_attack1 | Önce | [shrill, pushing to the front] Önce ben! [higher still, voice nearly tips over] Önce ben! | Beni öne alın, beni!
+v_hover_attack2 | Arkandayım | [low and sudden, right beside him] Arkandayım! [bubbles up, delighted] Geç kaldın! | Buradayım! Geç kaldın!
+v_hover_attack3 | tur | [swings like a merry-go-round, up on tur] Bir tur daha! [dizzy, wobbling higher] Bir daha! | Merhaba! Yine merhaba!
+v_hover_attack4 | benim | [greedy swoop upwards] Ay, [tumbles out, grabs benim] şu benim! | Ay, şunu istiyorum!
+v_hover_ability0 | Kırmızı | [bursts open, high and wide on Kırmızı] Kırmızı düğme! | En sevdiğim düğme!
+v_hover_ability1 | Midenize | [voice climbs the hill, whoops on Midenize] Midenize sahip çıkın! | Şapkanıza sahip çıkın!
+v_hover_ability2 | Yok | [mimics the worried passenger, thin] Çok mu hızlı? [bursts free, full voice on Yok] Yok artık! | Fazla mı hızlı? Yok canım!
+v_hover_retreat0 | yanlış | [one small dry hop] Pardon, [backs out fast, squeaks on yanlış] yanlış kapı! | Pardon, yanlış geldim!
+v_hover_retreat1 | ocak | [voice jumps an octave on ocak] Ay, ocak açık kaldı! | Ay, kapı açık kaldı!
+v_hover_retreat2 | Kahve | [tragic, Kahve cracks high] Kahve bitti! [brisk again, words falling over each other] Dönüyorum! | Kahvem kalmadı! Geliyorum!

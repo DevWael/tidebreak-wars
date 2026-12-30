@@ -166,6 +166,13 @@ public sealed partial class Match
     /// <summary>What a building works on beside its first job: defences, and a new command structure, which must not wait for ten squads.</summary>
     private bool IsBeside(int type, int maker) => IsDefence(type) || IsGuest(type, maker);
 
+    /// <summary>Whether an extractor can be put down anywhere. While it cannot, it holds up nobody.</summary>
+    private bool HasFreeVent(int player)
+    {
+        for (int v = 0; v < Owner.Length; v++) if (Owner[v] == World.SideOf(player) && !World.Map.IsBlocked(World.Map.Vents[v].Cell)) return true;
+        return false;
+    }
+
     /// <summary>Every building works on its first job, or on the first few (PlayerState.AtOnce), and the one that makes buildings also on its first defences. The price is taken bit by bit.</summary>
     private void Work(int p)
     {
@@ -175,7 +182,7 @@ public sealed partial class Match
         for (int n = 0; n < player.Queue.Count; n++)
         {
             Job job = player.Queue[n];
-            if (job.Ready && IsGuest(job.Type, job.Maker)) continue; // it only waits here for its place and is in nobody's way
+            if (job.Ready && (IsGuest(job.Type, job.Maker) || World.Types[job.Type].OnVent && !HasFreeVent(p))) continue; // it only waits here for its place and is in nobody's way
             (int, bool) line = (job.Maker, IsBeside(job.Type, job.Maker));
             int before = 0;
             foreach ((int, bool) other in _busy) if (other == line) before++;
