@@ -46,7 +46,7 @@ Hatem a-TÈM, Loretta, Gleb, Henning Brinkwerth BRINK-vert with the t spoken, St
 
 ## READ
 
-"geyser" jé-ZÈR; "QG" ku-JÉ; "dix secondes" di-se-GOND; "eus" is just u; "plus" without s when it means no more ("plus rien", "plus d'argent") and in "plus vite"; "tous" with s when it stands alone ("Rentrez tous"); "ouest" and "est" with st; "Raïs" ra-ISS.
+"geyser" jé-ZÈR; "QG" ku-JÉ; "dix secondes" di-se-GOND; "eus" is just u; "plus" with a silent s when it means no more ("plus rien", "plus de café", "plus un mot") and in "plus vite"; "tous" with a spoken s when it stands without a noun ("Rentrez tous", "tous portés"); "vis" (screw) with a spoken s; "ouest" and "est" with st; "Raïs" ra-ISS.
 
 ## HEARD
 

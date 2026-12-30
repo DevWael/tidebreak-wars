@@ -1,0 +1,21 @@
+v_hover_select0 | arrive | [clipped, both phones at once, hops up on arrive] Allô, oui, j'arrive ! | -
+v_hover_select1 | où | [squeaks up at the end] On va où ? [same again, breathless, où a step higher] On va où ? | -
+v_hover_select2 | ennuie | [snapped out, then wails up on ennuie] Vite, je m'ennuie ! | -
+v_hover_select3 | appuie | [tight little rise] J'appuie ? [begs, trembles up on appuie] Dites, j'appuie ? | -
+v_hover_select4 | va | [confesses fast, on one note] Trois cafés ? [bright, second va cracks into giggles] Ça va, ça va ! | -
+v_hover_move0 | partie | [thrown back, partie fading as she runs] Déjà partie ! | -
+v_hover_move1 | marmottes | [sings it on two notes, bounces off marmottes] Salut, les marmottes ! | -
+v_hover_move2 | encore | [out of breath, bright and triumphant] J'y suis ! [drops down, innocent, encore flicks up] Vous parlez encore ? | -
+v_hover_move3 | Quels freins | [puzzled, climbing] Les freins ? [higher, honestly curious on Quels freins] Quels freins ? | -
+v_hover_move4 | course | [teasing sing-song, skips up on course] Allez, on fait la course ! | -
+v_hover_attack0 | chat | [one high clap] Touché ! [already turning away, chat giggled] C'est vous, le chat ! | Coucou ! C'est vous, le chat !
+v_hover_attack1 | d'abord | [shrill, pushing to the front] Poussez-vous ! [higher still, nearly tips over on d'abord] Moi d'abord ! | Laissez-moi passer devant !
+v_hover_attack2 | tard | [sudden, dark, right at his ear] Derrière vous ! [bubbles up, delighted on tard] Trop tard ! | Par ici ! Trop tard !
+v_hover_attack3 | tourne | [swings like a merry-go-round, second tourne dizzy and high] Et ça tourne, et ça tourne ! | Coucou ! C'est encore moi !
+v_hover_attack4 | moi | [greedy swoop upwards] La grosse part, [tumbles out, grabs moi] c'est pour moi ! | La dernière part, c'est pour moi !
+v_hover_ability0 | rouge | [bursts open, high and wide on rouge] Le bouton rouge ! | Mon bouton préféré !
+v_hover_ability1 | Dommage | [sing-song question, climbing] Qui a mangé avant ? [jumps high, laughing, falls off on Dommage] Dommage ! | Tenez bien vos chapeaux !
+v_hover_ability2 | Connais pas | [mimics the worried passenger, thin] Trop vite ? [breaks free, full voice on Connais pas] Connais pas ! | Trop vite, moi ? Jamais !
+v_hover_retreat0 | porte | [tiny startled jump] Oups ! [falls over herself, closes softly on porte] Mauvaise porte ! | Oups ! Pas aujourd'hui !
+v_hover_retreat1 | bain | [voice jumps an octave on bain] J'ai laissé couler le bain ! | J'ai laissé la fenêtre ouverte ! | moment=In the middle of the race her face freezes. She sees her bathroom at home, the open tap, and the water coming down the stairs.
+v_hover_retreat2 | café | [tragic, cracks high on café] Y a plus de café ! [brisk again, words falling over each other] Je rentre ! | Ma tasse est vide ! Je rentre !

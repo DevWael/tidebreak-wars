@@ -1,0 +1,21 @@
+v_drone_select0 | vois | [flat, vois pulled out long] Oui, je vous vois. | -
+v_drone_select1 | vous | [quick glance, dropped on vous] Encore vous. [very small shrug upwards] Bon. | -
+v_drone_select2 | assise | [plain fact, assise half a tone up] Je pilote assise. | -
+v_drone_select3 | bâillais | [tail of a yawn, bâillais stretched] Je bâillais. [snaps shut, awake enough] Oui ? | -
+v_drone_select4 | non | [reads it off, tick-tock even] Batterie pleine. [half a beat, then non lower and shorter] Moi, non. | -
+v_drone_move0 | Youpi | [evenly, no slope at all] Encore une colline. [one tiny ruler-straight cheer on Youpi] Youpi. | -
+v_drone_move1 | gauche | [lip-close, gauche nudged half a tone up] Pouce gauche. | -
+v_drone_move2 | levée | [nearly proud, light, levée lifts] Je me suis même pas levée. | -
+v_drone_move3 | Encore un | [guide's microphone voice, politely rising] À votre gauche, un nuage. [same voice, Encore un flatter and longer] Encore un. | -
+v_drone_move4 | Toujours | [monotone, half asleep] Tout droit. [stretched thin, Toujours sinking through the floor] Toujours. | -
+v_drone_attack0 | Clic | [crisp as a switch on Clic, then sinking, bored] Clic. Voilà. | Hop. Voilà.
+v_drone_attack1 | plus | [slides nearer, voice narrowing on plus] Ne bougeons plus. [short, polite, already finished] Merci. | Restez là. Merci.
+v_drone_attack2 | Suivant | [bored but brisk, leans on Suivant, rest swallowed] Suivant, s'il vous plaît. | C'est à qui ?
+v_drone_attack3 | Très | [murmurs as she zooms closer] Derrière un buisson. [admiring, Très far too long] Très malin. | Derrière un arbre. Très malin.
+v_drone_attack4 | géniale | [sighs off the chair] Bon. [gathers speed, géniale unexpectedly bright] Je vais être géniale. | Bon. Je vais faire ça bien.
+v_drone_ability0 | joli | [caught off guard, short and bright] Oh. [joli high and warm] C'était joli, ça ! | Oh. C'était pas mal, ça !
+v_drone_ability1 | idée | [mild, idée lifted half a tone] C'était mon idée. | J'y avais pensé.
+v_drone_ability2 | ravie | [businesslike, on a string] Si on vous demande, [a stop, then ravie, the driest note she has] je suis ravie. | Si on vous demande, je suis contente.
+v_drone_retreat0 | va | [three fast taps, truly alarmed] Non non non... [flat again on va, as if nothing] ça va. | Oh là là là... ça va.
+v_drone_retreat1 | rentre | [unguarded, a shade warmer, softest on rentre] Allez, petit, on rentre. | Allez, petit, à la maison.
+v_drone_retreat2 | peur | [too fast, peur slightly higher] J'ai pas eu peur. [turns a page, flat again] Je précise. | J'étais pas inquiète. Je précise.
