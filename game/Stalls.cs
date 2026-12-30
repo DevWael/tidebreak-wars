@@ -40,7 +40,9 @@ public partial class Stalls : Node
     // ---- Each picture ----
 
     private long _began, _scripts, _drawn;          // when this picture began, when its scripts were ready, and when the engine had drawn it
-    private double _paused, _translated;
+    private double _paused, _translated, _translatedBeside;
+    private double _matchTranslated = double.NaN;    // ms of all threads, when the first minute of this match was over
+    private int _matchPieces;
     private int _small, _middle, _large;
     private ulong _shaders;
     private readonly double[] _spent = new double[Spent.Names.Length], _before = new double[Spent.Names.Length];
@@ -140,6 +142,8 @@ public partial class Stalls : Node
         if (took > _picture / 2 || Engine.GetProcessFrames() % 30 == 0) _shaders = Shaders;
         (_battle, _rests, _paused, _translated, _small, _middle, _large) = (battle, !goes, paused, translated, small, middle, large);
         (_fetched, _pushed) = (fetched, pushed);
+        _translatedBeside = TranslatedBeside(translated);
+        if (_played >= 1 && double.IsNaN(_matchTranslated)) (_matchTranslated, _matchPieces) = (_translatedBeside + translated, (int)System.Runtime.JitInfo.GetCompiledMethodCount());
         Spent.Sum(_before);
         if (_fresh && Ms(_wrote, now) > 5000) Write();
     }
@@ -183,7 +187,7 @@ public partial class Stalls : Node
         more.Append($" + drawing {N1(drawing)} + after it {N1(after)}"); // no text
         more.Append($" · longest tick beside it {Tick(Spent.Longest())} · save {N1(saving)} · {shaders} new shaders · clean-up {N1(clean)}"); // no text
         if (clean > 1 || large > _large) more.Append($" of {small - _small - (middle - _middle)} small, {middle - _middle - (large - _large)} middle, {large - _large} large"); // no text
-        if (translated - _translated > 3) more.Append($" · translated {N1(translated - _translated)} ms"); // no text
+        more.Append($" · translated {N1(translated - _translated)}, by other threads beside it {N1(TranslatedBeside(translated) - _translatedBeside)}"); // no text
         if (fetched > 0) more.Append($" · {fetched} pages came back from the disk"); // no text
         if (pushed > 20) more.Append($" · {pushed} times another program came first"); // no text
         if (_changed > 0 && changed < 5000) more.Append($" · graphics changed {N1(changed / 1000)} s before"); // no text
@@ -198,6 +202,9 @@ public partial class Stalls : Node
     }
 
     private static string Tick((double Took, string Of) tick) => N1(tick.Took) + (tick.Of == "" ? "" : $" ({tick.Of})");
+
+    // All threads together, without the one that draws.
+    private static double TranslatedBeside(double own) => System.Runtime.JitInfo.GetCompilationTime().TotalMilliseconds - own;
 
     private string Where()
     {
@@ -224,9 +231,10 @@ public partial class Stalls : Node
     // One line for each match of more than a minute: the clean-ups of C# in it, also where none of them was long enough to be noted.
     private void MatchIsOver()
     {
-        if (_played > 1) Add(string.Create(CultureInfo.InvariantCulture, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} · {Main.Version} · {Cleaned} in {_played:F1} min · {_pictures} pictures, over 16.7 ms {_over} ({_overBy} by a clean-up), over 33.4 ms {_far} ({_farBy}) · {_ticks} ticks, over 50 ms {_slowTicks}, longest {Tick(_slowest)} · {_saves} saves, longest {N1(_longestSave)} ms · {_cleaned.Told}")); // no text
+        if (_played > 1) Add(string.Create(CultureInfo.InvariantCulture, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} · {Main.Version} · {Cleaned} in {_played:F1} min · {_pictures} pictures, over 16.7 ms {_over} ({_overBy} by a clean-up), over 33.4 ms {_far} ({_farBy}) · {_ticks} ticks, over 50 ms {_slowTicks}, longest {Tick(_slowest)} · {_saves} saves, longest {N1(_longestSave)} ms · translated after the first minute {(int)System.Runtime.JitInfo.GetCompiledMethodCount() - _matchPieces} pieces in {N1(System.Runtime.JitInfo.GetCompilationTime().TotalMilliseconds - _matchTranslated)} ms · {CleanUps.Started} · {_cleaned.Told}")); // no text
         foreach (Stall stall in _near.OrderByDescending(s => s.Took)) if (_played > 1) Add(stall);
         _near.Clear();
+        _matchTranslated = double.NaN;
         (_ticks, _slowTicks, _saves, _slowest, _longestSave) = (0, 0, 0, default, 0);
         (_cleaned, _played, _pictures, _over, _overBy, _far, _farBy) = (new(), 0, 0, 0, 0, 0, 0);
     }
