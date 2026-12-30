@@ -186,5 +186,29 @@ public partial class SelfTest
         await Frames(12);
         Check("a press on the goal takes them and looks there", battle.Selected.Contains(ward) && battle.OnScreen(battle.Now.Place[ward]), $"{battle.Selected.Count}");
         Shoot("newplayer-ward-taken");
+        await CheckBane();
+    }
+
+    /// <summary>A lost match says what destroyed most of the army and what answers it. A computer gives his orders.</summary>
+    private async Task CheckBane()
+    {
+        SampleRecord.Use();
+        Battle battle = main.StartMatch(MatchSetup.Bases(4, red: BotLevel.Hard));
+        HideWorld(battle);
+        battle.Pilot = new Builder(battle.Match, Battle.Player, BotLevel.Easy, 5).Think;
+        battle.SkipTo(int.MaxValue);
+        ResultScreen? Page() => main.ScreenNow as ResultScreen;
+        await Until(() => Page() is { BaneShown.Killer: >= 0 }, 3000);
+        Catalogue types = battle.Match.World.Types;
+        (int killer, int answer) = Page()?.BaneShown ?? (-1, -1);
+        Check("a lost match says what destroyed most of the army and what answers it", battle.Match.Winner == 1 && killer >= 0 && answer >= 0 && types.GunFor(answer, killer) != null, killer < 0 ? $"winner {battle.Match.Winner}" : $"{types[killer].Id} {(answer < 0 ? "-" : types[answer].Id)}");
+        await Frames(90);
+        Check("and the page still fits", Fits() && Inside());
+        Shoot("newplayer-lost");
+        Video.Set(Setting.InterfaceSize, 4);
+        await Frames(10);
+        Check("also with the largest text", Fits() && Inside());
+        Shoot("newplayer-lost-large");
+        Video.Set(Setting.InterfaceSize, 2);
     }
 }
