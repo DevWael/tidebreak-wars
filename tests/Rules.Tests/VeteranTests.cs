@@ -54,6 +54,48 @@ public class VeteranTests
         Assert.True(map.Between(world.CellOf(other), away) < 30_000L * 30_000);
     }
 
+    /// <summary>Four tanks shoot at the main building, eight stand idle on its other side, 65 to 95 m from its walls. After five minutes: what it has left, in percent, how far from their posts the eight are, and how many of the four are still there.</summary>
+    private static (int Left, int Away, int Raiders)? Defended(string map, ulong seed, bool far)
+    {
+        var match = new Match(People(map, seed));
+        World world = match.World;
+        Map land = world.Map;
+        if (!far) world.Wits[0] &= ~Wit.HelpsFar;
+        int hall = Enumerable.Range(0, world.Count).First(i => world.Player[i] == 0 && world.TypeOf(i).Role == Role.Command), home = world.CellOf(hall);
+        int[] ground = [.. Enumerable.Range(0, land.Cells).Where(c => land.Has(c) && land.NeverCloses(Mover.Land, c) && land.CanPark(Mover.Land, c) && land.Region(Mover.Land, c) == land.Region(Mover.Land, land.Home(world.StartOf(0), Mover.Land)))];
+        long Walls(int c) => world.DistanceTo(hall, land.CentreX(c), land.CentreY(c));
+        int[] posts = [.. ground.Where(c => Walls(c) is > 70_000 and < 90_000)];
+        if (posts.Length == 0) return null;
+        int post = posts[(int)seed * 37 % posts.Length];
+        int[] behind = [.. ground.Where(c => Walls(c) is > 25_000 and < 40_000).OrderByDescending(c => land.Between(c, post))];
+        if (behind.Length < 60 || land.Between(behind[0], post) < 120_000L * 120_000) return null;
+        int[] own = [.. ground.Where(c => Walls(c) is > 65_000 and < 95_000).OrderBy(c => land.Between(c, post)).Where((_, n) => n % 9 == 0).Take(8).Select(c => world.Add(match.Own(0, Role.Tank), 0, c))];
+        int[] raiders = [.. behind.Where((_, n) => n % 12 == 0).Take(4).Select(c => world.Add(match.Own(1, Role.Tank), 1, c))];
+        int[] from = [.. own.Select(world.CellOf)];
+        match.Step();
+        match.Give(new Command(1, OrderKind.Attack, -1, world.IdOf(hall), [.. raiders.Select(world.IdOf)]));
+        for (int t = 0; t < 300 * Second && match.Winner < 0; t++) match.Step();
+        int left = world.Alive[hall] ? world.Health[hall] / world.TypeOf(hall).Health : 0;
+        return (left, own.Select((i, n) => (i, n)).Where(o => world.Alive[o.i]).Select(o => (int)(Numbers.Sqrt(land.Between(world.CellOf(o.i), from[o.n])) / 1000)).DefaultIfEmpty(0).Max(), raiders.Count(i => world.Alive[i]));
+    }
+
+    [Fact]
+    public void An_idle_army_at_one_side_of_the_base_helps_the_main_building()
+    {
+        int better = 0, worse = 0, looked = 0, back = 0;
+        var said = new List<string>();
+        foreach (string map in (string[])["Sunken Harbour", "Wadden Sea", "Salt Coast", "Storm Coast"])
+            for (ulong seed = 1; seed <= 4; seed++)
+            {
+                if (Defended(map, seed, true) is not { } now || Defended(map, seed, false) is not { } before) continue;
+                looked++;
+                if (now.Left > before.Left + 5) better++; else if (now.Left < before.Left - 5) worse++;
+                if (now.Away <= 30) back++; // the others wait for the sea, which has cut them off meanwhile
+                said.Add($"{map} {seed}: {now.Left}% and {before.Left}% left, {now.Away} and {before.Away} m from the post; raiders {now.Raiders} and {before.Raiders}");
+            }
+        Assert.True(looked >= 12 && better >= 4 && worse == 0 && back * 4 >= looked * 3, string.Join("\n", said));
+    }
+
     [Fact]
     public void Retreat_leaves_the_flats_first()
     {

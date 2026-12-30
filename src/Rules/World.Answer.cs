@@ -7,7 +7,7 @@ public sealed partial class World
 {
     private const int Sally = 15 * Tide.TicksPerSecond; // how long it may stay away after the last shot
     private const int Recent = 3 * Tide.TicksPerSecond; // a hit that somebody still has to answer
-    private const int NearHome = 60_000;                // mm: from the walls of a building to those who help it
+    private const int NearHome = 60_000, AroundHome = 100_000; // mm: from the walls of a building to those who help it
     private const int StepsAside = 45_000;              // mm: the most it goes to get out of a reach
 
     private readonly int[] _aside;                      // the tick in which it last stepped out of a reach, or 0
@@ -73,13 +73,13 @@ public sealed partial class World
     /// <summary>The nearest building that is shot at, and by whom. A unit that is shot at close by counts already in LookAround.</summary>
     private (int Friend, int Enemy) Calls(int i)
     {
-        int post = _guard[i] >= 0 ? _guard[i] : CellOf(i), px = Map.CentreX(post), py = Map.CentreY(post), best = -1;
+        int post = _guard[i] >= 0 ? _guard[i] : CellOf(i), px = Map.CentreX(post), py = Map.CentreY(post), best = -1, near = Has(i, Wit.HelpsFar) ? AroundHome : NearHome;
         long nearest = long.MaxValue;
         foreach (int friend in _alarms[Team[i]])
         {
             if (friend == i || !Alive[friend] || _attacker[friend] is not (>= 0 and var enemy) || !Shows(i, enemy) || Types.GunFor(Type[i], Body(enemy)) is not { } gun || TypeOf(i).Dives > 0 && KeepsHidden(i, gun)) continue;
             long far = DistanceTo(friend, px, py);
-            if (far <= NearHome && far < nearest) (nearest, best) = (far, friend);
+            if (far <= near && far < nearest) (nearest, best) = (far, friend);
         }
         return best < 0 ? (-1, -1) : (best, _attacker[best]);
     }
