@@ -228,6 +228,7 @@ public partial class Battle : Node3D
         if (!Paused) _time += delta;
         TakeUpWhatComes();
         if (_takesUp >= 0 && !BuildMenu.IsHeld(OpenTab)) { StartPlacing(_takesUp); _takesUp = -1; }
+        PassJoy(delta);
         FollowTogether();
         bool settles = !Paused && Frozen && _settles > 0;
         double played = settles ? delta : Together != null ? PlayedTogether(delta) : Paused || Frozen ? 0 : delta * Speed;

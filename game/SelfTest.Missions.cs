@@ -78,7 +78,7 @@ public partial class SelfTest
         Check("a click on the goal shows its mark", away && goals.Marked);
 
         battle.Pilot = new MissionPilot(battle.Match).Think;
-        battle.SkipTo(4 * 1200);
+        battle.SkipTo(3000);
         await Until(() => goals.Said.StartsWith("Hold"), 60);
         Check("the next goal says how long", goals.Said.StartsWith("Hold the Mount until high water: 1:2") || goals.Said.StartsWith("Hold the Mount until high water: 1:1"), goals.Said);
 
@@ -100,6 +100,8 @@ public partial class SelfTest
         await Until(() => goals.Said.StartsWith("Hold"), 60);
         Check("its goal is still on the screen", goals.Said.StartsWith("Hold the Mount until high water"), goals.Said);
         await Tap(Key.Escape);
+        await Frames(3);
+        Check("a mission is saved when it is left, and none of its keys is red", Find<PauseScreen>(main).Single().Ends == ("Saved by itself", false, false), $"{Find<PauseScreen>(main).Single().Ends}");
         await Press("Load");
         await Frames(3);
         Shoot("missions-saves");
@@ -111,7 +113,7 @@ public partial class SelfTest
         // ---- Won ----
 
         battle.Pilot = new MissionPilot(battle.Match).Think;
-        battle.SkipTo(9 * 1200);
+        battle.SkipTo(9000);
         await Until(() => goals.Said.StartsWith("Hold until the sea"), 60);
         await Frames(6);
         Shoot("missions-nine");

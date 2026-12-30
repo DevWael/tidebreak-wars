@@ -9,14 +9,14 @@ namespace TidebreakWars.Game;
 public sealed partial class CoastScreen
 {
     /// <summary>A step of the play: what it does when it begins, and how long it takes.</summary>
-    private readonly record struct Beat(double Long, Action Do);
+    private readonly record struct Beat(double Long, Action Do, bool Must = false);
 
     private Queue<Beat>? _news;
     private double _wait;
     private readonly List<(CoastView.Arrow Arrow, double Born, double Dies)> _arrows = [];
     private double _time;
 
-    private void Add(double takes, Action what) => _news!.Enqueue(new Beat(takes, what));
+    private void Add(double takes, Action what, bool must = false) => _news!.Enqueue(new Beat(takes, what, must));
 
     private void PlayNews()
     {
@@ -43,10 +43,11 @@ public sealed partial class CoastScreen
             switch (move.Kind)
             {
                 case MoveKind.Took:
-                    bool own = power == War.Player || move.Other == War.Player;
-                    Add(own ? 0.75 : 0.55, () => { _view.Look(region, 0, near: own ? 0.72f : 0.86f); Shoot(move.From, region, power, own ? 2.2 : 1.6); });
-                    Add(own ? 0.55 : 0.4, () => Hit(region, own ? 9 : 5));
-                    Add(power == War.Player ? 0.8 : own ? 1.7 : 0.95, () => { _view.Flip(region, power, _war.Posts[region].Army); Sound(power == War.Player ? "taken" : own ? "alert" : "capture0", power == War.Player ? 0 : -5); if (power == War.Player) { _view.Celebrate(region, Sides.Colour(power), 5); Sound("impact_firework-rockets1", -7); } }); // no text
+                    bool own = power == War.Player || move.Other == War.Player, loss = move.Other == War.Player; // what he loses he sees, whatever he presses
+                    Add(own ? 0.75 : 0.55, () => { _view.Look(region, 0, near: own ? 0.72f : 0.86f); Shoot(move.From, region, power, own ? 2.2 : 1.6); }, loss);
+                    Add(own ? 0.55 : 0.4, () => Hit(region, own ? 9 : 5), loss);
+                    if (loss) Add(0.6, () => Hit(region, 7), true); // it burns before the flag changes
+                    Add(power == War.Player ? 0.8 : own ? 1.7 : 0.95, () => { _view.Flip(region, power, _war.Posts[region].Army); Sound(power == War.Player ? "taken" : own ? "alert" : "capture0", power == War.Player ? 0 : -5); if (power == War.Player) { _view.Celebrate(region, Sides.Colour(power), 5); Sound("impact_firework-rockets1", -7); } }, loss); // no text
                     // His flag is going up there now, and a ship before the coast greets it.
                     if (power == War.Player) Add(1.0, () => Sound($"horn{region % 3}", -9)); // no text
                     break;
@@ -90,12 +91,15 @@ public sealed partial class CoastScreen
         _herald?.QueueFree();
         _herald = null;
         if (_ending) { while (_news.TryDequeue(out Beat beat)) beat.Do(); EndNews(); return; }
+        Beat[] must = [.. _news.Where(b => b.Must)];
+        int[] lost = must.Length == 0 ? [] : [.. _war.News.Where(m => m.Kind == MoveKind.Took && m.Other == War.Player).Select(m => m.Region)];
         _news.Clear();
-        foreach (Region region in Coast.Regions) if (_view.OwnerOf(region.Number) != _war.Posts[region.Number].Owner) _view.Flip(region.Number, _war.Posts[region.Number].Owner, _war.Posts[region.Number].Army, false);
+        foreach (Beat beat in must) _news.Enqueue(beat);
+        foreach (Region region in Coast.Regions) if (!lost.Contains(region.Number) && _view.OwnerOf(region.Number) != _war.Posts[region.Number].Owner) _view.Flip(region.Number, _war.Posts[region.Number].Owner, _war.Posts[region.Number].Army, false);
         _view.Dark = CoastView.DarkOf(_war.Hour);
         _view.FollowStorms();
         ShowRound(_war.Over ? _war.Round - 1 : _war.Round);
-        EndNews();
+        if (must.Length == 0) EndNews();
     }
 
     private void EndNews()

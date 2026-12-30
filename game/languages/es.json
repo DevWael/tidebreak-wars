@@ -2664,7 +2664,6 @@
   "Auto-use abilities, on or off": "Habilidades automáticas",
   "For the selected units of one type": "Para las unidades seleccionadas de un tipo",
   "Retreat": "Retirada",
-  "They go where they are safe from the sea": "Van adonde el mar no las alcance",
   "Wait for the sea": "Esperar al mar",
   "Tanks wait for low water, ships for high water": "Los tanques esperan la marea baja, los barcos la alta",
   "Plan orders, start them together": "Planear y empezar juntas",
@@ -2967,7 +2966,8 @@
   "Line: go. Ring: hold. Cross: not here": "Línea: ir. Círculo: resistir. Cruz: aquí no",
   "Draw your plan on the map. In the match, hold:": "Dibuja tu plan en el mapa. En la partida, mantén pulsado:",
   "HDR": "HDR",
-  "Not on this screen": "No en esta pantalla"
+  "Not on this screen": "No en esta pantalla",
+  "They go home. Where the sea comes, to safety first": "Vuelven a la base. Si llega el mar, primero a salvo"
  },
  "help": {
   "How to play": "Cómo jugar",
@@ -4927,6 +4927,16 @@
   "The sea is back, and the door is still shut.": "Volvió el mar y la puerta sigue cerrada.",
   "Station Twelve": "Estación Doce",
   "Rayes Awadein": "Patrón Awadein",
-  "Teta Karima": "Abuela Karima"
+  "Teta Karima": "Abuela Karima",
+  "Attacked meanwhile": "Atacada mientras tanto",
+  "If you lose": "Si pierdes",
+  "If we lose": "Si perdemos",
+  "Holds#region": "Resiste",
+  "Lost#region": "Perdida",
+  "Won#region": "Conquistada",
+  "WAVE {0} BEATEN": "OLEADA {0} SUPERADA",
+  "GREAT WAVE {0} BEATEN": "GRAN OLEADA {0} SUPERADA",
+  "Your best on {0} here is {1}": "Tu récord aquí en {0}: {1}",
+  "Next: {0}": "Siguiente: {0}"
  }
 }

@@ -43,7 +43,10 @@ public sealed partial class RivalsScreen : Control
         IReadOnlyList<Rivalry> all = Rivalry.All(Records.Book.Matches);
 
         // The small choices stand at the edge: how good they are, and who the player is.
-        Menu.Tabs(body, MatchChoice.LevelNames, (int)MatchChoice.RivalLevel, n => MatchChoice.SetRivalLevel((BotLevel)n), 132);
+        // Beside them what it is about: the cup of this level.
+        var cup = new RivalCup(MatchChoice.RivalLevel) { Name = "Cup", SizeFlagsVertical = SizeFlags.ShrinkCenter }; // no text
+        Menu.Head(body).AddChild(cup);
+        Menu.Tabs(body, MatchChoice.LevelNames, (int)MatchChoice.RivalLevel, n => { MatchChoice.SetRivalLevel((BotLevel)n); Callable.From(Build).CallDeferred(); }, 132);
 
         // Whoever lost last speaks first, before anybody is asked.
         Rivalry? angry = MostAngry(all);
