@@ -14,9 +14,9 @@ What was asked: [next/sea-power.md](next/sea-power.md). A player who was told to
 
 Played by hand on Wadden Sea against Easy: five ships at the end of high water. The line lies around the whole base.
 
-![Ships fire over the shore at high water](../design/shots/sea-power-landing.jpg)
+![At high water a fleet fires over the sea wall into a base](../design/shots/sea-power-landing.jpg)
 
-From a real match between two computers on Hard (Wadden Sea, slow sea, match 8, 24:26): ships and a Sky Carrier in front of the base at high water, and drones over it.
+From a real match between two computers on Hard (Wadden Sea, slow sea, seed 33, 27:50): eleven shells and missiles of France are in the air, some from further away than the same guns reach without the high water. Nobody is ashore in it.
 
 ## What we found
 
@@ -98,6 +98,7 @@ What that says:
 
 - Of the other two matches by hand only parts were played: Medium until minute 5, Easy until minute 15. No match by hand was won with ships.
 - Not counted: very slow and low water after the change, the countries on the large coasts, teams, Medium and Admiral.
+- In the still picture the base does not burn yet. Shells of ships are thin lines, and what they hit shows little fire: whoever wants the moment louder should begin there.
 - That a player understands the lines without help has only been judged from pictures.
 
 ## For builders
@@ -106,4 +107,4 @@ What that says:
 - `game/Battle.SeaPower.cs` draws the lines, for 16 ships at most.
 - **Matches with ships are not the ones of before,** so old replays with ships end differently. The expected fingerprint of the crowd is the same: it has no high water with ships in reach.
 - **Measure:** `SpeedTest -- seapower 8 Hard maps="Storm Coast" seas=Slow [kinds] [lift=none|half|tide|fleet|all]`. `half`, `tide` and `fleet` take one of the rules away from one side of each match, `all` takes all of them, `none` from both.
-- **Find a landing for a picture:** `SpeedTest -- seapower 12 Hard moments maps="Wadden Sea" seas=Slow`, then `tools/look.sh` with the words it prints and `--teams=1v1`.
+- **Find a salvo for a picture:** `SpeedTest -- seapower 30 Hard moments maps="Wadden Sea" seas=Slow from=15`, then `tools/look.sh` with the words it prints and `--teams=1v1`. The countries belong to the seed: with others it is another match.
