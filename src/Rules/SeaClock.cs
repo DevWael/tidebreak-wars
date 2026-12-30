@@ -51,6 +51,15 @@ public sealed class SeaClock(SeaSpeed speed)
         if (HoldLeft(tick) > 0) _holds = [.. _holds[..^1], _holds[^1] with { For = tick - _holds[^1].From }];
     }
 
+    /// <summary>High or low water is shorter by so many ticks, from here on. The water stands as high as before, so nobody sees a jump. A second of it is always left.</summary>
+    internal void Skip(int tick, int length)
+    {
+        if (Still || Phase(tick) is TidePhase.Rising or TidePhase.Falling) return;
+        Release(tick);
+        length = Math.Min(length, TicksToNextPhase(tick) - Tide.TicksPerSecond);
+        if (length > 0) _holds = [.. _holds, (tick, -length, _holds.Length == 0 ? 0 : _holds[^1].Before + _holds[^1].For)]; // a hold the other way round
+    }
+
     /// <summary>Ticks until the sea goes on, or 0 when nobody holds it.</summary>
     public int HoldLeft(int tick) => _holds is [.., var last] && tick >= last.From ? Math.Max(0, last.From + last.For - tick) : 0;
 

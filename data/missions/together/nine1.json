@@ -2,7 +2,7 @@
   "minutes": 15,
   "sea": "Slow",
   "of": "nine1", "id": "nine1two", "friend": 1,
-  "lasts": [15, 15, 16, 17],
+  "lasts": [13, 13, 14, 15],
   "seaFrom": 0, "look": null,
   "parts": ["Soldiers and the Mount", "The road, then the ships"],
   "places": {
@@ -54,6 +54,8 @@
 
     {"id": "taken", "when": [{"vent": "square", "side": 0}], "do": [
       {"done": "take"}, {"goal": "hold", "for": 0}, {"say": "usa", "text": "You have it! Now keep it dry.", "mood": "delighted"}]},
+    {"id": "sooner", "when": [{"after": "taken", "seconds": 5}, {"tide": "Ebb"}], "do": [{"skip": [60, 90, 40, 1]}]},
+    {"id": "short", "when": [{"after": "fog", "seconds": 1}, {"tide": "Flood"}], "do": [{"skip": 60}]},
     {"id": "road-first", "when": [{"after": "start", "seconds": 50}], "do": [{"order": "counter", "to": "square"}]},
     {"id": "counter1", "when": [{"after": "taken", "seconds": 25}, {"not": "year"}], "do": [
       {"order": "hatem", "to": "square"}, {"say": "egypt", "text": "That is my chair you are sitting on.", "mood": "mock outrage"}]},

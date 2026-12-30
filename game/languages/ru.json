@@ -685,7 +685,13 @@
   "Soviet Union and allies": "СССР и союзники",
   "{0} stops missiles nearby": "{0}: сбивает ракеты рядом",
   "{0} sends {1} drones at once": "{0}: дронов за раз: {1}",
-  "{0} shoots {1} m far": "{0}: дальность {1} м"
+  "{0} shoots {1} m far": "{0}: дальность {1} м",
+  "Repairs go {0}% faster": "Ремонт быстрее на {0}%",
+  "Defences cost {0}% less": "Оборона дешевле на {0}%",
+  "Defences take {0}% less damage": "Оборона: урон по ней -{0}%",
+  "Light vehicles cost {0}% less": "Лёгкая техника дешевле на {0}%",
+  "Infantry costs {0}% less": "Пехота дешевле на {0}%",
+  "Drones cost {0}% less": "Дроны дешевле на {0}%"
  },
  "commanders": {
   "Loretta Tarbrook": "Лоретта Тарбрук",
@@ -2274,7 +2280,8 @@
   "Unused money": "Деньги без дела",
   "Unit of the match": "Юнит матча",
   "BUILT": "ГОТОВО",
-  "Enough money in {0}": "Денег хватит через {0}"
+  "Enough money in {0}": "Денег хватит через {0}",
+  "{0} m, {1} m at high water": "{0} м, в прилив {1} м"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "Вмёрзнет в лёд через {1}: {0}",
@@ -4051,7 +4058,11 @@
   "The sea did not come, and the guests have gone home.": "Море не пришло, и гости разошлись по домам.",
   "Bring the parcel into the fortress": "Доставьте посылку в крепость",
   "Hold it until the sea leaves": "Удержите её, пока вода не уйдёт",
-  "Hold on until the sea comes": "Продержитесь, пока не придёт вода",
+  "Hold the lever until water comes": "Оставайтесь у рычага, пока не придёт вода",
+  "Hold the lever until water falls": "Оставайтесь у рычага, пока вода не уйдёт",
+  "Stay here, the sea stops them": "Оставайтесь на Горе. Остальное сделает море",
+  "Destroy the guns, guard the lever": "Уничтожьте пушки. Кто-то остаётся у рычага",
+  "Destroy the guns": "Уничтожьте пушки",
   "Station Eleven": "Одиннадцатая станция",
   "The Wrong Light": "Не тот свет",
   "I know every lighthouse on this coast. That one is not on my map.": "Я знаю на этом берегу каждый маяк. Этого на моей карте нет.",
