@@ -17,6 +17,12 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
     /// <summary>The card as it is drawn now, for the self-test.</summary>
     public Rect2? Box { get; private set; }
 
+    private double _beside = -1; // since when the one speaks for whom the card stands beside its corner
+
+    // The ring of the goal or its arrow would be under the card.
+    private bool LiesOn(Rect2 box, Snapshot now) => now.Duty?.Place is { } place
+        && (Battle.SignAt(place) is { } ground && box.Grow(24).HasPoint(ground) || Battle.SignAt(place + Vector3.Up * 26) is { } above && box.Grow(12).HasPoint(above));
+
     protected override void Paint(Snapshot now)
     {
         Box = null;
@@ -27,8 +33,13 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         // The first keys to know stand there in the first match, and what the mouse does while an order waits for a place.
         if (Hud.Part<SelectionPanel>().Strip is { } strip && strip.Position.X < Side + WideCard + 8 && strip.End.Y > foot - high) foot = Math.Min(foot, strip.Position.Y - 8);
         var box = new Rect2(Side - (1 - Mathf.Clamp(age / 0.2f, 0, 1)) * 60, foot - high, WideCard, high);
-        // Never over the panels at the upper left.
-        if (Hud.LeftBottom > box.Position.Y - 6) box.Position += new Vector2(WideCard + 12, 0);
+        // Never over the panels at the upper left, and never over the place of the goal. Once it has made room it stays there until he is done.
+        if (_beside != speech.From && LiesOn(new Rect2(new Vector2(Side, box.Position.Y), box.Size), now)) _beside = speech.From;
+        if (Hud.LeftBottom > box.Position.Y - 6 || _beside == speech.From)
+        {
+            box.Position += new Vector2(WideCard + 12, 0);
+            if (Hud.Part<SelectionPanel>().Strip is { } keys && keys.Intersects(box)) box.Position = new Vector2(box.Position.X, keys.Position.Y - 8 - high);
+        }
         Show(this, box, speech, Sides.ColourOf(speech.Player), strength, Battle.Commanders.Speaks != "" && !Battle.Paused ? (float)Battle.Seconds : null, Sides.Many ? Sides.SideOf(speech.Player) : -1, age);
         Button(box, _ => Battle.DropSpeech());
         Box = box;
