@@ -46,7 +46,7 @@ public sealed partial class World
                 }
             }
             foreach (int i in idle) { StartAfresh(i, command.Cautious); NextWaypoint(i); }
-            if (command.Kind == OrderKind.AttackMove) Band(units);
+            if (command.Kind == OrderKind.AttackMove) Band(units, command.Cell);
             if (command.Kind is OrderKind.Move or OrderKind.AttackMove) Spread(units, command.Cell);
             return;
         }
@@ -88,7 +88,7 @@ public sealed partial class World
                 break;
             default:
                 foreach (IGrouping<int, int> group in units.GroupBy(i => Type[i])) Send([.. group], command.Kind, command.CellEnd < 0 && command.Kind == OrderKind.AttackMove ? PlaceOfRank(units, group.First(), command.Cell) : command.Cell, command.CellEnd);
-                if (command.Kind == OrderKind.AttackMove) Band(units);
+                if (command.Kind == OrderKind.AttackMove) Band(units, command.Cell);
                 if (command.Kind is OrderKind.Move or OrderKind.AttackMove) Spread(units, command.Cell);
                 if (command.CellEnd < 0) break;
                 int slowest = units.Min(DrySpeed);
@@ -679,6 +679,11 @@ public sealed partial class World
         }
         if (!found) Halt(i);
         else if (path.Count == 0) Arrive(i);
-        else Shorten(i);
+        else
+        {
+            if (Has(i, Wit.Shelters)) WaitInShelter(team, Type[i], TravelSpeed(i), start, Tick, path);
+            if (Has(i, Wit.LeavesFire)) LeaveFire(i, path);
+            Shorten(i);
+        }
     }
 }

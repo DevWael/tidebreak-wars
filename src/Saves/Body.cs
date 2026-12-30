@@ -45,6 +45,8 @@ internal sealed class ClassBody<T> : Body where T : class
 {
     private readonly FieldForm<T>[] _fields = FieldForm<T>.All();
     private readonly Part? _more = Part.Of.GetValueOrDefault(typeof(T));
+    // "I know that already" is not saved. A loaded match was a new one a moment ago, and that one has looked around before its first tick.
+    private readonly At<T, bool>[] _known = [.. Fields.Of(typeof(T)).Where(f => f.FieldType == typeof(bool) && LeftOut.Fields.ContainsKey((f.DeclaringType!, Fields.NameOf(f)))).Select(Fields.At<T, bool>)];
     public override bool OnlyFromOrigin { get; } = !Part.Of.ContainsKey(typeof(T)) && LeftOut.Fields.Keys.Any(k => k.Owner.IsAssignableFrom(typeof(T)));
 
     public override object New(Reading from) => RuntimeHelpers.GetUninitializedObject(typeof(T));
@@ -60,6 +62,7 @@ internal sealed class ClassBody<T> : Body where T : class
     {
         var owner = (T)thing;
         foreach (var field in _fields) field.Read(from, ref owner);
+        foreach (var known in _known) known(ref owner) = false;
         _more?.Read(from, thing);
     }
 

@@ -2,7 +2,7 @@ using System.Diagnostics;
 using TidebreakWars.Rules;
 
 /// <summary>
-/// How long a match takes to begin, on a land that is ready: begins [teams=1v1v1v1v1v1v1v1] [level=Hard] [map=Storm Coast] [times=5] [hold]. With hold the first one
+/// How long a match takes to begin, on a land that is ready: begins [teams=1v1v1v1v1v1v1v1] [level=Hard] [map=Storm Coast] [times=5] [seafrom=300] [hold]. With hold the first one
 /// stays alive, so what it has worked out on the land is there for the next.
 /// </summary>
 internal static class Begins
@@ -11,7 +11,7 @@ internal static class Begins
     {
         string? Said(string name) => words.FirstOrDefault(w => w.StartsWith(name + "="))?[(name.Length + 1)..];
         string map = Said("map") ?? "Storm Coast";
-        MatchSetup setup = MatchSetup.Teams(1, map, Said("teams") ?? "1v1v1v1v1v1v1v1", Enum.Parse<BotLevel>(Said("level") ?? "Hard"), true) with { Sea = SeaSpeed.Slow, Landmarks = true, Boons = true, Giants = true, Wild = true };
+        MatchSetup setup = MatchSetup.Teams(1, map, Said("teams") ?? "1v1v1v1v1v1v1v1", Enum.Parse<BotLevel>(Said("level") ?? "Hard"), true) with { Sea = SeaSpeed.Slow, SeaFrom = Middle.Begins, Landmarks = true, Boons = true, Giants = true, Wild = true };
         setup = setup.With([.. setup.Players.Select((_, n) => Country.All[n % Country.All.Count].Id)]);
         long from = Stopwatch.GetTimestamp();
         Map.GetReady(map, setup.Sea);

@@ -21,6 +21,7 @@ internal static class Clever
         BotLevel level = Enum.Parse<BotLevel>(Said("level") ?? "Admiral", true), other = Enum.Parse<BotLevel>(Said("against") ?? level.ToString(), true);
         string teams = Said("teams") ?? "1v1";
         var parallel = new ParallelOptions { MaxDegreeOfParallelism = threads };
+        if (args.Contains("shore")) return ShoreCheck.Run(map, int.Parse(Said("tanks") ?? "24"), matches, Said("gun") ?? "thunderhead", threads);
         return args.Contains("finish") ? Finish() : args.Contains("walls") ? Walls() : args.Contains("duel") ? Duel() : Watch();
 
         // The same matches as "armies MAP teams 1 LEVEL powers giants from=SEED": what the stronger one does while he does not finish.
@@ -84,6 +85,7 @@ internal static class Clever
             var all = new List<Loss>[matches];
             var tells = new string[matches];
             if (args.Contains("before")) Builder.ThinksOf = (_, _) => Thought.None;
+            if (Said("with") is { } thoughts) Builder.ThinksOf = (_, _) => (Thought)int.Parse(thoughts, CultureInfo.InvariantCulture);
             World.Harmed = (world, by, victim, _) => { if (_killers.TryGetValue(world, out string[]? who)) who[victim] = world.TypeOf(by).Id; };
             Parallel.For(0, matches, parallel, n => (all[n], tells[n]) = Look(new Match(Setup(from + n, false)), from + n, minutes, args.Contains("story")));
             World.Harmed = null;
@@ -113,6 +115,8 @@ internal static class Clever
                 int me = n % 2;
                 news.Add(setup, me);
                 var match = new Match(setup);
+                // "plain=24576": what the crews of the other side do not do by themselves, the numbers of Wit added up.
+                if (Said("plain") is { } plain) for (int p = 0; p < match.Players.Length; p++) if (setup.Players[p].Side != me) match.World.Wits[p] &= ~(Wit)int.Parse(plain, CultureInfo.InvariantCulture);
                 // What each side loses, in brine-fire: units that are gone, without those that are made to fly once.
                 World world = match.World;
                 var was = new int[world.X.Length];

@@ -52,6 +52,7 @@ public static partial class Ahead
             foreach (string loop in Sounds.LoopNames) yield return ("", () => Sounds.Load(loop), false);
             foreach (string style in UnitModels.Styles) yield return ("", () => SoldierMoves.Of(style), false);
             yield return ("", UpgradeModels.Prepare, true);
+            yield return ("", Companions.Prepare, true);
         }
     }
 }

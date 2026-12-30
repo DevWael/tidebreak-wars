@@ -685,7 +685,13 @@
   "Soviet Union and allies": "Sowjetunion und Verbündete",
   "{0} stops missiles nearby": "{0}: stoppt Raketen in der Nähe",
   "{0} sends {1} drones at once": "{0}: {1} Drohnen auf einmal",
-  "{0} shoots {1} m far": "{0}: {1} m Reichweite"
+  "{0} shoots {1} m far": "{0}: {1} m Reichweite",
+  "Repairs go {0}% faster": "Reparatur {0}% schneller",
+  "Defences cost {0}% less": "Abwehr {0}% billiger",
+  "Defences take {0}% less damage": "Abwehr nimmt {0}% weniger Schaden",
+  "Light vehicles cost {0}% less": "Leichte Fahrzeuge {0}% billiger",
+  "Infantry costs {0}% less": "Soldaten {0}% billiger",
+  "Drones cost {0}% less": "Drohnen {0}% billiger"
  },
  "commanders": {
   "Loretta Tarbrook": "Loretta Tarbrook",
@@ -2230,7 +2236,8 @@
   "Unused money": "Ungenutztes Geld",
   "Unit of the match": "Einheit der Partie",
   "BUILT": "STEHT",
-  "Enough money in {0}": "Genug Geld in {0}"
+  "Enough money in {0}": "Genug Geld in {0}",
+  "{0} m, {1} m at high water": "{0} m, bei Flut {1} m"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0}: friert ein in {1}",
@@ -3891,7 +3898,11 @@
   "The sea did not come, and the guests have gone home.": "Das Meer kam nicht, und die Gäste sind nach Hause gegangen.",
   "Bring the parcel into the fortress": "Bring das Paket in die Festung",
   "Hold it until the sea leaves": "Halte sie, bis das Meer geht",
-  "Hold on until the sea comes": "Halte durch, bis das Meer kommt",
+  "Hold the lever until water comes": "Bleib am Hebel, bis das Meer kommt",
+  "Hold the lever until water falls": "Bleib am Hebel, bis das Meer geht",
+  "Stay here, the sea stops them": "Bleib auf dem Klosterfels. Den Rest macht das Meer",
+  "Destroy the guns, guard the lever": "Zerstöre die Geschütze. Jemand bleibt am Hebel",
+  "Destroy the guns": "Zerstöre die Geschütze",
   "Station Eleven": "Station Elf",
   "The Wrong Light": "Das falsche Licht",
   "I know every lighthouse on this coast. That one is not on my map.": "Ich kenne jeden Leuchtturm an dieser Küste. Der da steht nicht auf meiner Karte.",

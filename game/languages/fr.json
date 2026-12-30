@@ -685,7 +685,13 @@
   "Soviet Union and allies": "Union soviétique et alliés",
   "{0} stops missiles nearby": "{0} : arrête les missiles proches",
   "{0} sends {1} drones at once": "{0} : {1} drones à la fois",
-  "{0} shoots {1} m far": "{0} : portée de {1} m"
+  "{0} shoots {1} m far": "{0} : portée de {1} m",
+  "Repairs go {0}% faster": "Réparations {0} % plus rapides",
+  "Defences cost {0}% less": "Défenses {0} % moins chères",
+  "Defences take {0}% less damage": "Défenses : {0} % de dégâts en moins",
+  "Light vehicles cost {0}% less": "Véhicules légers {0} % moins chers",
+  "Infantry costs {0}% less": "Soldats {0} % moins chers",
+  "Drones cost {0}% less": "Drones {0} % moins chers"
  },
  "commanders": {
   "Loretta Tarbrook": "Loretta Tarbrook",
@@ -2230,7 +2236,8 @@
   "Unused money": "Argent inutilisé",
   "Unit of the match": "L'unité de la partie",
   "BUILT": "CONSTRUIT",
-  "Enough money in {0}": "Assez d'argent dans {0}"
+  "Enough money in {0}": "Assez d'argent dans {0}",
+  "{0} m, {1} m at high water": "{0} m, {1} m à marée haute"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "Gel dans {1} : {0}",
@@ -3891,7 +3898,11 @@
   "The sea did not come, and the guests have gone home.": "La mer n'est pas venue, et les invités sont rentrés chez eux.",
   "Bring the parcel into the fortress": "Portez le colis à la forteresse",
   "Hold it until the sea leaves": "Tenez-la jusqu'à ce que la mer descende",
-  "Hold on until the sea comes": "Tenez jusqu'à la montée de la mer",
+  "Hold the lever until water comes": "Restez au levier jusqu'à la montée de la mer",
+  "Hold the lever until water falls": "Restez au levier jusqu'à ce que la mer descende",
+  "Stay here, the sea stops them": "Restez sur le Mont. La mer fait le reste",
+  "Destroy the guns, guard the lever": "Détruisez les canons. Quelqu'un reste au levier",
+  "Destroy the guns": "Détruisez les canons",
   "Station Eleven": "Station Onze",
   "The Wrong Light": "La mauvaise lumière",
   "I know every lighthouse on this coast. That one is not on my map.": "Je connais tous les phares de cette côte. Celui-là n'est pas sur ma carte.",

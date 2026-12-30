@@ -685,7 +685,13 @@
   "Soviet Union and allies": "Sovyetler Birliği ve müttefikleri",
   "{0} stops missiles nearby": "{0}: yakındaki füzeleri durdurur",
   "{0} sends {1} drones at once": "{0}: aynı anda {1} İHA",
-  "{0} shoots {1} m far": "{0}: menzil {1} m"
+  "{0} shoots {1} m far": "{0}: menzil {1} m",
+  "Repairs go {0}% faster": "Onarım %{0} hızlı",
+  "Defences cost {0}% less": "Savunma %{0} ucuz",
+  "Defences take {0}% less damage": "Savunma %{0} az hasar alır",
+  "Light vehicles cost {0}% less": "Hafif araçlar %{0} ucuz",
+  "Infantry costs {0}% less": "Askerler %{0} ucuz",
+  "Drones cost {0}% less": "İHA'lar %{0} ucuz"
  },
  "commanders": {
   "Loretta Tarbrook": "Loretta Tarbrook",
@@ -2230,7 +2236,8 @@
   "Unused money": "Harcanmamış para",
   "Unit of the match": "Maçın birliği",
   "BUILT": "HAZIR",
-  "Enough money in {0}": "Para {0} sonra yeter"
+  "Enough money in {0}": "Para {0} sonra yeter",
+  "{0} m, {1} m at high water": "{0} m, yüksek suda {1} m"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0} {1} sonra buzda kalacak",
@@ -3891,7 +3898,11 @@
   "The sea did not come, and the guests have gone home.": "Deniz gelmedi, misafirler evlerine gitti.",
   "Bring the parcel into the fortress": "Paketi hisara götürün",
   "Hold it until the sea leaves": "Deniz çekilene kadar tutun",
-  "Hold on until the sea comes": "Deniz gelene kadar dayanın",
+  "Hold the lever until water comes": "Deniz gelene kadar kolun başında kalın",
+  "Hold the lever until water falls": "Deniz çekilene kadar kolun başında kalın",
+  "Stay here, the sea stops them": "Kaya'da kalın. Gerisini deniz halleder",
+  "Destroy the guns, guard the lever": "Topları yok edin. Biri kolun başında kalsın",
+  "Destroy the guns": "Topları yok edin",
   "Station Eleven": "On Birinci İstasyon",
   "The Wrong Light": "Yanlış Işık",
   "I know every lighthouse on this coast. That one is not on my map.": "Bu kıyıdaki her feneri tanırım. O, haritamda yok.",
