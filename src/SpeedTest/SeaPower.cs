@@ -18,7 +18,7 @@ internal static class SeaPower
         public readonly Dictionary<string, (int Made, long Spent, long Harm)> Kinds = [];
     }
 
-    private sealed record Row(Match Match, Tally[] Of);
+    private sealed record Row(int Winner, int Unlifted, int Ticks, byte[] Side, Tally[] Of); // no match: hundreds of them would fill the memory
 
     public static int Show(string[] maps, SeaSpeed[] seas, int matches, BotLevel level, int minutes, ulong from, int threads, string teams, bool kinds, string? lift)
     {
@@ -44,12 +44,16 @@ internal static class SeaPower
         };
         var jobs = (from map in maps from sea in seas from n in Enumerable.Range(0, matches) select (Map: map, Sea: sea, N: n)).ToArray();
         var rows = new Row[jobs.Length];
-        Parallel.For(0, jobs.Length, new ParallelOptions { MaxDegreeOfParallelism = threads }, j => rows[j] = Play(jobs[j].Map, jobs[j].Sea, from + (ulong)jobs[j].N));
+        Header();
+        var left = Enumerable.Repeat(matches, jobs.Length / matches).ToArray();
+        Parallel.For(0, jobs.Length, new ParallelOptions { MaxDegreeOfParallelism = threads }, j =>
+        {
+            rows[j] = Play(jobs[j].Map, jobs[j].Sea, from + (ulong)jobs[j].N);
+            int row = j / matches;
+            if (Interlocked.Decrement(ref left[row]) == 0) lock (rows) Line(jobs[j].Map, jobs[j].Sea.ToString(), rows[(row * matches)..((row + 1) * matches)]);
+        });
         World.Harmed = null;
-        if (lift == "half") Console.WriteLine($"those whose guns reach further at high water won {rows.Count(r => r.Match.Winner >= 0 && (r.Match.World.Unlifted >> r.Match.Winner & 1) == 0)} of {rows.Count(r => r.Match.Winner >= 0)}");
-        Console.WriteLine($"{matches} matches {teams} each, {level}{(lift == null ? "" : $", lift: {lift}")}. Money: thousands for each player. Won by the fleet: ships did at least half of the harm to what the losers lost that makes something");
-        Console.WriteLine($"{"",-18}{"sea",-10}{"over",5}{"min",5} | {"ships %",7}{"returns",8}{"harm %",7}{"on homes %",11}{"fired home",11}{"fleet won",10}{"idle %",7} | {"yard",5}{"at",5}{"lost",5} | sunk by land, air, sea, guns | harm of ships at ebb, rising, flood, falling | won with more ships | aground % of time, of losses");
-        for (int j = 0; j < jobs.Length; j += matches) Line(jobs[j].Map, jobs[j].Sea.ToString(), rows[j..(j + matches)]);
+        if (lift == "half") Console.WriteLine($"those whose guns reach further at high water won {rows.Count(r => r.Winner >= 0 && (r.Unlifted >> r.Winner & 1) == 0)} of {rows.Count(r => r.Winner >= 0)}");
         if (jobs.Length > matches)
         {
             foreach (SeaSpeed sea in seas) if (maps.Length > 1) Line("all", sea.ToString(), [.. rows.Where((_, j) => jobs[j].Sea == sea)]);
@@ -60,23 +64,29 @@ internal static class SeaPower
                 Console.WriteLine($"    {kind.Key,-16} made {kind.Sum(k => k.Value.Made),5}, for {kind.Sum(k => k.Value.Spent) / 1000,6}k, destroyed {kind.Sum(k => k.Value.Harm) / 100.0 / Math.Max(1, kind.Sum(k => k.Value.Spent)) * 100,4:F0}% of its price");
         return 0;
 
+        void Header()
+        {
+            Console.WriteLine($"{matches} matches {teams} each, {level}{(lift == null ? "" : $", lift: {lift}")}. Money: thousands for each player. Won by the fleet: ships did at least half of the harm to what the losers lost that makes something");
+            Console.WriteLine($"{"",-18}{"sea",-10}{"over",5}{"min",5} | {"ships %",7}{"returns",8}{"harm %",7}{"on homes %",11}{"fired home",11}{"fleet won",10}{"idle %",7} | {"yard",5}{"at",5}{"lost",5} | sunk by land, air, sea, guns | harm of ships at ebb, rising, flood, falling | won with more ships | aground % of time, of losses");
+        }
+
         void Line(string map, string sea, Row[] of)
         {
             Tally[] all = [.. of.SelectMany(r => r.Of)];
             double Part(long some, long whole) => 100.0 * some / Math.Max(1, whole);
-            Row[] over = [.. of.Where(r => r.Match.Winner >= 0)];
-            int byFleet = over.Count(r => r.Of.Where((_, p) => r.Match.Setup.Players[p].Side == r.Match.Winner).ToArray() is var won && won.Sum(t => t.OnCores[(int)Mover.Ship]) * 2 >= won.Sum(t => t.OnCores.Sum()) && won.Sum(t => t.OnCores.Sum()) > 0);
-            int sea2 = over.Count(r => MoreShips(r) >= 0), more = over.Count(r => MoreShips(r) == r.Match.Winner);
+            Row[] over = [.. of.Where(r => r.Winner >= 0)];
+            int byFleet = over.Count(r => r.Of.Where((_, p) => r.Side[p] == r.Winner).ToArray() is var won && won.Sum(t => t.OnCores[(int)Mover.Ship]) * 2 >= won.Sum(t => t.OnCores.Sum()) && won.Sum(t => t.OnCores.Sum()) > 0);
+            int sea2 = over.Count(r => MoreShips(r) >= 0), more = over.Count(r => MoreShips(r) == r.Winner);
             int[] yards = [.. all.Where(t => t.YardAt > 0).Select(t => t.YardAt).Order()];
             long sunk = all.Sum(t => t.SunkBy.Sum()), harm = all.Sum(t => t.SeaByPhase.Sum());
-            Console.WriteLine($"{map,-18}{sea,-10}{over.Length + "/" + of.Length,5}{of.Average(r => r.Match.World.Tick / 1200.0),5:F0} | {Part(all.Sum(t => t.SpentAtSea), all.Sum(t => t.Spent)),7:F0}{all.Sum(t => t.Harm[(int)Mover.Ship]) / 100.0 / Math.Max(1, all.Sum(t => t.SpentAtSea)) * 100,7:F0}%{Part(all.Sum(t => t.Harm[(int)Mover.Ship]), all.Sum(t => t.Harm.Sum())),7:F0}{Part(all.Sum(t => t.OnBuildings[(int)Mover.Ship]), all.Sum(t => t.OnBuildings.Sum())),11:F0}{all.Sum(t => t.Fired.Count) + "/" + all.Sum(t => t.Ships.Count),11}{byFleet + "/" + over.Length,10}{Part(all.Sum(t => t.Idle), all.Sum(t => t.Afloat)),7:F0} | {Part(yards.Length, all.Length),4:F0}%{(yards.Length > 0 ? yards[yards.Length / 2] / 1200.0 : 0),5:F0}{all.Sum(t => t.YardLost),5} | "
+            Console.WriteLine($"{map,-18}{sea,-10}{over.Length + "/" + of.Length,5}{of.Average(r => r.Ticks / 1200.0),5:F0} | {Part(all.Sum(t => t.SpentAtSea), all.Sum(t => t.Spent)),7:F0}{all.Sum(t => t.Harm[(int)Mover.Ship]) / 100.0 / Math.Max(1, all.Sum(t => t.SpentAtSea)) * 100,7:F0}%{Part(all.Sum(t => t.Harm[(int)Mover.Ship]), all.Sum(t => t.Harm.Sum())),7:F0}{Part(all.Sum(t => t.OnBuildings[(int)Mover.Ship]), all.Sum(t => t.OnBuildings.Sum())),11:F0}{all.Sum(t => t.Fired.Count) + "/" + all.Sum(t => t.Ships.Count),11}{byFleet + "/" + over.Length,10}{Part(all.Sum(t => t.Idle), all.Sum(t => t.Afloat)),7:F0} | {Part(yards.Length, all.Length),4:F0}%{(yards.Length > 0 ? yards[yards.Length / 2] / 1200.0 : 0),5:F0}{all.Sum(t => t.YardLost),5} | "
                 + $"{Part(all.Sum(t => t.SunkBy[(int)Mover.Land] + t.SunkBy[(int)Mover.Hover] + t.SunkBy[(int)Mover.Foot]), sunk),4:F0}{Part(all.Sum(t => t.SunkBy[(int)Mover.Air]), sunk),4:F0}{Part(all.Sum(t => t.SunkBy[(int)Mover.Ship]), sunk),4:F0}{Part(all.Sum(t => t.SunkBy[(int)Mover.Fixed]), sunk),4:F0} | {string.Join(" ", Enumerable.Range(0, 4).Select(f => $"{Part(all.Sum(t => t.SeaByPhase[f]), harm),3:F0}"))} | {more} of {sea2} | {Part(all.Sum(t => t.Aground), all.Sum(t => t.Afloat)):F0} {Part(all.Sum(t => t.SunkAground), sunk):F0}");
         }
 
         static int MoreShips(Row r)
         {
             long[] each = new long[8];
-            for (int p = 0; p < r.Of.Length; p++) each[r.Match.Setup.Players[p].Side] += r.Of[p].SpentAtSea;
+            for (int p = 0; p < r.Of.Length; p++) each[r.Side[p]] += r.Of[p].SpentAtSea;
             long most = each.Max();
             return most > 0 && each.Count(e => e * 3 > most * 2) == 1 ? Array.IndexOf(each, most) : -1;
         }
@@ -122,7 +132,7 @@ internal static class SeaPower
                 }
             }
             watched.TryRemove(world, out _);
-            return new Row(match, of);
+            return new Row(match.Winner, world.Unlifted, world.Tick, [.. match.Setup.Players.Select(p => (byte)p.Side)], of);
         }
     }
 }
