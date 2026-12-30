@@ -99,7 +99,7 @@ public sealed class WarTests
         {
             CoastWar war = Play(seed, _ => true);
             Assert.True(war.Over);
-            Assert.InRange(war.Wins, 5, 15);
+            Assert.InRange(war.Wins, 4, 10); // with twelve regions it comes to the last battle
             Assert.All(war.Powers.Skip(1), p => Assert.True(p.Fell > 0));
             Assert.Equal(MoveKind.Won, war.News[^1].Kind);
         }
@@ -112,7 +112,7 @@ public sealed class WarTests
         {
             CoastWar war = Play(seed, _ => false, 40, w => { Assert.True(w.Holds(0) >= 1); Assert.NotNull(w.Fight); });
             Assert.False(war.Over);
-            Assert.Equal(-50, war.Skill);
+            Assert.Equal(CoastWar.LeastSkill, war.Skill);
             Assert.True(war.Skill < war.FirstSkill);
         }
     }
@@ -127,7 +127,7 @@ public sealed class WarTests
             Assert.Equal(war.Write(), again.Write());
             (MatchSetup first, MatchSetup second) = (war.Setup(), again.Setup());
             Assert.Equal((first.Seed, first.Map, first.Sea, first.Weather, first.Hour, first.War), (second.Seed, second.Map, second.Sea, second.Weather, second.Hour, second.War));
-            Assert.Equal(first.Players.Select(p => (p.Computer, p.Country, p.Colour, string.Join(' ', p.Aids!))), second.Players.Select(p => (p.Computer, p.Country, p.Colour, string.Join(' ', p.Aids!))));
+            Assert.Equal(first.Players.Select(p => (p.Computer, p.Country, p.Colour, string.Join(' ', p.Aids ?? []))), second.Players.Select(p => (p.Computer, p.Country, p.Colour, string.Join(' ', p.Aids ?? []))));
         });
     }
 
@@ -163,6 +163,7 @@ public sealed class WarTests
                 MatchSetup setup = war.Setup();
                 Assert.Equal(setup.Seed, war.Setup().Seed);
                 Assert.Equal(war.Mark, setup.War);
+                if (war.IsLast) return; // LastBattleTests
                 Assert.Equal((2, MatchMode.Bases), (setup.Players.Length, setup.Mode));
                 Assert.NotNull(setup.Players[1].Computer);
                 Assert.Null(setup.Players[0].Computer);
@@ -259,6 +260,7 @@ public sealed class WarTests
         for (ulong seed = 0; seed < 40; seed++)
             Play(seed, _ => true, look: war =>
             {
+                if (war.IsLast) return; // there they have more bases instead
                 Aid[] own = war.AidsOf(0, war.Fight!.Region), enemy = war.EnemyAids(war.Fight);
                 Assert.True(enemy.Length >= own.Length / 2, $"{own.Length} against {enemy.Length}");
                 Assert.All(enemy.GroupBy(a => a), kind => Assert.InRange(kind.Count(), 1, Match.MostAids));

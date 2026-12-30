@@ -31,7 +31,7 @@ public abstract partial class SidesScreen
 
     private protected void Press(string band)
     {
-        _about = _about == band ? "" : band;
+        (_about, _stood) = (_about == band ? "" : band, null);
         ShowPanel();
         Reach((Control?)_panel ?? this);
         if (_byKeys && _panel == null) FocusOn(band);
@@ -46,6 +46,8 @@ public abstract partial class SidesScreen
     }
 
     private protected override bool LeaveField() => _head is { } head && IsInstanceValid(head) && head.LeaveField() || Shut();
+
+    private (Vector2 At, Vector2 Page, Vector2 Size)? _stood; // where the open panel stands
 
     /// <summary>The panel as it has to be now: open, anew, or gone.</summary>
     private void ShowPanel()
@@ -107,6 +109,9 @@ public abstract partial class SidesScreen
         Vector2 size = ground.GetCombinedMinimumSize();
         ground.Size = size; // first: from right to left it would grow to the other side
         ground.Position = new Vector2(left ? inner : Size.X - inner - size.X, Math.Clamp(of.GetCenter().Y - size.Y / 2, 12, Math.Max(12, FootTop - size.Y - 8)));
+        // After a choice the page is built anew and the band has no place yet: the panel stays where it was, or the next flag is no longer under the mouse.
+        if (_stood is var (at, page, big) && page == Size && big == size) ground.Position = at;
+        _stood = (ground.Position, Size, size);
         Reach(_panel);
         if (_byKeys) FocusOn(focused != "" ? focused : _panel.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.FocusMode == FocusModeEnum.All)?.Name ?? ""); // no text
     }

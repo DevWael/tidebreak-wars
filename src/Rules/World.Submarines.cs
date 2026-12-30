@@ -51,7 +51,7 @@ public sealed partial class World
     /// <param name="dived">What it would be if that one were under water, for a submarine that looks for a place.</param>
     public int FindsWithin(int i, int hidden, int near, bool dived = false)
     {
-        bool under = dived || IsUnder(hidden);
+        bool under = dived || IsUnder(hidden) || IsSunk(hidden);
         int reach = near;
         if (under && !IsStopped(i)) reach = Math.Max(reach, TypeOf(i).Sonar / 100 * TypeOf(hidden).Loud / (IsSilent(hidden) ? 2 : 1));
         // Radar and scouts notice who comes with his engine off.

@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>In order of weight: the first ones matter most.</summary>
-public enum AlertKind { Strike, EnemyPower, TideRisk, Capturing, Hacked, BaseAttacked, Attacked, BuildingLost, Lost, Drowned, TruckHit, VentThreat, VentLost, PlaceThreat, PlaceLost, Harbour, Score, NoPower, NoMoney, Stopped, BridgeLost, AllyOut, WaveComes, VentTaken, PlaceTaken, SideOut, PowerReady, PowerBuilt, VentFound, Ready, Power, Runs, BridgeUp, Captured, Built, Arrived, WaveBeaten }
+public enum AlertKind { Strike, EnemyPower, TideRisk, Capturing, Hacked, Spy, BaseAttacked, Attacked, BuildingLost, Lost, Drowned, TruckHit, VentThreat, VentLost, PlaceThreat, PlaceLost, Harbour, Score, NoPower, NoMoney, Stopped, BridgeLost, AllyOut, WaveComes, VentTaken, PlaceTaken, SideOut, PowerReady, PowerBuilt, VentFound, Ready, Power, Runs, BridgeUp, Captured, Built, Arrived, WaveBeaten }
 
 /// <summary>Something that happened away from the eyes of the player. News of the same kind close by is added to it.</summary>
 public sealed class Alert(AlertKind kind, Vector3 place, double born)
@@ -188,6 +188,7 @@ public sealed class Alerts(Battle battle)
     private string Describe(Alert alert) => alert.Kind switch
     {
         AlertKind.Capturing => T($"Enemy engineers are taking {Names(alert)}"),
+        AlertKind.Spy => T("A spy in your base"),
         AlertKind.Hacked => T($"{Names(alert)} hacked. Shoot the hacker"),
         AlertKind.Captured => T($"Your engineers took {Names(alert)}"),
         AlertKind.Attacked => Where(alert) switch
