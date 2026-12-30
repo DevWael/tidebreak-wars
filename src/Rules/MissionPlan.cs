@@ -72,6 +72,7 @@ public sealed record MissionGoal(string Id, string Text, string? At = null, ByLe
 
 /// <summary>Something that has to be so. One question for each entry: the first of Near, Alive, Vent, Place, Tide, Money, After, Not that is there says which.</summary>
 /// <param name="Near">So many of Who are within a place, or within Reach m of the first one who has this tag.</param>
+/// <param name="Out">Whoever still sits in a boat or an aircraft does not count.</param>
 /// <param name="Alive">So many of these are there: a tag, or as Who.</param>
 /// <param name="Who">"own", "ours" (with allies), "theirs", or a tag.</param>
 /// <param name="Type">Only units or buildings of this type.</param>
@@ -84,7 +85,7 @@ public sealed record MissionGoal(string Id, string Text, string? At = null, ByLe
 /// <param name="Isle">The walking island does this now.</param>
 /// <param name="Counts">Something that is counted is at Least or at Most so much: see MissionCount. Of is the tag or the event that it asks for.</param>
 public sealed record MissionQuestion(string? Near = null, string? Alive = null, string Who = "own", string? Type = null, int? Least = null, int? Most = null, string? Vent = null, string? Place = null, int Side = 0,
-    TidePhase? Tide = null, ByLevel? Money = null, string? After = null, string? Not = null, ByLevel? Seconds = null, int? Opened = null, int Reach = 0, MissionCount? Counts = null, string? Of = null, IsleState? Isle = null);
+    TidePhase? Tide = null, ByLevel? Money = null, string? After = null, string? Not = null, ByLevel? Seconds = null, int? Opened = null, int Reach = 0, MissionCount? Counts = null, string? Of = null, IsleState? Isle = null, bool Out = false);
 
 /// <summary>Something that happens. One thing for each entry.</summary>
 /// <param name="Say">Who speaks: Text are his words, Mood how he says them.</param>
@@ -94,6 +95,7 @@ public sealed record MissionQuestion(string? Near = null, string? Alive = null, 
 /// <param name="Mines">Mines of Player lie on the line from this place to To.</param>
 /// <param name="Sea">They wait for ships.</param>
 /// <param name="Calm">The sea stands still for so many seconds. 0: it goes on.</param>
+/// <param name="Skip">The high or low water that is now is so many seconds shorter.</param>
 /// <param name="Order">A tag that gets a new Task, with To for where.</param>
 /// <param name="Join">All of these units (a tag, or "player:2") belong to Player from now on.</param>
 /// <param name="Pay">The player pays so much.</param>
@@ -117,7 +119,7 @@ public sealed record MissionQuestion(string? Near = null, string? Alive = null, 
 /// <param name="End">"won", or "lost" with Text for why.</param>
 /// <param name="For">In a mission for two: the goal is only for the first person (0) or for the second (1), and words are said to this one. Left out: both.</param>
 public sealed record MissionDeed(string? Say = null, string? Text = null, string Mood = "", string? Goal = null, string? Done = null, MissionGroup? Send = null, string? Order = null, MissionTask Task = MissionTask.Attack, string? To = null,
-    string? Join = null, int Player = 0, ByLevel? Pay = null, ByLevel? Give = null, string? Look = null, int Seconds = 0, bool Ask = false, string? At = null, string? Take = null, bool Peace = false, string? End = null, string? Mines = null, bool Sea = false, ByLevel? Calm = null, string? Gone = null,
+    string? Join = null, int Player = 0, ByLevel? Pay = null, ByLevel? Give = null, string? Look = null, int Seconds = 0, bool Ask = false, string? At = null, string? Take = null, bool Peace = false, string? End = null, string? Mines = null, bool Sea = false, ByLevel? Calm = null, ByLevel? Skip = null, string? Gone = null,
     WeatherKind? Weather = null, ByLevel? Lasts = null, string? Wake = null, string? Sleep = null, bool? Dark = null, bool Morning = false, string? Frail = null, string? Fights = null, string? Safe = null, string? Holds = null, int? For = null, bool Sits = false, string? Dive = null)
 {
     /// <summary>Seconds from the order to the first gust: so long the sign beside the clock says it.</summary>

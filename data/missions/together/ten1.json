@@ -41,6 +41,7 @@
     {"id": "boats", "text": "Stop Henning's boats", "at": "boat-water", "until": "Falling", "carry": "gleb-boats"}
   ],
   "events": [
+    {"id": "missed", "when": [{"tide": "Falling"}, {"not": "arrives"}], "do": [{"end": "lost", "text": "Henning has fished the parcel out of the lake."}]},
     {"id": "wait", "when": [{"after": "start", "seconds": 220}, {"not": "awake"}], "do": [{"calm": 7000}]},
     {"id": "truck", "when": [{"not": "rises"}, {"after": "late", "seconds": 5}, {"alive": "ten", "most": 0}, {"not": "arrives"}], "wait": 10, "every": 25, "times": 40, "do": [
       {"send": {"type": "gold-crawler", "player": 0, "at": "road", "tag": "ten", "name": "Station Ten"}},
