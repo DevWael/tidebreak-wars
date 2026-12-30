@@ -46,6 +46,9 @@ public sealed partial class Companions : Node3D
 
     private static Mesh[] Shapes => field ??= [.. Enum.GetValues<Shape>().Select(shape => (Mesh)Make(shape).Done())];
 
+    /// <summary>For pictures that compare: --plain leaves them all out.</summary>
+    public static readonly bool Away = OS.GetCmdlineUserArgs().Contains("--plain");
+
     private readonly Edges _edges = new();
 
     public void Begin(Camera3D camera) { _edges.Look(camera); foreach (Throng group in _groups) group.Begin(); }

@@ -20,7 +20,7 @@ namespace TidebreakWars.Rules;
 /// <param name="Aircraft">What everything that flies costs.</param>
 /// <param name="Defences">What the buildings on the page Defences cost, without weapons of mass destruction.</param>
 /// <param name="DefenceTaken">What a hit takes from these.</param>
-/// <param name="FootPace">The speed of soldiers, not of warriors: each of these has a pace of its own.</param>
+/// <param name="LightPrice">What light vehicles cost, on land and as hovercraft.</param>
 /// <param name="Infantry">What everything on the page Infantry costs.</param>
 /// <param name="Drones">What attack drones and those who send them cost.</param>
 /// <param name="Damage">What everything that shoots does with a shot. No country has it: it belongs to the level of a computer.</param>
@@ -28,7 +28,7 @@ namespace TidebreakWars.Rules;
 /// <param name="Buildings">What the buildings on the page Structures cost. Weapons of mass destruction cost everybody the same.</param>
 public sealed record Bonus(int Speed = 100, int Price = 100, int Income = 100, int Repair = 100, int Factories = 100, int Vents = 100, int BoatPrice = 100, int Reach = 100,
     int HeavyDamage = 100, int LightPace = 100, int BoatPace = 100, int Sight = 100, int FieldRepair = 0, int Wading = 0, int Legs = 100, int Units = 100, int Buildings = 100, int Aircraft = 100, int Damage = 100, int Taken = 100,
-    int Defences = 100, int DefenceTaken = 100, int FootPace = 100, int Infantry = 100, int Drones = 100)
+    int Defences = 100, int DefenceTaken = 100, int LightPrice = 100, int Infantry = 100, int Drones = 100)
 {
     public static readonly Bonus None = new();
 
@@ -59,7 +59,7 @@ public sealed record Bonus(int Speed = 100, int Price = 100, int Income = 100, i
                 "heavy_damage" => bonus with { HeavyDamage = to }, "light_pace" => bonus with { LightPace = to }, "boat_pace" => bonus with { BoatPace = to },
                 "sight" => bonus with { Sight = to }, "field_repair" => bonus with { FieldRepair = to }, "wading" => bonus with { Wading = to }, "legs" => bonus with { Legs = to },
                 "units" => bonus with { Units = to }, "buildings" => bonus with { Buildings = to }, "aircraft" => bonus with { Aircraft = to },
-                "defences" => bonus with { Defences = to }, "defence_taken" => bonus with { DefenceTaken = to }, "foot_pace" => bonus with { FootPace = to },
+                "defences" => bonus with { Defences = to }, "defence_taken" => bonus with { DefenceTaken = to }, "light_price" => bonus with { LightPrice = to },
                 "infantry" => bonus with { Infantry = to }, "drones" => bonus with { Drones = to },
                 _ => throw row.Wrong(column, $"there is no bonus '{pair[0]}'"),
             };
@@ -103,7 +103,7 @@ internal sealed class Edge
     public Edge(Catalogue types, Bonus bonus)
     {
         int[] Each(Func<UnitType, int> value) => [.. types.All.Select(value)];
-        Pace = Each(t => (IsLight(t) ? bonus.LightPace : 100) * (IsBoat(t) ? bonus.BoatPace : 100) / 100 * (t.Tab == Tab.Infantry && t.Role != Role.Warrior ? bonus.FootPace : 100) / 100);
+        Pace = Each(t => (IsLight(t) ? bonus.LightPace : 100) * (IsBoat(t) ? bonus.BoatPace : 100) / 100);
         Speed = Each(t => t.Speed * Pace[t.Index] / 100);
         _reach = bonus.Reach;
         Range = Each(t => Reach(t.Range));
@@ -111,7 +111,7 @@ internal sealed class Edge
         Taken = Each(t => t.IsBuilding ? (100 + bonus.Taken) / 2 * (IsDefence(t) ? bonus.DefenceTaken : 100) / 100 : bonus.Taken);
         Sight = Each(t => t.IsBuilding ? t.Sight : (int)((long)t.Sight * bonus.Sight / 100));
         Price = Each(t => t.Cost * bonus.Price / 100 * (t.IsBuilding ? t.Tab == Tab.Structures ? bonus.Buildings : 100 : bonus.Units * (t.Mover == Mover.Air ? bonus.Aircraft : 100) / 100) / 100 * (IsBoat(t) && t.Armour == Armour.Light ? bonus.BoatPrice : 100) / 100);
-        Price = Each(t => Price[t.Index] * (IsDefence(t) ? bonus.Defences : t.Tab == Tab.Infantry ? bonus.Infantry : 100) / 100 * (t.Role == Role.Drone ? bonus.Drones : 100) / 100);
+        Price = Each(t => Price[t.Index] * (IsDefence(t) ? bonus.Defences : t.Tab == Tab.Infantry ? bonus.Infantry : 100) / 100 * (t.Role == Role.Drone ? bonus.Drones : 100) / 100 * (IsLight(t) ? bonus.LightPrice : 100) / 100);
         Price = [.. Price, .. types.Upgrades.Select(u => u.Cost)];
         Mends = Each(t => t.Mends + (IsVehicle(t) ? bonus.FieldRepair : 0));
         Wades = bonus.Wading > 0;

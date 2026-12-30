@@ -290,8 +290,7 @@ public partial class Battle
         _seaLife.Begin(delta);
         _vehicles.Begin();
         _upgrades.Begin(Camera);
-        _companions.Begin(Camera);
-        _carriers.Clear();
+        BeginCompanies();
         _rings.Begin();
         DrawPlans(level);
         DrawWounds();
