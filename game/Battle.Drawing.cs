@@ -372,6 +372,7 @@ public partial class Battle
         DrawThings(delta);
         DrawVillage(level, delta);
         DrawHarbour(level);
+        DrawSeaPower(level, delta);
         DrawHouses(delta);
         DrawWrecks(level, delta);
         DrawBreaking(level, delta);

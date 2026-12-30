@@ -348,6 +348,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (type.Strong != "") lines.Add((T("Strong against"), type.Strong, Good));
         if (type.Weak != "") lines.Add((T("Weak against"), type.Weak, Bad));
         if (SelectionPanel.CannotAttack(type) is { Length: > 0 } never) lines.Add((T("Cannot attack"), never, Quiet));
+        if (type.Damage > 0 && (type.Mover == Mover.Ship || type.OnWater) && Battle.Tides.Speed != SeaSpeed.LowWater) lines.Add((T("Range"), T($"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m, {Battle.Match.World.RangeAtHighWater(Battle.Player, type.Index) / 1000} m at high water"), Good));
         // Where the water never comes nobody drowns, and where it never goes no ship is left dry.
         if (type.Sea != "" && Battle.Tides.Speed != (type.Mover == Mover.Ship ? SeaSpeed.HighWater : SeaSpeed.LowWater))
         {

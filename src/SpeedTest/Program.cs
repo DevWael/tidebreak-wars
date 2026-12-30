@@ -66,6 +66,8 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
 //   dotnet run -c Release --project src/SpeedTest -- seas        what the sea of each map is worth to a fleet: yards, width of the lanes, what guns reach from the water
 //   dotnet run -c Release --project src/SpeedTest -- fleets 1v1v1v1 [matches] [level] [minutes=45] [from=1] [countries=usa,iran] [threads=3] map="Storm Coast"     what computers of both unions do at sea: yards, ships, and what those destroy
+//   dotnet run -c Release --project src/SpeedTest -- seapower 8 Hard maps="Storm Coast,Salt Coast" seas=Slow,HighWater [kinds] [lift=none|half|tide|fleet|all] [teams=1v1] [from=1] [minutes=45] [threads=4]     who wins with ships: what goes into them, what they destroy, where and at which water, who sinks them. lift=none: they reach no further at high water; half: one side of each match; tide: one side does not wait for high water
+//                       moments: landings at high water with ships that fire over them, for tools/look.sh
 //   dotnet run -c Release --project src/SpeedTest -- wild [matches=0] [level] map="Ember Island" [teams=1v1] [from=1] [threads=3] [table]     the wild land: each place alone, then matches with it and without it
 //   dotnet run -c Release --project src/SpeedTest -- isle [matches] [level] [players=1] [of=Medium] [from=1] [threads=3] [story]     matches against the walking island: how long, who wins, what is left of it, how the acts fall
 //   dotnet run -c Release --project src/SpeedTest -- giants [matches] [level] [teams=1v1] [from=1] [threads=3] [off] [story] [full]     when giants come, what becomes of them, and whether their owners win. off: the same matches without them. full: everybody has one after three minutes, and the time of a tick is measured
@@ -169,6 +171,12 @@ if (mode == "fleets")
 {
     string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
     return FleetCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 4), Level(3), int.Parse(Said("minutes") ?? "45"), ulong.Parse(Said("from") ?? "1"), sea, Said("countries")?.Split(',') ?? [], int.Parse(Said("threads") ?? "3"));
+}
+if (mode == "seapower") // seapower 10 Hard map="Wadden Sea,Storm Coast" seas=Slow,HighWater kinds
+{
+    string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+    if (args.Contains("moments")) return SeaMoments.Show(Said("maps")?.Split(',') ?? ["Wadden Sea"], [.. (Said("seas") ?? "Slow").Split(',').Select(s => Enum.Parse<SeaSpeed>(s, true))], Number(1, 12), Level(2), int.Parse(Said("minutes") ?? "30"), ulong.Parse(Said("from") ?? "1"), int.Parse(Said("threads") ?? "4"), Said("teams") ?? "1v1");
+    return SeaPower.Show(Said("maps")?.Split(',') ?? ["Wadden Sea", "Storm Coast", "Salt Coast", "Northern Fjords", "Strait of Malacca"], [.. (Said("seas") ?? "Normal,Slow,VerySlow,LowWater,HighWater").Split(',').Select(s => Enum.Parse<SeaSpeed>(s, true))], Number(1, 4), Level(2), int.Parse(Said("minutes") ?? "45"), ulong.Parse(Said("from") ?? "1"), int.Parse(Said("threads") ?? "4"), Said("teams") ?? "1v1", args.Contains("kinds"), Said("lift"));
 }
 if (mode == "together") return WarTogether.Show(args);
 if (mode == "warstep") return WholeWar.Step(args[1..]);
