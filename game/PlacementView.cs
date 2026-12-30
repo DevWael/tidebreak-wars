@@ -223,7 +223,10 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
             Vector3 flag = Battle.GroundOf(own.Rally[i]);
             if (OnScreen(now.Place[i].X, now.Place[i].Z) is not { } from || OnScreen(flag.X, flag.Z) is not { } to) continue;
             DrawLine(from, to, new Color(0, 0.03f, 0.05f, 0.5f), 6, true);
-            DrawDashedLine(from, to, new Color(Good, 0.9f), 2.5f, 10, true, true);
+            // One by one, and only on the picture: the building or the flag may lie just before the eye, and that is millions of points away.
+            float length = from.DistanceTo(to), next = 0;
+            Vector2 way = (to - from) / Math.Max(0.01f, length);
+            foreach (float at in OrderLines.OnPicture(GetViewportRect().Grow(40), from, way, length, 20, ref next)) DrawLine(from + way * at, from + way * Math.Min(at + 10, length), new Color(Good, 0.9f), 2.5f, true);
             DrawCircle(to, 15, new Color(Dark, 0.85f), true, -1, true);
             Icon(this, "flag", to, 19, Good);
         }
