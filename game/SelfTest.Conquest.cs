@@ -135,7 +135,7 @@ public partial class SelfTest
 
         await End(battle, 0);
         Shoot("conquest-lost");
-        Check("the page says how much of the coast is his", Find<HBoxContainer>(main).Any(b => b.Name == "Ground" && b.IsVisibleInTree()));
+        Check("the page says how much of the coast is his", Find<VBoxContainer>(main).Any(b => b.Name == "Ground" && b.IsVisibleInTree()));
         Check("after a defeat the way leads to the map, and the war goes on", war is { Round: 2, Losses: 1, Fight: null } && FindButton(main, "Play again") == null && Fits() && Inside());
         Rest();
         await Press("To the map");
@@ -176,6 +176,14 @@ public partial class SelfTest
         int records = Records.Book.Matches.Count;
         await End(battle, 1);
         Shoot("conquest-won");
+        // As much as a good round and a bad one can bring at once: the longest names.
+        List<Move> news = war.News;
+        int[] far = [.. Coast.Regions.Select((r, n) => (r.Name.Length, n)).OrderByDescending(r => r.Length).Select(r => r.n).Take(6)];
+        war.News = [.. far.Select((region, n) => new Move(MoveKind.Took, n < 4 ? War.Player : 1, region, -1, n < 4 ? 1 : War.Player))];
+        await InTongues("conquest-ground", async () => { main.PreviewResult([], []); await Frames(30); });
+        war.News = news;
+        main.PreviewResult([], []);
+        await Frames(5);
         Check("a victory changes the map", war is { Round: 4, Wins: 1 } && war.Story.Count(c => c.To == 0 && c.Round == 3) == along.Length + (attack ? 1 : 0), $"{war.Story.Count(c => c.To == 0 && c.Round == 3)} {along.Length}");
         Check("it stands in the record, but not among the best times", Records.Book.Matches.Count == records + 1 && Records.Book.Matches[^1].War);
         Rest();

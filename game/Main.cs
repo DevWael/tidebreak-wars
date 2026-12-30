@@ -639,6 +639,8 @@ public partial class Main : Node
     {
         var result = new ResultScreen(_battle!, news, medals);
         result.Home += ShowHome;
+        result.Onward += () => ShowCoast();
+        result.NextRival += next => LoadMatch(MatchChoice.Rival(next, NewSeed(), _battle!.Match.Setup.Players[Battle.Player].Country, _battle.Level));
         Show(result);
     }
 
