@@ -67,6 +67,24 @@ With 72 dice each, front against single file: Hush! on Admiral 51 : 50, Cold Pos
 
 **Seen on the way, not repaired:** in "Hush!" on Admiral 15 soldiers shot at a gold truck for 50 minutes, because it was mended as fast as they hurt it.
 
+## Round three, on version 0.23.1
+
+Hard on the Northern Fjords with ships, giants and special weapons, once lost at about 25 minutes; Admiral on Storm Coast with unlimited money and 300 units on each side, to minute 10. A computer led the army for the first minutes, then it was mine.
+
+| | What happened | |
+| --- | --- | --- |
+| 1 | With 60 units chosen the game stood still for minutes. A part of their way lay just before the camera, millions of points away on the screen, and each 64 points had an arrow. | repaired: only arrows on the picture are drawn, for ways, patrols and dashes. `orders` |
+| 2 | What I put down in the pause was nowhere to be seen, and its picture still said READY. I put it down three times. | repaired: its ghost stands there until the match goes on, and a second click moves it. `bases` |
+| 3 | An extractor is ready. Which of my 18 vents is still free? The small map shows all alike. | repaired: while it hangs on the mouse, the free ones are large and light on the small map, and only they have a ring |
+| 4 | The headquarters is gone. H goes to an extractor on an island, and so does B, retreat. | repaired: to another building of the base, to an extractor only when nothing else stands. `vehicle` |
+| 5 | Two atomic silos at the top with the same sign: which is mine? | repaired: when both sides have one, the enemy's has his colour |
+| 6 | My silo stood still for want of power for four minutes, and I noticed late. | repaired: its time is red as long as it stands still |
+| 7 | An army of 100 filled the right edge with fifteen signs, "×1", "×2", for those behind the panel. | repaired: more than eight chosen ones have one sign, "×27". `vehicle` |
+| 8 | The own giant stood idle 120 m beside the headquarters while five ships shot it down. | open: units defend only what is near them |
+| 9 | The second factory in the queue held up the power plants after the first were bombed. | left: a right click takes it out |
+
+Good as it is: a fleet beaten from the shore by missile soldiers, the base carrier and a comeback with it, the sign "waits 5:30 for the sea", 300 against 300 without a jerk of the rules.
+
 ## Round two, on version 0.23.1
 
 Hard alone on Sunken Harbour (opening), two against two on Hard with unlimited money (base lost at 4:00), alone with 62 units and planes on Storm Coast.
