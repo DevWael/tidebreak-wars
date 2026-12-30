@@ -24,7 +24,7 @@ A group with an attack-move already went together (`World.March.cs`): who is ahe
 - **Does it feel like tanks that do not obey?** 12 units, no enemy (`arrive obey`): near by, up to 400 m, nothing is different (98 s and 97 s). On 700 m the first one drives slower than 70 % of the slowest for 36 of its 209 s, all of that on the last part. Before the rule was only for long ways, a group that stood 130 m apart and was sent 250 m had its first one crawl for 19 s. By hand, in a match against Easy on Storm Coast: six orders near by and one across half the map. The near ones set off at once, and the far column never stood. The renderer here gives too few pictures to judge how it feels in motion.
 - **A shorter or gentler last part gives the gain away.** The same 501 marches with 8 units, the old rule wins 227: with 400 m and 60 % 249, with 250 m and 60 % 234, with 250 m and 75 % 224. With 25 units from a wide base, 252 marches, the old rule wins 95: 116, 108, 107.
 - **Tried:** slowing down on the whole way and not only at its end. It won about the same with 8 units and nothing with 25, and cost 30 to 40 s. Waiting for those who are 700 m behind changed nothing.
-- **The time of a tick** with eight Admirals, ten minutes, three matches each: 0.75 ms with the usual money and 0.75 before, 2.67 ms with unlimited money and 2.78 before. The longest one after the start is 91 to 116 ms, and 93 to 131 before: not from here, and not looked into.
+- **The time of a tick:** computers do not have these rules, so a match of eight Admirals costs what it did. Even with both rules for all eight the worst half minute of ten is 1.1 ms a tick and not 1.0 (`ticks usual both`, one match), and no tick takes more than 40 ms.
 
 ## Work without money
 
@@ -59,9 +59,13 @@ It dealt out turns by things, with nothing in front. Matches between computers l
 | Turns by money, nothing in front | 77 + 23 | |
 | The base first, but computers and beginner do not see that a thing waits | 89 + 44 | |
 | What is ordered first is paid first | 91 + 10 | |
-| **As it is now** | **111 + 53** | **100 + 52** |
+| This order, for people and computers | 111 + 53 | 100 + 52 |
 
-The last column was counted for the final version only, so it is not chosen by it: 152 of 256 now and 143 before, 59 % and 56 %. A beginner who looks at the number of his money and not at the state of each job: 159 and 163 of 256.
+The last column was counted for that version only, so it is not chosen by it: 152 of 256, and 143 before.
+
+**As it is now, for people only:** 108 + 57 from 12001 (102 + 51 before), and 107 + 55 with new seeds from 24001 (98 + 38 before). So on Easy he wins 162 of 256 new matches and not 136, 63 % and not 53 %.
+
+With the rule for both sides, a beginner who looks at the number of his money and not at the state of each job: 159 and 163 of 256.
 
 ### Whole matches, and why computers stay as they were
 
