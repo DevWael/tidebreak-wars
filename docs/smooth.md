@@ -73,6 +73,21 @@ What was done:
 
 So the program has no long pictures left there. What is left is the graphics card, which makes a shader ready when it sees it for the first time. Those are made beside the menu now ([quick.md](quick.md#shaders)). `--shaders` lists the pictures in which some were still made: 19 with eight big weapons before, 8 now.
 
+**What was behind the freezes on Low** (December 30): the engine made its shaders ahead only for the anti-aliasing in the project, and Low has another one ([quick.md](quick.md#shaders)). So each thing was made ready when it was first seen. Counted with a renderer, after the first picture of the match:
+
+| | Shaders made late |
+| --- | --- |
+| First picture on Low | 51 before, none now |
+| Eight big weapons | 3 |
+| Gifts, by day or by night | 5 |
+| All weather, by day or by night | none |
+| Volcano, landslide, ghost ship | 4, 4, 1 |
+| Sandstorm, whirlpool | none |
+| Every unit and building, firing, falling, as a giant | 5 |
+| Five minutes of four against four on High | 3 |
+
+None of these is one for which a picture has to wait by itself. When the player changes between Low and High in a match, 111 are made at once in the next picture, while the pause menu is still open, and none later. How long they take on a Mac is not measured.
+
 ## Stops in a long match
 
 On the owner's Mac a match with many units stopped again and again. What was found:
