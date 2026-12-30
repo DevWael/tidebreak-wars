@@ -36,10 +36,13 @@ public partial class Battle
             case Company.Dogs: DrawDog(ref one, before, goal, i, level, clock, delta); break;
             case Company.Balloons: _companions.Balloon(_units.PlaceOn(i, UnitModels.MountOf(type).RearTop with { X = 0 }), one.Place, clock, one.Size); break;
             case Company.Dragons: _companions.Dragon(place + Vector3.Up * (ship ? 4 : 1.6f), one.Place, clock, one.Size); break;
-            case Company.Falcons: _companions.Falcon(one.Place, clock, one.Size); break;
+            case Company.Falcons: _companions.Falcon(one.Place, clock, one.Size * FromHigh); break;
             case Company.Snow: DrawSnow(i, type, place, heading, level, delta, one.Size); break;
         }
     }
+
+    /// <summary>What is small grows a little when one looks from high above.</summary>
+    private float FromHigh => Mathf.Lerp(1, 1.4f, Mathf.SmoothStep(80, 210, _zoom));
 
     /// <summary>What goes with a unit just now, for the self-test.</summary>
     public Company CompanyAt(int i) => _fellows[i].Id == Now.Id[i] + 1 && _fellows[i].Size > 0.5f ? Companions.Of(Match.Setup.Players[Now.Player[i]].Country) : Company.None;
@@ -77,7 +80,7 @@ public partial class Battle
         // It swims where the squad swims, and stands on what the squad stands on.
         float ground = FootAt(dog.Place.X, dog.Place.Z);
         dog.Place.Y = Math.Abs(ground - goal.Y) > 3 ? goal.Y : Math.Max(ground, level - 1.35f);
-        _companions.Dog(dog.Place, dog.Heading, Sides.CoatOf(Now.Team[i], Now.Player[i]), dog.Phase, Math.Clamp(speed / 4, 0, 1), clock, dog.Size * Mathf.Lerp(1, 1.4f, Mathf.SmoothStep(80, 210, _zoom)));
+        _companions.Dog(dog.Place, dog.Heading, Sides.CoatOf(Now.Team[i], Now.Player[i]), dog.Phase, Math.Clamp(speed / 4, 0, 1), clock, dog.Size * FromHigh);
     }
 
     private void DrawSnow(int i, UnitType type, Vector3 place, float heading, float level, float delta, float size)
