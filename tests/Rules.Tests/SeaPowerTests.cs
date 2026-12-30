@@ -51,11 +51,31 @@ public class SeaPowerTests
         Assert.Equal(usual[0] * (100 + World.Lift) / 100, world.RangeAtHighWater(0, world.Type[ship]));
     }
 
-    /// <summary>While the sea fell the computer sent its ships out and called them home again every four seconds: they stood still and ran aground.</summary>
+    /// <summary>Torpedoes run in the water. With a longer reach two hunters that wait lost against three pikes.</summary>
     [Fact]
-    public void The_fleet_of_a_computer_is_not_sent_back_and_forth_while_the_sea_falls()
+    public void Submarines_reach_no_further_at_high_water()
     {
-        var match = new Match(MatchSetup.Teams(2, "Storm Coast", "1v1", BotLevel.Hard).With("france", "china") with { Sea = SeaSpeed.Slow });
+        World world = new(1, 60, WorldSettings.WithBases, map: new Map(sea: SeaSpeed.HighWater));
+        foreach (UnitType type in Types.All.Where(t => t.Dives > 0))
+        {
+            int boat = world.Add(type.Index, 0, Harbour);
+            Assert.Equal((type.Range, type.Range), (world.RangeOf(boat), world.RangeAtHighWater(0, type.Index)));
+        }
+    }
+
+    /// <summary>While the sea fell the computer sent its ships out and called them home again every four seconds: they stood still and ran aground.</summary>
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    [InlineData(9)]
+    public void The_fleet_of_a_computer_is_not_sent_back_and_forth_while_the_sea_falls(int seed)
+    {
+        var match = new Match(MatchSetup.Teams((ulong)seed, "Storm Coast", "1v1", BotLevel.Hard).With("france", "china") with { Sea = SeaSpeed.Slow });
         var turns = new Dictionary<int, int>(); // of each ship: how often it was sent out right after it was called home
         var home = new Dictionary<int, int>();
         int seen = 0, sent = 0;
@@ -69,7 +89,7 @@ public class SeaPowerTests
                 {
                     if (match.World.SlotOf(id) is not (>= 0 and var i) || match.World.Kind[i] != Mover.Ship) continue;
                     if (order.Kind is OrderKind.Move or OrderKind.Retreat) home[id] = tick;
-                    else if (order.Kind == OrderKind.AttackMove) { sent++; if (tick - home.GetValueOrDefault(id, -1000) < 30 * Tide.TicksPerSecond) turns[id] = turns.GetValueOrDefault(id) + 1; }
+                    else if (order.Kind == OrderKind.AttackMove) { sent++; if (home.Remove(id, out int called) && tick - called < 30 * Tide.TicksPerSecond) turns[id] = turns.GetValueOrDefault(id) + 1; }
                 }
             }
         }

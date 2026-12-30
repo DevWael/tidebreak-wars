@@ -4,7 +4,7 @@ What was asked: [next/sea-power.md](next/sea-power.md). A player who was told to
 
 ## For players
 
-- **High water carries the guns.** While the sea is high, ships and Harpoon Piers reach a quarter further: a Lamplighter 87 m and not 70 m, a Groundswell 137 m and not 110 m. They fire over the shore into the middle of a base.
+- **High water carries the guns.** While the sea is high, ships and Harpoon Piers reach a quarter further: a Lamplighter 87 m and not 70 m, a Groundswell 137 m and not 110 m. They fire over the shore into the middle of a base. Submarines do not reach further: their torpedoes run in the water.
 - **You can plan it.** Select ships: the inner line is what they reach now, the outer line of dots what they will reach at high water. Every enemy building that they can hit from there has a ring, orange when they reach it already.
 - **You see it happen.** When the sea is high, one line grows around all your warships, as far as they reach from now on, and fades.
 - **You can see it coming.** Point at an enemy ship: the same lines show what of your base it reaches.
@@ -34,10 +34,10 @@ Two computers on Hard, one against one, at most 45 minutes.
 
 | What | Where | Why |
 | --- | --- | --- |
-| Whatever floats reaches 25% further at high water | `World.SeaPower.cs` | One number, for everybody, at a moment that the clock and the voice announce already |
-| A fleet that would come up to four minutes before high water waits and comes with it | `Builder.Fleet.cs`, `WaitsForHighWater` | A computer that knows the moment is one that a player has to fear at the moment |
+| Ships and piers reach 25% further at high water, submarines do not | `World.SeaPower.cs` | One number, for everybody, at a moment that the clock and the voice announce already |
+| A fleet that would come up to four minutes before high water waits and comes with it | `Builder.Fleet.cs`, `WaitsForHighWater` | A computer that knows the moment is one that a player has to fear at the moment. Before the first high water nobody waits, so that the first ships meet early |
 | It chooses its goal by what it will reach then | the same, `_comes` | Else it would never see what only high water opens |
-| A ship over ground that falls dry goes to the next deep water, and sails on from there | the same, `IsLate` | It no longer turns round again and again |
+| A ship over ground that falls dry goes to the next deep water, and sails on from there | the same, `IsLate` | It no longer turns round again and again. Before: about 40 times in 16 minutes. Now: at most 3, over eight matches. Ships that protect others keep to it too |
 
 Tried, and out again: **a fleet that gathers three or four ships before a long voyage.** Its side won 17 of 29 against the old way. But when both sides did it they waited for each other: of 48 matches on the large coasts with a moving sea only 21 ended in time, against 29 without any of these rules. With a gathering of one minute it was 24, with none 29 again.
 
@@ -50,6 +50,21 @@ Decided:
 - **With a sea that stands still** at high water the longer reach is always there, at low water never.
 
 ## Measured
+
+**Do fleets still fight?** Yes, as much as before. 48 whole matches each (Hard, one against one, Storm Coast, Coral Isles and Salt Coast, slow and normal sea, at most 35 minutes), for each match:
+
+| | Old rules | New rules (73f215e1) | New rules now |
+| --- | --- | --- | --- |
+| Ships sunk | 33.4 | 33.0 | 33.5 |
+| Volleys of ships | 736 | 755 | 773 |
+| Buildings that ships destroyed | 4.3 | 4.6 | 5.4 |
+| First battle at sea, half of the matches by then | 12.6 min | 12.8 min | 12.8 min |
+| Ships that do nothing, of the time | 4% | 9% | 10% |
+| Matches with an end | 16 | 19 | 19 |
+
+**Hunters:** with a longer reach two Morays that wait won only 25 of 60 against three Pikes, before 41. All other pairs stayed as they were. That is why submarines are left out.
+
+**Sharp battles and missions:** of the twelve sharp battles only A Road of Ice changed. Its ships now come ten seconds later, stay 45 seconds and wait further out. The missions stay as hard as they were: pilots won 141 of 160 with the longer reach and 144 without it. The one that seemed harder, Cold Post, was won 9 of 12 times with other dice, 7 of 12 without the reach. In the missions for two one result went each way.
 
 **New rules against old, in the same match** (Hard, slow sea, sides changed every other match): the side with all of them won **24 of 38** that ended in 45 minutes. 22 of 60 had no end. Chance alone gives that or more about once in fourteen, so it is likely but not certain that they help.
 
@@ -97,6 +112,7 @@ What that says:
 ## Not done, not proven
 
 - Of the other two matches by hand only parts were played: Medium until minute 5, Easy until minute 15. No match by hand was won with ships.
+- The first battle at sea does not come earlier than with the old rules. The yard stands after seven minutes, and that decides it.
 - Not counted: very slow and low water after the change, the countries on the large coasts, teams, Medium and Admiral.
 - In the still picture the base does not burn yet. Shells of ships are thin lines, and what they hit shows little fire: whoever wants the moment louder should begin there.
 - That a player understands the lines without help has only been judged from pictures.
