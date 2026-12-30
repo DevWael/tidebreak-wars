@@ -158,10 +158,10 @@ Strength, those who gather against those who do not:
 
 | | Great Delta | Salt Coast | Storm Coast | Northern Fjords |
 | --- | --- | --- | --- | --- |
-| Hard | 52.9 % ± 2.4 (280) | 61.9 % ± 4.2 (80) | 54.4 % ± 3.9 (80) | 50.6 % ± 2.4 (280) |
+| Hard | 52.9 % ± 2.4 (280) | 56.1 % ± 2.2 (280) | 49.5 % ± 2.1 (280) | 50.6 % ± 2.4 (280) |
 | Admiral | 58.1 % ± 5.2 (80) | 48.1 % ± 4.4 (80) | **42.5 % ± 2.3** (320) | not measured |
 
-So Hard is a little stronger, or as strong. Admiral loses with it on Storm Coast, in three sets of matches one after the other (43.8 %, 41.5 %, 42.0 %), so he does not gather against a single enemy. Of his matches 38 of 160 stay open after an hour (Great Delta 7, Storm Coast 16, Salt Coast 8, Northern Fjords 7, of 40 each).
+So Hard is a little stronger, or as strong. (80 of each 280 were played on a slightly earlier version.) Admiral loses with it on Storm Coast, in three sets of matches one after the other (43.8 %, 41.5 %, 42.0 %), so he does not gather against a single enemy. Of his matches 38 of 160 stay open after an hour (Great Delta 7, Storm Coast 16, Salt Coast 8, Northern Fjords 7, of 40 each).
 
 **Why Admiral loses with it** was looked for by leaving out one rule at a time, on Storm Coast, 200 matches each (± 3). With all rules he won 41.8 % of the same matches:
 
@@ -173,7 +173,7 @@ So Hard is a little stronger, or as strong. Admiral loses with it on Storm Coast
 | Waiting until more are together | 41.3 % |
 | Slow units count for less when the enemy is far | 44.3 % |
 
-No single one is the cause, so nothing was repaired. The first 100 matches had shown up to 48.5 % for two of them, and the next 100 took it back. It pays for that: 50 to 54 % of all losses are on its side.
+No single one is the cause, so nothing was repaired. The first 100 matches had shown up to 48.5 % for two of them, and the next 100 took it back. Who gathers also loses a little more: 50 to 54 % of all losses are on his side.
 
 **Does it use the front well?** On the large coasts it did not: half of the army was on the way while the first ones fought. Now it waits for them. On the small ones (Wadden Sea, Nile Delta) an attack sets off as one already, and only new units follow it by themselves. To let them follow only as a group was tried again in 800 matches and won 48.6 % ± 0.9, so it went out.
 
