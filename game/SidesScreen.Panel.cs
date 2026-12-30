@@ -156,19 +156,19 @@ public abstract partial class SidesScreen
         void Show(string id) => name.Text = Shown(Nation.Find(id)?.Name ?? T("Surprise")).Caps();
     }
 
-    /// <summary>The own country: its army large, everything that only it has, and ten flags, each with its own unit below it. The mouse on a flag is enough to see the other army.</summary>
+    /// <summary>The own country: ten flags, each with a unit of its own and the sign of what it is best at, below them the army large and everything that only it has. The mouse on a flag is enough to see the other army.</summary>
     private void AddHall(VBoxContainer body, (string Now, bool Chance, Action<string> Take) country, float wide)
     {
         _other.Clear();
         bool armed = Frame is { Mode: MatchMode.Bases, Weapons: not MassWeapons.None };
+        HBoxContainer flags = Menu.Row(body, 8);
         var hall = new CountryHall { Name = "Hall", CustomMinimumSize = new Vector2(wide, _tight ? 330 : 440) }; // no text
         body.AddChild(hall);
         var own = new OwnThings { Name = "OwnThings", CustomMinimumSize = new Vector2(wide, _tight ? 112 : 140) }; // no text
         body.AddChild(own);
-        HBoxContainer flags = Menu.Row(body, 8);
         foreach (Nation nation in Nation.All)
         {
-            var key = _other[nation.Id] = new SetupScreen.FlagKey(nation, true) { Name = $"Flag-{nation.Id}", Stands = nation.Own, CustomMinimumSize = new Vector2(0, _tight ? 104 : 124), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
+            var key = _other[nation.Id] = new SetupScreen.FlagKey(nation, true) { Name = $"Flag-{nation.Id}", Stands = nation.Telling, Sign = nation.Sign, CustomMinimumSize = new Vector2(0, _tight ? 104 : 124), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
             key.Pressed += () => { Main.Click(); country.Take(nation.Id); };
             key.Mark(nation.Id == country.Now);
             key.MouseEntered += () => Show(nation.Id);
