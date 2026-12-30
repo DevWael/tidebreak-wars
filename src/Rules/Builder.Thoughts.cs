@@ -27,6 +27,8 @@ internal enum Thought
     Places = 512,
     /// <summary>Gathers for an Admiral too.</summary>
     GathersToo = 1024,
+    /// <summary>Goes against a base with as many as it takes to break it: Builder.Breaks.cs.</summary>
+    Breaks = 2048,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.
