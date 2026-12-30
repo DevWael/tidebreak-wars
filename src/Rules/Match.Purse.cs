@@ -5,7 +5,7 @@ internal enum Purse : byte
 {
     /// <summary>One thing after the other: what earns, then the base, then the army and the defences by turns.</summary>
     Turns,
-    /// <summary>As it was before 0.26: everybody takes what is there, so all of it crawls.</summary>
+    /// <summary>As it was for all before 0.27, and is for computers: everybody takes what is there, so all of it crawls.</summary>
     Everybody,
 }
 

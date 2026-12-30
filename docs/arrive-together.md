@@ -35,7 +35,7 @@ Every building took money for its first job. When it ran out, whoever asked for 
 3. the other buildings of the base,
 4. the army and the defences by turns: next is where the money that a building has had since it got short and the price of its thing are the least together. So cheap things come first, and twelve cheap squads do not keep a tank waiting for ever.
 
-With enough money nothing is different. Persons and computers have the same rule.
+With enough money nothing is different. **Only people have this rule, and only their armies close up on the march.** Computers go on as before, see [Whole matches](#whole-matches-and-why-computers-stay-as-they-were).
 
 Ten things ordered at once and a turret after a minute (`short` of the match tool). The last one is ready at the same time as before, the others on average earlier:
 
@@ -51,7 +51,7 @@ Ten things ordered at once and a turret after a minute (`short` of the match too
 
 ### The first version was wrong, and Easy showed it
 
-It dealt out turns by things, with nothing in front. Matches between computers looked fine, but the beginner of [first-hour.md](first-hour.md) who saves for 40 units won 36 and not 51 of 128 on Easy. The money went into units before it went into what earns: he had 3.0 extractors and not 3.6 at minute 15. The old rule had put the base first without anybody knowing, because it went through the queue from the oldest job on, and buildings stand there longest.
+It dealt out turns by things, with nothing in front. Matches between computers looked fine on Nile Delta, but the beginner of [first-hour.md](first-hour.md) who saves for 40 units won 36 and not 51 of 128 on Easy. The money went into units before it went into what earns: he had 3.0 extractors and not 3.6 at minute 15. The old rule had put the base first without anybody knowing, because it went through the queue from the oldest job on, and buildings stand there longest.
 
 | Easy, wins of 128, the beginner who attacks at once + the one who waits for 40 | Matches from 12001 | Matches from 18001 |
 | --- | --- | --- |
@@ -63,7 +63,22 @@ It dealt out turns by things, with nothing in front. Matches between computers l
 
 The last column was counted for the final version only, so it is not chosen by it: 152 of 256 now and 143 before, 59 % and 56 %. A beginner who looks at the number of his money and not at the state of each job: 159 and 163 of 256.
 
-(Whole matches of computers with this version are being counted.)
+### Whole matches, and why computers stay as they were
+
+Two computers of one level, 200 matches in each row, each seed played from both sides, one rule alone against the state before. Seeds from 9000.
+
+| Coast, level | The march: new : old | The money: new : old |
+| --- | --- | --- |
+| Storm Coast, Medium | **76 : 105** | **77 : 102** |
+| Storm Coast, Hard | **71 : 94** | **72 : 98** |
+| Nile Delta, Medium | 100 : 100 | 107 : 93 |
+| Nile Delta, Hard | | 113 : 87 |
+| Wadden Sea, Medium | | 122 : 77 |
+
+- **The march is to blame on Storm Coast,** on both levels: 147 : 199 together, 2.8 standard errors. It wins nothing on Nile Delta either. The reason was not found, only the fact. A computer gathers its army before it attacks anyhow (`Builder`), so there is little to win for it.
+- **The money depends on the coast:** 149 : 200 on Storm Coast, 342 : 257 on the two others.
+- So both are off for all computers, on every level (`Match.cs`). Nothing a computer does is different from before, and the balance of the countries, counted between computers, stays what it was. Checked with `prints`: all matches between computers have the same fingerprint as without this branch. Only missions have another one, because a person plays in them.
+- With `old=-32769` and `purse=Turns purse.old=Everybody` both can be counted again.
 
 ## Losses far away
 
@@ -80,7 +95,9 @@ dotnet run -c Release --project src/SpeedTest -- arrive 25 501 from=20001 old=-3
 dotnet run -c Release --project src/SpeedTest -- short
 dotnet run -c Release --project src/SpeedTest -- arrive obey units=12 apart=130 map="Storm Coast,Salt Coast"
 dotnet run -c Release --project src/SpeedTest -- beginner 128 Easy style=hoarder from=18001 [before]
-dotnet run -c Release --project src/SpeedTest -- ticks minutes=10 teams=1v1v1v1v1v1v1v1 [usual] [before]
-dotnet run -c Release --project src/SpeedTest -- whole 60 Hard purse.old=Everybody new=-1 old=-1 from=2000 map="Nile Delta"
+dotnet run -c Release --project src/SpeedTest -- ticks minutes=10 teams=1v1v1v1v1v1v1v1 [usual] [both]
+dotnet run -c Release --project src/SpeedTest -- whole 200 Medium purse=Turns new=-32769 old=-32769 from=9000 map="Storm Coast"
+dotnet run -c Release --project src/SpeedTest -- whole 200 Medium new=-1 old=-32769 from=9000 map="Storm Coast"
+dotnet run -c Release --project src/SpeedTest -- prints minutes=12
 PARTS=short LIMIT=500 tools/screens.sh FOLDER
 ```
