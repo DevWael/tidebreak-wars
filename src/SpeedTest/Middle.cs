@@ -22,6 +22,8 @@ internal static class Middle
         if (args.Contains("story")) Story = TextWriter.Synchronized(Console.Out);
         // setups: only who plays where, to count by start places and unions
         if (args.Contains("setups")) { for (int n = 0; n < matches; n++) { MatchSetup one = Setup(map, sea, teams, level, from + (ulong)n); Console.WriteLine($"{map}\t{one.Seed}\t{string.Join(' ', one.Players.Select(p => $"{p.Side}:{p.Start + 1}:{p.Union}:{p.Country}"))}"); } return 0; }
+        // falls: how the first main buildings fell early, and what the friend did
+        if (args.Contains("falls")) { var tales = new string[matches]; Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads", "3"), CultureInfo.InvariantCulture) }, n => tales[n] = Falls.Tell(Setup(map, sea, teams, level, from + (ulong)n) with { SeaFrom = begins })); foreach (string tale in tales) Console.WriteLine(tale); return 0; }
         var rows = new List<string>[matches];
         Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads", "3"), CultureInfo.InvariantCulture) }, n => rows[n] = Play(Setup(map, sea, teams, level, from + (ulong)n) with { SeaFrom = begins }, minutes));
         string[] all = [.. rows.SelectMany(r => r)];
