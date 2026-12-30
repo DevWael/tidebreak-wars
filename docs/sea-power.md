@@ -82,7 +82,18 @@ Decided:
 
 **Hunters:** with a longer reach two Morays that wait won only 25 of 60 against three Pikes, before 41. All other pairs stayed as they were. That is why submarines are left out.
 
-**Sharp battles and missions:** of the twelve sharp battles only A Road of Ice changed. Its ships now come ten seconds later, stay 45 seconds and wait further out. The missions stay as hard as they were: pilots won 141 of 160 with the longer reach and 144 without it. The one that seemed harder, Cold Post, was won 9 of 12 times with other dice, 7 of 12 without the reach. In the missions for two one result went each way.
+**Sharp battles:** of the twelve only A Road of Ice changed. Its ships now come ten seconds later, stay 45 seconds and wait further out.
+
+**Missions:** all of all campaigns and those for two, on Medium, Hard and Admiral, 30 plays each with the sea rules and without them (`SpeedTest -- missions count`). MISSIONS_TOTAL Two became harder, and each was repaired in its own file, not in the rule:
+
+| Mission | Without the rules, won of 30 | With them | Repaired |
+| --- | --- | --- | --- |
+| Cold Post, Hard | 22 | 15 | 25 |
+| Cold Post, Admiral | 18 | 12 | 15 |
+| The Wrong Light, Admiral | 19 | 12 | 18 |
+
+- **Cold Post** has one Lamplighter more.
+- **The Wrong Light:** the boats that guard the way to the light reach further, and the submarines of the player do not. On Admiral he has two boats more, and the patrols come every 58 seconds and not every 50.
 
 **New rules against old, in the same match** (Hard, slow sea, sides changed every other match): the side with all of them won **24 of 38** that ended in 45 minutes. 22 of 60 had no end. Chance alone gives that or more about once in fourteen, so it is likely but not certain that they help.
 
@@ -121,11 +132,18 @@ Slow sea, always with the plan to win with ships. Clicks took seconds on this co
 3. **Malacca, an Admiral of the computer led until 14:00:** given up at 15:32. The Harbour Command fell in the attack that was already going on.
 4. **Wadden Sea, an Admiral led until 5:00, then to the end: defeated at 16:51.** Yard at 9:10, first Lamplighter at 10:30, high water over at 13:00. Four ships were the most at one time. They sank a transport and chased a raider that had already burned an extractor. Bombers took the yard, then the big bomb hit the base, and eight vehicles crossed the dry flats.
 
+Then twice more, with the sea of the usual match (high water at the start and again at 14:00):
+
+5. **Wadden Sea, an Admiral led until 5:00:** given up at 6:50. Four extractors, but the turret in the east fell to tanks over the flats before the yard was paid.
+6. **Storm Coast, an Admiral led until 13:30, half a minute before high water:** given up at 15:32. 53 units, five Lamplighters. They sailed when the sea came, the long way around the south. Two of them were sunk within 50 seconds, and none came to the Russian base. At 14:22 the big bomb of the enemy fell on the base and took nearly all of it.
+
 What that says:
 
-- **The great moment did not come.** Against Hard, the first high water (8:00) is too early for a fleet, and the second one (24:00) is after the match. Ships alone do not win there: they come after the ground is held.
+- **The great moment did not come for the one who plays by hand.** With the old start the first high water (8:00) was too early for a fleet, and the second one (24:00) after the match. With the new start the hour is right: at 13:30 there was a fleet, and the clock said it to the second. But a fleet that only sails when the sea comes needs most of the high water for the way, and damaged ships that leave one by one are lost one by one.
+- **The big bomb takes the moment away.** It fell 22 seconds after high water began, and it did more than any fleet could. One match, so not a rule yet, but worth a look by whoever keeps the times of the big weapons.
+- Ships alone do not win against Hard: they come after the ground is held.
 - **What ships did was clear.** The lines, "ship in danger" and "would wait for deep water, there in 8:41" said in time what the sea would do. Whether it is clear why a base burns under the guns of a fleet was seen only against Easy.
-- **A possible next step,** not done because it is a matter of balance: a yard that is cheaper or quicker to have before the first high water.
+- **A cheaper and quicker yard was tried** and brought nothing, see above.
 
 ## Not done, not proven
 
