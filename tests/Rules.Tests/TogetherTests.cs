@@ -291,11 +291,11 @@ public class TogetherTests
     public void Who_comes_back_knows_what_has_sunk_and_tells_it_on()
     {
         // The second one comes back, then the host is gone, and what he knew is known all the same.
-        // Not in each match does a ship sink before that: one of these has to have it. In the first two the fleets meet early.
+        // Not in each match does a ship sink before that: one of these has to have it. After 13 minutes it is about every second one.
         bool sank = false;
-        foreach (int seed in (int[])[10, 5, 6, 7, 8, 9])
+        foreach (int seed in (int[])[1, 3, 6, 2, 4, 5])
         {
-            string told = Villages.Play(2, 2, 11_000, seed, "Coral Isles", new Weather(25, 20, 30, 20), 4, "7500:crash=1;8500:back=1;10200:crash=0");
+            string told = Villages.Play(2, 2, 16_000, seed, "Coral Isles", new Weather(25, 20, 30, 20), 4, "11500:crash=1;12500:back=1;15200:crash=0");
             Assert.StartsWith("ok", told);
             if (sank = !told.Contains(" 0 ships sank")) break;
         }
