@@ -31,7 +31,7 @@ a_pakistan_submarine0 | denizaltı | [low, nearly flat, presses on denizaltı] A
 a_pakistan_bridge_down0 | yol | [clean fall on the last] Köprü yıkıldı. [busy, hopeful, turns up on yol] Size hemen bir yol bulayım. | -
 a_pakistan_capturing0 | Durun | [indignant, climbing] Binamızı alıyorlar! [higher, as if in a queue] Pardon! Affedersiniz! [all manners gone, hard] Durun! | -
 a_pakistan_captured0 | anahtarınız | [bright surprise, neatly placed] Bina artık bizim. [presents it, small lift on anahtarınız] Buyurun, anahtarınız. | -
-a_pakistan_hacked0 | karardı | [startled, clipped syllables] Bir binayı hacklediler! [lower, slightly lost, lands on karardı] Ekranım karardı! | -
+a_pakistan_hacked0 | karardı | [startled, clipped syllables] Bir binayı hacklediler! [lower, slightly lost, lands on karardı] Ekranım karardı! | Bir binayı kapattılar! Ekranım karardı!
 a_pakistan_ready0 | hazır | [one small arch, up on hazır] Binanız hazır. | -
 a_pakistan_special_ready0 | Özel | [voice opens, Özel blossoms upward] Özel birlik geldi. [delighted, light and skipping] Gelin, siz de bakın, ne olur! | -
 a_pakistan_no_money0 | mahcubum | [lowered voice, behind her hand] Para kalmadı. [blushing, stretches the middle of mahcubum] Çok mahcubum. | -
@@ -45,7 +45,7 @@ a_pakistan_enemy_ready0 | hazır | [tense, high, hard on hazır] Silahları haz�
 a_pakistan_strike0 | Kırmızı | [thrown out, not yet full] Üstünüze geliyor! [racing, peak on Kırmızı] Kırmızı daireden çıkın! [lower, short and raw] Koşun! | -
 a_pakistan_strike_stopped0 | ulaşmadı | [disbelieving, long and soft on ulaşmadı] Attıkları bize ulaşmadı. [audible breath, then tiny and light] Bir nefes alın, zahmet olmazsa. | Onlarınki bize ulaşmadı. Bir nefes alın, zahmet olmazsa.
 a_pakistan_power_ready0 | sizindir | [solemn, slow, straight and low] Silahımız hazır. [hands it over, low bow on sizindir] Takdir sizindir. | Makinemiz hazır. Takdir sizindir.
-a_pakistan_choose_target0 | hedef | [level, polite lift on hedef] Bir hedef gösterin, zahmet olmazsa. | -
+a_pakistan_choose_target0 | hedef | [level, polite lift on hedef] Bir hedef gösterin, zahmet olmazsa. | Bir yer gösterin, zahmet olmazsa.
 a_pakistan_launched0 | Gözüm | [very thin, rises and is held] Silahımız havada. [one tone, steady, weight on Gözüm] Gözüm üstünde. | Bizimki havada. Gözüm üstünde.
 a_pakistan_our_strike_stopped0 | az | [arch cut in the middle] Bizimki yarıda kaldı. [aching, drags out az] O kadar az kalmıştı ki. | -
 a_pakistan_victory0 | Kazandık | [flies up, fully in bloom] Kazandık! [higher, muffled by her hand] Sahiden kazandık! [remembers herself, quieter, still bubbling high] Artık sevinebilirsiniz... [laughs softly, bows down] zahmet olmazsa! | -

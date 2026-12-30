@@ -31,7 +31,7 @@ a_north-korea_submarine0 | Parmak | [low, perfect diction] Düşman denizaltıs�
 a_north-korea_bridge_down0 | daktilo | [one beat, matter of form] Köprü yıkıldı, [typewriter rhythm, secretly proud on daktilo] yeni güzergâhı daktilo ettim bile. | -
 a_north-korea_capturing0 | Masam | [report at double speed, clipped] Bir binamızı alıyorlar! [private tragedy, voice breaks upward on Masam] Masam orada! | -
 a_north-korea_captured0 | Hepsi | [ceremony, broad and slow] Bina ele geçirildi. [tries to sound modest, softer, trembling] Anahtarlar bende. [too high, bitten off] Hepsi! | -
-a_north-korea_hacked0 | Siyah | [startled, voice jumps] Binayı hacklediler! [mortified, rushes, trips on Siyah] Siyah ekrana selam durmuşum! | -
+a_north-korea_hacked0 | Siyah | [startled, voice jumps] Binayı hacklediler! [mortified, rushes, trips on Siyah] Siyah ekrana selam durmuşum! | Binayı kapattılar! Siyah ekrana selam durmuşum!
 a_north-korea_ready0 | denetime | [white-glove neat, chin up on denetime] Bina denetime hazır, Komutanım. | -
 a_north-korea_special_ready0 | Alkış | [curtain up, clear and even] Özel birlik hazır! [eager, faster, jumps on Alkış] Alkış rica ederim. [straight again, smile still audible] Resmen. | -
 a_north-korea_no_money0 | tertemiz | [admits it, stiff and small] Para yok. [holds formation, then rises proudly on tertemiz] Kasa boş ama tertemiz. | -
@@ -45,7 +45,7 @@ a_north-korea_enemy_ready0 | Ellerim | [too controlled, no vibration in the voic
 a_north-korea_strike0 | Kırmızı | [sharp, not yet full] Saldırı var! [the peak, hard on Kırmızı] Kırmızı daireyi terk edin! [lower, form forgotten] Çabuk! | Yukarıda! Kırmızı daireyi terk edin! Çabuk!
 a_north-korea_strike_stopped0 | serbesttir | [holds the last of his air] Düşman saldırısı önlendi. [lets the air go, floats on serbesttir] Nefes almak serbesttir. | Onlarınki önlendi. Nefes almak serbesttir.
 a_north-korea_power_ready0 | ağırmış | [proclaimed slowly, bright brass tone] Silahımız hazır. [brass fades, steps down] Anahtarı... [unprepared, very human on ağırmış] ağırmış. | Makinemiz hazır. Anahtarı... ağırmış.
-a_north-korea_choose_target0 | emrinizi | [courteous, level, small lift on emrinizi] Hedef için emrinizi bekliyorum, Komutanım. | -
+a_north-korea_choose_target0 | emrinizi | [courteous, level, small lift on emrinizi] Hedef için emrinizi bekliyorum, Komutanım. | Yer için emrinizi bekliyorum, Komutanım.
 a_north-korea_launched0 | formu | [triumph over the loudspeaker] Silah ateşlendi! [leafing, sinks step by step from formu] Geri çağırma formu bulamıyorum. | Yola çıktı! Geri çağırma formu bulamıyorum.
 a_north-korea_our_strike_stopped0 | Konuşma | [dutiful, level, little breath behind it] Saldırımız önlendi. [wistful, chin down, Konuşma sinks softly] Konuşma hazırlamıştım. | Bizimki önlendi. Konuşma hazırlamıştım.
 a_north-korea_victory0 | Zafer | [trumpet tone, then higher still] Zafer! [leaps out of the uniform, bright] Mutluyum! [voice tumbling, laughing by mistake] Çok mutluyum! [freezes, much lower] Yani... [salutes, still glowing, warm] resmen! | -

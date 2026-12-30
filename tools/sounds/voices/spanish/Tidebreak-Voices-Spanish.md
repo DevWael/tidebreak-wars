@@ -48,7 +48,7 @@ Read it before each person and after every 50 lines.
 
 1. A strategy game with humour: the player looks down on a coast, builds a base and leads vehicles, ships, aircraft and people on foot.
 2. **The sea is the hero.** Every few minutes the water leaves and vehicles drive over the seabed. Then it comes back, and whoever is still down there is lost.
-3. So two lines matter most: `flood_soon` (**"Agua"**..., the sea comes back, vehicles up to **terreno alto**, high ground) and `ebb_soon` (**"El mar"**..., the sea leaves, ships to **aguas profundas**, deep water). The first begins with **Agua** and mostly climbs, the second begins with **El mar** and falls. (The announcers of the USA and Russia go lower with every danger: with them only the first word tells.) By the first word one knows which. Both say **diez segundos**.
+3. So two lines matter most: `flood_soon` (**"Agua"**..., the sea comes back, vehicles up to **terreno alto**, high ground) and `ebb_soon` (**"El mar"**..., the sea leaves, ships to **aguas profundas**, deep water). The first begins with **Agua** and mostly climbs, the second begins with **El mar** and mostly falls. (The announcers of the USA and Russia go lower with every danger: with them only the first word tells.) By the first word one knows which. Both say **diez segundos**.
 4. A ship that is aground sits on the sand and waits for the water.
 5. A vent is a hot spring in the seabed that earns money. Everybody wants it.
 6. The weapon is the big thing that each side can build once. When a strike is on its way, the player has 11 to 15 seconds to leave the **red** circle.
@@ -213,9 +213,10 @@ In the story `check.py show` prints the line that is heard before. Numbers in fi
 
 - **Funny lines** are said in full earnest. The one who speaks does not know that it is funny. Before the turn a tiny stop, then the last part falls: lower, drier, a little faster. Never laugh about your own joke.
 - **Returning phrases** ("Ya hay café.", "He visto peores.", "Oficialmente.", "¿Lo hice bien?") have been said for thirty years: thrown away, no wink.
+- **"Shh", "Zzz", "Ahem"** and the like are sounds, not letters: make the sound.
 - **Whispered lines** (`unit-sub`, much of `unit-redboat`) stay close and still have a melody: some words are longer, some almost vanish.
 - **The melody of Spanish:** the beats come fast and even, and the life is in the vowels: the stressed vowel of the hit word becomes longer and moves, all the others stay short. No English gaps between words: vowels flow together ("ya hay" is one breath, "se lo advertí" too). Final s, n and d stay audible.
-- **¿ and ¡ in the middle of a line** are the place where the voice changes, not before. A question with a question word (qué, quién, dónde) falls at the end; one without it ("¿Azúcar?") rises.
+- **¿ and ¡ in the middle of a line** are the place where the voice changes, not before. A question with a question word (qué, quién, dónde) falls at the end; one without it ("¿Azúcar?") rises. `play` has the last word.
 - **Everybody says "usted"** to the player, also the rough ones: it is warm here, not stiff. A crew among itself says "ustedes".
 - **Names:** Hatem JÁ-tem, Loretta, Gleb, Henning Brinkwerth BRINK-vert, Stepovenko ste-po-VEN-ko (no e before it), Ryu riu in one beat, Golnar gol-NAR, abuela Anisa a-NI-sa, Karima ka-RI-ma.
 - **Words that a tool may read wrongly:** "fumarola" fu-ma-RO-la; "Comandante" is a title and has no pause before it; "aéreo" keeps every vowel; "km" and numbers are written out in `say`; "este..." when somebody thinks is a hesitation, long and low.
@@ -233,8 +234,8 @@ Which program is best changes every month, so **read the maker's page of today f
 | 3 | Make these first and judge them as if you hated us: `a_egypt_flood_soon0`, `a_russia_ebb_soon0`, `a_france_welcome0`, `a_north-korea_victory0`, `v_tank_select1`, `v_hover_move2`, `v_sub_move4`, `v_drone_select3`, `v_infantry_attack0`, `v_redboat_attack0`, `e_egypt_greeting0`, `e_russia_greeting0`, `m_xii4_sit3`, `m_xii1_early0`, `m_xii4_empty0`, `m_xi4_silence0` | None of them is a reading, nobody was refused |
 | 4 | Everything, person by person: `check.py show PERSON FIRST_LINE`. **3 takes for each line, 5 for feeling 4, 8 for feeling 5.** Change the direction, the stability or the speed between them, not only the seed. `check.py takes FOLDER PERSON`, choose, finish, `progress.csv`, part 0 | `check.py todo FOLDER` shows nothing |
 | 5 | After each person `check.py alive FOLDER PERSON`. Make again what is FLAT, and the lines it names when a person has one height only | At most 5 of 100 stay flat, named in `notes.txt` |
-| 6 | Write down with speech recognition what each file says (`heard.csv`: file, text; set to Spanish of Mexico; accents, "10 segundos" and names in another spelling are no fault), `check.py heard FOLDER`. Listen again to every difference. Numbers written as digits are no fault | Only other spellings are left. `pack` wants a row for every file |
-| 7 | `check.py check FOLDER`, repair, write `notes.txt`, `check.py pack FOLDER` (a minute or two for everything) | The zip is there |
+| 6 | Write down with speech recognition what each file says (`heard.csv`: file,text; set to Spanish of Mexico; accents, "10 segundos" and names in another spelling are no fault), `check.py heard FOLDER`. Listen again to every difference. Numbers written as digits are no fault | Only other spellings are left. `pack` wants a row for every file. No speech recogniser? Never invent rows: say so in `notes.txt` and use `--anyway` |
+| 7 | `check.py check FOLDER`, repair, write `notes.txt`, `check.py pack FOLDER` (up to 8 minutes on a small machine: give it a long time limit) | The zip is there |
 
 **Where things are.** FOLDER is one working folder of your choice, for example `work`:
 
@@ -246,7 +247,7 @@ work/cast.json  progress.csv  heard.csv  notes.txt    progress: person,lines_don
 work/missing.csv  dialogue.csv                        only when something was refused, part 5
 ```
 
-After an interruption run `todo` and go on.
+After an interruption run `todo`, and `check FOLDER PERSON` for the last person (it finds half files), and go on.
 
 **How much it is.** About 5,500 takes. That is a lot of small requests, so work on in one line and save as you go. **When your quota is small,** do this: two takes for each line and three for feeling 4 and 5, everybody complete; then use what is left for more takes of the announcers, and after them of the story. Rather all people with two takes than half of them with eight.
 
@@ -256,7 +257,7 @@ After an interruption run `todo` and go on.
 
 **A line stays flat?** In this order: other words in the instruction (a wish, not a feeling: "make him run", not "be urgent"); a scene around it; stability lower; speed 5 to 10% up; another tool for the whole person. Six more takes at most, then keep the best and name it.
 
-**Finishing a file:** OGG Vorbis, quality 5 or better, mono, 44,100 Hz. 0.03 s of silence before, 0.1 s after. Loudness -16 LUFS, 1 more or less is fine; true peak below -1 dBTP. Change only the volume of the whole file; a small limiter for single peaks is allowed (`alimiter=limit=0.84:attack=2:release=50:level=disabled`). No compressor, no noise filter, no echo, no radio. Too long: shorten the pauses, then `atempo` up to 1.08, else a quicker take.
+**Finishing a file:** OGG Vorbis, quality 5 or better, mono, 44,100 Hz. 0.03 s of silence before, 0.1 s after. Loudness -16 LUFS, 1 more or less is fine; true peak below -1 dBTP. Change only the volume of the whole file; a small limiter for single peaks is allowed (`alimiter=limit=0.75:attack=2:release=50:level=disabled`). When the limiter has to take away more than 3 dB, take another take. Measure the finished OGG with its silence, not the WAV. No compressor, no noise filter, no echo, no radio. Too long: shorten the pauses, then `atempo` up to 1.08, else a quicker take.
 
 **Limits that the script tests:** each line by its feeling; each person 9 half tones (dry people 7.5) and 20.5 dB of energy on average (dry people 18.5: the distance between light small words and the hit word); the middle of each person within a third of the Hz in part 2; the lines of one person at least 2.0 half tones apart (dry people 1.4) and not more than 6; a whispered line has no pitch and needs 14 dB of energy; everything together 10.5. **By ear:** a line that sounds like somebody else is made again, whatever the numbers say. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
 
@@ -588,7 +589,7 @@ a_russia_vent_taken1 | Ya tenemos la fumarola. Qué buenas manos, criatura. | = 
 a_russia_vent_lost0 | Ya no está la fumarola. Qué uñas tan largas tienen. | = | The neighbours helped themselves to your money spring. You lock the bread cupboard while you talk about them. | 2 | self | low | normal | uñas | - | 4.0 | [sour, dry, voice closes] Ya no está la fumarola. [dry, draws out "uñas"] Qué uñas tan largas tienen.
 a_russia_vent_lost1 | Perdimos una fumarola. Después del té vamos por ella. | = | The other side sits on your money spring. You stick the needle into the wool and leave it there; that says enough. | 2 | player | low | slow | té | - | 5.1 | [plain as weather, sinks low] Perdimos una fumarola. [lazy, a promise underneath, rests on "té"] Después del té vamos por ella.
 a_russia_vent_threat0 | Alguien anda en la fumarola. Vaya. Rápido. | = | You hear steps at your money spring that you don't know. An old woman doesn't open to such people, so you send the boy. | 4 | player | low | quick | fumarola | - | 3.2 | [low, suddenly sharp on "fumarola"] Alguien anda en la fumarola. [short shove of breath] Vaya. [bites it, lower] Rápido.
-a_russia_attacked0 | Están lastimando a los nuestros. Vaya con ellos. | = | You are already half out of the chair, and at your age that means something. He had better run. | 3 | player | normal | quick | nuestros | - | 3.4 | [rough catch, leans hard on "nuestros"] Están lastimando a los nuestros. [steady hand, falling] Vaya con ellos.
+a_russia_attacked0 | Están lastimando a los nuestros. Vaya con ellos. | = | You are already half out of the chair, and at your age that means something. He had better run. | 3 | player | normal | quick | nuestros | Los nuestros están en apuros. Vaya con ellos. | 3.4 | [rough catch, leans hard on "nuestros"] Están lastimando a los nuestros. [steady hand, falling] Vaya con ellos.
 a_russia_base_attacked0 | Le dieron a la base. A casa, criatura. Rápido. | = | The glasses sing in your cupboard and dust falls on the tablecloth. You turn him round by the shoulders, homewards. | 4 | player | low | quick | base | - | 3.5 | [drops the voice, weight on "base"] Le dieron a la base. [calls low, like at dusk] A casa, criatura. [hard end, no breath] Rápido.
 a_russia_hq_danger0 | El centro de mando, criatura. Se nos cae. Venga. | = | You hold up a beam with your old hands and don't let him hear how heavy it is. You need his hands here too. | 5 | player | low | rush | mando | - | 3.3 | [strained, all weight on "mando"] El centro de mando, criatura. [squeezed under the weight] Se nos cae. [low, hard, no breath left] Venga.
 a_russia_building_lost0 | Se cayó un edificio. He visto peores. | = | You count the people who come out of the dust, and nobody is missing. You brush off his shoulder. | 2 | player | low | normal | cayó | - | 3.1 | [sighs through it, sinks on "cayó"] Se cayó un edificio. [worn smooth, flat and low] He visto peores.
@@ -2009,10 +2010,10 @@ python3 check.py show PERSON [N]         prints the person, the card and 50 line
 python3 check.py todo FOLDER             what is still missing in FOLDER/sounds, person by person
 python3 check.py alive FOLDER [PERSON]   range of pitch and energy, speed and pauses of every file; which are FLAT and must be made again
 python3 check.py takes FOLDER [PERSON]   for takes/FILE-1.wav, -2.wav ...: how alive each take is, the liveliest first
-python3 check.py check FOLDER            names, format, length, loudness, silence, copies and alive together; writes faults.txt, list.csv
+python3 check.py check FOLDER [PERSON]   names, format, length, loudness, silence, copies and alive together; writes faults.txt, list.csv
 python3 check.py pack FOLDER [--anyway]  check, and then the zip. FOLDER/notes.txt must be there. Files in FOLDER/missing.csv (file, reason) may be missing.
 Needs Python 3.9, ffmpeg and numpy. It reads the lines from Tidebreak-Voices-Spanish.md beside it.
-python3 check.py heard FOLDER            compares FOLDER/heard.csv (file, text), what a speech recogniser has understood, with the words"""
+python3 check.py heard FOLDER            compares FOLDER/heard.csv (file,text), what a speech recogniser has understood, with the words"""
 import csv, hashlib, json, re, statistics, subprocess, sys, unicodedata, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -2047,8 +2048,12 @@ ORDER = [r[0] for r in block("story")]  # the lines of each mission in the order
 
 def table(path, *head):
     """The rows of a table that you wrote. A wrong first row is named."""
-    with open(path, encoding="utf-8-sig") as f: got = csv.DictReader(f); names = [n.strip() for n in got.fieldnames or []]; out = list(got)
-    return out if names == list(head) else sys.exit(f"The first row of {path.name} has to be: {','.join(head)}")
+    if not path.is_file(): sys.exit(f"{path} is not there. Its first row is: {','.join(head)}")
+    with open(path, encoding="utf-8-sig") as f: names, *out = list(csv.reader(f)) or [[]]
+    if [n.strip() for n in names] == list(head): return [dict(zip(head, [*r, "", ""])) for r in out if r and r[0].strip()]
+    told = f"The first row of {path.name} has to be: {','.join(head)}"
+    if "--anyway" not in sys.argv: sys.exit(told)
+    print(told + ". It is left out"); return []
 
 SAME = {"10": "diez", "80": "ochenta", "1962": "milnovecientossesentaydós", "1961": "milnovecientossesentayuno"}  # two spellings of one sound
 
@@ -2162,7 +2167,7 @@ def check(top, wanted):
     for n, (_, bad, print_) in zip(names, got): faults += bad + ([f"{n}: the same recording as {seen[print_]}"] if print_ in seen else []); seen.setdefault(print_, n)
     for p in dict.fromkeys(r["person"] for r in wanted.values()):
         own = [n for n, r in wanted.items() if r["person"] == p]; gone = [n for n in own if n not in there]
-        if len(gone) == len(own) or len(gone) > 3 and len(gone) > len(own) * .15: faults.append(f"{p}: {len(gone)} of {len(own)} lines are missing. A whole person must not fall: part 5, When the tool refuses")
+        if len(gone) == len(own) or len(gone) > max(1, len(own) * .15): faults.append(f"{p}: {len(gone)} of {len(own)} lines are missing. A whole person must not fall: part 5, When the tool refuses")
     if (top / "missing.csv").is_file():
         for r in csv.reader(open(top / "missing.csv", encoding="utf-8-sig")):
             if r and r[0].strip() not in ("", "file") and (r[0].strip().removesuffix(".ogg") + ".ogg" not in every or len(r) < 2 or not r[1].strip()): faults.append(f"{r[0]}: in missing.csv, but no such line or no reason")
@@ -2207,8 +2212,7 @@ if __name__ == "__main__":
     if order == "heard":
         no = 0; told = set(); extra = top / "dialogue.csv"
         spared = {r["file"].removesuffix(".ogg") + ".ogg": r["dialogue"] for r in table(extra, "file", "dialogue")} if extra.is_file() else {}
-        if open(top / "heard.csv", encoding="utf-8-sig").readline().strip().replace(" ", "") != "file,text": sys.exit("The first row of heard.csv has to be: file,text")
-        for r in csv.DictReader(open(top / "heard.csv", encoding="utf-8-sig")):
+        for r in table(top / "heard.csv", "file", "text"):
             n = r["file"].removesuffix(".ogg") + ".ogg"; told.add(n)
             if n not in wanted: print(f"{n}: no such line"); continue
             if n in wanted and plain(r["text"]) not in (plain(wanted[n]["words"]), plain(wanted[n]["say"]), plain(spared.get(n, "")) or None): no += 1; print(f"{n}\n  words {wanted[n]['words']}\n  heard {r['text']}")
@@ -2233,17 +2237,18 @@ if __name__ == "__main__":
             for f in files:
                 if f.name not in [n for n, _ in got]: print(f"{f.name}: cannot be read, make it again")
             print(name, "feeling", wanted[name + ".ogg"]["feeling"], " ; ".join(f"{n} pitch {m['pitch_range']} energy {m['energy_range']} {m['seconds']}s" + (" FLAT" if flat(m, wanted[name + ".ogg"]) else " WILD, listen for breaks" if m["pitch_range"] > 16 else "") + (" TOO LONG" if m["seconds"] + .13 > float(wanted[name + ".ogg"]["longest"]) else "") for n, m in got))
-    if order in ("check", "pack") and not person: print("This takes a minute or two", flush=True)
+    if order in ("check", "pack") and not person: print("This takes a minute or two, up to 8 on a small machine", flush=True)
     if order == "check": good, dead, _, people = check(top, wanted); sys.exit(0 if good and dead <= len(wanted) * .05 and not people else 1)
     if order == "pack":
         if person: sys.exit("pack takes everybody, not one person")
+        if not (top / "notes.txt").is_file(): sys.exit("Not packed: notes.txt is missing")
+        told = {r["file"].removesuffix(".ogg") + ".ogg" for r in table(top / "heard.csv", "file", "text")} if (top / "heard.csv").is_file() else set(); silent = [n for n in wanted if made(top, n) and n not in told]
+        if silent and not anyway: sys.exit(f"Not packed: nobody has written down what {len(silent)} files say (heard.csv, part 4, step 6), for example {silent[0]}")
         good, dead, given_up, people = check(top, wanted)
         if not good and not anyway: sys.exit("Not packed: repair the faults first, or name what cannot be made in missing.csv")
         if not anyway and people: sys.exit(f"Not packed: {people} people (or everything together) are flat, see faults.txt. This is the old complaint. Make their flattest lines again (part 4). Only when six more takes did not help: name them in notes.txt and use pack FOLDER --anyway")
         if not anyway and len(given_up) > 40: sys.exit(f"Not packed: {len(given_up)} files are given up, at most 40 may be. Try another tool, or as the last way: pack FOLDER --anyway")
         if not anyway and dead > len(wanted) * .05: sys.exit(f"Not packed: {dead} flat readings. Make them again (part 4), at most {int(len(wanted) * .05)} may stay, named in notes.txt")
-        told = {r["file"].removesuffix(".ogg") + ".ogg" for r in table(top / "heard.csv", "file", "text")} if (top / "heard.csv").is_file() else set(); silent = [n for n in wanted if made(top, n) and n not in told]
-        if silent and not anyway: sys.exit(f"Not packed: nobody has written down what {len(silent)} files say (heard.csv, part 4, step 6), for example {silent[0]}")
         if not (top / "notes.txt").is_file(): sys.exit("Not packed: notes.txt is missing")
         target = Path("tidebreak-voices-spanish.zip")
         with zipfile.ZipFile(target, "w", zipfile.ZIP_STORED) as z:

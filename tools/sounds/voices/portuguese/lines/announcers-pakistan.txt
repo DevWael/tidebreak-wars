@@ -31,7 +31,7 @@ a_pakistan_submarine0 | barulho | [low, nearly flat, very close] Comandante, um 
 a_pakistan_bridge_down0 | caminho | [clean fall on the last] A ponte não está mais lá. [busy, hopeful, turns up on caminho] Um momento, eu acho um caminho. | -
 a_pakistan_capturing0 | Parem | [indignant, climbing] Estão levando nosso prédio! [higher, as if in a queue] Com licença! [all manners gone, hard] Parem! | -
 a_pakistan_captured0 | chave | [bright surprise, neatly placed] O prédio agora é nosso. [presents it, small lift on chave] Aqui está a sua chave. | -
-a_pakistan_hacked0 | preta | [startled, clipped syllables] Hackearam um prédio! [lower, slightly lost, lands on preta] Minha tela ficou preta! | -
+a_pakistan_hacked0 | preta | [startled, clipped syllables] Hackearam um prédio! [lower, slightly lost, lands on preta] Minha tela ficou preta! | Desligaram um prédio! Minha tela ficou preta!
 a_pakistan_ready0 | pronto | [one small arch, up on pronto] Seu prédio está pronto. | -
 a_pakistan_special_ready0 | ver | [voice opens, blossoms upward] A unidade especial chegou! [delighted, light and skipping, second ver higher] Venha ver, venha ver! | -
 a_pakistan_no_money0 | vergonha | [lowered voice, behind her hand] Ficamos sem dinheiro. [blushing, stretches vergonha] Que vergonha. | -
@@ -45,7 +45,7 @@ a_pakistan_enemy_ready0 | lado | [tense, high, thin] A arma deles está pronta! 
 a_pakistan_strike0 | vermelho | [thrown out, not yet full] Está caindo! [racing, peak on vermelho] Saiam do círculo vermelho! [lower, short and raw] Corram! | -
 a_pakistan_strike_stopped0 | Respire | [disbelieving, long and soft] O ataque foi barrado. [audible breath, then tiny on Respire] Respire. [light bow, almost a laugh] Por gentileza. | Já passou. Respire. Por gentileza.
 a_pakistan_power_ready0 | lugar | [solemn, slow, straight and low] Nossa arma está pronta. [softer, honest, low bow on lugar] Eu não queria estar no seu lugar. | Nossa máquina está pronta. Eu não queria estar no seu lugar.
-a_pakistan_choose_target0 | alvo | [level, polite lift on alvo] Escolha o alvo. [looks away, soft fall] Por gentileza. | -
+a_pakistan_choose_target0 | alvo | [level, polite lift on alvo] Escolha o alvo. [looks away, soft fall] Por gentileza. | Escolha o lugar. Por gentileza.
 a_pakistan_launched0 | ar | [very thin, rises on ar, held] Nossa arma está no ar. [doesn't blink, one tone] Estou acompanhando. | Já está no ar. Estou acompanhando.
 a_pakistan_our_strike_stopped0 | pouquinho | [arch cut in the middle] Nosso ataque não passou. [aching, drags out pouquinho] Faltava só um pouquinho. | Não passou. Faltava só um pouquinho.
 a_pakistan_victory0 | vencemos | [flies up, fully in bloom] Vencemos! [again, much softer, almost squeaking] Vencemos mesmo! [remembers herself, quieter, a laugh in the breath] Já podem comemorar... por gentileza. | -

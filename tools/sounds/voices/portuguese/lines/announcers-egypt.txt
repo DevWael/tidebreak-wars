@@ -18,7 +18,7 @@ a_egypt_vent_taken1 | sapato | [one long laughing run up, wide open on sapato] C
 a_egypt_vent_lost0 | feira | [short wail, not too serious] Lá se foi o gêiser! [scolds the world, leans on feira] E era o dinheiro da feira! | - | moment=They took the money spring. You turn your purse upside down over the kitchen table, and one button falls out where the market money was.
 a_egypt_vent_lost1 | nariz | [out of the window, loud] Pegaram o gêiser! [slower, wounded, leans on nariz] Bem debaixo do meu nariz! | -
 a_egypt_vent_threat0 | mão | [smacks hands, very sharp on mão] Tira a mão do nosso gêiser! [sends them running, wide] Corre lá, gente! | -
-a_egypt_attacked0 | meninos | [hot from the chest, weight on meninos] Tão batendo nos meus meninos! [short, lower] Vai! [hoarse edge, rolling] Ajuda eles! | -
+a_egypt_attacked0 | meninos | [hot from the chest, weight on meninos] Tão batendo nos meus meninos! [short, lower] Vai! [hoarse edge, rolling] Ajuda eles! | Meus meninos precisam de ajuda! Vai! Ajuda eles!
 a_egypt_base_attacked0 | casa | [loud, hard, running up] Tão atacando a base! [the peak, casa thrown wide] Já pra casa! [falling, sweeps the street] Todo mundo! | Tem briga na base! Já pra casa! Todo mundo!
 a_egypt_hq_danger0 | casa | [torn out, high] O QG! [faster, pulling at you, level] Salva o QG! [the peak, all weight on casa] É a nossa casa! | -
 a_egypt_building_lost0 | inteiro | [startled, drops quickly] Um prédio caiu! [checks them, voice wobbling up on inteiro] Tá todo mundo inteiro? [relief, warm and quick, ends high] Já comeu? | -

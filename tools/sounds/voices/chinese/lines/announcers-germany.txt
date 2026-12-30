@@ -45,7 +45,7 @@ a_germany_enemy_ready0 | 秒 | [glass cold, shut hard] 他们的武器就绪。 
 a_germany_strike0 | 红圈 | [hard and level, not yet full] 打过来了！ [racing, peak on 红圈] 红圈里不许留人！ | 冲这儿来了！红圈里不许留人！
 a_germany_strike_stopped0 | 焊得 | [level, breath out, drops] 他们打空了。 [one dry tap, lower on 焊得] 焊得太差。 [lightly, almost cheerful] 我早说过。 | 他们那个没飞到。焊得太差。我早说过。
 a_germany_power_ready0 | 您 | [grave, steady as a beam] 武器就绪。 [quieter, professional] 我查了两遍。 [slower, a tap on 您] 您，再想一遍。 | 机器就绪。我查了两遍。您，再想一遍。
-a_germany_choose_target0 | 铅笔 | [neutral, placed with care] 请标出目标。 [thin line, precise tap on 铅笔] 手指头太粗，用铅笔。 | -
+a_germany_choose_target0 | 铅笔 | [neutral, placed with care] 请标出目标。 [thin line, precise tap on 铅笔] 手指头太粗，用铅笔。 | 请标出地方。手指头太粗，用铅笔。
 a_germany_launched0 | 撤回键 | [heavy, slow to the end] 武器已经升空。 [searching, voice bends on 撤回键] 这面板上，没有撤回键。 | 它已经升空。这面板上，没有撤回键。
 a_germany_our_strike_stopped0 | 没错 | [knocks once, dry] 我们那一下给拦了。 [stiff, a crack in 没错] 我的计算，没错。 | -
 a_germany_victory0 | 赢了 | [breaks loose, 赢了 loud and long] 赢了！ [stumbles over it, brighter] 全都运转正常！ [higher, astonished] 全都！ [drops, suddenly shy] 您……您也是。 [small, warm, turned away] 我早说过。 | -

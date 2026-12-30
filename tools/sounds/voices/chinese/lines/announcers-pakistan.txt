@@ -31,7 +31,7 @@ a_pakistan_submarine0 | 别出声 | [low, nearly flat] 潜艇，就在我们下�
 a_pakistan_bridge_down0 | 找条路 | [clean fall on the last] 桥塌了。 [busy, quick, hopeful on 找条路] 您稍等，我给您找条路。 | -
 a_pakistan_capturing0 | 站住 | [indignant, climbing] 他们进了我们的楼！ [higher, as if in a queue] 哎，请问…… [all manners gone, hard on 站住] 站住！ | - | moment=Red points walk up the stairs of your house, and in seconds it is theirs. You begin with a polite question, and it turns into a command.
 a_pakistan_captured0 | 钥匙 | [bright surprise, neatly placed] 他们的楼归您了。 [presents it, small lift on 钥匙] 钥匙，请收好。 | -
-a_pakistan_hacked0 | 全黑 | [startled, clipped syllables] 有人黑了一座楼！ [lower, slightly lost, lands on 全黑] 我这屏幕也全黑了！ | -
+a_pakistan_hacked0 | 全黑 | [startled, clipped syllables] 有人黑了一座楼！ [lower, slightly lost, lands on 全黑] 我这屏幕也全黑了！ | 有人关了一座楼！我这屏幕也全黑了！
 a_pakistan_ready0 | 好了 | [one small arch, settles brightly on 好了] 打扰一下，您的楼好了。 | -
 a_pakistan_special_ready0 | 王牌 | [voice opens, 王牌 in full bloom] 王牌到了！ [delighted, light and skipping] 您快来看，快来看呀！ | -
 a_pakistan_no_money0 | 不好意思 | [lowered voice, behind her hand] 钱用完了。 [blushing, stretches 不好意思 in the middle] 哎呀，真不好意思。 | -
@@ -45,7 +45,7 @@ a_pakistan_enemy_ready0 | 别聚 | [tense, high, hard] 他们的武器准备好�
 a_pakistan_strike0 | 红圈 | [thrown out, not yet full] 掉下来了！ [racing, peak on 红圈] 快出红圈！ [lower, short and raw] 别客气了，跑！ | - | moment=A white point drops towards the red circle, and only seconds are left. You tell them all by radio to forget their manners and run.
 a_pakistan_strike_stopped0 | 真的 | [disbelieving, long and soft] 拦住了…… [audible breath, then a small lift on 真的] 真的拦住了。 [tiny and light, falling] 您喝口水吧。 | -
 a_pakistan_power_ready0 | 您 | [solemn, slow, straight and low] 我们的武器准备好了。 [hands it over, low bow on 您] 主意，得您来拿。 | 我们的机器准备好了。主意，得您来拿。
-a_pakistan_choose_target0 | 目标 | [level, polite lift on 目标] 请您指个目标。 [soft bow, turned aside] 劳驾了。 | -
+a_pakistan_choose_target0 | 目标 | [level, polite lift on 目标] 请您指个目标。 [soft bow, turned aside] 劳驾了。 | 请您指个地方。劳驾了。
 a_pakistan_launched0 | 盯着 | [very thin, rising, held] 武器飞上去了。 [holds her breath, one tone on 盯着] 我替您盯着。 | 它飞上去了。我替您盯着。
 a_pakistan_our_strike_stopped0 | 一点点 | [arch cut in the middle] 我们那个，半路让人拦下了。 [aching, soft and long on 一点点] 就差一点点。 | -
 a_pakistan_victory0 | 我们赢了 | [bursts out, still short] 赢了！ [highest and widest, in full bloom on 我们赢了] 哎呀，我们赢了！ [remembers herself, quieter, still bubbling] 现在可以欢呼了…… [laughs softly, small and polite] 您请。 | -

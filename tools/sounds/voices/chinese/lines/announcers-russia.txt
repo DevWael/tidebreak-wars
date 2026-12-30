@@ -18,7 +18,7 @@ a_russia_vent_taken1 | 真巧 | [in passing, needles clicking, low] 热泉有了
 a_russia_vent_lost0 | 真长 | [sour, dry, voice closes] 热泉没了。 [dry, draws out 真长] 那边的人，手可真长。 | -
 a_russia_vent_lost1 | 喝完茶 | [plain as weather, sinks low] 丢了个热泉。 [lazy, a promise underneath, on 喝完茶] 喝完茶，咱们去拿。 | -
 a_russia_vent_threat0 | 生人 | [low, suddenly sharp on 生人] 热泉那儿有生人。 [short shove of breath] 去看看。 [bites it, lower] 快。 | -
-a_russia_attacked0 | 欺负 | [rough catch, leans hard on 欺负] 有人欺负咱们的人。 [steady hand, falling] 快去，护着他们。 | -
+a_russia_attacked0 | 欺负 | [rough catch, leans hard on 欺负] 有人欺负咱们的人。 [steady hand, falling] 快去，护着他们。 | 咱们的人有麻烦。快去，护着他们。
 a_russia_base_attacked0 | 基地 | [drops the voice, weight on 基地] 打到基地了。 [calls low, like at dusk] 孩子，回家。 [hard end, no breath] 快。 | 基地出事了。孩子，回家。快。
 a_russia_hq_danger0 | 指挥中心 | [strained, all weight on 指挥中心] 孩子，指挥中心…… [squeezed under the weight] 要倒了。 [low, hard, no breath left] 快来。 | -
 a_russia_building_lost0 | 倒 | [sighs through it, sinks on 倒] 倒了座楼。 [worn smooth, flat and low] 比这糟的我都见过。 | -

@@ -31,7 +31,7 @@ a_north-korea_submarine0 | 踮着脚 | [low, perfect diction] 下方发现潜艇
 a_north-korea_bridge_down0 | 请查收 | [one beat, matter of form] 桥梁已断。 [typewriter rhythm, secretly proud on 请查收] 新路线已打印，请查收。 | -
 a_north-korea_capturing0 | 办公桌 | [report at double speed, clipped] 他们在抢占我方楼房！ [private tragedy, voice breaks open on 办公桌] 我的办公桌还在里面！ | - | speed=rush
 a_north-korea_captured0 | 全部 | [ceremony, broad and slow] 楼房接收完毕。 [tries to sound modest, softer, trembling] 钥匙都在我这儿。 [too high, bitten off on 全部] 全部！ | -
-a_north-korea_hacked0 | 黑屏 | [startled, voice jumps] 楼房遭黑客入侵！ [mortified, rushes, trips on 黑屏] 我对着黑屏敬了礼！ | -
+a_north-korea_hacked0 | 黑屏 | [startled, voice jumps] 楼房遭黑客入侵！ [mortified, rushes, trips on 黑屏] 我对着黑屏敬了礼！ | 楼房断电！我对着黑屏敬了礼！
 a_north-korea_ready0 | 检阅 | [neat, even, then full chest on 检阅] 楼房竣工，请您检阅。 | -
 a_north-korea_special_ready0 | 鼓掌 | [curtain up, clear and even] 王牌到位！ [eager, faster, bright on 鼓掌] 请鼓掌！ [straight again, smile still audible] 特此通报。 | -
 a_north-korea_no_money0 | 干净 | [admits it, stiff and small] 资金为零。 [holds formation, then proud, broad on 干净] 保险柜空了，但是很干净。 | -
@@ -45,7 +45,7 @@ a_north-korea_enemy_ready0 | 手 | [too controlled, no vibration] 他们的武�
 a_north-korea_strike0 | 红圈 | [sharp, not yet full] 来袭！ [the peak, hard on 红圈] 全体离开红圈！ [lower, form forgotten] 快快快！ | -
 a_north-korea_strike_stopped0 | 呼吸 | [holds the last of his air] 他们没打中。 [lets the air go, floats on 呼吸] 现在，准许呼吸。 | 他们的没到达。现在，准许呼吸。
 a_north-korea_power_ready0 | 沉 | [proclaimed slowly, bright brass tone] 我方武器就绪。 [brass fades, steps down] 这把钥匙…… [unprepared, very human on 沉] 好沉。 | 我方机器就绪。这把钥匙……好沉。
-a_north-korea_choose_target0 | 目标 | [courteous, level, small lift on 目标] 请指挥官指定目标。 | -
+a_north-korea_choose_target0 | 目标 | [courteous, level, small lift on 目标] 请指挥官指定目标。 | 请指挥官指定地点。
 a_north-korea_launched0 | 表格 | [triumph over the loudspeaker] 武器升空！ [leafing, sinks line by line to 表格] 报告……我没有召回它的表格。 | 机器升空！报告……我没有召回它的表格。
 a_north-korea_our_strike_stopped0 | 讲话稿 | [dutiful, level, little breath behind it] 我方武器遭到拦截。 [wistful, sinks softly on 讲话稿] 我还写了讲话稿。 | 我方机器遭到拦截。我还写了讲话稿。
 a_north-korea_victory0 | 胜利 | [trumpet tone on 胜利, then higher still] 胜利！ [leaps out of the uniform, bright] 我很高兴！ [voice tumbling, laughing by mistake] 太高兴了！ [freezes, much lower] 我是说…… [salutes, still glowing] 特此通报。 | -

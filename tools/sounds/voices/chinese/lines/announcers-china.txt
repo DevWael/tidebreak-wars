@@ -31,7 +31,7 @@ a_china_submarine0 | 潜艇 | [stern, slow, no echo] 全班安静。 [low, place
 a_china_bridge_down0 | 解法 | [smooth, wiped away] 桥没了。 [curious, slow, takes time on 解法] 还有别的解法吗？ [small challenge, warm] 您找找。 | -
 a_china_capturing0 | 拦住 | [caught red-handed, high] 他们溜进来占楼了！ [the peak, sharp on 拦住] 拦住他们！ | -
 a_china_captured0 | 满分 | [tries to stay strict, stretched] 他们的楼，拿下了。 [fails, glowing, savours 满分] 满分。 | -
-a_china_hacked0 | 黑 | [thinks aloud, slowly] 一座楼停了。 [tests it, light] 坏了？没坏。 [found it, dry snap on 黑] 让人给黑了。 | -
+a_china_hacked0 | 黑 | [thinks aloud, slowly] 一座楼停了。 [tests it, light] 坏了？没坏。 [found it, dry snap on 黑] 让人给黑了。 | 一座楼停了。坏了？没坏。让人给关了。
 a_china_ready0 | 哪儿 | [over his shoulder, crisp] 楼盖完了。 [chin up, brief on 哪儿] 放哪儿？ | -
 a_china_special_ready0 | 课本 | [quick and bright, like a boy] 王牌来了！ [gleeful, tumbling along, wide on 课本] 这个，课本上可没有！ | -
 a_china_no_money0 | 挣钱 | [deadpan, level, drops on 挣钱] 今天的作业：挣钱。 [draws the zero, slow] 咱们没钱了。 | -
