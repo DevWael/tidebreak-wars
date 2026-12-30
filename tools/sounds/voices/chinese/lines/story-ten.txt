@@ -45,7 +45,7 @@ m_ten2_float0 | 刚才 | [begins, loses the breath] 我的坦克…… [barely a
 m_ten2_nicely0 | 好看 | [honest wonder, 好看 soft and round] 它们漂得真好看！ | -
 m_ten2_fair0 | 厨房 | [two even scales, 厨房 a tap higher] 您拜访我的保险柜，我拜访您的厨房。 [satisfied, comes down to rest] 很公平。 | -
 m_ten2_sorry0 | 真的 | [bouncing on the beat, cheerful weight on 真的] 别怕，是演习！子弹是真的。 [lower, has reassured herself] 第十二页就是这么写的。 | 别怕，是演习！响声是真的。第十二页就是这么写的。
-m_ten2_evening0 | 现在 | [mild and regretful, running even] 不早了，明天还要上班。 [harder, firm knock on 现在] 我们现在就收尾。 | -
+m_ten2_evening0 | 现在 | [mild and regretful, running even] 不早了，明天还要上班。 [harder, firm knock on 现在] 我们现在就结束。 | -
 m_ten2_locks0 | 不碰 | [hushed, nearly on tiptoe] 要塞开了。 [craftsman's respect, slower, 不碰 just breath] 亨宁的锁，我不碰。 | -
 m_ten2_opened1 | 一个下午 | [hurt, slow, higher at the end] 三道锁，全开了？ [admiration gets in, 一个下午 warm and long] 就一个下午？ | -
 m_ten2_copy1 | 总要 | [smells smoke, brief, low and clipped] 手册烧了。保险柜里还有一份。 [deep respect, lower, leans on 总要] 亨宁总要留一份。 | -
@@ -90,7 +90,7 @@ m_ten3_gone0 | 不见 | [breaks off reading, low and bare] 格列布…… [quie
 m_ten3_told0 | 走开 | [answers, then hears it, 走开 fading] 我叫它走开…… [air leaves, voice drops] 它很听话。 | -
 m_ten3two_wet-tank0 | 试过了 | [water at the hatch, still slow to alarm] 放开拉杆，指挥官。 [for the record, slow, very level] 我的坦克不会游泳。 [very dry for a wet man, 试过了 drops] 试过了。 | 放开拉杆，指挥官。我的车不会游泳。试过了。
 m_ten3two_swim0 | 海水 | [reads it fast and firm] 第九页：守卫不会游泳。 [urgent, still correct, 海水 called out] 放海水，指挥官，拜托！ | -
-m_ten4_briefing0 | 不见 | [official tone, but 不见 comes out hollow] 十号站不见了，大海也停了。 [slower, quieter, no form left] 水退下去，再没回来。 | - | moment=The new machine has run away. Henning reads it out like an official notice; then he looks at the empty bay, and the water has stayed away as well.
+m_ten4_briefing0 | 不见 | [official tone, but 不见 comes out hollow] 十号站不见了，大海也停了。 [slower, quieter, no form left] 水退下去，就再没回来。 | - | moment=The new machine has run away. Henning reads it out like an official notice; then he looks at the empty bay, and the water has stayed away as well.
 m_ten4_briefing1 | 我 | [to his boots, breath first] 它进了丛林。 [takes the blame, 我 low and plain] 是我叫它走的。 | -
 m_ten4_briefing2 | 大家 | [firm, order restored] 那就去找它。 [warmer, wide on 大家] 大家一起去。 [mild, dry, one tone lower] 还有，小声点，格列布。 | -
 m_ten4_game0 | 最爱 | [small and damp, then lights up] 你们在找我吗？ [tries to stay low, 最爱 bursts out anyway] 我最爱这个游戏了！ [giggling, tries to be quiet] 还远着呢！ | -
@@ -126,7 +126,7 @@ m_ten4_book0 | 对不起 | [curious, 对不起 climbing into a question] 对不�
 m_ten4_write0 | 写进去 | [short breath, then daring weight on 写进去] 那我们就写进去。 [writes as he speaks, slow and solemn] 第一百零一页。 | -
 m_ten4_sea1 | 回来 | [sunrise, straight up to 回来] 那我回来啦！ [off already, trailing the words] 我去启动大海！ | -
 m_ten4_slowly0 | 慢点 | [a smile inside the beard] 慢点。 | -
-m_ten4_slowly20 | 慢点 | [flying past at full speed, one breath] 慢点慢点慢点！ | - | moment=Gleb asked her to go gently. Station Ten agrees at once and calls his word back to him three times, faster than anybody has ever said it.
+m_ten4_slowly20 | 慢点 | [one breath, 慢点 tumbling past at full speed] 慢点慢点慢点！ | - | moment=Gleb asked her to go gently. Station Ten agrees at once and calls his word back to him three times, faster than anybody has ever said it.
 m_ten4two_briefing2 | 热热闹闹 | [soft, every word on tiptoe] 那格列布去找它，悄悄地。 [swells, lets 热热闹闹 ring] 您去挡住守卫，热热闹闹地。 | -
 m_ten4two_shy10 | 不出来 | [from the leaves, muffled, 不出来 stubborn, short] 我不出来！ [higher, smaller, little air] 守卫会看见我的！ | -
 m_ten4two_shy20 | 先 | [one sharp hiss] 嘘！有守卫！ [squeezed whisper, 先 pushed ahead, rest tumbles] 得先让他们回家！ | -
@@ -140,7 +140,7 @@ m_ten5_nerves1 | 帮帮它 | [doctor at the bedside, steady] 它只是紧张。 
 m_ten5_department0 | 检查 | [talking in her sleep, softly precise on 检查] 第一天上班，都要接受检查。很抱歉。 [sighs, a family matter] 是我的老部门。 | -
 m_ten5_not-always0 | 总是 | [low and narrow, almost bored] 他们从沙滩上过来了。 [one dark note] 好。 [wise from wet boots, leans on 总是] 沙滩可不总是沙滩。 | -
 m_ten5_colleague0 | 最喜欢 | [greets an old friend, sings out 最喜欢] 啊，大海！我最喜欢的同事！ [lower, sly and teasing] 这下他们得坐船了！ | -
-m_ten5_high1 | 坐船 | [alert, quick and clear, 坐船 lifts] 水涨了！他们改坐船来了。 [tired of offices, lower and drier] 他们干什么都有表格。 | -
+m_ten5_high1 | 坐船 | [alert, quick and clear, 坐船 lifts] 水涨了！他们改坐船来了。 [tired of offices, lower and drier] 他们干什么都得填表。 | -
 m_ten5_beginning0 | 开头 | [a spark catches, voice jumps on 开头] 我想起开头了！ [step by step, slower, very careful] 先是水。 [asks it, hoping hard, small] 然后……还是水？ | -
 m_ten5_nearly-all0 | 差不多 | [soft and steady, 差不多 carried warmly] 差不多就是这些。 [breathes it with her] 慢慢呼吸。 | -
 m_ten5_low1 | 亲自 | [sits up in her sleep, 亲自 hushed] 督察亲自来了。 [good manners first, softly even, half asleep] 请给他搬把椅子。 | -

@@ -45,7 +45,7 @@ Standard Mandarin, zh-CN
 
 ## READ
 
-涨 zhǎng; 退 tuì; 还有, 还在 hái, but 还给 huán; 搁浅 gēqiǎn; 倒车, 倒挡, 倒着走 dào, 倒了 (fell) dǎo, 倒茶 dào; 干活 gàn, 干的 (dry) gān; 行 xíng; 您就当, 当自己家 dàng; 嚼 jiáo; 好好睡 hǎohāo shuì; 一 changes as in normal speech; 儿 only where it is written, as one syllable with the word before it.
+涨 zhǎng; 退 tuì; 得靠, 得先, 得走, 得有人 děi; 挨个儿 āigèr, 挨打 áidǎ; 还有, 还在 hái, but 还给 huán; 搁浅 gēqiǎn; 倒车, 倒挡, 倒着走 dào, 倒了 (fell) dǎo, 倒茶 dào; 干活 gàn, 干的 (dry) gān; 行 xíng; 您就当, 当自己家 dàng; 嚼 jiáo; 好好睡 hǎohāo shuì; 一 changes as in normal speech; 儿 only where it is written, as one syllable with the word before it.
 
 ## HEARD
 
