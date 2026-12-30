@@ -76,7 +76,7 @@ public sealed partial class Builder
         foreach (int type in _arsenal)
         {
             UnitType unit = _world.Types[type];
-            if (HitsJets(unit) != air && !(air && HitsJets(unit)) || _noPlace.Contains(type) || HasManyHands && HasNoPlace(type) || spare + Math.Min(0, unit.Power) < 0 || _match.WhyNot(_player, type) != Lack.None) continue;
+            if (HitsJets(unit) != air && !(air && HitsJets(unit)) || _noPlace.Contains(type) || PlacesMany && HasNoPlace(type) || spare + Math.Min(0, unit.Power) < 0 || _match.WhyNot(_player, type) != Lack.None) continue;
             if (another && has.Contains(SortOf(unit)) || unit.OnWater && !ships) continue;
             long score = GoodFor(unit, air);
             if (unit.Army is not ("nato" or "soviet")) score = score * 11 / 10; // what only its country has it knows best

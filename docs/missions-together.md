@@ -61,7 +61,7 @@ A mission for two is a small file in `data/missions/together`. It is laid over t
 - **A person who has lost everything gets help.** In a mission for one that would be the end, but a friend must not sit and watch.
 - **The mission is lost for both** when nobody of the two can go on, when the only base is lost, or when the story says so.
 - **A film and a save** work as in every match together. In a save that is played on alone the pilot leads the friend.
-- **The Mount for two keeps its own sea and view.** For one the sea now comes after 2:20. For two it comes after 5:00: the road has to be fought for first, and the ships come with the water. With the short sea two pilots lost it on Admiral.
+- **The Mount for two keeps its own sea and view.** For one the sea comes after 2:20, for two later: the road has to be fought for first, and the ships come with the water. With the short sea two pilots lost it on Admiral. Since December 30, 2026 the waits in the middle of The Mount, Nine Arms and First Shift are shorter for two as well: [mission-pace.md](mission-pace.md).
 - **The camera begins at your first units.** This was promised for all missions without a base and did not happen; now it does, also for one person.
 
 ## Measured
@@ -70,14 +70,14 @@ Two pilots play in place of the people (`missions NAMEtwo LEVEL skill=70 friend=
 
 | | Easy | Medium | Hard | Admiral | 70 % and 70 % | A friend who does nothing |
 | --- | --- | --- | --- | --- | --- | --- |
-| Nine 1, The Mount | 14:49, 9/62 | 14:51, 18/94 | 15:07, 93/105 | 16:50, 144/121 | won up to Medium | lost from Medium on; Easy can be won |
+| Nine 1, The Mount | 13:05, 13/52 | 12:38, 23/81 | 13:24, 72/99 | 14:05, 94/105 | won up to Medium | lost from Medium on; Easy can be won |
 | Nine 3, Cold Post | 12:46, 17/42 | 13:43, 36/66 | 16:05, 95/85 | 16:24, 169/102 | won up to Hard | always lost |
-| Nine 4, Nine Arms | 14:10 | 14:27 | 22:54, 186/137 | 34:19, 478/164 | won on Medium and Hard | lost (Medium and Hard) |
+| Nine 4, Nine Arms | 9:49, 36/45 | 10:14, 55/79 | 14:43, 155/91 | 12:18, 174/94 | won on Medium and Hard | lost (Medium and Hard) |
 | Nine 5, Relieved | 15:19, 34/45 | 18:09, 75/103 | 19:24, 87/149 | 27:15, 141/289 | won up to Hard | always lost |
 | Ten 1, The Parcel | 13:40, 13/59 | 13:40, 40/106 | 13:40, 86/140 | 13:40, 110/96 | won up to Medium | always lost |
 | Ten 3, Trial Day | 13:30, 18/53 | 13:58, 31/89 | 13:59, 88/110 | 14:01, 165/143 | won up to Hard | always lost |
 | Ten 4, Hide and Seek | 12:11, 13/32 | 13:37, 32/64 | 12:52, 60/80 | 13:22, 110/110 | won up to Hard | always lost |
-| Ten 5, First Shift | 14:01, 20/44 | 13:57, 28/59 | 13:57, 95/105 | 13:56, 148/99 | won up to Hard | always lost |
+| Ten 5, First Shift | 11:39, 21/40 | 11:37, 21/49 | 11:37, 83/91 | 11:34, 131/84 | won up to Hard | always lost |
 | Eleven 1, The Wrong Light | 10:40, 15/34 | 10:51, 17/48 | 14:14, 73/88 | 17:03, 137/146 | won up to Hard | always lost |
 | Eleven 2, The Stove | 16:30, 59/69 | 16:30, 63/125 | 16:30, 97/187 | 16:30, 172/267 | won up to Hard | always lost |
 | Eleven 3, This Way, Please | 14:05, 23/48 | 13:24, 48/61 | 17:47, 116/116 | 22:18, 256/144 | won up to Hard | always lost |
@@ -100,7 +100,7 @@ All thirteen were looked at in two windows. For Nine Arms, Relieved, Trial Day a
 ## Not proven
 
 - No two people have played any of it. The pilots do not talk, wait badly for each other, and never have an idea.
-- Nine Arms on Admiral is on the edge: of three pairs of pilots (100, 95 and 90 %) two won, in more than half an hour.
+- Nine Arms on Admiral depends on luck: of four matches with other dice the pilots win three.
 - Where the sea sets the clock (all of Station Ten, The Stove) a higher level is not longer, only bloodier.
 - Return to Sender and The Last One Home may still be too easy for two good players on Hard and Admiral. They were made harder there once, and pilots at 70 % win them, only later.
 - In Relieved one can wait up to three minutes for the other at an arm. Its times change by minutes with small changes of the file.

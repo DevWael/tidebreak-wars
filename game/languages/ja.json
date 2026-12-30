@@ -685,7 +685,13 @@
   "Soviet Union and allies": "ソ連と同盟国",
   "{0} stops missiles nearby": "{0}：近くのミサイルを迎撃",
   "{0} sends {1} drones at once": "{0}：ドローンを一度に{1}機",
-  "{0} shoots {1} m far": "{0}：射程{1}m"
+  "{0} shoots {1} m far": "{0}：射程{1}m",
+  "Repairs go {0}% faster": "修理速度+{0}%",
+  "Defences cost {0}% less": "防衛の費用{0}%減",
+  "Defences take {0}% less damage": "防衛の損害{0}%減",
+  "Light vehicles cost {0}% less": "軽車両の費用{0}%減",
+  "Infantry costs {0}% less": "歩兵の費用{0}%減",
+  "Drones cost {0}% less": "ドローンの費用{0}%減"
  },
  "commanders": {
   "Loretta Tarbrook": "ロレッタ・ターブルック",
@@ -2208,7 +2214,8 @@
   "Unused money": "使わなかった資金",
   "Unit of the match": "この対戦のMVP",
   "BUILT": "建設済み",
-  "Enough money in {0}": "あと{0}で資金が足ります"
+  "Enough money in {0}": "あと{0}で資金が足ります",
+  "{0} m, {1} m at high water": "{0}m、満潮{1}m"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0}が{1}後に氷に閉じ込められます",
@@ -3811,7 +3818,11 @@
   "The sea did not come, and the guests have gone home.": "海は来ず、お客さんは帰ってしまいました。",
   "Bring the parcel into the fortress": "小包を要塞に運ぶ",
   "Hold it until the sea leaves": "潮が引くまで守る",
-  "Hold on until the sea comes": "潮が満ちるまで守る",
+  "Hold the lever until water comes": "潮が満ちるまでレバーのそばにいる",
+  "Hold the lever until water falls": "潮が引くまでレバーのそばにいる",
+  "Stay here, the sea stops them": "僧院島に残る。あとは海に任せる",
+  "Destroy the guns, guard the lever": "大砲を破壊する。誰かをレバーに残す",
+  "Destroy the guns": "大砲を破壊する",
   "Station Eleven": "第十一ステーション",
   "The Wrong Light": "間違った光",
   "I know every lighthouse on this coast. That one is not on my map.": "この海岸の灯台なら全部知ってる。あれは俺の地図にないぞ。",

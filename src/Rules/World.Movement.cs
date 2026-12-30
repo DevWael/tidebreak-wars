@@ -73,6 +73,7 @@ public sealed partial class World
         _idle[i] = 0;
         if (Order[i] == OrderKind.Attack || !RouteStillWorks(i)) Request(i);
         FindGate(i);
+        if (WantsOut(i)) Request(i);
     }
 
     // Of soldiers only those who freeze it under their feet.
