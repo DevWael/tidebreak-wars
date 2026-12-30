@@ -470,7 +470,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
         bool turned = args.Contains("change") && seed % 2 == 0;
         var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Boons = args.Contains("powers"), Map = map, Sea = sea, Weather = weather, Hour = day, UnlimitedMoney = args.Contains("rich"), Forbidden = [.. (args.FirstOrDefault(x => x.StartsWith("without="))?[8..].Split(',') ?? [])] } is var setup && soviet > 0 ? setup with { Players = [.. setup.Players.Select((p, n) => p with { Army = soviet == 2 || n == SovietOf(seed) ? Union.Soviet : Union.Nato })] } : setup, types: types);
         World world = match.World;
-        Array.Fill(world.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
+        if (args.Any(a => a.StartsWith("wits=") || a.StartsWith("less="))) Array.Fill(world.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
         var first = new Dictionary<string, int>();
         double total = 0, worst = 0;
         int lost = 0, cells = 0, things = 0, army = 0;
@@ -548,7 +548,7 @@ int Countries(int count, BotLevel level)
         int side = m % 2;
         PlayerSetup mine = new(0, level, me.Bonus, me.Id), theirs = new(0, level, other?.Bonus, other?.Id, me.Union);
         var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons, Boons = args.Contains("powers"), Sea = sea, Weather = weather, Hour = day }, types: types);
-        Array.Fill(match.World.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
+        if (args.Any(a => a.StartsWith("wits=") || a.StartsWith("less="))) Array.Fill(match.World.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
         while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond)
         {
             match.Step();

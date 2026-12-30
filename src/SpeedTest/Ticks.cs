@@ -3,8 +3,8 @@ using TidebreakWars.Rules;
 
 /// <summary>
 /// The heaviest match we know, half minute by half minute: six rich Admirals, everybody for himself, on the map for eight. A tick has 50 ms, and
-/// the pictures need some of them. ticks [minutes=15] [seed=5] [teams=1v1v1v1v1v1] [over=40] [nospies] [usual] [before]. usual: with the usual money.
-/// before: without the march that closes up and with the money shared by all, as in 0.25 (docs/arrive-together.md). Nothing else may run beside it.
+/// the pictures need some of them. ticks [minutes=15] [seed=5] [teams=1v1v1v1v1v1] [over=40] [nospies] [usual] [both]. usual: with the usual money.
+/// both: computers too have the march that closes up and the money by turns, which only people have in the game (docs/arrive-together.md). Nothing else may run beside it.
 /// Ticks of more than so many ms are named one by one, with their parts, what the collector of memory and the translator took, and the kinds of units that had just come.
 /// </summary>
 internal static class Ticks
@@ -31,7 +31,7 @@ internal static class Ticks
         // plans: the first player is a person who only draws, for the computers on his side. plans=0: he sits there and draws nothing.
         int plans = int.Parse(Said("plans") ?? "-1");
         if (plans >= 0) match = new Match(match.Setup with { Players = [.. match.Setup.Players.Select((p, n) => n == 0 ? p with { Computer = null } : p)] });
-        if (words.Contains("before")) for (int p = 0; p < match.Players.Length; p++) (match.World.Wits[p], match.Players[p].Purse) = (Wit.All & ~Wit.Closes, Purse.Everybody);
+        if (words.Contains("both")) for (int p = 0; p < match.Players.Length; p++) (match.World.Wits[p], match.Players[p].Purse) = (Wit.All, Purse.Turns); // both: as if eight people played, with the march and the money of people
         // The game has translated the program beside its menu (Rehearsal.cs). Without this the first tick and the first thought of the computers take 150 and 300 ms.
         var first = new Match(match.Setup with { Seed = 1 });
         while (first.World.Tick < 61) { first.Step(); first.World.Events.Clear(); }

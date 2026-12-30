@@ -73,4 +73,14 @@ public class PurseTests
             Assert.All(ready.Zip([Rifles, Plant, Tank]), pair => Assert.True(pair.First.At <= Types[pair.First.Type].BuildTicks / Tide.TicksPerSecond + 2, $"{Types[pair.First.Type].Id} after {pair.First.At} s"));
         }
     }
+
+    [Fact]
+    public void Computers_go_on_as_before()
+    {
+        var match = new Match(MatchSetup.Bases(1, red: BotLevel.Hard));
+        for (int p = 0; p < match.Players.Length; p++)
+            Assert.Equal(match.Setup.Players[p].Computer == null, match.Players[p].Purse == Purse.Turns && (match.World.Wits[p] & Wit.Closes) != 0);
+        Assert.Contains(match.Setup.Players, p => p.Computer == null);
+        Assert.Contains(match.Setup.Players, p => p.Computer != null);
+    }
 }
