@@ -199,6 +199,8 @@ public sealed partial class CoastScreen
         if (!Fits() && body.FindChild("Land", true, false) is Control land) land.Hide(); // no text
         if (!Fits()) foreach (Node one in body.GetChildren()) if (one is HSeparator or ColorRect) ((Control)one).Hide(); // the thin lines
         if (!Fits() && body.FindChild("Triumph", true, false) is Control photo) photo.CustomMinimumSize = new Vector2(0, Math.Max(96, photo.CustomMinimumSize.Y - (body.GetParent<Control>().GetCombinedMinimumSize().Y - room))); // no text
+        if (!Fits() && body.FindChild("Beaten", true, false) is Control beaten) beaten.AddThemeConstantOverride("separation", 0); // no text. The rows stand closer
+        if (!Fits() && body.FindChild("Triumph", true, false) is Control small) small.Hide(); // no text. What they say counts more than a picture without its flag
         if (!Fits() && body.FindChild("Face", true, false) is Control face) face.CustomMinimumSize = new Vector2(60, 68); // no text
     }
 
