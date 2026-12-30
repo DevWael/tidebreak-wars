@@ -113,13 +113,33 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
             float length = way.Length();
             if (length < 0.01f) continue;
             way /= length;
-            for (; next < length; next += gap)
+            foreach (float along in OnPicture(GetViewportRect().Grow(40), points[n - 1], way, length, gap, ref next))
             {
-                Vector2 at = points[n - 1] + way * next, side = way.Orthogonal() * 5;
+                Vector2 at = points[n - 1] + way * along, side = way.Orthogonal() * 5;
                 DrawPolyline([at - way * 5 + side, at + way * 2, at - way * 5 - side], new Color(colour.Lightened(0.35f), strength), 2.5f, true);
             }
-            next -= length;
         }
+    }
+
+    /// <summary>
+    /// Where arrows stand on a piece of a line: only those that are on the picture. A place just before the eye lies millions of points away
+    /// on the screen, and an arrow for each 64 of them stopped the game for minutes.
+    /// </summary>
+    /// <param name="next">Where the first one stands, and afterwards where the first one of the next piece does.</param>
+    internal static List<float> OnPicture(Rect2 picture, Vector2 from, Vector2 way, float length, float gap, ref float next)
+    {
+        List<float> all = [];
+        double first = Math.Max(0, next), last = length;
+        for (int axis = 0; axis < 2; axis++)
+        {
+            double low = picture.Position[axis] - (double)from[axis], high = picture.End[axis] - (double)from[axis];
+            if (Math.Abs(way[axis]) < 0.0001f) { if (low > 0 || high < 0) last = -1; continue; }
+            first = Math.Max(first, Math.Min(low / way[axis], high / way[axis]));
+            last = Math.Min(last, Math.Max(low / way[axis], high / way[axis]));
+        }
+        for (double at = next + Math.Ceiling(Math.Max(0, first - next) / gap) * gap; at <= last && at < length; at += gap) all.Add((float)at);
+        next = (float)(next + Math.Ceiling(Math.Max(0, (double)length - next) / gap) * gap - length);
+        return all;
     }
 
     private void DrawStraight(IEnumerable<int> group, Step[] steps, float strength)

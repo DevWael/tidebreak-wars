@@ -9,6 +9,7 @@ Steps: click:X,Y  right:X,Y  double:X,Y  move:X,Y  drag:X,Y,X,Y  rdrag:X,Y,X,Y  
        key:NAME (F1, Escape, ctrl+1)  hold:NAME,SECONDS  down:NAME  up:NAME  type:TEXT  wait:SECONDS  shot:FILE
        until:SECONDS (goes on as soon as the picture is another one, at the latest after so many seconds)
        skip:SECONDS (pure waiting: the window is tiny meanwhile, so the match keeps its speed on a slow machine)
+       jump:SECONDS (the match plays so many seconds ahead without a picture: quick, but its alarms are lost)
 Two hands with two names are two computers; both live on this machine and can find each other.
 Needs xvfb, openbox, xdotool and imagemagick, and . /opt/tidebreak/env.sh first.
 """
@@ -54,7 +55,7 @@ class Hand:
     def env(self):
         return dict(os.environ, DISPLAY=self.s["display"], HOME=self.dir + "/home",
                     XDG_DATA_HOME=self.dir + "/home/data", XDG_CONFIG_HOME=self.dir + "/home/config",
-                    XDG_CACHE_HOME=self.dir + "/home/cache")
+                    XDG_CACHE_HOME=self.dir + "/home/cache", TIDE_JUMPS=self.dir + "/jump")
 
     def save(self):
         json.dump(self.s, open(self.state, "w"))
@@ -179,6 +180,16 @@ class Hand:
             self.x("windowsize", window, *SIZE.split("x"))
             self.x("windowmove", window, 0, 0)
             self.wait(4)
+        elif what == "jump":
+            jump = self.dir + "/jump"
+            open(jump + ".new", "w").write(rest)
+            os.rename(jump + ".new", jump)
+            end = time.time() + 300
+            while os.path.exists(jump) and time.time() < end:
+                self.wait(.2)
+            if os.path.exists(jump):
+                os.remove(jump)
+                sys.exit("No jump: no match is running, or it is paused")
         elif what == "shot":
             self.shot(rest or None)
         else:
