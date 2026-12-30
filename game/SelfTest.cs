@@ -1128,7 +1128,8 @@ public partial class SelfTest(Main main) : Node
 
         battle.SelectAll(null);
         Settings.SetAllOrders(true); // the few have no key for each stance
-        await CheckKeyNames("base", battle, new[] { Act.Structures, Act.Support, Act.Infantry, Act.Vehicles, Act.Aircraft, Act.Ships, Act.Sell, Act.Repair, Act.Wall }.Select(a => $"BuildMenu {a}").Concat(new[] { Act.Aggressive, Act.Guard, Act.HoldGround, Act.HoldFire }.Select(a => $"SelectionPanel {a}")));
+        // The three tools have a word on them: a long key would lie over it, so only their cards name it. Where it stands it stays on the button like all others.
+        await CheckKeyNames("base", battle, new[] { Act.Structures, Act.Support, Act.Infantry, Act.Vehicles, Act.Aircraft, Act.Ships }.Select(a => $"BuildMenu {a}").Concat(new[] { Act.Aggressive, Act.Guard, Act.HoldGround, Act.HoldFire }.Select(a => $"SelectionPanel {a}")));
         Settings.SetAllOrders(false);
         battle.Selected.Clear();
 
