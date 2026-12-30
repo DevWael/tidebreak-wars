@@ -1,0 +1,12 @@
+v_pakistan_select0 | profe | [bouncing run-up, lets go on profe] ¡Ya calenté, profe! | -
+v_pakistan_select1 | Aquí | [flung wide over the field, highest on Aquí] ¡Aquí! ¡Estoy solo! | -
+v_pakistan_select2 | cinco | [fresh, proud little hop on cinco] ¡De pie desde las cinco! | -
+v_pakistan_select3 | mí | [hushed commentator, building] El estadio en silencio... [suddenly small, simply overwhelmed on mí] ¡y me llama a mí! | -
+v_pakistan_move0 | voy | [patter of quick feet, breath between] ¡Voy, voy, voy! | -
+v_pakistan_move1 | ya | [tight signal, quickly under the breath] ¡Una carrerita! [let off the leash, loud, flying upwards] ¡Ya! | -
+v_pakistan_move2 | Nadie | [radio voice, first cry] ¡Se escapa! [faster, beside himself, high on Nadie] ¡Nadie lo alcanza! | -
+v_pakistan_attack0 | saco | [run-up, swing, saco flies out long] ¡La saco del estadio! | ¡Por encima del techo!
+v_pakistan_attack1 | centro | [certain, rises to centro, opens wide] ¡Por todo el centro! | ¡Justo donde era!
+v_pakistan_attack2 | fue | [climbs step by step, disbelieving] ¡Se va, se va... [tips over into falsetto on fue] y se fue! | ¡Sube, sube... qué maravilla!
+v_pakistan_retreat0 | Atrás | [short burning breaths, Atrás thrown first] ¡Atrás, a mi línea! | ¡Media vuelta, rápido!
+v_pakistan_retreat1 | medio | [catching breath, light lift on medio] Es medio tiempo. [gentle, close, no commentary now] Voy detrás de ustedes. | Es una pausa. Voy detrás de ustedes.

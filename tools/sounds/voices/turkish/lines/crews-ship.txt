@@ -1,0 +1,21 @@
+v_ship_select0 | hoş | [level, hoş gently lifted] Ne hoş bir sabah. | -
+v_ship_select1 | Seslendiniz | [polite and even, small lift on Seslendiniz] Seslendiniz galiba? | -
+v_ship_select2 | Çay | [light regret on Çay, then resolved, smooth] Çay bekler, efendim. | -
+v_ship_select3 | şöyle | [bows low, small wave up on şöyle] Buyurun, şöyle geçin. | -
+v_ship_select4 | yere | [calm as a glass of water, level] Deniz sabırlıdır. [waits, then dry, short lift on yere] Bir yere kadar. | -
+v_ship_move0 | Demir | [clear lift on Demir, rest feather light] Demir alalım, lütfen. | -
+v_ship_move1 | hava | [murmured, unhurried, long on hava] Biraz hava alalım. | -
+v_ship_move2 | Telaşa | [cool, half aside, Telaşa lightly pressed] Telaşa mahal yok. | -
+v_ship_move3 | Doyamadım | [hums into it, warmth opens on Doyamadım] Doyamadım bu manzaraya. | -
+v_ship_move4 | Çay saatine | [unruffled, Çay saatine placed like a cup] Çay saatine yetişiriz. | -
+v_ship_attack0 | lütfeder | [bright, up on the toes, light] Bu dansı [bows, lifts to the end of lütfeder] lütfeder misiniz? | Buyurun, önce siz.
+v_ship_attack1 | Affedersiniz | [brisk apology, leans on Affedersiniz] Affedersiniz, geçiyorduk. | Pardon efendim, geçiyorduk.
+v_ship_attack2 | şimdi | [silk, holding them all back] Lütfen beyler... [cracks like a flag] şimdi! | Hazır olun, lütfen... haydi!
+v_ship_attack3 | Gürültümü | [courtly and hushed, Gürültümü pronounced with regret] Gürültümü bağışlayın. | Biraz ses olabilir.
+v_ship_attack4 | derin | [rising, chest out, savours derin] En derin saygılarımla. | En içten dileklerimle.
+v_ship_ability0 | bizde | [quiet pride, bizde a little taller] Sıra bizde sanırım. | Sıra bize geldi sanırım.
+v_ship_ability1 | müzik | [calls below, crisp] Maestro, [rings out, glowing] müzik! | En görkemlisini, lütfen!
+v_ship_ability2 | kulaklarınıza | [grand, filling the hall] Hanımlar, beyler... [leans down, confidential, lifts on kulaklarınıza] kulaklarınıza dikkat. | Hanımlar, beyler... biraz ses olacak.
+v_ship_retreat0 | kaç | [mild surprise, light lift on kaç] Aman, saat kaç olmuş! | Aman efendim, geç olmuş.
+v_ship_retreat1 | kalkıyorduk | [clipped, dignity rises on kalkıyorduk] Biz de tam kalkıyorduk. | Zaten izninizi isteyecektik.
+v_ship_retreat2 | heyecan | [lowered voice, heyecan a little longer] Bu kadar heyecan yeter, [straightens up, two light closing notes] sağ olun. | Bugünlük bu kadar yeter, sağ olun.

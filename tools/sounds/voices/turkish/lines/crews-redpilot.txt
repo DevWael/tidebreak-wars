@@ -1,0 +1,21 @@
+v_redpilot_select0 | Ben | [struck like a small bell] Ben. [tidied away, a clean upward cut] Başka kim olacak? | -
+v_redpilot_select1 | Zevkiniz | [savoured like a sweet, Zevkiniz stretched high] Zevkiniz varmış. | -
+v_redpilot_select2 | önce | [races upstairs, slams önce] Sizden önce hazırım! | -
+v_redpilot_select3 | Bakabilirsiniz | [regal, stretched in the middle, clean finish] Bakabilirsiniz. | -
+v_redpilot_select4 | ben | [pitying wave, low and general] Pilot çok. [proud, single high note on ben] Bir de ben varım. | -
+v_redpilot_move0 | Açılın | [ringing, parts the clouds, high on Açılın] Açılın, bulutlar! | -
+v_redpilot_move1 | tırmanışa | [rises without a ceiling, highest on tırmanışa] Şu tırmanışa bakın! | -
+v_redpilot_move2 | benim | [stamps hard on benim] Orası benim yerim! | -
+v_redpilot_move3 | Cetvel | [one clean stroke, admires Cetvel] Cetvel gibi, dümdüz. | -
+v_redpilot_move4 | Yazık | [astonished, thin and high] Rüzgâr bana karşı mı? [short bright pity, dropping from Yazık] Yazık ona! | -
+v_redpilot_attack0 | kim | [fanfare, curls high around kim] Bakın kim geldi! | Merhaba, ben geldim!
+v_redpilot_attack1 | bir | [short like a pointer, lands on bir] Ders bir! | Derse başlıyoruz!
+v_redpilot_attack2 | bir kere | [cool edge, savours bir kere] Bana bir kere yeter. | Tek deneme yeter.
+v_redpilot_attack3 | ben | [long loop of the pen] İmza... [sets the dot, triumphant] ben! | İmza... bendeniz!
+v_redpilot_attack4 | Adımı | [from the winner's step, Adımı highest] Adımı öğrenin! [rattles brightly, helpful, ends high] Rapora yazacaksınız! | Adımı yazın! Büyük harflerle!
+v_redpilot_ability0 | Nihayet | [tight, impatient, clipped] Perde açıldı. [bursts out into the light] Nihayet! | Sahnedeyim. Nihayet!
+v_redpilot_ability1 | Neyim | [wide vibrato, climbs over Neyim] Neyim varsa! | Şimdi hepsini!
+v_redpilot_ability2 | ısınmaydı | [cuts the applause, amused] Bu daha [flicks it out, high and light] ısınmaydı! | Bu daha provaydı!
+v_redpilot_retreat0 | Kazandım | [states it fast, clean cut] Kazandım. [chin up, already further away] Gidiyorum. | Bitirdim. Gidiyorum.
+v_redpilot_retreat1 | sizin | [gracious crumb, drops on sizin] Kalanı sizin olsun. | Gerisini siz bitirin.
+v_redpilot_retreat2 | Selam | [corrects a rumour, quick consonants] Yıldızlar kaçmaz. [slow curtsy on Selam, clean cut] Selam verip çıkar. | Yıldızlar acele etmez. Selam verip çıkar.
