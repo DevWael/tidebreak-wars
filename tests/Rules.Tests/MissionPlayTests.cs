@@ -27,8 +27,11 @@ internal static class MissionPlays
         while (match.Winner < 0 && match.World.Tick < until) { pilot.Think(); match.Step(); each?.Invoke(match); match.World.Events.Clear(); }
     }
 
-    /// <summary>What is left of a mission that was played to its end: a save after nine minutes and who played it, and a fingerprint after ten and after eleven.</summary>
+    /// <summary>What is left of a mission that was played to its end: a save in the middle and who played it, and a fingerprint one minute and two minutes later.</summary>
     private sealed record Played(MatchSetup Setup, int Winner, int Tick, bool[] Done, byte[] Save, MissionPilot Pilot, ulong Saved, (int Tick, Command Command)[] Orders, int Until, ulong Print, ulong Later);
+
+    /// <summary>The minute in which it is saved: in the middle, also of a short one.</summary>
+    private static int Middle(MissionPlan plan) => plan.Minutes < 10 ? 4 : 9;
 
     // The one on Medium is played once, for three tests.
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Played>> _medium = [];
@@ -39,11 +42,12 @@ internal static class MissionPlays
         Match match = state.Match;
         var pilot = new MissionPilot(match, 100);
         // In the middle, with a goal that is reached, words that were said and units on their way.
-        Go(match, pilot, 9 * minute);
+        int middle = Middle(plan);
+        Go(match, pilot, middle * minute);
         (byte[] save, MissionPilot then, ulong saved) = (state.Save(), pilot.For(match), match.Fingerprint());
-        Go(match, pilot, 10 * minute);
+        Go(match, pilot, (middle + 1) * minute);
         ((int, Command)[] orders, int until, ulong print) = ([.. match.Log], match.World.Tick, match.Fingerprint());
-        Go(match, pilot, 11 * minute);
+        Go(match, pilot, (middle + 2) * minute);
         ulong later = match.Fingerprint();
         Go(match, pilot, 60 * minute);
         return new Played(match.Setup, match.Winner, match.World.Tick, [.. match.Mission!.Done], save, then, saved, orders, until, print, later);
@@ -81,7 +85,7 @@ internal static class MissionPlays
             int minutes = tick / (60 * Tide.TicksPerSecond);
             Assert.True(winner == 0, $"{plan.Title} on {level}: {winner} after {minutes} minutes");
             Assert.All(plan.Goals.Select((g, n) => (g, n)).Where(g => plan.Events.Any(e => e.Do.Any(d => d.Done == g.g.Id))), g => Assert.True(done[g.n], g.g.Text));
-            Assert.InRange(minutes, id.StartsWith("xii") || id == "nine1" ? 10 : id is "xi1" or "xi4" ? 11 : 12, 38); // The Mount ends with the high water after eleven. The Toll on Easy and Relieved on Admiral take up to 36 with other dice, one time in four. Two of Station Twelve race against the sea; in two of Station Eleven the last way was in single file and took half a minute longer, see World.Lanes.cs
+            Assert.InRange(minutes, id switch { "nine1" => 5, "ten1" => 7, "nine4" => 8, "ten5" => 9, "xi1" or "xi4" => 11, _ => id.StartsWith("xii") ? 10 : 12 }, 38); // Who waits less is through earlier: docs/mission-pace.md. The Toll on Easy and Relieved on Admiral take up to 36 with other dice, one time in four
         }
     }
 
@@ -100,7 +104,7 @@ internal static class MissionPlays
         Played played = Medium(MissionPlan.Find(id)!);
         Match copy = MatchState.Load(played.Save).Match;
         Assert.Equal(played.Saved, copy.Fingerprint());
-        Go(copy, played.Pilot.For(copy), 11 * 60 * Tide.TicksPerSecond);
+        Go(copy, played.Pilot.For(copy), (Middle(MissionPlan.Find(id)!) + 2) * 60 * Tide.TicksPerSecond);
         Assert.Equal(played.Later, copy.Fingerprint());
     }
 

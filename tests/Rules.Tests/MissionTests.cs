@@ -27,7 +27,7 @@ public class MissionTests
         Assert.All(plan.Lines, l => Assert.InRange(l.Line.Text.Split(' ').Length, 1, 15));
         Assert.All(plan.Lines, l => Assert.NotEqual("", l.Line.Mood));
         Assert.Equal(plan.Lines.Count(), plan.Lines.Select(l => l.Name).Distinct().Count());
-        Assert.InRange(plan.Minutes, 15, 30);
+        Assert.InRange(plan.Minutes, 8, 30);
     }
 
     /// <summary>Nobody stands in a wall, in deep water or off the map, and every building fits.</summary>
@@ -97,6 +97,25 @@ public class MissionTests
         while (match.Mission!.Happened[refused] < 0 && world.Tick < 12 * 1200) { pilot.Think(); match.Step(); }
         Assert.Equal(0, world.Map.Clock.HoldLeft(world.Tick));
         Assert.Equal(TidePhase.Ebb, world.Map.Clock.Phase(world.Tick)); // it goes on from where it stood, and does not jump
+    }
+
+    /// <summary>High and low water can be made shorter: the water stands where it stood, the next phase comes sooner, and never at once.</summary>
+    [Fact]
+    public void High_water_can_be_shorter()
+    {
+        var match = new Match(MissionPlan.Find("ten5")!.Setup(BotLevel.Easy));
+        World world = match.World;
+        world.HoldSea(0);
+        while (world.Map.Clock.Phase(world.Tick) != TidePhase.Flood) { world.HoldSea(0); match.Step(); }
+        int level = world.Map.Clock.Level(world.Tick), left = world.Map.Clock.TicksUntil(TidePhase.Falling, world.Tick);
+        world.SkipSea(80 * Tide.TicksPerSecond);
+        Assert.Equal(level, world.Map.Clock.Level(world.Tick));
+        Assert.Equal(left - 80 * Tide.TicksPerSecond, world.Map.Clock.TicksUntil(TidePhase.Falling, world.Tick));
+        world.SkipSea(1000 * Tide.TicksPerSecond);
+        Assert.Equal(TidePhase.Flood, world.Map.Clock.Phase(world.Tick));
+        Assert.Equal(Tide.TicksPerSecond, world.Map.Clock.TicksUntil(TidePhase.Falling, world.Tick));
+        for (int n = 0; n < 3 * Tide.TicksPerSecond; n++) { world.HoldSea(0); match.Step(); } // the lever, at which nobody stands, stops it again and again
+        Assert.Equal(TidePhase.Falling, world.Map.Clock.Phase(world.Tick));
     }
 
     /// <summary>When the mast falls long before its time the mission is won, and nobody attacks or speaks out of turn.</summary>

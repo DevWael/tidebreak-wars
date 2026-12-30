@@ -13,7 +13,7 @@ namespace TidebreakWars.Game;
 /// --walls="PLAYER,X,Z,X,Z;..." builds lines of wall near the bases before the clock starts, --break="X,Z;..." and --go="X,Z;..." let the units of
 /// player 0 shoot at walls or drive somewhere. --drag=X,Z,X,Z holds such a line with the mouse, and --home=yes says where the bases are, and with --places where these are. --mission=ID puts them into a mission, and --moved=TYPE,X,Z,FACE puts somebody of it elsewhere.
 /// With --play a sharp battle is played up to --tide with its trick.
-/// --aim=M is the height the camera looks at. --countries=ID,ID gives both sides a country and its coat. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
+/// --aim=M is the height the camera looks at, --aim=+M that above the ground there. --countries=ID,ID gives both sides a country and its coat, and --map=NAME then their map. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
 /// </summary>
 public partial class Stage(Main main, string folder) : Node
 {
@@ -31,7 +31,7 @@ public partial class Stage(Main main, string folder) : Node
     {
         string[] countries = Option("countries", "").Split(',');
         // Who stands for a country wears its coat, as in the matches that people play. The pictures of the menus must be the same each time.
-        Battle battle = Main.WantedMission(BotLevel.Medium, null) is { } mission ? main.StartMatch(mission, open: true) : countries.Length == 2 ? main.StartMatch(MatchSetup.Bases(3, null, BotLevel.Easy).With(countries[0], countries[1]), open: true)
+        Battle battle = Main.WantedMission(BotLevel.Medium, null) is { } mission ? main.StartMatch(mission, open: true) : countries.Length == 2 ? main.StartMatch(MatchSetup.Bases(3, null, BotLevel.Easy).With(countries[0], countries[1]) is var pair && Option("map", "") is { Length: > 0 } map ? pair with { Map = map } : pair, open: true)
             : Option("at", "").Split(';')[0].Split(',').Length > 7 && !OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--isle")) ? main.StartMatch(MatchSetup.Bases(3), open: true) : main.StartMatch(BotLevel.Easy, open: !OS.GetCmdlineUserArgs().Contains("--fog"), bases: !OS.GetCmdlineUserArgs().Contains("--vents"));
         World world = battle.Match.World;
         int start = (int)(Option("tide", "0").ToFloat() * Tide.TicksPerSecond);
@@ -206,7 +206,9 @@ public partial class Stage(Main main, string folder) : Node
         if (_sun is { } own) SetSun(own.Battle, own.Sun);
         if (_eye is not { } eye) return;
         eye.Battle.HideRings();
-        Vector3 at = eye.At with { Y = Option("aim", $"{3 + Option("level", "0").ToFloat()}").ToFloat() };
+        string aim = Option("aim", $"{3 + Option("level", "0").ToFloat()}");
+        Map land = eye.Battle.Match.World.Map;
+        Vector3 at = eye.At with { Y = aim.TrimStart('+').ToFloat() + (aim.StartsWith('+') ? Snapshot.OnGround(land, land.CellAt((int)(eye.At.X * 1000), (int)(eye.At.Z * 1000))).Y : 0) };
         foreach (VentModel vent in eye.Battle.GetChildren().OfType<VentModel>()) vent.Visible = false; // their rings are for players
         eye.Battle.Camera.Fov = eye.Fov;
         eye.Battle.Camera.LookAtFromPosition(at + new Vector3(0, eye.Far * Mathf.Sin(eye.Steep), eye.Far * Mathf.Cos(eye.Steep)).Rotated(Vector3.Up, eye.Yaw), at);

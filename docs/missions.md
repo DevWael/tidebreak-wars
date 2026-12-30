@@ -17,7 +17,7 @@ Every spring both unions play for the Mount. It is a contest between neighbours,
 
 | | Mission | Map | What is new in it | The surprise |
 | --- | --- | --- | --- | --- |
-| 1 | The Mount | Bay of the Mount | The sea as a wall: an island for five minutes. Soldiers in walls. No base | At high water you have won, and the Mount itself wakes up. The rival whom you have just beaten asks to come in, and his men are yours |
+| 1 | The Mount | Bay of the Mount | The sea as a wall, and ships of your own when it is there. Soldiers in walls. No base | At high water you have won, and the Mount itself wakes up. The rival whom you have just beaten asks to come in, and his men are yours |
 | 2 | The Toll | Storm Coast | Money as a goal, three bases beside each other, a fort that opens at low water | You pay, and the machine says thank you: that was the toll for one. Both partners said that they had paid |
 | 3 | Cold Post | Northern Fjords | The same road twice: over the ice with trucks, and as a sea with a ship. Mines on both, and snow. No base | The letter that lets the machine rest arrives after all these years, and has no stamp. Hatem has one. It is on a postcard to Loretta |
 | 4 | Nine Arms | Great Delta | Night. Landing by boat and by helicopter, two gates at one moment, and a submarine with somebody important in it. No base | The machine takes you for the night shift, 65 years late. Its guards are yours, and you keep the day shift out until your shift is over |
@@ -109,7 +109,7 @@ A group with `"bold": true` follows its enemy also over ground that the sea will
 | `isle` | The walking island comes. `at`: where it sleeps at the start, in deep sea. `harm`, `money`: in percent of a usual match against it. It is the last player, and the only one on side 1. The place `isle` is the foot of its right ramp, wherever it is |
 | `isle` in `when` | What the island does now: `Rises`, `Kneels`, `Sits` |
 | `model` in `units` | How a group looks: `tea-cart`, `granny-cart` |
-| goals: `counts`, `of`, `need`, `lures` | How many `Chairs` or `Glasses`, and who has to be led there |
+| goals: `counts`, `of`, `need`, `lures` | How many `Chairs`, `Glasses` or `Opened` crates, and who has to be led there |
 | `do`: `sits`, `dive` | The island sits down for good. The camera goes under the sea and looks at a place, only after `peace` |
 
 Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `Hold` (goes there and stays), `Hunt` (the nearest enemy), `Inside` (into a house or a wall near the place). With a `name` they are called that instead of the name of their type; gold trucks of NATO with a name carry letters. Who gets stuck is sent again, and a hunter who gets nowhere takes another target. For giants there are two more: `Stand` goes on, but stands while two of yours are within 95 m, and `Lamps` goes to the last lamp of the file that burns.
@@ -119,7 +119,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `when` | |
 | --- | --- |
 | `{"after": "taken", "seconds": 25}` | An event was so long ago. `{"not": "taken"}`: it has not happened |
-| `{"near": "square", "who": "own", "least": 1}` | How many are in a place. `alive`: how many are left anywhere. `who`: `own`, `ours`, `theirs`, `player:2` or a tag. Buildings and gold trucks only count with a tag or a `type` |
+| `{"near": "square", "who": "own", "least": 1}` | How many are in a place. `alive`: how many are left anywhere. `who`: `own`, `ours`, `theirs`, `player:2` or a tag. Buildings and gold trucks only count with a tag or a `type`. `"out": true`: not those who still sit in a boat |
 | `{"vent": "square", "side": 0}`, `{"place": "fort", "side": 0}` | Whose the vent or the fort is |
 | `{"tide": "Flood"}`, `{"money": 8000}` | The sea, the money of the player |
 | `{"opened": 2}` | So many crates are open. A group that is sent to `"at": "opened"` comes out of the last one |
@@ -140,6 +140,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `{"frail": "eleven"}`, `{"safe": "boat", "at": "quay"}` | From now on they can be destroyed. Who is there cannot any more |
 | `{"fights": "eleven"}` | It shoots again after `calm` |
 | `{"calm": 240}` | The sea stands still for so long. `0`: it goes on |
+| `{"skip": 80}` | The high or low water that is now is so many seconds shorter. Nobody sees a jump, because the water stands still then |
 | `{"ask": true, "player": 1, "at": "fort"}` | Asks a partner to come, as the player can |
 | `{"take": "fort", "player": 3}` | Gives somebody a fort |
 | `{"peace": true}` | The fight is over. From now on only what comes `after` this event happens, and the game goes at the normal speed, so that the last words are heard |
@@ -152,9 +153,9 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | Who gives the orders of a mission? | The rules, beside the log of orders | A replay goes through the same mission again and needs no other file |
 | What if a player only waits? | Every mission ends by itself. The Mount is lost at high water, and once more when the sea is back and the mast still stands. On the coast the machine loses its patience after 45 minutes on Easy and 30 on Admiral | Nobody waits for something that never comes |
 | What if somebody gets stuck? | Help comes while the player has few units and no base. A goal is never bound to one unit of the player | A mission cannot become impossible |
-| High water comes while they still fight on the Mount | A new goal with a clock: 45 seconds, on Easy 90 | One enemy soldier must not decide eight minutes |
+| High water comes while they still fight on the Mount | A new goal with a clock: 60 seconds, on Easy 90 | One enemy soldier must not decide the whole mission |
 | When does Tempest Fort open? | At the first low water after the toll. Until then the goal is an army, with a clock | At high water nearly nobody gets in, and nobody should have to find that out |
-| Can the mast be destroyed early? | Yes, with hovercraft at high water. It has guards, and then the mission is won at once | Whoever finds a way of his own is right |
+| Can the mast be destroyed early? | Yes, at high water with the two ships that Loretta sends. It has guards, and then the mission is won at once | Whoever finds a way of his own is right |
 | How long does the ice carry the post? | Five minutes, and the sea waits up to five more. It goes on as soon as the letter is there | Who looks for mines needs time, and who is quick must not wait |
 | What if the ship with the stamp sinks? | Hatem sends another one, twice | One torpedo must not decide a quarter of an hour |
 | Does it have to be a boat? | No. The gates count, however you came | Whoever finds a way of his own is right |
@@ -189,6 +190,8 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `game/SelfTest.Missions.cs`, `SelfTest.Eleven.cs` | `PARTS="missions eleven" tools/selftest.sh`: the page, a mission with a save in the middle, won and lost, and what only the third campaign shows |
 
 ## What was measured
+
+**Six missions are shorter since December 30, 2026** (The Mount, Nine Arms, The Parcel, First Shift, This Seat Is Taken, After You). Their numbers, and where each mission makes one wait, stand in [mission-pace.md](mission-pace.md). The tables here are older for these.
 
 The pilot goes to the mark of the goal with everything it has, lets soldiers into the walls, and uses no other trick. With a base, a computer of the same level builds for it.
 

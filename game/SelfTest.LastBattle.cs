@@ -104,7 +104,7 @@ public partial class SelfTest
         await Frames(14);
         Shoot("last-farewell");
         for (int n = 0; n < 6 && !Has("New"); n++) { Coastal().Hurry(); await Frames(10); }
-        Check("the end has the farewell of everybody whom he has beaten", Has("New") && war.Powers.Skip(1).Where(p => p.FellTo == War.Player).All(p => Find<Label>(main).Any(l => l.Text == T(Words.Of(p.Country, Memory.Fallen)))) && Fits() && Inside());
+        Check("the end has the face of everybody who was beaten, and of whoever stood beside him", Has("New") && war.Powers.Skip(1).Select(p => p.Country).Append(war.StoodBy).All(c => Find<Label>(main).Any(l => l.Text == T(TidebreakWars.Commanders.Commander.Of(c)!.Name))) && Fits() && Inside());
         await InTongues("last-end", async () => { main.ShowCoast(); await Frames(6); for (int n = 0; n < 6 && !Has("New"); n++) { Coastal().Hurry(); await Frames(8); } });
         Check("the war is written down once", Victories.All is [{ Country: "egypt", Level: BotLevel.Medium }]);
         Victories.Forget();

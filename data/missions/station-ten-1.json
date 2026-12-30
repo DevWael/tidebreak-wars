@@ -2,7 +2,7 @@
   "id": "ten1", "campaign": "ten", "number": 1,
   "title": "The Parcel",
   "map": "Salt Coast",
-  "minutes": 15, "sea": "Slow", "seed": 62,
+  "minutes": 8, "sea": "Normal", "look": [1212, 690, 200], "seed": 62,
   "briefing": [
     {"who": "russia", "text": "A parcel from 1962. The salt lake kept it. Today the lake is dry.", "mood": "slow and heavy, every word weighs a ton"},
     {"who": "germany", "text": "It is addressed to my family. I have the receipt.", "mood": "correct, already a little offended"},
@@ -29,7 +29,7 @@
     {"type": "parcel", "on": "ten"}
   ],
   "units": [
-    {"type": "bulwark", "player": 0, "count": [5, 4, 4, 5], "at": "camp"},
+    {"type": "bulwark", "player": 0, "count": [5, 4, 5, 5], "at": "camp"},
     {"type": "clay-guard", "player": 0, "count": [1, 1, 2, 3], "at": "road"},
     {"type": "grenadiers", "player": 0, "count": 3, "at": "camp"},
     {"type": "conscripts", "player": 0, "count": 4, "at": "camp"},
@@ -41,21 +41,21 @@
     {"type": "missile-team", "player": 2, "count": [1, 2, 2, 3], "at": "south-post", "tag": "watch"}
   ],
   "goals": [
-    {"id": "crates", "text": "Open the three crates", "at": "parcels"},
+    {"id": "crates", "text": "Open the three crates", "at": "parcels", "counts": "Opened", "need": 3},
     {"id": "carry", "text": "Bring the parcel into the fortress", "at": "yard", "until": "Falling", "carry": "ten"},
     {"id": "hold", "text": "Hold it until the sea leaves", "at": "yard", "until": "Falling"}
   ],
   "events": [
     {"id": "start", "do": [{"goal": "crates"}]},
-    {"id": "wait", "when": [{"after": "start", "seconds": 220}, {"not": "awake"}], "do": [{"calm": 7000}]},
+    {"id": "wait", "when": [{"after": "start", "seconds": 105}, {"not": "awake"}], "do": [{"calm": 7000}]},
     {"id": "hello", "wait": 6, "do": [{"say": "germany", "text": "Good morning! My name is on the parcel. In block letters.", "mood": "friendly and exact, like a neighbour at the fence"}]},
     {"id": "three", "when": [{"after": "hello", "seconds": 7}], "do": [{"say": "russia", "text": "Three crates. One is ours. We open all three.", "mood": "very simple mathematics"}]},
 
     {"id": "patrol", "when": [{"after": "start", "seconds": 75}], "every": [90, 80, 75, 70], "times": 7, "until": "awake", "do": [
       {"send": {"type": "halberd", "player": 2, "count": 1, "at": "north", "order": "Hunt"}},
       {"send": {"type": "riflemen", "player": 2, "count": [1, 1, 2, 2], "at": "north", "order": "Hunt"}}]},
-    {"id": "help", "when": [{"after": "start", "seconds": 40}, {"alive": "own", "most": 11}], "every": [35, 40, 35, 30], "times": 20, "until": "arrives", "do": [
-      {"send": {"type": "bulwark", "player": 0, "count": [2, 2, 1, 2], "at": "camp"}}, {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "camp"}}]},
+    {"id": "help", "when": [{"after": "start", "seconds": 40}, {"alive": "own", "most": 11}], "every": [32, 30, 24, 24], "times": 20, "until": "arrives", "do": [
+      {"send": {"type": "bulwark", "player": 0, "count": [2, 2, 2, 2], "at": "camp"}}, {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "camp"}}]},
     {"id": "help-fort", "when": [{"after": "arrives"}, {"near": "fort", "who": "own", "most": 11}], "every": [35, 40, 35, 30], "times": 20, "until": "leaves", "do": [
       {"send": {"type": "bulwark", "player": 0, "count": [2, 2, 1, 2], "at": "yard"}}, {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "yard"}}]},
 
@@ -79,10 +79,10 @@
       {"send": {"type": "panther", "player": 2, "count": 1, "at": "east-road", "order": "Attack", "to": "yard"}},
       {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 2, 3, 2], "at": "channel", "order": "Hunt"}}]},
     {"id": "truck", "when": [{"not": "rises"}, {"after": "late", "seconds": 5}, {"alive": "ten", "most": 0}, {"not": "arrives"}], "wait": 10, "every": 25, "times": 40, "do": [
-      {"send": {"type": "gold-crawler", "player": 0, "at": "road", "tag": "ten", "name": "Station Ten"}},
+      {"send": {"type": "gold-crawler", "player": 0, "at": "hill", "tag": "ten", "name": "Station Ten"}},
       {"say": "ten", "text": "The truck fell over! That was exciting! Again, please!", "mood": "like a child after a slide"}]},
 
-    {"id": "rises", "when": [{"after": "late"}, {"tide": "Rising"}], "wait": 60, "do": []},
+    {"id": "rises", "when": [{"after": "late"}, {"tide": "Rising"}], "wait": 30, "do": []},
     {"id": "truck-wet", "when": [{"after": "rises"}, {"alive": "ten", "most": 0}, {"not": "arrives"}], "wait": 10, "every": 25, "times": 40, "do": [
       {"send": {"type": "gold-crawler", "player": 0, "at": "hill", "tag": "ten", "name": "Station Ten"}},
       {"say": "ten", "text": "The truck went swimming! That was exciting! Again, please!", "mood": "like a child after a slide"}]},
@@ -93,24 +93,24 @@
     {"id": "stay", "when": [{"after": "arrives", "seconds": 4}], "do": [{"goal": "hold"}]},
     {"id": "stood", "when": [{"after": "arrives", "seconds": 7}, {"after": "who", "seconds": 6}], "do": [{"say": "russia", "text": "You called the sea. We were standing in it.", "mood": "dry, although nothing else is"}]},
     {"id": "thanks", "when": [{"after": "stood", "seconds": 6}], "do": [{"say": "ten", "text": "Thank you!", "mood": "takes it for praise, very happy"}]},
-    {"id": "missed", "when": [{"tide": "Falling"}, {"not": "arrives"}], "do": [{"end": "lost", "text": "Henning has fished the parcel out of the lake."}]},
+    {"id": "missed", "when": [{"tide": "Falling"}, {"not": "arrives"}], "wait": 30, "do": [{"end": "lost", "text": "Henning has fished the parcel out of the lake."}]},
     {"id": "crane", "when": [{"after": "start", "seconds": [720, 600, 540, 540]}, {"not": "awake"}], "do": [{"say": "germany", "text": "My crane is on its way. It will collect the crates.", "mood": "satisfied, everything runs to plan"}]},
     {"id": "slow", "when": [{"after": "start", "seconds": [900, 780, 720, 720]}, {"not": "awake"}], "do": [{"end": "lost", "text": "Henning has collected all three crates."}]},
 
-    {"id": "property", "when": [{"after": "arrives", "seconds": 45}], "do": [{"say": "germany", "text": "I come to collect my property. Please have it ready.", "mood": "as if he rang the bell"}]},
-    {"id": "south", "when": [{"after": "arrives", "seconds": 40}], "every": [80, 75, 75, 72], "times": 12, "until": "leaves", "do": [
+    {"id": "property", "when": [{"after": "arrives", "seconds": 20}], "do": [{"say": "germany", "text": "I come to collect my property. Please have it ready.", "mood": "as if he rang the bell"}]},
+    {"id": "south", "when": [{"after": "arrives", "seconds": 14}], "every": [60, 55, 55, 52], "times": 12, "until": "leaves", "do": [
       {"send": {"type": "halberd", "player": 2, "count": [1, 2, 2, 2], "at": "south-road", "order": "Attack", "to": "yard"}},
       {"send": {"type": "missile-team", "player": 2, "count": [1, 1, 1, 2], "at": "south-road", "order": "Attack", "to": "yard"}}]},
-    {"id": "jump", "when": [{"after": "arrives", "seconds": 75}], "every": [95, 90, 90, 90], "times": 8, "until": "leaves", "do": [
+    {"id": "jump", "when": [{"after": "arrives", "seconds": 40}], "every": [70, 65, 65, 65], "times": 8, "until": "leaves", "do": [
       {"send": {"type": "sky-trooper", "player": 2, "count": [1, 2, 2, 3], "at": "south-road", "order": "Attack", "to": "yard"}},
       {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 2, 2, 2], "at": "west-water", "order": "Hunt"}}]},
-    {"id": "fragile", "when": [{"after": "property", "seconds": 60}], "do": [{"say": "germany", "text": "It says fragile! Shoot carefully, everybody!", "mood": "shouts to his own men, worried"}]},
-    {"id": "guards", "when": [{"tide": "Flood"}, {"after": "arrives", "seconds": 60}], "wait": 40, "do": [
+    {"id": "fragile", "when": [{"after": "property", "seconds": 35}], "do": [{"say": "germany", "text": "It says fragile! Shoot carefully, everybody!", "mood": "shouts to his own men, worried"}]},
+    {"id": "guards", "when": [{"tide": "Flood"}, {"after": "arrives", "seconds": 40}], "wait": 20, "do": [
       {"say": "ten", "text": "I have called my guards to help us!", "mood": "so proud of the idea"},
       {"send": {"type": "strider", "player": 3, "count": [2, 3, 3, 4], "at": "channel", "order": "Attack", "to": "yard"}},
       {"send": {"type": "strider", "player": 3, "count": [1, 2, 2, 2], "at": "south-road", "order": "Attack", "to": "yard"}}]},
     {"id": "names", "when": [{"after": "guards", "seconds": 16}], "do": [{"say": "ten", "text": "Oh. They do not know your names yet.", "mood": "small voice"}]},
-    {"id": "scarf", "when": [{"after": "guards", "seconds": 30}, {"not": "leaves"}], "do": [
+    {"id": "scarf", "when": [{"after": "guards", "seconds": 26}, {"not": "leaves"}], "do": [
       {"send": {"type": "bulwark", "player": 0, "count": [3, 2, 2, 3], "at": "yard"}}, {"say": "russia", "text": "The water is cold. The scarf stays on. I send tanks.", "mood": "stands in the sea up to his belt"}]},
 
     {"id": "leaves", "when": [{"after": "arrives", "seconds": 60}, {"tide": "Falling"}], "do": [

@@ -1,4 +1,7 @@
 {
+  "minutes": 15,
+  "sea": "Slow",
+  "look": null,
   "of": "ten1", "id": "ten1two", "friend": 1,
   "lasts": [14, 14, 14, 14],
   "parts": ["The crates in the lake", "The fortress and the guns"],
@@ -38,6 +41,18 @@
     {"id": "boats", "text": "Stop Henning's boats", "at": "boat-water", "until": "Falling", "carry": "gleb-boats"}
   ],
   "events": [
+    {"id": "missed", "when": [{"tide": "Falling"}, {"not": "arrives"}], "do": [{"end": "lost", "text": "Henning has fished the parcel out of the lake."}]},
+    {"id": "wait", "when": [{"after": "start", "seconds": 220}, {"not": "awake"}], "do": [{"calm": 7000}]},
+    {"id": "truck", "when": [{"not": "rises"}, {"after": "late", "seconds": 5}, {"alive": "ten", "most": 0}, {"not": "arrives"}], "wait": 10, "every": 25, "times": 40, "do": [
+      {"send": {"type": "gold-crawler", "player": 0, "at": "road", "tag": "ten", "name": "Station Ten"}},
+      {"say": "ten", "text": "The truck fell over! That was exciting! Again, please!", "mood": "like a child after a slide"}]},
+    {"id": "rises", "when": [{"after": "late"}, {"tide": "Rising"}], "wait": 60, "do": []},
+    {"id": "property", "when": [{"after": "arrives", "seconds": 45}], "do": [{"say": "germany", "text": "I come to collect my property. Please have it ready.", "mood": "as if he rang the bell"}]},
+    {"id": "fragile", "when": [{"after": "property", "seconds": 60}], "do": [{"say": "germany", "text": "It says fragile! Shoot carefully, everybody!", "mood": "shouts to his own men, worried"}]},
+    {"id": "guards", "when": [{"tide": "Flood"}, {"after": "arrives", "seconds": 60}], "wait": 40, "do": [
+      {"say": "ten", "text": "I have called my guards to help us!", "mood": "so proud of the idea"},
+      {"send": {"type": "strider", "player": 3, "count": [2, 3, 3, 4], "at": "channel", "order": "Attack", "to": "yard"}},
+      {"send": {"type": "strider", "player": 3, "count": [1, 2, 2, 2], "at": "south-road", "order": "Attack", "to": "yard"}}]},
     {"id": "start", "do": [{"goal": "crates", "for": 0}, {"goal": "fortress", "for": 1}]},
     {"id": "three", "when": [{"after": "hello", "seconds": 7}], "do": [{"say": "russia", "text": "Three crates. One is ours. You open them. I open the fortress.", "mood": "very simple mathematics"}]},
     {"id": "fort-ours", "when": [{"near": "yard", "who": "second", "least": 2}, {"near": "yard", "who": "theirs", "most": 0}], "wait": 2, "do": [
