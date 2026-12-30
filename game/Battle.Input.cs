@@ -51,8 +51,8 @@ public partial class Battle
     public event Action? RetryWanted;
     public bool IsRetry(InputEventKey key) => CanRetry && Keys.Find(Combo.Of(key)) == Act.Support;
 
-    /// <summary>A button or key can be let go while a menu lies over the battle, and then nobody tells. So nothing is held after it.</summary>
-    private void LetGo()
+    /// <summary>A button or key can be let go while a menu lies over the battle or another window is in front, and then nobody tells. So nothing is held after it.</summary>
+    internal void LetGo()
     {
         _leftDown = _rightDown = null;
         _formation = _formationEnd = _mineFrom = null;
