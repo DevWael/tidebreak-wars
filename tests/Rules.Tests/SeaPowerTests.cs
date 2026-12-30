@@ -32,11 +32,11 @@ public class SeaPowerTests
     public void A_ship_reaches_a_quarter_further_at_high_water(SeaSpeed sea, int metres, bool hits) => Assert.Equal(hits, Lost(sea, "lamplighter", "drawbridge", metres) > 0);
 
     [Fact]
-    public void Only_ships_do_and_only_as_long_as_the_sea_is_high()
+    public void Only_what_floats_does_and_only_as_long_as_the_sea_is_high()
     {
         var world = new World(1, 60, WorldSettings.WithBases);
-        int ship = world.Add(Types.Find("lamplighter"), 0, Harbour), tank = world.Add(Types.Find("halberd"), 0, Today.Home(0, Mover.Land)), pier = world.Add(Types.Find("sentinel-turret"), 0, Today.Home(0, Mover.Land) + 20);
-        int[] usual = [world.RangeOf(ship), world.RangeOf(tank), world.RangeOf(pier)];
+        int ship = world.Add(Types.Find("lamplighter"), 0, Harbour), tank = world.Add(Types.Find("halberd"), 0, Today.Home(0, Mover.Land)), turret = world.Add(Types.Find("sentinel-turret"), 0, Today.Home(0, Mover.Land) + 20), harpoons = world.Add(Types.Find("harpoon-pier"), 0, Harbour + 30);
+        int[] usual = [world.RangeOf(ship), world.RangeOf(tank), world.RangeOf(turret), world.RangeOf(harpoons)];
         bool was = false;
         for (int t = 0; t < Tide.Cycle; t += 1)
         {
@@ -44,7 +44,8 @@ public class SeaPowerTests
             bool high = Tide.Phase(world.Tick) == TidePhase.Flood;
             was |= high;
             Assert.Equal(high ? usual[0] * (100 + World.Lift) / 100 : usual[0], world.RangeOf(ship));
-            Assert.Equal((usual[1], usual[2]), (world.RangeOf(tank), world.RangeOf(pier)));
+            Assert.Equal(high ? usual[3] * (100 + World.Lift) / 100 : usual[3], world.RangeOf(harpoons));
+            Assert.Equal((usual[1], usual[2]), (world.RangeOf(tank), world.RangeOf(turret)));
         }
         Assert.True(was);
         Assert.Equal(usual[0] * (100 + World.Lift) / 100, world.RangeAtHighWater(0, world.Type[ship]));
