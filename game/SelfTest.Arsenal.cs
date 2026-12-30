@@ -110,5 +110,62 @@ public partial class SelfTest
         Shoot("frozen");
         Check("a tank in the cold gets slower and then stands in ice", cold && ice, $"cold {cold}, ice {ice}, alive {battle.Now.Alive[tank]}");
         await Frames(10); // drawing all of it raises no error: CheckErrors
+        await CheckNoPower(battle, front - 40, Put);
+    }
+
+    /// <summary>A defence without power is dark, its gun hangs, and the sign of power stands over it, from near and from far: docs/arsenal.md.</summary>
+    private async Task CheckNoPower(Battle battle, int near, Func<string, int, int, Task<int>> put)
+    {
+        World world = battle.Match.World;
+        BaseView own = battle.Base!;
+        int Type(string id) => world.Types.Find(id);
+        IReadOnlyList<Vector2> signs = main.Hud!.Part<UnitBars>().Off;
+        async Task Settle() { await Frames(3); battle.SkipTo(world.Tick + 2); await Frames(50); }
+        async Task Add(string id, int player, int count, int cell)
+        {
+            battle.Paused = true;
+            await Frames(3);
+            battle.Rest().Wait();
+            for (int n = 0; n < count; n++) world.Stances[world.Add(Type(id), (byte)player, cell + n * 8)] = Stance.HoldFire;
+            battle.Paused = false;
+        }
+        float Tip(int slot) => BuildingModels.Moved(world.TypeOf(slot), battle.Buildings.LastOf(slot).Moves, 2, new Vector3(0.5f, 3.4f, 5.1f)).Y;
+        int Light(int slot) => (int)battle.Buildings.LastOf(slot).Moves.A;
+        battle.Selected.Clear();
+        await Add("fusion-plant", 0, 4, near + 40 * Map.Width);
+        int gun = await put("sentinel-turret", 0, near), bunker = await put("pillbox", 0, near + 9), foe = await put("sentinel-turret", 1, near + 18);
+        await Add("heat-plant", 1, 3, world.Map.Home(1, Mover.Land));
+        battle.LookFrom(Flat(battle.PlaceOf(bunker)), 70, 0);
+        await Settle();
+        float up = Tip(gun);
+        Check("with power no sign stands over the defences", !own.LowPower && signs.Count == 0 && Light(gun) != 6 && !battle.Now.Unpowered[gun] && !battle.Now.Unpowered[foe], $"{own.PowerMade - own.PowerUsed}, {signs.Count} signs");
+        Shoot("power-on");
+        await Add("pulse-array", 0, 16, near + 60 * Map.Width);
+        await Add("pulse-array", 1, 16, world.Map.Home(1, Mover.Land) + (world.IsTurned(foe) ? -40 : 40) * Map.Width);
+        await Settle();
+        Check("without power the gun hangs, its light is out and the sign stands over it, but not over a bunker that needs none", own.LowPower && battle.Now.Unpowered[gun] && Light(gun) == 6 && Tip(gun) < up - 1 && !battle.Now.Unpowered[bunker] && Light(bunker) != 6, $"{own.PowerMade - own.PowerUsed}, light {Light(gun)}, tip {up:F1} and {Tip(gun):F1}");
+        Check("so it does over an enemy's in sight, and nobody learns it of one in the fog", battle.Now.Unpowered[foe] && Light(foe) == 6 && signs.Count == 2 && Enumerable.Range(0, battle.Now.Count).Any(i => world.Alive[i] && world.Player[i] == 1 && world.NoPower[i] && !battle.Now.Alive[i])
+            && Enumerable.Range(0, battle.Now.Count).All(i => battle.Now.Alive[i] || !battle.Now.Remembered[i] || !battle.Now.Unpowered[i]), $"{battle.Now.Unpowered[foe]} {signs.Count} signs");
+        Shoot("power-off");
+        battle.LookFrom(Flat(battle.PlaceOf(bunker)), 330, 0);
+        await Frames(4);
+        Check("the signs are there from far away too", signs.Count >= 2, $"{signs.Count}");
+        Shoot("power-off-far");
+        // A plant that is ordered now goes before what was ordered earlier, and the menu shows it.
+        battle.CancelJob(Type("crystal-spire"));
+        battle.Build(Type("war-hangar"));
+        await Until(() => own.Jobs.Any(j => j.Type == Type("war-hangar")), 90);
+        battle.SkipTo(world.Tick + 20);
+        battle.Build(Type("fusion-plant"));
+        await Until(() => own.Jobs.Any(j => j.Type == Type("fusion-plant") && j.State == JobState.Working), 90);
+        if (battle.OpenTab != Tab.Structures) battle.OpenPage(Tab.Structures);
+        await Frames(5);
+        JobView[] line = [.. own.Jobs.Where(j => world.Types[j.Type].Tab == Tab.Structures)];
+        Check("a power plant that is ordered now is made first, and what was begun waits", line is [{ State: JobState.Working }, { State: JobState.Waiting, Share: > 0 }] && line[0].Type == Type("fusion-plant") && line[1].TicksLeft > line[0].TicksLeft, string.Join(" ", line.Select(j => $"{world.Types[j.Type].Id}:{j.State}:{j.Share:F2}:{j.TicksLeft}")));
+        Shoot("power-queue");
+        await Add("fusion-plant", 0, 8, near + 80 * Map.Width);
+        battle.LookFrom(Flat(battle.PlaceOf(bunker)), 70, 0);
+        await Settle();
+        Check("with power again it rises and the sign goes", !own.LowPower && Light(gun) != 6 && Math.Abs(Tip(gun) - up) < 0.05f && signs.Count == 1, $"{own.PowerMade - own.PowerUsed}, tip {Tip(gun):F1}, {signs.Count} signs");
     }
 }
