@@ -16,3 +16,7 @@
 14. **`loud`, `speed` and the directions agree:** no whisper in a loud line, no burst in a low one.
 15. **Two men of few words** (`unit-redtank`, `unit-russia`) were taken for each other: one is heavy, sleepy and good-natured, the other cool, and refuses to explain.
 16. Too short is a fault too: a small word that people always say costs one syllable.
+17. **Double meanings of the bedroom** hide in short, breathless or satisfied lines ("don't stop now", "done already?") and above all in the spare words, which nobody reads aloud. Read them all, each alone.
+18. **War echoes come from combinations,** not from words: a Russian, the winter and somebody late; a German and an order.
+19. **A slow person or a joke that lives on a stop needs more than 1.6 seconds:** ask for the stop in the direction. The script then gives time, but most lines of an action must stay short.
+20. **Hold the first cry back.** An alarm or a victory whose first word is "highest of all" has no summit left.

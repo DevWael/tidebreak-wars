@@ -1,0 +1,52 @@
+a_usa_welcome0 | vous | [broad wave, highest on vous] Le port est à vous, capitaine. [lower, slower, settles down] Asseyez-vous. [thrown away on the breath] Il y a du café. | -
+a_usa_winning0 | quai | [opens wide, climbs] On va gagner, capitaine ! [warm push, biggest on quai] Allez, ramenez-moi ça à quai ! | -
+a_usa_losing0 | Debout | [low and flat, no lift] Ils vont gagner, ceux d'en face ! [firmer, leans on Debout] Debout, capitaine ! | -
+a_usa_flood_soon0 | haut | [drops, all the ease gone] L'eau arrive ! [firm, full weight on haut] Tout le monde en haut ! [same depth, clipped] Dix secondes ! | -
+a_usa_ebb_soon0 | large | [starts high, steps down] La mer s'en va ! [low, all weight on large] Tous les bateaux au large ! [lowest, bitten off] Dix secondes ! | -
+a_usa_flood0 | place | [lazy swell, up and over] Marée haute. [rolls down and away, long on place] Sortez les bateaux, y a de la place. | -
+a_usa_ebb0 | dur | [short, level, down] Marée basse. [firm, even, leans on dur] Du bon sable bien dur. [waves it off lightly] Allez-y, roulez. | -
+a_usa_tide_risk0 | monter | [drops low, tight and fast] Les véhicules prennent l'eau ! [harder, pushes up on monter] Faites-les monter ! | -
+a_usa_ship_risk0 | large | [tight, almost through teeth] Les bateaux vont toucher le fond ! [leans hard on large] Au large, vite ! | -
+a_usa_ship_aground0 | mer | [one flat bump, stops] Y a un bateau au sec. [long easy breath, rests on mer] Bon, ben... on attend la mer. | -
+a_usa_tank_drowned0 | garde | [drops, breath out the nose] Un véhicule au fond. [quiet, wave barely lifts, sinks on garde] Ce qu'elle prend, la mer, elle le garde. | -
+a_usa_sea_stopped0 | l'eau | [amused, up and long on l'eau] Le bâtiment a les pieds dans l'eau. [strolls downhill, no hurry] Ça repart à marée basse. | -
+a_usa_ice_risk0 | glace | [very low, words close together] Ça craque sous les véhicules ! [sudden weight on glace] Sortez-les de la glace ! | -
+a_usa_ice_ship_risk0 | bateaux | [dark, vowels pressed short] La mer est en train de geler ! [builds, lands hard on bateaux] Sortez les bateaux ! | -
+a_usa_ice_broken0 | là-dessous | [plain, a small stop after] La glace a cédé. [sinks slowly, weight on là-dessous] On a perdu un véhicule, là-dessous. | -
+a_usa_vent_taken0 | réchauffe | [bright bump, easy] Le geyser est à nous. [melts, drawn out, up on réchauffe] Ça réchauffe, hein ? | -
+a_usa_vent_taken1 | geyser | [quick, over the shoulder, geyser lifts] On a le geyser. [mumbled, happy, dropping] Il y a du café. | -
+a_usa_vent_lost0 | reprendre | [short huff, downward] On a perdu un geyser. [calm nudge, lifts on reprendre] Allez donc le reprendre. | -
+a_usa_vent_lost1 | moins | [even, a touch darker] Ils nous ont pris un geyser. [stretches the start, shuts on moins] Ça, j'aime moins. | -
+a_usa_vent_threat0 | geyser | [tense, loud on geyser] Ils sont sur notre geyser ! [lower, no smile left] Envoyez quelqu'un ! | -
+a_usa_attacked0 | aider | [low and firm, no wave] Les nôtres se font attaquer. [quicker, light push on aider] Allez les aider, vite. | Les nôtres ont des ennuis. Allez les aider, vite.
+a_usa_base_attacked0 | maison | [low and big, digs in] On nous attaque la base ! [calls across water, broad on maison] Rentrez à la maison, vite ! | Ça chauffe à la base ! Rentrez à la maison, vite !
+a_usa_hq_danger0 | revenez | [rough, short breath] Le QG s'écroule ! [lower and hard, whole weight on revenez] Lâchez tout, revenez ! | -
+a_usa_building_lost0 | sorti | [breath out, then level] Un bâtiment en moins. [lighter, relieved, warm on sorti] Tout le monde est sorti. [worn smooth, low and easy] Il y a du café. | -
+a_usa_command_lost0 | là | [no wave at all, full stop] Le QG, c'est fini... [close and warm, rests on là] Moi, je suis toujours là, capitaine. | -
+a_usa_unit_lost0 | perdre | [soft drop on perdre] On vient d'en perdre un. [steady, already moving on] Allez, on continue. | -
+a_usa_ship_lost0 | connaissais | [sinks slowly to the floor] Un bateau a coulé... [throat tight, tiny lift on connaissais] Je le connaissais, celui-là. | -
+a_usa_air_lost0 | vide | [falls in three small steps] On a perdu un avion. [looks up, thinner, trails on vide] Ça fait vide, là-haut. | -
+a_usa_air_raid0 | tête | [sharp and low, no warm-up] Des avions ennemis ! [jumps on tête, hard] Levez la tête, capitaine ! | Regardez, là-haut ! Levez la tête, capitaine !
+a_usa_submarine0 | connais | [low, hardly moving his lips] Y a un sous-marin. [darker, close, little air, sinks on connais] Ce bruit-là, je le connais. | -
+a_usa_bridge_down0 | ailleurs | [matter of fact, dips low] Le pont, il est tombé. [ambles up, settles on ailleurs] On passera ailleurs. | -
+a_usa_capturing0 | dehors | [growls it, building up] Ils nous prennent un bâtiment ! [lower, shoves it out on dehors] Fichez-moi ça dehors ! | -
+a_usa_captured0 | porte | [pleased, swings up] Le bâtiment est à nous. [mutters like a buyer, warm on porte] Belle porte, dites donc. | -
+a_usa_hacked0 | éteint | [puzzled, slower on éteint] Ils nous ont éteint un bâtiment. [settles him with a low hum] Ça va revenir. | -
+a_usa_ready0 | prêt | [easy ripple, warm lift on prêt] Le bâtiment est prêt, capitaine. | -
+a_usa_special_ready0 | bâche | [proud, chest wide, swells] L'unité spéciale est prête. [lighter, calls over his shoulder, up on bâche] Allez, enlevez la bâche ! | -
+a_usa_no_money0 | sou | [rueful, sou long and low] Y a plus un sou, capitaine. [shrugged off, a bit brighter] Il y a du café. | -
+a_usa_low_power0 | centrale | [no smile, serious, flat] On manque de courant. [clear, rises on centrale] Faites-nous une centrale. | -
+a_usa_bad_place0 | poil | [friendly, short tap] Là, ça tiendra pas. [slides along, light on poil] Décalez d'un poil. | -
+a_usa_job_cancelled0 | mal | [light, over quickly] On annule. [soft roll, bottom on mal] Y a pas de mal. | -
+a_usa_sold0 | prix | [dry, even, like counting] Bâtiment vendu. [satisfied, drops and stops on prix] C'était un bon prix. | -
+a_usa_repair_start0 | occupe | [rolls up, relaxed] On répare. [occupe low, warm and long] Laissez, on s'en occupe. | -
+a_usa_enemy_power0 | énorme | [cold, uncle gone, weight on énorme] Ils ont une arme énorme, en face. [quieter still, very firm] Faut pas la laisser debout. | Ils ont une machine énorme, en face. Faut pas la laisser debout.
+a_usa_enemy_ready0 | prête | [drops to the bottom, plants prête] Leur arme est prête. [no breath between, steady] Ça peut partir d'une seconde à l'autre. | Leur machine est prête. Ça peut partir d'une seconde à l'autre.
+a_usa_strike0 | rouge | [hard and close, down] Ça tombe ! [lower still, full weight on rouge] Sortez du cercle rouge ! | -
+a_usa_strike_stopped0 | tombera | [careful, breath falls on tombera] C'est arrêté, ça tombera pas. [long breath out inside it] Respirez. [relieved, creaky low voice, slowly warming] Il y a du café. | -
+a_usa_power_ready0 | voir | [low, even, unsmiling] Notre arme est prête. [hands it over, leans gently on voir] C'est à vous de voir, capitaine. | Notre machine est prête. C'est à vous de voir, capitaine.
+a_usa_choose_target0 | temps | [open, level, small lift] Où est-ce qu'on vise, capitaine ? [slow as a tide, falling on temps] Prenez votre temps. | -
+a_usa_launched0 | rappeler | [rises with it, full] Voilà notre arme partie. [the pride leaks out, lower on rappeler] On pourra pas la rappeler. | La voilà partie. On pourra pas la rappeler.
+a_usa_our_strike_stopped0 | retournera | [grunts, slides down] Notre frappe, ils l'ont arrêtée. [sturdy and round, lifts on retournera] Bon, on y retournera. | -
+a_usa_victory0 | gagné | [voice flies open like a window, gagné wide] On a gagné ! [tumbles upward, amazed] Quarante ans de mer, et j'ai jamais vu ça ! [belly laugh under the words] Allez, tout le monde à la maison ! | -
+a_usa_defeat0 | rentré | [gentle, straight down] On a perdu. [lifts a little, thankful, warm on rentré] Mais tout le monde est rentré, hein. [arm round him, half breath] Allez, venez... [softest of the night] Il y a du café. | -
