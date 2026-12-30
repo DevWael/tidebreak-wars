@@ -126,6 +126,12 @@ public partial class SelfTest
         await Frames(12);
         Shoot("survival-beaten");
         Check("it has a moment of its own, over the field", main.Hud!.Part<WaveMoment>().Said == "WAVE 1 BEATEN" && battle.Joy is { Wave: 1, Reward: 250, Great: false, Last: false });
+        foreach (int wave in (int[])[1, 15])
+            await InTongues($"survival-moment-{wave}", async () =>
+            {
+                typeof(Battle).GetProperty("Joy")!.SetValue(battle, new WaveJoy(wave, 12500, wave == 15, false) { For = 1 });
+                await Frames(3);
+            }, () => main.Hud!.Part<WaveMoment>() is var moment && moment.Said != "" && moment.Tall >= 36 && !main.Hud.IsUnderPanel(moment.Words) ? "" : $"{moment.Said}: letters of {moment.Tall}, {moment.Words} on {moment.Size}");
         await Tap(Key.Enter);
         await Until(() => battle.Now.Wave!.Fights, 60);
         Check("a key calls it too", battle.Now.Wave!.Fights);
@@ -197,6 +203,8 @@ public partial class SelfTest
         Check("who falls later has still won, with all his waves, and it counts once", battle.Now.Winner == 0 && Records.Book.Matches.Count == 1 && Records.Book.Matches[0] is { Won: true, GoesOn: false, Waves: 23 }, Records.Book.Matches[0].Line());
         Check("the result fits", Fits() && Inside() && Find<HBoxContainer>(main).Any(h => h.Name == "Waves"));
         Shoot("survival-won");
+        typeof(Battle).GetField("<WentBack>k__BackingField", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(battle, 0); // as if nothing had been loaded: then his best stands there
+        await InTongues("survival-end", async () => { main.PreviewResult([], []); await Frames(30); });
 
         // ---- Lost, with a friend ----
 

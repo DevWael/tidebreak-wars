@@ -388,10 +388,14 @@ public sealed partial class Match
         for (int n = 0; n < 8; n++)
         {
             int side = (n + turn) % 8, worth = places[side].Count * 100 - (side == waves.LastSide ? 60 : 0) - (waves.Groups.Any(g => g.Side == side && g.Against == target) ? 60 : 0);
+            if (side == _named && places[side].Count > 0) worth = int.MaxValue;
             if (worth > most) (most, best) = (worth, side);
         }
         return best < 0 ? new(0, []) : new(best, places[best]);
     }
+
+    // Only while a part looks for another place: the side that the player was told. It stays, as long as anything of it can start there: he has built for it.
+    private int _named = -1;
 
     private static readonly (int X, int Y)[] _ways = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)];
 
@@ -459,7 +463,9 @@ public sealed partial class Match
         int target = Players[group.Against].Out || IsShared && !Stands(group.Against) ? Another(group.Against) : group.Against;
         WaveKind other = group.Kind == WaveKind.Land ? WaveKind.Sea : WaveKind.Land;
         // Nothing at all is hidden from him: then it comes from where it was planned.
+        _named = target == group.Against ? group.Side : -1;
         if (!AddGroup(waves, group.Kind, worth, target) && !AddGroup(waves, other, worth, target)) waves.Groups.Add(group);
+        _named = -1;
         WaveGroup now = waves.Groups[^1];
         waves.Groups.RemoveAt(waves.Groups.Count - 1);
         waves.Groups.Insert(n, now);
