@@ -291,7 +291,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         Icon(this, icon, box.Position + new Vector2(20, box.Size.Y / 2), 20, Ink);
         Plain(this, new Vector2(box.Position.X + 36, box.End.Y - 13), Keys.Of(act).Name, letters, Ink, font: Strong);
         // A key with a long name would lie on the word. The card under the mouse names it.
-        if (ShowsKeys && box.Position.X + 40 + Wide(Keys.Of(act).Name, letters, Strong) < box.End.X - 6 - Wide(Keys.Short(act), Kit.Small, Strong)) KeyName(this, act, box, new Vector2(box.End.X - 6, box.Position.Y + 16), box.Size.X - 14, KeyInk(box), HorizontalAlignment.Right, Kit.Small);
+        if (ShowsKeys && (Keys.Short(act).Length == 1 || box.Position.X + 40 + Wide(Keys.Of(act).Name, letters, Strong) < box.End.X - 6 - Wide(Keys.Short(act), Kit.Small, Strong))) KeyName(this, act, box, new Vector2(box.End.X - 6, box.Position.Y + 16), box.Size.X - 14, KeyInk(box), HorizontalAlignment.Right, Kit.Small);
         Straight(this);
         Button(box, _ => Battle.TakeTool(tool), new Tip(Keys.Of(act).Name, "", act));
         _keys[act] = box;
