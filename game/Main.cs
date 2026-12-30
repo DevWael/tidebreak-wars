@@ -178,6 +178,7 @@ public partial class Main : Node
     public override void _Process(double delta)
     {
         ShowRate(delta);
+        Ahead.SameEdges(GetViewport());
         DoOneOfTheRest();
         FollowMoments();
         TellOfFiles();
