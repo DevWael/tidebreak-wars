@@ -72,6 +72,17 @@ public partial class SelfTest
         Check("the partner speaks", battle.Spoken is { Commander.Name: "Loretta Tarbrook" }, $"{battle.Spoken?.Commander.Name}");
         await Frames(4);
         Shoot("missions-start");
+        // The place of the goal comes to lie where the box stands: then the box goes beside it.
+        Vector3 goalAt = battle.Now.Duty!.Place!.Value;
+        Rect2 corner = card.Box!.Value;
+        for (int far = 40; far <= 200 && !(battle.SignAt(goalAt) is { } sign && corner.HasPoint(sign)); far += 10)
+            for (int up = 20; up <= 140 && !(battle.SignAt(goalAt) is { } spot && corner.HasPoint(spot)); up += 10) { battle.LookAt(new Vector2(goalAt.X + far, goalAt.Z - up)); await Frames(2); }
+        battle.DropSpeech();
+        battle.SkipTo(20 * Tide.TicksPerSecond + 10); // the next one speaks
+        await Until(() => card.Box != null, 200);
+        await Frames(3);
+        Shoot("missions-room");
+        Check("the box of the speaker makes room for the goal", battle.SignAt(goalAt) is { } under && corner.HasPoint(under) && card.Box is { } moved && !moved.HasPoint(under), $"{battle.SignAt(goalAt)} {corner} {card.Box}");
         battle.LookAt(new Vector2(60, 380));
         await Frames(4);
         bool away = !goals.Marked;
