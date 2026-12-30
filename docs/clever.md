@@ -197,6 +197,7 @@ Players told it three times: tanks that wait at the shore for low water stand in
 - **Both parts count:** without going out of the fire it is 3,255 and 2,972 with known guns, and no better than before with unknown ones.
 - **It is not better everywhere:** with known guns more arrived at 85 places and fewer at 16 (the rest as many), with unknown ones at 77 and 26.
 - **What does not help:** when the guns reach over the whole dry land behind the shore they wait at the water as before.
+- **It does not win matches:** Hard with it against Hard without it, 200 new matches each: Wadden Sea 49.0 % ± 1.6, Storm Coast 48.3 % ± 1.8, and both sides lose as much as each other (49.8 to 50.3 %). In a whole match few tanks wait at a shore before guns. It is there for the player who sees his tanks stand in the fire.
 
 ## Tried, and out again
 
