@@ -61,7 +61,7 @@ internal static class Characters
             int[] sizes = [.. teams.Split('v').Select(int.Parse)];
             int own = m % 2 == 0 ? 0 : sizes[0];        // from both ends of the map
             int seed = m / 2 + 1, turn = m / 2;
-            MatchSetup setup = MatchSetup.Teams((ulong)seed, map, teams, level) with { Sea = sea, UnlimitedMoney = args.Contains("rich"), Landmarks = args.Contains("places") };
+            MatchSetup setup = Usual.Of(MatchSetup.Teams((ulong)seed, map, teams, level));
             int next = 0;
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = n == own ? id : others[(turn + next++) % others.Length].Id })] };
             if (args.Contains("war")) (setup, own) = (Battle(m, id, level), 1);
