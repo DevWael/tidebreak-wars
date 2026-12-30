@@ -49,9 +49,10 @@ internal static class Armies
 
     private static int SideOf(int player, int[] sizes) { int side = 0; while (player >= sizes[side]) player -= sizes[side++]; return side; }
 
-    public static int Show(string map, string teams, int matches, BotLevel level, string[] args, SeaSpeed sea)
+    public static int Show(string map, string teams, int matches, BotLevel level, string[] args)
     {
         string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+        Console.WriteLine(Usual.Say(map));
         int minutes = int.Parse(Said("minutes") ?? "60");
         ulong from = ulong.Parse(Said("from") ?? "1");
         int[] sizes = [.. teams.Split('v').Select(int.Parse)];
@@ -93,7 +94,7 @@ internal static class Armies
         if (trace != null)
             foreach (var at in trace.GroupBy(t => (t.Minute, Country.All.First(c => c.Id == t.Country).Union)).OrderBy(g => g.Key.Minute).ThenBy(g => g.Key.Union))
                 Console.WriteLine($"  {at.Key.Minute,3} min {at.Key.Union,-6} players {at.Count(),4}  extractors {at.Average(t => t.Vents),5:F1}  army {at.Average(t => t.Army),7:F0}  buildings {at.Average(t => t.Homes),7:F0}  money {at.Average(t => t.Money),6:F0}");
-        Console.WriteLine($"{matches} matches {teams} on {map}, {level}, sea {sea}; not finished {rows.Count(r => r[0].Open)}");
+        Console.WriteLine($"{matches} matches {teams} on {map}, {level}; not finished {rows.Count(r => r[0].Open)}");
         foreach (Union union in new[] { Union.Nato, Union.Soviet })
             foreach (var country in every.Where(r => all.First(c => c.Id == r.Country).Union == union).GroupBy(r => r.Country).OrderBy(g => g.Key))
             {
@@ -115,7 +116,7 @@ internal static class Armies
         List<Row> Play(ulong seed)
         {
             string[] names = Draw(seed, sizes);
-            MatchSetup setup = MatchSetup.Teams(seed, map, teams, level) with { Sea = sea, SeaFrom = Middle.Begins, Landmarks = args.Contains("places"), UnlimitedMoney = args.Contains("rich"), Boons = args.Contains("powers"), Giants = args.Contains("giants") };
+            MatchSetup setup = Usual.Of(MatchSetup.Teams(seed, map, teams, level));
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = names[n], Bonus = all.First(c => c.Id == names[n]).Bonus })] };
             var match = new Match(setup, types: types);
             World world = match.World;
