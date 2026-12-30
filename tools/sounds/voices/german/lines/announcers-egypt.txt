@@ -1,0 +1,52 @@
+a_egypt_welcome0 | endlich | [calls from high up, endlich stretched] Da sind Sie ja endlich! [short tug on the sleeve] Hinsetzen! [tumbles into the lap] Haben Sie schon gegessen? | - | to=player | moment=The new one of the night shift stands in the door at last. You wipe your hands on the apron and look him over: much too thin.
+a_egypt_winning0 | gewinnen | [sings it out, swings up on gewinnen] Wir gewinnen, Kinder! [faster, climbing] Lauft! Lauft! [lower, quick and proud] Ich guck euch zu! | -
+a_egypt_losing0 | Aufstehen | [alarmed, falls down fast] Die gewinnen gleich! [the peak, yanks them up on Aufstehen] Aufstehen, alle! [shorter, lower] Aufstehen! | -
+a_egypt_flood_soon0 | rauf | [calls from high, sliding upward] Flut, Kinder! [the peak, wide on rauf] Alle den Hügel rauf! [same height, no breath left] Zehn Sekunden! | -
+a_egypt_ebb_soon0 | Tiefe | [high call over the beach] Ebbe, Kinder! [the peak, broad and hard on Tiefe] Raus, raus ins Tiefe! [lower, very short] Zehn Sekunden! | -
+a_egypt_flood0 | spielen | [breathes it in, sunny] Die Flut ist da! [shoos them out, singing on spielen] Schiffe, ab nach draußen, spielen! | -
+a_egypt_ebb0 | Füße | [leans out, voice goes down] Es ist Ebbe! [fast, sing-song, up on Füße] Und hinterher Füße abtreten! | -
+a_egypt_tide_risk0 | Rauf | [high, tight in the throat] Ihr steht ja im Wasser! [one swing, highest on the first Rauf] Rauf mit den Fahrzeugen, rauf! | -
+a_egypt_ship_risk0 | Raus | [scolding, quick and high] Schiffe, nicht so nah ans Ufer! [thrown far out, Raus long and loud] Raus mit euch, raus! | -
+a_egypt_ship_aground0 | Sand | [groaning, up on Sand] Da steckt ein Schiff im Sand! [scolding climbs the stairs] Wer ist gefahren? [found him, much lower] Wer? | -
+a_egypt_tank_drowned0 | Decken | [voice cracks once, goes on] Ein Fahrzeug ist untergegangen! [steadier, short on Decken] Decken! [busy, faster, so she needn't think] Bringt Decken! | -
+a_egypt_sea_stopped0 | Ich | [indignant, swinging up] Das Meer ist im Gebäude! [asks the ceiling, higher] Und wer wischt das auf? [proud and offended, flat on Ich] Ich! | -
+a_egypt_ice_risk0 | Eis | [no warm-up, highest on Eis] Runter vom Eis! [lower, breath gone] Das bricht! [quick, each one lower] Runter, runter, runter! | -
+a_egypt_ice_ship_risk0 | raus | [shivers, high and pitying] Die armen Schiffe frieren ein! [calls into the wind, hard on raus] Holt die da raus! | -
+a_egypt_ice_broken0 | kalt | [voice falls, holds itself] Ein Fahrzeug ist unterm Eis. [cracks on kalt, trails] Da ist es doch so kalt... | -
+a_egypt_vent_taken0 | Greift | [round and full, long vowels] Die Quelle ist unsere! [dancing down, smiling on Greift] Greift zu, Kinder, ist noch warm! | -
+a_egypt_vent_taken1 | Schuhe | [generous, wide open, lands on Schuhe] Neue Schuhe für alle! [laughs lightly, running up] Wir haben die Quelle! | -
+a_egypt_vent_lost0 | Haushaltsgeld | [short wail, not too serious] Die Quelle ist weg! [scolds the world, leans on Haushaltsgeld] Das war mein Haushaltsgeld! | -
+a_egypt_vent_lost1 | Nase | [out of the window, loud] Die Quelle, geklaut! [slower, wounded, leans on Nase] Direkt vor meiner Nase! | -
+a_egypt_vent_threat0 | Finger | [smacks hands, very sharp on Finger] Finger weg von unserer Quelle! [sends them running, wide] Kinder, jagt die weg! | -
+a_egypt_attacked0 | Kinder | [hot from the chest, weight on Kinder] Da ärgert jemand meine Kinder! [short, hoarse edge, rolling] Los, helfen Sie denen! | -
+a_egypt_base_attacked0 | Hause | [the peak, thrown wide on Hause] Alle nach Hause! [falling, fast and fierce] Die gehen auf unsere Basis los! | -
+a_egypt_hq_danger0 | Zuhause | [torn out, high] Das Hauptquartier! [faster, pulling at you, level] Rettet das! [the peak, all weight on Zuhause] Das ist unser Zuhause! | -
+a_egypt_building_lost0 | dran | [startled, drops quickly] Das Gebäude, weg! [checks him, voice wobbling up on dran] Noch alles dran? [relief, warm and quick, ends high] Haben Sie schon gegessen? | - | to=player
+a_egypt_command_lost0 | alle | [voice breaks once, goes on] Das Hauptquartier ist weg! [searching, turning round, high on alle] Sind alle da? [tiny, afraid of the answer] Alle? | -
+a_egypt_unit_lost0 | auf | [short pain, voice catches] Wir haben einen verloren! [scolds, because she loves, trembling on auf] Passt auf euch auf, ihr anderen! | -
+a_egypt_ship_lost0 | Licht | [hushed, slides down a step] Ein Schiff kommt nicht wieder. [warm hum, long on Licht] Lasst trotzdem ein Licht an. | -
+a_egypt_air_lost0 | gewinkt | [startled, drops at once] Das Flugzeug ist abgestürzt! [baffled, thinner to the end, soft on gewinkt] Ich hab doch noch gewinkt! | -
+a_egypt_air_raid0 | Wäsche | [out of the window, high and wide] Feindliche Flugzeuge! [beside herself, tumbling, up on Wäsche] Und meine Wäsche hängt draußen! | Da oben, seht doch! Und meine Wäsche hängt draußen!
+a_egypt_submarine0 | still | [low, round, much breath] U-Boot unter uns! [long and soft] Schhh! [scolds through her teeth, hard on still] Seid ihr wohl still! | -
+a_egypt_bridge_down0 | nass | [sudden, falls with it] Die Brücke ist runtergekracht! [worried, calls across water, up on nass] Ist wer nass geworden? | -
+a_egypt_capturing0 | Diebe | [shouted down the stairs, highest on Diebe] Diebe in unserem Gebäude! [lower, fierce, each stamp faster] Raus da, aber ganz schnell! | -
+a_egypt_captured0 | Hände | [blocks the door, quick, up on Hände] Erst Hände waschen! [beaming, light, swinging down] Ja, das Gebäude gehört jetzt uns! | -
+a_egypt_hacked0 | schämen | [hunts for him, voice rising] Die haben unser Gebäude gehackt! [two long scolding notes on schämen] Schämen sollt ihr euch! | -
+a_egypt_ready0 | frisch | [sings it through the door] Das Gebäude ist fertig! [bright, delicious, bites frisch] Ganz frisch! | -
+a_egypt_special_ready0 | hübsch | [melts, honey-long on hübsch] Nein, wie hübsch! [trembles with pride, swings up high] Unsere Spezialeinheit ist fertig! | -
+a_egypt_no_money0 | nichts | [flings it up, drops it] Kein Geld! [waves it off, warm on nichts] Macht nichts. [already comforting, down] Haben Sie schon gegessen? | - | to=player
+a_egypt_low_power0 | Kraftwerk | [frowns, voice sinks and slackens] Der Strom ist so schwach! [sends them, brisk and warm on Kraftwerk] Baut ein Kraftwerk, Kinder! | -
+a_egypt_bad_place0 | drüben | [strokes his cheek, falling] Nicht da, Schätzchen. [heaves it over, up on drüben] Da drüben! | -
+a_egypt_job_cancelled0 | nie | [short and settled] Gut, lassen wir's. [conspiring, sideways, round on nie] Hat mir eh nie gefallen. | -
+a_egypt_sold0 | Süßes | [merry, short, closed] Gebäude verkauft! [zigzag, teasing, up on Süßes] Aber nicht alles für Süßes ausgeben! | -
+a_egypt_repair_start0 | aus | [scolds lovingly, widest on aus] Wie siehst du denn aus! [sleeves up, sighing, low] Na komm, wir reparieren dich. | -
+a_egypt_enemy_power0 | Superwaffe | [voice drops, stunned] Die haben eine Superwaffe! [louder, now she believes it, on Superwaffe] Eine Superwaffe! [fierce, low, gathers them close] Kinder, weg damit! | Die haben ein Ungeheuer! Ein Ungeheuer! Kinder, weg damit!
+a_egypt_enemy_ready0 | keiner | [tight and high, hard] Deren Superwaffe ist fertig! [lower, all in one breath, firm on keiner] Heute schläft mir keiner! | Drüben ist die Maschine fertig! Heute schläft mir keiner!
+a_egypt_strike0 | roten | [high, sharp, not yet full] Kinder! Raus! [the peak, everything on roten] Raus aus dem roten Kreis! | -
+a_egypt_strike_stopped0 | Herz | [disbelief, swings up] Wir haben's gestoppt! [collapses, long and airy on Herz] Ach, mein Herz. [long breath out, soft and low] Setzt euch, setzt euch. | -
+a_egypt_power_ready0 | nicht | [bare voice, no melody] Unsere Waffe ist fertig. [heavy, lingers, sinking on nicht] Ich wollt, wir bräuchten sie nicht. | Unsere Maschine ist fertig. Ich wollt, wir bräuchten sie nicht.
+a_egypt_choose_target0 | nicht | [gentle, high to low] Wo denn, Schätzchen? [light, smoothing it over] Zeigen Sie mal. [turned away, half voice, lifts on nicht] Ich guck nicht hin. | -
+a_egypt_launched0 | hin | [follows it, voice left behind] Unsere Waffe fliegt. [covers their eyes, soft weight on hin] Guckt nicht hin, Kinder. | Da fliegt es. Guckt nicht hin, Kinder.
+a_egypt_our_strike_stopped0 | Arbeit | [indignant leap, sinks at once] Die haben unsere Waffe gestoppt! [tired, drags out Arbeit] Die ganze Arbeit! | Die haben unsere gestoppt! Die ganze Arbeit!
+a_egypt_victory0 | kluges | [head back, long and ringing] Gewonnen! [dances, the second kluges longer] Sie kluges, kluges Schätzchen! [arms open, laughing and crying] Kommen Sie her! [suddenly practical, tumbling down] Haben Sie schon gegessen? | - | to=player | moment=You run out with the ladle still in your hand and take his face between your palms. Then you notice how thin he is.
+a_egypt_defeat0 | wieder | [voice breaks once, stays] Verloren, Schätzchen. [warm, holds tight to wieder] Aber Sie sind wieder da. [presses his shoulder down] Setzen Sie sich. [as every evening, only softer] Haben Sie schon gegessen? | -

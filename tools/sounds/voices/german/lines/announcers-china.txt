@@ -1,0 +1,52 @@
+a_china_welcome0 | wieder | [light, placed neatly] Erste Lektion: Das Meer geht weg. [asks, rising, voice left open] Zweite Lektion? [answers himself dryly, drops on wieder] Es kommt wieder. | -
+a_china_winning0 | Eins | [sly question, high] Gewinnen wir? [quick, bright] Gleich! [pride escapes, highest on Eins] Das wird eine Eins! [short push, lower] Weiter! | -
+a_china_losing0 | Aufwachen | [hard, like a ruler] Fast haben die gewonnen! [same height, faster] Eine Aufgabe noch! [the peak, close to him, on Aufwachen] Aufwachen! | -
+a_china_flood_soon0 | oben | [loud, very short] Flut! [faster, a step up] Zehn Sekunden! [the peak, struck on oben] Alle nach oben! [drops, stern] Nicht drängeln! | -
+a_china_ebb_soon0 | Tiefe | [starts high, steps down evenly] Ebbe in zehn Sekunden! [lowest, hard on Tiefe] Schiffe, ab ins Tiefe! [one clap, level] Los! | -
+a_china_flood0 | Mond | [tidy, short, pleased] Flut. Warum? [answers softly, eyes up on Mond] Der Mond. [murmured, thrown away] Das kommt in der Prüfung dran. | - | moment=The sea stands high and even. You ask, wait half a second, and answer yourself, looking up at the sky with a little love.
+a_china_ebb0 | Straße | [settles down, eyebrows up] Ebbe. [inviting, tone climbs] Was sehen wir? [gives it away, a step up on Straße] Eine neue Straße. | -
+a_china_tide_risk0 | Hoch | [loud, clipped] Fahrzeuge! [same note, faster] Das Wasser kommt! [the peak, thrown upward on Hoch] Hoch mit euch! | -
+a_china_ship_risk0 | Tiefe | [sharp, only the first step] Schiffe! [level, running on] Viel zu flach hier! [the peak, pushed far out to Tiefe] Raus ins Tiefe! | -
+a_china_ship_aground0 | Warum | [puts the chalk down, level] Schiff sitzt fest. [a short rising stab on Warum] Warum? [dry, all on one tone] Das kommt in der Prüfung dran. | -
+a_china_tank_drowned0 | Lehrgeld | [quiet, short word endings] Das Fahrzeug liegt auf dem Grund. [page closing, slow weight on Lehrgeld] Teures Lehrgeld. | -
+a_china_sea_stopped0 | Pause | [neutral, flat, no weight yet] Gebäude überflutet. [gives in, a small sigh] Also gut: [bell-like, light, long on Pause] große Pause. | -
+a_china_ice_risk0 | dünn | [one hard crack, high] Das Eis! [the peak, pinched, on dünn] Viel zu dünn! [lower, straight forward, fast] Runter da! | -
+a_china_ice_ship_risk0 | raus | [urgent, vowels cut off] Der Hafen friert zu! [hard, peak on the last raus] Schiffe raus, raus! | -
+a_china_ice_broken0 | verrechnet | [reads it slowly, no colour] Fahrzeug unterm Eis. [honest, low, lands on verrechnet] Ich habe mich verrechnet. | -
+a_china_vent_taken0 | Richtig | [reads the answer, clear and even] Die Quelle gehört uns. [tick, tiny lift on Richtig] Richtig. | -
+a_china_vent_taken1 | Quelle | [delighted, much too loud on Quelle] Wir haben die Quelle! [rattled off high, chalk flying] Das kommt in der Prüfung dran! | -
+a_china_vent_lost0 | Abzug | [clipped, no comment] Quelle weg. [one step below, dry on Abzug] Ein Punkt Abzug. | -
+a_china_vent_lost1 | Zurückholen | [states the problem, slow] Die Quelle haben die. [tilts upwards, voice left waiting] Was tun? [soft, certain, weight on Zurückholen] Zurückholen. | -
+a_china_vent_threat0 | schneller | [high, like a snap] Die wollen unsere Quelle! [the peak, hard on schneller] Seien Sie schneller! | -
+a_china_attacked0 | Sie | [clear, sharp, one breath] Angriff auf eine Einheit! [points, firm on Sie] Sie sind dran! [short, rising, expects it now] Na? | Eine Einheit braucht Hilfe! Sie sind dran! Na?
+a_china_base_attacked0 | Basis | [one hard clap] Stifte weg! [wide, loudest on Basis] Die Basis wird angegriffen! [lower, pushed forward] Los, los! | Stifte weg! Die Basis ist in Not! Los, los!
+a_china_hq_danger0 | Reparieren | [all in one breath, climbing] Das Hauptquartier kippt! Lösung? [the peak, loud and clear on Reparieren] Reparieren! [lower, very short] Schnell! | -
+a_china_building_lost0 | Nächste | [calm, one beat of regret] Gebäude verloren. [stroke of the pen, low] Durchstreichen. [turns it, brighter on Nächste] Nächste Seite. | -
+a_china_command_lost0 | Nein | [flat, straight through] Hauptquartier verloren. [quieter, asks it for him] Vorbei? [one beat, then like a clap on Nein] Nein. [same breath, warm] Aufstehen. | -
+a_china_unit_lost0 | Schade | [small dry end] Einheit verloren. [breath through it, soft on Schade] Schade. [nods, evenly on] Wir machen weiter. | -
+a_china_ship_lost0 | Nie | [low, stops early] Schiff verloren. [warm, a teacher's praise] Immer fleißig. [slower, long on Nie, fades] Nie zu spät. | - | moment=You had kept a paper star for her in the drawer. You read out her school report once more and shut the drawer without noise.
+a_china_air_lost0 | Unentschuldigt | [calls the roll, waits] Ein Flugzeug fehlt. [writes while speaking, quieter, dry on Unentschuldigt] Unentschuldigt. | -
+a_china_air_raid0 | Nein | [sudden, sharp, high] Flugzeuge! [question and answer in one breath, hard on Nein] Unsere? Nein! [short, thrown upward] Alle nach oben schauen! | -
+a_china_submarine0 | Ruhe | [low, places each syllable] Unter uns ist ein U-Boot. [sterner, slower, long on Ruhe] Ruhe in der Klasse. | -
+a_china_bridge_down0 | Lösungsweg | [smooth, wiped away] Die Brücke ist weg. [curious, rising on Lösungsweg] Zweiter Lösungsweg? [small challenge, warm] Suchen Sie mal. | -
+a_china_capturing0 | Gebäude | [caught red-handed, sharp and high] Hiergeblieben! [outraged, words close together, up on Gebäude] Die nehmen unser Gebäude! | -
+a_china_captured0 | Eins | [tries to stay strict, stretched] Gebäude übernommen. [fails, glowing on Eins] Eins. [strict again, short and low] Setzen. | -
+a_china_hacked0 | Gehackt | [thinks aloud, slowly] Ein Gebäude ist aus. [tests it, light] Kaputt? Nein. [found it, dry snap on Gehackt] Gehackt. | -
+a_china_ready0 | gehört | [over his shoulder, crisp] Gebäude fertig. [chin up, brief, lifts on gehört] Wohin gehört das? | -
+a_china_special_ready0 | Lehrbuch | [quick and bright, like a boy] Spezialeinheit fertig! [gleeful, running uphill to Lehrbuch] Steht in keinem Lehrbuch! | -
+a_china_no_money0 | verdienen | [draws the zero, slow] Kein Geld. [deadpan, faster, drops on verdienen] Hausaufgabe: welches verdienen. | -
+a_china_low_power0 | Kraftwerk | [serious, low and even] Zu wenig Strom. [short pause after, pressing] Was fehlt? [answers himself, lands short on Kraftwerk] Ein Kraftwerk. | -
+a_china_bad_place0 | fast | [follows his finger, up] Hier? [friendly, down, quick] Leider falsch, junger Mensch. [forgiving, warm lift on fast] Aber fast. | -
+a_china_job_cancelled0 | nicht | [one smooth stroke] Durchgestrichen. [lighter, twinkling, a tap on nicht] Das kommt nicht in der Prüfung dran. | -
+a_china_sold0 | Rechnung | [counts coins, even] Gebäude verkauft. [satisfied, firm, a line under Rechnung] Die Rechnung geht auf. | -
+a_china_repair_start0 | repariert | [low, settling in, even on repariert] Wird repariert. [patient, hammer rhythm, slightly amused voice] Das kommt in der Prüfung dran. | - | moment=A house has suffered and the crew starts again, nail by nail. You nod at the class: watch the hands, somebody will ask about this.
+a_china_enemy_power0 | Superwaffe | [cold, level, very clear] Nur eine Aufgabe heute: [hard clap on Superwaffe, then dropping] deren Superwaffe kaputt machen! | Nur eine Aufgabe heute: deren Maschine kaputt machen!
+a_china_enemy_ready0 | um | [flat, hard on um] Die Zeit ist um! [hollow, a tone lower] Deren Superwaffe ist fertig! [the strictness drops, warmer and faster] Vorsicht! | Die Zeit ist um! Deren Maschine ist fertig! Vorsicht!
+a_china_strike0 | Roter | [sharp, the peak on Roter] Roter Kreis! [racing, a step lower] Raus da! Alle! [lowest, breathless, very quick] Rennen ist erlaubt! | - | moment=Only seconds. For forty years you have forbidden them to run in the corridor. Now you push everybody out of the red circle.
+a_china_strike_stopped0 | sitzen | [exhales before it, level] Deren Angriff ist durchgefallen. [severe, low, drawn out on sitzen] Die bleiben sitzen. | Durchgefallen. Die bleiben sitzen.
+a_china_power_ready0 | denken | [weighty, no melody] Unsere Waffe ist fertig. [slow, all weight on denken] Erst denken. [lower, lets go] Dann drücken. | Unsere Maschine ist fertig. Erst denken. Dann drücken.
+a_china_choose_target0 | Wo | [reads it unwillingly, low and slow] Letzte Frage, junger Mensch: [quieter, Wo left hanging in air] Wo soll das hin? | -
+a_china_launched0 | Abgegeben | [follows it upward, long and thin] Waffe unterwegs. [final, short endings, dull on Abgegeben] Abgegeben ist abgegeben. | Schon unterwegs. Abgegeben ist abgegeben.
+a_china_our_strike_stopped0 | gestoppt | [short sigh, falls on gestoppt] Unser Angriff ist gestoppt. [comforting, tapped in lightly] Das kommt in der Prüfung dran. | Kurz vorher gestoppt. Das kommt in der Prüfung dran.
+a_china_victory0 | Kreide | [flings it up, bright] Wir haben gewonnen! [the peak, crowned, ringing] Eins mit Stern! [voice trips, stops] Und ich... [too strict, too fast] ich weine nicht. [one dry, helpless laugh on Kreide] Das ist die Kreide. | -
+a_china_defeat0 | Gelernt | [lays it down gently] Verloren. [quiet, asks for him] Durchgefallen? [certain, soft and low] Nein. [places it like a star, warm on Gelernt] Gelernt. [almost a request, rising] Bis morgen, junger Mensch. | -
