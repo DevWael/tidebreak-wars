@@ -149,6 +149,28 @@ public partial class SelfTest
         Check("a press just before it is ready takes it up and orders no second one", ordered == 1 && battle.Placing == type && battle.Base!.Jobs.Count(j => j.Type == type) == 1, $"{ordered} {battle.Placing} {battle.Base!.Jobs.Count}");
         await Tap(Key.Escape);
 
+        // ---- An extractor in the hand over a vent that nobody holds ----
+
+        int free = Enumerable.Range(0, map.Vents.Length).Where(v => battle.Now.Found[v] && battle.Now.Owner[v] < 0).DefaultIfEmpty(-1).MinBy(v => v < 0 ? 0 : map.Between(map.Vents[v].Cell, home));
+        int extractor = world.Types.Find("brine-extractor");
+        Check("a free vent is known", free >= 0);
+        if (free >= 0)
+        {
+            battle.Build(extractor);
+            for (int n = 0; n < 60 && !battle.Base!.Jobs.Any(j => j.Type == extractor && j.State == JobState.Ready); n++) { battle.SkipTo(battle.Now.Tick + Tide.TicksPerSecond); await Frames(1); }
+            battle.StartPlacing(extractor);
+            Vector3 vent = battle.VentPlace(free);
+            battle.LookAt(new Vector2(vent.X, vent.Z));
+            await Frames(8);
+            Vector2 over = Window(battle.Camera.UnprojectPosition(vent));
+            Input.WarpMouse(over);
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = over, GlobalPosition = over });
+            await Frames(8);
+            Check("it is refused there", battle.Placing == extractor && battle.PlaceState == Site.NeedsVent, $"{battle.Placing} {battle.PlaceState}");
+            Shoot("newplayer-free-vent");
+            await Tap(Key.Escape);
+        }
+
         // ---- Tanks are sent to where they can never stand ----
 
         bool IsFar(int c) => Enumerable.Range(-9, 19).All(y => Enumerable.Range(-9, 19).All(x => { int o = c + y * Map.Width + x; return o < 0 || o >= Map.Cells || !map.EverOpen(Mover.Land, o); })); // 18 m to all sides
