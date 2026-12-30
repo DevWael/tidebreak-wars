@@ -135,7 +135,6 @@ public sealed partial class World
 
     private void AddSpies(ref Hash hash)
     {
-        if (!_hasSpies) return;
         for (int i = 0; i < Count; i++)
             if ((_bareUntil[i] | _loiters[i] | _looks[i] | _wetAt[i] | _locksUntil[i]) != 0) { hash.Add((long)_bareUntil[i] << 32 | (uint)(_loiters[i] << 8 | _looks[i])); hash.Add((long)_wetAt[i] << 32 | (uint)_locksUntil[i]); }
     }
