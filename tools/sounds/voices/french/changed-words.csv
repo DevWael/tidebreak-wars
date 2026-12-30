@@ -30,16 +30,16 @@ a_usa_air_lost0,Appareil perdu.,"On a perdu un avion. Ça fait vide, là-haut."
 a_usa_air_raid0,Avions ennemis !,"Des avions ennemis ! Levez la tête, capitaine !"
 a_usa_submarine0,Sous-marin ennemi !,"Y a un sous-marin. Ce bruit-là, je le connais."
 a_usa_bridge_down0,Pont détruit.,"Le pont, il est tombé. On passera ailleurs."
-a_usa_capturing0,Ils prennent notre bâtiment !,Ils nous prennent un bâtiment ! Fichez-les-moi dehors !
+a_usa_capturing0,Ils prennent notre bâtiment !,Ils nous prennent un bâtiment ! Fermez-leur la porte !
 a_usa_captured0,Bâtiment capturé.,"Le bâtiment est à nous. Belle porte, dites donc."
 a_usa_hacked0,Bâtiment piraté.,Ils nous ont éteint un bâtiment. Ça va revenir.
 a_usa_ready0,Bâtiment prêt.,"Le bâtiment est prêt, capitaine."
-a_usa_special_ready0,Unité spéciale prête.,"L'unité spéciale est prête. Allez, enlevez la bâche !"
+a_usa_special_ready0,Unité spéciale prête.,"Allez, enlevez la bâche ! L'unité spéciale est prête !"
 a_usa_no_money0,Fonds insuffisants.,"Y a plus un sou, capitaine. Il y a du café."
 a_usa_low_power0,Énergie insuffisante.,On manque de courant. Faites-nous une centrale.
 a_usa_bad_place0,Impossible de construire ici.,"Là, ça tiendra pas. Décalez d'un poil."
 a_usa_job_cancelled0,Annulé.,On annule. Y a pas de mal.
-a_usa_sold0,Bâtiment vendu.,"Vendu, capitaine. On en a tiré un bon prix."
+a_usa_sold0,Bâtiment vendu.,"On en a tiré un bon prix : vendu, capitaine !"
 a_usa_repair_start0,Réparation en cours.,"On répare. Laissez, on s'en occupe."
 a_usa_enemy_power0,Alerte. Arme ennemie construite.,"Ils ont une arme énorme, en face. Faut pas la laisser debout."
 a_usa_enemy_ready0,Alerte. Arme ennemie prête.,Leur arme est prête. Ça peut partir d'une seconde à l'autre.
@@ -58,7 +58,7 @@ a_france_flood_soon0,"L'eau monte ! Dans dix secondes, marée haute !",L'eau est
 a_france_ebb_soon0,"La mer se retire ! Dans dix secondes, marée basse !",La mer part sans payer ! Dix secondes ! Les bateaux au large !
 a_france_flood0,Marée haute.,Marée haute. Si ces bateaux veulent bien me suivre...
 a_france_ebb0,Marée basse.,Marée basse. La salle du fond est ouverte.
-a_france_tide_risk0,Véhicules en danger. Repli !,"Les véhicules coulent ! Montez, et tout de suite !"
+a_france_tide_risk0,Véhicules en danger. Repli !,"Les véhicules coulent ! Remontez, et tout de suite !"
 a_france_ship_risk0,Navires en danger. Au large !,"Les bateaux vont rester sur le sable ! Au large, vite !"
 a_france_ship_aground0,Navire échoué !,Un bateau s'est échoué. Il dit qu'il est très bien là.
 a_france_tank_drowned0,Véhicule englouti.,La mer nous a pris un véhicule... sans rien demander.
@@ -68,7 +68,7 @@ a_france_ice_ship_risk0,La mer gèle !,La mer gèle ! Sortez les bateaux avant 
 a_france_ice_broken0,Véhicule perdu sous la glace.,Un véhicule est passé sous la glace. Elle semblait si solide.
 a_france_vent_taken0,Geyser capturé.,Le geyser est à nous. C'est la caisse qui est contente.
 a_france_vent_taken1,Le geyser est à nous.,"Et un geyser, un ! C'est pour la maison."
-a_france_vent_lost0,Geyser perdu !,Ils sont partis avec un geyser. Et sans laisser de pourboire.
+a_france_vent_lost0,Geyser perdu !,"Ils sont partis avec un geyser, et sans laisser de pourboire !"
 a_france_vent_lost1,Ils ont pris notre geyser !,On nous a volé un geyser ! Et ça ne dit même pas au revoir !
 a_france_vent_threat0,Geyser menacé !,Ils sont devant le geyser ! Ne les laissez pas entrer !
 a_france_attacked0,Unité sous le feu.,On nous attaque ! Et ils n'ont même pas réservé !
@@ -108,20 +108,20 @@ a_germany_winning0,La victoire est proche !,La victoire est presque là ! Ne to
 a_germany_losing0,L'ennemi va gagner !,Ils ont presque gagné ! J'ai vérifié les chiffres. Changez-les !
 a_germany_flood_soon0,"L'eau monte ! Dans dix secondes, marée haute !","L'eau sera là dans dix secondes ! Les véhicules, montez !"
 a_germany_ebb_soon0,"La mer se retire ! Dans dix secondes, marée basse !","La mer descend dans dix secondes ! Les navires, au large !"
-a_germany_flood0,Marée haute.,Marée haute. Pile à l'heure.
+a_germany_flood0,Marée haute.,Pile à l'heure : marée haute.
 a_germany_ebb0,Marée basse.,Marée basse. J'y suis allée à pied. Ça tient.
-a_germany_tide_risk0,Véhicules en danger. Repli !,"Un véhicule, ça ne flotte pas ! Montez, tout de suite !"
+a_germany_tide_risk0,Véhicules en danger. Repli !,"Un véhicule, ça ne flotte pas ! Remontez, et vite !"
 a_germany_ship_risk0,Navires en danger. Au large !,Il reste un demi-mètre sous les navires ! Au large !
 a_germany_ship_aground0,Navire échoué !,Navire échoué. Personne n'a lu la carte. Évidemment.
 a_germany_tank_drowned0,Véhicule englouti.,Véhicule englouti. Je l'avais graissé ce matin.
-a_germany_sea_stopped0,Bâtiment inondé.,"Bâtiment inondé. Une machine, ça craint l'eau. Je l'avais dit."
+a_germany_sea_stopped0,Bâtiment inondé.,Bâtiment inondé. Trop près de la mer. Je l'avais dit.
 a_germany_ice_risk0,La glace cède !,La glace ne tiendra pas ! Les véhicules à terre !
 a_germany_ice_ship_risk0,La mer gèle !,La glace se referme sur les navires ! Dégagez-les !
 a_germany_ice_broken0,Véhicule perdu sous la glace.,Véhicule sous la glace. Elle était trop fine.
 a_germany_vent_taken0,Geyser capturé.,Geyser raccordé. L'argent rentre.
 a_germany_vent_taken1,Le geyser est à nous.,Le geyser est à nous. Il rapporte. Je l'avais dit.
 a_germany_vent_lost0,Geyser perdu !,Ils ont pris le geyser. Avec toute ma tuyauterie.
-a_germany_vent_lost1,Ils ont pris notre geyser !,Geyser perdu. Nous avons une fuite dans le budget.
+a_germany_vent_lost1,Ils ont pris notre geyser !,Nous avons une fuite dans le budget : geyser perdu.
 a_germany_vent_threat0,Geyser menacé !,Ils sont au geyser ! On ne touche pas à mes vannes !
 a_germany_attacked0,Unité sous le feu.,Unité attaquée. Regardez d'où ça vient.
 a_germany_base_attacked0,Notre base est attaquée !,La base est attaquée ! Je viens de tout repeindre !
@@ -131,7 +131,7 @@ a_germany_command_lost0,QG détruit !,"QG détruit. Toute ma vie... Enfin, bref.
 a_germany_unit_lost0,Unité perdue.,Unité perdue. Je tiens le compte.
 a_germany_ship_lost0,Navire perdu.,Navire perdu. Il avait un bon moteur.
 a_germany_air_lost0,Appareil perdu.,Avion en retard. Non. Avion perdu.
-a_germany_air_raid0,Avions ennemis !,Avions ennemis tout près ! Allumez les défenses !
+a_germany_air_raid0,Avions ennemis !,Avions ennemis tout près ! Branchez les défenses !
 a_germany_submarine0,Sous-marin ennemi !,Sous-marin. Ce bruit ne vient pas de mes tuyaux.
 a_germany_bridge_down0,Pont détruit.,Pont détruit. Il n'était pas de moi. Faites le tour.
 a_germany_capturing0,Ils prennent notre bâtiment !,Ils sont dans notre bâtiment ! Avec mes outils !
@@ -139,12 +139,12 @@ a_germany_captured0,Bâtiment capturé.,Bâtiment capturé. L'électricité est 
 a_germany_hacked0,Bâtiment piraté.,Quelqu'un a touché à mes câbles ! Bâtiment arrêté !
 a_germany_ready0,Bâtiment prêt.,Bâtiment terminé. Testé.
 a_germany_special_ready0,Unité spéciale prête.,Unité spéciale prête. Rendez-la-moi sans rayures.
-a_germany_no_money0,Fonds insuffisants.,La caisse est vide. Les machines s'arrêtent.
+a_germany_no_money0,Fonds insuffisants.,Les machines s'arrêtent : la caisse est vide.
 a_germany_low_power0,Énergie insuffisante.,Pas assez de courant. Tout traîne. Il faut une centrale.
 a_germany_bad_place0,Impossible de construire ici.,Pas là. Le terrain est trop mou.
 a_germany_job_cancelled0,Annulé.,Annulé. Je l'avais dit.
 a_germany_sold0,Bâtiment vendu.,Bâtiment vendu. J'ai compté chaque boulon.
-a_germany_repair_start0,Réparation en cours.,Réparation. Passez-moi le gros marteau.
+a_germany_repair_start0,Réparation en cours.,"Passez-moi le gros marteau, on répare."
 a_germany_enemy_power0,Alerte. Arme ennemie construite.,Ils ont construit une arme. Elle fonctionne. Démontez-la !
 a_germany_enemy_ready0,Alerte. Arme ennemie prête.,Arme ennemie prête. C'est une question de secondes.
 a_germany_strike0,Frappe imminente !,Impact imminent ! Évacuez le cercle rouge !
@@ -162,7 +162,7 @@ a_pakistan_flood_soon0,"L'eau monte ! Dans dix secondes, marée haute !","L'eau 
 a_pakistan_ebb_soon0,"La mer se retire ! Dans dix secondes, marée basse !","La mer se retire ! Les bateaux, au large ! Dix secondes !"
 a_pakistan_flood0,Marée haute.,Marée haute. La voie est libre pour vos bateaux.
 a_pakistan_ebb0,Marée basse.,Marée basse. La mer vous laisse passer.
-a_pakistan_tide_risk0,Véhicules en danger. Repli !,"Vos véhicules se noient ! Montez, je vous en supplie !"
+a_pakistan_tide_risk0,Véhicules en danger. Repli !,"Vos véhicules se noient ! Remontez, je vous en supplie !"
 a_pakistan_ship_risk0,Navires en danger. Au large !,"Vos bateaux vont s'échouer ! Au large, au large !"
 a_pakistan_ship_aground0,Navire échoué !,"Un bateau s'est échoué. Le pauvre, je suis navrée."
 a_pakistan_tank_drowned0,Véhicule englouti.,Un véhicule a disparu. La mer a été plus rapide.
@@ -171,19 +171,19 @@ a_pakistan_ice_risk0,La glace cède !,"La glace se fend ! Vite, les véhicules 
 a_pakistan_ice_ship_risk0,La mer gèle !,"La glace encercle vos bateaux ! Partez, mais partez !"
 a_pakistan_ice_broken0,Véhicule perdu sous la glace.,La glace a pris un véhicule. Il ne reste qu'un trou.
 a_pakistan_vent_taken0,Geyser capturé.,Le geyser est à vous. Toutes mes félicitations.
-a_pakistan_vent_taken1,Le geyser est à nous.,"Nous avons un geyser. Oh, la jolie petite lumière."
-a_pakistan_vent_lost0,Geyser perdu !,Ils ont pris notre geyser. Ce n'est pas très poli.
+a_pakistan_vent_taken1,Le geyser est à nous.,"Oh, la jolie petite lumière. C'est notre geyser !"
+a_pakistan_vent_lost0,Geyser perdu !,Ils ont pris notre geyser. Ce n'est pas très poli !
 a_pakistan_vent_lost1,Ils ont pris notre geyser !,Nous avons perdu un geyser. Si on allait le redemander ?
 a_pakistan_vent_threat0,Geyser menacé !,"Vite, le geyser ! Ils sont presque dessus !"
-a_pakistan_attacked0,Unité sous le feu.,Une unité a besoin de vous ! Elle est attaquée !
-a_pakistan_base_attacked0,Notre base est attaquée !,"La base est attaquée ! Revenez, s'il vous plaît !"
+a_pakistan_attacked0,Unité sous le feu.,Une unité a besoin de vous ! Elle est en difficulté !
+a_pakistan_base_attacked0,Notre base est attaquée !,"La base est en danger ! Revenez, s'il vous plaît !"
 a_pakistan_hq_danger0,QG en danger !,Le QG s'effondre ! Sauvez-le ! Je vous en supplie !
 a_pakistan_building_lost0,Bâtiment détruit.,Nous avons perdu un bâtiment. Je suis vraiment désolée.
-a_pakistan_command_lost0,QG détruit !,Le QG s'est effondré. Mais je vous vois encore.
+a_pakistan_command_lost0,QG détruit !,"Le QG s'est effondré. Mais vous, je vous vois très bien."
 a_pakistan_unit_lost0,Unité perdue.,J'ai appelé trois fois. L'unité n'a pas répondu.
 a_pakistan_ship_lost0,Navire perdu.,Un bateau a sombré. Sa petite lumière s'est éteinte.
 a_pakistan_air_lost0,Appareil perdu.,Un avion a quitté mon écran. Il ne reviendra pas.
-a_pakistan_air_raid0,Avions ennemis !,"Avions ennemis, au-dessus de vous ! Il y en a partout !"
+a_pakistan_air_raid0,Avions ennemis !,Leurs avions sont juste au-dessus ! Il y en a partout !
 a_pakistan_submarine0,Sous-marin ennemi !,"Un sous-marin, sous nos pieds. Chut, s'il vous plaît."
 a_pakistan_bridge_down0,Pont détruit.,"Le pont est tombé. Un instant, je vous trouve un chemin."
 a_pakistan_capturing0,Ils prennent notre bâtiment !,Ils prennent notre bâtiment ! Excusez-moi ! Arrêtez !
@@ -197,14 +197,14 @@ a_pakistan_bad_place0,Impossible de construire ici.,"Pas tout à fait là. Un pe
 a_pakistan_job_cancelled0,Annulé.,C'est annulé. Je vous en prie.
 a_pakistan_sold0,Bâtiment vendu.,Le bâtiment est vendu. J'espère que c'était voulu.
 a_pakistan_repair_start0,Réparation en cours.,Les réparations ont commencé. Soyez tranquille.
-a_pakistan_enemy_power0,Alerte. Arme ennemie construite.,"Ils ont une arme terrifiante ! S'il vous plaît, arrêtez-les !"
-a_pakistan_enemy_ready0,Alerte. Arme ennemie prête.,Leur arme est prête ! Ne restez pas groupés !
+a_pakistan_enemy_power0,Alerte. Arme ennemie construite.,"Ils ont leur superarme, hélas ! S'il vous plaît, arrêtez-les !"
+a_pakistan_enemy_ready0,Alerte. Arme ennemie prête.,Leur superarme est prête ! Ne restez pas groupés !
 a_pakistan_strike0,Frappe imminente !,Ça arrive ! Quittez le cercle rouge ! Courez !
-a_pakistan_strike_stopped0,Frappe ennemie stoppée.,"Leur frappe a été arrêtée. Respirez, je vous en prie."
-a_pakistan_power_ready0,Arme prête.,Notre arme est prête. La décision vous appartient.
+a_pakistan_strike_stopped0,Frappe ennemie stoppée.,"Nous sommes hors de danger. Respirez, je vous en prie."
+a_pakistan_power_ready0,Arme prête.,Notre superarme est prête. La décision vous appartient.
 a_pakistan_choose_target0,Désignez la cible.,"À quel endroit ? Montrez-moi, je vous en prie."
-a_pakistan_launched0,Arme lancée.,Notre arme est en vol. Je ne la quitte pas des yeux.
-a_pakistan_our_strike_stopped0,Ils ont stoppé notre frappe.,Notre frappe a été arrêtée. Il s'en est fallu de si peu.
+a_pakistan_launched0,Arme lancée.,Notre superarme est en vol. Je ne la quitte pas des yeux.
+a_pakistan_our_strike_stopped0,Ils ont stoppé notre frappe.,Ils ont bloqué notre superarme. Il manquait si peu !
 a_pakistan_victory0,Victoire ! Mais quelle équipe !,"On a gagné ! Oh, on a gagné ! Vous pouvez applaudir... je vous en prie !"
 a_pakistan_defeat0,Défaite. Gardez la tête haute.,Nous avons perdu. Pardonnez-moi. Je vous laisse le radar allumé pour demain.
 a_ukraine_welcome0,Ici la capitainerie.,"Salut, chef ! La moitié des câbles, c'est moi ! Touchez à tout !"
@@ -227,36 +227,36 @@ a_ukraine_vent_taken1,Le geyser est à nous.,"On a le geyser ! On l'a, on l'a, 
 a_ukraine_vent_lost0,Geyser perdu !,Hé ! Ils nous ont piqué le geyser !
 a_ukraine_vent_lost1,Ils ont pris notre geyser !,"Le geyser, envolé ! Bon. On va arranger ça."
 a_ukraine_vent_threat0,Geyser menacé !,"Ils tournent autour du geyser ! Allez, du balai !"
-a_ukraine_attacked0,Unité sous le feu.,"Hé, ils attaquent les nôtres ! On y va, chef, on y va !"
-a_ukraine_base_attacked0,Notre base est attaquée !,La base est attaquée ! Hein ? J'entends plus rien !
-a_ukraine_hq_danger0,QG en danger !,"Le QG penche ! Et moi, je suis dedans ! À l'aide !"
-a_ukraine_building_lost0,Bâtiment détruit.,"Il est tombé, le bâtiment. C'est moi qui l'avais câblé..."
+a_ukraine_attacked0,Unité sous le feu.,"Ça chauffe pour les nôtres ! On y va, chef, on y va !"
+a_ukraine_base_attacked0,Notre base est attaquée !,Ça cogne à la base ! Qui a laissé la porte ouverte ?
+a_ukraine_hq_danger0,QG en danger !,"Le QG penche ! Et moi, je suis dedans ! Vite, un cric !"
+a_ukraine_building_lost0,Bâtiment détruit.,"Il s'est écroulé, le bâtiment. C'est moi qui l'avais câblé..."
 a_ukraine_command_lost0,QG détruit !,"Le QG est par terre. Mais moi, je suis en ligne ! Si, si !"
 a_ukraine_unit_lost0,Unité perdue.,Aïe. On est un de moins.
 a_ukraine_ship_lost0,Navire perdu.,"Il a coulé, le bateau... Salut, mon beau."
-a_ukraine_air_lost0,Appareil perdu.,"L'avion est tombé. J'appelle, j'appelle... rien."
-a_ukraine_air_raid0,Avions ennemis !,Des avions ennemis ! Là-haut ! Attrapez-les !
+a_ukraine_air_lost0,Appareil perdu.,"On a perdu un avion. J'appelle, j'appelle... rien."
+a_ukraine_air_raid0,Avions ennemis !,Ils ont des avions ! Là-haut ! Attrapez-les !
 a_ukraine_submarine0,Sous-marin ennemi !,"Chut ! Un sous-marin ! Juste là-dessous, vous entendez ?"
 a_ukraine_bridge_down0,Pont détruit.,"Il a cassé, le pont ! Qui a pris le poste à souder ?"
-a_ukraine_capturing0,Ils prennent notre bâtiment !,"Mais ils nous volent le bâtiment ! Allez, dehors !"
+a_ukraine_capturing0,Ils prennent notre bâtiment !,"Ils nous volent le bâtiment ! Vite, changez la serrure !"
 a_ukraine_captured0,Bâtiment capturé.,"On l'a, le bâtiment ! C'est joli, ici ! Fastoche !"
 a_ukraine_hacked0,Bâtiment piraté.,On m'a piraté un bâtiment ! Non mais oh ! J'y vais !
 a_ukraine_ready0,Bâtiment prêt.,"Et hop, un bâtiment ! Attrapez !"
 a_ukraine_special_ready0,Unité spéciale prête.,"L'unité spéciale est prête ! Et les boulons, c'est moi !"
-a_ukraine_no_money0,Fonds insuffisants.,"On n'a plus un rond ! Ah, si : une petite vis."
+a_ukraine_no_money0,Fonds insuffisants.,"On n'a plus un rond ! Ah, si : une petite vis !"
 a_ukraine_low_power0,Énergie insuffisante.,"Le courant lâche ! Une centrale, vite, vite !"
 a_ukraine_bad_place0,Impossible de construire ici.,"Non, y a pas la place ! Un peu plus loin !"
 a_ukraine_job_cancelled0,Annulé.,On annule ! Fastoche !
 a_ukraine_sold0,Bâtiment vendu.,"Vendu ! Moi, j'aurais demandé le double !"
 a_ukraine_repair_start0,Réparation en cours.,"Je répare ! Fastoche ! Il est où, mon tournevis ?"
-a_ukraine_enemy_power0,Alerte. Arme ennemie construite.,"Ils ont une arme, là-bas, un vrai monstre ! On va la casser !"
-a_ukraine_enemy_ready0,Alerte. Arme ennemie prête.,"Leur arme est prête ! Dispersez-vous, allez, allez !"
+a_ukraine_enemy_power0,Alerte. Arme ennemie construite.,"Ils ont une superarme, un vrai monstre ! On va la casser !"
+a_ukraine_enemy_ready0,Alerte. Arme ennemie prête.,"Leur superarme est prête ! Dispersez-vous, allez, allez !"
 a_ukraine_strike0,Frappe imminente !,Ça nous tombe dessus ! Dégagez du cercle rouge !
-a_ukraine_strike_stopped0,Frappe ennemie stoppée.,"Raté, leur frappe ! Tout le monde est là ? Fastoche !"
-a_ukraine_power_ready0,Arme prête.,Notre arme est prête ! Euh... doucement avec le bouton.
+a_ukraine_strike_stopped0,Frappe ennemie stoppée.,"Raté, leur machin ! Ça a fait pschitt ! Fastoche !"
+a_ukraine_power_ready0,Arme prête.,Notre superarme est prête ! Euh... doucement avec le bouton.
 a_ukraine_choose_target0,Désignez la cible.,"Allez, montrez ! Du doigt ! N'importe où sur la carte !"
-a_ukraine_launched0,Arme lancée.,"Elle vole ! Notre arme, elle vole ! ...Ah oui, quand même."
-a_ukraine_our_strike_stopped0,Ils ont stoppé notre frappe.,Ils ont arrêté notre frappe ! J'y ai passé trois soirées !
+a_ukraine_launched0,Arme lancée.,"Elle vole ! Notre superarme, elle vole ! ...Ah, quand même."
+a_ukraine_our_strike_stopped0,Ils ont stoppé notre frappe.,Notre superarme est pas arrivée ! J'y ai passé trois soirées !
 a_ukraine_victory0,Victoire ! On les a eus !,On a gagné ! On a gagné ! Mettez la musique ! Plus fort ! Encore plus fort !
 a_ukraine_defeat0,"Défaite. On remettra ça, Commandant.","On a perdu. Bon. Bon... Tenez, un tournevis. On va réparer ça. Ensemble."
 a_russia_welcome0,Ici la capitainerie.,"Entrez, mon petit. Là, près du poêle. Moi, je ne dors pas."
@@ -264,51 +264,51 @@ a_russia_winning0,La victoire est proche !,"On va gagner, mon petit. Encore un p
 a_russia_losing0,L'ennemi va gagner !,"Ils vont gagner, mon petit. Posez-moi ce thé."
 a_russia_flood_soon0,"L'eau monte ! Dans dix secondes, marée haute !","L'eau arrive, mon petit. Montez tous. Vous avez dix secondes."
 a_russia_ebb_soon0,"La mer se retire ! Dans dix secondes, marée basse !","La mer s'en va. Dix secondes. Les bateaux, au large."
-a_russia_flood0,Marée haute.,Marée haute. Je l'ai senti dans mes genoux.
+a_russia_flood0,Marée haute.,Mes genoux l'avaient dit : marée haute.
 a_russia_ebb0,Marée basse.,"Marée basse. Traversez, tout doucement."
-a_russia_tide_risk0,Véhicules en danger. Repli !,"Vos véhicules sont dans l'eau, mon petit. Montez. Vite."
+a_russia_tide_risk0,Véhicules en danger. Repli !,"Vos véhicules sont dans l'eau, mon petit. Remontez-les."
 a_russia_ship_risk0,Navires en danger. Au large !,Les bateaux touchent presque le sable. Au large.
 a_russia_ship_aground0,Navire échoué !,"Un bateau s'est échoué. Moi, c'est tous les matins."
 a_russia_tank_drowned0,Véhicule englouti.,La mer a pris un véhicule. On n'entend plus rien.
 a_russia_sea_stopped0,Bâtiment inondé.,Le bâtiment est inondé. Ce n'est que de l'eau. J'ai vu pire.
-a_russia_ice_risk0,La glace cède !,La glace craque. Enlevez ces véhicules. Tout de suite.
+a_russia_ice_risk0,La glace cède !,La glace craque. Sortez tous de là. Tout de suite.
 a_russia_ice_ship_risk0,La mer gèle !,La mer gèle. Faites sortir les bateaux.
 a_russia_ice_broken0,Véhicule perdu sous la glace.,Il y a un véhicule sous la glace. Ne vous y fiez jamais.
 a_russia_vent_taken0,Geyser capturé.,Le geyser est à nous. Gardez un sou pour l'hiver.
-a_russia_vent_taken1,Le geyser est à nous.,"Le geyser, il est à nous. Des mains en or, mon petit."
+a_russia_vent_taken1,Le geyser est à nous.,"Des mains en or, mon petit. Le geyser est à nous."
 a_russia_vent_lost0,Geyser perdu !,Notre geyser a disparu. Ils ont les doigts qui collent.
 a_russia_vent_lost1,Ils ont pris notre geyser !,"Le geyser, ils l'ont pris. On ira le chercher après le thé."
 a_russia_vent_threat0,Geyser menacé !,Quelqu'un rôde autour du geyser. Allez voir. Vite.
 a_russia_attacked0,Unité sous le feu.,Ils font du mal aux nôtres. Allez les chercher.
 a_russia_base_attacked0,Notre base est attaquée !,"La base est touchée. Rentrez, mon petit. Vite."
 a_russia_hq_danger0,QG en danger !,"Le QG s'écroule, mon petit. Venez vite."
-a_russia_building_lost0,Bâtiment détruit.,Un bâtiment est tombé. J'ai vu pire.
+a_russia_building_lost0,Bâtiment détruit.,On a perdu un bâtiment. J'ai vu pire.
 a_russia_command_lost0,QG détruit !,"Il n'y a plus de QG. Donnez-moi la main, mon petit."
 a_russia_unit_lost0,Unité perdue.,"Un des nôtres est parti. Tenez-moi le bras, mon petit."
 a_russia_ship_lost0,Navire perdu.,Un bateau a coulé. J'ai encore sa tasse.
 a_russia_air_lost0,Appareil perdu.,Il y a un avion qui ne rentrera pas ce soir.
-a_russia_air_raid0,Avions ennemis !,"Des avions ennemis, juste au-dessus. Ne restez pas là."
+a_russia_air_raid0,Avions ennemis !,Vous entendez ces avions ? Ce ne sont pas les nôtres.
 a_russia_submarine0,Sous-marin ennemi !,"Il y a un sous-marin, là-dessous. Chut, mon petit."
 a_russia_bridge_down0,Pont détruit.,"Le pont est tombé. Faites le grand tour, comme moi."
-a_russia_capturing0,Ils prennent notre bâtiment !,Ils s'installent chez nous. Passez-moi le balai.
+a_russia_capturing0,Ils prennent notre bâtiment !,On nous prend un bâtiment. Passez-moi le balai.
 a_russia_captured0,Bâtiment capturé.,"On l'a, ce bâtiment. D'abord, on aère."
 a_russia_hacked0,Bâtiment piraté.,"Ils ont éteint un bâtiment. Et je tricote comment, moi ?"
 a_russia_ready0,Bâtiment prêt.,"C'est prêt, mon petit. Un beau bâtiment."
-a_russia_special_ready0,Unité spéciale prête.,L'unité spéciale est prête. Je vous la cachais.
+a_russia_special_ready0,Unité spéciale prête.,Notre unité spéciale est prête. Je vous la cachais.
 a_russia_no_money0,Fonds insuffisants.,Le porte-monnaie est vide. J'ai vu pire.
-a_russia_low_power0,Énergie insuffisante.,Le courant est bien faible. Construisez une centrale.
-a_russia_bad_place0,Impossible de construire ici.,"Pas là, mon petit. Cherchez encore."
+a_russia_low_power0,Énergie insuffisante.,Je ne vois plus mes aiguilles. Il faut une centrale.
+a_russia_bad_place0,Impossible de construire ici.,"Pas là, mon petit. C'est plein de courants d'air."
 a_russia_job_cancelled0,Annulé.,Annulé. Ça fera moins de ménage.
 a_russia_sold0,Bâtiment vendu.,"C'est vendu, mon petit. Comptez les sous deux fois."
 a_russia_repair_start0,Réparation en cours.,"On raccommode. Un point ici, un point là."
-a_russia_enemy_power0,Alerte. Arme ennemie construite.,Ils ont bâti une arme terrible. J'en ai connu une. Cassez-la.
-a_russia_enemy_ready0,Alerte. Arme ennemie prête.,Leur arme est prête. Restez tout près de moi.
+a_russia_enemy_power0,Alerte. Arme ennemie construite.,Ils ont une superarme terrible. J'en ai connu une. Cassez-la.
+a_russia_enemy_ready0,Alerte. Arme ennemie prête.,Leur superarme est prête. Restez tout près de moi.
 a_russia_strike0,Frappe imminente !,Ça tombe. Sortez du cercle rouge. Tout de suite.
-a_russia_strike_stopped0,Frappe ennemie stoppée.,On a arrêté leur frappe. Vous pouvez lâcher ma manche.
-a_russia_power_ready0,Arme prête.,Notre arme est prête. La clé reste dans ma poche.
+a_russia_strike_stopped0,Frappe ennemie stoppée.,Rien ne tombera ce soir. Vous pouvez lâcher ma manche.
+a_russia_power_ready0,Arme prête.,Notre superarme est prête. La clé reste dans ma poche.
 a_russia_choose_target0,Désignez la cible.,Montrez-moi où. La carte ne va pas se sauver.
-a_russia_launched0,Arme lancée.,"Notre arme est partie. Maintenant, plus un mot."
-a_russia_our_strike_stopped0,Ils ont stoppé notre frappe.,Ils ont arrêté notre frappe. J'ai vu pire.
+a_russia_launched0,Arme lancée.,"C'est parti, mon petit. Maintenant, plus un mot."
+a_russia_our_strike_stopped0,Ils ont stoppé notre frappe.,Notre superarme n'est pas arrivée. J'ai vu pire.
 a_russia_victory0,"Victoire. Moi, je n'étais pas inquiète.","On a gagné, mes petits. On a gagné ! Venez tous là, que je vous embrasse."
 a_russia_defeat0,Défaite. Asseyez-vous. Buvez quelque chose de chaud.,"On a perdu, mon petit. La tête haute. J'ai vu pire. Et regardez : je tricote encore."
 a_china_welcome0,Ici la capitainerie.,Première leçon : la mer se retire. Deuxième leçon ? Elle revient.
@@ -322,7 +322,7 @@ a_china_tide_risk0,Véhicules en danger. Repli !,"Les véhicules, l'eau arrive 
 a_china_ship_risk0,Navires en danger. Au large !,"Il n'y a pas assez d'eau ! Les bateaux, au large !"
 a_china_ship_aground0,Navire échoué !,Un bateau s'est échoué. Pourquoi ? Ce sera à l'examen.
 a_china_tank_drowned0,Véhicule englouti.,Un véhicule s'est noyé. C'est une leçon qui coûte cher.
-a_china_sea_stopped0,Bâtiment inondé.,Le bâtiment est inondé. Tout le monde en récréation !
+a_china_sea_stopped0,Bâtiment inondé.,Tout le monde en récréation ! Le bâtiment est inondé.
 a_china_ice_risk0,La glace cède !,"Trop mince, la glace ! Les véhicules, on sort !"
 a_china_ice_ship_risk0,La mer gèle !,"Le port est en train de geler ! Les bateaux, dehors !"
 a_china_ice_broken0,Véhicule perdu sous la glace.,Un véhicule est sous la glace. Mon calcul était faux.
@@ -368,9 +368,9 @@ a_egypt_winning0,La victoire est proche !,"On va gagner, mes chéris ! Courez, 
 a_egypt_losing0,L'ennemi va gagner !,"Ils vont gagner, et vous, vous dormez ! Debout, tout le monde !"
 a_egypt_flood_soon0,"L'eau monte ! Dans dix secondes, marée haute !","L'eau, mes chéris, l'eau ! Montez, montez ! Dix secondes !"
 a_egypt_ebb_soon0,"La mer se retire ! Dans dix secondes, marée basse !","La mer s'en va ! Au large, mes chéris ! Dix secondes !"
-a_egypt_flood0,Marée haute.,"Marée haute ! Allez, les bateaux, allez jouer dehors !"
+a_egypt_flood0,Marée haute.,"Allez jouer dehors, les bateaux, c'est marée haute !"
 a_egypt_ebb0,Marée basse.,Marée basse ! Et on s'essuie les pieds en rentrant !
-a_egypt_tide_risk0,Véhicules en danger. Repli !,"De l'eau plein les roues ! Montez, mes chéris, montez !"
+a_egypt_tide_risk0,Véhicules en danger. Repli !,"Vous avez les roues dans l'eau ! Remontez, mes chéris !"
 a_egypt_ship_risk0,Navires en danger. Au large !,"Les bateaux, les bateaux ! Filez au large !"
 a_egypt_ship_aground0,Navire échoué !,Un bateau dans le sable ! Qui conduisait ? Qui ?
 a_egypt_tank_drowned0,Véhicule englouti.,"Un véhicule a coulé ! Des couvertures, vite, des couvertures !"
@@ -379,20 +379,20 @@ a_egypt_ice_risk0,La glace cède !,"Revenez ! La glace casse ! Revenez, revene
 a_egypt_ice_ship_risk0,La mer gèle !,"Les bateaux vont geler ! Faites-les sortir, vite !"
 a_egypt_ice_broken0,Véhicule perdu sous la glace.,Un véhicule est sous la glace. Et il fait si froid...
 a_egypt_vent_taken0,Geyser capturé.,"On a le geyser ! Servez-vous, mes chéris !"
-a_egypt_vent_taken1,Le geyser est à nous.,"À nous, le geyser ! Des chaussures pour tout le monde !"
+a_egypt_vent_taken1,Le geyser est à nous.,Des chaussures pour tout le monde ! On a le geyser !
 a_egypt_vent_lost0,Geyser perdu !,Ils ont pris le geyser ! C'était l'argent des courses !
 a_egypt_vent_lost1,Ils ont pris notre geyser !,"On m'a pris un geyser ! Là, sous mon nez !"
 a_egypt_vent_threat0,Geyser menacé !,"Touchez pas au geyser ! Défendez-le, mes enfants !"
 a_egypt_attacked0,Unité sous le feu.,"Ils attaquent mes petits ! Allez les aider, allez !"
 a_egypt_base_attacked0,Notre base est attaquée !,Ils attaquent la base ! Rentrez ! Tout le monde rentre !
 a_egypt_hq_danger0,QG en danger !,"Le QG ! Sauvez-le ! C'est notre maison, ça !"
-a_egypt_building_lost0,Bâtiment détruit.,Un bâtiment est tombé ! Vous êtes tous là ? Vous avez mangé ?
+a_egypt_building_lost0,Bâtiment détruit.,Un bâtiment s'écroule ! Vous êtes tous là ? Vous avez mangé ?
 a_egypt_command_lost0,QG détruit !,"Il est tombé, le QG ! Tout le monde est là ? Tout le monde ?"
 a_egypt_unit_lost0,Unité perdue.,"J'en ai perdu un ! Faites attention, vous autres !"
 a_egypt_ship_lost0,Navire perdu.,On a perdu un bateau. Laissez-lui la lumière allumée.
 a_egypt_air_lost0,Appareil perdu.,Un avion est tombé ! Je lui faisais coucou !
 a_egypt_air_raid0,Avions ennemis !,Des avions ennemis ! Au-dessus de mon linge ! Regardez !
-a_egypt_submarine0,Sous-marin ennemi !,"Un sous-marin en dessous ! Chut ! On se tait, j'ai dit !"
+a_egypt_submarine0,Sous-marin ennemi !,Y a un sous-marin là-dessous ! Chut ! On se tait !
 a_egypt_bridge_down0,Pont détruit.,Le pont est tombé ! Personne est mouillé ? Faites le tour !
 a_egypt_capturing0,Ils prennent notre bâtiment !,Au voleur ! Ils sont dans la maison ! Au voleur !
 a_egypt_captured0,Bâtiment capturé.,Le bâtiment est à nous ! Et on se lave les mains !
@@ -400,7 +400,7 @@ a_egypt_hacked0,Bâtiment piraté.,Qui m'a éteint ce bâtiment ? Vous avez pas
 a_egypt_ready0,Bâtiment prêt.,"Il sort du four, le bâtiment !"
 a_egypt_special_ready0,Unité spéciale prête.,"La voilà, l'unité spéciale ! Mais qu'elle est belle !"
 a_egypt_no_money0,Fonds insuffisants.,On n'a plus un centime ! Bon. Vous avez mangé ?
-a_egypt_low_power0,Énergie insuffisante.,"Le courant faiblit ! Faites une centrale, mes chéris !"
+a_egypt_low_power0,Énergie insuffisante.,Le courant baisse ! Faites-moi vite une centrale !
 a_egypt_bad_place0,Impossible de construire ici.,"Pas là, mon trésor. Là-bas !"
 a_egypt_job_cancelled0,Annulé.,"Annulé. De toute façon, ça me plaisait pas."
 a_egypt_sold0,Bâtiment vendu.,Vendu ! Et dépensez pas tout en bonbons !
@@ -408,7 +408,7 @@ a_egypt_repair_start0,Réparation en cours.,On répare. Mais dans quel état tu 
 a_egypt_enemy_power0,Alerte. Arme ennemie construite.,"Une arme ! Ils ont construit une arme ! Cassez-moi ça, vite !"
 a_egypt_enemy_ready0,Alerte. Arme ennemie prête.,"Leur arme est prête ! Cette nuit, personne dort !"
 a_egypt_strike0,Frappe imminente !,Ça tombe ! Mes chéris ! Sortez du cercle rouge !
-a_egypt_strike_stopped0,Frappe ennemie stoppée.,"Ouf, leur frappe est arrêtée ! Mon pauvre cœur. Asseyez-vous."
+a_egypt_strike_stopped0,Frappe ennemie stoppée.,"Ouf, ils nous ont ratés ! Mon pauvre cœur. Asseyez-vous."
 a_egypt_power_ready0,Arme prête.,Notre arme est prête. J'aurais préféré qu'on s'en passe.
 a_egypt_choose_target0,Désignez la cible.,"Où ça, mon trésor ? Montrez-moi. Moi, je regarde pas."
 a_egypt_launched0,Arme lancée.,"Elle est partie, notre arme. Fermez les yeux, mes chéris."
@@ -417,16 +417,16 @@ a_egypt_victory0,Victoire ! Je le savais !,"On a gagné ! Mes amours, mes champ
 a_egypt_defeat0,Défaite. Rentrez tous à la maison.,"On a perdu, mon trésor. Mais vous êtes revenu. Asseyez-vous. Vous avez mangé ?"
 a_north-korea_welcome0,Ici la capitainerie.,"Mes respects, Commandant. J'ai astiqué le micro. Deux fois."
 a_north-korea_winning0,La victoire est proche !,"La victoire est proche, Commandant ! J'ai repassé mon uniforme !"
-a_north-korea_losing0,L'ennemi va gagner !,L'ennemi est sur le point de gagner ! Ce n'est pas au programme !
+a_north-korea_losing0,L'ennemi va gagner !,Ils sont sur le point de gagner ! Ce n'est pas au programme !
 a_north-korea_flood_soon0,"L'eau monte ! Dans dix secondes, marée haute !",L'eau avance ! Dix secondes ! Tous sur les hauteurs !
 a_north-korea_ebb_soon0,"La mer se retire ! Dans dix secondes, marée basse !","La mer bat en retraite ! Navires, au large ! Dix secondes !"
 a_north-korea_flood0,Marée haute.,Marée haute. Ponctuelle. J'en suis... ému.
 a_north-korea_ebb0,Marée basse.,"Marée basse. Véhicules, mettez-vous en file."
-a_north-korea_tide_risk0,Véhicules en danger. Repli !,Véhicules dans l'eau ! Montez ! C'est un ordre !
+a_north-korea_tide_risk0,Véhicules en danger. Repli !,Véhicules dans l'eau ! Remontez ! C'est un ordre !
 a_north-korea_ship_risk0,Navires en danger. Au large !,Un navire n'a rien à faire à terre ! Au large !
 a_north-korea_ship_aground0,Navire échoué !,Navire échoué ! Il se tient très droit. C'est affreux.
 a_north-korea_tank_drowned0,Véhicule englouti.,La mer a emporté un véhicule. Il a... salué.
-a_north-korea_sea_stopped0,Bâtiment inondé.,Bâtiment inondé. La mer n'avait pas de laissez-passer.
+a_north-korea_sea_stopped0,Bâtiment inondé.,La mer est entrée dans le bâtiment sans laissez-passer !
 a_north-korea_ice_risk0,La glace cède !,"La glace se rompt ! Véhicules, quittez la glace !"
 a_north-korea_ice_ship_risk0,La mer gèle !,Les navires gèlent ! Sortez en rang ! Non... filez !
 a_north-korea_ice_broken0,Véhicule perdu sous la glace.,La glace a cédé. Un véhicule. Je le note. Je le note.
@@ -434,37 +434,37 @@ a_north-korea_vent_taken0,Geyser capturé.,"Geyser acquis. Une signature, je vou
 a_north-korea_vent_taken1,Le geyser est à nous.,Le geyser est à nous. J'ai souri. Officiellement.
 a_north-korea_vent_lost0,Geyser perdu !,Geyser perdu. Ils n'ont pas laissé de reçu.
 a_north-korea_vent_lost1,Ils ont pris notre geyser !,Il nous manque un geyser. J'ai recompté trois fois.
-a_north-korea_vent_threat0,Geyser menacé !,Des inconnus au geyser ! Sans autorisation ! Dehors !
-a_north-korea_attacked0,Unité sous le feu.,Unité attaquée ! J'en informe la hiérarchie !
-a_north-korea_base_attacked0,Notre base est attaquée !,"Base attaquée ! Je suis sous mon bureau, Commandant !"
+a_north-korea_vent_threat0,Geyser menacé !,Ils approchent du geyser ! Sans rendez-vous ! Vite !
+a_north-korea_attacked0,Unité sous le feu.,Unité en difficulté ! J'en informe la hiérarchie !
+a_north-korea_base_attacked0,Notre base est attaquée !,"Alerte à la base ! Je suis sous mon bureau, Commandant !"
 a_north-korea_hq_danger0,QG en danger !,"Le QG menace de tomber ! Je le retiens, Commandant !"
 a_north-korea_building_lost0,Bâtiment détruit.,Bâtiment perdu. Je suis triste. Officiellement.
 a_north-korea_command_lost0,QG détruit !,Le QG est perdu ! Je suis... toujours debout.
 a_north-korea_unit_lost0,Unité perdue.,Unité perdue. Il y a un vide dans le rang.
 a_north-korea_ship_lost0,Navire perdu.,Navire perdu. Je me suis levé. Sans en avoir reçu l'ordre.
 a_north-korea_air_lost0,Appareil perdu.,Avion perdu. Je regarde encore le ciel.
-a_north-korea_air_raid0,Avions ennemis !,Avions ennemis ! Dans un désordre complet ! Regardez !
-a_north-korea_submarine0,Sous-marin ennemi !,Sous-marin ennemi. Je marche sur la pointe des pieds.
+a_north-korea_air_raid0,Avions ennemis !,"Leurs avions arrivent, et dans un désordre complet !"
+a_north-korea_submarine0,Sous-marin ennemi !,Un sous-marin. Je marche sur la pointe des pieds.
 a_north-korea_bridge_down0,Pont détruit.,Le pont est hors service. J'ai déjà tapé un autre itinéraire.
 a_north-korea_capturing0,Ils prennent notre bâtiment !,Ils prennent un bâtiment ! Mes crayons sont dedans !
 a_north-korea_captured0,Bâtiment capturé.,Bâtiment capturé. J'ai toutes les clés. Toutes !
 a_north-korea_hacked0,Bâtiment piraté.,Bâtiment piraté ! J'ai salué un écran éteint !
 a_north-korea_ready0,Bâtiment prêt.,Bâtiment prêt pour l'inspection.
 a_north-korea_special_ready0,Unité spéciale prête.,Unité spéciale prête ! Applaudissez ! Officiellement.
-a_north-korea_no_money0,Fonds insuffisants.,"Fonds épuisés. Le coffre est vide, mais propre."
+a_north-korea_no_money0,Fonds insuffisants.,"Le coffre est vide, mais il est propre."
 a_north-korea_low_power0,Énergie insuffisante.,Courant faible ! Il faut une centrale ! S'il vous plaît.
 a_north-korea_bad_place0,Impossible de construire ici.,Interdit ici. Mais là-bas : excellent.
 a_north-korea_job_cancelled0,Annulé.,Annulé. Officiellement.
 a_north-korea_sold0,Bâtiment vendu.,Bâtiment vendu. Le reçu est sous ma casquette.
 a_north-korea_repair_start0,Réparation en cours.,Les réparations ont débuté. J'ai apporté ma règle.
-a_north-korea_enemy_power0,Alerte. Arme ennemie construite.,L'ennemi a construit une arme interdite ! Retirez-la !
-a_north-korea_enemy_ready0,Alerte. Arme ennemie prête.,Arme ennemie prête ! Ma voix est calme ! Mes mains...
+a_north-korea_enemy_power0,Alerte. Arme ennemie construite.,Ils ont une superarme géante ! C'est contre le règlement !
+a_north-korea_enemy_ready0,Alerte. Arme ennemie prête.,Leur superarme est prête ! Ma voix est calme ! Mes mains...
 a_north-korea_strike0,Frappe imminente !,"Danger ! Quittez le cercle rouge ! Vite, vite !"
-a_north-korea_strike_stopped0,Frappe ennemie stoppée.,Leur frappe est arrêtée. Vous êtes autorisés à respirer.
-a_north-korea_power_ready0,Arme prête.,Notre arme est prête. La clé est... lourde.
-a_north-korea_choose_target0,Désignez la cible.,"Veuillez désigner la cible, Commandant."
-a_north-korea_launched0,Arme lancée.,Arme lancée ! Je n'ai pas de formulaire pour la rappeler.
-a_north-korea_our_strike_stopped0,Ils ont stoppé notre frappe.,Notre frappe a été arrêtée. J'avais préparé un discours.
+a_north-korea_strike_stopped0,Frappe ennemie stoppée.,Danger écarté. Vous êtes autorisés à respirer.
+a_north-korea_power_ready0,Arme prête.,Notre superarme est prête. La clé est... lourde.
+a_north-korea_choose_target0,Désignez la cible.,"Veuillez mettre une croix sur la carte, Commandant."
+a_north-korea_launched0,Arme lancée.,C'est parti ! Il n'existe aucun formulaire de retour.
+a_north-korea_our_strike_stopped0,Ils ont stoppé notre frappe.,Notre superarme n'est pas arrivée. J'avais écrit un discours.
 a_north-korea_victory0,"Victoire ! Permission de sourire, Commandant ?",Victoire ! Je suis heureux ! Très heureux ! Enfin... officiellement !
 a_north-korea_defeat0,Défaite. Nous restons bien droits.,"Nous avons perdu, Commandant. Mon rapport tient en un mot : merci."
 a_iran_welcome0,Ici la capitainerie.,"Bonsoir, mon ami. Venez près de moi. La nuit est longue."
@@ -474,28 +474,28 @@ a_iran_flood_soon0,"L'eau monte ! Dans dix secondes, marée haute !","L'eau arri
 a_iran_ebb_soon0,"La mer se retire ! Dans dix secondes, marée basse !","La mer nous échappe ! Dix secondes ! Les bateaux, au large !"
 a_iran_flood0,Marée haute.,"Marée haute. Les rochers dorment, là-dessous."
 a_iran_ebb0,Marée basse.,Marée basse. Écoutez... les crabes sont de sortie.
-a_iran_tide_risk0,Véhicules en danger. Repli !,"De l'eau jusqu'aux portières ! Montez, vite, montez !"
+a_iran_tide_risk0,Véhicules en danger. Repli !,"L'eau est aux portières ! Remontez, vite, remontez !"
 a_iran_ship_risk0,Navires en danger. Au large !,Les coques raclent le fond ! Au large ! Allez !
 a_iran_ship_aground0,Navire échoué !,Une hélice tourne à vide. Un bateau s'est échoué.
 a_iran_tank_drowned0,Véhicule englouti.,Un véhicule a sombré. L'eau est de nouveau lisse.
-a_iran_sea_stopped0,Bâtiment inondé.,Le bâtiment est inondé. Il y a un poisson à la fenêtre.
+a_iran_sea_stopped0,Bâtiment inondé.,Il y a un poisson à la fenêtre. Le bâtiment est inondé.
 a_iran_ice_risk0,La glace cède !,La glace gronde ! Les véhicules à terre ! Vite !
 a_iran_ice_ship_risk0,La mer gèle !,La glace prend les bateaux ! Sortez-les ! Allez !
 a_iran_ice_broken0,Véhicule perdu sous la glace.,La glace s'est ouverte sous un véhicule. L'eau est noire.
 a_iran_vent_taken0,Geyser capturé.,Le geyser est à nous. Vous entendez les bulles ?
-a_iran_vent_taken1,Le geyser est à nous.,"On tient le geyser. Belle prise, mon ami."
+a_iran_vent_taken1,Le geyser est à nous.,"Belle prise, mon ami. On tient le geyser !"
 a_iran_vent_lost0,Geyser perdu !,Le geyser ne chante plus. Ils nous l'ont pris.
 a_iran_vent_lost1,Ils ont pris notre geyser !,Ils ont pris un geyser. La nuit est longue.
-a_iran_vent_threat0,Geyser menacé !,Une lampe au geyser ! Ce n'est pas la nôtre ! Allez !
-a_iran_attacked0,Unité sous le feu.,"Des éclairs, là-bas ! Ils attaquent les nôtres !"
+a_iran_vent_threat0,Geyser menacé !,"Ce n'est pas notre lampe, au geyser ! Allez !"
+a_iran_attacked0,Unité sous le feu.,"Ça s'agite, là-bas ! Il faut aider les nôtres !"
 a_iran_base_attacked0,Notre base est attaquée !,Ça tape sur la base ! Toutes les lampes se balancent !
 a_iran_hq_danger0,QG en danger !,Le QG craque de partout ! Il me faut des bras ! Vite !
 a_iran_building_lost0,Bâtiment détruit.,Le bâtiment n'est plus là. Une lampe de moins sur la côte.
 a_iran_command_lost0,QG détruit !,On n'a plus de QG. Il fait noir. Marchez vers ma voix.
 a_iran_unit_lost0,Unité perdue.,"On a perdu quelqu'un. C'est calme, là-bas."
 a_iran_ship_lost0,Navire perdu.,Un bateau a coulé. Je regardais sa lanterne.
-a_iran_air_lost0,Appareil perdu.,"Un avion est tombé. Le moteur a toussé, puis plus rien."
-a_iran_air_raid0,Avions ennemis !,Des avions ennemis ! Ils nous cachent les étoiles !
+a_iran_air_lost0,Appareil perdu.,"Il nous manque un avion. Et une étoile, je crois."
+a_iran_air_raid0,Avions ennemis !,Là-haut ! Leurs avions nous cachent les étoiles !
 a_iran_submarine0,Sous-marin ennemi !,Un sous-marin. En bas. Je l'entends respirer.
 a_iran_bridge_down0,Pont détruit.,Le pont a cédé. Je l'ai entendu tomber à l'eau.
 a_iran_capturing0,Ils prennent notre bâtiment !,Des ombres dans notre bâtiment ! Ils nous le prennent !
@@ -509,14 +509,14 @@ a_iran_bad_place0,Impossible de construire ici.,"Ici, ça s'enfonce, mon ami. Vo
 a_iran_job_cancelled0,Annulé.,"Annulé. Allez, on remet le poisson à l'eau."
 a_iran_sold0,Bâtiment vendu.,"C'est vendu, mon ami. Tenez, soupesez-moi ça."
 a_iran_repair_start0,Réparation en cours.,"On répare, sans se presser. La nuit est longue."
-a_iran_enemy_power0,Alerte. Arme ennemie construite.,Ils ont construit leur arme. Vous voyez la lueur ? Allez-y !
-a_iran_enemy_ready0,Alerte. Arme ennemie prête.,Leur arme est prête. Même les grenouilles se taisent.
+a_iran_enemy_power0,Alerte. Arme ennemie construite.,Ils ont une superarme. Vous l'entendez gronder ? Allez-y !
+a_iran_enemy_ready0,Alerte. Arme ennemie prête.,Leur superarme est prête. Même les grenouilles se taisent.
 a_iran_strike0,Frappe imminente !,Ça descend ! Quittez le cercle rouge ! Vite !
-a_iran_strike_stopped0,Frappe ennemie stoppée.,Leur frappe est tombée à la mer. La nuit est longue.
-a_iran_power_ready0,Arme prête.,Notre arme est prête. J'en ai les mains glacées.
+a_iran_strike_stopped0,Frappe ennemie stoppée.,Tout est tombé à la mer. La nuit est longue.
+a_iran_power_ready0,Arme prête.,Notre superarme est prête. J'en ai les mains glacées.
 a_iran_choose_target0,Désignez la cible.,"Choisissez l'endroit, mon ami. Je tiens la lampe."
-a_iran_launched0,Arme lancée.,"C'est parti, mon ami. On y voit comme en plein jour."
-a_iran_our_strike_stopped0,Ils ont stoppé notre frappe.,Ils ont arrêté notre frappe. J'ai vu la lumière s'éteindre.
+a_iran_launched0,Arme lancée.,"C'est parti, mon ami. Même la lune se retourne."
+a_iran_our_strike_stopped0,Ils ont stoppé notre frappe.,Ils ont arrêté notre superarme. La lumière s'est éteinte.
 a_iran_victory0,Victoire ! Souvenez-vous de cette lumière.,"On a gagné ! Je ne crie jamais, mon ami ! Jamais ! Mais on a gagné !"
 a_iran_defeat0,Défaite. Une page se tourne.,"On a perdu, mon ami. Restez un peu avec moi. La nuit est longue. Et puis le jour se lève."
 v_tank_select0,Équipage au sec. Pour l'instant.,Hein ? Je dormais pas !
@@ -564,7 +564,7 @@ v_ship_select0,Équipage paré. Je vous écoute.,Quel beau matin.
 v_ship_select1,Le thé infuse. Les canons aussi.,Vous disiez ?
 v_ship_select2,"À l'écoute, sur toutes les fréquences.",Le thé attendra.
 v_ship_select3,"La mer est patiente. Moi, presque.",Prenez donc un fauteuil.
-v_ship_select4,Ici la passerelle. Dites-moi tout.,"La mer est patiente. Moi, presque."
+v_ship_select4,Ici la passerelle. Dites-moi tout.,"L'océan est patient. Moi, presque."
 v_ship_move0,Nous virons. En douceur.,"L'ancre, je vous prie."
 v_ship_move1,"Nouveau cap. Beau temps, d'ailleurs.",Une petite promenade.
 v_ship_move2,Si la marée le permet.,Rien ne presse.
@@ -582,9 +582,9 @@ v_ship_retreat1,Nous gagnons le large.,"Nous partions, justement."
 v_ship_retreat2,Nous allions justement partir.,Assez d'émotions. Merci bien.
 v_infantry_select0,Lacets serrés. Allez-y.,Tout le monde est là !
 v_infantry_select1,Le groupe est au complet.,"Chaussures lacées, papiers signés."
-v_infantry_select2,Besoin de quelqu'un à pied ?,"Alors, on marche où ?"
+v_infantry_select2,Besoin de quelqu'un à pied ?,"Alors, on part où ?"
 v_infantry_select3,"Vous montrez, on marche.",Prêts ! Euh... qui a mes bottes ?
-v_infantry_select4,Quand vous voulez.,"Vous dites hop, et hop !"
+v_infantry_select4,Quand vous voulez.,"Vous dites hop, on part !"
 v_infantry_move0,Au pas de course !,"Une, deux ! Une, deux !"
 v_infantry_move1,On marche. Pour changer.,On marche. Encore.
 v_infantry_move2,"À pied, comme toujours.",Tout le monde me suit !
@@ -600,7 +600,7 @@ v_infantry_ability1,L'œil vif et la main sûre !,Il manque une signature !
 v_infantry_ability2,Comme à l'entraînement !,"On s'attend, d'accord ?"
 v_infantry_retreat0,Repli ! Repli !,On laisse personne !
 v_infantry_retreat1,"On reviendra ! À pied, évidemment !",Donnez-lui le bras.
-v_infantry_retreat2,Retour sur la terre ferme !,On court pas ! C'est un congé signé !
+v_infantry_retreat2,Retour sur la terre ferme !,On court pas ! On est en congé !
 v_engineer_select0,La caisse à outils est ouverte.,Qui a pris mes outils ?
 v_engineer_select1,"Vous avez cassé quoi, encore ?",Vous avez cassé quoi ?
 v_engineer_select2,"Mesurer deux fois, tirer jamais.",Poussez-vous. Faites voir.
@@ -642,7 +642,7 @@ v_pilot_ability1,Accrochez-vous à quelque chose !,Vous voulez une photo ?
 v_pilot_ability2,"Et maintenant, le clou du spectacle !","Moi, je me gare comme ça."
 v_pilot_retreat0,Je rentre.,Déjà en route.
 v_pilot_retreat1,Arrêt au stand !,Gardez la monnaie.
-v_pilot_retreat2,Retour au terrain !,Bonne idée. Je l'ai eue avant.
+v_pilot_retreat2,Retour au terrain !,Bonne idée. Je l'ai eue avant vous.
 v_drone_select0,Drone en ligne.,"Oui, je vous vois."
 v_drone_select1,Le signal est bon.,Encore vous. Bon.
 v_drone_select2,J'ai des yeux là-haut.,Je pilote assise.
@@ -697,7 +697,7 @@ v_redfoot_move4,Une vallée après l'autre.,Je chante mal ? Marchez plus vite 
 v_redfoot_attack0,"Feu, camarades !","Bras dessus, bras dessous !"
 v_redfoot_attack1,Envoyez-les à la baignade !,"Venez, les voisins !"
 v_redfoot_attack2,"Allez, tous en chœur !","Allez, je suis derrière vous !"
-v_redfoot_attack3,Raccompagnez-les à la porte !,"Ouvrez, c'est nous !"
+v_redfoot_attack3,Raccompagnez-les à la porte !,"Coucou, c'est nous !"
 v_redfoot_attack4,"Plus fort, ils n'ont pas entendu !",Le dernier n'a pas de thé !
 v_redfoot_ability0,"Tous à l'ouvrage, camarades !",Il me faut vos bras !
 v_redfoot_ability1,"Ce tour-là, on le connaît.",Oh hisse ! Oh hisse !
@@ -716,7 +716,7 @@ v_redtank_move2,Rien sur la route. Plus rien.,J'arriverai.
 v_redtank_move3,C'est le tonnerre qui roule.,"Pas de route ? Maintenant, si."
 v_redtank_move4,"La route, c'est là où on passe.",Passez devant. J'y serai avant vous.
 v_redtank_attack0,Avec tout ce qu'on a !,Bon. À moi.
-v_redtank_attack1,Écrasez tout !,Je frappe une fois.
+v_redtank_attack1,Écrasez tout !,Je sonne une fois.
 v_redtank_attack2,Feu ! Et encore !,Un grand pas.
 v_redtank_attack3,Ouvrez-moi un passage !,Bien. Au travail.
 v_redtank_attack4,"Toc, toc.",C'était un mur. Pardon.
@@ -823,7 +823,7 @@ v_ukraine_select3,"Pas de carte, pas de problème !","Si ça cliquette, c'est no
 v_ukraine_move0,Raccourci !,Elle roule toute seule !
 v_ukraine_move1,"Premiers arrivés, premiers repartis !","Accrochez-vous, on vole !"
 v_ukraine_move2,Accrochez-vous !,On a perdu la porte ! On continue !
-v_ukraine_attack0,Un petit cadeau de notre part !,"Hé, le grand ! Attrapez !"
+v_ukraine_attack0,Un petit cadeau de notre part !,"Hé, le grand ! Bonjour !"
 v_ukraine_attack1,Tapez là où ça fait mal !,Le volant m'est resté dans la main ! Débrouillez-vous !
 v_ukraine_attack2,"Trop lents, les gros !","Du fil de fer, et ça fonce !"
 v_ukraine_retreat0,"Et hop, plus personne !",Pouf ! Plus personne !
@@ -837,7 +837,7 @@ v_russia_move1,Patience. On est lourds.,Pas de questions.
 v_russia_move2,L'hiver non plus ne se presse pas.,Longue route. Personne. Bien.
 v_russia_attack0,"Tout, et tout de suite !",C'est l'heure.
 v_russia_attack1,Donnez-leur le bonjour !,Un seul suffira.
-v_russia_attack2,Enfoncez leurs lignes !,Du bruit. Puis rien.
+v_russia_attack2,Enfoncez leurs lignes !,Du bruit. Puis du calme.
 v_russia_retreat0,On recule pour recharger.,Je rentre. Comme toujours.
 v_russia_retreat1,Assez pour aujourd'hui.,On part. Trop de monde.
 v_china_select0,Calme. Prête. À l'écoute.,Vous voilà.
@@ -849,7 +849,7 @@ v_china_move1,"Sans hâte, et en avance.",Comme sur mon dessin.
 v_china_move2,Vers une meilleure position.,Notre place est réservée. Depuis lundi.
 v_china_attack0,C'est décidé depuis hier.,Et... échec et mat.
 v_china_attack1,Maintenant. Et une seule fois.,Vous applaudissez déjà ?
-v_china_attack2,C'est écrit dans le plan. Feu !,Il fallait jouer ça. Hier.
+v_china_attack2,C'est écrit dans le plan. Feu !,Il fallait y penser. Hier.
 v_china_retreat0,Un pas en arrière reste un pas.,"Ça aussi, c'était prévu."
 v_china_retreat1,Nous reviendrons au bon moment.,Un pas en arrière. Vous verrez pourquoi.
 v_egypt_select0,On a déjà fait ça. Plusieurs fois.,Mon ami ! Enfin !
@@ -872,7 +872,7 @@ v_north-korea_move0,Au pas cadencé !,Pied gauche. Conforme.
 v_north-korea_move1,"Ni bruit, ni lumière.",À angle droit !
 v_north-korea_move2,Conformément aux ordres !,Personne ne nous a vus. Sauf un chat.
 v_north-korea_attack0,"Maintenant, ils nous voient !",À vos marques... partez !
-v_north-korea_attack1,"Frapper fort, frapper une fois !",Tout est coché ! Déjà !
+v_north-korea_attack1,"Frapper fort, frapper une fois !",Tout est fait ! Déjà !
 v_north-korea_attack2,"Pour le rapport, coup au but !",Succès complet ! En trois exemplaires !
 v_north-korea_retreat0,Retour dans la brume !,Balayez nos traces.
 v_north-korea_retreat1,Comme si de rien n'était.,Départ effectué. Le chat confirme.
@@ -982,12 +982,14 @@ m_nine5_one-says1,Le bras numéro un dit : enfin.,Le bras numéro un dit : enf
 m_nine5_two3,"Bras numéro deux, tu peux te reposer. Au passage : quelle vue.","Bras numéro deux, tu peux te reposer. Et dis donc... quelle vue !"
 m_nine5_two-says1,Le bras numéro deux pleure. Ce n'est que de l'huile.,Le bras numéro deux pleure... Ce n'est que de l'huile.
 m_nine5_ate0,Et qui a mangé notre drapeau ?,"Et notre drapeau, qui l'a mangé ?"
-m_nine5_ate20,Les autres. Vous avez mangé le leur.,"Les autres. Leur drapeau, c'était vous."
+m_nine5_ate20,Les autres. Vous avez mangé le leur.,"Les autres. Et vous, le leur."
 m_nine5_three-says1,Le bras numéro trois envoie une carte postale. Il a appris ça de vous.,Le bras numéro trois envoie une carte postale. Il tient cela de vous.
-m_nine5_four2,"Bras numéro quatre, mon ami. Assieds-toi. Ça suffit.","Bras numéro quatre, mon ami. Assieds-toi. Tu en as assez fait."
+m_nine5_four2,"Bras numéro quatre, mon ami. Assieds-toi. Ça suffit.","Bras numéro quatre, mon ami. Assieds-toi. Tu l'as bien mérité."
+m_nine5_four-says1,Tous les bras dorment. Il n'y a plus que moi. Je suis dans la forteresse.,Tous les bras dorment. Il n'y a plus que moi. Dans toute la forteresse.
 m_nine5_relieve0,"Station Neuf, nous prenons la relève.",Station Neuf... nous prenons la relève.
 m_nine5_watch0,"La mer, c'est à nous de la garder. À nous tous.","Maintenant, c'est nous qui veillons. Nous tous."
 m_nine5_spring0,"Bon. Le Mont, au printemps prochain ?","Bon... Le Mont, au printemps prochain ?"
+m_ten1_bolts0,Des boulons. C'est mon père qui les a commandés. Je peux enfin finir deux chars.,Des boulons. C'est mon père qui les a commandés. Je peux enfin finir mes deux engins.
 m_ten1_clocks0,Attention ! Ce sont les coucous de mon père. Il y en a quatre cents !,Attention ! Les coucous de mon père ! Il y en a quatre cents !
 m_ten1_up0,"Montez-la, Commandant. La forteresse est en hauteur.","Mettez-la au sec, Commandant. La forteresse est en hauteur."
 m_ten1_truck1,"Le camion s'est renversé ! C'était palpitant ! Encore, s'il vous plaît !","Le camion s'est renversé ! C'était génial ! Encore, s'il vous plaît !"
@@ -996,12 +998,13 @@ m_ten1_stood0,Tu as appelé la mer. On était dedans.,Tu as fait venir l'eau. On
 m_ten1_crane0,Ma grue est en route. Elle ramassera les caisses.,Mon camion-grue est en route. Il va ramasser les caisses.
 m_ten1_property0,Je viens chercher mon bien. Merci de le tenir prêt.,Je viens chercher mon colis. Merci de le tenir prêt.
 m_ten1_guards0,J'ai appelé mes gardes pour nous aider !,J'ai appelé mes gardes ! Ils vont nous aider !
-m_ten1_scarf1,L'eau est froide. L'écharpe reste. J'envoie des chars.,L'eau est froide. Je garde l'écharpe. J'envoie des chars.
+m_ten1_scarf1,L'eau est froide. L'écharpe reste. J'envoie des chars.,L'eau est froide. Je garde l'écharpe. Je vous envoie du monde.
 m_ten1_leaves2,Et la mer rentre chez elle. Pile à l'heure ! Presque ! C'était bien ?,Et l'eau rentre chez elle ! Pile à l'heure ! Presque ! C'était bien ?
 m_ten1_what0,Et qu'est-ce qu'il y a dans l'autre moitié ?,"Et il y a quoi, dans l'autre moitié ?"
 m_ten2_march3,Assez de chars. On va frapper à la porte.,On a assez de chars. On va frapper à la porte.
 m_ten2_hello0,C'est moi qui fais marcher la mer ! Deux fois plus vite que l'ancienne !,"Maintenant, les marées, c'est moi ! Deux fois plus vite qu'avant !"
-m_ten2_float0,Mes chars étaient dans le champ.,Mes chars... Ils étaient dans le champ.
+m_ten2_field0,"Construisez vite, Commandant. Mes chars sont dans un champ.","Construisez vite, Commandant. Mes engins sont dans un champ."
+m_ten2_float0,Mes chars étaient dans le champ.,Mes engins... Ils étaient dans le champ.
 m_ten2_sorry0,Ceci est un exercice ! Les balles sont vraies. C'est la page douze qui le veut.,Ceci est un exercice ! Les balles sont vraies. C'est la page douze qui le dit.
 m_ten2_evening0,"Il est tard, et demain on travaille. Finissons-en.","Il est tard, et demain, on travaille. Finissons-en."
 m_ten2_locks0,"Le fort est ouvert. Moi, je ne touche pas aux serrures allemandes.","Le fort est ouvert. Moi, les serrures de Henning, je n'y touche pas."
@@ -1015,7 +1018,8 @@ m_ten3_moves1,Elle bouge ! Exactement comme décrit !,Elle bouge ! Exactement
 m_ten3_come1,"Restez là, Commandant. Il lui faut de l'eau. Il vient en bateau.","Restez là, Commandant. Il faut de l'eau à Henning. Il vient en bateau."
 m_ten3_leave0,"Lâchez le levier maintenant, s'il vous plaît ! Sinon mon bateau est à sec.","Lâchez le levier, s'il vous plaît ! Mon bateau va s'échouer !"
 m_ten3_moored1,"Le lecteur deux est là ! Maintenant, le lecteur un !",Le lecteur deux est là ! Il manque le lecteur un !
-m_ten3_ground1,"Moi, je viens en char. Un char a besoin de sol, Commandant.","Moi, je viens en char. Un char, ça roule au sec, Commandant."
+m_ten3_ground1,"Moi, je viens en char. Un char a besoin de sol, Commandant.","Moi, je viens sur chenilles. Ça aime le sec, Commandant."
+m_ten3_older1,C'était un vieux char. J'en ai de plus vieux.,C'était un vieil engin. J'en ai de plus vieux.
 m_ten3_page-three0,Mes gardes ! Ils en sont encore à la page trois ! Ils lisent lentement !,Mes gardes ! Ils en sont encore à la page trois ! Ils ne lisent pas vite !
 m_ten4_briefing0,"La Station Dix a disparu, et la mer s'est arrêtée. Elle est basse partout.","La Station Dix a disparu, et la mer s'est arrêtée. C'est marée basse partout."
 m_ten4_briefing2,"Alors nous la cherchons. Tous ensemble. Et sans bruit, Gleb.","Alors nous allons la chercher. Tous ensemble. Et sans bruit, Gleb."
@@ -1033,6 +1037,7 @@ m_ten4_warm30,"Ça chauffe. Mais doucement, s'il vous plaît.","Vous brûlez. Ma
 m_ten4_radar30,"Elle est assise là-bas, immobile. Je crois qu'elle nous attend.",Elle ne bouge plus. Je crois qu'elle nous attend.
 m_ten4_now1,"C'est le moment, Gleb. Dites-le. Nous tenons les gardes à distance.","C'est le moment, Gleb. Dites-le. Nous retenons les gardes."
 m_ten4_i0,Station Dix. Je.,Station Dix. Je...
+m_ten4_longer0,"Ce n'est pas facile. Tirez encore un peu, Commandant.","Ce n'est pas facile. Retenez-les encore un peu, Commandant."
 m_ten5_briefing1,"Aujourd'hui, la Station Dix gère la mer seule. C'est son premier service.","Aujourd'hui, la Station Dix est toute seule. C'est son premier service."
 m_ten5_briefing2,"Je ne suis pas nerveuse ! C'est quoi, nerveuse ?","Je n'ai pas le trac ! C'est quoi, le trac ?"
 m_ten5_not-always0,Ils arrivent par le sable. Bien. Le sable n'est pas toujours du sable.,"Ils arrivent par le sable. Bien. Le sable, ce n'est pas toujours du sable."
@@ -1053,7 +1058,7 @@ m_xi1_alone0,Depuis 1962. Cela fait une longue marche.,Depuis 1962. Cela fait un
 m_xi1_room0,Commandant. Je connais un port où il reste de la place pour un phare.,Commandant ! Je connais un port où il reste de la place pour un phare.
 m_xi2_briefing1,"J'apporte mon poêle. Il est grand, et il marche.","J'apporte le poêle en fonte. Il est grand, il vient à pied."
 m_xi2_briefing2,Un poêle ? Alors on attend la mer. L'eau et les poêles ne sont pas amis.,"Un poêle en fonte ? Alors on attend la marée. La fonte, ça aime pas l'eau."
-m_xi2_sits0,"Le voilà, bien assis. N'est-il pas adorable ? Faites des chars, Commandant.","La voilà, bien assise. Elle est pas adorable ? Faites des chars, Commandant."
+m_xi2_sits0,"Le voilà, bien assis. N'est-il pas adorable ? Faites des chars, Commandant.","La voilà, bien assise. Elle est pas adorable ? Faites-nous des chars, Commandant."
 m_xi2_comes5,Le poêle est chaud. Merci de ne pas rester devant.,Le poêle est allumé. Merci de ne pas rester devant.
 m_xi2_stop1,Il s'arrête dès qu'on lui barre la route. Tenez jusqu'à ce que la mer arrive !,Le poêle s'arrête dès qu'on se met devant ! Tenez bon jusqu'à la marée haute !
 m_xi2_wet0,J'ai les pieds mouillés. Ce n'est pas prévu.,J'ai les pieds mouillés. Ce n'était pas prévu.
@@ -1081,7 +1086,7 @@ m_xi4_home-again2,Alors elle était pour toi. Depuis le début.,Alors c'était p
 m_xi4_then0,"Alors, cette nuit, quelqu'un laisse une lumière allumée.","Alors, cette nuit, quelqu'un laissera une lumière allumée."
 m_xi5_briefing0,"Onze est dans mon port. Trois heures, et elle n'est pas repartie !","Onze est dans mon port. Ça fait trois heures, et elle est toujours là !"
 m_xi5_briefing1,Neuf de mes bateaux sont en mer. Il fait nuit. Je ne m'inquiète pas.,Neuf de mes bateaux sont en mer. Il fait nuit. Je ne suis pas inquiète.
-m_xi5_paint0,"Le plus grand phare du monde se dressait ici. Et maintenant, bâtissez, Commandant !","Ici, il y avait le plus grand phare du monde. Maintenant, construisez, Commandant !"
+m_xi5_paint0,"Le plus grand phare du monde se dressait ici. Et maintenant, bâtissez, Commandant !","Ici, il y avait le plus grand phare du monde. Maintenant, on construit, Commandant !"
 m_xi5_first3,Les voilà. Personne ne leur avait jamais laissé une lumière.,Les voilà. Personne ne leur avait jamais laissé la lumière allumée.
 m_xi5_bulb0,Le feu de sa lampe s'est éteint ! Il date de 1962 !,La flamme s'est éteinte ! Elle brûlait depuis 1962 !
 m_xi5_one0,"Un bateau est encore dehors. J'ai du feu, Commandant. J'ai un poêle.","Un bateau est encore en mer. J'ai du feu, Commandant. J'ai le poêle."
@@ -1105,7 +1110,7 @@ m_xii1_that-door0,Ça ? Ça a toujours été là. Personne ne m'a rien demandé
 m_xii1_drunk3,J'ai fini. Que quelqu'un me ramène. Et essuyez vos bottes.,J'ai fini. On me ramène. Et essuyez vos bottes.
 m_xii1_early0,Elle revient ! J'ai dit vingt minutes. Je n'ai pas dit à partir de quand.,L'eau revient ! J'ai dit vingt minutes ! J'ai pas dit à partir de quand !
 m_xii1_arrived3,Commandant. Mes chaises prennent le large.,Commandant... Mes chaises prennent le large.
-m_xii1_cafe0,Vingt-deux chaises et personne dessus. On dirait bien que j'ai un café.,"Vingt-deux chaises, et personne dessus. On dirait bien que j'ai un café."
+m_xii1_cafe0,Vingt-deux chaises et personne dessus. On dirait bien que j'ai un café.,"Vingt-deux chaises, personne dessus. On dirait bien que j'ai ouvert un café."
 m_xii2_briefing0,Il y a deux poignées à cette porte. On en a une. Golnar a l'autre.,"Cette porte a deux poignées. Nous, on en a une. Golnar a l'autre."
 m_xii2_briefing2,"Le village dort. Si vous réveillez Mamie Anissa, je ne vous connais pas.","Le village dort. Si vous réveillez Mamie Anissa, je vous connais pas."
 m_xii2_nobody0,"On passe par-derrière, et sans bruit. Moi, personne ne m'entend jamais marcher !","On fait le tour, et sans bruit ! Moi, personne m'entend jamais marcher !"
@@ -1113,13 +1118,13 @@ m_xii2_shouts0,Raïs. On vous répond de l'autre rive.,Raïs... On vous répond 
 m_xii2_first-window0,"Ça, c'est une fenêtre. Que personne ne respire.",Une fenêtre s'allume. Que personne ne respire.
 m_xii2_tent31,La poignée. Sous l'oreiller. Où vouliez-vous qu'elle soit ?,La poignée. Sous l'oreiller. Où voulez-vous qu'elle soit ?
 m_xii2_made1,Voilà. Je lui ai laissé un thé. On n'est pas des sauvages.,Voilà. Je lui ai laissé un thé. C'est la moindre des choses.
-m_xii2_elegant4,"Quel camp charmant, Commandant. La vôtre aussi était sous l'oreiller.","Quel camp charmant, Commandant ! Votre poignée aussi était sous l'oreiller."
+m_xii2_elegant4,"Quel camp charmant, Commandant. La vôtre aussi était sous l'oreiller.","Quel camp charmant, Commandant ! Vous aussi, vous rangez votre poignée sous l'oreiller."
 m_xii2_swapped0,Donc on a passé une nuit blanche. Pour échanger.,"Donc, on a passé une nuit blanche... Pour échanger."
 m_xii2_sun4,"Donnez-moi ça. Les deux. Vous vous êtes battus pour, maintenant elles sont à moi.","Donnez-moi ça. Les deux. Vous vous êtes disputés, alors elles sont à moi."
 m_xii2_wedding0,Le beau buffet ?! Personne ne l'a jamais vu ouvert !,Le beau buffet ?! Personne l'a jamais vu ouvert !
 m_xii3_briefing0,Le phare s'est couché sur notre porte. J'ai demandé gentiment. Il faut une grue.,Le phare s'est couché sur notre porte. Je lui ai demandé gentiment. Il faut une grue !
 m_xii3_briefing1,"J'ai une grue. Hélas, j'ai aussi des canons.",J'ai une grue. Hélas... j'ai aussi des canons.
-m_xii3_comes0,Ne bougez plus et j'arrive. Je ne cours pas après le client.,"Ne bougez plus, et j'arrive. Je cours pas après le client."
+m_xii3_comes0,Ne bougez plus et j'arrive. Je ne cours pas après le client.,"Bougez pas, j'arrive. Je cours pas après le client."
 m_xii3_guests3,Ils sont à notre portail. Il y en a un qui vient de me demander du sucre.,Ils sont à notre portail ! Y en a un qui m'a demandé du sucre !
 m_xii3_customer0,"Ce sont des clients, Raïs. Je ne mets pas des clients dehors.","C'est des clients, Raïs. Un client, ça se met pas dehors."
 m_xii3_own-again3,"La grue attend la mer. Je dirai quand. Le quand, c'est mon rayon.","La grue attend la marée. Je dirai quand. Le quand, c'est mon rayon."
@@ -1140,6 +1145,7 @@ m_xii5_why0,"Y retourner ? Pour quoi faire, Mamie ?","Derrière la porte ? Po
 m_bait_briefing0,Six camions sur le sable. Les pillards ne lisent jamais l'horaire des marées.,Six camions sur le sable. Et les pillards ne lisent jamais l'horaire des marées.
 m_reef_briefing0,"Cinq frégates, et nous avons deux vieux navires à fond plat. Regardez la mer.","Cinq frégates, contre nos deux vieux bateaux à fond plat. Regardez la marée."
 m_bridge_briefing0,"Treize chars, un pont. C'est un très beau pont, Commandant.","Treize chars, un pont. Un si beau pont, Commandant."
+m_lift_briefing0,"Huit canons, et mes vautours n'ont pas de bombes. Mais ils savent porter.","Huit canons, et mes vautours n'ont rien à lancer. Mais ils savent porter."
 m_ice_briefing0,"Mes chars sont sur un rocher. Des navires arrivent. Au moins, il neige.","Mes chars sont sur un rocher. Des navires arrivent. Au moins, la vue est belle."
 m_soldiers_briefing0,"Il est aussi haut que le phare, et il brûle. Nous sommes douze.","Cette chose est haute comme un phare, et elle crache du feu. Nous sommes douze."
 m_quiet_briefing0,"Prenez le port avant l'aube. Et doucement, je vous en prie : les voisins dorment.","Prenez le port avant l'aube. Et sans bruit, s'il vous plaît : les voisins dorment."
@@ -1169,16 +1175,17 @@ m_nine5two_twins2,Les bras numéros deux et trois sont jumeaux. Ils ne s'endorme
 m_nine5two_wait-three0,Je suis au bras numéro trois. Il demande son frère. Hatem ?,Je suis au bras numéro trois. Il réclame son frère. Hatem ?
 m_nine5two_deaf0,Le bras numéro quatre est sourd. Il faut le lui dire plusieurs fois.,Le bras numéro quatre est dur d'oreille. Il faut lui répéter les choses.
 m_nine5two_talks0,Tu peux te reposer. TU PEUX TE REPOSER ! Laissez la voiture ici ! Tenez-les à distance !,Tu peux te reposer. TU PEUX TE REPOSER ! Laissez la voiture là ! Que personne n'approche !
-m_ten1two_rockets-on1,"Mes roquettes atteignent la caisse du sud. Mais il leur faut vos yeux, Commandant.","Mes roquettes vont jusqu'à la caisse du sud. Mais il leur faut vos yeux, Commandant."
-m_ten3two_wet-tank0,"Lâchez-le, Commandant. Mon char ne sait pas nager. J'ai essayé.","Lâchez le levier, Commandant. Mon char ne sait pas nager. J'ai essayé."
+m_ten1two_rockets-on1,"Mes roquettes atteignent la caisse du sud. Mais il leur faut vos yeux, Commandant.","Je tire jusqu'à la caisse du sud. Mais il me faut vos yeux, Commandant."
+m_ten3two_wet-tank0,"Lâchez-le, Commandant. Mon char ne sait pas nager. J'ai essayé.","Lâchez le levier, Commandant. Ma machine ne sait pas nager. J'ai essayé."
 m_ten3two_swim0,"Page neuf : les gardes ne savent pas nager. La mer, Commandant, je vous prie !","Page neuf : les gardes ne savent pas nager. De l'eau, Commandant, je vous prie !"
+m_ten4two_briefing2,"Alors Gleb la cherche, en silence. Et vous, vous occupez les gardes, à grand bruit.","Alors Gleb la cherche, en silence. Et vous, distrayez les gardes, à grand bruit."
 m_ten4two_shy10,Je ne sors pas ! Les gardes peuvent me voir !,Je ne sors pas ! Les gardes vont me voir !
 m_ten5two_waits0,"Si je suis en retard, lâchez le levier. La mer m'attendra.","Si je suis en retard, lâchez le levier. La marée m'attendra."
 m_ten5two_slowly0,"Il s'arrête quand je lui barre la route. Il est poli. Vous, amenez l'eau.","Quand je me mets devant, il s'arrête. Il est poli. Vous, amenez l'eau."
 m_xi1two_mind0,Des canons sur l'île ! Mes bateaux roulent sur la terre. Les vôtres sont jaloux.,Des canons sur l'île ! Mes bateaux roulent aussi sur terre. Les vôtres sont jaloux.
 m_xi1two_shells1,France. Votre grand navire ne voit rien. Hatem a des yeux. Demandez-lui.,Commandant. Votre grand navire ne voit rien. Hatem a des yeux. Demandez-lui.
 m_xi1two_under0,"Ils arrivent sous l'eau ! Je garde le dessus, vous chassez en dessous !","Ils arrivent sous l'eau ! Je surveille en haut, vous chassez en bas !"
-m_xi1two_ahead0,"Elle va vers l'ouest, et là-bas ils l'attendent. Plongez devant. Moi, je marche avec elle !","Onze va vers l'ouest, et là-bas, on l'attend. Plongez devant. Moi, je marche avec elle !"
+m_xi1two_ahead0,"Elle va vers l'ouest, et là-bas ils l'attendent. Plongez devant. Moi, je marche avec elle !","Onze va vers l'ouest. Là-bas, on l'attend. Plongez, passez devant. Moi, je marche avec elle !"
 m_xi1two_gate-late0,Elle attend. La voie vers l'ouest est pleine de bateaux !,"Onze attend. À l'ouest, c'est plein de bateaux !"
 m_xi1two_day-near0,"Deux minutes avant le soleil ! D'ici là, il faut qu'elle soit partie !",Le soleil se lève dans deux minutes ! Il faut que Onze soit partie !
 m_xi2two_door2,Il y a quelqu'un à sa porte ! Ils veulent relever le compteur !,On sonne chez Onze ! Ils viennent relever le compteur !
