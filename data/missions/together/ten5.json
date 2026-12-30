@@ -1,7 +1,7 @@
 {
   "minutes": 15,
   "seaFrom": 0,
-  "without": ["all-come"],
+  "without": ["all-come", "guns", "guns-ours", "shells", "dry"],
   "of": "ten5", "id": "ten5two", "friend": 1,
   "lasts": [15, 14, 14, 14],
   "parts": ["Holds the lever", "Fights on the sand"],
@@ -32,6 +32,7 @@
     {"id": "guest", "text": "Keep the Inspector on the sand", "at": "shallows", "until": "Rising"}
   ],
   "events": [
+    {"id": "beginning", "when": [{"after": "high", "seconds": 70}], "do": [{"say": "ten", "text": "I remember the beginning! First water. And then more water?", "mood": "carefully hopeful"}]},
     {"id": "start", "do": [{"goal": "places", "for": 0}, {"goal": "guns-goal", "for": 1}, {"look": "guns", "seconds": 14}]},
     {"id": "there", "when": [{"after": "start", "seconds": 15}, {"near": "lever", "who": "own", "least": 1}], "do": [
       {"done": "places"}, {"send": {"type": "bulwark", "player": 0, "count": 2, "at": "yard"}}, {"say": "ten", "text": "Everybody looks at me. How does the sea go? I have forgotten it!", "mood": "stage fright, a thin small voice"}]},

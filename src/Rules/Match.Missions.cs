@@ -321,6 +321,7 @@ public sealed partial class Match
         DoLight(mission, deed);
         if (deed.Sits) SitDown(World.Isle!);
         if (deed.Calm is { } calm) World.HoldSea(calm.At(MissionLevel) * Tide.TicksPerSecond);
+        if (deed.Skip is { } skip) World.SkipSea(skip.At(MissionLevel) * Tide.TicksPerSecond);
         if (deed.Mines != null) World.LayLine((byte)deed.Player, deed.Sea, PlaceOf(deed.Mines), PlaceOf(deed.To!));
         if (deed.Order != null)
         {
