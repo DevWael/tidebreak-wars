@@ -33,8 +33,8 @@ public partial class Main
     private void PreviewCoast(string name)
     {
         if (name == "coast-new") { Conquests.Set(null); ShowCoast(); return; }
-        War war = CoastSample.After(name switch { "coast-end" => 60, "coast-night" => 7, _ => 5 }, name is "coast-defend" or "coast-left");
-        if (name != "coast-news") war.News.Clear();
+        War war = CoastSample.After(name switch { "coast-end" => 60, "coast-last" or "coast-stand" => -1, "coast-night" => 7, _ => 5 }, name is "coast-defend" or "coast-left");
+        if (name is not ("coast-news" or "coast-stand")) war.News.Clear();
         if (name == "coast-continue") war.Choose(CoastSample.Best(war));
         Conquests.Set(war);
         CoastScreen screen = ShowCoast();

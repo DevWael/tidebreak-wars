@@ -38,7 +38,12 @@ public sealed partial class Alliance
     public ulong Id => War.Seed;
 
     /// <param name="country">Of whoever begins it. The powers of the coast are drawn so that it is not among them.</param>
-    public static Alliance Begin(ulong seed, string country, BotLevel level) => new() { War = War.Begin(seed, country, level) };
+    public static Alliance Begin(ulong seed, string country, BotLevel level) 
+    {
+        var war = War.Begin(seed, country, level);
+        (war.Together, war.Ends) = (true, false); // it ends as before: with the last region of the last one
+        return new() { War = war };
+    }
 
     // ---- Who is there ----
 
@@ -155,6 +160,7 @@ public sealed partial class Alliance
     {
         if (War.Fight is not { } fight || War.Mark != mark) return false;
         if (Rounds.Count < MostRounds) Rounds.Add(new PlayedRound(War.Round, fight.Region, fight.Enemy, fight.Attack, won, deeds));
+        War.Together = true; // also in a war from before that was written down
         War.Finish(won);
         Here = [];
         return true;

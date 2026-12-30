@@ -99,12 +99,19 @@ public sealed partial class HomeScreen : Control
         (left.CustomMinimumSize, left.SizeFlagsHorizontal, left.SizeFlagsVertical) = (Vector2.Zero, SizeFlags.ShrinkBegin, SizeFlags.ExpandFill);
         left.Alignment = BoxContainer.AlignmentMode.Center;
         // Whoever has begun a match most likely wants to go on with it.
+        War? war = Conquests.Current;
         SaveEntry? newest = Game.Saves.Shelf.List().FirstOrDefault(s => s.Trouble == SaveTrouble.None && !s.Ended);
         if (newest is { Head: { } head })
         {
             GoesOnAt = head.Map;
             string country = head.Mission != "" ? T(head.Mission) : RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");
             _foot.Begin(T("CONTINUE"), () => Continue?.Invoke(newest.File), Menu.Facts(head.War != 0 ? T("Conquest") : country, Shown(head.Map), Game.Saves.TimeOf(head)));
+            Way(T("PLAY"), T("Kinds of match"), () => Play?.Invoke());
+        }
+        else if (war is { Over: false } or { News.Count: > 0 })
+        {
+            // Between two battles the war waits here, and not behind a word in the middle of the row.
+            _foot.Begin(T("CONTINUE"), () => Conquest?.Invoke(), Menu.Facts(T("Conquest"), war.IsLast ? T("The last battle") : T($"Round {war.Round}"), T($"{war.Holds(War.Player)} of {Coast.Regions.Length} regions")));
             Way(T("PLAY"), T("Kinds of match"), () => Play?.Invoke());
         }
         else _foot.Begin(T("PLAY"), () => Play?.Invoke(), Newcomer.HasShortSetup ? T("Kinds of match") : ""); // it is no longer the mission. Whoever has opened the whole page knows it
@@ -116,8 +123,7 @@ public sealed partial class HomeScreen : Control
         Way(T("MISSIONS"), Campaign.Won(next) == null ? Menu.Facts(Campaign.NameOf(next.Campaign), T(next.Title), sharp) : sharp, () => Missions?.Invoke());
         // Somebody who did not know its name found it only at the twentieth press, behind PLAY and the rules (docs/interface.md).
         Way(T("Survival"), P(Survival.Goal, $"{Survival.Goal} wave", $"{Survival.Goal} waves"), () => Survive?.Invoke());
-        War? war = Conquests.Current;
-        Way(T("CONQUEST"), war is { Over: false } ? Menu.Facts(T($"Round {war.Round}"), T($"{war.Holds(War.Player)} of {Coast.Regions.Length} regions")) : P(Coast.Regions.Length, $"{Coast.Regions.Length} regions", $"{Coast.Regions.Length} regions"), () => Conquest?.Invoke());
+        Way(T("CONQUEST"), war is { Over: false } ? Menu.Facts(war.IsLast ? T("The last battle") : T($"Round {war.Round}"), T($"{war.Holds(War.Player)} of {Coast.Regions.Length} regions")) : P(Coast.Regions.Length, $"{Coast.Regions.Length} regions", $"{Coast.Regions.Length} regions"), () => Conquest?.Invoke());
         // Who waits for a revenge looks out beside the word.
         Rivalry? angry = RivalsScreen.MostAngry(Rivalry.All(Records.Book.Matches));
         Way(T("Rivals"), angry != null ? RivalsScreen.RevengeOf(angry) : MatchChoice.NameOf(MatchChoice.RivalLevel), () => Rivals?.Invoke(), angry == null ? null : (on, at) =>

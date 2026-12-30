@@ -22,7 +22,7 @@ internal static class WholeWar
     private static MatchSetup SetupOf(CoastWar war)
     {
         MatchSetup setup = war.Setup();
-        if (setup.Players.All(p => p.Start != null) || MapFile.PlacesOf(setup.Map) == 2) return setup;
+        if (setup.Players.Length > 2 || setup.Players.All(p => p.Start != null) || MapFile.PlacesOf(setup.Map) == 2) return setup;
         // The dice of MatchChoice.Near.
         ulong dice = (setup.Seed * 0x9E3779B97F4A7C15UL + 2612) * 0xD6E8FEB86659FD93UL;
         int Throw(int sides) { dice ^= dice >> 32; int thrown = (int)(dice % (ulong)sides); dice = dice * 0xD6E8FEB86659FD93UL + 1; return thrown; }
@@ -42,7 +42,8 @@ internal static class WholeWar
         World world = match.World;
         double Left(int who) => Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == who).Sum(i => (double)world.TypeOf(i).Cost * world.Health[i] / (world.TypeOf(i).Health * 100.0));
         bool open = match.Winner < 0;
-        return (open ? Left(0) >= Left(1) : match.Winner == 0, open, world.Tick / (double)Minute);
+        double others = Enumerable.Range(1, match.Players.Length - 1).Where(p => match.Setup.Players[p].Side != 0).Sum(Left);
+        return (open ? Enumerable.Range(0, match.Players.Length).Sum(Left) - others >= others : match.Winner == 0, open, world.Tick / (double)Minute);
     }
 
     // ---- warstep ----
@@ -183,7 +184,7 @@ internal static class WholeWar
 
     private sealed record Round(int Number, int Region, bool Attack, string Enemy, BotLevel Level, int Skill, bool Capital, int OwnGifts, int Gifts, bool Won, bool Open, double Minutes, int[] Holds);
 
-    // wholewar N LEVEL [player=Medium] [seed=1] [rule=best|random|first] [odds=P] [length=20] [quiet]
+    // wholewar N LEVEL [player=Medium] [seed=1] [rule=best|random|first] [odds=P] [length=20] [last=fight] [quiet]
     /// <summary>
     /// Whole wars. A line for each battle (B), then one for each war (W), as "name=value", so that a script can read them. With odds= nobody plays: the
     /// player wins each battle with this probability, and it lasts "length" minutes.
@@ -198,6 +199,7 @@ internal static class WholeWar
         if (rule is not ("best" or "random" or "first")) return Wrong($"rule={rule} is none of best, random, first");
         double odds = double.Parse(Word("odds", "-1"), CultureInfo.InvariantCulture), length = double.Parse(Word("length", "20"), CultureInfo.InvariantCulture);
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        bool fightLast = Word("last", "") == "fight"; // with odds: only the last battles are played
         for (int n = 0; n < wars; n++)
         {
             ulong number = seed + (ulong)n;
@@ -212,13 +214,14 @@ internal static class WholeWar
                 war.Choose(fight.Region);
                 (int round, int skill, BotLevel level, bool capital) = (war.Round, war.Skill, war.LevelOf(fight), fight.Attack && war.IsCapital(fight.Region));
                 (int own, int gifts) = (war.AidsOf(CoastWar.Player, fight.Region).Length, war.EnemyAids(fight).Length);
-                (bool won, bool open, double minutes) = odds >= 0 ? (dice.NextDouble() < odds, false, length) : Play(war, player, MostMinutes);
+                int bases = war.IsLast ? war.Bases.Length : 0, left = war.IsLast ? war.Standing.Length : 0;
+                (bool won, bool open, double minutes) = odds >= 0 && !(fightLast && war.IsLast) ? (dice.NextDouble() < odds, false, length) : Play(war, player, MostMinutes);
                 war.Finish(won);
                 rounds.Add(new Round(round, fight.Region, fight.Attack, war.Powers[fight.Enemy].Country, level, skill, capital, own, gifts, won, open, minutes, [.. Enumerable.Range(0, war.Powers.Length).Select(war.Holds)]));
                 if (!args.Contains("quiet"))
                 {
                     Round r = rounds[^1];
-                    Console.WriteLine($"B war={number} round={r.Number} region={Coast.Regions[r.Region].Id} what={(r.Attack ? "attack" : "defend")} enemy={r.Enemy} level={r.Level} skill={r.Skill} capital={(r.Capital ? 1 : 0)} gifts={r.OwnGifts}/{r.Gifts} won={(r.Won ? 1 : 0)} open={(r.Open ? 1 : 0)} minutes={r.Minutes:F1} holds={string.Join('/', r.Holds)}");
+                    Console.WriteLine($"B war={number} round={r.Number} region={Coast.Regions[r.Region].Id} what={(r.Attack ? "attack" : "defend")} enemy={r.Enemy} level={r.Level} skill={r.Skill} capital={(r.Capital ? 1 : 0)} gifts={r.OwnGifts}/{r.Gifts} won={(r.Won ? 1 : 0)} open={(r.Open ? 1 : 0)} minutes={r.Minutes:F1} last={left}/{bases} holds={string.Join('/', r.Holds)}");
                 }
             }
             int all = Coast.Regions.Length;
