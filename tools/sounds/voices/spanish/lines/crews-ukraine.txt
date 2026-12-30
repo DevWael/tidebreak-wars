@@ -1,0 +1,12 @@
+v_ukraine_select0 | aquí | [skids in, words tumbling, aquí highest] ¡No grite, ya estoy aquí! | -
+v_ukraine_select1 | entero | [surprised squeak of pride on entero] ¡Sigue entero! | -
+v_ukraine_select2 | fuerte | [bawled over the noise, fuerte higher] ¿Qué? ¡Más fuerte! | -
+v_ukraine_select3 | normal | [casual, level, a shade too smooth] Si algo suena, [hurries the comfort, ends too high] ¡es normal! | -
+v_ukraine_move0 | solito | [startled, racing, voice jumps on solito] ¡Arrancó solito! | -
+v_ukraine_move1 | volamos | [lifts off, whoops on volamos] ¡Agárrense, volamos! | -
+v_ukraine_move2 | puerta | [cheerful against the wind, puerta jumps up] ¡Se cayó la puerta! [shrugged off, quick and bright] ¡Siga, siga! | -
+v_ukraine_attack0 | grandote | [cheeky call, steeply up on grandote] ¡Oiga, grandote! [flung out, short and bright] ¡Ahí va! | ¡Oiga, grandote! ¡Hola!
+v_ukraine_attack1 | ustedes | [discovers it, high and gleeful] ¡Sin frenos! [shouted downhill, ustedes cracking with laughter] ¡Allá ustedes! | ¡Va rodando! ¡Cuidado!
+v_ukraine_attack2 | alambre | [proud, a hard tap on alambre] ¡Puro alambre, [head voice, streaming away] y miren cómo corre! | ¡Con alambre, y miren cómo anda!
+v_ukraine_retreat0 | Puf | [pops like a bubble, Puf short, vanishes] ¡Puf! ¡Ya no estoy! | ¡Uy! ¡Ya me fui!
+v_ukraine_retreat1 | hora | [innocent, shouted back over the engine] ¿Yo? [racing, bright bump on hora] ¡Si me fui hace una hora! | ¿Yo? ¡Si yo ni estaba!

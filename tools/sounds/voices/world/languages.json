@@ -1,0 +1,205 @@
+{
+ "spanish": {
+  "id": "es",
+  "room": 1.2,
+  "speed": {
+   "slow": 11.6,
+   "normal": 14.4,
+   "quick": 16.6,
+   "rush": 18.8
+  },
+  "begins": {
+   "flood_soon": [
+    "Agua"
+   ],
+   "ebb_soon": [
+    "El mar"
+   ]
+  },
+  "ten": "diez segundos",
+  "never": "(?i)\\b(vosotros|vosotras|vuestr[oa]s?|os|vos|ten[ée]s|quer[ée]s|\\w+[áé]is|cog(er|e|en|an|ido|emos|iendo)|vale|chingu?\\w*|pinche|carajo|mierda|joder|gilipollas|güey|boludo|Dios|diablos?)\\b",
+  "harsh": "\\b(tanques?|mat(ar|en|a|an|amos)|muer\\w+|mor(ir|imos)|murió|dispar\\w*|fuego|arm(a|as)|bombas?|bombarde\\w*|balas?|cañon\\w*|cañón|enemig\\w*|soldados?|guerra\\w*|ejército\\w*|misil\\w*|torpedo\\w*|fusil\\w*|atac\\w*|ataque\\w*|explo\\w*|sangre|cadáver\\w*|granada\\w*|batalla\\w*|destru\\w*|aniquil\\w*|tropas?|sargento|militar\\w*|nuclear\\w*|golpe\\w*|pele(a|en|ar|amos))\\b",
+  "same": {
+   "10": "diez",
+   "80": "ochenta",
+   "1962": "milnovecientossesentaydós",
+   "1961": "milnovecientossesentayuno"
+  },
+  "weak": [
+   "mi",
+   "mis",
+   "su",
+   "sus",
+   "tu",
+   "tus",
+   "nuestro",
+   "nuestra",
+   "nuestros",
+   "nuestras",
+   "ese",
+   "esa",
+   "esos",
+   "esas",
+   "este",
+   "esta",
+   "el",
+   "la",
+   "los",
+   "las",
+   "de",
+   "en",
+   "y",
+   "se",
+   "lo",
+   "que"
+  ]
+ },
+ "turkish": {
+  "id": "tr",
+  "room": 1.2,
+  "speed": {
+   "slow": 11.6,
+   "normal": 14.4,
+   "quick": 16.6,
+   "rush": 18.8
+  },
+  "begins": {
+   "flood_soon": [
+    "Su "
+   ],
+   "ebb_soon": [
+    "Deniz"
+   ]
+  },
+  "ten": "on saniye",
+  "never": "(?i)\\b(allah\\w*|vallah\\w*|inşallah|maşallah|tanrı\\w*|lan|ulan|amk|kahretsin|şeytan\\w*|cehennem\\w*)\\b",
+  "harsh": "\\b(tank\\w*|öldür\\w*|öl(ü|dü|üm|en|sün|ecek)\\w*|ateş (et|aç|edin)\\w*|ateş|silah\\w*|bomba\\w*|mermi\\w*|kurşun\\w*|düşman\\w*|asker\\w*|savaş\\w*|ordu\\w*|füze\\w*|torpido\\w*|tüfek\\w*|saldır\\w*|patla\\w*|kan|ceset\\w*|vur(un|uş|uşu|duk|acak)\\w*|yok ed\\w*|birlikler|çavuş\\w*|askeri|nükleer|top atış\\w*|roket\\w*|muharebe\\w*)\\b",
+  "same": {
+   "10": "on",
+   "80": "seksen",
+   "1962": "bindokuzyüzaltmışiki",
+   "1961": "bindokuzyüzaltmışbir",
+   "â": "a",
+   "î": "i",
+   "hadi": "haydi"
+  },
+  "weak": [
+   "bu",
+   "şu",
+   "o",
+   "ve",
+   "de",
+   "da",
+   "mı",
+   "mi",
+   "mu",
+   "mü",
+   "ya",
+   "için",
+   "ile",
+   "gibi"
+  ]
+ },
+ "portuguese": {
+  "id": "pt",
+  "room": 1.2,
+  "speed": {
+   "slow": 11.6,
+   "normal": 14.4,
+   "quick": 16.6,
+   "rush": 18.8
+  },
+  "begins": {
+   "flood_soon": [
+    "Água"
+   ],
+   "ebb_soon": [
+    "O mar"
+   ]
+  },
+  "ten": "dez segundos",
+  "never": "(?i)\\b(vós|convosco|autocarro|comboio|rapariga|telemóvel|estás|deus|diabo\\w*|inferno|droga|merda|porra|caralho|cacete|puta|percebes?|fixe)\\b",
+  "harsh": "\\b(tanques?|mat(ar|em|a|am|amos)|morr\\w+|mort[eo]s?|atir(ar|em|a|o|os)|tiros?|fogo|armas?|superarma\\w*|bombas?|bombarde\\w*|balas?|canh(ão|ões)|inimig\\w*|soldad\\w*|guerra\\w*|exército\\w*|m[ií]ss(il|eis)|torped\\w*|fuzil|fuzis|atac\\w*|ataque\\w*|explo\\w*|sangue|cadáver\\w*|granada\\w*|batalha\\w*|destru\\w*|aniquil\\w*|tropas?|sargento|militar\\w*|nuclear\\w*|disparo\\w*)\\b",
+  "same": {
+   "10": "dez",
+   "80": "oitenta",
+   "1962": "milnovecentosesessentaedois",
+   "1961": "milnovecentosesessentaeum",
+   "está": "tá",
+   "estou": "tô",
+   "para": "pra"
+  },
+  "weak": [
+   "meu",
+   "minha",
+   "meus",
+   "minhas",
+   "seu",
+   "sua",
+   "nosso",
+   "nossa",
+   "nossos",
+   "nossas",
+   "esse",
+   "essa",
+   "esses",
+   "essas",
+   "este",
+   "esta",
+   "o",
+   "a",
+   "os",
+   "as",
+   "de",
+   "em",
+   "e",
+   "se",
+   "que"
+  ]
+ },
+ "chinese": {
+  "id": "zh",
+  "room": 0.45,
+  "speed": {
+   "slow": 4.5,
+   "normal": 5.6,
+   "quick": 6.5,
+   "rush": 7.3
+  },
+  "begins": {
+   "flood_soon": [
+    "涨潮"
+   ],
+   "ebb_soon": [
+    "退潮"
+   ]
+  },
+  "ten": "十秒",
+  "never": "(高潮|老天|上帝|菩萨|阿弥陀佛|妈的|他妈|滚蛋|去死|该死|見|們|這|車|開|艦)",
+  "harsh": "(杀|开火|开枪|射击|枪|炮|弹|炸|敌|士兵|战争|军队|武器|死|血|攻击|进攻|消灭|摧毁|歼|鱼雷|战斗|部队|中士|核|坦克)",
+  "same": {
+   "10": "十",
+   "80": "八十",
+   "1962": "一九六二",
+   "1961": "一九六一",
+   "她": "它",
+   "他": "它",
+   "地": "的",
+   "得": "的",
+   "那": "哪"
+  },
+  "weak": [
+   "的",
+   "了",
+   "着",
+   "吧",
+   "呢",
+   "吗",
+   "啊",
+   "呀",
+   "啦",
+   "嘛",
+   "喽"
+  ]
+ }
+}

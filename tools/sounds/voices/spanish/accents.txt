@@ -1,0 +1,50 @@
+# person | accent in Spanish, always light | returning phrase
+announcer-usa | light American: soft r, long easy vowels, otherwise excellent Spanish learnt in forty years of harbours | Ya hay café.
+announcer-france | light French: soft r in the throat, the last syllable gets the weight | Invita la casa.
+announcer-germany | light German: crisp consonants, b and v a little hard, very even beats | Yo avisé.
+announcer-pakistan | light Pakistani: even, musical syllables, soft tapped r, every vowel clear | Si es tan amable.
+announcer-ukraine | light Ukrainian: rolled r, open singing vowels, quick | ¡Fácil!
+announcer-russia | light Russian: dark l, rolled r, long stressed vowels | He visto peores.
+announcer-china | light Chinese: each syllable placed, short word endings, soft r, very clear | Eso viene en el examen.
+announcer-egypt | light Egyptian: rolled r, strong j, long warm vowels, big melody | ¿Ya comieron?
+announcer-north-korea | light Korean: all syllables equally long, neat endings, very correct grammar | Oficialmente.
+announcer-iran | light Persian: soft r, long open a, the end of the word leans forward | La noche es larga.
+unit-tank | northern Mexican, light: broad, dry, sentences that sink | -
+unit-hover | young Mexico City, light and very fast | -
+unit-ship | old-school Bogotá, light: careful, courteous, every consonant in its place | -
+unit-infantry | light Argentine melody, but with the words and the "ustedes" of all; ll and y as everybody says them | -
+unit-engineer | light Peruvian, from Lima: clear, firm, clean endings | -
+unit-pilot | light Puerto Rican swing; the s stays audible | -
+unit-drone | light Costa Rican: soft r, level | -
+unit-sub | light Chilean: close, quick small rises; every ending stays audible | -
+unit-redfoot | light Georgian: rolled r, wide warm vowels | -
+unit-redtank | light Russian, heavy and slow | -
+unit-redboat | light northern Russian, soft | Que duerma bien.
+unit-redpilot | light Bulgarian: firm r, quick | -
+unit-usa | light Texas: big lazy vowels, soft r | -
+unit-france | light French | -
+unit-germany | light German | -
+unit-pakistan | light Pakistani, quick and musical | -
+unit-ukraine | light Ukrainian | -
+unit-russia | light Russian | -
+unit-china | light Chinese | -
+unit-egypt | light Egyptian | -
+unit-north-korea | light Korean | -
+unit-iran | light Persian | -
+commander-usa | light American, elegant, unhurried | -
+commander-france | light French | -
+commander-germany | light German | -
+commander-pakistan | light Pakistani, old school | -
+commander-ukraine | light Ukrainian | -
+commander-russia | light Russian | -
+commander-china | light Chinese | -
+commander-egypt | light Egyptian | -
+commander-north-korea | light Korean, perfect grammar | Fue aprobado.
+commander-iran | light Persian | -
+machine-nine | none: the clean, courteous Mexican station announcer of 1961 | -
+machine-ten | none: clear neutral Latin American | ¿Lo hice bien?
+machine-eleven | none | -
+village-anisa | light Egyptian, plain speech of the coast | -
+village-awadein | light Egyptian, broad and coastal | -
+village-simsim | light Egyptian | -
+village-karima | light Egyptian | -

@@ -143,6 +143,23 @@ public class WallTests
         Assert.All(Standing, w => Assert.Equal(Wall.Full * 100, w.Health));
     }
 
+    /// <summary>A gold truck had its place under a wall of its own side: nobody gets there, so it looked over the whole map again and again.</summary>
+    [Fact]
+    public void Who_goes_to_a_place_on_which_his_side_builds_a_wall_stops_beside_it()
+    {
+        int at = Field(0, 12), tank = World.Add(_match.Own(0, Role.Tank), 0, At(at, 0, 12));
+        _match.Give(new Command(0, OrderKind.Move, at, -1, [World.IdOf(tank)]));
+        Run(0.5);
+        Assert.True(World.IsMoving(tank));
+        World.RaiseWall(at, 0, World.NextLine(), false, 0);
+        int most = 0;
+        Run(20, () => most = Math.Max(most, World.CellsSearched));
+        Assert.False(World.IsMoving(tank));
+        Assert.False(Land.IsWalled(0, World.CellOf(tank)));
+        Assert.True(Land.Between(World.CellOf(tank), at) < 10_000L * 10_000, Say(at, tank));
+        Assert.True(most < 2000, $"{most} cells in one tick");
+    }
+
     [Fact]
     public void Who_has_no_weapon_gives_up_before_an_enemy_wall()
     {

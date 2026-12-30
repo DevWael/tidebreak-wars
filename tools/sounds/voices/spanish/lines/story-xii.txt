@@ -1,0 +1,102 @@
+# The story of Station Twelve: Golnar Karvandi, a fishing village, two sisters and twelve tea glasses
+m_xii1_briefing0 | lejísimos | [front page news, lejísimos rolls wide] Hoy el mar se va lejísimos. [wounded, a step higher] Lo dije ayer. [broad and warm, to the last row] Se lo dije a todo el mundo. | -
+m_xii1_briefing1 | amanecer | [strokes the word agua like velvet] ¡Una ciudad bajo el agua! [cool and level, no interest] No tengo ninguna prisa, Comandante. [lets it slip, tiny sharp smile on amanecer] Llegué al amanecer. | -
+m_xii1_briefing2 | silla | [a judge, slow and round] Aquí la ley es simple: [two short halves, silla set down first] silla puesta, lugar ganado. | -
+m_xii1_sells0 | Esto | [bright, out of nowhere, rising] ¿Un té? [reasonable, level] El mar no se enfría. [lifts esto, already moving on] Esto sí. | -
+m_xii1_posts0 | casa | [starts to boast, slows down] Cuarenta años amarrando mi barca a esos postes. [very small for such a chest, casa hushed] Y eran la casa de alguien. | -
+m_xii1_gone6 | Corran | [racing, all one breath] Veinte minutos y vuelve. [starter's roar on corran] ¡Corran! [yells after them, voice tipping] ¡No, con las sillas! | -
+m_xii1_polite0 | ocupado | [silky, ocupado laid down softly] Disculpe usted, está ocupado. [lighter, as if ordering dessert] Y la columna de al lado, también. | -
+m_xii1_three-own3 | usted | [bright and small, too polite] ¡Tres sillas! [quick repair, honey poured over usted] Y yo que se las estaba guardando a usted. | -
+m_xii1_that-door0 | Siempre | [puzzled lift, short] ¿Esa puerta? [plain and level, siempre a little long] Siempre estuvo ahí. [lower, a bit hurt] Nadie preguntó. | -
+m_xii1_sesame1 | Ábrete | [trembling with elegance, held high] ¡La Estación Doce, Comandante! Solo hace falta la palabra. [clears her throat delicately] Ejem... [wide open, queen of the school play, ábrete enormous] ¡Ábrete, Sésamo! | -
+m_xii1_yes0 | azúcar | [turns up at once, obliging] ¿Sí? [quick, businesslike, a hop on azúcar] ¿Cuántas de azúcar? | -
+m_xii1_shove0 | propia | [never slowing, quite low] Háganse a un lado, niños. [drier, propia lightly pressed] Traje mi propia silla. | -
+m_xii1_settled2 | vasos | [in passing, vasos a shade slower] Detrás de esa puerta hay vasos. [firmer, even, settled] Me tomo mi té y me voy a mi casa. | -
+m_xii1_code0 | Vasos | [breathes it like a jewel] Vasos. [quick hushed order] Anoten eso. [long and thin, word by word] Subráyenlo. | -
+m_xii1_drunk3 | casa | [short, contented, closed] Ya terminé. [level, not asking, casa put down short] Que alguien me lleve a casa. [one tone lower, after a stop] Y límpiense las botas. | -
+m_xii1_early0 | vuelve | [howls it, highest on vuelve, already running] ¡Ya vuelve! [puffing, defends himself, short of breath] Dije veinte minutos. [triumphant, over his shoulder, quick] No dije desde cuándo. | -
+m_xii1_arrived3 | flotando | [gracious, held a little long] Comandante… [silk with a thread pulled, flotando wobbles] Mis sillas se van flotando. | -
+m_xii1_cafe0 | café | [counting under his breath, slowing] Veintidós sillas y nadie sentado. [hardly believes it, café hummed low] Me parece que tengo un café. | -
+m_xii2_briefing0 | Golnar | [broad, slow count, chest voice] Esa puerta lleva dos manijas. [shorter, proud] Una la tenemos nosotros. [drops close, scandalised, Golnar hissed] La otra, Golnar. | -
+m_xii2_briefing1 | Jamás | [too warm, jamás held long] Jamás tocaría algo que no es mío. [backs away, purring] Buenas noches, Comandante. | -
+m_xii2_briefing2 | Anisa | [a whisper like a barrel rolling] El pueblo duerme. [swallows, Anisa smallest of all] Si despiertan a la abuela Anisa, yo a ustedes no los conozco. | -
+m_xii2_nobody0 | calladitos | [bellows like over water, calladitos the loudest] ¡Por atrás, y calladitos! [enchanted with himself, rolling down] ¡A mí nadie me ha oído caminar nunca! | -
+m_xii2_shouts0 | contestando | [tiny careful call] Patrón. [kindly, almost sorry, contestando just breath] Le están contestando de la otra orilla. | -
+m_xii2_first-window0 | nadie | [one short frozen hiss] Eso es una ventana. [hoarse, nadie louder than he thinks] Que nadie respire. | -
+m_xii2_awake0 | despierta | [unhurried, despierta lightly pressed] Llevo rato despierta, niños. [already elsewhere, flat, twice the same] Sigan, sigan. | -
+m_xii2_tent10 | ganando | [breathless little report] El backgammon de Golnar. [slower, working it out] Jugaba contra ella misma. [impressed, ganando one step up] Iba ganando. | -
+m_xii2_tent20 | Una sola | [slower with every word] Cuarenta pares de pantuflas. [real respect, sola very small] Una sola generala. | -
+m_xii2_tent31 | almohada | [whisper with a hop in it] La manija. [amused, almohada drops lower] Debajo de la almohada. [off again, nothing special, quick] ¿Dónde más iba a estar? | -
+m_xii2_bed-again1 | mejor | [hurried, out of breath] Hagan la cama igual que estaba. [one full stop] No. [muttering, mejor pushed up] Estaba mejor hecha. | -
+m_xii2_made1 | té | [small and satisfied] Listo. [softer, a little guilty, warm on té] Le dejé un té. [fading, quick and kind] Ella no tiene la culpa de nada. | -
+m_xii2_elegant4 | también | [sings it across the roofs] Qué campamento tan encantador, Comandante. [dips, velvet over the pin in también] La suya también estaba debajo de la almohada. | -
+m_xii2_swapped0 | cambiarlas | [tired, sinking all the way] O sea, toda la noche sin dormir… [works it out, deflates on cambiarlas] Para cambiarlas. | -
+m_xii2_caught2 | manija | [long, delighted, no shame] Ah. [strolling tone, very bright] Yo solo daba un paseo. [tiny stop, manija added quite calmly] Con una manija. | -
+m_xii2_both2 | estornude | [thick whisper, two heavy steps] Ya están las dos. Caminen. [pinched through the nose, rising on estornude] Que nadie estornude. | -
+m_xii2_at-home2 | suyo | [caressing, almost sung] Comandante, creo que usted tiene algo mío. [half a stop, small claw on suyo] Y algo suyo. | -
+m_xii2_sun4 | mías | [flat and short, waits] Dénmelas. Las dos. [quieter, which is worse, mías very short] Se pelearon por ellas, así que ahora son mías. | -
+m_xii2_cabinet0 | buena | [even, buena lifted, then locked] Se van a la vitrina buena. | -
+m_xii2_wedding0 | abierta | [bursts out, voice cracking] ¡¿La vitrina buena?! [wails like a ship's horn, long on abierta] ¡Esa nadie la ha visto abierta! | -
+m_xii3_briefing0 | grúa | [announces the state of things, loud] El faro se nos acostó encima de la puerta. [injured, softer] Ya se lo pedí por las buenas. [thumps each word, grúa hardest] Hace falta una grúa. | -
+m_xii3_briefing1 | cañones | [generous, wide and warm] Tengo una grúa. [a sigh of deep sympathy] Por desgracia, [light, in passing] también tengo… [smaller still, as if by chance] cañones. | Tengo una grúa. Por desgracia, también tengo visitas.
+m_xii3_briefing2 | nadie | [no smile for once, firm on nadie] Donde yo sirvo, nadie dispara. [lighter, moving again] En eso soy muy estricto. | Donde yo sirvo, nadie discute. En eso soy muy estricto.
+m_xii3_comes0 | quietos | [calls while passing by, quietos stretched lightly] Quédense quietos y yo voy. [professional pride, quick and neat] No ando persiguiendo clientes. | -
+m_xii3_go3 | té | [a headline, loud and very sure] A esos cañones no se les escapa nada. [one stop, lower, all dignity on té] Menos a la hora del té. | A esos señores no se les escapa nada. Menos a la hora del té.
+m_xii3_stands3 | Cinco | [brisk, breathless, all in one] Tómenselo ya. Siguen los señores de los cañones. [hushed gossip, shocked, leans on cinco] Cinco de azúcar cada uno. | Tómenselo ya. Siguen los señores de la colina. Cinco de azúcar cada uno.
+m_xii3_inside5 | enamorada | [slow and dry, tasting each word] Entró usted detrás de una bandeja de té. [cooler, one straight line] Estoy molesta. [forgets her claws, enamorada quietly true] Y un poco enamorada. | -
+m_xii3_order1 | portón | [bright, charming, one quick call] ¡Sésamo! Veinticinco tés, por favor. [savoured slowly, portón low and velvety] En el portón del Comandante. | -
+m_xii3_guests3 | azúcar | [runs in, words stumbling] Están en nuestro portón. [voice breaks, completely lost on azúcar] ¡Uno me acaba de pedir azúcar! | -
+m_xii3_customer0 | clientes | [calm, clientes firm, voice not raised] Son clientes, patrón. [patient, slower, explaining it kindly] A un cliente no se le echa. | -
+m_xii3_lured4 | segunda | [small, hardly a caress] ¿Sésamo? [truly hurt, one high crack on segunda] ¡Apenas iba por la segunda de azúcar! | -
+m_xii3_own-again3 | cuándo | [broad, stops everyone] La grúa espera al mar. [louder word by word, cuándo long, broad] Yo digo cuándo. [smug, smaller, rubbed in] En eso del cuándo soy bueno. | -
+m_xii3_now1 | Ahora | [loud blast, then shrinking fast] ¡Ahora! No. Esperen. [twice as loud, no doubt left] ¡Ahora! | -
+m_xii3_there4 | cuidado | [all in one breath, cuidado drawn tight] Con mucho cuidado, se lo ruego. [quick little plea, higher] Es mi mejor grúa. [remembers the others, politely lower] Y su único faro. | -
+m_xii3_bill3 | cuenta | [unrolling it, on and on, level] Son cuatrocientos treinta tés. [delicate, cuenta tilts upwards] ¿Se lo anoto en la cuenta? | -
+m_xii3_tab0 | Comandante | [light, already gone, Comandante trails off] En la del Comandante. | -
+m_xii4_briefing0 | Ayer | [low mumble into his moustache] Allá hay una isla. [slower, nearly a question, up on ayer] Ayer no estaba. [needs to hear it, firmer, unsteady end] Me habría dado cuenta. | -
+m_xii4_briefing1 | Mía | [sincerely surprised, mía light and short] Mía no es, Comandante. [rather proud of her manners, smooth] Si lo fuera, ya me habría disculpado. | -
+m_xii4_briefing2 | ofendida | [short, barely interested] ¿Esa? [dry diagnosis, ofendida closed firmly] Esa está ofendida. | -
+m_xii4_knows0 | levantan | [lecture voice, rolling] Cuarenta años en el mar. [huge certainty, levantan slow and round] Háganme caso: las islas no se levantan. | -
+m_xii4_rises3 | levantó | [no chest left, levantó only breathed] Se levantó. | -
+m_xii4_postpone0 | limpios | [brisk velvet, very close] Comandante, ¿dejamos el pleito para otro día? [practical, quicker] Le presto unos tanques. [stops, then dainty, limpios pointed] Devuélvamelos limpios. | Comandante, ¿dejamos el pleito para otro día? Le presto unos amigos. Devuélvamelos limpios.
+m_xii4_kneels3 | cortinas | [thin and upward, astonished] Tiene ventanas. [soft, a home, cortinas almost stroked] Con cortinas. | -
+m_xii4_enough3 | basta | [low, basta clicked shut] Ya basta. [already walking, plain, short and level] Llévenme con ella. | -
+m_xii4_sit3 | Siéntate | [short and flat, no fear whatever] ¡Siéntate! | -
+m_xii4_anyway1 | modos | [hoarse, far too dignified, clings to modos] Se iba a sentar de todos modos. [science, slightly shaky voice] Marea baja. | -
+m_xii4_receipt0 | bolsa | [puffing, short quick packets of words] La Oficina Central viene por la isla. [level, trying to be fair] Trajeron un recibo. [tiny stop, bolsa one step higher] Y una bolsa. | -
+m_xii4_who4 | Quién | [bangs quién open, loud like a shutter] ¿Quién grita allá abajo? | -
+m_xii4_me0 | Yo | [almost no voice] Yo. | -
+m_xii4_empty0 | vacías | [all the force gone, one breath] ¿Anisa? [hardly voiced, slow] ¿Sesenta y cuatro años… [crossly, wobbling, vacías cracks open] y llegas con las manos vacías? | -
+m_xii4_left0 | fuiste | [cracks open on fuiste] ¡Tú te fuiste! [breathless, tumbling out] ¡Y te llevaste toda la isla! | -
+m_xii4_six1 | Seis | [seis like a slammed shutter, then clipped] Seis de esos vasos son míos. [sulky, short, final] Lo dijo mamá. | -
+m_xii4_code0 | cuántos | [throat tight, thin whisper] Otra vez vasos. [no silk left, cuántos stretched] Comandante, ¿pero cuántos hay? | -
+m_xii4_kettle3 | tetera | [gruff, turned half away] Anda, sube. [melts, tetera the softest word] La tetera lleva sesenta y cuatro años en el fuego. | Anda, sube. La tetera lleva sesenta y cuatro años puesta.
+m_xii4_sugar0 | caliente | [small catch, then goes on] Entonces… [one breath, bone dry, short on caliente] ya estará caliente. | -
+m_xii5_briefing0 | otra cosa | [plain, trusting, low and level] Las manijas están en la vitrina. [mild as milk, otra a little longer] Si tocan otra cosa, me entero. | -
+m_xii5_briefing1 | cooperar | [arranging, smooth and practical] Uno en cada manija, Comandante. [slower, cooperar held at a distance] Tendremos que cooperar. [delighted sigh, badly hidden] Qué espanto. | -
+m_xii5_briefing2 | ya | [solemn, slow, every word polished round] Veinte minutos. Y esta vez digo desde cuándo. [draws it out, holds] Desde... [short, ya stamped down] ya. | -
+m_xii5_offices0 | azúcar | [ducks in, half voice] Llegaron las dos Oficinas Centrales por la Estación Doce. [lower, truly worried, hushed on azúcar] Ninguna quiere azúcar. | -
+m_xii5_both-there3 | jalen | [boat crew chant, beats up to jalen] Uno, dos, ¡jalen! [groans, throws it away] No. Los dos juntos. [again, half as loud, less faith] Uno, dos... | -
+m_xii5_push0 | Empuje | [sweetly thoughtful, rising] ¿Comandante? [barely breathed, a smile only on empuje] Dice “Empuje”. | -
+m_xii5_opens5 | Usted | [soft retreat, usted lifted like silk] Usted primero, Comandante. | -
+m_xii5_never0 | visitas | [across the door, one broad loud note] ¡Jamás! [hospitable thunder, visitas the widest] ¡Primero las visitas! | -
+m_xii5_elder0 | mayores | [light as a fan, flicked open] De ninguna manera. [glides lower, aims at mayores] Primero los mayores. | -
+m_xii5_older0 | Ella | [instantly, flat, ella pushed forward] Ella es mayor que yo. | -
+m_xii5_two0 | Dos | [across the bay, offended, dos very long] ¡Dos años! | -
+m_xii5_through1 | ya no tanto | [weaving through, loud, glasses rattling] ¡Permiso! ¡Va caliente! [already past them, tanto fades away] ¡Bueno, ya no tanto! | -
+m_xii5_cafe1 | café | [stops short, all breath] Ah… [hushed wonder, café barely voiced] Es un café. | -
+m_xii5_names0 | nuestros | [plain, no velvet at all] Nombres en la pared. [pairs them up, slower, nuestros warms] Uno de ustedes, uno de los nuestros. [nearly laughs, nearly does not] Y cuántas de azúcar. | -
+m_xii5_last-two0 | mañana | [letter by letter, chest empty, low] Los dos últimos, {1962|mil novecientos sesenta y dos}: [somebody else's words, careful, flat] “Estación Doce, no hace falta. [trails off, mañana left without comment] Los vasos los devolvemos mañana”. | -
+m_xii5_lent0 | largo | [bookkeeping, dry and even, no reproach] Les presté doce. [a dry stop, largo drawn out] Qué largo salió ese mañana. | -
+m_xii5_twelve0 | vasos | [just a woman now, vasos very quiet] Doce vasos. ... [sits, faint voice, slow and factual] Tengo cuatrocientos hombres afuera. | -
+m_xii5_said6 | casa | [level, no triumph] Yo lo dije el primer día. [brisker, ends on casa, short] Ahora tráiganlos a casa. | -
+m_xii5_broke0 | oí | [quiet and even, oí slightly longer] Te oí. | -
+m_xii5_sea0 | a tiempo | [whole beach hears it, climbs to tiempo] ¡Ya vuelve! ¡Y a tiempo! [voice cracking with joy] ¡Que alguien lo anote! | -
+m_xii5_all0 | vuelve | [two clear small notes] Doce. Bien. [slower, no reason given, vuelve a little lower] Este vuelve a su sitio, detrás de la puerta. | -
+m_xii5_some0 | roto | [almost gentle, first roto long, second closed] Lo roto, roto está. [moves on, plainer, slightly quicker] Este vuelve a su sitio, detrás de la puerta. | -
+m_xii5_six0 | míos | [first-day fresh, loud, míos rings bright] Seis son míos. | -
+m_xii5_why0 | Vuelve | [halts, vuelve high and short] ¿Vuelve? [gentle, really asks] ¿Para qué, abuela? | -
+m_xii5_because0 | volver | [simple, nearly nothing, very soft] El que deja un vaso [a stop, then volver, left open] tiene que volver. | -
+m_xii5_wash0 | lava | [slow, one by one] Todos tomaron. [pleasant, light tap on lava] ¿Quién lava? | -
+m_xii5_me0 | esponja | [outrage, very high] ¿Yo? ... [long stop, then esponja small and practical] ¿Dónde guarda usted la esponja? | -
+m_xii5_night0 | niños | [soft, already turning away] Buenas noches, [short and warm, then dark] niños. | -
