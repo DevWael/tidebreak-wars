@@ -8,7 +8,7 @@ v_tank_move1 | Füße | [barks, hits Füße hardest] Füße weg da! | -
 v_tank_move2 | Hektik | [settles comfortably low, spits Hektik out lazily] Bloß keine Hektik. | -
 v_tank_move3 | fahr | [high and nagged] Ja doch, [mumbled lower, small push on fahr] ich fahr ja! | -
 v_tank_move4 | Pack | [grunts as if lifting, sets Pack down heavily] Mit Sack und Pack. | -
-v_tank_attack0 | So | [one punch, voice breaks through] So! [tumbles after it, brighter] Ärmel hoch! | So! Auf geht's!
+v_tank_attack0 | Arbeit | [one punch] So! [awake, brighter, lands on Arbeit] An die Arbeit! | So! Auf geht's!
 v_tank_attack1 | kräftig | [swings up, lands hard on kräftig] Klopf da mal kräftig an! | Klingel doch mal, Junge!
 v_tank_attack2 | wach | [starts deep, leaps up on wach] Jetzt bin ich wach! | Morgen zusammen!
 v_tank_attack3 | geht | [chuckles, leans happily on geht] Na also, geht doch! | Brav, meine Gute!

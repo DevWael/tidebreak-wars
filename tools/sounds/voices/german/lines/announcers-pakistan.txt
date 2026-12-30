@@ -26,7 +26,7 @@ a_pakistan_command_lost0 | Sie | [hushed, one long sinking arch] Das Hauptquarti
 a_pakistan_unit_lost0 | dreimal | [even, a step down] Die Einheit antwortet nicht mehr. [quieter, small lift on dreimal] Ich hab dreimal gefragt. | -
 a_pakistan_ship_lost0 | geblinkt | [slides down, soft and low] Ein Schiff ist gesunken. [two gentle steps, fading on geblinkt] Es hat noch zweimal geblinkt. | -
 a_pakistan_air_lost0 | leer | [neutral report, thins out] Das Flugzeug ist weg. [quieter, a small breath before leer] Jetzt ist mein Bildschirm so leer. | -
-a_pakistan_air_raid0 | antwortet | [sudden, clear, not yet full] Flugzeuge, direkt über Ihnen! [hurried, climbing, highest on antwortet] Und keins antwortet mir! | Schauen Sie hoch! Direkt über Ihnen! So viele! | moment=The upper edge of the screen fills with red points. You have greeted all of them politely, and not one says a word.
+a_pakistan_air_raid0 | grüßt | [sudden, clear and high] Flugzeuge, genau über uns! [hurried, offended, highest on grüßt] Und keins grüßt zurück! | Schauen Sie hoch! Genau über uns! So viele! | moment=The upper edge of the screen fills with red points. You have greeted all of them politely, and not one says a word.
 a_pakistan_submarine0 | rascheln | [low, nearly flat] Unter uns fährt ein U-Boot. [tighter, between closed teeth, crisp rascheln] Bitte jetzt nicht rascheln. | -
 a_pakistan_bridge_down0 | anderen | [clean fall to the end] Die Brücke ist hin. [busy, hopeful, turns up on anderen] Moment, ich suche Ihnen einen anderen Weg. | -
 a_pakistan_capturing0 | Raus | [indignant, climbing] Die besetzen unser Gebäude! [higher, as if in a queue] Entschuldigung! [all manners gone, hard on Raus] Raus da! | -

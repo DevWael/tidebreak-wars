@@ -6,7 +6,7 @@ m_xii1_sells0 | Der hier | [bright, out of nowhere] Tee? [reasonable, level] Das
 m_xii1_posts0 | gewohnt | [starts to boast, slows down] Vierzig Jahre mach ich mein Boot an den Pfosten da fest. [very small for such a chest, gewohnt hushed] Da hat mal wer gewohnt. | -
 m_xii1_gone6 | Lauft | [racing, all one breath] Zwanzig Minuten, dann ist es wieder da. [starter's roar, wide open] Lauft! [yells after them, voice tipping] Nein, mit den Stühlen! | -
 m_xii1_polite0 | besetzt | [silky, besetzt laid down softly] Verzeihung, hier ist besetzt. [lighter, as if ordering dessert] Und die Säule daneben bitte auch. | -
-m_xii1_three-own3 | dich | [bright and small, too polite] Drei Stühle! [quick repair, honey poured over dich] Dabei hatte ich sie extra für dich freigehalten. | -
+m_xii1_three-own3 | dich | [bright and small, too polite] Drei Stühle! [quick repair, honey over dich] Na, die hatte ich ja auch extra für dich freigehalten. | -
 m_xii1_that-door0 | immer | [puzzled lift] Die Tür? [immer plain and long, the rest level] Die war schon immer da. [lower, a bit hurt] Hat ja keiner gefragt. | -
 m_xii1_sesame1 | öffne | [trembling with elegance, held high] Station Zwölf, Commander! Es fehlt nur noch das Zauberwort. [clears her throat delicately] Ähem ... [wide open, queen of the school play, öffne enormous] Sesam, öffne dich! | -
 m_xii1_yes0 | Zucker | [turns up at once, obliging, lifted] Ja, bitte? [quick, businesslike, tap on Zucker] Wie viel Zucker? | -

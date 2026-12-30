@@ -1,6 +1,6 @@
 v_north-korea_select0 | Anwesend | [two hard beats, cut off clean] Anwesend! Ich höre! | -
 v_north-korea_select1 | geblinzelt | [lips hardly open, rigid pride on geblinzelt] Nicht geblinzelt. | -
-v_north-korea_select2 | geheim | [close hiss, sharp on geheim] Streng geheim. Bitte. | -
+v_north-korea_select2 | Leise | [close hiss, exact] Sprechen Sie. [closer, even smaller on Leise] Leise. | -
 v_north-korea_select3 | nein | [small, human, hopeful] Darf ich fragen... [slapped shut, nein short and loud] nein! [back in the drill, too loud] Schon gut! | -
 v_north-korea_move0 | Korrekt | [stiff, inspecting, clipped, one height] Links. Rechts. [approval stamped hard, clean end] Korrekt. | - | speed=quick
 v_north-korea_move1 | rechten | [square and loud, rechten whip-sharp] Im rechten Winkel! | -

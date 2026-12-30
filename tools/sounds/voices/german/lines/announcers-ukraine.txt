@@ -1,5 +1,5 @@
-a_ukraine_welcome0 | selbst | [pops up, bright] Hallo, Chef! [bounces along, proud on selbst] Das hier hab ich selbst gelötet! [wide open, flies up] Fassen Sie mal an! | -
-a_ukraine_winning0 | los | [bright, already running] Wir gewinnen! [chases them, grinning] Dass sich keiner hinsetzt! [three hops, highest on the last los] Los, los, los! | -
+a_ukraine_welcome0 | selbst | [pops up, bright] Hallo, Chef! [bounces along, proud on selbst] Das hier hab ich selbst gelötet! [wide open, flies up] Fühlen Sie mal! | -
+a_ukraine_winning0 | los | [bright, already running] Wir gewinnen! [chases them, grinning] Dass sich bloß keiner hinsetzt! [three hops, highest on the last los] Los, los, los! | -
 a_ukraine_losing0 | zu | [disbelief, jumps up] Die gewinnen! [incredulous, highest on zu] Und wir gucken zu? [held up there, short bounce] Leute! Los jetzt! | -
 a_ukraine_flood_soon0 | rauf | [two quick calls, second one higher] Flut! Flut! [the peak, leaps up on rauf] Alles rauf auf den Berg! [held up there, bright and hard] Zehn Sekunden! | -
 a_ukraine_ebb_soon0 | Tiefe | [rolls down the stairs, fast] Ebbe! Das Wasser haut ab! [low bounce, hard on Tiefe] Raus ins Tiefe! [last step, drops off] Zehn Sekunden! | -
@@ -47,6 +47,6 @@ a_ukraine_strike_stopped0 | ganz | [bursts, air rushing out] Haben wir abgefange
 a_ukraine_power_ready0 | Knopf | [storms in, proud and loud] Unsere Superwaffe läuft! [brakes hard, tiptoes softly onto Knopf] Vorsicht mit dem Knopf... | Unsere Maschine läuft! Vorsicht mit dem Knopf...
 a_ukraine_choose_target0 | Karte | [tilts up, waiting] Wohin soll's gehen? [two light taps, the second on Karte] Einfach auf die Karte tippen! | -
 a_ukraine_launched0 | Oha | [bursts with joy, high] Fliegt! [chases it upward, faster] Unsere Superwaffe fliegt! [all air gone, small on Oha] ...Oha. | Fliegt! Das Ding fliegt wirklich! ...Oha.
-a_ukraine_our_strike_stopped0 | Blume | [furious, short, stamped down] Abgefangen! Unsere Waffe! [wails, high on Blume] Mit meiner Blume drauf! | Abgefangen! Unsere Maschine! Mit meiner Blume drauf!
+a_ukraine_our_strike_stopped0 | dran | [furious, stamped hard and short] Abgefangen! [wails, high on dran] Und ich hab da drei Nächte dran gelötet! | - | moment=Your great machine was caught in the air. You see three nights of work fall into the sea and cannot believe it.
 a_ukraine_victory0 | Lauter | [bursts open, very bright] Gewonnen! Gewonnen! [jumping, breath bumping] Musik an! [higher, laughing on Lauter] Lauter! Noch lauter! [voice gives out on top] Bis die Boxen platzen! | -
 a_ukraine_defeat0 | Zusammen | [all bounce gone, low] Verloren. [nods to herself, breath shaking] Okay. Okay... [picks up, first small spring] Hier, nehmen Sie den Schraubenzieher. [steady, lifting bit by bit] Das kriegen wir hin. [quiet, right beside him, on Zusammen] Zusammen. | -

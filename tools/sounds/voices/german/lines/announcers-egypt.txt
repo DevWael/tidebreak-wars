@@ -41,7 +41,7 @@ a_egypt_job_cancelled0 | nie | [short and settled] Gut, lassen wir's. [conspirin
 a_egypt_sold0 | Süßes | [merry, short, closed] Gebäude verkauft! [teasing, Süßes sung on two notes] Aber nicht alles für Süßes ausgeben! | -
 a_egypt_repair_start0 | aus | [scolds lovingly, widest on aus] Wie siehst du denn aus! [sleeves up, sighing, low] Na komm, wir reparieren dich. | -
 a_egypt_enemy_power0 | Superwaffe | [voice drops, stunned] Die haben eine Superwaffe! [louder, now she believes it, on Superwaffe] Eine Superwaffe! [fierce, low, gathers them close] Kinder, weg damit! | Die haben ein Ungeheuer! Ein Ungeheuer! Kinder, weg damit!
-a_egypt_enemy_ready0 | keiner | [tight and high, hard] Deren Superwaffe ist fertig! [lower, all in one breath, firm on keiner] Heute schläft mir keiner! | Drüben ist die Maschine fertig! Heute schläft mir keiner!
+a_egypt_enemy_ready0 | keiner | [tight, high] Drüben ist die Superwaffe fertig! [lower, one breath, firm on keiner] Heute schläft mir keiner! | Drüben ist die Maschine fertig! Heute schläft mir keiner! | loud=loud
 a_egypt_strike0 | Kreis | [high, sharp, not yet full] Kinder! Raus! [the peak, everything on Kreis] Raus aus dem roten Kreis! | -
 a_egypt_strike_stopped0 | Herz | [disbelief, swings up] Wir haben's gestoppt! [collapses, long and airy on Herz] Ach, mein Herz. [long breath out, soft and low] Setzt euch, setzt euch. | -
 a_egypt_power_ready0 | lieber | [bare voice, no melody] Unsere Waffe ist fertig. [heavy, lingers on lieber, sinks away] Mir wär lieber, wir bräuchten keine. | Unsere Maschine ist fertig. Mir wär lieber, wir bräuchten keine.
@@ -49,4 +49,4 @@ a_egypt_choose_target0 | hin | [gentle, high to low] Wohin denn? [light, quick, 
 a_egypt_launched0 | hin | [follows it, voice left behind] Da fliegt sie, unsere Superwaffe. [covers their eyes, soft weight on hin] Guckt nicht hin, Kinder. | Da fliegt es. Guckt nicht hin, Kinder.
 a_egypt_our_strike_stopped0 | umsonst | [indignant leap, sinks at once] Die haben unsere Waffe gestoppt! [tired, drags out umsonst] Die ganze Arbeit umsonst! | Die haben unsere gestoppt! Die ganze Arbeit umsonst!
 a_egypt_victory0 | kluges | [head back, long and ringing] Gewonnen! [dances, the second kluges longer] Sie kluges, kluges Schätzchen! [arms open, laughing and crying] Kommen Sie her! [suddenly practical, tumbling down] Haben Sie schon gegessen? | - | to=player | moment=You run out with the ladle still in your hand and take his face between your palms. Then you notice how thin he is.
-a_egypt_defeat0 | da | [voice breaks once, stays] Verloren, Schätzchen. [warm, comes to rest on da] Aber Sie sind wieder da. [presses his shoulder down] Setzen Sie sich. [as every evening, only softer] Haben Sie schon gegessen? | -
+a_egypt_defeat0 | da | [voice breaks once] Verloren. [opens the door wide, warm] Na, kommen Sie rein. [sinks and rests low on da] Hauptsache, Sie sind wieder da. [as every evening, only softer] Haben Sie schon gegessen? | -
