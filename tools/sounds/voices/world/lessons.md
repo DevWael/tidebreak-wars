@@ -22,3 +22,6 @@
 20. **Hold the first cry back.** An alarm or a victory whose first word is "highest of all" has no summit left.
 21. **The best lines are an ordinary everyday sentence of that country in the wrong place** ("It has just been mopped here", "We are on a school hike!"). The weak ones start from the picture of the English line.
 22. **Cover the moment.** When the ear then asks who, whose or where, the joke stands in the note and not in the words.
+23. **A kind offer in the form of a bare order sounds cross** ("Let go of my sleeve"). Each language has a soft form ("you can let go now").
+24. **Particles and other tiny words** are the largest source of the smell of translation, also in the third round. Look for them once by themselves, line by line.
+25. **Strangers and "out!"** never stand together: in every country somebody has shouted that.
