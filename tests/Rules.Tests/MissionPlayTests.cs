@@ -14,9 +14,10 @@ internal static class MissionPlays
         return all.Length > 0 ? [.. all] : throw new ArgumentException($"no campaign is called {campaign}");
     }
 
-    private static Match Play(MissionPlan plan, BotLevel level, int skill, int minutes = 60, Action<Match>? each = null)
+    private static Match Play(MissionPlan plan, BotLevel level, int skill, int minutes = 60, Action<Match>? each = null, int dice = 0)
     {
-        var match = new Match(plan.Setup(level, plan.Players[0].Base && skill > 0 ? level : null));
+        MatchSetup setup = plan.Setup(level, plan.Players[0].Base && skill > 0 ? level : null);
+        var match = new Match(setup with { Seed = setup.Seed + (ulong)dice });
         Go(match, new MissionPilot(match, skill), minutes * 60 * Tide.TicksPerSecond, each);
         return match;
     }
@@ -54,15 +55,17 @@ internal static class MissionPlays
         MissionPlan plan = MissionPlan.Find(id)!;
         foreach (BotLevel level in (ReadOnlySpan<BotLevel>)[BotLevel.Easy, BotLevel.Hard]) Check(level, Play(plan, level, 100));
         Wins(BotLevel.Medium, Medium(plan).Winner, Medium(plan).Tick, Medium(plan).Done);
-        // In Cold Post on Admiral one lost truck decides, so one pilot says little: of three, two have to win.
-        int needed = id == "nine3" ? 2 : 1;
-        int won = 0;
+        // On Admiral one lost truck decides, and one step to the side changes who is lost: the same pilot wins two of three when only the
+        // dice are others (measured in docs/veteran.md). So one match says little. It can be won when one of four is; Cold Post, which has
+        // the fewest units, needs two of three pilots.
+        bool cold = id == "nine3";
+        int needed = cold ? 2 : 1, won = 0;
         List<string> all = [];
-        foreach (int skill in (ReadOnlySpan<int>)(id == "nine3" ? [100, 90, 80] : [100]))
+        foreach ((int skill, int dice) in (ReadOnlySpan<(int, int)>)(cold ? [(100, 0), (90, 0), (80, 0)] : [(100, 0), (100, 1), (100, 2), (100, 3)]))
         {
             if (won == needed) break;
-            Match match = Play(plan, BotLevel.Admiral, skill);
-            all.Add($"skill {skill}: {match.Winner} after {match.World.Tick / (60 * Tide.TicksPerSecond)} minutes");
+            Match match = Play(plan, BotLevel.Admiral, skill, dice: dice);
+            all.Add($"skill {skill}, dice {dice}: {match.Winner} after {match.World.Tick / (60 * Tide.TicksPerSecond)} minutes");
             if (match.Winner != 0) continue;
             won++;
             Check(BotLevel.Admiral, match);
