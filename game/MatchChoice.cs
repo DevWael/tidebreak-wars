@@ -42,7 +42,7 @@ public static partial class MatchChoice
     public static bool HasPlaces => Bases && !Isle && Plan is { Practice: false, Starts.Length: > 2 };
 
     /// <summary>How fast the sea comes and goes. The rules know the normal tide first, but players found that too fast.</summary>
-    public const SeaSpeed UsualSea = SeaSpeed.Slow;
+    public const SeaSpeed UsualSea = UsualMatch.Sea;
     public static SeaSpeed Sea { get => Isle ? SeaSpeed.Normal : _sea; private set => _sea = value; } // the island lives by a tide of its own
     private static SeaSpeed _sea = UsualSea;
     /// <summary>What he has chosen for the matches in which it can be chosen.</summary>
@@ -94,9 +94,9 @@ public static partial class MatchChoice
     }
     public static void SetWeapons(MassWeapons weapons) { Weapons = weapons; Save(); }
     /// <summary>All rules as they are for a new player.</summary>
-    public static void SetUsualRules() { (Sea, Weather, Day, MapKnown, UnlimitedMoney, Weapons, Boons, Giants, Wild, Places) = (UsualSea, WeatherChoice.Sometimes, DayChoice.Day, false, false, MassWeapons.All, true, true, true, true); Save(); }
+    public static void SetUsualRules() { (Sea, Weather, Day, MapKnown, UnlimitedMoney, Weapons, Boons, Giants, Wild, Places) = (UsualSea, UsualMatch.Weather, UsualMatch.Hour, UsualMatch.MapKnown, UsualMatch.UnlimitedMoney, UsualMatch.Weapons, UsualMatch.Boons, UsualMatch.Giants, UsualMatch.Wild, UsualMatch.Places); Save(); }
     /// <summary>Whether nobody has changed a rule or chosen a start place. The countries, the coast and the level are no rules, and how fast the sea moves is a matter of taste.</summary>
-    public static bool IsUsual => Sea <= SeaSpeed.VerySlow && (Weather, Day, MapKnown, UnlimitedMoney, Weapons, Boons, Giants, Wild, Places, Harbour, _start) == (WeatherChoice.Sometimes, DayChoice.Day, false, false, MassWeapons.All, true, true, true, true, false, null) && Seats.All(s => s.Level == null || s.Start == null);
+    public static bool IsUsual => Sea <= SeaSpeed.VerySlow && (Weather, Day, MapKnown, UnlimitedMoney, Weapons, Boons, Giants, Wild, Places, Harbour, _start) == (UsualMatch.Weather, UsualMatch.Hour, UsualMatch.MapKnown, UsualMatch.UnlimitedMoney, UsualMatch.Weapons, UsualMatch.Boons, UsualMatch.Giants, UsualMatch.Wild, UsualMatch.Places, false, null) && Seats.All(s => s.Level == null || s.Start == null);
     public static void SetBoons(bool on) { Boons = on; Save(); }
     public static void SetGiants(bool on) { Giants = on; Save(); }
     public static void SetWild(bool on) { Wild = on; Save(); }
@@ -129,7 +129,7 @@ public static partial class MatchChoice
         if (Survival) return Waves(seed);
         if (Isle) return Island(seed);
         MatchSetup match = Many ? Together(seed) : (Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level)).With(Country, Enemy == Any ? Someone(seed) : Enemy);
-        MatchSetup wished = Wished(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Hour = Day, Landmarks = Places && HasPlaces, Boons = Boons && Bases, Giants = Giants && Bases, Wild = Wild && HasWild, Harbour = Harbour });
+        MatchSetup wished = Wished(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Hour = Day, Landmarks = Places && HasPlaces, Boons = Boons && Bases, Giants = Giants && Bases, Wild = Wild && HasWild, Harbour = Harbour, SeaFrom = SeaBegins });
         return Near(together ? wished : Newcomer.Ease(wished));
     }
 

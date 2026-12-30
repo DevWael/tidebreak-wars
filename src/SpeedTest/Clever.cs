@@ -14,7 +14,7 @@ internal static class Clever
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, string[]> _killers = [];
 
-    public static int Run(string map, SeaSpeed sea, string[] args)
+    public static int Run(string map, string[] args)
     {
         string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
         int matches = int.Parse(Said("matches") ?? "10"), from = int.Parse(Said("from") ?? "1"), threads = int.Parse(Said("threads") ?? "4"), minutes = int.Parse(Said("minutes") ?? "60");
@@ -31,7 +31,7 @@ internal static class Clever
             Parallel.For(0, matches, parallel, n =>
             {
                 if (Said("with") is { } has) Builder.ThinksOf = (_, _) => (Thought)int.Parse(has, CultureInfo.InvariantCulture);
-                var match = new Match(MatchSetup.Teams((ulong)(from + n), map, teams, level) with { Sea = sea, UnlimitedMoney = args.Contains("rich"), Boons = true, Giants = true });
+                var match = new Match(Usual.Of(MatchSetup.Teams((ulong)(from + n), map, teams, level)));
                 World world = match.World;
                 var tell = tells[n] = new System.Text.StringBuilder($"{map} {from + n}\n");
                 long Army(int p) => Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == p && world.TypeOf(i) is { IsBuilding: false, Damage: > 0 }).Sum(i => (long)world.TypeOf(i).Cost);
@@ -59,7 +59,7 @@ internal static class Clever
             int some = 0;
             Parallel.For(0, matches, parallel, n =>
             {
-                var match = new Match(MatchSetup.Teams((ulong)(from + n), map, teams, level) with { Sea = sea, UnlimitedMoney = args.Contains("rich") });
+                var match = new Match(Usual.Of(MatchSetup.Teams((ulong)(from + n), map, teams, level)));
                 int first = -1;
                 while (match.Winner < 0 && match.World.Tick < minutes * 60 * Second) { match.Step(); if (first < 0 && match.World.Walls.Count > 0) first = match.World.Tick; }
                 int lines = match.World.Walls.GroupBy(w => w.Line).Count();
@@ -74,7 +74,7 @@ internal static class Clever
         MatchSetup Setup(int n, bool swapped)
         {
             Country[] nato = [.. Country.All.Where(c => c.Union == Country.All[0].Union)], soviet = [.. Country.All.Where(c => c.Union != Country.All[0].Union)];
-            MatchSetup setup = MatchSetup.Teams((ulong)n, map, teams, level) with { Sea = sea, UnlimitedMoney = args.Contains("rich"), Boons = args.Contains("powers"), Giants = args.Contains("giants") };
+            MatchSetup setup = Usual.Of(MatchSetup.Teams((ulong)n, map, teams, level)); // "old" for the matches of before December 30, 2026
             if (Said("countries") is { } two) return setup.With(two.Split(',')); // the same match as in tools/look.sh with --teams and --countries, which has the seed 3
             // Each seed is another pair of countries, and both of them get every seat.
             return setup with { Players = [.. setup.Players.Select((p, i) => p with { Computer = p.Side == (swapped ? 1 : 0) ? level : other, Country = ((i + n) % 2 == 0 ? nato[(n / 2 + i) % nato.Length] : soviet[(n / 2 + n / 10 + i) % soviet.Length]).Id })] };

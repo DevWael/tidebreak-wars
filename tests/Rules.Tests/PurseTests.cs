@@ -1,4 +1,5 @@
 using TidebreakWars.Rules;
+using TidebreakWars.Saves;
 using Xunit;
 
 namespace TidebreakWars.Rules.Tests;
@@ -37,12 +38,12 @@ public class PurseTests
     }
 
     [Fact]
-    public void What_is_nearest_to_ready_comes_first_and_then_the_next()
+    public void The_base_comes_first_and_then_what_costs_least()
     {
         List<(int Type, int At)> ready = Order([Tank, Rifles, Plant], 15, 200);
-        Assert.Equal([Rifles, Plant, Tank], ready.Select(r => r.Type));
-        Assert.InRange(ready[0].At, Types[Rifles].Cost / 15 - 3, Types[Rifles].Cost / 15 + 6);
-        Assert.InRange(ready[1].At, (Types[Rifles].Cost + Types[Plant].Cost) / 15 - 3, (Types[Rifles].Cost + Types[Plant].Cost) / 15 + 10);
+        Assert.Equal([Plant, Rifles, Tank], ready.Select(r => r.Type));
+        Assert.InRange(ready[0].At, Types[Plant].Cost / 15 - 3, Types[Plant].Cost / 15 + 8);
+        Assert.InRange(ready[1].At, (Types[Rifles].Cost + Types[Plant].Cost) / 15 - 3, (Types[Rifles].Cost + Types[Plant].Cost) / 15 + 12);
     }
 
     [Fact]
@@ -50,7 +51,7 @@ public class PurseTests
     {
         List<(int Type, int At)> ready = Order([.. Enumerable.Repeat(Rifles, 12), Tank], 15, 150);
         int tank = ready.FindIndex(r => r.Type == Tank);
-        Assert.InRange(tank, 1, 2);
+        Assert.InRange(tank, 1, 6); // about when the squads have had as much as it costs
     }
 
     [Fact]
@@ -72,5 +73,34 @@ public class PurseTests
             List<(int Type, int At)> ready = other.Order([Tank, Rifles, Plant], 500, 60);
             Assert.All(ready.Zip([Rifles, Plant, Tank]), pair => Assert.True(pair.First.At <= Types[pair.First.Type].BuildTicks / Tide.TicksPerSecond + 2, $"{Types[pair.First.Type].Id} after {pair.First.At} s"));
         }
+    }
+
+    [Fact]
+    public void Computers_go_on_as_before()
+    {
+        var match = new Match(MatchSetup.Bases(1, red: BotLevel.Hard));
+        for (int p = 0; p < match.Players.Length; p++)
+            Assert.Equal(match.Setup.Players[p].Computer == null, match.Players[p].Purse == Purse.Turns && (match.World.Wits[p] & Wit.Closes) != 0);
+        Assert.Contains(match.Setup.Players, p => p.Computer == null);
+        Assert.Contains(match.Setup.Players, p => p.Computer != null);
+    }
+
+    /// <summary>The set-up says who has these rules, not the screen: the army of a person who is lost keeps them under its computer, on every machine and in a save.</summary>
+    [Fact]
+    public void A_computer_that_stands_in_changes_no_rule()
+    {
+        MatchState one = MatchState.Begin(new Match(MatchSetup.Bases(3))), other = MatchState.Begin(new Match(MatchSetup.Bases(3)));
+        void Go(int ticks) { for (int t = 0; t < ticks; t++) foreach (MatchState state in (MatchState[])[one, other]) state.Match.Step(); }
+        Go(200);
+        foreach (MatchState state in (MatchState[])[one, other]) { state.Match.StandIn(1, BotLevel.Hard); state.Match.Players[1].Money = 0; }
+        Go(1200);
+        other = MatchState.Load(other.Save());
+        Go(2400);
+        Assert.Equal(one.Match.Fingerprint(), other.Match.Fingerprint());
+        Assert.True(other.Match.IsLed(1));
+        Assert.Equal(Purse.Turns, other.Match.Players[1].Purse);
+        Assert.Equal(Wit.All, other.Match.World.Wits[1]);
+        other.Match.StandAside(1);
+        Assert.Equal(Purse.Turns, other.Match.Players[1].Purse);
     }
 }

@@ -11,6 +11,7 @@ What was wanted stands in [next/clever.md](next/clever.md). First we looked at w
 | A group that is losing goes home together | 0.23 | the same |
 | A few show themselves elsewhere before its army comes | 0.23 | the same |
 | On a large coast the armies of Hard gather before they attack a single enemy | 0.24 | matches end, and not by a rush |
+| It sees that it has won, and then it does not wait any more ([middle-game.md](middle-game.md)) | 0.27 | a decided match ends sooner |
 
 Each one can be left out by itself (`Thought` in `src/Rules/Builder.Thoughts.cs`), and that is how it was measured: the same matches with and without.
 
