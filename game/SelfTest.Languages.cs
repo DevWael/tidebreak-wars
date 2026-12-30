@@ -669,8 +669,8 @@ public partial class SelfTest
                 foreach (Label name in Find<Label>(Find<Button>(main).First(b => b.Name == $"Sharp{battle.Number}")).Where(l => l.Text == T(battle.Title))) Small(name.Text, Kit.Text, name.Size.X, Look.Strong, where);
                 foreach (MissionStar star in battle.Stars!)
                 {
-                    float room = GoalPanel.RoomOfStar(star.Count == MissionCount.Seconds ? "0:00" : star.Count == MissionCount.Wounds ? $"10 / {star.Wants}%" : star.Wants == 0 ? "0" : Texts.Of(star.Wants, star.Wants)), needs = Look.Wide(T(star.Text), Look.Least, Look.Strong);
-                    if (needs > room) wrong.Add($"beside the star in the battle: '{T(star.Text)}' needs {needs:F0} and has {room:F0}");
+                    float room = GoalPanel.RoomOfStar(star.Count == MissionCount.Seconds ? "0:00" : star.Count == MissionCount.Wounds ? $"10 / {star.Wants}%" : star.Wants == 0 ? "0" : Texts.Of(star.Wants, star.Wants)), needs = GoalPanel.LinesOfStar(T(star.Text), room).Max(l => Look.Wide(l, Look.Least, Look.Strong));
+                    if (needs > room) wrong.Add($"beside the star in the battle, in two lines: '{T(star.Text)}' needs {needs:F0} and has {room:F0}");
                 }
                 foreach (MissionGoal goal in battle.Goals) if (Look.Wide(T(goal.Text), 16, Look.Title) > beside) wrong.Add($"the goal '{T(goal.Text)}' needs {Look.Wide(T(goal.Text), 16, Look.Title):F0} and has {beside:F0}");
                 foreach (MissionScreen.Speaks line in Find<MissionScreen.Speaks>(main).Where(l => l.IsVisibleInTree() && l.Above)) Small(T(battle.Briefing[0].Text), Kit.Title, line.Size.X - 77, Look.Strong, where);
