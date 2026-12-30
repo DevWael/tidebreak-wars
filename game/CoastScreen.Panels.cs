@@ -133,7 +133,7 @@ public sealed partial class CoastScreen
 
         // Who stands there, and what he thinks of you.
         HBoxContainer leads = Menu.Row(body, 16);
-        leads.AddChild(new CommanderFace(flag) { Look = MoodOf(fight.Enemy), CustomMinimumSize = Menu.Tight ? new Vector2(86, 98) : new Vector2(104, 118) });
+        leads.AddChild(new CommanderFace(flag) { Look = MoodOf(fight.Enemy), CustomMinimumSize = Menu.Tight ? new Vector2(86, 98) : new Vector2(104, 118), Name = "Face" });
         VBoxContainer about = Menu.Column(leads, 2, true);
         about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(about, T(Commander.Of(enemy.Country)!.Name), 27, ink);
@@ -202,6 +202,8 @@ public sealed partial class CoastScreen
         if (Fits()) return;
         body.AddThemeConstantOverride("separation", 5); // no text
         if (!Fits() && body.FindChild("Land", true, false) is Control land) land.Hide(); // no text
+        if (!Fits()) foreach (Node one in body.GetChildren()) if (one is HSeparator or ColorRect) ((Control)one).Hide(); // the thin lines
+        if (!Fits() && body.FindChild("Face", true, false) is Control face) face.CustomMinimumSize = new Vector2(60, 68); // no text
     }
 
     private static void Gives(Container into, Aid aid)

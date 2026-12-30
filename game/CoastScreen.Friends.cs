@@ -458,7 +458,11 @@ internal sealed partial class FriendPlate(Chair chair, bool me, bool host) : Con
         if (me) DrawRect(box.Grow(-1), Menu.Sea, false, 2);
         if (Nation.Find(chair.Country) is { } nation) Look.Unmirrored(this, nation.Flag, new Rect2(18, Size.Y / 2 - 19, 57, 38), Colors.White);
         float room = Size.X - 88 - (me ? 42 : 12);
-        Look.Plain(this, new Vector2(88, host ? Size.Y / 2 + 1 : Size.Y / 2 + 8), chair.Name, Menu.Letters(chair.Name, 23, room, Look.Strong), Menu.Ink, font: Look.Strong);
+        // A long name gets smaller, and at last loses its end: it stays on its plate.
+        string name = chair.Name;
+        int size = Menu.Letters(name, 23, room, Look.Strong, true);
+        while (name.Length > 2 && Look.Wide(name, size, Look.Strong) > room) name = name.TrimEnd('…')[..^1].TrimEnd() + "…";
+        Look.Plain(this, new Vector2(88, host ? Size.Y / 2 + 1 : Size.Y / 2 + 8), name, size, Menu.Ink, font: Look.Strong);
         if (host) Look.Plain(this, new Vector2(88, Size.Y / 2 + 22), T("Host"), 17, Menu.Gold, font: Look.Strong);
         if (me) { DrawCircle(new Vector2(Size.X - 22, Size.Y / 2), 12, new Color("05090c"), true, -1, true); DrawCircle(new Vector2(Size.X - 22, Size.Y / 2), 10, colour, true, -1, true); }
         Look.Straight(this);
