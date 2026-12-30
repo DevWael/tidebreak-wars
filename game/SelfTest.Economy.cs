@@ -99,5 +99,19 @@ public partial class SelfTest
         await Until(() => Mine(carrier).Length == 1, 600);
         await Frames(4);
         Check("and then it is a vehicle again, and still selected", Mine(carrier).Length == 1 && Mine(command).Length == 1 && battle.Selected.SetEquals(Mine(carrier)), $"{Mine(carrier).Length} {battle.Selected.Count}");
+
+        // Without a headquarters the base is where its other buildings are, and not at an extractor far out.
+        int last = Mine(command)[0], well = Enumerable.Range(0, world.Map.Vents.Length).First(v => !world.Map.IsBlocked(world.Map.Vents[v].Cell));
+        battle.Paused = true;
+        await Frames(3);
+        world.Add(match.Own(Battle.Player, Role.Extractor), 0, world.Map.Vents[well].Cell);
+        int hall = world.Add(match.Own(Battle.Player, Role.Factory), 0, there);
+        battle.Paused = false;
+        await Until(() => battle.Now.Count > hall && battle.Now.Alive[hall], 60);
+        bool first = battle.HomePlace == battle.Now.Place[last];
+        battle.SelectOnly(last);
+        await Tap(Key.F);
+        for (int n = 0; n < 20 && Mine(command).Length > 0; n++) { battle.SkipTo(world.Tick + 20); await Frames(3); }
+        Check("H goes to the headquarters, and without one to the factory and not to an extractor", first && Mine(command).Length == 0 && battle.HomePlace == battle.Now.Place[hall], $"{first} {Mine(command).Length} {battle.HomePlace} {battle.Now.Place[hall]}");
     }
 }
