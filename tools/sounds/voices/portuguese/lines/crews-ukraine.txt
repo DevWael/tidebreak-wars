@@ -1,0 +1,12 @@
+v_ukraine_select0 | cheguei | [skids in, words tumbling, cheguei highest] Nem me chamou e já cheguei! | -
+v_ukraine_select1 | inteiro | [surprised squeak of pride on inteiro] Ainda tá inteiro! | -
+v_ukraine_select2 | alto | [loud bawl over the noise] O quê? [again, higher, wide on alto] Fala mais alto! | -
+v_ukraine_select3 | normal | [casual, level, a shade too smooth] Se chacoalhar, [hurries the comfort, ends too high] é normal! | -
+v_ukraine_move0 | sozinho | [startled, racing, voice jumps on sozinho] Tá andando sozinho! | -
+v_ukraine_move1 | decolou | [lifts off, whoops on decolou] Segura aí, decolou! | -
+v_ukraine_move2 | porta | [cheerful against the wind, porta jumps up] Perdemos a porta! [shrugged off, quick and bright] Segue! | -
+v_ukraine_attack0 | grandão | [cheeky call, steeply up on grandão] Ei, grandão! [flung out, short and bright] Pega! | Ei, grandão! Oi!
+v_ukraine_attack1 | vira | [discovers it, high and gleeful] Sem freio! [shouted downhill, laughter cracks on vira] Se vira aí! | Sem freio! Olha a frente!
+v_ukraine_attack2 | arame | [proud, a hard tap on arame] Amarrado com arame, [head voice, streaming away] e olha como anda! | Remendado com arame, e olha como anda!
+v_ukraine_retreat0 | Puf | [pops like a bubble, vanishes] Puf! Sumi! | Opa! Já fui!
+v_ukraine_retreat1 | hora | [innocent, shouted back over the engine] Eu? [racing, bright bump on hora] Saí faz uma hora! | Eu? Nem passei por aqui!

@@ -1,0 +1,21 @@
+v_engineer_select0 | mexeu | [far too quiet, scolding climb to mexeu] Quem mexeu aqui? | -
+v_engineer_select1 | novo | [sighs, drops hard onto novo] Quebrou de novo, foi? | -
+v_engineer_select2 | licença | [clipped, shoved out first] Dá licença. [already muffled and lower] Deixa eu ver. | -
+v_engineer_select3 | queimou | [knowing sigh, sinks softly onto queimou] Eita, queimou. | -
+v_engineer_select4 | tomada | [patient, level, two hard taps up on tomada] Você ligou na tomada? | -
+v_engineer_move0 | você | [tossed lightly, sharp point on você] Toma, carrega você. | -
+v_engineer_move1 | pesada | [groans up, kicks pesada away] Ô bolsa pesada! | -
+v_engineer_move2 | mexe | [sharp alarm, stops them cold] Não mexe! [running, rattling breath] Tô chegando! | -
+v_engineer_move3 | martelo | [sudden sharp call, martelo hit hardest] Olha o martelo! | -
+v_engineer_move4 | faltar | [rattles along, almost humming] Tanto parafuso, [gloomy prophecy, sinks on faltar] e vai faltar um. | -
+v_engineer_attack0 | fechadura | [matter-of-fact and brisk, fechadura snapped shut] Vamos trocar a fechadura. | Vamos botar porta nova.
+v_engineer_attack1 | Fora | [narrows her voice, aims] Esse parafuso aí. [flicks it away, short] Fora! | Aquele ali, ó. Tira!
+v_engineer_attack2 | gambiarra | [outraged, voice cracks on gambiarra] Quem fez essa gambiarra? | Quem amarrou isso aqui? | speed=quick
+v_engineer_attack3 | torta | [offended, drags out torta] Essa parede tá torta. [brightens at once, marching off] Eu arrumo. | Essa porta tá torta. Eu arrumo.
+v_engineer_attack4 | grande | [full throat, grande hit hardest] Me dá a chave grande! | Me passa a outra chave!
+v_engineer_ability0 | nada | [frozen lips, slow weight on nada] Ninguém fala nada. | Silêncio, um minutinho.
+v_engineer_ability1 | Calma | [crooned low, Calma very long] Calma, danado... [melts, a tiny soft pat] pronto. | Devagarinho... prontinho.
+v_engineer_ability2 | eu | [brisk bargain, all on one note] Se funcionar, [cheeky lift, lands on eu] fui eu. | Se der certo, fui eu.
+v_engineer_retreat0 | fenda | [frantic, scrambles up to fenda] Cadê minha chave de fenda? | Quem viu meu alicate?
+v_engineer_retreat1 | caixa | [heels dug in, long and hard on caixa] Sem a caixa eu não vou! | A caixa vai comigo! | speed=quick
+v_engineer_retreat2 | furadeira | [noble farewell, long and quivering] Me deixem aqui! [suddenly practical, urgent, lands on furadeira] Levem a furadeira! | Eu fico! Levem a furadeira!

@@ -1,0 +1,21 @@
+v_hover_select0 | oi | [three quick hops, highest on the last oi] Oi, oi, oi! | -
+v_hover_select1 | onde | [squeaks up at the end] Pra onde? [same again, breathless, a step higher] Pra onde? | -
+v_hover_select2 | tédio | [snaps it off, then wails tédio] Fala logo, que tédio! | -
+v_hover_select3 | botão | [tight and low, trembles up to botão] Posso apertar o botão? | -
+v_hover_select4 | ótima | [confesses fast, on one note] Terceiro café. [bright, second ótima cracks into giggles] Tô ótima, tô ótima! | -
+v_hover_move0 | fui | [thrown back, fading as she runs] Já fui! | -
+v_hover_move1 | Tchau | [sings Tchau on two notes] Tchau, [swallows half of it] dorminhocos! | -
+v_hover_move2 | Cheguei | [out of breath, bright and triumphant] Cheguei! [drops down, innocent, end flicks up] Ainda tá falando? | -
+v_hover_move3 | freia | [puzzled, unknown word, climbing upwards] Frear? [speeds up, honestly curious, falls on freia] Como é que freia? | -
+v_hover_move4 | alcançar | [teasing sing-song, leans on alcançar] Duvido você me alcançar! | -
+v_hover_attack0 | Peguei | [one high clap of a word] Peguei! [already turning away, giggled] Tá com você! | Achei você! Corre!
+v_hover_attack1 | eu | [shrill, pushing to the front] Eu primeiro! [hops higher, last eu nearly tips over] Eu, eu, eu! | Deixa eu ir primeiro!
+v_hover_attack2 | aqui | [low and sudden, right beside him] Aqui! [jumps away, second aqui bubbles up] Não, aqui! | Cadê eu? Aqui!
+v_hover_attack3 | voltinha | [swings round, dizzy and long on voltinha] Só mais uma voltinha! | Oi de novo! Oi de novo!
+v_hover_attack4 | maior | [greedy swoop upwards] Oba, [tumbles out, grabs maior loudly] o maior é meu! | Oba, eu quero o maior!
+v_hover_ability0 | vermelho | [breathless, vermelho bursts open, high and wide] O botão vermelho! | O melhor botão!
+v_hover_ability1 | lanche | [voice climbs the hill, whoops on lanche] Segura o lanche! | Segura o chapéu!
+v_hover_ability2 | existe | [mimics the worried passenger, thin] Rápido demais? [bursts free, full voice on existe] Isso não existe! | Depressa demais? Que nada!
+v_hover_retreat0 | errada | [tiny startled hop] Ops! [hurries off, small and polite on errada] Porta errada! | Ops! Hoje não!
+v_hover_retreat1 | ligado | [voice jumps an octave on ligado] Esqueci o fogão ligado! | Esqueci a porta aberta!
+v_hover_retreat2 | café | [tragic, café cracks high] Acabou o café! [brisk again, words falling over each other] Tô voltando! | Cadê o café? Tô voltando!

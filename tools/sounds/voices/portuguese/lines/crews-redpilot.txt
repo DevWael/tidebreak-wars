@@ -1,0 +1,21 @@
+v_redpilot_select0 | Eu | [struck like a small bell] Eu. [tidied away, a clean upward cut] Claro. | -
+v_redpilot_select1 | Excelente | [savoured like a sweet, Excelente stretched high] Excelente escolha. | -
+v_redpilot_select2 | pronta | [races upstairs, slams pronta] Eu já tava pronta! | -
+v_redpilot_select3 | admirar | [regal, admirar stretched, clean finish] Pode admirar. | -
+v_redpilot_select4 | uma | [pitying wave, low and general] Piloto tem muito. [proud, single high note on uma] Eu, só tem uma. | -
+v_redpilot_move0 | alas | [ringing, parts the clouds, high on alas] Abram alas, nuvens! | -
+v_redpilot_move1 | subida | [rises without a ceiling, highest on subida] Olha só essa subida! | -
+v_redpilot_move2 | dona | [climbs, then stamps hard on dona] Esse céu já tem dona! | -
+v_redpilot_move3 | impossível | [one clean stroke, admires impossível, low] Mais reto, impossível. | -
+v_redpilot_move4 | Coitado | [astonished, thin and high] Vento contra mim? [short bright pity, dropping] Coitado do vento! | -
+v_redpilot_attack0 | chegou | [fanfare, curls high around chegou] Olha quem chegou! | Olha, sou eu!
+v_redpilot_attack1 | um | [cracks like a pointer on wood, um highest] Lição número um! | Agora aprendam!
+v_redpilot_attack2 | primeira | [cool edge, savours primeira] Eu acerto de primeira. | Comigo é de primeira.
+v_redpilot_attack3 | mesma | [long loop of the pen] Assinado... [sets the dot, triumphant on mesma] eu mesma! | Assinado... a melhor!
+v_redpilot_attack4 | nome | [from the winner's step, nome highest] Decorem o meu nome! [rattles brightly, helpful, ends high] Vai pro relatório! | Anotem o meu nome! Bem grande!
+v_redpilot_ability0 | enfim | [tight, impatient, clipped] Abram a cortina. [bursts out into the light on enfim] Até que enfim! | Minha entrada. Até que enfim!
+v_redpilot_ability1 | Tudo | [wide vibrato, climbs over Tudo] Tudo o que eu tenho! | Agora é pra valer!
+v_redpilot_ability2 | aquecimento | [cuts the applause, flicks aquecimento high and light] Era só o aquecimento! | Era só o ensaio!
+v_redpilot_retreat0 | Ganhei | [states it fast, clean cut on Ganhei] Ganhei. Tchau. | Acabei. Tchau.
+v_redpilot_retreat1 | vocês | [gracious crumb, drops on vocês] O resto é de vocês. | Podem terminar.
+v_redpilot_retreat2 | Agradece | [corrects a rumour, quick consonants] Estrela não foge. [slow curtsy on Agradece, clean cut] Agradece e sai. | Estrela não corre. Agradece e sai.
