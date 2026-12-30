@@ -74,3 +74,21 @@ Six signs, six things to remember. The same building cannot be robbed again for 
 - **The money comes in full,** also from somebody who has just spent all he had. A theft that gives nothing is no joke.
 - **Giants are never stolen.**
 - **They speak with the voice of the engineers for now.** Their own lines wait in `tools/sounds/voices/later/spies.md`.
+
+## Numbers
+
+Counted with `src/SpeedTest`: `spies 1v1 120 Hard who=half` and `armies 1v1 ... [nospies]`. One side of each match has spies, the other has none, by turns.
+
+| Map | Side with spies won | Thefts a match, one side only | Found out a match |
+| --- | --- | --- | --- |
+| Wadden Sea (small) | 54 of 119 | 0.5 | about 1 |
+| Storm Coast (large) | 15 of 32 (16 more had no winner after 40 minutes) | 2.9 | 6.3 |
+
+- Computers win about as often with spies as without, perhaps a little less: over three counts on the small map it was 168 of 359.
+- With the same matches on the small map no country moved by more than two or three wins of about 20.
+- On Storm Coast the Soviet Union wins most matches without spies too (16 of 24). With spies on one side it was 57 of 69 in two counts. Watch this: it may be chance, and it may be Rusalka, who does best where there is much water.
+- Two people who had never seen the game played with him. The first never finished a theft: that brought the warning, the red line, the running and more health. The second finished three.
+
+## Tests
+
+`tests/Rules.Tests/SpyTests.cs`, and `PARTS=spies tools/selftest.sh 1600x900 --shots=FOLDER --world` for the pictures.
