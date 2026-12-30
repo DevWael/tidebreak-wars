@@ -3466,7 +3466,7 @@
   "Restart mission": "임무 다시 시작",
   "Next mission": "다음 임무",
   "Try again": "다시 도전",
-  "About {0} minutes": "약 {0}분",
+  "About {0} minutes": {"other": "약 {0}분"},
   "All your units are lost.": "모든 유닛을 잃었습니다.",
   "Your base is lost.": "기지를 잃었습니다.",
   "Station Nine": "제9관리소",

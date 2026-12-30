@@ -178,6 +178,8 @@ public static class Keys
     public static string Typed(Act act) => Main(act).ToString();
     /// <summary>The first key that an action has, in few letters: for buttons and strips. <see cref="Look.Fit"/> makes it as small as its place.</summary>
     public static string Short(Act act) => Pad.ShortOf(act) ?? TypedShort(act);
+    /// <summary>Whether its first key is one of the four arrows, whatever they are called.</summary>
+    public static bool IsArrow(Act act) => Main(act) is { Code: Key.Left or Key.Right or Key.Up or Key.Down, Ctrl: false, Alt: false, Shift: false };
     public static string TypedShort(Act act) => Main(act).Short;
     private static Combo Main(Act act) => _set[act][0].Code == Key.None ? _set[act][1] : _set[act][0];
     public static bool AllStandard => _info.Keys.All(IsStandard);

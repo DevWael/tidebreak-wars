@@ -3466,7 +3466,7 @@
   "Restart mission": "ミッションをやり直す",
   "Next mission": "次のミッション",
   "Try again": "再挑戦",
-  "About {0} minutes": "約{0}分",
+  "About {0} minutes": {"other": "約{0}分"},
   "All your units are lost.": "全ユニットを失いました。",
   "Your base is lost.": "基地を失いました。",
   "Station Nine": "第九ステーション",

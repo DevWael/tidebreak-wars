@@ -3703,7 +3703,7 @@
   "Restart mission": "Почати заново",
   "Next mission": "Наступна місія",
   "Try again": "Ще спроба",
-  "About {0} minutes": "близько {0} хвилин",
+  "About {0} minutes": {"one": "близько {0} хвилини", "few": "близько {0} хвилин", "many": "близько {0} хвилин", "other": "близько {0} хвилин"},
   "All your units are lost.": "Ви втратили всі юніти.",
   "Your base is lost.": "Ви втратили базу.",
   "Station Nine": "Дев’ята станція",

@@ -83,7 +83,7 @@ public sealed partial class HomeScreen : Control
             Quick("");
             // What comes, before it is pressed: two strangers did not expect a mission, left it, and one of them then kept away from PLAY.
             MissionPlan begins = MissionPlan.Find(Newcomer.First)!;
-            _foot.Begin(T("PLAY"), () => First?.Invoke(), Menu.Facts(T("Mission"), T(begins.Title), AsIs($"≈ {begins.Minutes}:00")));
+            _foot.Begin(T("PLAY"), () => First?.Invoke(), Menu.Facts(T("Mission"), T(begins.Title), About(begins.Minutes)));
             return;
         }
 
@@ -112,7 +112,7 @@ public sealed partial class HomeScreen : Control
         Records.Book.Retry();
         MissionPlan next = Campaign.Next;
         // The sharp battles are the first page there: their name stands here too.
-        string sharp = Menu.Facts(Campaign.NameOf("sharp"), AsIs($"{Campaign.Stars} / {3 * MissionPlan.Sharp.Length}")); // no text
+        string sharp = Menu.Facts(Campaign.NameOf("sharp"), Of(Campaign.Stars, 3 * MissionPlan.Sharp.Length));
         Way(T("MISSIONS"), Campaign.Won(next) == null ? Menu.Facts(Campaign.NameOf(next.Campaign), T(next.Title), sharp) : sharp, () => Missions?.Invoke());
         // Somebody who did not know its name found it only at the twentieth press, behind PLAY and the rules (docs/interface.md).
         Way(T("Survival"), P(Survival.Goal, $"{Survival.Goal} wave", $"{Survival.Goal} waves"), () => Survive?.Invoke());

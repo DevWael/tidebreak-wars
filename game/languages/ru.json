@@ -3703,7 +3703,7 @@
   "Restart mission": "Начать заново",
   "Next mission": "Следующая миссия",
   "Try again": "Ещё попытка",
-  "About {0} minutes": "около {0} минут",
+  "About {0} minutes": {"one": "около {0} минуты", "few": "около {0} минут", "many": "около {0} минут", "other": "около {0} минут"},
   "All your units are lost.": "Вы потеряли всех юнитов.",
   "Your base is lost.": "Вы потеряли базу.",
   "Station Nine": "Девятая станция",

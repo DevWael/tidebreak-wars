@@ -3545,7 +3545,7 @@
   "Restart mission": "شروع دوباره‌ی مأموریت",
   "Next mission": "مأموریت بعدی",
   "Try again": "تلاش دوباره",
-  "About {0} minutes": "حدود {0} دقیقه",
+  "About {0} minutes": {"one": "حدود {0} دقیقه", "other": "حدود {0} دقیقه"},
   "All your units are lost.": "همه‌ی نیروهایتان از دست رفتند.",
   "Your base is lost.": "پایگاهتان از دست رفت.",
   "Station Nine": "ایستگاه نهم",
