@@ -1,0 +1,102 @@
+# The story of Station Twelve: Golnar Karvandi, a fishing village, two sisters and twelve tea glasses
+m_xii1_briefing0 | longe | [front page news, longe rolls wide] Hoje o mar recua até lá longe. [wounded, a step higher] Eu falei ontem. [broad and warm, to the last row] Falei pra todo mundo. | -
+m_xii1_briefing1 | sol | [strokes the words like velvet] Uma cidade inteira debaixo d'água! [cool and level, no interest] Não tenho pressa nenhuma, Comandante. [lets it slip, tiny sharp smile on sol] Cheguei com o sol. | -
+m_xii1_briefing2 | cadeira | [a judge, slow and round] A lei aqui é simples: [two short halves, cadeira set down first] botou a cadeira, o lugar é seu. [a stop, lower, the fine print] Canga não vale. | - | moment=Rayes Awadein explains the law of the beach to two great forces. His grandfather might have carved it in stone: a chair keeps the place, a beach towel does not.
+m_xii1_sells0 | chá | [bright, out of nowhere, rising] Vai um chá? [reasonable, level] O mar não esfria. [lifts chá, already moving on] O chá, sim. | -
+m_xii1_posts0 | casa | [starts to boast, slows down] Quarenta anos amarrando o barco nessas estacas. [very small for such a chest, casa hushed] E era a casa de alguém. | -
+m_xii1_gone6 | Corram | [racing, all one breath] Vinte minutos e o mar volta! [starter's roar on corram] Corram! [yells after them, voice tipping] Não, com as cadeiras! | -
+m_xii1_polite0 | ocupado | [silky, ocupado laid down softly] Com licença, este lugar está ocupado. [lighter, as if ordering dessert] A coluna ao lado também, por gentileza. | -
+m_xii1_three-own3 | você | [bright and small, too polite] Três cadeiras! [quick repair, honey poured over você] E eu aqui, guardando as três para você. | -
+m_xii1_that-door0 | sempre | [puzzled lift, short] A porta? [plain and level, sempre a little long] Tá aí desde sempre. [lower, a bit hurt] Ninguém perguntou. | -
+m_xii1_sesame1 | Abre-te | [trembling with elegance, held high] A Estação Doze, Comandante! Só falta a palavra mágica. [clears her throat delicately] Ahem... [wide open, queen of the school play, abre-te enormous] Abre-te, Sésamo! | -
+m_xii1_yes0 | açúcar | [turns up at once, obliging] Pois não? [quick, businesslike, a hop on açúcar] Quantas colheres de açúcar? | -
+m_xii1_shove0 | cadeira | [never slowing, quite low] Cheguem pra lá, crianças. [drier, cadeira lightly pressed] Eu trouxe a minha cadeira. | -
+m_xii1_settled2 | copos | [in passing, copos a shade slower] Tem uns copos atrás dessa porta. [firmer, even, settled] Tomo o meu chá e vou pra casa. | -
+m_xii1_code0 | Copos | [breathes it like a jewel] Copos. [quick hushed order] Anotem isso. [long and thin, word by word] E sublinhem. | -
+m_xii1_drunk3 | casa | [short, contented, closed] Acabei. [level, not asking, casa put down short] Alguém me leva pra casa. [one tone lower, after a stop] E limpem essas botas. | -
+m_xii1_early0 | voltando | [howls it, highest on voltando, already running] Tá voltando! [puffing, defends himself, short of breath] Eu falei vinte minutos! [triumphant, over his shoulder, quick] Só não falei a partir de quando! | -
+m_xii1_arrived3 | embora | [gracious, held a little long] Comandante… [silk with a thread pulled, embora wobbles] Minhas cadeiras estão indo embora. | -
+m_xii1_cafe0 | casa de chá | [counting under his breath, slowing] Vinte e duas cadeiras e ninguém sentado. [hardly believes it, casa de chá hummed low] Acho que agora eu tenho uma casa de chá. | -
+m_xii2_briefing0 | Golnar | [broad, slow count, chest voice] Essa porta tem duas maçanetas. [shorter, proud] Uma tá com a gente. [drops close, scandalised, golnar hissed] A outra, com a Golnar. | -
+m_xii2_briefing1 | jamais | [too warm, jamais held long] Eu jamais tocaria no que não é meu. [backs away, purring] Boa noite, Comandante. | -
+m_xii2_briefing2 | Anisa | [a whisper like a barrel rolling] A vila tá dormindo. [swallows, anisa smallest of all] Quem acordar a Vovó Anisa, eu nunca vi na vida. | -
+m_xii2_nobody0 | barulho | [bellows like over water, barulho the loudest] Pelos fundos, e sem barulho! [enchanted with himself, rolling down] Ninguém nunca me ouve chegar! | -
+m_xii2_shouts0 | respondendo | [tiny careful call] Mestre… [kindly, almost sorry, respondendo just breath] Já estão respondendo da outra margem. | -
+m_xii2_first-window0 | respira | [one short frozen hiss] Acendeu uma janela. [hoarse, louder than he thinks, stuck on respira] Ninguém respira. | -
+m_xii2_awake0 | acordada | [unhurried, acordada lightly pressed] Eu tô acordada desde o começo, crianças. [already elsewhere, flat] Podem continuar. | -
+m_xii2_tent10 | ganhando | [breathless little report] O gamão da Golnar. [slower, working it out] Ela tava jogando contra ela mesma. [impressed, ganhando one step up] E tava ganhando. | -
+m_xii2_tent20 | general | [slower with every word] Quarenta pares de chinelos. [real respect, general very small] Pra uma general só. | -
+m_xii2_tent31 | travesseiro | [whisper with a hop in it] A maçaneta. [amused, travesseiro drops lower] Debaixo do travesseiro. [off again, nothing special] Onde mais ia estar? | -
+m_xii2_bed-again1 | mais | [hurried, flapping along] Arrumem a cama do jeitinho que tava. [one full stop] Não. [muttering, mais pushed up] Tava mais arrumada. | -
+m_xii2_made1 | chá | [small and satisfied] Pronto. [softer, a little guilty, warm on chá] Deixei um chá pra ela. [fading, quick and kind] A gente não é bicho. | -
+m_xii2_elegant4 | também | [sings it across the roofs] Que acampamento encantador, Comandante! [dips, velvet over the pin in também] A sua maçaneta também estava debaixo do travesseiro. | -
+m_xii2_swapped0 | meia dúzia | [tired, sinking all the way] Uma noite inteira… [works it out, deflates on meia dúzia] pra trocar seis por meia dúzia. | -
+m_xii2_caught2 | maçaneta | [long, delighted, no shame] Ah. [strolling tone, very bright] Eu só estava dando um passeio. [tiny stop, maçaneta added quite calmly] Com uma maçaneta. | -
+m_xii2_both2 | espirra | [thick whisper, two heavy steps] As duas estão aqui. Vamos andando. [pinched through the nose, espirra rising] E ninguém espirra. | -
+m_xii2_at-home2 | sua | [caressing, almost sung] Comandante, creio que você está com uma coisa que é minha. [half a stop, small claw on sua] E outra que é sua. | -
+m_xii2_sun4 | minhas | [flat and short, waits] Me dá aqui. As duas. [quieter, which is worse, minhas very short] Brigaram por elas, agora são minhas. | -
+m_xii2_cabinet0 | cristaleira | [even, cristaleira lifted, then locked] Vão pra cristaleira. | -
+m_xii2_wedding0 | aberto | [bursts out, voice cracking] Pra cristaleira?! [wails like a ship's horn, long on aberto] Eu nunca vi aquilo aberto! | -
+m_xii3_briefing0 | guindaste | [announces the state of things] O farol deitou em cima da nossa porta. [wounded, softer] Eu já pedi com jeitinho. [thumps each word, guindaste hardest] Agora, só com guindaste. | -
+m_xii3_briefing1 | canhões | [generous, wide and warm] Eu tenho um guindaste. [a sigh of deep sympathy] Infelizmente, [light, in passing, canhões smaller still] também tenho canhões. | Eu tenho um guindaste. Infelizmente, também tenho companhia.
+m_xii3_briefing2 | ninguém | [no smile for once, firm on ninguém] Onde eu sirvo, ninguém atira. [lighter, moving again] Disso eu não abro mão. | Onde eu sirvo, ninguém briga. Disso eu não abro mão.
+m_xii3_comes0 | parados | [calls while passing by, parados stretched lightly] Fiquem parados que eu vou aí. [professional pride, quick and neat] Não corro atrás de freguês. | -
+m_xii3_go3 | chá | [a headline, loud and very sure] Desses canhões não escapa nada. [one stop, lower, all dignity on chá] Só na hora do chá. | Dessa turma não escapa nada. Só na hora do chá.
+m_xii3_stands3 | Cinco | [brisk, breathless, all in one] Bebam logo, que depois é a vez dos moços do canhão. [hushed gossip, shocked, leans on cinco] Cinco colheres de açúcar cada um. | Bebam logo, que depois é a vez dos moços lá de cima. Cinco colheres de açúcar cada um.
+m_xii3_inside5 | apaixonada | [slow and dry, tasting each word] Vocês entraram atrás de uma bandeja de chá. [cooler, one straight line] Estou aborrecida. [forgets her claws, apaixonada quietly true] E um pouco apaixonada. | -
+m_xii3_order1 | portão | [bright, charming, one quick call] Sésamo! Vinte e cinco chás, por favor. [savoured slowly, portão low and velvety] No portão do Comandante. | -
+m_xii3_guests3 | açúcar | [runs in, words stumbling] Eles estão no nosso portão! [voice breaks, completely lost on açúcar] Um deles acabou de me pedir açúcar! | -
+m_xii3_customer0 | Freguês | [calm, without lifting the voice] São fregueses, Mestre. [patient, slower, firm on freguês] Freguês a gente não expulsa. | -
+m_xii3_lured4 | segunda | [small, hardly a caress] Sésamo? [truly hurt, one high crack on segunda] Eu ainda estava na segunda colher de açúcar! | -
+m_xii3_own-again3 | hora | [broad, stops everyone] O guindaste espera o mar. [louder word by word, hora long, broad] Eu digo a hora. [smug, smaller, rubbed in] De hora certa eu entendo. | -
+m_xii3_now1 | Agora | [loud blast, then shrinking fast] Agora! Não. Espera. [twice as loud, no doubt left] Agora! | -
+m_xii3_there4 | cuidado | [all in one breath, cuidado drawn tight] Com cuidado, eu lhes peço. [quick little plea] É o meu melhor guindaste. [remembers the others, politely lower] E o único farol de vocês. | -
+m_xii3_bill3 | conta | [unrolling it, on and on] Deu quatrocentos e trinta chás. [delicate, conta tilts upwards] Ponho na conta de quem? | - | moment=The day's quarrel is over. Sesame unrolls a bill that touches the ground and asks, very politely, who is going to pay for it.
+m_xii3_tab0 | Comandante | [light, already gone, comandante trails off] Na do Comandante. | -
+m_xii4_briefing0 | Ontem | [low mumble into his moustache] Tem uma ilha ali. [slower, nearly a question, up on ontem] Ontem não tinha. [needs to hear it, firmer, unsteady end] Eu teria reparado. | -
+m_xii4_briefing1 | não | [sincerely surprised, não just clear, not high] Minha não é, Comandante. [rather proud of her manners] Se fosse, eu já teria pedido desculpas. | -
+m_xii4_briefing2 | mal | [short, barely interested] Aquela? [dry diagnosis, mal cut short] Aquela ali tá de mal. | -
+m_xii4_knows0 | levanta | [lecture voice, rolling] Quarenta anos de mar! [huge certainty, levanta slow and round] Podem acreditar em mim: ilha não levanta. | -
+m_xii4_rises3 | Levantou | [no chest left, levantou only breathed] Levantou. | -
+m_xii4_postpone0 | limpos | [brisk velvet, very close] Comandante, vamos adiar a nossa briga? [practical, quicker] Eu lhe empresto uns tanques. [stops, then dainty, limpos pointed] Devolva limpos. | Comandante, vamos adiar a nossa briga? Eu lhe empresto umas máquinas. Devolva limpas.
+m_xii4_kneels3 | cortina | [thin and upward, astonished] A ilha tem janelas. [soft, a home, cortina like a secret] Com cortina. | -
+m_xii4_enough3 | chega | [low, clicked shut on chega] Agora chega. [already walking, plain, short and level] Me levem até ela. | -
+m_xii4_sit3 | Senta | [short and flat, no fear whatever] Senta! | -
+m_xii4_anyway1 | jeito | [hoarse, far too dignified, clings to jeito] Ela ia sentar de qualquer jeito. [science, slightly shaky] É a maré baixa. | -
+m_xii4_receipt0 | sacola | [puffing, short quick packets of words] O pessoal da Sede Central veio buscar a ilha. [level, trying to be fair] Trouxeram recibo. [tiny stop, sacola one step higher] E uma sacola. | -
+m_xii4_who4 | Quem | [bangs quem open like a shutter] Quem é que tá gritando aí embaixo? | -
+m_xii4_me0 | Eu | [almost no voice] Eu. | -
+m_xii4_empty0 | abanando | [all the force gone, one breath] Anisa? [hardly voiced, slow] Sessenta e quatro anos, [crossly, wobbling, abanando cracks open] e você me chega de mãos abanando? | -
+m_xii4_left0 | você | [cracks open, all of it on você] Quem foi embora foi você! [breathless, tumbling out] E ainda levou a ilha! | -
+m_xii4_six1 | Seis | [seis like a slammed shutter, then clipped] Seis daqueles copos são meus! [sulky, short, final] Foi a mamãe que disse. | -
+m_xii4_code0 | quantos | [throat tight, thin whisper] Copos, de novo. [no silk left, quantos stretched] Comandante, quantos existem, afinal? | -
+m_xii4_kettle3 | chaleira | [gruff, turned half away] Anda, sobe. [melts, chaleira the softest word] A chaleira tá no fogo faz sessenta e quatro anos. | Anda, sobe. A chaleira tá chiando faz sessenta e quatro anos.
+m_xii4_sugar0 | fervido | [one breath, bone dry, short on fervido] Então já deve ter fervido. | -
+m_xii5_briefing0 | outra coisa | [plain, trusting, low and level] As maçanetas estão na cristaleira. [mild as milk, outra coisa a little longer] Se mexerem em outra coisa, eu vou saber. | -
+m_xii5_briefing1 | cooperar | [arranging, smooth and practical] Um de nós em cada maçaneta, Comandante. [slower, cooperar held at a distance] Teremos que cooperar. [delighted sigh, badly hidden] Que horror. | -
+m_xii5_briefing2 | agora | [solemn, slow, every word polished round] Vinte minutos. E desta vez eu digo a partir de quando. [draws it out, holds] A partir de... [agora short, stamped down] agora. | -
+m_xii5_offices0 | açúcar | [ducks in, half voice] As duas Sedes Centrais chegaram, querendo a Estação Doze. [lower, truly worried, hushed on açúcar] Nenhuma quer açúcar. | -
+m_xii5_both-there3 | puxa | [boat crew chant, beats up to puxa] Um, dois, puxa! [groans, throws it away] Não. Os dois juntos. [again, half as loud, less faith] Um, dois... | -
+m_xii5_push0 | Empurre | [sweetly thoughtful, rising] Comandante? [barely breathed, a smile only on empurre] Aqui diz “Empurre”. | -
+m_xii5_opens5 | primeiro | [soft retreat, primeiro lifted like silk] Você primeiro, Comandante. | -
+m_xii5_never0 | visitas | [across the door, one broad loud note] De jeito nenhum! [hospitable thunder, visitas on top] Primeiro as visitas! | -
+m_xii5_elder0 | velhos | [light as a fan, flicked open] Eu não me atreveria. [glides lower, aims at velhos] Primeiro os mais velhos. | -
+m_xii5_older0 | Ela | [instantly, flat, ela pushed forward] Ela é mais velha que eu. | -
+m_xii5_two0 | dois | [across the bay, offended, dois very long] Só dois anos! | -
+m_xii5_through1 | esfriando | [weaving through, glasses rattling, quick] Com licença! Olha o chá quentinho! [already past them, esfriando fades away] Já tá esfriando! | -
+m_xii5_cafe1 | chá | [stops short, all breath] Ué... [hushed wonder, chá barely voiced] É uma casa de chá. | -
+m_xii5_names0 | nossos | [plain, no velvet at all] Nomes na parede. [pairs them up, slower, nossos warms] Sempre um de vocês e um dos nossos. [nearly laughs, nearly does not] E quantas colheres de açúcar. | -
+m_xii5_last-two0 | amanhã | [letter by letter, chest empty] Os dois últimos, {1962|mil novecentos e sessenta e dois}: [somebody else's words, careful, flat] “Estação Doze desativada. [trails off, amanhã left without comment] Devolvemos os copos amanhã.” | -
+m_xii5_lent0 | comprido | [bookkeeping, dry and even, no reproach] Emprestei doze. [a dry stop, comprido long drawn out] Que amanhã comprido. | -
+m_xii5_twelve0 | copos | [just a woman now, copos very quiet] Doze copos. ... [sits, faint voice, slow and factual] Eu tenho quatrocentos homens lá fora. | -
+m_xii5_said6 | casa | [level, no triumph] Eu falei. No primeiro dia. [brisker, ends on casa] Agora levem os copos pra casa. | -
+m_xii5_broke0 | ouvi | [quiet and even, ouvi slightly longer] Eu ouvi, hein. | -
+m_xii5_sea0 | hora certa | [whole beach hears it, climbs to hora certa] Tá voltando! E na hora certa! [voice cracking with joy, falling behind] Alguém anota isso! | -
+m_xii5_all0 | lugar | [two clear small notes] Doze. Muito bem. [slower, no reason given, lugar a little lower] Este aqui volta pro lugar dele, atrás da porta. | -
+m_xii5_some0 | Quebrou | [almost gentle, first quebrou long, second closed] Quebrou, quebrou. [moves on, plainer, slightly quicker] Este aqui volta pro lugar dele, atrás da porta. | -
+m_xii5_six0 | meus | [first-day fresh, loud, meus rings bright] Seis são meus! | -
+m_xii5_why0 | Volta | [halts, high and short] Volta? [gentle, really asks] Pra quê, Vovó? | -
+m_xii5_because0 | voltar | [simple, nearly nothing] Quem deixa um copo… [a stop, then voltar, left open] tem que voltar. | -
+m_xii5_wash0 | lava | [slow, one by one] Todo mundo bebeu. [pleasant, light tap on lava] Quem lava? | -
+m_xii5_me0 | esponja | [outrage, very high] Eu? ... [long stop, then esponja small and practical] Onde fica a esponja? | -
+m_xii5_night0 | crianças | [soft, already turning away] Boa noite, [short and warm, then dark] crianças. | -
