@@ -15,6 +15,7 @@ internal static class SampleRecord
         Records.Use(Path);
         string file = ProjectSettings.GlobalizePath(Path);
         File.Delete(file);
+        File.Delete(file.Replace(".jsonl", "-copy.jsonl")); // the second one is of the matches before
         if (matches.Length > 0) File.WriteAllLines(file, matches.Select(m => m.Line()));
         Records.Reload();
     }

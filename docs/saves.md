@@ -118,6 +118,8 @@ How replays use this: [replays.md](replays.md).
 
 Two small lists lie beside the saves: `ended.txt` has the numbers of the matches that are over, `reached.txt` how far each match has come.
 
+**The small files that a player has earned** (missions, record, most waves, both wars, evenings, name and key, own coasts) are written twice, the second one with `.copy` or `-copy` in its name. When the first one is damaged the second takes its place, and the damaged one is kept as `.old`: `game/KeptFile.cs`, `src/Record/RecordBook.cs`, [breaker.md](breaker.md).
+
 There is no path, name or address in a save but the name that the player typed for it.
 
 ## The keys that end a match say it before the press

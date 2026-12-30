@@ -17,6 +17,8 @@ internal enum Thought
     Skies = 16,
     /// <summary>With money without end it places everything that is ready, and not one building at a time.</summary>
     Hands = 32,
+    /// <summary>On a large map its armies gather before they attack against a single enemy too, and it finishes what it has won: Builder.Press.cs.</summary>
+    Gathers = 64,
     All = -1,
 }
 
