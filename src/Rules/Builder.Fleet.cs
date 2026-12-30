@@ -99,7 +99,7 @@ public sealed partial class Builder
         }
         if (tick < _sailAt) return;
         _sailAt = tick + 4 * Second;
-        int[] guns = [.. fleet.Where(i => HitsGround(_world.TypeOf(i)) && (_role[i] == Post.Sailor || _world.Health[i] > _world.TypeOf(i).Health * 60))], away = [.. guns.Where(i => _role[i] == Post.Sailor)], ready = [.. guns.Where(i => _role[i] == Post.Army && _world.Order[i] != OrderKind.Attack && (Drifts || !IsLate(i)))];
+        int[] guns = [.. fleet.Where(i => HitsGround(_world.TypeOf(i)) && (_role[i] == Post.Sailor || _world.Health[i] > _world.TypeOf(i).Health * 60))], away = [.. guns.Where(i => _role[i] == Post.Sailor)], ready = [.. guns.Where(i => _role[i] == Post.Army && _world.Order[i] != OrderKind.Attack && (Drifts || !IsLate(i) && tick - _sentAt[i] > Settling))];
         if (guns.Length == 0) return;
         _comes = HighWaterWithin(90 * Second); // who is there a little early waits for it
         if (away.Length > 0) Steer(away);
@@ -168,6 +168,7 @@ public sealed partial class Builder
     }
 
     private const int Squadron = 10;                // the strength of three or four ships
+    private const int Settling = 40 * Second;       // whoever was called back first gets to deep water
     private const long FarOut = 500_000;            // mm
 
     /// <summary>The sea leaves the place where a ship is within the next moments. One that has gone aground waits there for the water.</summary>

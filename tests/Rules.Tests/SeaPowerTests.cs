@@ -69,7 +69,7 @@ public class SeaPowerTests
                 {
                     if (match.World.SlotOf(id) is not (>= 0 and var i) || match.World.Kind[i] != Mover.Ship) continue;
                     if (order.Kind is OrderKind.Move or OrderKind.Retreat) home[id] = tick;
-                    else if (order.Kind == OrderKind.AttackMove) { sent++; if (tick - home.GetValueOrDefault(id, -1000) < 10 * Tide.TicksPerSecond) turns[id] = turns.GetValueOrDefault(id) + 1; }
+                    else if (order.Kind == OrderKind.AttackMove) { sent++; if (tick - home.GetValueOrDefault(id, -1000) < 30 * Tide.TicksPerSecond) turns[id] = turns.GetValueOrDefault(id) + 1; }
                 }
             }
         }
