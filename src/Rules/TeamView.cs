@@ -237,7 +237,7 @@ public sealed class TeamView
         if (world.IsUnder(unit)) return InNight(world.IsSilent(unit) ? type.Dives / 2 : type.Dives);
         if (world.IsBelow(unit)) return world.UpIn(unit) <= World.Shakes ? int.MaxValue : World.ShakesWithin;
         if (world.IsSunk(unit)) return InNight(type.Sinks);
-        if (world.IsMasked(unit) && !world.IsSwimming(unit)) return 1; // nobody finds him out from any distance: World.Spies.cs says when his mask falls
+        if (world.IsMasked(unit)) return 1; // nobody finds him out from any distance: World.Spies.cs says when his mask falls
         // Of all that hides it, the best counts.
         int near = type.Stealth > 0 ? type.Stealth : int.MaxValue;
         if (world.Kind[unit] == Mover.Fixed) return near == int.MaxValue ? near : InNight(near);

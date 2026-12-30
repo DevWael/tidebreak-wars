@@ -33,7 +33,7 @@ public sealed partial class Snapshot
 
     /// <summary>Whether somebody whom the player does not know as an enemy stands there in the open. In a replay everybody sees who it is.</summary>
     private bool LooksLikeAFriend(World world, TeamView view, int i) =>
-        world.TypeOf(i).Robs && world.Alive[i] && world.Team[i] != _own && world.IsMasked(i) && !world.IsAboard(i) && !world.IsSwimming(i) && view.Vision.Sees(world.X[i], world.Y[i]);
+        world.TypeOf(i).Robs && world.Alive[i] && world.Team[i] != _own && world.IsMasked(i) && !world.IsAboard(i) && !world.IsSunk(i) && view.Vision.Sees(world.X[i], world.Y[i]);
 
     /// <summary>The player sees a simple soldier of his own. When the mask slips he sees another figure for a moment.</summary>
     private void PutOnMask(Match match, int i)

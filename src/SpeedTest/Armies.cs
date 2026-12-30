@@ -50,8 +50,9 @@ internal static class Armies
         string? half = Said("half");
         List<(int Minute, string Country, int Vents, long Army, long Homes, long Money)>? trace = args.Contains("trace") ? [] : null;
         bool Without(Match match, byte player) => match.Setup.Players[player].Side % 2 == (int)(match.Setup.Seed / 2 % 2);
-        if (half == "mines") Builder.WithoutMines = Without; else if (half == "walls") Builder.WithoutWalls = Without; else if (half == "houses") Builder.Homeless = Without;
-        else if (half != null) throw new ArgumentException($"half={half} is none of mines, walls, houses");
+        if (half == "mines") Builder.WithoutMines = Without; else if (half == "walls") Builder.WithoutWalls = Without; else if (half == "houses") Builder.Homeless = Without; else if (half == "spies") Builder.WithoutSpies = (match, player) => Without(match, (byte)player);
+        if (args.Contains("nospies")) Builder.WithoutSpies = (_, _) => true;
+        if (half is not (null or "mines" or "walls" or "houses" or "spies")) throw new ArgumentException($"half={half} is none of mines, walls, houses, spies");
         World.Harmed = (world, by, victim, harm) =>
         {
             if (tallies.TryGetValue(world, out Tally[,]? tally)) tally[world.Player[by], world.Type[by]].Destroyed += (long)world.TypeOf(victim).Cost * harm / (world.TypeOf(victim).Health * 100);
