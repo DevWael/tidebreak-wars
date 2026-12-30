@@ -682,7 +682,10 @@
   "One is a nuisance. Twenty are a plan.": "来一架，挺烦人。来二十架，那是计划。",
   "Drone Hive: many drones": "无人机蜂巢：大批无人机",
   "NATO and partners": "北约及伙伴国",
-  "Soviet Union and allies": "苏联及盟国"
+  "Soviet Union and allies": "苏联及盟国",
+  "{0} stops missiles nearby": "{0}：拦截附近的导弹",
+  "{0} sends {1} drones at once": "{0}：一次放出{1}架无人机",
+  "{0} shoots {1} m far": "{0}：射程{1}米"
  },
  "commanders": {
   "Loretta Tarbrook": "洛蕾塔·塔布鲁克",

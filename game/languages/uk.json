@@ -682,7 +682,10 @@
   "One is a nuisance. Twenty are a plan.": "Один дошкуляє. Двадцять – уже план.",
   "Drone Hive: many drones": "Вулик: рій дронів",
   "NATO and partners": "НАТО й партнери",
-  "Soviet Union and allies": "Радянський Союз і союзники"
+  "Soviet Union and allies": "Радянський Союз і союзники",
+  "{0} stops missiles nearby": "{0}: збиває ракети поблизу",
+  "{0} sends {1} drones at once": "{0}: дронів за раз: {1}",
+  "{0} shoots {1} m far": "{0}: дальність {1} м"
  },
  "commanders": {
   "Loretta Tarbrook": "Лоретта Тарбрук",
