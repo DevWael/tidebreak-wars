@@ -43,6 +43,8 @@ internal static class SeaPower
             (int made, long spent, long all) = tally.Kinds.GetValueOrDefault(world.TypeOf(by).Id);
             tally.Kinds[world.TypeOf(by).Id] = (made, spent, all + worth);
         };
+        if (lift == "notide") Builder.Tideless = (_, _) => true;
+        if (lift == "nofleet") Builder.Adrift = (_, _) => true;
         if (lift == "none") Builder.Tideless = Builder.Adrift = (_, _) => true;
         if (lift is "fleet" or "all") Builder.Adrift = (match, player) => (Half(match.Setup.Seed) >> match.Setup.Players[player].Side & 1) != 0;
         if (lift is "tide" or "all") Builder.Tideless = (match, player) => (Half(match.Setup.Seed) >> match.Setup.Players[player].Side & 1) != 0;
