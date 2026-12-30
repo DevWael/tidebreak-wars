@@ -11,7 +11,7 @@ A fourth fresh judge, another 120 lines. Native 94.4 (announcers 94.2, crews 95.
 
 95 is not reached. Rounds 3 and 4 brought no more than round 2, so we stopped. The announcers rose from 92.5 to 94.2 for the words.
 
-Repaired afterwards and judged by nobody: 48 lines, all under 93 and what the same patterns gave:
+Repaired afterwards and judged by nobody: 43 lines, all under 93 and what the same patterns gave:
 
 1. **Translated feelings.** Facts and jokes are German, but praise and defeat were English underneath: "Sie waren wunderbar" is "Es war mir eine Freude", "Gewöhnen Sie sich nicht daran" is "Morgen streite ich alles ab".
 2. **Double meanings:** "lange Rohre für Loretta", "Lassen Sie mich mal ran".
