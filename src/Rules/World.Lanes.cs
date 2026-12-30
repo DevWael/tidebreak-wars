@@ -29,8 +29,9 @@ public sealed partial class World
         long At(int i, int place) => place < 0 ? (Y[i] * dx - X[i] * dy) / far : (Map.CentreY(place) * dx - Map.CentreX(place) * dy) / far;
         int lanes = Math.Min(7, Numbers.Sqrt(all.Length * 2)), gap = Math.Max(Narrow, all.Max(i => TypeOf(i).Reach) * 2);
         gap = Math.Min(gap, Broadest / (lanes - 1));
-        // Each kind of its own takes the whole breadth: at the goal every kind has a corner for itself, so that all tanks would go behind each other.
-        foreach (IGrouping<int, int> kind in all.GroupBy(i => Type[i]))
+        // A kind with enough of its own takes the whole breadth: at the goal every kind has a corner for itself, so that all tanks would go
+        // behind each other. The few of the others share it, or they would weave through one another and a small squad would come in pieces.
+        foreach (IGrouping<int, int> kind in all.GroupBy(i => all.Count(k => Type[k] == Type[i]) < Front ? -1 : Type[i]))
         {
             int[] row = [.. kind.OrderBy(Beside).ThenBy(IdOf)];
             for (int n = 0; n < row.Length; n++) _lane[row[n]] = ((2 * n + 1) * lanes / (2 * row.Length) * 2 - lanes + 1) * gap / 2;
