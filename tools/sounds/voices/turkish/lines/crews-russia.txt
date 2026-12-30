@@ -1,0 +1,12 @@
+v_russia_select0 | Ne | [one flat step] Evet. [second flat step, lower, no question] Ne. | -
+v_russia_select1 | Maalesef | [short puff of cold air] Buradayım. [one step lower, dragged a little] Maalesef. | - | speed=normal
+v_russia_select2 | Kısa | [snips the thread on Kısa, stone-faced, dry] Kısa kesin. | -
+v_russia_select3 | Güzeldi | [remembers, softer than usual] Sessizdiniz. [cool, closes low] Güzeldi. | -
+v_russia_move0 | Nokta | [starts level, no breath wasted] Acele etmem. [one step lower, dry, final] Nokta. | - | moment=You ask him to hurry and open your mouth to ask why not. He settles both questions once and for all.
+v_russia_move1 | Sormayın | [short, a door closed on Sormayın] Sormayın. | -
+v_russia_move2 | Konuşan | [surveys it, toneless] Uzun yol. [one second warmer, higher] Güzel. [flat again, content on Konuşan] Konuşan yok. | -
+v_russia_attack0 | Vakti | [dark pressure, rises slowly to Vakti] Vakti geldi. | Hadi, kalkalım.
+v_russia_attack1 | Biri | [picks it, weight on Biri] Biri yeter. | Bir tane bile çok.
+v_russia_attack2 | sessizlik | [disapproves, forward and hard] Gürültü. [halts, settles it in the cellar on sessizlik] Sonra sessizlik. | Ses var. Sonra yok.
+v_russia_retreat0 | zamanki | [breath out, short] Döndük. [a step lower, level on zamanki] Her zamanki gibi. | Evdeyim. Her zamanki gibi.
+v_russia_retreat1 | Çok | [curt, one step down] Gidiyoruz. [mutters, nearly complains, weight on Çok] Çok kalabalık. | Gidiyoruz. Çok gürültülü.

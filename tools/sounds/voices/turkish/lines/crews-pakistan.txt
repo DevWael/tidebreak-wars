@@ -1,0 +1,12 @@
+v_pakistan_select0 | oyuna | [bouncing run-up, lets go on oyuna] Isındım, oyuna alın! | -
+v_pakistan_select1 | Boştayım | [flung wide over the field] Buradayım! [higher still, nearly bursting] Boştayım! | -
+v_pakistan_select2 | Beşten | [fresh, proud little hop on Beşten] Beşten beri ayaktayım! | -
+v_pakistan_select3 | beni | [hushed commentator, building] Tribünler ayakta... [suddenly small, simply overwhelmed on beni] beni çağırdınız! | -
+v_pakistan_move0 | Koştum | [patter of feet, first Koştum highest] Koştum, koştum! | -
+v_pakistan_move1 | hadi | [tight signal, quickly under the breath] Bir koşu! [let off the leash, loud, flying upwards] Hadi, hadi! | -
+v_pakistan_move2 | Tutan | [radio voice, first cry] Kaçtı gidiyor! [faster, beside himself, high on Tutan] Tutan yok! | -
+v_pakistan_attack0 | Uçur | [run-up, swing, Uçur flies out] Uçur şunu, uçur! | Çatıyı aşsın!
+v_pakistan_attack1 | yerine | [certain, rises to yerine, opens wide] İşte, tam yerine! | Tam dediğim yere!
+v_pakistan_attack2 | gitti | [climbs step by step, disbelieving] Yükseldi, yükseldi... [tips over into falsetto] gitti! | Yükseldi, yükseldi... ne gün ama!
+v_pakistan_retreat0 | çizgiye | [short burning breaths, reaching up to çizgiye] Dön, dön, çizgiye! | Dönelim, çabuk!
+v_pakistan_retreat1 | Çay | [catching breath, light lift on Çay] Çay molası sadece. [gentle, close, no commentary now] Arkanızdayım. | Mola bu sadece. Arkanızdayım.
