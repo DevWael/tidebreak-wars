@@ -1,0 +1,105 @@
+using System.Globalization;
+using TidebreakWars.Rules;
+
+/// <summary>
+/// What happens between minute 5 and minute 15: the usual match, computer against computer, as the game itself sets it up.
+/// Writes a row for each match and half minute; tools/middle.py reads them. See docs/middle-game.md.
+/// middle 1v1 [matches] [level] [from=1] [minutes=60] [threads=3] [seafrom=0] [with=THOUGHTS] [table=FILE] map="Storm Coast"
+/// </summary>
+internal static class Middle
+{
+    private const int Second = Tide.TicksPerSecond, Row = 30 * Second;
+    private const long Near = 90_000;           // mm: who is this near to a building of the enemy attacks it
+    private const int Party = 1500;             // what an attack is worth at least
+
+    public static int Show(string map, SeaSpeed sea, string teams, int matches, BotLevel level, string[] args)
+    {
+        string Said(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
+        ulong from = ulong.Parse(Said("from", "1"), CultureInfo.InvariantCulture);
+        int minutes = int.Parse(Said("minutes", "60"), CultureInfo.InvariantCulture);
+        int begins = int.Parse(Said("seafrom", "0"), CultureInfo.InvariantCulture);
+        if (Said("with", "") is { Length: > 0 } has) Builder.ThinksOf = (_, _) => (Thought)int.Parse(has, CultureInfo.InvariantCulture);
+        var rows = new List<string>[matches];
+        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads", "3"), CultureInfo.InvariantCulture) }, n => rows[n] = Play(Setup(map, sea, teams, level, from + (ulong)n) with { SeaFrom = begins }, minutes));
+        string[] all = [.. rows.SelectMany(r => r)];
+        if (Said("table", "") is { Length: > 0 } file) File.WriteAllLines(file, all); else foreach (string row in all) Console.WriteLine(row);
+        return 0;
+    }
+
+    /// <summary>The match as START makes it when nobody changes anything, with a computer in the place of the player.</summary>
+    internal static MatchSetup Setup(string map, SeaSpeed sea, string teams, BotLevel level, ulong seed)
+    {
+        MatchSetup setup = MatchSetup.Teams(seed, map, teams, level);
+        bool places = MapFile.PlacesOf(map) > 2;
+        return setup with
+        {
+            Sea = sea, Landmarks = places, Boons = true, Giants = true, Wild = true,
+            Players = [.. setup.Players.Select((p, i) => p with { Country = Country.All[(int)((seed * 7 + (ulong)i * 3 + seed / 10) % (ulong)Country.All.Count)].Id })],
+        };
+    }
+
+    private static List<string> Play(MatchSetup setup, int minutes)
+    {
+        var rows = new List<string>();
+        var match = new Match(setup);
+        World world = match.World;
+        world.KeepEvents = true;
+        int sides = world.Sides;
+        int[] lost = new int[sides], fell = new int[sides], drowned = new int[sides];
+        int attack = -1, second = -1, great = -1, shots = 0, vents = 0, places = 0;
+        string name = $"{setup.Map}\t{setup.Players.Length / 2}v{setup.Players.Length / 2}\t{setup.Players[0].Computer}\t{setup.Seed}";
+        while (match.Winner < 0 && world.Tick < minutes * 60 * Second)
+        {
+            match.Step();
+            foreach (Event e in world.Events)
+            {
+                if (e.Kind == EventKind.Shot) shots++;
+                if (e.Kind is EventKind.VentTaken) vents++;
+                if (e.Kind is EventKind.PlaceTaken) places++;
+                if (e.Kind == EventKind.Unfolded && second < 0) second = world.Tick;
+                if (e.Kind is EventKind.GiantWakes or EventKind.PowerBuilt && great < 0) great = world.Tick;
+                if (e.Kind is not (EventKind.Destroyed or EventKind.Drowned) || e.Unit < 0 || e.Unit >= world.Count) continue;
+                UnitType type = world.TypeOf(e.Unit);
+                (type.IsBuilding ? fell : e.Kind == EventKind.Drowned ? drowned : lost)[world.Team[e.Unit]] += type.Cost;
+            }
+            world.Events.Clear();
+            if (attack < 0 && world.Tick % Second == 0) for (int side = 0; side < sides; side++) if (Before(world, side) >= Party) { attack = world.Tick; break; }
+            if (world.Tick % Row != 0 && match.Winner < 0) continue;
+            long[] army = new long[sides], built = new long[sides], away = new long[sides], money = new long[sides], income = new long[sides];
+            int[] cores = new int[sides], bases = new int[sides];
+            for (int i = 0; i < world.Count; i++)
+            {
+                if (!world.Alive[i] || world.IsCopy(i)) continue;
+                UnitType type = world.TypeOf(i);
+                int side = world.Team[i];
+                if (type.IsBuilding) { built[side] += type.Cost; if (type.IsCore) cores[side]++; if (type.Role == Role.Command) bases[side]++; continue; }
+                if (type.Damage == 0) continue;
+                army[side] += type.Cost;
+                if (!world.Map.InBase(side, world.CellOf(i))) away[side] += type.Cost;
+            }
+            for (int p = 0; p < setup.Players.Length; p++) { int side = world.SideOf(p); money[side] += match.Players[p].Money; income[side] += match.Players[p].Income; }
+            string Both<T>(T[] of) => string.Join('\t', of);
+            rows.Add($"{name}\t{world.Tick / Second}\t{match.Winner}\t{world.Map.Clock.Phase(world.Tick)}\t{Both(army)}\t{Both(built)}\t{Both(away)}\t{Both(money)}\t{Both(income)}\t{Both(cores)}\t{Both(bases)}\t{Both(lost)}\t{Both(fell)}\t{Both(drowned)}\t{shots}\t{vents}\t{places}\t{attack / Second}\t{second / Second}\t{great / Second}");
+            Array.Clear(lost); Array.Clear(fell); Array.Clear(drowned);
+            shots = vents = places = 0;
+        }
+        return rows;
+    }
+
+    /// <summary>What the units of a side are worth that stand before a building of an enemy.</summary>
+    private static int Before(World world, int side)
+    {
+        int sum = 0;
+        for (int i = 0; i < world.Count; i++)
+        {
+            if (!world.Alive[i] || world.Team[i] != side || world.TypeOf(i) is not { IsBuilding: false, Damage: > 0 } type) continue;
+            for (int b = 0; b < world.Count; b++)
+            {
+                if (!world.Alive[b] || world.Team[b] == side || !world.TypeOf(b).IsBuilding) continue;
+                long dx = world.X[i] - world.X[b], dy = world.Y[i] - world.Y[b];
+                if (dx * dx + dy * dy < Near * Near) { sum += type.Cost; break; }
+            }
+        }
+        return sum;
+    }
+}
