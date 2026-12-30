@@ -86,6 +86,14 @@ public partial class SelfTest
         await Point(goal);
         Check("a click on a neighbour shows the fight", Coastal().Chosen == goal && Has("Fight") && Fits() && Inside(), $"{Coastal().Chosen} {goal}");
         Shoot("conquest-region");
+        foreach ((string what, Vector3 off, Vector2 down) in ((string, Vector3, Vector2)[])[("sign", CoastSigns.Above, new(20, 16)), ("name", CoastSigns.Above, new(0, 40))])
+        {
+            Coastal().Choose(null);
+            await Frames(60);
+            await Click(Coastal().View.Camera.UnprojectPosition(Coastal().View.PlaceOf(goal) + off) + down, MouseButton.Left);
+            await Frames(5);
+            Check($"its {what} takes the click too", Coastal().Chosen == goal, $"{Coastal().Chosen} {goal}");
+        }
         foreach (int size in (int[])[4, 2])
         {
             Video.Set(Setting.InterfaceSize, size);

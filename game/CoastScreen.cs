@@ -118,7 +118,7 @@ public sealed partial class CoastScreen(War? war) : Control
         {
             int n = region.Number;
             bool open = _news == null && !IsNew && !_war.Over && _war.FightFor(n) != null;
-            _view.Light(n, n == _chosen ? 2 : along.Contains(n) ? 1.5f : _chosen != null && _war.FightFor(_chosen.Value) != null ? 0 : n == _under && open ? 2 : open ? 0.8f : n == _under ? 0.3f : 0);
+            _view.Light(n, n == _chosen ? 2 : along.Contains(n) ? 1.5f : _war.IsLast ? 0.45f : _chosen != null && _war.FightFor(_chosen.Value) != null ? 0 : n == _under && open ? 2 : open ? 0.8f : n == _under ? 0.3f : 0);
         }
     }
 

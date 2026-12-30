@@ -60,6 +60,7 @@ public partial class SelfTest
         main.ShowCoast();
         await Until(() => Coastal().Plays && Reads(T("The last battle").Caps()) || !Coastal().Plays, 1500);
         Check("the map plays it, with all their faces", Coastal().Plays && Find<CommanderFace>(main).Count(f => f.IsVisibleInTree()) >= war.Standing.Length);
+        await Frames(14);
         Shoot("last-herald");
         await Skip();
         int[] left = war.Standing;
@@ -100,6 +101,7 @@ public partial class SelfTest
         await Press("To the map");
         await Until(() => !Coastal().Plays || Find<Label>(main).Any(l => l.IsVisibleInTree() && left.Any(p => l.Text == T(Words.Of(war.Powers[p].Country, Memory.Fallen)))), 1500);
         Check("each of them says farewell when he falls", Coastal().Plays);
+        await Frames(14);
         Shoot("last-farewell");
         for (int n = 0; n < 6 && !Has("New"); n++) { Coastal().Hurry(); await Frames(10); }
         Check("the end has the farewell of everybody whom he has beaten", Has("New") && war.Powers.Skip(1).Where(p => p.FellTo == War.Player).All(p => Find<Label>(main).Any(l => l.Text == T(Words.Of(p.Country, Memory.Fallen)))) && Fits() && Inside());

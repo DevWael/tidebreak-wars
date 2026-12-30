@@ -409,7 +409,7 @@ public sealed partial class War
         try { war = JsonSerializer.Deserialize<War>(text, Json); }
         catch (JsonException) { return null; }
         if (war is not { Version: Layout } || !war.MakesSense()) return null;
-        if (war.Fight == null && !war.Ends) { war.Ends = true; war.Gather(); } // from before there was a last battle
+        if (war.Fight == null && !war.Ends) { war.Ends = true; war.Gather(war.News); } // from before there was a last battle
         return war;
     }
 
