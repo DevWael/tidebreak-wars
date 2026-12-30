@@ -1,0 +1,52 @@
+a_france_welcome0 | Adelante | [lifts high, then opens slowly] ¡Adelante! [glides down, curls the last word] Ya está lista su mesa frente al mar. | -
+a_france_winning0 | postre | [bright, runs straight on] ¡Ya casi ganamos! [playful, louder, up on postre] ¡Nadie se va sin postre! | -
+a_france_losing0 | Muévase | [hard, one height, no charm] ¡Nos van a ganar! [outraged, faster, running up] ¡Y la cuenta la pagamos nosotros! [the peak, one sharp beat] ¡Muévase! | -
+a_france_flood_soon0 | alto | [loud, already climbing] ¡Agua en la puerta! [jumps to the top on alto] ¡A terreno alto! [same height, chopped] ¡Diez segundos! | -
+a_france_ebb_soon0 | profundas | [high start, sliding down fast] ¡El mar nos abandona! [two dry beats, lower] ¡Diez segundos! [lowest, weight on profundas] ¡A aguas profundas! | -
+a_france_flood0 | alta | [smooth, alta lifted like silver] Marea alta. [ushers them past, light bow] Los barcos, por aquí, por favor. | -
+a_france_ebb0 | público | [velvet, down one stair] Marea baja. [presents it, tiny curl up on público] El fondo está abierto al público. | - | moment=The water has gone and left the bottom clean and wide. You unhook the velvet rope like a man who opens an exhibition.
+a_france_tide_risk0 | Arriba | [no smile, straight and fast] ¡Se nos hunden los vehículos! [snaps, throws Arriba upward] ¡Arriba, rápido! | -
+a_france_ship_risk0 | profundas | [tight and level, running on] ¡Los barcos van a encallar! [hard on profundas, then drops] ¡Aguas profundas, rápido! | -
+a_france_ship_aground0 | levantarse | [starts grand, stops short] Un barco encalló. [helpless sigh, leans on levantarse] Y no quiere levantarse. | -
+a_france_tank_drowned0 | avisar | [soft, almost tender] El mar se llevó un vehículo... [cool, clipped, bites avisar] sin avisar. | -
+a_france_sea_stopped0 | mesa | [discreet, regrets it lightly] Edificio inundado. [drawls, leans on mesa] El mar ocupó la mejor mesa. | -
+a_france_ice_risk0 | hielo | [thin and high, sharp on hielo] ¡Se rompe el hielo! [broader, a step lower] ¡Todos los vehículos a tierra! | -
+a_france_ice_ship_risk0 | hielo | [stabs hielo, very high] ¡El hielo encierra los barcos! [wide, a tone lower] ¡Sáquenlos! | -
+a_france_ice_broken0 | firme | [sinks, hardly any sound] El hielo se tragó un vehículo. [wondering, thins out on firme] Y se veía tan firme. | -
+a_france_vent_taken0 | agradece | [purrs, round and full] La fumarola es nuestra. [mock formal, dancing down to agradece] La caja se lo agradece. | -
+a_france_vent_taken1 | usted | [feather light, usted a touch lower] Una fumarola para usted. [tossed back lightly while walking off] Invita la casa. | -
+a_france_vent_lost0 | propina | [flat, no curl] Se llevaron una fumarola. [offended, curls up on propina] Ni propina dejaron. | -
+a_france_vent_lost1 | despedirse | [scandalised, quick run upwards] ¡Nos robaron una fumarola! [calls after them, falls on despedirse] ¡Y sin despedirse! | -
+a_france_vent_threat0 | fumarola | [hard and dry, up on fumarola] ¡Están en nuestra fumarola! [pushes, one breath, level] ¡Cierren la puerta! | -
+a_france_attacked0 | reservación | [cuts in, sharp and quick] ¡Molestan a una unidad! [indignant, tumbling up to reservación] ¡Y sin reservación! | -
+a_france_base_attacked0 | base | [thrown out, highest of all] ¡La base! [quick, running on below it] ¡Nos están rompiendo las ventanas! | -
+a_france_hq_danger0 | Sálvelo | [tight and low, all charm gone] ¡El centro de mando! [faster, same height] ¡Se viene abajo! [the peak, weight on Sálvelo, an order] ¡Sálvelo! | -
+a_france_building_lost0 | cobro | [lowers it gently, half voice] Un edificio menos. [consoling, smooth, small lift on cobro] No se lo cobro. | -
+a_france_command_lost0 | aire libre | [no colour, stops on it] Cayó el centro de mando. [one breath, upright, lifts on aire libre] Desde hoy servimos al aire libre. | -
+a_france_unit_lost0 | Nadie | [short, eyes down] Perdimos una unidad. [tender, hardly any melody, rests on Nadie] Nadie toca esa silla. | -
+a_france_ship_lost0 | luces | [long vowel, sinking] Perdimos un barco. [softer still, hardly there, luces fading] Bajen las luces. | -
+a_france_air_lost0 | final | [half lift, then lets go] Aeronave perdida. [admiring, slow, soft end on final] Elegante hasta el final. | -
+a_france_air_raid0 | Aviones | [spits it out, high on Aviones] ¡Aviones enemigos! [lower, sweeping, one line] ¡Lejos de las ventanas! | ¡Miren el cielo! ¡Lejos de las ventanas!
+a_france_submarine0 | submarino | [low, very even, leans on submarino] Un submarino, aquí abajo. [quieter, each word placed] Que nadie mueva un plato. | Algo pasa aquí abajo. Que nadie mueva un plato.
+a_france_bridge_down0 | servicio | [unruffled, level, a step deeper] El puente ya no está. [charming again, light, curls up on servicio] Por la puerta de servicio, por favor. | -
+a_france_capturing0 | cocina | [furious, running, one height] ¡Nos quitan el edificio! [higher, voice slips on cocina] ¡Mi cocina, no! | -
+a_france_captured0 | administración | [grand, opens wide] El edificio es nuestro. [aside, dry, corner of mouth, even on administración] Bajo nueva administración. | -
+a_france_hacked0 | Velas | [hisses it, smile held on] ¡Nos apagaron un edificio! [light and quick, flicks up on Velas] ¡Velas, por favor! | -
+a_france_ready0 | mesa | [crisp, a plate arrives] Edificio listo. [leans in, rising on mesa] ¿Para qué mesa? | -
+a_france_special_ready0 | orgulloso | [holds back, unveils it slowly] Lista la unidad especial. [confides it, warm curl on orgulloso] El chef está orgulloso. | -
+a_france_no_money0 | casa | [blank, a small stop] No queda dinero. [it dawns on him, sinks on casa] Y yo con mi "invita la casa". | -
+a_france_low_power0 | luz | [urgent undertone, firm on luz] ¡Nos falta luz! [clear, quicker, a step higher] ¡Una planta eléctrica, pronto! | -
+a_france_bad_place0 | reservada | [kind no, goes up] Ahí no. [apologises with a little slide on reservada] Esa mesa está reservada. | -
+a_france_job_cancelled0 | Cancelado | [tears it off, brisk] Cancelado. [hums it away, no weight] Invita la casa. | -
+a_france_sold0 | gusto | [satisfied, closes low] Edificio vendido. [lingers, tastes gusto with a warm voice] A un caballero de buen gusto. | -
+a_france_repair_start0 | reluciente | [busy, rolling along] Reparando. [polishes reluciente, lifts it] Va a quedar reluciente. | -
+a_france_enemy_power0 | terrible | [cold metal, hard on terrible] ¡Tienen un arma terrible! [lower, a flat order] ¡Destrúyala! [pushes from behind, shorter] ¡Pronto! | ¡Tienen una máquina terrible! ¡Desmóntela! ¡Pronto!
+a_france_enemy_ready0 | lista | [icy, one height, lista cut sharp] ¡El arma de ellos está lista! [hard, a step down] ¡Sepárense! [wider, for the whole room] ¡Todos! | ¡La máquina de ellos está lista! ¡Sepárense! ¡Todos!
+a_france_strike0 | rojo | [sharp, not yet full] ¡Nos cae encima! [racing up to rojo] ¡Fuera del círculo rojo! [lower, hard] ¡Ya! | -
+a_france_strike_stopped0 | Detuvimos | [too calm, trembles on Detuvimos] Detuvimos el ataque. [breath returns, small lift] ¿La cena? [charm is back, gliding down] Invita la casa. | Lo detuvimos a tiempo. ¿La cena? Invita la casa.
+a_france_power_ready0 | bromas | [sober, every word laid down] Nuestra arma está lista. [closer, lower, weight on bromas] Se acabaron las bromas. | Nuestra máquina está lista. Se acabaron las bromas.
+a_france_choose_target0 | dónde | [asks quietly, small weight on dónde] ¿Y dónde sería? [neutral, level, voice stays open] Muéstreme en el mapa. | -
+a_france_launched0 | devoluciones | [follows it up, stretched] Arma lanzada. [turns away, shuts low on devoluciones] No se aceptan devoluciones. | Ya va en camino. No se aceptan devoluciones.
+a_france_our_strike_stopped0 | bandeja | [disbelief, voice held up] Nuestro ataque no llegó. [small sad slide to the floor on bandeja] Se cayó de la bandeja. | El nuestro no llegó. Se cayó de la bandeja.
+a_france_victory0 | Ganamos | [bursts, higher than ever] ¡Ganamos! [throws them open, laughing] ¡Abran todas las puertas! [one long swinging climb] ¡Esta noche cena el puerto entero! [flung over the crowd, loud and long] ¡Invita la casa! | -
+a_france_defeat0 | hora | [simple, puts it down] Perdimos. [warms from word to word] Pero su mesa sigue siendo suya. [quiet stop, hopeful curl on hora] ¿Mañana, a la misma hora? | -

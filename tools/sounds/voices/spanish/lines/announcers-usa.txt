@@ -1,0 +1,52 @@
+a_usa_welcome0 | suyo | [broad wave, highest on suyo] El puerto es suyo, capitán. [lower, slower, settles down] Siéntese. [thrown away on the breath] Ya hay café. | -
+a_usa_winning0 | nada | [opens wide, climbs to nada] ¡Estamos a nada de ganar! [warm push, a step lower] ¡Despacito y a puerto, capitán! | -
+a_usa_losing0 | pie | [low and flat, no lift] ¡Les falta poco para ganar! [firmer, leans on pie] ¡De pie, capitán! | -
+a_usa_flood_soon0 | alto | [drops, all the ease gone] ¡Agua, capitán! [lowest and firmest, full weight on alto] ¡Suban a terreno alto! [same depth, clipped] ¡Diez segundos! | -
+a_usa_ebb_soon0 | profundas | [starts high, steps down] ¡El mar se nos va! [low, all weight on profundas] ¡A aguas profundas! [lowest, bitten off] ¡Diez segundos! | -
+a_usa_flood0 | pasear | [lazy swell, up and over] Marea alta. [rolls down and away, long on pasear] Saque los barcos a pasear, capitán. | -
+a_usa_ebb0 | firme | [short, level, down] Marea baja. [even, leans on firme] Arena firme. [waves it off lightly] Pase nomás. | -
+a_usa_tide_risk0 | cerro | [drops low, tight and fast] ¡El agua alcanzó a los vehículos! [harder, pushes up on cerro] ¡Súbalos al cerro! | -
+a_usa_ship_risk0 | hondo | [tight, almost through teeth] ¡Los barcos ya rozan el fondo! [leans hard on hondo] ¡Sáquelos a lo hondo! | -
+a_usa_ship_aground0 | encallado | [one flat bump on encallado, stops] Barco encallado. [long easy breath through it] Pues a esperar el agua. | -
+a_usa_tank_drowned0 | nada | [drops, breath out the nose] Perdimos un vehículo. [quiet, wave barely lifts, down on nada] El mar no devuelve nada. | -
+a_usa_sea_stopped0 | mojó | [amused, up on mojó] Se nos mojó un edificio. [strolls downhill, no hurry] Con la marea baja, revive. | -
+a_usa_ice_risk0 | Saque | [very low, words close together] ¡El hielo se está partiendo! [sudden weight on Saque] ¡Saque los vehículos! | -
+a_usa_ice_ship_risk0 | todos | [dark, vowel pressed short] ¡Se congela el mar! [builds, lands hard on todos] ¡Barcos afuera, todos! | -
+a_usa_ice_broken0 | abajo | [plain, a small stop after] Cedió el hielo. [sinks slowly, weight on abajo] Allá abajo quedó un vehículo. | -
+a_usa_vent_taken0 | calorcito | [bright bump, pleased] La fumarola es nuestra. [melts down, drawn out] Qué calorcito. | -
+a_usa_vent_taken1 | fumarola | [quick, over the shoulder, fumarola lifts] Ganamos una fumarola. [mumbled, happy, dropping] Ya hay café. | -
+a_usa_vent_lost0 | ella | [short huff, downward] Nos quitaron una fumarola. [calm nudge, lifts on ella] Vaya por ella. | -
+a_usa_vent_lost1 | Eso | [even, a touch darker] Perdimos una fumarola. [short, leans back] Ah, no. [stretches Eso, shuts the rest] Eso sí que no. | -
+a_usa_vent_threat0 | fumarola | [tense, loud on fumarola] ¡Andan en nuestra fumarola! [lower, no smile left] ¡Mande a alguien! | -
+a_usa_attacked0 | unidad | [low and firm, weight on unidad] Atacan a una unidad. [quicker, a light push forward] Vaya a echarle una mano. | Una unidad está en apuros. Vaya a echarle una mano.
+a_usa_base_attacked0 | base | [low and big, digs in on base] ¡Atacan la base! [calls across water, falling] ¡Véngase para la casa! | ¡Hay problemas en la base! ¡Véngase para la casa!
+a_usa_hq_danger0 | mando | [rough, biggest on mando] ¡Se cae el centro de mando! [lower and hard, short breath] ¡Regrese, rápido! | -
+a_usa_building_lost0 | nadie | [breath out, then level] Perdimos un edificio. [lighter, relieved, warm on nadie] No había nadie. [worn smooth, low and easy] Ya hay café. | -
+a_usa_command_lost0 | sigo | [no wave at all, full stop] Cayó el centro de mando... [close and warm, rests on sigo] Aquí sigo, capitán. | -
+a_usa_unit_lost0 | seguir | [soft drop, one breath] Perdimos una unidad. [steady, already moving on] Hay que seguir. | -
+a_usa_ship_lost0 | conocía | [sinks slowly to the floor] Perdimos un barco... [throat tight, tiny lift on conocía] Yo lo conocía. | -
+a_usa_air_lost0 | solo | [falls in three small steps] Perdimos una aeronave. [looks up, thinner, long on solo] Qué solo quedó el cielo. | -
+a_usa_air_raid0 | cielo | [sharp and low, no warm-up] ¡Aviones enemigos! [jumps on cielo, hard] ¡Ojos al cielo, capitán! | ¡Vienen por el aire! ¡Ojos al cielo, capitán!
+a_usa_submarine0 | conozco | [low, hardly moving his lips] Submarino enemigo. [darker, close, little air, leans on conozco] Ese ruido lo conozco. | Algo anda aquí debajo. Ese ruido lo conozco.
+a_usa_bridge_down0 | dónde | [matter of fact, dips low] Se cayó el puente. [ambles up, then settles on dónde] Ya hallaremos por dónde. | -
+a_usa_capturing0 | edificio | [growls it, weight on edificio] ¡Nos están quitando un edificio! [lower, shoves it out] ¡Sáquelos de ahí! | -
+a_usa_captured0 | puerta | [pleased, swings up] El edificio es nuestro. [mutters it like a buyer, long on puerta] Y mire qué buena puerta. | -
+a_usa_hacked0 | apagaron | [puzzled, slower on apagaron] Nos apagaron un edificio. [settles him with a low hum] Ya volverá solito. | -
+a_usa_ready0 | Listo | [easy ripple, warm lift on Listo] Listo el edificio, capitán. | -
+a_usa_special_ready0 | lona | [proud, chest wide, swells to the end] ¡Lista la unidad especial! [lighter, calls over his shoulder, up on lona] ¡Quítenle la lona! | -
+a_usa_no_money0 | dinero | [rueful, dinero long and low] Se acabó el dinero. [shrugged off, a bit brighter] Ya hay café. | -
+a_usa_low_power0 | planta | [no smile, serious, flat] La luz anda floja. [clear, rises on planta] Háganos una planta eléctrica. | -
+a_usa_bad_place0 | Ahí | [friendly, short tap on Ahí] Ahí no se puede. [slides along, no weight] Un poquito más allá. | -
+a_usa_job_cancelled0 | nada | [light, over quickly] Cancelado. [soft roll to the bottom, on nada] No pasa nada. | -
+a_usa_sold0 | precio | [dry, even, like counting] Vendido el edificio. [satisfied, drops and stops] Buen precio. | -
+a_usa_repair_start0 | nuestras manos | [rolls up, relaxed] Lo estamos arreglando. [low, warm and long on nuestras manos] Déjelo en nuestras manos. | -
+a_usa_enemy_power0 | pie | [cold, uncle gone, low] Construyeron un arma grande. [quieter still, very firm on pie] No podemos dejarla en pie. | Construyeron una máquina grande. No podemos dejarla en pie.
+a_usa_enemy_ready0 | lista | [drops to the bottom, plants lista] Esa arma ya está lista. [no breath between, steady] Puede caer en cualquier momento. | Esa máquina ya está lista. Puede caer en cualquier momento.
+a_usa_strike0 | rojo | [hard and close, down] ¡Ahí viene! [lower still, full weight on rojo] ¡Salgan del círculo rojo! | -
+a_usa_strike_stopped0 | Paramos | [careful, breath falls on Paramos] Paramos el ataque. [long breath out inside it] Respire. [relieved, creaky low voice, warming] Ya hay café. | Lo paramos a tiempo. Respire. Ya hay café.
+a_usa_power_ready0 | Usted | [low, even, unsmiling] Nuestra arma está lista. [hands it over, leans gently on Usted] Usted decide, capitán. | La nuestra está lista. Usted decide, capitán.
+a_usa_choose_target0 | lugar | [open, level, small lift on lugar] Escoja el lugar, capitán. [slow as a tide, falling] Sin prisa. | -
+a_usa_launched0 | vuelve | [rises with it, full] Allá va el arma. [the pride leaks out, lower on vuelve] Esa ya no vuelve. | Allá va. Esa ya no vuelve.
+a_usa_our_strike_stopped0 | nuevo | [grunts, slides down] Nos pararon el ataque. [sturdy and round, lifts on nuevo] Va de nuevo. | Nos lo pararon. Va de nuevo.
+a_usa_victory0 | Ganamos | [voice flies open like a window] ¡Ganamos! [tumbles upward, amazed] ¡Cuarenta años en el mar, [big wave on nunca] y nunca había visto algo así! [belly laugh under the words] ¡Todos a casa! | -
+a_usa_defeat0 | todos | [gentle, straight down] Perdimos. [lifts a little, thankful, warm on todos] Pero regresaron todos. [arm round him, half breath] Venga, capitán... [softest of the night] Ya hay café. | -

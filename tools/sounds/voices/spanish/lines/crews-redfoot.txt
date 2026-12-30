@@ -1,0 +1,21 @@
+v_redfoot_select0 | pase | [wide open, rolling down twice] ¡Pase, pase! | -
+v_redfoot_select1 | tecito | [cosy, long warm vowel on tecito] ¿Un tecito primero? | -
+v_redfoot_select2 | falta | [voice breaks into a hug on falta] ¡Qué falta me hizo! | -
+v_redfoot_select3 | cabemos | [broad warm slap] ¡Siéntese, [squeezed upwards, very merry on cabemos] sí cabemos! | -
+v_redfoot_select4 | abrazo | [mouth full, searching around] ¿Quién llama? [swells like an accordion, warm on abrazo] ¡Venga un abrazo! | -
+v_redfoot_move0 | arriba | [swings down twice, throws arriba up] ¡Uno, dos y arriba! | -
+v_redfoot_move1 | canta | [half sung, happily off the note on canta] ¡El que camina, canta! | -
+v_redfoot_move2 | toda | [amazed, toda stretched very wide] ¡Viene toda la cuadra! | -
+v_redfoot_move3 | mano | [low and woolly, warm on mano] Deme la mano. Eso es. | -
+v_redfoot_move4 | apúrense | [wounded, sliding down] ¿Canto feo? [bounces back, roaring with pleasure] ¡Pues apúrense! | -
+v_redfoot_attack0 | brazo | [great bell, brazo wide and long] ¡Del brazo, amigos! | ¡De la mano, amigos!
+v_redfoot_attack1 | vecinos | [running, voice bounces up on vecinos] ¡Vamos, vecinos! | ¡Salgan todos, vengan!
+v_redfoot_attack2 | aquí | [low rumble, pushes on aquí] ¡Dele, que aquí estoy! | ¡Dele, yo lo acompaño!
+v_redfoot_attack3 | nosotros | [knocks with the voice, bright on nosotros] ¡Abran, somos nosotros! | ¡Hola, somos nosotros!
+v_redfoot_attack4 | sin té | [gallops, hoarse and gleeful] ¡El último [horrified at himself, sin té hit hardest] se queda sin té! | ¡El último lava los vasos!
+v_redfoot_ability0 | mano | [strained, climbs hard to mano] ¡Denme una mano, todos! | ¡Vengan a ayudar todos!
+v_redfoot_ability1 | Empujen | [deep groan on Empujen, then brighter] ¡Empujen, queridos! | ¡Otra vez, queridos!
+v_redfoot_ability2 | acá | [shocked, sliding high] ¿Todo eso solito? [rolls down warmly, lands on acá] ¡Deme acá! | ¿Todo eso solito? ¡Yo le ayudo!
+v_redfoot_retreat0 | té | [one bright surprised call] ¡Atrás! [hurries along, opens on té] ¡Ya está el té! | ¡A casa! ¡Ya está la sopa!
+v_redfoot_retreat1 | ruido | [tired low start] A casa, [ruido rolls up, cheerful] ¡y con ruido! | A casa, ¡y con música!
+v_redfoot_retreat2 | sirve | [firm, good-humoured, brisk] ¡Uno por uno! [drops cosily, lands on sirve] El último sirve el té. | ¡Sin empujar! El último sirve el té.

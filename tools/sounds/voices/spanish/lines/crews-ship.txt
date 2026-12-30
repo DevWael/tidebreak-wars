@@ -1,0 +1,21 @@
+v_ship_select0 | linda | [level, linda gently lifted] Qué linda mañana. | -
+v_ship_select1 | Decía | [polite and even, small lift on Decía] ¿Decía usted? | -
+v_ship_select2 | té | [light regret on té, then resolved] El té puede esperar. | -
+v_ship_select3 | asiento | [bows low, then smooth up to asiento] Siga, tome asiento. | -
+v_ship_select4 | Casi | [calm as a glass of water] El mar es paciente. [waits, then dry, Casi very small] Casi siempre. | -
+v_ship_move0 | ancla | [clear lift on ancla, rest feather light] El ancla, por favor. | -
+v_ship_move1 | paseíto | [murmured, unhurried, long on paseíto] Un paseíto. | -
+v_ship_move2 | calma | [cool, half aside, calma lightly pressed] Con calma, señores. | -
+v_ship_move3 | encanta | [hums into it, warmth opens on encanta] Esta vista me encanta. | -
+v_ship_move4 | té | [unruffled, level, each word separately placed] Llegamos justo [half a stop, places té like a cup] para el té. | -
+v_ship_attack0 | Bailamos | [bright, up on the toes] ¿Bailamos? [answers himself, firm step down] Bailamos. | Después de ustedes.
+v_ship_attack1 | pena | [brisk apology, long on pena] Qué pena con ustedes. | Con permiso, con permiso.
+v_ship_attack2 | ahora | [silk, holding them all back] Si son tan amables... [cracks like a flag] ¡ahora! | Atentos, por favor... ¡ya!
+v_ship_attack3 | ruido | [courtly, hesitates, then lays ruido down softly] Disculpen el ruido. | Va a sonar un poquito.
+v_ship_attack4 | mejores | [ceremonial, rising, savours mejores] Con mis mejores [chest voice, rings to the end] deseos. | Con un cordial saludo.
+v_ship_ability0 | toca | [quiet pride, toca a little taller] Creo que nos toca. | Ahora vamos nosotros.
+v_ship_ability1 | Música | [rings out, glowing on Música] ¡Música, maestro! | ¡La pieza grande, por favor!
+v_ship_ability2 | oídos | [grand, filling the hall] Damas y caballeros... [leans down, confidential, lifts on oídos] tápense los oídos. | Damas y caballeros... va a sonar fuerte.
+v_ship_retreat0 | tarde | [mild surprise, light lift on tarde] ¿Ya es tan tarde? | Cómo pasa el tiempo.
+v_ship_retreat1 | íbamos | [clipped, dignity rises on íbamos] Igual ya nos íbamos. | De todos modos era tarde.
+v_ship_retreat2 | suficiente | [lowered voice, suficiente a little longer] Ya fue suficiente emoción, [straightens up, two light closing notes] gracias. | Por hoy es suficiente, gracias.

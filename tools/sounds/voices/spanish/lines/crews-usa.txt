@@ -1,0 +1,12 @@
+v_usa_select0 | solecito | [big lazy hello, swings to solecito] ¡Hola, solecito! | -
+v_usa_select1 | mastico | [full cheek, muffled, long on mastico] Espérese, que mastico. | -
+v_usa_select2 | vacía | [a little too innocent, bright on vacía] Boca vacía. [quick push, ends wide open] ¡Diga! | -
+v_usa_select3 | sándwich | [neighbourly, stretched wide] Soy toda oídos. [drops low, protective, weight on sándwich] Mi sándwich no se toca. | -
+v_usa_move0 | yo | [hungry swoop up, snatches yo] ¡Eso me lo llevo yo! | -
+v_usa_move1 | hambre | [drawls it, dreamy and round on hambre] Qué hambre. [snaps awake, short] ¡Vámonos! | -
+v_usa_move2 | bajo | [casual, light, half aside] Si venden comida, [settled, sunny, lands on bajo] yo me bajo. | -
+v_usa_attack0 | comer | [rings across a whole valley, long on comer] ¡A comer todos! | ¡Ya está la mesa!
+v_usa_attack1 | grande | [ladles it out, bounces up on grande] ¡Sale un plato grande! | ¡Otro plato para la mesa!
+v_usa_attack2 | más | [motherly, leaning in close] ¿Se quedó con hambre? [whoops, más big, wide and long] ¡Hay más! | ¿Le sirvo otro poco? ¡Hay más!
+v_usa_retreat0 | cena | [perks up, hurries to cena] ¡A casa, que hay cena! | ¡Ya huele a cena!
+v_usa_retreat1 | hambre | [consoling, slow and low] No perdimos. [mouth waters, rolls into hambre] Nos dio hambre. | Ya volvemos. Nos dio hambre.

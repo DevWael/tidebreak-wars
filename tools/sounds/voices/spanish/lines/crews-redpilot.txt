@@ -1,0 +1,21 @@
+v_redpilot_select0 | Yo | [struck like a small bell, high] Yo. [tidied away, a clean upward cut] Por supuesto. | -
+v_redpilot_select1 | Excelente | [savoured like a sweet, Excelente stretched high] Excelente elección. | -
+v_redpilot_select2 | antes | [races upstairs, slams antes] ¡Lista antes que usted! | -
+v_redpilot_select3 | Pueden | [regal, Pueden stretched, clean finish] Pueden mirar. | -
+v_redpilot_select4 | yo | [pitying wave, low and general] Pilotos hay muchos. [proud, single high note on yo] Y estoy yo. | -
+v_redpilot_move0 | paso | [ringing, parts the clouds, high on paso] ¡Abran paso, nubes! | -
+v_redpilot_move1 | subo | [rises without a ceiling, highest on subo] ¡Miren cómo subo! | -
+v_redpilot_move2 | mío | [stamps hard on mío] ¡Ese cielo es mío! | -
+v_redpilot_move3 | recta | [one clean stroke, admires recta, long] Más recta, imposible. | -
+v_redpilot_move4 | Pobrecito | [astonished, thin and high] ¿Viento en contra? [short bright pity, dropping] Pobrecito. | -
+v_redpilot_attack0 | quién | [fanfare, curls high around quién] ¡Miren quién llegó! | ¡Miren, soy yo!
+v_redpilot_attack1 | Primera | [Primera cracks like a pointer on wood] ¡Primera lección! | ¡Tomen nota!
+v_redpilot_attack2 | una | [cool edge, savours una, low] Con una vez basta. | Un intento basta.
+v_redpilot_attack3 | mí | [long loop of the pen] Firmado... [sets the dot, triumphant] ¡por mí! | Firma... ¡su servidora!
+v_redpilot_attack4 | nombre | [from the winner's step, nombre highest] ¡Apréndanse mi nombre! [rattles brightly, helpful, ends high] ¡Va en el informe! | ¡Anoten mi nombre! ¡En letras grandes!
+v_redpilot_ability0 | fin | [tight, impatient, clipped] ¡Telón! [bursts out into the light] ¡Por fin! | ¡A escena! ¡Por fin!
+v_redpilot_ability1 | Todo | [wide vibrato, climbs over Todo] ¡Todo lo que tengo! | ¡Ahora sí, todo!
+v_redpilot_ability2 | ensayo | [cuts the applause, amused, ensayo high and light] ¡Eso era el ensayo! | ¡Eso era la práctica!
+v_redpilot_retreat0 | Gané | [states it fast, clean cut on Gané] Gané. Me voy. | Terminé. Me voy.
+v_redpilot_retreat1 | suyo | [gracious crumb, drops on suyo] El resto es suyo. | Pueden terminarlo.
+v_redpilot_retreat2 | Saluda | [corrects a rumour, quick consonants] Una estrella no corre. [slow curtsy on Saluda, clean cut] Saluda y se va. | Una estrella no se apura. Saluda y se va.
