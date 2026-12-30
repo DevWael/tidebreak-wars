@@ -206,6 +206,30 @@ public partial class SelfTest
         typeof(Battle).GetField("<WentBack>k__BackingField", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(battle, 0); // as if nothing had been loaded: then his best stands there
         await InTongues("survival-end", async () => { main.PreviewResult([], []); await Frames(30); });
 
+        // ---- Sold ----
+
+        battle = main.StartMatch(MatchSetup.Survive(Seed, "Storm Coast", BotLevel.Medium));
+        await Frames(6);
+        HideWorld(battle);
+        int[] Cores(int player) => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == player && battle.Match.World.Types[battle.Now.Type[i]].KeepsAlive)];
+        await Quietly(battle, () => Force(battle, "Wave", 4));
+        int[] mine = Cores(0), others = [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == 0 && battle.Now.Kind[i] == Mover.Fixed && !mine.Contains(i))];
+        Check("only the last thing that counts asks", battle.IsLastSale(mine) && (mine.Length == 1 || !battle.IsLastSale([mine[0]])) && !battle.IsLastSale(others));
+        await Quietly(battle, () => Clear(battle, i => mine.Contains(i) && i != mine.First(m => battle.Now.Kind[m] == Mover.Fixed)));
+        mine = Cores(0);
+        await Tap(Key.Z);
+        battle.LookAt(new Vector2(battle.PlaceOf(mine[0]).X, battle.PlaceOf(mine[0]).Z));
+        await Frames(6);
+        Vector2 there = battle.Camera.UnprojectPosition(battle.PlaceOf(mine[0]) + Vector3.Up * 1.5f);
+        await Click(there, MouseButton.Left);
+        await Frames(15);
+        Check("a click with the tool on it asks and sells nothing", battle.AsksForLast && battle.Tool == Tool.Sell && battle.Now.Alive[mine[0]] && battle.Now.Winner < 0);
+        Shoot("survival-last-sale");
+        await Click(there, MouseButton.Left);
+        await Until(() => main.HasScreen, 100);
+        Check("the next click sells it, and no wave is blamed that never came", battle.Now.Winner == 1 && battle.Now.Wave is { Fights: false } && ResultScreen.Reason(battle) == "Your base is lost", ResultScreen.Reason(battle));
+        Shoot("survival-sold");
+
         // ---- Lost, with a friend ----
 
         battle = main.StartMatch(MatchSetup.Survive(Seed, "Storm Coast", BotLevel.Medium, friend: BotLevel.Easy).With("france", "usa", "russia"));
@@ -223,7 +247,7 @@ public partial class SelfTest
         {
             Video.Set(Setting.InterfaceSize, size);
             await Frames(5);
-            Check($"without his last building it is over, and the result fits, size {size}", battle.Now.Winner == 1 && Records.Book.Matches.Count == 2 && Fits() && Inside());
+            Check($"without his last building it is over, and the result fits, size {size}", battle.Now.Winner == 1 && Records.Book.Matches.Count == 3 && Fits() && Inside());
             Shoot($"survival-lost-{size}");
         }
         await Press("Main menu");

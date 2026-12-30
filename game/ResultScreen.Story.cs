@@ -62,13 +62,16 @@ public sealed partial class ResultScreen
     /// <summary>The numbers of the table already say how it was decided. Then no line stands above them.</summary>
     private static bool SaysItself(Battle battle) => battle.Mission == null && battle.Now is { Wave: null, Isle: null } now && (now.Harbour is not { } harbour || harbour.Held[now.Winner] >= Harbour.Goal);
 
+    /// <summary>For a base that no enemy destroyed.</summary>
+    private static string LostBase => T("Your base is lost.").TrimEnd('.', '。'); // the other reasons are no sentences with an end
+
     // How it was decided. Only what the figures say.
     internal static string Reason(Battle battle)
     {
         Snapshot now = battle.Now;
         bool won = battle.Won;
         if (battle.Mission is { } mission) return won ? Menu.Facts(T(mission.Title), mission.IsSharp ? "" : MatchChoice.NameOf(battle.Match.MissionLevel), Look.Minutes(now.Tick)) : battle.WhyLost;
-        if (now.Wave is { } wave) return ReasonOf(wave);
+        if (now.Wave is { } wave) return ReasonOf(wave, battle.SoldTheLast);
         if (now.Isle is { } isle) return won ? T("The island lies in the sea") : P(isle.Gone, $"It walked over your bases. {isle.Gone} part destroyed", $"It walked over your bases. {isle.Gone} parts destroyed");
         if (now.Harbour is { } harbour && harbour.Held[now.Winner] >= Harbour.Goal) return ReasonOf(battle, won);
         string who = Sides.Many || battle.Together != null ? Sides.FullName(now.Winner) : T("The enemy");
@@ -80,9 +83,9 @@ public sealed partial class ResultScreen
                 : P(points, $"{who} was the first to {points:N0} points. You came {place} of {Sides.Count}", $"{who} was the first to {points:N0} points. You came {place} of {Sides.Count}");
         }
         if (Sides.Many && battle.Base != null) return P(others, $"You outlived {others} other teams", $"You outlived {others} other teams");
-        if (battle.Together != null && (!won || battle.Verdict != null)) return battle.Base != null ? T($"{who} destroyed the base") : T($"{who} was the first to {points:N0} points");
+        if (battle.Together != null && (!won || battle.Verdict != null)) return battle.SoldTheLast ? LostBase : battle.Base != null ? T($"{who} destroyed the base") : T($"{who} was the first to {points:N0} points");
         return battle.Base != null
-            ? won ? T("You destroyed the enemy base") : T("The enemy destroyed your base")
+            ? won ? T("You destroyed the enemy base") : battle.SoldTheLast ? LostBase : T("The enemy destroyed your base")
             : won ? P(points, $"You were the first to {points:N0} points", $"You were the first to {points:N0} points") : P(points, $"The enemy was the first to {points:N0} points", $"The enemy was the first to {points:N0} points");
     }
 
@@ -102,7 +105,9 @@ public sealed partial class ResultScreen
         (string tag, Func<int, string> of) = Count(now);
         int me = Sides.Own, other = 1 - me;
         bool teams = battle.Match.Players.Length > 2;
-        Named(me, teams ? Sides.Name(me) : battle.Nation?.Name ?? T("You"), false);
+        // Two people are called by their names: they often lead the same country.
+        string? Person(int side) => battle.Together != null && !teams && Sides.PlayersOf(side) is [var one] ? Sides.PersonOf(one) : null;
+        Named(me, Person(me) ?? (teams ? Sides.Name(me) : battle.Nation?.Name ?? T("You")), false);
         if (now.Wave is { } wave) AddWaves(row, wave);
         else
         {
@@ -110,7 +115,7 @@ public sealed partial class ResultScreen
             Menu.Tag(row, tag, Kit.Quiet, Kit.Title);
             Number(of(other), HorizontalAlignment.Left);
         }
-        Named(other, teams ? T("The enemy") : battle.EnemyNation?.Name ?? T("The enemy"), true);
+        Named(other, Person(other) ?? (teams ? T("The enemy") : battle.EnemyNation?.Name ?? T("The enemy")), true);
 
         void Number(string text, HorizontalAlignment to)
         {
@@ -138,6 +143,7 @@ public sealed partial class ResultScreen
         else if (battle.Together?.Setup is { War: not 0 }) AddDeeds(panel, tight);
         else AddGround(panel);
         AddCup(panel);
+        AddChampion(panel);
         AddDays(panel);
         HBoxContainer both = Menu.Row(panel, 30);
         if (Sides.Many) Ranks(Menu.Column(both, tight ? 4 : 8), now, tight);

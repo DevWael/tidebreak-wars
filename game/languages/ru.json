@@ -1502,6 +1502,7 @@
   },
   "HOW TO PLAY": "КАК ИГРАТЬ",
   "No matches yet": "Матчей пока нет",
+  "No matches yet#replays": "Матчей пока нет",
   "{0} won, {1} lost": "побед {0}, поражений {1}",
   "{0} medals": {
    "one": "{0} медаль",
@@ -1612,6 +1613,8 @@
   "Four teams of 2": "Четыре команды по 2",
   "Your country": "Ваша страна",
   "Random": "Случайно",
+  "Random#place": "Случайно",
+  "{0}#level": "{0}",
   "Closed": "Закрыто",
   "{0} starts very near to you": "Совсем рядом с вами: {0}",
   "{0} start very near to you": "Совсем рядом с вами: {0}",
@@ -1682,6 +1685,7 @@
   "-{0}% distance to find them": "Дальность обнаружения -{0}%",
   "-{0}% when the target has no light": "-{0}%, если цель без света",
   "Back to normal": "Сбросить",
+  "Back to normal#camera": "Сбросить",
   "Fewer orders": "Меньше приказов",
   "All orders": "Все приказы"
  },
@@ -2166,7 +2170,10 @@
   "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "Большой транспортный вертолёт. Берёт 6 отрядов пехоты или 3 машины. Без оружия.",
   "Everybody out": "Все наружу",
   "Set the flag": "Поставить флаг",
-  "Press {0}, then {1} on the glowing vent.": "Нажмите {0}, потом {1} на светящемся гейзере."
+  "Press {0}, then {1} on the glowing vent.": "Нажмите {0}, потом {1} на светящемся гейзере.",
+  "Flies home to load": "Летит за боезапасом",
+  "The bomber was shot down": "Бомбардировщик сбит",
+  "The missile was shot down": "Ракета сбита"
  },
  "battle: building and money": {
   "Needs {0}": "Нужно: {0}",
@@ -2652,7 +2659,6 @@
   "CHOOSE": "ВЫБОР",
   "You earn them in battle. Next choice at {0}.": "Их дают за бой. Следующий выбор: {0}.",
   "You earn them in battle.": "Их дают за бой.",
-  "Does": "Действие",
   "Against it": "Против",
   "Lost most to": "Главная причина потерь",
   "Answer": "Ответ",
@@ -3703,7 +3709,12 @@
   "Restart mission": "Начать заново",
   "Next mission": "Следующая миссия",
   "Try again": "Ещё попытка",
-  "About {0} minutes": "около {0} минут",
+  "About {0} minutes": {
+   "one": "около {0} минуты",
+   "few": "около {0} минут",
+   "many": "около {0} минут",
+   "other": "около {0} минут"
+  },
   "All your units are lost.": "Вы потеряли всех юнитов.",
   "Your base is lost.": "Вы потеряли базу.",
   "Station Nine": "Девятая станция",
@@ -5102,6 +5113,7 @@
   "If we lose": "Если проиграем",
   "Holds#region": "Выстоит",
   "Lost#region": "Потерян",
+  "Lost#if we stay away": "Потерян",
   "Won#region": "Захвачен",
   "WAVE {0} BEATEN": "ВОЛНА {0} ОТБИТА",
   "GREAT WAVE {0} BEATEN": "БОЛЬШАЯ ВОЛНА {0} ОТБИТА",

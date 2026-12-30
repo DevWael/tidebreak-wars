@@ -51,6 +51,8 @@ Three play everybody against everybody, three matches. Four to eight play knock-
 
 Whoever goes home has lost what he has not played, also when a computer goes on for him and wins.
 
+The page after the last match shows the cup with the name of who has won it all, and so does the plan at the table.
+
 ### Watching
 
 - **One pair of eyes at a time.** Who watches sees what one side sees, with its fog, never the whole coast. In the same room one word is enough to give away a base.

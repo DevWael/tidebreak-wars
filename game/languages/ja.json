@@ -1469,6 +1469,7 @@
   },
   "HOW TO PLAY": "遊び方",
   "No matches yet": "対戦記録なし",
+  "No matches yet#replays": "対戦記録なし",
   "{0} won, {1} lost": "{0}勝{1}敗",
   "{0} medals": {
    "other": "勲章：{0}"
@@ -1561,6 +1562,8 @@
   "Four teams of 2": "2人組4チーム",
   "Your country": "あなたの国",
   "Random": "ランダム",
+  "Random#place": "ランダム",
+  "{0}#level": "{0}",
   "Closed": "なし",
   "{0} starts very near to you": "{0}の開始地点がすぐ近くです",
   "{0} start very near to you": "{0}の開始地点がすぐ近くです",
@@ -1631,6 +1634,7 @@
   "-{0}% distance to find them": "発見距離-{0}%",
   "-{0}% when the target has no light": "目標に明かりがなければ-{0}%",
   "Back to normal": "標準に戻す",
+  "Back to normal#camera": "標準に戻す",
   "Fewer orders": "命令を簡略表示",
   "All orders": "すべての命令"
  },
@@ -2100,7 +2104,10 @@
   "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "大型輸送ヘリ。歩兵6個分隊か車両3両を運びます。武器なし。",
   "Everybody out": "全員降車",
   "Set the flag": "旗を立てる",
-  "Press {0}, then {1} on the glowing vent.": "{0}を押し、光る間欠泉に合わせて{1}。"
+  "Press {0}, then {1} on the glowing vent.": "{0}を押し、光る間欠泉に合わせて{1}。",
+  "Flies home to load": "補給のため帰還中",
+  "The bomber was shot down": "爆撃機が撃墜されました",
+  "The missile was shot down": "ミサイルが迎撃されました"
  },
  "battle: building and money": {
   "Needs {0}": "{0}が必要",
@@ -2514,7 +2521,6 @@
   "CHOOSE": "選択",
   "You earn them in battle. Next choice at {0}.": "戦闘で得られる。次の選択：{0}。",
   "You earn them in battle.": "戦闘で得られる。",
-  "Does": "効果",
   "Against it": "弱点",
   "Lost most to": "最大の損害源",
   "Answer": "対策",
@@ -3466,7 +3472,9 @@
   "Restart mission": "ミッションをやり直す",
   "Next mission": "次のミッション",
   "Try again": "再挑戦",
-  "About {0} minutes": "約{0}分",
+  "About {0} minutes": {
+   "other": "約{0}分"
+  },
   "All your units are lost.": "全ユニットを失いました。",
   "Your base is lost.": "基地を失いました。",
   "Station Nine": "第九ステーション",
@@ -4853,6 +4861,7 @@
   "If we lose": "味方が負けた場合",
   "Holds#region": "持ちこたえる",
   "Lost#region": "陥落",
+  "Lost#if we stay away": "陥落",
   "Won#region": "占領",
   "WAVE {0} BEATEN": "第{0}波を撃退",
   "GREAT WAVE {0} BEATEN": "大攻勢・第{0}波を撃退",

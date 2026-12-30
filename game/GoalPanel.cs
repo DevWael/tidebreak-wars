@@ -37,7 +37,7 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
         Turn(this, box);
         Icon(this, Battle.Mission?.Aim?.Sign ?? "attack", box.Position + new Vector2(30, 29), 30, Gold);
         string left = goal.Ticks is > 0 and < SeaClock.Never ? Minutes(goal.Ticks + Tide.TicksPerSecond - 1) : "", text = T(goal.Text);
-        if (goal.Need > 0) left = $"{Math.Min(goal.There, goal.Need)} / {goal.Need}"; // no text
+        if (goal.Need > 0) left = Of(Math.Min(goal.There, goal.Need), goal.Need);
         float room = WideBox - 74 - (left == "" ? 0 : Wide(left, Kit.Title, Title) + 14);
         int size = Kit.Text;
         while (size > Least && Wide(text, size, Title) > room) size--;
@@ -87,7 +87,7 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
         if (Sides.NationOf(friend) is { } nation) Look.Unmirrored(this, nation.Flag, flag, Colors.White);
         DrawRect(flag, colour, false, 2);
         string left = goal.Ticks is > 0 and < SeaClock.Never ? Minutes(goal.Ticks + Tide.TicksPerSecond - 1) : "", text = T(goal.Text);
-        if (goal.Need > 0) left = $"{Math.Min(goal.There, goal.Need)} / {goal.Need}"; // no text
+        if (goal.Need > 0) left = Of(Math.Min(goal.There, goal.Need), goal.Need);
         Plain(this, new Vector2(flag.End.X + 12, box.Position.Y + 23), text, Menu.Letters(text, Kit.Small, WideBox - 84 - (left == "" ? 0 : Wide(left, Kit.Small, Strong) + 10), Strong), Sides.Ink(colour), font: Strong);
         if (left != "") Plain(this, new Vector2(box.End.X - 18, box.Position.Y + 23), left, Kit.Small, Quiet, HorizontalAlignment.Right, Strong);
         SaidOfFriend = left == "" ? text : $"{text}: {left}";

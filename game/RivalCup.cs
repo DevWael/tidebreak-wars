@@ -42,7 +42,10 @@ public sealed partial class RivalCup(BotLevel level, string? fresh = null) : Con
         Look.Turn(this);
         IReadOnlyList<Rivalry> all = Rivalry.All(Records.Book.Matches);
         int beaten = all.Count(r => IsBeaten(r, level));
-        float each = (Size.X - (_feast ? 200 : 116)) / all.Count, middle = Size.Y / 2;
+        // "7 of 10" in words, as Arabic writes it, is wider than "7/10": cup and flags give it room.
+        string sum = Language.Rtl ? Texts.Of(beaten, all.Count) : $"{beaten}/{all.Count}"; // no text
+        float words = Mathf.Max(52, Look.Wide(sum, Kit.Title, Look.Strong) + 8);
+        float each = (Size.X - (_feast ? 200 : 64 + words)) / all.Count, middle = Size.Y / 2;
         for (int n = 0; n < all.Count; n++)
         {
             bool won = IsBeaten(all[n], level);
@@ -70,8 +73,8 @@ public sealed partial class RivalCup(BotLevel level, string? fresh = null) : Con
             Cups.Draw(this, heart, 96 + 70 * (1 - comes), new Color(Kit.Changed, comes));
             return;
         }
-        Cups.Draw(this, new Vector2(Size.X - 88, middle), full ? Size.Y : Size.Y * 0.8f, full ? Kit.Changed : new Color("5d6b75"));
-        Look.Plain(this, new Vector2(Size.X, middle + 9), $"{beaten}/{all.Count}", Kit.Title, full ? Kit.Changed : Kit.Quiet, HorizontalAlignment.Right, Look.Strong); // no text
+        Cups.Draw(this, new Vector2(Size.X - 36 - words, middle), full ? Size.Y : Size.Y * 0.8f, full ? Kit.Changed : new Color("5d6b75"));
+        Look.Plain(this, new Vector2(Size.X, middle + 9), sum, Kit.Title, full ? Kit.Changed : Kit.Quiet, HorizontalAlignment.Right, Look.Strong);
     }
 }
 
