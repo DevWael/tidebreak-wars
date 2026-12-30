@@ -24,7 +24,7 @@ public sealed partial class Builder
     private bool Decides => _presses && _world.Tick > Late && _match.Players.Count(p => !p.Out) is > 2 and <= LastFew;
 
     /// <summary>Whether only one enemy is left, late in a match on a large map, and it is clearly stronger. Then it goes for what keeps him alive, whatever stands around that.</summary>
-    private bool Finishes => _presses && _world.Tick > Late && _rival >= 0 && _match.Players.Where((p, n) => !p.Out && IsEnemy(n)).Count() == 1 && Strength(_mine) * 2 >= _power[_rival] * 3;
+    private bool Finishes => IsLast && _rival >= 0 || _presses && _world.Tick > Late && _rival >= 0 && _match.Players.Where((p, n) => !p.Out && IsEnemy(n)).Count() == 1 && Strength(_mine) * 2 >= _power[_rival] * 3;
 
     /// <summary>With what strength it goes to finish the last enemy: twice his, but never more than it can bring together of its own.</summary>
     internal static int ToFinish(int feared, int own) => Math.Clamp(feared * 2, Enough, Math.Max(Enough, own * 6 / 10));
