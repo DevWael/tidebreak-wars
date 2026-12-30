@@ -29,7 +29,7 @@ Each union has one spy. To an enemy he looks like the simplest soldier of that e
 
 Water does not take the mask off: a masked man may swim. Only Rusalka goes under.
 
-**Before a scout or a turret finds him there are one and a half seconds.** Whoever leads him sees red dots where they look, and "Watched! Go away" over him. When he is found, a few words say by whom.
+**Before a scout or a turret finds him there are one and a half seconds.** Whoever leads him sees red dots where they look, and "Watched! Go away" over him. A red line runs over the ground from the one who looks towards him: when it arrives he is found, and it stays for four seconds, so that one sees who it was.
 
 Without his mask everybody sees him for 10 seconds, and he runs half as fast again. Then he puts it on again, if nobody sees through it.
 
