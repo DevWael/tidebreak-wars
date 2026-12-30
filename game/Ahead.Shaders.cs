@@ -152,7 +152,7 @@ public static partial class Ahead
                 var paint = new ShaderMaterial { Shader = GD.Load<Shader>($"res://{file}.gdshader") };
                 // The shapes that the program makes, and those from the files of models: the engine makes a shader once for each way in which a shape is written down.
                 Mesh made = new PlaneMesh { Size = Vector2.One * 0.01f }, model = UnitModels.LoadLevels("res://assets/units/halberd.glb")[3]; // no text
-                foreach (Mesh mesh in (Mesh[])(file is "scenery" or "plant" or "giant" or "life" or "shell" or "chip" ? [made, model] : [made])) both.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = paint });
+                foreach (Mesh mesh in (Mesh[])(file is "ghost" or "scenery" or "plant" or "giant" or "life" or "shell" or "chip" ? [made, model] : [made])) both.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = paint });
                 return both;
             };
         // People are written down in a way of their own.
