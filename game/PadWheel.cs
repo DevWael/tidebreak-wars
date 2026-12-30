@@ -56,7 +56,6 @@ public sealed class PadWheel(Battle battle, bool builds)
     private int _page;
     private double _clock;
     public int Pages => _pages.Length;
-    public int PageNow => _page;
     /// <summary>What stands on the page now, for the self-test.</summary>
     public IReadOnlyList<string> Names => _pages.Length == 0 ? [] : [.. _pages[_page].Items.Select(i => i.Name)];
     /// <summary>The way of the stick for one of them, for the self-test.</summary>
