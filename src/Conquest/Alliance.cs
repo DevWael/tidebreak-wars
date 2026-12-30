@@ -143,7 +143,7 @@ public sealed partial class Alliance
         PlayerSetup[] friends = [.. Here.Select((f, n) => new PlayerSetup(0, Country: Friends[f].Country, Colour: Friends[f].Colour, Aids: ours[n]))];
         // The first army has the colour of its power on the map. No two players of a match have the same one.
         var free = new Queue<int>(Enumerable.Range(0, World.MostPlayers).Where(c => c != enemy.Colour && friends.All(f => f.Colour != c)));
-        return alone with { Players = [.. friends, .. Enumerable.Range(0, armies).Select(n => enemy with { Colour = n == 0 ? enemy.Colour : free.Dequeue(), Aids = theirs[n] })] };
+        return alone with { Map = Coast.Regions[fight.Region].Map, Players = [.. friends, .. Enumerable.Range(0, armies).Select(n => enemy with { Start = null, Colour = n == 0 ? enemy.Colour : free.Dequeue(), Aids = theirs[n] })] };
     }
 
     /// <summary>What everybody did in the match of the round.</summary>
