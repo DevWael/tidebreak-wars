@@ -26,7 +26,7 @@ public sealed partial class TogetherScreen
     private protected override SeaSpeed SeaNow => SharpNow?.Sea ?? Frame.Sea;
     private protected override bool Many => _shown!.Chairs.Count(c => c.Plays) > 2;
     private protected override int? OwnColour => Mine.Colour < 0 ? null : Mine.Colour;
-    private protected override int Unplaced => _shown!.Chairs.Count(c => c.Kind != ChairKind.Closed && c.Start < 0);
+    private protected override int? EnemyColour => _shown!.Chairs.Where(c => c.Plays && c.Team != Mine.Team).ToArray() is [{ Colour: >= 0 and var only }] ? only : null;
 
     private protected override Holder? HolderOf(int start)
     {
@@ -36,7 +36,7 @@ public sealed partial class TogetherScreen
         return who < 0 ? null : new Holder(NameOf(all, who), all[who].Colour < 0 ? null : all[who].Colour, who == _session!.Chair, all[who].Team == Mine.Team, who != _session.Chair && all[who].Kind == ChairKind.Person);
     }
 
-    private protected override void TakePlace(int start) => Wish(Mine with { Start = Mine.Start == start ? -1 : start });
+    private protected override void TakePlace(int start) => Wish(_session!.Mine with { Start = _session.Mine.Start == start ? -1 : start });
 
     private protected override (string, bool) Title => (SharpNow?.Title ?? _shown!.Story?.Plan.Title) is { } tale ? (T(tale), IsHost && !RaceGoes) : (IsHost ? Shown(MapNow) : MapName.Full(MapNow), IsHost && !Frame.Isle);
     private protected override ChalkBoard Board() => new(() => _shown?.Frame.Map ?? "", () => Metres, () => CoastWork.IsReady(MapNow) && _session is { } at && _shown is { Story: null } table && HasPartner(table, at.Chair),
@@ -111,8 +111,7 @@ public sealed partial class TogetherScreen
     {
         ClearFoot();
         _foot.Small(T("Back"), "back", Leave);
-        if (_shown is { Story: null, Race: null }) AddRules(IsHost);
-        AddKinds();
+        AddRules(IsHost && !RaceGoes);
         if (IsHost) AddAddress();
     }
 
@@ -153,16 +152,16 @@ public sealed partial class TogetherScreen
     {
         string address = OwnAddress();
         if (address == "") return;
-        // A field that shows the address, and a press copies it.
+        // It shows the address, and a press copies it.
         Button copy = null!;
-        copy = Menu.Quietly(_foot.Keys, $"{T("Address")}: {address}", () => // no text
+        copy = _foot.Small($"{T("Address")}: {address}", "copy", () => // no text
         {
             DisplayServer.ClipboardSet(address);
             string said = copy.Text;
-            (copy.CustomMinimumSize, copy.Text, copy.Disabled) = (copy.Size, T("Copied"), true);
-            GetTree().CreateTimer(1.5).Timeout += () => { if (IsInstanceValid(copy)) (copy.Text, copy.Disabled) = (said, false); };
-        }, "copy"); // no text
-        (copy.Name, copy.SizeFlagsVertical) = ("Copy", SizeFlags.ShrinkCenter); // no text
+            (copy.CustomMinimumSize, copy.Text, copy.Disabled) = (copy.Size, T("Copied").Caps(), true);
+            GetTree().CreateTimer(1.5).Timeout += () => { if (IsInstanceValid(copy)) (copy.CustomMinimumSize, copy.Text, copy.Disabled) = (new Vector2(0, copy.CustomMinimumSize.Y), said, false); };
+        });
+        copy.Name = "Copy"; // no text
     }
 
     private string? _address4;
@@ -179,13 +178,15 @@ public sealed partial class TogetherScreen
         FocusOn(_opener);
     }
 
-    private protected override void RulesDone() { if (_session?.Table?.Story == null) _session?.SetFrame(FrameNow(), WavesNow()); Close(); }
+    private protected override bool HasRules => _shown is { Story: null, Race: null };
+    private protected override void TakeRules() { if (_session is { Table: { Story: null, Race: null } }) _session.SetFrame(FrameNow(), WavesNow()); }
+    private protected override void RulesDone() { if (_ruled) TakeRules(); Close(); }
 
     private void Go()
     {
         if (GoRace()) return;
         if (IsHost) _session!.Start((ulong)Time.GetUnixTimeFromSystem());
-        else Wish(Mine with { Ready = !Mine.Ready });
+        else Wish(_session!.Mine with { Ready = !_session.Mine.Ready });
     }
 
     private void Wish(Chair wish) => _session!.Wish(wish);
@@ -204,7 +205,7 @@ public sealed partial class TogetherScreen
             if (Mine.Colour < 0)
             {
                 bool Free(int colour) => _shown.Chairs.All(c => !c.Plays || c.Colour != colour);
-                Wish(Mine with { Colour = Free(MatchChoice.Colour) ? MatchChoice.Colour : Enumerable.Range(0, Sides.Colours).First(Free) });
+                Wish(_session!.Mine with { Colour = Free(MatchChoice.Colour) ? MatchChoice.Colour : Enumerable.Range(0, Sides.Colours).First(Free) });
             }
             Callable.From(Rebuild).CallDeferred();
             return;
@@ -214,7 +215,7 @@ public sealed partial class TogetherScreen
         if (IsHost && _shown.Story == null && _shown.Race == null && _shown.Frame.Map == MatchChoice.Map && MatchChoice.SuitCoast(Teams)) { Callable.From(() => TakeMap(() => { })).CallDeferred(); return; }
         // What is behind a window or a list is shown when it closes: else it would close under the hand of the player.
         _late = true;
-        if (_window != null) Callable.From(Refresh).CallDeferred();
+        if (_window != null) Callable.From(() => { Refresh(); RenewRules(); }).CallDeferred();
     }
 
     /// <summary>All of the page as it is now. An open panel stays, but nothing changes under a finger.</summary>
@@ -244,29 +245,19 @@ public sealed partial class TogetherScreen
         Chair? other = all.FirstOrDefault(c => c.Land == LandState.Other), draws = all.FirstOrDefault(c => c.Land == LandState.Waits);
         string[] rest = [.. all.Where(c => c is { Kind: ChairKind.Person, Ready: false }).Select(c => c.Name)];
         string enemy = _shown.Missing == "enemy" && _shown.Race != null || all.Length < 2 ? T("Nobody else is here") : _shown.Missing == "enemy" ? T("All are in one team") : other != null ? T($"{other.Name} has another coast") : ""; // no text
-        string why = enemy != "" ? enemy : draws != null ? draws == Mine ? T("The coast is being drawn") : T($"{draws.Name} is still drawing the coast") : IsHost && _shown.Missing == "ready" ? $"{T("Not ready")}: {Menu.Facts(rest)}" : IsHost || !Mine.Ready || _shown.Missing != null ? "" : T($"{_shown.Chairs[0].Name} can start now");
+        string why = enemy != "" ? enemy : draws != null ? draws == Mine ? T("The coast is being drawn") : T($"{draws.Name} is still drawing the coast") : (IsHost || Mine.Ready) && _shown.Missing == "ready" ? $"{T("Not ready")}: {Menu.Facts(rest)}" : IsHost || !Mine.Ready || _shown.Missing != null ? "" : T($"{_shown.Chairs[0].Name} can start now");
         DressGo(IsHost ? _shown.Running != null ? T("NEXT MATCH") : _shown.Race == null && _session!.IsRevenge ? Again : T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person"), IsHost || !Mine.Ready, IsHost && _shown.Missing != null, why);
     }
 
-    /// <summary>The large key. One that cannot be pressed says in itself why. A guest, who can press his, has it below the word.</summary>
+    /// <summary>The large key always says what it does, and small below it why it rests or what is missing.</summary>
     private void DressGo(string says, bool main, bool locked, string why)
     {
-        bool tells = locked && why != "";
         const float room = SlabFoot.Wide - 40;
-        (_go!.Disabled, _go.Text) = (locked, tells ? why : Shown(says).Caps());
-        Menu.Dress(_go, main ? Menu.Kind.Main : Menu.Kind.Plain, tells ? Kit.Title : Menu.Letters(Shown(says).Caps(), Kit.Vast, room, Look.Title));
-        _go.AutowrapMode = tells ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
-        _go.ClipText = tells;
-        if (tells)
-        {
-            // In two lines at most.
-            _go.AddThemeFontOverride("font", Look.Strong); // no text
-            _go.AddThemeFontSizeOverride("font_size", Look.Wide(why, Kit.Title, Look.Strong) > room ? Menu.Letters(why, Kit.Title, room * 1.75f, Look.Strong, true) : Kit.Title); // no text
-            _go.AddThemeConstantOverride("line_spacing", 0); // no text
-            _go.AddThemeColorOverride("font_disabled_color", Kit.Rest); // no text
-        }
-        _goAbout!.Text = locked ? "" : why;
-        _goAbout.AddThemeColorOverride("font_color", main ? new Color(Kit.Ground, 0.9f) : Kit.Quiet); // no text
-        if (_goAbout.Text != "") foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed"]) (_go.GetThemeStylebox(state).ContentMarginTop, _go.GetThemeStylebox(state).ContentMarginBottom) = (0, 24); // no text
+        (_go!.Disabled, _go.Text) = (locked, Shown(says).Caps());
+        Menu.Dress(_go, main ? Menu.Kind.Main : Menu.Kind.Plain, Menu.Letters(_go.Text, Kit.Vast, room, Look.Title));
+        _goAbout!.Text = why;
+        _goAbout.AddThemeColorOverride("font_color", locked ? Kit.Rest : main ? new Color(Kit.Ground, 0.9f) : Kit.Quiet); // no text
+        _goAbout.AddThemeFontSizeOverride("font_size", Menu.Letters(why, Kit.Text, room, Look.Strong, true)); // no text
+        if (why != "") foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) (_go.GetThemeStylebox(state).ContentMarginTop, _go.GetThemeStylebox(state).ContentMarginBottom) = (0, 26); // no text
     }
 }

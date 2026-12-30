@@ -204,6 +204,7 @@ public sealed class Places(Map map, ulong seed)
         bool centre = Next(2) == 0 && middle >= 0;
         if (centre) { Take(middle); Take(map.Mirror(middle)); }
         (int first, int turned) = Find(seabed);
+        if (first < 0) return middle >= 0 ? [new Vent("Middle Vent", middle, x, y)] : []; // a drawn coast without flats: see Map.Vents.cs
         // Two vents need two names, so the second pair lies in another direction. On a narrow strait both may lie the same way.
         (int second, int last) = centre ? (-1, -1) : Find([.. seabed.Where(c => Wind(c) != Wind(first) && Wind(c) != Wind(turned))], seabed);
         if (second < 0) centre = middle >= 0; // no room for a second pair, as in the narrow mouth of the Nile

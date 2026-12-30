@@ -53,7 +53,7 @@ internal static class Identity
 }
 
 /// <summary>
-/// The way into a match with others. First the matches of the house, an address to type, and the key to open one: this file.
+/// The way into a match with others. First the matches of the house, an address to type, and the key to open one: TogetherScreen.Door.cs.
 /// Then the table where everybody takes a place, on the page of the set-up: TogetherScreen.Table.cs. docs/together.md
 /// </summary>
 public sealed partial class TogetherScreen : SidesScreen
@@ -73,6 +73,7 @@ public sealed partial class TogetherScreen : SidesScreen
     private string _hostName = "";
     private LineEdit? _address;
     private VBoxContainer? _houses;
+    private Shore? _shore;
     private Label? _message;
     private readonly List<Button> _ways = []; // what cannot be pressed while I knock somewhere
 
@@ -81,7 +82,7 @@ public sealed partial class TogetherScreen : SidesScreen
     public TogetherScreen(string said = "", Session? session = null) => (_said, _session) = (said, session);
 
     /// <summary>For pictures: these matches stand in the list, and nobody is looked for.</summary>
-    internal void Pretend(params Invitation[] all) { _pretended = all; if (IsInsideTree()) ShowHouses(all); }
+    internal void Pretend(params Invitation[]? all) { _pretended = all; if (IsInsideTree()) ShowHouses(Houses); }
 
     public override void _Ready()
     {
@@ -90,7 +91,7 @@ public sealed partial class TogetherScreen : SidesScreen
         TakeTable();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Rebuild();
-        Resized += () => { if (_draws != null) return; if (_tight != Menu.Tight) Callable.From(Rebuild).CallDeferred(); else if (_stands) { Arrange(); _late = true; } };
+        Resized += () => { if (_draws != null) return; if (_tight != Menu.Tight) Callable.From(Rebuild).CallDeferred(); else if (_stands) { Arrange(); _late = true; } else ArrangeDoor(); };
     }
 
     public override void _ExitTree()
@@ -106,7 +107,7 @@ public sealed partial class TogetherScreen : SidesScreen
         string focused = Focused, typed = _address?.Text ?? "";
         LeaveCoasts();
         foreach (Node old in GetChildren()) { RemoveChild(old); old.QueueFree(); }
-        (_window, _leave, _list, _address, _houses, _message, _late, _stands) = (null, null, null, null, null, null, false, false);
+        (_window, _leave, _list, _address, _houses, _shore, _message, _late, _stands) = (null, null, null, null, null, null, null, false, false);
         _ways.Clear();
         _tight = Menu.Tight;
         _warMap = null;
@@ -114,156 +115,13 @@ public sealed partial class TogetherScreen : SidesScreen
         if (AtTable) BuildTable();
         else
         {
-            (Control root, VBoxContainer body) = Menu.Screen("ebb", T("Play together"), dark: 0.52f);
-            AddChild(root);
-            BuildDoor(root, body, typed);
+            BuildDoor(typed);
             Reach(this);
         }
         FocusOn(focused);
     }
 
     private bool AtTable => _session is { Table: not null, Stage: Phase.Table };
-
-    // ---- The matches of the house ----
-
-    private void BuildDoor(Control root, VBoxContainer body, string typed)
-    {
-        HBoxContainer two = Menu.Row(body, _tight ? 12 : 16);
-        two.SizeFlagsVertical = SizeFlags.ExpandFill;
-        VBoxContainer left = Menu.Panel(two, 12, 0, true, 24, 20);
-        Menu.Heading(left, T("Matches near you"), 30);
-        _houses = Menu.Column(left, 8);
-        _houses.SizeFlagsVertical = SizeFlags.ExpandFill;
-        ShowHouses(Houses);
-        HBoxContainer row = Menu.Row(Menu.Field(left, 16, 8), 12);
-        Menu.Tag(row, T("Address"), size: 20);
-        _address = Letters(row, "AddressField", typed, 60, "192.168.1.20"); // no text
-        _address.TextSubmitted += _ => JoinTyped();
-        Button join = Menu.Key(row, T("JOIN"), JoinTyped, 210, 52, size: 24);
-        (join.Name, join.Disabled) = ("JoinTyped", typed.Trim() == ""); // no text
-        _address.TextChanged += text => join.Disabled = text.Trim() == "" || _session != null;
-
-        VBoxContainer right = Menu.Panel(two, 12, _tight ? 480 : 560, sides: 24, above: 20);
-        var picture = new SetupScreen.OwnPicture { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 200) };
-        right.AddChild(picture);
-        picture.Show(Nation.Find(MatchChoice.Country)!);
-        Menu.Heading(right, T("Your name"), 30);
-        LineEdit name = Letters(right, "NameField", Identity.IsNew ? "" : Identity.Name, Post.MostName, Identity.Name);
-        name.TextChanged += Identity.SetName;
-
-        body.AddChild(new Control { CustomMinimumSize = new Vector2(0, SlabFoot.High - 16), MouseFilter = MouseFilterEnum.Ignore });
-        _foot = SlabFoot.On(root);
-        _foot.Small(T("Back"), "back", Leave);
-        Conquest.Alliance? war = Wars.Newest;
-        Button coast = _foot.Small(war == null ? T("CONQUEST") : Menu.Facts(T("CONQUEST"), T($"Round {war.War.Round}")), "flag", OpenWar);
-        coast.Name = "OpenWar"; // no text
-        _ways.Add(coast);
-        _message = Menu.Words(_foot.Keys, "", Kit.Text, font: Look.Strong);
-        (_message.SizeFlagsHorizontal, _message.HorizontalAlignment, _message.ClipText, _message.TextOverrunBehavior) = (SizeFlags.ExpandFill, HorizontalAlignment.Right, true, TextServer.OverrunBehavior.TrimEllipsis);
-        Button open = _foot.Begin(T("OPEN A MATCH"), OpenMatch);
-        open.Name = "OpenMatch"; // no text
-        _ways.Add(join);
-        _ways.Add(open);
-        ShowFoot();
-    }
-
-    private static LineEdit Letters(Container into, string name, string text, int most, string empty)
-    {
-        var field = new LineEdit { Name = name, Text = text, MaxLength = most, PlaceholderText = empty, CustomMinimumSize = new Vector2(200, 52), SizeFlagsHorizontal = SizeFlags.ExpandFill, CaretBlink = true, SelectAllOnFocus = true };
-        var ground = new StyleBoxFlat { BgColor = new Color("06121a"), BorderColor = new Color("4d6472"), ContentMarginLeft = 14, ContentMarginRight = 14 };
-        ground.SetBorderWidthAll(1);
-        ground.SetCornerRadiusAll(3);
-        var lit = (StyleBoxFlat)ground.Duplicate();
-        lit.BorderColor = Menu.Sea;
-        field.AddThemeStyleboxOverride("normal", ground);
-        field.AddThemeStyleboxOverride("focus", lit);
-        field.AddThemeFontOverride("font", Look.Strong);
-        field.AddThemeFontSizeOverride("font_size", Kit.Text);
-        field.AddThemeColorOverride("font_color", Menu.Ink);
-        field.AddThemeColorOverride("font_placeholder_color", new Color(Menu.Quiet, 0.45f));
-        field.AddThemeColorOverride("caret_color", Menu.Gold);
-        field.AddThemeColorOverride("selection_color", new Color("1f6f9c"));
-        into.AddChild(field);
-        return field;
-    }
-
-    internal IReadOnlyList<Invitation> Houses => _pretended ?? _search?.Found ?? [];
-    private bool _changed;          // the list of the house is not the one on the screen
-
-    private void ShowHouses(IReadOnlyList<Invitation> all)
-    {
-        if (_houses == null) return;
-        string focused = Focused;
-        foreach (Node old in _houses.GetChildren()) { if (old is Button key) _ways.Remove(key); _houses.RemoveChild(old); old.QueueFree(); }
-        if (all.Count == 0) { _houses.AddChild(new Waves { SizeFlagsVertical = SizeFlags.ExpandFill, SizeFlagsHorizontal = SizeFlags.ExpandFill }); return; }
-        (_, VBoxContainer list) = RecordScreen.Scroll(_houses, 8);
-        foreach (Invitation one in all)
-        {
-            var key = new HouseKey(one) { Name = $"House{one.Id}", CustomMinimumSize = new Vector2(0, _tight ? 118 : 132), SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = one.Runs && !one.Mine && !CanWatch(one) || !one.Runs && one.People >= one.Places || _session != null }; // no text
-            key.Pressed += () => { Main.Click(); JoinHouse(one); };
-            list.AddChild(key);
-        }
-        Reach(_window ?? this);
-        FocusOn(focused);
-    }
-
-    /// <summary>A match that somebody in the house has opened: its map, who opened it, and how many places are taken.</summary>
-    private sealed partial class HouseKey(Invitation match) : SetupScreen.Tile
-    {
-        private readonly int _round = match.Map.StartsWith(HouseCall.Coast) && int.TryParse(match.Map[HouseCall.Coast.Length..], out int round) ? round : 0;
-        private readonly Texture2D? _picture = match.Map.StartsWith(HouseCall.Coast) ? GD.Load<Texture2D>("res://assets/menu/coast.webp") : Rules.MapFile.All.FirstOrDefault(m => m.Title == match.Map) is { } plan ? Handed.Texture(MapCard.Paint(plan.Id, 1.2f)) : null;
-
-        protected override void Paint()
-        {
-            float dim = Disabled ? 0.5f : 1;
-            var photo = new Rect2(8, 8, (Size.Y - 16) * 1.7f, Size.Y - 16);
-            if (_picture != null)
-            {
-                Vector2 size = _picture.GetSize(), part = photo.Size / Math.Max(photo.Size.X / size.X, photo.Size.Y / size.Y);
-                Look.Unmirrored(this, _picture, photo, new Color(1, 1, 1, dim), new Rect2((size - part) / 2, part));
-            }
-            else CoastSign.Chart(this, photo, null); // nobody draws a coast only for this list
-            string state = match.Mine ? T("COME BACK") : match.Runs ? CanWatch(match) ? T("WATCH") : T("Has begun") : match.People >= match.Places ? T("Full") : T("JOIN");
-            const float side = 210;
-            float x = photo.End.X + 22, room = Size.X - x - side - 20;
-            Look.Plain(this, new Vector2(x, Size.Y / 2 - 6), match.Host, Menu.Letters(match.Host, Kit.Title, room, Look.Title, true), new Color(Kit.Rest, dim), font: Look.Title);
-            string about = Menu.Facts(_round > 0 ? Menu.Facts(T("Conquest"), T($"Round {_round}")) : MapName.Full(match.Map), P(match.Places, $"{match.People} of {match.Places} player", $"{match.People} of {match.Places} players"));
-            Look.Plain(this, new Vector2(x, Size.Y / 2 + 28), about, Menu.Letters(about, Kit.Text, room, Look.Letters, true), new Color(Kit.Quiet, dim));
-            var door = new Rect2(Size.X - side - 14, Size.Y / 2 - 27, side, 54);
-            if (!Disabled) DrawStyleBox(Menu.Plain(IsHovered()), door);
-            Look.Plain(this, door.GetCenter() + new Vector2(0, 9), state, Menu.Letters(state, Kit.Title, side - 16, Look.Title), Disabled ? Kit.Quiet : Kit.Rest, HorizontalAlignment.Center, Look.Title);
-        }
-    }
-
-    /// <summary>Nobody was found yet: a call goes over the water again and again.</summary>
-    private sealed partial class Waves : Control
-    {
-        public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
-        public override void _Process(double delta) => QueueRedraw();
-
-        public override void _Draw()
-        {
-            Vector2 middle = Size / 2 - new Vector2(0, 20);
-            double clock = Time.GetTicksMsec() / 1000.0;
-            for (int n = 0; n < 4; n++)
-            {
-                float far = (float)((clock / 4 + n / 4.0) % 1);
-                DrawArc(middle, 34 + far * Math.Min(190, Size.Y / 2 - 60), 0, Mathf.Tau, 96, new Color(Menu.Sea, 0.55f * (1 - far)), 2.5f, true);
-            }
-            DrawCircle(middle, 36, new Color(Menu.Dark, 0.9f), true, -1, true);
-            Look.Icon(this, "lighthouse", middle, 48, Menu.Ink);
-            Look.Plain(this, new Vector2(middle.X, Size.Y - 26), T("Looking for matches"), Kit.Text, Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
-        }
-    }
-
-    private void ShowFoot()
-    {
-        bool knocks = _session is { Stage: Phase.Knocking };
-        foreach (Button way in _ways.Where(IsInstanceValid)) way.Disabled = knocks || _finds || way.Name == "JoinTyped" && _address?.Text.Trim() == ""; // no text
-        if (_message == null) return;
-        _message.Text = knocks || _finds ? T("Connecting") : _said;
-        _message.AddThemeColorOverride("font_color", knocks || _finds ? Kit.Quiet : Kit.Warning);
-    }
 
     // ---- In and out ----
 

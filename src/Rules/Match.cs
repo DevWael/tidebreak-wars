@@ -57,6 +57,7 @@ public sealed partial class Match
         var map = new Map(setup.Map, setup.Seed, setup.Mode, setup.Sea);
         if (MissionPlan.Find(setup.Mission) is { SeaFrom: > 0 } begins) map.Clock.Begin(begins.SeaFrom); else if (setup.SeaFrom > 0) map.Clock.Begin(setup.SeaFrom);
         World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan)) { Sky = new WeatherClock(setup.Weather, setup.Seed, map.Plan.Id), Day = new DayClock(setup.Hour) };
+        if (MissionPlan != null) Array.Fill(World.Wits, Wit.All & ~Wit.Room); // missions are laid out by hand, and some became harder with it: docs/battle-look.md
         int vents = World.Map.Vents.Length;
         (Owner, Taker, Capture, Contested) = (new int[vents], new int[vents], new int[vents], new bool[vents]);
         Array.Fill(Owner, -1);
@@ -94,7 +95,8 @@ public sealed partial class Match
             if (!replay) for (byte player = 0; player < setup.Players.Length; player++) if (setup.Players[player].Computer is { } level && !IsRaider(player)) { _builders.Add(new Builder(this, player, level, setup.Seed)); _minds.Add(new PowerMind(this, player, level, setup.Seed)); if (HasBoons) _boonMinds.Add(new BoonMind(this, player, level, setup.Seed)); }
             return;
         }
-        if (replay || setup.Players.All(p => p.Computer == null)) return;
+        // Among friends a computer may have to lead an army later. Made only then, its ways would go along with every state: 73 MB on a large coast, and nobody could ever come back.
+        if (replay || setup.Players.Count(p => p.Computer == null) is var persons && persons == setup.Players.Length && persons < 2) return;
         Roads = new Roads(World.Map);
         for (byte player = 0; player < setup.Players.Length; player++)
             if (setup.Players[player].Computer is { } level) _bots.Add(new Bot(this, player, level, setup.Seed));
@@ -115,18 +117,24 @@ public sealed partial class Match
     {
         if (Winner >= 0) return;
         // They look at the same moment and take turns in giving orders first, so no side has the edge.
+        Steps.To("computers"); // no text
         for (int n = 0; n < _bots.Count; n++) _bots[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _bots.Count].Think();
         for (int n = 0; n < _builders.Count; n++) _builders[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _builders.Count].Think();
         for (int n = 0; n < _pilots.Count; n++) _pilots[n].Think();
+        Steps.To("big weapons of computers"); // no text
         for (int n = 0; n < _minds.Count; n++) _minds[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _minds.Count].Think();
+        Steps.To("supplies of computers"); // no text
         for (int n = 0; n < _boonMinds.Count; n++) _boonMinds[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _boonMinds.Count].Think();
+        Steps.To("bases"); // no text
         RunBases();
         RunSurvival();
         RunIsle();
         RunMission();
+        Steps.To("big weapons"); // no text
         RunPowers();
         RunWild();
         World.Step();
+        Steps.To("the match"); // no text
         foreach ((int building, byte player) in World.Handovers) HandOver(building, player);
         World.Handovers.Clear();
         PayForMines();
@@ -218,15 +226,36 @@ public sealed partial class Match
     private readonly int[] _standing = new int[MapFile.MostVents + 1]; // for each vent the side that stands there in this tick, or one of these two
     private const int Nobody = -1, Several = -2;
 
+    private const int VentPart = 32_000; // mm
+    private bool[] _byVent = []; // for each part of the map whether a vent can be held from somewhere in it. It follows from the map
+    private int _ventParts;
+
+    private void FindParts(Vent[] vents)
+    {
+        _ventParts = World.Map.Width * Map.CellSize / VentPart + 1;
+        _byVent = new bool[_ventParts * (World.Map.Height * Map.CellSize / VentPart + 1)];
+        for (int part = 0; part < _byVent.Length; part++)
+        {
+            int left = part % _ventParts * VentPart, top = part / _ventParts * VentPart;
+            foreach (Vent vent in vents)
+            {
+                long dx = vent.X - Math.Clamp(vent.X, left, left + VentPart), dy = vent.Y - Math.Clamp(vent.Y, top, top + VentPart);
+                _byVent[part] |= dx * dx + dy * dy <= (long)VentRadius * VentRadius;
+            }
+        }
+    }
+
     private void HoldVents()
     {
         Vent[] vents = World.Map.Vents;
+        if (_byVent.Length == 0) FindParts(vents);
         Span<int> standing = _standing.AsSpan(0, Owner.Length);
         standing.Fill(Nobody);
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || !World.Holds(i)) continue;
+            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air) continue;
             int x = World.X[i], y = World.Y[i];
+            if (!_byVent[y / VentPart * _ventParts + x / VentPart] || !World.Holds(i)) continue; // most are nowhere near one
             for (int v = 0; v < standing.Length; v++)
             {
                 long dx = vents[v].X - x, dy = vents[v].Y - y;

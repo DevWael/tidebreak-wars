@@ -1811,8 +1811,6 @@
   "Digs": "땅굴",
   "Up to {0} m": "최대 {0}m",
   "Copies": "분신",
-  "Click: next type.": "클릭: 다음 종류.",
-  "Click: all of this type.": "클릭: 이 종류 전부.",
   "Escorting": "호위 중",
   "On patrol, fighting": "순찰 중, 교전",
   "On patrol": "순찰 중",
@@ -1954,7 +1952,7 @@
   "attack-move": "공격 이동",
   "retreat": "후퇴",
   "menu": "메뉴",
-  "without legs": "지지대 없이",
+  "without sea legs": "지지대 없이",
   "sea legs": "지지대",
   "Held {0} s: hit it now": "붙잡음 {0}초: 지금 공격하십시오",
   "{0} pulls: drive away": "{0}: 끌어당기는 중. 벗어나십시오",
@@ -2187,7 +2185,7 @@
   "Not here": "여기는 불가",
   "Earns only {0}% here": "여기서는 수입 {0}%",
   "Sea legs: works in high water, +{0}": "지지대: 만조에도 작동, +{0}",
-  "{0}: without legs": "{0}: 지지대 없이",
+  "{0}: without sea legs": "{0}: 지지대 없이",
   "Floods: stops in high water": "잠김: 만조에는 멈춤",
   "{0}: sea legs, {1} more": "{0}: 지지대, {1} 추가",
   "Sea legs: +{0}": "지지대: +{0}",
@@ -2347,7 +2345,7 @@
   "{0} needs only {1} more points": {
    "other": "{0}: 승리까지 {1}점"
   },
-  "Game speed {0}x": "게임 속도 {0}배",
+  "Game speed ×{0}": "게임 속도 ×{0}",
   "You are watching. Esc: menu": "관전 중. Esc: 메뉴",
   "PLANNING   {0}: start": "작전 수립   {0}: 시작",
   "Blue: floods later.   Yellow: dries later": "파랑: 나중에 잠김.   노랑: 나중에 드러남",
@@ -2920,7 +2918,9 @@
   "Draw a plan": "작전 그리기",
   "Draw a plan (hold)": "작전 그리기 (길게 누르기)",
   "Line: go. Ring: hold. Cross: not here": "선: 이동. 원: 지키기. 가위표: 여기 말고",
-  "Draw your plan on the map. In the match, hold:": "지도에 작전을 그리십시오. 대전 중에는 이 키를 길게 누르십시오:"
+  "Draw your plan on the map. In the match, hold:": "지도에 작전을 그리십시오. 대전 중에는 이 키를 길게 누르십시오:",
+  "HDR": "HDR",
+  "Not on this screen": "이 화면은 미지원"
  },
  "help": {
   "How to play": "게임 방법",

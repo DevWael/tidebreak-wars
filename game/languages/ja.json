@@ -1811,8 +1811,6 @@
   "Digs": "掘削",
   "Up to {0} m": "最大{0}m",
   "Copies": "偽物",
-  "Click: next type.": "クリック：次の種類。",
-  "Click: all of this type.": "クリック：この種類すべて。",
   "Escorting": "護衛中",
   "On patrol, fighting": "巡回中、交戦",
   "On patrol": "巡回中",
@@ -1954,7 +1952,7 @@
   "attack-move": "攻撃移動",
   "retreat": "退避",
   "menu": "メニュー",
-  "without legs": "高床なし",
+  "without sea legs": "高床なし",
   "sea legs": "高床",
   "Held {0} s: hit it now": "拘束{0}秒：今撃て",
   "{0} pulls: drive away": "{0}が引き寄せ中：逃げろ",
@@ -2187,7 +2185,7 @@
   "Not here": "ここは不可",
   "Earns only {0}% here": "ここでは収入{0}%だけ",
   "Sea legs: works in high water, +{0}": "高床：満潮でも動く、+{0}",
-  "{0}: without legs": "{0}：高床なし",
+  "{0}: without sea legs": "{0}：高床なし",
   "Floods: stops in high water": "水没地：満潮で停止",
   "{0}: sea legs, {1} more": "{0}：高床、あと{1}",
   "Sea legs: +{0}": "高床：+{0}",
@@ -2347,7 +2345,7 @@
   "{0} needs only {1} more points": {
    "other": "{0}の勝利まで、あと{1}点"
   },
-  "Game speed {0}x": "ゲーム速度{0}倍",
+  "Game speed ×{0}": "ゲーム速度×{0}",
   "You are watching. Esc: menu": "観戦中。Esc：メニュー",
   "PLANNING   {0}: start": "作戦立案中　{0}：開始",
   "Blue: floods later.   Yellow: dries later": "青：これから水没　黄：これから干上がる",
@@ -2920,7 +2918,9 @@
   "Draw a plan": "作戦を描く",
   "Draw a plan (hold)": "作戦を描く（長押し）",
   "Line: go. Ring: hold. Cross: not here": "線：進む。丸：守る。バツ：行かない",
-  "Draw your plan on the map. In the match, hold:": "地図に作戦を描きます。対戦中はこのキーを長押し："
+  "Draw your plan on the map. In the match, hold:": "地図に作戦を描きます。対戦中はこのキーを長押し：",
+  "HDR": "HDR",
+  "Not on this screen": "この画面は非対応"
  },
  "help": {
   "How to play": "遊び方",

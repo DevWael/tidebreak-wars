@@ -76,7 +76,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         bool low = phase == TidePhase.Ebb;
         string name = low ? T("LOW WATER") : T("HIGH WATER");
         Plain(this, box.Position + new Vector2(18, 36), name, Kit.Page, PhaseColour[(int)phase], font: Title);
-        if (!PaintWeapon(box.Position.X + 32 + Wide(name, Kit.Page, Title), 500 - Wide(name, Kit.Page, Title), out _)) Plain(this, box.Position + new Vector2(542, 35), T("NO TIDE IN THIS MATCH"), Shrunk(T("NO TIDE IN THIS MATCH"), Kit.Small, 500 - Wide(name, Kit.Page, Title), Strong), Quiet, HorizontalAlignment.Right, Strong);
+        if (!PaintCall(box.Position.X + 32 + Wide(name, Kit.Page, Title), 500 - Wide(name, Kit.Page, Title), out _)) Plain(this, box.Position + new Vector2(542, 35), T("NO TIDE IN THIS MATCH"), Shrunk(T("NO TIDE IN THIS MATCH"), Kit.Small, 500 - Wide(name, Kit.Page, Title), Strong), Quiet, HorizontalAlignment.Right, Strong);
         var bar = new Rect2(box.Position.X + 18, box.Position.Y + 45, 524, 44);
         DrawRect(bar, new Color(0, 0, 0, 0.45f));
         float level = low ? bar.End.Y - 4 : bar.Position.Y + 3;
@@ -93,16 +93,16 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         Turn(this, box);
         SeaClock sea = Battle.Tides;
         TidePhase phase = sea.Phase(now.Tick);
-        if (sea.Still) { PaintStill(box, phase); return; }
+        if (sea.Still) { PaintStill(box, phase); PaintHit(); return; }
         int left = sea.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1, danger = Threatens(now), held = sea.HoldLeft(now.Tick);
-        if (held > (danger > 0 ? 10 * Tide.TicksPerSecond : 0)) { PaintHeld(now, box, phase, NameOf(phase).Caps(), held); return; }
+        if (held > (danger > 0 ? 10 * Tide.TicksPerSecond : 0)) { PaintHeld(now, box, phase, NameOf(phase).Caps(), held); PaintHit(); return; }
         bool lit = danger > 0 && Hud.Alarms.Lights(AlarmKind.Sea), turns = TurnsSoon(now) && Hud.Alarms.Lights(AlarmKind.Turn);
         string name = NameOf(phase).Caps();
         Plain(this, box.Position + new Vector2(18, 36), name, Kit.Page, PhaseColour[(int)phase], font: Title);
         string next = phase switch { TidePhase.Ebb => T("Sea returns in"), TidePhase.Rising => T("High water in"), TidePhase.Flood => T("Sea leaves in"), _ => T("Low water in") }, time = Minutes(left);
         // In another language both can be longer: then they share what the name and the time leave.
         float free = 500 - Wide(name, Kit.Page, Title) - Wide(time, Kit.Page, Title), from = box.Position.X + 32 + Wide(name, Kit.Page, Title);
-        if (PaintWeapon(from, free, out float taken)) { from += taken + 8; free -= taken + 14; }
+        if (PaintCall(from, free, out float taken)) { from += taken + 8; free -= taken + 14; }
         if (danger > 0)
         {
             // Who is in danger, with a sign, and with words while this is the first of all alarms. The words about the next phase give way to it.
@@ -128,10 +128,64 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         Color colour = lit ? Colors.White : turns ? Gold : Ink;
         Plain(this, box.Position + new Vector2(542, 36), time, Kit.Page, colour, HorizontalAlignment.Right, Title);
         int soft = Menu.Letters(next, Kit.Text, free, Letters, true);
-        if (soft >= Kit.Small || danger == 0 && Hud.Alarms.Weapon == null) Plain(this, box.Position + new Vector2(530 - Wide(time, Kit.Page, Title), 35), next, soft, turns ? Gold : Quiet, HorizontalAlignment.Right);
+        if (Hit != null ? soft >= Kit.Small : soft >= Kit.Small || danger == 0 && Hud.Alarms.Weapon == null) Plain(this, box.Position + new Vector2(530 - Wide(time, Kit.Page, Title), 35), next, soft, turns ? Gold : Quiet, HorizontalAlignment.Right);
 
         PaintCurve(now, box, phase, held > 0 ? Kit.Chosen : Colors.White, held / (float)Boon.Of(BoonKind.Hold).Lasts);
+        PaintHit();
     }
+
+    /// <summary>Where the picture of what is hit in the base stands, for the self-test.</summary>
+    public Rect2? Hit { get; private set; }
+
+    /// <summary>What calls now beside the sea has its place in the clock: the weapon of an enemy, and what is hit in the own base while the player looks elsewhere.</summary>
+    private bool PaintCall(float from, float free, out float taken)
+    {
+        Hit = null;
+        bool weapon = PaintWeapon(from, free, out taken);
+        if (Battle.Alerts.BaseHit is not { } hit || Battle.OnScreen(hit.OwnPlace)) return weapon;
+        if (weapon) { from += taken + 8; free -= taken + 8; }
+        PlaceHit(hit, from, free, out float more);
+        taken = weapon ? taken + 8 + more : more;
+        return true;
+    }
+
+    /// <summary>The picture of the building, as high as the clock, and what happens to it. It comes together with the voice; a press or Space goes there. The main building and what is lost beat, the others stand still.</summary>
+    private void PlaceHit(Alert hit, float from, float free, out float taken)
+    {
+        bool lit = Hud.Alarms.Lights(AlarmKind.Base);
+        var picture = new Rect2(from, Main.Position.Y + 5, 86, 86);
+        int type = hit.OwnType;
+        // Without room for the sentence the name is enough: the red and the picture say the rest.
+        string says = hit.Text;
+        int size = Menu.Letters(says, Kit.Text, free - picture.Size.X - 22, Strong, true);
+        if (size < Kit.Small && type >= 0) size = Menu.Letters(says = T(Battle.Match.World.Types[type].Name), Kit.Text, free - picture.Size.X - 22, Strong, true);
+        if (!lit || size < Kit.Small) says = "";
+        Hit = picture;
+        _hit = (hit, says, size, type, lit);
+        taken = picture.Size.X + (says == "" ? 0 : Wide(says, size, Strong) + 20);
+    }
+
+    private (Alert Alert, string Says, int Size, int Type, bool Lit)? _hit;
+
+    // Painted last: the curve of the sea runs behind it.
+    private void PaintHit()
+    {
+        if (Hit is not { } picture || _hit is not var (hit, says, size, type, lit)) return;
+        Color red = Kit.Alarm.Lightened(lit && Battle.Alerts.IsGrave(hit) ? 0.3f * Hud.Alarms.Beat : 0);
+        var tip = new Tip(hit.Text, "", Act.LastEvent);
+        if (says != "")
+        {
+            var plate = new Rect2(picture.End.X - 2, Main.Position.Y + 7, Wide(says, size, Strong) + 20, 33);
+            Look.Part(this, plate, red);
+            Plain(this, new Vector2(plate.Position.X + 10, plate.GetCenter().Y + size * 0.36f), says, size, Colors.White, font: Strong);
+            Button(plate, _ => LookAtHit(hit), tip);
+        }
+        Look.Part(this, picture, lit ? red : Kit.Steel, lit ? red : Quiet, 3);
+        if (type >= 0) Photo(this, Battle.Match.World.Types[type], picture.Grow(lit ? -5 : -3), lit ? Colors.White : new Color(0.7f, 0.7f, 0.7f), 0.5f); else Icon(this, "attack", picture.GetCenter(), 44, lit ? Colors.White : Quiet);
+        Button(picture, _ => LookAtHit(hit), tip);
+    }
+
+    private void LookAtHit(Alert hit) => Battle.LookAt(new Vector2(hit.OwnPlace.X, hit.OwnPlace.Z));
 
     /// <summary>In its last minute, and when it is ready, the weapon of an enemy takes the place of the alarm in the clock.</summary>
     private bool PaintWeapon(float from, float free, out float taken)
@@ -171,7 +225,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         float free = 440 - Wide(name, Kit.Page, Title) - Wide(time, Kit.Page, Title);
         int size = Shrunk(word, Kit.Text, free, Strong);
         float left = 530 - Wide(time, Kit.Page, Title) - Wide(word, size, Strong);
-        if (!PaintWeapon(box.Position.X + 32 + Wide(name, Kit.Page, Title), free + 40, out _))
+        if (!PaintCall(box.Position.X + 32 + Wide(name, Kit.Page, Title), free + 40, out _))
         {
             Plain(this, box.Position + new Vector2(left, 35), word, size, Colors.White, font: Strong);
             PaintPause(box.Position + new Vector2(left - 18, 27), 9, light);

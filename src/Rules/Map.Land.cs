@@ -115,7 +115,7 @@ public sealed partial class Map
     {
         Clock = new SeaClock(sea);
         (_known, _knownAtEverySpeed) = (new Known(), land._knownAtEverySpeed);
-        (Plan, Wide, High, Width, Height, Cells) = (land.Plan, land.Wide, land.High, land.Width, land.Height, land.Cells);
+        (Plan, Wide, High, Width, Height, Cells, _oneRow) = (land.Plan, land.Wide, land.High, land.Width, land.Height, land.Cells, land._oneRow);
         (Ground, Floor, Kind, _closedFrom, _closedTo) = (land.Ground, land.Floor, land.Kind, land._closedFrom, land._closedTo);
         (_blocked, _tight, _reached, _road, _wall) = (land._blocked, land._tight, land._reached, land._road, land._wall);
         (_ramp, _ice, _quick, _deck) = (land._ramp, land._ice, land._quick, land._deck);
@@ -131,7 +131,7 @@ public sealed partial class Map
     {
         Clock = new SeaClock(land.Clock.Speed); // of its own: somebody can hold the sea of one match
         (_known, _knownAtEverySpeed) = (land._known, land._knownAtEverySpeed);
-        (Plan, Wide, High, Width, Height, Cells) = (land.Plan, land.Wide, land.High, land.Width, land.Height, land.Cells);
+        (Plan, Wide, High, Width, Height, Cells, _oneRow) = (land.Plan, land.Wide, land.High, land.Width, land.Height, land.Cells, land._oneRow);
         (Ground, Floor, Kind) = (Copy(land.Ground), Copy(land.Floor), Copy(land.Kind));
         (_closedFrom, _closedTo) = (CopyAll(land._closedFrom), CopyAll(land._closedTo));
         (_blocked, _tight, _reached, _road, _wall) = (new bool[Cells], new byte[Cells], new int[Cells], new int[Cells], new int[Cells]);

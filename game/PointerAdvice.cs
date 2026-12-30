@@ -67,6 +67,8 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         if ((StandingAdvice(now) ?? LiftAdvice(now) ?? TakingAdvice(now) ?? GoldAdvice(now) ?? ((Battle.BoardAdvice() ?? Battle.HouseAdvice()) is { } house ? (house.Text, house.Can ? Good : Bad) : ((string Text, Color Colour)?)null)) is { } taking)
         {
             Said = taking.Text;
+            if (Said == "") return;
+            at = Inside(at, Wide(taking.Text, Kit.Mark, Strong));
             Part(this, new Rect2(at + new Vector2(-6, -17), new Vector2(Wide(taking.Text, Kit.Mark, Strong) + 14, 24)), new Color(Dark, 0.86f));
             Plain(this, at, taking.Text, Kit.Mark, taking.Colour, font: Strong);
             return;
@@ -74,6 +76,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         // Losses each have their line. Of the others one is enough for vehicles and one for ships: when the last of them is there.
         (PointerRoute Route, string Text, Color Colour)[] said = [.. Battle.Routes.Pointers.Select(r => (r, Said: Advice(r, now, later || Battle.ShowsPlans))).Where(l => l.Said.Item1 != "").Select(l => (l.r, l.Said.Item1, l.Said.Item2))];
         (UnitType Type, string Text, Color Colour, string Wait)[] lines = [.. said.Where(l => l.Colour == Bad).Concat(said.Where(l => l.Colour != Bad).GroupBy(l => l.Route.Type.Mover == Mover.Ship).Select(g => g.MaxBy(l => l.Route.Leg.Arrive))).Select(l => (l.Route.Type, l.Text, l.Colour, l.Text == Minutes(Math.Max(0, l.Route.Leg.Arrive - now.Tick)) ? Minutes(l.Route.Leg.Wait) : ""))]; // the bare time has the wait beside it
+        if (!Hud.Points && !later && !Battle.ShowsPlans) lines = [.. lines.Where(l => l.Colour == Bad)]; // only a loss goes on calling
         if (lines.Length > 0)
         {
             // Beside the mouse where it hides the least: neither the plate of a vent nor the bars of the units.
@@ -110,8 +113,16 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         if (RuleOfGold(now, cell) is { Length: > 0 } gold) rule = gold;
         if (rule == "") return;
         Said += rule + "\n";
+        at = Inside(at, Wide(rule, Kit.Mark));
         Part(this, new Rect2(at + new Vector2(-6, -15), new Vector2(Wide(rule, Kit.Mark) + 14, 21)), new Color(Dark, 0.80f));
         Plain(this, at, rule, Kit.Mark, Quiet);
+    }
+
+    // A line that would leave the picture or go under a panel at the right begins further left.
+    private Vector2 Inside(Vector2 at, float wide)
+    {
+        if (at.X + wide + 16 > Size.X || Hud.IsUnderPanel(new Rect2(at + new Vector2(-6, -17), new Vector2(wide + 14, 24)))) at.X -= wide + 60;
+        return at with { X = Math.Max(12, at.X) };
     }
 
     /// <summary>What the kind of ground does. Where that comes from the tide, it is something else when the sea stands still.</summary>

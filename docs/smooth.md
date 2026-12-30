@@ -84,6 +84,40 @@ On the owner's Mac a match with many units stopped again and again. What was fou
 - **The small map asked for nearly 1 MB at each paint** with a thousand units, 16 times a second: three lists were copied for the engine. Only the large clean-ups of C# take pieces of that size away. Now it reads the lists themselves (`MapMarks.Draw`), and a picture asks for 200 KB and not 430. `--firsts=owner` plays that match and tells what each part takes and asks for.
 - With eight players and money without end there are still some ticks of 40 to 60 ms on a slow computer, when more than a thousand units are there.
 
+### Clean-ups of the memory
+
+C# cleans up its memory by itself, and the program stands still for it. "Freezing every some seconds" could have been that, so it was measured: the match of the owner (4v4, money without end, New Coast 1.81025, `--seed=6`), minute 7 to 27, 710 to 960 units, 60 pictures a second, 72,000 pictures, without a renderer, four processors of the cloud, December 29.
+
+| | Before | Now |
+| --- | --- | --- |
+| Asked for in a second | 13.4 MB | 3.4 MB |
+| Small clean-ups | 852, 3.8 ms each, most 15.9 | 876, 2.2 ms each, most 11.5 |
+| Middle ones | 118, 8.5 ms each, most 22.1 | 128, 4.5 ms each, most 9.7 |
+| Large ones, beside the game | 10, a stop of at most 6.0 ms | 11, at most 3.0 ms |
+| Stops over 8 ms | 62 | 3 |
+| Pictures over 16.7 ms because of it | 144 | 65 |
+| Pictures over 33.4 ms because of it | 3 of 17 | 0 of 11 |
+
+**So the memory made small hitches, and no freeze that one would call one**: not one stop was longer than 22 ms. The 11 long pictures that are left (35 to 63 ms) are the work of the game after a tick with much shooting: reading the world, units, orders and sounds. A second match (`--seed=9`, 13 minutes) had one stop over 8 ms, of 10.1. More than a thousand units for that long were not reached.
+
+- **C# cleans up after 4 MB** (`System.GC.Gen0MaxBudget` in the project of the game). By itself it waits for more, the more the larger the processor is, and what it finds then takes longer. **Only a downloaded game has this.** Who starts it from the repository gets the settings of Godot; there `DOTNET_GCGen0MaxBudget=400000` (hexadecimal) before the start does the same. The report of the speed test says which of the two it was. Loading takes as long as before.
+- **The drawing asks for a quarter of what it asked for.** The largest were small functions that remember a unit: C# makes the thing they remember at the start of the block around them, for each unit in each picture, also where the function is never needed. They have a method of their own now, or are loops. A house that falls writes its way into arrays that are used again.
+- **Names for the engine are made once** (`Telling.Name`, `Tell`). A text that is given as a name makes two things that have to be cleared away one by one: 2,300 waited at each clean-up, now 170.
+
+Tried and left, three minutes each:
+
+| Setting | What it did |
+| --- | --- |
+| Clean-ups never beside the game | one stop of 119 ms |
+| After 64 MB | small ones of 20 ms, most 49, and one large stop of 124 ms |
+| After 256 MB | 113 ms each, most 170 |
+| Conserve memory, 5 | no difference |
+| Low latency, sustained | no difference |
+
+The program needs about 2.5 GB in such a match, 1.1 to 1.2 of them C#. With 17 GB that the graphics card shares there is room for that, so no setting was chosen for less memory. There is no clean-up at a pause: a large one beside the game stops it for 3 ms at most, so nothing would be won.
+
+`--firsts=memory --teams=4v4 --from=7 --minutes=20 --seed=6 "--map=New Coast 1.81025"` measures it. On a computer of a player `Stalls` writes one line for each match of more than a minute into `stalls.txt`: how many clean-ups of each kind, how long, and how many pictures were long because of them. The report of the speed test shows the newest 20, and the same for its own battle.
+
 ### What the picture does after each tick
 
 Counted in a match of eight on New Coast 1.81025 with about 1,000 units, middle of all ticks, without a graphics card.
@@ -102,6 +136,17 @@ In the menu, work that cannot be divided (shaders, questions to the graphics car
 
 At 16x a tick may take 3.1 ms. With 1,000 units and eight players it takes 10 to 18 ms here, so the game reaches about 2.7 to 3x, whether 4x, 8x or 16x is chosen, and a picture takes about 24 ms and not 16, because it waits up to 14 ms for the rules (`Battle.MostWork`). Together the slowest computer sets the speed for all. In the simulated network it was not the way of the letters. `--firsts=owner --from=2,8,14 --paces=4,8,16` measures it.
 
+### What stops the world
+
+A tick has 50 ms. If one takes longer, or a save comes in between, everything on the map stands still while the pictures go on. Somebody at the screen calls that a freeze too. Measured on December 29 with `SpeedTest -- rhythm` and `--firsts=memory`, four processors of the cloud, eight Admirals with money without end on New Coast 1.81025, 700 to 1,300 units, minute 5 to 20.
+
+- **The save that the game makes by itself every three minutes was the longest stop: 130 to 350 ms** (32 to 38 MB). Most of it was fresh memory: the list of bytes grew by copying from 1 to 64 MB, and was then copied once more. Now it is written into room that is made while the match loads and used again, the last copy is made when the world goes on already, and the largest lists are looked through by several processors (`MatchState.Hold`). In the drawn game it stands for 107, 81 and 83 ms. A save has the same bytes as before.
+- **Nearly no tick was over 50 ms**: none in the thirty minutes of two matches, where the longest took 41 and 48 ms, and one of 50.3 in seven minutes of the drawn game. Some of the longest came with new walls at minute 5 (16 to 25 ms for one order), others with a computer that sends its circling aircraft (up to 25 ms). It looked at every gun on the way to every enemy, also for places that would lose without them. Now only for the others, and it decides the same.
+- With the computers of 0.23, which came later on the same day, it is one tick over 50 ms in each of the two matches, 57 and 62 ms, both with ships and landings of a computer (24 ms).
+- **No rhythm of some seconds was found in the rules.** Computers think on different ticks. The dearest beat of any length from 0.2 to 60 s is 17 ms on average, against 6 to 7 for all.
+
+`rhythm` tells the longest ticks and what each was made of. The rules know no clock: they only say which part begins (`Steps`), and who listens looks at one.
+
 ### The game notes its own stops
 
 `Stalls.cs` looks at every match, on every computer. A picture of more than 100 ms, or a world that stands for more than 150 ms although it should go on, goes into `stalls.txt` in the folder of the game: when, how long, why, on which map, and with how many units. It keeps the newest 200, and the report of the speed test shows them, counted by their reason. Loading, pauses, scenes and a window in the background do not count. What the words mean:
@@ -117,7 +162,73 @@ At 16x a tick may take 3.1 ms. With 1,000 units and eight players it takes 10 to
 | clean-up of the memory | the collector of C# |
 | a long tick of the rules, saving | the world stood, the pictures went on |
 
+Each line names all of it, also when it is 0: scripts with their largest parts, drawing, what came after it, the longest tick beside it with its largest parts, a save, new shaders, a clean-up, and the graphics card. When a match of more than a minute is over it writes one line for the whole match, and the five longest pictures between 50 and 100 ms that came after the first ten seconds. The file:
+
+- Mac: `~/Library/Application Support/Godot/app_userdata/Tidebreak Wars Tide Test/stalls.txt`
+- Linux: `~/.local/share/godot/app_userdata/Tidebreak Wars Tide Test/stalls.txt`
+
+In the Finder of a Mac: Go, Go to Folder, and the path without the name of the file. The match has to be left, or the game ended, before its last lines are there.
+
 For development: `--firsts=late --from=10 --minutes=5` looks at a late part of a match, `--stall=0.4` notes shorter stops too, and `--firsts=heap` tells what the memory of C# is full of.
+
+## The usual tick
+
+The aim is half the time of a usual tick with 1,000 units. Minute 10 to 15 of three matches, rules alone, four processors, December 29, 2026. Rich 4v4 is the match of the owner on New Coast 1.81025, the others are on Storm Coast with computers on Hard.
+
+| | Rich 4v4 | 2v2 | Survival with a friend |
+| --- | --- | --- | --- |
+| Units and buildings | 1,251 | 296 | 229 |
+| Mean tick at the beginning | 10.2 ms | 1.7 ms | 1.2 ms |
+| Garbage a tick | 90 KB | 39 KB | 43 KB |
+
+Where it goes, in percent of the tick, by samples of what runs (so to about two percent):
+
+| Part | Rich 4v4 | 2v2 | Survival |
+| --- | --- | --- | --- |
+| What each side sees (`TeamView.Look`) | 21 | 24 | 19 |
+| Moving (`World.Move`), pushing each other included | 19 | 9 | 12 |
+| Finding ways (`World.FindPaths`) | 15 | 27 | 31 |
+| Shooting and choosing a target (`World.Fight`) | 11 | 3 | 2 |
+| The computers (`Builder.Think`) | 8 | 9 | 4 |
+| Looking around and answering (`World.Mind`) | 6 | 2 | 2 |
+| Is my way still open (`World.Think`) | 4 | 4 | 3 |
+| Waves of survival | | | 11 |
+| Everything else, in many small parts | 16 | 22 | 16 |
+
+The order: first what gives the same match (`prints` before and after), then finding ways, where matches may change. Several processors only where each one writes what belongs to it alone and reads what nobody writes meanwhile.
+
+**What came of it.** The same minute from the 10th on, played seven times, the best one, December 29, 2026:
+
+| | Rich 4v4 | 2v2 | Survival with a friend |
+| --- | --- | --- | --- |
+| Before | 8.5 ms | 1.14 ms | 0.82 ms |
+| Now | 5.5 ms (-35 %) | 1.06 ms (-7 %) | 0.68 ms (-18 %) |
+
+That is a third and not a half. What is left is spread over many parts, and none takes a tenth of the tick.
+
+The same matches as before (48 of 48 `prints`):
+
+- Who can touch whom stands in one list for the time of a move, and only squares that hulls reach are read.
+- Far enemies are left out before anything else is asked about them. Who saw somebody last is asked first in the next tick.
+- An eye over open ground marks a circle and sends no rays. In a column the next unit takes over what the one before it saw from the same place.
+- Hidden enemies, circling aircraft, vents and whatever makes something stand in lists, so nobody goes through all units for them.
+- The row of a cell is found without a division.
+
+Matches change:
+
+- **A unit that came out of its factory looked for its whole way again every two seconds** until it was outside, because it stood on the ground of a building. That was a quarter of all searching in the rich match.
+- **Who follows another one takes over its way** (`PathFinder.Join.cs`). It looks only until it stands on that way, and again near its own goal. Each step is asked for anew, with its own time, the tide, walls and mines. In the rich match all searches together look at 44 % fewer cells, and the ways take as long as before (0.04 % longer).
+
+24 matches with the old rules and 24 with the new ones: won by the first and by the second side 8 and 9 before, 7 and 7 now, the others were not over when the time was up; without a way 0.063 and 0.059 % of the time; stuck 0.50 and 0.54 %; pace towards the goal 66.2 % of the best both times. Of 11,520 tanks that crossed the tide in groups, 496 drowned before and 491 now.
+
+Some tests hung on how one match goes. Cold Post, Nine Arms and the mortars have other seeds now. With 24 seeds on four levels Cold Post was won 81 times of 96 before and 80 now, Cold Post for two 82 and 82, Nine Arms 81 and 85, Nine Arms for two 67 and 66. The mortars went right 173 times of 240 before and 164 now. So nothing became easier or harder that one could tell from luck.
+
+Tried and left out:
+
+- Several processors for what each side sees: waking them takes as long as they save.
+- Searches that head for the goal more greedily: 20 to 30 % fewer cells, but everybody comes about 1 % later.
+- Eight ways to follow and not one: 10 % fewer cells, and more units come late.
+- Followers side by side in lanes: slower, and no fewer drown at the fords.
 
 ## Memory
 

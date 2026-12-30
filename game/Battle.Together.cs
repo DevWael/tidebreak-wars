@@ -48,7 +48,7 @@ public partial class Battle
         if (_orders.Count > 0 && _step.IsCompleted && !_done) GiveOrders();
         Frozen = Together.PausedBy >= 0 && !_done;
         int step = Array.FindIndex(Speeds, s => (int)(s * 100) == Together.Percent);
-        if (step >= 0 && step != SpeedStep) { SpeedStep = step; if (_started) Say(T($"Game speed {Speed:0.##}x")); }
+        if (step >= 0 && step != SpeedStep) { SpeedStep = step; if (_started) Say(T($"Game speed ×{Speed:0.##}")); }
     }
 
     /// <summary>A menu over the battle does not stop the others. The clock of the battle only stands still when no turn comes.</summary>

@@ -24,7 +24,7 @@ public sealed partial class SetupScreen
         Seat[] seats = MatchChoice.Seats;
         Seat[] open = [.. seats.Where(s => s.Level != null)];
 
-        // A new player has keys, everybody else two fields above the coast.
+        // A new player has keys, everybody else fields above the coast.
         BotLevel?[] plays = [.. open.Select(s => s.Level).Distinct()];
         BotLevel? level = plays.Length == 1 ? plays[0] : null;
         (string Name, int[] Teams)[] forms = [.. Forms()];
@@ -32,10 +32,10 @@ public sealed partial class SetupScreen
         int form = first.Length != open.Length ? -1 : Array.FindIndex(forms, f => first.Select(s => s.Team).SequenceEqual(f.Teams));
         if (!_short)
         {
-            Button teams = SetField("TeamForm", "", form < 0 ? MatchChoice.Line : forms[form].Name, [.. forms.Select(f => f.Name), MatchChoice.Line], under => OpenList(under, T("Who plays"), 1, // no text
+            Button teams = SetField("TeamForm", "", form < 0 ? MatchChoice.Line : forms[form].Name, under => OpenList(under, T("Who plays"), 1, // no text
                 [.. forms.Select((f, n) => (IdOf(f.Teams), f.Name, "", true, n == form, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); TakeForm(f.Teams); })))]));
             teams.SetMeta(Lists, forms.Select(f => f.Name).ToArray());
-            LevelField(level, TakeLevel);
+            if (open.Length > 1) LevelField(level, TakeLevel); // that of a single one stands in his band
         }
 
         // ---- A band for each who plays, the player first, below the names of the sides ----
@@ -92,7 +92,7 @@ public sealed partial class SetupScreen
     private void AddPlayer()
     {
         Nation own = Nation.Find(MatchChoice.Country)!;
-        AddBand(true, new Band { Name = "OwnCountry", Nation = own, Called = Shown(own.Name), Says = [(T("You"), Kit.Chosen)], Mine = true, HasDisc = !_short, Colour = MatchChoice.Colour, Start = MatchChoice.Start }); // no text
+        AddBand(true, new Band { Name = "OwnCountry", Nation = own, Called = Shown(own.Name), Says = [(T("You"), Kit.Chosen)], Mine = true, HasDisc = !_short, Colour = MatchChoice.Colour, Start = MatchChoice.Start, Places = CanPlace }); // no text
     }
 
     private void AddComputer(int at, Seat seat, bool nobody)
@@ -101,7 +101,7 @@ public sealed partial class SetupScreen
         AddBand(seat.Team == 0, new Band
         {
             Name = $"Country{at + 1}", Nation = nation, Called = nation != null ? Shown(nation.Name) : nobody && seat.Team != 0 ? "" : T("Surprise"), Which = at, Disabled = _short, // no text
-            HasDisc = !_short, Colour = seat.Colour, Start = MatchChoice.StartOf(at + 1), Says = _short ? [] : [(T(MatchChoice.NameOf((BotLevel)seat.Level!)), Kit.Rest)],
+            HasDisc = !_short, Colour = seat.Colour, Start = MatchChoice.StartOf(at + 1), Places = CanPlace, Says = _short ? [] : [(T(MatchChoice.NameOf((BotLevel)seat.Level!)), Kit.Rest)],
         });
     }
 

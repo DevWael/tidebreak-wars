@@ -52,9 +52,9 @@ public partial class SelfTest
         Mate sami = Sit("Sami", "germany", host.Port, samis);
         await Soon(() => !Seen("Go")!.Disabled);
         await Frames(6);
-        await HitIn("Kinds", "KindHarbour");
+        await HitKind("KindHarbour");
         Check("king of the harbour with one press", await Soon(() => sami.Session.Table!.Frame is { Harbour: true, Mode: MatchMode.Bases }) && await Soon(() => KindNow == "King of the harbour"));
-        await HitIn("Kinds", "KindVents");
+        await HitKind("KindVents");
         Check("and a race for vents with another one", await Soon(() => sami.Session.Table!.Frame is { Harbour: false, Mode: MatchMode.Vents }) && !Find<SidesScreen.Band>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number != null));
         sami.Session.Wish(sami.Session.Table!.Chairs[1] with { Ready = true });
         await Soon(() => !Seen("Go")!.Disabled);
@@ -90,7 +90,7 @@ public partial class SelfTest
         await Frames(6);
 
         // ---- A tournament ----
-        await HitIn("Kinds", "KindTourney");
+        await HitKind("KindTourney");
         Check("a tournament of three has three matches", await Soon(() => host.Table!.Tourney is { Duels.Length: 3 } && Find<TourneyPlan>(main).Any()) && Seen("Go") is { Disabled: false, Text: "NEXT MATCH" } && KindNow == "Tournament");
         await Frames(4);
         Shoot("evening-tourney");
@@ -137,7 +137,7 @@ public partial class SelfTest
         Shoot("evening-plan");
 
         // ---- The army of a computer ----
-        if (!over) await HitIn("Kinds", "KindVents");
+        if (!over) await HitKind("KindVents");
         await Soon(() => host.Table!.Running == null && KindNow == "Vents only");
         lena.Session.Dispose();
         lena.QueueFree();

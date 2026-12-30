@@ -82,10 +82,10 @@ public sealed partial class TogetherScreen
         if (_session!.Evening is { IsEmpty: false } && sides > 1 && chairs.Count(c => c.Kind == ChairKind.Person) > 2) Form("NextTeams", T("Mix the teams"), false, MixTeams);
         // Other teams than the usual ones are said by their sizes, as on the set-up.
         string now = forms.FirstOrDefault(f => f.Chosen).Name ?? (sides == 1 ? T("All are in one team") : all.GroupBy(t => t).OrderBy(t => t.Key != Mine.Team).Select(t => $"{t.Count()}").Aggregate((some, team) => T($"{some} against {team}")));
-        SetField("TeamForm", "", now, [.. forms.Select(f => f.Name), now], under => OpenList(under, T("Who plays"), 1, // no text
+        SetField("TeamForm", "", now, under => OpenList(under, T("Who plays"), 1, // no text
             [.. forms.Select(f => (f.Id, f.Name, "", true, f.Chosen, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); if (!f.Chosen) f.Press(); })))]), IsHost);
         if (CanChangeSides) AddNextSides();
-        else if (computers)
+        else if (chairs.Count(c => c.Kind == ChairKind.Computer) > 1) // that of a single one stands in his band
         {
             BotLevel[] plays = [.. chairs.Where(c => c.Kind == ChairKind.Computer).Select(c => c.Level).Distinct()];
             LevelField(plays.Length == 1 ? plays[0] : null, l => { for (int n = 0; n < chairs.Length; n++) if (Now(n).Kind == ChairKind.Computer) _session.SetChair(n, Now(n) with { Level = l }); }, IsHost);
@@ -137,7 +137,7 @@ public sealed partial class TogetherScreen
         Heading(false, T("Enemies"), true, best > 0 ? T($"Best together: {best}") : "");
         if (frame.Isle) AddIsle();
         else AddBand(false, new Band { Name = "Waves", Nation = Nation.Find(waves.Country), Called = Nation.Find(waves.Country) is { } nation ? Shown(nation.Name) : T("Surprise"), Disabled = !IsHost }); // no text
-        LevelKeys(Column(false), "Waves", waves.Level, l => _session!.SetFrame(_session.Table!.Frame, waves with { Level = l }), IsHost); // no text
+        LevelField(waves.Level, l => _session!.SetFrame(_session.Table!.Frame, waves with { Level = l }), IsHost);
     }
 
     private void AddChair(bool own, int at, Chair chair)
@@ -151,7 +151,7 @@ public sealed partial class TogetherScreen
         AddBand(own, new Band
         {
             Name = id, Nation = Nation.Find(chair.Country), Called = person ? chair.Name : open ? T("Waiting") : Nation.Find(chair.Country) is { } nation ? Shown(nation.Name) : _nobody ? "" : T("Surprise"), Says = [.. says], Part = _shown.Story is { } story ? T(story.Plan.Parts![story.PlayerOf(at) == 0 ? 0 : 1]) : "", Which = at, Mine = me, Awaits = open,
-            HasDisc = dressed, Colour = chair.Colour < 0 ? null : chair.Colour, Start = chair.Start < 0 || !CanPlace ? null : chair.Start, Holds = person && at > 0 && !chair.Ready,
+            HasDisc = dressed, Colour = chair.Colour < 0 ? null : chair.Colour, Start = chair.Start < 0 || !CanPlace ? null : chair.Start, Places = CanPlace, Person = person, Holds = person && at > 0 && !chair.Ready,
             Won = person ? () => CupsOf(at) : null, Also = person && _shown.Race != null && RaceHere != null ? RacerOf(chair) : null, Disabled = AboutOf(id) == null,
         });
     }
@@ -181,7 +181,7 @@ public sealed partial class TogetherScreen
     }
 
     // Others may have changed the table since the list was opened.
-    private Chair Now(int at) => _session!.Table!.Chairs[at];
+    private Chair Now(int at) => at == _session!.Chair ? _session.Mine : _session.Table!.Chairs[at];
 
     private void Put(int at, Chair chair)
     {

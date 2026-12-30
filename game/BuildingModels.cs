@@ -142,7 +142,9 @@ public partial class BuildingModels : Node3D
     /// <param name="seen">Below 1 the models are as coarse as if they were so much smaller on the screen.</param>
     public void Begin(Camera3D camera, float delta, float seen = 1)
     {
-        foreach (Throng? group in (Throng?[])[.. _groups, .. _shadows, _legs, _decks, _floats]) group?.Begin();
+        foreach (Throng? group in _groups) group?.Begin();
+        foreach (Throng? group in _shadows) group?.Begin();
+        _legs?.Begin(); _decks?.Begin(); _floats?.Begin();
         if (_close != UnitModels.Close) { _close = UnitModels.Close; for (int n = 0; n < _groups.Length; n++) if (n % Levels < 2) _groups[n]?.Casts(_close); }
         _edges.Look(camera);
         _eye = camera.GlobalPosition;

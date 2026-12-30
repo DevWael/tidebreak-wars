@@ -53,6 +53,9 @@ public static class Campaign
     /// <summary>As <see cref="Won"/>, for a mission for two. The times of two are not those of one.</summary>
     public static (BotLevel Level, int Seconds)? WonTogether(MissionPlan two) => Won(two);
 
+    /// <summary>Any mission at all. The file is there as soon as one begins, and who broke off his first one is still new.</summary>
+    internal static bool HasWon => Kept.GetSections().Any(s => s != Main);
+
     // Won alone or together: both open the next one.
     private static bool IsPast(MissionPlan mission) => Won(mission) != null || MissionPlan.TwoOf(mission) is { } two && Won(two) != null;
 

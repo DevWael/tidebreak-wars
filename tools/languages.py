@@ -231,7 +231,8 @@ def voices(language):
     # The words of all recordings are written down, and those are the ones that the game can play.
     english = {f"{name}.ogg" for name in json.loads((TABLES / "voices/ar.json").read_text(encoding="utf8"))}
     there = {f.name: f for f in (SOUNDS / language).glob("*.ogg")}
-    wrong = [f"sounds/{language}/{name}: the game has no voice of this name" for name in sorted(set(there) - english)]
+    with open(ROOT / "tools/sounds/voices/later/missions.csv", encoding="utf-8-sig") as f: missions = {r["file"] + ".ogg" for r in csv.DictReader(f)}  # Arabic was the first to have them
+    wrong = [f"sounds/{language}/{name}: the game has no voice of this name" for name in sorted(set(there) - english - missions)]
     for name, file in sorted(there.items()):
         head = file.open("rb").read(64)
         at = head.find(b"\x01vorbis")

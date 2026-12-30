@@ -255,7 +255,7 @@ public partial class Battle
         Camera.LookAtFromPosition(eye.Place, eye.Target);
         _terrain.Curtain(film);
         // The clouds over the unknown come when the camera is up. Before, one sees the land, as on the map of the set-up, but nothing that is on it: vents, places and enemies come out of what the player knows.
-        if (Fog != null) RenderingServer.GlobalShaderParameterSet("fog_on", _opened > _overture.Turned ? 1f : 0f);
+        if (Fog != null) RenderingServer.GlobalShaderParameterSet(Telling.Name("fog_on"), _opened > _overture.Turned ? 1f : 0f);
     }
 
     /// <summary>The match begins: everything is where the rules have it, and the view is the usual one.</summary>
@@ -271,7 +271,7 @@ public partial class Battle
         Camera.Fov = Usual;
         (_focus, _yaw, _zoom, _wantedZoom) = (FirstView, ChosenTurn, FirstZoom, FirstZoom);
         _terrain.Curtain(0);
-        if (Fog != null) RenderingServer.GlobalShaderParameterSet("fog_on", 1f);
+        if (Fog != null) RenderingServer.GlobalShaderParameterSet(Telling.Name("fog_on"), 1f);
         (HudHidden, _ringDraw.Visible) = (false, true);
         Dress(true);
         _crewLeaves = guard ? _clock + 0.4 : -1;

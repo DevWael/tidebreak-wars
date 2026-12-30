@@ -10,6 +10,7 @@ public sealed partial class World
     /// <summary>What each player has bought: a bit for each row of the table.</summary>
     public readonly int[] Upgrades;
     private bool _gifted;                           // somebody has something
+    internal bool HasGifts => _gifted;
     private readonly int[] _gifts;                  // of each player and type: a bit for each gift
     private readonly int[] _giver;                  // of each player and gift: the number of the upgrade that brings it
     private readonly int[] _worn;                   // of a pack: the harm that it has swallowed, in 1/100 of a hit point. Of plates: how many are gone

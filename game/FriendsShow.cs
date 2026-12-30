@@ -105,9 +105,13 @@ public sealed partial class FriendsShow(Main main, string what) : Node
     private async Task RaceNow()
     {
         await Wait(1);
-        Press("Kinds"); // no text
+        Press("Rules"); // no text
+        await Wait(1);
+        Press("RuleKindField"); // no text
         await Wait(1);
         Press("KindSharp"); // no text
+        await Wait(1);
+        Press("Done"); // no text
         await Until(() => _host.Table!.Race != null, "a sharp battle lies there"); // no text
         await Wait(1);
         Press("Coast"); // no text

@@ -18,7 +18,7 @@ public sealed partial class SelfTest
                 main.Preview(name);
                 await Frames(6);
                 pages++;
-                foreach (Label label in Find<Label>(main).Where(l => l.IsVisibleInTree() && l.Text != "" && !l.HasMeta("fitted") && l is not StepValue))
+                foreach (Label label in Find<Label>(main).Where(l => l.IsVisibleInTree() && l.Text != "" && !l.HasMeta("fitted")))
                     if (label.GetThemeFontSize("font_size") is var had && had < 60 && !letters.Contains(had)) wrong.Add($"{name}: letters {had}: {label.Text}"); // no text
                 foreach (Button key in Find<Button>(main).Where(b => b.IsVisibleInTree() && b.Text != "" && !b.Flat))
                 {
@@ -39,12 +39,14 @@ public sealed partial class SelfTest
         await Frames(3);
     }
 
-    /// <summary>Any film may run behind the first screen. So here it is one even ground, as light as the lightest place that its picture and six shots of its film have there: in the sky at the top, and below it. And the picture itself says how far each word stands out from what is around its letters.</summary>
+    /// <summary>Behind the first screen lies here the lightest that each place of its film ever is, over all its pictures (tools/film_light.py makes it anew with the film). And the picture itself says how far each word stands out from what is around its letters.</summary>
     private async Task CheckHomeOnBright()
     {
         Language.Tongue before = Language.Now;
         var wrong = new List<string>();
         (float least, string which, int count) = (99, "", 0);
+        using Image light = Image.LoadFromFile(ProjectSettings.GlobalizePath("res://").PathJoin("../tools/film_light.png"));
+        Texture2D lightest = ImageTexture.CreateFromImage(light);
         foreach (string tongue in (string[])["en", "ar", "de"])
         foreach (string name in (string[])["home", "home-continue", "home-rivals", "home-new"])
         {
@@ -52,14 +54,10 @@ public sealed partial class SelfTest
             main.Preview(name);
             await Frames(4);
             HomeShade shade = Find<HomeShade>(main).Single();
-            var cloud = new ColorRect { Color = new Color("e3c6a6"), MouseFilter = Control.MouseFilterEnum.Ignore };
+            var cloud = new TextureRect { Texture = lightest, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, FlipH = Language.Rtl, MouseFilter = Control.MouseFilterEnum.Ignore };
             shade.GetParent().AddChild(cloud);
             shade.GetParent().MoveChild(cloud, shade.GetIndex());
             cloud.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-            var sky = new ColorRect { Color = new Color("e8a18b"), MouseFilter = Control.MouseFilterEnum.Ignore };
-            cloud.AddChild(sky);
-            sky.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
-            sky.OffsetBottom = cloud.Size.Y * 0.23f;
             await Frames(3);
             using Image with = Picture();
             Control[] words = [.. Find<Control>(main).Where(c => c.IsVisibleInTree() && c is Label { Text: not "" } or BaseButton && !Find<SlabFoot>(main).Single().IsAncestorOf(c))];
@@ -69,7 +67,8 @@ public sealed partial class SelfTest
             using Image without = Picture();
             for (int n = 0; n < words.Length; n++)
             {
-                Rect2 box = GetViewport().GetScreenTransform() * words[n].GetGlobalRect();
+                // Only the word of a way: the face beside it breathes and blinks between the two pictures.
+                Rect2 box = GetViewport().GetScreenTransform() * (words[n] is HomeWay way ? way.GetGlobalTransform() * way.Word : words[n].GetGlobalRect());
                 var ground = new List<float>();
                 for (int y = Math.Max(1, (int)box.Position.Y); y < Math.Min(with.GetHeight() - 1, box.End.Y); y++)
                     for (int x = Math.Max(1, (int)box.Position.X); x < Math.Min(with.GetWidth() - 1, box.End.X); x++)
@@ -88,7 +87,7 @@ public sealed partial class SelfTest
         }
         Settings.SetLanguage(before);
         foreach (string one in wrong) GD.Print($"      {one}");
-        Check("every word of the first screen is easy to read on the lightest cloud", wrong.Count == 0 && count > 80, $"{count} words, the least {least:F1}: {which}");
+        Check("every word of the first screen is easy to read on the lightest places of the film", wrong.Count == 0 && count > 80, $"{count} words, the least {least:F1}: {which}");
 
         Image Picture() { RenderingServer.ForceDraw(); return GetViewport().GetTexture().GetImage(); } // the drawing rests during a test
         static float Bright(Color c) => c.SrgbToLinear().Luminance;

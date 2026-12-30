@@ -31,6 +31,18 @@ public class OwnCoastTests
         Assert.Equal(d.Starts!.Count, coast.Places);
     }
 
+    /// <summary>A race for vents too: on a coast without flats it had none, and the match died with the first thought of the computer.</summary>
+    [Theory]
+    [InlineData("All land"), InlineData("Two shores"), InlineData("Full wood"), InlineData("Wall"), InlineData("One lake")]
+    public void A_race_for_vents_has_some_on_every_drawn_coast(string name)
+    {
+        var match = new Match(MatchSetup.Teams(3, OwnCoast.TitleOf(Sample(name)), "1v1", BotLevel.Medium, mode: MatchMode.Vents));
+        Assert.NotEmpty(match.World.Map.Vents);
+        Assert.All(match.World.Map.Vents, v => Assert.True(v.Cell > 0));
+        while (match.World.Tick < 3000) { match.World.Events.Clear(); match.Step(); }
+        Assert.True(match.Points.Sum() > 0, "nobody has taken one");
+    }
+
     private static Drawing Any(int seed)
     {
         var dice = new Random(seed);

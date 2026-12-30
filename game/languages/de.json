@@ -1831,8 +1831,6 @@
   "Digs": "Gräbt",
   "Up to {0} m": "Bis zu {0} m",
   "Copies": "Trugbilder",
-  "Click: next type.": "Klick: nächster Typ.",
-  "Click: all of this type.": "Klick: alle von diesem Typ.",
   "Escorting": "Geleitschutz",
   "On patrol, fighting": "Auf Patrouille, kämpft",
   "On patrol": "Auf Patrouille",
@@ -1974,7 +1972,7 @@
   "attack-move": "Vorstoß",
   "retreat": "Rückzug",
   "menu": "Menü",
-  "without legs": "ohne Stelzen",
+  "without sea legs": "ohne Stelzen",
   "sea legs": "Stelzen",
   "Held {0} s: hit it now": "Noch {0} s festgehalten: Jetzt draufhalten",
   "{0} pulls: drive away": "{0} zieht: Fahr weg",
@@ -2209,7 +2207,7 @@
   "Not here": "Nicht hier",
   "Earns only {0}% here": "Bringt hier nur {0}%",
   "Sea legs: works in high water, +{0}": "Stelzen: läuft auch bei Flut, +{0}",
-  "{0}: without legs": "{0}: ohne Stelzen",
+  "{0}: without sea legs": "{0}: ohne Stelzen",
   "Floods: stops in high water": "Überflutet: steht bei Flut still",
   "{0}: sea legs, {1} more": "{0}: Stelzen, {1} mehr",
   "Sea legs: +{0}": "Stelzen: +{0}",
@@ -2383,7 +2381,7 @@
    "one": "{0} braucht nur noch {1} Punkt",
    "other": "{0} braucht nur noch {1} Punkte"
   },
-  "Game speed {0}x": "Spieltempo {0}x",
+  "Game speed ×{0}": "Spieltempo ×{0}",
   "You are watching. Esc: menu": "Du schaust zu. Esc: Menü",
   "PLANNING   {0}: start": "PLANUNG   {0}: los",
   "Blue: floods later.   Yellow: dries later": "Blau: später überflutet.   Gelb: später trocken",
@@ -2967,7 +2965,9 @@
   "Draw a plan": "Plan zeichnen",
   "Draw a plan (hold)": "Plan zeichnen (halten)",
   "Line: go. Ring: hold. Cross: not here": "Linie: hin. Kreis: halten. Kreuz: hier nicht",
-  "Draw your plan on the map. In the match, hold:": "Zeichne deinen Plan auf die Karte. Im Spiel halten:"
+  "Draw your plan on the map. In the match, hold:": "Zeichne deinen Plan auf die Karte. Im Spiel halten:",
+  "HDR": "HDR",
+  "Not on this screen": "Nicht auf diesem Bildschirm"
  },
  "help": {
   "How to play": "Spielhilfe",

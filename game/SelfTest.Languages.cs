@@ -10,7 +10,7 @@ namespace TidebreakWars.Game;
 public partial class SelfTest
 {
     private static readonly string[] Pages = ["home", "home-rivals", "rivals", "loading-rival", "loading-rivals", "missions", "missions-won", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
-        "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight"];
+        "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "graphics", "video", "sound", "gameplay", "view", "controls", "language", "loading", "loading-teams", "loading-eight"];
 
     private async Task CheckLanguages(int quarter)
     {
@@ -38,6 +38,7 @@ public partial class SelfTest
             Settings.SetLanguage(tongue);
             Language.Watches = true;
             Texts.Missing.Clear(); Language.Around.Clear(); Language.Cut.Clear();
+            Video.Set(Setting.Hdr, 1, save: false); // the line with its longest text: "Not on this screen"
             foreach (int size in (int[])[2, 4])
             {
                 Video.Set(Setting.InterfaceSize, size);
@@ -54,6 +55,7 @@ public partial class SelfTest
                     Shoot($"{tongue.Id}-{page}{(size == 4 ? "-large" : "")}");
                 }
             }
+            Video.Set(Setting.Hdr, 0, save: false);
             Video.Set(Setting.InterfaceSize, 2);
             await CheckLanguageInBattle(tongue);
             await CheckLanguageOfHarbourAndBoons(tongue);

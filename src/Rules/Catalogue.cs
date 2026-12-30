@@ -496,6 +496,9 @@ public sealed class Catalogue
         string[] armour = [.. Enum.GetNames<Armour>().Select(a => a.ToLowerInvariant())];
         int Percent(Weapon gun, UnitType b) => gun.Prefers[(int)b.Armour] == 0 || b.Height > gun.Ceiling ? 0 : rows[(int)gun.DamageType].Number(armour[(int)b.Armour]) * (b.IsBuilding ? rows[(int)gun.DamageType].Number("structure") : 100) / 100 * (b.Dives > 0 ? gun.Hunts : 100) / 100;
         _harm = [.. from gun in Weapons from b in _types select Percent(gun, b) * gun.Damage];
+        _widest = _types.Max(t => t.Reach + t.Radius);
+        _makes = [.. _types.Select((_, n) => _types.Any(t => t.MadeBy.Contains(n)))];
+        _widestUsual = _types.Where(t => !t.IsGiant && !t.IsOfIsle).Max(t => t.Reach + t.Radius);
         (_against, _blow, _gun) = (new int[_types.Length * _types.Length], new int[_types.Length * _types.Length], new Weapon?[_types.Length * _types.Length]);
         foreach (UnitType a in _types)
             foreach (UnitType b in _types)
@@ -527,17 +530,29 @@ public sealed class Catalogue
 
     public int Find(string id)
     {
-        int type = Array.FindIndex(_types, t => t.Id == id);
-        return type >= 0 ? type : throw new KeyNotFoundException($"There is no unit '{id}' in units.csv");
+        for (int t = 0; t < _types.Length; t++) if (_types[t].Id == id) return t;
+        throw new KeyNotFoundException($"There is no unit '{id}' in units.csv");
     }
 
     /// <summary>Percent of its damage that one type does to another. 0 when it cannot shoot at it.</summary>
     public int Against(int type, int enemy) => _against[type * _types.Length + enemy];
 
     /// <summary>The type with this role in a union, or -1: see UnitType.Role.</summary>
-    public int Find(string army, Role role) => Array.FindIndex(_types, t => t.Army == army && t.Role == role);
+    public int Find(string army, Role role)
+    {
+        for (int t = 0; t < _types.Length; t++) if (_types[t].Role == role && _types[t].Army == army) return t;
+        return -1;
+    }
 
     /// <summary>The weapon that a type uses against another, or null when none of them can hit it.</summary>
+    /// <summary>The most that the size of an enemy can add to a range, without giants and what belongs to the walking island, and with them. In mm.</summary>
+    public int WidestUsual => _widestUsual;
+    public int Widest => _widest;
+    private readonly int _widestUsual, _widest;
+    private readonly bool[] _makes;
+    /// <summary>Whether something is made in it.</summary>
+    public bool Makes(int type) => _makes[type];
+
     public Weapon? GunFor(int type, int enemy) => _gun[type * _types.Length + enemy];
 
     /// <summary>What one shot of a weapon does to a type, in 1/100 of a hit point. 0: it cannot hit it.</summary>

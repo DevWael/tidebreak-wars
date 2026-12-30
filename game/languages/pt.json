@@ -1831,8 +1831,6 @@
   "Digs": "Cava",
   "Up to {0} m": "Até {0} m",
   "Copies": "Cópias",
-  "Click: next type.": "Clique: próximo tipo.",
-  "Click: all of this type.": "Clique: todas deste tipo.",
   "Escorting": "Escoltando",
   "On patrol, fighting": "Em patrulha, lutando",
   "On patrol": "Em patrulha",
@@ -1974,7 +1972,7 @@
   "attack-move": "avançar lutando",
   "retreat": "recuar",
   "menu": "menu",
-  "without legs": "sem palafitas",
+  "without sea legs": "sem palafitas",
   "sea legs": "palafitas",
   "Held {0} s: hit it now": "Preso {0} s: ataque agora",
   "{0} pulls: drive away": "{0} está puxando: fuja",
@@ -2209,7 +2207,7 @@
   "Not here": "Aqui não",
   "Earns only {0}% here": "Aqui rende só {0}%",
   "Sea legs: works in high water, +{0}": "Palafitas: funciona na maré alta, +{0}",
-  "{0}: without legs": "{0}: sem palafitas",
+  "{0}: without sea legs": "{0}: sem palafitas",
   "Floods: stops in high water": "Alaga: desliga na maré alta",
   "{0}: sea legs, {1} more": "{0}: palafitas, mais {1}",
   "Sea legs: +{0}": "Palafitas: +{0}",
@@ -2383,7 +2381,7 @@
    "one": "{0}: falta só {1} ponto",
    "other": "{0}: faltam só {1} pontos"
   },
-  "Game speed {0}x": "Velocidade {0}x",
+  "Game speed ×{0}": "Velocidade ×{0}",
   "You are watching. Esc: menu": "Você está assistindo. Esc: menu",
   "PLANNING   {0}: start": "PLANEJANDO   {0}: começar",
   "Blue: floods later.   Yellow: dries later": "Azul: alaga depois.   Amarelo: seca depois",
@@ -2967,7 +2965,9 @@
   "Draw a plan": "Desenhar um plano",
   "Draw a plan (hold)": "Desenhar um plano (segurar)",
   "Line: go. Ring: hold. Cross: not here": "Linha: ir. Círculo: ficar. Xis: aqui não",
-  "Draw your plan on the map. In the match, hold:": "Desenhe seu plano no mapa. Na partida, segure esta tecla:"
+  "Draw your plan on the map. In the match, hold:": "Desenhe seu plano no mapa. Na partida, segure esta tecla:",
+  "HDR": "HDR",
+  "Not on this screen": "Não nesta tela"
  },
  "help": {
   "How to play": "Como jogar",
