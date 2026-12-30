@@ -21,7 +21,7 @@ internal enum Thought
     Gathers = 64,
     /// <summary>A match that it has clearly won it ends, at every tide: Builder.Ends.cs.</summary>
     Ends = 128,
-    All = -1,
+    All = 255,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.
