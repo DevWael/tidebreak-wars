@@ -2756,7 +2756,6 @@
   "Auto-use abilities, on or off": "Автоспособности",
   "For the selected units of one type": "Для выбранных одного типа",
   "Retreat": "Отход",
-  "They go where they are safe from the sea": "Туда, где море не достанет",
   "Wait for the sea": "Ждать воду",
   "Tanks wait for low water, ships for high water": "Танкам отлив, флоту прилив",
   "Plan orders, start them together": "План: приказы разом",
@@ -3061,7 +3060,8 @@
   "Line: go. Ring: hold. Cross: not here": "Линия: идти. Круг: держать. Крест: не сюда",
   "Draw your plan on the map. In the match, hold:": "Нарисуйте план на карте. В матче удерживайте:",
   "HDR": "HDR",
-  "Not on this screen": "Не на этом мониторе"
+  "Not on this screen": "Не на этом мониторе",
+  "They go home. Where the sea comes, to safety first": "На базу. Где идёт море, сначала в безопасное место"
  },
  "help": {
   "How to play": "Как играть",
@@ -5093,6 +5093,16 @@
   "The sea is back, and the door is still shut.": "Море вернулось, а дверь всё ещё закрыта.",
   "Station Twelve": "Двенадцатая станция",
   "Rayes Awadein": "Капитан Авадейн",
-  "Teta Karima": "Бабушка Карима"
+  "Teta Karima": "Бабушка Карима",
+  "Attacked meanwhile": "Тем временем атакуют",
+  "If you lose": "Если проиграете",
+  "If we lose": "Если проиграем",
+  "Holds#region": "Выстоит",
+  "Lost#region": "Потерян",
+  "Won#region": "Захвачен",
+  "WAVE {0} BEATEN": "ВОЛНА {0} ОТБИТА",
+  "GREAT WAVE {0} BEATEN": "БОЛЬШАЯ ВОЛНА {0} ОТБИТА",
+  "Your best on {0} here is {1}": "Ваш рекорд здесь ({0}): {1}",
+  "Next: {0}": "Далее: {0}"
  }
 }

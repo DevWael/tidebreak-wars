@@ -2618,7 +2618,6 @@
   "Auto-use abilities, on or off": "自动使用技能，开/关",
   "For the selected units of one type": "对选中的同类单位生效",
   "Retreat": "撤退",
-  "They go where they are safe from the sea": "撤到不会被海水威胁的地方",
   "Wait for the sea": "等待潮水",
   "Tanks wait for low water, ships for high water": "坦克等低水位，舰船等高水位",
   "Plan orders, start them together": "先排好命令，再一起行动",
@@ -2920,7 +2919,8 @@
   "Line: go. Ring: hold. Cross: not here": "线：前进。圈：坚守。叉：别去",
   "Draw your plan on the map. In the match, hold:": "在地图上画出您的计划。对局中按住：",
   "HDR": "HDR",
-  "Not on this screen": "此屏幕不支持"
+  "Not on this screen": "此屏幕不支持",
+  "They go home. Where the sea comes, to safety first": "返回基地。海水会来的话，先去安全处"
  },
  "help": {
   "How to play": "玩法说明",
@@ -4844,6 +4844,16 @@
   "The sea is back, and the door is still shut.": "海回来了，门还关着。",
   "Station Twelve": "十二号站",
   "Rayes Awadein": "船老大阿瓦丁",
-  "Teta Karima": "卡丽玛奶奶"
+  "Teta Karima": "卡丽玛奶奶",
+  "Attacked meanwhile": "同时遭到进攻",
+  "If you lose": "如果战败",
+  "If we lose": "如果我们战败",
+  "Holds#region": "守得住",
+  "Lost#region": "失守",
+  "Won#region": "占领",
+  "WAVE {0} BEATEN": "击退第{0}波",
+  "GREAT WAVE {0} BEATEN": "击退第{0}波大军",
+  "Your best on {0} here is {1}": "此地图{0}难度最佳波数：{1}",
+  "Next: {0}": "下一个：{0}"
  }
 }
