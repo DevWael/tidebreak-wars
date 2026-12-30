@@ -165,6 +165,7 @@ if (mode == "asked") return Allies.Asked(named ?? "Great Delta", args.Length > 1
 if (mode == "allies") return Allies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "rivals") return Rivals.Show(map, Number(1, 40), Level(2), sea, args);
 if (mode == "clever") return Clever.Run(map, sea, args);
+if (mode == "middle") return Middle.Show(named ?? "Storm Coast", sea, args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), args);
 if (mode == "face") return OwnFace.Show(map, Level(2), Number(1, 10), sea);
 if (mode == "characters") return Characters.Show(map, Level(2), Number(1, 20), sea, args);
 if (mode == "fleets")
