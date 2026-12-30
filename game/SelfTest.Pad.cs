@@ -569,9 +569,13 @@ public partial class SelfTest
         MatchChoice.SetDay(DayChoice.Day);
         main.Preview("rules");
         await Seconds(0.6);
-        bool row = await PadToButton(b => b.Name == "RuleDayMore");
-        for (int n = 0; n < 2; n++) await PadTap(JoyButton.A, 6);
-        Check("the hour of the day is chosen with the cross", row && MatchChoice.Day == DayChoice.Night && Hand.Ring != null, $"{row} {MatchChoice.Day}");
+        bool row = await PadToButton(b => b.Name == "RuleDayField");
+        await PadTap(JoyButton.A, 10);
+        string at = $"{row} {PadPlace()?.Name}";
+        row &= PadPlace()?.Name == $"RuleDayField{(int)DayChoice.Day}"; // the list begins at what is chosen
+        for (int n = 0; n < Math.Abs(DayChoice.Night - DayChoice.Day); n++) await PadTap(DayChoice.Night > DayChoice.Day ? JoyButton.DpadDown : JoyButton.DpadUp, 6);
+        await PadTap(JoyButton.A, 10);
+        Check("the hour of the day is chosen with the cross", row && MatchChoice.Day == DayChoice.Night && Hand.Ring != null, $"{at}, {row} {MatchChoice.Day}");
         MatchChoice.SetDay(DayChoice.Day);
 
         // From the first screen into the first mission. No other one is open yet.
@@ -654,14 +658,14 @@ public partial class SelfTest
     {
         PadQuick();
         Language.Tongue english = Language.Now;
-        string[] screens = ["home-continue", "rivals", "missions", "missions-won", "start", "opponent", "start-eight", "players-list", "rules", "orders", "fixed", "pad", "pad-buttons", "help", "keys", "credits", "record", "record-delete", "medals", "daily", "saves", "saves-other", "saves-delete", "saves-name", "replays", "replays-delete", "graphics", "video", "sound", "gameplay", "language"];
+        string[] screens = ["home-continue", "rivals", "missions", "missions-won", "start", "opponent", "start-eight", "players-list", "rules", "orders", "fixed", "pad", "pad-buttons", "help", "keys", "credits", "record", "record-delete", "medals", "daily", "saves", "saves-other", "saves-delete", "saves-name", "replays", "replays-delete", "graphics", "video", "sound", "gameplay", "view", "language"];
         await PadTap(JoyButton.DpadDown);
         foreach (Language.Tongue tongue in (Language.Tongue[])[english, Language.Find("ar")!])
         {
             Language.Use(tongue);
             foreach (string name in screens)
             {
-                if (name is "graphics" or "video" or "sound" or "gameplay" or "language")
+                if (name is "graphics" or "video" or "sound" or "gameplay" or "view" or "language")
                 {
                     main.Preview("pad");
                     await Frames(2);

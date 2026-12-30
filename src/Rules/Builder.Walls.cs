@@ -53,7 +53,8 @@ public sealed partial class Builder
         int guns = 0;
         foreach (int i in _buildings) if (IsDefence(i) && _world.TypeOf(i).Damage > 0 && !_world.TypeOf(i).OnWater) guns++;
         if (guns == 0 || Count(_hangar) == 0 || !Guarding) return;
-        if (_gaps.Count < MostWalls && (_visitors >= 0 || _world.Tick > 5 * Minute || Counts(Habit.Rush))) ShieldGuns(home);
+        // With money without end batteries fill the ground before the guns within minutes: then a line stands as soon as its gun does, or never.
+        if (_gaps.Count < MostWalls && (HasManyHands || _visitors >= 0 || _world.Tick > 5 * Minute || Counts(Habit.Rush))) ShieldGuns(home);
         int spare = _level == BotLevel.Easy ? 800 : 0;         // Easy only builds from what lies idle
         for (int n = 0; n < Math.Min(MostWalls, _gaps.Count); n++)
         {

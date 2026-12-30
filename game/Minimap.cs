@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Godot;
 using static TidebreakWars.Game.Look;
 using TidebreakWars.Rules;
@@ -20,6 +21,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     private float _painted = -1;
     private double _nextMap;
     private bool _onMap;
+    private readonly Vector2[] _hexagon = new Vector2[7]; // the last one closes the line
 
     /// <summary>What the panel has for a map.</summary>
     public Rect2 Room => new(Size.X - MapWidth - 8, Battle.Replay == null ? MatchControls.High : 8, MapWidth, MapHeight);
@@ -61,7 +63,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             corners.Add((box.Position + new Vector2(hit.X, hit.Z) * scale).Clamp(box.Position, box.End));
         }
         corners.Add(corners[0]);
-        on.DrawPolyline([.. corners], new Color(1, 1, 1, 0.8f), 1.5f);
+        on.DrawPolyline([.. corners], new Color(1, 1, 1, 0.5f), 1.2f);
     }
 
     private static readonly float[] Depths = [0, 0.12f, 1.2f, 3]; // where the colour of the water changes
@@ -152,9 +154,6 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     }
 
     private readonly MapMarks _marks = new();
-    private readonly List<(Mover Kind, Vector2 At)> _dots = [];
-    private static readonly Mover[] Layers = [Mover.Ship, Mover.Land, Mover.Hover, Mover.Foot, Mover.Air]; // the later ones lie on top
-
     private static readonly Color Edge = new(0.01f, 0.04f, 0.06f, 0.85f);
 
     private void PaintBuildings(Snapshot now, Vector2 corner, Vector2 scale)
@@ -167,22 +166,12 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             Vector2 half = new Vector2(building.Wide, building.Deep) * scale;
             var foot = new Rect2(corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale - half, half * 2);
             Color side = Sides.ColourOf(now.Player[i]);
-            // Your own base is one quiet ground under the units: you know what stands there. What one looks for on it is who comes.
-            if (now.Team[i] == Sides.Own && now.Alive[i] && !Battle.Selected.Contains(i)) { _marks.AddGround(foot.Grow(1.4f), side.Darkened(0.42f)); continue; }
-            // A building out of sight is only an outline: it was there when somebody looked last.
-            if (now.Remembered[i]) _marks.AddMemory(foot, side);
-            else _marks.AddBuilding(foot, side, Battle.Selected.Contains(i) ? Colors.White : Edge, now.Team[i] != Sides.Own);
+            // A base is one quiet ground under the units: what one looks for on it is who comes. That of an enemy is a little lighter, and out of
+            // sight it is pale: it was there when somebody looked last.
+            if (Battle.Selected.Contains(i)) _marks.AddBuilding(foot, side, Colors.White);
+            else _marks.AddGround(foot.Grow(1.4f), new Color(side.Darkened(now.Team[i] == Sides.Own ? 0.42f : 0.26f), now.Remembered[i] ? 0.5f : 1));
         }
         _marks.Draw(this);
-        // What a building is for, where its roof has the room.
-        for (int i = 0; i < now.Count; i++)
-        {
-            if (now.Kind[i] != Mover.Fixed || !now.Alive[i] && !now.Remembered[i]) continue;
-            UnitType building = Battle.Match.World.Types[now.Type[i]];
-            float room = Math.Min(building.Wide * scale.X, building.Deep * scale.Y) * 2;
-            if (now.Team[i] == Sides.Own || building.OnVent || room < 7.5f || MapMarks.SignOf(building) is not { } sign) continue;
-            Icon(this, sign, corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale - new Vector2(0, room * 0.05f), Math.Min(room * 0.8f, 13), now.Remembered[i] ? Sides.ColourOf(now.Player[i]) : Kit.Ground);
-        }
     }
 
     /// <summary>Walls are thin lines in the colour of their player, one for each straight run. A gate is a gap with a light line in it.</summary>
@@ -216,35 +205,67 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         Vector2 Of(int cell) => corner + new Vector2(cell % Map.Width + 1, cell / Map.Width + 1) * Map.CellSize / 1000f * scale;
     }
 
-    /// <summary>Every enemy has a mark of its own, and of your own all that do not stand in a crowd. So an army shows how large it is, what they are and where they go.</summary>
+    /// <summary>So near each other units are one mark, in points of the small map.</summary>
+    private const float Near = 13;
+    private readonly List<Crowd> _crowds = [];
+    private struct Crowd { public int Side, Player, Count; public Vector2 At, Sum; public bool Chosen; }
+
+    /// <summary>The marks of the units as they are drawn now, for the self-test: whose they are, and for how many each stands.</summary>
+    public IEnumerable<(int Side, Vector2 At, int Count)> Marks => _crowds.Select(c => (c.Side, c.At, c.Count));
+
+    /// <summary>
+    /// Units of one side that stand near each other are one mark, and more of them a larger one. There are two shapes: your side is round and an enemy
+    /// is a diamond, or has the sign of his team when there are several. What they are one sees in the field.
+    /// </summary>
     private void PaintUnits(Snapshot now, Vector2 corner, Vector2 scale)
     {
-        _dots.Clear();
+        _crowds.Clear();
+        Span<Crowd> all;
+        for (int i = 0; i < now.Count; i++)
+        {
+            if (!now.Alive[i] || now.Kind[i] == Mover.Fixed) continue;
+            int side = now.Player[i] == Battle.Player ? -1 : now.Team[i]; // your own are apart from those of an ally
+            Vector2 at = corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale;
+            all = CollectionsMarshal.AsSpan(_crowds);
+            int near = 0;
+            while (near < all.Length && (all[near].Side != side || all[near].At.DistanceSquaredTo(at) > Near * Near)) near++;
+            if (near == all.Length) { _crowds.Add(new Crowd { Side = side, Player = now.Player[i], At = at }); all = CollectionsMarshal.AsSpan(_crowds); }
+            ref Crowd crowd = ref all[near];
+            crowd.Count++;
+            crowd.Sum += at;
+            crowd.Chosen |= side == -1 && Battle.Selected.Contains(i);
+        }
+        // Each mark stands in the middle of its units. Two that would touch there become one.
+        for (int n = 0; n < _crowds.Count; n++)
+        {
+            Crowd one = _crowds[n];
+            one.At = one.Sum / one.Count;
+            for (int k = 0; k < n; k++)
+            {
+                Crowd other = _crowds[k];
+                if (other.Side != one.Side || other.At.DistanceTo(one.At) > SizeOf(other.Count) + SizeOf(one.Count) + 2) continue;
+                (one.Sum, one.Count, one.Chosen) = (one.Sum + other.Sum, one.Count + other.Count, one.Chosen || other.Chosen);
+                one.At = one.Sum / one.Count;
+                _crowds.RemoveAt(k);
+                (n, k) = (n - 1, -1);
+            }
+            _crowds[n] = one;
+        }
         // The enemies lie on top: they are what one looks for.
         foreach (bool ours in (ReadOnlySpan<bool>)[true, false])
-        foreach (Mover layer in Layers)
-            for (int i = 0; i < now.Count; i++)
+            foreach (Crowd crowd in _crowds)
             {
-                if (now.Kind[i] != layer || !now.Alive[i] || now.Team[i] == Sides.Own != ours) continue;
-                bool own = now.Team[i] == Sides.Own, mine = now.Player[i] == Battle.Player;
-                Vector2 at = corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale;
-                // Your own are lighter than land and sea.
-                bool chosen = mine && Battle.Selected.Contains(i);
-                // Of those that stand as one crowd only a few have a mark: nobody can count them here, and the enemy among them must be seen.
-                if (ours) { float apart = layer == Mover.Foot ? 25 : 60; if (IsCrowded(layer, at, apart)) continue; _dots.Add((layer, at)); }
-                float size = MapMarks.SizeOf(Battle.Match.World.Types[now.Type[i]]) * (ours ? 1.15f : 1.5f);
-                // With several enemies it matters more whose it is than what it is.
-                if (Sides.Many && !own) { _marks.AddSign(Sides.SignOf(now.Team[i]), at, Math.Max(3.4f, size * 0.95f), Sides.ColourOf(now.Player[i]), Edge); continue; }
-                _marks.Add(MapMarks.Of(layer, own), at, layer == Mover.Foot && !own ? 0 : now.Heading[i], size, chosen ? Colors.White : mine ? Sides.ColourOf(now.Player[i]).Lightened(0.4f) : Sides.ColourOf(now.Player[i]), chosen ? Kit.Lit : Edge);
+                bool own = crowd.Side is -1 || crowd.Side == Sides.Own;
+                if (own != ours) continue;
+                float size = SizeOf(crowd.Count);
+                Color colour = Sides.ColourOf(crowd.Player);
+                if (Sides.Many && !own) _marks.AddSign(Sides.SignOf(crowd.Side), crowd.At, size, colour, Edge);
+                else _marks.Add(own ? MapMarks.Dot : MapMarks.Diamond, crowd.At, 0, own ? size : size * 1.1f, crowd.Chosen ? Colors.White : own ? colour.Lightened(0.3f) : colour, crowd.Chosen ? Kit.Lit : Edge, crowd.Chosen ? 2 : 1.1f);
             }
         _marks.Draw(this);
     }
 
-    private bool IsCrowded(Mover layer, Vector2 at, float apart)
-    {
-        foreach ((Mover kind, Vector2 other) in _dots) if (kind == layer && other.DistanceSquaredTo(at) < apart) return true;
-        return false;
-    }
+    private static float SizeOf(int count) => Math.Min(3 + 0.7f * Mathf.Sqrt(count - 1), 7);
 
     /// <summary>What the map leaves of its room is under clouds, as all that nobody has seen: the edge of the clouds goes on there as in a mirror.</summary>
     private void PaintBeside(Rect2 box)
@@ -264,6 +285,12 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             DrawTextureRectRegion(fog.MapLayer, new Rect2(box.Position.X, Room.Position.Y, box.Size.X, -left.Y), new Rect2(0, 0, picture.X, part));
             DrawTextureRectRegion(fog.MapLayer, new Rect2(box.Position.X, box.End.Y, box.Size.X, -left.Y), new Rect2(0, picture.Y - part, picture.X, part));
         }
+    }
+
+    private void Hexagon(Vector2 at, float reach, Color colour)
+    {
+        for (int n = 0; n < 7; n++) _hexagon[n] = at + Vector2.FromAngle(n * Mathf.Tau / 6) * reach;
+        DrawColoredPolygon(_hexagon[..6], colour);
     }
 
     protected override void Paint(Snapshot now)
@@ -305,19 +332,13 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             if (!now.Found[v]) continue;
             Vector3 vent = Battle.VentPlace(v);
             Vector2 at = box.Position + new Vector2(vent.X, vent.Z) * scale;
-            // A dark plate with six corners and a flame in the colour of its owner: nothing else has this shape. Rings are only for news.
-            Color side = now.Owner[v] < 0 ? Kit.Quiet : Sides.Colour(now.Owner[v]).Lightened(0.12f);
-            if (now.Owner[v] >= 0)
-            {
-                // Who holds it hardly ever changes: a small disc, so that the armies are seen. Only a free one is large.
-                Disc(this, at, 3.9f, Kit.Ground);
-                if (Sides.Many) Sides.Draw(this, at, 4, Sides.SignOf(now.Owner[v]), side, Kit.Ground); else Disc(this, at, 2.4f, side.Darkened(0.15f));
-                continue;
-            }
-            Vector2[] hexagon = [.. Enumerable.Range(0, 6).Select(n => at + Vector2.FromAngle(n * Mathf.Tau / 6) * 9)];
-            DrawColoredPolygon(hexagon, Kit.Ground);
-            DrawPolyline([.. hexagon, hexagon[0]], side, 1.6f, true);
-            Icon(this, "vent", at, 12, side);
+            // A dark plate with six corners, in the colour of its owner: nothing else has this shape. Rings are only for news.
+            // Who holds it hardly ever changes, so it is small and lies under the armies. Only a free one has its flame.
+            bool free = now.Owner[v] < 0;
+            Color side = free ? Kit.Quiet.Darkened(0.2f) : Sides.Colour(now.Owner[v]).Darkened(0.3f);
+            Hexagon(at, free ? 7 : 4.2f, Kit.Ground);
+            if (free) DrawPolyline(_hexagon, side, 1.3f, true); else if (!Sides.Many) Hexagon(at, 2.9f, side);
+            if (free) Icon(this, "vent", at, 10, side); else if (Sides.Many) Sides.Draw(this, at, 3, Sides.SignOf(now.Owner[v]), side, Kit.Ground);
         }
         for (int n = 0; n < now.Places.Length; n++)
         {
@@ -326,8 +347,8 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             Vector3 spot = Battle.SpotOf(n);
             Vector2 at = box.Position + new Vector2(spot.X, spot.Z) * scale;
             // A square plate, filled with the colour of who holds it: a vent has six corners and is dark.
-            Color side = place.Holder < 0 ? Kit.Quiet : Sides.ColourOf(place.Owner);
-            float half = Battle.Places[n].Kind == LandmarkKind.Fortress ? 10 : 8;
+            Color side = place.Holder < 0 ? Kit.Quiet.Darkened(0.2f) : Sides.ColourOf(place.Owner).Darkened(0.12f);
+            float half = Battle.Places[n].Kind == LandmarkKind.Fortress ? 8 : 6.5f;
             var plate = new Rect2(at - Vector2.One * half, Vector2.One * half * 2);
             DrawRect(plate.Grow(1.5f), Kit.Ground);
             if (place.Holder >= 0) DrawRect(plate, side);
@@ -433,7 +454,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         // The own base is hit: its place beats in red over all other marks, until nobody shoots any more.
         if (Battle.Alerts.BaseHit is { } hit)
         {
-            Vector2 at = box.Position + new Vector2(hit.Place.X, hit.Place.Z) * scale;
+            Vector2 at = box.Position + new Vector2(hit.OwnPlace.X, hit.OwnPlace.Z) * scale;
             float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 7);
             DrawCircle(at, 15 + 8 * beat, new Color(Danger, 0.45f), true, -1, true);
             DrawCircle(at, 11, Danger.Lightened(0.35f * beat), true, -1, true);

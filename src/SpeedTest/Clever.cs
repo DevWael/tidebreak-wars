@@ -3,7 +3,7 @@ using TidebreakWars.Rules;
 
 /// <summary>
 /// Looks for what the computer does stupidly, and measures what a new thought is worth. "watch" plays matches and tells for each lost unit
-/// why it was lost, and which minutes cost most. "duel" lets a computer with a thought play against the same one without it.
+/// why it was lost, and which minutes cost most. "walls" counts the lines of wall that they build. "duel" lets a computer with a thought play against the same one without it.
 /// </summary>
 internal static class Clever
 {
@@ -21,7 +21,27 @@ internal static class Clever
         BotLevel level = Enum.Parse<BotLevel>(Said("level") ?? "Admiral", true), other = Enum.Parse<BotLevel>(Said("against") ?? level.ToString(), true);
         string teams = Said("teams") ?? "1v1";
         var parallel = new ParallelOptions { MaxDegreeOfParallelism = threads };
-        return args.Contains("duel") ? Duel() : Watch();
+        return args.Contains("walls") ? Walls() : args.Contains("duel") ? Duel() : Watch();
+
+        // How many lines of wall computers build, and when the first one stands.
+        int Walls()
+        {
+            if (args.Contains("before")) Builder.ThinksOf = (_, _) => Thought.Believes;
+            var tells = new string[matches];
+            int some = 0;
+            Parallel.For(0, matches, parallel, n =>
+            {
+                var match = new Match(MatchSetup.Teams((ulong)(from + n), map, teams, level) with { Sea = sea, UnlimitedMoney = args.Contains("rich") });
+                int first = -1;
+                while (match.Winner < 0 && match.World.Tick < minutes * 60 * Second) { match.Step(); if (first < 0 && match.World.Walls.Count > 0) first = match.World.Tick; }
+                int lines = match.World.Walls.GroupBy(w => w.Line).Count();
+                if (lines > 0) Interlocked.Increment(ref some);
+                tells[n] = $"seed {from + n}: {lines} lines, the first after {first / Second} s; {match.World.Tick / 1200.0:F1} min";
+            });
+            foreach (string tell in tells) Console.WriteLine(tell);
+            Console.WriteLine($"{map}, {level}: walls in {some} of {matches} matches");
+            return 0;
+        }
 
         MatchSetup Setup(int n, bool swapped)
         {

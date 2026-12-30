@@ -96,11 +96,14 @@ public static partial class MatchChoice
         return moved < 0 ? "" : seats[moved].Team == 0 ? T($"Computer {moved + 1} plays for you now: there is room for two on each side") : T($"Computer {moved + 1} plays against you now: there is room for two on each side");
     }
 
-    /// <summary>For the next match after a win: every enemy one level better. Friends stay as they are.</summary>
-    public static void Raise()
+    /// <summary>One level better or worse, as far as there is one.</summary>
+    public static BotLevel Beside(BotLevel level, int by) => (BotLevel)Math.Clamp((int)level + by, (int)BotLevel.Easy, (int)BotLevel.Admiral);
+
+    /// <summary>For the next match: every enemy one level better after a win, or worse after a defeat. Friends stay as they are.</summary>
+    public static void Raise(int by)
     {
         Seat[] seats = Seats;
-        for (int n = 0; n < seats.Length; n++) if (seats[n].Level is < BotLevel.Admiral and var level && seats[n].Team != 0) seats[n] = seats[n] with { Level = level + 1 };
+        for (int n = 0; n < seats.Length; n++) if (seats[n].Level is { } level && seats[n].Team != 0) seats[n] = seats[n] with { Level = Beside(level, by) };
         Take(seats);
     }
 

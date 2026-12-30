@@ -31,7 +31,7 @@ The right button takes back what is under the mouse, or else your last one. Nobo
 - **Who comes** stands on the drawing as the small round sign of the ally that [asking for help](teams.md#marks-of-allies) has too: chevrons on the way, a flag when there. No words, no message. The only sound is chalk.
 - **Dark powder lies beside every stroke,** so that yellow and mint are seen on bright snow too.
 - **Below everything.** The chalk lies on ground and water and under every unit, building and sign.
-- **Before the match** one draws on the picture of the coast: on the set-up page with computer allies, at the table, and while the world is built. Everybody gives his own drawings as orders when the match begins. On another coast they are gone, and when somebody changes sides at the table everybody shows his own again, only to those who are beside him now.
+- **Before the match** one draws on the picture of the coast: on the set-up page with computer allies, at the table, and while the world is built. There the pointer is a piece of chalk. Everybody gives his own drawings as orders when the match begins. On another coast they are gone, and when somebody changes sides at the table everybody shows his own again, only to those who are beside him now.
 - **The next wave, and the walking island,** are thin hollow lines in the colour of the enemy, on the way that these units would take. That of a wave fills until it comes, that of the island as far as it has walked. The game only shows what the card with the next wave says anyway.
 - **The story of the match** shows each drawing at its time, for 1.6 seconds at least, and only those of your side.
 
