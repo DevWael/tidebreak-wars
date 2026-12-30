@@ -67,7 +67,14 @@ public sealed partial class CoastScreen
     /// <summary>Whether a panel lies over this.</summary>
     internal bool Covers(Rect2 what) => _side is { } side && IsInstanceValid(side) && side.GetChildCount() > 0 && side.GetChild<Control>(0).GetGlobalRect().Intersects(what);
 
-    private void Clear() { _side?.QueueFree(); _side = null; _steel.Rest(); }
+    private void Clear()
+    {
+        _side?.QueueFree();
+        _side = null;
+        if (_giveUp != null) { _steel.Remove(_giveUp); _giveUp = null; }
+        _steel.Rest();
+    }
+    private Button? _giveUp;
 
     /// <summary>A panel at the side of the screen, where the writing ends.</summary>
     private VBoxContainer Side(float wide)
@@ -126,7 +133,7 @@ public sealed partial class CoastScreen
 
         // Who stands there, and what he thinks of you.
         HBoxContainer leads = Menu.Row(body, 16);
-        leads.AddChild(new CommanderFace(flag) { Look = MoodOf(fight.Enemy), CustomMinimumSize = new Vector2(104, 118) });
+        leads.AddChild(new CommanderFace(flag) { Look = MoodOf(fight.Enemy), CustomMinimumSize = Menu.Tight ? new Vector2(86, 98) : new Vector2(104, 118) });
         VBoxContainer about = Menu.Column(leads, 2, true);
         about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(about, T(Commander.Of(enemy.Country)!.Name), 27, ink);
@@ -137,7 +144,7 @@ public sealed partial class CoastScreen
         // Where: the map, the hour, the sea and the weather.
         HBoxContainer where = Menu.Row(body, 16);
         string land = _friends != null ? place.Map : _war.GroundOf(region);
-        where.AddChild(new MapPicture(land, CoastWork.Page.Day, 1.2f) { CustomMinimumSize = new Vector2(150, 108), StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, SizeFlagsVertical = SizeFlags.ShrinkCenter, Name = "Land" }); // no text
+        where.AddChild(new MapPicture(land, CoastWork.Page.Day, 1.2f) { CustomMinimumSize = Menu.Tight ? new Vector2(116, 84) : new Vector2(150, 108), StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, SizeFlagsVertical = SizeFlags.ShrinkCenter, Name = "Land" }); // no text
         if (_friends == null) Ahead.Want(land, place.Sea);
         VBoxContainer facts = Menu.Column(where, 5, true);
         facts.SizeFlagsVertical = SizeFlags.ShrinkCenter;
@@ -173,9 +180,10 @@ public sealed partial class CoastScreen
         if (_friends is { IsHost: false }) AwaitHost(Menu.Row(body, 12));
         else
         {
-            if (_war.Fight != null) Menu.Key(body, T("Give up"), AskToGiveUp, 170, Kit.High, Menu.Kind.Danger, Kit.Text).Name = "GiveUp";
+            if (_war.Fight != null) (_giveUp = _steel.Small(T("Give up"), "lost", AskToGiveUp, ends: true)).Name = "GiveUp"; // no text
             Golden("Fight", _war.Fight != null ? Conquests.SaveOf(_war) != null ? T("Continue") : T("Start") : fight.Attack ? T("Attack") : T("Defend"), Begin); // no text
         }
+        Callable.From(() => Squeeze(body)).CallDeferred();
 
         void Fact(string icon, string text, Color? colour = null)
         {
@@ -183,6 +191,17 @@ public sealed partial class CoastScreen
             Menu.Sign(line, icon, 24, colour ?? Menu.Sea);
             Menu.Words(line, text, 21, colour);
         }
+    }
+
+    /// <summary>With large letters and much to win the card would reach over the golden key: it stands closer then, and the picture of the land goes. All words stay.</summary>
+    private void Squeeze(VBoxContainer body)
+    {
+        if (!IsInstanceValid(body) || !body.IsInsideTree()) return;
+        float room = GetViewportRect().Size.Y - Menu.HeadHigh - SlabFoot.High - 2 * (Menu.Tight ? 8 : 12);
+        bool Fits() => body.GetParent<Control>().GetCombinedMinimumSize().Y <= room;
+        if (Fits()) return;
+        body.AddThemeConstantOverride("separation", 5); // no text
+        if (!Fits() && body.FindChild("Land", true, false) is Control land) land.Hide(); // no text
     }
 
     private static void Gives(Container into, Aid aid)
