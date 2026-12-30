@@ -88,12 +88,12 @@ a_france_hacked0,Building hacked.,"They turned off a building! Candles, please!"
 a_france_ready0,Building ready.,Building ready. Which table?
 a_france_special_ready0,Special unit ready.,Special unit ready. The chef is proud.
 a_france_no_money0,Not enough money.,No money. It was all on the house.
-a_france_low_power0,Not enough power.,The lights are going! Build a power plant!
+a_france_low_power0,Not enough power.,We need power! Build a power plant!
 a_france_bad_place0,We can't build there.,Not here. That table is taken.
 a_france_job_cancelled0,Cancelled.,Cancelled. The drinks are on the house.
 a_france_sold0,Building sold.,Building sold. To a man with taste.
 a_france_repair_start0,Repairing.,We're repairing it. It will shine.
-a_france_enemy_power0,Warning. Enemy weapon built.,They have a terrible weapon! It must go! Quickly!
+a_france_enemy_power0,Warning. Enemy weapon built.,They have a terrible weapon! Break it! Quickly!
 a_france_enemy_ready0,Warning. Enemy weapon ready.,Their weapon is ready! Spread out! Everybody!
 a_france_strike0,Strike incoming!,Strike! Leave the red circle! Leave it!
 a_france_strike_stopped0,Enemy strike stopped.,We stopped their strike. Dinner's on the house.
@@ -219,7 +219,7 @@ a_ukraine_ship_risk0,Ships in danger. Pull back!,"Ships, off the beach! Deep wat
 a_ukraine_ship_aground0,Ship aground!,"Ship's stuck! Can we push? No. No, we can't."
 a_ukraine_tank_drowned0,Vehicle lost to the sea.,Vehicle sank... And I'd just washed it.
 a_ukraine_sea_stopped0,Building flooded.,Building's full of water! Off till it's gone.
-a_ukraine_ice_risk0,The ice is breaking!,"Ice is splitting! Vehicles, off! Off!"
+a_ukraine_ice_risk0,The ice is breaking!,"Ice is cracking! Vehicles, off! Off!"
 a_ukraine_ice_ship_risk0,The sea is freezing!,"Ships are freezing in! Out, out, out!"
 a_ukraine_ice_broken0,Vehicle lost under the ice.,The ice broke... and a vehicle was on it.
 a_ukraine_vent_taken0,Vent captured.,Vent's ours! Plugged in! Easy!
@@ -237,7 +237,7 @@ a_ukraine_ship_lost0,Ship lost.,"Ship's down... Bye, beautiful."
 a_ukraine_air_lost0,Aircraft lost.,Aircraft's down. It doesn't answer me.
 a_ukraine_air_raid0,Enemy aircraft!,Enemy aircraft! Up there! Catch them!
 a_ukraine_submarine0,Enemy submarine!,Shh! Submarine! Under us! Listen!
-a_ukraine_bridge_down0,Bridge destroyed.,Bridge broke! Who's got the welding kit?
+a_ukraine_bridge_down0,Bridge destroyed.,Bridge down! Who's got the welding kit?
 a_ukraine_capturing0,They are taking our building!,They're stealing our building! Kick them out!
 a_ukraine_captured0,Building captured.,Got the building! Nice place! Easy!
 a_ukraine_hacked0,Building hacked.,Hacked! A building stopped! Rude! I'm on it!
@@ -283,7 +283,7 @@ a_russia_attacked0,Unit under attack.,They're hurting our people. Go to them.
 a_russia_base_attacked0,Our base is under attack!,"The base is hit. Come home, child. Quick."
 a_russia_hq_danger0,Main building in danger!,"The main building, child. It's falling. Come."
 a_russia_building_lost0,Building lost.,A building fell. I have seen worse.
-a_russia_command_lost0,Main building lost!,"The main building fell. Give me your hand, child."
+a_russia_command_lost0,Main building lost!,"Main building is gone. Give me your hand, child."
 a_russia_unit_lost0,Unit lost.,"One of ours is gone. Hold my arm, child."
 a_russia_ship_lost0,Ship lost.,A ship went down. Her cup is still here.
 a_russia_air_lost0,Aircraft lost.,An aircraft won't come home tonight.
@@ -516,7 +516,7 @@ a_iran_strike_stopped0,Enemy strike stopped.,Their strike fell in the sea. The n
 a_iran_power_ready0,Weapon ready.,Our weapon's ready. My hands went cold.
 a_iran_choose_target0,Choose a target.,"Choose the place, friend. I'll hold the light."
 a_iran_launched0,Weapon launched.,Weapon launched. The whole sea is bright.
-a_iran_our_strike_stopped0,Our strike was stopped.,They caught our strike. I saw the light go out.
+a_iran_our_strike_stopped0,Our strike was stopped.,They stopped our strike. I saw the light go out.
 a_iran_victory0,Victory! Remember this morning.,"We won! I never shout, friend! Never! But we won! We won!"
 a_iran_defeat0,Defeat. The page turns.,"We lost, friend. Sit with me a while. The night is long. Morning comes."
 v_tank_select0,Tank crew. Boots dry.,I wasn't asleep!
@@ -595,7 +595,7 @@ v_infantry_ability1,"Quick hands, sharp eyes!","No stamp, no entry!"
 v_infantry_ability2,Just like in training!,Look after the one beside you.
 v_infantry_retreat0,Fall back! Fall back!,Nobody stays behind!
 v_infantry_retreat1,Live to march again!,Give him your arm.
-v_infantry_retreat2,Back to dry land!,This isn't running. It's a signed day off.
+v_infantry_retreat2,Back to dry land!,We're not running. This is a signed day off.
 v_engineer_select0,Toolbox is open.,Who moved my tools?
 v_engineer_select2,"Measure twice, shoot never.",Move over. Show me.
 v_engineer_select3,Wrench at the ready.,"Ah, you burnt it."
@@ -1024,6 +1024,7 @@ m_ten5_there2,Everybody looks at me. How does the sea go? I have forgotten it!,E
 m_ten5_nerves1,"Only nerves. There is a lever in the square. Help it, Commander.",Only nerves. Help Station Ten. The lever is in the square.
 m_ten5_not-always0,They come over the sand. Good. Sand is not always sand.,They're coming over the sand. Good. Sand is not always sand.
 m_ten5_high1,High water! Now they come with boats. They have a form for everything.,High water! Now they're coming by boat. They have a form for everything.
+m_ten5_beginning0,I remember the beginning! First water. And then more water?,"I remember the beginning! First, water. And then, more water?"
 m_ten5_low1,The Inspector comes himself. Please offer him a chair.,The Inspector is coming himself. Please offer him a chair.
 m_ten5_alone1,Let go of the lever! I know it again! I can do it alone!,Let go of the lever! I remember it! I can do it alone!
 m_ten5_asks-not0,Listen. It does not ask.,Listen. It isn't asking.
@@ -1031,6 +1032,7 @@ m_ten5_passed0,"Passed. Well done, colleague. And the light, please. I sleep.","
 m_ten5_page0,There is no page for this. I think I am happy.,There's no page for this. I think I'm happy.
 m_ten5_write0,Then we write one.,Then we'll write one.
 m_xi1_briefing0,I know every lighthouse on this coast. That one is not on my map.,I know every lighthouse on this coast. That one's not on my map.
+m_xi1_briefing2,"Switch off a lighthouse? Commander, take the boats!","Switch off a lighthouse? Commander, to the boats!"
 m_xi1_go0,"Steer for the light, Commander. For once it is easy.","Steer for the light, Commander. For once it's easy."
 m_xi1_dark0,Egypt. You are loud. The sea at four in the morning is quiet.,Commander. You are loud. The sea at four in the morning is quiet.
 m_xi1_second-fleet2,I am sending more boats. Mostly to look at it.,I'm sending more boats. Mostly to look at it.
@@ -1059,7 +1061,7 @@ m_xi3_safe2,"Just in time! Ryu, you wanted Eleven out. Now you light it lamps?",
 m_xi4_briefing0,Eleven came in a box! The label says what it is for!,Eleven came in a box! The label says what it's for!
 m_xi4_briefing2,In a sandstorm nobody sees anything. Me neither. We go!,In a sandstorm nobody sees anything. Not even me. Let's go!
 m_xi4_stone0,"I am a stone. I am a stone. Commander, I have sand in my tea.","I'm a stone. I'm a stone. Commander, I've got sand in my tea."
-m_xi4_taken6,So many boxes! Look for one that is too big!,So many boxes! Look for one that's too big!
+m_xi4_taken6,So many boxes! Look for one that is too big!,So many boxes! Look for the biggest one!
 m_xi4_hers5,Load the box. My people have the guns. They were under them all day.,Load the box. My people have the guns. They have been under them all day.
 m_xi5_briefing0,"Eleven stands in my harbour. Three hours, and it has not walked away!","Eleven's in my harbour. Three hours, and it hasn't walked away!"
 m_xi5_briefing1,Nine of my boats are at sea. It is dark. I do not worry.,Nine of my boats are at sea. It is dark. I am not worried.
