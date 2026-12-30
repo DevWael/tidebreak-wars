@@ -55,6 +55,7 @@ public abstract partial class SidesScreen
         Band? band = _about == "" ? null : FindChildren(_about, "Button", true, false).OfType<Band>().FirstOrDefault(); // no text
         About? about = band == null || band.Disabled ? null : AboutOf(_about);
         if (about == null) _about = "";
+        _name.Modulate = new Color(1, 1, 1, about is { Facts: true, Country: not null } ? 0 : 1); // the army lies over most of it, and half a name is none
         foreach (Band one in FindChildren("*", "Button", true, false).OfType<Band>()) one.Open = one == band && about != null; // no text
         if (band == null || about == null) return;
 

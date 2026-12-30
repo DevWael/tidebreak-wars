@@ -23,10 +23,10 @@ public sealed partial class CountryHall : Control
     internal Nation? Shows => _now;
     internal bool Ready_ => _now != null && _armies.ContainsKey(_now.Id);
 
-    /// <summary>Asks for all ten pictures on another thread.</summary>
+    /// <summary>Asks for all ten pictures on another thread, the own one first. The page before a match does it when it opens, long before somebody presses on his country.</summary>
     public static void Prepare()
     {
-        foreach (Nation nation in Nation.All)
+        foreach (Nation nation in Nation.All.OrderBy(n => n.Id != MatchChoice.Country))
             if (string.Format(Path, nation.Id) is var file && !_armies.ContainsKey(nation.Id) && !_asked.Contains(nation.Id) && ResourceLoader.Exists(file) && ResourceLoader.LoadThreadedRequest(file) == Error.Ok) _asked.Add(nation.Id);
     }
 

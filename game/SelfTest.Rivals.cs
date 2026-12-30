@@ -41,6 +41,8 @@ public partial class SelfTest
         Check("whoever lost last speaks first", Card("egypt") is { Speaks: true, Says: not "" } && Find<RivalCard>(main).Count(c => c.Speaks) == 1);
         await Press("Hard");
         await Click(Find<Button>(main).Single(b => b.Name == "Own-germany").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(4);
+        Check("the own commander stands there as himself, and is no rival", Find<RivalCard>(main).Where(c => !c.IsQueuedForDeletion()).All(c => c.Mine == (c.Rivalry.Country == "germany") && c.Disabled == c.Mine));
         MatchChoice.LoadAgain();
         Check("level and country are kept", MatchChoice.RivalLevel == BotLevel.Hard && MatchChoice.Country == "germany");
         MatchSetup usual = MatchChoice.Setup(5); // after reading: the test itself plays on a map that nobody can choose

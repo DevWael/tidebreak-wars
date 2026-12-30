@@ -291,6 +291,7 @@ public partial class SelfTest(Main main) : Node
         MatchChoice.SetEnemy("germany");
         main.ShowStart();
         await Frames(3);
+        await CheckHall();
     }
 
     private void CheckErrors()
