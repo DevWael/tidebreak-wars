@@ -237,6 +237,11 @@ def cut_long(c):
 def stands_alone(c):
     c.need('ComputerPlays' in c.all[0].told or 'card:gear' in c.all[0].told, 'the host does not hear that a computer plays')
     c.need('Alone' in c.all[1].told or 'card:person' in c.all[1].told, 'the guest does not hear that he plays alone')
+    if not GAME:  # nobody is left to wait for: it goes on as soon as he has heard that he is alone
+        told = next((int(l.split()[0]) for l in c.all[1].lines if 'news Alone' in l), 0)
+        ticks = [(int(l.split()[0]), int(l.split()[2])) for l in c.all[1].lines if ' tick ' in l]
+        stood = [t for at, t in ticks if told <= at <= told + 3500]
+        c.need(len(set(stood)) > 1, 'the guest is told that he plays alone, and then he waits')
     for one in c.all:
         c.need(max(k[1] for k in one.prints()) >= c.ticks - 100, f'{one.name} did not come to the end')
 
@@ -312,7 +317,7 @@ CASES = [
     Case('storm', (120, 120, 15, 15), speed=2, ticks=2000),
     Case('cut5', bad, speed=2, act=cut(5)),
     Case('cut5host', bad, speed=2, act=cut(5, 0)),
-    Case('cut60', speed=1, ticks=2400, act=cut_long, last=stands_alone, apart=400),
+    Case('cut60', speed=1, ticks=1800, act=cut_long, last=stands_alone, apart=400),
     Case('cutshort', bad, people=3, speed=2, act=lambda c: [cut(n, 1 + n % 2)(c) for n in (1, 2, 3)]),
     Case('guestleaves', bad, speed=2, guest='--do=400:close' if GAME else '--do=400:leave', last=stays(0)),
     Case('hostleaves', bad, speed=2, host='--do=400:close' if GAME else '--do=400:leave', last=stays(1)),
