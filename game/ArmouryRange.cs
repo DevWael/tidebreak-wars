@@ -207,6 +207,7 @@ public sealed partial class ArmouryView
         if (type.Mover is Mover.Land or Mover.Foot or Mover.Hover && !own && type.IsBuilding == false) z = Math.Min(z, 240);
         // With another way to go down to the sea there is less left along it.
         float down = own ? 0 : z - shore, along = own ? 0 : Math.Max(8, MathF.Sqrt(Math.Max(64, far * far - down * down)));
+        if (_type.Robs && !own) along = Math.Max(along, 42); // a building is wide, and he must not stand in its wall
         return new Vector2(PostX + along, z) + one.Off * (type.Mover == Mover.Ship ? 1 : 1);
 
         float LaneOf(UnitType who) => who.Dives > 0 ? 350 : who.Mover == Mover.Ship || who.OnWater ? 308 : who.IsBuilding ? 190 : who.Robs ? 206 : who.IsGiant ? 236 : who.Mover == Mover.Air ? 236 : IsWet(who) ? 158 : 250;

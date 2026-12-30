@@ -14,10 +14,27 @@ public partial class Battle
     private readonly List<(Loot What, Vector3 Place, int Amount, double At)> _notices = [];
     private readonly List<(int Id, bool Ours, double Until)> _stolen = [];
     private readonly List<(int Spy, int Finder, double Until)> _finders = [];
+    private readonly List<(Loot What, Vector3 From, Vector3 To, int Spy, double Born)> _loot = [];
     private readonly double[] _bows = new double[Snapshot.Capacity];
 
     /// <summary>Units that have just gone to a thief, so that both see which one it is.</summary>
     public IEnumerable<(int Unit, bool Ours)> JustStolen => _stolen.Select(s => (Unit: Match.World.SlotOf(s.Id), s.Ours)).Where(s => s.Unit >= 0 && Now.Alive[s.Unit]);
+
+    /// <summary>What was stolen flies out of the building into the bag of the thief: its sign, where it is, and how far it is on its way, from 0 to 1.</summary>
+    public IEnumerable<(string Sign, Vector3 Place, float Part)> FlyingLoot
+    {
+        get
+        {
+            _loot.RemoveAll(l => _clock - l.Born > LootFlies || _clock < l.Born);
+            foreach ((Loot what, Vector3 from, Vector3 to, int spy, double born) in _loot)
+            {
+                float part = (float)((_clock - born) / LootFlies);
+                Vector3 end = Match.World.SlotOf(spy) is >= 0 and var he && Now.Alive[he] ? PlaceOf(he) + Vector3.Up * 2 : to;
+                yield return (SignOf(what), from.Lerp(end, part * part) + Vector3.Up * (6 * Mathf.Sin(part * Mathf.Pi)), part);
+            }
+        }
+    }
+    private const double LootFlies = 1.3;
 
     /// <summary>He has done it, and nobody claps: so he bows by himself.</summary>
     private bool Bows(int i) => _clock < _bows[i] && _clock > _bows[i] - 3;
@@ -73,6 +90,7 @@ public partial class Battle
     private void Celebrate(Loot what, int building, int spy, Vector3 place)
     {
         Vector3 over = place + Vector3.Up * (3 + Match.World.TypeOf(building).Wide * 0.5f);
+        if (spy >= 0 && (Watching || !IsEnemyPlayer(Match.World.Player[spy]))) _loot.Add((what, over, PlaceOf(spy) + Vector3.Up * 2, Match.World.IdOf(spy), _clock));
         if (spy >= 0 && Match.World.TypeOf(spy).ComesBack) _bows[spy] = _clock + 1.8;
         else if (spy >= 0) _effects.Splash(place + (PlaceOf(spy) - place) * 0.9f, 0.8f); // only a puddle is left
         switch (what)
@@ -136,6 +154,11 @@ public partial class Battle
         int best = -1;
         for (int i = 0; i < Now.Count; i++)
             if (WatchesWithin(i) is > 0 and var reach && Now.Place[i].DistanceTo(Now.Place[spy]) is var far && far < reach + 6 && (best < 0 || far < Now.Place[best].DistanceTo(Now.Place[spy]))) best = i;
+        // Nobody of those: he has stood too long beside a building, and its people look out of the window.
+        if (best < 0 && !Now.Moving[spy])
+            for (int i = 0; i < Now.Count; i++)
+                if (Now.Alive[i] && Now.Team[i] != Side && Now.Kind[i] == Mover.Fixed && Now.Place[i].DistanceTo(Now.Place[spy]) is var far && far < World.LoiterReach / 1000f + Match.World.Types[Now.Type[i]].Reach / 1000f
+                    && (best < 0 || far < Now.Place[best].DistanceTo(Now.Place[spy]))) best = i;
         return best;
     }
 
