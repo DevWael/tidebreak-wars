@@ -685,7 +685,13 @@
   "Soviet Union and allies": "소련과 동맹국",
   "{0} stops missiles nearby": "{0}: 주변 미사일 요격",
   "{0} sends {1} drones at once": "{0}: 한 번에 드론 {1}대",
-  "{0} shoots {1} m far": "{0}: 사거리 {1}m"
+  "{0} shoots {1} m far": "{0}: 사거리 {1}m",
+  "Repairs go {0}% faster": "수리 속도 +{0}%",
+  "Defences cost {0}% less": "방어 시설 비용 -{0}%",
+  "Defences take {0}% less damage": "방어 시설 받는 피해 -{0}%",
+  "Light vehicles cost {0}% less": "경차량 비용 -{0}%",
+  "Infantry costs {0}% less": "보병 비용 -{0}%",
+  "Drones cost {0}% less": "드론 비용 -{0}%"
  },
  "commanders": {
   "Loretta Tarbrook": "로레타 타브룩",
