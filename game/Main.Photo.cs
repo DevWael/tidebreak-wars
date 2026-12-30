@@ -124,7 +124,7 @@ public partial class Main
             photo.Moments = new(Math.Max(0, _photoTick - Seconds * Tide.TicksPerSecond), Math.Min(show.Ticks, _photoTick + Seconds * Tide.TicksPerSecond), show.Timeline.Reached);
             return;
         }
-        double first = Math.Max(1, _photoTick - Seconds * Tide.TicksPerSecond);
+        double first = Math.Min(_photoTick, Math.Max(1, _photoTick - Seconds * Tide.TicksPerSecond)); // before the first tick there is no other moment
         photo.Moments = new(first, _photoTick, 0);
         if (_photoTick < Tide.TicksPerSecond) return;
         (ReplayHead head, Tape tape) = battle.PhotoTape();
