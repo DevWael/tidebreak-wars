@@ -16,6 +16,8 @@ public partial class Battle
     public int Placing { get; private set; } = -1;
     public bool PlaceOnLegs { get; private set; }
     public int PlaceCell { get; private set; } = -1;
+    private int _comes = -1; // pressed a moment before it is ready: it is taken up as soon as it is
+    private const int AsGoodAsReady = 2 * Tide.TicksPerSecond;
     private int _takesUp = -1; // the building that is ready, while the key of its page is down
     /// <summary>What the rules say about the place under the mouse, and what the ground is there.</summary>
     public Site PlaceState { get; private set; } = Site.Unseen;
@@ -46,10 +48,25 @@ public partial class Battle
         if (Base == null || _demo) return;
         if (Match.World.Types[type].Upgrade != null && (Base.Has(type) || Waiting(type) > 0 || Base.Jobs.Any(j => j.Type == type))) return; // once is enough
         if (Base.Jobs.Any(j => j.Type == type && j.State == JobState.Ready)) { StartPlacing(type); return; }
+        // Whoever presses in the last two seconds wants to place it, not one more. A second press does order one more.
+        if (_comes != type && Match.World.Types[type] is { Tab: Tab.Structures, IsBuilding: true } && Base.Jobs.Count(j => j.Type == type) == 1 && Base.Jobs.Any(j => j.Type == type && j.State == JobState.Working && j.TicksLeft is >= 0 and <= AsGoodAsReady))
+        {
+            _comes = type;
+            _sounds.Play("click");
+            return;
+        }
         if (Base.Lack[type] != Lack.None || Base.Maker[type] < 0) { _sounds.Play("deny"); Say(Base.Why(type)); return; }
         for (int n = 0; n < count; n++) _orders.Add(new Command(Player, OrderKind.Build, -1, -1, [Base.Maker[type]], Type: type));
         Count();
         _sounds.Play("order");
+    }
+
+    /// <summary>What was pressed a moment too early is taken up now.</summary>
+    private void TakeUpWhatComes()
+    {
+        if (_comes < 0 || Base == null) return;
+        if (Base.Jobs.Any(j => j.Type == _comes && j.State == JobState.Ready)) { if (Placing < 0) StartPlacing(_comes); _comes = -1; }
+        else if (!Base.Jobs.Any(j => j.Type == _comes)) _comes = -1;
     }
 
     /// <summary>Orders what has this number on the open page: 1 to 9, 0 for the tenth, and with Shift ten more. See BuildMenu.NumberOf.</summary>
