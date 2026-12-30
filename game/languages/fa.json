@@ -2126,7 +2126,10 @@
   "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "بالگرد ترابری بزرگ. 6 جوخه سرباز یا 3 خودرو می‌برد. سلاح ندارد.",
   "Everybody out": "همه بیرون",
   "Set the flag": "گذاشتن پرچم",
-  "Press {0}, then {1} on the glowing vent.": "{0} را بزنید، بعد روی چشمه‌ی درخشان {1}."
+  "Press {0}, then {1} on the glowing vent.": "{0} را بزنید، بعد روی چشمه‌ی درخشان {1}.",
+  "Flies home to load": "برمی‌گردد مهمات بگیرد",
+  "The bomber was shot down": "بمب‌افکن سرنگون شد",
+  "The missile was shot down": "موشک در هوا منهدم شد"
  },
  "battle: building and money": {
   "Needs {0}": "لازم است: {0}",
@@ -3548,7 +3551,10 @@
   "Restart mission": "شروع دوباره‌ی مأموریت",
   "Next mission": "مأموریت بعدی",
   "Try again": "تلاش دوباره",
-  "About {0} minutes": {"one": "حدود {0} دقیقه", "other": "حدود {0} دقیقه"},
+  "About {0} minutes": {
+   "one": "حدود {0} دقیقه",
+   "other": "حدود {0} دقیقه"
+  },
   "All your units are lost.": "همه‌ی نیروهایتان از دست رفتند.",
   "Your base is lost.": "پایگاهتان از دست رفت.",
   "Station Nine": "ایستگاه نهم",

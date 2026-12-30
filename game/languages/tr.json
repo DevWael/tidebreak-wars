@@ -2126,7 +2126,10 @@
   "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "Büyük nakliye helikopteri. 6 manga asker ya da 3 araç taşır. Silahsızdır.",
   "Everybody out": "Herkes insin",
   "Set the flag": "Bayrağı dik",
-  "Press {0}, then {1} on the glowing vent.": "{0} tuşuna, sonra parlayan kaynakta {1} tuşuna basın."
+  "Press {0}, then {1} on the glowing vent.": "{0} tuşuna, sonra parlayan kaynakta {1} tuşuna basın.",
+  "Flies home to load": "Mühimmat almaya dönüyor",
+  "The bomber was shot down": "Bombardıman uçağı düşürüldü",
+  "The missile was shot down": "Füze havada vuruldu"
  },
  "battle: building and money": {
   "Needs {0}": "Gerekli: {0}",
@@ -3548,7 +3551,10 @@
   "Restart mission": "Görevi yeniden başlat",
   "Next mission": "Sonraki görev",
   "Try again": "Tekrar dene",
-  "About {0} minutes": {"one": "yaklaşık {0} dakika", "other": "yaklaşık {0} dakika"},
+  "About {0} minutes": {
+   "one": "yaklaşık {0} dakika",
+   "other": "yaklaşık {0} dakika"
+  },
   "All your units are lost.": "Bütün birliklerinizi kaybettiniz.",
   "Your base is lost.": "Üssünüzü kaybettiniz.",
   "Station Nine": "Dokuzuncu İstasyon",
