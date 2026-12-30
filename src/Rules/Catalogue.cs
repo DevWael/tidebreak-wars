@@ -113,7 +113,10 @@ public sealed class UnitType
     /// <summary>It breaks into enemy buildings from this far and stops them for a while, in mm. 0: it cannot.</summary>
     public readonly int Hacks;
     /// <summary>A spy: he looks like a soldier of the enemy and robs his buildings, see World.Spies.cs. ComesBack: he comes out again afterwards.</summary>
-    public readonly bool Robs, ComesBack;
+    public readonly bool ComesBack;
+    /// <summary>For a spy: how many tenths of a second he works at a door.</summary>
+    public readonly int Opens;
+    public bool Robs => Opens > 0;
     /// <summary>For who walks: in deep water nobody finds him from further than this, in mm, but sonar does. Fins: how fast he swims, in percent.</summary>
     public readonly int Sinks, Fins;
     /// <summary>Each shot is one of its drones, which does not come back. So a group of four has four shots.</summary>
@@ -328,7 +331,7 @@ public sealed class UnitType
                 case "quiet": Loud = amount; break;
                 case "sonar": Sonar = amount * 1000; break;
                 case "hacks": Hacks = amount * 1000; break;
-                case "robs": Robs = true; break;
+                case "robs": Opens = amount; break;
                 case "comesback": ComesBack = true; break;
                 case "sinks": Sinks = amount * 1000; break;
                 case "fins": Fins = amount; break;
