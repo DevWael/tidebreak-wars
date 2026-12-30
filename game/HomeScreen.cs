@@ -10,7 +10,7 @@ namespace TidebreakWars.Game;
 /// <summary>The first screen: at the left the ways into a match as words on a dark ground, at the foot the small keys and the golden one, above at the right what is not play. The picture behind it stays free.</summary>
 public sealed partial class HomeScreen : Control
 {
-    public event Action? First, Changed, Kept, Missions, Conquest, Play, Rivals, Together, Again, Help, Options, Credits, Quit, Calendar, Armoury;
+    public event Action? First, Changed, Kept, Missions, Conquest, Play, Rivals, Together, Again, Help, Options, Credits, Quit, Calendar, Armoury, Survive;
     /// <summary>The file of the newest save.</summary>
     public event Action<string>? Continue;
     /// <summary>The map of the match that CONTINUE goes on with, or nothing.</summary>
@@ -112,6 +112,8 @@ public sealed partial class HomeScreen : Control
         // The sharp battles are the first page there: their name stands here too.
         string sharp = Menu.Facts(Campaign.NameOf("sharp"), AsIs($"{Campaign.Stars} / {3 * MissionPlan.Sharp.Length}")); // no text
         Way(T("MISSIONS"), Campaign.Won(next) == null ? Menu.Facts(Campaign.NameOf(next.Campaign), T(next.Title), sharp) : sharp, () => Missions?.Invoke());
+        // Somebody who did not know its name found it only at the twentieth press, behind PLAY and the rules (docs/interface.md).
+        Way(T("Survival"), P(Survival.Goal, $"{Survival.Goal} wave", $"{Survival.Goal} waves"), () => Survive?.Invoke());
         War? war = Conquests.Current;
         Way(T("CONQUEST"), war is { Over: false } ? Menu.Facts(T($"Round {war.Round}"), T($"{war.Holds(War.Player)} of {Coast.Regions.Length} regions")) : P(Coast.Regions.Length, $"{Coast.Regions.Length} regions", $"{Coast.Regions.Length} regions"), () => Conquest?.Invoke());
         // Who waits for a revenge looks out beside the word.
@@ -134,7 +136,9 @@ public sealed partial class HomeScreen : Control
         Way(T("PLAY TOGETHER"), "", () => Together?.Invoke());
         HomeWay[] ways = [.. left.GetChildren().OfType<HomeWay>()];
         float reach = ways.Max(w => w.Reach), bar = Math.Max(reach, ways.Max(w => w.Second)) + HomeWay.Fade;
-        foreach (HomeWay way in ways) way.Widen(bar);
+        // Seven of them with large letters still end above the foot.
+        float room = Size.Y - (tight ? 28 : 64) - SlabFoot.Low - top.GetCombinedMinimumSize().Y - (tight ? 8 : 16);
+        foreach (HomeWay way in ways) way.Widen(bar, (room - (tight ? 0 : 4) * (ways.Length - 1)) / ways.Length);
         shade.Reach = reach + 48;
 
         void Way(string called, string about, Action press, Action<CanvasItem, Vector2>? mark = null) => left.AddChild(new HomeWay(called, about, press, mark, tight));
@@ -214,9 +218,9 @@ public sealed partial class HomeWay(string called, string about, Action press, A
     private Gradient _ground = null!;
 
     /// <summary>All of them are equally wide.</summary>
-    internal void Widen(float wide)
+    internal void Widen(float wide, float most)
     {
-        CustomMinimumSize = new Vector2(wide, CustomMinimumSize.Y);
+        CustomMinimumSize = new Vector2(wide, Math.Min(CustomMinimumSize.Y, MathF.Floor(most)));
         _ground.Offsets = [(wide - Fade) / wide, 1];
         if (_about != null) _about.OffsetRight = -Fade * 0.8f;
     }
