@@ -61,6 +61,26 @@ public class MiddleTests
     }
 
     [Fact]
+    public void In_a_team_only_the_one_who_is_beaten_goes_and_his_friend_plays_on()
+    {
+        var match = new Match(MatchSetup.Teams(3, "Storm Coast", "2v2", BotLevel.Easy) with { MapKnown = true });
+        World world = match.World;
+        Run(match, 6 * 60 * Tide.TicksPerSecond);
+        int beaten = Array.FindIndex(match.Setup.Players, p => p.Side == 1), friend = Array.FindLastIndex(match.Setup.Players, p => p.Side == 1);
+        for (int n = 0; n < 30; n++) world.Add(match.Own(0, Role.Tank), 0, world.Map.Home(world.StartOf(0), Mover.Land));
+        int friends = Buildings(friend);
+        foreach (int i in Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == beaten && world.TypeOf(i).Role is (Role.Command or Role.BaseVehicle)).ToArray()) world.Remove(i, EventKind.Destroyed);
+        Run(match, 10 * Tide.TicksPerSecond);
+        Assert.True(match.Players[beaten].Out);
+        Assert.False(match.Players[friend].Out);
+        Assert.Equal(0, Buildings(beaten));
+        Assert.True(Buildings(friend) >= friends);
+        Assert.Equal(-1, match.Winner);
+
+        int Buildings(int player) => Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Player[i] == player && world.TypeOf(i) is { IsBuilding: true, IsOfPlace: false });
+    }
+
+    [Fact]
     public void A_match_saved_in_the_middle_of_it_goes_on_as_the_other()
     {
         var states = new List<MatchState>();

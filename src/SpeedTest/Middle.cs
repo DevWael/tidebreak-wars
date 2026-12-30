@@ -85,11 +85,11 @@ internal static class Middle
                 (type.IsBuilding ? fell : e.Kind == EventKind.Drowned ? drowned : lost)[world.Team[e.Unit]] += type.Cost;
             }
             world.Events.Clear();
-            if (Story != null && !fallen && Enumerable.Range(0, sides).Any(match.IsCollapsing))
+            if (Story != null && !fallen && Enumerable.Range(0, setup.Players.Length).Any(match.IsCollapsing))
             {
                 fallen = true;
-                int side = Enumerable.Range(0, sides).First(match.IsCollapsing);
-                Story.WriteLine($"{setup.Seed} tick {world.Tick}: the base of side {side} blows up: " + string.Join(" ", Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Team[i] == side && world.TypeOf(i).IsBuilding).Select(i => $"{world.TypeOf(i).Id}({world.X[i] / 1000},{world.Y[i] / 1000})")));
+                int player = Enumerable.Range(0, setup.Players.Length).First(match.IsCollapsing);
+                Story.WriteLine($"{setup.Seed} tick {world.Tick}: the base of player {player} blows up: " + string.Join(" ", Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == player && world.TypeOf(i).IsBuilding).Select(i => $"{world.TypeOf(i).Id}({world.X[i] / 1000},{world.Y[i] / 1000})")));
             }
             if (attack < 0 && world.Tick % Second == 0) for (int side = 0; side < sides; side++) if (Before(world, side) >= Party) { attack = world.Tick; break; }
             if (world.Tick % Row != 0 && match.Winner < 0) continue;
