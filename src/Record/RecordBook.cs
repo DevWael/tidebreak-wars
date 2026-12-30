@@ -93,10 +93,10 @@ public sealed class RecordBook
             {
                 (List<(PlayedMatch Match, string Line)> other, int wrong, _, _) = Lines(Copy);
                 HashSet<string> own = [.. found.Select(f => f.Line)];
+                helped = wrong == 0 && other.Count > 0 && own.IsSubsetOf(other.Select(o => o.Line)); // it knows all that is here and more: nothing is lost
                 int count = found.Count;
                 found.AddRange(other.Where(o => own.Add(o.Line)));
                 if (found.Count > count) found = [.. found.OrderBy(f => f.Match.Ended)];
-                helped = found.Count > count && wrong == 0;
             }
             catch (Exception problem) when (Expected(problem)) { }
         var good = new List<string>();

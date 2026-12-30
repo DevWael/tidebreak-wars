@@ -73,7 +73,8 @@ None of this has been tried on real computers yet: the words of the Mac are from
 | The host is silent | The same after 13 s. Longer than he waits for others: else a short break would make two matches out of one |
 | The host leaves the table between two matches | The person with the next chair is the host at once, and the table stands as it was. Before the first match the table closes |
 | Somebody comes while the match runs | He watches, through the eyes of one side, and can ask for the army of a computer: [evening.md](evening.md). The match never waits for him |
-| Nobody else can be found | He plays on alone, with computers in place of the others |
+| Nobody else can be found | He plays on alone, with computers in place of the others, at once and without another wait |
+| He wants to save | He can, but he cannot load an old match from there: it would take him away from all others |
 | Two persons have the same name | The second becomes "Player 2". A key, not the name, says who somebody is |
 | Two computers do not agree | Both keep their state of the same tick. The one of the host counts. The other loads it, everybody waits for him, and `together-report.txt` in the user data folder says in which field they differed |
 
