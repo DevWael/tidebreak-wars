@@ -15,6 +15,6 @@ public sealed partial class SetupScreen
         PlayedMatch[] won = [.. Records.Book.Matches.Where(m => m.Kind == PlayedMatch.Isle && m.Result == PlayedMatch.Win && m.Level == $"{MatchChoice.Level}")];
         if (won.Length > 0) Menu.Words(head, T($"Best time: {Records.Time((int)won.Min(m => m.Seconds))}"), Kit.Text, Kit.Changed, Look.Strong);
         AddIsle();
-        LevelKeys(Column(false), "Isle", MatchChoice.Level, level => Change(() => { MatchChoice.SetLevel(level); return ""; })); // no text
+        LevelField(MatchChoice.Level, level => Change(() => { MatchChoice.SetLevel(level); return ""; }));
     }
 }

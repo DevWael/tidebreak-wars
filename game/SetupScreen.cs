@@ -40,17 +40,20 @@ public sealed partial class SetupScreen : SidesScreen
         _foot.Small(T("Back"), "back", () => Back?.Invoke());
         if (_short) { _foot.Small(T("More"), "plus", () => { Newcomer.OpenSetup(); Callable.From(Rebuild).CallDeferred(); }).Name = "More"; return; } // no text
         AddRules(true);
-        bool plain = MatchChoice.Bases && !MatchChoice.Survival && !MatchChoice.Harbour && !MatchChoice.Isle;
-        AddKind([Of("KindBases", T("With bases"), plain, () => MatchChoice.SetBases(true)), Of("KindHarbour", T("King of the harbour"), MatchChoice.Harbour, MatchChoice.SetHarbour), Of("Survival", T("Survival"), MatchChoice.Survival, () => MatchChoice.SetSurvival(true)), // no text
-            Of("KindIsle", T("The walking island"), MatchChoice.Isle, MatchChoice.SetIsle), Of("KindVents", T("Vents only"), !MatchChoice.Bases, () => MatchChoice.SetBases(false))]); // no text
-
-        Kind Of(string id, string name, bool now, Action take) => new(id, name, now, () =>
-        {
-            take();
-            _note = "";
-            Callable.From(() => { FillFoot(); Refresh(); Fill(); }).CallDeferred();
-        });
     }
+
+    private protected override Kind[] KindsNow =>
+    [
+        Of("KindBases", T("With bases"), MatchChoice.Bases && !MatchChoice.Survival && !MatchChoice.Harbour && !MatchChoice.Isle, () => MatchChoice.SetBases(true)), Of("KindHarbour", T("King of the harbour"), MatchChoice.Harbour, MatchChoice.SetHarbour), Of("Survival", T("Survival"), MatchChoice.Survival, () => MatchChoice.SetSurvival(true)), // no text
+        Of("KindIsle", T("The walking island"), MatchChoice.Isle, MatchChoice.SetIsle), Of("KindVents", T("Vents only"), !MatchChoice.Bases, () => MatchChoice.SetBases(false)), // no text
+    ];
+
+    private Kind Of(string id, string name, bool now, Action take) => new(id, name, now, () =>
+    {
+        take();
+        _note = "";
+        Callable.From(() => { Refresh(); RenewRules(); }).CallDeferred();
+    });
 
     // ---- What the page asks ----
 
@@ -95,52 +98,6 @@ public sealed partial class SetupScreen : SidesScreen
     /// <summary>Who plays with whom, for the self-test.</summary>
     public string OpponentAbout => MatchChoice.Many ? MatchChoice.Line : "";
 
-    // ---- The rules of the match ----
-
-    private static string WordOf(WeatherChoice weather) => weather switch { WeatherChoice.None => T("None", "weather"), WeatherChoice.Sometimes => T("Sometimes", "weather"), _ => T("Often", "weather") };
-
-    /// <summary>The rules as they were chosen, each with its keys. A match together has the same.</summary>
-    internal static void FillRules(VBoxContainer body)
-    {
-        foreach (Node old in body.GetChildren()) { body.RemoveChild(old); old.QueueFree(); }
-        bool bases = MatchChoice.Bases, room = MatchChoice.HasPlaces;
-        string away = T("Not in this match"), battle = bases ? "" : away;
-        bool one = MatchChoice.Isle || MatchChoice.Survival;
-        HBoxContainer both = Menu.Row(body, 16), foot = Menu.Foot(body);
-        VBoxContainer land = Half(), war = Half();
-        // The coast: what the sea, the sky and the land do.
-        var seas = MatchChoice.Seas;
-        Menu.Rule(land, "RuleSea", T("Speed of the sea"), [.. seas.Select(s => s.About == "" ? T(s.Name) : Menu.Facts(T(s.Name), T(s.About)))], Array.FindIndex(seas, s => s.Speed == MatchChoice.Sea), Array.FindIndex(seas, s => s.Speed == MatchChoice.UsualSea),
-            n => View(seas[n].Speed switch { SeaSpeed.LowWater => "low", SeaSpeed.HighWater => "high", SeaSpeed.Normal => "tide-4", SeaSpeed.Slow => "tide-3", _ => "tide" }), n => { MatchChoice.SetSea(seas[n].Speed); Seen(); }, MatchChoice.Isle ? away : ""); // no text
-        Menu.Rule(land, "RuleWeather", T("Weather"), [.. Enum.GetValues<WeatherChoice>().Select(WordOf)], (int)MatchChoice.Weather, (int)WeatherChoice.Sometimes, n => View(n == 0 ? "known" : n == 1 ? "rain" : "storm"), n => { MatchChoice.SetWeather((WeatherChoice)n); Seen(); }); // no text
-        Menu.Rule(land, "RuleDay", T("Time of day"), [.. Enum.GetValues<DayChoice>().Select(d => DaySign.NameOf(d))], (int)MatchChoice.Day, (int)DayChoice.Day, n => View((DayChoice)n switch { DayChoice.Night => "night", DayChoice.Dusk => "dusk", DayChoice.Changing => "changing", _ => "day" }), n => { MatchChoice.SetDay((DayChoice)n); Seen(); }); // no text
-        Menu.Rule(land, "RuleMap", T("Map open"), ["", ""], MatchChoice.MapKnown ? 1 : 0, 0, n => View(n == 0 ? "hidden" : "known"), n => { MatchChoice.SetMapKnown(n == 1); Seen(); }); // no text
-        Menu.Rule(land, "RuleWild", T("Wild land"), ["", ""], MatchChoice.Wild ? 1 : 0, 1, _ => View("wild"), n => { MatchChoice.SetWild(n == 1); Seen(); }, MatchChoice.HasWild ? "" : one ? away : bases ? T("Not on this map") : T("Only with bases")); // no text
-        // The war: what everybody can build and use.
-        Menu.Rule(war, "RuleMoney", T("Unlimited money"), ["", ""], MatchChoice.UnlimitedMoney ? 1 : 0, 0, _ => View("gold"), n => { MatchChoice.SetUnlimitedMoney(n == 1); Seen(); }, battle); // no text
-        // Only what is fair can be chosen: "no nuclear missiles" makes sense when every country has a weapon of its own.
-        MassWeapons[] arms = Nation.All.All(n => n.Armed) ? [MassWeapons.All, MassWeapons.National, MassWeapons.None] : [MassWeapons.All, MassWeapons.None];
-        Menu.Rule(war, "RuleWeapons", T("Big weapons"), [.. arms.Select(a => a switch { MassWeapons.All => arms.Length > 2 ? T("All", "weapons") : T("Allowed"), MassWeapons.National => T("No nuclear missiles"), _ => T("None", "weapons") })], Math.Max(0, Array.IndexOf(arms, MatchChoice.Weapons)), 0,
-            n => View(arms[n] == MassWeapons.National ? "beam" : "weapons"), n => { MatchChoice.SetWeapons(arms[n]); Seen(); }, battle); // no text
-        Menu.Rule(war, "RulePowers", T("Powers"), ["", ""], MatchChoice.Boons ? 1 : 0, 1, _ => BoonArt.Of(BoonKind.Drop), n => { MatchChoice.SetBoons(n == 1); Seen(); }, battle); // no text
-        Menu.Rule(war, "RuleGiants", T("Giants"), ["", ""], MatchChoice.Giants ? 1 : 0, 1, _ => View("giants"), n => { MatchChoice.SetGiants(n == 1); Seen(); }, battle); // no text
-        Menu.Rule(war, "RulePlaces", T("Places to capture"), ["", ""], MatchChoice.Places ? 1 : 0, 1, _ => View("places"), n => { MatchChoice.SetPlaces(n == 1); Seen(); }, room ? "" : MatchChoice.Isle ? away : bases ? T("Only on the large maps") : T("Only with bases")); // no text
-
-        if (!foot.HasNode("Normal")) // no text
-        {
-            Menu.BackToNormal(foot, () => { MatchChoice.SetUsualRules(); FillRules(body); });
-            foot.MoveChild(foot.GetNode("Normal"), 0); // no text
-        }
-        Seen();
-
-        // Only what can be seen here as changed can be turned back.
-        void Seen() => foot.GetNode<Button>("Normal").Visible = MatchChoice.Sea != MatchChoice.UsualSea && !MatchChoice.Isle || MatchChoice.Weather != WeatherChoice.Sometimes || MatchChoice.Day != DayChoice.Day || MatchChoice.MapKnown || MatchChoice.HasWild && !MatchChoice.Wild // no text
-            || bases && (MatchChoice.UnlimitedMoney || MatchChoice.Weapons != MassWeapons.All || !MatchChoice.Boons || !MatchChoice.Giants) || room && !MatchChoice.Places;
-
-        VBoxContainer Half() { VBoxContainer half = Menu.Column(both, 8, true); half.CustomMinimumSize = new Vector2(100, 0); return half; }
-        static Texture2D View(string name) => GD.Load<Texture2D>($"res://assets/menu/rule-{name}.webp");
-    }
-
     // ---- Building blocks ----
 
     /// <summary>A tile of which one is chosen: the same frame and light for flags, for chance and for shores.</summary>
@@ -159,7 +116,7 @@ public sealed partial class SetupScreen : SidesScreen
             Look.Turn(this);
             bool hot = IsHovered() && !Disabled;
             var box = new Rect2(Vector2.Zero, Size);
-            if (!Bare || hot) Look.Part(this, box, Chosen ? Lit : new Color(0.55f, 0.78f, 0.90f, hot ? 0.20f : Disabled ? 0.04f : 0.08f), Chosen ? Kit.Chosen : new Color(0.55f, 0.75f, 0.84f, hot ? 0.8f : Disabled ? 0.12f : 0.24f), Chosen ? 3 : 1);
+            if (!Bare || hot) Look.Part(this, box, Chosen ? Lit : new Color(0.55f, 0.78f, 0.90f, hot ? 0.26f : Disabled ? 0.04f : 0.08f), Chosen ? Kit.Chosen : new Color(0.55f, 0.75f, 0.84f, Disabled ? 0.12f : 0.24f), Chosen ? 3 : 1);
             Paint();
             Look.Straight(this);
         }

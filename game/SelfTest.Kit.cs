@@ -18,7 +18,7 @@ public sealed partial class SelfTest
                 main.Preview(name);
                 await Frames(6);
                 pages++;
-                foreach (Label label in Find<Label>(main).Where(l => l.IsVisibleInTree() && l.Text != "" && !l.HasMeta("fitted") && l is not StepValue))
+                foreach (Label label in Find<Label>(main).Where(l => l.IsVisibleInTree() && l.Text != "" && !l.HasMeta("fitted")))
                     if (label.GetThemeFontSize("font_size") is var had && had < 60 && !letters.Contains(had)) wrong.Add($"{name}: letters {had}: {label.Text}"); // no text
                 foreach (Button key in Find<Button>(main).Where(b => b.IsVisibleInTree() && b.Text != "" && !b.Flat))
                 {

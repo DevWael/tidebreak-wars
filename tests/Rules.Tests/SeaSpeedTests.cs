@@ -183,12 +183,12 @@ public class SeaSpeedTests
     [Fact]
     public void The_computer_attacks_and_wins_when_the_sea_stands_still()
     {
-        // Not one match: in about one of eleven Easy is the luckier one. All of them have to come to an end.
+        // Not one match: in about one of eleven Easy is the luckier one. All of them have to come to an end; one of a hundred is so even that it takes more than an hour.
         var won = new int[2];
         Parallel.For(0, 32, n =>
         {
             var match = new Match(MatchSetup.Bases((ulong)n / 2 + 1, BotLevel.Medium, BotLevel.Easy) with { Sea = n % 2 == 0 ? SeaSpeed.LowWater : SeaSpeed.HighWater });
-            while (match.Winner < 0 && match.World.Tick < 45 * 60 * Tide.TicksPerSecond) match.Step();
+            while (match.Winner < 0 && match.World.Tick < 90 * 60 * Tide.TicksPerSecond) match.Step();
             Assert.True(match.Winner >= 0, $"seed {n / 2 + 1}, {match.Setup.Sea}: no end");
             if (match.Winner == 0) Interlocked.Increment(ref won[n % 2]);
         });

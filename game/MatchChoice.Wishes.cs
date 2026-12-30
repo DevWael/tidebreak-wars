@@ -109,7 +109,53 @@ public static partial class MatchChoice
         ulong dice = match.Seed * 0x9E3779B97F4A7C15UL + 3208;
         var free = new Queue<int>(Enumerable.Range(0, Sides.Colours).Where(c => players.All(p => p.Colour != c)).OrderBy(c => Mixed(dice + (ulong)c)));
         for (int p = 0; p < players.Length; p++) if (players[p].Colour == null) players[p] = players[p] with { Colour = free.Dequeue() };
+        if (players.Select(p => p.Side).Distinct().Count() < players.Length) TellTeamsApart(players, [.. seats.Select(s => s.Colour == null)]);
         return match with { Players = players };
+    }
+
+    /// <summary>
+    /// Chance may give a friend brown and an enemy yellow, and on the small map they are one. So players without a wish change
+    /// their colours with each other, or for one that is free, as long as that sets the teams further apart.
+    /// </summary>
+    /// <param name="open">Of each computer: whether its colour was left to chance.</param>
+    private static void TellTeamsApart(PlayerSetup[] players, bool[] open)
+    {
+        bool Changes(int p) => p > 0 && p <= open.Length && open[p - 1];
+        for (int round = 0; round < 8; round++)
+        {
+            (double best, int one, int other, int colour) = (Nearest(), -1, -1, -1);
+            for (int p = 1; p < players.Length; p++)
+            {
+                if (!Changes(p)) continue;
+                int own = players[p].Colour!.Value;
+                for (int c = 0; c < Sides.Colours; c++)
+                {
+                    int has = Array.FindIndex(players, q => q.Colour == c);
+                    if (has == p || has >= 0 && !Changes(has)) continue;
+                    Give(p, c, has, own);
+                    if (Nearest() is var now && now > best + 0.001) (best, one, other, colour) = (now, p, has, c);
+                    Give(p, own, has, c);
+                }
+            }
+            if (one < 0) return;
+            Give(one, colour, other, players[one].Colour!.Value);
+        }
+
+        void Give(int p, int colour, int had, int instead)
+        {
+            players[p] = players[p] with { Colour = colour };
+            if (had >= 0) players[had] = players[had] with { Colour = instead };
+        }
+
+        // How far apart the two colours of different teams are that look most alike, and a little for all the others.
+        double Nearest()
+        {
+            double least = double.MaxValue, sum = 0;
+            for (int a = 0; a < players.Length; a++)
+                for (int b = 0; b < a; b++)
+                    if (players[a].Side != players[b].Side) { double far = Sides.Apart(players[a].Colour!.Value, players[b].Colour!.Value); least = Math.Min(least, far); sum += Math.Min(far, 0.3); }
+            return least + sum / 1000;
+        }
     }
 
     private static ulong Mixed(ulong x)

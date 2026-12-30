@@ -36,16 +36,20 @@ public partial class SelfTest
         // ---- The first screen of somebody new ----
 
         Newcomer.Pretends = true;
+        Newcomer.Forget(); // that he had played before
         foreach (int size in (int[])[4, 2])
         {
             Video.Set(Setting.InterfaceSize, size);
             main.ShowHome();
             await Frames(5);
             Check($"a new player has two large keys and fits, size {size}", FindButton(main, "PLAY") != null && FindButton(main, "QUICK MATCH") != null && FindButton(main, "DAILY CHALLENGE") == null && Fits() && Inside());
+            Check($"PLAY says that a mission comes, and how long, size {size}", Find<SlabFoot>(main).Single() is var foot && Find<Label>(foot).Any(l => l.Text == "Mission, The Mount, ≈ 15:00"), string.Join("; ", Find<Label>(main).Select(l => l.Text)));
             Shoot($"first-hour-home-{size}");
         }
         await Press("MORE");
         await Frames(4);
+        Shoot("first-hour-home-more");
+        Check("and then that it is another way", Find<Label>(Find<SlabFoot>(main).Single()).Any(l => l.Text == "Kinds of match"));
         Check("one press brings all the rest, and nothing is locked", new[] { "MISSIONS", "CONQUEST", "DAILY CHALLENGE", "PLAY TOGETHER", "CREDITS", "HOW TO PLAY" }.All(k => FindButton(main, k) is { Disabled: false } key && key.IsVisibleInTree()) && FindButton(main, "DAILY CHALLENGE") != null);
         HomeScreen.Forget();
         main.ShowHome();
@@ -70,7 +74,7 @@ public partial class SelfTest
             Shoot($"first-hour-setup-{size}");
         }
         int few = Keys();
-        Check("the short page has the country, the coasts, the level, the teams and START", few < 26 && Has("OwnCountry") && Has("Coast") && Has("AllHard") && Has("Usual1") && Has("Go") && !Has("Rules") && !Has("Kinds") && Find<SidesScreen.Band>(main).All(b => !b.IsVisibleInTree() || !b.HasDisc) && !Find<Button>(main).Any(b => b.Name == "Country1" && !b.Disabled), $"{few}: {string.Join(" ", Find<Button>(main).Where(b => b.IsVisibleInTree()).Select(b => b.Name))}");
+        Check("the short page has the country, the coasts, the level, the teams and START", few < 26 && Has("OwnCountry") && Has("Coast") && Has("AllHard") && Has("Usual1") && Has("Go") && !Has("Rules") && Find<SidesScreen.Band>(main).All(b => !b.IsVisibleInTree() || !b.HasDisc) && !Find<Button>(main).Any(b => b.Name == "Country1" && !b.Disabled), $"{few}: {string.Join(" ", Find<Button>(main).Where(b => b.IsVisibleInTree()).Select(b => b.Name))}");
         await Click(Find<Button>(main).Single(b => b.Name == "Coast").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(4);
         Check("the name of the coast opens all of them", Has("NewCoast") && Has("OwnCoast") && Page().MapNamesFit && Fits() && Inside());
@@ -88,7 +92,7 @@ public partial class SelfTest
         await Frames(6);
         await Press("More");
         await Frames(6);
-        Check("MORE opens the whole page and keeps what was chosen", Keys() > few && Has("Rules") && Has("Kinds") && Find<SidesScreen.Band>(main).Any(b => b.IsVisibleInTree() && b.HasDisc) && Has("Country1") && MatchChoice.Level == BotLevel.Hard && Fits() && Inside(), $"{few} {Keys()}");
+        Check("MORE opens the whole page and keeps what was chosen", !Has("AllHard") && Has("TeamForm") && Has("AddComputer") && Has("Rules") && KindNow == "With bases" && Find<SidesScreen.Band>(main).Any(b => b.IsVisibleInTree() && b.HasDisc) && Has("Country1") && MatchChoice.Level == BotLevel.Hard && Fits() && Inside(), $"{few} {Keys()}");
         main.ShowHome();
         await Frames(4);
         main.ShowStart();

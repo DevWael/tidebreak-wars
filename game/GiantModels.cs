@@ -65,7 +65,8 @@ public partial class GiantModels : Node3D
     private readonly Dictionary<string, int> _files = Files.Select((f, n) => (f, n)).ToDictionary(f => f.f, f => f.n);
     private readonly Throng[] _groups = new Throng[Files.Length * Levels], _shadows = new Throng[Files.Length];
     private readonly ShaderMaterial[] _paintOf = new ShaderMaterial[Files.Length];
-    private readonly Pose[] _poses = [.. Enumerable.Range(0, Snapshot.Capacity).Select(_ => new Pose())];
+    private readonly Pose?[] _poses = new Pose?[Snapshot.Capacity]; // made for who is a giant
+    private Pose PoseOf(int slot) => _poses[slot] ??= new Pose();
     private readonly List<Piece> _pieces = [];
     private readonly Landscape? _land;
     private readonly Edges _edges = new();
@@ -74,11 +75,23 @@ public partial class GiantModels : Node3D
     private double _clock;
     private int _frame;
 
-    public GiantModels(Landscape? land = null)
+    /// <param name="whole">False: nothing is there yet, and each call of More makes one part of the giants. All of them in one picture were a stop of 20 to 40 ms.</param>
+    public GiantModels(Landscape? land = null, bool whole = true)
     {
         _land = land;
-        for (int m = 0; m < Files.Length; m++)
+        if (whole) MakeAll();
+    }
+
+    private int _made;
+    private bool IsWhole => _made == Files.Length;
+    public void MakeAll() { while (!IsWhole) More(); }
+
+    /// <summary>Makes one more part, if one is missing. True when all are there.</summary>
+    public bool More()
+    {
+        if (!IsWhole)
         {
+            int m = _made++;
             string file = Files[m];
             Mesh[] meshes = Standins.Levels($"res://assets/units/{file}.glb");
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://giant.gdshader") };
@@ -91,6 +104,7 @@ public partial class GiantModels : Node3D
             for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, GeometryInstance3D.ShadowCastingSetting.Off);
             _shadows[m] = Add(meshes[2], paint, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
         }
+        return IsWhole;
     }
 
     private Throng Add(Mesh mesh, Material paint, GeometryInstance3D.ShadowCastingSetting shadow) =>
@@ -119,7 +133,7 @@ public partial class GiantModels : Node3D
     public void Draw(GiantView giant, UnitType type, int team, int player, Vector3 place, float heading, float level, float tick, float? aim, Func<float, float, float> ground, bool sleeps = false, float shines = 1, Color? coat = null)
     {
         if (Find(type.Model) is not { } kit) return;
-        Pose pose = _poses[giant.Slot];
+        Pose pose = PoseOf(giant.Slot);
         if (pose.Id != giant.Id) pose = _poses[giant.Slot] = new Pose { Id = giant.Id };
         // Of one that comes into sight, or out of a save, nothing falls: what it has lost lies elsewhere since long.
         bool known = pose.Frame == _frame - 1;
@@ -495,16 +509,16 @@ public partial class GiantModels : Node3D
     /// <summary>Its great weapon fires. Returns the lamp or the ladle, where the shot starts.</summary>
     public Vector3 Fire(int slot, Vector3 target)
     {
-        Pose pose = _poses[slot];
+        Pose pose = PoseOf(slot);
         pose.ShotWay = Mathf.Atan2(target.X - pose.Body.Origin.X, target.Z - pose.Body.Origin.Z);
         if (_clock - pose.Fired > 1) pose.Fired = _clock;
         return pose.Muzzle;
     }
 
     /// <summary>A place on its body as it was last drawn, and the direction of its lantern in the world.</summary>
-    public Vector3 PlaceOn(int slot, Vector3 spot) => _poses[slot].Body * spot;
-    public Vector3 MuzzleOf(int slot) => _poses[slot].Muzzle;
-    public Vector3 LadleOf(int slot) => _poses[slot].Ladle;
-    public Vector3 FootOf(int slot, int foot) => _poses[slot].Feet[foot];
-    public float LanternOf(int slot) => _poses[slot].Body.Basis.GetEuler().Y + _poses[slot].Lantern;
+    public Vector3 PlaceOn(int slot, Vector3 spot) => PoseOf(slot).Body * spot;
+    public Vector3 MuzzleOf(int slot) => PoseOf(slot).Muzzle;
+    public Vector3 LadleOf(int slot) => PoseOf(slot).Ladle;
+    public Vector3 FootOf(int slot, int foot) => PoseOf(slot).Feet[foot];
+    public float LanternOf(int slot) => PoseOf(slot).Body.Basis.GetEuler().Y + PoseOf(slot).Lantern;
 }

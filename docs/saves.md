@@ -42,7 +42,7 @@ Measured on four slow processors, other work beside it:
 | The largest map (2 km), 2 computers, 2 minutes | 45 ms | 2.6 s | not measured |
 | The largest map, 8 computers, 14 minutes, about 1,800 units and buildings | 250 ms | 1.1 s | not measured |
 
-Saving runs beside the drawing, between two steps of the match. So the picture never stops, but in the largest match all units stand still for a quarter of a second while it is saved. `SpeedTest -- saves [matches] [minutes]` plays matches with everything drawn by chance (map, players, teams, countries, sea, moment), saves and loads each, and plays both on: 36 matches with 2 to 8 players on all maps, each played on for up to 5 minutes, were the same as their loaded copies in every field. Loading takes as long as starting that match: at most 1.7 seconds, except for the large practice map without bases, where a new match takes more than half a minute too. The game does not offer that one.
+Saving runs beside the drawing, between two steps of the match. So the picture never stops, but all units stand still meanwhile: about 80 to 110 ms with eight players and 900 units, and it was 130 to 350 ([smooth.md](smooth.md#what-stops-the-world)). The table was measured before that. `SpeedTest -- saves [matches] [minutes]` plays matches with everything drawn by chance (map, players, teams, countries, sea, moment), saves and loads each, and plays both on: 36 matches with 2 to 8 players on all maps, each played on for up to 5 minutes, were the same as their loaded copies in every field. Loading takes as long as starting that match: at most 1.7 seconds, except for the large practice map without bases, where a new match takes more than half a minute too. The game does not offer that one.
 
 We save the whole state, and the orders of the match are a part of it (`Match.Log`). The bad side of the first way is gone, because nobody lists the fields: the program finds them.
 
@@ -119,3 +119,15 @@ How replays use this: [replays.md](replays.md).
 Two small lists lie beside the saves: `ended.txt` has the numbers of the matches that are over, `reached.txt` how far each match has come.
 
 There is no path, name or address in a save but the name that the player typed for it.
+
+## The keys that end a match say it before the press
+
+A stranger took the red LEAVE THE MATCH for a loss, and it saves. Now red is only what is really lost, and a small second line says what happens (`PauseScreen`, `Battle.IsLostWithoutSave`):
+
+| Match | Leave | Begin anew |
+| --- | --- | --- |
+| Alone, a mission, a daily, survival, conquest | usual colour, "Saved by itself" | the same: it is saved first |
+| Sharp battle | usual colour, "Saved by itself" | red: that try is thrown away |
+| With friends | usual colour, "Saved by itself": the own save is played on alone, and he can come back while the match runs | not there |
+| A race at the table, a turning point tried once more | red, "This match is not saved" | red |
+| Less than ten seconds old and without an order, only watched, or lost already | usual colour, no line: there is nothing to save | usual colour |

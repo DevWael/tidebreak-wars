@@ -22,7 +22,7 @@ public abstract partial class ChoiceScreen : Control
     private protected bool _byKeys;    // the last press was a key: then it shows which button has the focus
 
     /// <summary>A small field with what is chosen. A press opens the list.</summary>
-    private protected sealed partial class FieldKey(Action<CanvasItem, Rect2> paint) : SetupScreen.Tile
+    internal sealed partial class FieldKey(Action<CanvasItem, Rect2> paint) : SetupScreen.Tile
     {
         /// <summary>It stands on a picture, not on a panel.</summary>
         public bool Firm { get; init; }
@@ -42,12 +42,22 @@ public abstract partial class ChoiceScreen : Control
         }
     }
 
+    /// <summary>What stands in a field. Where its value does not say what it sets, a word stands before it.</summary>
+    internal static void PaintField(CanvasItem on, Rect2 room, string sets, string word)
+    {
+        float left = room.Position.X + 12, middle = room.GetCenter().Y;
+        if (sets != "") { Look.Plain(on, new Vector2(left, middle + Kit.Text * 0.36f), sets, Kit.Text, Kit.Quiet); left += Look.Wide(Shown(sets), Kit.Text, Look.Letters) + 12; }
+        int size = Menu.Letters(word, Kit.Text, room.End.X - left - 4, Look.Strong, true);
+        Look.Plain(on, new Vector2(left, middle + size * 0.36f), word, size, on is Button { Disabled: true } ? Kit.Quiet : Kit.Rest, font: Look.Strong);
+    }
+
     /// <summary>One line of a list.</summary>
     /// <param name="who">Who has it already, or nothing.</param>
     /// <param name="paint">The sign before the name, or nothing.</param>
-    private protected sealed partial class ListKey(string name, string who, Action<CanvasItem, Rect2>? paint, bool chosen) : SetupScreen.Tile
+    internal sealed partial class ListKey(string name, string who, Action<CanvasItem, Rect2>? paint, bool chosen) : SetupScreen.Tile
     {
         private readonly float _left = paint == null ? 14 : 50;
+        internal string Who => who;
 
         /// <summary>The room that it needs for its words.</summary>
         public float Wants => _left + Math.Max(Look.Wide(name, Kit.Text, Look.Strong) + 14, Look.Wide(who, Kit.Small, Look.Letters) + 14);
@@ -137,7 +147,7 @@ public abstract partial class ChoiceScreen : Control
     }
 
     /// <summary>One line of a list that opens below a field.</summary>
-    private protected readonly record struct Line(string Id, string Name, string Who, bool On, bool Chosen, Action<CanvasItem, Rect2>? Paint, Action Choose);
+    internal readonly record struct Line(string Id, string Name, string Who, bool On, bool Chosen, Action<CanvasItem, Rect2>? Paint, Action Choose);
 
     private protected void OpenList(Control under, string title, int across, params ReadOnlySpan<(string Id, string Name, string Who, bool On, bool Chosen, Action<CanvasItem, Rect2>? Paint, Action Choose)> options)
     {
@@ -151,14 +161,53 @@ public abstract partial class ChoiceScreen : Control
     {
         CloseList();
         _under = under;
-        _list = new Control { MouseFilter = MouseFilterEnum.Stop };
-        _list.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _list.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true }) Callable.From(CloseList).CallDeferred(); };
-        (_window ?? this).AddChild(_list);
+        (_list, Button? now) = Lay(_window ?? this, under, at => { CloseList(); PassOn(_window ?? this, at, under); }, parts);
+        Reach(_list);
+        if (_byKeys) now?.GrabFocus();
+    }
+
+    /// <summary>The list of a field that <see cref="Menu.Pick"/> has made, on whatever page it stands.</summary>
+    internal static void OpenOver(Control under, params Line[] lines)
+    {
+        Control page = under;
+        for (Node? node = under.GetParent(); node != null; node = node.GetParent())
+        {
+            if (node is ChoiceScreen own) { own.OpenParts(under, ("", 1, lines)); return; }
+            if (node is Control part) page = part;
+        }
+        (_over, _) = Lay(page, under, at => { CloseOver(under); PassOn(page, at, under); }, ("", 1, lines));
+        _over.AddChild(new LanguageWindow.OnEsc(() => CloseOver(under)));
+    }
+
+    /// <summary>A press beside an open list or panel closes it, and counts for the key that it meets: START begins at once.</summary>
+    /// <param name="not">The key that has opened it: there the press only closes.</param>
+    private protected static void PassOn(Control page, Vector2 at, Node? not)
+    {
+        Button? met = page.FindChildren("*", "Button", true, false).OfType<Button>().LastOrDefault(b => b.IsVisibleInTree() && !b.Disabled && !b.IsQueuedForDeletion() && (b is SidesScreen.Band ? b._HasPoint(at - b.GlobalPosition) : b.GetGlobalRect().HasPoint(at))); // no text
+        if (met == null || met == not) return;
+        if (met.ToggleMode) met.ButtonPressed = !met.ButtonPressed || met is not CheckButton;
+        met.EmitSignal(BaseButton.SignalName.Pressed);
+    }
+
+    private static Control? _over; // the list on a page of another kind
+
+    internal static void CloseOver(Control under)
+    {
+        for (Node? node = under.GetParent(); node != null; node = node.GetParent()) if (node is ChoiceScreen own) { own.CloseList(); return; }
+        if (IsInstanceValid(_over)) _over!.QueueFree();
+        _over = null;
+    }
+
+    private static (Control List, Button? Now) Lay(Control over, Control under, Action<Vector2> beside, params (string Title, int Across, Line[] Lines)[] parts)
+    {
+        var list = new Control { MouseFilter = MouseFilterEnum.Stop, Theme = Menu.Theme };
+        list.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        list.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true } press) Callable.From(() => beside(press.GlobalPosition)).CallDeferred(); };
+        over.AddChild(list);
         // The frame lets a little through, and below it are other fields.
         var panel = new PanelContainer();
         panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Menu.Dark });
-        _list.AddChild(panel);
+        list.AddChild(panel);
         var frame = new PanelContainer();
         frame.AddThemeStyleboxOverride("panel", Menu.Frame(18, 14));
         panel.AddChild(frame);
@@ -168,7 +217,7 @@ public abstract partial class ChoiceScreen : Control
         foreach ((string title, int across, Line[] lines) in parts)
         {
             if (lines.Length == 0) continue;
-            Menu.Tag(body, title);
+            if (title != "") Menu.Tag(body, title);
             var grid = new GridContainer { Columns = across };
             grid.AddThemeConstantOverride("h_separation", 8);
             grid.AddThemeConstantOverride("v_separation", 4);
@@ -183,15 +232,15 @@ public abstract partial class ChoiceScreen : Control
                 if (line.Chosen) now ??= key;
             }
         }
+        now?.SetMeta(PadMenus.Now, true);
         // As wide as the longest line, and a list of one column at least as wide as its field.
-        foreach ((ListKey key, int across) in all) key.CustomMinimumSize = new Vector2(Math.Min(all.Where(k => k.Across == across).Max(k => Math.Max(k.Key.Wants, across == 1 ? under.Size.X - 36 : 164)), (Size.X - 80) / across), key.CustomMinimumSize.Y);
-        Vector2 size = panel.GetCombinedMinimumSize(), room = Size;
-        Rect2 field = new(under.GlobalPosition - GlobalPosition, under.Size);
+        foreach ((ListKey key, int across) in all) key.CustomMinimumSize = new Vector2(Math.Min(all.Where(k => k.Across == across).Max(k => Math.Max(k.Key.Wants, across == 1 ? under.Size.X - 36 : 164)), (over.Size.X - 80) / across), key.CustomMinimumSize.Y);
+        Vector2 size = panel.GetCombinedMinimumSize(), room = over.Size;
+        Rect2 field = new(under.GlobalPosition - over.GlobalPosition, under.GetGlobalRect().Size);
         float top = field.End.Y + 4 + size.Y <= room.Y - 8 ? field.End.Y + 4 : Math.Max(8, field.Position.Y - 4 - size.Y);
         panel.Size = size; // first: from right to left it would grow out of the screen
         panel.Position = new Vector2(Math.Clamp(field.GetCenter().X - size.X / 2, 8, Math.Max(8, room.X - size.X - 8)), top);
-        Reach(_list);
-        if (_byKeys) now?.GrabFocus();
+        return (list, now);
     }
 
     /// <summary>For development pictures: opens the list of a field.</summary>

@@ -124,7 +124,8 @@ public partial class SelfTest
 
         // A line that shows where the shot will go.
         front = Field();
-        int aimed = await Put("bulwark", 1, front + 14), behind = await Put("bulwark", 1, front + 17), rail = await Put("longhorn", 0, front, Stance.Aggressive);
+        // So far from each other that neither pushes the other off the line, however long it takes until the third is there.
+        int aimed = await Put("bulwark", 1, front + 13), behind = await Put("bulwark", 1, front + 21), rail = await Put("longhorn", 0, front, Stance.Aggressive);
         Choose(rail);
         Look(rail, 100);
         bool charging = await Happens(() => now().Charges.Any(c => c.By == rail && c.Ours && c.Part > 0.7f), 14);
