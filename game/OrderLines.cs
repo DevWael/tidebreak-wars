@@ -76,9 +76,10 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
             {
                 Risk next = leg.Points[Math.Min(k, leg.Points.Count - 1)].Risk;
                 bool turns = k > from && next != risk;
+                // A long way needs no point for every two metres, and nobody has to ask where the others are on the screen.
+                if (!turns && k != from && k != route.Lines[n].Length - 1 && (k - from) % 3 != 0) continue;
                 if (OnScreen(route.Lines[n][k]) is not { } at) { Finish(); risk = next; continue; }
-                // A long way needs no point for every two metres.
-                if (turns || k == from || k == route.Lines[n].Length - 1 || (k - from) % 3 == 0) line.Add(at);
+                line.Add(at);
                 if (turns) { Finish(); line.Add(at); }
                 risk = next;
             }

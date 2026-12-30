@@ -120,7 +120,7 @@ public partial class Battle
     }
 
     /// <summary>What is left of the last wave: which slots, and the way each goes.</summary>
-    private (int Slot, Vector3 Way)[] LeaversFrom(Vector3 home) => [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Team[i] != Side && Now.Kind[i] != Mover.Fixed && Now.Within[i] < 0 && !Match.World.Types[Now.Type[i]].IsOfPlace).Select(i => (i, ((Now.Place[i] - home) with { Y = 0 }).Normalized()))];
+    private (int Slot, Vector3 Way)[] LeaversFrom(Vector3 home) => Match.NamedUnits().Select(u => u.Slot).ToHashSet() is var known ? [.. Enumerable.Range(0, Now.Count).Where(i => !known.Contains(i) /* who has a part in the story stays */ && Now.Alive[i] && Now.Team[i] != Side && Now.Kind[i] != Mover.Fixed && Now.Within[i] < 0 && !Match.World.Types[Now.Type[i]].IsOfPlace).Select(i => (i, ((Now.Place[i] - home) with { Y = 0 }).Normalized()))] : [];
 
     /// <summary>They turn round and go, each as fast as it can, until something is in the way.</summary>
     private void Leave((int Slot, Vector3 Way)[] leavers, float played)

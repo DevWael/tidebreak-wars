@@ -210,6 +210,9 @@ public sealed partial record MissionPlan(string Id, string Campaign, int Number,
     /// <summary>The next one of the campaign, or null after the last.</summary>
     public MissionPlan? Next => IsTwo ? Two.FirstOrDefault(m => m.Campaign == Campaign && m.Number > Number) : (IsSharp ? Sharp : All).FirstOrDefault(m => m.Campaign == Campaign && m.Number == Number + 1);
 
+    /// <summary>Where the way leads after a victory: the next one, and after the last of a campaign the first of the next campaign. Null after the very last.</summary>
+    public MissionPlan? Onward => Next ?? (IsTwo || IsSharp ? null : All.SkipWhile(m => m.Id != Id).Skip(1).FirstOrDefault());
+
     /// <summary>The match in which it is played.</summary>
     /// <param name="player">A computer in the place of the player, for tests. In a mission for two in the place of both.</param>
     public MatchSetup Setup(BotLevel level, BotLevel? player = null) => new((ulong)Seed,
