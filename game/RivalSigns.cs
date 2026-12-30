@@ -10,7 +10,7 @@ public static class RivalScore
     public static readonly Color Yours = Look.Sea, Theirs = Kit.Enemy;
 
     /// <summary>As it is drawn, for the self-test.</summary>
-    public static string Of(Rivalry rivalry) => rivalry.Standing == Standing.Unmet ? "" : $"{rivalry.Won} : {rivalry.Lost}"; // no text
+    public static string Of(Rivalry rivalry) => rivalry.Standing == Standing.Unmet ? "" : Language.Begin($"{rivalry.Won} : {rivalry.Lost}"); // no text
 
     /// <param name="corner">The upper right corner of the picture.</param>
     /// <param name="part">How large: 1 for a picture of 414 units.</param>

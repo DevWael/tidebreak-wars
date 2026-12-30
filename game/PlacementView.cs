@@ -30,7 +30,12 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         {
             UnitType foot = Battle.Match.World.Types[now.Type[under]];
             Vector3 at = now.Place[under];
-            PaintFoot(at.X - foot.Wide, at.Z - foot.Deep, at.X + foot.Wide, at.Z + foot.Deep, Battle.Tool == Tool.Sell ? Gold : Good, 0.3f);
+            PaintFoot(at.X - foot.Wide, at.Z - foot.Deep, at.X + foot.Wide, at.Z + foot.Deep, Battle.AsksForLast ? Danger : Battle.Tool == Tool.Sell ? Gold : Good, 0.3f);
+        }
+        if (Battle.AsksForLast)
+        {
+            Vector2 mouse = GetViewport().GetMousePosition() + new Vector2(34, 30);
+            SayAt(ref mouse, T("If you go on, this match is lost."), Danger, Kit.Text);
         }
         if (Battle.Placing < 0) { PaintWallAdvice(); return; }
         UnitType type = Battle.Match.World.Types[Battle.Placing];

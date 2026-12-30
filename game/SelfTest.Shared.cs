@@ -85,6 +85,8 @@ public partial class SelfTest
 
         // ---- Who loses the base ----
 
+        int[] CoresOf(int player) => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == player && match.World.Types[battle.Now.Type[i]].KeepsAlive)];
+        Check("whoever sells his last while friends still stand is not asked, for the match goes on", CoresOf(0).Length > 0 && !battle.IsLastSale(CoresOf(0)));
         await Quietly(() => Raze(1));
         Check("a friend without a base is seen, and the match goes on", match.IsDown(1) && match.Winner < 0 && battle.Alerts.Newest.Any(a => a.Text == "Sami has no base"), string.Join(", ", battle.Alerts.Newest.Select(a => a.Text)));
         Shoot("shared-down");
