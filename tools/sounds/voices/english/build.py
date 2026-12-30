@@ -6,6 +6,7 @@
   python3 build.py test [WHO] what is wrong with the lines, or with those of one person
   python3 build.py work WHO   for a writer: the lines of a person, or all that begin so (m_ten1), as they are today, with the direction of the Arabic ones
   python3 build.py take FILE  takes changed rows out of a file into lines/, each in the place of the old one
+  python3 build.py cues FILE  the same for single directions: file | old direction | new direction
   python3 build.py put ZIP    puts the recordings into game/sounds and, for the same files only, the new words into the tables of the game
 
 A row in lines/ : file | words | say | moment | feeling | to | loud | speed | hit | play | spare. guide.md tells how it is written."""
@@ -26,6 +27,10 @@ MOST = {"flood_soon": 50, "ebb_soon": 50, "strike": 40, "ready": 32, "welcome": 
 FIFTY = {"unit_lost", "ship_lost", "air_lost", "building_lost", "command_lost", "vent_lost", "tank_drowned", "ice_broken", "sea_stopped", "bridge_down", "enemy_power", "enemy_ready", "power_ready", "choose_target", "launched", "strike_stopped", "our_strike_stopped"}
 SPARE = {"strike", "enemy_power", "enemy_ready", "power_ready", "launched", "our_strike_stopped", "air_raid", "submarine", "base_attacked", "attacked"}
 HARSH = re.compile(r"\b(kill\w*|shoot\w*|shot|dead|deadly|die[sd]?|dying|death|blood\w*|corpse\w*|guns?|gunfire|bomb\w*|bullets?|weapon\w*|enem\w*|threat\w*|arm(y|ies)|wars?|warships?|soldiers?|missiles?|torpedo\w*|rifles?|terror\w*|battle\w*|fight\w*|attack\w*|explo(de|sion)\w*|sergeant|troops?|military|nuclear|murder\w*|knife|knives|grenade\w*|cannons?|shells?|ammunition|execut\w*|slaughter\w*|destroy\w*)\b", re.I)
+
+STOPS = re.compile(r"\b(a stop|one stop|small stop|long stop|full stop|then stops|a pause|small pause|one beat|a beat|half a beat|silence|waits|long look|small wait|a wait|breathes in|breath in|half a breath|swallows)\b")
+# A direction must have something for the voice. These words are heard; a picture alone is not.
+HEARD = re.compile(r"\b(\w*(low|high|loud|soft|quiet|whisper|breath|slow|fast|quick|long|short|stop|paus|level|flat|even|ris|climb|fall|drop|sink|sank|light|heav|weight|hard|firm|clip|sharp|thin|deep|hush|near|close|call|shout|bark|sing|sung|hum|murmur|mutter|growl|purr|chirp|squeak|sigh|laugh|chuckl|giggl|smil|grin|warm|cold|cool|dry|drie|crisp|rough|hoarse|rasp|voice|tone|note|pitch|melod|tune|speed|rush|hurr|tumbl|roll|stretch|drag|linger|lean|punch|push|swing|slid|glid|jump|leap|bounc|spring|shoot|burst|crack|trembl|shak|wobbl|stumbl|snap|bit|spit|swallow|trail|fad|vanish|hang|held|hold|lift|rais|peak|top|summit|ring|bright|dark|small|tiny|big|wide|open|full|round|gentl|calm|steady|brisk|swift|lazy|lazi|sleep|yawn|groan|moan|whin|wail|cheer|boom|bellow|roar|thunder|echo|gasp|sniff|hiss|purr|silk|velvet|nasal|chest|throat|beat|rhythm|stress|accent|down|up|upward|downhill|uphill|away|forward|pleading|begging|proud|curl|bend|bow|float|flutter|skip|dart|run|ran|rac|trot|creep|settl|land|plant|place|set|lay|laid|cut|chop|tap|knock|hammer|stroke|melt|thaw|freez|froz)\w*)\b", re.I)
 
 def spoken():
     """Every spoken line of the game, from its own tables: file -> speaker, words of today, mood, the title of the mission."""
@@ -59,7 +64,8 @@ letters = lambda t: re.sub(r"[^a-z0-9àâçéèêëîïôûüœö]", "", t.lower
 def longest(name, r):
     """Seconds that a line may last: by its letters, its speed and its stops."""
     t = r["said"]; seconds = len(t) / SPEED[r["speed"]] + .2 * len(re.findall(r"[.!?] ", t.replace("...", ""))) + .3 * t.count("...") + .25
-    if name.startswith("v_") and not (r["speed"] == "slow" and re.search(r"[.!?] ", t)) and len(t) <= {"slow": 17, "normal": 20, "quick": 23, "rush": 26}[r["speed"]]: return 1.6
+    waits = len(STOPS.findall(" ".join(re.findall(r"\[([^\]]*)\]", r["play"])))); seconds += .35 * waits
+    if name.startswith("v_") and not waits and not (r["speed"] == "slow" and re.search(r"[.!?] ", t)) and len(t) <= {"slow": 17, "normal": 20, "quick": 23, "rush": 26}[r["speed"]]: return 1.6
     return max(1.0, round(seconds + .05, 1))
 
 def limit(name, today):
@@ -86,6 +92,7 @@ def test(who=""):
             text = r["moment"] if part == "moment" else " ".join(re.findall(r"\[([^\]]*)\]", r["play"]))
             if m := HARSH.search(text): say(f"{part} speaks of violence: {m[0]}")
         for cue in re.findall(r"\[([^\]]*)\]", r["play"]):
+            if not HEARD.search(cue): say(f"nothing to hear in: {cue}")
             if not 1 < len(cue.split()) < 9: say(f"a direction has 2 to 8 words: {cue}")
         if not 8 <= len(r["moment"].split()) <= 32: say(f"moment has {len(r['moment'].split())} words")
         if kind == "v" and (m := HARSH.search(w)): say(f"the crew says {m[0]}: {w}")
@@ -133,6 +140,16 @@ def take(file):
         if out != old: count += sum(a != b for a, b in zip(out, old)); f.write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"{count} rows changed, {len(new)} given")
 
+def cues(file):
+    new = [[p.strip() for p in l.split(" | ")] for l in Path(file).read_text(encoding="utf-8").splitlines() if l.count(" | ") == 2]; done = 0
+    for f in sorted((HERE / "lines").glob("*.txt")):
+        text = f.read_text(encoding="utf-8").splitlines()
+        for i, l in enumerate(text):
+            for n, a, b in new:
+                if l.startswith(n + " | "): text[i] = l = l.replace(f"[{a}]", f"[{b}]", 1); done += f"[{b}]" in l
+        f.write_text("\n".join(text) + "\n", encoding="utf-8")
+    print(f"{done} of {len(new)} directions are in")
+
 def script():
     """The check of the Arabic voices with what is other here. Each piece must be there exactly once: when somebody changes it, we hear of it."""
     text = (ARABIC / "check.py").read_text(encoding="utf-8").rstrip()
@@ -167,6 +184,7 @@ if __name__ == "__main__":
     order, *rest = sys.argv[1:] or [""]
     if order == "test": w = test(*rest); print("\n".join(w[:80]) or "All right", f"\n{len(w)} problems" if w else "")
     elif order == "work" and rest: work(rest[0])
+    elif order == "cues" and rest: cues(rest[0])
     elif order == "take" and rest: take(rest[0])
     elif order == "put" and rest: import put; put.put(rest[0])
     elif not order: build()
