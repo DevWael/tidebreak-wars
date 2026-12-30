@@ -5,7 +5,7 @@ a_france_flood_soon0 | monter | [loud, already climbing] L'eau est en terrasse !
 a_france_ebb_soon0 | large | [high start, sliding down fast] La mer part sans payer ! [two dry taps, lower] Dix secondes ! [lowest, weight on large] Les bateaux au large ! | -
 a_france_flood0 | suivre | [smooth, lifted like silver] Marée haute. [ushers them past, light, curls on suivre] Si ces bateaux veulent bien me suivre... | -
 a_france_ebb0 | fond | [velvet, down one stair] Marée basse. [presents it, tiny curl on fond] La salle du fond est ouverte. | - | moment=The water has gone and the wide sea floor lies free. You announce it like the large back room that is opened for a party.
-a_france_tide_risk0 | tout de suite | [no smile, straight and fast] Les véhicules coulent ! [snaps, voice jumps up on tout de suite] Montez, et tout de suite ! | -
+a_france_tide_risk0 | tout de suite | [no smile, straight and fast] Les véhicules coulent ! [snaps, voice jumps up on tout de suite] Remontez, et tout de suite ! | -
 a_france_ship_risk0 | large | [tight and level, running on] Les bateaux vont rester sur le sable ! [hard on large, then drops] Au large, vite ! | -
 a_france_ship_aground0 | bien | [starts grand, stops short] Un bateau s'est échoué. [helpless sigh, leans on bien] Il dit qu'il est très bien là. | - | moment=It sits in the sand like a guest who will not leave after closing time. You have asked politely, and you pass on the answer.
 a_france_tank_drowned0 | demander | [soft, almost tender] La mer nous a pris un véhicule... [cool, clipped, bites demander] sans rien demander. | -
@@ -15,7 +15,7 @@ a_france_ice_ship_risk0 | ferme | [stabs it, very high] La mer gèle ! [wide, ru
 a_france_ice_broken0 | solide | [sinks, hardly any sound] Un véhicule est passé sous la glace. [wondering, thins out on solide] Elle semblait si solide. | -
 a_france_vent_taken0 | caisse | [purrs, round and full] Le geyser est à nous. [mock formal, dancing, small bounce on caisse] C'est la caisse qui est contente. | -
 a_france_vent_taken1 | geyser | [feather light, sings geyser] Et un geyser, un ! [tossed back lightly while walking off] C'est pour la maison. | -
-a_france_vent_lost0 | pourboire | [flat, no curl] Ils sont partis avec un geyser. [offended, curls up on pourboire] Et sans laisser de pourboire. | -
+a_france_vent_lost0 | pourboire | [flat, no curl] Ils sont partis avec un geyser, [offended, curls up on pourboire] et sans laisser de pourboire ! | -
 a_france_vent_lost1 | revoir | [scandalised, quick run upwards] On nous a volé un geyser ! [calls after them, falls on revoir] Et ça ne dit même pas au revoir ! | -
 a_france_vent_threat0 | entrer | [hard and dry, one height] Ils sont devant le geyser ! [pushes, one breath, up on entrer] Ne les laissez pas entrer ! | -
 a_france_attacked0 | réservé | [cuts in, sharp] On nous attaque ! [indignant, tumbling up to réservé] Et ils n'ont même pas réservé ! | On nous bouscule ! Et ils n'ont même pas réservé !

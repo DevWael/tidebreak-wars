@@ -27,7 +27,7 @@ m_xi1two_day-near0 | partie | [counts it out, breath flying] Le soleil se lève 
 m_xi2_briefing0 | ami | [chatty, bouncing, like the latest news] Onze est assise dans le volcan. Ça brille, là-dedans. [pleased for both, ami long and bright] Elle croit que c'est un ami ! | -
 m_xi2_briefing1 | à pied | [kitchen inventory, flat, equal steps] J'apporte le poêle en fonte. [adds a detail, same tone, à pied lower] Il est grand, il vient à pied. | -
 m_xi2_briefing2 | marée | [scoffs, short and low] Un poêle en fonte ? [brightens, deep content on marée] Alors on attend la marée. [sly, lower, savours it] La fonte, ça aime pas l'eau. | -
-m_xi2_sits0 | adorable | [long sigh, melting over adorable] La voilà, bien assise. Elle est pas adorable ? [tears himself away, brisk] Faites des chars, Commandant. | La voilà, bien assise. Elle est pas adorable ? Au travail, Commandant.
+m_xi2_sits0 | adorable | [long sigh, melting over adorable] La voilà, bien assise. Elle est pas adorable ? [tears himself away, firmer] Faites-nous des chars, Commandant. | La voilà, bien assise. Elle est pas adorable ? Au travail, Commandant.
 m_xi2_comes5 | devant | [content, warm for her] Le poêle est allumé. [safety leaflet, clear and level, underlines devant] Merci de ne pas rester devant. | -
 m_xi2_stop1 | devant | [bright discovery, voice jumps on devant] Le poêle s'arrête dès qu'on se met devant ! [urgent, then a small gulp, lower] Tenez bon jusqu'à la marée haute ! | -
 m_xi2_wet0 | prévu | [half a tone up, unasked] J'ai les pieds mouillés. [a little hurried, prévu clipped] Ce n'était pas prévu. | -
@@ -43,7 +43,7 @@ m_xi2_sees0 | dix minutes | [observes neutrally, level, no colour] Elle n'a rega
 m_xi2two_door2 | compteur | [doorbell joy, two bright high notes] On sonne chez Onze ! [wide-eyed, passes it on, compteur squeaks happily] Ils viennent relever le compteur ! | -
 m_xi2two_stop3 | interrupteur | [broad and fearless, deep chest voice] Le poêle s'arrête quand je me mets devant ! [calls back, serious, bites interrupteur] Vous, protégez l'interrupteur ! | -
 m_xi2two_people0 | interrupteur | [considerate announcement, gently lifted at the end] Mes gens contournent la montagne. [patient as rain, softer, interrupteur perfectly even] Il reste un interrupteur. | -
-m_xi2two_one-each0 | chacun | [birthday morning, chacun jumps highest] Un géant chacun ! [quick look left and right] Ils arrivent des deux côtés. [landlord's growl, firm and lower] Personne rentre dans mon phare ! | -
+m_xi2two_one-each0 | chacun | [birthday morning, chacun jumps highest] Un géant chacun ! [quicker, a gulp in it] Ils arrivent des deux côtés. [landlord's growl, firm and lower] Personne rentre dans mon phare ! | -
 m_xi2two_counter-two1 | attente | [first morning, bright, rings the bell] Le Guichet Deux est ouvert ! [what luck, attente sung out] Il n'y a pas d'attente ! | -
 m_xi3_briefing0 | lanterne | [long sigh over the distance] Mon port est loin. [tender, slower towards lanterne] Et Onze ne marche que vers une lanterne allumée. | -
 m_xi3_briefing1 | marée | [skips along, a hop each lamp] De lanterne en lanterne, dans la neige ! [solemn and proud, wide on marée] Et moi, je retiens la marée pour vous ! | -
@@ -91,19 +91,19 @@ m_xi4two_touched0 | toucher | [testimony, very even] Il y avait un interrupteur.
 m_xi5_briefing0 | toujours là | [tiptoe voice, hardly breathing] Onze est dans mon port. [joy pressed flat, toujours là squeaks out] Ça fait trois heures, et elle est toujours là ! | -
 m_xi5_briefing1 | inquiète | [counts, low, slow, no colour] Neuf de mes bateaux sont en mer. Il fait nuit. [reads on, slowly, a stop] Je ne suis pas… [inquiète comes out thin] inquiète. | -
 m_xi5_briefing2 | majuscules | [scared and thrilled, one breath] Le Service des Retours a encore écrit ! [louder, shocked, majuscules stands very tall] En majuscules ! | -
-m_xi5_paint0 | monde | [museum hush, voice fills up towards monde] Ici, il y avait le plus grand phare du monde. [foreman again, short and dry] Maintenant, construisez, Commandant ! | -
+m_xi5_paint0 | monde | [grand guide's voice, swelling up to monde] Ici, il y avait le plus grand phare du monde. [foreman again, short and dry] Maintenant, on construit, Commandant ! | -
 m_xi5_first3 | allumée | [breath let go, just audible] Les voilà. [reads it off the water, allumée unsteady] Personne ne leur avait jamais laissé la lumière allumée. | -
 m_xi5_out-goes3 | oh | [jumping, counting to the sky] Huit ! Huit sont rentrés ! [the cheer stops, oh tiny] Et... oh. | -
 m_xi5_bulb0 | éteinte | [bellows at the dark tower, lands on éteinte] La flamme s'est éteinte ! [slapping pockets, hoarse, lower] Elle brûlait depuis {1962|mille neuf cent soixante-deux} ! | -
 m_xi5_one0 | poêle | [no colour, very fast thinking] Un bateau est encore en mer. [firm, straight to it] J'ai du feu, Commandant. [plain as bread, short, poêle firm] J'ai le poêle. | Un bateau est encore en mer. J'ai ce qu'il faut, Commandant. J'ai le poêle.
 m_xi5_lit4 | main | [the sun returns, quick bright climb] Ça brille ! Le poêle a rallumé la lampe ! [soft, melting with delight on main] Ils se tiennent la main ! | -
-m_xi5_office-comes3 | personne | [high, backing away] La Direction Générale arrive ! [tiny, awestruck, personne barely voiced] En personne ! | -
+m_xi5_office-comes3 | personne | [high, backing away] La Direction Générale arrive ! [gasps, awestruck, personne squeaked high] En personne ! | -
 m_xi5_yours1 | géants | [innocent, much too light, géants sung] Vous avez deux géants, Commandant. [presses it shut, tight and fast] Moi, je dis ça, je dis rien. | -
 m_xi5_falls5 | dernier | [the party stops in his throat, dernier sinks] Où est le dernier bateau ? | -
 m_xi5_hers0 | Ryu | [finger stops on the list, Ryu very quiet] C'est celui de Ryu. [no bounce, older by a year] Elle rentre toujours en dernier. | -
 m_xi5_nobody0 | Personne | [low growl, held back] Personne touche à l'interrupteur. [whole harbour, one huge long shout] Personne ! | -
 m_xi5_see1 | Là | [one breath that becomes a word] Là ! [surer, higher each time] Là ! Là ! | -
-m_xi5_home-now3 | encore | [usual apology, tired, low, by rote] Nous sommes en retard… [looks up, encore comes out quietly] La lumière est encore allumée. | -
+m_xi5_home-now3 | allumée | [usual apology, tired, low, by rote] Nous sommes en retard… [looks up, slower, allumée comes out quietly] La lumière est encore allumée. | -
 m_xi5_always0 | reste | [quiet as at a cradle, warm on reste] Elle reste allumée. [by heart, coat round her, soft and steady] Pour qui rentre en dernier. | -
 m_xi5_book0 | même | [timid, a small voice from the back] Attendez. J'ai regardé dans le manuel. [owns up, a little faster] Elle n'a jamais dit « au feu ». [full of wonder, slower, même opens up] C'était toujours le même mot. | Attendez. J'ai regardé dans le manuel. Elle n'a jamais dit « ça brûle ». C'était toujours le même mot.
 m_xi5_which0 | mot | [hardly moves the air] Quel mot ? | -

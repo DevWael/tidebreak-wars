@@ -16,3 +16,5 @@ What the judge found, looked for in the whole script:
 10. One tune for all: fact, stop, small remark with "je", voice down. One in four another way.
 11. "Small, tiny, softer" as the usual end: let more lines end up and open.
 12. Homophones at speed: coché and couché, "vous, vous occupez".
+
+A repair went too far here: "machine" instead of "arme" in five voices no longer told the player that the superweapon is ready. They now say "superarme", the playful word of the game, with "machine" as the spare, and Gleb and Golnar say "chars" where a task needs them.

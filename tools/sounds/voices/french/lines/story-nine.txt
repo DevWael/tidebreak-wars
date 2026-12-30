@@ -108,7 +108,7 @@ m_nine5_ate0 | notre drapeau | [booms like a judge, up on notre drapeau] Et notr
 m_nine5_ate20 | leur | [consults the file, neutral, flat] Les autres. [neat, no mercy, small drop on leur] Et vous, le leur. | -
 m_nine5_three3 | tout | [soft, tout stroked and long] Bras numéro trois, merci pour tout. [fades almost to breath] Bonne nuit. | -
 m_nine5_three-says1 | carte postale | [delighted, higher on carte postale] Le bras numéro trois envoie une carte postale. [confides it, warm and level] Il tient cela de vous. | -
-m_nine5_four2 | assez fait | [climbing the last step, puffed] Bras numéro quatre, mon ami. [short and warm, downwards] Assieds-toi. [without show, very low, settles on assez fait] Tu en as assez fait. | -
+m_nine5_four2 | mérité | [climbing the last step, puffed] Bras numéro quatre, mon ami. [short and warm, downwards] Assieds-toi. [without show, very low, settles on mérité] Tu l'as bien mérité. | -
 m_nine5_four-says1 | moi | [counts them once more, hushed] Tous les bras dorment. [the echo comes back, moi very small] Il n'y a plus que moi. [steadies herself, clear and level] Dans toute la forteresse. | -
 m_nine5_sorry2 | courant | [even, a little hurried, courant left open] Mes derniers gardes ne sont pas encore au courant. [a stop too long, politely low] Veuillez m'en excuser. | -
 m_nine5_witness3 | témoin | [reads it off, even] Deux commandants. [lingers, then témoin lifts, hoping] Le formulaire exige aussi un témoin. | -
