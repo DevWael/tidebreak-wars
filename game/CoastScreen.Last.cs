@@ -40,36 +40,43 @@ public sealed partial class CoastScreen
             if (n == 0) Menu.Tag(body, T("Your goal"), Menu.Gold, 20); // when he falls the others give up
             Stands(body, bases[n], MatchChoice.NameOf(_friends?.Alliance.LevelOfBase(n, friends) ?? _war.LevelOfBase(n)), n == 0);
         }
-        if (friends == 1 && _war.Comrade is { } comrade)
+        if (friends == 1)
         {
             Menu.Line(body);
-            Menu.Tag(body, T("At your side"), Menu.Gold, 20);
-            Stands(body, comrade, MatchChoice.NameOf(_war.LevelOfComrade), false);
+            string level = MatchChoice.NameOf(_war.LevelOfComrade);
+            if (_war.Comrade is { } comrade) { Menu.Tag(body, T("At your side"), Menu.Gold, 20); Stands(body, comrade, level, false); }
+            else Stands(body, _war.Helper, Menu.Gold, level, T("At your side"), default, false);
         }
         Menu.Line(body);
-        Menu.Tag(body, _friends != null ? T("If we win") : T("If you win"), Menu.Gold, 20);
-        Menu.Heading(body, T("The whole coast"), 32, Menu.Gold);
-        Menu.Tag(body, _friends != null ? T("If we lose") : T("If you lose"), Look.Bad, 20);
-        Cost(body, _war.AtRisk(fight), false);
+        HBoxContainer win = Menu.Row(body, 14);
+        Menu.Tag(win, _friends != null ? T("If we win") : T("If you win"), Menu.Gold, 20);
+        Menu.Heading(win, T("The whole coast"), 32, Menu.Gold);
+        HBoxContainer lose = Menu.Row(body, 14);
+        Menu.Tag(lose, _friends != null ? T("If we lose") : T("If you lose"), Look.Bad, 20);
+        Region risk = Coast.Regions[_war.AtRisk(fight)];
+        Menu.Sign(lose, CoastSigns.IconOf(risk.Aid), 28, Look.Bad);
+        Menu.Words(lose, risk.Name, 24, Look.Bad, Look.Strong);
         if (_friends is { IsHost: false }) { AwaitHost(Menu.Row(body, 12)); return; }
         if (_war.Fight != null) (_giveUp = _steel.Small(T("Give up"), "lost", AskToGiveUp, ends: true)).Name = "GiveUp"; // no text
         Golden("Fight", _war.Fight != null ? Conquests.SaveOf(_war) != null ? T("Continue") : T("Start") : T("Attack"), Begin); // no text
         Callable.From(() => Squeeze(body)).CallDeferred();
     }
 
-    private void Stands(Container into, int power, string level, bool leads)
+    private void Stands(Container into, int power, string level, bool leads) =>
+        Stands(into, _war.Powers[power].Country, Sides.Ink(Sides.Colour(power)), level, T(Words.Of(_war.Powers[power].Country, _war.MemoryOf(power))), MoodOf(power), leads);
+
+    private static void Stands(Container into, string country, Color ink, string level, string says, FaceLook mood, bool leads)
     {
-        Nation nation = Nation.Find(_war.Powers[power].Country)!;
+        Nation nation = Nation.Find(country)!;
         HBoxContainer row = Menu.Row(into, 14);
-        row.Name = $"Stands{power}"; // no text
-        row.AddChild(new CommanderFace(nation) { Look = MoodOf(power), CustomMinimumSize = Menu.Tight ? new Vector2(62, 70) : leads ? new Vector2(92, 104) : new Vector2(76, 86) });
+        row.AddChild(new CommanderFace(nation) { Look = mood, CustomMinimumSize = Menu.Tight ? new Vector2(56, 63) : leads ? new Vector2(92, 104) : new Vector2(76, 86) });
         VBoxContainer about = Menu.Column(row, 0, true);
         about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         HBoxContainer name = Menu.Row(about, 10);
-        Menu.Heading(name, T(Commander.Of(nation.Id)!.Name), 25, Sides.Ink(Sides.Colour(power)));
+        Menu.Heading(name, T(Commander.Of(nation.Id)!.Name), 25, ink);
         if (leads) Menu.Sign(name, "best", 26, Menu.Gold); // no text
         Menu.Words(name, level, 20, Menu.Quiet).SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Words(about, T(Words.Of(nation.Id, _war.MemoryOf(power))), 21, Menu.Ink, wrap: 420);
+        if (says != "") Menu.Words(about, says, 21, Menu.Ink, wrap: 420);
     }
 
     /// <summary>It has come to it: the map goes dark, they all show their faces, and the drums begin.</summary>

@@ -324,6 +324,9 @@ public sealed partial class CoastScreen
     {
         VBoxContainer body = Side(520);
         Menu.Heading(body, T("New war"), 40, Menu.Gold);
+        HBoxContainer goal = Menu.Row(body, 14);
+        Menu.Tag(goal, T("Your goal"));
+        Menu.Words(goal, T("The whole coast"), 24, Menu.Gold, Look.Strong);
         Menu.Tag(body, T("Your country"));
         var flags = new GridContainer { Columns = 5, MouseFilter = MouseFilterEnum.Ignore };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) flags.AddThemeConstantOverride(gap, 8);
