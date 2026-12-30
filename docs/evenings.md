@@ -35,27 +35,27 @@ Found later and open: mission 2.1 asks for a hold of nine minutes. "Open the cra
 
 Five regions keep a hand-made map, the other thirteen have a coast that the game draws from a number ([new-coast.md](new-coast.md)). A war that was begun before keeps the maps it began with. With friends the five large maps stay, because they need up to eight places. `own` in `data/conquest/coast.json` is the number, `seats` the two start places.
 
-The first thirteen were chosen by their looks, and that was wrong: on one of them a start place lost 23 of 24 matches. So more than thirty coasts were measured, Medium against Medium, twelve matches for each pair of neighbours. The best pairs then played 24 new matches, because the best of many small samples always looks better than it is.
+The first thirteen were chosen by their looks, and that was wrong: on one of them a start place lost 23 of 24 matches. So 42 coasts were measured, Medium against Medium, in three rounds. Twelve matches for each pair of neighbours, then 48 for what looked even, then 48 or 96 new ones for what still did. The third round is needed: of twelve coasts that were even over 48 matches, six were not over the next 48. Every coast here won between 45 and 55 % from both places in the third round, whose matches are the ones in the table.
 
-| Region | Coast | Start places | 24 new matches |
+| Region | Coast | Start places | New matches |
 | --- | --- | --- | --- |
-| Sealhaven | 60 | 1 and 4 | 8:16 |
-| Ice Gate | 28 | 1 and 4 | 10:14 |
-| Northlight | 44 | 1 and 2 | 11:13 |
-| Gull Rocks | 26 | 3 and 4 | 11:13 |
-| Windmoor | 82 | 3 and 4 | 12:12 |
-| Old Harbour | 68 | 1 and 2 | 16:8 |
-| Stone Ford | 10 | 2 and 3 | 15:9 |
-| Lotus Fields | 104 | 1 and 4 | 11:13 |
-| Heron Town | 70 | 3 and 4 | 8:16 |
-| Salt Pans | 88 | 1 and 2 | 8:16 |
-| Amber Dunes | 24 | 1 and 2 | 10:14 |
-| Clove Island | 100 | 1 and 2 | 16:8 |
-| Lantern Island | 22 | 1 and 2 | 11:13 |
+| Sealhaven | 76 | 1 and 4 | 52:44 |
+| Ice Gate | 140 | 1 and 4 | 47:49 |
+| Northlight | 28 | 3 and 4 | 47:49 |
+| Gull Rocks | 74 | 2 and 3 | 25:23 |
+| Windmoor | 82 | 3 and 4 | 24:24 |
+| Old Harbour | 120 | 1 and 4 | 52:44 |
+| Stone Ford | 122 | 1 and 2 | 49:47 |
+| Lotus Fields | 104 | 1 and 4 | 24:24 |
+| Heron Town | 296 | 1 and 4 | 47:49 |
+| Salt Pans | 168 | 3 and 4 | 47:49 |
+| Amber Dunes | 136 | 1 and 4 | 47:49 |
+| Clove Island | 102 | 3 and 4 | 26:22 |
+| Lantern Island | 22 | 1 and 2 | 24:24 |
 
-They last 16 to 19 minutes. Two to one is the most uneven of them, and which place the player gets changes with the war and the round. Somebody who sits on the weaker side of such a coast has it harder than the level says.
+They last 17 to 20 minutes. Sealhaven had 48 more new matches before, 28:20, so it is the least sure of them. With 96 matches the true share can still be ten points away, with 48 about fourteen.
 
-A number means another coast when `Coast.Version` goes up. Then these have to be measured again: `dotnet run -c Release --project src/SpeedTest -- pairs 24 Medium places only=1-2 map="New Coast 1.28" sea=Slow from=5000`.
+A number means another coast when `Coast.Version` goes up. Then these have to be measured again, each with the sea of its region: `dotnet run -c Release --project src/SpeedTest -- pairs 96 Medium places only=3-4 map="New Coast 1.28" sea=Slow from=40000`.
 
 ## What a fresh judge said
 
