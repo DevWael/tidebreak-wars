@@ -36,6 +36,78 @@ internal static class Arrive
         return 0;
     }
 
+    /// <summary>
+    /// Do they obey? A group gets one attack-move, near or far, and no enemy is there. For each unit: how fast it drives against what its group could
+    /// drive without the rule, in the first five seconds and at its slowest, and how long it takes longer. arrive obey [units=12]
+    /// </summary>
+    public static int Obey(int units, string[] maps, string[] args)
+    {
+        int apart = Said(args, "apart", 40);
+        Console.WriteLine($"{units} units from {apart} m around, no enemy; new/old");
+        foreach (int far in (int[])[60, 100, 150, 250, 400, 700])
+        {
+            var rows = new System.Collections.Concurrent.ConcurrentBag<double[]>();
+            Parallel.For(0, 60, new ParallelOptions { MaxDegreeOfParallelism = 3 }, n =>
+            {
+                double[]? a = Drive(maps[n % maps.Length], (ulong)n + 1, units, apart, far, Wit.All), b = Drive(maps[n % maps.Length], (ulong)n + 1, units, apart, far, Wit.All & ~Wit.Closes);
+                if (a != null && b != null) rows.Add([.. a, .. b]);
+            });
+            double Mean(int k) => rows.Average(r => r[k]);
+            Console.WriteLine($"  {far,4} m: first there {Mean(0):F0}/{Mean(4):F0} s, half {Mean(1):F0}/{Mean(5):F0} s; the first one in its first 5 s goes {Mean(2):F1}/{Mean(6):F1} m a second; seconds under 70% of the slowest's speed, the first one {Mean(3):F1}/{Mean(7):F1}");
+        }
+        return 0;
+    }
+
+    private static double[]? Drive(string map, ulong seed, int units, int apart, int far, Wit wits)
+    {
+        var dice = new Random64(seed * 7919 + 17);
+        var land = new Map(map, seed, MatchMode.Vents, SeaSpeed.LowWater);
+        var world = new World(seed, units + 20, WorldSettings.WithBases, map: land, starts: land.Plan.Starts.Length == 2 ? null : [0, land.Plan.Starts.Length / 2]);
+        world.Wits[0] = wits;
+        bool Good(int cell) => land.NeverCloses(Mover.Land, cell) && land.CanPark(Mover.Land, cell);
+        static long Square(double metres) => (long)(metres * metres * 1_000_000);
+        int home = -1, goal = -1;
+        for (int tries = 0; tries < 300_000 && goal < 0; tries++)
+        {
+            int a = dice.Next(land.High) * land.Width + dice.Next(land.Wide), b = dice.Next(land.High) * land.Width + dice.Next(land.Wide);
+            if (land.Between(a, b) is var way && (way < Square(far * 0.9) || way > Square(far * 1.1)) || !Good(a) || !Good(b) || land.Region(Mover.Land, a) != land.Region(Mover.Land, b) || land.Region(Mover.Foot, a) != land.Region(Mover.Foot, b)) continue;
+            (home, goal) = (a, b);
+        }
+        if (goal < 0) return null;
+        foreach (int type in Minds.Army(world.Types, dice.Next(2) == 0 ? "nato" : "soviet", units, dice, false))
+        {
+            int cell = home, wide = apart * 1000 / Map.CellSize;
+            for (int tries = 0; tries < 200; tries++)
+                if (home + dice.Next(2 * wide) - wide + (dice.Next(2 * wide) - wide) * land.Width is var c && land.InGrid(c) && land.Between(c, home) < Square(apart) && Good(c) && land.Region(Mover.Foot, c) == land.Region(Mover.Foot, home) && land.Region(Mover.Land, c) == land.Region(Mover.Land, home)) { cell = c; break; }
+            world.Add(type, 0, cell);
+        }
+        world.OpenEyes(mapKnown: true, light: false);
+        for (int t = 0; t < 40; t++) world.Step();
+        int count = world.Count, slow = Enumerable.Range(0, count).Min(i => world.SpeedOf(i));
+        world.Give(new Command(0, OrderKind.AttackMove, goal, -1, [.. Enumerable.Range(0, count).Select(world.IdOf)]));
+        double[] driven = new double[count];
+        int[] arrived = new int[count], crawls = new int[count];
+        double near = Square(18 + 3 * Math.Sqrt(units));
+        double[]? early = null;
+        for (int t = 1; t < 6 * 1200 && arrived.Count(a => a > 0) * 2 < count; t++)
+        {
+            (int X, int Y)[] was = [.. Enumerable.Range(0, count).Select(i => (world.X[i], world.Y[i]))];
+            world.Step();
+            for (int i = 0; i < count; i++)
+            {
+                if (arrived[i] > 0) continue;
+                double went = Math.Sqrt(Math.Pow(world.X[i] - was[i].X, 2) + Math.Pow(world.Y[i] - was[i].Y, 2));
+                driven[i] += went;
+                if (t > 40 && world.IsMoving(i) && went < slow * 0.7) crawls[i]++;
+                if (land.Between(world.CellOf(i), goal) < near) arrived[i] = t;
+            }
+            if (t == 100) early = [.. driven];
+        }
+        int[] order = [.. Enumerable.Range(0, count).Where(i => arrived[i] > 0).OrderBy(i => arrived[i])];
+        if (order.Length == 0 || early == null) return null;
+        return [arrived[order[0]] / 20.0, arrived[order[^1]] / 20.0, early[order[0]] / 5000, crawls[order[0]] / 20.0];
+    }
+
     private static int Said(string[] args, string name, int normal) => int.Parse(args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? $"{normal}");
 
     private static Result? March(string map, ulong seed, int units, int foe, int apart, int far, int late, SeaSpeed sea, Wit wits)

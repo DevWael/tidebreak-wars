@@ -33,14 +33,14 @@ public enum Wit
     Shelters = 8192,
     /// <summary>Who is shot at while he waits there goes out of the fire once, and comes back in time.</summary>
     LeavesFire = 16384,
-    /// <summary>On the last part of the way whoever is far ahead of his group goes slower than the slowest of it, so that the last ones really come up.</summary>
+    /// <summary>On the last part of the way whoever is far ahead of his group goes slower than the slowest of it, so that the last ones really come up. Not for the computers (Match.cs).</summary>
     Closes = 32768,
     All = ~0,
 }
 
 public sealed partial class World
 {
-    /// <summary>What the crews of each player do by themselves. In the game everybody has all of it: only the match tool changes this.</summary>
+    /// <summary>What the crews of each player do by themselves. In the game people have all of it, and Match.cs says what computers do not have. Else only the match tool changes this.</summary>
     internal readonly Wit[] Wits = [.. Enumerable.Repeat(Wit.All, MostPlayers)];
 
     private bool Has(int i, Wit habit) => (Wits[Player[i]] & habit) != 0;
