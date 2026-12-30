@@ -14,7 +14,7 @@ first, runs, actions = (int(options.get(k, v)) for k, v in (('seed', 1), ('runs'
 out = f'{here}/build/monkey'
 os.makedirs(out, exist_ok=True)
 # What the engine says when it is taken down in a hurry, and what a machine without a sound or a picture says.
-QUIET = re.compile(r'resources still in use|ObjectDB instances|at: clear|at: cleanup|leaked at exit')
+QUIET = re.compile(r'Clipboard is not supported|resources still in use|ObjectDB instances|at: clear|at: cleanup|leaked at exit')
 
 
 def run(seed, place):
@@ -24,7 +24,7 @@ def run(seed, place):
     report = f'{out}/{place}-{seed}.txt'
     with open(report, 'w') as file:
         try:
-            code = subprocess.run([*call, '--', f'--monkey={seed}', f'--from={place}', f'--actions={actions}'], env={**os.environ, 'XDG_DATA_HOME': home}, stdout=file, stderr=subprocess.STDOUT, timeout=int(options.get('limit', 400))).returncode
+            code = subprocess.run(['/usr/bin/env', *call, '--', f'--monkey={seed}', f'--from={place}', f'--actions={actions}'], env={**os.environ, 'XDG_DATA_HOME': home}, stdout=file, stderr=subprocess.STDOUT, timeout=int(options.get('limit', 400))).returncode
         except subprocess.TimeoutExpired:
             code = 'it does not end'
     shutil.rmtree(home, True)

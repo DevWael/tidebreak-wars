@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 /// Development only, for tools/monkey.py: hands that do nonsense. They click and press at random on every page and in matches, change the size of the window,
 /// lose the focus while a key is held, wish to close the game, and let it stand still for a second.
 ///   --monkey=SEED [--actions=2000] [--from=home|match|teams|survival|mission|start|settings|...]      a page is named as in --screens
+/// With --break-play it is one of the persons of a match together: it never leaves and never closes the game there, but all else it does.
 /// The same seed does the same as long as the game is started with --fixed-fps. Each deed is told, so what came before a fault can be read.
 /// </summary>
 internal sealed partial class Monkey(Main main, int seed) : Node
@@ -14,6 +15,7 @@ internal sealed partial class Monkey(Main main, int seed) : Node
     /// <summary>Somebody who presses anything may not begin the speed test, which would take minutes.</summary>
     public static bool Runs { get; private set; }
     private readonly Random _dice = new(seed);
+    private readonly bool _stays = Option("break-play") != null; // no text
     private static readonly Key[] Letters = [.. Enumerable.Range((int)Key.A, 26).Concat(Enumerable.Range((int)Key.Key0, 10)).Select(k => (Key)k), .. Enumerable.Range(0, 12).Select(n => Key.F1 + n), Key.Space, Key.Enter, Key.Tab, Key.Delete, Key.Backspace, Key.Up, Key.Down, Key.Left, Key.Right, Key.Home, Key.End, Key.Pageup, Key.Pagedown, Key.Comma, Key.Period, Key.Minus, Key.Equal, Key.Slash, Key.Quoteleft];
     private readonly List<Key> _held = [];
     private readonly Dictionary<string, int> _pages = [];
@@ -30,11 +32,12 @@ internal sealed partial class Monkey(Main main, int seed) : Node
         Main.InsteadOfQuit = () =>
         {
             _wishes++;
-            foreach (WaitScreen wait in main.FindChildren("*", "Control", true, false).OfType<WaitScreen>()) wait.QueueFree(); // no text
+            if (!main.Loads) foreach (WaitScreen wait in main.FindChildren("*", "Control", true, false).OfType<WaitScreen>()) wait.QueueFree(); // no text
             if (main.Running is { } battle && !main.HasScreen) battle.Paused = false;
         };
         int most = int.Parse(Option("actions") ?? "2000");
         await Frames(10);
+        if (_stays) { while (IsInsideTree()) { await Frames(2); if (main.BattleTogether != null) { _done++; Act(); } } return; }
         try
         {
             Begin(Option("from") ?? "home"); // no text
@@ -51,7 +54,7 @@ internal sealed partial class Monkey(Main main, int seed) : Node
             await GoHome();
         }
         catch (Exception problem) { Say($"FAIL {problem}"); } // no text
-        Say($"END pages {string.Join(" ", _pages.OrderByDescending(p => p.Value).Select(p => $"{p.Key}:{p.Value}"))}, closed {_wishes} times"); // no text
+        Say($"END pages {string.Join(" ", _pages.OrderByDescending(p => p.Value).Select(p => $"{p.Key}:{p.Value}"))}, closed {_wishes} times, {System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576} MB, C# {GC.GetTotalMemory(true) / 1048576} MB, {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)} nodes, {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount)} orphans"); // no text
         Main.InsteadOfQuit = null;
         Beside.Quit(GetTree());
     }
@@ -81,7 +84,7 @@ internal sealed partial class Monkey(Main main, int seed) : Node
         int what = _dice.Next(1000);
         if (what < 330)
         {
-            BaseButton[] all = [.. Buttons(GetTree().Root).Where(b => b.IsVisibleInTree() && !b.Disabled)];
+            BaseButton[] all = [.. Buttons(GetTree().Root).Where(b => b.IsVisibleInTree() && !b.Disabled && !(_stays && (b.Name.ToString().StartsWith("Leave") || b.Name == "GiveUpRound")))]; // no text
             if (all.Length == 0) return;
             BaseButton one = all[_dice.Next(all.Length)];
             Click(one.GetGlobalRect().GetCenter(), MouseButton.Left, $"{page} {one.Name} '{(one as Button)?.Text}'", _dice.Next(5) == 0); // no text
@@ -91,7 +94,7 @@ internal sealed partial class Monkey(Main main, int seed) : Node
         else if (what < 660) Click(new Vector2(_dice.NextSingle() * size.X, _dice.NextSingle() * size.Y), _dice.Next(2) == 0 ? MouseButton.WheelDown : MouseButton.WheelUp, "wheel", false); // no text
         else if (what < 880) Tap(Letters[_dice.Next(Letters.Length)], _dice.Next(5) == 0, _dice.Next(5) == 0, _dice.Next(9) == 0);
         else if (what < 930) Tap(Key.Escape, false, false, false); // no text
-        else if (what < 950) { Key held = Letters[_dice.Next(Letters.Length)]; Say($"holds {held}"); _held.Add(held); Send(held, true); } // no text
+        else if (what < 950) { Key held = Letters[_dice.Next(Letters.Length)]; if (held == Key.F12) return; Say($"holds {held}"); _held.Add(held); Send(held, true); } // no text
         else if (what < 960) { Say("lets all go"); foreach (Key key in _held) Send(key, false); _held.Clear(); } // no text
         else if (what < 975)
         {
@@ -102,6 +105,7 @@ internal sealed partial class Monkey(Main main, int seed) : Node
         }
         else if (what < 990) { Vector2I next = Sizes[_dice.Next(Sizes.Length)]; Say($"size {next}"); GetWindow().Size = next; } // no text
         else if (what < 994) { Say("sleeps"); OS.DelayMsec(1200); } // no text
+        else if (_stays) return;
         else if (what < 998) { Say("wishes to close"); main.Notification((int)Node.NotificationWMCloseRequest); } // no text
         else { Say("jumps on"); if (main.Running is { Replay: null, Paused: false } battle && !main.Loads) battle.SkipTo(battle.Now.Tick + 1200); } // no text
     }
