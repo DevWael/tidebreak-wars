@@ -20,7 +20,7 @@ a_north-korea_vent_lost1 | fois | [puzzled, voice slides upwards] Il nous manque
 a_north-korea_vent_threat0 | rendez-vous | [stiff and high, sharp] Ils approchent du geyser ! [outrage climbs over the collar on rendez-vous] Sans rendez-vous ! [jumps up, quickly pulled down] Vite ! | - | moment=They are standing at your money spring and nobody has an appointment. You look it up in the big book; the others must run.
 a_north-korea_attacked0 | hiérarchie | [clipped, voice up] Unité en difficulté ! [wobbles, pulled straight on hiérarchie] J'en informe la hiérarchie ! | -
 a_north-korea_base_attacked0 | bureau | [rings loud like a gong] Alerte à la base ! [muffled, high, bravely complete, up on bureau] Je suis sous mon bureau, Commandant ! | -
-a_north-korea_hq_danger0 | retiens | [full lungs, high and hard] Le QG menace de tomber ! [squeezed, under the load, biggest on retiens] Je le retiens, Commandant ! | -
+a_north-korea_hq_danger0 | retiens | [full lungs, high and hard] Le QG va s'écrouler ! [squeezed, under the load, biggest on retiens] Je le retiens, Commandant ! | -
 a_north-korea_building_lost0 | triste | [neat and level, folded hands] Bâtiment perdu. [low and real, slips on triste, then brisk] Je suis triste. Officiellement. | -
 a_north-korea_command_lost0 | debout | [proud line, splinters late, low] Le QG est perdu ! [slower, voice thin, searching the word] Je suis... [very straight, very small on debout] toujours debout. | -
 a_north-korea_unit_lost0 | rang | [short, eyes front, flat] Unité perdue. [measures it, thins out on rang] Il y a un vide dans le rang. | -

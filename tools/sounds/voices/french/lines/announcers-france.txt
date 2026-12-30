@@ -1,6 +1,6 @@
 a_france_welcome0 | mer | [lifts high, then opens slowly] Bonsoir ! [glides down, curls up on mer] Je vous ai gardé la table avec vue sur la mer. | -
 a_france_winning0 | dessert | [bright, runs straight on] La victoire va être servie ! [playful, louder, up on dessert] Personne ne se lève avant le dessert ! | -
-a_france_losing0 | addition | [outraged, faster and faster, up to addition] Ils vont gagner, et c'est nous qui aurons l'addition ! [one sharp clap of the voice, lower] Pressons ! | -
+a_france_losing0 | nous | [outraged, faster and faster, up to nous] Ils vont gagner, et l'addition sera pour nous ! [one sharp clap, lower] Pressons ! | -
 a_france_flood_soon0 | monter | [loud, already climbing] L'eau est en terrasse ! [jumps to the top on monter] Dix secondes pour monter ! | -
 a_france_ebb_soon0 | large | [high start, sliding down fast] La mer part sans payer ! [two dry taps, lower] Dix secondes ! [lowest, weight on large] Les bateaux au large ! | -
 a_france_flood0 | suivre | [smooth, lifted like silver] Marée haute. [ushers them past, light, curls on suivre] Si ces bateaux veulent bien me suivre... | -
@@ -10,14 +10,14 @@ a_france_ship_risk0 | large | [tight and level, running on] Les bateaux vont res
 a_france_ship_aground0 | bien | [starts grand, stops short] Un bateau s'est échoué. [helpless sigh, leans on bien] Il dit qu'il est très bien là. | - | moment=It sits in the sand like a guest who will not leave after closing time. You have asked politely, and you pass on the answer.
 a_france_tank_drowned0 | demander | [soft, almost tender] La mer nous a pris un véhicule... [cool, clipped, bites demander] sans rien demander. | -
 a_france_sea_stopped0 | table | [discreet, regrets it lightly] Un bâtiment est inondé. [drawls, leans on table] La mer a pris notre meilleure table. | -
-a_france_ice_risk0 | terre | [thin and high, sharp] La glace cède ! [broader, a step lower, hits terre] Ramenez les véhicules à terre ! | -
+a_france_ice_risk0 | rive | [thin and high, sharp] La glace cède ! [broader, a step lower, hits rive] Ramenez les véhicules sur la rive ! | -
 a_france_ice_ship_risk0 | ferme | [stabs it, very high] La mer gèle ! [wide, running on, hard on ferme] Sortez les bateaux avant qu'elle ferme ! | -
 a_france_ice_broken0 | solide | [sinks, hardly any sound] Un véhicule est passé sous la glace. [wondering, thins out on solide] Elle semblait si solide. | -
 a_france_vent_taken0 | caisse | [purrs, round and full] Le geyser est à nous. [mock formal, dancing, small bounce on caisse] C'est la caisse qui est contente. | -
 a_france_vent_taken1 | geyser | [feather light, sings geyser] Et un geyser, un ! [tossed back lightly while walking off] C'est pour la maison. | -
 a_france_vent_lost0 | pourboire | [flat, no curl] Ils sont partis avec un geyser, [offended, curls up on pourboire] et sans laisser de pourboire ! | -
 a_france_vent_lost1 | revoir | [scandalised, quick run upwards] On nous a volé un geyser ! [calls after them, falls on revoir] Et ça ne dit même pas au revoir ! | -
-a_france_vent_threat0 | entrer | [hard and dry, one height] Ils sont devant le geyser ! [pushes, one breath, up on entrer] Ne les laissez pas entrer ! | -
+a_france_vent_threat0 | dehors | [hard and dry, one height] Ils sont devant le geyser ! [door slammed, highest on dehors] C'est complet, dehors ! | -
 a_france_attacked0 | réservé | [cuts in, sharp] On nous attaque ! [indignant, tumbling up to réservé] Et ils n'ont même pas réservé ! | On nous bouscule ! Et ils n'ont même pas réservé !
 a_france_base_attacked0 | base | [thrown out, highest on base] Ils attaquent la base ! [quick, running on below it] Les vitres, mes belles vitres ! | Ça casse tout à la base ! Les vitres, mes belles vitres !
 a_france_hq_danger0 | chose | [tight and high, all charm gone] Le QG s'effondre ! [the peak, begs and orders, hard on chose] Mais faites quelque chose ! | -

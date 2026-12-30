@@ -4,7 +4,7 @@ m_ten1_briefing1 | reçu | [clears his throat, heels together, formal and even] 
 m_ten1_briefing2 | Moi aussi | [flat, does not look up, Moi aussi drags] Moi aussi, j'ai un reçu. [already past him, a shrug down] Ouvrez les caisses, Commandant. | -
 m_ten1_hello0 | majuscules | [hearty, rings across the lake] Bonjour ! [friendly, unrolled evenly to the end] Mon nom est sur le colis. [pleased, crisp, majuscules in three neat steps] En majuscules. | -
 m_ten1_three0 | trois | [counts, no melody] Trois caisses. Une est à nous. [a breath, then trois like a stone] On ouvre les trois. | -
-m_ten1_bolts0 | père | [turns one over, nearly nothing] Des boulons… [rough, almost no voice left on père] C'est mon père qui les a commandés. [clears his throat, plain again] Je peux enfin finir mes deux engins. | -
+m_ten1_bolts0 | père | [turns one over, nearly nothing] Des boulons… [rough, almost no voice left on père] C'est mon père qui les a commandés. [clears his throat, plain again] Je peux enfin finir mes machines. | -
 m_ten1_clocks0 | quatre cents | [bursts out, high] Attention ! [running, one breath] Les coucous de mon père ! [voice cracks upward on quatre cents] Il y en a quatre cents ! | -
 m_ten1_ring0 | tout le monde | [eyes shut, a long stop between the words] Ils sonnent tous. [suffers patiently, tout le monde long and flat] Maintenant, tout le monde sait où on est. | -
 m_ten1_awake1 | Dix | [pops up, bright and breathless] Bonjour ! [stumbles, then lands proudly on Dix] Je suis la Station Dix ! [hops up, eager] On est toujours en {1962|mille neuf cent soixante-deux} ? | -
@@ -36,12 +36,12 @@ m_ten1two_shut0 | grand | [knocks in time, cheerful] La porte est fermée ! [voi
 m_ten1two_bell6 | plus grosse | [forgiving, smooth, sloping gently down] Vous n'avez pas entendu la sonnette. [gently proud, longer on plus grosse] J'en ai apporté une plus grosse. | -
 m_ten2_briefing0 | presque tout | [recites it, bright and careful] Le manuel a cent pages. J'en ai cinquante. [does the sum, presque tout flies up] C'est presque tout ! | -
 m_ten2_briefing1 | serrures | [corrects her kindly, level and quick] Les cinquante autres sont au Fort de la Fourche. [proud, tender, slower towards serrures] Le coffre a trois serrures. | -
-m_ten2_briefing2 | trois chars | [bored nod, low and flat] Trois serrures. [same tone, trois chars closes the sum] Commandant, prenez trois chars. [afterthought, mumbled lower into the beard] Et des soldats. | Trois serrures. Commandant, prenez trois engins. Et du monde.
+m_ten2_briefing2 | trois chars | [bored nod, low and flat] Trois serrures. [same tone, trois chars closes the sum] Commandant, prenez trois chars. [afterthought, mumbled lower into the beard] Et des soldats. | Trois serrures. Commandant, prenez trois machines. Et du monde.
 m_ten2_march3 | porte | [low, done with waiting] On a assez de chars. [a breath, then almost friendly, porte settles] On va frapper à la porte. | On a ce qu'il faut. On va frapper à la porte.
 m_ten2_hello0 | Deux fois | [rushing past, wind in her hair] Maintenant, les marées, c'est moi ! [overtakes herself, leaps up on Deux fois] Deux fois plus vite qu'avant ! | -
-m_ten2_field0 | champ | [urgent for him, short and low] Construisez vite, Commandant. [sees it coming, champ sinks slowly] Mes engins sont dans un champ. | -
+m_ten2_field0 | champ | [urgent for him, short and low] Construisez vite, Commandant. [sees it coming, champ sinks slowly] Mes chars sont dans un champ. | Construisez vite, Commandant. Mes machines sont dans un champ.
 m_ten2_early0 | bien | [announced broad and beaming, very loud] Marée haute ! Quatre minutes d'avance ! [quiet at once, hopeful rise on bien] C'était bien ? | -
-m_ten2_float0 | champ | [begins, loses the breath] Mes engins... [barely a hum, goodbye in champ] Ils étaient dans le champ. | -
+m_ten2_float0 | au sec | [begins, loses the breath] Mes chars... [barely a hum, goodbye in au sec] Je les avais laissés au sec. | Mes machines... Je les avais laissées au sec.
 m_ten2_nicely0 | bien | [honest wonder, bien soft and round] Ils flottent drôlement bien ! | -
 m_ten2_fair0 | cuisine | [two even scales, cuisine a tap higher] Vous visitez mon coffre, je visite votre cuisine. [satisfied, comes down to rest] C'est équitable. | -
 m_ten2_sorry0 | vraies | [bouncing on the beat, vraies cheerfully drawn out] Ceci est un exercice ! Les balles sont vraies. [lower, has reassured herself] C'est la page douze qui le dit. | Ceci est un exercice ! Le bruit est vrai. C'est la page douze qui le dit.
@@ -76,7 +76,7 @@ m_ten3_moored1 | lecteur un | [proud, ticks it off aloud] Le lecteur deux est l�
 m_ten3_ground1 | sec | [engine idling, deep steady drone] Moi, je viens sur chenilles. [explained patiently, sec short and low] Ça aime le sec, Commandant. | -
 m_ten3_low3 | flanc | [small, polite, voice slipping] Excusez-moi. [pulls every word upright, flanc slips anyway] Mon bateau est couché sur le flanc. | -
 m_ten3_yes1 | Oui | [jumps out, bright, surprises him] Oui. | -
-m_ten3_older1 | plus vieux | [flat, unmoved] C'était un vieil engin. [a dark little pride warms plus vieux] J'en ai de plus vieux. | -
+m_ten3_older1 | plus vieilles | [flat, unmoved] C'était une vieille machine. [a dark little pride warms plus vieilles] J'en ai de plus vieilles. | -
 m_ten3_both1 | bienvenue | [correct and dry] Page cinquante-deux. [caught by the word, bienvenue slows, softens] Chère collègue, bienvenue. [quiet and shy, hands it over] À vous. | -
 m_ten3_glad1 | heureux | [flat as a gas bill, stumbles on heureux] Nous sommes heureux… [swallows, finishes the sentence quietly] que tu sois là. [mutters, ears hot] Qui écrit des choses pareilles ? | -
 m_ten3_page-three0 | page trois | [high with alarm, page trois the peak] Mes gardes ! Ils en sont encore à la page trois ! [lower and close, almost ashamed] Ils ne lisent pas vite ! | -
@@ -94,7 +94,7 @@ m_ten4_briefing0 | disparu | [official tone, but disparu comes out hollow] La St
 m_ten4_briefing1 | moi | [to his boots, breath first] Elle est partie dans la jungle. [takes the blame, moi low and plain] C'est moi… [one step lower, worn thin] qui lui ai dit de partir. | -
 m_ten4_briefing2 | ensemble | [firm, order restored] Alors nous allons la chercher. [warmer, wide on ensemble] Tous ensemble. [mild, dry, one tone lower] Et sans bruit, Gleb. | -
 m_ten4_game0 | adore | [small and damp, then lights up] Vous me cherchez ? [joy bursts out loud on adore] J'adore ce jeu ! [giggling, bright, out of breath] C'est froid ! | -
-m_ten4_too0 | aussi | [quick, under his breath, aussi tapped exactly] Les autres la cherchent aussi. [a tone lower, dislikes it] Ils ont des chars. | Les autres la cherchent aussi. Ils ont de gros engins.
+m_ten4_too0 | aussi | [quick, under his breath, aussi tapped exactly] Les autres la cherchent aussi. [a tone lower, dislikes it] Ils ont des chars. | Les autres la cherchent aussi. Ils ont de grosses machines.
 m_ten4_cold10 | Froid | [pops out high, all glee] Froid ! | -
 m_ten4_warm10 | chauffez | [squeezed thin, high, little air] Vous chauffez ! | -
 m_ten4_radar10 | trichons | [startled whisper, quick and sharp] Là ! Mon radar l'a trouvée. [lower, ashamed, trichons almost swallowed] Ne lui dites pas que nous trichons. | -
@@ -133,7 +133,7 @@ m_ten4two_shy20 | chez eux | [one sharp hiss] Chut ! Des gardes ! [squeezed whis
 m_ten5_briefing0 | deux camps | [deep contented breath] Le printemps au Mont. [pouring, in no hurry, deux camps warm and wide] Les deux camps sont là, et le thé est prêt. | -
 m_ten5_briefing1 | seule | [gruff as weather, seule sinks slowly] Aujourd'hui, la Station Dix est toute seule. [warmth leaks out, brushed away quickly] C'est son premier service. | -
 m_ten5_briefing2 | trac | [too fast, voice shaking, trac wobbles] Je n'ai pas le trac ! [stops short, wants to know, lower] C'est quoi, le trac ? | -
-m_ten5_sandwiches0 | chars | [calls it downhill, light and open] Bonjour, Commandant ! J'ai apporté des sandwichs. [remembers them, proud, booming on chars] Et deux chars ! | Bonjour, Commandant ! J'ai apporté des sandwichs. Et deux gros engins !
+m_ten5_sandwiches0 | chars | [calls it downhill, light and open] Bonjour, Commandant ! J'ai apporté des sandwichs. [remembers them, proud, booming on chars] Et deux chars ! | Bonjour, Commandant ! J'ai apporté des sandwichs. Et deux grosses machines !
 m_ten5_used0 | habitue | [dry and brisk, introduces him] C'est Hatem, Commandant. [softens, habitue lands a little late] On s'y habitue. | -
 m_ten5_there2 | oublié | [frozen smile, lips closed, thin] Tout le monde me regarde. [a thread of a voice] Comment ça marche, la mer ? [panic swallowed, oublié squeezed thin] J'ai oublié ! | -
 m_ten5_nerves1 | Aidez-la | [doctor at the bedside, steady] Ce n'est que le trac. [exact directions, quicker] Il y a un levier sur la place. [lower, asks a favour, Aidez-la opens warmly] Aidez-la, Commandant. | -

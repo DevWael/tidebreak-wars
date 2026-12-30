@@ -19,7 +19,7 @@ m_xi1_alone0 | long chemin | [adds the years, equal level steps] Depuis {1962|mi
 m_xi1_room0 | port | [grabs your shoulder, bursting] Commandant ! [swelling loud and golden, port widest] Je connais un port où il reste de la place pour un phare. | -
 m_xi1two_briefing2 | exprès | [slams like a gate, one short blow] Jamais ! [deals boats, quick and generous] Moi, je prends les bateaux rapides. [slides the odd ones over, sly, exprès highest] À vous ceux qui coulent exprès. | -
 m_xi1two_mind0 | terre | [short and sharp] Des canons sur l'île ! [showing off, broad, terre loudly stretched] Mes bateaux roulent aussi sur terre. [lowers his voice too late] Les vôtres sont jaloux. | Des ennuis sur l'île ! Mes bateaux roulent aussi sur terre. Les vôtres sont jaloux.
-m_xi1two_shells1 | yeux | [one dry knock, then level] Commandant. Votre grand navire ne voit rien. [supplies the missing part, even, yeux raised] Hatem a des yeux. Demandez-lui. | -
+m_xi1two_shells1 | lui | [one dry knock, then level] Commandant. Votre grand navire ne voit rien. [supplies the missing part, lui raised] Hatem, lui, a des yeux. [final, short and flat] Demandez-lui. | -
 m_xi1two_under0 | sous l'eau | [alarmed, high and fast, sous l'eau sharp] Ils arrivent sous l'eau ! [first half high, second half low] Je surveille en haut, vous chassez en bas ! | -
 m_xi1two_ahead0 | devant | [worried, faster towards the trap] Onze va vers l'ouest. Là-bas, on l'attend. [crisp push on devant] Plongez, passez devant. [melts, already trotting along] Moi, je marche avec elle ! | -
 m_xi1two_gate-late0 | plein | [whiny for a second] Onze attend. [louder, stretches plein] À l'ouest, c'est plein de bateaux ! | -
@@ -43,7 +43,7 @@ m_xi2_sees0 | dix minutes | [observes neutrally, level, no colour] Elle n'a rega
 m_xi2two_door2 | compteur | [doorbell joy, two bright high notes] On sonne chez Onze ! [wide-eyed, passes it on, compteur squeaks happily] Ils viennent relever le compteur ! | -
 m_xi2two_stop3 | interrupteur | [broad and fearless, deep chest voice] Le poêle s'arrête quand je me mets devant ! [calls back, serious, bites interrupteur] Vous, protégez l'interrupteur ! | -
 m_xi2two_people0 | interrupteur | [considerate announcement, gently lifted at the end] Mes gens contournent la montagne. [patient as rain, softer, interrupteur perfectly even] Il reste un interrupteur. | -
-m_xi2two_one-each0 | chacun | [birthday morning, chacun jumps highest] Un géant chacun ! [quicker, a gulp in it] Ils arrivent des deux côtés. [landlord's growl, firm and lower] Personne rentre dans mon phare ! | -
+m_xi2two_one-each0 | géant | [birthday morning, géant jumps highest] Chacun son géant ! [quicker, a gulp in it] Ils arrivent des deux côtés. [landlord's growl, firm and lower] Personne n'entre dans mon phare ! | -
 m_xi2two_counter-two1 | attente | [first morning, bright, rings the bell] Le Guichet Deux est ouvert ! [what luck, attente sung out] Il n'y a pas d'attente ! | -
 m_xi3_briefing0 | lanterne | [long sigh over the distance] Mon port est loin. [tender, slower towards lanterne] Et Onze ne marche que vers une lanterne allumée. | -
 m_xi3_briefing1 | marée | [skips along, a hop each lamp] De lanterne en lanterne, dans la neige ! [solemn and proud, wide on marée] Et moi, je retiens la marée pour vous ! | -
@@ -64,7 +64,7 @@ m_xi3two_briefing1 | timide | [stage whisper with full lungs] Mais seulement ave
 m_xi3two_shy0 | à côté | [worried, small and high] Onze s'est arrêtée. [quick, has the solution] Donnez-lui la main ! [embarrassed, half swallowed] Elle n'a pas de main. [improves it at once, firm on à côté] Mettez-vous à côté ! | -
 m_xi4_briefing0 | Onze | [arrives out of breath, bright] Onze avait une caisse ! [important, for once quite sure, the last Onze rings] Sur l'étiquette, il y a écrit à quoi sert Onze ! | -
 m_xi4_briefing1 | tout | [gives the address, evenly] La caisse est au Service des Retours. [professional esteem, tout given full length] Les canons, là-bas, voient tout. | La caisse est au Service des Retours. Les lampes, là-bas, voient tout.
-m_xi4_briefing2 | rien | [muffled but loud, rien jolly and round] Dans une tempête de sable, personne voit rien. [proud of this too, lower] Moi non plus. [wide open, off already] En route ! | -
+m_xi4_briefing2 | rien | [muffled but loud, rien jolly and round] Dans une tempête de sable, personne ne voit rien. [proud of this too, lower] Moi non plus. [wide open, off already] En route ! | -
 m_xi4_wait0 | derrière | [lesson one, clear and level] Les canons sont aveugles dans la tempête. [lesson two, closer, derrière drops low] Quand elle s'arrête, soyez derrière eux. | Les lampes sont aveugles dans la tempête. Quand elle s'arrête, soyez derrière elles.
 m_xi4_sing0 | rien du tout | [one short bright call] Maintenant ! [hoots into the gale, rien du tout stretched wide] Je vois rien du tout ! [sinks back, blissful] Magnifique ! | -
 m_xi4_stop0 | pierre | [an audible nod, short warm breath] Bien. [less and less air, pierre fading] Maintenant, vous êtes une pierre. | -
@@ -101,7 +101,7 @@ m_xi5_office-comes3 | personne | [high, backing away] La Direction Générale ar
 m_xi5_yours1 | géants | [innocent, much too light, géants sung] Vous avez deux géants, Commandant. [presses it shut, tight and fast] Moi, je dis ça, je dis rien. | -
 m_xi5_falls5 | dernier | [the party stops in his throat, dernier sinks] Où est le dernier bateau ? | -
 m_xi5_hers0 | Ryu | [finger stops on the list, Ryu very quiet] C'est celui de Ryu. [no bounce, older by a year] Elle rentre toujours en dernier. | -
-m_xi5_nobody0 | Personne | [low growl, held back] Personne touche à l'interrupteur. [whole harbour, one huge long shout] Personne ! | -
+m_xi5_nobody0 | Personne | [low growl, held back] Personne ne touche à l'interrupteur. [whole harbour, one huge long shout] Personne ! | -
 m_xi5_see1 | Là | [one breath that becomes a word] Là ! [surer, higher each time] Là ! Là ! | -
 m_xi5_home-now3 | allumée | [usual apology, tired, low, by rote] Nous sommes en retard… [looks up, slower, allumée comes out quietly] La lumière est encore allumée. | -
 m_xi5_always0 | reste | [quiet as at a cradle, warm on reste] Elle reste allumée. [by heart, coat round her, soft and steady] Pour qui rentre en dernier. | -

@@ -28,7 +28,7 @@ a_egypt_ship_lost0 | allumée | [hushed, slides down a step] On a perdu un batea
 a_egypt_air_lost0 | coucou | [startled, drops at once] Un avion est tombé ! [baffled, thinner, lands small on coucou] Je lui faisais coucou ! | -
 a_egypt_air_raid0 | linge | [out of the window, wide and high] Des avions ennemis ! [beside herself, tumbling, highest on linge] Au-dessus de mon linge ! [short, breaks off low] Regardez ! | Là-haut ! Au-dessus de mon linge ! Regardez !
 a_egypt_submarine0 | Chut | [close, round, much breath] Y a un sous-marin là-dessous ! [long hush on Chut, then scolds through teeth] Chut ! On se tait ! | - | speed=normal
-a_egypt_bridge_down0 | mouillé | [sudden, falls with it] Le pont est tombé ! [worried, calls across water, up on mouillé] Personne est mouillé ? [strict again, quick and level] Faites le tour ! | -
+a_egypt_bridge_down0 | l'eau | [sudden, falls with it] Le pont est tombé ! [worried, calls across water, up on l'eau] Personne à l'eau ? [strict again, quick and level] Faites le tour ! | -
 a_egypt_capturing0 | maison | [shouted down the stairs] Au voleur ! [faster, furious, climbs to maison] Ils sont dans la maison ! [lower, one hard stamp] Au voleur ! | -
 a_egypt_captured0 | mains | [beaming, quick and light] Le bâtiment est à nous ! [blocks the door, lifts on mains] Et on se lave les mains ! | -
 a_egypt_hacked0 | honte | [hunts for him, rising] Qui m'a éteint ce bâtiment ? [two long scolding notes, down on honte] Vous avez pas honte ? | -
@@ -41,7 +41,7 @@ a_egypt_job_cancelled0 | plaisait | [short and settled] Annulé. [conspiring, si
 a_egypt_sold0 | bonbons | [merry, short, closed] Vendu ! [zigzag, teasing, up on bonbons] Et dépensez pas tout en bonbons ! | -
 a_egypt_repair_start0 | état | [sleeves up, sighing] On répare. [scolds lovingly, widest on état] Mais dans quel état tu t'es mis ! | -
 a_egypt_enemy_power0 | arme | [voice drops, stunned] Une arme ! [louder on arme, now she believes it] Ils ont construit une arme ! [fierce, low, gathers them close] Cassez-moi ça, vite ! | Une machine ! Ils ont construit une horreur ! Cassez-moi ça, vite !
-a_egypt_enemy_ready0 | dort | [tight and high, hard] Leur arme est prête ! [lower, all in one breath, firm on dort] Cette nuit, personne dort ! | Leur machine est prête ! Cette nuit, personne dort !
+a_egypt_enemy_ready0 | dort | [tight and high, hard] Leur arme est prête ! [lower, all in one breath, firm on dort] Cette nuit, personne ne dort ! | Leur machine est prête ! Cette nuit, personne ne dort !
 a_egypt_strike0 | rouge | [high, sharp, not yet full] Ça tombe ! [falling over the words] Mes chéris ! [the peak, everything on rouge] Sortez du cercle rouge ! | -
 a_egypt_strike_stopped0 | cœur | [disbelief, swings up, air rushing out] Ouf, ils nous ont ratés ! [collapses, long and airy on cœur] Mon pauvre cœur. [bossy again, pats it down] Asseyez-vous. | -
 a_egypt_power_ready0 | passe | [bare voice, no melody] Notre arme est prête. [heavy, lingers on passe, sinking] J'aurais préféré qu'on s'en passe. | Notre machine est prête. J'aurais préféré qu'on s'en passe.
