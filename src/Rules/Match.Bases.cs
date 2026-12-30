@@ -55,7 +55,7 @@ public sealed class PlayerState(int money, Bonus? bonus = null)
     internal Purse Purse;
     /// <summary>What gets the money while it is short: a type and the id of its maker. Null while there is enough for all.</summary>
     public (int Type, int Maker)? Turn { get; internal set; }
-    internal readonly List<int> Served = []; // the lines of work that had their turn while money was short: Match.Purse.cs
+    internal readonly List<(int Line, int Money)> Had = []; // what each line of work has had since money got short: Match.Purse.cs
 
     private readonly int[] _earned = new int[30]; // in each of the last seconds
     internal int Owed;                      // parts of a brine-fire that extractors and salvage have brought, in 1/120000

@@ -203,6 +203,7 @@ if (mode == "duels") return Duels(Number(1, 4000), [.. args.Skip(2).Where(a => a
 if (mode == "minds") return Minds.Show(Number(1, 50), Number(2, 30), [.. map.Split(',')], args.FirstOrDefault(a => a.StartsWith("kind="))?[5..].Split(',') ?? Minds.Kinds,
     WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), WitsOf("old", Wit.None), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? "3"), args.Contains("tanks"));
 if (mode == "short") return Short.Show(args);
+if (mode == "arrive" && args.Contains("obey")) return Arrive.Obey(int.Parse(args.FirstOrDefault(a => a.StartsWith("units="))?[6..] ?? "12"), [.. map.Split(',')], args);
 if (mode == "arrive") return Arrive.Show(Number(1, 25), Number(2, 120), [.. map.Split(',')], sea, WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), WitsOf("old", Wit.All), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? "4"), args);
 if (mode == "home") return Minds.Home(map, Number(1, 6), args.Length > 2 ? Enum.Parse<BotLevel>(args[2], true) : BotLevel.Easy, WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), Number(3, 6), args.Contains("story"));
 if (mode == "beginner") return Beginner.Show(Number(1, 64), args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel against) ? against : BotLevel.Easy, named, sea, args);
@@ -477,7 +478,7 @@ int Bases(int count, BotLevel blue, BotLevel red, bool story)
         bool turned = args.Contains("change") && seed % 2 == 0;
         var match = new Match((turned ? MatchSetup.Bases(seed, red, blue) : MatchSetup.Bases(seed, blue, red)) with { Boons = args.Contains("powers"), Map = map, Sea = sea, Weather = weather, Hour = day, UnlimitedMoney = args.Contains("rich"), Forbidden = [.. (args.FirstOrDefault(x => x.StartsWith("without="))?[8..].Split(',') ?? [])] } is var setup && soviet > 0 ? setup with { Players = [.. setup.Players.Select((p, n) => p with { Army = soviet == 2 || n == SovietOf(seed) ? Union.Soviet : Union.Nato })] } : setup, types: types);
         World world = match.World;
-        Array.Fill(world.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
+        if (args.Any(a => a.StartsWith("wits=") || a.StartsWith("less="))) Array.Fill(world.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
         var first = new Dictionary<string, int>();
         double total = 0, worst = 0;
         int lost = 0, cells = 0, things = 0, army = 0;
@@ -555,7 +556,7 @@ int Countries(int count, BotLevel level)
         int side = m % 2;
         PlayerSetup mine = new(0, level, me.Bonus, me.Id), theirs = new(0, level, other?.Bonus, other?.Id, me.Union);
         var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons, Boons = args.Contains("powers"), Sea = sea, Weather = weather, Hour = day }, types: types);
-        Array.Fill(match.World.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
+        if (args.Any(a => a.StartsWith("wits=") || a.StartsWith("less="))) Array.Fill(match.World.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
         while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond)
         {
             match.Step();
