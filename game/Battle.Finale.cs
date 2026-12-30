@@ -37,6 +37,8 @@ public partial class Battle
         public readonly float[] Back = [.. Enumerable.Repeat(-1f, Party)]; // of those who raise the flag: see StepsBack
         public bool Harbour, Dawns;                      // it was won there, or by surviving: Battle.Endings.cs
         public Parading? Ring;
+        public bool WholeWar;                            // the last battle of a war for the coast: the flags stand there for longer before the table comes
+        public double Lasts => WholeWar ? 11 : Glories;
         public string Horn = "horn"; // no text
         public (int Slot, Vector3 Way)[] Leavers = [];
     }
@@ -79,7 +81,7 @@ public partial class Battle
         if (building != null && place == fell) place = BesideRuin(fell, Math.Max(reach, 0.8f * FilmSet.HeightOf(building)) + (winner == Side ? 0 : 8), by); // a chimney falls further than its walls
         _finale = new Finale
         {
-            Won = Won, Falls = last >= 0, Hushed = Now.Strikes.Any(s => s.Power.Nuclear && Now.Tick >= s.Start + s.Power.Warning), Fell = fell, Place = place, Reach = reach, High = building != null ? FilmSet.HeightOf(building) : 6, By = by, Side = winner, Flag = Sides.NationsOf(winner).FirstOrDefault(),
+            Won = Won, Falls = last >= 0, Hushed = Now.Strikes.Any(s => s.Power.Nuclear && Now.Tick >= s.Start + s.Power.Warning), WholeWar = Won && Match.Setup.Leader >= 0, Fell = fell, Place = place, Reach = reach, High = building != null ? FilmSet.HeightOf(building) : 6, By = by, Side = winner, Flag = Sides.NationsOf(winner).FirstOrDefault(),
             Drift = [.. Enumerable.Range(0, Now.Count).Select(i => Now.Alive[i] && Now.Moving[i] && i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i] && _before.Place[i].DistanceTo(Now.Place[i]) < 4 ? (Now.Place[i] - _before.Place[i]) * Tide.TicksPerSecond : default)],
         };
         if (_finale is { Won: true, Hushed: false } glad)
@@ -167,7 +169,7 @@ public partial class Battle
             // The rules have stopped, so nobody writes while this reads.
             FilmDirector With(Vector3 middle) { var take = new Take(match, _ => { }, 0, middle, -1); return new(take, new FilmSet(land, take), sun, size); }
             FilmShot? blow = end.Falls ? With(end.Fell).Falls(end.Fell, end.Reach, end.High, 5.5, end.By, air) : null;
-            FilmShot? glory = ring != null && With(end.Place).Ring(end.Place, 9 * end.Pole, Glories + 1.5, ring.Reach, ring.Whole ? null : ring.Side) is { } past ? past : end.Won ? With(end.Place).Among(end.Place, 9 * end.Pole, Glories + 1.5, crowd, rubble) : With(end.Place).Rises(end.Place, 9 * end.Pole, Glories + 1.5, rubble);
+            FilmShot? glory = ring != null && With(end.Place).Ring(end.Place, 9 * end.Pole, end.Lasts + 1.5, ring.Reach, ring.Whole ? null : ring.Side) is { } past ? past : end.Won ? With(end.Place).Among(end.Place, 9 * end.Pole, end.Lasts + 1.5, crowd, rubble) : With(end.Place).Rises(end.Place, 9 * end.Pole, end.Lasts + 1.5, rubble);
             end.Sky = new Skyline(land, level, buildings);
             return (blow, glory);
         });
@@ -227,7 +229,7 @@ public partial class Battle
         {
             if (end.Ring is { } ring) SailAround(ring, (float)(end.Now - end.Began));
             Leave(end.Leavers, (float)played);
-            if (end.Dawns || end.Won && Match.Setup.Leader >= 0) EndNight(end.Now - end.Began);
+            if (end.Dawns || end.WholeWar) EndNight(end.Now - end.Began);
         }
         if (end.Raised) if (!end.Won) Mourn(end, (float)delta); else if (!end.Hushed) Salute(end);
         FollowFinale(end, (float)delta);
@@ -243,12 +245,12 @@ public partial class Battle
     private void Raise(Finale end)
     {
         end.Raised = true;
-        (end.Began, end.Ends) = (end.Now, end.Now + Glories + (end.Won ? 0 : 1.2));
+        (end.Began, end.Ends) = (end.Now, end.Now + end.Lasts + (end.Won ? 0 : 1.2));
         int[] near = NearOf(end.Side, end.Place, 320);
         end.Guns = [.. near.Where(i => Match.World.Types[Now.Type[i]] is { Guns.Length: > 0, IsGiant: false } type && Now.Kind[i] is Mover.Tank or Mover.Hover or Mover.Ship && Salutes(type)).OrderBy(i => Now.Place[i].DistanceTo(end.Place)).Take(12)];
         end.Hulls = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Team[i] == end.Side && HasWater(i)).OrderBy(i => Now.Place[i].DistanceTo(end.Place)).Take(4)];
         if (end.Ring is { } ring) end.Hulls = ring.Ships; else if (end.Harbour && !end.Hulls.Any(i => Now.Place[i].DistanceTo(end.Place) < 330)) (end.Hulls, end.Horn) = (TrucksNear(end.Side, end.Place), "truck_horn"); // no text
-        if (end.Dawns || end.Won && Mission != null) end.Leavers = LeaversFrom(end.Place); // nobody cheers among enemies who stand there unhurt
+        if (end.Dawns || end.WholeWar || end.Won && Mission != null) end.Leavers = LeaversFrom(end.Place); // nobody cheers among enemies who stand there unhurt
         (end.NextGun, end.NextHorn) = (end.Now + 1.5, end.Now + 1.0);
         for (int i = 0; i < Now.Count; i++) (Now.Aim[i], Now.Active[i]) = (-1, false);
         if (end.Won) _seaLife.Gather(end.Place + Vector3.Up * 4, 5);

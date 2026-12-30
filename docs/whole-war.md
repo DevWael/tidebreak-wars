@@ -59,6 +59,8 @@ Written before a page about the war was read, worst first.
 
 ![In the leader's base](../design/shots/whole-war-battle.jpg)
 
+![The moment of the victory](../design/shots/whole-war-yours.jpg)
+
 ![The coast is yours](../design/shots/whole-war-won.jpg)
 
 ## Played by hand by somebody who did not know it
@@ -75,6 +77,12 @@ A fresh player (a second pair of eyes, not a person) fought the last battle of a
 | The gold star of the leader stood in the wrong place when his main building moved | It follows the building |
 
 A second war: "probably tomorrow".
+
+**A second fresh player judged the end alone,** from the fall of the leader to the last page. The greatest moment of the game? "No, though close." Best: night turns to day with the flag over the ruins, and the map all blue after the war was told again. Worst, and repaired: the table covered the flags and the soldiers. After a last battle they now stand free for eleven seconds instead of six and a half, and enemies who gave up drive away and do not stand before the camera. Open, in this order:
+
+1. The last conquests lie at the lower edge of the map while they turn blue.
+2. The fall of the leader's main building is a small line. It could be a moment of its own.
+3. The last page: the three who were beaten say nothing, and there is no picture of triumph.
 
 ## Measured
 
@@ -107,7 +115,7 @@ A Medium computer in the place of the player, every battle played (`wholewar N L
 
 "Before" they had no comrade, and the others were as good as the war. Nobody had measured it until the last day.
 
-**Over a network** (`war --last` in the together test): nine last battles of two to four friends with delays, lost and doubled parcels. All computers had the same end at the same tick with equal fingerprints. These were from before the comrade came, and none was won. That the fall of whoever leads the others ends it for everybody at once is a rules test, with the set-up as it travels.
+**Over a network** (`war --last` in the together test): nine last battles of two to four friends with delays, lost and doubled parcels. All computers had the same end at the same tick with equal fingerprints. These were from before the comrade came, and none was won. With him four more for two friends were played, all four won, again with equal fingerprints. In one of them (`--seed=12`) two other bases still stood: it was the fall of whoever leads the others that ended it, on both computers at the same tick.
 
 The way there: everybody equal, everybody on Medium: never won. Places far apart: 42 minutes. All bases to be destroyed: 30 minutes. With "whoever leads them falls, and the others give up": 18 to 25. The short ones, 7 minutes, came after several lost battles, when the leader plays on Easy too. A first rush with the starting army, tried by hand, broke at the enemy's base.
 
@@ -124,7 +132,7 @@ Other checks: the last battle is no longer than the others in work for the machi
 ## Not proven
 
 - A computer is not a person. How often a person wins the last battle is not known. By hand it was played once, and took a little more than the 25 minutes that were wished for.
-- The end after these last repairs was looked at, and not judged a second time.
+- Nobody has judged the end again since the flags stand free. No judge could hear the sound.
 - Easy was not measured again after the last change.
 - Admiral was only thrown with dice.
-- No person has fought the last battle with friends. A won one was never played over a network, only lost ones.
+- No person has fought the last battle with friends.
