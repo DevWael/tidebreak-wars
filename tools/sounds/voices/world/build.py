@@ -56,6 +56,7 @@ class Language:
                 if r[0] not in self.model: wrong.append(f"{f.name}: the game has no {r[0]}"); continue
                 new = {k: self.model[r[0]][k] for k in OTHER} | dict(p.split("=", 1) for p in r[4:]); words, said = words_of(r[2])
                 play = re.sub(r"\{[^|}]*\|([^}]*)\}", r"\1", flat(r[2])).replace("…", "..." if self.id != "zh" else "……")
+                hit = re.compile(rf"(?<![\w\"]){re.escape(r[1])}(?![\w\"])", re.I); play = re.sub(r"\[([^\]]*)\]", lambda m: "[" + hit.sub(lambda h: f'"{h[0]}"', m[1]) + "]", play)  # the word of the language stands out in the English direction
                 got[r[0]] = new | dict(words=words, said=said, hit=r[1], play=play, spare=r[3])
         return got, wrong
 
@@ -91,6 +92,7 @@ class Language:
             hit = letters(r["hit"]); there = [(c, p) for c, p in pieces if hit in letters(p)]
             near = lambda p: len(letters(p)) <= len(hit) + (3 if self.id == "zh" else 9) or len(p.split()) <= len(r["hit"].split()) + 1 and self.id != "zh"
             if there and not any(near(p) or hit in letters(c) or letters(r["hit"].split()[0]) in letters(c) for c, p in there): say(f"the direction does not say how {r['hit']} is hit: {there[0][0]}")
+            if r["hit"].casefold() in self.weak and there and not any(re.search(rf"\b{re.escape(r['hit'])}\s*([.!?,;:…]|$)", p, re.I) for _, p in there): say(f"the weight lies on a weak word: {r['hit']} in {there[0][1].strip()}")
             slow = [c for c, _ in pieces if re.search(r"\b(slow|slower|slowly|unhurried|drawl\w*|in no hurry|word by word|each word|every word)\b", c)]
             if slow and (r["speed"] == "rush" or r["speed"] == "quick" and len(slow) * 2 >= len(pieces)): say(f"speed is {r['speed']}, but: {slow[0]}")
             for c, _ in pieces:
