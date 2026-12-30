@@ -4054,7 +4054,6 @@
    "one": "{0} batalla",
    "other": "{0} batallas"
   },
-  "Beaten by {0}": "Cayó ante {0}",
   "Round {0}": "Ronda {0}",
   "New war": "Nueva guerra",
   "The coast is ours": "La costa es nuestra"
@@ -4075,7 +4074,6 @@
   "{0} starts the battle": "{0} empieza la batalla",
   "Other enemies": "Otros enemigos",
   "Battles": "Batallas",
-  "Beaten by us": "Cayó ante nosotros",
   "Us": "Nosotros",
   "Your colour": "Tu color",
   "If we win": "Si ganamos",

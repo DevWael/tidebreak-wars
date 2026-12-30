@@ -4054,7 +4054,6 @@
    "one": "{0} Schlacht",
    "other": "{0} Schlachten"
   },
-  "Beaten by {0}": "Besiegt von {0}",
   "Round {0}": "Runde {0}",
   "New war": "Neuer Krieg",
   "The coast is ours": "Die Küste gehört uns"
@@ -4075,7 +4074,6 @@
   "{0} starts the battle": "{0} startet das Gefecht",
   "Other enemies": "Andere Feinde",
   "Battles": "Schlachten",
-  "Beaten by us": "Von uns besiegt",
   "Us": "Wir",
   "Your colour": "Deine Farbe",
   "If we win": "Wenn wir gewinnen",
