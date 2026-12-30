@@ -141,6 +141,7 @@ A fresh helper who knew nothing played the same six games on the repaired game. 
 - From the thread evenings: the first picture shows the own main building on open ground, and the fall of the enemy's is written.
 - Vehicles that make room for each other (new in 0.23) no longer do so when they are locked down, out of a wood that hides them, or into mines that their side knows. `StandCloseTests`
 
+- 4 and 5: a power plant that is ordered while power is short goes before everything else (`PlantFirstTests`). Defences without power are dark, their guns hang, and the sign of power stands over them, from near and from far (`--only=arsenal`).
 - Whoever broke off his first mission and then got a new version found an unusable save and was no longer offered the mission. He is.
 
 ### In Arabic
@@ -150,7 +151,6 @@ The first mission up to about 6 minutes and the screens of `--only=newplayer`, l
 ### Open, for others or for later
 
 - **Why did I lose?** 1, 2 and 3 are the largest: the player never learns that aircraft and ships need an answer, or why an army failed.
-- 4 and 5: with power short, a power plant waits behind everything ordered before it, and turrets that are off look like turrets that are on.
 - 8: one order for units that cross at different times.
 - 14 and 15 belong to the missions, 16 and 18 to the screens.
 
