@@ -51,11 +51,11 @@ public sealed partial class Minimap
         if (Battle.Upheaval is { Kind: WildKind.Sand } wall) PaintSand(now, wall, corner, scale);
         if (Battle.Upheaval is not { } one || now.Tick >= one.DangerUntil || one.Line.Length == 0) return;
         float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 5);
-        Color line = Danger with { A = 0.75f + 0.25f * beat };
+        Color line = WildSign.Nature with { A = 0.75f + 0.25f * beat };
         foreach (Vector2[] border in BorderOf(one))
         {
             Vector2[] drawn = [.. border.Select(p => corner + p * scale)];
-            DrawColoredPolygon(drawn, new Color(Danger, 0.10f + 0.14f * beat));
+            DrawColoredPolygon(drawn, new Color(WildSign.Nature, 0.08f + 0.10f * beat));
             DrawPolyline([.. drawn, drawn[0]], line, 2, true);
         }
         (int x, int y) = one.Kind is WildKind.Whirl or WildKind.Ship ? one.At(now.Tick) : (one.X, one.Y);

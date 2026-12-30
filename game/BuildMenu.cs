@@ -130,11 +130,14 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             JobView[] jobs = [.. own.Jobs.Where(j => Battle.Match.World.Types[j.Type].Tab == tab)];
             int ready = jobs.FirstOrDefault(j => j.State == JobState.Ready, new JobView(-1, -1, default, 0, 0)).Type;
             Part(this, key, open ? Kit.Lit : new Color(0.62f, 0.80f, 0.90f, Hovers(key) ? 0.18f : 0), open ? Kit.Chosen : null, 1.5f);
-            Icon(this, icon, key.GetCenter() + new Vector2(0, 4), 30, new Color(open ? Ink : Quiet, some ? 1 : 0.35f));
+            // A building that is ready stops all the others behind it, so its page is green as a whole and not only by a dot.
+            bool calls = ready >= 0 && !open && Battle.Match.World.Types[ready].IsBuilding;
+            if (calls) Part(this, key, new Color(Good, Hovers(key) ? 0.46f : 0.32f), Good, 2);
+            Icon(this, icon, key.GetCenter() + new Vector2(0, 4), 30, new Color(open || calls ? Ink : Quiet, some ? 1 : 0.35f));
             if (ShowsKeys) KeyName(this, act, key, new Vector2(key.End.X - 4, key.Position.Y + 17), wide - 28, KeyInk(key), HorizontalAlignment.Right, Kit.Small);
             // Only what is ready calls from here. What is made, how many and how far, stands on the cards.
             string about = "";
-            if (ready >= 0) { ReadyDot(this, key); about = T("Ready. Click to place it."); }
+            if (ready >= 0) { if (!calls) ReadyDot(this, key); about = T("Ready. Click to place it."); }
             else if (!open && jobs.Length > 0 && jobs.All(IsStuck)) about = WhyStuck(jobs.MaxBy(j => j.Share).State);
             if (open) DrawRect(new Rect2(key.Position.X + 3, key.End.Y - 4, wide - 6, 2), Sea);
             Button(key, _ =>
