@@ -4898,6 +4898,9 @@
   "A spy. Looks like an enemy soldier and robs one enemy building. No weapon.": "스파이. 적 병사처럼 보이며 적 건물 하나를 텁니다. 무기는 없습니다.",
   "Scout drones, turrets, walls, sonar": "정찰 드론, 포탑, 벽, 소나",
   "Swims fast, and nobody sees her in deep water": "빠르게 헤엄치며 깊은 물에서는 아무도 보지 못합니다",
-  "A spy in your base": "기지에 스파이가 있습니다"
+  "A spy in your base": "기지에 스파이가 있습니다",
+  "Watched! Go away": "들키기 직전! 피하세요",
+  "Found by: {0}": "발각: {0}",
+  "Goes to rob": "훔치러 가는 중"
  }
 }

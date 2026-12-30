@@ -5318,6 +5318,9 @@
   "A spy. Looks like an enemy soldier and robs one enemy building. No weapon.": "جاسوسة تبدو كجندي من العدو وتسرق مبنى واحدًا. بلا سلاح.",
   "Scout drones, turrets, walls, sonar": "مسيّرات الاستطلاع، الأبراج، الأسوار، السونار",
   "Swims fast, and nobody sees her in deep water": "تسبح بسرعة، ولا يراها أحد في الماء العميق",
-  "A spy in your base": "جاسوس في قاعدتك"
+  "A spy in your base": "جاسوس في قاعدتك",
+  "Watched! Go away": "مراقَب! ابتعد",
+  "Found by: {0}": "كشفه: {0}",
+  "Goes to rob": "ذاهب للسرقة"
  }
 }

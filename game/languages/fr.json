@@ -4982,6 +4982,9 @@
   "A spy. Looks like an enemy soldier and robs one enemy building. No weapon.": "Une espionne. Elle ressemble à un soldat ennemi et vole dans un bâtiment. Sans arme.",
   "Scout drones, turrets, walls, sonar": "Drones éclaireurs, tourelles, murs, sonar",
   "Swims fast, and nobody sees her in deep water": "Nage vite, et personne ne la voit en eau profonde",
-  "A spy in your base": "Un espion dans votre base"
+  "A spy in your base": "Un espion dans votre base",
+  "Watched! Go away": "Observé ! Éloignez-vous",
+  "Found by: {0}": "Repéré par : {0}",
+  "Goes to rob": "Va voler"
  }
 }

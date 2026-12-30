@@ -180,5 +180,5 @@ isle-yard,Island Yard,none,isle,hover,heavy,,isle-yard,,,single loyal,1500,4200,
 isle-shield,Island Shield,none,isle,hover,heavy,,isle-shield,,,single loyal dome=118 store=5000 refill=60,1500,3600,1000,1,100,7500,0,7500,0,0,0,none,0,0,,,0,0,none
 isle-leg,Island Leg,none,isle,hover,heavy,,isle-leg,,,single loyal,900,4200,1000,1,60,9000,0,9000,0,0,0,none,0,0,,,0,0,none
 isle-heart,Heart of the Island,none,isle,hover,heavy,,isle-heart,,,single loyal,5000,12000,1000,1,100,12000,0,12000,0,0,0,none,0,0,,,0,0,none
-understudy,Understudy,nato,thief,foot,infantry,,understudy,,,robs=30 comesback,800,220,4200,314,70,1300,0,1700,0,0,0,infantry,14000,1,barracks,radar-uplink,0,0,none
-rusalka,Rusalka,soviet,thief,foot,infantry,,rusalka,,,robs=20 sinks=10 fins=300,500,300,4200,314,70,1300,0,1700,0,0,0,infantry,12000,1,drill-hall,tech-works,0,0,none
+understudy,Understudy,nato,thief,foot,infantry,,understudy,,,robs=30 comesback,800,280,4200,314,70,1300,0,1700,0,0,0,infantry,14000,1,barracks,radar-uplink,0,0,none
+rusalka,Rusalka,soviet,thief,foot,infantry,,rusalka,,,robs=20 sinks=10 fins=300,500,340,4200,314,70,1300,0,1700,0,0,0,infantry,12000,1,drill-hall,tech-works,0,0,none

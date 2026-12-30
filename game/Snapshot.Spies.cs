@@ -22,6 +22,8 @@ public sealed partial class Snapshot
     public readonly bool[] Slips = new bool[Capacity];
     /// <summary>A building whose player has no power since a theft: every window is dark, also by day.</summary>
     public readonly bool[] Robbed = new bool[Capacity];
+    /// <summary>How near an own spy is to being found out by somebody who looks at him, from 0 to 1.</summary>
+    public readonly float[] LookedAt = new float[Capacity];
     /// <summary>He leaves wet footsteps.</summary>
     public readonly bool[] Wet = new bool[Capacity];
     /// <summary>Ticks until a building can be robbed again.</summary>

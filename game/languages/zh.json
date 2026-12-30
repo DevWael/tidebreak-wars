@@ -4898,6 +4898,9 @@
   "A spy. Looks like an enemy soldier and robs one enemy building. No weapon.": "间谍。看起来像敌方士兵，潜入一座敌方建筑行窃。没有武器。",
   "Scout drones, turrets, walls, sonar": "侦察无人机、炮塔、围墙、声呐",
   "Swims fast, and nobody sees her in deep water": "游得很快，在深水里没人看得见",
-  "A spy in your base": "你的基地里有间谍"
+  "A spy in your base": "你的基地里有间谍",
+  "Watched! Go away": "被盯上了！快走",
+  "Found by: {0}": "识破者：{0}",
+  "Goes to rob": "前去偷取"
  }
 }

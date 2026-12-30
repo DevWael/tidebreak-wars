@@ -94,7 +94,10 @@ public class SpyTests
         Run(World.BareTicks + 5);
         Assert.True(World.IsMasked(spy));
         int turret = Building("sentinel-turret"), plant = Building("fusion-plant"), other = Put("rusalka", 0, Beside(turret, 12));
-        Run(3);
+        Run(World.LookTicks - 5);
+        Assert.True(World.IsMasked(other));         // time to turn round
+        Assert.InRange(World.LookedAt(other), 500, 999);
+        Run(8);
         Assert.False(World.IsMasked(other));
         Assert.False(Masked(other));
     }

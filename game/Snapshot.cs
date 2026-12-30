@@ -307,11 +307,12 @@ public sealed partial class Snapshot
             {
                 (Slips[i], Wet[i], Robbery[i]) = (world.Slips(i), world.IsWet(i), world.RobberyOf(i) / 1000f);
                 bool known = Team[i] == _own || all || _replay;
+                LookedAt[i] = known ? world.LookedAt(i) / 1000f : 0;
                 Spies[i] = guise && !_replay ? SpyLook.Guise : world.IsSunk(i) ? SpyLook.Under : world.IsMasked(i) ? SpyLook.Masked : SpyLook.Bare;
                 Exposed[i] = known && !_replay && !all && Spies[i] == SpyLook.Bare && world.IsSeenByEnemy(i);
                 if (Spies[i] == SpyLook.Guise) PutOnMask(match, i);
             }
-            else (Slips[i], Wet[i], Robbery[i]) = (false, false, 0);
+            else (Slips[i], Wet[i], Robbery[i], LookedAt[i]) = (false, false, 0, 0);
             Drag[i] = world.DragOf(i) / 100f;
             Heat[i] = world.HeatOf(i);
             if (Kind[i] == Mover.Ship) (Store[i], Dome[i]) = (world.StoreOf(i) / 1000f, world.HasDome(i));
