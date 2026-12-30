@@ -2664,7 +2664,6 @@
   "Auto-use abilities, on or off": "Capacités automatiques",
   "For the selected units of one type": "Par type d'unité choisi",
   "Retreat": "Retraite",
-  "They go where they are safe from the sea": "À l'abri de la mer",
   "Wait for the sea": "Attendre la mer",
   "Tanks wait for low water, ships for high water": "Jusqu'à la bonne marée",
   "Plan orders, start them together": "Préparer, lancer ensemble",
@@ -2967,7 +2966,8 @@
   "Line: go. Ring: hold. Cross: not here": "Trait : y aller. Cercle : tenir. Croix : pas ici",
   "Draw your plan on the map. In the match, hold:": "Dessinez votre plan sur la carte. Pendant la partie, maintenez :",
   "HDR": "HDR",
-  "Not on this screen": "Pas sur cet écran"
+  "Not on this screen": "Pas sur cet écran",
+  "They go home. Where the sea comes, to safety first": "Retour à la base. Si la mer monte, d'abord à l'abri"
  },
  "help": {
   "How to play": "Comment jouer",
@@ -4927,6 +4927,16 @@
   "The sea is back, and the door is still shut.": "La mer est revenue, et la porte est toujours fermée.",
   "Station Twelve": "Station Douze",
   "Rayes Awadein": "Raïs Awadein",
-  "Teta Karima": "Mamie Karima"
+  "Teta Karima": "Mamie Karima",
+  "Attacked meanwhile": "Attaquée entre-temps",
+  "If you lose": "Si vous perdez",
+  "If we lose": "Si nous perdons",
+  "Holds#region": "Tient bon",
+  "Lost#region": "Perdue",
+  "Won#region": "Conquise",
+  "WAVE {0} BEATEN": "VAGUE {0} REPOUSSÉE",
+  "GREAT WAVE {0} BEATEN": "GRANDE VAGUE {0} REPOUSSÉE",
+  "Your best on {0} here is {1}": "Votre record ici en {0} : {1}",
+  "Next: {0}": "Suivant : {0}"
  }
 }
