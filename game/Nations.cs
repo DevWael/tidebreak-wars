@@ -44,7 +44,7 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
             Add("repair", bonus.Repair, n => T($"Repairs go {n}% faster")); // no text
             Add("shield", bonus.Defences, n => T($"Defences cost {n}% less")); // no text
             Add("shield", bonus.DefenceTaken, n => T($"Defences take {n}% less damage")); // no text
-            Add("faster", bonus.FootPace, n => T($"Infantry is {n}% faster")); // no text
+            Add("faster", bonus.LightPrice, n => T($"Light vehicles cost {n}% less")); // no text
             Add("person", bonus.Infantry, n => T($"Infantry costs {n}% less")); // no text
             Add("thousand-wings", bonus.Drones, n => T($"Drones cost {n}% less")); // no text
             // Who has only one of them has the other in its own unit.

@@ -67,11 +67,15 @@ public partial class Effects
         }
     }
 
-    /// <summary>Snow that a heavy vehicle throws up behind it, in any land. Call it every frame.</summary>
+    /// <summary>A low spray of snow behind the tracks: it falls at once, so that nobody takes it for the smoke of a damaged tank. Call it every frame.</summary>
     public void Powder(Vector3 place, Vector3 way, float half, float delta)
     {
-        if (_haze.Alive > MostHaze / 2 || _random.NextSingle() > delta * 18) return;
-        Vector3 side = new Vector3(way.Z, 0, -way.X) * Any(-half, half);
-        Add(Kind.Smoke, place + side, -way * Any(1, 3) + Vector3.Up * Any(0.5f, 1.4f) + side * 0.8f, Any(0.7f, 1.2f), 2.2f, Any(1.2f, 2.0f), new Color(0.93f, 0.97f, 1, 0.5f));
+        for (float rate = delta * 26; rate > 0; rate--)
+        {
+            if (rate < 1 && _random.NextSingle() > rate) return;
+            float side = _random.NextSingle() < 0.5f ? -1 : 1;
+            Vector3 aside = new Vector3(way.Z, 0, -way.X) * side;
+            Add(Kind.Spray, place + aside * half * Any(0.5f, 0.95f), -way * Any(2, 4.5f) + aside * Any(0, 1.2f) + Vector3.Up * Any(0.8f, 2), Any(0.35f, 0.7f), 0.7f, Any(0.35f, 0.6f), new Color(0.95f, 0.98f, 1, 0.95f));
+        }
     }
 }

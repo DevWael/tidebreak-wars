@@ -80,17 +80,21 @@ What a friend at the table would notice. The minutes are measured: six matches f
 
 | Country | What goes with its army | With whom |
 | --- | --- | --- |
-| United States | A robot dog, orange, that trots beside them | Every squad |
-| France | A blue and golden balloon on a line | Vehicles and ships, one for each group |
-| Russia | Snow that lies on them and flies up behind them, in the desert too | Every vehicle and ship |
-| China | A paper dragon on a line, red and golden | Squads and ships, one for each group |
-| Iran | A falcon of bronze that circles above them | Every vehicle and ship |
+| United States | A robot dog, orange, that trots beside them | One of about four squads |
+| France | A blue and golden balloon on a line | One of about four vehicles and ships |
+| Russia | Snow that lies on them and sprays low behind them while they drive, in the desert too | Every vehicle and ship |
+| China | A paper dragon on a line, red and golden | One of about four squads and ships |
+| Iran | A falcon of bronze that circles above them | One of about four vehicles and ships |
 
 ![Before and after, from the normal height](../design/shots/ten-countries-companies.jpg)
 
 - They are only a look: they can not be hit, see nothing, are not in the way and are in no save and no replay. Who does not see a unit does not see what goes with it either.
 - Own units of the country go without: they say it by themselves. So do units under water and everything that flies.
-- Balloons and dragons keep 18 to 22 m from each other, or a large army would lie under a cloud of them.
+- One for about four units, and not two close together: 22 m for balloons, 18 for dragons, 9 for the others. With the effects on Low one for eight. Who has it keeps it, and with the dead it goes.
+- **In a real battle they all go.** When more than ten units of an army fight, its dogs, balloons, dragons, falcons and snow are gone within a second, and they come back when it was quiet for five. A fresh reader looked at battles of 200 units by day, by night and in rain, with them and without: the sides stayed clear, but he took the snow for smoke, and the balloons over the tanks distracted him most. He found the damaged ones more easily without.
+- A unit below 60% of its health goes alone and without snow, so that its smoke is seen.
+- In an army of more than 16 vehicles less snow lies on each, so that the colour of the side stays free.
+- Bars and signs are drawn over everything, so nothing hides them.
 - Dogs and falcons grow a little when one looks from high above. The rest has its size.
 - With 300 units in six armies it takes 0.1 ms of a picture on this computer without a graphics card.
 - `game/Companions.cs` has the shapes, all made in code like the animals of the land, and `game/Battle.Companions.cs` says who gets one. The self-test is in the part `menus`.

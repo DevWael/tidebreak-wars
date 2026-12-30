@@ -75,13 +75,13 @@ public class CountryTests
         int Find(string id) => Types.Find(id);
         int rifles = Find("riflemen"), hornets = Find("hornets"), silo = Find("missile-silo");
         Edge Edge(Bonus bonus) => new(Types, bonus);
-        Edge none = Edge(Bonus.None), cheap = Edge(new Bonus(Defences: 80, Infantry: 90, Drones: 50)), firm = Edge(new Bonus(DefenceTaken: 70, FootPace: 110));
+        Edge none = Edge(Bonus.None), cheap = Edge(new Bonus(Defences: 80, Infantry: 90, Drones: 50)), firm = Edge(new Bonus(DefenceTaken: 70, LightPrice: 90));
         int[] changed = [.. Enumerable.Range(0, Types.Count).Where(t => cheap.Price[t] != none.Price[t])];
         Assert.Equal((Types[Turret].Cost * 80 / 100, Types[rifles].Cost * 90 / 100, Types[hornets].Cost * 50 / 100, Types[silo].Cost, Types[Tank].Cost, Types[Plant].Cost),
             (cheap.Price[Turret], cheap.Price[rifles], cheap.Price[hornets], cheap.Price[silo], cheap.Price[Tank], cheap.Price[Plant]));
         Assert.All(changed, t => Assert.True(Types[t].Tab is Tab.Defences or Tab.Infantry || Types[t].Role == Role.Drone));
         Assert.Equal((70, 100, 100), (firm.Taken[Turret], firm.Taken[Plant], firm.Taken[Tank]));
-        Assert.Equal((Types[rifles].Speed * 110 / 100, Types[Tank].Speed), (firm.Speed[rifles], firm.Speed[Tank]));
+        Assert.Equal((Types[Skiff].Cost * 90 / 100, Types[Tank].Cost, Types[rifles].Cost), (firm.Price[Skiff], firm.Price[Tank], firm.Price[rifles]));
     }
 
     [Theory]
