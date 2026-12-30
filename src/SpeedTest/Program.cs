@@ -2,6 +2,7 @@ using System.Diagnostics;
 using TidebreakWars.Rules;
 
 // Runs matches without graphics.
+//   dotnet run -c Release --project src/SpeedTest -- warstep WAR.json REGION win|lose|fight|show [level]   one round of a war that the game has written
 //   dotnet run -c Release --project src/SpeedTest -- crowd [units] [minutes] [replays] [buildings]   speed, and whether replays agree
 //   dotnet run -c Release --project src/SpeedTest -- war [units] [minutes]                 speed while everybody fights, as many sides as the map has start places
 //   dotnet run -c Release --project src/SpeedTest -- minds [units=50] [places=30] [kind=meet,hold,attack,fort] [without=Wit,Wit] [old=Wit] [new=Wit] [tanks] map="Wadden Sea,Salt Coast"     the same army on both sides, crews with
@@ -158,6 +159,7 @@ if (mode == "fleets")
     return FleetCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 4), Level(3), int.Parse(Said("minutes") ?? "45"), ulong.Parse(Said("from") ?? "1"), sea, Said("countries")?.Split(',') ?? [], int.Parse(Said("threads") ?? "3"));
 }
 if (mode == "together") return WarTogether.Show(args);
+if (mode == "warstep") return WholeWar.Step(args[1..]);
 if (mode == "wars") { WarCheck.Run(Number(1, 300)); return 0; }
 if (mode == "hunt") return Hunt.Run(args[1..]) == 0 ? 0 : 1;
 if (mode == "ferries") return Ferries.Run(args[1..]) == 0 ? 0 : 1;
