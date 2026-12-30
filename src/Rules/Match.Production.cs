@@ -181,7 +181,7 @@ public sealed partial class Match
             foreach ((int, bool) other in _busy) if (other == line) before++;
             if (before >= player.AtOnce)
             {
-                if (job.State == JobState.Working) player.Queue[n] = job with { State = JobState.Waiting }; // the player has just asked for fewer at once
+                if (!job.Ready && job.State != JobState.Waiting) player.Queue[n] = job with { State = JobState.Waiting }; // the player has just asked for fewer at once, or something went before it
                 continue;
             }
             _busy.Add(line);

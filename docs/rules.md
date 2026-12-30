@@ -414,7 +414,7 @@ Shield Packs are strong against soldiers and weak against tanks. Leaf Nets are f
 
 | Order | Units | Type | Cell | What it does |
 | --- | --- | --- | --- | --- |
-| `Build` | the building that makes it | what | | Adds a job to the queue. Ask `match.MakerFor` for the building |
+| `Build` | the building that makes it | what | | Adds a job at the end of the queue, a power plant during a shortage at the front (`Match.Enqueue`). Ask `match.MakerFor` for the building |
 | `Cancel` | the building that makes it | what | | Takes the newest such job out and gives back what was paid |
 | `Place` | | what | where | Puts a `Ready` job on the map; `Legs` adds sea legs. A `Refused` event when it cannot |
 | `Sell` | buildings | | | Pays half the price of the health that is left, and removes them |
