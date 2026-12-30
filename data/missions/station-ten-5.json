@@ -35,7 +35,7 @@
     {"type": "conscripts", "player": 5, "count": [1, 2, 2, 2], "at": "guns"}
   ],
   "goals": [
-    {"id": "guns", "text": "Take the guns, guard the lever", "at": "guns", "stay": "lever"},
+    {"id": "guns", "text": "Destroy the guns, guard the lever", "at": "guns", "stay": "lever"},
     {"id": "places", "text": "Take your places on the Mount", "at": "lever"},
     {"id": "come", "text": "Hold the lever until high water", "at": "lever", "until": "Flood"},
     {"id": "go", "text": "Hold the lever until water falls", "at": "lever", "until": "Falling"},
@@ -51,7 +51,7 @@
       {"done": "places"}, {"send": {"type": "bulwark", "player": 0, "count": 2, "at": "yard"}}, {"say": "ten", "text": "Everybody looks at me. How does the sea go? I have forgotten it!", "mood": "stage fright, a thin small voice"}]},
     {"id": "nerves", "when": [{"after": "there", "seconds": 7}], "do": [{"goal": "guns"}, {"say": "germany", "text": "Only nerves. There is a lever in the square. Help it, Commander.", "mood": "calm, he has read everything about it"}, {"look": "guns", "seconds": 14}]},
     {"id": "shells", "when": [{"after": "nerves"}, {"tide": "Rising"}, {"not": "guns-ours"}], "wait": 40, "until": "high", "do": [{"goal": "come"}]},
-    {"id": "guns-ours", "when": [{"near": "guns", "who": "own", "least": 2}, {"near": "guns", "who": "theirs", "most": 0}, {"not": "high"}], "wait": 1, "do": [{"done": "guns"}, {"join": "guns"}, {"goal": "come"}]},
+    {"id": "guns-ours", "when": [{"after": "nerves"}, {"alive": "guns", "most": 0}, {"not": "high"}], "wait": 1, "do": [{"done": "guns"}, {"goal": "come"}]},
     {"id": "department", "when": [{"after": "there", "seconds": 16}], "do": [{"say": "nine", "text": "Every first shift has an inspection. I am sorry. My old department.", "mood": "half asleep, apologises for its colleagues"}]},
     {"id": "not-always", "when": [{"after": "there", "seconds": 45}], "do": [{"say": "russia", "text": "They come over the sand. Good. Sand is not always sand.", "mood": "looks at the lever, then at the sea"}]},
 

@@ -24,7 +24,7 @@
   "goals": [
     {"id": "go", "text": "Hold the lever until low water", "at": "lever", "until": "Ebb"},
     {"id": "places", "text": "Go to the lever", "at": "lever"},
-    {"id": "guns-goal", "text": "Take the guns", "at": "guns"},
+    {"id": "guns-goal", "text": "Destroy the guns", "at": "guns"},
     {"id": "sand-goal", "text": "Stop them on the sand", "at": "shallows"},
     {"id": "off", "text": "Get off the sand", "at": "yard"},
     {"id": "ships", "text": "Stop the boats", "at": "north-shore", "until": "Ebb"},
@@ -38,7 +38,7 @@
       {"done": "places"}, {"send": {"type": "bulwark", "player": 0, "count": 2, "at": "yard"}}, {"say": "ten", "text": "Everybody looks at me. How does the sea go? I have forgotten it!", "mood": "stage fright, a thin small voice"}]},
     {"id": "nerves", "when": [{"after": "there", "seconds": 7}], "do": [{"goal": "come", "for": 0}, {"say": "germany", "text": "Only nerves. There is a lever in the square. Help it, Commander.", "mood": "calm, he has read everything about it"}]},
     {"id": "waits", "when": [{"after": "there", "seconds": 26}], "do": [{"say": "russia", "text": "If I am late, let go of the lever. Then the sea waits for me.", "mood": "as if he spoke about a bus"}]},
-    {"id": "guns-down", "when": [{"near": "guns", "who": "second", "least": 2}, {"near": "guns", "who": "theirs", "most": 0}], "wait": 1, "do": [{"done": "guns-goal"}, {"join": "guns", "player": 1}]},
+    {"id": "guns-down", "when": [{"alive": "guns", "most": 0}], "wait": 1, "do": [{"done": "guns-goal"}]},
     {"id": "next", "when": [{"after": "guns-down", "seconds": 1}, {"after": "there", "seconds": 1}, {"tide": "Ebb"}, {"not": "high"}], "do": [{"goal": "sand-goal", "for": 1}]},
     {"id": "siren", "when": [{"after": "there", "seconds": 30}, {"tide": "Rising"}], "do": [{"done": "guns-goal"}, {"done": "sand-goal"}, {"goal": "off", "for": 1}, {"say": "usa", "text": "Gleb, off the sand! The sea does not know that you are our friend!", "mood": "shouts over the siren"}]},
     {"id": "wings", "when": [{"after": "siren", "seconds": 15}, {"near": "mount", "who": "second", "least": 2}, {"not": "high"}], "do": [{"done": "off"}, {"goal": "ships", "for": 1},
