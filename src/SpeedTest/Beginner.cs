@@ -101,7 +101,7 @@ internal static class Beginner
         if (seed / 16 % 2 == 1) (a, b) = (b, a);
         var players = new PlayerSetup[2];
         (players[own], players[foe]) = (new(own, null, Country: a), new(foe, level, Country: b));
-        var setup = new MatchSetup((ulong)seed, players, Map: coast, Mode: MatchMode.Bases) with { Sea = sea, UnlimitedMoney = rich, Boons = true, Giants = true, Landmarks = true, Weather = WeatherChoice.Sometimes };
+        var setup = new MatchSetup((ulong)seed, players, Map: coast, Mode: MatchMode.Bases) with { Sea = sea, SeaFrom = Middle.Begins, UnlimitedMoney = rich, Boons = true, Giants = true, Landmarks = true, Weather = WeatherChoice.Sometimes };
         var match = new Match(setup);
         World world = match.World;
         var tale = new Tale { Name = style.Name, Coast = coast, Enemy = b, LastHit = new int[world.X.Length + 1] };

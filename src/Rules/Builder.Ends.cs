@@ -46,8 +46,9 @@ public sealed partial class Builder
     private bool Sweeps => IsLast && Strength(_mine.Where(i => _world.Kind[i] != Mover.Ship)) >= 4 * _theirsLeft;
 
     /// <summary>With how many it storms, once it has clearly won.</summary>
-    private int ToStorm() => Math.Clamp(FearedThere() * 3 / 2, LeastToStorm, Enough);
+    private int ToStorm() => Math.Clamp(FearedThere() * 11 / 10, LeastToStorm, Enough);
     private const int LeastToStorm = 15;
+    private const int StormsAfter = Minute;         // and so long those who are there wait for the others. What falls is there again soon, and he cannot replace what he loses
 
     /// <summary>Whether an army is so much stronger than all that is known of the others that nobody turns the match any more.</summary>
     /// <param name="already">It is finishing. Then a little less will do, or it would turn round before the door.</param>

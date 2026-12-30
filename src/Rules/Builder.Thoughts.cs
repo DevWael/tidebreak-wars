@@ -33,7 +33,7 @@ public sealed partial class Builder
     private readonly Thought _thoughts;
 
     // Missions were weighed without them.
-    private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission == null && level >= BotLevel.Hard ? Thought.All : Thought.None);
+    private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission != null ? Thought.None : level switch { >= BotLevel.Hard => Thought.All, BotLevel.Medium => Thought.Ends, _ => Thought.None });
 
     /// <summary>For tests.</summary>
     internal Thought Thoughts => _thoughts;
