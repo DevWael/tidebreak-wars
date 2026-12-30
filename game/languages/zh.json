@@ -2104,7 +2104,10 @@
   "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "大型运输直升机。可运载6队步兵或3辆车。没有武器。",
   "Everybody out": "全部下来",
   "Set the flag": "设置集结点",
-  "Press {0}, then {1} on the glowing vent.": "按{0}，再对准发光的热泉按{1}。"
+  "Press {0}, then {1} on the glowing vent.": "按{0}，再对准发光的热泉按{1}。",
+  "Flies home to load": "返航装弹",
+  "The bomber was shot down": "轰炸机被击落",
+  "The missile was shot down": "导弹被拦截"
  },
  "battle: building and money": {
   "Needs {0}": "需要{0}",
@@ -3469,7 +3472,9 @@
   "Restart mission": "重新开始任务",
   "Next mission": "下一个任务",
   "Try again": "再试一次",
-  "About {0} minutes": {"other": "约{0}分钟"},
+  "About {0} minutes": {
+   "other": "约{0}分钟"
+  },
   "All your units are lost.": "你的部队全军覆没。",
   "Your base is lost.": "你的基地失守了。",
   "Station Nine": "九号站",

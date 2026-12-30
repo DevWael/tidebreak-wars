@@ -2104,7 +2104,10 @@
   "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "대형 수송 헬리콥터. 보병 6개 분대 또는 차량 3대를 나릅니다. 무기는 없습니다.",
   "Everybody out": "모두 내리기",
   "Set the flag": "집결지 지정",
-  "Press {0}, then {1} on the glowing vent.": "{0} 버튼을 누른 다음 빛나는 분출구에서 {1} 버튼을 누르십시오."
+  "Press {0}, then {1} on the glowing vent.": "{0} 버튼을 누른 다음 빛나는 분출구에서 {1} 버튼을 누르십시오.",
+  "Flies home to load": "재무장하러 귀환 중",
+  "The bomber was shot down": "폭격기가 격추되었습니다",
+  "The missile was shot down": "미사일이 요격되었습니다"
  },
  "battle: building and money": {
   "Needs {0}": "필요: {0}",
@@ -3469,7 +3472,9 @@
   "Restart mission": "임무 다시 시작",
   "Next mission": "다음 임무",
   "Try again": "다시 도전",
-  "About {0} minutes": {"other": "약 {0}분"},
+  "About {0} minutes": {
+   "other": "약 {0}분"
+  },
   "All your units are lost.": "모든 유닛을 잃었습니다.",
   "Your base is lost.": "기지를 잃었습니다.",
   "Station Nine": "제9관리소",

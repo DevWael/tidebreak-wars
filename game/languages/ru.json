@@ -2170,7 +2170,10 @@
   "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "Большой транспортный вертолёт. Берёт 6 отрядов пехоты или 3 машины. Без оружия.",
   "Everybody out": "Все наружу",
   "Set the flag": "Поставить флаг",
-  "Press {0}, then {1} on the glowing vent.": "Нажмите {0}, потом {1} на светящемся гейзере."
+  "Press {0}, then {1} on the glowing vent.": "Нажмите {0}, потом {1} на светящемся гейзере.",
+  "Flies home to load": "Летит за боезапасом",
+  "The bomber was shot down": "Бомбардировщик сбит",
+  "The missile was shot down": "Ракета сбита"
  },
  "battle: building and money": {
   "Needs {0}": "Нужно: {0}",
@@ -3706,7 +3709,12 @@
   "Restart mission": "Начать заново",
   "Next mission": "Следующая миссия",
   "Try again": "Ещё попытка",
-  "About {0} minutes": {"one": "около {0} минуты", "few": "около {0} минут", "many": "около {0} минут", "other": "около {0} минут"},
+  "About {0} minutes": {
+   "one": "около {0} минуты",
+   "few": "около {0} минут",
+   "many": "около {0} минут",
+   "other": "около {0} минут"
+  },
   "All your units are lost.": "Вы потеряли всех юнитов.",
   "Your base is lost.": "Вы потеряли базу.",
   "Station Nine": "Девятая станция",
