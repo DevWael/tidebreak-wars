@@ -47,6 +47,7 @@ public sealed partial class Builder
             Cover(_world.Types[type], _world.Types[type].Cost);
             _ordered[type]++;
             if (_world.Types[type] is { Helps: true } or { Pulls: true }) _nextHelper = _world.Tick + HelperRest;
+            if (_world.Types[type].Robs) { _nextSpy = _world.Tick + SpyRest; return; }
             if (_world.Types[type].Role == Role.Spy) { _nextHacker = _world.Tick + 100 * Second; return; }
         }
     }

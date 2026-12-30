@@ -63,6 +63,7 @@ public sealed partial class World
         bool bursts = TypeOf(i).Ability.Use == AbilityUse.Burst && Auto[i];
         if (!free && !bursts) return;               // it does exactly what it was told
         if (TypeOf(i).Guns.Length == 0 && LureOf(i) is >= 0 and var lure && CharmerOf(lure) != i) return; // a hypnotist who has found somebody looks away for nobody
+        if (IsMasked(i) && order == OrderKind.None) return; // whoever plays another man waits where he was told to
         LookAround(i);
         bool contact = _seenCount > 0;
         if (contact)

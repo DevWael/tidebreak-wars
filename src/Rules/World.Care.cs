@@ -11,7 +11,7 @@ public sealed partial class World
     /// <summary>What it had in mind to do by itself is over: there is a new order, or a new master.</summary>
     private void ForgetPlans(int i) => _host[i] = _calm[i] = _lane[i] = _laneAt[i] = _sally[i] = _away[i] = _aside[i] = _asksAgain[i] = _mendFrom[i] = 0;
 
-    private bool StaysPut(int i) => Locked[i] && !_ownLock[i] || Stances[i] == Stance.HoldGround || _landsAt[i] != 0 || _stunned[i];
+    private bool StaysPut(int i) => Locked[i] && !_ownLock[i] || Stances[i] == Stance.HoldGround || _landsAt[i] != 0 || _stunned[i] || IsMasked(i);
 
     /// <summary>Nothing to do, no orders that wait, and free to move.</summary>
     internal bool MayStepOut(int i) => Tick >= _busyUntil[i] && Order[i] == OrderKind.None && _plan[i].Count == 0 && !HasStanding(i) && !StaysPut(i) && !TypeOf(i).Jet && !_queued[i] && !(_onSally[i] && _step[i] >= 0) && Has(i, Wit.StepsOut);
