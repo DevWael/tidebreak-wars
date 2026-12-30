@@ -7,7 +7,7 @@ a_ukraine_flood0 | quiser | [splash, up and out] Maré cheia! [swings her legs, 
 a_ukraine_ebb0 | ponte | [plops down, amused] Maré baixa! [cheeky, bounces up on ponte] Quem precisa de ponte? | -
 a_ukraine_tide_risk0 | sobe | [quick and bright, no breath first] Tá entrando água nos veículos! [shoves from below, first sobe highest] Sobe, sobe, sobe! | -
 a_ukraine_ship_risk0 | raso | [scolding, sharp and quick] Ô, navio, praia não é vaga! [the peak, thrown far out on raso] Sai do raso! [snaps it off] Anda! | -
-a_ukraine_ship_aground0 | encalhou | [bumps into it, encalhou short and high] Navio encalhou! [quick idea, sparkling] Dá pra empurrar? [ball stops rolling] Não. [honest, much lower] Não dá, não. | -
+a_ukraine_ship_aground0 | encalhou | [bumps into it, encalhou short and high] Navio encalhou! [quick idea, sparkling] Dá pra empurrar? [drops flat, all the bounce gone] Não. [honest, much lower] Não dá, não. | -
 a_ukraine_tank_drowned0 | limpinho | [starts bright, voice runs out] Afundou um veículo... [low, small, no bounce on limpinho] Tava tão limpinho. | -
 a_ukraine_sea_stopped0 | secar | [pours it out, grins] O prédio encheu d'água! [shrugs, two little steps down to secar] Só volta quando secar! | -
 a_ukraine_ice_risk0 | cima | [bright and sharp, one spark] Tá rachando o gelo! [hard and high on cima] Sai de cima! [again, lower] Sai! | -
@@ -22,7 +22,7 @@ a_ukraine_attacked0 | apanhando | [one rush upwards to apanhando] Ei, nossa unid
 a_ukraine_base_attacked0 | base | [far too loud, sharp on base] É ataque na base! [all on one deaf note] Meu ouvido tá apitando! | Confusão na base! Meu ouvido tá apitando!
 a_ukraine_hq_danger0 | dentro | [wide awake, over the noise, loud] O QG tá tremendo! [fast, almost a laugh, peak on dentro] E eu tô dentro! [one short hard call] Socorro! | -
 a_ukraine_building_lost0 | minha | [bounces once, then rolls out] Lá se foi um prédio. [softer, a step lower on minha] A fiação era minha... | -
-a_ukraine_command_lost0 | sim | [the ball lies still, low, no bounce] O QG caiu. [checks, a small catch] Eu ainda tô na linha. [flares up, stubborn on sim] Tô, sim! | -
+a_ukraine_command_lost0 | sim | [all the bounce gone, low and still] O QG caiu. [checks, a small catch in the breath] Eu ainda tô na linha. [flares up, stubborn on sim] Tô, sim! | - | speed=normal | loud=normal
 a_ukraine_unit_lost0 | ai | [dull, no spring] Menos uma unidade. [tiny, through her teeth] Ai. | -
 a_ukraine_ship_lost0 | lindão | [slips under, trailing] Afundou um navio... [half smile, voice bends on lindão] Tchau, lindão. | -
 a_ukraine_air_lost0 | nada | [lands flat, short] O avião caiu. [waits for a reply, fades on nada] Eu chamo, chamo, e nada. | -

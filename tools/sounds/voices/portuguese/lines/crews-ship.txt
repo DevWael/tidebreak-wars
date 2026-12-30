@@ -16,6 +16,6 @@ v_ship_attack4 | consideração | [rising, chest out, ceremonial] Com elevada es
 v_ship_ability0 | permitem | [quiet pride, permitem a little taller] Agora, se me permitem. | Agora é a nossa vez.
 v_ship_ability1 | Música | [rings out, glowing on Música] Música, maestro! | Pode tocar, maestro!
 v_ship_ability2 | ouvidos | [grand, filling the hall] Senhoras e senhores... [leans down, confidential, lifts on ouvidos] tapem os ouvidos. | Senhoras e senhores... vem barulho aí.
-v_ship_retreat0 | horas | [mild surprise, light lift on horas] Já são essas horas? | Puxa, como é tarde.
+v_ship_retreat0 | hora | [mild surprise, light lift on hora] Já é essa hora? | Puxa, como é tarde. | speed=quick | loud=normal
 v_ship_retreat1 | saída | [clipped, dignity rises on saída] Já estávamos de saída. | Nós já íamos embora.
 v_ship_retreat2 | demais | [lowered voice, smiling and round] Estava tudo ótimo. [straightens up, dry little fall on demais] Até demais. | Foi muito agradável. Com licença.

@@ -1,6 +1,6 @@
 v_egypt_select0 | apareceu | [swings wide open into apareceu] Olha só quem apareceu! | -
 v_egypt_select1 | Tudo | [soft, small, rising] Pra você? [gives the shop away, rolling] Tudo! | -
-v_egypt_select2 | coração | [sung, golden, falling on coração] Ai, meu coração... [suddenly spoken, half a tone up] oi? | -
+v_egypt_select2 | coração | [sung, golden, falling on coração] Ai, coração... [suddenly spoken, half a tone up] oi? | - | speed=normal | loud=loud
 v_egypt_select3 | elogio | [caught, smoothing it over fast] A gente tava falando de você. [adds the sugar, sing-song on elogio] Só elogio! | -
 v_egypt_move0 | menos | [pulls on the beat, opens on menos] Canta que pesa menos! | -
 v_egypt_move1 | músicas | [hums it, músicas held long, rocks down] Fica a duas músicas daqui. | -

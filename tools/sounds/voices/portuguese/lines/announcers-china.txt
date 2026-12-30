@@ -20,7 +20,7 @@ a_china_vent_lost1 | volta | [states the problem, slow] O gêiser está com eles
 a_china_vent_threat0 | gêiser | [high, like a snap, on gêiser] O gêiser! [no gap, on one tone] Eles querem o gêiser! [lower, short] Corram lá! | -
 a_china_attacked0 | responder | [clear, sharp, first step] Atacaram uma unidade! [faster, points, up on responder] É a sua vez de responder! | Uma unidade pede ajuda! É a sua vez de responder!
 a_china_base_attacked0 | base | [wide, loudest on base] Atacaram a base! [level, for a full hall] Larguem o lápis! [lower, pushed away] Corram! | A base está tremendo! Larguem o lápis! Corram!
-a_china_hq_danger0 | Consertem | [all in one breath, climbing] O QG está tombando! [the peak, loud and clear] Consertem! [lower, very short] Rápido! | -
+a_china_hq_danger0 | Consertem | [all in one breath, climbing] O QG está caindo! [the peak, loud and clear on Consertem] Consertem! [lower, very short] Rápido! | - | speed=rush | loud=shout
 a_china_building_lost0 | página | [calm, one beat of regret] Um prédio a menos. [stroke of the pen, then brighter on página] Risca e vira a página. | -
 a_china_command_lost0 | pé | [flat, straight through] O QG acabou. [quieter, asks it for him] E a aula? [one beat, then dry and certain] Continua. [same breath, warm on pé] De pé. | -
 a_china_unit_lost0 | pena | [small full stop] Uma unidade não voltou. [breath through it, sinks on pena] Que pena. [nods, evenly on] Continue. | - | speed=normal

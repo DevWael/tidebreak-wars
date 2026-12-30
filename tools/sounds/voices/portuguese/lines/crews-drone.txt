@@ -15,7 +15,7 @@ v_drone_attack3 | gênio | [murmurs as she zooms closer] Atrás da plantinha. [a
 v_drone_attack4 | arraso | [flat start, arraso unexpectedly bright] Tá bom, eu arraso. | Tá bom, eu faço direito.
 v_drone_ability0 | lindo | [caught off guard, lindo high and warm] Peraí, isso foi lindo! | Nossa, que bonito!
 v_drone_ability1 | minha | [mild, minha lifted half a tone] A ideia foi minha. | Eu pensei nisso.
-v_drone_ability2 | emocionada | [businesslike, on a string] Se perguntarem, [stop, then the driest note she has] tô emocionada. | Se perguntarem, tô contente.
+v_drone_ability2 | emocionada | [press-office voice, level and quick] Se perguntarem, [stop, then her driest note, emocionada stretched long] tô emocionada. | Se perguntarem, tô contente. | speed=normal | loud=normal
 v_drone_retreat0 | beleza | [three fast taps, truly alarmed] Não, não, não... [flat again, as if nothing] beleza. | Ai, ai, ai... beleza.
 v_drone_retreat1 | bichinho | [unguarded, a shade warmer on bichinho] Pra casa, bichinho. | Hora de ir, bichinho.
 v_drone_retreat2 | medo | [too fast, medo slightly higher] Não fiquei com medo. [turns a page, flat again] Só avisando. | Nem fiquei nervosa. Só avisando.
