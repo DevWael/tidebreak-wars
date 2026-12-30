@@ -12,14 +12,14 @@ m_xii1_sesame1 | 开门 | [trembling with elegance] 十二号站，指挥官！�
 m_xii1_yes0 | 几块 | [turns up at once, bright] 哎，来了！ [quick, businesslike, up on 几块] 几块糖？ | -
 m_xii1_shove0 | 自己 | [never slowing, quite low] 孩子们，挪一挪。 [drier, 自己 lightly pressed] 椅子我自己带了。 | -
 m_xii1_settled2 | 杯子 | [in passing, 杯子 a shade slower] 那门后头有杯子。 [firmer, even, settled] 我喝完茶就回家。 | -
-m_xii1_code0 | 杯子 | [breathes 杯子 like a jewel] 杯子。 [quick hushed order] 记下来。 [long and thin, word by word] 底下画条线。 | -
+m_xii1_code0 | 杯子 | [breathes 杯子 like a jewel] 杯子。 [short hushed order] 记下来。 [long and thin, word by word] 底下画条线。 | -
 m_xii1_drunk3 | 回家 | [short, contented, closed] 喝完了。 [level, not asking, 回家 put down short] 来个人送我回家。… [one tone lower, after a stop] 靴子先擦干净。 | -
 m_xii1_early0 | 回来了 | [howls 回来了, already running] 回来了！ [puffing, defends himself, short of breath] 我是说二十分钟， [triumphant over his shoulder, already fading] 可没说从什么时候算起！ | -
 m_xii1_arrived3 | 漂走 | [gracious, held a little long] 指挥官…… [silk with a thread pulled, 漂走 wobbles] 我的椅子漂走了。 | -
 m_xii1_cafe0 | 茶馆 | [counting under his breath, slowing] 二十二把椅子，一个人都没坐。… [hardly believes it, 茶馆 hummed low] 我好像…开了家茶馆。 | -
 m_xii2_briefing0 | 戈尔纳 | [broad, slow count, chest voice] 那扇门有两个把手。 [shorter, proud] 一个在咱们这儿， [drops close, scandalised, 戈尔纳 hissed] 一个在戈尔纳那儿。 | -
 m_xii2_briefing1 | 从来 | [too warm, 从来 held long] 别人的东西，我从来不碰。 [backs away, purring] 晚安，指挥官。 | -
-m_xii2_briefing2 | 阿妮萨 | [a whisper like a barrel rolling] 全村都睡了。 [swallows, 阿妮萨 smallest of all] 谁要是吵醒阿妮萨奶奶， [hoarse, quick, washing his hands] 可别说认识我。 | -
+m_xii2_briefing2 | 阿妮萨 | [a whisper like a barrel rolling] 全村都睡了。 [swallows, 阿妮萨 smallest of all] 谁要是吵醒阿妮萨奶奶， [hoarse, short, washing his hands] 可别说认识我。 | -
 m_xii2_nobody0 | 轻点儿 | [bellows like over water, 轻点儿 the loudest] 从后头绕，轻点儿！ [enchanted with himself, rolling down] 我走路，从来没人听见过！ | -
 m_xii2_shouts0 | 搭腔 | [tiny careful call] 老大…… [kindly, almost sorry, 搭腔 just breath] 对岸都有人搭腔了。 | -
 m_xii2_first-window0 | 谁都 | [one short frozen hiss] 那是人家的窗户！ [hoarse, 谁都 louder than he thinks] 谁都别喘气。 | -
@@ -40,7 +40,7 @@ m_xii2_wedding0 | 没开过 | [bursts out, voice cracking] 玻璃柜？！ [wail
 m_xii3_briefing0 | 吊车 | [announces the state of things, loud] 灯塔躺咱们门上了！ [wounded, softer] 好声好气劝了，就是不起来。 [thumps each word, 吊车 hardest] 得来台吊车！ | -
 m_xii3_briefing1 | 大炮 | [generous, wide and warm] 吊车我有。 [a sigh of deep sympathy] 可惜， [small, as if by chance, 大炮 lightest] 大炮我也有。 | 吊车我有。可惜，帮手我也有。
 m_xii3_briefing2 | 谁都 | [no smile for once, firm on 谁都] 我倒茶的地方，谁都不许开枪。 [lighter, moving again] 这事没商量。 | 我倒茶的地方，谁都不许吵架。这事没商量。
-m_xii3_comes0 | 别动 | [calls while passing by, 别动 stretched lightly] 您站着别动，我就过来。 [professional pride, quick and neat] 我可不追着客人跑。 | -
+m_xii3_comes0 | 别动 | [calls while passing by, light on 别动] 您站着别动，我就过来。 [professional pride, quick and neat] 我可不追着客人跑。 | -
 m_xii3_go3 | 喝茶 | [a headline, loud and very sure] 什么都逃不过那几门炮！… [one stop, lower, all dignity on 喝茶] 喝茶的时候除外。 | 什么都逃不过山上那些人！喝茶的时候除外。
 m_xii3_stands3 | 五块 | [brisk, breathless, all in one] 快喝吧。下一桌是炮兵那几位爷， [hushed gossip, shocked, leans on 五块] 每人五块糖！ | 快喝吧。下一桌是山上那几位爷，每人五块糖！
 m_xii3_inside5 | 心动 | [slow and dry, tasting each word] 诸位跟着个茶盘就进来了。 [cooler, one straight line] 我很生气。 [forgets her claws, 心动 quietly true] 也有一点点…心动。 | -

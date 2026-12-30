@@ -3,9 +3,9 @@ a_pakistan_winning0 | 赢 | [blossoms upward, highest on 赢] 眼看就要赢了
 a_pakistan_losing0 | 快一点 | [thin and high, no bow] 他们快赢了！ [quick apology, lands sharp on 快一点] 恕我失礼，请您快一点！ | -
 a_pakistan_flood_soon0 | 高处 | [short bright arch, climbing] 涨潮了！ [the peak, bright and hurried on 高处] 请各位上高处！ [a shade lower, clear and even] 只有十秒！ | -
 a_pakistan_ebb_soon0 | 深水区 | [from the top, stepping down] 退潮了！ [calls the ships, lowest on 深水区] 请船都去深水区！ [short arch, quick] 只有十秒！ | -
-a_pakistan_flood0 | 腾好 | [round, hardly any weight] 潮水涨上来了。 [one long level line, soft on 腾好] 航道给您腾好了。 | -
+a_pakistan_flood0 | 腾出来 | [round, hardly any weight] 潮水涨上来了。 [one long level line, soft on 腾出来] 航道给您腾出来了。 | -
 a_pakistan_ebb0 | 您先请 | [settles low, light and quick] 潮水退下去了。 [opens a door, lifts on 您先请] 车可以过了，您先请。 | -
-a_pakistan_tide_risk0 | 再高 | [jumps up, all breath] 您的车要淹了！ [pleads, highest on 再高] 麻烦再高一点！ [quick, falling behind] 再高一点！ | -
+a_pakistan_tide_risk0 | 再高 | [jumps up, all breath] 您的车要淹了！ [pleads, highest on the first 再高] 麻烦再高一点！ [quick, falling behind] 再高一点！ | -
 a_pakistan_ship_risk0 | 深水区 | [hurried, sinking with the water] 水越来越浅了！ [leaps up, full weight on 深水区] 船，麻烦快去深水区！ | -
 a_pakistan_ship_aground0 | 动不了 | [soft arch, sinks on 动不了] 船搁浅了，动不了了。 [gentle, apology slides under] 真抱歉。 | -
 a_pakistan_tank_drowned0 | 太快 | [sinks, soft and level] 有辆车没能上岸。 [quieter, thin breath, on 太快] 潮水……来得太快了。 | - | speed=normal
@@ -13,7 +13,7 @@ a_pakistan_sea_stopped0 | 等一等 | [mild news, falls softly] 那座楼泡在�
 a_pakistan_ice_risk0 | 上岸 | [brittle, high, very fast] 冰裂开了！ [pulls him, peak on 上岸] 请车辆上岸，快快快！ | -
 a_pakistan_ice_ship_risk0 | 结冰 | [cold, sharp on 结冰] 船边上都结冰了！ [quick, a hard edge underneath] 请马上开出来！ | -
 a_pakistan_ice_broken0 | 洞 | [careful, sets it down] 冰面吞了一辆车。 [voice empties, lands on 洞] 那儿……只剩一个洞了。 | -
-a_pakistan_vent_taken0 | 恭喜 | [warm, bows down, smiles up on 恭喜] 热泉是您的了，恭喜恭喜。 | -
+a_pakistan_vent_taken0 | 恭喜 | [warm, the first 恭喜 lifts, the second falls] 热泉是您的了，恭喜恭喜。 | -
 a_pakistan_vent_taken1 | 真好看 | [light, says it to the glass] 有热泉了。 [melting, lingers on 真好看] 这盏小绿灯，真好看。 | -
 a_pakistan_vent_lost0 | 没礼貌 | [astonished, up at the end] 他们把热泉拿走了。 [lips tight, very small on 没礼貌] 真没礼貌。 | -
 a_pakistan_vent_lost1 | 要回来 | [regretful little step down] 我们丢了一处热泉。 [sweet and light, firm steel on 要回来] 要不，咱们去要回来？ | -
@@ -24,9 +24,9 @@ a_pakistan_hq_danger0 | 要塌 | [high and clear, full weight on 要塌] 指挥�
 a_pakistan_building_lost0 | 对不起 | [tiptoes in, level] 打断您一下……我们没了一座楼。 [bends down, soft weight on 对不起] 真对不起。 | -
 a_pakistan_command_lost0 | 看得见 | [hushed, long arch sinking] 指挥中心……不在了。 [pause, then a warm thread on 看得见] 我这儿，还看得见您。 | -
 a_pakistan_unit_lost0 | 少 | [quiet, lifts, then hangs] 我叫了三声，没人应。 [even, a step down on 少] 我们少了一个。 | -
-a_pakistan_ship_lost0 | 灭 | [slides down, soft weight] 有条船沉下去了。 [two soft steps down to 灭] 她的灯，灭了。 | -
+a_pakistan_ship_lost0 | 捂着 | [slides down, soft weight] 有条船沉下去了。 [half voice, held close, warm on 捂着] 那个小光点，我还用手捂着呢。 | -
 a_pakistan_air_lost0 | 一圈 | [neutral report, thins out] 有架飞机没回来。 [quieter, a small breath before 一圈] 我再等它一圈。 | - | moment=The green line went round once more and it wasn't there. You know the answer, and still you give it one more turn.
-a_pakistan_air_raid0 | 好多 | [sudden, high, clear as a bell] 他们的飞机到您头上了！ [counting fails her, breathy on 好多] 好多，好多呀！ | -
+a_pakistan_air_raid0 | 好多 | [sudden, high, clear as a bell] 他们的飞机到您头上了！ [counting fails her, breathy on the second 好多] 好多，好多呀！ | -
 a_pakistan_submarine0 | 别出声 | [low, nearly flat] 潜艇，就在我们下面。 [tighter, between closed teeth, on 别出声] 麻烦您，别出声。 | -
 a_pakistan_bridge_down0 | 找条路 | [clean fall on the last] 桥塌了。 [busy, hopeful, turns up on 找条路] 您稍等，我给您找条路。 | -
 a_pakistan_capturing0 | 站住 | [indignant, climbing] 他们进了我们的楼！ [higher, as if in a queue] 哎，请问…… [all manners gone, hard on 站住] 站住！ | - | moment=Red points walk up the stairs of your house, and in seconds it is theirs. You begin with a polite question, and it turns into a command.
@@ -40,7 +40,7 @@ a_pakistan_bad_place0 | 旁边 | [cushioned, soft, tips upwards] 这儿恐怕不
 a_pakistan_job_cancelled0 | 取消 | [quick nod, soft bow on 取消] 好的，给您取消了。 | -
 a_pakistan_sold0 | 真想 | [tidy, short soft fall] 楼卖掉了。 [doubt creeps in, slower, lifts on 真想] 您……是真想卖吧？ | -
 a_pakistan_repair_start0 | 师傅 | [smooth, one round arch] 已经在修了。 [calls it gently across, up on 师傅] 几位师傅，劳驾了。 | - | moment=Workmen walk out to a damaged house. You wave to them through the window and thank them before they have begun.
-a_pakistan_enemy_power0 | 吓人 | [chilled, sharp edge on 吓人] 他们造了件好吓人的武器！ [urgent, lower, words hurried] 求您，快去拆了它！ | 他们造了个好吓人的东西！求您，快去拆了它！
+a_pakistan_enemy_power0 | 吓人 | [chilled, sharp edge on 吓人] 他们造出件好吓人的武器！ [urgent, lower, words hurried] 求您，快去拆了它！ | 他们造出个好吓人的东西！求您，快去拆了它！
 a_pakistan_enemy_ready0 | 一起 | [tense, high, hard] 他们的武器准备好了！ [lower, fast, very clear on 一起] 请大家别站在一起！ | 他们那东西准备好了！请大家别站在一起！
 a_pakistan_strike0 | 红圈 | [thrown out, not yet full] 掉下来了！ [racing, peak on 红圈] 快出红圈！ [lower, short and raw] 别客气了，跑！ | - | moment=A white point drops towards the red circle, and only seconds are left. You tell them all by radio to forget their manners and run.
 a_pakistan_strike_stopped0 | 真的 | [disbelieving, long and soft] 拦住了…… [audible breath, then a small lift on 真的] 真的拦住了。 [tiny and light, falling] 您喝口水吧。 | -

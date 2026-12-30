@@ -7,7 +7,7 @@ v_ship_move0 | 起锚 | [clear lift on 起锚, rest feather light] 起锚吧，�
 v_ship_move1 | 散散步 | [murmured, unhurried, long on 散散步] 咱们散散步。 | -
 v_ship_move2 | 稳着 | [cool, half aside, 稳着 lightly pressed] 不必赶，稳着走。 | -
 v_ship_move3 | 看不够 | [hums into it, warmth opens on 看不够] 这景致，看不够。 | -
-v_ship_move4 | 下午茶 | [unruffled, level] 耽误不了 [places 下午茶 lightly, like a cup] 下午茶。 | -
+v_ship_move4 | 下午茶 | [unruffled, level, 下午茶 set down lightly] 耽误不了下午茶。 | -
 v_ship_attack0 | 我先 | [courtly, tilted up] 您不先？ [firm step down on 我先] 那我先。 | 那我就不客气了。 | moment=Two gentlemen meet at a narrow door and lift their hats. He waits exactly as long as politeness asks, and then he walks through first. | to=rival
 v_ship_attack1 | 得罪 | [brisk apology, leans on 得罪] 得罪了，各位。 | 借过，借过，各位。
 v_ship_attack2 | 走 | [silk, holding them all back] 诸位，劳驾…… [cracks like a flag on 走] 走！ | 诸位，稳住……走！

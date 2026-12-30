@@ -32,17 +32,17 @@ m_nine2_race0 | 比你多 | [announced loud to the whole room] 三个基地，�
 m_nine2_race20 | 运金车 | [very low, almost bored] 赌就赌。 [snaps upright, crisp on 运金车] 指挥官，运金车出动！ | -
 m_nine2_tax0 | 查税 | [nurse-soft, unhurried] 请勿惊慌。 [level again, 查税 slipped in politely low] 这只是例行查税。 | -
 m_nine2_paid10 | 你呢 | [smooth as cream, slightly too quick] 我那份交过了。 [turned on him sweetly, 你呢 lifted] 你呢，哈特姆？ | -
-m_nine2_paid20 | 头一个 | [bursts out, mouth half full] 早付了！ [higher, digging in, defiant on 头一个] 我还是头一个付的！ | -
-m_nine2_pays2 | 三位 | [sincere, quick] 谢谢。这是一位的费用。 [counting heads, slower, voice held up] 你们是… [bright, 三位 as if it were nice news] 三位。 | -
+m_nine2_paid20 | 头一个 | [bursts out, mouth half full] 早交了！ [higher, digging in, defiant on 头一个] 我还是头一个交的！ | -
+m_nine2_pays2 | 三位 | [sincere, low and level] 谢谢。这是一位的费用。 [counting heads, slower, voice held up] 你们是… [bright, 三位 as if it were nice news] 三位。 | -
 m_nine2_asks1 | 九十九万 | [brisk clerk, running a finger down] 加上{1961年|一九六一年}以来的利息， [rattled off in one breath, 九十九万 lightly tapped] 共计{999,999|九十九万九千九百九十九}。 [looks past you, singsong] 下一位。 | -
 m_nine2_idea0 | 履带 | [at your ear, hushed, conspiring] 指挥官，我有个更好的主意。… [a delighted low rumble on 履带] 带履带的。 | -
 m_nine2_storm2 | 西边 | [finger on the map, 西边 crisp] 退潮以后，西边的墙有个缺口。 [mumbled quickly, coins and guilt] 给，我就剩这点钱了。 | -
 m_nine2_last-word0 | 结束 | [glasses off, 结束 a tone deeper] 参观时间已结束。 [quiet and even, no smile] 请离开海岸。 | -
 m_nine2_ribbon0 | 剪彩 | [calls it out, broad and festive] 门开了，指挥官！ [swells with pride, up on 剪彩] 就等您来剪彩了！ | -
 m_nine2_taken2 | 下一站 | [neat and level, no regret] 本收费站已关闭。 [warmly helpful, 下一站 points upward] 请到下一站缴费。 | -
-m_nine2_who0 | 到底 | [slow and level, then a stop] 说吧，哈特姆。 [silky, laying the trap, lingers on 到底] 你到底付了多少？ | -
-m_nine2_nothing0 | 一分 | [one stop, shrinks, 一分 high and thin] …一分没付。 [suddenly curious, low] 你呢？ | -
-m_nine2_all0 | 您 | [the dignity slips, half a laugh] 我也没付。 [ashamed, slows down, warm weight on 您] 指挥官，看来是您替大家付了。 | -
+m_nine2_who0 | 到底 | [slow and level, then a stop] 说吧，哈特姆。 [silky, laying the trap, lingers on 到底] 你到底交了多少？ | -
+m_nine2_nothing0 | 一分 | [one stop, shrinks, 一分 high and thin] …一分没交。 [suddenly curious, low] 你呢？ | -
+m_nine2_all0 | 您 | [the dignity slips, half a laugh] 我也没交。 [ashamed, slows down, warm weight on 您] 指挥官，看来是您替大家交了。 | -
 m_nine3_briefing0 | 信 | [in at the door, quick, half breathless] 那台机器可以休息了！ [hushed, 信 held up to the light, longer] 有封信上写着呢， [quick again, amazed, falling] 还是{1961年|一九六一年}的。 | -
 m_nine3_briefing1 | 邮袋 | [flat shrug, spoon going round] 信一直没送到。 [as if this explained everything, lands on 邮袋] 我们从邮袋里翻出来的。 | -
 m_nine3_briefing2 | 稳一点 | [drawing the line, clear and low] 从冰上过，把信送到冰峡要塞。 [catches your sleeve, 稳一点 long and soft] 还有，拜托，开稳一点。 | -
@@ -52,7 +52,7 @@ m_nine3_road0 | 夏天 | [cool, window sliding open] 本路段冬季封闭。 [p
 m_nine3_snow0 | 暖和 | [chest out against the wind, voice shivering] 这种风暴，我们老家也有！ [teeth chattering, stubborn weight on 暖和] 就是暖和点儿！ | -
 m_nine3_calm1 | 好意 | [barely moving her lips, almost no voice] 它在替我们拦着海水。 [floats up on 好意] 是好意， [darker, one step lower] 还是圈套？ | -
 m_nine3_hurry0 | 千万 | [one breath, tight and level] 潮水一来，冰就裂！ [cuts through, high, bites 千万] 千万别待在上面！ | -
-m_nine3_arrives1 | 有信 | [forgets the gong, a quick high breath] 有信！… [very quiet, slower with every number] 自{1961年|一九六一年}以来， [nearly laughing, voice thinning] 没有人给我写过信。 | -
+m_nine3_arrives1 | 有信 | [forgets the gong, one high breath] 有信！… [very quiet, slower with every number] 自{1961年|一九六一年}以来， [nearly laughing, voice thinning] 没有人给我写过信。 | -
 m_nine3_stamp0 | 邮票 | [the smile stops halfway] 请稍等。… [colder, lands on 邮票] 这封信没有贴邮票。 | -
 m_nine3_refused2 | 不受理 | [recites the rule evenly, 不受理 sinks] 未贴邮票的信件恕不受理。 [almost a request, then closed] 请离开柜台。 | -
 m_nine3_stamps0 | 我有 | [leaps up on 我有, hand in the air] 邮票？我有！ [hears himself, dives low, much faster] 别问我为什么。 | -
@@ -77,12 +77,12 @@ m_nine3two_stuck-ship7 | 别问 | [rattled off fast, looking away] 邮票在我�
 m_nine3two_sails9 | 又是船 | [solemn captain's speech, broad and deep] 路成海了！ [cap in the air, 又是船 shouted high] 我的船，又是船了！ | -
 m_nine3two_sunk2 | 还有 | [tender, very low] 别哭，洛蕾塔。 [brighter, up on 还有] 我还有邮票。 | -
 m_nine4_briefing0 | 底下 | [breath only, lamp turned low] 总站… [one step lower, 底下 pressed down] 就在九河城底下。 | -
-m_nine4_briefing1 | 晚上去 | [ticked off low and quick] 它晚上关门。 [delighted hiss, 晚上去 stretched] 那我们就晚上去。 [lower, quietly proud] 谁都想不到。 | -
+m_nine4_briefing1 | 晚上去 | [ticked off low and quick] 它晚上关门。 [delighted hiss, 晚上去 all breath] 那我们就晚上去。 [lower, quietly proud] 谁都想不到。 | -
 m_nine4_briefing2 | 衬衫 | [as if asking for salt, light, level] 您去把城拿下。 [resigned, a sigh before 衬衫] 我们等哈特姆…找着衬衫。 | -
-m_nine4_quiet0 | 小声 | [quick, on one breath] 指挥官，让步兵上船。 [almost no voice, 小声 drawn out] 拜托，小声点。 | 指挥官，让大家上船。拜托，小声点。
+m_nine4_quiet0 | 小声 | [quick, on one breath] 指挥官，让步兵上船。 [almost no voice, 小声 thinnest of all] 拜托，小声点。 | 指挥官，让大家上船。拜托，小声点。
 m_nine4_loud0 | 好运 | [huge, 好运 rolls across the water] 祝您好运！！！ [hears the echo, shrinks to a squeak] 指挥官…… | -
 m_nine4_closed0 | 明早 | [a yawn folded away] 本站已关闭。 [kind, half asleep, 明早 yawned softly] 请明早再来。 | -
-m_nine4_inside6 | 同时 | [reads it off the plan, clear] 两座城门是两道锁， [firmer, underlines 同时 evenly] 得同时开。 [quick, lifting] 直升机马上到。 | -
+m_nine4_inside6 | 同时 | [reads it off the plan, clear and level] 两座城门是两道锁， [firmer, underlines 同时 evenly] 得同时开。 [quick, lifting] 直升机马上到。 | -
 m_nine4_sunrise0 | 快 | [tight, high, pressed for time] 天快亮了，指挥官！ [drives it, short, 快 the hardest beat] 两座城门，快！ | -
 m_nine4_hired2 | 六十五年 | [checks the list, a caught breath] 你们是夜班的。 [trying to be strict, firm but slow] 你们… [the scolding melts away, 六十五年 falls warmly] 迟到了{65年|六十五年}。 | -
 m_nine4_yes0 | 快说 | [through a fixed smile, lips hardly open] 说“是”，指挥官。 [elbow in the ribs, 快说 faster, sharper] 快说“是”。 | -
@@ -90,12 +90,12 @@ m_nine4_duty1 | 归你们 | [official and warm, 归你们 handed over] 我的守
 m_nine4_pay0 | 工钱 | [thinks aloud, drawn out] 这么说，我们给它打工了？ [businesslike, up on 工钱] 工钱多少？ | -
 m_nine4_coffee0 | 六十五 | [proud of the terms, voice up] 每年一杯咖啡。 [adding up, murmured, held] 你们… [generous, a small gong on 六十五] 攒了{65杯|六十五杯}。 | -
 m_nine4_early0 | 南边 | [alarmed, voice jumps up on 南边] 日班来了！从南边来的！ [drops, appalled by such manners] 一个个还挺积极。 | -
-m_nine4_manager1 | 很忙 | [tiny breath in, off the script] 哦。日班主管来了。 [hissed through a smile, 很忙 highest] 请装作很忙。 | -
+m_nine4_manager1 | 很忙 | [tiny breath in, off the script] 哦。日班主管来了。 [hissed through a smile, 很忙 pressed out] 请装作很忙。 | -
 m_nine4_rockets1 | 真大 | [climbs all the way, 真大 the widest] 这主管块头可真大！ [quick and helpful, drops behind] 指挥官，我派最好的火箭来！ | 这主管块头可真大！指挥官，我派最好的弟兄来！
 m_nine4_ends2 | 打开 | [warm bell, end of the day] 你们下班了。 [grand and slow, 打开 spread wide] 大门为两位指挥官…打开。 | -
 m_nine4_ship0 | 哈特姆 | [radio close, cramped] 潜艇里的是我们。… [flat, every excuse leans on 哈特姆] 名字是哈特姆取的。 | -
 m_nine4_small0 | 挤 | [small, squeezed thin, 挤 pressed out] 干净是干净，就是挤了点。 [lets go a little, polite and hurried] 指挥官，麻烦快点儿。 | -
-m_nine4_sunk2 | 衬衫 | [cheerful, water in the voice] 我们会游泳。 [one second of grief, 衬衫 low, long] 衬衫不会。 [calls out, wide and happy] 再来一艘！ | -
+m_nine4_sunk2 | 衬衫 | [cheerful, water in the voice] 我们会游泳。 [one second of grief, heavy on 衬衫] 衬衫不会。 [calls out, wide and happy] 再来一艘！ | -
 m_nine4_enter2 | 一件 | [eyes on the list, level tick] 两位指挥官。 [same tick, 一件 a hair longer] 一件衬衫。 [warmer, very civil] 请进。 | -
 m_nine4_after0 | 你 | [exquisite, lingers on 你, no hurry at all] 你先请，哈特姆。 | -
 m_nine4_no0 | 你 | [high chuckle, waving it off] 不不不。 [big and generous, leaning on 你] 你先请。 | -
@@ -104,7 +104,7 @@ m_nine4two_briefing2 | 我们俩 | [counted on the map, 我们俩 evenly weighte
 m_nine4two_loretta0 | 山上 | [big chest behind the whisper, 山上 pushed forward] 洛蕾塔，先收拾山上的炮。 [guilty, lower, a little smaller] 哪条船它们都听得见。 | 洛蕾塔，先收拾山上的大家伙。哪条船它们都听得见。
 m_nine4two_hill-taken2 | 已经 | [museum guide, bright, reading a sign] 请勿触摸夜班的炮。 [stops short, small and human] 哦。… [still polite, 已经 sinks with regret] 你们已经摸了。 | 请勿触摸夜班的灯。哦。你们已经摸了。
 m_nine4two_sees0 | 眼神 | [lectures, neat, 眼神 pinched and high] 炮是大，眼神差。 [lowers it, the secret of the trade] 我们朋友看得见的，它才打得着。 | 个头是大，眼神差。我们朋友看得见的，它才够得着。
-m_nine4two_inside7 | 我有 | [murmured, tracing a yellow line] 大门有两道锁： [quicker, clicks into place, level] 两座城门，得同时开。 [on her feet, 我有 sparks upwards] 直升机，我有！ | -
+m_nine4two_inside7 | 我有 | [murmured, tracing a yellow line] 两座城门是两道锁， [quicker, clicks into place, level] 得同时开。 [on her feet, 我有 sparks upwards] 直升机，我有！ | -
 m_nine4two_fly2 | 飞吧 | [puffs up, loud credit in the voice] 炮都关了！开关是我找到的！ [throws 飞吧 high, wide open] 飞吧，洛蕾塔！ | 天上没事了！开关是我找到的！飞吧，洛蕾塔！
 m_nine4two_early0 | 浅滩 | [sharp and high, wide awake] 日班来了！ [two quick pointers, 浅滩 higher than the first] 南边有，浅滩上也有！ [disapproves, one tone lower] 一个个还挺积极。 | -
 m_nine4two_rockets2 | 真大 | [awe climbs, tops out on 真大] 这主管块头可真大！ [dealt out briskly, lower, left and right] 火箭归您，长管炮归洛蕾塔！ | 这主管块头可真大！近处归您，远处归洛蕾塔！
@@ -147,5 +147,5 @@ m_nine5two_sea-car-says0 | 车 | [dry and level, unhurried] 我会游泳。 [one
 m_nine5two_twins2 | 一起 | [indulgent, sung a little] 二号臂和三号臂是双胞胎。 [bedtime voice, low, 一起 tucked in] 要一起才睡得着。 | -
 m_nine5two_wait-two0 | 眨眼 | [frozen, lips hardly open, thin] 我在二号臂这儿。 [fascinated squeak, 眨眼 jumps up] 它朝我眨眼呢。 [hisses it, fast and low] 洛蕾塔，快点！ | -
 m_nine5two_wait-three0 | 兄弟 | [reports in, steady] 我在三号臂这儿。 [softer, unsure, leans on 兄弟] 它在问，兄弟上哪儿去了。 [quiet call for help] 哈特姆？ | -
-m_nine5two_deaf0 | 耳背 | [discreet, half as loud, careful with 耳背] 四号臂耳背。 [patient, slower, years in every step] 得有人跟它说很多遍。 | -
-m_nine5two_talks0 | 休息 | [tender lullaby, soft and swaying] 可以休息了。 [full lungs, 休息 wide as a barn] 可以休息了！！ [turns away, rough and fast] 车就停这儿！别让他们过来！ | -
+m_nine5two_deaf0 | 耳背 | [discreet, half as loud, careful with 耳背] 四号臂耳背。 [patient, slower, years in every step] 得跟它说好多遍才行。 | -
+m_nine5two_talks0 | 休息 | [tender lullaby, soft and swaying] 可以休息了。 [full lungs, the second 休息 wide as a barn] 可以休息了！！ [turns away, rough and fast] 车就停这儿！别让他们过来！ | -

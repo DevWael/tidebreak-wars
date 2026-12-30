@@ -1,11 +1,11 @@
 a_iran_welcome0 | 朋友 | [near the lamp, 朋友 left hanging] 来啦，朋友。 [softer, moving over] 坐我旁边。 [settles like a boat] 夜还长。 | -
 a_iran_winning0 | 岸 | [wakes up, leaning forward] 快赢了，朋友！ [leans out, brightest on 岸] 我看见岸了！ [pulls with him, strong and rising] 再划几下！ | -
 a_iran_losing0 | 桨 | [hard, no velvet] 他们快赢了，朋友。 [the peak, thrown hard onto 桨] 抓住桨！ [lower, bitten] 快划！ | -
-a_iran_flood_soon0 | 高处 | [velvet torn, first step] 涨潮了，我闻见了！ [second step, up] 十秒！ [third step, peak on 高处] 往高处走！ | -
+a_iran_flood_soon0 | 高处 | [velvet torn, first step] 涨潮了，我闻见了！ [second step, up] 十秒！ [third step, peak on 高处] 快往高处走！ | -
 a_iran_ebb_soon0 | 深水区 | [quick slope downward] 退潮了，网都松了！ [step lower, hard] 就十秒！ [called far over the water, all weight on 深水区] 船快去深水区！ | - | loud=loud
 a_iran_flood0 | 睡下 | [breathes with the swell] 潮水涨了。 [tucks them in, fading on 睡下] 黑礁石，都睡下了。 | -
 a_iran_ebb0 | 螃蟹 | [lets it run out] 潮水退了。 [ear tilted, tiny smile on 螃蟹] 您听，螃蟹出来了。 | -
-a_iran_tide_risk0 | 上来 | [hoarse, from the dark] 水到车轮子了！ [one heave, loudest on 上来] 快上来！ [lower, pulling on] 去高处！ | -
+a_iran_tide_risk0 | 上来 | [hoarse, from the dark] 水淹到车轮子了！ [one heave, loudest on 上来] 快上来！ [lower, pulling on] 去高处！ | -
 a_iran_ship_risk0 | 深水区 | [low rasp, scraping] 船底擦着沙子了！ [turns them round, firm on 深水区] 去深水区！ [short push off] 走！ | -
 a_iran_ship_aground0 | 空转 | [short, cut off] 船搁浅了。 [uneasy, thinner towards 空转] 我听见螺旋桨在空转。 | -
 a_iran_tank_drowned0 | 平 | [sinking slowly, almost without voice] 一辆车沉下去了。 [glassy, very even, stops on 平] 水面，又平了。 | -
@@ -48,5 +48,5 @@ a_iran_power_ready0 | 冰凉 | [admits it, low and plain] 我们的武器好了�
 a_iran_choose_target0 | 地方 | [grave, low, 地方 gently weighted] 朋友，您挑个地方。 [lifts the lamp, very steady] 我给您举着灯。 | -
 a_iran_launched0 | 亮 | [draws the line upward] 武器升起来了。 [awed, 亮 hanging open] 整片海，都亮了。 | 它升起来了。整片海，都亮了。
 a_iran_our_strike_stopped0 | 灭 | [tired nod, down and soft] 我们那个，没飞到。 [slower, sinks away on 灭] 我看着那点光，灭了。 | -
-a_iran_victory0 | 赢了 | [forty years of voice on 赢了] 赢了！ [laughing at himself, hoarse] 我从来不喊的，朋友！ [louder, proving it wrong] 从来不喊！ [gathers himself, lower] 可是赢了！ [out over the water, longest vowel] 赢了！ | -
+a_iran_victory0 | 赢了 | [forty years of voice on the first 赢了] 赢了！ [laughing at himself, hoarse] 我从来不喊的，朋友！ [a little louder, proving it wrong] 从来不喊！ [gathers himself, lower] 可是赢了！ [out over the water, softer, longest vowel] 赢了！ | -
 a_iran_defeat0 | 天会亮 | [hushed, no hurry to say it] 输了，朋友。 [room on the bench, warm] 陪我坐会儿。 [tender this time, slow, nearly a hum] 夜还长。 [first grey light, 天会亮 lifts gently] 天会亮的。 | -

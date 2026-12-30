@@ -1,15 +1,15 @@
 a_russia_welcome0 | 不睡 | [warm growl, opens the door] 进来吧，孩子。 [drops, pats the seat] 坐炉子边上。 [leans on 不睡, low] 我不睡。 | -
 a_russia_winning0 | 摔着 | [deep, glowing, leans long] 快赢了，孩子。 [hand in his back, firmer] 再走一小步。 [dark chuckle of air on 摔着] 可别摔着。 | -
 a_russia_losing0 | 茶 | [close, no warmth to spare] 孩子，他们快赢了。 [lower, firm, weight on 茶] 把茶放下。 | -
-a_russia_flood_soon0 | 高处 | [close, dark, no breath wasted] 涨潮了，孩子。 [firm gravel, weight on 高处, no louder] 去高处。 [lower, nearer] 十秒。 | -
-a_russia_ebb_soon0 | 深水区 | [sinks from the first word] 退潮了。 [lower, counted on the table] 还有十秒。 [lowest, weight on 深水区] 船，去深水区。 | -
+a_russia_flood_soon0 | 高处 | [close, dark, no breath wasted] 涨潮了，孩子。 [firm gravel, weight on 高处, no louder] 都去高处。 [lower, nearer] 十秒。 | -
+a_russia_ebb_soon0 | 深水区 | [sinks from the first word] 退潮了。 [lower, counted on the table] 还有十秒。 [lowest, weight on 深水区] 让船快去深水区。 | -
 a_russia_flood0 | 膝盖 | [mumbles it, leaning] 潮水上来了。 [rueful, leans long on 膝盖] 我这膝盖，中午就知道了。 | -
 a_russia_ebb0 | 慢慢 | [lets the voice run out] 潮水下去了。 [small push, sinking to rest on 慢慢] 过吧，慢慢走。 | -
 a_russia_tide_risk0 | 上来 | [comes very near, tight] 孩子，车在水里呢。 [one word, whole weight on 上来] 开上来。 [quieter, no argument] 快。 | -
-a_russia_ship_risk0 | 深水区 | [warning rumble, flat] 船底下没多少水了，孩子。 [one dull knock, lower on 深水区] 去深水区。 | -
+a_russia_ship_risk0 | 深水区 | [warning rumble, flat] 船底下没多少水了，孩子。 [one dull knock, lower on 深水区] 快去深水区。 | -
 a_russia_ship_aground0 | 早上 | [groans it, stops] 船搁浅了，起不来。 [silent laugh, only air, leans on 早上] 我每天早上也这样。 | -
-a_russia_tank_drowned0 | 静 | [heavy, leans long on the sea] 海吞了一辆车。 [barely there, 静 left open] 这会儿，真静啊。 | -
-a_russia_sea_stopped0 | 水 | [grumbles, settles back] 楼淹了。 [waves it off, short, low on 水] 就是点儿水。 [old habit, down in the chest] 比这糟的我都见过。 | -
+a_russia_tank_drowned0 | 静 | [heavy, leans long on the sea] 大海吞了一辆车。 [barely there, 静 left open] 这会儿，真静啊。 | -
+a_russia_sea_stopped0 | 水 | [grumbles, settles back] 楼淹了。 [waves it off, short, low on 水] 不就点儿水嘛。 [old habit, down in the chest] 比这糟的我都见过。 | -
 a_russia_ice_risk0 | 下来 | [listens, hair-thin tone] 冰裂了，我听得见。 [abrupt gravel, hard on 下来] 车都下来。 [a step lower, close] 快。 | -
 a_russia_ice_ship_risk0 | 出来 | [stiff, vowels held short] 海上冻了，孩子。 [stern, low, leans hard on 出来] 把船都带出来。 | -
 a_russia_ice_broken0 | 信不得 | [slow, sinks with it] 有辆车，在冰底下了。 [dry advice, long on 信不得] 冰啊，信不得。 | -
@@ -37,10 +37,10 @@ a_russia_special_ready0 | 藏 | [lifts the lid, deep glow] 王牌好了。 [secr
 a_russia_no_money0 | 钱 | [purse shut, 钱 low and short] 钱没了。 [shrug, tumbles out] 比这糟的我都见过。 | -
 a_russia_low_power0 | 电厂 | [sinking, long worn vowel] 电不够使了。 [awake at once, firm on 电厂] 孩子，去盖座电厂。 | -
 a_russia_bad_place0 | 找找 | [slow, patient, coming down] 这儿不行，孩子。 [slightly up, warm lean on 找找] 再找找。 | -
-a_russia_job_cancelled0 | 少扫 | [unwinds it, loose, one long breath] 取消了。 [mutters, quite content, on 少扫] 也好，少扫一间屋。 | -
+a_russia_job_cancelled0 | 少扫 | [unwinds it, loose, all one breath] 取消了。 [mutters, quite content, on 少扫] 也好，少扫一间屋。 | -
 a_russia_sold0 | 两遍 | [knots it, firm] 楼卖了。 [suspicious, dips under the breath on 两遍] 钱，数两遍。 | -
-a_russia_repair_start0 | 一针 | [mumbled, lips nearly closed] 补着呢。 [rocking slowly, up on 一针 and down] 这儿一针，那儿一针。 | -
-a_russia_enemy_power0 | 见过 | [cold, low, leaning in] 他们弄出个大武器。 [further off, quieter, long on 见过] 这种，我见过。 [back again, short and hard] 去砸了。 | 他们弄出个大东西。这种，我见过。去砸了。
+a_russia_repair_start0 | 一针 | [mumbled, lips nearly closed] 补着呢。 [rocking slowly, up on the first 一针, then down] 这儿一针，那儿一针。 | -
+a_russia_enemy_power0 | 见过 | [cold, low, leaning in] 他们弄出个大武器来了。 [further off, quieter, long on 见过] 这种，我见过。 [back again, short and hard] 去砸了。 | 他们弄出个大东西来了。这种，我见过。去砸了。
 a_russia_enemy_ready0 | 挨着我 | [closer, slower, firm on 挨着我] 孩子，挨着我。 [hollow, stops at the end] 他们的武器好了。 | 孩子，挨着我。他们那东西好了。
 a_russia_strike0 | 红圈 | [hard chest voice, no shout] 来了。 [low and hard, weight on 红圈] 都离开红圈。 [lower, final] 马上。 | -
 a_russia_strike_stopped0 | 袖子 | [lets the air out, soft] 没事了，孩子，拦住了。 [tender grumble, half smile on 袖子] 我的袖子，松开吧。 | -
