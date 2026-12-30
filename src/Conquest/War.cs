@@ -35,9 +35,9 @@ public sealed record Fight(int Region, int From, bool Attack, int Enemy);
 /// <remarks>
 /// Took: a region has a new owner after a fight. Follows: it stood empty beside one that was taken, and goes along. Held: an
 /// attack was beaten off. Grew: a new army. Threat: an attack on the player is on its way. Fell: a power has lost everything.
-/// Won: the coast is the player's.
+/// Won: the coast is the player's. Stand: all who are left stand together for the last battle.
 /// </remarks>
-public enum MoveKind : byte { Took, Follows, Held, Grew, Threat, Fell, Won }
+public enum MoveKind : byte { Took, Follows, Held, Grew, Threat, Fell, Won, Stand }
 
 /// <param name="Power">Who did it.</param>
 /// <param name="From">Where he came from, or -1.</param>
@@ -48,7 +48,8 @@ public sealed record Move(MoveKind Kind, int Power, int Region, int From = -1, i
 public sealed record Change(int Round, int Region, int From, int To);
 
 /// <summary>What a commander thinks of the player.</summary>
-public enum Memory : byte { New, Lost, LostTwice, Winning, Capital }
+/// <remarks>Last: he stands in the last battle. Fallen: what he says when all is over. Comrade: he was beaten, and stands on the side of the player in the last battle.</remarks>
+public enum Memory : byte { New, Lost, LostTwice, Winning, Capital, Last, Fallen, Comrade }
 
 /// <summary>
 /// The war for the coast: whose region is whose, what the player can do, and what the others do. A round is one match of the
@@ -96,7 +97,7 @@ public sealed partial class War
     public static DayChoice HourOf(int round) => (round % 4) switch { 3 => DayChoice.Dusk, 0 => DayChoice.Night, _ => DayChoice.Day };
     public bool InStorm(int region) => Storms.Contains(region);
 
-    public bool CanAttack(int region) => !Over && Posts[region].Owner != Player && Regions[region].Beside.Any(b => Posts[b].Owner == Player);
+    public bool CanAttack(int region) => !Over && Posts[region].Owner != Player && (IsLast || Regions[region].Beside.Any(b => Posts[b].Owner == Player));
     public bool CanDefend(int region) => Threat is { } threat && threat.To == region;
 
     /// <summary>Where an attack comes that the player does not meet when he fights for another region, and whether his army there holds. It is certain: the armies decide, and no die.</summary>
@@ -111,9 +112,13 @@ public sealed partial class War
     public int[] FallAlong(int region)
     {
         int owner = Posts[region].Owner;
+        if (IsLast) return owner == Player ? [] : [.. Regions.Select(r => r.Number).Where(r => r != region && Posts[r].Owner != Player)]; // all or nothing
         if (owner == Player) return CanDefend(region) ? [Threat!.From, .. Follow(Threat.From)] : []; // the army that came from there is beaten
         return Follow(region);
     }
+
+    /// <summary>All that a win there brings.</summary>
+    public int[] Gains(int region) => CanAttack(region) ? [region, .. FallAlong(region)] : FallAlong(region);
 
     private int[] Follow(int region)
     {
@@ -151,20 +156,21 @@ public sealed partial class War
 
     /// <summary>Where the enemy of a fight has his base: in the region that is attacked, or in the one from which he comes.</summary>
     private int Seat(Fight fight) => fight.Attack ? fight.Region : fight.From;
-    public Aid[] EnemyAids(Fight fight) => AidsOf(fight.Enemy, Seat(fight));
+    public Aid[] EnemyAids(Fight fight) => IsLast ? [.. Bases.SelectMany((_, n) => LastAids(n)).Order()] : AidsOf(fight.Enemy, Seat(fight));
 
     /// <summary>How well the enemy plays in a fight.</summary>
-    public BotLevel LevelOf(Fight fight) => (BotLevel)Math.Clamp((Skill + 50) / 100 + (fight.Attack && IsCapital(fight.Region) ? 1 : 0), 0, 3);
+    public BotLevel LevelOf(Fight fight) => IsLast ? LevelOfBase(0) : (BotLevel)Math.Clamp((Skill + 50) / 100 + (fight.Attack && IsCapital(fight.Region) ? 1 : 0), 0, 3);
 
     /// <summary>The fight that comes out of a click on a region, or null.</summary>
     public Fight? FightFor(int region)
     {
+        if (IsLast) return Posts[region].Owner == Player ? null : LastFight();
         if (CanDefend(region)) return new Fight(region, Threat!.From, false, Posts[Threat.From].Owner);
         return CanAttack(region) ? new Fight(region, Regions[region].Beside.Where(b => Posts[b].Owner == Player).MaxBy(b => Posts[b].Army), true, Posts[region].Owner) : null;
     }
 
     /// <summary>What the commander of a power has to say to the player.</summary>
-    public Memory MemoryOf(int power) => Holds(power) == 1 ? Memory.Capital : Powers[power].Won > Powers[power].Lost ? Memory.Winning : Powers[power].Lost switch { 0 => Memory.New, 1 => Memory.Lost, _ => Memory.LostTwice };
+    public Memory MemoryOf(int power) => !Lives(power) ? IsLast && Comrade == power ? Memory.Comrade : Memory.Fallen : IsLast ? Memory.Last : Holds(power) == 1 ? Memory.Capital : Powers[power].Won > Powers[power].Lost ? Memory.Winning : Powers[power].Lost switch { 0 => Memory.New, 1 => Memory.Lost, _ => Memory.LostTwice };
 
     /// <summary>Tells this fight from every other one, also of another war: it stands in the set-up of its match.</summary>
     public int Mark => (int)(Seed % 9_000_000 + 1) * 200 + Round % 200;
@@ -174,6 +180,9 @@ public sealed partial class War
 
     /// <summary>Where one alone fights for a region in this war.</summary>
     public string GroundOf(int region) => OwnLands ? Regions[region].Ground : Regions[region].Map;
+
+    /// <summary>The rounds in which the last battle was fought, as <see cref="Mark"/> has them: more than one when it was lost.</summary>
+    public List<int> LastRounds { get; set; } = [];
 
     /// <summary>Whether a match with this mark was one of this war, in whatever round.</summary>
     public bool HasMark(int mark) => mark / 200 == (int)(Seed % 9_000_000 + 1);
@@ -186,6 +195,7 @@ public sealed partial class War
         Force own = Powers[Player], enemy = Powers[fight.Enemy];
         ulong dice = Seed * 0x9E3779B97F4A7C15UL + (ulong)Round;
         ulong seed = Mix(ref dice) >> 1;
+        if (IsLast) return LastSetup(fight, seed);
         int here = (int)(seed >> 7 & 1);
         int? Seat(int side) => OwnLands && region.Seats is [_, _] ? region.Seats[side ^ here] - 1 : null; // who sits where changes, so the same region is another match
         return new MatchSetup(seed,
@@ -214,8 +224,11 @@ public sealed partial class War
         Force enemy = Powers[fight.Enemy];
         if (won) Wins++; else Losses++;
         // Up a little after a win, down more after a loss: whoever is in trouble soon has it easier.
-        Skill = Math.Clamp(Skill + (won ? 16 : -45), Math.Max(LeastSkill, FirstSkill - 150), Math.Min(300, FirstSkill + 130));
-        if (fight.Attack && won)
+        Skill = Math.Clamp(Skill + (won ? 16 : -45), Math.Max(LeastSkill, FirstSkill - 200), Math.Min(300, FirstSkill + 130));
+        bool last = IsLast;
+        if (last) LastRounds.Add(Round % 200);
+        if (last) FinishLast(fight, won, moves);
+        else if (fight.Attack && won)
         {
             enemy.Lost++;
             Take(fight.Region, Player, 2, fight.From, moves);
@@ -245,8 +258,10 @@ public sealed partial class War
         }
         (Threat, Fight) = (null, null);
         Round++;
+        Ends = true;
+        Gather(moves);
         if (Over) moves.Add(new Move(MoveKind.Won, Player, fight.Region));
-        else
+        else if (!Stand) // else they stand where they are
         {
             Recruit(moves);
             foreach (int power in Order()) if (Lives(power)) Act(power, moves);
@@ -327,7 +342,7 @@ public sealed partial class War
     /// <param name="enemies">How many there are against the player, or 0: chance says so, two to four.</param>
     public static War Begin(ulong seed, string country, BotLevel level, int colour = 0, int enemies = 0)
     {
-        var war = new War { Seed = seed, Dice = seed * 0xD6E8FEB86659FD93UL + 77, Skill = (int)level * 100, FirstSkill = (int)level * 100, OwnLands = true };
+        var war = new War { Seed = seed, Dice = seed * 0xD6E8FEB86659FD93UL + 77, Skill = (int)level * 100, FirstSkill = (int)level * 100, OwnLands = true, Ends = true };
         for (int n = 0; n < 3; n++) war.Throw(2);
         if (enemies == 0) enemies = war.Throw(6) switch { 0 => 2, < 4 => 3, _ => 4 };
         // Most of them are of the other union, as in every match, but not all: here everybody fights for himself.
@@ -393,7 +408,9 @@ public sealed partial class War
         War? war;
         try { war = JsonSerializer.Deserialize<War>(text, Json); }
         catch (JsonException) { return null; }
-        return war is { Version: Layout } && war.MakesSense() ? war : null;
+        if (war is not { Version: Layout } || !war.MakesSense()) return null;
+        if (war.Fight == null && !war.Ends) { war.Ends = true; war.Gather(war.News); } // from before there was a last battle
+        return war;
     }
 
     internal bool MakesSense()
@@ -404,8 +421,9 @@ public sealed partial class War
             && Posts is { } posts && posts.Length == Regions.Length && posts.All(p => p != null && Who(p.Owner) && p.Army is >= 0 and <= MostArmies) && Holds(Player) > 0
             && Round >= 1 && Skill is >= LeastSkill and <= 300 && FirstSkill is >= LeastSkill and <= 300 && Storms != null && Storms.All(Place)
             && (Threat == null || Place(Threat.From) && Place(Threat.To) && Posts[Threat.To].Owner == Player && Posts[Threat.From].Owner != Player)
+            && (!Stand || Threat == null)
             && (Fight == null || Place(Fight.Region) && Place(Fight.From) && Who(Fight.Enemy) && Fight.Enemy != Player && FightFor(Fight.Region) == Fight)
-            && Story != null && Story.All(c => c != null && Place(c.Region) && Who(c.From) && Who(c.To))
+            && LastRounds != null && Story != null && Story.All(c => c != null && Place(c.Region) && Who(c.From) && Who(c.To))
             && News != null && News.All(m => m != null && Enum.IsDefined(m.Kind) && Place(m.Region) && Who(m.Power) && m.From >= -1 && m.From < Regions.Length && m.Other >= -1 && m.Other < Powers.Length)
             && Enumerable.Range(1, Powers.Length - 1).All(p => Holds(p) > 0 == Lives(p));
     }

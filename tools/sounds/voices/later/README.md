@@ -5,6 +5,7 @@ The first voices for six languages came on December 27, 2026. They are good enou
 - [missing.md](missing.md): every line that is not there yet, by language and speaker. Written by `gaps.py`.
 - [weak.md](weak.md): voices that are there but should become better.
 - [missions.md](missions.md): the lines of the missions, which nobody has spoken yet, and one new voice. Written by `missions.py`.
+- [spies.md](spies.md): lines for the two spies and the announcer, which nobody has spoken yet.
 - `../results/LANGUAGE/`: the notes and the list of gaps that came with each pack, unchanged.
 
 ## How to go on

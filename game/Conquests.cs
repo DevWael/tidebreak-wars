@@ -51,6 +51,9 @@ public static class Conquests
     /// <summary>For the self-test: as when the game starts anew.</summary>
     internal static void Forget() => _read = null;
 
+    /// <summary>A match with this mark is, or was, the last battle of the war that is there.</summary>
+    public static bool IsLast(int mark) => mark != 0 && Current is { } war && war.HasMark(mark) && (war.Fight != null ? war.IsLast && war.Mark == mark : war.LastRounds.Contains(mark % 200));
+
     /// <summary>A match is over. If it was the fight of this round, the map changes. A match that was played once more from an old save changes nothing.</summary>
     public static bool Finish(Battle battle)
     {
@@ -64,6 +67,7 @@ public static class Conquests
     {
         int mark = war.Mark;
         war.Finish(won);
+        Victories.Add(war); // does nothing before the end
         Keep();
         Drop(mark);
     }

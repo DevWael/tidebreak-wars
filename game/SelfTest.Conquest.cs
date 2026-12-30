@@ -60,7 +60,8 @@ public partial class SelfTest
         Check("nothing has begun yet", Conquests.Current == null);
         await Hit("Begin");
         War war = Conquests.Current!;
-        Check("the war begins with two or three regions, and it is written down", war is { Round: 1, FirstSkill: 0 } && war.Powers[0].Country == "germany" && war.Holds(0) is >= 1 and <= 3 && Coastal().Chosen == null);
+        Check("the war begins with two or three regions, and it is written down", war is { Round: 1, FirstSkill: 0 } && war.Powers[0].Country == "germany" && war.Holds(0) is >= 1 and <= 3);
+        Check("where to begin is open already", Coastal().Chosen is { } offered && war.FightFor(offered) != null && Has("Fight"));
         await Tap(Key.Escape);
         await Frames(4);
         Check("Escape leads back, and the first screen tells how far it is", Find<HomeScreen>(main).Any() && Find<Label>(main).Any(l => l.Text.Contains($"{war.Holds(0)} of {Coast.Regions.Length} regions")));
@@ -74,6 +75,8 @@ public partial class SelfTest
 
         int goal = CoastSample.Best(war), own = Array.FindIndex(war.Posts, p => p.Owner == 0);
         async Task Point(int region) { await Click(Coastal().View.Camera.UnprojectPosition(Coastal().View.PlaceOf(region)), MouseButton.Left); await Frames(40); }
+        Coastal().Choose(null);
+        await Frames(40);
         await Point(own);
         await Click(new Vector2(960, 300), MouseButton.WheelDown);
         Check("a click on a region of his own shows what it gives, and no match", Coastal().Chosen == own && !Has("Fight") && Fits() && Inside());
@@ -83,6 +86,14 @@ public partial class SelfTest
         await Point(goal);
         Check("a click on a neighbour shows the fight", Coastal().Chosen == goal && Has("Fight") && Fits() && Inside(), $"{Coastal().Chosen} {goal}");
         Shoot("conquest-region");
+        foreach ((string what, Vector3 off, Vector2 down) in ((string, Vector3, Vector2)[])[("sign", CoastSigns.Above, new(20, 16)), ("name", CoastSigns.Above, new(0, 40))])
+        {
+            Coastal().Choose(null);
+            await Frames(60);
+            await Click(Coastal().View.Camera.UnprojectPosition(Coastal().View.PlaceOf(goal) + off) + down, MouseButton.Left);
+            await Frames(5);
+            Check($"its {what} takes the click too", Coastal().Chosen == goal, $"{Coastal().Chosen} {goal}");
+        }
         foreach (int size in (int[])[4, 2])
         {
             Video.Set(Setting.InterfaceSize, size);
@@ -96,7 +107,8 @@ public partial class SelfTest
         // ---- By controller ----
 
         main.ShowCoast();
-        await Frames(20);
+        Coastal().Choose(null);
+        await Frames(60);
         await PadTap(JoyButton.DpadRight, 10);
         Check("the cross finds the regions that can be chosen", PadPlace()?.Name.ToString().StartsWith("Region") == true, $"{PadPlace()?.Name}");
         bool there = await PadToButton(b => b.Name == $"Region{goal}");
@@ -210,7 +222,7 @@ public partial class SelfTest
         Coastal().Hurry();
         if (Coastal().Plays) Coastal().Hurry();
         await Frames(10);
-        Check("the end tells the story of the war", Conquests.Current!.Over && Has("New") && Find<Label>(main).Any(l => l.Text == "Beaten by you") && Fits() && Inside());
+        Check("the end tells the story of the war", Conquests.Current!.Over && Has("New") && Find<Label>(main).Any(l => war.Powers.Length > 0 && Conquests.Current.Powers.Skip(1).Any(p => p.FellTo == War.Player && l.Text == T(Words.Of(p.Country, Memory.Fallen)))) && Fits() && Inside());
         Shoot("conquest-end");
         await Hit("New");
         Check("and a new one can begin", Conquests.Current == null && Has("Begin"));

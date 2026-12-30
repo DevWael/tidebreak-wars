@@ -118,6 +118,8 @@ public sealed partial class LastWordCard(Battle.Speech speech, CommanderVoice vo
 
     /// <summary>The matches between him and the player, this one included, and what he says about it.</summary>
     public (Record.Rivalry Rivalry, string Says)? Rival { get; init; }
+    /// <summary>In the war for the coast: what he says about it, instead of what he says after every match. Or empty.</summary>
+    public string InWar { get; init; } = "";
     /// <summary>Those words as they are drawn, for the self-test.</summary>
     public string Says => Rival?.Says ?? "";
 
@@ -154,7 +156,7 @@ public sealed partial class LastWordCard(Battle.Speech speech, CommanderVoice vo
             DrawRect(new Rect2(face.GetCenter().X - 12 + n * 7, face.End.Y - 6 - loud, 4, loud), new Color(Kit.Chosen, strength));
         }
         // What he says about the match, and then about the two of them. A long one takes two lines, and only then smaller letters.
-        string said = CommanderCard.Words(speech.Line) + (Says == "" ? "" : " " + Says);
+        string said = (InWar == "" ? CommanderCard.Words(speech.Line) : InWar) + (Says == "" ? "" : " " + Says);
         int letters = Kit.Text;
         List<string> lines = CommanderCard.Lines(said, right - at, letters);
         while (lines.Count > 2 && letters > Least) lines = CommanderCard.Lines(said, right - at, --letters);

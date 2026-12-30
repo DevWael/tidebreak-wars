@@ -1687,7 +1687,6 @@
   "waits {0} for the sea": "wartet {0} auf das Meer",
   "{0} in {1}": "{0} in {1}",
   "no way back before the sea turns": "kein Rückweg, bevor die Tide kippt",
-  "the sea is there first": "das Meer ist schneller",
   "crosses closed water": "führt durch gesperrtes Wasser",
   "Contested": "Umkämpft",
   "You are taking it": "Du übernimmst",
@@ -2129,7 +2128,8 @@
   "Press {0}, then {1} on the glowing vent.": "Drück {0}, dann {1} auf der leuchtenden Quelle.",
   "Flies home to load": "Fliegt zum Nachladen heim",
   "The bomber was shot down": "Der Bomber wurde abgeschossen",
-  "The missile was shot down": "Die Rakete wurde abgefangen"
+  "The missile was shot down": "Die Rakete wurde abgefangen",
+  "waits for the sea": "wartet auf das Meer"
  },
  "battle: building and money": {
   "Needs {0}": "Braucht: {0}",
@@ -2591,7 +2591,6 @@
   "Click flat ground near your buildings.": "Klick auf ebenen Boden nahe deinen Gebäuden.",
   "Ready. Place it near your buildings.": "Fertig. Platzier es nahe deinen Gebäuden.",
   "Not enough money. Sell something, or collect wrecks.": "Nicht genug Geld. Verkauf etwas oder sammle Wracks.",
-  "Work stopped by the sea or a hacker.": "Vom Meer oder einem Hacker gestoppt.",
   "A new one is being built.": "Ein neues ist im Bau.",
   "You cannot build without it.": "Ohne es kannst du nicht bauen.",
   "You need more money.": "Du brauchst mehr Geld.",
@@ -4067,7 +4066,6 @@
    "one": "{0} Schlacht",
    "other": "{0} Schlachten"
   },
-  "Beaten by you": "Von dir besiegt",
   "Beaten by {0}": "Besiegt von {0}",
   "Round {0}": "Runde {0}",
   "New war": "Neuer Krieg",
@@ -4092,7 +4090,10 @@
   "Beaten by us": "Von uns besiegt",
   "Us": "Wir",
   "Your colour": "Deine Farbe",
-  "If we win": "Wenn wir gewinnen"
+  "If we win": "Wenn wir gewinnen",
+  "The last battle": "Die letzte Schlacht",
+  "At your side": "An deiner Seite",
+  "The whole coast": "Die ganze Küste"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "EROBERUNG",
@@ -4104,7 +4105,8 @@
   "Mixed#levels": "Gemischt"
  },
  "game/MatchScreens.cs": {
-  "To the map": "Zur Karte"
+  "To the map": "Zur Karte",
+  "Destroy the base of {0}": "Zerstöre die Basis von {0}"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "Du hast mir eine weggenommen. Genieß sie, solange du sie hast.",
@@ -4156,7 +4158,37 @@
   "Two nests gone. Now they all look for you.": "Zwei Nester weg. Jetzt suchen dich alle.",
   "They came from every side. You had only one.": "Sie kamen von allen Seiten. Du hattest nur eine.",
   "The last nest. Every wing is at home.": "Das letzte Nest. Alle Flügel sind daheim.",
-  "Nice coast, Commander. I will take it from here.": "Hübsche Küste, Commander. Ab hier übernehme ich."
+  "Nice coast, Commander. I will take it from here.": "Hübsche Küste, Commander. Ab hier übernehme ich.",
+  "We all came, Commander. The whole horizon is ours.": "Wir sind alle da, Commander. Der ganze Horizont gehört uns.",
+  "I looked first. I should have looked twice.": "Ich habe zuerst hingesehen. Ich hätte zweimal hinsehen sollen.",
+  "You beat me fair. I watch your back today.": "Du hast mich fair geschlagen. Heute halte ich dir den Rücken frei.",
+  "Tonight every long gun on this coast sings for you.": "Heute Nacht singt jedes lange Rohr dieser Küste für dich.",
+  "Keep the glove, Commander. It suits you.": "Behalte den Handschuh, Commander. Er steht dir.",
+  "My guns point the other way today. Enjoy it.": "Meine Geschütze zeigen heute in die andere Richtung. Genieß es.",
+  "One plan, all of us in it. You are the last page.": "Ein Plan, und wir alle stehen darin. Du bist die letzte Seite.",
+  "I close the plan. Yours was better.": "Ich schließe den Plan. Deiner war besser.",
+  "I have repaired everything. It is yours today.": "Ich habe alles repariert. Heute gehört es dir.",
+  "Everyone came to tea. We only wait for you.": "Alle sind zum Tee gekommen. Wir warten nur noch auf dich.",
+  "Sit down. This time I pour for the winner.": "Setz dich. Diesmal schenke ich dem Sieger ein.",
+  "Old enemy, new tea. I stand beside you.": "Alter Feind, frischer Tee. Ich stehe neben dir.",
+  "All engines on! Whoever brakes first goes home!": "Alle Motoren an! Wer zuerst bremst, fährt nach Hause!",
+  "You passed me! Me! Do that again one day!": "Du hast mich überholt! Mich! Mach das irgendwann noch mal!",
+  "Move over, I drive on your side now!": "Rutsch rüber, ich fahre jetzt auf deiner Seite!",
+  "All winters come at once. Dress warmly.": "Alle Winter kommen auf einmal. Zieh dich warm an.",
+  "I sit down now. Good war. Good night.": "Ich setze mich jetzt. Guter Krieg. Gute Nacht.",
+  "You walk, I walk. They can dance.": "Du gehst, ich gehe. Die können tanzen.",
+  "Every piece is on the board. So is the last move.": "Alle Figuren stehen auf dem Brett. Der letzte Zug auch.",
+  "I counted everything. I did not count you.": "Ich habe alles gezählt. Mit dir habe ich nicht gerechnet.",
+  "A good player changes sides once. This is my once.": "Eine gute Spielerin wechselt einmal die Seite. Das ist mein eines Mal.",
+  "The whole sea came to see you! Do not be shy!": "Das ganze Meer ist gekommen, um dich zu sehen! Nur nicht schüchtern!",
+  "Take the chair on the beach. You earned the view!": "Nimm den Stuhl am Strand. Die Aussicht hast du dir verdient!",
+  "My mother says I help you today. So I help you!": "Meine Mutter sagt, heute helfe ich dir. Also helfe ich dir!",
+  "Every light on the water tonight is one of ours.": "Jedes Licht auf dem Wasser heute Nacht ist eins von uns.",
+  "The tide took everything. It left you standing.": "Die Flut hat alles genommen. Dich hat sie stehen lassen.",
+  "Tonight my boats are quiet for you.": "Heute Nacht sind meine Boote für dich leise.",
+  "No nest is empty by accident. Look up, all around.": "Kein Nest ist zufällig leer. Schau nach oben, ringsum.",
+  "The sky is quiet now. Listen. It is yours.": "Der Himmel ist jetzt still. Hör hin. Er gehört dir.",
+  "My wings know your colour now. They like it.": "Meine Flügel kennen jetzt deine Farbe. Sie mögen sie."
  },
  "data/conquest/coast.json": {
   "White Cape": "Weißkap",
@@ -4951,5 +4983,40 @@
   "GREAT WAVE {0} BEATEN": "GROSSE WELLE {0} BESIEGT",
   "Your best on {0} here is {1}": "Dein Rekord hier auf {0}: {1}",
   "Next: {0}": "Weiter: {0}"
+ },
+ "spies": {
+  "rob it: +{0}": "ausrauben: +{0}",
+  "rob it: power out for {0} s": "ausrauben: {0} s kein Strom",
+  "rob it: small map frozen for {0} s": "ausrauben: kleine Karte {0} s eingefroren",
+  "rob it: see the base for {0} s": "ausrauben: Basis {0} s sehen",
+  "rob it: the next unit is yours": "ausrauben: die nächste Einheit gehört dir",
+  "rob it: its clock starts again": "ausrauben: die Uhr beginnt von vorn",
+  "{0}: yours now": "{0}: jetzt deins",
+  "Stolen: {0}": "Gestohlen: {0}",
+  "Their power is out": "Ihr Strom ist weg",
+  "Their small map is frozen": "Ihre kleine Karte ist eingefroren",
+  "You see their base": "Du siehst ihre Basis",
+  "Their next unit here is yours": "Ihre nächste Einheit hier gehört dir",
+  "Their big weapon starts again": "Ihre Superwaffe beginnt von vorn",
+  "A spy took {0}": "Ein Spion hat {0} gestohlen",
+  "A spy cut your power": "Ein Spion hat dir den Strom abgestellt",
+  "A spy froze your small map": "Ein Spion hat deine kleine Karte eingefroren",
+  "A spy sees your base": "Ein Spion sieht deine Basis",
+  "A spy gets the next unit here": "Ein Spion bekommt hier die nächste Einheit",
+  "A spy set your big weapon back": "Ein Spion hat deine Superwaffe zurückgesetzt",
+  "nothing to rob here": "hier gibt es nichts zu holen",
+  "Masked": "Maskiert",
+  "Spy": "Spion",
+  "Understudy": "Zweitbesetzung",
+  "Rusalka": "Rusalka",
+  "A spy. Looks like an enemy soldier and robs enemy buildings. Comes out again after a theft. No weapon.": "Ein Spion. Sieht aus wie ein feindlicher Soldat und raubt Gebäude aus. Kommt danach wieder heraus. Unbewaffnet.",
+  "Scout drones, turrets, walls": "Spähdrohnen, Geschütze, Mauern",
+  "Can swim": "Kann schwimmen",
+  "A spy. Looks like an enemy soldier and robs one enemy building. No weapon.": "Eine Spionin. Sieht aus wie ein feindlicher Soldat und raubt ein Gebäude aus. Unbewaffnet.",
+  "Scout drones, turrets, walls, sonar": "Spähdrohnen, Geschütze, Mauern, Sonar",
+  "Swims fast, and nobody sees her in deep water": "Schwimmt schnell, und im tiefen Wasser sieht sie niemand",
+  "A spy in your base": "Ein Spion in deiner Basis",
+  "Watched! Go away": "Beobachtet! Weg hier",
+  "Goes to rob": "Geht stehlen"
  }
 }
