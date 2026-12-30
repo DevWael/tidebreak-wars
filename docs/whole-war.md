@@ -59,6 +59,8 @@ Written before a page about the war was read, worst first.
 
 ![In the leader's base](../design/shots/whole-war-battle.jpg)
 
+![The moment of the victory](../design/shots/whole-war-yours.jpg)
+
 ![The coast is yours](../design/shots/whole-war-won.jpg)
 
 ## Played by hand by somebody who did not know it
@@ -107,7 +109,7 @@ A Medium computer in the place of the player, every battle played (`wholewar N L
 
 "Before" they had no comrade, and the others were as good as the war. Nobody had measured it until the last day.
 
-**Over a network** (`war --last` in the together test): nine last battles of two to four friends with delays, lost and doubled parcels. All computers had the same end at the same tick with equal fingerprints. These were from before the comrade came, and none was won. That the fall of whoever leads the others ends it for everybody at once is a rules test, with the set-up as it travels.
+**Over a network** (`war --last` in the together test): nine last battles of two to four friends with delays, lost and doubled parcels. All computers had the same end at the same tick with equal fingerprints. These were from before the comrade came, and none was won. With him four more for two friends were played, all four won, again with equal fingerprints. In one of them (`--seed=12`) two other bases still stood: it was the fall of whoever leads the others that ended it, on both computers at the same tick.
 
 The way there: everybody equal, everybody on Medium: never won. Places far apart: 42 minutes. All bases to be destroyed: 30 minutes. With "whoever leads them falls, and the others give up": 18 to 25. The short ones, 7 minutes, came after several lost battles, when the leader plays on Easy too. A first rush with the starting army, tried by hand, broke at the enemy's base.
 
@@ -127,4 +129,4 @@ Other checks: the last battle is no longer than the others in work for the machi
 - The end after these last repairs was looked at, and not judged a second time.
 - Easy was not measured again after the last change.
 - Admiral was only thrown with dice.
-- No person has fought the last battle with friends. A won one was never played over a network, only lost ones.
+- No person has fought the last battle with friends.
