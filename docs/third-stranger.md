@@ -48,20 +48,20 @@ So a computer that looks everywhere at once wins it, and a person who looks at o
 
 | | What happened | Now |
 | --- | --- | --- |
-| 1 | **The spy stands still.** A building in deep water says "rob it: its clock starts again", the order is taken, and she does not move. 20 seconds later the missiles come | She swims to its wall. `World.WorkPlace`, `SpyTests` |
+| 1 | **The spy stands still.** A building in deep water says "rob it: its clock starts again", the order is taken, and she does not move, with 0:20 left on the missiles | She swims to its wall. `World.WorkPlace`, `SpyTests` |
 | 2 | The fleet in the lake, twice | Told to the thread of the sea |
 | 3 | **Both gold fields empty after ten minutes**, the trucks drive a quarter of the map, money 0, "Work stopped", nothing says why. The helper met the same after eight minutes | Told to the thread about the middle of a match |
 | 4 | "rob it: +800" stands only over a building in sight, not over the remembered one that a spy is sent to | Over both |
 | 5 | The key for the whole army takes the spy along into the battle | He stays with his work |
 | 6 | A click on the mask over a spy chooses nobody, and in a crowd he cannot be found otherwise | It takes him, also when two stand close together |
-| 7 | A spy "cannot fight" and has the keys Attack-move and Guard | Only the keys that he can use |
+| 7 | A spy "cannot fight" and has the keys Attack-move and Guard | Neither these two nor the other stances |
 | 8 | New war: another country brings more enemies, the panel moves, the press on Medium meets nothing, and the war begins on Hard | The panel keeps its place |
 | 9 | The card of the last battle does not say that all give up with the leader | "Beat this one: all give up" |
 | 10 | "None of yours in danger" while the missile burns the base of my friend | "Your ally is in danger" |
 | 11 | **The small map stays all cloud** over land that is known: in most of our matches | Repaired. It happened with less than four pictures a second: the painting of the clouds never went on. On a usual computer nobody has seen it for long. `Fog.PaintMap` |
 | 12 | "Alt+W" is printed over the word "Wall" | Only in the card under the mouse |
 
-![The way of the spy round her mines, three signs, 3:11 left](../design/shots/third-stranger-way.jpg)
+![The way of the spy round her mines, 3:11 left](../design/shots/third-stranger-way.jpg)
 
 ## Open
 
@@ -75,7 +75,7 @@ So a computer that looks everywhere at once wins it, and a person who looks at o
 
 ## The best
 
-1. Three numbered signs through the shallow water, round her mines, "there in 0:26", 3:11 on the missiles.
+1. Numbered signs through the shallow water, round her mines, "there in 0:26", 3:11 on the missiles.
 2. The friend: his tanks come over the hill at dusk without being asked, and stand like a wall in my empty base.
 3. The white line on the ground, ten seconds before the sea is there. No word needed.
 4. Main building lost: I sell both factories, and that pays the new one.

@@ -395,7 +395,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         (x, y) = (rest.Position.X + 8, rest.Position.Y + 6);
         foreach ((Act act, string icon, OrderKind waits) in Orders) if (!First.Contains(act)) Key(act, icon, waits != OrderKind.None && Battle.Pending == waits);
         (x, y) = (rest.Position.X + 8, y + high + 4);
-        foreach ((Act act, string icon, Stance which) in Stances) Key(act, icon, which == stance);
+        if (first == First) foreach ((Act act, string icon, Stance which) in Stances) Key(act, icon, which == stance);
         Key(Act.GoHome, "repair", same.All(Battle.CaresOf));
         if (selves) PaintSelf(new Rect2(rest.Position.X + 8, y + high + 4, rest.Size.X - 16, SwitchHigh - 4), same.All(Battle.AutoOf));
 

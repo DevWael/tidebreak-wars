@@ -101,7 +101,7 @@ public partial class Battle
                 Vector2 foot = Camera.UnprojectPosition(PlaceOf(i)), head = Camera.UnprojectPosition(PlaceOf(i) + Vector3.Up * 0.85f * GiantModels.HeightOf(Match.World.Types[Now.Type[i]].Model));
                 (distance, reach) = (Geometry2D.GetClosestPointToSegment(screen, foot, head).DistanceTo(screen), 1500f / _zoom * 2.6f);
             }
-            if (OnSpySign(i, screen)) distance = 0;
+            if (wanted != null && OnSpySign(i, screen)) distance = 0; // only for a click that chooses: the mouse over an enemy building still tells about the building
             if (distance > Math.Max(16, reach) || distance >= nearest) continue;
             nearest = distance;
             best = i;
