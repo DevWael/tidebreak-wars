@@ -13,7 +13,7 @@ public sealed partial class Builder
     private int _sawAt;                             // when it last looked for that
 
     /// <summary>How often a mask has to slip before its eyes before it believes it. Easy never does.</summary>
-    private int Believes => _level switch { BotLevel.Easy => int.MaxValue, BotLevel.Medium => 3, BotLevel.Hard => 2, _ => 1 };
+    private int Believes => _level switch { BotLevel.Easy => int.MaxValue, BotLevel.Medium => 4, BotLevel.Hard => 3, _ => 2 };
 
     private int SpiesWanted => _level < BotLevel.Hard || !_match.HasSpies || Me.Supply < 16 || _world.Tick < _nextSpy || WithoutSpies?.Invoke(_match, _player) == true ? 0 : 1;
 
@@ -60,9 +60,10 @@ public sealed partial class Builder
             if (!_world.Alive[i] || _world.IsAboard(i)) { _saw[i] = 0; continue; }
             if (View.CanSee(i)) { if (IsAtBuilding(_world.CellOf(i), mine: true)) Catch(i, 140_000, 3, attackers: false); continue; }
             if (!_world.IsMasked(i) || _world.IsSunk(i) || !View.Vision.Sees(_world.X[i], _world.Y[i])) continue;
-            _saw[i] += _world.SlipsBetween(i, from, _world.Tick);
             int at = _world.CellOf(i);
-            if (_saw[i] < Believes || !_buildings.Any(b => Far(_world.CellOf(b), at) < 90_000L * 90_000)) continue;
+            if (!_buildings.Any(b => Far(_world.CellOf(b), at) < 60_000L * 60_000)) continue; // a lonely man out there is nothing to look at twice
+            _saw[i] += _world.SlipsBetween(i, from, _world.Tick);
+            if (_saw[i] < Believes) continue;
             _saw[i] = 0; // it looks again before it sends the next
             int scout = _mine.Where(s => _world.TypeOf(s).Role == Role.Scout).OrderBy(s => Far(_world.CellOf(s), at)).FirstOrDefault(-1);
             if (scout >= 0 && Far(_world.CellOf(scout), at) < 400_000L * 400_000)

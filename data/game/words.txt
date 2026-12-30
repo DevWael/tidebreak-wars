@@ -743,7 +743,7 @@ sea: Walks everywhere. In deep water its fire goes out.
 job: A spy. Looks like an enemy soldier and robs enemy buildings. Comes out again after a theft. No weapon.
 strong: Buildings
 weak: Scout drones, turrets, walls
-sea: Can swim, but is easy to see there
+sea: Can swim
 [rusalka]
 job: A spy. Looks like an enemy soldier and robs one enemy building. No weapon.
 strong: Buildings

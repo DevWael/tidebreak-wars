@@ -26,7 +26,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- own [FOLDER] [only=3,4] [repair] [titles]     twenty coasts as players draw them: time, length of the code, what the judge says, and pictures. See docs/own-coast.md
 //   dotnet run -c Release --project src/SpeedTest -- room ["Salt Coast"]     how much room each start place has to build on, and where second bases fit
 //   dotnet run -c Release --project src/SpeedTest -- economy 1v1 [matches] [level] [minutes=30] [from=1] [threads=3] [without=TYPE,TYPE] [only=vents] [rich] [story]     what each player earns and from where, and what becomes of second bases
-//   dotnet run -c Release --project src/SpeedTest -- armies 2v2 [matches] [level] [minutes=60] [from=1] [threads=4] [places] [rich] [powers] [giants] [trace] [table=FILE] [half=mines|walls|houses] [units=FILE] [guns=FILE] [bonuses=FILE] map="Storm Coast"     countries against each other,
+//   dotnet run -c Release --project src/SpeedTest -- armies 2v2 [matches] [level] [minutes=60] [from=1] [threads=4] [places] [rich] [powers] [giants] [trace] [table=FILE] [half=mines|walls|houses|spies] [nospies] [units=FILE] [guns=FILE] [bonuses=FILE] map="Storm Coast"     countries against each other,
 //                       union against union: who wins, and of each type how often it is built and what it destroys for what is lost of it. table= writes a row for each player and type
 //   dotnet run -c Release --project src/SpeedTest -- gold [seeds=6] [story] [map="Salt Coast"]     where the gold lies, and whether it is fair
 //   dotnet run -c Release --project src/SpeedTest -- houses [matches] [level] [from=1] [teams=1v1] [minutes=40] [threads=3] [map="Great Delta"]     half of the computers use houses and the others do not: who wins, and what happens in the houses
@@ -53,6 +53,7 @@ using TidebreakWars.Rules;
 //                       each match twice with the sides changed. With both everybody helps, with nobody nobody does: to compare the time of a tick
 //   dotnet run -c Release --project src/SpeedTest -- boons 1v1 [pairs] [level] [minutes=40] [from=1] [threads=3] [only=Smoke,Hold] [both|nobody|off] [story] map="Storm Coast"     computers with powers against computers without them,
 //                       each match twice with the sides changed: who wins, what they earn, and how often each power is used. off: a match without powers, both and nobody: to compare the time of a tick
+//   dotnet run -c Release --project src/SpeedTest -- spies 1v1 [matches] [level] [minutes=60] [who=half|all|none] [from=1] [threads=3] [story] map="Wadden Sea"     what the spies of computers steal, and whether whoever has them wins more often
 //   dotnet run -c Release --project src/SpeedTest -- aids [matches] [level] [from=1] [only=Ship,All] [times=1] [set=Ship,Money] [against=Walls] [threads=3] [countries] [why] [story] [where]     the aids of the conquest: equal neighbours on the big maps, one side with an aid.
 //                       from: another part of the same row of matches. times: so many of one kind. set: these together, against others or nothing. countries: both have the same one, each in turn. why: how both grow. where: only shows what stands where with three of each
 //   dotnet run -c Release --project src/SpeedTest -- asked 3v3 [matches] [level] [threads=1] [story] [countries=usa,iran,...] map="Great Delta"     a person who only asks for help: how often his allies come, how soon and with how much
@@ -135,6 +136,11 @@ if (mode == "mines")
 {
     string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
     return MineCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), int.Parse(Word("minutes", "45")), Word("who", "half"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "3")), sea, args.Contains("story"));
+}
+if (mode == "spies")
+{
+    string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
+    return SpyCheck.Show(named ?? "Wadden Sea", args.Length > 1 ? args[1] : "1v1", Number(2, 40), Level(3), int.Parse(Word("minutes", "60")), Word("who", "half"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "3")), args.Contains("story"));
 }
 if (mode == "aids") return AidCheck.Show(named, sea, args);
 if (mode == "boons") return BoonCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), sea, args);

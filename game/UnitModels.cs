@@ -103,6 +103,7 @@ public partial class UnitModels : Node3D
         Warrior("longshot", "long", 1.9f, 2), Warrior("sky-trooper", "rifle", ManScale, 2) with { Apart = 1.15f }, Warrior("illusionist", "staff", 1.95f, 2.5f),
         Warrior("volt-trooper", "gloves", 2.1f, 2.3f, 1), Warrior("stoker", "lance", ManScale, 2.2f, 1),
         Warrior("mesmer", "disc", 1.95f, 2.4f, 1),
+        Warrior("understudy", "sneak", 1.9f, 2.05f), Warrior("rusalka", "sneak", 1.9f, 2.35f, 1), // the spies
         // Those of one country.
         Warrior("exo-ranger", "exo", ManScale, 2.8f) with { Apart = 1.15f, Circle = 4 },
         Warrior("blade-dancer", "sword", 1.95f, 2.1f), Warrior("shield-bearer", "shield", ManScale, 2) with { Apart = 1.3f }, Warrior("summit-guard", "rifle", ManScale, 2.2f),

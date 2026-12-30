@@ -298,7 +298,7 @@ public sealed partial class Snapshot
             {
                 (Slips[i], Wet[i], Robbery[i]) = (world.Slips(i), world.IsWet(i), world.RobberyOf(i) / 1000f);
                 bool known = Team[i] == _own || all || _replay;
-                Spies[i] = guise && !_replay ? SpyLook.Guise : world.IsSunk(i) ? SpyLook.Under : world.IsMasked(i) && !world.IsSwimming(i) ? SpyLook.Masked : SpyLook.Bare;
+                Spies[i] = guise && !_replay ? SpyLook.Guise : world.IsSunk(i) ? SpyLook.Under : world.IsMasked(i) ? SpyLook.Masked : SpyLook.Bare;
                 Exposed[i] = known && !_replay && !all && Spies[i] == SpyLook.Bare && world.IsSeenByEnemy(i);
                 if (Spies[i] == SpyLook.Guise) PutOnMask(match, i);
             }

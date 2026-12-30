@@ -48,6 +48,9 @@ public sealed partial class World
     public Loot LootAt(int building) => Match.LootOf(TypeOf(building)) is var loot && loot == Loot.Money && MoneyIsFree ? Loot.None : loot;
     internal bool MoneyIsFree { get; set; }
 
+    /// <summary>For the match tool: who has hit him last, or -1.</summary>
+    internal int AttackerOf(int i) => _attacker[i];
+
     private bool AtDoor(int i) => Order[i] == OrderKind.Attack && _target[i] >= 0 && Team[_target[i]] != Team[i] && IsAtWork(i, _target[i]);
 
     /// <summary>Everybody sees him for a while from now on.</summary>
@@ -94,7 +97,8 @@ public sealed partial class World
         {
             if (!Alive[i] || !TypeOf(i).Robs) continue;
             if (IsAboard(i)) { _loiters[i] = 0; continue; }
-            if (IsSwimming(i)) { _wetAt[i] = Tick + 1; _loiters[i] = 0; continue; } // nobody looks at a face in the waves
+            if (IsSwimming(i)) _wetAt[i] = Tick + 1;
+            if (IsSunk(i)) { _loiters[i] = 0; continue; }
             _loiters[i] = IsMoving(i) || AtDoor(i) || !IsBesideEnemy(i) ? 0 : _loiters[i] + 1;
             if (Tick - _lastHit[i] < 2 || IsOnWall(i) || _loiters[i] >= LoiterTicks || IsSeenThrough(i)) Unmask(i);
         }

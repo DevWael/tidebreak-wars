@@ -193,7 +193,11 @@ public class SpyTests
         Run(20);
         Assert.True(World.IsSunk(diver) && !World.IsSunk(actor));
         Assert.True(Masked(diver));
-        Assert.False(Masked(actor));                // nobody of theirs swims there
+        Assert.True(Masked(actor));                 // one of their own, who swims
+        Put("gull", 1, World.CellOf(actor));
+        Run(5);
+        Assert.False(Masked(actor));
+        Assert.True(Masked(diver) || World.DistanceBetween(diver, actor) < 12_000L * 12_000);
     }
 
     [Fact]
