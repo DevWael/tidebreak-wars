@@ -160,7 +160,11 @@ public sealed partial class SetupScreen : SidesScreen
                 {
                     Cover(this, unit, new Rect2(4, 4, Size.X - 8, Size.Y - 8), Chosen || IsHovered() ? Colors.White : new Color(0.78f, 0.82f, 0.86f));
                     DrawFlag(this, nation.Flag, new Rect2(6, 6, 54, 36));
-                    var corner = new Vector2(Size.X - 24, Size.Y - 24);
+                    Color deep = new(0.008f, 0.028f, 0.045f, 0.92f), none = new(deep, 0);
+                    DrawPolygon([new(4, Size.Y - 42), new(Size.X - 4, Size.Y - 42), new(Size.X - 4, Size.Y - 4), new(4, Size.Y - 4)], [none, none, deep, deep]);
+                    string called = Shown(nation.Name);
+                    Look.Plain(this, new Vector2(Size.X / 2, Size.Y - 10), called, Menu.Letters(called, Kit.Small, Size.X - 10, Look.Strong, true), Chosen || IsHovered() ? Colors.White : Kit.Rest, HorizontalAlignment.Center, Look.Strong);
+                    var corner = new Vector2(Size.X - 23, 24);
                     DrawCircle(corner, 17, new Color(Kit.Ground, 0.92f), antialiased: true);
                     DrawArc(corner, 17, 0, Mathf.Tau, 40, Chosen ? Kit.Chosen : new Color(Kit.Chosen, 0.6f), 2, true);
                     Look.Icon(this, Sign, corner, 23, Colors.White);

@@ -24,8 +24,7 @@ public partial class SelfTest
         foreach (Nation nation in Nation.All)
         {
             Input.WarpMouse(GetViewport().GetScreenTransform() * setup.KeyOf(nation.Id).GetGlobalRect().GetCenter());
-            await Frames(3);
-            if (Hall().Shows != nation) wrong.Add($"{nation.Id}: {Hall().Shows?.Id}");
+            if (!await SoonIs(() => Hall().Shows == nation, 5)) wrong.Add($"{nation.Id}: {Hall().Shows?.Id}"); // on a busy computer the pointer comes some pictures later
             if (Own().All.Count < 6 || Own().All.Any(t => t.Army != nation.Id || Look.Portrait(t) == null)) wrong.Add($"{nation.Id}: things");
             if (nation.Gifts.Count is 0 or > 2) wrong.Add($"{nation.Id}: {nation.Gift}");
         }
