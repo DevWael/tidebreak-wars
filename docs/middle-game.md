@@ -145,6 +145,10 @@ The ways are short, so an army is there at minute 2 to 4 and meets the first low
 | Partners who have won do not help each other any more | Two against two is no shorter: 34.4 minutes against 33.2 |
 | Only the end, without the sea | Drags fall from 4.4 to 3.4 minutes, the match is no shorter |
 
+## The next worst thing
+
+**A decided match of two against two goes on for eight minutes.** Nothing here has changed that, and it is for 0.28. What is known: the winner knows that he has won and goes, but such a match is mostly decided around minute 15 to 20, when the low ground is under water, and the second base has to wait for the next low water at minute 22.
+
 ## What is not proven
 
 - **How much shorter a match is.** Two minutes on Medium and six on Hard are one and two standard errors. That a decided match on Medium ends sooner, and that the fights begin at minute 7, is clear.
