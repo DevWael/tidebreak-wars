@@ -48,7 +48,8 @@ public sealed partial class ResultScreen
         static void Cell(Label label) => (label.HorizontalAlignment, label.SizeFlagsHorizontal) = (HorizontalAlignment.Center, SizeFlags.ExpandFill);
     }
 
-    private static string ReasonOf(WaveView wave) => wave.Won
+    private static string ReasonOf(WaveView wave, bool sold) => !wave.Won && (sold || !wave.Fights) ? LostBase // no wave was there: he sold it, or somebody who was left over took it
+        : wave.Won
         ? wave.Survived > Survival.Goal ? P(wave.Survived, $"You survived {wave.Survived} waves", $"You survived {wave.Survived} waves") : P(Survival.Goal, $"You held out against all {Survival.Goal} waves", $"You held out against all {Survival.Goal} waves")
         : wave.Shared != null ? T($"Wave {wave.Wave} destroyed your last base") : T($"Wave {wave.Wave} destroyed your base");
 }

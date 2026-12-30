@@ -551,6 +551,10 @@ public partial class SelfTest
         string[] taken = [.. wild.Where(w => Changed(w.Change).Fits(battle.Match)).Select(w => w.Name)];
         Check("a screen that makes no sense is noticed, and a real one is not", taken.Length == 0 && Changed(_ => { }).Fits(battle.Match) && battle.Remember().Fits(battle.Match), string.Join(", ", taken));
 
+        int upgrade = battle.Match.World.Types.Kinds.Count - 1;
+        Check("a match in which an upgrade has come into the menu, or is ordered, can be loaded", upgrade >= battle.Match.World.Types.Count
+            && Changed(m => { m.Came.Add(upgrade); m.Orders = [new(order with { Kind = OrderKind.Build, Type = upgrade }, null)]; }).Fits(battle.Match));
+
         string? Wrong(byte[] state, byte[] memory)
         {
             Saves.Shelf.Save(head with { Kind = SaveKind.Named, Name = "Wild" }, [], state, memory);

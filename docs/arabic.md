@@ -63,3 +63,43 @@ Each person by the limits that the new recordings have to keep (`check.py` in th
 ## From the words to the game
 
 New spoken lines are in `tools/sounds/voices/arabic/next.json`. `python3 build.py` in that folder makes the one file for the sound agent, `Tidebreak-Voices-Arabic.md` beside it (about half a million letters; never change it by hand). When the recordings are back, `python3 build.py put ZIP` puts them and their words into the game together; a file that is missing in the zip keeps its old words and its old voice.
+
+## Played in Arabic, December 30, 2026
+
+Two people who had never seen the game played it, one after the other half of the evening, only by looking at the window. A third looked at more than 200 pictures and judged nothing but the Arabic. Together about 160 notes. What they found again and again:
+
+| The worst | Now |
+| --- | --- |
+| The build menu began at the left, and the hole of its last row was at the right. Both players looked for the first picture at the right | Pages, tools and pictures begin at the right |
+| "Left ..." in the list of keys, in English | الأسهم. It was wrong in all twelve languages |
+| قضبان for rods, which makes people here laugh | رماح فولاذية |
+| مستخرج for an extractor: a paper from an office | مضخّة |
+| مباراة قواعد reads as a match of rules, خصم 50% as an opponent | حرب القواعد، أرخص 50% |
+| الطاقة on the screen while the voices say كهربا | الكهرباء |
+| Arrows of the calendar and of the harbour were turned twice and pointed the wrong way | They point outwards |
+| 7/10, ≈ 15:00 and 2 : 1 are read from the wrong end | 7 من 10، نحو 15 دقيقة, the own number always at the right |
+| The strip with the keys: the menu came first, and a word stood beside the wrong key | It begins at the right, first the key, then its word |
+| The card of a power said the same thing twice | Once, in every language |
+
+![The build menu before and after](../design/shots/arabic-build-menu.jpg)
+![The keyboard before and after](../design/shots/arabic-keyboard.jpg)
+![The daily challenge before and after](../design/shots/arabic-daily.jpg)
+
+**Decided**
+
+- A label in front of a name never bends with it: "اكتمل البناء: {0}", "المطلوب الآن: {0}", "تحتاج أولًا إلى: {0}".
+- What a unit does under an order is told about it ("تقاتل من يقترب، ثم تعود إلى مكانها"), what the player does is said to him.
+- A vent is taken with سيطر على, never احتلّ.
+- One English word with two meanings gets two texts (`T("Random", "place")`): "Back to normal", "No matches yet", "Random".
+- The letters of the pages (E R T Y U I) now stand in the other order than on the keyboard. Whoever reads from the right looks at the picture first. `BuildMenu.FromStart` is the one place to turn it back.
+- الصاري stays: the voices say it.
+
+**The same moments in other languages.** The marker of the sea stood in the wrong phase in every mission that begins with another sea, in all languages: repaired. "Left ..." and the doubled text of a power: repaired in all. Persian has the same order of numbers and the same build menu now. Only told, not changed: "Not ready" on a key can be the state or what the key does; "Hold fire" and "cease-fire" may be one word elsewhere too; a level that stands bare in a line of facts ("Egypt, Storm Coast, Easy").
+
+**For a player from Cairo**
+
+1. The picture of the keyboard shows both letters of a key, as every keyboard there does. Built.
+2. A word from Hatem before the first mission about why he is on the other side: a new player from Egypt shoots at the only Egyptian after half a minute. Needs a recorded line.
+3. Whoever plays Egypt and meets Hatem as a rival fights himself: the same man stands on both sides. Another face for one of them.
+4. The digits ١٢٣ as a choice in the settings.
+5. A question before the main building is sold: one click ended a match.

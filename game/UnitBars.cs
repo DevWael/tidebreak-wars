@@ -125,6 +125,20 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         }
     }
 
+    /// <summary>For the self-test: how many bombs the bars of the last picture showed as still there.</summary>
+    public int ShotsShown { get; private set; }
+
+    /// <summary>What a jet still carries, a part for each shot. On its pad they fill up again.</summary>
+    private void PaintShots(Rect2 row, int all, int left, float loaded)
+    {
+        ShotsShown += left;
+        DrawRect(row.Grow(1), new Color(0, 0.02f, 0.03f, 0.85f));
+        float part = row.Size.X / all;
+        if (left == 0 && loaded > 0) DrawRect(row with { Size = new Vector2(row.Size.X * loaded, row.Size.Y) }, new Color(Quiet, 0.8f));
+        for (int n = 0; n < left; n++) DrawRect(new Rect2(row.Position.X + part * n, row.Position.Y, part - 1, row.Size.Y), Kit.Changed);
+        for (int n = 1; n < all; n++) DrawRect(new Rect2(row.Position.X + part * n - 1, row.Position.Y, 1, row.Size.Y), new Color(0, 0.02f, 0.03f));
+    }
+
     private bool IsTaken(Rect2 bar) { foreach (Rect2 other in _taken) if (other.Intersects(bar)) return true; return false; }
 
     private int SquadNear(int player, string sign, Vector2 at)
@@ -138,6 +152,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         Vector2 all = Size;
         _boxes.Clear();
         _taken.Clear();
+        ShotsShown = 0;
         _squads.Clear();
         foreach (HackView hack in now.Hacks) PaintHack(now, hack);
         PaintUnpowered(now);
@@ -205,6 +220,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 DrawRect(gold.Grow(1), new Color(0, 0.02f, 0.03f, 0.85f));
                 DrawRect(gold with { Size = new Vector2(wide * now.Load[i], 4) }, Kit.Changed);
             }
+            if (type is { Jet: true, Ammo: > 0 } && now.Player[i] == Battle.Player) PaintShots(new Rect2(bar.Position.X, bar.End.Y + 3, wide, 4), type.Ammo, now.Ammo[i], now.Loaded[i]);
             if (now.Rank[i] > 0 && ranked) Chevrons(this, giant ? new Vector2(bar.Position.X - 17, at.Y + 7) : new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], giant ? 1.9f : 1.35f);
             // Where a click would make them stay with it, the line at the mouse has its name.
             if (pointed && Hud.Points && !(chosen && Battle.Selected.Count == 1) && Battle.Intent().Kind != OrderKind.Escort) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
