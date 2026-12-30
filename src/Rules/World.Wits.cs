@@ -29,6 +29,12 @@ public enum Wit
     Musters = 2048,
     /// <summary>It helps a building from further away: a base is wider than the reach of a gun, and an army stands at one side of it. It also comes home from there when its post is taken.</summary>
     HelpsFar = 4096,
+    /// <summary>Who has to wait for the sea does so where no known gun reaches, and goes to the water when it is about to fall.</summary>
+    Shelters = 8192,
+    /// <summary>Who is shot at while he waits there goes out of the fire once, and comes back in time.</summary>
+    LeavesFire = 16384,
+    /// <summary>On the last part of the way whoever is far ahead of his group goes slower than the slowest of it, so that the last ones really come up.</summary>
+    Closes = 32768,
     All = ~0,
 }
 
