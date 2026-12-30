@@ -16,7 +16,7 @@ Played by hand on Wadden Sea against Easy: five ships at the end of high water. 
 
 ![Ships fire over the shore at high water](../design/shots/sea-power-landing.jpg)
 
-From a real match between two computers on Hard (Wadden Sea, slow sea, match 8, 24:26): ships and an aircraft carrier in front of the base at high water, and drones over it.
+From a real match between two computers on Hard (Wadden Sea, slow sea, match 8, 24:26): ships and a Sky Carrier in front of the base at high water, and drones over it.
 
 ## What we found
 
