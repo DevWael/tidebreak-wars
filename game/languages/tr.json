@@ -2664,7 +2664,6 @@
   "Auto-use abilities, on or off": "Otomatik yetenek aç/kapat",
   "For the selected units of one type": "Seçili birliklerin bir türü için",
   "Retreat": "Çekil",
-  "They go where they are safe from the sea": "Denizin ulaşamadığı yere giderler",
   "Wait for the sea": "Denizi bekle",
   "Tanks wait for low water, ships for high water": "Tanklar suların çekilmesini, gemiler yükselmesini bekler",
   "Plan orders, start them together": "Emirleri planla, birlikte başlat",
@@ -2967,7 +2966,8 @@
   "Line: go. Ring: hold. Cross: not here": "Çizgi: git. Halka: bekle. Çarpı: burası değil",
   "Draw your plan on the map. In the match, hold:": "Planını haritaya çiz. Maçta basılı tut:",
   "HDR": "HDR",
-  "Not on this screen": "Bu ekranda yok"
+  "Not on this screen": "Bu ekranda yok",
+  "They go home. Where the sea comes, to safety first": "Üsse dönerler. Deniz geliyorsa önce güvenli yere"
  },
  "help": {
   "How to play": "Nasıl oynanır",
