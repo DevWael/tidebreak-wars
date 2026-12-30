@@ -158,14 +158,47 @@ Strength, those who gather against those who do not:
 
 | | Great Delta | Salt Coast | Storm Coast | Northern Fjords |
 | --- | --- | --- | --- | --- |
-| Hard | 52.9 % ± 2.4 (280) | 61.9 % ± 4.2 (80) | 54.4 % ± 3.9 (80) | 50.6 % ± 2.4 (280) |
+| Hard | 52.9 % ± 2.4 (280) | 56.1 % ± 2.2 (280) | 49.5 % ± 2.1 (280) | 50.6 % ± 2.4 (280) |
 | Admiral | 58.1 % ± 5.2 (80) | 48.1 % ± 4.4 (80) | **42.5 % ± 2.3** (320) | not measured |
 
-So Hard is a little stronger, or as strong. Admiral loses with it on Storm Coast, in three sets of matches one after the other (43.8 %, 41.5 %, 42.0 %), so he does not gather against a single enemy. How many of his matches stay open is not counted. It pays for that: 50 to 54 % of all losses are on its side.
+So Hard is a little stronger, or as strong. (80 of each 280 were played on a slightly earlier version.) Admiral loses with it on Storm Coast, in three sets of matches one after the other (43.8 %, 41.5 %, 42.0 %), so he does not gather against a single enemy. Of his matches 38 of 160 stay open after an hour (Great Delta 7, Storm Coast 16, Salt Coast 8, Northern Fjords 7, of 40 each).
+
+**Why Admiral loses with it** was looked for by leaving out one rule at a time, on Storm Coast, 200 matches each (± 3). With all rules he won 41.8 % of the same matches:
+
+| Left out | He wins |
+| --- | --- |
+| The place where they gather | 43.3 % |
+| Hurt tanks stay when their side is winning | 43.3 % |
+| At most six go raiding | 45.5 % |
+| Waiting until more are together | 41.3 % |
+| Slow units count for less when the enemy is far | 44.3 % |
+
+No single one is the cause, so nothing was repaired. The first 100 matches had shown up to 48.5 % for two of them, and the next 100 took it back. Who gathers also loses a little more: 50 to 54 % of all losses are on his side.
 
 **Does it use the front well?** On the large coasts it did not: half of the army was on the way while the first ones fought. Now it waits for them. On the small ones (Wadden Sea, Nile Delta) an attack sets off as one already, and only new units follow it by themselves. To let them follow only as a group was tried again in 800 matches and won 48.6 % ± 0.9, so it went out.
 
 **The retreat on Storm Coast.** With it against without it, Admiral, 200 matches: 50.2 % ± 2.4, and 49.0 % ± 0.7 of all losses. It won nothing and saved hardly anything, because whoever goes home there is gone for minutes. So it is left out for ways of more than 450 m and stays on the small coasts, where one sees it. With that limit, Admiral, 200 new matches each: Storm Coast 52.0 % ± 2.7, Wadden Sea 52.5 % ± 2.3, Nile Delta 48.5 % ± 2.1, and nowhere more losses than without a retreat.
+
+## Waiting for the sea out of the fire (0.26)
+
+Players told it three times: tanks that wait at the shore for low water stand in the fire of guns that they cannot reach. Now everybody, player and computer, waits at the last dry place on his way that no known gun reaches, and leaves it so that he is at the water when it falls. Whoever comes under such guns while he waits, or on the way there, goes out of their reach once and comes back in time. It is for all orders that lead over the water, and the sign "waits for the sea" stands where they will really wait. Missions play as before (`src/Rules/World.Shelter.cs`).
+
+**It does not cheat and tells nothing:** only guns count that the side sees or has seen, and what drives is forgotten after a minute. A gun that nobody has seen changes nothing.
+
+24 tanks against three Thunderheads (they reach twice as far as a tank) that see them, at 149 places on Storm Coast, Salt Coast, Great Delta and Northern Fjords. The same places with and without:
+
+| Of 3,576 tanks | Left when the way opens | At the goal four minutes later |
+| --- | --- | --- |
+| Guns known, before | 2,913 | 2,603 |
+| Guns known, now | **3,324** | **3,051** |
+| Guns not known at first, before | 2,889 | 2,574 |
+| Guns not known at first, now | **3,135** | **2,823** |
+
+- **Both parts count:** without going out of the fire it is 3,255 and 2,972 with known guns, and no better than before with unknown ones.
+- **It is not better everywhere:** with known guns more arrived at 85 places and fewer at 16 (the rest as many), with unknown ones at 77 and 26.
+- **What does not help:** when the guns reach over the whole dry land behind the shore they wait at the water as before.
+- **It goes well with arriving together** ([arrive-together.md](arrive-together.md)): the same 149 places with the first ones slowing down on the last 400 m and without. With known guns waiting in shelter brings 3,031 instead of 2,589 to the goal, and 3,051 instead of 2,603 without slowing down. From one tank of ten to nine of ten at the goal it is 44 s and not 50 s.
+- **It does not win matches:** Hard with it against Hard without it, 200 new matches each: Wadden Sea 49.0 % ± 1.6, Storm Coast 48.3 % ± 1.8, and both sides lose as much as each other (49.8 to 50.3 %). In a whole match few tanks wait at a shore before guns. It is there for the player who sees his tanks stand in the fire.
 
 ## Tried, and out again
 
@@ -184,6 +217,8 @@ So Hard is a little stronger, or as strong. Admiral loses with it on Storm Coast
 | Attackers in a base shoot at factories first | 50.0 % and 50.0 % |
 | Nobody follows an army alone | 46.7 % and 50.8 %; again in 0.24, 200 matches each: Admiral 53.0 % and 46.0 %, Hard 46.8 % and 48.5 % |
 | Gather only when far ahead and late (0.24) | 11 of 64 matches undecided, with gathering from the start 5, without either 14 |
+| **Cover:** who can hit aircraft comes to units under aircraft that they cannot hit (0.27). 25 to 28 % of what an Admiral loses on large coasts falls that way, mostly with nobody near who could help | 100 matches each: Storm Coast 54.5 % and in new matches 44.0 %, Great Delta 51.0 % |
+| The same, and those under aircraft go to meet him | 100 matches each: Storm Coast 46.0 %, Great Delta 58.0 %. Not measured again |
 | Do not come back at once after a lost attack | 47.5 % and 50.0 % |
 
 - **A lesson:** Guards won 60 % with one number, and 49 % and 51 % with the numbers on both sides of it. That was luck with the same 60 pairs of matches. So only new matches count.
@@ -191,6 +226,7 @@ So Hard is a little stronger, or as strong. Admiral loses with it on Storm Coast
 ## To measure again
 
 ```
+dotnet run -c Release --project src/SpeedTest -- clever shore matches=40 map="Storm Coast"          tanks that wait for the sea before guns; with SHORE_ALONE=1 before it nobody slows down on the last part
 dotnet run -c Release --project src/SpeedTest -- clever watch matches=10 story map="Storm Coast"          what they lose, why, and to whom
 dotnet run -c Release --project src/SpeedTest -- clever duel with=-1 without=0 matches=100 from=5001 map="Nile Delta"    with all thoughts against none
 dotnet run -c Release --project src/SpeedTest -- clever finish with=-1 matches=24 from=8101 level=Hard map="Great Delta"          how many end, and what the leader does

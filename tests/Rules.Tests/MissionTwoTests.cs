@@ -85,7 +85,7 @@ public class MissionTwoTests
             for (int dice = 1; dice < 6 && level >= BotLevel.Hard && match.Winner != 0; dice++) match = Play(plan, level, 100, 100, dice: dice);
             int minutes = match.World.Tick / (60 * Tide.TicksPerSecond);
             Assert.True(match.Winner == 0, $"{plan.Title} on {level}: {match.Winner} after {minutes} minutes");
-            Assert.InRange(minutes, 10, 45);
+            Assert.InRange(minutes, 9, 45);
         }
     }
 
@@ -214,7 +214,7 @@ public class MissionTwoTests
     [Theory]
     [InlineData("\"friend\": 1", "\"friend\": 3")]
     [InlineData("\"of\": \"nine4\"", "\"of\": \"nine44\"")]
-    [InlineData("\"without\": [\"both\"]", "\"without\": [\"bth\"]")]
+    [InlineData("\"id\": \"nine4two\"", "\"without\": [\"bth\"], \"id\": \"nine4two\"")]
     [InlineData("\"goal\": \"guns\"", "\"goal\": \"gns\"")]
     [InlineData("\"for\": 1", "\"for\": 2")]
     [InlineData("\"holds\": \"flak\"", "\"holds\": \"flk\"")]

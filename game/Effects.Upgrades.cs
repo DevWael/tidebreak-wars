@@ -66,4 +66,16 @@ public partial class Effects
             Add(Kind.Smoke, place + Around(1.3f * size), Vector3.Up * Any(0.6f, 1.6f) + Around(1), Any(1.3f, 2) * size, 2.2f, Any(1.3f, 2.3f), new Color(0.62f, 0.49f, 0.31f, 0.5f));
         }
     }
+
+    /// <summary>A low spray of snow behind the tracks: it falls at once, so that nobody takes it for the smoke of a damaged tank. Call it every frame.</summary>
+    public void Powder(Vector3 place, Vector3 way, float half, float delta)
+    {
+        for (float rate = delta * 26; rate > 0; rate--)
+        {
+            if (rate < 1 && _random.NextSingle() > rate) return;
+            float side = _random.NextSingle() < 0.5f ? -1 : 1;
+            Vector3 aside = new Vector3(way.Z, 0, -way.X) * side;
+            Add(Kind.Spray, place + aside * half * Any(0.5f, 0.95f), -way * Any(2, 4.5f) + aside * Any(0, 1.2f) + Vector3.Up * Any(0.8f, 2), Any(0.35f, 0.7f), 0.7f, Any(0.35f, 0.6f), new Color(0.95f, 0.98f, 1, 0.95f));
+        }
+    }
 }

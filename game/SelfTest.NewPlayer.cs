@@ -161,8 +161,8 @@ public partial class SelfTest
         battle.Rest().Wait();
         int had = battle.Match.Players[0].Money;
         battle.Match.Players[0].Money = 0;
-        await Until(() => battle.Base!.Jobs.Any(j => j.Type == type && j.State == JobState.NoMoney), 100);
-        bool broke = battle.Base!.Jobs.Any(j => j.Type == type && j.State == JobState.NoMoney);
+        await Until(() => battle.Match.Players[0].Turn?.Type == type, 100); // the card goes on with the time until it is paid for: docs/arrive-together.md
+        bool broke = battle.Match.Players[0].Turn?.Type == type;
         await Click(main.Hud.Part<BuildMenu>().Pictures[type].GetCenter(), MouseButton.Left);
         await Click(main.Hud.Part<BuildMenu>().Pictures[type].GetCenter(), MouseButton.Left);
         Check("also when the money is gone, and as often as it is pressed", broke && battle.Comes == type && battle.Base!.Jobs.Count(j => j.Type == type) + battle.Waiting(type) == 1, $"{broke} {battle.Comes} {battle.Base!.Jobs.Count(j => j.Type == type)} {battle.Waiting(type)}");

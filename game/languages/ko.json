@@ -685,7 +685,13 @@
   "Soviet Union and allies": "소련과 동맹국",
   "{0} stops missiles nearby": "{0}: 주변 미사일 요격",
   "{0} sends {1} drones at once": "{0}: 한 번에 드론 {1}대",
-  "{0} shoots {1} m far": "{0}: 사거리 {1}m"
+  "{0} shoots {1} m far": "{0}: 사거리 {1}m",
+  "Repairs go {0}% faster": "수리 속도 +{0}%",
+  "Defences cost {0}% less": "방어 시설 비용 -{0}%",
+  "Defences take {0}% less damage": "방어 시설 받는 피해 -{0}%",
+  "Light vehicles cost {0}% less": "경차량 비용 -{0}%",
+  "Infantry costs {0}% less": "보병 비용 -{0}%",
+  "Drones cost {0}% less": "드론 비용 -{0}%"
  },
  "commanders": {
   "Loretta Tarbrook": "로레타 타브룩",
@@ -2208,7 +2214,8 @@
   "Unused money": "남은 자금",
   "Unit of the match": "이 게임의 유닛",
   "BUILT": "완공",
-  "Enough money in {0}": "{0} 후 자금 충분"
+  "Enough money in {0}": "{0} 후 자금 충분",
+  "{0} m, {1} m at high water": "{0}m, 만조 {1}m"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0}: {1} 뒤 얼음에 갇힘",
@@ -3811,7 +3818,11 @@
   "The sea did not come, and the guests have gone home.": "바다는 오지 않았고 손님들은 집으로 돌아갔습니다.",
   "Bring the parcel into the fortress": "소포를 요새로 옮기십시오",
   "Hold it until the sea leaves": "썰물까지 지키십시오",
-  "Hold on until the sea comes": "밀물까지 버티십시오",
+  "Hold the lever until water comes": "밀물까지 레버 곁을 지키십시오",
+  "Hold the lever until water falls": "썰물까지 레버 곁을 지키십시오",
+  "Stay here, the sea stops them": "바위섬에 머무르십시오. 나머지는 바다가 합니다",
+  "Destroy the guns, guard the lever": "대포를 파괴하십시오. 레버에는 누군가 남겨 두십시오",
+  "Destroy the guns": "대포를 파괴하십시오",
   "Station Eleven": "제11관리소",
   "The Wrong Light": "잘못된 불빛",
   "I know every lighthouse on this coast. That one is not on my map.": "이 해안 등대라면 다 알아요. 그런데 저건 내 지도에 없네요.",

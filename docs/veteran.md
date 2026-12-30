@@ -82,7 +82,7 @@ Three matches against Admirals, all to their end and all lost: Storm Coast alone
 | 7 | My missile, five minutes of waiting, was sent by the small map, and their base stood there unhurt. Nothing said why. Air defence can shoot it down. | repaired: "The missile was shot down", also for a bomber. `powers` |
 | 8 | A sale puts its tool away by itself. The right-click that ends it in Red Alert sent my bombers away from their target. | repaired: within a second after a sale or a repair it gives no order. Shift keeps the tool, as before. `bases` |
 | 9 | A box over tanks also takes the jets on their pads. | left: Red Alert does it too |
-| 10 | Tanks that wait on the shore stand in the fire. | open, see round three |
+| 10 | Tanks that wait on the shore stand in the fire. | repaired in 0.26: [clever.md](clever.md) |
 
 **Three bombers do not break a silo.** A flight takes half of it, and the computer mends 60 points a second, so it is whole again before they come back. Six at once do it. That is as in Red Alert, and left.
 
@@ -116,7 +116,7 @@ Idle units help a building that is shot at within 100 m of them and no longer 60
 - **Special weapons**, 60 matches a level: under two uses on Easy 9 (60 m: 12), Medium 14 (15), Hard 19 (18), Admiral 9 (12). `BoonTests` plays another seed on Easy.
 - **Missions**, the ten that are lost most, 36 dice each, against 0.24, when the way home was still new there: Hard 295 and 295 of 360, Admiral 247 and 256. Now they play as in 0.24.
 
-**Tried and taken back:** tanks that wait on the shore for the sea stand in the fire of guns that they cannot reach (seen by thread evenings). In a test of 24 tanks against three guns at six places, 60 of 144 were left after two minutes and 40 came over. With stepping back 52 and 16, with answering as well 42 and 16. Still open.
+**Tried and taken back:** tanks that wait on the shore for the sea stand in the fire of guns that they cannot reach (seen by thread evenings). In a test of 24 tanks against three guns at six places, 60 of 144 were left after two minutes and 40 came over. With stepping back 52 and 16, with answering as well 42 and 16. What helped in 0.26 is not to go there before it is time: [clever.md](clever.md).
 
 ## Round two, on version 0.23.1
 
