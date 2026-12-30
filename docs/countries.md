@@ -11,6 +11,7 @@ Later the same day the owner replaced three countries: Pakistan came for Saudi A
 | Part | State |
 | --- | --- |
 | Choosing a country, for you and the computer | Done. The match set-up has all ten, with flag, specialty, bonus and the tide each one likes, and remembers the choice |
+| Choosing it by its army | Done: the army large, everything that only it has, and only advantages one can feel: [ten-countries.md](ten-countries.md) |
 | Bonuses | Done for what exists: see "Bonus today" below. They count in matches with bases. In a match for the vents everybody gets the same free units, so there a country is only a look |
 | Paint and flags on the battlefield | Done. `game/paint.gdshaderinc` has the coats, `Flags.cs` the flags on their poles |
 | The army of each union | Done. NATO and the Soviet Union have buildings and units of their own: see [armies.md](armies.md). Without countries NATO and the Soviet Union win equally often |
