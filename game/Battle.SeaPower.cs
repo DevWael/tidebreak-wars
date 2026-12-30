@@ -61,7 +61,7 @@ public partial class Battle
         if (_guns.Count == 0) return;
         float grown = high ? 1 - (1 - _swell) * (1 - _swell) : 0;
         ReachLine(level, grown, foe ? HitColour with { A = 0.6f } : high ? HighColour : ReachColour, 2.2f, 0.34f);
-        if (high && !Tides.Still) ReachLine(level, 0, ReachColour with { A = 0.22f }, 5.5f, 0.3f); // what it was before
+        if (high && !Tides.Still) ReachLine(level, 0, ReachColour with { A = 0.42f }, 5.5f, 0.42f); // what it was before
         if (!high && !Tides.Still) ReachLine(level, 1, foe ? HitColour with { A = 0.6f } : HighColour, 5.5f, 0.5f);
         // What the guns can hit when the sea is high: buildings that one sees or remembers.
         if (Tides.Still && !high) return;
