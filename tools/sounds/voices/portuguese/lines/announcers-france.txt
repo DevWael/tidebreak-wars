@@ -2,7 +2,7 @@ a_france_welcome0 | mar | [lifts high, then opens slowly] Boa noite! [glides dow
 a_france_winning0 | sobremesa | [bright, runs straight on] Estamos quase ganhando! [playful, louder, up on sobremesa] Ninguém sai antes da sobremesa! | -
 a_france_losing0 | Anda | [hard, one height, no charm] Eles vão ganhar! [outraged, faster, running up] E a conta fica pra gente! [the peak, one sharp beat] Anda! | -
 a_france_flood_soon0 | alto | [loud, already climbing] Água na porta! [jumps to the top on alto] Todo mundo pro terreno alto! [a step lower, chopped] Dez segundos! | -
-a_france_ebb_soon0 | profundas | [high start, sliding down fast] O mar está saindo de fininho! [two dry beats, lower] Dez segundos! [lowest, weight on profundas] Corram pra águas profundas! | -
+a_france_ebb_soon0 | profundas | [high start, sliding down fast] O mar sai de fininho! [two dry beats, lower] Dez segundos! [lowest, weight on profundas] Já pra águas profundas! | -
 a_france_flood0 | aqui | [smooth, lifted like silver] Maré alta. [ushers them past, soft bow on aqui] Os navios, por aqui, por favor. | -
 a_france_ebb0 | público | [velvet, down one stair] Maré baixa. [presents it slowly, curl on público] O fundo do mar está aberto ao público. | -
 a_france_tide_risk0 | cima | [no smile, straight and fast] Os veículos estão afundando! [snaps, then throws cima upward] Rápido, lá pra cima! | -

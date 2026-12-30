@@ -2,14 +2,14 @@ v_sub_select0 | baixinho | [very close, breath on baixinho] Fala baixinho. | -
 v_sub_select1 | peixe | [mock-hurt, peixe very tiny] Você acordou um peixe. | -
 v_sub_select2 | sorrir | [very close, one listening thread] Tô ouvindo você [the smile opens the word] sorrir. | -
 v_sub_select3 | ninguém | [hasty, flat, a smile pressed into ninguém] Não tem ninguém aqui. | -
-v_sub_select4 | Shh | [air only, long and round] Shh. [nods it through, hardly voiced] Pode falar. | -
+v_sub_select4 | Shh | [air only, soft and round] Shh. [nods it through, hardly voiced] Pode falar. | -
 v_sub_move0 | pantufa | [patters softly, tickled on pantufa] Todo mundo de pantufa. | -
 v_sub_move1 | paz | [sinks with the word, darker] Descendo. [bathes in it, long and round] Que paz. | -
 v_sub_move2 | vai | [sips air, tension rising] Prende o ar... [lets it drop, gone] e vai. | -
 v_sub_move3 | nada | [proud, sugar-crisp on nada] Ninguém ouviu nada. | -
 v_sub_move4 | louça | [slow dread, watching it slide] Derrubou colher, [verdict, dry and delighted on louça] lava a louça. | -
 v_sub_attack0 | caminho | [tender, voice glides away on caminho] Ele sabe o caminho. | Lá vai ele, nadando.
-v_sub_attack1 | noite | [sweet and low, long noite, soft close] Boa noite aí em cima. | Silêncio aí em cima.
+v_sub_attack1 | cima | [sweet and low, a soft close on cima] Boa noite aí em cima. | Silêncio aí em cima.
 v_sub_attack2 | empurrãozinho | [restraining, empurrãozinho pinched thin] Só um empurrãozinho. | Só um toquezinho.
 v_sub_attack3 | agora | [stretched thin, almost no air] Calma... calma... [springs, pure air] agora. | Ainda não... agora.
 v_sub_attack4 | encomenda | [first real voice, honeyed on encomenda] Chegou encomenda. [retreats into breath, very caring] Não se levante. | Chegou presente. Não se levante.

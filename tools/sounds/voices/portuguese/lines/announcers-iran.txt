@@ -6,7 +6,7 @@ a_iran_ebb_soon0 | profundas | [quick slope downward] O mar tá puxando! [step l
 a_iran_flood0 | dormir | [breathes with the swell] A maré subiu. [tucks them in, fading on dormir] As pedras foram dormir. | -
 a_iran_ebb0 | caranguejos | [lets it run out] A maré baixou. [ear tilted, tiny smile on caranguejos] Escuta só os caranguejos. | -
 a_iran_tide_risk0 | Puxa | [hoarse, from the dark] A água já tá nas rodas! [one heave, loudest] Puxa! [lower, pulling on] Puxa pro alto! | -
-a_iran_ship_risk0 | aberto | [low rasp, scraping] Os navios tão raspando no fundo! [turns them round, firm on aberto] Vira pro mar aberto! Vai! | -
+a_iran_ship_risk0 | aberto | [low rasp, scraping] Os navios tão raspando o fundo! [turns them round, firm on aberto] Vira pro mar aberto! | -
 a_iran_ship_aground0 | toa | [uneasy, thin and even, empty on toa] A hélice tá girando à toa. [short, low, vowel cut off] O navio encalhou. | -
 a_iran_tank_drowned0 | liso | [sinking slowly, almost without voice] Um veículo foi pro fundo. [glassy, very even, stops on liso] E o mar já ficou liso. | -
 a_iran_sea_stopped0 | peixe | [unworried, drifting, long vowels] Um prédio alagou. [charmed, half a tone up on peixe] Tem peixe olhando pela janela. | -
@@ -40,7 +40,7 @@ a_iran_bad_place0 | volta | [doubtful, slow, tries it softly] Aí não segura, a
 a_iran_job_cancelled0 | mar | [light, lets it go] Cancelado. [amused, one small lift, little splash on mar] Devolve pro mar. | -
 a_iran_sold0 | peso | [weighs it, unhurried] O prédio virou moeda. [two bright little drops, then low on peso] Toma, sente o peso. | -
 a_iran_repair_start0 | durar | [one long, warm brush stroke, rests on durar] Vou consertando devagar, que é pra durar. | -
-a_iran_enemy_power0 | clarão | [chill, low, hard and slow] A arma deles tá de pé. [quieter, eyes far away on clarão] Tá vendo aquele clarão? [sudden, short, close] Vai! | A máquina deles tá de pé. Tá vendo aquele clarão? Vai!
+a_iran_enemy_power0 | clarão | [chill, low, very hard] A arma deles tá de pé. [quieter, eyes far away on clarão] Tá vendo aquele clarão? [sudden, short, close] Vai! | A máquina deles tá de pé. Tá vendo aquele clarão? Vai!
 a_iran_enemy_ready0 | pronta | [holds still, listening outward] Até os sapos se calaram. [low and stony, weight on pronta] A arma deles tá pronta. | Até os sapos se calaram. A máquina deles tá pronta.
 a_iran_strike0 | vermelho | [ripped open, not yet full] Tá caindo! [the peak, hard on vermelho] Sai do círculo vermelho! [lower, all his breath] Já! | -
 a_iran_strike_stopped0 | mar | [loosens slowly, mar long and warm] O ataque deles caiu no mar. [half asleep with relief] A noite é longa. | Caiu tudo no mar. A noite é longa.

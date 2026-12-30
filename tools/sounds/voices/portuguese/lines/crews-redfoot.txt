@@ -1,5 +1,5 @@
 v_redfoot_select0 | entra | [wide open, rolling down onto the second entra] Entra, entra! | -
-v_redfoot_select1 | chazinho | [cosy, long warm vowel on chazinho] Primeiro, um chazinho? | -
+v_redfoot_select1 | chazinho | [cosy, warm lift on chazinho] Primeiro, um chazinho? | -
 v_redfoot_select2 | saudade | [voice breaks into a hug on saudade] Que saudade de você! | -
 v_redfoot_select3 | mais um | [two broad warm slaps] Senta, senta! [squeezed upwards, very merry on mais um] Sempre cabe mais um! | -
 v_redfoot_select4 | abraço | [mouth full, searching around] Quem chamou? [swells like an accordion, warm on abraço] Vem cá, me dá um abraço! | -
@@ -8,7 +8,7 @@ v_redfoot_move1 | canta | [half sung, happily off the note on canta] Quem anda, 
 v_redfoot_move2 | inteira | [amazed, inteira stretched very wide] Vem a rua inteira! | -
 v_redfoot_move3 | mão | [low and woolly, warm on mão] Me dá a mão. Isso. | -
 v_redfoot_move4 | corre | [wounded, sliding up] Canto mal? [bounces back, roaring with pleasure] Então corre! | -
-v_redfoot_attack0 | braço dado | [great bell, braço dado wide and long] De braço dado, gente! | De mãos dadas, gente!
+v_redfoot_attack0 | braço dado | [great bell, wide open on braço dado] De braço dado, gente! | De mãos dadas, gente!
 v_redfoot_attack1 | vizinhança | [running, voice bounces up on vizinhança] Vem, vizinhança! | Sai todo mundo, vem!
 v_redfoot_attack2 | você | [low rumble, pushes on você] Vai, que eu tô com você! | Coragem, eu vou junto!
 v_redfoot_attack3 | gente | [knocks with the voice, bright on gente] Abre aí, é a gente! | Olha a gente aqui!

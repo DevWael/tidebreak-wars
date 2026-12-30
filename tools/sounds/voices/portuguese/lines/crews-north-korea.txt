@@ -1,7 +1,7 @@
 v_north-korea_select0 | ordens | [two identical barks, ordens cut off clean] Presente! Às ordens! | -
 v_north-korea_select1 | mexi | [lips hardly open, rigid low pride on mexi] Eu não me mexi. | -
 v_north-korea_select2 | segredo | [close hiss, sharp on segredo] É segredo. Pode falar. | -
-v_north-korea_select3 | não | [small, human, hopeful] Posso perguntar... [slapped shut, short and loud] não! [back in the drill, too loud] Esqueça! | -
+v_north-korea_select3 | não | [small, human, hopeful] Posso perguntar... [slapped shut, short and loud] não! [back in the drill, lower, stiff] Esqueça! | -
 v_north-korea_move0 | Correto | [stiff, inspecting, clipped, one height] Passo um. [approval stamped hard, clean end] Correto. | -
 v_north-korea_move1 | reto | [square and loud, reto whip-sharp] Em ângulo reto! | -
 v_north-korea_move2 | gato | [secret pride, flat and close] Ninguém nos viu. [guilty and tiny, slips on gato] Só um gato. | -

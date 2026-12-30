@@ -37,7 +37,7 @@ m_ten1two_bell6 | maior | [forgiving, smooth, sloping gently down] Vocês não o
 m_ten2_briefing0 | quase tudo | [recites it, bright and careful] O manual tem cem páginas. Eu tenho cinquenta. [does the sum, voice flies up] É quase tudo! | -
 m_ten2_briefing1 | três fechaduras | [corrects her kindly, level and quick] As outras cinquenta estão no Forte da Bifurcação. [proud, tender, slower on três fechaduras] O cofre tem três fechaduras. | -
 m_ten2_briefing2 | três tanques | [bored nod, low and flat] Três fechaduras. [same tone, the sum closes on três tanques] Então três tanques, Comandante. [afterthought, mumbled lower into the beard] E soldados. | Três fechaduras. Então três máquinas, Comandante. E pessoal.
-m_ten2_march3 | porta | [low, done with waiting] Chega de tanque. [a breath, then porta almost friendly, warm] Vamos bater na porta. | Já tem gente que chega. Vamos bater na porta.
+m_ten2_march3 | porta | [low, done with waiting] Chega de tanque. [a breath, then porta almost friendly, warm] Vamos bater na porta. | Já tem gente de sobra. Vamos bater na porta.
 m_ten2_hello0 | rápido | [rushing past, wind in her hair] Agora o mar é comigo! [overtakes herself, leaps up on rápido] Duas vezes mais rápido que a Estação Nove! | -
 m_ten2_field0 | pasto | [urgent for him, slightly quicker, low] Construa rápido, Comandante. [sees it coming, pasto sinks slowly] Meus tanques estão no pasto. | Construa rápido, Comandante. Minhas máquinas estão no pasto.
 m_ten2_early0 | bem | [announced broad and beaming, very loud] Maré alta! Quatro minutos antes da hora! [quiet at once, hopeful rise on bem] Mandei bem? | -
@@ -70,7 +70,7 @@ m_ten3_moves1 | Exatamente | [voice breaks into a boy's] O mar se move! [breathl
 m_ten3_come1 | navio | [firm and low, do not move] Fique aí, Comandante. [flat, holds back a remark] O Henning precisa de água. [a stop, then navio very dry] Ele vem de navio. | -
 m_ten3_rest0 | exatamente | [skipping, half singing, bounces on exatamente] Eu tô fazendo exatamente o que vocês dizem! [quieter, really wants to know] Não é legal? | -
 m_ten3_high3 | a pé | [splendid as the opera, a pé sinks, appalled] Ninguém vai a uma leitura a pé. [brighter, courteous, ends up] Escolta, por favor! | -
-m_ten3_leave0 | Largue | [calls it far, largue before all manners] Largue a alavanca, por favor! [faster, hoarse, falling behind it] Meu navio vai encalhar! | -
+m_ten3_leave0 | alavanca | [calls it far, highest on alavanca] Largue a alavanca, por favor! [faster, hoarse, falling behind it] Meu navio vai encalhar! | -
 m_ten3_second1 | sempre | [composed, not one tone higher] Eu tenho outro navio. [good advice, lifted on sempre] É sempre bom ter outro navio. | -
 m_ten3_moored1 | Cadê | [proud, ticks it off aloud] Chegou o leitor dois! [impatient, cadê called into the distance] Cadê o leitor um? | -
 m_ten3_ground1 | chão | [engine idling, deep steady drone] Eu vou de tanque. [explained patiently, chão long and low] Tanque precisa de chão, Comandante. | Eu vou por terra. Máquina pesada precisa de chão, Comandante.
@@ -156,7 +156,7 @@ m_ten5_sea-water0 | Mandou bem | [straight face, thin ice] É água do mar… [g
 m_ten5_passed0 | colega | [one soft stamp] Aprovada. [equals now, leans gently on colega] Muito bem, colega. [drifting off, content, slower and softer] Apaguem a luz, por gentileza. Boa noite. | -
 m_ten5_page0 | feliz | [soft and slow, gives up searching] Não tem página pra isso… [finds it, feliz hardly aloud] Acho que eu tô feliz. | -
 m_ten5_write0 | escreve | [gruff, thick voice, escreve quite simple] Então a gente escreve uma. | -
-m_ten5two_waits0 | solte | [flat, no hurry, solte set down heavily] Se eu me atrasar, solte a alavanca. [thinks it only polite, lighter] Aí o mar me espera. | -
-m_ten5two_siren3 | sai | [tears through the siren, highest on sai] Gleb, sai da areia! [scolding, scared for him, lower] O mar não sabe que você é nosso amigo! | -
+m_ten5two_waits0 | alavanca | [flat, no hurry, alavanca set down heavily] Se eu me atrasar, solte a alavanca. [lighter, only polite] Aí o mar me espera. | -
+m_ten5two_siren3 | areia | [tears through the siren, highest on areia] Gleb, sai da areia! [scolding, scared for him, lower] O mar não sabe que você é nosso amigo! | -
 m_ten5two_slowly0 | frente | [settled, heavy and sure on frente] O Inspetor para quando eu fico na frente. [grants him that, drier] É educado. [brief, one tone up] Você traz a água. | -
 m_ten5two_wet0 | anotou | [smooth, half a smile hidden] O Inspetor está molhado. [neutral again, level, anotou neatly clipped] E ele já anotou. | -

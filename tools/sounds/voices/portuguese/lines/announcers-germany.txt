@@ -2,7 +2,7 @@ a_germany_welcome0 | funcionando | [ruler straight, brisk] Sala de controle. [sm
 a_germany_winning0 | nada | [tightening, up in steps] Estamos quase ganhando! [consonants snap, peak on nada] Não encoste em mais nada! | -
 a_germany_losing0 | resultado | [cold reading, one knock] Eles estão quase ganhando! [drops, exact, no comfort] Eu fiz as contas. [hammers on resultado] Mude o resultado! | -
 a_germany_flood_soon0 | alto | [alarm bell, rises in steps] Água em dez segundos! [peak on alto, then stops] Veículos para terreno alto! | -
-a_germany_ebb_soon0 | profundas | [starts high, falls like a weight] O mar baixa em dez segundos! [low, heavy on profundas] Levem os navios para águas profundas! | -
+a_germany_ebb_soon0 | profundas | [starts high, falls like a weight] O mar baixa em dez segundos! [low, heavy on profundas] Saiam para águas profundas! | -
 a_germany_flood0 | variar | [reads the dial, level] Maré alta. [tiny approving tap, dry fall on variar] No horário, para variar. | -
 a_germany_ebb0 | Aguenta | [down one notch, plain] Maré baixa. [quicker, by the way] Eu pisei lá. [heel down, full stop] Aguenta. | -
 a_germany_tide_risk0 | boia | [bitten, hard on boia] Veículo não boia! [straight after, lower] Tire todo mundo daí! [one short upward knock] Subam! | -
@@ -11,14 +11,14 @@ a_germany_ship_aground0 | novo | [little sigh before it, flat] Navio encalhado. 
 a_germany_tank_drowned0 | engraxar | [matter of fact, too short] Veículo debaixo d'água. [quieter, softens on engraxar] Eu tinha acabado de engraxar. | -
 a_germany_sea_stopped0 | d'água | [as to a child, firm on d'água] O prédio não funciona debaixo d'água. [sideways, one tone lower] Eu avisei. | -
 a_germany_ice_risk0 | aguenta | [hits aguenta, very hard] O gelo não aguenta! [a step lower, straight, in one breath] Veículos para terra firme! | -
-a_germany_ice_ship_risk0 | prendendo | [narrow, hard knock on prendendo] O gelo está prendendo os navios! [releases it, sharp shove] Tire todo mundo de lá! | - | loud=normal
+a_germany_ice_ship_risk0 | prendendo | [narrow, hard knock on prendendo] O gelo está prendendo os navios! [releases it, sharp shove] Solte todos, já! | - | loud=normal
 a_germany_ice_broken0 | fina | [each word set apart] Um veículo atravessou o gelo. [breath out, almost gentle, weight on fina] A camada era fina. | -
 a_germany_vent_taken0 | conectado | [crisp click on conectado, then warm] Gêiser conectado. [watches it rise, hardly smiling] O dinheiro está entrando. | -
 a_germany_vent_taken1 | lucro | [ticks it off, light] Temos o gêiser. [a light tap upwards] Dá lucro. [flat, already turning away] Eu avisei. | -
 a_germany_vent_lost0 | canos | [reports it, clipped] Eles estão com o nosso gêiser. [stiff, higher, presses canos] E com os meus canos. | -
 a_germany_vent_lost1 | vazamento | [knocks once, dull] Perdemos um gêiser. [measured, leans on vazamento] A nossa renda está com vazamento. | -
 a_germany_vent_threat0 | gêiser | [personally insulted, bites gêiser sharply] Eles querem o gêiser! [lower, short as a door] Não deixe encostarem! | -
-a_germany_attacked0 | ataque | [exact, one knock on ataque] Unidade sob ataque. [cooler, quick, level] Veja quem é. | Tem unidade precisando de ajuda. Veja quem é.
+a_germany_attacked0 | ataque | [exact, one knock on ataque] Unidade sob ataque. [cooler, quick, level] Veja quem é. | Tem unidade pedindo ajuda. Veja quem é.
 a_germany_base_attacked0 | pintar | [slams it down, hard and low] A base está sob ataque! [outraged, climbing to pintar] Eu acabei de pintar! | Estão batendo na base! Eu acabei de pintar!
 a_germany_hq_danger0 | Conserte | [strained, holding a weight] O QG não vai aguentar! [the peak, one hard hammer beat] Conserte! [lower, cut short] Agora! | -
 a_germany_building_lost0 | projeto | [sober, no extra tone] Prédio perdido. [firmer, unrolls it calmly, taps projeto] Eu ainda tenho o projeto. | -

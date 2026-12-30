@@ -1,7 +1,7 @@
 v_tank_select0 | dormindo | [hoarse burst, climbs guiltily to dormindo] Eu não tava dormindo! | -
 v_tank_select1 | esfriou | [chest voice, almost purring] O motor esquentou. [drops low, mourns long on esfriou] O café esfriou. | -
-v_tank_select2 | batendo | [calls upwards, long on batendo] Quem é que tá batendo? | -
-v_tank_select3 | costas | [long groan sliding down] Ai, [pressed out, sinks into costas] minhas costas. | -
+v_tank_select2 | batendo | [calls upwards, grumpy push on batendo] Quem é que tá batendo? | -
+v_tank_select3 | costas | [low groan sliding down] Ai, [pressed out, sinks into costas] minhas costas. | -
 v_tank_select4 | agora | [breathes out, leans heavily on agora] O que foi agora? | -
 v_tank_move0 | belezura | [soft and gravelly, coaxes up on belezura] Vamos lá, belezura. | -
 v_tank_move1 | pé | [barks, hits pé hardest] Olha o pé aí! | -

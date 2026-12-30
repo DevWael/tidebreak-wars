@@ -1,11 +1,11 @@
 v_usa_select0 | dia | [big lazy hello, swings to dia] Oi, flor do dia! | -
-v_usa_select1 | mastigando | [full cheek, muffled, long on mastigando] Peraí. Tô mastigando. | -
+v_usa_select1 | mastigando | [full cheek, muffled, lazy on mastigando] Peraí. Tô mastigando. | -
 v_usa_select2 | vazia | [a little too innocent, bright] Boca vazia. [quick push, ends wide open] Pode falar! | -
 v_usa_select3 | sanduíche | [neighbourly, stretched wide] Tô ouvindo. [drops low, protective, weight on sanduíche] E larga o meu sanduíche. | -
 v_usa_move0 | quero | [hungry swoop up, snatches on quero] Oba, esse eu quero! | -
 v_usa_move1 | fome | [drawls it, dreamy and round on fome] Agora deu fome. [snaps awake, short] Vamos! | -
 v_usa_move2 | paro | [casual, light, half aside] Se tiver lanchonete, [settled, sunny, lands on paro] eu paro. | -
-v_usa_attack0 | mesa | [rings across a whole valley, long on mesa] A comida tá na mesa! | O almoço tá servido!
+v_usa_attack0 | mesa | [rings across a whole valley, swings up on mesa] A comida tá na mesa! | O almoço tá servido!
 v_usa_attack1 | caprichado | [ladles it out, bounces up on caprichado] Sai um prato caprichado! | Olha o prato chegando!
 v_usa_attack2 | mais | [motherly, leaning in close] Ainda tem fome? [whoops, mais big, wide and long] Tem mais! | Quer repetir? Tem mais!
 v_usa_retreat0 | janta | [perks up, hurries to janta] Hora da janta! | Em casa tem janta!

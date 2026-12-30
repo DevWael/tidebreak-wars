@@ -82,7 +82,7 @@ m_xii5_opens5 | primeiro | [soft retreat, primeiro lifted like silk] Você prime
 m_xii5_never0 | visitas | [across the door, one broad loud note] De jeito nenhum! [hospitable thunder, visitas on top] Primeiro as visitas! | -
 m_xii5_elder0 | velhos | [light as a fan, flicked open] Eu não me atreveria. [glides lower, aims at velhos] Primeiro os mais velhos. | -
 m_xii5_older0 | Ela | [instantly, flat, ela pushed forward] Ela é mais velha que eu. | -
-m_xii5_two0 | dois | [across the bay, offended, dois very long] Só dois anos! | -
+m_xii5_two0 | dois | [across the bay, offended, dois punched high] Só dois anos! | -
 m_xii5_through1 | esfriando | [weaving through, glasses rattling, quick] Com licença! Olha o chá quentinho! [already past them, esfriando fades away] Já tá esfriando! | -
 m_xii5_cafe1 | chá | [stops short, all breath] Ué... [hushed wonder, chá barely voiced] É uma casa de chá. | -
 m_xii5_names0 | nossos | [plain, no velvet at all] Nomes na parede. [pairs them up, slower, nossos warms] Sempre um de vocês e um dos nossos. [nearly laughs, nearly does not] E quantas colheres de açúcar. | -

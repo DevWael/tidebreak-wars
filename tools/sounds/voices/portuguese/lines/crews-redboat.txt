@@ -14,8 +14,8 @@ v_redboat_attack2 | acordar | [sincere and soft, dips on acordar] Desculpe acord
 v_redboat_attack3 | rapidinho | [lively for once, rapidinho light and short] É rapidinho. [cools it with one breath] Shh. | Só um minutinho. Shh.
 v_redboat_attack4 | frente | [firm and low, rising forward] Em frente. [softer, left behind on the water] Durma bem. | Podem ir. Durma bem.
 v_redboat_ability0 | só | [gathers them in, slow and even] Todos juntos. [confidential, só set down softly] Uma vez só. | Juntinhos. Uma vez só.
-v_redboat_ability1 | já | [whisper stretched like thread] Quando eu disser... [falls without weight] já. | Olhem pra mim... já.
+v_redboat_ability1 | já | [whisper thin as thread] Quando eu disser... [falls without weight] já. | Olhem pra mim... já.
 v_redboat_ability2 | mexeu | [marvels, mexeu small as a drop] A água nem se mexeu. | Não se ouviu nada.
 v_redboat_retreat0 | pé | [tiny even steps, pé tucked in] Pra casa, na ponta do pé. | Pra casa, sem barulho.
-v_redboat_retreat1 | bem | [slow lullaby, long and low on bem] Durmam bem, gente. | Boa noite a todos.
-v_redboat_retreat2 | onda | [already distant, long on onda, fading] Foi só uma onda. Shh. | Foi só o vento. Shh.
+v_redboat_retreat1 | bem | [soft lullaby, low and warm on bem] Durmam bem, gente. | Boa noite a todos.
+v_redboat_retreat2 | onda | [already distant, soft on onda, fading] Foi só uma onda. Shh. | Foi só o vento. Shh.

@@ -1,6 +1,6 @@
 v_iran_select0 | passos | [velvet, close, passos hangs a little] Conheço seus passos. | -
 v_iran_select1 | escuta | [soft, escuta hangs like a lantern] A lua escuta. | -
-v_iran_select2 | começo | [poured like honey, longest on começo] Conta desde o começo. | -
+v_iran_select2 | começo | [poured like honey, low, warmest on começo] Conta desde o começo. | -
 v_iran_select3 | mar | [far away, mar rising and falling] Eu estava ouvindo o mar. [returns, wide awake, clear] Pode falar. | -
 v_iran_move0 | guiar | [exhaled, guiar hangs long and light] Deixa o vento guiar. | -
 v_iran_move1 | acordou | [awed, skimming, soft weight on acordou] Nem uma onda acordou. | -
