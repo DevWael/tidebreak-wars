@@ -2208,7 +2208,8 @@
   "Unused money": "使わなかった資金",
   "Unit of the match": "この対戦のMVP",
   "BUILT": "建設済み",
-  "Enough money in {0}": "あと{0}で資金が足ります"
+  "Enough money in {0}": "あと{0}で資金が足ります",
+  "{0} m, {1} m at high water": "{0}m、満潮{1}m"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0}が{1}後に氷に閉じ込められます",

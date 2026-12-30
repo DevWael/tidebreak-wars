@@ -2274,7 +2274,8 @@
   "Unused money": "Деньги без дела",
   "Unit of the match": "Юнит матча",
   "BUILT": "ГОТОВО",
-  "Enough money in {0}": "Денег хватит через {0}"
+  "Enough money in {0}": "Денег хватит через {0}",
+  "{0} m, {1} m at high water": "{0} м, в прилив {1} м"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "Вмёрзнет в лёд через {1}: {0}",

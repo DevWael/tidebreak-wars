@@ -2230,7 +2230,8 @@
   "Unused money": "Argent inutilisé",
   "Unit of the match": "L'unité de la partie",
   "BUILT": "CONSTRUIT",
-  "Enough money in {0}": "Assez d'argent dans {0}"
+  "Enough money in {0}": "Assez d'argent dans {0}",
+  "{0} m, {1} m at high water": "{0} m, {1} m à marée haute"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "Gel dans {1} : {0}",
