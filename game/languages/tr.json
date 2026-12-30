@@ -2230,7 +2230,8 @@
   "Unused money": "Harcanmamış para",
   "Unit of the match": "Maçın birliği",
   "BUILT": "HAZIR",
-  "Enough money in {0}": "Para {0} sonra yeter"
+  "Enough money in {0}": "Para {0} sonra yeter",
+  "{0} m, {1} m at high water": "{0} m, yüksek suda {1} m"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0} {1} sonra buzda kalacak",
