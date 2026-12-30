@@ -183,6 +183,7 @@ if (mode == "seapower") // seapower 10 Hard map="Wadden Sea,Storm Coast" seas=Sl
 if (mode == "together") return WarTogether.Show(args);
 if (mode == "warstep") return WholeWar.Step(args[1..]);
 if (mode == "wholewar") return WholeWar.Whole(args[1..]);
+if (mode == "lastfleet") return LastFleet.Run(args[1..]);
 if (mode == "lasttogether") return LastTogether.Run(args[1..]);
 if (mode == "wars") { WarCheck.Run(Number(1, 300)); return 0; }
 if (mode == "hunt") return Hunt.Run(args[1..]) == 0 ? 0 : 1;

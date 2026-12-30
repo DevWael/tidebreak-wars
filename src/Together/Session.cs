@@ -226,8 +226,6 @@ public sealed partial class Session : IDisposable
 
     private double _target = 2, _least = double.MaxValue, _worst;
     private long _windowSince = -1;
-    /// <summary>How many turns this computer keeps in hand, so that the match runs smoothly although letters are not on time.</summary>
-    public double Cushion => _target;
 
     private void NoteArrival(int newest, long now)
     {

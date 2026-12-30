@@ -154,10 +154,11 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
                 : now.Passwords[unit] > 0 ? (T($"again in {Seconds(now.Passwords[unit])} s"), Gold)
                 : (Battle.Match.World.Types[now.Type[unit]].Income > 0 ? T($"hack it: stops for {Seconds(World.HackTicks)} s and pays you") : T($"hack it: stops for {Seconds(World.HackTicks)} s"), Good);
         }
-        if (Battle.SubgroupType.Robs && now.Alive[unit])
+        if (Battle.SubgroupType.Robs && (now.Alive[unit] || now.Remembered[unit])) // one he only remembers is robbed as well: that is what he is sent for
         {
-            Loot loot = Battle.Match.World.LootAt(unit);
-            return loot == Loot.None ? (T("nothing to rob here"), Bad) : now.Locks[unit] > 0 ? (T($"again in {(now.Locks[unit] + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond} s"), Gold) : (Battle.PromiseOf(loot), Good);
+            Loot loot = now.Alive[unit] ? Battle.Match.World.LootAt(unit) : Match.LootOf(Battle.Match.World.Types[now.Type[unit]]);
+            if (loot == Loot.Money && Battle.Match.Setup.UnlimitedMoney) loot = Loot.None;
+            return loot == Loot.None ? (T("nothing to rob here"), Bad) : now.Alive[unit] && now.Locks[unit] > 0 ? (T($"again in {(now.Locks[unit] + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond} s"), Gold) : (Battle.PromiseOf(loot), Good);
         }
         if (!Battle.SubgroupType.Repairs) return null;
         UnitType type = Battle.Match.World.Types[now.Type[unit]];

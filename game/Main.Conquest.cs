@@ -1,3 +1,4 @@
+using Godot;
 using TidebreakWars.Conquest;
 using TidebreakWars.Rules;
 
@@ -33,10 +34,11 @@ public partial class Main
     private void PreviewCoast(string name)
     {
         if (name == "coast-new") { Conquests.Set(null); ShowCoast(); return; }
-        War war = CoastSample.After(name switch { "coast-end" => 60, "coast-last" or "coast-stand" => -1, "coast-night" => 7, _ => 5 }, name is "coast-defend" or "coast-left");
-        if (name is not ("coast-news" or "coast-stand")) war.News.Clear();
+        War war = CoastSample.After(name switch { "coast-end" or "coast-won" => 60, "coast-last" or "coast-stand" => -1, "coast-night" => 7, _ => 5 }, name is "coast-defend" or "coast-left");
+        if (name is not ("coast-news" or "coast-stand" or "coast-won")) war.News.Clear();
         if (name == "coast-continue") war.Choose(CoastSample.Best(war));
         Conquests.Set(war);
+        if (war.Over && Image.LoadFromFile(ProjectSettings.GlobalizePath("res://../design/shots/tidy-triumph.jpg")) is { } sample) WarPicture.Keep(war.Seed, sample.SaveWebpToBuffer(true, 0.75f)); // no text
         CoastScreen screen = ShowCoast();
         if (name == "coast-attack") screen.Choose(CoastSample.Best(war));
         if (name == "coast-left") screen.Choose(Coast.Regions.First(r => war.Undefended(r.Number) != null).Number);

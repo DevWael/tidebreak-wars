@@ -78,11 +78,19 @@ A fresh player (a second pair of eyes, not a person) fought the last battle of a
 
 A second war: "probably tomorrow".
 
-**A second fresh player judged the end alone,** from the fall of the leader to the last page. The greatest moment of the game? "No, though close." Best: night turns to day with the flag over the ruins, and the map all blue after the war was told again. Worst, and repaired: the table covered the flags and the soldiers. After a last battle they now stand free for eleven seconds instead of six and a half, and enemies who gave up drive away and do not stand before the camera. Open, in this order:
+**A second fresh player judged the end alone,** from the fall of the leader to the last page. The greatest moment of the game? "No, though close." Best: night turns to day with the flag over the ruins, and the map all blue after the war was told again. Worst, and repaired: the table covered the flags and the soldiers. After a last battle they now stand free for eleven seconds instead of six and a half, and enemies who gave up drive away and do not stand before the camera. Three points were open, and are repaired in 0.27:
 
-1. The last conquests lie at the lower edge of the map while they turn blue.
-2. The fall of the leader's main building is a small line. It could be a moment of its own.
-3. The last page: the three who were beaten say nothing, and there is no picture of triumph.
+| What was missing | Now |
+| --- | --- |
+| The last conquests lay at the lower edge of the map while they turned blue | The view goes further down, so that also the southern regions stand clear of the bar below. The edge of the table may be seen then (`CoastView.Look`) |
+| The fall of the leader's main building was a small line | **A moment of its own.** The time nearly stands still for two seconds, nine explosions follow each other, drums, he says something, and large over the field: MAIN BUILDING DESTROYED, with the gold star and how much is left to destroy. The last building of all goes up in the same way (`Battle.Downfall.cs`) |
+| The last page: nobody says anything, and there is no picture of triumph | **The picture of the victory,** taken when his flag is up and it is morning, in a golden frame, also a week later (`WarPicture.cs`). Everybody has a last word for the time after the war, also who stood at his side |
+
+With friends the time does not slow down: it belongs to all. The picture is taken on every computer from its own view. A war that was won before 0.27 has the words and no picture.
+
+![The leader's main building falls](../design/shots/tidy-downfall.jpg)
+
+![The last page](../design/shots/tidy-last-page.jpg)
 
 ## Measured
 

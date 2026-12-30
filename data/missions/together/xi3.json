@@ -16,7 +16,7 @@
     {"side": 0, "country": "france", "colour": 0}
   ],
   "places": {
-    "road": [990, 1480, 30], "far-east": [1390, 900, 25], "far-south": [1250, 1420, 25], "west-road": [560, 1000, 22]
+    "road": [990, 1480, 30], "far-east": [1390, 900, 25], "far-south": [1250, 1420, 25]
   },
   "units": [
     {"type": "longlight", "player": 1, "at": "sleeps", "tag": "eleven", "name": "Station Eleven", "calm": true, "least": 45, "order": "Lamps"},

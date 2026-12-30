@@ -105,8 +105,6 @@ public static partial class Records
 
     /// <summary>"27 December 2026".</summary>
     public static string Day(DateTime when) => Date(when.ToLocalTime(), true, true);
-    /// <summary>"27 December 2026, 14:05".</summary>
-    public static string DayAndTime(DateTime when) => Menu.Facts(Day(when), Clock(when.ToLocalTime()));
     /// <summary>"27 Dec 2026".</summary>
     public static string ShortDay(DateTime when) => Date(when.ToLocalTime(), false, true);
     /// <summary>Without the year when it is this one.</summary>

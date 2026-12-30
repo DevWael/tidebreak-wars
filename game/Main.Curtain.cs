@@ -64,6 +64,7 @@ public partial class Main
         layer.AddChild(new FinalePage(battle));
         battle.FieldSeen += () =>
         {
+            battle.TakeTriumph(); // he was in a hurry
             layer.QueueFree();
             DoTheRest();
             if (_battle == battle) table();
