@@ -591,6 +591,8 @@ public sealed partial class Session : IDisposable
     private void BecomeHost(long now, bool alone)
     {
         Note("I am the host now");
+        // Nobody is left who could find me, so nobody is waited for: he has waited long enough for the old host.
+        if (alone) foreach (Person other in Persons.Where(p => p.Player != Player)) _gone.Add(other.Player);
         _referee = Referee.Heir(Setup!, [.. Persons], _turns, _first, Percent, PausedBy, _gone, _settings, Note, now);
         _referee.Over = _over;
         _referee.WarNow = War;

@@ -111,7 +111,7 @@ class Person:
         inodes = {os.readlink(f'/proc/{self.process.pid}/fd/{fd}') for fd in os.listdir(f'/proc/{self.process.pid}/fd') if os.path.exists(f'/proc/{self.process.pid}/fd/{fd}')}
         ports = []
         for table in 'udp', 'udp6':
-            for line in open(f'/proc/net/{table}').read().splitlines()[1:]:
+            for line in open(f'/proc/net/{table}').read().splitlines()[1:] if os.path.exists(f'/proc/net/{table}') else []:
                 words = line.split()
                 if f'socket:[{words[9]}]' in inodes:
                     ports.append(int(words[1].split(':')[1], 16))
@@ -149,8 +149,8 @@ class Case:
                 one.process.wait(max(1, end - time.monotonic()))
         except subprocess.TimeoutExpired:
             self.wrong.append('a program does not end')
-        except Stuck as problem:
-            self.wrong.append(str(problem))
+        except (Stuck, StopIteration, OSError) as problem:
+            self.wrong.append(str(problem) or 'no such door')
         for one in self.all:
             if one.process.poll() is None:
                 one.process.send_signal(signal.SIGCONT)
@@ -311,7 +311,7 @@ CASES = [
     Case('slow', speed=1, ticks=1500, guest='--tick=70'),
     Case('slowhost', speed=1, ticks=1500, host='--tick=70'),
     Case('veryslow', speed=4, ticks=1500, guest='--tick=60'),
-    Case('version', guest='--stranger', longest=20, act=lambda c: (c.until('he is refused', lambda: 'Refused' in c.all[1].told, 10), c.all[0].process.kill()), last=refused('OtherVersion test')),
+    Case('version', guest='--stranger', longest=20, act=lambda c: (c.until('he is refused', lambda: 'Refused' in c.all[1].told, 10), c.all[0].process.kill()), last=refused('OtherVersion' if GAME else 'OtherVersion test')),
     Case('late', bad, speed=1, ticks=1500, act=late, last=lambda c: (stays(0)(c), stays(2)(c))),
     Case('full', computers=0, ticks=1000, act=full, last=lambda c: (stays(0)(c), stays(1)(c))),
     Case('pause', bad, speed=2, ticks=2600, host='--do=500:pause;501:go=2000;1500:pause;1501:go=1000', guest='--do=1000:pause;1001:go=2000;1500:pause;2000:pause;2001:go=500'),
