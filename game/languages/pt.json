@@ -2664,7 +2664,6 @@
   "Auto-use abilities, on or off": "Habilidades automáticas",
   "For the selected units of one type": "Para as unidades selecionadas de um tipo",
   "Retreat": "Recuar",
-  "They go where they are safe from the sea": "Elas vão para onde a maré não alcança",
   "Wait for the sea": "Esperar a maré",
   "Tanks wait for low water, ships for high water": "Tanques esperam a maré baixa; navios, a alta",
   "Plan orders, start them together": "Planejar e começar juntas",
@@ -2967,7 +2966,8 @@
   "Line: go. Ring: hold. Cross: not here": "Linha: ir. Círculo: ficar. Xis: aqui não",
   "Draw your plan on the map. In the match, hold:": "Desenhe seu plano no mapa. Na partida, segure esta tecla:",
   "HDR": "HDR",
-  "Not on this screen": "Não nesta tela"
+  "Not on this screen": "Não nesta tela",
+  "They go home. Where the sea comes, to safety first": "Voltam para a base. Se o mar chegar, antes a um lugar seguro"
  },
  "help": {
   "How to play": "Como jogar",
@@ -4927,6 +4927,16 @@
   "The sea is back, and the door is still shut.": "O mar voltou, e a porta continua fechada.",
   "Station Twelve": "Estação Doze",
   "Rayes Awadein": "Mestre Awadein",
-  "Teta Karima": "Vovó Karima"
+  "Teta Karima": "Vovó Karima",
+  "Attacked meanwhile": "Atacada enquanto isso",
+  "If you lose": "Se você perder",
+  "If we lose": "Se perdermos",
+  "Holds#region": "Resiste",
+  "Lost#region": "Perdida",
+  "Won#region": "Conquistada",
+  "WAVE {0} BEATEN": "ONDA {0} VENCIDA",
+  "GREAT WAVE {0} BEATEN": "GRANDE ONDA {0} VENCIDA",
+  "Your best on {0} here is {1}": "Seu recorde aqui no {0}: {1}",
+  "Next: {0}": "Próximo: {0}"
  }
 }

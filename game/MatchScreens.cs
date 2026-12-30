@@ -238,7 +238,8 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         if (!won && !first && !daily && battle.Together == null && !mixed && battle.Level > BotLevel.Easy) steel.Small(T($"Play on {MatchChoice.NameOf(battle.Level - 1)}"), "play", () => Easier?.Invoke()).Name = "Easier"; // no text
         if (again) steel.Begin(anew, () => Again?.Invoke()); else steel.Small(anew, battle.Together != null ? "person" : "again", () => Again?.Invoke());
         if (first && won) steel.Begin(T("New coast"), () => Elsewhere?.Invoke());
-        if (harder) steel.Begin(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke());
+        if (Follows is { } next && Commanders.Commander.Of(next.Country) is { } who) steel.Begin(T($"Next: {who.Name}"), () => NextRival?.Invoke(next));
+        else if (harder) steel.Begin(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke());
 
         void AddTrouble()
         {
