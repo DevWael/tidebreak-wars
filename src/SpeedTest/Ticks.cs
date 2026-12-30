@@ -3,7 +3,8 @@ using TidebreakWars.Rules;
 
 /// <summary>
 /// The heaviest match we know, half minute by half minute: six rich Admirals, everybody for himself, on the map for eight. A tick has 50 ms, and
-/// the pictures need some of them. ticks [minutes=15] [seed=5] [teams=1v1v1v1v1v1] [nospies]. Nothing else may run beside it.
+/// the pictures need some of them. ticks [minutes=15] [seed=5] [teams=1v1v1v1v1v1] [nospies] [usual] [before]. usual: with the usual money.
+/// before: without the march that closes up and with the money shared by all, as in 0.25 (docs/arrive-together.md). Nothing else may run beside it.
 /// </summary>
 internal static class Ticks
 {
@@ -11,13 +12,14 @@ internal static class Ticks
     {
         string? Said(string name) => words.FirstOrDefault(w => w.StartsWith(name + "="))?[(name.Length + 1)..];
         int until = int.Parse(Said("minutes") ?? "15") * 60 * Tide.TicksPerSecond;
-        var match = new Match(MatchSetup.Teams(ulong.Parse(Said("seed") ?? "5"), Map.PracticeEight, Said("teams") ?? "1v1v1v1v1v1", BotLevel.Admiral) with { UnlimitedMoney = true });
+        var match = new Match(MatchSetup.Teams(ulong.Parse(Said("seed") ?? "5"), Map.PracticeEight, Said("teams") ?? "1v1v1v1v1v1", BotLevel.Admiral) with { UnlimitedMoney = !words.Contains("usual") });
         if (words.Contains("nospies")) Builder.WithoutSpies = (_, _) => true;
         var thefts = new HashSet<(int, int)>();
         int spies = 0;
         // plans: the first player is a person who only draws, for the computers on his side. plans=0: he sits there and draws nothing.
         int plans = int.Parse(Said("plans") ?? "-1");
         if (plans >= 0) match = new Match(match.Setup with { Players = [.. match.Setup.Players.Select((p, n) => n == 0 ? p with { Computer = null } : p)] });
+        if (words.Contains("before")) for (int p = 0; p < match.Players.Length; p++) (match.World.Wits[p], match.Players[p].Purse) = (Wit.All & ~Wit.Closes, Purse.Everybody);
         long searches = 0, cells = 0;
         const int half = 30 * Tide.TicksPerSecond;
         var took = new double[half];
