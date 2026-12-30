@@ -246,6 +246,26 @@ def stands_alone(c):
         c.need(max(k[1] for k in one.prints()) >= c.ticks - 100, f'{one.name} did not come to the end')
 
 
+def cut_and_back(c):
+    """There are two matches, and then the network is there again: he goes back to his friends."""
+    cut_long(c)
+    if GAME:
+        c.until('he is back', lambda: any('is back with the others' in l for l in c.all[1].lines), 60)
+
+
+def is_back(c):
+    lines = c.all[1].lines
+    began = next((n for n, l in enumerate(lines) if 'is back with the others' in l), None)
+    c.need(began is not None, 'he does not come back')
+    if began is None:
+        return
+    c.need(any(' here 2 ' in l and ' led False' in l for l in lines[began:]), 'he does not lead his army again')
+    c.need(max((k[1] for k in c.all[1].prints()), default=0) >= c.ticks - 100, 'he did not come to the end')
+    a, b = c.all[0].prints(), c.all[1].prints()
+    late = [k for k in a if k in b and k[1] > c.ticks - 400]
+    c.need(late and all(a[k] == b[k] for k in late), 'after that they do not see the same match')
+
+
 def cut_forever(c):
     c.at(390)
     c.cable(1, True)
@@ -361,6 +381,7 @@ CLOSES = [
     Case('closecut', ticks=1200, guest='--do=390:close=5000', act=cut_forever, last=closes),
     Case('hands', bad, ticks=1500, host=f'--monkey={seed}', guest=f'--monkey={seed}', longest=140),
     Case('closepause', ticks=1200, guest='--do=390:pause;391:close=3000', last=closes),
+    Case('cutback', speed=1, ticks=3600, longest=280, guest='--do=390:reunite', act=cut_and_back, last=is_back, apart=400),
 ]
 if GAME:
     CASES[-1:-1] = CLOSES
