@@ -82,6 +82,8 @@ public sealed partial class GoalPanel
     private const float StarsHigh = 40;
     /// <summary>What stands beside the two stars, for the self-test.</summary>
     public string[] StarsSaid { get; private set; } = [];
+    private int[] _counts = [];
+    private double[] _since = [];
 
     private void PaintStars(Snapshot now, Vector2 at)
     {
@@ -100,11 +102,18 @@ public sealed partial class GoalPanel
             float middle = box.GetCenter().Y;
             SharpStars.Star(this, new Vector2(box.Position.X + 21, middle), 24, met && star.Most == null, gone ? 0.45f : 1);
             string said = star.Count == MissionCount.Seconds ? Minutes(Math.Max(0, star.Wants - count) * Tide.TicksPerSecond) : star.Wants == 0 ? $"{count}" : $"{count} / {star.Wants}"; // no text
-            if (star.Count == MissionCount.Wounds) said = $"{count}% / {star.Wants}%"; // no text
+            if (star.Count == MissionCount.Wounds) said = $"{count} / {star.Wants}%"; // no text
             StarsSaid[n] = said;
-            if (said != "") Plain(this, new Vector2(box.End.X - 14, middle + 9), said, 24, gone ? Bad : met && star.Most == null ? Gold : Ink, HorizontalAlignment.Right, Title);
+            // The last one that may be lost is a warning, and each step shines for a moment: nobody watches these two all the time.
+            bool last = star.Most is > 0 && count == star.Wants;
+            if (_counts.Length != stars.Length) (_counts, _since) = ([.. now.Counts], new double[stars.Length]);
+            if (_counts[n] != count) { if (star.Count != MissionCount.Seconds && now.Tick > 2) _since[n] = Clock + 1.6; _counts[n] = count; }
+            Color ink = gone ? Bad : last ? Kit.Warning : Ink;
+            if (_since[n] > Clock) DrawRect(box.Grow(2), new Color(gone ? Bad : star.Most != null ? Kit.Warning : Gold, (float)Math.Min(1, _since[n] - Clock)), false, 3);
+            if (said != "") Plain(this, new Vector2(box.End.X - 14, middle + 9), said, 24, met && star.Most == null ? Gold : ink, HorizontalAlignment.Right, Title);
+            if (gone) DrawLine(new Vector2(box.Position.X + 9, middle + 11), new Vector2(box.Position.X + 33, middle - 11), Bad, 3, true);
             string text = T(star.Text); // the same words as on the page before and after
-            Plain(this, new Vector2(box.Position.X + 40, middle + 6), text, Menu.Letters(text, 17, wide - 62 - (said == "" ? 0 : Wide(said, 24, Title)), Strong, true), gone ? Bad : Ink, font: Strong);
+            Plain(this, new Vector2(box.Position.X + 40, middle + 6), text, Menu.Letters(text, 17, wide - 62 - (said == "" ? 0 : Wide(said, 24, Title)), Strong, true), ink, font: Strong);
             Straight(this);
         }
     }

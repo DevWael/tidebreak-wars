@@ -5259,6 +5259,16 @@
   "A whole town under water! I am in no hurry, Commander. I came at dawn.": "مدينة كاملة تحت المية! أنا مش مستعجلة خالص يا قائد. أنا بس واقفة هنا من الفجر.",
   "There's an island out there. There wasn't yesterday. I'd have noticed.": "فيه جزيرة قدامنا. امبارح ما كانتش. كنت هاخد بالي.",
   "Shoot its guns while it sits": "اضرب مدافعها وهي جالسة",
-  "Keep three chairs": "احتفظ بثلاثة كراسٍ"
+  "Keep three chairs": "احتفظ بثلاثة كراسٍ",
+  "Attacked meanwhile": "تُهاجَم أثناء ذلك",
+  "If you lose": "إن خسرت",
+  "If we lose": "إن خسرنا",
+  "Holds#region": "صامدة",
+  "Lost#region": "ضاعت",
+  "Won#region": "لك الآن",
+  "WAVE {0} BEATEN": "هُزمت الموجة {0}",
+  "GREAT WAVE {0} BEATEN": "هُزمت الموجة الكبرى {0}",
+  "Your best on {0} here is {1}": "أفضل ما حققت هنا بمستوى {0}: {1}",
+  "Next: {0}": "التالي: {0}"
  }
 }

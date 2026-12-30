@@ -94,7 +94,14 @@ public partial class SelfTest
         battle = Running()!;
         HideWorld(battle);
         await End(0);
-        await Press("Play on Admiral");
+        Check("after a win the golden key leads to the next one who is still to be beaten", RivalCup.Next(BotLevel.Hard, "iran")?.Country == "france" && FindButton(main, "Next: Solène Courvallon") != null && Find<RivalCup>(main).Any(c => c.IsVisibleInTree()));
+        await Press("Next: Solène Courvallon");
+        await Done(() => Running() is { Paused: false } b && b != battle && !main.HasScreen);
+        Check("it is his match, on the same level", RivalMatch.Of("france")!.Is(Running()!.Match.Setup) && Running()!.Level == BotLevel.Hard);
+        Check("a win on a harder level counts on the easier ones", Rivalry.All(Records.Book.Matches).Count(r => RivalCup.IsBeaten(r, BotLevel.Easy)) >= Rivalry.All(Records.Book.Matches).Count(r => RivalCup.IsBeaten(r, BotLevel.Hard)));
+        battle = Running()!;
+        MatchChoice.SetRivalLevel(BotLevel.Admiral);
+        main.LoadMatch(MatchChoice.Rival(RivalMatch.Of("iran")!, 9));
         await Done(() => Running() is { Paused: false } b && b != battle && !main.HasScreen);
         Check("harder is the same rival, one level up", Running()!.Match.Setup is var third && RivalMatch.Of("iran")!.Is(third) && third.Players[1].Computer == BotLevel.Admiral && MatchChoice.RivalLevel == BotLevel.Admiral);
         Check("the usual level stays", MatchChoice.Level == usual.Players[1].Computer);
@@ -186,6 +193,19 @@ public partial class SelfTest
         await Frames(6);
         Check("with the record everything is gone", Find<RivalCard>(main).Count() == 10 && Find<RivalCard>(main).All(c => c is { Score: "", Speaks: false, Says: "" }) && Rivalry.Bring(second, Records.Book.Matches).Players.All(p => p.Memory == null));
         Shoot("rivals-deleted");
+
+        // ---- The tenth ----
+
+        SampleRecord.Use(SampleRecord.AllBut("iran"));
+        Check("one is left", RivalCup.Next(BotLevel.Easy)?.Country == "iran" && RivalCup.Next(BotLevel.Medium)?.Country == "usa");
+        battle = Running()!;
+        main.LoadMatch(MatchChoice.Rival(RivalMatch.Of("iran")!, 11, "usa", BotLevel.Easy));
+        await Done(() => Running() is { Paused: false } b && b != battle && !main.HasScreen);
+        HideWorld(Running()!);
+        await End(0);
+        await Seconds(1.5);
+        Shoot("rivals-cup");
+        Check("who has beaten all ten has the cup, and then the next level calls", Find<RivalCup>(main).Any(c => c.Feast && c.IsVisibleInTree()) && RivalCup.Next(BotLevel.Easy) == null && FindButton(main, "Play on Medium") != null && Fits() && Inside());
         main.ShowHome();
         await Frames(3);
 
