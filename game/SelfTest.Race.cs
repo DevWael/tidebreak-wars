@@ -101,6 +101,7 @@ public partial class SelfTest
         await Tap(Key.Escape);
         await Frames(4);
         Check("the menu has no saves here", !Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Text == "SAVE") && Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Text == "BACK TO THE TABLE"));
+        Check("a race is not saved: the key says it and is red", Find<PauseScreen>(main).Single().Ends is { Says: "This match is not saved", Red: true } && Fits() && Inside(), $"{Find<PauseScreen>(main).Single().Ends}");
         Shoot("race-pause");
         await Tap(Key.Escape);
         await Tap(Key.R);
