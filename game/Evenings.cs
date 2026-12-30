@@ -23,7 +23,7 @@ internal static class Evenings
         {
             if (_all != null) return _all;
             _all = [];
-            try { if (Directory.Exists(Folder)) foreach (string file in Directory.GetFiles(Folder, "*.json")) if (Evening.Read(File.ReadAllText(file)) is { } one) _all.Add(one); }
+            try { if (Directory.Exists(Folder)) foreach (string file in Directory.GetFiles(Folder, "*.json")) if (KeptFile.Read(file, Evening.Read) is { } one) _all.Add(one); }
             catch (Exception problem) when (problem is IOException or UnauthorizedAccessException) { GD.PushWarning($"The evenings could not be read: {problem.Message}"); }
             _all.Sort((a, b) => b.Last.CompareTo(a.Last));
             return _all;
@@ -40,9 +40,8 @@ internal static class Evenings
         {
             Directory.CreateDirectory(Folder);
             string file = FileOf(evening.Id);
-            File.WriteAllText(file + ".new", evening.Write()); // no text
-            File.Move(file + ".new", file, true); // no text
-            foreach (Evening old in _all.Skip(Most)) File.Delete(FileOf(old.Id));
+            KeptFile.Write(file, evening.Write(), true);
+            foreach (Evening old in _all.Skip(Most)) KeptFile.Delete(FileOf(old.Id));
         }
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException) { GD.PushWarning($"The evening could not be written: {problem.Message}"); }
     }

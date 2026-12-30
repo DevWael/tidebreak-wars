@@ -142,6 +142,28 @@ public class SurvivalTests
     }
 
     [Fact]
+    public void A_wave_that_is_called_early_comes_from_the_side_that_was_named()
+    {
+        (int same, int all) = (0, 0);
+        foreach ((string map, int n) in ((string, int)[])[("Storm Coast", 1), ("Salt Coast", 2), ("Great Delta", 3), ("Northern Fjords", 4), ("Coral Isles", 5), ("Ember Island", 6)])
+        {
+            Match match = Start(BotLevel.Medium, map: map, seed: (ulong)(40 + n));
+            Survival waves = match.Survival!;
+            for (int wave = 0; wave < 12; wave++)
+            {
+                for (int t = 0; t < (wave * 7 % 5 + 1) * 4 * Second && !waves.Fights; t++) match.Step();
+                int[] named = [.. waves.Groups.Select(g => g.Side)];
+                Order(match, OrderKind.CallWave);
+                match.Step();
+                Assert.True(waves.Fights);
+                for (int g = 0; g < named.Length; g++, all++) if (waves.Groups[g].Side == named[g]) same++;
+                while (waves.Fights) { Kill(match); Prop(match); match.Step(); }
+            }
+        }
+        Assert.True(same * 100 >= all * 97, $"{same} of {all} came from where they were announced");
+    }
+
+    [Fact]
     public void With_unlimited_money_a_call_repairs_what_he_has()
     {
         Match match = Start(rich: true);

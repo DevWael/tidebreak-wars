@@ -18,7 +18,7 @@ public sealed partial class ResultScreen
         if (Film != null) steel.Small(T("Film"), "film", () => Film()).Name = "Film"; // no text
         if (battle.Together == null && battle.Race == null) steel.Small(T("Missions"), "flag", () => Missions?.Invoke()).Name = "Missions"; // no text
         Menu.Gap(steel.Keys);
-        bool onward = won && mission.Next != null && battle.Race == null; // the last of a campaign has none
+        bool onward = won && (battle.Together != null ? mission.Next : mission.Onward) != null && battle.Race == null; // the very last has none
         if (battle.Together != null)
         {
             // All go back to the table. After a victory the next mission lies there.

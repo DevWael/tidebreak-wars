@@ -190,7 +190,8 @@ public sealed partial class War
         int? Seat(int side) => OwnLands && region.Seats is [_, _] ? region.Seats[side ^ here] - 1 : null; // who sits where changes, so the same region is another match
         return new MatchSetup(seed,
             [new PlayerSetup(0, Country: own.Country, Colour: own.Colour, Aids: AidsOf(Player, fight.Region), Start: Seat(0)), new PlayerSetup(1, LevelOf(fight), Country: enemy.Country, Colour: enemy.Colour, Aids: EnemyAids(fight), Start: Seat(1))],
-            Map: GroundOf(fight.Region), Mode: MatchMode.Bases, Sea: region.Sea, Landmarks: true, Boons: true, Weather: InStorm(fight.Region) ? WeatherChoice.Often : WeatherChoice.None, Hour: Hour, War: Mark);
+            Map: GroundOf(fight.Region), Mode: MatchMode.Bases, Sea: region.Sea, Landmarks: true, Boons: true, Weather: InStorm(fight.Region) ? WeatherChoice.Often : WeatherChoice.None, Hour: Hour, War: Mark,
+            Weapons: LevelOf(fight) == BotLevel.Easy ? MassWeapons.None : MassWeapons.All); // one missile razes the whole base of a beginner, and then the evening is over
     }
 
     // ---- What the player does ----

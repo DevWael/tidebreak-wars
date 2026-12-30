@@ -197,7 +197,7 @@ public partial class Main
 
     private async void LeaveMatch()
     {
-        if (_loading) return;
+        if (_loading || Monkey.Stays) return;
         _loading = true;
         bool goes = await SaveBeforeTheEnd();
         _loading = false;

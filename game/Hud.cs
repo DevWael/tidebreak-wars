@@ -65,7 +65,7 @@ public sealed partial class Hud : Control
         // The later ones lie on top.
         var messages = new Messages(this);
         _minimap = new Minimap(this);
-        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new SignMarks(this), new SideMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new TransportLabels(this), new GoalPanel(this), new SteelConsole(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new WildSign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new WaveMoment(this), new IslePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), new WatchPanel(this), new RacePanel(this), messages, new SignWheel(this), new PlanPen(this), new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
+        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new SignMarks(this), new SideMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new GiftSigns(this), new TransportLabels(this), new GoalPanel(this), new SteelConsole(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new WildSign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new WaveMoment(this), new IslePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), new WatchPanel(this), new RacePanel(this), messages, new SignWheel(this), new PlanPen(this), new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
         {
             _parts.Add(part);
             AddChild(part);
@@ -81,6 +81,7 @@ public sealed partial class Hud : Control
     public override void _Process(double delta)
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Panels);
+        using Spent.Panel longest = Spent.OfPanel(this);
         Clock += delta;
         Vector2 mouse = GetViewport().GetMousePosition();
         if (Battle.HudHidden != _wasHidden) (_wasHidden, _stirred) = (Battle.HudHidden, 3);
@@ -164,6 +165,7 @@ public abstract partial class HudPart(Hud hud) : Control
     public override void _Process(double delta)
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Panels);
+        using Spent.Panel longest = Spent.OfPanel(this);
         bool points = Covers(hud.Mouse), moves = (points || _pointed) && (hud.MouseMoves || points != _pointed);
         if (Rests > 0 && Clock < _next && !hud.Stirs && !moves && !Language.Watches) return; // the test of the languages reads what is painted
         _pointed = points;
@@ -181,6 +183,7 @@ public abstract partial class HudPart(Hud hud) : Control
     public override void _Draw()
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Panels);
+        using Spent.Panel longest = Spent.OfPanel(this);
         if (Battle.IsQueuedForDeletion()) return; // the next match may have other teams already
         Look.Fresh(); // a tile of a page in Arabic may have been the last
         _areas.Clear();
