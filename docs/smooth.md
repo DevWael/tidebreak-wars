@@ -79,16 +79,16 @@ No test had found it: without a renderer `--firsts` ended a picture before the p
 
 **What was behind the freezes on Low** (December 30): the engine made its shaders ahead only for the anti-aliasing in the project, and Low has another one ([quick.md](quick.md#shaders)). So each thing was made ready when it was first seen. Counted with a renderer, after the first picture of the match:
 
-| | Shaders made late |
-| --- | --- |
-| First picture on Low | 51 before, none now |
-| Eight big weapons | 3 |
-| Gifts, by day or by night | 5 |
-| All weather, by day or by night | none |
-| Volcano, landslide, ghost ship | 4, 4, 1 |
-| Sandstorm, whirlpool | none |
-| Every unit and building, firing, falling, as a giant | 5 |
-| Five minutes of four against four on High | 3 |
+| | Late on Low | Late on High |
+| --- | --- | --- |
+| First picture | 51 before, none now | none |
+| Eight big weapons | 3 | 2 |
+| Gifts, by day or by night | 5 | 4 |
+| All weather, by day or by night | none | none |
+| Volcano, landslide, ghost ship | 4, 4, 1 | 4, 4, 1 |
+| Sandstorm, whirlpool | none | not counted |
+| Every unit and building, firing, falling, as a giant | 5 | 2 |
+| Five minutes of four against four | not counted | 3 |
 
 The engine counts all of them as made for a new thing, and none as missing while it draws. When Low and High are changed in a match, 111 are asked for in the next picture, and none in the minute after. How long they take on a Mac is not measured.
 

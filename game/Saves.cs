@@ -71,7 +71,7 @@ public static class Saves
             // The screen has a person on the first place, and somebody against him.
             PlayerSetup[] players = state.Match.Setup.Players;
             if (head.Me >= players.Length || players[head.Me].Computer != null || players.All(p => p.Side == players[head.Me].Side)) throw new BrokenSaveException("Nobody can play this match"); // no text
-            if (memory.Misfit(state.Match) is { } part) throw new BrokenSaveException($"What the screen remembers does not fit the match: {part}"); // no text
+            if (!memory.Fits(state.Match)) throw new BrokenSaveException("What the screen remembers does not fit the match"); // no text
             Battle.LeaveToComputers(state.Match, head.Me);
             return (null, state, new SavedBattle(head, memory));
         }
