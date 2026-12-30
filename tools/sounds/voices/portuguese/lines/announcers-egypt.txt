@@ -7,14 +7,14 @@ a_egypt_flood0 | brincar | [breathes it in, sunny] A maré encheu! [shoos them o
 a_egypt_ebb0 | pé | [leans out, voice goes down] Maré baixa! [fast, sing-song, up on pé] Pode passar, mas na volta limpa o pé! | -
 a_egypt_tide_risk0 | Sobe | [high, tight in the throat] Sai da água, gente! [falling over the words] Os veículos vão afundar! [one swing, highest of all] Sobe! | -
 a_egypt_ship_risk0 | longe | [doubles it, second one louder] Os navios, gente, os navios! [thrown far out, longe wide and loud] Pra longe da areia! | -
-a_egypt_ship_aground0 | dirigindo | [groaning, short and up] Encalhou um navio! [scolding climbs the stairs to dirigindo] Quem tava dirigindo? [found him, much lower] Quem? | -
+a_egypt_ship_aground0 | dirigindo | [groaning, short and up] Meu navio encalhou! [scolding climbs the stairs to dirigindo] Quem tava dirigindo? [found him, much lower] Quem? | -
 a_egypt_tank_drowned0 | Cobertor | [voice cracks once, goes on] Um veículo afundou! [steadier, short] Cobertor! [busy, so she needn't think, lower] Traz cobertor, gente! | -
 a_egypt_sea_stopped0 | eu | [indignant, swinging up] O mar entrou no prédio! [asks the ceiling, higher] E quem passa o pano? [proud and offended, flat] Eu! | -
 a_egypt_ice_risk0 | gelo | [no warm-up, highest on gelo] Sai do gelo! [lower, breath gone] Vai quebrar tudo! [quick, each one lower] Sai, sai, sai! | -
 a_egypt_ice_ship_risk0 | congelar | [shivers on congelar, high] Os navios vão congelar! [calls into the wind] Traz eles pra cá! [sharp, lower] Depressa! | -
 a_egypt_ice_broken0 | frio | [voice falls, holds itself] Caiu um veículo no gelo. [cracks on frio, trails] Lá embaixo é tão frio... | -
 a_egypt_vent_taken0 | quentinho | [round and full, singing] O gêiser é nosso! [dancing down, smiling on quentinho] Aproveita, gente, tá quentinho! | -
-a_egypt_vent_taken1 | sapato | [laughs lightly, one long run up, lands wide open on sapato] Com esse gêiser vai ter sapato pra todo mundo! | -
+a_egypt_vent_taken1 | sapato | [one long laughing run up, wide open on sapato] Com esse gêiser vai ter sapato novo pra todo mundo! | -
 a_egypt_vent_lost0 | feira | [short wail, not too serious] Lá se foi o gêiser! [scolds the world, leans on feira] E era o dinheiro da feira! | - | moment=They took the money spring. You turn your purse upside down over the kitchen table, and one button falls out where the market money was.
 a_egypt_vent_lost1 | nariz | [out of the window, loud] Pegaram o gêiser! [slower, wounded, leans on nariz] Bem debaixo do meu nariz! | -
 a_egypt_vent_threat0 | mão | [smacks hands, very sharp on mão] Tira a mão do nosso gêiser! [sends them running, wide] Corre lá, gente! | -
@@ -23,7 +23,7 @@ a_egypt_base_attacked0 | casa | [loud, hard, running up] Tão atacando a base! [
 a_egypt_hq_danger0 | casa | [torn out, high] O QG! [faster, pulling at you, level] Salva o QG! [the peak, all weight on casa] É a nossa casa! | -
 a_egypt_building_lost0 | inteiro | [startled, drops quickly] Um prédio caiu! [checks them, voice wobbling up on inteiro] Tá todo mundo inteiro? [relief, warm and quick, ends high] Já comeu? | -
 a_egypt_command_lost0 | mundo | [voice breaks, goes on] Perdemos o QG! [searching, turning round] Tá todo mundo aqui? [tiny, afraid of the answer, mundo open] Todo mundo? | -
-a_egypt_unit_lost0 | meus | [short pain, voice catches on meus] Perdi um dos meus! [scolds, because she loves, quick] Vocês aí, me tomem cuidado! | -
+a_egypt_unit_lost0 | meus | [short pain, voice catches on meus] Perdi um dos meus! [scolds, because she loves, quick] Vocês aí, tomem cuidado! | -
 a_egypt_ship_lost0 | acesa | [hushed, slides down a step] Um navio não volta mais. [warm hum, long on acesa] Deixa uma luz acesa pra ele. | -
 a_egypt_air_lost0 | caiu | [bright, arm still up, voice waving] Eu tava dando tchau pro avião, [breaks, thin and low on caiu] e ele caiu! | -
 a_egypt_air_raid0 | varal | [out of the window, high and wide] Avião inimigo! [beside herself, tumbling, highest on varal] Em cima do meu varal! [short, breaks off low] Olha o céu! | Olha o céu, gente! Em cima do meu varal!
@@ -40,7 +40,7 @@ a_egypt_bad_place0 | Ali | [strokes his cheek, falling] Aí não, meu amor. [hea
 a_egypt_job_cancelled0 | gostei | [short and settled] Cancela, cancela. [conspiring, sideways, round on gostei] Eu nunca gostei mesmo. | -
 a_egypt_sold0 | doce | [merry, short, closed] Vendeu! [zigzag, teasing, up on doce] Não vai gastar tudo em doce! | -
 a_egypt_repair_start0 | estado | [sleeves up, sighing] Vem cá, deixa eu consertar. [scolds lovingly, widest on estado] Olha o seu estado! | -
-a_egypt_enemy_power0 | arma | [voice drops, stunned] Uma arma! [louder, now she believes it on arma] Eles fizeram uma arma! [fierce, low, gathers them close] Quebra isso, gente! | Uma máquina! Eles fizeram uma máquina! Quebra isso, gente!
+a_egypt_enemy_power0 | arma | [voice drops, stunned] Uma arma! [louder, now she believes it on arma] Eles fizeram uma arma! [fierce, low, gathers them close] Derruba isso, gente! | Uma máquina! Eles fizeram uma máquina! Derruba isso, gente!
 a_egypt_enemy_ready0 | dorme | [tight and high, very quick] A arma deles tá pronta! [lower, all in one breath to dorme] Hoje ninguém dorme! | A máquina deles tá pronta! Hoje ninguém dorme!
 a_egypt_strike0 | vermelho | [high, sharp, falling over the words] Cuidado, meus amores! [the peak, everything on vermelho] Sai do círculo vermelho! | -
 a_egypt_strike_stopped0 | coração | [disbelief, swings up] O ataque não deu em nada! [collapses, long and airy on coração] Ai, meu coração. [long breath out, soft and low] Senta, senta. | Já passou! Ai, meu coração. Senta, senta.

@@ -38,10 +38,10 @@ a_iran_no_money0 | luar | [empty net, short breath] Dinheiro não tem. [leans ba
 a_iran_low_power0 | usina | [alert, sinks low with the lamp] A luz tá baixando. [plain, without velvet, firm on usina] Precisa fazer uma usina. | -
 a_iran_bad_place0 | volta | [doubtful, slow, tries it softly] Aí não segura, amigo. [slow circle, up at the end on volta] Olha em volta. | -
 a_iran_job_cancelled0 | mar | [light, lets it go] Cancelado. [amused, one small lift, little splash on mar] Devolve pro mar. | -
-a_iran_sold0 | moedas | [weighs it, unhurried] Vendi o prédio. [two bright little drops on moedas] Sente o peso das moedas. | -
+a_iran_sold0 | peso | [weighs it, unhurried] O prédio virou moeda. [two bright little drops, then low on peso] Toma, sente o peso. | -
 a_iran_repair_start0 | durar | [one long, warm brush stroke, rests on durar] Vou consertando devagar, que é pra durar. | -
 a_iran_enemy_power0 | clarão | [chill, low, hard and slow] A arma deles tá de pé. [quieter, eyes far away on clarão] Tá vendo aquele clarão? [sudden, short, close] Vai! | A máquina deles tá de pé. Tá vendo aquele clarão? Vai!
-a_iran_enemy_ready0 | pronta | [holds still, listening outward] Até os sapos calaram. [low and stony, weight on pronta] A arma deles tá pronta. | Até os sapos calaram. A máquina deles tá pronta.
+a_iran_enemy_ready0 | pronta | [holds still, listening outward] Até os sapos se calaram. [low and stony, weight on pronta] A arma deles tá pronta. | Até os sapos se calaram. A máquina deles tá pronta.
 a_iran_strike0 | vermelho | [ripped open, not yet full] Tá caindo! [the peak, hard on vermelho] Sai do círculo vermelho! [lower, all his breath] Já! | -
 a_iran_strike_stopped0 | mar | [loosens slowly, mar long and warm] O ataque deles caiu no mar. [half asleep with relief] A noite é longa. | O deles caiu no mar. A noite é longa.
 a_iran_power_ready0 | gelou | [admits it, low and plain] A nossa arma tá pronta. [subdued, breathy, long on gelou] Minha mão gelou. | A nossa máquina tá pronta. Minha mão gelou.

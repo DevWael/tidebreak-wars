@@ -9,7 +9,7 @@ a_usa_tide_risk0 | Sobe | [drops low, tight and fast] A água tá pegando os ve�
 a_usa_ship_risk0 | raso | [tight, almost through teeth] Os navios tão quase encalhando! [heavy pull, full weight on raso] Tira eles do raso! | -
 a_usa_ship_aground0 | água | [one flat bump, stops] Encalhou um navio. [long easy breath, rests on água] Agora é só esperar a água. | -
 a_usa_tank_drowned0 | devolve | [drops, breath out the nose] O mar levou um veículo. [quiet, low, slows down on devolve] E o que ele leva não devolve. | -
-a_usa_sea_stopped0 | funciona | [amused, a little up] Molhou um prédio. [strolls downhill, settles on funciona] Quando a água baixar, funciona. | -
+a_usa_sea_stopped0 | funcionar | [amused, a little up] Molhou um prédio. [strolls downhill, settles on funcionar] Quando a água baixar, volta a funcionar. | -
 a_usa_ice_risk0 | Tira | [very low, words close together] O gelo tá rachando! [sudden full weight on Tira] Tira os veículos daí! | -
 a_usa_ice_ship_risk0 | fora | [dark, vowel pressed short] O mar tá congelando! [builds, lands hard on fora] Bota esses navios pra fora! | -
 a_usa_ice_broken0 | perdeu | [plain, a small stop after] O gelo cedeu. [sinks slowly, weight on perdeu] A gente perdeu um veículo lá embaixo. | -

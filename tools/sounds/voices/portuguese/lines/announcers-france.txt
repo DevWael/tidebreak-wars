@@ -40,7 +40,7 @@ a_france_bad_place0 | reservada | [kind no, goes up] Aqui não. [apologises, a l
 a_france_job_cancelled0 | bebida | [tears it off, brisk] Cancelado. [hums it away, tiny lift on bebida] A bebida é por conta da casa. | -
 a_france_sold0 | gosto | [satisfied, closes low] Vendemos o prédio. [lingers, tastes the vowel of gosto] Pra gente de bom gosto. | -
 a_france_repair_start0 | brinco | [busy, rolling along] Estamos reformando. [polishes brinco, lifts it bright] Vai ficar um brinco. | -
-a_france_enemy_power0 | terrível | [cold metal, hard on terrível] Eles têm uma arma terrível! [lower, a flat order] Quebra aquilo! [pushes from behind, shorter] Depressa! | Eles têm uma máquina terrível! Quebra aquilo! Depressa!
+a_france_enemy_power0 | terrível | [cold metal, hard on terrível] Eles têm uma arma terrível! [lower, a flat order] Derruba aquilo! [pushes from behind, shorter] Depressa! | Eles têm uma máquina terrível! Derruba aquilo! Depressa!
 a_france_enemy_ready0 | junto | [icy, one height, cut sharp] A arma deles está pronta! [pushes them apart, hard on junto] Ninguém fica junto! [wider, for the whole room, falling] Ninguém! | A máquina deles está pronta! Ninguém fica junto! Ninguém!
 a_france_strike0 | vermelho | [sharp, not yet full] Vai cair! [racing up to vermelho] Saiam do círculo vermelho! [lower, hard] Fora! | -
 a_france_strike_stopped0 | jantar | [too calm, voice trembles a little] Paramos o ataque. [breath returns, charm lands on jantar] O jantar é por conta da casa. | Já passou. O jantar é por conta da casa.
