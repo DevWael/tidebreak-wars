@@ -129,7 +129,7 @@ def changed():
 def take(file):
     new = {l.split(" | ")[0]: l.strip() for l in Path(file).read_text(encoding="utf-8").splitlines() if l.count(" | ") == 10}; count = 0
     for f in sorted((HERE / "lines").glob("*.txt")):
-        out = [new.get(l.split(" | ")[0], l) for l in (old := f.read_text(encoding="utf-8").splitlines())]
+        old = f.read_text(encoding="utf-8").splitlines(); out = [new.get(l.split(" | ")[0], l) for l in old]
         if out != old: count += sum(a != b for a, b in zip(out, old)); f.write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"{count} rows changed, {len(new)} given")
 
