@@ -35,12 +35,12 @@
     {"type": "conscripts", "player": 5, "count": [1, 2, 2, 2], "at": "guns"}
   ],
   "goals": [
-    {"id": "guns", "text": "Take the guns. Somebody stays at the lever", "at": "guns", "stay": "lever"},
+    {"id": "guns", "text": "Take the guns, guard the lever", "at": "guns", "stay": "lever"},
     {"id": "places", "text": "Take your places on the Mount", "at": "lever"},
     {"id": "come", "text": "Hold the lever until high water", "at": "lever", "until": "Flood"},
-    {"id": "go", "text": "Stay at the lever until the sea leaves", "at": "lever", "until": "Falling"},
-    {"id": "again", "text": "Stay at the lever until the sea comes", "at": "lever", "until": "Rising"},
-    {"id": "trust", "text": "Stay on the Mount. The sea does the rest", "at": "lever", "until": "Flood"}
+    {"id": "go", "text": "Hold the lever until water falls", "at": "lever", "until": "Falling"},
+    {"id": "again", "text": "Hold the lever until water comes", "at": "lever", "until": "Rising"},
+    {"id": "trust", "text": "Stay here, the sea stops them", "at": "lever", "until": "Flood"}
   ],
   "events": [
     {"id": "start", "do": [{"goal": "places"}]},
