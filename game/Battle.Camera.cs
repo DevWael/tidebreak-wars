@@ -44,13 +44,6 @@ public partial class Battle
     public void HideHud() => HudHidden = true;
     public void HideRings() => _ringDraw.Visible = false;
 
-    /// <summary>The middle of what is selected.</summary>
-    public void LookAtChosen()
-    {
-        int[] chosen = [.. Selected.Where(i => Now.Alive[i])];
-        if (chosen.Length > 0) LookAt(chosen.Select(i => new Vector2(Now.Place[i].X, Now.Place[i].Z)).Aggregate((a, b) => a + b) / chosen.Length);
-    }
-
     /// <summary>The main building of an ally, or any other that he has.</summary>
     public void LookAtAlly(int player)
     {

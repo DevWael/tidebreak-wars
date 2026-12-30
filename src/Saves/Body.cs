@@ -117,10 +117,21 @@ internal sealed class NumbersBody<T> : Body
             pen.Int(-1);
             return;
         }
+        // A large map has 120 MB of them, and a match stands still meanwhile: several processors look at the largest lists.
+        bool[]? changed = null;
+        if (bytes.Length > 1 << 20)
+        {
+            bool[] found = changed = new bool[prints!.Length];
+            Parallel.For(0, (prints.Length + 63) / 64, part =>
+            {
+                for (int n = part * 64; n < Math.Min(prints.Length, part * 64 + 64); n++) found[n] = Origin.Print(Origin.Piece(BytesOf(thing), n)) != prints[n];
+            });
+        }
         for (int n = 0; n < prints!.Length; n++)
         {
+            if (changed?[n] == false) continue;
             Span<byte> piece = Origin.Piece(bytes, n);
-            if (Origin.Print(piece) == prints[n]) continue;
+            if (changed == null && Origin.Print(piece) == prints[n]) continue;
             pen.Int(n);
             pen.Bytes(piece);
         }

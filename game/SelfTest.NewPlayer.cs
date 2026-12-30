@@ -22,6 +22,11 @@ public partial class SelfTest
         Minimap small = main.Hud.Part<Minimap>();
         Vector2 Small(Vector3 place) => small.MapBox.Position + new Vector2(place.X, place.Z) * 1000 / new Vector2(Map.CentreX(Map.Width - 1), Map.CentreY(Map.Height * Map.Width - 1)) * small.MapBox.Size;
 
+        // ---- The first picture ----
+
+        Vector2 seen = battle.Camera.UnprojectPosition(base_), size = GetViewport().GetVisibleRect().Size;
+        Check("the own main building stands on open ground at first, under no panel", new Rect2(100, 130, size.X - SteelConsole.Wide - 200, size.Y - 340).HasPoint(seen), $"{seen} of {size}");
+
         // ---- Where the enemy may be ----
 
         int unseen = Enumerable.Range(0, map.Plan.Starts.Length).Count(s => !battle.Now.Knows(map.Home(s, Mover.Land)));
@@ -34,7 +39,7 @@ public partial class SelfTest
         battle.LookAt(new Vector2(far.X, far.Z));
         await Frames(10);
         Check("nothing calls while nobody shoots", call.Hit == null);
-        void Hit() => battle.Alerts.Add(AlertKind.BaseAttacked, base_, type: battle.Base!.Command);
+        void Hit() => battle.Alerts.Own(battle.Alerts.Add(AlertKind.BaseAttacked, base_, type: battle.Base!.Command), battle.Base!.Command, base_);
         Hit();
         await Frames(6);
         Check("the base is attacked elsewhere: what is hit stands in the clock", call.Hit is { } box && new Rect2(Vector2.Zero, main.Hud.Size).Encloses(box), $"{call.Hit}");
@@ -51,7 +56,12 @@ public partial class SelfTest
         Check("and so does the key of the last event", battle.OnScreen(base_));
         battle.LookAt(new Vector2(far.X, far.Z));
         await Frames(10);
-        battle.Alerts.Add(AlertKind.BuildingLost, base_, type: world.Types.Find("fusion-plant"));
+        int lost = world.Types.Find("fusion-plant");
+        await Until(() => battle.Alerts.BaseHit == null, 200);
+        battle.Alerts.Add(AlertKind.BaseAttacked, far, type: lost);
+        await Frames(10);
+        Check("the building of an ally does not call as if it were the own", call.Hit == null && battle.Alerts.BaseHit == null);
+        battle.Alerts.Own(battle.Alerts.Add(AlertKind.BuildingLost, base_, type: lost), lost, base_);
         await Frames(10);
         Check("what is lost stands there too", call.Hit != null);
         Shoot("newplayer-lost");
@@ -87,10 +97,71 @@ public partial class SelfTest
         long gap = battle.PlaceCell < 0 ? -1 : map.Between(battle.PlaceCell, home);
         Check("on the main building it slips beside it and says yes", battle.PlaceState == Site.Fine && gap > 0, $"{battle.PlaceState} {gap}");
         Shoot("newplayer-slip");
+        // A yard needs wide deep water: from the land before it, it slips further.
+        int yard = world.Types.Find("naval-yard");
+        await Tap(Key.Escape);
+        battle.Rest().Wait();
+        int sea = Enumerable.Range(0, Map.Cells).Where(c => battle.Now.Knows(c) && battle.Match.CheckPlace(0, yard, c, false) == Site.Fine).DefaultIfEmpty(-1).MinBy(c => c < 0 ? 0 : map.Between(c, home));
+        if (sea >= 0)
+        {
+            battle.Match.Players[0].Queue.Add(new Job(yard, world.IdOf(maker), battle.Match.PriceOf(0, yard), 0, JobState.Ready));
+            await Until(() => battle.Base!.Jobs.Any(j => j.Type == yard && j.State == JobState.Ready), 150);
+            Vector3 water = battle.GroundOf(sea), before40 = water + (base_ - water).Normalized() * 40;
+            battle.LookAt(new Vector2(before40.X, before40.Z));
+            battle.StartPlacing(yard);
+            await Frames(10);
+            Input.WarpMouse(Window(battle.Camera.UnprojectPosition(before40)));
+            await Until(() => battle.PlaceState == Site.Fine, 20);
+            Check("a yard slips from the land to the water 40 m away", battle.PlaceState == Site.Fine, $"{battle.PlaceState} {battle.PlaceSought}, {Math.Sqrt(map.Between(sea, battle.PlaceCell)) / 1000:0} m");
+            Shoot("newplayer-yard");
+            await Tap(Key.Escape);
+            battle.Rest().Wait();
+            battle.Match.Players[0].Queue.RemoveAll(j => j.Type == yard);
+            await Until(() => battle.Base!.Jobs.Count == 1, 100);
+        }
+        else Check("there is water for a yard near this base", false);
+        battle.StartPlacing(type);
+        int tower = world.Types.Find("war-hangar");
+        battle.Rest().Wait();
+        battle.Match.Players[0].Queue.Add(new Job(tower, world.IdOf(maker), battle.Match.PriceOf(0, tower), 0, JobState.Waiting));
+        await Until(() => battle.Base!.Jobs.Count == 2, 100);
+        await Frames(10);
+        Check("what waits shows the building that has no place yet", main.Hud.Part<BuildMenu>().WaitsFor.GetValueOrDefault(tower, -1) == type && main.Hud.Part<BuildMenu>().WaitsFor.Count == 1, $"{main.Hud.Part<BuildMenu>().WaitsFor.Count}");
+        Shoot("newplayer-waits");
         battle.LookAt(new Vector2(far.X, far.Z));
         await Frames(30);
         Check("far from the base it stays under the mouse and says why", battle.PlaceState is Site.TooFar or Site.Unseen && battle.PlaceCell >= 0, $"{battle.PlaceState}");
         await Tap(Key.Escape);
+
+        // ---- A press a moment before it is ready ----
+
+        await Tap(Key.Escape);
+        battle.Rest().Wait();
+        battle.Match.Players[0].Queue.Clear();
+        await Until(() => battle.Base!.Jobs.Count == 0, 100);
+        battle.LookAt(new Vector2(base_.X, base_.Z));
+        battle.Build(type);
+        await Until(() => battle.Base!.Jobs.Any(j => j.Type == type), 100);
+        while (battle.Base!.Jobs.FirstOrDefault(j => j.Type == type, new JobView(-1, -1, default, 0, 0)) is { Type: >= 0, State: not JobState.Ready, TicksLeft: > 35 }) { battle.SkipTo(battle.Now.Tick + 5); await Frames(1); }
+        await Click(main.Hud.Part<BuildMenu>().Pictures[type].GetCenter(), MouseButton.Left);
+        int ordered = battle.Base!.Jobs.Count(j => j.Type == type) + battle.Waiting(type);
+        await Until(() => battle.Placing == type, 200);
+        Check("a press just before it is ready takes it up and orders no second one", ordered == 1 && battle.Placing == type && battle.Base!.Jobs.Count(j => j.Type == type) == 1, $"{ordered} {battle.Placing} {battle.Base!.Jobs.Count}");
+        await Tap(Key.Escape);
+
+        // ---- The main building of the enemy falls before the eyes of the player ----
+
+        var told = new List<string>();
+        battle.Announced += (text, _) => told.Add(text);
+        int theirs = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == 1 && world.TypeOf(i).Role == Role.Command), near = map.Home(world.StartOf(1), Mover.Land);
+        battle.Paused = true;
+        await Frames(4);
+        battle.Rest().Wait();
+        for (int n = 0; n < 3; n++) world.Add(world.Types.Find("halberd"), 0, Enumerable.Range(0, Map.Cells).Where(c => map.CanPark(Mover.Land, c) && map.Between(c, near) > 900_000_000L + n * 300_000_000L).MinBy(c => map.Between(c, near)));
+        world.Health[theirs] = 100;
+        battle.Paused = false;
+        await Until(() => told.Count > 0, 400);
+        Check("that is written", told.Count > 0, string.Join(" / ", told));
 
         // ---- Who has to be brought there ----
 

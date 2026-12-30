@@ -128,6 +128,36 @@ public partial class SelfTest
             }
         Check("all cards of all pages have one size, and the star of the powers never moves", sizes.Count == 1 && sizes.First().X > 100 && stars.Count == 1, $"{string.Join(" ", sizes)}; {string.Join(" ", stars)}");
         menu.Stuffed = null;
+        // The names of a page are written in one size, whatever the longest of them is.
+        var letters = new List<string>();
+        Language.Watches = true;
+        foreach (Tab tab in Enum.GetValues<Tab>().Where(t => t != Tab.None))
+        {
+            battle.OpenPage(tab);
+            await Frames(6);
+            Look.Written.Clear();
+            await Frames(6);
+            string[] names = [.. menu.Pictures.Keys.Select(t => T(world.Types[t].Name))];
+            var lines = Look.Written.Where(w => w.On == menu && w.Text.Length > 2 && names.Any(n => n.StartsWith(w.Text) || n.EndsWith(w.Text))).ToArray();
+            float[] heights = [.. lines.Select(w => MathF.Round(w.Box.Size.Y, 1)).Distinct()];
+            if (names.Length > 0 && (!names.All(n => lines.Any(l => n.StartsWith(l.Text))) || heights.Length != 1 || heights[0] < Kit.Small * 0.7f - 0.1f)) letters.Add($"{tab}: {lines.Length} lines, {string.Join(" ", heights)}");
+        }
+        Language.Watches = false;
+        Check("all names on one page of cards have one size, and none is small", letters.Count == 0, string.Join("; ", letters));
+        // What opens a locked card stands large in its card at the mouse.
+        battle.OpenPage(Tab.Structures);
+        await Frames(6);
+        BaseView own = battle.Base!;
+        int[] locked = [.. menu.Pictures.Keys.Where(i => own.Wanted(i) >= 0)];
+        Check("the card at the mouse shows the building that opens a locked one", locked.Length > 0 && locked.All(i => menu.TipAt(menu.Pictures[i].GetCenter())?.Tip.Card is { Opens: { } wanted } card && wanted.Index == own.Wanted(i) && card.State == own.Why(i)), string.Join(" ", locked.Select(i => world.Types[i].Id)));
+        // A full queue takes no more for a while. That is no lock: nothing has to be built for it.
+        int plant = own.Offers(Tab.Structures).First(i => own.Lack[i] == Lack.None && !world.Types[i].OnVent), maker = own.Maker[plant];
+        var queue = battle.Match.Players[Battle.Player].Queue;
+        await Quietly(() => { for (int n = 0; n < Match.LongestQueue; n++) queue.Add(new Job(plant, world.IdOf(maker))); });
+        own = battle.Base!;
+        int[] waits = [.. menu.Pictures.Keys.Where(i => own.Lack[i] == Lack.QueueFull && i != plant)];
+        Check("a full queue locks no card, and a missing building does", waits.Length > 0 && !waits.Any(menu.Locks.Contains) && menu.Pictures.Keys.Where(i => own.Wanted(i) >= 0).All(menu.Locks.Contains), $"full {waits.Length}, locks {menu.Locks.Count}");
+        await Quietly(() => queue.RemoveAll(j => j.Type == plant));
     }
 
     /// <summary>The panels in which something moves while the match stands still. The map counts not: it shows the match.</summary>
@@ -186,6 +216,33 @@ public partial class SelfTest
         Check("three quarters of the screen are open ground", covered is > 0.15f and <= 0.25f && menu.Pictures.Count == 12 && main.Hud.Part<BoonBar>().Star.Size.X > 0 && main.Hud.Part<GroupBar>().Tabs.Count == 1, $"{covered:P1}, {menu.Pictures.Count} cards, {main.Hud.Part<SelectionPanel>().Card}");
         Shoot("ground");
         menu.Stuffed = null;
+        // The small map: one mark for all of a side that stand near each other, and nobody is left out.
+        var marks = main.Hud.Part<Minimap>().Marks.ToArray();
+        int alive = Enumerable.Range(0, battle.Now.Count).Count(i => battle.Now.Alive[i] && battle.Now.Kind[i] != Mover.Fixed);
+        Check("units of one side near each other are one mark on the small map, and all are counted", marks.Sum(m => m.Count) == alive && marks.Max(m => m.Count) >= army.Length && marks.All(a => marks.Count(b => b.Side == a.Side && b.At.DistanceTo(a.At) < 6) == 1), $"{alive} units: {string.Join(" ", marks)}");
+        // The way back to an army out of sight: a press on its large picture, and one on its group twice.
+        battle.SelectOnly(i => army.Contains(battle.Now.Type[i]));
+        await Tap(Key.Key1, ctrl: true);
+        int[] chosen = [.. battle.Selected];
+        Vector3 away = battle.GroundOf(world.Map.Home(1, Mover.Land));
+        bool There() => chosen.Any(i => new Vector2(battle.Focus.X - battle.PlaceOf(i).X, battle.Focus.Z - battle.PlaceOf(i).Z).Length() < 12);
+        battle.LookAt(new Vector2(away.X, away.Z));
+        await Frames(4);
+        bool far = !There();
+        await Click(main.Hud.Part<SelectionPanel>().PictureBox.GetCenter(), MouseButton.Left);
+        await Frames(4);
+        bool pressed = There() && battle.Selected.SetEquals(chosen);
+        int led = battle.Subgroup;
+        await Click(main.Hud.Part<SelectionPanel>().PictureBox.GetCenter(), MouseButton.Right);
+        await Frames(4);
+        bool next = battle.Subgroup != led && battle.Selected.SetEquals(chosen);
+        battle.LookAt(new Vector2(away.X, away.Z));
+        await Frames(4);
+        await Tap(Key.Key1);
+        await Tap(Key.Key1);
+        await Frames(4);
+        Check("a press on the picture of the chosen army leads back to it, and so does its group number twice", far && pressed && There(), $"{far} {pressed} {There()} {battle.Focus}");
+        Check("the other button on the picture lets the next type lead", next, $"{led} {battle.Subgroup}");
         battle.Selected.Clear();
     }
 }

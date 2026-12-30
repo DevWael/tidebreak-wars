@@ -13,6 +13,7 @@ public sealed partial class PadHand
     private List<PadMenus.Place> _places = [];
     private (string Screen, int Depth) _place;
     private Vector2 _pressed;     // where the last press was, to come back to it
+    private bool _settles;        // a new screen, on which nobody has moved yet
     private Vector2? _old;        // the place to come back to, until the screen stands still
     private readonly Stack<((string, int) Place, Vector2 At)> _ways = [];
 
@@ -56,7 +57,7 @@ public sealed partial class PadHand
     {
         Vector2I way = (JoyButton)button switch { JoyButton.DpadUp => Vector2I.Up, JoyButton.DpadDown => Vector2I.Down, JoyButton.DpadLeft => Vector2I.Left, _ => Vector2I.Right };
         bool was = _byCross;
-        _byCross = true;
+        (_byCross, _settles) = (true, false);
         if (PadMenus.Under(_places, At) is not { } here) { Go(was || _place == default ? PadMenus.First(_places) : PadMenus.Near(_places, At)); return; }
         if (here.On is Slider slider && way.X != 0)
         {
@@ -117,8 +118,11 @@ public sealed partial class PadHand
             _place = now;
             _look = 5;
             _goal = null;
+            _settles = true;
             if (_byCross) Go(PadMenus.First(_places));
         }
+        // The lines of a list get their places one picture after it. Then the ring goes to the chosen one, unless the player was quicker.
+        else if (_settles && _look > 0) { if (_byCross && _places.FirstOrDefault(p => p.On.HasMeta(PadMenus.Now)) is { On: not null } chosen && chosen.On != _goal) { _settles = false; Go(chosen); } }
         else if (_old is { } before)
         {
             // Only when everything on the old screen stands in its place again.

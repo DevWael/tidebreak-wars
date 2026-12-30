@@ -32,11 +32,15 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         bool poor = !own.Unlimited && own.Jobs.Any(j => j.State == JobState.NoMoney), low = own.LowPower;
         Color alarm = Hud.Alarms.Red;
 
+        // Who holds the vents that earn it: yours, those of the others, and what is free. Only the card at the mouse says it.
+        int ours = now.Owner.Count(o => o == Sides.Own), free = now.Owner.Count(o => o < 0), theirs = now.Owner.Length - ours - free;
+        string held = now.Owner.Length == 0 ? "" : " " + T("Vents") + ": " + (Sides.Many ? T($"{ours} yours, {theirs} of the others, {free} free") : T($"{ours} yours, {theirs} the enemy's, {free} free")) + "."; // no text
+
         // What calls has its colour when it is the first in rank. Until then the words and the bar say it, and stand still.
         bool lit = poor && Hud.Alarms.Lights(AlarmKind.Money);
-        if (own.Unlimited) Part(0, power, "vent", T("Unlimited"), Kit.Text, Ink, T("Money"), Quiet, new Tip(T("Money"), T("Unlimited for everybody.")));
+        if (own.Unlimited) Part(0, power, "vent", T("Unlimited"), Kit.Text, Ink, T("Money"), Quiet, new Tip(T("Money"), T("Unlimited for everybody.") + held));
         else Part(0, power, "vent", $"{Mathf.RoundToInt(_shown):N0}", Kit.Title, lit ? alarm : Ink, poor ? T("Work stopped") : $"+{own.Income:N0}", lit ? Bad : poor ? Ink : Quiet,
-            new Tip(T("Money"), poor ? T("Not enough money. Work waits.") : Battle.Match.HasFields ? T("You earn it with vents, gold, oil and wrecks.") : T("You earn it with extractors on vents, and with wrecks.")));
+            new Tip(T("Money"), (poor ? T("Not enough money. Work waits.") : Battle.Match.HasFields ? T("You earn it with vents, gold, oil and wrecks.") : T("You earn it with extractors on vents, and with wrecks.")) + held));
 
         // One number: what is left, or in red what is missing: that is a state, and only as an alarm it moves. The bar below it says how much of what the plants make is used, and a line how far the power goes when it is not enough.
         lit = low && Hud.Alarms.Lights(AlarmKind.Power);

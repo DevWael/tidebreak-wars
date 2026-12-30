@@ -24,7 +24,7 @@ public sealed partial class SetupScreen
         Seat[] seats = MatchChoice.Seats;
         Seat[] open = [.. seats.Where(s => s.Level != null)];
 
-        // A new player has keys, everybody else two fields above the coast.
+        // A new player has keys, everybody else fields above the coast.
         BotLevel?[] plays = [.. open.Select(s => s.Level).Distinct()];
         BotLevel? level = plays.Length == 1 ? plays[0] : null;
         (string Name, int[] Teams)[] forms = [.. Forms()];
@@ -32,10 +32,8 @@ public sealed partial class SetupScreen
         int form = first.Length != open.Length ? -1 : Array.FindIndex(forms, f => first.Select(s => s.Team).SequenceEqual(f.Teams));
         if (!_short)
         {
-            Button teams = SetField("TeamForm", "", form < 0 ? MatchChoice.Line : forms[form].Name, under => OpenList(under, T("Who plays"), 1, // no text
-                [.. forms.Select((f, n) => (IdOf(f.Teams), f.Name, "", true, n == form, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); TakeForm(f.Teams); })))]));
-            teams.SetMeta(Lists, forms.Select(f => f.Name).ToArray());
-            LevelField(level, TakeLevel);
+            FormField(form < 0 ? MatchChoice.Line : forms[form].Name, form);
+            if (open.Length > 1) LevelField(level, TakeLevel); // that of a single one stands in his band
         }
 
         // ---- A band for each who plays, the player first, below the names of the sides ----
@@ -68,8 +66,19 @@ public sealed partial class SetupScreen
         }
     }
 
+    /// <summary>Who plays: the usual matches, and survival, where all others are waves.</summary>
+    /// <param name="now">Which of the usual ones it is, or -1.</param>
+    private void FormField(string called, int now)
+    {
+        (string Name, int[] Teams)[] forms = [.. Forms()];
+        (string Id, string Name, bool Now, Action Take)[] all = [.. forms.Select((f, n) => (IdOf(f.Teams), f.Name, n == now, (Action)(() => TakeForm(f.Teams)))), ("TeamSurvival", T("Survival"), MatchChoice.Survival, () => Change(() => { MatchChoice.SetSurvival(true); return ""; }))]; // no text
+        SetField("TeamForm", "", called, under => OpenList(under, T("Who plays"), 1, // no text
+            [.. all.Select(f => (f.Id, f.Name, "", true, f.Now, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); f.Take(); })))]))
+            .SetMeta(Lists, all.Select(f => f.Name).ToArray());
+    }
+
     private void TakeLevel(BotLevel level) => Change(() => { MatchChoice.SetLevel(level); return ""; });
-    private void TakeForm(int[] teams) => Change(() => { MatchChoice.Arrange(teams); return ""; });
+    private void TakeForm(int[] teams) => Change(() => { MatchChoice.SetSurvival(false); MatchChoice.Arrange(teams); return ""; });
     private static string IdOf(int[] teams) => $"Usual{string.Concat(teams)}"; // no text
 
     /// <summary>The usual matches on this map: a name, and the team of each computer.</summary>

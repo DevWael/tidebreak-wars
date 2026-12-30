@@ -214,7 +214,8 @@ public partial class Battle
                 if (building && Now.Player[happened.Other] == Player && Match.World.Types[Now.Type[happened.Other]].Role == Role.Command) _commandHit = true;
                 bool known = Alerts.Has(news, hurt);
                 if (!known && OnScreen(happened.Other)) break;
-                Alerts.Add(news, hurt, happened.Other, Now.Type[happened.Other]);
+                Alert alarm = Alerts.Add(news, hurt, happened.Other, Now.Type[happened.Other]);
+                if (building && Now.Player[happened.Other] == Player) Alerts.Own(alarm, Now.Type[happened.Other], hurt);
                 if (known) break;
                 // One word or one beep, and never a beep into a word. The ring on the small map comes every time.
                 bool told = _sounds.Voices.Announce(building ? "base_attacked" : "attacked");
@@ -260,14 +261,20 @@ public partial class Battle
                 if (Now.Kind[happened.Unit] == Mover.Fixed) _sounds.PlayAt("explode", spot); // units go without a sound of their own: they are too many, and the narrator tells of them
                 _sounds.Excite(0.12f);
                 if (FortOf(happened.Unit) >= 0) break; // it comes back
+                // The greatest blow there is. No narrator has a line for it, so it is written.
+                if (IsEnemy(happened.Unit) && Mission == null && !Watching && Match.World.Types[Now.Type[happened.Unit]].Role == Role.Command) { Announce(T($"{Sides.Enemy(Now.Team[happened.Unit])} loses its main building"), Look.Good); _sounds.Play("taken"); }
                 if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && !(Now.Events.Any(e => e.Kind == EventKind.CommandLost && e.Unit == Player) && Now.Player[happened.Unit] == Player && Now.Kind[happened.Unit] == Mover.Fixed)) _sounds.Voices.Announce(LossOf(happened.Unit, spot, water));
                 // Units that fall before the eyes of the player are no news. A building always is.
-                if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && (Now.Kind[happened.Unit] == Mover.Fixed || !OnScreen(spot))) Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
+                if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && (Now.Kind[happened.Unit] == Mover.Fixed || !OnScreen(spot)))
+                {
+                    Alert lost = Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
+                    if (lost.Kind == AlertKind.BuildingLost && Now.Player[happened.Unit] == Player) Alerts.Own(lost, Now.Type[happened.Unit], spot);
+                }
                 break;
             case EventKind.Capturing:
                 _sounds.PlayAt("capture", Now.Place[happened.Unit]);
                 if (Now.Player[happened.Unit] != Player) break;
-                Alerts.Add(AlertKind.Capturing, Now.Place[happened.Unit], happened.Unit, Now.Type[happened.Unit]);
+                Alerts.Own(Alerts.Add(AlertKind.Capturing, Now.Place[happened.Unit], happened.Unit, Now.Type[happened.Unit]), Now.Type[happened.Unit], Now.Place[happened.Unit]);
                 Hear("capturing", "alert");
                 break;
             case EventKind.Promoted:

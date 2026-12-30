@@ -19,6 +19,22 @@ public partial class SelfTest
         async Task<bool> There(int computer, string choice) { await Hit($"Country{computer}"); bool there = Find<Button>(main).Any(b => b.Name == choice && b.IsVisibleInTree()); await Tap(Key.Escape); await Frames(3); return there; }
         string Teams(MatchSetup of) => string.Join(" ", of.Players.Select(p => $"{p.Side}{(p.Computer == null ? "P" : $"{p.Computer}"[..1])}"));
         await CheckMaps();
+        // The words of a player stand in the same columns with one enemy and with seven, on a high band and on a low one.
+        string map = MatchChoice.Map;
+        var columns = new HashSet<SidesScreen.Form>();
+        foreach (string teams in (string[])["Usual1", "Usual011", "Usual0001111", "Usual1111111"])
+        {
+            MatchChoice.SetMap(MatchChoice.Open.First(m => m.Starts.Length == 8).Title);
+            MatchChoice.Arrange([.. teams[5..].Select(t => t - '0')]);
+            main.ShowStart();
+            await Frames(4);
+            foreach (SidesScreen.Band band in Find<SidesScreen.Band>(main).Where(b => b.IsVisibleInTree())) columns.Add(band.Columns with { Foes = false });
+        }
+        Check("flag, disc, name and level stand in the same columns at every size of the teams", columns.Count == 1, string.Join(", ", columns));
+        MatchChoice.Arrange([1]);
+        MatchChoice.SetMap(map);
+        main.ShowStart();
+        await Frames(4);
         MatchSetup duel = MatchChoice.Setup(7);
         Check("nobody has to know of it: the first choice is one computer", !MatchChoice.Many && duel.Players.Length == 2 && MatchChoice.Line == "1 against 1");
 
@@ -57,6 +73,7 @@ public partial class SelfTest
         Check("back to one computer it is the same match as before", !MatchChoice.Many && MatchChoice.Setup(7) is var again && again with { Players = duel.Players } == duel && again.Players.SequenceEqual(duel.Players));
 
         // Every coast is seen as a whole, at every size of the letters.
+        var frames = new HashSet<(int, Rect2)>();
         foreach (string coast in (string[])[.. MatchChoice.Maps.Select(m => m.Title), "New Coast 1.24"])
             foreach (int size in (int[])[4, 2])
             {
@@ -66,8 +83,10 @@ public partial class SelfTest
                 await Done(() => CoastWork.IsReady(MatchChoice.Map));
                 await Frames(4);
                 Check($"{coast} is seen as a whole, size {size}", Find<SetupScreen>(main).Single().WholeCoast);
+                frames.Add((size, Find<SetupScreen>(main).Single().CoastFrame));
                 Shoot($"shore-{coast.Replace(' ', '-')}-{size}");
             }
+        Check("every coast has the same frame", frames.Count == 2, string.Join(", ", frames));
 
         // The map for eight.
         MatchChoice.SetMap(MatchChoice.Open.First(m => m.Starts.Length == 8).Title);
@@ -93,6 +112,17 @@ public partial class SelfTest
         await Click(Find<Button>(main).Single(b => b.Name == "Country3" && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(6);
         Check("and a press on another band goes over to that one", Find<SidesScreen.Band>(main).Where(b => b.Open).Select(b => $"{b.Name}").SequenceEqual(["Country3"]));
+        // What lies beside it is one press away: the rules, a field, and the field with its list open.
+        await Hit("Rules");
+        Check("with a panel open one press opens the rules", Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Name == "RuleKindField"));
+        await Press("Done");
+        await Frames(3);
+        await Hit("Country3");
+        await Hit("LevelOfAll");
+        Check("or a list", Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Name == "AllHard"));
+        await Hit("LevelOfAll");
+        Check("a press on its own field only closes it", !Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Name == "AllHard"));
+        await Hit("Country3");
         await Tap(Key.Escape);
         await Frames(3);
         Check("Esc closes the panel", Find<Button>(main).Any(b => b.Name == "TeamForm" && b.IsVisibleInTree()) && MatchChoice.Seats[3].Level == BotLevel.Admiral);
@@ -152,7 +182,7 @@ public partial class SelfTest
         MatchChoice.SetMap(Map.PracticeEight);
         Check("and the large one has all of them again", Teams(MatchChoice.Setup(7)) == Teams(own));
         BotLevel?[] before = [.. own.Players.Select(p => p.Computer)];
-        MatchChoice.Raise();
+        MatchChoice.Raise(1);
         Check("after a win each enemy is one level better, and friends stay as they are", MatchChoice.Setup(7).Players.Select((p, n) => p.Side == 0 || before[n] == BotLevel.Admiral ? p.Computer == before[n] : p.Computer == before[n] + 1).All(right => right));
         await Press("Hard");
         Check("a level in the set-up is for all computers", MatchChoice.Setup(7).Players.All(p => p.Computer is null or BotLevel.Hard));
@@ -165,8 +195,11 @@ public partial class SelfTest
         // And now the match.
         await Press("Four teams of 2");
         await Frames(2);
+        // With the list of the countries open one press is enough.
+        await Hit("OwnCountry");
         await Press("START");
         await Frames(2);
+        Check("one press on START begins the match, also with a list open", !Find<SetupScreen>(main).Any(s => s.IsVisibleInTree() && !s.IsQueuedForDeletion()));
         Shoot("players-loading");
         await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
