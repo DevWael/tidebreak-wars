@@ -125,8 +125,13 @@ public partial class SelfTest
         Check("nobody jumps to a place that was never seen, and the power stays in the hand", battle.BoonAim == BoonKind.Drop && match.UsedBoons.All(u => u.Kind != BoonKind.Drop), $"{battle.BoonAim}");
         await Pick(BoonKind.Photo);
         Check("another picture changes the power in the hand", battle.BoonAim == BoonKind.Photo);
-        await Click(At(far), MouseButton.Left);
+        battle.LookFrom(Flat(battle.GroundOf(home)), 110, 0);
+        await Frames(4);
+        Vector3 seen = battle.Camera.Position;
+        Minimap small = main.Hud!.Part<Minimap>();
+        await Click(small.MapBox.Position + new Vector2(map.CentreX(far), map.CentreY(far)) / 1000 / new Vector2(map.Wide, map.High) / 2 * small.MapBox.Size, MouseButton.Left);
         await Skip(40);
+        Check("a press on the small map uses it there, and the view stays", battle.BoonAim == null && battle.Camera.Position.DistanceTo(seen) < 3, $"{battle.BoonAim}, {battle.Camera.Position.DistanceTo(seen):0.0} m");
         Check("a photo shows a place that was never seen", world.Views[match.Setup.Players[0].Side].Knows(far));
 
         // The sea.
