@@ -4054,7 +4054,6 @@
    "one": "{0} muharebe",
    "other": "{0} muharebe"
   },
-  "Beaten by {0}": "Kazanan: {0}",
   "Round {0}": "Tur {0}",
   "New war": "Yeni savaş",
   "The coast is ours": "Kıyı bizim"
@@ -4075,7 +4074,6 @@
   "{0} starts the battle": "Savaşı başlatacak: {0}",
   "Other enemies": "Başka düşmanlar",
   "Battles": "Savaş",
-  "Beaten by us": "Kazanan: biz",
   "Us": "Biz",
   "Your colour": "Renginiz",
   "If we win": "Kazanırsak",

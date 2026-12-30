@@ -4216,7 +4216,6 @@
    "many": "{0} битв",
    "other": "{0} битви"
   },
-  "Beaten by {0}": "Перемога: {0}",
   "Round {0}": "Раунд {0}",
   "New war": "Нова війна",
   "The coast is ours": "Берег наш"
@@ -4237,7 +4236,6 @@
   "{0} starts the battle": "Бій починає {0}",
   "Other enemies": "Інші вороги",
   "Battles": "Битви",
-  "Beaten by us": "Перемогли ми",
   "Us": "Ми",
   "Your colour": "Ваш колір",
   "If we win": "Якщо переможемо",

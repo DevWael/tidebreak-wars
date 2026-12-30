@@ -49,15 +49,32 @@ Written before a page about the war was read, worst first.
 
 - **When.** The player has 12 of 18 regions. A star stands at that place in his bar from the first round on. In 45 measured wars nobody who had nine ever lost.
 - **Who.** Everybody who is left, on one side, each with a base. Who is alone has two. Whoever leads them (the most regions) plays one level above the war, the others one below.
-- **At your side: the commander whom you beat last,** as good as whoever leads the others. When nobody has fallen yet, a second army of your own. With friends there is no need for one: as many bases stand against you as you are, or more.
+- **At your side: the commander whom you beat last,** as good as whoever leads the others. When nobody has fallen yet, the commander of a free country of your union. With friends there is no need for one: as many bases stand against you as you are, or more.
 - **Where.** The large map of that part of the coast. All start in a row around it: comrade, you, whoever leads them, the others. Places far apart made it a walk of 42 minutes.
 - **How it ends.** Whoever leads them has a gold star: on the card, while it loads, on the small map. When that base falls the others give up (`MatchSetup.Leader`). "Destroy the base of Qiao Ruolan" says the pause.
 - **What.** Everything the game has: all gifts, giants, the wild land, big weapons (not on Easy), and twice the usual money at the start. The day goes on while it lasts.
-- **The moment.** The map goes dark, a horn, drums, all their faces, arrows from everywhere to your coast. One card, one golden key. THE LAST BATTLE is the large word while it loads. The page after it says THE COAST IS YOURS. On the map one falls after the other with a farewell, then the whole war is told again, and the fireworks.
+- **The moment.** The map goes dark, a horn, drums, all their faces, arrows from everywhere to your coast. One card, one golden key. THE LAST BATTLE is the large word while it loads. The page after it says THE COAST IS YOURS. On the map one falls after the other with a farewell, morning comes, the whole war is told again, and there are fireworks over every town. The last page has the flag with its star, the faces of all who were beaten, and who stood at your side.
 - **Lost.** They take one region back, the card named it before, and it can be fought again at once. With fewer than nine regions they go apart, and the war goes on as before.
 - **An old war** opens. One that was left in the middle of a battle plays that one first, and then has the same end. Tried with the war above as it was in rounds 4 to 17, written by version 0.25.
 
+![In the leader's base](../design/shots/whole-war-battle.jpg)
+
 ![The coast is yours](../design/shots/whole-war-won.jpg)
+
+## Played by hand by somebody who did not know it
+
+A fresh player (a second pair of eyes, not a person) fought the last battle of a Medium war with the mouse, and then began a new war. Won on the first try in **27:26**, 141 units lost against 146. Exciting from minute 16, neither too easy nor unfair, and it felt like the last one: the name, all the enemies, the giant of the ally. Best: the war told again, the farewells, CONTINUE. The verdict on what came afterwards: a good idea, and not yet the greatest moment.
+
+| What was missing | Now |
+| --- | --- |
+| The last picture of the battle showed the base of the ally | His own army, or his own base |
+| The map stayed dark after the victory | Morning comes |
+| A thin last page, with the same sentence three times | Flag, star, faces, and who stood at his side |
+| Ally and player were both Egypt | The ally is always another country |
+| Nothing said how a war is won | "Your goal: the whole coast" on the page of a new war, and the star in the bar |
+| The gold star of the leader stood in the wrong place when his main building moved | It follows the building |
+
+A second war: "probably tomorrow".
 
 ## Measured
 
@@ -94,6 +111,8 @@ Other checks: the last battle is no longer than the others in work for the machi
 
 ## Not proven
 
-- A computer is not a person. How often a person wins the last battle, and whether 25 minutes are too long for one, is not known.
+- A computer is not a person. How often a person wins the last battle is not known. By hand it was played once, and took a little more than the 25 minutes that were wished for.
+- The end after these last repairs was looked at, and not judged a second time.
+- Easy was not measured again after the last change.
 - Admiral was only thrown with dice.
 - The last battle with friends was built and tested as rules and as a page, and never played over a network to its end.
