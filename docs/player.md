@@ -177,4 +177,4 @@ What held his eyes for half a minute was something else: **three orders to a ven
 
 The extractor that stayed READY after two clicks was refused rightly: nobody held the vent. The words beside the mouse were "Needs a vent that you hold", and he never learned how to hold one. Over a free vent they are "Send a unit here first" now. When he pressed Esc to put it away it was no longer in his hand, because the key A had put it away before; so the pause page came, and that is right.
 
-Open: on Great Delta, where the bases are farthest apart, a beginner seldom breaks Easy in 45 minutes: his units arrive over several minutes. Easy in the conquest and in QUICK MATCH is gentler too, and nobody has measured it. No person has played against the new Easy yet.
+Open: on Great Delta a beginner seldom breaks Easy in 45 minutes: his units arrive over several minutes. Easy in the conquest and in QUICK MATCH is gentler too, and nobody has measured it. No person has played against the new Easy yet.
