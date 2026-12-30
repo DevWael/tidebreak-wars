@@ -70,7 +70,16 @@ public partial class Battle
 
     private void Say(string text) => Announce(text, new Color("dce7ec"));
 
-    private void Await(OrderKind kind) { Pending = Selected.Count > 0 ? kind : null; _pendingStays = false; Asking = Nobody; }
+    private void Await(OrderKind kind)
+    {
+        Pending = Selected.Count > 0 ? kind : null;
+        (_pendingStays, Asking) = (false, Nobody);
+        if (Pending == null) return;
+        // The next click belongs to this order. A building that hung on the mouse stays ready and is taken up again with its picture.
+        StopPlacing();
+        StopAiming();
+        Tool = Tool.None;
+    }
 
     /// <summary>After Shift and a click the same kind of order can follow at once. It ends when Shift is let go.</summary>
     private void EndPending(bool queue) { if (queue) _pendingStays = true; else Pending = null; }
