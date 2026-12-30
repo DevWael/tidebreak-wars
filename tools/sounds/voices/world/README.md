@@ -10,3 +10,4 @@
 | `guide.md` | How a line is written |
 | `../LANGUAGE/language.md` `accents.txt` `lines/` | What is own: how it is spoken, who sounds how, every line |
 | `../LANGUAGE/changed-words.csv` | file, old, new. `put` writes these into the game together with the recording, and only then |
+`sample.py LANGUAGE ROUND FOLDER` draws the lines that fresh judges get.

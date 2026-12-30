@@ -1,0 +1,13 @@
+# The twelve sharp battles: one line each, before a small and difficult game
+m_bait_briefing0 | jamás | [even, placed one by one] Seis camiones en la arena. [low private smile, jamás drawn out] Los asaltantes jamás leen la tabla de mareas. | -
+m_mortars_briefing0 | cuatro | [over the noise, clipped, cuatro stands out] Defienda el fuerte cuatro minutos. [lower, strictly correct] Los morteros de ellos son muy buenos. [regrets his fairness, short low sigh] Por desgracia. | Defienda el fuerte cuatro minutos. Ellos tienen muy buena puntería. Por desgracia.
+m_reef_briefing0 | mar | [courteous, one even easy line] Cinco fragatas, y nosotros, dos barcos viejos de fondo plano. [slower, mar opened gently] Mire el mar. | -
+m_bridge_briefing0 | hermoso | [adds it up, cool] Trece tanques, un puente. [lighter, begins to drift] Es un puente… [already sorry, hermoso slow and warm] hermoso, Comandante. | -
+m_wood_briefing0 | pacientes | [whisper at full gallop] Seis camiones van a pasar por este bosque. Ustedes son árboles. [slows by force, pacientes long and trembling] Árboles muy pacientes. | -
+m_lift_briefing0 | cargar | [noble regret, a slope downward] Ocho cañones, y mis buitres no tienen bombas. [fatherly, cargar comes last, with a smile] Pero saben cargar. | Ellos son ocho. Mis buitres no traen nada. Pero saben cargar.
+m_airships_briefing0 | nunca | [breath, then two numbers, toneless] Tres zepelines, nueve antiaéreos. [looks up, slow pride leaning on nunca] Mis zepelines nunca tienen prisa. | Tres zepelines, nueve torres. Mis zepelines nunca tienen prisa.
+m_ice_briefing0 | nieva | [two facts, downhill, hollow] Mis tanques están en una roca. Vienen barcos. [long breath out, nieva softer, almost glad] Al menos nieva. | -
+m_soldiers_briefing0 | doce | [cool, as if discussing a guest] Es tan alto como el faro, y arde. [a stop, lighter, doce very dry] Nosotros somos doce. | -
+m_quiet_briefing0 | duermen | [close and exact, step by step] Tome el puerto antes del amanecer. [genuinely anxious, hushed on duermen] Y sin ruido: los vecinos duermen. | -
+m_wall_briefing0 | abajo | [survey result, evenly read] Cuatro cañones miran por encima de la muralla. [closer, lower, abajo set softly] Ahí nadie mira nunca hacia abajo. | Cuatro luces miran por encima de la muralla. Ahí nadie mira nunca hacia abajo.
+m_twenty_briefing0 | Sigue | [unworried, level] Ellos son veinte. El camino es uno. [offers it like a second cup, soft] Cuente otra vez, por favor. [bows out gently, sigue a little longer] Sigue siendo uno. | -
