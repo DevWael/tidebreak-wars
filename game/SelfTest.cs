@@ -341,6 +341,26 @@ public partial class SelfTest(Main main) : Node
             string.Join(", ", seen.Select(x => $"{x.Speed}x: {x.Way:F1} m and {x.Work:F0} of work a second")));
     }
 
+    // A place just before the eye is millions of points away on the screen. With an arrow for each 64 of them the game stood still for minutes.
+    private void CheckArrows()
+    {
+        var picture = new Rect2(0, 0, 1920, 1080);
+        float next = 10;
+        int far = OrderLines.OnPicture(picture, new(900, 500), new Vector2(0.6f, 0.8f), 5e8f, 64, ref next).Count;
+        bool same = next is >= 0 and <= 64;
+        var chance = new Random(3);
+        for (int n = 0; n < 300; n++)
+        {
+            Vector2 from = new(chance.Next(-600, 2600), chance.Next(-600, 1700)), way = Vector2.FromAngle(chance.NextSingle() * Mathf.Tau);
+            float length = chance.Next(5, 1500), plain = chance.Next(0, 640) / 10f, quick = plain;
+            List<float> all = [];
+            for (; plain < length; plain += 64) if (picture.HasPoint(from + way * plain)) all.Add(plain);
+            float[] seen = [.. OrderLines.OnPicture(picture, from, way, length, 64, ref quick).Where(a => picture.HasPoint(from + way * a))];
+            same &= Math.Abs(plain - length - quick) < 0.1f && all.Count == seen.Length && all.Zip(seen).All(p => Math.Abs(p.First - p.Second) < 0.1f);
+        }
+        Check("a way that ends far outside the picture has only the arrows one can see", far is > 5 and < 30 && same, $"{far} arrows, {(same ? "the same" : "others")} as one by one");
+    }
+
     private async Task CheckOrders(Battle battle)
     {
         Vector2 At(Vector3 place) => battle.Camera.UnprojectPosition(place);
@@ -428,7 +448,8 @@ public partial class SelfTest(Main main) : Node
 
         // Same type: once for those on the screen, twice for the whole map, and nothing else that also drives on tracks.
         World field = battle.Match.World;
-        int one = Enumerable.Range(0, battle.Now.Count).First(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Kind[i] == Mover.Tank), type = battle.Now.Type[one];
+        int type = battle.Now.Type[Enumerable.Range(0, battle.Now.Count).First(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Kind[i] == Mover.Tank)];
+        int one = field.Add(type, Battle.Player, field.Map.Home(0, Mover.Land)); // at home: those from above are on their way or in a fight, and would leave the picture
         int stranger = field.Add(field.Types.All.First(t => t.Mover == Mover.Tank && t.Damage > 0 && t.Index != type).Index, Battle.Player, field.CellOf(one) + 6);
         // The far one stands off the screen and away from the enemies: in their base it was lost before the key was pressed.
         int home = field.Map.Home(0, Mover.Land), theirs = field.Map.Home(1, Mover.Land);
@@ -619,6 +640,7 @@ public partial class SelfTest(Main main) : Node
         Check("the way of the queue is worked out and drawn", route is { Legs.Count: 9 } && route.Legs[0].Points.Count > 10 && route.Legs[1].Arrive > route.Legs[0].Arrive && main.Hud!.Part<OrderLines>().StepsShown >= 5,
             $"{route?.Legs.Count} legs, {main.Hud!.Part<OrderLines>().StepsShown} signs");
         Shoot("queue");
+        CheckArrows();
         // Shift and a click on a unit is about the selection, never an order.
         int given = battle.OrdersGiven, own = battle.Selected.FirstOrDefault(i => new Rect2(300, 200, 1200, 600).HasPoint(at(battle.PlaceOf(i))), -1);
         if (own >= 0)
@@ -1129,6 +1151,11 @@ public partial class SelfTest(Main main) : Node
         Rect2 strip = Look.Seen(main.Hud!.Part<SelectionPanel>().Strip ?? default);
         await Point(strip.GetCenter());
         Check("the strip that says what to do is in no way of the place", strip.Size.X > 0 && !main.Hud!.Covers(strip.GetCenter()), $"{strip}");
+        battle.SelectOnly(Enumerable.Range(0, battle.Now.Count).First(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Kind[i] != Mover.Fixed));
+        await Tap(Key.A);
+        Check("A puts the building away, so that the next click is the attack-move", battle.Placing < 0 && battle.Pending == OrderKind.AttackMove && own.Jobs[0].State == JobState.Ready, $"{battle.Placing} {battle.Pending}");
+        await Tap(Key.Escape);
+        await Tap(Key.E);
         await Point(At(plantAt));
         await Until(() => battle.PlaceState == Site.Fine, 30);
         int made = own.PowerMade;
