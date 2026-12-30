@@ -251,7 +251,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         (caps.CustomMinimumSize, caps.Alignment) = (new Vector2(first ? 116 : 134, 0), BoxContainer.AlignmentMode.End);
         // In full when all of them fit, otherwise the short names, and those as small as they must be.
         int size = Menu.Tight ? 16 : 18;
-        string[] says = [.. keys.Select(k => k.Long.Replace("Keypad ", "Pad ").TrimStart(Texts.LeftMark) switch { "," => T("Comma"), "." => T("Full stop"), _ => k.Long.Replace("Keypad ", "Pad ") })];
+        string[] says = [.. keys.Select(k => k.Long.Replace("Keypad ", "Num ").TrimStart(Texts.LeftMark) switch { "," => T("Comma"), "." => T("Full stop"), _ => k.Long.Replace("Keypad ", "Num ") })];
         if (says.Sum(s => Look.Wide(s, size, Look.Strong) + 22) > CapsWide) says = [.. keys.Select(k => k.Short)];
         bool fits = says.Sum(s => Look.Wide(s, size, Look.Strong) + 22) <= CapsWide;
         if (!fits && says.Length > 2) says = [says[0], "..."]; // Settings has all of them

@@ -1480,6 +1480,7 @@
   },
   "HOW TO PLAY": "SPIELHILFE",
   "No matches yet": "Noch keine Partie",
+  "No matches yet#replays": "Noch keine Partie",
   "{0} won, {1} lost": "{0} Siege, {1} Niederlagen",
   "{0} medals": {
    "one": "{0} Orden",
@@ -1648,6 +1649,7 @@
   "-{0}% distance to find them": "Entdeckungsweite: -{0}%",
   "-{0}% when the target has no light": "-{0}%, wenn das Ziel im Dunkeln liegt",
   "Back to normal": "Zurücksetzen",
+  "Back to normal#camera": "Zurücksetzen",
   "Fewer orders": "Weniger Befehle",
   "All orders": "Alle Befehle"
  },

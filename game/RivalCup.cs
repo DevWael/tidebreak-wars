@@ -71,7 +71,7 @@ public sealed partial class RivalCup(BotLevel level, string? fresh = null) : Con
             return;
         }
         Cups.Draw(this, new Vector2(Size.X - 88, middle), full ? Size.Y : Size.Y * 0.8f, full ? Kit.Changed : new Color("5d6b75"));
-        Look.Plain(this, new Vector2(Size.X, middle + 9), $"{beaten}/{all.Count}", Kit.Title, full ? Kit.Changed : Kit.Quiet, HorizontalAlignment.Right, Look.Strong); // no text
+        Look.Plain(this, new Vector2(Size.X, middle + 9), Language.Rtl ? Texts.Of(beaten, all.Count) : $"{beaten}/{all.Count}", Kit.Title, full ? Kit.Changed : Kit.Quiet, HorizontalAlignment.Right, Look.Strong); // no text
     }
 }
 
