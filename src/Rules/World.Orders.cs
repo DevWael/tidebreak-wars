@@ -679,6 +679,11 @@ public sealed partial class World
         }
         if (!found) Halt(i);
         else if (path.Count == 0) Arrive(i);
-        else Shorten(i);
+        else
+        {
+            if (Has(i, Wit.Shelters)) WaitInShelter(team, Type[i], TravelSpeed(i), start, Tick, path);
+            if (Has(i, Wit.LeavesFire)) LeaveFire(i, path);
+            Shorten(i);
+        }
     }
 }

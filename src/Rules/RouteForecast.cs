@@ -147,6 +147,7 @@ public sealed partial class RouteForecast(World world, int player = -1)
         var path = new List<PathFinder.Stop>();
         if (!_finder.Find(team, type.Tread, speed, start, goal, tick, path, wades)) return new RouteLeg(kind, cell, false, [], tick, tick, 0, -1);
 
+        if (player >= 0 && (world.Wits[player] & Wit.Shelters) != 0) world.WaitInShelter(team, type.Index, speed, start, tick, path, asks: true);
         // The search knows only when each part is entered at the earliest. Walk the way once more for the time at every cell.
         var points = new List<RoutePoint>(path.Count);
         long now = (long)tick << 4, straight = now;
