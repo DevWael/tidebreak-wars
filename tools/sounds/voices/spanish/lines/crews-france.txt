@@ -1,5 +1,5 @@
 v_france_select0 | acordó | [one cool drop] Ah. [silken reproach, falls after acordó] Se acordó de mí. | -
-v_france_select1 | Aproveche | [light as foam] Buen humor. [snipped off, Aproveche short and sharp] Aproveche. | -
+v_france_select1 | buenas | [light as foam, snipped off on buenas] Hoy ando de buenas. | -
 v_france_select2 | bonito | [obliging, trailing] Sí... [little correcting lift, bonito falls] pídalo bonito. | -
 v_france_select3 | sorda | [candid, light, almost merry] Me estaba haciendo [sorda tossed away airily behind her] la sorda. | -
 v_france_move0 | vamos | [mild sigh, slides down on vamos] Bueno, ya vamos. | -

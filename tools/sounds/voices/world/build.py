@@ -43,6 +43,7 @@ class Language:
         """The people of the English file with another accent and another returning phrase."""
         cast = english.people(); own = {r[0]: r[1:] for l in (self.folder / "accents.txt").read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#") and (r := [p.strip() for p in l.split(" | ")])}
         if set(cast) != set(own): sys.exit(f"accents.txt has other people: {set(cast) ^ set(own)}")
+        cast["announcer-usa"][2] = cast["announcer-usa"][2].replace("never louder", "seldom louder")
         return {p: [c[0], own[p][0], *c[2:4], own[p][1] if len(own[p]) > 1 else "-"] for p, c in cast.items()}
 
     def rows(self):
@@ -143,10 +144,31 @@ class Language:
     def script(self):
         """The script of the English voices with another name, other sayings for the recogniser, and letters of every kind."""
         text = english.script().replace("Tidebreak-Voices-English.md", f"Tidebreak-Voices-{self.title}.md").replace("tidebreak-voices-english.zip", f"tidebreak-voices-{self.name}.zip")
+        fold = 'text.replace("I", "ı").replace("İ", "i")' if self.id == "tr" else "text"
         for old, new in [("speaks English well", f"speaks {self.title} well"),
             ('plain = lambda t: re.sub(r"[^a-z0-9]", "", re.sub(r"\\b10\\b", "ten", t.lower())); no = 0;', "no = 0;"),
-            ("def run(*command)", f"SAME = {json.dumps(self.same, ensure_ascii=False)}  # two spellings of one sound\n\ndef bare(text): return re.sub(r\"[\\W_]\", \"\", unicodedata.normalize(\"NFKD\", text.casefold().replace(\"ı\", \"i\")))\n\ndef plain(text):\n    text = bare(text)\n    for a, b in SAME.items(): text = text.replace(bare(a), bare(b))\n    return text\n\ndef run(*command)"),
-            ("import csv, hashlib, json, re, statistics, subprocess, sys, zipfile", "import csv, hashlib, json, re, statistics, subprocess, sys, unicodedata, zipfile")]:
+            ("def run(*command)", f"""SAME = {json.dumps(self.same, ensure_ascii=False)}  # two spellings of one sound
+
+def bare(text):
+    \"\"\"Without signs and accents. Letters that make another word (ñ, ã, ı, ş) stay.\"\"\"
+    return re.sub(r"[\\W_]", "", unicodedata.normalize("NFC", re.sub("[\\u0300-\\u0302\\u0307]", "", unicodedata.normalize("NFKD", {fold}.casefold()))))
+
+def plain(text):
+    text = bare(text)
+    for a, b in SAME.items(): text = text.replace(bare(a), bare(b))
+    return text
+
+def table(path, *head):
+    \"\"\"The rows of a table that you wrote. A wrong first row is named.\"\"\"
+    with open(path, encoding="utf-8-sig") as f: got = csv.DictReader(f); names = [n.strip() for n in got.fieldnames or []]; out = list(got)
+    return out if names == list(head) else sys.exit(f"The first row of {{path.name}} has to be: {{','.join(head)}}")
+
+def run(*command)"""),
+            ("import csv, hashlib, json, re, statistics, subprocess, sys, zipfile", "import csv, hashlib, json, re, statistics, subprocess, sys, unicodedata, zipfile"),
+            ("part = r[:, 32:372] - 0.02 * np.log2(np.arange(32, 372) / 32)", "part = r[:, 20:372] - 0.02 * np.log2(np.arange(20, 372) / 20)"), ("np.log2(16000 / (k + 32) / 100)", "np.log2(16000 / (k + 20) / 100)"),
+            ('for r in csv.DictReader(open(extra, encoding="utf-8-sig"))}', 'for r in table(extra, "file", "dialogue")}'), ('in csv.DictReader(open(top / "dialogue.csv", encoding="utf-8-sig"))', 'in table(top / "dialogue.csv", "file", "dialogue")'),
+            ('with open("lines.csv", "w"', 'name = f"lines-{person}.csv" if person else "lines.csv"\n        with open(name, "w"'), ('print(f"lines.csv: {len(wanted)} rows")', 'print(f"{name}: {len(wanted)} rows")'),
+            ('        if not (top / "notes.txt").is_file()', '        told = {r["file"].removesuffix(".ogg") + ".ogg" for r in table(top / "heard.csv", "file", "text")} if (top / "heard.csv").is_file() else set(); silent = [n for n in wanted if made(top, n) and n not in told]\n        if silent and not anyway: sys.exit(f"Not packed: nobody has written down what {len(silent)} files say (heard.csv, part 4, step 6), for example {silent[0]}")\n        if not (top / "notes.txt").is_file()')]:
             if text.count(old) != 1: sys.exit(f"the script of the English voices has changed: {old}")
             text = text.replace(old, new)
         compile(text, "check.py", "exec"); return text

@@ -7,7 +7,7 @@ v_tank_move0 | reina | [soft and gravelly, coaxes up on reina] Vamos, mi reina. 
 v_tank_move1 | pies | [barks, hits pies hardest] ¡Ojo con esos pies! | -
 v_tank_move2 | prisa | [settles comfortably low, stretches prisa] No hay prisa. | -
 v_tank_move3 | voy | [first one high and nagged] Ya voy, [second one mumbled lower] ya voy. | -
-v_tank_move4 | casa | [grunts as if lifting, wide on casa] Con la casa a cuestas. | -
+v_tank_move4 | cuestas | [grunts as if lifting, wide on cuestas] Con la casa a cuestas. | -
 v_tank_attack0 | sí | [one punch upwards, voice breaks through on sí] ¡Ahora sí! [tumbles after it, brighter] ¡A trabajar! | ¡Arriba! ¡Ya es hora!
 v_tank_attack1 | puerta | [swings up, lands hard on puerta] ¡Tóquenles la puerta! | ¡Toquen el timbre!
 v_tank_attack2 | desperté | [starts deep, leaps up at the end of desperté] ¡Ya desperté! | ¡Buenos días a todos!

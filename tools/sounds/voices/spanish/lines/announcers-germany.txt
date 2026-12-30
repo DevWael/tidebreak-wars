@@ -15,7 +15,7 @@ a_germany_ice_ship_risk0 | aprieta | [narrow, hard knock on aprieta] ¡El hielo 
 a_germany_ice_broken0 | delgado | [each word set apart] Se hundió un vehículo. [breath out, almost gentle, weight on delgado] El hielo era muy delgado. | -
 a_germany_vent_taken0 | conectada | [crisp click on conectada, then warm] Fumarola conectada. [watches it rise, hardly smiling] Ya entra dinero. | -
 a_germany_vent_taken1 | rentable | [ticks it off, light] Tenemos la fumarola. [a light tap upwards] Es rentable. [flat, already turning away] Yo avisé. | -
-a_germany_vent_lost0 | tubos | [reports it, clipped] Fumarola ocupada. [stiff, a tone higher, presses tubos] Con todos mis tubos. | -
+a_germany_vent_lost0 | tubos | [reports it, clipped] Nos quitaron la fumarola. [stiff, a tone higher, presses tubos] Con todos mis tubos. | -
 a_germany_vent_lost1 | fuga | [knocks once, dull] Fumarola perdida. [measured, leans on fuga] Hay una fuga en la caja. | -
 a_germany_vent_threat0 | fumarola | [personally insulted, bites fumarola sharply] ¡Quieren nuestra fumarola! [lower, short as a slap] ¡Deténgalos! | -
 a_germany_attacked0 | Unidad | [exact, one knock on Unidad] Unidad bajo ataque. [cooler, quick, level] Averigüe quién es. | Unidad en apuros. Averigüe quién es.

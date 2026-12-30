@@ -4,7 +4,7 @@ m_ten1_briefing1 | recibo | [clears his throat, very upright and even] Está dir
 m_ten1_briefing2 | también | [flat, does not look up, también drags] Yo también tengo recibo. [already past him, a shrug down] Abra las cajas, Comandante. | -
 m_ten1_hello0 | Mi apellido | [hearty, rings across the lake] ¡Buenos días! [slower, all weight on mi apellido] Mi apellido está en el paquete. [pleased, crisp, each word shut firmly] En letra de molde. | -
 m_ten1_three0 | las tres | [counts, no melody at all] Tres cajas. Una es nuestra. [a breath, then heavy on las tres] Abrimos las tres. | -
-m_ten1_bolts0 | mi padre | [turns one over, nearly nothing] Tornillos… [rough, padre nearly without voice] Los pidió mi padre. [back to work, a shade too quick] Ahora puedo terminar dos tanques. | -
+m_ten1_bolts0 | mi padre | [turns one over, nearly nothing] Tornillos… [rough, padre nearly without voice] Los pidió mi padre. [back to work, a shade too quick] Ahora puedo terminar dos tanques. | Tornillos. Los pidió mi padre. Ahora puedo terminar dos máquinas.
 m_ten1_clocks0 | Cuatrocientos | [bursts out, high] ¡Cuidado! [running, words over each other] Son los relojes de cucú de mi padre. [voice cracks upward on the third syllable] ¡Cuatrocientos! | -
 m_ten1_ring0 | todos saben | [eyes shut, slow, words far apart] Suenan todos. [suffers patiently, second todos long and flat] Ahora todos saben dónde estamos. | -
 m_ten1_awake1 | Diez | [pops up, bright and breathless] ¡Buenos días! [prouder still, stumbles, lands on diez] ¡Soy la Estación Diez! [hops up at the end, eager] ¿Todavía es {1962|mil novecientos sesenta y dos}? | -
@@ -22,7 +22,7 @@ m_ten1_property0 | lo mío | [doorbell manners, smooth, lo mío slightly longer]
 m_ten1_fragile0 | frágil | [high, horrified, frágil nearly cracks] ¡Dice frágil! [pleads down the line, short of breath] ¡Disparen con cuidado, todos! | ¡Dice frágil! ¡Con mucho cuidado, todos!
 m_ten1_guards0 | mis guardias | [climbs, bursting with pride on mis guardias] ¡Llamé a mis guardias para que nos ayuden! | -
 m_ten1_names0 | cómo se llaman | [all the air goes out, falling] Ay… [tiny, slower, sinking on cómo se llaman] Todavía no saben cómo se llaman ustedes. | -
-m_ten1_scarf1 | bufanda | [teeth together, clipped, shivering slightly] El agua está fría. [stubborn, bufanda flat and heavy] La bufanda se queda. [one hard push forward] Le mando tanques. | -
+m_ten1_scarf1 | bufanda | [teeth together, clipped, shivering slightly] El agua está fría. [stubborn, bufanda flat and heavy] La bufanda se queda. [one hard push forward] Le mando tanques. | El agua está fría. La bufanda se queda. Le mando ayuda.
 m_ten1_leaves2 | Casi | [presents it, broad and grand] Y el mar se va a casa. [boasts loudly, then small on casi] ¡Justo a tiempo! ¡Casi! [small, rising, and waits] ¿Lo hice bien? | -
 m_ten1_praise0 | una máquina | [unsure, behind his hand, half whispered] A una máquina no se la felicita, Comandante. [a stop, breath out] Es… [says it softer, no longer believes it] una máquina. | -
 m_ten1_page0 | en medio | [reading aloud, a proud beginner] Mi manual termina en la página cincuenta, [same tune, medio lifts, cut off mid-flight] en medio de una | -
@@ -36,12 +36,12 @@ m_ten1two_shut0 | alguien grande | [knocks in time, cheerful beat] ¡La puerta e
 m_ten1two_bell6 | más grande | [forgiving, smooth, sloping gently down] No oyeron el timbre. [gently proud, longer on más grande] Traje uno más grande. | -
 m_ten2_briefing0 | Casi todas | [recites it, bright and careful] El manual tiene cien páginas. Yo tengo cincuenta. [does the sum, voice flies up] ¡Casi todas! | -
 m_ten2_briefing1 | tres | [corrects her kindly, level and quick] Las otras cincuenta están en el Fuerte del Cruce. [proud, tender, slower on tres] La caja tiene tres cerraduras. | -
-m_ten2_briefing2 | tres tanques | [bored nod, low and flat] Tres cerraduras. [same tone, sum closed with tres tanques] Comandante, lleve tres tanques. [afterthought, mumbled lower into the beard] Y soldados. | Tres cerraduras. Comandante, lleve tres tanques. Y gente.
-m_ten2_march3 | tocar la puerta | [low, done with waiting] Ya sobran tanques. [a breath, then tocar almost friendly] Vamos a tocar la puerta. | -
+m_ten2_briefing2 | tres tanques | [bored nod, low and flat] Tres cerraduras. [same tone, sum closed with tres tanques] Comandante, lleve tres tanques. [afterthought, mumbled lower into the beard] Y soldados. | Tres cerraduras. Comandante, lleve tres máquinas. Y gente.
+m_ten2_march3 | puerta | [low, done with waiting] Ya sobran tanques. [a breath, then puerta almost friendly] Vamos a tocar la puerta. | Ya basta de esperar. Vamos a tocar la puerta.
 m_ten2_hello0 | El doble | [rushing past, yo thrown high] ¡Ahora el mar lo manejo yo! [overtakes herself, leaps up on doble] ¡El doble de rápido que la de antes! | -
-m_ten2_field0 | campo | [urgent for him, slightly quicker, low] Construya rápido, Comandante. [sees it coming, campo sinks slowly] Mis tanques están en ese campo. | -
+m_ten2_field0 | campo | [urgent for him, slightly quicker, low] Construya rápido, Comandante. [sees it coming, campo sinks slowly] Mis tanques están en ese campo. | Construya rápido, Comandante. Mis máquinas están en ese campo.
 m_ten2_early0 | bien | [announced broad and beaming, very loud] ¡Marea alta! ¡Cuatro minutos antes! [quiet at once, hopeful rise on bien] ¿Lo hice bien? | -
-m_ten2_float0 | estaban | [begins, loses the breath] Mis tanques… [barely a hum, goodbye in estaban] estaban en ese campo. | -
+m_ten2_float0 | estaban | [begins, loses the breath] Mis tanques… [barely a hum, goodbye in estaban] estaban en ese campo. | Mis máquinas estaban en ese campo.
 m_ten2_nicely0 | lindo | [honest wonder, lindo soft and round] ¡Y qué lindo flotan! | -
 m_ten2_fair0 | cocina | [two even scales, cocina a tap higher] Usted visita mi caja fuerte, yo visito su cocina. [satisfied, comes down to rest] Es lo justo. | -
 m_ten2_sorry0 | de verdad | [bouncing on the beat, cheerful weight on de verdad] ¡Esto es un simulacro! Las balas son de verdad. [lower, has reassured herself] Lo dice la página doce. | ¡Esto es un simulacro! El ruido es de verdad. Lo dice la página doce.
@@ -73,10 +73,10 @@ m_ten3_high3 | a pie | [splendid as the opera, a pie sinks, appalled] A una lect
 m_ten3_leave0 | Suelte | [calls it far, suelte before all manners] ¡Suelte la palanca, por favor! [faster, voice climbing] ¡Mi barco va a encallar! | -
 m_ten3_second1 | Siempre | [composed, not one tone higher] Tengo un segundo barco. [good advice, lifted on siempre] Siempre hay que tener un segundo barco. | -
 m_ten3_moored1 | Falta | [proud, ticks it off aloud] ¡Ya llegó el lector dos! [impatient, falta called into the distance] ¡Falta el lector uno! | -
-m_ten3_ground1 | suelo | [engine idling, deep steady drone] Yo voy en tanque. [explained patiently, suelo long and low] Un tanque necesita suelo, Comandante. | -
+m_ten3_ground1 | suelo | [engine idling, deep steady drone] Yo voy en tanque. [explained patiently, suelo long and low] Un tanque necesita suelo, Comandante. | Yo voy sobre orugas. Las orugas necesitan suelo, Comandante.
 m_ten3_low3 | de lado | [small, polite, voice slipping] Disculpen. [pulls every word upright, de lado slips anyway] Mi barco está acostado de lado. | -
 m_ten3_yes1 | Sí | [jumps out, bright, surprises him] Sí. | -
-m_ten3_older1 | más viejos | [flat, unmoved] Era un tanque viejo. [a dark little pride warms más viejos] Tengo otros más viejos. | -
+m_ten3_older1 | más viejos | [flat, unmoved] Era un tanque viejo. [a dark little pride warms más viejos] Tengo otros más viejos. | Era una máquina vieja. Tengo otras más viejas.
 m_ten3_both1 | bienvenida | [correct and dry] Página cincuenta y dos. [caught by the word, bienvenida slows, softens] Querida colega, bienvenida. [quiet and shy, hands it over] Ahora usted. | -
 m_ten3_glad1 | alegra | [flat as a gas bill, stumbles over alegra] Nos alegra que estés aquí. [mutters, ears hot] ¿Quién escribe estas cosas? | -
 m_ten3_page-three0 | página tres | [high with alarm, página tres the peak] ¡Mis guardias! ¡Siguen en la página tres! [lower and close, almost ashamed] ¡Leen despacio! | -
@@ -88,13 +88,13 @@ m_ten3_away0 | Vete | [over his shoulder, vete snapped short] Silencio. Vete. [b
 m_ten3_exactly0 | exactamente | [all the bounce gone, low] Sí… [careful, slow, exactamente placed softly] Hago exactamente lo que dices. | -
 m_ten3_gone0 | fue | [breaks off reading, low and bare] Gleb… [quiet as an empty room, fue barely voiced] Se fue. [no reproach, soft, falls away slowly] ¿Qué le dijo? | -
 m_ten3_told0 | se fuera | [answers, then hears it, fuera fading] Le dije que se fuera… [air leaves, voice drops] Hace mucho caso. | -
-m_ten3two_wet-tank0 | intenté | [water at the hatch, still slow to alarm] Suéltela, Comandante. [for the record, slow, very level] Mi tanque no sabe nadar. [very dry for a wet man, intenté drops] Ya lo intenté. | -
+m_ten3two_wet-tank0 | intenté | [water at the hatch, still slow to alarm] Suéltela, Comandante. [for the record, slow, very level] Mi tanque no sabe nadar. [very dry for a wet man, intenté drops] Ya lo intenté. | Suéltela, Comandante. Mi máquina no sabe nadar. Ya lo intenté.
 m_ten3two_swim0 | El mar | [reads it fast and firm] Página nueve: los guardias no saben nadar. [urgent, still correct, el mar called out] ¡El mar, Comandante, por favor! | -
 m_ten4_briefing0 | se fue | [official tone, but se fue comes out hollow] La Estación Diez se fue, y el mar se detuvo. [slower, quieter, no form left] Está bajo en todas partes. | -
 m_ten4_briefing1 | Yo | [to his boots, breath first] Se metió en la selva. [takes the blame, yo low and plain] Yo le dije que se fuera. | -
 m_ten4_briefing2 | Todos | [firm, order restored] Entonces la buscamos. [warmer, wide on the first vowel] Todos. [mild, dry, one tone lower] Y sin hacer ruido, Gleb. | -
 m_ten4_game0 | encanta | [small and damp, then lights up] ¿Me están buscando? [tries to whisper, encanta bursts out anyway] ¡Me encanta este juego! [giggling, tries to be quiet] ¡Frío, frío! | -
-m_ten4_too0 | también | [quick, under his breath, también tapped exactly] Los guardias también la buscan. [a tone lower, dislikes it] Traen tanques. | -
+m_ten4_too0 | también | [quick, under his breath, también tapped exactly] Los guardias también la buscan. [a tone lower, dislikes it] Traen tanques. | Los guardias también la buscan. Traen máquinas.
 m_ten4_cold10 | Frío | [pops out high, all glee] ¡Frío! | -
 m_ten4_warm10 | Tibio | [squeezed thin, high, little air] ¡Tibio, tibio! | -
 m_ten4_radar10 | radar | [startled whisper, radar quick and sharp] ¡Ahí! La tengo en el radar. [lower, ashamed, almost swallowed] No le digan que hicimos trampa. | -
@@ -133,7 +133,7 @@ m_ten4two_shy20 | Primero | [one sharp hiss] ¡Shh! ¡Guardias! [squeezed whispe
 m_ten5_briefing0 | las dos | [deep contented breath] Primavera en el Monte. [pouring, in no hurry, las dos warm and wide] Están las dos alianzas, y ya hay té. | -
 m_ten5_briefing1 | sola | [gruff as weather, sola sinks slowly] Hoy la Estación Diez maneja el mar sola. [warmth leaks out, swallowed again] Primer turno. | -
 m_ten5_briefing2 | No | [too fast, voice shaking, insists on no] ¡No estoy nerviosa! [stops short, wants to know] ¿Qué es nerviosa? | -
-m_ten5_sandwiches0 | tanques | [calls it downhill, light and open] ¡Buenos días, Comandante! Traje sándwiches. [remembers them, proud, booming on tanques] ¡Y dos tanques! | -
+m_ten5_sandwiches0 | tanques | [calls it downhill, light and open] ¡Buenos días, Comandante! Traje sándwiches. [remembers them, proud, booming on tanques] ¡Y dos tanques! | ¡Buenos días, Comandante! Traje sándwiches. ¡Y dos amigos grandes!
 m_ten5_used0 | acostumbra | [dry and brisk, introduces him] Ese es Hatem, Comandante. [softens, acostumbra lands a little late] Una se acostumbra. | -
 m_ten5_there2 | olvidó | [frozen smile, lips not moving] Todos me miran. [a thread of a voice] ¿Cómo iba el mar? [panic swallowed, olvidó squeezed thin] ¡Se me olvidó! | -
 m_ten5_nerves1 | Ayúdela | [doctor at the bedside, steady] Son solo nervios. [exact directions, quicker] En la plaza hay una palanca. [lower, asks a favour, ayúdela opens warmly] Ayúdela, Comandante. | -
@@ -153,7 +153,7 @@ m_ten5_well0 | bien | [stands before her, throat dry] Estación Diez… [quite e
 m_ten5_first0 | primero | [indignant, voice thick, primero breaking upwards] Eso quería decirlo yo primero. | -
 m_ten5_eye0 | llorando | [calls it out, voice full of water] ¡Bien hecho, pequeña! [thick, sniffing, llorando asked gently] Loretta, ¿está llorando? | -
 m_ten5_sea-water0 | Bien hecho | [straight face, level, thin ice] Es agua de mar… [gives up, all the warmth on bien hecho] Bien hecho, Estación Diez. | -
-m_ten5_passed0 | colega | [one soft stamp] Aprobada. [equals now, leans gently on colega] Bien hecho, colega. [drifting off, content, slower and softer] Y la luz, por favor. Estoy durmiendo. | -
+m_ten5_passed0 | colega | [one soft stamp] Aprobada. [equals now, leans gently on colega] Bien hecho, colega. [drifting off, content, slower and softer] Apague la luz, por favor. Estoy durmiendo. | -
 m_ten5_page0 | feliz | [soft and slow, gives up searching] Para esto no hay página… [finds it, feliz hardly aloud] Creo que soy feliz. | -
 m_ten5_write0 | escribimos | [gruff, thick voice, escribimos quite simple] Entonces escribimos una. | -
 m_ten5two_waits0 | suelte | [flat, no hurry, suelte set down heavily] Si me retraso, suelte la palanca. [thinks it only polite, lighter] Así el mar me espera. | -

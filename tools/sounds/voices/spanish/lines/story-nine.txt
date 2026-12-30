@@ -7,7 +7,7 @@ m_nine1_hello0 | nosotros | [sings it down the whole mountain] ¡Buenos días, v
 m_nine1_taken2 | suyo | [voice jumps up, bright on suyo] ¡Ya es suyo! [back down, an aunt about wet shoes] Ahora, que no se le moje. | -
 m_nine1_counter11 | mi silla | [breath in, voice flies up] ¡Oiga, está sentado [higher still, mi long and outraged] en mi silla! | -
 m_nine1_walls0 | encantan | [even, a hostess showing the seats] Meta a sus soldados en las murallas. [half to herself, a smile on encantan] Les encantan las murallas. | Meta a los suyos en las murallas. Les encantan las murallas.
-m_nine1_great2 | buenos | [brisk, closes the subject] Basta de cortesías. [rolls up loud, hugs buenos] ¡Ahí van mis tanques buenos! | -
+m_nine1_great2 | buenos | [brisk, closes the subject] Basta de cortesías. [rolls up loud, hugs buenos] ¡Ahí van mis tanques buenos! | Basta de cortesías. ¡Ahí van mis muchachos buenos!
 m_nine1_rises0 | encanta | [mock pity, long vowels, rising] ¿Se mojó los pies? [purrs low, encanta drawn out] A mis botes les encanta. | -
 m_nine1_year3 | nuestro | [breathless, on tiptoe] ¡Marea alta! [opens wide, holds on to nuestro] ¡El Monte es nuestro! [falls in behind, fast and laughing] ¡Que alguien tome una foto! | -
 m_nine1_well0 | postal | [breath through the nose, honest] Bien jugado. [grumbled low, postal a little warmer] Le llegará una postal. | -
@@ -20,7 +20,7 @@ m_nine1_down2 | Ay | [one polite, tiny note] Ay. [picks up the timetable again, 
 m_nine1_eight0 | ocho | [clear as a platform number, ocho raised] Quedan ocho mástiles abiertos. [lingers on agradable, she likes it] Que tengan un día agradable. | -
 m_nine1_tea0 | Azúcar | [long breath out, sinks onto it] Ocho… [slowly brightens, an arm around you] Comandante, volviendo al té… [soft, rising all the way] ¿Azúcar? | -
 m_nine1two_parked0 | camino | [calls it like good news] ¡Loretta! [remembers to be offended, lower, camino heavy] Se me estacionó en pleno camino. | -
-m_nine1two_wet2 | al Monte | [short, clipped, quite sober] El camino se inunda. [sharp sweep upward, al Monte on top] ¡Los tanques, al Monte! [steadier, pleased, broad and lower] Mis barcos ya vienen. | -
+m_nine1two_wet2 | al Monte | [short, clipped, quite sober] El camino se inunda. [sharp sweep upward, al Monte on top] ¡Los tanques, al Monte! [steadier, pleased, broad and lower] Mis barcos ya vienen. | El camino se inunda. ¡Todos al Monte! Mis barcos ya vienen.
 m_nine1two_see0 | nuestro lado | [a beat, then level, nuestro lado stretched] ¿Hatem, de nuestro lado? [firm and quick, over her shoulder] Mis barcos dan la vuelta. [a dry breath of laughter] Más que nada, para verlo. | -
 m_nine1two_fog1 | mirador | [gentle, tidying up, mirador lifted] El mirador [one step down, finished] también está cerrado. | -
 m_nine1two_eyes0 | ojos | [tight and fast, squinting] Yo tengo los cañones largos y solo veo niebla. [reaches out, highest on ojos] ¡Présteme sus ojos! | Yo llego lejos, pero solo veo niebla. ¡Présteme sus ojos!

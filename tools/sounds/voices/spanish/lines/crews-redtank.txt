@@ -1,5 +1,5 @@
 v_redtank_select0 | abajo | [rumbles awake, sinks on abajo] ¿Quién anda ahí abajo? | -
-v_redtank_select1 | ojo | [heavy and low, sinks onto ojo] Ya abrí un ojo. | -
+v_redtank_select1 | ojo | [heavy and low, sinks onto ojo] Abrí un ojo. | -
 v_redtank_select2 | ayer | [level, gravel in the throat] Ya oí. [drops ayer like a sack] Desde ayer. | -
 v_redtank_select3 | Despacio | [two heavy stones, the second wider] Hable. Despacio. | -
 v_redtank_select4 | bueno | [steady as a hammer] El motor es viejo. [same tune, one shade warmer on bueno] El motor es bueno. | -
@@ -9,7 +9,7 @@ v_redtank_move2 | llegar | [llegar set down like bedrock] Voy a llegar. | -
 v_redtank_move3 | Ya | [mildly interested, a grunt upwards] ¿No hay camino? [level, heavy on Ya, finished] Ya hay. | -
 v_redtank_move4 | espero | [bored, one level line] Vayan ustedes. [far down in chest, certain on espero] Allá los espero. | -
 v_redtank_attack0 | toca | [swells up from the floor on toca] Me toca. | Ahora yo.
-v_redtank_attack1 | una | [patient, final weight on una] Toco una vez. | Aviso una vez.
+v_redtank_attack1 | vez | [patient, final weight on vez] Toco una vez. | Aviso una vez.
 v_redtank_attack2 | grande | [wide swing out, grande thuds down] Paso grande. | Paso largo.
 v_redtank_attack3 | trabajar | [grunts, waking up inside] Bien. [second stone lands with pleasure] A trabajar. | Bien. Vamos.
 v_redtank_attack4 | pared | [thunders in, full weight on pared] Eso era una pared. [very small for so much man] Perdón. | Eso era una cerca. Perdón.

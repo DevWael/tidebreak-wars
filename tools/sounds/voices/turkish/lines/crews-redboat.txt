@@ -1,0 +1,21 @@
+v_redboat_select0 | vereyim | [three soft notes, up at the end of vereyim] Battaniye vereyim mi? | -
+v_redboat_select1 | benim | [soothing, hums down to benim] Korkmayın, benim. | -
+v_redboat_select2 | Işığı | [very mild whisper, Işığı dips lower] Işığı kısalım, lütfen. | -
+v_redboat_select3 | Esneyin | [fatherly, sleepy, stretches the first Esneyin] Esneyin, esneyin. | -
+v_redboat_select4 | kedi | [steady, low, one step down] Binin. [hushes itself, strokes kedi] Aman, kedi uyanmasın. | -
+v_redboat_move0 | Su | [rocked gently, long wave on Su] Su götürür bizi. | -
+v_redboat_move1 | yeni | [barely there, warm on yeni] Bebek yeni uyudu. | -
+v_redboat_move2 | Kaysın | [short and neat, wood on wood] Bırakın kürekleri. [drawn out long over still water] Kaysın. | -
+v_redboat_move3 | Şıpırdatmayın | [quick small hush, smiles on Şıpırdatmayın] Şıpırdatmayın, çocuklar. | -
+v_redboat_move4 | işi | [confided softly, işi in low earnest] Balıkların sabah işi var. | -
+v_redboat_attack0 | Usul usul | [draws the oar through, Usul usul stretched] Usul usul çekin, çocuklar. | Yavaş yavaş çekin, çocuklar.
+v_redboat_attack1 | hadi | [holds them on a thread] Sessizce... [breath bursts free, still hushed] hadi! | Usulca... girin!
+v_redboat_attack2 | uyandırdık | [sincere and soft, dips on uyandırdık] Affedin, uyandırdık. | Affedin, rahatsız ettik.
+v_redboat_attack3 | Hemen | [lively for once, Hemen light and short] Hemen çıkıyoruz. [cools it with one breath] Şşt. | Bir dakikacık. Şşt.
+v_redboat_attack4 | Dümdüz | [firm and low, rising forward from Dümdüz] Dümdüz gidin. [softer, left behind on the water] İyi uykular. | Devam edin. İyi uykular.
+v_redboat_ability0 | kerecik | [gathers them in, slow and even] Hep birlikte. [confidential, kerecik set down softly] Bir kerecik. | Hep beraber. Bir kerecik.
+v_redboat_ability1 | şimdi | [whisper stretched like thread] Ben deyince... [falls without weight] şimdi. | Bana bakın... hadi.
+v_redboat_ability2 | Su | [marvels, Su small as a drop] Su bile kıpırdamadı. | Ses bile çıkmadı.
+v_redboat_retreat0 | parmak | [tiny even steps, parmak tucked in] Eve, parmak ucunda. | Eve, sessiz sessiz.
+v_redboat_retreat1 | İyi uykular | [slow lullaby, long and low on İyi uykular] İyi uykular herkese. | İyi geceler herkese.
+v_redboat_retreat2 | Dalgaydı | [already distant, long on Dalgaydı, fading] Dalgaydı, dalga. Şşt. | Rüzgârdı, rüzgâr. Şşt.

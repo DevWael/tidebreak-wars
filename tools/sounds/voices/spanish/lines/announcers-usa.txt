@@ -1,6 +1,6 @@
 a_usa_welcome0 | suyo | [broad wave, highest on suyo] El puerto es suyo, capitán. [lower, slower, settles down] Siéntese. [thrown away on the breath] Ya hay café. | -
 a_usa_winning0 | nada | [opens wide, climbs to nada] ¡Estamos a nada de ganar! [warm push, a step lower] ¡Despacito y a puerto, capitán! | -
-a_usa_losing0 | pie | [low and flat, no lift] ¡Les falta poco para ganar! [firmer, leans on pie] ¡De pie, capitán! | -
+a_usa_losing0 | pie | [low and flat, no lift] ¡Ya casi nos ganan! [firmer, leans on pie] ¡De pie, capitán! | -
 a_usa_flood_soon0 | alto | [drops, all the ease gone] ¡Agua, capitán! [lowest and firmest, full weight on alto] ¡Suban a terreno alto! [same depth, clipped] ¡Diez segundos! | -
 a_usa_ebb_soon0 | profundas | [starts high, steps down] ¡El mar se nos va! [low, all weight on profundas] ¡A aguas profundas! [lowest, bitten off] ¡Diez segundos! | -
 a_usa_flood0 | pasear | [lazy swell, up and over] Marea alta. [rolls down and away, long on pasear] Saque los barcos a pasear, capitán. | -

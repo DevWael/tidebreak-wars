@@ -6,7 +6,7 @@ m_xi1_go0 | luz | [broad and easy, settles on luz] Rumbo a la luz, Comandante. [
 m_xi1_dark0 | ruido | [very soft, ruido the softest] Comandante. Hacen mucho ruido. [reads the house rules, even and hushed] A las cuatro de la mañana, el mar es silencioso. | -
 m_xi1_there1 | entero | [hat off, long breath of wonder] ¡Qué belleza! [lower, sad, entero slow and wide] ¿Quién se olvida de un faro entero? | -
 m_xi1_off2 | interruptor | [courteous, bright, a clipboard in it] Háganse a un lado, por favor. [lighter, nothing to worry about, interruptor clicks] Solo queremos el interruptor. | -
-m_xi1_second-fleet2 | vean | [big and official] Le mando más botes. [behind his hand, vean giggled like a boy] Sobre todo para que lo vean. | -
+m_xi1_second-fleet2 | faro | [big and official] Le mando más botes. [behind his hand, faro giggled like a boy] Más que nada, para que vean el faro. | -
 m_xi1_legs0 | patas | [no volume left, no breath] Comandante… [on tiptoe, breathy, patas barely louder] Tiene patas. | -
 m_xi1_report0 | informe | [states it, not one tone moves] Tiene patas. [slower, a mild rebuke, taps informe] Eso no estaba en el informe. | -
 m_xi1_sibling0 | la grande | [recognises it, quick and breathless] ¡Es la Estación Once! ¡Es más chiquita que yo! [stretches tall, la grande tops everything] ¡Ahora la grande soy yo! | -
@@ -27,7 +27,7 @@ m_xi1two_day-near0 | antes | [counts it out, breath flying] ¡En dos minutos sal
 m_xi2_briefing0 | amigo | [chatty, bouncing, like the latest news] La Once está sentada en el volcán. Ahí brilla algo. [pleased for both, amigo long and bright] ¡Cree que es un amigo! | -
 m_xi2_briefing1 | camina | [kitchen inventory, flat, equal steps] Traigo mi estufa. [adds a detail, same tone, camina lower] Es grande y camina. | -
 m_xi2_briefing2 | mar | [scoffs, short and low] ¿Una estufa? [brightens, deep content on mar] Entonces esperamos al mar. [sly, lower, savours it] El agua y las estufas no se llevan. | -
-m_xi2_sits0 | preciosa | [long sigh, melting over preciosa] Ahí está sentada. ¿No es preciosa? [tears himself away, brisk] Construya tanques, Comandante. | -
+m_xi2_sits0 | preciosa | [long sigh, melting over preciosa] Ahí está sentada. ¿No es preciosa? [tears himself away, brisk] Construya tanques, Comandante. | Ahí está sentada. ¿No es preciosa? A construir, Comandante.
 m_xi2_comes5 | delante | [content, warm for her] La estufa está caliente. [safety leaflet, clear and level, underlines delante] Por favor, no se paren delante. | -
 m_xi2_stop1 | Se detiene | [bright discovery, voice jumps on se detiene] Se detiene si alguien le cierra el paso. [urgent, then a small gulp] ¡Aguántela hasta que llegue el mar! | -
 m_xi2_wet0 | previsto | [half a tone up, unasked] Tengo los pies mojados. [quicker than usual, hard on previsto] Esto no estaba previsto. | -

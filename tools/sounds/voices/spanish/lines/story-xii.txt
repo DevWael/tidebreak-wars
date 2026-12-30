@@ -58,7 +58,7 @@ m_xii4_briefing1 | Mía | [sincerely surprised, mía light and short] Mía no es
 m_xii4_briefing2 | ofendida | [short, barely interested] ¿Esa? [dry diagnosis, ofendida closed firmly] Esa está ofendida. | -
 m_xii4_knows0 | levantan | [lecture voice, rolling] Cuarenta años en el mar. [huge certainty, levantan slow and round] Háganme caso: las islas no se levantan. | -
 m_xii4_rises3 | levantó | [no chest left, levantó only breathed] Se levantó. | -
-m_xii4_postpone0 | limpios | [brisk velvet, very close] Comandante, ¿dejamos el pleito para otro día? [practical, quicker] Le presto unos tanques. [stops, then dainty, limpios pointed] Devuélvamelos limpios. | -
+m_xii4_postpone0 | limpios | [brisk velvet, very close] Comandante, ¿dejamos el pleito para otro día? [practical, quicker] Le presto unos tanques. [stops, then dainty, limpios pointed] Devuélvamelos limpios. | Comandante, ¿dejamos el pleito para otro día? Le presto unos amigos. Devuélvamelos limpios.
 m_xii4_kneels3 | cortinas | [thin and upward, astonished] Tiene ventanas. [soft, a home, cortinas almost stroked] Con cortinas. | -
 m_xii4_enough3 | basta | [low, basta clicked shut] Ya basta. [already walking, plain, short and level] Llévenme con ella. | -
 m_xii4_sit3 | Siéntate | [short and flat, no fear whatever] ¡Siéntate! | -

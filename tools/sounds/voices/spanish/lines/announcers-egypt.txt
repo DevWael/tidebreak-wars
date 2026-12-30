@@ -17,7 +17,7 @@ a_egypt_vent_taken0 | Provecho | [round and full, long at the end] ¡La fumarola
 a_egypt_vent_taken1 | Zapatos | [laughs lightly, running up] ¡Tenemos la fumarola! [generous, wide open, lands on Zapatos] ¡Zapatos para todos! | -
 a_egypt_vent_lost0 | mercado | [short wail, not too serious] ¡Se llevaron la fumarola! [scolds the world, leans on mercado] ¡Era el dinero del mercado! | -
 a_egypt_vent_lost1 | cara | [out of the window, loud] ¡Me quitaron una fumarola! [slower, wounded, leans on cara] ¡En mi propia cara! | -
-a_egypt_vent_threat0 | toca | [smacks hands, very sharp on toca] ¡Esa fumarola no se toca! [sends them running, wide] ¡Niños, sáquenlos! | -
+a_egypt_vent_threat0 | toca | [smacks hands, very sharp on toca] ¡Esa fumarola no se toca! [sends them running, wide] ¡Niños, sáquenlos! | ¡Esa fumarola no se toca! ¡Vayan, vayan!
 a_egypt_attacked0 | niños | [hot from the chest, weight on niños] ¡Les están pegando a mis niños! [short, lower] ¡Vaya! [hoarse edge, rolling] ¡Ayúdelos! | ¡Mis niños están en apuros! ¡Vaya! ¡Ayúdelos!
 a_egypt_base_attacked0 | casa | [loud, hard, running up] ¡Nos atacan la base! [the peak, thrown wide on casa] ¡A la casa! [falling, sweeps the street] ¡Todos! | ¡Hay problemas en la base! ¡A la casa! ¡Todos!
 a_egypt_hq_danger0 | casa | [torn out, high] ¡El centro de mando! [faster, pulling at you, level] ¡Sálvenlo! [the peak, all weight on casa] ¡Es nuestra casa! | -

@@ -8,7 +8,7 @@ a_north-korea_ebb0 | fila | [lowers the flag, even] Marea baja. [parade order, s
 a_north-korea_tide_risk0 | Suban | [stiff alarm, loud, one height] ¡Vehículos en el agua! [voice jumps a fence] ¡Suban! [pulled down flat, too fast] ¡Es una orden! | -
 a_north-korea_ship_risk0 | profundas | [quotes it, faster and faster] ¡Está prohibido encallar! [bare voice, peak on profundas] ¡Barcos, a aguas profundas! | -
 a_north-korea_ship_aground0 | encallado | [snaps upright, clear on encallado] ¡Barco encallado! [admiring, drifts upward] Postura perfecta. [catches himself, stern, pulled down low] Noticia terrible. | -
-a_north-korea_tank_drowned0 | saludó | [correct, but far too quiet] Vehículo perdido en el mar. [note bends on saludó, cannot straighten] Nos... saludó. | -
+a_north-korea_tank_drowned0 | saludó | [correct, but far too quiet] Vehículo perdido en el mar. [note bends on saludó, cannot straighten] El conductor... saludó. | -
 a_north-korea_sea_stopped0 | permiso | [formal complaint, even syllables] Edificio inundado. [scandalised, a step up on permiso] El mar no presentó permiso. | -
 a_north-korea_ice_risk0 | abandonen | [tight, high, faster to the end] ¡El hielo se rompe! [hoarse, straight, pushes hard on abandonen] ¡Vehículos, abandonen el hielo! | -
 a_north-korea_ice_ship_risk0 | Como sea | [announced high and tight] ¡El mar se congela! [regulation voice, stiff and even] ¡Salgan en orden! [stops, everything breaks loose on como sea] No... ¡como sea! | -
@@ -18,7 +18,7 @@ a_north-korea_vent_taken1 | Sonreí | [announcement, chin high] Fumarola asegura
 a_north-korea_vent_lost0 | recibo | [tidy, disappointed drop] Fumarola perdida. [truly hurt, thin voice, tight on recibo] No dejaron recibo. | -
 a_north-korea_vent_lost1 | tres | [puzzled, voice slides upwards] Falta una fumarola. [each number counted, slower on tres] Conté tres veces. | -
 a_north-korea_vent_threat0 | fumarola | [stiff and high, sharp on fumarola] ¡Extraños en la fumarola! [outrage climbs over the collar] ¡Sin autorización! [jumps up, quickly pulled down] ¡Fuera! | -
-a_north-korea_attacked0 | Unidad | [clipped, up on Unidad] ¡Unidad bajo ataque! [wobbles, pulled straight] ¡Procedo a informarlo! | ¡Unidad en apuros! ¡Procedo a informarlo!
+a_north-korea_attacked0 | Unidad | [clipped, up on Unidad] ¡Unidad bajo ataque! [wobbles, pulled straight] ¡Procedo a informar! | ¡Unidad en apuros! ¡Procedo a informar!
 a_north-korea_base_attacked0 | escritorio | [rings loud like a gong] ¡Base bajo ataque! [muffled, bravely complete, high on escritorio] ¡Estoy debajo del escritorio! | ¡Problemas en la base! ¡Estoy debajo del escritorio!
 a_north-korea_hq_danger0 | yo | [full lungs, high and wide] ¡Centro de mando en peligro! [squeezed, lower, under the load, bursts on yo] ¡Lo estoy sosteniendo yo! | -
 a_north-korea_building_lost0 | triste | [neat and level, folded hands] Edificio perdido. [low and real, voice slips on triste] Estoy triste. [closes the button, brisk] Oficialmente. | -
