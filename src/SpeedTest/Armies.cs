@@ -63,6 +63,8 @@ internal static class Armies
         // half=mines, walls or houses: one side of each match uses them and the other does not, by turns, whatever its union is.
         string? half = Said("half");
         List<(int Minute, string Country, int Vents, long Army, long Homes, long Money)>? trace = args.Contains("trace") ? [] : null;
+        // course=FILE writes what each player has every five minutes: who is ahead in a match that does not end.
+        List<string>? course = Said("course") != null ? ["seed,minute,player,country,open,won,vents,income,army,homes,money"] : null;
         bool Without(Match match, byte player) => match.Setup.Players[player].Side % 2 == (int)(match.Setup.Seed / 2 % 2);
         if (half == "mines") Builder.WithoutMines = Without; else if (half == "walls") Builder.WithoutWalls = Without; else if (half == "houses") Builder.Homeless = Without;
         else if (half != null) throw new ArgumentException($"half={half} is none of mines, walls, houses");
@@ -74,6 +76,7 @@ internal static class Armies
         World.Harmed = null;
         if (Said("table") is { } table)
             File.WriteAllLines(table, rows.SelectMany(r => r).Select(r => $"{r.Seed},{r.Player},{r.Country},{(r.Won ? 1 : 0)},{(r.Open ? 1 : 0)},{r.Type},{r.Built},{r.Lost},{r.Spent},{r.LostWorth},{r.Destroyed}").Prepend("seed,player,country,won,open,type,built,lost,spent,lost_worth,destroyed"));
+        if (course != null) File.WriteAllLines(Said("course")!, course);
         Row[] every = [.. rows.SelectMany(r => r)];
         if (half != null)
         {
@@ -116,6 +119,7 @@ internal static class Armies
             for (int p = 0; p < players; p++) for (int t = 0; t < types.Count; t++) tally[p, t] = new();
             tallies.Add(world, tally);
             world.KeepEvents = true;
+            var seen = new List<(int Minute, int Player, string Has)>();
             while (match.Winner < 0 && world.Tick < minutes * 60 * Tide.TicksPerSecond)
             {
                 match.Step();
@@ -131,6 +135,7 @@ internal static class Armies
                     for (int i = 0; i < world.Count; i++)
                         if (world.Alive[i] && world.Born[i] > 0 && world.Born[i] >= world.Tick - 10 && world.Born[i] < world.Tick && !world.IsCopy(i)) tally[world.Player[i], world.Type[i]].Built++;
                 if (trace != null && world.Tick % (2 * 60 * Tide.TicksPerSecond) == 0) Look();
+                if (course != null && world.Tick % (5 * 60 * Tide.TicksPerSecond) == 0) for (int p = 0; p < players; p++) seen.Add((world.Tick / (60 * Tide.TicksPerSecond), p, Has(p)));
                 if (world.Tick % 200 != 0) continue;
                 for (int i = 0; i < world.Count; i++)
                 {
@@ -139,17 +144,28 @@ internal static class Armies
                     foreach (int type in match.Offers(p, world.Type[i])) if (!could[p, type]) could[p, type] = match.Missing(p, type) < 0;
                 }
             }
+            if (course != null) lock (course) foreach (var at in seen) course.Add($"{seed},{at.Minute},{at.Player},{names[at.Player]},{(match.Winner < 0 ? 1 : 0)},{(match.Winner == world.SideOf(at.Player) ? 1 : 0)},{at.Has}");
             void Look()
             {
                 for (int p = 0; p < players; p++)
                 {
-                    int vents = 0; long army = 0, homes = 0;
-                    for (int i = 0; i < world.Count; i++)
-                        if (world.Alive[i] && world.Player[i] == p)
-                            if (world.TypeOf(i) is { IsBuilding: true } house) (vents, homes) = (vents + (house.Role == Role.Extractor ? 1 : 0), homes + house.Cost);
-                            else army += world.TypeOf(i).Cost;
+                    (int vents, long army, long homes) = Count(p);
                     lock (trace!) trace.Add((world.Tick / (60 * Tide.TicksPerSecond), names[p], vents, army, homes, match.Players[p].Money));
                 }
+            }
+            string Has(int p)
+            {
+                (int vents, long army, long homes) = Count(p);
+                return $"{vents},{match.Players[p].Income},{army},{homes},{match.Players[p].Money}";
+            }
+            (int Vents, long Army, long Homes) Count(int p)
+            {
+                int vents = 0; long army = 0, homes = 0;
+                for (int i = 0; i < world.Count; i++)
+                    if (world.Alive[i] && world.Player[i] == p)
+                        if (world.TypeOf(i) is { IsBuilding: true } house) (vents, homes) = (vents + (house.Role == Role.Extractor ? 1 : 0), homes + house.Cost);
+                        else army += world.TypeOf(i).Cost;
+                return (vents, army, homes);
             }
             var list = new List<Row>();
             for (int p = 0; p < players; p++)
