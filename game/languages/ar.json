@@ -4391,7 +4391,6 @@
    "many": "{0} معركة",
    "other": "{0} معركة"
   },
-  "Beaten by you": "على يدك",
   "Beaten by {0}": "على يد {0}",
   "Round {0}": "الجولة {0}",
   "New war": "حرب جديدة"
@@ -4415,7 +4414,10 @@
   "Start": "ابدأ",
   "Defend": "دفاع",
   "This battle counts as lost": "هذه المعركة تُحسب خسارة",
-  "This war ends": "ستنتهي هذه الحرب"
+  "This war ends": "ستنتهي هذه الحرب",
+  "The last battle": "المعركة الأخيرة",
+  "At your side": "إلى جانبك",
+  "The whole coast": "الساحل كله"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "حرب الساحل",
