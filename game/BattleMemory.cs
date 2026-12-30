@@ -20,6 +20,8 @@ public sealed class BattleMemory
     public HashSet<int>?[] Groups = [];
     public int Subgroup;
     public Tab OpenTab;
+    /// <summary>The cards of the menu in the order in which they came.</summary>
+    public List<int> Came = [];
     // Orders: what the units still have to do, what waits for the next tick, and what waits for the end of the planning.
     public (int Unit, List<Step> Steps)[] Book = [];
     public WaitingOrder[] Orders = [], Planned = [];
@@ -55,7 +57,7 @@ public sealed class BattleMemory
         int cells = match.World.Map.Cells, types = match.World.Types.Count, vents = match.World.Map.Vents.Length;
         // Whatever came out of a file can also be missing, whatever its type says.
         return Whole(Focus) && Maybe(ZoomTo) && Distance(Zoom) && Distance(WantedZoom) && float.IsFinite(Yaw) && Bookmarks?.Length == Battle.MostBookmarks && Bookmarks.All(Maybe)
-            && Units(Selected) && Groups?.Length == Battle.MostGroups && Groups.All(g => g is null || Units(g)) && Within(Subgroup, types) && Enum.IsDefined(OpenTab)
+            && Units(Selected) && Groups?.Length == Battle.MostGroups && Groups.All(g => g is null || Units(g)) && Within(Subgroup, types) && Enum.IsDefined(OpenTab) && Came != null && Came.All(t => Within(t, types))
             && Book != null && Book.All(b => Within(b.Unit, Snapshot.Capacity) && b.Steps != null && b.Steps.All(Known)) && Waits(Orders) && Waits(Planned)
             && double.IsFinite(LastOrder) && double.IsFinite(LongestWait) && double.IsFinite(Clock) && double.IsFinite(Time) && Within(SpeedStep, Battle.Speeds.Length)
             && Course is { Moments: not null } && Course.Count == match.World.Sides && Course.FellAt?.Length == Course.Count && Course.Moments.All(m => m.Worth?.Length == Course.Count && m.Vents?.Length == Course.Count) && Witness != null && Chronicle is { Highlights: not null, Prints: not null } && Held?.Length == vents && double.IsFinite(Heard) && double.IsFinite(Narrated) && TidebreakWars.Commanders.Narrator.Fits(Narrator)

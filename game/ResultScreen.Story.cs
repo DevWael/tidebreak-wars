@@ -102,7 +102,9 @@ public sealed partial class ResultScreen
         (string tag, Func<int, string> of) = Count(now);
         int me = Sides.Own, other = 1 - me;
         bool teams = battle.Match.Players.Length > 2;
-        Named(me, teams ? Sides.Name(me) : battle.Nation?.Name ?? T("You"), false);
+        // Two people are called by their names: they often lead the same country.
+        string? Person(int side) => battle.Together != null && !teams && Sides.PlayersOf(side) is [var one] ? Sides.PersonOf(one) : null;
+        Named(me, Person(me) ?? (teams ? Sides.Name(me) : battle.Nation?.Name ?? T("You")), false);
         if (now.Wave is { } wave) AddWaves(row, wave);
         else
         {
@@ -110,7 +112,7 @@ public sealed partial class ResultScreen
             Menu.Tag(row, tag, Kit.Quiet, Kit.Title);
             Number(of(other), HorizontalAlignment.Left);
         }
-        Named(other, teams ? T("The enemy") : battle.EnemyNation?.Name ?? T("The enemy"), true);
+        Named(other, Person(other) ?? (teams ? T("The enemy") : battle.EnemyNation?.Name ?? T("The enemy")), true);
 
         void Number(string text, HorizontalAlignment to)
         {
@@ -138,6 +140,7 @@ public sealed partial class ResultScreen
         else if (battle.Together?.Setup is { War: not 0 }) AddDeeds(panel, tight);
         else AddGround(panel);
         AddCup(panel);
+        AddChampion(panel);
         AddDays(panel);
         HBoxContainer both = Menu.Row(panel, 30);
         if (Sides.Many) Ranks(Menu.Column(both, tight ? 4 : 8), now, tight);

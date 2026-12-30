@@ -14,7 +14,7 @@ public abstract partial class SidesScreen
         foreach (Node old in body.GetChildren()) { body.RemoveChild(old); old.QueueFree(); }
         Kind[] kinds = KindsNow;
         _kindsThere = string.Join(' ', kinds);
-        Menu.Rule(body, "RuleKind", T("Match"), [.. kinds.Select(k => k.Name)], Array.FindIndex(kinds, k => k.Now), 0, n => GD.Load<Texture2D>($"res://assets/menu/{PictureOf(kinds[n].Id)}.webp"), n => { if (_ruled) TakeRules(); _ruled = false; kinds[n].Take(); }, ids: [.. kinds.Select(k => k.Id)]); // no text
+        Menu.Rule(body, "RuleKind", T("Match"), [.. kinds.Select(k => k.Name)], Array.FindIndex(kinds, k => k.Now), 0, n => Handed.Picture(PictureOf(kinds[n].Id)), n => { if (_ruled) TakeRules(); _ruled = false; kinds[n].Take(); }, ids: [.. kinds.Select(k => k.Id)]); // no text
         if (!HasRules) { if (Menu.Foot(body).GetNodeOrNull<Button>("Normal") is { } key) key.Visible = false; return; } // no text
         bool bases = MatchChoice.Bases, room = MatchChoice.HasPlaces;
         string away = T("Not in this match"), battle = bases ? "" : away;
@@ -53,6 +53,6 @@ public abstract partial class SidesScreen
             || bases && (MatchChoice.UnlimitedMoney || MatchChoice.Weapons != MassWeapons.All || !MatchChoice.Boons || !MatchChoice.Giants) || room && !MatchChoice.Places;
 
         VBoxContainer Half() { VBoxContainer half = Menu.Column(both, 8, true); half.CustomMinimumSize = new Vector2(100, 0); return half; }
-        static Texture2D View(string name) => GD.Load<Texture2D>($"res://assets/menu/rule-{name}.webp");
+        static Texture2D View(string name) => Handed.Picture($"rule-{name}");
     }
 }

@@ -16,6 +16,30 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         Banner(now.Place[hack.Building] + Vector3.Up * (5 + type.Wide * 0.5f), "link", text, colour, hack.Done, hack.Part);
     }
 
+    private readonly List<Vector2> _off = [];
+
+    /// <summary>The sign of power over every defence that has none, equally large from every height. Where they stand close together one is enough.</summary>
+    private void PaintUnpowered(Snapshot now)
+    {
+        _off.Clear();
+        for (int i = 0; i < now.Count; i++)
+        {
+            if (!now.Alive[i] || !now.Unpowered[i] || !Hud.Sight.See(now.Place[i] + Vector3.Up * 11.2f, out Vector2 at)) continue;
+            at.Y -= 20; // above the bar of its health
+            if (now.Exposed[i]) at.X += 29; // beside the eye
+            if (at.X < -20 || at.Y < -20 || at.X > Size.X + 20 || at.Y > Size.Y + 20 || Near(at) || Hud.IsUnderPanel(new Rect2(at - Vector2.One * 15, Vector2.One * 30))) continue;
+            _off.Add(at);
+            Disc(this, at, 15, Bad);
+            Disc(this, at, 13, new Color(Dark, 1));
+            Icon(this, "ability", at, 21, Bad);
+        }
+
+        bool Near(Vector2 at) { foreach (Vector2 other in _off) if (other.DistanceSquaredTo(at) < 26 * 26) return true; return false; }
+    }
+
+    /// <summary>The signs of missing power as they stand now, for the self-test.</summary>
+    public IReadOnlyList<Vector2> Off => _off;
+
     /// <summary>A plate over a place: a sign, a few words, and a bar that says how far something has come.</summary>
     private void Banner(Vector3 place, string icon, string text, Color colour, bool steady, float part)
     {
@@ -116,6 +140,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         _taken.Clear();
         _squads.Clear();
         foreach (HackView hack in now.Hacks) PaintHack(now, hack);
+        PaintUnpowered(now);
         foreach (CharmView charm in now.Charms) PaintCharm(now, charm);
         foreach (StormView storm in now.Storms) PaintStorm(storm);
         foreach (ChargeView charge in now.Charges) PaintCharge(now, charge);

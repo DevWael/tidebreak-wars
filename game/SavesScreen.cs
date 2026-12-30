@@ -242,7 +242,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         var frame = new AspectRatioContainer { Ratio = 16f / 9, StretchMode = AspectRatioContainer.StretchModeEnum.WidthControlsHeight, AlignmentVertical = AspectRatioContainer.AlignmentMode.Begin, CustomMinimumSize = new Vector2(0, (Aside - 52) * 9 / 16), MouseFilter = MouseFilterEnum.Ignore };
         into.AddChild(frame);
         Texture2D? shot = Chosen is { } picked ? SavePicture.Read(picked.Picture) : null;
-        var picture = new TextureRect { Texture = shot ?? GD.Load<Texture2D>("res://assets/menu/loading.webp"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore, Name = "Shot" };
+        var picture = new TextureRect { Texture = shot ?? Handed.Picture("loading"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore, Name = "Shot" };
         if (shot == null) picture.Modulate = new Color(1, 1, 1, 0.35f);
         frame.AddChild(picture);
         var edge = new ReferenceRect { EditorOnly = false, BorderColor = Kit.Corner, BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };

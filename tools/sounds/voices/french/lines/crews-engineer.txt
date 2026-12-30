@@ -1,0 +1,21 @@
+v_engineer_select0 | outils | [far too quiet, scolding climb to outils] Qui a pris mes outils ? | -
+v_engineer_select1 | quoi | [sighs, drops hard onto quoi] Vous avez cassé quoi ? | -
+v_engineer_select2 | voir | [clipped, shoved out] Poussez-vous. [already muffled, bends down on voir] Faites voir. | -
+v_engineer_select3 | cramé | [knowing sigh, sinks softly onto cramé] Ah. Vous l'avez cramé. | - | speed=normal
+v_engineer_select4 | branché | [patient, level, two taps up on branché] C'est branché, au moins ? | -
+v_engineer_move0 | ça | [tossed lightly, sharp point on ça] Tenez, portez ça. | -
+v_engineer_move1 | sac | [groans up, kicks sac away] Ah, ce sac ! | -
+v_engineer_move2 | rien | [sharp alarm, highest on rien] Touchez à rien ! [running, bag rattling in her breath] J'arrive ! | -
+v_engineer_move3 | marteau | [sudden sharp call, hard on marteau] Attention, le marteau ! | -
+v_engineer_move4 | vis | [rattles along, almost humming] Et à la fin, [gloomy prophecy, sinks on vis] il manquera une vis. | -
+v_engineer_attack0 | serrures | [matter-of-fact and brisk, serrures snapped shut] On change les serrures. | On change la porte.
+v_engineer_attack1 | Dehors | [narrows her voice, aims] Toi, la petite vis... [flicks it away, crisp on Dehors] Dehors ! | Toi, le petit truc... Ouste !
+v_engineer_attack2 | bricolé | [outraged, voice cracks on bricolé] Mais qui a bricolé ça ? | Mais qui a peint ça ?
+v_engineer_attack3 | travers | [offended, leans long on travers] Ce mur est de travers. [brightens at once, marching off] J'arrange ça. | Cette porte est de travers. J'arrange ça.
+v_engineer_attack4 | grosse clé | [full throat, runs up to grosse clé] Passez-moi la grosse clé ! | Passez-moi l'autre clé !
+v_engineer_ability0 | mot | [frozen lips, slow weight on mot] Plus un mot. | Un peu de silence.
+v_engineer_ability1 | voilà | [coaxing, low and patient] Allez, petite vis... [melts, a tiny pat on voilà] voilà. | Allez, petit fil... voilà. | moment=The last tiny screw refuses to turn. She talks to it the way one talks a cat out from under the bed.
+v_engineer_ability2 | moi | [brisk bargain, all on one note] Si ça marche, [cheeky lift, lands on moi] c'était moi. | Si ça tourne, c'était moi.
+v_engineer_retreat0 | tournevis | [pulls back hard] Attendez ! [frantic, scrambles up to tournevis] Mon tournevis ! | Attendez ! Ma pince !
+v_engineer_retreat1 | outils | [heels dug in, broad and firm on outils] Les outils d'abord ! | La caisse d'abord !
+v_engineer_retreat2 | perceuse | [one noble, trembling sigh] Laissez-moi, [suddenly practical, urgent, lands on perceuse] sauvez la perceuse ! | Tant pis pour moi, prenez la perceuse !

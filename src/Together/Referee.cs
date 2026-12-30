@@ -1,3 +1,4 @@
+using System.Net;
 using TidebreakWars.Rules;
 using TidebreakWars.Saves;
 
@@ -23,6 +24,7 @@ internal sealed partial class Referee
         public int Chair = -1, Player = -1;
         public Pipe? Pipe;
         public (Pipe? Pipe, string Title) Drawing;          // the last drawing of a coast that went to him, and the way that it took
+        public IPEndPoint? At;                              // where he was heard last
         public Presence Presence = Presence.Here;
         public int StuckAt;                                 // the tick he had played then
         public long AwaySince, StuckSince = -1;            // StuckSince: his program answers, but his match does not go on
@@ -33,7 +35,7 @@ internal sealed partial class Referee
         /// <summary>He says how far he is, or only the referee has gone on. More than there is counts when it is there.</summary>
         public void Says(int tick, int next) { _told = Math.Max(_told, tick); Did = Math.Max(Did, Math.Min(_told, next)); }
         public bool CatchesUp;                              // he plays the turns that he has missed
-        public bool Loaded, NeedsState, Differs, Left;      // NeedsState: he waits for a state and gets no turns meanwhile
+        public bool Loaded, NeedsState, Differs, Left, SaidBye;      // NeedsState: he waits for a state and gets no turns meanwhile
         public readonly Queue<(Command Order, int From)> Orders = new();   // From: not before this tick
         public double Pace = 1;                             // the part of the chosen speed that his computer can keep up with
         public double Lag;                                  // ticks from what he sees when he gives an order to the tick in which it would be done
@@ -93,6 +95,19 @@ internal sealed partial class Referee
 
     /// <summary>Whether somebody is still at the other end of this pipe.</summary>
     public bool Uses(Pipe pipe) => Everybody.Any(m => m.Pipe == pipe) || _strangers.Any(s => s.Pipe == pipe);
+
+    /// <summary>Where each person of the match is, or was when he was heard last.</summary>
+    public IEnumerable<(int Player, IPEndPoint At)> Places()
+    {
+        foreach (Member member in _members)
+        {
+            if (member.Pipe is Link link) member.At = link.There;
+            if (member.At is { } at) yield return (member.Player, at);
+        }
+    }
+
+    /// <summary>He has said that he goes.</summary>
+    public bool HasLeft(int player) => _members.Any(m => m.Player == player && m.Left && m.SaidBye);
 
     // --- What the host may do at the table ---
 
@@ -372,7 +387,7 @@ internal sealed partial class Referee
             case Word.Again when Playing || Setup is { War: not 0 }: if (Over) _again = true; break; // as soon as nobody is in the middle of this list
             case Word.Bye:
                 if (Setup == null) Stand(member);
-                else { member.Left = true; Lose(member, now); }
+                else { member.Left = member.SaidBye = true; Lose(member, now); }
                 return;
             case Word.Me or Word.Wish or Word.Land or Word.Loaded or Word.Order or Word.Did or Word.Print or Word.SetPace or Word.Turns or Word.Again or Word.Mark or Word.War or Word.Answer or Word.Ask or Word.Try or Word.Sign: return; // a little too late
             default: throw new BadParcelException("That is for the referee to say");
@@ -414,7 +429,7 @@ internal sealed partial class Referee
         _note($"{member.Name} knocks and has {has} of {_next}");
         bool led = member.Presence == Presence.Led;
         (member.Pipe, member.CatchesUp) = (pipe, true);
-        (member.Left, member.Differs) = (false, false);
+        member.Left = member.SaidBye = member.Differs = false;
         member.Prints.Clear();
         member.Orders.Clear();
         if (!Playing)

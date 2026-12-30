@@ -1,0 +1,21 @@
+v_redboat_select0 | 毯子 | [hushed, a little worried] 冷吧？ [tucks you in, soft on 毯子] 盖条毯子。 | -
+v_redboat_select1 | 是我 | [soothing, hums down from 是我] 是我，别怕。 | -
+v_redboat_select2 | 低 | [very mild whisper, dips lower on 低] 您把灯放低点。 | -
+v_redboat_select3 | 哈欠 | [fatherly, sleepy, stretches 哈欠] 您先打完哈欠。 | -
+v_redboat_select4 | 猫 | [steady, low, one step down] 上来吧。 [hushes itself, strokes 猫] 别吵着猫。 | -
+v_redboat_move0 | 水 | [rocked gently, long wave on 水] 让水推着走。 | -
+v_redboat_move1 | 睡着 | [barely there, warm and long on 睡着] 孩子睡着了。 | -
+v_redboat_move2 | 滑 | [short and neat, wood on wood] 收桨。 [滑 drawn out long over still water] 让船自己滑。 | -
+v_redboat_move3 | 水花 | [quick small hush, smiles on 水花] 慢点，别溅起水花。 | -
+v_redboat_move4 | 早起 | [confided softly, 早起 in low earnest] 鱼明天还要早起呢。 | -
+v_redboat_attack0 | 轻点 | [draws the oar through, 轻点 stretched softly] 轻点划，别急。 | 慢慢划，别急。
+v_redboat_attack1 | 去 | [holds them on a thread] 都悄悄的…… [breath leaps free on 去, still hushed] 去！ | 别出声……进！
+v_redboat_attack2 | 吵醒 | [sincere and soft, dips on 吵醒] 吵醒你了，抱歉。 | 打扰你了，抱歉。
+v_redboat_attack3 | 很快 | [lively for once, 很快 light and short] 我们很快就好。 [cools it with one breath] 嘘。 | 就一小会儿。嘘。
+v_redboat_attack4 | 往前 | [firm and low, rising forward on 往前] 一直往前。 [softer, left behind on the water] 好好睡。 | 往前走吧。好好睡。
+v_redboat_ability0 | 一次 | [gathers them in, slow and even] 大家一起。 [confidential, 一次 set down softly] 就这一次。 | 都一起来。就这一次。
+v_redboat_ability1 | 好 | [whisper thin as thread] 看我的手…… [好 falls without weight] 好。 | 都看着我……好。
+v_redboat_ability2 | 没动 | [marvels, 没动 small as a drop] 水都没动一下。 | 一点声音都没有。
+v_redboat_retreat0 | 踮着脚 | [tiny even steps, 踮着脚 tucked in] 踮着脚，回家。 | 轻轻的，回家。
+v_redboat_retreat1 | 好好睡 | [slow lullaby, long and low on 好好睡] 好好睡，各位。 | 晚安，各位。
+v_redboat_retreat2 | 浪花 | [already distant, soft on 浪花, fading] 就是个浪花。嘘。 | 就是一阵风。嘘。

@@ -140,7 +140,7 @@ public partial class Battle
         return new BattleMemory
         {
             Focus = _focus, ZoomTo = _zoomTo, Zoom = _zoom, WantedZoom = _wantedZoom, Yaw = _yaw, Bookmarks = _bookmarks,
-            Selected = Selected, Groups = _groups, Subgroup = Subgroup, OpenTab = OpenTab,
+            Selected = Selected, Groups = _groups, Subgroup = Subgroup, OpenTab = OpenTab, Came = _came,
             Book = Book.Kept, Orders = Waits(_orders), Planned = Waits(_planned), Planning = Planning, LetGo = _letGo, Steered = _steered,
             OrdersGiven = OrdersGiven, LastOrder = _lastOrder, LongestWait = LongestWait,
             SpeedStep = SpeedStep, AtOnce = _atOnce, Follows = _follows, Greeted = _greeted, Clock = _clock, Time = _time,
@@ -162,6 +162,7 @@ public partial class Battle
         Selected.UnionWith(memory.Selected);
         memory.Groups.CopyTo(_groups, 0);
         (Subgroup, OpenTab) = (memory.Subgroup, memory.OpenTab);
+        _came.AddRange(memory.Came);
         Wait(_orders, memory.Orders);
         Wait(_planned, memory.Planned);
         (Planning, _letGo, _steered) = (memory.Planning && memory.Planned.Length > 0, memory.LetGo, memory.Steered); // an empty plan would only swallow the first orders
@@ -221,7 +222,7 @@ public partial class Battle
         [(typeof(Battle), "Watching")] = Lost, [(typeof(Battle), "_fell")] = Lost, [(typeof(Battle), "_sideFell")] = Lost, [(typeof(Battle), "Saved")] = Lost, [(typeof(Battle), "FellOut")] = Told, [(typeof(Battle), "SideFell")] = Told, [(typeof(Battle), "_demo")] = Made, [(typeof(Battle), "Now")] = "read from the match", [(typeof(Battle), "_before")] = "read from the match", [(typeof(Battle), "_spare")] = "read from the match",
         [(typeof(Battle), "_sense")] = "the music listens to the match anew", [(typeof(Battle), "_senses")] = "the music listens to the match anew", [(typeof(Battle), "Heard")] = "the music listens to the match anew",
         [(typeof(Battle), "Base")] = "read from the match", [(typeof(Battle), "Fog")] = "read from the match", [(typeof(Battle), "Routes")] = "asked again by itself", [(typeof(Battle), "_phase")] = "follows from the tick",
-        [(typeof(Battle), "_paused")] = "only a menu over the battle", [(typeof(Battle), "_waits")] = "a match with an order has begun", [(typeof(Battle), "RetryWanted")] = Told, [(typeof(Battle), "Frozen")] = "a loaded match goes on at once", [(typeof(Battle), "_started")] = "a loaded match has started", [(typeof(Battle), "_done")] = "a match with a winner is not saved",
+        [(typeof(Battle), "_paused")] = "only a menu over the battle", [(typeof(Battle), "_waits")] = "a match with an order has begun", [(typeof(Battle), "RetryWanted")] = Told, [(typeof(Battle), "BackWanted")] = Told, [(typeof(Battle), "Frozen")] = "a loaded match goes on at once", [(typeof(Battle), "_started")] = "a loaded match has started", [(typeof(Battle), "_done")] = "a match with a winner is not saved",
         [(typeof(Battle), "_step")] = "a save is made between two ticks", [(typeof(Battle), "_sinceTick")] = "a save is made between two ticks",
         [(typeof(Battle), "_overture")] = Opens, [(typeof(Battle), "_startDoor")] = Opens, [(typeof(Battle), "_tooLate")] = Opens, [(typeof(Battle), "_opened")] = Opens, [(typeof(Battle), "_tracked")] = Opens, [(typeof(Battle), "_hurries")] = Opens, [(typeof(Battle), "_arrivals")] = Opens, [(typeof(Battle), "_carrier")] = Opens, [(typeof(Battle), "_mainAt")] = Opens, [(typeof(Battle), "_towerAt")] = Opens, [(typeof(Battle), "_crewLeaves")] = Opens, [(typeof(Battle), "_honour")] = Opens, [(typeof(Battle), "Landed")] = Told,
         [(typeof(Battle), "_began")] = "life in the world goes on from the tick", [(typeof(Battle), "_finale")] = "a match with a winner is not saved", [(typeof(Battle), "_lift")] = "a match with a winner is not saved", [(typeof(Battle), "_after")] = "a match with a winner is not saved", [(typeof(Battle), "FieldSeen")] = Told, [(typeof(Battle), "_lowered")] = Short, [(typeof(Battle), "_flagged")] = Again, [(typeof(Battle), "Lent")] = "for pictures only",

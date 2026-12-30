@@ -90,8 +90,15 @@ public partial class SelfTest
         Shoot("shared-down");
         await Quietly(() => Raze(0));
         Check("I have none either and still play", match.IsDown(0) && !battle.Now.PlayerOut && !battle.Watching && !main.HasScreen);
-        await Quietly(() => match.World.Add(match.Own(0, Role.BaseVehicle), 0, match.World.Map.Front(match.World.StartOf(2))));
+        await Frames(4);
+        BaseView own = battle.Base!;
+        int saviour = match.Own(0, Role.BaseVehicle);
+        Check("the cards name the base vehicle, for nothing of mine can build", own.LacksCommand && own.Rescue == saviour && own.Wanted(own.Command) == saviour && own.Why(own.Command).Contains(match.World.Types[saviour].Name), own.Why(own.Command));
+        int came = -1;
+        await Quietly(() => came = match.World.Add(saviour, 0, match.World.Map.Front(match.World.StartOf(2))));
         Check("a base vehicle brings me back", !match.IsDown(0));
+        await Frames(4);
+        Check("its picture says where it stands, and the key for the base leads there", battle.HomePlace.DistanceTo(battle.Now.Place[came]) < 5 && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.Built && a.Place.DistanceTo(battle.HomePlace) < 30), $"{battle.HomePlace} {battle.Now.Place[came]}");
         foreach (int size in (int[])[4, 0, 2])
         {
             Video.Set(Setting.InterfaceSize, size);

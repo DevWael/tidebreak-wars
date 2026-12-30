@@ -139,6 +139,17 @@ public sealed partial class SlabFoot : Control
     /// <summary>The page takes its keys away and puts others there.</summary>
     public void Forget() => _small.Clear();
 
+    /// <summary>One key goes, and the line before it.</summary>
+    public void Remove(Button key)
+    {
+        int at = key.GetIndex();
+        if (at > 0 && Keys.GetChild(at - 1) is Groove line) { Keys.RemoveChild(line); line.QueueFree(); }
+        Keys.RemoveChild(key);
+        key.QueueFree();
+        _small.Remove(key);
+        Fit();
+    }
+
     /// <summary>Only the way back stays.</summary>
     public void OnlyBack()
     {

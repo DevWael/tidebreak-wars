@@ -1,0 +1,21 @@
+v_ship_select0 | matin | [level, matin gently lifted] Quel beau matin. | -
+v_ship_select1 | disiez | [polite and even, small lift on disiez] Vous disiez ? | -
+v_ship_select2 | attendra | [light regret, then resolved on attendra] Le thé attendra. | -
+v_ship_select3 | fauteuil | [smooth, bows down onto fauteuil] Prenez donc un fauteuil. | -
+v_ship_select4 | presque | [calm as a glass of water] L'océan est patient. [waits, then dry and small on presque] Moi, presque. | -
+v_ship_move0 | ancre | [clear lift on ancre, rest feather light] L'ancre, je vous prie. | -
+v_ship_move1 | promenade | [murmured, strolls down through promenade] Une petite promenade. | - | speed=normal
+v_ship_move2 | presse | [cool, half aside, presse lightly pressed] Rien ne presse. | -
+v_ship_move3 | vue | [hums into it, warmth opens on vue] Ah, j'aime cette vue. | -
+v_ship_move4 | thé | [unruffled, level, sets thé down like a cup] Nous y serons pour le thé. | -
+v_ship_attack0 | dansions | [bright, up on the toes, dansions lifted] Et si nous dansions ? | Une petite valse ?
+v_ship_attack1 | pardon | [brisk courtesy, three small steps, last pardon longest] Pardon, pardon, pardon. | Pardon, nous passons.
+v_ship_attack2 | maintenant | [silk, holding them all back] Messieurs... [cracks like a flag on maintenant] maintenant ! | Messieurs... en avant !
+v_ship_attack3 | bruit | [courtly, lowers the voice onto bruit] Navré pour le bruit. | Ce sera un peu bruyant.
+v_ship_attack4 | madame | [rising, chest out, madame rings to the end] Mes hommages à madame ! | Bien le bonjour à madame !
+v_ship_ability0 | nous | [quiet pride, nous a little taller] C'est à nous, je crois. | C'est notre tour, je crois.
+v_ship_ability1 | maestro | [rings out, glowing on maestro] Musique, maestro ! | Le grand air, maestro !
+v_ship_ability2 | oreilles | [grand, filling the hall] Mesdames, messieurs... [leans down, confidential, lifts on oreilles] vos oreilles. | Mesdames, messieurs... un peu de bruit.
+v_ship_retreat0 | tard | [mild surprise, light lift on tard] Tiens, il est si tard ? | Oh, il se fait tard.
+v_ship_retreat1 | justement | [clipped, dignity rises on justement] Nous partions, justement. | Nous allions rentrer, justement.
+v_ship_retreat2 | émotions | [lowered voice, a little longer on émotions] Assez d'émotions. [straightens up, two light closing notes] Merci bien. | C'est assez pour aujourd'hui. Merci.

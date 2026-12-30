@@ -23,7 +23,7 @@ m_ten1_fragile0 | frágil | [high, horrified, frágil nearly cracks] ¡Dice frá
 m_ten1_guards0 | mis guardias | [climbs, bursting with pride on mis guardias] ¡Llamé a mis guardias para que nos ayuden! | -
 m_ten1_names0 | cómo se llaman | [all the air goes out, falling] Ay… [tiny, slower, sinking on cómo se llaman] Todavía no saben cómo se llaman ustedes. | -
 m_ten1_scarf1 | bufanda | [teeth together, clipped, shivering slightly] El agua está fría. [stubborn, bufanda flat and heavy] La bufanda se queda. [one hard push forward] Le mando tanques. | El agua está fría. La bufanda se queda. Le mando ayuda.
-m_ten1_leaves2 | Casi | [presents it, broad and grand] Y el mar se va a casa. [boasts loudly, then small on casi] ¡Justo a tiempo! ¡Casi! [small, rising, and waits] ¿Lo hice bien? | -
+m_ten1_leaves2 | Casi | [presents it, broad and grand] Y el mar se va a casa. [boasts loudly, then small on casi] ¡Justo a tiempo! ¡Casi! [small, rising, and waits] ¿Lo hice bien? | - | speed=normal
 m_ten1_praise0 | una máquina | [unsure, behind his hand, half whispered] A una máquina no se la felicita, Comandante. [a stop, breath out] Es… [says it softer, no longer believes it] una máquina. | -
 m_ten1_page0 | en medio | [reading aloud, a proud beginner] Mi manual termina en la página cincuenta, [same tune, medio lifts, cut off mid-flight] en medio de una | -
 m_ten1_half0 | La nuestra | [friendly, quite without surprise, level] Claro. La otra mitad está en la caja fuerte. [a small stop, then slower, leans on la nuestra] La nuestra. | -

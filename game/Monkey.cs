@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 /// lose the focus while a key is held, wish to close the game, and let it stand still for a second.
 ///   --monkey=SEED [--actions=2000] [--from=home|match|teams|survival|mission|start|settings|...]      a page is named as in --screens
 /// With --break-play it is one of the persons of a match together: it never leaves and never closes the game there, but all else it does.
-/// The same seed does the same as long as the game is started with --fixed-fps. Each deed is told, so what came before a fault can be read.
+/// The same seed gives the same deeds. What they meet differs a little, because loading takes real time. Each deed is told, so what came before a fault can be read.
 /// </summary>
 internal sealed partial class Monkey(Main main, int seed) : Node
 {
