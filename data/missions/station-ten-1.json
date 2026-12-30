@@ -41,7 +41,7 @@
     {"type": "missile-team", "player": 2, "count": [1, 2, 2, 3], "at": "south-post", "tag": "watch"}
   ],
   "goals": [
-    {"id": "crates", "text": "Open the three crates", "at": "parcels"},
+    {"id": "crates", "text": "Open the three crates", "at": "parcels", "counts": "Opened", "need": 3},
     {"id": "carry", "text": "Bring the parcel into the fortress", "at": "yard", "until": "Falling", "carry": "ten"},
     {"id": "hold", "text": "Hold it until the sea leaves", "at": "yard", "until": "Falling"}
   ],
