@@ -67,4 +67,20 @@ public class VeteranTests
         for (int t = 0; t < 60 * Second; t++) match.Step();
         Assert.True(map.NeverCloses(Mover.Land, world.CellOf(tank)));
     }
+
+    /// <summary>A finished extractor cannot be put down before a vent is held. Until then the next building is made, and afterwards the queue waits for its place as always.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_finished_extractor_without_a_vent_holds_up_nobody(bool holds)
+    {
+        var match = new Match(Today.Bases(1) with { StartMoney = 50_000 });
+        World world = match.World;
+        int hall = Enumerable.Range(0, world.Count).First(i => world.Player[i] == 0 && world.TypeOf(i).IsCore), extractor = world.Types.Find("brine-extractor"), plant = world.Types.Find("fusion-plant");
+        if (holds) match.Owner[0] = 0;
+        foreach (int type in (int[])[extractor, plant]) match.Give(new Command(0, OrderKind.Build, -1, -1, [world.IdOf(hall)], Type: type));
+        for (int t = 0; t < world.Types[extractor].BuildTicks + 100; t++) match.Step();
+        Assert.True(match.Players[0].Queue[0] is { Ready: true });
+        Assert.Equal(holds ? 0 : 1, Math.Sign(match.Players[0].Queue[1].Work));
+    }
 }
