@@ -49,7 +49,7 @@ public partial class Battle
         if (Match.World.Types[type].Upgrade != null && (Base.Has(type) || Waiting(type) > 0 || Base.Jobs.Any(j => j.Type == type))) return; // once is enough
         if (Base.Jobs.Any(j => j.Type == type && j.State == JobState.Ready)) { StartPlacing(type); return; }
         // Whoever presses in the last two seconds wants to place it, not one more. A second press does order one more.
-        if (_comes != type && Match.World.Types[type] is { Tab: Tab.Structures, IsBuilding: true } && Base.Jobs.Count(j => j.Type == type) == 1 && Base.Jobs.Any(j => j.Type == type && j.State == JobState.Working && j.TicksLeft is >= 0 and <= AsGoodAsReady))
+        if (_comes != type && Match.World.Types[type].IsBuilding && Base.Jobs.Any(j => j.Type == type && j.State == JobState.Working && j.TicksLeft is >= 0 and <= AsGoodAsReady))
         {
             _comes = type;
             _sounds.Play("click");
@@ -69,12 +69,24 @@ public partial class Battle
         else if (!Base.Jobs.Any(j => j.Type == _comes)) _comes = -1;
     }
 
+    /// <summary>The cards of a page, each at the place where it came: a card that comes later stands behind the others, and none goes again. A press never meets another one than was meant.</summary>
+    public int[] Offered(Tab tab)
+    {
+        int[] offers = Base!.Offers(tab);
+        // In a first match, while the hints lead to the first tank, only what can be built comes: each new building brings the next ones.
+        bool few = Settings.Has(Habit.Hints) && Newcomer.IsEased(Match.Setup);
+        foreach (int type in offers)
+            if (!_came.Contains(type) && (!few || Match.World.Types[type].Upgrade == null && Base.Lack[type] is not (Lack.NeedsBuilding or Lack.NoMaker or Lack.OnlyOne) || Base.Jobs.Any(j => j.Type == type))) _came.Add(type);
+        return [.. offers.Where(_came.Contains).OrderBy(t => Match.World.Types[t].Upgrade != null).ThenBy(_came.IndexOf)];
+    }
+    private readonly List<int> _came = [];
+
     /// <summary>Orders what has this number on the open page: 1 to 9, 0 for the tenth, and with Shift ten more. See BuildMenu.NumberOf.</summary>
     private void BuildNumber(int number, bool shift)
     {
         _takesUp = -1;
         int place = (number + 9) % 10 + (shift ? 10 : 0);
-        if (Base!.Offers(OpenTab) is var offers && place < offers.Length) Build(offers[place]);
+        if (Offered(OpenTab) is var offers && place < offers.Length) Build(offers[place]);
     }
 
     /// <summary>Takes the newest job of a type out of the queue. What was paid comes back.</summary>

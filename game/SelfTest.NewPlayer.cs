@@ -135,18 +135,23 @@ public partial class SelfTest
 
         // ---- A press a moment before it is ready ----
 
-        await Tap(Key.Escape);
+        Check("no page stands before the match", !battle.Paused);
         battle.Rest().Wait();
         battle.Match.Players[0].Queue.Clear();
         await Until(() => battle.Base!.Jobs.Count == 0, 100);
         battle.LookAt(new Vector2(base_.X, base_.Z));
-        battle.Build(type);
-        await Until(() => battle.Base!.Jobs.Any(j => j.Type == type), 100);
+        // On every page, and also when one more waits behind it.
+        type = battle.Base!.Offers(Tab.Defences).First(t => world.Types[t].IsBuilding);
+        for (int n = 0; n < 4 && battle.Base!.Missing[type] is >= 0 and var missing; n++) { world.Add(missing, 0, home); battle.SkipTo(battle.Now.Tick + 20); await Frames(2); }
+        battle.OpenPage(Tab.Defences);
+        await Until(() => main.Hud.Part<BuildMenu>().Pictures.ContainsKey(type), 60);
+        battle.Build(type, 2);
+        await Until(() => battle.Base!.Jobs.Count(j => j.Type == type) == 2, 100);
         while (battle.Base!.Jobs.FirstOrDefault(j => j.Type == type, new JobView(-1, -1, default, 0, 0)) is { Type: >= 0, State: not JobState.Ready, TicksLeft: > 35 }) { battle.SkipTo(battle.Now.Tick + 5); await Frames(1); }
         await Click(main.Hud.Part<BuildMenu>().Pictures[type].GetCenter(), MouseButton.Left);
         int ordered = battle.Base!.Jobs.Count(j => j.Type == type) + battle.Waiting(type);
         await Until(() => battle.Placing == type, 200);
-        Check("a press just before it is ready takes it up and orders no second one", ordered == 1 && battle.Placing == type && battle.Base!.Jobs.Count(j => j.Type == type) == 1, $"{ordered} {battle.Placing} {battle.Base!.Jobs.Count}");
+        Check("a press just before it is ready takes it up and orders no more", ordered == 2 && battle.Placing == type && battle.Base!.Jobs.Count(j => j.Type == type) == 2, $"{ordered} {battle.Placing} {battle.Base!.Jobs.Count}");
         await Tap(Key.Escape);
 
         // ---- An extractor in the hand over a vent that nobody holds ----
@@ -202,11 +207,28 @@ public partial class SelfTest
             Shoot("newplayer-no-way");
         }
 
+        // ---- Own soldiers fall where nobody looks ----
+
+        battle.LookAt(new Vector2(base_.X, base_.Z));
+        battle.Paused = true;
+        await Frames(10);
+        battle.Rest().Wait();
+        int near = map.Home(world.StartOf(1), Mover.Land), spot = Enumerable.Range(0, Map.Cells).Where(c => map.CanPark(Mover.Land, c)).MinBy(c => map.Between(c, near)), men = -1;
+        for (int n = 0; n < 3; n++) { men = world.Add(battle.Match.Own(0, Role.Rifles), 0, spot + n); world.Health[men] = 100; }
+        for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == 0 && map.Between(world.CellOf(i), near) < 10_000_000_000L) world.Health[i] = 100;
+        for (int n = 0; n < 3; n++) world.Add(world.Types.Find("halberd"), 1, Enumerable.Range(0, Map.Cells).Where(c => map.CanPark(Mover.Land, c) && map.Between(c, spot) > 400_000_000L * (n + 1)).MinBy(c => map.Between(c, spot)));
+        battle.Paused = false;
+        Alert? Fallen() => battle.Alerts.Newest.FirstOrDefault(a => a.Kind == AlertKind.Lost && battle.Alerts.Clock - a.OwnAt < 2);
+        await Until(() => Fallen() != null, 400);
+        Check("the small map beats where they fell", !battle.OnScreen(base_ with { X = far.X, Z = far.Z }) && Fallen() is { } fell && new Vector2(fell.OwnPlace.X, fell.OwnPlace.Z).DistanceTo(new Vector2(far.X, far.Z)) < 120, $"{Fallen()?.OwnPlace} {far}");
+        await Frames(3);
+        Shoot("newplayer-fallen");
+
         // ---- The main building of the enemy falls before the eyes of the player ----
 
         var told = new List<string>();
         battle.Announced += (text, _) => told.Add(text);
-        int theirs = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == 1 && world.TypeOf(i).Role == Role.Command), near = map.Home(world.StartOf(1), Mover.Land);
+        int theirs = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == 1 && world.TypeOf(i).Role == Role.Command);
         battle.Paused = true;
         await Frames(4);
         battle.Rest().Wait();

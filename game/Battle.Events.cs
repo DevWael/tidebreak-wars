@@ -255,7 +255,7 @@ public partial class Battle
                     _units.Fall(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], FootAt);
                     if (IsEnemy(happened.Unit) || Watching) break;
                     _sounds.Voices.Announce("unit_lost");
-                    if (!OnScreen(spot)) Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
+                    if (!OnScreen(spot) && Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]) is var dead && Now.Player[happened.Unit] == Player) Alerts.Own(dead, Now.Type[happened.Unit], spot);
                     break;
                 }
                 // The young of a carrier have landed too, but on its back, high above the ground.
@@ -285,7 +285,7 @@ public partial class Battle
                 if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && (Now.Kind[happened.Unit] == Mover.Fixed || !OnScreen(spot)))
                 {
                     Alert lost = Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
-                    if (lost.Kind == AlertKind.BuildingLost && Now.Player[happened.Unit] == Player) Alerts.Own(lost, Now.Type[happened.Unit], spot);
+                    if (Now.Player[happened.Unit] == Player) Alerts.Own(lost, Now.Type[happened.Unit], spot);
                 }
                 break;
             case EventKind.Capturing:
