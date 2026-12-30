@@ -337,7 +337,7 @@ public partial class Battle
             }
             _units.Rests(i, kind == Mover.Air && Now.Sits[i] >= 0.97f);
             _units.Draw(i, type, Now.Team[i], Now.Player[i], place, turn, heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? _footAt ??= FootAt : _footBeside ??= FootBeside : null);
-            if (kind == Mover.Foot) { DrawWarrior(i, type, place, heading, level, delta); DrawWork(i, type, delta); }
+            if (kind == Mover.Foot) { DrawWarrior(i, type, place, heading, level, delta); DrawWork(i, type, delta); DrawSpy(i, place, heading); }
             if (kind == Mover.Ship) { DrawVessel(i, type, place, heading, level, delta); DrawWave(i, type, place, heading, level, delta); }
             if (type.Role == Role.Vehicle) DrawVehicle(i, type, place, level, delta);
             DrawUpgrades(i, type, place, heading, level, delta);
@@ -365,6 +365,7 @@ public partial class Battle
         DrawHonour(delta);
         DrawFinale(delta);
         DrawGiants(tick, level, delta);
+        DrawSteps();
         DrawIsle(tick, level, delta);
         Spent.To(Spent.Part.Effects);
         DrawPlaces(level, delta);

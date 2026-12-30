@@ -21,7 +21,7 @@ public partial class Battle
             : target < 0 && still && Joy is { Left: > 0 } && Now.Team[i] == Side && !Now.Active[i] ? Deed.Cheers
             : type.Repairs ? still && (Now.Active[i] || work >= 0 || Match.World.Order[i] == OrderKind.LayMines) ? Deed.Works : Deed.None
             : Now.Locked[i] || Now.Lies[i] && type.Still > 0 ? Deed.LiesLow
-            : Now.Active[i] || type.Hacks > 0 && HacksNow(i) || type.Charms > 0 && CharmsNow(i) ? Deed.Special
+            : Now.Active[i] || type.Hacks > 0 && HacksNow(i) || type.Robs && Now.Robbery[i] > 0 || type.Charms > 0 && CharmsNow(i) ? Deed.Special
             : Deed.None;
         float rise = 0;
         if (target >= 0 && target < Now.Count && Now.Alive[target])
