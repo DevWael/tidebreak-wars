@@ -418,6 +418,7 @@ public sealed partial class Match
         for (int job = old.Queue.Count - 1; job >= 0; job--) if (old.Queue[job].Maker == World.IdOf(building) && !old.Queue[job].Ready && !IsRebuilt(World.Player[building], old.Queue[job].Type)) GiveUp(old, job);
         (int type, int cell, int health, int born, bool legs) = (World.Type[building], World.CellOf(building), World.Health[building], World.Born[building], World.Legs[building]);
         int folds = World.FoldState(building);
+        if (World.TypeOf(building).Role == Role.Command) SpareBase(World.Player[building]);
         World.Remove(building, EventKind.Captured, player);
         int now = World.Add(type, player, cell, legs, quietly: true);
         if (now < 0) return;

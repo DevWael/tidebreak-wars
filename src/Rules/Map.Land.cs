@@ -40,9 +40,10 @@ public sealed partial class Map
     private bool _changed; // something was built, or a bridge fell
 
     /// <summary>Something that follows from the untouched land alone: from the last match that asked for it, or worked out now.</summary>
-    /// <param name="what">What it is, with all that it depends on besides the land and the speed of its sea. A sea that is not at its beginning in the first tick is another one.</param>
+    /// <param name="what">What it is, with all that it depends on besides the land and the speed of its sea. Where its tide begins is a part of it, and a sea that was held is not remembered.</param>
     /// <param name="atEverySpeed">It does not ask how fast the sea comes and goes: nor how long ago it left the mud.</param>
-    internal T Once<T>(object what, Func<T> work, bool atEverySpeed = false) where T : class => _changed || Clock.From > 0 ? work() : (atEverySpeed ? _knownAtEverySpeed : _known).Of(what, work);
+    internal T Once<T>(object what, Func<T> work, bool atEverySpeed = false) where T : class =>
+        _changed || Clock is { From: > 0, WasHeld: true } ? work() : atEverySpeed ? _knownAtEverySpeed.Of(what, work) : _known.Of(Clock.From > 0 ? (Clock.From, what) : what, work);
 
     private static readonly Lock _door = new();
     private static readonly Dictionary<(string Name, SeaSpeed Sea), WeakReference<Lazy<Map>>> _lands = [];

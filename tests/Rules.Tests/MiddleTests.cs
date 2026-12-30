@@ -81,6 +81,41 @@ public class MiddleTests
     }
 
     [Fact]
+    public void A_main_building_that_engineers_take_leaves_the_rest_of_the_base_to_them()
+    {
+        (Match match, int heart, int[] rest) = Beaten(tanks: 12);
+        World world = match.World;
+        world.Health[heart] = world.TypeOf(heart).Health * 10; // a tenth
+        for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Team[i] == 1 && world.TypeOf(i).Damage > 0) world.Remove(i, EventKind.Sold); // nobody else has a part in this
+        int crew = -1, bastion = world.Type[heart];
+        for (int t = 0; t < 40 && world.Alive[heart] && world.Team[heart] == 1; t++)
+        {
+            if (crew < 0 || !world.Alive[crew]) crew = world.Add(match.Own(0, Role.Engineer), 0, world.CellOf(heart) - 12 * world.Map.Width);
+            match.Give(new Command(0, OrderKind.Attack, -1, world.IdOf(heart), [world.IdOf(crew)]));
+            Run(match, 5 * Tide.TicksPerSecond);
+        }
+        Assert.Contains(Enumerable.Range(0, world.Count), i => world.Alive[i] && world.Team[i] == 0 && world.Type[i] == bastion);
+        Run(match, 10 * Tide.TicksPerSecond);
+        Assert.False(match.IsCollapsing(1));
+        Assert.Contains(rest, i => world.Alive[i] && world.Team[i] == 1);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Among_three_sides_only_those_at_his_base_have_beaten_him(bool there)
+    {
+        var match = new Match(MatchSetup.Teams(3, "Storm Coast", "1v1v1", BotLevel.Easy) with { MapKnown = true });
+        World world = match.World;
+        Run(match, 6 * 60 * Tide.TicksPerSecond);
+        int[] hearts = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == 1 && world.TypeOf(i).Role is (Role.Command or Role.BaseVehicle))];
+        for (int n = 0; n < 40; n++) world.Add(match.Own(0, Role.Tank), 0, world.Map.Home(world.StartOf(there ? 1 : 0), Mover.Land));
+        foreach (int i in hearts) world.Remove(i, EventKind.Destroyed);
+        Run(match, Tide.TicksPerSecond + 5);
+        Assert.Equal(there, match.IsCollapsing(1));
+    }
+
+    [Fact]
     public void A_match_saved_in_the_middle_of_it_goes_on_as_the_other()
     {
         var states = new List<MatchState>();
