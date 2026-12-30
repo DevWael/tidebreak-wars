@@ -483,6 +483,7 @@ public partial class SelfTest
         GetViewport().Disable3D = false;
         GD.Print($"      loading it takes {watch.Elapsed.TotalSeconds:F1} s, the world included, and {worked:F1} s of work");
         Check("and it can be loaded with less than 8 s of work, and no land is worked out again", worked < 8 && Map.LandsMade == lands && Landscape.Made == grounds && Running() is { } large && large != old && large.Match.Setup.Map == Map.PracticeEight, $"{worked:F1} s of work, {Map.LandsMade - lands} and {Landscape.Made - grounds} made");
+        await CheckRestart();
         main.ShowHome();
         await Frames(3);
 
@@ -493,6 +494,45 @@ public partial class SelfTest
         bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
         // Of a list that scrolls the buttons may lie below the edge, all others not.
         bool Listed() => Find<Button>(main).Where(b => b.IsVisibleInTree() && b.GetParent().GetParent() is not ScrollContainer).All(b => GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
+        // ---- Once more from the beginning ----
+        async Task CheckRestart()
+        {
+            battle = Running()!;
+            await Restart();
+            Check("a match of one minute begins anew at once", !Find<EndQuestion>(main).Any() && await Another(), $"{battle.Now.Tick}");
+            battle.SkipTo(130 * Tide.TicksPerSecond);
+            await Frames(3);
+            await Restart();
+            Shoot("saves-restart");
+            Check("after two minutes it asks first, and says that the match is saved", Find<EndQuestion>(main).Any() && Says("Saved by itself") && Fits() && Inside() && Running() == battle);
+            await Tap(Key.Escape);
+            await Frames(3);
+            Check("Esc closes only the question", !Find<EndQuestion>(main).Any() && Find<PauseScreen>(main).Any() && Running() == battle);
+            await Press("Restart match");
+            await Frames(3);
+            await Click(Find<EndQuestion>(main).Single().FindChild("Yes", owned: false).GetNode<Button>(".").GetGlobalRect().GetCenter(), MouseButton.Left);
+            int ended = battle.Now.Tick;
+            Check("and with yes it begins anew, and the old one can be loaded", await Another() && battle.Now.Tick < 200 && Autos().Any(s => s.Head!.Tick - ended is 0 or 1), $"{battle.Now.Tick}, {string.Join(" ", Autos().Select(s => s.Head!.Tick))}, not {ended}");
+        }
+
+        async Task Restart()
+        {
+            await Tap(Key.Escape);
+            await Frames(3);
+            await Press("Restart match");
+            await Frames(3);
+        }
+
+        async Task<bool> Another()
+        {
+            Battle before = battle;
+            await Done(() => Running() is { } b && b != before && !main.HasScreen);
+            if (Running() is not { } next || next == before) return false;
+            HideWorld(battle = next);
+            await Frames(3);
+            return true;
+        }
+
         async Task Written() { for (int n = 0; n < 3; n++) { await Frames(4); await Saves.Written; } }
 
         async Task Type(string text)
