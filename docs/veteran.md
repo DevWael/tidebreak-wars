@@ -21,7 +21,7 @@ Number 2 of the list below, with number 14. The same armies on both sides, one w
 - **How the lanes are dealt.** The first version went by the place at the goal alone. There every kind has a corner for itself, so 16 tanks still went two abreast: seen in the game, not in the numbers. The second gave every kind the whole breadth and won more fights, but small squads wove through one another and lost missions (21 of 72 and not 40). Now only a kind with five and more takes the whole breadth.
 - **On the way**, 60 units: nine of ten are there after 177 s and not 189 s, over a bridge after 206 s and not 211 s. Nobody drowned.
 - **Through the ebb**, 50 and 80 tanks on five coasts: all come over, nobody drowns, 82 to 95% of them with somebody beside them on the flats. That was measured with the second version; the rules tests check it for this one.
-- **A tick** with eight Admirals, eight matches of nine minutes: 2.35 ms with the front and 2.21 ms without. In six of them it is the same. In two a computer raises walls beside armies on their way: everybody near looks for a new way, and starts again with each further wall. That happens without a front too.
+- **A tick** with eight Admirals, eight matches of nine minutes: 2.35 ms with the front and 2.21 ms without. In six of them it is the same. In the other two units looked for ways that are not there, again and again; it was not the walls that a computer raises, as it seemed at first: see [speed.md](speed.md#the-rules-december-28-2026).
 - **Powers** of computers, 60 matches on Hard each: 3.45 uses a match with and without the front.
 - **Not measured:** ships, and what a front does in matches of more than two sides.
 

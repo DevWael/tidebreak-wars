@@ -339,4 +339,19 @@ A tick has 50 ms, and the pictures need some of them. The heaviest match we know
 - **Roots** need two divisions and not up to 31 steps (`Numbers.Sqrt`).
 - **What follows from the land alone** is worked out once for all matches on it (`Map.Once`): the ways to the vents, of trucks, to harbours and places. A slow and a very slow sea have the same land as the normal one.
 
+**December 30, 2026: who searched for nothing.** Eight Admirals, nine minutes, four coasts with a moving sea, one seed each, alone on the machine. These matches change, so a part of the difference is luck.
+
+| Mean of a tick | Before | Now |
+| --- | --- | --- |
+| Earned money, four coasts together | 1.74 ms | 1.22 ms |
+| Of these Great Delta alone | 3.12 ms | 1.36 ms |
+| Money without end, four coasts together | 5.80 ms | 5.14 ms |
+| The worst half minute of all eight | 13.7 ms | 8.6 ms |
+
+- **A place under a wall of one's own side.** A gold truck had its place at the gold there. Nobody gets to it, so it looked over the whole map, a million cells, and was sent out again, 18 times in one match. Now it stops beside, as with a house (`World.GoBeside`).
+- **A ship aground** measured the whole map before it was told that it cannot move. That is known at once now (`PathFinder.Begin`).
+- **The long second search** began again whenever somebody built anything. Now it goes on, and only the way that it has found is looked at in the end (`PathFinder.CanDrive`).
+- With the sea standing still, as at low water, none of this happens and nothing is won: four matches there have the same fingerprints before and after.
+- **What the front costs** ([veteran.md](veteran.md)): 5.6 ms a tick and not 5.2 in four rich matches of eleven minutes at low water, with 1 % more units. 0.2 ms of it are the looks for a lane beside the way; they ask less now, and give the same lanes (0.05 ms won). To look every eighth tick and not every fourth would win a little more and change matches: not done.
+
 **How to change something here:** `prints` before and after, and compare the lists. `ticks` alone on the machine, because the times of a cloud machine differ by half from one minute to the next.
