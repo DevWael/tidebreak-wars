@@ -13,17 +13,32 @@ namespace TidebreakWars.TogetherTest;
 /// </summary>
 internal static class WarVillages
 {
-    public static int Run(int people, int rounds, int until, int wars, int seed, Weather weather, int speed, string story)
+    public static int Run(int people, int rounds, int until, int wars, int seed, Weather weather, int speed, string story, bool last = false)
     {
         int failed = 0;
         for (int n = 0; n < wars; n++)
         {
-            string told = Play(people, rounds, until, seed + n, weather, speed, story);
+            string told = Play(people, last ? 1 : rounds, until, seed + n, weather, speed, story, last ? AtLast((ulong)(seed + n)) : null);
             Console.WriteLine($"war {seed + n}: {told}");
             if (told.StartsWith("FAIL")) failed++;
         }
         Console.WriteLine(failed == 0 ? $"WAR PASS {wars} of {wars}" : $"WAR FAIL {failed} of {wars}");
         return failed;
+    }
+
+    /// <summary>A war that has come to its last battle. The rounds before were won or lost without a match.</summary>
+    public static Alliance AtLast(ulong seed)
+    {
+        for (; ; seed += 1000)
+        {
+            Alliance war = Alliance.Begin(seed, "egypt", BotLevel.Medium);
+            for (int n = 0; n < 60 && !war.War.Over && !war.War.IsLast; n++)
+            {
+                war.Choose(Coast.Regions.Select(r => r.Number).Where(r => war.War.FightFor(r) != null).MaxBy(r => war.War.Gains(r).Length), [new Friend(9, "Nour", "egypt", 0)]);
+                war.Finish(war.War.Mark, n % 4 != 2, []);
+            }
+            if (!war.War.Over) return war;
+        }
     }
 
     private sealed class Seat(string name, Passport pass, BadCarrier carrier, Participant one)
@@ -48,7 +63,7 @@ internal static class WarVillages
         var bad = new List<string>();
         Passport[] passes = [.. Enumerable.Range(0, people).Select(n => Passport.New($"P{n}", Country.All[n].Id))];
         war ??= Alliance.Begin((ulong)seed, "egypt", BotLevel.Medium);
-        int began = war.War.Round, carriers = 0;
+        int began = war.War.Round, before = war.Rounds.Count, carriers = 0;
 
         Seat Sit(int who, IPEndPoint? at)
         {
@@ -91,6 +106,7 @@ internal static class WarVillages
                 else if (session.Stage == Stage.Playing && !seat.Finished && seat.One.Match is { } match && (match.Winner >= 0 || match.World.Tick >= until))
                 {
                     int mark = match.Setup.War;
+                    if (match.Setup.Leader >= 0) events.Add($"{seat.Name}: last battle, tick {match.World.Tick}, winner {match.Winner}, print {match.Fingerprint():x16}");
                     session.FinishRound(match, match.Winner >= 0 ? match.Winner == 0 : mark % 4 != 0);
                     kept[seat.Name] = session.War!;
                     (seat.Finished, seat.Seen, seat.OverAt) = (true, false, now);
@@ -145,7 +161,7 @@ internal static class WarVillages
         }
         if (all.Sum(s => s.One.Session.WarsApart) is var differ && differ != apart) bad.Add($"{differ} wars apart instead of {apart}");
         Alliance last = all[0].One.Session.War!;
-        if (last.Rounds.Count == 0 || last.Rounds.Any(r => r.Deeds.Length == 0)) bad.Add("nobody has done anything");
+        if (last.Rounds.Count == before || last.Rounds.Skip(before).Any(r => r.Deeds.Length == 0)) bad.Add("nobody has done anything");
         string facts = $"{last.War.Round - began} rounds, {last.War.Wins} won and {last.War.Losses} lost, {last.War.Holds(0)} regions, {all.Count} at the table, {now / 1000} s, war {last.Print():x16}, {string.Join(", ", last.Friends.Select((f, n) => $"{f.Name} {last.SumOf(n).Rounds} rounds {last.SumOf(n).Beaten} beaten"))}{(events.Count > 0 ? "; " + string.Join("; ", events) : "")}";
         end?.Invoke(last);
         foreach (Seat seat in all) seat.One.Dispose();
