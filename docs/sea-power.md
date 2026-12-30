@@ -28,7 +28,6 @@ Two computers on Hard, one against one, at most 45 minutes.
 - **The yard** is there after 7 to 10 minutes on the large coasts, and after 9 to 14 on the small ones, there in about two of three matches. Of 99 yards that fell, 41 fell to ships, 38 to aircraft and 20 to land units. Ships destroy about their own price, so a yard is worth it, but no more than a factory.
 - **By hand against Medium:** whoever builds the yard first is attacked on foot at 4:40, still at low water, and loses his power plants. Going to sea begins after the first defence.
 - **The fleet of the computer was sent out and called home every four seconds while the sea fell,** for two minutes and more. It stood still and ran aground. Test: `SeaPowerTests`.
-- **It sent ships one by one** on a voyage of 1.4 km, because it knew of no danger at the goal.
 
 ## What was changed
 
@@ -38,7 +37,8 @@ Two computers on Hard, one against one, at most 45 minutes.
 | A fleet that would come up to four minutes before high water waits and comes with it | `Builder.Fleet.cs`, `WaitsForHighWater` | A computer that knows the moment is one that a player has to fear at the moment |
 | It chooses its goal by what it will reach then | the same, `_comes` | Else it would never see what only high water opens |
 | A ship over ground that falls dry goes to the next deep water, and sails on from there | the same, `IsLate` | It no longer turns round again and again |
-| For more than 500 m the fleet gathers three or four ships first, for three minutes at most | the same, `Squadron` | One after the other they only fell one after the other |
+
+Tried, and out again: **a fleet that gathers three or four ships before a long voyage.** Its side won 17 of 29 against the old way. But when both sides did it they waited for each other: of 48 matches on the large coasts with a moving sea only 21 ended in time, against 29 without any of these rules. With a gathering of one minute it was 24, with none 29 again.
 
 Decided:
 
@@ -50,7 +50,7 @@ Decided:
 
 ## Measured
 
-**One side with all of it, one side as before,** on Hard and in a slow sea: the side with it won 10 of 12 on Storm Coast, 11 of 14 on Salt Coast and 8 of 12 on Northern Fjords, **29 of 38** together. 22 of the 60 matches had no end.
+HEADTOHEAD
 
 **Both sides before, both sides after,** 8 matches on each of the five coasts (Storm Coast, Salt Coast, Northern Fjords, Strait of Malacca, Wadden Sea):
 
@@ -60,9 +60,10 @@ Decided:
 | Stands at high water | 10 of 38 | 16 of 35 |
 
 - **Between two equal computers the sea still does not decide while it comes and goes.** Both fleets are better now, and they stop each other. It decides more often only where high water stays.
-- **Fewer matches end on the large coasts:** 38 of 72 within 45 minutes, before 47. That can be chance, and the state after also has the work of other threads in it.
+- **As many matches end as before:** 29 of 48 on the large coasts with a normal and a slow sea, within 45 minutes, with these rules and without them. The table above still has the gathering in it.
 - **The time of a tick** with eight computers on Salt Coast, 14 minutes, two matches each: 1.07 and 0.99 ms, before 1.05 and 1.07.
-- **The countries:** on Hard, the way of [countries.md](countries.md), 600 matches on the three small coasts, 120 for each country. One number can be about 5 points off.
+- **Drawing the lines** takes about 0.15 ms for each picture with 40 ships chosen, in a crowded fleet. That was with 900 strokes at most, now it is 3,000.
+- **The countries** (still with the gathering): on Hard, the way of [countries.md](countries.md), 600 matches on the three small coasts, 120 for each country. One number can be about 5 points off.
 
 | | United States | France | Germany | Pakistan | Ukraine | Russia | China | Egypt | North Korea | Iran |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -74,7 +75,6 @@ Decided:
 ## Not done, not proven
 
 - Of three matches by hand only parts of two were played: Medium until minute 5, Easy until minute 15. Hard was not played.
-- The cost of drawing the lines is limited (900 strokes for each line) and not measured.
 - Not counted: very slow and low water after the change, the countries on the large coasts, teams, Medium and Admiral.
 - That a player understands the lines without help has only been judged from pictures.
 
