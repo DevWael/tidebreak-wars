@@ -10,7 +10,7 @@ public partial class Battle
     private const int MostGuns = 16;                // so many ships draw their reach; more of them lie side by side anyway
     private readonly List<(Vector2 Place, float Now, float High)> _guns = [];
     private bool? _wasHigh;                         // null before the first picture: a loaded match has no turn of the sea behind it
-    private const int MostStrokes = 900;
+    private const int MostStrokes = 3000;
     private const float Moment = 4;                 // s
     private float _moment;
     private float _swell = 1;                       // from 0 to 1 while the reach grows at the turn of the sea
@@ -78,7 +78,7 @@ public partial class Battle
     /// <summary>One line of short strokes around all circles together: what lies inside of another one is left out.</summary>
     private void ReachLine(float level, float grown, Color colour, float step, float size)
     {
-        // Never more than some hundred strokes, however many ships there are.
+        // Never more than some thousand strokes, however many ships there are.
         step = Math.Max(step, _guns.Sum(g => g.High) * Mathf.Tau / MostStrokes);
         foreach ((Vector2 middle, float low, float top) in _guns)
         {
