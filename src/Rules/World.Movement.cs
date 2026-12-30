@@ -212,6 +212,7 @@ public sealed partial class World
                     if (_load[i] != 0 && Carries(i)) speed = speed * LoadedPace / 100;
                     speed = Dragged(i, speed);
                     if (TypeOf(i).Swims > 0 && IsAfloat(i)) speed = speed * TypeOf(i).Swims / 100;
+                    if (TypeOf(i).Robs && !IsMasked(i)) speed = speed * RunsAway / 100;
                     if (TypeOf(i).Fins > 0 && IsSwimming(i)) speed = speed * TypeOf(i).Fins / 100;
                     if (OnLane(i, out int laneX, out int laneY)) DriveTo(i, laneX, laneY, speed, out moveX, out moveY); else Drive(i, target, speed, out moveX, out moveY);
                     if (_idle[i] > 0) Stuck++;

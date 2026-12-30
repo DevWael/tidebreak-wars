@@ -41,6 +41,7 @@ public partial class Battle
         {
             case EventKind.Unmasked:
                 _sounds.PlayAt("deny", place, rest: 4);
+                if (!Watching && happened.Other == Player && Now.Robbery[happened.Unit] <= 0 && WatcherOf(happened.Unit) is >= 0 and var watcher) Announce(T($"Found by: {T(Match.World.TypeOf(watcher).Name)}"), Look.Danger);
                 if (!Watching && happened.Other != Player && IsEnemy(happened.Unit) && NearOwn(place)) { Alerts.Add(AlertKind.Spy, place); Hear("base_attacked", "alert"); }
                 break;
             case EventKind.Robbed:
@@ -121,6 +122,33 @@ public partial class Battle
 
     private bool IsEnemyPlayer(int player) => Match.World.SideOf(player) != Side;
 
+    /// <summary>From how far somebody in sight sees through a mask, in m, or 0.</summary>
+    private float WatchesWithin(int i)
+    {
+        UnitType type = Match.World.Types[Now.Type[i]];
+        return !Now.Alive[i] || Now.Team[i] == Side || Now.Asleep[i] || Now.Unpowered[i] ? 0 : type.Role == Role.Scout ? World.ScoutSeesThrough / 1000f : type.IsBuilding && type.Damage > 0 && !type.IsOfPlace ? World.TurretSeesThrough / 1000f : 0;
+    }
+
+    /// <summary>The nearest of those in sight who has found him, or -1.</summary>
+    private int WatcherOf(int spy)
+    {
+        int best = -1;
+        for (int i = 0; i < Now.Count; i++)
+            if (WatchesWithin(i) is > 0 and var reach && Now.Place[i].DistanceTo(Now.Place[spy]) is var far && far < reach + 6 && (best < 0 || far < Now.Place[best].DistanceTo(Now.Place[spy]))) best = i;
+        return best;
+    }
+
+    /// <summary>Whoever leads a spy sees how far those look who would find him.</summary>
+    private void DrawWatchers(float level)
+    {
+        if (Watching) return;
+        int spy = -1;
+        foreach (int i in Selected) if (i < Now.Count && Now.Alive[i] && Now.Spies[i] != SpyLook.None) { spy = i; break; }
+        if (spy < 0) return;
+        for (int i = 0; i < Now.Count; i++)
+            if (WatchesWithin(i) is > 0 and var reach && Now.Place[i].DistanceTo(Now.Place[spy]) < 110) Dots(PlaceOf(i), level, reach, new Color(1, 0.3f, 0.2f, 0.75f));
+    }
+
     /// <summary>Whether a place is beside an own building.</summary>
     private bool NearOwn(Vector3 place)
     {
@@ -136,8 +164,9 @@ public partial class Battle
         if (_steps.Count < 300) _steps.Add((place, heading, _steps.Count % 2 == 0, _clock));
     }
 
-    private void DrawSteps()
+    private void DrawSteps(float level)
     {
+        DrawWatchers(level);
         NoticeThefts();
         _steps.RemoveAll(s => _clock - s.Born > StepLasts || _clock < s.Born);
         foreach ((Vector3 at, float heading, bool left, double born) in _steps)

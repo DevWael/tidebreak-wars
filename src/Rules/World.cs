@@ -254,7 +254,7 @@ public sealed partial class World
         (_worn, _giftAt) = (new int[capacity], new int[capacity]);
         (_shelter, _ring, _charge, _chargeOn, _chargedAt, _holdsUntil, _hauled) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
         _folds = new int[capacity];
-        (_bareUntil, _loiters, _wetAt, _locksUntil) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
+        (_bareUntil, _loiters, _looks, _wetAt, _locksUntil) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
         (_keeper, _boatAt) = (new int[capacity], new int[capacity]);
         _within = new int[capacity];
         (Houses, _burns, _holder, _sidesIn) = ([.. Map.Houses.Select(h => h.Health * 100)], new int[Map.Houses.Length], new int[Map.Houses.Length], new int[Map.Houses.Length]);
@@ -399,7 +399,7 @@ public sealed partial class World
             (_store[i], _empty[i], _heat[i], _heatOn[i], _bondDamage[i], _bondRange[i], _fed[i]) = (0, false, 0, 0, 0, 0, false);
             (_haste[i], _rapid[i], _slack[i]) = (0, 0, 0);
             (_keeper[i], _boatAt[i]) = (0, 0);
-            (_bareUntil[i], _loiters[i], _wetAt[i], _locksUntil[i]) = (0, 0, 0, 0);
+            (_bareUntil[i], _loiters[i], _looks[i], _wetAt[i], _locksUntil[i]) = (0, 0, 0, 0, 0);
             (_landsAt[i], _setOffAt[i], _overX[i], _overY[i], _downAt[i], _crossFrom[i]) = (0, 0, 0, 0, 0, 0);
             (_copyOf[i], _copyUntil[i], _charmedBy[i], _native[i], _charmFrom[i], _lure[i], _lured[i]) = (0, 0, 0, 0, 0, 0, 0);
             (_movedAt[i], _watch[i], _breach[i], _siege[i]) = (0, 0, 0, 0);

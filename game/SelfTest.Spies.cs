@@ -116,5 +116,21 @@ public partial class SelfTest
         await Frames(12);
         Check("the next unit goes to the thief, with a sign over it", battle.JustStolen.ToArray() is [{ Ours: true } gone] && battle.Now.Player[gone.Unit] == 0);
         Shoot("spies-unit");
+
+        // ---- Whoever would find him: a ring, a warning, and time to turn round ----
+
+        int turret = await Put("pillbox", 1, Place("pillbox"));
+        spy = await Put("understudy", 0, world.CellOf(turret) + 13 * wide);
+        await Until(() => battle.Now.Alive[turret], 60);
+        battle.LookFrom(Flat(battle.Now.Place[turret]) + new Vector2(0, 8), 55, 0);
+        battle.SelectOnly(spy);
+        world.Give(new Command(0, OrderKind.Move, world.CellOf(turret) + 4 * wide, -1, [world.IdOf(spy)]));
+        await Until(() => battle.Now.LookedAt[spy] > 0.3f, 300);
+        Check("he is warned before he is found", battle.Now.LookedAt[spy] > 0.3f && battle.Now.Spies[spy] == SpyLook.Masked, $"{battle.Now.LookedAt[spy]} {battle.Now.Spies[spy]}");
+        Shoot("spies-watched");
+        await Until(() => battle.Now.Spies[spy] == SpyLook.Bare, 100);
+        await Frames(3);
+        Check("and then he is found", battle.Now.Spies[spy] == SpyLook.Bare);
+        Shoot("spies-found");
     }
 }

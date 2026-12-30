@@ -365,7 +365,7 @@ public partial class Battle
         DrawHonour(delta);
         DrawFinale(delta);
         DrawGiants(tick, level, delta);
-        DrawSteps();
+        DrawSteps(level);
         DrawIsle(tick, level, delta);
         Spent.To(Spent.Part.Effects);
         DrawPlaces(level, delta);

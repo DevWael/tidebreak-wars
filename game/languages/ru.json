@@ -5150,6 +5150,9 @@
   "A spy. Looks like an enemy soldier and robs one enemy building. No weapon.": "Шпионка. Похожа на солдата врага и грабит одно здание. Без оружия.",
   "Scout drones, turrets, walls, sonar": "Дроны-разведчики, турели, стены, сонар",
   "Swims fast, and nobody sees her in deep water": "Быстро плавает, и на глубине её никто не видит",
-  "A spy in your base": "Шпион на вашей базе"
+  "A spy in your base": "Шпион на вашей базе",
+  "Watched! Go away": "Замечен! Уходите",
+  "Found by: {0}": "Раскрыт: {0}",
+  "Goes to rob": "Идёт грабить"
  }
 }

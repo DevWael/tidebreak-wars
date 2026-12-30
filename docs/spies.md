@@ -29,7 +29,9 @@ Each union has one spy. To an enemy he looks like the simplest soldier of that e
 
 Water does not take the mask off: a masked man may swim. Only Rusalka goes under.
 
-Without his mask everybody sees him for 10 seconds. Then he puts it on again, if nobody sees through it.
+**Before a scout or a turret finds him there are one and a half seconds.** Whoever leads him sees red dots where they look, and "Watched! Go away" over him. When he is found, a few words say by whom.
+
+Without his mask everybody sees him for 10 seconds, and he runs half as fast again. Then he puts it on again, if nobody sees through it.
 
 **The hint for a person who looks well:** he is one man where a squad has three, he has no bar, he does not obey. And every 6 seconds his mask slips for half a second: the hat shows, or the snorkel.
 
@@ -53,9 +55,9 @@ Six signs, six things to remember. The same building cannot be robbed again for 
 - **The robbed one** notices it two seconds later: the same sign in red, a few words, and a mark on the small map.
 - **A stolen unit** carries a mask over its head for 12 seconds and drives to the base of the thief before the eyes of both.
 
-| The mask slips | The light is out |
-| --- | --- |
-| ![](../design/shots/spies-slip.jpg) | ![](../design/shots/spies-power.jpg) |
+| The mask slips | The light is out | Somebody looks at him |
+| --- | --- | --- |
+| ![](../design/shots/spies-slip.jpg) | ![](../design/shots/spies-power.jpg) | ![](../design/shots/spies-watched.jpg) |
 
 ## The computers
 

@@ -11,6 +11,10 @@ public sealed partial class World
     public const int ScoutSeesThrough = 35_000, TurretSeesThrough = 14_000;
     /// <summary>Who stands still this near to an enemy building for this long gives himself away.</summary>
     public const int LoiterReach = 30_000, LoiterTicks = 8 * Tide.TicksPerSecond;
+    /// <summary>So long somebody has to look before he sees through a mask: time to turn round.</summary>
+    public const int LookTicks = 3 * Tide.TicksPerSecond / 2;
+    /// <summary>Without his mask he runs, in percent of his speed.</summary>
+    public const int RunsAway = 150;
     /// <summary>Every so often the mask slips for a moment: that is the hint for whoever looks well.</summary>
     public const int SlipEvery = 6 * Tide.TicksPerSecond, SlipTicks = Tide.TicksPerSecond / 2;
     /// <summary>So long somebody who was in the water leaves wet footsteps.</summary>
@@ -19,6 +23,7 @@ public sealed partial class World
     private bool _hasSpies;                     // most matches have none
     private readonly int[] _bareUntil;          // of a spy: until when everybody sees who he is
     private readonly int[] _loiters;            // of a spy: ticks that he has stood beside an enemy building
+    private readonly int[] _looks;              // of a spy: ticks that somebody who sees through masks has looked at him
     private readonly int[] _wetAt;              // of a spy: the tick after the last one in the water
     private readonly int[] _locksUntil;         // of a building: until when nobody can rob it again
 
@@ -28,6 +33,8 @@ public sealed partial class World
     public bool IsSpy(int i) => TypeOf(i).Robs;
     /// <summary>An enemy sees one of his own soldiers in him.</summary>
     public bool IsMasked(int i) => _hasSpies && TypeOf(i).Robs && Tick >= _bareUntil[i];
+    /// <summary>How near he is to being found out by somebody who looks at him, from 0 to 1000.</summary>
+    public int LookedAt(int i) => IsMasked(i) ? Math.Min(1000, _looks[i] * 1000 / LookTicks) : 0;
     /// <summary>Ticks until he has his mask on again.</summary>
     public int BareLeft(int i) => Math.Max(0, _bareUntil[i] - Tick);
     /// <summary>His mask slips in this tick: whoever looks at him sees it. Each has a rhythm of his own.</summary>
@@ -59,7 +66,7 @@ public sealed partial class World
     {
         if (IsMasked(i)) Note(EventKind.Unmasked, i, Player[i]);
         _bareUntil[i] = Math.Max(_bareUntil[i], Tick + ticks);
-        _loiters[i] = 0;
+        (_loiters[i], _looks[i]) = (0, 0);
     }
 
     /// <summary>What a spy does with an order: he goes to the door of an enemy building and works on its lock.</summary>
@@ -101,7 +108,8 @@ public sealed partial class World
             if (IsSwimming(i)) _wetAt[i] = Tick + 1;
             if (IsSunk(i)) { _loiters[i] = 0; continue; }
             _loiters[i] = IsMoving(i) || AtDoor(i) || !IsBesideEnemy(i) ? 0 : _loiters[i] + 1;
-            if (Tick - _lastHit[i] < 2 || IsOnWall(i) || _loiters[i] >= LoiterTicks || IsSeenThrough(i)) Unmask(i);
+            _looks[i] = IsSeenThrough(i) ? Math.Min(LookTicks, _looks[i] + 1) : Math.Max(0, _looks[i] - 1);
+            if (Tick - _lastHit[i] < 2 || IsOnWall(i) || _loiters[i] >= LoiterTicks || _looks[i] >= LookTicks) Unmask(i);
         }
     }
 
@@ -129,6 +137,6 @@ public sealed partial class World
     {
         if (!_hasSpies) return;
         for (int i = 0; i < Count; i++)
-            if ((_bareUntil[i] | _loiters[i] | _wetAt[i] | _locksUntil[i]) != 0) { hash.Add((long)_bareUntil[i] << 32 | (uint)_loiters[i]); hash.Add((long)_wetAt[i] << 32 | (uint)_locksUntil[i]); }
+            if ((_bareUntil[i] | _loiters[i] | _looks[i] | _wetAt[i] | _locksUntil[i]) != 0) { hash.Add((long)_bareUntil[i] << 32 | (uint)(_loiters[i] << 8 | _looks[i])); hash.Add((long)_wetAt[i] << 32 | (uint)_locksUntil[i]); }
     }
 }

@@ -4898,6 +4898,9 @@
   "A spy. Looks like an enemy soldier and robs one enemy building. No weapon.": "スパイ。敵兵に見え、敵の建物1つから盗みます。武器なし。",
   "Scout drones, turrets, walls, sonar": "偵察ドローン、砲塔、壁、ソナー",
   "Swims fast, and nobody sees her in deep water": "速く泳ぎ、深い水の中では見つかりません",
-  "A spy in your base": "基地にスパイがいます"
+  "A spy in your base": "基地にスパイがいます",
+  "Watched! Go away": "見られている！離れて",
+  "Found by: {0}": "発見者：{0}",
+  "Goes to rob": "盗みに行く"
  }
 }
