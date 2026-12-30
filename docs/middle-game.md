@@ -61,7 +61,7 @@ Computers against each other, the same coasts, countries and powers before and a
 | --- | --- | --- | --- | --- | --- | --- |
 | 1v1 Medium, before | 48 | 26.3 ± 1.4 | 0 | 4.7 ± 0.5 | 4,800 | 18 : 30 |
 | **after** | 120 | 24.3 ± 1.0 | 2 | **2.7 ± 0.3** | **6,300** | 63 : 55 |
-| 1v1 Hard, before | 48 | 33.9 ± 2.6 | 7 | 5.8 ± 0.8 | 8,100 | 15 : 25 |
+| 1v1 Hard, before | 48 | 34.3 ± 2.3 | 8 | 6.0 ± 0.7 | 8,100 | 15 : 25 |
 | **after** | 48 | 28.0 ± 2.2 | 4 | 4.9 ± 0.7 | **9,200** | 19 : 25 |
 | 2v2 Medium, before | 36 | 32.7 ± 1.6 | 1 | 7.6 ± 0.5 | 10,400 | (both levels) 48 : 21 |
 | after | 36 | 33.6 ± 1.7 | 1 | 8.6 ± 0.7 | 12,100 | (both levels) 49 : 20 |
