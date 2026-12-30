@@ -1,7 +1,7 @@
 using TidebreakWars.Rules;
 
 
-/// <summary>Plays missions with the pilot of the tests and tells what happens: missions [id] [level] [skill=50] [friend=50] [story] [trace] [file=PLAN.json]. file: a plan that is not built in yet. luck=N: with that file, other dice. two: all missions for two. friend: how much of his army the second person uses, as skill for the first. trace: where everybody is, every ten seconds.</summary>
+/// <summary>Plays missions with the pilot of the tests and tells what happens: missions [id] [level] [skill=50] [friend=50] [story] [trace] [file=PLAN.json]. file: a plan that is not built in yet. luck=N: with that file, other dice. two: all missions for two. nolift: ships reach no further at high water. friend: how much of his army the second person uses, as skill for the first. trace: where everybody is, every ten seconds.</summary>
 internal static class Missions
 {
     public static void Run(string[] words)
@@ -38,6 +38,7 @@ internal static class Missions
         var match = new Match(plan.Setup(level, plan.Players[0].Base && skill > 0 ? level : null));
         MissionPilot[] pilots = plan.IsTwo ? [new(match, skill), new(match, friend, (byte)plan.Friend)] : [new(match, skill)];
         World world = match.World;
+        if (Environment.GetCommandLineArgs().Contains("nolift")) world.Unlifted = ~0; // as if high water did nothing for the guns of ships
         world.KeepEvents = true;
         string Now() => $"{world.Tick / 1200}:{world.Tick / 20 % 60:00} {world.Map.Clock.Phase(world.Tick)}";
         string Armies() => string.Join("  ", Enumerable.Range(0, match.Players.Length).Select(p => $"{p}: {match.ArmySize(p)}"));

@@ -78,7 +78,7 @@
       {"done": "hold"}, {"goal": "ship"},
       {"send": {"type": "dovecote", "player": 0, "at": "south-sea", "tag": "ship", "name": "Post Ship"}},
       {"send": {"type": "coxswain", "player": 0, "count": [3, 3, 2, 3], "at": "south-sea"}},
-      {"send": {"type": "lamplighter", "player": 0, "count": [2, 1, 1, 1], "at": "south-sea"}},
+      {"send": {"type": "lamplighter", "player": 0, "count": [2, 2, 2, 2], "at": "south-sea"}},
       {"send": {"type": "gull", "player": 0, "count": 2, "at": "south-sea"}},
       {"mines": "mines-1a", "to": "mines-1b", "player": 3, "sea": true},
       {"mines": "mines-2a", "to": "mines-2b", "player": 3, "sea": true},

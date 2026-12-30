@@ -27,7 +27,8 @@ public sealed partial class World
     /// <summary>What becomes of a range at high water, for a ship of a player.</summary>
     internal int AtHighWater(int player, int range) => (Unlifted >> SideOf(player) & 1) != 0 ? range : range * (100 + Lift) / 100;
 
-    private static bool IsAfloat(UnitType type) => type.Mover == Mover.Ship || type.OnWater;
+    /// <summary>What shoots over the shore: ships and piers. Submarines do not, their torpedoes run in the water.</summary>
+    public static bool IsAfloat(UnitType type) => type.Dives == 0 && (type.Mover == Mover.Ship || type.OnWater);
 
     /// <summary>How far the first weapon of a type of a player reaches at high water: for a ship or a pier further than usual.</summary>
     public int RangeAtHighWater(int player, int type) => IsAfloat(Types[type]) ? AtHighWater(player, RangeOf(player, type)) : RangeOf(player, type);
