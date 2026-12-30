@@ -79,11 +79,42 @@ Computers against each other, the same coasts, countries and powers before and a
 - One against one, both levels: NATO 82, Soviet Union 80.
 - The last change, that in a team each beaten one goes by himself, came after the rows of one against one. Two against two was counted with it.
 
+## Two against two: a friend who comes
+
+**The question:** on Hard the first main building fell by minute 10 in one of five matches. Could the friend have helped, and did he not? `middle 2v2 48 Hard falls` tells of the last hundred seconds before each such fall, every five seconds: who stands there, what the friend has, and what he does.
+
+**Yes, he could.** In 14 of 48 matches a main building fell before minute 11. The friend stood 500 to 650 m away with an army worth 16,000 to 26,000, and the enemies at the base were worth 4,000 to 19,000. Three things were wrong:
+
+| | What happened | Now |
+| --- | --- | --- |
+| **Called too late** | The alarm came when the enemies before the base were already more than those who defend it: often 5 to 40 seconds before the fall. The way takes about 45 | It comes when they are three quarters of the defenders |
+| **Seen too late** | Only enemies within 200 m counted, and an army gathers 200 to 350 m away | 280 m |
+| **Bound** | In 5 of the 14 he marched on a joint attack for the very player whose base was burning, and an alarm could not reach him | He turns round when he gets there within two minutes, and those who are not needed go on |
+
+It is in `Match.Allies.cs` (`WatchBase`) and `Builder.Allies.cs` (`TurnToSave`), and it goes for the computer beside a person too. There is no new sign: his arrows and his ring are the ones of before.
+
+| Two against two, three coasts, the same matches with and without | Without | With |
+| --- | --- | --- |
+| Hard: a main building falls before minute 11, 96 matches | 29 | **15** |
+| Hard: the same before minute 10 | 22 | **10** |
+| Hard, 36 whole matches: the first one falls by minute 12 | 33 % | 19 % |
+| Medium, 72 whole matches: the first one falls by minute 12 | 37 % | **16 %** |
+| NATO : Soviet Union, both levels, 106 matches | 72 : 34 | 63 : 43 |
+| Length, both levels, 108 matches | 31.4 ± 0.9 | **34.5 ± 1.1** |
+
+**The price is three minutes.** Whoever is saved plays on, and the matches that were over soon after minute 11 are not there any more. Compared with 0.26 (33.0 ± 1.2 minutes, 72 matches) it is one minute and a half, which can be chance. To let the friend hear it sooner only until minute 12 was tried: just as long (34.4 ± 1.2), so it is not the late rescues, and that rule went out again.
+
+| Tried and left out | Why not |
+| --- | --- |
+| The friend sends more after them when the danger grows | 8 falls of 48 instead of 7 |
+| He comes with half of what would be needed | The same number of falls |
+| Only the larger distance | 15 falls of 48, the same as without it. The threshold does nearly all of the work: alone 8 of 48, where 14 fell before and 7 with everything |
+
 ## Decisions
 
 - **Not a prize in the middle.** The places and the wild base are already there, and nobody could get to them at minute 7. A way there is worth more than one more thing to fetch.
 - **"Decided" is not shown to the player.** Whoever is ahead sees it when the other base goes up.
-- **The start of the sea now travels** in PLAY TOGETHER (`src/Together/Words.cs`), otherwise the computers would play different matches. Saves and replays had it already.
+- **The start of the sea now travels** in PLAY TOGETHER (`src/Together/Words.cs`), otherwise the computers would play different matches. Saves and replays had it already. **Matches with friends replay as they were:** a match of two persons and two computers with this sea goes to a file, comes back and ends with the same fingerprint (`MiddleTests`), and two computers over a bad network stay together with it for half an hour (`TogetherTest village`, 2 of 2). Both need the same version of the game.
 - **Matches of the rules without the game** (tests, old measurements) begin at low water as before. Only the game asks for the new sea.
 - **A match of before goes on differently.** The computer thinks differently at the end, and a base can go up. A replay from an older version may end otherwise.
 
@@ -101,7 +132,9 @@ Computers against each other, the same coasts, countries and powers before and a
 
 - **How much shorter a match is.** Two minutes on Medium and six on Hard are one and two standard errors. That a decided match on Medium ends sooner, and that the fights begin at minute 7, is clear.
 - **Two against two is not better.** It is as long as before, and a decided one drags on for eight minutes as before. The winner knows it and goes, but such a match is mostly decided around minute 15 to 20, when the low ground is under water, and the second base has to wait for the next low water. That partners stop helping each other then was tried and brought nothing.
-- **NATO wins two of three matches of two against two,** before and after. That is for the balance of countries.
+- **NATO wins more matches of two against two** than the Soviet Union: 48 : 21 before and 49 : 20 with the new sea, 63 : 43 since friends come sooner. That is for the balance of countries.
+- **Two against two is three minutes longer** since friends come sooner: see above.
+- Whether a person hears the ring of his friend too often now. It still comes once in two minutes at most.
 - **Ukraine** won 23 of 31 with the new sea and 10 of 27 before, Iran 10 of 28. Few matches for each, but the balance of countries should be counted again with `seafrom=300`.
 - Whether a person of middling skill has more fun with it. No person has played it, and the hands above were slow.
 - Maps other than the three coasts, and more than four players, were only run, not compared.

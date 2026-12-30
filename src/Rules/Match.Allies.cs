@@ -35,7 +35,7 @@ public sealed partial class Match
     public const int RingLasts = 30 * Tide.TicksPerSecond;
     private const int RestAfterAttack = 5 * 60 * Tide.TicksPerSecond, RestAfterDefence = 2 * 60 * Tide.TicksPerSecond; // between two rings for the same person
     private const long SamePlace = 25_000L * 25_000;                // square mm: a second click so near takes the first one back
-    private const long Before = 200_000L * 200_000, AtCore = 130_000L * 130_000; // an army so near to what makes things is about to attack it, and friends so near can protect it
+    private const long Before = 280_000L * 280_000, AtCore = 130_000L * 130_000; // an army so near to what makes things is about to attack it, and friends so near can protect it
     private const int AlarmFrom = 6 * 550, AlarmUntil = 2 * 550;    // brine-fire of enemies there
     private const int WatchEvery = 2 * Tide.TicksPerSecond;
 
@@ -131,7 +131,7 @@ public sealed partial class Match
         int cell = World.CellOf(worst);
         if (asked) { foreach (Call c in _calls) if (c.From == player && c.Kind == CallKind.Defend) c.Cell = cell; return; }
         for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Team[i] == side && World.TypeOf(i) is { Damage: > 0, Jet: false } type && World.DistanceBetween(i, worst) < AtCore) friends += type.Cost;
-        if (most * 4 < friends * 5) return;
+        if (most * 4 < friends * 3) return;         // who waits until they are more has fallen before anybody is there: a friend needs 45 seconds, docs/middle-game.md
         for (int p = 0; p < Players.Length; p++) if (IsAlly(player, p)) Add(player, p, CallKind.Defend, cell, -1);
     }
 
