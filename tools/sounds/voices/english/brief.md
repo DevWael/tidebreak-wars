@@ -112,9 +112,9 @@ Part 6 has one row for each file, twelve parts between ` | `:
 
 ### From a row to an instruction
 
-Take the file `v_tank_select1`: *"Engine's warm. Coffee isn't."*, feeling 2, normal, hit "isn't".
+Take the file `v_tank_select1`: *"Engine's warm. Coffee isn't."*, feeling 2, normal, hit "Coffee".
 
-> Deep, rough man of 45, light northern English accent. Grumbling, half amused. First sentence proud, second one lower and drier, weight on "isn't". Quick.
+> Deep, rough man of 45, light northern English accent. Grumbling, half amused. First sentence warm and proud, then a drop: "Coffee" low and long. Normal speed.
 
 **One to three short sentences: voice, mood, path of the melody, speed.** That is all a tool can use, and all it should get. Take voice and accent from the list in part 2, mood and path from `play`, `loud` and `speed`.
 
