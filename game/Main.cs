@@ -127,7 +127,16 @@ public partial class Main : Node
             MatchChoice.Load();
             AddChild(new Stalls(this));
             if (WantedMap is { } map) MatchChoice.UseMap(map); // before the places are dealt out
-            LoadMatch(WantedMission(BotLevel.Medium) ?? WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()));
+            MatchSetup wanted = WantedMission(BotLevel.Medium) ?? WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed());
+            // Development only: --from=12 lets an Admiral lead your army for twelve minutes and gives it to you then
+            if (arguments.FirstOrDefault(a => a.StartsWith("--from=")) is not { } from) LoadMatch(wanted);
+            else
+            {
+                Battle late = StartMatch(wanted);
+                late.Match.StandIn(0, BotLevel.Admiral);
+                late.SkipTo((int)(from[7..].ToFloat() * 60 * Tide.TicksPerSecond));
+                late.Match.StandAside(0);
+            }
         }
         else if (part) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (!again) { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); AddChild(new Stalls(this)); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); } // the self-test comes here after the speed test
@@ -175,11 +184,23 @@ public partial class Main : Node
         _rateTime = _rateFrames = 0;
     }
 
+    // Development only: tools/hand.py writes how many seconds the match shall play ahead without a picture.
+    private static readonly string Jumps = OS.IsDebugBuild() ? OS.GetEnvironment("TIDE_JUMPS") : "";
+
+    private void Jump()
+    {
+        if (Jumps.Length == 0 || _battle is not { Paused: false } battle || !System.IO.File.Exists(Jumps)) return;
+        float seconds = System.IO.File.ReadAllText(Jumps).ToFloat();
+        battle.SkipTo(battle.Match.World.Tick + (int)(seconds * Tide.TicksPerSecond));
+        System.IO.File.Delete(Jumps);
+    }
+
     public override void _Process(double delta)
     {
         ShowRate(delta);
         Ahead.SameEdges(GetViewport());
         DoOneOfTheRest();
+        Jump();
         FollowMoments();
         TellOfFiles();
         CountToSave(delta);

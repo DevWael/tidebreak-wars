@@ -51,7 +51,7 @@ Number 2 of the list below, with number 14. The same armies on both sides, one w
 | After You | xii5 | 11 | 10 |
 | The Mount (two) | nine1two | 11 | 8 |
 | Cold Post (two) | nine3two | 11 | 5 |
-| Nine Arms (two) | nine4two | 6 | 6 |
+| Nine Arms (two) | nine4two | 8 | 6 |
 | Relieved (two) | nine5two | 12 | 11 |
 | The Parcel (two) | ten1two | 11 | 7 |
 | Trial Day (two) | ten3two | 12 | 12 |
@@ -63,7 +63,7 @@ Number 2 of the list below, with number 14. The same armies on both sides, one w
 | Return to Sender (two) | xi4two | 12 | 8 |
 | The Last One Home (two) | xi5two | 11 | 9 |
 
-With 72 dice each, front against single file: Hush! on Admiral 51 : 50, Cold Post on Admiral 43 : 37, Nine Arms for two on Hard 21 : 23. So one is under one in three: Nine Arms for two on Hard, and it was before. One match says little: on Hard and Admiral the tests take a mission as winnable when one of four dice wins it (one of six for two people). It may last 38 minutes and not 32: The Toll on Easy and Relieved on Admiral take up to 36, in single file as well.
+With 72 dice each, front against single file: Hush! on Admiral 51 : 50, Cold Post on Admiral 43 : 37, Nine Arms for two on Hard 21 : 23. So one is under one in three: Nine Arms for two on Hard, and it was before. It was always lost at the clock, with the gates still closed. On Hard three soldiers and not four now guard the big guns, and it is won 85 times of 144. One match says little: on Hard and Admiral the tests take a mission as winnable when one of four dice wins it (one of six for two people). It may last 38 minutes and not 32: The Toll on Easy and Relieved on Admiral take up to 36, in single file as well.
 
 **Seen on the way, not repaired:** in "Hush!" on Admiral 15 soldiers shot at a gold truck for 50 minutes, because it was mended as fast as they hurt it.
 

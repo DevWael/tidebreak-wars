@@ -1,0 +1,50 @@
+# person | accent in Mandarin, always light | returning phrase
+announcer-usa | light American: soft curled r, tones a little lazy but right; otherwise excellent Mandarin from forty years of harbours | 咖啡好了。
+announcer-france | light French: soft r, perfect ü, the end of each phrase lifts | 算本店的。
+announcer-germany | light German: crisp starts of words, perfect ü, very even beats | 我早说过。
+announcer-pakistan | light Pakistani: even, musical syllables, light r | 劳驾了。
+announcer-ukraine | light Ukrainian: open singing vowels, quick, lively tones | 小意思！
+announcer-russia | light Russian: dark l, rough h, tones right but low | 比这糟的我都见过。
+announcer-china | none: native, an educated man from Qingdao, a breath of Shandong in the firm low tones | 这个要考的。
+announcer-egypt | light Egyptian: warm h, long vowels, wide lively tones | 吃了没？
+announcer-north-korea | light Korean: all syllables equally long, neat endings, very correct | 特此通报。
+announcer-iran | light Persian: soft r, dark long a, the end of the phrase sinks | 夜还长。
+unit-tank | light north-eastern, from Shenyang: broad, dry, sentences that sink; never a comedy act | -
+unit-hover | young Shanghai, clear Mandarin, very fast | -
+unit-ship | old-school Beijing gentleman, cultivated, hardly any r-colouring | -
+unit-infantry | light Shandong: hearty, firm | -
+unit-engineer | light Sichuan: quick, clear, firm; the words stay standard | -
+unit-pilot | smooth young Beijing, lazy ends of words | -
+unit-drone | none: level clear Mandarin | -
+unit-sub | light southern, from Xiamen: soft, close, no curled tongue | -
+unit-redfoot | light Georgian: wide warm vowels | -
+unit-redtank | light Russian, heavy and slow | -
+unit-redboat | light northern Russian, soft | 好好睡。
+unit-redpilot | light Bulgarian: firm, quick | -
+unit-usa | light Texas: big lazy vowels | -
+unit-france | light French | -
+unit-germany | light German | -
+unit-pakistan | light Pakistani | -
+unit-ukraine | light Ukrainian | -
+unit-russia | light Russian | -
+unit-china | none: native, polished clean Mandarin | -
+unit-egypt | light Egyptian | -
+unit-north-korea | light Korean | -
+unit-iran | light Persian | -
+commander-usa | light American, elegant, unhurried | -
+commander-france | light French | -
+commander-germany | light German | -
+commander-pakistan | light Pakistani, old school | -
+commander-ukraine | light Ukrainian | -
+commander-russia | light Russian | -
+commander-china | none: native, the soft clear Mandarin of a professor from Nanjing | -
+commander-egypt | light Egyptian | -
+commander-north-korea | light Korean, perfect grammar | 获批了。
+commander-iran | light Persian | -
+machine-nine | none: the clean, courteous Chinese station announcer of 1961 | -
+machine-ten | none: clear standard Mandarin | 我做得好吗？
+machine-eleven | none | -
+village-anisa | light Egyptian, plain speech of the coast | -
+village-awadein | light Egyptian, broad and coastal | -
+village-simsim | light Egyptian | -
+village-karima | light Egyptian | -
