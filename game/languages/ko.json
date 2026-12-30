@@ -4014,8 +4014,8 @@
   "The whole coast": "해안 전체",
   "This match ends": "이 게임은 끝납니다",
   "Main building destroyed": "본부 파괴",
-  "{0} left to destroy": {
-   "other": "파괴할 건물 {0}개 남음"
+  "{0} buildings left": {
+   "other": "남은 건물: {0}"
   }
  },
  "game/HomeScreen.cs": {
