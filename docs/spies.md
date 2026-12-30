@@ -4,7 +4,7 @@ One man walks into your base. He looks like one of yours. A minute later your li
 
 ## The idea
 
-Each union has one spy. To an enemy he looks like the simplest soldier of that enemy, and nobody shoots at his own soldiers. He goes to the door of a building, works there for three seconds, and what he steals depends on the building. He needs one click, the one on the door.
+Each union has one spy. To an enemy he looks like the simplest soldier of that enemy, and nobody shoots at his own soldiers. He goes to the door of a building, works there for a moment, and what he steals depends on the building. He needs one click, the one on the door.
 
 ![The two spies](../design/shots/spies-models.jpg)
 
@@ -15,7 +15,8 @@ Each union has one spy. To an enemy he looks like the simplest soldier of that e
 | Who | An actor who never got the great part. Long coat with the uniforms of half the world as its lining, a hat, a make-up case | A diver. Rubber suit, brass on the chest, fur cap with a snorkel through it, fins on her back |
 | How | **Comes out again.** After the theft he has to run, without his mask, and can go to the next door | **Comes out of the sea.** Deep water hides her from everybody but sonar. After the theft she is gone for good |
 | Gives away | A single man who does not obey | The same, and wet footsteps for 20 seconds after the water |
-| Price | 900 | 650 |
+| At the door | 3 seconds | 2 seconds |
+| Price | 900 | 500 |
 
 ## What gives a spy away
 
@@ -23,7 +24,7 @@ Each union has one spy. To an enemy he looks like the simplest soldier of that e
 2. **A turret** sees through it within 14 m.
 3. **A gate of the enemy** opens for him, but takes the mask off.
 4. **Standing still** near an enemy building for 8 seconds.
-5. **The door.** While he works on it he wears no mask: whoever stands there shoots him. So a building with soldiers beside it, or behind a wall with a gate, is hard.
+5. **The door.** While he works on it he wears no mask: whoever stands there shoots him, and as long as he is hit he gets no further. So a building with soldiers beside it, or behind a wall with a gate, is hard.
 6. **A hit,** also one that was meant for the ground.
 
 Water does not take the mask off: a masked man may swim. Only Rusalka goes under.
