@@ -77,11 +77,27 @@ Computers against each other, the same coasts, countries and powers before and a
 - One against one, both levels: NATO 82, Soviet Union 80.
 - The last change, that in a team each beaten one goes by himself, came after the rows of one against one. Two against two was counted with it.
 
+## Two against two: a friend who comes
+
+**The question:** on Hard the first main building fell by minute 10 in one of five matches. Could the friend have helped, and did he not? `middle 2v2 48 Hard falls` tells of the last hundred seconds before each such fall, every five seconds: who stands there, what the friend has, and what he does.
+
+**Yes, he could.** In 14 of 48 matches a main building fell before minute 11. The friend stood 500 to 650 m away with an army worth 16,000 to 26,000, and the enemies at the base were worth 4,000 to 19,000. Three things were wrong:
+
+| | What happened | Now |
+| --- | --- | --- |
+| **Called too late** | The alarm came when the enemies before the base were already more than those who defend it: often 5 to 40 seconds before the fall. The way takes about 45 | It comes when they are three quarters of the defenders |
+| **Seen too late** | Only enemies within 200 m counted, and an army gathers 200 to 350 m away | 280 m |
+| **Bound** | In 5 of the 14 he marched on a joint attack for the very player whose base was burning, and an alarm could not reach him | He turns round when he gets there within two minutes, and those who are not needed go on |
+
+It is in `Match.Allies.cs` (`WatchBase`) and `Builder.Allies.cs` (`TurnToSave`), and it goes for the computer beside a person too. There is no new sign: his arrows and his ring are the ones of before.
+
+FALLS
+
 ## Decisions
 
 - **Not a prize in the middle.** The places and the wild base are already there, and nobody could get to them at minute 7. A way there is worth more than one more thing to fetch.
 - **"Decided" is not shown to the player.** Whoever is ahead sees it when the other base goes up.
-- **The start of the sea now travels** in PLAY TOGETHER (`src/Together/Words.cs`), otherwise the computers would play different matches. Saves and replays had it already.
+- **The start of the sea now travels** in PLAY TOGETHER (`src/Together/Words.cs`), otherwise the computers would play different matches. Saves and replays had it already. **Matches with friends replay as they were:** a match of two persons and two computers with this sea goes to a file, comes back and ends with the same fingerprint (`MiddleTests`), and two computers over a bad network stay together with it for half an hour (`TogetherTest village`, 2 of 2). Both need the same version of the game.
 - **Matches of the rules without the game** (tests, old measurements) begin at low water as before. Only the game asks for the new sea.
 - **A match of before goes on differently.** The computer thinks differently at the end, and a base can go up. A replay from an older version may end otherwise.
 
