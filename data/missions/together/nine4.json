@@ -51,7 +51,7 @@
       {"done": "guns"}, {"join": "mortar", "player": 1}, {"say": "nine", "text": "Please do not touch the night guns. Oh. You have touched them.", "mood": "polite, one step behind"}]},
     {"id": "aims", "when": [{"after": "hill-taken", "seconds": 3}, {"not": "inside"}], "do": [{"goal": "cover", "for": 1}]},
     {"id": "sees", "when": [{"after": "hill-taken", "seconds": 8}, {"not": "inside"}], "do": [{"say": "egypt", "for": 1, "text": "Big guns, small eyes. They only hit what our friend sees.", "mood": "an expert, he read the label"}]},
-    {"id": "ashore", "when": [{"near": "landing", "who": "first", "least": 3}, {"not": "inside"}], "do": [{"done": "land"}, {"goal": "west", "for": 0}]},
+    {"id": "ashore", "when": [{"near": "landing", "who": "first", "least": 3, "out": true}, {"not": "inside"}], "do": [{"done": "land"}, {"goal": "west", "for": 0}]},
     {"id": "help", "when": [{"after": "start", "seconds": 60}, {"alive": "first", "most": 12}, {"not": "hired"}], "every": [35, 32, 30, 28], "times": 25, "do": [
       {"send": {"type": "riflemen", "player": 0, "count": [2, 2, 3, 3], "at": "camp"}}, {"send": {"type": "missile-team", "player": 0, "count": [3, 3, 4, 4], "at": "camp"}}]},
     {"id": "help-wings", "when": [{"after": "start", "seconds": 60}, {"alive": "second", "most": 12}, {"not": "hired"}], "every": [35, 32, 30, 28], "times": 25, "do": [
