@@ -1,0 +1,21 @@
+v_ship_select0 | 不错 | [level, 不错 gently lifted] 今天天气不错。 | -
+v_ship_select1 | 叫我 | [polite and even, small lift on 叫我] 您刚才，是叫我？ | -
+v_ship_select2 | 您 | [light regret, set aside] 茶先搁着， [resolved, warmer on 您] 您讲。 | -
+v_ship_select3 | 坐 | [bows smoothly on 坐, easy after] 您先坐，慢慢说。 | -
+v_ship_select4 | 一点 | [calm as a glass of water] 大海有的是耐心。 [waits, then dry and small on 一点] 我嘛……还有一点。 | - | speed=normal
+v_ship_move0 | 起锚 | [clear lift on 起锚, rest feather light] 起锚吧，劳驾。 | -
+v_ship_move1 | 散散步 | [murmured, unhurried, long on 散散步] 咱们散散步。 | -
+v_ship_move2 | 稳着 | [cool, half aside, 稳着 lightly pressed] 不必赶，稳着走。 | -
+v_ship_move3 | 看不够 | [hums into it, warmth opens on 看不够] 这景致，看不够。 | -
+v_ship_move4 | 下午茶 | [unruffled, level] 耽误不了 [places 下午茶 lightly, like a cup] 下午茶。 | -
+v_ship_attack0 | 我先 | [courtly, tilted up] 您不先？ [firm step down on 我先] 那我先。 | 那我就不客气了。 | moment=Two gentlemen meet at a narrow door and lift their hats. He waits exactly as long as politeness asks, and then he walks through first. | to=rival
+v_ship_attack1 | 得罪 | [brisk apology, leans on 得罪] 得罪了，各位。 | 借过，借过，各位。
+v_ship_attack2 | 走 | [silk, holding them all back] 诸位，劳驾…… [cracks like a flag on 走] 走！ | 诸位，稳住……走！
+v_ship_attack3 | 见谅 | [confidential, almost embarrassed, low] 动静会大些， [settles courteously on 见谅] 见谅。 | 有些打扰，见谅。
+v_ship_attack4 | 笑纳 | [rising, chest out, ceremonial] 小小心意， [savours 笑纳, rings to the end] 请笑纳。 | 略备薄礼，请收下。
+v_ship_ability0 | 咱们 | [quiet pride, 咱们 a little taller] 该咱们上场了。 | 该轮到咱们了。
+v_ship_ability1 | 大的 | [rings out, glowing on 大的] 乐队，来首大的！ | 师傅，来个大的！
+v_ship_ability2 | 耳朵 | [grand, filling the hall] 女士们，先生们…… [leans down, confidential, lifts on 耳朵] 捂好耳朵。 | 女士们，先生们……会有点儿吵。
+v_ship_retreat0 | 这个点儿 | [mild surprise, light lift on 这个点儿] 哟，都这个点儿了？ | 哟，天不早了。
+v_ship_retreat1 | 正要 | [clipped, dignity rises on 正要] 我们正要告辞。 | 本来就要走的。
+v_ship_retreat2 | 够了 | [lowered voice, 够了 a little longer] 热闹够了， [straightens up, two light closing notes] 多谢款待。 | 今天就到这儿，多谢。
