@@ -36,7 +36,8 @@
     {"id": "take", "text": "Take the Mount", "at": "square"},
     {"id": "hold", "text": "Hold the Mount until high water", "at": "square", "until": "Flood"},
     {"id": "now", "text": "Take the Mount now", "at": "square", "seconds": [90, 60, 60, 60]},
-    {"id": "mast", "text": "Destroy the mast", "at": "mast-itself", "until": "Flood"}
+    {"id": "mast", "text": "Destroy the mast", "at": "mast-itself", "until": "Flood"},
+    {"id": "ships", "text": "Destroy the mast", "at": "mast-itself", "carry": "fleet"}
   ],
   "events": [
     {"id": "start", "do": [{"goal": "take"}]},
@@ -85,7 +86,7 @@
       {"say": "egypt", "text": "That thing is not ours. My men are wet, Commander. May we come in?", "mood": "suddenly serious, then small and polite"}]},
     {"id": "fleet", "when": [{"after": "guests", "seconds": 20}], "do": [
       {"send": {"type": "lamplighter", "player": 0, "count": 2, "at": "west-sea", "tag": "fleet"}},
-      {"say": "usa", "text": "Hatem, on our side? I am sending ships. Mostly to see that.", "mood": "disbelief, amused"}]},
+      {"say": "usa", "text": "Hatem, on our side? I am sending ships. Mostly to see that.", "mood": "disbelief, amused"}, {"goal": "ships"}]},
     {"id": "wave", "when": [{"after": "closed", "seconds": 25}], "every": [60, 52, 50, 48], "times": 5, "until": "leaves", "do": [
       {"send": {"type": "strider", "player": 3, "count": [1, 2, 3, 3], "at": "hatch", "order": "Attack", "to": "square"}},
       {"send": {"type": "hornets", "player": 3, "count": [2, 3, 3, 3], "at": "mast", "order": "Attack", "to": "square"}}]},
@@ -96,18 +97,18 @@
 
     {"id": "leaves", "when": [{"tide": "Falling"}, {"after": "closed"}], "do": [
       {"look": "mast", "seconds": 20},
-      {"send": {"type": "missile-team", "player": 0, "count": 2, "at": "camp"}}, {"send": {"type": "riflemen", "player": 0, "count": 2, "at": "camp"}},
+      {"send": {"type": "missile-team", "player": 0, "count": 2, "at": "camp"}}, {"goal": "mast"},
       {"send": {"type": "coil-crawler", "player": 3, "count": [1, 2, 3, 4], "at": "deep"}},
-      {"send": {"type": "halberd", "player": 0, "count": [4, 3, 3, 2], "at": "camp"}},
+      {"send": {"type": "halberd", "player": 0, "count": [4, 3, 3, 5], "at": "camp"}},
       {"say": "egypt", "text": "The sea leaves. My favourite hour! After you, Commander.", "mood": "eager, rubbing his hands"}]},
     {"id": "more", "when": [{"after": "leaves", "seconds": 60}, {"alive": "own", "most": 7}], "every": 60, "times": 100, "do": [
       {"send": {"type": "halberd", "player": 0, "count": 3, "at": "camp"}}, {"send": {"type": "missile-team", "player": 0, "at": "camp"}}]},
     {"id": "late", "when": [{"after": "leaves", "seconds": 60}, {"tide": "Flood"}], "do": [{"end": "lost", "text": "High water came back, and the mast still stands."}]},
-    {"id": "guards", "when": [{"after": "fleet", "seconds": 8}], "every": [70, 55, 50, 45], "times": 5, "until": "down", "do": [
+    {"id": "guards", "when": [{"after": "fleet", "seconds": 8}], "every": [70, 55, 50, 55], "times": 5, "until": "down", "do": [
       {"send": {"type": "strider", "player": 3, "count": [1, 1, 2, 2], "at": "hatch", "order": "Hold", "to": "mast"}}]},
 
     {"id": "down", "when": [{"after": "wakes", "seconds": 1}, {"alive": "mast-itself", "most": 0}], "do": [
-      {"peace": true}, {"done": "mast"}, {"say": "nine", "text": "Ouch. This station is now closed for repairs.", "mood": "as polite as ever"}]},
+      {"peace": true}, {"done": "mast"}, {"say": "nine", "text": "Ouch. This station is now closed for repairs.", "mood": "as polite as ever"}, {"done": "ships"}]},
     {"id": "eight", "when": [{"after": "down", "seconds": 7}], "do": [{"say": "nine", "text": "Eight masts are open. Have a pleasant day.", "mood": "as polite as ever"}]},
     {"id": "tea", "when": [{"after": "down", "seconds": 14}], "do": [{"say": "egypt", "text": "Eight. Commander, about that kettle. Sugar?", "mood": "a tired friend"}]},
     {"id": "won", "when": [{"after": "down", "seconds": 21}], "do": [{"end": "won"}]}
