@@ -41,7 +41,7 @@ public sealed class Alarms(Hud hud)
     public static AlarmKind? KindOf(Alert alert) => alert.Good ? null : alert.Kind switch
     {
         AlertKind.Strike => AlarmKind.Strike,
-        AlertKind.EnemyPower or AlertKind.BaseAttacked or AlertKind.BuildingLost or AlertKind.Capturing or AlertKind.Hacked => AlarmKind.Base,
+        AlertKind.EnemyPower or AlertKind.BaseAttacked or AlertKind.BuildingLost or AlertKind.Capturing or AlertKind.Hacked or AlertKind.Spy => AlarmKind.Base,
         AlertKind.Harbour => AlarmKind.Harbour,
         AlertKind.TideRisk => AlarmKind.Sea,
         AlertKind.NoPower => AlarmKind.Power,

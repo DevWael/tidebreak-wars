@@ -157,13 +157,8 @@ public sealed partial class CoastScreen
         // What both bring: a column for each kind, so that the numbers stand under each other.
         Aid[] mine = _war.AidsOf(War.Player, region), theirs = _war.EnemyAids(fight);
         Aid[] kinds = [.. Enum.GetValues<Aid>().Where(a => mine.Contains(a) || theirs.Contains(a))];
-        Kinds(body, kinds);
-        if (_friends != null) BringTogether(body, fight, kinds, ink);
-        else
-        {
-            Brings(body, T("You"), mine, kinds, Sides.Ink(Sides.Colour(War.Player)));
-            Brings(body, T("Enemy"), theirs, kinds, ink);
-        }
+        if (_friends != null) { Kinds(body, kinds); BringTogether(body, fight, kinds, ink); }
+        else Gifts(body, mine, theirs, Sides.Ink(Sides.Colour(War.Player)), ink);
         Menu.Line(body);
 
         // What is won.
@@ -243,6 +238,35 @@ public sealed partial class CoastScreen
         Menu.Words(line, holds ? T("Holds", "region") : T("Lost", "if we stay away"), 21, ink);
     }
 
+    /// <summary>What both bring: a cell for each kind of gift, with its name, and how many he and the enemy have of it. The colours say whose number it is.</summary>
+    private static void Gifts(Container into, Aid[] mine, Aid[] theirs, Color own, Color ink)
+    {
+        HBoxContainer head = Menu.Row(into, 10);
+        Menu.Tag(head, T("You"), own, 20);
+        Menu.Heading(head, ":", 22, Menu.Quiet); // no text
+        Menu.Tag(head, T("Enemy"), ink, 20);
+        var grid = new GridContainer { Columns = 2, MouseFilter = MouseFilterEnum.Ignore, Name = "Gifts" }; // no text
+        grid.AddThemeConstantOverride("h_separation", 26);
+        grid.AddThemeConstantOverride("v_separation", 0);
+        into.AddChild(grid);
+        foreach (Aid kind in Enum.GetValues<Aid>())
+        {
+            (int one, int other) = (mine.Count(a => a == kind), theirs.Count(a => a == kind));
+            if (one + other == 0) continue;
+            HBoxContainer cell = Menu.Row(grid, 8);
+            cell.CustomMinimumSize = new Vector2(230, Menu.Tight ? 30 : 36);
+            Menu.Sign(cell, CoastSigns.IconOf(kind), 28, Menu.Ink);
+            Label name = Menu.Words(cell, NameOf(kind), 20);
+            (name.SizeFlagsHorizontal, name.ClipText, name.CustomMinimumSize) = (SizeFlags.ExpandFill, false, new Vector2(120, 0));
+            name.AddThemeFontSizeOverride("font_size", Menu.Letters(name.Text, 20, 132, Look.Letters)); // no text
+            Number(one, own);
+            Menu.Heading(cell, ":", 22, Menu.Quiet); // no text
+            Number(other, ink);
+
+            void Number(int count, Color colour) => Menu.Heading(cell, $"{count}", 27, count == 0 ? new Color(Menu.Quiet, 0.45f) : colour); // no text
+        }
+    }
+
     private const int First = 104, Each = 62; // the width of the names and of a column
 
     /// <summary>The head of the table: one sign for each kind of help.</summary>
@@ -299,7 +323,14 @@ public sealed partial class CoastScreen
     private void ShowStart()
     {
         VBoxContainer body = Side(520);
-        Menu.Heading(body, T("New war"), 40, Menu.Gold);
+        // The goal stands beside the heading: with the largest letters there is no row left below it.
+        HBoxContainer head = Menu.Row(body, 14);
+        Menu.Heading(head, T("New war"), 40, Menu.Gold).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        var goal = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        goal.AddThemeConstantOverride("separation", 0);
+        head.AddChild(goal);
+        Menu.Tag(goal, T("Your goal"));
+        Menu.Words(goal, T("The whole coast"), 22, Menu.Gold, Look.Strong);
         Menu.Tag(body, T("Your country"));
         var flags = new GridContainer { Columns = 5, MouseFilter = MouseFilterEnum.Ignore };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) flags.AddThemeConstantOverride(gap, 8);
@@ -312,6 +343,7 @@ public sealed partial class CoastScreen
             Menu.Dress(key, option: true, side: 8);
             var flag = new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(62, 40) };
             key.AddChild(flag);
+            if (Victories.Best(nation.Id) is { } won) key.AddChild(new WonStar((int)won)); // the coast was his with this flag
             flag.SetAnchorsAndOffsetsPreset(LayoutPreset.Center, LayoutPresetMode.Minsize); // a fixed place would be counted from the other side in Arabic
             key.Pressed += () => { Main.Click(); MatchChoice.SetCountry(nation.Id); Changed?.Invoke(); };
             flags.AddChild(key);
@@ -405,6 +437,8 @@ public sealed partial class CoastPowers(War war, CoastView view) : Control
                 if (n == War.Player) DrawRect(new Rect2(left + 15 + r * part, 52, part - 2, 6), new Color(1, 1, 1, 0.22f));
                 if (Mathf.Clamp(_shown[n] - r, 0, 1) is > 0 and var full) DrawRect(new Rect2(left + 15 + r * part, 52, (part - 2) * full, 6), Sides.Ink(colour));
             }
+            // So far it goes until the last battle.
+            if (n == War.Player && war.Ends && !war.Over) Look.Relief(this, "best", new Vector2(left + 14 + War.Decided * part, 55), 19, Menu.Gold); // no text
         }
         Look.Straight(this);
     }
@@ -415,4 +449,18 @@ internal static class CoastMaps
 {
     private static readonly Dictionary<string, Texture2D> _pictures = [];
     public static Texture2D Of(string title) => _pictures.TryGetValue(title, out Texture2D? ready) ? ready : _pictures[title] = Handed.Texture(MapCard.Paint(MapFile.Plan(title).Id, 1.2f));
+}
+
+/// <summary>A golden star on the flag of a country with which the coast was won, with a point below it for each level above Easy.</summary>
+public sealed partial class WonStar(int level) : Control
+{
+    public override void _Ready() { SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); MouseFilter = MouseFilterEnum.Ignore; Name = "Won"; } // no text
+
+    public override void _Draw()
+    {
+        var at = new Vector2(Size.X - 14, 14);
+        DrawCircle(at, 14, new Color("05090c"), true, -1, true);
+        Look.Icon(this, "best", at, 23, Menu.Gold); // no text
+        for (int n = 0; n < level; n++) { var point = new Vector2(at.X - (level - 1) * 5 + n * 10, 33); DrawCircle(point, 5, new Color("05090c"), true, -1, true); DrawCircle(point, 3.4f, Menu.Gold, true, -1, true); }
+    }
 }

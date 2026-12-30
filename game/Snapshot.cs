@@ -103,6 +103,8 @@ public sealed partial class Snapshot
     /// <summary>The sides that have lost while others go on, and whether the player himself has.</summary>
     public readonly bool[] Out;
     public bool PlayerOut;
+    /// <summary>MatchSetup.Leader: the cell of his main building, or -1.</summary>
+    public int LeaderCell = -1;
     /// <summary>The same for each player: one can fall while his team fights on.</summary>
     public readonly bool[] Fallen = new bool[World.MostPlayers];
     private int _own; // the side of the player, or in a replay the one whose sight is shown
@@ -230,11 +232,13 @@ public sealed partial class Snapshot
         ForgetBeds(world.Map);
         for (int i = 0; i < Count; i++)
         {
-            Alive[i] = all ? world.Alive[i] : view.CanSee(i);
+            bool guise = !all && LooksLikeAFriend(world, view, i) && !view.CanSee(i);
+            Alive[i] = all ? world.Alive[i] : guise || view.CanSee(i);
             Team[i] = world.Team[i];
+            Spies[i] = SpyLook.None;
             Remembered[i] = false;
             Lent[i] = world.Alive[i] && world.IsCharmed(i) && world.NativeOf(i) == Battle.Player && world.Player[i] != Battle.Player;
-            if (!all && !view.HasMet(i)) continue;
+            if (!all && !guise && !view.HasMet(i)) continue;
             Type[i] = world.Type[i];
             Kind[i] = world.Kind[i];
             Player[i] = world.Player[i];
@@ -243,7 +247,7 @@ public sealed partial class Snapshot
             if (Remembered[i]) Recall(match, i, before);
             if (!Alive[i]) continue;
             CopyLeft[i] = Team[i] == _own ? world.CopyLeft(i) : 0;
-            if (Kind[i] != Mover.Fixed && CopyLeft[i] == 0 && !world.IsYoung(i)) Army[Team[i]]++;
+            if (Kind[i] != Mover.Fixed && CopyLeft[i] == 0 && !world.IsYoung(i) && !guise) Army[Team[i]]++;
             float ground = GroundAt(world.Map, world.X[i], world.Y[i]);
             int cell = world.CellOf(i);
             if (world.Map.IsFrozen(cell, Tick)) ground = Math.Max(ground, water + Map.IceTop / 1000f);
@@ -265,6 +269,7 @@ public sealed partial class Snapshot
             (Settled[i], Plugged[i]) = (world.TypeOf(i).Settles > 0 && world.Alive[i] && world.IsSettled(i), world.TypeOf(i).Plugs > 0 && world.Alive[i] && world.IsPluggedIn(i));
             if (Kind[i] == Mover.Hover) Floats[i] = world.LaysFloats(i);
             Lamps[i] = world.HasLamps(i);
+            Robbed[i] = Kind[i] == Mover.Fixed && match.Thefts.Count > 0 && match.IsDark(Player[i]);
             Swims[i] = world.IsSwimming(i);
             Lies[i] = world.IsLying(i);
             CrossRest[i] = Team[i] == _own ? world.CrossRestOf(i) : 0;
@@ -299,6 +304,17 @@ public sealed partial class Snapshot
             AbilityReady[i] = world.AbilityReady[i];
             Aim[i] = world.Aim[i];
             Ails[i] = 0;
+            Locks[i] = world.LocksLeft(i);
+            if (world.IsSpy(i))
+            {
+                (Slips[i], Wet[i], Robbery[i]) = (world.Slips(i), world.IsWet(i), world.RobberyOf(i) / 1000f);
+                bool known = Team[i] == _own || all || _replay;
+                LookedAt[i] = known ? world.LookedAt(i) / 1000f : 0;
+                Spies[i] = guise && !_replay ? SpyLook.Guise : world.IsSunk(i) ? SpyLook.Under : world.IsMasked(i) ? SpyLook.Masked : SpyLook.Bare;
+                Exposed[i] = known && !_replay && !all && Spies[i] == SpyLook.Bare && world.IsSeenByEnemy(i);
+                if (Spies[i] == SpyLook.Guise) PutOnMask(match, i);
+            }
+            else (Slips[i], Wet[i], Robbery[i], LookedAt[i]) = (false, false, 0, 0);
             Drag[i] = world.DragOf(i) / 100f;
             Heat[i] = world.HeatOf(i);
             if (Kind[i] == Mover.Ship) (Store[i], Dome[i]) = (world.StoreOf(i) / 1000f, world.HasDome(i));
@@ -346,6 +362,11 @@ public sealed partial class Snapshot
         }
         for (int p = 0; p < match.Players.Length; p++) Fallen[p] = match.Players[p].Out;
         PlayerOut = Fallen[Battle.Player];
+        // Where whoever leads the enemies has his main building now, or what else keeps him alive: he may have put up another one far away.
+        LeaderCell = -1;
+        if (match.Setup.Leader is >= 0 and var leads)
+            for (int i = 0, most = 0; i < world.Count; i++)
+                if (world.Alive[i] && world.Player[i] == leads && world.TypeOf(i).KeepsAlive && (world.TypeOf(i).Role == Role.Command ? 2 : 1) is var worth && worth > most) (most, LeaderCell) = (worth, world.CellOf(i));
         Wave = WaveView.Of(match);
         Duty = GoalView.Of(match, Battle.Player);
         FriendDuty = match.FriendOf(Battle.Player) is >= 0 and var friend ? GoalView.Of(match, friend) : null;
@@ -396,6 +417,7 @@ public sealed partial class Snapshot
         ReadPlans(match);
         ReadBoons(match, view, all, water);
         ReadGiants(match, view, all);
+        ReadSpies(match, all);
         ReadIsle(match);
         Shots.Clear();
         foreach (Shot shot in world.Shots)

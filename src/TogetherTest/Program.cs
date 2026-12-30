@@ -11,7 +11,7 @@ using TidebreakWars.TogetherTest;
 //   ... --do="400:pause;900:speed=400;1500:again;2000:leave" [--again=2] [--tick=70] [--builds=4000] [--stranger] [--longest=300]     what this person does at which tick, how many matches in a row, ms for each tick and to build the world,
 //                                                    rules that nobody else has, seconds of the clock at most. tools/breaker.py uses it
 //   village --people=2 --computers=2 --matches=50     all of them in one program, on a clock of its own
-//   war --people=3 --rounds=6 --wars=5 --minutes=2          the war for the coast together: rounds of so many minutes, and the table between them
+//   war --people=3 --rounds=6 --wars=5 --minutes=2          the war for the coast together: rounds of so many minutes, and the table between them. --last: only its last battle
 //   ... --waves=Medium [--hurry]                        survival together instead of a match against each other
 //   ... --kind=harbour|vents                         another kind of match
 //   ... --isle=Medium                                  the walking island
@@ -35,7 +35,7 @@ return args.FirstOrDefault() switch
     "host" => One(true),
     "join" => One(false),
     "village" => Villages.Run(people, computers, Number("matches", 1), until, Number("seed", 1), Text("map", "Storm Coast"), weather, speed, Text("story", "")),
-    "war" => WarVillages.Run(people, Number("rounds", 4), until, Number("wars", 1), Number("seed", 1), weather, speed, Text("story", "")),
+    "war" => WarVillages.Run(people, Number("rounds", 4), until, Number("wars", 1), Number("seed", 1), weather, speed, Text("story", ""), args.Contains("--last")),
     _ => Usage(),
 };
 
@@ -56,6 +56,7 @@ int One(bool host)
     long over = -1, began = -1, wishedAt = -10_000, toldAt = 0;
     int step = 0, round = 0, rounds = Number("again", 1);
     var prints = new List<string>();
+    var thefts = new HashSet<(int, int)>(); // of the spies
     Stage before = Stage.Knocking;
     void Say(string what) { Console.WriteLine($"{Now()} {what}"); Console.Out.Flush(); }
     void Keep() { foreach ((int tick, ulong print) in one.Prints) prints.Add($"{round} {tick} {print:x16}"); one.Prints.Clear(); }
@@ -75,6 +76,7 @@ int One(bool host)
         }
         if (session.Stage == Stage.Playing && began < 0) { began = Now(); if (session.IsHost) session.SetPace(speed * 100, false); }
         if (one.Match is not { } match) { Rest(); continue; }
+        foreach (Theft theft in match.Thefts) thefts.Add((theft.Building, theft.Since));
         for (; step < steps.Length && match.World.Tick >= steps[step].Tick; step++)
         {
             Say($"does {steps[step].What} at {match.World.Tick}");
@@ -101,7 +103,7 @@ end:
     Keep();
     Match? end = one.Match;
     double seconds = (over - began) / 1000.0;
-    if (end != null) Say($"{me.Name}: player {session.Player}, {end.World.Tick} ticks, winner {end.Winner}, {end.Log.Count} orders, print {end.Fingerprint():x16}, loads {one.Loads}, repairs {one.Repairs}, {seconds:F0} s, sent {((BadCarrier)carrier).Sent / Math.Max(1, end.World.Tick / 20.0):F0} bytes per second of the match, delay of an order {session.Delay:F0} ms, stood {one.Stood} ms");
+    if (end != null) Say($"{me.Name}: player {session.Player}, {end.World.Tick} ticks, winner {end.Winner}, {end.Log.Count} orders, {thefts.Count} thefts, print {end.Fingerprint():x16}, loads {one.Loads}, repairs {one.Repairs}, {seconds:F0} s, sent {((BadCarrier)carrier).Sent / Math.Max(1, end.World.Tick / 20.0):F0} bytes per second of the match, delay of an order {session.Delay:F0} ms, stood {one.Stood} ms");
     if (Text("out", "") is { Length: > 0 } file) File.WriteAllLines(file, prints.Concat(session.Log.Select(l => "# " + l)));
     return session.Stage == Stage.Refused ? 1 : 0;
 

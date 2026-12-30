@@ -163,15 +163,16 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         foreach (FieldView field in now.Grounds) PaintField(field);
         for (int i = 0; i < now.Count; i++) if (now.Alive[i] && now.Slung[i] >= 0) PaintLift(now, i);
         PaintMines();
+        PaintSpies(now);
         NoteGiants();
         for (int i = 0; i < now.Count; i++)
         {
-            if (!now.Alive[i] || now.Within[i] >= 0 || now.Young[i] && now.CarriedBy[i] >= 0) continue;
-            bool chosen = Battle.Selected.Contains(i), pointed = i == Battle.HoverUnit && Battle.Aiming < 0;
-            if (now.Kind[i] == Mover.Foot && !chosen && i != Battle.HoverUnit && NoteSquad(i, now.Player[i]) && !now.Caught[i] && !now.Exposed[i]) continue; // the ring of the badge is its health, and a bar would lie below it
+            if (!now.Alive[i] || now.Within[i] >= 0 || now.Young[i] && now.CarriedBy[i] >= 0 || now.Spies[i] == SpyLook.Guise) continue;
+            bool spy = now.Spies[i] != SpyLook.None, chosen = Battle.Selected.Contains(i), pointed = i == Battle.HoverUnit && Battle.Aiming < 0;
+            if (now.Kind[i] == Mover.Foot && !spy && !chosen && i != Battle.HoverUnit && NoteSquad(i, now.Player[i]) && !now.Caught[i] && !now.Exposed[i]) continue; // the ring of the badge is its health, and a bar would lie below it
             // A bar is there for who is chosen, under the mouse or was just hit, and for all when the setting says so. Of a large army that is chosen only the hurt ones have one: the ring says the rest.
             bool risks = now.Kind[i] is Mover.Land or Mover.Ship && Hud.Alarms.Calls.Count > 0 && Hud.Alarms.Calls[0].Kind == AlarmKind.Sea && Hud.Part<TideClock>().Warns(now, i);
-            float shown = Settings.Has(Habit.HealthBars) || pointed || chosen && (Battle.Selected.Count <= 8 || now.Health[i] < 0.995f) || now.Caught[i] || now.Exposed[i] || now.Melts[i] is > 0 and < MeltsSoon ? 1 : Mathf.Clamp((float)(HitStays + 1 - Battle.SinceHit(i)), 0, 1);
+            float shown = spy || Settings.Has(Habit.HealthBars) || pointed || chosen && (Battle.Selected.Count <= 8 || now.Health[i] < 0.995f) || now.Caught[i] || now.Exposed[i] || now.Melts[i] is > 0 and < MeltsSoon ? 1 : Mathf.Clamp((float)(HitStays + 1 - Battle.SinceHit(i)), 0, 1);
             if (shown <= 0 && !risks) continue;
             Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
             if (!Hud.Sight.See(place, out Vector2 at)) continue;
@@ -224,6 +225,9 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             // Where a click would make them stay with it, the line at the mouse has its name.
             if (pointed && Hud.Points && !(chosen && Battle.Selected.Count == 1) && Battle.Intent().Kind != OrderKind.Escort) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
             if (now.Exposed[i] && !now.Caught[i]) State("eye", T("Found"), Bad);
+            else if (spy && now.LookedAt[i] > 0) State("eye", T("Watched! Go away"), Clock % 0.4 < 0.25 ? Bad : Ink);
+            else if (spy && now.Spies[i] != SpyLook.Bare && now.Robbery[i] <= 0) State(now.Spies[i] == SpyLook.Under ? "dive" : "mask", now.Spies[i] == SpyLook.Under ? T("Under water") : T("Masked"), Good);
+            else if (spy && now.Team[i] != Sides.Own) State("mask", T("Spy"), Bad);
             if (now.Melts[i] is > 0 and < MeltsSoon && Clock % 0.8 < 0.55) Name(at + new Vector2(0, pointed ? -34 : -9), T($"Ice melts in {Mathf.CeilToInt(now.Melts[i] / (float)Tide.TicksPerSecond)} s"), Bad);
             if (now.Caught[i] && now.Team[i] == Sides.Own)
                 State(now.Kind[i] == Mover.Ship ? "anchor" : "drowns", now.Kind[i] == Mover.Ship ? T("Aground") : T("Drowning"), Hud.Alarms.Lights(AlarmKind.Sea) ? Bad : Ink);

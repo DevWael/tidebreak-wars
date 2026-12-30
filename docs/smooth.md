@@ -40,7 +40,7 @@ So three days of new art cost little. What was dear was older than that.
 1. **Heaps of salvage: 80% of all triangles of an empty base.** All heaps of the whole map were one list with one shape of 2,435 triangles, drawn in every picture and once more in each of the two pictures of the shadows, wherever one looked. Now only those in view are drawn, with 591 triangles from the normal height.
 2. **Two pictures of shadows.** The sun drew everything twice, a sharp picture near the camera and a coarse one far away. When the camera looks down as usual, everything is about equally far away: one picture has the same points for each metre. Only the low view has two. (`Terrain.Shade.cs`) Under the new woods both look the same: 0.4 of 255 apart on average.
 3. **Empty lists.** Each model has a list for each of its four shapes and two for its shadow, some four hundred in all, and each was given to the graphics card also with nobody in it. Now an empty one is hidden. (`Throng.cs`)
-4. **Soldiers.** A man is 20 points high from the normal height and had 1,190 triangles, five to a squad. From there he has about 200 now. The shape is made while the game loads (`Coarser.cs`).
+4. **Soldiers.** A man is 20 points high from the normal height and had 1,190 triangles, five to a squad. From there he has about 260 now. The shape is made while the game loads (`Coarser.cs`): each piece of him becomes a box. The first way left corners out of the whole man, and nearly all lost their legs and many their head; nobody saw it until the second stranger looked at the last picture of a match (docs/second-stranger.md).
 5. **The work of the program for a picture**, next section.
 
 Before and after look the same: the empty base from the normal height differs by 0.15 of 255 on average, only in single points at the edges of shadows.
@@ -60,6 +60,7 @@ What was done:
 ## No stutters
 
 - **The program is translated beside the menu.** .NET translates each piece when it is needed for the first time. In the first 20 seconds of a battle these were 3,000 small stops, 1.2 s together. `Rehearsal.cs` goes through the code once while somebody looks at the menu, on a thread of its own and with the lowest right to work: 5 to 14 s of work, 45 MB. After that 0.4 s are left. With `TieredCompilationQuickJitForLoops` off in the project it was 0.15 s. That setting is in the project; when the game starts from the Godot editor it is not taken.
+- **The first ticks are practised.** Whoever pressed START right after the menu had come had two ticks of 165 and 296 ms, the first one and the first thought of the computers after a second: nearly all of it was translating, because `Rehearsal.cs` had not come so far. In a tick of more than 50 ms all units stand still. Now the first three seconds of a match that nobody sees are played, on the map that is loaded anyway, beside the menu or at the latest beside the loading (`Rehearsal.FirstTicks`). The longest tick is 20 ms then, and 2 ms for who has waited in the menu. The loading does not wait for it: 0 ms in six measured starts.
 - **Made while loading or beside the drawing** instead of in the battle: models that break (`Breakage`), the first house that falls, tracks in the sand, spray on the coast, the people of the land (one part with each picture).
 - **Shaders.** The menu has made them already ([quick.md](quick.md#shaders)). Each list is drawn for the first four pictures behind the loading screen, too small to see, so that its shader is ready. After that an empty one is hidden.
 
@@ -70,6 +71,17 @@ What was done:
 | The first two minutes of a match | 7,197 | 1.3 ms | 4 | 26 ms, the first picture of the match |
 | Eight big weapons, one after the other | 15,209 | 1.6 ms | 13 | 45 ms, the flash of the Tsar Bomb |
 | The ghost ship, from its horn to its wreck | 10,978 | 1.7 ms | 1 | 18 ms |
+
+**The long ticks of the rules**, December 30, told by the same `--firsts` (`TICKS`), in the game without a renderer:
+
+| What | Ticks | Middle | Over 33 ms | Longest |
+| --- | --- | --- | --- | --- |
+| Eight rich Admirals, 12 minutes | 14,402 | 5.3 ms | 2 | 54 ms, once |
+| Eight big weapons | 11,316 | 0.1 ms | 0 | 5 ms |
+| Every unit, building and giant comes, fires and falls | 4,836 | 0.3 ms | 0 | 8 ms |
+| Fifty units come at once and are sent over the map, three times (`crowd`) | 884 | 0.6 ms | 0 | 9 ms |
+
+Once a minute the number of the match for its replay is taken: 18 ms with 1,500 units. `--hasty=0.1` is a player who presses START at once.
 
 So the program has no long pictures left there. What is left is the graphics card, which makes a shader ready when it sees it for the first time. Those are made beside the menu now ([quick.md](quick.md#shaders)). `--shaders` lists the pictures in which some were still made: 19 with eight big weapons before, 8 now.
 

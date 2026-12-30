@@ -17,6 +17,9 @@ from rig import AWAY, BEHIND, UP, Bones, unit  # noqa: E402
 # How skin and cloth follow the bones: a chain of bones, and how wide the bend between two of them is.
 TORSO, ARMS_L, ARMS_R, LEGS_L, LEGS_R, SKIRT, CLOAK = range(40, 47)
 
+# From the chin to the crown: how high, half the width, how far the front and the back are.
+HEAD_RINGS = [(0.020, 0.030, 0.092, 0.010), (0.034, 0.052, 0.106, -0.030), (0.062, 0.068, 0.110, -0.076), (0.098, 0.079, 0.108, -0.100), (0.135, 0.085, 0.103, -0.110), (0.172, 0.088, 0.104, -0.114), (0.215, 0.084, 0.092, -0.108), (0.250, 0.064, 0.066, -0.084), (0.268, 0.030, 0.026, -0.044)]
+
 
 class Man(kit.Forge):
     def __init__(self, seed, size=1024, bones=None):
@@ -276,14 +279,14 @@ class Man(kit.Forge):
 
     # ---- Heads ----
 
-    def face(self, skin="skin", hair=None, beard=None, brows="hair", glasses=None, mask=None, ears=True, stern=0.0):
-        """A head that looks ahead. The neck comes with it."""
+    def face(self, skin="skin", hair=None, beard=None, brows="hair", glasses=None, mask=None, ears=True, stern=0.0, rings=None):
+        """A head that looks ahead. The neck comes with it. rings: a head of its own shape. mask: anything but None leaves out nose, lips and eyes."""
         up = np.array([0, self.bones.stilts, 0])
         o = self.bones.neck - up
         with self.of(HEAD), self.turned(o + up, np.eye(3)):
             self.skin([[0, -0.055, -0.004], [0, 0.055, 0.004]], [(0.058, 0.060), (0.054, 0.058)], skin, 8, far=(0, 1))
             # From the chin to the crown: half the width, how far the front and the back are.
-            rings = [(0.020, 0.030, 0.092, 0.010), (0.034, 0.052, 0.106, -0.030), (0.062, 0.068, 0.110, -0.076), (0.098, 0.079, 0.108, -0.100), (0.135, 0.085, 0.103, -0.110), (0.172, 0.088, 0.104, -0.114), (0.215, 0.084, 0.092, -0.108), (0.250, 0.064, 0.066, -0.084), (0.268, 0.030, 0.026, -0.044)]
+            rings = rings or HEAD_RINGS
             rows = []
             for y, w, f, back in rings:
                 t = np.linspace(0, 2 * np.pi, 14, endpoint=False) + np.pi / 14
@@ -318,6 +321,50 @@ class Man(kit.Forge):
                 rows = [[[w * np.sin(u), y, -0.006 + d * np.cos(u)] for u in np.linspace(0, 2 * np.pi, 12, endpoint=False)] for y, w, d in ((-0.030, 0.076, 0.082), (0.020, 0.074, 0.106), (0.070, 0.084, 0.126), (0.112, 0.092, 0.122), (0.128, 0.093, 0.114))]
                 self.cloth(rows, "scarf", 0.007, True, far=(0, 2, 4))
                 self.eyes()
+
+    def character(self, skin, brow, hair=None, rings=None, brows=(0.0, 0.0), smile=(0.0, 0.0), wide=0.028, lips="lip", nose=1.0, lash=0.0035):
+        """The face of somebody whom one knows again: large eyes, strong brows and lips are shapes of their own, so they are left in the far model too.
+        skin: a paint of paint.py with its own colour, not that of the country. brows, smile: how much the left and the right side are lifted."""
+        rings = rings or HEAD_RINGS
+        self.face(skin, hair, mask="own", rings=rings)
+        rows = np.array(rings)
+
+        def on(x, y, lift):
+            """A place on the face, a little before it."""
+            w, front, back = (np.interp(y, rows[:, 0], rows[:, k]) for k in (1, 2, 3))
+            c = min(1, abs(x) / w) ** (1 / 0.88)
+            return np.array([x, y, (front + back) / 2 + (front - back) / 2 * np.sqrt(max(0, 1 - c * c)) ** 0.92 + lift])
+
+        def patch(points, material, lift):
+            points = np.asarray(points, float)
+            after = np.roll(points, -1, 0)
+            turns = (points[:, 0] * after[:, 1] - points[:, 1] * after[:, 0]).sum()
+            points = points if turns > 0 else points[::-1]
+            middle, ring = on(*points.mean(0), lift), [on(*p, lift) for p in points]
+            self.solid([[middle, ring[n], ring[(n + 1) % len(ring)]] for n in range(len(ring))], material)
+        strip = lambda line, thick: [(x, y + t) for (x, y), t in zip(line, thick)] + [(x, y - t) for (x, y), t in list(zip(line, thick))[::-1]]
+        with self.of(HEAD), self.turned(self.bones.neck, np.eye(3)):
+            for side in (-1, 1):
+                self.ball([side * 0.092, 0.135, -0.012], [0.012, 0.032, 0.022], skin, 6, 4)
+            tip, root = [0, 0.099, 0.112 + 0.028 * nose], [0, 0.156, 0.106]
+            l, r, low = [-0.019 * nose, 0.098, 0.103], [0.019 * nose, 0.098, 0.103], [0, 0.088, 0.108]
+            self.solid([[l, tip, root], [tip, r, root], [l, low, tip], [low, r, tip]], skin)
+            for side, up in ((1, brows[0]), (-1, brows[1])):
+                f = np.array([side, 1])
+                for levels, more, off in (((0, 1), 1.0, 0.0), ((2, 3), 1.32, 0.004)):    # from afar they are larger still
+                    with self.only(*levels):
+                        middle = np.array([0.037 + off, 0.147])
+                        white = np.array([(0.012, 0.142), (0.022, 0.158), (0.040, 0.163), (0.057, 0.155), (0.062, 0.147), (0.048, 0.134), (0.026, 0.132)])
+                        patch(((white - [0.037, 0.147]) * more + middle) * f, "eye_clear", 0.0035)
+                        patch((np.array([(0.0098 * np.cos(a), 0.0118 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 6, endpoint=False)]) * more + middle + [0, 0.001]) * f, "pupil", 0.0065)
+                        patch(np.array(strip([(0.012, 0.176 + up * 0.5 + off), (0.036, 0.184 + up + off), (0.064, 0.173 + up * 0.8 + off)], np.array([0.0070, 0.0065, 0.0025]) * more)) * f, brow, 0.0060)
+                with self.only(0, 1):
+                    patch(np.array(strip([(0.011, 0.145), (0.022, 0.160), (0.040, 0.165), (0.058, 0.157), (0.067, 0.150 + lash)], (0.0015, lash, lash, lash, 0.0012))) * f, "pupil", 0.0072)
+                    patch((np.array([(-0.003, 0), (0, -0.003), (0.003, 0), (0, 0.003)]) + [side * 0.037 + 0.004, 0.153]), "eye_clear", 0.0090)
+            a, b = smile
+            patch([(-wide, 0.064 + b), (-0.011, 0.0735), (0, 0.0710), (0.011, 0.0735), (wide, 0.064 + a), (0.012, 0.0555), (-0.012, 0.0555)], lips, 0.0050)
+            with self.only(0, 1):
+                patch(strip([(-wide - 0.004, 0.066 + b * 1.25), (-0.012, 0.0645), (0.012, 0.0645), (wide + 0.004, 0.066 + a * 1.25)], (0.0010, 0.0014, 0.0014, 0.0010)), "mouth", 0.0070)
 
     def eyes(self):
         with self.baked():

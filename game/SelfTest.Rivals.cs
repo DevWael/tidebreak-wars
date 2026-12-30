@@ -41,6 +41,8 @@ public partial class SelfTest
         Check("whoever lost last speaks first", Card("egypt") is { Speaks: true, Says: not "" } && Find<RivalCard>(main).Count(c => c.Speaks) == 1);
         await Press("Hard");
         await Click(Find<Button>(main).Single(b => b.Name == "Own-germany").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(4);
+        Check("the own commander stands there as himself, and is no rival", Find<RivalCard>(main).Where(c => !c.IsQueuedForDeletion()).All(c => c.Mine == (c.Rivalry.Country == "germany") && c.Disabled == c.Mine));
         MatchChoice.LoadAgain();
         Check("level and country are kept", MatchChoice.RivalLevel == BotLevel.Hard && MatchChoice.Country == "germany");
         MatchSetup usual = MatchChoice.Setup(5); // after reading: the test itself plays on a map that nobody can choose
@@ -95,7 +97,7 @@ public partial class SelfTest
         HideWorld(battle);
         await End(0);
         await InTongues("rivals-next", async () => { main.PreviewResult([new Best(BestKind.FirstWin)], [.. Medal.All.Take(3)]); await Frames(40); });
-        Check("after a win the golden key leads to the next one who is still to be beaten", RivalCup.Next(BotLevel.Hard, "iran")?.Country == "france" && FindButton(main, "Next: Solène Courvallon") != null && Find<RivalCup>(main).Any(c => c.IsVisibleInTree()));
+        Check("after a win the golden key leads to the next one who is still to be beaten", RivalCup.Next(BotLevel.Hard, "germany", "iran")?.Country == "france" && FindButton(main, "Next: Solène Courvallon") != null && Find<RivalCup>(main).Any(c => c.IsVisibleInTree()));
         await Press("Next: Solène Courvallon");
         await Done(() => Running() is { Paused: false } b && b != battle && !main.HasScreen);
         Check("it is his match, on the same level", RivalMatch.Of("france")!.Is(Running()!.Match.Setup) && Running()!.Level == BotLevel.Hard);
@@ -198,7 +200,7 @@ public partial class SelfTest
         // ---- The tenth ----
 
         SampleRecord.Use(SampleRecord.AllBut("iran"));
-        Check("one is left", RivalCup.Next(BotLevel.Easy)?.Country == "iran" && RivalCup.Next(BotLevel.Medium)?.Country == "usa");
+        Check("one is left", RivalCup.Next(BotLevel.Easy, "usa")?.Country == "iran" && RivalCup.Next(BotLevel.Medium, "usa")?.Country == "france");
         battle = Running()!;
         main.LoadMatch(MatchChoice.Rival(RivalMatch.Of("iran")!, 11, "usa", BotLevel.Easy));
         await Done(() => Running() is { Paused: false } b && b != battle && !main.HasScreen);
@@ -206,7 +208,7 @@ public partial class SelfTest
         await End(0);
         await Seconds(1.5);
         Shoot("rivals-cup");
-        Check("who has beaten all ten has the cup, and then the next level calls", Find<RivalCup>(main).Any(c => c.Feast && c.IsVisibleInTree()) && RivalCup.Next(BotLevel.Easy) == null && FindButton(main, "Play on Medium") != null && Fits() && Inside());
+        Check("who has beaten all ten has the cup, and then the next level calls", Find<RivalCup>(main).Any(c => c.Feast && c.IsVisibleInTree()) && RivalCup.Next(BotLevel.Easy, "usa") == null && FindButton(main, "Play on Medium") != null && Fits() && Inside());
         main.ShowHome();
         await Frames(3);
 
