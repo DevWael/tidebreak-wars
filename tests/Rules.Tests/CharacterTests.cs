@@ -54,7 +54,7 @@ public class CharacterTests
     public void A_wrong_table_is_found_when_it_is_read()
     {
         string table = Catalogue.BuiltIn("characters.csv");
-        Assert.Throws<FormatException>(() => Character.Read(table.Replace("airfield:7", "castle:6")));
+        Assert.Throws<FormatException>(() => Character.Read(table.Replace("extractor:7", "castle:6")));
         Assert.Throws<FormatException>(() => Character.Read(table.Replace(",turn,", ",noon,")));
     }
 
