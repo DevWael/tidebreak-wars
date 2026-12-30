@@ -913,6 +913,7 @@ m_nine1_briefing1,"Stand on it at high water, and it is yours for a year.","Stan
 m_nine1_hello0,"Good morning, neighbours! The kettle is on. For us.","Good morning, neighbours! The kettle's on. For us."
 m_nine1_taken2,You have it! Now keep it dry.,You've got it! Now keep it dry.
 m_nine1_counter11,That is my chair you are sitting on.,That's my chair you're sitting on!
+m_nine1_walls0,Put your soldiers in the walls. They like walls.,Put your soldiers inside the walls. They like walls.
 m_nine1_great2,Enough politeness. Here come my good tanks.,Enough politeness. Here come my good tanks!
 m_nine1_rises0,Wet feet? My boats like wet feet.,Wet feet? My boats love wet feet.
 m_nine1_year3,High water. The Mount is ours! Somebody take a picture.,High water! The Mount is ours! Somebody take a picture.
@@ -922,11 +923,15 @@ m_nine1_fleet1,"Hatem, on our side? I am sending ships. Mostly to see that.","Ha
 m_nine1_leaves5,"The sea leaves. My favourite hour! After you, Commander.","The sea's leaving. My favourite hour! After you, Commander."
 m_nine2_briefing0,The second mast stands in Tempest Fort. It wants money.,The second mast is in Tempest Fort. And it wants money!
 m_nine2_briefing1,It has not been paid since 1961. It is very polite about it.,It hasn't been paid since 1961. It's very polite about it.
+m_nine2_briefing2,"We pay, it opens the sea, we all go home. What can go wrong?","We pay, it opens the sea, we all go home. What could go wrong?"
 m_nine2_race0,"Three bases, one bill. Loretta, I bet I pay more than you.","Three bases, one bill. Loretta, I bet I pay more than you!"
 m_nine2_race20,"You are on. Gold trucks out, Commander!","You're on. Gold trucks out, Commander!"
 m_nine2_paid10,"I have paid my share. Have you, Hatem?","I've paid my share. Have you, Hatem?"
-m_nine2_storm2,"The wall is open in the west at low water. Here, my last money.","The wall's open in the west at low water. Here, my last money."
+m_nine2_pays2,Thank you. That was the toll for one. You are three.,Thank you. That paid for one. There are three of you.
+m_nine2_storm2,"The wall is open in the west at low water. Here, my last money.",The wall's open in the west at low water. Here's my last dollar.
 m_nine2_ribbon0,"The door is open, Commander. We kept the ribbon for you.","The door's open, Commander. We kept the ribbon for you!"
+m_nine3_briefing0,The machine may rest. Somebody wrote it a letter in 1961.,"The machine is allowed to rest. A letter says so, from 1961."
+m_nine3_briefing1,It never arrived. We found it in the post.,It never arrived. We found it in a mailbag.
 m_nine3_briefing2,Bring it over the ice to Sound Fortress. And please drive gently.,"Bring it over the ice to Sound Fortress. And please, drive gently."
 m_nine3_which0,The letter is in one of these trucks. Do not ask me which.,The letter's in one of these trucks. Don't ask me which.
 m_nine3_calm1,"It holds the sea still for us. Is that kind, or a trap?","It's holding the sea still for us. Is that kind, or a trap?"
@@ -952,6 +957,7 @@ m_nine5_car1,"We are fine! The sandwiches are not. Another car, please.","We're 
 m_nine5_three-says1,Arm three sends a postcard. It has learnt that from you.,Arm three has sent a postcard. It learnt that from you.
 m_nine5_four2,"Arm four, my friend. Sit down. It is enough.","Arm four, my friend. Sit down. It's enough."
 m_nine5_four-says1,All arms sleep. Now there is only me. I am in the fortress.,All arms are asleep. Now there is only me. I am in the fortress.
+m_nine5_sorry2,My last guards do not know it yet. I am sorry for that.,My last guards do not know yet. I am sorry about that.
 m_ten1_three0,Three crates. One is ours. We open all three.,Three crates. One is ours. We'll open all three.
 m_ten1_awake1,Good morning! I am Station Ten! Is it still 1962?,Good morning! I'm Station Ten! Is it still 1962?
 m_ten1_late3,Then I am late! I start the sea at once!,Then I'm late! I'll start the sea at once!
@@ -973,8 +979,10 @@ m_ten2_please0,I only said please. A very well brought up machine.,I only said p
 m_ten2_wait-ferry0,My courier waits for the ferry. The ferry is never late.,My courier is waiting for the ferry. The ferry is never late.
 m_ten2_caught2,Both halves! Now I know everything! I read page fifty-one!,Both halves! Now I know everything! I'll read page fifty-one!
 m_ten2_not-german0,I do not read German.,I don't read German.
+m_ten2_number0,Commander. Do we have his telephone number?,Commander. Do we have Henning's phone number?
 m_ten3_briefing1,We read the other half together. He reads. I listen.,We'll read the other half together. He reads. I listen.
 m_ten3_briefing2,Trial day! Today I do exactly what you say!,Trial day! Today I'll do exactly what you say!
+m_ten3_page0,"Page fifty-one: the sea obeys the lever. Stand beside it, and it moves.","Page fifty-one: the sea obeys the lever. Stand beside it, and the sea moves."
 m_ten3_strangers0,Page three: no strangers at the lever! You are strangers. Sorry!,Page three: no strangers at the lever! You're strangers. Sorry!
 m_ten3_come1,"Stay there, Commander. He needs water. He comes by ship.","Stay there, Commander. Henning needs water. For his ship."
 m_ten3_rest0,I do exactly what you say! Is that not nice?,I'm doing exactly what you say! Isn't that nice?
@@ -991,11 +999,13 @@ m_ten3_away0,Quiet. Go away. I am reading.,Quiet. Go away. I'm reading.
 m_ten4_briefing2,"Then we look for it. All of us. And quietly, Gleb.","We will look for it. All of us. And quietly, Gleb."
 m_ten4_game0,You are looking for me? I love this game! You are cold!,You're looking for me? I love this game! You're cold!
 m_ten4_too0,Its guards look for it as well. They bring tanks.,Its guards are looking for it too. They have tanks.
-m_ten4_radar10,There! My radar has it. Do not tell it that we cheat.,There! My radar has it. Do not say that we cheated.
-m_ten4_found12,Found! You are good at this!,Found! You're good at this!
+m_ten4_radar10,There! My radar has it. Do not tell it that we cheat.,There! My radar has it. Do not tell it that we cheated.
+m_ten4_found12,Found! You are good at this!,Found me! You're good at this!
 m_ten4_order0,Come back. That is an order.,Come back. That's an order.
 m_ten4_off12,"It walks through the sea. North, I think.","It is walking through the sea. North, I think."
 m_ten4_warm20,Warmer! I do not breathe!,Warmer! I'm not breathing!
+m_ten4_friendly0,"Gleb, have you tried to be friendly?","Gleb, have you ever tried being friendly?"
+m_ten4_found22,Found again! How do you do it?,Found me again! How do you do it?
 m_ten4_beautiful1,It is beautiful. But he said: go away.,It's beautiful. But he said: go away.
 m_ten4_whisper0,"East, I think. I hear somebody whisper there.","East, I think. I hear somebody whispering."
 m_ten4_radar30,It sits still over there. I think it is waiting for us.,It is not moving. I think it is waiting for us.
@@ -1013,10 +1023,11 @@ m_ten5_used0,"That is Hatem, Commander. One gets used to him.","That's Hatem, Co
 m_ten5_there2,Everybody looks at me. How does the sea go? I have forgotten it!,Everybody's looking at me. How does the sea go? I've forgotten it!
 m_ten5_nerves1,"Only nerves. There is a lever in the square. Help it, Commander.",Only nerves. Help Station Ten. The lever is in the square.
 m_ten5_not-always0,They come over the sand. Good. Sand is not always sand.,They're coming over the sand. Good. Sand is not always sand.
+m_ten5_high1,High water! Now they come with boats. They have a form for everything.,High water! Now they're coming by boat. They have a form for everything.
 m_ten5_low1,The Inspector comes himself. Please offer him a chair.,The Inspector is coming himself. Please offer him a chair.
 m_ten5_alone1,Let go of the lever! I know it again! I can do it alone!,Let go of the lever! I remember it! I can do it alone!
 m_ten5_asks-not0,Listen. It does not ask.,Listen. It isn't asking.
-m_ten5_passed0,"Passed. Well done, colleague. And the light, please. I sleep.","Passed. Well done, colleague. And the light, please. Good night."
+m_ten5_passed0,"Passed. Well done, colleague. And the light, please. I sleep.","Passed. Well done, colleague. Lights off, please. Good night."
 m_ten5_page0,There is no page for this. I think I am happy.,There's no page for this. I think I'm happy.
 m_ten5_write0,Then we write one.,Then we'll write one.
 m_xi1_briefing0,I know every lighthouse on this coast. That one is not on my map.,I know every lighthouse on this coast. That one's not on my map.
@@ -1034,9 +1045,11 @@ m_xi2_briefing2,A stove? Then we wait for the sea. Water and stoves are not frie
 m_xi2_stop1,It stops for whoever stands in its way. Hold it until the sea comes!,It stops for anyone who stands in its way. Hold it until the sea comes!
 m_xi2_wet0,My feet are wet. This is not planned.,My feet are wet. This was not planned.
 m_xi2_come-in0,"You sit inside? Good heavens! Come out, I have tea!","You're inside? In this cold? Come out, I've got tea!"
+m_xi2_post0,Post for both giants! The Returns Office fetches everything without an address.,Post for both giants! The Returns Office collects everything without an address.
 m_xi2_form0,They are very polite. There is a form for being taken away!,They're very polite. There's a form for being taken away!
 m_xi2_counter1,That is no van. That is the whole counter!,That's no van. That's the whole counter!
-m_xi3_briefing0,To my harbour it is far. And Eleven only walks where a lamp burns.,It's far to my harbour. And Eleven only walks where a lamp burns.
+m_xi2_sees0,It has looked at nobody but my stove. For ten minutes.,It has looked at nothing but my stove. For ten minutes.
+m_xi3_briefing0,To my harbour it is far. And Eleven only walks where a lamp burns.,It's a long way to my harbour. Eleven only walks where a lamp burns.
 m_xi3_briefing1,"Lamp by lamp, through the snow! And I hold the sea still for you!","Lamp by lamp, through the snow! And I'll hold the sea still for you!"
 m_xi3_again0,The Returns Office. At this hour! Such diligence.,The Returns Office. At this hour! So hard-working.
 m_xi3_turns4,It turns round! Somebody else has a lamp!,It's turning round! Somebody else has a lamp!
@@ -1047,37 +1060,45 @@ m_xi4_briefing0,Eleven came in a box! The label says what it is for!,Eleven came
 m_xi4_briefing2,In a sandstorm nobody sees anything. Me neither. We go!,In a sandstorm nobody sees anything. Not even me. Let's go!
 m_xi4_stone0,"I am a stone. I am a stone. Commander, I have sand in my tea.","I'm a stone. I'm a stone. Commander, I've got sand in my tea."
 m_xi4_taken6,So many boxes! Look for one that is too big!,So many boxes! Look for one that's too big!
+m_xi4_hers5,Load the box. My people have the guns. They were under them all day.,Load the box. My people have the guns. They have been under them all day.
 m_xi5_briefing0,"Eleven stands in my harbour. Three hours, and it has not walked away!","Eleven's in my harbour. Three hours, and it hasn't walked away!"
+m_xi5_briefing1,Nine of my boats are at sea. It is dark. I do not worry.,Nine of my boats are at sea. It is dark. I am not worried.
 m_xi5_bulb0,The fire in its lamp is out! It is from 1962!,The fire in its lamp is out! It's from 1962!
 m_xi5_lit4,It burns! The stove has lit the lamp! They are holding hands!,It's burning! The stove has lit the lamp! They're holding hands!
+m_xi5_office-comes3,The Head Office is coming! In person!,Head Office is coming! In person!
 m_xi5_yours1,"You have two giants, Commander. I say no more.","You've got two giants, Commander. I'll say no more."
 m_xi5_hers0,It is hers. She always sails last.,It's hers. She always sails last.
-m_xi5_book0,Wait. I looked it up. It never said fire. It is always the same word.,Wait. I looked it up. It never said fire. It's always the same word.
+m_xi5_book0,Wait. I looked it up. It never said fire. It is always the same word.,Wait. I looked it up. It never said fire. It was always the same word.
 m_xi5_address0,"Address: Egypt, the harbour. I have filled in the line!",Address: Hatem's harbour. I've filled in the line!
+m_xii5_said6,I did say. The first day. Now bring them home.,"I told you, the first day. Now bring them home."
 m_bridge_briefing0,"Thirteen tanks, one bridge. It is a beautiful bridge, Commander.","Thirteen tanks, one bridge. It's a beautiful bridge, Commander."
 m_wood_briefing0,Six trucks come through this wood. You are trees. Very patient trees.,Six trucks are coming through this wood. You're trees. Very patient trees.
+m_lift_briefing0,"Eight guns, and my vultures have no bombs. But they can carry.","Eight guns, and my vultures have no bombs. But they can lift."
 m_ice_briefing0,My tanks are on a rock. Ships are coming. At least it is snowing.,My tanks are on a rock. Ships are coming. At least it's snowing.
-m_soldiers_briefing0,"It is as tall as the lighthouse, and it burns. We are twelve.","It's as tall as the lighthouse, and it burns. Twelve of us."
+m_soldiers_briefing0,"It is as tall as the lighthouse, and it burns. We are twelve.","It's as tall as the lighthouse, and it spits fire. Twelve of us."
 m_quiet_briefing0,"Take the harbour before sunrise. And please, the neighbours are asleep.",Take the harbour before sunrise. And quietly: the neighbours are asleep.
 m_nine1two_parked0,Loretta! You are parking on my road.,Loretta! You're parked on my road.
 m_nine1two_wet2,The road goes under water. Tanks up the Mount. My ships are coming.,The road's going under. Tanks up the Mount! My ships are coming.
-m_nine1two_see0,"Hatem, on our side? I am turning the ships. Mostly to see that.","Hatem, on our side? I'm turning the ships. Mostly to see that."
+m_nine1two_see0,"Hatem, on our side? I am turning the ships. Mostly to see that.","Hatem, on our side? I'm turning my ships round. Mostly to see that."
 m_nine1two_eyes0,"I have the long guns, and I see only fog. Be my eyes!","I've got the long guns, and I see only fog. Be my eyes!"
 m_nine3two_briefing2,You bring it over the ice to Sound Fortress. I look for the mines.,You bring it over the ice to Sound Fortress. I'll look for the mines.
-m_nine3two_open7,"The road is clean. Drive, before somebody closes it again!","The road's clean. Drive, before somebody closes it again!"
-m_nine3two_stuck-ship7,"They are on my ship, stuck in the ice. Do not ask why.","They're on my ship, stuck in the ice. Don't ask why."
+m_nine3two_open7,"The road is clean. Drive, before somebody closes it again!","The road's clear. Drive, before somebody closes it again!"
+m_nine3two_stuck-ship7,"They are on my ship, stuck in the ice. Do not ask why.","The stamps are on my ship, stuck in the ice. Don't ask."
 m_nine3two_sails9,The road is a sea now. And my ship is a ship again!,The road's a sea now. And my ship is a ship again!
 m_nine3two_sunk2,"Do not cry, Loretta. I have more stamps.","Don't cry, Loretta. I have more stamps."
+m_nine4two_briefing2,"Two gates, two of us. Hatem comes when he has found a shirt.","Two gates, two of us. Hatem's coming once he finds a shirt."
 m_nine4two_inside7,"The door has two locks: two gates, one moment. I have wings.","The door has two locks: both gates, same moment. I've got wings."
 m_nine4two_fly2,"The switch for the flak was in the west gate. Fly, Loretta!","The guns are off! I found the switch! Fly, Loretta!"
 m_nine4two_rockets2,"That is a big manager. Rockets for you, long guns for Loretta!","That's a big manager. Rockets for you, long guns for Loretta!"
 m_nine4two_small0,It is clean. It is very small. And there are harpoons at the quay!,It's clean. It's very small. And there are harpoons at the quay!
 m_nine5two_briefing2,"I go by land, with sandwiches. Loretta goes by sea, with ships.","I'll go by land, with sandwiches. Loretta goes by sea, with ships."
-m_nine5two_army0,"Build an army first, Commander. I keep the sea clean for you.","Build an army first, Commander. I'll keep the sea clean for you."
+m_nine5two_army0,"Build an army first, Commander. I keep the sea clean for you.","Build an army first, Commander. I'll keep the sea clear for you."
 m_nine5two_sea-car-says0,"I can swim. The car cannot. Another one, please.","I can swim. The car can't. Another one, please."
-m_nine5two_wait-two0,"I am at arm two. It winks at me. Loretta, hurry!","I'm at arm two. It winks at me. Loretta, hurry!"
+m_nine5two_wait-two0,"I am at arm two. It winks at me. Loretta, hurry!","I'm at arm two. It's winking at me. Loretta, hurry!"
 m_nine5two_wait-three0,I am at arm three. It asks for its brother. Hatem?,I'm at arm three. It's asking for its brother. Hatem?
+m_nine5two_deaf0,Arm four is deaf. Somebody has to say it many times.,Arm four is a bad listener. Somebody has to repeat it.
 m_ten1two_three0,Three crates. One is ours. You open them. I open the fortress.,Three crates. One is ours. You open them. I'll open the fortress.
+m_ten1two_rockets-on1,"My rockets reach the south crate. But they need your eyes, Commander.","My rockets can reach the south crate. But they need your eyes, Commander."
 m_ten1two_shut0,The door is closed! Somebody big must open it!,The door's closed! Somebody big must open it!
 m_ten3two_wet-tank0,"Let go of it, Commander. My tank cannot swim. I tried.","Let go of it, Commander. My tank can't swim. I tried."
 m_ten4two_briefing2,"Then Gleb looks for it, quietly. You keep the guards away, loudly.","Then Gleb will look for it, quietly. You keep the guards away, loudly."
@@ -1090,15 +1111,15 @@ m_xi1two_shells1,France. Your big ship sees nothing. Hatem has eyes. Ask him.,Co
 m_xi1two_under0,"They come under water! I guard above, you hunt below!","They're under water! I'll guard above, you hunt below!"
 m_xi1two_ahead0,"It goes west, and there they wait. You dive ahead. I walk with it!","Eleven's going west, into a trap. You dive ahead. I'll walk with it!"
 m_xi1two_gate-late0,It waits. The way west is full of boats!,Eleven's waiting. The west is full of boats!
-m_xi1two_day-near0,Two minutes until the sun! It must be gone by then!,Two minutes until the sun! Eleven must be gone by then!
+m_xi1two_day-near0,Two minutes until the sun! It must be gone by then!,Two minutes until sunrise! Eleven must be gone by then!
 m_xi2two_door2,Somebody is at its door! They want to read the meter!,Somebody's at its door! They want to read the meter!
 m_xi2two_stop3,It stops when I stand in its way. You keep them from the switch!,It stops when I stand in its way. Keep them off the switch!
-m_xi2two_people0,My people go round the mountain. There is still a switch.,My people are going round. There is still a switch.
+m_xi2two_people0,My people go round the mountain. There is still a switch.,My people are going round the back. There is still a switch.
 m_xi2two_one-each0,One giant each! They come from two sides. Nobody drives into my lighthouse!,One giant each! They're coming from two sides. Nobody drives into my lighthouse!
 m_xi2two_counter-two1,Counter Two is open now! There is no queue!,Counter Two is open now! There's no queue!
 m_xi3two_briefing1,"Only with somebody beside it! It is shy! It is forty metres high, and shy!","Only with somebody beside it! It's shy! It's forty metres high, and shy!"
 m_xi3two_shy0,It has stopped. Hold its hand! It has no hand. Stand beside it!,Eleven's stopped. Hold its hand! It's got no hand. Stand beside it!
-m_xi4two_switches0,The second guns are never blind. But they have a switch. I walk.,The second guns are never blind. But they have a switch. I will walk.
+m_xi4two_switches0,The second guns are never blind. But they have a switch. I walk.,The other guns are never blind. But they have a switch. I will walk.
 m_xi4two_quiet0,"The next guns do not shoot! Ryu, was that you?","The next guns aren't shooting! Ryu, was that you?"
 m_xi5two_briefing1,Nine of my boats are at sea. It is dark. I go and get them.,Nine of my boats are at sea. It is dark. I will get them.
 m_xi5two_go-and-get0,"Bring them all, Ryu! I make so much light, they can read by it!","Bring them all, Ryu! I'll make so much light they could read by it!"
