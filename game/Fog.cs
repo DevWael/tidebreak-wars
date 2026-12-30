@@ -238,10 +238,10 @@ public sealed partial class Fog : Node
     private int _nextRow;
     private bool _painting, _repainted;
 
-    /// <summary>Begins to paint the layer for the minimap again. Four times a second is enough.</summary>
+    /// <summary>Begins to paint the layer for the minimap again, or goes on with it: with less than four frames a second nobody else would. Four times a second is enough.</summary>
     public void PaintMap()
     {
-        if (_painting) return;
+        if (_painting) { PaintMore(); return; }
         _painting = true;
         _stale.CopyTo(_taken, 0);
         Array.Clear(_stale);

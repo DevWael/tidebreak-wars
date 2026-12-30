@@ -339,6 +339,9 @@ public sealed partial class War
 
     // ---- How it begins ----
 
+    /// <summary>So many countries can stand against the player.</summary>
+    public const int MostEnemies = 4;
+
     /// <param name="enemies">How many there are against the player, or 0: chance says so, two to four.</param>
     public static War Begin(ulong seed, string country, BotLevel level, int colour = 0, int enemies = 0)
     {

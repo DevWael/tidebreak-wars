@@ -7,6 +7,9 @@ namespace TidebreakWars.Game;
 /// <summary>Health bars, ranks and warnings above the units.</summary>
 public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 {
+    /// <summary>How far the bar is above the head, in m, and the sign of a spy above the bar, in points. A click on the sign takes him: Battle.OnSpySign.</summary>
+    internal const float Above = 2.2f, SignOver = 17;
+
     /// <summary>Over the building: what is happening to it, whose work it is, and for how long. It can be read from the normal height.</summary>
     private void PaintHack(Snapshot now, HackView hack)
     {
@@ -174,7 +177,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             bool risks = now.Kind[i] is Mover.Land or Mover.Ship && Hud.Alarms.Calls.Count > 0 && Hud.Alarms.Calls[0].Kind == AlarmKind.Sea && Hud.Part<TideClock>().Warns(now, i);
             float shown = spy || Settings.Has(Habit.HealthBars) || pointed || chosen && (Battle.Selected.Count <= 8 || now.Health[i] < 0.995f) || now.Caught[i] || now.Exposed[i] || now.Melts[i] is > 0 and < MeltsSoon ? 1 : Mathf.Clamp((float)(HitStays + 1 - Battle.SinceHit(i)), 0, 1);
             if (shown <= 0 && !risks) continue;
-            Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
+            Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + Above);
             if (!Hud.Sight.See(place, out Vector2 at)) continue;
             UnitType type = Battle.Match.World.Types[now.Type[i]];
             if (at.X < -60 || at.Y < (type.IsGiant ? -200 : -20) || at.X > all.X + 60 || at.Y > all.Y + 20) continue;
@@ -237,8 +240,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             {
                 if (pointed) { Name(at + new Vector2(0, -34), word, colour); return; }
                 if (risks) return; // it has the sign of the alarm already
-                Disc(this, at - new Vector2(0, 17), 12, new Color(Dark, 0.85f));
-                Icon(this, icon, at - new Vector2(0, 17), 18, colour);
+                Disc(this, at - new Vector2(0, SignOver), 12, new Color(Dark, 0.85f));
+                Icon(this, icon, at - new Vector2(0, SignOver), 18, colour);
             }
         }
 

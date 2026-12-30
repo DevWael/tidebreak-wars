@@ -365,6 +365,8 @@ public sealed partial class CoastScreen
             line.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(50, 33) });
             Menu.Words(line, T(Commander.Of(nation.Id)!.Name), 22, font: Look.Strong);
         }
+        // Another country brings other enemies, and more or fewer of them. The panel keeps its place, or the next press on a level would hit nothing.
+        for (int n = _war.Powers.Length; n <= War.MostEnemies; n++) Menu.Row(body, 12).CustomMinimumSize = new Vector2(0, FaceSide.Y);
         Golden("Begin", T("Start"), () => // no text
         {
             // The same coast as on the map behind this panel, at the level that is chosen now.
