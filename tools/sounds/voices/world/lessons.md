@@ -10,3 +10,9 @@
 8. **Double meanings and regional words:** ask for each short line what else it can mean, in every country of the language.
 9. **One summit,** also with three calls: the others run up to it or fall behind it.
 10. "Long" and "drawn out" do not go with a rush or 1.6 seconds, and not every line needs a long vowel: use stops, drops, breath, a sudden quiet.
+11. **"Its" and "it" without an owner** come over from English and leave the ear asking whose. Name the thing or drop the word.
+12. **Everyday words with a second life** when they are only heard: a soft engine that a doctor would call benign, "nearly won" which only a loser says, "you're welcome" instead of "that is nothing".
+13. **Words of the menu** (strike, unit, vent) are not what people shout. Say the thing, or "it's coming".
+14. **`loud`, `speed` and the directions agree:** no whisper in a loud line, no burst in a low one.
+15. **Two men of few words** (`unit-redtank`, `unit-russia`) were taken for each other: one is heavy, sleepy and good-natured, the other cool, and refuses to explain.
+16. Too short is a fault too: a small word that people always say costs one syllable.
