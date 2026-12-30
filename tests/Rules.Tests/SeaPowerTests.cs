@@ -50,4 +50,30 @@ public class SeaPowerTests
         Assert.True(was);
         Assert.Equal(usual[0] * (100 + World.Lift) / 100, world.RangeAtHighWater(0, world.Type[ship]));
     }
+
+    /// <summary>While the sea fell the computer sent its ships out and called them home again every four seconds: they stood still and ran aground.</summary>
+    [Fact]
+    public void The_fleet_of_a_computer_is_not_sent_back_and_forth_while_the_sea_falls()
+    {
+        var match = new Match(MatchSetup.Teams(2, "Storm Coast", "1v1", BotLevel.Hard).With("france", "china") with { Sea = SeaSpeed.Slow });
+        var turns = new Dictionary<int, int>(); // of each ship: how often it was sent out right after it was called home
+        var home = new Dictionary<int, int>();
+        int seen = 0, sent = 0;
+        while (match.World.Tick < 16 * 1200 && match.Winner < 0)
+        {
+            match.Step();
+            for (; seen < match.Log.Count; seen++)
+            {
+                (int tick, Command order) = (match.Log[seen].Tick, match.Log[seen].Command);
+                foreach (int id in order.Units)
+                {
+                    if (match.World.SlotOf(id) is not (>= 0 and var i) || match.World.Kind[i] != Mover.Ship) continue;
+                    if (order.Kind is OrderKind.Move or OrderKind.Retreat) home[id] = tick;
+                    else if (order.Kind == OrderKind.AttackMove) { sent++; if (tick - home.GetValueOrDefault(id, -1000) < 10 * Tide.TicksPerSecond) turns[id] = turns.GetValueOrDefault(id) + 1; }
+                }
+            }
+        }
+        Assert.True(sent > 5, $"only {sent} orders to sail");
+        Assert.True(turns.Values.DefaultIfEmpty().Max() <= 3, $"one ship turned round {turns.Values.DefaultIfEmpty().Max()} times");
+    }
 }
