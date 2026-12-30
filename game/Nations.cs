@@ -54,6 +54,9 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
     /// <summary>What it is best at, as a sign: for whoever does not read.</summary>
     public string Sign => Id switch { "usa" => "plane", "france" => "gun", "germany" => "tank", "pakistan" => "shield", "ukraine" => "faster", "russia" => "bomb", "china" => "person", "egypt" => "bridge", "north-korea" => "ship", _ => "thousand-wings" }; // no text
 
+    /// <summary>Whose picture stands for it beside its flag: of its own things the one that says best how it fights.</summary>
+    public UnitType Telling => Catalogue.Standard[Catalogue.Standard.Find(Id switch { "usa" => "sky-carrier", "china" => "clay-guard", "iran" => "simurgh", _ => Own!.Id })]; // no text
+
     /// <summary>Everything that only this country has, the most special first: its unit, the warrior, the vehicle, the aircraft, the ship, the defence, and the big weapon at the end.</summary>
     public IEnumerable<UnitType> OwnThings => Catalogue.Standard.All.Where(u => u.Army == Id && u.MadeBy.Length > 0).OrderBy(u => u.Role switch { Role.Warrior => 1, Role.Vehicle => 2, Role.Flyer => 3, Role.Vessel => 4, Role.Defence => 5, Role.NationalWeapon => 6, _ => 0 });
 

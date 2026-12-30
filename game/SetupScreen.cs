@@ -148,6 +148,8 @@ public sealed partial class SetupScreen : SidesScreen
         public void Mark(bool chosen) { Chosen = chosen; QueueRedraw(); }
         /// <summary>Its own unit stands large below the flag.</summary>
         public UnitType? Stands { get; init; }
+        /// <summary>And in its corner what the country is best at.</summary>
+        public string Sign { get; init; } = "";
 
         protected override void Paint()
         {
@@ -157,7 +159,11 @@ public sealed partial class SetupScreen : SidesScreen
                 if (Stands != null && Look.Portrait(Stands) is { } unit)
                 {
                     Cover(this, unit, new Rect2(4, 4, Size.X - 8, Size.Y - 8), Chosen || IsHovered() ? Colors.White : new Color(0.78f, 0.82f, 0.86f));
-                    DrawFlag(this, nation.Flag, new Rect2(6, 6, 50, 34));
+                    DrawFlag(this, nation.Flag, new Rect2(6, 6, 54, 36));
+                    var corner = new Vector2(Size.X - 24, Size.Y - 24);
+                    DrawCircle(corner, 17, new Color(Kit.Ground, 0.92f), antialiased: true);
+                    DrawArc(corner, 17, 0, Mathf.Tau, 40, Chosen ? Kit.Chosen : new Color(Kit.Chosen, 0.6f), 2, true);
+                    Look.Icon(this, Sign, corner, 23, Colors.White);
                     return;
                 }
                 float tall = Math.Min(Size.Y - 14, (Size.X - 14) / 1.6f);
