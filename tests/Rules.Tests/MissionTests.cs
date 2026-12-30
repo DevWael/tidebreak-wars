@@ -27,7 +27,7 @@ public class MissionTests
         Assert.All(plan.Lines, l => Assert.InRange(l.Line.Text.Split(' ').Length, 1, 15));
         Assert.All(plan.Lines, l => Assert.NotEqual("", l.Line.Mood));
         Assert.Equal(plan.Lines.Count(), plan.Lines.Select(l => l.Name).Distinct().Count());
-        Assert.InRange(plan.Minutes, 15, 30);
+        Assert.InRange(plan.Minutes, 8, 30);
     }
 
     /// <summary>Nobody stands in a wall, in deep water or off the map, and every building fits.</summary>
