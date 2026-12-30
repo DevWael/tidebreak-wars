@@ -77,6 +77,8 @@ internal static class Clever
             double[] won = new double[matches];
             long ticks = 0, open = 0;
             int sprung = 0, turned = 0, feigned = 0;
+            long lostMine = 0, lostTheirs = 0;
+            var shares = new List<double>();
             int first = 0;
             Parallel.For(0, matches * 2, parallel, n =>
             {
@@ -84,15 +86,28 @@ internal static class Clever
                 int me = n % 2;
                 news.Add(setup, me);
                 var match = new Match(setup);
-                while (match.Winner < 0 && match.World.Tick < minutes * 60 * Second) match.Step();
+                // What each side loses, in brine-fire: units that are gone, without those that are made to fly once.
+                World world = match.World;
+                var was = new int[world.X.Length];
+                long[] lose = new long[2];
+                while (match.Winner < 0 && world.Tick < minutes * 60 * Second)
+                {
+                    match.Step();
+                    for (int i = 0; i < world.Count; i++)
+                    {
+                        int now = world.Alive[i] ? world.Generation[i] + 1 : 0;
+                        if (was[i] != 0 && now != was[i] && world.TypeOf(i) is { IsBuilding: false, OneWay: false } gone) lose[world.Team[i] == me ? 0 : 1] += gone.Cost;
+                        was[i] = now;
+                    }
+                }
                 // Who owns three fifths of everything when the time is over has as good as won.
                 long mine = Worth(match, me), all = mine + Enumerable.Range(0, match.World.Sides).Where(s => s != me).Sum(s => Worth(match, s));
                 double score = match.Winner < 0 ? mine * 5 > all * 3 ? 1 : mine * 5 < all * 2 ? 0 : 0.5 : match.Winner == me ? 1 : 0;
                 if (args.Contains("each")) lock (won) Console.WriteLine($"{setup.Seed} new={me} winner={match.Winner} tick={match.World.Tick} {match.World.Fingerprint():x}");
-                lock (won) { won[n / 2] += score / 2; ticks += match.World.Tick; for (int p = 0; p < match.Players.Length; p++) if (match.BuilderOf(p) is { } b) { sprung += b.Sprung; turned += b.Turned; feigned += b.Feigned; } if (match.Winner < 0) open++; if (me == 0) first += (int)(score * 2); }
+                lock (won) { shares.Add(lose[0] * 100.0 / Math.Max(1, lose[0] + lose[1])); lostMine += lose[0]; lostTheirs += lose[1]; won[n / 2] += score / 2; ticks += match.World.Tick; for (int p = 0; p < match.Players.Length; p++) if (match.BuilderOf(p) is { } b) { sprung += b.Sprung; turned += b.Turned; feigned += b.Feigned; } if (match.Winner < 0) open++; if (me == 0) first += (int)(score * 2); }
             });
-            double mean = won.Average(), error = Math.Sqrt(won.Sum(w => (w - mean) * (w - mean)) / Math.Max(1, matches - 1) / matches);
-            Console.WriteLine($"{level} against {other} {map} {teams}{(args.Contains("rich") ? " rich" : "")} with={with} without={without} from={from}: {mean * 100:F1} % +- {error * 100:F1} of {matches * 2}, {ticks / matches / 2 / 1200.0:F1} min, open {open}, traps {sprung}, retreats {turned}, feints {feigned}");
+            double share = shares.Average(), mean = won.Average(), error = Math.Sqrt(won.Sum(w => (w - mean) * (w - mean)) / Math.Max(1, matches - 1) / matches);
+            Console.WriteLine($"{level} against {other} {map} {teams}{(args.Contains("rich") ? " rich" : "")} with={with} without={without} from={from}: {mean * 100:F1} % +- {error * 100:F1} of {matches * 2}, {ticks / matches / 2 / 1200.0:F1} min, open {open}, traps {sprung}, retreats {turned}, feints {feigned}, lost {lostMine / matches / 2000}k a match against {lostTheirs / matches / 2000}k, {share:F1} % +- {Math.Sqrt(shares.Sum(s => (s - share) * (s - share)) / Math.Max(1, shares.Count - 1) / shares.Count):F1} of both");
             return 0;
         }
     }
