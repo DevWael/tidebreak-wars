@@ -153,6 +153,11 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
                 : now.Passwords[unit] > 0 ? (T($"again in {Seconds(now.Passwords[unit])} s"), Gold)
                 : (Battle.Match.World.Types[now.Type[unit]].Income > 0 ? T($"hack it: stops for {Seconds(World.HackTicks)} s and pays you") : T($"hack it: stops for {Seconds(World.HackTicks)} s"), Good);
         }
+        if (Battle.SubgroupType.Robs && now.Alive[unit])
+        {
+            Loot loot = Battle.Match.World.LootAt(unit);
+            return loot == Loot.None ? (T("nothing to rob here"), Bad) : now.Locks[unit] > 0 ? (T($"again in {(now.Locks[unit] + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond} s"), Gold) : (Battle.PromiseOf(loot), Good);
+        }
         if (!Battle.SubgroupType.Repairs) return null;
         UnitType type = Battle.Match.World.Types[now.Type[unit]];
         if (type.IsOfPlace) return (T("take the fort to get it"), Gold);

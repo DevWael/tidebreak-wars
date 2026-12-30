@@ -1,0 +1,87 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// Spies on the battlefield: what is told when one robs somebody or is found out, and the footsteps of who comes out of the sea.
+public partial class Battle
+{
+    private readonly List<(Vector3 Place, float Heading, bool Left, double Born)> _steps = [];
+    private readonly Vector3[] _lastStep = new Vector3[Snapshot.Capacity];
+    private const float StepLasts = 9;
+
+    /// <summary>The sign of what somebody has stolen.</summary>
+    public static string SignOf(Loot what) => what switch { Loot.Money => "loot-money", Loot.Power => "loot-power", Loot.Map => "loot-map", Loot.Eyes => "eye", Loot.Unit => "loot-unit", _ => "loot-clock" };
+
+    /// <summary>What the pointer promises over an enemy building.</summary>
+    public static string PromiseOf(Loot what) => what switch
+    {
+        Loot.Money => T($"rob it: +{Match.StolenMoney}"),
+        Loot.Power => T($"rob it: power out for {Match.DarkTicks / Tide.TicksPerSecond} s"),
+        Loot.Map => T($"rob it: small map frozen for {Match.FrozenTicks / Tide.TicksPerSecond} s"),
+        Loot.Eyes => T($"rob it: see the base for {Match.EyesTicks / Tide.TicksPerSecond} s"),
+        Loot.Unit => T("rob it: the next unit is yours"),
+        _ => T("rob it: its clock starts again"),
+    };
+
+    private void ReactToSpies(Event happened, Vector3 place)
+    {
+        switch (happened.Kind)
+        {
+            case EventKind.Unmasked:
+                _sounds.PlayAt("deny", place, rest: 4);
+                if (!Watching && happened.Other != Player && IsEnemy(happened.Unit) && NearOwn(place)) { Alerts.Add(AlertKind.Spy, place); Hear("base_attacked", "alert"); }
+                break;
+            case EventKind.Robbed:
+                Theft theft = Match.Thefts.FindLast(t => t.Building == Match.World.IdOf(happened.Unit));
+                bool ours = !IsEnemyPlayer(happened.Other), mine = Match.World.Player[happened.Unit] == Player;
+                _sounds.PlayAt("taken", place);
+                if (Watching) break;
+                if (theft.What == Loot.Money) Floats.Add((place, ours ? $"+{theft.Amount}" : $"-{theft.Amount}", _clock));
+                if (ours && happened.Other == Player) Announce(Won(theft.What), Look.Good);
+                else if (mine) { Announce(Lost(theft.What), Look.Danger); Alerts.Add(AlertKind.Spy, place); _sounds.Play("alert"); }
+                break;
+            case EventKind.UnitStolen:
+                if (Watching) break;
+                if (happened.Other == Player) { Announce(T($"{T(Match.World.TypeOf(happened.Unit).Name)}: yours now"), Look.Good); _sounds.PlayAt("arrive", place); }
+                break;
+        }
+        static string Won(Loot what) => what switch
+        {
+            Loot.Money => T($"Stolen: {Match.StolenMoney}"), Loot.Power => T("Their power is out"), Loot.Map => T("Their small map is frozen"), Loot.Eyes => T("You see their base"),
+            Loot.Unit => T("Their next unit here is yours"), _ => T("Their big weapon starts again"),
+        };
+        static string Lost(Loot what) => what switch
+        {
+            Loot.Money => T($"A spy took {Match.StolenMoney}"), Loot.Power => T("A spy cut your power"), Loot.Map => T("A spy froze your small map"), Loot.Eyes => T("A spy sees your base"),
+            Loot.Unit => T("A spy gets the next unit here"), _ => T("A spy set your big weapon back"),
+        };
+    }
+
+    private bool IsEnemyPlayer(int player) => Match.World.SideOf(player) != Side;
+
+    /// <summary>Whether a place is beside an own building.</summary>
+    private bool NearOwn(Vector3 place)
+    {
+        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && Now.Team[i] == Side && Now.Place[i].DistanceTo(place) < 70) return true;
+        return false;
+    }
+
+    /// <summary>Whoever comes out of the sea leaves dark wet steps, also with a mask. Call it for each in sight, in every frame.</summary>
+    private void DrawSpy(int i, Vector3 place, float heading)
+    {
+        if (!Now.Wet[i] || _lastStep[i].DistanceTo(place) < 1.1f) return;
+        _lastStep[i] = place;
+        if (_steps.Count < 300) _steps.Add((place, heading, _steps.Count % 2 == 0, _clock));
+    }
+
+    private void DrawSteps()
+    {
+        _steps.RemoveAll(s => _clock - s.Born > StepLasts || _clock < s.Born);
+        foreach ((Vector3 at, float heading, bool left, double born) in _steps)
+        {
+            Vector3 aside = new Vector3(Mathf.Cos(heading), 0, -Mathf.Sin(heading)) * (left ? 0.55f : -0.55f);
+            Ring(at + aside + Vector3.Up * 0.12f, Vector3.Up, 0.55f, 0.5f, new Color(0.03f, 0.10f, 0.14f, 0.85f * (1 - (float)(_clock - born) / StepLasts)));
+        }
+    }
+}
