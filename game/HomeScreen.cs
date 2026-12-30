@@ -104,7 +104,7 @@ public sealed partial class HomeScreen : Control
         {
             GoesOnAt = head.Map;
             string country = head.Mission != "" ? T(head.Mission) : RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");
-            _foot.Begin(T("CONTINUE"), () => Continue?.Invoke(newest.File), Menu.Facts(country, Shown(head.Map), Game.Saves.TimeOf(head)));
+            _foot.Begin(T("CONTINUE"), () => Continue?.Invoke(newest.File), Menu.Facts(head.War != 0 ? T("Conquest") : country, Shown(head.Map), Game.Saves.TimeOf(head)));
             Way(T("PLAY"), T("Kinds of match"), () => Play?.Invoke());
         }
         else _foot.Begin(T("PLAY"), () => Play?.Invoke(), Newcomer.HasShortSetup ? T("Kinds of match") : ""); // it is no longer the mission. Whoever has opened the whole page knows it
