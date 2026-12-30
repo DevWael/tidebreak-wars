@@ -95,6 +95,7 @@ Somebody who knew nothing played First Shift, and then Nine Arms and the first m
 | First Shift: did one have to attack the last wave? | "Stay here, the sea stops them" |
 | First Shift: nothing to do for a minute at the end | The last words come closer together: 43 seconds |
 | Nine Arms: a boat that was sent to the mark waited five minutes for high water | The mark lies in the channel, and the sea stays as it is for the first 1:40 |
+| This Seat Is Taken: it began over empty water, with the army and the goal outside the picture | It begins at the beach, with both in it |
 | Nine Arms: "Land" was crossed off while everybody still sat in the boat | It counts who has got out |
 
 Nine Arms by hand on Medium took 12:30, with half the first army lost because the tanks were not taken along.
@@ -126,6 +127,10 @@ Whoever does nothing loses each of them, on Easy and on Admiral. A save in the m
 
 Nine Arms had two faults that luck decided. With some dice the soldiers did not get into the boats before the sea rose; camp and pier lie a little further west now. And a boat that left late was caught by low water half way; now the sea waits.
 
+## In Arabic
+
+Each of the twenty missions was looked at in Arabic at three moments: its longest goal, its longest line, its last line. No text is missing, cut off or under another one.
+
 ## The code
 
 | | |
@@ -140,8 +145,8 @@ Nine Arms had two faults that luck decided. With some dice the soldiers did not 
 
 ## Not proven
 
-- **Whether it feels short to a person.** Three missions were played by hand, two of them by somebody who had written them. No player has seen any of this.
+- **Whether it feels short to a person.** Five missions were played by hand at least in part, four of them by somebody who had written them. No player has seen any of this.
 - **First Shift to its end by hand** in its last form: its first three minutes were played, and the rest by the pilot.
 - **Nine Arms** can still take 25 minutes on Hard, one time in six, when the pilot does not get hold of both gates.
-- **This Seat Is Taken and After You** were only played by the pilot.
+- **This Seat Is Taken** was played by hand up to the first chair, **After You** not at all. The pilot plays both to the end.
 - **The missions for two** were only played by pilots. This Way, Please for two still has a gap of 90 seconds before the last lamp, and Hide and Seek for two one of 47.

@@ -100,7 +100,7 @@ All thirteen were looked at in two windows. For Nine Arms, Relieved, Trial Day a
 ## Not proven
 
 - No two people have played any of it. The pilots do not talk, wait badly for each other, and never have an idea.
-- Nine Arms on Admiral depends on luck: the pilots win about every second match.
+- Nine Arms on Admiral depends on luck: of four matches with other dice the pilots win three.
 - Where the sea sets the clock (all of Station Ten, The Stove) a higher level is not longer, only bloodier.
 - Return to Sender and The Last One Home may still be too easy for two good players on Hard and Admiral. They were made harder there once, and pilots at 70 % win them, only later.
 - In Relieved one can wait up to three minutes for the other at an arm. Its times change by minutes with small changes of the file.
