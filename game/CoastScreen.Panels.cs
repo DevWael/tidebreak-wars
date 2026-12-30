@@ -240,7 +240,7 @@ public sealed partial class CoastScreen
         Color ink = holds ? Menu.Ink : Look.Bad;
         Menu.Sign(line, CoastSigns.IconOf(Coast.Regions[region].Aid), 28, ink);
         Menu.Words(line, Coast.Regions[region].Name, 24, font: Look.Strong).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Words(line, holds ? T("Holds", "region") : T("Lost", "region"), 21, ink);
+        Menu.Words(line, holds ? T("Holds", "region") : T("Lost", "if we stay away"), 21, ink);
     }
 
     private const int First = 104, Each = 62; // the width of the names and of a column
