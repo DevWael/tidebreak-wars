@@ -21,7 +21,7 @@
     {"type": "riflemen", "player": 1, "count": [5, 5, 5, 6], "at": "wing-camp"},
     {"type": "missile-team", "player": 1, "count": [5, 4, 4, 5], "at": "wing-camp"},
     {"type": "siege-mortar", "player": 3, "count": 2, "at": "hill", "tag": "mortar", "name": "Big Gun", "least": 30},
-    {"type": "conscripts", "player": 3, "count": [2, 3, 4, 5], "at": "hill", "tag": "hill-guard"},
+    {"type": "conscripts", "player": 3, "count": [2, 3, 3, 5], "at": "hill", "tag": "hill-guard"},
     {"type": "strider", "player": 3, "count": [1, 1, 2, 2], "at": "bank", "tag": "west-guard"},
     {"type": "coil-crawler", "player": 3, "count": [1, 2, 2, 3], "at": "west-gate", "tag": "west-guard"},
     {"type": "conscripts", "player": 3, "count": [2, 3, 3, 4], "at": "west-gate", "tag": "west-guard"},
