@@ -433,6 +433,14 @@ public partial class Screens(Main main, string folder) : Node
                 _battle.SkipTo(plan.Minutes * Tide.TicksPerSecond * 25);
                 await Pass(1);
                 await Save(name);
+                // A gun that was taken: a building in a battle without bases.
+                Snapshot now = _battle.Now;
+                int gun = Enumerable.Range(0, now.Count).FirstOrDefault(i => now.Alive[i] && now.Player[i] == Battle.Player && _battle.Match.World.Types[now.Type[i]].IsBuilding, -1);
+                if (gun < 0) continue;
+                _battle.SelectOnly(gun);
+                _battle.LookAtSelected();
+                await Pass(1);
+                await Save("sharp-gun");
                 continue;
             }
             _battle.SkipTo(int.MaxValue);

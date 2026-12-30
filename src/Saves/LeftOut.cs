@@ -16,6 +16,7 @@ internal static class LeftOut
 
     /// <summary>Static fields of the rules that can change, and why no match depends on them.</summary>
     public static readonly Dictionary<string, string> Statics = new() { ["Builder.ThinksOf"] = "a switch of the match tool, to see what a thought of the computer is worth: null in the game", ["Builder.Plainly"] = "a switch of the match tool, to let the computer of today play against that of yesterday. In the game nobody sets it",
+        ["World.Rings"] = "the cells of a square from its middle outwards: only geometry, the same for every match, made when somebody first asks for that size",
         ["Steps._listens"] = "who measures what a tick is made of; it changes nothing in a match",
         ["Match.Diverted"] = "tests of matches over a network send the orders of a robot around with it. In the game nobody sets it",
         ["World.Harmed"] = "the match tool counts with it what each type destroys. In the game nobody sets it",
@@ -37,7 +38,7 @@ internal static class LeftOut
         [(typeof(Sightlines), "_highest")] = "found again when it is first asked for", [(typeof(Sightlines), "_highestIsKnown")] = "false after loading, so it is",
         [(typeof(TeamView), "_eyes")] = "follows from _watch", [(typeof(TeamView), "_eyesAreThere")] = "false after loading, so it is made again",
         [(typeof(TeamView), "_hiders")] = "found again when somebody asks", [(typeof(TeamView), "_hidersAreKnown")] = "false after loading, so they are found again", [(typeof(TeamView), "_hidersHaveGifts")] = "goes with it",
-        [(typeof(World), "_roomX")] = Neighbours, [(typeof(World), "_roomY")] = Neighbours, [(typeof(World), "_flyers")] = Neighbours, [(typeof(Match), "_byVent")] = "follows from the map", [(typeof(Match), "_ventParts")] = "the same",
+        [(typeof(World), "_roomX")] = Neighbours, [(typeof(World), "_behind")] = Neighbours, [(typeof(World), "_roomY")] = Neighbours, [(typeof(World), "_flyers")] = Neighbours, [(typeof(Match), "_byVent")] = "follows from the map", [(typeof(Match), "_ventParts")] = "the same",
         [(typeof(World), "_bucketOf")] = Neighbours, [(typeof(World), "_crowd")] = Neighbours, [(typeof(World), "_crowdReach")] = Neighbours, [(typeof(World), "_crowdFrom")] = Neighbours, [(typeof(World), "_crowdTo")] = Neighbours,
         [(typeof(Map), "_known")] = "what follows from the untouched land, for all matches on it: worked out again when it is not there", [(typeof(Map), "_knownAtEverySpeed")] = "the same",
         [(typeof(PathFinder), "_measured")] = "only says which rows of _field have to be wiped. Without it all of them are",
