@@ -100,12 +100,12 @@ Part 6 has one row for each file, twelve parts between ` | `:
 |---|---|
 | words | What stands on the screen. Compare your result with this |
 | say | **Give this to the tool.** `=` means: the same as `words` |
-| moment | What has just happened, and what the person wants. Read it like an actor. **It is for you, not for the tool** |
+| moment | A little scene for the mood: what has just happened to this person, and what he wants. Crews often get a picture (a bus stop, a match) that is not in the game: it is only there so that you feel it. "You" is the player with the crews, the rivals and in the story; in the scenes of the announcers it can also be you, the actor. **It is for you, not for the tool** |
 | feeling | 1 calm, 2 warm or amused, 3 clear feeling, 4 strong, 5 everything |
 | to | Who listens |
 | loud | whisper, low, normal, loud, shout. A shout is a real shout into the wind, brought to level afterwards |
 | speed | slow, normal, quick, rush |
-| hit | The word that gets the weight: longer and stronger, higher or lower. `play` says how |
+| hit | The word that gets the weight: longer and stronger, higher or lower. `play` says how, and which one when the word is there twice |
 | spare | Milder words for the same moment. **Only when the tool has refused the line** |
 | longest | Seconds, never more. Shorter is nearly always better |
 | play | **The acting.** Before each piece of the words stands in square brackets what the voice does on it. What is in brackets is never spoken |
@@ -126,7 +126,7 @@ Take the file `v_tank_select1`: *"Engine's warm. Coffee isn't."*, feeling 2, nor
 4. **Neither?** Shape the text for the tool: "..." where the voice turns, "!" on the summit, speed and stability changed.
 5. **A bracket is never a pause.** Only "..." and the end of a sentence are one. In lines under three seconds let the voice run through.
 6. Check it against the take: is there something to hear on the hit word and on the turn? The rest is colour.
-7. Noises of things are never made: no cup, no paper, no door.
+7. **Noises of things are never made:** no cup, no paper, no door. Now and then `play` has a picture ("leans over the map"). Translate it into something for a voice before it goes to the tool ("closer and lower"), and never send objects or gestures: a tool plays them or says them.
 
 ### What the feelings mean in the voice
 
@@ -139,7 +139,7 @@ Take the file `v_tank_select1`: *"Engine's warm. Coffee isn't."*, feeling 2, nor
 | 5 | at least 10 | The peak of the evening |
 | Dry people | never more than 7.5 needed | Longer, closer, a stop; not higher |
 
-These are the least. The voices that the owner likes move **10.7** half tones on average, and the lines of one person lie **3.1** half tones apart. Aim there. Dry people: the announcer, the crew and the commander of Russia, the commander of North Korea, `unit-drone`, `unit-redtank`, `unit-redboat`, Station Nine and Eleven.
+**These are the least for a single line. Aim three half tones above them,** because each person needs 9 on average (dry people 7.5) and everything together 10.5. The voices that the owner likes move **10.7** on average, and the lines of one person lie **3.1** half tones apart, so a calm line lies clearly lower than a warning. Dry people: the announcer, the crew and the commander of Russia, the commander of North Korea, `unit-drone`, `unit-redtank`, `unit-redboat`, Station Nine and Eleven.
 
 ### What each kind of line needs
 
@@ -155,6 +155,7 @@ These are the least. The voices that the owner likes move **10.7** half tones on
 | `v_..._ability`, `v_..._retreat` | The own trick; back home | Pride. Relief or grumbling, quick, no shame |
 | Rivals | Start, and all is over | No hurry. A person one wants to beat and likes at once |
 | Story, `briefing` | He looks at a picture and reads along | Talk between people. Each line answers the one before it |
+| Story, all | `check.py show` prints the line that is heard before it. Numbers in file names may jump | |
 | Story, everything else | While he plays; the last scenes when the game is quiet | Orders at once and clear. In the summits rather too little than too much: a stop, a small voice, one word |
 
 ### Ways of speaking
@@ -177,11 +178,23 @@ Which program is best changes every month, so **read the maker's page of today f
 | 2 | Cast all @@PERSONS@@ people, part 2 | `cast.json` is complete |
 | 3 | Make these first and judge them as if you hated us: @@FIRST@@ | None of them is a reading, nobody was refused |
 | 4 | Everything, person by person: `check.py show PERSON FIRST_LINE`. **3 takes for each line, 5 for feeling 4, 8 for feeling 5.** Change the direction, the stability or the speed between them, not only the seed. `check.py takes FOLDER PERSON`, choose, finish, `progress.csv`, part 0 | `check.py todo FOLDER` shows nothing |
-| 5 | After each person `check.py alive FOLDER PERSON`. Make again what is FLAT, and the lines that lie too near to each other | At most 5 of 100 stay flat, named in `notes.txt` |
+| 5 | After each person `check.py alive FOLDER PERSON`. Make again what is FLAT, and the lines it names when a person has one height only | At most 5 of 100 stay flat, named in `notes.txt` |
 | 6 | Write down with speech recognition what each file says (`heard.csv`: file, text), `check.py heard FOLDER`. Listen again to every difference | Only other spellings are left |
 | 7 | `check.py check FOLDER`, repair, write `notes.txt`, `check.py pack FOLDER` | The zip is there |
 
-Takes are `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one `FOLDER/sounds/FILE.ogg`. `progress.csv`: `person,lines_done,five_tested,made_again,next_file`. After an interruption run `todo` and go on.
+**Where things are.** FOLDER is one working folder of your choice, for example `work`:
+
+```
+Tidebreak-Voices-English.md  check.py  lines.csv      here you run the script, and here the zip appears
+work/takes/a_usa_ready0-1.wav  a_usa_ready0-2.wav     all takes
+work/sounds/a_usa_ready0.ogg                          the chosen one, finished
+work/cast.json  progress.csv  heard.csv  notes.txt    progress: person,lines_done,five_tested,made_again,next_file
+work/missing.csv  dialogue.csv                        only when something was refused, part 5
+```
+
+After an interruption run `todo` and go on.
+
+**How much it is.** About 5,000 takes. That is a lot of small requests, so work on in one line and save as you go. **When your quota is small,** do this: two takes for each line and three for feeling 4 and 5, everybody complete; then use what is left for more takes of the announcers, and after them of the story. Rather all people with two takes than half of them with eight.
 
 **Short lines** lose their life when they are made alone. Make them in a little scene of the same person: three to five lines with a second of silence between them, then cut. The lines of one scene should be of different feeling. Never cut a sound.
 
@@ -191,7 +204,7 @@ Takes are `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one `FOLDER/sounds
 
 **Finishing a file:** OGG Vorbis, quality 5 or better, mono, 44,100 Hz. 0.03 s of silence before, 0.1 s after. Loudness -16 LUFS, 1 more or less is fine; true peak below -1 dBTP. Change only the volume of the whole file; a small limiter for single peaks is allowed (`alimiter=limit=0.84:attack=2:release=50:level=disabled`). No compressor, no noise filter, no echo, no radio. Too long: shorten the pauses, then `atempo` up to 1.08, else a quicker take.
 
-**Limits that the script tests:** each line by its feeling; each person 9 half tones (dry people 7.5) and 20.5 dB of energy on average; the lines of one person at least 2.0 half tones apart (dry people 1.4); everything together 10.5. More than 5.5 half tones apart, or a line that sounds like somebody else: make it again, the voice has changed. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
+**Limits that the script tests:** each line by its feeling; each person 9 half tones (dry people 7.5) and 20.5 dB of energy on average (dry people 18.5: the distance between light small words and the hit word); the lines of one person at least 2.0 half tones apart (dry people 1.4) and not more than 6; everything together 10.5. **By ear:** a line that sounds like somebody else is made again, whatever the numbers say. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
 
 ---
 
@@ -199,7 +212,7 @@ Takes are `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one `FOLDER/sounds
 
 This has cost the most until now, so do it from the start. All lines of a man who leads a walking group, of a gentle ferryman, of a lady with a timetable and of a polite host were refused, though nearly all their words were harmless. We believe that the reason was the long description that went along with every line, and packs in which one line pulled the others down.
 
-1. **Send little.** The instruction of one to three short sentences from part 3, and the words. Never this file, a file name, a card, a `moment`, a country, a rank or the name of the game. Describe only a voice and a mood.
+1. **Send little.** The instruction of one to three short sentences from part 3, and the words. Never this file, a file name, a card, a `moment`, a rank or the name of the game, and no country except in the word for the accent ("light French accent"). Describe only a voice and a mood.
 2. **Small packs:** at most five lines in one request. In a pack with an `attack`, `strike` or weapon line at most two.
 3. **A pack is refused:** send the same lines one by one. Nearly always most of them pass.
 4. **One line is refused:** a shorter, calmer instruction. Then the words in `spare`, with the same feeling. Write what you used into `dialogue.csv` (`file,dialogue`): the text on the screen follows it.
@@ -222,7 +235,14 @@ This has cost the most until now, so do it from the start. All lines of a man wh
 
 ---
 
-## 7. The script
+## 7. The order of the story, and the script
+
+Each mission with its lines in the order of the story (`...two` are the few other lines when two people play it). The script uses it.
+
+```story
+@@STORY@@
+```
+
 
 The command at the top of this file saves it as `check.py`.
 

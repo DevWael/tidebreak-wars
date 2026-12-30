@@ -89,7 +89,7 @@ def test(who=""):
             if not 1 < len(cue.split()) < 9: say(f"a direction has 2 to 8 words: {cue}")
         if not 8 <= len(r["moment"].split()) <= 32: say(f"moment has {len(r['moment'].split())} words")
         if kind == "v" and (m := HARSH.search(w)): say(f"the crew says {m[0]}: {w}")
-        needs = line in SPARE if kind == "a" else line in ("attack", "ability", "retreat") if kind == "v" else bool(HARSH.search(w))
+        needs = line in SPARE or bool(HARSH.search(w)) or "target" in w.lower() if kind == "a" else line in ("attack", "ability", "retreat") if kind == "v" else bool(HARSH.search(w))
         if needs and r["spare"] == "-": say("needs a spare line")
         if r["spare"] != "-" and (HARSH.search(r["spare"]) or len(r["spare"]) > len(w) + 6): say(f"spare is harsh or longer: {r['spare']}")
         if line == "flood_soon" and not w.startswith("Water") or line == "ebb_soon" and not w.startswith("The sea"): say(f"begins wrongly: {w}")
@@ -155,7 +155,11 @@ def build():
             out.append(" | ".join([n, r["words"], r["say"], r["moment"], r["feeling"], r["to"], r["loud"], r["speed"], r["hit"], r["spare"], str(longest(n, r)), r["play"]]))
     kinds = {k: sum(n[0] == k for n in game) for k in "avem"}; text = (HERE / "brief.md").read_text(encoding="utf-8")
     table = "\n".join(f"{p} | {c[0]} | {c[1]} | {c[2]}" for p, c in cast.items())
-    for k, v in {"PEOPLE": table, "LINES": "\n".join(out), "SCRIPT": script(), "COUNT": str(len(game)), "ANNOUNCERS": str(kinds["a"]), "CREWS": str(kinds["v"]), "RIVALS": str(kinds["e"]), "MISSIONS": str(kinds["m"]), "FIRST": ", ".join(f"`{n}`" for n in FIRST), "PERSONS": str(len(cast))}.items(): text = text.replace(f"@@{k}@@", v)
+    scenes = {}
+    for n in game:
+        if n[0] == "m": scenes.setdefault(n.split("_")[1], []).append(n)
+    story = "\n".join(f"{m} {' '.join(own)}" for m, own in scenes.items())
+    for k, v in {"STORY": story, "PEOPLE": table, "LINES": "\n".join(out), "SCRIPT": script(), "COUNT": str(len(game)), "ANNOUNCERS": str(kinds["a"]), "CREWS": str(kinds["v"]), "RIVALS": str(kinds["e"]), "MISSIONS": str(kinds["m"]), "FIRST": ", ".join(f"`{n}`" for n in FIRST), "PERSONS": str(len(cast))}.items(): text = text.replace(f"@@{k}@@", v)
     assert "@@" not in text and all(n in game for n in FIRST)
     file = HERE / "Tidebreak-Voices-English.md"; file.write_text(text, encoding="utf-8"); print(f"{file.name}: {len(game)} lines {kinds}, {len(text) // 1000} thousand signs; {changed()} lines have other words than the game today")
 

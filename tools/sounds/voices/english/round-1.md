@@ -24,3 +24,5 @@ The faults are patterns, so they are looked for in every line and not only in th
 13. **Spares** are judged alone, as if there were no first line: natural, with the noun, with the joke if there is one.
 14. **"It" and "he" need a name** when the line before does not give one.
 15. The fact first. Learner's adverbs ("Nicely!") and stiff forms ("One gets used to him") go.
+
+**The file and the script** (a judge who played the sound agent: clear 84, will not be refused 88, technically right 80). Repaired: a person with few lines could vanish without a word; limits for a line, a person and everything did not fit each other in the text; `play` with pictures against "noises are never made"; nobody said which lines lie too near to each other, how many takes it is, where the folders are; the line before was missing in the story; six lines had no spare.

@@ -7,7 +7,7 @@ a_usa_ebb_soon0,The sea is leaving! Low water in ten seconds!,The sea's going ou
 a_usa_flood0,High water.,"High water. Take the ships out, captain."
 a_usa_ebb0,Low water.,Low water. Good hard sand. Drive on.
 a_usa_tide_risk0,Vehicles in danger. Pull back!,Vehicles are going under! Get them uphill!
-a_usa_ship_risk0,Ships in danger. Pull back!,Ships are touching bottom! Take them deep!
+a_usa_ship_risk0,Ships in danger. Pull back!,Ships are touching bottom! Get to deep water!
 a_usa_ship_aground0,Ship aground!,Ship's stuck. We'll wait for the water.
 a_usa_tank_drowned0,Vehicle lost to the sea.,Vehicle lost. The sea doesn't give them back.
 a_usa_sea_stopped0,Building flooded.,Building's wet. It'll work when the water's gone.
@@ -59,7 +59,7 @@ a_france_ebb_soon0,The sea is leaving! Low water in ten seconds!,The sea is leav
 a_france_flood0,High water.,"High water. Ships, this way, please."
 a_france_ebb0,Low water.,Low water. The sea floor is served.
 a_france_tide_risk0,Vehicles in danger. Pull back!,"The vehicles are sinking! Quick, high ground!"
-a_france_ship_risk0,Ships in danger. Pull back!,"The ships will sit on sand! Deep water, fast!"
+a_france_ship_risk0,Ships in danger. Pull back!,"The ships will get stuck! Deep water, fast!"
 a_france_ship_aground0,Ship aground!,A ship is stuck. It refuses to get up.
 a_france_tank_drowned0,Vehicle lost to the sea.,The sea took a vehicle... without asking.
 a_france_sea_stopped0,Building flooded.,A building is closed. The sea has the table.
@@ -111,7 +111,7 @@ a_germany_ebb_soon0,The sea is leaving! Low water in ten seconds!,The sea drops 
 a_germany_flood0,High water.,High water. Right on time.
 a_germany_ebb0,Low water.,Low water. I walked it. It holds.
 a_germany_tide_risk0,Vehicles in danger. Pull back!,Vehicles don't float! Up! High ground!
-a_germany_ship_risk0,Ships in danger. Pull back!,Ships running out of water! Go deep! Now!
+a_germany_ship_risk0,Ships in danger. Pull back!,"Ships, half a metre left! Deep water, now!"
 a_germany_ship_aground0,Ship aground!,Ship aground. Nobody read the depth. Again.
 a_germany_tank_drowned0,Vehicle lost to the sea.,Vehicle under water. I'd just oiled that one.
 a_germany_sea_stopped0,Building flooded.,Building can't run in water. I did say so.
@@ -136,7 +136,7 @@ a_germany_submarine0,Enemy submarine!,Submarine. That knocking isn't my pipes.
 a_germany_bridge_down0,Bridge destroyed.,Bridge down. Not my design. Drive around.
 a_germany_capturing0,They are taking our building!,They're in our building! With my tools!
 a_germany_captured0,Building captured.,Building taken. I'm changing the locks.
-a_germany_hacked0,Building hacked.,Somebody is in my wiring! Building's off!
+a_germany_hacked0,Building hacked.,Somebody is in my wiring! A building stopped!
 a_germany_ready0,Building ready.,Building done. Tested.
 a_germany_special_ready0,Special unit ready.,"Special unit ready. No scratches, please."
 a_germany_no_money0,Not enough money.,No money. The machines have stopped.
@@ -147,7 +147,7 @@ a_germany_sold0,Building sold.,Building sold. Every screw counted.
 a_germany_repair_start0,Repairing.,Repairing. Hand me the big one.
 a_germany_enemy_power0,Warning. Enemy weapon built.,They built a weapon. It works. Take it apart!
 a_germany_enemy_ready0,Warning. Enemy weapon ready.,"Enemy weapon ready. Seconds, not minutes."
-a_germany_strike0,Strike incoming!,Strike falling! Clear the red circle!
+a_germany_strike0,Strike incoming!,Strike incoming! Clear the red circle!
 a_germany_strike_stopped0,Enemy strike stopped.,Their strike failed. Bad work. I did say so.
 a_germany_power_ready0,Weapon ready.,Our weapon is ready. I checked twice. Think once.
 a_germany_choose_target0,Choose a target.,"Mark the target. Exactly, please."
@@ -199,7 +199,7 @@ a_pakistan_sold0,Building sold.,Building sold. I do hope you meant that.
 a_pakistan_repair_start0,Repairing.,Repairs have begun. Don't worry.
 a_pakistan_enemy_power0,Warning. Enemy weapon built.,"They've built a terrible weapon! Please, stop it!"
 a_pakistan_enemy_ready0,Warning. Enemy weapon ready.,Their weapon is ready! Don't stand together!
-a_pakistan_strike0,Strike incoming!,Strike coming! Out of the red! Run!
+a_pakistan_strike0,Strike incoming!,Incoming! Out of the red! Run!
 a_pakistan_strike_stopped0,Enemy strike stopped.,"Their strike was stopped. Breathe, if you please."
 a_pakistan_power_ready0,Weapon ready.,Our weapon is ready. The decision is yours.
 a_pakistan_choose_target0,Choose a target.,"A target, if you please."
@@ -219,7 +219,7 @@ a_ukraine_ship_risk0,Ships in danger. Pull back!,"Ships, off the beach! Deep wat
 a_ukraine_ship_aground0,Ship aground!,"Ship's stuck! Can we push? No. No, we can't."
 a_ukraine_tank_drowned0,Vehicle lost to the sea.,Vehicle sank... There are still bubbles.
 a_ukraine_sea_stopped0,Building flooded.,Building's full of water! Off till it's gone.
-a_ukraine_ice_risk0,The ice is breaking!,"Ice goes crack! Vehicles, off! Off!"
+a_ukraine_ice_risk0,The ice is breaking!,"Ice is splitting! Vehicles, off! Off!"
 a_ukraine_ice_ship_risk0,The sea is freezing!,"Ships are freezing in! Out, out, out!"
 a_ukraine_ice_broken0,Vehicle lost under the ice.,The ice broke... and a vehicle was on it.
 a_ukraine_vent_taken0,Vent captured.,Vent's ours! Plugged in! Easy!
@@ -240,7 +240,7 @@ a_ukraine_submarine0,Enemy submarine!,Shh! Submarine! Under us! Listen!
 a_ukraine_bridge_down0,Bridge destroyed.,Bridge broke! Who's got the welding kit?
 a_ukraine_capturing0,They are taking our building!,They're stealing our building! Kick them out!
 a_ukraine_captured0,Building captured.,Got the building! Nice place! Easy!
-a_ukraine_hacked0,Building hacked.,Hacked! A building's off! Rude! I'm on it!
+a_ukraine_hacked0,Building hacked.,Hacked! A building stopped! Rude! I'm on it!
 a_ukraine_ready0,Building ready.,Building's done! Catch!
 a_ukraine_special_ready0,Special unit ready.,Special unit's ready! We built that! Us!
 a_ukraine_no_money0,Not enough money.,No money! I found one screw.
@@ -267,7 +267,7 @@ a_russia_ebb_soon0,The sea is leaving! Low water in ten seconds!,"The sea goes o
 a_russia_flood0,High water.,High water. My knees told me so.
 a_russia_ebb0,Low water.,Low water. Go across. Slowly.
 a_russia_tide_risk0,Vehicles in danger. Pull back!,"Vehicles in the water, child. Up. Now."
-a_russia_ship_risk0,Ships in danger. Pull back!,"The ships will sit down, child. Deep water."
+a_russia_ship_risk0,Ships in danger. Pull back!,"Ships are nearly aground, child. Deep water."
 a_russia_ship_aground0,Ship aground!,"A ship is stuck. In the mornings, so am I."
 a_russia_tank_drowned0,Vehicle lost to the sea.,The sea kept a vehicle. And now it's quiet.
 a_russia_sea_stopped0,Building flooded.,Building's stopped. Only water. I have seen worse.
@@ -292,7 +292,7 @@ a_russia_submarine0,Enemy submarine!,"Submarine under us. Hush, child."
 a_russia_bridge_down0,Bridge destroyed.,The bridge fell. Take the long road. I always do.
 a_russia_capturing0,They are taking our building!,They're taking our building. Get the broom.
 a_russia_captured0,Building captured.,"Building's ours. First, we air it out."
-a_russia_hacked0,Building hacked.,Someone put out a building. Like a lamp.
+a_russia_hacked0,Building hacked.,Someone switched off a building. Like a lamp.
 a_russia_ready0,Building ready.,"The building is ready, child."
 a_russia_special_ready0,Special unit ready.,Special unit ready. I was hiding it.
 a_russia_no_money0,Not enough money.,No money. I have seen worse.
@@ -315,16 +315,16 @@ a_china_welcome0,Harbour Control.,Lesson one: the sea leaves. Lesson two? It com
 a_china_winning0,We're about to win!,Are we winning? We are! Nine out of ten! Go on!
 a_china_losing0,The enemy is about to win!,They're winning! One question left! Wake up!
 a_china_flood_soon0,The sea returns! High water in ten seconds!,Water! Ten seconds! High ground! Now!
-a_china_ebb_soon0,The sea is leaving! Low water in ten seconds!,The sea goes! Ten seconds! Ships to deep water!
+a_china_ebb_soon0,The sea is leaving! Low water in ten seconds!,"The sea leaves in ten seconds! Ships, deep water!"
 a_china_flood0,High water.,High water. As I wrote on the board.
 a_china_ebb0,Low water.,Low water. What do we see? A new road.
 a_china_tide_risk0,Vehicles in danger. Pull back!,Vehicles! Wrong place! High ground!
-a_china_ship_risk0,Ships in danger. Pull back!,Ships! No water there! Go deep!
+a_china_ship_risk0,Ships in danger. Pull back!,Ships! Too shallow! Deep water!
 a_china_ship_aground0,Ship aground!,Ship aground. Why? It will be in the exam.
 a_china_tank_drowned0,Vehicle lost to the sea.,A vehicle drowned. An expensive lesson.
 a_china_sea_stopped0,Building flooded.,Building stopped. Why? Water. Short break.
 a_china_ice_risk0,The ice is breaking!,"Ice! Too thin! Vehicles, off!"
-a_china_ice_ship_risk0,The sea is freezing!,The sea freezes! Ships! Out!
+a_china_ice_ship_risk0,The sea is freezing!,"The harbour's freezing! Ships, out!"
 a_china_ice_broken0,Vehicle lost under the ice.,Vehicle under the ice. My sum was wrong.
 a_china_vent_taken0,Vent captured.,Vent taken. Correct.
 a_china_vent_taken1,The vent is ours.,The vent is ours! It will be in the exam!
@@ -344,7 +344,7 @@ a_china_submarine0,Enemy submarine!,A submarine below. Silence in the class.
 a_china_bridge_down0,Bridge destroyed.,Bridge gone. Is there another way? Find it.
 a_china_capturing0,They are taking our building!,Our building! They're taking it! Stop them!
 a_china_captured0,Building captured.,Building taken. A model answer.
-a_china_hacked0,Building hacked.,A building is off. Broken? No. Hacked.
+a_china_hacked0,Building hacked.,A building stopped. Broken? No. Hacked.
 a_china_ready0,Building ready.,Building finished. Where to?
 a_china_special_ready0,Special unit ready.,Special unit ready! Not in any textbook!
 a_china_no_money0,Not enough money.,No money. It will be in the exam.
@@ -353,12 +353,12 @@ a_china_bad_place0,We can't build there.,Here? No. But close.
 a_china_job_cancelled0,Cancelled.,Cancelled. It won't be in the exam.
 a_china_sold0,Building sold.,Building sold. The sum is correct.
 a_china_repair_start0,Repairing.,Repairing. From the first line again.
-a_china_enemy_power0,Warning. Enemy weapon built.,They have the great weapon! What first? Break it!
+a_china_enemy_power0,Warning. Enemy weapon built.,They've built a weapon! First task? Break it!
 a_china_enemy_ready0,Warning. Enemy weapon ready.,Their weapon is ready! Time's up! Be careful!
 a_china_strike0,Strike incoming!,Strike! Red circle! Get out!
 a_china_strike_stopped0,Enemy strike stopped.,Their strike failed. They must repeat the year.
-a_china_power_ready0,Weapon ready.,Our weapon is ready. First think. Then answer.
-a_china_choose_target0,Choose a target.,Last question: where shall it fall?
+a_china_power_ready0,Weapon ready.,Our weapon is ready. Think first. Then answer.
+a_china_choose_target0,Choose a target.,Last question: where should it land?
 a_china_launched0,Weapon launched.,Weapon launched. The paper is handed in.
 a_china_our_strike_stopped0,Our strike was stopped.,Our strike was stopped. It will be in the exam.
 a_china_victory0,Victory. Well done.,We won! Ten out of ten! And I... I'm not crying. It's the chalk.
@@ -377,7 +377,7 @@ a_egypt_tank_drowned0,Vehicle lost to the sea.,A vehicle went under! Blankets! B
 a_egypt_sea_stopped0,Building flooded.,The sea's in our building! And who mops? Me!
 a_egypt_ice_risk0,The ice is breaking!,"Off the ice! It's breaking! Off, off, off!"
 a_egypt_ice_ship_risk0,The sea is freezing!,The ships will freeze! Bring them out! Quick!
-a_egypt_ice_broken0,Vehicle lost under the ice.,A vehicle fell in the ice. And it's so cold...
+a_egypt_ice_broken0,Vehicle lost under the ice.,A vehicle's under the ice. And it's so cold...
 a_egypt_vent_taken0,Vent captured.,"The vent is ours! Enjoy it, my loves!"
 a_egypt_vent_taken1,The vent is ours.,We got the vent! Shoes for everybody!
 a_egypt_vent_lost0,Vent lost!,The vent's gone! That was our shopping money!
@@ -444,7 +444,7 @@ a_north-korea_unit_lost0,Unit lost.,Unit lost. There is a gap in the line.
 a_north-korea_ship_lost0,Ship lost.,Ship lost. I stood up. Nobody ordered it.
 a_north-korea_air_lost0,Aircraft lost.,Aircraft lost. I erased it. I did not like that.
 a_north-korea_air_raid0,Enemy aircraft!,Enemy aircraft! In no order at all! Look up!
-a_north-korea_submarine0,Enemy submarine!,Enemy submarine. I whisper. At attention.
+a_north-korea_submarine0,Enemy submarine!,Enemy submarine. I report it on tiptoe.
 a_north-korea_bridge_down0,Bridge destroyed.,Bridge down. I have already typed a new route.
 a_north-korea_capturing0,They are taking our building!,They are taking a building! It has my desk!
 a_north-korea_captured0,Building captured.,Building captured. I have all the keys. All!
@@ -475,8 +475,8 @@ a_iran_ebb_soon0,The sea is leaving! Low water in ten seconds!,The sea slips awa
 a_iran_flood0,High water.,High water. The black rocks are asleep.
 a_iran_ebb0,Low water.,"Low water. Listen, the crabs are out."
 a_iran_tide_risk0,Vehicles in danger. Pull back!,Water at the wheels! Up! High ground!
-a_iran_ship_risk0,Ships in danger. Pull back!,Ships near the stones! Deep water! Go!
-a_iran_ship_aground0,Ship aground!,A ship's stuck. Her propeller turns in air.
+a_iran_ship_risk0,Ships in danger. Pull back!,Ships are scraping bottom! Deep water! Go!
+a_iran_ship_aground0,Ship aground!,A ship's stuck. I hear the propeller spin.
 a_iran_tank_drowned0,Vehicle lost to the sea.,A vehicle's gone under. The water's smooth again.
 a_iran_sea_stopped0,Building flooded.,Water stopped a building. Fish at the window.
 a_iran_ice_risk0,The ice is breaking!,The ice groans! Vehicles to land! Now!
@@ -484,7 +484,7 @@ a_iran_ice_ship_risk0,The sea is freezing!,Ice is taking the ships! Out! Go!
 a_iran_ice_broken0,Vehicle lost under the ice.,The ice opened. A vehicle's gone. Black water.
 a_iran_vent_taken0,Vent captured.,The vent is ours. Hear it bubble?
 a_iran_vent_taken1,The vent is ours.,"We hold the vent. Good catch, friend."
-a_iran_vent_lost0,Vent lost!,The vent's gone quiet. They have it now.
+a_iran_vent_lost0,Vent lost!,The vent's theirs now. It's gone quiet.
 a_iran_vent_lost1,They took our vent!,They took a vent. The night is long.
 a_iran_vent_threat0,Enemy at our vent!,A light at our vent! Not ours! Go!
 a_iran_attacked0,Unit under attack.,Flashes out there! Our unit's in trouble!
@@ -693,7 +693,7 @@ v_redfoot_attack3,Show them the door!,"Open up, it's us!"
 v_redfoot_attack4,Loud and proud!,Last one in gets no tea!
 v_redfoot_ability0,"All hands, comrades!",Give me your hands!
 v_redfoot_ability1,We know this trick.,"Push, my dears, push!"
-v_redfoot_ability2,As grandfather showed us!,You carry that alone? I'm hurt!
+v_redfoot_ability2,As grandfather showed us!,All that on your own? Give it here!
 v_redfoot_retreat0,Back! In good order!,Back! The tea's ready!
 v_redfoot_retreat1,Regroup at the kettle!,"Home, and loudly!"
 v_redfoot_retreat2,We will return!,One at a time! Last one pours!
@@ -703,7 +703,7 @@ v_redtank_select2,Steel is listening.,Heard you. Yesterday.
 v_redtank_select3,What shall we flatten?,Speak. Slowly.
 v_redtank_select4,It is heavy. It is ours.,The engine is old. The engine is good.
 v_redtank_move0,The ground will shake.,Ground. Hold still.
-v_redtank_move1,Forward. Slowly. Forever.,Forward. Slowly.
+v_redtank_move1,Forward. Slowly. Forever.,I am moving.
 v_redtank_move2,Nothing is in the way. Not anymore.,I will arrive.
 v_redtank_move3,"Thunder, on tracks.",No road? There is now.
 v_redtank_move4,The road is where we drive.,You go first. I'll be there already.
@@ -823,7 +823,7 @@ v_russia_select0,We are here. It is enough.,Yes. What.
 v_russia_select1,Cold outside. Good.,Here. Sadly.
 v_russia_select2,Short answer: yes.,Shorter.
 v_russia_select3,We slept. Now we work.,You were quiet. It was nice.
-v_russia_move0,Closer. Always closer.,Going... going.
+v_russia_move0,Closer. Always closer.,Going. Not faster.
 v_russia_move1,Patience. We are heavy.,Don't ask.
 v_russia_move2,Winter also comes slowly.,Long road. Good. No talking.
 v_russia_attack0,All of it! Now!,It's time.
@@ -846,7 +846,7 @@ v_china_retreat1,We return at a better hour.,One step back. You'll see why.
 v_egypt_select0,We have done this before.,My friend! At last!
 v_egypt_select1,Seven thousand years of practice.,For you? Anything!
 v_egypt_select2,The tea is poured. Speak.,"Oh, my heart... yes?"
-v_egypt_select3,Good morning! Who shall we move?,We were just talking about you. Nicely!
+v_egypt_select3,Good morning! Who shall we move?,We were just talking about you. All good!
 v_egypt_move0,"Straight across, of course.","Come on, lads, sing!"
 v_egypt_move1,"Make way, coming through!",Two songs and we're there!
 v_egypt_move2,Five minutes. Egyptian minutes.,"Excuse us, uncle!"
@@ -869,7 +869,7 @@ v_north-korea_retreat0,Back into the fog!,Sweep the footprints.
 v_north-korea_retreat1,Like we were never there.,We have left. The cat agrees.
 v_iran_select0,"Patient, and wide awake.",I know your steps.
 v_iran_select1,A clear sky is an invitation.,The moon can hear.
-v_iran_select2,We read the wind. Go on.,Slowly... say it.
+v_iran_select2,We read the wind. Go on.,Tell it slowly.
 v_iran_select3,Four answers to every question.,I was listening to the waves. Go on.
 v_iran_move0,To a quieter street.,Let the wind lead.
 v_iran_move1,"The garden path, as always.",Not one wave woke.
@@ -903,7 +903,7 @@ e_china_victory0,"It is finished. You were close, three times.","Don't be sad, C
 e_egypt_greeting0,"Commander! Come in, come in! Mind the wet paint!",Commander! Welcome! Cross the bridge slowly... slowly! The concrete's wet!
 e_egypt_defeat0,You found the one weak bolt. There is always one.,"You beat me, my friend! But did you see my bridge? It carried all of you!"
 e_egypt_victory0,"We have crossed! Tell everybody! No, I will tell them!","I beat you, my friend! Nobody tell my mother! I want to tell her myself!"
-e_north-korea_greeting0,Commander. We have been here for some time.,Commander. I have waited since yesterday. Standing. The chair was not in the plan.
+e_north-korea_greeting0,Commander. We have been here for some time.,Commander. I have waited since yesterday. Standing. The chair was not planned.
 e_north-korea_defeat0,We lost. I will write the report myself. It will praise you.,Official report: we lost. Note by hand: you were wonderful. It was approved.
 e_north-korea_victory0,The harbour is ours. We will keep it tidy.,Official report: we have won. Please do not come in. The floor is wet.
 e_iran_greeting0,"Good evening, Commander. How many birds do you see? Look again.","Count the stars, Commander. There are seven too many. Those are my birds."
@@ -1033,7 +1033,7 @@ m_xi5_address0,"Address: Egypt, the harbour. I have filled in the line!",Address
 m_bridge_briefing0,"Thirteen tanks, one bridge. It is a beautiful bridge, Commander.","Thirteen tanks, one bridge. It's a beautiful bridge, Commander."
 m_wood_briefing0,Six trucks come through this wood. You are trees. Very patient trees.,Six trucks are coming through this wood. You're trees. Very patient trees.
 m_ice_briefing0,My tanks are on a rock. Ships are coming. At least it is snowing.,My tanks are on a rock. Ships are coming. At least it's snowing.
-m_soldiers_briefing0,"It is as tall as the lighthouse, and it burns. We are twelve.","It's as tall as the lighthouse, and it burns. We are twelve."
+m_soldiers_briefing0,"It is as tall as the lighthouse, and it burns. We are twelve.","It's as tall as the lighthouse, and it burns. Twelve of us."
 m_nine1two_parked0,Loretta! You are parking on my road.,Loretta! You're parked on my road.
 m_nine1two_wet2,The road goes under water. Tanks up the Mount. My ships are coming.,The road's going under. Tanks up the Mount! My ships are coming.
 m_nine1two_see0,"Hatem, on our side? I am turning the ships. Mostly to see that.","Hatem, on our side? I'm turning the ships. Mostly to see that."
