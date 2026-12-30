@@ -37,7 +37,7 @@ Turkish of Istanbul, tr-TR
 - **The melody of Turkish:** the verb stands at the end, but the weight stands on the word before it. Do not push the last word because it is the last: `hit` says where the weight is, everything behind it falls and is light. Orders put the weight on the first syllable of the verb or on the place ("yükseğe!").
 - **Vowels stay clean and short,** a feeling lengthens only one of them. "Bir" is nearly "bi", "geliyor" has hardly an r, "ya", "işte", "hadi" are thrown away. Words flow together, no English gaps.
 - **Questions** with "mı, mi, mu, mü" have their summit on the syllable BEFORE that small word, and then they fall.
-- **Everybody says "siz"** to the player and "Komutanım" (the other side: "Komutan"). It is warm here, not stiff. A crew among itself says "sen" and "hadi".
+- **Everybody says "siz"** to the player, each with an own word for him: kaptan, efendim, evladım, dostum, Komutanım (the other side: "Komutan"). It is warm here, not stiff. A crew among itself says "sen" and "hadi".
 
 ## NAMES
 
