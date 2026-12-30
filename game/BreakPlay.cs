@@ -17,7 +17,7 @@ internal sealed partial class BreakPlay(Main main, string how) : Node
     private (int Tick, string What)[] _steps = [];
     private readonly List<string> _prints = [];
     private int _step, _round;
-    private double _told, _wished;
+    private double _told, _wished, _stopped;
     private bool _paced, _asked;
     private Battle? _battle;
     private static string Text(string name, string usual) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..] ?? usual;
@@ -26,7 +26,9 @@ internal sealed partial class BreakPlay(Main main, string how) : Node
 
     public override void _Ready()
     {
-        Main.Robots = true;
+        // Computers lead the armies of the persons, or hands that do nonsense.
+        Main.Robots = Text("monkey", "") == ""; // no text
+        if (!Main.Robots) AddChild(new Monkey(main, Number("monkey", 1) + (_parts[0] == "host" ? 0 : 500))); // no text
         _steps = [.. Text("do", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Split(':')).Select(s => (int.Parse(s[0]), s[1]))];
         Passport me = Passport.New(Text("name", _parts[0]));
         if (Text("key", "") is { Length: > 0 } key) me = me with { Key = ulong.Parse(key) };
@@ -88,12 +90,16 @@ internal sealed partial class BreakPlay(Main main, string how) : Node
             {
                 case ["pause"]: _session.SetPace(_session.Percent, true); break; // no text
                 case ["go"]: _session.SetPace(_session.Percent, false); break; // no text
+                case ["go", var after]: GetTree().CreateTimer(after.ToInt() / 1000.0).Timeout += () => _session.SetPace(_session.Percent, false); break; // no text
                 case ["speed", var percent]: _session.SetPace(int.Parse(percent), _session.PausedBy >= 0); break; // no text
                 case ["leave"]: End(); return; // no text
                 case ["close"]: main.Notification((int)Node.NotificationWMCloseRequest); return; // no text
+                case ["close", var after]: GetTree().CreateTimer(after.ToInt() / 1000.0).Timeout += () => { Say("wishes to close"); main.Notification((int)Node.NotificationWMCloseRequest); }; break; // no text
                 case ["key", var name]: Press(Enum.Parse<Key>(name)); break; // no text
             }
         }
+        // Whoever presses anything stops the match for all now and then, or makes it very slow.
+        if (!Main.Robots && _session.IsHost && (_session.PausedBy >= 0 || _session.Percent != Number("speed", 1) * 100) && (_stopped += delta) > 2) { _stopped = 0; _session.SetPace(Number("speed", 1) * 100, false); }
         if (battle.Now.Tick >= Number("ticks", 2400)) End();
     }
 

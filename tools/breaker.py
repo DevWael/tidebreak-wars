@@ -241,6 +241,19 @@ def stands_alone(c):
         c.need(max(k[1] for k in one.prints()) >= c.ticks - 100, f'{one.name} did not come to the end')
 
 
+def cut_forever(c):
+    c.at(390)
+    c.cable(1, True)
+
+
+def closes(c):
+    """He wished to close, and the program was gone a moment later."""
+    wish = next((int(l.split()[0]) for l in c.all[1].lines if 'wishes to close' in l), None)
+    end = next((int(l.split()[2]) for l in c.all[1].lines if l.startswith('closed after')), None)
+    c.need(wish and end is not None, 'the window does not close')
+    stays(0)(c)
+
+
 def end_of(who, how):
     def act(c):
         c.at(400)
@@ -321,8 +334,20 @@ CASES = [
     Case('freeze5', bad, speed=2, act=freeze(1, 5)),
     Case('freeze30', bad, speed=2, act=freeze(1, 30)),
     Case('freeze30host', bad, speed=2, act=freeze(0, 30), last=lambda c: (stays(0)(c), stays(1)(c)), apart=400),
+    Case('dieloading', act=lambda c: (c.until('he loads', lambda: 'Loading' in c.all[1].told, 30), c.all[1].process.kill()), last=stays(0)),
+    Case('hostdieloading', act=lambda c: (c.until('he loads', lambda: 'Loading' in c.all[1].told, 30), c.all[0].process.kill()), last=stays(1)),
     Case('hour', (40, 30, 2, 1), people=2, computers=2, ticks=72000, speed=4, longest=1500, long=True),
 ]
+
+
+# Only with the whole game: what closing the window does while nothing goes on.
+CLOSES = [
+    Case('closecut', ticks=1200, guest='--do=390:close=5000', act=cut_forever, last=closes),
+    Case('hands', bad, ticks=3000, host=f'--monkey={seed}', guest=f'--monkey={seed}', longest=200),
+    Case('closepause', ticks=1200, guest='--do=390:pause;391:close=3000', last=closes),
+]
+if GAME:
+    CASES[-1:-1] = CLOSES
 
 
 def main():
