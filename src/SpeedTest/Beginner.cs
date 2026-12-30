@@ -304,7 +304,7 @@ internal static class Beginner
                 (_tale.Army[part - 1], _tale.Theirs[part - 1]) = (Of(_own).Where(i => Fights(_world.TypeOf(i))).Sum(i => _world.TypeOf(i).Cost), Of(_foe).Where(i => Fights(_world.TypeOf(i))).Sum(i => _world.TypeOf(i).Cost));
                 (_tale.Vents[part - 1], _tale.TheirVents[part - 1], _tale.Guns[part - 1]) = (Of(_own).Count(i => _world.TypeOf(i).OnVent), Of(_foe).Count(i => _world.TypeOf(i).OnVent), Of(_foe).Count(i => _world.TypeOf(i) is { IsBuilding: true, Damage: > 0 }));
             }
-            if (tick % (10 * Second) == 0 && Of(_foe).Count(i => Fights(_world.TypeOf(i)) && Near(_world.CellOf(i), _home, There)) >= 3)
+            if (tick % (10 * Second) == 0 && Of(_foe).Count(i => Fights(_world.TypeOf(i)) && Near(_world.CellOf(i), _home, There)) >= 2)
             {
                 if (tick - _visited > Minute) _tale.Attacks++;
                 _visited = tick;

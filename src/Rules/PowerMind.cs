@@ -38,7 +38,7 @@ public sealed class PowerMind
     public PowerMind(Match match, byte player, BotLevel level, ulong seed)
     {
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
-        if (Builder.IsGentle(match, level)) _habits = _habits with { From = Builder.GreatThings };
+        if (Builder.IsGentle(match.Setup, player)) _habits = _habits with { From = Builder.GreatThings };
         _dice = new Random64(seed * 53 + (ulong)match.TurnOf(player) + 1);
         _next = 30 + _dice.Next(20);
         _admiral = level == BotLevel.Admiral && Builder.Plainly?.Invoke(match, player) != true;

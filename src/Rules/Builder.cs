@@ -73,9 +73,9 @@ public sealed partial class Builder
     {
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
         _character = CharacterFor?.Invoke(match, player) ?? Character.Of(match.Setup, player);
+        _gentle = IsGentle(match.Setup, player);
+        if (_gentle) _habits = _habits with { Attack = FirstParty, Most = SmallArmy };
         _habits = _habits with { Attack = _habits.Attack * _character.Army / 100, Guards = Math.Max(1, _habits.Guards * _character.Guards / 100), Extractors = _habits.Extractors + _character.Vents };
-        _gentle = IsGentle(match, level);
-        if (_gentle) _habits = _habits with { Most = 5 };
         (_thoughts, _restsUntil, _bare, _groundless) = (Of(match, player, level), new int[_world.X.Length], new long[_world.Types.Count], new int[_world.Types.Count]);
         _start = _world.StartOf(player);
         _turned = _world.Map.IsTurned(_start);
