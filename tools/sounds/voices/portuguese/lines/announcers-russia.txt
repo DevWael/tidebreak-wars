@@ -1,0 +1,52 @@
+a_russia_welcome0 | durmo | [warm growl, opens the door] Entra, meu bem. [drops, pats the seat] Senta aqui no quentinho. [leans long on durmo] Eu não durmo mesmo. | -
+a_russia_winning0 | tropeça | [deep, glowing, unhurried weight] A vitória tá logo ali, meu bem. [hand in his back, firmer, low on tropeça] Agora não me tropeça. | -
+a_russia_losing0 | chá | [close, no warmth to spare] Eles tão quase ganhando, meu bem. [lower, firm, weight on chá] Larga esse chá. | -
+a_russia_flood_soon0 | alto | [close, dark, no breath wasted] Água, meu bem. [firm gravel, weight on alto, no louder] Sobe pro terreno alto. [lower, nearer] Dez segundos. | -
+a_russia_ebb_soon0 | profundas | [sinks from the first word] O mar tá indo embora. [lower, counted on the table] Dez segundos. [lowest, weight on profundas] Navios, águas profundas. | -
+a_russia_flood0 | joelho | [mumbles it, leaning] Maré alta. [rueful, leans long on joelho] Quem me contou foi o joelho. | -
+a_russia_ebb0 | Devagarinho | [lets the voice run out] Maré baixa. [small push of breath] Pode atravessar. [five slow syllables, sinking to rest] Devagarinho. | -
+a_russia_tide_risk0 | Sobe | [comes very near, tight] Tem veículo na água, meu bem. [one word, whole weight] Sobe. [quieter, no argument] Agora. | -
+a_russia_ship_risk0 | areia | [warning rumble, sinks on areia] Os navios tão quase na areia, meu bem. [one dull knock, lower] Tira de lá. | -
+a_russia_ship_aground0 | igual | [groans it, stops] O navio encalhou e não levanta. [silent laugh, only air, leans on igual] Eu de manhã sou igual. | -
+a_russia_tank_drowned0 | silêncio | [heavy, leans long on the sea] O mar engoliu um veículo. [barely there, silêncio left open] E agora esse silêncio. | -
+a_russia_sea_stopped0 | água | [grumbles, settles back] Um prédio parou. [waves it off, short, low on água] É só água. [old habit, down in the chest] Já vi pior. | -
+a_russia_ice_risk0 | veículos | [listens, hair-thin tone] O gelo tá estalando. [abrupt gravel, hard on veículos] Tira os veículos. [a step lower, close] Já. | -
+a_russia_ice_ship_risk0 | navios | [stiff, vowels held short] O mar tá virando gelo. [stern, low, leans hard on navios] Vai buscar os navios. | -
+a_russia_ice_broken0 | confia | [slow, sinks with it] Tem um veículo debaixo do gelo. [dry advice, long on confia] Em gelo não se confia. | -
+a_russia_vent_taken0 | inverno | [contented hum at the bottom] Temos um gêiser. [rounder, presses warmly on inverno] Guarda um trocado pro inverno. | -
+a_russia_vent_taken1 | boa | [in passing, needles clicking, low] Esse gêiser já é da gente. [warmer, leans on boa] Que mão boa, meu bem. | -
+a_russia_vent_lost0 | leve | [sour, dry, voice closes] Sumiu nosso gêiser. [dry, draws out leve] Que gente de mão leve. | -
+a_russia_vent_lost1 | chá | [plain as weather, sinks low] Tomaram um gêiser. [lazy, a promise underneath, rests on chá] A gente busca depois do chá. | -
+a_russia_vent_threat0 | gêiser | [low, suddenly sharp on gêiser] Tem estranho rondando o gêiser. [short shove of breath] Vai lá. [bites it, lower] Ligeiro. | -
+a_russia_attacked0 | nossos | [rough catch, leans hard on nossos] Tão machucando os nossos. [steady hand, falling] Vai ficar com eles. | -
+a_russia_base_attacked0 | base | [drops the voice, weight on base] Acertaram a base. [calls low, like at dusk] Vem pra casa, meu bem. [hard end, no breath] Corre. | -
+a_russia_hq_danger0 | QG | [strained, all weight on QG] O QG, meu bem. [squeezed under the weight] Tá caindo. [low, hard, no breath left] Vem. | -
+a_russia_building_lost0 | Caiu | [sighs through it, sinks on Caiu] Caiu um prédio. [worn smooth, flat and low] Já vi pior. | -
+a_russia_command_lost0 | mão | [low, worn, one breath after it] Não tem mais QG. [very near, warm, leans on mão] Me dá a mão, meu bem. | -
+a_russia_unit_lost0 | braço | [quiet, down and still] Um dos nossos não volta. [gruff, low and warm on braço] Segura no meu braço. | -
+a_russia_ship_lost0 | xícara | [falls away, breath after it] Um navio foi pro fundo. [slower, tender weight on xícara] Ainda guardo a xícara dele. | -
+a_russia_air_lost0 | casa | [one long tired curve, casa sinks] Tem um avião que hoje não volta pra casa. | -
+a_russia_air_raid0 | avião | [dark and clear, weight on avião] Tem avião inimigo em cima da gente. [lower, close, one short push] Sai daí, meu bem. | Tá ouvindo esse ronco? Sai daí, meu bem.
+a_russia_submarine0 | submarino | [low, all gravel, leans on submarino] Tem um submarino aqui embaixo. [long s, soothing] Psiu, meu bem. | -
+a_russia_bridge_down0 | comprido | [unimpressed, one low bump] Caiu a ponte. [draws it slowly, winding, on comprido] Vai pelo caminho comprido. [pleased with herself, lower] Eu sempre vou. | -
+a_russia_capturing0 | vassoura | [icy, low, unshaken] Tem gente tomando o nosso prédio. [low, sleeves up, bites vassoura] Me traz a vassoura. | -
+a_russia_captured0 | janela | [grunts, satisfied] Agora o prédio é da gente. [sniffs, then takes charge, long on janela] Primeiro, abre essa janela. | -
+a_russia_hacked0 | vela | [puzzled rumble, leaning back] Apagaram um prédio de longe. [softer, almost a breath on vela] Feito vela. | -
+a_russia_ready0 | prontinho | [hummed over knitting, prontinho a little rounder] O prédio tá prontinho, meu bem. | -
+a_russia_special_ready0 | escondida | [lifts the lid, deep glow] Tá pronta a unidade especial. [secret, smile in breath, long on escondida] Eu tinha ela escondida. | -
+a_russia_no_money0 | acabou | [purse shut, acabou low and short] O dinheiro acabou. [shrug, tumbles out] Já vi pior. | -
+a_russia_low_power0 | usina | [sinking, long worn vowels] A luz tá fraquinha. [awake at once, firm, weight on usina] Levanta uma usina, meu bem. | -
+a_russia_bad_place0 | direitinho | [slow, patient, coming down] Aí não, meu bem. [slightly up, warm lean on direitinho] Olha direitinho. | -
+a_russia_job_cancelled0 | varrer | [unwinds it, loose, one long breath] Cancelou, é? [mutters, quite content, low on varrer] Menos coisa pra varrer. | -
+a_russia_sold0 | duas | [knots it, firm] Tá vendido o prédio. [suspicious, dips under the breath on duas] Conta o dinheiro duas vezes. | -
+a_russia_repair_start0 | pontinho | [mumbled, lips nearly closed] Tô remendando. [rocking slowly, up on pontinho and down] Um pontinho aqui, outro ali. | -
+a_russia_enemy_power0 | vi | [cold, low, leaning in] Fizeram uma arma das grandes. [further off, quieter, long on vi] Uma dessas eu já vi. [back again, short and hard] Quebra. | Fizeram uma máquina das grandes. Uma dessas eu já vi. Quebra.
+a_russia_enemy_ready0 | pertinho | [hollow, stops at the end] A arma deles tá pronta. [closer, slower, firm on pertinho] Fica pertinho de mim. | A máquina deles tá pronta. Fica pertinho de mim.
+a_russia_strike0 | vermelho | [hard chest voice, no shout] Vem vindo. [low and hard, weight on vermelho] Sai do círculo vermelho. [lower, final] Agora. | -
+a_russia_strike_stopped0 | manga | [lets the air out, soft] A gente segurou o ataque. [tender grumble, half smile on manga] Já pode soltar a minha manga. | Já passou, meu bem. Já pode soltar a minha manga.
+a_russia_power_ready0 | bolso | [dark, low and plain] A nossa arma tá pronta. [level, immovable, weight on bolso] A chave fica no meu bolso. | A nossa máquina tá pronta. A chave fica no meu bolso.
+a_russia_choose_target0 | foge | [calm, low, stretches the end] Me mostra onde. [slow stroke over paper, rests on foge] O mapa não foge. | -
+a_russia_launched0 | pio | [follows it, long and thinning] A nossa arma já foi. [quieter, closes each word, stops on pio] Agora, nem um pio. | Já foi. Agora, nem um pio.
+a_russia_our_strike_stopped0 | Pararam | [slow exhale, breath sinks on Pararam] Pararam nosso ataque. [almost relieved, low and flat] Já vi pior. | Pararam o nosso. Já vi pior.
+a_russia_victory0 | Ganhamos | [deep, opens wide, highest on the second Ganhamos] Ganhamos, minha gente. Ganhamos! [one long warm fall, slower] Vem todo mundo aqui. Deixa eu abraçar vocês. | -
+a_russia_defeat0 | aqui | [says it once, quietly] Perdemos, meu bem. [two fingers, small lift] Levanta esse queixo. [slower, every word meant] Já vi pior. [leans in, rough tenderness] E olha: [lands low, warm on aqui] tô aqui. | -

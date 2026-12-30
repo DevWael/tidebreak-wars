@@ -1,0 +1,52 @@
+a_pakistan_welcome0 | também | [soft arch, a small bow] Boa noite. [two lighter arches, smile on também] O radar está acordado, e eu também. | -
+a_pakistan_winning0 | pouco | [blossoms upward, highest on pouco] Falta tão pouco para vencermos! [quicker, voice tripping over itself] Não pare agora! [courtesy last, light and small] Por gentileza. | -
+a_pakistan_losing0 | depressa | [quick apology, thin and high] Perdão, mas eles estão quase vencendo! [no bow, lands sharp on depressa] Depressa, por favor! | -
+a_pakistan_flood_soon0 | alto | [short bright arch, climbing] Água subindo! [the peak, bright and hurried on alto] Para o terreno alto, por favor! [same height, clear and even] Dez segundos! | -
+a_pakistan_ebb_soon0 | profundas | [from the top, stepping down] O mar está indo! [calls the ships, lowest on profundas] Navios, águas profundas! [short arch, quick] Dez segundos! | -
+a_pakistan_flood0 | livre | [round, hardly any weight] Maré alta. [draws one long level line, lifts on livre] Para os navios, o caminho está livre. | -
+a_pakistan_ebb0 | atravessar | [settles low, light and quick] Maré baixa. [opens a door, lifts on atravessar] Os veículos já podem atravessar. | -
+a_pakistan_tide_risk0 | Suba | [jumps up, all breath] Os veículos vão se afogar! [pleads, highest on Suba] Suba com eles, por favor! | Os veículos estão na água! Suba com eles, por favor!
+a_pakistan_ship_risk0 | longe | [hurried, sinking with the water] Está raso para os navios! [leaps up, full weight on longe] Longe da praia, por favor! | -
+a_pakistan_ship_aground0 | lugar | [soft arch, breaks off low] Um navio encalhou. [gentle, apology first, then sinks on lugar] Desculpe, ele não sai do lugar. | -
+a_pakistan_tank_drowned0 | rápido | [sinks, soft and even] Um veículo não chegou. [quieter, one long fall on rápido] O mar foi mais rápido. | -
+a_pakistan_sea_stopped0 | Paciência | [mild news, falls softly] Alagou um prédio. [stretches Paciência, a smile in it] Paciência. [tossed after it, light] Por gentileza. | -
+a_pakistan_ice_risk0 | terra | [brittle, high, very fast] O gelo está trincando! [pulls him, peak on terra] Voltem para a terra, depressa! | -
+a_pakistan_ice_ship_risk0 | gelo | [cold, sharp on gelo] O gelo chegou aos navios! [quick, a hard edge at the end] Tire todos daí, por favor! | -
+a_pakistan_ice_broken0 | buraco | [careful, sets it down] O gelo levou um veículo. [voice empties, lands on buraco] Só ficou um buraco. | -
+a_pakistan_vent_taken0 | parabéns | [warm, round, bows down] O gêiser é seu. [lighter, one smooth smile up to parabéns] Meus parabéns! | -
+a_pakistan_vent_taken1 | linda | [light, says it to the glass] Temos um gêiser. [melting, lingers on linda] Olhe só que luzinha linda. | -
+a_pakistan_vent_lost0 | educação | [astonished, up at the end] Eles pegaram nosso gêiser. [lips tight, very small, stiff on educação] Que falta de educação. | -
+a_pakistan_vent_lost1 | volta | [regretful little step down] Perdemos um gêiser. [sweet and light, firm steel on volta] Vamos pedir de volta? | -
+a_pakistan_vent_threat0 | gêiser | [calls him, short, high on gêiser] O gêiser, por favor! [one breath, tightening] Eles estão quase lá! | -
+a_pakistan_attacked0 | você | [taps his sleeve, lifts on você] Tem uma unidade chamando você! [firmer, down at once] Está sob ataque! | Tem uma unidade chamando você! Está em apuros!
+a_pakistan_base_attacked0 | base | [shaken, base pushed high] Estão atacando a base! [good manners at a run] Venha depressa, por favor! | A base está em apuros! Venha depressa, por favor!
+a_pakistan_hq_danger0 | QG | [high and clear, highest on QG] Vamos perder o QG! [lower, bare, no courtesy left] Ajude! [small, out of breath] Por favor! | -
+a_pakistan_building_lost0 | muito | [tiptoes in, level] Comandante... perdemos um prédio. [bends down, soft weight on muito] Eu sinto muito. | -
+a_pakistan_command_lost0 | você | [hushed, one long arch sinking] O QG não existe mais. [pause, then a thread of warmth on você] Mas eu ainda vejo você. | -
+a_pakistan_unit_lost0 | responde | [even, a step down] Perdemos uma unidade. [quieter, lifts and stays open on responde] Eu chamo, e ela não responde. | -
+a_pakistan_ship_lost0 | apagou | [slides down, no weight left] Um navio se foi. [two soft steps down to apagou] A luzinha dele apagou. | -
+a_pakistan_air_lost0 | vazia | [neutral report, thins out] O avião sumiu da tela. [quieter, a small breath on vazia] Ela ficou tão vazia. | -
+a_pakistan_air_raid0 | aviões | [sudden, high, aviões clear as a bell] Aviões inimigos! [hurried, same height] Em cima de você! [counting fails her, breathy] São tantos! | No céu! Em cima de você! São tantos!
+a_pakistan_submarine0 | barulho | [low, nearly flat, very close] Comandante, um submarino. [tighter, polite between closed teeth on barulho] Sem barulho, por favor. | -
+a_pakistan_bridge_down0 | caminho | [clean fall on the last] A ponte não está mais lá. [busy, hopeful, turns up on caminho] Um momento, eu acho um caminho. | -
+a_pakistan_capturing0 | Parem | [indignant, climbing] Estão levando nosso prédio! [higher, as if in a queue] Com licença! [all manners gone, hard] Parem! | -
+a_pakistan_captured0 | chave | [bright surprise, neatly placed] O prédio agora é nosso. [presents it, small lift on chave] Aqui está a sua chave. | -
+a_pakistan_hacked0 | preta | [startled, clipped syllables] Hackearam um prédio! [lower, slightly lost, lands on preta] Minha tela ficou preta! | -
+a_pakistan_ready0 | pronto | [one small arch, up on pronto] Seu prédio está pronto. | -
+a_pakistan_special_ready0 | ver | [voice opens, blossoms upward] A unidade especial chegou! [delighted, light and skipping, second ver higher] Venha ver, venha ver! | -
+a_pakistan_no_money0 | vergonha | [lowered voice, behind her hand] Ficamos sem dinheiro. [blushing, stretches vergonha] Que vergonha. | -
+a_pakistan_low_power0 | usina | [steady, more serious than usual] Está faltando energia. [polite and quick, firm on usina] Podemos ter uma usina? | -
+a_pakistan_bad_place0 | lado | [cushioned, soft, tips upwards] Aí, infelizmente, não. [coaxing, higher, left open on lado] Quem sabe ali do lado? | -
+a_pakistan_job_cancelled0 | quiser | [quick nod, soft bow on quiser] Já cancelei. Como você quiser. | -
+a_pakistan_sold0 | intenção | [tidy, short soft fall] O prédio foi vendido. [doubt creeps in, slower, up on intenção] Era essa a intenção? | -
+a_pakistan_repair_start0 | preocupe | [smooth, a round arch] O conserto já começou. [pats the air, sinking on preocupe] Não se preocupe. | -
+a_pakistan_enemy_power0 | assustadora | [chilled, sharp edge on assustadora] Eles têm uma arma assustadora! [urgent, lower, words hurried] Por favor, acabe com ela! | Eles têm uma coisa assustadora! Por favor, acabe com ela!
+a_pakistan_enemy_ready0 | pronta | [tense, high, hard on pronta] A arma deles está pronta! [lower, fast, very clear] Afastem-se uns dos outros! | A máquina deles está pronta! Afastem-se uns dos outros!
+a_pakistan_strike0 | vermelho | [thrown out, not yet full] Está caindo! [racing, peak on vermelho] Fora do círculo vermelho! [lower, short and raw] Corram! | -
+a_pakistan_strike_stopped0 | Respire | [disbelieving, long and soft] O ataque foi detido. [audible breath, then tiny on Respire] Respire. [light bow, almost a laugh] Por gentileza. | Já passou. Respire. Por gentileza.
+a_pakistan_power_ready0 | lugar | [solemn, slow, straight and low] Nossa arma está pronta. [softer, honest, low bow on lugar] Eu não queria estar no seu lugar. | Nossa máquina está pronta. Eu não queria estar no seu lugar.
+a_pakistan_choose_target0 | alvo | [level, polite lift on alvo] Escolha o alvo. [looks away, soft fall] Por gentileza. | -
+a_pakistan_launched0 | ar | [very thin, rises on ar, held] Nossa arma está no ar. [doesn't blink, one tone] Estou acompanhando. | Já está no ar. Estou acompanhando.
+a_pakistan_our_strike_stopped0 | pouquinho | [arch cut in the middle] Detiveram nosso ataque. [aching, drags out pouquinho] Faltava só um pouquinho. | Detiveram o nosso. Faltava só um pouquinho.
+a_pakistan_victory0 | vencemos | [flies up, fully in bloom] Vencemos! [higher still, second vencemos behind her hand] Ah, nós vencemos! [remembers herself, quieter, still bubbling high] Já podem comemorar... [laughs softly, bows down] Por gentileza. | -
+a_pakistan_defeat0 | voltar | [very small, no arch] Perdemos. [half a breath, closer] Eu sinto muito. [warm line, gently downward] Vou deixar o radar aceso [lifts softly, a light left on voltar] para você voltar amanhã. | -

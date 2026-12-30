@@ -1,4 +1,4 @@
-v_france_select0 | Hatırladınız | [one cool drop] Aa. [silken reproach, end let fall] Hatırladınız. | -
+v_france_select0 | Hatırlamışsınız | [one cool drop] Aa. [silken reproach, end let fall] Hatırlamışsınız. | -
 v_france_select1 | Çabuk | [light as foam] Bugün iyiyim. [snipped off, Çabuk short and sharp] Çabuk olun. | -
 v_france_select2 | kibarca | [obliging, trailing] Olur... [little correcting lift on kibarca] ama kibarca. | -
 v_france_select3 | Duymamış | [candid, almost merry, Duymamış lightly lifted] Duymamış gibi yapıyordum. | -

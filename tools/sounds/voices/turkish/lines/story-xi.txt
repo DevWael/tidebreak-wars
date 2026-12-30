@@ -1,7 +1,7 @@
 # The story of Station Eleven: Hatem, Ryu Hae-sol and a lighthouse that walks
 m_xi1_briefing0 | haritamda | [booms, all pride] Bu kıyıdaki her feneri tanırım. [bends closer, delight jumps on haritamda] Ama bu, haritamda yok! | -
 m_xi1_briefing1 | Söndüreceğiz | [cool, evenly spaced] Gecemizi aydınlatıyor. [one small click, Söndüreceğiz shut evenly] Söndüreceğiz. | -
-m_xi1_briefing2 | söndürülür | [cannot believe it, rises and rises to söndürülür] Hiç fener söndürülür mü? [leaps forward, brisk and lower] Komutan, teknelere! | -
+m_xi1_briefing2 | fener | [cannot believe it, rises to fener, then tumbles] Hiç fener söndürülür mü? [leaps forward, brisk and lower] Komutan, teknelere! | -
 m_xi1_go0 | ışığa | [broad and easy, settles on ışığa] Dümeni ışığa kırın, Komutan. [chuckles low, enjoys it] Bu sefer iş kolay. | -
 m_xi1_dark0 | Gürültü | [very soft, Gürültü the softest] Komutan. Gürültü ediyorsunuz. [reads the house rules, gently even] Sabahın dördünde deniz sessizdir. | -
 m_xi1_there1 | güzelliğe | [hat off, breath of wonder on güzelliğe] Şu güzelliğe bakın! [lower, sad, lets it trail] Koca feneri kim unutur? | -
@@ -15,8 +15,8 @@ m_xi1_tidy0 | kötü | [thinks aloud, evenly spaced] Yürüyen ışık her yeri 
 m_xi1_asks0 | hayır | [hushed, watching every blink] Adalara bir şey soruyor. [slower, sorry for it, hayır sinks softly] Hepsi hayır diyor. | -
 m_xi1_gone2 | nereye | [cheerful start, slows down on nereye] Peki nereye gitmek istiyor? | -
 m_xi1_empty0 | adresini | [chirps, bright and quick] Kimse bilmiyor! [slower, puzzled, stays level] Adres satırı… [counts the years, voice shrinking] {1962'den|bin dokuz yüz altmış ikiden} beri boş. [understands it, adresini tiny] O da adresini arıyor. | -
-m_xi1_alone0 | Uzun | [adds the years, equal level steps] {1962'den|bin dokuz yüz altmış ikiden} beri. [one step trips, Uzun gets warmer] Uzun… [even again at once] bir yürüyüş. | -
-m_xi1_room0 | liman | [grabs your shoulder, bursting] Komutan! [swelling loud and golden, liman widest] Fenere yeri olan bir liman biliyorum! | -
+m_xi1_alone0 | Uzun | [adds the years, equal level steps] {1962'den|bin dokuz yüz altmış ikiden} beri. [one step trips, Uzun gets warmer] Uzun… [even again at once] bir yol. | -
+m_xi1_room0 | liman | [grabs your shoulder, bursting] Komutan! [swelling loud and golden, liman widest] Fener sığacak bir liman biliyorum! | -
 m_xi1two_briefing2 | Asla | [Asla slams like a gate, one loud blow] Asla! [deals boats, quick and generous] Hızlı botlar benim. [slides the odd ones over, sly, lower] Bile bile batanlar sizin. | -
 m_xi1two_mind0 | karada | [short and sharp] Adada top var! [showing off, broad, karada loudly stretched] Benim botlar karada da gider. [lowers his voice too late] Sizinkiler kıskanıyor. | Ada tekin değil! Benim botlar karada da gider. Sizinkiler kıskanıyor.
 m_xi1two_shells1 | Hatem | [one dry knock, then level] Komutan. Büyük geminiz hiçbir şey görmüyor. [supplies the missing part, Hatem raised, rest flat] Hatem görüyor. Ona sorun. | -
@@ -54,8 +54,8 @@ m_xi3_good0 | yangın | [very learned, slow on güzel] Çok güzel bir lamba diy
 m_xi3_turns4 | Başka | [high alarm, running along] Geri dönüyor! [outraged, Başka highest and longest] Başka birinin de lambası var! | -
 m_xi3_who0 | fena | [grumbles, up on Yanlış] Yanlış ışık! [caught, quieter, fena almost whispered, rest sinks] Meğer ne fena bir şeymiş bu. | -
 m_xi3_reads4 | sizinki | [out of the dark, flat] Lambama dokunmayın. [very even, then a long stop] Doğrusu o. [one tone sharper on sizinki] Yanlış olan sizinki. | -
-m_xi3_counted1 | İki kere | [exact, low, each word placed] Sizin lambanın arkasında İade Bürosu bekliyor. [dry and even] Saydım. [a stop, a hint of vanity raises it] İki kere. | -
-m_xi3_south1 | ışık | [calls her name, warm and long] Ryu! [runs out of breath, laughing, hugs ışık] Bir ışık kurtardın! | -
+m_xi3_counted1 | İki kere | [exact, low, each word placed] Lambanızın arkasında İade Bürosu'nun adamları bekliyor. [dry and even] Saydım. [a stop, a hint of vanity raises it] İki kere. | -
+m_xi3_south1 | sen | [calls her name, warm and long] Ryu! [runs out of breath, laughing, hugs sen] Feneri sen kurtardın! | -
 m_xi3_error0 | Kimseye | [through closed teeth, fast, bites Kimseye] Kimseye söylemeyin. | -
 m_xi3_at-z4 | dayanın | [short and firm on dayanın] Burada dayanın. [steady as a clock] Deniz geliyor. [lower, promises it] Sonra peşinizden kimse gelemez. | -
 m_xi3_safe2 | lamba | [out of breath, relieved] Tam zamanında! [quieter, sinks, a smile left] Ryu, hani On Bir'i söndürecektin? [asks like a brother, lamba gently rising] Şimdi lamba mı yakıyorsun ona? | -
@@ -72,14 +72,14 @@ m_xi4_stone0 | kum | [mumbled spell, one low humming note] Ben bir taşım. Ben 
 m_xi4_taken6 | En büyüğünü | [dazzled, high, voice spinning round] Ne çok kutu! [quick, urgent, up on En büyüğünü] En büyüğünü arayın! | -
 m_xi4_box-one0 | sol | [rummaging, voice inside the box, sol lifted] Dört yüz tane sol ayakkabı. [low, long with pity] Birisi çok üzülmüştür. | -
 m_xi4_box-two0 | İade | [reads line one, clear, flat] Şemsiye. [reads the second, a tiny stop] Çölde. [a stop, then İade stamped flat] İade edilmiş. | -
-m_xi4_opened1 | en son | [loud and proud, reads it out] Buldum! On Birinci İstasyon. Adres: boş. [slower, spells it out] Altında küçücük: [reads a secret, slow, close and hushed] eve… [en son on tiptoe, the end only breath] en son dönene. | -
+m_xi4_opened1 | en son | [loud and proud, reads it out] Buldum! On Birinci İstasyon. Adres: boş. [slower, spells it out] Altında küçücük: [reads a secret, slow, close and hushed] eve… [en son on tiptoe, the end only breath] en son dönen için. | -
 m_xi4_silence0 | biziz | [another voice, low and unguarded] Sabahın dördünde... [quite bare, soft, biziz almost breath] O hep biziz. | -
 m_xi4_hers5 | altlarında | [clipped, back to business] Kutuyu yükleyin. Toplar bizde. [item three, slipped in fast, altlarında barely lifted] Adamlarım bütün gün altlarındaydı. | Kutuyu yükleyin. Işıklar bizde. Adamlarım bütün gün altlarındaydı.
 m_xi4_no-storm0 | söyleseydin | [hoarse, climbing twice] Altlarında mı? Bütün gün? [laughing, helpless, wide on söyleseydin] Ryu, söyleseydin ya! | -
 m_xi4_asked0 | mutlu | [plain truth, slow, mutlu a shade softer] Çok mutlu görünüyordunuz. | -
 m_xi4_joke0 | şaka | [breathless, not yet full, pointing at her] Şakaydı bu! [voice splits on şaka, racing away] Ryu şaka yaptı! | -
 m_xi4_approved0 | Onaylandı | [level, Onaylandı slightly higher at the end] Onaylandı. | -
-m_xi4_ours-too0 | bizim | [one short report] Fırtına başladı. [accepts it, level, bizim slightly longer] Şimdi bizim toplar da kör. [pleased by symmetry, one neat lift] Adil olan bu. | Fırtına başladı. Şimdi bizim ışıklar da kör. Adil olan bu.
+m_xi4_ours-too0 | bizim | [one short report] Fırtına başladı. [accepts it, level, bizim slightly longer] Şimdi bizim toplar da kör. [pleased by symmetry, one neat lift] Böylesi adil. | Fırtına başladı. Şimdi bizim ışıklar da kör. Böylesi adil.
 m_xi4_copy1 | köşesi | [high, horrified, all at once] Kutu düştü! [long breath out, relieved, köşesi tiny] Sadece köşesi ezilmiş! | -
 m_xi4_home-again2 | senin | [comes close, quite plain, quiet on senin] Demek senin içinmiş... [slower, hardly a voice] Ta baştan beri. | -
 m_xi4_out-tonight0 | bu gece | [correct, a little slow, bu gece lower] Teknelerim bu gece denizde. [smooths it flat, nearly] Her zamanki gibi. | -
@@ -93,18 +93,18 @@ m_xi5_briefing1 | Endişelenmiyorum | [counts, low, slow, no colour] Dokuz tekne
 m_xi5_briefing2 | Büyük | [scared and thrilled, one breath] İade Bürosu yine yazmış! [louder, shocked, Büyük stands very tall] Büyük harflerle! | -
 m_xi5_paint0 | en büyük | [museum hush, voice fills up on en büyük] Dünyanın en büyük feneri bir zamanlar buradaydı. [foreman again, short and dry] Hadi kurun, Komutan! | -
 m_xi5_first3 | ışık | [breath let go, just audible] İşte geliyorlar. [reads it off the water, ışık unsteady] Bugüne kadar kimse onlara ışık yakmamıştı. | -
-m_xi5_out-goes3 | ah | [jumping, counting to the sky, loud] Sekiz! Sekizi evde! [the cheer stops, ah tiny] Ve... ah. | -
-m_xi5_bulb0 | söndü | [bellows at the dark tower, lands on söndü] Lambasındaki alev söndü! [slapping pockets, hoarse, lower] {1962'den|Bin dokuz yüz altmış ikiden} beri yanıyordu! | -
+m_xi5_out-goes3 | aa | [jumping, counting to the sky, loud] Sekiz! Sekizi de evde! [the cheer breaks in the middle] Yaşas... [all the air gone, tiny] aa. | -
+m_xi5_bulb0 | alevi | [bellows at the dark tower, highest on alevi] Fenerin alevi söndü! [slapping pockets, hoarse, lower] {1962'den|Bin dokuz yüz altmış ikiden} beri yanıyordu! | -
 m_xi5_one0 | soba | [no colour, very fast thinking] Bir tekne hâlâ denizde. [firm, straight to it] Bende ateş var, Komutan. [plain as bread, short, soba firm] Bende soba var. | Bir tekne hâlâ denizde. Lambayı ben yakarım, Komutan. Bende soba var.
 m_xi5_lit4 | El ele | [the sun returns, quick bright climb] Yanıyor! Soba lambayı yaktı! [soft, melting with delight on El ele] El ele tutuşuyorlar! | -
 m_xi5_office-comes3 | bizzat | [high, backing away] Genel Müdürlük geliyor! [awestruck, small, bizzat barely voiced] Hem de bizzat! | -
 m_xi5_yours1 | İki | [innocent, much too light, İki sung] İki deviniz var, Komutan. [presses it shut, tight and fast] Ben bir şey demedim. | -
-m_xi5_falls5 | Son | [the party stops in his throat, Son sinks] Son tekne nerede? | -
+m_xi5_falls5 | nerede | [the party stops in his throat, nerede sinks] Son tekne nerede? | -
 m_xi5_hers0 | Ryu'nun | [finger on the list, low, stops at Ryu'nun] Ryu'nun teknesi o. [no bounce, older by a year, soft] Hep en son o gelir. | -
 m_xi5_nobody0 | Hiç kimse | [low growl, held back] Kimse düğmeye dokunmasın. [whole harbour, Hiç kimse one huge long shout] Hiç kimse! | -
 m_xi5_see1 | Orada | [one breath that becomes a word] Orada! [surer, higher each time] Orada! Orada! | -
 m_xi5_home-now3 | hâlâ | [usual apology, tired, low, by rote] Geciktik... [looks up, hâlâ comes out quietly] Işık hâlâ yanıyor. | -
-m_xi5_always0 | Hep | [quiet as at a cradle, warm on Hep] Hep yanacak. [by heart, slow, barely above breath] Eve en son dönene. | -
+m_xi5_always0 | Hep | [quiet as at a cradle, warm on Hep] Hep yanacak. [by heart, slow, barely above breath] Eve en son dönen için. | -
 m_xi5_book0 | aynı | [timid, a small voice from the back] Durun. Kitaba baktım. [owns up, a little faster] Hiç yangın dememiş. [full of wonder, slower, aynı opens up] Hep aynı kelimeymiş. | -
 m_xi5_which0 | Hangi | [Hangi hardly moves the air] Hangi kelime? | -
 m_xi5_word0 | Yuva | [one deep warm breath becomes a word] Yuva. | -

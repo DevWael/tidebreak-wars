@@ -1,7 +1,7 @@
 v_infantry_select0 | eksik | [pushes off hard, clapping] Herkes tamam, [proud hoarse tail, high on eksik] eksik yok! | -
 v_infantry_select1 | evrak | [rattles flat, one proud tap on evrak] Bot tamam, evrak tamam. | -
 v_infantry_select2 | Nereye | [hoarse and eager, bounces off Nereye] Nereye yürüyoruz? | -
-v_infantry_select3 | Botlarım | [parade voice, chest like a barrel] Hazırız! [suddenly small, lifts on Botlarım] Botlarım kimde? | -
+v_infantry_select3 | kimde | [parade voice, chest like a barrel] Hazırız! [suddenly small, lifts on kimde] Botlarım kimde? | -
 v_infantry_select4 | işaretinize | [coiled low, springs on işaretinize] Bir işaretinize bakar! | -
 v_infantry_move0 | Sol | [three marching beats, first Sol hardest] Sol, sağ, sol! | -
 v_infantry_move1 | Yine | [dry, level] Yürüyoruz. [sags low, creaking] Yine. | -
@@ -16,6 +16,6 @@ v_infantry_attack4 | yarın | [fairground barker, reeling them in] İlk varana [
 v_infantry_ability0 | bana | [cuts through chatter, steady down on bana] Herkes bana baksın! | Buraya bakın arkadaşlar!
 v_infantry_ability1 | Mühür | [clerk's flat drone, Mühür stamped heavy] Mühür yoksa geçiş yok! | Evrak yoksa giriş yok!
 v_infantry_ability2 | Yanındakine | [bends close, rough and tender on Yanındakine] Yanındakine sahip çık. | Birbirinize göz kulak olun.
-v_infantry_retreat0 | Kimse | [barks Kimse, worry roughens the rest] Kimse geride kalmasın! | Herkes gelsin, herkes!
+v_infantry_retreat0 | geride | [barked, worry roughens geride] Kimse geride kalmasın! | Herkes gelsin, herkes!
 v_infantry_retreat1 | Koluna | [quiet, breath spent, leans on Koluna] Koluna gir, koluna. | Tut elinden, hadi.
 v_infantry_retreat2 | kâğıdı | [corrects them, jogging, words shaken] Kaçmıyoruz! İzne çıktık, [held up loudly, stamped hard on kâğıdı] kâğıdı burada! | Kaçmak yok. İzne çıktık, o kadar.
