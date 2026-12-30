@@ -685,7 +685,13 @@
   "Soviet Union and allies": "Sovyetler Birliği ve müttefikleri",
   "{0} stops missiles nearby": "{0}: yakındaki füzeleri durdurur",
   "{0} sends {1} drones at once": "{0}: aynı anda {1} İHA",
-  "{0} shoots {1} m far": "{0}: menzil {1} m"
+  "{0} shoots {1} m far": "{0}: menzil {1} m",
+  "Repairs go {0}% faster": "Onarım %{0} hızlı",
+  "Defences cost {0}% less": "Savunma %{0} ucuz",
+  "Defences take {0}% less damage": "Savunma %{0} az hasar alır",
+  "Light vehicles cost {0}% less": "Hafif araçlar %{0} ucuz",
+  "Infantry costs {0}% less": "Askerler %{0} ucuz",
+  "Drones cost {0}% less": "İHA'lar %{0} ucuz"
  },
  "commanders": {
   "Loretta Tarbrook": "Loretta Tarbrook",
