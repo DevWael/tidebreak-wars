@@ -2,34 +2,34 @@ a_china_welcome0 | volta | [light, placed neatly] Lição um: o mar vai embora. 
 a_china_winning0 | dez | [sly question, high] Quem está ganhando? [pride escapes, bright] Nós! [quick, evenly counted] Nota nove! [short push, up on dez] E eu quero dez! | -
 a_china_losing0 | Atenção | [hard, like a ruler] Eles estão quase ganhando! [same height, faster] Última questão! [the peak, close to him] Atenção! | -
 a_china_flood_soon0 | alto | [loud, very short] Água! [faster, a step up] Dez segundos! [the peak, struck on alto] Subam pro terreno alto! [drops, hard] Já! | -
-a_china_ebb_soon0 | profundas | [starts high, steps down evenly] O mar baixa em dez segundos! [lowest, hard on profundas] Navios, águas profundas! | -
+a_china_ebb_soon0 | profundas | [starts high, steps down evenly] O mar baixa em dez segundos! [lowest, hard on profundas] Levem os navios para águas profundas! | -
 a_china_flood0 | quadro | [tidy, short, pleased] Maré alta. [mild and even, small lift on quadro] Já está no quadro. [murmured, half turned away] Isso cai na prova. | -
 a_china_ebb0 | estrada | [settles down, eyebrows up] Maré baixa. [inviting, tone climbs] O que apareceu ali? [gives it away, estrada a step up] Uma estrada. | -
 a_china_tide_risk0 | Subam | [loud, clipped] Veículos! [same note, faster] A água vem vindo! [the peak, thrown upward] Subam! | -
-a_china_ship_risk0 | profundas | [sharp, only the first step] Navios! [level, running on] Aí está raso demais! [the peak, pushed far out on profundas] Águas profundas! | -
+a_china_ship_risk0 | aberto | [sharp clap] Navios! [level, running on] Aí está raso demais! [the peak, pushed far out on aberto] Já para o mar aberto! | -
 a_china_ship_aground0 | encalhou | [puts the chalk down, level, falls on encalhou] Um navio encalhou. [short, over his glasses, rising] Por quê? [murmured to the notebook] Isso cai na prova. | -
 a_china_tank_drowned0 | cara | [quiet, short word ending] Um veículo se afogou. [page closing, slow weight on cara] Essa lição saiu cara. | -
 a_china_sea_stopped0 | Recreio | [neutral, flat, no weight yet] Um prédio parou. [lifts one eyebrow and his voice] Por quê? [simple answer, down] Água. [bell-like, light] Recreio. | -
-a_china_ice_risk0 | fino | [one hard crack, high] O gelo está fino! [pinched, very fast, peak on fino] Fino demais! [flat, straight forward] Veículos, fora! | -
-a_china_ice_ship_risk0 | mar | [urgent, vowels cut off] O porto está congelando! [hard, peak on mar] Navios, para o mar! | -
-a_china_ice_broken0 | errei | [reads it slowly, no colour] Um veículo afundou no gelo. [honest, low, lands on errei] Fui eu que errei a conta. | -
+a_china_ice_risk0 | demais | [one hard crack, high] O gelo está fino! [pinched, very fast, peak on demais] Fino demais! [lower, straight forward] Tirem os veículos! | -
+a_china_ice_ship_risk0 | mar | [urgent, vowels cut off] O porto está congelando! [hard, peak on mar] Navios, saiam para o mar! | -
+a_china_ice_broken0 | eu | [reads it slowly, no colour] Um veículo afundou no gelo. [honest, low, lands on eu] Fui eu que errei a conta. | -
 a_china_vent_taken0 | nosso | [reads the question, light and high] De quem é o gêiser? [clear weight on nosso] Nosso. [tick, tiny lift] Certinho. | - | moment=A hot spring that earns money belongs to the class. You ask, you answer yourself, and you make a neat little tick in the margin.
 a_china_vent_taken1 | nosso | [quick, over all the heads] Anotem! [delighted, much too loud on nosso] O gêiser é nosso! [rattled off high, chalk flying] Isso cai na prova. | -
 a_china_vent_lost0 | ponto | [clipped, no comment] Tomaram o gêiser. [one step below, dry on ponto] Menos um ponto. | -
 a_china_vent_lost1 | volta | [states the problem, slow] O gêiser está com eles. [tilts upwards, voice left waiting] E agora? [soft, certain, weight on volta] Pegue de volta. | -
-a_china_vent_threat0 | gêiser | [high, like a snap, on gêiser] O gêiser! [no gap, on one tone] Eles querem o gêiser! [lower, short] Mais rápido! | -
-a_china_attacked0 | vez | [clear, sharp, first step] Atacaram a unidade! [faster, up on vez] É a sua vez! [short, expects it now, lower] Rápido! | A unidade está em apuros! É a sua vez! Rápido!
-a_china_base_attacked0 | base | [wide, loudest on base] Atacaram a base! [level, for a full hall] Larguem o lápis! [lower, pushed away] Corram! | A base está em apuros! Larguem o lápis! Corram!
+a_china_vent_threat0 | gêiser | [high, like a snap, on gêiser] O gêiser! [no gap, on one tone] Eles querem o gêiser! [lower, short] Corram lá! | -
+a_china_attacked0 | responder | [clear, sharp, first step] Atacaram uma unidade! [faster, points, up on responder] É a sua vez de responder! | Uma unidade pede ajuda! É a sua vez de responder!
+a_china_base_attacked0 | base | [wide, loudest on base] Atacaram a base! [level, for a full hall] Larguem o lápis! [lower, pushed away] Corram! | A base está tremendo! Larguem o lápis! Corram!
 a_china_hq_danger0 | Consertem | [all in one breath, climbing] O QG está tombando! [the peak, loud and clear] Consertem! [lower, very short] Rápido! | -
 a_china_building_lost0 | página | [calm, one beat of regret] Um prédio a menos. [stroke of the pen, then brighter on página] Risca e vira a página. | -
 a_china_command_lost0 | pé | [flat, straight through] O QG acabou. [quieter, asks it for him] E a aula? [one beat, then dry and certain] Continua. [same breath, warm on pé] De pé. | -
 a_china_unit_lost0 | pena | [small full stop] Uma unidade não voltou. [breath through it, sinks on pena] Que pena. [nods, evenly on] Continue. | -
-a_china_ship_lost0 | melhores | [low, stops early] Perdemos um navio. [warm and long on melhores, fades] Era dos melhores alunos. | -
+a_china_ship_lost0 | melhores | [low, stops early] Perdemos um navio. [warm and long on melhores, fades] Era um dos meus melhores alunos. | -
 a_china_air_lost0 | falta | [calls the roll, waits] Caiu um avião. [writes while speaking, quieter on falta] Pode marcar falta. | -
-a_china_air_raid0 | Aviões | [sudden, sharp, high] Aviões! [question and answer in one breath] De quem? Nossos é que não são! [short, thrown upward] Olhem pra cima! | -
+a_china_air_raid0 | Aviões | [sudden, sharp, high] Aviões! [question and answer in one breath] De quem? Nossos não são! [short, lower, hurried] Olhem pra cima! | -
 a_china_submarine0 | sala | [low, places each syllable] Submarino aqui embaixo. [sterner, slower, no echo on sala] Silêncio na sala. | -
 a_china_bridge_down0 | passa | [smooth, wiped away] A ponte caiu. [curious, rising slowly to passa] Por onde se passa agora? [small challenge, warm] Isso cai na prova. | -
-a_china_capturing0 | vi | [outraged, words close together] Estão pegando nosso prédio! [caught red-handed, high on vi] Eu vi! [lower, sharp] Não deixe! | -
+a_china_capturing0 | vi | [outraged, words close together] Estão pegando nosso prédio! [caught red-handed, high on vi] Eu vi! [lower, sharp] Expulse todos! | -
 a_china_captured0 | estrelinha | [tries to stay strict, stretched] Ganhamos o prédio. [fails, glowing, savours estrelinha] Nota dez, com estrelinha. | -
 a_china_hacked0 | Hackearam | [thinks aloud, slowly] Um prédio parou. [tests it, light] Quebrou? Não. [found it, dry snap] Hackearam. | -
 a_china_ready0 | onde | [over his shoulder, crisp] Prédio terminado. [chin up, brief, up on onde] Vai onde? | -
@@ -42,11 +42,11 @@ a_china_sold0 | nove | [counts coins, even] Prédio vendido. [satisfied, a firm 
 a_china_repair_start0 | capricho | [low, settling in] Vamos consertar. [patient, evenly downhill to capricho] Do começo, e com capricho. | -
 a_china_enemy_power0 | Quebrar | [cold, hard clap] Eles fizeram uma arma! [short test, no smile] Primeira tarefa? [a step lower, clipped] Quebrar! | Eles fizeram uma máquina! Primeira tarefa? Quebrar!
 a_china_enemy_ready0 | tempo | [hollow, hard and even] A arma deles está pronta! [flat, stops short on tempo] Acabou o tempo! [the strictness drops, warmer and faster] Cuidado! | A máquina deles está pronta! Acabou o tempo! Cuidado!
-a_china_strike0 | vermelho | [sharp, not yet full] Perigo! [louder, the peak on vermelho] Círculo vermelho! [lower, racing] Saiam já! | -
+a_china_strike0 | vermelho | [sharp, not yet full] Perigo! [louder, the peak on vermelho] Saiam do círculo vermelho! [lower, racing] Já! | -
 a_china_strike_stopped0 | ano | [exhales before it, level] Zero para o ataque deles. [severe, low, drawn out to ano] Vão repetir de ano. | Zero para eles. Vão repetir de ano.
 a_china_power_ready0 | pense | [weighty, no melody] Nossa arma está pronta. [slow, all weight on pense] Primeiro, pense. [lower, lets go] Depois, responda. | Nossa máquina está pronta. Primeiro, pense. Depois, responda.
 a_china_choose_target0 | cair | [reads it unwillingly, low and slow] Última pergunta: [stretched, cair left hanging in air] onde vai cair? | -
 a_china_launched0 | corrigir | [follows it upward, long and level] Lançamos a arma. [final, short word endings, down on corrigir] Já não dá pra corrigir. | Já foi lançada. Já não dá pra corrigir.
-a_china_our_strike_stopped0 | falhou | [short sigh, falls on falhou] Nosso ataque falhou. [quiet, head beside his, rising] Onde foi o erro? [comforting, tapped in lightly] Isso cai na prova. | O nosso falhou. Onde foi o erro? Isso cai na prova.
+a_china_our_strike_stopped0 | falhou | [short sigh, falls on falhou] Nosso ataque falhou. [quiet, head beside his, rising] Onde foi o erro? [comforting, tapped in lightly] Isso cai na prova. | Dessa vez falhou. Onde foi o erro? Isso cai na prova.
 a_china_victory0 | giz | [flings it up, bright] Ganhamos! [full mark, each word crowned, high] Nota dez! [voice trips, stops] E eu... [too strict, too fast] eu não estou chorando. [one dry, helpless laugh on giz] É o giz. | -
 a_china_defeat0 | aprendeu | [lays it down gently] Perdemos. [quiet, asks for him] Então é nota zero? [certain, low] Não. [places it like a star, warm on aprendeu] Você aprendeu. [almost a request, rising] Volte amanhã. | -
