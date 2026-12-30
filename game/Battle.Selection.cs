@@ -111,9 +111,9 @@ public partial class Battle
 
     private readonly Sight _sight = new();
 
-    /// <summary>The mask over a friend who is a spy: in a crowd it is the only thing by which he can be told from the others, so a click on it is meant for him.</summary>
-    private bool OnSpySign(int i, Vector2 screen) => Now.Spies[i] is SpyLook.Masked or SpyLook.Under && Now.Team[i] == Side
-        && _sight.See(PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Match.World.Types[Now.Type[i]]) + UnitBars.Above), out Vector2 bar) && (bar - new Vector2(0, UnitBars.SignOver) - screen).Length() < 15;
+    /// <summary>Where the masks over the own spies stand on the screen, as they are painted: in a crowd it is the only thing by which a spy can be told from the others, so a click on it is meant for him.</summary>
+    internal readonly Dictionary<int, Vector2> SpySigns = [];
+    private bool OnSpySign(int i, Vector2 screen) => SpySigns.TryGetValue(i, out Vector2 sign) && (sign - screen).Length() < 15;
 
     private void Choose(Func<int, bool> wanted, bool add = false)
     {
