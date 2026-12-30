@@ -32,7 +32,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- own [FOLDER] [only=3,4] [repair] [titles]     twenty coasts as players draw them: time, length of the code, what the judge says, and pictures. See docs/own-coast.md
 //   dotnet run -c Release --project src/SpeedTest -- room ["Salt Coast"]     how much room each start place has to build on, and where second bases fit
 //   dotnet run -c Release --project src/SpeedTest -- economy 1v1 [matches] [level] [minutes=30] [from=1] [threads=3] [without=TYPE,TYPE] [only=vents] [rich] [story]     what each player earns and from where, and what becomes of second bases
-//   dotnet run -c Release --project src/SpeedTest -- armies 2v2 [matches] [level] [minutes=60] [from=1] [threads=4] [places] [rich] [powers] [giants] [trace] [table=FILE] [course=FILE] [half=mines|walls|houses|spies] [nospies] [units=FILE] [guns=FILE] [bonuses=FILE] map="Storm Coast"     countries against each other,
+//   dotnet run -c Release --project src/SpeedTest -- armies 2v2 [matches] [level] [minutes=60] [from=1] [threads=4] [rich] [noplaces] [nopowers] [nogiants] [nowild] [sea=Normal] [seafrom=0] [weather=None] [old] [trace] [table=FILE] [course=FILE] [vents=FILE] [half=mines|walls|houses|spies] [nospies] [units=FILE] [guns=FILE] [bonuses=FILE] map="Storm Coast"     countries against each other,
 //                       union against union: who wins, and of each type how often it is built and what it destroys for what is lost of it. table= writes a row for each player and type
 //   dotnet run -c Release --project src/SpeedTest -- gold [seeds=6] [story] [map="Salt Coast"]     where the gold lies, and whether it is fair
 //   dotnet run -c Release --project src/SpeedTest -- houses [matches] [level] [from=1] [teams=1v1] [minutes=40] [threads=3] [map="Great Delta"]     half of the computers use houses and the others do not: who wins, and what happens in the houses
@@ -86,6 +86,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- upgrades matches [count=20] [level=Medium] [only=usa,iran] [threads=3] [from=1]     whole matches of two equal computers, of which one buys upgrades: who wins, what is bought and when
 //   dotnet run -c Release --project src/SpeedTest -- story FOLDER     what the story says about each tape of a folder: when it turned, the fights, the attacks. For tools/story_sheet.py
 //   dotnet run -c Release --project src/SpeedTest -- music [1v1] [level] [minutes=45] [from=1] [bars] [vents|survival|harbour] [giants] [speed=1] [line=FILE] map="Storm Coast"     the line of the music over a match: what plays when, and why. See docs/battle-music.md
+// armies, countries and characters play the usual match of the game (slow sea, weather, powers, giants, places): only what is said differs. See Usual.cs.
 // Add map="White Sea" to play on another map than Wadden Sea, and sea=Slow, VerySlow, LowWater or HighWater for another tide (medals, talk, bots, bases, sides, scripts, countries, check, teams).
 // weather=Often or Sometimes brings fog, rain, snow and sand (teams, bases, countries, bots, ladder). skyless=half lets half of the computers not look at it, skyless=other the other half of
 // the same matches (teams, bases): always play both. threads=2 leaves the other processors alone.
@@ -126,7 +127,7 @@ if (mode == "shores") return LandingCheck.Shores();
 if (mode == "landings") return LandingCheck.Show(named ?? "Wadden Sea", Number(1, 6), Level(2), sea, args);
 if (mode == "room") { Room.Show(args.Skip(1).FirstOrDefault()); return 0; }
 if (mode == "economy") return Economy.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), args);
-if (mode == "armies") return Armies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 12), Level(3), args, sea);
+if (mode == "armies") return Armies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 12), Level(3), args);
 if (mode == "gold") return GoldCheck.Show(named, Number(1, 6), args.Contains("story"));
 if (mode == "walls") { WallCheck.Show(named); return 0; }
 if (mode == "circle") return Room.Circle(named);
@@ -533,6 +534,7 @@ int Countries(int count, BotLevel level)
     Catalogue? types = Option("units") == null && Option("guns") == null ? null
         : new Catalogue(Option("units") is { } units ? File.ReadAllText(units) : Catalogue.BuiltIn("units.csv"), Catalogue.BuiltIn("damage.csv"), Option("guns") is { } guns ? File.ReadAllText(guns) : null);
     MassWeapons weapons = Enum.Parse<MassWeapons>(Option("weapons") ?? "None", true);
+    Console.WriteLine(Usual.Say(Map.WaddenSea) + $"; mass weapons {weapons}");
     Country[] tested = [.. all.Where(c => only?.Contains(c.Id) != false)];
     var won = new double[tested.Length, count];
     var minutes = new double[tested.Length, count];
@@ -556,7 +558,7 @@ int Countries(int count, BotLevel level)
         Country? other = args.Contains("plain") ? null : others[m / 2 % others.Length];
         int side = m % 2;
         PlayerSetup mine = new(0, level, me.Bonus, me.Id), theirs = new(0, level, other?.Bonus, other?.Id, me.Union);
-        var match = new Match(MatchSetup.Bases((ulong)(m / 2) + 1) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons, Boons = args.Contains("powers"), Sea = sea, Weather = weather, Hour = day }, types: types);
+        var match = new Match(Usual.Of(MatchSetup.Bases((ulong)(m / 2) + 1)) with { Players = side == 0 ? [mine, theirs with { Side = 1 }] : [theirs, mine with { Side = 1 }], Weapons = weapons }, types: types);
         if (args.Any(a => a.StartsWith("wits=") || a.StartsWith("less="))) Array.Fill(match.World.Wits, WitsOf("wits", Wit.All) & ~WitsOf("less", Wit.None));
         while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond)
         {
