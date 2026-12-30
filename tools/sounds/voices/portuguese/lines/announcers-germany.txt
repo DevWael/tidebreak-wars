@@ -34,7 +34,7 @@ a_germany_captured0 | fechadura | [content, short and closed] Prédio tomado. [b
 a_germany_hacked0 | fiação | [hisses, jumps on fiação] Mexeram na minha fiação! [lower, stops at once] Um prédio parou! | -
 a_germany_ready0 | testado | [short, satisfied, level] Prédio pronto. [dry click, lower] E testado. | -
 a_germany_special_ready0 | arranhão | [pride leaks through, upright] Unidade especial pronta. [stern and slow, taps arranhão] Quero de volta sem arranhão. | -
-a_germany_no_money0 | pararam | [plain zero, dull tap] O dinheiro acabou. [slows down word by word, stops on pararam] As máquinas pararam. | -
+a_germany_no_money0 | pararam | [plain zero, dull tap] Não entra mais dinheiro. [slows down word by word, stops on pararam] As máquinas pararam. | -
 a_germany_low_power0 | usina | [hard and quick, then stops] Falta energia! [annoyed, stretches the end] Está tudo lento. [exact order, falling on usina] Construa uma usina. | -
 a_germany_bad_place0 | solo | [quick little brake] Aí não. [patient, light pressure on solo] O solo não segura. | -
 a_germany_job_cancelled0 | cancelado | [ruler stroke, clean end] Cancelado. [murmured to the paper, barely triumphant] Eu avisei. | -

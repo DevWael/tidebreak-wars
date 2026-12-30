@@ -43,10 +43,10 @@ a_pakistan_repair_start0 | preocupe | [smooth, a round arch] O conserto já come
 a_pakistan_enemy_power0 | assustadora | [chilled, sharp edge on assustadora] Eles têm uma arma assustadora! [urgent, lower, words hurried] Por favor, acabe com ela! | Eles têm uma coisa assustadora! Por favor, acabe com ela!
 a_pakistan_enemy_ready0 | pronta | [tense, high, hard on pronta] A arma deles está pronta! [lower, fast, very clear] Afastem-se uns dos outros! | A máquina deles está pronta! Afastem-se uns dos outros!
 a_pakistan_strike0 | vermelho | [thrown out, not yet full] Está caindo! [racing, peak on vermelho] Fora do círculo vermelho! [lower, short and raw] Corram! | -
-a_pakistan_strike_stopped0 | Respire | [disbelieving, long and soft] O ataque foi detido. [audible breath, then tiny on Respire] Respire. [light bow, almost a laugh] Por gentileza. | Já passou. Respire. Por gentileza.
+a_pakistan_strike_stopped0 | Respire | [disbelieving, long and soft] O ataque foi barrado. [audible breath, then tiny on Respire] Respire. [light bow, almost a laugh] Por gentileza. | Já passou. Respire. Por gentileza.
 a_pakistan_power_ready0 | lugar | [solemn, slow, straight and low] Nossa arma está pronta. [softer, honest, low bow on lugar] Eu não queria estar no seu lugar. | Nossa máquina está pronta. Eu não queria estar no seu lugar.
 a_pakistan_choose_target0 | alvo | [level, polite lift on alvo] Escolha o alvo. [looks away, soft fall] Por gentileza. | -
 a_pakistan_launched0 | ar | [very thin, rises on ar, held] Nossa arma está no ar. [doesn't blink, one tone] Estou acompanhando. | Já está no ar. Estou acompanhando.
-a_pakistan_our_strike_stopped0 | pouquinho | [arch cut in the middle] Detiveram nosso ataque. [aching, drags out pouquinho] Faltava só um pouquinho. | Detiveram o nosso. Faltava só um pouquinho.
+a_pakistan_our_strike_stopped0 | pouquinho | [arch cut in the middle] Nosso ataque não passou. [aching, drags out pouquinho] Faltava só um pouquinho. | O nosso não passou. Faltava só um pouquinho.
 a_pakistan_victory0 | vencemos | [flies up, fully in bloom] Vencemos! [higher still, second vencemos behind her hand] Ah, nós vencemos! [remembers herself, quieter, still bubbling high] Já podem comemorar... [laughs softly, bows down] Por gentileza. | -
 a_pakistan_defeat0 | voltar | [very small, no arch] Perdemos. [half a breath, closer] Eu sinto muito. [warm line, gently downward] Vou deixar o radar aceso [lifts softly, a light left on voltar] para você voltar amanhã. | -

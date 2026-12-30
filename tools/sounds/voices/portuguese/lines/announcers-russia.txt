@@ -18,7 +18,7 @@ a_russia_vent_taken1 | boa | [in passing, needles clicking, low] Esse gêiser j�
 a_russia_vent_lost0 | leve | [sour, dry, voice closes] Sumiu nosso gêiser. [dry, draws out leve] Que gente de mão leve. | -
 a_russia_vent_lost1 | chá | [plain as weather, sinks low] Tomaram um gêiser. [lazy, a promise underneath, rests on chá] A gente busca depois do chá. | -
 a_russia_vent_threat0 | gêiser | [low, suddenly sharp on gêiser] Tem estranho rondando o gêiser. [short shove of breath] Vai lá. [bites it, lower] Ligeiro. | -
-a_russia_attacked0 | nossos | [rough catch, leans hard on nossos] Tão machucando os nossos. [steady hand, falling] Vai ficar com eles. | -
+a_russia_attacked0 | nossos | [rough catch, leans hard on nossos] Tão machucando os nossos. [steady hand, falling] Vai pra junto deles. | -
 a_russia_base_attacked0 | base | [drops the voice, weight on base] Acertaram a base. [calls low, like at dusk] Vem pra casa, meu bem. [hard end, no breath] Corre. | -
 a_russia_hq_danger0 | QG | [strained, all weight on QG] O QG, meu bem. [squeezed under the weight] Tá caindo. [low, hard, no breath left] Vem. | -
 a_russia_building_lost0 | Caiu | [sighs through it, sinks on Caiu] Caiu um prédio. [worn smooth, flat and low] Já vi pior. | -

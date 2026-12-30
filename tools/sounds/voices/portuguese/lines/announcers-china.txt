@@ -3,7 +3,7 @@ a_china_winning0 | dez | [sly question, high] Quem está ganhando? [pride escape
 a_china_losing0 | Atenção | [hard, like a ruler] Eles estão quase ganhando! [same height, faster] Última questão! [the peak, close to him] Atenção! | -
 a_china_flood_soon0 | alto | [loud, very short] Água! [faster, a step up] Dez segundos! [the peak, struck on alto] Subam pro terreno alto! [drops, hard] Já! | -
 a_china_ebb_soon0 | profundas | [starts high, steps down evenly] O mar baixa em dez segundos! [lowest, hard on profundas] Navios, águas profundas! | -
-a_china_flood0 | ontem | [tidy, short, pleased] Maré alta. [mild and even, small fall on ontem] Está no quadro desde ontem. | -
+a_china_flood0 | quadro | [tidy, short, pleased] Maré alta. [mild and even, small lift on quadro] Já está no quadro. [murmured, half turned away] Isso cai na prova. | -
 a_china_ebb0 | estrada | [settles down, eyebrows up] Maré baixa. [inviting, tone climbs] O que apareceu ali? [gives it away, estrada a step up] Uma estrada. | -
 a_china_tide_risk0 | Subam | [loud, clipped] Veículos! [same note, faster] A água vem vindo! [the peak, thrown upward] Subam! | -
 a_china_ship_risk0 | profundas | [sharp, only the first step] Navios! [level, running on] Aí está raso demais! [the peak, pushed far out on profundas] Águas profundas! | -
@@ -22,7 +22,7 @@ a_china_attacked0 | vez | [clear, sharp, first step] Atacaram a unidade! [faster
 a_china_base_attacked0 | base | [wide, loudest on base] Atacaram a base! [level, for a full hall] Larguem o lápis! [lower, pushed away] Corram! | A base está em apuros! Larguem o lápis! Corram!
 a_china_hq_danger0 | Consertem | [all in one breath, climbing] O QG está tombando! [the peak, loud and clear] Consertem! [lower, very short] Rápido! | -
 a_china_building_lost0 | página | [calm, one beat of regret] Um prédio a menos. [stroke of the pen, then brighter on página] Risca e vira a página. | -
-a_china_command_lost0 | pé | [flat, straight through] O QG não existe mais. [quieter, asks it for him] Acabou? [one beat, then like a clap] Não. [same breath, warm on pé] De pé. | -
+a_china_command_lost0 | pé | [flat, straight through] O QG acabou. [quieter, asks it for him] E a aula? [one beat, then dry and certain] Continua. [same breath, warm on pé] De pé. | -
 a_china_unit_lost0 | pena | [small full stop] Uma unidade não voltou. [breath through it, sinks on pena] Que pena. [nods, evenly on] Continue. | -
 a_china_ship_lost0 | melhores | [low, stops early] Perdemos um navio. [warm and long on melhores, fades] Era dos melhores alunos. | -
 a_china_air_lost0 | falta | [calls the roll, waits] Caiu um avião. [writes while speaking, quieter on falta] Pode marcar falta. | -
@@ -37,7 +37,7 @@ a_china_special_ready0 | nenhum | [quick and bright, like a boy] Unidade especia
 a_china_no_money0 | dinheiro | [draws the zero, slow] Saldo: zero. [deadpan, faster, drops on dinheiro] Lição de casa: ganhar dinheiro. | -
 a_china_low_power0 | usina | [serious, low and even] Tem pouca energia. [short pause after, pressing] O que está faltando? [answers himself, lands short on usina] Uma usina. | -
 a_china_bad_place0 | quase | [follows his finger, up] Aqui? Não. [forgiving, warm lift on quase] Mas foi quase. | -
-a_china_job_cancelled0 | prova | [one smooth stroke] Cancelado. [lighter, twinkling, quick to prova] Esse não cai na prova. | -
+a_china_job_cancelled0 | prova | [one smooth stroke] Cancelado. [lighter, twinkling, quick to prova] Isso não cai na prova. | -
 a_china_sold0 | nove | [counts coins, even] Prédio vendido. [satisfied, a firm line under nove] Fiz a prova dos nove. | - | moment=You count the change against the figures on your cuff and check the sum the old way, although you were right the first time.
 a_china_repair_start0 | capricho | [low, settling in] Vamos consertar. [patient, evenly downhill to capricho] Do começo, e com capricho. | -
 a_china_enemy_power0 | Quebrar | [cold, hard clap] Eles fizeram uma arma! [short test, no smile] Primeira tarefa? [a step lower, clipped] Quebrar! | Eles fizeram uma máquina! Primeira tarefa? Quebrar!
