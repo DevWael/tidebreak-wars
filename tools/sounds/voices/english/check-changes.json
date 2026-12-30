@@ -1,0 +1,110 @@
+[
+ [
+  "It reads the lines from Tidebreak-Voices-Arabic.md beside it.\"\"\"",
+  "It reads the lines from Tidebreak-Voices-English.md beside it.\npython3 check.py heard FOLDER            compares FOLDER/heard.csv (file, text), what a speech recogniser has understood, with the words\"\"\""
+ ],
+ [
+  "TEXT = (HERE / \"Tidebreak-Voices-Arabic.md\")",
+  "TEXT = (HERE / \"Tidebreak-Voices-English.md\")"
+ ],
+ [
+  "\"hit\", \"breath\", \"longest\", \"play\", \"who\"]",
+  "\"hit\", \"spare\", \"longest\", \"play\", \"who\"]"
+ ],
+ [
+  "PERSON_PITCH, PERSON_ENERGY, ALL_PITCH, SPREAD = 9.0, 20.5, 10.5, 0.9",
+  "PERSON_PITCH, PERSON_ENERGY, ALL_PITCH, SPREAD = 9.0, 20.5, 10.5, 2.0"
+ ],
+ [
+  "\"machine-nine\", \"machine-eleven\", \"commander-north-korea\"}, 7.5",
+  "\"machine-nine\", \"machine-eleven\", \"commander-north-korea\"}, 7.5\nQUIET_SPREAD = 1.4  # dry and whispering people, and Station Nine"
+ ],
+ [
+  "        out.append(dict(zip(HEAD, [r[0] + \".ogg\", person, *r[1:], who])))",
+  "        if r[2] == \"=\": r[2] = r[1]\n        out.append(dict(zip(HEAD, [r[0] + \".ogg\", person, *r[1:], who])))"
+ ],
+ [
+  "        if s < SPREAD and len(loud) > 9: faults.append(f\"{person}: every line has the same height, {s:.1f} half tones, at least {SPREAD}: a calm line must lie lower than a warning\")",
+  "        far = QUIET_SPREAD if person in DRY else SPREAD\n        if s < far and len(loud) > 9: faults.append(f\"{person}: every line has the same height, {s:.1f} half tones, at least {far}. Nearest to the middle: \" + \", \".join(far_off(loud, own)[:8]) + \". Make some of them clearly lower and closer, others higher\")\n        if s > 6 and len(loud) > 9: faults.append(f\"{person}: the lines lie {s:.1f} half tones apart, that is more than one voice does. Farthest: \" + \", \".join(far_off(loud, own)[-5:]))"
+ ],
+ [
+  "    dead = test_alive(top, wanted, False)",
+  "    for p in dict.fromkeys(r[\"person\"] for r in wanted.values()):\n        own = [n for n, r in wanted.items() if r[\"person\"] == p]; gone = [n for n in own if n not in there]\n        if len(gone) == len(own) or len(gone) > 3 and len(gone) > len(own) * .15: faults.append(f\"{p}: {len(gone)} of {len(own)} lines are missing. A whole person must not fall: part 5, When the tool refuses\")\n    if (top / \"missing.csv\").is_file():\n        for r in csv.reader(open(top / \"missing.csv\", encoding=\"utf-8-sig\")):\n            if r and r[0].strip() not in (\"\", \"file\") and (r[0].strip().removesuffix(\".ogg\") + \".ogg\" not in every or len(r) < 2 or not r[1].strip()): faults.append(f\"{r[0]}: in missing.csv, but no such line or no reason\")\n    try:\n        cast = json.loads((top / \"cast.json\").read_text(encoding=\"utf-8\"))\n        if not isinstance(cast, dict) or not cast: raise ValueError\n    except (OSError, ValueError): cast = {}; faults.append(\"cast.json is missing or damaged\")\n    faults += [f\"cast.json: {p} is not in it\" for p in people if p not in cast] if (people := dict.fromkeys(r[\"person\"] for r in wanted.values())) and cast else []\n    for group in (\"announcer\", \"commander\"):\n        voices = {}\n        for p, v in cast.items():\n            if p.startswith(group) and isinstance(v, dict): voices.setdefault((v.get(\"tool\"), v.get(\"voice\")), []).append(p)\n        faults += [f\"cast.json: one voice for {' and '.join(v)}\" for v in voices.values() if len(v) > 1]\n    if (top / \"dialogue.csv\").is_file(): faults += [f\"{r['file']}: in dialogue.csv, but no such line\" for r in csv.DictReader(open(top / \"dialogue.csv\", encoding=\"utf-8-sig\")) if r[\"file\"].removesuffix(\".ogg\") + \".ogg\" not in every]\n    dead = test_alive(top, wanted, False)"
+ ],
+ [
+  "if order not in (\"list\", \"show\", \"todo\", \"alive\", \"takes\", \"check\", \"pack\")",
+  "if order not in (\"list\", \"show\", \"todo\", \"alive\", \"takes\", \"check\", \"pack\", \"heard\")"
+ ],
+ [
+  "        print(\"Born Egyptian, Cairo today. Nobody reads. Meaning before words. (Part 0 of the file, before every pack.)\")",
+  "        print(\"A real person who speaks English well. Nobody reads. Each line another melody than the last. (Part 0 of the file, before every pack.)\")"
+ ],
+ [
+  "[1].splitlines()[:2]) + \"\\n\")",
+  "[1].splitlines()[:3]) + \"\\n\")"
+ ],
+ [
+  "\\n  breath  {r['breath']}\\n  play    {r['play']}",
+  "\\n  play    {r['play']}\\n  spare   {r['spare']}"
+ ],
+ [
+  "    if order == \"todo\":\n",
+  "    if order == \"heard\":\n        plain = lambda t: re.sub(r\"[^a-z0-9]\", \"\", re.sub(r\"\\b10\\b\", \"ten\", t.lower())); no = 0; told = set(); extra = top / \"dialogue.csv\"\n        spared = {r[\"file\"].removesuffix(\".ogg\") + \".ogg\": r[\"dialogue\"] for r in csv.DictReader(open(extra, encoding=\"utf-8-sig\"))} if extra.is_file() else {}\n        if open(top / \"heard.csv\", encoding=\"utf-8-sig\").readline().strip().replace(\" \", \"\") != \"file,text\": sys.exit(\"The first row of heard.csv has to be: file,text\")\n        for r in csv.DictReader(open(top / \"heard.csv\", encoding=\"utf-8-sig\")):\n            n = r[\"file\"].removesuffix(\".ogg\") + \".ogg\"; told.add(n)\n            if n not in wanted: print(f\"{n}: no such line\"); continue\n            if n in wanted and plain(r[\"text\"]) not in (plain(wanted[n][\"words\"]), plain(wanted[n][\"say\"]), plain(spared.get(n, \"\")) or None): no += 1; print(f\"{n}\\n  words {wanted[n]['words']}\\n  heard {r['text']}\")\n        silent = [n for n in wanted if made(top, n) and n not in told]\n        if silent: print(f\"{len(silent)} files are not in heard.csv: \" + \", \".join(silent[:20]))\n        print(f\"{no} lines were understood in another way (spare words count only when they stand in dialogue.csv): listen again. Another spelling of the same sound is right\")\n    if order == \"todo\":\n"
+ ],
+ [
+  "target = Path(\"tidebreak-voices-arabic.zip\")",
+  "target = Path(\"tidebreak-voices-english.zip\")"
+ ],
+ [
+  "*([\"missing.csv\"] if given_up else []),",
+  "*(n for n in (\"missing.csv\", \"dialogue.csv\", \"cast.json\") if (top / n).is_file()),"
+ ],
+ [
+  "def test_alive(top, wanted, show=True):",
+  "def far_off(loud, own):\n    \"\"\"The files of a person, those first that lie nearest to his middle pitch.\"\"\"\n    height = lambda m: 12 * np.log2(max(m[\"pitch\"], 1) / 100); middle = statistics.mean(height(m) for m in loud)\n    return [n for n, m in sorted((x for x in own if x[1][\"pitch\"]), key=lambda x: abs(height(x[1]) - middle))]\n\ndef test_alive(top, wanted, show=True):"
+ ],
+ [
+  "        if e < PERSON_ENERGY: faults.append(f\"{person}: the energy hardly moves, {e:.1f} dB, at least {PERSON_ENERGY}\")",
+  "        least = PERSON_ENERGY - (2 if person in DRY else 0)\n        if e < least: faults.append(f\"{person}: the energy hardly moves, {e:.1f} dB, at least {least}: small words lighter, the hit word stronger, no compressor\")"
+ ],
+ [
+  "This is the old complaint. Make their flattest lines again (part 6).",
+  "This is the old complaint. Make their flattest lines again (part 4)."
+ ],
+ [
+  "flat readings. Make them again (part 6), at most",
+  "flat readings. Make them again (part 4), at most"
+ ],
+ [
+  "            stem, number = re.fullmatch(r\"(.*?)(\\d+)\", name).groups()\n            last = next((every[f\"{stem}{n}\"] for n in range(int(number) - 1, -1, -1) if f\"{stem}{n}\" in every), None) if name.startswith(\"m_\") else None\n            return f\"  answers {last['person']}: {last['words']}\\n\" if last else \"\"",
+  "            scene = next((s.split()[1:] for s in ORDER if name in s.split()), []); at = scene.index(name) if name in scene else 0; at -= name in OTHER\n            last = every[scene[at - 1]] if at else None\n            return f\"  before  {last['person']}: {last['words']}\\n\" if last else \"\""
+ ],
+ [
+  "def run(*command)",
+  "OTHER = {\"m_ten1_truck-wet1\", \"m_xii5_some0\"}  # another outcome of the line before, never an answer to it\nORDER = [r[0] for r in block(\"story\")]  # the lines of each mission in the order of the story\n\ndef run(*command)"
+ ],
+ [
+  "\" WILD, listen for breaks\" if m[\"pitch_range\"] > 18 else \"\") for n, m in got))",
+  "\" WILD, listen for breaks\" if m[\"pitch_range\"] > 16 else \"\") + (\" TOO LONG\" if m[\"seconds\"] + .13 > float(wanted[name + \".ogg\"][\"longest\"]) else \"\") for n, m in got))"
+ ],
+ [
+  "    if order == \"alive\": print",
+  "        if gone & set(wanted): print(f\"Given up in missing.csv, {len(gone & set(wanted))}: \" + \", \".join(f\"{p} {n}\" for p in dict.fromkeys(r[\"person\"] for r in found) if (n := sum(r[\"person\"] == p and r[\"file\"] in gone for r in found))))\n    if order == \"alive\": print"
+ ],
+ [
+  "    if len(spoken) > 50:",
+  "    if len(spoken) > 50 and len(people) > 5:"
+ ],
+ [
+  "    part = r[:, 32:266] - 0.02 * np.log2(np.arange(32, 266) / 32)",
+  "    part = r[:, 32:372] - 0.02 * np.log2(np.arange(32, 372) / 32)"
+ ],
+ [
+  "    if order == \"check\": good",
+  "    if order in (\"check\", \"pack\") and not person: print(\"This takes a minute or two\", flush=True)\n    if order == \"check\": good"
+ ],
+ [
+  "    for person, own in people.items():",
+  "    high = {r[0]: int(m[1]) for r in block(\"people\") if (m := re.search(r\"about (\\d+) Hz\", r[1]))}\n    for person, own in people.items():\n        middle = [m[\"pitch\"] for n, m in own if m[\"pitch\"] and wanted[n][\"loud\"] not in (\"whisper\", \"shout\")]\n        if len(middle) > 2 and not .7 < (is_ := statistics.median(middle)) / high[person] < 1.35: faults.append(f\"{person}: the voice lies at {is_:.0f} Hz, about {high[person]} is wanted: another voice, or the same one lower and closer. Lively is not higher\")"
+ ]
+]
