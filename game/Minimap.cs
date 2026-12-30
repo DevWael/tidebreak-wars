@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 /// <summary>The minimap: ground and water, vents, units and what the camera sees. Left-click looks there, right-click sends the selected units there.</summary>
 public sealed partial class Minimap(Hud hud) : HudPart(hud)
 {
-    private const double FallenFor = 3; // seconds
+    private const double FallenFor = 7; // seconds
     protected override double Rests => 0.05;
     private const float MapWidth = SteelConsole.Wide - 16;
     private float MapHeight => Battle.Base == null ? 292 : Math.Clamp(Size.Y * 0.245f, 232, 292); // with the largest text the build menu needs the room below
@@ -462,8 +462,15 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         foreach (Alert alert in Battle.Alerts.Newest)
         {
             if (alert.Kind is not (AlertKind.Lost or AlertKind.Drowned) || Battle.Alerts.Clock - alert.OwnAt >= FallenFor) continue;
-            float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 7);
-            DrawCircle(box.Position + new Vector2(alert.OwnPlace.X, alert.OwnPlace.Z) * scale, 5 + 5 * beat, new Color(alert.Colour, 0.8f - 0.4f * beat), true, -1, true);
+            // A cross, because a dot is a unit and a ring is news: a stranger saw the dot that beat here and could not say that he had lost anybody.
+            float since = (float)(Battle.Alerts.Clock - alert.OwnAt), beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 7), arm = 5.5f + 1.5f * beat;
+            Vector2 at = box.Position + new Vector2(alert.OwnPlace.X, alert.OwnPlace.Z) * scale;
+            float faint = Mathf.Clamp((float)FallenFor - since, 0, 1);
+            if (since < 0.6f) DrawArc(at, Mathf.Lerp(44, 13, since / 0.6f), 0, Mathf.Tau, 36, alert.Colour, 3, true);
+            DrawCircle(at, arm + 7, new Color(Dark, 0.85f * faint), true, -1, true);
+            DrawCircle(at, arm + 6, new Color(alert.Colour, faint), true, -1, true);
+            DrawCircle(at, arm + 3.5f, new Color(Sides.ColourOf(Battle.Player), faint), true, -1, true); // in the own colour: it was one of mine
+            foreach (Vector2 way in (Vector2[])[new(0.75f, 0.75f), new(0.75f, -0.75f)]) DrawLine(at - way * arm, at + way * arm, new Color(Colors.White, faint), 3.2f, true);
         }
         // The own base is hit: its place beats in red over all other marks, until nobody shoots any more.
         if (Battle.Alerts.BaseHit is { } hit)
