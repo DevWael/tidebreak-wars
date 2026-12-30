@@ -29,6 +29,7 @@ internal static class Clever
             var tells = new System.Text.StringBuilder[matches];
             Parallel.For(0, matches, parallel, n =>
             {
+                if (Said("with") is { } has) Builder.ThinksOf = (_, _) => (Thought)int.Parse(has, CultureInfo.InvariantCulture);
                 var match = new Match(MatchSetup.Teams((ulong)(from + n), map, teams, level) with { Sea = sea, UnlimitedMoney = args.Contains("rich"), Boons = true, Giants = true });
                 World world = match.World;
                 var tell = tells[n] = new System.Text.StringBuilder($"{map} {from + n}\n");
@@ -72,7 +73,7 @@ internal static class Clever
         MatchSetup Setup(int n, bool swapped)
         {
             Country[] nato = [.. Country.All.Where(c => c.Union == Country.All[0].Union)], soviet = [.. Country.All.Where(c => c.Union != Country.All[0].Union)];
-            MatchSetup setup = MatchSetup.Teams((ulong)n, map, teams, level) with { Sea = sea, UnlimitedMoney = args.Contains("rich") };
+            MatchSetup setup = MatchSetup.Teams((ulong)n, map, teams, level) with { Sea = sea, UnlimitedMoney = args.Contains("rich"), Boons = args.Contains("powers"), Giants = args.Contains("giants") };
             if (Said("countries") is { } two) return setup.With(two.Split(',')); // the same match as in tools/look.sh with --teams and --countries, which has the seed 3
             // Each seed is another pair of countries, and both of them get every seat.
             return setup with { Players = [.. setup.Players.Select((p, i) => p with { Computer = p.Side == (swapped ? 1 : 0) ? level : other, Country = ((i + n) % 2 == 0 ? nato[(n / 2 + i) % nato.Length] : soviet[(n / 2 + n / 10 + i) % soviet.Length]).Id })] };
