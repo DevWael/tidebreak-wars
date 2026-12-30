@@ -15,7 +15,7 @@ public static partial class MatchChoice
     public static string Country { get; private set; } = "egypt";
     /// <summary>Whose announcer speaks where nobody has a country: that of the country that the player had last.</summary>
     public static string Announcer => Nation.Find(Country) != null ? Country : "usa";
-    public static string Enemy => Lone?.Country ?? _enemy;
+    public static string Enemy => Lone?.Country ?? Other(_enemy);
     private static string _enemy = Any;
     /// <summary>With a base for each side, or for the vents with free units.</summary>
     public static bool Bases => _bases || Survival || Isle;
@@ -73,7 +73,7 @@ public static partial class MatchChoice
     public static SeaSpeed? SeaOption => Enum.TryParse(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--sea="))?[6..], out SeaSpeed speed) ? speed : null;
 
     public static void SetSea(SeaSpeed speed) { Sea = speed; Save(); }
-    public static void SetCountry(string id) { Country = id; Save(); }
+    public static void SetCountry(string id) { MakeRoom(id); Country = id; Save(); }
     /// <summary>Of the computer in a match of two.</summary>
     public static void SetEnemy(string id)
     {

@@ -19,8 +19,8 @@ public sealed partial class RivalsScreen : Control
     /// <summary>For the self-test.</summary>
     internal IReadOnlyList<RivalCard> Cards => _cards;
 
-    /// <summary>Of all who want a revenge the one who lost last. Only this one shows it: ten people cannot all shout.</summary>
-    internal static Rivalry? MostAngry(IEnumerable<Rivalry> all) => all.Where(r => r.WantsRevenge).MaxBy(r => r.Last!.Match.Ended);
+    /// <summary>Of all who want a revenge the one who lost last. Only this one shows it: ten people cannot all shout. The own commander wants nothing from himself.</summary>
+    internal static Rivalry? MostAngry(IEnumerable<Rivalry> all) => all.Where(r => r.WantsRevenge && r.Country != MatchChoice.Country).MaxBy(r => r.Last!.Match.Ended);
 
     /// <summary>In words, for the first screen.</summary>
     internal static string RevengeOf(Rivalry rivalry) => Commanders.Commander.Of(rivalry.Country) is not { } who ? "" : who.Woman ? T($"Revenge: {who.Name}", "woman") : T($"Revenge: {who.Name}");
@@ -44,7 +44,7 @@ public sealed partial class RivalsScreen : Control
 
         // The small choices stand at the edge: how good they are, and who the player is.
         // Beside them what it is about: the cup of this level.
-        var cup = new RivalCup(MatchChoice.RivalLevel) { Name = "Cup", SizeFlagsVertical = SizeFlags.ShrinkCenter }; // no text
+        var cup = new RivalCup(MatchChoice.RivalLevel, MatchChoice.Country) { Name = "Cup", SizeFlagsVertical = SizeFlags.ShrinkCenter }; // no text
         Menu.Head(body).AddChild(cup);
         Menu.Tabs(body, MatchChoice.LevelNames, (int)MatchChoice.RivalLevel, n => { MatchChoice.SetRivalLevel((BotLevel)n); Callable.From(Build).CallDeferred(); }, 132);
 
@@ -59,9 +59,9 @@ public sealed partial class RivalsScreen : Control
             foreach (Rivalry rivalry in all.Skip(row * 5).Take(5))
             {
                 if (Nation.Find(rivalry.Country) is not { } nation || RivalMatch.Of(rivalry.Country) is not { } match || Commanders.Commander.Of(rivalry.Country) is not { } who) continue;
-                var card = new RivalCard(rivalry, nation, who, match, rivalry == angry) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill, Name = nation.Id };
+                var card = new RivalCard(rivalry, nation, who, match, rivalry == angry, rivalry.Country == MatchChoice.Country) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill, Name = nation.Id };
                 card.Pressed += () => Start?.Invoke(match);
-                card.MouseEntered += () => { Speak(card); Ahead.Want(match.Map, match.Sea); };
+                if (!card.Mine) card.MouseEntered += () => { Speak(card); Ahead.Want(match.Map, match.Sea); };
                 card.MouseExited += () => { if (_speaks == card) Speak(_first); };
                 line.AddChild(card);
                 _cards.Add(card);
@@ -79,7 +79,7 @@ public sealed partial class RivalsScreen : Control
         var group = new ButtonGroup();
         foreach (Nation nation in Nation.All)
         {
-            Button key = Menu.Key(flags, "", () => MatchChoice.SetCountry(nation.Id), 66, Kit.Low, option: true);
+            Button key = Menu.Key(flags, "", () => { if (nation.Id == MatchChoice.Country) return; MatchChoice.SetCountry(nation.Id); Callable.From(Build).CallDeferred(); }, 66, Kit.Low, option: true);
             (key.ButtonGroup, key.TooltipText, key.Name) = (group, Shown(nation.Name), "Own-" + nation.Id); // no text
             key.SetPressedNoSignal(nation.Id == MatchChoice.Country);
             key.AddChild(new Flag(key, nation));
