@@ -3,14 +3,16 @@ namespace TidebreakWars.Rules;
 /// <summary>Who gets the money when it does not reach for all that is ordered.</summary>
 internal enum Purse : byte
 {
-    /// <summary>One thing after the other: what is nearest to ready is finished first, then another building has its turn.</summary>
+    /// <summary>One thing after the other, and over time every building gets the same money.</summary>
     Turns,
     /// <summary>As it was before 0.26: everybody takes what is there, so all of it crawls.</summary>
     Everybody,
 }
 
-// When money is short, ten things that share it all crawl and nothing comes for minutes. So one of them gets it, the one that has the
-// least left to pay, and is ready soon; then it is the turn of the other buildings, so that many cheap squads never keep a tank waiting for ever.
+// When money is short, ten things that share it all crawl and nothing comes for minutes. So one of them gets it until it is ready. Whose turn
+// it is follows from what each building has had since money got short, and what its thing still costs: the least of both together is next.
+// So cheap things come first, many cheap squads never keep a tank waiting for ever, and a page with dear things does not eat the money for the army.
+// (At first the turns went by things and not by money. Then whoever saved for an army of 40 had it minutes later: docs/arrive-together.md.)
 public sealed partial class Match
 {
     private const int Short = 60;               // money below which only one goes on: about what a base with work everywhere spends in a second
@@ -20,23 +22,39 @@ public sealed partial class Match
     {
         PlayerState player = Players[p];
         if (player.Purse == Purse.Everybody || player.Money >= Short || UnlimitedMoney) return -1;
-        for (int round = 0; round < 2; round++)
+        _lines.Clear();
+        _busy.Clear();
+        int best = -1, least = int.MaxValue, start = int.MaxValue;
+        for (int n = 0; n < player.Queue.Count; n++)
         {
-            int best = -1, least = int.MaxValue;
-            _busy.Clear();
-            for (int n = 0; n < player.Queue.Count; n++)
-            {
-                Job job = player.Queue[n];
-                if (!TakesItsTurn(p, job) || job.Ready || job.Work >= WorkIn(job.Type) || StopOf(p, job) != JobState.Working) continue;
-                int left = IsRebuilt(p, job.Type) ? -1 : PriceOf(p, job.Type) - job.Paid; // nothing goes before a new main building
-                if (left >= least || left >= 0 && player.Served.Contains(LineOf(job))) continue;
-                (best, least) = (n, left);
-            }
-            if (best >= 0) return best;
-            player.Served.Clear(); // everybody has had something
+            Job job = player.Queue[n];
+            if (!TakesItsTurn(p, job) || job.Ready || job.Work >= WorkIn(job.Type) || StopOf(p, job) != JobState.Working) continue;
+            _lines.Add((n, LineOf(job)));
         }
-        return -1;
+        // Who has just begun to ask starts with as much as the one who has had the least, not with a claim to all that the others got before.
+        player.Had.RemoveAll(h => !_lines.Exists(l => l.Line == h.Line));
+        foreach ((int line, int money) in player.Had) start = Math.Min(start, money);
+        if (start == int.MaxValue) start = 0;
+        foreach ((int n, int line) in _lines)
+        {
+            Job job = player.Queue[n];
+            int at = player.Had.FindIndex(h => h.Line == line);
+            if (at < 0) { at = player.Had.Count; player.Had.Add((line, start)); }
+            int turn = IsRebuilt(p, job.Type) ? -2_000_000 : Earns(job.Type) ? PriceOf(p, job.Type) - job.Paid - 1_000_000 : player.Had[at].Money + PriceOf(p, job.Type) - job.Paid; // nothing goes before a new main building, and then what brings money
+            if (turn < least) (best, least) = (n, turn);
+        }
+        return best;
     }
+
+    private readonly List<(int Job, int Line)> _lines = [];
+
+    private void NoteTurn(PlayerState player, Job job, int paid)
+    {
+        int line = LineOf(job), at = player.Had.FindIndex(h => h.Line == line);
+        if (at >= 0) player.Had[at] = (line, player.Had[at].Money + paid);
+    }
+
+    private bool Earns(int type) => World.Types[type] is var made && (made.Income > 0 || made.Role is Role.GoldRefinery or Role.GoldTruck or Role.OilRefinery);
 
     /// <summary>The line of a building in which a job stands: its main one, or the one beside it.</summary>
     private int LineOf(Job job) => job.Maker * 2 + (IsBeside(job.Type, job.Maker) ? 1 : 0);
