@@ -1,0 +1,52 @@
+a_france_welcome0 | geldiniz | [lifts high, opens slowly on geldiniz] Hoş geldiniz! [glides down, curls the last word] Denize nazır masanız hazır, efendim. | -
+a_france_winning0 | Tatlı | [bright, runs straight on] Kazanmak üzereyiz! [playful, louder, up on Tatlı] Tatlı yemeden kimse kalkmaz! | -
+a_france_losing0 | Davranın | [hard, one height, no charm] Kazanmak üzereler! [outraged, faster, running up] Hesap da bize kalacak! [the peak, one sharp beat] Davranın! | -
+a_france_flood_soon0 | Yükseğe | [loud, already climbing] Su kapıya dayandı! [jumps to the top on Yükseğe] Yükseğe! [same height, chopped] On saniye! | -
+a_france_ebb_soon0 | Derin | [high start, sliding down fast] Deniz bizi terk ediyor! [two dry beats, lower] On saniye! [lowest, weight on Derin] Derin suya! | -
+a_france_flood0 | buyurun | [smooth, lifted like silver] Sular yükseldi. [ushers them past, light curl on buyurun] Gemiler, şöyle buyurun. | -
+a_france_ebb0 | hizmetinizde | [velvet, down one stair] Sular çekildi. [presents it, small lift on hizmetinizde] Deniz dibi hizmetinizde. | -
+a_france_tide_risk0 | yüksek | [no smile, straight and fast] Araçlar batıyor! [snaps, then thrown upward on yüksek] Çabuk, yüksek yere! | -
+a_france_ship_risk0 | Derine | [tight and level, running on] Gemiler kuma oturacak! [hard on Derine, then drops] Derine, hemen! | -
+a_france_ship_aground0 | niyeti | [starts grand, stops short] Bir gemi karaya oturdu. [helpless sigh, leans on niyeti] Kalkmaya niyeti yok. | -
+a_france_tank_drowned0 | İzin | [soft, almost tender] Deniz bir aracı aldı... [cool, clipped, bites İzin] İzin bile istemeden. | -
+a_france_sea_stopped0 | deniz | [discreet, regrets it lightly] Binayı su bastı. [drawls, leans on deniz] En iyi masaya deniz oturdu. | -
+a_france_ice_risk0 | Buz | [thin and high, sharp on Buz] Buz kırılıyor! [broader, a step lower] Bütün araçlar karaya! | -
+a_france_ice_ship_risk0 | Buz | [stabs Buz, very high] Buz gemileri sarıyor! [wide, a tone lower] Çıkarın hepsini! | -
+a_france_ice_broken0 | sağlam | [sinks, hardly any sound] Buz kırıldı, araç gitti. [wondering, thins out after sağlam] Oysa ne sağlam duruyordu. | -
+a_france_vent_taken0 | Kasa | [purrs, full and round] Kaynak bizim. [mock formal, dancing down from Kasa] Kasa teşekkür eder. | -
+a_france_vent_taken1 | kaynak | [feather light, kaynak a touch lower] Size bir kaynak. [tossed back lightly while walking off] Müesseseden. | -
+a_france_vent_lost0 | Bahşiş | [flat, no curl] Kaynağı aldılar. [offended, curls up on Bahşiş] Bahşiş de yok. | -
+a_france_vent_lost1 | hoşça kal | [scandalised, quick run upwards] Kaynağı alıp gittiler! [calls after them, falls from hoşça kal] Bir hoşça kal bile yok! | -
+a_france_vent_threat0 | Kaynağın | [hard and dry, up on Kaynağın] Kaynağın başındalar! [pushes, one breath, level] Kapıyı kapatın! | -
+a_france_attacked0 | Birliğe | [cuts in, sharp on Birliğe] Birliğe saldırıyorlar! [indignant, tumbling after] Rezervasyonları bile yok! | Birliğin başı dertte! Davetsiz misafirler!
+a_france_base_attacked0 | Üsse | [thrown out, highest on Üsse] Üsse saldırı! [quick, running on below it] Camlar indi aşağı! | Üste olay var! Camlar indi aşağı!
+a_france_hq_danger0 | Kurtarın | [tight and low, all charm gone] Karargâh! [faster, a step up] Yıkılıyor! [the peak, weight on Kurtarın, an order] Kurtarın onu! | -
+a_france_building_lost0 | yazmıyorum | [lowers it gently, half voice] Bir bina gitti. [consoling, smooth, small lift on yazmıyorum] Hesaba yazmıyorum. | -
+a_france_command_lost0 | dışarıda | [no colour, stops on it] Karargâh yok artık. [one breath, upright, lifts on dışarıda] Servisimiz dışarıda. | -
+a_france_unit_lost0 | kimse | [short, voice down] Bir kaybımız var. [tender, hardly any melody, light on kimse] Yerine kimse oturmaz. | -
+a_france_ship_lost0 | Işıkları | [long vowel, sinking] Bir gemimiz battı. [softer still, hardly there on Işıkları] Işıkları kısın. | -
+a_france_air_lost0 | zarifti | [half lift, then lets go] Bir uçak düştü. [admiring, slow, soft end on zarifti] Son ana kadar zarifti. | -
+a_france_air_raid0 | uçakları | [spits it out, high on uçakları] Düşman uçakları! [lower, sweeping, one line] Camlardan uzaklaşın! | Gökyüzüne bakın! Camlardan uzaklaşın!
+a_france_submarine0 | denizaltı | [low, very even, leans on denizaltı] Altımızda denizaltı var. [quieter, each word placed] Tabaklara dokunmayın. | Altımızda biri var. Tabaklara dokunmayın.
+a_france_bridge_down0 | Arka | [unruffled, level, a step deeper] Köprü yıkıldı. [charming again, light, curls up on Arka] Arka kapıdan alalım sizi. | -
+a_france_capturing0 | Mutfağıma | [furious, running, one height] Binamızı alıyorlar! [higher, slips on Mutfağıma] Mutfağıma girdiler! | -
+a_france_captured0 | Müdüriyet | [grand, opens wide] Bina bizim. [aside, dry, one tap on Müdüriyet] Müdüriyet değişti. | -
+a_france_hacked0 | Mumları | [hisses it, smile held on] Bir binayı kapattılar! [light and quick, flicks up on Mumları] Mumları yakın, lütfen! | -
+a_france_ready0 | Hangi | [crisp, a plate set down] Bina hazır. [leans in, rising on Hangi] Hangi masaya? | -
+a_france_special_ready0 | spesiyali | [holds back, unveils it slowly] Özel birlik hazır. [confides it, warm curl on spesiyali] Şefin spesiyali. | -
+a_france_no_money0 | müessesedenmiş | [blank, a small stop] Para kalmadı. [it dawns on him, sinks through müessesedenmiş] Her şey müessesedenmiş. | -
+a_france_low_power0 | Santral | [urgent undertone, firm] Elektrik yetmiyor! [clear, quicker, a step higher on Santral] Santral lazım, misafir görmeden! | -
+a_france_bad_place0 | dolu | [kind no, goes up] Burası olmaz. [apologises with a little slide to dolu] O masa dolu. | -
+a_france_job_cancelled0 | İptal | [tears it off, brisk on İptal] İptal ettik. [hums it away, no weight] İçecekler müesseseden. | -
+a_france_sold0 | Zevk | [satisfied, closes low] Bina satıldı. [lingers, tastes Zevk, then glides] Zevk sahibi bir beye. | -
+a_france_repair_start0 | Pırıl pırıl | [busy, rolling along] Tamire başladık. [polishes Pırıl pırıl, lifts it] Pırıl pırıl olacak. | -
+a_france_enemy_power0 | Korkunç | [cold metal, hard on Korkunç] Korkunç bir silah kurdular! [lower, a flat order] Kırın onu! [pushes from behind, shorter] Çabuk! | Korkunç bir makine kurdular! Kırın onu! Çabuk!
+a_france_enemy_ready0 | hazır | [icy, one height, hazır cut sharp] Silahları hazır! [hard, a step down] Dağılın! [wider, for the whole room] Herkes! | Makineleri hazır! Dağılın! Herkes!
+a_france_strike0 | Kırmızı | [sharp, not yet full] Vuruş yolda! [racing, peak on Kırmızı] Kırmızı daireden çıkın! [lower, hard] Çıkın! | Dışarı! Kırmızı daireden çıkın! Çıkın!
+a_france_strike_stopped0 | durdurduk | [too calm, trembles on durdurduk] Vuruşlarını durdurduk. [breath returns, charm with it] Yemek müesseseden. | Onlarınkini durdurduk. Yemek müesseseden.
+a_france_power_ready0 | Şaka | [sober, every word laid down] Silahımız hazır. [closer, lower, weight on Şaka] Şaka bitti. | Makinemiz hazır. Şaka bitti.
+a_france_choose_target0 | Nereye | [asks quietly, Nereye stays up] Nereye arzu edersiniz? [neutral, level, voice stays open] Haritada gösterin. | -
+a_france_launched0 | İadesi | [follows it up, stretched] Silah gönderildi. [turns away, shuts low after İadesi] İadesi yoktur. | Gönderildi. İadesi yoktur.
+a_france_our_strike_stopped0 | Tepsiden | [disbelief, weight in the middle] Vuruşumuz yerine varamadı. [small sad slide from Tepsiden to the floor] Tepsiden düştü. | Bizimki yerine varamadı. Tepsiden düştü.
+a_france_victory0 | Kazandık | [bursts, higher than ever] Kazandık! [throws them open, laughing] Açın bütün kapıları! [one long swinging climb] Bu akşam bütün liman yiyor, [flung over the crowd, loud and long] hem de müesseseden! | -
+a_france_defeat0 | saatte | [simple, puts it down] Kaybettik. [warms from word to word] Ama masanız hâlâ sizin. [quiet stop, hopeful curl on saatte] Yarın aynı saatte mi? | -
