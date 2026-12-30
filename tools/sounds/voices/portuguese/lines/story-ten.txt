@@ -130,7 +130,7 @@ m_ten4_slowly20 | DEVAGAR | [yells it, flying past at full speed] {DEVAGAR|Devag
 m_ten4two_briefing2 | barulho | [soft, every word on tiptoe] Então o Gleb procura, em silêncio. [swells, lets barulho ring] Você segura os guardas, com barulho. | -
 m_ten4two_shy10 | não saio | [from the leaves, muffled, não saio stubborn, short] Daqui eu não saio! [higher, smaller, little air] Os guardas vão me ver! | -
 m_ten4two_shy20 | primeiro | [one sharp hiss] Psiu! Os guardas! [squeezed whisper, tumbling on to primeiro] Eles têm que ir pra casa primeiro! | -
-m_ten5_briefing0 | duas alianças | [deep contented breath] Primavera no Monte. [pouring, in no hurry, duas alianças warm and wide] Vieram os dois lados, e o chá está quase pronto. | -
+m_ten5_briefing0 | dois lados | [deep contented breath] Primavera no Monte. [pouring, in no hurry, dois lados warm and wide] Vieram os dois lados, e o chá está quase pronto. | -
 m_ten5_briefing1 | sozinha | [gruff as weather, sozinha sinks slowly] Hoje a Estação Dez cuida do mar sozinha. [warmth leaks out, voice pulled back] É o primeiro turno dela. | -
 m_ten5_briefing2 | nervosa | [too fast, voice shaking, nervosa far too firm] Eu não tô nervosa! [stops short, wants to know] O que é nervosa? | -
 m_ten5_sandwiches0 | dois tanques | [calls it downhill, light and open] Bom dia, Comandante! Trouxe sanduíches. [remembers them, proud, booming on dois tanques] E dois tanques! | Bom dia, Comandante! Trouxe sanduíches. E duas máquinas!
