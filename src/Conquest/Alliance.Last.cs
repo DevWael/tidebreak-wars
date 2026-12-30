@@ -8,8 +8,8 @@ public sealed partial class Alliance
     /// <summary>So many bases stand against so many friends: one for each commander who is left, and never fewer than friends.</summary>
     public int BasesAgainst(int friends) => War.IsLast ? Math.Max(War.Bases.Length, friends) : ArmiesAgainst(friends);
 
-    /// <summary>Who plays each of these bases, as in <see cref="War.LevelOfBase"/>. Friends who are as many as they are meet all of them at their best.</summary>
-    public BotLevel LevelOfBase(int nth, int friends) => War.LevelOfBase(friends > 1 && BasesAgainst(friends) <= friends ? 0 : nth);
+    /// <summary>Who plays each of these bases, as in <see cref="War.LevelOfBase"/>. Friends who are as many as they are meet none who is weaker than the war.</summary>
+    public BotLevel LevelOfBase(int nth, int friends) => nth > 0 && friends > 1 && BasesAgainst(friends) <= friends ? War.LevelNow : War.LevelOfBase(nth);
 
     private MatchSetup LastSetup(MatchSetup alone, PlayerSetup[] friends)
     {
