@@ -10,6 +10,8 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- minds [units=50] [places=30] [kind=meet,hold,attack,fort] [without=Wit,Wit] [old=Wit] [new=Wit] [tanks] map="Wadden Sea,Salt Coast"     the same army on both sides, crews with
 //                       all wits of World.Wits.cs against crews without them, each place both ways round. hold: the new ones stand and are attacked. attack: the other way round, fort: they attack turrets
 //   dotnet run -c Release --project src/SpeedTest -- march [units=50] [trips=12] [move] [new=Wit] map="Wadden Sea,Salt Coast"     how an army arrives after a long way: when, how far apart, who is in front, and who is stuck
+//   dotnet run -c Release --project src/SpeedTest -- arrive [units=25] [marches=120] [without=Wit] [old=Wit] [new=Wit] [foe=80] [apart=90] [far=600] [from=1] [threads=4] [sea=LowWater] map="Storm Coast,Great Delta"     an army that is sent far with one order against one that stands there: how far apart it arrives, and whether it wins
+//   dotnet run -c Release --project src/SpeedTest -- short     much is ordered and little money comes: when each thing is ready, by who gets the money first
 //   dotnet run -c Release --project src/SpeedTest -- home [matches=6] [level=Easy] [minutes=6] [new=Wit] [story]     what a computer does to a player who gives no orders at all
 //   dotnet run -c Release --project src/SpeedTest -- whole [matches=20] [level] [new=Wit] [old=Wit] [from=1000]     whole matches of two equal computers, the crews of one with all wits, the other's without
 //   dotnet run -c Release --project src/SpeedTest -- clever [watch|duel] [matches=10] [from=1] [level=Admiral] [against=Hard] [teams=1v1] [story] [rich] [with=-1] [without=0]     what a computer loses and why, or what its thoughts (Builder.Thoughts.cs) are worth
@@ -192,6 +194,8 @@ if (mode == "growth") return Growth.Show(map, Number(1, 40));
 if (mode == "duels") return Duels(Number(1, 4000), [.. args.Skip(2).Where(a => a != "eyes")], args.Contains("eyes"));
 if (mode == "minds") return Minds.Show(Number(1, 50), Number(2, 30), [.. map.Split(',')], args.FirstOrDefault(a => a.StartsWith("kind="))?[5..].Split(',') ?? Minds.Kinds,
     WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), WitsOf("old", Wit.None), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? "3"), args.Contains("tanks"));
+if (mode == "short") return Short.Show(args);
+if (mode == "arrive") return Arrive.Show(Number(1, 25), Number(2, 120), [.. map.Split(',')], sea, WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), WitsOf("old", Wit.All), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? "4"), args);
 if (mode == "home") return Minds.Home(map, Number(1, 6), args.Length > 2 ? Enum.Parse<BotLevel>(args[2], true) : BotLevel.Easy, WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), Number(3, 6), args.Contains("story"));
 if (mode == "beginner") return Beginner.Show(Number(1, 64), args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel against) ? against : BotLevel.Easy, named, sea, args);
 if (mode == "whole") return Minds.Whole(map, Number(1, 20), args.Length > 2 ? Enum.Parse<BotLevel>(args[2], true) : BotLevel.Medium, WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), WitsOf("old", Wit.None), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1000"));

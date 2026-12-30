@@ -164,17 +164,22 @@ internal static class Minds
     /// <summary>Whole matches with bases between two computers of one level: the units of one have all wits, those of the other have none.</summary>
     public static int Whole(string map, int matches, BotLevel level, Wit wits, Wit others, ulong from)
     {
+        // purse=Everybody: how the money of the new one is dealt out when it is short, against purse.old=Everybody; without it both have the way of the game.
+        Purse Of(string name, Purse normal) => Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith(name + "=")) is { } said ? Enum.Parse<Purse>(said[(name.Length + 1)..]) : normal;
+        Purse purse = Of("purse", default), before = Of("purse.old", default);
+        int threads = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("threads=")) is { } so ? int.Parse(so[8..]) : 3;
         int won = 0, lost = 0;
         long ticks = 0;
-        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = 3 }, n =>
+        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = threads }, n =>
         {
             var match = new Match(MatchSetup.Bases(from + (ulong)(n / 2), level, level) with { Map = map });
             match.World.Wits[n % 2] = wits;
             match.World.Wits[1 - n % 2] = others;
+            (match.Players[n % 2].Purse, match.Players[1 - n % 2].Purse) = (purse, before);
             while (match.Winner < 0 && match.World.Tick < 60 * 1200) match.Step();
             lock (Kinds) { ticks += match.World.Tick; if (match.Winner == n % 2) won++; else if (match.Winner >= 0) lost++; }
         });
-        Console.WriteLine($"{map}, {level} against {level}: with {wits} {won} won, with {others} {lost} won, {matches - won - lost} open after an hour; {ticks / matches / 1200.0:F0} min on average");
+        Console.WriteLine($"{map}, {level} against {level}: with {wits} {purse} {won} won, with {others} {before} {lost} won, {matches - won - lost} open after an hour; {ticks / matches / 1200.0:F0} min on average");
         return 0;
     }
 
@@ -194,7 +199,7 @@ internal static class Minds
     }
 
     /// <summary>What an army is made of: everything of one union that goes on land, more of what is common.</summary>
-    private static int[] Army(Catalogue types, string army, int units, Random64 dice, bool sameTanks)
+    internal static int[] Army(Catalogue types, string army, int units, Random64 dice, bool sameTanks)
     {
         (Role Role, int Share)[] mix = [(Role.Tank, 26), (Role.Rifles, 16), (Role.Rockets, 14), (Role.Raider, 12), (Role.Artillery, 9), (Role.Missile, 5), (Role.Flak, 5), (Role.Warrior, 9), (Role.Engineer, 2), (Role.Drone, 2)];
         string[] countries = army == "nato" ? ["nato", "usa", "france", "germany", "ukraine", "pakistan"] : ["soviet", "russia", "china", "egypt", "north-korea", "iran"];

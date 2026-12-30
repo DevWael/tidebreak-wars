@@ -1,12 +1,16 @@
 namespace TidebreakWars.Rules;
 
 // A group that is sent with an attack-move goes as one: who is ahead slows down until the others have come up, tanks go first,
-// and guns, engineers and helpers stay a little behind. A plain move stays what it was: everybody as quickly as he can.
+// and guns, engineers and helpers stay a little behind. On the last part of a long way the first ones slow down so much that the last ones
+// really come up, but nobody who is shot at does. A plain move stays what it was: everybody as quickly as he can.
 public sealed partial class World
 {
     private const int MarchEvery = 10;              // ticks between looks at a group
     private const int Company = 70;                 // stops of a way, some 170 m: who is further away than this is not waited for
     private const int Ease = 3;                     // stops ahead of his place in the group that nobody minds
+    private const int LastPart = 160;               // stops before the end, some 400 m: here the group closes up, so that it meets the enemy together
+    private const int LateOnes = 140;               // stops: so far behind him are those for whom the first ones slow down there
+    private const int Slowest = 60;                 // percent of the speed of the slowest one, for whoever is far ahead there. Nobody ever stands
     private const int AtTheGoal = 8;                // stops before the end nobody slows down any more
 
     private readonly int[] _host;                   // the group that got its attack-move together, or 0
@@ -78,14 +82,16 @@ public sealed partial class World
             for (int n = first; n < end; n++)
             {
                 (_, int left, int i) = _marching[n];
-                for (; to < end && _marching[to].Left <= left + Company; to++) sum += Place(_marching[to]);
-                for (; _marching[from].Left < left - Company; from++) sum -= Place(_marching[from]);
+                bool closes = left < LastPart && Has(i, Wit.Closes);
+                int company = closes ? LateOnes : Company;
+                for (; to < end && _marching[to].Left <= left + company; to++) sum += Place(_marching[to]);
+                for (; _marching[from].Left < left - company; from++) sum -= Place(_marching[from]);
                 int others = to - from - 1;
                 if (_calm[i] < 0 || others == 0 || left < AtTheGoal || Hurries(i)) continue;
                 long ahead = (sum - Place(_marching[n])) / others - Place(_marching[n]);
                 int ease = Ease + others / 10;               // a long column cannot be short
                 if (ahead <= ease) continue;
-                _calm[i] = Math.Max(40, slowest * (int)Math.Max(100, 140 - (ahead - ease) * 5) / 100);
+                _calm[i] = Math.Max(40, slowest * (int)Math.Max(closes && Tick - _lastHit[i] > 5 * Tide.TicksPerSecond ? Slowest : 100, 140 - (ahead - ease) * 5) / 100);
             }
         }
 
