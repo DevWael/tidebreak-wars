@@ -5,7 +5,7 @@ v_russia_select3 | 挺好 | [remembers, softer than usual] 刚才很安静。 [c
 v_russia_move0 | 快不了 | [one flat step] 在走。 [lower, final, closes on 快不了] 快不了。 | -
 v_russia_move1 | 别问 | [short, closed off on 别问] 别问。 | -
 v_russia_move2 | 好 | [surveys it, toneless and even] 路很远。 [好 one second warmer, higher] 好。 [flat again, lower] 不聊天。 | -
-v_russia_attack0 | 时候 | [dark pressure, rises slowly to 时候] 时候到了。 | 该走了。
+v_russia_attack0 | 时候 | [dark pressure, slow, heavy on 时候] 时候到了。 | 该走了。
 v_russia_attack1 | 两下 | [dry, unimpressed, small weight on 两下] 用不着两下。 | 一下，足够。
 v_russia_attack2 | 不吵 | [disapproves, forward and hard] 吵。 [settles 不吵 low in the cellar] 马上不吵。 | 闹。马上不闹。
 v_russia_retreat0 | 照旧 | [breath out, a step lower on 照旧] 回去。照旧。 | 回家。照旧。

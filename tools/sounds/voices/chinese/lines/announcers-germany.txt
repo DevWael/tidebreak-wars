@@ -1,17 +1,17 @@
 a_germany_welcome0 | 正常 | [ruler straight, brisk] 这里是控制室。 [small proud tap on 正常] 一切正常。 [slower, dry, warmer at the end] 请您，保持原样。 | -
-a_germany_winning0 | 别碰 | [tightening, not yet full] 马上就赢了！ [lower, consonants snap, knock on 别碰] 别的什么都别碰！ | -
-a_germany_losing0 | 改 | [cold reading, one knock] 他们快赢了！ [drops, exact, no comfort] 我算过了。 [hammers on 改] 您去把结果改了！ | -
+a_germany_winning0 | 别乱碰 | [tightening, not yet full] 马上就赢了！ [lower, consonants snap, knock on 别乱碰] 什么都别乱碰！ | -
+a_germany_losing0 | 改 | [cold reading, one knock] 他们快赢了！ [drops, exact, no comfort] 我算过了。 [hard and short, hammers 改] 您去把结果改了！ | -
 a_germany_flood_soon0 | 高处 | [alarm bell, rises in steps] 涨潮，还有十秒！ [peak on 高处, then stops] 车辆，上高处！ | -
 a_germany_ebb_soon0 | 深水区 | [starts high, falls like a weight] 退潮，还有十秒！ [low, heavy on 深水区] 船只，进深水区！ | -
 a_germany_flood0 | 分秒不差 | [reads the dial, level] 潮水涨满。 [tiny approving tap on 分秒不差, stop] 分秒不差。 | -
 a_germany_ebb0 | 撑得住 | [down one notch, plain] 潮水退了。 [quicker, by the way] 我下去踩过。 [heel down on 撑得住, full stop] 撑得住。 | -
-a_germany_tide_risk0 | 上去 | [bitten, ice in it] 车又不会游泳！ [single upward knock on 上去] 上去！ [straight after, lower] 去高处！ | -
+a_germany_tide_risk0 | 上去 | [bitten, ice in it] 车又不会游泳！ [single hard knock on 上去] 上去！ [straight after, lower] 去高处！ | -
 a_germany_ship_risk0 | 深水区 | [reads it off fast, tense and flat] 船底只剩半米水！ [pushes hard on 深水区] 进深水区，马上！ | -
 a_germany_ship_aground0 | 又 | [little sigh before it, flat] 船搁浅了。 [slow, each word set down separately] 没人看水深。 [lower, through closed teeth, on 又] 又没人看。 | -
 a_germany_tank_drowned0 | 上过油 | [matter of fact, too short] 一辆车沉了。 [quieter, softens on 上过油] 早上我刚给它上过油。 | -
 a_germany_sea_stopped0 | 泡在水里 | [as to a child, firm on 泡在水里] 楼泡在水里，开不了工。 [sideways, one tone lower] 我早说过。 | -
 a_germany_ice_risk0 | 撑不住 | [hits 撑不住, very hard] 冰撑不住了！ [straight line, loud, in one breath] 车辆立刻上岸！ | -
-a_germany_ice_ship_risk0 | 夹住 | [narrow, hard knock on 夹住] 冰要把船夹住了！ [releases it, sharp shove] 快开走！ | -
+a_germany_ice_ship_risk0 | 夹住 | [narrow, hard knock on 夹住] 冰要把船夹住了！ [releases it, sharp shove] 快开走！ | - | loud=normal
 a_germany_ice_broken0 | 黑板上 | [each word set apart] 车压穿了冰。 [breath out, almost gentle, weight on 黑板上] 厚度……我写在黑板上了。 | -
 a_germany_vent_taken0 | 进账 | [crisp click, then warm] 热泉接通。 [watches it rise, hardly smiling, on 进账] 开始进账。 | -
 a_germany_vent_taken1 | 稳赚 | [ticks it off, light tap on 稳赚] 热泉到手，稳赚。 [flat, already turning away] 我早说过。 | -
@@ -19,7 +19,7 @@ a_germany_vent_lost0 | 管子 | [reports it clipped, then stiff on 管子] 热�
 a_germany_vent_lost1 | 窟窿 | [knocks once, dull, measured on 窟窿] 账上多了个窟窿： [level, lower, puts the pen down] 他们拿走了热泉。 | -
 a_germany_vent_threat0 | 阀门 | [personally insulted, bites it sharply] 他们要动热泉！ [the peak, hard on 阀门] 谁也不许碰我的阀门！ | -
 a_germany_attacked0 | 是谁 | [exact, one knock] 我们有人遇袭。 [cooler, quick, level, tap on 是谁] 查清楚是谁干的。 | 我们有人遇险。查清楚是谁干的。
-a_germany_base_attacked0 | 刚刷 | [slams down, loud] 基地挨打了！ [outraged, climbing to 刚刷] 这墙我礼拜二刚刷的！ | 基地出事了！这墙我礼拜二刚刷的！
+a_germany_base_attacked0 | 刚刷 | [slams down, loud] 基地挨打了！ [outraged, higher, spits 刚刷] 这墙我礼拜二刚刷的！ | 基地出事了！这墙我礼拜二刚刷的！
 a_germany_hq_danger0 | 修 | [strained, holding a weight] 指挥中心撑不住了！ [the peak, hard on the first 修] 修！ [lower, cut short] 马上修！ | -
 a_germany_building_lost0 | 图纸 | [sober, no extra tone] 楼倒了。 [firmer, unrolls 图纸 calmly] 图纸还在。 | -
 a_germany_command_lost0 | 一辈子 | [ice, almost no voice] 指挥中心没了。 [slips open, 一辈子 breaks off] 我这一辈子…… [clears her throat, quick] 算了。 [straight again, softer than before] 您继续。 | -
@@ -31,17 +31,17 @@ a_germany_submarine0 | 管子 | [certain, low and hard] 有潜艇。 [dissects i
 a_germany_bridge_down0 | 设计 | [bored fact, drops] 桥断了。 [pointed, a tone higher on 设计] 不是我设计的。 [waves it on, faster] 请绕行。 | -
 a_germany_capturing0 | 工具 | [sharp, forward, not yet full] 他们在占我们的楼！ [outraged, highest on 工具] 还用我的工具！ | -
 a_germany_captured0 | 换锁 | [content, short and closed] 楼拿下了。 [busy, quick, tap on 换锁] 我先去换锁。 | -
-a_germany_hacked0 | 线路 | [hisses, jumps on 线路] 有人动我的线路！ [lower, stops at once] 一座楼停了！ | -
+a_germany_hacked0 | 线路 | [hisses, sharp and wide on 线路] 有人动我的线路！ [lower, stops at once] 一座楼停了！ | -
 a_germany_ready0 | 试过 | [short, satisfied, level] 楼完工。 [dry click, lower, on 试过] 我试过了。 | -
 a_germany_special_ready0 | 刮花 | [pride leaks through, upright] 王牌出厂了。 [stern and slow, taps 刮花] 请您，别给刮花了。 | -
 a_germany_no_money0 | 钟 | [plain zero, dull tap] 没钱。 [slows down word by word] 机器全停了。 [quiet, listens, small lift on 钟] 静得听见钟在走。 | -
-a_germany_low_power0 | 电厂 | [hard, then stops] 电力不足！ [annoyed, flat, a step lower] 什么都慢。 [exact order, falling on 电厂] 请建电厂。 | -
+a_germany_low_power0 | 电厂 | [hard, then stops] 电力不足！ [annoyed, flat, a step lower] 样样都慢。 [exact order, falling on 电厂] 请建电厂。 | -
 a_germany_bad_place0 | 吃不住 | [quick little brake] 那儿不行。 [patient, light pressure on 吃不住] 地基吃不住。 | -
 a_germany_job_cancelled0 | 取消 | [ruler stroke on 取消, clean end] 取消了。 [murmured to the paper, barely triumphant] 我早说过。 | -
 a_germany_sold0 | 螺丝 | [bookkeeping voice, even] 楼已售出。 [even, ticking, tap on 螺丝] 每颗螺丝我都点过。 | -
 a_germany_repair_start0 | 大锤子 | [calls down, lips half closed, on 大锤子] 大锤子递给我。 [climbing, unhurried, level] 这就修。 | -
-a_germany_enemy_power0 | 好用 | [frozen, exact, no melody] 他们造出了武器。 [half tone lower, grim weight on 好用] 而且，好用。 [harder, not louder] 快去拆了它！ | 他们造出了机器。而且，好用。快去拆了它！
-a_germany_enemy_ready0 | 秒 | [glass cold, shut hard] 他们的武器就绪。 [split in two, clipped, knock on 秒] 按秒算，不是按分钟。 | 他们的机器就绪。按秒算，不是按分钟。
+a_germany_enemy_power0 | 能用 | [frozen, exact, no melody] 他们造出武器了。 [half tone lower, grim weight on 能用] 还真能用。 [harder, not louder] 快去拆了它！ | 他们造出机器了。还真能用。快去拆了它！
+a_germany_enemy_ready0 | 秒 | [glass cold, shut hard] 他们的武器就绪。 [two clipped halves, knock on 秒] 现在起，按秒算。 | 他们的机器就绪。现在起，按秒算。
 a_germany_strike0 | 红圈 | [hard and level, not yet full] 打过来了！ [racing, peak on 红圈] 红圈里不许留人！ | 冲这儿来了！红圈里不许留人！
 a_germany_strike_stopped0 | 焊得 | [level, breath out, drops] 他们打空了。 [one dry tap, lower on 焊得] 焊得太差。 [lightly, almost cheerful] 我早说过。 | 他们那个没飞到。焊得太差。我早说过。
 a_germany_power_ready0 | 您 | [grave, steady as a beam] 武器就绪。 [quieter, professional] 我查了两遍。 [slower, a tap on 您] 您，再想一遍。 | 机器就绪。我查了两遍。您，再想一遍。

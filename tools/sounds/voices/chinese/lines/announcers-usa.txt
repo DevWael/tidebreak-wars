@@ -1,11 +1,11 @@
 a_usa_welcome0 | 归您 | [broad wave, highest on 归您] 来，船长，港口归您了。 [lower, slower, settles down] 坐。 [thrown away on the breath] 咖啡好了。 | -
-a_usa_winning0 | 赢 | [opens wide, climbs to 赢] 咱快赢了！ [warm push, a step lower] 船长，稳住，把船开回家！ | -
+a_usa_winning0 | 赢 | [opens wide, broadest on 赢] 咱快赢了！ [warm push, a step lower] 船长，稳住，把船开回家！ | -
 a_usa_losing0 | 起来 | [low and flat, no lift] 他们差一步就赢了！ [firmer, leans on 起来] 船长，快起来！ | -
 a_usa_flood_soon0 | 高处 | [drops, all the ease gone] 涨潮了！ [lowest and firmest, full weight on 高处] 车都往高处开！ [same depth, clipped] 就剩十秒！ | -
 a_usa_ebb_soon0 | 深水区 | [lower than usual, no warm-up] 退潮了！ [low, all weight on 深水区] 船都去深水区！ [falls behind it, bitten off] 就剩十秒！ | -
 a_usa_flood0 | 遛遛 | [lazy swell, up and over] 潮水涨满了。 [rolls down, small grin on 遛遛] 船长，放船出去遛遛吧。 | - | moment=The sea stands right under your window sill. With the cup in your hand you tell him to take the ships for a walk.
 a_usa_ebb0 | 硬 | [level, leans on 硬, waves the end off] 潮水退了，沙子硬着呢，过吧。 | -
-a_usa_tide_risk0 | 坡上 | [drops low, tight and fast] 水都漫到车轮子了！ [harder, pushes up on 坡上] 快，往坡上开！ | -
+a_usa_tide_risk0 | 坡上 | [drops low, tight and fast] 水都漫到车轮子了！ [harder, puts his shoulder into 坡上] 快，往坡上开！ | -
 a_usa_ship_risk0 | 深水区 | [tight, almost through teeth] 船快蹭着底了！ [leans hard on 深水区] 赶紧去深水区！ | -
 a_usa_ship_aground0 | 陪 | [one flat bump, stops] 有条船搁浅了。 [long easy breath, warm on 陪] 得，咱陪它等水来。 | -
 a_usa_tank_drowned0 | 不还 | [drops, breath out the nose] 一辆车让大海收走了。 [quiet, wave barely lifts, rests on 不还] 她收的东西，从来不还。 | -
@@ -26,16 +26,16 @@ a_usa_command_lost0 | 我还在 | [no wave at all, full stop] 指挥中心没了
 a_usa_unit_lost0 | 没回来 | [soft drop on 没回来] 有个弟兄没回来。 [steady, already moving on] 走吧，接着走。 | -
 a_usa_ship_lost0 | 熟 | [sinks slowly to the floor] 有条船沉了…… [throat tight, tiny lift on 熟] 那船，我熟。 | -
 a_usa_air_lost0 | 空 | [falls in three small steps] 咱掉了架飞机。 [looks up, thinner, trails on 空] 天上怪空的。 | -
-a_usa_air_raid0 | 抬头 | [sharp and low, no warm-up] 他们的飞机来了！ [jumps on 抬头, hard] 船长，抬头！ | -
+a_usa_air_raid0 | 抬头 | [sharp and low, no warm-up] 他们的飞机来了！ [one hard bark on 抬头] 船长，抬头！ | -
 a_usa_submarine0 | 认得 | [low, hardly moving his lips] 底下有潜艇。 [darker, close, little air, on 认得] 这动静，我认得。 | -
-a_usa_bridge_down0 | 多 | [matter of fact, dips low] 桥断了。 [ambles up to 多, then settles] 没事儿，路多着呢。 | -
+a_usa_bridge_down0 | 多 | [matter of fact, dips low] 桥断了。 [ambles along, roomy on 多, then settles] 没事儿，路多着呢。 | -
 a_usa_capturing0 | 轰出去 | [growls it, not yet full] 有人占咱的楼！ [lower, shoves out 轰出去] 给我轰出去！ | -
 a_usa_captured0 | 结实 | [pleased, swings up] 咱拿下他们一座楼。 [mutters it like a buyer, on 结实] 嗯，门还挺结实。 | -
 a_usa_hacked0 | 闸 | [puzzled, slower on 闸] 也不知谁给咱楼拉了闸。 [settles him with a low hum] 不急，让它缓缓。 | -
 a_usa_ready0 | 盖好 | [easy ripple, warm lift on 盖好] 船长，楼盖好了。 | -
 a_usa_special_ready0 | 王牌 | [proud, chest wide, swells on 王牌] 咱的王牌造好了！ [lighter, calls over his shoulder] 伙计们，把布掀了！ | -
 a_usa_no_money0 | 花光 | [rueful, 花光 low and round] 钱花光了。 [shrugged off, a bit brighter] 咖啡好了。 | -
-a_usa_low_power0 | 电厂 | [no smile, serious, flat] 电不够了。 [clear, rises on 电厂] 船长，盖座电厂吧。 | -
+a_usa_low_power0 | 电厂 | [no smile, serious, flat] 电不够了。 [clear, a bit broader on 电厂] 船长，盖座电厂吧。 | -
 a_usa_bad_place0 | 挪挪 | [friendly, one short tap] 那儿盖不了。 [slides along lightly on 挪挪] 往边上挪挪。 | -
 a_usa_job_cancelled0 | 反悔 | [light, over quickly] 取消了。 [soft roll to the bottom, on 反悔] 嗐，谁还没反悔过。 | -
 a_usa_sold0 | 公道 | [dry, even, drops satisfied on 公道] 楼卖了，价钱公道。 | -
@@ -48,5 +48,5 @@ a_usa_power_ready0 | 您 | [low, even, unsmiling] 咱的武器好了。 [hands i
 a_usa_choose_target0 | 地方 | [open, level, small lift on 地方] 船长，您指个地方。 [slow as a tide, falling] 不着急，慢慢看。 | -
 a_usa_launched0 | 叫不回来 | [rises with it, full] 咱的武器放出去了。 [pride leaks out, lower on 叫不回来] 这个，可叫不回来喽。 | 咱那大家伙放出去了。这个，可叫不回来喽。
 a_usa_our_strike_stopped0 | 再来 | [grunts, slides down] 咱那一下叫人给拦了。 [sturdy and round, lifts on 再来] 不打紧，再来。 | -
-a_usa_victory0 | 赢了 | [voice flies open on 赢了] 赢了！ [tumbles upward, amazed] 我跑了四十年船， [big wave, then belly laugh] 头一回见这么漂亮的！ [calls it wide, warm] 走，都回家！ | -
+a_usa_victory0 | 赢了 | [voice bursts wide open on 赢了] 赢了！ [tumbles upward, amazed] 我跑了四十年船， [big wave, then belly laugh] 头一回见这么漂亮的！ [calls it wide, warm] 走，都回家！ | -
 a_usa_defeat0 | 一个不少 | [gentle, straight down] 这回输了。 [lifts a little, warm on 一个不少] 可人都回来了，一个不少。 [arm round him, half breath] 来…… [softest of the night] 咖啡好了。 | -

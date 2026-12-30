@@ -1,13 +1,13 @@
 v_hover_select0 | 在 | [three quick hops, highest on last 在] 在在在！ | -
 v_hover_select1 | 去哪儿 | [squeaks up at the end] 去哪儿？ [breathless, 去哪儿 a step higher] 去哪儿呀？ | -
 v_hover_select2 | 无聊 | [snaps it, then wails on 无聊] 快点呀，好无聊！ | -
-v_hover_select3 | 一下 | [tight, trembles up to 一下] 就按一下， [begging, thin and quick] 行不行？ | -
+v_hover_select3 | 一下 | [tight, trembling, tiny on 一下] 就按一下， [begging, thin and quick] 行不行？ | -
 v_hover_select4 | 真没事 | [confesses fast, on one note] 第三杯咖啡。 [bright, 真没事 cracks into giggles] 我没事，真没事！ | -
 v_hover_move0 | 出门 | [thrown back on 出门, fading as she runs] 已经出门啦！ | -
 v_hover_move1 | 拜拜 | [sings out 拜拜, light and high] 拜拜啦， [swallows half of it] 懒虫们！ | -
 v_hover_move2 | 到 | [out of breath, bright and triumphant] 我到啦！ [drops down, innocent, end flicks up] 您还没说完呀？ | -
 v_hover_move3 | 怎么 | [puzzled, unknown word, climbing upwards] 停？ [speeds up, honestly curious, high on 怎么] 怎么停呀？ | -
-v_hover_move4 | 请客 | [teasing sing-song, skips up to 请客] 谁最慢谁请客！ | -
+v_hover_move4 | 请客 | [teasing sing-song, gleeful on 请客] 谁最慢谁请客！ | -
 v_hover_attack0 | 抓到 | [one high clap on 抓到] 抓到啦！ [already turning away, giggled] 换你追我！ | 碰到啦！来追我呀！
 v_hover_attack1 | 我先 | [shrill, pushing to the front] 我先！ [higher still, 我先 nearly tips over] 我先我先！ | 让让，让我先进！
 v_hover_attack2 | 后面 | [sudden, sharp on 后面, right beside him] 看后面！ [bubbles up, delighted] 晚啦！ | 我在这儿！晚啦！
@@ -17,5 +17,5 @@ v_hover_ability0 | 红的 | [红的 bursts open, high and wide] 我按红的啦�
 v_hover_ability1 | 别吐 | [voice climbs the hill, whoops on 别吐] 抓紧喽，别吐啊！ | 帽子都按住喽！
 v_hover_ability2 | 没听说过 | [mimics the worried passenger, thin] 太快？ [bursts free, full voice on 没听说过] 没听说过！ | 快吗？一点儿不快！
 v_hover_retreat0 | 走错 | [small dry hops, second 走错 lower] 走错了走错了！ | 不了不了，改天吧！
-v_hover_retreat1 | 没关 | [the whole voice leaps up on 没关] 哎呀，我炉子没关！ | 哎呀，我家门没锁！
+v_hover_retreat1 | 没关 | [the whole voice shrieks awake, wide on 没关] 哎呀，我炉子没关！ | 哎呀，我家门没锁！
 v_hover_retreat2 | 咖啡 | [tragic, 咖啡 cracks high] 没咖啡啦！ [brisk again, words falling over each other] 回家回家！ | 咖啡喝完啦！回家！

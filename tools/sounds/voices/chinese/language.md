@@ -41,7 +41,7 @@ Standard Mandarin, zh-CN
 
 ## NAMES
 
-哈特姆 Hātèmǔ, 洛蕾塔 Luòlěitǎ, 格列布 Gélièbù, 布林克韦特 Bùlínkèwéitè, 斯捷波文科 Sījiébōwénkē, 乔若兰 Qiáo Ruòlán, 柳 Liǔ, 戈尔纳 Gē'ěrnà, 阿妮萨奶奶 Ānīsà nǎinai. Read the other foreign names as they are written, without a stop between the syllables.
+哈特姆 Hātèmǔ, 洛蕾塔 Luòlěitǎ, 格列布 Gélièbù, 布林克韦特 Bùlínkèwéitè, 斯捷波文科 Sījiébōwénkē, 乔若兰 Qiáo Ruòlán, 柳海率 Liǔ Hǎishuài (never lǜ), 戈尔纳 Gē'ěrnà, 阿妮萨奶奶 Ānīsà nǎinai. Read the other foreign names as they are written, without a stop between the syllables.
 
 ## READ
 

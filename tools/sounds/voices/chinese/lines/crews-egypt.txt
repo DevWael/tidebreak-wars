@@ -4,7 +4,7 @@ v_egypt_select2 | 心 | [sung, long golden 心] 我的心啊…… [suddenly spo
 v_egypt_select3 | 好话 | [caught, smoothing it over fast] 正说您呢！ [adds the sugar, sing-song on 好话] 都是好话！ | -
 v_egypt_move0 | 号子 | [warms them up, swings into 号子] 来，喊个号子， [pulls down hard, full chest] 拉！ | -
 v_egypt_move1 | 两首歌 | [hums it, 两首歌 held up, rocks down] 两首歌就到了！ | -
-v_egypt_move2 | 借过 | [hooting merrily, swings up on 借过] 大叔，借过借过！ | -
+v_egypt_move2 | 借过 | [hooting merrily, wide on 借过] 大叔，借过借过！ | -
 v_egypt_attack0 | 刚捞 | [market cry, 刚捞 bright and sung] 拿着，刚捞的！ | 瞧瞧，刚捞的！
 v_egypt_attack1 | 我 | [generous roar, lands on 我] 这顿我请！ | 谁都别掏钱！
 v_egypt_attack2 | 再送 | [wraps it up, businesslike tune] 一个给你…… [cannot resist, tosses 再送 higher] 再送一个！ | 这个收好……再送一个！

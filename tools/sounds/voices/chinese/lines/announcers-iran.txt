@@ -1,6 +1,6 @@
 a_iran_welcome0 | 朋友 | [near the lamp, 朋友 left hanging] 来啦，朋友。 [softer, moving over] 坐我旁边。 [settles like a boat] 夜还长。 | -
 a_iran_winning0 | 岸 | [wakes up, leaning forward] 快赢了，朋友！ [leans out, brightest on 岸] 我看见岸了！ [pulls with him, strong and rising] 再划几下！ | -
-a_iran_losing0 | 桨 | [hard, no velvet] 他们快赢了，朋友。 [the peak, thrown hard onto 桨] 抓住桨！ [lower, bitten] 快划！ | -
+a_iran_losing0 | 桨 | [hard, no velvet] 他们快赢了，朋友。 [the peak, whole weight on 桨] 抓住桨！ [lower, bitten] 快划！ | -
 a_iran_flood_soon0 | 高处 | [velvet torn, first step] 涨潮了，我闻见了！ [second step, up] 十秒！ [third step, peak on 高处] 快往高处走！ | -
 a_iran_ebb_soon0 | 深水区 | [quick slope downward] 退潮了，网都松了！ [step lower, hard] 就十秒！ [called far over the water, all weight on 深水区] 船快去深水区！ | - | loud=loud
 a_iran_flood0 | 睡下 | [breathes with the swell] 潮水涨了。 [tucks them in, fading on 睡下] 黑礁石，都睡下了。 | -
@@ -9,7 +9,7 @@ a_iran_tide_risk0 | 上来 | [hoarse, from the dark] 水淹到车轮子了！ [o
 a_iran_ship_risk0 | 深水区 | [low rasp, scraping] 船底擦着沙子了！ [turns them round, firm on 深水区] 去深水区！ [short push off] 走！ | -
 a_iran_ship_aground0 | 空转 | [short, cut off] 船搁浅了。 [uneasy, thinner towards 空转] 我听见螺旋桨在空转。 | -
 a_iran_tank_drowned0 | 平 | [sinking slowly, almost without voice] 一辆车沉下去了。 [glassy, very even, stops on 平] 水面，又平了。 | -
-a_iran_sea_stopped0 | 鱼 | [unworried, drifting, long] 有座楼淹了。 [charmed, half a tone up on 鱼] 窗户外头，有条鱼在看。 | -
+a_iran_sea_stopped0 | 鱼 | [unworried, drifting, long] 有座楼淹了。 [charmed, a smile in the voice on 鱼] 窗户外头，有条鱼在看。 | -
 a_iran_ice_risk0 | 裂 | [drawn tight, dark weight on 裂] 冰在裂！ [clipped, short and hard] 车都上岸！ [lower, all breath] 马上！ | -
 a_iran_ice_ship_risk0 | 扣下 | [cold and hard on 扣下] 冰要把船扣下了！ [lower, two hard strokes] 出海！快走！ | -
 a_iran_ice_broken0 | 黑 | [sees it again, slowly] 冰开了个口子。 [breath thin and cold] 车没了。 [two drops falling, weight on 黑] 水，真黑。 | -
@@ -26,7 +26,7 @@ a_iran_command_lost0 | 声音 | [no light in it at all] 指挥中心没了。 [f
 a_iran_unit_lost0 | 少 | [listens out, nothing comes] 外头，怎么这么静…… [brief, voice sinks on 少] 我们少了一个。 | -
 a_iran_ship_lost0 | 沉 | [remembers, slow and warm] 她那盏灯，我看了一晚上。 [goes down with her, low on 沉] 船沉了。 | -
 a_iran_air_lost0 | 停 | [falls short, no flourish] 一架飞机掉了。 [even, then 停 cut short] 马达响着响着，停了。 | -
-a_iran_air_raid0 | 星星 | [harsh, loud, amazed up on 星星] 他们的飞机把星星都挡住了！ [short, lower] 快看！ | -
+a_iran_air_raid0 | 星星 | [harsh, loud, amazed, wide on 星星] 他们的飞机把星星都挡住了！ [short, lower] 快看！ | -
 a_iran_submarine0 | 喘气 | [low, stops after it] 有潜艇。 [deeper still] 在下面。 [breathes along with it on 喘气] 我听得见它喘气。 | -
 a_iran_bridge_down0 | 那一声 | [level, slow to start] 桥掉进水里了。 [heavy, lands low on 那一声] 那一声，我听见了。 | -
 a_iran_capturing0 | 人影 | [hissing, sharp on 人影] 咱们楼里有人影！ [lower, hard, running on] 他们要占楼！ | -
@@ -41,7 +41,7 @@ a_iran_job_cancelled0 | 游走 | [light, lets it go] 取消了。 [amused, one s
 a_iran_sold0 | 湿 | [weighs it, unhurried] 楼卖了。 [two bright little drops on 湿] 摸摸这钱，还湿着呢。 | -
 a_iran_repair_start0 | 牢靠 | [one long, warm brush stroke] 修吧，慢慢修。 [lower, content, to himself on 牢靠] 慢了，才牢靠。 | -
 a_iran_enemy_power0 | 光 | [chill, low, hard] 他们的武器造好了。 [quieter, voice far away on 光] 看见那片光没有？ [sudden, short, close] 快去！ | 他们那东西造好了。看见那片光没有？快去！
-a_iran_enemy_ready0 | 青蛙 | [low and stony, heavy] 他们的武器就等着放了。 [holds still, listening outward on 青蛙] 连青蛙都不叫了。 | 他们那东西就等着放了。连青蛙都不叫了。
+a_iran_enemy_ready0 | 青蛙 | [low and stony, heavy] 他们的武器就等着放了。 [hushed, holds his breath after 青蛙] 连青蛙都不叫了。 | 他们那东西就等着放了。连青蛙都不叫了。
 a_iran_strike0 | 红圈 | [ripped open, not yet full] 那不是星星！ [the peak, hard on 红圈] 离开红圈！ [lower, all his breath] 快！ | -
 a_iran_strike_stopped0 | 海里 | [loosens slowly, 海里 long and warm] 他们那个，掉海里了。 [half asleep with relief, low] 夜还长。 | -
 a_iran_power_ready0 | 冰凉 | [admits it, low and plain] 我们的武器好了。 [subdued, breathy, long on 冰凉] 我这手，冰凉。 | 我们那东西好了。我这手，冰凉。

@@ -3,9 +3,9 @@ v_pakistan_select1 | 传我 | [flung wide over the field, highest on 传我] 传
 v_pakistan_select2 | 五点 | [fresh, proud little hop on 五点] 我五点就起了！ | -
 v_pakistan_select3 | 我 | [hushed commentator, building] 全场都站起来了…… [suddenly small, simply overwhelmed on 我] 您点的是我！ | -
 v_pakistan_move0 | 来了 | [patter of feet, 来了 high] 来了来了， [breath between, still running] 正跑着！ | -
-v_pakistan_move1 | 跑 | [tight signal, quickly under the breath] 有空当！ [let off the leash, 跑 flying upwards] 快跑！ | -
+v_pakistan_move1 | 跑 | [tight signal, quickly under the breath] 有空当！ [let off the leash, 跑 wide open] 快跑！ | -
 v_pakistan_move2 | 没人 | [radio voice, first cry] 他冲出去了！ [faster, beside himself, high on 没人] 没人追得上！ | -
-v_pakistan_attack0 | 场外 | [run-up, swing, 场外 flies out] 一棒打出场外！ | 飞到屋顶上去！
+v_pakistan_attack0 | 场外 | [fast run-up, 场外 long and wide open] 一棒打出场外！ | 飞到屋顶上去！
 v_pakistan_attack1 | 中路 | [certain, rises to 中路, opens wide] 这球，走中路！ | 不偏不倚，正好！
 v_pakistan_attack2 | 没影 | [climbs step by step, disbelieving] 高了，更高了…… [没影 tips over into falsetto] 没影了！ | 高了，更高了……真棒啊！
 v_pakistan_retreat0 | 来得及 | [short burning breaths, thrown first] 往回跑！ [higher, clinging to 来得及] 来得及！ | 掉头！赶得上！

@@ -5,15 +5,15 @@ a_north-korea_flood_soon0 | 高处 | [bugle call, rising] 涨潮！ [exact, a to
 a_north-korea_ebb_soon0 | 深水区 | [top note, marching down] 退潮！ [lower, hard on 深水区] 全体船只，进深水区！ [lowest, snapped shut] 剩余十秒！ | -
 a_north-korea_flood0 | 感动 | [reads the watch, neat and level] 潮水准时到达。 [voice softens by accident] 本人…… [swallows it back on 感动] 很感动。 | -
 a_north-korea_ebb0 | 排队 | [lowers the flag, even] 潮水撤退完毕。 [parade order, secretly pleased lift on 排队] 车辆，请排队。 | -
-a_north-korea_tide_risk0 | 往上 | [stiff alarm, loud, one height] 车辆进水！ [voice jumps a fence on 往上] 往上开！ [pulled down flat, too fast] 这是命令！ | -
-a_north-korea_ship_risk0 | 深水区 | [quotes it, faster and faster] 船只禁止停上沙滩！ [bare voice, peak on 深水区] 快去深水区！ | -
+a_north-korea_tide_risk0 | 往上 | [stiff alarm, loud, one height] 车辆进水！ [voice cracks its collar, loudest on 往上] 往上开！ [pulled down flat, too fast] 这是命令！ | -
+a_north-korea_ship_risk0 | 深水区 | [quotes it, faster and faster] 沙滩上禁止停船！ [bare voice, peak on 深水区] 快去深水区！ | -
 a_north-korea_ship_aground0 | 糟糕 | [snaps upright, clear] 船只搁浅！ [admiring, drifts upward] 站姿标准。 [catches himself, stern, low on 糟糕] 情况糟糕。 | -
 a_north-korea_tank_drowned0 | 敬了个礼 | [correct, but far too quiet] 一辆车沉没。 [note bends on 敬了个礼, cannot straighten] 它……敬了个礼。 | -
-a_north-korea_sea_stopped0 | 通行证 | [formal complaint, even syllables] 楼房进水。 [scandalised, a step up on 通行证] 海水没有通行证。 | -
+a_north-korea_sea_stopped0 | 通行证 | [formal complaint, even syllables] 楼房进水。 [scandalised, higher, exact on 通行证] 海水没有通行证。 | -
 a_north-korea_ice_risk0 | 离开 | [tight, high, faster to the end] 冰面开裂！ [hoarse, straight, pushes hard on 离开] 全体车辆，离开冰面！ | -
 a_north-korea_ice_ship_risk0 | 快跑 | [announced high and tight] 海面结冰！ [regulation voice, stiff and even] 船只按顺序离港！ [stops, everything breaks loose on 快跑] 不……快跑！ | -
 a_north-korea_ice_broken0 | 一辆车 | [flat voice, small crack] 冰面破了。 [halting, smaller on 一辆车] 掉下去……一辆车。 [clings to the pen, quicker] 我记下来。 | -
-a_north-korea_vent_taken0 | 签字 | [clerk's tone, clear weight] 热泉归我方所有。 [pushes the paper, polite tilt on 签字] 请您签字。 | -
+a_north-korea_vent_taken0 | 签字 | [clerk's tone, clear weight] 热泉归我方所有。 [politely quicker, neat and clear on 签字] 请您签字。 | -
 a_north-korea_vent_taken1 | 笑 | [announcement, chin high] 又得热泉一处。 [confession, one note too high on 笑] 我笑了一下。 [hurries back into the form] 特此通报。 | -
 a_north-korea_vent_lost0 | 收据 | [tidy, disappointed drop] 热泉丢失。 [truly hurt, thin voice, on 收据] 他们没开收据。 | -
 a_north-korea_vent_lost1 | 三遍 | [puzzled, held high, neat end] 热泉少了一处。 [each beat counted, slower on 三遍] 我数了三遍。 | -
@@ -22,21 +22,21 @@ a_north-korea_attacked0 | 笔直 | [clipped, up and bright] 报告！我部遭�
 a_north-korea_base_attacked0 | 桌子 | [rings loud like a gong] 基地遭袭！ [muffled, high, bravely complete, on 桌子] 报告，我在桌子底下！ | 基地遇险！报告，我在桌子底下！
 a_north-korea_hq_danger0 | 顶着 | [full lungs, high and wide] 指挥中心快倒了！ [squeezed low, under the load, on 顶着] 我用后背顶着呢！ | -
 a_north-korea_building_lost0 | 难过 | [neat and level, folded hands] 损失楼房一座。 [low and real, voice slips on 难过] 我很难过。 [closes the button, brisk] 特此通报。 | -
-a_north-korea_command_lost0 | 站着 | [proud line, splinters late] 指挥中心没有了！ [slower, voice thin, searching the word] 本人…… [very straight, very small on 站着] 还站着。 | -
+a_north-korea_command_lost0 | 站着 | [proud and loud, cracks late] 指挥中心没有了！ [slower, voice thin, searching the word] 本人…… [very straight, very small on 站着] 还站着。 | -
 a_north-korea_unit_lost0 | 空着 | [short, eyes front] 减员一名。 [measures it, thins out on 空着] 队列里空着一格。 | - | speed=normal
 a_north-korea_ship_lost0 | 站起来 | [lowered flag, soft edges] 船只沉没。 [surprised, a little higher on 站起来] 我站起来了。 [almost defiant, then quiet] 没人下令。 | -
-a_north-korea_air_lost0 | 看天 | [chart voice, down at the end] 损失飞机一架。 [slides down, honest on 看天] 我还在看天。 | -
+a_north-korea_air_lost0 | 看天 | [chart voice, down at the end] 损失飞机一架。 [smaller, honest, long on 看天] 我还在看天。 | -
 a_north-korea_air_raid0 | 队形 | [piercing and high, bolt upright] 敌机来了！ [disgusted, tumbling fast over 队形] 毫无队形！ [short, straight up] 全体抬头！ | 飞机来了！毫无队形！全体抬头！
 a_north-korea_submarine0 | 踮着脚 | [low, perfect diction] 下方发现潜艇。 [quieter, careful, lifts on 踮着脚] 我正踮着脚。 | -
 a_north-korea_bridge_down0 | 请查收 | [one beat, matter of form] 桥梁已断。 [typewriter rhythm, secretly proud on 请查收] 新路线已打印，请查收。 | -
 a_north-korea_capturing0 | 办公桌 | [report at double speed, clipped] 他们在抢占我方楼房！ [private tragedy, voice breaks open on 办公桌] 我的办公桌还在里面！ | - | speed=rush
 a_north-korea_captured0 | 全部 | [ceremony, broad and slow] 楼房接收完毕。 [tries to sound modest, softer, trembling] 钥匙都在我这儿。 [too high, bitten off on 全部] 全部！ | -
 a_north-korea_hacked0 | 黑屏 | [startled, voice jumps] 楼房遭黑客入侵！ [mortified, rushes, trips on 黑屏] 我对着黑屏敬了礼！ | -
-a_north-korea_ready0 | 检阅 | [white-glove neat, chin up on 检阅] 楼房竣工，请您检阅。 | -
-a_north-korea_special_ready0 | 鼓掌 | [curtain up, clear and even] 王牌到位！ [eager, faster, jumps on 鼓掌] 请鼓掌！ [straight again, smile still audible] 特此通报。 | -
-a_north-korea_no_money0 | 干净 | [admits it, stiff and small] 资金为零。 [holds formation, then rises proudly on 干净] 保险柜空了，但是很干净。 | -
+a_north-korea_ready0 | 检阅 | [neat, even, then full chest on 检阅] 楼房竣工，请您检阅。 | -
+a_north-korea_special_ready0 | 鼓掌 | [curtain up, clear and even] 王牌到位！ [eager, faster, bright on 鼓掌] 请鼓掌！ [straight again, smile still audible] 特此通报。 | -
+a_north-korea_no_money0 | 干净 | [admits it, stiff and small] 资金为零。 [holds formation, then proud, broad on 干净] 保险柜空了，但是很干净。 | -
 a_north-korea_low_power0 | 电厂 | [dimmed note, heavy] 供电不足！ [by the book, firm and quick on 电厂] 应建电厂一座！ [one human lift, smaller] 拜托了。 | -
-a_north-korea_bad_place0 | 批准 | [short and flat, stamped] 此处不批。 [relieved, swings up on 批准] 旁边……批准！ | -
+a_north-korea_bad_place0 | 批准 | [short and flat, stamped] 此处不批。 [relieved, breath out, warm on 批准] 旁边……批准！ | -
 a_north-korea_job_cancelled0 | 取消 | [one exact stroke on 取消, short clean end] 命令取消。 [stamps it, tiny pleasure, light] 特此通报。 | -
 a_north-korea_sold0 | 帽子 | [discreet, level, cut short] 楼房售出。 [conspiratorial, nearly whispered, very quick on 帽子] 收据在我帽子里。 | -
 a_north-korea_repair_start0 | 尺子 | [even march, no hurry] 维修开始。 [warmly exact, neat weight on 尺子] 钉子间距，用尺子量。 | -

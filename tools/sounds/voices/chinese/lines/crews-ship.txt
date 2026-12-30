@@ -15,7 +15,7 @@ v_ship_attack3 | 见谅 | [confidential, almost embarrassed, low] 动静会大�
 v_ship_attack4 | 笑纳 | [rising, chest out, ceremonial] 小小心意， [savours 笑纳, rings to the end] 请笑纳。 | 略备薄礼，请收下。
 v_ship_ability0 | 咱们 | [quiet pride, 咱们 a little taller] 该咱们上场了。 | 该轮到咱们了。
 v_ship_ability1 | 大的 | [rings out, glowing on 大的] 乐队，来首大的！ | 师傅，来个大的！
-v_ship_ability2 | 耳朵 | [grand, filling the hall] 女士们，先生们…… [leans down, confidential, lifts on 耳朵] 捂好耳朵。 | 女士们，先生们……会有点儿吵。
+v_ship_ability2 | 耳朵 | [grand, loud, filling the hall] 女士们，先生们…… [leans down, confidential, lifts on 耳朵] 捂好耳朵。 | 女士们，先生们……会有点儿吵。
 v_ship_retreat0 | 这个点儿 | [mild surprise, light lift on 这个点儿] 哟，都这个点儿了？ | 哟，天不早了。
 v_ship_retreat1 | 正要 | [clipped, dignity rises on 正要] 我们正要告辞。 | 本来就要走的。
 v_ship_retreat2 | 够了 | [lowered voice, 够了 a little longer] 热闹够了， [straightens up, two light closing notes] 多谢款待。 | 今天就到这儿，多谢。

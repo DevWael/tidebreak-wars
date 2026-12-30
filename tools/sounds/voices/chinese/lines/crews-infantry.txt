@@ -1,6 +1,6 @@
 v_infantry_select0 | 齐了 | [pushes off hard] 一个不少， [proud hoarse tail on 齐了] 齐了！ | -
 v_infantry_select1 | 填好 | [rattles flat, one proud tap on 填好] 鞋穿好了，表填好了。 | -
-v_infantry_select2 | 哪儿 | [hoarse and eager, bounces up on 哪儿] 今天往哪儿走？ | -
+v_infantry_select2 | 哪儿 | [hoarse and eager, broad on 哪儿] 今天往哪儿走？ | -
 v_infantry_select3 | 我鞋 | [parade voice, chest like a barrel] 准备完毕！ [suddenly small, lifts on 我鞋] 谁拿我鞋了？ | -
 v_infantry_select4 | 就走 | [coiled low, springs on 就走] 您喊走，我们就走！ | -
 v_infantry_move0 | 一二一 | [marching beats, first 一二一 hardest] 一二一！一二一！ | -
@@ -10,8 +10,8 @@ v_infantry_move3 | 起来 | [hard clap on 起来, rattles after] 起来起来，
 v_infantry_move4 | 盖了章 | [official monotone, one breath] 这趟是公事。 [softens, terribly pleased, warm on 盖了章] 盖了章的。 | -
 v_infantry_attack0 | 开门 | [kicks 开门 wide open, loudest] 开门啦！ [gathers them up, hoarse with joy] 一块儿进！ | 开门啦！都进来！
 v_infantry_attack1 | 顶上 | [deep call, strains onward into 顶上] 肩膀，都顶上！ | 来，搭把手，推！
-v_infantry_attack2 | 就到 | [panting, short pushes, up to 就到] 加把劲，就到了！ | 再走几步就到！
-v_infantry_attack3 | 他们 | [dictates flat, pencil speed] 记上： [pure innocence, leaps up on 他们] 他们先动的手！ | 记上：是他们先来的！
+v_infantry_attack2 | 就到 | [panting, short pushes, bright on 就到] 加把劲，就到了！ | 再走几步就到！
+v_infantry_attack3 | 他们 | [dictates flat, pencil speed] 记上： [pure innocence, high, points at 他们] 他们先动的手！ | 记上：是他们先来的！
 v_infantry_attack4 | 放假 | [fairground barker, reeling them in] 头一个到的， [pulls out the prize, 放假 ringing] 周五放假！ | 头一个到的，有蛋糕！
 v_infantry_ability0 | 这儿 | [cuts through chatter, steady down on 这儿] 哎，都看我这儿！ | 哎，都往这儿看！
 v_infantry_ability1 | 盖章 | [clerk's flat drone, stamps heavily on 盖章] 没盖章，不让进！ | 没填表，不让进！
