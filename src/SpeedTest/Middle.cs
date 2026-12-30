@@ -31,6 +31,8 @@ internal static class Middle
     internal static MatchSetup Setup(string map, SeaSpeed sea, string teams, BotLevel level, ulong seed)
     {
         MatchSetup setup = MatchSetup.Teams(seed, map, teams, level);
+        // look=egypt,usa from=3: the same match as tools/look.sh shows with --teams and --countries
+        if (Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("look="))?[5..] is { } two) return setup.With(two.Split(',')) with { Sea = sea };
         var dice = new Random((int)seed * 7919 + 26);
         Union union = Country.All[dice.Next(Country.All.Count)].Union;
         Country[] own = [.. Country.All.Where(c => c.Union == union)], theirs = [.. Country.All.Where(c => c.Union != union)];
@@ -64,6 +66,7 @@ internal static class Middle
         int sides = world.Sides;
         int[] lost = new int[sides], fell = new int[sides], drowned = new int[sides];
         int attack = -1, second = -1, great = -1, shots = 0, vents = 0, places = 0;
+        bool fallen = false;
         string name = $"{setup.Map}\t{setup.Players.Length / 2}v{setup.Players.Length / 2}\t{setup.Players[0].Computer}\t{setup.Seed}";
         while (match.Winner < 0 && world.Tick < minutes * 60 * Second)
         {
@@ -80,6 +83,12 @@ internal static class Middle
                 (type.IsBuilding ? fell : e.Kind == EventKind.Drowned ? drowned : lost)[world.Team[e.Unit]] += type.Cost;
             }
             world.Events.Clear();
+            if (Story != null && !fallen && Enumerable.Range(0, sides).Any(match.IsCollapsing))
+            {
+                fallen = true;
+                int side = Enumerable.Range(0, sides).First(match.IsCollapsing);
+                Story.WriteLine($"{setup.Seed} tick {world.Tick}: the base of side {side} blows up: " + string.Join(" ", Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Team[i] == side && world.TypeOf(i).IsBuilding).Select(i => $"{world.TypeOf(i).Id}({world.X[i] / 1000},{world.Y[i] / 1000})")));
+            }
             if (attack < 0 && world.Tick % Second == 0) for (int side = 0; side < sides; side++) if (Before(world, side) >= Party) { attack = world.Tick; break; }
             if (world.Tick % Row != 0 && match.Winner < 0) continue;
             long[] army = new long[sides], built = new long[sides], away = new long[sides], money = new long[sides], income = new long[sides];
