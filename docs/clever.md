@@ -10,7 +10,7 @@ What was wanted stands in [next/clever.md](next/clever.md). First we looked at w
 | It strikes an army that has the water behind it | 0.23 | one sees that it thinks; as strong as before |
 | A group that is losing goes home together | 0.23 | the same |
 | A few show themselves elsewhere before its army comes | 0.23 | the same |
-| On a large coast its armies gather before they attack a single enemy | 0.24 | matches end, and not by a rush |
+| On a large coast the armies of Hard gather before they attack a single enemy | 0.24 | matches end, and not by a rush |
 
 Each one can be left out by itself (`Thought` in `src/Rules/Builder.Thoughts.cs`), and that is how it was measured: the same matches with and without.
 
@@ -141,7 +141,7 @@ Everything new against 0.22, in matches that chose nothing:
 
 ## Large coasts with two players (0.24)
 
-**Matches that did not end.** Hard against Hard often stood undecided after an hour, although one side had twice the army of the other or more. He knew where to go, and the sea did not stop him. He believed that the beaten one was still three times as strong as what he had seen of him, left half of his army at home, and sent every few new units after the others: up to 525 attacks in one match, each of them too small. The rules for gathering (`src/Rules/Builder.Press.cs`) were there already, but only for more than two players or unlimited money. Hard and Admiral now have them against a single enemy too, from the first attack on.
+**Matches that did not end.** Hard against Hard often stood undecided after an hour, although one side had twice the army of the other or more. He knew where to go, and the sea did not stop him. He believed that the beaten one was still three times as strong as what he had seen of him, left half of his army at home, and sent every few new units after the others: up to 525 attacks in one match, each of them too small. The rules for gathering (`src/Rules/Builder.Press.cs`) were there already, but only for more than two players or unlimited money. Hard now has them against a single enemy too, from the first attack on. Only the walking island is left out: with it Hard beat the island in its first low water.
 
 **What a player notices:** the army stops on dry ground 200 to 350 m before your base until enough are there, and then all come together. What is left of an attack goes back there and comes with the next one. *Look for the place where it gathers, and strike there before it is full.*
 
@@ -159,13 +159,13 @@ Strength, those who gather against those who do not:
 | | Great Delta | Salt Coast | Storm Coast | Northern Fjords |
 | --- | --- | --- | --- | --- |
 | Hard | 52.9 % ± 2.4 (280) | 61.9 % ± 4.2 (80) | 54.4 % ± 3.9 (80) | 50.6 % ± 2.4 (280) |
-| Admiral | 58.1 % ± 5.2 (80) | 48.1 % ± 4.4 (80) | not measured | not measured |
+| Admiral | 58.1 % ± 5.2 (80) | 48.1 % ± 4.4 (80) | **42.5 % ± 2.3** (320) | not measured |
 
-So it is a little stronger, or as strong. It pays for that: 50 to 54 % of all losses are on its side.
+So Hard is a little stronger, or as strong. Admiral loses with it on Storm Coast, in three sets of matches one after the other (43.8 %, 41.5 %, 42.0 %), so he does not gather against a single enemy. How many of his matches stay open is not counted. It pays for that: 50 to 54 % of all losses are on its side.
 
 **Does it use the front well?** On the large coasts it did not: half of the army was on the way while the first ones fought. Now it waits for them. On the small ones (Wadden Sea, Nile Delta) an attack sets off as one already, and only new units follow it by themselves. To let them follow only as a group was tried again in 800 matches and won 48.6 % ± 0.9, so it went out.
 
-**The retreat on Storm Coast.** With it against without it, Admiral, 200 matches: 50.2 % ± 2.4, and 49.0 % ± 0.7 of all losses. It won nothing and saved hardly anything, because whoever goes home there is gone for minutes. So it is left out for ways of more than 450 m and stays on the small coasts, where one sees it. The version with that limit is not counted yet.
+**The retreat on Storm Coast.** With it against without it, Admiral, 200 matches: 50.2 % ± 2.4, and 49.0 % ± 0.7 of all losses. It won nothing and saved hardly anything, because whoever goes home there is gone for minutes. So it is left out for ways of more than 450 m and stays on the small coasts, where one sees it. With that limit, Admiral, 200 new matches each: Storm Coast 52.0 % ± 2.7, Wadden Sea 52.5 % ± 2.3, Nile Delta 48.5 % ± 2.1, and nowhere more losses than without a retreat.
 
 ## Tried, and out again
 
