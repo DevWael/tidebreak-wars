@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
@@ -60,4 +61,36 @@ public partial class Firsts
         null => "no paint", // no text
         _ => paint.GetClass(),
     };
+
+    // Each support power of the first player, one after the other, in the middle of the picture.
+    private async Task Gifts()
+    {
+        Match match = _battle.Match;
+        Vector2 at = new(_battle.StartView.X, _battle.StartView.Z);
+        match.GiveBoons(0, 100_000, Enum.GetValues<BoonKind>());
+        Look(at);
+        await Wait(1);
+        foreach (BoonKind kind in Enum.GetValues<BoonKind>())
+        {
+            _what = $"{kind}"; // no text
+            _battle.SkipTo(match.World.Tick);
+            int cell = match.World.Map.CellAt((int)(at.X * 1000), (int)(at.Y * 1000));
+            if (match.WhyNotBoon(0, kind, cell) is var lack && lack != BoonLack.None) { GD.Print($"  {kind} cannot be used: {lack}"); continue; }
+            match.Give(new Command(0, OrderKind.UseBoon, cell, -1, [], Type: (int)kind));
+            Boon boon = Boon.Of(kind);
+            await Wait((boon.Delay + Math.Min(boon.Lasts, 200)) / (double)Tide.TicksPerSecond + 4);
+        }
+    }
+
+    // Each kind of weather, from far and near.
+    private async Task Air()
+    {
+        foreach (WeatherKind kind in Enum.GetValues<WeatherKind>().Where(k => k != WeatherKind.Clear))
+        {
+            _what = $"{kind}"; // no text
+            WeatherView.Forced = (kind, 60, false);
+            foreach (float far in new[] { 300f, 120f }) { _battle.LookFrom(new Vector2(_battle.StartView.X, _battle.StartView.Z), far, 0); await Wait(2.5); }
+        }
+        WeatherView.Forced = null;
+    }
 }

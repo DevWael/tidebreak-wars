@@ -117,6 +117,8 @@ public partial class Firsts(Main main, string parts) : Node
         if (part == "powers") setup = setup with { Players = [.. setup.Players.Select(p => p with { Computer = null })] }; // a computer would strike as soon as it can // no text
         if (Option("money", "") == "rich") setup = setup with { UnlimitedMoney = true }; // no text
         if (part is "owner" or "memory" or "pipelines") setup = Owned(setup); // no text
+        if (part is "wild" or "air") setup = setup with { Wild = true }; // no text
+        if (OS.GetCmdlineUserArgs().Contains("--night")) setup = setup with { Hour = DayChoice.Night }; // no text
         int ends = 0;
         if (part == "end") // no text
         {
@@ -140,6 +142,8 @@ public partial class Firsts(Main main, string parts) : Node
             case "kinds": await Kinds(); break;
             case "powers": await Powers(); break;
             case "wild": await Wild(); break;
+            case "gifts": await Gifts(); break;
+            case "air": await Air(); break;
             case "heap": Heaps.Tell(GetTree(), $"{_battle.Now.Tick / 1200} minutes"); break; // no text
             case "late": _counts = false; _battle.SkipTo((int)(Option("from", "8").ToFloat() * 60 * Tide.TicksPerSecond)); await Wait(3); _counts = true; await Wait(Option("minutes", "12").ToFloat() * 60); break; // no text
             case "lower": await Lower(); break;
