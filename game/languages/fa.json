@@ -1687,7 +1687,6 @@
   "waits {0} for the sea": "{0} منتظر دریا می‌ماند",
   "{0} in {1}": "{0} تا {1} دیگر",
   "no way back before the sea turns": "پیش از برگشت دریا راه بازگشت نیست",
-  "the sea is there first": "دریا زودتر می‌رسد",
   "crosses closed water": "از آب بسته می‌گذرد",
   "Contested": "محل درگیری",
   "You are taking it": "دارید می‌گیریدش",
@@ -2129,7 +2128,8 @@
   "Press {0}, then {1} on the glowing vent.": "{0} را بزنید، بعد روی چشمه‌ی درخشان {1}.",
   "Flies home to load": "برمی‌گردد مهمات بگیرد",
   "The bomber was shot down": "بمب‌افکن سرنگون شد",
-  "The missile was shot down": "موشک در هوا منهدم شد"
+  "The missile was shot down": "موشک در هوا منهدم شد",
+  "waits for the sea": "منتظر دریا می‌ماند"
  },
  "battle: building and money": {
   "Needs {0}": "لازم است: {0}",
@@ -2591,7 +2591,6 @@
   "Click flat ground near your buildings.": "روی زمین صاف نزدیک ساختمان‌هایتان کلیک کنید.",
   "Ready. Place it near your buildings.": "آماده. نزدیک ساختمان‌هایتان نصبش کنید.",
   "Not enough money. Sell something, or collect wrecks.": "پول کم است. چیزی بفروشید یا لاشه جمع کنید.",
-  "Work stopped by the sea or a hacker.": "دریا یا هکر کار را خوابانده.",
   "A new one is being built.": "یکی تازه در حال ساخت است.",
   "You cannot build without it.": "بدون آن نمی‌توانید بسازید.",
   "You need more money.": "پول بیشتری لازم دارید.",
@@ -4091,7 +4090,10 @@
   "Beaten by us": "به دست ما شکست خورد",
   "Us": "ما",
   "Your colour": "رنگ شما",
-  "If we win": "اگر ببریم"
+  "If we win": "اگر ببریم",
+  "The last battle": "آخرین نبرد",
+  "At your side": "در کنار شما",
+  "The whole coast": "تمام ساحل"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "فتح",
@@ -4103,7 +4105,8 @@
   "Mixed#levels": "ترکیبی"
  },
  "game/MatchScreens.cs": {
-  "To the map": "به نقشه"
+  "To the map": "به نقشه",
+  "Destroy the base of {0}": "پایگاه {0} را نابود کنید"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "یکی از منطقه‌هایم را گرفتید. تا دستتان است، کیفش را بکنید.",
@@ -4155,7 +4158,37 @@
   "Two nests gone. Now they all look for you.": "دو لانه از دست رفت. حالا همه دنبال شما می‌گردند.",
   "They came from every side. You had only one.": "از هر طرف آمدند. شما فقط یک طرف داشتید.",
   "The last nest. Every wing is at home.": "آخرین لانه. همه‌ی بال‌ها به خانه برگشته‌اند.",
-  "Nice coast, Commander. I will take it from here.": "ساحل قشنگی است، فرمانده. از اینجا به بعدش با من."
+  "Nice coast, Commander. I will take it from here.": "ساحل قشنگی است، فرمانده. از اینجا به بعدش با من.",
+  "We all came, Commander. The whole horizon is ours.": "همه آمده‌ایم، فرمانده. تمام افق مال ماست.",
+  "I looked first. I should have looked twice.": "اول من نگاه کردم. باید دو بار نگاه می‌کردم.",
+  "You beat me fair. I watch your back today.": "منصفانه مرا بردید. امروز پشتتان با من.",
+  "Tonight every long gun on this coast sings for you.": "امشب همه‌ی توپ‌های بلند این ساحل برای شما می‌خوانند.",
+  "Keep the glove, Commander. It suits you.": "دستکش مال شما، فرمانده. به شما می‌آید.",
+  "My guns point the other way today. Enjoy it.": "امروز توپ‌های من رو به آن طرف‌اند. لذت ببرید.",
+  "One plan, all of us in it. You are the last page.": "یک نقشه، و همه‌ی ما در آن. شما صفحه‌ی آخرید.",
+  "I close the plan. Yours was better.": "نقشه را می‌بندم. نقشه‌ی شما بهتر بود.",
+  "I have repaired everything. It is yours today.": "همه‌چیز را تعمیر کردم. امروز مال شماست.",
+  "Everyone came to tea. We only wait for you.": "همه برای چای آمده‌اند. فقط منتظر شماییم.",
+  "Sit down. This time I pour for the winner.": "بنشینید. این بار برای برنده می‌ریزم.",
+  "Old enemy, new tea. I stand beside you.": "دشمن قدیم، چای تازه‌دم. کنار شما ایستاده‌ام.",
+  "All engines on! Whoever brakes first goes home!": "همه‌ی موتورها روشن! هر کس اول ترمز کند، می‌رود خانه!",
+  "You passed me! Me! Do that again one day!": "از من سبقت گرفتید! از من! یک روز دوباره این کار را بکنید!",
+  "Move over, I drive on your side now!": "کمی آن‌طرف‌تر، حالا طرف شما می‌رانم!",
+  "All winters come at once. Dress warmly.": "همه‌ی زمستان‌ها یک‌جا می‌آیند. گرم بپوشید.",
+  "I sit down now. Good war. Good night.": "من دیگر می‌نشینم. جنگ خوبی بود. شب به‌خیر.",
+  "You walk, I walk. They can dance.": "شما می‌روید، من هم می‌روم. آن‌ها برقصند.",
+  "Every piece is on the board. So is the last move.": "همه‌ی مهره‌ها روی صفحه‌اند. حرکت آخر هم.",
+  "I counted everything. I did not count you.": "همه‌چیز را شمردم. شما را به حساب نیاوردم.",
+  "A good player changes sides once. This is my once.": "بازیکن خوب یک بار طرفش را عوض می‌کند. این همان یک بار من است.",
+  "The whole sea came to see you! Do not be shy!": "تمام دریا به دیدن شما آمده! خجالت نکشید!",
+  "Take the chair on the beach. You earned the view!": "صندلی کنار ساحل مال شما. این منظره حقتان است!",
+  "My mother says I help you today. So I help you!": "مادرم گفته امروز کمکتان کنم. پس کمک می‌کنم!",
+  "Every light on the water tonight is one of ours.": "امشب هر چراغی روی آب، از ماست.",
+  "The tide took everything. It left you standing.": "آب همه‌چیز را برد. شما را ایستاده گذاشت.",
+  "Tonight my boats are quiet for you.": "امشب قایق‌هایم به خاطر شما ساکت‌اند.",
+  "No nest is empty by accident. Look up, all around.": "هیچ لانه‌ای بی‌دلیل خالی نیست. بالا را ببینید، همه طرف را.",
+  "The sky is quiet now. Listen. It is yours.": "آسمان حالا ساکت است. گوش کنید. مال شماست.",
+  "My wings know your colour now. They like it.": "بال‌های من حالا رنگ شما را می‌شناسند. دوستش دارند."
  },
  "data/conquest/coast.json": {
   "White Cape": "دماغه‌ی سفید",
@@ -4950,5 +4983,40 @@
   "GREAT WAVE {0} BEATEN": "موج بزرگ {0} دفع شد",
   "Your best on {0} here is {1}": "رکورد شما اینجا در سطح {0}: {1}",
   "Next: {0}": "بعدی: {0}"
+ },
+ "spies": {
+  "rob it: +{0}": "سرقت: +{0}",
+  "rob it: power out for {0} s": "سرقت: {0} ث بی‌برقی",
+  "rob it: small map frozen for {0} s": "سرقت: نقشه‌ی کوچک {0} ث یخ می‌زند",
+  "rob it: see the base for {0} s": "سرقت: پایگاه را {0} ث می‌بینید",
+  "rob it: the next unit is yours": "سرقت: نیروی بعدی مال شماست",
+  "rob it: its clock starts again": "سرقت: شمارش آن از نو شروع می‌شود",
+  "{0}: yours now": "{0}: حالا مال شماست",
+  "Stolen: {0}": "دزدیده شد: {0}",
+  "Their power is out": "برقشان رفت",
+  "Their small map is frozen": "نقشه‌ی کوچکشان یخ زد",
+  "You see their base": "پایگاهشان را می‌بینید",
+  "Their next unit here is yours": "نیروی بعدی‌شان از اینجا مال شماست",
+  "Their big weapon starts again": "ابرسلاحشان از نو شروع می‌کند",
+  "A spy took {0}": "جاسوسی {0} دزدید",
+  "A spy cut your power": "جاسوسی برقتان را قطع کرد",
+  "A spy froze your small map": "جاسوسی نقشه‌ی کوچکتان را یخ زد",
+  "A spy sees your base": "جاسوسی پایگاهتان را می‌بیند",
+  "A spy gets the next unit here": "جاسوسی نیروی بعدی اینجا را می‌برد",
+  "A spy set your big weapon back": "جاسوسی ابرسلاحتان را به اول برگرداند",
+  "nothing to rob here": "اینجا چیزی برای دزدیدن نیست",
+  "Masked": "با نقاب",
+  "Spy": "جاسوس",
+  "Understudy": "بازیگر",
+  "Rusalka": "روسالکا",
+  "A spy. Looks like an enemy soldier and robs enemy buildings. Comes out again after a theft. No weapon.": "جاسوس. شبیه سرباز دشمن است و ساختمان‌هایش را می‌زند. بعد از سرقت دوباره بیرون می‌آید. سلاح ندارد.",
+  "Scout drones, turrets, walls": "پهپاد شناسایی، برجک، دیوار",
+  "Can swim": "شنا می‌کند",
+  "A spy. Looks like an enemy soldier and robs one enemy building. No weapon.": "جاسوس. شبیه سرباز دشمن است و یک ساختمان را می‌زند. سلاح ندارد.",
+  "Scout drones, turrets, walls, sonar": "پهپاد شناسایی، برجک، دیوار، سونار",
+  "Swims fast, and nobody sees her in deep water": "تند شنا می‌کند و در آب عمیق کسی او را نمی‌بیند",
+  "A spy in your base": "جاسوسی در پایگاه شماست",
+  "Watched! Go away": "زیر نظر! دور شوید",
+  "Goes to rob": "برای سرقت می‌رود"
  }
 }

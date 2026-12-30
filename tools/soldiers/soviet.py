@@ -2,9 +2,9 @@
 import numpy as np
 
 import gear
-from body import ARMS_L, ARMS_R, CLOAK, SKIRT, TORSO, Man
+from body import ARMS_L, ARMS_R, CLOAK, LEGS_L, LEGS_R, SKIRT, TORSO, Man
 from rig import *  # noqa: F401,F403
-from rig import ARM_L, ARM_R, CHEST, FORE_L, FORE_R, HAND_L, HAND_R, HEAD, HIPS, ITEM, PACK, UP, WEAPON, WHEEL, Bones, facing, pitch, roll, unit, yaw
+from rig import ARM_L, ARM_R, CHEST, FORE_L, FORE_R, HAND_L, HAND_R, HEAD, HIPS, ITEM, PACK, SHIN_L, SHIN_R, UP, WEAPON, WHEEL, Bones, facing, pitch, roll, unit, yaw
 
 
 def skirt(m, rows, material, folds=0.020, open=0.10, sides=17, lining=None, edge=None, waves=0.0):
@@ -437,4 +437,130 @@ def spiral(m, c, r):
         m.ball(c + [0, 0, 0.016], [0.050, 0.050, 0.024], "glow_pink", 10, 5)
 
 
-MEN = {"conscripts": conscripts, "grenadiers": grenadiers, "sappers": sappers, "cracker": cracker, "volt-trooper": volt_trooper, "stoker": stoker, "mesmer": mesmer}
+def rusalka():
+    """A woman who comes out of the sea: a dark suit of rubber, brass on her chest, swim fins on her back, and a fur cap with a snorkel standing up through it."""
+    m = Man(198)
+    m.trousers("wet_rubber", "boots_black", wide=0.90, tucked=0.20, folds=0.005)
+    up = [[0, 0.93, -0.004], [0, 0.985, -0.006], [0, 1.075, 0.0], [0, 1.16, 0.004], [0, 1.27, 0.008], [0, 1.37, 0.0], [0, 1.445, -0.014], [0, 1.495, -0.018], [0, 1.540, -0.014]]
+    with m.of(TORSO):
+        m.skin(up, [(0.170, 0.124), (0.182, 0.134), (0.142, 0.110), (0.146, 0.114), (0.172, 0.140), (0.182, 0.132), (0.168, 0.110), (0.108, 0.086), (0.074, 0.076)], "wet_rubber", 16, [2.2, 2.2, 2.2, 2.2, 2.3, 2.5, 2.4, 2.1, 2.0], 0.004, far=(0, 2, 4, 6, 8))
+    m.sleeves("wet_rubber", "leather", wide=0.90, cuff="leather_dark", folds=0.005)
+    for side in (1, -1):    # leather on the knees
+        kn = m.bones.knee * [side, 1, 1]
+        with m.of(SHIN_L if side > 0 else SHIN_R):
+            m.plate(kn + [0, -0.010, 0.080], [0.062, 0.080, 0.028], "leather", (0.15 * side, 0, 1))
+    for side, chain in ((1, LEGS_L), (-1, LEGS_R)):    # a stripe of the side down each leg
+        hip, kn, an = (p * [side, 1, 1] for p in (m.bones.hip, m.bones.knee, m.bones.ankle))
+        spots = [(hip * 0.70 + kn * 0.30, 0.092), (hip * 0.35 + kn * 0.65, 0.082), (kn, 0.077), (kn * 0.62 + an * 0.38, 0.079), (kn * 0.36 + an * 0.64, 0.078)]
+        with m.of(chain), m.whole():
+            m.cloth([[p + [side * r * np.cos(a), 0, 0.008 + r * np.sin(a)] for a in np.array([-0.30, 0.25, 0.80])[::-side]] for p, r in spots][::-1], "team", 0, False, crease=80, far=(0, 2, 4), coarse=[0, 2])
+    with m.of(SHIN_L), m.only(0, 1):    # a knife at her calf
+        m.box([0.200, 0.330, 0.0], [0.028, 0.190, 0.050], "leather_dark", bottom=True, bevel=0.008)
+        m.tube([0.200, 0.420, 0.0], [0.200, 0.505, 0.0], 0.017, "timber", 6)
+        m.box([0.200, 0.425, 0.0], [0.030, 0.014, 0.068], "brass", bottom=True)
+    # A short skirt of leather over the suit, and a belt with weights.
+    skirt(m, [(0.735, 0.262, 0.206, -0.012), (0.85, 0.243, 0.186, -0.010), (0.95, 0.220, 0.162, -0.006), (1.03, 0.180, 0.136, -0.004)], "leather", 0.008, 0.20, edge="brass", lining="leather_dark", waves=0.03)
+    with m.of(TORSO):
+        m.skin([[0, 0.985, -0.005], [0, 1.040, -0.004]], [(0.212, 0.158), (0.186, 0.141)], "leather", 16, 2.3, far=(0, 1))
+        for x in (-0.115, 0.115):
+            with m.only(0, 1):
+                m.box([x, 1.012, 0.140 - 2.0 * (x * x - 0.008)], [0.070, 0.070, 0.044], "warm_steel", bottom=True, bevel=0.010)
+        m.box([0, 1.012, 0.148], [0.080, 0.062, 0.024], "brass", bottom=True, bevel=0.008)
+    with m.of(CHEST):    # the collar and the chest piece of brass
+        m.skin([[0, 1.350, 0.004], [0, 1.425, -0.004], [0, 1.485, -0.012], [0, 1.540, -0.012], [0, 1.556, -0.012]], [(0.196, 0.152), (0.188, 0.144), (0.140, 0.122), (0.106, 0.108), (0.114, 0.116)], "brass", 16, 2.4, far=(0, 1, 2, 4))
+        m.plate([0, 1.300, 0.152], [0.112, 0.092, 0.036], "brass", (0, 0.02, 1), 2.6)
+        m.tube([0, 1.305, 0.165], [0, 1.305, 0.196], 0.055, "warm_steel", 12, bevel=0.008)
+        m.disc([0, 1.305, 0.1965], [0, 0, 1], 0.044, "bone", 12)
+        with m.baked():
+            m.hose([[0, 1.305, 0.198], [0.022, 1.328, 0.198]], 0.004, "warhead", 4)
+            for a in np.linspace(0, 2 * np.pi, 14, endpoint=False):
+                m.ball([0.188 * np.cos(a), 1.395, 0.0 + 0.146 * np.sin(a)], 0.012, "warm_steel", 8, 5)
+        with m.only(0, 1):
+            m.hose([[0.060, 1.285, 0.180], [0.150, 1.230, 0.165], [0.205, 1.180, 0.020], [0.150, 1.160, -0.170]], 0.018, "leather_dark", 6)
+    m.straps("leather", x=0.112, deep=1.02)
+    shoulders(m, "team", 0.98)
+    # A softer jaw, and a small dry smile on one side.
+    m.character("face_diver", "brow_gold", "hair_gold", [(0.018, 0.024, 0.091, 0.008), (0.034, 0.046, 0.105, -0.030), (0.062, 0.065, 0.109, -0.076), (0.098, 0.079, 0.108, -0.100), (0.135, 0.085, 0.103, -0.110), (0.172, 0.088, 0.104, -0.114), (0.215, 0.084, 0.092, -0.108), (0.250, 0.064, 0.066, -0.084), (0.268, 0.030, 0.026, -0.044)],
+                brows=(0.007, 0.002), smile=(0.0085, 0.003), wide=0.026, lips="rouge", nose=0.86, lash=0.0045)
+    with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):
+        # The cap: fur all around, a top in the colour of the side, two flaps that hang loose.
+        t = np.linspace(0, 2 * np.pi, 16, endpoint=False)
+        ring = lambda y, w, d, front=0.0: np.stack([w * np.sin(t), y + front * np.clip(np.cos(t), 0, 1), -0.008 + d * np.cos(t)], 1)
+        m.cloth([ring(0.176, 0.112, 0.124, 0.026), ring(0.186, 0.142, 0.152, 0.018), ring(0.235, 0.152, 0.164), ring(0.285, 0.146, 0.158), ring(0.300, 0.112, 0.124)], "fur_fox", 0.014, True, far=(0, 1, 3, 4))
+        m.skin([[0, 0.262, -0.010], [0, 0.312, -0.012], [0, 0.345, -0.014], [0, 0.356, -0.014]], [(0.128, 0.140), (0.124, 0.136), (0.088, 0.100), (0.030, 0.036)], "team", 14, folds=0.004, ends=True, far=(0, 1, 2, 3))
+        for side in (-1, 1):
+            m.skin([[side * 0.128, 0.215, -0.012], [side * 0.142, 0.130, -0.010], [side * 0.168, 0.070, 0.0], [side * 0.176, 0.028, 0.004]], [(0.028, 0.070), (0.034, 0.078), (0.032, 0.066), (0.020, 0.036)], "fur_fox", 8, 2.4, folds=0.010, ends=True, far=(0, 1, 2, 3))
+            with m.only(0, 1):
+                m.hose([[side * 0.176, 0.034, 0.004], [side * 0.184, -0.030, 0.010]], 0.007, "leather_dark", 4)
+        # Round goggles, pushed up on the fur.
+        for x in (-0.056, 0.056):
+            d = unit([x * 2.6, 0.42, 1])
+            p = np.array([x, 0.236, 0.136])
+            m.tube(p, p + d * 0.046, 0.050, "brass", 12, bevel=0.009)
+            m.disc(p + d * 0.0475, d, 0.040, "visor_amber", 12)
+        with m.only(0, 1):
+            m.tube([-0.018, 0.246, 0.176], [0.018, 0.246, 0.176], 0.012, "brass", 6)
+        m.cloth([[[0.160 * np.sin(a), 0.222 + h, -0.008 + 0.172 * np.cos(a)] for a in np.linspace(0.62, 2 * np.pi - 0.62, 11)] for h in (-0.014, 0.016)], "leather_dark", 0, False, far=(0, 1))
+        # The snorkel.
+        m.hose([[-0.055, 0.320, -0.020], [-0.062, 0.480, -0.030], [-0.068, 0.640, -0.040], [-0.058, 0.700, -0.030], [-0.030, 0.722, 0.0], [-0.010, 0.700, 0.040]], 0.027, "brass", 8)
+        m.tube([-0.0555, 0.335, -0.021], [-0.057, 0.372, -0.023], 0.040, "leather_dark", 8, bevel=0.006)
+        m.tube([-0.0635, 0.510, -0.032], [-0.0665, 0.600, -0.038], 0.035, "team_plate", 8, bevel=0.006)
+        m.tube([-0.014, 0.708, 0.032], [0.000, 0.680, 0.066], 0.038, "warhead", 8, bevel=0.006)
+    # A braid over her shoulder.
+    with m.of(CHEST):
+        path = np.array([[0.085, 1.560, -0.050], [0.135, 1.525, 0.030], [0.122, 1.440, 0.142], [0.112, 1.340, 0.178], [0.106, 1.240, 0.172], [0.104, 1.165, 0.152]])
+        knots = np.linspace(0, 5, 19)
+        m.around([[np.interp(k, range(6), path[:, i]) for i in range(3)] for k in knots], [0.024 if i % 2 else 0.040 - 0.0007 * i for i in range(19)], "hair_gold", 7, folds=0.004, far=(0, 6, 12, 18))
+        m.tube([0.104, 1.185, 0.157], [0.104, 1.160, 0.151], 0.026, "leather_red", 7)
+    with m.of(PACK):    # two small tanks, and the fins crossed over them
+        m.box([0, 1.265, -0.165], [0.240, 0.280, 0.050], "leather", bottom=True, bevel=0.012)
+        for side in (-1, 1):
+            x, z = side * 0.066, -0.235
+            m.skin([[x, 1.060, z], [x, 1.090, z], [x, 1.360, z], [x, 1.410, z], [x, 1.430, z]], [0.040, 0.060, 0.060, 0.040, 0.018], "brass", 10, ends=True, far=(1, 2, 4))
+            with m.only(0, 1):
+                m.tube([x, 1.420, z], [x, 1.465, z], 0.016, "warm_steel", 6)
+        with m.only(0, 1):
+            m.box([0, 1.220, -0.235], [0.262, 0.036, 0.130], "leather_dark", bottom=True, bevel=0.006)
+        for side, z in ((1, -0.325), (-1, -0.352)):
+            with m.turned([side * 0.015, 1.260, z], roll(-side * 0.56)):
+                fin(m)
+        with m.only(0, 1):
+            m.tube([0, 1.262, -0.290], [0, 1.262, -0.385], 0.036, "leather_dark", 8, bevel=0.006)
+    with m.held(), m.only(0, 1):    # a hook of brass for locks
+        m.tube([0, 0, -0.055], [0, 0, 0.050], 0.017, "timber", 6, bevel=0.004)
+        m.tube([0, 0.0, 0.045], [0, 0.0, 0.185], 0.008, "brass", 5)
+        m.tube([0, -0.002, 0.180], [0, 0.030, 0.200], 0.008, "brass", 5)
+    with m.held(ITEM):    # a wet bag with a frame of brass, and what looks out of it
+        m.skin([[0, -0.345, 0], [0, -0.325, 0], [0, -0.225, 0], [0, -0.120, 0], [0, -0.080, 0]], [(0.080, 0.170), (0.098, 0.192), (0.096, 0.186), (0.058, 0.160), (0.034, 0.150)], "wet_leather", 12, 3.0, folds=0.014, ends=True, far=(0, 1, 2, 4))
+        m.skin([[0, -0.262, 0], [0, -0.205, 0]], [(0.111, 0.205), (0.104, 0.199)], "team", 12, 3.0, far=(0, 1))
+        m.box([0, -0.078, 0], [0.076, 0.026, 0.310], "brass", bottom=True, bevel=0.008)
+        for z in (-0.105, 0.105):
+            with m.only(0, 1):
+                m.box([0, -0.205, z], [0.206, 0.200, 0.026], "leather_dark", bottom=True, taper=(0.62, 1))
+        m.hose([[0, -0.070, -0.085], [0, -0.012, -0.062], [0, 0.0, 0.0], [0, -0.012, 0.062], [0, -0.070, 0.085]], 0.014, "leather_dark", 5)
+        m.hose([[0.020, -0.090, 0.050], [0.030, 0.030, 0.105], [0.030, 0.062, 0.135], [0.030, 0.050, 0.165]], 0.013, "warhead", 6)    # a crowbar
+        with m.only(0, 1):
+            m.tube([-0.020, -0.090, -0.050], [-0.030, 0.030, -0.110], 0.011, "warm_steel", 6)
+        with m.only(0, 1):
+            m.box([-0.031, 0.045, -0.117], [0.020, 0.052, 0.056], "warm_steel", bottom=True, bevel=0.005)
+    return m
+
+
+def fin(m):
+    """A swim fin that stands on its heel: a shoe of rubber, and a blade in the colour of the side."""
+    m.around([[0, -0.190, 0], [0, -0.150, 0], [0, -0.030, 0], [0, 0.050, 0]], [(0.040, 0.030), (0.056, 0.038), (0.064, 0.036), (0.074, 0.022)], "wet_rubber", 8, 2.6, far=(0, 1, 3))
+    line = [(0.050, 0.072), (0.200, 0.098), (0.370, 0.128), (0.520, 0.140), (0.555, 0.100)]
+    front = [[[x * w, y + 0.030 * (1 - abs(x)) * (y > 0.5), 0.011] for x in (-1, 0, 1)] for y, w in line]
+    with m.whole():
+        m.cloth(front, "team_plate", 0, False, crease=80, far=(0, 2, 3, 4))
+        m.cloth([[np.array(p) * [1, 1, -1] for p in row][::-1] for row in front], "team_plate", 0, False, crease=80, far=(0, 2, 3, 4))
+    for side in (-1, 1):
+        with m.only(0, 1):
+            m.hose([[side * w, y, 0] for y, w in line[:4]], 0.017, "wet_rubber", 6)
+    with m.only(0, 1):
+        m.tube([0, 0.04, 0], [0, 0.36, 0], 0.025, "wet_rubber", 6, thin=0.015)
+    with m.only(0, 1):
+        m.hose([[-line[3][1], line[3][0], 0], [-line[4][1], line[4][0], 0], [0, line[4][0] + 0.030, 0], [line[4][1], line[4][0], 0], [line[3][1], line[3][0], 0]], 0.012, "wet_rubber", 5)
+
+
+MEN = {"rusalka": rusalka, "conscripts": conscripts, "grenadiers": grenadiers, "sappers": sappers, "cracker": cracker, "volt-trooper": volt_trooper, "stoker": stoker, "mesmer": mesmer}
