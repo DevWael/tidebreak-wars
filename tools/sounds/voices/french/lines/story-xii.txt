@@ -1,11 +1,11 @@
 # Station Twelve: a village, its tea glasses and two great forces
-m_xii1_briefing0 | loin | [front page news, loin rolls wide] La mer s'en va loin, aujourd'hui ! [wounded, a step higher] Je l'ai dit hier. [broad and warm, to the last row] Je l'ai dit à tout le monde ! | -
+m_xii1_briefing0 | prévenu | [front page news, voice rolls wide] La mer se retire loin, aujourd'hui ! [wounded, a step higher] J'avais prévenu hier ! [broad and warm, prévenu rolling to the last row] J'avais prévenu tout le monde ! | -
 m_xii1_briefing1 | aube | [strokes the word like velvet] Toute une ville sous l'eau ! [cool and level, no interest] Rien ne me presse, Commandant. [lets it slip, tiny sharp smile on aube] Je suis là depuis l'aube. | -
-m_xii1_briefing2 | chaise | [a judge, slow and round] Ici, la loi est simple. [two short halves, chaise set down first] Qui pose sa chaise [flat and final] prend la place. | -
-m_xii1_sells0 | Lui | [bright, out of nowhere] Un thé ? [reasonable, level] La mer, elle va pas refroidir. [lifts Lui, already moving on] Lui, si. | -
+m_xii1_briefing2 | chaise | [a judge, slow and round] Ici, la loi est simple. [two even halves, chaise set down firmly] Qui pose sa chaise prend la place. | -
+m_xii1_sells0 | refroidit | [bright, out of nowhere] Un thé ? [reasonable and level, refroidit lifted in passing] La marée peut attendre. Lui, il refroidit. | -
 m_xii1_posts0 | maison | [starts to boast, slows down] Quarante ans que j'attache mon bateau à ces poteaux. [very small for such a chest, maison hushed] C'était la maison de quelqu'un. | -
 m_xii1_gone6 | Courez | [racing, all one breath] Vingt minutes, et la mer revient ! [starter's roar on Courez] Courez ! [yells after them, voice tipping] Non, pas sans les chaises ! | -
-m_xii1_polite0 | prise | [silky, prise laid down softly] Pardonnez-moi, cette place est prise. [lighter, as if ordering dessert] La colonne d'à côté également. | -
+m_xii1_polite0 | aussi | [silky, laid down softly] Pardonnez-moi, cette place est prise. [lighter, ordering dessert, tiny smile on aussi] Vos chars aussi, d'ailleurs. | Pardonnez-moi, cette place est prise. Vos machines aussi, d'ailleurs.
 m_xii1_three-own3 | vous | [bright and small, too polite] Trois chaises ! [quick repair, honey poured over vous] Et moi qui les gardais pour vous ! | -
 m_xii1_that-door0 | toujours | [puzzled lift, short] Ça ? [toujours plain and level] C'est là depuis toujours. [lower, a bit hurt] Personne m'a rien demandé. | -
 m_xii1_sesame1 | ouvre-toi | [trembling with elegance] La Station Douze, Commandant ! Il ne manque que la formule. [clears her throat delicately] Hum... [ouvre-toi wide open, queen of the school play] Sésame, ouvre-toi ! | -
@@ -14,7 +14,7 @@ m_xii1_shove0 | chaise | [never slowing, quite low] Poussez-vous, les enfants. [
 m_xii1_settled2 | verres | [in passing, verres a shade slower] Il y a des verres derrière cette porte. [firmer, even, settled] Je bois mon thé et je rentre. | -
 m_xii1_code0 | verres | [breathes verres like a jewel] Des verres. [quick hushed order] Notez. [long and thin, very slow] Et soulignez. | -
 m_xii1_drunk3 | ramène | [short, contented, closed] J'ai fini. [level, not asking, ramène put down short] On me ramène. [one tone lower, after a stop] Et essuyez vos bottes. | -
-m_xii1_early0 | revient | [howls it, already running, revient highest] Elle revient ! [puffing, defends himself, short of breath] J'ai dit vingt minutes ! [lower, triumphant over his shoulder] J'ai pas dit à partir de quand ! | -
+m_xii1_early0 | revient | [howls it, already running, revient highest] L'eau revient ! [puffing, defends himself, short of breath] J'ai dit vingt minutes ! [lower, triumphant over his shoulder] J'ai pas dit à partir de quand ! | -
 m_xii1_arrived3 | large | [gracious, held a little long] Commandant... [silk with a thread pulled, large wobbles] Mes chaises prennent le large. | -
 m_xii1_cafe0 | café | [counting under his breath, slowing] Vingt-deux chaises, et personne dessus. [hardly believes it, café hummed low] On dirait bien que j'ai un café. | -
 m_xii2_briefing0 | l'autre | [broad, slow count, chest voice] Cette porte a deux poignées. [shorter, proud] Nous, on en a une. [drops close, scandalised, l'autre hissed] Golnar a l'autre. | -
@@ -29,7 +29,7 @@ m_xii2_tent20 | seule | [slower with every word] Quarante paires de pantoufles. 
 m_xii2_tent31 | oreiller | [whisper with a hop in it] La poignée. [amused, oreiller drops lower] Sous l'oreiller. [off again, nothing special] Où voulez-vous qu'elle soit ? | -
 m_xii2_bed-again1 | mieux fait | [hurried, flapping along] Refaites le lit comme il était. [one full stop] Non. [muttering, mieux fait pushed up] Il était mieux fait que ça. | -
 m_xii2_made1 | thé | [small and satisfied] Voilà. [softer, a little guilty, warm on thé] Je lui ai laissé un thé. [fading, quick and kind] C'est la moindre des choses. | -
-m_xii2_elegant4 | aussi | [sings it across the roofs] Quel camp charmant, Commandant ! [dips, velvet over the pin in aussi] Votre poignée aussi [light, tucked away] était sous l'oreiller. | -
+m_xii2_elegant4 | aussi | [sings it across the roofs] Quel camp charmant, Commandant ! [dips, velvet over the pin in aussi] Votre poignée aussi était sous l'oreiller. | -
 m_xii2_swapped0 | échanger | [tired, sinking all the way] Donc, on a passé une nuit blanche... [works it out, échanger deflates] Pour échanger. | -
 m_xii2_caught2 | poignée de porte | [long, delighted, no shame] Ah. [strolling tone, very bright] Je faisais simplement une promenade. [tiny stop, poignée de porte added quite calmly] Avec une poignée de porte. | -
 m_xii2_both2 | éternue | [thick whisper, two heavy steps] On a les deux. Marchez. [pinched through the nose, éternue rising] Et que personne n'éternue. | -
@@ -48,7 +48,7 @@ m_xii3_order1 | portail | [bright, charming, one quick call] Sésame ! Vingt-cin
 m_xii3_guests3 | sucre | [runs in, words stumbling] Ils sont à notre portail ! [voice breaks, completely lost on sucre] Y en a un qui m'a demandé du sucre ! | -
 m_xii3_customer0 | dehors | [calm, without lifting the voice] C'est des clients, Raïs. [patient, slower, firm on dehors] Un client, ça se met pas dehors. | -
 m_xii3_lured4 | deuxième | [small, hardly a caress] Sésame ? [truly hurt, one high crack on deuxième] Je n'en étais qu'au deuxième sucre ! | -
-m_xii3_own-again3 | quand | [broad, stops everyone] La grue attend la mer. [louder word by word, quand long, broad] Je dirai quand. [smug, smaller, rubbed in] Le quand, c'est mon rayon. | -
+m_xii3_own-again3 | quand | [broad, stops everyone] La grue attend la marée. [louder word by word, quand long, broad] Je dirai quand. [smug, smaller, rubbed in] Le quand, c'est mon rayon. | -
 m_xii3_now1 | Maintenant | [loud blast, then shrinking fast] Maintenant ! Non. Attendez. [twice as loud, no doubt left] Maintenant ! | -
 m_xii3_there4 | Doucement | [all in one breath, Doucement drawn tight] Doucement, je vous prie. [quick little plea] C'est ma meilleure grue. [remembers the others, politely lower] Et votre seul phare. | -
 m_xii3_bill3 | ardoise | [unrolling it, on and on] Ça nous fait quatre cent trente thés. [delicate, ardoise tilts upwards] Je mets ça sur l'ardoise ? | -
@@ -89,9 +89,9 @@ m_xii5_names0 | nôtres | [plain, no velvet at all] Des noms sur le mur. [pairs 
 m_xii5_last-two0 | demain | [letter by letter, chest empty] Les deux derniers, {1962|mille neuf cent soixante-deux} : [somebody else's words, careful, flat] « Station Douze : ne sert plus. [trails off, demain left without comment] On rend les verres demain. » | -
 m_xii5_lent0 | long | [bookkeeping, dry and even, no reproach] Je leur en ai prêté douze. [a dry stop, long drawn out] Il est long, leur demain. | -
 m_xii5_twelve0 | verres | [just a woman now, verres very quiet] Douze verres. ... [sits, faint voice, slow and factual] J'ai quatre cents hommes dehors. | -
-m_xii5_said6 | maison | [level, no triumph] Je l'avais dit. Le premier jour. [brisker, ends on maison] Allez, rapportez-les à la maison. | -
+m_xii5_said6 | maison | [level, no triumph] Je vous l'ai dit le premier jour. [brisker, ends on maison] Allez, rapportez-les à la maison. | -
 m_xii5_broke0 | entendu | [quiet and even, entendu slightly longer] J'ai entendu. | -
-m_xii5_sea0 | heure | [whole beach hears it, climbs to heure] Elle revient ! Et à l'heure ! [voice cracking with joy] Que quelqu'un le note ! | -
+m_xii5_sea0 | heure | [whole beach hears it, climbs to heure] La marée revient ! Et à l'heure ! [voice cracking with joy] Que quelqu'un le note ! | -
 m_xii5_all0 | porte | [two clear small notes] Douze. Bien. [slower, no reason given, porte a little lower] Celui-là retourne derrière la porte. | -
 m_xii5_some0 | est cassé | [almost gentle, even, est cassé closed] Ce qui est cassé est cassé. [moves on, plainer, slightly quicker] Celui-là retourne derrière la porte. | -
 m_xii5_six0 | moi | [first-day fresh, loud, moi rings bright] Dont six à moi ! | -
@@ -99,4 +99,4 @@ m_xii5_why0 | porte | [halts, porte high and short] Derrière la porte ? [gentle
 m_xii5_because0 | revenir | [simple, nearly nothing] Quand on laisse un verre, [a stop, then revenir, left open] il faut bien revenir. | -
 m_xii5_wash0 | vaisselle | [slow, one by one] Vous avez tous bu. [pleasant, light tap on vaisselle] Qui fait la vaisselle ? | -
 m_xii5_me0 | éponge | [outrage, very high] Moi ? ... [long stop, then éponge small and practical] Où rangez-vous l'éponge ? | -
-m_xii5_night0 | enfants | [soft, already turning away] Bonne nuit, [short and warm, then dark] les enfants. | -
+m_xii5_night0 | enfants | [soft, already turning away, short on enfants] Bonne nuit, les enfants. | -

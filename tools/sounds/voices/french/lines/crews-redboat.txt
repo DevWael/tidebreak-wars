@@ -7,7 +7,7 @@ v_redboat_move0 | porte | [rocked gently, long wave on porte] L'eau nous porte. 
 v_redboat_move1 | dort | [barely there, warm on dort] Le bébé dort. | -
 v_redboat_move2 | glisse | [short and neat, wood on wood] On lève les rames. [drawn out long over still water on glisse] On glisse. | -
 v_redboat_move3 | éclabousse | [quick small hush, smiles on éclabousse] On n'éclabousse pas. | -
-v_redboat_move4 | tôt | [confided softly] Les poissons [in low earnest, tucks tôt in] se lèvent tôt. | -
+v_redboat_move4 | tôt | [confided softly, tucks tôt in] Les poissons se lèvent tôt. | -
 v_redboat_attack0 | douceur | [draws the oar through, softly stretched on douceur] En douceur, les gars. | Ramez doucement.
 v_redboat_attack1 | allez | [holds them on a thread] Sans bruit... [breath bursts free on allez, still hushed] allez ! | Sans bruit... on entre.
 v_redboat_attack2 | réveil | [sincere and soft, dips on réveil] Désolé pour le réveil. | Désolé du dérangement.

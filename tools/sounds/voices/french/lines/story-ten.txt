@@ -6,7 +6,7 @@ m_ten1_hello0 | majuscules | [hearty, rings across the lake] Bonjour ! [friendly
 m_ten1_three0 | trois | [counts, no melody] Trois caisses. Une est à nous. [a breath, then trois like a stone] On ouvre les trois. | -
 m_ten1_bolts0 | père | [turns one over, nearly nothing] Des boulons… [rough, almost no voice left on père] C'est mon père qui les a commandés. [back to work, a shade too quick] Je peux enfin finir deux chars. | Des boulons. C'est mon père qui les a commandés. Je peux enfin finir deux machines.
 m_ten1_clocks0 | quatre cents | [bursts out, high] Attention ! [running, one breath] Les coucous de mon père ! [voice cracks upward on quatre cents] Il y en a quatre cents ! | -
-m_ten1_ring0 | tout le monde | [eyes shut, a long stop between the words] Ils sonnent tous. [suffers patiently, tout le monde long and flat] Maintenant, tout le monde [lets the rest fall] sait où on est. | -
+m_ten1_ring0 | tout le monde | [eyes shut, a long stop between the words] Ils sonnent tous. [suffers patiently, tout le monde long and flat] Maintenant, tout le monde sait où on est. | -
 m_ten1_awake1 | Dix | [pops up, bright and breathless] Bonjour ! [stumbles, then lands proudly on Dix] Je suis la Station Dix ! [hops up, eager] On est toujours en {1962|mille neuf cent soixante-deux} ? | -
 m_ten1_no0 | Non | [one stone, laid down carefully] Non. | -
 m_ten1_late3 | retard | [one frightened gasp, retard squeaked high] Alors je suis en retard ! [falls straight into joy, racing] Je démarre la mer tout de suite ! | -
@@ -15,15 +15,15 @@ m_ten1_up0 | sec | [firm, short pull on sec] Mettez-la au sec, Commandant. [lowe
 m_ten1_truck1 | Encore | [giggling, still dizzy] Le camion s'est renversé ! C'était génial ! [small and sweet, begs on Encore] Encore, s'il vous plaît ! | -
 m_ten1_truck-wet1 | nager | [amazed, long on nager] Le camion est parti nager ! [out of breath, hardly believes it] C'était génial ! [tiny, on tiptoe, hoping] Encore, s'il vous plaît ! | -
 m_ten1_arrives1 | bien | [bursts in, all in one breath] Un exercice ! J'adore les exercices. [suddenly small, bien rises and waits] C'était bien ? | -
-m_ten1_stood0 | dedans | [drops fall between the words] Tu as appelé la mer. [no blame, dedans low and heavy] On était dedans. | -
+m_ten1_stood0 | dedans | [drops fall between the words] Tu as fait venir l'eau. [no blame, dedans low and heavy] On était dedans. | -
 m_ten1_thanks0 | Merci | [opens like a window, sings it] Merci ! | -
-m_ten1_crane0 | grue | [content, grue polished with a tiny lift] Ma grue est en route. [neat, closes the matter] Elle va ramasser les caisses. | -
+m_ten1_crane0 | route | [content, tiny lift on route] Mon camion-grue est en route. [neat, closes the matter] Il va ramasser les caisses. | -
 m_ten1_property0 | colis | [doorbell manners, smooth, colis slightly longer] Je viens chercher mon colis. [mild, unhurried, the end stays level] Merci de le tenir prêt. | -
 m_ten1_fragile0 | fragile | [high, horrified, fragile nearly cracks] C'est marqué fragile ! [pleads down the line, panting] Tirez avec précaution, tout le monde ! | C'est marqué fragile ! Allez-y avec précaution, tout le monde !
 m_ten1_guards0 | gardes | [climbs, bursting with pride on gardes] J'ai appelé mes gardes ! [quick, already sure of the applause, bright] Ils vont nous aider ! | -
 m_ten1_names0 | noms | [all the air goes out, falling] Oh… [tiny, slower, sinking on noms] Ils ne connaissent pas encore vos noms. | -
 m_ten1_scarf1 | écharpe | [teeth together, clipped, shivering slightly] L'eau est froide. [stubborn, écharpe flat and heavy] Je garde l'écharpe. [one hard push forward] J'envoie des chars. | L'eau est froide. Je garde l'écharpe. J'envoie du monde.
-m_ten1_leaves2 | Presque | [presents it, broad and grand] Et la mer rentre chez elle. [boasts loudly, then shrinks on Presque] Pile à l'heure ! Presque ! [small, rising, holds her breath] C'était bien ? | -
+m_ten1_leaves2 | Presque | [presents it, broad and grand] Et l'eau rentre chez elle ! [boasts loudly, then shrinks on Presque] Pile à l'heure ! Presque ! [small, rising, holds her breath] C'était bien ? | -
 m_ten1_praise0 | machine | [unsure, behind his hand, half whispered] On ne félicite pas une machine, Commandant. [a stop, breath out] C'est… [machine soft, no longer believes it] une machine. | -
 m_ten1_page0 | milieu | [reading aloud, a proud beginner, singsong] Mon manuel s'arrête à la page cinquante, [same tune, milieu lifts, cut off mid-flight] au beau milieu d'une | -
 m_ten1_half0 | coffre | [friendly, quite without surprise, level] Évidemment. [slower, coffre shut like a heavy door] L'autre moitié est dans notre coffre. | -
@@ -38,7 +38,7 @@ m_ten2_briefing0 | presque tout | [recites it, bright and careful] Le manuel a c
 m_ten2_briefing1 | serrures | [corrects her kindly, level and quick] Les cinquante autres sont au Fort de la Fourche. [proud, tender, slower towards serrures] Le coffre a trois serrures. | -
 m_ten2_briefing2 | trois chars | [bored nod, low and flat] Trois serrures. [same tone, trois chars closes the sum] Commandant, prenez trois chars. [afterthought, mumbled lower into the beard] Et des soldats. | Trois serrures. Commandant, prenez trois engins. Et du monde.
 m_ten2_march3 | porte | [low, done with waiting] On a assez de chars. [a breath, then almost friendly, porte settles] On va frapper à la porte. | On a ce qu'il faut. On va frapper à la porte.
-m_ten2_hello0 | Deux fois | [rushing past, wind in her hair] Maintenant, la mer, c'est moi ! [overtakes herself, leaps up on Deux fois] Deux fois plus vite que l'ancienne ! | -
+m_ten2_hello0 | Deux fois | [rushing past, wind in her hair] Maintenant, les marées, c'est moi ! [overtakes herself, leaps up on Deux fois] Deux fois plus vite qu'avant ! | -
 m_ten2_field0 | champ | [urgent for him, slightly quicker, low] Construisez vite, Commandant. [sees it coming, champ sinks slowly] Mes chars sont dans un champ. | Construisez vite, Commandant. Mes engins sont dans un champ.
 m_ten2_early0 | bien | [announced broad and beaming, very loud] Marée haute ! Quatre minutes d'avance ! [quiet at once, hopeful rise on bien] C'était bien ? | -
 m_ten2_float0 | chars | [begins, loses the breath] Ils étaient… [barely a hum, goodbye in chars] dans le champ, mes chars. | Ils étaient dans le champ, mes engins.
@@ -46,7 +46,7 @@ m_ten2_nicely0 | bien | [honest wonder, bien soft and round] Et comme ils flotte
 m_ten2_fair0 | cuisine | [two even scales, cuisine a tap higher] Vous visitez mon coffre, je visite votre cuisine. [satisfied, comes down to rest] C'est équitable. | -
 m_ten2_sorry0 | vraies | [bouncing on the beat, vraies cheerfully drawn out] Ceci est un exercice ! Les balles sont vraies. [lower, has reassured herself] C'est la page douze qui le dit. | Ceci est un exercice ! Le bruit est vrai. C'est la page douze qui le dit.
 m_ten2_evening0 | Finissons-en | [mild and regretful, running even] Il est tard, et demain, on travaille. [napkin folded, Finissons-en firmer and lower] Finissons-en. | -
-m_ten2_locks0 | touche | [hushed, nearly on tiptoe] Le fort est ouvert. [craftsman's respect, slower] Moi, les serrures de Henning, [a stop, touche just breath] j'y touche pas. | -
+m_ten2_locks0 | touche | [hushed, nearly on tiptoe] Le fort est ouvert. [craftsman's respect, slower] Moi, les serrures de Henning, [a stop, touche just breath] je n'y touche pas. | -
 m_ten2_opened1 | après-midi | [hurt, slow, higher at the end] Les trois serrures ? [admiration gets in, après-midi warm and long] En un après-midi ? | -
 m_ten2_copy1 | toujours | [smells smoke, brief, low and clipped] Le manuel brûle. Il y a une copie dans le coffre. [deep respect, lower, leans on toujours] Henning a toujours une copie. | -
 m_ten2_read1 | monsieur | [high, out of breath] Formidable ! [chatting on, bright, monsieur sung high] Et un gentil monsieur vient de me demander ma moitié à moi ! | -
@@ -80,7 +80,7 @@ m_ten3_older1 | plus vieux | [flat, unmoved] C'était un vieux char. [a dark lit
 m_ten3_both1 | bienvenue | [correct and dry] Page cinquante-deux. [caught by the word, bienvenue slows, softens] Chère collègue, bienvenue. [quiet and shy, hands it over] À vous. | -
 m_ten3_glad1 | heureux | [flat as a gas bill, stumbles on heureux] Nous sommes heureux… [swallows, finishes the sentence quietly] que tu sois là. [mutters, ears hot] Qui écrit des choses pareilles ? | -
 m_ten3_page-three0 | page trois | [high with alarm, page trois the peak] Mes gardes ! Ils en sont encore à la page trois ! [lower and close, almost ashamed] Ils ne lisent pas vite ! | -
-m_ten3_louder0 | Plus fort | [called against a storm, all on one note] Page cinquante-trois. Les gardes peuvent rentrer chez eux. [elbows him, hoarse, Plus fort above everything] Plus fort, Gleb ! | -
+m_ten3_louder0 | Plus fort | [called against a storm, well apart] Page cinquante-trois. Les gardes peuvent rentrer chez eux. [hoarse, Plus fort above everything] Plus fort, Gleb ! | - | speed=normal
 m_ten3_shout0 | chez eux | [huge and slow, from the chest] {LES GARDES PEUVENT RENTRER|Les gardes peuvent rentrer} [chez eux rolls out over the sea] {CHEZ EUX|chez eux}. | -
 m_ten3_nine-now0 | images | [sports reporter, racing and loud] Ils en sont à la page neuf ! [melts, images long and sweet] Ils aiment bien les images ! | -
 m_ten3_end-of-page3 | bien | [cheers, all out of breath] Ils rentrent chez eux ! [to one, eager, bien leaps up] C'était bien ? [to the other, quick and lower] Hein ? [back again, thinner] Hein ? | -
@@ -89,21 +89,21 @@ m_ten3_exactly0 | exactement | [all the bounce gone] Oui… [careful, slow, exac
 m_ten3_gone0 | partie | [breaks off reading, low and bare] Gleb… [quiet as an empty room, partie barely voiced] Elle est partie. [no reproach, soft, one slow fall] Que lui avez-vous dit ? | -
 m_ten3_told0 | partir | [answers, then hears it, partir fading] Je lui ai dit de partir… [air leaves, voice drops] Elle écoute très bien. | -
 m_ten3two_wet-tank0 | essayé | [water at the hatch, still slow to alarm] Lâchez le levier, Commandant. [for the record, very level] Mon char ne sait pas nager. [very dry for a wet man, essayé drops] J'ai essayé. | Lâchez le levier, Commandant. Ma machine ne sait pas nager. J'ai essayé.
-m_ten3two_swim0 | mer | [reads it fast and firm] Page neuf : les gardes ne savent pas nager. [urgent, still correct, mer called out] La mer, Commandant, je vous prie ! | -
+m_ten3two_swim0 | De l'eau | [reads it fast and firm] Page neuf : les gardes ne savent pas nager. [urgent, still correct, De l'eau called out] De l'eau, Commandant, je vous prie ! | -
 m_ten4_briefing0 | disparu | [official tone, but disparu comes out hollow] La Station Dix a disparu, et la mer s'est arrêtée. [slower, quieter, no form left] C'est marée basse partout. | -
 m_ten4_briefing1 | moi | [to his boots, breath first] Elle est partie dans la jungle. [takes the blame, moi low and plain] C'est moi… [one step lower, worn thin] qui lui ai dit de partir. | -
 m_ten4_briefing2 | ensemble | [firm, order restored] Alors nous allons la chercher. [warmer, wide on ensemble] Tous ensemble. [mild, dry, one tone lower] Et sans bruit, Gleb. | -
 m_ten4_game0 | adore | [small and damp, then lights up] Vous me cherchez ? [tries to whisper, adore bursts out anyway] J'adore ce jeu ! [giggling, tries to be quiet] C'est froid ! | -
 m_ten4_too0 | aussi | [quick, under his breath, aussi tapped exactly] Ses gardes la cherchent aussi. [a tone lower, dislikes it] Ils ont des chars. | Ses gardes la cherchent aussi. Ils ont de gros engins.
 m_ten4_cold10 | Froid | [pops out high, all glee] Froid ! | -
-m_ten4_warm10 | chauffe | [squeezed thin, high, little air] Ça chauffe ! | -
+m_ten4_warm10 | chauffez | [squeezed thin, high, little air] Vous chauffez ! | -
 m_ten4_radar10 | trichons | [startled whisper, quick and sharp] Là ! Mon radar l'a trouvée. [lower, ashamed, trichons almost swallowed] Ne lui dites pas que nous trichons. | -
 m_ten4_found12 | Trouvée | [bursts out radiant, Trouvée long and high] Trouvée ! [muffled in a hug, lower] Vous êtes forts ! | -
 m_ten4_order0 | ordre | [starts gently, does not trust it] Reviens. [stiffer, hides behind ordre, a little louder] C'est un ordre. | -
 m_ten4_exact1 | va-t'en | [quotes him, same tune, va-t'en clipped] Tu as dit : va-t'en. [helpful, clear and light, no anger] Je fais exactement ce que tu dis. | -
-m_ten4_off12 | nord | [slow, forgets to be official] Elle marche dans la mer. [clears his throat, nord exact again, level] Vers le nord, je crois. | -
+m_ten4_off12 | nord | [slow, forgets to be official] Elle marche dans l'eau. [clears his throat, nord exact again, level] Vers le nord, je crois. | -
 m_ten4_cold20 | Glacial | [short, teeth chattering] Froid ! [one long low shiver, sliding down Glacial] Glacial ! | -
-m_ten4_warm20 | respire plus | [a hiss about to burst] Ça chauffe ! [cheeks full, respire plus squeaks out] Je ne respire plus ! | -
+m_ten4_warm20 | respire plus | [a hiss about to burst] Chaud ! Très chaud ! [cheeks full, respire plus squeaks out] Je ne respire plus ! | -
 m_ten4_friendly0 | aimable | [much too casual, light, slightly sung] Gleb, avez-vous déjà essayé… [on tiptoe, aimable rises very softly] d'être aimable ? | -
 m_ten4_never0 | Quand | [one slow breath in, then sincere, rising] Quand ? | -
 m_ten4_radar20 | rien vu | [practised criminal, lips closed] Je l'ai de nouveau sur le radar. [lower, rien vu sealed like a letter] Nous n'avons rien vu. | -
@@ -113,13 +113,13 @@ m_ten4_beautiful1 | beau | [slow, in awe, beau hardly breathed] Il est très bea
 m_ten4_off22 | mémoire | [praises it, mémoire hurts, a shade lower] Elle a bonne mémoire. | -
 m_ten4_whisper0 | chuchoter | [barely voiced, thinking] À l'est, je crois. [one listening breath, sinks softly into chuchoter] J'entends quelqu'un chuchoter. | -
 m_ten4_cold30 | chercher | [begins the game brightly, voice falters] Froid ! [the real voice, very small, leans on chercher] Continuez à me chercher, s'il vous plaît. | -
-m_ten4_warm30 | sans bruit | [grown up all at once, low] Ça chauffe. [softer still, sans bruit stroked tenderly] Mais sans bruit, s'il vous plaît. | -
+m_ten4_warm30 | sans bruit | [grown up all at once, low] Très chaud. [softer still, sans bruit stroked tenderly] Mais sans bruit, s'il vous plaît. | -
 m_ten4_radar30 | attend | [exact, then the voice softens] Elle ne bouge plus. [realises it, attend gently slows down] Je crois qu'elle nous attend. | -
 m_ten4_found32 | journée | [hushes you with a smile] Chut. L'ancienne dort ici. [close, private, a small pride in journée] Je lui raconte ma journée. | -
 m_ten4_snores0 | appoint | [one soft snore, no letters] Zzz… [from far below, appoint still courteous] Merci de faire l'appoint. | -
 m_ten4_now1 | Dites-le | [firm and close, urging on Dites-le] C'est le moment, Gleb. Dites-le. [quicker, turned to the noise] Nous retenons les gardes. | -
 m_ten4_i0 | Je | [on his knees, a rasp] Station Dix. [opens his mouth, Je breaks into breath] Je... | -
-m_ten4_longer0 | facile | [rough, almost pleading, facile comes hard] C'est pas facile. [over his shoulder, hurried] Tirez encore un peu, Commandant. | C'est pas facile. Encore un petit moment, Commandant.
+m_ten4_longer0 | facile | [rough, almost pleading, facile comes hard] Ce n'est pas facile. [over his shoulder, hurried] Tirez encore un peu, Commandant. | Ce n'est pas facile. Encore un petit moment, Commandant.
 m_ten4_nearly0 | P | [encouraging, loud and warm, climbing] Vous y êtes presque, Gleb. [a teacher's hint, P popped with the lips, bright] Ça commence par un P. | -
 m_ten4_sorry2 | Pardon | [cap off, Pardon hardly a voice] Pardon… [breath, then simply] Reviens. [the last stone falls] S'il te plaît. | -
 m_ten4_book0 | Pardon | [curious, Pardon climbing into a question] Pardon ? [leafing fast, forward and back] Ce n'est pas dans le manuel. | -
@@ -131,15 +131,15 @@ m_ten4two_briefing2 | grand bruit | [soft, every word on tiptoe] Alors Gleb la c
 m_ten4two_shy10 | sors pas | [from the leaves, muffled, sors pas stubborn, short] Je ne sors pas ! [higher, smaller, no air left] Les gardes vont me voir ! | -
 m_ten4two_shy20 | chez eux | [one sharp hiss] Chut ! Des gardes ! [squeezed whisper, tumbling along, chez eux on top] Il faut d'abord qu'ils rentrent chez eux ! | -
 m_ten5_briefing0 | deux camps | [deep contented breath] Le printemps au Mont. [pouring, in no hurry, deux camps warm and wide] Les deux camps sont là, et le thé est prêt. | -
-m_ten5_briefing1 | seule | [gruff as weather, seule sinks slowly] Aujourd'hui, la Station Dix est seule avec la mer. [warmth leaks out, brushed away quickly] C'est son premier service. | -
+m_ten5_briefing1 | seule | [gruff as weather, seule sinks slowly] Aujourd'hui, la Station Dix est toute seule. [warmth leaks out, brushed away quickly] C'est son premier service. | -
 m_ten5_briefing2 | nerveuse | [too fast, voice shaking, nerveuse wobbles] Je ne suis pas nerveuse ! [stops short, wants to know, lower] C'est quoi, nerveuse ? | -
 m_ten5_sandwiches0 | chars | [calls it downhill, light and open] Bonjour, Commandant ! J'ai apporté des sandwichs. [remembers them, proud, booming on chars] Et deux chars ! | Bonjour, Commandant ! J'ai apporté des sandwichs. Et deux gros engins !
 m_ten5_used0 | habitue | [dry and brisk, introduces him] C'est Hatem, Commandant. [softens, habitue lands a little late] On s'y habitue. | -
 m_ten5_there2 | oublié | [frozen smile, lips closed, thin] Tout le monde me regarde. [a thread of a voice] Comment ça marche, la mer ? [panic swallowed, oublié squeezed thin] J'ai oublié ! | -
 m_ten5_nerves1 | Aidez-la | [doctor at the bedside, steady] Ce n'est que le trac. [exact directions, quicker] Il y a un levier sur la place. [lower, asks a favour, Aidez-la opens warmly] Aidez-la, Commandant. | -
 m_ten5_department0 | inspection | [talking in her sleep, softly precise on inspection] Tout premier service fait l'objet d'une inspection. [barely audible, a small drop] Désolée. [sighs, a family matter] C'est mon ancien bureau. | -
-m_ten5_not-always0 | toujours | [low and narrow, almost bored] Ils arrivent par le sable. [one dark note] Bien. [wise from wet boots, leans on toujours] Le sable, c'est pas toujours du sable. | -
-m_ten5_colleague0 | préférée | [greets an old friend, sings out préférée] Ah, la mer ! Ma collègue préférée ! [lower, sly and teasing] Maintenant, il leur faut des bateaux ! | -
+m_ten5_not-always0 | toujours | [low and narrow, almost bored] Ils arrivent par le sable. [one dark note] Bien. [wise from wet boots, leans on toujours] Le sable, ce n'est pas toujours du sable. | -
+m_ten5_colleague0 | préférée | [greets an old friend, sings out préférée] Ah, la marée ! Ma collègue préférée ! [lower, sly and teasing] Maintenant, il leur faut des bateaux ! | -
 m_ten5_high1 | bateau | [alert, quick and clear, bateau lifts] Marée haute ! Maintenant, ils viennent en bateau. [tired of offices, lower and drier] Ils ont un formulaire pour tout. | -
 m_ten5_beginning0 | début | [a spark catches, voice jumps on début] Je me rappelle le début ! [step by step, very careful, low] D'abord, de l'eau. [asks it, hoping hard, voice up] Et après, encore de l'eau ? | -
 m_ten5_nearly-all0 | presque tout | [soft and steady, presque tout carried warmly] C'est presque tout. [breathes it with her] Respire lentement. | -
@@ -156,7 +156,7 @@ m_ten5_sea-water0 | Bravo | [straight face, thin ice] C'est de l'eau de mer… [
 m_ten5_passed0 | collègue | [one soft stamp] Admise. [equals now, leans gently on collègue] Bravo, chère collègue. [drifting off, content, slower and softer] Veuillez éteindre en sortant. Bonne nuit. | -
 m_ten5_page0 | heureuse | [soft and slow, gives up searching] Il n'y a pas de page pour ça… [finds it, heureuse hardly aloud] Je crois que je suis heureuse. | -
 m_ten5_write0 | écrit | [gruff, thick voice, écrit quite simple] Alors on en écrit une. | -
-m_ten5two_waits0 | attendra | [flat, no hurry, heavy steps] Si je suis en retard, lâchez le levier. [thinks it only polite, attendra calm and low] La mer m'attendra. | -
+m_ten5two_waits0 | attendra | [flat, no hurry, heavy steps] Si je suis en retard, lâchez le levier. [thinks it only polite, attendra calm and low] La marée m'attendra. | -
 m_ten5two_siren3 | sable | [tears through the siren, highest on sable] Gleb, quittez le sable ! [scolding, scared for him, tumbling down] La mer ne sait pas que vous êtes notre ami ! | -
 m_ten5two_slowly0 | poli | [settled, heavy and sure] Quand je me mets devant, il s'arrête. [grants him that, poli a shade warmer] Il est poli. [brief, one tone up] Vous, amenez l'eau. | -
 m_ten5two_wet0 | note | [smooth, half a smile hidden] L'Inspecteur est mouillé. [neutral again, level, note neatly clipped] Il en a pris note. | -

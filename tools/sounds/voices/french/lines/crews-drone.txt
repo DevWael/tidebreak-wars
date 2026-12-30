@@ -7,7 +7,7 @@ v_drone_move0 | Youpi | [evenly, no slope at all] Encore une colline. [one tiny 
 v_drone_move1 | gauche | [lip-close, gauche nudged half a tone up] Pouce gauche. | -
 v_drone_move2 | levée | [nearly proud, light, levée lifts] Je me suis même pas levée. | -
 v_drone_move3 | Encore un | [guide's microphone voice, politely rising] À votre gauche, un nuage. [same voice, Encore un flatter and longer] Encore un. | -
-v_drone_move4 | Toujours | [monotone, half asleep] Tout droit. [stretched thin, Toujours sinking through the floor] Toujours. | -
+v_drone_move4 | Toujours | [monotone, half asleep] Tout droit. [flat, Toujours sinks a little] Toujours. | -
 v_drone_attack0 | Clic | [crisp as a switch on Clic, then sinking, bored] Clic. Voilà. | Hop. Voilà.
 v_drone_attack1 | plus | [slides nearer, voice narrowing on plus] Ne bougeons plus. [short, polite, already finished] Merci. | Restez là. Merci.
 v_drone_attack2 | Suivant | [bored but brisk, leans on Suivant, rest swallowed] Suivant, s'il vous plaît. | C'est à qui ?

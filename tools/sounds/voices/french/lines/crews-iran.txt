@@ -7,6 +7,6 @@ v_iran_move1 | réveillée | [awed, skimming, soft weight on réveillée] Pas un
 v_iran_move2 | déchausse | [cradled, slow tide in it] Tout dort. [neat, brisk, pinprick on déchausse] On se déchausse. | -
 v_iran_attack0 | piqûre | [lazy and close, then sharp on piqûre] Une petite piqûre ! | Une petite abeille !
 v_iran_attack1 | bouh | [draws everything towards her, long breath] Chut... [flings the curtain wide on bouh] bouh ! | Chut... coucou !
-v_iran_attack2 | nous | [once-upon-a-time, floating] Une nuit calme, une mer calme... [springs from the page, laughing on nous] et nous ! | Une nuit calme, une mer calme... surprise !
+v_iran_attack2 | nous | [once-upon-a-time, floating] Une nuit calme, un port calme... [springs from the page, laughing on nous] et nous ! | Une nuit calme, un port calme... surprise !
 v_iran_retreat0 | finie | [last breath out, finie almost gone] L'histoire est finie. | Je ferme le livre.
 v_iran_retreat1 | demain | [dangles it, teasingly out of reach, high] La suite... [sinks softly, demain under a blanket] demain soir. | La fin... demain soir.

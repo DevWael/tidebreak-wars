@@ -9,7 +9,7 @@ v_engineer_move2 | rien | [sharp alarm, highest on rien] Touchez à rien ! [runn
 v_engineer_move3 | marteau | [sudden sharp call, hard on marteau] Attention, le marteau ! | -
 v_engineer_move4 | vis | [rattles along, almost humming] Et à la fin, [gloomy prophecy, sinks on vis] il manquera une vis. | -
 v_engineer_attack0 | serrures | [matter-of-fact and brisk, serrures snapped shut] On change les serrures. | On change la porte.
-v_engineer_attack1 | Dehors | [narrows her voice, aims] Cette vis, là. [flicks it away, crisp on Dehors] Dehors ! | Ce truc, là. Ouste !
+v_engineer_attack1 | Dehors | [narrows her voice, aims] Toi, la petite vis... [flicks it away, crisp on Dehors] Dehors ! | Toi, le petit truc... Ouste !
 v_engineer_attack2 | bricolé | [outraged, voice cracks on bricolé] Mais qui a bricolé ça ? | Mais qui a peint ça ?
 v_engineer_attack3 | travers | [offended, leans long on travers] Ce mur est de travers. [brightens at once, marching off] J'arrange ça. | Cette porte est de travers. J'arrange ça.
 v_engineer_attack4 | grosse clé | [full throat, runs up to grosse clé] Passez-moi la grosse clé ! | Passez-moi l'autre clé !

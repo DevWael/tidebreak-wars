@@ -5,7 +5,7 @@ v_egypt_select3 | bien | [caught, smoothing it over fast] On parlait de vous. [a
 v_egypt_move0 | chante | [pulls on the beat, opens on chante] On chante, les gars ! | -
 v_egypt_move1 | chansons | [hums it, chansons held long] Deux chansons, [rocks lightly down] et on y est ! | -
 v_egypt_move2 | tonton | [hooting merrily, swings up on tonton] Pardon, tonton, on passe ! | -
-v_egypt_attack0 | frais | [market cry, frais long and sung] Il est frais, mon poisson ! | Regardez, c'est tout frais !
+v_egypt_attack0 | frais | [market cry, frais wide and sung] Il est frais, mon poisson ! | Regardez, c'est tout frais !
 v_egypt_attack1 | moi | [generous roar, leans on moi, rolls down] C'est moi qui régale ! | C'est ma tournée !
 v_egypt_attack2 | gratuit | [wraps it up, businesslike tune] Un pour vous... [cannot resist, tosses gratuit higher] et un gratuit ! | Un pour vous... et un cadeau !
 v_egypt_retreat0 | pastèque | [breathless with fun, high on pastèque] Sauvez la pastèque ! | Emportez la pastèque !
