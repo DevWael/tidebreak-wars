@@ -1,0 +1,12 @@
+v_france_select0 | 记得 | [one cool drop] 哦。 [silken reproach, 记得 lifted, end falls] 您还记得我。 | -
+v_france_select1 | 快 | [light as foam] 心情不错。 [snipped off, 快 short and sharp] 请快点。 | -
+v_france_select2 | 请 | [obliging, trailing] 行…… [little correcting lift on 请, then down] 下次说请。 | -
+v_france_select3 | 假装 | [candid, almost merry, 假装 lightly lifted] 我刚才假装 [airily, tossed away behind her] 没听见。 | -
+v_france_move0 | 起身 | [mild sigh, slides down on 起身] 好吧，我起身了。 | -
+v_france_move1 | 两步 | [brisk, equal light taps from 两步] 两步，不能再多。 | -
+v_france_move2 | 晚 | [plain and quick, nothing special] 人要早到， [relishes it, lower, long on 晚] 出场要晚。 | -
+v_france_attack0 | 可以 | [sparkling, quick, 可以 tossed up high] 可以吗？ [sweeps on, loud, victorious drop] 谢谢。 | 借一下。谢谢。
+v_france_attack1 | 完美 | [snaps bright, a flash of pride on 完美] 完美。 [bored at once, low, end dropped] 老样子。 | 很好。老样子。
+v_france_attack2 | 送 | [gracious, rising] 不用谢。 [light, brightly tied off on 送] 送你们的。 | 请收下。送你们的。
+v_france_retreat0 | 散步 | [unbothered, even steps, 散步 drawn out] 我是散步， [distaste, drier, barely touched] 不是跑。 | 我在逛街，不是赶路。
+v_france_retreat1 | 丝巾 | [effort hidden, short breath, up on 丝巾] 我丝巾歪了没有？ | 我帽子还在不在？
