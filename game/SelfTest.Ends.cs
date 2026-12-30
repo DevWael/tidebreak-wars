@@ -55,13 +55,22 @@ public partial class SelfTest
         for (int n = 0; n < 3; n++)
         {
             await Hit("Go");
+            if (await Soon(() => Find<LoadingScreen>(main).Any(l => !l.IsQueuedForDeletion()), 10))
+            {
+                await Frames(2);
+                string[] names = [.. Find<Label>(Find<LoadingScreen>(main).Last()).Select(l => l.Text.ToUpperInvariant())];
+                Check("only who plays reads \"You\" while it loads, who watches two names", names.Contains("YOU") != host.Watches && (!host.Watches || names.Contains("SAMI") && names.Contains("LENA")), string.Join(", ", names));
+            }
             battle = await Begins(battle);
             Check($"match {n + 1} of the tournament: who has to wait watches", host.Watches == battle.LooksOn && host.Watches == host.Persons.All(p => p.Key != me));
+            await Soon(() => main.Hud!.Part<ScorePanel>().Rows.Count == 2, 10);
+            Check("the own row of the score is the first one", host.Watches ? main.Hud!.Part<ScorePanel>().Rows is [{ Side: 0 }, { Side: 1 }] : main.Hud!.Part<ScorePanel>().Rows is [{ Name: "YOU" } mine, _] && mine.Side == battle.Side, string.Join(", ", main.Hud!.Part<ScorePanel>().Rows));
             // The last one is long enough for a replay.
             if (n == 2) { host.SetPace(1600, false); await Soon(() => battle.Now.Tick > 70 * Tide.TicksPerSecond, 120); host.SetPace(100, false); }
             battle.Match.Points[0] = battle.Match.PointsToWin * Tide.TicksPerSecond;
             await Soon(() => main.ScreenNow is ResultScreen, 60);
             await Frames(6);
+            Check("the page has both names, and only the last one the cup", await Soon(() => Find<Control>(main).Count(c => c.Name == "Champion" && c.IsVisibleInTree()) == (n == 2 ? 1 : 0)) && battle.Match.Setup.Players.Select((_, p) => Sides.PersonOf(p)).All(name => name != null && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Equals(name, StringComparison.CurrentCultureIgnoreCase))));
             Check($"and its result fits", Fits() && Inside());
             Shoot($"ends-duel{n + 1}");
             if (n == 2) break;
