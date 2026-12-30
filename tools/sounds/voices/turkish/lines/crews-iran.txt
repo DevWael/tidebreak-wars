@@ -1,4 +1,4 @@
-v_iran_select0 | Adımınızdan | [velvet, close, Adımınızdan hangs a little] Adımınızdan tanıdım. | -
+v_iran_select0 | Ayak sesinizi | [velvet, close, Ayak sesinizi hangs a little] Ayak sesinizi bilirim. | -
 v_iran_select1 | Ay | [soft, Ay hangs like a lantern] Ay bizi duyar. | -
 v_iran_select2 | Ağır | [poured like honey, longest on first Ağır] Ağır ağır anlatın. | -
 v_iran_select3 | Dalgaları | [far away, Dalgaları rising and falling] Dalgaları dinliyordum. [returns, wide awake, clear] Siz devam edin. | -

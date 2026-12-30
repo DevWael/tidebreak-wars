@@ -9,15 +9,15 @@ a_china_tide_risk0 | Yüksek | [loud, clipped] Araçlar! [same note, faster] Su 
 a_china_ship_risk0 | Derin | [sharp, only the first step] Gemiler! [level, running on] Burası sığ! [the peak, Derin pushed far out] Derin suya! | -
 a_china_ship_aground0 | Neden | [puts the chalk down, level] Gemi karaya oturdu. [short, over his glasses] Neden? [murmured to the notebook] Sınavda çıkar. | -
 a_china_tank_drowned0 | Pahalı | [quiet, short word ending] Bir araç battı. [page closing, slow weight on Pahalı] Pahalı bir ders. | -
-a_china_sea_stopped0 | teneffüs | [neutral, flat, no weight yet] Bina durdu. [asks up, answers down] Sebep? Su. [bell-like, light on teneffüs] Kısa bir teneffüs. | -
+a_china_sea_stopped0 | teneffüs | [neutral, flat, no weight yet] Su bastı, bina durdu. [bell-like, light on teneffüs] Kısa bir teneffüs. | -
 a_china_ice_risk0 | Buz | [one hard crack, loudest] Buz! [pinched, very fast] Fazla ince! [flat, straight forward] Araçlar, geri! | -
-a_china_ice_ship_risk0 | dışarı | [urgent, vowels cut off] Liman donuyor! [hard, peak on dışarı] Gemiler, dışarı! | -
+a_china_ice_ship_risk0 | açığa | [urgent, vowels cut off] Liman donuyor! [hard, peak on açığa] Gemiler, açığa! | -
 a_china_ice_broken0 | Yanlış | [reads it slowly, no colour] Araç buzun altında. [honest, low, weight on Yanlış] Yanlış hesaplamışım. | -
 a_china_vent_taken0 | Doğru | [reads the answer, clear and level] Kaynak bizim. [tick, tiny lift on Doğru] Doğru cevap. | -
 a_china_vent_taken1 | Yazın | [delighted, much too loud] Kaynağı kazandık! [rattled off high, sharp on Yazın] Yazın, sınavda çıkar! | -
-a_china_vent_lost0 | Eksi | [clipped, no comment] Kaynak gitti. [one step below, dry on Eksi] Eksi bir. | -
+a_china_vent_lost0 | Eksi | [clipped, no comment] Kaynağı kaptırdık. [one step below, dry on Eksi] Eksi bir. | -
 a_china_vent_lost1 | Geri | [states the problem, slow] Kaynağımız onlarda. [tilts upwards, voice left waiting] Ne yapıyoruz? [soft, certain, weight on Geri] Geri alıyoruz. | -
-a_china_vent_threat0 | Kaynak | [high, like a snap] Kaynak! [no gap, on one tone] Onu istiyorlar! [lower, short] Daha çabuk! | -
+a_china_vent_threat0 | Kaynağa | [high, like a snap on Kaynağa] Kaynağa geliyorlar! [lower, two short claps] Çabuk! Çabuk! | -
 a_china_attacked0 | sizde | [clear, sharp and forward] Birliğe saldırdılar! [faster, the peak on sizde] Sıra sizde! [short, expects it now] Çabuk! | Birlik zorda! Sıra sizde! Çabuk!
 a_china_base_attacked0 | Kalemleri | [wide, loud, one clap] Üssü bastılar! [for a full hall, up on Kalemleri] Kalemleri bırakın! [lower, pushed away] Koşun! | -
 a_china_hq_danger0 | Onarın | [all in one breath, climbing] Karargâh! Yıkılıyor! [the peak, loud and clear] Onarın! [lower, very short] Çabuk! | -
@@ -27,26 +27,26 @@ a_china_unit_lost0 | Yazık | [small full stop] Bir kaybımız var. [breath thro
 a_china_ship_lost0 | İyi | [low, stops early] Bir gemiyi kaybettik. [warm and long on İyi, fades] İyi öğrenciydi. | -
 a_china_air_lost0 | Yok | [calls the roll, waits] Uçağımız düştü. [writes while speaking, quieter, low on Yok] Yok yazın. | -
 a_china_air_raid0 | Uçaklar | [sudden, sharp, high] Uçaklar! [question and answer in one breath] Kimin? Bizim değil! [short, thrown upward] Yukarı bakın! | -
-a_china_submarine0 | çıt | [low, places each syllable] Aşağıda bir denizaltı. [sterner, slower, dry stop on çıt] Sınıfta çıt çıkmasın. | Aşağıda biri var. Sınıfta çıt çıkmasın.
+a_china_submarine0 | çıt | [low, places each syllable] Aşağıda denizaltı var. [sterner, slower, dry stop on çıt] Sınıfta çıt çıkmasın. | Aşağıda biri var. Sınıfta çıt çıkmasın.
 a_china_bridge_down0 | Başka | [smooth, wiped away] Köprü yok. [curious, rising slowly from Başka] Başka yol var mı? [small challenge, warm and low] Sınavda çıkar. | -
 a_china_capturing0 | Bizim | [caught red-handed, high on Bizim] Bizim bina! [outraged, words close together] Alıyorlar! [lower, sharp] Durdurun! | -
 a_china_captured0 | Tam | [tries to stay strict, voice stretched] Bina bizim. [fails, glowing, savours Tam] Tam not. | -
-a_china_hacked0 | Hacklenmiş | [thinks aloud, slowly] Bir bina durdu. [tests it, light] Bozuk mu? Değil. [found it, dry snap] Hacklenmiş. | -
+a_china_hacked0 | hacklenmiş | [thinks aloud, slowly] Bir bina durdu. [found it, dry snap on hacklenmiş] Bozuk değil, hacklenmiş. | -
 a_china_ready0 | Nereye | [over his shoulder, crisp] Bina hazır. [chin up, brief, rising] Nereye? | -
 a_china_special_ready0 | Hiçbir | [quick and bright, like a boy] Özel birlik hazır! [gleeful, running uphill to Hiçbir] Hiçbir kitapta yazmaz! | -
 a_china_no_money0 | kazanılır | [draws the zero, slow] Para yok. [deadpan, faster, up on kazanılır] Nasıl kazanılır? [dry, low, a pencil tap] Sınavda çıkar. | -
-a_china_low_power0 | Santral | [serious, low and even] Elektrik az. [short pause after, pressing] Eksik olan ne? [answers himself, lands short on Santral] Santral. | -
+a_china_low_power0 | Santral | [serious, low and even] Elektrik yetmiyor. [short pause after, pressing] Ne eksik? [answers himself, lands short on Santral] Santral. | -
 a_china_bad_place0 | yaklaştınız | [follows his finger, up] Burası mı? Değil. [forgiving, warm lift on yaklaştınız] Ama yaklaştınız. | -
 a_china_job_cancelled0 | çıkmaz | [one smooth stroke] İptal. [lighter, twinkling, quick to çıkmaz] Bu sınavda çıkmaz. | -
 a_china_sold0 | doğru | [counts coins, even] Bina satıldı. [satisfied, firm and short on doğru] Hesap doğru. | -
 a_china_repair_start0 | baştan | [low, settling in] Onarıyoruz. [patient, evenly downhill from baştan] Hadi, baştan alalım. | -
 a_china_enemy_power0 | kurdular | [cold, hard clap on kurdular] Süper silah kurdular! [short test, no smile] İlk ödev? [a step lower, clipped] Kırın onu! | Dev makine kurdular! İlk ödev? Kırın onu!
 a_china_enemy_ready0 | hazır | [hollow, hard on hazır] Silahları hazır! [flat, a tone lower] Süre doldu! [the strictness drops, warmer and faster] Dikkatli olun! | Makineleri hazır! Süre doldu! Dikkatli olun!
-a_china_strike0 | Kırmızı | [sharp, not yet full] Vuruş geliyor! [louder, the peak on Kırmızı] Kırmızı daire! [lower, racing] Çıkın oradan! | Geliyor! Kırmızı daire! Çıkın oradan!
-a_china_strike_stopped0 | Sınıfta | [exhales before it, level] Vuruşları olmadı. [severe, low, drawn out on Sınıfta] Sınıfta kaldılar. | Onlarınki olmadı. Sınıfta kaldılar.
+a_china_strike0 | Kırmızı | [sharp, not yet full] Tepeden geliyor! [louder, the peak on Kırmızı] Kırmızı daire! [lower, racing] Çıkın oradan! | -
+a_china_strike_stopped0 | Sınıfta | [exhales before it, level] Atışları geçersiz. [severe, low, drawn out on Sınıfta] Sınıfta kaldılar. | Onlarınki olmadı. Sınıfta kaldılar.
 a_china_power_ready0 | düşünün | [weighty, no melody] Silahımız hazır. [slow, all weight on düşünün] Önce düşünün. [lower, lets go] Sonra cevap verin. | Makinemiz hazır. Önce düşünün. Sonra cevap verin.
 a_china_choose_target0 | nereye | [reads it unwillingly, low and slow] Son soru: [nereye stretched, left hanging in air] nereye düşsün? | -
 a_china_launched0 | toplandı | [follows it upward, long at the end] Silah havalandı. [final, short, lands on toplandı] Kâğıtlar toplandı. | Havalandı. Kâğıtlar toplandı.
-a_china_our_strike_stopped0 | varmadı | [short sigh, falls on varmadı] Bizim vuruş varmadı. [comforting, tapped in lightly] Sınavda çıkar. | Bizimki varmadı. Sınavda çıkar.
-a_china_victory0 | Kazandık | [flings it up, bright] Kazandık! [full mark, each word crowned, loud] On üzerinden on! [voice trips, stops] Ben de... [too strict, too fast] Ağlamıyorum. [one dry, helpless laugh] Tebeşir tozu kaçtı. | -
+a_china_our_strike_stopped0 | varmadı | [short sigh, falls on varmadı] Bizimki hedefe varmadı. [comforting, tapped in lightly] Sınavda çıkar. | -
+a_china_victory0 | Kazandık | [flings it up, bright] Kazandık! [full mark, each word crowned, loud] On üzerinden on! [voice trips, too strict, too fast] Ağlamıyorum. [one dry, helpless laugh] Gözüme tebeşir tozu kaçtı. | -
 a_china_defeat0 | Öğrendiniz | [lays it down gently] Kaybettik. [quiet, asks for him] Boşuna mıydı? [certain, low, short] Hayır. [places it like a star, warm] Öğrendiniz. [almost a request, rising] Yarın yine gelin. | -

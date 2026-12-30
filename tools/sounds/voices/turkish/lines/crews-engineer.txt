@@ -1,13 +1,13 @@
 v_engineer_select0 | Kim | [far too quiet, scolding point on Kim] Kim aldı anahtarımı? | -
 v_engineer_select1 | ne | [sighs, drops hard onto ne] Yine ne bozdunuz? | -
 v_engineer_select2 | Çekilin | [clipped, shoved out first] Çekilin. [already muffled and lower] Göreyim şunu. | -
-v_engineer_select3 | yakmışsınız | [knowing sigh, sinks softly onto yakmışsınız] Ah, yakmışsınız. | -
+v_engineer_select3 | yakmışsınız | [knowing sigh, sinks softly onto yakmışsınız] Eh, yakmışsınız bunu. | -
 v_engineer_select4 | taktınız | [patient, level, two taps up on taktınız] Fişe taktınız mı bari? | -
 v_engineer_move0 | sen | [tossed lightly, sharp point on sen] Al, bunu sen taşı. | -
 v_engineer_move1 | çanta | [groans up to çanta, kicks it away] Of, bu çanta yok mu! | -
 v_engineer_move2 | Ellemeyin | [sharp alarm, stops them cold] Ellemeyin! [running, bag rattling in her breath] Geliyorum! | -
 v_engineer_move3 | Çekice | [sudden sharp call, Çekice hit hardest] Çekice dikkat! | -
-v_engineer_move4 | eksik | [rattles along, almost humming] Bu kadar vida, [gloomy prophecy, sinks on eksik] yine biri eksik çıkar. | -
+v_engineer_move4 | eksik | [rattles along, almost humming] Bu kadar vida var, [gloomy prophecy, sinks on eksik] yine de biri eksik çıkar. | -
 v_engineer_attack0 | Kilidi | [matter-of-fact and brisk, Kilidi snapped shut] Kilidi değiştiriyoruz. | Yeni kapı takıyoruz.
 v_engineer_attack1 | Sök | [narrows her voice, aims] Şu vida. [flicks it away, very short] Sök! | Şuradaki. Çıkar!
 v_engineer_attack2 | kim | [outraged, voice cracks on kim] Bunu kim bağlamış? | Kim düğümlemiş bunu?
@@ -16,6 +16,6 @@ v_engineer_attack4 | Büyük | [full throat, Büyük hit hardest] Büyük anahta
 v_engineer_ability0 | Sakın | [frozen lips, thin, slow weight on Sakın] Sakın konuşmayın. | Biraz sessiz olun.
 v_engineer_ability1 | Yavaş | [crooned low, very long] Yavaş... [melts, a tiny warm pat] hah, girdi. | Usul usul... tamam.
 v_engineer_ability2 | ben | [brisk bargain, cheeky lift on ben] Çalışırsa ben yaptım ha! | Yürürse, benim işim!
-v_engineer_retreat0 | Tornavidam | [frantic, scrambles up on Tornavidam] Tornavidam nerede? | Pensemi gören var mı?
+v_engineer_retreat0 | nerede | [frantic, scrambles up on nerede] Tornavidam nerede? | Pensemi gören var mı?
 v_engineer_retreat1 | Önce | [heels dug in, long and loud on Önce] Önce aletler! | Önce çanta!
 v_engineer_retreat2 | matkabı | [noble farewell, long and quivering] Beni bırakın, [suddenly practical, urgent, lands on matkabı] matkabı alın! | Ben kalırım, matkabı alın!
