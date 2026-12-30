@@ -22,10 +22,15 @@ internal static class SharedBest
     /// <summary>Keeps the waves of a match when there are more than ever.</summary>
     public static void Keep(Match match)
     {
-        if (match.Survival is not { } waves || waves.Survived <= Of(match)) return;
+        if (match.Survival is { } waves) Keep(match.Setup.Map, match.Setup.Players[^1].Computer ?? BotLevel.Medium, match.Players.Length - 1, match.UnlimitedMoney, waves.Survived);
+    }
+
+    internal static void Keep(string map, BotLevel level, int defenders, bool unlimited, int waves)
+    {
+        if (waves <= Of(map, level, defenders, unlimited)) return;
         var file = new ConfigFile();
         file.LoadWhole(Path); // a new one when there is none
-        file.SetValue("waves", Key(match.Setup.Map, match.Setup.Players[^1].Computer ?? BotLevel.Medium, match.Players.Length - 1, match.UnlimitedMoney), waves.Survived);
+        file.SetValue("waves", Key(map, level, defenders, unlimited), waves);
         if (!file.SaveWhole(Path, true)) GD.PushWarning("The best wave together could not be saved.");
     }
 }

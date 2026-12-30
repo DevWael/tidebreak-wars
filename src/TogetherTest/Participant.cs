@@ -156,6 +156,9 @@ internal sealed class Participant : IDisposable
         if (turn == 3 && match.World.Tick % 3000 < 500 && Enumerable.Range(0, match.World.Count).FirstOrDefault(i => match.World.Player[i] == me && match.CanBeGiven(i), -1) is >= 0 and var gift) match.Give(new Command(me, OrderKind.GiveUnits, -1, -1, [match.World.IdOf(gift)], Type: (me + 1) % (match.Players.Length - 1)));
     }
 
+    /// <summary>The match is over and all sit at the table again.</summary>
+    public void Forget() { (Match, _state, _untold, _kept, _busyUntil) = (null, null, null, null, 0); _robots.Clear(); }
+
     /// <summary>The ships that went down, also before he came: every screen shows the same ones.</summary>
     public SunkList Sunken { get; private set; } = new();
 
