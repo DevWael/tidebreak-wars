@@ -87,13 +87,13 @@ Good as it is: a fleet beaten from the shore by missile soldiers, the base carri
 
 ### Help from 100 m, for 0.25 (changes matches)
 
-Idle units help a building that is shot at within 100 m of them and no longer 60 m, and an idle giant goes to whoever shoots at it. Whoever was on the way to help when nobody needs it any more turns round, and whose post is taken stands beside it. Missions keep the 60 m, but the way home is new there too.
+Idle units help a building that is shot at within 100 m of them and no longer 60 m, and an idle giant goes to whoever shoots at it. Whoever was on the way to help when nobody needs it any more turns round, and whose post is taken stands beside it. Missions and sharp battles have none of it: with the new way home the plain way lost "Give and Take", which is laid out by hand.
 
 - **Main building** shot at from its other side, 16 places: better in 6, worse in none.
 - **A computer's base is not harder to take.** Real matches to minute 7 or 11, then 8, 12 or 18 tanks go for the main building, the same moment with 100 m and with 60 m. On Hard it fell in 150 of 282 with both, on Easy in 42 and 41 of 62. A computer calls its army home by itself. Only the reach of the help was compared here, not the way home.
 - **Whole matches** on Hard, Wadden Sea, 100 m against 60 m: 61 of 120 won, and 30 of 60 with the final rules. Sunken Harbour was not finished.
 - **Special weapons**, 60 matches a level: under two uses on Easy 9 (60 m: 12), Medium 14 (15), Hard 19 (18), Admiral 9 (12). `BoonTests` plays another seed on Easy.
-- **Missions**, the ten that are lost most, 36 dice each, against 0.24: Hard 295 and 295 of 360, Admiral 247 and 256.
+- **Missions**, the ten that are lost most, 36 dice each, against 0.24, when the way home was still new there: Hard 295 and 295 of 360, Admiral 247 and 256. Now they play as in 0.24.
 
 **Tried and taken back:** tanks that wait on the shore for the sea stand in the fire of guns that they cannot reach (seen by thread evenings). In a test of 24 tanks against three guns at six places, 60 of 144 were left after two minutes and 40 came over. With stepping back 52 and 16, with answering as well 42 and 16. Still open.
 
