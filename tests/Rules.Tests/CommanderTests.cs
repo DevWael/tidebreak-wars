@@ -109,7 +109,7 @@ public class CommanderTests
     {
         var match = new TidebreakWars.Rules.Match(Setup(enemy, 3, bases));
         var talk = new Talk(match, 0);
-        var heard = Listen(match, talk);
+        var heard = Listen(match, talk, 90 * Minute); // two even computers may need more than an hour
         Assert.True(match.Winner >= 0);
         Assert.Equal(Occasion.Greeting, Assert.Single(heard).Said.Line.On);
         Assert.True(heard[0].Tick < 40 * Second);

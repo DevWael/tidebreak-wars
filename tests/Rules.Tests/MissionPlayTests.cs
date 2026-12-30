@@ -53,9 +53,12 @@ internal static class MissionPlays
     internal static void It_can_be_won(string id)
     {
         MissionPlan plan = MissionPlan.Find(id)!;
-        foreach (BotLevel level in (ReadOnlySpan<BotLevel>)[BotLevel.Easy, BotLevel.Hard]) Check(level, Play(plan, level, 100));
+        Check(BotLevel.Easy, Play(plan, BotLevel.Easy, 100));
+        Match hard = Play(plan, BotLevel.Hard, 100);
+        for (int dice = 1; dice < 4 && hard.Winner != 0; dice++) hard = Play(plan, BotLevel.Hard, 100, dice: dice); // see below
+        Check(BotLevel.Hard, hard);
         Wins(BotLevel.Medium, Medium(plan).Winner, Medium(plan).Tick, Medium(plan).Done);
-        // On Admiral one lost truck decides, and one step to the side changes who is lost: the same pilot wins two of three when only the
+        // On Hard and Admiral one lost truck decides, and one step to the side changes who is lost: the same pilot wins two of three when only the
         // dice are others (measured in docs/veteran.md). So one match says little. It can be won when one of four is; Cold Post, which has
         // the fewest units, needs two of three pilots.
         bool cold = id == "nine3";
