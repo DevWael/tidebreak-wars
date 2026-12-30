@@ -1,6 +1,6 @@
 # How to write a line of the English voices
 
-For whoever writes, judges or repairs. The Arabic voices were made in the same way, and the owner said: "yes, they have feeling now". The English ones of today were read without direction. This is the new round.
+For whoever writes, judges or repairs. The Arabic voices were made in the same way, and the owner confirmed that they have feeling now. The English ones of today were read without direction. This is the new round.
 
 ## What we learnt from the Arabic round, measured
 
