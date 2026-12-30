@@ -36,7 +36,7 @@ public sealed partial class MissionScreen
         HBoxContainer row = Menu.Row(foot, 8);
         (_total, row.Visible) = (row, Chosen.IsSharp);
         Menu.Sign(row, "star", 30, Kit.Changed); // no text
-        Menu.Words(row, AsIs($"{Campaign.Stars} / {3 * MissionPlan.Sharp.Length}"), Kit.Title, Kit.Rest, Look.Strong).Name = "Stars"; // no text
+        Menu.Words(row, Of(Campaign.Stars, 3 * MissionPlan.Sharp.Length), Kit.Title, Kit.Rest, Look.Strong).Name = "Stars"; // no text
     }
 
     /// <summary>The three stars of a battle in the list.</summary>

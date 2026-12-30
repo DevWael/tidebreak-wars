@@ -242,7 +242,11 @@ public class MedalBookTests(ITestOutputHelper output) : RecordFolder
     public void Many_matches_are_counted_quickly(int many, int most)
     {
         var deeds = new PlayedDeeds { EbbVents = 3, FloodVents = 2, EbbKills = 22, FloodKills = 19, HeldFlood = 3, FloodRaid = 2, AtSea = 4, Wrecks = 6, TopRank = 2, BuildingsLost = 11, Behind = 0 };
-        System.IO.File.WriteAllText(File, Head + string.Concat(Enumerable.Range(1, many).Select(n => (Played.One(n, PlayedMatch.Loss, level: "Admiral") with { Deeds = deeds }).Line() + "\n")));
+        using (StreamWriter file = System.IO.File.CreateText(File)) // line by line: all of it as one text needs more memory than is free beside the matches of the other tests
+        {
+            file.Write(Head);
+            for (int n = 1; n <= many; n++) file.Write((Played.One(n, PlayedMatch.Loss, level: "Admiral") with { Deeds = deeds }).Line() + "\n");
+        }
         long read = Stopwatch.GetTimestamp();
         var book = new RecordBook(File);
         Assert.Equal((many, ""), (book.Matches.Count, book.Trouble));

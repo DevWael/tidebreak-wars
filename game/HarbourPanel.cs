@@ -54,10 +54,11 @@ public sealed partial class HarbourPanel(Hud hud) : HudPart(hud)
         {
             // An arrow, and when it goes.
             float x = box.End.X - moves;
-            Icon(this, Language.Rtl ? "left" : "right", new Vector2(x + 12, box.Position.Y + High / 2), 18, Quiet);
+            Icon(this, "right", new Vector2(x + 12, box.Position.Y + High / 2), 18, Quiet);
             Plain(this, new Vector2(x + 25, box.Position.Y + High / 2 + 8), Moves, Kit.Text, Ink, font: Title);
         }
+        Rect2 turns = Seen(new Rect2(box.End.X - moves, box.Position.Y, moves, box.Size.Y)); // the arrow leads to the next harbour, all the rest to this one
         Vector2 At(int cell) => new Vector2(Map.CentreX(cell), Map.CentreY(cell)) / 1000;
-        Button(box, press => Battle.LookAt(At(harbour.Next >= 0 && Moves != "" && press.Position.X > Seen(new Rect2(box.End.X - moves, 0, moves, 1)).Position.X ? harbour.Next : harbour.Cell)), new Tip(T("King of the harbour"), T("The first team with 10:00 wins.")));
+        Button(box, press => Battle.LookAt(At(harbour.Next >= 0 && Moves != "" && turns.HasPoint(press.Position) ? harbour.Next : harbour.Cell)), new Tip(T("King of the harbour"), T("The first team with 10:00 wins.")));
     }
 }

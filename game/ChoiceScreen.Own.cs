@@ -105,8 +105,6 @@ public abstract partial class ChoiceScreen
         Action back = _leave;
         (_window, VBoxContainer body) = Menu.Question(this, T($"Delete {MapName.OfDrawing(entry.Drawing)}?"), 720, back);
         HBoxContainer row = Menu.Row(body, 14);
-        Menu.Key(row, T("Keep"), back, 220, 56, size: 22, icon: "back");
-        Menu.Gap(row);
         Menu.Key(row, T("Delete"), () =>
         {
             OwnShelf.Delete(entry.Id);
@@ -115,6 +113,8 @@ public abstract partial class ChoiceScreen
             OwnGone();
             OpenOwn();
         }, 220, 56, size: 22, icon: "cross").Name = "DeleteOwn"; // no text
+        Menu.Gap(row);
+        Menu.Key(row, T("Keep"), back, 220, 56, size: 22, kind: Menu.Kind.Main, icon: "back");
         Reach(_window);
     }
 }
