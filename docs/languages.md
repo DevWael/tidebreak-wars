@@ -41,7 +41,7 @@ The parts `languages`, `languages2`, `languages3` and `languages4` of the self-t
 ## From right to left
 
 - **Menus** turn by themselves: Godot mirrors rows, columns and margins. What a menu draws by itself begins with `Look.Turn(this)`.
-- **In a battle** every panel stays in its place, and so does the order of the pictures in the build menu. What is inside a panel turns: `Look.Turn(this, box)`, and `Look.Straight(this)` when something else follows. Letters, icons, photos and flags are never mirrored by it. For other pictures there is `Look.Unmirrored`.
+- **In a battle** every panel stays in its place, but the build menu fills from the right: pages, tools and pictures (`BuildMenu.FromStart`), because two players who did not know the game looked for the first picture there. What is inside a panel turns: `Look.Turn(this, box)`, and `Look.Straight(this)` when something else follows. Letters, icons, photos and flags are never mirrored by it. For other pictures there is `Look.Unmirrored`.
 - **The battlefield and the small map are never mirrored.**
 - **Numbers and Latin names** inside an Arabic line keep their own order. `T` takes care of it, also for "3 / 8", "+25%" and "1:30".
 - **Digits** are 1 2 3, not ١ ٢ ٣. Keys have the names that stand on the keyboard.
@@ -75,6 +75,7 @@ Keys count by their place, not by the letter that they write, so everything work
 | strike | ضربة | |
 | Ebb, Flood | جَزْر، مَدّ | |
 | the sea rises, falls | البحر يرتفع، ينحسر | |
+| a sea that stands still | مَدّ دائم، جَزْر دائم | |
 | high water, low water (spoken) | ارتفع البحر، انحسر البحر. Egyptian: المية عليت، المية نزلت | |
 | the four phases on the clock | جَزْر، البحر يرتفع، مَدّ، البحر ينحسر. One system with the voices: "ينحسر" while it falls, "انحسر البحر" the moment جَزْر begins; "يرتفع" while it rises, "ارتفع البحر" the moment مَدّ begins | |
 | flats, low ground | القاع، قاع البحر | |
@@ -90,13 +91,19 @@ Keys count by their place, not by the letter that they write, so everything work
 | survival | صمود | |
 | king of the harbour | ملك الميناء | |
 | daily challenge | تحدي اليوم | |
-| powers (of a commander) | القدرات | |
+| powers (of a commander) | دعم القيادة | القدرات, which are the abilities of a unit |
+| power (of the base) | الكهرباء, as the voices say كهربا | الطاقة |
+| extractor (on a vent) | مضخّة | مستخرج, which is a paper from an office |
+| with bases, vents only (kinds of match) | حرب القواعد، حرب الينابيع | مباراة قواعد, which reads as a match of rules |
+| costs less | أرخص {0}% | خصم, which is an opponent |
+| voices, sounds | الكلام، الأصوات | |
+| if | إذا | إن |
 | sea legs | ركائز | |
 | announcer | المعلّق | |
 | attack-move | تقدّم وقتال | |
 | key places | المواقع الاستراتيجية | |
 | medals | أوسمة | ميداليات |
-| the four stances | مطاردة، حراسة، ثبات، وقف النار | |
+| the four stances | مطاردة، حراسة، ثبات، عدم إطلاق النار | |
 | graphics | الرسومات | الرسوم, which are fees |
 | vents of a map | "نبع" and one or two words of the place, at most 22 letters. In the sea: "نبع الغراب البحري" | نبع بحر الغراب |
 | replay | تسجيل، التسجيلات | إعادة, which is a restart |
@@ -104,8 +111,8 @@ Keys count by their place, not by the letter that they write, so everything work
 | courier, stove, lamp (missions) | المندوب، الدفاية، اللمبة: the spoken words, one thing has one name | المراسل، المدفأة، الفانوس (stays in names of places) |
 | unfold, fold up (a base) | نشر، طيّ | فتح |
 | under your control (a unit) | تحت أمرك | |
-| hold (a button) | ضغط مطوّل: ... | مطوّلًا |
-| within, range (metres) | ضمن {0} م، المدى {0} م | حتى {0} م |
+| hold (a button) | ضغطة طويلة: ... | ضغط مطوّل |
+| within, range (metres) | في نطاق {0} م، المدى {0} م | ضمن {0} م |
 
 **Style**
 

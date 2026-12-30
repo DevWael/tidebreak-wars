@@ -1579,6 +1579,8 @@
   "Four teams of 2": "2 kişilik dört takım",
   "Your country": "Ülkeniz",
   "Random": "Rastgele",
+  "Random#place": "Rastgele",
+  "{0}#level": "{0}",
   "Closed": "Kapalı",
   "{0} starts very near to you": "Çok yakınınızda başlıyor: {0}",
   "{0} start very near to you": "Çok yakınınızda başlıyor: {0}",

@@ -1579,6 +1579,8 @@
   "Four teams of 2": "Quatre équipes de 2",
   "Your country": "Votre pays",
   "Random": "Au hasard",
+  "Random#place": "Au hasard",
+  "{0}#level": "{0}",
   "Closed": "Fermé",
   "{0} starts very near to you": "Départ tout près de vous : {0}",
   "{0} start very near to you": "Départs tout près de vous : {0}",

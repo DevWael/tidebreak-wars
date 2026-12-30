@@ -68,7 +68,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         // The tools: a sign and a word, all of one size. They stand below the name, so that the name and the star beside it are at one place on every page.
         float third = (room - 2 * Gap) / 3, head = above.End.Y + 4 + Tabs + Name, line = head + 2;
         int letters = Tools.Min(t => Menu.Letters(Keys.Of(t.Act).Name, Kit.Small, third - 42, Strong, true));
-        for (int n = 0; tools && n < Tools.Length; n++) PaintTool(new Rect2(x + n * (third + Gap), line, third, Tooth), Tools[n].Tool, Tools[n].Icon, Tools[n].Act, letters);
+        for (int n = 0; tools && n < Tools.Length; n++) PaintTool(new Rect2(x + FromStart(n, Tools.Length) * (third + Gap), line, third, Tooth), Tools[n].Tool, Tools[n].Icon, Tools[n].Act, letters);
 
         // The name of the open page, and the key for its other leaves. The star of the powers has the end of this line.
         Turn(this, box);
@@ -78,9 +78,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         Plain(this, new Vector2(x + 2, head - 8), called, Menu.Letters(called, Kit.Text, free - (leaves > 1 ? 76 : 4), Title, true), Ink, font: Title);
         LeafKey = default;
         if (leaves > 1) PaintLeafKey(own, [.. offers[..first], .. offers[(first + shown)..]], new Rect2(x + free - 68, head - Name + 3, 68, Name - 6), leaves);
-        Straight(this); // the pictures stand in the same order in every language
+        Straight(this); // pages, tools and pictures begin at the side where reading begins
         float wide = (room - (Columns - 1) * Gap) / Columns;
-        Rect2 Place(int n) => new(x + n % Columns * (wide + Gap), y + n / Columns * (high + Gap), wide, high);
+        Rect2 Place(int n) => new(x + FromStart(n % Columns, Columns) * (wide + Gap), y + n / Columns * (high + Gap), wide, high);
         bool held = IsHeld(Battle.OpenTab);
         SizeNames(offers, wide - 10);
         for (int n = 0; n < shown; n++)
@@ -116,13 +116,16 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     /// <summary>The number for a picture while the key of its page is held: 1 to 9, 0 for the tenth, and with Shift ten more.</summary>
     public static string? NumberOf(int place) => place >= 20 ? null : (place >= 10 ? "+" : "") + (place + 1) % 10;
 
+    /// <summary>The place of the nth of so many side by side: counted from the right where people read from there.</summary>
+    public static int FromStart(int n, int many) => Language.Rtl ? many - 1 - n : n;
+
     private void PaintPages(BaseView own, Vector2 at, float room)
     {
         float wide = (room - Gap * 5) / 6;
-        foreach ((Tab tab, string icon, Act act) in Pages)
+        for (int n = 0; n < Pages.Length; n++)
         {
-            var key = new Rect2(at, wide, Tabs);
-            at.X += wide + Gap;
+            (Tab tab, string icon, Act act) = Pages[n];
+            var key = new Rect2(at + new Vector2(FromStart(n, Pages.Length) * (wide + Gap), 0), wide, Tabs);
             bool open = tab == Battle.OpenTab, some = own.Offers(tab).Length > 0;
             JobView[] jobs = [.. own.Jobs.Where(j => Battle.Match.World.Types[j.Type].Tab == tab)];
             int ready = jobs.FirstOrDefault(j => j.State == JobState.Ready, new JobView(-1, -1, default, 0, 0)).Type;
