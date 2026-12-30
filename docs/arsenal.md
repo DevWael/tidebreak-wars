@@ -42,6 +42,8 @@ Names, prices and numbers here are a start. The thread that builds a part may ch
 
 ### Where 29a stands
 
+**Without power** a defence is off, and it looks so: its lights go out, its walls get dark, its gun or its head hangs (`Sags` in `BuildingModels.cs`), and the sign of power stands over it, equally large from every height (`UnitBars.PaintUnpowered`). It is the same for an enemy's in sight. Of one in the fog nobody learns it.
+
 **Done: all sixteen,** and the ground for the other three parts.
 
 - **The page for defences** (and every other) has room for more than nine pictures: up to nine stand in three columns, up to sixteen in four, and after that a button MORE turns to the next leaf. Hold the key of the page and press a number to order: R and 3. Shift with a number is for 11 to 20.

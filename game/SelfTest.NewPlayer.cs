@@ -149,6 +149,37 @@ public partial class SelfTest
         Check("a press just before it is ready takes it up and orders no second one", ordered == 1 && battle.Placing == type && battle.Base!.Jobs.Count(j => j.Type == type) == 1, $"{ordered} {battle.Placing} {battle.Base!.Jobs.Count}");
         await Tap(Key.Escape);
 
+        // ---- Tanks are sent to where they can never stand ----
+
+        bool IsFar(int c) => Enumerable.Range(-9, 19).All(y => Enumerable.Range(-9, 19).All(x => { int o = c + y * Map.Width + x; return o < 0 || o >= Map.Cells || !map.EverOpen(Mover.Land, o); })); // 18 m to all sides
+        int deep = Enumerable.Range(0, Map.Cells).Where(c => map.Has(c) && !map.EverOpen(Mover.Land, c)).OrderBy(c => map.Between(c, home)).FirstOrDefault(IsFar, -1);
+        battle.Paused = true;
+        await Frames(4);
+        battle.Rest().Wait();
+        int tank = world.Add(world.Types.Find("halberd"), 0, Enumerable.Range(0, Map.Cells).Where(c => map.CanPark(Mover.Land, c) && map.NeverCloses(Mover.Land, c)).MinBy(c => map.Between(c, deep)));
+        battle.Paused = false;
+        await Until(() => battle.Now.Knows(deep), 200);
+        Check("there is deep water that he knows", deep >= 0 && battle.Now.Knows(deep));
+        if (deep >= 0)
+        {
+            battle.Selected.Clear();
+            battle.Selected.Add(tank);
+            Vector3 water = battle.GroundOf(deep);
+            battle.LookAt(new Vector2(water.X, water.Z));
+            await Frames(10);
+            PointerAdvice advice = main.Hud.Part<PointerAdvice>();
+            Vector2 mouse = battle.Camera.UnprojectPosition(water);
+            for (int n = 0; n < 40 && !advice.Said.Contains(T("no way there")); n++)
+            {
+                Vector2 at = Window(mouse + new Vector2(n % 2, 0));
+                Input.WarpMouse(at);
+                Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at });
+                await Frames(3);
+            }
+            Check("the pointer says that there is no way for them", advice.Said.Contains(T("no way there")), advice.Said);
+            Shoot("newplayer-no-way");
+        }
+
         // ---- The main building of the enemy falls before the eyes of the player ----
 
         var told = new List<string>();
@@ -186,5 +217,29 @@ public partial class SelfTest
         await Frames(12);
         Check("a press on the goal takes them and looks there", battle.Selected.Contains(ward) && battle.OnScreen(battle.Now.Place[ward]), $"{battle.Selected.Count}");
         Shoot("newplayer-ward-taken");
+        await CheckBane();
+    }
+
+    /// <summary>A lost match says what destroyed most of the army and what answers it. A computer gives his orders.</summary>
+    private async Task CheckBane()
+    {
+        SampleRecord.Use();
+        Battle battle = main.StartMatch(MatchSetup.Bases(4, red: BotLevel.Hard));
+        HideWorld(battle);
+        battle.Pilot = new Builder(battle.Match, Battle.Player, BotLevel.Easy, 5).Think;
+        battle.SkipTo(int.MaxValue);
+        ResultScreen? Page() => main.ScreenNow as ResultScreen;
+        await Until(() => Page() is { BaneShown.Killer: >= 0 }, 3000);
+        Catalogue types = battle.Match.World.Types;
+        (int killer, int answer) = Page()?.BaneShown ?? (-1, -1);
+        Check("a lost match says what destroyed most of the army and what answers it", battle.Match.Winner == 1 && killer >= 0 && answer >= 0 && types.GunFor(answer, killer) != null, killer < 0 ? $"winner {battle.Match.Winner}" : $"{types[killer].Id} {(answer < 0 ? "-" : types[answer].Id)}");
+        await Frames(90);
+        Check("and the page still fits", Fits() && Inside());
+        Shoot("newplayer-lost");
+        Video.Set(Setting.InterfaceSize, 4);
+        await Frames(10);
+        Check("also with the largest text", Fits() && Inside());
+        Shoot("newplayer-lost-large");
+        Video.Set(Setting.InterfaceSize, 2);
     }
 }

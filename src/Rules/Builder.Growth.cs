@@ -29,7 +29,7 @@ public sealed partial class Builder
 
     private Judgement Mind => _level switch
     {
-        BotLevel.Easy => new(300 * Second, 50, 2, 0),
+        BotLevel.Easy => _gentle ? new(360 * Second, 25, 1, 0) : new(300 * Second, 50, 2, 0),
         BotLevel.Medium => new(120 * Second, 120, 8, 40),
         BotLevel.Hard => new(90 * Second, 150, 14, 90),
         _ => new(75 * Second, 200, 20, 160),

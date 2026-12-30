@@ -8,7 +8,7 @@ public partial class SelfTest
 {
     private async Task CheckVehicles()
     {
-        await Press("Easy");
+        await Press("Medium"); // whoever has played his scene goes on to fight, and Easy has too little against so many
         MatchChoice.SetCountry("iran");
         MatchChoice.SetEnemy("russia");
         await Press("START");
