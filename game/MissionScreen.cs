@@ -123,7 +123,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         Menu.Heading(head, mission.Map, Kit.Title).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         HBoxContainer lasts = Menu.Row(head, 8);
         Menu.Sign(lasts, "clock", 25, Kit.Quiet); // no text
-        Menu.Words(lasts, mission.IsSharp && Campaign.Won(mission) is { } won ? Records.Time(won.Seconds) : AsIs($"≈ {mission.Minutes}:00"), Kit.Text, Kit.Rest, Look.Strong);
+        Menu.Words(lasts, mission.IsSharp && Campaign.Won(mission) is { } won ? Records.Time(won.Seconds) : About(mission.Minutes), Kit.Text, Kit.Rest, Look.Strong);
 
         HBoxContainer pictures = Menu.Row(_briefing, 16);
         pictures.SizeFlagsVertical = SizeFlags.ExpandFill;

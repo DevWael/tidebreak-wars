@@ -137,7 +137,7 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
         var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - 20);
         Unmirrored(this, BoonArt.Of(kind), picture, new Color(light, light, light));
         string name = BoonArt.NameOf(kind);
-        Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 5), name, size, new Color(Ink, light < 1 ? 0.75f : 1), HorizontalAlignment.Center, Title);
+        Plain(this, new Vector2(box.GetCenter().X, box.End.Y - (Language.Rtl ? 8 : 5)), name, size, new Color(Ink, light < 1 ? 0.75f : 1), HorizontalAlignment.Center, Title);
     }
 
     private static TipCard CardOf(BoonKind kind, BoonLack lack = BoonLack.None)
@@ -146,6 +146,6 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
         var facts = new List<(string, string, Color)> { ("best", $"{boon.Price}", Gold) };
         if (boon.Lasts > Tide.TicksPerSecond) facts.Add(("clock", T($"{boon.Lasts / Tide.TicksPerSecond} s"), Ink));
         if (boon.Radius > 10_000) facts.Add(("attack", T($"{boon.Radius / 1000} m"), Ink));
-        return new TipCard([.. facts], [(T("Does"), BoonArt.AboutOf(kind), Ink), (T("Against it"), BoonArt.AnswerTo(kind), Quiet)], lack is BoonLack.None or BoonLack.NotChosen ? "" : Battle.WordsFor(lack), Gold, "");
+        return new TipCard([.. facts], [(T("Against it"), BoonArt.AnswerTo(kind), Quiet)], lack is BoonLack.None or BoonLack.NotChosen ? "" : Battle.WordsFor(lack), Gold, "");
     }
 }

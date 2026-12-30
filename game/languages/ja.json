@@ -1469,6 +1469,7 @@
   },
   "HOW TO PLAY": "遊び方",
   "No matches yet": "対戦記録なし",
+  "No matches yet#replays": "対戦記録なし",
   "{0} won, {1} lost": "{0}勝{1}敗",
   "{0} medals": {
    "other": "勲章：{0}"
@@ -1561,6 +1562,8 @@
   "Four teams of 2": "2人組4チーム",
   "Your country": "あなたの国",
   "Random": "ランダム",
+  "Random#place": "ランダム",
+  "{0}#level": "{0}",
   "Closed": "なし",
   "{0} starts very near to you": "{0}の開始地点がすぐ近くです",
   "{0} start very near to you": "{0}の開始地点がすぐ近くです",
@@ -1631,6 +1634,7 @@
   "-{0}% distance to find them": "発見距離-{0}%",
   "-{0}% when the target has no light": "目標に明かりがなければ-{0}%",
   "Back to normal": "標準に戻す",
+  "Back to normal#camera": "標準に戻す",
   "Fewer orders": "命令を簡略表示",
   "All orders": "すべての命令"
  },
@@ -2514,7 +2518,6 @@
   "CHOOSE": "選択",
   "You earn them in battle. Next choice at {0}.": "戦闘で得られる。次の選択：{0}。",
   "You earn them in battle.": "戦闘で得られる。",
-  "Does": "効果",
   "Against it": "弱点",
   "Lost most to": "最大の損害源",
   "Answer": "対策",
@@ -3466,7 +3469,7 @@
   "Restart mission": "ミッションをやり直す",
   "Next mission": "次のミッション",
   "Try again": "再挑戦",
-  "About {0} minutes": "約{0}分",
+  "About {0} minutes": {"other": "約{0}分"},
   "All your units are lost.": "全ユニットを失いました。",
   "Your base is lost.": "基地を失いました。",
   "Station Nine": "第九ステーション",

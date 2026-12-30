@@ -101,7 +101,7 @@ public sealed partial class GoalPanel
             Look.Turn(this, box);
             float middle = box.GetCenter().Y;
             SharpStars.Star(this, new Vector2(box.Position.X + 21, middle), 24, met && star.Most == null, gone ? 0.45f : 1);
-            string said = star.Count == MissionCount.Seconds ? Minutes(Math.Max(0, star.Wants - count) * Tide.TicksPerSecond) : star.Wants == 0 ? $"{count}" : $"{count} / {star.Wants}"; // no text
+            string said = star.Count == MissionCount.Seconds ? Minutes(Math.Max(0, star.Wants - count) * Tide.TicksPerSecond) : star.Wants == 0 ? $"{count}" : Of(count, star.Wants);
             if (star.Count == MissionCount.Wounds) said = $"{count} / {star.Wants}%"; // no text
             StarsSaid[n] = said;
             // The last one that may be lost is a warning, and each step shines for a moment: nobody watches these two all the time.

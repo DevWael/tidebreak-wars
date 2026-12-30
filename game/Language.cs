@@ -228,8 +228,8 @@ public static partial class Texts
                 {
                     string value = _values[place];
                     i += 2;
-                    // The signs of a number stay on its sides: +50%.
-                    if (value != "" && char.IsDigit(value[0]) && made.Length > 0 && made[^1] is '+') { made.Length--; value = "+" + value; }
+                    // The signs of a number stay on its sides: +50%, -30%.
+                    if (value != "" && char.IsDigit(value[0]) && made.Length > 0 && made[^1] is '+' or '-' && (made.Length == 1 || made[^2] == ' ')) { value = made[^1] + value; made.Length--; }
                     if (value != "" && char.IsDigit(value[^1]) && i + 1 < text.Length && text[i + 1] == '%') { value += "%"; i++; }
                     made.Append(Language.Apart(value));
                 }
@@ -242,7 +242,13 @@ public static partial class Texts
     /// <summary>A name that is the same in every language, such as that of a key: nobody looks for it in the table, although "Delete" may stand there.</summary>
     public static string AsIs(string name) => Language.IsEnglish ? name : LeftMark + name;
 
-    private const char LeftMark = '\u200E';
+    /// <summary>So many of so many, "3 / 8". Read from the right that would begin with the 8, so a word stands between them there.</summary>
+    public static string Of(IFormattable have, IFormattable all) => Language.Rtl ? T($"{have} of {all}") : AsIs($"{have.ToString(null, CultureInfo.InvariantCulture)} / {all.ToString(null, CultureInfo.InvariantCulture)}"); // no text
+
+    internal const char LeftMark = '\u200E';
+
+    /// <summary>About so many minutes, short. Read from the right, "≈ 15:00" has its sign at the wrong end and is an hour of the afternoon, so it is written out there.</summary>
+    public static string About(int minutes) => Language.Rtl ? P(minutes, $"About {minutes} minute", $"About {minutes} minutes") : $"≈ {minutes}:00"; // no text
 
     /// <summary>What everything goes through that is drawn or stands on a button: names from the data and texts from lists get their translation here.</summary>
     public static string Shown(string text) => Pad.Words(InOwn(text));
