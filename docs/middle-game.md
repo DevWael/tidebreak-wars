@@ -9,7 +9,7 @@ The usual match: one against one and two against two, Medium and Hard, Storm Coa
 | Word | What it is |
 | --- | --- |
 | **Open** | Nobody has won after 60 minutes |
-| **Decided** | From here to the end the winner always has two thirds or more of all armies and buildings. Nobody ever turned such a match |
+| **Decided** | From here to the end the winner always has two thirds or more of all armies and buildings. It says how long a match goes on after it is lost |
 | **Drags** | The minutes from there to the end |
 | **Lost** | What units and buildings that fell in minutes 5 to 15 had cost, in a minute, both sides together |
 | **Quiet** | Minutes from 5 to 15 in which nobody loses anything |
@@ -31,7 +31,7 @@ A fifth one began at minute 16 on Great Delta against Medium: with 111 units I c
 
 A picture takes this machine two seconds, so a hand here is slower than a player, and it lost two matches that a player might not have lost.
 
-1. **Minutes 5 to 15: an army that waits for the sea.** A slow sea leaves the low ground open until minute 5, when nobody has an army, and closes it until minute 13. Whoever sends his army at minute 7 reads "in 7:38, waits for the sea". The money lies about, and all that the match has to show comes at once, at minute 15.
+1. **Minutes 5 to 15: an army that waits for the sea.** A slow sea leaves the low ground open until minute 5, when nobody has an army, and it is dry again only at minute 16. Whoever sends his army at minute 7 reads "in 7:38, waits for the sea". The money lies about, and all that the match has to show comes at once, at minute 15.
 2. **The end that everybody knows.** A match goes on for 4.7 minutes after it is decided, one in six for more than eight. The winner gathers 50 units before a door behind which nobody stands any more, because he follows the same rule as at minute 10.
 3. **The last buildings.** The army of the beaten side is gone, its main building too, and one drives from pump to pump.
 
@@ -39,13 +39,13 @@ A picture takes this machine two seconds, so a hand here is slower than a player
 
 ## What was done
 
-**The sea is out when the armies are ready.** The usual match begins at high water. The sea leaves from minute 3, **the low ground is open from minute 6 to 11**, and again from minute 22 to 27. Nothing else about the tide is changed. It is one number, `MatchChoice.SeaAtFirst` in `game/MatchChoice.Middle.cs`, and it goes for every usual match with a base and a slow sea. It does not touch Survival, Walking Island, Harbour, missions, CONQUEST or any other speed of the sea. The first match of a newcomer keeps its own beginning.
+**The sea is out when the armies are ready.** The usual match begins at high water. The sea leaves from minute 3, **the low ground is open from minute 6 to 11**, and again from minute 22 to 27. Nothing else about the tide is changed. It is one number, `MatchChoice.SeaAtFirst` in `game/MatchChoice.Middle.cs`, and it goes for every usual match with a base and a slow sea. It does not touch Survival, Walking Island, Harbour, missions, CONQUEST or any other speed of the sea. The first match of a newcomer keeps its own beginning, which has the ground open from minute 3 already.
 
-**The first army has a size.** With the new sea alone some commanders came at minute 6 with a handful, lost it before the first turrets, and with it the match: NATO won 45 of 72. Now a computer waits in that first low water until it has strength 16, and nobody lands before minute 6 (`src/Rules/Builder.First.cs`).
+**The first army has a size.** With the new sea alone some commanders came at minute 6 with a handful, lost it before the first turrets, and with it the match: NATO won 45 of 72. Now Medium, Hard and Admiral wait in that first low water until they have strength 16, and nobody lands before minute 6 (`src/Rules/Builder.First.cs`). Easy still comes with its two or three, as a visit.
 
-**A computer sees that it has won.** From minute 10 it asks every five seconds: have I looked at every enemy base in the last four minutes, and is the army of my side two and a half times all that I know of theirs? Then it does not gather any more and comes again after one minute, and with four times their army everything it has goes at once. It only knows what it has seen, as a person does. Medium, Hard and Admiral, never Easy (`src/Rules/Builder.Ends.cs`).
+**A computer sees that it has won.** From minute 10 it asks every five seconds: have I looked at every enemy base in the last four minutes, and is the army of my side two and a half times all that I know of theirs? Then it does not gather any more and comes again after one minute, and with four times their army everything it has goes at once. If it loses its army over it, it is over at once. It only knows what it has seen, as a person does. Medium, Hard and Admiral, never Easy (`src/Rules/Builder.Ends.cs`).
 
-**A beaten computer blows up its base.** When a computer has lost its last main building and its army is worth less than a third of its strongest enemy's, its base goes up building by building, from the middle outward, within six seconds. Nobody has to look for the last pump. In a team only the beaten one goes, his friend takes over what is left of his army and plays on. Never a side with a person in it, never before minute 5, never in Survival, missions or CONQUEST (`src/Rules/Match.Collapse.cs`).
+**A beaten computer blows up its base.** When a computer has lost its last main building and its army is worth less than a third of its strongest enemy's, its base goes up building by building, from the middle outward, within six seconds. Nobody has to look for the last pump. In a team only the beaten one goes, his friend takes over what is left of his army and plays on. Among three sides or more only the army that stands at his base counts, and a main building that engineers take spares the rest, because whoever takes it wants it. Never a side with a person in it, never before minute 5, never in Survival, missions or CONQUEST (`src/Rules/Match.Collapse.cs`).
 
 ![The base of a beaten computer goes up from the middle outward](../design/shots/middle-falls-1.jpg)
 
@@ -60,20 +60,22 @@ Computers against each other, the same coasts, countries and powers before and a
 | | Matches | Length | Not over after 60 | Drags | Lost a minute, 5 to 15 | NATO : Soviet Union |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1v1 Medium, before | 48 | 26.3 ± 1.4 | 0 | 4.7 ± 0.5 | 4,800 | 18 : 30 |
-| **after** | 120 | **24.3 ± 1.0** | 2 | **2.7 ± 0.3** | **6,300** | 63 : 55 |
+| **after** | 120 | 24.3 ± 1.0 | 2 | **2.7 ± 0.3** | **6,300** | 63 : 55 |
 | 1v1 Hard, before | 48 | 33.9 ± 2.6 | 7 | 5.8 ± 0.8 | 8,100 | 15 : 25 |
-| **after** | 48 | **28.0 ± 2.2** | 4 | 4.9 ± 0.7 | **9,200** | 19 : 25 |
-| 2v2 Medium, before | 36 | 32.7 ± 1.6 | 1 | 7.6 ± 0.5 | 10,400 | 2v2 together |
-| after | 36 | 33.6 ± 1.7 | 1 | 8.6 ± 0.7 | 12,100 | 48 : 21 before, |
-| 2v2 Hard, before | 36 | 33.3 ± 1.7 | 2 | 8.6 ± 0.6 | 14,400 | 49 : 20 after |
+| **after** | 48 | 28.0 ± 2.2 | 4 | 4.9 ± 0.7 | **9,200** | 19 : 25 |
+| 2v2 Medium, before | 36 | 32.7 ± 1.6 | 1 | 7.6 ± 0.5 | 10,400 | (both levels) 48 : 21 |
+| after | 36 | 33.6 ± 1.7 | 1 | 8.6 ± 0.7 | 12,100 | (both levels) 49 : 20 |
+| 2v2 Hard, before | 36 | 33.3 ± 1.7 | 2 | 8.6 ± 0.6 | 14,400 | |
 | after | 36 | 32.0 ± 2.0 | 2 | 8.1 ± 0.7 | 16,100 | |
 
 - **The large fights begin at minute 7 and no longer at 14.** One against one on Medium loses 3,600 in minute 7 and 6,000 in minute 8; before, no minute had more than 2,800 until minute 14.
 - First attack, second base, first great unit (1v1 Medium, medians): minutes 5.8, 17.8 and 10.7 before, 6.5, 16.5 and 10.6 after. Quiet minutes between 5 and 15: 1.2 before, 1.1 after.
-- **Easy is as it was.** A beginner against Easy with the sea as it was and with the new one, 48 matches each: won 40 % and 46 %, lost none. Against Medium he loses with both, after 18.3 and 18.6 minutes. Somebody who only builds up lasts 21.1 and 21.1 minutes against Medium.
-- **Nobody falls much sooner.** The first main building falls by minute 10 in 2 % of the matches on Medium, before and after. Two against two on Hard: 8 % before, 19 % after.
+- **Easy stays beatable.** A beginner against Easy with the sea as it was and with the new one, 48 matches each: won 40 % and 33 % within 30 minutes, lost none. Such a difference is chance. Against Medium he loses with both, after 18.3 and 18.6 minutes. Somebody who only builds up lasts 21.1 and 21.1 minutes against Medium.
+- **The first main building** falls by minute 10 in 2 % of the matches one against one on Medium, before and after. Sooner than before only in two against two on Hard: 8 % before, 19 % after.
+- **Eight players,** each for himself, Medium, Storm Coast and Great Delta, 8 matches each: 7 were over after an hour before, 8 after, and they are as long (45 and 46 minutes). A tick with eight rich Admirals takes 4.8 ms in the worst half minute, none more than 40 ms. A match loads as quickly as before.
+- The last changes of the rules came after these rows. Counted again on the final state: 48 of one against one on Medium 23.6 ± 1.6 minutes, drags 3.2 ± 0.6, NATO 25, Soviet Union 23.
 - One against one, both levels: NATO 82, Soviet Union 80.
-- The last change, that in a team each beaten one goes by himself, came after the rows of one against one. Only two against two was counted with it, and 24 of one against one to see that they are as before.
+- The last change, that in a team each beaten one goes by himself, came after the rows of one against one. Two against two was counted with it.
 
 ## Decisions
 
@@ -95,6 +97,7 @@ Computers against each other, the same coasts, countries and powers before and a
 
 ## What is not proven
 
+- **How much shorter a match is.** Two minutes on Medium and six on Hard are one and two standard errors. That a decided match on Medium ends sooner, and that the fights begin at minute 7, is clear.
 - **Two against two is not better.** It is as long as before, and a decided one drags on for eight minutes as before. The winner knows it and goes, but such a match is mostly decided around minute 15 to 20, when the low ground is under water, and the second base has to wait for the next low water. That partners stop helping each other then was tried and brought nothing.
 - **NATO wins two of three matches of two against two,** before and after. That is for the balance of countries.
 - **Ukraine** won 23 of 31 with the new sea and 10 of 27 before, Iran 10 of 28. Few matches for each, but the balance of countries should be counted again with `seafrom=300`.
