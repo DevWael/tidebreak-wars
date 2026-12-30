@@ -76,7 +76,7 @@ public sealed partial class Builder
         _gentle = IsGentle(match.Setup, player);
         if (_gentle) _habits = _habits with { Attack = FirstParty, Most = SmallArmy, Idle = Slowly };
         _habits = _habits with { Attack = _habits.Attack * _character.Army / 100, Guards = Math.Max(1, _habits.Guards * _character.Guards / 100), Extractors = _habits.Extractors + _character.Vents };
-        (_thoughts, _restsUntil, _bare, _groundless) = (Of(match, player, level), new int[_world.X.Length], new long[_world.Types.Count], new int[_world.Types.Count]);
+        (_thoughts, _restsUntil, _coversUntil, _bare, _groundless) = (Of(match, player, level), new int[_world.X.Length], new int[_world.X.Length], new long[_world.Types.Count], new int[_world.Types.Count]);
         _start = _world.StartOf(player);
         _turned = _world.Map.IsTurned(_start);
         _many = _world.Sides > 2 || _world.Map.Plan.Starts.Length > 2;
@@ -214,6 +214,7 @@ public sealed partial class Builder
         FightIsle();
         Steps.To("computers: the attack"); // no text
         BreakOff();
+        BringCover();
         MindDecoys();
         if (_match.IsSiege) MendHurt(); // waves have no base to go to: it stays at home
         else if (_many) Campaign(); else Attack();
