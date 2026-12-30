@@ -1,0 +1,21 @@
+v_sub_select0 | 小声 | [very close, breath on 小声] 小声跟我说。 | -
+v_sub_select1 | 鱼 | [mock-hurt, 鱼 very tiny] 您把鱼吵醒了。 | -
+v_sub_select2 | 笑 | [one listening thread, 笑 opens softly] 我听见您在笑。 | -
+v_sub_select3 | 真没人 | [hasty and flat] 没人。 [even smaller, smile pressed into 真没人] 真没人。 | -
+v_sub_select4 | 嘘 | [air only, 嘘 long and round] 嘘…… [nods it through, hardly voiced] 好，您说。 | -
+v_sub_move0 | 拖鞋 | [patters softly, tickled on 拖鞋] 大家，换拖鞋。 | -
+v_sub_move1 | 清静 | [sinks with the word, darker] 往下沉。 [bathes in 清静, long and round] 真清静。 | -
+v_sub_move2 | 走 | [sips air, tension rising] 憋住气…… [lets 走 drop, gone] 走。 | -
+v_sub_move3 | 一点 | [proud, sugar-crisp on 一点] 他们一点没听见。 | -
+v_sub_move4 | 洗碗 | [slow dread, watching it slide] 谁掉了勺子， [verdict, dry and delighted on 洗碗] 谁洗碗。 | -
+v_sub_attack0 | 认得 | [tender, voice glides away on 认得] 它认得路。 | 它自己会去的。
+v_sub_attack1 | 晚安 | [sweet and low, soft close on 晚安] 楼上的，晚安。 | 楼上的，安静。
+v_sub_attack2 | 轻轻 | [restraining, 轻轻 pinched thin] 轻轻推一下。 | 就碰一小下。
+v_sub_attack3 | 去 | [stretched thin, almost no air] 再等等…… [springs on 去, pure air] 去。 | 还没到……好了。
+v_sub_attack4 | 门口 | [first real voice, honeyed on 门口] 放门口了。 [retreats into breath, very caring] 您歇着。 | 有您的包裹。您歇着。
+v_sub_ability0 | 冰箱 | [pleased, one slow step per word] 全关掉。 [thin and aggrieved, leans on 冰箱] 冰箱也关。 | 灯都关掉。冰箱也关。
+v_sub_ability1 | 喘气 | [tight hush, breath cut off on 喘气] 谁都别喘气。 | 谁都别出声。
+v_sub_ability2 | 明天 | [stern hiss, melts into amusement on 明天] 喷嚏明天再打。 | 咳嗽明天再咳。
+v_sub_retreat0 | 没来过 | [whisper thinning out, 没来过 barely breathed] 咱们没来过。 | 咱们只是路过。
+v_sub_retreat1 | 留步 | [hurried courtesy, small lift on 留步, tiptoes off] 留步，不用送了。 | 别起来，我们走了。
+v_sub_retreat2 | 睡觉 | [conspiring, hushed, gathers the heads together] 谁问都说： [angelic, 睡觉 soft as a pillow] 在睡觉。 | 有人问，就说在睡觉。

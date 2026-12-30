@@ -1,0 +1,12 @@
+v_north-korea_select0 | 到 | [barks 到, both calls cut off clean] 到！请指示！ | -
+v_north-korea_select1 | 没动 | [lips hardly open, rigid pride on 没动] 报告，我没动。 | -
+v_north-korea_select2 | 绝密 | [close hiss, sharp on 绝密] 绝密。请讲。 | -
+v_north-korea_select3 | 不 | [small, human, hopeful] 能问一下…… [不 slapped shut, then too loud] 不！没事！ | -
+v_north-korea_move0 | 正确 | [stiff, inspecting, clipped, one height] 左脚。 [正确 stamped hard, clean end] 正确。 | -
+v_north-korea_move1 | 直角 | [square and loud, 直角 whip-sharp] 直角转弯！ | -
+v_north-korea_move2 | 猫 | [secret pride, flat and close] 没人看见。 [guilty and tiny, slips on 猫] 除了一只猫。 | -
+v_north-korea_attack0 | 跑 | [two hammer beats, voice tight] 各就各位！预备！ [heart breaks loose, 跑 high and open] 跑！ | 各就各位！出发！
+v_north-korea_attack1 | 完成 | [full sprint, breath stolen, first 完成 highest] 完成！早就完成了！ | 办好了！全办好了！
+v_north-korea_attack2 | 圆满 | [announces 圆满 to the last row, ringing] 圆满成功！ [slight tremble, straightened at once] 一式三份！ | 非常成功！一式三份！
+v_north-korea_retreat0 | 脚印 | [short broom strokes, breath on 脚印] 把脚印扫掉。 | 把门口扫干净。
+v_north-korea_retreat1 | 作证 | [report to her collar, even] 已离开。 [solemn witness, low weight on 作证] 猫可以作证。 | 已经走了。猫可以作证。

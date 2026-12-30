@@ -1,7 +1,7 @@
 [
  [
   "It reads the lines from Tidebreak-Voices-Arabic.md beside it.\"\"\"",
-  "It reads the lines from Tidebreak-Voices-English.md beside it.\npython3 check.py heard FOLDER            compares FOLDER/heard.csv (file, text), what a speech recogniser has understood, with the words\"\"\""
+  "It reads the lines from Tidebreak-Voices-English.md beside it.\npython3 check.py heard FOLDER            compares FOLDER/heard.csv (file,text), what a speech recogniser has understood, with the words\"\"\""
  ],
  [
   "TEXT = (HERE / \"Tidebreak-Voices-Arabic.md\")",
@@ -29,7 +29,7 @@
  ],
  [
   "    dead = test_alive(top, wanted, False)",
-  "    for p in dict.fromkeys(r[\"person\"] for r in wanted.values()):\n        own = [n for n, r in wanted.items() if r[\"person\"] == p]; gone = [n for n in own if n not in there]\n        if len(gone) == len(own) or len(gone) > 3 and len(gone) > len(own) * .15: faults.append(f\"{p}: {len(gone)} of {len(own)} lines are missing. A whole person must not fall: part 5, When the tool refuses\")\n    if (top / \"missing.csv\").is_file():\n        for r in csv.reader(open(top / \"missing.csv\", encoding=\"utf-8-sig\")):\n            if r and r[0].strip() not in (\"\", \"file\") and (r[0].strip().removesuffix(\".ogg\") + \".ogg\" not in every or len(r) < 2 or not r[1].strip()): faults.append(f\"{r[0]}: in missing.csv, but no such line or no reason\")\n    try:\n        cast = json.loads((top / \"cast.json\").read_text(encoding=\"utf-8\"))\n        if not isinstance(cast, dict) or not cast: raise ValueError\n    except (OSError, ValueError): cast = {}; faults.append(\"cast.json is missing or damaged\")\n    faults += [f\"cast.json: {p} is not in it\" for p in people if p not in cast] if (people := dict.fromkeys(r[\"person\"] for r in wanted.values())) and cast else []\n    for group in (\"announcer\", \"commander\"):\n        voices = {}\n        for p, v in cast.items():\n            if p.startswith(group) and isinstance(v, dict): voices.setdefault((v.get(\"tool\"), v.get(\"voice\")), []).append(p)\n        faults += [f\"cast.json: one voice for {' and '.join(v)}\" for v in voices.values() if len(v) > 1]\n    if (top / \"dialogue.csv\").is_file(): faults += [f\"{r['file']}: in dialogue.csv, but no such line\" for r in csv.DictReader(open(top / \"dialogue.csv\", encoding=\"utf-8-sig\")) if r[\"file\"].removesuffix(\".ogg\") + \".ogg\" not in every]\n    dead = test_alive(top, wanted, False)"
+  "    for p in dict.fromkeys(r[\"person\"] for r in wanted.values()):\n        own = [n for n, r in wanted.items() if r[\"person\"] == p]; gone = [n for n in own if n not in there]\n        if len(gone) == len(own) or len(gone) > max(1, len(own) * .15): faults.append(f\"{p}: {len(gone)} of {len(own)} lines are missing. A whole person must not fall: part 5, When the tool refuses\")\n    if (top / \"missing.csv\").is_file():\n        for r in csv.reader(open(top / \"missing.csv\", encoding=\"utf-8-sig\")):\n            if r and r[0].strip() not in (\"\", \"file\") and (r[0].strip().removesuffix(\".ogg\") + \".ogg\" not in every or len(r) < 2 or not r[1].strip()): faults.append(f\"{r[0]}: in missing.csv, but no such line or no reason\")\n    try:\n        cast = json.loads((top / \"cast.json\").read_text(encoding=\"utf-8\"))\n        if not isinstance(cast, dict) or not cast: raise ValueError\n    except (OSError, ValueError): cast = {}; faults.append(\"cast.json is missing or damaged\")\n    faults += [f\"cast.json: {p} is not in it\" for p in people if p not in cast] if (people := dict.fromkeys(r[\"person\"] for r in wanted.values())) and cast else []\n    for group in (\"announcer\", \"commander\"):\n        voices = {}\n        for p, v in cast.items():\n            if p.startswith(group) and isinstance(v, dict): voices.setdefault((v.get(\"tool\"), v.get(\"voice\")), []).append(p)\n        faults += [f\"cast.json: one voice for {' and '.join(v)}\" for v in voices.values() if len(v) > 1]\n    if (top / \"dialogue.csv\").is_file(): faults += [f\"{r['file']}: in dialogue.csv, but no such line\" for r in csv.DictReader(open(top / \"dialogue.csv\", encoding=\"utf-8-sig\")) if r[\"file\"].removesuffix(\".ogg\") + \".ogg\" not in every]\n    dead = test_alive(top, wanted, False)"
  ],
  [
   "if order not in (\"list\", \"show\", \"todo\", \"alive\", \"takes\", \"check\", \"pack\")",
@@ -49,7 +49,7 @@
  ],
  [
   "    if order == \"todo\":\n",
-  "    if order == \"heard\":\n        plain = lambda t: re.sub(r\"[^a-z0-9]\", \"\", re.sub(r\"\\b10\\b\", \"ten\", t.lower())); no = 0; told = set(); extra = top / \"dialogue.csv\"\n        spared = {r[\"file\"].removesuffix(\".ogg\") + \".ogg\": r[\"dialogue\"] for r in csv.DictReader(open(extra, encoding=\"utf-8-sig\"))} if extra.is_file() else {}\n        if open(top / \"heard.csv\", encoding=\"utf-8-sig\").readline().strip().replace(\" \", \"\") != \"file,text\": sys.exit(\"The first row of heard.csv has to be: file,text\")\n        for r in csv.DictReader(open(top / \"heard.csv\", encoding=\"utf-8-sig\")):\n            n = r[\"file\"].removesuffix(\".ogg\") + \".ogg\"; told.add(n)\n            if n not in wanted: print(f\"{n}: no such line\"); continue\n            if n in wanted and plain(r[\"text\"]) not in (plain(wanted[n][\"words\"]), plain(wanted[n][\"say\"]), plain(spared.get(n, \"\")) or None): no += 1; print(f\"{n}\\n  words {wanted[n]['words']}\\n  heard {r['text']}\")\n        silent = [n for n in wanted if made(top, n) and n not in told]\n        if silent: print(f\"{len(silent)} files are not in heard.csv: \" + \", \".join(silent[:20]))\n        print(f\"{no} lines were understood in another way (spare words count only when they stand in dialogue.csv): listen again. Another spelling of the same sound is right\")\n    if order == \"todo\":\n"
+  "    if order == \"heard\":\n        plain = lambda t: re.sub(r\"[^a-z0-9]\", \"\", re.sub(r\"\\b10\\b\", \"ten\", t.lower())); no = 0; told = set(); extra = top / \"dialogue.csv\"\n        spared = {r[\"file\"].removesuffix(\".ogg\") + \".ogg\": r[\"dialogue\"] for r in csv.DictReader(open(extra, encoding=\"utf-8-sig\"))} if extra.is_file() else {}\n        for r in table(top / \"heard.csv\", \"file\", \"text\"):\n            n = r[\"file\"].removesuffix(\".ogg\") + \".ogg\"; told.add(n)\n            if n not in wanted: print(f\"{n}: no such line\"); continue\n            if n in wanted and plain(r[\"text\"]) not in (plain(wanted[n][\"words\"]), plain(wanted[n][\"say\"]), plain(spared.get(n, \"\")) or None): no += 1; print(f\"{n}\\n  words {wanted[n]['words']}\\n  heard {r['text']}\")\n        silent = [n for n in wanted if made(top, n) and n not in told]\n        if silent: print(f\"{len(silent)} files are not in heard.csv: \" + \", \".join(silent[:20]))\n        print(f\"{no} lines were understood in another way (spare words count only when they stand in dialogue.csv): listen again. Another spelling of the same sound is right\")\n    if order == \"todo\":\n"
  ],
  [
   "target = Path(\"tidebreak-voices-arabic.zip\")",
@@ -101,7 +101,7 @@
  ],
  [
   "    if order == \"check\": good",
-  "    if order in (\"check\", \"pack\") and not person: print(\"This takes a minute or two\", flush=True)\n    if order == \"check\": good"
+  "    if order in (\"check\", \"pack\") and not person: print(\"This takes a minute or two, up to 8 on a small machine\", flush=True)\n    if order == \"check\": good"
  ],
  [
   "    for person, own in people.items():",
@@ -125,7 +125,7 @@
  ],
  [
   "def run(*command)",
-  "def table(path, *head):\n    \"\"\"The rows of a table that you wrote. A wrong first row is named.\"\"\"\n    with open(path, encoding=\"utf-8-sig\") as f: got = csv.DictReader(f); names = [n.strip() for n in got.fieldnames or []]; out = list(got)\n    return out if names == list(head) else sys.exit(f\"The first row of {path.name} has to be: {','.join(head)}\")\n\ndef run(*command)"
+  "def table(path, *head):\n    \"\"\"The rows of a table that you wrote. A wrong first row is named.\"\"\"\n    if not path.is_file(): sys.exit(f\"{path} is not there. Its first row is: {','.join(head)}\")\n    with open(path, encoding=\"utf-8-sig\") as f: names, *out = list(csv.reader(f)) or [[]]\n    if [n.strip() for n in names] == list(head): return [dict(zip(head, [*r, \"\", \"\"])) for r in out if r and r[0].strip()]\n    told = f\"The first row of {path.name} has to be: {','.join(head)}\"\n    if \"--anyway\" not in sys.argv: sys.exit(told)\n    print(told + \". It is left out\"); return []\n\ndef run(*command)"
  ],
  [
   "for r in csv.DictReader(open(extra, encoding=\"utf-8-sig\"))}",
@@ -136,7 +136,11 @@
   "in table(top / \"dialogue.csv\", \"file\", \"dialogue\")"
  ],
  [
-  "        if not (top / \"notes.txt\").is_file()",
-  "        told = {r[\"file\"].removesuffix(\".ogg\") + \".ogg\" for r in table(top / \"heard.csv\", \"file\", \"text\")} if (top / \"heard.csv\").is_file() else set(); silent = [n for n in wanted if made(top, n) and n not in told]\n        if silent and not anyway: sys.exit(f\"Not packed: nobody has written down what {len(silent)} files say (heard.csv, part 4, step 6), for example {silent[0]}\")\n        if not (top / \"notes.txt\").is_file()"
+  "        if person: sys.exit(\"pack takes everybody, not one person\")\n",
+  "        if person: sys.exit(\"pack takes everybody, not one person\")\n        if not (top / \"notes.txt\").is_file(): sys.exit(\"Not packed: notes.txt is missing\")\n        told = {r[\"file\"].removesuffix(\".ogg\") + \".ogg\" for r in table(top / \"heard.csv\", \"file\", \"text\")} if (top / \"heard.csv\").is_file() else set(); silent = [n for n in wanted if made(top, n) and n not in told]\n        if silent and not anyway: sys.exit(f\"Not packed: nobody has written down what {len(silent)} files say (heard.csv, part 4, step 6), for example {silent[0]}\")\n"
+ ],
+ [
+  "check FOLDER            names, format",
+  "check FOLDER [PERSON]   names, format"
  ]
 ]
