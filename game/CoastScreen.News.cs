@@ -210,12 +210,12 @@ public sealed partial class CoastScreen
         }
         Menu.Words(body, Menu.Facts(P(_war.Wins + _war.Losses, $"{_war.Wins + _war.Losses} battle", $"{_war.Wins + _war.Losses} battles"), T($"{_war.Wins} won, {_war.Losses} lost")), 22, font: Look.Strong);
         Menu.Line(body);
-        // The faces of all whom he has beaten: what they had to say they said when they fell.
+        // The faces of all whom he has beaten: what they had to say they said when they fell. Who stood at his side at the end is shown there only.
         var faces = new GridContainer { Columns = 2, Name = "Beaten", MouseFilter = MouseFilterEnum.Ignore }; // no text
         faces.AddThemeConstantOverride("h_separation", 18);
         faces.AddThemeConstantOverride("v_separation", 12);
         body.AddChild(faces);
-        foreach (int power in Enumerable.Range(1, _war.Powers.Length - 1).OrderBy(p => _war.Powers[p].Fell)) Face(faces, _war.Powers[power].Country, Sides.Ink(Sides.Colour(power)), new(FaceMood.Beaten, 1));
+        foreach (int power in Enumerable.Range(1, _war.Powers.Length - 1).Where(p => _friends != null || _war.Powers[p].Country != _war.StoodBy).OrderBy(p => _war.Powers[p].Fell)) Face(faces, _war.Powers[power].Country, Sides.Ink(Sides.Colour(power)), new(FaceMood.Beaten, 1));
         if (_friends == null && _war.StoodBy != "")
         {
             Menu.Line(body);
