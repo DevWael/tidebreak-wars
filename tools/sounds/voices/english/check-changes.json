@@ -1,0 +1,62 @@
+[
+ [
+  "It reads the lines from Tidebreak-Voices-Arabic.md beside it.\"\"\"",
+  "It reads the lines from Tidebreak-Voices-English.md beside it.\npython3 check.py heard FOLDER            compares FOLDER/heard.csv (file, text), what a speech recogniser has understood, with the words\"\"\""
+ ],
+ [
+  "TEXT = (HERE / \"Tidebreak-Voices-Arabic.md\")",
+  "TEXT = (HERE / \"Tidebreak-Voices-English.md\")"
+ ],
+ [
+  "\"hit\", \"breath\", \"longest\", \"play\", \"who\"]",
+  "\"hit\", \"spare\", \"longest\", \"play\", \"who\"]"
+ ],
+ [
+  "PERSON_PITCH, PERSON_ENERGY, ALL_PITCH, SPREAD = 9.0, 20.5, 10.5, 0.9",
+  "PERSON_PITCH, PERSON_ENERGY, ALL_PITCH, SPREAD = 9.0, 20.5, 10.5, 2.0"
+ ],
+ [
+  "\"machine-nine\", \"machine-eleven\", \"commander-north-korea\"}, 7.5",
+  "\"machine-nine\", \"machine-eleven\", \"commander-north-korea\"}, 7.5\nQUIET_SPREAD = 1.4  # dry and whispering people, and Station Nine"
+ ],
+ [
+  "        out.append(dict(zip(HEAD, [r[0] + \".ogg\", person, *r[1:], who])))",
+  "        if r[2] == \"=\": r[2] = r[1]\n        out.append(dict(zip(HEAD, [r[0] + \".ogg\", person, *r[1:], who])))"
+ ],
+ [
+  "        if s < SPREAD and len(loud) > 9: faults.append(f\"{person}: every line has the same height, {s:.1f} half tones, at least {SPREAD}: a calm line must lie lower than a warning\")",
+  "        far = QUIET_SPREAD if person in DRY else SPREAD\n        if s < far and len(loud) > 9: faults.append(f\"{person}: every line has the same height, {s:.1f} half tones, at least {far}: a calm line must lie lower than a warning\")"
+ ],
+ [
+  "    dead = test_alive(top, wanted, False)",
+  "    for p in dict.fromkeys(r[\"person\"] for r in wanted.values()):\n        own = [n for n, r in wanted.items() if r[\"person\"] == p]; gone = [n for n in own if n not in there]\n        if len(gone) > 3 and len(gone) > len(own) * .15: faults.append(f\"{p}: {len(gone)} of {len(own)} lines are missing. A whole person must not fall: part 5, When the tool refuses\")\n    dead = test_alive(top, wanted, False)"
+ ],
+ [
+  "if order not in (\"list\", \"show\", \"todo\", \"alive\", \"takes\", \"check\", \"pack\")",
+  "if order not in (\"list\", \"show\", \"todo\", \"alive\", \"takes\", \"check\", \"pack\", \"heard\")"
+ ],
+ [
+  "        print(\"Born Egyptian, Cairo today. Nobody reads. Meaning before words. (Part 0 of the file, before every pack.)\")",
+  "        print(\"A real person who speaks English well. Nobody reads. Each line another melody than the last. (Part 0 of the file, before every pack.)\")"
+ ],
+ [
+  "[1].splitlines()[:2]) + \"\\n\")",
+  "[1].splitlines()[:3]) + \"\\n\")"
+ ],
+ [
+  "\\n  breath  {r['breath']}\\n  play    {r['play']}",
+  "\\n  play    {r['play']}\\n  spare   {r['spare']}"
+ ],
+ [
+  "    if order == \"todo\":\n",
+  "    if order == \"heard\":\n        plain = lambda t: re.sub(r\"[^a-z0-9]\", \"\", t.lower()); no = 0\n        for r in csv.DictReader(open(top / \"heard.csv\", encoding=\"utf-8-sig\")):\n            n = r[\"file\"].removesuffix(\".ogg\") + \".ogg\"\n            if n in wanted and plain(r[\"text\"]) not in (plain(wanted[n][\"words\"]), plain(wanted[n][\"say\"]), plain(wanted[n][\"spare\"])): no += 1; print(f\"{n}\\n  words {wanted[n]['words']}\\n  heard {r['text']}\")\n        print(f\"{no} lines were understood in another way: listen again. Another spelling of the same sound is right\")\n    if order == \"todo\":\n"
+ ],
+ [
+  "target = Path(\"tidebreak-voices-arabic.zip\")",
+  "target = Path(\"tidebreak-voices-english.zip\")"
+ ],
+ [
+  "*([\"missing.csv\"] if given_up else []),",
+  "*(n for n in (\"missing.csv\", \"dialogue.csv\", \"cast.json\") if (top / n).is_file()),"
+ ]
+]
