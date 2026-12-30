@@ -74,6 +74,6 @@ What a friend at the table would notice. The minutes are measured: six matches f
 
 **So after five minutes five of the ten have nothing of their own on the field:** the United States, France, Russia, China and Iran. Egypt and Russia are told apart then by Egypt's chariots, by the paint and by the colour of the shots, and not by anything that Russia has.
 
-**And the computer leaves the units that the choice shows largest.** In these matches nobody built a Gun Truck, a Furnace, a Carrier Hunter or a Ghost Bomber, and one of six built a Drone Truck.
+**And the computer leaves the units that the choice shows largest.** In the first 12 minutes of these matches nobody had a Gun Truck, a Furnace, a Carrier Hunter or a Ghost Bomber, and in one of six there was a Drone Truck.
 
 **Nothing was built for this.** What helps is one own unit without the Radar Uplink for each of the five, and that moves the opening, which decides Wadden Sea. It belongs to the thread `balance`. The idea for each: Exo Ranger, Blade Dancer, Frost Walker, Thunder Drummer and Falconer from the barracks at once, a little weaker until the Radar Uplink stands.
