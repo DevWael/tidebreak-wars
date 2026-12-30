@@ -27,3 +27,5 @@
 25. **Strangers and "out!"** never stand together: in every country somebody has shouted that.
 26. **Praise, love and defeat stay English the longest** ("you were wonderful", "don't get used to it"). Ask how a person of that country says it sideways.
 27. **Interjections are words of a language too:** "Uh", "Hey", "Whoa" are English.
+28. **Read right, heard wrong:** go once through the whole script for homophones alone, with the eyes shut (French "poêle" and "poil", "la mer" and "la mère").
+29. **An alarm says what to do,** with one positive verb. "Don't stay there, out to sea!" is heard as the opposite.
