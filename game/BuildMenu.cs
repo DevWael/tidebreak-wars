@@ -40,6 +40,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     private readonly Dictionary<int, int> _waitsFor = [];
     /// <summary>For the self-test: the cards that show a lock now.</summary>
     public IReadOnlySet<int> Locks => _locks;
+    /// <summary>The card that says that no vent is free for it, or -1, for the self-test.</summary>
+    public int NoVent { get; private set; } = -1;
     private readonly HashSet<int> _locks = [];
     private readonly Dictionary<int, Rect2> _pictures = [];
     private readonly Dictionary<Act, Rect2> _keys = [];
@@ -49,6 +51,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         _pictures.Clear();
         _waitsFor.Clear();
         _locks.Clear();
+        NoVent = -1;
         _keys.Clear();
         if (Battle.Base is not { } own) return;
         Rect2 above = Hud.Part<ResourcePanel>().Frame;
@@ -214,6 +217,16 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             _waitsFor[index] = before;
         }
 
+        // It could not stand anywhere: a finished one holds up all that waits behind it, and that was only told when it was in the hand already.
+        if (type.OnVent && can && job.Type < 0 && Battle.FreeVent() == null)
+        {
+            Vector2 at = new(picture.End.X - 14, picture.Position.Y + 14);
+            DrawCircle(at, 12, new Color(Dark, 0.9f), true, -1, true);
+            DrawArc(at, 12, 0, Mathf.Tau, 28, Bad, 2, true);
+            Icon(this, "vent", at, 15, Bad);
+            NoVent = index;
+        }
+
         Straight(this);
         // Without a command structure this is what everything waits for.
         if (own.LacksCommand && own.Rescue < 0 && index == own.Command && count == 0)
@@ -345,6 +358,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (Country.Find(type.Army) is { } owner) lines.Add((T("Only for"), Nation.Find(owner.Id)?.Name ?? owner.Id, Gold));
         if (type.Income > 0) lines.Add((T("Earns"), T($"{Battle.Match.IncomeOf(Battle.Player, type.Index):N0} a minute"), Gold));
         if (own.Makes(type) is { Length: > 0 } makes) lines.Add((T("Makes"), string.Join(T(", ", "list"), makes.Select(t => T(Battle.Match.World.Types[t].Name))), Good));
+        if (type.OnVent && Battle.FreeVent() == null) lines.Add((T("Build it on"), T("Needs a vent that you hold"), Bad));
         if (type.IsBuilding && !type.OnVent) lines.Add((T("Build it on"), type.OnWater ? T("Deep water") : T("Land"), Sea));
 
         string why = why0;

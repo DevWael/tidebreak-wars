@@ -189,6 +189,10 @@ public partial class SelfTest
             Input.WarpMouse(over);
             Input.ParseInputEvent(new InputEventMouseMotion { Position = over, GlobalPosition = over });
             await Frames(8);
+            battle.OpenPage(Tab.Structures);
+            await Frames(8);
+            bool none = battle.FreeVent() == null;
+            Check("its card says at once whether a vent is free for it", main.Hud!.Part<BuildMenu>().NoVent == (none ? extractor : -1), $"{none} {main.Hud!.Part<BuildMenu>().NoVent}");
             Check("it is refused there", battle.Placing == extractor && battle.PlaceState == Site.NeedsVent, $"{battle.Placing} {battle.PlaceState}");
             Shoot("newplayer-free-vent");
             await Tap(Key.Escape);
