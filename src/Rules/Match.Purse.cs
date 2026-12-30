@@ -3,16 +3,16 @@ namespace TidebreakWars.Rules;
 /// <summary>Who gets the money when it does not reach for all that is ordered.</summary>
 internal enum Purse : byte
 {
-    /// <summary>One thing after the other, and over time every building gets the same money.</summary>
+    /// <summary>One thing after the other: what earns, then the base, then the army and the defences by turns.</summary>
     Turns,
     /// <summary>As it was before 0.26: everybody takes what is there, so all of it crawls.</summary>
     Everybody,
 }
 
-// When money is short, ten things that share it all crawl and nothing comes for minutes. So one of them gets it until it is ready. Whose turn
-// it is follows from what each building has had since money got short, and what its thing still costs: the least of both together is next.
-// So cheap things come first, many cheap squads never keep a tank waiting for ever, and a page with dear things does not eat the money for the army.
-// (At first the turns went by things and not by money. Then whoever saved for an army of 40 had it minutes later: docs/arrive-together.md.)
+// When money is short, ten things that share it all crawl and nothing comes for minutes. So one of them gets it until it is ready: first a new
+// main building, then what earns, then the other buildings of the base, because they are what makes the money and the army of later. All else goes by
+// turns: the least of what its building has had since money got short and what the thing still costs. So cheap things come first, and many cheap
+// squads never keep a tank waiting for ever. (Without the base in front a beginner had fewer extractors and lost his wins on Easy: docs/arrive-together.md.)
 public sealed partial class Match
 {
     private const int Short = 60;               // money below which only one goes on: about what a base with work everywhere spends in a second
