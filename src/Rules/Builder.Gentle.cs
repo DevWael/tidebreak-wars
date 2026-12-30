@@ -9,7 +9,7 @@ public sealed partial class Builder
     private const int SmallArmy = 5, FirstParty = 3;                    // strength of its whole army, and of what it sends out: a visit of two or three vehicles is news, and no end
     private const int Slowly = 30 * Second;                             // a factory rests after each unit: what falls in an attack is not there again at once
     private const int FewUntil = 12 * Minute, OneMoreEach = 2 * Minute; // so long its army stays small, and how fast it grows then: whoever does nothing has to lose in the end
-    private const int FirstAircraft = 20 * Minute;                      // a beginner has nothing against them, and one airship took a whole army
+    private const int FirstAircraft = 18 * Minute;                      // a beginner has nothing against them, and one airship took a whole army
     /// <summary>From when it thinks of a giant and of a weapon of mass destruction: only to end a match that does not end.</summary>
     internal const int GreatThings = 30 * Minute;
 
