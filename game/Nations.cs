@@ -6,10 +6,8 @@ namespace TidebreakWars.Game;
 /// <summary>What the screen says and shows about a country. Its numbers are in data/game/countries.csv, its paint in Paint.cs.</summary>
 /// <param name="Specialty">One or two words.</param>
 /// <param name="About">One line with a wink, about the commander or the army, never about a people.</param>
-/// <param name="Strong">The tide and the place in which it is at its best.</param>
-/// <param name="Weak">What it has to be careful with.</param>
 /// <param name="Weapon">Its weapon of mass destruction, in a few words.</param>
-public sealed record Nation(string Id, string Name, string Specialty, string About, string Strong, string Weak, string Weapon)
+public sealed record Nation(string Id, string Name, string Specialty, string About, string Weapon)
 {
     private Texture2D? _flag;
 
@@ -18,31 +16,49 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
 
     public Union Union => Country.Find(Id)!.Union;
 
-    /// <summary>What it does better, with the numbers that the rules have now.</summary>
-    public string Gift
+    /// <summary>A number below this is only there for the balance: nobody can feel it, so it is no advantage and is not shown.</summary>
+    private const int Felt = 5;
+
+    /// <summary>What it does better, with the numbers that the rules have now, each with its sign. Two of them, and only what one can feel.</summary>
+    public IReadOnlyList<(string Icon, string Words)> Gifts
     {
         get
         {
             Bonus bonus = Country.Find(Id)!.Bonus;
-            var gifts = new List<string>();
-            void Add(int percent, Func<int, string> words) { if (percent != 100) gifts.Add(words(Math.Abs(percent - 100))); }
-            Add(bonus.Aircraft, n => T($"Aircraft cost {n}% less"));
-            Add(bonus.Sight, n => T($"Units see {n}% further"));
-            Add(bonus.Reach, n => T($"Ships and turrets reach {n}% further"));
-            if (bonus.FieldRepair > 0) gifts.Add(T("Vehicles repair themselves"));
-            Add(bonus.Vents, n => T($"Extractors pay {n}% more"));
-            Add(bonus.BoatPace, n => T($"Ships and hovercraft are {n}% faster"));
-            Add(bonus.HeavyDamage, n => T($"Tanks do {n}% more damage"));
-            Add(bonus.Units, n => T($"Every unit costs {n}% less"));
-            Add(bonus.Factories, n => T($"Factories make units {n}% faster"));
-            Add(bonus.Buildings, n => T($"Buildings cost {n}% less"));
-            if (bonus.Wading > 0) gifts.Add(T("Tanks wade at full speed"));
-            Add(bonus.Legs, n => T($"Sea legs cost {n}% less"));
-            Add(bonus.LightPace, n => T($"Light vehicles are {n}% faster"));
-            Add(bonus.BoatPrice, n => T($"Hovercraft cost {n}% less"));
-            return string.Join(". ", gifts);
+            var gifts = new List<(string, string)>();
+            void Add(string icon, int percent, Func<int, string> words) { if (Math.Abs(percent - 100) >= Felt) gifts.Add((icon, words(Math.Abs(percent - 100)))); }
+            Add("plane", bonus.Aircraft, n => T($"Aircraft cost {n}% less")); // no text
+            Add("eye", bonus.Sight, n => T($"Units see {n}% further")); // no text
+            Add("gun", bonus.Reach, n => T($"Ships and turrets reach {n}% further")); // no text
+            if (bonus.FieldRepair > 0) gifts.Add(("repair", T("Vehicles repair themselves"))); // no text
+            Add("vent", bonus.Vents, n => T($"Extractors pay {n}% more")); // no text
+            Add("ship", bonus.BoatPace, n => T($"Ships and hovercraft are {n}% faster")); // no text
+            Add("tank", bonus.HeavyDamage, n => T($"Tanks do {n}% more damage")); // no text
+            Add("person", bonus.Units, n => T($"Every unit costs {n}% less")); // no text
+            Add("gear", bonus.Factories, n => T($"Factories make units {n}% faster")); // no text
+            Add("base", bonus.Buildings, n => T($"Buildings cost {n}% less")); // no text
+            if (bonus.Wading > 0) gifts.Add(("wave", T("Tanks wade at full speed"))); // no text
+            Add("legs", bonus.Legs, n => T($"Sea legs cost {n}% less")); // no text
+            Add("faster", bonus.LightPace, n => T($"Light vehicles are {n}% faster")); // no text
+            Add("ship", bonus.BoatPrice, n => T($"Hovercraft cost {n}% less")); // no text
+            // Whose bonus is too small to feel has its advantage in its own unit.
+            if (Own is { Guns: [var weapon, ..] } own && gifts.Count == 0)
+                gifts.Add(own.Guards > 0 ? ("shield", T($"{own.Name} stops missiles nearby")) : weapon.Volley > 1 && own.Role == Role.Drone ? (Sign, T($"{own.Name} sends {weapon.Volley} drones at once")) : ("gun", T($"{own.Name} shoots {weapon.Range * bonus.Reach / 100_000} m far"))); // no text
+            return gifts;
         }
     }
+
+    /// <summary>The same in one line.</summary>
+    public string Gift => string.Join(". ", Gifts.Select(g => g.Words));
+
+    /// <summary>What it is best at, as a sign: for whoever does not read.</summary>
+    public string Sign => Id switch { "usa" => "plane", "france" => "gun", "germany" => "tank", "pakistan" => "shield", "ukraine" => "faster", "russia" => "bomb", "china" => "person", "egypt" => "bridge", "north-korea" => "ship", _ => "thousand-wings" }; // no text
+
+    /// <summary>Whose picture stands for it beside its flag: of its own things the one that says best how it fights.</summary>
+    public UnitType Telling => Catalogue.Standard[Catalogue.Standard.Find(Id switch { "usa" => "sky-carrier", "china" => "clay-guard", "iran" => "simurgh", _ => Own!.Id })]; // no text
+
+    /// <summary>Everything that only this country has, the most special first: its unit, the warrior, the vehicle, the aircraft, the ship, the defence, and the big weapon at the end.</summary>
+    public IEnumerable<UnitType> OwnThings => Catalogue.Standard.All.Where(u => u.Army == Id && u.MadeBy.Length > 0).OrderBy(u => u.Role switch { Role.Warrior => 1, Role.Vehicle => 2, Role.Flyer => 3, Role.Vessel => 4, Role.Defence => 5, Role.NationalWeapon => 6, _ => 0 });
 
     /// <summary>The unit that only this country has, or nothing.</summary>
     public UnitType? Own => Catalogue.Standard.All.FirstOrDefault(u => u.Army == Id && !u.IsBuilding && u.MadeBy.Length > 0);
@@ -54,16 +70,16 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
     // The order of the table of the rules.
     public static readonly Nation[] All =
     [
-        new("usa", N("United States"), N("Air power"), N("Sees you before you have finished breakfast."), N("High water"), N("Narrow channels"), N("Orbital Uplink: metal rods from space")),
-        new("france", N("France"), N("Artillery"), N("The answer arrives before the question."), N("High ground"), N("Fights at short range"), N("Submarine Pen: three missiles")),
-        new("germany", N("Germany"), N("Armour and engineering"), N("It runs. If it does not run, it repairs itself."), N("Low water"), N("When the sea comes"), N("Thunder Gun: twelve big shells")),
-        new("pakistan", N("Pakistan"), N("Air defence and money"), N("The tea is hot, and nothing uninvited stays in the sky."), N("Long matches"), N("Vents far from its base"), N("Monsoon Tower: lightning storm")),
-        new("ukraine", N("Ukraine"), N("Steppe raiders"), N("There and gone before the wheat stands still."), N("Low water"), N("Turrets"), N("Sunflower Array: beam from space")),
-        new("russia", N("Russia"), N("Heavy firepower"), N("Few words, large shells."), N("Low water, tank attacks"), N("Fast boats"), N("Bomber Base: the strongest bomb")),
-        new("china", N("China"), N("Mass production"), N("The next one is already on its way."), N("Long matches"), N("Runs out of money"), N("Dragon Battery: sixty rockets")),
-        new("egypt", N("Egypt"), N("Crossings"), N("No water has stopped its engineers yet."), N("When the sea moves"), N("High water"), N("High Dam Sluice: giant wave")),
-        new("north-korea", N("North Korea"), N("Raids from the sea"), N("Where the shore ends, its road begins."), N("When the sea comes"), N("Slow tank battles"), N("Ash Mast: ash storm")),
-        new("iran", N("Iran"), N("Swarms"), N("One is a nuisance. Twenty are a plan."), N("High water, many attacks"), N("Weapons that hit groups"), N("Drone Hive: many drones")),
+        new("usa", N("United States"), N("Air power"), N("Sees you before you have finished breakfast."), N("Orbital Uplink: metal rods from space")),
+        new("france", N("France"), N("Artillery"), N("The answer arrives before the question."), N("Submarine Pen: three missiles")),
+        new("germany", N("Germany"), N("Armour and engineering"), N("It runs. If it does not run, it repairs itself."), N("Thunder Gun: twelve big shells")),
+        new("pakistan", N("Pakistan"), N("Air defence and money"), N("The tea is hot, and nothing uninvited stays in the sky."), N("Monsoon Tower: lightning storm")),
+        new("ukraine", N("Ukraine"), N("Steppe raiders"), N("There and gone before the wheat stands still."), N("Sunflower Array: beam from space")),
+        new("russia", N("Russia"), N("Heavy firepower"), N("Few words, large shells."), N("Bomber Base: the strongest bomb")),
+        new("china", N("China"), N("Mass production"), N("The next one is already on its way."), N("Dragon Battery: sixty rockets")),
+        new("egypt", N("Egypt"), N("Crossings"), N("No water has stopped its engineers yet."), N("High Dam Sluice: giant wave")),
+        new("north-korea", N("North Korea"), N("Raids from the sea"), N("Where the shore ends, its road begins."), N("Ash Mast: ash storm")),
+        new("iran", N("Iran"), N("Swarms"), N("One is a nuisance. Twenty are a plan."), N("Drone Hive: many drones")),
     ];
 
     /// <summary>The nation with an id, or null for a player without a country.</summary>

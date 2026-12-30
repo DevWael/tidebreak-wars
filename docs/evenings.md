@@ -40,7 +40,7 @@ Found on the second round, by playing the modes to their end, and changed:
 
 Seen and left as it is: in a tournament of three somebody can have won before the third match, and it is played all the same, because everybody plays everybody. An Easy day with unlimited money is not easy: the computer had a second base and airships after 18 minutes, and lost against early gunships in 5:39. Tanks that wait at the shore for low water can be shot from the other side: 10 of 24 were lost in five minutes.
 
-Found later and open: mission 2.1 asks for a hold of nine minutes. "Open the crates" does not count. The record says "No matches yet" after won missions, which [record.md](record.md) means so. A loaded battle runs at once.
+Found later and changed ([mission-pace.md](mission-pace.md)): mission 2.1 asked for a hold of nine minutes, and "Open the crates" did not count. Open: the record says "No matches yet" after won missions, which [record.md](record.md) means so. A loaded battle runs at once.
 
 ## A coast for each region
 

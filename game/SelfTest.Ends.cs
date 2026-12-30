@@ -152,7 +152,8 @@ public partial class SelfTest
         for (int n = many.Friends.Count; n < 12; n++)
         {
             many.Friends.Add(new Conquest.Friend((ulong)(900 + n), $"Friend number {n}", "france", n % 8));
-            many.Rounds[n] = many.Rounds[n] with { Deeds = [.. many.Rounds[n].Deeds.Take(2), new Conquest.Deed(n, 7 + n, 3)] };
+            int round = n % many.Rounds.Count; // with the last battle a war has fewer rounds than friends
+            many.Rounds[round] = many.Rounds[round] with { Deeds = [.. many.Rounds[round].Deeds.TakeLast(3), new Conquest.Deed(n, 7 + n, 3)] };
         }
         host.SetWar(many);
         await Soon(() => host.War is { War.Over: true, Friends.Count: 12 } && Page().OnCoast is { Plays: true });

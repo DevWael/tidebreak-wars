@@ -111,9 +111,11 @@ public partial class Battle
     {
         int best = -1;
         double most = 0;
+        // After the last battle of a war it is his own army that he sees, and not that of whoever stood beside him.
+        bool own = Match.Setup.Leader >= 0 && side == Side && !Watching && Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] is not (Mover.Air or Mover.Ship) && !Match.World.Types[Now.Type[i]].IsOfPlace);
         for (int i = 0; i < Now.Count; i++)
         {
-            if (!Now.Alive[i] || Now.Team[i] != side || Now.Kind[i] is Mover.Air or Mover.Ship || Match.World.Types[Now.Type[i]].IsOfPlace) continue;
+            if (!Now.Alive[i] || Now.Team[i] != side || Now.Kind[i] is Mover.Air or Mover.Ship || Match.World.Types[Now.Type[i]].IsOfPlace || own && Now.Player[i] != Player) continue;
             double worth = Now.Kind[i] == Mover.Fixed ? Match.World.Types[Now.Type[i]].Role == Role.Command ? 900 : 0 : 0;
             for (int n = 0; n < Now.Count; n++) if (Now.Alive[n] && Now.Team[n] == side && Now.Kind[n] is not (Mover.Fixed or Mover.Air) && Now.Place[n].DistanceTo(Now.Place[i]) < 45) worth += Math.Sqrt(Math.Max(100, Match.World.Types[Now.Type[n]].Cost));
             if (worth > most) (most, best) = (worth, i);
@@ -225,7 +227,7 @@ public partial class Battle
         {
             if (end.Ring is { } ring) SailAround(ring, (float)(end.Now - end.Began));
             Leave(end.Leavers, (float)played);
-            if (end.Dawns) EndNight(end.Now - end.Began);
+            if (end.Dawns || end.Won && Match.Setup.Leader >= 0) EndNight(end.Now - end.Began);
         }
         if (end.Raised) if (!end.Won) Mourn(end, (float)delta); else if (!end.Hushed) Salute(end);
         FollowFinale(end, (float)delta);

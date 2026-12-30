@@ -79,7 +79,7 @@ In the record ([record.md](record.md)): each match has the notes of its rivals i
 
 ## The page
 
-The page RIVALS shows the ten commanders and how it stands between each of them and the player. One press on a portrait starts that match.
+The page RIVALS shows the ten commanders and how it stands between each of them and the player. One press on a portrait starts that match. The commander of the player's own country stands there as "You", with a blue edge: he is no rival, cannot be pressed, and is no part of the cup, which is for the other nine. With another country at the foot he is a rival again. See [ten-countries.md](ten-countries.md).
 
 ![The page](../design/shots/rivals-page.jpg)
 
