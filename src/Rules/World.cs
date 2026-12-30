@@ -219,6 +219,7 @@ public sealed partial class World
         (LostInBattle, LostToWater) = (new int[Sides], new int[Sides]);
         _reservedBy = [.. Enumerable.Range(0, Sides).Select(_ => new int[Map.Cells])];
         _searching = [.. Enumerable.Repeat((-1, 0), Sides)];
+        _leftFire = new int[capacity];
         (_second, _secondNow, _patient, _waits) = ([.. Enumerable.Range(0, Sides).Select(_ => new Queue<(int, int, int)>())], [.. Enumerable.Repeat((-1, 0, 0), Sides)], new PathFinder?[Sides], new int[capacity]);
         _requests = [.. Enumerable.Range(0, Sides).Select(_ => new Queue<int>())];
         _jammers = [.. Enumerable.Range(0, Sides).Select(_ => new List<int>())];
@@ -328,6 +329,7 @@ public sealed partial class World
         Nerve[i] = _character[i] = CalmNerve - 120 + _joined[player]++ * 73 % 241;
         Auto[i] = unit.Ability.Auto; // a boost never holds a unit back. Lock Down does, so tanks wait for permission.
         _empty[i] = unit.Dome > 0;           // it has to charge first
+        _leftFire[i] = 0;
         _goal[i] = _later[i] = _spot[i] = Aim[i] = _target[i] = Rally[i] = -1;
         _lastHit[i] = -10_000;
         (Ammo[i], _field[i], AirSince[i]) = (unit.Ammo, -1, Tick);
@@ -479,6 +481,7 @@ public sealed partial class World
         Move();
         if (Settings.Combat) Crush();
         if (Settings.Combat) { Weather(); Surface(); }
+        _knownGuns.Clear();
         Tick++;
         Steps.To("sight"); // no text
         foreach (TeamView view in Views) view.Look();
@@ -516,6 +519,7 @@ public sealed partial class World
             if ((_risen[i] | _sits[i] | _mother[i] | _hatch[i]) != 0) { hash.Add((long)_risen[i] << 32 | (uint)_sits[i]); hash.Add((long)_mother[i] << 32 | (uint)_hatch[i]); }
             if ((_load[i] | _hook[i] | _lifter[i] | _liftFrom[i] | _heldSince[i]) != 0 || _delivers[i]) { hash.Add((long)_load[i] << 32 | (uint)_hook[i]); hash.Add((long)_lifter[i] << 32 | (uint)_liftFrom[i]); hash.Add((long)_heldSince[i] << 1 | (_delivers[i] ? 1L : 0)); }
             if ((_worn[i] | _giftAt[i]) != 0) hash.Add((long)_worn[i] << 32 | (uint)_giftAt[i]);
+            if (_leftFire[i] > Tick) hash.Add(_leftFire[i]); // only who waits for the sea under fire
             if (_waits[i] != 0) hash.Add(_waits[i]); // the same: only on large maps
             hash.Add(_queued[i] ? 1 : 0);
             hash.Add(_path[i].Count);
