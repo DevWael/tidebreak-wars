@@ -713,7 +713,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Crystal Spire** | 650 | 13 s | 2,300 heavy | — | 50 m | Harbour Command | Barracks |
 | **Summit Guard** | 400 | 10 s | 320 infantry | 4 m/s | 85 m | Barracks | — |
 | **Indus** | 1,400 | 20 s | 1,250 heavy | 6.2 m/s | 85 m | War Hangar or Naval Yard | Radar Uplink |
-| **Lammergeier** | 1,350 | 21 s | 640 air | 27 m/s | 105 m | Airfield | — |
+| **Lammergeier** | 1,600 | 21 s | 540 air | 27 m/s | 105 m | Airfield | — |
 | **Saltkeep** | 2,700 | 26 s | 3,200 hull | 4.4 m/s | 85 m | Naval Yard | Radar Uplink |
 
 - **Markhor.** Anti-air truck that protects your army. It shoots down aircraft, and it can stop missiles and rockets near it.
@@ -751,8 +751,8 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Steppe Raider** | 640 | 9 s | 385 light | 14.5 m/s | 105 m | War Hangar | — |
 | **Windmill Coil** | 900 | 17 s | 1,200 heavy | — | 110 m | Harbour Command | Barracks |
-| **Wind Rider** | 360 | 10 s | 620 infantry | 9.5 m/s | 90 m | Barracks | — |
-| **Wagon Fort** | 650 | 12 s | 860 light | 7.6 m/s | 80 m | War Hangar | — |
+| **Wind Rider** | 360 | 10 s | 760 infantry | 9.5 m/s | 90 m | Barracks | — |
+| **Wagon Fort** | 590 | 12 s | 1,000 light | 7.6 m/s | 80 m | War Hangar | — |
 | **Stork** | 750 | 13 s | 420 air | 13 m/s | 90 m | Airfield | — |
 | **Hearthlight** | 1,150 | 20 s | 1,500 hull | 6.8 m/s | 110 m | Naval Yard | Radar Uplink |
 
@@ -772,7 +772,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Weak against: Turrets, tanks.
   - Sea: Very slow in the water.
 - **Wagon Fort.** Wagons that stand close together protect each other and the soldiers beside them. Only direct shots do less.
-  - Wagon guns: 57 he every 0.9 s, 46 m. Damage a second: 63 to infantry, 48 to light vehicles, 32 to tanks, 48 to ships, 38 to aircraft.
+  - Wagon guns: 70 he every 0.9 s, 46 m. Damage a second: 78 to infantry, 58 to light vehicles, 39 to tanks, 58 to ships, 47 to aircraft.
   - Strong against: Soldiers, vehicles, drones.
   - Weak against: Artillery, bombers.
   - Sea: Drowns on low ground when the sea comes.
