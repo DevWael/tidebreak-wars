@@ -26,20 +26,54 @@ public sealed class MatchState
     /// <summary>The whole state in bytes, not packed. Nothing may change the match meanwhile; reading it is fine.</summary>
     /// <param name="orders">Without them it is smaller, for a replay that has the orders already.</param>
     /// <exception cref="NotSupportedException">Somebody has added something that cannot be saved. The tests find it first.</exception>
-    public byte[] Save(bool orders = true)
+    public byte[] Save(bool orders = true) { using Held held = Hold(orders); return held.ToArray(); }
+
+    private static byte[]? _room; // what the last save was written into, for the next one, also in the next match
+
+    /// <summary>
+    /// The same bytes, still where they were written: the match may go on as soon as this is done, and whoever wants them for longer copies them
+    /// afterwards. Dispose it, so that the next one finds room that is there already. Fresh memory took more time than all the writing.
+    /// </summary>
+    public Held Hold(bool orders = true)
     {
         // The head has a pen of its own, because it is read before there is a match with numbers for its objects.
-        var pen = new Pen();
+        var pen = new Pen(into: Interlocked.Exchange(ref _room, null));
         MatchSetup setup = Match.Setup;
         Form<MatchSetup>.The.Write(pen, ref setup);
         pen.Byte(_replay ? (byte)1 : (byte)0);
         pen.Long((long)_origin.Total);
         pen.Long((long)Match.Fingerprint());
         pen.Int(Match.Log.Count);
-        var body = new Pen(_origin) { Hollow = orders ? null : Match.Log };
+        var body = new Pen(_origin, pen.Room(), pen.Written.Length) { Hollow = orders ? null : Match.Log };
         Match match = Match;
         Form<Match>.The.Write(body, ref match);
-        return [.. pen.Written, .. body.Written];
+        return new Held(body.Room(), body.Written.Length);
+    }
+
+    /// <summary>A state that was just written.</summary>
+    public sealed class Held : IDisposable
+    {
+        private byte[]? _bytes;
+        private readonly int _length;
+        internal Held(byte[] bytes, int length) => (_bytes, _length) = (bytes, length);
+        public byte[] ToArray() => _bytes.AsSpan(0, _length).ToArray();
+        public void Dispose() { if (Interlocked.Exchange(ref _bytes, null) is { } bytes) Volatile.Write(ref _room, bytes); }
+    }
+
+    /// <summary>
+    /// Writes it once for nothing, so that the first save in the middle of a match takes no longer than the others: its code is translated then and it
+    /// has room. Call it while a match loads, on any thread, before the first tick.
+    /// </summary>
+    public void MakeReady()
+    {
+        long wanted = Math.Max(1 << 20, _origin.Size * 3 / 8); // a long match with eight sides needed 31 of 122 MB
+        if (Volatile.Read(ref _room) is not { } there || there.Length < wanted)
+        {
+            var room = new byte[wanted];
+            for (int at = 0; at < room.Length; at += 4096) room[at] = 1; // now it is really there
+            Volatile.Write(ref _room, room);
+        }
+        Hold().Dispose();
     }
 
     /// <summary>Makes the match again as it was saved.</summary>

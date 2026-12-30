@@ -38,6 +38,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     /// <summary>For the self-test: what waits, and for which building that has no place yet.</summary>
     public IReadOnlyDictionary<int, int> WaitsFor => _waitsFor;
     private readonly Dictionary<int, int> _waitsFor = [];
+    /// <summary>For the self-test: the cards that show a lock now.</summary>
+    public IReadOnlySet<int> Locks => _locks;
+    private readonly HashSet<int> _locks = [];
     private readonly Dictionary<int, Rect2> _pictures = [];
     private readonly Dictionary<Act, Rect2> _keys = [];
 
@@ -45,6 +48,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     {
         _pictures.Clear();
         _waitsFor.Clear();
+        _locks.Clear();
         _keys.Clear();
         if (Battle.Base is not { } own) return;
         Rect2 above = Hud.Part<ResourcePanel>().Frame;
@@ -80,14 +84,13 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         float wide = (room - (Columns - 1) * Gap) / Columns;
         Rect2 Place(int n) => new(x + n % Columns * (wide + Gap), y + n / Columns * (high + Gap), wide, high);
         bool held = IsHeld(Battle.OpenTab);
+        SizeNames(offers, wide - 10);
         for (int n = 0; n < shown; n++)
         {
             PaintPicture(now, own, offers[first + n], Place(n), first + n);
             if (held && NumberOf(first + n) is { } number)
             {
-                var plate = new Rect2(Place(n).GetCenter() - new Vector2(17, 24), new Vector2(34, 32));
-                Part(this, plate, new Color(Dark, 0.92f), Sea);
-                Plain(this, new Vector2(plate.GetCenter().X, plate.End.Y - 7), number, number.Length > 1 ? Kit.Small : Kit.Title, Ink, HorizontalAlignment.Center, Strong);
+                Look.Cap(this, Place(n).GetCenter() - new Vector2(CapWide(number, Kit.Title) / 2, 26), number, Kit.Title);
             }
         }
         if (offers.Length == 0) Plain(this, new Vector2(box.GetCenter().X, y + 50), T("Not in this match"), Kit.Small, Quiet, HorizontalAlignment.Center);
@@ -153,18 +156,19 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         UnitType type = Battle.Match.World.Types[index];
         JobView[] jobs = [.. own.Jobs.Where(j => j.Type == index)];
         int count = jobs.Length + Battle.Waiting(index), ready = jobs.Count(j => j.State == JobState.Ready);
-        bool has = own.Has(index), can = own.Lack[index] == Lack.None || count > 0 || has, hot = Hovers(box), placing = Battle.Placing == index, dear = can && !has && count == 0 && own.Money < own.Price[index];
+        bool has = own.Has(index), full = own.Lack[index] == Lack.QueueFull && count == 0, can = own.Lack[index] is Lack.None or Lack.QueueFull || count > 0 || has, hot = Hovers(box), placing = Battle.Placing == index, dear = can && !has && count == 0 && own.Money < own.Price[index];
         // A beginner knows no name yet: his units show only what they look like and cost, and the name is in the card under the mouse.
-        string[] called = Battle.OpenTab != Tab.Structures && Newcomer.IsEased(Battle.Match.Setup) ? [] : InLines(T(type.Name), box.Size.X - 8);
+        string[] called = Battle.OpenTab != Tab.Structures && Newcomer.IsEased(Battle.Match.Setup) ? [] : _names[index];
         // Below the picture is a solid strip: two lines for the name, and one that belongs to the price alone, or to the time while it is made.
         // How many stands at the upper left. The progress is a thin bar below all of it.
-        const float lineHigh = 24, nameHigh = 18;
-        float strip = called.Length == 0 ? lineHigh + 4 : lineHigh + 2 * nameHigh + (Language.Rtl ? 7 : 2); // Arabic letters go further down
+        const float lineHigh = 24, nameHigh = 19;
+        float strip = called.Length == 0 ? lineHigh + 4 : lineHigh + 2 * nameHigh + (Language.Rtl ? 7 : 3); // Arabic letters go further down
         var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - strip);
         var line = new Rect2(box.Position.X, box.End.Y - lineHigh, box.Size.X, lineHigh);
         bool stands = has || !can && own.Lack[index] == Lack.OnlyOne; // it is there already, and there can be only one
         DrawRect(box, placing ? Kit.Lit : Kit.Steel);
-        Photo(this, type, picture, stands || dear ? new Color(0.66f, 0.68f, 0.72f) : can ? Colors.White : new Color(0.50f, 0.58f, 0.66f), grey: stands ? 0 : can ? dear ? 0.5f : 0 : 0.85f);
+        Photo(this, type, picture, stands || dear || full ? new Color(0.66f, 0.68f, 0.72f) : can ? Colors.White : new Color(0.50f, 0.58f, 0.66f), grey: stands ? 0 : can ? dear || full ? 0.5f : 0 : 0.85f);
+        if (hot) DrawRect(box, Pointed);
         Turn(this, box);
         Color words = Ink, ink = Quiet; // only the picture of what cannot be had is dark
         string says = "", sign = "";
@@ -184,26 +188,18 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             ink = Ink;
         }
         else if (stands) says = type.Upgrade != null ? T("Done").Caps() : T("BUILT");
-        else if (!can) sign = "lock"; // what is missing stands in the card under the mouse
+        else if (!can) { sign = "lock"; _locks.Add(index); } // what opens it stands large in the card under the mouse
         else
         {
-            (says, ink) = ($"{own.Price[index]:N0}", dear ? Bad : Ink);
+            (says, ink) = ($"{own.Price[index]:N0}", dear ? Bad : full ? Quiet : Ink); // a full queue is no lock: it only takes nothing more now
             if (type.Upgrade != null) sign = "rise"; // so that nobody takes it for one more unit
         }
         float left = box.Position.X + 5, right = box.End.X - 5;
+        int letters = called.Aggregate(_letters, (size, part) => Menu.Letters(part, size, box.Size.X - 10, Title, true));
         for (int n = 0; n < called.Length; n++)
-            Plain(this, new Vector2(left, picture.End.Y + 16 + n * nameHigh - (Language.Rtl ? 2 : 0)), called[n], Menu.Letters(called[n], Kit.Small, box.Size.X - 8, Title, true), words, font: Title);
+            Plain(this, new Vector2(left, picture.End.Y + 17 + n * nameHigh + (!Language.Rtl ? 0 : called.Length > 1 ? -1 : 4)), called[n], letters, words, font: Title);
         if (says != "") Plain(this, new Vector2(right, line.End.Y - (Language.Rtl ? 6 : 7)), says, Menu.Letters(says, Kit.Text, right - left - (sign == "" ? 0 : 20), Title, true), ink, HorizontalAlignment.Right, Title);
-        bool opened = sign == "lock" && own.Wanted(index) >= 0;
-        if (sign != "") Icon(this, sign, new Vector2(says == "" && !opened ? right - 8 : left + 8, line.GetCenter().Y - 1), 18, sign == "rise" ? Sea : Quiet);
-        // What opens it: a small bright picture of the building that is missing. Its name is in the card under the mouse.
-        if (opened)
-        {
-            var small = new Rect2(line.End - new Vector2(46, 24), 44, 22);
-            Photo(this, Battle.Match.World.Types[own.Wanted(index)], small, Colors.White);
-            DrawRect(small, Kit.Corner, false, 1.5f);
-        }
-
+        if (sign != "") Icon(this, sign, new Vector2(says == "" ? right - 8 : left + 8, line.GetCenter().Y - 1), 18, sign == "rise" ? Sea : Quiet);
         if (count > 1 || count == 1 && says == "") Count(this, box.Position, count);
         // It waits for a building that is ready and has no place yet: that one, small and with the green of what is ready.
         if (ready == 0 && says == "" && job is { Type: >= 0, State: JobState.Waiting, Share: 0 } && own.Jobs.FirstOrDefault(j => j.State == JobState.Ready && Battle.Match.World.Types[j.Type] is { IsBuilding: true } holds && holds.Tab == type.Tab, new JobView(-1, -1, default, 0, 0)).Type is >= 0 and var before)
@@ -222,10 +218,10 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(line.GetCenter().X, line.End.Y - 7), T("BUILD THIS"), Menu.Letters(T("BUILD THIS"), Kit.Small, line.Size.X - 8, Title, true), Dark, HorizontalAlignment.Center, Title);
             DrawRect(box.Grow(1), Gold, false, 3);
         }
-        DrawRect(box, placing ? Sea : ready > 0 ? Good : hot ? Ink : new Color(Line, 0.3f), false, placing ? 3 : ready > 0 || hot ? 2 : 1);
+        DrawRect(box, placing ? Sea : ready > 0 ? Good : new Color(Line, 0.3f), false, placing ? 3 : ready > 0 ? 2 : 1);
         Button(box, press =>
         {
-            if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(index);
+            if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(index, press.ShiftPressed ? WithShift : 1);
             else Battle.Build(index, press.ShiftPressed && !type.IsBuilding && type.Upgrade == null ? WithShift : 1);
         }, type.Upgrade is { } better ? new Tip(better.Name, better.Text, null, Describe(own, better)) : new Tip(type.Name, type.Job, null, Describe(own, type, now.Tick, place)));
         _pictures[index] = box;
@@ -239,12 +235,32 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 
     private static bool IsStuck(JobView job) => job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad or JobState.NeedsBuilding;
 
-    /// <summary>A long name stands in two lines, so that its letters stay as large as those of its neighbours. Chinese and Japanese may break anywhere.</summary>
-    private static string[] InLines(string name, float room)
+    // All names of a page have one size: the largest with which each of them has room in one line or in two. It is never below the smallest size of the panels: then a single long word gets smaller alone.
+    private readonly Dictionary<int, string[]> _names = [];
+    private int _letters, _sized;
+
+    private void SizeNames(int[] offers, float room)
     {
-        if (Wide(name, Kit.Small, Title) <= room) return [name];
+        var all = new HashCode();
+        foreach (int type in offers) all.Add(type);
+        all.Add(room);
+        all.Add(Language.Now.Id);
+        if (_sized == all.ToHashCode() && offers.All(_names.ContainsKey)) return;
+        _sized = all.ToHashCode();
+        // Two lines of Arabic would touch each other when they are larger.
+        for (_letters = Kit.Text; ; _letters--)
+        {
+            foreach (int type in offers) _names[type] = InLines(T(Battle.Match.World.Types[type].Name), _letters, room);
+            if (_letters <= Kit.Small || offers.All(t => _names[t].All(line => Wide(line, _letters, Title) <= room) && (!Language.Rtl || _names[t].Length == 1))) return;
+        }
+    }
+
+    /// <summary>A name in one line where it has room, else in two. Chinese and Japanese may break anywhere.</summary>
+    private static string[] InLines(string name, int letters, float room)
+    {
+        if (Wide(name, letters, Title) <= room) return [name];
         string[][] ways = [.. Enumerable.Range(1, Math.Max(0, name.Length - 2)).Where(n => name[n] == ' ' || name[n - 1] == '-' || name[n] is >= '\u3040' and < '\uac00' && name[n] != 'ー').Select(n => new[] { name[..n], name[n..].TrimStart() })];
-        return ways.Length == 0 ? [name] : ways.MinBy(l => l.Max(part => Wide(part, Kit.Small, Title)))!;
+        return ways.Length == 0 ? [name] : ways.MinBy(l => l.Max(part => Wide(part, letters, Title)))!;
     }
 
     private static string WhyStuck(JobState state) => state switch { JobState.NoMoney => T("No money."), JobState.MapFull => T("Unit limit."), JobState.NoPad => T("No room."), _ => T("Stopped.") };
@@ -294,7 +310,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         List<(string, string, Color)> facts = [("vent", $"{own.Price[type]:N0}", own.Money < own.Price[type] ? Bad : Gold), ("clock", Minutes(own.Lack[type] == Lack.None ? own.Ticks[type] : upgrade.BuildTicks), Kit.Quiet)];
         List<(string, string, Color)> lines = Country.Find(upgrade.Army) is { } owner ? [(T("Only for"), Nation.Find(owner.Id)?.Name ?? owner.Id, Gold)] : [];
         string why = own.Why(type);
-        return new TipCard([.. facts], [.. lines], why == "" ? MoneyIn(own, type) : why, Kit.Changed, own.Jobs.Any(j => j.Type == type) ? Pad.OrCancel(T("Right-click: cancel")) : "");
+        return new TipCard([.. facts], [.. lines], why == "" ? MoneyIn(own, type) : why, Kit.Changed, own.Jobs.Any(j => j.Type == type) ? Pad.OrCancel(T("Right-click: cancel")) : "", Opens: Opens(own, type));
     }
 
     private TipCard Describe(BaseView own, UnitType type, int tick, int place)
@@ -329,6 +345,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         string why = why0;
         (string state, Color colour) = why != "" ? (why, Kit.Changed) : own.LacksCommand && type.Index == own.Command ? (T("Click to build it"), Good) : own.Money < own.Price[type.Index] && own.Income == 0 ? (Battle.Match.HasFields ? T("Not enough money") : T("You need a vent for money"), Bad) : MoneyIn(own, type.Index) is { Length: > 0 } soon ? (soon, Bad)
             : all && !type.IsBuilding && own.Ticks[type.Index] >= 0 ? ($"{InTime(type, tick, tick + own.Ticks[type.Index], Battle.Tides)}", Sea) : ("", soft);
-        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding || Pad.InUse ? Pad.OrCancel(T("Right-click: cancel")) : all ? T($"Shift-click: order {WithShift}.  Right-click: cancel") : Settings.Has(Habit.Hints) ? T($"Shift-click: order {WithShift}.  {Keys.AltName}: more") : "", drowns);
+        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding || Pad.InUse ? Pad.OrCancel(T("Right-click: cancel")) : all ? T($"Shift-click: order {WithShift}.  Right-click: cancel") : Settings.Has(Habit.Hints) ? T($"Shift-click: order {WithShift}.  {Keys.AltName}: more") : "", drowns, Opens(own, type.Index));
     }
+
+    /// <summary>The building that opens a locked card.</summary>
+    private UnitType? Opens(BaseView own, int type) => own.Wanted(type) is >= 0 and var wanted ? Battle.Match.World.Types[wanted] : null;
 }

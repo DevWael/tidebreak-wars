@@ -116,7 +116,7 @@ public static class Keys
         [Act.Scatter] = new(N("Scatter"), Key.X, new(Key.X, Ctrl: true), N("Everybody inside comes out")),
         [Act.Ability] = new(N("Use the ability"), Key.F, default, N("While you place a building: sea legs on or off")),
         [Act.OwnAbility] = new(N("Auto-use abilities, on or off"), new(Key.F, Ctrl: true), default, N("For the selected units of one type")),
-        [Act.Retreat] = new(N("Retreat"), Key.B, default, N("They go where they are safe from the sea")),
+        [Act.Retreat] = new(N("Retreat"), Key.B, default, N("They go home. Where the sea comes, to safety first")),
         [Act.AwaitTide] = new(N("Wait for the sea"), new(Key.V, Shift: true), default, N("Tanks wait for low water, ships for high water")),
         [Act.LayMines] = new(N("Lay mines"), new(Key.M, Alt: true), default, N("Drag a line, or click for a few")),
         [Act.AskAllies] = new(N("Ask allies for help"), Key.Apostrophe, default, N("Then click an enemy or a place. Again: take it back")),

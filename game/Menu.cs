@@ -13,9 +13,6 @@ public static partial class Menu
     public enum Kind { Plain, Main, Danger }
 
     private static readonly Dictionary<string, Plate> _plates = [];
-    /// <summary>The edge of what the mouse points at, the same on every kind of key.</summary>
-    private const string Pointed = "#ffffff"; // no text
-
     /// <summary>A steel plate with cut corners.</summary>
     /// <param name="chosen">It has the light of the sea along its foot: this is what is chosen now.</param>
     private static Plate Steel(string top, string foot, string edge, float side = 14, bool chosen = false, float strength = 1)
@@ -26,7 +23,7 @@ public static partial class Menu
             plate = _plates[name] = new Plate(Look.Drawn(48,
                 $"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='{top}'/><stop offset='1' stop-color='{foot}'/></linearGradient></defs>" +
                 $"<path d='M7 1H41L47 7V41L41 47H7L1 41V7z' fill='url(#g)' fill-opacity='{Number(strength)}' stroke='#02070a' stroke-width='2'/>" +
-                $"<path d='M7.4 2H40.6L46 7.4V40.6L40.600 46H7.4L2 40.600V7.4z' fill='none' stroke='{edge}' stroke-width='{(edge == Pointed ? "2.600" : "1.300")}'/>" +
+                $"<path d='M7.4 2H40.6L46 7.4V40.6L40.600 46H7.4L2 40.600V7.4z' fill='none' stroke='{edge}' stroke-width='1.300'/>" +
                 "<path d='M8 3.600H40' stroke='#fff' stroke-opacity='.22' stroke-width='1.200'/>" + (chosen ? "<path d='M9 44.400H39' stroke='#8fdcf5' stroke-width='2.600'/>" : "")), 48, 12);
         }
         var copy = (Plate)plate.Duplicate();
@@ -36,8 +33,8 @@ public static partial class Menu
         return copy;
     }
 
-    /// <summary>The ground of a plain key, for a tile that draws one on itself.</summary>
-    public static StyleBox Plain(bool hot) => hot ? Steel("#38596b", "#1b3240", Pointed) : Steel("#27414f", "#12222c", "#587382");
+    /// <summary>The ground of a plain key, for a tile that draws one on itself. Pointed at it is only lighter: a white frame belongs to the controller.</summary>
+    public static StyleBox Plain(bool hot) => hot ? Steel("#44697d", "#264555", "#587382") : Steel("#27414f", "#12222c", "#587382");
 
     /// <summary>The same for what is chosen, and for what does not work now.</summary>
     public static StyleBox Lit() => Steel("#2b7fae", "#174a6b", "#8fdcf5", chosen: true);
@@ -66,11 +63,12 @@ public static partial class Menu
     {
         button.FocusMode = Control.FocusModeEnum.None;
         button.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
-        StyleBox chosen = Steel("#2b7fae", "#174a6b", "#8fdcf5", side, true);
+        // What ends something stays red, only darker: blue would say that it is chosen and safe.
+        StyleBox pressed = kind switch { Kind.Main => Steel("#e2931f", "#c97c12", "#fff0c4", side), Kind.Danger => Steel("#401815", "#1c0909", "#c4604f", side), _ => Steel("#2b7fae", "#174a6b", "#8fdcf5", side, true) };
         button.AddThemeStyleboxOverride("normal", kind switch { Kind.Main => Steel("#ffcf73", "#e2931f", "#fff0c4", side), Kind.Danger => Steel("#5a2520", "#2b100f", "#c4604f", side), _ => Steel("#27414f", "#12222c", "#587382", side) });
-        button.AddThemeStyleboxOverride("hover", kind switch { Kind.Main => Steel("#ffe09a", "#f3a833", Pointed, side), Kind.Danger => Steel("#8a352b", "#451714", Pointed, side), _ => Steel("#38596b", "#1b3240", Pointed, side) });
-        button.AddThemeStyleboxOverride("pressed", kind == Kind.Main ? Steel("#e2931f", "#c97c12", "#fff0c4", side) : chosen);
-        button.AddThemeStyleboxOverride("hover_pressed", kind == Kind.Main ? Steel("#e2931f", "#c97c12", "#fff0c4", side) : chosen);
+        button.AddThemeStyleboxOverride("hover", kind switch { Kind.Main => Steel("#ffe7b3", "#fbbd57", "#fff0c4", side), Kind.Danger => Steel("#93392e", "#571d18", "#c4604f", side), _ => Steel("#44697d", "#264555", "#587382", side) });
+        button.AddThemeStyleboxOverride("pressed", pressed);
+        button.AddThemeStyleboxOverride("hover_pressed", pressed);
         button.AddThemeStyleboxOverride("disabled", Steel("#15242d", "#0c171e", "#2a3b46", side));
         Color ink = kind == Kind.Main ? new Color("1d1200") : Ink;
         foreach (string state in (ReadOnlySpan<string>)["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_hover_pressed_color"]) button.AddThemeColorOverride(state, ink);
@@ -248,15 +246,15 @@ public static partial class Menu
         return words;
     }
 
-    /// <summary>A key as it looks on the keyboard.</summary>
-    public static Control Cap(Container into, string text, int size = 16, bool lit = true)
+    /// <summary>A key as it looks on the keyboard: the same sign as in a battle, see Look.Cap.</summary>
+    public static Control Cap(Container into, string text, int size = Kit.Small)
     {
         var cap = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
-        var style = new StyleBoxFlat { BgColor = new Color(lit ? "3a2c0c" : "1d303b"), BorderColor = new Color(lit ? "f5b041" : "6f8b9a"), ContentMarginLeft = 8, ContentMarginRight = 8, ContentMarginTop = 1, ContentMarginBottom = 2, BorderWidthBottom = 3, BorderWidthLeft = 1, BorderWidthRight = 1, BorderWidthTop = 1 };
+        var style = new StyleBoxFlat { BgColor = new Color(Dark, 0.85f), BorderColor = new Color(Quiet, 0.65f), ContentMarginLeft = 8, ContentMarginRight = 8, ContentMarginTop = 1, ContentMarginBottom = 2, BorderWidthBottom = 3, BorderWidthLeft = 1, BorderWidthRight = 1, BorderWidthTop = 1 };
         style.SetCornerRadiusAll(4);
         cap.AddThemeStyleboxOverride("panel", style);
         into.AddChild(cap);
-        Words(cap, text, size, lit ? Gold : Ink, Look.Strong).HorizontalAlignment = HorizontalAlignment.Center;
+        Words(cap, text, size, Ink, Look.Strong).HorizontalAlignment = HorizontalAlignment.Center;
         cap.CustomMinimumSize = new Vector2(30, 0);
         return cap;
     }

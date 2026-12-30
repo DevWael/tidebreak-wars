@@ -130,13 +130,16 @@ public sealed partial class TogetherScreen
     };
 
     /// <summary>What the people at the table cannot play is not there, and a guest only reads the one that is chosen.</summary>
-    private void AddKinds()
+    private protected override Kind[] KindsNow
     {
-        Sort now = SortNow;
-        int people = _shown!.Chairs.Count(c => c.Kind == ChairKind.Person);
-        (Sort Kind, string Name, bool On)[] all = [(Sort.Bases, T("With bases"), true), (Sort.Harbour, T("King of the harbour"), true), (Sort.Survival, T("Survival"), people <= Table.MostDefenders), (Sort.Isle, T("The walking island"), people <= Table.MostDefenders), (Sort.Vents, T("Vents only"), true), // nobody is sent away
-            (Sort.Story, T("Mission"), people <= 2 && MissionPlan.Two.Length > 0), (Sort.Tourney, T("Tournament"), people >= Tourney.Least), (Sort.Sharp, T("Sharp battle"), true)];
-        AddKind([.. all.Where(k => k.Kind == now || IsHost && k.On).Select(k => new Kind($"Kind{k.Kind}", k.Name, k.Kind == now, () => TakeSort(k.Kind)))], IsHost && !RaceGoes); // no text
+        get
+        {
+            Sort now = SortNow;
+            int people = _shown!.Chairs.Count(c => c.Kind == ChairKind.Person);
+            (Sort Kind, string Name, bool On)[] all = [(Sort.Bases, T("With bases"), true), (Sort.Harbour, T("King of the harbour"), true), (Sort.Survival, T("Survival"), people <= Table.MostDefenders), (Sort.Isle, T("The walking island"), people <= Table.MostDefenders), (Sort.Vents, T("Vents only"), true), // nobody is sent away
+                (Sort.Story, T("Mission"), people <= 2 && MissionPlan.Two.Length > 0), (Sort.Tourney, T("Tournament"), people >= Tourney.Least), (Sort.Sharp, T("Sharp battle"), true)];
+            return [.. all.Where(k => k.Kind == now || IsHost && k.On).Select(k => new Kind($"Kind{k.Kind}", k.Name, k.Kind == now, () => TakeSort(k.Kind)))]; // no text
+        }
     }
 
     private void TakeSort(Sort kind)

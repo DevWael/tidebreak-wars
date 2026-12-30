@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-/// <summary>The marks of the minimap. Each has the shape of what it stands for and points where it looks. All marks of a layer are one drawing for the
+/// <summary>The marks of the minimap: units, and the ground of the bases. All marks of a layer are one drawing for the
 /// graphics card, with soft edges, so that hundreds of them cost no more than a few.</summary>
 public sealed class MapMarks
 {
@@ -37,49 +37,8 @@ public sealed class MapMarks
         public static Shape Mirrored(params Vector2[] half) => new([.. half, .. half.Skip(1).Reverse().Skip(1).Select(c => new Vector2(c.X, -c.Y))]);
     }
 
-    // Yours: a dot, an arrowhead, a hull and wings. Those of the enemy are diamonds in the same proportions: whoever does not tell red from blue still sees the difference.
-    private static readonly Shape Dot = new([.. Enumerable.Range(0, 10).Select(n => Vector2.FromAngle(n * Mathf.Tau / 10))]);
-    private static readonly Shape Arrow = Shape.Mirrored(new(1.2f, 0), new(-0.85f, 0.85f), new(-0.45f, 0));
-    private static readonly Shape Hull = Shape.Mirrored(new(1.6f, 0), new(0.75f, 0.46f), new(-1.2f, 0.46f), new(-1.45f, 0.28f), new(-1.45f, 0));
-    private static readonly Shape Wings = Shape.Mirrored(new(1.35f, 0), new(0.3f, 0.26f), new(-0.5f, 1.3f), new(-0.45f, 0.26f), new(-1.1f, 0.5f), new(-0.95f, 0));
-    private static readonly Shape Diamond = Shape.Mirrored(new(1.15f, 0), new(0, 1.15f), new(-1.15f, 0));
-    private static readonly Shape Kite = Shape.Mirrored(new(1.3f, 0), new(-0.15f, 0.82f), new(-1, 0));
-    private static readonly Shape Lozenge = Shape.Mirrored(new(1.65f, 0), new(0, 0.6f), new(-1.5f, 0));
-    private static readonly Shape Dart = Shape.Mirrored(new(1.2f, 0), new(-0.5f, 1.3f), new(-0.7f, 0));
-
-    public static Shape Of(Mover kind, bool own) => kind switch
-    {
-        Mover.Foot => own ? Dot : Diamond,
-        Mover.Ship => own ? Hull : Lozenge,
-        Mover.Air => own ? Wings : Dart,
-        _ => own ? Arrow : Kite,
-    };
-
-    /// <summary>How large it is drawn, in points: a heavy tank is more than a scout, but nothing covers its neighbours.</summary>
-    public static float SizeOf(UnitType type) => type.Mover switch
-    {
-        Mover.Foot => 2,
-        Mover.Ship => Math.Clamp(type.Reach / 5500f, 3.4f, 5.8f),
-        Mover.Air => Math.Clamp(3.3f + type.Health / 2500f, 3.6f, 5.2f),
-        _ => Math.Clamp(3.1f + type.Health / 2200f, 3.4f, 5),
-    };
-
-    /// <summary>The sign on the roof of a building that matters, or none.</summary>
-    public static string? SignOf(UnitType type) => type.Role switch
-    {
-        Role.Command => "best",
-        Role.Power => "ability",
-        Role.Barracks => "person",
-        Role.Factory => "tank",
-        Role.Yard => "anchor",
-        Role.Airfield => "plane",
-        Role.Tech => "gear",
-        Role.Silo => "rocket",
-        Role.GoldRefinery => "sell",
-        Role.OilRefinery => "vent",
-        Role.NationalWeapon => "nuclear",
-        _ => null,
-    };
+    // Your side is round, an enemy is a diamond: whoever does not tell red from blue still sees the difference.
+    public static readonly Shape Dot = new([.. Enumerable.Range(0, 14).Select(n => Vector2.FromAngle(n * Mathf.Tau / 14))]), Diamond = Shape.Mirrored(new(1.15f, 0), new(0, 1.15f), new(-1.15f, 0));
 
     private readonly List<Vector2> _points = [];
     private readonly List<Color> _colours = [];
@@ -113,33 +72,18 @@ public sealed class MapMarks
         foreach (float aside in (float[])[-0.75f, 0.75f]) Add(Signs[(int)sign], at + new Vector2(aside * size, 0), Mathf.Pi / 2, size, fill, edge, 0.7f);
     }
 
-    private static readonly Color Bar = new(0.04f, 0.03f, 0.03f, 0.75f);
-
-    /// <summary>The ground of a building with cut corners: a roof that catches the light above, and a darker wall below.</summary>
-    /// <param name="enemy">It has a dark bar across the roof, as his hulls have: the colour alone does not say it.</param>
-    public void AddBuilding(Rect2 foot, Color colour, Color edge, bool enemy = false)
+    /// <summary>A chosen building with cut corners: a roof that catches the light above, and a darker wall below.</summary>
+    public void AddBuilding(Rect2 foot, Color colour, Color edge)
     {
         float cut = Math.Min(foot.Size.X, foot.Size.Y) * 0.22f;
         Block(foot, cut, colour.Darkened(0.45f), colour.Darkened(0.45f), edge, 1.2f);
         float wall = Math.Clamp(Math.Min(foot.Size.X, foot.Size.Y) * 0.16f, 0.7f, 1.8f);
         var roof = new Rect2(foot.Position + new Vector2(0.4f, 0.2f), foot.Size - new Vector2(0.8f, wall + 0.2f));
         Block(roof, cut * 0.9f, colour.Lightened(0.16f), colour.Darkened(0.08f), new Color(colour.Darkened(0.45f), 0), 0);
-        if (!enemy) return;
-        Vector2 middle = roof.GetCenter(), reach = roof.Size / 2;
-        float thick = Math.Min(reach.X, reach.Y) * 0.24f;
-        var bar = new Shape(new(middle.X + reach.X - 2 * thick, roof.Position.Y), new(roof.End.X, roof.Position.Y), new(middle.X - reach.X + 2 * thick, roof.End.Y), new(roof.Position.X, roof.End.Y));
-        Ring(bar, Vector2.Zero, Straight, 1, middle, Bar, Bar, new Color(Bar, 0), 0);
     }
 
     /// <summary>A building as a part of a base: a flat ground without an edge, that runs into the next one.</summary>
     public void AddGround(Rect2 foot, Color colour) => Block(foot, Math.Min(foot.Size.X, foot.Size.Y) * 0.15f, colour, colour, colour, 0);
-
-    /// <summary>A building that was there when somebody looked last: only its outline.</summary>
-    public void AddMemory(Rect2 foot, Color colour)
-    {
-        float cut = Math.Min(foot.Size.X, foot.Size.Y) * 0.22f;
-        Block(foot, cut, new Color(0.02f, 0.05f, 0.07f, 0.55f), new Color(0.02f, 0.05f, 0.07f, 0.55f), new Color(colour, 0.9f), 1.1f);
-    }
 
     private readonly Shape _block = new(new Vector2[8]); // one for all buildings: it is asked for again and again
 

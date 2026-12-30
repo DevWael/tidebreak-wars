@@ -5,35 +5,28 @@ namespace TidebreakWars.Game;
 // The parts that more than one page has. Each is made here once, with all its states. docs/design-system.md
 public static partial class Menu
 {
-    /// <summary>A value between two arrows. A press on the value itself goes on to the next one.</summary>
-    /// <param name="step">Minus one or one.</param>
-    public static StepValue Stepper(Container into, string id, float wide, Action<int> step, out Button[] keys)
+    /// <summary>One of more than two, beside its name: a field with what is chosen, and a press opens the list of all. Of two it is a <see cref="Switch"/>. docs/design-system.md, "Choosing"</summary>
+    /// <param name="now">Which of them it is.</param>
+    /// <param name="ids">The names of the lines, or nothing for the name of the field with a number.</param>
+    public static Button Pick(Container into, string id, float wide, string[] values, Func<int> now, Action<int> choose, string[]? ids = null)
     {
-        HBoxContainer place = Row(into, 4);
-        place.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        Button less = Arrow("Less", "left", -1); // no text
-        var value = new StepValue { VerticalAlignment = VerticalAlignment.Center };
-        value.AddThemeFontSizeOverride("font_size", Kit.Text); // no text
-        value.AddThemeColorOverride("font_color", Kit.Rest); // no text
-        value.AddThemeFontOverride("font", Look.Strong); // no text
-        place.AddChild(value);
-        (value.HorizontalAlignment, value.CustomMinimumSize, value.MouseFilter) = (HorizontalAlignment.Center, new Vector2(wide, Kit.Low), Control.MouseFilterEnum.Pass);
-        value.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && !less.Disabled) { Main.Click(); step(1); } };
-        keys = [less, Arrow("More", "right", 1)]; // no text
-        return value;
-
-        Button Arrow(string name, string icon, int way)
+        ChoiceScreen.FieldKey key = null!;
+        key = new ChoiceScreen.FieldKey((on, room) => { on.SetMeta(ChoiceScreen.Stands, values[now()]); ChoiceScreen.PaintField(on, room, "", values[now()]); }) { Name = id, Firm = true, CustomMinimumSize = new Vector2(wide, Kit.Low), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, MouseFilter = Control.MouseFilterEnum.Pass };
+        key.SetMeta(ChoiceScreen.Lists, values);
+        key.Pressed += () =>
         {
-            Button key = Key(place, "", () => step(way), Kit.Low, Kit.Low, icon: icon);
-            (key.SizeFlagsVertical, key.Name) = (Control.SizeFlags.ShrinkCenter, id + name);
-            return key;
-        }
+            Main.Click();
+            ChoiceScreen.OpenOver(key, [.. values.Select((name, n) => new ChoiceScreen.Line(ids?[n] ?? $"{id}{n}", Shown(name), "", true, n == now(), null, () => { ChoiceScreen.CloseOver(key); if (n != now()) choose(n); if (GodotObject.IsInstanceValid(key)) key.QueueRedraw(); }))]);
+        };
+        into.AddChild(key);
+        return key;
     }
 
-    /// <summary>One rule: a picture that shows what is chosen, its name, and a switch or a stepper. What is not as usual has a dot before its name.</summary>
+    /// <summary>One rule: a picture that shows what is chosen, its name, and a switch or a field with a list. What is not as usual has a dot before its name.</summary>
     /// <param name="values">What can be chosen. Two empty ones are off and on.</param>
     /// <param name="locked">Why it cannot be chosen now, or nothing.</param>
-    public static void Rule(Container into, string id, string name, string[] values, int now, int usual, Func<int, Texture2D?> picture, Action<int> choose, string locked = "")
+    /// <param name="ids">The names of the lines of its list.</param>
+    public static void Rule(Container into, string id, string name, string[] values, int now, int usual, Func<int, Texture2D?> picture, Action<int> choose, string locked = "", string[]? ids = null)
     {
         PanelContainer card = Field(into, 0, 0);
         card.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
@@ -48,8 +41,6 @@ public static partial class Menu
         names.AddChild(new ChangedDot(() => changed));
         Label called = Words(names, name, Kit.Text, open ? Kit.Rest : Kit.Quiet, Look.Strong);
         (called.SizeFlagsHorizontal, called.AutowrapMode, called.CustomMinimumSize) = (Control.SizeFlags.ExpandFill, TextServer.AutowrapMode.WordSmart, new Vector2(120, 0));
-        StepValue? value = null;
-        CheckButton? turn = null;
         if (!open)
         {
             Label why = Words(row, locked, Kit.Small, Kit.Quiet);
@@ -57,11 +48,11 @@ public static partial class Menu
         }
         else if (flips)
         {
-            turn = Switch(row, now == 1, on => Take(on ? 1 : 0));
+            CheckButton turn = Switch(row, now == 1, on => Take(on ? 1 : 0));
             (turn.SizeFlagsVertical, turn.Name) = (Control.SizeFlags.ShrinkCenter, id + "Switch"); // no text
         }
-        else value = Stepper(row, id, Tight ? 200 : 216, step => Take((now + step + values.Length) % values.Length), out _);
-        row.AddChild(new Control { CustomMinimumSize = new Vector2(flips || !open ? 4 : 0, 0), MouseFilter = Control.MouseFilterEnum.Ignore });
+        else Pick(row, id + "Field", Tight ? 260 : 280, values, () => now, Take, ids); // no text
+        row.AddChild(new Control { MouseFilter = Control.MouseFilterEnum.Ignore });
         Show();
 
         void Take(int which) { now = which; choose(which); Show(); }
@@ -73,9 +64,6 @@ public static partial class Menu
             // What is off is still to be seen, only without its colours.
             view.Material = !open || changed && now == values.Length - 1 && id == "RuleWeapons" || flips && now == 0 && id != "RuleMap" ? Grey : null; // no text
             view.Modulate = open ? Colors.White : new Color(1, 1, 1, 0.45f);
-            if (value == null) return;
-            (value.Text, value.Steps) = (Shown(values[now]), (now, values.Length));
-            value.AddThemeFontSizeOverride("font_size", Letters(values[now], Kit.Text, value.CustomMinimumSize.X, Look.Strong, true));
         }
     }
 
@@ -98,7 +86,7 @@ public static partial class Menu
         (field.ToggleMode, field.IconAlignment) = (false, HorizontalAlignment.Right);
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) // no text
         {
-            var ground = new StyleBoxFlat { BgColor = new Color(Kit.Ground, state is "hover" ? 0.85f : 0.6f), BorderColor = state is "hover" ? Colors.White : Kit.Corner, ContentMarginLeft = 14, ContentMarginRight = 14 }; // no text
+            var ground = new StyleBoxFlat { BgColor = state is "hover" ? new Color(Kit.Rest, 0.16f) : new Color(Kit.Ground, 0.6f), BorderColor = Kit.Corner, ContentMarginLeft = 14, ContentMarginRight = 14 }; // no text
             ground.SetBorderWidthAll(1);
             ground.SetCornerRadiusAll(4);
             field.AddThemeStyleboxOverride(state, ground);
@@ -115,7 +103,7 @@ public static partial class Menu
             on.DrawPolyline([at + new Vector2(0, way.Y * reach), at, at + new Vector2(way.X * reach, 0)], Kit.Corner, 2.2f);
     }
 
-    /// <summary>What a press would take now: a white line around it, for the controller. The mouse gets the same line as the edge of the key.</summary>
+    /// <summary>What a press would take now: a white line around it, for the controller alone. What the mouse points at only gets lighter.</summary>
     public static void Outline(CanvasItem on, Rect2 box, float strength = 1)
     {
         on.DrawRect(box.Grow(4), new Color(Kit.Ground, 0.7f), false, 7);
@@ -145,21 +133,4 @@ public sealed partial class ChangedDot(Func<bool> changed) : Control
     public override void _Ready() { (MouseFilter, CustomMinimumSize) = (MouseFilterEnum.Ignore, new Vector2(12, 12)); }
     public override void _Process(double delta) { if (_shows != changed()) { _shows = !_shows; QueueRedraw(); } }
     public override void _Draw() { if (_shows) DrawCircle(Size / 2, 4.5f, Kit.Rest, true, -1, true); }
-}
-
-/// <summary>The value of a stepper. Dots below it say how many there are, and which one this is.</summary>
-public sealed partial class StepValue : Label
-{
-    private (int Now, int Count) _steps;
-    public (int Now, int Count) Steps { get => _steps; set { _steps = value; QueueRedraw(); } }
-
-    public override void _Draw()
-    {
-        float apart = Math.Min(12, Size.X / Math.Max(1, Steps.Count));
-        for (int n = 0; n < Steps.Count; n++)
-        {
-            int place = Game.Language.Rtl ? Steps.Count - 1 - n : n;
-            DrawCircle(new Vector2(Size.X / 2 + (place - (Steps.Count - 1) / 2f) * apart, Size.Y - 3), n == Steps.Now ? 3.2f : 2.2f, n == Steps.Now ? Kit.Chosen : new Color(Kit.Quiet, 0.45f), true, -1, true);
-        }
-    }
 }

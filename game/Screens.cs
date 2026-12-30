@@ -79,6 +79,11 @@ public partial class Screens(Main main, string folder) : Node
             Vector2 at = _battle.Camera.UnprojectPosition(new Vector3(home.X + 30, 4, home.Y - 24));
             await Mouse(at.X, at.Y);
             await Save("place");
+            // What opens a locked card.
+            Rect2 locked = main.Hud!.Part<BuildMenu>().Pictures[Type("foundry")];
+            await Mouse(locked.GetCenter().X, locked.GetCenter().Y);
+            await Pass(1);
+            await Save("place-locked");
         }
     }
 
@@ -164,7 +169,7 @@ public partial class Screens(Main main, string folder) : Node
         foreach (DayChoice day in (DayChoice[])[DayChoice.Day, DayChoice.Night])
         {
             string end = day == DayChoice.Night ? "-night" : "";
-            if (!((string[])["late-base", "late-army", "late-giant"]).Any(n => Wants(n + end))) continue;
+            if (!((string[])["late-base", "late-army", "late-chosen", "late-giant"]).Any(n => Wants(n + end))) continue;
             Open(MatchSetup.Teams(5, "Storm Coast", "1v1", BotLevel.Hard) with { Boons = true, Giants = true, Hour = day }); // no text
             Settings.Set(Habit.Hints, false); // they are for the first match
             _battle.SkipTo(18000);
@@ -199,6 +204,14 @@ public partial class Screens(Main main, string folder) : Node
             main.Hud!.LieStill();
             await Frames(2);
             if (Wants("late-army" + end)) { GD.Print($"covered: {main.Hud!.Covered:P1}, alarms {string.Join(" ", main.Hud.Alarms.Calls)}"); await Save("late-army" + end); } // no text
+            if (Wants("late-chosen" + end)) // the same army after a press on its picture
+            {
+                _battle.LookAtSelected();
+                await Pass(1);
+                main.Hud!.LieStill();
+                await Frames(2);
+                await Save("late-chosen" + end);
+            }
             int giant = Mine(i => world.Types[_battle.Now.Type[i]].IsGiant);
             if (giant >= 0)
             {
@@ -420,6 +433,14 @@ public partial class Screens(Main main, string folder) : Node
                 _battle.SkipTo(plan.Minutes * Tide.TicksPerSecond * 25);
                 await Pass(1);
                 await Save(name);
+                // A gun that was taken: a building in a battle without bases.
+                Snapshot now = _battle.Now;
+                int gun = Enumerable.Range(0, now.Count).FirstOrDefault(i => now.Alive[i] && now.Player[i] == Battle.Player && _battle.Match.World.Types[now.Type[i]].IsBuilding, -1);
+                if (gun < 0) continue;
+                _battle.SelectOnly(gun);
+                _battle.LookAtSelected();
+                await Pass(1);
+                await Save("sharp-gun");
                 continue;
             }
             _battle.SkipTo(int.MaxValue);

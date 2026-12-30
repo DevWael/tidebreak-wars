@@ -23,6 +23,8 @@ public enum Wit
     Careful = 64,
     /// <summary>Aircraft do not hang over each other, and vehicles of one side leave some space between their hulls.</summary>
     Room = 512,
+    /// <summary>A group goes side by side and not in single file.</summary>
+    Abreast = 1024,
     All = ~0,
 }
 

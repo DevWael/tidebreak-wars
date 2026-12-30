@@ -232,7 +232,7 @@ public sealed partial class World
         Stances = Each<Stance>(); Locked = Each<bool>(); AbilityReady = Each<int>(); Rally = Each<int>();
         Legs = Each<bool>(); Offline = Each<bool>(); NoPower = Each<bool>(); Repairing = Each<bool>(); Born = Each<int>();
         _guard = Each<int>(); _busyUntil = Each<int>(); _boostUntil = Each<int>(); _pace = Each<int>(); _fireAt = Each<int>();
-        _next = Each<int>(); _goal = Each<int>(); _later = Each<int>(); _pushX = Each<int>(); _pushY = Each<int>(); _roomX = new int[X.Length]; _roomY = new int[X.Length];
+        _next = Each<int>(); _goal = Each<int>(); _later = Each<int>(); _pushX = Each<int>(); _pushY = Each<int>(); _gate = Each<int>(); _gateAt = Each<int>(); _queues = Each<int>(); _behind = new bool[X.Length]; _roomX = new int[X.Length]; _roomY = new int[X.Length];
         _slow = Each<int>(); _checkX = Each<int>(); _checkY = Each<int>(); _idle = Each<int>(); _spot = Each<int>();
         _bucketNext = Each<int>(); _reload = Each<int>(); _lastHit = Each<int>(); _target = Each<int>();
         _cautious = Each<bool>(); _moved = Each<bool>();
@@ -241,7 +241,7 @@ public sealed partial class World
         Auto = Each<bool>(); Nerve = Each<int>(); _character = Each<int>(); _ownLock = Each<bool>();
         _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();
         _fought = Each<int>(); _noLock = Each<int>(); _laterOrder = Each<OrderKind>();
-        _attacker = Each<int>(); _pending = Each<int>(); _landing = Each<int>(); _inReach = Each<int>(); _firing = Each<int>(); _until = Each<int>(); _host = Each<int>(); _calm = Each<int>(); _slip = Each<int>(); Cares = Each<bool>(); _mendFrom = Each<int>(); _sally = Each<int>(); _away = Each<int>(); _aside = Each<int>(); _asksAgain = Each<int>(); _onSally = Each<bool>(); (_inSight, _inSightAt) = ([.. Enumerable.Range(0, Sides).Select(_ => new List<int>())], new int[Sides]); _alarms = [.. Enumerable.Range(0, Sides).Select(_ => new List<int>())]; _blindUntil = new int[capacity]; _shieldFrom = new int[capacity]; (_flashAt, _dark) = (new int[capacity], new bool[_sides.Length]);
+        _attacker = Each<int>(); _pending = Each<int>(); _landing = Each<int>(); _inReach = Each<int>(); _firing = Each<int>(); _until = Each<int>(); _host = Each<int>(); _calm = Each<int>(); _lane = Each<int>(); _laneAt = Each<int>(); _slip = Each<int>(); Cares = Each<bool>(); _mendFrom = Each<int>(); _sally = Each<int>(); _away = Each<int>(); _aside = Each<int>(); _asksAgain = Each<int>(); _onSally = Each<bool>(); (_inSight, _inSightAt) = ([.. Enumerable.Range(0, Sides).Select(_ => new List<int>())], new int[Sides]); _alarms = [.. Enumerable.Range(0, Sides).Select(_ => new List<int>())]; _blindUntil = new int[capacity]; _shieldFrom = new int[capacity]; (_flashAt, _dark) = (new int[capacity], new bool[_sides.Length]);
         (_drag, _brittle, _stunned) = (new int[capacity], new int[capacity], new bool[capacity]);
         (_store, _empty, _heat, _heatOn, _bondDamage, _bondRange, _fed) = (new int[capacity], new bool[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
         (_haste, _rapid, _slack) = (new int[capacity], new int[capacity], new int[capacity]);
@@ -438,14 +438,18 @@ public sealed partial class World
     public void Step()
     {
         Searches = CellsSearched = 0;
+        Steps.To("orders"); // no text
         FeelWeather();
         FeelNight();
         foreach (Command command in _commands) Obey(command);
         _commands.Clear();
         FillBuckets();
+        Steps.To("walls and marches"); // no text
         if (Map.HasWalls) RunWalls();
         March();
+        Steps.To("fields, houses and transports"); // no text
         if (Settings.Combat) { FadeCopies(); RunStorms(); RunFields(); Suffer(); if (Houses.Length > 0) RunHouses(); RunDefences(); RunCharms(); RunBroods(); RunLandings(); RunLifts(); RunTransports(); if (Smokes.Count > 0) RunSmokes(); if (Giants.Count > 0) RunGiants(); FindJammers(); CountPending(); FindAlarms(); }
+        Steps.To("aiming and shooting"); // no text
         for (int n = 0; n < Count; n++)
         {
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
@@ -467,12 +471,16 @@ public sealed partial class World
             else if (moves && !giant && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
             if (IsStopped(i) || NoPower[i] || Tick < _blindUntil[i] || _within[i] != 0 && IsStormed(_within[i] - 1)) Aim[i] = -1; else Fight(i);
         }
+        Steps.To("mines, abilities and hits"); // no text
         if (Settings.Combat) { RunMines(); Land(); RunAbilities(); Resolve(); SpendDrones(); SinkDrones(); HoldLinks(); }
+        Steps.To("searching ways"); // no text
         FindPaths();
+        Steps.To("moving"); // no text
         Move();
         if (Settings.Combat) Crush();
         if (Settings.Combat) { Weather(); Surface(); }
         Tick++;
+        Steps.To("sight"); // no text
         foreach (TeamView view in Views) view.Look();
     }
 

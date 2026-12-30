@@ -135,7 +135,8 @@ public sealed partial class RouteForecast(World world, int player = -1)
         if (type.Mover == Mover.Air) return kind == OrderKind.Retreat || cell < 0 ? Stay(0) : Flight(type, player < 0 ? type.Speed : world.SpeedOf(player, type.Index), start, tick, kind, cell);
         Mover mover = type.Mover;
         int goal = PathFinder.Safety;
-        if (kind != OrderKind.Retreat)
+        bool home = kind == OrderKind.Retreat && cell >= 0 && _map.NeverCloses(Map.Shore(mover), start) && Nearest(mover, cell, _map.Region(mover, start)) >= 0;
+        if (kind != OrderKind.Retreat || home)
         {
             goal = cell < 0 ? -1 : Nearest(mover, cell, _map.Region(mover, start));
             if (goal < 0) return new RouteLeg(kind, cell, false, [], tick, tick, 0, -1);
