@@ -1,8 +1,12 @@
 {
+  "minutes": 15,
+  "seaFrom": 0,
+  "without": ["all-come", "guns", "guns-ours", "shells"],
   "of": "ten5", "id": "ten5two", "friend": 1,
-  "lasts": [15, 14, 14, 14],
+  "lasts": [12, 12, 12, 12],
   "parts": ["Holds the lever", "Fights on the sand"],
   "places": {
+    "camp": [205, 322, 28],
     "guns": [500, 262, 30], "far": [600, 300, 20], "far-south": [560, 395, 20], "north-water": [350, 165, 30], "north-shore": [352, 200, 24], "shallows": [420, 308, 30], "wide": [425, 312, 52], "chair": [322, 262, 30], "mount": [325, 262, 62], "yard-south": [300, 272, 14]
   },
   "units": [
@@ -18,8 +22,9 @@
     {"type": "coil-crawler", "player": 5, "count": [0, 1, 1, 2], "at": "guns"}
   ],
   "goals": [
+    {"id": "go", "text": "Hold the lever until low water", "at": "lever", "until": "Ebb"},
     {"id": "places", "text": "Go to the lever", "at": "lever"},
-    {"id": "guns-goal", "text": "Take the guns", "at": "guns"},
+    {"id": "guns-goal", "text": "Destroy the guns", "at": "guns"},
     {"id": "sand-goal", "text": "Stop them on the sand", "at": "shallows"},
     {"id": "off", "text": "Get off the sand", "at": "yard"},
     {"id": "ships", "text": "Stop the boats", "at": "north-shore", "until": "Ebb"},
@@ -27,12 +32,13 @@
     {"id": "guest", "text": "Keep the Inspector on the sand", "at": "shallows", "until": "Rising"}
   ],
   "events": [
+    {"id": "beginning", "when": [{"after": "high", "seconds": 30}], "do": [{"say": "ten", "text": "I remember the beginning! First water. And then more water?", "mood": "carefully hopeful"}]},
     {"id": "start", "do": [{"goal": "places", "for": 0}, {"goal": "guns-goal", "for": 1}, {"look": "guns", "seconds": 14}]},
     {"id": "there", "when": [{"after": "start", "seconds": 15}, {"near": "lever", "who": "own", "least": 1}], "do": [
       {"done": "places"}, {"send": {"type": "bulwark", "player": 0, "count": 2, "at": "yard"}}, {"say": "ten", "text": "Everybody looks at me. How does the sea go? I have forgotten it!", "mood": "stage fright, a thin small voice"}]},
     {"id": "nerves", "when": [{"after": "there", "seconds": 7}], "do": [{"goal": "come", "for": 0}, {"say": "germany", "text": "Only nerves. There is a lever in the square. Help it, Commander.", "mood": "calm, he has read everything about it"}]},
     {"id": "waits", "when": [{"after": "there", "seconds": 26}], "do": [{"say": "russia", "text": "If I am late, let go of the lever. Then the sea waits for me.", "mood": "as if he spoke about a bus"}]},
-    {"id": "guns-down", "when": [{"near": "guns", "who": "second", "least": 2}, {"near": "guns", "who": "theirs", "most": 0}], "wait": 1, "do": [{"done": "guns-goal"}, {"join": "guns", "player": 1}]},
+    {"id": "guns-down", "when": [{"alive": "guns", "most": 0}], "wait": 1, "do": [{"done": "guns-goal"}]},
     {"id": "next", "when": [{"after": "guns-down", "seconds": 1}, {"after": "there", "seconds": 1}, {"tide": "Ebb"}, {"not": "high"}], "do": [{"goal": "sand-goal", "for": 1}]},
     {"id": "siren", "when": [{"after": "there", "seconds": 30}, {"tide": "Rising"}], "do": [{"done": "guns-goal"}, {"done": "sand-goal"}, {"goal": "off", "for": 1}, {"say": "usa", "text": "Gleb, off the sand! The sea does not know that you are our friend!", "mood": "shouts over the siren"}]},
     {"id": "wings", "when": [{"after": "siren", "seconds": 15}, {"near": "mount", "who": "second", "least": 2}, {"not": "high"}], "do": [{"done": "off"}, {"goal": "ships", "for": 1},
@@ -48,6 +54,8 @@
       {"send": {"type": "conscripts", "player": 5, "count": [1, 2, 3, 3], "at": "far-south", "order": "Attack", "to": "gate"}}]},
 
     {"id": "high", "when": [{"after": "there"}, {"tide": "Flood"}], "do": [{"done": "come"}, {"done": "off"}, {"say": "usa", "text": "High water! Now they come with boats. They have a form for everything.", "mood": "dry, already loading"}]},
+    {"id": "short", "when": [{"after": "high", "seconds": 1}], "do": [{"skip": 70}]},
+    {"id": "dry", "when": [{"after": "low"}, {"tide": "Ebb"}], "do": [{"skip": 40}]},
     {"id": "go-on", "when": [{"after": "high", "seconds": 6}], "do": [{"goal": "go", "for": 0}, 
       {"send": {"type": "grenadiers", "player": 0, "count": [2, 2, 2, 3], "at": "yard"}}]},
     {"id": "ships-late", "when": [{"after": "high", "seconds": 6}, {"not": "wings"}, {"not": "low"}], "do": [{"goal": "ships", "for": 1}]},

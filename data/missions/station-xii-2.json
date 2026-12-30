@@ -37,7 +37,7 @@
     {"type": "grenadiers", "player": 2, "count": [1, 2, 2, 3], "at": "tent-c"}
   ],
   "goals": [
-    {"id": "sleep", "text": "Wait until the lamps are out", "at": "camp", "seconds": 65},
+    {"id": "sleep", "text": "Wait until the lamps are out", "at": "camp", "seconds": 30},
     {"id": "round", "text": "Go around the village", "at": "south"},
     {"id": "search", "text": "Look into Golnar's three tents", "at": "parcels"},
     {"id": "bed", "text": "Make her bed again", "at": "tent-c", "seconds": [115, 120, 160, 165]},
@@ -49,7 +49,7 @@
     {"id": "start", "do": [{"goal": "sleep"}]},
     {"id": "nobody", "wait": 14, "do": [{"say": "awadein", "text": "Round the back, and quietly. Nobody ever hears me walk!", "mood": "shouts it"}]},
     {"id": "shouts", "when": [{"after": "nobody", "seconds": 7}], "do": [{"say": "simsim", "text": "Rayes. You're shouting.", "mood": "whispers, very kindly"}]},
-    {"id": "out", "when": [{"after": "start", "seconds": 65}], "do": [{"done": "sleep"}, {"goal": "round"}]},
+    {"id": "out", "when": [{"after": "start", "seconds": 30}], "do": [{"done": "sleep"}, {"goal": "round"}]},
     {"id": "first-window", "when": [{"counts": "Windows", "least": 1}, {"not": "sun"}], "do": [{"say": "awadein", "text": "That's a window. Nobody breathe.", "mood": "a whisper that breaks glass"}]},
     {"id": "awake", "when": [{"counts": "Windows", "least": 3}, {"not": "sun"}], "do": [{"say": "anisa", "text": "I've been awake the whole time, children. Go on, go on.", "mood": "from behind a shutter, knitting"}]},
     {"id": "passed", "when": [{"after": "out"}, {"near": "south", "least": 4}], "do": [{"done": "round"}, {"goal": "search"}]},

@@ -20,7 +20,9 @@ public sealed class MissionPilot(Match match, int skill = 100, byte player = 0)
     private int[] Named(string tag) => match.IsForTwo ? [.. match.UnitsOf(tag).Where(i => World.Player[i] == Who)] : match.UnitsOf(tag);
 
     /// <summary>The same pilot for a copy of the match.</summary>
-    public MissionPilot For(Match copy) => new(copy, Skill) { _goal = _goal, _sent = _sent };
+    public MissionPilot For(Match copy) => new(copy, Skill) { _goal = _goal, _sent = _sent, _boats = _boats };
+
+    private MissionGoal? _boats; // the last goal that needed transports
 
     /// <summary>Before each step.</summary>
     public void Think()
@@ -47,9 +49,14 @@ public sealed class MissionPilot(Match match, int skill = 100, byte player = 0)
             int there = match.PlaceOf(post);
             int[] stays = [.. army.Where(i => World.Map.Between(World.CellOf(i), there) < 60_000L * 60_000).OrderBy(i => World.Map.Between(World.CellOf(i), there)).Take(Math.Max(3, army.Length / 3))];
             army = [.. army.Except(stays)];
+            int[] back = [.. stays.Where(i => World.Order[i] == OrderKind.None && World.Aim[i] < 0 && World.Map.Between(World.CellOf(i), there) > 20_000L * 20_000).Select(World.IdOf)]; // a fight has drawn them away from it
+            if (back.Length > 0) match.Give(new Command(Who, OrderKind.AttackMove, there, -1, back));
             if (stays.Length < 3) cell = there; // first somebody has to be there again
         }
         if (goal.Escort is { } friend && match.UnitsOf(friend) is [var ward, ..]) army = Guard(army, ward, cell, goal);
+        // Whoever still sits in the boats of the goal before is brought ashore too.
+        if (_boats is { } old && old.By != goal.By && Named(old.By!).Where(i => World.PassengersOf(i).Count > 0 && !World.LetsOut(i)).ToArray() is { Length: > 0 } full) Ferry(full, [], cell, match.PlaceOf(old.Dock!));
+        if (goal.By != null && _boats?.By != goal.By && (_boats == null || !Named(_boats.By!).Any(i => World.PassengersOf(i).Count > 0))) _boats = goal;
         if (goal.By is { } ferries) army = [.. army.Except(Ferry(Named(ferries), army, cell, goal.Stay != null && cell == match.PlaceOf(goal.Stay) ? cell : match.PlaceOf(goal.Dock!)))];
         // Until the sea comes the soldiers hold the walls.
         if (goal.Until != null && goal.Carry == null)
@@ -59,6 +66,13 @@ public sealed class MissionPilot(Match match, int skill = 100, byte player = 0)
                 if (World.Map.Houses.Where(h => World.RoomFor(0, h.Index) > 0 && h.Cells.Min(c => World.Map.Between(c, cell)) < 60_000L * 60_000).OrderBy(h => h.Cells.Min(c => World.Map.Between(c, World.CellOf(i)))).FirstOrDefault() is { } house)
                     match.Give(new Command(Who, OrderKind.Enter, house.Cells[0], -1, [World.IdOf(i)]));
             army = [.. army.Where(i => !World.IsInside(i) && World.Order[i] != OrderKind.Enter)];
+        }
+        // Who is needed for a goal that is an enemy attacks it, and the others stay where they are.
+        if (goal.Carry is { } fighters && !plan.Places.ContainsKey(at) && match.UnitsOf(at).Any(i => World.Team[i] == 1))
+        {
+            int[] idle = [.. Named(fighters).Where(i => World.Order[i] == OrderKind.None && World.Aim[i] < 0).Select(World.IdOf)];
+            if (idle.Length > 0) match.Give(new Command(Who, OrderKind.AttackMove, cell, -1, idle));
+            return;
         }
         // What has to get there comes behind the army, when enough of it is there or the time is running out. A giant waits for nobody.
         if (goal.Carry is { } carry && Named(carry) is { Length: > 0 } cargo)
@@ -108,7 +122,7 @@ public sealed class MissionPilot(Match match, int skill = 100, byte player = 0)
             bool boards = waits.Any(i => World.BoardsOf(i) == ferry);
             if (inside > 0 && !boards)
             {
-                bool there = World.Map.Between(World.CellOf(ferry), dock) < 15_000L * 15_000;
+                bool there = World.Map.Between(World.CellOf(ferry), dock) < 24_000L * 24_000 || World.Order[ferry] == OrderKind.None && World.Map.Between(World.CellOf(ferry), dock) < 65_000L * 65_000; // another one lies in the way
                 if (there || World.Order[ferry] != OrderKind.Move || match.IsForTwo && World.Tick % (10 * Tide.TicksPerSecond) == 0) match.Give(new Command(Who, there ? OrderKind.Leave : OrderKind.Move, there ? -1 : dock, -1, [World.IdOf(ferry)]));
             }
             else if (inside == 0 && !boards)

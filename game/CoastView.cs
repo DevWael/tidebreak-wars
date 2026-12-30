@@ -500,7 +500,7 @@ public sealed partial class CoastView : Node3D
         for (int n = 0; n < Regions.Length; n++)
         {
             _lit[n] = Mathf.MoveToward(_lit[n], _wanted[n], delta * 5);
-            if (_front[n] > 0) { _front[n] += delta * (34 + _front[n] * 0.7f); if (_front[n] > 160) (_front[n], _before[n]) = (0, _now[n]); }
+            if (_front[n] > 0) { _front[n] += (float)Math.Min(passed, 0.5) * (34 + _front[n] * 0.7f); if (_front[n] > 160) (_front[n], _before[n]) = (0, _now[n]); }
             _raised[n] = Mathf.MoveToward(_raised[n], 1, _front[n] is > 0 and < 25 ? 0 : delta * 1.1f);
         }
         Vector3[] towns = [.. Regions.Select((r, n) => new Vector3(r.X, r.Y, _front[n]))];
