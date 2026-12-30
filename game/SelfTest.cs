@@ -1023,6 +1023,8 @@ public partial class SelfTest(Main main) : Node
         await Until(() => battle.Now.Strikes.Any(s => s.Done > 0), 60);
         await Frames(6);
         Check("it hits, and a healthy command building outlives it", world.Alive[command] && world.Health[command] < world.TypeOf(command).Health * 30 && battle.Now.Strikes[0].Done == 1);
+        StrikeState fell = battle.Now.Strikes[0];
+        Check("only a missile of which nothing arrives was shot down", Battle.StoppedText(fell, battle.Now.Tick) == null && Battle.StoppedText(fell with { Landed = [], Coming = [], Stopped = fell.Landed }, battle.Now.Tick) != null, $"{fell.Landed.Length} hits");
         battle.SkipTo(battle.Now.Tick + 70 * Tide.TicksPerSecond);
         await Until(() => battle.Now.Strikes.Count == 0, 60);
         await Frames(4);
@@ -1236,6 +1238,9 @@ public partial class SelfTest(Main main) : Node
         bool sells = battle.Tool == Tool.Sell && Cursors.Now == Cursors.Shape.Sell;
         money = own.Money;
         await Click(At(plantAt), MouseButton.Left);
+        Command? given = battle.LastOrder;
+        await Click(At(plantAt), MouseButton.Right);
+        Check("a right-click just after a sale is for the tool and sends nobody", battle.Selected.Count > 0 && Equals(battle.LastOrder, given), $"{battle.Selected.Count} chosen, {battle.LastOrder}");
         await Until(() => Mine(plant).Length == 0, 60);
         await Frames(4);
         Check("a building is sold, and then there is too little power", Mine(plant).Length == 0 && battle.Tool == Tool.None && own.LowPower == own.PowerUsed > own.PowerMade, $"{sells} {Mine(plant).Length}");
@@ -1245,7 +1250,20 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Z);
         battle.SelectOnly(Mine(Type("harbour-command"))[0]);
         await Tap(Key.Z);
+        await Frames(3);
+        BuildMenu tools = main.Hud!.Part<BuildMenu>();
+        bool asks = battle.AsksForLast && main.Hud.Part<PlacementView>().Said.Contains("this match is lost");
+        Shoot("base-last-sale");
+        await Tap(Key.Z); // a double-click
+        await Frames(2);
+        Check("the sale that would lose the match is asked for once more, and a double-click is no answer", asks && battle.AsksForLast && battle.Now.Winner < 0 && Mine(Type("harbour-command")).Length == 1, $"{asks} {battle.AsksForLast} {battle.Now.Winner}");
+        await Tap(Key.Escape);
+        Check("Esc takes it back", !battle.AsksForLast && !battle.Paused);
+        await Tap(Key.Z);
+        await Frames(15);
+        await Tap(Key.Z);
         await Until(() => main.HasScreen, 200);
+        Check("the result does not say that the enemy did it", ResultScreen.Reason(battle) == "Your base is lost", ResultScreen.Reason(battle));
         Check("a lost base ends the match with a result", battle.Now.Winner == 1 && FindButton(main, "Play again") != null, $"{battle.Now.Winner}");
         await Click(FindButton(main, "Main menu")!.GetGlobalRect().GetCenter(), MouseButton.Left);
 

@@ -56,7 +56,7 @@ public sealed class Routes(Battle battle)
         _started = _clock;
         _next = _clock + Math.Max(1, _took * 6);
         int tick = now.Tick;
-        var ways = groups.Select(g => (Type: battle.Match.World.Types[now.Type[g.Units[0]]], g.Units, g.Steps, Cells: g.Steps.Select(What).ToArray(), Start: CellOf(Leader(g.Units)), Round: battle.RoundOf(Leader(g.Units)))).ToList();
+        var ways = groups.Select(g => (Type: battle.Match.World.Types[now.Type[g.Units[0]]], g.Units, g.Steps, Cells: g.Steps.Select(What).ToArray(), Start: StartOf(Leader(g.Units)), Round: battle.RoundOf(Leader(g.Units)))).ToList();
         var looks = kinds.Select(type =>
         {
             int[] units = [.. battle.Selected.Where(i => now.Type[i] == type)];
@@ -90,6 +90,8 @@ public sealed class Routes(Battle battle)
 
         static (OrderKind, int) What(Step step) => (step.Order.Kind, step.Closes ? -1 : step.Cell);
         int CellOf(int i) => Map.CellAt((int)(now.Place[i].X * 1000), (int)(now.Place[i].Z * 1000));
+        // A jet without bombs flies home first, and from there to its target.
+        int StartOf(int i) => now.FliesTo[i] >= 0 ? now.FliesTo[i] : CellOf(i);
         // The unit nearest to the middle of the group speaks for all.
         int Leader(int[] units)
         {

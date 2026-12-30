@@ -81,7 +81,7 @@ public abstract partial class SidesScreen
         }
         if (about.Place is { } place)
         {
-            string Called(int? p) => p is { } n ? T($"Place {n + 1}") : $"{T("Start place")}: {T("Random")}"; // no text
+            string Called(int? p) => p is { } n ? T($"Place {n + 1}") : $"{T("Start place")}: {T("Random", "place")}"; // no text
             Action<int?, string> say = Discs(body, place.Now, "SpotRandom", n => $"Spot{n + 1}", MapFile.PlacesOf(MapNow), Called, p => (place.Has(p).Who, place.Has(p).On), // no text
                 (n, on, room) => PaintDisc(on, room, n is not { } p ? about.Colour?.Now : place.Now == p ? about.Colour?.Now : place.Has(p).Colour, n, most: 20, chance: true), place.Take);
             say(place.Now, "");

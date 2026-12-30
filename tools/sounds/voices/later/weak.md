@@ -15,6 +15,19 @@ The files are all right technically. These things are about how the people sound
 - Words to listen to: `a_egypt_ship_aground0` (شَحَطِت), `a_egypt_sold0` (المبنى), `v_tank_select1` (ساخن), `v_redpilot_select1` (دافئ), `v_china_attack1` (واحدة), `v_usa_move0` (عُلِم), `v_france_attack2` (فوالا), `e_ukraine_victory0` (أتعبتَنا), `v_drone_retreat1`, `v_ship_move2`, `v_north-korea_retreat0`, `v_egypt_retreat1`.
 - Our own word check: of 891 lines all but these were understood, some only by the stronger of two listeners. A person should listen to them: `a_egypt_vent_lost0` (ضاع مننا نبع), `a_egypt_vent_taken1` (النبع بقى بتاعنا), `a_egypt_winning0` (قرّبنا نكسب), `a_egypt_strike0` (ضربة جاية), `a_egypt_capturing0` (بياخدوا مننا مبنى), `a_germany_strike0` (ضربة قادمة), `a_pakistan_submarine0` (غواصة معادية), `v_redboat_move1` (بلا ضجيج، من فضلكم).
 
+- **Eight lines still speak Standard Arabic,** found by playing (docs/arabic.md, "Played"). The same people speak Egyptian in all their other lines, so they sound like somebody else for a moment. The words on the screen stay as they are until these are recorded:
+
+| File | Now | Then |
+| --- | --- | --- |
+| `e_pakistan_greeting0` | أهلًا بك أيها القائد. جئتَ من بعيد. تفضّل بالجلوس. | يا أهلًا يا سيادة القائد. جاي من سكة بعيدة... اقعد، ارتاح. |
+| `e_pakistan_defeat0` | اليوم يومك. والخسارة أمامك شرف، ولو تكررت. | النهارده يومك. والخسارة قدامك شرف... حتى لو اتكررت. |
+| `e_pakistan_victory0` | انتهى الأمر. الشاي ما زال ساخنًا. تفضّل معي. | خلصت. والشاي لسه سخن... اتفضل معايا. |
+| `e_north-korea_greeting0` | أيها القائد. نحن هنا منذ مدة. | يا سيادة القائد. إحنا هنا... من بدري. |
+| `e_north-korea_defeat0` | خسرنا. سأكتب التقرير بنفسي. وسأمدحك فيه. | خسرنا. هكتب التقرير بنفسي. وهشكر فيك. |
+| `e_north-korea_victory0` | الميناء لنا. وسنحافظ على نظافته. | المينا بقت بتاعتنا. وهنسيبها نضيفة. |
+| `v_redboat_attack1` | لم يرونا أبدًا. | ولا شافونا. |
+| `v_redboat_retreat1` | لم نكن هنا قَطّ. | إحنا ما كناش هنا أصلًا. |
+
 ## English
 
 - Pitch: announcer Russia 169 (145). Units tank 177 (90), ship 134 (115), infantry 147 (125), Red soldiers 134 (110), Red tank 131 (78), USA 260 (195). Commanders France 205 (170), Ukraine 211 (165), Egypt 235 (110), Iran 198 (165).

@@ -1480,6 +1480,7 @@
   },
   "HOW TO PLAY": "SPIELHILFE",
   "No matches yet": "Noch keine Partie",
+  "No matches yet#replays": "Noch keine Partie",
   "{0} won, {1} lost": "{0} Siege, {1} Niederlagen",
   "{0} medals": {
    "one": "{0} Orden",
@@ -1578,6 +1579,8 @@
   "Four teams of 2": "Vier Teams zu 2",
   "Your country": "Dein Land",
   "Random": "Zufall",
+  "Random#place": "Zufall",
+  "{0}#level": "{0}",
   "Closed": "Gesperrt",
   "{0} starts very near to you": "{0} startet ganz in deiner Nähe",
   "{0} start very near to you": "{0} starten ganz in deiner Nähe",
@@ -1648,6 +1651,7 @@
   "-{0}% distance to find them": "Entdeckungsweite: -{0}%",
   "-{0}% when the target has no light": "-{0}%, wenn das Ziel im Dunkeln liegt",
   "Back to normal": "Zurücksetzen",
+  "Back to normal#camera": "Zurücksetzen",
   "Fewer orders": "Weniger Befehle",
   "All orders": "Alle Befehle"
  },
@@ -2122,7 +2126,10 @@
   "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "Großer Transporthubschrauber. Trägt 6 Trupps Soldaten oder 3 Fahrzeuge. Unbewaffnet.",
   "Everybody out": "Alle raus",
   "Set the flag": "Sammelpunkt setzen",
-  "Press {0}, then {1} on the glowing vent.": "Drück {0}, dann {1} auf der leuchtenden Quelle."
+  "Press {0}, then {1} on the glowing vent.": "Drück {0}, dann {1} auf der leuchtenden Quelle.",
+  "Flies home to load": "Fliegt zum Nachladen heim",
+  "The bomber was shot down": "Der Bomber wurde abgeschossen",
+  "The missile was shot down": "Die Rakete wurde abgefangen"
  },
  "battle: building and money": {
   "Needs {0}": "Braucht: {0}",
@@ -2560,7 +2567,6 @@
   "CHOOSE": "WÄHLEN",
   "You earn them in battle. Next choice at {0}.": "Du verdienst sie im Kampf. Nächste Wahl bei {0}.",
   "You earn them in battle.": "Du verdienst sie im Kampf.",
-  "Does": "Wirkung",
   "Against it": "Dagegen",
   "Lost most to": "Meiste Verluste durch",
   "Answer": "Hilft dagegen",
@@ -3545,7 +3551,10 @@
   "Restart mission": "Mission neu starten",
   "Next mission": "Nächste Mission",
   "Try again": "Noch ein Versuch",
-  "About {0} minutes": "etwa {0} Minuten",
+  "About {0} minutes": {
+   "one": "etwa {0} Minute",
+   "other": "etwa {0} Minuten"
+  },
   "All your units are lost.": "Du hast alle Einheiten verloren.",
   "Your base is lost.": "Du hast deine Basis verloren.",
   "Station Nine": "Station Neun",
@@ -4936,6 +4945,7 @@
   "If we lose": "Wenn wir verlieren",
   "Holds#region": "Hält stand",
   "Lost#region": "Verloren",
+  "Lost#if we stay away": "Verloren",
   "Won#region": "Erobert",
   "WAVE {0} BEATEN": "WELLE {0} BESIEGT",
   "GREAT WAVE {0} BEATEN": "GROSSE WELLE {0} BESIEGT",

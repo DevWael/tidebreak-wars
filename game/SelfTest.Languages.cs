@@ -51,6 +51,9 @@ public partial class SelfTest
                     await Frames(1);
                     string[] wrong = [.. Outside().Distinct().Take(12)];
                     Check($"{tongue.English}: every text fits on the page {page}{(size == 4 ? " with the largest letters" : "")}", wrong.Length == 0 && Fits(), "\n     " + string.Join("\n     ", wrong));
+                    // The names of keys have a mark in front in these languages, so nobody may compare them with English words.
+                    if (page == "keys") Check($"{tongue.English}: the arrow keys are called arrows, not Left", Find<Control>(main).FirstOrDefault(c => c.Name == $"KeyOf{Act.ScrollLeft}") is { } arrows && Find<Label>(arrows).Any(l => l.Text == T("Arrow keys") || l.Text == T("Arrows")));
+                    if (page == "daily" && tongue.RightToLeft) Check($"{tongue.English}: the arrow to the month before points outwards, to the right", Find<Button>(main).Single(b => b.Name == "Before").Icon == Icons.Get("right", 48));
                     if (page == "credits") Language.Around.IntersectWith(before); // names of works, people and licences
                     Shoot($"{tongue.Id}-{page}{(size == 4 ? "-large" : "")}");
                 }
@@ -357,6 +360,7 @@ public partial class SelfTest
             battle.OpenPage(tab);
             await Frames(2);
             await Read($"the locked page {tab}");
+            if (battle.Base!.Offers(tab) is { Length: > 1 } offers && main.Hud!.Part<BuildMenu>().Pictures is var shown && shown.TryGetValue(offers[0], out Rect2 one) && shown.TryGetValue(offers[1], out Rect2 two) && one.Position.X > two.Position.X != tongue.RightToLeft) wrong.Add($"the page {tab} begins at the wrong side");
             wrong.AddRange(Look.Written.Where(w => IsInstanceValid(w.On) && w.On is BuildMenu && w.Text.EndsWith('…')).Select(w => $"cut on the page {tab}: {w.Text}"));
         }
         // Every power in turn, in a bar that is never fuller than in a real match.
@@ -573,6 +577,7 @@ public partial class SelfTest
                 main.Preview(page);
                 await Frames(page == "coast-fallen" ? 12 : 5);
                 Judge($"{page}{large}");
+                if (page == "coast-new") wrong.AddRange(Find<Button>(main).Where(b => b.IsVisibleInTree() && b.Name.ToString().StartsWith("Country-") && !b.GetGlobalRect().Encloses(b.GetChild<Control>(0).GetGlobalRect())).Select(b => $"the flag of {b.Name} is not inside its key"));
                 Shoot($"{tongue.Id}-{page}{large}");
             }
             main.Preview("coast");
@@ -663,6 +668,11 @@ public partial class SelfTest
                 Small(T(battle.Aim.Text), 23, SharpStars.RoomOf(plates[0], number), Look.Strong, where);
                 for (int n = 1; n < plates.Length; n++) Small(T(battle.Stars![n - 1].Text), 23, SharpStars.RoomOf(plates[n], ""), Look.Strong, where);
                 foreach (Label name in Find<Label>(Find<Button>(main).First(b => b.Name == $"Sharp{battle.Number}")).Where(l => l.Text == T(battle.Title))) Small(name.Text, Kit.Text, name.Size.X, Look.Strong, where);
+                foreach (MissionStar star in battle.Stars!)
+                {
+                    float room = GoalPanel.RoomOfStar(star.Count == MissionCount.Seconds ? "0:00" : star.Count == MissionCount.Wounds ? $"10 / {star.Wants}%" : star.Wants == 0 ? "0" : Texts.Of(star.Wants, star.Wants)), needs = GoalPanel.LinesOfStar(T(star.Text), room).Max(l => Look.Wide(l, Look.Least, Look.Strong));
+                    if (needs > room) wrong.Add($"beside the star in the battle, in two lines: '{T(star.Text)}' needs {needs:F0} and has {room:F0}");
+                }
                 foreach (MissionGoal goal in battle.Goals) if (Look.Wide(T(goal.Text), 16, Look.Title) > beside) wrong.Add($"the goal '{T(goal.Text)}' needs {Look.Wide(T(goal.Text), 16, Look.Title):F0} and has {beside:F0}");
                 foreach (MissionScreen.Speaks line in Find<MissionScreen.Speaks>(main).Where(l => l.IsVisibleInTree() && l.Above)) Small(T(battle.Briefing[0].Text), Kit.Title, line.Size.X - 77, Look.Strong, where);
                 if (battle.Number is 1 or 3 or 6 or 9) Shoot($"{tongue.Id}-sharp-{battle.Id}{large}");

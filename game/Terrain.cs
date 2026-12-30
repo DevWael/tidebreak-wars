@@ -115,7 +115,7 @@ public partial class Terrain : Node3D
     {
         level = HeldLevel ?? level;
         _surface.Position = new Vector3(Land.MapWide / 2f, level + 0.27f, Land.MapHigh / 2f);
-        float cycle = Tides.Still ? Tides.At(0) : (tick - Tides.HeldUntil((int)tick)) / Tides.Slower % Tide.Cycle, falling = Tide.Cycle - Tide.FallingAt;
+        float cycle = Tides.Still ? Tides.At(0) : (Tides.From + tick - Tides.HeldUntil((int)tick)) / Tides.Slower % Tide.Cycle, falling = Tide.Cycle - Tide.FallingAt;
         float damp = Tides.Still ? 0 : cycle < Tide.RisingAt ? 1.9f * Mathf.Exp(-cycle / (22f * Tide.TicksPerSecond)) : cycle > Tide.FallingAt ? 1.9f * (cycle - Tide.FallingAt) / falling : 0;
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
         {
