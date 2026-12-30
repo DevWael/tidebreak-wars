@@ -11,18 +11,28 @@ public sealed partial class World
     private const int LastPart = 160;               // stops before the end, some 400 m: here the group closes up, so that it meets the enemy together
     private const int LateOnes = 140;               // stops: so far behind him are those for whom the first ones slow down there
     private const int Slowest = 60;                 // percent of the speed of the slowest one, for whoever is far ahead there. Nobody ever stands
+    private const long LongWay = 450_000;            // mm in a straight line: on a shorter way everybody goes at once and as quickly as before, or an order near by would feel like tanks that do not obey
     private const int AtTheGoal = 8;                // stops before the end nobody slows down any more
 
     private readonly int[] _host;                   // the group that got its attack-move together, or 0
     private readonly int[] _calm;                   // the most it drives now for the sake of its group, in mm per tick, or 0; -1: it waits for those who need the ebb
     private int _hosts;                             // groups so far
+    private readonly HashSet<int> _farHosts = [];   // of these, the ones with a long way before them when the order came
     private readonly List<(int Host, int Left, int Unit)> _marching = [];
 
     /// <summary>These go together from now on.</summary>
-    private void Band(int[] units)
+    private void Band(int[] units, int target)
     {
         if (units.Length < 2) return;
         _hosts++;
+        long x = 0, y = 0;
+        foreach (int i in units) { x += X[i]; y += Y[i]; }
+        if (target >= 0 && Square(Map.CentreX(target) - x / units.Length, Map.CentreY(target) - y / units.Length) > LongWay * LongWay)
+        {
+            _farHosts.RemoveWhere(host => !Array.Exists(_host, h => h == host));
+            _farHosts.Add(_hosts);
+        }
+        static long Square(long dx, long dy) => dx * dx + dy * dy;
         foreach (int i in units) if (!TypeOf(i).Jet && Kind[i] != Mover.Fixed) _host[i] = _hosts;
     }
 
@@ -82,7 +92,7 @@ public sealed partial class World
             for (int n = first; n < end; n++)
             {
                 (_, int left, int i) = _marching[n];
-                bool closes = left < LastPart && Has(i, Wit.Closes);
+                bool closes = left < LastPart && _farHosts.Contains(_host[i]) && Has(i, Wit.Closes);
                 int company = closes ? LateOnes : Company;
                 for (; to < end && _marching[to].Left <= left + company; to++) sum += Place(_marching[to]);
                 for (; _marching[from].Left < left - company; from++) sum -= Place(_marching[from]);
