@@ -19,6 +19,8 @@ internal enum Thought
     Hands = 32,
     /// <summary>On a large map its armies gather before they attack against a single enemy too, and it finishes what it has won: Builder.Press.cs.</summary>
     Gathers = 64,
+    /// <summary>A match that it has clearly won it ends, at every tide: Builder.Ends.cs.</summary>
+    Ends = 128,
     All = -1,
 }
 

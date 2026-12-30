@@ -1,0 +1,83 @@
+using TidebreakWars.Rules;
+using TidebreakWars.Saves;
+using Xunit;
+
+namespace TidebreakWars.Rules.Tests;
+
+/// <summary>A match that is decided ends soon: docs/middle-game.md.</summary>
+public class MiddleTests
+{
+    /// <summary>A person against a computer whose army nobody has made yet. The computer has a power plant and barracks besides its main building.</summary>
+    private static (Match Match, int Heart, int[] Others) Beaten(int tanks, bool person = false, List<MatchState>? states = null)
+    {
+        var match = new Match((MatchSetup.Bases(1, null, person ? null : BotLevel.Easy) with { MapKnown = true, StartMoney = 0 }).With("france", "china"), replay: states == null);
+        states?.Add(MatchState.Begin(match));
+        World world = match.World;
+        world.KeepEvents = true;
+        int home = world.Map.Home(1, Mover.Land), wide = world.Map.Width;
+        foreach (Role role in (Role[])[Role.Power, Role.Barracks, Role.Power])
+        {
+            int type = match.Own(1, role), cell = Enumerable.Range(0, world.Map.Cells).Where(c => match.CheckPlace(1, type, c, false) == Site.Fine).MinBy(c => Math.Abs(c % wide - home % wide) + Math.Abs(c / wide - home / wide));
+            world.Add(type, 1, cell);
+        }
+        for (int n = 0; n < tanks; n++) world.Add(match.Own(0, Role.Tank), 0, world.Map.Home(0, Mover.Land));
+        Run(match, 6 * 60 * Tide.TicksPerSecond);
+        int[] all = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Team[i] == 1 && world.TypeOf(i).IsBuilding)];
+        return (match, all.Single(i => world.TypeOf(i).Role == Role.Command), [.. all.Where(i => world.TypeOf(i).Role != Role.Command)]);
+    }
+
+    private static void Run(Match match, int ticks) { for (int t = 0; t < ticks && match.Winner < 0; t++) { match.Step(); match.World.Events.Clear(); } }
+
+    [Fact]
+    public void The_heart_of_a_beaten_computer_takes_its_base_with_it_and_the_match_is_over()
+    {
+        (Match match, int heart, int[] rest) = Beaten(tanks: 12);
+        match.World.Remove(heart, EventKind.Destroyed);
+        var fell = new List<int>();
+        for (int t = 0; t < 8 * Tide.TicksPerSecond && match.Winner < 0; t++)
+        {
+            match.Step();
+            fell.AddRange(match.World.Events.Where(e => e.Kind == EventKind.Destroyed && rest.Contains(e.Unit)).Select(e => e.Unit));
+            match.World.Events.Clear();
+        }
+        Assert.Equal(0, match.Winner);
+        Assert.Equal(rest.Length, fell.Count);
+        Assert.Equal(Role.Barracks, match.World.TypeOf(fell[^1]).Role); // with the last one that makes units the match is over, so it goes last
+    }
+
+    [Fact]
+    public void Who_still_has_an_army_or_is_a_person_plays_on()
+    {
+        foreach ((int tanks, bool person) in ((int, bool)[])[(0, false), (12, true)])
+        {
+            (Match match, int heart, int[] rest) = Beaten(tanks, person);
+            // Without tanks the other one has no more than a few vehicles, as the beaten one has.
+            match.World.Remove(heart, EventKind.Destroyed);
+            Run(match, 20 * Tide.TicksPerSecond);
+            Assert.False(match.IsCollapsing(1));
+            Assert.All(rest, i => Assert.True(match.World.Alive[i]));
+            Assert.Equal(-1, match.Winner);
+        }
+    }
+
+    [Fact]
+    public void A_match_saved_in_the_middle_of_it_goes_on_as_the_other()
+    {
+        var states = new List<MatchState>();
+        (Match match, int heart, _) = Beaten(tanks: 12, states: states);
+        match.World.Remove(heart, EventKind.Destroyed);
+        while (!match.IsCollapsing(1)) match.Step();
+        Match loaded = MatchState.Load(states[0].Save()).Match;
+        Run(match, 200); Run(loaded, 200);
+        Assert.Equal(0, loaded.Winner);
+        Assert.Equal(match.Fingerprint(), loaded.Fingerprint());
+    }
+
+    [Theory]
+    [InlineData(25, 10, false, true)]
+    [InlineData(24, 0, false, false)]   // too few to end anything
+    [InlineData(50, 21, false, false)]
+    [InlineData(50, 25, true, true)]    // who has begun does not turn round for a little less
+    [InlineData(50, 26, true, false)]
+    public void A_match_is_won_with_two_and_a_half_times_the_army(int own, int theirs, bool already, bool won) => Assert.Equal(won, Builder.IsWon(own, theirs, already));
+}
