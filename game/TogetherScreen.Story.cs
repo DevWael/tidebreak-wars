@@ -38,7 +38,7 @@ public sealed partial class TogetherScreen
     private void AddTale(StorySide story)
     {
         Heading(false, T("Mission"), true, T($"About {story.Plan.MinutesAt(story.Level)} minutes"));
-        AddBand(false, new Band { Name = "Tale", Disabled = true, Picture = GD.Load<Texture2D>($"res://assets/menu/{MissionScreen.PictureOf(story.Plan)}.webp") }); // no text
+        AddBand(false, new Band { Name = "Tale", Disabled = true, Picture = Handed.Picture(MissionScreen.PictureOf(story.Plan)) }); // no text
         VBoxContainer said = Column(false, 12);
         foreach (MissionLine line in story.Plan.Briefing) said.AddChild(new Spoken(line, Room - 48));
         LevelField(story.Level, l => TakeStory(_session!.Table!.Story! with { Level = l }), IsHost);
@@ -98,7 +98,7 @@ public sealed partial class TogetherScreen
         private readonly MissionPlan _plan;
         private readonly Texture2D _picture;
 
-        public TaleKey(MissionPlan plan, bool chosen) => (_plan, Chosen, _picture) = (plan, chosen, GD.Load<Texture2D>($"res://assets/menu/{MissionScreen.PictureOf(plan)}.webp"));
+        public TaleKey(MissionPlan plan, bool chosen) => (_plan, Chosen, _picture) = (plan, chosen, Handed.Picture(MissionScreen.PictureOf(plan)));
 
         protected override void Paint()
         {

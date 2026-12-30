@@ -25,6 +25,7 @@ December 30, 2026. Somebody tried on purpose to bring the game down: bad network
 | Another window comes while a mouse button is held | The box, the wall or the camera stayed on the mouse without a button | Nothing is held afterwards | `gameplay`: "a mouse button that is held when another window comes" |
 | The network is away for a minute, or a computer sleeps, and then all is there again | Two matches for ever, and nobody said that the friends could be reached | The side with fewer persons sees IS BACK with a key. It saves what he played alone and brings him to the others, where his army is his again: 3 s. With the same number the one with the lower number stays. Nobody is taken away: he may play on alone | `After_a_long_break_all_can_come_together_again`, `breaker.py --game cutback`, `friends` |
 | Photo mode before the first tick of a match, and then a key for an earlier moment | An error in the log, nothing to see | None | `photo`: "the photo mode before the first tick bears every key" |
+| The window of the rules opened again and again | "Handle is not initialized" in the log, twice in one run of the test | The pages keep their pictures (`Handed.Picture`). It could not be made to happen on purpose, before or after: the cause is read from the stack | `cleanup --again=rules,help` |
 | A double click beside an open window of the set-up | An error in the log, nothing to see | None | `monkey.py --seed=10 home` |
 
 None of it changes how a match runs (no other fingerprint, `Crowd.Expected` stays). Two players need the same version, as always.
