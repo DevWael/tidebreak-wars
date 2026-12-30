@@ -264,6 +264,7 @@ public sealed partial class Snapshot
             (Settled[i], Plugged[i]) = (world.TypeOf(i).Settles > 0 && world.Alive[i] && world.IsSettled(i), world.TypeOf(i).Plugs > 0 && world.Alive[i] && world.IsPluggedIn(i));
             if (Kind[i] == Mover.Hover) Floats[i] = world.LaysFloats(i);
             Lamps[i] = world.HasLamps(i);
+            Robbed[i] = Kind[i] == Mover.Fixed && match.Thefts.Count > 0 && match.IsDark(Player[i]);
             Swims[i] = world.IsSwimming(i);
             Lies[i] = world.IsLying(i);
             CrossRest[i] = Team[i] == _own ? world.CrossRestOf(i) : 0;

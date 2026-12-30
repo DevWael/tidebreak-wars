@@ -465,15 +465,15 @@ def understudy():
                 m.hose([[0.050 + x, 1.216, 0.184], [0.050 + x * 1.1, 1.190, 0.180]], 0.004, "team", 4)
     with m.of(CLOAK):
         m.ribbon([[[x + 0.055 + s * 0.052, y, z] for s in (-1, 0, 1)] for x, y, z in ((0.0, 1.530, -0.105), (0.005, 1.45, -0.205), (0.0, 1.25, -0.245), (0.020, 1.04, -0.270), (0.010, 0.86, -0.330))], "team", 0.004, thick=0.006)
-    m.face(hair="hair_black", brows="hair_black", stern=-1.0)
+    m.character("face_actor", "brow_black", "hair_black", brows=(0.004, 0.015), smile=(0.008, 0.002), wide=0.022, lips="lip_warm", nose=1.12)    # vain and wide awake: one brow is always up
     with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):
         for side in (-1, 1):    # a thin moustache whose ends point up
             m.around([[side * 0.003, 0.086, 0.119], [side * 0.026, 0.080, 0.115], [side * 0.052, 0.086, 0.103], [side * 0.070, 0.106, 0.096]], [0.0065, 0.0085, 0.0055, 0.002], "hair_black", 5, toward=UP)
         m.around([[0, 0.044, 0.110], [0, 0.022, 0.104]], [0.009, 0.003], "hair_black", 5)
-        with m.turned([0.010, 0.208, -0.008], pitch(-0.13) @ roll(-0.24)):
+        with m.turned([0.010, 0.208, -0.008], pitch(-0.25) @ roll(-0.24)):
             t = np.linspace(0, 2 * np.pi, 21)
             # The brim is turned up at the sides and over his face, or nobody would see his moustache.
-            brim = lambda w, d, curl, low=0.0: np.stack([w * np.sin(t), low + curl * (0.60 * np.sin(t) ** 2 + 0.45 * np.clip(np.cos(t), 0, 1) ** 2 - 0.45 * np.clip(-np.cos(t), 0, 1) ** 2), d * np.cos(t) - 0.004], 1)
+            brim = lambda w, d, curl, low=0.0: np.stack([w * np.sin(t), low + curl * (0.60 * np.sin(t) ** 2 + 0.62 * np.clip(np.cos(t), 0, 1) ** 2 - 0.45 * np.clip(-np.cos(t), 0, 1) ** 2), d * np.cos(t) - 0.004], 1)
             with m.whole():
                 m.cloth([brim(0.108, 0.124, 0.0), brim(0.190, 0.205, 0.030), brim(0.262, 0.274, 0.085)], "felt", 0, False, far=(0, 1, 2), coarse=list(range(0, 21, 2)))
                 m.cloth([brim(0.228, 0.240, 0.055, 0.015), brim(0.108, 0.124, 0.0, 0.018)], "felt", 0, False, far=(0, 1), coarse=list(range(0, 21, 2)))

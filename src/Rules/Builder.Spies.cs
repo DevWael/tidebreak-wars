@@ -18,7 +18,7 @@ public sealed partial class Builder
     private int SpiesWanted => _level < BotLevel.Hard || !_match.HasSpies || Me.Supply < 24 || _world.Tick < _nextSpy || WithoutSpies?.Invoke(_match, _player) == true ? 0 : 1;
 
     /// <summary>What a theft is worth to it, compared with the others.</summary>
-    private int WorthRobbing(Loot what) => what switch { Loot.Clock => 180, Loot.Unit => 130, Loot.Power => 120, Loot.Money => _match.UnlimitedMoney ? 0 : 110, Loot.Eyes => 70, Loot.Map => 60, _ => 0 };
+    private int WorthRobbing(Loot what) => what switch { Loot.Clock => 220, Loot.Money => _match.UnlimitedMoney ? 0 : 220, Loot.Unit => 130, Loot.Power => 80, Loot.Eyes => 70, Loot.Map => 60, _ => 0 };
 
     /// <summary>A spy goes for the building that is worth most and guarded least, as far as it knows.</summary>
     private void SendSpies()
