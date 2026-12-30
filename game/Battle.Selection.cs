@@ -133,6 +133,8 @@ public partial class Battle
     public void SelectOnly(Func<int, bool> wanted) { Selected.RemoveWhere(i => !wanted(i)); FixSubgroup(); }
     public void Deselect(int unit) { Selected.Remove(unit); FixSubgroup(); }
     public void SelectOnly(int unit) => Choose(i => i == unit);
+    /// <summary>This one, and those of its type that stand with it.</summary>
+    public void SelectWith(int unit) => Choose(i => Now.Type[i] == Now.Type[unit] && Now.Place[i].DistanceSquaredTo(Now.Place[unit]) < 50 * 50);
     public void SelectAll(Mover? kind) => Choose(i => (kind == null || Now.Kind[i] == kind) && !IsSnare(i));
     private bool IsSnare(int i) => Match.World.Types[Now.Type[i]].IsSnare; // it takes no orders
 
