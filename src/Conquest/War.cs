@@ -48,8 +48,8 @@ public sealed record Move(MoveKind Kind, int Power, int Region, int From = -1, i
 public sealed record Change(int Round, int Region, int From, int To);
 
 /// <summary>What a commander thinks of the player.</summary>
-/// <remarks>Last: he stands in the last battle. Fallen: what he says when all is over. Comrade: he was beaten, and stands on the side of the player in the last battle.</remarks>
-public enum Memory : byte { New, Lost, LostTwice, Winning, Capital, Last, Fallen, Comrade }
+/// <remarks>Last: he stands in the last battle. Fallen: what he says when all is over. Comrade: he was beaten, and stands on the side of the player in the last battle. After: his word on the last page of the war.</remarks>
+public enum Memory : byte { New, Lost, LostTwice, Winning, Capital, Last, Fallen, Comrade, After }
 
 /// <summary>
 /// The war for the coast: whose region is whose, what the player can do, and what the others do. A round is one match of the

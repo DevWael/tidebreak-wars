@@ -55,15 +55,22 @@ public partial class Battle
         if (fell.Blasts < Blasts && fell.For > 0.12 + 0.24 * fell.Blasts) BlowUp(fell.Place, fell.Reach, fell.Blasts++, Blasts);
     }
 
+    /// <summary>The flag of the last battle is up and the soldiers cheer: a picture for the last page of the war. Once.</summary>
+    internal void TakeTriumph()
+    {
+        if (_finale is not { WholeWar: true, Pictured: false } end) return;
+        end.Pictured = true;
+        WarPicture.Take(this, Camera);
+    }
+
     /// <summary>One explosion of many at a place that falls. The last one is the greatest.</summary>
     private void BlowUp(Vector3 place, float reach, int number, int of)
     {
         bool last = number == of - 1;
         float turn = number * 2.4f, off = last ? 0 : reach * (0.25f + 0.35f * (number % 3) / 2);
         Vector3 at = place + new Vector3(Mathf.Sin(turn) * off, last ? 2 : 1 + number % 3 * 2, Mathf.Cos(turn) * off);
-        _effects.Explode(at, last ? 3.4f : 1.5f);
-        if (last) _effects.Hammer(place, 1.3f, false);
-        _effects.Glow(place + Vector3.Up * 6, last ? 60 : 30, new Color(1.5f, 0.95f, 0.45f), last ? 1.2f : 0.4f);
+        _effects.Explode(at, last ? 2.2f : 0.9f); // small ones: in slow time their light adds up, and a white screen shows nothing
+        if (last) _effects.Hammer(place, 1, false);
         _sounds.PlayAt(last ? "blast0" : $"explode{number % 5}", at, Weight.Big, again: true); // no text
         QuakeFar(place, last ? 1 : 0.45f);
     }
@@ -98,7 +105,7 @@ public sealed partial class DownfallMoment(Hud hud) : HudPart(hud)
         Plain(this, new Vector2(middle, line - 8), Said, tall, new Color(Gold, strength), HorizontalAlignment.Center, Title);
         DrawSetTransform(Vector2.Zero);
         // The star that stands on the small map, and what still keeps him alive.
-        string left = P(now.LeaderLeft, $"{now.LeaderLeft} building still stands", $"{now.LeaderLeft} buildings still stand");
+        string left = P(now.LeaderLeft, $"{now.LeaderLeft} left to destroy", $"{now.LeaderLeft} left to destroy");
         float wide = Wide(left, Kit.Page, Strong) + 40, from = middle - wide / 2;
         Icon(this, "best", new Vector2(Language.Rtl ? from + wide - 14 : from + 14, line + 34), 28, new Color(Gold, strength)); // no text
         Plain(this, new Vector2(Language.Rtl ? from : from + 40, line + 44), left, Kit.Page, new Color(Ink, strength), font: Strong);

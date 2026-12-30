@@ -552,7 +552,7 @@ public partial class Main : Node
         if (MatchChoice.SeaOption is { } sea) MatchChoice.SetSea(sea);
         switch (name)
         {
-            case "coast-new" or "coast" or "coast-attack" or "coast-left" or "coast-defend" or "coast-continue" or "coast-news" or "coast-night" or "coast-fallen" or "coast-end" or "coast-last" or "coast-stand": PreviewCoast(name); break;
+            case "coast-new" or "coast" or "coast-attack" or "coast-left" or "coast-defend" or "coast-continue" or "coast-news" or "coast-night" or "coast-fallen" or "coast-end" or "coast-won" or "coast-last" or "coast-stand": PreviewCoast(name); break;
             case "rivals" or "rivals-new" or "rivals-revenge" or "home-rivals" or "loading-rival" or "loading-rivals": PreviewRivals(name); break;
             case "help" or "keys": ShowHelp(name == "keys", ShowHome); break;
             case "together" or "together-empty" or "together-host" or "together-guest" or "together-list" or "together-coast" or "together-survival" or "together-guest-survival" or "together-guest-coast" or "together-mission" or "together-guest-mission" or "together-evening" or "together-guest-evening" or "together-evening-eight" or "together-plan" or "together-goodbye" or "together-sharp" or "together-isle" or "together-guest-isle": PreviewTogether(name); break;
