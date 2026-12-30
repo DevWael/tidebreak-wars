@@ -9,6 +9,17 @@ public partial class Battle
     private readonly List<(Vector3 Place, float Heading, bool Left, double Born)> _steps = [];
     private readonly Vector3[] _lastStep = new Vector3[Snapshot.Capacity];
     private const float StepLasts = 9;
+    public const int NoticedAfter = 2 * Tide.TicksPerSecond;
+    private const double Later = 2;                 // s until the robbed one notices it
+    private readonly List<(Loot What, Vector3 Place, int Amount, double At)> _notices = [];
+    private readonly List<(int Id, bool Ours, double Until)> _stolen = [];
+    private readonly double[] _bows = new double[Snapshot.Capacity];
+
+    /// <summary>Units that have just gone to a thief, so that both see which one it is.</summary>
+    public IEnumerable<(int Unit, bool Ours)> JustStolen => _stolen.Select(s => (Unit: Match.World.SlotOf(s.Id), s.Ours)).Where(s => s.Unit >= 0 && Now.Alive[s.Unit]);
+
+    /// <summary>He has done it, and nobody claps: so he bows by himself.</summary>
+    private bool Bows(int i) => _clock < _bows[i] && _clock > _bows[i] - 3;
 
     /// <summary>The sign of what somebody has stolen.</summary>
     public static string SignOf(Loot what) => what switch { Loot.Money => "loot-money", Loot.Power => "loot-power", Loot.Map => "loot-map", Loot.Eyes => "eye", Loot.Unit => "loot-unit", _ => "loot-clock" };
@@ -36,14 +47,17 @@ public partial class Battle
                 Theft theft = Match.Thefts.FindLast(t => t.Building == Match.World.IdOf(happened.Unit));
                 bool ours = !IsEnemyPlayer(happened.Other), mine = Match.World.Player[happened.Unit] == Player;
                 _sounds.PlayAt("taken", place);
+                Celebrate(theft.What, happened.Unit, ThiefAt(happened.Unit, happened.Other), place);
                 if (Watching) break;
-                if (theft.What == Loot.Money) Floats.Add((place, ours ? $"+{theft.Amount}" : $"-{theft.Amount}", _clock));
+                if (ours && theft.What == Loot.Money) Floats.Add((place, $"+{theft.Amount}", _clock));
                 if (ours && happened.Other == Player) Announce(Won(theft.What), Look.Good);
-                else if (mine) { Announce(Lost(theft.What), Look.Danger); Alerts.Add(AlertKind.Spy, place); _sounds.Play("alert"); }
+                else if (mine) _notices.Add((theft.What, place, theft.Amount, _clock + Later));
                 break;
             case EventKind.UnitStolen:
+                _effects.Enchant(place + Vector3.Up * 2, 3, holds: true);
+                _stolen.Add((Match.World.IdOf(happened.Unit), !IsEnemyPlayer(happened.Other), _clock + 12));
                 if (Watching) break;
-                if (happened.Other == Player) { Announce(T($"{T(Match.World.TypeOf(happened.Unit).Name)}: yours now"), Look.Good); _sounds.PlayAt("arrive", place); }
+                if (happened.Other == Player) { Alerts.Add(AlertKind.Spy, place); Announce(T($"{T(Match.World.TypeOf(happened.Unit).Name)}: yours now"), Look.Good); _sounds.PlayAt("arrive", place); }
                 break;
         }
         static string Won(Loot what) => what switch
@@ -51,6 +65,53 @@ public partial class Battle
             Loot.Money => T($"Stolen: {Match.StolenMoney}"), Loot.Power => T("Their power is out"), Loot.Map => T("Their small map is frozen"), Loot.Eyes => T("You see their base"),
             Loot.Unit => T("Their next unit here is yours"), _ => T("Their big weapon starts again"),
         };
+    }
+
+    /// <summary>What is seen at the door in the moment of a theft.</summary>
+    private void Celebrate(Loot what, int building, int spy, Vector3 place)
+    {
+        Vector3 over = place + Vector3.Up * (3 + Match.World.TypeOf(building).Wide * 0.5f);
+        if (spy >= 0 && Match.World.TypeOf(spy).ComesBack) _bows[spy] = _clock + 1.8;
+        else if (spy >= 0) _effects.Splash(place + (PlaceOf(spy) - place) * 0.9f, 0.8f); // only a puddle is left
+        switch (what)
+        {
+            case Loot.Money: for (int n = 0; n < 4; n++) _effects.Promote(place + new Vector3(n % 2 * 4 - 2, 1, n / 2 * 4 - 2), 3); break;
+            case Loot.Power:
+                // The light goes out in one building after the other.
+                for (int i = 0; i < Now.Count; i++)
+                    if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && Now.Player[i] == Now.Player[building]) { Vector3 at = Now.Place[i] + Vector3.Up * (2 + Match.World.TypeOf(i).Wide * 0.5f); _effects.Held(at, 5, new Color(0.6f, 0.85f, 1)); _effects.Vapour(at); }
+                break;
+            case Loot.Eyes: _effects.Photo(over, 26); break;
+            case Loot.Map: _effects.Shock(over, 9, new Color(0.6f, 0.9f, 1)); break;
+            case Loot.Unit: _effects.Enchant(over, 5, holds: true); break;
+            default: _effects.Shimmer(over, 6, gone: true); break;
+        }
+    }
+
+    /// <summary>The spy at the door of a building, also one who is gone since this tick.</summary>
+    private int ThiefAt(int building, int thief)
+    {
+        World world = Match.World;
+        int best = -1;
+        for (int i = 0; i < world.Count; i++)
+            if (world.TypeOf(i).Robs && world.Player[i] == thief && world.DistanceBetween(i, building) < 60_000L * 60_000 && (best < 0 || world.DistanceBetween(i, building) < world.DistanceBetween(best, building))) best = i;
+        return best;
+    }
+
+    /// <summary>The robbed one hears of it a little later. In every frame.</summary>
+    private void NoticeThefts()
+    {
+        _stolen.RemoveAll(s => _clock > s.Until);
+        for (int n = _notices.Count - 1; n >= 0; n--)
+        {
+            (Loot what, Vector3 place, int amount, double at) = _notices[n];
+            if (_clock < at) continue;
+            _notices.RemoveAt(n);
+            if (what == Loot.Money) Floats.Add((place, $"-{amount}", _clock));
+            Announce(Lost(what), Look.Danger);
+            Alerts.Add(AlertKind.Spy, place);
+            _sounds.Play("alert");
+        }
         static string Lost(Loot what) => what switch
         {
             Loot.Money => T($"A spy took {Match.StolenMoney}"), Loot.Power => T("A spy cut your power"), Loot.Map => T("A spy froze your small map"), Loot.Eyes => T("A spy sees your base"),
@@ -77,6 +138,7 @@ public partial class Battle
 
     private void DrawSteps()
     {
+        NoticeThefts();
         _steps.RemoveAll(s => _clock - s.Born > StepLasts || _clock < s.Born);
         foreach ((Vector3 at, float heading, bool left, double born) in _steps)
         {

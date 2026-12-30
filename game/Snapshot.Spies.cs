@@ -49,14 +49,15 @@ public sealed partial class Snapshot
         World world = match.World;
         Thefts.Clear();
         Secrets.Clear();
-        MapFrozen = !_replay && match.IsMapFrozen(Battle.Player);
+        MapFrozen = false;
         if (match.Thefts.Count == 0) return;
         foreach (Theft theft in match.Thefts)
         {
             bool ours = world.SideOf(theft.Thief) == _own;
             if (!ours && world.SideOf(theft.Victim) != _own && !all) continue;
             int slot = world.SlotOf(theft.Building), left = theft.Until - Tick;
-            if (left <= 0) continue;
+            if (left <= 0 || !ours && !all && Tick - theft.Since < Battle.NoticedAfter) continue;
+            MapFrozen |= !_replay && theft.What == Loot.Map && theft.Victim == Battle.Player;
             Thefts.Add(new TheftView(theft.What, slot >= 0 && (Alive[slot] || Remembered[slot]) ? slot : -1, ours, left, left / (float)Math.Max(1, theft.Until - theft.Since), theft.Amount));
             if (theft.What != Loot.Eyes || !ours) continue;
             var told = new HashSet<int>();
