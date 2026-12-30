@@ -106,7 +106,7 @@ internal static class WarVillages
                 else if (session.Stage == Stage.Playing && !seat.Finished && seat.One.Match is { } match && (match.Winner >= 0 || match.World.Tick >= until))
                 {
                     int mark = match.Setup.War;
-                    if (match.Setup.Leader >= 0) events.Add($"{seat.Name}: last battle, tick {match.World.Tick}, winner {match.Winner}, print {match.Fingerprint():x16}");
+                    if (match.Setup.Leader >= 0) events.Add($"{seat.Name}: last battle, tick {match.World.Tick}, winner {match.Winner}, still standing beside the leader {Enumerable.Range(match.Setup.Leader + 1, match.Players.Length - match.Setup.Leader - 1).Count(p => Enumerable.Range(0, match.World.Count).Any(i => match.World.Alive[i] && match.World.Player[i] == p && match.World.TypeOf(i).KeepsAlive))}, print {match.Fingerprint():x16}");
                     session.FinishRound(match, match.Winner >= 0 ? match.Winner == 0 : mark % 4 != 0);
                     kept[seat.Name] = session.War!;
                     (seat.Finished, seat.Seen, seat.OverAt) = (true, false, now);
