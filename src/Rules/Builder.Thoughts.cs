@@ -23,6 +23,8 @@ internal enum Thought
     // Trials: only the match tool gives them to anybody.
     /// <summary>As Hands, with money that has an end, on a large map.</summary>
     Places = 512,
+    /// <summary>Gathers for an Admiral too.</summary>
+    GathersToo = 1024,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.
