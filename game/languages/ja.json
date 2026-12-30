@@ -2489,7 +2489,8 @@
   "{0} from the {1}, against {2}": "{1}から{0}、狙いは{2}",
   "Take this side": "ここは引き受けた",
   "Great wave": "大攻勢",
-  "AT HIGH WATER": "満潮に開始"
+  "AT HIGH WATER": "満潮に開始",
+  "Your ally is in danger": "同盟軍が巻き込まれます"
  },
  "powers of a commander": {
   "Smoke": "煙幕",
@@ -3383,7 +3384,8 @@
   "Coast": "海岸",
   "Wins in a row": "連勝",
   "With praise": "お祝いあり",
-  "No praise": "お祝いなし"
+  "No praise": "お祝いなし",
+  "Beat this one: all give up": "倒せば全員が降伏"
  },
  "upgrades": {
   "Arc Rounds": "電弧弾",
@@ -4009,7 +4011,12 @@
   "If we win": "勝てば",
   "The last battle": "最後の戦い",
   "At your side": "共に戦う仲間",
-  "The whole coast": "海岸のすべて"
+  "The whole coast": "海岸のすべて",
+  "This match ends": "この対戦は終わります",
+  "Main building destroyed": "司令部を破壊",
+  "{0} buildings left": {
+   "other": "残りの建物：{0}"
+  }
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "征服",
@@ -4021,7 +4028,7 @@
  },
  "game/MatchScreens.cs": {
   "To the map": "マップへ",
-  "Destroy the base of {0}": "{0}の基地を破壊する"
+  "Destroy the base of {0}: then all give up": "{0}の基地を破壊すれば全員が降伏"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "うちの土地を一つ取ったわね。今のうちに楽しんでおいて。",
@@ -4103,7 +4110,17 @@
   "Tonight my boats are quiet for you.": "今夜、わたしの船は、あなたのために静かです。",
   "No nest is empty by accident. Look up, all around.": "巣が空なのは、偶然ではありません。空をご覧なさい、ぐるりと。",
   "The sky is quiet now. Listen. It is yours.": "空が静かになりました。お聞きなさい。あなたの空です。",
-  "My wings know your colour now. They like it.": "翼たちは、もうあなたの色を覚えました。気に入ったようです。"
+  "My wings know your colour now. They like it.": "翼たちは、もうあなたの色を覚えました。気に入ったようです。",
+  "Next time I fly on your wing.": "次は、あなたの隣を飛ぶわ。",
+  "The guns sleep. I go back to my piano.": "大砲は眠りました。わたくしはピアノに戻ります。",
+  "I leave my wrench here. Something always breaks.": "レンチを置いていきます。何かしら、必ず壊れますから。",
+  "The kettle is on. The door is open.": "お湯は沸かしてあります。戸も、開けてありますぞ。",
+  "A race tomorrow? Without guns this time!": "明日、レースしないか？今度は大砲なしで！",
+  "Now I go fishing. Bring bread.": "さて、釣りに行く。パンを持ってこい。",
+  "Set up the board. We play again.": "駒を並べてください。もう一局、指しましょう。",
+  "My mother cooks for everyone. Come hungry!": "おふくろが全員分の飯を作ってる。腹をすかせて来いよ！",
+  "Leave one light on for my boats.": "わたしの船のために、灯を一つ、つけておいてください。",
+  "My birds build nests in your guns now.": "小鳥たちが、もうあなたの大砲に巣を作っています。"
  },
  "data/conquest/coast.json": {
   "White Cape": "白岬",
@@ -4930,6 +4947,7 @@
   "Swims fast, and nobody sees her in deep water": "速く泳ぎ、深い水の中では見つかりません",
   "A spy in your base": "基地にスパイがいます",
   "Watched! Go away": "見られている！離れて",
-  "Goes to rob": "盗みに行く"
+  "Goes to rob": "盗みに行く",
+  "If you leave, this battle waits on the map": "退出しても、この戦闘は地図上に残ります"
  }
 }

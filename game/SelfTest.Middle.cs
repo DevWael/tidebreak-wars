@@ -12,7 +12,7 @@ public partial class SelfTest
         MatchChoice.SetBases(true);
         SeaSpeed was = MatchChoice.Sea;
         MatchChoice.SetSea(SeaSpeed.Slow);
-        bool usual = MatchChoice.Setup(5) is { SeaFrom: MatchChoice.SeaAtFirst };
+        bool usual = MatchChoice.Setup(5).SeaFrom is UsualMatch.SeaAtFirst or UsualMatch.SeaAtFirstForTwo;
         MatchChoice.SetSea(SeaSpeed.Normal);
         Check("the usual sea is out as the armies are ready, and the others begin at low water", usual && MatchChoice.Setup(5).SeaFrom == 0);
         MatchChoice.SetSea(was);

@@ -67,6 +67,7 @@ public sealed partial class Builder
     private void HelpAllies()
     {
         if (_match.Calls.Count == 0 && _errand == null || StaysAlone) return;
+        TurnToSave();
         if (_errand is { } errand) { Run(errand); if (_errand != null) return; }
         _answered.RemoveAll(n => !_match.Calls.Any(c => c.Number == n));
         if (_match.Calls.Any(c => c.From == _player && c.Kind != CallKind.Defend && _world.Tick - c.Since > OpenForComputers) && !SomebodyHelps()) _match.Give(new Command(_player, OrderKind.AskAllies, -1, -1, []));
@@ -77,13 +78,48 @@ public sealed partial class Builder
             bool own = call.From == _player && call.Kind == CallKind.Attack;
             if (call.To != _player && !own || _answered.Contains(call.Number)) continue;
             int age = _world.Tick - call.Since;
-            if (age < OnHelp.Delay || call.Kind != CallKind.Defend && age > (IsPerson(call.From) ? StaysOpen : OpenForComputers)) continue;
+            if (age < OnHelp.Delay || call.Kind != CallKind.Defend && call.Number != _broken && age > (IsPerson(call.From) ? StaysOpen : OpenForComputers)) continue;
             if (best == null || Weight(call) > Weight(best)) best = call;
         }
         if (best != null) Consider(best);
 
         // A person comes before a computer, and a base before everything that can wait.
         int Weight(Call c) => (c.Kind == CallKind.Defend ? 4 : 0) + (IsPerson(c.From) ? 2 : 0) + (c.From == _player ? 1 : 0);
+    }
+
+    /// <summary>
+    /// The main building of a friend may fall while its army is out for somebody: then it turns round, when it gets there in time, and does afterwards what it was
+    /// asked for before. A friend without a base attacks nobody any more. Whoever already fights at the goal stays.
+    /// </summary>
+    private void TurnToSave()
+    {
+        if (_errand is not { Kind: not CallKind.Defend, Stage: not Stage.There } old || _match.IsInAlarm(_player)) return;
+        Call? call = _match.Calls.FirstOrDefault(c => c.To == _player && c.Kind == CallKind.Defend && !_answered.Contains(c.Number) && _world.Tick - c.Since >= OnHelp.Delay && IsAtMain(c));
+        if (call == null) return;
+        int[] helpers = [.. _helpers];
+        var before = helpers.Select(i => (_role[i], _sentAt[i], _way[i], _gathers[i])).ToArray();
+        foreach (int i in helpers) if (_role[i] == Post.Helper) _role[i] = Post.Army;
+        _errand = null;
+        Consider(call);
+        if (_errand != null)
+        {
+            _broken = old.Number;
+            _answered.Remove(old.Number);
+            // Those who are not needed there go on by themselves.
+            foreach (int i in helpers) if (_role[i] == Post.Army) (_role[i], _sentAt[i], _way[i]) = (_world.TypeOf(i).Jet ? Post.Army : Post.Attacker, 0, -1);
+            return;
+        }
+        _errand = old;
+        for (int n = 0; n < helpers.Length; n++) (_role[helpers[n]], _sentAt[helpers[n]], _way[helpers[n]], _gathers[helpers[n]]) = before[n];
+    }
+
+    private int _broken = -1;                       // the number of the call that it left for a base in danger
+
+    /// <summary>Whether an alarm is about the main building, and not about a factory far from it.</summary>
+    private bool IsAtMain(Call call)
+    {
+        for (int i = 0; i < _world.Count; i++) if (_world.Alive[i] && _world.Player[i] == call.From && _world.TypeOf(i).Role == Role.Command && Far(_world.CellOf(i), call.Cell) < Around110) return true;
+        return false;
     }
 
     private bool SomebodyHelps() { for (int p = 0; p < _match.Players.Length; p++) if (IsAlly(p) && _match.BuilderOf(p)?._errand is { } e && e.From == _player) return true; return false; }

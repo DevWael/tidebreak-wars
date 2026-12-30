@@ -2535,7 +2535,8 @@
   "{0} from the {1}, against {2}": "{0} از {1}، علیه {2}",
   "Take this side": "این سمت با من",
   "Great wave": "موج بزرگ",
-  "AT HIGH WATER": "با بالا آمدن آب"
+  "AT HIGH WATER": "با بالا آمدن آب",
+  "Your ally is in danger": "متحد شما در خطر است"
  },
  "powers of a commander": {
   "Smoke": "دود",
@@ -3461,7 +3462,8 @@
   "Coast": "ساحل",
   "Wins in a row": "برد پشت سر هم",
   "With praise": "با اعلام رکورد",
-  "No praise": "بدون اعلام رکورد"
+  "No praise": "بدون اعلام رکورد",
+  "Beat this one: all give up": "با شکست این یکی همه تسلیم می‌شوند"
  },
  "upgrades": {
   "Arc Rounds": "قوس برقی",
@@ -4090,7 +4092,13 @@
   "If we win": "اگر ببریم",
   "The last battle": "آخرین نبرد",
   "At your side": "در کنار شما",
-  "The whole coast": "تمام ساحل"
+  "The whole coast": "تمام ساحل",
+  "This match ends": "این نبرد تمام می‌شود",
+  "Main building destroyed": "ستاد نابود شد",
+  "{0} buildings left": {
+   "one": "{0} ساختمان مانده",
+   "other": "{0} ساختمان مانده"
+  }
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "فتح",
@@ -4103,7 +4111,7 @@
  },
  "game/MatchScreens.cs": {
   "To the map": "به نقشه",
-  "Destroy the base of {0}": "پایگاه {0} را نابود کنید"
+  "Destroy the base of {0}: then all give up": "پایگاه {0} را نابود کنید تا همه تسلیم شوند"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "یکی از منطقه‌هایم را گرفتید. تا دستتان است، کیفش را بکنید.",
@@ -4185,7 +4193,17 @@
   "Tonight my boats are quiet for you.": "امشب قایق‌هایم به خاطر شما ساکت‌اند.",
   "No nest is empty by accident. Look up, all around.": "هیچ لانه‌ای بی‌دلیل خالی نیست. بالا را ببینید، همه طرف را.",
   "The sky is quiet now. Listen. It is yours.": "آسمان حالا ساکت است. گوش کنید. مال شماست.",
-  "My wings know your colour now. They like it.": "بال‌های من حالا رنگ شما را می‌شناسند. دوستش دارند."
+  "My wings know your colour now. They like it.": "بال‌های من حالا رنگ شما را می‌شناسند. دوستش دارند.",
+  "Next time I fly on your wing.": "دفعه‌ی بعد کنار شما پرواز می‌کنم.",
+  "The guns sleep. I go back to my piano.": "توپ‌ها خوابیده‌اند. من برمی‌گردم سر پیانویم.",
+  "I leave my wrench here. Something always breaks.": "آچارم را اینجا می‌گذارم. همیشه چیزی خراب می‌شود.",
+  "The kettle is on. The door is open.": "کتری روی آتش است. در هم باز است.",
+  "A race tomorrow? Without guns this time!": "فردا مسابقه بدهیم؟ این بار بدون توپ!",
+  "Now I go fishing. Bring bread.": "حالا می‌روم ماهیگیری. نان بیاورید.",
+  "Set up the board. We play again.": "مهره‌ها را بچینید. یک دست دیگر بازی می‌کنیم.",
+  "My mother cooks for everyone. Come hungry!": "مادرم برای همه غذا می‌پزد. گرسنه بیایید!",
+  "Leave one light on for my boats.": "یک چراغ برای قایق‌هایم روشن بگذارید.",
+  "My birds build nests in your guns now.": "پرنده‌هایم حالا در توپ‌های شما لانه می‌سازند."
  },
  "data/conquest/coast.json": {
   "White Cape": "دماغه‌ی سفید",
@@ -5014,6 +5032,7 @@
   "Swims fast, and nobody sees her in deep water": "تند شنا می‌کند و در آب عمیق کسی او را نمی‌بیند",
   "A spy in your base": "جاسوسی در پایگاه شماست",
   "Watched! Go away": "زیر نظر! دور شوید",
-  "Goes to rob": "برای سرقت می‌رود"
+  "Goes to rob": "برای سرقت می‌رود",
+  "If you leave, this battle waits on the map": "اگر خارج شوید، این نبرد روی نقشه منتظرتان می‌ماند"
  }
 }

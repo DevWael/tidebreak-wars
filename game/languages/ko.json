@@ -2489,7 +2489,8 @@
   "{0} from the {1}, against {2}": "{1} {0}, 목표: {2}",
   "Take this side": "이쪽은 내가 맡음",
   "Great wave": "대형 웨이브",
-  "AT HIGH WATER": "만조에 시작"
+  "AT HIGH WATER": "만조에 시작",
+  "Your ally is in danger": "동맹이 위험합니다"
  },
  "powers of a commander": {
   "Smoke": "연막",
@@ -3383,7 +3384,8 @@
   "Coast": "해안",
   "Wins in a row": "연승",
   "With praise": "신기록 축하",
-  "No praise": "기록만"
+  "No praise": "기록만",
+  "Beat this one: all give up": "쓰러뜨리면 모두 항복"
  },
  "upgrades": {
   "Arc Rounds": "전격탄",
@@ -4009,7 +4011,12 @@
   "If we win": "이기면",
   "The last battle": "마지막 전투",
   "At your side": "곁에 선 동료",
-  "The whole coast": "해안 전체"
+  "The whole coast": "해안 전체",
+  "This match ends": "이 게임은 끝납니다",
+  "Main building destroyed": "본부 파괴",
+  "{0} buildings left": {
+   "other": "남은 건물: {0}"
+  }
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "정복",
@@ -4021,7 +4028,7 @@
  },
  "game/MatchScreens.cs": {
   "To the map": "지도로",
-  "Destroy the base of {0}": "{0}의 기지를 파괴하십시오"
+  "Destroy the base of {0}: then all give up": "{0}의 기지를 파괴하면 모두 항복합니다"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "내 땅을 하나 가져갔네요. 갖고 있을 때 실컷 즐겨요.",
@@ -4103,7 +4110,17 @@
   "Tonight my boats are quiet for you.": "오늘 밤 제 배들은 선생을 위해 조용합니다.",
   "No nest is empty by accident. Look up, all around.": "둥지가 빈 건 우연이 아니에요. 위를 봐요, 사방을.",
   "The sky is quiet now. Listen. It is yours.": "이제 하늘이 조용해요. 들어 봐요. 그대의 하늘이에요.",
-  "My wings know your colour now. They like it.": "내 날개들이 이제 그대의 색을 알아요. 마음에 든대요."
+  "My wings know your colour now. They like it.": "내 날개들이 이제 그대의 색을 알아요. 마음에 든대요.",
+  "Next time I fly on your wing.": "다음엔 당신 옆에서 날게요.",
+  "The guns sleep. I go back to my piano.": "대포는 잠들었어요. 난 피아노로 돌아갈게요.",
+  "I leave my wrench here. Something always breaks.": "렌치는 여기 두고 갑니다. 늘 뭔가는 고장 나니까요.",
+  "The kettle is on. The door is open.": "찻물은 올려 두었습니다. 문은 열려 있습니다.",
+  "A race tomorrow? Without guns this time!": "내일 경주 어때요? 이번엔 대포 없이요!",
+  "Now I go fishing. Bring bread.": "이제 낚시하러 가오. 빵이나 가져오시오.",
+  "Set up the board. We play again.": "말을 놓아요. 한 판 더 해요.",
+  "My mother cooks for everyone. Come hungry!": "어머니가 모두 먹을 밥을 하셔요. 배고픈 채로 와요!",
+  "Leave one light on for my boats.": "제 배들을 위해 불을 하나 켜 두십시오.",
+  "My birds build nests in your guns now.": "새들이 이제 그대의 대포에 둥지를 틀어요."
  },
  "data/conquest/coast.json": {
   "White Cape": "하얀곶",
@@ -4930,6 +4947,7 @@
   "Swims fast, and nobody sees her in deep water": "빠르게 헤엄치며 깊은 물에서는 아무도 보지 못합니다",
   "A spy in your base": "기지에 스파이가 있습니다",
   "Watched! Go away": "들키기 직전! 피하세요",
-  "Goes to rob": "훔치러 가는 중"
+  "Goes to rob": "훔치러 가는 중",
+  "If you leave, this battle waits on the map": "나가도 이 전투는 지도에서 기다립니다"
  }
 }

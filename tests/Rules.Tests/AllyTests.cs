@@ -68,6 +68,24 @@ public class AllyTests
     }
 
     [Fact]
+    public void Who_is_out_for_a_friend_turns_round_when_the_base_of_that_friend_may_fall()
+    {
+        Match match = Start();
+        Army(match, 1, 24, Place(match, 0, 400)); // so far from each other neighbours are
+        Ask(match, Place(match, 1, 350));
+        Run(match, 8);
+        Assert.Equal(CallKind.Hold, match.BuilderOf(1)!.Helping?.Kind);
+        int[] foes = Army(match, 2, 7, Home(match, 0) + 40 * match.World.Map.Width);
+        for (int n = 0; n < 10 && match.BuilderOf(1)!.Helping?.Kind != CallKind.Defend; n++) Run(match, 2);
+        Assert.True(match.IsInAlarm(0));
+        Assert.Equal((CallKind.Defend, (byte)0), (match.BuilderOf(1)!.Helping!.Value.Kind, match.BuilderOf(1)!.Helping!.Value.From));
+        // When they are gone he does what he was asked for before.
+        foreach (int i in foes) if (match.World.Alive[i]) match.World.Harm(i, int.MaxValue, 0);
+        for (int n = 0; n < 20 && match.BuilderOf(1)!.Helping?.Kind != CallKind.Hold; n++) Run(match, 2);
+        Assert.Equal(CallKind.Hold, match.BuilderOf(1)!.Helping?.Kind);
+    }
+
+    [Fact]
     public void The_same_again_takes_it_back()
     {
         Match match = Start();

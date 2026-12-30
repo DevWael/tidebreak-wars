@@ -12,7 +12,7 @@ internal static class LastFleet
         (int count, BotLevel start) = (int.Parse(args[0]), Enum.Parse<BotLevel>(args[1], true));
         (string who, int first, int most) = (Word("player", "beginner"), int.Parse(Word("seed", "1")), int.Parse(Word("minutes", "45")));
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-        if (args.Contains("before")) Builder.Unled = true;
+        if (args.Contains("before")) Builder.Unled = (_, _) => true;
         int won = 0, open = 0;
         var harms = new System.Runtime.CompilerServices.ConditionalWeakTable<World, long[]>();
         World.Harmed = (world, by, victim, harm) =>
