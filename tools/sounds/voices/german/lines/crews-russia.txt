@@ -1,0 +1,12 @@
+v_russia_select0 | Was | [two flat steps, no question] Ja. Was. | -
+v_russia_select1 | Leider | [short puff of cold air] Hier. [one step lower, unhurried] Leider. | - | speed=normal
+v_russia_select2 | Kurz | [snips the thread, stone-faced, low] Kurz. | -
+v_russia_select3 | eben | [remembers, softer than usual] Hier war es ruhig. [cool, closes low on eben] Bis eben. | -
+v_russia_move0 | reicht | [one flat step] Ich gehe. [lower, final, no push on reicht] Das reicht. | -
+v_russia_move1 | fragen | [short, closed off on fragen] Nicht fragen. | -
+v_russia_move2 | Gut | [surveys it, toneless and level] Langer Weg. [one second warmer, higher] Gut. [flat again, lower] Keiner redet. | -
+v_russia_attack0 | Zeit | [dark pressure, rises slowly to Zeit] Es wird Zeit. | Dann los.
+v_russia_attack1 | Einer | [picks it, weight on Einer] Einer. [closed at once, dry and level] Genügt. | Wenig genügt.
+v_russia_attack2 | Ruhe | [disapproves, forward and hard] Lärm. [settles it in the cellar on Ruhe] Dann Ruhe. | Laut. Dann leise. | moment=Somebody plays the drums at the end of the corridor. In his head he has already been there, and back.
+v_russia_retreat0 | Na und | [breath out, a step lower, dares you to ask] Zurück. Na und. | Nach Hause. Na und. | moment=The hem of his coat is smoking and you have raised one eyebrow. He hangs the coat on the hook as he does every evening.
+v_russia_retreat1 | Leute | [curt, one step down] Wir gehen. [mutters, nearly complains, weight on Leute] Zu viele Leute. | Wir gehen. Zu viel Lärm.

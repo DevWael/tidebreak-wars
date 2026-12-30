@@ -1,0 +1,12 @@
+v_pakistan_select0 | rein | [bouncing run-up, lets go on rein] Warmgelaufen! Ich will rein! | -
+v_pakistan_select1 | Hier | [flung wide over the field, highest on Hier] Hier! Ich steh frei! | -
+v_pakistan_select2 | fünf | [fresh, proud little hop on fünf] Seit fünf auf den Beinen! | -
+v_pakistan_select3 | ich | [hushed commentator, building] Das ganze Stadion... [suddenly small, simply overwhelmed] und dann ich! | - | moment=Sixty thousand people hold their breath. You could have called any of them, and it is he who may run out onto the grass.
+v_pakistan_move0 | Renne | [patter of feet, breath between, up on Renne] Renne schon, renne schon! | -
+v_pakistan_move1 | Lauf | [tight signal, quickly under the breath] Den schaffst du! [let off the leash, loud, flying upwards] Lauf! | - | moment=The ball rolls away slowly, there is just time to reach it, and he sends his partner off with his eyes.
+v_pakistan_move2 | Keiner | [radio voice, first cry] Er läuft und läuft! [faster, beside himself, high on Keiner] Keiner holt ihn ein! | -
+v_pakistan_attack0 | Raus | [run-up, swing, Raus flies high] Raus aus dem Stadion! | Hoch übers Dach!
+v_pakistan_attack1 | sitzt | [certain, first sitzt rises and opens wide] Der sitzt! Der sitzt! | Schön gespielt! Schön!
+v_pakistan_attack2 | weg | [climbs step by step, disbelieving] Er steigt, er steigt... [tips over into falsetto on weg] und weg ist er! | Er steigt, er steigt... was für ein Tag!
+v_pakistan_retreat0 | Zurück | [short burning breaths, Zurück thrown first] Zurück zur Linie! | Umdrehen, schnell!
+v_pakistan_retreat1 | Halbzeit | [catching breath, light lift on Halbzeit] Nur Halbzeit. [gentle, close, no commentary now] Ich bin hinter euch. | Nur Pause. Ich bin bei euch.

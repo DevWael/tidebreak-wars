@@ -1,0 +1,21 @@
+v_sub_select0 | flüstern | [very close, breath on flüstern] Nur flüstern. | -
+v_sub_select1 | Fisch | [mock-hurt, Fisch very tiny] Jetzt ist der Fisch wach. | -
+v_sub_select2 | Lächeln | [one listening thread, Lächeln opens slowly] Ich hör das Lächeln. | -
+v_sub_select3 | niemand | [hasty, flat, a smile pressed into niemand] Hier is niemand. | -
+v_sub_select4 | Pst | [air only, round and close] Pst. [relieved, nods it through, hardly voiced] Ach so. Weiter. | -
+v_sub_move0 | Pantoffeln | [patters softly, tickled on Pantoffeln] Pantoffeln an, Leute. | -
+v_sub_move1 | Tiefer | [sinks with the word, darker] Tiefer. [bathes in it, long and round] Wie schön. | -
+v_sub_move2 | los | [sips air, tension rising] Luft anhalten... [lets it drop, gone] und los. | -
+v_sub_move3 | Nix | [proud, sugar-crisp on Nix] Nix haben die gehört. | -
+v_sub_move4 | Abwasch | [slow dread, watching it slide] Wer klappert, [verdict, dry and delighted on Abwasch] macht den Abwasch. | -
+v_sub_attack0 | hin | [tender, voice glides away on hin] Der findet schon hin. | Schwimm schön, Kleiner.
+v_sub_attack1 | Nacht | [sweet and low, rocks gently on Nacht] Gute Nacht da oben. | Ruhe da oben, bitte.
+v_sub_attack2 | Schubs | [restraining, Schubs pinched thin] Nur 'n kleiner Schubs. | Nur 'n kleiner Stups.
+v_sub_attack3 | jetzt | [stretched thin, almost no air] Noch nicht... [springs, pure air] jetzt. | Noch nicht... so.
+v_sub_attack4 | Paket | [first real voice, honeyed on Paket] Kleines Paket. [retreats into breath, very caring] Bleibt ruhig sitzen. | Kleines Geschenk. Bleibt ruhig sitzen.
+v_sub_ability0 | Kühlschrank | [pleased, one slow step per word] Alles aus. [thin and aggrieved, leans on Kühlschrank] Auch der Kühlschrank. | Licht aus. Auch im Kühlschrank.
+v_sub_ability1 | atmet | [tight hush, cut off after atmet] Keiner atmet. | Keiner raschelt.
+v_sub_ability2 | morgen | [stern hiss, melts into amusement on morgen] Niesen erst morgen. | Husten erst morgen.
+v_sub_retreat0 | nie | [whisper thinning out, nie barely breathed] Wir waren nie hier. | Wir sind gar nicht da.
+v_sub_retreat1 | allein | [hurried courtesy, tiptoes lightly over allein] Wir finden allein raus. | Macht euch keine Umstände.
+v_sub_retreat2 | geschlafen | [conspiring, gathers the heads together softly] Alle sagen dasselbe: [angelic and soft, geschlafen laid on a pillow] Wir haben geschlafen. | Wenn einer fragt: Wir haben geschlafen.

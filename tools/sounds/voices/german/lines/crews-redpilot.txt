@@ -1,0 +1,21 @@
+v_redpilot_select0 | Ich | [struck like a small bell] Ich. [tidied away, a clean upward cut] Natürlich. | -
+v_redpilot_select1 | Ausgezeichnete | [savoured like a sweet, Ausgezeichnete stretched high] Ausgezeichnete Wahl. | -
+v_redpilot_select2 | Längst | [races upstairs, bright slam on Längst] Längst fertig! | -
+v_redpilot_select3 | erlaubt | [regal, slow, clean finish on erlaubt] Schauen ist erlaubt. | -
+v_redpilot_select4 | mich | [pitying wave, low and general] Es gibt viele Piloten. [proud, single high note on mich] Und es gibt mich. | -
+v_redpilot_move0 | Platz | [ringing, parts the clouds, high on Platz] Platz da, Wolken! | -
+v_redpilot_move1 | Steiler | [rises without a ceiling, bright on Steiler] Steiler geht's nicht! | -
+v_redpilot_move2 | mir | [stamps hard on mir] Der Himmel gehört mir! | -
+v_redpilot_move3 | Lineal | [one clean stroke, admires Lineal] Wie mit dem Lineal. | -
+v_redpilot_move4 | Armer | [astonished, thin and high] Gegenwind? [short bright pity, dropping from Armer] Armer Wind! | -
+v_redpilot_attack0 | wer | [fanfare, curls brightly around wer] Seht mal, wer da kommt! | Seht mal, ich bin's!
+v_redpilot_attack1 | eins | [cracks like a pointer on eins] Lektion eins! | Gut aufpassen!
+v_redpilot_attack2 | Einmal | [cool edge, savours Einmal] Einmal reicht. | Ein Versuch reicht.
+v_redpilot_attack3 | ich | [long loop of the pen] Gezeichnet... [sets the dot, triumphant] ich! | Mit Gruß... von mir!
+v_redpilot_attack4 | Namen | [from the winner's step, Namen highest] Merkt euch den Namen! [rattles brightly, helpful, ends high] Für den Bericht! | Schreibt den Namen auf! Schön groß!
+v_redpilot_ability0 | endlich | [tight, impatient, clipped] Vorhang auf. [bursts out into the light on endlich] Na endlich! | Jetzt komm ich. Na endlich!
+v_redpilot_ability1 | alles | [wide vibrato, climbs over alles] Und jetzt alles! | Jetzt mit Schwung!
+v_redpilot_ability2 | Aufwärmen | [cuts the applause, amused] Das war nur [flicks it out, high and light] zum Aufwärmen! | Das war nur die Probe!
+v_redpilot_retreat0 | Gewonnen | [states it fast, clean cut on Gewonnen] Gewonnen. Ich geh dann. | Fertig. Ich geh dann.
+v_redpilot_retreat1 | euch | [gracious crumb, drops on euch] Der Rest ist für euch. | Ihr dürft aufessen.
+v_redpilot_retreat2 | verbeuge | [corrects a rumour, quick consonants] Ich fliehe nicht. [slow curtsy on verbeuge, clean cut] Ich verbeuge mich. | Ich eile nicht. Ich verbeuge mich.

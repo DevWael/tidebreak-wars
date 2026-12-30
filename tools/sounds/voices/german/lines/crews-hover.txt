@@ -1,0 +1,21 @@
+v_hover_select0 | da | [three quick hops, highest on last da] Bin da, bin da, bin da! | -
+v_hover_select1 | Wohin | [squeaks up at the end] Wohin? [same again, breathless, a step higher] Wohin denn? | -
+v_hover_select2 | langweilig | [snaps off the start, voice tips over on langweilig] Schnell, mir is langweilig! | -
+v_hover_select3 | Knopf | [tight, trembles up to Knopf] Darf ich den Knopf? [tiny, higher still] Bitte? | -
+v_hover_select4 | gut | [confesses fast, on one note] Dritter Kaffee. [bright, second gut cracks into giggles] Alles gut! Alles gut! | - | moment=The cup rattles on its saucer and her eyes are very wide. She assures the doctor twice that there is nothing to see here.
+v_hover_move0 | weg | [thrown back over the shoulder, fading after weg] Bin schon weg! | -
+v_hover_move1 | Tschüss | [sings Tschüss on two notes] Tschüss, [swallows half of it] Schnarchnasen! | -
+v_hover_move2 | da | [out of breath, bright and triumphant] Bin da! [drops down, innocent, end flicks up] Sagten Sie was? | -
+v_hover_move3 | Bremse | [puzzled, unknown word, climbing upwards] Bremse? [speeds up, honestly curious, ends high] Wo is 'n die? | - | moment=Her driving teacher asks for the brake before the corner. She looks down at her feet, honestly curious, and the corner comes closer.
+v_hover_move4 | traut | [teasing sing-song, leans on traut] Na, wer traut sich? | -
+v_hover_attack0 | Hab | [one high clap of a word] Hab dich! [already turning away, giggled] Du bist dran! | Fang mich doch!
+v_hover_attack1 | zuerst | [shrill, pushing to the front] Ich! Ich! [higher still, voice nearly tips over] Ich zuerst! | Lasst mich mal vor!
+v_hover_attack2 | Hinter | [sudden and close, sharp on Hinter] Hinter euch! [bubbles up, delighted] Ätsch! | Hier bin ich! Ätsch!
+v_hover_attack3 | Runde | [swings like a merry-go-round, dizzy on Runde] Und noch 'ne Runde! | Huhu! Ich schon wieder!
+v_hover_attack4 | meiner | [greedy swoop upwards] Uh, [tumbles out, grabs meiner] der is meiner! | Uh, den will ich haben!
+v_hover_ability0 | rote | [bursts open, high and wide on rote] Der rote Knopf! [breathless with happiness] Endlich! | Der schönste Knopf! Endlich!
+v_hover_ability1 | gegessen | [voice climbs the hill, whoops on gegessen] Hat hier wer gegessen? | Mützen gut festhalten! | moment=The roller coaster stops for one moment at the very top. She sits in front and thinks of a question for the people behind her, far too happily.
+v_hover_ability2 | Gibt's | [mimics the worried passenger, thin] Zu schnell? [bursts free, full voice on Gibt's] Gibt's nicht! | Zu flott? Gibt's bei mir nicht!
+v_hover_retreat0 | Tür | [small dry hops, each one lower] Nö, nö, nö. [chirps politely, brisk on Tür] Falsche Tür! | Ups! Falsche Party!
+v_hover_retreat1 | Herd | [voice jumps an octave on Herd] Mein Herd is noch an! | Meine Tür steht noch offen!
+v_hover_retreat2 | alle | [tragic, voice cracks high on alle] Kaffee is alle! [brisk again, words falling over each other] Ab nach Hause! | Tasse is leer! Ab nach Hause!
