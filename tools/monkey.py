@@ -2,7 +2,7 @@
 """Hands that do nonsense in the whole game: random clicks and keys, sizes of the window, lost focus, wishes to close. docs/breaker.md
   tools/monkey.py [--seed=1] [--runs=8] [--actions=2000] [--at-once=3] [--window] [FROM ...]
 FROM is where it begins: home match teams survival mission start settings ... (else all of these in turn). Each run has the next seed, and the same
-seed with the same place does the same. --window: with a real window (xvfb), else without one. Needs GODOT and the built game.
+seed with the same place gives the same deeds; loading takes real time, so what they meet differs a little. --window: with a real window (xvfb), else without one. Needs GODOT and the built game.
 The reports stay in build/monkey. The last line is MONKEY PASS or MONKEY FAIL."""
 import concurrent.futures, os, re, shutil, subprocess, sys, tempfile
 

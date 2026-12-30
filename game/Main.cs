@@ -331,6 +331,7 @@ public partial class Main : Node
         _battle.PhotoWanted += () => BeginPhoto();
         _battle.FellOut += ShowOut;
         _battle.RetryWanted += Retry;
+        _battle.BackWanted += GoBack;
         Battle battle = _battle;
         battle.SideFell += () => { if (battle.Together == null) battle.Saved = Records.Save(battle); Saves.End(battle.Id); }; // for him it is decided, whether he watches or leaves
         battle.GoalReached += () => { KeepRecord(battle); ShowGoal(); };

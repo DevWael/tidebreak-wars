@@ -23,6 +23,12 @@ public sealed partial class Session
     /// <summary>Friends of this match who play on without me and can be reached again, or null. Only for the smaller side.</summary>
     public Reunion? Reunion => _reunion != null && _clock() - _reunionAt < ReunionLasts && Stage == Stage.Playing && !_over ? _reunion : null;
 
+    /// <summary>For pictures and tests: as if they had just answered.</summary>
+    public void PretendReunion(Reunion there) => (_reunion, _reunionAt) = (there, _clock());
+
+    /// <summary>The way to them. He is the same person there, so his army is his again. This match goes on without him, or ends.</summary>
+    public Session GoTo(Reunion there, string version = "") => Join(new UdpCarrier(), there.At, _me, version: version);
+
     /// <summary>The same for all who are in a match, and it tells a stranger nothing.</summary>
     private ulong MarkOfMatch => BitConverter.ToUInt64(SHA256.HashData(BitConverter.GetBytes(Setup!.Seed ^ 0x5745414C4C574552UL)));
     private bool LeadsMatch => _referee != null && Stage == Stage.Playing && !_over && Setup is { War: 0 } && Player >= 0;
