@@ -21,6 +21,7 @@ December 30, 2026. Somebody tried on purpose to bring the game down: bad network
 | Two games open at once | The one that wrote last deleted the missions that the other had won. The war for the coast went back to an earlier round | Before it writes, a game looks what the other one has won. In a war the later round counts | `breaker_files.py two` |
 | Save, in a match with friends | The page to save had a key to load, and a double click on an old save was enough: he was out of the match and could only come back by the list | Nothing can be loaded there | `friends`: "no save can be loaded in the middle of a match with friends" |
 | The other one is gone, and nobody else is there | "You play on alone", and then he waited 8 s more for the one who was gone | It goes on after 0.7 s | `breaker.py cut60` |
+| The program of a friend dies while all build the world | The others stood before the first picture for 58 s | 20 s. His letters are answered beside that work, so who is silent for longer is gone | `breaker.py dieloading` |
 | Another window comes while a mouse button is held | The box, the wall or the camera stayed on the mouse without a button | Nothing is held afterwards | `gameplay`: "a mouse button that is held when another window comes" |
 | A double click beside an open window of the set-up | An error in the log, nothing to see | None | `monkey.py --seed=10 home` |
 

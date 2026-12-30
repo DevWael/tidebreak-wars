@@ -390,7 +390,7 @@ internal sealed partial class Referee
     private void WaitForLoading(long now)
     {
         // A slow computer may take its time, but somebody who is not heard any more does not hold up the others.
-        foreach (Member member in _members) if (!member.Loaded && (member.Pipe == null || member.Pipe.Silence(now) > _settings.Loading / 3 || now - _began > _settings.Loading)) { if (member.Presence != Presence.Led) CallComputer(member); }
+        foreach (Member member in _members) if (!member.Loaded && (member.Pipe == null || member.Pipe.Silence(now) > _settings.LoadingSilent || now - _began > _settings.Loading)) { if (member.Presence != Presence.Led) CallComputer(member); }
         if (_members.Any(m => !m.Loaded && m.Presence != Presence.Led)) return;
         foreach (Member member in _members)
             if (!member.Loaded) member.NeedsState = false;
@@ -502,7 +502,7 @@ internal sealed partial class Referee
                     break;
                 case Presence.Loading:
                     // His world is built anew because it did not agree. The others wait, for it is no fault of his.
-                    if (member.Pipe == null || silent > _settings.Loading / 3 || now - member.AwaySince > _settings.Loading) { CallComputer(member); break; }
+                    if (member.Pipe == null || silent > _settings.LoadingSilent || now - member.AwaySince > _settings.Loading) { CallComputer(member); break; }
                     if (!member.Loaded || member.Did < _next - 10) { waits = true; break; }
                     _changes.Add(new Change(ChangeKind.PersonIsBack, (byte)member.Player)); // perhaps a computer had taken over just before
                     (member.Presence, _folkChanged) = (Presence.Here, true);
@@ -718,9 +718,11 @@ internal sealed partial class Referee
 /// <param name="Hiccup">So long nobody notices that somebody is silent.</param>
 /// <param name="Patience">So long the match waits for him then.</param>
 /// <param name="Gone">Who is silent for so long at the table has left it.</param>
+/// <param name="Loading">So long somebody may build his world.</param>
+/// <param name="LoadingSilent">So long he may be silent meanwhile. His letters are answered beside that work, so whoever is silent for this long is gone.</param>
 /// <param name="HostGone">After so long without a word of the host the others look for a new one. Longer than the host waits for them: else a short break of the network would make two matches out of one. A host who leaves says so, and nobody waits.</param>
 /// <param name="Gather">So long a new host waits for the others.</param>
 /// <param name="Alone">So long somebody looks for the others before he goes on alone.</param>
 /// <param name="AtOnce">A state is packed at once and not beside the match. For tests with a clock of their own, which would run away from it.</param>
 /// <param name="StandIn">How well the computer plays that takes over an army.</param>
-public sealed record Settings(int Hiccup = 1500, int Patience = 10_000, int Gone = 10_000, int Loading = 180_000, int HostGone = 13_000, int Gather = 8000, int Alone = 20_000, BotLevel StandIn = BotLevel.Hard, bool AtOnce = false);
+public sealed record Settings(int Hiccup = 1500, int Patience = 10_000, int Gone = 10_000, int Loading = 180_000, int LoadingSilent = 20_000, int HostGone = 13_000, int Gather = 8000, int Alone = 20_000, BotLevel StandIn = BotLevel.Hard, bool AtOnce = false);

@@ -66,6 +66,7 @@ None of this has been tried on real computers yet: the words of the Mac are from
 | --- | --- |
 | Somebody is silent for 1.5 s | The match waits and shows his flag. When he is heard again it goes on by itself |
 | He is away for 10 s more, or he leaves | A computer (Hard, without the help that a level gets) leads his army. The match goes on |
+| His program dies while the world is still built | The others wait for 20 s, then a computer plays for him |
 | He comes back | From a short break: the missing turns. In a new program: the state as in a save, then the missing turns, played quickly. When he is up to date the army is his again. A key in his settings says who he is |
 | A slow computer | The referee measures how old the turn is that it plays, and finds the speed that it can do. All clocks run at that speed, so nobody sees a jump, and its person gives orders into the present. When it gets quicker the match does too |
 | His program answers, but his match stands still for 20 s, less than a tick in a second | As if he were away: a computer plays until he has caught up |

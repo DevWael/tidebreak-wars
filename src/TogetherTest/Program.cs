@@ -8,7 +8,7 @@ using TidebreakWars.TogetherTest;
 // Matches of several programs without a window: docs/together.md.
 //   host --port=47816 --people=2 --computers=2 [--minutes=30] [--speed=16] [--seed=1] [--map="Storm Coast"] [--weather=DELAY,WOBBLE,LOST,TWICE] [--hour=night] [--sky=often] [--out=FILE]
 //   join --at=127.0.0.1:47816 [...]
-//   ... --do="400:pause;900:speed=400;1500:again;2000:leave" [--again=2] [--tick=70] [--stranger] [--longest=300]     what this person does at which tick, how many matches in a row, ms for each tick,
+//   ... --do="400:pause;900:speed=400;1500:again;2000:leave" [--again=2] [--tick=70] [--builds=4000] [--stranger] [--longest=300]     what this person does at which tick, how many matches in a row, ms for each tick and to build the world,
 //                                                    rules that nobody else has, seconds of the clock at most. tools/breaker.py uses it
 //   village --people=2 --computers=2 --matches=50     all of them in one program, on a clock of its own
 //   war --people=3 --rounds=6 --wars=5 --minutes=2          the war for the coast together: rounds of so many minutes, and the table between them
@@ -50,7 +50,7 @@ int One(bool host)
     if (Text("key", "") is { Length: > 0 } key) me = me with { Key = ulong.Parse(key) }; // who begins his program anew is the same person
     ulong? rules = args.Contains("--stranger") ? 1 : null;
     Session session = host ? Session.Host(carrier, me, Villages.Table(people, computers, Text("map", "Storm Coast")), clock: Now, version: "test", rules: rules) : Session.Join(carrier, IPEndPoint.Parse(Text("at", $"127.0.0.1:{UdpCarrier.UsualPort}")), me, clock: Now, version: "test", rules: rules);
-    using var one = new Participant(me.Name, session, BotLevel.Hard) { TickTakes = Number("tick", 0) };
+    using var one = new Participant(me.Name, session, BotLevel.Hard) { TickTakes = Number("tick", 0), BuildsFor = Number("builds", 0) };
     if (args.Contains("--breathe")) session.Breathe(); // as the game does
     (int Tick, string What)[] steps = [.. Text("do", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Split(':')).Select(s => (int.Parse(s[0]), s[1]))];
     long over = -1, began = -1, wishedAt = -10_000, toldAt = 0;

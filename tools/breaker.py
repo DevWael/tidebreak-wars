@@ -273,6 +273,17 @@ def stays(who):
     return last
 
 
+def soon(who):
+    """One is gone before the match has begun. The other may wait for him, but not for a minute."""
+    def last(c):
+        lines = c.all[who].lines
+        ready = next((int(l.split()[0]) for l in lines if 'stage Playing' in l), None)
+        goes = next((int(l.split()[0]) for l in lines if ' tick ' in l and int(l.split()[2]) > 10), None)
+        c.need(ready and goes and goes - ready < 30_000, f'he stands before the first picture for {(goes or 0) - (ready or 0)} ms')
+        stays(who)(c)
+    return last
+
+
 def freeze(who, seconds):
     def act(c):
         c.at(400)
@@ -339,8 +350,8 @@ CASES = [
     Case('freeze5', bad, speed=2, act=freeze(1, 5)),
     Case('freeze30', bad, speed=2, act=freeze(1, 30)),
     Case('freeze30host', bad, speed=2, act=freeze(0, 30), last=lambda c: (stays(0)(c), stays(1)(c)), apart=400),
-    Case('dieloading', act=lambda c: (c.until('he loads', lambda: 'Loading' in c.all[1].told, 30), c.all[1].process.kill()), last=stays(0)),
-    Case('hostdieloading', act=lambda c: (c.until('he loads', lambda: 'Loading' in c.all[1].told, 30), c.all[0].process.kill()), last=stays(1)),
+    Case('dieloading', guest='--builds=4000', act=lambda c: (c.until('he loads', lambda: 'Loading' in c.all[1].told, 30), c.all[1].process.kill()), last=soon(0), ticks=600),
+    Case('hostdieloading', host='--builds=4000', guest='--builds=4000', act=lambda c: (c.until('he loads', lambda: 'Loading' in c.all[1].told, 30), c.all[0].process.kill()), last=soon(1), ticks=600),
     Case('hour', (40, 30, 2, 1), people=2, computers=2, ticks=72000, speed=4, longest=1500, long=True),
 ]
 
