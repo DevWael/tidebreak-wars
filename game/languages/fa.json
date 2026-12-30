@@ -4927,6 +4927,16 @@
   "The sea is back, and the door is still shut.": "دریا برگشت و در هنوز بسته است.",
   "Station Twelve": "ایستگاه دوازدهم",
   "Rayes Awadein": "ناخدا عوادین",
-  "Teta Karima": "ننه کریمه"
+  "Teta Karima": "ننه کریمه",
+  "Attacked meanwhile": "هم‌زمان زیر حمله",
+  "If you lose": "اگر ببازید",
+  "If we lose": "اگر ببازیم",
+  "Holds#region": "پابرجا",
+  "Lost#region": "از دست رفت",
+  "Won#region": "مال شما شد",
+  "WAVE {0} BEATEN": "موج {0} دفع شد",
+  "GREAT WAVE {0} BEATEN": "موج بزرگ {0} دفع شد",
+  "Your best on {0} here is {1}": "رکورد شما اینجا در سطح {0}: {1}",
+  "Next: {0}": "بعدی: {0}"
  }
 }

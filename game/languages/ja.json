@@ -4844,6 +4844,16 @@
   "The sea is back, and the door is still shut.": "潮が戻った。扉はまだ閉まっている。",
   "Station Twelve": "第十二ステーション",
   "Rayes Awadein": "アワディン船長",
-  "Teta Karima": "カリマばあちゃん"
+  "Teta Karima": "カリマばあちゃん",
+  "Attacked meanwhile": "その間に攻撃される",
+  "If you lose": "負けた場合",
+  "If we lose": "味方が負けた場合",
+  "Holds#region": "持ちこたえる",
+  "Lost#region": "陥落",
+  "Won#region": "占領",
+  "WAVE {0} BEATEN": "第{0}波を撃退",
+  "GREAT WAVE {0} BEATEN": "大攻勢・第{0}波を撃退",
+  "Your best on {0} here is {1}": "このマップの最高記録（{0}）：{1}",
+  "Next: {0}": "次：{0}"
  }
 }

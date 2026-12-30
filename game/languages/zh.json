@@ -4844,6 +4844,16 @@
   "The sea is back, and the door is still shut.": "海回来了，门还关着。",
   "Station Twelve": "十二号站",
   "Rayes Awadein": "船老大阿瓦丁",
-  "Teta Karima": "卡丽玛奶奶"
+  "Teta Karima": "卡丽玛奶奶",
+  "Attacked meanwhile": "同时遭到进攻",
+  "If you lose": "如果战败",
+  "If we lose": "如果我们战败",
+  "Holds#region": "守得住",
+  "Lost#region": "失守",
+  "Won#region": "占领",
+  "WAVE {0} BEATEN": "击退第{0}波",
+  "GREAT WAVE {0} BEATEN": "击退第{0}波大军",
+  "Your best on {0} here is {1}": "此地图{0}难度最佳波数：{1}",
+  "Next: {0}": "下一个：{0}"
  }
 }

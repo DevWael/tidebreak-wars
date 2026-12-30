@@ -4927,6 +4927,16 @@
   "The sea is back, and the door is still shut.": "O mar voltou, e a porta continua fechada.",
   "Station Twelve": "Estação Doze",
   "Rayes Awadein": "Mestre Awadein",
-  "Teta Karima": "Vovó Karima"
+  "Teta Karima": "Vovó Karima",
+  "Attacked meanwhile": "Atacada enquanto isso",
+  "If you lose": "Se você perder",
+  "If we lose": "Se perdermos",
+  "Holds#region": "Resiste",
+  "Lost#region": "Perdida",
+  "Won#region": "Conquistada",
+  "WAVE {0} BEATEN": "ONDA {0} VENCIDA",
+  "GREAT WAVE {0} BEATEN": "GRANDE ONDA {0} VENCIDA",
+  "Your best on {0} here is {1}": "Seu recorde aqui no {0}: {1}",
+  "Next: {0}": "Próximo: {0}"
  }
 }

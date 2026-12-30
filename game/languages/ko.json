@@ -4844,6 +4844,16 @@
   "The sea is back, and the door is still shut.": "물이 다시 들어왔고, 문은 아직 닫혀 있습니다.",
   "Station Twelve": "제12관리소",
   "Rayes Awadein": "아와딘 선장",
-  "Teta Karima": "카리마 할머니"
+  "Teta Karima": "카리마 할머니",
+  "Attacked meanwhile": "그사이 공격받음",
+  "If you lose": "패배하면",
+  "If we lose": "우리가 지면",
+  "Holds#region": "버팀",
+  "Lost#region": "함락",
+  "Won#region": "점령",
+  "WAVE {0} BEATEN": "웨이브 {0} 격퇴",
+  "GREAT WAVE {0} BEATEN": "대형 웨이브 {0} 격퇴",
+  "Your best on {0} here is {1}": "이 맵 최고 기록({0}): {1}",
+  "Next: {0}": "다음: {0}"
  }
 }

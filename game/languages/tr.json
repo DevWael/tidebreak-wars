@@ -4927,6 +4927,16 @@
   "The sea is back, and the door is still shut.": "Deniz döndü, kapı hâlâ kapalı.",
   "Station Twelve": "On İkinci İstasyon",
   "Rayes Awadein": "Avadin Reis",
-  "Teta Karima": "Kerime Nine"
+  "Teta Karima": "Kerime Nine",
+  "Attacked meanwhile": "Bu sırada saldırı altında",
+  "If you lose": "Kaybederseniz",
+  "If we lose": "Kaybedersek",
+  "Holds#region": "Dayanıyor",
+  "Lost#region": "Kaybedildi",
+  "Won#region": "Sizin oldu",
+  "WAVE {0} BEATEN": "DALGA {0} PÜSKÜRTÜLDÜ",
+  "GREAT WAVE {0} BEATEN": "BÜYÜK DALGA {0} PÜSKÜRTÜLDÜ",
+  "Your best on {0} here is {1}": "Buradaki rekorunuz ({0}): {1}",
+  "Next: {0}": "Sırada: {0}"
  }
 }

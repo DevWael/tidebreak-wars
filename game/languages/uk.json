@@ -5093,6 +5093,16 @@
   "The sea is back, and the door is still shut.": "Море вернулося, а двері досі зачинені.",
   "Station Twelve": "Дванадцята станція",
   "Rayes Awadein": "Капітан Авадейн",
-  "Teta Karima": "Бабуся Каріма"
+  "Teta Karima": "Бабуся Каріма",
+  "Attacked meanwhile": "Тим часом атакують",
+  "If you lose": "Якщо програєте",
+  "If we lose": "Якщо програємо",
+  "Holds#region": "Вистоїть",
+  "Lost#region": "Втрачено",
+  "Won#region": "Здобуто",
+  "WAVE {0} BEATEN": "ХВИЛЮ {0} ВІДБИТО",
+  "GREAT WAVE {0} BEATEN": "ВЕЛИКУ ХВИЛЮ {0} ВІДБИТО",
+  "Your best on {0} here is {1}": "Ваш рекорд тут ({0}): {1}",
+  "Next: {0}": "Далі: {0}"
  }
 }
