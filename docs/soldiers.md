@@ -1,6 +1,6 @@
 # Soldiers
 
-Everybody who walks: 25 kinds, from the riflemen to the guards of clay. They are made with Blender like the buildings ([models.md](models.md)), but they have bones, and they move like people. Nothing here changes a rule: a squad is one unit, and what each man of it does is only for the eye.
+Everybody who walks: 27 kinds, from the riflemen to the guards of clay. They are made with Blender like the buildings ([models.md](models.md)), but they have bones, and they move like people. Nothing here changes a rule: a squad is one unit, and what each man of it does is only for the eye.
 
 ## What a player should see
 
@@ -45,7 +45,7 @@ A new way to hold something needs a class in `moves.py` and its name in `STYLES`
 
 ## How they move
 
-**A style is what the hands do:** rifle, old (the long rifle with a drum), long (the sniper), launcher, rocket, tool, pad, staff, disc, fan, gloves, lance, drill, exo, sword, shield, rider, drums, bird, clay. Each has 20 to 24 movements: standing in three ways (he breathes, looks around, puts his helmet right), walk, run, ahead with the weapon at the shoulder, aim and fire standing, on a knee, lying, and up at aircraft, work, swim, fly, jump down from a ship, slide down a rope, cheer, four ways to fall, and going under.
+**A style is what the hands do:** rifle, old (the long rifle with a drum), long (the sniper), launcher, rocket, tool, sneak (the spies), pad, staff, disc, fan, gloves, lance, drill, exo, sword, shield, rider, drums, bird, clay. Each has 20 to 24 movements: standing in three ways (he breathes, looks around, puts his helmet right), walk, run, ahead with the weapon at the shoulder, aim and fire standing, on a knee, lying, and up at aircraft, work, swim, fly, jump down from a ship, slide down a rope, cheer, four ways to fall, and going under.
 
 **Nobody slides.** A foot on the ground goes back exactly as fast as the man goes ahead: the game counts his way in m, not in seconds, so his steps fit every speed.
 
@@ -54,6 +54,8 @@ A new way to hold something needs a class in `moves.py` and its name in `STYLES`
 **Out of a helicopter they slide down ropes,** one after another, and the helicopter stays 8 m over the ground until the last one is down. The rules put a squad on the ground right under it; before, the helicopter came down on their heads. With a vehicle aboard it still lands. Only the picture is different: in the rules a squad is out as soon as before.
 
 **After a leap they land on bent knees,** and get up again.
+
+**Spies** go on their toes with one hand on the collar, look over both shoulders when they stand, hold their hat when they run, and kneel before a lock (`work`, and the same as `special`). When it is won they bow.
 
 **Engineers** move the tool along the seam, look up now and then, and sparks fly from the end of the tool.
 

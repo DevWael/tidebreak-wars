@@ -21,7 +21,7 @@ public sealed partial class World
     /// <summary>How far a capture is, from 0 to 1000.</summary>
     public int CaptureOf(int engineer) => Order[engineer] == OrderKind.Attack && _target[engineer] >= 0 && Team[_target[engineer]] != Team[engineer] ? Math.Min(1000, _work[engineer] * 1000 / CaptureTicks) : 0;
 
-    private bool IsAtWork(int i, int target) => FarFrom(target, X[i], Y[i], 8000) < 7000;
+    private bool IsAtWork(int i, int target) => FarFrom(target, X[i], Y[i], 9000) < (TypeOf(i).Robs ? 8500 : 7000);
 
     /// <summary>What a crew has its hands on now: it repairs it, or takes it over. -1: nothing. Only for the eye.</summary>
     public int HandsOn(int i)

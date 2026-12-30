@@ -4,7 +4,9 @@ One man walks into your base. He looks like one of yours. A minute later your li
 
 ## The idea
 
-Each union has one spy. To an enemy he looks like the simplest soldier of that enemy, and nobody shoots at his own soldiers. He goes to the door of a building, works there for three seconds, and what he steals depends on the building. Nothing about him needs a click more than the one on the door.
+Each union has one spy. To an enemy he looks like the simplest soldier of that enemy, and nobody shoots at his own soldiers. He goes to the door of a building, works there for three seconds, and what he steals depends on the building. He needs one click, the one on the door.
+
+![The two spies](../design/shots/spies-models.jpg)
 
 **The two are not the same.**
 
@@ -24,6 +26,8 @@ Each union has one spy. To an enemy he looks like the simplest soldier of that e
 5. **The door.** While he works on it he wears no mask: whoever stands there shoots him. So a building with soldiers beside it, or behind a wall with a gate, is hard.
 6. **A hit,** also one that was meant for the ground.
 
+Water does not take the mask off: a masked man may swim. Only Rusalka goes under.
+
 Without his mask everybody sees him for 10 seconds. Then he puts it on again, if nobody sees through it.
 
 **The hint for a person who looks well:** he is one man where a squad has three, he has no bar, he does not obey. And every 6 seconds his mask slips for half a second: the hat shows, or the snorkel.
@@ -32,7 +36,7 @@ Without his mask everybody sees him for 10 seconds. Then he puts it on again, if
 
 | Building | What the thief gets | How long |
 | --- | --- | --- |
-| Refinery, extractor | Up to 1,000 money, never more than there is | at once |
+| Refinery, extractor | 800 money (the owner of the building loses as much, if he has it) | at once |
 | Power plant | All power of that player is out | 30 seconds |
 | Radar | His small map stands still | 45 seconds |
 | Main building | All his buildings, and what they make, are seen | 60 seconds |

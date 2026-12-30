@@ -22,7 +22,7 @@ public partial class SelfTest
             await Frames(3);
             battle.Rest().Wait(); // the last tick may still be on its way
             int unit = world.Add(Type(id), player, cell);
-            world.Stances[unit] = Stance.HoldFire;
+            for (int i = 0; i < world.Count; i++) world.Stances[i] = Stance.HoldFire;
             battle.Paused = false;
             await Until(() => world.Tick > world.Born[unit] + 3, 60);
             return unit;
@@ -30,7 +30,7 @@ public partial class SelfTest
         async Task Point(Vector2 at) { Input.WarpMouse(Window(at)); Input.ParseInputEvent(new InputEventMouseMotion { Position = Window(at), GlobalPosition = Window(at) }); await Frames(4); }
         int Place(string id)
         {
-            for (int ring = 8; ring < 40; ring += 2)
+            for (int ring = 20; ring < 60; ring += 2)
                 for (int n = 0; n < 16; n++)
                 {
                     int cell = home + (int)(ring * Math.Cos(n * Math.PI / 8)) + (int)(ring * Math.Sin(n * Math.PI / 8)) * wide;
@@ -43,7 +43,8 @@ public partial class SelfTest
 
         PointerAdvice advice = main.Hud!.Part<PointerAdvice>();
         int plant = await Put("heat-plant", 1, Place("heat-plant")), spy = await Put("understudy", 0, world.CellOf(plant) + 12 * wide);
-        battle.LookFrom(Flat(battle.Now.Place[plant]) + new Vector2(0, 8), 60, 0);
+        battle.LookFrom(Flat(battle.Now.Place[plant]), 60, 0);
+        await Frames(6);
         await Until(() => battle.Now.Alive[plant], 60);
         battle.SelectOnly(spy);
         await Point(battle.Camera.UnprojectPosition(battle.Now.Place[plant] + Vector3.Up * 2));
@@ -73,8 +74,9 @@ public partial class SelfTest
 
         // ---- The robbed: an own soldier who is none ----
 
-        int uplink = await Put("radar-uplink", 0, Place("radar-uplink")), squad = await Put("riflemen", 0, world.CellOf(uplink) + 11 * wide - 6), thief = await Put("rusalka", 1, world.CellOf(uplink) + 12 * wide + 5);
-        battle.LookFrom(Flat(battle.Now.Place[uplink]) + new Vector2(0, 14), 45, 0);
+        int uplink = await Put("radar-uplink", 0, Place("radar-uplink")), squad = await Put("riflemen", 0, world.CellOf(uplink) + 11 * wide - 6), thief = await Put("rusalka", 1, world.CellOf(uplink) + 11 * wide + 5);
+        battle.LookFrom(Flat(battle.Now.Place[uplink]) + new Vector2(0, 10), 45, 0);
+        await Frames(6);
         await Until(() => battle.Now.Spies[thief] == SpyLook.Guise && !battle.Now.Slips[thief], 100);
         Check("an enemy spy looks like one man of the own riflemen", battle.Now is { } now && now.Spies[thief] == SpyLook.Guise && now.Type[thief] == Type("riflemen") && now.Team[thief] == battle.Side && now.Figures[thief] == 1, $"{battle.Now.Spies[thief]} {battle.Now.Type[thief]}");
         Shoot("spies-guise");
