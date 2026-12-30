@@ -54,15 +54,18 @@ public partial class SelfTest
             Check($"its first page fits, size {size}", Has("Begin") && Fits() && Inside());
             Shoot($"conquest-new-{size}");
         }
-        var levels = new HashSet<(int, float)>();
-        foreach (Nation nation in Nation.All)
+        // Another country draws the enemies anew, and there can be more or fewer of them.
+        var levels = new Dictionary<int, float>();
+        for (CoastScreen.SeedOfTests = 8; CoastScreen.SeedOfTests < 24 && levels.Count < 3; CoastScreen.SeedOfTests++)
         {
-            await Hit($"Country-{nation.Id}");
+            main.ShowCoast();
             await Frames(3);
-            levels.Add((Tags(), Find<Button>(main).First(b => b.Name == "Level0").GlobalPosition.Y));
+            levels[Find<CommanderFace>(main).Count()] = Find<Button>(main).First(b => b.Name == "Level0").GlobalPosition.Y;
         }
-        Check("the levels keep their place, however many enemies a country brings", levels.Select(l => l.Item2).Distinct().Count() == 1 && levels.Select(l => l.Item1).Distinct().Count() > 1, string.Join(" ", levels));
-        int Tags() => Find<CommanderFace>(main).Count();
+        CoastScreen.SeedOfTests = 7;
+        main.ShowCoast();
+        await Frames(4);
+        Check("the levels keep their place, however many enemies there are", levels.Count == 3 && levels.Values.Distinct().Count() == 1, string.Join(" ", levels));
         await Hit("Country-germany");
         await Hit("Level0");
         Check("country and level are remembered", MatchChoice.Country == "germany" && MatchChoice.Level == BotLevel.Easy);
