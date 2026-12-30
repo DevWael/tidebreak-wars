@@ -23,7 +23,7 @@ m_ten1_fragile0 | fragile | [high, horrified, fragile nearly cracks] C'est marqu
 m_ten1_guards0 | gardes | [climbs, bursting with pride on gardes] J'ai appelé mes gardes ! [quick, already sure of the applause, bright] Ils vont nous aider ! | -
 m_ten1_names0 | noms | [all the air goes out, falling] Oh… [tiny, slower, sinking on noms] Ils ne connaissent pas encore vos noms. | -
 m_ten1_scarf1 | écharpe | [teeth together, clipped, shivering slightly] L'eau est froide. [stubborn, écharpe flat and heavy] Je garde l'écharpe. [one hard push forward] Je vous envoie du monde. | -
-m_ten1_leaves2 | Presque | [presents it, broad and grand] Et l'eau rentre chez elle ! [boasts loudly, then shrinks on Presque] Pile à l'heure ! Presque ! [small, rising, holds her breath] C'était bien ? | -
+m_ten1_leaves2 | Presque | [broad and grand, boasting] Et l'eau rentre chez elle ! Pile à l'heure ! [shrinks to a squeak on Presque] Presque ! [small, rising, holds her breath] C'était bien ? | -
 m_ten1_praise0 | machine | [unsure, behind his hand, half whispered] On ne félicite pas une machine, Commandant. [a stop, breath out] C'est… [machine soft, no longer believes it] une machine. | -
 m_ten1_page0 | milieu | [reading aloud, a proud beginner, singsong] Mon manuel s'arrête à la page cinquante, [same tune, milieu lifts, cut off mid-flight] au beau milieu d'une | -
 m_ten1_half0 | coffre | [friendly, quite without surprise, level] Évidemment. [slower, coffre shut like a heavy door] L'autre moitié est dans notre coffre. | -
@@ -42,7 +42,7 @@ m_ten2_hello0 | Deux fois | [rushing past, wind in her hair] Maintenant, les mar
 m_ten2_field0 | champ | [urgent for him, short and low] Construisez vite, Commandant. [sees it coming, champ sinks slowly] Mes engins sont dans un champ. | -
 m_ten2_early0 | bien | [announced broad and beaming, very loud] Marée haute ! Quatre minutes d'avance ! [quiet at once, hopeful rise on bien] C'était bien ? | -
 m_ten2_float0 | champ | [begins, loses the breath] Mes engins... [barely a hum, goodbye in champ] Ils étaient dans le champ. | -
-m_ten2_nicely0 | bien | [honest wonder, bien soft and round] Et comme ils flottent bien ! | -
+m_ten2_nicely0 | bien | [honest wonder, bien soft and round] Ils flottent drôlement bien ! | -
 m_ten2_fair0 | cuisine | [two even scales, cuisine a tap higher] Vous visitez mon coffre, je visite votre cuisine. [satisfied, comes down to rest] C'est équitable. | -
 m_ten2_sorry0 | vraies | [bouncing on the beat, vraies cheerfully drawn out] Ceci est un exercice ! Les balles sont vraies. [lower, has reassured herself] C'est la page douze qui le dit. | Ceci est un exercice ! Le bruit est vrai. C'est la page douze qui le dit.
 m_ten2_evening0 | Finissons-en | [mild and regretful, running even] Il est tard, et demain, on travaille. [napkin folded, Finissons-en firmer and lower] Finissons-en. | -
@@ -94,7 +94,7 @@ m_ten4_briefing0 | disparu | [official tone, but disparu comes out hollow] La St
 m_ten4_briefing1 | moi | [to his boots, breath first] Elle est partie dans la jungle. [takes the blame, moi low and plain] C'est moi… [one step lower, worn thin] qui lui ai dit de partir. | -
 m_ten4_briefing2 | ensemble | [firm, order restored] Alors nous allons la chercher. [warmer, wide on ensemble] Tous ensemble. [mild, dry, one tone lower] Et sans bruit, Gleb. | -
 m_ten4_game0 | adore | [small and damp, then lights up] Vous me cherchez ? [joy bursts out loud on adore] J'adore ce jeu ! [giggling, bright, out of breath] C'est froid ! | -
-m_ten4_too0 | aussi | [quick, under his breath, aussi tapped exactly] Ses gardes la cherchent aussi. [a tone lower, dislikes it] Ils ont des chars. | Ses gardes la cherchent aussi. Ils ont de gros engins.
+m_ten4_too0 | aussi | [quick, under his breath, aussi tapped exactly] Les autres la cherchent aussi. [a tone lower, dislikes it] Ils ont des chars. | Les autres la cherchent aussi. Ils ont de gros engins.
 m_ten4_cold10 | Froid | [pops out high, all glee] Froid ! | -
 m_ten4_warm10 | chauffez | [squeezed thin, high, little air] Vous chauffez ! | -
 m_ten4_radar10 | trichons | [startled whisper, quick and sharp] Là ! Mon radar l'a trouvée. [lower, ashamed, trichons almost swallowed] Ne lui dites pas que nous trichons. | -

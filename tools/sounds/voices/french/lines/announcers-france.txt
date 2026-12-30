@@ -43,10 +43,10 @@ a_france_repair_start0 | répare | [busy, rolling, répare a little brighter] On
 a_france_enemy_power0 | vite | [cold metal, no smile] Ils ont bâti une arme effroyable ! [a flat order, snapped shut on vite] Débarrassez-moi ça, vite ! | Ils ont bâti une horreur ! Débarrassez-moi ça, vite !
 a_france_enemy_ready0 | autres | [icy, one height, cut sharp] Leur arme est prête ! [wider, for the whole room, hard on autres] Écartez-vous les uns des autres ! | Leur machine est prête ! Écartez-vous les uns des autres !
 a_france_strike0 | rouge | [sharp, not yet full] Attention, ça tombe ! [racing up to rouge] Sortez du cercle rouge ! | -
-a_france_strike_stopped0 | décommandée | [too calm, voice trembles on décommandée] Leur frappe est décommandée. [breath returns, quite bright] Le dîner ? [charm back, light, thrown away] C'est pour la maison. | -
+a_france_strike_stopped0 | décommandée | [too calm, voice trembles on décommandée] Leur arme est décommandée. [breath returns, quite bright] Le dîner ? [charm back, light, thrown away] C'est pour la maison. | Leur machine est décommandée. Le dîner ? C'est pour la maison.
 a_france_power_ready0 | plaisanter | [sober, laid down word for word] Notre arme est prête. [closer, lower, weight on plaisanter] On a fini de plaisanter. | Notre machine est prête. On a fini de plaisanter.
 a_france_choose_target0 | carte | [asks quietly, voice stays up] Et ce sera où, je vous prie ? [neutral, level, open on carte] Montrez-moi sur la carte. | -
 a_france_launched0 | échangé | [follows it up, stretched] Notre arme est en route. [turns away, shuts low on échangé] Ni repris, ni échangé. | C'est parti. Ni repris, ni échangé.
-a_france_our_strike_stopped0 | plateau | [disbelief, voice stays up] Notre frappe n'arrivera pas. [small sad slide, lands on plateau] Elle est tombée du plateau. | -
+a_france_our_strike_stopped0 | plateau | [disbelief, voice stays up] Notre arme n'arrivera pas. [small sad slide, lands on plateau] Elle est tombée du plateau. | Notre machine n'arrivera pas. Elle est tombée du plateau.
 a_france_victory0 | gagné | [bursts wide open on gagné] On a gagné ! [throws them open, laughing] Ouvrez toutes les portes ! [one long swinging climb] Ce soir, tout le port dîne ici, [flung over the crowd, loud and long] c'est pour la maison ! | -
 a_france_defeat0 | table | [simple, puts it down low] Nous avons perdu. [warms up, rests on table] Mais je vous garde votre table. [quiet stop, hopeful curl] Demain, même heure ? | -

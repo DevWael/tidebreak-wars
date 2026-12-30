@@ -24,7 +24,7 @@ m_xi1two_under0 | sous l'eau | [alarmed, high and fast, sous l'eau sharp] Ils ar
 m_xi1two_ahead0 | devant | [worried, faster towards the trap] Onze va vers l'ouest. Là-bas, on l'attend. [crisp push on devant] Plongez, passez devant. [melts, already trotting along] Moi, je marche avec elle ! | -
 m_xi1two_gate-late0 | plein | [whiny for a second] Onze attend. [louder, stretches plein] À l'ouest, c'est plein de bateaux ! | -
 m_xi1two_day-near0 | partie | [counts it out, breath flying] Le soleil se lève dans deux minutes ! [pleads, thinner, highest on partie] Il faut que Onze soit partie ! | -
-m_xi2_briefing0 | ami | [chatty, bouncing, like the latest news] Onze est assise dans le volcan. Ça brille, là-dedans. [pleased for both, ami long and bright] Elle croit que c'est un ami ! | -
+m_xi2_briefing0 | ami | [chatty, bouncing, like the latest news] Onze s'est assise dans le volcan ! Ça brille, là-dedans. [pleased for both, ami long and bright] Elle croit que c'est un ami ! | -
 m_xi2_briefing1 | à pied | [kitchen inventory, flat, equal steps] J'apporte le poêle en fonte. [adds a detail, same tone, à pied lower] Il est grand, il vient à pied. | -
 m_xi2_briefing2 | marée | [scoffs, short and low] Un poêle en fonte ? [brightens, deep content on marée] Alors on attend la marée. [sly, lower, savours it] La fonte, ça aime pas l'eau. | -
 m_xi2_sits0 | adorable | [long sigh, melting over adorable] La voilà, bien assise. Elle est pas adorable ? [tears himself away, firmer] Faites-nous des chars, Commandant. | La voilà, bien assise. Elle est pas adorable ? Au travail, Commandant.
@@ -48,7 +48,7 @@ m_xi2two_counter-two1 | attente | [first morning, bright, rings the bell] Le Gui
 m_xi3_briefing0 | lanterne | [long sigh over the distance] Mon port est loin. [tender, slower towards lanterne] Et Onze ne marche que vers une lanterne allumée. | -
 m_xi3_briefing1 | marée | [skips along, a hop each lamp] De lanterne en lanterne, dans la neige ! [solemn and proud, wide on marée] Et moi, je retiens la marée pour vous ! | -
 m_xi3_briefing2 | demandé | [to the window, matter-of-fact, low] Je connais cette côte la nuit. [demandé falls beside it, picked up by nobody] Personne ne m'a rien demandé. | -
-m_xi3_stand0 | arrive | [a magician's hush, long and mysterious] Restez près de la lanterne, elle s'allume. [throws it open, arrive delighted and high] Et quand ça brille, Onze arrive ! | - | speed=normal
+m_xi3_stand0 | arrive | [a magician's hush, long and mysterious] Restez près de la lanterne, et elle s'allume. [throws it open, arrive delighted and high] Et quand ça brille, Onze arrive ! | - | speed=normal
 m_xi3_again0 | heure-ci | [groans, then jumps up on heure-ci] Le Service des Retours. À cette heure-ci ! [grudging admiration, voice sinking] Quel zèle. | -
 m_xi3_good0 | feu | [very learned, slow and round] Elle dit : « Très jolie lanterne. » [footnote, quick and airy, feu a shrug] Ou : « Au feu ! » | Elle dit : « Très jolie lanterne. » Ou : « Ça brûle ! »
 m_xi3_turns4 | Quelqu'un d'autre | [high alarm, running along] Elle fait demi-tour ! [outraged, Quelqu'un d'autre highest and longest] Quelqu'un d'autre a une lanterne ! | -

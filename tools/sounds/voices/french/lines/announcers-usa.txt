@@ -47,6 +47,6 @@ a_usa_strike_stopped0 | tombera | [careful, breath falls on tombera] C'est arrê
 a_usa_power_ready0 | voir | [low, even, unsmiling] Notre arme est prête. [hands it over, leans gently on voir] C'est à vous de voir, capitaine. | Notre machine est prête. C'est à vous de voir, capitaine.
 a_usa_choose_target0 | temps | [open, level, small lift] Où est-ce qu'on vise, capitaine ? [slow as a tide, falling on temps] Prenez votre temps. | -
 a_usa_launched0 | rattraper | [rises with it, full] Ça y est, notre arme est partie. [the pride leaks out, sinks on rattraper] On pourra plus la rattraper. | Ça y est, elle est partie. On pourra plus la rattraper.
-a_usa_our_strike_stopped0 | remettra ça | [grunts, slides down] Notre frappe, ils l'ont arrêtée. [sturdy and round, lifts on remettra ça] Bon, on remettra ça. | -
+a_usa_our_strike_stopped0 | remettra ça | [grunts, slides down] Notre arme, ils l'ont arrêtée. [sturdy and round, lifts on remettra ça] Bon, on remettra ça. | Notre machine, ils l'ont arrêtée. Bon, on remettra ça.
 a_usa_victory0 | gagné | [voice flies open like a window, gagné wide] On a gagné ! [tumbles upward, amazed] Quarante ans de mer, et j'ai jamais vu ça ! [belly laugh under the words] Allez, tout le monde à la maison ! | -
 a_usa_defeat0 | rentré | [gentle, straight down] On a perdu. [lifts a little, thankful, warm on rentré] Mais tout le monde est rentré, hein. [arm round him, half breath] Allez, venez... [softest of the night] Il y a du café. | -
