@@ -15,7 +15,7 @@ a_china_ice_ship_risk0 | açığa | [urgent, vowels cut off] Liman donuyor! [har
 a_china_ice_broken0 | Yanlış | [reads it slowly, no colour] Araç buzun altında. [honest, low, weight on Yanlış] Yanlış hesaplamışım. | -
 a_china_vent_taken0 | Doğru | [reads the answer, clear and level] Kaynak bizim. [tick, tiny lift on Doğru] Doğru cevap. | -
 a_china_vent_taken1 | Yazın | [delighted, much too loud] Kaynağı kazandık! [rattled off high, sharp on Yazın] Yazın, sınavda çıkar! | -
-a_china_vent_lost0 | Eksi | [clipped, no comment] Kaynak gitti. [one step below, dry on Eksi] Eksi bir. | -
+a_china_vent_lost0 | Eksi | [clipped, no comment] Kaynağı kaptırdık. [one step below, dry on Eksi] Eksi bir. | -
 a_china_vent_lost1 | Geri | [states the problem, slow] Kaynağımız onlarda. [tilts upwards, voice left waiting] Ne yapıyoruz? [soft, certain, weight on Geri] Geri alıyoruz. | -
 a_china_vent_threat0 | Kaynağa | [high, like a snap on Kaynağa] Kaynağa geliyorlar! [lower, two short claps] Çabuk! Çabuk! | -
 a_china_attacked0 | sizde | [clear, sharp and forward] Birliğe saldırdılar! [faster, the peak on sizde] Sıra sizde! [short, expects it now] Çabuk! | Birlik zorda! Sıra sizde! Çabuk!

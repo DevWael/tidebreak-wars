@@ -1,5 +1,5 @@
 a_germany_welcome0 | böyle | [ruler straight, brisk] Kontrol odası. [small proud tap] Her şey çalışıyor. [slower, dry, warmer on böyle] Lütfen böyle kalsın. | -
-a_germany_winning0 | hiçbir | [tightening, higher and higher] Neredeyse kazandık! [consonants snap, one knock on hiçbir] Başka hiçbir şeye dokunmayın! | -
+a_germany_winning0 | hiçbir | [tightening, higher and higher] Kazandık sayılır! [consonants snap, one knock on hiçbir] Başka hiçbir şeye dokunmayın! | -
 a_germany_losing0 | Değiştirin | [cold reading, one knock] Kazanmak üzereler! [drops, exact, no comfort] Hesapladım. [hammers on Değiştirin] Değiştirin şu sonucu! | -
 a_germany_flood_soon0 | yüksek | [alarm bell, rises in steps] Su on saniyede burada! [peak on yüksek, then stops] Araçlar, yüksek yere! | -
 a_germany_ebb_soon0 | derin | [starts high, falls like a weight] Deniz on saniyede çekiliyor! [low, heavy on derin] Gemiler, derin suya! | -
@@ -43,10 +43,10 @@ a_germany_repair_start0 | Büyük | [lips half closed, climbing] Onarıyorum. [c
 a_germany_enemy_power0 | Çalışıyor | [frozen, exact, no melody] Bir silah yaptılar. [half tone lower, grim weight on Çalışıyor] Çalışıyor. [harder, not louder] Sökün onu! | Bir makine yaptılar. Çalışıyor. Sökün onu!
 a_germany_enemy_ready0 | hazır | [glass cold, hazır shut hard] Düşman silahı hazır. [split in two, both halves clipped] Dakikamız yok, saniyemiz var. | Makineleri hazır. Dakikamız yok, saniyemiz var.
 a_germany_strike0 | Kırmızı | [hard and level, not yet full] Saldırı geliyor! [racing, peak on Kırmızı] Kırmızı daireyi boşaltın! | Geliyor! Kırmızı daireyi boşaltın!
-a_germany_strike_stopped0 | işçilik | [level, breath out, drops] Silahları ıskaladı. [one dry tap on işçilik, lower] Kötü işçilik. [lightly, almost cheerful] Söylemiştim. | Onlarınki tutmadı. Kötü işçilik. Söylemiştim.
+a_germany_strike_stopped0 | işçilik | [level, breath out, drops] Silahları yolda dağıldı. [one dry tap on işçilik, lower] Kötü işçilik. [lightly, almost cheerful] Söylemiştim. | Onlarınki tutmadı. Kötü işçilik. Söylemiştim.
 a_germany_power_ready0 | siz | [grave, steady as a beam] Silahımız hazır. [quieter, professional] İki kez baktım. [slower, a tap on siz] Bir kez de siz düşünün. | Makine hazır. İki kez baktım. Bir kez de siz düşünün.
 a_germany_choose_target0 | Milimetrik | [neutral, placed with care] Hedefi işaretleyin. [thin line, precise tap on Milimetrik] Milimetrik, lütfen. | -
 a_germany_launched0 | yok | [heavy, slow to the end] Silah havada. [searching, voice bends on yok] Geri alma düğmesi yok. | Yola çıktı. Geri alma düğmesi yok.
 a_germany_our_strike_stopped0 | bende | [knocks once, all in a line] Atışımız durduruldu. [stiff, a crack on bende] Hata bende değil. | Bizimki durduruldu. Hata bende değil.
-a_germany_victory0 | Kazandık | [breaks loose, Kazandık loud and long] Kazandık! [stumbles over it, brighter] Her şey çalıştı! [higher, astonished] Her şey! [drops, suddenly shy] Siz de... fena değildiniz. [small, warm, looks away] Söylemiştim. | -
+a_germany_victory0 | Kazandık | [breaks loose, Kazandık loud and long] Kazandık! [a step lower, still astonished] Her şey çalıştı! [drops, suddenly shy, looks away] Siz de... fena değildiniz. | -
 a_germany_defeat0 | sizde | [states it, no hardness] Kaybettik. [closer, taps sizde softly] Suç sizde değil. [finds the plan, gently level] Yarın söker, [half a second of warmth] daha iyisini yaparız. | -

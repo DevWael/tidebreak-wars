@@ -2,7 +2,7 @@ v_redtank_select0 | kim | [rumbles awake, sinks on kim] Aşağıda kim var? | -
 v_redtank_select1 | Bir | [long first stone on Bir, rest sinks back] Bir gözüm açık. | -
 v_redtank_select2 | yeni | [level, friendly gravel, slow weight on yeni] Sesiniz yeni geldi. | - | moment=Your shout has travelled through him all night. This morning it has arrived at his ears, and he is glad to have it.
 v_redtank_select3 | Yavaş | [one heavy, kindly stone on Yavaş] Yavaş anlatın, [lower, spreads out comfortably] vaktim bol. | -
-v_redtank_select4 | iyi huylu | [steady as a hammer] Motor eski. [same tune, one shade warmer on iyi huylu] Ama iyi huylu. | - | moment=A young man asks when he will buy a new machine. He pats the warm metal as one pats an old ox.
+v_redtank_select4 | uslu | [steady as a hammer] Motor yaşlı. [same tune, one shade warmer on uslu] Ama uslu. | -
 v_redtank_move0 | Toprak | [addresses it from high above] Toprak. [presses down, almost gentle] Sıkı dur. | -
 v_redtank_move1 | Gidiyorum | [leans long on Gidiyorum, then rests] Gidiyorum işte. | -
 v_redtank_move2 | varırım | [heavy sigh, varırım set down like bedrock] Ağırım ama varırım. | -

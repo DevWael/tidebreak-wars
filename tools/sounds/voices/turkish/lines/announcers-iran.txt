@@ -12,7 +12,7 @@ a_iran_tank_drowned0 | dümdüz | [sinking slowly, almost without voice] Bir ara
 a_iran_sea_stopped0 | balık | [unworried, drifting, long and loose] Bina su içinde. [charmed, half a tone up on balık] Camdan bir balık bakıyor. | -
 a_iran_ice_risk0 | Buz | [drawn tight, dark weight on Buz] Buz yarılıyor! [clipped, short and hard] Araçlar karaya! [lower, all breath] Hemen! | -
 a_iran_ice_ship_risk0 | buz | [cold and hard on buz] Gemileri buz tutuyor! [lower, two hard strokes] Açılın! Durmayın! | -
-a_iran_ice_broken0 | simsiyah | [sees it again, slowly] Buz açıldı. [breath thin and cold] Bir araç gitti. [two drops falling, weight on simsiyah] Su simsiyah. | -
+a_iran_ice_broken0 | simsiyah | [sees it again, slowly] Buz açıldı. [breath thin and cold] Bir aracımız içinde kaldı. [two drops falling, weight on simsiyah] Su simsiyah. | -
 a_iran_vent_taken0 | fokurduyor | [content, soft and even] Kaynak bizim. [tickled, close, long on fokurduyor] Duyuyor musunuz, fokurduyor. | -
 a_iran_vent_taken1 | iyi | [hauls it in, grunting low] Kaynağı çektik. [chuckles low, warm on iyi] Bu gece av iyi, dostum. | -
 a_iran_vent_lost0 | kesildi | [level, a little too short] Kaynak onlarda artık. [slower, darker, kesildi stretched thin] Sesi kesildi. | -
@@ -28,7 +28,7 @@ a_iran_ship_lost0 | Fenerine | [goes down with her, slow] Gemi sulara gömüldü
 a_iran_air_lost0 | sustu | [falls short, no flourish] Uçağın biri düştü. [even, then sustu cut short] Motoru birden sustu. | -
 a_iran_air_raid0 | Yıldızları | [harsh, loud, close] Düşman uçakları! [amazed and quick, upward on Yıldızları] Yıldızları kapatıyorlar! [short, lower] Bakın! | Yukarıda! Yıldızları kapatıyorlar! Bakın!
 a_iran_submarine0 | Nefesini | [low, stops after it] Denizaltı. [deeper still] Aşağıda. [breathes along with it, long on Nefesini] Nefesini duyuyorum. | Biri var. Aşağıda. Nefesini duyuyorum.
-a_iran_bridge_down0 | Suya | [level, slow to start] Köprü gitti. [heavy, lands low on Suya] Suya düştüğünü duydum. | -
+a_iran_bridge_down0 | Suya | [level, slow to start] Köprü çöktü. [heavy, lands low on Suya] Suya düştüğünü duydum. | -
 a_iran_capturing0 | gölgeler | [hissing, sharp on gölgeler] Binamızda gölgeler var! [lower, hard, running on] Alıyorlar orayı! | -
 a_iran_captured0 | Işıklarını | [quietly proud, leaning forward] Bina bizim artık. [glows, one vowel longer on Işıklarını] Işıklarını yaktım. | -
 a_iran_hacked0 | Rüzgâr | [frowns, slows on the vowel] Bir bina karardı. [suspicious, murmured, leans on Rüzgâr] Rüzgâr da yoktu oysa. | -

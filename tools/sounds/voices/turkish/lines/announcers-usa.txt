@@ -22,7 +22,7 @@ a_usa_attacked0 | Bizimkilere | [low and firm, weight on Bizimkilere] Bizimkiler
 a_usa_base_attacked0 | Üsse | [low and big, digs in on Üsse] Üsse saldırıyorlar! [calls across water, falling] Eve dönün, kaptan! | Üssün başı dertte! Eve dönün, kaptan!
 a_usa_hq_danger0 | Karargâh | [rough, biggest on Karargâh] Karargâh çöküyor! [lower and hard, short breath] Bırakın her şeyi, gelin! | -
 a_usa_building_lost0 | kimse | [breath out, then level] Bina yıkıldı. [lighter, relieved, warm on kimse] İçeride kimse yoktu. [worn smooth, low and easy] Kahve hazır. | -
-a_usa_command_lost0 | buradayım | [no wave at all, full stop] Karargâh gitti... [close and warm, rests on buradayım] Ben buradayım, kaptan. | -
+a_usa_command_lost0 | buradayım | [no wave at all, full stop] Karargâhı yıktılar... [close and warm, rests on buradayım] Ben buradayım, kaptan. | -
 a_usa_unit_lost0 | Birini | [soft drop on Birini] Birini kaybettik. [steady, already moving on] Yola devam. | -
 a_usa_ship_lost0 | Tanırdım | [sinks slowly to the floor] Bir gemi battı... [throat tight, tiny lift on Tanırdım] Tanırdım onu. | -
 a_usa_air_lost0 | boş | [falls in three small steps] Bir uçak düştü. [looks up, thinner, long on boş] Gökyüzü boş kaldı biraz. | -

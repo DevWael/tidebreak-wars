@@ -23,7 +23,7 @@ a_usa_attacked0,Birliğimiz ateş altında.,Bizimkilere saldırıyorlar. Koşun 
 a_usa_base_attacked0,Üssümüze saldırıyorlar!,"Üsse saldırıyorlar! Eve dönün, kaptan!"
 a_usa_hq_danger0,Karargâh tehlikede!,"Karargâh çöküyor! Bırakın her şeyi, gelin!"
 a_usa_building_lost0,Bina yıkıldı.,Bina yıkıldı. İçeride kimse yoktu. Kahve hazır.
-a_usa_command_lost0,Karargâh düştü!,"Karargâh gitti... Ben buradayım, kaptan."
+a_usa_command_lost0,Karargâh düştü!,"Karargâhı yıktılar... Ben buradayım, kaptan."
 a_usa_unit_lost0,Kayıp verdik.,Birini kaybettik. Yola devam.
 a_usa_ship_lost0,Gemimiz battı.,Bir gemi battı... Tanırdım onu.
 a_usa_air_lost0,Uçağımız düştü.,Bir uçak düştü. Gökyüzü boş kaldı biraz.
@@ -61,7 +61,7 @@ a_france_ebb0,Sular çekildi.,Sular çekildi. Deniz dibi hizmetinizde.
 a_france_tide_risk0,Araçlar tehlikede. Geri çekin!,"Araçlar batıyor! Çabuk, yüksek yere!"
 a_france_ship_risk0,Gemiler tehlikede. Geri çekin!,"Gemiler kuma oturacak! Derine, derine!"
 a_france_ship_aground0,Gemi karaya oturdu!,Bir gemi karaya oturdu. Kalkmaya niyeti yok.
-a_france_tank_drowned0,Deniz bir aracı yuttu.,Deniz bir aracı aldı... İzin bile istemeden.
+a_france_tank_drowned0,Deniz bir aracı yuttu.,Deniz bir aracımızı aldı... İzin bile istemeden.
 a_france_sea_stopped0,Binayı su bastı.,Binayı su bastı. En iyi masaya deniz oturdu.
 a_france_ice_risk0,Buz kırılıyor!,Buz kırılıyor! Bütün araçlar karaya!
 a_france_ice_ship_risk0,Deniz donuyor!,Gemileri buz sarıyor! Çıkarın hepsini!
@@ -80,7 +80,7 @@ a_france_unit_lost0,Kayıp verdik.,Bir kaybımız var. Yerine kimse oturmaz.
 a_france_ship_lost0,Gemimiz battı.,Bir gemimiz battı. Işıkları kısın.
 a_france_air_lost0,Uçağımız düştü.,Bir uçak düştü. Son ana kadar zarifti.
 a_france_air_raid0,Düşman uçakları!,Düşman uçakları! Camlardan uzaklaşın!
-a_france_submarine0,Düşman denizaltısı!,Altımızda denizaltı var. Tabaklara dokunmayın.
+a_france_submarine0,Düşman denizaltısı!,Aşağıda bir denizaltı var. Tabaklara dokunmayın.
 a_france_bridge_down0,Köprü yıkıldı.,Köprü yıkıldı. Arka kapıdan alalım sizi.
 a_france_capturing0,Binamızı ele geçiriyorlar!,Binamızı alıyorlar! Mutfağıma girdiler!
 a_france_captured0,Binayı ele geçirdik.,Bina bizim. Müdüriyet değişti.
@@ -104,7 +104,7 @@ a_france_our_strike_stopped0,Vuruşumuz engellendi.,Bizimki yerine varamadı. Te
 a_france_victory0,Zafer! Enfes!,"Kazandık! Açın bütün kapıları! Bu akşam bütün liman yiyor, hem de müesseseden!"
 a_france_defeat0,Yenildik. Ama şık yenildik.,Kaybettik. Ama masanız hâlâ sizin. Yarın aynı saatte mi?
 a_germany_welcome0,Burası Liman Kontrol.,Kontrol odası. Her şey çalışıyor. Lütfen böyle kalsın.
-a_germany_winning0,Zafere az kaldı!,Neredeyse kazandık! Başka hiçbir şeye dokunmayın!
+a_germany_winning0,Zafere az kaldı!,Kazandık sayılır! Başka hiçbir şeye dokunmayın!
 a_germany_losing0,Düşman kazanmak üzere!,Kazanmak üzereler! Hesapladım. Değiştirin şu sonucu!
 a_germany_flood_soon0,On saniyeye su basacak!,"Su on saniyede burada! Araçlar, yüksek yere!"
 a_germany_ebb_soon0,Deniz çekiliyor! On saniye!,"Deniz on saniyede çekiliyor! Gemiler, derin suya!"
@@ -148,12 +148,12 @@ a_germany_repair_start0,Onarım başladı.,Onarıyorum. Büyük çekici uzatın.
 a_germany_enemy_power0,Dikkat. Düşman süper silah kurdu.,Bir silah yaptılar. Çalışıyor. Sökün onu!
 a_germany_enemy_ready0,Dikkat. Düşmanın süper silahı hazır.,"Düşman silahı hazır. Dakikamız yok, saniyemiz var."
 a_germany_strike0,Vuruş geliyor! Kaçın!,Saldırı geliyor! Kırmızı daireyi boşaltın!
-a_germany_strike_stopped0,Düşman vuruşu engellendi.,Silahları ıskaladı. Kötü işçilik. Söylemiştim.
+a_germany_strike_stopped0,Düşman vuruşu engellendi.,Silahları yolda dağıldı. Kötü işçilik. Söylemiştim.
 a_germany_power_ready0,Süper silah hazır.,Silahımız hazır. İki kez baktım. Bir kez de siz düşünün.
 a_germany_choose_target0,Hedef seçin.,"Hedefi işaretleyin. Milimetrik, lütfen."
 a_germany_launched0,Süper silah ateşlendi.,Silah havada. Geri alma düğmesi yok.
 a_germany_our_strike_stopped0,Vuruşumuz engellendi.,Atışımız durduruldu. Hata bende değil.
-a_germany_victory0,Zafer! Tam planladığımız gibi.,Kazandık! Her şey çalıştı! Her şey! Siz de... fena değildiniz. Söylemiştim.
+a_germany_victory0,Zafer! Tam planladığımız gibi.,Kazandık! Her şey çalıştı! Siz de... fena değildiniz.
 a_germany_defeat0,Yenildik. Hatayı bulacağız.,"Kaybettik. Suç sizde değil. Yarın söker, daha iyisini yaparız."
 a_pakistan_welcome0,Burası Liman Kontrol.,"İyi akşamlar. Radar uyanık, ben de öyle."
 a_pakistan_winning0,Zafere az kaldı!,Kazanmaya o kadar yakınız ki! Lütfen durmayın!
@@ -169,7 +169,7 @@ a_pakistan_tank_drowned0,Deniz bir aracı yuttu.,Bir aracımızı deniz aldı. Y
 a_pakistan_sea_stopped0,Binayı su bastı.,"Bina su altında. Biraz sabır, zahmet olmazsa."
 a_pakistan_ice_risk0,Buz kırılıyor!,"Buz çatlıyor! Araçlar karaya, çabuk!"
 a_pakistan_ice_ship_risk0,Deniz donuyor!,"Gemilerinizin etrafı buz! Lütfen, çıkarın onları!"
-a_pakistan_ice_broken0,Araç buzun altında kaldı.,Buz bir aracı yuttu. Yerinde kocaman bir delik kaldı.
+a_pakistan_ice_broken0,Araç buzun altında kaldı.,Buz bir aracımızı yuttu. Yerinde kocaman bir delik kaldı.
 a_pakistan_vent_taken0,Kaynağı aldık.,Kaynak sizindir. Güle güle kullanın.
 a_pakistan_vent_taken1,Kaynak artık bizim.,Kaynak bizde. Ne tatlı bir ışık bu böyle.
 a_pakistan_vent_lost0,Kaynağı kaptırdık!,Kaynağımızı aldılar. Çok ayıp.
@@ -225,7 +225,7 @@ a_ukraine_ice_broken0,Araç buzun altında kaldı.,Buz kırıldı... Üstünde b
 a_ukraine_vent_taken0,Kaynağı aldık.,Kaynak bizim! Fişi taktım! Kolay iş!
 a_ukraine_vent_taken1,Kaynak artık bizim.,Kaynak! Kaynak! Kaptık kaynağı!
 a_ukraine_vent_lost0,Kaynağı kaptırdık!,Hey! Kaynağımızı yürüttüler!
-a_ukraine_vent_lost1,Kaynağımızı kaptılar!,Kaynak gitti! Peki. Hallederiz.
+a_ukraine_vent_lost1,Kaynağımızı kaptılar!,Kaynak gitti! Olsun. Hallederiz.
 a_ukraine_vent_threat0,Kaynakta düşman var!,Kaynağın başına üşüştüler! Kışt! Kovun şunları!
 a_ukraine_attacked0,Birliğimiz ateş altında.,"Hop, bizimkilere vuruyorlar! Siz de yüklenin!"
 a_ukraine_base_attacked0,Üssümüze saldırıyorlar!,Üssü dövüyorlar! Kulaklarım çınlıyor!
@@ -269,7 +269,7 @@ a_russia_ebb0,Sular çekildi.,Sular çekildi. Geçin. Ağır ağır.
 a_russia_tide_risk0,Araçlar tehlikede. Geri çekin!,"Araçlar suda, evladım. Yukarı. Hemen."
 a_russia_ship_risk0,Gemiler tehlikede. Geri çekin!,"Gemiler oturdu oturacak, evladım. Derin suya."
 a_russia_ship_aground0,Gemi karaya oturdu!,"Bir gemi oturdu, kalkamıyor. Sabahları ben de öyleyim."
-a_russia_tank_drowned0,Deniz bir aracı yuttu.,Deniz bir aracı aldı. Şimdi hiç ses yok.
+a_russia_tank_drowned0,Deniz bir aracı yuttu.,Bir aracımızı deniz aldı. Çıt çıkmıyor.
 a_russia_sea_stopped0,Binayı su bastı.,"Binaya su girdi. Su bu, geçer. Beterini gördüm."
 a_russia_ice_risk0,Buz kırılıyor!,Buz çatırdıyor. Çekin araçları. Oyalanmayın.
 a_russia_ice_ship_risk0,Deniz donuyor!,Deniz donuyor. Çıkarın gemileri oradan.
@@ -328,7 +328,7 @@ a_china_ice_ship_risk0,Deniz donuyor!,"Liman donuyor! Gemiler, açığa!"
 a_china_ice_broken0,Araç buzun altında kaldı.,Araç buzun altında. Yanlış hesaplamışım.
 a_china_vent_taken0,Kaynağı aldık.,Kaynak bizim. Doğru cevap.
 a_china_vent_taken1,Kaynak artık bizim.,"Kaynağı kazandık! Yazın, sınavda çıkar!"
-a_china_vent_lost0,Kaynağı kaptırdık!,Kaynak gitti. Eksi bir.
+a_china_vent_lost0,Kaynağı kaptırdık!,Kaynağı kaptırdık. Eksi bir.
 a_china_vent_lost1,Kaynağımızı kaptılar!,Kaynağımız onlarda. Ne yapıyoruz? Geri alıyoruz.
 a_china_vent_threat0,Kaynakta düşman var!,Kaynağa geliyorlar! Çabuk! Çabuk!
 a_china_attacked0,Birliğimiz ateş altında.,Birliğe saldırdılar! Sıra sizde! Çabuk!
@@ -408,7 +408,7 @@ a_egypt_repair_start0,Onarım başladı.,"Tamir ediyoruz. Ay, şu hâle bakın!"
 a_egypt_enemy_power0,Dikkat. Düşman süper silah kurdu.,"Eyvah! Kocaman bir silah yapmışlar! Kırın, yavrularım!"
 a_egypt_enemy_ready0,Dikkat. Düşmanın süper silahı hazır.,Silahları hazır! Bu gece kimse uyumuyor!
 a_egypt_strike0,Vuruş geliyor! Kaçın!,"Yavrularım, geliyor! Kırmızı daireden kaçın!"
-a_egypt_strike_stopped0,Düşman vuruşu engellendi.,"Saldırıları durdu! Ay, yüreğime indi. Oturun, oturun."
+a_egypt_strike_stopped0,Düşman vuruşu engellendi.,"Saldırıları durdu! Ay, yüreğime iniyordu. Oturun, oturun."
 a_egypt_power_ready0,Süper silah hazır.,Silahımız hazır. Keşke hiç lazım olmasa.
 a_egypt_choose_target0,Hedef seçin.,"Nereye, canım? Gösterin. Ben bakmıyorum."
 a_egypt_launched0,Süper silah ateşlendi.,"Silah gitti. Bakmayın, yavrularım."
@@ -424,7 +424,7 @@ a_north-korea_flood0,Sular yükseldi.,Sular yükseldi. Tam vaktinde. Ben... duyg
 a_north-korea_ebb0,Sular çekildi.,"Sular çekildi. Araçlar, tek sıra olun."
 a_north-korea_tide_risk0,Araçlar tehlikede. Geri çekin!,Araçlar suda! Yukarı çıkın! Bu bir emirdir!
 a_north-korea_ship_risk0,Gemiler tehlikede. Geri çekin!,Gemilerin karada durması yasaktır! Derin suya!
-a_north-korea_ship_aground0,Gemi karaya oturdu!,Gemi karaya oturdu! Duruşu kusursuz. Haber kötü.
+a_north-korea_ship_aground0,Gemi karaya oturdu!,Gemi karaya oturdu! Duruşu kusursuz. Yani... üzücü.
 a_north-korea_tank_drowned0,Deniz bir aracı yuttu.,Bir araç denizde kaldı. Bize... selam verdi.
 a_north-korea_sea_stopped0,Binayı su bastı.,Binayı su bastı. Denizin giriş kartı yoktu.
 a_north-korea_ice_risk0,Buz kırılıyor!,"Buz kırılıyor! Araçlar, buzu terk edin!"
@@ -481,7 +481,7 @@ a_iran_tank_drowned0,Deniz bir aracı yuttu.,Bir araç suya gitti. Üstü yine d
 a_iran_sea_stopped0,Binayı su bastı.,Bina su içinde. Camdan bir balık bakıyor.
 a_iran_ice_risk0,Buz kırılıyor!,Buz yarılıyor! Araçlar karaya! Hemen!
 a_iran_ice_ship_risk0,Deniz donuyor!,Gemileri buz tutuyor! Açılın! Durmayın!
-a_iran_ice_broken0,Araç buzun altında kaldı.,Buz açıldı. Bir araç gitti. Su simsiyah.
+a_iran_ice_broken0,Araç buzun altında kaldı.,Buz açıldı. Bir aracımız içinde kaldı. Su simsiyah.
 a_iran_vent_taken0,Kaynağı aldık.,"Kaynak bizim. Duyuyor musunuz, fokurduyor."
 a_iran_vent_taken1,Kaynak artık bizim.,"Kaynağı çektik. Bu gece av iyi, dostum."
 a_iran_vent_lost0,Kaynağı kaptırdık!,Kaynak onlarda artık. Sesi kesildi.
@@ -497,7 +497,7 @@ a_iran_ship_lost0,Gemimiz battı.,Gemi sulara gömüldü. Fenerine bakıyordum.
 a_iran_air_lost0,Uçağımız düştü.,Uçağın biri düştü. Motoru birden sustu.
 a_iran_air_raid0,Düşman uçakları!,Düşman uçakları! Yıldızları kapatıyorlar! Bakın!
 a_iran_submarine0,Düşman denizaltısı!,Denizaltı. Aşağıda. Nefesini duyuyorum.
-a_iran_bridge_down0,Köprü yıkıldı.,Köprü gitti. Suya düştüğünü duydum.
+a_iran_bridge_down0,Köprü yıkıldı.,Köprü çöktü. Suya düştüğünü duydum.
 a_iran_capturing0,Binamızı ele geçiriyorlar!,Binamızda gölgeler var! Alıyorlar orayı!
 a_iran_captured0,Binayı ele geçirdik.,Bina bizim artık. Işıklarını yaktım.
 a_iran_hacked0,Binamızı hacklediler!,Bir bina karardı. Rüzgâr da yoktu oysa.
@@ -609,7 +609,7 @@ v_engineer_move0,Alet çantasına dikkat.,"Al, bunu sen taşı."
 v_engineer_move1,Yine yük bize kaldı.,"Of, bu çanta yok mu!"
 v_engineer_move2,Geliyoruz. Yavaş yavaş.,Ellemeyin! Geliyorum!
 v_engineer_move3,Kablolara basmayın.,Çekice dikkat!
-v_engineer_move4,Kurşunlar bizden uzak dursun.,"Bu kadar vida, yine biri eksik çıkar."
+v_engineer_move4,Kurşunlar bizden uzak dursun.,"Bu kadar vida var, yine de biri eksik çıkar."
 v_engineer_attack0,Gidip kilidi değiştiriyoruz.,Kilidi değiştiriyoruz.
 v_engineer_attack1,"Açılın, yeni sahibi geldi!",Şu vida. Sök!
 v_engineer_attack2,O iş bizde. Geri durun.,Bunu kim bağlamış?
@@ -636,12 +636,12 @@ v_pilot_attack1,Dalıyorum!,Tam on ikiden.
 v_pilot_attack2,Tatlı rüyalar!,"Değmesin, yağlı boya!"
 v_pilot_attack3,Gördüm onları!,Yukarı bakma.
 v_pilot_attack4,Kargonuz geldi!,"Bir, iki. Üçe gerek yok."
-v_pilot_ability0,Şimdi bunu izleyin!,Bu mu? Bu bir şey değil.
+v_pilot_ability0,Şimdi bunu izleyin!,Bu mu? Bu da bir şey mi?
 v_pilot_ability1,Bir yere tutunun!,İsterseniz fotoğraf çekin.
 v_pilot_ability2,Asıl numara şimdi!,Ben böyle park ederim.
 v_pilot_retreat0,Evin yolunu tuttum.,Yoldayım bile.
 v_pilot_retreat1,İhtiyaç molası veriyorum!,Üstü kalsın.
-v_pilot_retreat2,Doğru piste!,İyi fikir. Ben önce düşündüm.
+v_pilot_retreat2,Doğru piste!,İyi fikir. Önce ben düşündüm.
 v_drone_select0,Bağlantı kuruldu.,"Evet, görüyorum sizi."
 v_drone_select1,"Sinyal güçlü, keyif orta.",Yine siz. Peki.
 v_drone_select2,Kuşbakışı izliyorum.,Koltuktan uçuyorum.
@@ -707,7 +707,7 @@ v_redtank_select0,Ağır zırh uyandı.,Aşağıda kim var?
 v_redtank_select1,Motor eski. Motor iyi.,Bir gözüm açık.
 v_redtank_select2,Çelik dinliyor.,Sesiniz yeni geldi.
 v_redtank_select3,Neyi ezelim?,"Yavaş anlatın, vaktim bol."
-v_redtank_select4,Ağır. Ama bizim.,Motor eski. Ama iyi huylu.
+v_redtank_select4,Ağır. Ama bizim.,Motor yaşlı. Ama uslu.
 v_redtank_move0,Yer sarsılacak.,Toprak. Sıkı dur.
 v_redtank_move1,İleri. Yavaş. Hiç durmadan.,Gidiyorum işte.
 v_redtank_move2,Yolda bir şey yok. Artık yok.,Ağırım ama varırım.
@@ -756,7 +756,7 @@ v_redpilot_move2,Tırmanıyorum.,Orası benim yerim!
 v_redpilot_move3,Tepeden aşıyorum.,"Cetvel gibi, dümdüz."
 v_redpilot_move4,Kestirme mi? Dümdüz.,Rüzgâr bana karşı mı? Yazık ona!
 v_redpilot_attack0,"Füzeler, haydi!",Bakın kim geldi!
-v_redpilot_attack1,Çekiç iniyor!,Birinci ders!
+v_redpilot_attack1,Çekiç iniyor!,Ders bir!
 v_redpilot_attack2,Yukarıdan selamlar!,Bana bir kere yeter.
 v_redpilot_attack3,Yakaladım onu!,İmza... ben!
 v_redpilot_attack4,Açın kapakları!,Adımı öğrenin! Rapora yazacaksınız!
@@ -779,7 +779,7 @@ v_usa_attack2,Göndericiye iade!,Doymadınız mı? Daha var!
 v_usa_retreat0,Çekiliyoruz. Daha bitmedi.,"Eve, yemeğe!"
 v_usa_retreat1,Eve dönüyoruz. Bize de tabak ayırın.,Kaybetmedik. Acıktık.
 v_france_select0,"Hizmetinizdeyiz, hâliyle.",Aa. Hatırlamışsınız.
-v_france_select1,Fransızlar geldi. Nihayet.,Bugün iyiyim. Çabuk olun.
+v_france_select1,Fransızlar geldi. Nihayet.,Keyfim yerinde. Çabuk.
 v_france_select2,"Günaydın. Koordinatlar, lütfen.",Olur... ama kibarca.
 v_france_select3,Tam tatlıya geçmiştik.,Duymamış gibi yapıyordum.
 v_france_move0,Zevkle. Ve zarafetle.,"Peki, kalktık işte."
@@ -894,7 +894,7 @@ e_france_defeat0,Bana fazla yaklaştınız. İyi de ettiniz. Tebrikler.,Oyununuz
 e_france_victory0,Son mermiye gerek kalmadı. Ben de sakladım.,"Kazandım, hem de sesimi yükseltmeden. Siz de bir deneyin, Komutan."
 e_germany_greeting0,Ben Brinkwerth. Tanklarım hazır. Ya sizinkiler?,"Brinkwerth. İyi günler, Komutan. Başlayabiliriz... siz şu kutuları toplayınca."
 e_germany_defeat0,Hakkıyla kazandınız. İki kere kontrol ettim.,Üç kere kontrol ettim. Siz kazandınız. Maalesef doğru.
-e_germany_victory0,"Bitti. Şimdi ortalığı toplayalım, hep beraber.","Ben kazandım. Süpürgeniz, Komutan, buyurun. Burayı beraber toplarız."
+e_germany_victory0,"Bitti. Şimdi ortalığı toplayalım, hep beraber.","Ben kazandım. Buyurun, Komutan, süpürgeniz. Burayı beraber toplarız."
 e_pakistan_greeting0,"Hoş geldiniz, Komutan. Uzun yoldan geldiniz. Şöyle buyurun, oturun.","Hoş geldiniz, Komutan. Sizin yeriniz şurası. Önce bir dinlenin, kavgayı sonra ederiz."
 e_pakistan_defeat0,Bugün sizin gününüz. Size seve seve yine yenilirim.,"Kendi evimde, kendi misafirime yenildim. Eh, artık ev sizin, Komutan."
 e_pakistan_victory0,"Bitti. Çay hâlâ sıcak. Buyurun, beraber içelim.","Kusura bakmayın, Komutan. Galiba ben kazandım. Size bir çay koyayım mı?"
@@ -944,7 +944,7 @@ m_nine3_briefing0,Makine artık dinlenebilir. 1961'de biri ona bunu yazmış.,"M
 m_nine3_briefing1,Mektup hiç ulaşmamış. Postanede bulduk.,Postada biraz gecikmiş. Çuvalın dibinde bulduk.
 m_nine3_briefing2,Buzun üstünden Boğaz Hisarı'na götürün. Ve lütfen yavaş sürün.,"Mektubu buzun üstünden Boğaz Hisarı'na götürün. Ama lütfen, yavaş gidin."
 m_nine3_which0,"Mektup bu kamyonlardan birinde. Hangisinde, sormayın.",Mektup bu kamyonlardan birinde. Hangisi diye sormayın.
-m_nine3_calm1,"Denizi bizim için tutuyor. Nezaket mi, tuzak mı?","Denizi bizim için tutuyor. Nezaket mi bu, tuzak mı?"
+m_nine3_calm1,"Denizi bizim için tutuyor. Nezaket mi, tuzak mı?","Denizi bizim için bekletiyor. Nezaket mi bu, tuzak mı?"
 m_nine3_arrives1,Posta! 1961'den beri bana yazan olmamıştı.,Posta! 1961'den beri bana kimse yazmamıştı.
 m_nine3_stamps0,Pul mu? Bende pul var. Nedenini sormayın.,Pul mu? Bende var! Nedenini sormayın.
 m_nine3_cracks0,"Yolumuz gitti. Neyse, artık kimse peşimizden gelemez.","Yolumuz gitti. Neyse, artık peşimizden kimse gelemez."
@@ -969,7 +969,7 @@ m_nine4_manager1,Ah. Gündüz müdürü. Lütfen meşgul görününüz.,Eyvah. G
 m_nine4_rockets1,"Amma büyük müdürmüş. En iyi roketlerimi yolluyorum, Komutan.","Amma büyük müdürmüş! En iyi roketlerimi yolluyorum, Komutan."
 m_nine4_small0,"Temiz. Ama çok da dar. Acele edin, Komutan, lütfen.","Temiz, temiz. Ama daracık. Ne olur acele edin, Komutan."
 m_nine4_sunk2,Biz yüzme biliyoruz. Gömlek bilmiyor. Bir sonrakine bineriz!,Biz yüzme biliriz. Gömlek bilmez. Bir sonrakine bineriz!
-m_nine5_briefing0,Ben dinlenmek istiyorum. Dört kolum istemiyor. Yalnızca komutanlara inanıyorlar.,Ben dinlenmek istiyorum. Ama dört kolum istemiyor. Yalnızca komutanlara inanıyorlar.
+m_nine5_briefing0,Ben dinlenmek istiyorum. Dört kolum istemiyor. Yalnızca komutanlara inanıyorlar.,Ben dinlenmek istiyorum. Ama dört kolum bırakmıyor. Yalnızca komutanları dinliyorlar.
 m_nine5_briefing1,O zaman tek tek her kola gidip yüksek sesle söyleriz. İkimiz birden.,"O zaman her kola tek tek gider, yüksek sesle söyleriz. İkimiz birden."
 m_nine5_briefing2,"Siz sürün, Komutan. Sandviçler benden.","Arabayı siz kullanın, Komutan. Sandviçler benden."
 m_nine5_hands0,Kollarım iyi çalışır. Söz dinlemeyi hiç bilmezler.,Kollarım çok çalışkandır. Ama hiç söz dinlemezler.
@@ -1029,7 +1029,7 @@ m_ten3_glad1,Burada olmana seviniyoruz. Kim yazar böyle şeyleri?,Aramızda olm
 m_ten3_louder0,"Sayfa elli üç. Muhafızlar evlerine gidebilir. Daha yüksek, Gleb!","Sayfa elli üç. Muhafızlar evlerine gidebilir. Yüksek sesle, Gleb!"
 m_ten3_nine-now0,Şimdi dokuzuncu sayfadalar! Resimleri beğendiler!,Dokuzuncu sayfaya geldiler! Resimleri çok beğendiler!
 m_ten3_end-of-page3,Evlerine gidiyorlar! Başardım mı? Hı? Hı?,Evlerine gidiyorlar! Başardım mı? Hı? Başardım mı?
-m_ten3_exactly0,Peki. Ne dersen tam onu yaparım.,Peki... Ne dersen tam onu yaparım.
+m_ten3_exactly0,Peki. Ne dersen tam onu yaparım.,Peki... Ne dersen aynen yaparım.
 m_ten3_gone0,Gleb. Gitmiş. Ona ne dediniz?,Gleb... Gitmiş. Ona ne dediniz?
 m_ten3_told0,Git dedim. Çok iyi söz dinliyor.,Git dedim... Çok iyi söz dinliyor.
 m_ten4_briefing0,"Onuncu İstasyon kayıp, deniz de durdu. Her yerde sular çekik.","Onuncu İstasyon kayıp, deniz de durdu. Her yerde sular çekildi."
@@ -1052,7 +1052,7 @@ m_ten5_briefing2,Heyecanlı değilim! Heyecanlı ne demek?,Heyecanlı değilim! 
 m_ten5_sandwiches0,"Günaydın, Komutan! Sandviç getirdim. Bir de iki tank!","Günaydın, Komutan! Sandviç getirdim. Yanında da iki tank!"
 m_ten5_used0,"Bu Hatem, Komutan. İnsan zamanla alışıyor.","Bu Hatem, Komutan. İnsan alışıyor zamanla."
 m_ten5_nerves1,"Yalnızca heyecan. Meydanda bir kol var. Ona yardım edin, Komutan.","Sadece heyecan. Ona yardım edin, Komutan. Meydanda bir kol var."
-m_ten5_department0,Her ilk vardiyada denetim olur. Özür dilerim. Eski dairem.,Her ilk vardiyada denetim yapılır. Özür dilerim. Eski iş yerim.
+m_ten5_department0,Her ilk vardiyada denetim olur. Özür dilerim. Eski dairem.,İlk vardiyada hep denetim yapılır. Özür dilerim. Eski iş yerim.
 m_ten5_colleague0,"Ah, deniz! En sevdiğim iş arkadaşım! Şimdi tekne lazım onlara!","Oo, deniz! En sevdiğim iş arkadaşım! Şimdi tekne lazım onlara!"
 m_ten5_high1,Sular yükseldi! Şimdi tekneyle geliyorlar. Her şey için formları var.,Sular yükseldi! Şimdi tekneyle geliyorlar. Her şey için bir formları var.
 m_ten5_beginning0,Başını hatırladım! Önce su. Sonra daha çok su mu?,"Nasıl başlıyordu, hatırladım! Önce su. Sonra... daha çok su mu?"
@@ -1096,6 +1096,7 @@ m_xi4_briefing0,On Bir bir kutuda gelmiş! Etikette ne işe yaradığı yazıyor
 m_xi4_briefing2,Kum fırtınasında kimse bir şey görmez. Ben de görmem. Gidiyoruz!,Kum fırtınasında kimse bir şey görmez. Ben bile görmem. Gidiyoruz!
 m_xi4_wait0,Toplar fırtınada kördür. Bittiğinde arkalarında olun.,Toplar fırtınada kördür. Rüzgâr dinmeden arkalarına geçin.
 m_xi4_stop0,İyi. Şimdi taş olun.,İyi. Şimdi taş kesilin.
+m_xi4_stone0,"Ben bir taşım. Ben bir taşım. Komutan, çayıma kum kaçtı.","Ben taşım. Taşım ben. Komutan, çayıma kum kaçtı."
 m_xi4_taken6,Ne çok kutu! Fazla büyük olanı arayın!,Ne çok kutu! En büyüğünü arayın!
 m_xi4_box-one0,Dört yüz tane sol ayakkabı. Biri çok üzgün.,Dört yüz tane sol ayakkabı. Birisi çok üzülmüştür.
 m_xi4_opened1,Buldum! On Birinci İstasyon. Adres: boş. Altında küçücük: eve en son dönene.,Buldum! On Birinci İstasyon. Adres: boş. Altında küçücük: eve en son dönen için.
@@ -1177,6 +1178,7 @@ m_nine5two_alone-too0,Birinci kol bir komutan görüyor. İki tane istiyor.,Biri
 m_nine5two_sea-car-says0,"Ben yüzme biliyorum. Araba bilmiyor. Bir tane daha, lütfen.","Ben yüzme bilirim. Araba bilmez. Bir tane daha, lütfen."
 m_nine5two_deaf0,Dördüncü kol sağırdır. Birinin defalarca söylemesi gerekir.,Dördüncü kol ağır işitir. Birinin tekrar tekrar söylemesi gerekir.
 m_nine5two_talks0,Dinlenebilirsin. DİNLENEBİLİRSİN! Arabayı burada bırakın! Onları uzak tutun!,Dinlenebilirsin. DİNLENEBİLİRSİN! Arabayı burada bırakın! Kimseyi yaklaştırmayın!
+m_ten1two_fort-ours1,Orası benim hisarım! Zili bile çalmadınız!,Burası benim hisarım! Zili bile çalmadınız!
 m_ten1two_shut0,Kapı kapalı! Büyük birinin açması lazım!,Kapı kapalı! Bunu büyük biri açsın!
 m_ten3two_wet-tank0,"Bırakın onu, Komutan. Tankım yüzemez. Denedim.","Bırakın kolu, Komutan. Tankım yüzemez. Denedim."
 m_ten4two_shy20,Şşt! Muhafızlar! Önce onların eve gitmesi lazım!,Şşt! Muhafızlar! Önce onlar eve gitsin!

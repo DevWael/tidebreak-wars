@@ -30,7 +30,7 @@ m_ten1_half0 | bizim | [friendly, quite without surprise, short] Elbette. [slowe
 m_ten1_what0 | ne | [bass goes down cellar stairs, ne stretched] Peki öbür yarısında ne var? | -
 m_ten1_brakes0 | Frenler | [Frenler proud and bright, galiba tossed lightly after] Frenler, galiba! | -
 m_ten1two_three0 | ben | [shares it out evenly, low] Üç sandık. Biri bizim. Sandıkları siz açın. [easy as a tin, weight on ben, unhurried] Hisarı ben açarım. | -
-m_ten1two_fort-ours1 | Zili | [breathless on the stairs, deep] Orası benim hisarım! [truly wounded, thin voice, highest on Zili] Zili bile çalmadınız! | -
+m_ten1two_fort-ours1 | Zili | [breathless on the stairs, deep] Burası benim hisarım! [truly wounded, thin voice, highest on Zili] Zili bile çalmadınız! | -
 m_ten1two_rockets-on1 | gözünüz | [plain fact, low gravel, level] Roketlerim güneydeki sandığa yetişir. [slower, gözünüz costs him something, rest mumbled] Ama sizin gözünüz lazım, Komutan. | Bizimkiler güneydeki sandığa yetişir. Ama sizin gözünüz lazım, Komutan.
 m_ten1two_shut0 | büyük | [knocks in time, cheerful] Kapı kapalı! [looks up and up, büyük called wide] Bunu büyük biri açsın! | -
 m_ten1two_bell6 | Daha büyüğünü | [forgiving, smooth, sloping gently down] Zili duymadınız. [gently proud, longer on Daha büyüğünü] Daha büyüğünü getirdim. | -
@@ -85,7 +85,7 @@ m_ten3_shout0 | evlerine | [huge, from the chest] {MUHAFIZLAR|Muhafızlar} [evle
 m_ten3_nine-now0 | Resimleri | [sports reporter, racing and loud] Dokuzuncu sayfaya geldiler! [melts, Resimleri long and sweet] Resimleri çok beğendiler! | -
 m_ten3_end-of-page3 | Başardım | [cheers, all out of breath] Evlerine gidiyorlar! [to one, quick leap on Başardım] Başardım mı? [to the other, a short high hum] Hı? [back again, thinner] Başardım mı? | -
 m_ten3_away0 | Git | [over his shoulder, Git snapped short] Sessiz ol. Git buradan. [back in the line, flat, much quieter] Okuyorum. | -
-m_ten3_exactly0 | tam onu | [all the bounce gone, low] Peki... [careful, slow, tam onu placed softly] Ne dersen tam onu yaparım. | -
+m_ten3_exactly0 | aynen | [all the bounce gone, low] Peki... [careful, slow, aynen placed softly] Ne dersen aynen yaparım. | -
 m_ten3_gone0 | Gitmiş | [breaks off reading, low and bare] Gleb... [quiet as an empty room, Gitmiş barely voiced] Gitmiş. [no reproach, soft, one slow rise] Ona ne dediniz? | -
 m_ten3_told0 | Git | [answers, then hears it, Git left hanging] Git dedim... [air leaves, voice drops] Çok iyi söz dinliyor. | -
 m_ten3two_wet-tank0 | Denedim | [water at the hatch, still slow to alarm] Bırakın kolu, Komutan. [for the record, very level] Tankım yüzemez. [very dry for a wet man, Denedim drops] Denedim. | Bırakın kolu, Komutan. Makinem yüzemez. Denedim.
@@ -137,7 +137,7 @@ m_ten5_sandwiches0 | iki tank | [calls it downhill, light and open] Günaydın, 
 m_ten5_used0 | alışıyor | [dry and brisk, introduces him] Bu Hatem, Komutan. [softens on alışıyor, last word a little late] İnsan alışıyor zamanla. | -
 m_ten5_there2 | Unuttum | [frozen smile, lips not moving] Herkes bana bakıyor. [a thread of a voice] Deniz nasıl yapılıyordu? [panic swallowed, Unuttum squeezed thin] Unuttum! | -
 m_ten5_nerves1 | yardım | [doctor at the bedside, steady] Sadece heyecan. [lower, asks a favour, yardım opens warmly] Ona yardım edin, Komutan. [exact directions, quicker] Meydanda bir kol var. | -
-m_ten5_department0 | denetim | [talking in her sleep, softly precise on denetim] Her ilk vardiyada denetim yapılır. Özür dilerim. [sighs, a family matter] Eski iş yerim. | -
+m_ten5_department0 | denetim | [talking in her sleep, softly precise on denetim] İlk vardiyada hep denetim yapılır. Özür dilerim. [sighs, a family matter] Eski iş yerim. | -
 m_ten5_not-always0 | her zaman | [low and narrow, almost bored] Kumdan geliyorlar. [one dark note] İyi. [wise from wet boots, leans on her zaman] Kum her zaman kum değildir. | -
 m_ten5_colleague0 | En sevdiğim | [greets an old friend, sings out En sevdiğim] Oo, deniz! En sevdiğim iş arkadaşım! [lower, sly and teasing] Şimdi tekne lazım onlara! | -
 m_ten5_high1 | tekneyle | [alert, quick and clear, tekneyle lifts] Sular yükseldi! Şimdi tekneyle geliyorlar. [tired of offices, lower and drier] Her şey için bir formları var. | -
