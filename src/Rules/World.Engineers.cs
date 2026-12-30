@@ -27,18 +27,20 @@ public sealed partial class World
     {
         const int Near = 5000; // less than IsAtWork asks for, because a crew may stand a step beside its cell
         Mover kind = Kind[i];
-        int region = Map.Region(kind, CellOf(i)), middle = CellOf(building), cx = middle % Map.Width, cy = middle / Map.Width, best = -1;
+        int region = Map.Region(kind, CellOf(i)), middle = CellOf(building), cx = middle % Map.Width, cy = middle / Map.Width, best = -1, wet = -1;
         int wide = TypeOf(building).Wide / 2 + Near / Map.CellSize + 1, deep = TypeOf(building).Deep / 2 + Near / Map.CellSize + 1;
-        long nearest = long.MaxValue;
+        long nearest = long.MaxValue, nearestWet = long.MaxValue;
+        bool swims = TypeOf(i).Robs && (TypeOf(building).OnWater || Legs[building]); // a spy works on the door from the water too, see Rob
         for (int y = Math.Max(0, cy - deep); y <= Math.Min(Map.Height - 1, cy + deep); y++)
             for (int x = Math.Max(0, cx - wide); x <= Math.Min(Map.Width - 1, cx + wide); x++)
             {
                 int cell = y * Map.Width + x;
                 if (Map.Region(kind, cell) != region || Distance(i, cell) >= nearest || FarFrom(building, Map.CentreX(cell), Map.CentreY(cell), Near + 1000) > Near) continue;
-                if (Map.IsClosed(Map.Shore(kind), cell, Tick) || !Map.CanPark(kind, cell)) continue;
-                (nearest, best) = (Distance(i, cell), cell);
+                if (!Map.CanPark(kind, cell)) continue;
+                if (!Map.IsClosed(Map.Shore(kind), cell, Tick)) (nearest, best) = (Distance(i, cell), cell);
+                else if (swims && Distance(i, cell) < nearestWet) (nearestWet, wet) = (Distance(i, cell), cell);
             }
-        return best;
+        return best >= 0 ? best : wet;
     }
 
     /// <summary>What a crew has its hands on now: it repairs it, or takes it over. -1: nothing. Only for the eye.</summary>

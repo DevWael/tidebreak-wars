@@ -2627,7 +2627,8 @@
   "{0} from the {1}, against {2}": "{0} с {1}, цель: {2}",
   "Take this side": "Беру эту сторону",
   "Great wave": "Большая волна",
-  "AT HIGH WATER": "В ПРИЛИВ"
+  "AT HIGH WATER": "В ПРИЛИВ",
+  "Your ally is in danger": "Ваш союзник под ударом"
  },
  "powers of a commander": {
   "Smoke": "Дым",
@@ -3617,7 +3618,8 @@
   "Coast": "Берег",
   "Wins in a row": "Побед подряд",
   "With praise": "С похвалой",
-  "No praise": "Без похвалы"
+  "No praise": "Без похвалы",
+  "Beat this one: all give up": "Разбейте его: сдадутся все"
  },
  "upgrades": {
   "Arc Rounds": "Разряд",
@@ -4252,7 +4254,15 @@
   "If we win": "Если победим",
   "The last battle": "Последний бой",
   "At your side": "Рядом с вами",
-  "The whole coast": "Весь берег"
+  "The whole coast": "Весь берег",
+  "This match ends": "Этот матч закончится",
+  "Main building destroyed": "Штаб разрушен",
+  "{0} left to destroy": {
+   "one": "Осталось разрушить: {0}",
+   "few": "Осталось разрушить: {0}",
+   "many": "Осталось разрушить: {0}",
+   "other": "Осталось разрушить: {0}"
+  }
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "ЗАВОЕВАНИЕ",
@@ -4267,7 +4277,7 @@
  },
  "game/MatchScreens.cs": {
   "To the map": "К карте",
-  "Destroy the base of {0}": "Уничтожьте базу: {0}"
+  "Destroy the base of {0}: then all give up": "Уничтожьте базу, и сдадутся все: {0}"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "Одну вы у меня забрали. Радуйтесь, пока она ваша.",
@@ -4349,7 +4359,17 @@
   "Tonight my boats are quiet for you.": "Этой ночью мои катера молчат ради вас.",
   "No nest is empty by accident. Look up, all around.": "Гнёзда пусты не случайно. Посмотрите вверх, вокруг.",
   "The sky is quiet now. Listen. It is yours.": "Небо теперь тихое. Послушайте. Оно ваше.",
-  "My wings know your colour now. They like it.": "Мои крылья теперь знают ваш цвет. Он им нравится."
+  "My wings know your colour now. They like it.": "Мои крылья теперь знают ваш цвет. Он им нравится.",
+  "Next time I fly on your wing.": "В следующий раз я лечу с вами рядом.",
+  "The guns sleep. I go back to my piano.": "Орудия спят. Я возвращаюсь к роялю.",
+  "I leave my wrench here. Something always breaks.": "Оставляю вам свой гаечный ключ. Что-нибудь всегда ломается.",
+  "The kettle is on. The door is open.": "Чайник на огне. Дверь открыта.",
+  "A race tomorrow? Without guns this time!": "Завтра гонка? На этот раз без пушек!",
+  "Now I go fishing. Bring bread.": "Теперь на рыбалку. Хлеб захватите.",
+  "Set up the board. We play again.": "Расставляйте фигуры. Сыграем ещё раз.",
+  "My mother cooks for everyone. Come hungry!": "Мама готовит на всех. Приходите голодными!",
+  "Leave one light on for my boats.": "Оставьте один огонь для моих катеров.",
+  "My birds build nests in your guns now.": "Мои птицы теперь вьют гнёзда в ваших пушках."
  },
  "data/conquest/coast.json": {
   "White Cape": "Белый мыс",
@@ -5182,6 +5202,7 @@
   "Swims fast, and nobody sees her in deep water": "Быстро плавает, и на глубине её никто не видит",
   "A spy in your base": "Шпион на вашей базе",
   "Watched! Go away": "Замечен! Уходите",
-  "Goes to rob": "Идёт грабить"
+  "Goes to rob": "Идёт грабить",
+  "If you leave, this battle waits on the map": "Если выйдете, этот бой подождёт вас на карте"
  }
 }
