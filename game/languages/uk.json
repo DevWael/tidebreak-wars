@@ -1502,6 +1502,7 @@
   },
   "HOW TO PLAY": "ЯК ГРАТИ",
   "No matches yet": "Матчів ще немає",
+  "No matches yet#replays": "Матчів ще немає",
   "{0} won, {1} lost": "{0} виграно, {1} програно",
   "{0} medals": {
    "one": "{0} відзнака",
@@ -1612,6 +1613,8 @@
   "Four teams of 2": "Чотири команди по 2",
   "Your country": "Ваша країна",
   "Random": "Випадково",
+  "Random#place": "Випадково",
+  "{0}#level": "{0}",
   "Closed": "Закрито",
   "{0} starts very near to you": "Старт зовсім поруч із вами: {0}",
   "{0} start very near to you": "Старт зовсім поруч із вами: {0}",
@@ -1682,6 +1685,7 @@
   "-{0}% distance to find them": "Відстань виявлення -{0}%",
   "-{0}% when the target has no light": "-{0}%, якщо ціль без світла",
   "Back to normal": "Скинути",
+  "Back to normal#camera": "Скинути",
   "Fewer orders": "Менше наказів",
   "All orders": "Усі накази"
  },
@@ -2166,7 +2170,10 @@
   "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "Великий транспортний гелікоптер. Бере 6 загонів солдатів або 3 машини. Без зброї.",
   "Everybody out": "Усі назовні",
   "Set the flag": "Поставити прапорець",
-  "Press {0}, then {1} on the glowing vent.": "Натисніть {0}, тоді {1} на гейзері, що світиться."
+  "Press {0}, then {1} on the glowing vent.": "Натисніть {0}, тоді {1} на гейзері, що світиться.",
+  "Flies home to load": "Летить по боєзапас",
+  "The bomber was shot down": "Бомбардувальник збито",
+  "The missile was shot down": "Ракету збито"
  },
  "battle: building and money": {
   "Needs {0}": "Треба: {0}",
@@ -2652,7 +2659,6 @@
   "CHOOSE": "ВИБІР",
   "You earn them in battle. Next choice at {0}.": "Їх дають за бій. Наступний вибір: {0}.",
   "You earn them in battle.": "Їх дають за бій.",
-  "Does": "Дія",
   "Against it": "Проти",
   "Lost most to": "Головна причина втрат",
   "Answer": "Відповідь",
@@ -3703,7 +3709,12 @@
   "Restart mission": "Почати заново",
   "Next mission": "Наступна місія",
   "Try again": "Ще спроба",
-  "About {0} minutes": "близько {0} хвилин",
+  "About {0} minutes": {
+   "one": "близько {0} хвилини",
+   "few": "близько {0} хвилин",
+   "many": "близько {0} хвилин",
+   "other": "близько {0} хвилин"
+  },
   "All your units are lost.": "Ви втратили всі юніти.",
   "Your base is lost.": "Ви втратили базу.",
   "Station Nine": "Дев’ята станція",
@@ -5102,6 +5113,7 @@
   "If we lose": "Якщо програємо",
   "Holds#region": "Вистоїть",
   "Lost#region": "Втрачено",
+  "Lost#if we stay away": "Втрачено",
   "Won#region": "Здобуто",
   "WAVE {0} BEATEN": "ХВИЛЮ {0} ВІДБИТО",
   "GREAT WAVE {0} BEATEN": "ВЕЛИКУ ХВИЛЮ {0} ВІДБИТО",

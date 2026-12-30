@@ -121,6 +121,9 @@ public sealed partial class Snapshot
     // Of aircraft: volleys left, whether it stands on its field, and how it leans in a turn.
     public readonly int[] Ammo = new int[Capacity];
     public readonly bool[] Landed = new bool[Capacity];
+    /// <summary>Of a jet that has dropped everything: the cell of the pad it flies home to, else -1. And how far it has loaded there, from 0 to 1.</summary>
+    public readonly int[] FliesTo = new int[Capacity];
+    public readonly float[] Loaded = new float[Capacity];
     public readonly int[] Figures = new int[Capacity]; // how many of a squad are left
     public readonly bool[] Swims = new bool[Capacity], Active = new bool[Capacity], Jammed = new bool[Capacity]; // infantry in deep water; its ability works now; a drone that an enemy jams
     /// <summary>Of a submarine: whether it is under water, and why not. Silent: it does all it can to stay hidden.</summary>
@@ -275,6 +278,9 @@ public sealed partial class Snapshot
             Figures[i] = world.FiguresOf(i);
             Ammo[i] = world.Ammo[i];
             Landed[i] = world.Air[i] == AirState.Landed && world.TypeOf(i).Jet;
+            bool empty = world.TypeOf(i) is { Jet: true, Ammo: > 0 } && Ammo[i] == 0;
+            FliesTo[i] = empty && world.PadPlace(i) is var (padX, padY) ? world.Map.CellAt(padX, padY) : -1;
+            Loaded[i] = empty && Landed[i] ? Math.Clamp((world.Tick - world.AirSince[i]) / (float)Math.Max(1, world.TypeOf(i).RearmTicks), 0, 1) : 0;
             Moving[i] = world.TypeOf(i).Jet ? !Landed[i] : world.IsMoving(i);
             Destination[i] = world.Destination(i);
             bool mine = Player[i] == Battle.Player;

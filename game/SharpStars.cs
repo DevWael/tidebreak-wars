@@ -56,19 +56,24 @@ internal static class SharpStars
             // The sign, the number and the words stand in one line below it, in the middle.
             float words = Look.Wide(text, 23, Look.Strong), sum = number == "" ? 0 : Look.Wide(number, 34, Look.Title) + 10, left = Math.Max(8, (box.Size.X - 44 - sum - words) / 2);
             Look.Icon(on, sign, new Vector2(left + 16, 147), 32, Menu.Ink);
-            if (number != "") Look.Plain(on, new Vector2(left + 42, 159), number, 34, Menu.Gold, font: Look.Title);
-            Look.Plain(on, new Vector2(left + 44 + sum, 155), text, Menu.Letters(text, 23, box.Size.X - left - 52 - sum, Look.Strong), Menu.Ink, font: Look.Strong);
+            int fit = Menu.Letters(text, 23, box.Size.X - left - 52 - sum, Look.Strong);
+            // Arabic says "stop the vehicles: 16", with the number behind its words.
+            bool behind = Language.Rtl && number != "";
+            if (number != "") Look.Plain(on, new Vector2(behind ? left + 54 + Look.Wide(text, fit, Look.Strong) : left + 42, 159), number, 34, Menu.Gold, font: Look.Title);
+            Look.Plain(on, new Vector2(left + 44 + (behind ? 0 : sum), 155), text, fit, Menu.Ink, font: Look.Strong);
             Look.Straight(on);
             return;
         }
         Look.Icon(on, sign, new Vector2(78, middle), aim ? 42 : 36, Menu.Ink);
         float x = 108;
+        int letters = Menu.Letters(text, 23, RoomOf(on, number), Look.Strong);
+        bool after = Language.Rtl && number != "";
         if (number != "")
         {
-            Look.Plain(on, new Vector2(x, middle + 14), number, 40, Menu.Gold, font: Look.Title);
-            x += Look.Wide(number, 40, Look.Title) + 12;
+            Look.Plain(on, new Vector2(after ? x + Look.Wide(text, letters, Look.Strong) + 12 : x, middle + 14), number, 40, Menu.Gold, font: Look.Title);
+            if (!after) x += Look.Wide(number, 40, Look.Title) + 12;
         }
-        Look.Plain(on, new Vector2(x, middle + 8), text, Menu.Letters(text, 23, RoomOf(on, number), Look.Strong), Menu.Ink, font: Look.Strong);
+        Look.Plain(on, new Vector2(x, middle + 8), text, letters, Menu.Ink, font: Look.Strong);
         Look.Straight(on);
     }
 
@@ -84,6 +89,22 @@ public sealed partial class GoalPanel
     public string[] StarsSaid { get; private set; } = [];
     private int[] _counts = [];
     private double[] _since = [];
+
+    /// <summary>What is counted beside a star is smaller in words, "2 of 6", than as "2 / 6".</summary>
+    private static int CountSize => Language.Rtl ? 18 : 24;
+
+    /// <summary>How wide the words beside a star may be when this is counted at the end.</summary>
+    internal static float RoomOfStar(string said) => (WideBox - 6) / 2 - 56 - (said == "" ? 0 : Wide(said, CountSize, Title));
+
+    /// <summary>The words beside a star: two lines when one would run into the number.</summary>
+    internal static string[] LinesOfStar(string text, float room)
+    {
+        if (Wide(text, Least, Strong) <= room) return [text];
+        // The cut that makes the longer line as short as possible. Without spaces, as in Chinese, it may be anywhere.
+        int[] cuts = [.. Enumerable.Range(1, text.Length - 2).Where(n => text[n] == ' ')];
+        if (cuts.Length == 0) cuts = [.. Enumerable.Range(1, text.Length - 2)];
+        return cuts.Select(n => (string[])[text[..n], text[n..].Trim()]).MinBy(two => two.Max(l => Wide(l, Least, Strong)))!;
+    }
 
     private void PaintStars(Snapshot now, Vector2 at)
     {
@@ -101,7 +122,7 @@ public sealed partial class GoalPanel
             Look.Turn(this, box);
             float middle = box.GetCenter().Y;
             SharpStars.Star(this, new Vector2(box.Position.X + 21, middle), 24, met && star.Most == null, gone ? 0.45f : 1);
-            string said = star.Count == MissionCount.Seconds ? Minutes(Math.Max(0, star.Wants - count) * Tide.TicksPerSecond) : star.Wants == 0 ? $"{count}" : $"{count} / {star.Wants}"; // no text
+            string said = star.Count == MissionCount.Seconds ? Minutes(Math.Max(0, star.Wants - count) * Tide.TicksPerSecond) : star.Wants == 0 ? $"{count}" : Of(count, star.Wants);
             if (star.Count == MissionCount.Wounds) said = $"{count} / {star.Wants}%"; // no text
             StarsSaid[n] = said;
             // The last one that may be lost is a warning, and each step shines for a moment: nobody watches these two all the time.
@@ -110,10 +131,13 @@ public sealed partial class GoalPanel
             if (_counts[n] != count) { if (star.Count != MissionCount.Seconds && now.Tick > 2) _since[n] = Clock + 1.6; _counts[n] = count; }
             Color ink = gone ? Bad : last ? Kit.Warning : Ink;
             if (_since[n] > Clock) DrawRect(box.Grow(2), new Color(gone ? Bad : star.Most != null ? Kit.Warning : Gold, (float)Math.Min(1, _since[n] - Clock)), false, 3);
-            if (said != "") Plain(this, new Vector2(box.End.X - 14, middle + 9), said, 24, met && star.Most == null ? Gold : ink, HorizontalAlignment.Right, Title);
+            if (said != "") Plain(this, new Vector2(box.End.X - 14, middle + (CountSize == 24 ? 9 : 6)), said, CountSize, met && star.Most == null ? Gold : ink, HorizontalAlignment.Right, Title);
             if (gone) DrawLine(new Vector2(box.Position.X + 9, middle + 11), new Vector2(box.Position.X + 33, middle - 11), Bad, 3, true);
             string text = T(star.Text); // the same words as on the page before and after
-            Plain(this, new Vector2(box.Position.X + 40, middle + 6), text, Menu.Letters(text, 17, wide - 62 - (said == "" ? 0 : Wide(said, 24, Title)), Strong, true), ink, font: Strong);
+            float room = RoomOfStar(said);
+            string[] lines = LinesOfStar(text, room);
+            int letters = lines.Min(l => Menu.Letters(l, 17, room, Strong, true));
+            for (int l = 0; l < lines.Length; l++) Plain(this, new Vector2(box.Position.X + 40, middle + (lines.Length == 1 ? 6 : l == 0 ? -3 : 13)), lines[l], Math.Min(letters, lines.Length == 1 ? 17 : 14), ink, font: Strong);
             Straight(this);
         }
     }

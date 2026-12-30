@@ -44,6 +44,9 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
     private string NameOf(int type) => Battle.Match.World.Types[type].Name;
 
     private bool IsOwn(PowerState power) => power.Player == Battle.Player && Battle.Replay == null;
+    /// <summary>Of an ally: nobody has to destroy it.</summary>
+    private bool IsFriends(PowerState power) => power.Team == Sides.Own && !IsOwn(power) && Battle.Replay == null;
+    private string Owner(PowerState power) => IsFriends(power) ? T(Sides.NationOf(power.Player)?.Name ?? "Ally") : Sides.Enemy(power.Team);
     internal bool Lights(PowerState power, int type) => Hud.Alarms.Lights(power.Left == 0 ? AlarmKind.WeaponReady : AlarmKind.Weapon, Alarms.WeaponOf(power.Player, type));
 
     internal static string TimeOf(PowerState power) => power.Left == 0 && !power.Held ? T("READY") : Minutes(power.Left + Tide.TicksPerSecond - 1);
@@ -58,7 +61,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         if (own && Battle.Aiming == type) Part(this, box.Grow(-5), Kit.Lit);
         Slab.Line(this, new Vector2(box.Position.X, 12), new Vector2(box.Position.X, box.End.Y - 20));
         // When both sides have one, that of the enemy has his colour: two equal signs with two times cannot be told apart.
-        bool tell = !own && Hud.Alarms.Weapons.Any(w => IsOwn(w.Power));
+        bool tell = !own && !IsFriends(power) && Hud.Alarms.Weapons.Any(w => IsOwn(w.Power) || IsFriends(w.Power));
         Icon(this, IconOf(type), new Vector2(box.GetCenter().X, 32), 28, tell ? Sides.Colour(power.Team) : light);
         string time = TimeOf(power);
         // The own one that stands still for want of power looks like one that runs, unless its time says so.
@@ -67,7 +70,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         int left = more < 0 ? 0 : Hud.Alarms.Weapons.Count - more;
         if (left > 0) Plain(this, new Vector2(box.GetCenter().X, 88), $"+{left}", Kit.Small, Quiet, HorizontalAlignment.Center, Title);
         Tip tip = TipOf(power, type);
-        if (left > 0) tip = tip with { Text = tip.Text + "\n" + string.Join("\n", Hud.Alarms.Weapons.Skip(more).Select(w => $"{Sides.Enemy(w.Power.Team)}: {T(NameOf(w.Type))} {TimeOf(w.Power)}")) }; // no text
+        if (left > 0) tip = tip with { Text = tip.Text + "\n" + string.Join("\n", Hud.Alarms.Weapons.Skip(more).Select(w => $"{Owner(w.Power)}: {T(NameOf(w.Type))} {TimeOf(w.Power)}")) }; // no text
         Button(box, _ => Press(power, type), tip);
         if (own) Own = box;
     }
@@ -79,8 +82,8 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         bool own = IsOwn(power), ready = power.Left == 0 && !power.Held;
         string about = own
             ? ready ? T("Click, then choose a target.") : power.Hacked ? T("Hacked. Shoot the hacker.") : power.Held ? T("Stopped. It needs power and dry ground.") : T("The enemy sees this too. Protect it.")
-            : ready ? T("Ready to strike. Destroy it!") : power.Hacked ? T("Stopped by a hacker.") : power.Held ? T("Stopped: not enough power.") : T("Destroy it, or the power plants, in time.");
-        return new Tip(own ? NameOf(type) : $"{Sides.Enemy(power.Team)}: {T(NameOf(type))}", about, own ? Act.Power : null); // no text
+            : power.Hacked ? T("Stopped by a hacker.") : power.Held ? T("Stopped: not enough power.") : IsFriends(power) ? "" : ready ? T("Ready to strike. Destroy it!") : T("Destroy it, or the power plants, in time.");
+        return new Tip(own ? NameOf(type) : $"{Owner(power)}: {T(NameOf(type))}", about, own ? Act.Power : null); // no text
     }
 
     /// <summary>A click on the enemy's countdown shows where the building stands.</summary>
@@ -95,7 +98,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
     private void PaintStrike(Snapshot now, StrikeState strike, float y)
     {
         float left = (strike.Start + strike.Power.Warning - now.Tick) / (float)Tide.TicksPerSecond;
-        int inside = Inside(now, strike.Power, [.. strike.Places.Select(p => ((int)(p.X * 1000), (int)(p.Z * 1000)))], strike.Start + strike.Power.Warning, true);
+        int inside = Inside(now, strike.Power, [.. strike.Places.Select(p => ((int)(p.X * 1000), (int)(p.Z * 1000)))], strike.Start + strike.Power.Warning, true, Battle.Replay == null);
         string text = T($"IMPACT IN {Math.Max(0, left):0}"), more = inside > 0 ? P(inside, $"{inside} of yours in danger!", $"{inside} of yours in danger!") : T("None of yours in danger");
         float wide = Math.Max(Wide(text, Kit.Page, Title), Wide(more, Kit.Small, Strong)) + 60;
         var box = new Rect2(Size.X / 2 - wide / 2, y, wide, 54);
@@ -108,12 +111,13 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
 
     /// <summary>How many units and buildings stand in a target area, as far as the player knows. For a wave only those on low ground count.</summary>
     /// <param name="hits">The tick of the first hit.</param>
-    private int Inside(Snapshot now, Power power, (int X, int Y)[] places, int hits, bool own)
+    /// <param name="mine">Without those of the allies.</param>
+    private int Inside(Snapshot now, Power power, (int X, int Y)[] places, int hits, bool own, bool mine = false)
     {
         int count = 0;
         for (int i = 0; i < now.Count; i++)
         {
-            if (!now.Alive[i] && !now.Remembered[i] || now.Team[i] == Sides.Own != own) continue;
+            if (!now.Alive[i] && !now.Remembered[i] || now.Team[i] == Sides.Own != own || mine && now.Player[i] != Battle.Player) continue;
             int x = (int)(now.Place[i].X * 1000), y = (int)(now.Place[i].Z * 1000);
             if (Match.FromDanger(power, places, x, y) >= 0) continue;
             if (power.Works == Works.Wave && Battle.Match.World.Map.Ground[Map.CellAt(x, y)] > Match.TopOfWave(Battle.Tides, power, hits, power.Length / 2)) continue;
