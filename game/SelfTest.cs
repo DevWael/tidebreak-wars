@@ -641,6 +641,15 @@ public partial class SelfTest(Main main) : Node
             $"{route?.Legs.Count} legs, {main.Hud!.Part<OrderLines>().StepsShown} signs");
         Shoot("queue");
         CheckArrows();
+        // What stopped the game goes into stalls.txt by name: "panels" alone tells nobody where to look.
+        Spent.Switch(true);
+        Spent.TakePanel();
+        await Frames(4);
+        string painted = Spent.TakePanel().Name;
+        using (Spent.OfPanel(main.Hud!.Part<OrderLines>())) System.Threading.Thread.Sleep(60);
+        (string slow, double took) = Spent.TakePanel();
+        Spent.Switch(false);
+        Check("the panel that took longest is known by its name", painted != "" && slow == nameof(OrderLines) && took >= 50, $"{painted}, then {slow} {took:F0} ms");
         // Shift and a click on a unit is about the selection, never an order.
         int given = battle.OrdersGiven, own = battle.Selected.FirstOrDefault(i => new Rect2(300, 200, 1200, 600).HasPoint(at(battle.PlaceOf(i))), -1);
         if (own >= 0)

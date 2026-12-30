@@ -73,6 +73,10 @@ What was done:
 
 So the program has no long pictures left there. What is left is the graphics card, which makes a shader ready when it sees it for the first time. Those are made beside the menu now ([quick.md](quick.md#shaders)). `--shaders` lists the pictures in which some were still made: 19 with eight big weapons before, 8 now.
 
+**The arrows on the way of the selected units** stopped the game, from December 26 until version 0.23.1. One was drawn for each 64 points of the screen, and a place just before the eye lies millions of points away. So whenever the way of selected units ran below the camera, pictures took from a tenth of a second to minutes. The match of the owner at minute 8, 113 units with five orders in a row, seen from the usual height: 384 of 928 pictures took over 100 ms, the middle one of these 400 ms. Now only what is on the picture is drawn (`OrderLines.OnPicture`) and none of 1,800 takes over 33 ms. The dashed line from a factory to its flag had the same fault, once 886 ms. **Whoever draws along a line on the screen, piece by piece, has to cut it to the picture first,** also with `DrawDashedLine`.
+
+No test had found it: without a renderer `--firsts` ended a picture before the panels were painted. It counts them now, and `--firsts=hand` selects an army, gives it orders and flies over it (`game/Firsts.Hand.cs`). `stalls.txt` says which panel took longest.
+
 **What was behind the freezes on Low** (December 30): the engine made its shaders ahead only for the anti-aliasing in the project, and Low has another one ([quick.md](quick.md#shaders)). So each thing was made ready when it was first seen. Counted with a renderer, after the first picture of the match:
 
 | | Shaders made late |
