@@ -274,7 +274,7 @@ public sealed partial class Builder
         {
             UnitType unit = _world.Types[type];
             int good = AgainstHulls(unit);
-            if (good < 60 || _noPlace.Contains(type) || Me.PowerMade - Me.PowerUsed + Math.Min(0, unit.Power) < 0 || _match.WhyNot(_player, type) != Lack.None) continue;
+            if (good < 60 || _noPlace.Contains(type) || PlacesMany && !HasManyHands && HasNoPlace(type) || Me.PowerMade - Me.PowerUsed + Math.Min(0, unit.Power) < 0 || _match.WhyNot(_player, type) != Lack.None) continue;
             if (good > most) (most, best) = (good, type);
         }
         return best;

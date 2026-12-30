@@ -85,6 +85,7 @@ internal static class Clever
             var all = new List<Loss>[matches];
             var tells = new string[matches];
             if (args.Contains("before")) Builder.ThinksOf = (_, _) => Thought.None;
+            if (Said("with") is { } thoughts) Builder.ThinksOf = (_, _) => (Thought)int.Parse(thoughts, CultureInfo.InvariantCulture);
             World.Harmed = (world, by, victim, _) => { if (_killers.TryGetValue(world, out string[]? who)) who[victim] = world.TypeOf(by).Id; };
             Parallel.For(0, matches, parallel, n => (all[n], tells[n]) = Look(new Match(Setup(from + n, false)), from + n, minutes, args.Contains("story")));
             World.Harmed = null;
