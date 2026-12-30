@@ -124,7 +124,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
                 float cap = Look.Cap(this, at, key, most: 120);
                 KeyNames["TideClock Retreat"] = (box, new Rect2(at, cap, 25), key); // no text
             }
-            Button(plate, _ => LookAtThem(now), new Tip(means, "", Act.Retreat));
+            Button(plate, press => { if (press.ButtonIndex == MouseButton.Right || Battle.Watching) LookAtThem(now); else BringHome(now); }, new Tip(means, "", Act.Retreat));
             free -= plate.Size.X + 14;
         }
         Color colour = lit ? Colors.White : turns ? Gold : Ink;
@@ -214,7 +214,10 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         return true;
     }
 
-    /// <summary>A press on the warning shows the first of those whom the sea will take.</summary>
+    /// <summary>A press on the warning brings all of them to safety, wherever the player looks and whoever is selected. It only showed one of them before, and he drowned before the eyes of the player.</summary>
+    private void BringHome(Snapshot now) => Battle.Submit(new Command(Battle.Player, OrderKind.Retreat, Battle.CellOf(Battle.HomePlace), -1, [.. Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && Warns(now, i))]));
+
+    /// <summary>The right button shows the first of those whom the sea will take.</summary>
     private void LookAtThem(Snapshot now)
     {
         for (int i = 0; i < now.Count; i++) if (now.Alive[i] && Warns(now, i)) { Battle.LookAt(new Vector2(now.Place[i].X, now.Place[i].Z)); return; }

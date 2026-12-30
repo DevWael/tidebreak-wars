@@ -47,6 +47,10 @@ Three numbers that were the same for a long time and are not any more:
 | `sonar=40` | Hears submarines under water up to 40 m away |
 | `quiet=65` | For a submarine: sonar hears it only from 65% of its reach. A sweep finds it like every other |
 | `hacks=75` | A hacker: stops enemy buildings up to 75 m away for a while |
+| `robs=30` | A spy: he wears a mask, and works for 30 tenths of a second at the door of an enemy building. See [spies.md](spies.md) |
+| `comesback` | For a spy: he lives on after a theft. Without it he is gone |
+| `sinks=10` | For who walks: in deep water nobody finds him from further than 10 m, but sonar does |
+| `fins=300` | Swims at 300% of the speed of other soldiers |
 | `jams=48` | Enemy drones within so many m fail and fall, and missiles at its friends lose half of their hit chance. Whoever has a radar sees it wherever it is |
 | `dome=30` `store=3000` `refill=60` | A dome that reaches 30 m to each side and swallows shells, rockets, missiles and bombs from outside until its store (hit points) is empty. It then has to fill up before it stands again. Beams, lightning, flames and torpedoes pass |
 | `aura=salt:20` | Puts every enemy within 20 m into a condition of `effects.csv` |
@@ -291,6 +295,15 @@ Who flies how is a trait, never a type. `World.Flight.cs` has the low ones, the 
 - On an attack-move they keep back like all who cannot shoot (`KeepsBack`) and take what is worth most within reach (`HackValue`). The reach is longer than that of every turret.
 - `Snapshot.Hacks` has what the player may know: links to his own buildings, of his own hackers, and what he sees.
 - The computer (`Builder.Hackers.cs`) sends one or two along with its army and to vents that nobody guards, and its nearest guards go for a hacker who has shown himself.
+
+## Spies
+
+`World.Spies.cs`, `Match.Spies.cs`, `Builder.Spies.cs`. All about them is in [spies.md](spies.md).
+
+- For the rules a masked spy is **not seen** by his enemies (`TeamView.FoundWithin`), so nobody aims at him and no computer knows of him. What a person sees instead, one of his own riflemen, is only a picture: `Snapshot.PutOnMask`.
+- `World.Unmask` shows him for 10 s. What calls it is the whole list of what gives a spy away.
+- The order `Attack` on an enemy building means "rob it". What it gives hangs on the role of the building: `Match.LootOf`.
+- A computer never asks whether somebody is a masked spy. It counts how often a mask has slipped where it can see (`Builder.CatchSpies`).
 
 ## Abilities
 

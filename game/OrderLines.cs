@@ -190,13 +190,13 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
         }
         if (leg == null || leg.Blind || !Speaks(at)) return;
         Plate(this, at + new Vector2(30, 1), leg.Found ? T($"in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}") : T("no way there"), Kit.Mark, new Color(leg.Found ? Ink : Bad, strength));
-        if (Warning(leg) is { } warning) Plate(this, at + new Vector2(30, 24), warning, Kit.Mark, new Color(Bad, strength));
+        if (Warning(leg) is { } warning) Plate(this, at + new Vector2(30, 24), warning, Kit.Mark, new Color(leg.Risk == Risk.SeaFirst && leg.Wait > 0 ? Gold : Bad, strength)); // who waits is not lost
     }
 
     private string? Warning(RouteLeg leg) => leg.Risk switch
     {
         Risk.NoWayBack => T("no way back before the sea turns"),
-        Risk.SeaFirst when leg.Wait > 0 => T("the sea is there first"),
+        Risk.SeaFirst when leg.Wait > 0 => T("waits for the sea"),
         Risk.SeaFirst => T("crosses closed water"),
         _ => null,
     };

@@ -16,6 +16,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Longshot** | 450 | 11 s | 130 infantry | 4.7 m/s | 105 m | Barracks | Radar Uplink |
 | **Sky Trooper** | 500 | 11 s | 420 infantry | 4.2 m/s | 80 m | Barracks | — |
 | **Illusionist** | 550 | 12 s | 170 infantry | 3.8 m/s | 70 m | Barracks | Radar Uplink |
+| **Understudy** | 800 | 14 s | 400 infantry | 4.2 m/s | 70 m | Barracks | Radar Uplink |
 
 - **Riflemen.** Cheap soldiers with rifles. They can also shoot at drones.
   - Assault rifles: 14 bullet every 0.6 s, 45 m. Damage a second: 23 to infantry, 14 to light vehicles, 6 to tanks, 6 to ships, 23 to aircraft.
@@ -52,6 +53,10 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - F, Curtain Up: Makes 3 copies of units nearby for 25 seconds.
   - Weak against: All enemies.
   - Sea: Can swim, but slowly.
+- **Understudy.** A spy. Looks like an enemy soldier and robs enemy buildings. Comes out again after a theft. No weapon.
+  - Strong against: Buildings.
+  - Weak against: Scout drones, turrets, walls.
+  - Sea: Can swim.
 
 ### Vehicles
 
@@ -285,6 +290,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Volt Trooper** | 550 | 11 s | 450 infantry | 3.4 m/s | 65 m | Drill Hall | — |
 | **Stoker** | 400 | 9 s | 390 infantry | 3.8 m/s | 60 m | Drill Hall | — |
 | **Mesmer** | 900 | 16 s | 190 infantry | 3.6 m/s | 75 m | Drill Hall | Tech Works |
+| **Rusalka** | 500 | 12 s | 440 infantry | 4.2 m/s | 70 m | Drill Hall | Tech Works |
 
 - **Conscripts.** Very cheap soldiers with rifles. They can also shoot at drones.
   - Assault rifles: 12 bullet every 0.6 s, 42 m. Damage a second: 20 to infantry, 12 to light vehicles, 5 to tanks, 5 to ships, 20 to aircraft.
@@ -321,6 +327,10 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Strong against: Strong tanks, strong ships.
   - Weak against: Snipers, drones, turrets.
   - Sea: Can swim, but slowly.
+- **Rusalka.** A spy. Looks like an enemy soldier and robs one enemy building. No weapon.
+  - Strong against: Buildings.
+  - Weak against: Scout drones, turrets, walls, sonar.
+  - Sea: Swims fast, and nobody sees her in deep water.
 
 ### Vehicles
 
