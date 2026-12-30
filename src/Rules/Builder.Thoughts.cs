@@ -19,6 +19,10 @@ internal enum Thought
     Hands = 32,
     /// <summary>On a large map its armies gather before they attack against a single enemy too, and it finishes what it has won: Builder.Press.cs.</summary>
     Gathers = 64,
+    /// <summary>Who can hit aircraft comes to those who are under them and cannot.</summary>
+    Covers = 128,
+    /// <summary>And these come to meet him.</summary>
+    Meets = 256,
     All = -1,
 }
 
