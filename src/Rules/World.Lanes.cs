@@ -27,10 +27,14 @@ public sealed partial class World
         if (far < 15_000) return;
         long Beside(int i) => _plan[i].Count > 0 ? At(i, _plan[i][^1].Cell) : At(i, _goal[i]);
         long At(int i, int place) => place < 0 ? (Y[i] * dx - X[i] * dy) / far : (Map.CentreY(place) * dx - Map.CentreX(place) * dy) / far;
-        int[] row = [.. all.OrderBy(Beside).ThenBy(IdOf)];
-        int lanes = Math.Min(7, Numbers.Sqrt(row.Length * 2)), gap = Math.Max(Narrow, row.Max(i => TypeOf(i).Reach) * 2);
+        int lanes = Math.Min(7, Numbers.Sqrt(all.Length * 2)), gap = Math.Max(Narrow, all.Max(i => TypeOf(i).Reach) * 2);
         gap = Math.Min(gap, Broadest / (lanes - 1));
-        for (int n = 0; n < row.Length; n++) _lane[row[n]] = (n * lanes / row.Length * 2 - lanes + 1) * gap / 2;
+        // Each kind of its own takes the whole breadth: at the goal every kind has a corner for itself, so that all tanks would go behind each other.
+        foreach (IGrouping<int, int> kind in all.GroupBy(i => Type[i]))
+        {
+            int[] row = [.. kind.OrderBy(Beside).ThenBy(IdOf)];
+            for (int n = 0; n < row.Length; n++) _lane[row[n]] = ((2 * n + 1) * lanes / (2 * row.Length) * 2 - lanes + 1) * gap / 2;
+        }
     }
 
     /// <summary>The place on its lane that a unit drives to now. False where it has to keep to the way itself.</summary>
