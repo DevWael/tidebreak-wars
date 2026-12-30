@@ -110,7 +110,11 @@ public partial class Battle
                 Defeated?.Invoke(new(Sides.PlayerName(who), Sides.NationOf(who), Side, true, who == Player ? T("A friend can give you a base vehicle") : T("Give a base vehicle"), Down: true));
                 _sounds.Play("lost");
                 break;
-            case EventKind.PlayerUp: _sounds.Play("taken"); break;
+            case EventKind.PlayerUp:
+                // It comes to him where it was made, far away: the picture of it leads there, and so does the key for the base.
+                if (who == Player && Moving is >= 0 and var vehicle) Alerts.Add(AlertKind.Built, Now.Place[vehicle], vehicle, Now.Type[vehicle]);
+                _sounds.Play("taken");
+                break;
         }
     }
 }
