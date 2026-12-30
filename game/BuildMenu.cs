@@ -221,7 +221,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         DrawRect(box, placing ? Sea : ready > 0 ? Good : hot ? Ink : new Color(Line, 0.3f), false, placing ? 3 : ready > 0 || hot ? 2 : 1);
         Button(box, press =>
         {
-            if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(index);
+            if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(index, press.ShiftPressed ? WithShift : 1);
             else Battle.Build(index, press.ShiftPressed && !type.IsBuilding && type.Upgrade == null ? WithShift : 1);
         }, type.Upgrade is { } better ? new Tip(better.Name, better.Text, null, Describe(own, better)) : new Tip(type.Name, type.Job, null, Describe(own, type, now.Tick, place)));
         _pictures[index] = box;

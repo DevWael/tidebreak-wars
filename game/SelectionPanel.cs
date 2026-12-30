@@ -585,9 +585,12 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         float y = Battle.Selected.Count > 0 ? Card.Position.Y - Math.Max(GroupBar.High, Above) - 64 : Size.Y - 58;
         y -= more;
         var box = new Rect2(Mathf.Clamp(Size.X / 2 - wide / 2, 16, Math.Max(16, right - wide)), y, wide, 46 + more);
+        // While the mouse has to find a place, the strip is in nobody's way: it goes when the pointer comes, and the click counts for the ground.
+        bool seeks = Battle.Aiming >= 0 || Battle.Unfolding >= 0 || Battle.Placing >= 0 || Battle.Tool != Tool.None || Battle.Pending is not null;
+        if (seeks && !Game.Pad.InUse && Look.Seen(box).Grow(12).HasPoint(GetLocalMousePosition())) return;
         Strip = box;
         Box(this, box);
-        Area(box);
+        if (!seeks) Area(box);
         float x = box.GetCenter().X - told / 2 + 17;
         foreach ((string text, Color colour) in about)
         {
