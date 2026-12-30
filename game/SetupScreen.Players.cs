@@ -123,21 +123,24 @@ public sealed partial class SetupScreen
             Country = (MatchChoice.Country, false, id => Change(() => { MatchChoice.SetCountry(id); return ""; })), Facts = true,
             Colour = _short ? null : ColourOf(0), Place = _short || !CanPlace ? null : PlaceOf(0),
         };
-        if (MatchChoice.Survival) return new() { Country = (MatchChoice.Enemy, true, id => Change(() => { MatchChoice.SetEnemy(id); return ""; })) };
+        if (MatchChoice.Survival) return new() { Has = IsMine, Country = (MatchChoice.Enemy, true, id => Change(() => { MatchChoice.SetEnemy(id); return ""; })) };
         if (!band.StartsWith("Country") || !int.TryParse(band[7..], out int player) || player > MatchChoice.Seats.Length || MatchChoice.Seats[player - 1] is not { Level: { } level } seat) return null; // no text
         int at = player - 1;
         // The only one: he can stand in any row, and with another country he moves to the first.
         if (!MatchChoice.Many) return new()
         {
+            Has = IsMine,
             Country = (MatchChoice.Enemy, true, id => Change(() => { MatchChoice.SetEnemy(id); _about = "Country1"; return ""; })), Levels = LevelsOf(level, TakeLevel), Colour = ColourOf(player), Place = CanPlace ? PlaceOf(player) : null, // no text
         };
         int[] used = [0, .. MatchChoice.Seats.Where(s => s.Level != null).Select(s => s.Team)];
         return new()
         {
+            Has = IsMine,
             Country = (seat.Country, true, id => Put(s => s with { Country = id })), Levels = LevelsOf(level, l => Put(s => s with { Level = l })), Colour = ColourOf(player), Place = CanPlace ? PlaceOf(player) : null,
             Sides = SidesOf(seat.Team, 0, used, MatchChoice.Teams, t => Put(s => s with { Team = t })), Away = (T("Send away"), () => Put(s => s with { Level = null })),
         };
 
+        static bool IsMine(string country) => country == MatchChoice.Country;
         void Put(Func<Seat, Seat> change) => Change(() => MatchChoice.SetSeat(at, change(MatchChoice.Seats[at])));
     }
 

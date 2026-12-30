@@ -9,7 +9,7 @@ namespace TidebreakWars.Game;
 /// One rival as large as a poster. Without a match against him there is no score. The face shows how the last match went, the
 /// numbers who leads, and a ribbon who wants a revenge most.
 /// </summary>
-public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander who, RivalMatch match, bool angry = false) : BaseButton
+public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander who, RivalMatch match, bool angry = false, bool mine = false) : BaseButton
 {
     /// <summary>All sizes are for a card of this height.</summary>
     private const float Usual = 414, Cut = 24;
@@ -17,6 +17,8 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
 
     public Rivalry Rivalry => rivalry;
     public RivalMatch Match => match;
+    /// <summary>The commander of the player's own country: he stands here as himself, and nobody can fight him.</summary>
+    public bool Mine => mine;
     /// <summary>What he says when he is asked, or nothing.</summary>
     public string Says { get; private set; } = "";
     public bool Speaks { get; private set; }
@@ -47,6 +49,7 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
     public override void _Ready()
     {
         (FocusMode, MouseDefaultCursorShape, TextureFilter, CustomMinimumSize) = (FocusModeEnum.None, CursorShape.PointingHand, TextureFilterEnum.LinearWithMipmaps, new Vector2(120, 150));
+        if (mine) (Disabled, MouseDefaultCursorShape) = (true, CursorShape.Arrow);
         Pressed += Main.Click;
         AddChild(_all);
         _all.AddChild(new Shade(this) { MouseFilter = MouseFilterEnum.Ignore });
@@ -76,12 +79,12 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
 
     public override void _Process(double delta)
     {
-        _near = Mathf.MoveToward(_near, IsHovered() || Held ? 1 : 0, (float)delta * 6);
+        _near = Mathf.MoveToward(_near, !mine && (IsHovered() || Held) ? 1 : 0, (float)delta * 6);
         _voice = Math.Max(0, _voice - (float)delta);
         float near = Mathf.SmoothStep(0, 1, _near), grown = 1 + 0.055f * near;
         (_all.Scale, _all.ZIndex) = (new Vector2(grown, grown), Speaks || _near > 0 ? 2 : angry ? 1 : 0);
         // The last match is still in his face. While he speaks he looks the player in the eye.
-        FaceMood mood = rivalry.Last == null ? FaceMood.Calm : rivalry.Last.Won ? FaceMood.Beaten : FaceMood.Content;
+        FaceMood mood = mine || rivalry.Last == null ? FaceMood.Calm : rivalry.Last.Won ? FaceMood.Beaten : FaceMood.Content;
         _face.Look = new FaceLook(mood, mood == FaceMood.Beaten && Speaks ? 0 : 1, Speaks && _voice > 0);
         _bubble.Below(nation, Size, Part, 80 * Part, Speaks && Says != "");
         _stamp?.Place(Size, Part);
@@ -134,16 +137,16 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
             cloth *= Math.Min(flag.Size.X / cloth.X, flag.Size.Y / cloth.Y);
             Look.Unmirrored(this, nation(card).Flag, new Rect2(flag.GetCenter() - cloth / 2, cloth), Colors.White);
             float left = 80 * part, room = wide - left - 14 * part;
-            string name = T(card.Who.Name).Caps(), facts = FactsOf(card.Match);
+            string name = T(card.Who.Name).Caps(), facts = card.Mine ? T("You") : FactsOf(card.Match);
             Look.Plain(this, new Vector2(left, high - 43 * part), name, Fitting(name, Big(Kit.Title), room, Look.Title), Kit.Rest, font: Look.Title);
-            Look.Plain(this, new Vector2(left, high - 17 * part), facts, Fitting(facts, Big(Kit.Small), room - 8 * part, Look.Strong), Kit.Quiet, font: Look.Strong);
+            Look.Plain(this, new Vector2(left, high - 17 * part), facts, Fitting(facts, Big(Kit.Small), room - 8 * part, Look.Strong), card.Mine ? Kit.Chosen : Kit.Quiet, font: Look.Strong);
 
-            RivalScore.Draw(this, new Vector2(wide, 0), part, rivalry, card.Near);
+            if (!card.Mine) RivalScore.Draw(this, new Vector2(wide, 0), part, rivalry, card.Near);
             Look.Straight(this);
 
             // One edge for all.
             Vector2[] shape = Shape(Size, cut, -1.5f * part);
-            DrawPolyline([.. shape, shape[0]], new Color(Kit.Chosen, 0.55f), 3 * part, true);
+            DrawPolyline([.. shape, shape[0]], new Color(Kit.Chosen, card.Mine ? 1 : 0.55f), (card.Mine ? 6 : 3) * part, true);
 
             static Nation nation(RivalCard card) => card.Nation;
         }

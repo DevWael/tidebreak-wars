@@ -192,8 +192,18 @@ internal sealed partial class Referee
         _members.Remove(member);
     }
 
+    // Nobody fights himself: a computer that has the country of a person gives way, and chance finds another one for it.
+    private void PartFromPersons()
+    {
+        if (Table.Story != null || Table.War != null) return;
+        bool Taken(string country) => country != Together.Table.Any && Table.Chairs.Any(c => c.Kind == ChairKind.Person && c.Country == country);
+        for (int n = 0; n < Table.Chairs.Length; n++) if (Table.Chairs[n] is { Kind: ChairKind.Computer } one && Taken(one.Country)) Table.Chairs[n] = one with { Country = Together.Table.Any };
+        if (Table.Waves is { } waves && Taken(waves.Country)) Table = Table with { Waves = waves with { Country = Together.Table.Any } };
+    }
+
     private void TellTable()
     {
+        PartFromPersons();
         CompareLand();
         FollowTourney();
         foreach (Member member in _members) ShowTable(member);
