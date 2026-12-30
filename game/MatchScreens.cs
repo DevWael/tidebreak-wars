@@ -270,7 +270,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
 
     private void AddLastWord(Container into)
     {
-        if (battle.LastWord is { } word) into.AddChild(new LastWordCard(word, battle.Commanders) { Rival = RivalTalk.After(battle, word.Player) });
+        if (battle.LastWord is { } word) into.AddChild(new LastWordCard(word, battle.Commanders) { InWar = WarWord(word), Rival = RivalTalk.After(battle, word.Player) });
     }
 
     /// <summary>What this match has brought: the medal is the one large thing of the table, and the record one line below it.</summary>
