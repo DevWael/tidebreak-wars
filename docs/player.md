@@ -149,6 +149,7 @@ The first mission up to about 6 minutes and the screens of `--only=newplayer`, l
 
 ### Open, for others or for later
 
+- 1 is repaired since: a beginner wins about two of three matches against Easy now. [first-hour.md](first-hour.md#easy-for-a-beginner)
 - **Why did I lose?** 1, 2 and 3 are the largest: the player never learns that aircraft and ships need an answer, or why an army failed.
 - 4 and 5: with power short, a power plant waits behind everything ordered before it, and turrets that are off look like turrets that are on.
 - 8: one order for units that cross at different times.
