@@ -49,6 +49,9 @@ internal static class Middle
     private static readonly Dictionary<string, int[][]> Pairs = new() { ["Storm Coast"] = [[2, 3], [3, 4], [4, 5], [5, 6]], ["Salt Coast"] = [[4, 5], [6, 7]], ["Great Delta"] = [[3, 4], [5, 6], [7, 8]] };
     private static readonly Dictionary<string, int[]> Rows = new() { ["Storm Coast"] = [2, 4], ["Salt Coast"] = [3, 6, 8], ["Great Delta"] = [2, 8] };
 
+    /// <summary>seafrom=240: the second of the normal tide at which the matches of this and some other modes begin.</summary>
+    internal static readonly int Begins = int.Parse(Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("seafrom="))?[8..] ?? "0", CultureInfo.InvariantCulture);
+
     /// <summary>With the word story: what the stronger one is about to do.</summary>
     private static TextWriter? Story;
 
