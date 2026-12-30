@@ -309,8 +309,10 @@ public sealed partial class Demo : Control
                     string says = key is Key.Left or Key.Right or Key.Up or Key.Down or Key.Space or Key.End or Key.Enter || name.Length == 1 && key is not (Key.Quoteleft or Key.Backslash) ? new Combo(key).ToString() : AsIs(key == Key.Alt ? Game.Keys.AltName : key == Key.Backspace ? "Back" : key == Key.Ctrl ? Game.Keys.CtrlName : name); // no text
                     int size = unit < 40 ? 14 : name.Length > 3 && wide < 1.5f ? 14 : Kit.Small;
                     if (says == "Option") (says, size) = Look.Fit(box.Size.X - 6, size, says, "Opt"); // no text
-                    Look.Plain(this, box.GetCenter() + new Vector2(0, size * 0.38f), says, size, lit ? Kit.Ground : blue ? Kit.Rest : Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
-                    if (Language.Now.Id == "ar" && Cairo.TryGetValue(key, out string? own)) Look.Plain(this, box.End - new Vector2(6, 7), own, 15, lit ? Kit.Ground : new Color(Kit.Quiet, 0.8f), HorizontalAlignment.Right, Look.Letters); // no text
+                    string own = Language.Now.Id == "ar" ? Cairo.GetValueOrDefault(key, "") : ""; // no text
+                    // Two letters share a key as they do on the real one: the Latin one at the upper left, the own one at the lower right.
+                    Look.Plain(this, box.GetCenter() + (own == "" ? new Vector2(0, size * 0.38f) : new Vector2(-box.Size.X * 0.2f, size * 0.38f - box.Size.Y * 0.16f)), says, size, lit ? Kit.Ground : blue ? Kit.Rest : Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
+                    if (own != "") Look.Plain(this, box.End - box.Size * new Vector2(0.24f, 0.2f), own, unit < 40 ? 12 : 16, lit ? Kit.Ground : new Color(blue ? Kit.Rest : Kit.Quiet, 0.8f), HorizontalAlignment.Center, Look.Letters);
                 }
             }
 
