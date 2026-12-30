@@ -11,14 +11,14 @@ a_ukraine_ship_aground0 | encalhou | [bumps into it, encalhou short and high] Na
 a_ukraine_tank_drowned0 | limpinho | [starts fast, runs out] Afundou um veículo... [low, small, no bounce on limpinho] Tava tão limpinho. | -
 a_ukraine_sea_stopped0 | secar | [pours it out, grins] O prédio encheu d'água! [shrugs, two little steps down to secar] Só volta quando secar! | -
 a_ukraine_ice_risk0 | cima | [bright and sharp, one spark] Tá rachando o gelo! [hard and high on cima] Sai de cima! [again, lower] Sai! | -
-a_ukraine_ice_ship_risk0 | picolé | [very fast, shivers up to picolé] Os navios tão virando picolé! [even hammering, a step lower] Fora, fora, fora! | -
+a_ukraine_ice_ship_risk0 | picolé | [very fast, shivers up to picolé] Os navios tão virando picolé! [even hammering, a step lower] Bora, bora, bora! | -
 a_ukraine_ice_broken0 | cima | [small crack, then quiet] O gelo quebrou... [flat line, eyes away, sinks on cima] e tinha um veículo em cima. | -
 a_ukraine_vent_taken0 | tomada | [quick hop up] É nosso o gêiser! [quick, between her teeth, click on tomada] Já tá na tomada! [tossed up, light] Moleza! | -
 a_ukraine_vent_taken1 | pegou | [drumming, pitch climbing] Gêiser! Gêiser! [delighted, trips upward onto pegou] A gente pegou um gêiser! | -
 a_ukraine_vent_lost0 | dura | [shout across the yard] Ei! [half laughing, offended, high on dura] Pegaram nosso gêiser na cara dura! | -
 a_ukraine_vent_lost1 | jeito | [pops short like a bulb] Tchau, gêiser! [nods once, very short] Tá. [lower, grin underneath, lands on jeito] A gente dá um jeito. | -
 a_ukraine_vent_threat0 | gêiser | [wide awake, jumps up on gêiser] Tem intruso no gêiser! [flaps it away, sharp sh] Espanta eles! Xô! | -
-a_ukraine_attacked0 | apanhando | [grabs him, one rush up to apanhando] Ei, nossa unidade tá apanhando! [short, pushed forward] Bate de volta! | Ei, nossa unidade tá em apuros! Corre lá!
+a_ukraine_attacked0 | apanhando | [grabs him, one rush up to apanhando] Ei, nossa unidade tá apanhando! [short, pushed forward] Bate de volta! | Ei, nossa unidade tá pedindo ajuda! Corre lá!
 a_ukraine_base_attacked0 | base | [far too loud, sharp on base] É ataque na base! [all on one deaf note] Meu ouvido tá apitando! | Confusão na base! Meu ouvido tá apitando!
 a_ukraine_hq_danger0 | dentro | [wide awake, over the noise, loud] O QG tá tremendo! [fast, almost a laugh, peak on dentro] E eu tô dentro! [one short hard call] Socorro! | -
 a_ukraine_building_lost0 | minha | [bounces once, then rolls out] Lá se foi um prédio. [softer, a step lower on minha] A fiação era minha... | -
@@ -33,11 +33,11 @@ a_ukraine_capturing0 | roubando | [pure disbelief, skids up on roubando] Tão ro
 a_ukraine_captured0 | bacana | [out of breath, triumphant] Peguei o prédio! [admiring, a little lower, long on bacana] Lugar bacana! [flicked over her shoulder, light and quick] Moleza! | -
 a_ukraine_hacked0 | comigo | [electric jolt upwards] Hackearam a gente! [tumbles down in one breath, insulted] Parou um prédio! [grin back, quick and light on comigo] Deixa comigo! | -
 a_ukraine_ready0 | segura | [chirps it, bright] Prédio pronto! [little throw, high] Segura! | -
-a_ukraine_special_ready0 | gente | [starts before her breath, soars] Unidade especial pronta! [voice squeaks with pride] A gente que fez! [one proud, low beat on gente] A gente! | -
+a_ukraine_special_ready0 | fez | [out of breath, fast] Unidade especial pronta! [voice squeaks with pride, highest on fez] A gente que fez! [low, proud] A gente! | -
 a_ukraine_no_money0 | parafuso | [rattles it, cheerful, rising] Cadê o dinheiro? [serious, tiny, rests on parafuso] Só achei um parafuso. | -
 a_ukraine_low_power0 | usina | [flickers, falls in jerks] Tá tudo piscando! [clear hard shove on usina] Faz uma usina, rápido! | -
 a_ukraine_bad_place0 | cabe | [short and bright, cabe popped] Ih, não cabe! [slides it over, up] Arrasta pro lado! | -
-a_ukraine_job_cancelled0 | cancelei | [one flick, skipping] Cancelei! [bounces off the wall, light] Moleza! | -
+a_ukraine_job_cancelled0 | cancelei | [one flick, skipping] Cancelei! [light, grinning] Sem drama! | -
 a_ukraine_sold0 | mais | [short and flat, a slap] Vendido! [teasing, dances upward to mais] Eu tinha pedido mais! | -
 a_ukraine_repair_start0 | fenda | [muffled and low, from inside a wall] Consertando! [brushed off, no weight] Moleza! [puzzled, climbing to the end, up on fenda] Cadê minha chave de fenda? | -
 a_ukraine_enemy_power0 | monstro | [grin gone, fast, hard on monstro] Eles fizeram um monstro de arma! [springs forward, a tone lower] Bora quebrar! | Eles fizeram um monstro! Bora quebrar!
@@ -46,7 +46,7 @@ a_ukraine_strike0 | vermelho | [loud, running up] Tá vindo! [sprints, vermelho 
 a_ukraine_strike_stopped0 | falhou | [bursts, air rushing out on falhou] O ataque falhou! [quick check, one step up] Tá todo mundo inteiro? [wobbly laugh inside, falling] Moleza! | Não deu em nada! Tá todo mundo inteiro? Moleza!
 a_ukraine_power_ready0 | botão | [storms in, proud, high] Nossa arma tá pronta! [brakes hard, tiptoes softly onto botão] Cuidado com o botão... | Nossa máquina tá pronta! Cuidado com o botão...
 a_ukraine_choose_target0 | apontar | [tilts up, waiting] Onde vai ser? [light tap, steady on apontar] É só apontar! [draws a circle, slower] Qualquer canto do mapa! | -
-a_ukraine_launched0 | voando | [bursts with joy, high on voando] Tá voando! [chases it upward, faster] Nossa arma tá voando! [all air gone, small] ...Uau. | Tá voando! Tá voando mesmo! ...Uau.
-a_ukraine_our_strike_stopped0 | florzinha | [furious, short, stamped down] Derrubaram nosso ataque! [wails, high on florzinha] Eu pintei uma florzinha nele! | Derrubaram o nosso! Eu pintei uma florzinha nele!
-a_ukraine_victory0 | ganhamos | [bursts open, very bright] Ganhamos! [again, louder, a whole octave higher] Ganhamos! [jumping, words bumping together] Aumenta o som! [higher, laughing] Não, mais alto! [voice gives out on top] Pode estourar a caixa! | -
+a_ukraine_launched0 | voando | [bursts with joy, high on voando] Tá voando! [chases it, faster, a step lower] Nossa arma tá voando! [all air gone, small] ...Uau. | Tá voando! Tá voando mesmo! ...Uau.
+a_ukraine_our_strike_stopped0 | florzinha | [furious, short, stamped down] Derrubaram nosso ataque! [wails, high on florzinha] Eu pintei uma florzinha nele! | Derrubaram! E eu tinha pintado uma florzinha!
+a_ukraine_victory0 | ganhamos | [bursts open, very bright, highest] Ganhamos! [again, hoarse, already laughing] Ganhamos! [jumping, words bumping together] Aumenta o som! [giddy, a small step up] Não, mais alto! [voice gives out, only breath] Pode estourar a caixa! | -
 a_ukraine_defeat0 | você | [all bounce gone] Perdemos. [nods to herself, breath shaking] Tá. Tá... [picks up, first small spring] Toma, segura essa chave de fenda. [steady, lifting bit by bit] A gente conserta. [quiet, right beside him, warm on você] Eu e você. | -
