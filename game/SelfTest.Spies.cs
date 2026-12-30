@@ -92,9 +92,29 @@ public partial class SelfTest
         await Until(() => battle.Now.Robbery[thief] > 0.2f, 400);
         Check("at the door everybody sees who it is", battle.Now.Spies[thief] == SpyLook.Bare && battle.Now.Team[thief] != battle.Side, $"{battle.Now.Spies[thief]}");
         Shoot("spies-caught");
+        await Until(() => match.Thefts.Any(t => t.What == Loot.Map), 200);
+        await Frames(3);
+        Shoot("spies-splash");
+        Check("the robbed one is told a little later", !battle.Now.MapFrozen && battle.Now.Thefts.All(t => t.Ours));
         await Until(() => battle.Now.MapFrozen, 200);
-        await Frames(6);
-        Check("the small map stands still", battle.Now.MapFrozen);
+        Check("then the small map stands still", battle.Now.MapFrozen && battle.Now.Thefts.Any(t => t.What == Loot.Map && !t.Ours));
+        await Frames(4);
         Shoot("spies-frozen");
+
+        // ---- The best joke: the next one from the barracks drives away ----
+
+        int barracks = await Put("drill-hall", 1, Place("drill-hall"));
+        spy = await Put("understudy", 0, world.CellOf(barracks) + 12 * wide);
+        await Until(() => battle.Now.Alive[barracks], 60);
+        battle.LookFrom(Flat(battle.Now.Place[barracks]) + new Vector2(0, 8), 60, 0);
+        world.Give(new Command(0, OrderKind.Attack, -1, world.IdOf(barracks), [world.IdOf(spy)]));
+        await Until(() => battle.Now.Thefts.Any(t => t.What == Loot.Unit), 500);
+        await Frames(5);
+        Shoot("spies-bow");
+        match.Give(new Command(1, OrderKind.Build, -1, -1, [world.IdOf(barracks)], Type: Type("conscripts")));
+        await Until(() => battle.JustStolen.Any(), 900);
+        await Frames(12);
+        Check("the next unit goes to the thief, with a sign over it", battle.JustStolen.ToArray() is [{ Ours: true } gone] && battle.Now.Player[gone.Unit] == 0);
+        Shoot("spies-unit");
     }
 }
