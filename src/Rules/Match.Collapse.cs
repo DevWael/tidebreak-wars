@@ -54,6 +54,10 @@ public sealed partial class Match
     /// <summary>The next ones, those nearest to where the main building stood. The last one that makes anything goes last of all, because with it the match is over.</summary>
     private void BlowUp(int side)
     {
+        // Its enemies see all of it: also the yard behind the cape that nobody has found.
+        for (int i = 0; i < World.Count; i++)
+            if (World.Alive[i] && World.Team[i] == side && World.TypeOf(i) is { IsBuilding: true, IsOfPlace: false })
+                foreach (TeamView view in World.Views) if (view.Team != side) view.Expose(i);
         int x = Map.CentreX(_heart[side] - 1), y = Map.CentreY(_heart[side] - 1);
         for (int n = _falling[side]; n > 0; n--)
         {

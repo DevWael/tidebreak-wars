@@ -10,7 +10,7 @@ public sealed partial class Builder
     private const int KnowsFor = 4 * Minute;        // so long what it has seen of his base counts
     private const int LeastToEnd = 25;              // strength with which one can end a match at all
 
-    private int _endsUntil, _judged;
+    private int _endsUntil, _judged, _theirsLeft;     // _theirsLeft: the strength that is known of all enemies
 
     /// <summary>Whether it has clearly won and goes to finish.</summary>
     private bool IsLast => _world.Tick < _endsUntil;
@@ -35,8 +35,19 @@ public sealed partial class Builder
             if (!View.HasMet(i) || View.SawFall(i)) continue;
             theirs += Faded(type, _world.Tick - View.LastSeen(i).Tick, View.Remembers(i));
         }
-        if (IsWon((int)(own / OneStrong), (int)(theirs / OneStrong), IsLast)) _endsUntil = _world.Tick + EndsFor;
+        _theirsLeft = (int)(theirs / OneStrong);
+        if (IsWon((int)(own / OneStrong), _theirsLeft, IsLast)) _endsUntil = _world.Tick + EndsFor;
     }
+
+    /// <summary>
+    /// Whether hardly anybody is left who could stop its army. Then nobody gathers and waits for the others before the door: one match stood still for six minutes
+    /// like that, with 86,000 against nothing.
+    /// </summary>
+    private bool Sweeps => IsLast && Strength(_mine.Where(i => _world.Kind[i] != Mover.Ship)) >= 4 * _theirsLeft;
+
+    /// <summary>With how many it storms, once it has clearly won.</summary>
+    private int ToStorm() => Math.Clamp(FearedThere() * 3 / 2, LeastToStorm, Enough);
+    private const int LeastToStorm = 15;
 
     /// <summary>Whether an army is so much stronger than all that is known of the others that nobody turns the match any more.</summary>
     /// <param name="already">It is finishing. Then a little less will do, or it would turn round before the door.</param>

@@ -144,6 +144,7 @@ public sealed partial class Builder
             int guess = Math.Min(30 + 3 * Math.Min(20, late), 3 + vents * (Math.Min(4, 1 + _world.Tick / (3 * Minute)) + Math.Min(5, late / 5)));
             // Whoever has just looked at his base knows better.
             if (_presses && _world.Tick - LookedAt(HomeOf(p)) < 90 * Second) guess /= 2;
+            if (IsLast) guess = 0; // it has looked, and there is no army behind the hill
             _power[p] = Math.Max((int)(seen[p] / OneStrong), guess * 2 / 3);
             _hurts[p] = _hurts[p] * 9 / 10 + (int)(near[p] / OneStrong);
             _hurtsAllies[p] = _hurtsAllies[p] * 9 / 10 + (int)(beside[p] / OneStrong);

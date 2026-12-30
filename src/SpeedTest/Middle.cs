@@ -19,6 +19,7 @@ internal static class Middle
         int minutes = int.Parse(Said("minutes", "60"), CultureInfo.InvariantCulture);
         int begins = int.Parse(Said("seafrom", "0"), CultureInfo.InvariantCulture);
         if (Said("with", "") is { Length: > 0 } has) Builder.ThinksOf = (_, _) => (Thought)int.Parse(has, CultureInfo.InvariantCulture);
+        if (args.Contains("story")) Story = TextWriter.Synchronized(Console.Out);
         var rows = new List<string>[matches];
         Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads", "3"), CultureInfo.InvariantCulture) }, n => rows[n] = Play(Setup(map, sea, teams, level, from + (ulong)n) with { SeaFrom = begins }, minutes));
         string[] all = [.. rows.SelectMany(r => r)];
@@ -30,13 +31,26 @@ internal static class Middle
     internal static MatchSetup Setup(string map, SeaSpeed sea, string teams, BotLevel level, ulong seed)
     {
         MatchSetup setup = MatchSetup.Teams(seed, map, teams, level);
-        bool places = MapFile.PlacesOf(map) > 2;
+        var dice = new Random((int)seed * 7919 + 26);
+        Union union = Country.All[dice.Next(Country.All.Count)].Union;
+        Country[] own = [.. Country.All.Where(c => c.Union == union)], theirs = [.. Country.All.Where(c => c.Union != union)];
+        dice.Shuffle(own); dice.Shuffle(theirs);
+        int half = setup.Players.Length / 2;
+        int[] row = half == 1 ? Pairs[map][dice.Next(Pairs[map].Length)] : [.. Enumerable.Range(0, 4).Select(n => (Rows[map][seed % (ulong)Rows[map].Length] - 1 + n) % MapFile.PlacesOf(map) + 1)];
+        if (dice.Next(2) == 1) row = [.. row[half..], .. row[..half]];
         return setup with
         {
-            Sea = sea, Landmarks = places, Boons = true, Giants = true, Wild = true,
-            Players = [.. setup.Players.Select((p, i) => p with { Country = Country.All[(int)((seed * 7 + (ulong)i * 3 + seed / 10) % (ulong)Country.All.Count)].Id })],
+            Sea = sea, Landmarks = true, Boons = true, Giants = true, Wild = true,
+            Players = [.. setup.Players.Select((p, i) => p with { Country = (i < half ? own[i] : theirs[i - half]).Id, Start = row[i] - 1 })],
         };
     }
+
+    // The neighbours that the game gives to a small match: MatchChoice.Starts.cs.
+    private static readonly Dictionary<string, int[][]> Pairs = new() { ["Storm Coast"] = [[2, 3], [3, 4], [4, 5], [5, 6]], ["Salt Coast"] = [[4, 5], [6, 7]], ["Great Delta"] = [[3, 4], [5, 6], [7, 8]] };
+    private static readonly Dictionary<string, int[]> Rows = new() { ["Storm Coast"] = [2, 4], ["Salt Coast"] = [3, 6, 8], ["Great Delta"] = [2, 8] };
+
+    /// <summary>With the word story: what the stronger one is about to do.</summary>
+    private static TextWriter? Story;
 
     private static List<string> Play(MatchSetup setup, int minutes)
     {
@@ -78,6 +92,11 @@ internal static class Middle
                 if (!world.Map.InBase(side, world.CellOf(i))) away[side] += type.Cost;
             }
             for (int p = 0; p < setup.Players.Length; p++) { int side = world.SideOf(p); money[side] += match.Players[p].Money; income[side] += match.Players[p].Income; }
+            if (Story != null && army.Max() > 3 * army.Min() && world.Tick > 8 * 60 * Second)
+            {
+                int ahead = army[0] > army[1] ? 0 : 1;
+                for (int p = 0; p < setup.Players.Length; p++) if (setup.Players[p].Side == ahead && match.BuilderOf(p) is { } b) Story.WriteLine($"{setup.Seed} {world.Tick / 1200.0:F1} {world.Map.Clock.Phase(world.Tick)} {army[ahead] / 1000}k:{army[1 - ahead] / 1000}k cores {cores[1 - ahead]} money {match.Players[p].Money} {(b.IsEnding ? "ENDS " : "")}{b.Plans}");
+            }
             string Both<T>(T[] of) => string.Join('\t', of);
             rows.Add($"{name}\t{world.Tick / Second}\t{match.Winner}\t{world.Map.Clock.Phase(world.Tick)}\t{Both(army)}\t{Both(built)}\t{Both(away)}\t{Both(money)}\t{Both(income)}\t{Both(cores)}\t{Both(bases)}\t{Both(lost)}\t{Both(fell)}\t{Both(drowned)}\t{shots}\t{vents}\t{places}\t{attack / Second}\t{second / Second}\t{great / Second}");
             Array.Clear(lost); Array.Clear(fell); Array.Clear(drowned);
