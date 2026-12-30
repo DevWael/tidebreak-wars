@@ -1,6 +1,8 @@
 using System.Text.Json.Nodes;
 using TidebreakWars.Conquest;
 using TidebreakWars.Rules;
+using TidebreakWars.Together;
+using TidebreakWars.TogetherTest;
 using Xunit;
 using CoastWar = TidebreakWars.Conquest.War;
 
@@ -58,7 +60,9 @@ public sealed class LastBattleTests
             sizes.Add(theirs.Length);
             Assert.Null(setup.Players[0].Computer);
             Assert.Equal(2, ours.Length);
-            Assert.Equal(war.Comrade is { } comrade ? war.Powers[comrade].Country : "egypt", ours[1].Country);
+            Assert.Equal(war.Comrade is { } comrade ? war.Powers[comrade].Country : war.Helper, ours[1].Country);
+            Assert.DoesNotContain(theirs, p => p.Country == ours[1].Country);
+            Assert.NotEqual("egypt", ours[1].Country);
             Assert.True(theirs.Length >= CoastWar.LeastBases);
             Assert.Equal(left.Select(p => war.Powers[p].Country).Order(), theirs.Select(p => p.Country!).Distinct().Order());
             Assert.Equal(setup.Players.Length, setup.Players.Select(p => p.Colour).Distinct().Count());
@@ -143,7 +147,7 @@ public sealed class LastBattleTests
         static CoastWar Before(CoastWar war)
         {
             JsonObject file = JsonNode.Parse(war.Write())!.AsObject();
-            foreach (string name in (string[])[nameof(CoastWar.Ends), nameof(CoastWar.Stand), nameof(CoastWar.LastRounds)]) Assert.True(file.Remove(name));
+            foreach (string name in (string[])[nameof(CoastWar.Ends), nameof(CoastWar.Stand), nameof(CoastWar.LastRounds), nameof(CoastWar.StoodBy)]) Assert.True(file.Remove(name));
             return CoastWar.Read(file.ToJsonString())!;
         }
     }
@@ -163,7 +167,7 @@ public sealed class LastBattleTests
             Assert.True(war.Choose(Best(war.War), here));
             MatchSetup setup = Alliance.Seats(war.Setup());
             Assert.Equal(here.Select(f => (f.Country, f.Colour)), setup.Players.Take(here.Length).Select(p => (p.Country!, p.Colour!.Value)));
-            Assert.Equal(here.Length == 1 ? 2 : here.Length, setup.Players.Count(p => p.Side == 0));
+            Assert.Equal(here.Length + (here.Length < 4 ? 1 : 0), setup.Players.Count(p => p.Side == 0));
             Assert.Equal(war.BasesAgainst(here.Length), setup.Players.Count(p => p.Side == 1));
             Assert.All(war.War.Standing, p => Assert.Contains(setup.Players, q => q.Side == 1 && q.Country == war.War.Powers[p].Country));
             Assert.Equal(setup.Players.Length, setup.Players.Select(p => p.Colour).Distinct().Count());
@@ -196,5 +200,33 @@ public sealed class LastBattleTests
         for (int i = 0; i < usual.World.Count; i++) if (usual.World.Alive[i] && usual.World.Player[i] == setup.Leader && usual.World.TypeOf(i).KeepsAlive) usual.World.Remove(i, EventKind.Destroyed, -1);
         usual.Step();
         Assert.Equal(-1, usual.Winner);
+    }
+
+    [Fact]
+    public void A_friend_who_got_the_set_up_over_the_network_sees_the_same_end()
+    {
+        Alliance war = WarVillages.AtLast(3);
+        Friend[] here = [.. ((Friend[])[new(1, "Nour", "egypt", 0), new(2, "Sami", "germany", 0), new(3, "Lena", "iran", 0)]).Select((f, n) => f with { Colour = Enumerable.Range(0, 8).Where(c => !war.IsTaken(c)).ElementAt(n) })];
+        Assert.True(war.Choose(Best(war.War), here));
+        MatchSetup sent = Alliance.Seats(war.Setup());
+        var from = new Unpacking(new Parcel().Put(sent).Written);
+        MatchSetup got = Together.Post.Setup(ref from, players: true);
+        from.End();
+        Assert.True(sent.Leader >= 0);
+        Assert.Equal(sent.Leader, got.Leader);
+        Match host = new(sent), guest = new(got);
+        for (int n = 0; n < 400; n++) Both();
+        Assert.Equal(-1, host.Winner);
+        foreach (Match one in (Match[])[host, guest])
+            for (int i = 0; i < one.World.Count; i++) if (one.World.Alive[i] && one.World.Player[i] == sent.Leader && one.World.TypeOf(i).KeepsAlive) one.World.Remove(i, EventKind.Destroyed, -1);
+        for (int n = 0; n < 20; n++) Both();
+        Assert.Equal((0, 0), (host.Winner, guest.Winner));
+
+        void Both()
+        {
+            host.Step();
+            guest.Step();
+            Assert.Equal(host.Fingerprint(), guest.Fingerprint());
+        }
     }
 }

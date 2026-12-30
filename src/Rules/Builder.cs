@@ -76,7 +76,7 @@ public sealed partial class Builder
         _gentle = IsGentle(match.Setup, player);
         if (_gentle) _habits = _habits with { Attack = FirstParty, Most = SmallArmy, Idle = Slowly };
         _habits = _habits with { Attack = _habits.Attack * _character.Army / 100, Guards = Math.Max(1, _habits.Guards * _character.Guards / 100), Extractors = _habits.Extractors + _character.Vents };
-        (_thoughts, _restsUntil, _bare, _groundless) = (Of(match, player, level), new int[_world.X.Length], new long[_world.Types.Count], new int[_world.Types.Count]);
+        (_thoughts, _restsUntil, _coversUntil, _bare, _groundless) = (Of(match, player, level), new int[_world.X.Length], new int[_world.X.Length], new long[_world.Types.Count], new int[_world.Types.Count]);
         _start = _world.StartOf(player);
         _turned = _world.Map.IsTurned(_start);
         _many = _world.Sides > 2 || _world.Map.Plan.Starts.Length > 2;
@@ -215,6 +215,7 @@ public sealed partial class Builder
         FightIsle();
         Steps.To("computers: the attack"); // no text
         BreakOff();
+        BringCover();
         MindDecoys();
         if (_match.IsSiege) MendHurt(); // waves have no base to go to: it stays at home
         else if (_many) Campaign(); else Attack();
@@ -247,7 +248,7 @@ public sealed partial class Builder
     /// <summary>Looks for a place around the middle of the base, a few each time, and goes on further out the next time.</summary>
     private void PlaceReady()
     {
-        if (HasManyHands) { PlaceAll(); return; }
+        if (PlacesMany) { PlaceAll(); return; }
         // A new command structure comes before everything else that waits.
         foreach (Job job in Me.Queue.Where(j => j.Ready).OrderBy(j => j.Type == _command ? 0 : 1).ToArray())
         {
@@ -371,7 +372,7 @@ public sealed partial class Builder
         _growing = busy || _plan.Distinct().Any(t => !(_landlocked && t == _yard) && !IsForLater(t) && Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
         if (!busy && FirstRefinery() is >= 0 and var first) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[first].Power < 0 ? _plant : first); return; }
         if (_many && !busy && Count(_plant) > 0 && !FactoryComesFirst && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
-        if (_grows && Luxury() is >= 0 and var luxury && !_plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) + Queued(t) == 0 && t != _extractor && !(HasManyHands && HasNoPlace(t)) && _match.WhyNot(_player, t) == Lack.None)) { Order(luxury); return; }
+        if (_grows && Luxury() is >= 0 and var luxury && !_plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) + Queued(t) == 0 && t != _extractor && !(PlacesMany && HasNoPlace(t)) && _match.WhyNot(_player, t) == Lack.None)) { Order(luxury); return; }
         if (!busy && !guarding && Me.Money > 1500 && NextForBranch() is >= 0 and var outfit && !HasNoPlace(outfit)) { Order(outfit); return; }
         if (!busy && NextEarner() is >= 0 and var earner && !HasNoPlace(earner)) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[earner].Power < 0 ? _plant : earner); return; }
         // An army for what it has to guard comes before more to guard.

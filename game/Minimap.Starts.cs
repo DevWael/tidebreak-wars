@@ -34,8 +34,7 @@ public sealed partial class Minimap
     /// <summary>A golden star over the base with which it all ends: MatchSetup.Leader.</summary>
     private void PaintLeader(Snapshot now, Vector2 corner, Vector2 scale)
     {
-        if (Leads is not (>= 0 and var leader) || now.Winner >= 0) return;
-        int cell = Map.Home(Battle.Match.World.StartOf(leader), Mover.Land);
+        if (Leads is not (>= 0 and var leader) || now.Winner >= 0 || now.LeaderCell is not (>= 0 and var cell)) return;
         Vector2 at = corner + new Vector2(Map.CentreX(cell), Map.CentreY(cell)) / 1000 * scale;
         Disc(this, at, 13, new Color(Kit.Ground, 0.85f));
         DrawArc(at, 12.5f, 0, Mathf.Tau, 32, Sides.ColourOf(leader), 2, true);
