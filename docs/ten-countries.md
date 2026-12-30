@@ -91,7 +91,8 @@ What a friend at the table would notice. The minutes are measured: six matches f
 - They are only a look: they can not be hit, see nothing, are not in the way and are in no save and no replay. Who does not see a unit does not see what goes with it either.
 - Own units of the country go without: they say it by themselves. So do units under water and everything that flies.
 - Balloons and dragons keep 18 to 22 m from each other, or a large army would lie under a cloud of them.
-- The dog grows a little when one looks from high above. The rest has its size.
+- Dogs and falcons grow a little when one looks from high above. The rest has its size.
+- With 300 units in six armies it takes 0.1 ms of a picture on this computer without a graphics card.
 - `game/Companions.cs` has the shapes, all made in code like the animals of the land, and `game/Battle.Companions.cs` says who gets one. The self-test is in the part `menus`.
 
 **Decided:** the other five get none. They have something of their own by minute five, and ten looks at once would be a circus.
