@@ -1,0 +1,12 @@
+v_china_select0 | voilà | [soft welcome, lifts on voilà] Vous voilà. | -
+v_china_select1 | sais | [kind and level, sais softly lowered] Je sais. [even softer, leaves it open] Continuez. | -
+v_china_select2 | hier | [slides it across, light finger-tap on hier] C'est fait depuis hier. | -
+v_china_select3 | prévu | [silver tone, almost stern, very even] Une minute de retard. [forgives, tiny smile on prévu] C'était prévu. | -
+v_china_move0 | petit | [thin and even, petit lifted] Un tout petit geste. | -
+v_china_move1 | dessin | [one smooth curve, high on dessin] Comme sur mon dessin. | -
+v_china_move2 | lundi | [composed, strolling past the others, level] Notre place est réservée. [tucked in softly, small gleam on lundi] Depuis lundi. | -
+v_china_attack0 | mat | [glides forward, hovers] Et... [set down, porcelain on wood, crisp on mat] échec et mat. | Et... la partie est finie.
+v_china_attack1 | déjà | [quick bright glance up, déjà swings outward] Vous applaudissez déjà ? | Déjà des applaudissements ?
+v_china_attack2 | Hier | [advancing, clear, evenly weighted words] Il y avait mieux à jouer. [a stop, lighter, Hier lifted once] Hier. | Il y avait plus simple. Hier.
+v_china_retreat0 | aussi | [completely unshaken, level, aussi lifted a hair] Cela aussi, c'est prévu. | Comme prévu.
+v_china_retreat1 | pourquoi | [draws back, quieter and tighter] Un pas en arrière. [hushed promise, curls up on pourquoi] Vous verrez pourquoi. | Un petit détour. Vous verrez pourquoi.

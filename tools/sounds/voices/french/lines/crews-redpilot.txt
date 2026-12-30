@@ -1,0 +1,21 @@
+v_redpilot_select0 | Moi | [struck like a small bell, then a clean cut] Moi. Évidemment. | -
+v_redpilot_select1 | Excellent | [savoured like a sweet, Excellent stretched high] Excellent choix. | -
+v_redpilot_select2 | avant | [races upstairs, slams avant] Prête avant vous ! | -
+v_redpilot_select3 | admirer | [regal, admirer stretched, clean finish] On peut admirer. | -
+v_redpilot_select4 | moi | [pitying wave, low and general] Il y a des pilotes. [proud, single high note on moi] Et il y a moi. | -
+v_redpilot_move0 | nuages | [ringing, parts the crowd, high on nuages] Poussez-vous, les nuages ! | -
+v_redpilot_move1 | montée | [rises without a ceiling, highest on montée] Regardez-moi cette montée ! | -
+v_redpilot_move2 | ciel | [stamps hard on ciel] C'est mon ciel, ici ! | -
+v_redpilot_move3 | i | [one clean stroke, last vowel long and thin] Droit comme un i. | -
+v_redpilot_move4 | pauvre | [astonished, thin and high] Un vent contraire ? [short bright pity, dropping on pauvre] Le pauvre ! | -
+v_redpilot_attack0 | arrive | [fanfare, curls up around arrive] Devinez qui arrive ! | Regardez, c'est moi !
+v_redpilot_attack1 | leçon | [cracks like a pointer on wood, up on leçon] Première leçon ! | Prenez des notes !
+v_redpilot_attack2 | répète | [cool edge, savours répète] Moi, je ne répète pas. | Un essai suffira.
+v_redpilot_attack3 | signé | [one long loop, then hard on signé] Et c'est signé ! | Et je signe !
+v_redpilot_attack4 | majuscules | [from the winner's step, high] Notez mon nom ! [brighter still, crowing on majuscules] En majuscules ! | Écrivez mon nom ! En grand !
+v_redpilot_ability0 | Enfin | [tight, impatient, clipped] Lever de rideau. [bursts out into the light on Enfin] Enfin ! | En scène. Enfin !
+v_redpilot_ability1 | jeu | [wide and radiant, climbs over jeu] Je sors le grand jeu ! | Et voilà le grand jeu !
+v_redpilot_ability2 | échauffement | [cuts the applause, amused, flicks échauffement high] C'était l'échauffement ! | C'était la répétition !
+v_redpilot_retreat0 | gagné | [states it fast, clean cut on gagné] J'ai gagné. [over the shoulder, light] Je m'en vais. | J'ai fini. Je m'en vais.
+v_redpilot_retreat1 | reste | [gracious crumb, drops on reste] Je vous laisse le reste. | Vous pouvez finir.
+v_redpilot_retreat2 | salue | [corrects a rumour, crisp consonants] Une étoile ne fuit pas. [long curtsy down on salue, clean cut] Elle salue. | Une étoile ne court pas. Elle salue.

@@ -1,0 +1,12 @@
+v_usa_select0 | soleil | [big lazy hello, swings to soleil] Salut, rayon de soleil ! | -
+v_usa_select1 | mâche | [full cheek, muffled, long on mâche] Minute. Je mâche. | -
+v_usa_select2 | mangé | [a little too innocent, bright on mangé] J'ai tout mangé ! [quick push, ends wide open] Allez-y ! | -
+v_usa_select3 | sandwich | [neighbourly, stretched wide] Je vous écoute. [drops low, protective, weight on sandwich] Pas touche au sandwich. | -
+v_usa_move0 | prends | [hungry swoop up, snatches on prends] Oh, ça, je prends ! | -
+v_usa_move1 | creuse | [drawls it, dreamy and round on creuse] Ça creuse. [snaps awake, short] On y va ! | -
+v_usa_move2 | arrête | [casual, light, half aside] Si je vois des frites, [settled, sunny, lands on arrête] je m'arrête. | -
+v_usa_attack0 | table | [rings across a whole valley, long on table] À table, tout le monde ! | C'est prêt, tout le monde !
+v_usa_attack1 | double | [ladles it out, bounces up on double] Et une double portion ! | Et une belle assiette !
+v_usa_attack2 | reste | [motherly, leaning in close] Encore faim ? [whoops, wide and long on reste] Il en reste ! | Pas assez mangé ? Il en reste !
+v_usa_retreat0 | dîner | [perks up, hurries to dîner] On rentre dîner ! | Le dîner nous attend !
+v_usa_retreat1 | faim | [consoling, low and lazy] On n'a pas perdu. [mouth waters, rolls into faim] On a eu faim. | On n'a pas fini. On a eu faim.
