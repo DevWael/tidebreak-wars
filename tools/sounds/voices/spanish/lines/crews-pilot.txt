@@ -1,0 +1,21 @@
+v_pilot_select0 | abajo | [lazy, slides low, abajo hangs] Buenas, allá abajo. | -
+v_pilot_select1 | arriba | [reclined, half a yawn, lifts on arriba] Aquí arriba. [flicked down, friendly and short] Cuente. | -
+v_pilot_select2 | Gafas | [cool, neat, leans on Gafas] Gafas puestas. Vamos. | -
+v_pilot_select3 | Relajado | [Relajado melts slowly like butter] Relajado. Dígame. | -
+v_pilot_select4 | qué | [dreamy, slow vowels, drifting] Qué vista, qué brisa... [awake late, amused lift on the last qué] perdón, ¿qué? | -
+v_pilot_move0 | vueltecita | [curves like the wing, smile on vueltecita] Una vueltecita. | -
+v_pilot_move1 | paso | [tilts slowly, one long low vowel] De ladito... [slips by on breath, paso glides] y paso. | -
+v_pilot_move2 | hecho | [snappy start, hecho left floating] Delo por hecho. | -
+v_pilot_move3 | viento | [long exhale, leans on viento] Que maneje el viento. | -
+v_pilot_move4 | semáforos | [asks it slowly, letting you guess] ¿Lo mejor de aquí? [chuckles low, tosses down semáforos] No hay semáforos. | -
+v_pilot_attack0 | Voy | [thin, all smile gone] Lo tengo. [tighter, tipped forward] Voy. | Ya lo vi. Voy.
+v_pilot_attack1 | centro | [steady aim, soft landing on centro] Justo en el centro. | Derechito al centro.
+v_pilot_attack2 | voy | [smile gone, one line tightening upwards to voy] ¡Cuidado abajo, que voy! | ¡Abran espacio, que voy!
+v_pilot_attack3 | vista | [close to the mask, teasing on vista] Ni levante la vista. | Agárrese el sombrero.
+v_pilot_attack4 | tres | [counts cool, on two steps] Uno, dos. [cuts in early, leaps up on tres] ¿Para qué tres? | Uno, dos. Vámonos.
+v_pilot_ability0 | nada | [genuinely asking, light and high] ¿Eso? [brushes it off, smiling down to nada] Eso no es nada. | ¿Eso? Eso es fácil.
+v_pilot_ability1 | foto | [generous, posing, long round foto] Tomen foto, [glides away over their heads] si gustan. | Saluden, si gustan.
+v_pilot_ability2 | así | [chatty and level, así rolls out lazily] Yo me estaciono así. | Yo siempre manejo así.
+v_pilot_retreat0 | Ya | [cool by a thread, quick on Ya] Ya iba para allá. | Ya voy de regreso.
+v_pilot_retreat1 | cambio | [tossed back lightly, cambio left hanging] Quédese con el cambio. | Por hoy es suficiente.
+v_pilot_retreat2 | primero | [warm praise, a shade too sweet and round] Buena idea. [cool, primero lazy and long] Se me ocurrió primero. | Buena idea. Era mía.

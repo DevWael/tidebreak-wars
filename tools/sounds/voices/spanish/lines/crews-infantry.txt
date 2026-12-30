@@ -1,0 +1,21 @@
+v_infantry_select0 | todos | [pushes off hard, proud hoarse tail on todos] ¡Estamos todos! | -
+v_infantry_select1 | firmados | [rattles flat, one proud tap on firmados] Botas puestas, papeles firmados. | -
+v_infantry_select2 | dónde | [hoarse and eager, bounces off dónde] ¿Para dónde caminamos? | -
+v_infantry_select3 | botas | [parade voice, chest like a barrel] ¡Todos listos! [suddenly small, lifts on botas] ¿Y mis botas? | -
+v_infantry_select4 | salimos | [coiled low, springs up on salimos] ¡Usted diga y salimos! | -
+v_infantry_move0 | Un | [four marching beats, first Un hardest] ¡Un, dos, un, dos! | -
+v_infantry_move1 | Otra vez | [dry, level] A caminar. [sags low, creaking on Otra vez] Otra vez. | -
+v_infantry_move2 | Síganme | [flung wide open, highest on Síganme] ¡Síganme todos! | -
+v_infantry_move3 | Arriba | [hard clap on Arriba, rattles after] ¡Arriba, nadie se sienta! | -
+v_infantry_move4 | sello | [official monotone, one breath] Es una caminata oficial. [softens, terribly pleased, warm on sello] Lleva sello. | -
+v_infantry_attack0 | Adentro | [kicks Adentro wide open, loudest] ¡Adentro! [gathers them up, hoarse with joy] ¡Todos! | ¡Pasen, pasen todos!
+v_infantry_attack1 | Hombro | [deep push on the first Hombro, strains onward] ¡Hombro con hombro! | ¡Empujen conmigo!
+v_infantry_attack2 | casi | [panting, short pushes, up to casi] ¡Vamos, ya casi! | ¡Unos pasitos más!
+v_infantry_attack3 | ellos | [dictates flat, at a run] Anoten: [pure innocence, leaps up on ellos] ¡ellos empezaron! | Apunten: ¡fueron ellos!
+v_infantry_attack4 | viernes | [fairground barker, reeling them in] ¡El primero [pulls out the prize, viernes ringing long] descansa el viernes! | ¡El primero se lleva pastel!
+v_infantry_ability0 | mí | [cuts through chatter, steady down on mí] ¡Mírenme a mí! | ¡Atentos todos!
+v_infantry_ability1 | sello | [clerk's flat drone, heavy on sello] Sin sello no pasa nadie. | Sin formulario no se entra.
+v_infantry_ability2 | lado | [bends close, rough and tender, warm on lado] Cuiden al de al lado. | Cuídense entre ustedes.
+v_infantry_retreat0 | nadie | [starts as a bark, worry roughens nadie] ¡Aquí no se queda nadie! | ¡Nos vamos todos juntos!
+v_infantry_retreat1 | brazo | [quiet, breath spent, leans on brazo] Dele el brazo. | Ayúdelo, por favor.
+v_infantry_retreat2 | sello | [corrects them, jogging, words shaken] No estamos corriendo. [reads it out loudly, sello stamped flat] Es un descanso con sello. | No estamos corriendo. Es día libre.

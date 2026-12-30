@@ -1,0 +1,52 @@
+a_russia_welcome0 | duermo | [warm growl, opens the door] Pase, criatura. [drops, pats the seat] Aquí está calentito. [leans long on duermo] Yo no duermo. | -
+a_russia_winning0 | casi | [deep, glowing, leans long on casi] Ya casi ganamos, criatura. [hand in his back, firmer] Un poquito más. [dark chuckle of air] No se me caiga ahora. | -
+a_russia_losing0 | té | [close, no warmth to spare] Ya casi nos ganan, criatura. [lower, firm, weight on té] Deje ese té. | -
+a_russia_flood_soon0 | alto | [close, dark, no breath wasted] Agua, criatura. [firm gravel, weight on alto, no louder] A terreno alto. [lower, nearer] Diez segundos. | -
+a_russia_ebb_soon0 | profundas | [sinks from the first word] El mar se aleja. [lower, counted on the table] Diez segundos. [lowest, weight on profundas] Barcos, a aguas profundas. | -
+a_russia_flood0 | rodillas | [mumbles it, leaning] Marea alta. [rueful, leans long on rodillas] Me lo dijeron las rodillas. | -
+a_russia_ebb0 | Despacito | [lets the voice run out] Marea baja. [small push of breath] Cruce. [four slow syllables, sinking to rest] Despacito. | -
+a_russia_tide_risk0 | Arriba | [comes very near, tight] Hay vehículos en el agua, criatura. [one word, whole weight] Arriba. [quieter, no argument] Ya. | -
+a_russia_ship_risk0 | hondo | [warning rumble, flat] Los barcos casi tocan arena, criatura. [one dull knock, lower on hondo] A lo hondo. | -
+a_russia_ship_aground0 | yo | [groans it, stops] Un barco encalló y no se levanta. [silent laugh, only air, leans on yo] Así amanezco yo. | -
+a_russia_tank_drowned0 | silencio | [heavy, leans long on the sea] El mar se tragó un vehículo. [barely there, silencio left open] Qué silencio. | -
+a_russia_sea_stopped0 | agua | [grumbles, settles back] Se inundó un edificio. [waves it off, short, low on agua] Es agua, nada más. [old habit, down in the chest] He visto peores. | -
+a_russia_ice_risk0 | Saque | [listens, hair-thin tone] El hielo está crujiendo. [abrupt gravel, hard on Saque] Saque los vehículos. [a step lower, close] Ya. | -
+a_russia_ice_ship_risk0 | Traiga | [stiff, vowels held short] El mar se está congelando. [stern, low, leans hard on Traiga] Traiga los barcos. | -
+a_russia_ice_broken0 | nunca | [slow, sinks with it] Hay un vehículo bajo el hielo. [dry advice, long on nunca] Del hielo, nunca se fíe. | -
+a_russia_vent_taken0 | frío | [contented hum at the bottom] Es nuestra la fumarola. [rounder, presses warmly on frío] Guarde algo para el frío. | -
+a_russia_vent_taken1 | buenas | [in passing, needles clicking, low] Ya tenemos la fumarola. [warmer, leans on buenas] Qué buenas manos, criatura. | -
+a_russia_vent_lost0 | uñas | [sour, dry, voice closes] Ya no está la fumarola. [dry, draws out uñas] Qué uñas tan largas tienen. | -
+a_russia_vent_lost1 | té | [plain as weather, sinks low] Perdimos una fumarola. [lazy, a promise underneath, rests on té] Después del té vamos por ella. | -
+a_russia_vent_threat0 | fumarola | [low, suddenly sharp on fumarola] Alguien anda en la fumarola. [short shove of breath] Vaya. [bites it, lower] Rápido. | -
+a_russia_attacked0 | nuestros | [rough catch, leans hard on nuestros] Están lastimando a los nuestros. [steady hand, falling] Vaya con ellos. | -
+a_russia_base_attacked0 | base | [drops the voice, weight on base] Le dieron a la base. [calls low, like at dusk] A casa, criatura. [hard end, no breath] Rápido. | -
+a_russia_hq_danger0 | mando | [strained, all weight on mando] El centro de mando, criatura. [squeezed under the weight] Se nos cae. [low, hard, no breath left] Venga. | -
+a_russia_building_lost0 | cayó | [sighs through it, sinks on cayó] Se cayó un edificio. [worn smooth, flat and low] He visto peores. | -
+a_russia_command_lost0 | mano | [low, worn, one breath after it] Ya no hay centro de mando. [very near, warm, leans on mano] Deme la mano, criatura. | -
+a_russia_unit_lost0 | brazo | [quiet, down and still] Falta uno de los nuestros. [gruff, low and warm on brazo] Agárrese de mi brazo. | -
+a_russia_ship_lost0 | guardo | [falls away, breath after it] Se hundió un barco. [slower, tender weight on guardo] Todavía le guardo la taza. | -
+a_russia_air_lost0 | casa | [one long tired curve, casa sinks] Hay una aeronave que hoy no vuelve a casa. | -
+a_russia_air_raid0 | Aviones | [dark and clear, weight on Aviones] Aviones enemigos. [lower, close] Encima de nosotros. [short, lets him go] No espere. | ¿Oye eso? Encima de nosotros. No espere.
+a_russia_submarine0 | submarino | [low, all gravel, leans on submarino] Hay un submarino aquí abajo. [long sh, soothing] Shhh, criatura. | Hay algo aquí abajo. Shhh, criatura.
+a_russia_bridge_down0 | largo | [unimpressed, one low bump] Se cayó el puente. [draws it slowly, winding, on largo] Tome el camino largo. [pleased with herself, lower] Así llego yo. | -
+a_russia_capturing0 | escoba | [icy, low, unshaken] Nos quitan un edificio. [low, sleeves up, bites escoba] Tráigame la escoba. | -
+a_russia_captured0 | ventilar | [grunts, satisfied] Ya es nuestro el edificio. [sniffs, then takes charge, long on ventilar] Primero, a ventilar. | -
+a_russia_hacked0 | vela | [puzzled rumble, leaning back] Alguien nos apagó un edificio. [softer, almost a breath on vela] Como una vela. | -
+a_russia_ready0 | listo | [hummed over knitting, listo a little rounder] El edificio está listo, criatura. | -
+a_russia_special_ready0 | escondida | [lifts the lid, deep glow] La unidad especial está lista. [secret, smile in breath, long on escondida] La tenía escondida. | -
+a_russia_no_money0 | dinero | [purse shut, dinero low and short] Se nos acabó el dinero. [shrug, tumbles out] He visto peores. | -
+a_russia_low_power0 | poca | [sinking, long worn vowel on poca] Hay poca luz. [awake at once, firm, shorter vowels] Levánteme una planta eléctrica. | -
+a_russia_bad_place0 | Ahí | [slow, patient, weight on Ahí] Ahí no, criatura. [patient, slightly up] Busque bien. | -
+a_russia_job_cancelled0 | barrer | [unwinds it, loose, one long breath] Cancelado. [mutters, quite content, low on barrer] Menos que barrer. | -
+a_russia_sold0 | dos | [knots it, firm] Vendimos el edificio. [suspicious, dips under the breath on dos] Cuente el dinero dos veces. | -
+a_russia_repair_start0 | parchecito | [mumbled, lips nearly closed] A remendar. [rocking slowly, up on parchecito and down] Un parchecito aquí, otro allá. | -
+a_russia_enemy_power0 | vi | [cold, low, leaning in] Hicieron un arma enorme. [further off, quieter, long on vi] Yo ya vi una así. [back again, short and hard] Rómpala. | Hicieron una máquina enorme. Yo ya vi una así. Rómpala.
+a_russia_enemy_ready0 | lista | [hollow, stops on lista] El arma enemiga está lista. [closer, slower, firm] Quédese cerquita de mí. | La máquina de ellos está lista. Quédese cerquita de mí.
+a_russia_strike0 | rojo | [hard chest voice, no shout] Ya viene. [low and hard, weight on rojo] Salgan del círculo rojo. [lower, final] Ahora. | -
+a_russia_strike_stopped0 | manga | [lets the air out, soft] Detuvimos el ataque. [tender grumble, half smile on manga] Ya suélteme la manga. | Lo detuvimos. Ya suélteme la manga.
+a_russia_power_ready0 | bolsillo | [dark, low and plain] Ya tenemos el arma. [level, immovable, weight on bolsillo] La llave se queda en mi bolsillo. | Ya tenemos la máquina. La llave se queda en mi bolsillo.
+a_russia_choose_target0 | dónde | [calm, low, stretches dónde] Enséñeme dónde. [slow stroke over paper] El mapa no tiene prisa. | -
+a_russia_launched0 | va | [follows it, long on va, thinning] Ya va nuestra arma. [quieter, closes each word] Ahora, ni una palabra. | Ya va en camino. Ahora, ni una palabra.
+a_russia_our_strike_stopped0 | Pararon | [slow exhale, breath sinks on Pararon] Pararon nuestro ataque. [almost relieved, low and flat] He visto peores. | Pararon el nuestro. He visto peores.
+a_russia_victory0 | Ganamos | [deep, opens wide, highest on the second Ganamos] Ganamos, criaturas. ¡Ganamos! [one long warm fall, slower] Vengan todos. Déjense abrazar. | -
+a_russia_defeat0 | aquí | [says it once, quietly] Perdimos, criatura. [two fingers, small lift] Arriba esa cara. [slower, every word meant] He visto peores. [leans in, rough tenderness] Y míreme: [lands low, warm on aquí] aquí estoy. | -

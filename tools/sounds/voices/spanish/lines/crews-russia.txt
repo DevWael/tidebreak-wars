@@ -1,0 +1,12 @@
+v_russia_select0 | Qué | [two flat steps, no question] Sí. Qué. | -
+v_russia_select1 | remedio | [short puff of cold air] Presente. [one step lower, dry on remedio] Qué remedio. | - | speed=normal
+v_russia_select2 | Resuma | [snips the thread, stone-faced, short] Resuma. | -
+v_russia_select3 | bonito | [remembers, softer than usual] Había silencio. [cool, closes low on bonito] Era bonito. | -
+v_russia_move0 | no | [one flat step] Voy. [lower, no push, final on no] Más rápido, no. | -
+v_russia_move1 | pregunte | [short, closed off on pregunte] No pregunte. | -
+v_russia_move2 | Bien | [surveys it, toneless, low] Camino largo. [one second warmer, higher] Bien. [flat again, lower] Sin charla. | -
+v_russia_attack0 | hora | [dark pressure, rises slowly to hora] Ya es hora. | Andando.
+v_russia_attack1 | uno | [picks it, weight on uno] Con uno alcanza. | Uno es suficiente.
+v_russia_attack2 | nada | [disapproves, forward and hard] Ruido. [halts, settles nada in the cellar, low] Y luego, nada. | Fuerte. Luego, silencio.
+v_russia_retreat0 | siempre | [breath out, a step lower on siempre] De vuelta. Como siempre. | A casa. Como siempre.
+v_russia_retreat1 | gente | [curt, one step down] Nos vamos. [mutters, nearly complains, weight on gente] Mucha gente. | Nos vamos. Mucho ruido.

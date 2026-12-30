@@ -1,0 +1,21 @@
+v_engineer_select0 | cosas | [far too quiet, scolding climb to cosas] ¿Quién tocó mis cosas? | -
+v_engineer_select1 | rompió | [sighs, drops hard onto rompió] ¿Qué rompió esta vez? | -
+v_engineer_select2 | Permiso | [clipped, shoved out first] Permiso. [already muffled and lower] A ver, a ver. | -
+v_engineer_select3 | quemó | [knowing sigh, sinks softly onto quemó] Uy, lo quemó. | -
+v_engineer_select4 | enchufó | [patient, level, two hard taps up to enchufó] ¿Pero lo enchufó? | -
+v_engineer_move0 | usted | [tossed lightly, sharp point on usted] Tenga, cárguelo usted. | -
+v_engineer_move1 | correa | [groans up, kicks correa away] ¡Otra vez la correa! | -
+v_engineer_move2 | toquen | [sharp alarm on toquen, hard and cold] ¡No toquen nada! [running, bag rattling in her breath] ¡Ya voy! | -
+v_engineer_move3 | martillo | [sudden sharp call, martillo hit hardest] ¡Cuidado, el martillo! | -
+v_engineer_move4 | falta | [rattles along, almost humming] Tanto tornillo, [gloomy prophecy, sinks on falta] y seguro falta uno. | -
+v_engineer_attack0 | cerradura | [matter-of-fact and brisk, cerradura snapped shut] Cambiamos la cerradura. | Ponemos puerta nueva.
+v_engineer_attack1 | Fuera | [narrows her voice, aims] Ese tornillo. [flicks it away, short and bright] ¡Fuera! | Ese de ahí. ¡Se va!
+v_engineer_attack2 | instaló | [outraged, voice cracks on instaló] ¿Quién instaló esto? | ¿Quién amarró esto?
+v_engineer_attack3 | chueca | [offended, drags out chueca] Esa pared está chueca. [brightens at once, marching off] Ya la arreglo. | Esa puerta está chueca. Ya la arreglo.
+v_engineer_attack4 | grande | [full throat, grande hit hardest] ¡Pásenme la llave grande! | ¡Necesito la más grande!
+v_engineer_ability0 | una | [frozen lips, slow weight on una] Ni una palabra. | Silencio un momento.
+v_engineer_ability1 | Quietito | [crooned low, Quietito very long] Quietito... [melts, a tiny pat] eso es. | Con calma... ya está.
+v_engineer_ability2 | yo | [brisk bargain, all on one note] Si funciona, [cheeky lift, lands on yo] fui yo. | Si prende, fui yo.
+v_engineer_retreat0 | destornillador | [frantic, scrambles up to destornillador] ¿Y mi destornillador? | ¿Y mi cinta métrica?
+v_engineer_retreat1 | caja | [heels dug in, long first vowel on caja] ¡Sin mi caja, no! | ¡Primero la caja!
+v_engineer_retreat2 | taladro | [noble farewell, long and quivering] Déjenme a mí. [suddenly practical, urgent, lands on taladro] ¡Llévense el taladro! | Yo me quedo. ¡Cuiden el taladro!

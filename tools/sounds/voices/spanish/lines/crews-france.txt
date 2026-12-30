@@ -1,0 +1,12 @@
+v_france_select0 | acordó | [one cool drop] Ah. [silken reproach, falls after acordó] Se acordó de mí. | -
+v_france_select1 | Aproveche | [light as foam] Buen humor. [snipped off, Aproveche short and sharp] Aproveche. | -
+v_france_select2 | bonito | [obliging, trailing] Sí... [little correcting lift, bonito falls] pídalo bonito. | -
+v_france_select3 | sorda | [candid, light, almost merry] Me estaba haciendo [sorda tossed away airily behind her] la sorda. | -
+v_france_move0 | vamos | [mild sigh, slides down on vamos] Bueno, ya vamos. | -
+v_france_move1 | Dos | [brisk, light tap on Dos, rest dropped] Dos pasos, y ya. | -
+v_france_move2 | tarde | [plain and quick, nothing special] Llego temprano [relishes it, lower, long on tarde] y entro tarde. | -
+v_france_attack0 | permite | [sparkling, quick, permite tossed up high] ¿Me permite? [sweeps on, loud, victorious drop] Gracias. | Con permiso. Gracias.
+v_france_attack1 | Perfecto | [snaps bright, a flash of pride] Perfecto. [bored at once, low, end dropped] Lo normal. | Muy bien. Lo normal.
+v_france_attack2 | regalo | [gracious, rising] No me lo agradezcan. [light, brightly tied off on regalo] Es un regalo. | Para ustedes. Es un regalo.
+v_france_retreat0 | Camino | [unbothered, even steps, Camino drawn out] Camino, [distaste, drier, barely touched] no corro. | Voy paseando, no corriendo.
+v_france_retreat1 | bufanda | [effort hidden, short breath, up on bufanda] ¿Tengo bien la bufanda? | ¿Tengo bien el sombrero?

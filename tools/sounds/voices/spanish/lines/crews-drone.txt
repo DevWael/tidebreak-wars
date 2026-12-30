@@ -1,0 +1,21 @@
+v_drone_select0 | vi | [flat, vi pulled out long] Sí. Ya vi. | -
+v_drone_select1 | Otra | [quick glance, dropped, short on Otra] Otra vez usted. [very small shrug upwards] Bueno. | -
+v_drone_select2 | sentada | [plain fact, sentada half a tone up] Yo vuelo sentada. | -
+v_drone_select3 | bostezando | [tail of a yawn, bostezando stretched] Estaba bostezando. [snaps shut, awake enough] ¿Sí? | -
+v_drone_select4 | mía | [reads it off, tick-tock even] Batería llena. [gap, then lower and shorter on mía] La mía, no. | -
+v_drone_move0 | Yupi | [evenly, no slope, very low] Otro cerro. [one tiny ruler-straight cheer] Yupi. | -
+v_drone_move1 | izquierdo | [lip-close, izquierdo nudged half a tone up] Pulgar izquierdo. | -
+v_drone_move2 | ni | [nearly proud, ni lifts high] Y ni me levanté. | -
+v_drone_move3 | otra | [guide's microphone voice, politely rising] A su izquierda, una nube. [same voice, otra flatter and longer] Y otra. | -
+v_drone_move4 | Todavía | [monotone, half asleep] Recto. [Todavía stretched thin, sinking through the floor] Todavía recto. | -
+v_drone_attack0 | Clic | [crisp as a switch, short] Clic. [longer, sinking, already bored] Listo. | Un toque. Listo.
+v_drone_attack1 | Quietos | [slides nearer, voice narrowing] Quietos. [short, polite, already finished] Gracias. | Ahí mismo. Gracias.
+v_drone_attack2 | sigue | [bored but brisk, leans on sigue] El que sigue. | ¿Quién sigue?
+v_drone_attack3 | Muy | [murmurs as she zooms closer] Detrás de una matita. [admiring, Muy far too long] Muy listo. | Detrás de un árbol. Muy listo.
+v_drone_attack4 | brillar | [sighs off the chair, low] Bueno. [gathers speed, brillar unexpectedly bright] Voy a brillar. | Bueno, ya. Lo hago yo.
+v_drone_ability0 | bonito | [caught off guard, bonito high and warm] Ay, ¡qué bonito salió! | Ay, ¡qué lindo!
+v_drone_ability1 | mía | [mild, mía lifted half a tone] Fue idea mía. | Eso lo pensé yo.
+v_drone_ability2 | emocionadísima | [businesslike, level, on a string] Si preguntan, [stop, then the driest, lowest note] estoy emocionadísima. | Si preguntan, estoy feliz.
+v_drone_retreat0 | bueno | [three fast taps, truly alarmed] No, no, no... [flat again, as if nothing] bueno. | Ay, ay, ay... bueno, ya.
+v_drone_retreat1 | chiquito | [unguarded, a shade warmer on chiquito] Venga, chiquito. | A casa, chiquito.
+v_drone_retreat2 | asusté | [too fast, asusté slightly higher] No me asusté. [turns a page, dry and low] Que conste. | No me preocupé. Que conste.

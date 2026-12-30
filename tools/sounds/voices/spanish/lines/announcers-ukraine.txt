@@ -1,0 +1,52 @@
+a_ukraine_welcome0 | yo | [pops up, bright] ¡Hola, jefe! [bounces along, proud on yo] La mitad de esta sala la hice yo. [wide open, flies up] ¡Toque todo! | -
+a_ukraine_winning0 | dale | [bright, already running] ¡Esto ya casi es nuestro! [chases them, grinning] ¡Nadie se siente! [three hops, highest on the last dale] ¡Dale, dale, dale! | -
+a_ukraine_losing0 | ganando | [disbelief, jumps up on ganando] ¡Nos están ganando! [incredulous, lower] ¿Y nosotros aquí sentados? [short bounce] ¡Arriba! | -
+a_ukraine_flood_soon0 | alto | [two quick calls, second one higher] ¡Agua, agua! [the peak, leaps up on alto] ¡A terreno alto, corran! [held up there, bright and hard] ¡Diez segundos! | -
+a_ukraine_ebb_soon0 | profundas | [rolls down the stairs, fast] ¡El mar se escapa! [low bounce, hard on profundas] ¡Aguas profundas, ya! [last step, drops off] ¡Diez segundos! | -
+a_ukraine_flood0 | quieran | [splash, up and out] ¡Marea alta! [swings her legs, sing-song, long on quieran] ¡Barcos, vayan adonde quieran! | -
+a_ukraine_ebb0 | puentes | [plops down, amused] ¡Marea baja! [cheeky, bounces up on puentes] ¿Quién necesita puentes? | -
+a_ukraine_tide_risk0 | cerro | [quick and bright, no breath first] ¡Se mojan los vehículos! [shoves from below, high on cerro] ¡Al cerro! [one dry pop] ¡Corran! | -
+a_ukraine_ship_risk0 | hondo | [scolding, sharp and high] ¡Barcos, lejos de la playa! [the peak, thrown far out on hondo] ¡A lo hondo! [snaps it off] ¡Muévanse! | -
+a_ukraine_ship_aground0 | encallado | [bumps into it, encallado high and hard] ¡Barco encallado! [quick idea, sparkling, voice up] ¿Empujamos? [ball stops rolling] No. [honest, much lower] No, no se puede. | -
+a_ukraine_tank_drowned0 | lavadito | [starts fast, runs out of breath] Se hundió un vehículo... [low, no bounce, small on lavadito] Y recién lavadito. | -
+a_ukraine_sea_stopped0 | agua | [pours it out, grins on agua] ¡Se llenó de agua un edificio! [shrugs, two little steps down] A esperar que baje. | -
+a_ukraine_ice_risk0 | hielo | [bright and sharp, up on hielo] ¡Cruje el hielo! [hard, the second one lower] ¡Vehículos, fuera! ¡Fuera! | -
+a_ukraine_ice_ship_risk0 | congelan | [very fast, shivers high on congelan] ¡Se congelan los barcos! [even hammering, same height] ¡Afuera, afuera, afuera! | -
+a_ukraine_ice_broken0 | rompió | [small crack on rompió, then quiet] Se rompió el hielo... [flat line, eyes away] y había un vehículo encima. | -
+a_ukraine_vent_taken0 | nuestra | [quick hop up on nuestra] ¡La fumarola es nuestra! [quick, between her teeth, low] ¡Enchufada! [tossed up, light] ¡Fácil! | -
+a_ukraine_vent_taken1 | Tenemos | [drumming, pitch climbing] ¡Fumarola, fumarola! [delighted, trips upward onto Tenemos] ¡Tenemos fumarola! | -
+a_ukraine_vent_lost0 | nuestra | [shout across the yard] ¡Oigan! [half laughing, offended, high on nuestra] ¡Esa fumarola era nuestra! | -
+a_ukraine_vent_lost1 | arregla | [pops short like a bulb] ¡Adiós, fumarola! [nods once, very short] Bueno. [lower, grin underneath, lands on arregla] Eso se arregla. | -
+a_ukraine_vent_threat0 | fumarola | [wide awake, jumps up on fumarola] ¡Se meten a la fumarola! [flaps them away, sharp and quick] ¡Espántenlos! | -
+a_ukraine_attacked0 | unidad | [grabs him, one rush up to unidad] ¡Oiga, atacan a una unidad! [short, pushed forward] ¡A defenderla! | ¡Oiga, una unidad en problemas! ¡A ayudarla!
+a_ukraine_base_attacked0 | oídos | [far too loud, sharp, running up] ¡Atacan la base! [all on one deaf note, longest on oídos] ¡Me zumban los oídos! | ¡Problemas en la base! ¡Me zumban los oídos!
+a_ukraine_hq_danger0 | mando | [wide awake, over the noise, loudest on mando] ¡Tiembla el centro de mando! [fast, almost a laugh] ¡Y yo adentro! [one short hard call] ¡Auxilio! | -
+a_ukraine_building_lost0 | míos | [bounces once, then rolls out] Se nos vino abajo un edificio. [softer, a step lower on míos] Esos cables eran míos... | -
+a_ukraine_command_lost0 | Sigo | [the ball lies still, low, no bounce] El centro de mando se cayó. [checks, a small catch in the voice] Yo sigo en la línea. [flares up, stubborn] ¡Sigo! | -
+a_ukraine_unit_lost0 | unidad | [dull, no spring, down on unidad] Se nos fue una unidad. [tiny, through her teeth, short] Ay. | -
+a_ukraine_ship_lost0 | bonito | [slips under, trailing] Se hundió el barco... [half smile, voice bends on bonito] Adiós, bonito. | -
+a_ukraine_air_lost0 | Nada | [lands flat, rolled r short] Cayó una aeronave. [calls into it, voice up, waits] ¿Hola? [fades, almost no voice] Nada. | -
+a_ukraine_air_raid0 | Aviones | [very fast, sharp on Aviones] ¡Aviones enemigos! [short, on the run] ¡Allá arriba! [wide, to everybody] ¡Atrápenlos! | ¡Miren! ¡Allá arriba! ¡Atrápenlos!
+a_ukraine_submarine0 | Submarino | [short hiss, then low, thrilled] ¡Shh! ¡Submarino! [lower, very fast] ¡Aquí abajito! [tiny, close, little air] ¡Escuche! | ¡Shh! ¡Hay algo aquí abajito! ¡Escuche!
+a_ukraine_bridge_down0 | partió | [short, voice drops in the middle on partió] ¡Se partió el puente! [hunting around, bright rise] ¿Quién tiene la soldadora? | -
+a_ukraine_capturing0 | roban | [pure disbelief, skids up on roban] ¡Nos roban el edificio! [lower, consonants popping] ¡Sáquenlos a patadas! | ¡Nos roban el edificio! ¡Sáquenlos de ahí!
+a_ukraine_captured0 | edificio | [out of breath, triumphant on edificio] ¡Nos quedamos con el edificio! [admiring, a little lower] ¡Está lindo! [flicked over her shoulder, light and quick] ¡Fácil! | -
+a_ukraine_hacked0 | Hackearon | [electric jolt upwards on Hackearon] ¡Hackearon un edificio! [tumbles down in one breath, insulted] ¡Qué groseros! [grin back, quick and light] ¡Ya voy! | -
+a_ukraine_ready0 | va | [chirps it, bright] ¡Edificio listo! [little throw, high on va] ¡Ahí le va! | -
+a_ukraine_special_ready0 | Nosotros | [starts before her breath, soars] ¡Unidad especial lista! [voice squeaks with pride] ¡La hicimos! [one proud, low beat] ¡Nosotros! | -
+a_ukraine_no_money0 | tornillo | [rattles it, cheerful] ¡No hay dinero! [serious, tiny, rests on tornillo] Encontré un tornillo. | -
+a_ukraine_low_power0 | luz | [flickers, falls in jerks on luz] ¡Se nos va la luz! [clear shove, running up] ¡Una planta eléctrica, rápido! | -
+a_ukraine_bad_place0 | cabe | [short and bright, popped] ¡Uy, no! [quick, down on cabe] No cabe. [slides it over, up] ¡Córralo un poquito! | -
+a_ukraine_job_cancelled0 | Cancelado | [one flick, skipping] ¡Cancelado! [bounces off the wall] ¡Fácil! | -
+a_ukraine_sold0 | más | [short and flat, a slap] ¡Vendido! [teasing, dances upward to más] ¡Yo hubiera pedido más! | -
+a_ukraine_repair_start0 | destornillador | [muffled and low, from inside a wall] ¡Reparando! [brushed off, no weight] ¡Fácil! [puzzled, voice climbing to destornillador] ¿Y mi destornillador? | -
+a_ukraine_enemy_power0 | gigante | [grin gone, fast, hard on gigante] ¡Hicieron un arma gigante! [springs forward, a tone lower] ¡Vamos a romperla! | ¡Hicieron una cosa gigante! ¡Vamos a romperla!
+a_ukraine_enemy_ready0 | allá | [jumps up, cold drop on allá] ¡El arma de allá ya está lista! [racing, the second one lower] ¡Todos lejos! ¡Lejos! | ¡La máquina de allá ya está lista! ¡Todos lejos! ¡Lejos!
+a_ukraine_strike0 | rojo | [loud, running up] ¡Viene, viene! [sprints, rojo flung highest] ¡Salgan del círculo rojo! [lower, no gap] ¡Ya! | -
+a_ukraine_strike_stopped0 | dieron | [bursts, air rushing out on dieron] ¡No nos dieron! [quick check, one step up] ¿Están todos? [wobbly laugh inside, falling] ¡Fácil! | -
+a_ukraine_power_ready0 | botón | [storms in, proud] ¡Quedó lista nuestra arma! [brakes hard, tiptoes softly onto botón] Cuidado con el botón... | ¡Quedó lista nuestra máquina! Cuidado con el botón...
+a_ukraine_choose_target0 | Señale | [tilts up, waiting] ¿Adónde va? [two light taps] ¡Señale nomás! [draws a circle, slower] ¡Cualquier punto del mapa! | -
+a_ukraine_launched0 | volando | [bursts with joy, high on volando] ¡Está volando! [chases it upward, faster] ¡Nuestra arma está volando! [all air gone, small] ...Uf. | ¡Está volando! ¡De verdad vuela! ...Uf.
+a_ukraine_our_strike_stopped0 | flor | [furious, short, stamped down] ¡Tumbaron nuestra arma! [wails, high on flor] ¡Yo le había pintado una flor! | ¡Tumbaron la nuestra! ¡Yo le había pintado una flor!
+a_ukraine_victory0 | Ganamos | [bursts open, very bright] ¡Ganamos! [again, louder, a whole octave higher] ¡Ganamos! [jumping, words bumping together] ¡Suban la música! [higher, laughing] ¡No, más! [voice gives out on top] ¡Que tiemble el techo! | -
+a_ukraine_defeat0 | Juntos | [all bounce gone, low] Perdimos. [nods to herself, breath shaking] Bueno. Bueno... [picks up, first small spring] Tenga un destornillador. [steady, lifting bit by bit] Lo arreglamos. [quiet, right beside him] Juntos. | -
