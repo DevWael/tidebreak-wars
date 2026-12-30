@@ -10,6 +10,8 @@ Two to four friends win the 18 regions of the coast together, over several eveni
 4. **The host decides.** He presses ATTACK or DEFEND on the region that he has open, and everybody's computer builds the match. There is no vote. Where the flags stand is seen by all, and is enough to talk about.
 5. **The gifts are dealt out in the open.** The panel has a row for each friend and a column for each kind of help. On the map each of our regions wears the colour of the friend who gets its gift this round.
 6. **The match:** all friends on one side, each with his own base, against as many armies of the power that holds the region.
+
+**The last battle.** With 12 regions everybody who is left stands together, as in the war for one: a base for each commander, and never fewer than friends. A friend who is there alone has the commander who fell last at his side. `Alliance.Last.cs`, [whole-war.md](whole-war.md).
 7. **Back on the map** all see the same news, played one after the other: what was taken, who attacks next, who is out of the war. Then the next round begins at 3.
 8. **Who wants to go goes.** The war is written down after every round. Next evening it goes on with whoever is there, with one more, one fewer, or alone.
 9. **The end:** the whole war once more on the map, with the flags of those who fought each round, and what each one did.
