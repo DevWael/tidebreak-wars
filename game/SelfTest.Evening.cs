@@ -109,10 +109,11 @@ public partial class SelfTest
         WatchPanel watch = main.Hud!.Part<WatchPanel>();
         Check("who waits watches the match that runs", host.Watches && battle.LooksOn && !battle.Now.Open && await Soon(() => watch.Pressed.Count(k => k.Key.StartsWith("eyes")) == 2));
         Shoot("evening-watch");
-        int looked = Battle.Player, orders = battle.Match.Log.Count;
-        battle.Give(OrderKind.Move, battle.Match.World.Map.Front(0), -1);
+        int looked = Battle.Player, orders = battle.Match.Log.Count, there = battle.Match.World.Map.Front(0);
+        battle.Submit(new Command((byte)looked, OrderKind.Move, there, -1, [0]));
         await Frames(20);
-        Check("he gives no orders", battle.Match.Log.Count == orders);
+        Command[] since = [.. battle.Match.Log.Skip(orders).Select(l => l.Command)]; // the two who play may give some of their own meanwhile
+        Check("he gives no orders", !since.Any(c => c.Kind == OrderKind.Move && c.Cell == there), string.Join(", ", since.Select(c => $"{c.Kind} of {c.Player}")));
         // A ship of the other side goes down: whoever looks through its eyes finds the wreck, and the course of the match stays.
         World sea = battle.Match.World;
         int ship = sea.Add(sea.Types.Find("groundswell"), (byte)(1 - looked), Enumerable.Range(0, sea.Map.Cells).First(c => sea.Map.NeverCloses(Mover.Ship, c)), quietly: true); // no text
