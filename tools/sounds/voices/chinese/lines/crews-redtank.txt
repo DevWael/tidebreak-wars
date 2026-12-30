@@ -1,0 +1,21 @@
+v_redtank_select0 | 底下 | [rumbles awake, sinks on 底下] 嗯？谁在底下？ | -
+v_redtank_select1 | 一只眼 | [long first stone] 醒了。 [一只眼 sinks back, half asleep] 一只眼。 | -
+v_redtank_select2 | 昨天 | [level, gravel in the throat] 听见了。 [slower, drops 昨天 like a sack] 昨天。 | -
+v_redtank_select3 | 慢点 | [two heavy stones, 慢点 the wider one] 说吧。慢点说。 | -
+v_redtank_select4 | 好车 | [steady as a hammer] 车老了。 [same tune, one shade warmer on 好车] 可是好车。 | -
+v_redtank_move0 | 大地 | [addresses 大地 from high above, deep] 大地， [presses down, almost gentle] 别乱动。 | -
+v_redtank_move1 | 已经 | [leans long on 已经, then rests] 我已经在走了。 | -
+v_redtank_move2 | 会到 | [会到 set down like bedrock, unworried] 反正会到的。 | -
+v_redtank_move3 | 现在 | [mildly interested, a grunt upwards] 没路？ [level, heavy on 现在, finished] 现在有了。 | -
+v_redtank_move4 | 等 | [bored, one level line] 你们先走。 [far down in chest, certain on 等] 我在那儿等。 | -
+v_redtank_attack0 | 我 | [swells up from the floor, 我 heaviest] 该我了。 | 我来吧。
+v_redtank_attack1 | 一下 | [patient, final weight on 一下] 我就敲一下。 | 我就按一下铃。
+v_redtank_attack2 | 大 | [wide swing out, 大 falls heavily] 来，一大步。 | 来，迈开腿。
+v_redtank_attack3 | 干活 | [grunts, waking up inside] 好啊。 [干活 lands low with pleasure] 干活。 | 好啊。出门。
+v_redtank_attack4 | 墙 | [thunders in, full weight on 墙] 刚才有堵墙。 [very small for so much man] 对不住。 | 刚才有个篱笆。对不住。
+v_redtank_ability0 | 吸气 | [swells, weight on 吸气] 我要吸气了。 | 我深呼吸一下。
+v_redtank_ability1 | 全上 | [low, slow to get going] 我这身肉， [one great stone on 全上] 全上。 | 我这一身，都来。
+v_redtank_ability2 | 坐 | [considerate, slow, very low] 茶杯端稳。 [sinks note by note, weight on 坐] 我要坐了。 | 茶杯拿走。我要坐了。
+v_redtank_retreat0 | 不去 | [turning away, 不去 sinks out of sight] 算了，不去了。 | 算了，回家睡。
+v_redtank_retreat1 | 也是 | [level, thinking it over] 倒着走， [sets 也是 down, bottom note] 也是走。 | 往回走，也是走。
+v_redtank_retreat2 | 被窝 | [one low roll, sinks heavily into 被窝] 家里有被窝。 | 家里有热茶。

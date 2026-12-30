@@ -31,7 +31,7 @@ a_china_submarine0 | çıt | [low, places each syllable] Aşağıda denizaltı v
 a_china_bridge_down0 | Başka | [smooth, wiped away] Köprü yok. [curious, rising slowly from Başka] Başka yol var mı? [small challenge, warm and low] Sınavda çıkar. | -
 a_china_capturing0 | Bizim | [caught red-handed, high on Bizim] Bizim bina! [outraged, words close together] Alıyorlar! [lower, sharp] Durdurun! | -
 a_china_captured0 | Tam | [tries to stay strict, voice stretched] Bina bizim. [fails, glowing, savours Tam] Tam not. | -
-a_china_hacked0 | hacklenmiş | [thinks aloud, slowly] Bir bina durdu. [found it, dry snap on hacklenmiş] Bozuk değil, hacklenmiş. | -
+a_china_hacked0 | hacklenmiş | [thinks aloud, slowly] Bir bina durdu. [found it, dry snap on hacklenmiş] Bozuk değil, hacklenmiş. | Bir bina durdu. Bozuk değil, kapatmışlar.
 a_china_ready0 | Nereye | [over his shoulder, crisp] Bina hazır. [chin up, brief, rising] Nereye? | -
 a_china_special_ready0 | Hiçbir | [quick and bright, like a boy] Özel birlik hazır! [gleeful, running uphill to Hiçbir] Hiçbir kitapta yazmaz! | -
 a_china_no_money0 | kazanılır | [draws the zero, slow] Para yok. [deadpan, faster, up on kazanılır] Nasıl kazanılır? [dry, low, a pencil tap] Sınavda çıkar. | -

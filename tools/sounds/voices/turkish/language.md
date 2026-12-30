@@ -10,7 +10,7 @@ The game has Turkish voices already. They are clean, correct and dull: read, not
 
 ## SEA
 
-So two lines matter most: `flood_soon` (**"Su"**..., the sea comes back, vehicles up to **yüksek yere**, high ground) and `ebb_soon` (**"Deniz"**..., the sea leaves, ships to **derin suya**, deep water). The first begins with **Su** and mostly climbs, the second begins with **Deniz** and falls. (The announcers of the USA and Russia go lower with every danger: with them only the first word tells.) By the first word one knows which. Both say **on saniye**.
+So two lines matter most: `flood_soon` (**"Su"**..., the sea comes back, vehicles up to **yüksek yere**, high ground) and `ebb_soon` (**"Deniz"**..., the sea leaves, ships to **derin suya**, deep water). The first begins with **Su** and mostly climbs, the second begins with **Deniz** and mostly falls. (The announcers of the USA and Russia go lower with every danger: with them only the first word tells.) By the first word one knows which. Both say **on saniye**.
 
 ## GAMEWORDS
 
@@ -36,7 +36,7 @@ Turkish of Istanbul, tr-TR
 
 - **The melody of Turkish:** the verb stands at the end, but the weight stands on the word before it. Do not push the last word because it is the last: `hit` says where the weight is, everything behind it falls and is light. Orders put the weight on the first syllable of the verb or on the place ("yükseğe!").
 - **Vowels stay clean and short.** Where `play` stretches a word, only its stressed syllable gets longer, mostly the last one (is-te-di-ĞİM, but U-çak, HAY-di). "Bir" is nearly "bi", "geliyor" has hardly an r, "ya", "işte", "hadi" are thrown away. Words flow together, no English gaps.
-- **Questions** with "mı, mi, mu, mü" have their summit on the syllable BEFORE that small word, and then they fall.
+- **Questions** with "mı, mi, mu, mü" have their summit on the syllable BEFORE that small word, and then they fall, unless `play` says otherwise.
 - **Everybody says "siz"** to the player, each with an own word for him: kaptan, efendim, evladım, dostum, Komutanım (the other side: "Komutan"). It is warm here, not stiff. A crew among itself says "sen" and "hadi".
 
 ## NAMES
