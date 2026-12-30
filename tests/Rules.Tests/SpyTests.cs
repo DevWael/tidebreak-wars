@@ -222,4 +222,16 @@ public class SpyTests
         Assert.Equal(match.Fingerprint(), again.Fingerprint());
         _ = spy;
     }
+
+    [Fact]
+    public void In_the_armoury_he_robs_what_stands_there()
+    {
+        Match match = Match.ForTrial("usa", "russia");
+        World world = match.World;
+        int plant = world.Add(world.Types.Find("heat-plant"), 1, world.Map.CellAt(900_000, 160_000), quietly: true), spy = world.Add(world.Types.Find("understudy"), 0, world.Map.CellAt(860_000, 206_000), quietly: true);
+        for (int t = 0; t < 40; t++) match.Step();
+        match.Give(new Command(0, OrderKind.Attack, -1, world.IdOf(plant), [world.IdOf(spy)]));
+        for (int t = 0; t < 40 * Second && world.LocksLeft(plant) == 0; t++) match.Step();
+        Assert.True(world.LocksLeft(plant) > 0, world.Order[spy] + " " + world.X[spy] + " " + world.Y[spy] + " sees " + world.Views[0].CanSee(plant));
+    }
 }

@@ -6,7 +6,7 @@ namespace TidebreakWars.Rules;
 public sealed partial class World
 {
     /// <summary>What it takes to rob a building, how long everybody sees a spy without his mask, and how long new locks hold.</summary>
-    public const int RobTicks = 3 * Tide.TicksPerSecond, BareTicks = 10 * Tide.TicksPerSecond, LockTicks = 120 * Tide.TicksPerSecond;
+    public const int BareTicks = 10 * Tide.TicksPerSecond, LockTicks = 120 * Tide.TicksPerSecond;
     /// <summary>From how far a scout sees through a mask, and a turret, in mm.</summary>
     public const int ScoutSeesThrough = 35_000, TurretSeesThrough = 14_000;
     /// <summary>Who stands still this near to an enemy building for this long gives himself away.</summary>
@@ -38,8 +38,9 @@ public sealed partial class World
     public bool IsWet(int i) => _wetAt[i] > 0 && Tick - _wetAt[i] < WetTicks && !IsSwimming(i);
     /// <summary>He swims below the water, where only sonar and who is very near find him.</summary>
     public bool IsSunk(int i) => TypeOf(i).Sinks > 0 && IsSwimming(i);
+    private int RobTicksOf(int i) => TypeOf(i).Opens * Tide.TicksPerSecond / 10;
     /// <summary>How far a theft is, from 0 to 1000.</summary>
-    public int RobberyOf(int i) => TypeOf(i).Robs && AtDoor(i) ? Math.Min(1000, _work[i] * 1000 / RobTicks) : 0;
+    public int RobberyOf(int i) => TypeOf(i).Robs && AtDoor(i) ? Math.Min(1000, _work[i] * 1000 / RobTicksOf(i)) : 0;
     /// <summary>Ticks until the new locks of a building are old.</summary>
     public int LocksLeft(int building) => Math.Max(0, _locksUntil[building] - Tick);
     public bool CanBeRobbed(int building) => Tick >= _locksUntil[building] && LootAt(building) != Loot.None && _folds[building] == 0;
@@ -78,8 +79,8 @@ public sealed partial class World
         if (IsMoving(i)) { _path[i].Clear(); _next[i] = 0; _goal[i] = -1; }
         FaceTowards(i, X[target] - X[i], Y[target] - Y[i]);
         Unmask(i);
-        if (Tick - _lastHit[i] < 2) { _work[i] = 0; return; } // a hit makes him start again
-        if (++_work[i] < RobTicks) return;
+        if (Tick - _lastHit[i] < Tide.TicksPerSecond / 2) return; // under fire his hands shake
+        if (++_work[i] < RobTicksOf(i)) return;
         _work[i] = 0;
         _locksUntil[target] = Tick + LockTicks;
         Thefts.Add((target, i));

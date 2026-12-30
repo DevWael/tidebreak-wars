@@ -38,12 +38,10 @@ public sealed partial class Snapshot
     /// <summary>The player sees a simple soldier of his own. When the mask slips he sees another figure for a moment.</summary>
     private void PutOnMask(Match match, int i)
     {
-        World world = match.World;
         (Team[i], Player[i]) = ((byte)_own, (byte)Battle.Player);
         if (!Slips[i] && match.Own(Battle.Player, Role.Rifles) is >= 0 and var simple) Type[i] = simple;
         (Figures[i], Health[i], Rank[i], Young[i]) = (1, 1, 0, true); // like a small jet on its mother: a click finds nobody
         (Order[i], Told[i], Goal[i], Target[i], Plan[i], WaitsForTide[i], Exposed[i], Learned[i]) = (OrderKind.None, OrderKind.None, -1, -1, [], false, false, 0);
-        _ = world;
     }
 
     private void ReadSpies(Match match, bool all)
