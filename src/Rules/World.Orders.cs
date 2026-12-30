@@ -532,12 +532,13 @@ public sealed partial class World
             }
             if (!Holds(now)) { GiveUp(now.Unit); now.Unit = -1; continue; }
             int unit = SlotOf(now.Unit);
-            if (finder.IsStale) { AskAgain(side, now); now.Unit = -1; continue; }
+            // Somebody builds nearly always somewhere, and such a search takes many ticks: it goes on, and what it has found is looked at in the end.
             bool? found = finder.Go(left, _betterWay);
             CellsSearched += finder.Opened - before;
             left -= finder.Opened - before + 1;
             if (found == null) return;
             bool waited = now.Arrive == int.MaxValue;
+            if (finder.IsStale && (found == true ? !finder.CanDrive(_betterWay) : waited)) { var again = now; now.Unit = -1; AskAgain(side, again); continue; }
             now.Unit = -1;
             if (found == false && !waited) continue; // it has the best already
             int goal = _goal[unit], here = CellOf(unit);
@@ -585,7 +586,7 @@ public sealed partial class World
     /// <summary>Puts a unit in the queue for a second look, once: who asks again keeps its place.</summary>
     private void AskAgain(int side, (int Unit, int Goal, int Arrive) ask)
     {
-        if (_secondNow[side] is var now && now.Unit == ask.Unit && now.Goal == ask.Goal && now.Arrive == int.MaxValue == (ask.Arrive == int.MaxValue) && _patient[side] is { IsStale: false }) return;
+        if (_secondNow[side] is var now && now.Unit == ask.Unit && now.Goal == ask.Goal && now.Arrive == int.MaxValue == (ask.Arrive == int.MaxValue)) return;
         bool there = false;
         for (int n = _second[side].Count; n > 0; n--)
         {
@@ -627,10 +628,10 @@ public sealed partial class World
         TakeWay(i, found, _finder);
     }
 
-    /// <summary>When somebody has built where a unit was going, it goes beside that.</summary>
+    /// <summary>When somebody has built where a unit was going, it goes beside that. A wall of its own side is no better than a house: it would look for its way over the whole map again and again.</summary>
     private void GoBeside(int i)
     {
-        if (_goal[i] < 0 || _step[i] >= 0 || !Map.IsBlocked(_goal[i]) || FreePlace(i, Player[i], Kind[i], _goal[i], Map.Region(Kind[i], CellOf(i))) is not (>= 0 and var near)) return;
+        if (_goal[i] < 0 || _step[i] >= 0 || !Map.IsBlocked(_goal[i]) && !(Kind[i] != Mover.Foot && Map.IsWalled(Team[i], _goal[i]) && !Map.IsEnemyWall(Team[i], _goal[i])) || FreePlace(i, Player[i], Kind[i], _goal[i], Map.Region(Kind[i], CellOf(i))) is not (>= 0 and var near)) return;
         if (_march[i] == _goal[i]) _march[i] = near;
         _goal[i] = near;
     }
