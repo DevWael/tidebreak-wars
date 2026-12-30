@@ -24,7 +24,8 @@ cues = lambda play: re.findall(r"\[([^\]]*)\]([^\[]*)", play)
 
 def words_of(play):
     """What stands on the screen, and what the tool gets. "…" is a stop that only the voice makes; {1962|mil novecientos} is written and said in two ways."""
-    said = flat(re.sub(r"\[[^\]]*\]", " ", play)); said = re.sub(r"(?<=[\u3000-\u9fff\uff00-\uffef…]) (?=[\u3000-\u9fff\uff00-\uffef…])", "", said)
+    said = flat(re.sub(r"\[[^\]]*\]", " ", play));
+    if re.search(r"[\u4e00-\u9fff]", said): said = re.sub(r"(?<![A-Za-zÀ-ÿ,.!?]) | (?![A-Za-zÀ-ÿ])", "", said)  # Chinese has no spaces, French words in it have
     seen = re.sub(r"\{([^|}]*)\|[^}]*\}", r"\1", said); said = re.sub(r"\{[^|}]*\|([^}]*)\}", r"\1", said)
     if re.search(r"[\u4e00-\u9fff]", said): return re.sub(r"(?<!…)…(?!…)", "", seen), re.sub(r"…+", "……", said)  # Chinese writes "……" itself; a single "…" is only for the voice
     seen = re.sub(r"…$", ".", re.sub(r"…(?= ?[¿¡\"“]*[A-ZÀ-ÞĞİŞ])", ".", seen)).replace("… ", " ")
