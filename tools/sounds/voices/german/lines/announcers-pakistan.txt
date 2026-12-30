@@ -1,0 +1,52 @@
+a_pakistan_welcome0 | ich | [soft arch, a small bow] Guten Abend. [two lighter arches, smile on ich] Das Radar ist wach, und ich auch. | -
+a_pakistan_winning0 | aufhören | [blossoms upward, out of breath] Wir gewinnen gleich! [quicker, courtesy tripping, highest on aufhören] Bitte, bitte jetzt nicht aufhören! | -
+a_pakistan_losing0 | Beeilen | [quick apology, thin and high] Verzeihung, aber die gewinnen gleich! [no bow, sharp on Beeilen] Beeilen Sie sich! | -
+a_pakistan_flood_soon0 | oben | [short bright arch, climbing] Flut in zehn Sekunden! [the peak, bright and hurried on oben] Bitte alle nach oben! [lower, clear and even] Schnell! | -
+a_pakistan_ebb_soon0 | Tiefe | [from the top, one step down] Ebbe! [calls the ships, low weight on Tiefe] Die Schiffe bitte ins Tiefe! [short arch, quick] Noch zehn Sekunden! | -
+a_pakistan_flood0 | Schiffe | [round, hardly any weight] Die Flut ist da. [draws one long line from Schiffe] Schiffe zuerst. [a small bow, thrown away] Wenn ich bitten darf. | -
+a_pakistan_ebb0 | rüber | [settles low, light and quick] Es ist Ebbe. [opens a door, lifts on rüber] Die Fahrzeuge dürfen jetzt rüber. | -
+a_pakistan_tide_risk0 | Höher | [jumps up, all breath] Die Fahrzeuge ertrinken ja! [pleads, highest on the first Höher] Höher, bitte, höher! | Die Fahrzeuge werden ja nass! Höher, bitte, höher!
+a_pakistan_ship_risk0 | Raus | [hurried, sinking with the water] Die Schiffe liegen gleich auf dem Trockenen! [leaps up, full weight on Raus] Raus da! | -
+a_pakistan_ship_aground0 | nichts | [soft arch, breaks off low] Ein Schiff steckt fest. [gentle, takes its side, lifts on nichts] Es kann leider gar nichts dafür. | -
+a_pakistan_tank_drowned0 | schneller | [sinks, hesitating, soft] Ein Fahrzeug hat's nicht geschafft. [quieter, low on schneller] Das Meer war schneller. | -
+a_pakistan_sea_stopped0 | Geduld | [mild news, falls softly] Im Gebäude steht Wasser. [stretches Geduld, one long arch] Geduld. [tossed after it, light] Wenn ich bitten darf. | -
+a_pakistan_ice_risk0 | Land | [brittle, high, very fast] Das Eis hat Risse! [pulls him, peak on Land] Fahrzeuge an Land, bitte, schnell! | -
+a_pakistan_ice_ship_risk0 | raus | [cold and sharp] Rundherum Eis! [quick, a hard edge on raus] Die Schiffe müssen da raus, bitte! | -
+a_pakistan_ice_broken0 | Loch | [careful, sets it down] Da war ein Fahrzeug auf dem Eis. [voice empties, lands on Loch] Jetzt ist da nur ein Loch. | -
+a_pakistan_vent_taken0 | Ihnen | [warm, bows down on Ihnen] Die Quelle gehört Ihnen. [lighter, one smooth smiling arch] Herzlichen Glückwunsch. | -
+a_pakistan_vent_taken1 | hübsches | [light, close to the glass] Wir haben eine Quelle. [melting, lingers on hübsches] So ein hübsches kleines Licht. | -
+a_pakistan_vent_lost0 | unhöflich | [astonished, up and up] Unsere Quelle, einfach weggenommen. [lips tight, very small on unhöflich] Wie unhöflich. | -
+a_pakistan_vent_lost1 | nett | [regretful little step down] Wir haben eine Quelle verloren. [sweet and light, firm steel on nett] Wollen wir nett fragen? | -
+a_pakistan_vent_threat0 | Quelle | [calls him, short, high on Quelle] Unsere Quelle, bitte! [one breath, tightening] Die sind gleich da! | -
+a_pakistan_attacked0 | Einheit | [taps his sleeve, light and quick] Darf ich stören? [firmer, jumps up on Einheit] Eine Einheit wird angegriffen! | Darf ich stören? Eine Einheit braucht Hilfe!
+a_pakistan_base_attacked0 | Basis | [shaken, Basis pushed high] Die Basis wird angegriffen! [good manners at a run] Kommen Sie bitte, schnell! | Die Basis braucht Sie! Kommen Sie bitte, schnell!
+a_pakistan_hq_danger0 | Helfen | [high and clear, voice shaking] Das Hauptquartier bricht zusammen! [the peak, bare, on Helfen] Helfen Sie! [small, out of breath] Bitte! | -
+a_pakistan_building_lost0 | leid | [tiptoes in, level] Wir haben ein Gebäude verloren. [bends down, soft weight on leid] Das tut mir so leid. | -
+a_pakistan_command_lost0 | sehe | [hushed, one long sinking arch] Das Hauptquartier steht nicht mehr. [pause, then a warm thread on sehe] Aber ich sehe Sie noch. | -
+a_pakistan_unit_lost0 | dreimal | [even, a step down] Die Einheit antwortet nicht mehr. [quieter, small lift on dreimal] Ich hab dreimal gefragt. | -
+a_pakistan_ship_lost0 | geblinkt | [slides down, soft and low] Ein Schiff ist gesunken. [two gentle steps, fading on geblinkt] Es hat noch zweimal geblinkt. | -
+a_pakistan_air_lost0 | leer | [neutral report, thins out] Das Flugzeug ist weg. [quieter, a small breath before leer] Mein Bildschirm ist so leer. | -
+a_pakistan_air_raid0 | über | [sudden, high, clear as a bell] Feindliche Flugzeuge! [hurried, still higher on über] Direkt über Ihnen! [counting fails her, breathy] So viele! | Schauen Sie hoch! Direkt über Ihnen! So viele!
+a_pakistan_submarine0 | rascheln | [low, nearly flat] Unter uns fährt ein U-Boot. [tighter, between closed teeth, crisp rascheln] Bitte nicht rascheln. | -
+a_pakistan_bridge_down0 | Weg | [clean fall to the end] Die Brücke ist eingestürzt. [busy, hopeful, turns up on Weg] Moment, ich finde Ihnen einen Weg. | -
+a_pakistan_capturing0 | Raus | [indignant, climbing] Die besetzen unser Gebäude! [higher, as if in a queue] Entschuldigung! [all manners gone, hard on Raus] Raus da! | -
+a_pakistan_captured0 | Schlüssel | [presents it, small lift on Schlüssel] Hier, bitte, der Schlüssel. [bright, neatly placed, falling] Das Gebäude gehört uns. | -
+a_pakistan_hacked0 | schwarz | [startled, clipped syllables] Jemand hat ein Gebäude gehackt! [lower, slightly lost, lands on schwarz] Mein Schirm ist schwarz! | -
+a_pakistan_ready0 | so weit | [one small arch, up on so weit] Das Gebäude wäre dann so weit. | -
+a_pakistan_special_ready0 | ansehen | [voice opens and blossoms] Die Spezialeinheit ist da! [delighted, light, skipping up to ansehen] Das müssen Sie sich ansehen! | -
+a_pakistan_no_money0 | unangenehm | [lowered voice, close] Wir haben kein Geld mehr. [blushing, stretches unangenehm] Das ist mir so unangenehm. | -
+a_pakistan_low_power0 | Kraftwerk | [steady, more serious than usual] Der Strom ist knapp. [polite and quick, firm on Kraftwerk] Dürfte ich um ein Kraftwerk bitten? | -
+a_pakistan_bad_place0 | daneben | [cushioned, soft, tips upwards] Fast richtig. [coaxing, voice left open on daneben] Vielleicht ein kleines Stück daneben? | -
+a_pakistan_job_cancelled0 | möchten | [quick nod, short] Abgebrochen. [soft bow on möchten] Ganz wie Sie möchten. | -
+a_pakistan_sold0 | Absicht | [tidy, short soft fall] Das Gebäude ist verkauft. [doubt creeps in, slower, up on Absicht] Das war doch Absicht, oder? | -
+a_pakistan_repair_start0 | Sorgen | [smooth, one round arch] Die Reparatur läuft. [pats it down, sinking on Sorgen] Machen Sie sich keine Sorgen. | -
+a_pakistan_enemy_power0 | Superwaffe | [chilled, sharp edge on Superwaffe] Die haben eine Superwaffe gebaut! [urgent, lower, hurried] Bitte, tun Sie etwas! | Die haben etwas Schreckliches gebaut! Bitte, tun Sie etwas!
+a_pakistan_enemy_ready0 | Abstand | [tense, high, hard] Deren Waffe ist bereit! [fast, very clear, highest on the first Abstand] Abstand halten, bitte, Abstand! | Deren Maschine ist bereit! Abstand halten, bitte, Abstand!
+a_pakistan_strike0 | roten | [racing, peak on roten] Raus aus dem roten Kreis! [lower, short and raw] Lauft! [breathless, falling] Bitte, lauft! | - | moment=A white point drops towards the red circle, and only seconds are left. You call them all by radio, and even now you say please.
+a_pakistan_strike_stopped0 | Atmen | [disbelieving, long and soft] Deren Angriff ist gestoppt. [one audible breath inside Atmen] Atmen. [tiny and light] Wenn ich bitten darf. | Alles gestoppt. Atmen. Wenn ich bitten darf.
+a_pakistan_power_ready0 | Ihnen | [solemn, slow, straight and low] Unsere Waffe ist bereit. [hands it over, low bow on Ihnen] Die Entscheidung liegt bei Ihnen. | Unsere Maschine ist bereit. Die Entscheidung liegt bei Ihnen.
+a_pakistan_choose_target0 | Ziel | [level, polite lift on Ziel] Ein Ziel. [voice turned away, softly down] Wenn ich bitten darf. | -
+a_pakistan_launched0 | Augen | [very thin, rises, held] Unsere Waffe fliegt. [doesn't blink, one tone up to Augen] Ich lasse die nicht aus den Augen. | Unsere Maschine fliegt. Ich lasse die nicht aus den Augen.
+a_pakistan_our_strike_stopped0 | wenig | [arch cut in the middle] Unser Angriff wurde gestoppt. [aching, drags out wenig] Es hat so wenig gefehlt. | Kurz davor gestoppt. Es hat so wenig gefehlt.
+a_pakistan_victory0 | gewonnen | [flies up, fully in bloom] Gewonnen! [higher, muffled by her hand, glows on gewonnen] Ach, wir haben gewonnen! [remembers herself, quieter, still bubbling high] Sie dürfen jubeln! [laughs softly, bows down] Wenn ich bitten darf. | -
+a_pakistan_defeat0 | Radar | [very small, no arch] Wir haben verloren. [half a breath, closer] Es tut mir leid. [warm line, gently downward from Radar] Das Radar lass ich bis morgen für Sie an. | -
