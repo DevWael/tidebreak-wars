@@ -40,7 +40,7 @@ a_pakistan_bad_place0 | côté | [cushioned, soft, tips upwards] Pas tout à fai
 a_pakistan_job_cancelled0 | annulé | [quick nod, clean lift on annulé] C'est annulé. [a soft bow, nothing owed, low] Je vous en prie. | -
 a_pakistan_sold0 | voulu | [tidy, short soft fall] Le bâtiment est vendu. [doubt creeps in, slower, up on voulu] J'espère que c'était voulu. | -
 a_pakistan_repair_start0 | tranquille | [smooth, one round arch] Les réparations ont commencé. [pats it down, sinking on tranquille] Soyez tranquille. | -
-a_pakistan_enemy_power0 | horrible | [chilled, sharp edge on horrible] Ils ont une superarme horrible ! [courtesy stumbling, faster and faster] S'il vous plaît, arrêtez-les ! | Ils ont une machine horrible ! S'il vous plaît, arrêtez-les !
+a_pakistan_enemy_power0 | hélas | [chilled, sharp edge on hélas] Ils ont leur superarme, hélas ! [courtesy stumbling, faster and faster] S'il vous plaît, arrêtez-les ! | Ils ont leur machine, hélas ! S'il vous plaît, arrêtez-les !
 a_pakistan_enemy_ready0 | groupés | [tense, high, hard] Leur superarme est prête ! [faster, no breath, very clear on groupés] Ne restez pas groupés ! | Leur machine est prête ! Ne restez pas groupés !
 a_pakistan_strike0 | rouge | [thrown out, not yet full] Ça arrive ! [racing, peak on rouge] Quittez le cercle rouge ! [lower, short and raw] Courez ! | -
 a_pakistan_strike_stopped0 | danger | [disbelieving, long and soft on danger] Nous sommes hors de danger. [audible breath, then bright, opening upwards] Respirez, je vous en prie. | -
