@@ -87,7 +87,7 @@ public partial class SelfTest
         host.Session.SetWar(won);
         await Soon(() => guest.War!.War.Over && Coastal() is { Plays: true });
         await Both("war-end", () => { Coastal()!.Hurry(); if (Coastal()!.Plays) Coastal()!.Hurry(); }); // to the end of the film of the war
-        if (!Find<GridContainer>(main).Any(g => g.Name == "Beaten" && g.IsVisibleInTree())) wrong.Add("the end of the war did not come");
+        if (!Find<VBoxContainer>(main).Any(g => g.Name == "Beaten" && g.IsVisibleInTree())) wrong.Add("the end of the war did not come");
         main.ShowHome();
         await Frames(3);
         host.Session.Dispose();
