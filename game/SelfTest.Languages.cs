@@ -452,9 +452,9 @@ public partial class SelfTest
         await Read("the start of a mission");
         Shoot($"{tongue.Id}-mission");
         battle.Pilot = new MissionPilot(battle.Match).Think;
-        battle.SkipTo(5 * 1200);
+        battle.SkipTo(3 * 1200);
         // Station Nine wakes a little later: go on in small steps until somebody has just begun to speak.
-        for (int tick = 5 * 1200 + 20; tick < 7 * 1200 && battle.Match.Winner < 0; tick += 20)
+        for (int tick = 3 * 1200 + 20; tick < 7 * 1200 && battle.Match.Winner < 0; tick += 20)
         {
             battle.DropSpeech(); // the words last as long as they take to read, however fast the match goes on
             battle.SkipTo(tick);
@@ -568,7 +568,7 @@ public partial class SelfTest
         {
             Video.Set(Setting.InterfaceSize, size);
             string large = size == 4 ? "-large" : "";
-            foreach (string page in (string[])["coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-fallen", "coast-end"])
+            foreach (string page in (string[])["coast-new", "coast", "coast-attack", "coast-left", "coast-defend", "coast-continue", "coast-fallen", "coast-end"])
             {
                 main.Preview(page);
                 await Frames(page == "coast-fallen" ? 12 : 5);

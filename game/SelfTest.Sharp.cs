@@ -96,6 +96,18 @@ public partial class SelfTest
         await Tap(Key.R);
         await Until(() => Now() is { } next && next != again && !next.Paused, 600);
         Check("after the photo mode it begins anew", main.Photo == null && Now() is { Now.Tick: < 12 } && Now() != again && !main.HasScreen);
+        if (Now()!.Frozen) Now()!.Freeze();
+        Now()!.SkipTo(11 * Tide.TicksPerSecond);
+        await Until(() => Now()!.WorthSaving, 200);
+        await Tap(Key.Escape);
+        await Frames(4);
+        Check("a sharp battle that is left is saved, but one that begins anew is not", Find<PauseScreen>(main).Single().Ends == ("Saved by itself", false, true), $"{Find<PauseScreen>(main).Single().Ends}");
+        Shoot("sharp-pause");
+        await Tap(Key.Escape);
+        await Frames(3);
+        await Tap(Key.R);
+        await Frames(3);
+        await Until(() => Now() is { Paused: false, Now.Tick: < 12 }, 600);
 
         // Also while the end is still played.
         again = Now()!;

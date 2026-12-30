@@ -54,6 +54,7 @@ public partial class Battle
         {
             Alerts.Add(AlertKind.WaveBeaten, HomePlace).Text = happened.Other == 1 ? Base is { Unlimited: false } ? T($"Wave {wave} beaten: +{Match.RewardForWave(wave)} money") : T($"Wave {wave} beaten") : T($"Wave {wave} over. Some enemies left");
             _sounds.Play("taken");
+            if (happened.Other == 1) Rejoice(wave);
             return;
         }
         if (Now.Wave is not { Groups: [var first, ..] } now) return;
@@ -68,9 +69,8 @@ public partial class Battle
 
     private void NoteTheGoal()
     {
-        if (_goalTold || _demo || Replay != null || Now.Wave is not { Won: true }) return;
+        if (_goalTold || _demo || Replay != null || Now.Wave is not { Won: true } || Joy is { Left: > 0 }) return; // first the moment, then the question
         _goalTold = true;
-        _sounds.Voices.Announce("victory");
         GoalReached?.Invoke();
     }
 }

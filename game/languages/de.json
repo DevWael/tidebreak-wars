@@ -2664,7 +2664,6 @@
   "Auto-use abilities, on or off": "Auto-Fähigkeit, an oder aus",
   "For the selected units of one type": "Für die gewählten Einheiten eines Typs",
   "Retreat": "Rückzug",
-  "They go where they are safe from the sea": "Sie fahren dorthin, wo das Meer sie nicht holt",
   "Wait for the sea": "Auf das Meer warten",
   "Tanks wait for low water, ships for high water": "Panzer warten auf Ebbe, Schiffe auf Flut",
   "Plan orders, start them together": "Planen, zugleich losschlagen",
@@ -2967,7 +2966,8 @@
   "Line: go. Ring: hold. Cross: not here": "Linie: hin. Kreis: halten. Kreuz: hier nicht",
   "Draw your plan on the map. In the match, hold:": "Zeichne deinen Plan auf die Karte. Im Spiel halten:",
   "HDR": "HDR",
-  "Not on this screen": "Nicht auf diesem Bildschirm"
+  "Not on this screen": "Nicht auf diesem Bildschirm",
+  "They go home. Where the sea comes, to safety first": "Sie fahren heim. Wo das Meer kommt, erst in Sicherheit"
  },
  "help": {
   "How to play": "Spielhilfe",
@@ -4927,6 +4927,16 @@
   "The sea is back, and the door is still shut.": "Das Meer ist wieder da, und die Tür ist immer noch zu.",
   "Station Twelve": "Station Zwölf",
   "Rayes Awadein": "Käpt'n Awadein",
-  "Teta Karima": "Oma Karima"
+  "Teta Karima": "Oma Karima",
+  "Attacked meanwhile": "Derweil angegriffen",
+  "If you lose": "Wenn du verlierst",
+  "If we lose": "Wenn wir verlieren",
+  "Holds#region": "Hält stand",
+  "Lost#region": "Verloren",
+  "Won#region": "Erobert",
+  "WAVE {0} BEATEN": "WELLE {0} BESIEGT",
+  "GREAT WAVE {0} BEATEN": "GROSSE WELLE {0} BESIEGT",
+  "Your best on {0} here is {1}": "Dein Rekord hier auf {0}: {1}",
+  "Next: {0}": "Weiter: {0}"
  }
 }
