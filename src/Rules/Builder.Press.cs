@@ -205,7 +205,7 @@ public sealed partial class Builder
         // To finish somebody it comes with twice what waits there, and all at once: whoever comes with as many as the other has only feeds him.
         if (IsLast) enough = ToStorm();
         else if (Finishes && !Spreads) enough = ToFinish(FearedThere(), Strength(_mine.Where(i => _world.Kind[i] != Mover.Ship)));
-        if (strength >= enough || strength >= Few && _world.Tick - _gatheredSince > (IsLast ? StormsAfter : Finishes ? 3 * Patience : Patience))
+        if (strength >= enough || strength >= Few && _world.Tick - _gatheredSince > (IsLast ? StormsWhen : Finishes ? 3 * Patience : Patience))
         {
             foreach (int i in there) _gathers[i] = false;
             _gatheredSince = -1;

@@ -276,8 +276,11 @@ public sealed partial class Builder
         if (keep > 0) ready = [.. ready.OrderByDescending(_world.SpeedOf).ThenBy(i => _world.Born[i]).ThenBy(i => i).SkipWhile(i => (keep -= _world.TypeOf(i).Cost) > 0)];
         if (ready.Length == 0) return;
         int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Max(Least, FearedThere() * 12 / 10 * Me.Bonus.Taken / 100) * _character.Army / 100, expects = needed;
-        needed = First(InCover(_presses ? Dares(needed, sea) : Math.Min(_army, needed), goal, ready));
-        if (_presses ? !IsArmy(Strength(ready), size, needed, sea) : size < (sea ? First(Math.Min(6, needed)) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) { if (land) AskForArmy(goal, ready, expects); return; }
+        int goes = _presses ? Dares(needed, sea) : Math.Min(_army, needed);
+        int usual = goes;
+        if (BreaksIn && !sea) goes = ToBreak(FearedThere(), OnLand(), usual); // more than usual: then it waits for all of them, however large its army is
+        needed = First(InCover(goes, goal, ready));
+        if (_presses ? !IsArmy(Strength(ready), size, needed, sea) : size < (sea ? First(Math.Min(6, needed)) : needed) && (goes > usual || Me.Supply < Math.Min(108, 324 / _match.Players.Length))) { if (land) AskForArmy(goal, ready, expects); return; }
         int target = Goal(Base, sea, size >= StrongNow || _presses && IsStronger(size));
         if (target < 0 || land && (!IsFit(ready) || !HasLooked(target))) return;
         if (land && Feigns(ready, target)) return;
@@ -287,7 +290,7 @@ public sealed partial class Builder
         if (camp >= 0) target = camp;
         else if (stops) target = Camp(Base, target, ready);
         if (target < 0) return;
-        int most = MostSent * 3 / 2 * OneStrong, sent = 0;
+        int most = Math.Max(MostSent * 3 / 2, goes > usual ? goes : 0) * OneStrong, sent = 0;
         ready = [.. ready.TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= most)];
         foreach (int i in ready) (_role[i], _gathers[i]) = (Post.Attacker, camp >= 0);
         RejoinArmy(ready);
