@@ -4269,7 +4269,8 @@
   "Mixed#levels": "Разный"
  },
  "game/MatchScreens.cs": {
-  "To the map": "К карте"
+  "To the map": "К карте",
+  "Destroy the base of {0}": "Уничтожьте базу: {0}"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "Одну вы у меня забрали. Радуйтесь, пока она ваша.",
