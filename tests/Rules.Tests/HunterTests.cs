@@ -73,7 +73,7 @@ public class HunterTests
     public void Two_hunters_that_wait_beat_three_pikes_and_two_pikes_that_wait_do_not_beat_two_hunters()
     {
         long hunters = 0, pikes = 0, waiting = 0, coming = 0;
-        for (ulong seed = 1; seed <= 6; seed++)
+        for (ulong seed = 1; seed <= 20; seed++)
         {
             (long a, long b) = Meet("moray", 2, "pike", 3, seed);
             (long c, long d) = Meet("pike", 2, "moray", 2, seed);

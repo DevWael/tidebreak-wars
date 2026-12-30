@@ -1,6 +1,6 @@
 using TidebreakWars.Rules;
 
-/// <summary>Plays the sharp battles with the pilots of the tests: sharp [id...] [Trick|Plain|Nothing] [sea=Slow] [story] [late=10] [trace=5] [file=PLAN.json]. trace: where everybody is, every so many seconds.</summary>
+/// <summary>Plays the sharp battles with the pilots of the tests: sharp [id...] [Trick|Plain|Nothing] [sea=Slow] [story] [late=10] [trace=5] [file=PLAN.json] [nolift]. trace: where everybody is, every so many seconds.</summary>
 internal static class Sharp
 {
     public static void Run(string[] words)
@@ -24,6 +24,7 @@ internal static class Sharp
         var match = new Match(sea is { } speed ? setup with { Sea = speed } : setup);
         var pilot = new SharpPilot(match, way, late);
         World world = match.World;
+        if (Environment.GetCommandLineArgs().Contains("nolift")) world.Unlifted = ~0; // as if high water did nothing for the guns of ships
         world.KeepEvents = true;
         string Now() => $"{world.Tick / 1200}:{world.Tick / 20 % 60:00} {world.Map.Clock.Phase(world.Tick)}";
         while (match.Winner < 0 && world.Tick < 40 * 1200)
