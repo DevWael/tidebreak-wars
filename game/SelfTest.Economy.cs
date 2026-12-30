@@ -99,5 +99,43 @@ public partial class SelfTest
         await Until(() => Mine(carrier).Length == 1, 600);
         await Frames(4);
         Check("and then it is a vehicle again, and still selected", Mine(carrier).Length == 1 && Mine(command).Length == 1 && battle.Selected.SetEquals(Mine(carrier)), $"{Mine(carrier).Length} {battle.Selected.Count}");
+
+        // Without a headquarters the base is where its other buildings are, and not at an extractor far out.
+        int last = Mine(command)[0], well = Enumerable.Range(0, world.Map.Vents.Length).First(v => !world.Map.IsBlocked(world.Map.Vents[v].Cell));
+        battle.Paused = true;
+        await Frames(3);
+        world.Add(match.Own(Battle.Player, Role.Extractor), 0, world.Map.Vents[well].Cell);
+        int hall = world.Add(match.Own(Battle.Player, Role.Factory), 0, there);
+        battle.Paused = false;
+        await Until(() => battle.Now.Count > hall && battle.Now.Alive[hall], 60);
+        bool first = battle.HomePlace == battle.Now.Place[last];
+        battle.SelectOnly(last);
+        await Tap(Key.F);
+        for (int n = 0; n < 20 && Mine(command).Length > 0; n++) { battle.SkipTo(world.Tick + 20); await Frames(3); }
+        Check("H goes to the headquarters, and without one to the factory and not to an extractor", first && Mine(command).Length == 0 && battle.HomePlace == battle.Now.Place[hall], $"{first} {Mine(command).Length} {battle.HomePlace} {battle.Now.Place[hall]}");
+
+        // An army behind the panel at the right has one sign for all, a few units have one for each kind.
+        battle.Paused = true;
+        await Frames(3);
+        int[] kinds = [match.Own(Battle.Player, Role.Tank), match.Own(Battle.Player, Role.Scout), match.Own(Battle.Player, Role.Rifles)];
+        int[] army = [.. Enumerable.Range(0, 12).Select(n => world.Add(kinds[n % 3], 0, there + (n % 4 * 5 - 8) + (n / 4 * 5 + 8) * world.Map.Width))];
+        battle.Paused = false;
+        await Until(() => battle.Now.Count > army[^1] && battle.Now.Alive[army[^1]], 60);
+        UnitBars bars = main.Hud!.Part<UnitBars>();
+        async Task<int> Signs(int count)
+        {
+            battle.SelectAll(null);
+            battle.SelectOnly(i => Array.IndexOf(army, i) is >= 0 and var at && at < count);
+            int most = 0;
+            for (int away = 60; away < 150; away += 10)
+            {
+                battle.LookFrom(Flat(battle.PlaceOf(army[5])) - new Vector2(away, 0), 210, 0);
+                await Frames(3);
+                most = Math.Max(most, bars.SignsAtPanel);
+            }
+            return most;
+        }
+        (int all, int few) = (await Signs(12), await Signs(3));
+        Check("an army behind the panel has one sign, a few units one for each kind", all == 1 && few > 1, $"{all} {few}");
     }
 }
