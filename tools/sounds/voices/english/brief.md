@@ -4,7 +4,7 @@ You are the sound agent for a computer game. You turn text into speech. This one
 
 **You give back one zip, `tidebreak-voices-english.zip`, with @@COUNT@@ sound files.** You work in one go. Nobody answers questions, and nobody listens before you are done.
 
-**This file is very long. Never load it whole.** Read parts 0 to 5 once (up to the heading "6. All lines"). Then take out the script with this command, and let it hand you the lines in packs:
+**This file is very long. Never load it whole.** Read parts 0 to 5 once (up to the heading "6. All lines"). The script needs Python 3.9 or newer, ffmpeg and numpy. Take it out with this command, and let it hand you the lines in packs:
 
 ```
 python3 -c "import re;t=open('Tidebreak-Voices-English.md',encoding='utf-8').read();open('check.py','w',encoding='utf-8').write(re.search(r'^\`\`\`python\n(.*?)^\`\`\`',t,re.S|re.M)[1])"
@@ -78,7 +78,9 @@ In front of the lines of each person in part 6 stand his melody and his **card**
 
 ### How to cast
 
-For each person make three candidates. Each says one calm line, one strong line and one funny line of that person. Refuse a voice that has the same melody in all three. Of the rest take the one that you would know again after one word. Write tool, voice, settings and seed into `cast.json` and **never change them for that person.**
+For each person make three candidates. Each says one calm line, one strong line and one funny line of that person. Refuse a voice that has the same melody in all three. Of the rest take the one that you would know again after one word. Write tool, voice, settings and seed into `cast.json`. **Tool and voice never change for that person;** stability, speed and seed may.
+
+One entry: `{"unit-tank": {"tool": "...", "voice": "...", "settings": {"stability": 0.4, "speed": 1.0}, "seed": 7}}`.
 
 - **No two announcers share a voice,** no two rivals, and no two people who talk with each other in the story. The last way when there are not enough voices: one voice for two people of different groups, clearly different in height and speed. Write it into `notes.txt`.
 - **The accent is light.** Choose a voice that has it by nature. When you must ask for it: "speaks fluent English with a light French accent". Test: a child understands every word at once, and a listener can still guess where the person comes from. **Too much is worse than too little.** Never write words in a funny spelling to get an accent.
@@ -106,8 +108,8 @@ Part 6 has one row for each file, twelve parts between ` | `:
 | loud | whisper, low, normal, loud, shout. A shout is a real shout into the wind, brought to level afterwards |
 | speed | slow, normal, quick, rush |
 | hit | The word that gets the weight: longer and stronger, higher or lower. `play` says how, and which one when the word is there twice |
-| spare | Milder words for the same moment. **Only when the tool has refused the line** |
-| longest | Seconds, never more. Shorter is nearly always better |
+| spare | Milder words for the same moment. **Only when the tool has refused the line.** `-` means that there are none |
+| longest | Seconds of the finished file, with the 0.13 s of silence around it. Never more. Shorter is nearly always better |
 | play | **The acting.** Before each piece of the words stands in square brackets what the voice does on it. What is in brackets is never spoken |
 
 ### From a row to an instruction
@@ -126,7 +128,7 @@ Take the file `v_tank_select1`: *"Engine's warm. Coffee isn't."*, feeling 2, nor
 4. **Neither?** Shape the text for the tool: "..." where the voice turns, "!" on the summit, speed and stability changed.
 5. **A bracket is never a pause.** Only "..." and the end of a sentence are one. In lines under three seconds let the voice run through.
 6. Check it against the take: is there something to hear on the hit word and on the turn? The rest is colour.
-7. **Noises of things are never made:** no cup, no paper, no door. Now and then `play` has a picture ("leans over the map"). Translate it into something for a voice before it goes to the tool ("closer and lower"), and never send objects or gestures: a tool plays them or says them.
+7. **Noises of things are never made:** no cup, no paper, no door. `play` often has a picture beside the voice. Send only what is for the voice, never objects, gestures or children: a tool plays them or says them. "leans over the map, low" becomes "closer and lower"; "arm across the door, polite" becomes "firm, polite, on one height"; "tossed back while walking off" becomes "light, quick, falling".
 
 ### What the feelings mean in the voice
 
@@ -139,7 +141,7 @@ Take the file `v_tank_select1`: *"Engine's warm. Coffee isn't."*, feeling 2, nor
 | 5 | at least 10 | The peak of the evening |
 | Dry people | never more than 7.5 needed | Longer, closer, a stop; not higher |
 
-**These are the least for a single line. Aim three half tones above them,** because each person needs 9 on average (dry people 7.5) and everything together 10.5. The voices that the owner likes move **10.7** on average, and the lines of one person lie **3.1** half tones apart, so a calm line lies clearly lower than a warning. Dry people: the announcer, the crew and the commander of Russia, the commander of North Korea, `unit-drone`, `unit-redtank`, `unit-redboat`, Station Nine and Eleven.
+**These are the least for a single line. Aim four half tones above them,** because each person needs 9 on average (dry people 7.5) and everything together 10.5. The voices that the owner likes move **10.7** on average, and the lines of one person lie **3.1** half tones apart, so a calm line lies clearly lower than a warning. Dry people: the announcer, the crew and the commander of Russia, the commander of North Korea, `unit-drone`, `unit-redtank`, `unit-redboat`, Station Nine and Eleven.
 
 ### What each kind of line needs
 
@@ -215,7 +217,7 @@ This has cost the most until now, so do it from the start. All lines of a man wh
 1. **Send little.** The instruction of one to three short sentences from part 3, and the words. Never this file, a file name, a card, a `moment`, a rank or the name of the game, and no country except in the word for the accent ("light French accent"). Describe only a voice and a mood.
 2. **Small packs:** at most five lines in one request. In a pack with an `attack`, `strike` or weapon line at most two.
 3. **A pack is refused:** send the same lines one by one. Nearly always most of them pass.
-4. **One line is refused:** a shorter, calmer instruction. Then the words in `spare`, with the same feeling. Write what you used into `dialogue.csv` (`file,dialogue`): the text on the screen follows it.
+4. **One line is refused:** a shorter, calmer instruction. Then the words in `spare`, with the same feeling (`-`: there are none, go on to 5). Write what you used into `dialogue.csv` (`file,dialogue`): the text on the screen follows it.
 5. **Still refused:** another tool that you may use, if it can keep the voice of this person or if you make the whole person there.
 6. Then `missing.csv` (`file,reason`), with the exact message of the tool. Do not try to outwit a tool with strange spellings.
 7. **"Failed" is not "refused":** try the same words again later, up to three times.
@@ -237,7 +239,7 @@ This has cost the most until now, so do it from the start. All lines of a man wh
 
 ## 7. The order of the story, and the script
 
-Each mission with its lines in the order of the story (`...two` are the few other lines when two people play it). The script uses it.
+Each mission with its lines in the order of the story (`...two` are the few other lines when two people play it). The script uses it. `m_xii5_all0` and `m_xii5_some0` are two endings of the same scene.
 
 ```story
 @@STORY@@

@@ -25,7 +25,7 @@ FIRST = ["a_egypt_flood_soon0", "a_russia_ebb_soon0", "a_france_welcome0", "a_no
     "m_xii4_sit3", "m_xii1_early0", "m_xii4_empty0", "m_xi4_silence0"]
 MOST = {"flood_soon": 50, "ebb_soon": 50, "strike": 40, "ready": 32, "welcome": 60, "winning": 60, "losing": 60, "victory": 75, "defeat": 75}
 FIFTY = {"unit_lost", "ship_lost", "air_lost", "building_lost", "command_lost", "vent_lost", "tank_drowned", "ice_broken", "sea_stopped", "bridge_down", "enemy_power", "enemy_ready", "power_ready", "choose_target", "launched", "strike_stopped", "our_strike_stopped"}
-SPARE = {"strike", "enemy_power", "enemy_ready", "power_ready", "launched", "our_strike_stopped", "air_raid", "submarine", "base_attacked", "attacked"}
+SPARE = {"strike_stopped", "strike", "enemy_power", "enemy_ready", "power_ready", "launched", "our_strike_stopped", "air_raid", "submarine", "base_attacked", "attacked"}
 HARSH = re.compile(r"\b(kill\w*|shoot\w*|shot|dead|deadly|die[sd]?|dying|death|blood\w*|corpse\w*|guns?|gunfire|bomb\w*|bullets?|weapon\w*|enem\w*|threat\w*|arm(y|ies)|wars?|warships?|soldiers?|missiles?|torpedo\w*|rifles?|terror\w*|battle\w*|fight\w*|attack\w*|explo(de|sion)\w*|sergeant|troops?|military|nuclear|murder\w*|knife|knives|grenade\w*|cannons?|shells?|ammunition|execut\w*|slaughter\w*|destroy\w*)\b", re.I)
 
 STOPS = re.compile(r"\b(a stop|one stop|small stop|long stop|full stop|then stops|a pause|small pause|one beat|a beat|half a beat|silence|waits|long look|small wait|a wait|breathes in|breath in|half a breath|swallows)\b")
@@ -65,8 +65,9 @@ def longest(name, r):
     """Seconds that a line may last: by its letters, its speed and its stops."""
     t = r["said"]; seconds = len(t) / SPEED[r["speed"]] + .2 * len(re.findall(r"[.!?] ", t.replace("...", ""))) + .3 * t.count("...") + .25
     waits = len(STOPS.findall(" ".join(re.findall(r"\[([^\]]*)\]", r["play"])))); seconds += .35 * waits
-    if name.startswith("v_") and not waits and not (r["speed"] == "slow" and re.search(r"[.!?] ", t)) and len(t) <= {"slow": 17, "normal": 20, "quick": 23, "rush": 26}[r["speed"]]: return 1.6
-    return max(1.0, round(seconds + .05, 1))
+    if name.startswith("v_") and not waits and not (r["speed"] == "slow" and re.search(r"[.!?] ", t)) and len(t) <= {"slow": 14, "normal": 20, "quick": 23, "rush": 26}[r["speed"]]: return 1.6
+    least = 1.0 if name[0] != "m" else 2.5 if r["feeling"] == "5" and r["speed"] == "slow" else 1.7  # a single word of the story needs its silence
+    return max(least, round(seconds + .05, 1))
 
 def limit(name, today):
     kind, _, line = name.split("_", 2); line = line.rstrip("0123456789")
@@ -166,9 +167,8 @@ def build():
     for p, own in order:
         voice, accent, who, melody, phrase = cast[p]
         out += ["@" + p, f"# {voice}. {accent}. {who}", f"# Melody: {melody}" + (f" Returning phrase: \"{phrase}\"" if phrase != "-" else ""), f"# Card: {cards[p]}"]
-        for i, n in enumerate(own):
+        for n in own:
             r = got[n]
-            if i and i % 25 == 0: out.append(f"# {p}: {voice}. {accent}. Lives it, does not read it. Another melody than the line before.")
             out.append(" | ".join([n, r["words"], r["say"], r["moment"], r["feeling"], r["to"], r["loud"], r["speed"], r["hit"], r["spare"], str(longest(n, r)), r["play"]]))
     kinds = {k: sum(n[0] == k for n in game) for k in "avem"}; text = (HERE / "brief.md").read_text(encoding="utf-8")
     table = "\n".join(f"{p} | {c[0]} | {c[1]} | {c[2]}" for p, c in cast.items())
