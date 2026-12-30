@@ -43,7 +43,8 @@ internal static class SeaPower
             (int made, long spent, long all) = tally.Kinds.GetValueOrDefault(world.TypeOf(by).Id);
             tally.Kinds[world.TypeOf(by).Id] = (made, spent, all + worth);
         };
-        if (lift == "none") Builder.Tideless = (_, _) => true;
+        if (lift == "none") Builder.Tideless = Builder.Adrift = (_, _) => true;
+        if (lift == "fleet") Builder.Adrift = (match, player) => (Half(match.Setup.Seed) >> match.Setup.Players[player].Side & 1) != 0;
         if (lift == "tide") Builder.Tideless = (match, player) => (Half(match.Setup.Seed) >> match.Setup.Players[player].Side & 1) != 0;
         var jobs = (from map in maps from sea in seas from n in Enumerable.Range(0, matches) select (Map: map, Sea: sea, N: n)).ToArray();
         var rows = new Row[jobs.Length];
@@ -56,7 +57,7 @@ internal static class SeaPower
             if (Interlocked.Decrement(ref left[row]) == 0) lock (rows) Line(jobs[j].Map, jobs[j].Sea.ToString(), rows[(row * matches)..((row + 1) * matches)]);
         });
         World.Harmed = null;
-        if (lift is "half" or "tide") Console.WriteLine($"those {(lift == "tide" ? "that sail with the tide" : "whose guns reach further at high water")} won {rows.Count(r => r.Winner >= 0 && (r.Without >> r.Winner & 1) == 0)} of {rows.Count(r => r.Winner >= 0)}");
+        if (lift is "half" or "tide" or "fleet") Console.WriteLine($"those {(lift == "fleet" ? "whose ships sail together" : lift == "tide" ? "that sail with the tide" : "whose guns reach further at high water")} won {rows.Count(r => r.Winner >= 0 && (r.Without >> r.Winner & 1) == 0)} of {rows.Count(r => r.Winner >= 0)}");
         if (jobs.Length > matches)
         {
             foreach (SeaSpeed sea in seas) if (maps.Length > 1) Line("all", sea.ToString(), [.. rows.Where((_, j) => jobs[j].Sea == sea)]);
@@ -139,7 +140,7 @@ internal static class SeaPower
                 }
             }
             watched.TryRemove(world, out _);
-            return new Row(match.Winner, lift is "half" or "tide" ? Half(seed) : world.Unlifted, world.Tick, [.. match.Setup.Players.Select(p => (byte)p.Side)], of);
+            return new Row(match.Winner, lift is "half" or "tide" or "fleet" ? Half(seed) : world.Unlifted, world.Tick, [.. match.Setup.Players.Select(p => (byte)p.Side)], of);
         }
     }
 }

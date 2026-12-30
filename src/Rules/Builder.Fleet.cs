@@ -90,14 +90,16 @@ public sealed partial class Builder
         foreach (int i in fleet)
         {
             // Badly hurt ones go home to the yard. A flat that falls dry is no place for a ship.
-            bool hurt = _world.Health[i] < _world.TypeOf(i).Health * 40, late = _world.TypeOf(i).Settles == 0 && !Afloat(i, tick + 40 * Second);
+            bool hurt = _world.Health[i] < _world.TypeOf(i).Health * 40, late = IsLate(i);
             if (_role[i] != Post.Sailor || !hurt && !late) continue;
             (_role[i], _sentAt[i], _way[i]) = (Post.Army, tick, -1);
-            Give(OrderKind.Move, _world.Map.Harbour(_start), [i], cautious: true);
+            // Where the harbour is far, the way home runs dry too: then it goes to the next deep water and sails on from there.
+            if (late && !hurt && !Drifts && Far(_world.CellOf(i), Map.Harbour(_start)) > FarOut * FarOut) Give(OrderKind.Retreat, -1, [i]);
+            else Give(OrderKind.Move, _world.Map.Harbour(_start), [i], cautious: true);
         }
         if (tick < _sailAt) return;
         _sailAt = tick + 4 * Second;
-        int[] guns = [.. fleet.Where(i => HitsGround(_world.TypeOf(i)) && (_role[i] == Post.Sailor || _world.Health[i] > _world.TypeOf(i).Health * 60))], away = [.. guns.Where(i => _role[i] == Post.Sailor)], ready = [.. guns.Where(i => _role[i] == Post.Army && _world.Order[i] != OrderKind.Attack)];
+        int[] guns = [.. fleet.Where(i => HitsGround(_world.TypeOf(i)) && (_role[i] == Post.Sailor || _world.Health[i] > _world.TypeOf(i).Health * 60))], away = [.. guns.Where(i => _role[i] == Post.Sailor)], ready = [.. guns.Where(i => _role[i] == Post.Army && _world.Order[i] != OrderKind.Attack && (Drifts || !IsLate(i)))];
         if (guns.Length == 0) return;
         if (away.Length > 0) Steer(away);
         if (ready.Length > 0)
@@ -107,6 +109,8 @@ public sealed partial class Builder
             (int target, int danger) = Quarry(ready, size);
             if (target >= 0) danger = InCover(danger, target, ready);
             bool enough = !GuardsWithGifts && SailsAlone(size, danger) || size >= 4 && size * 10 >= danger * (_level >= BotLevel.Hard ? 13 : 11) || size >= 3 && tick - _waitsSince > OutAtSea && size * 10 >= danger * 8 || away.Length > 0 && size >= 2 && all * 10 >= danger * 13;
+            // A voyage of many minutes is nothing for one ship after the other.
+            if (enough && !Drifts && target >= 0 && Far(Map.Harbour(_start), target) > FarOut * FarOut && size < Squadron && tick - _waitsSince < OutAtSea) enough = false;
             if (target >= 0 && enough && !WaitsForHighWater(ready, target))
             {
                 foreach (int i in ready) if (StationFor(i, target) >= 0) _role[i] = Post.Sailor;
@@ -152,6 +156,16 @@ public sealed partial class Builder
             Give(OrderKind.AttackMove, group.Key, group, cautious: true);
         }
     }
+
+    private const int Squadron = 10;                // the strength of three or four ships
+    private const long FarOut = 500_000;            // mm
+
+    /// <summary>The sea leaves the place where a ship is within the next moments. One that has gone aground waits there for the water.</summary>
+    private bool IsLate(int i) => _world.TypeOf(i).Settles == 0 && !Afloat(i, _world.Tick + 40 * Second);
+
+    /// <summary>For the match tool only: a computer whose ships set out one by one and are sent back and forth while the sea falls, as before.</summary>
+    internal static Func<Match, byte, bool>? Adrift;
+    private bool Drifts => Adrift?.Invoke(_match, _player) == true;
 
     /// <summary>For the match tool only: a computer that sails at any water, as before.</summary>
     internal static Func<Match, byte, bool>? Tideless;
