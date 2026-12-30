@@ -360,6 +360,7 @@ public partial class SelfTest
             battle.OpenPage(tab);
             await Frames(2);
             await Read($"the locked page {tab}");
+            if (battle.Base!.Offers(tab) is { Length: > 1 } offers && main.Hud!.Part<BuildMenu>().Pictures is var shown && shown.TryGetValue(offers[0], out Rect2 one) && shown.TryGetValue(offers[1], out Rect2 two) && one.Position.X > two.Position.X != tongue.RightToLeft) wrong.Add($"the page {tab} begins at the wrong side");
             wrong.AddRange(Look.Written.Where(w => IsInstanceValid(w.On) && w.On is BuildMenu && w.Text.EndsWith('…')).Select(w => $"cut on the page {tab}: {w.Text}"));
         }
         // Every power in turn, in a bar that is never fuller than in a real match.
