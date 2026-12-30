@@ -10,7 +10,7 @@ What was wanted stands in [next/clever.md](next/clever.md). First we looked at w
 | It strikes an army that has the water behind it | 0.23 | one sees that it thinks; as strong as before |
 | A group that is losing goes home together | 0.23 | the same |
 | A few show themselves elsewhere before its army comes | 0.23 | the same |
-| On a large coast its armies gather before they attack a single enemy | 0.24 | matches end, and not by a rush |
+| On a large coast its armies gather before they attack a single enemy | 0.25 | matches end, and not by a rush |
 
 Each one can be left out by itself (`Thought` in `src/Rules/Builder.Thoughts.cs`), and that is how it was measured: the same matches with and without.
 
@@ -76,7 +76,7 @@ On these two maps they win neither more nor less, and that is enough: they are t
 
 *Americans in red have come over the flats at low water. The Egyptians strike them there, and then the sea closes the way.*
 
-**The retreat.** It counts what both sides can do to each other within 75 m, and with less than about half the strength the whole group drives home at the same moment, is repaired, and comes again. A few who are apart fall back to the others instead, and who has more than 450 m to go home stays (since 0.24, see below). How early follows from the character: France below 55 %, Germany 50 %, the United States and Ukraine 45 %, most others 40 %. Russia never turns round. *Do not let it go: whoever follows gets it with its back turned.*
+**The retreat.** It counts what both sides can do to each other within 75 m, and with less than about half the strength the whole group drives home at the same moment, is repaired, and comes again. A few who are apart fall back to the others instead, and who has more than 450 m to go home stays (since 0.25, see below). How early follows from the character: France below 55 %, Germany 50 %, the United States and Ukraine 45 %, most others 40 %. Russia never turns round. *Do not let it go: whoever follows gets it with its back turned.*
 
 ![](../design/shots/clever-retreat.jpg)
 
@@ -135,11 +135,11 @@ Everything new against 0.22, in matches that chose nothing:
 | Hard | 47.0 % ± 2.6 (200) | 49.0 % ± 1.9 (200), a version before the last | not measured |
 
 - **So with the usual money Admiral and Hard are as strong as in 0.22, not stronger.** Hard on Wadden Sea is at the lower edge: three sets of 200 with three versions gave 46.5 %, 49.0 % and 47.0 %.
-- **On Storm Coast the tricks seem to cost what the answer to aircraft wins.** In the same 100 matches: the answer alone 59.5 % ± 3.8, everything without the retreat 56.0 % ± 4.2, everything 51.5 % ± 4.2. The differences are not much larger than chance. That the way home counts more now did not change it (52.0 % before). In 0.24 it was measured by itself: see below.
+- **On Storm Coast the tricks seem to cost what the answer to aircraft wins.** In the same 100 matches: the answer alone 59.5 % ± 3.8, everything without the retreat 56.0 % ± 4.2, everything 51.5 % ± 4.2. The differences are not much larger than chance. That the way home counts more now did not change it (52.0 % before). In 0.25 it was measured by itself: see below.
 - **The levels stay in order:** Admiral beats the Hard of 0.22 in 95 % ± 2.8 (60 matches, Wadden Sea).
 - **Not measured again:** how often the commanders are recognized, and which union wins. The balance of the countries is counted on this version.
 
-## Large coasts with two players (0.24)
+## Large coasts with two players (0.25)
 
 **Matches that did not end.** Hard against Hard often stood undecided after an hour, although one side had twice the army of the other or more. He knew where to go, and the sea did not stop him. He believed that the beaten one was still three times as strong as what he had seen of him, left half of his army at home, and sent every few new units after the others: up to 525 attacks in one match, each of them too small. The rules for gathering (`src/Rules/Builder.Press.cs`) were there already, but only for more than two players or unlimited money. Hard and Admiral now have them against a single enemy too, from the first attack on.
 
@@ -182,8 +182,8 @@ So it is a little stronger, or as strong. It pays for that: 50 to 54 % of all lo
 | Do not attack what is stronger | 49.2 % and 45.0 % |
 | Hurt units go home earlier | 47.5 % and 53.3 % |
 | Attackers in a base shoot at factories first | 50.0 % and 50.0 % |
-| Nobody follows an army alone | 46.7 % and 50.8 %; again in 0.24, 200 matches each: Admiral 53.0 % and 46.0 %, Hard 46.8 % and 48.5 % |
-| Gather only when far ahead and late (0.24) | 11 of 64 matches undecided, with gathering from the start 5, without either 14 |
+| Nobody follows an army alone | 46.7 % and 50.8 %; again in 0.25, 200 matches each: Admiral 53.0 % and 46.0 %, Hard 46.8 % and 48.5 % |
+| Gather only when far ahead and late (0.25) | 11 of 64 matches undecided, with gathering from the start 5, without either 14 |
 | Do not come back at once after a lost attack | 47.5 % and 50.0 % |
 
 - **A lesson:** Guards won 60 % with one number, and 49 % and 51 % with the numbers on both sides of it. That was luck with the same 60 pairs of matches. So only new matches count.
