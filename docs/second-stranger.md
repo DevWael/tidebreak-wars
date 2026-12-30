@@ -15,7 +15,7 @@ Bold: the first stranger had it on his list too, so it was not repaired well eno
 | 3 | **Signs beside the clock without words.** A red ship, a red way on the map to my base: I take my seven tanks home against a landing. It was the ghost ship | 90 s of the whole army | Land and sky warn in amber, red is only the enemy, and each sign has its name. In the first match there is neither weather nor wild land |
 | 4 | "1 vehicle in danger", I press it to help: it only shows me how he drowns | nearly a tank | A press brings all of them to safety, a right-click looks there |
 | 5 | **A building is READY on another page** and everything behind it waits | 60 s | The key of that page is green as a whole, not only a dot |
-| 6 | **A press before READY orders one more** | 2 times, the helper 4 times | It counts as "place it" in the last four seconds, not two |
+| 6 | **A press before READY orders one more** | 2 times, the helper 4 times | In the last quarter of the work (at least four seconds, two before) it counts as "place it": the card is lit, and further presses order nothing |
 | 7 | The income is 680, then 2,070, then 680 again; "enough in 1:52", 20 s later "in 0:10" | I look for a fault | The mean of a minute and a half. Only on the screen: rules and computers have theirs |
 | 8 | The air photo is chosen and costs 15, I have 14 | the power | The price stands on the choice |
 | 9 | Two against two: two flags at the time, four play | - | All flags of both sides |
