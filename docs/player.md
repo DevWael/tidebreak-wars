@@ -162,7 +162,7 @@ Two tries, and neither is a clean measurement. In the first the player went home
 | Before | Now |
 | --- | --- |
 | Nobody says why a match was lost | One line on the table after a lost match with a base: what destroyed most of the army and what answers it, both with a picture. The answer is fought out for equal money, not looked up. [story.md](story.md) |
-| A beginner wins 8 % of his matches against Easy | 68 % in 30 minutes (256 matches of a pilot that plays like him, coasts with two start places). Together with all of this round, in 64 new matches with both of his styles: 61 % won, none lost, the rest open. On Storm Coast only 4 of 16 in 45 minutes. [first-hour.md](first-hour.md#easy-for-a-beginner) |
+| A beginner wins 8 % of his matches against Easy | 68 % in 30 minutes (256 matches of a pilot that plays like him, coasts with two start places). Together with all of this round, in 64 new matches with both of his styles: 61 % won, none lost, the rest open. On large coasts half of 48 matches in 45 minutes, but on Great Delta only 2 of 16. [first-hour.md](first-hour.md#easy-for-a-beginner) |
 | Turrets without power look as if they were on | They are dark, the gun hangs, and the sign of power stands over them |
 | A power plant waits behind everything | It goes first while power is short |
 | One order: skiffs arrive 117 s before the tanks | They wait on the shore and come together, 1 s apart. Not in missions |
@@ -175,4 +175,6 @@ A new helper who had never heard of the sign got five tanks far away and a job t
 
 What held his eyes for half a minute was something else: **three orders to a vent in the deep channel, to which tanks never get.** They drove to the shore and stopped, and the mouse spoke of mud. Now it says "no way there" wherever tanks would only stop at the nearest shore, and the floor of a channel is no longer called mud.
 
-Open: on large coasts the units of a beginner still arrive over several minutes. He pressed Esc to put a building away and stood on the pause page. An extractor stayed READY after two clicks on a free vent; the machine was slow then, so that may be no fault. Easy in the conquest and in QUICK MATCH is gentler too, and nobody has measured it. No person has played against the new Easy yet.
+The extractor that stayed READY after two clicks was refused rightly: nobody held the vent. The words beside the mouse were "Needs a vent that you hold", and he never learned how to hold one. Over a free vent they are "Send a unit here first" now. When he pressed Esc to put it away it was no longer in his hand, because the key A had put it away before; so the pause page came, and that is right.
+
+Open: on Great Delta a beginner seldom breaks Easy in 45 minutes: his units arrive over several minutes. Easy in the conquest and in QUICK MATCH is gentler too, and nobody has measured it. No person has played against the new Easy yet.

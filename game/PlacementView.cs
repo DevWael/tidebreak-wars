@@ -139,11 +139,19 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
     /// <summary>Whether an ally is still in the match: one may build around his bases too.</summary>
     private static bool HasAlly(Battle battle) => Enumerable.Range(0, battle.Match.Players.Length).Any(p => p != Battle.Player && battle.Match.World.SideOf(p) == Sides.Own && !battle.Match.Players[p].Out);
 
+    /// <summary>Whether the mouse is at a vent that nobody holds. A new player clicks it again and again: he has to hear how it becomes his.</summary>
+    private static bool IsFreeVent(Battle battle)
+    {
+        Vent[] vents = battle.Map.Vents;
+        for (int v = 0; v < vents.Length; v++) if (battle.PlaceCell >= 0 && battle.Now.Found[v] && battle.Now.Owner[v] < 0 && battle.Map.Between(vents[v].Cell, battle.PlaceCell) < (long)Match.VentRadius * Match.VentRadius) return true;
+        return false;
+    }
+
     /// <summary>Why something cannot stand there, in a few words.</summary>
     private static string Reason(Site site, UnitType type, Battle battle) => site switch
     {
         Site.Fine => "", Site.Unseen => T("Not explored"), Site.TooFar => HasAlly(battle) ? T("Too far from your base and allies") : T("Too far from your base"), Site.Uneven => T("Ground is not flat"), Site.Taken => T("Something is in the way"),
-        Site.OnRamp => T("Blocks the road"), Site.NearVent => T("Too near to the vent"), Site.OnGold => T("Gold lies here"), Site.NearPlace => T("Too near to a place to capture"), Site.NeedsVent => T("Needs a vent that you hold"), Site.NeedsWater => T("Needs deep water"),
+        Site.OnRamp => T("Blocks the road"), Site.NearVent => T("Too near to the vent"), Site.OnGold => T("Gold lies here"), Site.NearPlace => T("Too near to a place to capture"), Site.NeedsVent => IsFreeVent(battle) ? T("Send a unit here first") : T("Needs a vent that you hold"), Site.NeedsWater => T("Needs deep water"),
         Site.NeedsLegs => T("Needs sea legs here"), Site.OnIce => T("Not on ice"), Site.UnderWater => type.Role == Role.GoldRefinery ? T("Under water. Wait for low water") : T("Under water. Use sea legs, or wait"), Site.NoWay => T("The vehicle cannot get there"), Site.NeedsLand => T("No way out for tanks"), Site.ShutsIn => T("Blocks a unit"), Site.NoMoney => T("Not enough money for sea legs"), _ => T("Not here"),
     };
 
