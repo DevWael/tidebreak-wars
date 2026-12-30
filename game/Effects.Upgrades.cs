@@ -66,4 +66,12 @@ public partial class Effects
             Add(Kind.Smoke, place + Around(1.3f * size), Vector3.Up * Any(0.6f, 1.6f) + Around(1), Any(1.3f, 2) * size, 2.2f, Any(1.3f, 2.3f), new Color(0.62f, 0.49f, 0.31f, 0.5f));
         }
     }
+
+    /// <summary>Snow that a heavy vehicle throws up behind it, in any land. Call it every frame.</summary>
+    public void Powder(Vector3 place, Vector3 way, float half, float delta)
+    {
+        if (_haze.Alive > MostHaze / 2 || _random.NextSingle() > delta * 14) return;
+        Vector3 side = new Vector3(way.Z, 0, -way.X) * Any(-half, half);
+        Add(Kind.Smoke, place + side, -way * Any(1, 3) + Vector3.Up * Any(1.2f, 2.8f) + side * 0.5f, Any(0.8f, 1.4f), 2.4f, Any(1.2f, 2.2f), new Color(0.90f, 0.95f, 1, 0.6f));
+    }
 }
