@@ -138,6 +138,7 @@ public sealed partial class ResultScreen
         else if (battle.Together?.Setup is { War: not 0 }) AddDeeds(panel, tight);
         else AddGround(panel);
         AddCup(panel);
+        AddDays(panel);
         HBoxContainer both = Menu.Row(panel, 30);
         if (Sides.Many) Ranks(Menu.Column(both, tight ? 4 : 8), now, tight);
         both.AddChild(new StoryLine(battle, Story, Told, Saga, Replayed) { CustomMinimumSize = new Vector2(360, tight ? 132 : 172), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill });
