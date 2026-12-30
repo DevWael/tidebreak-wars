@@ -82,6 +82,20 @@ public partial class Main
         return state;
     }
 
+    /// <summary>The network was away for long and the friends have played on without him: he saves what he played alone and goes back to them.</summary>
+    internal async void GoBack()
+    {
+        if (_loading || Friends is not { Reunion: { } there } alone || _battle is not { } battle) return;
+        _loading = true;
+        bool goes = await SaveBeforeTheEnd();
+        _loading = false;
+        if (!IsInstanceValid(this) || !IsInsideTree() || Friends != alone) return;
+        if (!goes) { if (_battle == battle) battle.Paused = false; return; }
+        var page = new TogetherScreen();
+        ShowTogether(page);
+        page.GoTo(() => alone.GoTo(there, Version));
+    }
+
     private void SitDownAgain(Session session)
     {
         Replays.Keep(_battle);

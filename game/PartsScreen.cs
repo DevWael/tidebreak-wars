@@ -75,7 +75,7 @@ public sealed partial class PartsScreen : Control
         }
 
         // ---- Rules: as usual, changed, locked, off ----
-        Texture2D View(string name) => GD.Load<Texture2D>($"res://assets/menu/rule-{name}.webp");
+        Texture2D View(string name) => Handed.Picture($"rule-{name}");
         Menu.Rule(rules, "Part1", T("Weather"), [T("Sometimes", "weather"), T("Often", "weather")], 0, 0, _ => View("rain"), _ => { });
         Menu.Rule(rules, "Part2", T("Time of day"), [DaySign.NameOf(DayChoice.Day), DaySign.NameOf(DayChoice.Night)], 1, 0, _ => View("night"), _ => { });
         Menu.Rule(rules, "Part3", T("Giants"), ["", ""], 1, 1, _ => View("giants"), _ => { });

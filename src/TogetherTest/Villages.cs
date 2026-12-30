@@ -125,6 +125,15 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
         int tick = all.Where(p => !gone.Contains(p)).Max(p => p.Match?.World.Tick ?? 0);
         if (_asker != null && now % 100 == 0) foreach (Participant one in all.Where(p => !gone.Contains(p) && !p.Session.Watches)) one.Session.Answer(true);
         if (_asker is { Session.Watches: false }) _asker = null;
+        // The match goes on in two halves, and he takes the key that brings him back.
+        if (_parted is { Session.Reunion: { } there })
+        {
+            events.Add($"{_parted.Name} goes back at {now / 1000.0:F1} s, there are {there.People}");
+            (Participant old, _parted) = (_parted, null);
+            old.Dispose();
+            gone.Add(old);
+            all.Add(new Participant(old.Name, join(int.Parse(old.Name[1..])), BotLevel.Hard) { BuildsFor = 2000 });
+        }
         if (_goes != null && now >= _goesAt) { _goes.Session.SetPace(_goes.Session.Percent, false); _goes = null; }
         while (_steps.Count > 0 && (_steps[0].Tick == -2 ? all.Any(p => p.Session.Stage == Stage.Loading) : tick >= _steps[0].Tick))
         {
@@ -142,6 +151,7 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
                 case "crash": carriers[all.IndexOf(one)].Cut = true; gone.Add(one); break;
                 case "back": all.Add(new Participant(one.Name, join(who), BotLevel.Hard) { BuildsFor = 4000 }); break;
                 case "cheat": one.CheatsAt = one.Match!.World.Tick + 5; _repairs++; break;
+                case "reunite": _parted = one; break; // as soon as he hears of the others again
                 case "pause": one.Session.SetPace(one.Session.Percent, true); break;
                 case "go": _goes = one; _goesAt = now + 5000; break; // five seconds later all go on
                 case "loads": one.BuildsFor = 4000; break;
@@ -156,7 +166,7 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
         }
     }
 
-    private Participant? _asker, _goes;
+    private Participant? _asker, _goes, _parted;
     private long _goesAt;
-    public string? Wrong() => _asker != null ? $"{_asker.Name} has got no army" : _steps.Count > 0 ? "the story was not told to its end" : all.Sum(p => p.Repairs) != _repairs ? $"{all.Sum(p => p.Repairs)} repairs instead of {_repairs}" : _repairs > 0 && all.All(p => p.Differed == null) ? "nobody says in what they differed" : null;
+    public string? Wrong() => _asker != null ? $"{_asker.Name} has got no army" : _parted != null ? $"{_parted.Name} has heard nothing of the others" : _steps.Count > 0 ? "the story was not told to its end" : all.Sum(p => p.Repairs) != _repairs ? $"{all.Sum(p => p.Repairs)} repairs instead of {_repairs}" : _repairs > 0 && all.All(p => p.Differed == null) ? "nobody says in what they differed" : null;
 }
