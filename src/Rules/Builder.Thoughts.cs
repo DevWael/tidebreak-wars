@@ -21,10 +21,6 @@ internal enum Thought
     Gathers = 64,
     All = 127,
     // Trials: only the match tool gives them to anybody.
-    /// <summary>Who can hit aircraft comes to those who are under them and cannot.</summary>
-    Covers = 128,
-    /// <summary>And these come to meet him.</summary>
-    Meets = 256,
     /// <summary>As Hands, with money that has an end, on a large map.</summary>
     Places = 512,
 }
