@@ -3,7 +3,7 @@ v_iran_select1 | luna | [soft, luna hangs like a lantern] La luna escucha. | -
 v_iran_select2 | despacio | [poured like honey, longest on despacio] Cuéntemelo despacio. | -
 v_iran_select3 | olas | [far away, olas rising and falling] Estaba oyendo las olas. [returns, wide awake, clear] Siga. | -
 v_iran_move0 | viento | [exhaled, viento hangs long and light] Sigamos al viento. | -
-v_iran_move1 | una | [awed, skimming, soft weight on una] Ni una ola despertó. | -
+v_iran_move1 | ola | [awed, skimming, soft weight on ola] Ni se movió la ola. | -
 v_iran_move2 | zapatos | [cradled, slow tide in it] El mar duerme. [neat, quick, pinprick on zapatos] Sin zapatos. | -
 v_iran_attack0 | pinchacito | [lazy and close, then sharp on pinchacito] ¡Un pinchacito! | ¡Un zumbidito!
 v_iran_attack1 | ahora | [draws everything towards her, soft] Shh... [flings the curtain wide] ¡ahora! | Shh... ¡vamos!

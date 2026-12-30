@@ -5,7 +5,7 @@ v_redfoot_select3 | cabemos | [broad warm slap] ¡Siéntese, [squeezed upwards, 
 v_redfoot_select4 | abrazo | [mouth full, searching around] ¿Quién llama? [swells like an accordion, warm on abrazo] ¡Venga un abrazo! | -
 v_redfoot_move0 | arriba | [swings down twice, throws arriba up] ¡Uno, dos y arriba! | -
 v_redfoot_move1 | canta | [half sung, happily off the note on canta] ¡El que camina, canta! | -
-v_redfoot_move2 | toda | [amazed, toda stretched very wide] ¡Viene toda la cuadra! | -
+v_redfoot_move2 | cuadra | [rolls along, wide open on cuadra] ¡Viene toda la cuadra! | -
 v_redfoot_move3 | mano | [low and woolly, warm on mano] Deme la mano. Eso es. | -
 v_redfoot_move4 | apúrense | [wounded, sliding down] ¿Canto feo? [bounces back, roaring with pleasure] ¡Pues apúrense! | -
 v_redfoot_attack0 | brazo | [great bell, brazo wide and long] ¡Del brazo, amigos! | ¡De la mano, amigos!

@@ -41,7 +41,7 @@ a_china_job_cancelled0 | ya no | [one smooth stroke] Cancelado. [lighter, twinkl
 a_china_sold0 | exacta | [counts coins, even] El edificio se vendió. [satisfied, a firm line under exacta] La cuenta sale exacta. | -
 a_china_repair_start0 | principio | [low, settling in] A repararlo. [patient, evenly downhill to principio] Otra vez, desde el principio. | -
 a_china_enemy_power0 | Destruirla | [cold, hard clap at the end] ¡El enemigo hizo un arma! [short test, no smile] ¿Primera tarea? [a step lower, clipped] ¡Destruirla! | ¡Allá hicieron una máquina! ¿Primera tarea? ¡Romperla!
-a_china_enemy_ready0 | lista | [hollow, hard on lista] ¡El arma enemiga está lista! [flat, a tone lower] ¡Se acabó el tiempo! [the strictness drops, warmer and faster] ¡Cuídese! | ¡Allá ya está lista la máquina! ¡Se acabó el tiempo! ¡Cuídese!
+a_china_enemy_ready0 | lista | [hollow, hard on lista] ¡El arma enemiga está lista! [the strictness drops, warmer and faster] ¡Suelte ese lápiz! | ¡La máquina de allá ya está lista! ¡Suelte ese lápiz!
 a_china_strike0 | rojo | [sharp, not yet full] ¡Va a caer! [louder, the peak on rojo] ¡Salgan del círculo rojo! [lower, racing] ¡Rápido! | -
 a_china_strike_stopped0 | Reprobados | [exhales before it, level] Falló el ataque enemigo. [severe, low, drawn out] Reprobados. [dry, one line, closed] Repiten el año. | Eso no llegó. Reprobados. Repiten el año.
 a_china_power_ready0 | primero | [weighty, no melody] Terminamos el arma. [slow, all weight on primero] Piense primero. [lower, lets go] Conteste después. | Terminamos la máquina. Piense primero. Conteste después.

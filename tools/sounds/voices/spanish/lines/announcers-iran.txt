@@ -25,7 +25,7 @@ a_iran_building_lost0 | lámpara | [soft, eyes on the shore] Cayó un edificio. 
 a_iran_command_lost0 | voz | [no light in it at all, low] Cayó el centro de mando. [feels his way, slower] Está oscuro. [steady, warm, leans on voz] Siga mi voz. | -
 a_iran_unit_lost0 | viento | [brief, voice sinks] Perdimos una unidad. [listens out, nothing comes, thin on viento] Solo se oye el viento. | -
 a_iran_ship_lost0 | luz | [goes down with her] Se hundió un barco. [remembers, slower, warm on luz] Yo le iba siguiendo la luz. | -
-a_iran_air_lost0 | apagó | [falls short, no flourish] Cayó una aeronave. [even, then apagó cut short] Se le apagó el motor. | -
+a_iran_air_lost0 | motor | [falls short, no flourish] Cayó una aeronave. [even, then motor cut short] Se le apagó el motor. | -
 a_iran_air_raid0 | Aviones | [harsh, loud on Aviones] ¡Aviones enemigos! [amazed and quick, upward] ¡Tapan las estrellas! [short, lower] ¡Mire! | ¡Allá arriba! ¡Tapan las estrellas! ¡Mire!
 a_iran_submarine0 | Submarino | [low, stops after it] Submarino. [deeper still] Aquí abajo. [breathes along with it] Lo oigo respirar. | Hay algo abajo. Lo oigo respirar.
 a_iran_bridge_down0 | agua | [level, slow to start] El puente cayó. [heavy, lands low on agua] Lo oí entrar al agua. | -

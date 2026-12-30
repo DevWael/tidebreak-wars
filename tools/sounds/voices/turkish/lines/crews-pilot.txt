@@ -1,0 +1,21 @@
+v_pilot_select0 | aşağıdakiler | [lazy, slides low, aşağıdakiler left hanging] Günaydın aşağıdakiler. | -
+v_pilot_select1 | Yukarıdayım | [reclined, half a yawn, lifts in the middle] Yukarıdayım. [flicked down, friendly and short] Anlatın. | -
+v_pilot_select2 | Gözlük | [cool, neat, leans on Gözlük] Gözlük tamam. Buyurun. | -
+v_pilot_select3 | yerinde | [melts like butter, long on yerinde] Keyfim yerinde. [drops one easy step] Evet? | -
+v_pilot_select4 | efendim | [dreamy, long vowels, drifting] Manzara güzel, limonata soğuk... [awake late, amused lift on efendim] pardon, efendim? | -
+v_pilot_move0 | Ufak | [curves like the wing, smile on Ufak] Ufak bir tur, o kadar. | -
+v_pilot_move1 | geçtik | [tilts, one long low vowel] Az yana... [slips by on breath, glides] geçtik. | -
+v_pilot_move2 | Olmuş | [snappy on Olmuş, the end left floating] Olmuş bilin. | -
+v_pilot_move3 | Rüzgâr | [long exhale, leans on Rüzgâr] Rüzgâr götürsün. | -
+v_pilot_move4 | Trafik | [asks it lightly, letting you guess] Buranın en güzel yanı ne? [chuckles low, tosses down Trafik] Trafik yok. | -
+v_pilot_attack0 | Gidiyorum | [thin, all smile gone] Gördüm. [tighter, tipped forward] Gidiyorum. | Buldum. Geliyorum.
+v_pilot_attack1 | on ikiden | [steady aim, on ikiden landed softly] Tam on ikiden. | Tam ortasından.
+v_pilot_attack2 | yağlı | [smile gone, one line tightening up to yağlı] Değmesin, yağlı boya! | Açılın, geliyorum!
+v_pilot_attack3 | Yukarı | [close to the mask, teasing on Yukarı] Yukarı bakma. | Şapkana dikkat.
+v_pilot_attack4 | Üçe | [counts cool, on two steps] Bir, iki. [cuts in early, leaps up on Üçe] Üçe gerek yok. | Bir, iki. Gittik bile.
+v_pilot_ability0 | bir şey | [genuinely asking, light and high] Bu mu? [brushes it off, smiling down from bir şey] Bu bir şey değil. | Ha, bu mu? Kolay bu.
+v_pilot_ability1 | fotoğraf | [generous, posing, long round fotoğraf] İsterseniz fotoğraf çekin. | İsterseniz el sallayın.
+v_pilot_ability2 | böyle | [chatty and level, böyle rolls out lazily] Ben böyle park ederim. | Ben hep böyle kullanırım.
+v_pilot_retreat0 | Yoldayım | [cool by a thread, quick on Yoldayım] Yoldayım bile. | Geliyorum hemen.
+v_pilot_retreat1 | Üstü | [tossed back lightly from Üstü, end left hanging] Üstü kalsın. | Bugünlük bu kadar.
+v_pilot_retreat2 | önce | [warm praise, a shade too kind] İyi fikir. [cool, önce lazy and long] Ben önce düşündüm. | İyi fikir. Ben de dönüyordum.

@@ -1,0 +1,21 @@
+v_sub_select0 | Kulağıma | [very close, breath on Kulağıma] Kulağıma söyleyin. | -
+v_sub_select1 | Balığı | [mock-hurt, Balığı very tiny] Balığı uyandırdınız. | -
+v_sub_select2 | Gülümsediğinizi | [listening on a thread, smile opens Gülümsediğinizi] Gülümsediğinizi duyuyorum. | -
+v_sub_select3 | kimse | [hasty, flat, a smile pressed into kimse] Burada kimse yok. | -
+v_sub_select4 | Şşş | [air only, long and round] Şşş. [nods it through, hardly voiced] Devam edin. | -
+v_sub_move0 | Terlikleri | [patters softly, tickled on Terlikleri] Terlikleri giyin. | -
+v_sub_move1 | derine | [sinks with derine, darker] Daha derine. [bathes in it, long and round] Mis gibi. | -
+v_sub_move2 | hop | [sips air, tension rising] Nefesinizi tutun... [lets it drop, gone] hop. | -
+v_sub_move3 | Ruhları | [proud, sugar-crisp on Ruhları] Ruhları bile duymadı. | -
+v_sub_move4 | bulaşıkları | [slow dread, watching it slide] Kaşığı düşüren [verdict, dry and delighted on bulaşıkları] bulaşıkları yıkar. | -
+v_sub_attack0 | yolunu | [tender, voice glides away on yolunu] O yolunu bilir. | Yüzüp gitti bile.
+v_sub_attack1 | İyi geceler | [sweet and low, long İyi geceler, soft close] İyi geceler yukarıdakiler. | Biraz sessizlik, yukarıdakiler.
+v_sub_attack2 | Hafifçe | [restraining, Hafifçe pinched thin] Hafifçe dokunun yeter. | Ufacık bir dokunuş.
+v_sub_attack3 | şimdi | [stretched thin, almost no air] Bekleyin... [springs, pure air] şimdi. | Henüz değil... hadi.
+v_sub_attack4 | paket | [first real voice, honeyed on paket] Ufak bir paket. [retreats into breath, very caring] Kalkmayın, lütfen. | Ufak bir hediye. Kalkmayın, lütfen.
+v_sub_ability0 | Buzdolabını | [pleased, slow and hushed] Her şeyi kapatın. [thin and aggrieved, leans on Buzdolabını] Buzdolabını da. | Işıkları söndürün. Buzdolabını da.
+v_sub_ability1 | Çıt | [tight hush, breath cut off after Çıt] Çıt çıkmasın. | Hiç ses çıkmasın.
+v_sub_ability2 | Yarın | [stern hiss on Yarın, melts into amusement] Yarın hapşırırsın. | Yarın öksürürsün.
+v_sub_retreat0 | hiç | [whisper thinning out, hiç barely breathed] Biz hiç gelmedik. | Öyle bir geçiyorduk.
+v_sub_retreat1 | Zahmet | [hurried courtesy, tiptoes off from Zahmet] Zahmet etmeyin, çıkarız. | Rahatınızı bozmayın.
+v_sub_retreat2 | uyuyorduk | [conspiring, gathers the heads close] Hepiniz aynı şeyi söyleyin: [angelic, soft as a pillow] uyuyorduk. | Sorarlarsa, hepimiz uyuyorduk.

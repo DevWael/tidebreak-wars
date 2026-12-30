@@ -12,10 +12,10 @@ v_ship_attack0 | Bailamos | [bright, up on the toes] ¿Bailamos? [answers himsel
 v_ship_attack1 | pena | [brisk apology, long on pena] Qué pena con ustedes. | Con permiso, con permiso.
 v_ship_attack2 | ahora | [silk, holding them all back] Si son tan amables... [cracks like a flag] ¡ahora! | Atentos, por favor... ¡ya!
 v_ship_attack3 | ruido | [courtly, hesitates, then lays ruido down softly] Disculpen el ruido. | Va a sonar un poquito.
-v_ship_attack4 | mejores | [ceremonial, rising, savours mejores] Con mis mejores [chest voice, rings to the end] deseos. | Con un cordial saludo.
+v_ship_attack4 | deseos | [ceremonial, rising] Con mis mejores [chest voice, rings through deseos] deseos. | Con un cordial saludo.
 v_ship_ability0 | toca | [quiet pride, toca a little taller] Creo que nos toca. | Ahora vamos nosotros.
 v_ship_ability1 | Música | [rings out, glowing on Música] ¡Música, maestro! | ¡La pieza grande, por favor!
 v_ship_ability2 | oídos | [grand, filling the hall] Damas y caballeros... [leans down, confidential, lifts on oídos] tápense los oídos. | Damas y caballeros... va a sonar fuerte.
 v_ship_retreat0 | tarde | [mild surprise, light lift on tarde] ¿Ya es tan tarde? | Cómo pasa el tiempo.
 v_ship_retreat1 | íbamos | [clipped, dignity rises on íbamos] Igual ya nos íbamos. | De todos modos era tarde.
-v_ship_retreat2 | suficiente | [lowered voice, suficiente a little longer] Ya fue suficiente emoción, [straightens up, two light closing notes] gracias. | Por hoy es suficiente, gracias.
+v_ship_retreat2 | emoción | [impeccable, lifts one eyebrow on emoción] Ya fue suficiente emoción, gracias. | Ya fue suficiente paseo, gracias.

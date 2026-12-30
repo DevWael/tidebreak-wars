@@ -12,7 +12,7 @@ v_redboat_attack0 | suavecito | [draws the oar through, suavecito stretched] Rem
 v_redboat_attack1 | ahora | [holds them on a thread] Calladitos... [breath bursts free, still hushed] ¡ahora! | Sin ruido... ¡pasen!
 v_redboat_attack2 | hora | [sincere and soft, dips on hora] Perdone la hora. | Perdone la molestia.
 v_redboat_attack3 | tardamos | [lively for once, tardamos light and short] No tardamos. [cools it with one breath] Shh. | Un minutito. Shh.
-v_redboat_attack4 | derecho | [firm and low, rising forward to derecho] Todo derecho. [softer, left behind on the water] Que duerma bien. | Adelante. Que duerma bien.
+v_redboat_attack4 | Derechito | [firm and low, rising forward on Derechito] Derechito, muchachos. [softer, left behind on the water] Que duerma bien. | Adelante. Que duerma bien. | feeling=3
 v_redboat_ability0 | sola | [gathers them in, slow and even] Todos juntos. [confidential, sola set down softly] Una sola vez. | Juntitos. Una sola vez.
 v_redboat_ability1 | ya | [whisper stretched like thread] Cuando yo diga... [falls without weight] ya. | Mírenme bien... ya.
 v_redboat_ability2 | movió | [marvels, movió small as a drop] Ni se movió el agua. | No se oyó nada.

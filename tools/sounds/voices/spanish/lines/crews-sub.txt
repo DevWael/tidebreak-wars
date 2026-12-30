@@ -11,7 +11,7 @@ v_sub_move4 | platos | [slow dread, watching it slide] El que deje caer una cuch
 v_sub_attack0 | sabe | [tender, voice glides away after sabe] Ya sabe el camino. | Ahí va, nadando.
 v_sub_attack1 | noches | [sweet and low, long noches, soft close] Buenas noches, vecinos. | Silencio, vecinos.
 v_sub_attack2 | empujoncito | [restraining, empujoncito pinched thin] Un empujoncito, nada más. | Un toquecito, nada más.
-v_sub_attack3 | ahora | [stretched thin, almost no air] Todavía no... [springs, pure air] ahora. | Esperen... ahora.
+v_sub_attack3 | ahora | [whispered, almost no air] Aún no... [springs, pure air] ahora. | Esperen... ahora.
 v_sub_attack4 | detallito | [first real voice, honeyed on detallito] Un detallito. [retreats into breath, very caring] No se levante. | Un saludito. No se levante.
 v_sub_ability0 | refrigerador | [pleased, one slow step per word] Apaguen todo. [thin and aggrieved, leans on refrigerador] El refrigerador también. | Apaguen la luz. El refrigerador también.
 v_sub_ability1 | respiren | [tight hush, respiren cut off] Ni respiren. | Ni un ruidito.

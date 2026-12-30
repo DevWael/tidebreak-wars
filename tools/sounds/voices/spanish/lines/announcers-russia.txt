@@ -12,7 +12,7 @@ a_russia_tank_drowned0 | silencio | [heavy, leans long on the sea] El mar se tra
 a_russia_sea_stopped0 | agua | [grumbles, settles back] Se inundó un edificio. [waves it off, short, low on agua] Es agua, nada más. [old habit, down in the chest] He visto peores. | -
 a_russia_ice_risk0 | vehículos | [listens, hair-thin tone] El hielo está crujiendo. [abrupt gravel, hard on vehículos] Saque los vehículos. [a step lower, close] Ya. | -
 a_russia_ice_ship_risk0 | barcos | [stiff, vowels held short] El mar se está congelando. [stern, low, leans hard on barcos] Traiga los barcos. | -
-a_russia_ice_broken0 | nunca | [slow, sinks with it] Hay un vehículo bajo el hielo. [dry advice, long on nunca] Del hielo, nunca se fíe. | -
+a_russia_ice_broken0 | nunca | [slow, sinks with it] Hay un vehículo bajo el hielo. [dry advice, long on nunca] Del hielo no se fíe nunca. | -
 a_russia_vent_taken0 | frío | [contented hum at the bottom] Es nuestra la fumarola. [rounder, presses warmly on frío] Guarde algo para el frío. | -
 a_russia_vent_taken1 | buenas | [in passing, needles clicking, low] Ya tenemos la fumarola. [warmer, leans on buenas] Qué buenas manos, criatura. | -
 a_russia_vent_lost0 | uñas | [sour, dry, voice closes] Ya no está la fumarola. [dry, draws out uñas] Qué uñas tan largas tienen. | -

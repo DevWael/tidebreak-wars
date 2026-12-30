@@ -68,7 +68,7 @@ Read it before each person and after every 50 lines.
 | Rivals | @@RIVALS@@ | `e_COUNTRY_EVENT` | At the start of a match and when all is over |
 | Story | @@MISSIONS@@ | `m_MISSION_EVENT` | People who like each other talk while he plays. Each line answers the one before it |
 
-`# name | voice | accent | who`. "Hz" is the usual middle of the pitch, 15% more or less is fine.
+`# name | voice | accent | who`. "Hz" is the usual middle of the pitch. Aim for 15% more or less; the script stops at a third.
 
 ```people
 @@PEOPLE@@
@@ -183,7 +183,7 @@ Which program is best changes every month, so **read the maker's page of today f
 | 3 | Make these first and judge them as if you hated us: @@FIRST@@ | None of them is a reading, nobody was refused |
 | 4 | Everything, person by person: `check.py show PERSON FIRST_LINE`. **3 takes for each line, 5 for feeling 4, 8 for feeling 5.** Change the direction, the stability or the speed between them, not only the seed. `check.py takes FOLDER PERSON`, choose, finish, `progress.csv`, part 0 | `check.py todo FOLDER` shows nothing |
 | 5 | After each person `check.py alive FOLDER PERSON`. Make again what is FLAT, and the lines it names when a person has one height only | At most 5 of 100 stay flat, named in `notes.txt` |
-| 6 | Write down with speech recognition what each file says (`heard.csv`: file, text; @@HEARD@@), `check.py heard FOLDER`. Listen again to every difference | Only other spellings are left |
+| 6 | Write down with speech recognition what each file says (`heard.csv`: file, text; @@HEARD@@), `check.py heard FOLDER`. Listen again to every difference. Numbers written as digits are no fault | Only other spellings are left. `pack` wants a row for every file |
 | 7 | `check.py check FOLDER`, repair, write `notes.txt`, `check.py pack FOLDER` (a minute or two for everything) | The zip is there |
 
 **Where things are.** FOLDER is one working folder of your choice, for example `work`:
@@ -198,7 +198,7 @@ work/missing.csv  dialogue.csv                        only when something was re
 
 After an interruption run `todo` and go on.
 
-**How much it is.** About 5,000 takes. That is a lot of small requests, so work on in one line and save as you go. **When your quota is small,** do this: two takes for each line and three for feeling 4 and 5, everybody complete; then use what is left for more takes of the announcers, and after them of the story. Rather all people with two takes than half of them with eight.
+**How much it is.** About 5,500 takes. That is a lot of small requests, so work on in one line and save as you go. **When your quota is small,** do this: two takes for each line and three for feeling 4 and 5, everybody complete; then use what is left for more takes of the announcers, and after them of the story. Rather all people with two takes than half of them with eight.
 
 **Short lines** lose their life when they are made alone. Make them in a little scene of the same person: three to five lines with a second of silence between them, then cut. The lines of one scene should be of different feeling. Never cut a sound.
 
@@ -208,7 +208,7 @@ After an interruption run `todo` and go on.
 
 **Finishing a file:** OGG Vorbis, quality 5 or better, mono, 44,100 Hz. 0.03 s of silence before, 0.1 s after. Loudness -16 LUFS, 1 more or less is fine; true peak below -1 dBTP. Change only the volume of the whole file; a small limiter for single peaks is allowed (`alimiter=limit=0.84:attack=2:release=50:level=disabled`). No compressor, no noise filter, no echo, no radio. Too long: shorten the pauses, then `atempo` up to 1.08, else a quicker take.
 
-**Limits that the script tests:** each line by its feeling; each person 9 half tones (dry people 7.5) and 20.5 dB of energy on average (dry people 18.5: the distance between light small words and the hit word); the middle of each person within a third of the Hz in part 2; the lines of one person at least 2.0 half tones apart (dry people 1.4) and not more than 6; everything together 10.5. **By ear:** a line that sounds like somebody else is made again, whatever the numbers say. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
+**Limits that the script tests:** each line by its feeling; each person 9 half tones (dry people 7.5) and 20.5 dB of energy on average (dry people 18.5: the distance between light small words and the hit word); the middle of each person within a third of the Hz in part 2; the lines of one person at least 2.0 half tones apart (dry people 1.4) and not more than 6; a whispered line has no pitch and needs 14 dB of energy; everything together 10.5. **By ear:** a line that sounds like somebody else is made again, whatever the numbers say. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
 
 ---
 
@@ -221,7 +221,7 @@ This has cost the most until now, so do it from the start. All lines of a man wh
 3. **A pack is refused:** send the same lines one by one. Nearly always most of them pass.
 4. **One line is refused:** a shorter, calmer instruction. Then the words in `spare`, with the same feeling (`-`: there are none, go on to 5). Write what you used into `dialogue.csv` (`file,dialogue`): the text on the screen follows it.
 5. **Still refused:** another tool that you may use, if it can keep the voice of this person or if you make the whole person there.
-6. Then `missing.csv` (`file,reason`), with the exact message of the tool. Do not try to outwit a tool with strange spellings.
+6. Then `missing.csv` (`file,reason`), with the exact message of the tool. At most 40 files may stand there. Do not try to outwit a tool with strange spellings.
 7. **"Failed" is not "refused":** try the same words again later, up to three times.
 8. **A person of whom more than one line in seven is missing is a fault,** and `pack` stops. Go back to number 1 with another voice or another tool for this whole person. Last time nobody noticed that four people had disappeared.
 
