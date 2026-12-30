@@ -2128,7 +2128,8 @@
   "Press {0}, then {1} on the glowing vent.": "Aperte {0} e depois {1} no gêiser brilhando.",
   "Flies home to load": "Volta para rearmar",
   "The bomber was shot down": "O bombardeiro foi abatido",
-  "The missile was shot down": "O míssil foi interceptado"
+  "The missile was shot down": "O míssil foi interceptado",
+  "waits for the sea": "espera a maré"
  },
  "battle: building and money": {
   "Needs {0}": "Precisa de: {0}",
@@ -4089,7 +4090,10 @@
   "Beaten by us": "Vitória nossa",
   "Us": "Nós",
   "Your colour": "Sua cor",
-  "If we win": "Se vencermos"
+  "If we win": "Se vencermos",
+  "The last battle": "A última batalha",
+  "At your side": "Ao seu lado",
+  "The whole coast": "A costa inteira"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "CONQUISTA",
@@ -4153,7 +4157,37 @@
   "Two nests gone. Now they all look for you.": "Dois ninhos perdidos. Agora todos procuram você.",
   "They came from every side. You had only one.": "Vieram de todos os lados. Você só tinha um.",
   "The last nest. Every wing is at home.": "O último ninho. Todas as asas estão em casa.",
-  "Nice coast, Commander. I will take it from here.": "Bela costa, Comandante. Daqui pra frente deixa comigo."
+  "Nice coast, Commander. I will take it from here.": "Bela costa, Comandante. Daqui pra frente deixa comigo.",
+  "We all came, Commander. The whole horizon is ours.": "Viemos todos, Comandante. O horizonte inteiro é nosso.",
+  "I looked first. I should have looked twice.": "Eu olhei primeiro. Devia ter olhado duas vezes.",
+  "You beat me fair. I watch your back today.": "Você me venceu de forma limpa. Hoje eu cuido da sua retaguarda.",
+  "Tonight every long gun on this coast sings for you.": "Esta noite, todos os canhões longos desta costa cantam para você.",
+  "Keep the glove, Commander. It suits you.": "Fique com a luva, Comandante. Ela lhe cai bem.",
+  "My guns point the other way today. Enjoy it.": "Hoje os meus canhões apontam para o outro lado. Aproveite.",
+  "One plan, all of us in it. You are the last page.": "Um só plano, com todos nós. Você é a última página.",
+  "I close the plan. Yours was better.": "Encerro o plano. O seu era melhor.",
+  "I have repaired everything. It is yours today.": "Consertei tudo. Hoje é tudo seu.",
+  "Everyone came to tea. We only wait for you.": "Todos vieram para o chá. Só falta você.",
+  "Sit down. This time I pour for the winner.": "Sente-se. Desta vez eu sirvo quem venceu.",
+  "Old enemy, new tea. I stand beside you.": "Velho inimigo, chá novo. Estou ao seu lado.",
+  "All engines on! Whoever brakes first goes home!": "Todos os motores ligados! Quem frear primeiro vai pra casa!",
+  "You passed me! Me! Do that again one day!": "Você me ultrapassou! A mim! Faça isso de novo um dia!",
+  "Move over, I drive on your side now!": "Chega pra lá, agora eu dirijo do seu lado!",
+  "All winters come at once. Dress warmly.": "Todos os invernos chegam de uma vez. Agasalhe-se.",
+  "I sit down now. Good war. Good night.": "Agora eu me sento. Boa guerra. Boa noite.",
+  "You walk, I walk. They can dance.": "Você anda, eu ando. Eles que dancem.",
+  "Every piece is on the board. So is the last move.": "Todas as peças estão no tabuleiro. O último lance também.",
+  "I counted everything. I did not count you.": "Contei tudo. Só não contei com você.",
+  "A good player changes sides once. This is my once.": "Um bom jogador muda de lado uma única vez. Esta é a minha.",
+  "The whole sea came to see you! Do not be shy!": "O mar inteiro veio ver você! Nada de timidez!",
+  "Take the chair on the beach. You earned the view!": "Fique com a cadeira da praia. Você mereceu essa vista!",
+  "My mother says I help you today. So I help you!": "Minha mãe disse que hoje eu ajudo você. Então eu ajudo!",
+  "Every light on the water tonight is one of ours.": "Cada luz sobre a água esta noite é nossa.",
+  "The tide took everything. It left you standing.": "A maré levou tudo. Você ficou de pé.",
+  "Tonight my boats are quiet for you.": "Esta noite, meus barcos fazem silêncio por você.",
+  "No nest is empty by accident. Look up, all around.": "Nenhum ninho está vazio por acaso. Olhe para cima, por todos os lados.",
+  "The sky is quiet now. Listen. It is yours.": "O céu está quieto agora. Escute. É seu.",
+  "My wings know your colour now. They like it.": "Minhas asas já conhecem a sua cor. Elas gostam."
  },
  "data/conquest/coast.json": {
   "White Cape": "Cabo Branco",

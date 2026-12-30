@@ -2106,7 +2106,8 @@
   "Press {0}, then {1} on the glowing vent.": "{0} 버튼을 누른 다음 빛나는 분출구에서 {1} 버튼을 누르십시오.",
   "Flies home to load": "재무장하러 귀환 중",
   "The bomber was shot down": "폭격기가 격추되었습니다",
-  "The missile was shot down": "미사일이 요격되었습니다"
+  "The missile was shot down": "미사일이 요격되었습니다",
+  "waits for the sea": "물때를 기다림"
  },
  "battle: building and money": {
   "Needs {0}": "필요: {0}",
@@ -4008,7 +4009,10 @@
   "Beaten by us": "우리가 격파",
   "Us": "우리",
   "Your colour": "내 색",
-  "If we win": "이기면"
+  "If we win": "이기면",
+  "The last battle": "마지막 전투",
+  "At your side": "곁에 선 동료",
+  "The whole coast": "해안 전체"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "정복",
@@ -4071,7 +4075,37 @@
   "Two nests gone. Now they all look for you.": "둥지가 둘 사라졌어요. 이제 다들 그대를 찾고 있네요.",
   "They came from every side. You had only one.": "사방에서 날아왔어요. 그대에겐 한쪽뿐이었죠.",
   "The last nest. Every wing is at home.": "마지막 둥지예요. 날개는 모두 돌아와 있어요.",
-  "Nice coast, Commander. I will take it from here.": "멋진 해안이네요, 사령관. 여기서부턴 내가 맡을게요."
+  "Nice coast, Commander. I will take it from here.": "멋진 해안이네요, 사령관. 여기서부턴 내가 맡을게요.",
+  "We all came, Commander. The whole horizon is ours.": "우리 다 왔어요, 사령관. 저 수평선이 전부 우리예요.",
+  "I looked first. I should have looked twice.": "먼저 본 건 나였어요. 두 번 봤어야 했네요.",
+  "You beat me fair. I watch your back today.": "정정당당하게 날 이겼죠. 오늘 뒤는 내가 지킬게요.",
+  "Tonight every long gun on this coast sings for you.": "오늘 밤 이 해안의 긴 대포가 모두 당신을 위해 노래해요.",
+  "Keep the glove, Commander. It suits you.": "장갑은 가지세요, 사령관. 잘 어울려요.",
+  "My guns point the other way today. Enjoy it.": "오늘은 내 대포가 반대쪽을 향해 있어요. 마음껏 즐겨요.",
+  "One plan, all of us in it. You are the last page.": "계획은 하나, 우리 모두 그 안에 있습니다. 마지막 장은 당신입니다.",
+  "I close the plan. Yours was better.": "계획서를 덮습니다. 당신 계획이 더 좋았습니다.",
+  "I have repaired everything. It is yours today.": "전부 수리해 두었습니다. 오늘은 당신 것입니다.",
+  "Everyone came to tea. We only wait for you.": "다들 차 마시러 왔습니다. 이제 당신만 기다립니다.",
+  "Sit down. This time I pour for the winner.": "앉으시지요. 이번에는 이긴 분께 따라 드리겠습니다.",
+  "Old enemy, new tea. I stand beside you.": "오랜 적, 새로 끓인 차. 제가 곁에 서겠습니다.",
+  "All engines on! Whoever brakes first goes home!": "전부 시동 걸어요! 먼저 브레이크 밟는 사람은 집에 가기!",
+  "You passed me! Me! Do that again one day!": "날 앞질렀어요! 나를요! 언젠가 또 해 봐요!",
+  "Move over, I drive on your side now!": "옆으로 좀 가요, 이제 그쪽 편에서 달릴게요!",
+  "All winters come at once. Dress warmly.": "모든 겨울이 한꺼번에 오오. 따뜻하게 입으시오.",
+  "I sit down now. Good war. Good night.": "이제 앉겠소. 좋은 전쟁이었소. 잘 자시오.",
+  "You walk, I walk. They can dance.": "당신이 걸으면 나도 걷소. 저들은 춤이나 추라지.",
+  "Every piece is on the board. So is the last move.": "말은 모두 판 위에 있어요. 마지막 수도요.",
+  "I counted everything. I did not count you.": "전부 셌어요. 당신만 빼고요.",
+  "A good player changes sides once. This is my once.": "좋은 기사는 편을 딱 한 번 바꿔요. 이번이 그 한 번이에요.",
+  "The whole sea came to see you! Do not be shy!": "온 바다가 당신을 보러 왔어요! 부끄러워 말아요!",
+  "Take the chair on the beach. You earned the view!": "해변 의자에 앉아요. 그 경치, 누릴 자격 있어요!",
+  "My mother says I help you today. So I help you!": "어머니가 오늘은 당신을 도우래요. 그러니까 도울게요!",
+  "Every light on the water tonight is one of ours.": "오늘 밤 물 위의 불빛은 모두 우리 것입니다.",
+  "The tide took everything. It left you standing.": "밀물이 모든 것을 가져갔습니다. 선생만 서 있습니다.",
+  "Tonight my boats are quiet for you.": "오늘 밤 제 배들은 선생을 위해 조용합니다.",
+  "No nest is empty by accident. Look up, all around.": "둥지가 빈 건 우연이 아니에요. 위를 봐요, 사방을.",
+  "The sky is quiet now. Listen. It is yours.": "이제 하늘이 조용해요. 들어 봐요. 그대의 하늘이에요.",
+  "My wings know your colour now. They like it.": "내 날개들이 이제 그대의 색을 알아요. 마음에 든대요."
  },
  "data/conquest/coast.json": {
   "White Cape": "하얀곶",

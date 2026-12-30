@@ -2172,7 +2172,8 @@
   "Press {0}, then {1} on the glowing vent.": "Нажмите {0}, потом {1} на светящемся гейзере.",
   "Flies home to load": "Летит за боезапасом",
   "The bomber was shot down": "Бомбардировщик сбит",
-  "The missile was shot down": "Ракета сбита"
+  "The missile was shot down": "Ракета сбита",
+  "waits for the sea": "подождёт воды"
  },
  "battle: building and money": {
   "Needs {0}": "Нужно: {0}",
@@ -4251,7 +4252,10 @@
   "Beaten by us": "Победили мы",
   "Us": "Мы",
   "Your colour": "Ваш цвет",
-  "If we win": "Если победим"
+  "If we win": "Если победим",
+  "The last battle": "Последний бой",
+  "At your side": "Рядом с вами",
+  "The whole coast": "Весь берег"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "ЗАВОЕВАНИЕ",
@@ -4317,7 +4321,37 @@
   "Two nests gone. Now they all look for you.": "Двух гнёзд нет. Теперь вас ищут все.",
   "They came from every side. You had only one.": "Они пришли со всех сторон. У вас была только одна.",
   "The last nest. Every wing is at home.": "Последнее гнездо. Все крылья дома.",
-  "Nice coast, Commander. I will take it from here.": "Милый берег, командир. Дальше я сама."
+  "Nice coast, Commander. I will take it from here.": "Милый берег, командир. Дальше я сама.",
+  "We all came, Commander. The whole horizon is ours.": "Мы пришли все, командир. Весь горизонт наш.",
+  "I looked first. I should have looked twice.": "Я посмотрела первой. Надо было посмотреть дважды.",
+  "You beat me fair. I watch your back today.": "Вы победили меня честно. Сегодня я прикрываю вам спину.",
+  "Tonight every long gun on this coast sings for you.": "Сегодня все дальние орудия этого берега поют для вас.",
+  "Keep the glove, Commander. It suits you.": "Оставьте перчатку себе, командир. Она вам к лицу.",
+  "My guns point the other way today. Enjoy it.": "Сегодня мои орудия смотрят в другую сторону. Наслаждайтесь.",
+  "One plan, all of us in it. You are the last page.": "Один план, и в нём мы все. Вы последняя страница.",
+  "I close the plan. Yours was better.": "Я закрываю план. Ваш был лучше.",
+  "I have repaired everything. It is yours today.": "Я всё починил. Сегодня это ваше.",
+  "Everyone came to tea. We only wait for you.": "Все пришли на чай. Ждём только вас.",
+  "Sit down. This time I pour for the winner.": "Садитесь. На этот раз наливаю победителю.",
+  "Old enemy, new tea. I stand beside you.": "Старый враг, свежий чай. Я рядом с вами.",
+  "All engines on! Whoever brakes first goes home!": "Все моторы на ходу! Кто первым затормозит, едет домой!",
+  "You passed me! Me! Do that again one day!": "Вы меня обогнали! Меня! Повторите как-нибудь!",
+  "Move over, I drive on your side now!": "Подвиньтесь, теперь я еду на вашей стороне!",
+  "All winters come at once. Dress warmly.": "Все зимы разом. Одевайтесь теплее.",
+  "I sit down now. Good war. Good night.": "Я сяду. Хорошо воевали. Доброй ночи.",
+  "You walk, I walk. They can dance.": "Вы идёте, я иду. А они пусть пляшут.",
+  "Every piece is on the board. So is the last move.": "Все фигуры на доске. И последний ход тоже.",
+  "I counted everything. I did not count you.": "Я сосчитала всё. А вас не учла.",
+  "A good player changes sides once. This is my once.": "Хороший игрок меняет сторону один раз. Мой раз сегодня.",
+  "The whole sea came to see you! Do not be shy!": "Всё море пришло на вас посмотреть! Не стесняйтесь!",
+  "Take the chair on the beach. You earned the view!": "Садитесь на стул у воды. Этот вид вы заслужили!",
+  "My mother says I help you today. So I help you!": "Мама сказала вам сегодня помочь. Значит, помогаю!",
+  "Every light on the water tonight is one of ours.": "Каждый огонь на воде этой ночью наш.",
+  "The tide took everything. It left you standing.": "Прилив забрал всё. Вас он не сбил с ног.",
+  "Tonight my boats are quiet for you.": "Этой ночью мои катера молчат ради вас.",
+  "No nest is empty by accident. Look up, all around.": "Гнёзда пусты не случайно. Посмотрите вверх, вокруг.",
+  "The sky is quiet now. Listen. It is yours.": "Небо теперь тихое. Послушайте. Оно ваше.",
+  "My wings know your colour now. They like it.": "Мои крылья теперь знают ваш цвет. Он им нравится."
  },
  "data/conquest/coast.json": {
   "White Cape": "Белый мыс",
