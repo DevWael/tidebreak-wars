@@ -19,6 +19,10 @@ public partial class SelfTest
         Minimap small = main.Hud!.Part<Minimap>();
         Check("beside the small map are the chalk, a button and the two allies", panel.Keys.Count == 4 && panel.Keys.ContainsKey(AllyPanel.Chalk) && panel.Keys.ContainsKey(1) && panel.Keys.ContainsKey(2), string.Join(", ", panel.Keys));
         Check("the panel lies on nothing else", main.Hud!.GetChildren().OfType<HudPart>().Where(p => p != panel).All(p => !panel.Keys.Values.Any(k => p.Touches(k))));
+        PowerPanel weapons = main.Hud!.Part<PowerPanel>();
+        string WeaponOf(int player) { Tip tip = weapons.TipOf(new PowerState(player, Sides.SideOf(player), [world.Types.Find("missile-silo")], 600, 1200, false), world.Types.Find("missile-silo")); return $"{tip}"; }
+        int foe = Enumerable.Range(0, match.Setup.Players.Length).First(p => Sides.SideOf(p) != Sides.Own);
+        Check("the weapon of an ally is not the enemy's, and nobody is told to destroy it", !WeaponOf(1).Contains("Destroy") && WeaponOf(1).Contains(Sides.NationOf(1)!.Name) && WeaponOf(foe).Contains("Destroy"), WeaponOf(1));
 
         int home = map.Home(world.StartOf(1), Mover.Land), at = home + 20 * map.Width;
         battle.Paused = true;
