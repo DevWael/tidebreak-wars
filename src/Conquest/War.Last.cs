@@ -33,6 +33,22 @@ public sealed partial class War
     /// <summary>Whoever the player beat last stands on his side in the last battle, or null when nobody has fallen.</summary>
     [JsonIgnore] public int? Comrade => Enumerable.Range(1, Powers.Length - 1).Where(p => !Lives(p)).OrderByDescending(p => Powers[p].FellTo == Player).ThenByDescending(p => Powers[p].Fell).Select(p => (int?)p).FirstOrDefault();
 
+    /// <summary>Who stands at the side of the player: the one he beat last, or somebody of his union who had no part in the war until now.</summary>
+    [JsonIgnore] public string Helper
+    {
+        get
+        {
+            if (Comrade is { } beaten) return Powers[beaten].Country;
+            Union union = Country.Find(Powers[Player].Country)!.Union;
+            Country[] free = [.. Country.All.Where(c => Powers.All(p => p.Country != c.Id)).OrderBy(c => c.Union == union ? 0 : 1)];
+            Country[] near = [.. free.Where(c => c.Union == union)];
+            return (near.Length > 0 ? near : free)[(int)(Seed % (ulong)(near.Length > 0 ? near : free).Length)].Id;
+        }
+    }
+
+    /// <summary>The country of whoever stood at his side in the last battle, when it is won. Empty in a war from before.</summary>
+    public string StoodBy { get; set; } = "";
+
     /// <summary>What everybody has at the start of it. Twice the usual: the armies are there soon, and it is no longer than other battles.</summary>
     public const int LastMoney = 12_000;
 
@@ -83,10 +99,9 @@ public sealed partial class War
         const int places = 8;
         int first = (int)(seed >> 9 & 7), way = (seed >> 13 & 1) == 0 ? 1 : places - 1;
         int Seat(int after) => (first + after * way) % places;
-        Force beside = Comrade is { } beaten ? Powers[beaten] : own; // nobody has fallen yet: then a second army of his own
         return new MatchSetup(seed,
             StartMoney: LastMoney, Players: [new PlayerSetup(0, Country: own.Country, Colour: own.Colour, Aids: AidsOf(Player, fight.Region), Start: Seat(1)),
-                new PlayerSetup(0, LevelOfComrade, Country: beside.Country, Colour: beside == own ? free.Dequeue() : beside.Colour, Start: Seat(0)),
+                new PlayerSetup(0, LevelOfComrade, Country: Helper, Colour: Comrade is { } beaten ? Powers[beaten].Colour : free.Dequeue(), Start: Seat(0)),
                 .. bases.Select((p, n) => new PlayerSetup(1, LevelOfBase(n), Country: Powers[p].Country, Colour: Array.IndexOf(bases, p) == n ? Powers[p].Colour : free.Dequeue(), Aids: LastAids(n), Start: Seat(2 + n)))],
             Map: Regions[fight.Region].Map, Mode: MatchMode.Bases, Sea: Regions[fight.Region].Sea, Landmarks: true, Boons: true, Hour: DayChoice.Changing, War: Mark, Giants: true, Wild: true, Leader: 2,
             Weapons: LevelNow == BotLevel.Easy ? MassWeapons.None : MassWeapons.All);
@@ -111,6 +126,7 @@ public sealed partial class War
             Take(back, all[0], 1, from, moves);
             return;
         }
+        StoodBy = Helper;
         foreach (int power in all) Powers[power].Lost++;
         // It goes on from region to region: one commander after the other as far as the way leads there, and whoever led them falls last.
         var hit = new HashSet<int>();

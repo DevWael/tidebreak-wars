@@ -43,6 +43,7 @@ public static partial class MatchChoice
         {
             Seat[] seats = _several ? _seats[..(Room - 1)] : [_seats[0] with { Level = _level, Country = _enemy, Team = 1 }, .. _seats[1..(Room - 1)].Select(s => s with { Level = null })];
             for (int n = 0; n < seats.Length; n++) if (seats[n].Team >= Teams) seats[n] = seats[n] with { Team = Teams == 2 ? 1 : n + 1 };
+            for (int n = 0; n < seats.Length; n++) seats[n] = seats[n] with { Country = Other(seats[n].Country) };
             Fit(seats, -1);
             if (!HasEnemy(seats)) seats[^1] = seats[^1] with { Level = seats[^1].Level ?? _level, Team = 1 };
             Settle(seats);

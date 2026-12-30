@@ -222,7 +222,7 @@ public partial class SelfTest
         Coastal().Hurry();
         if (Coastal().Plays) Coastal().Hurry();
         await Frames(10);
-        Check("the end tells the story of the war", Conquests.Current!.Over && Has("New") && Find<Label>(main).Any(l => war.Powers.Length > 0 && Conquests.Current.Powers.Skip(1).Any(p => p.FellTo == War.Player && l.Text == T(Words.Of(p.Country, Memory.Fallen)))) && Fits() && Inside());
+        Check("the end tells the story of the war", Conquests.Current!.Over && Has("New") && Find<Label>(main).Any(l => war.Powers.Length > 0 && Conquests.Current.Powers.Skip(1).Any(p => l.Text == T(TidebreakWars.Commanders.Commander.Of(p.Country)!.Name))) && Fits() && Inside());
         Shoot("conquest-end");
         await Hit("New");
         Check("and a new one can begin", Conquests.Current == null && Has("Begin"));

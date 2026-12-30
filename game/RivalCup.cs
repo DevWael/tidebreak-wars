@@ -6,10 +6,10 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// The goal of the page RIVALS: a cup for each level, for beating all ten there. The flag of whoever is beaten is lit, the others wait. A win on a harder level counts on the easier ones too.
+/// The goal of the page RIVALS: a cup for each level, for beating all others there. The own commander is no rival. The flag of whoever is beaten is lit, the others wait. A win on a harder level counts on the easier ones too.
 /// It is counted from the record, so nothing is saved for it.
 /// </summary>
-public sealed partial class RivalCup(BotLevel level, string? fresh = null) : Control
+public sealed partial class RivalCup(BotLevel level, string own, string? fresh = null) : Control
 {
     public const float Wide = 560, High = 56;
     private double _time;
@@ -20,16 +20,19 @@ public sealed partial class RivalCup(BotLevel level, string? fresh = null) : Con
     internal static bool IsBeaten(Rivalry rivalry, BotLevel level) => rivalry.Best is { } best && best >= level;
 
     /// <summary>Whoever is still to be beaten at a level, after this one and then from the start, or null: the cup is won.</summary>
-    internal static RivalMatch? Next(BotLevel level, string? after = null)
+    internal static RivalMatch? Next(BotLevel level, string own, string? after = null)
     {
-        IReadOnlyList<Rivalry> all = Rivalry.All(Records.Book.Matches);
+        IReadOnlyList<Rivalry> all = Against(own);
         int from = after == null ? 0 : all.TakeWhile(r => r.Country != after).Count() + 1;
         return Enumerable.Range(from, all.Count).Select(n => all[n % all.Count]).Where(r => r.Country != after && !IsBeaten(r, level)).Select(r => RivalMatch.Of(r.Country)).FirstOrDefault(m => m != null);
     }
 
+    /// <summary>All commanders but the own one: nobody fights himself.</summary>
+    private static IReadOnlyList<Rivalry> Against(string own) => [.. Rivalry.All(Records.Book.Matches).Where(r => r.Country != own)];
+
     public override void _Ready()
     {
-        IReadOnlyList<Rivalry> all = Rivalry.All(Records.Book.Matches);
+        IReadOnlyList<Rivalry> all = Against(own);
         // Only the first win against the last one, not every later match with the cup in hand.
         _feast = fresh != null && all.All(r => IsBeaten(r, level)) && all.First(r => r.Country == fresh).Met.Count(m => m.Won && m.Match.Sides == "1v1" && Enum.TryParse(m.Match.Level, out BotLevel at) && at >= level) == 1; // no text
         (MouseFilter, TextureFilter, CustomMinimumSize) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, _feast ? new Vector2(1000, 128) : new Vector2(Wide, High));
@@ -40,7 +43,7 @@ public sealed partial class RivalCup(BotLevel level, string? fresh = null) : Con
     public override void _Draw()
     {
         Look.Turn(this);
-        IReadOnlyList<Rivalry> all = Rivalry.All(Records.Book.Matches);
+        IReadOnlyList<Rivalry> all = Against(own);
         int beaten = all.Count(r => IsBeaten(r, level));
         // "7 of 10" in words, as Arabic writes it, is wider than "7/10": cup and flags give it room.
         string sum = Language.Rtl ? Texts.Of(beaten, all.Count) : $"{beaten}/{all.Count}"; // no text
@@ -89,9 +92,11 @@ public sealed partial class ResultScreen
         HBoxContainer row = Menu.Row(into, 18);
         row.Alignment = BoxContainer.AlignmentMode.Center;
         Menu.Tag(row, T("Rivals"), Kit.Quiet, Kit.Title);
-        row.AddChild(new RivalCup(battle.Level, battle.Won ? rival.Country : null) { Name = "Cup" }); // no text
+        row.AddChild(new RivalCup(battle.Level, Own, battle.Won ? rival.Country : null) { Name = "Cup" }); // no text
     }
 
     /// <summary>After a win the golden key leads on to the next one. With the cup in hand it is the next level again.</summary>
-    private RivalMatch? Follows => !battle.Won || battle.Together != null || battle.Match.Setup is { War: not 0 } or { Day: not 0 } || NextRival == null || RivalMatch.Of(battle.Match.Setup) is not { } rival ? null : RivalCup.Next(battle.Level, rival.Country);
+    private RivalMatch? Follows => !battle.Won || battle.Together != null || battle.Match.Setup is { War: not 0 } or { Day: not 0 } || NextRival == null || RivalMatch.Of(battle.Match.Setup) is not { } rival ? null : RivalCup.Next(battle.Level, Own, rival.Country);
+
+    private string Own => battle.Match.Setup.Players[Battle.Player].Country ?? "";
 }

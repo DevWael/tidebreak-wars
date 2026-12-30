@@ -4,6 +4,7 @@ using TidebreakWars.Rules;
 // Runs matches without graphics.
 //   dotnet run -c Release --project src/SpeedTest -- warstep WAR.json REGION win|lose|fight|show [level]   one round of a war that the game has written
 //   dotnet run -c Release --project src/SpeedTest -- wholewar N LEVEL [player=LEVEL] [seed=K] [rule=best|random|first] [odds=P]   whole wars, a computer in the place of the player
+//   dotnet run -c Release --project src/SpeedTest -- lasttogether N FRIENDS LEVEL [player] [seed]   the last battle of friends, a computer in the place of each
 //   dotnet run -c Release --project src/SpeedTest -- crowd [units] [minutes] [replays] [buildings]   speed, and whether replays agree
 //   dotnet run -c Release --project src/SpeedTest -- war [units] [minutes]                 speed while everybody fights, as many sides as the map has start places
 //   dotnet run -c Release --project src/SpeedTest -- minds [units=50] [places=30] [kind=meet,hold,attack,fort] [without=Wit,Wit] [old=Wit] [new=Wit] [tanks] map="Wadden Sea,Salt Coast"     the same army on both sides, crews with
@@ -18,6 +19,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- bases [matches] [blue level] [red level] [story] [pump=900] [change] [from=1000] [without=airfield,gull] [soviet=1] [rich] [wits=Wit] [less=Wit]   whole matches with bases;
 //                       story prints the first one minute by minute, pump is what an extractor earns in a minute, change swaps the sides in every second match,
 //                       from plays other matches than the first ones, without leaves units or buildings out, rich is unlimited money, powers are those of the commanders (countries too), wits=None lets all crews be as they were before World.Wits.cs, less=Careful takes one habit away
+//   dotnet run -c Release --project src/SpeedTest -- face [matches] [level] map="Storm Coast"     what only one country has: what of it stands on the field after 5, 8 and 12 minutes
 //   dotnet run -c Release --project src/SpeedTest -- sides [matches]                      what each side has and when, to find out why one wins more often
 //   dotnet run -c Release --project src/SpeedTest -- duels [money] [eyes] [names ...]            every armed unit against every other for the same money, on open ground.
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
@@ -159,6 +161,7 @@ if (mode == "asked") return Allies.Asked(named ?? "Great Delta", args.Length > 1
 if (mode == "allies") return Allies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "rivals") return Rivals.Show(map, Number(1, 40), Level(2), sea, args);
 if (mode == "clever") return Clever.Run(map, sea, args);
+if (mode == "face") return OwnFace.Show(map, Level(2), Number(1, 10), sea);
 if (mode == "characters") return Characters.Show(map, Level(2), Number(1, 20), sea, args);
 if (mode == "fleets")
 {
@@ -168,6 +171,7 @@ if (mode == "fleets")
 if (mode == "together") return WarTogether.Show(args);
 if (mode == "warstep") return WholeWar.Step(args[1..]);
 if (mode == "wholewar") return WholeWar.Whole(args[1..]);
+if (mode == "lasttogether") return LastTogether.Run(args[1..]);
 if (mode == "wars") { WarCheck.Run(Number(1, 300)); return 0; }
 if (mode == "hunt") return Hunt.Run(args[1..]) == 0 ? 0 : 1;
 if (mode == "ferries") return Ferries.Run(args[1..]) == 0 ? 0 : 1;
