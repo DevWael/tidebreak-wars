@@ -81,23 +81,10 @@ public static partial class Ahead
             }
             // The villages last, and a match does not wait for them: the way in passes them only when they are known (Battle.Overture.cs).
             if (done is not { } ready) continue;
-            if (!_tried) TryOne(ready.Map);
+            Rehearsal.FirstTicks(ready.Map.Title, ready.Map.Clock.Speed); // the first match of the program is slower to begin than all others
             try { LifeView.WorkOut(ready.Map, ready.Land); }
             catch (Exception problem) { GD.PushWarning($"{ready.Map.Title} has no life yet: {problem.Message}"); } // no text
         }
-    }
-
-    private static bool _tried;
-
-    /// <summary>
-    /// The first match of the program is slower to begin than all others: tables are read, and each piece of the program is used for the first time. So one begins
-    /// for nothing. A real one that begins meanwhile does not wait for it, and both share what follows from the land.
-    /// </summary>
-    private static void TryOne(Map map)
-    {
-        _tried = true;
-        try { _ = new Match(MatchSetup.Bases(1, BotLevel.Medium, BotLevel.Medium) with { Map = map.Title, Sea = map.Clock.Speed, Landmarks = true, Giants = true, Boons = true, Wild = true }); }
-        catch (Exception problem) { GD.PushWarning($"No match could begin on {map.Title}: {problem.Message}"); } // no text
     }
 
     // What a match has loaded stays: it is the same for every match, and most of it is needed again at once.
