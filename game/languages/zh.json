@@ -4014,8 +4014,8 @@
   "The whole coast": "整片海岸",
   "This match ends": "本场对局将结束",
   "Main building destroyed": "指挥中心已摧毁",
-  "{0} left to destroy": {
-   "other": "还剩{0}座待摧毁"
+  "{0} buildings left": {
+   "other": "还剩{0}座建筑"
   }
  },
  "game/HomeScreen.cs": {
