@@ -174,7 +174,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         var line = new Rect2(box.Position.X, box.End.Y - lineHigh, box.Size.X, lineHigh);
         bool stands = has || !can && own.Lack[index] == Lack.OnlyOne; // it is there already, and there can be only one
         DrawRect(box, placing ? Kit.Lit : Kit.Steel);
-        Photo(this, type, picture, stands || dear || full ? new Color(0.66f, 0.68f, 0.72f) : can ? Colors.White : new Color(0.50f, 0.58f, 0.66f), grey: stands ? 0 : can ? dear || full ? 0.5f : 0 : 0.85f);
+        bool waits = ready == 0 && jobs.Length > 0 && jobs.All(j => j.State is JobState.NoMoney or JobState.Waiting) && jobs.Any(j => j.State == JobState.NoMoney); // for money: as pale as what is too dear
+        Photo(this, type, picture, stands || dear || full || waits ? new Color(0.66f, 0.68f, 0.72f) : can ? Colors.White : new Color(0.50f, 0.58f, 0.66f), grey: stands ? 0 : can ? dear || full || waits ? 0.5f : 0 : 0.85f);
         if (hot) DrawRect(box, Pointed);
         Turn(this, box);
         Color words = Ink, ink = Quiet; // only the picture of what cannot be had is dark
@@ -347,6 +348,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (type.Strong != "") lines.Add((T("Strong against"), type.Strong, Good));
         if (type.Weak != "") lines.Add((T("Weak against"), type.Weak, Bad));
         if (SelectionPanel.CannotAttack(type) is { Length: > 0 } never) lines.Add((T("Cannot attack"), never, Quiet));
+        if (type.Damage > 0 && World.IsAfloat(type) && Battle.Tides.Speed != SeaSpeed.LowWater) lines.Add((T("Range"), T($"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m, {Battle.Match.World.RangeAtHighWater(Battle.Player, type.Index) / 1000} m at high water"), Good));
         // Where the water never comes nobody drowns, and where it never goes no ship is left dry.
         if (type.Sea != "" && Battle.Tides.Speed != (type.Mover == Mover.Ship ? SeaSpeed.HighWater : SeaSpeed.LowWater))
         {

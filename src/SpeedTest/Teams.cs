@@ -12,7 +12,7 @@ internal static class Teams
         var results = new (Match Match, double[] Times, Attacks Attacks, int[] Fell)[matches];
         // countries: each computer is the commander of a country, with his character, another one in each match.
         MatchSetup Named(MatchSetup setup) => !words.Contains("countries") ? setup : setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = Country.All[(n + (int)(setup.Seed % 10)) % Country.All.Count].Id })] };
-        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = threads }, n => results[n] = Play(Named(MatchSetup.Teams(from + (ulong)n, map, teams, level, person, mode) is var plain && first is { } mine ? plain with { Sea = sea, Weather = weather, Hour = day, Landmarks = words.Contains("places"), UnlimitedMoney = rich, Harbour = words.Contains("harbour"), Players = [.. plain.Players.Select(p => p.Side == 0 ? p with { Computer = mine } : p)] } : plain with { Sea = sea, Weather = weather, Hour = day, Landmarks = words.Contains("places"), UnlimitedMoney = rich, Harbour = words.Contains("harbour") }), minutes, story && n == 0));
+        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = threads }, n => results[n] = Play(Named(MatchSetup.Teams(from + (ulong)n, map, teams, level, person, mode) is var plain && first is { } mine ? plain with { Sea = sea, SeaFrom = Middle.Begins, Weather = weather, Hour = day, Landmarks = words.Contains("places"), UnlimitedMoney = rich, Harbour = words.Contains("harbour"), Players = [.. plain.Players.Select(p => p.Side == 0 ? p with { Computer = mine } : p)] } : plain with { Sea = sea, SeaFrom = Middle.Begins, Weather = weather, Hour = day, Landmarks = words.Contains("places"), UnlimitedMoney = rich, Harbour = words.Contains("harbour") }), minutes, story && n == 0));
         int places = results[0].Match.World.Map.Plan.Starts.Length;
         int[] played = new int[places], won = new int[places], place = new int[places], sideWon = new int[results[0].Match.World.Sides];
         var lengths = new List<double>();
@@ -96,7 +96,7 @@ internal static class Teams
         Parallel.ForEach(jobs, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, job =>
         {
             int[] seats = job.n % 2 == 0 ? [job.a, job.b] : [job.b, job.a];
-            MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "1v1", level, mode: Environment.GetCommandLineArgs().Contains("vents") ? MatchMode.Vents : MatchMode.Bases) with { Sea = sea, MapKnown = known, Landmarks = Environment.GetCommandLineArgs().Contains("places") };
+            MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "1v1", level, mode: Environment.GetCommandLineArgs().Contains("vents") ? MatchMode.Vents : MatchMode.Bases) with { Sea = sea, SeaFrom = Middle.Begins, MapKnown = known, Landmarks = Environment.GetCommandLineArgs().Contains("places") };
             var match = new Match(setup with { Players = [.. setup.Players.Select((p, n) => p with { Start = seats[n] })] });
             while (match.Winner < 0 && match.World.Tick < 45 * 60 * Tide.TicksPerSecond)
             {
@@ -126,7 +126,7 @@ internal static class Teams
         Parallel.ForEach(jobs, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, job =>
         {
             int turned = job.n % 2; // 1: the second side has the first two places
-            MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "2v2", level) with { Sea = sea, Landmarks = Environment.GetCommandLineArgs().Contains("places") };
+            MatchSetup setup = MatchSetup.Teams(from + (ulong)job.n / 2, map, "2v2", level) with { Sea = sea, SeaFrom = Middle.Begins, Landmarks = Environment.GetCommandLineArgs().Contains("places") };
             var match = new Match(setup with { Players = [.. setup.Players.Select((p, n) => p with { Start = (job.first + (n + 2 * turned) % 4) % starts })] });
             while (match.Winner < 0 && match.World.Tick < 60 * 60 * Tide.TicksPerSecond) match.Step();
             Interlocked.Add(ref ticks[job.first], match.World.Tick);

@@ -685,7 +685,13 @@
   "Soviet Union and allies": "Unión Soviética y aliados",
   "{0} stops missiles nearby": "{0}: detiene los misiles cercanos",
   "{0} sends {1} drones at once": "{0}: {1} drones a la vez",
-  "{0} shoots {1} m far": "{0}: {1} m de alcance"
+  "{0} shoots {1} m far": "{0}: {1} m de alcance",
+  "Repairs go {0}% faster": "Reparación {0}% más rápida",
+  "Defences cost {0}% less": "Defensas {0}% más baratas",
+  "Defences take {0}% less damage": "Defensas: {0}% menos de daño",
+  "Light vehicles cost {0}% less": "Vehículos ligeros {0}% más baratos",
+  "Infantry costs {0}% less": "Soldados {0}% más baratos",
+  "Drones cost {0}% less": "Drones {0}% más baratos"
  },
  "commanders": {
   "Loretta Tarbrook": "Loretta Tarbrook",
@@ -2230,7 +2236,8 @@
   "Unused money": "Dinero sin usar",
   "Unit of the match": "Mejor unidad de la partida",
   "BUILT": "LISTO",
-  "Enough money in {0}": "Fondos listos en {0}"
+  "Enough money in {0}": "Fondos listos en {0}",
+  "{0} m, {1} m at high water": "{0} m, {1} m con marea alta"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "El hielo lo atrapa en {1}: {0}",
@@ -3891,7 +3898,11 @@
   "The sea did not come, and the guests have gone home.": "El mar no llegó, y los invitados se fueron a casa.",
   "Bring the parcel into the fortress": "Lleva el paquete a la fortaleza",
   "Hold it until the sea leaves": "Defiéndela hasta que baje el mar",
-  "Hold on until the sea comes": "Resiste hasta que suba el mar",
+  "Hold the lever until water comes": "Quédate en la palanca hasta que suba el mar",
+  "Hold the lever until water falls": "Quédate en la palanca hasta que baje el mar",
+  "Stay here, the sea stops them": "Quédate en el Monte. El mar hace el resto",
+  "Destroy the guns, guard the lever": "Destruye los cañones. Alguien se queda en la palanca",
+  "Destroy the guns": "Destruye los cañones",
   "Station Eleven": "Estación Once",
   "The Wrong Light": "La luz equivocada",
   "I know every lighthouse on this coast. That one is not on my map.": "Conozco todos los faros de esta costa. Ese no está en mi mapa.",
