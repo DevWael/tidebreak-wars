@@ -57,3 +57,20 @@ What the script cannot see: a name that is read from a file of the player, and a
 - **3 stay for a reason of their own:** `design/art/battle-flood.jpg` belongs to the two that set the look, `trailer-still.jpg` is the title of the trailer, and `39-battle.jpg` is linked in a pull request by the name of a branch.
 
 A clone gets no smaller by this, because the history keeps them. The folder of the work does.
+
+## The size of the game
+
+The ten largest things and what each would save: [download.md](download.md#the-ten-largest-things-027). In short: the film behind the first screen has 86 MB, and a smaller one would save 26 to 48.
+
+**Two packages for the Mac.** 750 MB for Apple processors and 754 for Intel, about 60 less than both in one. The owner's M1 Pro takes `mac-apple`. `tools/release.sh` makes and sends both, and stops when `game/export_presets.cfg` has another version than the game: each Mac has its number twice.
+
+## The disk of the tests
+
+- `tools/parts.py` keeps the pictures of a part that failed. Those of the others go when the part is over, `--pictures` keeps them (4 GB for a full test). `tools/test_all.sh FOLDER --pictures` hands it on.
+- **A full disk says so:** `DISK FULL signs: its report or its files could not be written, so it says nothing about the game`, and at the end which parts have to run once more. It still counts as not ready. Tried with a disk of 3 MB.
+
+## Not proven
+
+- Nobody has started one of the two Mac packages on a Mac.
+- No person has seen the fall of the leader and the last page in a war of their own, and nobody has heard them. The pictures here come from a match that a tool prepared.
+- On a computer without a graphics card the time of the explosions could not be measured as a player has it.
