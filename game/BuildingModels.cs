@@ -22,6 +22,7 @@ public partial class BuildingModels : Node3D
         public Vector3[] Chimneys = []; // the tops of its chimneys, which smoke while it works; a power plant always does
         public float Slides = 3.6f; // how far each half slides apart, in m
         public bool Surge; // a great weapon: its light is low while it charges, bright when it is ready, and beats while it strikes
+        public (float Y, float Z, float Angle, int Part) Sags; // how it hangs without power: the axle, how far in radians, and what: 2 the barrel, 1 the whole head
         public string? Beside; // another model that always stands around this one
     }
 
@@ -29,19 +30,19 @@ public partial class BuildingModels : Node3D
     private static readonly Model[] Models =
     [
         new("concord-hq", 26, 1, default, new(8.35f, 0, -8.35f)), new("concord-power", 12, 0, default, new(0, 0, 2.4f)), new("concord-extractor", 10), new("concord-hangar", 24, 1, default, new(7, 0, 4.55f)), new("concord-navalyard", 30, 2),
-        new("concord-barracks", 16, 1), new("concord-airfield", 40, 0, default, new(9.3f, 0, -12.25f)) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), default, new(1.5f, 0.9f, 1.9f), 0.15f),
-        new("concord-radar", 13, 0, default, new(0, 9.4f, 0)), new("concord-sentinel", 8, 0, new(0, 2.6f, 0), default, new(0.5f, 0.8f, 5.1f), 0.5f),
+        new("concord-barracks", 16, 1), new("concord-airfield", 40, 0, default, new(9.3f, 0, -12.25f)) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), default, new(1.5f, 0.9f, 1.9f), 0.15f) { Sags = (2.6f, 0.6f, 0.30f, 1) },
+        new("concord-radar", 13, 0, default, new(0, 9.4f, 0)), new("concord-sentinel", 8, 0, new(0, 2.6f, 0), default, new(0.5f, 0.8f, 5.1f), 0.5f) { Sags = (3.4f, 1.4f, 0.40f, 2) },
         new("ironward-bastion", 27) { Chimneys = [new(-8.5f, 18.8f, -8.5f), new(8.5f, 18.8f, -8.5f)] }, new("ironward-furnace", 16, 0, default, new(0, 0, -0.55f)) { Chimneys = [new(-4.7f, 15, -3.45f), new(0, 15, -3.45f), new(4.7f, 15, -3.45f)] }, new("ironward-extractor", 12) { Light = true, Chimneys = [new(2.05f, 9.6f, -4.75f)] }, new("ironward-hall", 20, 1) { Chimneys = [new(-7.85f, 10.4f, -4), new(7.85f, 10.4f, -4)] }, new("ironward-foundry", 28, 0, default, new(12.75f, 0, -8.2f)) { Chimneys = [new(-12.1f, 17, -8.1f), new(-7.3f, 17, -8.1f), new(-9.6f, 13.6f, -1.6f)] }, new("ironward-drydock", 30, 2, default, new(-11.2f, 0, -7.4f)) { Chimneys = [new(-2.1f, 14.5f, -9.9f), new(0.6f, 14.5f, -9.9f)] },
-        new("ironward-techworks", 18, 0, default, new(0, 0, -0.9f)) { Chimneys = [new(6, 15.8f, -4.6f)] }, new("ironward-mast", 18) { Beside = "mast-apron" }, new("ironward-pillbox", 10, 0, new(0, 2.8f, 0), default, new(0, 0.6f, 4.6f), 0.4f), new("ironward-flak", 9, 0, new(0, 8, 0), default, new(0.5f, 1.1f, 4.9f), 0.3f),
+        new("ironward-techworks", 18, 0, default, new(0, 0, -0.9f)) { Chimneys = [new(6, 15.8f, -4.6f)] }, new("ironward-mast", 18) { Beside = "mast-apron" }, new("ironward-pillbox", 10, 0, new(0, 2.8f, 0), default, new(0, 0.6f, 4.6f), 0.4f), new("ironward-flak", 9, 0, new(0, 8, 0), default, new(0.5f, 1.1f, 4.9f), 0.3f) { Sags = (9.1f, 0.9f, 0.40f, 2) },
         new("missile-silo", 16, 3) { Light = true },
         new("high-dam", 24, 1) { Surge = true }, new("orbital-uplink", 18, 1) { Light = true, Surge = true }, new("thunder-gun", 30) { Light = true, Recoil = 1.4f, Surge = true }, new("bomber-base", 28, 1, default, new(9.9f, 0, 9.6f)) { Surge = true },
         new("submarine-pen", 30, 3) { Light = true, Slides = 2.5f, Surge = true }, new("concord-halo", 26), new("monsoon-tower", 22) { Light = true, Surge = true }, new("dragon-battery", 18, 1) { Surge = true }, new("ash-mast", 18, 1) { Surge = true, Chimneys = [new(0, 16.2f, 4), new(3.5f, 16.2f, -2), new(-3.5f, 16.2f, -2)] }, new("drone-hive", 18, 1) { Surge = true },
         // The big arsenal: tools/blender/models/nato_defences.py and soviet_defences.py.
-        new("lens-tower", 14, 0, new(0, 6.9f, 0), default, new(0, 2.4f, 0.7f)), new("shield-dome", 10, 0, default, new(0, 5.35f, 0)), new("harpoon-pier", 14, 0, new(0, 2.4f, 0), default, new(0, 2.3f, 5.9f), 0.5f),
-        new("pulse-array", 11, 0, new(0, 2.5f, 0), default, new(0, 3.1f, 2.3f)), new("vanishing-gun", 11, 4, new(0, 1.6f, 0), default, new(0, 1.4f, 6.2f), 0.6f), new("iron-watch", 11, 0, new(0, 2.6f, 0), default, new(2.6f, 1.1f, 5.6f), 0.4f),
+        new("lens-tower", 14, 0, new(0, 6.9f, 0), default, new(0, 2.4f, 0.7f)) { Sags = (7.2f, 0, 0.32f, 1) }, new("shield-dome", 10, 0, default, new(0, 5.35f, 0)), new("harpoon-pier", 14, 0, new(0, 2.4f, 0), default, new(0, 2.3f, 5.9f), 0.5f) { Sags = (3.5f, 0.5f, 0.24f, 2) },
+        new("pulse-array", 11, 0, new(0, 2.5f, 0), default, new(0, 3.1f, 2.3f)) { Sags = (2.8f, 0, 0.26f, 1) }, new("vanishing-gun", 11, 4, new(0, 1.6f, 0), default, new(0, 1.4f, 6.2f), 0.6f), new("iron-watch", 11, 0, new(0, 2.6f, 0), default, new(2.6f, 1.1f, 5.6f), 0.4f) { Sags = (3.7f, 1.6f, 0.36f, 2) },
         new("crystal-spire", 11), new("windmill-coil", 15, 0, new(0, 8.6f, 0), new(0, 6.75f, 2.15f), new(0, 4.5f, 0)) { Mill = true },
         new("storm-coil", 13, 0, default, default, new(0, 11.7f, 0)) { Light = true }, new("siege-mortar", 12, 0, new(0, 0.7f, 0), default, new(0, 5.6f, 1.8f), 0.45f) { Light = true }, new("fire-gate", 9, 0, new(0, 3.5f, -0.1f), default, new(0, 0.74f, 2.6f)) { Light = true },
-        new("winter-tower", 12, 0, new(0, 6.86f, 0), default, new(0, 2.5f, 2.65f)) { Light = true }, new("firework-battery", 10, 0, new(0, 0.85f, 0.45f), default, new(0.5f, 2.3f, -1.5f), 0.2f) { Light = true }, new("pharos", 19, 0, new(0, 13.5f, 0), default, new(0, 3.5f, 1.1f)) { Light = true },
+        new("winter-tower", 12, 0, new(0, 6.86f, 0), default, new(0, 2.5f, 2.65f)) { Sags = (7.2f, 0.4f, 0.26f, 1), Light = true }, new("firework-battery", 10, 0, new(0, 0.85f, 0.45f), default, new(0.5f, 2.3f, -1.5f), 0.2f) { Sags = (1.1f, 1.4f, 0.12f, 1), Light = true }, new("pharos", 19, 0, new(0, 13.5f, 0), default, new(0, 3.5f, 1.1f)) { Sags = (13.8f, 0, 0.32f, 1), Light = true },
         new("tunnel-gun", 14, 0, new(0, 4.9f, 1.55f), default, new(0, 0.82f, 6.2f), 0.6f) { Light = true }, new("falcon-loft", 13, 0, default, default, new(0, 12.2f, 0)) { Light = true },
         new("field-turret", 5, 0, default, default, new(0, 1.68f, 2.8f), 0.3f), // what a Workshop Walker puts up
         new("oil-rig", 18, 0, default, new(-0.85f, 0, -0.75f)) { Light = true }, new("lighthouse", 20) { Light = true }, new("field-hospital", 18) { Light = true },
@@ -115,6 +116,7 @@ public partial class BuildingModels : Node3D
         paint.SetShaderParameter("axle", model.Axle);
         paint.SetShaderParameter("mill", model.Mill ? 1 : 0);
         paint.SetShaderParameter("recoil", model.Recoil);
+        paint.SetShaderParameter("sags", new Vector4(model.Sags.Y, model.Sags.Z, model.Sags.Angle, model.Sags.Part));
         _paints[m] = paint;
         for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(_meshes[m][level], paint, _close && level < 2 ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off);
         _shadows[m] = Add(_meshes[m][model.Light ? 3 : 2], paint, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
@@ -160,16 +162,19 @@ public partial class BuildingModels : Node3D
     /// <param name="asleep">The sea or a lack of power has stopped it: the lights go out.</param>
     /// <param name="works">It is making something.</param>
     /// <param name="ready">A great weapon that can strike now.</param>
+    /// <param name="unpowered">A defence without power: it is dark and its gun hangs.</param>
     /// <param name="burnt">0 for a whole building, 1 for a ruin.</param>
     /// <param name="age">Seconds since it was placed.</param>
-    public void Draw(int slot, UnitType type, int team, int player, Vector3 place, float heading, float ground, bool legs, bool floats, float? aim = null, bool asleep = false, bool works = false, float burnt = 0, float age = 100, float footing = 0, float unfolded = 1, bool dark = false, bool ready = false)
+    public void Draw(int slot, UnitType type, int team, int player, Vector3 place, float heading, float ground, bool legs, bool floats, float? aim = null, bool asleep = false, bool works = false, float burnt = 0, float age = 100, float footing = 0, float unfolded = 1, bool dark = false, bool ready = false, bool unpowered = false)
     {
         int m = _models[type.Model];
         Model model = Models[m];
         float since = (float)(_clock - _fired[slot]);
         if (since < 1) aim = _shotWay[slot];
-        Basis? leans = Heave(slot, model, aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : 0, aim != null, asleep, works, out float spins); // BuildingModels.Weight.cs
+        Basis? leans = Heave(slot, model, aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : 0, aim != null, asleep, works, unpowered, out float spins); // BuildingModels.Weight.cs
         bool dim = IsDim(slot, asleep);
+        float sag = Sag(slot, unpowered);
+        int light = dim ? unpowered ? 6 : 1 : dark ? 2 : 0; // see building.gdshader
         if (model.Moves != 4) _door[slot] = Mathf.MoveToward(_door[slot], LetsOut(slot, works) && !asleep ? 1 : 0, _delta * 0.7f);
         float part = model.Moves switch { 1 => Mathf.SmoothStep(0, 1, _door[slot]) * 3.4f, 3 => Mathf.SmoothStep(0, 1, _door[slot]) * model.Slides, 2 => _door[slot] * 5.5f * Mathf.Sin((float)_clock * 0.35f + slot), _ => _turret[slot] };
         // It comes down on ropes, slowly at the end.
@@ -181,15 +186,15 @@ public partial class BuildingModels : Node3D
         if (leans is { } lean) shape *= lean;
         var where = new Transform3D(shape, place + turn * model.Shift);
         _pose[slot] = where;
-        _moves[slot] = new Color(part, model.Moves == 4 ? _door[slot] : 0, 0, (dim ? 1 : dark ? 2 : 0) + Math.Clamp(burnt, 0, 0.99f));
+        _moves[slot] = new Color(part, model.Moves == 4 ? _door[slot] : -sag, 0, light + Math.Clamp(burnt, 0, 0.99f));
         if (!_edges.See(place, model.Long + 6)) return;
         float size = model.Long * _points / (place - _eye).Length() * (_close ? UnitModels.Closer : 1);
         int level = 0;
         while (level < Levels - 1 && size < (level == 2 && model.Light ? 220 : FinerAbove[level])) level++;
         // One that lies under the ground comes up when it has somebody to shoot at, and goes down again a little later.
         if (model.Moves == 4) _door[slot] = Mathf.MoveToward(_door[slot], (aim != null || works || since < 3) && !asleep ? 1 : 0, _delta * 1.6f);
-        float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
-        var pose = new Color(part, kick, spins, (dim ? 1 : dark ? 2 : !model.Surge ? 0 : works ? 5 : ready ? 4 : 3) + Math.Clamp(burnt, 0, 0.99f));
+        float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : sag > 0 ? -sag : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
+        var pose = new Color(part, kick, spins, (light > 0 || !model.Surge ? light : works ? 5 : ready ? 4 : 3) + Math.Clamp(burnt, 0, 0.99f));
         _moves[slot] = pose;
         Color colour = Paint.Of(team, player);
         if (!InPieces.Contains(slot))
@@ -257,8 +262,16 @@ public partial class BuildingModels : Node3D
         return model.Moves switch
         {
             1 => at + Vector3.Up * moves.R, 2 => at + Vector3.Right * moves.R, 3 => at + Vector3.Right * Math.Sign(at.X) * moves.R,
-            _ => model.Ring + new Basis(Vector3.Up, moves.R) * (at - Vector3.Up * (model.Moves == 4 ? 3.4f * (1 - moves.G) : 0) - model.Ring),
+            4 => model.Ring + new Basis(Vector3.Up, moves.R) * (at - Vector3.Up * 3.4f * (1 - moves.G) - model.Ring),
+            _ => model.Ring + new Basis(Vector3.Up, moves.R) * (Hanging(model, moves.G, part, at) - model.Ring),
         };
+    }
+
+    private static Vector3 Hanging(Model model, float told, int part, Vector3 at)
+    {
+        if (told >= 0 || model.Sags.Part == 0 || part < model.Sags.Part) return at;
+        var axle = new Vector3(0, model.Sags.Y, model.Sags.Z);
+        return axle + new Basis(Vector3.Right, -told * model.Sags.Angle) * (at - axle);
     }
 
     /// <summary>How high its searchlight stands, in m: on the turret, just above the gun, or else on a mast. And how far from the middle, as a part of its size.</summary>
