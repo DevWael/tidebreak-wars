@@ -149,6 +149,7 @@ public sealed partial class Builder
     /// </summary>
     private int Assembly(int target, int[] units)
     {
+        if (Sweeps) return _assembly = -1;
         int home = HomeOf(_rival);
         if (_assemblyOf == _rival && _assembly >= 0)
         {
@@ -191,6 +192,7 @@ public sealed partial class Builder
     /// <returns>The idle ones who have to be sent on.</returns>
     private int[] Gather(int[] part)
     {
+        if (Sweeps) _assembly = -1;
         if (_assembly < 0 || _assemblyOf != _rival || _rival < 0)
         {
             foreach (int i in part) _gathers[i] = false;
@@ -201,7 +203,8 @@ public sealed partial class Builder
         int strength = Strength(there);
         int enough = Math.Clamp(InCover(FearedThere(), HomeOf(_rival), there), 15, Spreads ? Math.Max(Enough, _crowded ? Fist / 2 : Fist) : Enough);
         // To finish somebody it comes with twice what waits there, and all at once: whoever comes with as many as the other has only feeds him.
-        if (Finishes && !Spreads) enough = ToFinish(FearedThere(), Strength(_mine.Where(i => _world.Kind[i] != Mover.Ship)));
+        if (IsLast) enough = ToStorm();
+        else if (Finishes && !Spreads) enough = ToFinish(FearedThere(), Strength(_mine.Where(i => _world.Kind[i] != Mover.Ship)));
         if (strength >= enough || strength >= Few && _world.Tick - _gatheredSince > (Finishes ? 3 * Patience : Patience))
         {
             foreach (int i in there) _gathers[i] = false;
