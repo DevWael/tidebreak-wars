@@ -679,7 +679,7 @@ public partial class Main : Node
         pause.Resume += Resume;
         pause.Options += () => ShowSettings(ShowPause);
         pause.Finish += () => { Resume(); _battle?.EndSurvival(); };
-        pause.Restart += () => { if (_battle.CanRetry) Retry(); else LoadMatch(_battle.Match.Setup); };
+        pause.Restart += () => EndQuestion.Before(pause, _battle, T("This match ends"), _battle.Mission != null ? T("Restart mission") : T("Restart match"), () => { if (_battle.CanRetry) Retry(); else LoadMatch(_battle.Match.Setup); }, _battle.CanRetry ? T("This match is not saved") : pause.Ends.Says);
         pause.Help += () => ShowHelp(false, ShowPause);
         pause.Save += () => ShowSaves(true);
         pause.Load += () => ShowSaves();
