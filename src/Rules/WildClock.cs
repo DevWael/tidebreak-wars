@@ -123,7 +123,7 @@ public sealed class WildClock
             int pick = dice.Next(places.Count);
             All[n] = Make(map, plan, places[pick], from * Tide.TicksPerSecond, ref dice);
             places.RemoveAt(pick);
-            from += Between + dice.Next(SecondRoom - (from - First) / 2 + 1);
+            if (n + 1 < count) from += Between + dice.Next(SecondRoom - (from - First) / 2 + 1); // after the last one the room can be 0, and no dice has 0 sides
         }
     }
 
