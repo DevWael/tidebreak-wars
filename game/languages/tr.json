@@ -4105,7 +4105,8 @@
   "Mixed#levels": "Karışık"
  },
  "game/MatchScreens.cs": {
-  "To the map": "Haritaya"
+  "To the map": "Haritaya",
+  "Destroy the base of {0}": "Üssü yok edin: {0}"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "Bir bölgemi aldınız. Hazır elinizdeyken tadını çıkarın.",

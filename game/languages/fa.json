@@ -4105,7 +4105,8 @@
   "Mixed#levels": "ترکیبی"
  },
  "game/MatchScreens.cs": {
-  "To the map": "به نقشه"
+  "To the map": "به نقشه",
+  "Destroy the base of {0}": "پایگاه {0} را نابود کنید"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "یکی از منطقه‌هایم را گرفتید. تا دستتان است، کیفش را بکنید.",

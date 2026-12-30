@@ -4023,7 +4023,8 @@
   "Mixed#levels": "混合"
  },
  "game/MatchScreens.cs": {
-  "To the map": "マップへ"
+  "To the map": "マップへ",
+  "Destroy the base of {0}": "{0}の基地を破壊する"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "うちの土地を一つ取ったわね。今のうちに楽しんでおいて。",
