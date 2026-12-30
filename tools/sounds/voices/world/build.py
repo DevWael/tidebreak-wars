@@ -158,17 +158,8 @@ def plain(text):
     for a, b in SAME.items(): text = text.replace(bare(a), bare(b))
     return text
 
-def table(path, *head):
-    \"\"\"The rows of a table that you wrote. A wrong first row is named.\"\"\"
-    with open(path, encoding="utf-8-sig") as f: got = csv.DictReader(f); names = [n.strip() for n in got.fieldnames or []]; out = list(got)
-    return out if names == list(head) else sys.exit(f"The first row of {{path.name}} has to be: {{','.join(head)}}")
-
 def run(*command)"""),
-            ("import csv, hashlib, json, re, statistics, subprocess, sys, zipfile", "import csv, hashlib, json, re, statistics, subprocess, sys, unicodedata, zipfile"),
-            ("part = r[:, 32:372] - 0.02 * np.log2(np.arange(32, 372) / 32)", "part = r[:, 20:372] - 0.02 * np.log2(np.arange(20, 372) / 20)"), ("np.log2(16000 / (k + 32) / 100)", "np.log2(16000 / (k + 20) / 100)"),
-            ('for r in csv.DictReader(open(extra, encoding="utf-8-sig"))}', 'for r in table(extra, "file", "dialogue")}'), ('in csv.DictReader(open(top / "dialogue.csv", encoding="utf-8-sig"))', 'in table(top / "dialogue.csv", "file", "dialogue")'),
-            ('with open("lines.csv", "w"', 'name = f"lines-{person}.csv" if person else "lines.csv"\n        with open(name, "w"'), ('print(f"lines.csv: {len(wanted)} rows")', 'print(f"{name}: {len(wanted)} rows")'),
-            ('        if not (top / "notes.txt").is_file()', '        told = {r["file"].removesuffix(".ogg") + ".ogg" for r in table(top / "heard.csv", "file", "text")} if (top / "heard.csv").is_file() else set(); silent = [n for n in wanted if made(top, n) and n not in told]\n        if silent and not anyway: sys.exit(f"Not packed: nobody has written down what {len(silent)} files say (heard.csv, part 4, step 6), for example {silent[0]}")\n        if not (top / "notes.txt").is_file()')]:
+            ("import csv, hashlib, json, re, statistics, subprocess, sys, zipfile", "import csv, hashlib, json, re, statistics, subprocess, sys, unicodedata, zipfile")]:
             if text.count(old) != 1: sys.exit(f"the script of the English voices has changed: {old}")
             text = text.replace(old, new)
         compile(text, "check.py", "exec"); return text
