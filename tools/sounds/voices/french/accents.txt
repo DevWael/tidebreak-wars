@@ -1,0 +1,50 @@
+# person | accent in French, always light | returning phrase
+announcer-usa | light American: soft r, long easy vowels, otherwise excellent French from forty years of harbours | Il y a du café.
+announcer-france | none: native, quick and polished, a breath of Brittany in the melody | C'est pour la maison.
+announcer-germany | light German: crisp consonants, very even beats, clear ends of words | Je l'avais dit.
+announcer-pakistan | light Pakistani: even, musical syllables, soft tapped r | Je vous en prie.
+announcer-ukraine | light Ukrainian: rolled r, open singing vowels, quick | Fastoche !
+announcer-russia | light Russian: dark l, rolled r, long stressed vowels | J'ai vu pire.
+announcer-china | light Chinese: each syllable placed, short word endings, very clear | Ce sera à l'examen.
+announcer-egypt | light Egyptian: rolled r, long warm vowels, big melody | Vous avez mangé ?
+announcer-north-korea | light Korean: all syllables equally long, neat endings, very correct grammar | Officiellement.
+announcer-iran | light Persian: soft r, long open a, the end of the word leans forward | La nuit est longue.
+unit-tank | light north of France: broad, dry, warm | -
+unit-hover | light Marseille: sunny, very fast, sounded e | -
+unit-ship | old-school gentleman of Bordeaux: clear, courteous, unhurried | -
+unit-infantry | light Toulouse: firm, singing ends of sentences; the words stay those of everybody | -
+unit-engineer | light Brittany: firm, plain, warm | -
+unit-pilot | smooth Riviera, lazy ends of words | -
+unit-drone | none: level young Paris | -
+unit-sub | light coast of Normandy: close, soft, unhurried | -
+unit-redfoot | light Georgian: rolled r, wide warm vowels | -
+unit-redtank | light Russian, heavy and slow | -
+unit-redboat | light northern Russian, soft | Dormez bien.
+unit-redpilot | light Bulgarian: firm r, quick | -
+unit-usa | light Texas: big lazy vowels, soft r | -
+unit-france | none: native Paris, light, exact, ironic | -
+unit-germany | light German | -
+unit-pakistan | light Pakistani | -
+unit-ukraine | light Ukrainian | -
+unit-russia | light Russian | -
+unit-china | light Chinese | -
+unit-egypt | light Egyptian | -
+unit-north-korea | light Korean | -
+unit-iran | light Persian | -
+commander-usa | light American, elegant, unhurried | -
+commander-france | none: native, the polished French of an old naval family | -
+commander-germany | light German | -
+commander-pakistan | light Pakistani, old school | -
+commander-ukraine | light Ukrainian | -
+commander-russia | light Russian | -
+commander-china | light Chinese | -
+commander-egypt | light Egyptian | -
+commander-north-korea | light Korean, perfect grammar | Elle a été approuvée.
+commander-iran | light Persian | -
+machine-nine | none: the clean, courteous French station announcer of 1961 | -
+machine-ten | none: clear neutral French | C'était bien ?
+machine-eleven | none | -
+village-anisa | light Egyptian, plain speech of the coast | -
+village-awadein | light Egyptian, broad and coastal | -
+village-simsim | light Egyptian | -
+village-karima | light Egyptian | -
