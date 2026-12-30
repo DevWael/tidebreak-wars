@@ -112,6 +112,7 @@ Three numbers that were the same for a long time and are not any more:
 
 - **`Role.Vessel`** is for the ships of the arsenal. Like a `Warrior`, a ship of one country comes on top of those of its union and replaces none.
 - **The effect `flare`** of an ability sends a light over the nearest enemy building that the side knows of and that its own gun reaches. The place is seen as long as the light burns. `EventKind.FlareUp` tells both sides, and the light and its edge are drawn for both. It fires by itself when the gun is ready and has nothing to shoot at.
+- **At high water** whatever floats, ships and piers, reaches 25% further: `world.IsHighWater`, `world.RangeAtHighWater(player, type)`. `world.RangeOf(i)` has it in already. See [sea-power.md](sea-power.md).
 - **The wake** follows `reach_mm`, so a small boat draws a small one.
 - **No hull has a radius of more than 4.5 m:** the narrowest lane at low water is 14 m wide.
 

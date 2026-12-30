@@ -141,6 +141,7 @@ public partial class Battle : Node3D
         AddChild(_seaLife = new SeaLife(_terrain));
         AddChild(_vehicles);
         AddChild(_upgrades);
+        AddChild(_companions = new Companions(_terrain.Land));
         AddChild(_flags);
         AddChild(_effects);
         AddChild(_ringDraw = new MultiMeshInstance3D

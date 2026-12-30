@@ -685,7 +685,13 @@
   "Soviet Union and allies": "苏联及盟国",
   "{0} stops missiles nearby": "{0}：拦截附近的导弹",
   "{0} sends {1} drones at once": "{0}：一次放出{1}架无人机",
-  "{0} shoots {1} m far": "{0}：射程{1}米"
+  "{0} shoots {1} m far": "{0}：射程{1}米",
+  "Repairs go {0}% faster": "维修速度+{0}%",
+  "Defences cost {0}% less": "防御造价-{0}%",
+  "Defences take {0}% less damage": "防御受到伤害-{0}%",
+  "Light vehicles cost {0}% less": "轻型车辆造价-{0}%",
+  "Infantry costs {0}% less": "步兵造价-{0}%",
+  "Drones cost {0}% less": "无人机造价-{0}%"
  },
  "commanders": {
   "Loretta Tarbrook": "洛蕾塔·塔布鲁克",
@@ -2208,7 +2214,8 @@
   "Unused money": "闲置资金",
   "Unit of the match": "本局最佳单位",
   "BUILT": "已建",
-  "Enough money in {0}": "{0}后资金足够"
+  "Enough money in {0}": "{0}后资金足够",
+  "{0} m, {1} m at high water": "{0}米，高水位{1}米"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0}：{1}后被冻住",
@@ -3811,7 +3818,11 @@
   "The sea did not come, and the guests have gone home.": "海水没有来，客人都回家了。",
   "Bring the parcel into the fortress": "把包裹送进要塞",
   "Hold it until the sea leaves": "守住它，直到退潮",
-  "Hold on until the sea comes": "坚守到涨潮",
+  "Hold the lever until water comes": "守在拉杆旁，直到涨潮",
+  "Hold the lever until water falls": "守在拉杆旁，直到退潮",
+  "Stay here, the sea stops them": "留在孤山上，剩下的交给大海",
+  "Destroy the guns, guard the lever": "摧毁火炮，留人守住拉杆",
+  "Destroy the guns": "摧毁火炮",
   "Station Eleven": "十一号站",
   "The Wrong Light": "错误的灯光",
   "I know every lighthouse on this coast. That one is not on my map.": "这片海岸的灯塔我都认得。那一座，我的地图上没有。",

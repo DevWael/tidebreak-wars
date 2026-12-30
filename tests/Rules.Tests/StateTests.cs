@@ -68,6 +68,23 @@ public class StateTests
         Assert.Null(MatchState.Difference(match, other));
     }
 
+    /// <summary>Who came back while smoke lay there saw through it: the heights of the new match, from which every loaded one is made, were still known.</summary>
+    [Fact]
+    public void Nothing_that_the_new_match_knew_already_is_known_after_loading()
+    {
+        (_, MatchState state) = Play(MatchSetup.Duel(11, BotLevel.Hard, BotLevel.Medium) with { Mode = MatchMode.Bases, Map = Map.PracticeBases }, 600);
+        Match loaded = MatchState.Load(state.Save()).Match;
+        int looked = 0;
+        foreach (object thing in Objects(loaded))
+            foreach (FieldInfo field in Fields.Of(thing.GetType()))
+            {
+                if (field.FieldType != typeof(bool) || !LeftOut.Fields.ContainsKey((field.DeclaringType!, Fields.NameOf(field)))) continue;
+                looked++;
+                Assert.False((bool)field.GetValue(thing)!, $"{thing.GetType().Name}.{Fields.NameOf(field)}");
+            }
+        Assert.InRange(looked, 4, 1000);
+    }
+
     /// <summary>Another value of the same type, for a number, a yes or no, or a list of numbers.</summary>
     private static object? Other(object? value) => value switch
     {

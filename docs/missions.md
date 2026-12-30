@@ -119,7 +119,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `when` | |
 | --- | --- |
 | `{"after": "taken", "seconds": 25}` | An event was so long ago. `{"not": "taken"}`: it has not happened |
-| `{"near": "square", "who": "own", "least": 1}` | How many are in a place. `alive`: how many are left anywhere. `who`: `own`, `ours`, `theirs`, `player:2` or a tag. Buildings and gold trucks only count with a tag or a `type` |
+| `{"near": "square", "who": "own", "least": 1}` | How many are in a place. `alive`: how many are left anywhere. `who`: `own`, `ours`, `theirs`, `player:2` or a tag. Buildings and gold trucks only count with a tag or a `type`. `"out": true`: not those who still sit in a boat |
 | `{"vent": "square", "side": 0}`, `{"place": "fort", "side": 0}` | Whose the vent or the fort is |
 | `{"tide": "Flood"}`, `{"money": 8000}` | The sea, the money of the player |
 | `{"opened": 2}` | So many crates are open. A group that is sent to `"at": "opened"` comes out of the last one |
@@ -140,6 +140,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `{"frail": "eleven"}`, `{"safe": "boat", "at": "quay"}` | From now on they can be destroyed. Who is there cannot any more |
 | `{"fights": "eleven"}` | It shoots again after `calm` |
 | `{"calm": 240}` | The sea stands still for so long. `0`: it goes on |
+| `{"skip": 80}` | The high or low water that is now is so many seconds shorter. Nobody sees a jump, because the water stands still then |
 | `{"ask": true, "player": 1, "at": "fort"}` | Asks a partner to come, as the player can |
 | `{"take": "fort", "player": 3}` | Gives somebody a fort |
 | `{"peace": true}` | The fight is over. From now on only what comes `after` this event happens, and the game goes at the normal speed, so that the last words are heard |
