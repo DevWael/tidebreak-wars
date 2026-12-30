@@ -38,7 +38,7 @@ public sealed partial class CoastScreen
         for (int n = 0; n < bases.Length; n++)
         {
             if (Array.IndexOf(bases, bases[n]) != n) continue;
-            if (n == 0) Menu.Tag(body, T("Your goal"), Menu.Gold, 20); // when he falls the others give up
+            if (n == 0) Menu.Tag(body, T("Beat this one: all give up"), Menu.Gold, 20);
             Stands(body, bases[n], MatchChoice.NameOf(_friends?.Alliance.LevelOfBase(n, friends) ?? _war.LevelOfBase(n)), n == 0);
         }
         if (_friends?.Alliance.HasComrade(friends) ?? true)

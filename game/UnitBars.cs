@@ -164,6 +164,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         PaintMines();
         PaintSpies(now);
         NoteGiants();
+        Battle.SpySigns.Clear();
         for (int i = 0; i < now.Count; i++)
         {
             if (!now.Alive[i] || now.Within[i] >= 0 || now.Young[i] && now.CarriedBy[i] >= 0 || now.Spies[i] == SpyLook.Guise) continue;
@@ -223,6 +224,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (now.Rank[i] > 0 && ranked) Chevrons(this, giant ? new Vector2(bar.Position.X - 17, at.Y + 7) : new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], giant ? 1.9f : 1.35f);
             // Where a click would make them stay with it, the line at the mouse has its name.
             if (pointed && Hud.Points && !(chosen && Battle.Selected.Count == 1) && Battle.Intent().Kind != OrderKind.Escort) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
+            if (spy && now.Player[i] == Battle.Player) Battle.SpySigns[i] = at - new Vector2(0, 17);
             if (now.Exposed[i] && !now.Caught[i]) State("eye", T("Found"), Bad);
             else if (spy && now.LookedAt[i] > 0) State("eye", T("Watched! Go away"), Clock % 0.4 < 0.25 ? Bad : Ink);
             else if (spy && now.Spies[i] != SpyLook.Bare && now.Robbery[i] <= 0) State(now.Spies[i] == SpyLook.Under ? "dive" : "mask", now.Spies[i] == SpyLook.Under ? T("Under water") : T("Masked"), Good);

@@ -539,7 +539,7 @@ public sealed partial class Builder
             // Who can never get to the enemy only helps to guard the base.
             if (!CrossesOver(unit.Mover)) score /= 4;
             // Ships rule the harbour and the shore, but only land units finish a base on high ground.
-            if (unit.Mover == Mover.Ship && _mine.Where(i => _world.Kind[i] == Mover.Ship && !_world.TypeOf(i).OnlySinks).Sum(i => _world.TypeOf(i).Cost) * 10 > army * FleetShare) continue;
+            if (unit.Mover == Mover.Ship && (_mine.Where(i => _world.Kind[i] == Mover.Ship && !_world.TypeOf(i).OnlySinks).Sum(i => _world.TypeOf(i).Cost) * 10 > army * FleetShare || IsFleetFull(unit))) continue;
             // Somebody has to hear the submarines that it knows of.
             if (hunts && !hears && unit.Sonar > 0) score = score * 2;
             // A little taste of its own, that only changes when it has made one more: a quick thinker must not change its mind more often.

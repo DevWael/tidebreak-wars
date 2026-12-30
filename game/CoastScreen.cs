@@ -61,7 +61,8 @@ public sealed partial class CoastScreen(War? war) : Control
         Rest();
     }
 
-    private static ulong NewSeed() => SelfTest.Started || OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--screens=")) ? 7 : (ulong)Time.GetUnixTimeFromSystem();
+    internal static ulong SeedOfTests = 7;
+    private static ulong NewSeed() => SelfTest.Started || OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--screens=")) ? SeedOfTests : (ulong)Time.GetUnixTimeFromSystem();
 
     private void Sound(string name, float volume = 0, float pitch = 1)
     {
