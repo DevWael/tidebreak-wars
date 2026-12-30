@@ -641,6 +641,15 @@ public partial class SelfTest(Main main) : Node
             $"{route?.Legs.Count} legs, {main.Hud!.Part<OrderLines>().StepsShown} signs");
         Shoot("queue");
         CheckArrows();
+        // What stopped the game goes into stalls.txt by name: "panels" alone tells nobody where to look.
+        Spent.Switch(true);
+        Spent.TakePanel();
+        await Frames(4);
+        string painted = Spent.TakePanel().Name;
+        using (Spent.OfPanel(main.Hud!.Part<OrderLines>())) System.Threading.Thread.Sleep(60);
+        (string slow, double took) = Spent.TakePanel();
+        Spent.Switch(false);
+        Check("the panel that took longest is known by its name", painted != "" && slow == nameof(OrderLines) && took >= 50, $"{painted}, then {slow} {took:F0} ms");
         // Shift and a click on a unit is about the selection, never an order.
         int given = battle.OrdersGiven, own = battle.Selected.FirstOrDefault(i => new Rect2(300, 200, 1200, 600).HasPoint(at(battle.PlaceOf(i))), -1);
         if (own >= 0)
@@ -1630,6 +1639,22 @@ public partial class SelfTest(Main main) : Node
         await Frames(2);
         Check("without the pause the match goes on in the background", !battle.Paused && !main.HasScreen);
         main.Notification((int)NotificationApplicationFocusIn);
+        // A button that is let go over another window: nobody tells.
+        Vector2 field = Window(new Vector2(900, 480));
+        void Move(Vector2 to) => Input.ParseInputEvent(new InputEventMouseMotion { Position = to, GlobalPosition = to });
+        Move(field);
+        await Frames(2);
+        Button(field, MouseButton.Left, true);
+        Move(field + new Vector2(90, 60));
+        await Frames(3);
+        bool draws = battle.DragBox != null;
+        main.Notification((int)NotificationApplicationFocusOut);
+        main.Notification((int)NotificationApplicationFocusIn);
+        Move(field + new Vector2(120, 90));
+        await Frames(3);
+        Check("a mouse button that is held when another window comes is not held any more afterwards", draws && battle.DragBox == null, $"{draws}, {battle.DragBox}");
+        Button(field, MouseButton.Left, false);
+        await Frames(2);
         await CheckStillSea(battle);
 
         float Angle() => Mathf.RadToDeg(Mathf.Asin((battle.Camera.Position.Y - battle.Focus.Y) / battle.Camera.Position.DistanceTo(battle.Focus)));

@@ -208,8 +208,14 @@ public sealed partial class Session : IDisposable
     /// <summary>A tick is over. Every few seconds the computers compare their fingerprints.</summary>
     public void Did(int tick, Func<ulong> print)
     {
-        if (WantsPrint(tick)) lock (_door) _up?.Send(new Parcel(Word.Print).Num(tick).Long(print()));
+        if (!WantsPrint(tick)) return;
+        ulong mine = print();
+        Keeps?.Add((tick, mine));
+        lock (_door) _up?.Send(new Parcel(Word.Print).Num(tick).Long(mine));
     }
+
+    /// <summary>For tools/breaker.py: every fingerprint that was told, when somebody wants to have them.</summary>
+    public List<(int Tick, ulong Print)>? Keeps { get; set; }
 
     /// <summary>The state before a turn that says Keep. Only the one of the host is sent around.</summary>
     public void Offer(int tick, byte[] state, Chronicle chronicle, Past? past = null) { lock (_door) _referee?.Offer(tick, state, chronicle, past ?? Past.None); }
@@ -585,6 +591,8 @@ public sealed partial class Session : IDisposable
     private void BecomeHost(long now, bool alone)
     {
         Note("I am the host now");
+        // Nobody is left who could find me, so nobody is waited for: he has waited long enough for the old host.
+        if (alone) foreach (Person other in Persons.Where(p => p.Player != Player)) _gone.Add(other.Player);
         _referee = Referee.Heir(Setup!, [.. Persons], _turns, _first, Percent, PausedBy, _gone, _settings, Note, now);
         _referee.Over = _over;
         _referee.WarNow = War;
@@ -611,7 +619,7 @@ public sealed partial class Session : IDisposable
             return;
         }
         // While the world is built the rules hold up everything here too, so the host is given more time.
-        if (_lost < 0) { if (_up == null || _up.Silence(now) > (Stage == Stage.Loading ? 3 : 1) * _settings.HostGone) { Note("the host is silent"); LoseHost(now); } return; }
+        if (_lost < 0) { if (_up == null || _up.Silence(now) > (Stage == Stage.Loading ? 2 : 1) * _settings.HostGone) { Note("the host is silent"); LoseHost(now); } return; }
         if (_heir < 0) return;
         if (_up == null) Knock(_peers[_heir], now);
         if (now - _heirSince > _settings.Gather || now - _lost > _settings.Alone) NextHeir(now);

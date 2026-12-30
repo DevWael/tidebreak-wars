@@ -72,11 +72,15 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     public override void _Process(double delta)
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Panels);
+        using Spent.Panel longest = Spent.OfPanel(this);
         if (Battle.Paused) _onMap = false;
         if (Clock > _nextMap) { _nextMap = Clock + 0.25; PaintMap(); }
         else Battle.Fog?.PaintMore();
         base._Process(delta);
     }
+
+    /// <summary>Another window is in front: nobody tells when the button goes up.</summary>
+    internal void LetGo() => _onMap = false;
 
     public override void _Input(InputEvent input)
     {

@@ -61,7 +61,7 @@ public sealed partial class World
         long dx = Map.CentreX(to) - Map.CentreX(from), dy = Map.CentreY(to) - Map.CentreY(from), far = Numbers.Sqrt(dx * dx + dy * dy);
         if (far == 0) return false;
         int free = FoldsFor; // stops until a bridge or ice: over them they go one behind the other
-        for (int n = Math.Max(0, next - 1), last = Math.Min(path.Count, next + FoldsFor); n < last; n++) if (Map.IsDeck(path[n].Cell) || Map.IsFrozen(path[n].Cell, Tick)) { free = n - ahead; break; }
+        if (Map.Bridges.Length > 0 || Map.HasIce || Map.HasRoads) for (int n = Math.Max(0, next - 1), last = Math.Min(path.Count, next + FoldsFor); n < last; n++) if (Map.IsDeck(path[n].Cell) || Map.IsFrozen(path[n].Cell, Tick)) { free = n - ahead; break; }
         if (free <= 0) return false;
         for (int lane = _lane[i] * free / FoldsFor, tries = 0; tries < 2; tries++, lane /= 2)
         {
@@ -80,12 +80,14 @@ public sealed partial class World
         ushort[]? mines = Map.MineCost(Team[i], kind);
         long dx = x - fromX, dy = y - fromY;
         int steps = (int)(Math.Max(Math.Abs(dx), Math.Abs(dy)) / (Map.CellSize / 2)) + 1, last = Map.CellAt(fromX, fromY);
+        bool walls = Map.HasWalls, sands = Map.HasQuicksand && kind != Mover.Ship;
         for (int n = 1; n <= steps; n++)
         {
             int cell = Map.CellAt((int)(fromX + dx * n / steps), (int)(fromY + dy * n / steps));
             if (cell == last) continue;
-            if (Map.IsBlocked(cell) || !Map.CanStep(kind, last, cell) || Map.LeadsNowhere(kind, last, cell) || mines != null && mines[cell] > 0 || Map.HasWalls && Map.IsWalled(Team[i], cell)) return false;
-            if (Map.IsQuicksand(cell) && kind != Mover.Ship || Map.IsClosed(kind, cell, Tick) || Map.UntilClosed(kind, cell, Tick) < DryFor) return false;
+            if (Map.IsBlocked(cell) || !Map.CanStep(kind, last, cell) || Map.LeadsNowhere(kind, last, cell) || mines != null && mines[cell] > 0 || walls && Map.IsWalled(Team[i], cell)) return false;
+            if (sands && Map.IsQuicksand(cell)) return false;
+            if (!Map.NeverCloses(kind, cell) && (Map.IsClosed(kind, cell, Tick) || Map.UntilClosed(kind, cell, Tick) < DryFor)) return false; // most ground stays dry
             last = cell;
         }
         return true;
