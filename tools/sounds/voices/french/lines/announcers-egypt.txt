@@ -47,6 +47,6 @@ a_egypt_strike_stopped0 | cœur | [disbelief, swings up, air rushing out] Ouf, i
 a_egypt_power_ready0 | passe | [bare voice, no melody] Notre arme est prête. [heavy, lingers on passe, sinking] J'aurais préféré qu'on s'en passe. | Notre machine est prête. J'aurais préféré qu'on s'en passe.
 a_egypt_choose_target0 | regarde | [gentle, high to low] Où ça, mon trésor ? [light, smoothing it over] Montrez-moi. [turned away, half voice, lifts on regarde] Moi, je regarde pas. | -
 a_egypt_launched0 | yeux | [follows it, voice left behind] Elle est partie, notre arme. [covers their eyes, soft weight on yeux] Fermez les yeux, mes chéris. | Elle est partie. Fermez les yeux, mes chéris.
-a_egypt_our_strike_stopped0 | travail | [indignant leap, sinks at once] Ils nous l'ont arrêtée, la frappe ! [tired, drags out travail] Tout ce travail ! | -
+a_egypt_our_strike_stopped0 | travail | [indignant leap, sinks at once] Ils nous l'ont arrêtée, notre arme ! [tired, drags out travail] Tout ce travail ! | Ils nous l'ont arrêtée, notre machine ! Tout ce travail !
 a_egypt_victory0 | gagné | [head back, gagné long and ringing] On a gagné ! [dances, second one longer] Mes amours, mes champions ! [arms open, laughing and crying] Venez là ! [suddenly practical, tumbling down] Vous avez mangé ? | -
 a_egypt_defeat0 | revenu | [voice breaks once, stays] On a perdu, mon trésor. [warm, holds tight to revenu] Mais vous êtes revenu. [presses his shoulder down, low] Asseyez-vous. [very soft, half a lullaby] Vous avez mangé ? | -

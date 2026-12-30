@@ -43,10 +43,10 @@ a_china_repair_start0 | début | [low, settling in] On répare. [patient, evenly
 a_china_enemy_power0 | cassez-la | [cold, hard, clapped out] Ils ont construit une arme ! [level test voice, then clips cassez-la] Premier exercice : cassez-la ! | Ils ont construit une machine ! Premier exercice : cassez-la !
 a_china_enemy_ready0 | écoulé | [hollow, hard] Leur arme est prête ! [flat, lower on écoulé, then suddenly warmer] Le temps est écoulé ! Prudence ! | Leur machine est prête ! Le temps est écoulé ! Prudence !
 a_china_strike0 | rouge | [sharp, not yet full] Attention ! [louder, the peak on rouge] Le cercle rouge ! [lower, racing] Sortez tous de là ! | -
-a_china_strike_stopped0 | redoublent | [exhales before it, level] Leur frappe est recalée. [severe, low, drawn out on redoublent] Ils redoublent. | -
+a_china_strike_stopped0 | redouble | [exhales before it, level] Leur superarme est recalée. [severe, low, drawn out on redouble] Elle redouble. | Leur machine est recalée. Elle redouble.
 a_china_power_ready0 | d'abord | [weighty, no melody] Notre arme est prête. [slow, all weight on d'abord] Réfléchissez d'abord. [lower, lets go] Répondez après. | Notre machine est prête. Réfléchissez d'abord. Répondez après.
-a_china_choose_target0 | frapper | [reads it unwillingly, low and slow] Dernière question : [stretched, frapper left hanging in air] où voulez-vous frapper ? | -
+a_china_choose_target0 | visez-vous | [reads it unwillingly, low and slow] Dernière question : [stretched, visez-vous left hanging in air] où visez-vous ? | -
 a_china_launched0 | corriger | [follows it upward, long] Notre arme est lancée. [final, short word endings, low on corriger] On ne peut plus rien corriger. | C'est lancé. On ne peut plus rien corriger.
-a_china_our_strike_stopped0 | ensemble | [short sigh, voice falls] Ils ont arrêté notre frappe. [comforting, light, warm on ensemble] On corrigera ensemble. | -
+a_china_our_strike_stopped0 | ensemble | [short sigh, voice falls] Ils ont arrêté notre arme. [comforting, light, warm on ensemble] On corrigera ensemble. | Ils ont arrêté notre machine. On corrigera ensemble.
 a_china_victory0 | craie | [flings it up, bright] On a gagné ! [full mark, each word crowned, wide] Félicitations du jury ! [voice trips, stops] Et moi... [too strict, too fast] je ne pleure pas. [one dry, helpless laugh on craie] C'est la craie. | -
 a_china_defeat0 | appris | [lays it down gently] Nous avons perdu. [quiet, asks for him] Avez-vous échoué ? [certain, short, low] Non. [places it like a star on appris] Vous avez appris. [almost a request, rising] Revenez demain. | -

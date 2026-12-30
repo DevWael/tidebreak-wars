@@ -105,7 +105,7 @@ m_nine5_two3 | vue | [mayor's voice, round and official] Bras numéro deux, tu p
 m_nine5_two-says1 | pleure | [slips out unguarded, pleure soft and higher] Le bras numéro deux pleure... [clerk again, much too fast] Ce n'est que de l'huile. | -
 m_nine5_cake0 | gâteau | [smiling into the dark, slow on gâteau] Le dernier jour, il y a eu un gâteau. [softer, lets it trail off] Avec les deux drapeaux dessus. | -
 m_nine5_ate0 | notre drapeau | [booms like a judge, up on notre drapeau] Et notre drapeau, [quick, demands a name] qui l'a mangé ? | -
-m_nine5_ate20 | leur | [consults the file, neutral, flat] Les autres. [neat, no mercy, small drop on leur] Et vous, le leur. | -
+m_nine5_ate20 | leur | [consults the file, neutral, flat] Les autres. [neat, no mercy, small drop on leur] Et vous avez mangé le leur. | -
 m_nine5_three3 | tout | [soft, tout stroked and long] Bras numéro trois, merci pour tout. [fades almost to breath] Bonne nuit. | -
 m_nine5_three-says1 | carte postale | [delighted, higher on carte postale] Le bras numéro trois envoie une carte postale. [confides it, warm and level] Il tient cela de vous. | -
 m_nine5_four2 | mérité | [climbing the last step, puffed] Bras numéro quatre, mon ami. [short and warm, downwards] Assieds-toi. [without show, very low, settles on mérité] Tu l'as bien mérité. | -
@@ -124,7 +124,7 @@ m_nine1two_wet2 | Mont | [short, clipped, quite sober] La route va passer sous l
 m_nine1two_see0 | côté | [a beat, then level, côté stretched] Hatem, de notre côté ? [quick and firm, over her shoulder] Je fais faire demi-tour à mes navires. [a dry breath of laughter] Surtout pour voir ça. | -
 m_nine1two_fog1 | vue | [gentle, tidying up, vue lifted] La vue… [one step down, finished] est également fermée. | -
 m_nine1two_eyes0 | yeux | [clipped, squinting] Mes canons portent loin, et je ne vois que du brouillard. [reaches out, highest on yeux] Soyez mes yeux ! | Ici, on porte loin, et je ne vois que du brouillard. Soyez mes yeux !
-m_nine3two_briefing2 | glace | [clear and careful, slows on glace] Vous, portez-la à la Forteresse du Détroit, par la glace. [light, so nobody worries] Moi, je cherche les mines. | Vous, portez-la à la Forteresse du Détroit, par la glace. Moi, je surveille la route.
+m_nine3two_briefing2 | glace | [clear and careful, slows on glace] Vous, portez la lettre à la Forteresse du Détroit, par la glace. [light, so nobody worries] Je cherche les mines. | Vous, portez la lettre à la Forteresse du Détroit, par la glace. Moi, je surveille la route.
 m_nine3two_first0 | tout près | [sharp, tight, little air] Il y a des mines dans la glace. [already walking, firm] Mes ingénieurs passent devant. [calls over the shoulder, long on tout près] Restez tout près ! | Il y a quelque chose dans la glace. Mes ingénieurs passent devant. Restez tout près !
 m_nine3two_open7 | Roulez | [out of breath, glad] La route est libre. [one loud push on Roulez] Roulez, [tumbles after it, laughing] avant que quelqu'un la referme ! | -
 m_nine3two_stuck-ship7 | bateau | [rattled off fast, bateau bumps loud] Les timbres sont sur mon bateau, coincé dans la glace. [thumps the full stop] Pas de questions. | -
@@ -144,7 +144,7 @@ m_nine5two_army0 | océan | [easy, almost lazy] Montez d'abord une armée, Comma
 m_nine5two_alone0 | deux | [relays it, no opinion, even] Le bras numéro un voit un commandant. [a small gong on deux] Il en veut deux. | -
 m_nine5two_alone-too0 | commandant | [patient, slow, commandant laid out carefully] Le bras numéro un voit un commandant. [regrets it politely, small even fall] Il en veut deux. | -
 m_nine5two_sea-car-says0 | voiture | [dry and level, unhurried] Moi, je sais nager. [one tone lower, dry weight on voiture] La voiture, non. [light, as one orders coffee] Une autre, s'il vous plaît. | -
-m_nine5two_twins2 | ensemble | [indulgent, sung a little] Les bras deux et trois sont jumeaux. [bedtime voice, practical, ensemble tucked in] Ils ne s'endorment qu'ensemble. | -
+m_nine5two_twins2 | ensemble | [indulgent, sung a little] Les bras numéro deux et trois sont jumeaux. [bedtime voice, ensemble tucked in] Ils ne s'endorment qu'ensemble. | -
 m_nine5two_wait-two0 | clin d'œil | [frozen, lips hardly open, low] Je suis au bras numéro deux. [fascinated squeak, clin d'œil jumps up] Il me fait un clin d'œil. [hisses it, fast and low] Loretta, vite ! | -
 m_nine5two_wait-three0 | frère | [reports in, steady] Je suis au bras numéro trois. [softer, unsure, leans on frère] Il réclame son frère. [quiet call for help] Hatem ? | -
 m_nine5two_deaf0 | oreille | [discreet, half as loud, careful with oreille] Le bras numéro quatre est dur d'oreille. [patient, slower, years in every step] Il faut lui répéter les choses. | -

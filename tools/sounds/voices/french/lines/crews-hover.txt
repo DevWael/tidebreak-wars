@@ -15,7 +15,7 @@ v_hover_attack3 | tourne | [swings like a merry-go-round, second tourne dizzy an
 v_hover_attack4 | moi | [greedy swoop upwards] La grosse part, [tumbles out, grabs moi] c'est pour moi ! | La dernière part, c'est pour moi !
 v_hover_ability0 | rouge | [bursts open, high and wide on rouge] Le bouton rouge ! | Mon bouton préféré !
 v_hover_ability1 | Dommage | [sing-song question, climbing] Qui a mangé avant ? [jumps high, laughing, falls off on Dommage] Dommage ! | Tenez bien vos chapeaux !
-v_hover_ability2 | Connais pas | [mimics the worried passenger, thin] Trop vite ? [breaks free, full voice on Connais pas] Connais pas ! | Trop vite, moi ? Jamais !
+v_hover_ability2 | Connais pas | [quick squeak, pitch only] Trop vite ? [full voice, laughing on Connais pas] Connais pas ! | Trop vite, moi ? Jamais !
 v_hover_retreat0 | porte | [tiny startled jump] Oups ! [falls over herself, closes softly on porte] Mauvaise porte ! | Oups ! Pas aujourd'hui !
 v_hover_retreat1 | bain | [voice jumps an octave on bain] J'ai laissé couler le bain ! | J'ai laissé la fenêtre ouverte ! | moment=In the middle of the race her face freezes. She sees her bathroom at home, the open tap, and the water coming down the stairs.
 v_hover_retreat2 | café | [tragic, cracks high on café] Y a plus de café ! [brisk again, words falling over each other] Je rentre ! | Ma tasse est vide ! Je rentre !

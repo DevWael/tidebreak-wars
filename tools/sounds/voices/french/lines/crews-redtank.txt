@@ -10,10 +10,10 @@ v_redtank_move3 | si | [mildly interested, a grunt upwards] Pas de route ? [leve
 v_redtank_move4 | avant vous | [sleepy, one level line] Passez devant. [far down in chest, certain on avant vous] J'y serai avant vous. | -
 v_redtank_attack0 | moi | [swells up from the floor, full on moi] Bon. À moi. | Bon. J'y vais.
 v_redtank_attack1 | une fois | [patient, final weight on une fois] Je sonne une fois. | Une fois suffit.
-v_redtank_attack2 | pas | [wide swing out, thud down on pas] Un grand pas. | Juste un pas.
+v_redtank_attack2 | suis | [slow swing, thud down on suis] Un pas, et j'y suis. | Et j'y suis.
 v_redtank_attack3 | travail | [grunts, waking up inside] Bien. [second stone lands with pleasure on travail] Au travail. | Bien. On y va.
 v_redtank_attack4 | mur | [thunders in, full weight on mur] C'était un mur. [very small for so much man] Pardon. | C'était une porte. Pardon.
-v_redtank_ability0 | souffle | [swells, weight on souffle] Je prends mon souffle. | Je respire un bon coup.
+v_redtank_ability0 | souffle | [quiet, swelling, huge breath on souffle] Je souffle un peu. | Je respire un bon coup.
 v_redtank_ability1 | tout | [deep roll, one great stone on tout] Et maintenant, tout. | Et maintenant, plouf.
 v_redtank_ability2 | assois | [considerate, very low] Tenez vos tasses. [sinks note by note, weight on assois] Je m'assois. | Rangez vos tasses. Je m'assois.
 v_redtank_retreat0 | avis | [turning away, avis sinks out of sight] J'ai changé d'avis. | Je rentre chez moi.
