@@ -6,14 +6,14 @@ v_engineer_select4 | 插电 | [patient, level, two hard taps on 插电] 您插�
 v_engineer_move0 | 你 | [tossed lightly, sharp point on 你] 来，这个你拿着。 | -
 v_engineer_move1 | 又 | [groans up, scolds the bag] 这破包， [falls down hard from 又] 又断了！ | -
 v_engineer_move2 | 别碰 | [sharp alarm, 别碰 stops them cold] 别碰！ [running, bag rattling in her breath] 我来了！ | -
-v_engineer_move3 | 扳手 | [sudden sharp call] 头！ [faster, 扳手 hit hardest] 当心扳手！ | -
+v_engineer_move3 | 脑袋 | [sudden sharp call, hits 脑袋] 小心脑袋！ [short, already caught it] 扳手！ | -
 v_engineer_move4 | 少一颗 | [rattles along, almost humming] 这么多螺丝， [gloomy prophecy, sinks on 少一颗] 最后准少一颗。 | -
 v_engineer_attack0 | 锁 | [matter-of-fact and brisk, 锁 snapped shut] 去给他们换把锁。 | 去给他们修修门。
 v_engineer_attack1 | 拆 | [narrows her voice, aims] 那颗螺丝， [flicks 拆 away, short] 拆了！ | 就是那颗，拧下来！
 v_engineer_attack2 | 谁 | [outraged, voice cracks on 谁] 这线谁接的？ | 这谁给绑的？
 v_engineer_attack3 | 歪 | [offended, drags out 歪] 这墙歪了。 [brightens at once, marching off] 看我的。 | 这门歪了。看我的。
 v_engineer_attack4 | 大扳手 | [full throat, 大扳手 hit hardest] 大扳手，递给我！ | 大的那个，给我！
-v_engineer_ability0 | 一个字 | [frozen lips, slow weight on 一个字] 一个字都别说。 | 大家先安静。
+v_engineer_ability0 | 别 | [frozen lips, held breath, 别 long and thin] 先别跟我说话。 | 大家先安静。 | speed=normal
 v_engineer_ability1 | 乖 | [crooned low, 乖 very long] 乖…… [melts, a tiny pat] 就差一圈。 | 乖……马上就好。
 v_engineer_ability2 | 归我 | [brisk bargain, all on one note] 要是成了， [cheeky lift, lands on 归我] 功劳归我！ | 要是转了，功劳归我！
 v_engineer_retreat0 | 螺丝刀 | [frantic, scrambles up to 螺丝刀] 哎，我螺丝刀呢？ | 谁看见我钳子了？

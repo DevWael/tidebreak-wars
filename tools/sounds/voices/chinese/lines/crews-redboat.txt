@@ -2,7 +2,7 @@ v_redboat_select0 | 毯子 | [hushed, a little worried] 冷吧？ [soft notes, u
 v_redboat_select1 | 是我 | [soothing, hums down from 是我] 是我，别怕。 | -
 v_redboat_select2 | 低 | [very mild whisper, dips lower on 低] 您把灯放低点。 | -
 v_redboat_select3 | 哈欠 | [fatherly, sleepy, stretches 哈欠] 您先打完哈欠。 | -
-v_redboat_select4 | 猫 | [steady, low, one step down] 上来吧。 [hushes itself, strokes 猫] 别吵醒猫。 | -
+v_redboat_select4 | 猫 | [steady, low, one step down] 上来吧。 [hushes itself, strokes 猫] 别吵着猫。 | -
 v_redboat_move0 | 水 | [rocked gently, long wave on 水] 让水推着走。 | -
 v_redboat_move1 | 孩子 | [barely there, warm on 孩子] 孩子睡着了。 | -
 v_redboat_move2 | 滑 | [short and neat, wood on wood] 收桨。 [滑 drawn out long over still water] 让船自己滑。 | -

@@ -18,18 +18,18 @@ a_north-korea_vent_taken1 | 笑 | [announcement, chin high] 又得热泉一处�
 a_north-korea_vent_lost0 | 收据 | [tidy, disappointed drop] 热泉丢失。 [truly hurt, thin voice, on 收据] 他们没开收据。 | -
 a_north-korea_vent_lost1 | 三遍 | [puzzled, slides upwards] 热泉少了一处。 [each number counted, slower on 三遍] 我数了三遍。 | -
 a_north-korea_vent_threat0 | 证件 | [stiff and high, sharp] 热泉有闲杂人员！ [outrage climbs over the collar, on 证件] 没有证件！ [short, quickly pulled down] 出去！ | -
-a_north-korea_attacked0 | 很直 | [clipped, up and bright] 报告！单位遭袭！ [wobbles, pulled straight on 很直] 我站得很直！ | 报告！单位遇险！我站得很直！
+a_north-korea_attacked0 | 笔直 | [clipped, up and bright] 报告！我部遭袭！ [breath wobbles, pulled straight on 笔直] 我站得笔直！ | 报告！我部遇险！我站得笔直！
 a_north-korea_base_attacked0 | 桌子 | [rings loud like a gong] 基地遭袭！ [muffled, high, bravely complete, on 桌子] 报告，我在桌子底下！ | 基地遇险！报告，我在桌子底下！
 a_north-korea_hq_danger0 | 顶着 | [full lungs, high and wide] 指挥中心快倒了！ [squeezed low, under the load, on 顶着] 我用后背顶着呢！ | -
 a_north-korea_building_lost0 | 难过 | [neat and level, folded hands] 损失楼房一座。 [low and real, voice slips on 难过] 我很难过。 [closes the button, brisk] 特此通报。 | -
 a_north-korea_command_lost0 | 站着 | [proud line, splinters late] 指挥中心没有了！ [slower, voice thin, searching the word] 本人…… [very straight, very small on 站着] 还站着。 | -
-a_north-korea_unit_lost0 | 空着 | [short, eyes front] 减员一名。 [measures it, thins out on 空着] 队伍里，空着一格。 | -
+a_north-korea_unit_lost0 | 空着 | [short, eyes front] 减员一名。 [measures it, thins out on 空着] 队列里空着一格。 | - | speed=normal
 a_north-korea_ship_lost0 | 站起来 | [lowered flag, soft edges] 船只沉没。 [surprised, a little higher on 站起来] 我站起来了。 [almost defiant, then quiet] 没人下令。 | -
 a_north-korea_air_lost0 | 看天 | [chart voice, down at the end] 损失飞机一架。 [slides down, honest on 看天] 我还在看天。 | -
 a_north-korea_air_raid0 | 队形 | [piercing and high, bolt upright] 敌机来了！ [disgusted, tumbling fast over 队形] 毫无队形！ [short, straight up] 全体抬头！ | 飞机来了！毫无队形！全体抬头！
 a_north-korea_submarine0 | 踮着脚 | [low, perfect diction] 下方发现潜艇。 [quieter, careful, lifts on 踮着脚] 我正踮着脚。 | -
-a_north-korea_bridge_down0 | 请查收 | [one beat, matter of form] 桥梁断开。 [typewriter rhythm, secretly proud on 请查收] 新路线已打印，请查收。 | -
-a_north-korea_capturing0 | 办公桌 | [report at double speed, clipped] 他们在占我方楼房！ [private tragedy, voice breaks upward on 办公桌] 我的办公桌在里面！ | -
+a_north-korea_bridge_down0 | 请查收 | [one beat, matter of form] 桥梁已断。 [typewriter rhythm, secretly proud on 请查收] 新路线已打印，请查收。 | -
+a_north-korea_capturing0 | 办公桌 | [report at double speed, clipped] 他们在抢占我方楼房！ [private tragedy, voice breaks open on 办公桌] 我的办公桌还在里面！ | - | speed=rush
 a_north-korea_captured0 | 全部 | [ceremony, broad and slow] 楼房接收完毕。 [tries to sound modest, softer, trembling] 钥匙都在我这儿。 [too high, bitten off on 全部] 全部！ | -
 a_north-korea_hacked0 | 黑屏 | [startled, voice jumps] 楼房遭黑客入侵！ [mortified, rushes, trips on 黑屏] 我对着黑屏敬了礼！ | -
 a_north-korea_ready0 | 检阅 | [white-glove neat, chin up on 检阅] 楼房竣工，请您检阅。 | -

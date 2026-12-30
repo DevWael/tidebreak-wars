@@ -1,23 +1,23 @@
 e_usa_greeting0 | 凉 | [low, unhurried, like a neighbour's advice] 把咖啡喝了吧，指挥官。 [dry, level, half a breath before 凉] 从天亮起，我就看着它凉下去。 | -
 e_usa_defeat0 | 躲 | [looks back over the years, level] 四十年了， [slows, tastes the strange words] 我一直在找能赢我的人。 [warms downwards, a smile on 躲] 您躲到哪儿去了？ | -
-e_usa_victory0 | 回家 | [stated low, without any shine] 我赢了，指挥官。 [turns to the lit windows, soft on 回家] 不过今晚，大家都回家睡觉。 [nearly to herself, last word laid down] 这个更让我高兴。 | -
-e_france_greeting0 | 胆子 | [cool, compares the two watches, level] 很准时，指挥官。 [narrower, slower, unbelieving, almost whispered] 一秒不差。 [stop, then purrs, long on 胆子] 您好大的胆子。 | -
+e_usa_victory0 | 回家 | [stated low, without any shine] 我赢了，指挥官。 [turns to the lit windows, soft on 回家] 不过今晚，谁都能回家睡觉。 [nearly to herself, last word laid down] 这比赢更好。 | -
+e_france_greeting0 | 真大 | [cool, compares the two watches, level] 很准时，指挥官。 [narrower, slower, unbelieving] 一秒不差。 [short stop, then purrs, long on 真大] 您胆子可真大。 | -
 e_france_defeat0 | 很好 | [circles the word slowly, voice held up] 您打得…… [suddenly sincere, 很好 low and bare] 很好。 [shakes it off, brisk] 行了，我说完了。 [irony returns, end lifted] 可别听习惯了。 | -
 e_france_victory0 | 嗓门 | [velvet, smooth and slow] 我赢了， [weighs it, lands softly on 嗓门] 连嗓门都没提高。 [sideways glance, generous, floating up] 您也该试试，指挥官。 | -
 e_germany_greeting0 | 收好 | [small bow, name like a stamp, firm] 我是布林克韦特。您好，指挥官。 [pained, slower on 收好] 等您收好那堆箱子， [drawer opens, orderly and even] 我们就开始。 | -
 e_germany_defeat0 | 正确 | [tired, dutiful, even] 我检查了三遍。 [one tone lower, plain] 您赢了。 [struggles, then 正确 low and firm] 很遗憾，结果正确。 | -
 e_germany_victory0 | 一起 | [ticked off, even, no fuss] 我赢了。 [holds it out, unexpectedly shy, softer] 指挥官，这把扫帚给您。 [rolls up his sleeves, warm on 一起] 咱们一起打扫干净。 | -
-e_pakistan_greeting0 | 吵架 | [long noble vowel, wide open] 欢迎，指挥官。 [fatherly, softer] 那把椅子是您的。 [bows low, laughing warmly on 吵架] 先歇歇，咱们再吵架。 | -
+e_pakistan_greeting0 | 吵架 | [noble, wide open] 欢迎，指挥官。 [fatherly, softer] 那把椅子是您的。 [low, laughing warmly on 吵架] 先歇歇，再吵架。 | -
 e_pakistan_defeat0 | 真是 | [astonished, slow and low] 在自己家里，输给了客人。 [recites it gently, a little sing-song] 我总说，您就当自己家…… [silence, then opens warm and wide on 真是] 今天，还真是了。 | - | moment=He should be angry, and finds that he is proud of you. He says this courtesy to every guest; today it has simply come true, and he smiles.
 e_pakistan_victory0 | 茶 | [low, truly sorry] 请原谅，指挥官。 [embarrassed, soft, as if he had spilled something] 我好像……赢了。 [brightens gently, slopes down on 茶] 给您倒杯茶，好吗？ | -
 e_ukraine_greeting0 | 可算 | [splashes to a stop, hoarse, highest on 可算] 指挥官！可算来了！ [stumbles over his words, breathless] 等您的工夫，我绕海湾跑了两圈！ [already turning away, voice fading] 再来一圈！ | -
 e_ukraine_defeat0 | 超过 | [one loud laugh, stunned on 超过] 哈！您超过我了！ [falls down a pitch, really asking] 怎么做到的？ [indignant and delighted, bouncing] 我都飞起来了！ [begging, quick, like a boy] 再来！再来一次！ | -
 e_ukraine_victory0 | 谁 | [two quick leaps, voice cracking] 赢啦！我赢啦！ [big warm squeeze, vowels bursting] 您打得真棒！ [freezes, thin little voice] 等等…… [speeds off, highest on 谁] 我的车，谁在开呀？ | -
-e_russia_greeting0 | 冬天 | [breath through the beard, no reproach] 您来晚了。 [long nothing, then deep on 冬天] 冬天先到了。 | -
+e_russia_greeting0 | 冬天 | [breath through the beard, no reproach] 您来晚了。 [one breath, then deep on 冬天] 冬天先到了。 | - | speed=normal
 e_russia_defeat0 | 您 | [hollow, counting old years] 我以为，冬天够厉害了。 [waits, warm under the bass on 您] 后来，您来了。 | -
 e_russia_victory0 | 安静 | [plain, worn thin] 我赢了。 [softer, asking a favour] 别说话。 [listens outwards, only breath, rising slightly] 听见了吗？ [lets 安静 settle softly like snow] 多安静。 | -
 e_china_greeting0 | 最喜欢 | [courteous and level, pages turning] 您的每一局，我都研究过，指挥官。 [even steps, unhurried, cherishes 最喜欢] 今天，您会犯我最喜欢的那个错。 | -
-e_china_defeat0 | 您的名字 | [searches, finds nothing, low honest wonder] 最后那一步，我书里没有。 [gathers herself, a little firmer] 我要把它补进去， [softer, weight on 您的名字] 署上您的名字。 | -
+e_china_defeat0 | 您的名字 | [searches, finds nothing, low honest wonder] 最后那一步，我书里没有。 [gathers herself, a little firmer] 我要把它补进去， [softer, slower, weight on 您的名字] 署上您的名字。 | - | speed=normal
 e_china_victory0 | 我 | [comforting, soft, close to your ear] 别难过，指挥官。 [end of term, clear, slightly brighter] 今天，您学到了很多。 [tiny pause, nearly shy, light on 我] 我也是。 | -
 e_egypt_greeting0 | 没干 | [street wedding, arms wide, running] 指挥官！欢迎欢迎！ [slows himself, pressing down] 过桥慢点…… [suddenly high, alarmed] 慢点！ [pleads, laughing, up on 没干] 水泥还没干呢！ | -
 e_egypt_defeat0 | 桥 | [one big sigh, already smiling] 您赢了，我的朋友！ [catches fire, runs up to 桥] 可您看见我的桥没有？ [thick voice, one long proud line] 你们那么多人，它全扛住了！ | -
@@ -25,6 +25,6 @@ e_egypt_victory0 | 我妈 | [roars, stamping on the table] 我赢啦，朋友！
 e_north-korea_greeting0 | 站着 | [exact nod, level timetable voice] 指挥官。我从昨天起就在这儿。 [站着 trips one step, lower] 站着。 [recovers, reads the rule evenly] 计划里没有椅子。 | -
 e_north-korea_defeat0 | 了不起 | [steady, facing the camera] 正式通报：我方失利。 [voice closer, lower] 小字部分： [one warm step, trips on 了不起] 您非常了不起。 [even again, stamped shut] 获批了。 | -
 e_north-korea_victory0 | 湿 | [public square, loud, equal steps] 正式通报：我方获胜。 [polite and firm, barred door, no melody] 请大家不要进来。 [lower, secretly tender on 湿] 地刚拖过，还湿着。 | -
-e_iran_greeting0 | 鸟儿 | [caress, soft and high] 数数星星吧，指挥官。 [strolls on, long and light] 多了七颗。 [closer, tiny claw in 鸟儿, hard edge] 那七颗，是我的鸟儿。 | -
+e_iran_greeting0 | 鸟儿 | [caress, soft and high] 数数星星吧，指挥官。 [strolls on, long and light] 多了七颗。 [closer, a tiny hard edge on 鸟儿] 那是我的鸟儿。 | -
 e_iran_defeat0 | 月亮 | [hands it over, silk with a low crease] 天空归您了，指挥官。 [further off, then stops] 走的时候…… [sparkles again, soft claw on 月亮] 别忘了关月亮。 | -
 e_iran_victory0 | 躲起来 | [strokes the words, satisfied, low] 天空是我的了。 [housewifely, light, seeds trickling evenly] 我的鸟儿，我数了两遍，指挥官。 [warm and simple, long on 躲起来] 有一只，就爱躲起来。 | -

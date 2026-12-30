@@ -1,0 +1,162 @@
+# The story of Station Ten: Gleb, Henning Brinkwerth and a brand-new machine with half a handbook
+m_ten1_briefing0 | 干 | [breath like cold smoke, then few words] {1962年|一九六二年}的包裹。盐湖一直留着。 [long nothing] 今天…… [sinks to the bottom, 干 dry and lowest] 湖干了。 | -
+m_ten1_briefing1 | 收据 | [clears his throat, stiff and level] 收件人是我们家。 [proud, slower, 收据 ironed flat and long] 我有收据。 | -
+m_ten1_briefing2 | 也 | [flat, does not look up, 也 drags] 我也有收据。 [already past him, dropping down] 把箱子打开，指挥官。 | -
+m_ten1_hello0 | 我的名字 | [hearty, rings across the lake] 早上好！ [slower, all weight on 我的名字] 包裹上写着我的名字。 [pleased, crisp, each word shut firmly] 工工整整的正楷。 | -
+m_ten1_three0 | 全开 | [counts, no melody] 三个箱子。一个是我们的。 [a breath, then heavy on 全开] 三个全开。 | -
+m_ten1_bolts0 | 我父亲 | [turns one over, voice nearly nothing] 螺栓…… [rough, 我父亲 nearly without voice] 我父亲订的。 [back to work, a shade too quick] 那两辆坦克，总算能装完了。 | 螺栓……我父亲订的。那两辆大车，总算能装完了。
+m_ten1_clocks0 | 四百个 | [bursts out, high] 小心！ [running, words over each other] 那是我父亲的布谷鸟钟！ [voice cracks upward on 四百个] 整整四百个！ | -
+m_ten1_ring0 | 谁都 | [eyes shut, slow, words far apart] 全在响。 [suffers patiently, long flat 谁都] 这下谁都知道我们在哪儿了。 | -
+m_ten1_awake1 | 十号站 | [pops up, bright and breathless] 早上好！ [prouder still, stumbles, lands on 十号站] 我是十号站！ [a little lower, eager to know] 现在还是{1962年|一九六二年}吗？ | -
+m_ten1_no0 | 不是 | [one stone, laid down carefully] 不是。 | -
+m_ten1_late3 | 迟到 | [one frightened second, 迟到 squeaked high] 那我迟到了！ [falls straight into joy, racing] 我马上启动大海！ | -
+m_ten1_who0 | 谁 | [indignant, 谁 loud and long] 谁让它启动大海的？ [breaks off, faster, voice dropping behind it] 我们还站在里面呢！ | -
+m_ten1_up0 | 运上去 | [firm, one long pull on 运上去] 把它运上去，指挥官。 [lower, that is all] 要塞在高处。 | -
+m_ten1_truck1 | 再来一次 | [giggling, still dizzy, quick] 卡车翻了！真刺激！ [small and sweet, begging, long on 再来一次] 再来一次嘛！ | -
+m_ten1_truck-wet1 | 游泳 | [amazed, long on 游泳] 卡车去游泳了！ [out of breath, hardly believes it] 真刺激！ [tiny, on tiptoe, hoping] 再来一次嘛！ | -
+m_ten1_arrives1 | 做得好 | [bursts in, all in one breath] 原来是演习！我最喜欢演习了！ [suddenly small, 做得好 asked very softly] 我做得好吗？ | -
+m_ten1_stood0 | 站在里面 | [drops fall between the words, low] 你把海叫来了。 [no blame, only weight on 站在里面] 我们还站在里面。 | -
+m_ten1_thanks0 | 谢谢 | [opens wide like a window, sings it] 谢谢夸奖！ | -
+m_ten1_crane0 | 吊车 | [content, even as a clock, 吊车 polished] 我的吊车已经出发了。 [neat, lower, closes the matter] 箱子由它来收。 | -
+m_ten1_property0 | 我的东西 | [doorbell manners, smooth, 我的东西 slightly longer] 您好，我来取我的东西。 [mild, unhurried, the end stays level] 麻烦您准备一下。 | -
+m_ten1_fragile0 | 易碎品 | [high, horrified, 易碎品 nearly cracks] 上面写着易碎品！ [pleads down the line, panting] 大家开火轻一点！ | 上面写着易碎品！大家都轻一点！
+m_ten1_guards0 | 守卫 | [climbs, bursting with pride on 守卫] 我把我的守卫都叫来帮忙啦！ | -
+m_ten1_names0 | 叫什么 | [all the air goes out, falling] 啊…… [tiny, slower, sinking on 叫什么] 他们还不知道你们叫什么。 | -
+m_ten1_scarf1 | 不摘 | [teeth together, clipped, shivering slightly] 水很冷。 [stubborn, 不摘 flat and heavy] 围巾不摘。 [lower, quicker, looks away] 我派坦克来。 | 水很冷。围巾不摘。我派车来。
+m_ten1_leaves2 | 差一点点 | [presents it, broad and grand] 大海回家喽！分秒不差！ [boasting stops, shrinks on 差一点点] 就差一点点！ [small, rising, and waits] 我做得好吗？ | -
+m_ten1_praise0 | 机器 | [unsure, behind his hand, half whispered] 哪有人夸机器的，指挥官。 [a stop, breath out] 它只是…… [slower, no longer believes 机器] 一台机器。 | -
+m_ten1_page0 | 断在 | [reading aloud, a proud beginner, bright] 我的手册到第五十页就没了， [same tune, 断在 lifts, cut off mid-flight] 正好断在—— | -
+m_ten1_half0 | 保险柜 | [friendly, quite without surprise, level] 那当然。 [slower, leans with pleasure on 保险柜] 另一半，锁在我们家保险柜里。 | -
+m_ten1_what0 | 什么 | [bass goes down cellar stairs, 什么 stretched] 那另一半，写的是什么？ | -
+m_ten1_brakes0 | 刹车 | [thinks first, then 刹车 proud and bright] 好像是……刹车！ | -
+m_ten1two_three0 | 要塞 | [slow, shares it out evenly] 三个箱子。一个是我们的。箱子您开。 [easy as a tin, 要塞 light, unhurried] 要塞我来开。 | -
+m_ten1two_fort-ours1 | 门铃 | [breathless on the stairs] 那是我的要塞！ [truly wounded, thin voice, highest on 门铃] 你们连门铃都没按！ | -
+m_ten1two_rockets-on1 | 您的眼睛 | [plain fact, low gravel, level] 南边的箱子，我的火箭够得着。 [slower, saying 您的眼睛 costs him something] 可得靠您的眼睛，指挥官。 | 南边的箱子，我的人够得着。可得靠您的眼睛，指挥官。
+m_ten1two_shut0 | 大个子 | [knocks in time, cheerful] 门关着呢！ [looks up and up, 大个子 called wide] 得找个大个子来开！ | -
+m_ten1two_bell6 | 更大的 | [forgiving, smooth, sloping gently down] 看来，你们没听见门铃。 [gently proud, longer on 更大的] 我带了个更大的来。 | -
+m_ten2_briefing0 | 差不多全了 | [recites it, bright and careful] 手册一共一百页。我有五十页。 [does the sum, 差不多全了 flies up] 差不多全了！ | -
+m_ten2_briefing1 | 三道锁 | [corrects her kindly, level and quick] 另外五十页在河汊要塞。 [proud, tender, slower on 三道锁] 保险柜有三道锁。 | -
+m_ten2_briefing2 | 三辆坦克 | [bored nod, low and flat] 三道锁。 [same tone, sum closed with 三辆坦克] 那就三辆坦克，指挥官。 [afterthought, mumbled lower into the beard] 再带几个兵。 | 三道锁。那就三辆车，指挥官。再带几个人。
+m_ten2_march3 | 敲门 | [low, done with waiting] 坦克够了。 [a breath, then 敲门 almost friendly] 我们去敲门。 | 车够了。我们去敲门。
+m_ten2_hello0 | 快一倍 | [rushing past, bright and loud] 现在大海归我管啦！ [overtakes herself, leaps up on 快一倍] 比老前辈快一倍！ | -
+m_ten2_field0 | 田里 | [urgent for him, slightly quicker, low] 快点建，指挥官。 [sees it coming, 田里 sinks slowly] 我的坦克还停在田里。 | 快点建，指挥官。我的车还停在田里。
+m_ten2_early0 | 做得好 | [announced broad and beaming, very loud] 涨潮啦！提前了四分钟！ [quiet at once, hopeful rise on 做得好] 我做得好吗？ | -
+m_ten2_float0 | 刚才 | [begins, loses the breath] 我的坦克…… [barely a hum, 刚才 long like goodbye] 刚才还在田里。 | 我的车……刚才还在田里。
+m_ten2_nicely0 | 好看 | [honest wonder, 好看 soft and round] 它们漂得真好看！ | -
+m_ten2_fair0 | 厨房 | [two even scales, 厨房 a tap higher] 您拜访我的保险柜，我拜访您的厨房。 [satisfied, comes down to rest] 很公平。 | -
+m_ten2_sorry0 | 真的 | [bouncing on the beat, cheerful weight on 真的] 别怕，是演习！子弹是真的。 [lower, has reassured herself] 第十二页就是这么写的。 | 别怕，是演习！响声是真的。第十二页就是这么写的。
+m_ten2_evening0 | 现在 | [mild and regretful, running even] 不早了，明天还要上班。 [harder, firm knock on 现在] 我们现在就收尾。 | -
+m_ten2_locks0 | 不碰 | [hushed, nearly on tiptoe] 要塞开了。 [craftsman's respect, slower, 不碰 just breath] 亨宁的锁，我不碰。 | -
+m_ten2_opened1 | 一个下午 | [hurt, slow, higher at the end] 三道锁，全开了？ [admiration gets in, 一个下午 warm and long] 就一个下午？ | -
+m_ten2_copy1 | 总要 | [smells smoke, brief, low and clipped] 手册烧了。保险柜里还有一份。 [deep respect, lower, leans on 总要] 亨宁总要留一份。 | -
+m_ten2_read1 | 特别和气 | [high, out of breath] 太好了！ [chatting on, bright, 特别和气 sung high] 刚才有位先生，特别和气，也来要我那一半！ | -
+m_ten2_told0 | 怎么 | [very even, slower and deeper towards 怎么] 那你怎么说的？ | -
+m_ten2_gave0 | 给他 | [best surprise in the world, 给他 bounces] 我给他啦！ [whispers it, sure of a yes] 我做得好吗？ | -
+m_ten2_please0 | 请 | [amazed at himself, 请 light and raised] 我只说了声“请”。 [slows down, touched, lower] 真是台有教养的机器。 | -
+m_ten2_wait-ferry0 | 从来 | [informative, one even line] 我的信使在等渡轮。 [pure faith, 从来 longer, never warmer] 渡轮从来不晚点。 | -
+m_ten2_caught2 | 什么都 | [breathless, 什么都 in one high gulp] 两半齐啦！这下我什么都知道了！ [dives in, racing, tongue tripping] 我来念第五十一页！ | -
+m_ten2_german0 | 德文 | [stops short, tiny] 啊…… [baffled, 德文 drawn out, softly] 这一半是德文的。 | -
+m_ten2_not-german0 | 看不懂 | [long look, then 看不懂 dry and flat] 我看不懂德文。 | -
+m_ten2_not-russian0 | 你们那一半 | [fair is fair, 你们那一半 returned evenly] 我也看不懂你们那一半。 [softer, already leaving] 各位晚安。 | -
+m_ten2_together0 | 一起 | [leaps up, solved it, 一起 swings wide] 那你们一起念给我听嘛！ [suddenly small, longing] 就像睡前故事！ | -
+m_ten2_number0 | 电话 | [from the dark, creaking low] 指挥官…… [drags 电话 slowly over gravel] 我们有亨宁的电话号码吗？ | -
+m_ten3_briefing0 | 履带 | [wide and festive] 欢迎来到我的海岸。 [lower, tighter, weight on 履带] 请先把履带擦干净。 | -
+m_ten3_briefing1 | 听 | [reads his own sentence, low, dull] 另一半，我们一起读。 [brief hope, half a tone up] 他读。 [heavy, already in the chair] 我听。 | -
+m_ten3_briefing2 | 说什么 | [cartwheel in the voice, bright] 今天试运行！ [a solemn promise, 说什么 raised high] 你们说什么，我就做什么！ | -
+m_ten3_page0 | 拉杆 | [notary's voice, 拉杆 placed with care] 第五十一页：大海听从拉杆。 [practical, following the line, lighter] 人站在旁边，海就动。 | -
+m_ten3_stops0 | 停 | [slow, savours the footnote] 人一离开， [a silence, then 停 lands neatly] 海就停。 | -
+m_ten3_strangers0 | 你们 | [very official, flat fast reading voice] 第三页：陌生人不得靠近拉杆！ [works it out, slower, lifts 你们] 你们是陌生人。 [small, truly sorry] 不好意思！ | -
+m_ten3_moves1 | 一模一样 | [voice breaks into a boy's] 动了！ [every syllable a medal, 一模一样 highest] 跟书上写的一模一样！ | -
+m_ten3_come1 | 坐船 | [firm and low, do not move] 待在那儿，指挥官。 [flat, holds back a remark] 亨宁要水。 [a stop, then 坐船 very dry] 他坐船来。 | -
+m_ten3_rest0 | 做什么 | [skipping, half singing, bounces on 做什么] 你们说什么，我就做什么！ [suddenly tiny, wants to know] 是不是很棒？ | -
+m_ten3_high3 | 走着 | [splendid as the opera, 走着 sinks, appalled] 参加朗读会，哪能走着来！ [brighter, courteous, ends up] 请派人护送！ | -
+m_ten3_leave0 | 放开 | [calls it far, 放开 high before all manners] 快放开拉杆，拜托！ [faster, a little lower, breathless] 我的船要搁浅了！ | -
+m_ten3_second1 | 总得 | [composed, not one tone higher] 我还有第二艘船。 [good advice, lifted on 总得] 人总得有第二艘船。 | -
+m_ten3_moored1 | 一号 | [proud, ticks it off aloud] 二号朗读者到啦！ [impatient, 一号 called into the distance] 该一号啦！ | -
+m_ten3_ground1 | 陆地 | [engine idling, deep steady drone] 我坐坦克来。 [explained patiently, 陆地 long and low] 坦克得走陆地，指挥官。 | 我坐车来。车得走陆地，指挥官。
+m_ten3_low3 | 躺下 | [small, polite, voice slipping] 打扰一下。 [pulls every word upright, holds on] 我的船…… [bare, 躺下 slides slowly down] 躺下了。 | -
+m_ten3_yes1 | 好 | [jumps out, bright, surprises him] 好！ | -
+m_ten3_older1 | 更旧的 | [flat, unmoved] 那辆是旧坦克。 [a dark little pride warms 更旧的] 我还有更旧的。 | 那辆是旧车。我还有更旧的。
+m_ten3_both1 | 欢迎 | [correct and dry] 第五十二页。 [caught by the word, 欢迎 slows, softens] 亲爱的同事，欢迎你。 [quiet and shy, hands it over] 该您读了。 | -
+m_ten3_glad1 | 很高兴 | [flat as a gas bill, stumbles over 很高兴] 你能来，我们很高兴。 [mutters, lower, ears hot] 谁写的这种东西？ | -
+m_ten3_page-three0 | 第三页 | [high with alarm, 第三页 the peak] 是我的守卫！他们才读到第三页！ [lower and close, almost ashamed] 他们读得慢！ | -
+m_ten3_louder0 | 大声点 | [against a storm, shouted on one height] 第五十三页。守卫可以回家了。 [elbows him, hoarse, 大声点 on top] 大声点，格列布！ | -
+m_ten3_shout0 | 回家 | [huge and slow, from the chest] 守卫！可以！ [回家 rolls out wide over the sea] 回家了！ | -
+m_ten3_nine-now0 | 插图 | [sports reporter, racing and loud] 他们读到第九页了！ [melts, 插图 long and sweet] 他们喜欢插图！ | -
+m_ten3_end-of-page3 | 做得好 | [cheers, all out of breath] 他们回家啦！ [to one, eager, upward leap on 做得好] 我做得好吗？ [to the other, faster, lower] 好吗？ [back again, thinner] 好吗？ | -
+m_ten3_away0 | 走开 | [over his shoulder, 走开 snapped short] 安静。走开。 [back in the line, flat, much quieter] 我在读书。 | -
+m_ten3_exactly0 | 做什么 | [all the bounce gone, low] 好…… [careful, slow, 做什么 placed softly] 你说什么，我就做什么。 | -
+m_ten3_gone0 | 不见 | [breaks off reading, low and bare] 格列布…… [quiet as an empty room, 不见 barely voiced] 它不见了。 [no reproach, soft, one slow rise] 您跟它说了什么？ | -
+m_ten3_told0 | 走开 | [answers, then hears it, 走开 fading] 我叫它走开…… [air leaves, voice drops] 它很听话。 | -
+m_ten3two_wet-tank0 | 试过了 | [water at the hatch, still slow to alarm] 放开拉杆，指挥官。 [for the record, slow, very level] 我的坦克不会游泳。 [very dry for a wet man, 试过了 drops] 试过了。 | 放开拉杆，指挥官。我的车不会游泳。试过了。
+m_ten3two_swim0 | 海水 | [reads it fast and firm] 第九页：守卫不会游泳。 [urgent, still correct, 海水 called out] 放海水，指挥官，拜托！ | -
+m_ten4_briefing0 | 不见 | [official tone, but 不见 comes out hollow] 十号站不见了，大海也停了。 [slower, quieter, no form left] 水退下去，再没回来。 | - | moment=The new machine has run away. Henning reads it out like an official notice; then he looks at the empty bay, and the water has stayed away as well.
+m_ten4_briefing1 | 我 | [to his boots, breath first] 它进了丛林。 [takes the blame, 我 low and plain] 是我叫它走的。 | -
+m_ten4_briefing2 | 大家 | [firm, order restored] 那就去找它。 [warmer, wide on 大家] 大家一起去。 [mild, dry, one tone lower] 还有，小声点，格列布。 | -
+m_ten4_game0 | 最爱 | [small and damp, then lights up] 你们在找我吗？ [tries to stay low, 最爱 bursts out anyway] 我最爱这个游戏了！ [giggling, tries to be quiet] 还远着呢！ | -
+m_ten4_too0 | 也 | [quick, under his breath, 也 tapped exactly] 它的守卫也在找它。 [a tone lower, dislikes it] 还开着坦克。 | 它的守卫也在找它。还开着大家伙。
+m_ten4_cold10 | 远了 | [pops out high, all glee] 远了远了！ | -
+m_ten4_warm10 | 近了 | [squeezed thin, high, little air] 近了近了！ | -
+m_ten4_radar10 | 作弊 | [startled whisper, quick and sharp] 在那儿！雷达找到了。 [lower, ashamed, 作弊 almost swallowed] 别告诉它我们作弊了。 | -
+m_ten4_found12 | 找到 | [bursts out radiant, 找到 long and high] 找到我啦！ [muffled in a hug, lower] 你们真厉害！ | -
+m_ten4_order0 | 命令 | [starts gently, does not trust it] 回来。 [stiffer, hides behind 命令, a little louder] 这是命令。 | -
+m_ten4_exact1 | 走开 | [quotes him, same tune, 走开 clipped] 你说过：走开。 [helpful, clear and light, no anger] 你说什么，我就做什么。 | -
+m_ten4_off12 | 往北 | [slow, forgets to be official] 它蹚着海水走了。 [clears his throat, 往北 exact again, level] 我想，是往北。 | -
+m_ten4_cold20 | 好远好远 | [short, teeth chattering] 远了！ [one long low shiver, weight on 好远好远] 好远好远！ | -
+m_ten4_warm20 | 憋着气 | [a hiss about to burst] 近了近了！ [cheeks full, 憋着气 squeaks out] 我憋着气呢！ | -
+m_ten4_friendly0 | 和气 | [much too casual, light, slightly sung] 格列布，您试过…… [on tiptoe, 和气 rises very softly] 和气一点吗？ | -
+m_ten4_never0 | 什么时候 | [one slow breath in, then sincere, rising] 什么时候？ | -
+m_ten4_radar20 | 别说 | [practised criminal, lips closed, low] 雷达又找到它了。 [lower still, 别说 sealed tight] 我们什么都别说。 | -
+m_ten4_found22 | 怎么 | [bursts out, delighted] 又找到我啦！ [hushed, truly curious, 怎么 drawn upwards] 你们怎么做到的？ | -
+m_ten4_lunch0 | 午休 | [formal, nervous, too even and careful] 我给你做了一张时间表。 [the best part, 午休 hopeful and brighter] 还有午休。 | -
+m_ten4_beautiful1 | 漂亮 | [slow, in awe, 漂亮 hardly breathed] 真漂亮。 [remembers, lower, lets go] 可是他说过：走开。 | -
+m_ten4_off22 | 记性 | [praises it, 记性 hurts, a shade lower] 它记性真好。 | -
+m_ten4_whisper0 | 小声说话 | [barely voiced, thinking] 东边，我想。 [one listening breath, sinks softly into 小声说话] 那边有人在小声说话。 | -
+m_ten4_cold30 | 接着找 | [begins the game brightly, voice falters] 远了！ [the real voice, very small, leans on 接着找] 接着找我，好吗？ | -
+m_ten4_warm30 | 小声点 | [grown up all at once, low] 近了。 [softer still, 小声点 stroked tenderly] 不过，请小声点。 | -
+m_ten4_radar30 | 等我们 | [exact, then the voice softens] 它不动了。 [realises it, 等我们 gently slows down] 我想，它在等我们。 | -
+m_ten4_found32 | 今天的事 | [hushes you with a smile] 嘘。老前辈在这儿睡觉。 [close, private, a small pride in 今天的事] 我在给它讲我今天的事。 | -
+m_ten4_snores0 | 零钱 | [one soft sleeping breath, no letters] 呼…… [from far below, 零钱 still courteous] 请自备零钱。 | -
+m_ten4_now1 | 说吧 | [firm and close, urging on 说吧] 就现在，格列布。说吧。 [quicker, lower, turned to the noise] 守卫我们来挡。 | -
+m_ten4_i0 | 我 | [on his knees, a low rasp] 十号站。 [opens his mouth, only breath follows] 我…… | -
+m_ten4_longer0 | 太难了 | [rough, almost pleading, hard on 太难了] 太难了。 [over his shoulder, hurried] 再打一会儿，指挥官。 | 太难了。再等一会儿，指挥官。
+m_ten4_nearly0 | 对 | [encouraging, loud and warm, climbing] 就差一点了，格列布。 [a teacher's hint, 对 held out long] 第一个字是“对”。 | -
+m_ten4_sorry2 | 对不起 | [cap off, hardly a voice] 对不起…… [breath, then simply] 回来吧。 [the last stone falls, lower] 请你回来。 | -
+m_ten4_book0 | 对不起 | [curious, 对不起 climbing into a question] 对不起？ [leafing fast, light, forward and back] 手册里没有这个词。 | -
+m_ten4_write0 | 写进去 | [short breath, then daring weight on 写进去] 那我们就写进去。 [writes as he speaks, slow and solemn] 第一百零一页。 | -
+m_ten4_sea1 | 回来 | [sunrise, straight up to 回来] 那我回来啦！ [off already, trailing the words] 我去启动大海！ | -
+m_ten4_slowly0 | 慢点 | [a smile inside the beard] 慢点。 | -
+m_ten4_slowly20 | 慢点 | [flying past at full speed, one breath] 慢点慢点慢点！ | - | moment=Gleb asked her to go gently. Station Ten agrees at once and calls his word back to him three times, faster than anybody has ever said it.
+m_ten4two_briefing2 | 热热闹闹 | [soft, every word on tiptoe] 那格列布去找它，悄悄地。 [swells, lets 热热闹闹 ring] 您去挡住守卫，热热闹闹地。 | -
+m_ten4two_shy10 | 不出来 | [from the leaves, muffled, 不出来 stubborn, short] 我不出来！ [higher, smaller, little air] 守卫会看见我的！ | -
+m_ten4two_shy20 | 先 | [one sharp hiss] 嘘！有守卫！ [squeezed whisper, 先 pushed ahead, rest tumbles] 得先让他们回家！ | -
+m_ten5_briefing0 | 都 | [deep contented breath] 孤山的春天。 [pouring, in no hurry, 都 warm and wide] 两边的人都来了，茶也煮上了。 | -
+m_ten5_briefing1 | 自己 | [gruff as weather, 自己 sinks slowly] 今天，大海归十号站自己管。 [warmth leaks out, quickly hidden again] 它第一天上班。 | -
+m_ten5_briefing2 | 不紧张 | [too fast, voice shaking, insists on 不紧张] 我不紧张！ [stops short, wants to know] 紧张是什么？ | -
+m_ten5_sandwiches0 | 两辆坦克 | [calls it downhill, light and open] 早上好，指挥官！我带了三明治！ [remembers them, proud, booming on 两辆坦克] 还有两辆坦克！ | 早上好，指挥官！我带了三明治！还有两个大家伙！
+m_ten5_used0 | 习惯 | [dry and brisk, introduces him] 这就是哈特姆，指挥官。 [softens, 习惯 lands a little late] 慢慢就习惯了。 | -
+m_ten5_there2 | 忘了 | [frozen smile, lips not moving] 大家都在看我。 [a thread of a voice] 大海是怎么弄的来着？ [panic swallowed, 忘了 squeezed thin] 我忘了！ | -
+m_ten5_nerves1 | 帮帮它 | [doctor at the bedside, steady] 它只是紧张。 [lower, asks a favour, 帮帮它 opens warmly] 帮帮它，指挥官。 [exact directions, quicker] 拉杆在广场上。 | -
+m_ten5_department0 | 检查 | [talking in her sleep, softly precise on 检查] 第一天上班，都要接受检查。很抱歉。 [sighs, a family matter] 是我的老部门。 | -
+m_ten5_not-always0 | 总是 | [low and narrow, almost bored] 他们从沙滩上过来了。 [one dark note] 好。 [wise from wet boots, leans on 总是] 沙滩可不总是沙滩。 | -
+m_ten5_colleague0 | 最喜欢 | [greets an old friend, sings out 最喜欢] 啊，大海！我最喜欢的同事！ [lower, sly and teasing] 这下他们得坐船了！ | -
+m_ten5_high1 | 坐船 | [alert, quick and clear, 坐船 lifts] 水涨了！他们改坐船来了。 [tired of offices, lower and drier] 他们干什么都有表格。 | -
+m_ten5_beginning0 | 开头 | [a spark catches, voice jumps on 开头] 我想起开头了！ [step by step, slower, very careful] 先是水。 [asks it, hoping hard, small] 然后……还是水？ | -
+m_ten5_nearly-all0 | 差不多 | [soft and steady, 差不多 carried warmly] 差不多就是这些。 [breathes it with her] 慢慢呼吸。 | -
+m_ten5_low1 | 亲自 | [sits up in her sleep, 亲自 hushed] 督察亲自来了。 [good manners first, softly even, half asleep] 请给他搬把椅子。 | -
+m_ten5_chair0 | 那么大 | [voice climbs to 那么大, then slides down] 我没有那么大的椅子。 | -
+m_ten5_alone1 | 自己 | [clear, no wobble at all] 放开拉杆！我想起来了！ [new, lower, quite sure of 自己] 我自己能行！ | -
+m_ten5_let1 | 放手 | [one long breath, opens on 放手] 放手吧，指挥官。 | -
+m_ten5_watch2 | 一秒不差 | [breath in, then full of wonder] 水涨满了…… [tries to be exact, 一秒不差 unsteady] 一秒不差。 | -
+m_ten5_asks-not0 | 没问 | [breath only, stops the table] 听…… [slower, wonder opens on 没问] 这回，它没问。 | -
+m_ten5_well0 | 很好 | [stands before her, throat dry] 十号站…… [quite easy now, 很好 low, warm, open] 你做得很好。 | -
+m_ten5_first0 | 第一个 | [indignant, voice thick, 第一个 breaking upwards] 这话，我本来想第一个说的！ | -
+m_ten5_eye0 | 哭 | [calls it out, voice full of water] 做得好，小家伙！ [thick, lower, 哭 asked gently] 洛蕾塔，你哭了吗？ | -
+m_ten5_sea-water0 | 做得好 | [straight face, thin ice] 是海水…… [gives up, all the warmth on 做得好] 做得好，十号站。 | -
+m_ten5_passed0 | 同事 | [one soft stamp] 检查通过。 [equals now, leans gently on 同事] 做得好，同事。 [drifting off, content, slower and softer] 请关灯。晚安。 | -
+m_ten5_page0 | 开心 | [soft and slow, gives up searching] 手册里没有这一页…… [finds it, 开心 hardly aloud] 我好像……很开心。 | -
+m_ten5_write0 | 写一页 | [gruff, thick voice, 写一页 quite simple] 那我们写一页。 | -
+m_ten5two_waits0 | 放开 | [flat, no hurry, 放开 set down heavily] 要是我来晚了，就放开拉杆。 [thinks it only polite, lighter] 海水会等我。 | -
+m_ten5two_siren3 | 离开 | [tears through the siren, highest on 离开] 格列布，快离开沙滩！ [scolding, lower, scared for him] 大海可不知道你是自己人！ | -
+m_ten5two_slowly0 | 一站 | [settled, heavy and sure on 一站] 我往他面前一站，他就停。 [grants him that, softer] 他有礼貌。 [brief, one tone up] 水，您来放。 | -
+m_ten5two_wet0 | 湿透 | [smooth, half a smile on 湿透] 督察湿透了。 [neutral again, level, neatly clipped] 他已经记录在案。 | -

@@ -7,7 +7,7 @@ a_germany_flood0 | 分秒不差 | [reads the dial, level] 潮水涨满。 [tiny 
 a_germany_ebb0 | 撑得住 | [down one notch, plain] 潮水退了。 [quicker, by the way] 我下去踩过。 [heel down on 撑得住, full stop] 撑得住。 | -
 a_germany_tide_risk0 | 上去 | [bitten, ice in it] 车又不会游泳！ [single upward knock on 上去] 上去！ [straight after, lower] 去高处！ | -
 a_germany_ship_risk0 | 深水区 | [reads it off fast, tense and flat] 船底只剩半米水！ [pushes hard on 深水区] 进深水区，马上！ | -
-a_germany_ship_aground0 | 又 | [little sigh before it, flat] 船搁浅了。 [slow, each word set down separately] 水深没人看。 [lower, through closed teeth, on 又] 又没人看。 | -
+a_germany_ship_aground0 | 又 | [little sigh before it, flat] 船搁浅了。 [slow, each word set down separately] 没人看水深。 [lower, through closed teeth, on 又] 又没人看。 | -
 a_germany_tank_drowned0 | 上过油 | [matter of fact, too short] 一辆车沉了。 [quieter, softens on 上过油] 早上我刚给它上过油。 | -
 a_germany_sea_stopped0 | 泡在水里 | [as to a child, firm on 泡在水里] 楼泡在水里，开不了工。 [sideways, one tone lower] 我早说过。 | -
 a_germany_ice_risk0 | 撑不住 | [hits 撑不住, very hard] 冰撑不住了！ [straight line, loud, in one breath] 车辆立刻上岸！ | -
@@ -23,7 +23,7 @@ a_germany_base_attacked0 | 刚刷 | [slams down, loud] 基地挨打了！ [outra
 a_germany_hq_danger0 | 修 | [strained, holding a weight] 指挥中心撑不住了！ [the peak, hard on 修] 修！ [lower, cut short] 马上修！ | -
 a_germany_building_lost0 | 图纸 | [sober, no extra tone] 楼倒了。 [firmer, unrolls 图纸 calmly] 图纸还在。 | -
 a_germany_command_lost0 | 一辈子 | [ice, almost no voice] 指挥中心没了。 [slips open, 一辈子 breaks off] 我这一辈子…… [clears her throat, quick] 算了。 [straight again, softer than before] 您继续。 | -
-a_germany_unit_lost0 | 记着 | [neat, chalk on stone] 损失一个。 [quiet, only for herself, on 记着] 我都记着。 | -
+a_germany_unit_lost0 | 记着 | [neat, chalk on stone] 损失一个。 [quiet, only for herself, on 记着] 我都记着。 | - | speed=normal
 a_germany_ship_lost0 | 真好 | [listens first, then level] 船沉了。 [half warm, rests on 真好] 她那台发动机，是真好。 | -
 a_germany_air_lost0 | 没了 | [reads aloud, hopeful edge] 飞机晚点。 [stop, crosses it out] 不对。 [same words, one tone deeper on 没了] 飞机没了。 | -
 a_germany_air_raid0 | 头顶 | [thin, loud, sharp on 头顶] 敌机到头顶了！ [lower, two short beats] 防空全开！ | 飞机到头顶了！防空全开！

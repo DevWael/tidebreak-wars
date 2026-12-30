@@ -2,7 +2,7 @@ a_iran_welcome0 | 朋友 | [near the lamp, 朋友 left hanging] 来啦，朋友�
 a_iran_winning0 | 岸 | [wakes up, leaning forward] 快赢了，朋友！ [leans out, brightest on 岸] 我看见岸了！ [pulls with him, strong and rising] 再划几下！ | -
 a_iran_losing0 | 桨 | [hard, no velvet] 他们快赢了，朋友。 [the peak, thrown hard onto 桨] 抓住桨！ [lower, bitten] 快划！ | -
 a_iran_flood_soon0 | 高处 | [velvet torn, first step] 涨潮了，我闻见了！ [second step, up] 十秒！ [third step, peak on 高处] 往高处走！ | -
-a_iran_ebb_soon0 | 深水区 | [quick slope downward] 退潮了，网都松了！ [step lower, hard] 十秒！ [lowest, 深水区 thrown far out] 船去深水区！ | -
+a_iran_ebb_soon0 | 深水区 | [quick slope downward] 退潮了，网都松了！ [step lower, hard] 就十秒！ [called far over the water, all weight on 深水区] 船快去深水区！ | - | loud=loud
 a_iran_flood0 | 睡下 | [breathes with the swell] 潮水涨了。 [tucks them in, fading on 睡下] 黑礁石，都睡下了。 | -
 a_iran_ebb0 | 螃蟹 | [lets it run out] 潮水退了。 [ear tilted, tiny smile on 螃蟹] 您听，螃蟹出来了。 | -
 a_iran_tide_risk0 | 上来 | [hoarse, from the dark] 水到车轮子了！ [one heave, loudest on 上来] 快上来！ [lower, pulling on] 去高处！ | -
@@ -35,7 +35,7 @@ a_iran_hacked0 | 风 | [frowns, slows on the vowel] 有座楼黑了。 [suspicio
 a_iran_ready0 | 不急 | [short, knotted tight] 楼好了。 [loose, half mumbled, long on 不急] 不急，夜还长。 | -
 a_iran_special_ready0 | 多少个晚上 | [reverent, hushed, slow] 王牌到了。 [tired and happy, soft lift on 多少个晚上] 我等了它多少个晚上啊。 | -
 a_iran_no_money0 | 月亮 | [empty net, short breath, unworried drawl on 月亮] 没钱了，网里只有月亮。 | -
-a_iran_low_power0 | 电厂 | [alert, sinks low with the lamp] 灯越来越小，电不够了。 [plain, without velvet, on 电厂] 盖座电厂吧。 | -
+a_iran_low_power0 | 电厂 | [alert, sinks low with the lamp] 灯越来越暗，电不够了。 [plain, without velvet, on 电厂] 盖座电厂吧。 | -
 a_iran_bad_place0 | 立不住 | [doubtful, slow, tries 立不住 softly] 朋友，这儿立不住。 [slow circle, up at the end] 您再四下看看。 | -
 a_iran_job_cancelled0 | 游走 | [light, lets it go] 取消了。 [amused, one small lift on 游走] 放回水里，让它游走吧。 | -
 a_iran_sold0 | 湿 | [weighs it, unhurried] 楼卖了。 [two bright little drops on 湿] 摸摸这钱，还湿着呢。 | -

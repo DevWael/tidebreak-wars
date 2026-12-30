@@ -161,7 +161,7 @@
   "id": "zh",
   "room": 0.45,
   "speed": {
-   "slow": 4.5,
+   "slow": 4.0,
    "normal": 5.6,
    "quick": 6.5,
    "rush": 7.3

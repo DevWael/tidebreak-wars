@@ -15,7 +15,7 @@ v_infantry_attack3 | 他们 | [dictates flat, pencil speed] 记上： [pure inno
 v_infantry_attack4 | 放假 | [fairground barker, reeling them in] 头一个到的， [pulls out the prize, 放假 ringing] 周五放假！ | 头一个到的，有蛋糕！
 v_infantry_ability0 | 这儿 | [cuts through chatter, steady down on 这儿] 哎，都看我这儿！ | 哎，都往这儿看！
 v_infantry_ability1 | 盖章 | [clerk's flat drone, stamps heavily on 盖章] 没盖章，不让进！ | 没填表，不让进！
-v_infantry_ability2 | 身边 | [bends close, rough and tender] 照应着 [slower, warm weight on 身边] 身边的人。 | 互相多照应着点。
+v_infantry_ability2 | 身边人 | [bends close, rough and tender, warm weight on 身边人] 照应着点身边人。 | 互相多照应着点。
 v_infantry_retreat0 | 掉队 | [barks, worry roughens 掉队] 谁也不许掉队！ | 大伙儿都跟上！
 v_infantry_retreat1 | 扶 | [quiet, breath spent, leans on 扶] 你，扶他一把。 | 帮帮他，慢点走。
 v_infantry_retreat2 | 有章 | [corrects them, jogging, words shaken] 没跑！ [reads it out loudly, 有章 stamped flat] 这是放假，有章！ | 没跑！今天我们休息！

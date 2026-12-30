@@ -40,7 +40,7 @@ a_china_bad_place0 | 接近 | [follows his finger, up] 这儿？不对。 [forgi
 a_china_job_cancelled0 | 不考 | [one smooth stroke] 取消了。 [lighter, twinkling, quick on 不考] 这个不考。 | -
 a_china_sold0 | 算对 | [counts coins, even, firm line under 算对] 楼卖了，账也算对了。 | -
 a_china_repair_start0 | 从头 | [low, settling in] 开始修了。 [patient, evenly downhill on 从头] 来，从头再做一遍。 | -
-a_china_enemy_power0 | 拆 | [cold, hard clap] 他们造了武器！ [short test, no smile] 第一题怎么答？ [a step lower, clipped on 拆] 拆了它！ | 他们造了个大家伙！第一题怎么答？拆了它！
+a_china_enemy_power0 | 拆 | [cold, hard clap] 他们造出武器了！ [short test, no smile] 第一题怎么答？ [a step lower, clipped on 拆] 拆了它！ | 他们造出个大家伙！第一题怎么答？拆了它！
 a_china_enemy_ready0 | 时间到 | [flat, hard on 时间到] 时间到！ [hollow, a tone higher] 他们的武器好了！ [strictness drops, warmer and faster] 千万当心！ | 时间到！他们那家伙好了！千万当心！
 a_china_strike0 | 红圈 | [sharp, not yet full] 来了！ [louder, the peak on 红圈] 红圈里的！ [lower, racing] 都出来，跑！ | -
 a_china_strike_stopped0 | 留级 | [exhales before it, level] 他们没打中。 [severe, low, drawn out to 留级] 不及格，留级。 | 他们那个没到。不及格，留级。
