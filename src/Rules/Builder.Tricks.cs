@@ -26,7 +26,7 @@ public sealed partial class Builder
     // ---- Armies that live ----
 
     private const long OfFight = 75_000L * 75_000;  // square mm: who is this near takes part
-    private const int ShortWay = 350;               // m: up to here the way home does not count
+    private const int LongWay = 450_000;            // mm: from further away nobody turns round
     private const int AFew = 4;                     // a strength
     private const int RestsFor = 60 * Second;       // so long whoever has broken off is left alone at most, or until he is home
     private readonly int[] _restsUntil;                 // for each unit
@@ -75,7 +75,8 @@ public sealed partial class Builder
             int[] group = [.. left.Where(i => _world.DistanceBetween(i, first) < OfFight)];
             left.RemoveAll(group.Contains);
             int here = MiddleOf(group);
-            if (Far(here, Base) < 130_000L * 130_000) continue; // at its own door nobody goes home
+            // At its own door nobody goes home, and from far away nobody comes back in time: on large coasts it won nothing and saved hardly anything.
+            if (Far(here, Base) is < 130_000L * 130_000 or > (long)LongWay * LongWay) continue;
             foes.Clear();
             bool any = false;
             foreach ((int enemy, int at) in Enemies())
@@ -83,9 +84,7 @@ public sealed partial class Builder
             if (!any) continue;
             own.Clear();
             foreach (int i in friends) if (Far(_world.CellOf(i), here) < OfFight) own[_world.Type[i]] += Left(i);
-            // The further it is home, the more has to be lost: they are gone for minutes, and nobody comes in their place.
-            long far = Math.Max(ShortWay, Metres(here, Base));
-            if (Force(own, foes) * 100 * far / ShortWay * far / ShortWay >= Force(foes, own) * Lost) continue;
+            if (Force(own, foes) * 100 >= Force(foes, own) * Lost) continue;
             // A few who are apart from the others fall back to them and not to the base.
             if (group.Sum(i => _world.TypeOf(i).Cost) < AFew * OneStrong && Others(group, here) is >= 0 and var others)
             {
