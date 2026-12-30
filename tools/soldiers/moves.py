@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 
 from rig import *  # noqa: F401,F403
-from rig import ARM_L, ARM_R, BONES, CAPE, CHEST, FRONT, HEAD, HIPS, ITEM, PACK, TAIL, UP, WEAPON, WHEEL, WHEEL2, Bones, Pose, facing, pitch, roll, turn, unit, yaw
+from rig import ARM_L, ARM_R, BONES, CAPE, CHEST, FRONT, HEAD, HIPS, ITEM, PACK, TAIL, UP, WEAPON, WHEEL, WHEEL2, Bones, Pose, between, facing, pitch, roll, turn, unit, yaw
 
 RATE = 16    # rows for a second of a quick movement
 TAU = 2 * np.pi
@@ -809,6 +809,133 @@ class Gloves(Style):
             p.arm(side, p.p[ARM_L if side > 0 else ARM_R] + [side * 0.22, 0.36 + 0.10 * hop, 0.05], [-side * 0.1, 1, 0], [0, 0, 1], (side, -0.2, 0.1))
 
 
+class Sneak(Tool):
+    """A spy: bent, on his toes, one hand on his collar and a case in the other. He looks over his shoulder, looks into his case, and opens locks."""
+    muzzle, pace = (0, 0.0, 0.20), 0.92
+
+    def on_hip(self, p, bone, spot, r):
+        h = p.r[HIPS]
+        p.hold(bone, p.p[HIPS] + h @ (np.asarray(spot, float) - self.bones.hips), h @ r)
+
+    def picks(self, p):
+        """The small tool waits at his belt."""
+        self.on_hip(p, WEAPON, [-0.165, 1.00, 0.115], pitch(1.45))
+
+    def case(self, p, much=0.0, far=0.0):
+        c, a = p.r[CHEST], far * much
+        grip = p.p[ARM_L] + c @ np.array([0.155, -0.525 * np.cos(a), 0]) + yaw(np.arctan2(c[0, 2], c[2, 2])) @ [0, 0, 0.02 + 0.52 * np.sin(a)]
+        p.arm(1, grip, [0.06, -1, 0.05 + 0.5 * np.sin(a)], c @ [0, 0, 1], c @ [0.5, 0, -1])
+        p.hold(ITEM, grip, between_level(c, -0.3 * a))
+
+    def shut(self, p, sway=0.0):
+        """The right hand holds the coat together."""
+        c = p.r[CHEST]
+        p.arm(-1, self.place(p, [0.010, 1.265 + 0.005 * sway, 0.215]), c @ [0.88, 0.34, 0.12], c @ [-0.2, 0.9, 0.35], (-0.85, -0.75, 0.05))
+
+    def low(self, p, t=0.0, sway=0.0, tired=0.0):
+        self.picks(p)
+        self.case(p, 0.05 * sway, 1.0)
+        self.shut(p, sway)
+
+    def stroll(self, p, twist, beat, u):
+        self.picks(p)
+        self.case(p, -twist, 0.20)
+        self.shut(p, beat)
+
+    def port(self, p, sway=0.0, bob=0.0):
+        """In a hurry he holds his hat."""
+        self.picks(p)
+        self.case(p, -sway, 0.50)
+        h = p.r[HEAD]
+        p.arm(-1, p.p[HEAD] + h @ np.array([-0.135, 0.325, 0.035]), h @ [0.80, 0.42, 0.10], h @ [0.1, -0.2, 1.0], (-1, 0.1, 0.25))
+
+    def aim(self, p, kick=0.0, sway=0.0, up=0.0):
+        self.case(p)
+        p.hold(WEAPON, p.p[ARM_R] + [-0.02, -0.12 + 0.004 * sway, 0.42 + 0.06 * kick], pitch(-up))
+        self.right(p, (-0.9, -0.5, 0))
+
+    def slung(self, p):
+        self.picks(p)
+        self.on_hip(p, ITEM, [0.275, 1.06, 0.0], np.eye(3))
+
+    def cheer(self, p, hop):
+        self.low(p)
+
+    def more(self):
+        def waits(kind):
+            def how(u, t):
+                p = Pose(self.bones)
+                breath, shift, back, bow = np.sin(TAU * round(t / 3.0) * u), wave(u), 0.0, 0.0
+                gaze = 0.28 * wave(u, 2, 0.1)
+                if kind == 1:    # over one shoulder, and over the other one
+                    back = gaze = key(u, (0, 0), (0.08, 1.45), (0.30, 1.50), (0.40, 0.15), (0.50, 0.10), (0.58, -1.40), (0.80, -1.50), (0.90, 0), (1, 0))
+                if kind == 2:    # into the mirror, or into the bag
+                    bow = key(u, (0, 0), (0.16, 1), (0.80, 1), (0.94, 0), (1, 0))
+                    gaze = gaze * (1 - bow) + 0.22 * bow
+                p.body([0.020 * shift, -0.055 - 0.005 * breath, 0], yaw(-0.20 + 0.10 * back) @ roll(-0.03 * shift), yaw(-0.12 + 0.42 * back) @ pitch(0.17 - 0.015 * breath - 0.10 * bow), yaw(gaze) @ pitch(0.02 + 0.22 * bow) @ roll(0.16 * bow * wave(u, 2)), (0.02 + 0.006 * breath,) * 2)
+                stands(p, self, ahead=0.10, out=0.34)
+                self.low(p, t, breath)
+                if bow > 0:
+                    c = p.r[CHEST]
+                    grip = p.p[ITEM] * (1 - bow) + self.place(p, [0.10, 1.445, 0.400]) * bow
+                    lifted = between(p.r[ITEM], c @ yaw(np.pi / 2 - 0.12) @ roll(0.22), bow)
+                    p.hold(ITEM, grip, lifted)
+                    p.arm(1, grip, c @ unit([-0.9 * bow + 0.05, -1 + 1.1 * bow, 0.35 * bow + 0.03]), lifted @ [0, 0, 1], (0.9, -0.75, -0.5 + 0.5 * bow))
+                    h, near = p.r[HEAD], ease((bow - 0.5) * 2)
+                    lip = p.p[HEAD] + h @ np.array([-0.075 - 0.012 * wave(u, 6), 0.070 + 0.010 * wave(u, 6, 0.25), 0.150])
+                    chest = self.place(p, [0.010, 1.265, 0.215])
+                    p.arm(-1, chest * (1 - near) + lip * near, c @ unit([0.88 - 0.35 * near, 0.34 + 0.5 * near, 0.12]), c @ [-0.2, 0.9 - 0.7 * near, 0.35 + 0.5 * near], (-0.85, -0.75, 0.05))
+                tails(p, 0.02 + 0.015 * breath, -0.02 * shift)
+                return p
+            return how
+
+        def creeps(u, t):
+            """On his toes, the knees high."""
+            p, m = gait(self, u, "walk", STRIDES["walk"] * self.pace)
+            twist = m["step"]
+            p.body([m["sway"], m["bob"] - 0.075, -0.03], yaw(-0.13 * twist) @ pitch(0.10), yaw(0.16 * twist) @ pitch(0.33 + 0.04 * m["beat"]), yaw(0.20 * wave(u)) @ pitch(0.02), (0.035 + 0.008 * m["beat"],) * 2)
+            for side, foot, tilt in m["feet"]:
+                p.leg(side, np.array(foot) * [1, 2.3, 1], tilt + (0.10 if foot[1] > 0 else 0), out=0.10)
+            self.stroll(p, twist, m["beat"], u)
+            p.p[PACK] = p.p[PACK] + [0, -0.012 * m["beat"], 0]
+            tails(p, 0.26 + 0.08 * np.cos(2 * TAU * (u + 0.13)), 0.06 * np.sin(TAU * (u + 0.1)))
+            return p
+
+        def opens(u, t):
+            """On one knee before a lock: he feels with the tool, listens, looks behind him, and then it gives way."""
+            p = Pose(self.bones)
+            back = key(u, (0, 0), (0.44, 0), (0.50, 1), (0.62, 1), (0.68, 0), (1, 0))
+            hears = key(u, (0, 0), (0.12, 0), (0.20, 1), (0.40, 1), (0.46, 0), (0.70, 0), (0.76, 0.7), (0.86, 0.7), (0.94, 0), (1, 0))
+            gives = bump(u, 0.90, 0.035)
+            p.body([0, -0.44, 0.02 + 0.02 * hears], yaw(-0.10) @ pitch(0.08), yaw(-0.10 + 0.34 * back) @ pitch(0.26 + 0.08 * hears - 0.12 * back), yaw(1.45 * back + 0.50 * hears) @ pitch(0.22 - 0.16 * back) @ roll(0.22 * hears), (0.03, 0.03))
+            p.leg(1, [0.165, 0, 0.30], out=0.22, pole=[0.40, 0.4, 1])
+            p.leg(-1, None, 1.15, out=0.25, ankle=[-0.16, 0.125, -0.42], pole=[-0.25, -0.8, 1.0])
+            feels = (1 - back) * (wave(u, 9) + 0.6 * wave(u, 14, 0.2))
+            p.hold(WEAPON, [-0.045 + 0.004 * feels, 0.965 + 0.007 * feels, 0.375 + 0.012 * wave(u, 5)], facing([0.16, 0.12 + 0.05 * feels, 1]) @ roll(0.18 * feels + 0.9 * gives))
+            self.right(p, (-0.9, -0.55, -0.1))
+            p.arm(1, [0.085, 0.985 + 0.004 * wave(u, 5), 0.440], [-0.45, 0.35, 0.85], [-0.4, 0.9, 0], (0.9, -0.55, 0))
+            p.hold(ITEM, [0.42, 0.325, 0.02], yaw(0.5))
+            tails(p, 0.72)
+            p.r[CAPE] = p.r[CHEST] @ pitch(0.05)
+            return p
+
+        def bows(u, t):
+            """The end of the play: a deep bow with open arms."""
+            p = Pose(self.bones)
+            b = key(u, (0, 0), (0.30, 1), (0.52, 1), (0.85, 0), (1, 0))
+            p.body([0, -0.02 - 0.05 * b, -0.13 * b], pitch(0.35 * b), pitch(-0.06 + 1.02 * b), pitch(-0.12 + 0.95 * b), (0.02, 0.02))
+            p.leg(1, [0.13, 0, 0.05 + 0.20 * b], out=0.30)
+            p.leg(-1, [-0.13, 0, -0.04 - 0.08 * b], out=0.5)
+            c = p.r[CHEST]
+            for side in (1, -1):
+                p.arm(side, p.p[ARM_L if side > 0 else ARM_R] + [side * 0.46, -0.10 + 0.34 * (1 - b), 0.12], [side, 0.10, 0.25], [0, 0.3, 1.0], (side * 0.4, -0.9, -0.5))
+            self.picks(p)
+            p.hold(ITEM, [0.50, 0.335, 0.10], yaw(0.4))
+            tails(p, 0.10 * b)
+            return p
+        return dict(idle=(6.0, 8, True, waits(0)), look=(5.6, 11, True, waits(1)), fiddle=(4.6, 14, True, waits(2)), walk=(1.0, 20, True, creeps), work=(3.6, 22, True, opens), special=(3.6, 22, True, opens), cheer=(2.6, 14, True, bows))
+
+
 class Lance(Style):
     """Something heavy, held with both hands at the hip."""
     grip2, muzzle, bursts, kick, kneels = (0, -0.035, 0.380), (0, 0.062, 1.12), 1, 0.03, False
@@ -1223,7 +1350,7 @@ class Clay(Style):
     stock = (0.02, -0.02, 0.33)
 
 
-STYLES = dict(rifle=Rifle(), old=Old(), long=Long(), launcher=Launcher(), rocket=Rocket(), tool=Tool(), pad=Pad(), staff=Staff(), disc=Disc(), fan=Fan(), gloves=Gloves(), lance=Lance(), drill=Drill(), exo=Exo(), sword=Sword(),
+STYLES = dict(rifle=Rifle(), old=Old(), long=Long(), launcher=Launcher(), rocket=Rocket(), tool=Tool(), sneak=Sneak(), pad=Pad(), staff=Staff(), disc=Disc(), fan=Fan(), gloves=Gloves(), lance=Lance(), drill=Drill(), exo=Exo(), sword=Sword(),
               shield=Shield(), rider=Rider(), drums=Drums(), bird=Bird(), clay=Clay())
 
 

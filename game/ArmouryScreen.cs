@@ -377,6 +377,17 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
         Vector2 at = camera.UnprojectPosition(head);
         float wide = Mathf.Clamp(type.Health / 24f, 46, 130);
         Look.Bar(this, new Rect2(at.X - wide / 2, at.Y - 9, wide, 8), now.Health[unit], now.Team[unit] == Sides.Own ? Good : Bad);
+        // What a spy has stolen here, or how far he is at the door.
+        foreach (TheftView theft in now.Thefts) if (theft.Building == unit) Sign(Battle.SignOf(theft.What), theft.Part);
+        if (now.Robbery[unit] > 0) Sign("mask", now.Robbery[unit]);
+
+        void Sign(string icon, float part)
+        {
+            var box = new Rect2(at.X - 21, at.Y - 52, 42, 40);
+            Look.Part(this, box, new Color(Look.Dark, 0.88f), Good);
+            Look.Icon(this, icon, box.Position + new Vector2(21, 17), 25, Good);
+            DrawRect(new Rect2(box.Position.X + 4, box.End.Y - 7, 34 * Mathf.Clamp(part, 0, 1), 4), Good);
+        }
     }
 
     /// <summary>The picture of an opponent. A click calls it to the range.</summary>
