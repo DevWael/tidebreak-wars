@@ -146,12 +146,20 @@ public sealed partial class SetupScreen : SidesScreen
     internal sealed partial class FlagKey(Nation? nation, bool alone = false) : Tile
     {
         public void Mark(bool chosen) { Chosen = chosen; QueueRedraw(); }
+        /// <summary>Its own unit stands large below the flag.</summary>
+        public UnitType? Stands { get; init; }
 
         protected override void Paint()
         {
             if (alone)
             {
                 if (nation == null) { Unknown.Draw(this, new Rect2(3, 3, Size.X - 6, Size.Y - 6), 2, lit: true); return; }
+                if (Stands != null && Look.Portrait(Stands) is { } unit)
+                {
+                    Cover(this, unit, new Rect2(4, 4, Size.X - 8, Size.Y - 8), Chosen || IsHovered() ? Colors.White : new Color(0.78f, 0.82f, 0.86f));
+                    DrawFlag(this, nation.Flag, new Rect2(6, 6, 50, 34));
+                    return;
+                }
                 float tall = Math.Min(Size.Y - 14, (Size.X - 14) / 1.6f);
                 DrawFlag(this, nation.Flag, new Rect2(Size / 2 - new Vector2(tall * 0.8f, tall / 2), new Vector2(tall * 1.6f, tall)));
                 return;
