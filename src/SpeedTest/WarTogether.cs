@@ -112,6 +112,8 @@ internal static class WarTogether
         ["Northern Fjords"] = ([(3, 4), (6, 7)], [4]), ["Coral Isles"] = ([(1, 2), (2, 3), (3, 4), (1, 8)], [1, 2, 7]),
     };
 
+    internal static (int, int)[] PairsOf(string map) => _near[map].Pairs;
+
     private static MatchSetup Seats(MatchSetup setup, Random dice)
     {
         int half = setup.Players.Count(p => p.Side == 0), others = setup.Players.Length - half;
