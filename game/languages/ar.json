@@ -4432,7 +4432,8 @@
   "Mixed#levels": "متفاوت"
  },
  "game/MatchScreens.cs": {
-  "To the map": "إلى الخريطة"
+  "To the map": "إلى الخريطة",
+  "Destroy the base of {0}": "دمّر قاعدة {0}"
  },
  "data/conquest/lines.csv": {
   "Nice coast, Commander. I will take it from here.": "ساحلك جميل. سيبه عليا، أنا هاخد بالي منه.",
