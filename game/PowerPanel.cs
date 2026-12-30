@@ -57,7 +57,9 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         Color light = ready && own ? Good : Hovers(box) ? Ink : Quiet;
         if (own && Battle.Aiming == type) Part(this, box.Grow(-5), Kit.Lit);
         Slab.Line(this, new Vector2(box.Position.X, 12), new Vector2(box.Position.X, box.End.Y - 20));
-        Icon(this, IconOf(type), new Vector2(box.GetCenter().X, 32), 28, light);
+        // When both sides have one, that of the enemy has his colour: two equal signs with two times cannot be told apart.
+        bool tell = !own && Hud.Alarms.Weapons.Any(w => IsOwn(w.Power));
+        Icon(this, IconOf(type), new Vector2(box.GetCenter().X, 32), 28, tell ? Sides.Colour(power.Team) : light);
         string time = TimeOf(power);
         Plain(this, new Vector2(box.GetCenter().X, 68), time, Menu.Letters(time, Kit.Text, box.Size.X - 6, Title, true), light, HorizontalAlignment.Center, Title);
         if (Sides.Many) Sides.Draw(this, new Vector2(box.GetCenter().X + 20, 18), 5, power.Team);
