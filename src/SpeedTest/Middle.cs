@@ -42,11 +42,11 @@ internal static class Middle
         Country[] own = [.. Country.All.Where(c => c.Union == union)], theirs = [.. Country.All.Where(c => c.Union != union)];
         dice.Shuffle(own); dice.Shuffle(theirs);
         int half = setup.Players.Length / 2;
-        int[] row = half == 1 ? Pairs[map][dice.Next(Pairs[map].Length)] : [.. Enumerable.Range(0, 4).Select(n => (Rows[map][seed % (ulong)Rows[map].Length] - 1 + n) % MapFile.PlacesOf(map) + 1)];
+        int[] row = half == 1 ? (Pairs.GetValueOrDefault(map) ?? [[1, 2]]) is var pairs ? pairs[dice.Next(pairs.Length)] : [] : [.. Enumerable.Range(0, 4).Select(n => (Rows[map][seed % (ulong)Rows[map].Length] - 1 + n) % MapFile.PlacesOf(map) + 1)];
         if (dice.Next(2) == 1) row = [.. row[half..], .. row[..half]];
         return setup with
         {
-            Sea = sea, Landmarks = true, Boons = true, Giants = true, Wild = true,
+            Sea = sea, Landmarks = MapFile.PlacesOf(map) > 2, Boons = true, Giants = true, Wild = WildPlan.IsThere(map),
             Players = [.. setup.Players.Select((p, i) => p with { Country = (i < half ? own[i] : theirs[i - half]).Id, Start = row[i] - 1 })],
         };
     }
