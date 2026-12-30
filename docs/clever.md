@@ -217,6 +217,8 @@ Players told it three times: tanks that wait at the shore for low water stand in
 | Attackers in a base shoot at factories first | 50.0 % and 50.0 % |
 | Nobody follows an army alone | 46.7 % and 50.8 %; again in 0.24, 200 matches each: Admiral 53.0 % and 46.0 %, Hard 46.8 % and 48.5 % |
 | Gather only when far ahead and late (0.24) | 11 of 64 matches undecided, with gathering from the start 5, without either 14 |
+| **Cover:** who can hit aircraft comes to units under aircraft that they cannot hit (0.27). 25 to 28 % of what an Admiral loses on large coasts falls that way, mostly with nobody near who could help | 100 matches each: Storm Coast 54.5 % and in new matches 44.0 %, Great Delta 51.0 % |
+| The same, and those under aircraft go to meet him | 100 matches each: Storm Coast 46.0 %, Great Delta 58.0 %. Not measured again |
 | Do not come back at once after a lost attack | 47.5 % and 50.0 % |
 
 - **A lesson:** Guards won 60 % with one number, and 49 % and 51 % with the numbers on both sides of it. That was luck with the same 60 pairs of matches. So only new matches count.
