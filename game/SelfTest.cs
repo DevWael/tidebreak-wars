@@ -1183,7 +1183,16 @@ public partial class SelfTest(Main main) : Node
         await Order(hangar);
         await Click(menu.Pictures[hangar].GetCenter(), MouseButton.Left);
         int hangarAt = await Spot(hangar);
-        await Point(At(hangarAt)); await Click(At(hangarAt), MouseButton.Left);
+        await Point(At(hangarAt)); await Until(() => battle.PlaceState == Site.Fine, 60);
+        await Tap(Key.P);
+        await Click(At(hangarAt), MouseButton.Left);
+        await Frames(3);
+        bool ghost = battle.Frozen && battle.Placing < 0 && battle.LaidInPause?.Cell == hangarAt && battle.Buildings.ShowsGhost;
+        await Click(menu.Pictures[hangar].GetCenter(), MouseButton.Left);
+        await Point(At(hangarAt)); await Until(() => battle.PlaceCell == hangarAt, 60);
+        await Click(At(hangarAt), MouseButton.Left);
+        Check("what is put down in the pause is seen at once, and a second time it only moves", ghost && battle.OrdersWaiting(OrderKind.Place) == 1, $"{ghost} {battle.LaidInPause} {battle.OrdersWaiting(OrderKind.Place)}");
+        await Tap(Key.P);
         await Until(() => Mine(hangar).Length == 1, 60);
         Check("the factory stands", Mine(hangar).Length == 1, $"{battle.PlaceState}, {own.Jobs.Count} jobs: {view.Said}, mouse {GetViewport().GetMousePosition()} for {At(hangarAt)}, at {battle.PlaceCell} and not {hangarAt}, the plant at {plantAt}");
         await Tap(Key.Y);
