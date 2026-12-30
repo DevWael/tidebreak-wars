@@ -1,0 +1,21 @@
+v_redboat_select0 | couverture | [three soft notes, up on couverture] Une petite couverture ? | -
+v_redboat_select1 | moi | [soothing, hums down to moi] Ce n'est que moi. | -
+v_redboat_select2 | lampe | [very mild whisper, lampe dips lower] Baissez votre lampe. | -
+v_redboat_select3 | Bâillez | [fatherly, sleepy, stretches Bâillez] Bâillez d'abord. | -
+v_redboat_select4 | chat | [steady, low, one step down] Montez. [hushes itself, strokes chat] Attention, le chat dort. | -
+v_redboat_move0 | porte | [rocked gently, long wave on porte] L'eau nous porte. | -
+v_redboat_move1 | dort | [barely there, warm on dort] Le bébé dort. | -
+v_redboat_move2 | glisse | [short and neat, wood on wood] On lève les rames. [drawn out long over still water on glisse] On glisse. | -
+v_redboat_move3 | éclabousse | [quick small hush, smiles on éclabousse] On n'éclabousse pas. | -
+v_redboat_move4 | tôt | [confided softly, tucks tôt in] Les poissons se lèvent tôt. | -
+v_redboat_attack0 | douceur | [draws the oar through, softly stretched on douceur] En douceur, les gars. | Ramez doucement.
+v_redboat_attack1 | allez | [holds them on a thread] Sans bruit... [breath bursts free on allez, still hushed] allez ! | Sans bruit... on entre.
+v_redboat_attack2 | réveil | [sincere and soft, dips on réveil] Désolé pour le réveil. | Désolé du dérangement.
+v_redboat_attack3 | armoire | [lively for once, light and short on armoire] On emporte l'armoire. [cools it with one breath] Chut. | On déplace l'armoire. Chut.
+v_redboat_attack4 | droit | [firm and low, forward on droit] Tout droit. [softer, left behind on the water] Dormez bien. | On avance. Dormez bien.
+v_redboat_ability0 | seule fois | [gathers them in, slow and even] Tous ensemble. [confidential, seule fois set down softly] Une seule fois. | Ensemble, les gars. Une seule fois.
+v_redboat_ability1 | maintenant | [whisper stretched like thread] À mon signal... [falls without weight on maintenant] maintenant. | Regardez-moi... hop.
+v_redboat_ability2 | ride | [marvels, ride small as a drop] Pas une ride sur l'eau. | Pas un bruit sur l'eau.
+v_redboat_retreat0 | pieds | [tiny even steps, pieds tucked in] Sur la pointe des pieds. | On rentre, tout doucement.
+v_redboat_retreat1 | bien | [slow lullaby, long and low on bien] Dormez bien, tout le monde. | Bonne nuit, tout le monde.
+v_redboat_retreat2 | vague | [already distant, long on vague, fading] Juste une vague. Chut. | Juste le vent. Chut.

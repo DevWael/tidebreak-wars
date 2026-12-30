@@ -38,6 +38,26 @@ public class GiantTests
     }
 
     [Theory, InlineData("longlight"), InlineData("domna")]
+    public void Idle_near_the_base_it_goes_to_whoever_shoots_at_it(string id)
+    {
+        // Seen in a match: it stood idle beside the base while five ships shot down the headquarters.
+        int Nearest(bool helps)
+        {
+            var world = new World(1, 120, WorldSettings.Match);
+            if (!helps) world.Wits[0] &= ~Wit.HelpsFar;
+            int hall = world.Add(Type("harbour-command"), 0, Home), giant = world.Add(Type(id), 0, Home - 45);
+            int[] tanks = [.. Enumerable.Range(0, 3).Select(n => world.Add(Type("halberd"), 1, Home + 24 + (n - 1) * 5 * Grid.Width))];
+            world.GiantOf(giant).WakesAt = 0;
+            int before = Numbers.Sqrt(world.Map.Between(world.CellOf(giant), Home)) / 1000, nearest = before;
+            world.Give(new Command(1, OrderKind.Attack, -1, world.IdOf(hall), [.. tanks.Select(world.IdOf)]));
+            for (int t = 0; t < 40 * Second && world.Alive[giant]; t++) { world.Step(); nearest = Math.Min(nearest, Numbers.Sqrt(world.Map.Between(world.CellOf(giant), Home)) / 1000); }
+            return before - nearest;
+        }
+        (int now, int then) = (Nearest(true), Nearest(false));
+        Assert.True(now >= 15 && then < 8, $"{now} m nearer, and {then} m without the habit");
+    }
+
+    [Theory, InlineData("longlight"), InlineData("domna")]
     public void It_walks_from_every_place_to_every_other(string id)
     {
         // Across the whole map, over cliffs, sea and walls: straight on, and never stuck.

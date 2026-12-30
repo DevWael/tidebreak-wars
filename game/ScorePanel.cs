@@ -29,6 +29,9 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
         Area(box);
         // Whoever watches a match of friends reads their names.
         string[] name = Battle.LooksOn ? [Sides.FullName(0), Sides.FullName(1)] : [T("YOU"), T("ENEMY")];
+        // Who comes to the table of a friend plays on the second side: his own row is the first one all the same.
+        int first = Battle.LooksOn ? 0 : Sides.Own;
+        _rows.Clear();
         int[] size = [.. name.Select(n => Menu.Letters(n, Kit.Text, 130, Title))];
         float x = box.Position.X + 20, right = box.End.X - 20, vents = x + Math.Max(74, Enumerable.Range(0, 2).Max(n => Wide(name[n], size[n], Title)) + 14), army = vents + Math.Max(Dots(now) ? Math.Max(64, now.Owner.Length * 20) : 84, Wide(T("VENTS"), Kit.Small, Title)) + 12;
         Plain(this, new Vector2(vents, box.Position.Y + 26), T("VENTS"), Kit.Small, Quiet, font: Title);
@@ -36,10 +39,12 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
         string points = T($"POINTS, {Battle.Match.PointsToWin:N0} WIN");
         if (Wide(points, Kit.Small, Title) > right - army - Wide(T("ARMY"), Kit.Small, Title) - 12) points = T($"{Battle.Match.PointsToWin:N0} WIN");
         Plain(this, new Vector2(right, box.Position.Y + 26), points, Shrunk(points, Kit.Small, right - army - Wide(T("ARMY"), Kit.Small, Title) - 12, Title), Quiet, HorizontalAlignment.Right, Title);
-        for (int team = 0; team < 2; team++)
+        for (int row = 0; row < 2; row++)
         {
-            float y = box.Position.Y + 54 + team * 42;
-            Plain(this, new Vector2(x, y), name[team], size[team], Sides.Ink(Sides.Colour(team)), font: Title);
+            int team = row == 0 ? first : 1 - first;
+            float y = box.Position.Y + 54 + row * 42;
+            _rows.Add((team, name[row], 0, 0, false));
+            Plain(this, new Vector2(x, y), name[row], size[row], Sides.Ink(Sides.Colour(team)), font: Title);
             // A flame for each vent on the map, lit for those that this side holds.
             int held = now.Owner.Count(o => o == team);
             if (!Dots(now)) { Icon(this, "vent", new Vector2(vents + 8, y - 8), 20, Sides.Colour(team)); Plain(this, new Vector2(vents + 22, y), T($"{held} of {now.Owner.Length}"), Kit.Small, Kit.Quiet, font: Strong); }

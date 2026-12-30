@@ -48,7 +48,7 @@ Read it before each person and after every 50 lines.
 
 1. A strategy game with humour: the player looks down on a coast, builds a base and leads vehicles, ships, aircraft and people on foot.
 2. **The sea is the hero.** Every few minutes the water leaves and vehicles drive over the seabed. Then it comes back, and whoever is still down there is lost.
-3. So two lines matter most: `flood_soon` (**"Agua"**..., the sea comes back, vehicles up to **terreno alto**, high ground) and `ebb_soon` (**"El mar"**..., the sea leaves, ships to **aguas profundas**, deep water). The first begins with **Agua** and mostly climbs, the second begins with **El mar** and falls. (The announcers of the USA and Russia go lower with every danger: with them only the first word tells.) By the first word one knows which. Both say **diez segundos**.
+3. So two lines matter most: `flood_soon` (**"Agua"**..., the sea comes back, vehicles up to **terreno alto**, high ground) and `ebb_soon` (**"El mar"**..., the sea leaves, ships to **aguas profundas**, deep water). The first begins with **Agua** and mostly climbs, the second begins with **El mar** and mostly falls. (The announcers of the USA and Russia go lower with every danger: with them only the first word tells.) By the first word one knows which. Both say **diez segundos**.
 4. A ship that is aground sits on the sand and waits for the water.
 5. A vent is a hot spring in the seabed that earns money. Everybody wants it.
 6. The weapon is the big thing that each side can build once. When a strike is on its way, the player has 11 to 15 seconds to leave the **red** circle.
@@ -213,9 +213,10 @@ In the story `check.py show` prints the line that is heard before. Numbers in fi
 
 - **Funny lines** are said in full earnest. The one who speaks does not know that it is funny. Before the turn a tiny stop, then the last part falls: lower, drier, a little faster. Never laugh about your own joke.
 - **Returning phrases** ("Ya hay café.", "He visto peores.", "Oficialmente.", "¿Lo hice bien?") have been said for thirty years: thrown away, no wink.
+- **"Shh", "Zzz", "Ahem"** and the like are sounds, not letters: make the sound.
 - **Whispered lines** (`unit-sub`, much of `unit-redboat`) stay close and still have a melody: some words are longer, some almost vanish.
 - **The melody of Spanish:** the beats come fast and even, and the life is in the vowels: the stressed vowel of the hit word becomes longer and moves, all the others stay short. No English gaps between words: vowels flow together ("ya hay" is one breath, "se lo advertí" too). Final s, n and d stay audible.
-- **¿ and ¡ in the middle of a line** are the place where the voice changes, not before. A question with a question word (qué, quién, dónde) falls at the end; one without it ("¿Azúcar?") rises.
+- **¿ and ¡ in the middle of a line** are the place where the voice changes, not before. A question with a question word (qué, quién, dónde) falls at the end; one without it ("¿Azúcar?") rises. `play` has the last word.
 - **Everybody says "usted"** to the player, also the rough ones: it is warm here, not stiff. A crew among itself says "ustedes".
 - **Names:** Hatem JÁ-tem, Loretta, Gleb, Henning Brinkwerth BRINK-vert, Stepovenko ste-po-VEN-ko (no e before it), Ryu riu in one beat, Golnar gol-NAR, abuela Anisa a-NI-sa, Karima ka-RI-ma.
 - **Words that a tool may read wrongly:** "fumarola" fu-ma-RO-la; "Comandante" is a title and has no pause before it; "aéreo" keeps every vowel; "km" and numbers are written out in `say`; "este..." when somebody thinks is a hesitation, long and low.
@@ -233,8 +234,8 @@ Which program is best changes every month, so **read the maker's page of today f
 | 3 | Make these first and judge them as if you hated us: `a_egypt_flood_soon0`, `a_russia_ebb_soon0`, `a_france_welcome0`, `a_north-korea_victory0`, `v_tank_select1`, `v_hover_move2`, `v_sub_move4`, `v_drone_select3`, `v_infantry_attack0`, `v_redboat_attack0`, `e_egypt_greeting0`, `e_russia_greeting0`, `m_xii4_sit3`, `m_xii1_early0`, `m_xii4_empty0`, `m_xi4_silence0` | None of them is a reading, nobody was refused |
 | 4 | Everything, person by person: `check.py show PERSON FIRST_LINE`. **3 takes for each line, 5 for feeling 4, 8 for feeling 5.** Change the direction, the stability or the speed between them, not only the seed. `check.py takes FOLDER PERSON`, choose, finish, `progress.csv`, part 0 | `check.py todo FOLDER` shows nothing |
 | 5 | After each person `check.py alive FOLDER PERSON`. Make again what is FLAT, and the lines it names when a person has one height only | At most 5 of 100 stay flat, named in `notes.txt` |
-| 6 | Write down with speech recognition what each file says (`heard.csv`: file, text; set to Spanish of Mexico; accents, "10 segundos" and names in another spelling are no fault), `check.py heard FOLDER`. Listen again to every difference. Numbers written as digits are no fault | Only other spellings are left. `pack` wants a row for every file |
-| 7 | `check.py check FOLDER`, repair, write `notes.txt`, `check.py pack FOLDER` (a minute or two for everything) | The zip is there |
+| 6 | Write down with speech recognition what each file says (`heard.csv`: file,text; set to Spanish of Mexico; accents, "10 segundos" and names in another spelling are no fault), `check.py heard FOLDER`. Listen again to every difference. Numbers written as digits are no fault | Only other spellings are left. `pack` wants a row for every file. No speech recogniser? Never invent rows: say so in `notes.txt` and use `--anyway` |
+| 7 | `check.py check FOLDER`, repair, write `notes.txt`, `check.py pack FOLDER` (up to 8 minutes on a small machine: give it a long time limit) | The zip is there |
 
 **Where things are.** FOLDER is one working folder of your choice, for example `work`:
 
@@ -246,7 +247,7 @@ work/cast.json  progress.csv  heard.csv  notes.txt    progress: person,lines_don
 work/missing.csv  dialogue.csv                        only when something was refused, part 5
 ```
 
-After an interruption run `todo` and go on.
+After an interruption run `todo`, and `check FOLDER PERSON` for the last person (it finds half files), and go on.
 
 **How much it is.** About 5,500 takes. That is a lot of small requests, so work on in one line and save as you go. **When your quota is small,** do this: two takes for each line and three for feeling 4 and 5, everybody complete; then use what is left for more takes of the announcers, and after them of the story. Rather all people with two takes than half of them with eight.
 
@@ -256,7 +257,7 @@ After an interruption run `todo` and go on.
 
 **A line stays flat?** In this order: other words in the instruction (a wish, not a feeling: "make him run", not "be urgent"); a scene around it; stability lower; speed 5 to 10% up; another tool for the whole person. Six more takes at most, then keep the best and name it.
 
-**Finishing a file:** OGG Vorbis, quality 5 or better, mono, 44,100 Hz. 0.03 s of silence before, 0.1 s after. Loudness -16 LUFS, 1 more or less is fine; true peak below -1 dBTP. Change only the volume of the whole file; a small limiter for single peaks is allowed (`alimiter=limit=0.84:attack=2:release=50:level=disabled`). No compressor, no noise filter, no echo, no radio. Too long: shorten the pauses, then `atempo` up to 1.08, else a quicker take.
+**Finishing a file:** OGG Vorbis, quality 5 or better, mono, 44,100 Hz. 0.03 s of silence before, 0.1 s after. Loudness -16 LUFS, 1 more or less is fine; true peak below -1 dBTP. Change only the volume of the whole file; a small limiter for single peaks is allowed (`alimiter=limit=0.75:attack=2:release=50:level=disabled`). When the limiter has to take away more than 3 dB, take another take. Measure the finished OGG with its silence, not the WAV. No compressor, no noise filter, no echo, no radio. Too long: shorten the pauses, then `atempo` up to 1.08, else a quicker take.
 
 **Limits that the script tests:** each line by its feeling; each person 9 half tones (dry people 7.5) and 20.5 dB of energy on average (dry people 18.5: the distance between light small words and the hit word); the middle of each person within a third of the Hz in part 2; the lines of one person at least 2.0 half tones apart (dry people 1.4) and not more than 6; a whispered line has no pitch and needs 14 dB of energy; everything together 10.5. **By ear:** a line that sounds like somebody else is made again, whatever the numbers say. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
 
@@ -483,7 +484,7 @@ a_pakistan_building_lost0 | Perdimos un edificio. Cuánto lo siento. | = | He is
 a_pakistan_command_lost0 | El centro de mando ya no está. A usted todavía lo veo. | = | One screen still works, balanced on a broken chair. You search it for his dot, find it, and let him know at once. | 4 | player | low | slow | veo | - | 5.2 | [hushed, long arch sinking] El centro de mando ya no está. [pause, then a thread of warmth on "veo"] A usted todavía lo veo.
 a_pakistan_unit_lost0 | Una unidad desapareció. La llamo, y no contesta. | = | You have called three times and got only a quiet hiss. You take one headphone from your ear and turn to him. | 2 | player | normal | normal | contesta | - | 3.8 | [even, a step down] Una unidad desapareció. [quieter, lifts at the end on "contesta"] La llamo, y no contesta.
 a_pakistan_ship_lost0 | Se hundió un barco. Se le apagó la luz. | = | It blinked twice on the screen and then no more. You keep your fingertip on the place, as if to hold it warm. | 3 | self | low | slow | luz | - | 3.9 | [slides down, soft weight] Se hundió un barco. [two soft steps down to "luz"] Se le apagó la luz.
-a_pakistan_air_lost0 | Perdimos una aeronave. Qué vacía está mi pantalla. | = | The green line went round once more and it wasn't there. You wait one more turn before you say it out loud. | 2 | player | normal | quick | vacía | - | 3.5 | [neutral report, thins out] Perdimos una aeronave. [quieter, a small breath before "vacía"] Qué vacía está mi pantalla.
+a_pakistan_air_lost0 | Perdimos una aeronave. Qué vacía está mi pantalla. | = | The green line went round once more and it wasn't there. You wait one more turn before you say it out loud. | 2 | player | normal | normal | vacía | - | 4.0 | [neutral report, thins out] Perdimos una aeronave. [quieter, a small breath before "vacía"] Qué vacía está mi pantalla.
 a_pakistan_air_raid0 | ¡Aviones enemigos! ¡Encima de usted! ¡Son muchísimos! | = | The upper edge of the screen fills with red points faster than you can count. You point at the ceiling with your pen. | 4 | player | loud | rush | Aviones | ¡En el cielo! ¡Encima de usted! ¡Son muchísimos! | 3.5 | [sudden, high, clear as a bell on "Aviones"] ¡Aviones enemigos! [hurried, same height] ¡Encima de usted! [counting fails her, breathy] ¡Son muchísimos!
 a_pakistan_submarine0 | Hay un submarino debajo. Sin ruido, por favor. | = | A shadow slides beneath the green line and stops when you look at it. You beg him not even to turn his chair. | 3 | player | low | normal | debajo | Nos pasan por debajo. Sin ruido, por favor. | 3.7 | [low, nearly flat, presses on "debajo"] Hay un submarino debajo. [tighter, polite between closed teeth] Sin ruido, por favor.
 a_pakistan_bridge_down0 | El puente se cayó. Ya le busco otro camino. | = | It is gone from the map. One hand already turns the knobs, the other is raised: a moment of patience. | 2 | player | normal | quick | camino | - | 3.1 | [clean fall on the last] El puente se cayó. [busy, hopeful, turns up on "camino"] Ya le busco otro camino.
@@ -588,7 +589,7 @@ a_russia_vent_taken1 | Ya tenemos la fumarola. Qué buenas manos, criatura. | = 
 a_russia_vent_lost0 | Ya no está la fumarola. Qué uñas tan largas tienen. | = | The neighbours helped themselves to your money spring. You lock the bread cupboard while you talk about them. | 2 | self | low | normal | uñas | - | 4.0 | [sour, dry, voice closes] Ya no está la fumarola. [dry, draws out "uñas"] Qué uñas tan largas tienen.
 a_russia_vent_lost1 | Perdimos una fumarola. Después del té vamos por ella. | = | The other side sits on your money spring. You stick the needle into the wool and leave it there; that says enough. | 2 | player | low | slow | té | - | 5.1 | [plain as weather, sinks low] Perdimos una fumarola. [lazy, a promise underneath, rests on "té"] Después del té vamos por ella.
 a_russia_vent_threat0 | Alguien anda en la fumarola. Vaya. Rápido. | = | You hear steps at your money spring that you don't know. An old woman doesn't open to such people, so you send the boy. | 4 | player | low | quick | fumarola | - | 3.2 | [low, suddenly sharp on "fumarola"] Alguien anda en la fumarola. [short shove of breath] Vaya. [bites it, lower] Rápido.
-a_russia_attacked0 | Están lastimando a los nuestros. Vaya con ellos. | = | You are already half out of the chair, and at your age that means something. He had better run. | 3 | player | normal | quick | nuestros | - | 3.4 | [rough catch, leans hard on "nuestros"] Están lastimando a los nuestros. [steady hand, falling] Vaya con ellos.
+a_russia_attacked0 | Están lastimando a los nuestros. Vaya con ellos. | = | You are already half out of the chair, and at your age that means something. He had better run. | 3 | player | normal | quick | nuestros | Los nuestros están en apuros. Vaya con ellos. | 3.4 | [rough catch, leans hard on "nuestros"] Están lastimando a los nuestros. [steady hand, falling] Vaya con ellos.
 a_russia_base_attacked0 | Le dieron a la base. A casa, criatura. Rápido. | = | The glasses sing in your cupboard and dust falls on the tablecloth. You turn him round by the shoulders, homewards. | 4 | player | low | quick | base | - | 3.5 | [drops the voice, weight on "base"] Le dieron a la base. [calls low, like at dusk] A casa, criatura. [hard end, no breath] Rápido.
 a_russia_hq_danger0 | El centro de mando, criatura. Se nos cae. Venga. | = | You hold up a beam with your old hands and don't let him hear how heavy it is. You need his hands here too. | 5 | player | low | rush | mando | - | 3.3 | [strained, all weight on "mando"] El centro de mando, criatura. [squeezed under the weight] Se nos cae. [low, hard, no breath left] Venga.
 a_russia_building_lost0 | Se cayó un edificio. He visto peores. | = | You count the people who come out of the dust, and nobody is missing. You brush off his shoulder. | 2 | player | low | normal | cayó | - | 3.1 | [sighs through it, sinks on "cayó"] Se cayó un edificio. [worn smooth, flat and low] He visto peores.
@@ -607,7 +608,7 @@ a_russia_special_ready0 | La unidad especial está lista. La tenía escondida. |
 a_russia_no_money0 | Se nos acabó el dinero. He visto peores. | = | The purse is flat and outside no hammer knocks. You remember a winter with less, and you are still here. | 2 | player | low | quick | dinero | - | 2.9 | [purse shut, "dinero" low and short] Se nos acabó el dinero. [shrug, tumbles out] He visto peores.
 a_russia_low_power0 | Hay poca luz. Levánteme una planta eléctrica. | = | The lamp sinks and everything in the base slows down. You make him look up from his plate, for this can't wait. | 3 | player | normal | normal | poca | - | 3.6 | [sinking, long worn vowel on "poca"] Hay poca luz. [awake at once, firm, shorter vowels] Levánteme una planta eléctrica.
 a_russia_bad_place0 | Ahí no, criatura. Busque bien. | = | A house can't stand where he is pointing. You move his hand along, as one moves a flower pot to the sun. | 1 | player | low | normal | bien | - | 2.6 | [slow, patient, coming down] Ahí no, criatura. [slightly up, warm lean on "bien"] Busque bien.
-a_russia_job_cancelled0 | Ya no se hace. Menos que barrer. | = | He doesn't want it any more. You undo the row and wind the wool up again; that is no tragedy. | 1 | self | low | quick | barrer | - | 2.4 | [unwinds it, loose, one long breath] Ya no se hace. [mutters, quite content, low on "barrer"] Menos que barrer.
+a_russia_job_cancelled0 | Ya no se hace. Menos que barrer. | = | He doesn't want it any more. You undo the row and wind the wool up again; that is no tragedy. | 1 | self | low | normal | barrer | - | 2.7 | [unwinds it, loose, one long breath] Ya no se hace. [mutters, quite content, low on "barrer"] Menos que barrer.
 a_russia_sold0 | Vendimos el edificio. Cuente el dinero dos veces. | = | The money lies on the table. You tie it into a handkerchief with two knots and keep one eye on the door. | 1 | player | low | normal | dos | - | 3.9 | [knots it, firm] Vendimos el edificio. [suspicious, dips under the breath on "dos"] Cuente el dinero dos veces.
 a_russia_repair_start0 | A remendar. Un parchecito aquí, otro allá. | = | A house has holes and you have thread. You wet the end between your lips and begin. | 1 | self | low | slow | parchecito | - | 4.1 | [mumbled, lips nearly closed] A remendar. [rocking slowly, up on "parchecito" and down] Un parchecito aquí, otro allá.
 a_russia_enemy_power0 | Allá hicieron un arma enorme. Una así ya la vi. Rómpala. | = | On the other shore stands a tower that you had hoped never to see again. You take his chin, so that he listens. | 4 | player | normal | slow | vi | Allá hicieron una máquina enorme. Una así ya la vi. Rómpala. | 5.5 | [cold, low, leaning in] Allá hicieron un arma enorme. [further off, quieter, long on "vi"] Una así ya la vi. [back again, short and hard] Rómpala.
@@ -761,7 +762,7 @@ a_north-korea_base_attacked0 | ¡Base bajo ataque! ¡Estoy debajo del escritorio
 a_north-korea_hq_danger0 | ¡Centro de mando en peligro! ¡Lo estoy sosteniendo yo! | = | You stand with your back against the wall in your best uniform, and the wall is stronger than you. He has to come. | 5 | player | shout | rush | yo | - | 3.4 | [full lungs, high and wide] ¡Centro de mando en peligro! [squeezed, lower, under the load, bursts on "yo"] ¡Lo estoy sosteniendo yo!
 a_north-korea_building_lost0 | Edificio perdido. Estoy triste. Oficialmente. | = | Your lip trembles, and the form has no column for that. So you draw a new column. | 2 | player | normal | normal | triste | - | 3.8 | [neat and level, folded hands] Edificio perdido. [low and real, voice slips on "triste"] Estoy triste. [closes the button, brisk] Oficialmente.
 a_north-korea_command_lost0 | ¡Centro de mando perdido! Yo sigo... de pie. | = | All around you it has come down, and one floor tile is left. You stand on it, hand at the cap, and nobody is there to see. | 4 | player | normal | slow | pie | - | 4.6 | [proud line, splinters late] ¡Centro de mando perdido! [slower, voice thin, searching the word] Yo sigo... [very straight, very small] de pie.
-a_north-korea_unit_lost0 | Unidad perdida. Hay un hueco en la fila. | = | You could close the row, that would be the rule. You leave the space open, exactly one person wide. | 2 | self | normal | quick | hueco | - | 2.9 | [short, eyes front] Unidad perdida. [measures it, thins out on "hueco"] Hay un hueco en la fila.
+a_north-korea_unit_lost0 | Unidad perdida. Hay un hueco en la fila. | = | You could close the row, that would be the rule. You leave the space open, exactly one person wide. | 2 | self | normal | normal | hueco | - | 3.3 | [short, eyes front] Unidad perdida. [measures it, thins out on "hueco"] Hay un hueco en la fila.
 a_north-korea_ship_lost0 | Barco perdido. Me puse de pie. Nadie lo ordenó. | = | She went under far out. Before you knew it, your chair was behind you and your hand was at your cap. | 3 | player | low | slow | Nadie | - | 4.8 | [lowered flag, soft edges] Barco perdido. [surprised, a little higher] Me puse de pie. [almost defiant on "Nadie", then quiet] Nadie lo ordenó.
 a_north-korea_air_lost0 | Aeronave perdida. Sigo mirando hacia arriba. | = | The drawing on the wall must be correct, so you rub out one small cross. The rubber goes right through the paper. | 2 | player | normal | normal | arriba | - | 3.6 | [chart voice, down and closed] Aeronave perdida. [slides down, honest, open on "arriba"] Sigo mirando hacia arriba.
 a_north-korea_air_raid0 | ¡Aviones enemigos! ¡Y sin ningún orden! ¡Miren arriba! | = | They come from everywhere, one higher, one lower. It offends you almost more than it frightens you. | 4 | all | shout | rush | orden | ¡Atención al cielo! ¡Y sin ningún orden! ¡Miren arriba! | 3.6 | [piercing and high, bolt upright] ¡Aviones enemigos! [disgusted, tumbling fast up to "orden"] ¡Y sin ningún orden! [short, straight up] ¡Miren arriba!
@@ -1773,7 +1774,7 @@ m_ten1_arrives1 | ¡Un simulacro! Me encantan los simulacros. ¿Lo hice bien? | 
 m_ten1_thanks0 | ¡Gracias! | = | Gleb listed what she did to them. Station Ten only hears that somebody spoke about her for two whole sentences. | 4 | Gleb | loud | slow | Gracias | - | 1.7 | [opens like a window, sings the first vowel] ¡Gracias!
 m_ten1_guards0 | ¡Llamé a mis guardias para que nos ayuden! | = | Her new friends are in trouble. Station Ten remembers that she has guards of her own and calls every single one, without asking. | 3 | all | loud | quick | mis guardias | - | 2.8 | [climbs, bursting with pride on "mis guardias"] ¡Llamé a mis guardias para que nos ayuden!
 m_ten1_names0 | Ay. Todavía no saben cómo se llaman ustedes. | Ay... Todavía no saben cómo se llaman ustedes. | Her guards have arrived and chase her friends round the yard. Station Ten looks at her shoes and brings it out in pieces. | 2 | all | low | slow | cómo se llaman | - | 4.6 | [all the air goes out, falling] Ay... [tiny, slower, sinking on "cómo se llaman"] Todavía no saben cómo se llaman ustedes.
-m_ten1_leaves2 | Y el mar se va a casa. ¡Justo a tiempo! ¡Casi! ¿Lo hice bien? | = | Station Ten has put a whole lake back with her tongue between her teeth. It was almost right, and somebody must have seen it. | 3 | Gleb | loud | quick | Casi | - | 4.9 | [presents it, broad and grand] Y el mar se va a casa. [boasts loudly, then small on "casi"] ¡Justo a tiempo! ¡Casi! [small, rising, and waits] ¿Lo hice bien?
+m_ten1_leaves2 | Y el mar se va a casa. ¡Justo a tiempo! ¡Casi! ¿Lo hice bien? | = | Station Ten has put a whole lake back with her tongue between her teeth. It was almost right, and somebody must have seen it. | 3 | Gleb | loud | normal | Casi | - | 5.5 | [presents it, broad and grand] Y el mar se va a casa. [boasts loudly, then small on "casi"] ¡Justo a tiempo! ¡Casi! [small, rising, and waits] ¿Lo hice bien?
 m_ten1_page0 | Mi manual termina en la página cincuenta, en medio de una | = | Station Ten reads aloud from her handbook with a finger under the line. She turns the page, and there is no next page. | 2 | all | normal | normal | en medio | - | 4.3 | [reading aloud, a proud beginner] Mi manual termina en la página cincuenta, [same tune, medio lifts, cut off mid-flight] en medio de una
 m_ten1_brakes0 | ¡Los frenos, creo! | = | Gleb asks what the missing pages say. Station Ten thinks hard, finds the answer, and is delighted to have been useful. | 3 | Gleb | normal | normal | frenos | - | 1.9 | [quick breath in, then "frenos" proud and bright] ¡Los frenos, creo!
 m_ten2_briefing0 | El manual tiene cien páginas. Yo tengo cincuenta. ¡Casi todas! | = | Station Ten holds up half a book. She is certain that half of everything is more or less the whole of it. | 2 | all | loud | quick | Casi todas | - | 4.4 | [recites it, bright and careful] El manual tiene cien páginas. Yo tengo cincuenta. [does the sum, voice flies up] ¡Casi todas!
@@ -1829,7 +1830,7 @@ m_xi3_turns4 | ¡Se da la vuelta! ¡Alguien más tiene una lámpara! | = | The l
 m_xi4_briefing0 | ¡La Once vino en una caja! ¡La etiqueta dice para qué es! | = | Station Ten has found a paper from the day the lighthouse was sent. Somewhere is a box that says why it was built. | 3 | all | loud | normal | etiqueta | - | 4.5 | [arrives out of breath, bright] ¡La Once vino en una caja! [slower, for once quite sure, taps "etiqueta"] ¡La etiqueta dice para qué es!
 m_xi4_taken6 | ¡Cuántas cajas! ¡Busquen la más grande! | = | A whole yard full of parcels, and each could be a birthday. Station Ten already has her fingers on the first string. | 4 | player | loud | quick | más grande | - | 2.8 | [dazzled, high, voice spinning round] ¡Cuántas cajas! [quick, urgent, up on "más grande"] ¡Busquen la más grande!
 m_xi4_opened1 | ¡Aquí! Estación Once. Dirección: vacía. Y abajo, muy chiquito: para el último en volver a casa. | ¡Aquí! Estación Once. Dirección: vacía. Y abajo, muy chiquito: para el último... en volver a casa. | Station Ten reads the lid as loudly as she reads everything. Then comes a line in tiny letters, and her voice goes on tiptoe. | 4 | all | normal | slow | último | - | 9.6 | [loud and proud, reads it out] ¡Aquí! Estación Once. Dirección: vacía. [slower, spells it out] Y abajo, muy chiquito: [reads a secret, "último" slow, close and hushed] para el último... [sets it down on tiptoe] en volver a casa.
-m_xi4_copy1 | ¡Se cayó la caja! ¡Solo se dobló una esquina! | = | The birthday box has fallen from the truck into the sand. Station Ten examines it like a doctor and finds only a bruise. | 3 | player | loud | quick | una esquina | - | 3.2 | [high, horrified, all at once] ¡Se cayó la caja! [long breath out, relieved, "una esquina" tiny] ¡Solo se dobló una esquina!
+m_xi4_copy1 | ¡Se cayó la caja! ¡Solo se dobló una esquina! | = | The birthday box has fallen from the truck into the sand. Station Ten examines it like a doctor and finds only a bruise. | 3 | player | loud | normal | una esquina | - | 3.6 | [high, horrified, all at once] ¡Se cayó la caja! [long breath out, relieved, "una esquina" tiny] ¡Solo se dobló una esquina!
 m_xi5_briefing2 | ¡La Oficina de Devoluciones volvió a escribir! ¡En mayúsculas! | = | A letter shouts at Station Ten from the paper. She holds it as far away as her arm will go and shuts one eye. | 2 | all | loud | quick | mayúsculas | - | 4.2 | [scared and thrilled, one breath] ¡La Oficina de Devoluciones volvió a escribir! [louder, shocked, "mayúsculas" stands very tall] ¡En mayúsculas!
 m_xi5_out-goes3 | ¡Ocho! ¡Ocho en casa! Y... ay. | = | Station Ten counts the boats aloud and jumps at each number. In the middle of the cheer the whole harbour goes dark. | 5 | all | loud | rush | ay | - | 2.6 | [jumping, counting to the sky] ¡Ocho! ¡Ocho en casa! [the cheer stops, tiny] Y... ay.
 m_xi5_lit4 | ¡Prendió! ¡La estufa encendió la lámpara! ¡Se están dando la mano! | = | Two iron giants stand head to head, and light flares up between them. They have no hands, and Station Ten does not care. | 4 | all | loud | quick | la mano | - | 4.7 | [the sun returns, quick and bright] ¡Prendió! ¡La estufa encendió la lámpara! [soft, melting with delight on "la mano"] ¡Se están dando la mano!
@@ -2009,10 +2010,10 @@ python3 check.py show PERSON [N]         prints the person, the card and 50 line
 python3 check.py todo FOLDER             what is still missing in FOLDER/sounds, person by person
 python3 check.py alive FOLDER [PERSON]   range of pitch and energy, speed and pauses of every file; which are FLAT and must be made again
 python3 check.py takes FOLDER [PERSON]   for takes/FILE-1.wav, -2.wav ...: how alive each take is, the liveliest first
-python3 check.py check FOLDER            names, format, length, loudness, silence, copies and alive together; writes faults.txt, list.csv
+python3 check.py check FOLDER [PERSON]   names, format, length, loudness, silence, copies and alive together; writes faults.txt, list.csv
 python3 check.py pack FOLDER [--anyway]  check, and then the zip. FOLDER/notes.txt must be there. Files in FOLDER/missing.csv (file, reason) may be missing.
 Needs Python 3.9, ffmpeg and numpy. It reads the lines from Tidebreak-Voices-Spanish.md beside it.
-python3 check.py heard FOLDER            compares FOLDER/heard.csv (file, text), what a speech recogniser has understood, with the words"""
+python3 check.py heard FOLDER            compares FOLDER/heard.csv (file,text), what a speech recogniser has understood, with the words"""
 import csv, hashlib, json, re, statistics, subprocess, sys, unicodedata, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -2047,8 +2048,12 @@ ORDER = [r[0] for r in block("story")]  # the lines of each mission in the order
 
 def table(path, *head):
     """The rows of a table that you wrote. A wrong first row is named."""
-    with open(path, encoding="utf-8-sig") as f: got = csv.DictReader(f); names = [n.strip() for n in got.fieldnames or []]; out = list(got)
-    return out if names == list(head) else sys.exit(f"The first row of {path.name} has to be: {','.join(head)}")
+    if not path.is_file(): sys.exit(f"{path} is not there. Its first row is: {','.join(head)}")
+    with open(path, encoding="utf-8-sig") as f: names, *out = list(csv.reader(f)) or [[]]
+    if [n.strip() for n in names] == list(head): return [dict(zip(head, [*r, "", ""])) for r in out if r and r[0].strip()]
+    told = f"The first row of {path.name} has to be: {','.join(head)}"
+    if "--anyway" not in sys.argv: sys.exit(told)
+    print(told + ". It is left out"); return []
 
 SAME = {"10": "diez", "80": "ochenta", "1962": "milnovecientossesentaydós", "1961": "milnovecientossesentayuno"}  # two spellings of one sound
 
@@ -2162,7 +2167,7 @@ def check(top, wanted):
     for n, (_, bad, print_) in zip(names, got): faults += bad + ([f"{n}: the same recording as {seen[print_]}"] if print_ in seen else []); seen.setdefault(print_, n)
     for p in dict.fromkeys(r["person"] for r in wanted.values()):
         own = [n for n, r in wanted.items() if r["person"] == p]; gone = [n for n in own if n not in there]
-        if len(gone) == len(own) or len(gone) > 3 and len(gone) > len(own) * .15: faults.append(f"{p}: {len(gone)} of {len(own)} lines are missing. A whole person must not fall: part 5, When the tool refuses")
+        if len(gone) == len(own) or len(gone) > max(1, len(own) * .15): faults.append(f"{p}: {len(gone)} of {len(own)} lines are missing. A whole person must not fall: part 5, When the tool refuses")
     if (top / "missing.csv").is_file():
         for r in csv.reader(open(top / "missing.csv", encoding="utf-8-sig")):
             if r and r[0].strip() not in ("", "file") and (r[0].strip().removesuffix(".ogg") + ".ogg" not in every or len(r) < 2 or not r[1].strip()): faults.append(f"{r[0]}: in missing.csv, but no such line or no reason")
@@ -2207,8 +2212,7 @@ if __name__ == "__main__":
     if order == "heard":
         no = 0; told = set(); extra = top / "dialogue.csv"
         spared = {r["file"].removesuffix(".ogg") + ".ogg": r["dialogue"] for r in table(extra, "file", "dialogue")} if extra.is_file() else {}
-        if open(top / "heard.csv", encoding="utf-8-sig").readline().strip().replace(" ", "") != "file,text": sys.exit("The first row of heard.csv has to be: file,text")
-        for r in csv.DictReader(open(top / "heard.csv", encoding="utf-8-sig")):
+        for r in table(top / "heard.csv", "file", "text"):
             n = r["file"].removesuffix(".ogg") + ".ogg"; told.add(n)
             if n not in wanted: print(f"{n}: no such line"); continue
             if n in wanted and plain(r["text"]) not in (plain(wanted[n]["words"]), plain(wanted[n]["say"]), plain(spared.get(n, "")) or None): no += 1; print(f"{n}\n  words {wanted[n]['words']}\n  heard {r['text']}")
@@ -2233,17 +2237,18 @@ if __name__ == "__main__":
             for f in files:
                 if f.name not in [n for n, _ in got]: print(f"{f.name}: cannot be read, make it again")
             print(name, "feeling", wanted[name + ".ogg"]["feeling"], " ; ".join(f"{n} pitch {m['pitch_range']} energy {m['energy_range']} {m['seconds']}s" + (" FLAT" if flat(m, wanted[name + ".ogg"]) else " WILD, listen for breaks" if m["pitch_range"] > 16 else "") + (" TOO LONG" if m["seconds"] + .13 > float(wanted[name + ".ogg"]["longest"]) else "") for n, m in got))
-    if order in ("check", "pack") and not person: print("This takes a minute or two", flush=True)
+    if order in ("check", "pack") and not person: print("This takes a minute or two, up to 8 on a small machine", flush=True)
     if order == "check": good, dead, _, people = check(top, wanted); sys.exit(0 if good and dead <= len(wanted) * .05 and not people else 1)
     if order == "pack":
         if person: sys.exit("pack takes everybody, not one person")
+        if not (top / "notes.txt").is_file(): sys.exit("Not packed: notes.txt is missing")
+        told = {r["file"].removesuffix(".ogg") + ".ogg" for r in table(top / "heard.csv", "file", "text")} if (top / "heard.csv").is_file() else set(); silent = [n for n in wanted if made(top, n) and n not in told]
+        if silent and not anyway: sys.exit(f"Not packed: nobody has written down what {len(silent)} files say (heard.csv, part 4, step 6), for example {silent[0]}")
         good, dead, given_up, people = check(top, wanted)
         if not good and not anyway: sys.exit("Not packed: repair the faults first, or name what cannot be made in missing.csv")
         if not anyway and people: sys.exit(f"Not packed: {people} people (or everything together) are flat, see faults.txt. This is the old complaint. Make their flattest lines again (part 4). Only when six more takes did not help: name them in notes.txt and use pack FOLDER --anyway")
         if not anyway and len(given_up) > 40: sys.exit(f"Not packed: {len(given_up)} files are given up, at most 40 may be. Try another tool, or as the last way: pack FOLDER --anyway")
         if not anyway and dead > len(wanted) * .05: sys.exit(f"Not packed: {dead} flat readings. Make them again (part 4), at most {int(len(wanted) * .05)} may stay, named in notes.txt")
-        told = {r["file"].removesuffix(".ogg") + ".ogg" for r in table(top / "heard.csv", "file", "text")} if (top / "heard.csv").is_file() else set(); silent = [n for n in wanted if made(top, n) and n not in told]
-        if silent and not anyway: sys.exit(f"Not packed: nobody has written down what {len(silent)} files say (heard.csv, part 4, step 6), for example {silent[0]}")
         if not (top / "notes.txt").is_file(): sys.exit("Not packed: notes.txt is missing")
         target = Path("tidebreak-voices-spanish.zip")
         with zipfile.ZipFile(target, "w", zipfile.ZIP_STORED) as z:

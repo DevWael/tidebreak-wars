@@ -1,0 +1,151 @@
+# The story of Station Nine: Loretta, Hatem and a very polite machine under the sea
+m_nine1_briefing0 | Mont | [close, unhurried, Mont laid down gently] Chaque printemps, les deux camps se disputent le Mont. | -
+m_nine1_briefing1 | marée haute | [level steps, marée haute lifted and held] Si on est là-haut à marée haute, [easy, sliding down to the end] on le garde un an. | -
+m_nine1_briefing2 | cartes postales | [brisk, getting it over with] Hatem a gagné trois fois. [slower, dry, a stop] Il m'envoie… [unwillingly warm, low] des cartes postales. | -
+m_nine1_go0 | marée | [dark and firm, one push to marée] Montez là-haut avant la marée, [lower, already calm again] Commandant. | -
+m_nine1_hello0 | nous | [sings it down the whole mountain] Bonjour, les voisins ! [generous, rolling] Le thé est prêt ! [sudden stop, nous short and high] Pour nous. | -
+m_nine1_taken2 | vous | [voice jumps up on vous] Il est à vous ! [back down, an aunt about wet shoes] Et gardez-le au sec. | -
+m_nine1_counter11 | place | [runs up to place and tips over] Vous êtes assis à ma place ! | -
+m_nine1_walls0 | aime | [even, a hostess showing seats] Mettez vos soldats aux remparts. [half to herself, a smile on aime] Un soldat, ça aime les remparts. | Mettez vos gens aux remparts. Les gens, ça aime les remparts. | moment=It gets noisy on the summit. Loretta seats the newcomer's people behind the old stones and explains people to him as one explains cats.
+m_nine1_great2 | beaux | [brisk, closes the subject like a lid] Assez de politesses. [rolls up, hugs the word beaux] Je sors les beaux chars ! | Assez de politesses. Je sors les belles machines !
+m_nine1_rises0 | adorent | [mock pity, long vowels] Les pieds mouillés ? [purrs low, adorent drawn out] Mes bateaux adorent ça. | -
+m_nine1_year3 | nous | [breathless, on tiptoe, still held back] Marée haute ! [opens wide, holds on to nous] Le Mont est à nous ! [falls in behind, fast and laughing] Vite, une photo ! | -
+m_nine1_well0 | carte postale | [breath through the nose, honest] Bien joué. [grumbled low, carte postale a little warmer] Vous recevrez une carte postale. | -
+m_nine1_wakes3 | debout | [rises like a gong, then level] Station Neuf. Bonjour. [a stop too long, debout touched politely] Quelqu'un se tient debout sur moi. | -
+m_nine1_closed1 | fermée | [glides up, sets fermée down flat] La mer est fermée. [too friendly, a shutter coming down] Veuillez rentrer chez vous. | -
+m_nine1_guests3 | entrer | [out of breath, no jokes] Ce truc, c'est pas à nous ! [lower, faster] Mes hommes sont trempés, Commandant. [small, hat in hand, entrer rises] On peut entrer ? | -
+m_nine1_fleet1 | côté | [stops writing, voice lifts on côté] Hatem, de notre côté ? [businesslike, quick] J'envoie des navires. [sinks, warm and private] Surtout pour voir ça. | -
+m_nine1_leaves5 | préférée | [held back, almost secret] La mer se retire. [bursts, hugs préférée to its last syllable] C'est mon heure préférée ! [grand bow in the voice] Après vous, Commandant. | -
+m_nine1_down2 | Aïe | [one polite, tiny note] Aïe. [picks up the timetable again, even] Cette station est fermée pour travaux. | - | moment=The mast of Station Nine has just fallen over. She says a very small ouch and hangs up the sign that hangs on every French station.
+m_nine1_eight0 | Huit | [clear as a platform number, Huit raised] Huit autres mâts restent ouverts. [lingers softly, she likes the word] Agréable journée. | -
+m_nine1_tea0 | sucre | [long breath out, sits down on it] Huit... [slowly brightens, an arm around you] Dites, Commandant, pour le thé... [soft, sucre curls upwards] Du sucre ? | -
+m_nine2_briefing0 | argent | [reads it out, faster and faster] Le deuxième mât est à Fort Tempête. [slaps the paper, voice cracks on argent] Et il veut de l'argent ! | -
+m_nine2_briefing1 | poliment | [folding paper, matter of fact, level] Personne ne l'a payé depuis {1961|mille neuf cent soixante et un}. [slows, real respect on poliment] Il le dit très poliment. | -
+m_nine2_briefing2 | mal tourner | [three light steps, a finger each] On paie, il ouvre, chacun rentre chez soi. [leans back, mal tourner wide and sunny] Qu'est-ce qui peut mal tourner ? | -
+m_nine2_hello0 | appoint | [a proud little ring] Bienvenue au Péage Deux. [sweet, appoint tapped lightly] Merci de faire l'appoint. | -
+m_nine2_race0 | vous | [announced loud to the whole room] Trois bases, une addition ! [running uphill, jumps on vous] Loretta, on parie ? Je paie avant vous ! | -
+m_nine2_race20 | camions d'or | [very low, not looking up] Pari tenu. [snaps upright, crisp on camions d'or] Sortez les camions d'or, Commandant ! | -
+m_nine2_tax0 | contrôle fiscal | [nurse-soft, unhurried] Rassurez-vous. [level again, contrôle fiscal slipped in politely] Ce n'est qu'un contrôle fiscal. | -
+m_nine2_paid10 | vous | [smooth as cream, slightly too quick] J'ai payé ma part. [turned on him sweetly, vous lifted] Et vous, Hatem ? | -
+m_nine2_paid20 | avant vous | [bursts out, mouth half full] Depuis longtemps ! [higher, digging in, defiant on avant vous] J'ai même payé avant vous ! | -
+m_nine2_pays2 | trois | [sincere, level] Merci. C'était le tarif pour une personne. [counting heads, slow, voice rising] Vous êtes… [bright, as if it were nice news] trois. | -
+m_nine2_asks1 | neuf mille | [brisk clerk, running a finger down] Avec les intérêts depuis {1961|mille neuf cent soixante et un} : [one breath, only neuf mille a little high] {999 999|neuf cent quatre-vingt-dix-neuf mille neuf cent quatre-vingt-dix-neuf}. [looks past you, singsong] Au suivant, s'il vous plaît. | -
+m_nine2_idea0 | chenilles | [at your ear, conspiring] Commandant, j'ai une meilleure idée. [holds it back, grinning] Elle a… [a delighted rumble] des chenilles. | -
+m_nine2_storm2 | ouest | [finger on the map, ouest crisp] À marée basse, le mur est ouvert à l'ouest. [mumbled quickly, coins and guilt] Tenez, mes derniers sous. | -
+m_nine2_last-word0 | terminée | [glasses off, deep and grave, terminée sinks] Votre visite est terminée. [quiet and even, no smile] Veuillez quitter la côte. | -
+m_nine2_ribbon0 | ruban | [calls it out, broad and festive] La porte est ouverte, Commandant ! [swells with pride, up on ruban] À vous de couper le ruban ! | -
+m_nine2_taken2 | suivant | [neat and level, no regret] Ce péage est fermé. [warmly helpful, suivant points upward] Veuillez utiliser le suivant. | -
+m_nine2_who0 | juste | [slow and level, then a stop] Alors, Hatem. [silky, laying the trap, lingers on juste] Combien avez-vous payé, au juste ? | -
+m_nine2_nothing0 | Rien | [one stop, Rien shrinks, high and thin] Rien… [suddenly curious, low] Et vous ? | -
+m_nine2_all0 | vous | [the dignity slips, half a laugh] Rien non plus. [ashamed, slower, warm weight on vous, trailing off] Commandant, je crois que c'est vous qui avez tout payé. | -
+m_nine3_briefing0 | lettre | [in at the door, quick, half breathless] La machine a le droit de se reposer. [hushed, lettre held up to the light] C'est écrit, dans une lettre de {1961|mille neuf cent soixante et un}. | -
+m_nine3_briefing1 | poste | [flat shrug, spoon going round] Elle est jamais arrivée. [as if this explained everything, settles on poste] On l'a retrouvée à la poste. | - | moment=Loretta waves a letter that waited sixty-five years. Hatem goes on stirring his tea, because in his life the post has always been like this.
+m_nine3_briefing2 | doucement | [drawing the line, clear and low] Portez-la à la Forteresse du Détroit, par la glace. [catches your sleeve, doucement long and soft] Et s'il vous plaît, roulez doucement. | -
+m_nine3_which0 | lequel | [loud and proud, one straight run] La lettre est dans un de ces camions ! [half as loud, guilty, small hop on lequel] Me demandez pas lequel. | -
+m_nine3_first0 | ingénieurs | [sharp, cut short] Il y a des mines dans la glace. [clear command, ingénieurs a step higher] Les ingénieurs d'abord, Commandant ! | Il y a quelque chose dans la glace. Les ingénieurs d'abord, Commandant !
+m_nine3_road0 | été | [cool, window sliding open] Cette route est fermée en hiver. [perfectly serious, slightly brighter on été] Veuillez attendre l'été. | -
+m_nine3_snow0 | chaudes | [chest out against the wind, shivering] Chez nous aussi, on a des tempêtes ! [teeth chattering, stubborn weight on chaudes] Mais plus chaudes ! | -
+m_nine3_calm1 | gentil | [barely moving her lips, almost no voice] Elle retient la mer pour nous. [floats up on gentil] C'est gentil... [lower, darker] ou c'est un piège ? | -
+m_nine3_hurry0 | Sortez | [one breath, no melody] La glace casse quand la mer monte. [cuts through, high, bites Sortez] Sortez de là, vite ! | -
+m_nine3_arrives1 | courrier | [forgets the gong, a quick high breath] Du courrier ! [nearly laughing, very quiet] Personne ne m'a écrit… [slower with every number, voice thinning] depuis {1961|mille neuf cent soixante et un}. | -
+m_nine3_stamp0 | timbre | [the smile stops halfway] Un instant... [colder, lands on timbre] Cette lettre n'a pas de timbre. | -
+m_nine3_refused2 | refusées | [recites the rule evenly, refusées sinks] Les lettres sans timbre sont refusées. [almost a request, then closed] Veuillez quitter le guichet. | -
+m_nine3_stamps0 | J'en ai | [leaps up, J'en ai flies highest] Un timbre ? J'en ai, moi, des timbres ! [hears himself, dives low, much faster] Me demandez pas pourquoi. | -
+m_nine3_cracks0 | suivre | [watches it go, one long breath] Adieu, la route. [brisk, brighter, lands on suivre] Bon. Au moins, personne ne peut plus nous suivre. | -
+m_nine3_swim0 | nager | [a helpful little footnote, nager lifts pleasantly] Mon personnel sait nager. | -
+m_nine3_sails9 | bateau | [discovers it as he speaks] La route a fondu ! [wide, horn blast of joy on bateau] Alors les timbres arrivent en bateau ! | -
+m_nine3_drones0 | drones | [sighs it, tired of this] Encore des mines, dans l'eau cette fois. [light and quick, up on drones] Envoyez d'abord les drones. | Encore des ennuis, dans l'eau cette fois. Envoyez d'abord les drones.
+m_nine3_sunk2 | d'autres | [an arm around you, gruff] Pleurez pas, Commandant. [quicker, not quite sure, leans on d'autres] J'en ai d'autres, des timbres. | -
+m_nine3_docks2 | chameau | [bent close, tasting chameau slowly] Un timbre avec un chameau. [endlessly patient, level as before] Veuillez patienter pendant la vérification. | -
+m_nine3_card0 | moi | [turning it over, puzzled, slow and low] Hatem, ce timbre est sur une carte postale. [reads, slows, stops] Et la carte… [nearly no voice] est pour moi. | -
+m_nine3_every0 | tous les ans | [too cheerful, tous les ans a shade high] Vous en recevez une tous les ans ! | -
+m_nine3_when0 | perdu | [soft, placing the first card] Quand vous gagnez. [softer, the second card, perdu sinks] Cette année, vous avez perdu. | -
+m_nine3_other0 | autre chose | [all the air leaves him, tiny] Oui… [honest, trips over autre chose, then runs away] Celle-là dit autre chose. | -
+m_nine3_good2 | Silence | [approves, small bright stamp] Le timbre est valable. [important, slow, both words equally weighted] Je lis. [quick hush, Silence trembling a little] Silence, s'il vous plaît. | -
+m_nine3_reads0 | beau travail | [finger under the line, slow, hushed] Il est écrit : [hardly dares, warm breath on beau travail] beau travail, reposez-vous. [folds it, softer, end left open] Quelqu'un doit le dire à voix haute. | -
+m_nine3_both0 | deux commandants | [the gong is back, deux commandants raised] Les deux commandants sont attendus [exact address, clear, a hopeful lift] à la station principale. | -
+m_nine3_shirt0 | propre | [slow, tasting it warmly] Nous deux. [brisk and fond, propre gets a tap] Hatem, mettez une chemise propre. | -
+m_nine4_briefing0 | dessous | [breath only, lamp turned low] La Cité des Neuf Bras... [one step lower, dessous pressed down] La station principale est juste en dessous. | -
+m_nine4_briefing1 | Donc | [ticked off low and quick] La nuit, c'est fermé. [delighted hiss, Donc stretched, the rest quick] Donc, on y va la nuit. [lower, quietly proud] Personne ne nous attend. | -
+m_nine4_briefing2 | chemise | [as if asking for salt, light, level] Vous prenez la ville. [resigned, a sigh before chemise] Nous, on attend que Hatem trouve une chemise. | -
+m_nine4_quiet0 | sans bruit | [close, on one breath] Vos soldats dans les bateaux, Commandant. [almost no voice, sans bruit drawn out] Et sans bruit, s'il vous plaît. | Tout le monde dans les bateaux, Commandant. Et sans bruit, s'il vous plaît. | speed=normal
+m_nine4_loud0 | CHANCE | [huge, chance rolls across the water] {BONNE CHANCE|Bonne chance}, [falls from it, bitten off in shock] {COMMANDANT|Commandant} ! | -
+m_nine4_closed0 | matin | [a yawn folded away] La station est fermée. [kind, half asleep, matin yawned softly] Veuillez revenir demain matin. | -
+m_nine4_inside6 | en même temps | [reading, quick murmur, then clear] Il y a deux serrures : [firmer, underlines en même temps evenly] les deux portes, en même temps. [quick, lifting] Je vous envoie des ailes. | -
+m_nine4_sunrise0 | vite | [tight, high, pressed for time] Il fait presque jour, Commandant. [drives it, two hard beats, vite sharpest] Les deux portes, vite ! | -
+m_nine4_hired2 | retard | [checks the list, a caught breath] Vous êtes l'équipe de nuit. [starts out strict and firm, retard falls warmly] Vous avez {65|soixante-cinq} ans de retard. | -
+m_nine4_yes0 | oui | [through a fixed smile] Dites oui, Commandant. [elbow in the ribs, oui faster, sharper] Dites juste oui. | -
+m_nine4_duty1 | vous | [official and warm, vous handed over] Mes gardes sont à vous. [confidential, lower, about difficult colleagues] L'équipe de jour ne doit pas entrer avant l'heure. | -
+m_nine4_pay0 | combien | [thinks aloud, drawn out] Alors on travaille pour elle, maintenant ? [businesslike, up on combien] Ça paie combien ? | -
+m_nine4_coffee0 | soixante-cinq | [proud of the terms, clear] Un café par an. [adding up, murmured, evenly] Cela vous en fait… [generous, a small gong on soixante-cinq] {65|soixante-cinq}. | - | speed=normal
+m_nine4_early0 | sud | [alarmed, held in, very awake] L'équipe de jour ! [voice jumps up on sud] Elle arrive par le sud ! [drops, appalled by such manners] Elle a l'air motivée. | -
+m_nine4_manager1 | occupés | [tiny breath in, off the script] Oh. Le chef de jour. [hissed through a smile, occupés highest] Veuillez avoir l'air occupés. | -
+m_nine4_rockets1 | grand | [climbs all the way, grand the widest] Ça, c'est un grand chef ! [quick and helpful, drops behind] J'envoie mes meilleures roquettes, Commandant. | Ça, c'est un grand chef ! J'envoie mes meilleurs hommes, Commandant.
+m_nine4_ends2 | s'ouvre | [warm bell, end of the day] Votre service est terminé. [grand and slow, s'ouvre spread wide] La porte s'ouvre pour les deux commandants. | -
+m_nine4_ship0 | Hatem | [radio close, cramped] C'est nous, dans le sous-marin. [flat, every excuse leans on Hatem] Le nom, c'est une idée de Hatem. | -
+m_nine4_small0 | serrée | [chest held in, proud but thin] La chemise est propre. [squeezed, serrée pinched higher] Elle est aussi très serrée. [lets go a little, polite and hurried] Vite, Commandant, s'il vous plaît. | - | moment=In the submarine Hatem wears the only clean shirt he found, two sizes too small, and Loretta's elbow is in his ribs. Please be quick.
+m_nine4_sunk2 | chemise | [cheerful, water in the voice] Nous, on sait nager ! [one second of grief, chemise low, long] La chemise, non. [calls out, wide and happy] On prend le bateau suivant ! | - | speed=normal
+m_nine4_enter2 | Une chemise | [eyes on the list, level tick] Deux commandants. [same tick, Une chemise a hair longer] Une chemise. [warmer, very civil] Veuillez entrer. | -
+m_nine4_after0 | vous | [exquisite, lingers on vous, no hurry at all] Après vous, Hatem. | -
+m_nine4_no0 | vous | [high chuckle, waving it off] Non, non. [big and generous, leaning on vous] Après vous. | -
+m_nine4_door0 | dix | [pleasant, even, dix set slightly apart] La porte se ferme dans dix secondes. | -
+m_nine5_briefing0 | reposer | [no gong at all, reposer barely voiced] Je voudrais me reposer. [a small tired step down] Mes quatre bras, non. [confided, ashamed, almost whispered] Ils ne croient que les commandants. | -
+m_nine5_briefing1 | deux | [decided, calm, before anyone can object] Alors on va dire à chaque bras d'aller se reposer. [looks across at him, deux turns warm] Tous les deux. | -
+m_nine5_briefing2 | sandwichs | [bright, hands over the job] Vous conduisez, Commandant ! [happy, slicing rhythm, sandwichs sung] Moi, j'apporte les sandwichs. | -
+m_nine5_hands0 | mal | [a mother's pride, chin up, bright] Mes bras travaillent très bien. [admits it evenly, mal a little lower] Ils écoutent très mal. | -
+m_nine5_army0 | passagers | [lazy order, half a yawn] Montez d'abord une armée, Commandant. [stretches out, passagers long and lazy] Aujourd'hui, nous sommes simples passagers. | Montez d'abord un convoi, Commandant. Aujourd'hui, nous sommes simples passagers.
+m_nine5_summer0 | machine | [lazy and content, mouth half full] Jolies, ces îles. [indignant, climbing to machine] Qui a construit une machine dans un endroit pareil ? | -
+m_nine5_you0 | Vous | [no blame, tender, Vous softly held] Vous... [clear, from far away] Les deux camps, en un seul été. [hears it again, softer, breath first] Il y avait de la musique. | -
+m_nine5_together0 | Ensemble | [turns her face away, Ensemble hushed, rising] Ensemble ? [slow, sixty years shifting, low] Personne ne nous l'a jamais dit. | -
+m_nine5_closing0 | fatiguée | [half asleep, fatiguée sinks very low] Je suis si fatiguée. Je referme la mer. [one last kind effort, fading breath] Veuillez m'excuser. | -
+m_nine5_car1 | sandwichs | [hoarse, calls it out gladly] On va bien ! [drops, sandwichs long with grief] Les sandwichs, non. [recovers, light and brisk] Une autre voiture, s'il vous plaît ! | - | speed=normal
+m_nine5_one3 | fini | [formal and gentle, fini carried upwards] Bras numéro un, ton travail est fini. [lets each word land, kind] Tu peux te reposer. | -
+m_nine5_one-says1 | enfin | [listens first, then translates, level] Le bras numéro un dit : [borrows its long sigh for enfin] enfin... | -
+m_nine5_two3 | vue | [mayor's voice, round and official] Bras numéro deux, tu peux te reposer. [forgets the speech, whole chest on vue] Et dis donc... quelle vue ! | -
+m_nine5_two-says1 | pleure | [slips out unguarded, pleure soft and higher] Le bras numéro deux pleure... [clerk again, much too fast] Ce n'est que de l'huile. | -
+m_nine5_cake0 | gâteau | [smiling into the dark, slow on gâteau] Le dernier jour, il y a eu un gâteau. [softer, lets it trail off] Avec les deux drapeaux dessus. | -
+m_nine5_ate0 | notre drapeau | [booms like a judge, up on notre drapeau] Et notre drapeau, [quick, demands a name] qui l'a mangé ? | -
+m_nine5_ate20 | leur | [consults the file, neutral, flat] Les autres. [neat, no mercy, small drop on leur] Et vous avez mangé le leur. | -
+m_nine5_three3 | tout | [soft, tout stroked and long] Bras numéro trois, merci pour tout. [fades almost to breath] Bonne nuit. | -
+m_nine5_three-says1 | carte postale | [delighted, higher on carte postale] Le bras numéro trois envoie une carte postale. [confides it, warm and level] Il tient cela de vous. | -
+m_nine5_four2 | mérité | [climbing the last step, puffed] Bras numéro quatre, mon ami. [short and warm, downwards] Assieds-toi. [without show, very low, settles on mérité] Tu l'as bien mérité. | -
+m_nine5_four-says1 | moi | [counts them once more, hushed] Tous les bras dorment. [the echo comes back, moi very small] Il n'y a plus que moi. [steadies herself, clear and level] Dans toute la forteresse. | -
+m_nine5_sorry2 | courant | [even, a little hurried, courant left open] Mes derniers gardes ne sont pas encore au courant. [a stop too long, politely low] Veuillez m'en excuser. | -
+m_nine5_witness3 | témoin | [reads it off, even] Deux commandants. [lingers, then témoin lifts, hoping] Le formulaire exige aussi un témoin. | -
+m_nine5_signed0 | début | [close and quiet, warm on début] Commandant, vous étiez là depuis le début. [softer still, a shy little rise] Veuillez signer ici. | -
+m_nine5_relieve0 | relève | [formal, chin steady] Station Neuf... [the voice gives slightly on relève] nous prenons la relève. | -
+m_nine5_watch0 | Nous tous | [plain, slow, low and calm] Maintenant, c'est nous qui veillons. [a little wider, warm on Nous tous] Nous tous. | -
+m_nine5_stand0 | relevée | [starts by the book, stops] Je suis… [one long breath set down] relevée. | -
+m_nine5_thanks0 | long | [very small, content] Merci. [fades with the lamps, long lingers] Le service a été long. | -
+m_nine5_spring0 | prochain | [clears a thick throat] Bon... [gruff, prochain tilts up in hope] Le Mont, au printemps prochain ? | -
+m_nine5_card0 | toi-même | [lightly, half a breath, looking away] Cette fois, [warm and low, a smile on toi-même] apporte la carte postale toi-même. | - | moment=Hatem asks about next spring, and Loretta knows what he is asking. For the first time in her life she says "tu" to him.
+m_nine1two_parked0 | ma route | [calls it like good news] Loretta ! [remembers to be offended, lower, ma route heavy] Vous êtes garée sur ma route. | -
+m_nine1two_wet2 | Mont | [short, clipped, quite sober] La route va passer sous l'eau. [sharp upward sweep to Mont] Les chars sur le Mont ! [steadier, pleased, broad and lower] Mes navires arrivent. | La route va passer sous l'eau. Tout le monde sur le Mont ! Mes navires arrivent.
+m_nine1two_see0 | côté | [a beat, then level, côté stretched] Hatem, de notre côté ? [quick and firm, over her shoulder] Je fais faire demi-tour à mes navires. [a dry breath of laughter] Surtout pour voir ça. | -
+m_nine1two_fog1 | vue | [gentle, tidying up, vue lifted] La vue… [one step down, finished] est également fermée. | -
+m_nine1two_eyes0 | yeux | [clipped, squinting] Mes canons portent loin, mais je ne vois que du brouillard. [reaches out, highest on yeux] Soyez mes yeux ! | Ici, on porte loin, mais je ne vois que du brouillard. Soyez mes yeux !
+m_nine3two_briefing2 | glace | [clear and careful, slows on glace] Vous, portez la lettre à la Forteresse du Détroit, par la glace. [light, so nobody worries] Je cherche les mines. | Vous, portez la lettre à la Forteresse du Détroit, par la glace. Moi, je surveille la route.
+m_nine3two_first0 | tout près | [sharp, tight, little air] Il y a des mines dans la glace. [already walking, firm] Mes ingénieurs passent devant. [calls over the shoulder, long on tout près] Restez tout près ! | Il y a quelque chose dans la glace. Mes ingénieurs passent devant. Restez tout près !
+m_nine3two_open7 | Roulez | [out of breath, glad] La route est libre. [one loud push on Roulez] Roulez, [tumbles after it, laughing] avant que quelqu'un la referme ! | -
+m_nine3two_stuck-ship7 | bateau | [rattled off fast, bateau bumps loud] Les timbres sont sur mon bateau, coincé dans la glace. [thumps the full stop] Pas de questions. | -
+m_nine3two_sails9 | redevenu | [solemn captain's speech, broad and deep] La route a fondu ! [cap in the air, redevenu shouted high] Et mon bateau est redevenu un bateau ! | -
+m_nine3two_sunk2 | d'autres | [tender, very soft] Pleurez pas, Loretta. [brighter, up on d'autres] J'en ai d'autres, des timbres. | -
+m_nine4two_briefing2 | chemise | [counted on the map, evenly weighted] Deux portes, et nous sommes deux. [patience with a smile, chemise dropped lightly] Hatem viendra quand il aura trouvé une chemise. | -
+m_nine4two_loretta0 | colline | [big chest behind the whisper, colline pushed forward] Loretta, d'abord les canons de la colline. [guilty, lower, a little smaller] Ils entendent le moindre bateau. | Loretta, d'abord les grosses pièces, sur la colline. Elles entendent le moindre bateau.
+m_nine4two_hill-taken2 | touché | [museum guide, bright, reading a sign] Merci de ne pas toucher aux canons de nuit. [stops short, small and human] Oh... [still polite, touché sinks with regret] Vous y avez touché. | Merci de ne pas toucher aux lampes de nuit. Oh... Vous y avez touché.
+m_nine4two_sees0 | petits yeux | [lectures, neat, petits yeux pinched and high] Gros canons, petits yeux. [lowers it, the secret of the trade] Ils ne touchent que ce que notre ami voit. | Grands bras, petits yeux. Ils n'attrapent que ce que notre ami voit.
+m_nine4two_inside7 | ailes | [murmured, tracing a yellow line] Il y a deux serrures : [quicker, clicks into place] les deux portes, en même temps. [on her feet, ailes sparks upwards] Moi, j'ai des ailes. | -
+m_nine4two_fly2 | Envolez-vous | [puffs up, credit in the voice] Les canons sont éteints ! J'ai trouvé l'interrupteur ! [throws it high, Envolez-vous wide open] Envolez-vous, Loretta ! | Le ciel est libre ! J'ai trouvé l'interrupteur ! Envolez-vous, Loretta !
+m_nine4two_early0 | sud | [sharp and quick, wide awake] L'équipe de jour ! [two quick pointers, sud higher than gué] Par le sud, et par le gué ! [disapproves, one tone lower] Elle a l'air motivée. | -
+m_nine4two_rockets2 | grand | [awe climbs, tops out on grand] Ça, c'est un grand chef ! [dealt out briskly, lower, left and right] Des roquettes pour vous, des canons longs pour Loretta ! | Ça, c'est un grand chef ! Vous, de près, et Loretta, de loin !
+m_nine4two_small0 | harpons | [polite guest, voice kept small] C'est propre. C'est tout petit. [spots them, voice flies up on harpons] Et au quai, il y a des harpons ! | -
+m_nine5two_briefing2 | sandwichs | [loud and settled, hugs the sandwichs] Moi, je prends la route, avec les sandwichs. [generous afterthought, lighter and faster] Loretta prend la mer, avec les navires. | -
+m_nine5two_army0 | océan | [easy, almost lazy] Montez d'abord une armée, Commandant. [warmer, a gentle rise on océan] Moi, je m'occupe de l'océan. | Montez d'abord un convoi, Commandant. Moi, je m'occupe de l'océan.
+m_nine5two_alone0 | deux | [relays it, no opinion, even] Le bras numéro un voit un commandant. [a small gong on deux] Il en veut deux. | -
+m_nine5two_alone-too0 | commandant | [patient, slow, commandant laid out carefully] Le bras numéro un voit un commandant. [regrets it politely, small even fall] Il en veut deux. | -
+m_nine5two_sea-car-says0 | voiture | [dry and level, unhurried] Moi, je sais nager. [one tone lower, dry weight on voiture] La voiture, non. [light, as one orders coffee] Une autre, s'il vous plaît. | -
+m_nine5two_twins2 | ensemble | [indulgent, sung a little] Les bras numéro deux et trois sont jumeaux. [bedtime voice, ensemble tucked in] Ils ne s'endorment qu'ensemble. | -
+m_nine5two_wait-two0 | clin d'œil | [frozen, lips hardly open, low] Je suis au bras numéro deux. [fascinated squeak, clin d'œil jumps up] Il me fait un clin d'œil. [hisses it, fast and low] Loretta, vite ! | -
+m_nine5two_wait-three0 | frère | [reports in, steady] Je suis au bras numéro trois. [softer, unsure, leans on frère] Il réclame son frère. [quiet call for help] Hatem ? | -
+m_nine5two_deaf0 | oreille | [discreet, half as loud, careful with oreille] Le bras numéro quatre est dur d'oreille. [patient, slower, years in every step] Il faut lui répéter les choses. | -
+m_nine5two_talks0 | REPOSER | [tender lullaby, soft and swaying] Tu peux te reposer. [full lungs, second reposer wide as a barn] {TU PEUX TE REPOSER|Tu peux te reposer} ! [turns away, rough and fast] Laissez la voiture là ! Que personne n'approche ! | -

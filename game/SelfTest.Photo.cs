@@ -16,6 +16,18 @@ public partial class SelfTest
         if (Directory.Exists(folder)) Directory.Delete(folder, true);
         PhotoFilm.Elsewhere = folder;
         await CheckPosing();
+        // Before the first tick there is no earlier moment, and a key that asks for one must not break anything.
+        Battle young = main.StartMatch(MatchSetup.Duel(Seed, null, BotLevel.Medium).With("egypt", "germany"));
+        young.Paused = true;
+        main.BeginPhoto();
+        await Frames(4);
+        bool stands = main.Photo != null;
+        await Tap(Key.P);
+        await Tap(Key.Comma);
+        await Frames(10);
+        Check("the photo mode before the first tick bears every key", stands && young.Now.Tick <= 1 && main.Photo is { } early && early.Moments.First <= early.Moments.Last, $"{stands}, tick {young.Now.Tick}, {main.Photo?.Moments}");
+        await Tap(Key.Escape);
+        await Frames(10);
         Battle battle = main.StartMatch(MatchSetup.Duel(Seed, null, BotLevel.Medium).With("egypt", "germany"));
         await Frames(4);
         HideWorld(battle);

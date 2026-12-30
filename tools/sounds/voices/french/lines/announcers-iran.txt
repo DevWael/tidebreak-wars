@@ -1,0 +1,52 @@
+a_iran_welcome0 | longue | [near the lamp, warm and unhurried] Bonsoir, mon ami. [softer, moving over] Asseyez-vous. [settles like a boat, long on longue] La nuit est longue. | -
+a_iran_winning0 | côte | [wakes up, leaning forward] On y est presque, mon ami ! [leans out, brightest on côte] Je vois la côte ! [pulls with him, strong and rising] Continuez ! | -
+a_iran_losing0 | Ramez | [hard, no velvet] Ils ont presque gagné, mon ami. [thrown hard on Ramez, then lower, bitten] Ramez ! Allez, ramez ! | -
+a_iran_flood_soon0 | hauteurs | [velvet torn, first step] L'eau arrive, mon ami ! [second step, up] Dix secondes ! [third step, peak on hauteurs] Sur les hauteurs ! | -
+a_iran_ebb_soon0 | large | [quick slope downward] La mer s'en va ! [step lower, hard] Dix secondes ! [loud, thrown far out on large] Les bateaux, au large ! | - | loud=loud
+a_iran_flood0 | dorment | [breathes with the swell] Marée haute. [tucks them in, fading on dorment] Les rochers dorment, là-dessous. | -
+a_iran_ebb0 | crabes | [lets it run out] Marée basse. [ear tilted, hushed] Écoutez... [delighted, opens warmly on crabes] les crabes sont de sortie. | -
+a_iran_tide_risk0 | Remontez | [hoarse, from the dark] L'eau est aux portières ! [heaving, loudest on the last Remontez] Remontez, vite, remontez ! | -
+a_iran_ship_risk0 | large | [low rasp, scraping] Les coques raclent le fond ! [turns them round, firm on large] Au large ! [short push off] Allez ! | -
+a_iran_ship_aground0 | échoué | [uneasy, thin, listening up] Une hélice tourne à vide. [short, flat, drops on échoué] Un bateau s'est échoué. | -
+a_iran_tank_drowned0 | lisse | [sinking slowly, almost without voice] Un véhicule a sombré. [glassy, very even, stops on lisse] L'eau est de nouveau lisse. | -
+a_iran_sea_stopped0 | fenêtre | [charmed, half a tone up on fenêtre] Il y a un poisson à la fenêtre. [unworried, drifting, a lazy fall] Le bâtiment est inondé. | -
+a_iran_ice_risk0 | rive | [drawn tight, dark] La glace gronde ! [clipped, short and hard on rive] Les véhicules sur la rive ! [lower, all breath] Vite ! | -
+a_iran_ice_ship_risk0 | Sortez-les | [cold and hard, even] La glace prend les bateaux ! [the peak, one hard stroke on Sortez-les] Sortez-les ! [lower, a second stroke] Allez ! | -
+a_iran_ice_broken0 | noire | [slow, hardly any voice] La glace s'est ouverte sous un véhicule. [breath thin and cold, falling on noire] L'eau est noire. | -
+a_iran_vent_taken0 | bulles | [content, soft and even] Le geyser est à nous. [tickled, close, up on bulles] Vous entendez les bulles ? | -
+a_iran_vent_taken1 | geyser | [hauls it in, chuckling] Belle prise, mon ami. [warm, geyser swings up] On tient le geyser ! | -
+a_iran_vent_lost0 | pris | [listens first, dark and thin] Le geyser ne chante plus. [level, short, shut on pris] Ils nous l'ont pris. | -
+a_iran_vent_lost1 | longue | [dry, jaw set, flat] Ils ont pris un geyser. [slow promise, settles low on longue] La nuit est longue. | -
+a_iran_vent_threat0 | lampe | [low and fast, hard on lampe] Ce n'est pas notre lampe, au geyser ! [one short, sharp push] Allez ! | -
+a_iran_attacked0 | nôtres | [breaks off his story, short and awake] Ça s'agite, là-bas ! [urgent, close, weight on nôtres] Il faut aider les nôtres ! | -
+a_iran_base_attacked0 | balancent | [short, hard, one stroke] Ils attaquent la base ! [voice swaying, widest on balancent] Toutes les lampes se balancent ! | On s'en prend à la base ! Toutes les lampes se balancent !
+a_iran_hq_danger0 | bras | [the velvet tears, loud and rough] Le QG craque de partout ! [a captain's call, highest on bras] Il me faut des bras ! [last air, short and low] Vite ! | -
+a_iran_building_lost0 | moins | [soft, voice turned to the shore] Le bâtiment n'est plus là. [counts them, sinks on moins] Une lampe de moins sur la côte. | -
+a_iran_command_lost0 | voix | [no light in it at all, low] On n'a plus de QG. [feels his way, slower] Il fait noir. [steady, warm, leans on voix] Marchez vers ma voix. | -
+a_iran_unit_lost0 | calme | [brief, voice sinks] On a perdu quelqu'un. [listens out, nothing comes, long on calme] C'est calme, là-bas. | -
+a_iran_ship_lost0 | lanterne | [goes down with her] Un bateau a coulé. [remembers, slower, warm on lanterne] Je regardais sa lanterne. | -
+a_iran_air_lost0 | étoile | [falls short, no flourish] Il nous manque un avion. [listens up, slower, étoile left hanging] Et une étoile, je crois. | - | moment=You had your head back and counted the lights over the bay. You count again, although you know the number already.
+a_iran_air_raid0 | étoiles | [harsh, loud, short] Là-haut ! [amazed and quick, upward to étoiles] Leurs avions nous cachent les étoiles ! | -
+a_iran_submarine0 | respirer | [low, stops after it] Un sous-marin. [deeper still] En bas. [breathes along with it, long on respirer] Je l'entends respirer. | -
+a_iran_bridge_down0 | l'eau | [level, slow to start] Le pont a cédé. [heavy, lands low on l'eau] Je l'ai entendu tomber à l'eau. | -
+a_iran_capturing0 | bâtiment | [hissing, sharp on bâtiment] Des ombres dans notre bâtiment ! [lower, hard, running on] Ils nous le prennent ! | -
+a_iran_captured0 | fenêtres | [quietly proud, leaning forward] Voilà, on est chez nous. [glows, one vowel longer on fenêtres] J'ai allumé les fenêtres. | -
+a_iran_hacked0 | vent | [frowns, slows on the vowel] Un bâtiment s'est éteint. [suspicious, murmured, leans on vent] Et il n'y a pas de vent. | -
+a_iran_ready0 | presse | [short, clipped, breath held] Le bâtiment est prêt. [loosened, almost mumbled, presse hanging] Rien ne presse. | -
+a_iran_special_ready0 | attendue | [reverent, hushed, slow] L'unité spéciale est prête. [tired and happy, soft lift on attendue] Je l'ai attendue, celle-là. | -
+a_iran_no_money0 | lune | [short dry breath, flat] On n'a plus d'argent. [leans back, unworried drawl on lune] Il reste le clair de lune. | -
+a_iran_low_power0 | faiblit | [alert, sinks low on faiblit] La lumière faiblit. [plain, without velvet] Il nous faut une centrale. | -
+a_iran_bad_place0 | enfonce | [doubtful, slow, tries enfonce softly] Ici, ça s'enfonce, mon ami. [slow circle, up at the end] Voyez un peu plus loin. | -
+a_iran_job_cancelled0 | l'eau | [light, lets it go] Annulé. [amused, one small lift, little splash on l'eau] Allez, on remet le poisson à l'eau. | -
+a_iran_sold0 | soupesez | [weighs it, unhurried] C'est vendu, mon ami. [two bright little drops, warm on soupesez] Tenez, soupesez-moi ça. | -
+a_iran_repair_start0 | presser | [one long, warm brush stroke, rests on presser] On répare, sans se presser. [lower, content, to himself] La nuit est longue. | -
+a_iran_enemy_power0 | gronder | [chill, low, hard] Ils ont une superarme. [quieter, voice far away on gronder] Vous l'entendez gronder ? [sudden, short, close] Allez-y ! | Ils ont une machine. Vous l'entendez gronder ? Allez-y ! | moment=Something hums behind the horizon that is no ship. It can end everything here, so he has to be there first.
+a_iran_enemy_ready0 | taisent | [low and stony, full weight] Leur superarme est prête. [holds still, listening outward, quiet on taisent] Même les grenouilles se taisent. | Leur machine est prête. Même les grenouilles se taisent.
+a_iran_strike0 | rouge | [ripped open, not yet full] Ça descend ! [the peak, hard on rouge] Quittez le cercle rouge ! [lower, all his breath] Vite ! | -
+a_iran_strike_stopped0 | nous | [loosens slowly, long and warm] Tout est tombé à la mer. [half asleep, a sigh into nous] La nuit est à nous. | -
+a_iran_power_ready0 | glacées | [admits it, low and plain] Notre superarme est prête. [subdued, breathy, long on glacées] J'en ai les mains glacées. | Notre machine est prête. J'en ai les mains glacées.
+a_iran_choose_target0 | lampe | [grave, low, gently weighted] Choisissez l'endroit, mon ami. [lifts it, very steady, rests on lampe] Je tiens la lampe. | -
+a_iran_launched0 | lune | [draws the line upward] C'est parti, mon ami. [awed, slower, lune hanging open] Même la lune se retourne. | - | moment=It climbs over the bay and the water shines for a second. You look after it, and so does everything that is usually asleep.
+a_iran_our_strike_stopped0 | éteinte | [tired nod, down] Ils ont arrêté notre superarme. [slower, sinks away on éteinte] La lumière s'est éteinte. | Ils ont arrêté notre machine. La lumière s'est éteinte.
+a_iran_victory0 | gagné | [forty years of voice at once, wide on gagné] On a gagné ! [laughing at himself, hoarse] Je ne crie jamais, mon ami ! [louder, proving it wrong] Jamais ! [out over the water, longest vowel] Mais on a gagné ! | -
+a_iran_defeat0 | lève | [hushed, no hurry to say it] On a perdu, mon ami. [room on the bench, warm] Restez un peu avec moi. [tender, slow, nearly a hum] La nuit est longue. [voice lightens, lève lifts gently] Et puis le jour se lève. | -

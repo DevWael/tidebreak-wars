@@ -18,9 +18,9 @@ public sealed partial class Builder
     /// How rich he is: 0 for somebody who spends what he earns, and one more for each three thousand that lie idle, up to 10. It takes him time to get used
     /// to it: with unlimited money everybody would be overrun in three minutes otherwise. With unlimited money there is no end to it: see Builder.Growth.cs.
     /// </summary>
-    private int Wealth => !_grows ? 0 : Spreads ? _world.Tick / _settles : Math.Clamp((Me.Money - Purse) / 3000, 0, Math.Min(10, _world.Tick / _settles));
+    private int Wealth => !_grows || _gentle && !Spreads ? 0 : Spreads ? _world.Tick / _settles : Math.Clamp((Me.Money - Purse) / 3000, 0, Math.Min(10, _world.Tick / _settles));
 
-    private int MostStrength => Spreads ? _crowded ? 0 : _wants * 5 / 4 : _habits.Most + 16 * Wealth;
+    private int MostStrength => Spreads ? _crowded ? 0 : _wants * 5 / 4 : _habits.Most + 16 * Wealth + Grown;
     private int MostSent => Spreads ? Math.Max(_habits.Largest, Strength(_mine) * (IsFarAhead ? 10 : 8) / 10) : _habits.Largest + 8 * Wealth;
     private int MostTurrets => Spreads ? 3 * Math.Max(1, Count(_command)) + _threat / 3 : Turrets + Wealth * 2 / 3;
     private int MostFlak => Spreads ? int.MaxValue : 4 + Wealth / 2;

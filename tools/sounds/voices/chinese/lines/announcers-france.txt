@@ -1,0 +1,52 @@
+a_france_welcome0 | 留着 | [lifts high, then opens slowly] 欢迎光临！ [lower, velvety, lingers on 留着] 靠海那桌，给您留着呢。 | -
+a_france_winning0 | 甜点 | [bright, runs straight on] 就要赢了！ [playful, louder, relishes 甜点] 都别走，甜点还没上呢！ | -
+a_france_losing0 | 买单 | [hard, one height, no charm] 他们要赢了！ [outraged, one rush, bites 买单] 还想让我们买单！ [one sharp beat, lower] 快动啊！ | -
+a_france_flood_soon0 | 高处 | [loud, already climbing] 涨潮了，水到门口了！ [top of his voice, wide on 高处] 都上高处！ [a shade lower, chopped] 只有十秒！ | -
+a_france_ebb_soon0 | 深水区 | [high start, sliding down fast] 退潮了，大海要告辞了！ [two dry beats, lower] 十秒！ [lowest, weight on 深水区] 船赶快去深水区！ | -
+a_france_flood0 | 里边请 | [smooth, lifted like silver] 潮水涨好了。 [quieter, inviting, silky on 里边请] 各位船长，里边请。 | -
+a_france_ebb0 | 迎客 | [velvet, one step lower, savours 迎客] 潮水退了，海底开门迎客。 | -
+a_france_tide_risk0 | 高处 | [no smile, straight and fast] 车要沉了！ [snaps, then 高处 loud and wide] 快，上高处！ | -
+a_france_ship_risk0 | 深水区 | [tight and level, running on] 船要搁浅了！ [hard on the first 深水区, then drops] 深水区，快去深水区！ | -
+a_france_ship_aground0 | 不肯 | [starts grand, stops short] 有条船赖在沙滩上了。 [helpless sigh, leans on 不肯] 怎么请，都不肯起来。 | -
+a_france_tank_drowned0 | 招呼 | [soft, almost tender] 大海带走了一辆车…… [cool, clipped, bites 招呼] 连个招呼都不打。 | -
+a_france_sea_stopped0 | 大海 | [discreet, regrets it lightly] 楼里淹水了。 [drawls, leans on 大海] 最好的位子，让大海给占了。 | -
+a_france_ice_risk0 | 碎 | [thin and high, sharp on 碎] 冰要碎了！ [broader, a step lower] 车，统统上岸！ | -
+a_france_ice_ship_risk0 | 冻住 | [high and hard, bites on 冻住] 冰要把船冻住了！ [wide, a tone lower] 快开出来！ | -
+a_france_ice_broken0 | 结实 | [sinks, hardly any sound] 车掉冰窟窿里了。 [wondering, thins out on 结实] 那冰看着多结实啊。 | -
+a_france_vent_taken0 | 惠顾 | [purrs, round and full] 热泉归本店了。 [mock formal, smiling, long on 惠顾] 收银台说，多谢惠顾。 | -
+a_france_vent_taken1 | 热泉 | [feather light, 热泉 a touch lower] 您的热泉，请慢用。 [tossed back lightly while walking off] 算本店的。 | -
+a_france_vent_lost0 | 小费 | [flat, no charm, then offended, presses 小费] 他们拿走了热泉，连小费都没给。 | -
+a_france_vent_lost1 | 结账 | [scandalised, quick run upwards] 热泉让他们顺走了！ [calls after them, falls on 结账] 哎，还没结账呢！ | - | moment=They went out with your money spring under the coat. You stand in the door and call after them with the unpaid bill.
+a_france_vent_threat0 | 关门 | [hard and dry, one height] 他们到热泉门口了！ [pushes, one breath, slams 关门] 快关门！ | -
+a_france_attacked0 | 没订位 | [cuts in, sharp and level] 有人闹事，在打我们的人！ [indignant, faster, shocked on 没订位] 他们根本没订位！ | 有人来闹事了！他们根本没订位！
+a_france_base_attacked0 | 基地 | [thrown out, highest on 基地] 基地出事了！ [quick, running on below it] 他们在砸窗户！ | -
+a_france_hq_danger0 | 抢修 | [tight and low, all charm gone] 指挥中心！ [faster, same height] 要塌了！ [the peak, all weight on 抢修] 快去抢修！ | -
+a_france_building_lost0 | 不算 | [lowers it gently, half voice] 一座楼没了。 [consoling, smooth, small lift on 不算] 这一笔，不算您的。 | -
+a_france_command_lost0 | 露天 | [no colour, stops on it] 指挥中心塌了。 [one breath, upright, lifts on 露天] 从现在起，露天营业。 | -
+a_france_unit_lost0 | 别动 | [short, voice down] 我们少了一位。 [tender, hardly any melody, on 别动] 他的座位，谁也别动。 | -
+a_france_ship_lost0 | 暗 | [long vowel, sinking] 一条船沉了。 [softer still, hardly there on 暗] 把灯调暗些吧。 | -
+a_france_air_lost0 | 优雅 | [half lift, then lets go] 一架飞机没了。 [admiring, slow, soft end on 优雅] 直到最后，都那么优雅。 | -
+a_france_air_raid0 | 飞机 | [spits it out, high on 飞机] 对面的飞机来了！ [lower, sweeping, one line] 都离窗户远点！ | -
+a_france_submarine0 | 别碰 | [low, very even] 底下有潜艇。 [quieter, each word placed, on 别碰] 盘子，谁都别碰。 | -
+a_france_bridge_down0 | 员工通道 | [unruffled, level, a step deeper] 桥断了。 [charming again, light, curls 员工通道] 请您走员工通道。 | -
+a_france_capturing0 | 闲人免进 | [furious, running, one height] 他们在抢我们的楼！ [higher, bites 闲人免进 in four pieces] 厨房重地，闲人免进！ | -
+a_france_captured0 | 新店开张 | [grand, opens wide] 他们的楼归我们了。 [aside, dry and light on 新店开张] 新店开张。 | -
+a_france_hacked0 | 蜡烛 | [hisses it, smile held on] 有人把楼给关了！ [light and quick, bright on the first 蜡烛] 蜡烛，快上蜡烛！ | -
+a_france_ready0 | 哪桌 | [crisp, a plate arrives] 楼好了。 [leans in, close, lingers on 哪桌] 上哪桌？ | -
+a_france_special_ready0 | 招牌菜 | [holds back, unveils it slowly] 王牌好了。 [confides it, warm curl on 招牌菜] 这可是今晚的招牌菜。 | -
+a_france_no_money0 | 算本店的 | [blank, a small stop] 没钱了。 [it dawns on him, sinks on 算本店的] 原来全都……算本店的。 | -
+a_france_low_power0 | 电厂 | [urgent undertone, close] 灯都暗了，缺电！ [clear, quicker, a step higher on 电厂] 快，盖座电厂！ | -
+a_france_bad_place0 | 有人 | [kind no, softer and longer on 有人] 这儿不行呢，这桌有人了。 | -
+a_france_job_cancelled0 | 这杯 | [tears it off, brisk] 给您撤单了。 [hums it away, lightly on 这杯] 这杯，算本店的。 | -
+a_france_sold0 | 品位 | [satisfied, closes low] 楼卖了。 [lingers, tastes 品位] 买主嘛，很有品位。 | -
+a_france_repair_start0 | 照见人 | [busy, rolling along] 在修了。 [polishes it, lifts 照见人] 修完，亮得能照见人。 | -
+a_france_enemy_power0 | 大杀器 | [charm gone, hard and wide on 大杀器] 他们把大杀器造出来了！ [lower, a flat order] 砸了它！ [pushes from behind, shorter] 快去！ | 他们造出个可怕的东西！砸了它！快去！
+a_france_enemy_ready0 | 散开 | [icy, one height, cut sharp] 对面的武器能用了！ [hard, the peak on 散开] 散开！ [wider, lower, for the whole room] 谁都别扎堆！ | 对面那东西能用了！散开！谁都别扎堆！
+a_france_strike0 | 红圈 | [sharp, not yet full] 砸下来了！ [racing, the peak on 红圈] 都出红圈！ [lower, hard] 盘子别管了！ | -
+a_france_strike_stopped0 | 没打着 | [too calm, trembles on 没打着] 他们那一下，没打着。 [breath returns, charm with it] 这顿，算本店的。 | 他们那一下，没落下来。这顿，算本店的。
+a_france_power_ready0 | 玩笑 | [sober, every word laid down] 我们的武器好了。 [closer, lower, weight on 玩笑] 从现在起，不开玩笑。 | 我们那东西好了。从现在起，不开玩笑。
+a_france_choose_target0 | 哪儿 | [asks quietly, 哪儿 stays up] 那么，送到哪儿？ [neutral, level, voice stays open] 请在地图上指给我看。 | -
+a_france_launched0 | 概不退换 | [follows it up, stretched] 武器送出去了。 [turns away, shuts low on 概不退换] 概不退换。 | 已经送出去了。概不退换。
+a_france_our_strike_stopped0 | 打翻 | [disbelief, level, then a stop] 我们那一下没送到。 [small, sad, breath leaves on 打翻] 半路上，打翻了。 | -
+a_france_victory0 | 赢了 | [bursts 赢了, higher than ever] 赢了！ [throws them open, laughing] 把门全打开！ [one swinging climb] 今晚全港口随便吃， [flung over the crowd, wide and loud] 都算本店的！ | -
+a_france_defeat0 | 老时间 | [simple, puts it down] 我们输了。 [warms from word to word] 不过，您的位子还是您的。 [quiet stop, hopeful curl on 老时间] 明天，老时间？ | -

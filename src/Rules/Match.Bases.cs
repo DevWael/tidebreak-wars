@@ -48,7 +48,7 @@ public sealed class PlayerState(int money, Bonus? bonus = null)
     public int Strikes { get; internal set; }
     /// <summary>On how many jobs each of his buildings works at the same time. One: the next waits until the first is done.</summary>
     public int AtOnce { get; internal set; } = 1;
-    /// <summary>Everything that is ordered, the oldest first. Each maker works on the first jobs that have its id, as many as <see cref="AtOnce"/> says, and on as many defences beside them.</summary>
+    /// <summary>Everything that is ordered, the oldest first, but see Match.Enqueue. Each maker works on the first jobs that have its id, as many as <see cref="AtOnce"/> says, and on as many defences beside them.</summary>
     public readonly List<Job> Queue = [];
 
     private readonly int[] _earned = new int[30]; // in each of the last seconds
@@ -344,7 +344,7 @@ public sealed partial class Match
             case OrderKind.Build when known && IsFor(order.Player, order.Type):
                 foreach (int maker in buildings)
                     if (CanMake(order.Player, maker, order.Type) && Missing(order.Player, order.Type) < 0 && !HasTheOne(order.Player, order.Type) && !IsOnItsWay(order.Player, order.Type) && (Jobs(order.Player, World.IdOf(maker)) < LongestQueue || IsRebuilt(order.Player, order.Type)))
-                        player.Queue.Insert(IsRebuilt(order.Player, order.Type) ? 0 : player.Queue.Count, new Job(order.Type, World.IdOf(maker))); // the first in the queue gets the money first
+                        Enqueue(order.Player, new Job(order.Type, World.IdOf(maker)));
                 break;
             case OrderKind.Cancel:
                 // The newest one of this type goes first.
@@ -383,6 +383,32 @@ public sealed partial class Match
                 break;
         }
     }
+
+    /// <summary>
+    /// A new job goes behind the others. A new command structure goes to the front, and so does a power plant that is ordered while power is short:
+    /// the first in the queue gets the money first. What was begun waits behind it and keeps its work and its money.
+    /// </summary>
+    private void Enqueue(int player, Job job)
+    {
+        List<Job> queue = Players[player].Queue;
+        int at = queue.Count;
+        if (IsRebuilt(player, job.Type)) at = 0;
+        else if (IsPlant(job.Type) && Players[player].LowPower)
+        {
+            // Behind a new command structure and behind the plants that were ordered before it: those come along, in their order. One that is ready waits only for its place.
+            at = 0;
+            for (int n = 0; n < queue.Count; n++)
+            {
+                if (!IsRebuilt(player, queue[n].Type) && (!IsPlant(queue[n].Type) || queue[n].Ready)) continue;
+                Job first = queue[n];
+                queue.RemoveAt(n);
+                queue.Insert(at++, first);
+            }
+        }
+        queue.Insert(at, job);
+    }
+
+    private bool IsPlant(int type) => World.Types[type].Role == Role.Power;
 
     /// <summary>Engineers have taken a building: it stands there for its new owner, as it is. What it was making is paid back to the old one.</summary>
     private void HandOver(int building, byte player)

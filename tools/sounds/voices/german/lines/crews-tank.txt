@@ -1,0 +1,21 @@
+v_tank_select0 | gepennt | [hoarse burst, climbs guiltily to gepennt] Ich hab nicht gepennt! | -
+v_tank_select1 | leider | [chest voice, almost purring] Motor is warm. [drops low, sorry on leider] Kaffee leider nicht. | -
+v_tank_select2 | klopft | [calls upwards, broad on klopft] Wer klopft denn da? | -
+v_tank_select3 | Rücken | [one groan sliding down into Rücken] Oh, mein Rücken. | -
+v_tank_select4 | sitzt | [breathes out, leans heavily on sitzt] Kaum sitzt man mal. | - | moment=Boots just off, feet up, and there is your face in the hatch again. He tells his socks about it so that you feel a little ashamed.
+v_tank_move0 | Gute | [soft and gravelly, coaxes down on Gute] Na komm, meine Gute. | -
+v_tank_move1 | Füße | [barks, hits Füße hardest] Füße weg da! | -
+v_tank_move2 | Hektik | [settles comfortably low, spits Hektik out lazily] Bloß keine Hektik. | -
+v_tank_move3 | fahr | [high and nagged] Ja doch, [mumbled lower, small push on fahr] ich fahr ja! | -
+v_tank_move4 | Pack | [grunts as if lifting, sets Pack down heavily] Mit Sack und Pack. | -
+v_tank_attack0 | Arbeit | [one punch] So! [awake, brighter, lands on Arbeit] An die Arbeit! | So! Auf geht's!
+v_tank_attack1 | kräftig | [swings up, lands hard on kräftig] Klopf da mal kräftig an! | Klingel doch mal, Junge!
+v_tank_attack2 | wach | [starts deep, leaps up on wach] Jetzt bin ich wach! | Morgen zusammen!
+v_tank_attack3 | geht | [chuckles, leans happily on geht] Na also, geht doch! | Brav, meine Gute!
+v_tank_attack4 | Laune | [over the noise, wide grin on Laune] Das macht doch Laune! | Herrlich, so an der Luft!
+v_tank_ability0 | So | [unhurried, dark, weight on So] So geht das, Kinder. | Jetzt guckt mal, Kinder.
+v_tank_ability1 | hergibt | [roars, everything wide open up to hergibt] Alles, was die Kiste hergibt! | Volle Pulle, meine Gute! | to=crew
+v_tank_ability2 | Handbuch | [sly, half under his breath, taps Handbuch] Steht nicht im Handbuch. | Im Buch steht das nicht. | speed=quick
+v_tank_retreat0 | Rückwärts | [mocking, high first beat on Rückwärts] Rückwärts, [grumbled low into his collar] oder wie? | Nach Hause, oder wie?
+v_tank_retreat1 | Rückwärtsgang | [short startled bark] Rückwärtsgang! [scolds, gallops off upwards] Wo war der noch? | Zurück! Wo ging das noch?
+v_tank_retreat2 | eingeparkt | [whines upwards, sags offended on eingeparkt] Grad erst eingeparkt! | Grad erst hingesetzt!

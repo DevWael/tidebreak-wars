@@ -1,0 +1,12 @@
+v_ukraine_select0 | appel | [skids in, words tumbling, appel highest] J'étais là avant l'appel ! | -
+v_ukraine_select1 | morceau | [surprised squeak of pride on morceau] En un seul morceau ! | -
+v_ukraine_select2 | rien | [shouted over the noise] Quoi ? [higher, stretched against the engine on rien] J'entends rien ! | -
+v_ukraine_select3 | normal | [casual, level, a shade too smooth] Si ça cliquette, [hurries the comfort, normal ends too high] c'est normal ! | -
+v_ukraine_move0 | seule | [startled, racing, voice jumps on seule] Elle roule toute seule ! | -
+v_ukraine_move1 | vole | [lifts off, whoops on vole] Accrochez-vous, on vole ! | -
+v_ukraine_move2 | porte | [cheerful against the wind, porte jumps up] On a perdu la porte ! [shrugged off, quick and bright] On continue ! | -
+v_ukraine_attack0 | grand | [cheeky call, steeply up on grand] Hé, le grand ! [flung out, short and bright] Bonjour ! | Salut, le grand !
+v_ukraine_attack1 | Débrouillez-vous | [discovers it, high and gleeful] Le volant m'est resté dans la main ! [shouted downhill, laughter cracks Débrouillez-vous] Débrouillez-vous ! | Ça roule tout seul ! Attention ! | moment=The soap-box car races downhill and he holds the steering wheel up in the air. From now on it belongs to the people at the bottom.
+v_ukraine_attack2 | fonce | [proud, a hard tap] Du fil de fer, [head voice, streaming away on fonce] et ça fonce ! | Du fil de fer, et ça roule !
+v_ukraine_retreat0 | Pouf | [Pouf pops like a bubble, the rest vanishes] Pouf ! Plus personne ! | Hop ! Plus personne !
+v_ukraine_retreat1 | heure | [innocent, called back over the engine] Qui, moi ? [racing, bright bump on heure] Je suis parti y a une heure ! | Moi ? J'étais même pas là !

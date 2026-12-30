@@ -1,0 +1,12 @@
+v_pakistan_select0 | entrer | [bouncing, lets go high on entrer] Faites-moi entrer ! | -
+v_pakistan_select1 | Ici | [flung wide over the field, highest on Ici] Ici ! [close behind, breathless] Je suis démarqué ! | -
+v_pakistan_select2 | cinq | [fresh, proud little hop on cinq] Debout depuis cinq heures ! | -
+v_pakistan_select3 | moi | [hushed commentator, building] Le stade est debout... [suddenly small, simply overwhelmed on moi] et c'est pour moi ! | -
+v_pakistan_move0 | cours | [patter of feet, second cours higher] Je cours, je cours ! | -
+v_pakistan_move1 | court | [tight, bright, on tiptoe] On a le temps ! [let off the leash, court flies up] On court ! | -
+v_pakistan_move2 | Personne | [radio voice, first cry held back] Il file ! [faster, beside himself, high on Personne] Personne ne le rattrape ! | -
+v_pakistan_attack0 | toit | [run-up, swing, toit flies out] Par-dessus le toit ! | Très haut, très loin !
+v_pakistan_attack1 | axe | [certain, rises to axe, opens wide] En plein dans l'axe ! | Pile au bon endroit !
+v_pakistan_attack2 | loin | [climbs step by step, disbelieving] Elle monte, elle monte... [tips over into falsetto on loin] elle est loin ! | Ça monte, ça monte... quelle journée !
+v_pakistan_retreat0 | ligne | [short burning breaths, stretches out for ligne] Vite, derrière la ligne ! | Demi-tour, vite, vite !
+v_pakistan_retreat1 | mi-temps | [catching breath, light lift on mi-temps] C'est la mi-temps. [gentle, close, no commentary now] Je vous suis. | C'est juste une pause. Je vous suis.

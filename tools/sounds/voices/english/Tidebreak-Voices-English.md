@@ -213,6 +213,7 @@ In the story `check.py show` prints the line that is heard before. Numbers in fi
 
 - **Funny lines** are said in full earnest. The one who speaks does not know that it is funny. Before the turn a tiny stop, then the last part falls: lower, drier, a little faster. Never laugh about your own joke.
 - **Returning phrases** ("Coffee's on.", "I have seen worse.", "Officially.", "Did I do well?") have been said for thirty years: thrown away, no wink.
+- **"Shh", "Zzz", "Ahem"** and the like are sounds, not letters: make the sound.
 - **Whispered lines** (`unit-sub`, much of `unit-redboat`) stay close and still have a melody: some words are longer, some almost vanish.
 - **Talk like people talk:** "I have been" may run together, small words are light, ends of words that matter ("lost", "sold", "built", "vent") are clear.
 - **Names:** Hatem HAH-tem, Loretta, Gleb, Henning Brinkwerth BRINK-vairt, Stepovenko ste-po-VEN-ko, Ryu ree-YOO in one beat, Golnar gol-NAHR, Teta Anisa TEH-ta ah-NEE-sa, Rayes RAH-yes, Karima ka-REE-ma, Sesame SEH-sa-mee.
@@ -230,8 +231,8 @@ Which program is best changes every month, so **read the maker's page of today f
 | 3 | Make these first and judge them as if you hated us: `a_egypt_flood_soon0`, `a_russia_ebb_soon0`, `a_france_welcome0`, `a_north-korea_victory0`, `v_tank_select1`, `v_hover_move2`, `v_sub_move4`, `v_drone_select3`, `v_infantry_attack0`, `v_redboat_attack0`, `e_egypt_greeting0`, `e_russia_greeting0`, `m_xii4_sit3`, `m_xii1_early0`, `m_xii4_empty0`, `m_xi4_silence0` | None of them is a reading, nobody was refused |
 | 4 | Everything, person by person: `check.py show PERSON FIRST_LINE`. **3 takes for each line, 5 for feeling 4, 8 for feeling 5.** Change the direction, the stability or the speed between them, not only the seed. `check.py takes FOLDER PERSON`, choose, finish, `progress.csv`, part 0 | `check.py todo FOLDER` shows nothing |
 | 5 | After each person `check.py alive FOLDER PERSON`. Make again what is FLAT, and the lines it names when a person has one height only | At most 5 of 100 stay flat, named in `notes.txt` |
-| 6 | Write down with speech recognition what each file says (`heard.csv`: file, text), `check.py heard FOLDER`. Listen again to every difference. Numbers written as digits are no fault | Only other spellings are left. `pack` wants a row for every file |
-| 7 | `check.py check FOLDER`, repair, write `notes.txt`, `check.py pack FOLDER` (a minute or two for everything) | The zip is there |
+| 6 | Write down with speech recognition what each file says (`heard.csv`: file,text), `check.py heard FOLDER`. Listen again to every difference. Numbers written as digits are no fault | Only other spellings are left. `pack` wants a row for every file. No speech recogniser? Never invent rows: say so in `notes.txt` and use `--anyway` |
+| 7 | `check.py check FOLDER`, repair, write `notes.txt`, `check.py pack FOLDER` (up to 8 minutes on a small machine: give it a long time limit) | The zip is there |
 
 **Where things are.** FOLDER is one working folder of your choice, for example `work`:
 
@@ -243,7 +244,7 @@ work/cast.json  progress.csv  heard.csv  notes.txt    progress: person,lines_don
 work/missing.csv  dialogue.csv                        only when something was refused, part 5
 ```
 
-After an interruption run `todo` and go on.
+After an interruption run `todo`, and `check FOLDER PERSON` for the last person (it finds half files), and go on.
 
 **How much it is.** About 5,000 takes. That is a lot of small requests, so work on in one line and save as you go. **When your quota is small,** do this: two takes for each line and three for feeling 4 and 5, everybody complete; then use what is left for more takes of the announcers, and after them of the story. Rather all people with two takes than half of them with eight.
 
@@ -253,7 +254,7 @@ After an interruption run `todo` and go on.
 
 **A line stays flat?** In this order: other words in the instruction (a wish, not a feeling: "make him run", not "be urgent"); a scene around it; stability lower; speed 5 to 10% up; another tool for the whole person. Six more takes at most, then keep the best and name it.
 
-**Finishing a file:** OGG Vorbis, quality 5 or better, mono, 44,100 Hz. 0.03 s of silence before, 0.1 s after. Loudness -16 LUFS, 1 more or less is fine; true peak below -1 dBTP. Change only the volume of the whole file; a small limiter for single peaks is allowed (`alimiter=limit=0.84:attack=2:release=50:level=disabled`). No compressor, no noise filter, no echo, no radio. Too long: shorten the pauses, then `atempo` up to 1.08, else a quicker take.
+**Finishing a file:** OGG Vorbis, quality 5 or better, mono, 44,100 Hz. 0.03 s of silence before, 0.1 s after. Loudness -16 LUFS, 1 more or less is fine; true peak below -1 dBTP. Change only the volume of the whole file; a small limiter for single peaks is allowed (`alimiter=limit=0.75:attack=2:release=50:level=disabled`). When the limiter has to take away more than 3 dB, take another take. Measure the finished OGG with its silence, not the WAV. No compressor, no noise filter, no echo, no radio. Too long: shorten the pauses, then `atempo` up to 1.08, else a quicker take.
 
 **Limits that the script tests:** each line by its feeling; each person 9 half tones (dry people 7.5) and 20.5 dB of energy on average (dry people 18.5: the distance between light small words and the hit word); the middle of each person within a third of the Hz in part 2; the lines of one person at least 2.0 half tones apart (dry people 1.4) and not more than 6; everything together 10.5. **By ear:** a line that sounds like somebody else is made again, whatever the numbers say. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
 
@@ -2006,10 +2007,10 @@ python3 check.py show PERSON [N]         prints the person, the card and 50 line
 python3 check.py todo FOLDER             what is still missing in FOLDER/sounds, person by person
 python3 check.py alive FOLDER [PERSON]   range of pitch and energy, speed and pauses of every file; which are FLAT and must be made again
 python3 check.py takes FOLDER [PERSON]   for takes/FILE-1.wav, -2.wav ...: how alive each take is, the liveliest first
-python3 check.py check FOLDER            names, format, length, loudness, silence, copies and alive together; writes faults.txt, list.csv
+python3 check.py check FOLDER [PERSON]   names, format, length, loudness, silence, copies and alive together; writes faults.txt, list.csv
 python3 check.py pack FOLDER [--anyway]  check, and then the zip. FOLDER/notes.txt must be there. Files in FOLDER/missing.csv (file, reason) may be missing.
 Needs Python 3.9, ffmpeg and numpy. It reads the lines from Tidebreak-Voices-English.md beside it.
-python3 check.py heard FOLDER            compares FOLDER/heard.csv (file, text), what a speech recogniser has understood, with the words"""
+python3 check.py heard FOLDER            compares FOLDER/heard.csv (file,text), what a speech recogniser has understood, with the words"""
 import csv, hashlib, json, re, statistics, subprocess, sys, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -2044,8 +2045,12 @@ ORDER = [r[0] for r in block("story")]  # the lines of each mission in the order
 
 def table(path, *head):
     """The rows of a table that you wrote. A wrong first row is named."""
-    with open(path, encoding="utf-8-sig") as f: got = csv.DictReader(f); names = [n.strip() for n in got.fieldnames or []]; out = list(got)
-    return out if names == list(head) else sys.exit(f"The first row of {path.name} has to be: {','.join(head)}")
+    if not path.is_file(): sys.exit(f"{path} is not there. Its first row is: {','.join(head)}")
+    with open(path, encoding="utf-8-sig") as f: names, *out = list(csv.reader(f)) or [[]]
+    if [n.strip() for n in names] == list(head): return [dict(zip(head, [*r, "", ""])) for r in out if r and r[0].strip()]
+    told = f"The first row of {path.name} has to be: {','.join(head)}"
+    if "--anyway" not in sys.argv: sys.exit(told)
+    print(told + ". It is left out"); return []
 
 def run(*command): return subprocess.run(command, capture_output=True)
 
@@ -2148,7 +2153,7 @@ def check(top, wanted):
     for n, (_, bad, print_) in zip(names, got): faults += bad + ([f"{n}: the same recording as {seen[print_]}"] if print_ in seen else []); seen.setdefault(print_, n)
     for p in dict.fromkeys(r["person"] for r in wanted.values()):
         own = [n for n, r in wanted.items() if r["person"] == p]; gone = [n for n in own if n not in there]
-        if len(gone) == len(own) or len(gone) > 3 and len(gone) > len(own) * .15: faults.append(f"{p}: {len(gone)} of {len(own)} lines are missing. A whole person must not fall: part 5, When the tool refuses")
+        if len(gone) == len(own) or len(gone) > max(1, len(own) * .15): faults.append(f"{p}: {len(gone)} of {len(own)} lines are missing. A whole person must not fall: part 5, When the tool refuses")
     if (top / "missing.csv").is_file():
         for r in csv.reader(open(top / "missing.csv", encoding="utf-8-sig")):
             if r and r[0].strip() not in ("", "file") and (r[0].strip().removesuffix(".ogg") + ".ogg" not in every or len(r) < 2 or not r[1].strip()): faults.append(f"{r[0]}: in missing.csv, but no such line or no reason")
@@ -2193,8 +2198,7 @@ if __name__ == "__main__":
     if order == "heard":
         plain = lambda t: re.sub(r"[^a-z0-9]", "", re.sub(r"\b10\b", "ten", t.lower())); no = 0; told = set(); extra = top / "dialogue.csv"
         spared = {r["file"].removesuffix(".ogg") + ".ogg": r["dialogue"] for r in table(extra, "file", "dialogue")} if extra.is_file() else {}
-        if open(top / "heard.csv", encoding="utf-8-sig").readline().strip().replace(" ", "") != "file,text": sys.exit("The first row of heard.csv has to be: file,text")
-        for r in csv.DictReader(open(top / "heard.csv", encoding="utf-8-sig")):
+        for r in table(top / "heard.csv", "file", "text"):
             n = r["file"].removesuffix(".ogg") + ".ogg"; told.add(n)
             if n not in wanted: print(f"{n}: no such line"); continue
             if n in wanted and plain(r["text"]) not in (plain(wanted[n]["words"]), plain(wanted[n]["say"]), plain(spared.get(n, "")) or None): no += 1; print(f"{n}\n  words {wanted[n]['words']}\n  heard {r['text']}")
@@ -2219,17 +2223,18 @@ if __name__ == "__main__":
             for f in files:
                 if f.name not in [n for n, _ in got]: print(f"{f.name}: cannot be read, make it again")
             print(name, "feeling", wanted[name + ".ogg"]["feeling"], " ; ".join(f"{n} pitch {m['pitch_range']} energy {m['energy_range']} {m['seconds']}s" + (" FLAT" if flat(m, wanted[name + ".ogg"]) else " WILD, listen for breaks" if m["pitch_range"] > 16 else "") + (" TOO LONG" if m["seconds"] + .13 > float(wanted[name + ".ogg"]["longest"]) else "") for n, m in got))
-    if order in ("check", "pack") and not person: print("This takes a minute or two", flush=True)
+    if order in ("check", "pack") and not person: print("This takes a minute or two, up to 8 on a small machine", flush=True)
     if order == "check": good, dead, _, people = check(top, wanted); sys.exit(0 if good and dead <= len(wanted) * .05 and not people else 1)
     if order == "pack":
         if person: sys.exit("pack takes everybody, not one person")
+        if not (top / "notes.txt").is_file(): sys.exit("Not packed: notes.txt is missing")
+        told = {r["file"].removesuffix(".ogg") + ".ogg" for r in table(top / "heard.csv", "file", "text")} if (top / "heard.csv").is_file() else set(); silent = [n for n in wanted if made(top, n) and n not in told]
+        if silent and not anyway: sys.exit(f"Not packed: nobody has written down what {len(silent)} files say (heard.csv, part 4, step 6), for example {silent[0]}")
         good, dead, given_up, people = check(top, wanted)
         if not good and not anyway: sys.exit("Not packed: repair the faults first, or name what cannot be made in missing.csv")
         if not anyway and people: sys.exit(f"Not packed: {people} people (or everything together) are flat, see faults.txt. This is the old complaint. Make their flattest lines again (part 4). Only when six more takes did not help: name them in notes.txt and use pack FOLDER --anyway")
         if not anyway and len(given_up) > 40: sys.exit(f"Not packed: {len(given_up)} files are given up, at most 40 may be. Try another tool, or as the last way: pack FOLDER --anyway")
         if not anyway and dead > len(wanted) * .05: sys.exit(f"Not packed: {dead} flat readings. Make them again (part 4), at most {int(len(wanted) * .05)} may stay, named in notes.txt")
-        told = {r["file"].removesuffix(".ogg") + ".ogg" for r in table(top / "heard.csv", "file", "text")} if (top / "heard.csv").is_file() else set(); silent = [n for n in wanted if made(top, n) and n not in told]
-        if silent and not anyway: sys.exit(f"Not packed: nobody has written down what {len(silent)} files say (heard.csv, part 4, step 6), for example {silent[0]}")
         if not (top / "notes.txt").is_file(): sys.exit("Not packed: notes.txt is missing")
         target = Path("tidebreak-voices-english.zip")
         with zipfile.ZipFile(target, "w", zipfile.ZIP_STORED) as z:

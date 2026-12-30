@@ -40,8 +40,9 @@ public sealed class Sightlines
     internal readonly int[] Low;
     internal bool Wooded { get; private set; }
     private readonly int[] _smoke, _bare;
-    /// <summary>Goes up when smoke comes or goes: every view must be looked at again.</summary>
+    /// <summary>Goes up when smoke comes or goes: every view that reaches there must be looked at again.</summary>
     internal int Version { get; private set; }
+    private readonly (int X, int Y, int Far)[] _puffs = new (int, int, int)[64]; // where that was, the last ones
     private readonly int _top;
     private int _smokes;
 
@@ -122,8 +123,9 @@ public sealed class Sightlines
 
     // What somebody saw from a place. In a column the next one comes over the same cells, just as tall and with the same eyes, so he need not look again.
     internal struct Past { public int Cell, Limit, Reach, Version; public ulong[]? View; }
-    private readonly Past[] _past = new Past[4096];
-    internal ref Past PastAt(int cell, int limit, int reach) => ref _past[(uint)(cell * 73856093 ^ limit * 19349663 ^ reach * 83492791) * 2654435769u >> 20];
+    private const int Pasts = 15; // as a power of two: an army that goes side by side steps on many places, and with an eighth of it most views were made anew. All together about 27 MB
+    private readonly Past[] _past = new Past[1 << Pasts];
+    internal ref Past PastAt(int cell, int limit, int reach) => ref _past[(uint)(cell * 73856093 ^ limit * 19349663 ^ reach * 83492791) * 2654435769u >> 32 - Pasts];
 
     private const int Part = 4; // 16 x 16 cells
     private readonly int[] _highest; // of each part of the grid, trees and smoke included. Found when it is first asked for, so also after loading
@@ -153,6 +155,20 @@ public sealed class Sightlines
         return true;
     }
 
+    /// <summary>Whether no smoke has come or gone within so many cells around an eye since an earlier version: then it still sees the same.</summary>
+    internal bool IsAsBefore(int version, int cell, int cells)
+    {
+        if (version == Version) return true;
+        if (Version - version > _puffs.Length) return false;
+        int cx = cell % Wide, cy = cell / Wide;
+        for (int n = version; n < Version; n++)
+        {
+            (int x, int y, int far) = _puffs[n % _puffs.Length];
+            if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= (cells + far) * (cells + far)) return false;
+        }
+        return true;
+    }
+
     /// <summary>Smoke and fog banks: nobody sees into or through them. Take them away again with the same numbers.</summary>
     /// <param name="x">The middle, in mm.</param>
     public void Smoke(int x, int y, int radius, bool on)
@@ -165,8 +181,8 @@ public sealed class Sightlines
             Ground[at] = _smoke[at] > 0 ? Wall : _bare[at];
         }
         _smokes += on ? 1 : -1;
-        Version++;
         int far = Math.Min(radius / CellSize, Border);
+        _puffs[Version++ % _puffs.Length] = (cx, cy, far);
         if (_highestIsKnown) FindHighest(Math.Max(0, cx - far), Math.Max(0, cy - far), Math.Min(UsedWide - 1, cx + far), Math.Min(UsedHigh - 1, cy + far));
     }
 }
@@ -222,6 +238,7 @@ public sealed class Vision(Sightlines land)
         while (_eyes.Count <= eye) _eyes.Add(new Eye());
         Eye e = _eyes[eye];
         int cell = land.CellAt(x, y), limit = Sightlines.HalfMetres(Math.Min(height, 1_000_000) + Sightlines.SeesUp);
+        if (e.Cell == cell && e.Reach == reach && e.Version != land.Version && land.IsAsBefore(e.Version, cell, Math.Min(reach / Sightlines.CellSize, Sightlines.Border))) e.Version = land.Version;
         if (e.Open && e.Cell == cell && e.Limit == limit && e.Reach == reach && e.Version == land.Version) return;
         // Another height only matters when it lets the eye see over something, or no longer.
         bool same = e.Cell == cell && e.Reach == reach && e.Version == land.Version && land.IsOpen(e.Limit) && land.IsOpen(limit);
@@ -249,7 +266,7 @@ public sealed class Vision(Sightlines land)
         Array.Clear(eye.View, 0, eye.Rows * words);
         if (land.IsOpen(eye.Limit) || land.IsOpen(eye.Limit, cx, cy, cells) || eye.Limit > TeamView.Tower + Sightlines.SeesUp) { FillCircle(eye, cx, cy, cells); return; }
         ref Sightlines.Past past = ref land.PastAt(eye.Cell, eye.Limit, eye.Reach);
-        if (past.View != null && (past.Cell, past.Limit, past.Reach, past.Version) == (eye.Cell, eye.Limit, eye.Reach, land.Version)) { past.View.AsSpan(0, eye.Rows * words).CopyTo(eye.View); return; }
+        if (past.View != null && (past.Cell, past.Limit, past.Reach) == (eye.Cell, eye.Limit, eye.Reach) && land.IsAsBefore(past.Version, eye.Cell, cells)) { past.Version = land.Version; past.View.AsSpan(0, eye.Rows * words).CopyTo(eye.View); return; }
         int from = land.At(cx, cy), count = Sightlines.Within(eye.Reach), limit = eye.Limit;
         int groping = land.IsSmoke(from) ? Sightlines.Within(TeamView.SmokeSight) : 0; // a unit in the middle of smoke still sees who stands beside it
         int first = -eye.Top * words - eye.Left;
@@ -276,7 +293,7 @@ public sealed class Vision(Sightlines land)
             Unsafe.Add(ref bits, first + (cy + next.Y) * words + (x >> 6)) |= 1UL << x;
             n = further ? n + 1 : next.Next;
         }
-        if (past.View == null || past.View.Length < eye.Rows * words) past.View = new ulong[eye.View.Length];
+        if (past.View == null || past.View.Length < eye.Rows * words) past.View = new ulong[eye.Rows * words];
         eye.View.AsSpan(0, eye.Rows * words).CopyTo(past.View);
         (past.Cell, past.Limit, past.Reach, past.Version) = (eye.Cell, eye.Limit, eye.Reach, land.Version);
     }

@@ -21,7 +21,28 @@ public sealed partial class World
     /// <summary>How far a capture is, from 0 to 1000.</summary>
     public int CaptureOf(int engineer) => Order[engineer] == OrderKind.Attack && _target[engineer] >= 0 && Team[_target[engineer]] != Team[engineer] ? Math.Min(1000, _work[engineer] * 1000 / CaptureTicks) : 0;
 
-    private bool IsAtWork(int i, int target) => FarFrom(target, X[i], Y[i], 9000) < (TypeOf(i).Robs ? 8500 : 7000);
+    private bool IsAtWork(int i, int target) => FarFrom(target, X[i], Y[i], 8000) < 7000;
+
+    private bool WorksAtWalls(int i, int target) => Kind[target] == Mover.Fixed && !IsGiant(i) && Kind[i] != Mover.Air && HasWorkAt(i, target);
+
+    /// <summary>The nearest free place at the walls of a building from which a crew reaches it, or -1. From its middle one cannot say it: some are long, and beside a small one there would be none.</summary>
+    private int WorkPlace(int i, int building)
+    {
+        const int Near = 5000; // less than IsAtWork asks for, because a crew may stand a step beside its cell
+        Mover kind = Kind[i];
+        int region = Map.Region(kind, CellOf(i)), middle = CellOf(building), cx = middle % Map.Width, cy = middle / Map.Width, best = -1;
+        int wide = TypeOf(building).Wide / 2 + Near / Map.CellSize + 1, deep = TypeOf(building).Deep / 2 + Near / Map.CellSize + 1;
+        long nearest = long.MaxValue;
+        for (int y = Math.Max(0, cy - deep); y <= Math.Min(Map.Height - 1, cy + deep); y++)
+            for (int x = Math.Max(0, cx - wide); x <= Math.Min(Map.Width - 1, cx + wide); x++)
+            {
+                int cell = y * Map.Width + x;
+                if (Map.Region(kind, cell) != region || Distance(i, cell) >= nearest || FarFrom(building, Map.CentreX(cell), Map.CentreY(cell), Near + 1000) > Near) continue;
+                if (Map.IsClosed(Map.Shore(kind), cell, Tick) || !Map.CanPark(kind, cell)) continue;
+                (nearest, best) = (Distance(i, cell), cell);
+            }
+        return best;
+    }
 
     /// <summary>What a crew has its hands on now: it repairs it, or takes it over. -1: nothing. Only for the eye.</summary>
     public int HandsOn(int i)
@@ -64,7 +85,7 @@ public sealed partial class World
         if (friend < 0 || !IsMendable(i, friend)) { ServesBridge(i); return; }
         if (IsAtWork(i, friend)) { if (!IsMoving(i)) Repair(i, friend); return; }
         if ((Tick + _beat[i]) % 20 != 0 || _queued[i] || _step[i] >= 0 || _seenCount > 0 && Tick - _lastSeen[i] < 20) return;
-        int place = FiringPlace(i, CellOf(friend), reach: TypeOf(friend).Reach + 3500);
+        int place = WorksAtWalls(i, friend) ? WorkPlace(i, friend) : FiringPlace(i, CellOf(friend), reach: TypeOf(friend).Reach + 3500);
         if (place < 0 || !CanStand(i, place, Numbers.Sqrt(Distance(i, place)) / SpeedOf(i))) return;
         if (_guard[i] < 0) _guard[i] = CellOf(i);
         _lastSeen[i] = Tick; // it goes back to its post when nothing has needed it for a while

@@ -157,6 +157,15 @@ public sealed partial class TogetherScreen : SidesScreen
         ShowHouses(Houses);
     }
 
+    /// <summary>Somebody goes back to his friends: he knocks at once.</summary>
+    internal void GoTo(Func<Session> way)
+    {
+        _sat = false;
+        try { TakeSession(way()); }
+        catch (System.Net.Sockets.SocketException) { _said = T("No network"); }
+        ShowFoot();
+    }
+
     private void OpenMatch()
     {
         if (_session != null || _finds) return;
