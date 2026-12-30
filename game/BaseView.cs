@@ -72,7 +72,6 @@ public sealed class BaseView(Match match)
     /// </summary>
     private JobView InTurn(PlayerState player, Job job, JobView view)
     {
-        if (job.State == JobState.WaitsForTurn) (job, view) = (job with { State = JobState.NoMoney }, view with { State = JobState.NoMoney });
         if (job.State is not (JobState.NoMoney or JobState.Working)) return view;
         int tick = match.World.Tick;
         if (player.Turn == (job.Type, job.Maker) && player.Income > 0)

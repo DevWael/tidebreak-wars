@@ -196,7 +196,7 @@ public sealed partial class Match
             if (state == JobState.Working)
             {
                 int work = Math.Min(all, job.Work + Pace(p, job.Type)), due = (int)(((long)cost * work + all - 1) / all) - job.Paid;
-                if (due > player.Money || (saves || next >= 0 && next != n) && due > 0) { state = next >= 0 && next != n && !saves ? JobState.WaitsForTurn : JobState.NoMoney; poor = true; saves |= IsRebuilt(p, job.Type); }
+                if (due > player.Money || (saves || next >= 0 && next != n) && due > 0) { state = JobState.NoMoney; poor = true; saves |= IsRebuilt(p, job.Type); }
                 else
                 {
                     Spend(player, due);

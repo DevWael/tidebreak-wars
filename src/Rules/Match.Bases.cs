@@ -5,9 +5,8 @@ namespace TidebreakWars.Rules;
 /// Waiting: another job of the same building comes first, or the sea stops the building. NeedsBuilding: a building it
 /// needs was lost since it was ordered. WaitsForEbb: a finished tank stays inside, because the water stands around the
 /// factory. NoPad: an aircraft needs a free place on an airfield. Ready: a building that waits for its place on the map.
-/// WaitsForTurn: money is short and another job gets it now (Match.Purse.cs). The screen shows it like NoMoney; a computer does not stop its orders for it.
 /// </remarks>
-public enum JobState : byte { Waiting, Working, NoMoney, MapFull, Ready, NeedsBuilding, WaitsForEbb, NoPad, WaitsForTurn }
+public enum JobState : byte { Waiting, Working, NoMoney, MapFull, Ready, NeedsBuilding, WaitsForEbb, NoPad }
 
 /// <summary>One thing a player has ordered to be made.</summary>
 /// <param name="Type">What it will be, in the catalogue.</param>
