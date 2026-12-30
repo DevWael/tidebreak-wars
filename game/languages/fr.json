@@ -4105,7 +4105,8 @@
   "Mixed#levels": "Mixte"
  },
  "game/MatchScreens.cs": {
-  "To the map": "Vers la carte"
+  "To the map": "Vers la carte",
+  "Destroy the base of {0}": "Détruisez la base de {0}"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "Vous m'en avez pris une. Profitez-en tant que ça dure.",

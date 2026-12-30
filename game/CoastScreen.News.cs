@@ -145,7 +145,7 @@ public sealed partial class CoastScreen
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(words, T(Commander.Of(nation.Id)!.Name), 40, Sides.Ink(Sides.Colour(power)));
         Menu.Heading(words, T("Out of the war"), 26, Menu.Gold);
-        if (_war.Over && _friends == null) Menu.Words(words, T(Words.Of(nation.Id, Memory.Fallen)), 24, Menu.Ink, wrap: 560);
+        if (_war.Over) Menu.Words(words, T(Words.Of(nation.Id, Memory.Fallen)), 24, Menu.Ink, wrap: 560);
         Sound("drums0", -3); // no text
     }
 
@@ -202,6 +202,7 @@ public sealed partial class CoastScreen
         Menu.Heading(body, _friends != null ? T("The coast is ours") : T("The coast is yours"), 44, Menu.Gold);
         Menu.Words(body, Menu.Facts(P(_war.Wins + _war.Losses, $"{_war.Wins + _war.Losses} battle", $"{_war.Wins + _war.Losses} battles"), T($"{_war.Wins} won, {_war.Losses} lost")), 22, font: Look.Strong);
         Menu.Line(body);
+        int rounds = _war.Powers.Skip(1).Select(p => p.Fell).Distinct().Count(); // when all fell in the last battle it says nothing
         foreach (int power in Enumerable.Range(1, _war.Powers.Length - 1).OrderBy(p => _war.Powers[p].Fell))
         {
             Force force = _war.Powers[power];
@@ -211,8 +212,8 @@ public sealed partial class CoastScreen
             VBoxContainer words = Menu.Column(line, 0, true);
             words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             Menu.Words(words, T(Commander.Of(nation.Id)!.Name), 23, Sides.Ink(Sides.Colour(power)), Look.Strong);
-            Menu.Words(words, (force.FellTo == War.Player ? _friends != null ? T("Beaten by us") : T(Words.Of(nation.Id, Memory.Fallen)) : T($"Beaten by {Commander.Of(_war.Powers[force.FellTo].Country)!.Name}")), 21, Menu.Quiet, wrap: 300);
-            Menu.Heading(line, T($"Round {force.Fell}").Caps(), 21, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            Menu.Words(words, (force.FellTo == War.Player ? T(Words.Of(nation.Id, Memory.Fallen)) : T($"Beaten by {Commander.Of(_war.Powers[force.FellTo].Country)!.Name}")), 21, Menu.Quiet, wrap: rounds > 1 ? 300 : 380);
+            if (rounds > 1) Menu.Heading(line, T($"Round {force.Fell}").Caps(), 21, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkCenter;
         }
         if (_friends != null) { EndTogether(body); return; }
         Golden("New", T("New war"), () => { Conquests.Set(null); Changed?.Invoke(); }); // no text
