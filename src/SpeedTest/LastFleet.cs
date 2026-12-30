@@ -12,7 +12,7 @@ internal static class LastFleet
         (int count, BotLevel start) = (int.Parse(args[0]), Enum.Parse<BotLevel>(args[1], true));
         (string who, int first, int most) = (Word("player", "beginner"), int.Parse(Word("seed", "1")), int.Parse(Word("minutes", "45")));
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-        if (args.Contains("before")) Builder.Unled = true;
+        if (args.Contains("before")) Builder.Unled = (_, _) => true;
         int won = 0, open = 0;
         var harms = new System.Runtime.CompilerServices.ConditionalWeakTable<World, long[]>();
         World.Harmed = (world, by, victim, harm) =>
@@ -32,6 +32,7 @@ internal static class LastFleet
             if (who == "beginner") pilot = new Beginner.Pilot(match, 0, (byte)leader, new("sends", 15, 5), new() { LastHit = new int[world.X.Length + 1] }, (ulong)seed);
             else match.StandIn(0, Enum.Parse<BotLevel>(who, true));
             var ships = new int[most / 5 + 1];          // the most of his ships near a building of the person, in every five minutes
+            var armies = new List<int>();               // what the army of the leader is worth, every three minutes, in hundreds
             world.KeepEvents = false;
             while (match.Winner < 0 && world.Tick < most * minute)
             {
@@ -40,6 +41,7 @@ internal static class LastFleet
                 world.Events.Clear();
                 if (fell < 0 && match.Players[0].Out) fell = world.Tick;
                 if (world.Tick % (5 * Tide.TicksPerSecond) != 0) continue;
+                if (world.Tick % (3 * minute) == 0) armies.Add(Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == leader && world.TypeOf(i) is { IsBuilding: false, Damage: > 0 }).Sum(i => world.TypeOf(i).Cost) / 100);
                 int[] own = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == 0 && world.TypeOf(i).IsBuilding)];
                 int here = Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Player[i] == leader && world.Kind[i] == Mover.Ship && world.TypeOf(i) is { Seats: 0, Dives: 0, Damage: > 0 } type && own.Any(b => Near(world, i, b, type.Range + 6000)));
                 if (here > 0 && near < 0) near = world.Tick;
@@ -48,7 +50,7 @@ internal static class LastFleet
             }
             if (match.Winner == 0) Interlocked.Increment(ref won); else if (match.Winner < 0) Interlocked.Increment(ref open);
             string Time(int tick) => tick < 0 ? "never" : $"{tick / (double)minute:F1}";
-            Console.WriteLine($"F seed={seed} against={string.Join('/', setup.Players.Where(p => p.Side == 1).Select(p => p.Computer))} sea={setup.Sea} second={Time(world.Map.Clock.Still ? -1 : world.Map.Clock.TicksUntil(TidePhase.Flood, 0) + world.Map.Clock.Cycle)} ships={Time(near)} most={string.Join(' ', ships)} out={Time(fell)} by={string.Join('/', harm)} winner={match.Winner} minutes={Time(world.Tick)}");
+            Console.WriteLine($"F seed={seed} against={string.Join('/', setup.Players.Where(p => p.Side == 1).Select(p => p.Computer))} sea={setup.Sea} second={Time(world.Map.Clock.Still ? -1 : world.Map.Clock.TicksUntil(TidePhase.Flood, 0) + world.Map.Clock.Cycle)} ships={Time(near)} most={string.Join(' ', ships)} army={string.Join(' ', armies)} out={Time(fell)} by={string.Join('/', harm)} winner={match.Winner} minutes={Time(world.Tick)}");
         });
         Console.WriteLine($"{count} last battles of a war on {start}, for {who}{(args.Contains("before") ? ", as before" : "")}: won {won}, open {open}, lost {count - won - open}");
         World.Harmed = null;

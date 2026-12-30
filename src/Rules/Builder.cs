@@ -435,7 +435,7 @@ public sealed partial class Builder
         }
         if (_many && Ruined && Me.Queue.Any(j => j.Type == _extractor && !j.Ready)) return; // everything goes into the first vent
         if (EarnsAgain()) return;
-        if (saving || SavesForGiant() || Strength(_mine) >= MostStrength || _match.HasEnough(_player)) return;
+        if (saving || SavesForGiant() || Strength(_mine) >= Math.Min(MostStrength, MostOfLeader) || _match.HasEnough(_player)) return;
         // The only answer to something that it knows of comes before more of everything: nobody else spends while it waits for money.
         if (Me.Money < 1500 && Me.Queue.Any(j => j.State == JobState.NoMoney && _world.Types[j.Type].OnlySinks)) return;
         Consider();

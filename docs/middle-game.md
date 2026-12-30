@@ -89,18 +89,20 @@ Computers against each other, the same coasts, countries and powers before and a
 | --- | --- | --- |
 | **Called too late** | The alarm came when the enemies before the base were already more than those who defend it: often 5 to 40 seconds before the fall. The way takes about 45 | It comes when they are three quarters of the defenders |
 | **Seen too late** | Only enemies within 200 m counted, and an army gathers 200 to 350 m away | 280 m |
-| **Bound** | In 5 of the 14 he marched on a joint attack for the very player whose base was burning, and an alarm could not reach him | He turns round when he gets there within two minutes, and those who are not needed go on |
+| **Bound** | In 5 of the 14 he marched on a joint attack for the very player whose base was burning, and an alarm could not reach him | He turns round when it is about the main building and he gets there within two minutes. Those who are not needed go on, and afterwards he does what a person asked him for before |
 
 It is in `Match.Allies.cs` (`WatchBase`) and `Builder.Allies.cs` (`TurnToSave`), and it goes for the computer beside a person too. There is no new sign: his arrows and his ring are the ones of before.
 
 | Two against two, three coasts, the same matches with and without | Without | With |
 | --- | --- | --- |
-| Hard: a main building falls before minute 11, 96 matches | 29 | **15** |
-| Hard: the same before minute 10 | 22 | **10** |
+| Hard: a main building falls before minute 11, 96 matches | 29 | **16** |
+| Hard: the same before minute 10 | 22 | **9** |
 | Hard, 36 whole matches: the first one falls by minute 12 | 33 % | 19 % |
 | Medium, 72 whole matches: the first one falls by minute 12 | 37 % | **16 %** |
 | NATO : Soviet Union, both levels, 106 matches | 72 : 34 | 63 : 43 |
 | Length, both levels, 108 matches | 31.4 ± 0.9 | **34.5 ± 1.1** |
+
+The whole matches were counted before the last word of the rule, that he only turns round for a main building and goes back afterwards.
 
 **The price is three minutes.** Whoever is saved plays on, and the matches that were over soon after minute 11 are not there any more. Compared with 0.26 (33.0 ± 1.2 minutes, 72 matches) it is one minute and a half, which can be chance. To let the friend hear it sooner only until minute 12 was tried: just as long (34.4 ± 1.2), so it is not the late rescues, and that rule went out again.
 
@@ -109,6 +111,21 @@ It is in `Match.Allies.cs` (`WatchBase`) and `Builder.Allies.cs` (`TurnToSave`),
 | The friend sends more after them when the danger grows | 8 falls of 48 instead of 7 |
 | He comes with half of what would be needed | The same number of falls |
 | Only the larger distance | 15 falls of 48, the same as without it. The threshold does nearly all of the work: alone 8 of 48, where 14 fell before and 7 with everything |
+
+## Coasts for two
+
+On Wadden Sea, Nile Delta and White Sea the match begins at second 420 and not at 300, because the unions are even there with it (`UsualMatch`). 24 matches of one against one for each number, medians:
+
+| | First attack, Hard | Medium | Quiet minutes 5 to 15, Hard | Medium |
+| --- | --- | --- | --- | --- |
+| Wadden Sea, from 0 | 2.3 | 3.6 | 5.3 | 5.2 |
+| 300 | 4.5 | 5.4 | 1.6 | 3.0 |
+| **420** | 2.3 | 3.4 | 4.5 | 3.9 |
+| Nile Delta, from 0 | 2.4 | 3.5 | 3.0 | 4.2 |
+| 300 | 5.2 | 5.3 | 1.2 | 2.1 |
+| **420** | 2.4 | 3.7 | 2.7 | 3.4 |
+
+The ways are short, so an army is there at minute 2 to 4 and meets the first low water with 420. Then most of the armies wait for the next one at minute 18, as before: that is the price of even unions, a little less than with the sea from its beginning.
 
 ## Decisions
 
@@ -127,6 +144,10 @@ It is in `Match.Allies.cs` (`WatchBase`) and `Builder.Allies.cs` (`TurnToSave`),
 | First army of strength 22 | NATO won 25 of 40 |
 | Partners who have won do not help each other any more | Two against two is no shorter: 34.4 minutes against 33.2 |
 | Only the end, without the sea | Drags fall from 4.4 to 3.4 minutes, the match is no shorter |
+
+## The next worst thing
+
+**A decided match of two against two goes on for eight minutes.** Nothing here has changed that, and it is for 0.28. What is known: the winner knows that he has won and goes, but such a match is mostly decided around minute 15 to 20, when the low ground is under water, and the second base has to wait for the next low water at minute 22.
 
 ## What is not proven
 
