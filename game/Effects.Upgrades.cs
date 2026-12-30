@@ -70,8 +70,8 @@ public partial class Effects
     /// <summary>Snow that a heavy vehicle throws up behind it, in any land. Call it every frame.</summary>
     public void Powder(Vector3 place, Vector3 way, float half, float delta)
     {
-        if (_haze.Alive > MostHaze / 2 || _random.NextSingle() > delta * 14) return;
+        if (_haze.Alive > MostHaze / 2 || _random.NextSingle() > delta * 18) return;
         Vector3 side = new Vector3(way.Z, 0, -way.X) * Any(-half, half);
-        Add(Kind.Smoke, place + side, -way * Any(1, 3) + Vector3.Up * Any(1.2f, 2.8f) + side * 0.5f, Any(0.8f, 1.4f), 2.4f, Any(1.2f, 2.2f), new Color(0.90f, 0.95f, 1, 0.6f));
+        Add(Kind.Smoke, place + side, -way * Any(1, 3) + Vector3.Up * Any(0.5f, 1.4f) + side * 0.8f, Any(0.7f, 1.2f), 2.2f, Any(1.2f, 2.0f), new Color(0.93f, 0.97f, 1, 0.5f));
     }
 }
