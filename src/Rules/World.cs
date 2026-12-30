@@ -606,7 +606,7 @@ public sealed partial class World
     public int TargetOf(int i) => Order[i] == OrderKind.Attack ? _target[i] : -1;
 
     /// <summary>True when the order has to wait until the sea allows it.</summary>
-    public bool WaitsForTide(int i) => _later[i] >= 0;
+    public bool WaitsForTide(int i) => _later[i] >= 0 || HoldsBack(i);
 
     /// <summary>The orders that wait behind the present one. The target is a slot, or -1 when it is gone.</summary>
     public (OrderKind Kind, int Cell, int Target)[] PlanOf(int i) => _plan[i].Count == 0 ? [] : FullPlanOf(i);

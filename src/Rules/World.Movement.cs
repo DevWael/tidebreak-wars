@@ -59,7 +59,7 @@ public sealed partial class World
         bool still = dx * dx + dy * dy < 1000L * 1000;
         _checkX[i] = X[i];
         _checkY[i] = Y[i];
-        if (still && !WaitingForTide(i) && !Waits(i) && _breach[i] == 0)
+        if (still && !WaitingForTide(i) && !Waits(i) && !HoldsBack(i) && _breach[i] == 0)
         {
             _idle[i]++;
             if (GivesUpLeg(i) || GivesUpAtWall(i)) return;
@@ -86,7 +86,7 @@ public sealed partial class World
 
     private readonly bool[] _behind;                // it does so in this tick: written down when all have looked, or it would hang on their numbers
 
-    private bool Waits(int i) => Has(i, Wit.Room) && Kind[i] is not (Mover.Foot or Mover.Air) && IsMoving(i) && Map.NeverCloses(Kind[i], CellOf(i)) && (WaitingForTide(i) || _queues[i] >= Tick - 1 && Tick < _gate[i]);
+    private bool Waits(int i) => Has(i, Wit.Room) && Kind[i] is not (Mover.Foot or Mover.Air) && IsMoving(i) && Map.NeverCloses(Kind[i], CellOf(i)) && (WaitingForTide(i) || HoldsBack(i) || _queues[i] >= Tick - 1 && Tick < _gate[i]);
 
     /// <summary>Where the sea bars its way within the next steps, looked up every two seconds.</summary>
     private void FindGate(int i)
@@ -189,7 +189,7 @@ public sealed partial class World
             SkipPassedCells(i, path);
             if (_stunned[i] || _breach[i] != 0) { }
             else if (IsMoving(i) && StopsToFight(i)) FaceTowards(i, X[Aim[i]] - X[i], Y[Aim[i]] - Y[i]);
-            else if (_queues[i] == Tick && Waits(i)) { }
+            else if (_queues[i] == Tick && Waits(i) || HoldsBack(i)) { }
             else if (IsMoving(i) && !Locked[i] && Tick >= _busyUntil[i] && _sits[i] == 0)
             {
                 int target = path[_next[i]].Cell;

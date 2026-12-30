@@ -99,6 +99,31 @@ Two things are for everybody. **No card stands over the match before the mouse i
 | Who follows the screen and then attacks | lost at 19:34 | | won at 6:39 and 6:54 |
 | Who gives one order and nothing more | | holds the castle at 6:30 | |
 
+## Easy for a beginner
+
+A helper who knew nothing sent 83 units at the usual Easy and lost nearly all of them ([player.md](player.md)). So the match tool has a beginner of its own: `beginner` in the speed test. He gives one order every three to six seconds, builds what the menu offers, a few of each card, sends everybody to the enemy start with one order when 15 are there, and later ones after them in fives. He repairs nothing, knows no counters and uses no power. A second one waits for 40.
+
+**What it was, 256 matches on the four maps with two start places:** he won 20. In only 81 of them did he ever have 15 units together. Easy was plainly larger: three extractors to his 1.6 at minute 10, and an army of 9,200 to 5,900 at minute 15. The reason for that was small: Easy's two hovercraft explore, shoot at what they meet, and took an extractor of his in the first five minutes in 113 of the matches. 61% of his units fell at home. By killer: vehicles 43%, aircraft 32%, soldiers 14%, turrets 9%. No single weapon, and not the walls.
+
+| 30 minutes at most, with other matches than those that the numbers were chosen by | Before | Now |
+| --- | --- | --- |
+| He sends 15 at once, 256 matches | 20 won, 217 lost, 19 open | 174 won, 9 lost, 73 open |
+| A win takes, on average | 21 min | 18 min |
+| Units sent, lost | 8, 7 | 28, 19 |
+| Buildings of the enemy destroyed | 1.7 | 10.8 |
+| He waits for 40, 32 matches | 0 won, 28 lost | 8 won, 24 open |
+| Unlimited money, both kinds, 64 matches | 11 won, 52 lost | 45 won, 15 lost |
+| Large maps, 45 minutes at most, 32 matches | 0 won, 32 lost | 8 won, 10 lost, 14 open |
+| Somebody who does nothing loses, 24 matches | 24, after 13 min | 24, after 24 min |
+
+**What Easy does otherwise** (`Builder.Gentle.cs`), only against a person, and not in missions, survival or on the walking island: its hovercraft explore only their own half. Its army stays at strength 5 until minute 12 and grows by one every two minutes, and nothing is dearer than what is left of that: a single Colossus was twice such an army. It sends parties of 3, builds one factory, and lets it rest for 30 s after each unit. Aircraft come from minute 18, a giant or a big weapon from minute 30. With unlimited money it takes 360 s for each step to being rich and expects less of what it does not see. Its units hit and hold as they always did, and everything costs it the same.
+
+**What did little:** fewer extractors, one turret instead of three, attacks that turn round after 40 s, choosing units by chance, calling only two units to defend. **The hovercraft alone** brought him from 6% to 27%, the small army without them to about 55%.
+
+**Not reached: the large maps,** Storm Coast among them. He has four times the army of Easy at minute 20 (15,500 to 4,600) and still does not win: the way is long, his units arrive over almost four minutes, in fives, and those that he loses he loses late, when Easy has aircraft, and from minute 30 giants and big weapons.
+
+**Not proven:** no person has played against it. On the small maps the open matches are those in which his first attack fails and he goes on in fives: in 33 of 37 he had attacked before minute 20.
+
 ## Scores
 
 | Point | Before, own | Before, fresh eyes | After the first repairs, fresh eyes | After the second, fresh eyes | At the end, own |

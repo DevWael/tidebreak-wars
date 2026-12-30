@@ -51,7 +51,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
             PointerRoute[] routes = [.. Battle.Routes.Pointers];
             if (kind == OrderKind.ForceFire && Battle.HoverWall >= 0) { } // they stop where their guns reach it
             else if (kind == OrderKind.Enter && Battle.HoverUnit >= 0 && Battle.BoardAdvice() != null) { } // it comes to them
-            else if (routes.Length > 0 && routes.All(r => !r.Leg.Found)) shape = Cursors.Shape.Blocked;
+            else if (routes.Length > 0 && routes.All(r => !r.Leg.Found || StopsShort(r, now))) shape = Cursors.Shape.Blocked;
             else if (kind is not (OrderKind.Attack or OrderKind.Patrol or OrderKind.Escort or OrderKind.Harvest or OrderKind.LayMines or OrderKind.Enter) && routes.FirstOrDefault(r => r.Leg.Risk != Risk.None) is { } wet) shape = wet.Type.Mover == Mover.Ship ? Cursors.Shape.Dries : Cursors.Shape.Floods;
         }
         Cursors.Show(shape, later && cell >= 0);
@@ -131,6 +131,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         ("ice", SeaSpeed.LowWater) => T("Ice: no ships"),
         ("ice", SeaSpeed.HighWater) => "",
         ("farm", SeaSpeed.LowWater or SeaSpeed.HighWater) => "",
+        ("mud", _) when !map.EverOpen(Mover.Land, cell) => "", // the floor of a channel: no tank ever comes there
         ("reef", SeaSpeed.LowWater) => T("Reef: slow, no ships"),
         ("reef", SeaSpeed.HighWater) => "",
         _ => map.KindAt(cell).Rule,
@@ -178,6 +179,16 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         return Alerts.Several(units.Length, Battle.Match.World.Types[now.Type[units[0]]].Name);
     }
 
+    private const float NearEnough = 14; // m: whoever is sent onto a rock or a house stands beside it
+
+    /// <summary>He is sent to where he can never stand, such as a tank into the deep channel: he only goes to the nearest shore, and without a word that looks as if he did not obey.</summary>
+    private bool StopsShort(PointerRoute route, Snapshot now)
+    {
+        RouteLeg leg = route.Leg;
+        return leg is { Kind: OrderKind.Move or OrderKind.AttackMove or OrderKind.Reverse, Found: true, Blind: false, Points.Count: > 0, Risk: not Risk.NoWayBack } && route.Cell >= 0 && now.Knows(route.Cell)
+            && Battle.GroundOf(leg.Points[^1].Cell) is var end && Battle.GroundOf(route.Cell) is var wish && new Vector2(end.X - wish.X, end.Z - wish.Z).Length() > NearEnough;
+    }
+
     private const int LongWait = 15 * Tide.TicksPerSecond;
 
     private (string, Color) Advice(PointerRoute route, Snapshot now, bool details)
@@ -185,7 +196,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         RouteLeg leg = route.Leg;
         Mover mover = route.Type.Mover;
         if (leg.Blind) return (now.Knows(leg.Goal) ? T("the way there is not explored") : T("not explored yet"), Quiet);
-        if (!leg.Found) return (T("no way there"), Quiet);
+        if (!leg.Found || StopsShort(route, now)) return (T("no way there"), Quiet);
         Map map = Battle.Match.World.Map;
         string time = Minutes(Math.Max(0, leg.Arrive - now.Tick));
         int end = leg.Points.Count > 0 ? leg.Points[^1].Cell : route.Cell;
