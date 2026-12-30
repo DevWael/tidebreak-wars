@@ -201,7 +201,7 @@ public sealed partial class Builder
         {
             UnitType type = _world.TypeOf(enemy);
             long reach = 0;
-            foreach (Weapon gun in type.Guns) if (gun.Prefers[(int)Armour.Hull] > 0) reach = Math.Max(reach, type.Mover == Mover.Ship && _world.IsHighWater ? Lifted(gun.Range) : gun.Range);
+            foreach (Weapon gun in type.Guns) if (gun.Prefers[(int)Armour.Hull] > 0) reach = Math.Max(reach, (type.Mover == Mover.Ship || type.OnWater) && _world.IsHighWater ? Lifted(gun.Range) : gun.Range);
             if (reach > 0 && Far(at, cell) < (reach + 10_000) * (reach + 10_000)) danger += type.Cost;
         }
         return (int)(danger / OneStrong);

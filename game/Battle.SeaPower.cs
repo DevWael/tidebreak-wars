@@ -28,17 +28,28 @@ public partial class Battle
         {
             if (_guns.Count == MostGuns) break;
             if (!IsGunship(i) || Now.Player[i] != Player) continue;
-            _guns.Add((new Vector2(Now.Place[i].X, Now.Place[i].Z), Match.World.RangeOf(Player, Now.Type[i]) / 1000f, Match.World.RangeAtHighWater(Player, Now.Type[i]) / 1000f));
+            Aboard(i);
         }
+        DrawReach(level, high, foe: false);
+        // An enemy ship under the mouse: what of the own base it reaches.
+        _guns.Clear();
+        if (HoverUnit >= 0 && HoverUnit < Now.Count && IsGunship(HoverUnit) && Now.Team[HoverUnit] != Side) Aboard(HoverUnit);
+        DrawReach(level, high, foe: true);
+    }
+
+    private void Aboard(int i) => _guns.Add((new Vector2(Now.Place[i].X, Now.Place[i].Z), Match.World.RangeOf(Now.Player[i], Now.Type[i]) / 1000f, Match.World.RangeAtHighWater(Now.Player[i], Now.Type[i]) / 1000f));
+
+    private void DrawReach(float level, bool high, bool foe)
+    {
         if (_guns.Count == 0) return;
         float grown = high ? 1 - (1 - _swell) * (1 - _swell) : 0;
-        ReachLine(level, grown, high ? HighColour : ReachColour, 2.2f, 0.34f);
-        if (!high && !Tides.Still) ReachLine(level, 1, HighColour, 5.5f, 0.5f);
-        // What the guns can hit when the sea is high: the buildings of enemies that one sees or remembers.
+        ReachLine(level, grown, foe ? HitColour with { A = 0.6f } : high ? HighColour : ReachColour, 2.2f, 0.34f);
+        if (!high && !Tides.Still) ReachLine(level, 1, foe ? HitColour with { A = 0.6f } : HighColour, 5.5f, 0.5f);
+        // What the guns can hit when the sea is high: buildings that one sees or remembers.
         if (Tides.Still && !high) return;
         for (int i = 0; i < Now.Count; i++)
         {
-            if (!Now.Alive[i] || Now.Kind[i] != Mover.Fixed || Now.Team[i] == Side || TypeAt(i).IsOfPlace) continue;
+            if (!Now.Alive[i] || Now.Kind[i] != Mover.Fixed || Now.Team[i] == Side != foe || TypeAt(i).IsOfPlace) continue;
             var place = new Vector2(Now.Place[i].X, Now.Place[i].Z);
             if (!_guns.Exists(g => g.Place.DistanceTo(place) <= g.High)) continue;
             bool now = _guns.Exists(g => g.Place.DistanceTo(place) <= Mathf.Lerp(g.Now, g.High, grown));

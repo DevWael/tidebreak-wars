@@ -1,9 +1,10 @@
 namespace TidebreakWars.Rules;
 
-// The sea lifts the ships: at high water their guns look over the shore and reach further. docs/sea-power.md says why.
+// The sea lifts whatever floats: at high water the guns of ships and piers look over the shore and reach further.
+// docs/sea-power.md says why.
 public sealed partial class World
 {
-    /// <summary>How much further the weapons of a ship reach at high water, in percent.</summary>
+    /// <summary>How much further the weapons of whatever floats reach at high water, in percent.</summary>
     public const int Lift = 25;
 
     /// <summary>For the match tool only: sides whose ships shoot no further at high water, one bit for each. 0 in the game.</summary>
@@ -26,8 +27,10 @@ public sealed partial class World
     /// <summary>What becomes of a range at high water, for a ship of a player.</summary>
     internal int AtHighWater(int player, int range) => (Unlifted >> SideOf(player) & 1) != 0 ? range : range * (100 + Lift) / 100;
 
-    /// <summary>How far the first weapon of a type of a player reaches at high water: for a ship further than usual.</summary>
-    public int RangeAtHighWater(int player, int type) => Types[type].Mover == Mover.Ship ? AtHighWater(player, RangeOf(player, type)) : RangeOf(player, type);
+    private static bool IsAfloat(UnitType type) => type.Mover == Mover.Ship || type.OnWater;
 
-    private int Lifted(int i, int range) => Kind[i] == Mover.Ship && IsHighWater ? AtHighWater(Player[i], range) : range;
+    /// <summary>How far the first weapon of a type of a player reaches at high water: for a ship or a pier further than usual.</summary>
+    public int RangeAtHighWater(int player, int type) => IsAfloat(Types[type]) ? AtHighWater(player, RangeOf(player, type)) : RangeOf(player, type);
+
+    private int Lifted(int i, int range) => IsHighWater && IsAfloat(TypeOf(i)) ? AtHighWater(Player[i], range) : range;
 }
