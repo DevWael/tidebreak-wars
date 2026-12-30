@@ -1,0 +1,76 @@
+using TidebreakWars.Rules;
+using Xunit;
+
+namespace TidebreakWars.Rules.Tests;
+
+/// <summary>Who gets the money when much more is ordered than anybody can pay: Match.Purse.cs.</summary>
+public class PurseTests
+{
+    private static readonly Catalogue Types = new(Catalogue.BuiltIn("units.csv").Replace(",120,150,ground", ",120,0,ground"), Catalogue.BuiltIn("damage.csv"));
+    private static readonly int Command = Types.Find("harbour-command"), Plant = Types.Find("fusion-plant"), Hangar = Types.Find("war-hangar"), Barracks = Types.All.First(t => t.Role == Role.Barracks && t.MadeBy.SequenceEqual(Types[Types.Find("fusion-plant")].MadeBy)).Index,
+        Tank = Types.Find("halberd"), Rifles = Types.Find("riflemen");
+    private readonly Match _match = new(Today.Bases(1) with { MapKnown = true }, types: Types);
+    private World World => _match.World;
+    private PlayerState Me => _match.Players[0];
+
+    private int Add(int type, int cell) => World.Add(type, 0, cell);
+    private void Build(int type) { _match.Give(new Command(0, OrderKind.Build, -1, -1, [World.IdOf(Enumerable.Range(0, World.Count).First(i => World.Alive[i] && World.Player[i] == 0 && Types[type].MadeBy.Contains(World.Type[i])))], Type: type)); _match.Step(); }
+
+    /// <summary>He orders all of it with empty pockets, and so much comes in a second. What is ready, in which second?</summary>
+    private List<(int Type, int At)> Order(int[] types, int income, int seconds, Action<int>? each = null)
+    {
+        int home = Today.Home(0, Mover.Land);
+        Add(Hangar, home + 20); Add(Barracks, home + 26 * World.Map.Width); Add(Plant, home - 26 * World.Map.Width);
+        for (int n = 2; _match.Missing(0, Tank) is >= 0 and var type && n < 6; n++) Add(type, home + 26 * n * World.Map.Width);
+        Me.Money = 0;
+        foreach (int type in types) Build(type);
+        var ready = new List<(int, int)>();
+        for (int t = 0; t < seconds * Tide.TicksPerSecond; t++)
+        {
+            if (t % Tide.TicksPerSecond == 0) Me.Money += income;
+            Job[] was = [.. Me.Queue];
+            each?.Invoke(t);
+            _match.Step();
+            foreach (int type in was.Select(j => j.Type).Distinct()) if (was.Count(j => j.Type == type && !j.Ready) > Me.Queue.Count(j => j.Type == type && !j.Ready)) ready.Add((type, t / Tide.TicksPerSecond));
+        }
+        return ready;
+    }
+
+    [Fact]
+    public void What_is_nearest_to_ready_comes_first_and_then_the_next()
+    {
+        List<(int Type, int At)> ready = Order([Tank, Rifles, Plant], 15, 200);
+        Assert.Equal([Rifles, Plant, Tank], ready.Select(r => r.Type));
+        Assert.InRange(ready[0].At, Types[Rifles].Cost / 15 - 3, Types[Rifles].Cost / 15 + 6);
+        Assert.InRange(ready[1].At, (Types[Rifles].Cost + Types[Plant].Cost) / 15 - 3, (Types[Rifles].Cost + Types[Plant].Cost) / 15 + 10);
+    }
+
+    [Fact]
+    public void Many_cheap_squads_do_not_keep_a_tank_waiting_for_ever()
+    {
+        List<(int Type, int At)> ready = Order([.. Enumerable.Repeat(Rifles, 12), Tank], 15, 150);
+        int tank = ready.FindIndex(r => r.Type == Tank);
+        Assert.InRange(tank, 1, 2);
+    }
+
+    [Fact]
+    public void Nobody_works_on_two_things_while_there_is_no_money()
+    {
+        int[] orders = [Tank, Rifles, Plant];
+        int both = 0, all = 0;
+        Order(orders, 6, 60, t => { if (t < 40) return; all++; if (Me.Queue.Count(j => j.State == JobState.Working) > 1) both++; });
+        Assert.True(both * 20 < all, $"{both} of {all} ticks");
+    }
+
+    [Fact]
+    public void With_money_all_work_at_once_as_before()
+    {
+        foreach (Purse purse in Enum.GetValues<Purse>())
+        {
+            var other = new PurseTests();
+            other.Me.Purse = purse;
+            List<(int Type, int At)> ready = other.Order([Tank, Rifles, Plant], 500, 60);
+            Assert.All(ready.Zip([Rifles, Plant, Tank]), pair => Assert.True(pair.First.At <= Types[pair.First.Type].BuildTicks / Tide.TicksPerSecond + 2, $"{Types[pair.First.Type].Id} after {pair.First.At} s"));
+        }
+    }
+}
