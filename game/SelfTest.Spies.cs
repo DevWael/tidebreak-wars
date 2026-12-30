@@ -132,5 +132,10 @@ public partial class SelfTest
         await Frames(3);
         Check("and then he is found", battle.Now.Spies[spy] == SpyLook.Bare);
         Shoot("spies-found");
+        // Everybody shoots now, and he runs at once: long enough to see what found him and to give one order.
+        world.Give(new Command(1, OrderKind.SetStance, (int)Stance.Aggressive, -1, [world.IdOf(turret)]));
+        int since = world.Tick, he = world.IdOf(spy);
+        await Until(() => world.SlotOf(he) < 0 || !world.Alive[spy] || world.Tick - since > 200, 600);
+        Check("who is found lives long enough for an order", world.Tick - since > 60, $"{(world.Tick - since) / 20f} s");
     }
 }

@@ -13,6 +13,7 @@ public partial class Battle
     private const double Later = 2;                 // s until the robbed one notices it
     private readonly List<(Loot What, Vector3 Place, int Amount, double At)> _notices = [];
     private readonly List<(int Id, bool Ours, double Until)> _stolen = [];
+    private readonly List<(int Spy, int Finder, double Until)> _finders = [];
     private readonly double[] _bows = new double[Snapshot.Capacity];
 
     /// <summary>Units that have just gone to a thief, so that both see which one it is.</summary>
@@ -41,7 +42,7 @@ public partial class Battle
         {
             case EventKind.Unmasked:
                 _sounds.PlayAt("deny", place, rest: 4);
-                if (!Watching && happened.Other == Player && Now.Robbery[happened.Unit] <= 0 && WatcherOf(happened.Unit) is >= 0 and var watcher) Announce(T($"Found by: {T(Match.World.TypeOf(watcher).Name)}"), Look.Danger);
+                if (!Watching && happened.Other == Player && Now.Robbery[happened.Unit] <= 0 && WatcherOf(happened.Unit) is >= 0 and var watcher) _finders.Add((Match.World.IdOf(happened.Unit), Match.World.IdOf(watcher), _clock + 4));
                 if (!Watching && happened.Other != Player && IsEnemy(happened.Unit) && NearOwn(place)) { Alerts.Add(AlertKind.Spy, place); Hear("base_attacked", "alert"); }
                 break;
             case EventKind.Robbed:
@@ -142,11 +143,29 @@ public partial class Battle
     private void DrawWatchers(float level)
     {
         if (Watching) return;
+        // Whoever looks at him, and whoever has just found him: a line on the ground from the one to the other.
+        for (int i = 0; i < Now.Count; i++)
+            if (Now.LookedAt[i] > 0 && Now.Player[i] == Player && WatcherOf(i) is >= 0 and var eye) Glance(eye, i, Now.LookedAt[i]);
+        _finders.RemoveAll(f => _clock > f.Until);
+        foreach ((int found, int finder, _) in _finders)
+            if (Match.World.SlotOf(found) is >= 0 and var him && Match.World.SlotOf(finder) is >= 0 and var by && Now.Alive[him] && Now.Alive[by]) Glance(by, him, 1);
         int spy = -1;
         foreach (int i in Selected) if (i < Now.Count && Now.Alive[i] && Now.Spies[i] != SpyLook.None) { spy = i; break; }
         if (spy < 0) return;
         for (int i = 0; i < Now.Count; i++)
             if (WatchesWithin(i) is > 0 and var reach && Now.Place[i].DistanceTo(Now.Place[spy]) < 110) Dots(PlaceOf(i), level, reach, new Color(1, 0.3f, 0.2f, 0.75f));
+    }
+
+    /// <summary>The look of somebody runs over the ground towards a spy, and arrives when he is found.</summary>
+    private void Glance(int from, int to, float part)
+    {
+        Vector3 a = PlaceOf(from), b = PlaceOf(to);
+        float far = new Vector2(b.X - a.X, b.Z - a.Z).Length();
+        for (float along = 3; along < far * part; along += 1.3f)
+        {
+            Vector3 at = a.Lerp(b, along / Math.Max(1, far));
+            Ring(new Vector3(at.X, HeightAt(at.X, at.Z) + 0.6f, at.Z), Vector3.Up, 0.5f, 0.6f, new Color(1, 0.25f, 0.15f, part >= 1 ? 0.95f : 0.7f));
+        }
     }
 
     /// <summary>Whether a place is beside an own building.</summary>
