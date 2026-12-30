@@ -120,7 +120,9 @@ A helper who knew nothing sent 83 units at the usual Easy and lost nearly all of
 
 **What did little:** fewer extractors, one turret instead of three, attacks that turn round after 40 s, choosing units by chance, calling only two units to defend. **The hovercraft alone** brought him from 6% to 27%, the small army without them to about 55%.
 
-**Not reached: the large maps,** Storm Coast among them. He has four times the army of Easy at minute 20 (15,500 to 4,600) and still does not win: the way is long, his units arrive over almost four minutes, in fives, and those that he loses he loses late, when Easy has aircraft, and from minute 30 giants and big weapons.
+**The large maps were not reached at first,** Storm Coast among them. He has four times the army of Easy at minute 20 (15,500 to 4,600) and still does not win: the way is long, his units arrive over almost four minutes, in fives, and those that he loses he loses late, when Easy has aircraft, and from minute 30 giants and big weapons.
+
+So where the bases are more than 500 m apart (the two next to each other on the small coasts are 440 m apart at most, on Storm Coast 530 m), Easy gets its airfield from minute 30 and not from minute 18: aircraft caught his army on the long way and did 32 % of the harm. 48 new matches of 45 minutes on Storm Coast, Salt Coast and Great Delta: 24 won and 2 lost, before it 14 won and 5 lost. On Great Delta it is still only 2 of 16. Whoever does nothing on Storm Coast still loses 8 of 8, after 36 minutes and not 28.
 
 **Not proven:** no person has played against it. On the small maps the open matches are those in which his first attack fails and he goes on in fives: in 33 of 37 he had attacked before minute 20.
 
