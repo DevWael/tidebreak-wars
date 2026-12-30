@@ -110,7 +110,7 @@ public sealed partial class Builder
             int size = Strength(ready), all = size + Strength(away);
             (int target, int danger) = Quarry(ready, size);
             if (target >= 0) danger = InCover(danger, target, ready);
-            bool enough = !GuardsWithGifts && SailsAlone(size, danger) || size >= 4 && size * 10 >= danger * (_level >= BotLevel.Hard ? 13 : 11) || size >= 3 && tick - _waitsSince > OutAtSea && size * 10 >= danger * 8 || away.Length > 0 && size >= 2 && all * 10 >= danger * 13;
+            bool enough = !GuardsWithGifts && SailsAlone(size, danger) || IsVisit(ready.Length, size, danger) || size >= 4 && size * 10 >= danger * (_level >= BotLevel.Hard ? 13 : 11) || size >= 3 && tick - _waitsSince > OutAtSea && size * 10 >= danger * 8 || away.Length > 0 && size >= 2 && all * 10 >= danger * 13;
             if (target >= 0 && enough && !WaitsForHighWater(ready, target))
             {
                 foreach (int i in ready) if (StationFor(i, target) >= 0) _role[i] = Post.Sailor;
@@ -128,7 +128,7 @@ public sealed partial class Builder
         }
         _comes = false;
         // Who protects stays with those that shoot, those out there first.
-        int[] others = [.. fleet.Where(i => !HitsGround(_world.TypeOf(i)) && _world.Health[i] > _world.TypeOf(i).Health * 40)];
+        int[] others = [.. fleet.Where(i => !HitsGround(_world.TypeOf(i)) && _world.Health[i] > _world.TypeOf(i).Health * 40 && (Drifts || !IsLate(i) && tick - _sentAt[i] > (_role[i] == Post.Sailor ? 0 : Settling)))];
         int[] led = away.Length > 0 ? away : guns;
         int middle = _world.CellOf(led.MinBy(i => led.Sum(o => Numbers.Sqrt(_world.DistanceBetween(i, o)) / 100L)));
         int[] behind = [.. others.Where(i => Far(_world.CellOf(i), middle) > 24_000L * 24_000 && (_world.Order[i] == OrderKind.None || Far(_way[i] < 0 ? _world.CellOf(i) : _way[i], middle) > 24_000L * 24_000))];
@@ -181,7 +181,8 @@ public sealed partial class Builder
     /// <summary>A fleet that would come a little before high water sets off later and comes with it: then its guns reach further. Nobody waits for it for long.</summary>
     private bool WaitsForHighWater(int[] ready, int target)
     {
-        if (!_comes) return false;
+        // Until the sea has come and gone once nobody waits: the first ships out there find each other early.
+        if (!_comes || _world.Tick < Map.Clock.Cycle) return false;
         int slowest = ready.Min(i => _world.SpeedOf(i)), way = Numbers.Sqrt(Far(_world.CellOf(ready[0]), target)) * 4 / 3 / Math.Max(1, slowest); // ticks: the lanes are not straight
         int early = Map.Clock.TicksUntil(TidePhase.Flood, _world.Tick) - way;
         return early > 0;
@@ -240,7 +241,7 @@ public sealed partial class Builder
         {
             UnitType type = _world.TypeOf(enemy);
             long reach = 0;
-            foreach (Weapon gun in type.Guns) if (gun.Prefers[(int)Armour.Hull] > 0) reach = Math.Max(reach, (type.Mover == Mover.Ship || type.OnWater) && _world.IsHighWater ? Lifted(gun.Range) : gun.Range);
+            foreach (Weapon gun in type.Guns) if (gun.Prefers[(int)Armour.Hull] > 0) reach = Math.Max(reach, World.IsAfloat(type) && _world.IsHighWater ? Lifted(gun.Range) : gun.Range);
             if (reach > 0 && Far(at, cell) < (reach + 10_000) * (reach + 10_000)) danger += type.Cost;
         }
         return (int)(danger / OneStrong);
@@ -271,13 +272,13 @@ public sealed partial class Builder
     // ---- Against ships ----
 
     /// <summary>Whether an enemy ship shoots, or could shoot, at one of its buildings from where it is.</summary>
-    private bool Shells(int enemy, int at)
+    private bool Shells(int enemy, int at, List<int> buildings)
     {
         UnitType type = _world.TypeOf(enemy);
         if (type is { Seats: > 0, Mover: Mover.Ship } && _world.SeatsTaken(enemy) > 0) return IsAtBuilding(at, mine: true); // a landing
         if (type.Mover != Mover.Ship || type.Damage == 0 || !HitsGround(type)) return false;
-        long reach = (_world.IsHighWater ? Lifted(type.Range) : type.Range) + 6000L;
-        foreach (int building in _buildings) if (Far(at, _world.CellOf(building)) < reach * reach) return true;
+        long reach = (_world.IsHighWater && World.IsAfloat(type) ? Lifted(type.Range) : type.Range) + 6000L;
+        foreach (int building in buildings) if (Far(at, _world.CellOf(building)) < reach * reach) return true;
         return false;
     }
 
@@ -286,8 +287,9 @@ public sealed partial class Builder
     {
         if (_level == BotLevel.Easy) return;
         int foe = -1, cost = 0;
+        List<int> guarded = Guarded();
         foreach ((int enemy, int at) in Enemies())
-            if (View.CanSee(enemy) && Shells(enemy, at)) { cost += _world.TypeOf(enemy).Cost; if (foe < 0 || _world.TypeOf(enemy).Range > _world.TypeOf(foe).Range) foe = enemy; }
+            if (View.CanSee(enemy) && Shells(enemy, at, guarded)) { cost += _world.TypeOf(enemy).Cost; if (foe < 0 || _world.TypeOf(enemy).Range > _world.TypeOf(foe).Range) foe = enemy; }
         if (foe < 0) return;
         int there = _world.CellOf(foe), sent = 0;
         var guards = new List<int>();
@@ -312,7 +314,7 @@ public sealed partial class Builder
     {
         if (_level == BotLevel.Easy || !_match.Players[_player].Queue.All(j => _world.Types[j.Type].Tab != Tab.Defences)) return -1;
         long ships = 0;
-        foreach ((int enemy, int at) in Enemies()) if (Shells(enemy, at) || _world.TypeOf(enemy) is { Armour: Armour.Hull, IsBuilding: false } && Metres(at, Base) < 200) ships += _world.TypeOf(enemy).Cost;
+        foreach ((int enemy, int at) in Enemies()) if (Shells(enemy, at, _buildings) || _world.TypeOf(enemy) is { Armour: Armour.Hull, IsBuilding: false } && Metres(at, Base) < 200) ships += _world.TypeOf(enemy).Cost;
         ships = Math.Max(ships, ShipsAhead);
         if (ships < 1000) return -1;
         int have = _buildings.Count(i => IsDefence(i) && AgainstHulls(_world.TypeOf(i)) >= 60), best = -1;

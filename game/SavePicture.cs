@@ -6,17 +6,19 @@ namespace TidebreakWars.Game;
 /// Takes the small picture of a save: a second camera draws the same world once, at the size of a stamp, so there are no
 /// panels and no menu on it. The main thread never waits for the graphics card: the picture is fetched when it is ready.
 /// </summary>
-internal sealed partial class SavePicture : SubViewport
+internal sealed partial class SavePicture(int wide, int high, int mostBytes) : SubViewport
 {
     public const int Wide = 384, High = 216;
-    private const int MostBytes = 40_000, MostFrames = 40;
+    private const int MostFrames = 40;
     private readonly Camera3D _camera = new();
     private readonly Compositor _bare = new(); // without what is done for a bright screen
     private Task<byte[]>? _work;
 
+    public SavePicture() : this(Wide, High, 40_000) { }
+
     public override void _Ready()
     {
-        (Size, RenderTargetUpdateMode, GuiDisableInput) = (new Vector2I(Wide, High), UpdateMode.Disabled, true);
+        (Size, RenderTargetUpdateMode, GuiDisableInput) = (new Vector2I(wide, high), UpdateMode.Disabled, true);
         AddChild(_camera);
     }
 
@@ -36,7 +38,7 @@ internal sealed partial class SavePicture : SubViewport
 
     private async Task<byte[]> Draw(Camera3D from)
     {
-        (_camera.GlobalTransform, _camera.Fov, _camera.Near, _camera.Far, _camera.Current) = (from.GlobalTransform, from.Fov, from.Near, from.Far, true);
+        (_camera.GlobalTransform, _camera.Fov, _camera.KeepAspect, _camera.Near, _camera.Far, _camera.Current) = (from.GlobalTransform, from.Fov, from.KeepAspect, from.Near, from.Far, true);
         (_camera.Environment, _camera.Compositor) = (Hdr.PlainOf(from), _bare);
         // With the edges of the large picture, so that nothing has to be made ready for this one alone.
         (Msaa3D, ScreenSpaceAA) = (GetTree().Root.Msaa3D, GetTree().Root.ScreenSpaceAA);
@@ -52,7 +54,7 @@ internal sealed partial class SavePicture : SubViewport
         Rid picture = RenderingServer.TextureGetRdTexture(GetTexture().GetRid());
         if (!picture.IsValid || device.TextureGetDataAsync(picture, 0, Callable.From<byte[]>(bytes => ready.TrySetResult(bytes))) != Error.Ok) return null;
         for (int n = 0; n < MostFrames && !ready.Task.IsCompleted; n++) if (!await Frame()) return null;
-        return ready.Task is { IsCompleted: true, Result: { Length: Wide * High * 4 } bytes } ? Image.CreateFromData(Wide, High, false, Image.Format.Rgba8, bytes) : null;
+        return ready.Task is { IsCompleted: true, Result: { } bytes } && bytes.Length == wide * high * 4 ? Image.CreateFromData(wide, high, false, Image.Format.Rgba8, bytes) : null;
     }
 
     private async Task<bool> Frame()
@@ -62,20 +64,20 @@ internal sealed partial class SavePicture : SubViewport
         return IsInstanceValid(this) && IsInsideTree();
     }
 
-    private static byte[] Pack(Image image)
+    private byte[] Pack(Image image)
     {
         using (image)
         {
             image.Convert(Image.Format.Rgb8);
             byte[] packed = image.SaveWebpToBuffer(true, 0.75f);
-            return packed.Length <= MostBytes ? packed : image.SaveWebpToBuffer(true, 0.4f);
+            return packed.Length <= mostBytes ? packed : image.SaveWebpToBuffer(true, 0.4f);
         }
     }
 
     /// <summary>The picture of a save, or nothing. The list shows it before anybody knows where a save comes from, and a small file can unpack to a picture of a gigabyte. So only those of the right size are opened.</summary>
-    public static Texture2D? Read(byte[] packed)
+    public static Texture2D? Read(byte[] packed, int wide = Wide, int high = High)
     {
-        if (packed.Length < 30 || !packed.AsSpan(8, 8).SequenceEqual("WEBPVP8 "u8) || (BitConverter.ToUInt16(packed, 26), BitConverter.ToUInt16(packed, 28)) != (Wide, High)) return null;
+        if (packed.Length < 30 || !packed.AsSpan(8, 8).SequenceEqual("WEBPVP8 "u8) || (BitConverter.ToUInt16(packed, 26), BitConverter.ToUInt16(packed, 28)) != (wide, high)) return null;
         using var image = new Image();
         return image.LoadWebpFromBuffer(packed) == Error.Ok ? Handed.Texture(image) : null;
     }

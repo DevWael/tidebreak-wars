@@ -18,7 +18,7 @@
     "village": [525, 842, 22], "yard": [500, 842, 14], "shore": [570, 868, 18],
     "ice-north": [685, 800, 5], "ice-south": [680, 930, 5], "skerry": [745, 838, 32],
     "gate-north": [832, 808, 5], "gate-south": [832, 884, 5], "breach": [872, 850, 16],
-    "post": [935, 852, 26], "square": [945, 850, 70], "north-gate": [985, 780, 20], "south-gate": [990, 915, 20],
+    "post": [935, 852, 26], "square": [945, 850, 70], "north-gate": [985, 780, 20],
     "far-north": [830, 620, 25], "far-south": [860, 1080, 25], "far-east": [1100, 740, 20],
     "south-sea": [470, 1180, 35], "mines-1a": [650, 1100, 5], "mines-1b": [650, 1190, 5], "mines-2a": [700, 935, 5], "mines-2b": [840, 960, 5],
     "boats": [790, 1010, 25], "lead": [800, 700, 25], "dock": [822, 872, 26]
@@ -78,7 +78,7 @@
       {"done": "hold"}, {"goal": "ship"},
       {"send": {"type": "dovecote", "player": 0, "at": "south-sea", "tag": "ship", "name": "Post Ship"}},
       {"send": {"type": "coxswain", "player": 0, "count": [3, 3, 2, 3], "at": "south-sea"}},
-      {"send": {"type": "lamplighter", "player": 0, "count": [2, 1, 1, 1], "at": "south-sea"}},
+      {"send": {"type": "lamplighter", "player": 0, "count": [2, 2, 2, 2], "at": "south-sea"}},
       {"send": {"type": "gull", "player": 0, "count": 2, "at": "south-sea"}},
       {"mines": "mines-1a", "to": "mines-1b", "player": 3, "sea": true},
       {"mines": "mines-2a", "to": "mines-2b", "player": 3, "sea": true},

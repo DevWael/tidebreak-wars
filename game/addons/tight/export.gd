@@ -9,6 +9,7 @@ extends EditorExportPlugin
 const MAGIC := "RSCC"
 const ZSTD := FileAccess.COMPRESSION_ZSTD
 
+var _for_apple := false # a package for Apple processors alone
 var _files := 0
 var _before := 0
 var _after := 0
@@ -18,7 +19,8 @@ func _get_name() -> String:
 	return "Tight"
 
 
-func _export_begin(_features: PackedStringArray, _is_debug: bool, _path: String, _flags: int) -> void:
+func _export_begin(features: PackedStringArray, _is_debug: bool, _path: String, _flags: int) -> void:
+	_for_apple = features.has("macos") and features.has("arm64") and not features.has("x86_64")
 	_files = 0
 	_before = 0
 	_after = 0
@@ -32,7 +34,12 @@ func _export_file(path: String, _type: String, _features: PackedStringArray) -> 
 	var sign_ := path + ".import"
 	if FileAccess.file_exists(sign_):
 		var settings := ConfigFile.new()
-		if settings.load(sign_) != OK or not settings.has_section_key("remap", "path"):
+		if settings.load(sign_) != OK:
+			return
+		if _for_apple and settings.has_section_key("remap", "path.bptc"):
+			_take_bptc(sign_, settings)
+			return
+		if not settings.has_section_key("remap", "path"):
 			return
 		from = settings.get_value("remap", "path")
 	if not from.get_extension() in ["scn", "res", "fontdata"]:
@@ -49,6 +56,21 @@ func _export_file(path: String, _type: String, _features: PackedStringArray) -> 
 	_files += 1
 	_before += old.size()
 	_after += new.size()
+
+
+## For Apple processors alone Godot takes pictures in another form (ASTC). They are 157 MB larger in the .zip, because src/Pictures packs only BPTC, and every
+## Mac with macOS 13 reads BPTC as well: until 0.26 all Macs had them. So these go along, as the only form there is.
+func _take_bptc(sign_: String, settings: ConfigFile) -> void:
+	var from: String = settings.get_value("remap", "path.bptc")
+	var lines := PackedStringArray()
+	for line in FileAccess.get_file_as_string(sign_).get_slice("\n[deps]", 0).split("\n"):
+		if line.begins_with("path.bptc="):
+			lines.append(line.replace("path.bptc=", "path="))
+		elif not line.begins_with("path."):
+			lines.append(line)
+	add_file(sign_, ("\n".join(lines) + "\n").to_utf8_buffer(), false)
+	add_file(from, FileAccess.get_file_as_bytes(from), false)
+	skip()
 
 
 func _export_end() -> void:

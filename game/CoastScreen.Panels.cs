@@ -198,6 +198,9 @@ public sealed partial class CoastScreen
         body.AddThemeConstantOverride("separation", 5); // no text
         if (!Fits() && body.FindChild("Land", true, false) is Control land) land.Hide(); // no text
         if (!Fits()) foreach (Node one in body.GetChildren()) if (one is HSeparator or ColorRect) ((Control)one).Hide(); // the thin lines
+        if (!Fits() && body.FindChild("Triumph", true, false) is Control photo) photo.CustomMinimumSize = new Vector2(0, Math.Max(96, photo.CustomMinimumSize.Y - (body.GetParent<Control>().GetCombinedMinimumSize().Y - room))); // no text
+        if (!Fits() && body.FindChild("Beaten", true, false) is Control beaten) beaten.AddThemeConstantOverride("separation", 0); // no text. The rows stand closer
+        if (!Fits() && body.FindChild("Triumph", true, false) is Control small) small.Hide(); // no text. What they say counts more than a picture without its flag
         if (!Fits() && body.FindChild("Face", true, false) is Control face) face.CustomMinimumSize = new Vector2(60, 68); // no text
     }
 
@@ -365,6 +368,8 @@ public sealed partial class CoastScreen
             line.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(50, 33) });
             Menu.Words(line, T(Commander.Of(nation.Id)!.Name), 22, font: Look.Strong);
         }
+        // Another country brings other enemies, and more or fewer of them. The panel keeps its place, or the next press on a level would hit nothing.
+        for (int n = _war.Powers.Length; n <= War.MostEnemies; n++) Menu.Row(body, 12).CustomMinimumSize = new Vector2(0, FaceSide.Y);
         Golden("Begin", T("Start"), () => // no text
         {
             // The same coast as on the map behind this panel, at the level that is chosen now.
@@ -442,13 +447,6 @@ public sealed partial class CoastPowers(War war, CoastView view) : Control
         }
         Look.Straight(this);
     }
-}
-
-/// <summary>The small pictures of the maps, made once.</summary>
-internal static class CoastMaps
-{
-    private static readonly Dictionary<string, Texture2D> _pictures = [];
-    public static Texture2D Of(string title) => _pictures.TryGetValue(title, out Texture2D? ready) ? ready : _pictures[title] = Handed.Texture(MapCard.Paint(MapFile.Plan(title).Id, 1.2f));
 }
 
 /// <summary>A golden star on the flag of a country with which the coast was won, with a point below it for each level above Easy.</summary>

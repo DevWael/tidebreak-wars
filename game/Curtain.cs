@@ -29,6 +29,7 @@ public sealed partial class Curtain(Main main, string folder) : Node
         RenderingServer.RenderLoopEnabled = false; // needs --fixed-fps
         Main.Curtains = true;
         if (Option("start-at") is { } moments) await TakeStart(moments.Split(','));
+        if (Option("downfall") is { } falls) await TakeDownfall(falls.Split(','), (Option("end-at") ?? "1,3,6,9").Split(','));
         if (Option("tape") is { } tape) await TakeEnd(tape, (Option("end-at") ?? "1,3,5,7,9,11,table").Split(','));
     }
 
@@ -103,4 +104,5 @@ public sealed partial class Curtain(Main main, string folder) : Node
     }
 
     internal async Task Frame() => await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    public override void _Process(double delta) { if (SavePicture.AtWork) RenderingServer.RenderLoopEnabled = true; }
 }

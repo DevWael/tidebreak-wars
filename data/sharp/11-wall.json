@@ -10,7 +10,7 @@
     {"sign": "clock", "text": "Radar gone by 2:00", "count": "Happened", "of": "quick", "least": 1}
   ],
   "players": [{"side": 0, "country": "north-korea", "colour": 0}, {"side": 1, "country": "usa", "colour": 1}],
-  "places": {"home": [450, 1600, 24], "radar": [402, 1186, 14], "yard": [396, 1192, 45], "west": [366, 1190, 4], "east": [424, 1184, 4], "south": [410, 1214, 4], "north": [390, 1168, 4], "guard": [452, 1190, 6], "guard-2": [426, 1246, 6]},
+  "places": {"home": [450, 1600, 24], "radar": [402, 1186, 14], "yard": [396, 1192, 45], "west": [366, 1190, 4], "east": [424, 1184, 4], "south": [410, 1214, 4], "north": [390, 1168, 4], "guard": [452, 1190, 6]},
   "units": [
     {"type": "mole", "player": 0, "count": 6, "at": "home", "tag": "moles"},
     {"type": "fort-gun", "player": 1, "at": "west", "tag": "guns", "health": 45},
