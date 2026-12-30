@@ -685,7 +685,13 @@
   "Soviet Union and allies": "Радянський Союз і союзники",
   "{0} stops missiles nearby": "{0}: збиває ракети поблизу",
   "{0} sends {1} drones at once": "{0}: дронів за раз: {1}",
-  "{0} shoots {1} m far": "{0}: дальність {1} м"
+  "{0} shoots {1} m far": "{0}: дальність {1} м",
+  "Repairs go {0}% faster": "Ремонт швидший на {0}%",
+  "Defences cost {0}% less": "Оборона дешевша на {0}%",
+  "Defences take {0}% less damage": "Оборона: шкода їй -{0}%",
+  "Light vehicles cost {0}% less": "Легка техніка дешевша на {0}%",
+  "Infantry costs {0}% less": "Солдати дешевші на {0}%",
+  "Drones cost {0}% less": "Дрони дешевші на {0}%"
  },
  "commanders": {
   "Loretta Tarbrook": "Лоретта Тарбрук",

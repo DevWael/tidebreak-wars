@@ -685,7 +685,13 @@
   "Soviet Union and allies": "Unión Soviética y aliados",
   "{0} stops missiles nearby": "{0}: detiene los misiles cercanos",
   "{0} sends {1} drones at once": "{0}: {1} drones a la vez",
-  "{0} shoots {1} m far": "{0}: {1} m de alcance"
+  "{0} shoots {1} m far": "{0}: {1} m de alcance",
+  "Repairs go {0}% faster": "Reparación {0}% más rápida",
+  "Defences cost {0}% less": "Defensas {0}% más baratas",
+  "Defences take {0}% less damage": "Defensas: {0}% menos de daño",
+  "Light vehicles cost {0}% less": "Vehículos ligeros {0}% más baratos",
+  "Infantry costs {0}% less": "Soldados {0}% más baratos",
+  "Drones cost {0}% less": "Drones {0}% más baratos"
  },
  "commanders": {
   "Loretta Tarbrook": "Loretta Tarbrook",
