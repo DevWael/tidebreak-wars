@@ -2,7 +2,7 @@
   "id": "xii1", "campaign": "xii", "number": 1,
   "title": "This Seat Is Taken",
   "map": "Sunken Harbour",
-  "minutes": 15, "sea": "Normal", "seaFrom": 372, "hour": "Day", "seed": 71,
+  "minutes": 12, "sea": "Normal", "seaFrom": 428, "hour": "Day", "seed": 71,
   "briefing": [
     {"who": "awadein", "text": "The sea's going right out today. I said so yesterday. I said it to everyone.", "mood": "chin up, offended in advance"},
     {"who": "iran", "text": "A whole town under water! I am in no hurry, Commander. I came at dawn.", "mood": "exquisitely polite, one boot already wet"},
@@ -15,7 +15,7 @@
   ],
   "look": [716, 800, 210],
   "places": {
-    "camp": [660, 1018, 30], "beach": [700, 930, 30], "home": [800, 1040, 34], "hers": [1150, 1020, 30], "her-beach": [1090, 900, 25],
+    "camp": [660, 1018, 30], "beach": [700, 930, 30], "home": [800, 1040, 34], "path": [785, 900, 14], "hers": [1150, 1020, 30], "her-beach": [1090, 900, 25],
     "c-street": [600, 668, 22], "c-basin": [792, 734, 22], "c-light": [930, 590, 22], "c-gate": [598, 520, 22], "c-wreck": [1090, 620, 24],
     "door": [766, 526, 26], "by-door": [772, 516, 8], "square": [766, 540, 60], "east": [1120, 520, 30], "west": [470, 520, 30], "north": [930, 450, 25]
   },
@@ -47,7 +47,7 @@
   "events": [
     {"id": "start", "do": [{"goal": "wait"}]},
     {"id": "sells", "wait": 6, "do": [{"say": "simsim", "text": "Tea? The sea won't go cold. This will.", "mood": "appears from nowhere with a tray"}]},
-    {"id": "posts", "when": [{"after": "sells", "seconds": 38}], "do": [{"say": "awadein", "text": "Forty years I've tied my boat to those posts. They're somebody's house.", "mood": "forgets for a second to be right"}]},
+    {"id": "posts", "when": [{"after": "sells", "seconds": 20}], "do": [{"say": "awadein", "text": "Forty years I've tied my boat to those posts. They're somebody's house.", "mood": "forgets for a second to be right"}]},
     {"id": "gone", "when": [{"after": "posts", "seconds": 5}, {"tide": "Ebb"}], "do": [
       {"done": "wait"}, {"goal": "chairs"}, {"calm": 1500}, {"order": "one", "task": "Attack", "to": "c-light"}, {"order": "two", "task": "Attack", "to": "c-basin"}, {"order": "three", "task": "Attack", "to": "c-gate"},
       {"say": "awadein", "text": "Twenty minutes, then it's back. Run! No, with the chairs!", "mood": "looks at a watch that has stopped"}]},
@@ -62,12 +62,12 @@
       {"say": "iran", "text": "Three chairs! And I had been keeping those for you.", "mood": "standing, with dignity"}]},
     {"id": "that-door", "when": [{"after": "three-own", "seconds": 6}], "do": [{"say": "awadein", "text": "That? That's always been there. Nobody asked.", "mood": "the calm of a man who knows everything too late"}]},
     {"id": "sesame", "when": [{"after": "that-door"}, {"near": "door", "least": 2}], "do": [{"done": "look"}, {"say": "iran", "text": "Station Twelve, Commander! One only needs the word. Ahem... Open, Sesame!", "mood": "arms wide, she has waited for this all her life"},
-      {"send": {"type": "gold-runner", "player": 1, "at": "home", "tag": "anisa", "name": "Teta Anisa", "model": "granny-cart", "calm": true, "least": 100, "order": "Move", "to": "by-door"}}]},
+      {"send": {"type": "gold-runner", "player": 1, "at": "path", "tag": "anisa", "name": "Teta Anisa", "model": "granny-cart", "calm": true, "least": 100, "order": "Move", "to": "by-door"}}]},
     {"id": "yes", "when": [{"after": "sesame", "seconds": 6}], "do": [{"say": "simsim", "text": "Yes? How many sugars?", "mood": "his name is Sesame, he puts his tray down"}]},
     {"id": "shove", "when": [{"after": "yes", "seconds": 5}, {"near": "square", "who": "anisa", "least": 1}], "do": [{"say": "anisa", "text": "Move over, children. I've brought my own chair.", "mood": "gently, and two armies move over"}]},
     {"id": "settled", "when": [{"after": "shove", "seconds": 4}], "wait": 3, "do": [{"goal": "tea"}, {"calm": [0, 0, 20, 40]}, {"say": "anisa", "text": "There are glasses behind that door. I'll drink my tea, then I'm going home.", "mood": "says the whole secret, and nobody hears it"}]},
     {"id": "code", "when": [{"after": "settled", "seconds": 7}], "do": [{"say": "iran", "text": "Glasses. Write that down. Underline it.", "mood": "whispers to forty people"}]},
-    {"id": "push", "when": [{"after": "settled", "seconds": 10}], "every": [40, 34, 29, 31], "times": 5, "until": "drunk", "do": [
+    {"id": "push", "when": [{"after": "settled", "seconds": 10}], "every": [40, 34, 30, 36], "times": 5, "until": "drunk", "do": [
       {"send": {"type": "conscripts", "player": 2, "count": [2, 2, 3, 3], "at": "east", "order": "Attack", "to": "door"}},
       {"send": {"type": "mule", "player": 2, "count": [1, 1, 1, 2], "at": "north", "order": "Attack", "to": "door"}},
       {"send": {"type": "bulwark", "player": 2, "count": [0, 1, 1, 1], "at": "east", "order": "Attack", "to": "door"}}]},
@@ -83,7 +83,7 @@
 
     {"id": "help", "when": [{"after": "gone", "seconds": 40}, {"alive": "own", "most": 15}, {"not": "drunk"}], "every": [26, 28, 26, 19], "times": 40, "do": [
       {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "camp"}}, {"send": {"type": "sun-chariot", "player": 0, "count": 1, "at": "camp"}}, {"send": {"type": "bulwark", "player": 0, "count": 1, "at": "camp"}}]},
-    {"id": "lost-door", "when": [{"after": "settled", "seconds": 20}, {"not": "drunk"}, {"near": "square", "who": "own", "most": 0}], "wait": [40, 30, 24, 20], "do": [{"end": "lost", "text": "Nobody stayed with Grandma. She has told the whole village."}]},
+    {"id": "lost-door", "when": [{"after": "settled", "seconds": 20}, {"not": "drunk"}, {"near": "square", "who": "own", "most": 0}], "wait": [40, 30, 28, 28], "do": [{"end": "lost", "text": "Nobody stayed with Grandma. She has told the whole village."}]},
     {"id": "wet", "when": [{"after": "drunk"}, {"tide": "Flood"}, {"not": "arrived"}], "do": [{"end": "lost", "text": "Grandma has wet feet. Nobody will ever forgive you."}]},
     {"id": "late", "when": [{"after": "gone", "seconds": [1200, 1080, 960, 900]}, {"not": "sesame"}], "do": [{"end": "lost", "text": "The sea is back, and every chair in it is hers."}]}
   ]

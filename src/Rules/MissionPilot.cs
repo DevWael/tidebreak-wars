@@ -60,6 +60,13 @@ public sealed class MissionPilot(Match match, int skill = 100, byte player = 0)
                     match.Give(new Command(Who, OrderKind.Enter, house.Cells[0], -1, [World.IdOf(i)]));
             army = [.. army.Where(i => !World.IsInside(i) && World.Order[i] != OrderKind.Enter)];
         }
+        // Who is needed for a goal that is an enemy attacks it, and the others stay where they are.
+        if (goal.Carry is { } fighters && !plan.Places.ContainsKey(at) && match.UnitsOf(at).Any(i => World.Team[i] == 1))
+        {
+            int[] idle = [.. Named(fighters).Where(i => World.Order[i] == OrderKind.None && World.Aim[i] < 0).Select(World.IdOf)];
+            if (idle.Length > 0) match.Give(new Command(Who, OrderKind.AttackMove, cell, -1, idle));
+            return;
+        }
         // What has to get there comes behind the army, when enough of it is there or the time is running out. A giant waits for nobody.
         if (goal.Carry is { } carry && Named(carry) is { Length: > 0 } cargo)
         {

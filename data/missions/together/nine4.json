@@ -1,4 +1,5 @@
 {
+  "minutes": 15,
   "of": "nine4", "id": "nine4two", "friend": 1,
   "lasts": [15, 15, 23, 32],
   "parts": ["Boats and the west gate", "Helicopters and the east gate"],
@@ -8,6 +9,7 @@
     {"who": "usa", "text": "Two gates, two of us. Hatem comes when he has found a shirt.", "mood": "dry, fond of him"}
   ],
   "places": {
+    "camp": [955, 512, 24], "pier": [945, 562, 22],
     "wing-camp": [1010, 520, 20], "hill": [930, 692, 20], "meadow": [958, 676, 14], "flak-1": [1120, 775, 10], "flak-2": [1125, 830, 10],
     "south-post": [1015, 905, 34], "shore": [1172, 905, 14], "harpoons": [1174, 925, 10], "sky": [1500, 700, 20]
   },
