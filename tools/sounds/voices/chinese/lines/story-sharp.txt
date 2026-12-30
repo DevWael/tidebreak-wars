@@ -1,0 +1,13 @@
+# The twelve sharp battles: one line each, before a small and difficult task
+m_bait_briefing0 | 从来 | [even, placed one by one] 六辆卡车停在沙滩上。 [low private smile, lightly leaning on 从来] 那帮劫匪，从来不看潮汐表。 | -
+m_mortars_briefing0 | 四分钟 | [over the noise, clipped, 四分钟 stands out] 请守住要塞，四分钟。 [lower, strictly correct] 他们的迫击炮非常准。 [regrets his fairness, short low sigh] 很遗憾。 | 请守住要塞，四分钟。他们打得非常准。很遗憾。
+m_reef_briefing0 | 海 | [courteous, one even easy line] 他们五艘护卫舰，我们两条旧船，平底的。 [slower, 海 opened gently] 请您看看海。 | -
+m_bridge_briefing0 | 多美 | [adds it up, cool] 十三辆坦克，一座桥。… [already sorry, 多美 slow and warm] 多美的桥啊，指挥官。 | 十三辆车，一座桥。多美的桥啊，指挥官。
+m_wood_briefing0 | 耐心 | [whisper at full gallop] 六辆卡车要从这片林子过。你们是树。 [held back by force, 耐心 long and trembling] 特别有耐心的树。 | -
+m_lift_briefing0 | 搬东西 | [noble regret, a slope downward] 他们有八门大炮，我的秃鹫没有炸弹。 [fatherly, warmer, 搬东西 with a smile] 不过，它们很会搬东西。 | 他们防得很严，我的秃鹫空着手。不过，它们很会搬东西。
+m_airships_briefing0 | 从不 | [breath, then two low numbers] 三艘飞艇，九门高射炮。 [looks up, slow pride leaning on 从不] 我的飞艇从不着急。 | 三艘飞艇，九座高塔。我的飞艇从不着急。
+m_ice_briefing0 | 下雪 | [two facts, downhill, toneless] 我的坦克困在礁石上。对面的船来了。 [long breath out, 下雪 softer, almost glad] 还好……下雪了。 | 我的车困在礁石上。对面的船来了。还好……下雪了。
+m_soldiers_briefing0 | 十二 | [cool, level, as if discussing a guest] 它跟灯塔一样高，还喷火。 [a stop, lighter, 十二 very dry] 我们，十二个人。 | 它跟灯塔一样高，脾气还大。我们，十二个人。
+m_quiet_briefing0 | 睡觉 | [close and exact, step by step] 请在日出前拿下港口。 [genuinely anxious, hushed on 睡觉] 动作要轻：邻居们还在睡觉。 | -
+m_wall_briefing0 | 往下 | [survey result, evenly read] 城墙上有四门炮，都朝远处看。 [closer, lower, 往下 set softly] 没有一个人往下看。 | 城墙上有四盏灯，都朝远处照。没有一个人往下看。
+m_twenty_briefing0 | 还是 | [unworried, level] 他们有二十辆，路只有一条。 [offers it lightly, like a second cup] 请再数一遍。… [bows out gently, 还是 a little longer] 还是一条。 | -
