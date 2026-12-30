@@ -352,7 +352,12 @@ public sealed partial class Match
         {
             (mission.Peace, mission.Goal, mission.Second) = (true, -1, -1);
             int[] enemies = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Team[i] == 1 && World.Kind[i] != Mover.Fixed)];
-            foreach (int i in enemies) World.Give(new Command(World.Player[i], OrderKind.SetStance, (int)Stance.HoldFire, -1, [World.IdOf(i)]));
+            foreach (int i in enemies)
+            {
+                World.Give(new Command(World.Player[i], OrderKind.SetStance, (int)Stance.HoldFire, -1, [World.IdOf(i)]));
+                // Whoever is on his way with weapons shoots all the same, so that order ends too: he stops where he stands.
+                if (World.Order[i] is OrderKind.AttackMove or OrderKind.Attack or OrderKind.ForceFire) World.Give(new Command(World.Player[i], OrderKind.Move, World.CellOf(i), -1, [World.IdOf(i)]));
+            }
         }
         if (deed.End == null) return;
         if (deed.End == "lost") mission.LostBy = n;

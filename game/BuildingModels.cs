@@ -313,6 +313,7 @@ public partial class BuildingModels : Node3D
         _ghostDeck.Transform = new Transform3D(Basis.FromScale(new Vector3(wide, 0.5f, deep)), place + Vector3.Down * 0.25f);
     }
 
+    public bool ShowsGhost => _ghost.Visible;
     public void HideGhost() => _ghost.Visible = _ghostBeside.Visible = _ghostDeck.Visible = false;
 
     /// <summary>Buildings of a side look towards the enemy.</summary>

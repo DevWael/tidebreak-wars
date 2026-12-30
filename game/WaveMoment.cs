@@ -61,10 +61,11 @@ public static class WaveBar
         {
             bool great = Match.IsGreat(n + 1);
             float high = great ? box.Size.Y : box.Size.Y * 0.55f, part = Mathf.Clamp(full - n, 0, 1);
-            var cell = new Rect2(box.Position.X + n * each, box.End.Y - high, each - 5, high);
+            bool back = Language.Now.RightToLeft; // the way runs like the words above it
+            var cell = new Rect2(back ? box.End.X - (n + 1) * each + 5 : box.Position.X + n * each, box.End.Y - high, each - 5, high);
             on.DrawRect(cell.Grow(2), new Color(Dark, 0.7f * strength));
             on.DrawRect(cell, new Color(1, 1, 1, 0.20f * strength));
-            if (part > 0) on.DrawRect(new Rect2(cell.Position, new Vector2(cell.Size.X * part, high)), new Color(Kit.Changed, strength));
+            if (part > 0) on.DrawRect(new Rect2(cell.Position + new Vector2(back ? cell.Size.X * (1 - part) : 0, 0), new Vector2(cell.Size.X * part, high)), new Color(Kit.Changed, strength));
         }
     }
 }
@@ -76,6 +77,8 @@ public sealed partial class WaveMoment(Hud hud) : HudPart(hud)
 
     /// <summary>For the self-test.</summary>
     public string Said { get; private set; } = "";
+    internal Rect2 Words { get; private set; }
+    internal int Tall { get; private set; }
 
     protected override void Paint(Snapshot now)
     {
@@ -85,16 +88,17 @@ public sealed partial class WaveMoment(Hud hud) : HudPart(hud)
         Said = joy.Last ? T("Victory").Caps() : joy.Great ? T($"GREAT WAVE {joy.Wave} BEATEN") : T($"WAVE {joy.Wave} BEATEN");
         // Between the panels at the left and the small map at the right.
         float room = Size.X - 2 * 470, middle = Size.X / 2, top = Size.Y * 0.19f;
-        int tall = Shrunk(Said, joy.Last ? 120 : joy.Great ? 84 : 64, room, Title);
+        int tall = joy.Last ? 120 : joy.Great ? 84 : 64;
+        while (tall > 36 && Wide(Said, tall, Title) > room) tall--; // in English too: the largest letters leave little room
         float line = top + tall, wide = Math.Min(room, 560);
         Color veil = new(0.01f, 0.03f, 0.05f, 0.55f * strength), clear = new(veil, 0);
         float foot = line + 74, half = room / 2;
         foreach (int side in (ReadOnlySpan<int>)[-1, 1])
             DrawPolygon([new(middle, top - 10), new(middle + side * half, top - 10), new(middle + side * half, foot), new(middle, foot)], [veil, clear, clear, veil]);
-        Color light = joy.Great && !joy.Last ? Kit.Warning : Gold;
+        (Tall, Words) = (tall, new Rect2(middle - Wide(Said, tall, Title) / 2, top, Wide(Said, tall, Title), foot - top));
         float drop = (1 - comes) * -18;
         Plain(this, new Vector2(middle, line - 8 + drop + 4), Said, tall, new Color(0, 0, 0, 0.6f * strength), HorizontalAlignment.Center, Title);
-        Plain(this, new Vector2(middle, line - 8 + drop), Said, tall, new Color(light, strength), HorizontalAlignment.Center, Title);
+        Plain(this, new Vector2(middle, line - 8 + drop), Said, tall, new Color(Gold, strength), HorizontalAlignment.Center, Title);
         if (joy.Wave <= Survival.Goal) WaveBar.Draw(this, new Rect2(middle - wide / 2, line + 10, wide, 20), joy.Wave - 1 + Mathf.SmoothStep(0.3f, 1.1f, (float)joy.For), strength);
         if (joy.Reward > 0) Plain(this, new Vector2(middle, line + 60), T($"+{joy.Reward:N0} money"), Kit.Title, new Color(Ink, strength), HorizontalAlignment.Center, Strong);
     }

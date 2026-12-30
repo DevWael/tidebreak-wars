@@ -89,21 +89,29 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
     /// <summary>What a squad is for: to repair, to fight tanks, or to fight soldiers.</summary>
     private static string SignOf(UnitType type) => type.Repairs ? "repair" : type.Prefers[(int)Armour.Heavy] > type.Prefers[(int)Armour.Infantry] ? "rocket" : "person";
 
-    /// <summary>Selected units behind the panel at the right are shown at its edge, so that none is forgotten.</summary>
+    /// <summary>For the self-test: how many signs stand at the edge of the panel for the units behind it.</summary>
+    public int SignsAtPanel { get; private set; }
+
+    /// <summary>
+    /// Selected units behind the panel at the right are shown at its edge, so that none is forgotten: up to eight chosen ones by type and height,
+    /// of an army all together in one sign. With a sign for each a hundred units filled the whole edge.
+    /// </summary>
     private void PointUnder(Snapshot now)
     {
         if (Battle.Base == null) return;
         float edge = Hud.MapFrame.Position.X;
         Vector2 all = Size;
+        bool army = Battle.Selected.Count > 8;
         var rows = new List<(float Y, int Type, float Health, int Count)>();
         foreach (int i in Battle.Selected)
         {
             if (!now.Alive[i] || now.Kind[i] == Mover.Fixed || !Hud.Sight.See(Battle.PlaceOf(i), out Vector2 at)) continue;
             if (at.X < edge - 16 || at.X > all.X || at.Y < 0 || at.Y > all.Y || !Hud.IsUnderPanel(new Rect2(at - Vector2.One * 6, Vector2.One * 12))) continue;
-            int near = rows.FindIndex(r => r.Type == now.Type[i] && Math.Abs(r.Y - at.Y) < 80);
+            int near = army ? rows.Count - 1 : rows.FindIndex(r => r.Type == now.Type[i] && Math.Abs(r.Y - at.Y) < 80);
             if (near < 0) { rows.Add((at.Y, now.Type[i], now.Health[i], 1)); continue; }
             rows[near] = ((rows[near].Y * rows[near].Count + at.Y) / (rows[near].Count + 1), rows[near].Type, rows[near].Health + now.Health[i], rows[near].Count + 1);
         }
+        SignsAtPanel = rows.Count;
         float low = 0;
         foreach ((float y, int type, float health, int count) in rows.OrderBy(r => r.Y))
         {
@@ -111,7 +119,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             var box = new Rect2(edge - 70, low - 16, 60, 32);
             Part(this, box, new Color(Dark, 0.90f), Good, 1.5f);
             DrawColoredPolygon([new(box.End.X, low - 8), new(box.End.X + 9, low), new(box.End.X, low + 8)], Good);
-            Icon(this, Icons.Of(Battle.Match.World.Types[type]), box.Position + new Vector2(19, 13), 21, Ink);
+            Icon(this, army ? "tank" : Icons.Of(Battle.Match.World.Types[type]), box.Position + new Vector2(19, 13), 21, Ink);
             Plain(this, box.Position + new Vector2(35, 20), $"×{count}", Kit.Mark, Ink, font: Title);
             Bar(this, new Rect2(box.Position.X + 5, box.End.Y - 8, box.Size.X - 10, 4), health / count, OfHealth(health / count));
         }

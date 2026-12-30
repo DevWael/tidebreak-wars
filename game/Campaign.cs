@@ -41,7 +41,7 @@ public static class Campaign
     public static BotLevel Level
     {
         get => (BotLevel)Math.Clamp(Kept.GetValue(Main, "level", (int)BotLevel.Medium).AsInt32(), 0, 3);
-        set { Kept.SetValue(Main, "level", (int)value); Kept.SaveWhole(File, true); }
+        set { Kept.SetValue(Main, "level", (int)value); Write(); }
     }
 
     /// <summary>The highest level at which a mission was won and the best time there, or null.</summary>
@@ -83,7 +83,28 @@ public static class Campaign
             Kept.SetValue(mission.Id, "stars", before | stars); // no text
         }
         Note(mission.Id, battle.Match.MissionLevel, battle.Now.Tick / Tide.TicksPerSecond);
-        if (!Kept.SaveWhole(File, true)) GD.PushWarning("The missions could not be written down");
+        if (!Write()) GD.PushWarning("The missions could not be written down");
+    }
+
+    /// <summary>For --earned: as if it had been won.</summary>
+    internal static void Earn(string mission, BotLevel level, int seconds, int stars)
+    {
+        if (stars != 0) Kept.SetValue(mission, "stars", stars); // no text
+        Note(mission, level, seconds);
+        Write();
+    }
+
+    // Another game that is open at the same time may have won something meanwhile, and it stays won.
+    private static bool Write()
+    {
+        var other = new ConfigFile();
+        if (other.LoadWhole(File))
+            foreach (string mission in other.GetSections().Where(s => s != Main))
+            {
+                if (other.HasSectionKey(mission, "stars")) Kept.SetValue(mission, "stars", Kept.GetValue(mission, "stars", 0).AsInt32() | other.GetValue(mission, "stars").AsInt32()); // no text
+                if (other.HasSectionKey(mission, "seconds")) Note(mission, (BotLevel)other.GetValue(mission, "level", 0).AsInt32(), other.GetValue(mission, "seconds").AsInt32()); // no text
+            }
+        return Kept.SaveWhole(File, true);
     }
 
     private static void Note(string mission, BotLevel level, int seconds)

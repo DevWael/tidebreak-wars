@@ -37,6 +37,18 @@ public sealed class WarTests
     }
 
     [Fact]
+    public void On_easy_nobody_has_big_weapons_and_from_medium_on_everybody()
+    {
+        foreach ((BotLevel level, MassWeapons wanted) in ((BotLevel, MassWeapons)[])[(BotLevel.Easy, MassWeapons.None), (BotLevel.Medium, MassWeapons.All), (BotLevel.Admiral, MassWeapons.All)])
+        {
+            CoastWar war = CoastWar.Begin(5, "egypt", level);
+            int goal = Enumerable.Range(0, Coast.Regions.Length).First(r => war.CanAttack(r) && !war.IsCapital(r));
+            Assert.True(war.Choose(goal));
+            Assert.Equal(wanted, war.Setup().Weapons);
+        }
+    }
+
+    [Fact]
     public void The_coast_hangs_together()
     {
         Assert.InRange(Regions.Length, 16, 20);

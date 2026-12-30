@@ -32,11 +32,20 @@ public sealed partial class ResultScreen
     {
         if (Conquests.Current is not { Fight: null } war || battle.Together != null || battle.Replay != null || !war.HasMark(battle.Match.Setup.War)) return;
         int[] won = Taken(m => m.Power == War.Player), lost = Taken(m => m.Other == War.Player);
-        HBoxContainer row = Menu.Row(into, 34);
-        (row.Name, row.Alignment) = ("Ground", BoxContainer.AlignmentMode.Center); // no text
+        VBoxContainer rows = Menu.Column(into, 2);
+        rows.Name = "Ground"; // no text
+        HBoxContainer row = Line();
         Named(won, "flag", T("Won", "region"), Menu.Gold); // no text
+        if (won.Length > 0 && won.Length + lost.Length > 3) row = Line(); // many names in one line would push the page off the screen
         Named(lost, "lost", T("Lost", "region"), Look.Bad); // no text
         Menu.Words(row, T($"{war.Holds(War.Player)} of {Coast.Regions.Length} regions"), Kit.Text, Kit.Quiet);
+
+        HBoxContainer Line()
+        {
+            HBoxContainer line = Menu.Row(rows, 34);
+            line.Alignment = BoxContainer.AlignmentMode.Center;
+            return line;
+        }
 
         int[] Taken(Func<Move, bool> which) => [.. war.News.Where(m => m.Kind is MoveKind.Took or MoveKind.Follows && which(m)).Select(m => m.Region).Distinct()];
 
