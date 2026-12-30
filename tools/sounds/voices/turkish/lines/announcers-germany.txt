@@ -1,0 +1,52 @@
+a_germany_welcome0 | böyle | [ruler straight, brisk] Kontrol odası. [small proud tap] Her şey çalışıyor. [slower, dry, warmer on böyle] Lütfen böyle kalsın. | -
+a_germany_winning0 | hiçbir | [tightening, higher and higher] Neredeyse kazandık! [consonants snap, one knock on hiçbir] Başka hiçbir şeye dokunmayın! | -
+a_germany_losing0 | Değiştirin | [cold reading, one knock] Kazanmak üzereler! [drops, exact, no comfort] Hesapladım. [hammers on Değiştirin] Değiştirin şu sonucu! | -
+a_germany_flood_soon0 | yüksek | [alarm bell, rises in steps] Su on saniyede burada! [peak on yüksek, then stops] Araçlar, yüksek yere! | -
+a_germany_ebb_soon0 | derin | [starts high, falls like a weight] Deniz on saniyede çekiliyor! [low, heavy on derin] Gemiler, derin suya! | -
+a_germany_flood0 | Tam | [reads the dial, level] Sular yükseldi. [tiny approving tap on Tam, stop] Tam saatinde. | -
+a_germany_ebb0 | Sağlam | [down one notch, plain] Sular çekildi. [quicker, by the way] Yürüdüm, baktım. [heel down, full stop] Sağlam. | -
+a_germany_tide_risk0 | Yukarı | [bitten, ice cold] Araçlar yüzmez! [single upward knock] Yukarı! [straight after, lower] Yüksek yere! | -
+a_germany_ship_risk0 | Derine | [reads it off fast, tense and flat] Gemilerin altında yarım metre kaldı! [pushes hard on Derine] Derine, hemen! | -
+a_germany_ship_aground0 | Yine | [little sigh before it, flat] Gemi karaya oturdu. [slow, each word set down separately] Derinliğe bakan yok. [lower, through closed teeth] Yine. | -
+a_germany_tank_drowned0 | yağlamıştım | [matter of fact, too short] Araç suyun altında. [quieter, softens on yağlamıştım] Daha bu sabah yağlamıştım. | -
+a_germany_sea_stopped0 | suda | [as to a child, firm on suda] Bina suda çalışmaz. [sideways, one tone lower] Söylemiştim. | -
+a_germany_ice_risk0 | taşımaz | [hits taşımaz, very hard] Buz bu yükü taşımaz! [straight line, loud, in one breath] Araçlar karaya! | -
+a_germany_ice_ship_risk0 | sıkıştırıyor | [narrow, hard knock on sıkıştırıyor] Buz gemileri sıkıştırıyor! [releases it, sharp shove] Çekin oradan! | -
+a_germany_ice_broken0 | inceydi | [each word set apart] Araç buzdan içeri düştü. [breath out, almost gentle, weight on inceydi] Buz fazla inceydi. | -
+a_germany_vent_taken0 | Para | [crisp click, then warm] Kaynak bağlandı. [watches it rise, light tap on Para] Para akıyor. | -
+a_germany_vent_taken1 | Kazandırıyor | [ticks it off, light] Kaynak bizde. [a small tap upwards] Kazandırıyor. [flat, already turning away] Söylemiştim. | -
+a_germany_vent_lost0 | Benim | [reports it, clipped] Kaynağı aldılar. [stiff, higher, presses Benim] Benim borularla birlikte. | -
+a_germany_vent_lost1 | delik | [knocks once, dull] Kaynak gitti. [measured, leans on delik] Gelirde delik var. | -
+a_germany_vent_threat0 | Kaynağımıza | [personally insulted, bites Kaynağımıza sharply] Kaynağımıza el uzattılar! [lower, short as a slap] Durdurun! | -
+a_germany_attacked0 | Birliğe | [exact, one knock on Birliğe] Birliğe saldırıyorlar. [cooler, quick, level] Kimmiş, bir bakın. | Birlik zor durumda. Kimmiş, bir bakın.
+a_germany_base_attacked0 | Üsse | [slams down on Üsse, loudest] Üsse saldırıyorlar! [outraged, climbing, less loud] Orayı daha yeni boyadım! | Üste sorun var! Orayı daha yeni boyadım!
+a_germany_hq_danger0 | Onarın | [strained, holding a weight] Karargâh dayanmıyor! [the peak, hard on Onarın] Onarın! [lower, cut short] Şimdi! | -
+a_germany_building_lost0 | bende | [sober, no extra tone] Bina gitti. [firmer, unrolls it calmly to bende] Planları bende duruyor. | -
+a_germany_command_lost0 | bütün | [ice, almost no voice] Karargâh gitti. [slips open, bütün breaks off] Benim bütün... [clears it away, quick] Neyse. [straight again, softer than before] Devam edin. | -
+a_germany_unit_lost0 | eksik | [neat, eksik like chalk, short] Bir eksik. [quiet, meant only for herself] Sayısını tutuyorum. | -
+a_germany_ship_lost0 | iyiydi | [a stop first, then level] Gemi battı. [half warm, rests on iyiydi] Motoru iyiydi. | -
+a_germany_air_lost0 | düştü | [reads aloud, hopeful edge] Uçak gecikti. [stop, crosses it out] Hayır. [same tune, one tone deeper on düştü] Uçak düştü. | -
+a_germany_air_raid0 | uçakları | [thin, loud, sharp on uçakları] Düşman uçakları geldi! [lower, two short beats] Savunmayı açın! | Gökte bir şey var! Savunmayı açın!
+a_germany_submarine0 | benim | [certain, low and hard] Denizaltı. [dissects it, weight on benim] Bu tıkırtı benim borulardan gelmiyor. | Altımızda biri var. Bu tıkırtı benim borulardan gelmiyor.
+a_germany_bridge_down0 | Benim | [bored fact, drops] Köprü çöktü. [pointed, a tone higher on Benim] Benim projem değildi. [waves it on, faster] Dolaşın. | -
+a_germany_capturing0 | Aletlerime | [sharp, forward, not yet full] Binamıza girdiler! [outraged, highest on Aletlerime] Aletlerime dokunuyorlar! | -
+a_germany_captured0 | Kilitleri | [content, short and closed] Binayı aldık. [busy, quick, taps Kilitleri] Kilitleri değiştiriyorum. | -
+a_germany_hacked0 | Kablolarıma | [hisses, jumps on Kablolarıma] Kablolarıma giren var! [lower, stops at once] Bir bina durdu! | -
+a_germany_ready0 | tamam | [short, satisfied, level on tamam] Bina tamam. [dry click, lower] Denendi. | -
+a_germany_special_ready0 | Çizmeyin | [pride leaks through, upright voice] Özel birlik hazır. [stern and slow, taps Çizmeyin] Çizmeyin, lütfen. | -
+a_germany_no_money0 | Para | [plain zero, dull tap on Para] Para yok. [slows down word by word] Makineler durdu. | -
+a_germany_low_power0 | az | [hard on az, then stops] Elektrik az! [stretches the last word, annoyed] Her şey yavaş. [exact order, falling] Santral kurun. | -
+a_germany_bad_place0 | Oraya | [quick little brake on Oraya] Oraya değil. [patient, light pressure, falling] Zemin kaldırmaz. | -
+a_germany_job_cancelled0 | İptal | [ruler stroke, clean end after İptal] İptal edildi. [murmured to the paper, barely triumphant] Söylemiştim. | -
+a_germany_sold0 | Vidasına | [bookkeeping voice, even] Bina satıldı. [ticking, tap on Vidasına, full stop] Vidasına kadar saydım. | -
+a_germany_repair_start0 | Büyük | [lips half closed, climbing] Onarıyorum. [calls down, unhurried, weight on Büyük] Büyük çekici uzatın. | -
+a_germany_enemy_power0 | Çalışıyor | [frozen, exact, no melody] Bir silah yaptılar. [half tone lower, grim weight on Çalışıyor] Çalışıyor. [harder, not louder] Sökün onu! | Bir makine yaptılar. Çalışıyor. Sökün onu!
+a_germany_enemy_ready0 | hazır | [glass cold, hazır shut hard] Düşman silahı hazır. [split in two, both halves clipped] Dakikamız yok, saniyemiz var. | Makineleri hazır. Dakikamız yok, saniyemiz var.
+a_germany_strike0 | Kırmızı | [hard and level, not yet full] Vuruş geliyor! [racing, peak on Kırmızı] Kırmızı daireyi boşaltın! | Geliyor! Kırmızı daireyi boşaltın!
+a_germany_strike_stopped0 | işçilik | [level, breath out, drops] Vuruşları tutmadı. [one dry tap on işçilik, lower] Kötü işçilik. [lightly, almost cheerful] Söylemiştim. | Onlarınki tutmadı. Kötü işçilik. Söylemiştim.
+a_germany_power_ready0 | siz | [grave, steady as a beam] Silahımız hazır. [quieter, professional] İki kez baktım. [slower, a tap on siz] Bir kez de siz düşünün. | Makine hazır. İki kez baktım. Bir kez de siz düşünün.
+a_germany_choose_target0 | Milimetrik | [neutral, placed with care] Hedefi işaretleyin. [thin line, precise tap on Milimetrik] Milimetrik, lütfen. | -
+a_germany_launched0 | Geri | [heavy, slow to the end] Silah havada. [searching, voice bends on Geri] Geri alma düğmesi yok. | Yola çıktı. Geri alma düğmesi yok.
+a_germany_our_strike_stopped0 | bende | [knocks once, all in a line] Vuruşumuz durduruldu. [stiff, a crack on bende] Hata bende değil. | Bizimki durduruldu. Hata bende değil.
+a_germany_victory0 | Kazandık | [breaks loose, Kazandık loud and long] Kazandık! [stumbles over it, brighter] Her şey çalıştı! [higher, astonished] Her şey! [drops, suddenly shy] Siz de... fena değildiniz. [small, warm, looks away] Söylemiştim. | -
+a_germany_defeat0 | sizde | [states it, no hardness] Kaybettik. [closer, taps sizde softly] Suç sizde değil. [finds the plan, gently level] Yarın söker, [half a second of warmth] daha iyisini yaparız. | -
