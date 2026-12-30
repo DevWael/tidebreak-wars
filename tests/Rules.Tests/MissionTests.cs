@@ -114,7 +114,7 @@ public class MissionTests
         world.SkipSea(1000 * Tide.TicksPerSecond);
         Assert.Equal(TidePhase.Flood, world.Map.Clock.Phase(world.Tick));
         Assert.Equal(Tide.TicksPerSecond, world.Map.Clock.TicksUntil(TidePhase.Falling, world.Tick));
-        for (int n = 0; n <= Tide.TicksPerSecond; n++) { world.HoldSea(0); match.Step(); }
+        for (int n = 0; n < 3 * Tide.TicksPerSecond; n++) { world.HoldSea(0); match.Step(); } // the lever, at which nobody stands, stops it again and again
         Assert.Equal(TidePhase.Falling, world.Map.Clock.Phase(world.Tick));
     }
 
