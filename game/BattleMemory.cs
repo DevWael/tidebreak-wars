@@ -54,10 +54,11 @@ public sealed class BattleMemory
     /// <summary>Whether a battle can use all of this. What it takes as a place in a list has to be in that list, or the match would stop later.</summary>
     public bool Fits(Match match)
     {
-        int cells = match.World.Map.Cells, types = match.World.Types.Count, vents = match.World.Map.Vents.Length;
+        int cells = match.World.Map.Cells, types = match.World.Types.Count, kinds = match.World.Types.Kinds.Count, vents = match.World.Map.Vents.Length;
+        // The menu also has upgrades: their numbers come after those of the units.
         // Whatever came out of a file can also be missing, whatever its type says.
         return Whole(Focus) && Maybe(ZoomTo) && Distance(Zoom) && Distance(WantedZoom) && float.IsFinite(Yaw) && Bookmarks?.Length == Battle.MostBookmarks && Bookmarks.All(Maybe)
-            && Units(Selected) && Groups?.Length == Battle.MostGroups && Groups.All(g => g is null || Units(g)) && Within(Subgroup, types) && Enum.IsDefined(OpenTab) && Came != null && Came.All(t => Within(t, types))
+            && Units(Selected) && Groups?.Length == Battle.MostGroups && Groups.All(g => g is null || Units(g)) && Within(Subgroup, types) && Enum.IsDefined(OpenTab) && Came != null && Came.All(t => Within(t, kinds))
             && Book != null && Book.All(b => Within(b.Unit, Snapshot.Capacity) && b.Steps != null && b.Steps.All(Known)) && Waits(Orders) && Waits(Planned)
             && double.IsFinite(LastOrder) && double.IsFinite(LongestWait) && double.IsFinite(Clock) && double.IsFinite(Time) && Within(SpeedStep, Battle.Speeds.Length)
             && Course is { Moments: not null } && Course.Count == match.World.Sides && Course.FellAt?.Length == Course.Count && Course.Moments.All(m => m.Worth?.Length == Course.Count && m.Vents?.Length == Course.Count) && Witness != null && Chronicle is { Highlights: not null, Prints: not null } && Held?.Length == vents && double.IsFinite(Heard) && double.IsFinite(Narrated) && TidebreakWars.Commanders.Narrator.Fits(Narrator)
@@ -72,7 +73,7 @@ public sealed class BattleMemory
         static bool Distance(float zoom) => zoom is > 1 and < 5000;
         static bool Units(IEnumerable<int>? units) => units != null && units.All(u => Within(u, Snapshot.Capacity));
         bool Told(Command? order) => order is { Units: not null } && Enum.IsDefined(order.Kind) && order.Target >= -1 && order.Target < Snapshot.Capacity && order.Cell >= -1 && order.Cell < cells && order.CellEnd >= -1 && order.CellEnd < cells
-            && order.Type >= -1 && order.Type < types && (order.Kind == OrderKind.Strike ? order.Units.All(cell => Within(cell, cells)) : Units(order.Units));
+            && order.Type >= -1 && order.Type < kinds && (order.Kind == OrderKind.Strike ? order.Units.All(cell => Within(cell, cells)) : Units(order.Units));
         bool Known(Step? step) => step != null && Told(step.Order) && step.Cell >= -1 && step.Cell < cells;
         bool Waits(WaitingOrder[]? orders) => orders != null && orders.All(o => o != null && Told(o.Order) && (o.Step is null || Known(o.Step)));
         bool News(Alert? alert) => alert is { Text: not null, Units: not null, Types: not null } && Enum.IsDefined(alert.Kind) && Whole(alert.Place) && double.IsFinite(alert.Born) && double.IsFinite(alert.Last)
