@@ -29,7 +29,7 @@ public enum Wit
     Musters = 2048,
     /// <summary>It helps a building from further away: a base is wider than the reach of a gun, and an army stands at one side of it. It also comes home from there when its post is taken.</summary>
     HelpsFar = 4096,
-    /// <summary>Whoever is far ahead of his group goes slower than the slowest of it, so that the last ones really come up.</summary>
+    /// <summary>On the last part of the way whoever is far ahead of his group goes slower than the slowest of it, so that the last ones really come up.</summary>
     Closes = 8192,
     All = ~0,
 }

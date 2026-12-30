@@ -32,6 +32,7 @@ public partial class Screens(Main main, string folder) : Node
         await LargeBase();
         await Commander();
         await LateMatch();
+        await ShortOfMoney();
         await Colours();
         await Allies();
         await Plans();
