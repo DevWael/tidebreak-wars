@@ -198,3 +198,12 @@ Repaired (design/shots/round-7-0.23.jpg): locked cards are picture, name and loc
 4. A locked card with the name of what is missing (round 7), or without it (round 6).
 
 So the next step is not one more round of the same, but people who play (docs/player.md): what costs a player the match counts more than what looks untidy.
+
+## What evenings of playing found, for 0.25
+
+- **A card keeps its place.** In a first match only what can be built is on the menu, and new cards came between the old ones: a press for the flak tower bought another building. Now a new card stands behind those that are there, and none goes again, also not when the hints end (`Battle.Offered`). The numbers of the keys count the same cards; in a first match they counted the hidden ones too. A save knows the order. Upgrades stay behind all units.
+- **A press in the last two seconds** takes up what comes and orders no more: on every page, and also when more of it wait. It was so only for the buildings of the base, and only for a single one.
+- **"Your matches" stands where MORE was**, and ARMOURY behind it. The page that says "Armoury" while it is prepared has a way back, by key and by Esc. The last part, when the hall itself is built, holds the picture for a moment and cannot be left.
+- **Own units that fall out of sight** make the small map beat at their place for three seconds. The news was there before, but the map draws one ring for all news, and it went to whatever came later; the narrator tells of a loss only once in two minutes. No new sound, no card.
+- **"+148" stays what is earned.** Repairs are paid bit by bit, and so is everything that is built. A number without the repairs but with the rest would be neither what comes in nor what is left, and one with all of it would jump with every order.
+- **The card of a region never reaches the golden key.** GIVE UP stands in the foot beside NEW WAR, red, because the battle counts as lost. On a low page the face and the land are smaller, and if that is not enough the picture of the land goes; no word does. `Fits` in the self-test finds any card over or under the golden key, on every page.

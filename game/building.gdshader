@@ -13,6 +13,7 @@ uniform float fine; // 1: a model of tools/blender: see unit.gdshader
 uniform vec3 ring;
 uniform vec3 axle;
 uniform float recoil;
+uniform vec4 sags; // how it hangs without power: y and z of the axle, how far, and which part: 2 the barrel, 1 the whole head
 uniform int mill; // 1: what spins turns around an axle that lies level, like the sails of a windmill
 
 varying flat vec3 team;
@@ -22,7 +23,7 @@ varying vec3 body;           // the place on the model, before anything turns
 varying vec3 facing;
 varying flat float burnt;
 varying flat float hurt; // how much of its health is gone, above a quarter
-varying flat float asleep; // the sea or a lack of power has stopped it
+varying flat float asleep; // 1: the sea or a lack of power has stopped it, 2: a defence without power
 varying flat float unlit; // no light in its windows at night
 varying flat float power; // how strong its own light is: a great weapon charges, is ready, or strikes
 varying flat float sight;
@@ -45,10 +46,10 @@ void vertex() {
 	country = country_of(COLOR.a);
 	body = VERTEX;
 	facing = NORMAL;
-	float state = floor(INSTANCE_CUSTOM.a); // 1 asleep, 2 it works, but its lamps are out, 3 a great weapon that charges, 4 ready, 5 at work
-	asleep = state == 1.0 ? 1.0 : 0.0;
-	unlit = state == 1.0 || state == 2.0 ? 1.0 : 0.0;
-	power = state < 2.5 ? 1.0 : state < 3.5 ? 0.50 : state < 4.5 ? 1.15 : 1.75 + 0.55 * sin(TIME * 11.0);
+	float state = floor(INSTANCE_CUSTOM.a); // 1 asleep, 2 it works, but its lamps are out, 3 a great weapon that charges, 4 ready, 5 at work, 6 a defence without power
+	asleep = state == 1.0 ? 1.0 : state == 6.0 ? 2.0 : 0.0;
+	unlit = asleep > 0.5 || state == 2.0 ? 1.0 : 0.0;
+	power = state < 2.5 || state > 5.5 ? 1.0 : state < 3.5 ? 0.50 : state < 4.5 ? 1.15 : 1.75 + 0.55 * sin(TIME * 11.0);
 	hurt = fract(INSTANCE_CUSTOM.a);
 	burnt = max(0.0, hurt - 0.3) / 0.7; // before it burns it cracks
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
@@ -69,7 +70,15 @@ void vertex() {
 		else if (moves == 3) VERTEX.x += sign(VERTEX.x) * INSTANCE_CUSTOM.x;
 		else {
 			if (moves == 4) VERTEX.y -= 3.4 * (1.0 - INSTANCE_CUSTOM.y);
-			else if (part == 2.0) VERTEX.z -= recoil * INSTANCE_CUSTOM.y;
+			else if (INSTANCE_CUSTOM.y < 0.0) {
+				if (sags.w > 0.5 && part >= sags.w) {
+					float down = -INSTANCE_CUSTOM.y * sags.z;
+					VERTEX.zy = turned(VERTEX.zy - sags.yx, down) + sags.yx;
+					NORMAL.zy = turned(NORMAL.zy, down);
+					TANGENT.zy = turned(TANGENT.zy, down);
+					BINORMAL.zy = turned(BINORMAL.zy, down);
+				}
+			} else if (part == 2.0) VERTEX.z -= recoil * INSTANCE_CUSTOM.y;
 			VERTEX -= ring;
 			VERTEX.xz = turned(VERTEX.xz, INSTANCE_CUSTOM.x);
 			VERTEX += ring;
@@ -119,6 +128,8 @@ void fragment() {
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	if (ash_fall.w > 0.0) painted = mix(painted, ASH, 0.8 * ash_at((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * smoothstep(0.35, 0.85, facing.y) * (1.0 - 0.6 * trim) * (1.0 - burnt));
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.7 * trim) * (1.0 - burnt) * 0.72);
+	float off = max(asleep - 1.0, 0.0);
+	painted = mix(painted, vec3(dot(painted, vec3(0.3, 0.6, 0.1))), 0.30 * off) * (1.0 - 0.42 * off); // seen from far too
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
@@ -126,7 +137,7 @@ void fragment() {
 	METALLIC = detail.a * 0.8 * (1.0 - burnt);
 	// The sky lights the walls too: without it every wall that faces the player is black.
 	float wall_light = 0.42 * (1.0 - smoothstep(0.35, 0.65, facing.y)) * smoothstep(-0.6, -0.1, facing.y);
-	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + shining(colour.rgb * glow * 2.2) * (1.0 - burnt) * (1.0 - 0.94 * asleep) * sight + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
+	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + shining(colour.rgb * glow * 2.2) * (1.0 - burnt) * (1.0 - min(0.94 * asleep, 1.0)) * sight + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
 	EMISSION += vec3(0.9, 0.17, 0.015) * glows * sight;
 	ROUGHNESS *= 1.0 - 0.45 * weather.x;
 	if (night.x > 0.0) {

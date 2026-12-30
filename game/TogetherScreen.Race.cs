@@ -92,7 +92,7 @@ public sealed partial class TogetherScreen
     {
         MissionPlan plan = SharpNow!;
         Heading(false, T("Sharp battle"), true);
-        AddBand(false, new Band { Name = "Battle", Disabled = true, Picture = GD.Load<Texture2D>($"res://assets/menu/{MissionScreen.PictureOf(plan)}.webp") }); // no text
+        AddBand(false, new Band { Name = "Battle", Disabled = true, Picture = Handed.Picture(MissionScreen.PictureOf(plan)) }); // no text
         VBoxContainer stars = Column(false);
         for (int n = 0; n < 3; n++) stars.AddChild(new AimPlate(plan, n) { CustomMinimumSize = new Vector2(0, _tight ? 72 : 78) });
         Menu.Sign(_fields, "clock", 32, Kit.Rest); // no text

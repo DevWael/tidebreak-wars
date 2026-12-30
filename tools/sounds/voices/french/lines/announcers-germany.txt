@@ -1,0 +1,52 @@
+a_germany_welcome0 | changer | [ruler straight, brisk] Salle de contrôle. [small proud tap] Tout marche. [slower, dry, warmer on changer] Merci de ne rien changer. | -
+a_germany_winning0 | rien | [tightening, climbing] La victoire est presque là ! [lower, consonants snap, hard on rien] Ne touchez plus à rien ! | -
+a_germany_losing0 | Changez-les | [cold reading, one knock] Ils ont presque gagné ! [drops, exact, no comfort] J'ai vérifié les chiffres. [hammers it, highest] Changez-les ! | -
+a_germany_flood_soon0 | remontez | [alarm bell, rises in steps] L'eau sera là dans dix secondes ! [peak on remontez, then stops] Les véhicules, remontez ! | -
+a_germany_ebb_soon0 | large | [starts high, falls like a weight] La mer descend dans dix secondes ! [low, heavy on large] Les navires, au large ! | -
+a_germany_flood0 | haute | [tiny approving tap, level] Pile à l'heure : [reads the dial, clean lift on haute] marée haute. | -
+a_germany_ebb0 | tient | [down one notch, plain] Marée basse. [quicker, by the way] J'y suis allée à pied. [heel down, full stop] Ça tient. | -
+a_germany_tide_risk0 | Remontez | [bitten, ice in it] Un véhicule, ça ne flotte pas ! [single upward knock on Remontez] Remontez, et vite ! | -
+a_germany_ship_risk0 | large | [reads it off fast, tense and flat] Il reste un demi-mètre sous les navires ! [pushes hard on large] Au large ! | -
+a_germany_ship_aground0 | Évidemment | [little sigh before it, flat] Navire échoué. [slow, each word set down separately] Personne n'a lu la carte. [lower, through closed teeth] Évidemment. | -
+a_germany_tank_drowned0 | matin | [matter of fact, too short] Véhicule englouti. [quieter, softens on matin] Je l'avais graissé ce matin. | -
+a_germany_sea_stopped0 | mer | [flat, folded arms, level] Bâtiment inondé. [clipped, one knock on mer] Trop près de la mer. [sideways, one tone lower] Je l'avais dit. | -
+a_germany_ice_risk0 | rive | [very hard, clipped] La glace ne tiendra pas ! [straight line, loud, weight on rive] Les véhicules, sur la rive ! | -
+a_germany_ice_ship_risk0 | Dégagez-les | [narrow, hard, tightening] La glace se referme sur les navires ! [releases it, sharp shove] Dégagez-les ! | -
+a_germany_ice_broken0 | fine | [each word set apart] Véhicule sous la glace. [breath out, almost gentle, weight on fine] Elle était trop fine. | -
+a_germany_vent_taken0 | raccordé | [crisp click on raccordé, then warm] Geyser raccordé. [watches it rise, hardly smiling] L'argent rentre. | -
+a_germany_vent_taken1 | rapporte | [ticks it off, light tap up on rapporte] Le geyser est à nous. Il rapporte. [flat, already turning away] Je l'avais dit. | -
+a_germany_vent_lost0 | tuyauterie | [reports it, clipped] Ils ont pris le geyser. [stiff, higher, presses tuyauterie] Avec toute ma tuyauterie. | -
+a_germany_vent_lost1 | perdu | [measured, disapproving, level] Nous avons une fuite dans le budget : [knocks once, dull on perdu] geyser perdu. | -
+a_germany_vent_threat0 | vannes | [personally insulted, sharp] Ils sont au geyser ! [lower, short as a slap on vannes] On ne touche pas à mes vannes ! | -
+a_germany_attacked0 | vient | [exact, one knock] Unité attaquée. [cooler, quick, level, rests on vient] Regardez d'où ça vient. | Unité en difficulté. Regardez d'où ça vient.
+a_germany_base_attacked0 | repeindre | [slams down, loud] La base est attaquée ! [outraged, climbing to repeindre] Je viens de tout repeindre ! | On s'en prend à la base ! Je viens de tout repeindre !
+a_germany_hq_danger0 | Réparez-le | [strained, holding a weight] Le QG ne tient plus ! [the peak, hard and sharp] Réparez-le ! [lower, cut short] Tout de suite ! | -
+a_germany_building_lost0 | plans | [sober, no extra tone] Bâtiment perdu. [firmer, unrolls it calmly on plans] J'ai encore les plans. | -
+a_germany_command_lost0 | vie | [ice, almost no voice] QG détruit. [slips open, voice breaks off on vie] Toute ma vie... [clears her throat, quick] Enfin, bref. [straight again, softer than before] On continue. | -
+a_germany_unit_lost0 | toutes | [neat, chalk on stone, low] Unité perdue. [quiet, only for herself, lingering on toutes] Je les compte toutes. | -
+a_germany_ship_lost0 | moteur | [listens first, then level] Navire perdu. [half warm, rests on moteur] Il avait un bon moteur. | -
+a_germany_air_lost0 | perdu | [reads aloud, hopeful edge] Avion en retard. [a stop, crosses it out, one tone deeper] Non. Avion perdu. | -
+a_germany_air_raid0 | défenses | [thin, loud, sharp] Avions ennemis tout près ! [short beats, hard on défenses] Branchez les défenses ! | Ça arrive par le ciel ! Branchez les défenses !
+a_germany_submarine0 | tuyaux | [certain, low and hard] Sous-marin. [dissects it, weight on tuyaux] Ce bruit ne vient pas de mes tuyaux. | -
+a_germany_bridge_down0 | moi | [bored fact, drops] Pont détruit. [pointed, lifts on moi, then runs on] Il n'était pas de moi. Faites le tour. | -
+a_germany_capturing0 | outils | [sharp, forward, not yet full] Ils sont dans notre bâtiment ! [outraged, highest on outils] Avec mes outils ! | -
+a_germany_captured0 | refaire | [content, short and closed] Bâtiment capturé. [looks around, dry sigh, drops on refaire] L'électricité est à refaire. | - | moment=It belonged to the other side until a minute ago. You have opened the first fuse box and look at it like a surveyor in an old house.
+a_germany_hacked0 | câbles | [hisses, jumps on câbles] Quelqu'un a touché à mes câbles ! [lower, stops at once] Bâtiment arrêté ! | -
+a_germany_ready0 | Testé | [short, satisfied, level] Bâtiment terminé. [dry click, lower] Testé. | -
+a_germany_special_ready0 | rayures | [pride leaks through, upright, steady] Unité spéciale prête. [stern and slow, taps rayures] Rendez-la-moi sans rayures. | -
+a_germany_no_money0 | vide | [slows down word by word, stops] Les machines s'arrêtent : [plain zero, dull tap on vide] la caisse est vide. | -
+a_germany_low_power0 | centrale | [hard tap, then stops] Pas assez de courant. [stretches it, annoyed] Tout traîne. [exact order, falling on centrale] Il faut une centrale. | - | speed=normal
+a_germany_bad_place0 | mou | [quick little brake] Pas là. [patient, light pressure on mou] Le terrain est trop mou. | -
+a_germany_job_cancelled0 | Annulé | [ruler stroke, clean end] Annulé. [murmured to the paper, barely triumphant] Je l'avais dit. | -
+a_germany_sold0 | boulon | [bookkeeping voice, even] Bâtiment vendu. [ticking along, full stop on boulon] J'ai compté chaque boulon. | -
+a_germany_repair_start0 | répare | [mumbled, lips half closed] Passez-moi le gros marteau, [climbing, content, a tap up on répare] on répare. | -
+a_germany_enemy_power0 | fonctionne | [frozen, exact, no melody] Ils ont construit une arme. [half tone lower, grim weight on fonctionne] Elle fonctionne. [short, dry, already falling] Démontez-la ! | Ils ont construit une machine. Elle fonctionne. Démontez-la !
+a_germany_enemy_ready0 | secondes | [glass cold, shut hard] Arme ennemie prête. [clipped, one knock on secondes] C'est une question de secondes. | Leur machine est prête. C'est une question de secondes.
+a_germany_strike0 | rouge | [hard and level, not yet full] Impact imminent ! [racing, peak on rouge] Évacuez le cercle rouge ! | -
+a_germany_strike_stopped0 | bâclé | [level, breath out, drops] C'est tombé à côté. [one dry tap on bâclé, lower] Travail bâclé. [lightly, almost cheerful] Je l'avais dit. | -
+a_germany_power_ready0 | trois | [grave, steady as a beam] Arme prête. [quieter, professional, level] J'ai vérifié deux fois. [slower, a tap on trois] Réfléchissez trois fois. | Machine prête. J'ai vérifié deux fois. Réfléchissez trois fois.
+a_germany_choose_target0 | précision | [neutral, placed with care] Indiquez la cible. [thin line, precise tap on précision] Avec précision, s'il vous plaît. | -
+a_germany_launched0 | retour | [heavy, slow to the end] Arme lancée. [searching, voice bends on retour] Il n'y a pas de bouton retour. | C'est lancé. Il n'y a pas de bouton retour.
+a_germany_our_strike_stopped0 | justes | [knocks it out, dull] Notre arme a été arrêtée. [stiff, a crack in it on justes] Mes calculs étaient justes. | Notre machine a été arrêtée. Mes calculs étaient justes.
+a_germany_victory0 | gagné | [breaks loose, gagné loud and long] Nous avons gagné ! [stumbles over it, brighter] Tout a marché ! [higher, astonished] Tout ! [drops, suddenly shy] Et vous... vous aussi. [small, warm, voice turned away] Je l'avais dit. | -
+a_germany_defeat0 | mieux | [states it, no hardness] Nous avons perdu. [close, soft, no word lifted] Ce n'est pas votre faute. [finds the plan, gently level] Demain, on démonte tout, [half a second of warmth on mieux] et on remonte mieux. | -

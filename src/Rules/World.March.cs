@@ -10,7 +10,7 @@ public sealed partial class World
     private const int AtTheGoal = 8;                // stops before the end nobody slows down any more
 
     private readonly int[] _host;                   // the group that got its attack-move together, or 0
-    private readonly int[] _calm;                   // the most it drives now for the sake of its group, in mm per tick, or 0
+    private readonly int[] _calm;                   // the most it drives now for the sake of its group, in mm per tick, or 0; -1: it waits for those who need the ebb
     private int _hosts;                             // groups so far
     private readonly List<(int Host, int Left, int Unit)> _marching = [];
 
@@ -65,6 +65,7 @@ public sealed partial class World
             if (Tick - _lastSeen[i] < 2 * Tide.TicksPerSecond) { _marching.Add((_host[i], -1, i)); continue; }
             if (IsMoving(i) && _step[i] < 0 && _landsAt[i] == 0 && Has(i, Wit.Together)) _marching.Add((_host[i], Kind[i] == Mover.Air ? Numbers.Sqrt(Distance(i, _path[i][^1].Cell)) / 2400 : _path[i].Count - _next[i], i));
         }
+        Muster();
         _marching.Sort();
         for (int first = 0, end; first < _marching.Count; first = end)
         {
@@ -80,7 +81,7 @@ public sealed partial class World
                 for (; to < end && _marching[to].Left <= left + Company; to++) sum += Place(_marching[to]);
                 for (; _marching[from].Left < left - Company; from++) sum -= Place(_marching[from]);
                 int others = to - from - 1;
-                if (others == 0 || left < AtTheGoal || Hurries(i)) continue;
+                if (_calm[i] < 0 || others == 0 || left < AtTheGoal || Hurries(i)) continue;
                 long ahead = (sum - Place(_marching[n])) / others - Place(_marching[n]);
                 int ease = Ease + others / 10;               // a long column cannot be short
                 if (ahead <= ease) continue;
@@ -90,6 +91,49 @@ public sealed partial class World
 
         // What it has before it, as if it stood at its place in the group.
         int Place((int Host, int Left, int Unit) one) => one.Left + RankOf(one.Unit);
+    }
+
+    private bool HoldsBack(int i) => _calm[i] < 0 && _step[i] < 0 && IsMoving(i) && Order[i] == OrderKind.AttackMove;
+
+    private readonly Dictionary<int, (long Waits, long All, long Gate)> _musters = [];
+
+    /// <summary>
+    /// A part of a group stands on the shore until the ebb, and the others could cross at once: they would come alone and be lost one after the other.
+    /// So they go no further than the place where the first ones wait. Who is shot at or shoots does not wait.
+    /// </summary>
+    private void Muster()
+    {
+        _musters.Clear();
+        foreach ((int host, _, int i) in _marching)
+        {
+            (long waits, long all, long gate) = _musters.GetValueOrDefault(host, (0, 0, long.MaxValue));
+            all += TypeOf(i).Cost;
+            if (GateOf(i) is >= 0 and var cell) (waits, gate) = (waits + TypeOf(i).Cost, Math.Min(gate, Map.Between(cell, _path[i][^1].Cell)));
+            _musters[host] = (waits, all, gate);
+        }
+        foreach ((int host, int left, int i) in _marching)
+        {
+            if (left < 0 || !Has(i, Wit.Musters) || Tick - _lastHit[i] < 5 * Tide.TicksPerSecond || Hurries(i)) continue;
+            (long waits, long all, long gate) = _musters[host];
+            if (waits * 4 < all || GateOf(i) >= 0 || Kind[i] != Mover.Air && !Map.NeverCloses(Kind[i], CellOf(i))) continue;
+            // As far as the next place where it could stand: is that beyond the shore on which the others wait?
+            List<PathFinder.Stop> path = _path[i];
+            int goal = path[^1].Cell;
+            for (int n = _next[i], near = n + 6; n < path.Count; n++)
+            {
+                if (Map.Between(path[n].Cell, goal) < gate) { _calm[i] = -1; break; }
+                if (n >= near && (Kind[i] == Mover.Air || Map.NeverCloses(Kind[i], path[n].Cell))) break;
+            }
+        }
+    }
+
+    /// <summary>Where it has to wait for the sea on its way, or -1.</summary>
+    private int GateOf(int i)
+    {
+        if (!IsMoving(i)) return -1;
+        List<PathFinder.Stop> path = _path[i];
+        for (int n = _next[i]; n < path.Count; n++) if (path[n].NotBefore > Tick + 3 * Tide.TicksPerSecond) return path[n].Cell;
+        return -1;
     }
 
     /// <summary>Nobody dawdles where the sea comes soon.</summary>

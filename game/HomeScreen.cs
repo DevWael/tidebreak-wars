@@ -89,8 +89,8 @@ public sealed partial class HomeScreen : Control
 
         // ---- The foot ----
         _foot.Small(T("SETTINGS"), "gear", () => Options?.Invoke());
+        _foot.Small(T("Your matches"), "film", () => Kept?.Invoke()); // where MORE was: a second press opens at once and leads back
         _foot.Small(T("ARMOURY"), "tank", () => Armoury?.Invoke());
-        _foot.Small(T("Your matches"), "film", () => Kept?.Invoke());
         int players = MatchChoice.Many ? MatchChoice.Seats.Count(s => s.Level != null) + 1 : 2;
         Quick(Menu.Facts(Nation.Find(MatchChoice.Country)!.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : MatchChoice.NameOf(MatchChoice.Level)));
 

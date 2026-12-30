@@ -134,7 +134,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         public override void _Ready()
         {
             (MouseFilter, ClipContents, TextureFilter) = (MouseFilterEnum.Ignore, true, TextureFilterEnum.LinearWithMipmaps);
-            TextureRect picture = Menu.Unit(this, GD.Load<Texture2D>($"res://assets/menu/tide-{phase.ToString().ToLower()}.webp"));
+            TextureRect picture = Menu.Unit(this, Handed.Picture($"tide-{phase.ToString().ToLower()}"));
             picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             picture.ShowBehindParent = true;
         }

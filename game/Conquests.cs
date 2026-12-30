@@ -29,17 +29,20 @@ public static class Conquests
     {
         if (Current is { Fight: not null } old && old != war) Drop(old.Mark);
         (_war, _read) = (war, Path);
-        Keep();
+        Write(true);
     }
 
     /// <summary>Writes it down. When another game that is open at the same time has gone further in the same war, that one stays and counts here too.</summary>
-    public static void Keep()
+    public static void Keep() => Write(false);
+
+    // A war that was put here on purpose always counts, whatever lies in the file.
+    private static void Write(bool begins)
     {
         string path = ProjectSettings.GlobalizePath(Path);
         try
         {
             if (_war == null) { KeptFile.Delete(path); return; }
-            if (KeptFile.Read(path, War.Read) is { } other && other.Seed == _war.Seed && other.Round > _war.Round) { _war = other; return; }
+            if (!begins && KeptFile.Read(path, War.Read) is { } other && other.Seed == _war.Seed && other.Round > _war.Round) { _war = other; return; }
             KeptFile.Write(path, _war.Write(), true);
         }
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException) { GD.PushWarning($"The war for the coast could not be written: {problem.Message}"); }

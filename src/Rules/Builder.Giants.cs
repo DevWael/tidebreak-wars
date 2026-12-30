@@ -12,7 +12,7 @@ public sealed partial class Builder
 
     private GiantHabits OnGiants => _level switch
     {
-        BotLevel.Easy => new(18 * Minute, 1500, 0, 0),
+        BotLevel.Easy => new(_gentle ? GreatThings : 18 * Minute, 1500, 0, 0),
         BotLevel.Medium => new(10 * Minute, 1000, 25, 70),
         BotLevel.Hard => new(9 * Minute, 1200, 35, 75),
         _ => new(8 * Minute, 1300, 35, 80),

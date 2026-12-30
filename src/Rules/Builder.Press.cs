@@ -3,7 +3,9 @@ namespace TidebreakWars.Rules;
 // Matches of more than two players come to an end because computers finish what they begin: an army goes as one and nobody
 // follows alone, it takes the roads that the sea never covers at every tide, only those go far who are quick enough, and an
 // enemy who is nearly out comes before all others. Easy knows nothing of this, and in a match of two only who
-// has unlimited money or the thought for it (Hard and Admiral): small attacks one after the other only feed the other one.
+// has unlimited money or is a Hard one with the thought for it: small attacks one after the other only feed the other one.
+// An Admiral won fewer matches with it on Storm Coast: 42.5 +- 2.3 % of 320.
+// Against the walking island it is no enemy with a base that is gathered for: Builder.Isle.cs.
 public sealed partial class Builder
 {
     private const int MostRaiders = 6;              // more of them would be missing in the army. Without raids matches are four minutes longer

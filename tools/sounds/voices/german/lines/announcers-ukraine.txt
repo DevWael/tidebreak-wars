@@ -1,0 +1,52 @@
+a_ukraine_welcome0 | selbst | [pops up, bright] Hallo, Chef! [bounces along, proud on selbst] Das hier hab ich selbst gelötet! [wide open, flies up] Fühlen Sie mal! | -
+a_ukraine_winning0 | los | [bright, already running] Wir gewinnen! [chases them, grinning] Dass sich bloß keiner hinsetzt! [three hops, highest on the last los] Los, los, los! | -
+a_ukraine_losing0 | zu | [disbelief, jumps up] Die gewinnen! [incredulous, highest on zu] Und wir gucken zu? [held up there, short bounce] Leute! Los jetzt! | -
+a_ukraine_flood_soon0 | rauf | [two quick calls, second one higher] Flut! Flut! [the peak, leaps up on rauf] Alles rauf auf den Berg! [held up there, bright and hard] Zehn Sekunden! | -
+a_ukraine_ebb_soon0 | Tiefe | [rolls down the stairs, fast] Ebbe! Das Wasser haut ab! [low bounce, hard on Tiefe] Raus ins Tiefe! [last step, drops off] Zehn Sekunden! | -
+a_ukraine_flood0 | überallhin | [splash, up and out] Flut ist da! [swings her legs, sing-song on überallhin] Jetzt können die Schiffe überallhin! | -
+a_ukraine_ebb0 | Brücke | [plops down, amused] Ebbe! [cheeky, bounces up on Brücke] Wer braucht denn da noch 'ne Brücke? | -
+a_ukraine_tide_risk0 | rauf | [quick and bright, no breath first] Die Fahrzeuge saufen ab! [shoves from below, high on rauf] Den Berg rauf! [one dry pop] Los! | -
+a_ukraine_ship_risk0 | weg | [scolding, sharp on weg] Schiffe weg vom Strand! [racing, thrown far out] Da ist gleich kein Wasser mehr! | -
+a_ukraine_ship_aground0 | schieben | [bumps into it, short and high] Ein Schiff sitzt fest! [quick idea, sparkling on schieben] Können wir schieben? [ball stops rolling, much lower] Nee, oder? | -
+a_ukraine_tank_drowned0 | Radio | [starts fast, runs out of breath] Fahrzeug abgesoffen... [low, small, no bounce on Radio] Das Radio da drin war von mir. | - | moment=You wanted to say something quick and funny. Then you remember the little radio that you built for them, and it comes out small.
+a_ukraine_sea_stopped0 | Schuh | [pours it out, grinning, quick] Im Gebäude steht Wasser! [two little steps down, a hop on Schuh] In meinem Schuh auch! | -
+a_ukraine_ice_risk0 | runter | [bright and sharp] Hört ihr das? Das Eis! [hard, two steps up, the last runter highest] Runter da! Alle runter! | -
+a_ukraine_ice_ship_risk0 | raus | [very fast, shivering] Die Schiffe frieren fest! [even hammering, loudest on the last raus] Raus, raus, raus! | -
+a_ukraine_ice_broken0 | drauf | [small crack, then quiet] Das Eis ist weggebrochen... [flat line, falls away on drauf] und ein Fahrzeug war noch drauf. | -
+a_ukraine_vent_taken0 | uns | [quick, between her teeth] Quelle angeklemmt! [quick hop up on uns] Gehört uns! [tossed up, light] Kinderspiel! | -
+a_ukraine_vent_taken1 | Quelle | [drumming, pitch climbing] Eine Quelle! [delighted, trips upward onto Quelle] Leute, wir haben 'ne Quelle! | -
+a_ukraine_vent_lost0 | Quelle | [shout across the yard] Hey! [half laughing, offended, high on Quelle] Das war unsere Quelle! | -
+a_ukraine_vent_lost1 | wieder | [pops short like a bulb] Die Quelle ist weg! [nods once, very short] Okay. [lower, grin underneath, lands on wieder] Die kriegen wir wieder. | -
+a_ukraine_vent_threat0 | Husch | [wide awake, voice jumping up] Da schnüffelt wer an der Quelle! [flaps it away, sharp sch in Husch] Husch! Weg da! | -
+a_ukraine_attacked0 | Leute | [grabs him, short] Chef! [one rush up to Leute] Die gehen auf unsere Leute los! [same height, pushed forward] Los, hin da! | -
+a_ukraine_base_attacked0 | Was | [far too loud, one burst] Es knallt an der Basis! [deaf, even louder on Was] Was? [all on one flat note] Ich hör nichts mehr! | -
+a_ukraine_hq_danger0 | drin | [wide awake, over the noise] Das Hauptquartier wackelt! [fast, almost a laugh, drin squeaked high] Und ich bin drin! [falls behind, small and quick] Hilfe! | -
+a_ukraine_building_lost0 | schön | [bounces once, then rolls out] Ein Gebäude ist weg. [softer, a step lower on schön] Und ich hatte das so schön verkabelt... | -
+a_ukraine_command_lost0 | dran | [the ball lies still, low, no bounce] Das Hauptquartier ist weg. [checks, a small catch upwards] Hören Sie mich? [flares up, stubborn on dran] Ich bin noch dran! | -
+a_ukraine_unit_lost0 | Autsch | [dull, no spring, low] Eine Einheit verloren. [tiny, through her teeth on Autsch] Autsch. | -
+a_ukraine_ship_lost0 | gut | [slips under, trailing] Das Schiff ist gesunken... [half smile, voice bends on gut] Mach's gut, Schöne. | -
+a_ukraine_air_lost0 | Nichts | [lands flat, rolled r short] Flugzeug abgestürzt. [tries it, a little higher] Ich ruf noch mal... [waits for a reply, fades on Nichts] Nichts. | -
+a_ukraine_air_raid0 | runter | [very fast, sharp] Flugzeuge von drüben! [three quick pops, climbing] Da, da, da! [wide, to everybody, on runter] Holt die runter! | Da oben kommt was! Da, da, da! Passt auf!
+a_ukraine_submarine0 | U-Boot | [short hiss, then low, thrilled on U-Boot] Psst! Ein U-Boot! [lower, very fast] Direkt unter uns! [tiny, close, little air] Hören Sie das? | -
+a_ukraine_bridge_down0 | Schweißgerät | [short, drops in the middle] Brücke durchgebrochen! [hunting around, bright rise on Schweißgerät] Hat wer 'n Schweißgerät dabei? | -
+a_ukraine_capturing0 | klauen | [pure disbelief, a bright yelp] He! [skids up, highest on klauen] Die klauen uns das Gebäude! [indignant, tumbling after it] Spinnen die? | -
+a_ukraine_captured0 | Bude | [out of breath, triumphant] Das Gebäude haben wir! [admiring, a long low Bude] Schicke Bude! [flicked over her shoulder, light and quick] Kinderspiel! | -
+a_ukraine_hacked0 | Gehackt | [electric jolt upwards on Gehackt] Gehackt! [tumbles down in one breath, insulted] Das Gebäude ist aus! Frechheit! [grin back, quick and light] Bin schon dran! | -
+a_ukraine_ready0 | fangen | [chirps it, bright] Gebäude fertig! [little throw, high on fangen] Hier, fangen Sie! | -
+a_ukraine_special_ready0 | Wir | [starts before her breath, soaring] Die Spezialeinheit läuft! [voice squeaks, tumbling] Haben wir gebaut! [one proud, low beat on Wir] Wir! | -
+a_ukraine_no_money0 | Schraube | [rattles it, cheerful] Kein Geld! [serious, tiny, rests on Schraube] Ich hätt noch 'ne Schraube. | -
+a_ukraine_low_power0 | Kraftwerk | [flickers, falls in jerks] Der Strom geht in die Knie! [hard shove on Kraftwerk] Kraftwerk, Chef, schnell! | -
+a_ukraine_bad_place0 | Stück | [short and bright, one pop] Nee, passt nicht! [slides it over, long and cheeky on Stück] Rücken Sie's mal ein Stück! | -
+a_ukraine_job_cancelled0 | Kinderspiel | [one short bright flick] Abgebrochen! [bounces off the wall, light on Kinderspiel] Kinderspiel! | -
+a_ukraine_sold0 | mehr | [short and flat, a slap] Verkauft! [teasing, dances upward to mehr] Ich hätt ja mehr verlangt! | -
+a_ukraine_repair_start0 | Schraubenzieher | [muffled and low, from inside a wall] Mach ich! [brushed off, no weight] Kinderspiel! [puzzled, climbing on Schraubenzieher] Wo ist denn mein Schraubenzieher? | -
+a_ukraine_enemy_power0 | Monsterding | [grin gone, fast, hard on Monsterding] Die haben ein Monsterding gebaut! [quick, a tone lower] Eine Superwaffe! [springs forward, short] Ran da! | Die haben ein Monsterding gebaut! Leute, ran da!
+a_ukraine_enemy_ready0 | Verteilt | [jumps up, then cold and short] Deren Superwaffe ist an! [racing, the second Verteilt highest] Verteilt euch! Verteilt euch! | Deren Monsterding ist an! Verteilt euch! Verteilt euch!
+a_ukraine_strike0 | Kreis | [loud, running up] Da kommt's! [faster, a step higher] Weg da! [sprints, Kreis flung highest] Weg aus dem roten Kreis! | -
+a_ukraine_strike_stopped0 | ganz | [bursts, air rushing out] Haben wir abgefangen! [quick check, one step up on ganz] Alle noch ganz? [wobbly laugh inside, falling] Kinderspiel! | -
+a_ukraine_power_ready0 | Knopf | [storms in, proud and loud] Unsere Superwaffe läuft! [brakes hard, tiptoes softly onto Knopf] Vorsicht mit dem Knopf... | Unsere Maschine läuft! Vorsicht mit dem Knopf...
+a_ukraine_choose_target0 | Karte | [tilts up, waiting] Wohin soll's gehen? [two light taps, the second on Karte] Einfach auf die Karte tippen! | -
+a_ukraine_launched0 | Oha | [bursts with joy, high] Fliegt! [chases it upward, faster] Unsere Superwaffe fliegt! [all air gone, small on Oha] ...Oha. | Fliegt! Das Ding fliegt wirklich! ...Oha.
+a_ukraine_our_strike_stopped0 | dran | [furious, stamped hard and short] Abgefangen! [wails, high on dran] Und ich hab da drei Nächte dran gelötet! | - | moment=Your great machine was caught in the air. You see three nights of work fall into the sea and cannot believe it.
+a_ukraine_victory0 | Lauter | [bursts open, very bright] Gewonnen! Gewonnen! [jumping, breath bumping] Musik an! [higher, laughing on Lauter] Lauter! Noch lauter! [voice gives out on top] Bis die Boxen platzen! | -
+a_ukraine_defeat0 | Zusammen | [all bounce gone, low] Verloren. [nods to herself, breath shaking] Okay. Okay... [picks up, first small spring] Hier, nehmen Sie den Schraubenzieher. [steady, lifting bit by bit] Das kriegen wir hin. [quiet, right beside him, on Zusammen] Zusammen. | -

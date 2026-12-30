@@ -1,0 +1,21 @@
+v_redpilot_select0 | 我 | [struck like a small bell on 我] 选我。 [tidied away, a clean upward cut] 那当然。 | -
+v_redpilot_select1 | 眼光 | [savoured like a sweet, 眼光 stretched high] 您真有眼光。 | -
+v_redpilot_select2 | 先 | [races upstairs, slams 先] 我比您先到！ | -
+v_redpilot_select3 | 一眼 | [regal, stretched, clean finish on 一眼] 准您看一眼。 | -
+v_redpilot_select4 | 一个 | [pitying wave, low and general] 飞行员很多。 [proud, single high note on 一个] 我，就一个。 | -
+v_redpilot_move0 | 让 | [ringing, parts the clouds, high on 让] 白云，让一让！ | -
+v_redpilot_move1 | 上去 | [rises without a ceiling, highest on 上去] 看好，我上去了！ | -
+v_redpilot_move2 | 我的 | [stamps hard on 我的] 这片天是我的！ | -
+v_redpilot_move3 | 直 | [one clean stroke, admires 直] 看这线，多直。 | -
+v_redpilot_move4 | 可怜 | [astonished, thin and high] 逆风？ [short bright pity, dropping from 可怜] 可怜的风！ | -
+v_redpilot_attack0 | 谁 | [fanfare, curls around 谁] 看看谁来了！ | 看看，是我呀！
+v_redpilot_attack1 | 第一课 | [short, raps for silence] 听好， [第一课 cracks like a pointer on wood] 第一课！ | 坐好，上课了！
+v_redpilot_attack2 | 一次 | [cool edge, savours 一次] 我一次就够。 | 我试一次就行。
+v_redpilot_attack3 | 本人 | [long loop of the pen] 签名…… [short stop, triumphant and loud on 本人] 本人！ | 落款……正是我！
+v_redpilot_attack4 | 名字 | [from the winner's step, 名字 highest] 记住我名字！ [rattles brightly, helpful, ends high] 报告要写的！ | 写上我名字！写大一点！
+v_redpilot_ability0 | 总算 | [tight, impatient, clipped] 拉幕！ [bursts out into the light on 总算] 总算到我了！ | 上场！总算到我了！
+v_redpilot_ability1 | 不留 | [wide vibrato, climbs over 不留] 我可不留一手了！ | 这下，我认真了！
+v_redpilot_ability2 | 热身 | [cuts the applause, high and proud on 热身] 刚才只是热身！ | 刚才只是练练！
+v_redpilot_retreat0 | 赢 | [states it fast, clean cut on 赢] 我赢了。我走了。 | 我忙完了。走了。
+v_redpilot_retreat1 | 归你们 | [gracious crumb, drops on 归你们] 剩下的归你们。 | 剩下的，你们收拾。
+v_redpilot_retreat2 | 谢幕 | [corrects a rumour, quick consonants] 明星不逃。 [slow curtsy on 谢幕, clean cut] 明星谢幕。 | 明星不急。明星谢幕。
