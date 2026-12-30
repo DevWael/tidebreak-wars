@@ -386,6 +386,7 @@ public partial class Main : Node
             seen.GetAwaiter().GetResult();
             return state;
         });
+        Task practised = Beside.Run(() => Rehearsal.FirstTicks(setup.Map, setup.Sea)); // when the menu had no time for it
         while (!land.IsCompleted) if (!await Frame()) return;
         if (!await Step(0.55f)) return;
         LoadClock.Of("the battle", () => Begin(new Battle(land.Result, saved: saved, replay: replay, projector: replay == null ? null : new Projector(replay.Tape), chronicle: chronicle) { Together = together, WhatIf = whatIf != null }));
@@ -409,6 +410,9 @@ public partial class Main : Node
         long waits = LoadClock.Mark;
         while (!start.IsCompleted) if (!await Frame()) return;
         LoadClock.Since("waits for the way in", waits); // no text
+        long ticks = LoadClock.Mark;
+        while (!practised.IsCompleted) if (!await Frame()) return;
+        LoadClock.Since("waits for the first ticks", ticks); // no text
         if (together != null && chronicle == null && HasCurtains)
         {
             // The others hear at once that this world stands. The way in is flown only when some of them still load.
