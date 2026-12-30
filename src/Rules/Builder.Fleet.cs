@@ -32,7 +32,7 @@ public sealed partial class Builder
                 if (_match.Setup.Players[p].Side == _side) continue;
                 Match.Shore shore = _match.ShoreOf(_start, _world.StartOf(p));
                 int reach = high ? shore.AtFlood : shore.Always;
-                SeaWorth worth = reach <= UsualGuns ? SeaWorth.Great : reach <= LongGuns ? SeaWorth.Good : !low && shore.AtFlood <= LongGuns ? SeaWorth.Little : SeaWorth.None;
+                SeaWorth worth = reach <= (high ? Lifted(UsualGuns) : UsualGuns) ? SeaWorth.Great : reach <= (high ? Lifted(LongGuns) : LongGuns) ? SeaWorth.Good : !low && shore.AtFlood <= Lifted(LongGuns) ? SeaWorth.Little : SeaWorth.None;
                 if (worth > best) best = worth;
             }
             if (FightsAtSea && best < SeaWorth.Good) best = SeaWorth.Good;
@@ -153,19 +153,27 @@ public sealed partial class Builder
         }
     }
 
+    /// <summary>High water that lasts long enough to go somewhere for it. Then guns at sea reach further, and ships get over the flats.</summary>
+    private bool SeaIsHigh => _world.IsHighWater && (Map.Clock.Still || Map.Clock.TicksToNextPhase(_world.Tick) > 75 * Second);
+
+    private int Lifted(int range) => _world.AtHighWater(_player, range);
+
+    /// <summary>How far the first gun of a ship will reach where it goes now.</summary>
+    private int GunsNow(int ship) => SeaIsHigh ? _world.RangeAtHighWater(_player, _world.Type[ship]) : _world.RangeOf(_player, _world.Type[ship]);
+
     private int StationFor(int ship, int target)
     {
-        int own = Station(target, _world.RangeOf(_player, _world.Type[ship]));
-        return own >= 0 ? own : Station(target, LongGuns); // it cannot hit the target, but it covers those that can
+        int own = Station(target, GunsNow(ship));
+        return own >= 0 ? own : Station(target, SeaIsHigh ? Lifted(LongGuns) : LongGuns); // it cannot hit the target, but it covers those that can
     }
 
     /// <summary>The target with the most to win for the danger there, and the strength of what can shoot at a ship there. Or -1.</summary>
     private (int Cell, int Danger) Quarry(int[] ships, int strength)
     {
         // The reach of the larger half of the guns.
-        int[] far = [.. ships.OrderByDescending(i => _world.RangeOf(_player, _world.Type[i])).ThenBy(i => i)];
+        int[] far = [.. ships.OrderByDescending(GunsNow).ThenBy(i => i)];
         int half = 0, all = far.Sum(i => _world.TypeOf(i).Cost), reach = UsualGuns, from = _world.CellOf(ships[0]);
-        foreach (int i in far) { half += _world.TypeOf(i).Cost; if (half * 2 >= all) { reach = _world.RangeOf(_player, _world.Type[i]); break; } }
+        foreach (int i in far) { half += _world.TypeOf(i).Cost; if (half * 2 >= all) { reach = GunsNow(i); break; } }
         (int Cell, int Danger) best = (-1, 0);
         long most = 0;
         foreach ((int enemy, int at) in Enemies())
@@ -193,7 +201,7 @@ public sealed partial class Builder
         {
             UnitType type = _world.TypeOf(enemy);
             long reach = 0;
-            foreach (Weapon gun in type.Guns) if (gun.Prefers[(int)Armour.Hull] > 0) reach = Math.Max(reach, gun.Range);
+            foreach (Weapon gun in type.Guns) if (gun.Prefers[(int)Armour.Hull] > 0) reach = Math.Max(reach, type.Mover == Mover.Ship && _world.IsHighWater ? Lifted(gun.Range) : gun.Range);
             if (reach > 0 && Far(at, cell) < (reach + 10_000) * (reach + 10_000)) danger += type.Cost;
         }
         return (int)(danger / OneStrong);
@@ -202,7 +210,7 @@ public sealed partial class Builder
     /// <summary>The place at sea from which guns of a reach hit something: as far away from it as they allow, in water that stays, or at Flood in any that ships get to. Or -1.</summary>
     private int Station(int target, int reach)
     {
-        bool flood = !Map.Clock.Still && Map.Clock.Phase(_world.Tick) == TidePhase.Flood && Map.Clock.TicksToNextPhase(_world.Tick) > 75 * Second || Map.Clock.Still && Map.Clock.Speed == SeaSpeed.HighWater;
+        bool flood = SeaIsHigh;
         int key = (reach / 1000) * 2 + (flood ? 1 : 0);
         if (_stations.TryGetValue((target, key), out int known)) return known;
         int harbour = Map.Harbour(_start), basin = _match.Basins[harbour], region = Map.Region(Mover.Ship, harbour), cells = Math.Max(4, (reach - 8000) / Map.CellSize), best = -1, x = target % Map.Width, y = target / Map.Width;
@@ -229,7 +237,8 @@ public sealed partial class Builder
         UnitType type = _world.TypeOf(enemy);
         if (type is { Seats: > 0, Mover: Mover.Ship } && _world.SeatsTaken(enemy) > 0) return IsAtBuilding(at, mine: true); // a landing
         if (type.Mover != Mover.Ship || type.Damage == 0 || !HitsGround(type)) return false;
-        foreach (int building in _buildings) if (Far(at, _world.CellOf(building)) < (type.Range + 6000L) * (type.Range + 6000L)) return true;
+        long reach = (_world.IsHighWater ? Lifted(type.Range) : type.Range) + 6000L;
+        foreach (int building in _buildings) if (Far(at, _world.CellOf(building)) < reach * reach) return true;
         return false;
     }
 
