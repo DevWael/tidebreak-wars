@@ -2126,7 +2126,10 @@
   "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "Gros hélicoptère de transport. Emporte 6 escouades de soldats ou 3 véhicules. Sans arme.",
   "Everybody out": "Tous dehors",
   "Set the flag": "Planter le drapeau",
-  "Press {0}, then {1} on the glowing vent.": "Appuyez sur {0}, puis {1} sur le geyser qui brille."
+  "Press {0}, then {1} on the glowing vent.": "Appuyez sur {0}, puis {1} sur le geyser qui brille.",
+  "Flies home to load": "Rentre se réarmer",
+  "The bomber was shot down": "Le bombardier a été abattu",
+  "The missile was shot down": "Le missile a été intercepté"
  },
  "battle: building and money": {
   "Needs {0}": "Requis : {0}",
@@ -3548,7 +3551,10 @@
   "Restart mission": "Recommencer la mission",
   "Next mission": "Mission suivante",
   "Try again": "Réessayer",
-  "About {0} minutes": {"one": "environ {0} minute", "other": "environ {0} minutes"},
+  "About {0} minutes": {
+   "one": "environ {0} minute",
+   "other": "environ {0} minutes"
+  },
   "All your units are lost.": "Vous avez perdu toutes vos unités.",
   "Your base is lost.": "Vous avez perdu votre base.",
   "Station Nine": "Station Neuf",
