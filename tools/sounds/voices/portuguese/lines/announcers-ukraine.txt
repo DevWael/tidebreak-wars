@@ -8,7 +8,7 @@ a_ukraine_ebb0 | ponte | [plops down, amused] Maré baixa! [cheeky, bounces up o
 a_ukraine_tide_risk0 | sobe | [quick and bright, no breath first] Tá entrando água nos veículos! [shoves from below, first sobe highest] Sobe, sobe, sobe! | -
 a_ukraine_ship_risk0 | raso | [scolding, sharp and quick] Ô, navio, praia não é vaga! [the peak, thrown far out on raso] Sai do raso! [snaps it off] Anda! | -
 a_ukraine_ship_aground0 | encalhou | [bumps into it, encalhou short and high] Navio encalhou! [quick idea, sparkling] Dá pra empurrar? [ball stops rolling] Não. [honest, much lower] Não dá, não. | -
-a_ukraine_tank_drowned0 | limpinho | [starts fast, runs out] Afundou um veículo... [low, small, no bounce on limpinho] Tava tão limpinho. | -
+a_ukraine_tank_drowned0 | limpinho | [starts bright, voice runs out] Afundou um veículo... [low, small, no bounce on limpinho] Tava tão limpinho. | -
 a_ukraine_sea_stopped0 | secar | [pours it out, grins] O prédio encheu d'água! [shrugs, two little steps down to secar] Só volta quando secar! | -
 a_ukraine_ice_risk0 | cima | [bright and sharp, one spark] Tá rachando o gelo! [hard and high on cima] Sai de cima! [again, lower] Sai! | -
 a_ukraine_ice_ship_risk0 | picolé | [very fast, shivers up to picolé] Os navios tão virando picolé! [even hammering, a step lower] Bora, bora, bora! | -

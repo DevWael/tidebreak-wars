@@ -7,6 +7,6 @@ v_china_move1 | desenhei | [one smooth curve, high on desenhei] Como eu desenhei
 v_china_move2 | semana passada | [composed, strolling past the others] Reservei o lugar [tucked in softly, small bright gleam] semana passada. | -
 v_china_attack0 | xeque-mate | [glides forward, hovers] E... [set down, porcelain on wood] xeque-mate. | E... a partida é minha.
 v_china_attack1 | pena | [quick bright glance up] Já terminou? [elegant regret, swings outward on pena] Que pena. | Tão rápido? Que pena.
-v_china_attack2 | Ontem | [advancing, clear, evenly weighted words] Havia jogada melhor. [a stop, lighter, lifted once] Ontem. | Havia um jeito mais fácil. Ontem.
+v_china_attack2 | Ontem | [advancing, clear, evenly weighted words] Tinha uma jogada melhor. [a stop, lighter, lifted once] Ontem. | Tinha um jeito mais fácil. Ontem.
 v_china_retreat0 | planejei | [completely unshaken, level, planejei lifted a hair] Até isso eu planejei. | Como planejei.
-v_china_retreat1 | entender | [draws back, quieter and tighter] Um passo atrás. [hushed promise, curls up on entender] Já vai entender. | Voltamos um pouco. Já vai entender.
+v_china_retreat1 | entende | [draws back, quieter and tighter] Um passo atrás. [hushed promise, curls up on entende] Já, já você entende. | Voltamos um pouco. Já, já você entende.

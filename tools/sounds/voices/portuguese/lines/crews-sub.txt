@@ -5,7 +5,7 @@ v_sub_select3 | ninguém | [hasty, flat, a smile pressed into ninguém] Não tem
 v_sub_select4 | Shh | [air only, soft and round] Shh. [nods it through, hardly voiced] Pode falar. | -
 v_sub_move0 | pantufa | [patters softly, tickled on pantufa] Todo mundo de pantufa. | -
 v_sub_move1 | paz | [sinks with the word, darker] Descendo. [bathes in it, long and round] Que paz. | -
-v_sub_move2 | vai | [sips air, tension rising] Prende o ar... [lets it drop, gone] e vai. | -
+v_sub_move2 | vai | [thin and tight, rising] Prende o ar... [lets it drop, gone] e vai. | -
 v_sub_move3 | nada | [proud, sugar-crisp on nada] Ninguém ouviu nada. | -
 v_sub_move4 | louça | [slow dread, watching it slide] Derrubou colher, [verdict, dry and delighted on louça] lava a louça. | -
 v_sub_attack0 | caminho | [tender, voice glides away on caminho] Ele sabe o caminho. | Lá vai ele, nadando.
@@ -14,7 +14,7 @@ v_sub_attack2 | empurrãozinho | [restraining, empurrãozinho pinched thin] Só 
 v_sub_attack3 | agora | [stretched thin, almost no air] Calma... calma... [springs, pure air] agora. | Ainda não... agora.
 v_sub_attack4 | encomenda | [first real voice, honeyed on encomenda] Chegou encomenda. [retreats into breath, very caring] Não se levante. | Chegou presente. Não se levante.
 v_sub_ability0 | geladeira | [pleased, one slow step per word] Desliga tudo. [thin and aggrieved, leans on geladeira] Até a geladeira. | Apaga tudo. Até a geladeira.
-v_sub_ability1 | respira | [tight hush, breath cut off on respira] Ninguém respira. | Nem um barulhinho.
+v_sub_ability1 | respira | [tight hush, respira cut short] Ninguém respira. | Nem um barulhinho.
 v_sub_ability2 | amanhã | [stern hiss, melts into amusement on amanhã] Espirra amanhã. | Tosse só amanhã.
 v_sub_retreat0 | Nunca | [whisper thinning out, Nunca barely breathed] Nunca estivemos aqui. | Só passamos por aqui.
 v_sub_retreat1 | saída | [hurried courtesy, tiptoes off on saída] A gente sabe a saída. | Não precisa se levantar.

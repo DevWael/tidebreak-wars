@@ -17,5 +17,5 @@ v_infantry_ability0 | mim | [cuts through chatter, steady down on mim] Gente, ol
 v_infantry_ability1 | carimbo | [clerk's flat drone, heavy on carimbo] Sem carimbo, não passa! | Sem ficha, ninguém entra!
 v_infantry_ability2 | outro | [bends close, rough and tender, warm on outro] Um cuida do outro, tá? | Fica todo mundo juntinho.
 v_infantry_retreat0 | trás | [barks it, worry roughens trás] Ninguém fica pra trás! | Vem todo mundo junto!
-v_infantry_retreat1 | nele | [quiet, breath spent, kind on nele] Se apoia nele, vai. | Ajuda ele aí, vai.
+v_infantry_retreat1 | nele | [quiet, hoarse, kind on nele] Se apoia nele, vai. | Ajuda ele aí, vai.
 v_infantry_retreat2 | folga | [corrects them, jogging, words shaken] Não é fuga. [reads it out loudly, folga stamped flat] É folga assinada. | Não é fuga. É dia de folga.

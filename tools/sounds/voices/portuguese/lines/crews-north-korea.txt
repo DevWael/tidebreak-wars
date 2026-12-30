@@ -6,7 +6,7 @@ v_north-korea_move0 | Correto | [stiff, inspecting, clipped, one height] Passo u
 v_north-korea_move1 | reto | [square and loud, reto whip-sharp] Em ângulo reto! | -
 v_north-korea_move2 | gato | [secret pride, flat and close] Ninguém nos viu. [guilty and tiny, slips on gato] Só um gato. | -
 v_north-korea_attack0 | Já | [two hammer beats, voice tight] Atenção! Preparar! [heart breaks loose, high and wide open] Já! | Em seus lugares! Já!
-v_north-korea_attack1 | feito | [full sprint, breath stolen, last feito highest] Feito! Já está feito! | Terminei! Já terminei!
+v_north-korea_attack1 | feito | [full sprint, last feito highest] Feito! Já está feito! | Terminei! Já terminei!
 v_north-korea_attack2 | três vias | [announces to the last row, ringing] Sucesso total! [slight tremble, straightened at once] Em três vias! | Deu tudo certo! Em três vias!
-v_north-korea_retreat0 | pegadas | [short broom strokes, breath on pegadas] Apaguem as pegadas. | Deixem tudo limpo.
+v_north-korea_retreat0 | pegadas | [short even strokes, airy on pegadas] Apaguem as pegadas. | Deixem tudo limpo.
 v_north-korea_retreat1 | confirma | [report to her collar, even] Já saímos. [solemn witness, low weight on confirma] O gato confirma. | Fomos embora. O gato confirma.

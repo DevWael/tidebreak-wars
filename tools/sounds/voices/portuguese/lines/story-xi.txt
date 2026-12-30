@@ -14,7 +14,7 @@ m_xi1_means0 | incêndio | [interpreter at a grand dinner, smooth] Ela diz boa n
 m_xi1_tidy0 | pior | [thinks aloud, evenly spaced] Uma luz que anda ilumina tudo. [lower, pior quietly closed] Isso é pior. | -
 m_xi1_asks0 | não | [hushed, watching every blink] Ela tá perguntando uma coisa pras ilhas. [slower, sorry for it, não sinks softly] Todas dizem que não. | -
 m_xi1_gone2 | onde | [cheerful start, slows down on onde] E ele quer ir pra onde? | -
-m_xi1_empty0 | em branco | [chirps, bright and quick] Ninguém sabe! [slower, puzzled, stays on em branco] O endereço tá em branco… [counts the years, voice shrinking] desde {1962|mil novecentos e sessenta e dois}. [understands it, tiny] Por isso ela procura. | -
+m_xi1_empty0 | em branco | [chirps, bright and high] Ninguém sabe! [slower, puzzled, stays on em branco] O endereço tá em branco… [counts the years, voice shrinking] desde {1962|mil novecentos e sessenta e dois}. [understands it, tiny] Por isso ela procura. | -
 m_xi1_alone0 | longa | [adds the years, equal level steps] Desde {1962|mil novecentos e sessenta e dois}. [even, crisp, on the page] É uma caminhada… [one step trips, longa gets warmer] longa. | -
 m_xi1_room0 | farol | [grabs your shoulder, bursting] Comandante! [swelling loud and golden, farol widest] Conheço um porto onde cabe um farol! | -
 m_xi1two_briefing2 | Nunca | [slams like a gate, one loud blow] Nunca! [deals boats, quick and generous] Eu fico com as lanchas rápidas. [slides the odd ones over, sly, lower] Você fica com as que afundam de propósito. | -
@@ -49,7 +49,7 @@ m_xi3_briefing0 | aceso | [one sigh, then plain] Meu porto fica longe. [tender, 
 m_xi3_briefing1 | mar | [skips along, a hop each lamp] De lampião em lampião, pela neve! [solemn and proud, wide on mar] E eu seguro o mar pra vocês! | -
 m_xi3_briefing2 | perguntou | [to the window, matter-of-fact, low] Conheço esta costa à noite. [perguntou falls beside it, picked up by nobody] Ninguém me perguntou. | -
 m_xi3_stand0 | acende | [a magician's hush, then acende opens bright] Fica do lado do lampião, e ele acende! [throws it open, delighted, softer] Aí a Onze vem! | -
-m_xi3_again0 | hora | [groans, sees the lights] O Setor de Devoluções. [scandalised, jumps up on hora] Uma hora dessas! [grudging admiration, slower, voice sinking] Que dedicação. | -
+m_xi3_again0 | hora | [groans, sees the lights] O Setor de Devoluções. [scandalised, jumps up on hora] Uma hora dessas! [grudging admiration, slower, voice sinking] Que dedicação. | - | speed=normal
 m_xi3_good0 | incêndio | [very learned, slow on bonito] Ela diz: que lampião bonito. [footnote, incêndio quick and airy] Ou: incêndio. | -
 m_xi3_turns4 | outro | [high alarm, running along] A Onze tá virando! [outraged, outro highest and longest] Alguém acendeu outro lampião! | -
 m_xi3_who0 | sei | [grumbles, up on errada] Uma luz errada! [slows, sinks on sei] Agora eu sei… [quiet, caught, almost whispered] como é. | -
@@ -96,7 +96,7 @@ m_xi5_first3 | luz | [breath let go, just audible] Lá estão eles. [reads it of
 m_xi5_out-goes3 | ah | [jumping, counting to the sky] Oito! Já são oito em casa! [the cheer stops, ah tiny] E... ah. | -
 m_xi5_bulb0 | apagou | [bellows at the dark tower, lands on apagou] A chama do farol apagou! [slapping pockets, hoarse] É de {1962|mil novecentos e sessenta e dois}! | -
 m_xi5_one0 | fogão | [no colour, very fast thinking] Ainda há um barco lá fora. [firm, straight to it] Eu tenho fogo, Comandante. [plain as bread, short, fogão firm] Tenho um fogão. | Ainda há um barco lá fora. Eu posso acender, Comandante. Tenho um fogão.
-m_xi5_lit4 | mãos dadas | [the sun returns, quick bright climb] Acendeu! O fogão acendeu o farol! [soft, melting with delight on mãos dadas] Eles tão de mãos dadas! | -
+m_xi5_lit4 | mãos dadas | [bright again, one quick climb] Acendeu! O fogão acendeu o farol! [soft, melting with delight on mãos dadas] Eles tão de mãos dadas! | -
 m_xi5_office-comes3 | pessoa | [high, backing away] A Sede Central tá vindo! [tiny, awestruck, pessoa barely voiced] Em pessoa! | -
 m_xi5_yours1 | dois | [innocent, much too light, dois sung] Você tem dois gigantes, Comandante. [presses it shut, tight and fast] Não digo mais nada. | -
 m_xi5_falls5 | último | [the party stops in his throat, último sinks] Cadê o último barco? | -

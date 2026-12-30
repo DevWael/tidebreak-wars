@@ -4,9 +4,9 @@ a_germany_losing0 | resultado | [cold reading, one knock] Eles estão quase ganh
 a_germany_flood_soon0 | alto | [alarm bell, rises in steps] Água em dez segundos! [peak on alto, then stops] Veículos para terreno alto! | -
 a_germany_ebb_soon0 | profundas | [starts high, falls like a weight] O mar baixa em dez segundos! [low, heavy on profundas] Saiam para águas profundas! | -
 a_germany_flood0 | variar | [reads the dial, level] Maré alta. [tiny approving tap, dry fall on variar] No horário, para variar. | -
-a_germany_ebb0 | firme | [down one notch, plain] Maré baixa. [quicker, by the way] Já pisei no fundo. [lower, full stop] Tá firme. | -
-a_germany_tide_risk0 | boia | [bitten, hard on boia] Veículo não boia! [straight after, lower] Tire todo mundo daí! [one short upward knock] Subam! | -
-a_germany_ship_risk0 | raso | [reads it off fast, tense and flat] Meio metro debaixo dos navios! [pushes hard on raso] Saiam do raso, já! | -
+a_germany_ebb0 | firme | [down one notch, plain] Maré baixa. [quicker, by the way] Eu mesma já pisei. [firm, clipped, one tap on firme] Está firme. | -
+a_germany_tide_risk0 | boia | [bitten, hard on boia] Veículo não boia! [straight after, lower] Saiam todos daí! [one short upward knock] Subam! | -
+a_germany_ship_risk0 | raso | [reads it off fast, tense and flat] Só meio metro debaixo dos navios! [pushes hard on raso] Saiam do raso, já! | -
 a_germany_ship_aground0 | novo | [little sigh before it, flat] Navio encalhado. [slow, each word set down separately] Ninguém leu a profundidade. [lower, through closed teeth] De novo. | -
 a_germany_tank_drowned0 | engraxar | [matter of fact, too short] Veículo debaixo d'água. [quieter, softens on engraxar] Eu tinha acabado de engraxar. | -
 a_germany_sea_stopped0 | d'água | [as to a child, firm on d'água] O prédio não funciona debaixo d'água. [sideways, one tone lower] Eu avisei. | -
@@ -29,11 +29,11 @@ a_germany_air_lost0 | perdido | [reads aloud, hopeful edge] Avião atrasado. [st
 a_germany_air_raid0 | inimigos | [thin, loud, sharp on inimigos] Aviões inimigos! [lower, hard switches, two beats] Liguem as defesas! | Tem algo no céu! Liguem as defesas!
 a_germany_submarine0 | canos | [certain, low and hard] Submarino. [dissects it, weight on canos] Essa batida não é dos meus canos. | -
 a_germany_bridge_down0 | projeto | [bored fact, drops] A ponte não aguentou. [pointed, a tone higher on projeto] O projeto não era meu. [waves it on, faster] Dê a volta. | -
-a_germany_capturing0 | ferramentas | [sharp, forward, not yet full] Estão no nosso prédio! [outraged, highest on ferramentas] Com as minhas ferramentas! | -
+a_germany_capturing0 | ferramentas | [sharp, forward, not yet full] Estão no nosso prédio! [outraged, highest on ferramentas] Mexendo nas minhas ferramentas! | -
 a_germany_captured0 | fechadura | [content, short and closed] Prédio tomado. [busy, quick, click on fechadura] Já estou trocando a fechadura. | -
 a_germany_hacked0 | fiação | [hisses, jumps on fiação] Mexeram na minha fiação! [lower, stops at once] Um prédio parou! | -
 a_germany_ready0 | testado | [short, satisfied, level] Prédio pronto. [dry click, lower] E testado. | -
-a_germany_special_ready0 | arranhão | [pride leaks through, upright] Unidade especial pronta. [stern and slow, taps arranhão] Quero de volta sem arranhão. | -
+a_germany_special_ready0 | arranhão | [pride leaks through, upright] Unidade especial pronta. [stern and slow, taps arranhão] Devolva sem um arranhão. | -
 a_germany_no_money0 | pararam | [plain zero, dull tap] Não entra mais dinheiro. [slows down word by word, stops on pararam] As máquinas pararam. | -
 a_germany_low_power0 | usina | [hard and quick, then stops] Falta energia! [annoyed, stretches the end] Está tudo lento. [exact order, falling on usina] Construa uma usina. | -
 a_germany_bad_place0 | solo | [quick little brake] Aí não. [patient, light pressure on solo] O solo não segura. | -
@@ -41,12 +41,12 @@ a_germany_job_cancelled0 | cancelado | [ruler stroke, clean end] Cancelado. [mur
 a_germany_sold0 | parafuso | [bookkeeping voice, even] Vendi o prédio. [ticking beats, full stop after parafuso] Contei cada parafuso. | -
 a_germany_repair_start0 | martelo | [lips half closed, climbing] Consertando. [calls down, unhurried, a tap on martelo] Me passe o martelo grande. | -
 a_germany_enemy_power0 | funciona | [frozen, exact, grim weight on funciona] Eles têm uma arma, e ela funciona. [harder, not louder] Desmonte aquilo! | Eles têm uma máquina, e ela funciona. Desmonte aquilo!
-a_germany_enemy_ready0 | segundos | [glass cold, shut hard] Arma inimiga pronta. [split in two, clipped, up on segundos] São segundos, não minutos. | A máquina deles está pronta. São segundos, não minutos.
+a_germany_enemy_ready0 | segundos | [glass cold, shut hard] Arma inimiga pronta. [faster, clipped, hard on segundos] É questão de segundos. | A máquina deles está pronta. É questão de segundos.
 a_germany_strike0 | vermelho | [hard and level, not yet full] Impacto! [racing, peak on vermelho] Evacuem o círculo vermelho! | -
 a_germany_strike_stopped0 | malfeita | [level, breath out, drops] O ataque deles falhou. [one dry tap on malfeita, lower] Solda malfeita. [lightly, almost cheerful] Eu avisei. | Falhou do lado deles. Solda malfeita. Eu avisei.
 a_germany_power_ready0 | uma | [grave, steady as a beam] A arma está pronta. [quieter, professional] Conferi duas vezes. [slower, a tap on uma] Pense ao menos uma. | A máquina está pronta. Conferi duas vezes. Pense ao menos uma.
 a_germany_choose_target0 | precisão | [neutral, placed with care] Marque o alvo. [thin line, exact tap on precisão] Com precisão, por favor. | -
 a_germany_launched0 | voltar | [heavy, slow to the end] Arma lançada. [searching, voice bends on voltar] Não existe botão de voltar. | Já está a caminho. Não existe botão de voltar.
 a_germany_our_strike_stopped0 | meu | [knocks once, clipped] Nosso ataque foi interceptado. [stiff, a crack on meu] O erro não foi meu. | Foi interceptado. O erro não foi meu.
-a_germany_victory0 | vencemos | [breaks loose, vencemos loud and long] Vencemos! [stumbles over it, a step lower] Funcionou tudo! [half voice, astonished] Tudo! [drops, suddenly shy] Até você. [small, warm, looks away] Eu avisei. | -
+a_germany_victory0 | Vencemos | [breaks loose, vencemos loud and long] Vencemos! [stumbles over it, a step lower] Funcionou tudo! [drops, suddenly shy] Até você. [small, warm, looks away] Eu avisei. | -
 a_germany_defeat0 | melhor | [states it, no hardness] Perdemos. [closer, taps it softly] A culpa não foi sua. [finds the plan, gently level] Amanhã desmontamos tudo [half a second of warmth on melhor] e montamos melhor. | -

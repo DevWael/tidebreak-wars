@@ -8,7 +8,7 @@ m_ten1_bolts0 | pai | [turns one over, nearly nothing] Parafusos… [rough, pai 
 m_ten1_clocks0 | Quatrocentos | [bursts out, high] Cuidado! [running, words over each other] São os relógios de cuco do meu pai! [voice cracks upward on quatrocentos] Quatrocentos! | -
 m_ten1_ring0 | todo mundo | [eyes shut, slow, words far apart] Estão todos tocando. [suffers patiently, todo mundo long and flat] Agora todo mundo sabe onde a gente está. | -
 m_ten1_awake1 | Dez | [pops up, bright and breathless] Bom dia! [prouder still, stumbles, lands on dez] Eu sou a Estação Dez! [hops up at the end, eager] Ainda é {1962|mil novecentos e sessenta e dois}? | -
-m_ten1_no0 | Não | [one stone, laid down carefully] Não. | -
+m_ten1_no0 | Não | [low, short, laid down gently] Não. | -
 m_ten1_late3 | atrasada | [one frightened second, atrasada squeaked high] Então eu tô atrasada! [falls straight into joy, racing] Vou ligar o mar agora mesmo! | -
 m_ten1_who0 | dentro | [indignant, quick, falling at the end] Quem mandou ligar o mar? [breaks off, voice jumps up on dentro] Estamos todos dentro dele! | -
 m_ten1_up0 | cima | [firm, one long pull on cima] Leve tudo lá pra cima, Comandante. [lower, that is all] A fortaleza é alta. | -
@@ -18,7 +18,7 @@ m_ten1_arrives1 | bem | [bursts in, all in one breath] Era treinamento! Eu adoro
 m_ten1_stood0 | dentro | [drops fall between the words, slow] Você ligou o mar. [no blame, only weight on dentro] Com a gente dentro. | -
 m_ten1_thanks0 | Obrigada | [opens like a window, sings it] Obrigada! | -
 m_ten1_crane0 | caixas | [content, even as a clock] O meu guindaste está a caminho. [neat, caixas closed like a drawer, low] Ele vem buscar as caixas. | -
-m_ten1_property0 | pronto | [doorbell manners, smooth, sloping down] Vim buscar o que é meu. [mild, unhurried, pronto a touch higher] Deixe tudo pronto, por favor. | -
+m_ten1_property0 | pronto | [polite, smooth, sloping down] Vim buscar o que é meu. [mild, unhurried, pronto a touch higher] Deixe tudo pronto, por favor. | -
 m_ten1_fragile0 | frágil | [high, horrified, frágil nearly cracks] Está escrito frágil! [pleads down the line, panting] Atirem com cuidado, pessoal! | Está escrito frágil! Mais cuidado, pessoal!
 m_ten1_guards0 | guardas | [climbs, cannot keep it in] Chamei ajuda pra gente! [bursting with pride, highest on guardas] Os meus guardas! | -
 m_ten1_names0 | nome | [all the air goes out, falling] Ih… [tiny, slower, sinking on nome] Eles ainda não sabem o nome de vocês. | -
@@ -102,7 +102,7 @@ m_ten4_found12 | acharam | [bursts out radiant, acharam long and high] Me achara
 m_ten4_order0 | ordem | [starts gently, does not trust it] Volte. [stiffer, hides behind ordem, a little louder] É uma ordem. | -
 m_ten4_exact1 | embora | [quotes him, same tune, embora clipped] Você disse: vai embora. [helpful, clear and light, no anger] Eu faço exatamente o que você diz. | -
 m_ten4_off12 | norte | [slow, forgets to be official] Ela está indo embora pelo mar. [straightens his voice, norte exact again, level] Para o norte, eu acho. | -
-m_ten4_cold20 | gelado | [short, teeth chattering] Tá frio! [one long low shiver, weight on gelado] Tá gelado! | -
+m_ten4_cold20 | gelado | [short, teeth chattering] Tá frio! [one long low shiver, weight on gelado] Tá gelado! | - | loud=normal
 m_ten4_warm20 | respirando | [a hiss about to burst] Tá quente! [cheeks full, respirando squeaks out] Eu nem tô respirando! | -
 m_ten4_friendly0 | simpático | [much too casual, light, slightly sung] Gleb, você já tentou [on tiptoe, simpático rises very softly] ser simpático? | -
 m_ten4_never0 | Quando | [one slow breath in, then sincere, low] Quando? | -
@@ -121,7 +121,7 @@ m_ten4_now1 | Diga | [firm and close, urging on diga] Agora, Gleb. Diga. [quicke
 m_ten4_i0 | Eu | [on his knees, a rasp] Estação Dez. [opens his mouth, only breath after eu] Eu... | -
 m_ten4_longer0 | fácil | [rough, almost pleading, fácil comes hard] Isso não é fácil. [over his shoulder, hurried] Atire mais um pouco, Comandante. | Isso não é fácil. Só mais um pouco, Comandante.
 m_ten4_nearly0 | D | [encouraging, loud and warm, climbing] Está quase, Gleb. [a teacher's hint, d long and clear] Começa com D. | -
-m_ten4_sorry2 | Desculpa | [cap off, desculpa with hardly a voice] Desculpa… [breath, then simply] Volta. [the last stone falls] Por favor. | -
+m_ten4_sorry2 | Desculpa | [cap off, desculpa with hardly a voice] Desculpa… [breath, then simply] Volta. [one step lower, quite bare] Por favor. | -
 m_ten4_book0 | Desculpa | [curious, desculpa climbing into a question] Desculpa? [leafing fast, forward and back] Isso não tá no manual. | -
 m_ten4_write0 | escreve | [short breath, then daring weight on escreve] Então a gente escreve. [writes as he speaks, slow and solemn] Página cento e um. | -
 m_ten4_sea1 | volto | [sunrise, straight up to volto] Então eu volto! [off already, trailing the words] E ligo o mar! | -
@@ -152,8 +152,8 @@ m_ten5_asks-not0 | perguntando | [breath only, stops the table] Escutem… [slow
 m_ten5_well0 | bem | [stands before her, throat dry] Estação Dez… [quite easy now, bem low, warm, open] Mandou bem. | -
 m_ten5_first0 | primeiro | [indignant, voice thick, primeiro breaking upwards] Eu queria dizer isso primeiro! | -
 m_ten5_eye0 | chorando | [calls it out, voice full of water] Mandou bem, pequena! [thick, a soft sniff, chorando asked gently] Loretta, você tá chorando? | -
-m_ten5_sea-water0 | Mandou bem | [straight face, thin ice] É água do mar… [gives up, all the warmth on mandou bem] Mandou bem, Estação Dez. | -
-m_ten5_passed0 | colega | [one soft stamp] Aprovada. [equals now, leans gently on colega] Muito bem, colega. [drifting off, content, slower and softer] Apaguem a luz, por gentileza. Boa noite. | -
+m_ten5_sea-water0 | Mandou bem | [too even, voice thin] É água do mar… [gives up, all the warmth on mandou bem] Mandou bem, Estação Dez. | -
+m_ten5_passed0 | colega | [soft, short, clearly closed] Aprovada. [equals now, leans gently on colega] Muito bem, colega. [drifting off, content, slower and softer] Apaguem a luz, por gentileza. Boa noite. | -
 m_ten5_page0 | feliz | [soft and slow, gives up searching] Não tem página pra isso… [finds it, feliz hardly aloud] Acho que eu tô feliz. | -
 m_ten5_write0 | escreve | [gruff, thick voice, escreve quite simple] Então a gente escreve uma. | -
 m_ten5two_waits0 | alavanca | [flat, no hurry, alavanca set down heavily] Se eu me atrasar, solte a alavanca. [lighter, only polite] Aí o mar me espera. | -

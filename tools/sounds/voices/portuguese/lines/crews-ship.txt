@@ -2,7 +2,7 @@ v_ship_select0 | manhã | [level, manhã gently lifted and long] Que bela manhã
 v_ship_select1 | chamou | [polite and even, small lift on chamou] Por acaso me chamou? | -
 v_ship_select2 | esperar | [light regret, then resolved on esperar] O café pode esperar. | -
 v_ship_select3 | cadeira | [bows in the voice, smooth down to cadeira] Puxe uma cadeira. | -
-v_ship_select4 | nem tanto | [calm as a glass of water] O mar tem paciência. [waits, then dry and small] Eu, nem tanto. | -
+v_ship_select4 | nem tanto | [calm, even, no hurry] O mar tem paciência. [waits, then dry and small] Eu, nem tanto. | -
 v_ship_move0 | obséquio | [clear lift, then feather light on obséquio] Âncora, por obséquio. | -
 v_ship_move1 | passeiozinho | [murmured, unhurried, long on passeiozinho] Um passeiozinho. | -
 v_ship_move2 | correr | [cool, half aside, correr lightly pressed] Não há por que correr. | -
@@ -11,7 +11,7 @@ v_ship_move4 | jantar | [unruffled, level, sets jantar down like a cup] Chegamos
 v_ship_attack0 | dança | [bright, up on the toes, bows on dança] Me concede esta dança? | Vamos dançar? Vamos. | to=rival
 v_ship_attack1 | perdões | [brisk apology, slides past, leans on perdões] Com licença. Mil perdões. | Com licença, vou passar.
 v_ship_attack2 | agora | [silk, holding them all back] Por gentileza... [cracks like a flag] agora! | Com calma... podem ir!
-v_ship_attack3 | barulho | [courtly, a stop before barulho] Perdoe o barulho. | Vai fazer um barulhinho.
+v_ship_attack3 | barulho | [courtly, hushed, barulho a little rounder] Perdoe o barulho. | Vai fazer um barulhinho.
 v_ship_attack4 | consideração | [rising, chest out, ceremonial] Com elevada estima [savours it, rings to the end] e consideração! | Com um cordial abraço!
 v_ship_ability0 | permitem | [quiet pride, permitem a little taller] Agora, se me permitem. | Agora é a nossa vez.
 v_ship_ability1 | Música | [rings out, glowing on Música] Música, maestro! | Pode tocar, maestro!

@@ -4,16 +4,16 @@ m_nine1_briefing1 | maré alta | [level, each word its own step] Quem estiver l�
 m_nine1_briefing2 | cartão-postal | [brisk, getting it over with] O Hatem já ganhou três vezes. [slower, one eyebrow up] E ainda me manda… [dry, the voice warms against her will] cartão-postal. | -
 m_nine1_go0 | água | [bright, one push of breath] Chegue lá em cima [leans on água, the name runs after] antes da água, Comandante! | -
 m_nine1_hello0 | nosso | [sings it down the whole mountain] Bom dia, vizinhos! [generous, rolling] O chá já tá pronto. [sudden stop, short and high] O nosso. | - | moment=From his mountain top Hatem sees Loretta's people climbing up. He opens both arms for them, then remembers that the tea is only for his own side.
-m_nine1_taken2 | seu | [voice jumps up, open and bright on seu] O Monte é seu! [back down, an aunt about shoes] Agora não deixe molhar. | -
+m_nine1_taken2 | molhar | [voice jumps up, open and bright] O Monte é seu! [back down, an aunt about shoes, taps molhar] Só não deixe molhar. | -
 m_nine1_counter11 | dono | [breath in, voice flies up] Levanta daí! [tumbles after it, dono thrown highest] Essa cadeira tem dono! | -
-m_nine1_walls0 | adora | [even, a hostess showing seats] Ponha os soldados dentro das muralhas. [half to herself, a smile on adora] Soldado adora muralha. | Ponha o pessoal dentro das muralhas. Eles adoram muralha.
+m_nine1_walls0 | adora | [even, inviting, no hurry] Ponha os soldados dentro das muralhas. [half to herself, a smile on adora] Soldado adora muralha. | Ponha o pessoal dentro das muralhas. Eles adoram muralha.
 m_nine1_great2 | bons | [brisk, closes the subject] Chega de gentileza! [rolls up, hugs bons at the top] Lá vão os meus tanques bons! | Chega de gentileza! Lá vão as minhas máquinas boas!
 m_nine1_rises0 | adoram | [mock pity, long vowels] Molhou o pé? [purrs low, adoram drawn out] Meus barcos adoram. | -
 m_nine1_year3 | nosso | [breathless, on tiptoe, still climbing] Maré alta! [opens wide, holds on to nosso] O Monte é nosso! [falls in behind, fast and laughing] Alguém tira uma foto! | -
 m_nine1_well0 | cartão-postal | [breath through the nose, honest] Jogou bem. [grumbled low, cartão-postal a little warmer] Vou te mandar um cartão-postal. | -
 m_nine1_wakes3 | cima | [gong on the second word, level] Estação Nove. Bom dia. [a stop too long] Tem alguém… [level again, a touch on cima] em cima de mim. | -
 m_nine1_closed1 | fechado | [rises on mar, sets fechado down flat] O mar está fechado. [too friendly, a shutter coming down] Queiram voltar para casa. | -
-m_nine1_guests3 | entrar | [out of breath, no jokes] Aquilo não é coisa nossa. [lower, faster] Meu pessoal tá ensopado, Comandante. [small, hat in hand, entrar rising] A gente pode entrar? | -
+m_nine1_guests3 | entrar | [out of breath, no jokes] Aquilo não é coisa nossa. [lower, faster] Meu pessoal tá ensopado, Comandante. [small, hat in hand, entrar rising] A gente pode entrar? | - | loud=normal
 m_nine1_fleet1 | lado | [stops writing, voice lifts on lado] O Hatem, do nosso lado? [businesslike, quick] Vou mandar navios. [sinks, warm and private] Essa eu quero ver. | -
 m_nine1_leaves5 | favorita | [held back, almost secret] O mar tá indo embora. [bursts, hugs favorita] Minha hora favorita! [grand bow in the voice] Você primeiro, Comandante. | -
 m_nine1_down2 | Ai | [one polite, tiny note] Ai. [picks up the timetable again, level] Esta estação está fechada para manutenção. | -
@@ -36,14 +36,14 @@ m_nine2_paid20 | primeiro | [bursts out, mouth half full] Faz tempo! [higher, di
 m_nine2_pays2 | três | [sincere, a bow in the voice] Obrigada. Um já está pago. [counting heads, slow, voice rising] Vocês são… [bright, três as if it were nice news] três. | -
 m_nine2_asks1 | noventa e nove mil | [brisk clerk, running a finger down] Com juros desde {1961|mil novecentos e sessenta e um}: [without one breath, top on noventa e nove mil] {999.999|novecentos e noventa e nove mil, novecentos e noventa e nove}. [looks past you, singsong] Próximo, por favor. | -
 m_nine2_idea0 | toneladas | [at your ear, conspiring] Comandante, tenho uma ideia melhor. [holds it back, grinning] Ela pesa… [a delighted low rumble, toneladas rolling] quarenta toneladas. | -
-m_nine2_storm2 | oeste | [finger on the map, oeste crisp] Na maré baixa, o muro abre uma brecha a oeste. [mumbled quickly, coins and guilt] Toma, meu último trocado. | -
+m_nine2_storm2 | oeste | [finger on the map, oeste crisp] Na maré baixa, o muro abre uma brecha a oeste. [mumbled quickly, lower, a little guilty] Toma, meu último trocado. | -
 m_nine2_last-word0 | terminou | [glasses off, terminou a tone deeper] A visita terminou. [quiet and even, no smile] Queiram deixar a costa. | -
 m_nine2_ribbon0 | fita | [calls it out, broad and festive] A porta tá aberta, Comandante! [swells with pride, up on fita] Guardamos a fita pra você cortar! | -
 m_nine2_taken2 | próximo | [neat and level, no regret] Este pedágio está fechado. [warmly helpful, próximo points upward] Queiram usar o próximo. | -
 m_nine2_who0 | verdade | [slow and level, then a stop] Então, Hatem. [silky, laying the trap, lingers on verdade] Quanto você pagou de verdade? | -
 m_nine2_nothing0 | Nada | [one stop, shrinks, high and thin] Nada… [suddenly curious, low] E você? | - | speed=slow
 m_nine2_all0 | você | [the dignity slips, half a laugh] Nada. [ashamed, slows down, warm weight on você] Comandante, acho que quem pagou tudo foi você. | -
-m_nine3_briefing0 | carta | [in at the door, quick, half breathless] A máquina pode descansar. [hushed, carta held to the light, stretched] Está escrito numa carta, de {1961|mil novecentos e sessenta e um}. | -
+m_nine3_briefing0 | carta | [in at the door, quick, half breathless] A máquina pode descansar. [hushed, carta held to the light, stretched] Está escrito numa carta, de {1961|mil novecentos e sessenta e um}. | - | speed=normal
 m_nine3_briefing1 | Correio | [flat shrug, spoon going round] Nunca chegou. [as if this explained everything, lands on correio] A gente achou no Correio. | -
 m_nine3_briefing2 | carinho | [drawing the line, clear and low] Leve a carta pelo gelo até a Fortaleza do Canal. [catches your sleeve, carinho long and soft] E dirija com carinho, por favor. | -
 m_nine3_which0 | qual | [loud and proud, swinging along] A carta tá num desses caminhões. [slides off quickly, half as loud, qual pinched high] Só não me pergunte em qual. | -
@@ -88,7 +88,7 @@ m_nine4_hired2 | atrasados | [checks the list, a caught breath] Vocês são o tu
 m_nine4_yes0 | sim | [through a fixed smile] Diz que sim, Comandante. [elbow in the ribs, last sim faster, sharper] Só diz que sim. | -
 m_nine4_duty1 | seus | [official and warm, seus handed over] Meus guardas agora são seus. [confidential, lower, about difficult colleagues] O turno do dia não pode entrar antes da hora. | -
 m_nine4_pay0 | paga | [thinks aloud, drawn out] Então agora a gente trabalha pra ela? [businesslike, up on paga] E quanto ela paga? | -
-m_nine4_coffee0 | sessenta e cinco | [proud of the terms] Um café por ano. [adding up, murmured, slowing down] Vocês têm direito a… [generous, a small gong on it] {65|sessenta e cinco}. | -
+m_nine4_coffee0 | sessenta e cinco | [proud of the terms] Um café por ano. [adding up, murmured, slowing down] Vocês têm direito a… [generous, a small gong on it] {65|sessenta e cinco}. | - | speed=normal
 m_nine4_early0 | sul | [alarmed, voice jumps up on sul] O turno do dia! Vem do sul! [drops, appalled by such manners] E com que disposição. | -
 m_nine4_manager1 | trabalhando | [tiny breath in, off the script] Ih. O gerente do dia. [hissed through a smile, trabalhando highest] Finjam que estão trabalhando, por favor. | -
 m_nine4_rockets1 | gerentão | [climbs all the way, gerentão the widest] Mas que gerentão! [quick and helpful, drops behind] Vou mandar meus melhores foguetes, Comandante. | Mas que gerentão! Vou mandar meu melhor pessoal, Comandante.
@@ -134,7 +134,7 @@ m_nine5_sorry2 | sabem | [even, quicker than usual, sabem left open] Meus últim
 m_nine5_witness3 | testemunha | [reads it off, even] Dois comandantes. [lingers, then testemunha lifts, hoping] O formulário também pede uma testemunha. | -
 m_nine5_signed0 | tempo todo | [close and quiet, warm on tempo todo] Comandante, você esteve presente o tempo todo. [softer still, a shy little rise] Assine aqui, por favor. | -
 m_nine5_relieve0 | assumimos | [formal, chin steady] Estação Nove, [the voice gives slightly on assumimos] nós assumimos o seu turno. | -
-m_nine5_watch0 | gente | [plain, slow, gente low and calm] O mar agora é com a gente. [a little wider, warm] Com todos nós. | -
+m_nine5_watch0 | junto | [plain, slow, low and calm] O mar agora é com a gente. [a little wider, warm on junto] Todo mundo junto. | -
 m_nine5_stand0 | entregue | [starts by the book, stops] Turno… [one long breath set down] entregue. | -
 m_nine5_thanks0 | longo | [smaller than ever, content] Obrigada. [fades with the lamps, longo lingers] Foi um turno longo. | -
 m_nine5_spring0 | primavera | [clears a thick throat] Então… [gruff, primavera tilts up in hope] O Monte, na próxima primavera? | -

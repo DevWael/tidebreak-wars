@@ -1,6 +1,6 @@
 v_redtank_select0 | embaixo | [rumbles awake, sinks on embaixo] Quem tá aí embaixo? | -
-v_redtank_select1 | olho | [long sleepy breath, rolls down on olho] Já abri um olho. | -
-v_redtank_select2 | Ontem | [level, gravel in the throat] Eu ouvi. [stop, then drops it like a sack] Ontem. | -
+v_redtank_select1 | olho | [sleepy gravel, rolls down on olho] Já abri um olho. | -
+v_redtank_select2 | Ontem | [level, gravel in the throat] Eu ouvi. [one step lower, heavy, shut] Ontem. | -
 v_redtank_select3 | devagar | [two heavy stones, devagar much wider] Fala. Bem devagar. | -
 v_redtank_select4 | bom | [steady as a hammer] Motor velho. [same tune, one shade warmer on bom] Motor bom. | -
 v_redtank_move0 | aguenta | [from high above, almost gentle on aguenta] Chão, aguenta aí. | -

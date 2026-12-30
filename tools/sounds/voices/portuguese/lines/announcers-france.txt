@@ -6,12 +6,12 @@ a_france_ebb_soon0 | aberto | [high start, sliding down fast] O mar sai de finin
 a_france_flood0 | aqui | [smooth, lifted like silver] Maré alta. [ushers them past, soft bow on aqui] Os navios, por aqui, por favor. | -
 a_france_ebb0 | público | [velvet, down one stair] Maré baixa. [presents it slowly, curl on público] O fundo do mar está aberto ao público. | -
 a_france_tide_risk0 | cima | [no smile, straight and fast] Os veículos estão afundando! [snaps, then throws cima upward] Rápido, lá pra cima! | -
-a_france_ship_risk0 | aberto | [tight and level, running on] Os navios vão encalhar! [pushes, hard on aberto, then drops] Levem todos pro mar aberto! | -
+a_france_ship_risk0 | aberto | [tight and level, running on] Os navios vão encalhar! [pushes, hard on aberto, then drops] Leva eles pro mar aberto! | -
 a_france_ship_aground0 | levantar | [starts grand, stops short] Um navio encalhou. [helpless sigh, slides up on levantar] E se recusa a levantar. | -
 a_france_tank_drowned0 | licença | [soft, almost tender] Perdemos um veículo. [cool, clipped, bites licença] O mar nem pediu licença. | -
 a_france_sea_stopped0 | mesa | [discreet, regrets it lightly] O mar entrou num prédio. [drawls, leans on mesa] E sentou na melhor mesa. | -
 a_france_ice_risk0 | terra | [thin and high, very sharp] O gelo vai quebrar! [broad, the peak on terra] Tragam os veículos pra terra! | -
-a_france_ice_ship_risk0 | navios | [very high, stabs navios] O gelo está cercando os navios! [wide, a tone lower] Saiam daí, todos! | -
+a_france_ice_ship_risk0 | navios | [very high, stabs navios] O gelo está cercando os navios! [wide, a tone lower] Sai todo mundo daí! | -
 a_france_ice_broken0 | firme | [sinks, hardly any sound] O gelo engoliu um veículo. [wondering, thins out on firme] E parecia tão firme. | -
 a_france_vent_taken0 | agradece | [purrs, round and full] O gêiser é nosso. [mock formal, dancing down on agradece] O caixa agradece. | -
 a_france_vent_taken1 | você | [feather light, a small curl on você] Um gêiser pra você. [tossed back lightly while walking off] Por conta da casa. | -
@@ -23,7 +23,7 @@ a_france_base_attacked0 | base | [thrown out, highest of all] A base! [quick, ru
 a_france_hq_danger0 | desabando | [tight and low, all charm gone] O QG! [the peak, voice slips on desabando] Está desabando! [lower, an order, short] Vem pra cá! | -
 a_france_building_lost0 | conta | [lowers it gently, half voice] Um prédio se foi. [consoling, smooth, small lift on conta] Vou tirar da sua conta. | -
 a_france_command_lost0 | calçada | [no colour, stops on it] Ficamos sem QG. [one breath, upright, lifts on calçada] Agora servimos na calçada. | -
-a_france_unit_lost0 | cadeira | [short, eyes down] Uma unidade a menos. [tender, hardly any melody, rests on cadeira] A cadeira dela fica. | -
+a_france_unit_lost0 | cadeira | [short, eyes down] Uma unidade a menos. [tender, hardly any melody, rests on cadeira] A cadeira dela fica. | - | speed=normal
 a_france_ship_lost0 | luzes | [long vowel, sinking] Um navio afundou. [softer still, breath only on luzes] Baixem as luzes. | -
 a_france_air_lost0 | elegância | [half lift, then lets go] Um avião caiu. [admiring, slow curl on elegância] Com elegância, até o fim. | -
 a_france_air_raid0 | inimigos | [spits it out, highest on inimigos] Aviões inimigos! [lower, sweeping, one line] Saiam de perto das janelas! | Olhem o céu! Saiam de perto das janelas!
@@ -35,13 +35,13 @@ a_france_hacked0 | Velas | [hisses it, smile held on] Apagaram um prédio! [ligh
 a_france_ready0 | mesa | [crisp kitchen call, bright] Saindo um prédio! [leans in, rising on mesa] Pra qual mesa? | - | loud=normal
 a_france_special_ready0 | orgulhoso | [holds back, unveils it slowly] A unidade especial está pronta. [confides it, warm curl on orgulhoso] O chef está orgulhoso. | -
 a_france_no_money0 | casa | [asks the cash box, light] Dinheiro? [blank, short] Acabou. [it dawns on him, sinks on casa] Foi tudo por conta da casa. | -
-a_france_low_power0 | usina | [urgent undertone, tight] Estamos ficando sem luz! [clear, quicker, a step higher on usina] Rápido, faz uma usina! | -
+a_france_low_power0 | usina | [urgent undertone, tight] Estamos ficando sem luz! [clear, quicker, a step higher on usina] Faz logo uma usina! | -
 a_france_bad_place0 | reservada | [kind no, goes up] Aqui não. [apologises, a little slide on reservada] Essa mesa está reservada. | -
 a_france_job_cancelled0 | bebida | [tears it off, brisk] Cancelado. [hums it away, tiny lift on bebida] A bebida é por conta da casa. | -
 a_france_sold0 | gosto | [satisfied, closes low] Vendemos o prédio. [lingers, tastes the vowel of gosto] Pra gente de bom gosto. | -
-a_france_repair_start0 | brinco | [busy, rolling along] Estamos reformando. [polishes brinco, lifts it bright] Vai ficar um brinco. | -
+a_france_repair_start0 | brinco | [busy, rolling along] Estamos reformando. [slows down, brinco bright and high] Vai ficar um brinco. | -
 a_france_enemy_power0 | terrível | [cold metal, hard on terrível] Eles têm uma arma terrível! [lower, a flat order] Derruba aquilo! [pushes from behind, shorter] Já! | Eles têm uma máquina terrível! Derruba aquilo! Já!
-a_france_enemy_ready0 | junto | [icy, one height, cut sharp] A arma deles está pronta! [pushes them apart, hard on junto] Ninguém fica junto! [wider, for the whole room, falling] Ninguém! | A máquina deles está pronta! Ninguém fica junto! Ninguém!
+a_france_enemy_ready0 | espalhem | [icy, one height, cut sharp] A arma deles está pronta! [pushes them apart, hard on espalhem] Se espalhem! [wider, for the whole room, falling] Todo mundo! | A máquina deles está pronta! Se espalhem! Todo mundo!
 a_france_strike0 | vermelho | [sharp, not yet full] Vai cair! [racing up to vermelho] Saiam do círculo vermelho! [lower, hard] Fora! | -
 a_france_strike_stopped0 | jantar | [too calm, voice trembles a little] Paramos o ataque. [breath returns, charm lands on jantar] O jantar é por conta da casa. | Já passou. O jantar é por conta da casa.
 a_france_power_ready0 | brincadeira | [sober, every word laid down] Nossa arma está pronta. [closer, lower, weight on brincadeira] Acabou a brincadeira. | Nossa máquina está pronta. Acabou a brincadeira.
