@@ -155,6 +155,7 @@ internal static class Beginner
             _plan = [Role.Power, Role.Extractor, Role.Barracks, Role.GoldRefinery, Role.Factory, Role.Extractor, Role.Turret, Role.Tech, Role.Power, Role.Extractor, Role.Turret, Role.Airfield, Role.Factory, Role.Power, Role.Extractor];
         }
 
+        private static readonly bool _byMoney = Environment.GetCommandLineArgs().Contains("looks=money");
         private Map Map => _world.Map;
         private PlayerState Me => _match.Players[_own];
         private TeamView View => _world.Views[_own];
@@ -171,7 +172,9 @@ internal static class Beginner
             _next = _world.Tick + (3 + _dice.Next(4)) * Second;
             int[] mine = [.. Of(_own)];
             if (PlaceBuilding() || Attack(mine) || TakeVent(mine) || OrderBuilding(mine)) return;
-            if (Me.Queue.Any(j => j.State == JobState.NoMoney || j.Ready)) return; // what he has ordered does not move: he orders no more
+            // What he has ordered does not move: he orders no more. looks=money: he goes by the number of his money and not by the state of each job, which means
+            // something else since only one at a time is paid for (docs/arrive-together.md).
+            if (_byMoney ? Me.Money < 100 || Me.Queue.Any(j => j.Ready) : Me.Queue.Any(j => j.State == JobState.NoMoney || j.Ready)) return;
             OrderUnit(mine);
         }
 
