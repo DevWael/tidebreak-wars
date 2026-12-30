@@ -596,6 +596,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Strip = box;
         Box(this, box);
         if (!seeks) Area(box);
+        Turn(this, box);
         float x = box.GetCenter().X - told / 2 + 17;
         foreach ((string text, Color colour) in about)
         {
@@ -612,6 +613,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(x + cap + 7, y + 29), text, Kit.Small, Ink);
             x += Room((key, text));
         }
+        Straight(this);
 
         float Room((string Key, string Text) f) => CapWide(f.Key, most: most) + Wide(f.Text, Kit.Small) + 25;
     }

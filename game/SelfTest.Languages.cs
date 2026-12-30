@@ -51,6 +51,9 @@ public partial class SelfTest
                     await Frames(1);
                     string[] wrong = [.. Outside().Distinct().Take(12)];
                     Check($"{tongue.English}: every text fits on the page {page}{(size == 4 ? " with the largest letters" : "")}", wrong.Length == 0 && Fits(), "\n     " + string.Join("\n     ", wrong));
+                    // The names of keys have a mark in front in these languages, so nobody may compare them with English words.
+                    if (page == "keys") Check($"{tongue.English}: the arrow keys are called arrows, not Left", Find<Control>(main).FirstOrDefault(c => c.Name == $"KeyOf{Act.ScrollLeft}") is { } arrows && Find<Label>(arrows).Any(l => l.Text == T("Arrow keys") || l.Text == T("Arrows")));
+                    if (page == "daily" && tongue.RightToLeft) Check($"{tongue.English}: the arrow to the month before points outwards, to the right", Find<Button>(main).Single(b => b.Name == "Before").Icon == Icons.Get("right", 48));
                     if (page == "credits") Language.Around.IntersectWith(before); // names of works, people and licences
                     Shoot($"{tongue.Id}-{page}{(size == 4 ? "-large" : "")}");
                 }
