@@ -22,6 +22,7 @@ public sealed partial class Map
     /// <summary>Freezes a circle, or makes the road that is there last longer.</summary>
     internal void Pave(int x, int y, int radius, int tick)
     {
+        EndMeasuring();
         foreach (int cell in Circle(x, y, radius))
         {
             if (!CanPave(cell)) continue;
@@ -33,10 +34,15 @@ public sealed partial class Map
     /// <summary>The ice in a circle is gone: fire, or a ship that breaks through.</summary>
     internal void Melt(int x, int y, int radius)
     {
+        if (HasRoads) EndMeasuring();
         foreach (int cell in Circle(x, y, radius)) if (_road[cell] != 0) { _road[cell] = 0; _roads.Remove(cell); }
     }
 
-    internal void MeltOld(int tick) => _roads.RemoveAll(cell => { if (_road[cell] > tick) return false; _road[cell] = 0; return true; });
+    internal void MeltOld(int tick)
+    {
+        if (HasRoads) EndMeasuring();
+        _roads.RemoveAll(cell => { if (_road[cell] > tick) return false; _road[cell] = 0; return true; });
+    }
 
     private IEnumerable<int> Circle(int x, int y, int radius)
     {
