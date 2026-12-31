@@ -107,7 +107,7 @@ Everything here is for the eye only. Ranges, hits and times are those of the rul
 
 | When | What |
 | --- | --- |
-| At rest | They stand on one leg, look around, put the helmet right. After 5 s some smoke, after 16 s some sit down. Never more than half of a squad |
+| At rest | They stand on one leg, look around, put the helmet right. After 3 s some smoke, after 10 s some sit down. Never more than half of a squad |
 | An enemy within 62 m, in sight | Most go down on one knee, and share the land between them |
 | Something bursts beside them | They duck with a hand on the helmet, then watch for some seconds |
 | Something bursts very near | The nearest man is thrown on his back. A friend goes to him, pulls him up and claps him on the shoulder |

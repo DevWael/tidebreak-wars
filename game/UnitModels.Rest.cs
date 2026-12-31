@@ -116,8 +116,8 @@ public partial class UnitModels
         double rests = _clock - man.Since;
         if (!all.Knows("easy")) return chance < 0.30f ? all.Has("look") : chance < 0.45f ? all.Has("fiddle") : "idle";
         if (man.Does == "sit") return chance < 0.25f ? "get_up" : "sit";
-        if (rests > 16 && all.Knows("sit") && Own(unit, n, 7) < 0.5f && chance < 0.30f) return "sit_down";
-        if (rests > 5 && all.Knows("smoke") && Own(unit, n, 8) < 0.45f && chance < 0.55f) return "smoke";
+        if (rests > 10 && all.Knows("sit") && Own(unit, n, 7) < 0.5f && chance < 0.30f) return "sit_down";
+        if (rests > 3 && all.Knows("smoke") && Own(unit, n, 8) < 0.45f && chance < 0.55f) return "smoke";
         return chance switch { < 0.40f => "easy", < 0.62f => "look", < 0.74f => "fiddle", _ => "idle" };
     }
 
