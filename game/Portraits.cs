@@ -10,7 +10,8 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class Portraits(string folder) : Node3D
 {
-    private static readonly Vector2I Size = new(504, 420);
+    // The pictures are twice as wide as high, because the tiles of the build menu are. The piece stands in the middle part.
+    private static readonly Vector2I Size = new(504, 420), Whole = new(840, 420);
 
     private static ShaderMaterial Painted(string code) => new() { Shader = new Shader { Code = code } };
 
@@ -69,9 +70,6 @@ public partial class Portraits(string folder) : Node3D
         }
         """;
 
-    // These also get a wide picture, for the page that explains the game.
-    private static readonly string[] Broad = ["ironward-furnace", "ironward-extractor", "ironward-foundry", "bulwark", "mule", "pike", "concord-power", "concord-extractor", "concord-hangar", "halberd", "skiff-lancer", "lamplighter"];
-
     // How a unit is turned, where it differs from the others.
     private static readonly Dictionary<string, float> Turns = new() { ["lamplighter"] = 0.74f, ["pike"] = 0.74f, ["nightjar"] = 0.95f, ["ghost"] = 0.95f, ["zeppelin"] = 0.8f, ["clay-guard"] = 0.85f, ["blade-dancer"] = 0.55f };
 
@@ -82,8 +80,8 @@ public partial class Portraits(string folder) : Node3D
     private static readonly Dictionary<string, float> Towers = new() { ["deep-cradle"] = 23, ["casting-pit"] = 21, ["lens-tower"] = 14, ["shield-dome"] = 9, ["harpoon-pier"] = 8, ["pulse-array"] = 8, ["vanishing-gun"] = 7, ["field-turret"] = 5, ["iron-watch"] = 8, ["crystal-spire"] = 9, ["windmill-coil"] = 17, ["storm-coil"] = 13, ["siege-mortar"] = 10, ["fire-gate"] = 6, ["winter-tower"] = 13, ["firework-battery"] = 7, ["pharos"] = 22, ["tunnel-gun"] = 11, ["falcon-loft"] = 14, ["concord-extractor"] = 15, ["concord-radar"] = 19, ["concord-navalyard"] = 17, ["concord-sentinel"] = 8, ["concord-power"] = 12, ["concord-skyguard"] = 9, ["high-dam"] = 26, ["orbital-uplink"] = 16, ["thunder-gun"] = 13, ["bomber-base"] = 14, ["submarine-pen"] = 22, ["concord-halo"] = 28, ["monsoon-tower"] = 27, ["dragon-battery"] = 15, ["ash-mast"] = 22, ["drone-hive"] = 19, ["ironward-bastion"] = 29, ["ironward-furnace"] = 21, ["ironward-extractor"] = 14, ["ironward-foundry"] = 20, ["ironward-hall"] = 13, ["ironward-techworks"] = 18, ["ironward-mast"] = 38, ["ironward-flak"] = 17, ["ironward-drydock"] = 19, ["oil-rig"] = 26, ["lighthouse"] = 28, ["field-hospital"] = 8, ["radio-mast"] = 25, ["fort-gun"] = 5, ["concord-goldworks"] = 17, ["ironward-goldworks"] = 19, ["concord-oilworks"] = 15, ["ironward-oilworks"] = 15 };
     internal static float TallOf(UnitType type) => Towers.GetValueOrDefault(type.Model, Math.Max(type.Wide, type.Deep) * 0.7f);
 
-    // What must be free around the piece. The tiles of the build menu are flatter than the pictures and cut a tenth off above and below.
-    private const float AtSides = 0.06f, AboveAndBelow = 0.115f;
+    // What must be free around the piece.
+    private const float AtSides = 0.06f, AboveAndBelow = 0.08f;
 
     /// <summary>
     /// Moves the camera until the piece fills the picture and nothing of it is cut off, whatever its shape: it is taken before nothing,
@@ -131,10 +129,19 @@ public partial class Portraits(string folder) : Node3D
             far *= closer;
         }
         camera.LookAtFromPosition(looks + back * far, looks);
+        // Where it stands goes into game/PortraitFrames.cs, so that every tile can take the part that shows it whole. Of a single man the upper half is enough.
+        picture.Size = Whole;
+        for (int n = 0; n < 3; n++)
+        {
+            draw(0);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        Rect2 stands = Outline(picture.GetTexture().GetImage(), sea).Body;
+        if (share < 1) stands.Size = stands.Size with { Y = stands.Size.Y * 0.62f };
+        using (var frames = new StreamWriter($"{folder}/frames.txt", true)) frames.WriteLine(FormattableString.Invariant($"{name} {stands.Position.X:0.000} {stands.Position.Y:0.000} {stands.Size.X:0.000} {stands.Size.Y:0.000}"));
         picture.TransparentBg = false;
         water.QueueFree();
         foreach (Node3D thing in around) thing.Visible = true;
-        GD.Print($"{name}: {far:0.0} m");
     }
 
     /// <summary>Where something is in a picture with nothing around it, as shares of the picture: everything, and what is thicker than an aerial.</summary>
@@ -235,11 +242,6 @@ public partial class Portraits(string folder) : Node3D
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             picture.GetTexture().GetImage().SavePng($"{folder}/{(post ? "post-truck" : type.Model)}.png");
-            if (!Broad.Contains(type.Model)) continue;
-            // The same with more shore on both sides.
-            picture.Size = new Vector2I(840, 420);
-            for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            picture.GetTexture().GetImage().SavePng($"{folder}/wide-{type.Model}.png");
             picture.Size = Size;
         }
         var giants = new GiantModels();
@@ -263,9 +265,12 @@ public partial class Portraits(string folder) : Node3D
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             picture.GetTexture().GetImage().SavePng($"{folder}/{type.Model}.png");
+            picture.Size = Size;
         }
         giants.Visible = false;
+        picture.Size = Whole;
         await Upgrades(picture, camera, units, Clear);
+        picture.Size = Size;
         units.Visible = false;
         // The two lights from behind draw the edges of machines. On the flat floors of buildings they would lie as a pale shine, also over lava.
         foreach (DirectionalLight3D light in lights[1..]) (light.LightSpecular, light.LightEnergy) = (0.1f, light.LightEnergy * 0.6f);
@@ -290,11 +295,6 @@ public partial class Portraits(string folder) : Node3D
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             picture.GetTexture().GetImage().SavePng($"{folder}/{type.Model}.png");
-            if (!Broad.Contains(type.Model)) continue;
-            // The same with more shore on both sides.
-            picture.Size = new Vector2I(840, 420);
-            for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            picture.GetTexture().GetImage().SavePng($"{folder}/wide-{type.Model}.png");
             picture.Size = Size;
         }
         if (Wants("parade")) await Parade(picture, camera, air, units, buildings);
