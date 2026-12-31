@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-This is a fighter that can also steal vehicles. It hangs over a light vehicle for two seconds, lifts it off the ground and carries it wherever you like.
+This fighter can also carry vehicles away. It hangs over a light vehicle for two seconds, lifts it off the ground and carries it wherever you like.
 
 <br clear="right">
 

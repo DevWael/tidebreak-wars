@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-Two riflemen with ropes who are worth having for one reason: anyone they hit takes 25% more damage from everybody for six seconds. They fire every second and a half, so a single squad keeps its target marked for the whole fight.
+Summit Guards are two riflemen with ropes, and you train them for their mark. Anyone they hit takes 25% more damage from everybody for six seconds. They fire every second and a half, so a single squad keeps its target marked for the whole fight.
 
 <br clear="right">
 

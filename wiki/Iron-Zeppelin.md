@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-An Iron Zeppelin over a base without anti-air will take the whole base apart, one building after another. It carries 2,900 health and drops three heavy bombs every six seconds on whatever is underneath. For 3,000 you'd expect that. But it flies no faster than a [Halberd](Halberd) drives, and the enemy has plenty of time to shoot at it on the way in.
+An Iron Zeppelin over a base without anti-air will take the whole base apart, one building after another. It carries 2,900 health and drops three heavy bombs every six seconds on whatever is underneath. It costs 3,000 and flies no faster than a [Halberd](Halberd) drives, so the enemy has plenty of time to shoot at it on the way in.
 
 <br clear="right">
 

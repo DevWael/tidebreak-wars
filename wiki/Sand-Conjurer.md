@@ -27,13 +27,13 @@ A tank that fires gives itself away, though the ones beside it stay hidden.
 
 You can also use it on the enemy. Raise it on a road that a column is coming down and your [Pillbox](Pillbox) gets a good deal longer to shoot at it. He has to be standing there when he starts it.
 
-He uses it himself when he thinks the moment is right. If you're saving the storm for something, switch that off with **Ctrl + F**. The next one takes 45 seconds.
+He uses it himself when he thinks the moment is right. If you're saving the storm for something, switch that off with **Ctrl + F**. He can raise one every 45 seconds.
 
 ![Sand Conjurer in battle](images/battle-sand-conjurer.webp)
 
 ## Bringing him along
 
-He walks at 3.8 m/s and tanks don't, so send him ahead or put him in a [Humpback](Humpback). He has no weapon and 240 health. Raised over water, the storm is only half as wide.
+At 3.8 m/s he can't keep up with tanks, so send him ahead or put him in a [Humpback](Humpback). He has no weapon and 240 health. Raised over water, the storm is only half as wide.
 
 ## Numbers
 

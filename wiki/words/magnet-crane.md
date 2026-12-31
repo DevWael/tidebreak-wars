@@ -12,4 +12,4 @@ Soldiers, aircraft and buildings are out of the question. So are the giants and 
 
 ## Protecting it
 
-If the crane is destroyed, the victim is free again. Keep it behind your front line, and mind [[Longhorn|Longhorns]] and [[Longshot|Longshots]], which both hit it from further away than it can pull. It has no answer to soldiers either.
+If the crane is destroyed, the victim is free again. Keep it behind your front line, and mind [[Longhorn|Longhorns]] and [[Refractor|Refractors]], which both hit it from further away than it can pull. It has no answer to soldiers either.

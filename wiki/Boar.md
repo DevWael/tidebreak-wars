@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-Think of it as a tank that ignores cliffs and water. The Boar is slow for an aircraft and hard to bring down, and its rockets are at their best against buildings and soldiers. For fighting tanks, a [Bulwark](Bulwark) does more for less money.
+The Boar does the work of a tank and ignores cliffs and water. It is slow for an aircraft and hard to bring down, and its rockets do more harm to soldiers and buildings than to tanks. For fighting tanks, a [Bulwark](Bulwark) does more for less money.
 
 Use it on what stands behind the enemy's front: artillery, trucks, extractors, a power plant at the edge of the base. In a test, two Boars took about 4,500 worth of buildings from an undefended base in 90 seconds. With two [Skyguards](Skyguard-Battery) standing there it was under 600, so look for anti-air before you go.
 

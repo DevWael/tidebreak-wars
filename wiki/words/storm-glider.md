@@ -8,4 +8,4 @@ At {storm-glider.speed} it's barely quicker than a tank and it has only {storm-g
 
 ## Over land
 
-It still works there, against tanks bunched up at a ford for example, because most tanks can't shoot upwards. At a base with two [[Skyguard Battery|Skyguards]] several of these won't achieve much. If you want buildings destroyed from the air, a [[Boar]] is tougher and does it faster.
+It still works there, against tanks bunched up at a ford for example, because most tanks can't shoot upwards. At a base with two [[Skyguard Battery|Skyguards]] several of these won't achieve much. For an attack on a base a [[Boar]] is the safer choice, because it has more than twice the health.

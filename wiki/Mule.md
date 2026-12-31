@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a> or <a href="Dry-Dock">Dry Dock</a></td></tr>
 </table>
 
-For most of the match the low ground is under water, and the Mule is one of the few Soviet vehicles that doesn't care. It drives into the sea on one side and out on the other, so it can take vents while the tanks on both sides are waiting. Both the [Foundry](Foundry) and the [Dry Dock](Dry-Dock) make it.
+For most of the match the low ground is under water, and the Mule is one of the few Soviet vehicles that can cross it. It drives into the sea on one side and out on the other, so it can take vents while the tanks on both sides are waiting. Both the [Foundry](Foundry) and the [Dry Dock](Dry-Dock) make it.
 
 NATO's version is the [Skiff Lancer](Skiff-Lancer), which is faster and reaches four metres further but has 420 health to your 700.
 
@@ -23,7 +23,7 @@ NATO's version is the [Skiff Lancer](Skiff-Lancer), which is faster and reaches 
 
 ## Raiding
 
-The autocannon does its best work on buildings, which you might not guess from its size. Three Mules destroy a [Brine Extractor](Brine-Extractor) in about six seconds, then swim away before the tanks arrive. Stay clear of turrets while you do it, because a [Pillbox](Pillbox) or a [Sentinel Turret](Sentinel-Turret) hits from well outside 46 m. Surge Boost is for the way out, or for catching a gold truck.
+Three Mules destroy a [Brine Extractor](Brine-Extractor) in about eleven seconds and can swim away before the tanks arrive. Stay clear of turrets while you do it, because a [Pillbox](Pillbox) or a [Sentinel Turret](Sentinel-Turret) hits from well outside 46 m. Surge Boost is for the way out, or for catching a gold truck.
 
 ![Mule in battle](images/battle-mule.webp)
 

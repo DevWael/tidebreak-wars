@@ -23,7 +23,7 @@ At 900 he only pays off with expensive victims. A [Panther](Panther), a [Longhor
 
 ## Who won't listen
 
-No aircraft and no buildings. Transports, base vehicles, the giants and most units that exist only once are safe from him, and so are China's [robots](Clay-Guard).
+He can't take aircraft or buildings. Transports, base vehicles, the giants and most units that exist only once are safe from him, and so are China's [robots](Clay-Guard).
 
 ![Mesmer in battle](images/battle-mesmer.webp)
 

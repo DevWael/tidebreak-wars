@@ -1,10 +1,10 @@
-If a turret is in your way, this is what you build. The truck fires twelve rockets at a time over {thunderhead.range}, which is further than any NATO turret, and they do the most damage to buildings.
+If a turret is in your way, this is what you build. The truck fires twelve rockets at a time over {thunderhead.range}, which is further than any NATO turret.
 
 It can't see that far itself, though. Its own sight ends at {thunderhead.sight}, so something else has to keep the target in view. A [[Sparrow Drone]] costs {sparrow.cost} and does the job.
 
 ## Where to put it
 
-Park it on high ground behind your tanks, since it can't fire on the move. The rockets come down in a wide circle around the place they were aimed at. Buildings and dug-in soldiers get the full load while a moving tank has often left. Three trucks on one target with Rapid Salvo running should be enough for most turrets.
+Park it on high ground behind your tanks, since it can't fire on the move. The rockets come down in a wide circle around the place they were aimed at. A building gets the full load, while a moving tank has often left. Three trucks on one target with Rapid Salvo running should be enough for most turrets.
 
 Inside 38 metres it can't fire at all, and with {thunderhead.health} health it won't survive a visit from a couple of [[Skiff Lancer|Skiff Lancers]]. Leave a [[Mule]] or two squads with it.
 

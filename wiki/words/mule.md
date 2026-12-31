@@ -1,10 +1,10 @@
-For most of the match the low ground is under water, and the Mule is one of the few Soviet vehicles that doesn't care. It drives into the sea on one side and out on the other, so it can take vents while the tanks on both sides are waiting. Both the [[Foundry]] and the [[Dry Dock]] make it.
+For most of the match the low ground is under water, and the Mule is one of the few Soviet vehicles that can cross it. It drives into the sea on one side and out on the other, so it can take vents while the tanks on both sides are waiting. Both the [[Foundry]] and the [[Dry Dock]] make it.
 
 NATO's version is the [[Skiff Lancer]], which is faster and reaches four metres further but has {skiff-lancer.health} health to your {mule.health}.
 
 ## Raiding
 
-The autocannon does its best work on buildings, which you might not guess from its size. Three Mules destroy a [[Brine Extractor]] in about six seconds, then swim away before the tanks arrive. Stay clear of turrets while you do it, because a [[Pillbox]] or a [[Sentinel Turret]] hits from well outside {mule.range}. Surge Boost is for the way out, or for catching a gold truck.
+Three Mules destroy a [[Brine Extractor]] in about eleven seconds and can swim away before the tanks arrive. Stay clear of turrets while you do it, because a [[Pillbox]] or a [[Sentinel Turret]] hits from well outside {mule.range}. Surge Boost is for the way out, or for catching a gold truck.
 
 ## With the main army
 

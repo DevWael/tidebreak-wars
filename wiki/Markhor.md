@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-Buy this when bombers are the problem. The Markhor's missiles reach 65 m, further than any Soviet aircraft can shoot at the ground. It's named after a mountain goat, which is where the twisted antennas at the front come from.
+Buy this when bombers are the problem. The Markhor's missiles reach 65 m, further than any Soviet aircraft can shoot at the ground. It's named after a mountain goat, which is where the twisted horns on the cab come from.
 
 Drive one or two in the middle of the column and leave them there. They have 620 health and can't fire at anything on the ground, so a single [Mule](Mule) that gets behind your tanks kills them for free. They miss more often on the move. If you see an [Iron Zeppelin](Iron-Zeppelin) coming, stop the column while they deal with it.
 
@@ -24,7 +24,7 @@ Drive one or two in the middle of the column and leave them there. They have 620
 
 ## Markhor or Lightkeeper
 
-Both shoot down missiles and rockets for everyone within 42 m. The Markhor manages one every 4 seconds, though, and a [Lightkeeper](Lightkeeper) more than two a second for 750. So the Lightkeeper is the better buy against [Grenadiers](Grenadiers) or a [Thunderhead](Thunderhead). It only reaches low-flying drones, and for anything above those you need to pay the 1,260.
+Both shoot down missiles and rockets for everyone within 42 m. The Markhor manages one every 4 seconds and a [Lightkeeper](Lightkeeper) more than two a second for 750. So the Lightkeeper is the better buy against [Grenadiers](Grenadiers) or a [Thunderhead](Thunderhead). It only reaches what flies low, though, such as drones, and for bombers you need to pay the 1,260.
 
 ![Markhor in battle](images/battle-markhor.webp)
 

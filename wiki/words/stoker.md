@@ -4,6 +4,6 @@ They have to get within {stoker.range}. Two men with {stoker.health} health can 
 
 After the fire, move [[Conscripts]] in. The house can be used again as soon as it stops burning.
 
-They are surprisingly good at burning down buildings once the turrets are gone, with more damage per second than a Bulwark has. If you've landed soldiers behind a base with an [[Oxcart]] or a [[Humpback]], take a couple along.
+Once the turrets are gone they can burn down buildings too. Two crews do about as much damage to a building as one Bulwark, for less money. If you've landed soldiers behind a base with an [[Oxcart]] or a [[Humpback]], take a couple along.
 
 A [[Longshot]] is the worst thing to meet, as it starts shooting at {longshot.range}.

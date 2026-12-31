@@ -25,7 +25,7 @@ Two of them at a ramp or on a bridge hold up a column nicely, and whatever you'v
 
 34 m is short. In the open he's shot by tanks, turrets and [Riflemen](Riflemen) long before he can do anything, and at 3.4 m/s he is the slowest soldier around. Use corners, houses and narrow streets, or fly him in with a [Humpback](Humpback).
 
-In counted matches Volt Troopers destroyed only about a third of what they cost, which is a poor return. Two or three in the right spot are fine, but they make a poor core for an army.
+In counted matches Volt Troopers destroyed only about half of what they cost, which is a poor return. Two or three in the right spot are fine, but they make a poor core for an army.
 
 ![Volt Trooper in battle](images/battle-volt-trooper.webp)
 

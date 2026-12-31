@@ -22,7 +22,7 @@ Every other warship has to be out of the shallows before the sea leaves. A Saltk
 
 ## Where to park it
 
-Pick a spot on low ground within 78 m of what you want to destroy. It has to be low enough to be dry at low water, or the ship just keeps floating at normal strength. Its guns outrange a [Pillbox](Pillbox) and a [Storm Coil](Storm-Coil), and they're good against buildings. A [Siege Mortar](Siege-Mortar) reaches far beyond it.
+Pick a spot on low ground within 78 m of what you want to destroy. It has to be low enough to be dry at low water, or the ship just keeps floating at normal strength. Its guns outrange a [Pillbox](Pillbox) and a [Storm Coil](Storm-Coil), but a [Siege Mortar](Siege-Mortar) reaches far beyond it.
 
 Set off as soon as the tide allows. At 4.4 m/s it's the slowest ship in the game.
 

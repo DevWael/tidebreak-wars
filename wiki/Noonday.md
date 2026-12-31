@@ -24,7 +24,7 @@ In our last count of test matches between computers, a Noonday destroyed more th
 
 The mirror needs time. It starts weak and reaches four times that after about 19 seconds on the same target, and it cools off when you switch. So give it one big ship or turret and leave it alone. A [Lamplighter](Lamplighter) under one beam lasts about ten seconds. Put two Noondays on the same target if you can.
 
-It outranges most of what it meets: 82 m normally and about 100 m at high water. The exceptions are the [Dovecote](Dovecote) and the American [Beeline](Beeline), which both reach well past that. At 5.2 m/s you won't catch them either, so send [Splinters](Splinter).
+It outranges most of what it meets: 82 m normally and about 100 m at high water. Among ships the exceptions are the [Dovecote](Dovecote) and the American [Beeline](Beeline), which both reach well past that. At 5.2 m/s you won't catch them either, so send [Splinters](Splinter).
 
 ![Noonday in battle](images/battle-noonday.webp)
 

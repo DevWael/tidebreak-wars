@@ -31,7 +31,7 @@ A [Lightkeeper](Lightkeeper) or a [Hush](Hush) near the target spoils everything
 
 ## Are they worth it?
 
-In counted matches on the big coasts they destroyed more than twice what they cost. They were also rarely built, since they need an [Airship Mast](Airship-Mast) and that comes late. If you have one for your [Comets](Comet), order these there too. They don't take up a landing place.
+In counted matches they destroyed only about half of what they cost, so keep them for something expensive. They come from the [Airship Mast](Airship-Mast) and don't take up a landing place there, so you can have them beside your [Comets](Comet).
 
 ## Numbers
 
