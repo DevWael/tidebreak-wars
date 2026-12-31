@@ -219,9 +219,19 @@ internal static class AbilityDrill
                 say("hides", "not seen at 50 m", w.Views[1].CanSee(s.Me) ? "seen" : "not seen", !w.Views[1].CanSee(s.Me));
                 break;
             case Effect.Hide:
-                s.Put("conscripts", s.X + 8, s.Y, 1, stance: Stance.HoldFire);
-                s.Run(Second); s.Use(); s.Run(3 * Second); // a side remembers for a moment whom it saw
-                say("hides", "not seen at 16 m", w.Views[1].CanSee(s.Me) ? "seen" : "not seen", !w.Views[1].CanSee(s.Me));
+                bool traced = false;
+                foreach (bool covers in (bool[])[false, true])
+                {
+                    var link = new Scene(unit);
+                    int plant = link.Put("fusion-plant", link.X + 34, link.Y, 1);
+                    link.World.Views[0].Light(-1, link.World.X[plant], link.World.Y[plant], TeamView.FromAbove, 20_000, int.MaxValue);
+                    link.Tell(OrderKind.Attack, target: plant);
+                    link.Run(World.BreakInTicks - 20);
+                    if (covers) link.Use();
+                    bool found = false;
+                    link.Run(80, () => found |= link.World.Views[1].CanSee(link.Me));
+                    if (!covers) traced = found; else say("not traced", "hacks unseen", $"{(link.World.IsHacked(plant) ? "hacked" : "not hacked")}, {(found ? "seen" : "not seen")}; without it {(traced ? "seen" : "not seen")}", link.World.IsHacked(plant) && !found && traced);
+                }
                 break;
             case Effect.Decoys:
                 for (int n = 0; n < 4; n++) s.Put("halberd", s.X + 4 + n * 4, s.Y + 3);
@@ -302,6 +312,19 @@ internal static class AbilityDrill
     /// <summary>In peace nobody uses it by himself, and in a fight whoever may does.</summary>
     private static void ByItself(string unit, UnitType type, Ability art, Action<string, string, string, bool> say)
     {
+        if (type.Jet && art.Reload == 100 && art.Taken >= 100 || type.Mover == Mover.Foot && art.Holds)
+        {
+            var fight = new Scene(unit);
+            fight.World.Auto[fight.Me] = true;
+            bool bombs = art.Damage > 100, digs = art.Holds, dug = false;
+            int foe = fight.Put(digs ? "sentinel-turret" : bombs ? "foundry" : "haversack", fight.X + (digs ? 15 : 90), fight.Y, 1, stance: digs ? Stance.Guard : Stance.HoldFire);
+            fight.Immortal.Add(foe); fight.Immortal.Add(fight.Me);
+            fight.World.Views[0].Light(-1, fight.World.X[foe], fight.World.Y[foe], TeamView.FromAbove, 30_000, int.MaxValue);
+            fight.Run(2);
+            if (!digs) fight.Tell(OrderKind.Attack, target: foe);
+            fight.Run(20 * Second, () => dug |= fight.World.Locked[fight.Me]);
+            say("in a fight", "used", dug || fight.Used > 0 ? "used" : "never", dug || fight.Used > 0);
+        }
         if (!art.Auto) return;
         var peace = new Scene(unit);
         peace.World.Auto[peace.Me] = true;
