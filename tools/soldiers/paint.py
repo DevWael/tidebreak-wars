@@ -27,18 +27,18 @@ def soiled(s, colour, much=1.0):
     y = s.P[..., 1] / 1.65    # in m of the model
     blot, fine = noise(s.P, 0.13, 19), noise(s.P, 0.035, 20, 2)
     foot = smooth(0.74, 0.12, y + 0.34 * (blot - 0.5) + 0.05 * (fine - 0.5)) # it climbs unevenly, and its edge is soft
-    knee = np.exp(-((y - 0.50) / 0.085) ** 2) * smooth(-0.2, 0.7, s.N[2]) * smooth(0.25, 0.60, blot)
-    mud = np.clip(0.80 * foot + 0.60 * knee, 0, 0.85) * much
+    knee = np.exp(-((y - 0.50) / 0.085) ** 2) * smooth(-0.2, 0.7, s.N[2]) * smooth(0.20, 0.50, blot)
+    mud = np.clip(0.90 * foot + 0.88 * knee, 0, 0.90) * much
     dust = smooth(0.52, 0.74, noise(s.P, 0.24, 21)) * 0.20 * much
     colour = colour * (1 - dust[..., None]) + DUST * colour.mean(-1, keepdims=True) * 1.5 * dust[..., None]
     return colour * (1 - mud[..., None]) + (MUD * (0.8 + 0.5 * fine)[..., None]) * mud[..., None], mud
 
 
-def cloth(s, base, weave=0.13, fold=0.24):
+def cloth(s, base, weave=0.13, fold=0.36):
     big = noise(s.P * [1, 0.6, 1], 0.20, 33) - 0.5
     fine = noise(s.P, 0.018, 34, 1) - 0.5
     worn = smooth(0.12, 0.50, s.rim) * smooth(0.3, 0.6, noise(s.P, 0.08, 35))    # ridges of folds are rubbed pale, hollows stay dark
-    colour = np.array(base) * (1 + fold * big + weave * fine + 0.30 * worn - 0.34 * smooth(0.08, 0.50, s.deep))[..., None]
+    colour = np.array(base) * (1 + fold * big + weave * fine + 0.30 * worn - 0.58 * smooth(0.06, 0.42, s.deep))[..., None]
     colour, _ = soiled(s, colour)
     return colour, 0.93, 0.0, 0, 0.0030 * fine
 

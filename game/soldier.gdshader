@@ -18,6 +18,7 @@ uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               /
 uniform sampler2D moves : filter_linear, repeat_disable;
 uniform vec3 plain : source_color = vec3(0.56, 0.60, 0.65); // his cloth when he stands for no country
 uniform vec4 sign_ = vec4(0.30, 0.42, 0.0, 0.0); // how much larger is seen from afar: his head, what he holds, what stands on his back. The last: 1, what turns belongs to what he holds; 2, all that he carries on his back grows and not only what stands above it
+uniform float dark_below; // from the usual height the coat of the Soviet Union is one broad dark block below the belt, and legs of NATO stay pale
 uniform float warm; // how much of that is left under the coat of a country
 
 varying flat vec3 team;
@@ -135,7 +136,7 @@ void vertex() {
 	if (has > 7.5) { if (abs(man - 2.0) > 0.5 || !(has < 17.5 ? abs(country - (has - 8.0)) < 0.5 : has < 18.5 ? country > 4.5 : country < 5.5 || country > 9.5)) at = vec3(0.0, -4.0, 0.0); }
 	else if (has > 0.5 && !(has < 3.5 ? abs(has - man) < 0.5 : has < 4.5 ? man > 1.5 : has < 5.5 ? abs(man - 2.0) > 0.5 : has < 6.5 ? man < 1.5 || man > 3.5 : man > 3.5)) at = vec3(0.0, -4.0, 0.0);
 	NORMAL = normalize(normal);
-	VERTEX = at * (1.0 + 0.19 * high + 0.14 * far) + NORMAL * (0.026 * high + 0.045 * far); // from the normal height he is a little taller and stouter, or he would be a thin line
+	VERTEX = at * (1.0 + 0.25 * high + 0.14 * far) + NORMAL * (0.026 * high + 0.045 * far); // from the normal height he is a little taller and stouter, or he would be a thin line
 	if (IN_SHADOW_PASS) VERTEX -= NORMAL * 0.030; // what throws his shade is slimmer than he is, or it would lie in dots on his face
 	TANGENT = normalize(along);
 	BINORMAL = normalize(cross(NORMAL, TANGENT)) * hand;
@@ -167,6 +168,7 @@ void fragment() {
 		coat = mix(coat, vec3(dot(coat, vec3(0.3, 0.6, 0.1))), 0.05) * 1.25 + 0.018;
 		// The inside of a coat, and his legs under it, were painted in the dark: where it opens there would be a black hole.
 		painted = coat * (body.y < 0.97 ? max(bright, 0.10) : bright) * mix(1.36, 2.35, far);
+		painted *= 1.0 - 0.80 * dark_below * smoothstep(0.0, 0.30, far) * smoothstep(1.02, 0.94, body.y);
 	} else if (stuff > 0.5) {
 		mark = 1.0;
 		painted = side_mark(team, enemy, body, 0.34, far) * (0.10 + 1.35 * bright) * 1.55 + team * 0.10 * far;
@@ -178,7 +180,7 @@ void fragment() {
 	if (high > 0.0 && stuff > -0.5 && stuff < 2.5 && mark < 0.5) {
 		float most = max(max(colour.r, colour.g), colour.b), strong = most > 0.001 ? (most - min(min(colour.r, colour.g), colour.b)) / most : 0.0;
 		float seen_ = max(smoothstep(-0.1, 0.4, facing.y), smoothstep(0.1, 0.5, -facing.z)) * smoothstep(0.50, 0.85, body.y);
-		float covers = high * seen_ * (0.85 - 0.60 * head) * (stuff > 1.5 ? 1.0 : 1.0 - smoothstep(0.35, 0.60, strong)) * (1.0 - colour.a);
+		float covers = high * seen_ * (0.85 - 0.85 * head) * (stuff > 1.5 ? 1.0 : 1.0 - smoothstep(0.35, 0.60, strong)) * (1.0 - colour.a);
 		painted = mix(painted, side_mark(team, enemy, body, 0.34, far) * (0.55 + 0.9 * bright), covers);
 		mark = 0.7 * covers;
 	}
