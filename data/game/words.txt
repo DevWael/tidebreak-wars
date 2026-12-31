@@ -216,7 +216,7 @@ sea: Can swim, but slowly and without shooting
 [grenadiers]
 job: Cheap soldiers with rocket grenades. They often miss enemies who keep moving.
 strong: Tanks, vehicles, ships
-weak: Soldiers with rifles, fast vehicles
+weak: Soldiers with rifles
 sea: Can swim, but slowly and without shooting
 [sappers]
 job: Repair buildings, vehicles and ships. They can also take an enemy building that is badly damaged. No weapon.
