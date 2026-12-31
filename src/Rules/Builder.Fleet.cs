@@ -101,7 +101,7 @@ public sealed partial class Builder
         }
         if (tick < _sailAt) return;
         _sailAt = tick + 4 * Second;
-        int[] guns = [.. fleet.Where(i => HitsGround(_world.TypeOf(i)) && (_role[i] == Post.Sailor || _world.Health[i] > _world.TypeOf(i).Health * 60))], away = [.. guns.Where(i => _role[i] == Post.Sailor)], ready = [.. guns.Where(i => _role[i] == Post.Army && _world.Order[i] != OrderKind.Attack && (Drifts || !IsLate(i) && tick - _sentAt[i] > Settling))];
+        int[] guns = [.. fleet.Where(i => HitsGround(_world.TypeOf(i)) && (_role[i] == Post.Sailor || _world.Health[i] > _world.TypeOf(i).Health * 60))], away = [.. guns.Where(i => _role[i] == Post.Sailor)], ready = [.. guns.Where(i => _role[i] == Post.Army && _world.Order[i] != OrderKind.Attack && _restsUntil[i] <= tick && (Drifts || !IsLate(i) && tick - _sentAt[i] > Settling))];
         if (guns.Length == 0) return;
         _comes = HighWaterWithin(90 * Second); // who is there a little early waits for it
         if (away.Length > 0) Steer(away);

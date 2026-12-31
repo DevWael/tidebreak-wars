@@ -249,7 +249,7 @@ Now a place where one did not pay for itself is left alone for two minutes, and 
 | Fell before it had paid, a match (10 matches each, Admiral) | 47 before, 26 now | 51 before, 19 now |
 | With it against without it, 120 new matches each | Admiral 57.5 % ± 2.6 | Hard 56.2 % ± 3.4 |
 
-Whether as many matches end with it is being counted.
+**What it costs:** Admiral against Admiral, both with it, 6 of 80 matches were still open after 60 minutes, and 0 of the same 80 without it (3 and 3 of 40 on Storm Coast and Great Delta). They last 1 and 3.5 minutes longer. That is probably more than chance, because the weaker side throws less away too. It is being counted once more.
 
 ## Tried, and out again
 
