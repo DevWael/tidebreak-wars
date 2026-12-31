@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
+import rest
 from rig import *  # noqa: F401,F403
 from rig import ARM_L, ARM_R, BONES, CAPE, CHEST, FRONT, HEAD, HIPS, ITEM, PACK, TAIL, UP, WEAPON, WHEEL, WHEEL2, Bones, Pose, between, facing, pitch, roll, turn, unit, yaw
 
@@ -151,7 +152,7 @@ def idle(s, u, t, kind):
     """0: he breathes and shifts his weight. 1: he looks around. 2: he puts his helmet right, and looks at what he holds."""
     p = Pose(s.bones)
     breath, shift = np.sin(TAU * round(t / 3.4) * u), wave(u)
-    gaze, nod, bow = 0.10 * wave(u, 1, 0.3), 0.03 * wave(u, 2), 0.0
+    gaze, nod, bow = key(u, (0, 0.10), (0.16, 0.42), (0.40, 0.38), (0.52, -0.30), (0.78, -0.36), (0.92, 0.10), (1, 0.10)), 0.05 * wave(u, 2), 0.0
     if kind == 1:
         gaze = key(u, (0, 0), (0.10, 0.75), (0.30, 0.85), (0.44, -0.55), (0.52, -0.80), (0.72, -0.70), (0.86, 0), (1, 0))
         nod = key(u, (0, 0), (0.2, -0.06), (0.5, 0.05), (0.65, -0.12), (0.86, 0), (1, 0))
@@ -191,7 +192,7 @@ def fiddle(s, p, bow, lift):
 
 
 # How far he comes with one left and one right step, in m of his own size.
-STRIDES = dict(walk=1.42, run=2.30, press=1.50)
+STRIDES = dict(walk=1.42, run=2.30, press=1.50, dash=2.30)
 
 
 def gait(s, u, kind, long):
@@ -216,12 +217,12 @@ def gait(s, u, kind, long):
             tilt = key(t, (0, 0.95 if run else 0.62), (0.30, 1.15 if run else 0.55), (0.72, -0.05), (1, -0.16 if run else -0.34))
         feet.append((side, [w * side, y, z], tilt))
     # Highest in the middle of the flight when he runs, over the standing leg when he walks.
-    low, up = (-0.070, 0.040) if run else (-0.045, 0.022)
+    low, up = (-0.085, 0.040) if run else (-0.045, 0.022)
     phase = u - stance / 2
     bob = low + up * (-np.cos(2 * TAU * phase) if run else np.cos(2 * TAU * phase))
     sway = (0.012 if run else 0.026) * np.cos(TAU * phase)
     step_ = np.cos(TAU * u)    # 1: the left foot is ahead
-    lean = 0.20 if run else 0.05
+    lean = 0.30 if run else 0.06
     motion = dict(bob=bob, sway=sway, step=step_, lean=lean, hips=yaw(-0.13 * step_) @ pitch(lean * 0.6) @ roll(0.05 * np.cos(TAU * phase)), feet=feet)
     motion["beat"] = np.cos(2 * TAU * (phase + 0.05))
     return p, motion
@@ -231,7 +232,7 @@ def goes(s, u, t, kind):
     """Walk, run, and press: ahead with the weapon at the shoulder."""
     p, m = gait(s, u, "walk" if kind == "press" else kind, STRIDES[kind] * s.pace)
     twist, run = m["step"], kind == "run"
-    head = yaw(0.04 * twist) @ pitch(0.07 if run else 0.04)
+    head = yaw(0.04 * twist) @ pitch(0.10 if run else 0.04)
     if kind == "press":
         a = s.aim_body(p)
         p.body([m["sway"] * 0.6, m["bob"] - 0.055, 0], yaw(-0.22) @ m["hips"], a["chest"] @ pitch(0.05), a["head"], a.get("shrug", (0, 0)))
@@ -1386,7 +1387,8 @@ def moves_of(s):
         out |= dict(lie=(3.0, 5, True, lambda u, t: shoots(s, u, t, "lie", False)), fire_lie=(0.55, 24, False, lambda u, t: shoots(s, u, t, "lie", True)))
     out |= s.more()
     if isinstance(s, (Rifle, Old, Long, Launcher, Rocket, Tool, Lance)):
-        out |= dict(salute=(3.4, 5, True, lambda u, t: salutes(s, u, t)))    # the last one, so that all others keep their rows
+        out |= dict(salute=(3.4, 5, True, lambda u, t: salutes(s, u, t)))    # after those above, so that all others keep their rows
+    out |= rest.all_of(s)
     return out
 
 
@@ -1409,7 +1411,7 @@ def write(name):
             made.append(made[0])    # so that the last row can be mixed with the first
         table[move] = dict(first=len(rows), rows=count, seconds=seconds, loops=loops)
         if move in STRIDES:
-            table[move]["stride"] = s.strides[move] if s.strides else STRIDES[move] * s.pace
+            table[move]["stride"] = s.strides[move] if s.strides and move in s.strides else STRIDES[move] * s.pace
         rows += made
     data = np.array(rows)
     # Two neighbours are mixed number by number, so their turns must not have opposite signs.
@@ -1424,5 +1426,6 @@ def write(name):
 
 
 if __name__ == "__main__":
+    sys.modules["moves"] = sys.modules["__main__"]    # for rest.py
     for style in sys.argv[1:] or STYLES:
         write(style)
