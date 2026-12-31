@@ -65,9 +65,9 @@ public sealed partial class World
         if (way < 0)
         {
             (long hx, long hy) = OwnPlace(X[i], Y[i], turned);
-            way = !again ? WayTo(gx - hx, gy - hy) : !turned ? WayTo(FaceX[i], FaceY[i]) : WayTo(-FaceX[i], Map.Plan.Facing ? FaceY[i] : -FaceY[i]); // it lies there already: the others will follow its bow
+            way = !again ? WayTo(gx - hx, gy - hy) : _berth[i] > 0 ? OwnWay(_berth[i] - 1, turned) : !turned ? WayTo(FaceX[i], FaceY[i]) : WayTo(-FaceX[i], Map.Plan.Facing ? FaceY[i] : -FaceY[i]); // it lies there already: the others will follow its bow
         }
-        bool calm = Map.NeverCloses(Mover.Ship, goal), careful = again || !IsNarrowWater(own, region, turned);
+        bool calm = again || Map.NeverCloses(Mover.Ship, goal), careful = again || !IsNarrowWater(own, region, turned);
         // A submarine that is sent to where it could not hide at ebb would leave again by itself later. So it goes to deep water at once if there is any close by. If not, the order counts.
         int cell = -1;
         if (TypeOf(i).Dives > 0 && Stances[i] != Stance.HoldGround && !IsAlwaysDeep(goal))
@@ -250,7 +250,9 @@ public sealed partial class World
     /// <summary>After an attack or a patrol, when it is quiet: a friend lies so near that a player could not tell them apart.</summary>
     private bool LiesTooTight(int i)
     {
-        if (!Has(i, Wit.Berths) || Order[i] != OrderKind.None || _guard[i] >= 0 || Aim[i] >= 0 || Locked[i] || Stances[i] == Stance.HoldGround || Quiet(i) < 5 * Tide.TicksPerSecond || !Map.NeverCloses(Mover.Ship, CellOf(i))) return false;
+        if (!Has(i, Wit.Berths) || Order[i] != OrderKind.None || _guard[i] >= 0 || Aim[i] >= 0 || Locked[i] || Stances[i] == Stance.HoldGround || Quiet(i) < 5 * Tide.TicksPerSecond) return false;
+        // It fled from the falling water to the very edge of the deep, and a push would set it aground. So it lies down where the water stays.
+        if (!Map.NeverCloses(Mover.Ship, CellOf(i))) return Map.Clock.Phase(Tick) is TidePhase.Flood or TidePhase.Falling && !Map.IsClosed(Mover.Ship, CellOf(i), Tick);
         for (int o = 0; o < Count; o++)
         {
             if (o == i || !Alive[o] || Kind[o] != Mover.Ship || Team[o] != Team[i] || Order[o] != OrderKind.None) continue;
@@ -308,14 +310,14 @@ public sealed partial class World
     /// <summary>A fleet with an order often waits at the mouth of a bay until the water is high enough. All turn the bow the way they are going to sail, and drift apart where hull lies at hull.</summary>
     private void LieWaiting(int i, ref int moveX, ref int moveY)
     {
-        if (!Has(i, Wit.Berths) || Aim[i] >= 0) return;
+        if (!Has(i, Wit.Berths) || Aim[i] >= 0 || Order[i] is not (OrderKind.Move or OrderKind.AttackMove) || _goal[i] <= PathFinder.Safety && _later[i] < 0) return; // not when it flees
         List<PathFinder.Stop> path = _path[i];
         if (_next[i] < path.Count)
         {
             // The way over the place that is closed now: it is the same for all who wait for it, wherever they lie.
             int gate = _next[i];
             while (gate < path.Count - 1 && gate < _next[i] + 60 && path[gate].NotBefore <= Tick) gate++;
-            if (path[gate].NotBefore <= Tick) return; // it only lets somebody through
+            if (path[gate].NotBefore <= Tick + 8 * Tide.TicksPerSecond) return; // it only lets somebody through, or goes on in a moment
             int from = gate > 0 ? path[gate - 1].Cell : CellOf(i), ahead = path[Math.Min(path.Count - 1, gate + 10)].Cell;
             (int x, int y) = _ways[WayTo(Map.CentreX(ahead) - Map.CentreX(from), Map.CentreY(ahead) - Map.CentreY(from))];
             FaceTowards(i, x, y);
@@ -337,7 +339,7 @@ public sealed partial class World
         int far = Numbers.Sqrt(awayX * awayX + awayY * awayY);
         if (far == 0) return;
         int cell = CellOf(i), there = Map.CellAt((int)Math.Clamp(X[i] + awayX * 4000 / far, 0, Map.Width * Map.CellSize - 1), (int)Math.Clamp(Y[i] + awayY * 4000 / far, 0, Map.Height * Map.CellSize - 1));
-        if (!Map.Has(there) || !Map.IsSafe(Team[i], Mover.Ship, there) || Map.NeverCloses(Mover.Ship, cell) && !Map.NeverCloses(Mover.Ship, there)) return; // never towards the shallows
+        if (!Map.Has(there) || !Map.IsSafe(Team[i], Mover.Ship, there) || !Map.NeverCloses(Mover.Ship, there)) return; // never towards the shallows
         (moveX, moveY) = ((int)(awayX * DriftPace / far), (int)(awayY * DriftPace / far));
     }
 }

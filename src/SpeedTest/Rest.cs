@@ -10,10 +10,10 @@ internal static class Rest
 
     private sealed class Sum
     {
-        public long Looks, Inside, Tight, Berth, Beside, Askew;
+        public long Afloat, Aground, Looks, Inside, Tight, Berth, Beside, Askew;
         public double Air;
         public readonly Dictionary<string, int> Why = [], What = [], Cross = [];
-        public void Add(Sum o) { Looks += o.Looks; Inside += o.Inside; Tight += o.Tight; Berth += o.Berth; Beside += o.Beside; Askew += o.Askew; Air += o.Air; foreach ((string k, int v) in o.Why) Why[k] = Why.GetValueOrDefault(k) + v; foreach ((string k, int v) in o.What) What[k] = What.GetValueOrDefault(k) + v; foreach ((string k, int v) in o.Cross) Cross[k] = Cross.GetValueOrDefault(k) + v; }
+        public void Add(Sum o) { Afloat += o.Afloat; Aground += o.Aground; Looks += o.Looks; Inside += o.Inside; Tight += o.Tight; Berth += o.Berth; Beside += o.Beside; Askew += o.Askew; Air += o.Air; foreach ((string k, int v) in o.Why) Why[k] = Why.GetValueOrDefault(k) + v; foreach ((string k, int v) in o.What) What[k] = What.GetValueOrDefault(k) + v; foreach ((string k, int v) in o.Cross) Cross[k] = Cross.GetValueOrDefault(k) + v; }
         public override string ToString() => $"{Looks,7} looks: {100.0 * Inside / Math.Max(1, Looks),5:F1} % in another, {100.0 * Tight / Math.Max(1, Looks),5:F1} % closer than 1.5 m, {Air / Math.Max(1, Looks),5:F1} m of air (at most 20), {100.0 * Berth / Math.Max(1, Looks),3:F0} % with a berth, {100.0 * Askew / Math.Max(1, Beside),3:F0} % of those with a neighbour within 12 m have the bow another way\n        all: {string.Join(", ", What.OrderByDescending(w => w.Value).Take(8).Select(w => $"{w.Key} {w.Value}"))}\n        bows: {string.Join(", ", Cross.OrderByDescending(w => w.Value).Take(10).Select(w => $"{w.Key} {w.Value}"))}\n        in another: {string.Join(", ", Why.OrderByDescending(w => w.Value).Take(8).Select(w => $"{w.Key} {w.Value}"))}";
     }
 
@@ -25,7 +25,7 @@ internal static class Rest
         Parallel.For(0, plays, new ParallelOptions { MaxDegreeOfParallelism = 4 }, n => all[n] = One(map, (ulong)(from + n), minutes, without, args.Contains("say")));
         Sum ships = new(), cars = new(), docks = new();
         foreach ((Sum s, Sum c, Sum d) in all) { ships.Add(s); cars.Add(c); docks.Add(d); }
-        Console.WriteLine($"{map}, {plays} matches of Hard against Hard, up to minute {minutes}\n  ships    {ships}\n  within 80 m of the dock {docks}\n  vehicles {cars}");
+        Console.WriteLine($"{map}, {plays} matches of Hard against Hard, up to minute {minutes}\n  ships    {ships}\n  {100.0 * ships.Aground / Math.Max(1, ships.Aground + ships.Afloat):F2} % of all ships are aground\n  within 80 m of the dock {docks}\n  vehicles {cars}");
         return 0;
     }
 
@@ -48,6 +48,7 @@ internal static class Rest
             {
                 if (!world.Alive[i] || world.Kind[i] is not (Mover.Ship or Mover.Land or Mover.Hover)) continue;
                 int id = world.IdOf(i);
+                if (world.Kind[i] == Mover.Ship) { if (world.Map.IsClosed(Mover.Ship, world.CellOf(i), world.Tick)) ships.Aground++; else ships.Afloat++; }
                 if (!last.TryGetValue(id, out var was) || Math.Abs(was.X - world.X[i]) + Math.Abs(was.Y - world.Y[i]) > 5000) { last[id] = (world.X[i], world.Y[i], world.Tick); continue; }
                 if (world.Tick - was.Since >= 10 * Second && !(world.Kind[i] == Mover.Ship && world.Map.IsClosed(Mover.Ship, world.CellOf(i), world.Tick))) rest.Add(i);
             }
