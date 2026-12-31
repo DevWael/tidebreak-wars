@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public partial class Main
 {
     /// <summary>The host gives a round up for all. It counts as lost, and everybody is on the map again.</summary>
-    private void AskToGiveUp(Control over) => over.AddChild(new EndQuestion(T("This battle counts as lost"), T("Give up"), () => GiveUpRound(false)));
+    private void AskToGiveUp(Control over) => over.AddChild(new EndQuestion(Friends is { Persons.Count: > 1 } ? T("This battle ends for all and counts as lost") : T("This battle counts as lost"), T("Give up"), () => GiveUpRound(false)));
 
     internal void GiveUpRound(bool won)
     {

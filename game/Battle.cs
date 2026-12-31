@@ -398,6 +398,7 @@ public partial class Battle : Node3D
         if (Replay == null) HearCommanders();
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Won ? "victory" : "defeat"); DropCapture(); Finished?.Invoke(); return false; }
         NoteTheFallen();
+        WatchFriends();
         NoteTheGoal();
         if (Watching) _orders.Clear();
         Greet();

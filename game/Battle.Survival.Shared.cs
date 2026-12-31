@@ -104,17 +104,31 @@ public partial class Battle
                 Received?.Invoke(who, $"+{(happened.X > 0 ? happened.X : happened.Y):N0}", happened.X > 0); // it flies: no text beside it
                 _sounds.Play("promote");
                 break;
-            case EventKind.PlayerDown:
-                Vector3 place = GroundOf(Map.Home(Match.World.StartOf(who), Mover.Land));
-                Alerts.Add(AlertKind.AllyOut, place, side: Side).Text = who == Player ? T("You have no base") : T($"{Sides.PlayerName(who)} has no base");
-                Defeated?.Invoke(new(Sides.PlayerName(who), Sides.NationOf(who), Side, true, who == Player ? T("A friend can give you a base vehicle") : T("Give a base vehicle"), Down: true));
-                _sounds.Play("lost");
-                break;
-            case EventKind.PlayerUp:
-                // It comes to him where it was made, far away: the picture of it leads there, and so does the key for the base.
-                if (who == Player && Moving is >= 0 and var vehicle) Alerts.Add(AlertKind.Built, Now.Place[vehicle], vehicle, Now.Type[vehicle]);
-                _sounds.Play("taken");
-                break;
+            case EventKind.PlayerDown: TellDown(who); break;
+            case EventKind.PlayerUp: TellUp(who); break;
         }
+    }
+
+    /// <summary>In a usual match with friends the rules send no word of it: what is seen now is compared with what was seen before.</summary>
+    private void WatchFriends()
+    {
+        if (Replay != null) return;
+        foreach (FriendView friend in Now.Friends)
+            if (_before.FriendOf(friend.Player) is { } was && was.Down != friend.Down) { if (friend.Down) TellDown(friend.Player); else TellUp(friend.Player); }
+    }
+
+    private void TellDown(int who)
+    {
+        Vector3 place = GroundOf(Map.Home(Match.World.StartOf(who), Mover.Land));
+        Alerts.Add(AlertKind.AllyOut, place, side: Side).Text = who == Player ? T("You have no base") : T($"{Sides.PlayerName(who)} has no base");
+        Defeated?.Invoke(new(Sides.PlayerName(who), Sides.NationOf(who), Side, true, who == Player ? T("A friend can give you a base vehicle") : T("Give a base vehicle"), Down: true));
+        _sounds.Play("lost");
+    }
+
+    private void TellUp(int who)
+    {
+        // It comes to him where it was made, far away: the picture of it leads there, and so does the key for the base.
+        if (who == Player && Moving is >= 0 and var vehicle) Alerts.Add(AlertKind.Built, Now.Place[vehicle], vehicle, Now.Type[vehicle]);
+        _sounds.Play("taken");
     }
 }
