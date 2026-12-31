@@ -46,9 +46,7 @@ Lasts 1 s; ready again after 40 s; works 20 m around.
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Everybody |
+**Weak against:** Everybody
 
 Everybody beats it.
 

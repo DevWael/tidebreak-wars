@@ -35,8 +35,6 @@ The [Iron Zeppelin](Iron-Zeppelin) is tied up here. Below are 2 places for fight
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Bombers, artillery |
+**Weak against:** Bombers, artillery
 
 Bombers and artillery. It is high, everybody sees it.

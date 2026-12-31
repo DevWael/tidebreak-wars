@@ -32,8 +32,6 @@ It makes the power of the base. It is of brick, it is warm, and the cats know th
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Fast vehicles, bombers, artillery |
+**Weak against:** Fast vehicles, bombers, artillery
 
 Fast vehicles, bombers, artillery. It has a little more strength than the one of NATO, and that is one more bomb.

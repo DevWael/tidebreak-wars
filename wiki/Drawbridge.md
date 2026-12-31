@@ -40,9 +40,7 @@ Two white towers at the bow, and between them a blue bridge that falls onto the 
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Ships, turrets, aircraft |
+**Weak against:** Ships, turrets, aircraft
 
 Ships, turrets and aircraft beat it. At the shore every second one inside gets out, hurt. At sea all are lost.
 

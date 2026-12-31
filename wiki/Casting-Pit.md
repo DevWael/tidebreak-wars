@@ -37,9 +37,7 @@ A player has only one pit and one Domna.
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Bombers, artillery, tanks |
+**Weak against:** Bombers, artillery, tanks
 
 Bombers, artillery, tanks. Attack it early: it has less strength than what comes out of it.
 

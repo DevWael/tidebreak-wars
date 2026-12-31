@@ -36,8 +36,6 @@ It makes ships and hovercraft, repairs them and hears submarines within 45 m. It
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Tanks, submarines, bombers |
+**Weak against:** Tanks, submarines, bombers
 
 Tanks at low water, submarines, bombers.

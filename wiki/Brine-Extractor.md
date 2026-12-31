@@ -37,8 +37,6 @@ At some places hot salt water comes out of the ground, and what is in it is wort
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Fast vehicles, engineers |
+**Weak against:** Fast vehicles, engineers
 
 It cannot defend itself. Two [Mules](Mule) break it in a short time, and engineers take it. A hacker lets it work for the other side for some seconds.

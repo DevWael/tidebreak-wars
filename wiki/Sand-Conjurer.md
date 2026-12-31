@@ -43,9 +43,7 @@ Lasts 18 s; ready again after 45 s; works 28 m around.
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | All enemies |
+**Weak against:** All enemies
 
 No weapon. Those who are already close see into the storm and hit him.
 

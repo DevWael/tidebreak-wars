@@ -265,7 +265,8 @@ def unit_page(unit):
     out += ["## How to use it", "", own.get("How to use it", ""), "", picture(f"strike-{unit['id']}.webp", f"{unit['name']} at work") if unit["id"] in POWERS else picture(f"battle-{unit['id']}.webp", f"{unit['name']} in battle", fights(unit)), ""]
     out += ["## What beats it and what it beats", ""]
     if say.get("strong") or say.get("weak"):
-        out += ["| Strong against | Weak against |", "| --- | --- |", f"| {say.get('strong', '—')} | {say.get('weak', '—')} |", ""]
+        # A building without a gun is strong against nobody: then only the other half is said.
+        out += ["| Strong against | Weak against |", "| --- | --- |", f"| {say['strong']} | {say.get('weak', '—')} |", ""] if say.get("strong") else [f"**Weak against:** {say['weak']}", ""]
     out += [own.get("What beats it and what it beats", ""), ""]
     does = damage_table(guns)
     if does:

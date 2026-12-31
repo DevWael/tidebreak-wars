@@ -22,6 +22,8 @@ France hides its big weapon in the water. You choose three places, one for each 
 
 <br clear="right">
 
+![Submarine Pen from near](images/near-strike-submarine.webp)
+
 ## The plan
 
 ![Submarine Pen from the side, the front and above](images/plan-strike-submarine.webp)

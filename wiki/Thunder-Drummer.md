@@ -38,9 +38,7 @@ Friends near him move and shoot 25% faster, soldiers as well as vehicles. Nobody
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | All enemies |
+**Weak against:** All enemies
 
 No weapon, little strength. A sniper or a bomb looks for him first.
 

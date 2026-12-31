@@ -40,8 +40,6 @@ It stands in the water at the shore, so it needs a place where the sea reaches t
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Tanks, submarines, bombers |
+**Weak against:** Tanks, submarines, bombers
 
 Tanks at low water, when suddenly there is a dry way to it. Submarines and bombers at any time.

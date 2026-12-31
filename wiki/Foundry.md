@@ -33,8 +33,6 @@ A blast furnace, a long black belt, and a gate with yellow lines. It makes all v
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Engineers, bombers, artillery |
+**Weak against:** Engineers, bombers, artillery
 
 Engineers, bombers, artillery. It has more strength than the hall of NATO.

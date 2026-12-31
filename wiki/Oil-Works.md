@@ -34,8 +34,6 @@ A blue horse of iron nods, a flame burns, money comes: 420 a minute for the firs
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Engineers, bombers, artillery |
+**Weak against:** Engineers, bombers, artillery
 
 Engineers, bombers, artillery.

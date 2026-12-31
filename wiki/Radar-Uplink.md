@@ -38,8 +38,6 @@ It also sees 120 m around it.
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Bombers, artillery |
+**Weak against:** Bombers, artillery
 
 Bombers and artillery. A spy stops your small map here.

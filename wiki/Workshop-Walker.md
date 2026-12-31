@@ -46,9 +46,7 @@ Ready again after 40 s; works 8 m around.
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | All enemies |
+**Weak against:** All enemies
 
 It has no weapon. Whoever gets past its guards has it.
 

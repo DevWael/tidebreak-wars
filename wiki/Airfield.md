@@ -38,8 +38,6 @@ Jets and drones are made here. There is room for 3 jets: they land, load, are re
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Bombers, artillery |
+**Weak against:** Bombers, artillery
 
 Bombers and artillery. When it is lost, your jets have nowhere to load, and in the air they are only noise.

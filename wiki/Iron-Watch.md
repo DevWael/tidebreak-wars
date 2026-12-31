@@ -25,6 +25,8 @@ It looks, it turns, it shoots with four guns at once. It also shoots down missil
 
 <br clear="right">
 
+![Iron Watch from near](images/near-iron-watch.webp)
+
 ## The plan
 
 ![Iron Watch from the side, the front and above](images/plan-iron-watch.webp)

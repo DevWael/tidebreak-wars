@@ -37,9 +37,7 @@ What it can do is what the [Command Bastion](Command-Bastion) can do: you can bu
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | All enemies |
+**Weak against:** All enemies
 
 No weapon. Guard it.
 

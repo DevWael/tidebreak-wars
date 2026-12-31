@@ -27,6 +27,8 @@ When it stops, it sits down and is a boat like others.
 
 <br clear="right">
 
+![Ricochet from near](images/near-ricochet.webp)
+
 ## The plan
 
 ![Ricochet from the side, the front and above](images/plan-ricochet.webp)

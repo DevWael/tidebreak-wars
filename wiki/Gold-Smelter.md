@@ -33,8 +33,6 @@ The [crawlers](Gold-Crawler) bring the gold here. One comes with the building. I
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Engineers, bombers, artillery |
+**Weak against:** Engineers, bombers, artillery
 
 Engineers, bombers, artillery.

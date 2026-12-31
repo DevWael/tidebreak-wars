@@ -21,6 +21,8 @@ It fires twelve shells anywhere on the map. You move the target while it shoots,
 
 <br clear="right">
 
+![Thunder Gun from near](images/near-thunder-gun.webp)
+
 ## The plan
 
 ![Thunder Gun from the side, the front and above](images/plan-thunder-gun.webp)

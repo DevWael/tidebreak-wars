@@ -38,9 +38,7 @@ Riveted steel, a broad mouth in front that opens, a row of round windows. It is 
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Turrets against aircraft, fighters |
+**Weak against:** Turrets against aircraft, fighters
 
 Turrets against aircraft and fighters. It has no weapon.
 

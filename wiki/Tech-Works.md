@@ -33,8 +33,6 @@ Heavy tanks, submarines, the airship and the big weapons need this house. It see
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Bombers, artillery |
+**Weak against:** Bombers, artillery
 
 Bombers and artillery. While it is gone, the large things wait.

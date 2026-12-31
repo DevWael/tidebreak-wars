@@ -37,8 +37,6 @@ It is the first building of every match, and mostly the second and the fifth as 
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Fast vehicles, bombers, artillery |
+**Weak against:** Fast vehicles, bombers, artillery
 
 Fast vehicles, bombers and artillery look for it first, and they are right. [Hackers](Hacker) and spies of the other side come for it, too.

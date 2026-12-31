@@ -36,8 +36,6 @@ A white hall with blue ribs, a crane at the door, black and yellow lines on the 
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Engineers, bombers, artillery |
+**Weak against:** Engineers, bombers, artillery
 
 Engineers like it: whoever takes it builds the tanks of the other side. Bombers and artillery break it.

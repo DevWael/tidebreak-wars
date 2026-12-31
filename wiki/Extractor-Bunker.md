@@ -34,8 +34,6 @@ A gold wheel turns under an iron frame, thick walls around it. It earns as much 
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Fast vehicles, engineers |
+**Weak against:** Fast vehicles, engineers
 
 Engineers are worse than guns: they take it, walls and all. Fast vehicles come for it when it is alone.

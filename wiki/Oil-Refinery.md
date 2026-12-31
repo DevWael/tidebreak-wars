@@ -38,8 +38,6 @@ When it falls it burns everything near it.
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Engineers, bombers, artillery |
+**Weak against:** Engineers, bombers, artillery
 
 Engineers, bombers, artillery. Beside a power plant it can set fire to its neighbours.
