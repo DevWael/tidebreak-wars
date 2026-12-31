@@ -581,8 +581,9 @@ public partial class SelfTest(Main main) : Node
         Check("the announcer spoke", sounds.Voices.NewsLines > 0);
         Check("calm music plays before the fight", main.Music.Now == Music.Mood.Calm && main.Music.Playing, $"{main.Music.Now}");
         battle.SkipTo(int.MaxValue);
-        await Until(() => main.HasScreen, 60);
-        Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Play again") != null && Fits(), $"{battle.Now.Winner} {main.HasScreen} {FindButton(main, "Play again") != null} {Fits()}");
+        ulong ended = Time.GetTicksMsec();
+        await Until(() => main.HasScreen, Graphics.InOneRound ? 1800 : 60); // its picture waits in one line with the shaders, and without a graphics card they take long
+        Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Play again") != null && Fits(), $"{battle.Now.Winner} {main.HasScreen} {FindButton(main, "Play again") != null} {Fits()} after {Time.GetTicksMsec() - ended} ms");
         await Press("Send feedback");
         Check("the notes have the whole report", FindButton(main, "Copy") != null && Find<Label>(main).Any(l => l.Text.Contains($"Version {Main.Version}. Wadden Sea, ") && l.Text.Contains("frames a second")));
         Check("the ending has its own music", main.Music.Now is Music.Mood.Won or Music.Mood.Lost && main.Music.Playing);
