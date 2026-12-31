@@ -3,6 +3,7 @@ import numpy as np
 
 import land as l
 from land import Land
+from make_models import noise, smooth
 
 
 def fence(m):
@@ -29,13 +30,25 @@ def wall(m):
         m.face(rows[n][::-1] if n else rows[n], "drywall")
 
 
-def hedge(m):
+def hedge(m, seed=1):
+    """A hedge that nobody has cut for some years: humps, holes and a thin foot."""
+    dice = np.random.default_rng(seed)
+    xs = np.linspace(-2.25, 2.25, 9)
     rows = []
-    for x, h, w in ((-2.2, 1.35, 0.62), (-1.5, 1.7, 0.85), (-0.6, 1.5, 0.72), (0.3, 1.85, 0.92), (1.2, 1.55, 0.75), (2.2, 1.4, 0.65)):
-        rows.append([[x, -0.4, w * 0.8], [x + 0.1, h * 0.45, w], [x - 0.1, h * 0.88, w * 0.62], [x, h, 0], [x + 0.1, h * 0.86, -w * 0.62], [x, h * 0.45, -w], [x, -0.4, -w * 0.8]])
-    m.sheet(np.array(rows)[::-1], "leaves", crease=70)
+    for n, x in enumerate(xs):
+        end = 0.72 if n in (0, 8) else 1.0
+        h, w = dice.uniform(1.25, 2.05) * end, dice.uniform(0.62, 1.05) * end
+        row = []
+        for a, b in ((-0.62, -0.4), (-0.95, 0.30), (-0.86, 0.66), (-0.42, 0.93), (0, 1.0), (0.46, 0.90), (0.88, 0.62), (0.95, 0.28), (0.62, -0.4)):
+            row.append([x + dice.uniform(-0.16, 0.16) * (0 < n < 8), h * b * (1 if b < 0.2 else dice.uniform(0.84, 1.12)), -w * a * dice.uniform(0.80, 1.16)])
+        rows.append(row)
+    m.sheet(np.array(rows)[::-1], "hedging", crease=80)
     for n in (0, -1):
-        m.face(rows[n][::-1] if n else rows[n], "leaves")
+        m.face(rows[n][::-1] if n else rows[n], "hedging")
+
+
+def hedge_b(m):
+    hedge(m, 5)
 
 
 def bale(m, x=0.0, z=0.0, y=0.0, angle=0.0):
@@ -188,13 +201,13 @@ def shell(m, long, wide, high, out, inside, over=False):
 
 
 def boat(m):
-    shell(m, 4.6, 1.75, 0.78, "clap_white", "plank_ochre")
+    shell(m, 4.6, 1.75, 0.78, "clap_white", "boat_in")
     with m.only(0, 2):
         m.tube([-0.35, 0.72, -1.6], [-0.2, 0.86, 1.4], 0.04, "cut_wood", 4), m.tube([0.35, 0.72, -1.5], [0.25, 0.86, 1.5], 0.04, "cut_wood", 4)
 
 
 def boat_blue(m):
-    shell(m, 5.4, 2.0, 0.92, "plank_blue", "grey_wood")
+    shell(m, 5.4, 2.0, 0.92, "plank_blue", "boat_in")
     m.box([0, 0.62, -1.7], [1.2, 0.5, 0.9], "net_rust", taper=(0.7, 0.7))
 
 
@@ -402,12 +415,21 @@ def _moss(s):
     return l.heap(((0.30, 0.36, 0.17), (0.46, 0.45, 0.30)), 0.5)(s)
 
 
-l.teach(moss=_moss)
+def _hedging(s):
+    """Leaves in clumps, light on top and nearly black between."""
+    clump, leaf = noise(s.P, 0.55, 51), noise(s.P, 0.11, 52)
+    k = smooth(0.30, 0.68, 0.55 * clump + 0.45 * leaf)
+    warm = noise(s.P, 1.3, 53)[..., None]
+    tone = np.array([0.25, 0.37, 0.14]) * (1 - warm) + np.array([0.33, 0.42, 0.17]) * warm
+    return tone * (0.34 + 0.95 * k)[..., None], 0.95, 0, 0, 0.09 * k
+
+
+l.teach(boat_in=l.boards((0.86, 0.72, 0.50), 0.3, False, 0.2), moss=_moss, hedging=_hedging)
 
 ALL = [("fence", fence), ("gate", gate), ("wall", wall), ("hedge", hedge), ("bale", bale), ("bales", bales), ("haycock", haycock), ("haystack", haystack), ("stook", stook), ("cart", cart), ("scarecrow", scarecrow), ("trough", trough),
        ("hives", hives), ("pole", pole), ("signpost", signpost), ("milestone", milestone), ("cairn", cairn), ("bench", bench), ("crates", crates), ("netrack", netrack), ("nets", nets), ("pots", pots), ("boat", boat), ("boat-blue", boat_blue),
        ("boat-over", boat_over), ("ribs", ribs), ("stakes", stakes), ("drift", drift), ("trunk", trunk), ("stump", stump), ("logs", logs), ("coop", coop), ("outhouse", outhouse), ("garden", garden), ("beans", beans), ("glasshouse", glasshouse),
-       ("footbridge", footbridge), ("hedgehog", hedgehog), ("pillbox", pillbox), ("oldgun", oldgun), ("chapel", chapel), ("stones", stones), ("ferns", ferns), ("caps", caps), ("stall", stall), ("stall-blue", stall_blue), ("well", well), ("washing", washing)]
+       ("footbridge", footbridge), ("hedgehog", hedgehog), ("pillbox", pillbox), ("oldgun", oldgun), ("chapel", chapel), ("stones", stones), ("ferns", ferns), ("caps", caps), ("stall", stall), ("stall-blue", stall_blue), ("well", well), ("washing", washing), ("hedge-b", hedge_b)]
 
 
 def things():

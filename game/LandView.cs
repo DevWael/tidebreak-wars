@@ -13,26 +13,29 @@ public partial class LandView : Node3D
     private readonly List<MultiMesh> _groups = [];
 
     /// <summary>These throw a shadow; the others are too small for it to be missed.</summary>
-    private static bool IsHigh(string shape) => shape is "hedge" or "bales" or "bale" or "haystack" or "haycock" or "cart" or "pole" or "pillbox" or "chapel" or "boat" or "boat-blue" or "boat-over" or "ribs" or "coop" or "outhouse" or "stall" or "stall-blue" or "well" or "glasshouse" or "logs" or "netrack" or "wall" or "crates" or "beans";
+    private static bool IsHigh(string shape) => shape is "hedge" or "hedge-b" or "bales" or "bale" or "haystack" or "haycock" or "cart" or "pole" or "pillbox" or "chapel" or "boat" or "boat-blue" or "boat-over" or "ribs" or "coop" or "outhouse" or "stall" or "stall-blue" or "well" or "glasshouse" or "logs" or "netrack" or "wall" or "crates" or "beans" or "hayrack" or "fishrack" or "tent" or "long-boat" or "wheel" or "shade" or "pigeons" or "shelter" or "mudwall";
     /// <summary>What is left out first when there shall be less.</summary>
     private static bool IsLoose(string shape) => shape is "ferns" or "stones" or "caps" or "stump" or "drift" or "stook" or "haycock";
     /// <summary>From where on nobody can see it, in m from the camera.</summary>
-    private static float Ends(string shape) => shape switch { "caps" => 90, "ferns" or "milestone" or "bench" or "pots" or "stones" => 330, "hedge" or "wall" or "pillbox" or "chapel" or "haystack" or "glasshouse" => 700, _ => 480 };
+    private static float Ends(string shape) => shape switch { "caps" => 90, "ferns" or "milestone" or "bench" or "pots" or "stones" => 330, "hedge" or "hedge-b" or "wall" or "pillbox" or "chapel" or "haystack" or "glasshouse" => 700, _ => 480 };
 
     public LandView(Terrain terrain)
     {
         LandPlan plan = terrain.Land.Worked;
         if (plan.Things.Count == 0) return;
-        ShaderMaterial paint = PaintOf(terrain);
+        var paints = new Dictionary<string, ShaderMaterial>();
         foreach (var group in plan.Things.GroupBy(t => (t.Shape, X: Mathf.FloorToInt(t.X / Piece), Z: Mathf.FloorToInt(t.Z / Piece))).OrderBy(g => g.Key.Shape).ThenBy(g => g.Key.X).ThenBy(g => g.Key.Z))
+        {
+            string file = LandShapes.FileOf(group.Key.Shape);
+            if (!paints.TryGetValue(file, out ShaderMaterial? paint)) paints[file] = paint = PaintOf(terrain, file);
             Draw(group.Key.Shape, [.. group], paint);
+        }
         Hang(plan, terrain);
     }
 
-    private static ShaderMaterial PaintOf(Terrain terrain)
+    private static ShaderMaterial PaintOf(Terrain terrain, string file)
     {
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://land.gdshader") };
-        string file = LandShapes.FileOf("fence");
         paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/scenery/{file}_colour.webp"));
         paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/scenery/{file}_detail.webp"));
         paint.SetShaderParameter("trails", terrain.Trails.Texture);

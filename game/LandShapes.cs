@@ -18,8 +18,12 @@ public static class LandShapes
     [
         new("land-west-small", 24, 4, ["a1", "a2", "a3", "a4", "h1", "h2", "h3"]),
         new("land-west-large", 24, 4, ["b1", "b2", "b3", "church", "f1", "f2"]),
+        new("land-north", 24, 4, ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8"]),
+        new("land-south", 24, 4, ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"]),
+        new("land-sun", 24, 4, ["d1", "d2", "d3", "d4", "d5", "d6"]),
+        new("land-few", 10, 4, ["hayrack", "fishrack", "tent", "sledge", "long-boat", "wheel", "jars", "shade", "salt", "pigeons", "bamboo", "mudwall", "shelter", "drying"]),
         new(Small, 9, 7, ["fence", "gate", "wall", "hedge", "bale", "bales", "haycock", "haystack", "stook", "cart", "scarecrow", "trough", "hives", "pole", "signpost", "milestone", "cairn", "bench", "crates", "netrack", "nets", "pots", "boat", "boat-blue",
-            "boat-over", "ribs", "stakes", "drift", "trunk", "stump", "logs", "coop", "outhouse", "garden", "beans", "glasshouse", "footbridge", "hedgehog", "pillbox", "oldgun", "chapel", "stones", "ferns", "caps", "stall", "stall-blue", "well", "washing"]),
+            "boat-over", "ribs", "stakes", "drift", "trunk", "stump", "logs", "coop", "outhouse", "garden", "beans", "glasshouse", "footbridge", "hedgehog", "pillbox", "oldgun", "chapel", "stones", "ferns", "caps", "stall", "stall-blue", "well", "washing", "hedge-b"]),
     ];
 
     private static readonly Dictionary<string, Family> _of = _families.SelectMany(f => f.Names.Select(n => (n, f))).ToDictionary(p => p.n, p => p.f);

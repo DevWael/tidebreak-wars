@@ -296,7 +296,8 @@ public sealed partial class LandPlan
                     bool gate = !gates[number] && n > 1 && _road[cell] < 9;
                     if (gate) gates[number] = true;
                     else if (Chance(_style.Gaps)) continue;
-                    Add(gate ? "gate" : with, at, -Mathf.Atan2(way.Y, way.X) + (Chance(0.5f) ? Mathf.Pi : 0), with == "hedge" ? Any(0.86f, 1.2f) : 1.03f, along: way);
+                    if (with == "hedge" && !gate && Chance(0.7f)) Trees.Add(new Landscape.Thing(Chance(0.035f) ? "lone" : "hedgerow", at.X + Any(-0.6f, 0.6f), at.Y + Any(-0.6f, 0.6f), Any(0.62f, 0.95f), Any(0, 6), 0.25f));
+                    Add(gate ? "gate" : with == "hedge" && Chance(0.5f) ? "hedge-b" : with, at, -Mathf.Atan2(way.Y, way.X) + (Chance(0.5f) ? Mathf.Pi : 0), with == "hedge" ? Any(0.86f, 1.0f) : 1.07f, along: way);
                 }
             }
         }
@@ -339,8 +340,8 @@ public sealed partial class LandPlan
         {
             case Crop.Stubble or Crop.Hay:
                 if (field.Luck < 0.25f) break; // it is brought in already
-                Rows(field, number, bales ? 12 : field.Crop == Crop.Hay ? 8.5f : 7, bales ? 15 : 8, 3.5f, (at, turn) => { if (Chance(0.8f)) Add(field.Crop == Crop.Stubble && !bales ? "stook" : hay, at, turn + Any(-0.5f, 0.5f), Any(0.92f, 1.1f)); });
-                Spot(bales ? "bales" : "haystack", 1, 5, 1);
+                Rows(field, number, hay == "haystack" ? 24 : bales ? 12 : field.Crop == Crop.Hay ? 8.5f : 7, hay == "haystack" ? 26 : bales ? 15 : 8, 3.5f, (at, turn) => { if (Chance(0.8f)) Add(field.Crop == Crop.Stubble && !bales && hay != "haystack" ? "stook" : hay, at, turn + Any(-0.5f, 0.5f), Any(0.92f, 1.1f)); });
+                if (hay != "haystack") Spot(bales ? "bales" : "haystack", 1, 5, 1);
                 Spot("cart", 0.4f, 5, 1.1f);
                 break;
             case Crop.Orchard:
