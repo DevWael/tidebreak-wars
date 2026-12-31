@@ -71,7 +71,7 @@ design/shots/camera-army.jpg | units land | camera-army | <stage> "volt-trooper,
 design/shots/camera-rain.jpg | units land | camera-rain | <stage> "domna,0,262,262,1,100,1,200;riflemen,1,244,254,4,300,0,20" "16,@0,0,75,camera-rain,2.0,7,46" 1600x900 --quality=High --stand --aim=22 --level=0 --tide=40 --weather=Rain:60
 design/shots/camera-night.jpg | units land | camera-night | <stage> "bastion,0,200,330;heat-plant,0,224,322;foundry,0,180,316;storm-coil,0,214,346;bulwark,0,232,340,2" "3,204,334,75,camera-night,0.6,10,46" 1600x900 --calm --quality=High --aim=+7 --day=Night --level=0 --tide=40
 design/shots/camera-snow.jpg | units land | camera-snow | <stage> "volt-trooper,0,262,262,3,100,0,20;conscripts,0,268,268,4,100,0,20" "1,264,264,13,camera-snow,1.4,6,44" 1600x900 --calm --quality=High --aim=+1.6 --level=0 --tide=40 --weather=Snow:60
-design/shots/camera-row.jpg | units land panels | row | by hand: Ctrl + P in a match, and a picture of the screen, because the photo itself has no row
+design/shots/camera-row.jpg | units land panels | row | echo "row tick=14700 at=1620,1220 from=200 far=60 high=9 up=8 lens=40 look=1 signs open=Look" > {to}/list; tools/photo.sh "$(tools/tape.sh storm)" {to}/list {to} 1600x900 --quality=High
 
 [Powers, plans and allies]
 design/shots/POINT-15-choose.jpg | panels units land | choose | <stage> "halberd,0,276,268,1,70,0,200;halberd,0,284,276,1,60,0,200;halberd,0,268,276,1,80,0,200;halberd,0,276,286,1,50,0,200;missile-team,0,266,266,1,100,0,200;bulwark,1,234,246,1,100,0,20;bulwark,1,230,258,1,100,0,20;mule,1,240,238,1,100,0,20" "4,262,264,110,choose" 1600x900 --stand --panels --powers --earned=14 --quality=High --level=0 --tide=40
@@ -121,7 +121,7 @@ design/shots/survival-together-host.jpg | panels units land | host-400 | AT=400 
 design/shots/survival-together-guest.jpg | panels units land | join-400 | AT=400 tools/together.sh {to} 1600x900 --waves=Medium --plan --quality=High
 design/shots/evenings-wave.jpg | stays | the words of a beaten wave, from an evening that was played
 design/shots/isle-kneels.jpg | isle panels sea | isle-kneels | PARTS=isle <screens>
-design/shots/isle-film.jpg | isle sea film | isle-film | by hand: tools/film.sh with the replay of a match against the walking island, and six of its shots
+design/shots/isle-film.jpg | isle sea film | sheet | tools/film.sh "$(tools/tape.sh isle 1v1 Medium isle from=8 minutes=30)" {to}
 design/shots/island-idea-*.jpg | stays | the three sketches that were compared before it was made
 
 [The power bar]
@@ -219,11 +219,11 @@ design/shots/mission-pace-mount.jpg | panels units land | mount | <look> "5000,3
 design/shots/mission-pace-parcel.jpg | panels units land | parcel | <look> "60,1173,690,150,parcel" 1600x900 --mission=ten1 --hud --fog --quality=High
 design/shots/mission-pace-shift.jpg | panels units land | shift | <look> "5200,1004,905,205,shift" 1600x900 --mission=nine5 --hud --fog --quality=High
 design/shots/mission-pace-*.jpg | panels units land | {name} | by hand
-design/shots/story-lost.jpg | menus maps | lost | by hand: tools/story.sh with a tape
-design/shots/story-run.jpg | menus maps | run | by hand: tools/story.sh with a tape
-design/shots/story-sides.jpg | menus maps | sides | by hand: tools/story.sh with a tape
+design/shots/story-lost.jpg | menus maps | page-turn | tools/story.sh {to} "--tape=$(tools/tape.sh lost 1v1 Admiral from=11 "map=Amber Estuary" minutes=30 countries=egypt,russia first=Easy)" --story-at=turn
+design/shots/story-run.jpg | menus maps | 3:0.4+6:0.4+10:0.4/13:0.4+16:0.4+19:0.4 | tools/story.sh {to} "--tape=$(tools/tape.sh lost 1v1 Admiral from=11 "map=Amber Estuary" minutes=30 countries=egypt,russia first=Easy)" --alone --story-at=3,6,10,13,16,19
+design/shots/story-sides.jpg | menus maps | page-turn | tools/story.sh {to} "--tape=$(tools/tape.sh sides 1v1v1 Hard from=5 "map=Storm Coast" minutes=35 countries=germany,russia,usa)" --story-at=turn
 design/shots/story-*.jpg | menus | {name} | by hand
-design/shots/35-film-giant.jpg | film units | giant | by hand: tools/film.sh with a tape of SpeedTest -- film, see film.md
+design/shots/35-film-giant.jpg | film units | sheet | tools/film.sh "$(tools/tape.sh storm)" {to}
 design/shots/arabic-together.jpg | panels units land | host-400:0.6+join-400:0.6 | AT=400 tools/together.sh {to} 1600x900 --teams=1v1 --robots --language=ar --quality=High
 design/shots/whole-war-battle.jpg | stays | the diary of a war that was played
 design/shots/whole-war-yours.jpg | stays | the diary of a war that was played
