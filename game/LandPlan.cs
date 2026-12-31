@@ -272,7 +272,7 @@ public sealed partial class LandPlan
             float home = Homes.Count == 0 ? 300 : Homes.Min(h => (h.Place - middle).Length()), high = _land.HeightAt(middle.X, middle.Y);
             if (_style.Dry && home > 70 && _kind[At(middle)] is "desert" or "dune") continue; // green is only where somebody brings water
             // Far from every house, high up and on the capes it stays open.
-            if (_dice.NextSingle() > _style.Tilled + (home < 110 ? 0.25f : 0) - 0.0011f * Math.Max(0, home - 160) - 0.035f * Math.Max(0, high - 9)) continue;
+            if (_style.Tilled == 0 || _dice.NextSingle() > _style.Tilled + (home < 110 ? 0.25f : 0) - 0.0011f * Math.Max(0, home - 160) - 0.035f * Math.Max(0, high - 9)) continue;
             (Vector2 _, Vector2 along, _) = sites[(int)(of / 2 / 32 / 4096 / 4096)];
             float turn = Mathf.PosMod(Mathf.Atan2(along.Y, along.X) + ((of & 1) == 1 ? 0 : Mathf.Pi / 2), Mathf.Pi);
             Fields.Add(new Field(_style.Choose(_dice.NextSingle(), home, area, IsCalm(middle)), middle, turn, area, _dice.NextSingle()));

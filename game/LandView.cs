@@ -19,7 +19,7 @@ public partial class LandView : Node3D
     /// <summary>From where on nobody can see it, in m from the camera.</summary>
     private static float Ends(string shape) => shape switch { "caps" => 90,
         // From the usual height these are only specks, and a speck is what a player takes for a man.
-        "ferns" or "milestone" or "bench" or "pots" or "stones" or "crates" or "jars" or "trough" or "hives" or "coop" or "nets" or "washing" or "drying" or "scarecrow" or "stump" or "logs" or "drift" or "hedgehog" or "beans" => 225,
+        "ferns" or "milestone" or "bench" or "pots" or "stones" or "crates" or "jars" or "trough" or "hives" or "coop" or "nets" or "washing" or "drying" or "scarecrow" or "stump" or "logs" or "drift" or "hedgehog" or "beans" or "fence" or "bamboo" => 225,
         "mill" => 900, "hedge" or "hedge-b" or "wall" or "pillbox" or "chapel" or "haystack" or "glasshouse" => 700, _ => 480 };
 
     public LandView(Terrain terrain)
