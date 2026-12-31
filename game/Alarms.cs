@@ -133,7 +133,7 @@ public sealed partial class SteelConsole(Hud hud) : HudPart(hud)
     protected override void Paint(Snapshot now)
     {
         float left = Hud.MapFrame.Position.X, right = Size.X + 8, foot = Hud.MapFrame.End.Y, cut = Slab.Cut;
-        if (Battle.Base == null || Battle.Replay != null) { Slab.Paint(this, [new(left, -8), new(right, -8), new(right, foot), new(left + cut, foot), new(left, foot - cut)]); return; }
+        if (Battle.Base == null || Battle.Replay != null || Battle.OnlyWatches) { Slab.Paint(this, [new(left, -8), new(right, -8), new(right, foot), new(left + cut, foot), new(left, foot - cut)]); return; }
         Rect2 money = Hud.Part<ResourcePanel>().Frame;
         foot = Math.Max(Hud.Part<BuildMenu>().Foot, money.End.Y + 80); // the menu is painted later than the first steel
         // A wide map with the bar of the power may need a little more than the cards: then the steel steps back below it.

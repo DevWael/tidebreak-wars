@@ -30,7 +30,7 @@ public partial class UnitModels
         ["skiff-lancer"] = new([new(new(0, 1.79f, -0.69f), new(1, 0, 0), -1.815f, 0)], new(0, 1.78f, -0.42f), []),
         ["static"] = new([new(new(0, 2.8f, 0.74f), new(1, 0, 0), -1.815f, 0)], new(0, 2.79f, 1.06f), [new(new(-1.18f, 3.04f, 0.24f), new(0, 1, -0.15f)), new(new(1.18f, 3.04f, 0.24f), new(0, 1, -0.15f))]),
         ["steppe-raider"] = new([], new(0, 1.92f, 0.13f), []),
-        ["thunderhead"] = new([], new(-0.4f, 2.91f, 1.75f), [new(new(-0.98f, 3.38f, 1.1f), new(0, 1, -0.15f)), new(new(0.98f, 3.38f, 1.1f), new(0, 1, -0.15f))]),
+        ["thunderhead"] = new([new(new(0, 1.74f, -3.05f), new(1, 0, 0), -0.663f, 2), new(new(0, 1.66f, -1.9f), new(1, 0, 0), -0.908f, 2)], new(-0.4f, 2.91f, 1.75f), [new(new(-0.98f, 3.38f, 1.1f), new(0, 1, -0.15f)), new(new(0.98f, 3.38f, 1.1f), new(0, 1, -0.15f))]),
         ["workshop-walker"] = new([], null, [new(new(0.98f, 4.78f, -1.9f), new(0, 1, -0.15f))]),
     };
 }

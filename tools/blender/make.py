@@ -34,7 +34,7 @@ def main():
         for name, (make, folder, *larger) in getattr(module, "MODELS", {}).items():    # some files only have paints
             if name in words or not words and not old:
                 made = make()
-                made.worn = getattr(made, "worn", None) or wear.WORN.get(name)
+                made.worn = getattr(made, "worn", None) or (None if getattr(made, "told", False) else wear.WORN.get(name))
                 how = (made, out / folder / name, getattr(make, "ground", True) and folder != "powers", *larger)
                 if "--paint" in sys.argv:
                     bake.repaint(*how)

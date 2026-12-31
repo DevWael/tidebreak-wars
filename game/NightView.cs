@@ -11,6 +11,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class NightView : Node3D
 {
+    private const float Farthest = 650; // m. A camera near the ground sees to the horizon, and its picture must stay fine enough for the lamps around it
     private const int MostLamps = 1500, MostBeams = 96, Numbers = 16; // of a lamp in the list: its place (8), its colour (4), its shape (4)
     private static readonly int[] Sizes = [384, 640, 896]; // points of the picture along a side, for each step of the setting Effects
 
@@ -123,7 +124,7 @@ public sealed partial class NightView : Node3D
         foreach (Vector2 corner in (ReadOnlySpan<Vector2>)[new(0, 0), new(1, 0), new(0, 1), new(1, 1), new(0.5f, 0)])
         {
             Vector3 from = camera.ProjectRayOrigin(corner * size), way = camera.ProjectRayNormal(corner * size);
-            float far = way.Y < -0.05f ? Math.Min((from.Y - level) / -way.Y, 1200) : 1200;
+            float far = way.Y < -0.05f ? Math.Min((from.Y - level) / -way.Y, Farthest) : Farthest;
             var at = new Vector2(from.X + way.X * far, from.Z + way.Z * far);
             (least, most) = (least.Min(at), most.Max(at));
         }

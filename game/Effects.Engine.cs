@@ -71,6 +71,7 @@ public partial class Effects
     private bool _dark;                  // it is night, so somebody asks for the lights
     private ShaderMaterial _hazePaint = null!, _glowPaint = null!;
     private Landscape _land = null!;
+    private const float AirHigh = 45;     // m over the sea
     private Rect2 _view = new(-10000, -10000, 20000, 20000); // the ground in view, with a rim
     private float _far = 200;            // how far away the camera is
     private float _level;                // of the sea
@@ -187,9 +188,13 @@ public partial class Effects
         {
             Vector2 corner = (n switch { 0 => Vector2.Zero, 1 => Vector2.Right, 2 => Vector2.Down, 3 => Vector2.One, _ => new Vector2(0.5f, 0) }) * size;
             Vector3 from = camera.ProjectRayOrigin(corner), way = camera.ProjectRayNormal(corner);
-            float far = way.Y < -0.05f ? Math.Min(from.Y / -way.Y, 1200) : 1200;
+            float far = way.Y < -0.05f ? Math.Clamp(from.Y / -way.Y, 0, 1200) : 1200; // never behind a camera that is under the ground
             var at = new Vector2(from.X + way.X * far, from.Z + way.Z * far);
             (least, most) = (least.Min(at), most.Max(at));
+            // And the air over it, as high as aircraft fly: they stand in front of ground that is much farther away.
+            float near = way.Y < -0.05f ? Math.Clamp((from.Y - AirHigh) / -way.Y, 0, far) : 0;
+            var air = new Vector2(from.X + way.X * near, from.Z + way.Z * near);
+            (least, most) = (least.Min(air), most.Max(air));
         }
         const float rim = 45;
         _view = new Rect2(least - Vector2.One * rim, most - least + Vector2.One * 2 * rim);

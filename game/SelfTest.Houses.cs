@@ -82,7 +82,8 @@ public partial class SelfTest
         Check("all are out", Inside(0) == 0, $"{Inside(0)}");
         Away(stoker);
 
-        // Tanks shoot it down.
+        // Tanks shoot it down. Whoever was driven out would go in again when the fire is over, and his sign above the roof would take the click.
+        foreach (int i in Enumerable.Range(0, world.Count)) if (world.Alive[i] && world.Kind[i] == Mover.Foot && world.Team[i] == 0) Away(i);
         int[] guns = Put("halberd", Battle.Player, 3, 34);
         await Skip(0.5);
         Choose(guns);

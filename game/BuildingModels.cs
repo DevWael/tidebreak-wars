@@ -10,7 +10,6 @@ namespace TidebreakWars.Game;
 public partial class BuildingModels : Node3D
 {
     private const int Levels = 4;
-    private const float Landing = 1.6f;     // seconds in which a new building comes down
 
     /// <param name="Moves">What its moving part does: 0 turns, 1 goes up, 2 slides along, 3 two halves slide apart, 4 rises out of the ground and turns.</param>
     private sealed record Model(string File, float Long, int Moves = 0, Vector3 Ring = default, Vector3 Axle = default, Vector3 Muzzle = default, float Recoil = 0)
@@ -30,7 +29,7 @@ public partial class BuildingModels : Node3D
     private static readonly Model[] Models =
     [
         new("concord-hq", 26, 1, default, new(8.35f, 0, -8.35f)), new("concord-power", 12, 0, default, new(0, 0, 2.4f)), new("concord-extractor", 10), new("concord-hangar", 24, 1, default, new(7, 0, 4.55f)), new("concord-navalyard", 30, 2),
-        new("concord-barracks", 16, 1), new("concord-airfield", 40, 0, default, new(9.3f, 0, -12.25f)) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), default, new(1.5f, 0.9f, 1.9f), 0.15f) { Sags = (2.6f, 0.6f, 0.30f, 1) },
+        new("concord-barracks", 16, 1), new("concord-airfield", 40, 0, default, new(9.3f, 0, -12.25f)) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), new(0, 4.5f, 0), new(1.5f, 0.9f, 1.9f), 0.15f) { Sags = (2.6f, 0.6f, 0.30f, 1) },
         new("concord-radar", 13, 0, default, new(0, 9.4f, 0)), new("concord-sentinel", 8, 0, new(0, 2.6f, 0), default, new(0.5f, 0.8f, 5.1f), 0.5f) { Sags = (3.4f, 1.4f, 0.40f, 2) },
         new("ironward-bastion", 27) { Chimneys = [new(-8.5f, 18.8f, -8.5f), new(8.5f, 18.8f, -8.5f)] }, new("ironward-furnace", 16, 0, default, new(0, 0, -0.55f)) { Chimneys = [new(-4.7f, 15, -3.45f), new(0, 15, -3.45f), new(4.7f, 15, -3.45f)] }, new("ironward-extractor", 12) { Light = true, Chimneys = [new(2.05f, 9.6f, -4.75f)] }, new("ironward-hall", 20, 1) { Chimneys = [new(-7.85f, 10.4f, -4), new(7.85f, 10.4f, -4)] }, new("ironward-foundry", 28, 0, default, new(12.75f, 0, -8.2f)) { Chimneys = [new(-12.1f, 17, -8.1f), new(-7.3f, 17, -8.1f), new(-9.6f, 13.6f, -1.6f)] }, new("ironward-drydock", 30, 2, default, new(-11.2f, 0, -7.4f)) { Chimneys = [new(-2.1f, 14.5f, -9.9f), new(0.6f, 14.5f, -9.9f)] },
         new("ironward-techworks", 18, 0, default, new(0, 0, -0.9f)) { Chimneys = [new(6, 15.8f, -4.6f)] }, new("ironward-mast", 18) { Beside = "mast-apron" }, new("ironward-pillbox", 10, 0, new(0, 2.8f, 0), default, new(0, 0.6f, 4.6f), 0.4f), new("ironward-flak", 9, 0, new(0, 8, 0), default, new(0.5f, 1.1f, 4.9f), 0.3f) { Sags = (9.1f, 0.9f, 0.40f, 2) },
@@ -152,6 +151,7 @@ public partial class BuildingModels : Node3D
     {
         foreach (Throng? group in _groups) group?.Begin();
         foreach (Throng? group in _shadows) group?.Begin();
+        foreach (Throng list in _raised.Values) list.Begin();
         _legs?.Begin(); _decks?.Begin(); _floats?.Begin();
         if (_close != UnitModels.Close) { _close = UnitModels.Close; for (int n = 0; n < _groups.Length; n++) if (n % Levels < 2) _groups[n]?.Casts(_close); }
         _edges.Look(camera);
@@ -181,44 +181,48 @@ public partial class BuildingModels : Node3D
         Basis? leans = Heave(slot, model, aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : LooksFor(slot, type, model, asleep || unpowered), aim != null, asleep, works, unpowered, out float spins); // BuildingModels.Weight.cs
         bool dim = IsDim(slot, asleep);
         float sag = Sag(slot, unpowered);
-        int light = dim ? unpowered ? 6 : 1 : dark ? 2 : 0; // see building.gdshader
+        int light = dim ? unpowered ? 6 : 1 : dark ? 2 : works ? 7 : 0; // see building.gdshader
         if (model.Moves != 4) _door[slot] = Mathf.MoveToward(_door[slot], LetsOut(slot, works) && !asleep ? 1 : 0, _delta * 0.7f);
         float part = model.Moves switch { 1 => Mathf.SmoothStep(0, 1, _door[slot]) * 3.4f, 3 => Mathf.SmoothStep(0, 1, _door[slot]) * model.Slides, 2 => _door[slot] * 5.5f * Mathf.Sin((float)_clock * 0.35f + slot), _ => _turret[slot] };
-        // It comes down on ropes, slowly at the end.
-        float left = Math.Clamp(1 - age / Landing, 0, 1);
-        place.Y += 22 * left * left;
+        // It is put together where it stands. A base that unfolds from its vehicle does the same, as long as the rules say.
+        float risen = unfolded < 1 ? unfolded : Math.Clamp(age / SpanOf(type), 0, 1);
+        _risen[slot] = risen;
         var turn = new Basis(Vector3.Up, heading);
-        // A base grows out of its vehicle: first to its width, then to its height.
-        Basis shape = unfolded >= 1 ? turn : turn * Basis.FromScale(new Vector3(Mathf.Lerp(0.3f, 1, Mathf.SmoothStep(0, 0.7f, unfolded)), Mathf.Lerp(0.18f, 1, Mathf.SmoothStep(0.25f, 1, unfolded)), Mathf.Lerp(0.3f, 1, Mathf.SmoothStep(0, 0.7f, unfolded))));
+        Basis shape = turn;
         if (leans is { } lean) shape *= lean;
         var where = new Transform3D(shape, place + turn * model.Shift);
         _pose[slot] = where;
-        if (unfolded >= 1 && left <= 0 && burnt < 0.98f) Around?.Stands(slot, model.File, new Vector3(place.X, 0, place.Z) + turn * model.Shift, heading);
+        if (risen >= 1 && burnt < 0.98f) Around?.Stands(slot, model.File, new Vector3(place.X, 0, place.Z) + turn * model.Shift, heading);
         _moves[slot] = new Color(part, model.Moves == 4 ? _door[slot] : -sag, 0, light + Math.Clamp(burnt, 0, 0.99f));
         if (!_edges.See(place, model.Long + 6)) return;
         float size = model.Long * _points / (place - _eye).Length() * (_close ? UnitModels.Closer : 1);
         int level = 0;
         while (level < Levels - 1 && size < (level == 2 && model.Light ? 220 : FinerAbove[level])) level++;
         // One that lies under the ground comes up when it has somebody to shoot at, and goes down again a little later.
-        if (model.Moves == 4) _door[slot] = Mathf.MoveToward(_door[slot], (aim != null || works || since < 3) && !asleep ? 1 : 0, _delta * 1.6f);
+        if (model.Moves == 4) _door[slot] = Mathf.MoveToward(_door[slot], (aim != null || works || since < 3) && !asleep ? 1 : 0, _delta * (since < 0.4f ? 8 : 1.6f)); // who fires is up
         float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : sag > 0 ? -sag : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
-        var pose = new Color(part, kick, spins, (light > 0 || !model.Surge ? light : works ? 5 : ready ? 4 : 3) + Math.Clamp(burnt, 0, 0.99f));
+        var pose = new Color(part, kick, spins, (light is > 0 and < 7 || !model.Surge ? light : works ? 5 : ready ? 4 : 3) + Math.Clamp(burnt, 0, 0.99f));
         _moves[slot] = pose;
         Color colour = Paint.Of(team, player), marked = colour with { A = colour.A + marks };
-        if (!InPieces.Contains(slot))
+        if (risen < 1)
+        {
+            PutRising(m, IsBrick(type), where, marked, pose, risen);
+            if (model.Beside is { } ground_) PutRising(_models[ground_], IsBrick(type), where, colour, pose, risen);
+        }
+        else if (!InPieces.Contains(slot))
         {
             Load(m);
-            Dress(slot, model, where, colour, pose, burnt, light == 0);
+            Dress(slot, model, where, colour, pose, burnt, light is 0 or 7);
             _groups[m * Levels + level]!.Put(where, marked, pose);
             if (!_close || level > 1) _shadows[m]!.Put(where, colour, pose);
         }
-        if (model.Beside is { } beside && _models[beside] is var b)
+        if (risen >= 1 && model.Beside is { } beside && _models[beside] is var b)
         {
             Load(b);
             _groups[b * Levels + level]!.Put(where, colour, pose);
             if (!_close || level > 1) _shadows[b]!.Put(where, colour, pose);
         }
-        if (left > 0 || !(legs || floats || footing > 0) || type.OnWater) return;
+        if (!(legs || floats || footing > 0) || type.OnWater) return;
         float wide = type.Wide * Map.CellSize / 1000f, deep = type.Deep * Map.CellSize / 1000f;
         // On a slope it stands on a foundation that goes down into the ground.
         float thick = legs || floats ? 0.5f : footing + 0.6f;
@@ -245,6 +249,7 @@ public partial class BuildingModels : Node3D
     {
         foreach (Throng? group in _groups) group?.End(); // some may be left out: see the constructor
         foreach (Throng? shadow in _shadows) shadow?.End();
+        foreach (Throng list in _raised.Values) list.End();
         _dress.End();
         _legs.End();
         _decks.End();
