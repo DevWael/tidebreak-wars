@@ -33,6 +33,8 @@ It costs nothing and needs no power.
 - Two walkers have two turrets.
 - Put it in front of the repair, not behind it.
 
+![Field Turret in battle](images/battle-field-turret.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
