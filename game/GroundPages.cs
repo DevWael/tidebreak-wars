@@ -43,12 +43,29 @@ public sealed partial class GroundPages : Node
         if (_card != null || _broken || RenderingServer.GetRenderingDevice() is not { } card) return;
         _broken = true; // until everything has worked
         using var file = GD.Load<RDShaderFile>("res://ground_paint.glsl");
-        _shader = card.ShaderCreateFromSpirV(file.GetSpirV());
-        if (!_shader.IsValid) return;
-        _pipeline = card.ComputePipelineCreate(_shader);
+        if (_fails != "shader") _shader = card.ShaderCreateFromSpirV(file.GetSpirV()); // no text
+        if (!_shader.IsValid) { Say(); return; }
+        if (_fails != "pipeline") _pipeline = card.ComputePipelineCreate(_shader); // no text
+        if (!_pipeline.IsValid) { card.FreeRid(_shader); Say(); return; }
         RDSamplerState Reads(RenderingDevice.SamplerRepeatMode edge) => new() { MagFilter = RenderingDevice.SamplerFilter.Linear, MinFilter = RenderingDevice.SamplerFilter.Linear, MipFilter = RenderingDevice.SamplerFilter.Linear, RepeatU = edge, RepeatV = edge };
         (_sampler, _edge) = (card.SamplerCreate(Reads(RenderingDevice.SamplerRepeatMode.Repeat)), card.SamplerCreate(Reads(RenderingDevice.SamplerRepeatMode.ClampToEdge)));
         (_card, _broken) = (card, false);
+    }
+
+    /// <summary>Development only, --fail-paint=shader, pipeline, memory or empty: as on a graphics card where the painting goes wrong there.</summary>
+    private static readonly string _fails = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--fail-paint=")) is { } wish ? wish[13..] : "";
+    private static void Say() => GD.Print("The ground cannot be painted into pages here. It is worked out for each picture, as before."); // no text
+
+    /// <summary>Painting does not work on this graphics card: the ground is worked out for each point again, for as long as the game runs.</summary>
+    private static void GiveUp() { _broken = true; Say(); Leave(); }
+
+    // A graphics card could take every order and yet paint nothing, and then the ground would be black. So the first page is looked at once. The pictures begin empty, and no ground is.
+    private static bool _checked;
+    private static void LookAtFirst(RenderingDevice card, int layer)
+    {
+        if (_checked) return;
+        _checked = true;
+        card.TextureGetDataAsync(_pictures[0], (uint)layer, Callable.From((byte[] page) => { if (_card != null && page.AsSpan().IndexOfAnyExcept((byte)0) < 0) GiveUp(); }));
     }
 
     /// <summary>The program ends: nothing of it stays on the graphics card.</summary>
@@ -69,9 +86,11 @@ public sealed partial class GroundPages : Node
         Rid Of(int side, int layers, uint sizes, bool painted) => card.TextureCreate(new RDTextureFormat
         {
             TextureType = RenderingDevice.TextureType.Type2DArray, Format = RenderingDevice.DataFormat.R8G8B8A8Unorm, Width = (uint)side, Height = (uint)side, ArrayLayers = (uint)layers, Mipmaps = sizes,
-            UsageBits = RenderingDevice.TextureUsageBits.SamplingBit | (painted ? RenderingDevice.TextureUsageBits.StorageBit : RenderingDevice.TextureUsageBits.CanUpdateBit),
+            UsageBits = RenderingDevice.TextureUsageBits.SamplingBit | (painted ? RenderingDevice.TextureUsageBits.StorageBit | RenderingDevice.TextureUsageBits.CanCopyFromBit | RenderingDevice.TextureUsageBits.CanCopyToBit : RenderingDevice.TextureUsageBits.CanUpdateBit),
         }, new RDTextureView());
-        _pictures = [Of(Whole, pages, 2, true), Of(Whole, pages, 2, true), Of(Window, Levels, 1, false)];
+        _pictures = _fails == "memory" ? [default, default, default] : [Of(Whole, pages, 2, true), Of(Whole, pages, 2, true), Of(Window, Levels, 1, false)]; // no text
+        if (_pictures.Any(p => !p.IsValid)) { foreach (Rid picture in old) card.FreeRid(picture); GiveUp(); return; }
+        if (!_checked) card.TextureClear(_pictures[0], new Color(0, 0, 0, 0), 0, 2, 0, (uint)pages);
         // One set for each of the two sizes of a page.
         _sizes = [.. Enumerable.Range(0, 2).Select(size => card.UniformSetCreate([.. Enumerable.Range(0, 2).Select(n =>
         {
@@ -114,8 +133,8 @@ public sealed partial class GroundPages : Node
     public bool Works { get; private set; }
     /// <summary>Development only, --bare-ground: without stones, blades and the rest, to compare it with --live.</summary>
     private static readonly bool _bare = OS.GetCmdlineUserArgs().Contains("--bare-ground");
-    /// <summary>Development only, --live: the ground as before.</summary>
-    private static readonly bool _never = OS.GetCmdlineUserArgs().Contains("--live");
+    /// <summary>--old-ground (or --live): the ground is worked out for each picture as before, to compare the two on one computer.</summary>
+    private static readonly bool _never = OS.GetCmdlineUserArgs().Any(a => a is "--live" or "--old-ground");
     /// <summary>Development only, --page-lines=1440: as many pages as for a picture with so many lines, to count them with a small window.</summary>
     private static readonly float _lines = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--page-lines=")) is { } wish ? wish[13..].ToFloat() : 0;
     // A tool that takes one picture after a jump cannot wait for the pages.
@@ -368,6 +387,7 @@ public sealed partial class GroundPages : Node
     {
         if (_card is not { } card || !IsInstanceValid(this)) return;
         MakeRoom(room);
+        if (_card == null) return;
         for (int level = 0; level < Levels; level++) if (lists[level] is { } list) card.TextureUpdate(_pictures[2], (uint)level, list);
         if (orders.Length == 0) return;
         if (!_reads.IsValid || !card.UniformSetIsValid(_reads)) _reads = card.UniformSetCreate([.. Reads()], _shader, 0);
@@ -379,6 +399,7 @@ public sealed partial class GroundPages : Node
             card.ComputeListBindUniformSet(work, _sizes[size], 1);
             foreach (byte[] order in orders)
             {
+                if (_fails == "empty") continue; // no text
                 if (size == 1)
                 {
                     BitConverter.TryWriteBytes(order.AsSpan(56), 2 * BitConverter.ToSingle(order, 56));
@@ -391,6 +412,7 @@ public sealed partial class GroundPages : Node
             }
         }
         card.ComputeListEnd();
+        LookAtFirst(card, BitConverter.ToInt32(orders[0], 60));
     }
 
     private IEnumerable<RDUniform> Reads()

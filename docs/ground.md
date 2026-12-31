@@ -76,6 +76,12 @@ A judge who did not know which picture was new gave the grass 6 (before: 3.5) an
 
 **For who changes the painter:** Godot does not notice a change in a `.gdshaderinc` that `ground_paint.glsl` includes. Change the `.glsl` too, or delete its import. If it does not compile, the game shows the old ground without a word; the self-test (`wild`) looks for that now.
 
+### If painting does not work, and how to compare
+
+The game goes back to the old ground by itself when the painter does not compile, when it cannot be made ready, when the graphics card does not give the memory, and when it takes every order and yet paints nothing (the first page is looked at once for that). It writes one line about it and never tries again until the next start. Each of the four was forced here on Storm Coast with `--fail-paint=shader`, `pipeline`, `memory` and `empty`: each picture is the same as with the old ground, 0.00 of 255. What this does not find is a painter that paints something wrong.
+
+**On the Mac, in one minute:** `tools/play.sh -- --old-ground` plays with the old ground, `tools/play.sh` with the new one. Only the ground changes; the grass and the light are the same in both.
+
 ### Only the Mac can tell
 
 - How many ms the ground costs now: the row "ground" in [the table of the speed test](speed.md#the-table).
