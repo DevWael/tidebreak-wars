@@ -91,9 +91,19 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         Rect2 Place(int n) => new(x + FromStart(n % Columns, Columns) * (wide + Gap), y + n / Columns * (high + Gap), wide, high);
         bool held = IsHeld(Battle.OpenTab);
         SizeNames(offers, wide - 10);
+        // All cards, then all pictures, and only then what lies on them: so the graphics card gets one call for all grounds.
+        Card[] cards = [.. Enumerable.Range(0, shown).Select(n => Read(own, offers[first + n], Place(n)))];
+        foreach (Card card in cards)
+        {
+            DrawRect(card.Box, card.Placing ? Kit.Lit : Kit.Steel);
+            DrawRect(card.Picture, PhotoGround);
+        }
+        foreach (Card card in cards)
+            Photo(this, card.Type, card.Picture, card.Stands || card.Dear || card.Full || card.Waits ? new Color(0.72f, 0.74f, 0.78f) : card.Can ? Bright : new Color(0.50f, 0.58f, 0.66f),
+                grey: card.Stands ? 0 : card.Can ? card.Dear || card.Full || card.Waits ? 0.5f : 0 : 0.85f, ground: false);
         for (int n = 0; n < shown; n++)
         {
-            PaintPicture(now, own, offers[first + n], Place(n), first + n);
+            PaintCard(now, own, cards[n], first + n);
             if (held && NumberOf(first + n) is { } number)
             {
                 Look.Cap(this, Place(n).GetCenter() - new Vector2(CapWide(number, Kit.Title) / 2, 26), number, Kit.Title);
@@ -167,26 +177,38 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     /// <summary>The height of the bar of a work, at the lower edge of what it belongs to.</summary>
     private const float Thin = 5;
 
-    private void PaintPicture(Snapshot now, BaseView own, int index, Rect2 box, int place)
+    /// <summary>How a thing stands on its card.</summary>
+    private readonly record struct Card(UnitType Type, Rect2 Box, Rect2 Picture, string[] Called, JobView[] Jobs, int Count, int Ready, bool Has, bool Full, bool Can, bool Placing, bool Dear, bool Stands, bool Waits);
+
+    private const float LineHigh = 24, NameHigh = 19;
+
+    private Card Read(BaseView own, int index, Rect2 box)
     {
         UnitType type = Battle.Match.World.Types[index];
         JobView[] jobs = [.. own.Jobs.Where(j => j.Type == index)];
         int count = jobs.Length + Battle.Waiting(index), ready = jobs.Count(j => j.State == JobState.Ready);
-        bool has = own.Has(index), full = own.Lack[index] == Lack.QueueFull && count == 0, can = own.Lack[index] is Lack.None or Lack.QueueFull || count > 0 || has, hot = Hovers(box), placing = Battle.Placing == index || Battle.Comes == index, dear = can && !has && count == 0 && own.Money < own.Price[index];
+        bool has = own.Has(index), full = own.Lack[index] == Lack.QueueFull && count == 0, can = own.Lack[index] is Lack.None or Lack.QueueFull || count > 0 || has;
         // A beginner knows no name yet: his units show only what they look like and cost, and the name is in the card under the mouse.
         string[] called = Battle.OpenTab != Tab.Structures && Newcomer.IsEased(Battle.Match.Setup) ? [] : _names[index];
         // The picture is as large as it can be: only the last line of the name has a strip of its own, a first one lies on the foot of the picture.
+        float strip = called.Length == 0 ? LineHigh + 4 : NameHigh + (Language.Rtl ? 11 : 7); // Arabic letters go further down
+        return new Card(type, box, new Rect2(box.Position, box.Size.X, box.Size.Y - strip), called, jobs, count, ready, has, full, can,
+            Battle.Placing == index || Battle.Comes == index,
+            can && !has && count == 0 && own.Money < own.Price[index],
+            has || !can && own.Lack[index] == Lack.OnlyOne, // it is there already, and there can be only one
+            ready == 0 && jobs.Length > 0 && jobs.All(j => j.State is JobState.NoMoney or JobState.Waiting) && jobs.Any(j => j.State == JobState.NoMoney)); // for money: as pale as what is too dear
+    }
+
+    /// <summary>What lies on the picture of a card.</summary>
+    private void PaintCard(Snapshot now, BaseView own, in Card card, int place)
+    {
+        (UnitType type, Rect2 box, Rect2 picture, string[] called, JobView[] jobs, int count, int ready, _, bool full, bool can, bool placing, bool dear, bool stands, _) = card;
+        int index = type.Index;
         // The price, the time or what stops it is a small tag at the upper right, how many at the upper left. The progress is a thin bar below all of it.
-        const float lineHigh = 24, nameHigh = 19;
+        const float lineHigh = LineHigh, nameHigh = NameHigh;
         bool named = called.Length > 0;
-        float strip = !named ? lineHigh + 4 : nameHigh + (Language.Rtl ? 11 : 7); // Arabic letters go further down
-        var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - strip);
         Rect2 line = new(box.Position.X, named ? box.Position.Y : box.End.Y - lineHigh, box.Size.X, lineHigh);
-        bool stands = has || !can && own.Lack[index] == Lack.OnlyOne; // it is there already, and there can be only one
-        DrawRect(box, placing ? Kit.Lit : Kit.Steel);
-        bool waits = ready == 0 && jobs.Length > 0 && jobs.All(j => j.State is JobState.NoMoney or JobState.Waiting) && jobs.Any(j => j.State == JobState.NoMoney); // for money: as pale as what is too dear
-        Photo(this, type, picture, stands || dear || full || waits ? new Color(0.72f, 0.74f, 0.78f) : can ? Bright : new Color(0.50f, 0.58f, 0.66f), grey: stands ? 0 : can ? dear || full || waits ? 0.5f : 0 : 0.85f);
-        if (hot) DrawRect(box, Pointed);
+        if (Hovers(box)) DrawRect(box, Pointed);
         Turn(this, box);
         Color words = Ink, ink = Quiet; // only the picture of what cannot be had is dark
         string says = "", sign = "";
@@ -216,8 +238,6 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         float left = box.Position.X + 5, right = box.End.X - 5;
         int letters = called.Aggregate(_letters, (size, part) => Menu.Letters(part, size, box.Size.X - 10, Title, true));
         if (called.Length > 1) DrawRect(new Rect2(box.Position.X, picture.End.Y - nameHigh - 3, box.Size.X, nameHigh + 3), new Color(Kit.Steel, 0.88f));
-        for (int n = 0; n < called.Length; n++)
-            Plain(this, new Vector2(left, picture.End.Y + 16 - (called.Length - 1 - n) * nameHigh + (!Language.Rtl ? 0 : 2)), called[n], letters, words, font: Title);
         // How many stands there too: the tag leaves it its room.
         float free = right - left - (sign == "" ? 0 : 20) - (named && (count > 1 || count == 1 && says == "") ? Wide($"×{count}", Kit.Small, Title) + 12 : 0);
         int size = says == "" ? Kit.Small : Menu.Letters(says, named ? 20 : Kit.Text, free, Title, true);
@@ -226,6 +246,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             float tag = (says == "" ? 0 : Wide(says, size, Title) + 10) + (sign == "" ? 0 : says == "" ? 26 : 20);
             DrawRect(new Rect2(box.End.X - tag, line.Position.Y, tag, 23), new Color(Dark, 0.88f));
         }
+        // All plates first and then all words: each change between them is one more call for the graphics card.
+        for (int n = 0; n < called.Length; n++)
+            Plain(this, new Vector2(left, picture.End.Y + 16 - (called.Length - 1 - n) * nameHigh + (!Language.Rtl ? 0 : 2)), called[n], letters, words, font: Title);
         if (says != "") Plain(this, new Vector2(right, line.End.Y - (!Language.Rtl || named && !says.Any(char.IsLetter) ? 7 : says.Any(char.IsLetter) ? named ? 8 : 11 : 6)), says, size, ink, HorizontalAlignment.Right, Title);
         float signAt = says == "" ? right - 8 : named ? right - Wide(says, size, Title) - 12 : left + 8;
         if (sign == "slow") { PowerBar.Starved(this, new Vector2(signAt, line.GetCenter().Y - 1), 9); Slowed++; } // no text
