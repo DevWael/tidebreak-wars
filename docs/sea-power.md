@@ -160,16 +160,22 @@ Why: the first strike came right at the moment of the fleets. `SpeedTest -- bomb
 | Medium, large coasts, 72 matches | 14 to 19 | about 16:00 | 64 of 72 |
 | Hard and Medium, small coasts, 144 matches | 10 to 15 | after minute 20 | 1 of 144 |
 
-The same 120 matches on Hard (Storm Coast, Salt Coast, Coral Isles), at most 45 minutes:
+The table above had the players far apart. From here on they stand on the neighbouring places of the game. The same matches with the wait and without it (`atonce`), at most 45 minutes:
 
 | | Without the wait | With it |
 | --- | --- | --- |
-| First strike before or during the high water | 119 | 0 |
-| Matches with an end | 83 | 90 |
-| Average length | 35 min | 36 min |
-| Who fired first won | 49 of 82 | 51 of 84 |
+| First strike before or during the high water, Hard, 96 matches on four large coasts | 79 | 0 |
+| No strike at all, because the match was over | 17 | 30 |
+| Matches with an end | 86 | 76 |
+| Average length | 25 min | 28 min |
+| Who fired first won | 48 of 69 | 28 of 46 |
+| NATO won, one against one, Hard, 200 matches on Storm Coast and Salt Coast | 83 of 172 | 77 of 162 |
+| NATO won, two against two, Medium, 112 matches on Storm Coast and Great Delta | 55 of 92 | 55 of 92 |
+| NATO won, two against two, Hard, the same coasts | 40 of 89 | 49 of 90 |
 
-- So the strike does not decide by itself: whoever is ahead has it first.
+- **The price:** matches take about three minutes longer, and one in ten more has no end after 45 minutes. A big bomb is something that ends a match.
+- Whoever is ahead has the strike first, so it does not decide alone.
+- **The unions** stay where they were, but for two against two on Hard: 54% and not 45%, nearly all of it on Great Delta. That can be chance.
 - On small coasts nearly nothing changes, the building comes too late there.
 
 **The clock shows when the fleet arrives.** With warships chosen a small ship stands on the curve of the sea: at the place under the mouse, or where they are going. Green: they come with the high water. No words, no voice. Over ground that nobody has seen it measures only the line on the map and is paler, so it gives nothing away.
