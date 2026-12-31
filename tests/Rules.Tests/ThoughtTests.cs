@@ -90,21 +90,48 @@ public class ThoughtTests
         Assert.True(with * 2 < without, $"{with} seconds with it and {without} without");
     }
 
-    /// <summary>Seconds that finished buildings waited for their ground in twelve minutes, all together.</summary>
+    /// <summary>Seconds that finished buildings waited for their ground in eight matches of up to twelve minutes, all together. An extractor waits for a vent, and that is something else.</summary>
     private static int Waits(Thought thoughts)
     {
         int waited = 0;
-        for (ulong seed = 5; seed < 8; seed++)
+        for (ulong seed = 5; seed < 13; seed++)
         {
             var match = new Match(MatchSetup.Bases(seed, BotLevel.Admiral).With("germany", "russia") with { Map = "Storm Coast", Sea = SeaSpeed.Slow });
             for (int p = 0; p < 2; p++) if (match.BuilderOf(p) is { } builder) Set(builder, "_thoughts", thoughts);
             while (match.World.Tick < 12 * 60 * Tide.TicksPerSecond && match.Winner < 0)
             {
                 match.Step();
-                if (match.World.Tick % Tide.TicksPerSecond == 0) waited += match.Players.Sum(p => p.Queue.Count(j => j.Ready));
+                if (match.World.Tick % Tide.TicksPerSecond == 0) waited += match.Players.Sum(p => p.Queue.Count(j => j.Ready && !match.World.Types[j.Type].OnVent));
             }
         }
         return waited;
+    }
+
+    /// <summary>All extractors but the first two fall after 20 seconds. Whoever thinks does not put the next one there at once.</summary>
+    [Fact]
+    public void A_place_where_an_extractor_just_fell_is_left_alone()
+    {
+        int with = Wasted(Thought.All), without = Wasted(Thought.All & ~Thought.Shuns);
+        Assert.True(with == 0 && without >= 3, $"{with} at once in the same place with it and {without} without");
+    }
+
+    /// <summary>How many it began less than two minutes after one had fallen in the same place.</summary>
+    private static int Wasted(Thought thoughts)
+    {
+        var match = new Match(MatchSetup.Bases(5, BotLevel.Admiral).With("germany", "russia") with { Map = "Storm Coast", Sea = SeaSpeed.Slow });
+        World world = match.World;
+        int me = Enumerable.Range(0, match.Players.Length).First(p => match.BuilderOf(p) != null), wasted = 0;
+        Set(match.BuilderOf(me)!, "_thoughts", thoughts);
+        Dictionary<int, int> since = [], fell = [];
+        while (world.Tick < 12 * 60 * Tide.TicksPerSecond && match.Winner < 0)
+        {
+            match.Step();
+            int[] own = [.. match.Extractors.Where(i => i >= 0 && world.Alive[i] && world.Player[i] == me)];
+            foreach (int gone in since.Keys.Except(own).ToArray()) since.Remove(gone);
+            foreach (int i in own) if (since.TryAdd(i, world.Tick) && fell.TryGetValue(world.CellOf(i), out int before) && world.Tick - before < 110 * Tide.TicksPerSecond) wasted++;
+            foreach (int i in own.OrderBy(i => since[i]).Skip(2)) if (world.Tick - since[i] == 20 * Tide.TicksPerSecond) { fell[world.CellOf(i)] = world.Tick; world.Harm(i, int.MaxValue); }
+        }
+        return wasted;
     }
 
     private static int Batteries(Thought thoughts)

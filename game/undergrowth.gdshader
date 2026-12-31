@@ -29,6 +29,8 @@ uniform float amount;      // 0 from far away
 uniform float patches;     // 1: only in some places
 uniform float broad;       // above 0: only where the ground is the same so far around, in m
 uniform float blend = 0.7; // how much of the colour of the ground it takes
+uniform sampler2D field_map : filter_nearest, repeat_disable; // the fields: see LandPlan.cs and ground_fields.gdshaderinc
+uniform float sown;         // 1: stalks of corn, which stand only on fields
 uniform vec4 things[24];   // x, z, how wide, and 1 for a building, on which nothing grows, or 0.5 for what presses it down
 global uniform vec2 sea_line;
 global uniform float snow_cover;
@@ -44,6 +46,17 @@ void vertex() {
 	vec4 some = textureLod(share_0, at, 0.0), more = textureLod(share_1, at, 0.0);
 	float grows = dot(some, likes_0) + dot(more, likes_1);
 	float dune = dot(some, dunes_0) + dot(more, dunes_1);
+	vec4 told = textureLod(field_map, at, 0.0);
+	int crop = int(told.r * 255.0 + 0.5) / 16;
+	float field = crop > 0 ? smoothstep(-0.4, 0.8, (told.b * 255.0 - 128.0) / 8.0) : 0.0, high_ = 1.0;
+	vec3 corn = vec3(0.0);
+	if (sown > 0.5) {
+		// Ripe corn, young corn, rice, rape: how high it stands and its colour.
+		vec4 as = crop == 2 ? vec4(0.335, 0.245, 0.100, 1.0) : crop == 11 ? vec4(0.40, 0.35, 0.065, 1.05) : crop == 9 ? vec4(0.32, 0.26, 0.085, 0.85) : crop == 8 ? vec4(0.160, 0.265, 0.070, 0.75) : crop == 5 ? vec4(0.125, 0.205, 0.062, 0.42) : crop == 14 ? vec4(0.092, 0.190, 0.036, 0.34) : crop == 15 ? vec4(0.150, 0.205, 0.075, 1.55) : crop == 3 ? vec4(0.26, 0.215, 0.125, 0.16) : vec4(0.0);
+		corn = as.rgb;
+		high_ = as.a;
+		grows = as.a > 0.0 ? 1.4 * field : 0.0;
+	} else if (crop != 12 && crop != 13) grows *= 1.0 - field;
 	if (dune > 0.0) {
 		dune *= smoothstep(flood + 0.3, flood + 1.6, high);
 		grows += dune * (0.12 + 1.1 * smoothstep(0.50, 0.66, textureLod(paper_map, root / 47.0 + 0.6, 0.0).r));
@@ -71,7 +84,7 @@ void vertex() {
 		}
 	}
 	mat3 turn = mat3(MODEL_MATRIX);
-	vec3 rel = turn * VERTEX * size;
+	vec3 rel = turn * (VERTEX * vec3(1.0, high_, 1.0)) * size;
 	float up = max(rel.y, 0.0), gust = 0.0;
 	if (size > 0.0) {
 		vec2 way = wind_way();
@@ -97,6 +110,7 @@ void vertex() {
 	// The foot has the colour of the ground, so it grows out of it.
 	tone = mix(vec3(1.0), mix(vec3(1.0), land * 3.5, blend) * mix(vec3(1.10, 0.90, 0.80), green, smoothstep(0.0, 0.42, COLOR.b)), COLOR.a) * mix(0.55, 1.12, COLOR.r) * (0.86 + 0.30 * luck) * (0.92 + 0.30 * gust * COLOR.r);
 	tone *= mix(vec3(1.0), vec3(0.52, 0.58, 0.60), min(dune, 1.0)); // grey and green on the sand
+	if (sown > 0.5) tone = corn * mix(0.52, 1.16, COLOR.b) * (0.80 + 0.40 * COLOR.g) * (0.90 + 0.34 * gust * COLOR.b) * (0.90 + 0.2 * luck);
 	tone *= 1.0 - 0.28 * weather.x;
 	float white = max(snow_cover, weather.y) * smoothstep(0.3, 1.0, COLOR.r);
 	tone = mix(tone, vec3(2.6, 2.8, 3.0), white * 0.6);
@@ -104,7 +118,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 colour = min(texture(leaves, vec3(fract(UV.x), UV.y, floor(UV.x))).rgb * tone, vec3(0.85));
+	vec3 colour = sown > 0.5 ? tone : min(texture(leaves, vec3(fract(UV.x), UV.y, floor(UV.x))).rgb * tone, vec3(0.85));
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	colour *= vec3(0.50, 0.54, 0.46); // the sun is stronger there, and the grass would be paler than its ground
 #endif

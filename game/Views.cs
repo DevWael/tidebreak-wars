@@ -55,6 +55,9 @@ public partial class Views(Main main, string folder, string wanted) : Node
         _battle.SkipTo(int.Parse(view[0]));
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--war-on=")) is { } wars && _next == 0) Occupy(int.Parse(wars[9..]));
         if (OS.GetCmdlineUserArgs().Contains("--meet")) Meet((int)(view[1].ToFloat() * 1000), (int)(view[2].ToFloat() * 1000));
+        if (OS.GetCmdlineUserArgs().Contains("--drive")) Drive((int)(view[1].ToFloat() * 1000), (int)(view[2].ToFloat() * 1000));
+        // --burn: a fire begins in the middle of each view, if corn or hay is there. Give it time with --warm=.
+        if (OS.GetCmdlineUserArgs().Contains("--burn")) _battle.LightField(new Vector3(view[1].ToFloat(), 0, view[2].ToFloat()));
         Vector2 at = view[1] == "harbour" && _battle.Match.Harbour?.Places[view[2].ToInt()] is { } cell ? new Vector2(Map.CentreX(cell), Map.CentreY(cell)) / 1000 : new Vector2(view[1].ToFloat(), view[2].ToFloat()); // no text
         _battle.LookFrom(at, view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
         _warm = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--warm=")) is { } frames ? int.Parse(frames[7..]) : 0;
@@ -72,6 +75,19 @@ public partial class Views(Main main, string folder, string wanted) : Node
             int type = world.Types.Find(n / 12 == 1 ? "riflemen" : "halberd"), cell = Map.CellAt(x + (n % 12 - 6) * 9000 + (player * 2 - 1) * 4000, y + (n / 12 - 1) * 12000);
             if (world.CanPlace(type, cell)) world.Stances[world.Add(type, player, cell)] = Stance.HoldGround;
         }
+    }
+
+    // With --drive: tanks cross the middle of each view, and a barracks stands beside it, to see what becomes of the land under them. Give them time with --warm=.
+    private void Drive(int x, int y)
+    {
+        World world = _battle.Match.World;
+        for (int n = 0; n < 5; n++)
+        {
+            int type = world.Types.Find("halberd"), cell = Map.CellAt(x - 48000, y + (n - 2) * 9000);
+            if (world.CanPlace(type, cell)) _battle.Match.Give(new Command(0, OrderKind.Move, Map.CellAt(x + 30000, y + (n - 2) * 9000), -1, [world.Add(type, 0, cell)]));
+        }
+        int house = world.Types.Find("barracks"), corner = Map.CellAt(x + 12000, y - 34000);
+        if (world.CanPlace(house, corner)) world.Add(house, 0, corner); else GD.Print("no room for the barracks"); // no text
     }
 
     private void Occupy(int bridge)

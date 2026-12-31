@@ -20,6 +20,9 @@ public partial class Terrain
     internal float Fresh { get; set; }
     internal float RunUp { get; set; }
     internal float LastWave { get; set; } = -9;
+    /// <summary>How fast the tide runs: 1 when it comes in at its fastest, -1 when it goes out. And how plain the line of foam is that it left where it turned, 0 to 1.</summary>
+    internal float Race { get; set; }
+    internal float TurnedTide { get; set; }
 
     /// <summary>The swell of this map, or null while it is worked out.</summary>
     public SeaField? Swell => _field.IsCompletedSuccessfully ? _field.Result : null;
@@ -52,6 +55,7 @@ public partial class Terrain
                 part.Tell("swell_map", swell.Waves(from));
                 part.Tell("swell_there", 1f);
             }
+            _water.Tell("way_map", swell.WaysAt(from));
             _swellFrom = from;
         }
         Color top = new Color(Land.Air.SkyTop).SrgbToLinear(), far = new Color(Land.Air.SkyHorizon).SrgbToLinear(), sun = _sunNow.SrgbToLinear();
@@ -74,6 +78,7 @@ public partial class Terrain
         _drift += delta * 5.5;
         _water.Tell("rush", Rush);
         _water.Tell("last_wave", LastWave);
+        _water.Tell("turned_tide", TurnedTide);
         foreach (ShaderMaterial part in both)
         {
             part.Tell("flow", _flow);
@@ -86,6 +91,16 @@ public partial class Terrain
         // Under a grey sky there are no shadows of single clouds, and at night only the moon throws weak ones.
         float dark = Video.Has(Setting.Water) ? (Hour.IsDay ? (_oldLight ? 0.34f : 0.46f) : 0.20f) * Math.Max(0, 1 - 1.6f * _overcast) : 0;
         LayClouds(CloudShade = new Vector4((float)(_drift * _wind.X % Clouds), (float)(_drift * _wind.Y % Clouds), dark, 1f / Clouds));
+    }
+
+    /// <summary>Gives a shader the pictures of the open sea and of foam, and the way that the waves run: see tools/make_sea.py.</summary>
+    private void TeachWaves(ShaderMaterial paint)
+    {
+        Vector2 way = WeatherView.FromTheSea(Land);
+        paint.Tell("sea_waves", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/sea_waves.webp"));
+        paint.Tell("sea_crests", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/sea_crests.webp"));
+        paint.Tell("sea_foam", Ahead.Load<Texture2D>("res://assets/terrain/sea_foam.webp"));
+        paint.Tell("run_way", way.Normalized());
     }
 
     /// <summary>Gives another shader the swell of this moment.</summary>

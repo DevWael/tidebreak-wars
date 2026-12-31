@@ -45,6 +45,7 @@ public sealed partial class Builder
         if (Count(_hangar) == 0 && (GunsAhead <= 0 || ground > 0)) return -1; // before a rush one gun comes even before the factory
         if (ShoreGun() is >= 0 and var shore) return shore;
         if (ground < WantedGuards) return BestDefence(air: false);
+        if (Has(Thought.Varies) && _many && Guarding && _world.Tick > 8 * Minute && ground < WantedGuards + (_buildings.Exists(i => _world.Quiet(i) < Minute) ? 2 : 1)) return BestDefence(air: false, unknown: true);
         // Late one more, of a sort that it does not have yet: a dome over the guns, something that reaches far, a pier against ships. Not every commander does.
         return _level != BotLevel.Easy && Guarding && _world.Tick > (_many && !_match.IsSiege ? 14 : 8) * Minute && ground == WantedGuards && _taste % 5 < 3 ? BestDefence(air: false, another: true) : -1;
     }
@@ -66,7 +67,8 @@ public sealed partial class Builder
     }
 
     /// <param name="another">Only of a sort that it does not have.</param>
-    private int BestDefence(bool air, bool another = false)
+    /// <param name="unknown">Only of a type that it does not have.</param>
+    private int BestDefence(bool air, bool another = false, bool unknown = false)
     {
         Consider();
         Sort[] has = another ? [.. _buildings.Where(IsDefence).Select(i => SortOf(_world.TypeOf(i)))] : [];
@@ -77,7 +79,7 @@ public sealed partial class Builder
         {
             UnitType unit = _world.Types[type];
             if (HitsJets(unit) != air && !(air && HitsJets(unit)) || _noPlace.Contains(type) || PlacesMany && HasNoPlace(type) || spare + Math.Min(0, unit.Power) < 0 || _match.WhyNot(_player, type) != Lack.None) continue;
-            if (another && has.Contains(SortOf(unit)) || unit.OnWater && !ships) continue;
+            if (another && has.Contains(SortOf(unit)) || unknown && Count(type) > 0 || unit.OnWater && !ships) continue;
             long score = GoodFor(unit, air);
             if (unit.Army is not ("nato" or "soviet")) score = score * 11 / 10; // what only its country has it knows best
             if (unit.Range >= LongShot) score = score * _character.Far / 100;
@@ -129,8 +131,7 @@ public sealed partial class Builder
         if (_world.Types.GunFor(unit.Index, enemy.Index) is { } gun)
         {
             gain = Rate(unit, enemy) * unit.Cost / cost;
-            int beside = Math.Clamp(crowd / 4, 0, 6);       // who is likely to stand beside the target
-            if (gun.Blast > 0) gain = gain * (100 + Math.Min(beside, 4) * gun.Blast / 300) / 100;
+            gain = Blasted(gun, gain, crowd);
             // A slow shell at a place comes too late for whoever is quick.
             if (gun.Scatter > 0 && gun.FlightTicks(gun.Range) > Second) gain = gain * Walk / Math.Max(Walk, enemy.Speed * 2);
             gain = WithEffects(unit, enemy, gun, gain, cost, _guns);
