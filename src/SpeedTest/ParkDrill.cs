@@ -38,7 +38,7 @@ internal static class ParkDrill
 
     public static List<ParkResult> RunAll(Func<string, bool>? only = null, Wit without = Wit.None)
     {
-        var jobs = (from d in All from n in d.Name == "shoal" ? [12, 20, 30, 45] : _counts where only == null || only(d.Name) select (d.Name, n)).ToList();
+        var jobs = (from d in All from n in d.Name == "shoal" ? [12, 20, 30, 45] : d.Name == "dock" ? [12, 30, 60] : _counts where only == null || only(d.Name) select (d.Name, n)).ToList();
         var results = new ParkResult[jobs.Count];
         Parallel.For(0, jobs.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, n => results[n] = Run(jobs[n].Name, jobs[n].n, without));
         return [.. results.OrderByDescending(r => r.Silly)];

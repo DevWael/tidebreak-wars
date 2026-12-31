@@ -282,6 +282,8 @@ Points for a hundred units: 100 for each hull inside another one and for each un
 | Shoal when the sea comes | 30 | 214 | 100 | 21 drowned | All live, hull against hull |
 | Shoal when the sea comes | 20 | 207 | 40 | 13 drowned | All live, no hull inside another one |
 | Shoal when the sea comes | 12 | 150 | 0 | 6 drowned | All live, 1.7 m of air |
+| New ships from a dock, as in [a played match](whole-evening.md) | 60 | 66.4 | 6.9 | All 60 hull to hull, 9 inside another one | 5 still too close, the bows the same way |
+| Fleet with an attack-move | 30 | 43.1 | 5.9 | 25 too close | They arrive as before. When it is quiet, whoever lies too close takes a berth |
 | New ships from a dock | 30 | 48.4 | 0 | 28 with less than 1 m of water between them | 4 m, all bows the same way |
 | Fleet into a bay | 30 | 47.6 | 0 | 4 inside another hull, 20 too close | Half lie in the bay in rows, half outside, and the mouth is free |
 | Fleet on the open sea | 30 | 45.2 | 0 | 26 too close | Rows, 4 m |
@@ -296,7 +298,8 @@ A unit that is lost counts for 300 points here, and a hull inside another one fo
 
 - **Berths** (`World.Berths.cs`). A ship gets a rectangle by its own length and width, with 4 m of water before the bow and 2.5 m beside it. Its bow looks the way of those who lie there already, or the way it came. The rows belong to the map, so ships from different orders share them.
 - **A full bay.** The next free berth is outside, on the side where the mouth is, and not behind the land. Nobody anchors in water narrower than 40 m, nor 24 m before and behind it, or the others would be locked in. Within 30 m of where it was sent a ship may lie in a narrow water, and it never goes more than 50 m further for the sake of the others: a river is narrow everywhere.
-- **In missions** only people have this habit. Whom the story moves goes right to where the story says. In The Last One Home eight boats and the last one have to lie at one quay, and with berths nobody could win it any more.
+- **Only where a ship comes to rest.** On a patrol, at a waypoint and in an attack it goes to the exact place, as before: a fleet that spread out before the fight lost it.
+- **In missions** only people have this habit. Whom the story moves goes right to where the story says. In The Last One Home eight boats and the last one have to lie at one quay, and with berths nobody could win it any more. The sharp battles do without it: they are laid out to the metre.
 - **Whoever is pushed off his berth** drifts back without turning round. If somebody lies there, he takes the next free one.
 - **Transports** that go near a shore get no berth: they are sent there to land or fetch somebody.
 - **Rows in the yard** (`World.Yards.cs`). What comes out of a factory stands in rows of one kind, eight in a row, with a lane of 7 m straight out of the door. With a gathering point the rows begin there. Soldiers and aircraft do as before.

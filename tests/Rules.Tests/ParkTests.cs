@@ -14,7 +14,8 @@ public class ParkTests(ITestOutputHelper output)
         output.WriteLine(ParkResult.Head);
         foreach (ParkResult one in all) output.WriteLine(one.ToString());
         // Thirty ships in a bay for half of them: water around each, all bows the same way, and the way out is free.
-        Assert.All(all.Where(r => r.Who == "fleet"), r => Assert.True(r.Inside == 0 && r.Tight == 0 && (r.Along >= 95 || r.Drill == "attack") && r.Free >= 80 && r.Lost == 0, r.ToString()));
+        Assert.All(all.Where(r => r.Count == 60), r => Assert.True(r.Inside <= 4 && r.Tight <= 8 && r.Along >= 90 && r.Lost == 0, r.ToString())); // from a played match: before, all sixty lay hull to hull
+        Assert.All(all.Where(r => r.Who == "fleet" && r.Count < 60), r => Assert.True(r.Inside == 0 && r.Tight == 0 && (r.Along >= 95 || r.Drill == "attack") && r.Free >= 80 && r.Lost == 0, r.ToString()));
         // A yard: a few of each kind stand alone, the others beside their own, and everybody gets out.
         Assert.All(all.Where(r => r.Drill.StartsWith("yard")), r => Assert.True(r.Tight == 0 && r.Along >= 95 && r.Free == 100 && r.Lost == 0 && (r.Count < 30 || r.Kinds >= 90), r.ToString()));
         // The shoal has room for about thirty. Before, half of twelve drowned.
