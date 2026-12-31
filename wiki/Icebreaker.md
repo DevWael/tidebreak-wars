@@ -18,10 +18,6 @@ An Icebreaker freezes the shallow sea around it as it drives, and your tanks and
 
 It only works over ground that dries out at low water. Deep channels stay open, so look at the route at low water before you plan on it.
 
-<br clear="right">
-
-![Icebreaker up close](images/near-icebreaker.webp)
-
 ## Crossing
 
 Keep the column short. [Bulwarks](Bulwark) are exactly as fast as it is and Furnaces slightly faster, so anyone starting right behind will keep up. Those who set out a minute later end up in the sea. Two Icebreakers, one ahead and one in the middle, make a longer column possible.
@@ -30,11 +26,15 @@ Ships break the ice when they sail through it and fire melts it. Chase off any e
 
 Turn back in time as well. If the attack fails, the road home is gone unless the Icebreaker is still alive to make another.
 
-![Icebreaker in battle](images/battle-icebreaker.webp)
+<br clear="right">
+
+![Icebreaker up close](images/near-icebreaker.webp)
 
 ## In a fight
 
 It's a solid tank otherwise, with 1,650 health and a gun about as good as a Halberd's. Each hit slows the target a little. It takes many to freeze something, so don't count on that from one alone. Aircraft are the main worry, [Hammerheads](Hammerhead) above all.
+
+![Icebreaker in battle](images/battle-icebreaker.webp)
 
 ## Numbers
 

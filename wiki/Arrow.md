@@ -19,19 +19,19 @@ Use Arrows on anti-air. It takes three to destroy a [Flak Tower](Flak-Tower), an
 
 It's wasted on tanks. They take a third less from the bomb than a building does, and they can drive out of the blast.
 
-<br clear="right">
-
-![Arrow up close](images/near-arrow.webp)
-
 ## The photo
 
 Everything within 44 m of its flight path stays visible to you for twelve seconds. Pick the approach with that in mind: a line right across the middle of the base shows you far more than the shortest way in. Artillery and the [Beeline](Beeline) can use those twelve seconds, as both shoot further than they see.
 
-![Arrow in battle](images/battle-arrow.webp)
+<br clear="right">
+
+![Arrow up close](images/near-arrow.webp)
 
 ## The price
 
 It costs 2,400, has 420 health and spends 45 seconds on the ground after each bomb, taking up a place on the [Airfield](Airfield) that a bomber could use. A [Ghost Bomber](Ghost-Bomber) is a little over half the price and with Low Pass it does more damage per trip. Buy Arrows when the other side has plenty of turrets, and leave them if it hasn't.
+
+![Arrow in battle](images/battle-arrow.webp)
 
 ## Numbers
 

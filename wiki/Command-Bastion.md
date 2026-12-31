@@ -16,10 +16,6 @@
 
 This is the Soviet main building. You begin with one, and you order all your other buildings from it. It also brings in 150 a minute. NATO's version is the [Harbour Command](Harbour-Command), which sees a little further but has 5,000 health to the Bastion's 6,000.
 
-<br clear="right">
-
-![Command Bastion up close](images/near-bastion.webp)
-
 ## Where you can build
 
 You can only build within 120 m of a main building, and putting up other buildings doesn't extend that. There are two exceptions: an [Extractor Bunker](Extractor-Bunker) goes on any vent you hold, and a [Gold Smelter](Gold-Smelter) may stand a bit outside if it's next to gold. If you're playing in a team, you can also build around your allies' main buildings.
@@ -28,7 +24,9 @@ Space runs out sooner than you'd expect on a cramped start position. Keep the si
 
 For a second base, send a [Crawling Bastion](Crawling-Bastion). It costs 3,500, the same as a new Bastion, and unfolds anywhere on land.
 
-![Command Bastion in battle](images/battle-bastion.webp)
+<br clear="right">
+
+![Command Bastion up close](images/near-bastion.webp)
 
 ## Keeping it alive
 
@@ -37,6 +35,8 @@ It has no gun. Put a [Pillbox](Pillbox) and a [Flak Tower](Flak-Tower) on the si
 Watch out for engineers when it's badly damaged. Below a quarter of its health they can walk in and capture it in five seconds. If you see engineers heading for it, shoot them. Any hit makes them start the capture again.
 
 If you do lose it, any factory, barracks, dock or airship mast you have left lets you order a new one near the rest of your base for 3,500. A replacement doesn't need the [Foundry](Foundry) that a second Bastion does.
+
+![Command Bastion in battle](images/battle-bastion.webp)
 
 ## Numbers
 

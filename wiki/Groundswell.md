@@ -18,23 +18,23 @@ Most ships can't reach a base from the water, but the four guns of a Groundswell
 
 Get it into position while the tide is coming in and it'll have the whole of high water to work with. At low water it can go on firing from a deep channel.
 
-<br clear="right">
-
-![Groundswell up close](images/near-groundswell.webp)
-
 ## Finding targets
 
 It sees 90 m, less than it can shoot. Star Shell hangs a light over the nearest enemy building you already know about, and the crew fires one by itself when the guns are loaded with nothing to aim at. That means somebody has to have seen the base once, so send a [Sparrow Drone](Sparrow-Drone) over before you start. After that take the turrets facing the water, then the power plants.
 
 The shells are slow and come down on a spot, so tanks and ships that keep moving get out from under them.
 
-![Groundswell in battle](images/battle-groundswell.webp)
+<br clear="right">
+
+![Groundswell up close](images/near-groundswell.webp)
 
 ## Guarding it
 
 At 2,400 it's the most valuable thing you have afloat, and it's too slow to run. It can't find submarines, which makes them the worst threat. Small boats try to get within 28 metres, where the guns can't aim any more. Keep a [Pike](Pike) and some [Splinters](Splinter) with it, and a [Bristler](Bristler) once bombers appear.
 
 On land only the [Siege Mortar](Siege-Mortar) is certain to outrange it.
+
+![Groundswell in battle](images/battle-groundswell.webp)
 
 ## Numbers
 

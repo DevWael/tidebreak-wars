@@ -17,21 +17,21 @@ Enemy tanks can drive over nearly any soldier you have, but not over this one. T
 
 Two of them at a ramp or on a bridge hold up a column nicely, and whatever you've put behind them gets to shoot at tanks that aren't moving. [Grenadiers](Grenadiers) gain the most from that.
 
-<br clear="right">
-
-![Volt Trooper up close](images/near-volt-trooper.webp)
-
 ## Reach
 
 34 m is short. In the open he's shot by tanks, turrets and [Riflemen](Riflemen) long before he can do anything, and at 3.4 m/s he is the slowest soldier around. Use corners, houses and narrow streets, or fly him in with a [Humpback](Humpback).
 
 In counted matches Volt Troopers destroyed only about half of what they cost, which is a poor return. Two or three in the right spot are fine, but they make a poor core for an army.
 
-![Volt Trooper in battle](images/battle-volt-trooper.webp)
+<br clear="right">
+
+![Volt Trooper up close](images/near-volt-trooper.webp)
 
 ## At a Storm Coil
 
 They're useful at home too. Each Volt Trooper standing next to a [Storm Coil](Storm-Coil), up to two, gives it 15% more damage and 15% more range, and the coil then works without power.
+
+![Volt Trooper in battle](images/battle-volt-trooper.webp)
 
 ## Numbers
 

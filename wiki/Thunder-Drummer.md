@@ -17,15 +17,15 @@ Everyone within 26 m of the Thunder Drummer walks and shoots 25% faster. That in
 
 He's unarmed, has 360 health and should be somewhere in the middle, behind the [Clay Guard](Clay-Guard). A [Longshot](Longshot) can pick him off from 105 m, so send something fast after snipers when you see one.
 
-<br clear="right">
-
-![Thunder Drummer up close](images/near-thunder-drummer.webp)
-
 ## One drummer or two
 
 A second drummer adds nothing for the troops around him. What he does do is speed up the first, who can't hear his own drums. A lone drummer walks at 3.8 m/s while the [Conscripts](Conscripts) beside him hurry ahead at 5 m/s. Use an attack-move, which keeps the group together, or bring a pair and let them carry each other along. With two you also keep the bonus when one of them is killed.
 
 The drums stop while he's swimming. If the army crosses deep water, get him over first.
+
+<br clear="right">
+
+![Thunder Drummer up close](images/near-thunder-drummer.webp)
 
 ![Thunder Drummer in battle](images/battle-thunder-drummer.webp)
 

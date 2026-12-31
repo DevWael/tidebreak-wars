@@ -17,10 +17,6 @@ Give this helicopter a target and it looks for a cliff to hide behind. It comes 
 
 You'll get the most out of it along the edge between high and low ground. At low water, when enemy tanks have to cross the flats, a pair of Hammerheads behind the shore can pick at them the whole way. Over open sand there's nothing to hide behind, and it hovers in plain sight like any other helicopter.
 
-<br clear="right">
-
-![Hammerhead up close](images/near-hammerhead.webp)
-
 ## Against a base
 
 Bases without anti-air suffer badly. In one test, four Hammerheads attacked a small base for a minute and a half and destroyed about 6,100 worth of it. With two [Skyguards](Skyguard-Battery) in place it was about 540. Look before you commit, then, and use Rapid Salvo while nobody is shooting back.
@@ -28,6 +24,10 @@ Bases without anti-air suffer badly. In one test, four Hammerheads attacked a sm
 Fighters see it wherever it hides. It's also low enough for rifles, so check that there are no [Conscripts](Conscripts) on the same cliff.
 
 It needs an [Airfield](Airfield) but doesn't take up one of its places.
+
+<br clear="right">
+
+![Hammerhead up close](images/near-hammerhead.webp)
 
 ![Hammerhead in battle](images/battle-hammerhead.webp)
 

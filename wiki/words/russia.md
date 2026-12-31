@@ -6,7 +6,7 @@ Apart from the Winter Tower, none of this comes quickly. You need [[Tech Works]]
 
 ## The commander
 
-Gleb Zalivnov keeps his whole army together and sends it down one road at the middle of your base. He doesn't raid. On Hard and Admiral he also brings more long-range guns than the other commanders do. Once he has set off he hardly ever turns back, even when he should.
+Gleb Zalivnov keeps his whole army together and sends it down one road at the middle of your base. He doesn't raid. On Hard and Admiral he also brings more long-range guns than the other commanders do. Once he has set off he hardly ever turns back.
 
 *"The scarf is from my sister. It stays on."*
 

@@ -15,15 +15,13 @@
 
 An Iron Zeppelin over a base without anti-air will take the whole base apart, one building after another. It carries 2,900 health and drops three heavy bombs every six seconds on whatever is underneath. It costs 3,000 and flies no faster than a [Halberd](Halberd) drives, so the enemy has plenty of time to shoot at it on the way in.
 
-<br clear="right">
-
-![Iron Zeppelin up close](images/near-zeppelin.webp)
-
 ## Clearing the way
 
 Two [Skyguards](Skyguard-Battery) and a couple of fighters are too much for it. Knock out the turrets on one side with [Thunderheads](Thunderhead), or have a [Codebreaker](Codebreaker) switch one off as it arrives. Then come in from that side. A Skyguard reaches 95 metres and your bombs only 18 m, and Full Steam covers most of that gap in six seconds. Don't use it earlier. [Comets](Comet) alongside deal with the fighters.
 
-![Iron Zeppelin in battle](images/battle-zeppelin.webp)
+<br clear="right">
+
+![Iron Zeppelin up close](images/near-zeppelin.webp)
 
 ## Over the target
 
@@ -34,6 +32,8 @@ When it's shot down it crashes on whatever is below and the ground burns for a f
 Tanks can't shoot back at all. In early tests on the big coasts, about a third of all losses were to Zeppelins, [Hammerheads](Hammerhead) and [Storm Gliders](Storm-Glider), mostly armies that had marched off without anything that fires upwards. Since then the computer has learnt to build more anti-air when it sees them.
 
 Send a damaged one back to the [Airship Mast](Airship-Mast) for free repairs.
+
+![Iron Zeppelin in battle](images/battle-zeppelin.webp)
 
 ## Numbers
 

@@ -16,10 +16,6 @@
 
 Lightning from a Storm Coil hits one enemy and jumps to three more nearby, losing about a third of its strength each time. Against a group of light vehicles or soldiers that's a lot of damage. Against a single tank it's no better than a [Pillbox](Pillbox), which costs 200 less.
 
-<br clear="right">
-
-![Storm Coil up close](images/near-storm-coil.webp)
-
 ## Sappers beside it
 
 Without help it reaches 62 m. Each crew of [Sappers](Sappers) within 14 m adds 15%, and two crews bring it to about 80 m, a little further than NATO's [Lens Tower](Lens-Tower). With even one crew there it also needs no power.
@@ -27,6 +23,10 @@ Without help it reaches 62 m. Each crew of [Sappers](Sappers) within 14 m adds 1
 [Volt Troopers](Volt-Trooper) can do the same job and make it hit harder as well. Use one kind or the other, though. As soon as a crew of Sappers is there, Volt Troopers add nothing.
 
 The crews have only 180 health and stand right next to a target. Put them on the far side of the coil, and check on them after each attack.
+
+<br clear="right">
+
+![Storm Coil up close](images/near-storm-coil.webp)
 
 ![Storm Coil in battle](images/battle-storm-coil.webp)
 

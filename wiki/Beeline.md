@@ -18,10 +18,6 @@ A Beeline is one enormous gun with a ship around it. The shot passes through eve
 
 Against a single ship it does about half the damage of a [Lamplighter](Lamplighter), for 3,000 against 1,450. Don't buy it as your main warship. It earns its money when you have two or more targets behind one another: a fleet leaving harbour, turrets along a shore, the long side of a base.
 
-<br clear="right">
-
-![Beeline up close](images/near-beeline.webp)
-
 ## Using it
 
 Stay in deep water near your maximum range. The gun reaches further than the ship can see, so have a [Gull Drone](Gull-Drone) over the target. It has to lie still for two and a half seconds before it fires, and it turns slowly, so be in position before the enemy arrives.
@@ -31,6 +27,10 @@ Then there are eight seconds between shots. Anything that gets close in that tim
 It can take a coastal base apart, slowly, without ever coming within reach of a [Pillbox](Pillbox). The [Siege Mortar](Siege-Mortar) is the one turret that outranges it by a lot.
 
 If its red line runs across your fleet, move every ship out of the line except the one it's aimed at, which gets hit anyway.
+
+<br clear="right">
+
+![Beeline up close](images/near-beeline.webp)
 
 ![Beeline in battle](images/battle-beeline.webp)
 

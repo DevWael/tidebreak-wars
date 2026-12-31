@@ -16,15 +16,9 @@
 
 This is NATO's main tank, and every NATO country has it except [Germany](Germany), which builds the [Panther](Panther) instead. It does best against tanks and is nearly as good against vehicles and ships. You can recognise it by the blue rings of light around its long gun.
 
-<br clear="right">
-
-![Halberd up close](images/near-halberd.webp)
-
 ## Halberd or Bulwark
 
 One against one, up close, the [Bulwark](Bulwark) wins. It has 1,850 health to your 1,200, does slightly more damage, and costs 1,250 to your 1,100. Your three metres of extra range don't change that, but Lock Down does.
-
-![Halberd in battle](images/battle-halberd.webp)
 
 ## Ability
 
@@ -34,11 +28,17 @@ It also outranges a [Pillbox](Pillbox) or a [Sentinel Turret](Sentinel-Turret), 
 
 Locking takes two seconds, and so does getting moving again. A locked tank won't leave when the sea comes in. If you've parked on low ground, unlock before the water arrives or you'll lose it.
 
+<br clear="right">
+
+![Halberd up close](images/near-halberd.webp)
+
 ## What to watch out for
 
 A squad of rocket soldiers such as the [Grenadiers](Grenadiers) costs only 300, and the lance cannon isn't much good against people. Bring two or three squads of [Riflemen](Riflemen), or run the rocket squads over if they're in the open. With a [Lightkeeper](Lightkeeper) in the group, most rockets are shot down before they land.
 
 Pull damaged tanks out early. The [War Hangar](War-Hangar) repairs any vehicle parked next to it for nothing.
+
+![Halberd in battle](images/battle-halberd.webp)
 
 ## Numbers
 

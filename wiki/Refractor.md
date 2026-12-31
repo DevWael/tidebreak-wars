@@ -18,10 +18,6 @@ The Refractor is for enemy armies that arrive in a tight bunch. Its beam hits on
 
 It reaches 74 m, which beats a [Bulwark](Bulwark) by more than 20 metres and is enough to pick off a [Pillbox](Pillbox) or a [Sentinel Turret](Sentinel-Turret) without being hit back. A [Halberd](Halberd) with Lock Down on reaches three metres further, but hits one target at a time.
 
-<br clear="right">
-
-![Refractor up close](images/near-refractor.webp)
-
 ## Where to put it
 
 The Refractor has to stand still to fire, and with 620 health it won't survive much attention. Park it well behind your tanks and leave a couple of units next to it, because a pair of [Mules](Mule) coming round the side will kill it in seconds. Shoot at somebody in the middle of the crowd. The beam finds more neighbours there than at the edge.
@@ -29,6 +25,10 @@ The Refractor has to stand still to fire, and with 620 health it won't survive m
 A [Mirror Tank](Mirror-Tank) throws most of the beam back at you, and against a single tank you're paying 1,300 for roughly the damage of a Halberd.
 
 It can't shoot upwards at all, so a group of Refractors without anti-air is easy prey for helicopters and airships. In one test match the computer lost 23 of them that way.
+
+<br clear="right">
+
+![Refractor up close](images/near-refractor.webp)
 
 ![Refractor in battle](images/battle-refractor.webp)
 

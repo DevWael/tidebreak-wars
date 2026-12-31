@@ -18,19 +18,19 @@ Buy this when bombers are the problem. The Markhor's missiles reach 65 m, furthe
 
 Drive one or two in the middle of the column and leave them there. They have 620 health and can't fire at anything on the ground, so a single [Mule](Mule) that gets behind your tanks kills them for free. They miss more often on the move. If you see an [Iron Zeppelin](Iron-Zeppelin) coming, stop the column while they deal with it.
 
-<br clear="right">
-
-![Markhor up close](images/near-markhor.webp)
-
 ## Markhor or Lightkeeper
 
 Both shoot down missiles and rockets for everyone within 42 m. The Markhor manages one every 4 seconds and a [Lightkeeper](Lightkeeper) more than two a second for 750. So the Lightkeeper is the better buy against [Grenadiers](Grenadiers) or a [Thunderhead](Thunderhead). It only reaches what flies low, though, such as drones, and for bombers you need to pay the 1,260.
 
-![Markhor in battle](images/battle-markhor.webp)
+<br clear="right">
+
+![Markhor up close](images/near-markhor.webp)
 
 ## Nuclear missiles
 
 Each Markhor in range of the target has a 35% chance of stopping one just before it lands. A [Skyguard Battery](Skyguard-Battery) has 9%. Park two or three in the base once you've seen a [Missile Silo](Missile-Silo), but don't rely on them: however many you have, it never gets better than 70%.
+
+![Markhor in battle](images/battle-markhor.webp)
 
 ## Numbers
 

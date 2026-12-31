@@ -18,21 +18,21 @@ If a turret is in your way, this is what you build. The truck fires twelve rocke
 
 It can't see that far itself, though. Its own sight ends at 75 m, so something else has to keep the target in view. A [Sparrow Drone](Sparrow-Drone) costs 120 and does the job.
 
-<br clear="right">
-
-![Thunderhead up close](images/near-thunderhead.webp)
-
 ## Where to put it
 
 Park it on high ground behind your tanks, since it can't fire on the move. The rockets come down in a wide circle around the place they were aimed at. A building gets the full load, while a moving tank has often left. Three trucks on one target with Rapid Salvo running should be enough for most turrets.
 
 Inside 38 metres it can't fire at all, and with 700 health it won't survive a visit from a couple of [Skiff Lancers](Skiff-Lancer). Leave a [Mule](Mule) or two squads with it.
 
-![Thunderhead in battle](images/battle-thunderhead.webp)
+<br clear="right">
+
+![Thunderhead up close](images/near-thunderhead.webp)
 
 ## When it doesn't work
 
 A [Lightkeeper](Lightkeeper) burns some of each salvo out of the air, and a [Shield Dome](Shield-Dome) swallows all of it until the dome is used up. Among other artillery the [Gun Truck](Gun-Truck) has to come closer than you do, but the [Siege Mortar](Siege-Mortar) and the [Carrier Hunter](Carrier-Hunter) both outrange you, and you'll have to move after every few salvos when one of them is about.
+
+![Thunderhead in battle](images/battle-thunderhead.webp)
 
 ## Numbers
 

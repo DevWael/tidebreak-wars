@@ -17,23 +17,23 @@ Shield Bearers are two soldiers with shields as tall as they are, and a squad co
 
 They turn the shield towards the nearest enemy by themselves. Your job is to keep them in front, because they walk slower than [Riflemen](Riflemen) and get left behind the moment you send everybody off together. Give them the order first.
 
-<br clear="right">
-
-![Shield Bearer up close](images/near-shield-bearer.webp)
-
 ## What it stops
 
 Bullets, shells, beams and guided missiles are weakened. Rocket grenades, flames, bombs, lightning and artillery aren't, and neither is anything from the side. Against [Conscripts](Conscripts) and [Bulwarks](Bulwark) they're excellent. If the other side brings [Grenadiers](Grenadiers), [Stokers](Stoker) or a [Storm Coil](Storm-Coil), they're mostly in the way.
 
 Two shields don't add up, so a squad or two per group is plenty. In test matches the computer did worse when it wanted six of them than when it stopped at two or three.
 
-![Shield Bearer in battle](images/battle-shield-bearer.webp)
+<br clear="right">
+
+![Shield Bearer up close](images/near-shield-bearer.webp)
 
 ## Who goes behind
 
 [Missile Teams](Missile-Team) gain the most. They have 250 health and die to anything, and behind a shield they live long enough to fire several times.
 
 The riot gun only reaches 32 m, but it's good against soldiers who come close. Tanks can't drive over Shield Bearers. In the water the shield is down and they can't shoot either.
+
+![Shield Bearer in battle](images/battle-shield-bearer.webp)
 
 ## Numbers
 

@@ -4,7 +4,7 @@ If you can beat Easy but not Medium, that's partly because the computer gets [[Q
 
 Your main building makes 150 a minute. A vent makes {brine-extractor.income}, or three quarters of that on coasts with gold, which all the ready-made ones have. A factory that never stops spends over 4,000 a minute on tanks. So take vents first, and add a second factory only when money starts piling up.
 
-There you can also build an [[Oil Refinery]]. It's safe inside your base, but the second one earns only three quarters as much as the first and the third about half. Two is usually enough. Don't put it right next to anything you care about, because it explodes when it's destroyed.
+On coasts with gold you can also build an [[Oil Refinery]]. It's safe inside your base, but the second one earns only three quarters as much as the first and the third about half. Two is usually enough. Don't put it right next to anything you care about, because it explodes when it's destroyed.
 
 Gold trucks ([[Gold Runner]], [[Gold Crawler]]) drive back and forth without being told, and enemies like to hunt them. Check on yours now and then.
 

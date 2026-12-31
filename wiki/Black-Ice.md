@@ -18,21 +18,21 @@ Black Ice has 3,400 health, more than any other ship, for only 1,250. It's one o
 
 Enemy ships within 42 m of it ice up. They get slower, and after about seven seconds they're stuck for three and a half. They can still shoot while they're stuck, so the ice won't protect your other ships.
 
-<br clear="right">
-
-![Black Ice up close](images/near-black-ice.webp)
-
 ## Getting close
 
 At 6 m/s it won't catch anything that doesn't want to be caught. Use it where the enemy has to come to you, or sail into a harbour mouth and sit there. Its ice lance is strong against ships at 62 m and quite good against tanks on the shore as well.
 
 Boats like the [Coxswain](Coxswain) and the [Splinter](Splinter) suffer most, since they live by staying on the move. Hovercraft don't freeze.
 
-![Black Ice in battle](images/battle-black-ice.webp)
+<br clear="right">
+
+![Black Ice up close](images/near-black-ice.webp)
 
 ## What hurts it
 
 It has most to fear from submarines and aircraft. [Morays](Moray) fire from 66 m, just outside its own range except at high water, and it can't find them when they're submerged. [Hammerheads](Hammerhead) can hover over it for as long as they like. Take a [Pike](Pike) to listen for the first and a [Bristler](Bristler) for the second.
+
+![Black Ice in battle](images/battle-black-ice.webp)
 
 ## Numbers
 

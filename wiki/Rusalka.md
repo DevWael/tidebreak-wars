@@ -15,10 +15,6 @@
 
 Rusalka is the Soviet spy. She comes out of the sea dressed like an ordinary enemy soldier, walks to a building, works at the door for two seconds and takes something. After one theft she's gone for good. NATO's [Understudy](Understudy) can go on to the next door, but costs 800 to her 500 and can't hide under water.
 
-<br clear="right">
-
-![Rusalka up close](images/near-rusalka.webp)
-
 ## What each building gives
 
 | Building | What you get | How long |
@@ -32,7 +28,9 @@ Rusalka is the Soviet spy. She comes out of the sea dressed like an ordinary ene
 
 A refinery pays for her straight away. The power plant is better if you have an army at the door. The same building can't be robbed again for two minutes.
 
-![Rusalka in battle](images/battle-rusalka.webp)
+<br clear="right">
+
+![Rusalka up close](images/near-rusalka.webp)
 
 ## Getting in
 
@@ -43,6 +41,8 @@ Her disguise fools soldiers. A scout drone sees through it within 35 metres and 
 At the door she wears no disguise. Soldiers standing beside the building will stop her, which is also how you protect your own.
 
 There are no spies in missions, in Survival or against the Walking Island.
+
+![Rusalka in battle](images/battle-rusalka.webp)
 
 ## Numbers
 

@@ -255,6 +255,9 @@ def fights(unit):
     return unit["mover"] != "fixed" or bool(unit["weapon"])
 
 
+BESIDE = 130  # words
+
+
 def unit_page(unit):
     """The box, then what a person wrote with its own headings and in its own order, and at the end the drawing and the numbers of the tables."""
     say, own = {**SAYS.get(unit["id"], {}), **{key: text for (name, key), text in CARDS.items() if name == unit["id"]}}, dict(words(unit["id"]))
@@ -262,14 +265,18 @@ def unit_page(unit):
     first = own.pop("", "")
     if not first:
         wiki.problems.append(f"wiki/words/{unit['id']}.md has no beginning")
-    out = [path_line(unit), "", unit_box(unit), "", first, "", '<br clear="right">', "", picture(f"near-{unit['id']}.webp", f"{unit['name']} up close"), ""]
-    battle = picture(f"strike-{unit['id']}.webp", f"{unit['name']} at work") if unit["id"] in POWERS else picture(f"battle-{unit['id']}.webp", f"{unit['name']} in battle", fights(unit))
-    for n, (heading, text) in enumerate(own.items()):
-        if n == 1:
-            out += [battle, ""]
+    out = [path_line(unit), "", unit_box(unit), "", first, ""]
+    near = ['<br clear="right">', "", picture(f"near-{unit['id']}.webp", f"{unit['name']} up close"), ""]
+    battle = [picture(f"strike-{unit['id']}.webp", f"{unit['name']} at work") if unit["id"] in POWERS else picture(f"battle-{unit['id']}.webp", f"{unit['name']} in battle", fights(unit)), ""]
+    pictures, beside = [near, battle], len(first.split())
+    for heading, text in own.items():
+        # The box is as high as some 130 words: a wide picture above that would leave a hole beside it.
+        if pictures and beside >= BESIDE:
+            out += pictures.pop(0)
         out += [f"## {heading}", "", text, ""]
-    if len(own) < 2:
-        out += [battle, ""]
+        beside += len(text.split()) + 20
+    for rest in pictures:
+        out += rest
     out += ["## Numbers", ""]
     if unit["ability"]:
         out += [ability_text(unit), ""]

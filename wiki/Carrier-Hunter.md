@@ -18,21 +18,21 @@ A Carrier Hunter fires one enormous missile 135 m and then spends twelve seconds
 
 The truck itself sees only 80 m. Without a [Sparrow Drone](Sparrow-Drone), a ship or some forward soldiers to spot for it, most of that range is wasted.
 
-<br clear="right">
-
-![Carrier Hunter up close](images/near-carrier-hunter.webp)
-
 ## Picking targets
 
 Give the order yourself when something valuable shows up, or it may spend the shot on a truck. It can't aim at soldiers or aircraft at all.
 
 Missiles can be shot down. One [Lightkeeper](Lightkeeper) or [Bristler](Bristler) with its laser or guns ready stops one, so fire three or four trucks at the same ship and accept that the first missile won't arrive.
 
-![Carrier Hunter in battle](images/battle-carrier-hunter.webp)
+<br clear="right">
+
+![Carrier Hunter up close](images/near-carrier-hunter.webp)
 
 ## Keeping it alive
 
 With 620 health it dies to anything that gets close, and below 35 m it can't shoot back. Raiders are the usual problem on land. Aircraft are worse, as [Hammerheads](Hammerhead) and [Cloudbreakers](Cloudbreaker) killed more of them than anything else in test matches. Park the trucks near a [Flak Tower](Flak-Tower) or [Firework Battery](Firework-Battery) if the coast lets you reach the shipping lanes from there.
+
+![Carrier Hunter in battle](images/battle-carrier-hunter.webp)
 
 ## Numbers
 

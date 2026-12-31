@@ -15,17 +15,15 @@
 
 The silo holds a nuclear missile, and every country can build it. It costs 3,500 and needs 50 power, all that one power plant makes. You can have one at a time.
 
-<br clear="right">
-
-![Missile Silo up close](images/near-missile-silo.webp)
-
 ## Getting to the first shot
 
 When the silo is finished everybody is told, and everybody can see it and its clock. It needs at least five minutes for the first missile and six for each one after that. If you also own your country's big weapon, the two share that clock.
 
 Too little power stops it. A [Hacker](Hacker) stops it for 15 seconds, and an [Understudy](Understudy) or a [Rusalka](Rusalka) at the door sets it back to the start. So build it in the middle of your base, with walls and turrets around it and power to spare.
 
-![Missile Silo at work](images/strike-missile-silo.webp)
+<br clear="right">
+
+![Missile Silo up close](images/near-missile-silo.webp)
 
 ## Where to aim
 
@@ -36,6 +34,8 @@ The enemy has 15 seconds' warning, enough to drive most of an army away.
 The ground in the middle stays poisonous for a minute, for your units as well. If the place floods in that time, the sea clears it at once. Hold your attack back until then.
 
 The weapons that belong to one country, and how to survive them, are under [Big weapons](Big-weapons).
+
+![Missile Silo at work](images/strike-missile-silo.webp)
 
 ## Numbers
 

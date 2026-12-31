@@ -17,21 +17,21 @@ Hornets are ammunition that you steer. Four drones fly as one group, dive into w
 
 Work out how many you need before you send them. If all four get through, a group does up to 680 damage to a tank or a ship. Two groups are roughly one [Halberd](Halberd), and three will do for a [Dovecote](Dovecote). Sending one too few is the common mistake, because a tank that survives is repaired for nothing.
 
-<br clear="right">
-
-![Hornets up close](images/near-hornets.webp)
-
 ## The way in
 
 They fly low enough for rifles to reach them, and with 130 health for the whole group it doesn't take much. Go round soldiers. Jink halves the damage they take for five seconds and makes them quicker, and it should be running for the last stretch.
 
 A [Lightkeeper](Lightkeeper) or a [Hush](Hush) near the target spoils everything, so look with a [Sparrow Drone](Sparrow-Drone) first. Artillery parked on its own and ships out in the bay are often left without cover.
 
-![Hornets in battle](images/battle-hornets.webp)
+<br clear="right">
+
+![Hornets up close](images/near-hornets.webp)
 
 ## Are they worth it?
 
 In counted matches they destroyed only about half of what they cost, so keep them for something expensive. They come from the [Airship Mast](Airship-Mast) and don't take up a landing place there, so you can have them beside your [Comets](Comet).
+
+![Hornets in battle](images/battle-hornets.webp)
 
 ## Numbers
 

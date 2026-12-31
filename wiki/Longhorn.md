@@ -16,10 +16,6 @@
 
 The Longhorn's shot goes through everything in a line out to 82 m. Against one tank it does no more damage over time than a [Halberd](Halberd), which costs 1,100 to its 1,500. Against three in a row it does three times as much, so the whole business with this vehicle is finding the row.
 
-<br clear="right">
-
-![Longhorn up close](images/near-longhorn.webp)
-
 ## Finding the line
 
 Roads, bridges and ramps are the obvious places, since tanks have to queue there. At low water the fords do the same. Park it where it looks along the road and not across it. In open country, move it out to one side of the battle, from where the enemy's front rank lines up nicely.
@@ -28,7 +24,9 @@ Your own units aren't hurt by the shot, so it can fire straight through your fro
 
 Buildings in a street work too, though they take a quarter less damage.
 
-![Longhorn in battle](images/battle-longhorn.webp)
+<br clear="right">
+
+![Longhorn up close](images/near-longhorn.webp)
 
 ## Charging
 
@@ -37,6 +35,8 @@ It has to stand still for two seconds before each shot, and the enemy sees a red
 With 1,100 health it's weaker than a Halberd, and the rail gun is a waste on soldiers. A squad of rocket soldiers that reaches it wins. Keep [Riflemen](Riflemen) or [Exo Rangers](Exo-Ranger) near.
 
 When the red line points at you, it follows the unit it's aimed at, and only getting out of range or out of sight helps that one. The others should drive out from in front of it and behind it.
+
+![Longhorn in battle](images/battle-longhorn.webp)
 
 ## Numbers
 

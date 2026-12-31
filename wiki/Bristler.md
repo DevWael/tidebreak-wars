@@ -18,19 +18,19 @@ Your fleet needs one of these as soon as aircraft or missiles show up, because t
 
 It's no use against ships. Keep it in the middle of the group with [Splinters](Splinter) or a [Groundswell](Groundswell) around it. Torpedoes and shells get through too. A [Moray](Moray) will sink it without any trouble if nobody is hunting submarines.
 
-<br clear="right">
-
-![Bristler up close](images/near-bristler.webp)
-
 ## How many
 
 It stops roughly one missile a second. That's plenty against a [Nightjar](Nightjar) or two and a few [Missile Teams](Missile-Team) on the shore. The six drones of a [Dovecote](Dovecote) arrive together and some of them will get through. Against a fleet that has several of those, a second Bristler is worth its 1,200.
 
-![Bristler in battle](images/battle-bristler.webp)
+<br clear="right">
+
+![Bristler up close](images/near-bristler.webp)
 
 ## Next to the base
 
 The protection doesn't stop at the waterline. Anchored close to your shore it covers buildings as well, with a longer arm than a [Flak Tower](Flak-Tower) and without using any power. It goes on firing when the tide leaves it lying on the mud, although it can't get away from tanks then. You don't need [Tech Works](Tech-Works) for it, only a [Drill Hall](Drill-Hall).
+
+![Bristler in battle](images/battle-bristler.webp)
 
 ## Numbers
 

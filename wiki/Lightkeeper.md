@@ -20,15 +20,15 @@ It needs 0.4 seconds for each shot it stops. That's plenty against a couple of [
 
 The laser also burns low aircraft at 50 m. [Shrikes](Shrike), [Hornets](Hornets) and even helicopters are low enough, but jets fly above it.
 
-<br clear="right">
-
-![Lightkeeper up close](images/near-lightkeeper.webp)
-
 ## Keeping it with the tanks
 
 On an attack-move it stops where the enemy's fire begins, and your tanks drive on without it. Right-click one of the tanks with the Lightkeeper selected and it will escort that tank instead. Somewhere in the middle of the group is best, since any tank that gets a clear shot will finish it quickly.
 
 If you play [Pakistan](Pakistan) you get the [Markhor](Markhor) in its place.
+
+<br clear="right">
+
+![Lightkeeper up close](images/near-lightkeeper.webp)
 
 ![Lightkeeper in battle](images/battle-lightkeeper.webp)
 
