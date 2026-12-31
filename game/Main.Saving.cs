@@ -102,7 +102,8 @@ public partial class Main
     /// Loads a match. The one that runs waits meanwhile, and it only ends when the other is whole and it is saved itself.
     /// </summary>
     /// <param name="fail">Gets the sentence when it cannot be loaded. Then everything is as before.</param>
-    private async void LoadSaved(string file, Action<string> fail)
+    /// <param name="friends">It goes on with those who were in it: Main.Together.Saved.cs.</param>
+    private async void LoadSaved(string file, Action<string> fail, bool friends = false)
     {
         if (_loading) return;
         _loading = true;
@@ -133,6 +134,7 @@ public partial class Main
             if (wrong != null) fail(wrong);
             return;
         }
+        if (friends) { await GoOnTogether(state!, saved!, sentence => { ShowHome(); ShowSaves().Refused(file, sentence); }); return; }
         try { await Build(state!.Match.Setup, () => state, saved); }
         catch (Exception problem)
         {
@@ -279,6 +281,7 @@ public partial class Main
         saves.Page += ShowKept;
         if (battle == null) _kept = Kept.Saves;
         saves.Load += file => LoadSaved(file, sentence => { if (IsInstanceValid(saves)) saves.Refused(file, sentence); });
+        saves.Together += file => LoadSaved(file, sentence => { if (IsInstanceValid(saves)) saves.Refused(file, sentence); }, true);
         saves.Save += name => SaveNamed(saves, battle!, name);
         Show(saves, back);
         return saves;

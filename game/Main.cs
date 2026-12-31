@@ -281,6 +281,7 @@ public partial class Main : Node
         setup = setup.With([.. setup.Players.Select((_, n) => countries[n % countries.Length])]);
         if (arguments.FirstOrDefault(a => a.StartsWith("--colours="))?[10..].Split(',') is { } colours)
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Colour = n < colours.Length && int.TryParse(colours[n], out int colour) ? colour : null })] };
+        if (OS.GetCmdlineUserArgs().Contains("--near")) setup = MatchChoice.Near(setup); // the start places of the game; without it as far apart as possible, as the pictures want it
         return setup with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, SeaFrom = UsualMatch.BeginsAt(MatchChoice.SeaOption ?? SeaSpeed.Normal, setup), Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers"), Giants = OS.GetCmdlineUserArgs().Contains("--giants"), Harbour = OS.GetCmdlineUserArgs().Contains("--harbour") };
     }
 
@@ -403,7 +404,7 @@ public partial class Main : Node
         long ticks = LoadClock.Mark;
         while (!practised.IsCompleted) if (!await Frame()) return;
         LoadClock.Since("waits for the first ticks", ticks); // no text
-        if (together != null && chronicle == null && HasCurtains)
+        if (together != null && chronicle == null && saved == null && HasCurtains)
         {
             // The others hear at once that this world stands. The way in is flown only when some of them still load.
             TidyUp();
@@ -412,7 +413,7 @@ public partial class Main : Node
             for (ulong since = Time.GetTicksMsec(); together.Waiting == 0 && (!start.IsCompleted || Time.GetTicksMsec() - since < 500);) if (!await Frame()) return;
             if (together.Waiting > 0) { battle.DropOverture(); start = Task.FromResult(false); }
         }
-        if (together == null || chronicle != null || !HasCurtains) LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
+        if (together == null || chronicle != null || saved != null || !HasCurtains) LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
         _ = Beside.Run(Saves.WarmUp); // when the menu had no time for it
         LoadClock.Of("the sizes for the last scene", () => FilmSet.Measure(Landscape.Of(battle.Match.World.Map))); // no text; or it holds up the moment of victory
         _loading = false;
