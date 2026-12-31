@@ -337,7 +337,7 @@ public partial class Battle
             if (DrawPose(i, type, place, heading))
             {
                 DrawVehicle(i, type, place, level, delta);
-                if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), ChosenLine, new Color(0.55f, 1f, 0.45f, 1f));
+                if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), ChosenLine, new Color(0.55f, 1f, 0.45f, ChosenLight));
                 continue;
             }
             if (kind == Mover.Foot) SayDeed(i, type, place, target);
@@ -479,7 +479,7 @@ public partial class Battle
                 float x = radius * Mathf.Sin(n * Mathf.Tau / 12), z = radius * Mathf.Cos(n * Mathf.Tau / 12);
                 bump = Math.Max(bump, HeightAt(place.X + x, place.Z + z) - (place.Y - (up.X * x + up.Z * z) / up.Y));
             }
-            Ring(place + Vector3.Up * (0.35f + Math.Min(bump, 2.4f)), up, radius, ChosenLine, new Color(0.55f, 1f, 0.45f, 1f), heading, slim);
+            Ring(place + Vector3.Up * (0.35f + Math.Min(bump, 2.4f)), up, radius, ChosenLine, new Color(0.55f, 1f, 0.45f, ChosenLight), heading, slim);
         }
 
         void Mark(Vector3 place, float radius, Color colour) => Ring(place + Vector3.Up * 0.6f, Vector3.Up, radius, 0.45f, colour);
@@ -509,6 +509,8 @@ public partial class Battle
         _missiles.End();
     }
 
+    /// <summary>How strong these rings are: with the whole army chosen they would hide it, so they step back from 40 units on.</summary>
+    private float ChosenLight => Mathf.Lerp(1f, 0.4f, Math.Clamp((Selected.Count - 40) / 160f, 0, 1));
     /// <summary>How wide the ring of who is chosen is, in m: as clear from far away as from near.</summary>
     private float ChosenLine => Math.Max(0.35f, _zoom * 0.0036f);
 
