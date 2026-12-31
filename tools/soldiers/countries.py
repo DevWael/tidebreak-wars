@@ -567,9 +567,9 @@ def falconer():
         rows = [[[0.020 + w * s, y, z] for s in (-1, 0, 1)] for y, z, w in ((1.535, -0.110, 0.070), (1.380, -0.165, 0.092), (1.180, -0.185, 0.100), (0.980, -0.200, 0.092))]
         m.ribbon(rows, "team", 0.010, far=(0, 1, 3), long=1)
     with m.held(ITEM):    # the falcon: it looks ahead, y is up
-        with m.only(2, 3), m.whole():    # from above its two white wings are what one knows him by
+        with m.only(2, 3), m.whole():    # from above one sees that it is a bird. Wider ones were taken for planks
             for side in (-1, 1):
-                wing = [np.array(p) for p in ([0.03 * side, 0.27, 0.10], [0.62 * side, 0.36, 0.02], [0.50 * side, 0.34, -0.24], [0.03 * side, 0.25, -0.12])][::side]
+                wing = [np.array(p) for p in ([0.03 * side, 0.27, 0.10], [0.34 * side, 0.32, 0.02], [0.28 * side, 0.31, -0.15], [0.03 * side, 0.25, -0.12])][::side]
                 m.solid([wing], "eye_clear")
                 m.solid([[p - [0, 0.012, 0] for p in wing[::-1]]], "armour_grey")
         m.skin([[0, 0.060, -0.110], [0, 0.105, -0.080], [0, 0.185, -0.010], [0, 0.255, 0.050], [0, 0.300, 0.080]], [(0.028, 0.022), (0.056, 0.050), (0.074, 0.070), (0.056, 0.056), (0.034, 0.036)], "armour", 10, ends=True, far=(0, 1, 2, 3, 4))
