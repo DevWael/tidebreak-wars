@@ -16,7 +16,7 @@ public sealed partial class GroundPages : Node
 {
     private const int Levels = 10, Side = 256, Rim = 2, Whole = Side + 2 * Rim, Window = 64;
     private const float Finest = 128;             // points for each m at level 0
-    private const int EachPicture = 10, Ahead = 3; // pages painted for one picture: of what is seen, and of what lies beside it
+    private const int EachPicture = 12, Ahead = 4; // work for one picture: of what is seen, and of what lies beside it. A page is 1, one from near with all its small things 2
     private const float Sharper = 0.75f;           // a page is read once more, which makes it softer: so it is painted a little sharper
 
     // ---- What the graphics card has: once for the whole program ----
@@ -101,6 +101,8 @@ public sealed partial class GroundPages : Node
     public bool Works { get; private set; }
     /// <summary>Development only, --live: the ground as before.</summary>
     private static readonly bool _never = OS.GetCmdlineUserArgs().Contains("--live");
+    /// <summary>Development only, --page-lines=1440: as many pages as for a picture with so many lines, to count them with a small window.</summary>
+    private static readonly float _lines = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--page-lines=")) is { } wish ? wish[13..].ToFloat() : 0;
     // A tool that takes one picture after a jump cannot wait for the pages.
     private static readonly bool _atOnce = OS.GetCmdlineUserArgs() is { Length: > 0 } words && !words.Contains("--speedtest");
 
@@ -184,6 +186,7 @@ public sealed partial class GroundPages : Node
         }
         Viewport view = GetViewport();
         float lines = Math.Min(2200, view.GetVisibleRect().Size.Y * view.GetScreenTransform().Scale.Y * view.Scaling3DScale);
+        if (_lines > 0) lines = _lines;
         int room = Math.Max(_room, RoomFor(lines));
         if (room > _room || _free.Count + _there.Count != room)
         {
@@ -207,7 +210,7 @@ public sealed partial class GroundPages : Node
         // Too many for the room: a little coarser, and finer again when there is room.
         if (seen > room * 0.85f) _coarser = Math.Min(2, _coarser + 0.1f);
         else if (_coarser > 0 && seen < room * 0.65f) _coarser = Math.Max(0, _coarser - 0.05f);
-        for (int z = 0; z < many; z++) for (int x = 0; x < many; x++) Ask(new Page(far, x, z), 1, 0.2f);
+        if (!_atOnce) for (int z = 0; z < many; z++) for (int x = 0; x < many; x++) Ask(new Page(far, x, z), 1, 0.2f);
         Wanted = seen;
         List<(Page Page, int Layer)> work = Choose(room);
         if (work.Count == 0 && !_stale) return true;
@@ -251,12 +254,12 @@ public sealed partial class GroundPages : Node
         var work = new List<(Page, int)>();
         if (_missing.Count == 0) return work;
         _missing.Sort((a, b) => a.Order.CompareTo(b.Order));
-        int beside = 0;
+        int beside = 0, done = 0;
         Queue<KeyValuePair<Page, Lies>>? old = null;
         foreach ((float order, Page page) in _missing)
         {
             bool seen = order < 50;
-            if (!_first && !_atOnce && (seen ? work.Count >= EachPicture : work.Count >= EachPicture || beside >= Ahead)) break;
+            if (!_first && !_atOnce && (done >= EachPicture || !seen && beside >= Ahead)) break;
             if (!_free.TryPop(out int layer))
             {
                 old ??= new(_there.Where(t => t.Value.Wanted < _now - 1).OrderBy(t => t.Value.Wanted).ThenBy(t => t.Key.Level));
@@ -266,7 +269,9 @@ public sealed partial class GroundPages : Node
             }
             _there[page] = new Lies { Layer = layer, Wanted = seen ? _now : _now - 1 };
             work.Add((page, layer));
-            if (!seen) beside++;
+            int costs = page.Level <= 2 ? 2 : 1;
+            done += costs;
+            if (!seen) beside += costs;
         }
         if (work.Count > 0) _stale = true;
         return work;

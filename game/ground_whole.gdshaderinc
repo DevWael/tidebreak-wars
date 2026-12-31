@@ -84,7 +84,7 @@ void fragment() {
 #ifdef PAGES
 	Paint p = page_at(place.xz, log2(-VERTEX.z / sqrt(clamp((CAMERA_POSITION_WORLD.y - place.y) / length(CAMERA_POSITION_WORLD - place), 0.1, 1.0))) + page_lod);
 #else
-	Paint p = painted(vec3(place.x, height, place.z), at, 1.0 / world.zw, up, shade, exp2(lod) / LAYER_SIZE, close, hidden, smoothstep(190.0, 60.0, -VERTEX.z));
+	Paint p = painted(vec3(place.x, height, place.z), at, 1.0 / world.zw, up, shade, exp2(lod) / LAYER_SIZE, close, hidden, smoothstep(190.0, 60.0, -VERTEX.z), lump);
 #endif
 	float specks = p.specks, bumps = p.bumps;
 	vec3 colour = p.colour, bright = p.bright;
@@ -102,9 +102,10 @@ void fragment() {
 	if (height < 3.7 && height > level - 0.4) {
 		vec2 stays = full ? texture(low_map, at).rg : vec2(0.0);
 		float gone = height - damp_line, even = smoothstep(0.88, 0.99, up.y);
-		damp = max(wet, 0.62 * smoothstep(0.35, -0.35, gone + 0.9 * uneven + 0.7 * specks - 0.5 * stays.r));
+		damp = max(wet, 0.62 * smoothstep(0.35, -0.35, gone + 0.9 * uneven + 0.7 * specks + 9.0 * p.high - 0.5 * stays.r));
 		float rill = smoothstep(0.18, 0.70, stays.r) * smoothstep(1.3, 0.2, gone), pool = smoothstep(0.10, 0.34, stays.g - 0.45 * max(gone, 0.0)) * smoothstep(1.4, 0.6, gone) * even;
-		film = max(max(rill * 0.8, pool), wet * even * 0.62 * smoothstep(0.05, -0.17, 1.5 * uneven + 0.45 * specks + 0.5 * (shade - 1.0) - 0.35 * stays.r)); // large calm sheets with a soft edge: with more specks it looks like camouflage
+		film = max(max(rill * 0.8, pool), wet * even * 0.62 * smoothstep(0.05, -0.17, 1.5 * uneven + 0.45 * specks + 11.0 * p.high + 0.5 * (shade - 1.0) - 0.35 * stays.r)); // large calm sheets with a soft edge: with more specks it looks like camouflage
+		film *= 1.0 - smoothstep(0.006, 0.018, p.high); // stones stand out of the water, and it stays in ripples and cracks
 		damp = max(damp, max(rill, pool));
 		colour *= 1.0 - 0.40 * film; // clear water over dark sand: what is bright in it is the sky
 		film *= smoothstep(level - 0.06, level + 0.03, height); // under the sea it is no mirror
@@ -123,6 +124,12 @@ void fragment() {
 		}
 	}
 	colour *= mix(1.0, 0.60, damp) * mix(1.0, 0.76, smoothstep(level + 0.34, level + 0.10, height + 0.08 * uneven)); // darkest where waves still reach
+	if (height > level && height < level + 0.5) {
+		// The last waves left lines of foam behind them, which break up and dry.
+		float away = (height - level + 0.10 * uneven) / max(0.035, sqrt(1.0 - up.y * up.y)) + 1.6 * specks, line = fract(away / 1.7 + 2.0 * uneven);
+		float froth = smoothstep(0.16, 0.05, abs(line - 0.5)) * smoothstep(-0.02, 0.13, specks + 0.35 * uneven) * smoothstep(0.42, 0.06, height - level) * smoothstep(0.86, 0.97, up.y);
+		colour = mix(colour, vec3(0.50, 0.55, 0.54), 0.55 * froth * (1.0 - smoothstep(0.004, 0.014, p.high)));
+	}
 	if (run_up > 0.01 && height > level) {
 		// The great wave runs up the shore and back again, in tongues: foam at its edge, and behind it thin water in which threads of foam drift.
 		float edge = height + 0.34 * uneven + 0.10 * specks - level - run_up, under = smoothstep(0.03, -0.05, edge) * smoothstep(0.0, 0.25, run_up);
@@ -136,7 +143,7 @@ void fragment() {
 	float above = smoothstep(wet_line - 0.1, wet_line + 0.5, height + 0.3 * uneven), flat_here = smoothstep(0.90, 0.995, up.y);
 	float shine = 0.0;
 	if (weather.x > 0.0) {
-		float puddle = weather.x * flat_here * smoothstep(0.11, 0.27, uneven - 0.8 * specks + 0.06 * weather.x) * step(level, height);
+		float puddle = weather.x * flat_here * smoothstep(0.11, 0.27, uneven - 0.8 * specks - 10.0 * p.high + 0.06 * weather.x) * step(level, height);
 		colour *= mix(1.0, 0.58, weather.x * step(level, height) * (1.0 - wet)) * mix(1.0, 0.50, puddle);
 		rough = mix(rough, 0.42, weather.x);
 		rough = mix(rough, 0.30, puddle);

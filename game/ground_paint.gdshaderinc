@@ -16,6 +16,10 @@ struct Paint {
 	float bumps;   // how strong the normal is
 	float specks;
 	float open_sand, patches;
+	ivec3 kinds;   // the materials, and how much of each one sees
+	vec3 weight;
+	vec3 land;     // the colour of the map
+	float high;    // of a stone or a crack, in m: only the pages have them
 	float paved;   // roads and yards: no weed, and little snow
 };
 
@@ -61,8 +65,8 @@ vec3 grains(Soil s, int kind, float close) {
 	}
 
 // spot: the place on the ground. at: the same in the pictures of the map. up: how the ground leans. size: how many m one point covers. close: 1 from near, 0 from far away.
-// hidden: the sea lies over it, its colour is enough there. seen: how well one sees the ripples in open sand.
-Paint painted(vec3 spot, vec2 at, vec2 metre, vec3 up, float shade, float size, float close, bool hidden, float seen) {
+// lump: the paper at 31 m. hidden: the sea lies over it, its colour is enough there. seen: how well one sees the ripples in open sand.
+Paint painted(vec3 spot, vec2 at, vec2 metre, vec3 up, float shade, float size, float close, bool hidden, float seen, float lump) {
 	Paint p;
 	float fine = log2(size), paper = fine + 8.0; // the paper has 256 points
 	// The map has a colour for each metre. Pulled about by a hand's breadth its steps are gone.
@@ -74,7 +78,6 @@ Paint painted(vec3 spot, vec2 at, vec2 metre, vec3 up, float shade, float size, 
 #ifdef WITHOUT_BLENDING
 	part = step(0.5, part);
 #endif
-	float lump = textureLod(paper_map, spot.xz / 31.0, paper - 4.95).r;
 	// On cliffs the ground is laid on from the side, so it does not stretch.
 	vec2 uv = up.y > 0.8 ? spot.xz : abs(up.x) > abs(up.z) ? vec2(spot.z, -spot.y * 1.3) : vec2(spot.x, -spot.y * 1.3);
 	float lod = fine + log2(LAYER_SIZE);
@@ -88,6 +91,10 @@ Paint painted(vec3 spot, vec2 at, vec2 metre, vec3 up, float shade, float size, 
 	CONSIDER(more.r, PALETTE(4)) CONSIDER(more.g, PALETTE(5)) CONSIDER(more.b, PALETTE(6)) CONSIDER(more.a, PALETTE(7))
 	p.paved = kinds.x == 11 ? 1.0 : kinds.x == 13 ? 0.5 : 0.0;
 	p.bumps = 0.0;
+	p.high = 0.0;
+	p.kinds = kinds;
+	p.weight = vec3(1.0, 0.0, 0.0);
+	p.land = land;
 	p.bright = vec3(1.0);
 	p.detail = vec4(0.5, 0.5, 1.0, 1.0);
 	if (!hidden && kinds.x >= 0) {
@@ -105,6 +112,7 @@ Paint painted(vec3 spot, vec2 at, vec2 metre, vec3 up, float shade, float size, 
 			vec3 weight = max(vec3(0.0), lift - (max(lift.x, max(lift.y, lift.z)) - 0.30));
 			weight /= weight.x + weight.y + weight.z;
 			int third = max(kinds.z, 0);
+			p.weight = weight;
 			p.bright = weight.x * grains(a, kinds.x, close) + weight.y * grains(b, kinds.y, close) + weight.z * grains(c, third, close);
 			p.detail = weight.x * a.detail + weight.y * b.detail + weight.z * c.detail;
 			p.bumps = dot(weight, vec3(BUMPS[kinds.x], BUMPS[kinds.y], BUMPS[third]));
