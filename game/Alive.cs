@@ -36,7 +36,7 @@ public sealed partial class Alive : Node3D
     }
 
     /// <summary>What does not change of a type. It is looked up once: by name for each vehicle in every picture it cost a third of a millisecond in a battle of 300.</summary>
-    private sealed record Kind(float Half, float Middle, float HalfLong, float Wide, float Size, float Long, float Speed, float BeltLong, float BeltMiddle, Wheel[] Wheels, bool Looks, bool Lid, bool Turning, bool Tool, bool Gun, Pipe[] Pipes);
+    private sealed record Kind(float Half, float Middle, float HalfLong, float Wide, float Size, float Long, float Speed, float BeltLong, float BeltMiddle, Wheel[] Wheels, bool Looks, bool Lid, bool Turning, bool Tool, bool Raises, bool Gun, Pipe[] Pipes);
 
     private readonly Kind?[] _kinds;
     private Kind Of(UnitType type)
@@ -48,7 +48,7 @@ public sealed partial class Alive : Node3D
         bool belts = rolls is { Belts: true };
         (float first, float last) = belts ? (rolls!.Wheels.Min(w => w.Z - w.Radius), rolls.Wheels.Max(w => w.Z + w.Radius)) : (0, 0);
         return _kinds[type.Index] = new Kind(mount.Half * 0.94f, (mount.Front + mount.Rear) / 2, (mount.Front - mount.Rear) / 2, belts ? rolls!.Wide * size : -1, size, UnitModels.LengthOf(type), type.Speed * Tide.TicksPerSecond / 1000f, (last - first) / 2 * size, ((last + first) / 2 * size) - (mount.Front + mount.Rear) / 2, belts || rolls == null ? [] : rolls.Wheels,
-            UnitModels.LooksOf(type) != null, UnitModels.NeedsLid(type), UnitModels.Turning(type), UnitModels.HasTool(type), UnitModels.TurnsItsGun(type), UnitModels.PipesOf(type));
+            UnitModels.LooksOf(type) != null, UnitModels.NeedsLid(type), UnitModels.Turning(type), UnitModels.HasTool(type), UnitModels.Raises(type), UnitModels.TurnsItsGun(type), UnitModels.PipesOf(type));
     }
 
     private readonly Habit[] _all = new Habit[Snapshot.Capacity];
@@ -113,6 +113,9 @@ public sealed partial class Alive : Node3D
     /// <summary>A few times in a second for who is near enough to be seen with an open hatch.</summary>
     public bool Asks(int unit, Vector3 place) => (unit + _picture) % 8 == 0 && place.DistanceSquaredTo(_eye) < NearMen * NearMen;
 
+    /// <summary>For pictures: what it fires from is up at once.</summary>
+    public void Raise(int unit) => (_all[unit].Tool, _all[unit].Digs) = (1, _clock + 2.5);
+
     private float Any(float from, float to) => from + (to - from) * _luck.NextSingle();
 
     /// <summary>Call it for each vehicle in every picture, once it is drawn.</summary>
@@ -142,7 +145,7 @@ public sealed partial class Alive : Node3D
         if (seen && away < NearLife || (unit + _picture) % 4 == 0) Turns(ref it, unit, type, kind, now, seen ? away : 999, way);
         if (seen && away < NearMen && kind.Looks) Hatch(ref it, unit, type, kind, now);
         else if (it.Hatch > 0) (it.Hatch, it.Man) = (0, 0);
-        if (away < NearLife && (kind.Looks || kind.Turning || kind.Tool)) _units.Moves(unit, it.Hatch, it.Spins, it.Tool);
+        if ((away < NearLife || kind.Raises) && (kind.Looks || kind.Turning || kind.Tool)) _units.Moves(unit, it.Hatch, it.Spins, it.Tool);
     }
 
     /// <summary>It is seen for the first time. It comes from somewhere: a new machine has a little of the ground on it already.</summary>
@@ -220,6 +223,13 @@ public sealed partial class Alive : Node3D
         if (away < NearLife && now.Health > 0) Breathes(ref it, unit, kind, now, way);
         float shakes = away > 60 ? 0 : (it.Stood > 0.4f ? 0.0042f : 0.0025f) * Mathf.SmoothStep(60, 35, away) * Math.Clamp(9 / kind.Long, 0.6f, 1.3f);
         _units.Idles(unit, it.Look, shakes);
+        if (kind.Raises)
+        {
+            // It rises before the first shot and stays up for a moment after the last one.
+            if (now.Aims) it.Digs = _clock + 2.5;
+            it.Tool = Mathf.MoveToward(it.Tool, _clock < it.Digs ? 1 : 0, (_clock < it.Digs ? 1.8f : 0.6f) * _delta);
+            return;
+        }
         if (away > NearLife) return;
         if (now.Digs) it.Digs = _clock + 1.2;
         bool digs = _clock < it.Digs;

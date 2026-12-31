@@ -182,6 +182,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=weight")) { await CheckWeight(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=alive")) { await CheckAlive(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=nature")) { await CheckNature(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=rising")) { await CheckRising(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=land")) { await CheckLand(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=firepower")) { await CheckFirepower(); CheckErrors(); return; }
@@ -938,6 +939,15 @@ public partial class SelfTest(Main main) : Node
         BuildMenu menu = main.Hud!.Part<BuildMenu>();
         var way = new List<string>();
         await Frames(30);
+        // The light lay beside the menu in Arabic, because the card of the hint above it is turned round.
+        Language.Tongue spoken = Language.Now;
+        Language.Use(Language.Find("ar")!); // no text
+        await Frames(30);
+        (guide, menu) = (main.Hud!.Part<Guide>(), main.Hud.Part<BuildMenu>());
+        Check("in Arabic the light of the hint lies on what it means", guide.Picture >= 0 && (guide.Lit == menu.PageBox(battle.Match.World.Types[guide.Picture].Tab) || menu.Pictures.TryGetValue(guide.Picture, out Rect2 meant) && guide.Lit == meant), $"{guide.Picture} {guide.Lit}");
+        Language.Use(spoken);
+        await Frames(30);
+        (guide, menu) = (main.Hud!.Part<Guide>(), main.Hud.Part<BuildMenu>());
         for (int step = 0; step < 60 && Settings.Has(Habit.Hints); step++)
         {
             string said = guide.Said.Split(':')[0];

@@ -129,6 +129,7 @@ public partial class Inspect(Main main, string folder) : Node
         string ground = Option("ground", "grass");
         _battle = main.StartMatch(MatchSetup.Bases(3).With("usa", "russia") with { Map = Coasts[ground] }, open: true);
         _battle.HideHud();
+        _battle.SkipTo(20); // what is placed in the very first tick has always been there
         foreach (VentModel vent in _battle.GetChildren().OfType<VentModel>()) vent.Visible = false; // their rings are for players
         GetViewport().Disable3D = true;
         // Enough power for whatever is shown, or its lamps would be out. Behind the base, where nobody sees them.
@@ -184,6 +185,8 @@ public partial class Inspect(Main main, string folder) : Node
             _battle.Cameraman = far == 0 ? null : Hold;
             if (far == 0) _battle.LookFrom(new Vector2(at().X, at().Z), High, 0);
         }
+        // So old it is in the time of the rules: on a slow computer they lag behind the pictures.
+        async Task Old(float seconds) { while (World.Tick - World.Born[one] < seconds * Tide.TicksPerSecond) await Frame(); }
         async Task Shot(string name) => await Take($"{type.Id}-{name}");
 
         // The camera stands beside the sun, and its front points past the camera. So the light falls on what one sees, and behind it lies in the shade of the evening.
@@ -192,10 +195,11 @@ public partial class Inspect(Main main, string folder) : Node
         await Frame();
         if (still && ground == "grass")
         {
-            await Wait(0.7f); await Shot("go-1");
-            await Wait(0.9f); await Shot("go-2");
+            await Old(BuildingModels.SpanOf(type) * 0.36f); await Shot("go-1");
+            await Old(BuildingModels.SpanOf(type) * 0.66f); await Shot("go-2");
         }
-        await Wait(still ? 3 : type.Dives > 0 ? 5 : 1.2f); // a submarine first goes down to where it lies
+        if (still) await Old(7.5f); // it stands and its dust is gone
+        else await Wait(type.Dives > 0 ? 5 : 1.2f); // a submarine first goes down to where it lies
         if (ground != "grass") { await Shot(ground); await Remove(one); return; }
         await Shot("front");
         See(behind, 24); await Frame(); await Shot("behind");
@@ -227,15 +231,16 @@ public partial class Inspect(Main main, string folder) : Node
             }
             await Remove(foe);
         }
-        World.Health[one] = type.Health * 42;
-        See(front, 12); await Wait(2.5f); await Shot("broken");
         Above();
         World.Health[one] = type.Health * 100;
         Clean(); // the men who fell do not lie beside those who are whole again
         _battle.ForceNight(true);
-        await Wait(0.5f); await Shot("night-high");
+        await Wait(1.5f); await Shot("night-high");
         See(front, 12); await Wait(0.5f); await Shot("night");
         _battle.ForceNight(false);
+        World.Health[one] = type.Health * 42;
+        See(front, 12); await Wait(2.5f); await Shot("broken");
+        World.Health[one] = type.Health * 100;
         if (!still)
         {
             World.Give(new Command(player, OrderKind.Move, CellBy(ahead_ * 26 + aside * 14), -1, [World.IdOf(one)]));
