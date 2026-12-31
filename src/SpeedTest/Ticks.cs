@@ -16,16 +16,24 @@ internal static class Ticks
         while (with.World.Tick < from) { Time(with); Time(without); }
         without.World.Unlearn(habit);
         var ms = new List<(double With, double Without)>();
+        long[] cells = [0, 0];
+        var parts = new Dictionary<(string, bool), double>();
+        (string Part, long Since, bool With) at = ("", 0, true);
+        Steps.Listen(next => { long now = Stopwatch.GetTimestamp(); if (at.Part != "") parts[(at.Part, at.With)] = parts.GetValueOrDefault((at.Part, at.With)) + (now - at.Since) * 1000.0 / Stopwatch.Frequency; at = (next, now, at.With); });
+        long Part(Match match, bool with) { at = ("", 0, with); long took = Time(match); Steps.To(""); cells[with ? 0 : 1] += match.World.CellsSearched; return took; }
         for (int n = 0; n < 300; n++)
         {
-            long a = n % 2 == 0 ? Time(with) : 0, b = Time(without);
-            if (n % 2 == 1) a = Time(with);
+            // Who goes first finds the memory cold. In turns would not do: computers think in even ticks.
+            bool first = System.Numerics.BitOperations.PopCount((uint)n) % 2 == 0;
+            long a = first ? Part(with, true) : 0, b = Part(without, false);
+            if (!first) a = Part(with, true);
             ms.Add((a * 1000.0 / Stopwatch.Frequency, b * 1000.0 / Stopwatch.Frequency));
         }
         // A tick in which the collector of memory or another program came between says nothing.
         var calm = ms.OrderBy(m => Math.Abs(m.With - m.Without)).Take(270).ToList();
         double one = calm.Average(m => m.With), two = calm.Average(m => m.Without);
-        Console.WriteLine($"minute {from / 1200.0:F1}, {Enumerable.Range(0, with.World.Count).Count(i => with.World.Alive[i])} and {Enumerable.Range(0, without.World.Count).Count(i => without.World.Alive[i])} units: with {habit} {one:F3} ms, without {two:F3} ms, {(one / two - 1) * 100:+0.0;-0.0} %");
+        Console.WriteLine($"minute {from / 1200.0:F1}, {Enumerable.Range(0, with.World.Count).Count(i => with.World.Alive[i])} and {Enumerable.Range(0, without.World.Count).Count(i => without.World.Alive[i])} units: with {habit} {one:F3} ms, without {two:F3} ms, {(one / two - 1) * 100:+0.0;-0.0} %, cells searched a tick {cells[0] / 300} and {cells[1] / 300}");
+        foreach (string part in parts.Keys.Select(k => k.Item1).Distinct()) if ((parts.GetValueOrDefault((part, true)) / 300, parts.GetValueOrDefault((part, false)) / 300) is var (p, q) && Math.Abs(p - q) > 0.01) Console.WriteLine($"    {part}: {p:F3} and {q:F3} ms");
         return 0;
     }
 

@@ -21,10 +21,12 @@ public sealed partial class World
     private readonly bool[] _queuesUp;              // worked out with _headX
 
     /// <summary>They come towards each other: then nobody waits, and each goes a little to his right, as in Push.</summary>
-    private bool Meets(int i, int other) => _headX[i] * _headX[other] + _headY[i] * _headY[other] < 100_000L && !(MouthOf(i) is >= 0 and var mine && MouthOf(other) is >= 0 and var theirs && Map.Between(mine, theirs) < 12_000L * 12_000);
+    private bool Meets(int i, int other) => _headX[i] * _headX[other] + _headY[i] * _headY[other] < 100_000L && !(_mouth[i] is >= 0 and var mine && _mouth[other] is >= 0 and var theirs && Map.Between(mine, theirs) < 12_000L * 12_000);
 
     /// <summary>The first cell of the narrow place that it is on its way to, or -1. Who goes into the same one from two sides does not meet but queues.</summary>
     private int MouthOf(int i) => _neckFrom[i] is > 0 and var from && from > _next[i] && from <= _path[i].Count ? _path[i][from - 1].Cell : -1;
+
+    private readonly int[] _mouth;                  // the same, worked out once in each tick
 
     private int StopsLeft(int i) => _path[i].Count - _next[i];
 
@@ -101,6 +103,7 @@ public sealed partial class World
             (_headX[i], _headY[i]) = WayOf(i);
             _queuesUp[i] = true;
             _rank[i] = RankOfWay(i);
+            _mouth[i] = MouthOf(i);
         }
     }
 
