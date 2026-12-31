@@ -44,6 +44,10 @@ public partial class UnitModels
         return _pipes[type.Model] = [new(new(mount.Half * 0.5f, mount.Low, mount.Rear), new(0, 0.3f, -1)), new(new(-mount.Half * 0.5f, mount.Low, mount.Rear), new(0, 0.3f, -1))];
     }
 
+    /// <summary>For the self-test: models with wheels in the table, but none in the file. That happens when one is made anew: then they stand still, and lean with the body.</summary>
+    internal static IEnumerable<string> WithoutTheirWheels() => _rolls.Where(r => r.Value.Wheels.Length > 0).Select(r => r.Key).Where(file =>
+        !((ArrayMesh)LoadLevels($"res://assets/units/{file}.glb")[0]).SurfaceGetArrays(0)[(int)Mesh.ArrayType.TexUV2].AsVector2Array().Any(c => c.X is > 19.5f and < 49.5f));
+
     private static readonly Dictionary<string, Pipe[]> _pipes = [];
     public static bool Turning(UnitType type) => _limbs.GetValueOrDefault(type.Model)?.Parts.Any(l => l.By == 1) ?? false;
     public static bool HasTool(UnitType type) => _limbs.GetValueOrDefault(type.Model)?.Parts.Any(l => l.By == 2) ?? false;
