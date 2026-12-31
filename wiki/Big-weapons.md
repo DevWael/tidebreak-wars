@@ -1,5 +1,7 @@
 **Eleven weapons that everybody hears before they come. One for all, and one of its own for each country.**
 
+![The nuclear missile comes down on a base](images/strike-missile-silo.webp)
+
 *The nuclear missile comes down on a base*
 
 ## How they work
@@ -40,60 +42,70 @@ In the rules of the match you can switch off the nuclear missile alone, or all b
 The [Missile Silo](Missile-Silo) is for everybody. A white light, a wave, a cloud, and bad ground for a minute after it. It is the strongest against buildings that stand close together. Drive away, and do not come back too early. Air defence at the target can stop the missile in the last moment: a [Skyguard Battery](Skyguard-Battery) or a [Lamplighter](Lamplighter) in 9 of 100 cases, a [Flak Tower](Flak-Tower), a [Markhor](Markhor) or a [Bristler](Bristler) in 35, all together never in more than 70. High water washes the bad ground away.
 
 ### Orbital Uplink
+![A line of hot rods falls from the sky](images/strike-orbital-hammer.webp)
 
 *A line of hot rods falls from the sky*
 
 The [Orbital Uplink](Orbital-Uplink) of the [United States](United-States) draws a line, and ten rods fall along it. Do not build in rows, and leave the line to the side. Air defence is too slow for them.
 
 ### Submarine Pen
+![Three small suns, one after the other](images/strike-strike-submarine.webp)
 
 *Three small suns, one after the other*
 
 The [Submarine Pen](Submarine-Pen) of [France](France) hides in deep water, and its submarine fires at three places. Ships reach it where tanks do not. Air defence can stop its missiles like that of the silo.
 
 ### Thunder Gun
+![Shell after shell out of a gun as large as a house](images/strike-thunder-gun.webp)
 
 *Shell after shell out of a gun as large as a house*
 
 The [Thunder Gun](Thunder-Gun) of [Germany](Germany) fires for 20 seconds, and its owner leads the shots with the mouse. Keep moving, in different directions.
 
 ### Sunflower Array
+![The light of the whole field in one point](images/strike-sunflower.webp)
 
 *The light of the whole field in one point*
 
 The [Sunflower Array](Sunflower-Array) of [Ukraine](Ukraine) burns a way with one beam. It is slow. Scatter, and do not run along its way.
 
 ### Monsoon Tower
+![Lightning over one place](images/strike-monsoon.webp)
 
 *Lightning over one place*
 
 The [Monsoon Tower](Monsoon-Tower) of [Pakistan](Pakistan) brings lightning for 20 seconds. Many small units suffer most. A few strong ones can stay.
 
 ### Bomber Base
+![One aircraft, one bomb](images/strike-tsar-bomb.webp)
 
 *One aircraft, one bomb*
 
 The [Bomber Base](Bomber-Base) of [Russia](Russia) has the Tsar Bomb, with the largest circle and the longest warning. A giant aircraft carries it over the whole map. Shoot it down on the way: fighters and everything that hits aircraft.
 
 ### Dragon Battery
+![Sixty rockets](images/strike-dragon-rain.webp)
 
 *Sixty rockets*
 
 The [Dragon Battery](Dragon-Battery) of [China](China) covers a wide place with small hits. A [Shield Dome](Shield-Dome) takes many of them, and repairs do the rest.
 
 ### High Dam Sluice
+![A wall of water over low ground](images/strike-high-dam.webp)
 
 *A wall of water over low ground*
 
 The [High Dam Sluice](High-Dam-Sluice) of [Egypt](Egypt) sends a wave over the low ground. High ground is safe. It always begins in the sea.
 
 ### Ash Mast
+![A wall of ash that wanders](images/strike-ash-storm.webp)
 
 *A wall of ash that wanders*
 
 The [Ash Mast](Ash-Mast) of [North Korea](North-Korea) sends a storm that wanders along a way. It hurts slowly. Drive out at its side, not in front of it.
 
 ### Drone Hive
+![A cloud of small drones](images/strike-thousand-wings.webp)
 
 *A cloud of small drones*
 

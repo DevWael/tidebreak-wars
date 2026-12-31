@@ -33,6 +33,8 @@ A storm comes over a wide area, and for twenty seconds lightning falls out of it
 - Bring your own people out first. The storm does not know anybody.
 - Ships are good targets, because they stand in the open.
 
+![Monsoon Tower at work](images/strike-monsoon.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

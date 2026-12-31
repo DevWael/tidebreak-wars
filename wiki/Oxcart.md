@@ -38,6 +38,8 @@ Tar, iron, two horns at the bow and a ring in the nose. It pushes itself onto th
 - Two Oxcarts at two beaches split the enemy.
 - It can stand on the sand until the sea comes back.
 
+![Oxcart in battle](images/battle-oxcart.webp)
+
 ## What beats it and what it beats
 
 **Weak against:** Ships, turrets, aircraft

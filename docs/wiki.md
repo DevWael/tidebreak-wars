@@ -45,7 +45,7 @@ When a number changes in the tables, step 4 alone is enough.
 | `tools/wiki_pages.py`, `wiki_more.py`, `wiki_rest.py` | The pages of units and countries; Home, unions, lists and the bar at the side; all pages that a person has written as a whole |
 | `tools/wiki_draw.py` | The drawings: from the side, from the front, from above and at an angle, out of the model itself, with its measures. It has a small painter of its own, so it needs no graphics card |
 | `tools/wiki_photos.py` | A photo from near and one in battle, with `tools/stage.sh`. `--draft` is small and goes to `/tmp/wiki-draft`; `--missing` makes only what is not there |
-| `tools/wiki_moments.py` | The big weapons at work and the giants when they wake |
+| `tools/wiki_moments.py` | The big weapons at work, the giants when they wake, and the powers |
 | `tools/wiki_maps.py` | The coasts from above at low and at high water |
 | `tools/wiki.sh` | Sends it to GitHub |
 

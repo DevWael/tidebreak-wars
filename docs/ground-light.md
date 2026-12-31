@@ -33,3 +33,14 @@ Two things for each place of a map: **how much of the sky it sees**, and **what 
 
 - Coasts that the game draws itself and the practice maps have no picture of their land. Houses and buildings work there too.
 - After a change of a map file its light must be worked out anew: `light.py land NAME`. The game only notices when the size is another.
+
+## The light of an ordinary day
+
+![0.28 and now](long-run/daylight.jpg)
+
+`game/Terrain.Daylight.cs`: a stronger, golden sun, at most 35 degrees high; shade that is cool and no longer black; darker shadows of clouds; and 2.6 times the light from walls and sand that Blender worked out (it was 1.8). These are other numbers for lamps that were there, so a picture has no more work, except that longer shadows can bring some more things into the picture of the shadows. The simple renderer, night, dusk, films and photos keep their own light. `--old-light` plays with the day of 0.28 (the light from walls stays the new one).
+
+- **Shadow edges.** The stairs and dots in earlier pictures came from the quick way in which they were made: `tools/look.sh` leaves out smooth edges unless `SMOOTH=1` stands before it. At High the edges are clean, so nothing was changed there. Judge light only in pictures with `SMOOTH=1`.
+- **No haze.** From above near and far ground are about equally far away: it would be a veil over the units and no depth.
+- **Seen on** Storm Coast, White Sea and Salt Coast. On the last two, which are the brightest, less than 0.01% of the points are burnt out.
+- **A judge** who did not know which was which gave the new look 7 and the old one 6, from 205 m and from 100 m, both times "a little" better and not "clearly". Repaired after that: dark heath is lifted and its spots became small clumps, ways are pale and even, shaded walls got more light. Nobody has judged that again.
