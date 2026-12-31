@@ -78,7 +78,7 @@ public sealed partial class Dressing
         ["falcon-loft"] = new([new(Duty.Stands, 0.9f, 7.42f, 3, 0.3f)], Kind: CrewKind.Old),
         ["lightkeeper"] = new([new(Duty.Serves, 0, 2.12f, -3, 0, 1)], Kind: CrewKind.Gunner),
         // Glass and guns.
-        ["refractor"] = new([new(Duty.Stands, 0.5f, 1.9f, -3.2f, 3)], Gems: [new("prism", 0, 2.84f, -1.1f, 1, 1)]),
+        ["refractor"] = new([new(Duty.Stands, 1.15f, 1.5f, -3.2f, 2.4f)], Gems: [new("prism", 0, 2.84f, -1.1f, 1, 1)]),
         ["fort-gun"] = new([new(Duty.Serves, 0.62f, 1.30f, -2.02f, -0.1f, 1), new(Duty.Looks, -1.85f, 1.30f, 1.05f, -0.3f, 1), new(Duty.Stands, 1.78f, 1.30f, 0.35f, 0.8f, 1)], Kind: CrewKind.Old),
     };
 
