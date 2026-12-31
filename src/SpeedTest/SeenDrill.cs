@@ -11,7 +11,7 @@ internal sealed record SeenResult(string Drill, int Count, double Bad, int Done,
 internal static class SeenDrill
 {
     private const int Second = Tide.TicksPerSecond, Wide = 320, High = 288, Dry = 4500, Bed = 300;
-    public static readonly string[] All = ["river-early", "river", "river-late", "wet-feet", "fort", "fort-near", "yard-fight", "yard-chase", "door", "mouth", "home", "hides", "bay"];
+    public static readonly string[] All = ["river-early", "river", "river-late", "river-twice", "wet-feet", "fort", "fort-near", "yard-fight", "yard-chase", "door", "mouth", "home", "hides", "bay"];
     private static readonly string[] _made = ["halberd", "gun-truck", "halberd", "mule", "skiff-lancer", "halberd"], _mixed = ["halberd", "gun-truck", "cuirassier", "halberd"];
     private static readonly Lazy<bool> _laid = new(() =>
     {
@@ -128,6 +128,7 @@ internal static class SeenDrill
             int leave = Tide.RisingAt + (name == "river-early" ? -20 : name == "river" ? 0 : 12) * Second, risk = 0;
             Go(leave - world.Tick);
             Send(OrderKind.Move, At(110, 36));
+            if (name == "river-twice") { Go(10 * Second); Send(OrderKind.Move, At(111, 37)); } // the player sees them stop, and says it again
             Go(150 * Second, () =>
             {
                 foreach (int i in units)

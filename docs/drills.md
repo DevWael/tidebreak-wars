@@ -329,6 +329,7 @@ Somebody played with the new places and saw what no drill had shown ([whole-even
 |---|---|---|---|
 | 48 vehicles, a river bed and behind it a gap of two cells, the sea comes | One stands 25 s in danger, 3.3 s on average | 3 s at most, 0.3 s on average | Nobody drives down while so many are in front that the sea would come first. He waits on the bank |
 | The same, how many are over before the sea comes | 40 | 23 | The price for it. The others keep their order and go with the next ebb |
+| The same, and the player gives the order again after ten seconds: how many are over (`river-twice`) | 14 | 30 | Whoever says it twice means it (`Wit.Insists`): they go anyway, as far as the sea lets them. None is lost. Only for people, because computers repeat their orders all the time |
 | Six idle vehicles in a river bed while the sea rises | 18 s in the water | 1.6 s | Whoever has nothing to do there leaves when his feet get wet, and not at the last moment |
 | 24 sent into a fort, near a corner | 8 stand outside behind the wall | 0 | Near is what is near by the way, not through a wall |
 | A yard of 30 after a small fight | 3 to 6 not back | 0 to 1 | His place in the row stays his while he fights, and he goes back when all is quiet |
