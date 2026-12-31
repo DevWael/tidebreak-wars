@@ -26,10 +26,9 @@ def soiled(s, colour, much=1.0):
         return colour, 0
     y = s.P[..., 1] / 1.65    # in m of the model
     blot, fine = noise(s.P, 0.13, 19), noise(s.P, 0.035, 20, 2)
-    foot = smooth(0.62, 0.10, y) * smooth(0.30, 0.68, blot + 0.22 * smooth(0.40, 0.08, y))
-    drops = smooth(0.70, 0.76, fine) * smooth(1.15, 0.35, y) * 0.75
+    foot = smooth(0.74, 0.12, y + 0.34 * (blot - 0.5) + 0.05 * (fine - 0.5)) # it climbs unevenly, and its edge is soft
     knee = np.exp(-((y - 0.50) / 0.085) ** 2) * smooth(-0.2, 0.7, s.N[2]) * smooth(0.25, 0.60, blot)
-    mud = np.clip(0.62 * foot + drops + 0.55 * knee, 0, 0.85) * much
+    mud = np.clip(0.80 * foot + 0.60 * knee, 0, 0.85) * much
     dust = smooth(0.52, 0.74, noise(s.P, 0.24, 21)) * 0.20 * much
     colour = colour * (1 - dust[..., None]) + DUST * colour.mean(-1, keepdims=True) * 1.5 * dust[..., None]
     return colour * (1 - mud[..., None]) + (MUD * (0.8 + 0.5 * fine)[..., None]) * mud[..., None], mud

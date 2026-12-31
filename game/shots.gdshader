@@ -179,10 +179,21 @@ void fragment() {
 	} else if (is(FLASH)) {
 		// A tongue of fire out of the barrel, widest near the muzzle.
 		float along = 0.5 + 0.5 * p.y;
+		if (more.x > 0.5) {
+			// Of a weapon in a hand: a torn tongue with some points beside it, white at the barrel, orange outside, and no two alike.
+			vec2 rough_ = texture(lumps_map, vec2(puff.z * 7.0 + p.x * 0.22, puff.z * 3.0 + along * 0.30)).rg;
+			float side_ = p.x + 0.35 * (rough_.r - 0.5) * along, points = abs(fract(puff.z * 5.0 + side_ * 2.4 + 0.3 * along) - 0.5) * 2.0;
+			float reach = (0.40 + 0.60 * points * fract(puff.z * 31.0 + floor(side_ * 2.4 + puff.z * 5.0) * 0.37 + 0.5)) * (1.0 - 0.55 * abs(side_));
+			float body = smoothstep(reach, reach * 0.55, along + 0.25 * (rough_.g - 0.5)) * smoothstep(0.05 + 0.80 * sqrt(along), 0.02 + 0.42 * sqrt(along), abs(side_));
+			float heat = clamp(1.0 - along / max(reach, 0.05) - 0.5 * abs(side_), 0.0, 1.0);
+			ALBEDO = mix(vec3(1.7, 0.50, 0.10), mix(paint.rgb, vec3(2.6, 2.4, 2.0), 0.7), smoothstep(0.10, 0.62, heat)) * body * (1.0 - 0.5 * age);
+			ALPHA = body * (0.35 + 0.55 * heat) * (1.0 - 0.6 * age);
+		} else {
 		float wide = max(sqrt(clamp(along, 0.0, 1.0)) * (1.0 - along) * 2.2, 0.01); // never 0: that gives a broken point, which the glow blows up
 		float tongue = smoothstep(wide, wide * 0.15, abs(p.x)) * smoothstep(0.0, 0.04, along);
 		ALBEDO = mix(paint.rgb * 1.2, paint.rgb * 0.7 + vec3(1.7, 1.5, 1.2), tongue * tongue) * tongue * (1.0 - 0.6 * age);
 		ALPHA = tongue * 0.9 * (1.0 - age);
+		}
 	} else if (is(BOLT)) {
 		float wide = abs(p.x), end = smoothstep(1.0, 0.94, abs(p.y));
 		float glow = pow(max(0.0, 1.0 - wide), 2.5), core = smoothstep(0.26, 0.10, wide), now = 1.0 - age * age;

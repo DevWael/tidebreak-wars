@@ -304,7 +304,7 @@ class Man(kit.Forge):
                         self.ball([side * 0.034, 0.145, 0.102], [0.0068, 0.0075, 0.0055], "pupil", 8, 5)
                         self.around([[side * 0.012, 0.166 - stern * 0.004, 0.107], [side * 0.036, 0.172, 0.103], [side * 0.058, 0.164, 0.084]], [0.0065, 0.0075, 0.005], brows, 6, toward=UP)
                         self.around([[side * 0.016, 0.156, 0.103], [side * 0.036, 0.159, 0.101], [side * 0.054, 0.153, 0.086]], [0.006, 0.006, 0.005], skin, 6, toward=UP)
-                        self.ball([side * 0.045, 0.098, 0.078], [0.024, 0.026, 0.022], skin, 8, 6)
+                        self.ball([side * 0.043, 0.104, 0.070], [0.032, 0.030, 0.026], skin, 8, 6)
             if ears and not mask:
                 for side in (-1, 1):
                     self.ball([side * 0.092, 0.135, -0.012], [0.012, 0.032, 0.022], skin, 6, 4)
@@ -355,6 +355,22 @@ class Man(kit.Forge):
             side, long = unit(np.cross(way, out)) * rng.uniform(0.012, 0.020), rng.uniform(0.050, 0.085)
             a, b, c = at - out * 0.004, at + way * long * 0.5 + out * 0.012, at + way * long
             self.solid([[a, b - side, c], [a, c, b + side], [a, c, b - side], [a, b + side, c]], material)
+
+    def heads(self, who, stern=0.0):
+        """One head for each man of a squad: who says whose it is (see just) and how it is built. From far away they share the usual one."""
+        with self.only(2, 3):
+            self.face(stern=stern)
+        with self.only(0, 1):
+            for which, build in who.items():
+                jaw, wide, chin, brows = dict(broad=(1.13, 1.04, 0.004, "hair"), lean=(0.90, 0.95, -0.004, "hair_fair"), old=(1.02, 0.99, 0.008, "hair_grey"))[build]
+                rings = [(y - (0.010 if build == "lean" and y < 0.05 else 0), w * (jaw if y < 0.08 else wide), f + (chin if y < 0.05 else 0), b) for y, w, f, b in HEAD_RINGS]
+                with self.just(which):
+                    self.face(stern=stern + (0.8 if build == "old" else 0), brows=brows, rings=rings)
+                    if build == "old":    # furrows beside nose and mouth, and across the brow
+                        with self.of(HEAD), self.turned(self.bones.neck, np.eye(3)), self.baked():
+                            for side in (-1, 1):
+                                self.hose([[side * 0.024, 0.104, 0.109], [side * 0.036, 0.080, 0.105], [side * 0.038, 0.060, 0.098]], 0.0028, "lip", 5)
+                            self.hose([[-0.045, 0.186, 0.096], [0, 0.190, 0.104], [0.045, 0.186, 0.096]], 0.0024, "lip", 5)
 
     def character(self, skin, brow, hair=None, rings=None, brows=(0.0, 0.0), smile=(0.0, 0.0), wide=0.028, lips="lip", nose=1.0, lash=0.0035):
         """The face of somebody whom one knows again: large eyes, strong brows and lips are shapes of their own, so they are left in the far model too.
