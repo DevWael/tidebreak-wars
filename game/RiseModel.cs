@@ -111,8 +111,8 @@ public sealed class RiseModel
             face = face.Normalized();
             if (Math.Abs(face.Y) > 0.72f)
             {
-                foreach (List<Corner> strip in Split([a, b, c], v => (v.X - middle.X) / side + 0.5f))
-                    foreach (List<Corner> tile in Split(strip, v => (v.Z - middle.Z) / side + 0.5f))
+                foreach (List<Corner> strip in Split([a, b, c], new Vector4(1 / side, 0, 0, 0.5f - middle.X / side)))
+                    foreach (List<Corner> tile in Split(strip, new Vector4(0, 0, 1 / side, 0.5f - middle.Z / side)))
                     {
                         Vector3 in_ = Middle(tile);
                         Fan(tile, At((shell, face.Y > 0 ? 9 : 10, Mathf.FloorToInt((in_.X - middle.X) / side + 0.5f), Mathf.FloorToInt((in_.Z - middle.Z) / side + 0.5f), Mathf.FloorToInt(in_.Y / 2.2f))));
@@ -123,8 +123,8 @@ public sealed class RiseModel
             int sector = Mathf.PosMod(Mathf.RoundToInt(Mathf.Atan2(face.X, face.Z) / (Mathf.Tau / 8)), 8);
             float heading = sector * Mathf.Tau / 8;
             Vector3 along = new(Mathf.Cos(heading), 0, -Mathf.Sin(heading)), outward = new(Mathf.Sin(heading), 0, Mathf.Cos(heading));
-            foreach (List<Corner> strip in Split([a, b, c], v => (v - middle).Dot(along) / side + 0.5f))
-                foreach (List<Corner> tile in Split(strip, v => (v.Y - box.Position.Y) / storey))
+            foreach (List<Corner> strip in Split([a, b, c], new Vector4(along.X / side, 0, along.Z / side, 0.5f - middle.Dot(along) / side)))
+                foreach (List<Corner> tile in Split(strip, new Vector4(0, 1 / storey, 0, -box.Position.Y / storey)))
                 {
                     Vector3 in_ = Middle(tile);
                     Fan(tile, At((shell, sector, Mathf.FloorToInt((in_ - middle).Dot(along) / side + 0.5f), Mathf.FloorToInt((in_.Y - box.Position.Y) / storey), Mathf.FloorToInt((in_ - middle).Dot(outward) / 1.8f))));
@@ -219,8 +219,9 @@ public sealed class RiseModel
     private static void Fan(List<Corner> tile, Plate into) { for (int n = 2; n < tile.Count; n++) into.Take(tile[0], tile[n - 1], tile[n]); }
 
     /// <summary>Cuts a flat piece wherever a number that grows evenly over it passes a whole one.</summary>
-    private static List<List<Corner>> Split(List<Corner> tile, Func<Vector3, float> number)
+    private static List<List<Corner>> Split(List<Corner> tile, Vector4 even)
     {
+        float number(Vector3 at) => at.X * even.X + at.Y * even.Y + at.Z * even.Z + even.W;
         float least = float.MaxValue, most = float.MinValue;
         foreach (Corner one in tile) { float at = number(one.At); (least, most) = (Math.Min(least, at), Math.Max(most, at)); }
         int from = Mathf.FloorToInt(least + 0.002f), to = Mathf.CeilToInt(most - 0.002f);

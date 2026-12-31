@@ -21,7 +21,7 @@ pictures.mkdir(parents=True, exist_ok=True)
 
 
 KINDS = ['front', 'behind', 'high', 'rest-1', 'rest-2', 'go-1', 'go-2', 'broken', 'night', 'night-high'] + [f'{k}-{n}' for k in ('shot', 'fall') for n in range(1, 6)]
-LAST = {'grass': 'night', 'sand': 'sand', 'snow': 'snow'}
+LAST = {'grass': 'broken', 'sand': 'sand', 'snow': 'snow'}
 
 
 def done(ground, name):

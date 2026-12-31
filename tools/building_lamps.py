@@ -56,7 +56,8 @@ def lamps(name):
     for g in groups:
         rows = np.array(g["rows"]); much = rows[:, 9:10]; whole = much.sum()
         place, facing, colour = ((rows[:, k:k + 3] * much).sum(0) / whole for k in (0, 3, 6))
-        out.append((whole * (0.4 + colour.max()), place, facing, colour / max(colour.max(), 1e-6), whole))
+        # One that hangs low lights the yard, and one high on the roof hardly does.
+        out.append((min(whole, 3) ** 0.7 * (0.4 + colour.max()) * (0.12 + np.exp(-max(place[1], 0) / 5)), place, facing, colour / max(colour.max(), 1e-6), whole))
     best = sorted(out, key=lambda o: -o[0])[:MOST]
     return [(name, *(round(float(n), 2) for n in (*place, facing[0], facing[2], *colour, area))) for power, place, facing, colour, area in best if power > 0.02 * best[0][0]]
 

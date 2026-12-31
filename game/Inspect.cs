@@ -228,15 +228,14 @@ public partial class Inspect(Main main, string folder) : Node
             }
             await Remove(foe);
         }
-        World.Health[one] = type.Health * 42;
-        See(front, 12); await Wait(2.5f); await Shot("broken");
         Above();
-        World.Health[one] = type.Health * 100;
-        Clean(); // the men who fell do not lie beside those who are whole again
         _battle.ForceNight(true);
-        await Wait(0.5f); await Shot("night-high");
+        await Wait(1.5f); await Shot("night-high");
         See(front, 12); await Wait(0.5f); await Shot("night");
         _battle.ForceNight(false);
+        World.Health[one] = type.Health * 42;
+        See(front, 12); await Wait(2.5f); await Shot("broken");
+        World.Health[one] = type.Health * 100;
         if (!still)
         {
             World.Give(new Command(player, OrderKind.Move, CellBy(ahead_ * 26 + aside * 14), -1, [World.IdOf(one)]));
