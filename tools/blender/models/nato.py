@@ -593,7 +593,7 @@ def _lived_in(m, walls, roof):
     y_.trough(m, 4.0, g, 10.9, 1.5, 0.62), y_.trough(m, -4.0, g, 11.9, 1.3, 0.5)
     for s in (-1, 1): m.stain("water", [s * 2.55, 4.7, 10.7], 2.4, 0.9)
     # The roof: aerials, a dish, an iron stair to the terrace, a bench that nobody was meant to know about.
-    y_.aerial(m, 5.0, roof, 6.9, 2.2, 4, -0.7), y_.dish(m, 5.35, roof, -6.4, 0.55, 2.6), y_.dish(m, -8.1, roof, 4.3, 0.42, -0.9)
+    y_.aerial(m, -5.2, roof, 7.0, 2.2, 4, -0.7), y_.dish(m, 5.35, roof, -6.4, 0.55, 2.6), y_.dish(m, -8.1, roof, 4.3, 0.42, -0.9)
     y_.ladder(m, (0, 6.32), (0, 0, 1), roof, roof + 1.5, 0.5)
     y_.seat(m, -5.6, roof, 6.4, 0.75, 1.5), y_.pots(m, -4.6, roof, 7.2, (1, 0, 0.2), 2)
     y_.pipe_run(m, [[-7.2, roof + 0.12, 0.2], [-6.75, roof + 0.12, 1.4], [-6.9, roof + 0.12, 1.9]], 0.10, "steel")

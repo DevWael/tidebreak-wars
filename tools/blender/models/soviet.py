@@ -106,6 +106,13 @@ def gilt(s):
     return np.array([0.86, 0.71, 0.20]) * (0.85 + 0.25 * noise(s.P, 0.6, 93))[..., None], 0.35, 0.45, 0, 0
 
 
+def greencopper(s):
+    """A roof of copper that has seen a hundred winters: green, brown where the rain does not wash it, with standing seams."""
+    brown = smooth(0.56, 0.74, noise(s.P * [1, 0.35, 1], 0.7, 172))[..., None] * 0.6
+    colour = np.array([0.42, 0.66, 0.54]) * (0.86 + 0.28 * noise(s.P, 0.5, 173))[..., None]
+    return (colour * (1 - brown) + np.array([0.44, 0.34, 0.20]) * brown) * (1 - 0.35 * lines(s.a, 0.55, 0.06))[..., None], 0.55, 0.3, 0, 0
+
+
 def oldbrass(s):
     """Brass that nobody polishes: brown where it is old, bright where something rubs."""
     old = smooth(0.35, 0.68, noise(s.P, 0.8, 171))[..., None]
@@ -117,7 +124,7 @@ def caution(s):
     return np.array([0.78, 0.63, 0.12]) * bar[..., None] + 0.06 * (1 - bar[..., None]), 0.7, 0.0, 0, 0
 
 
-for _paint in (brick, steelwork, greyplate, sootblack, blackwork, tin, sheetteam, rawcast, granite, ember, warmglass, gilt, oldbrass, caution):
+for _paint in (brick, steelwork, greyplate, sootblack, blackwork, tin, sheetteam, rawcast, granite, ember, warmglass, gilt, oldbrass, greencopper, caution):
     setattr(paints.Paint, _paint.__name__, staticmethod(_paint))
 paints.PAINTED |= {"rawcast", "sheetteam"}
 paints.SOFT |= {"ember", "warmglass", "sootblack"}
@@ -520,16 +527,16 @@ def _grown(m):
                 for x in (-1.0, 0, 1.0): m.face([[x - 0.38, 9.75, 1.47], [x + 0.38, 9.75, 1.47], [x + 0.38, 11.75, 1.47], [x - 0.38, 11.75, 1.47]], "warmglass")
                 for x in (-1.5, -0.5, 0.5, 1.5): m.box([x, 10.75, 1.50], [0.20, 2.2, 0.16], "blackwork", bevel=0.02)
                 for y in (9.70, 11.85): m.box([0, y, 1.50], [3.2, 0.16, 0.18], "blackwork", bottom=True)
-            m.box([0, 12.75, 0.45], [3.7, 0.95, 2.6], "oldcopper", taper=(0.55, 0.30), shift=(0, -0.7), bevel=0.04, bottom=True)
+            m.box([0, 12.75, 0.45], [3.7, 0.95, 2.6], "greencopper", taper=(0.55, 0.30), shift=(0, -0.7), bevel=0.04, bottom=True)
             with m.only(0, 2):
                 for x in (-1.2, 0, 1.2): m.solid(y_.outwards([[[x + d_, 9.0, 0.2], [x + d_, 9.0, 1.35], [x + d_, 8.75, 1.35], [x + d_, 7.75, 0.2]] for d_ in (-0.2, 0.2)] + [[[x - 0.2, 9.0, 1.35], [x + 0.2, 9.0, 1.35], [x + 0.2, 8.75, 1.35], [x - 0.2, 8.75, 1.35]], [[x - 0.2, 8.75, 1.35], [x + 0.2, 8.75, 1.35], [x + 0.2, 7.75, 0.2], [x - 0.2, 7.75, 0.2]]]), "ashlar", 0.03)
     for k in range(8):    # hoods of copper on the posts of the second parapet
         t = (k + 0.5) * TURN / 8
         m.place(8.45 * np.sin(t), 0, 8.45 * np.cos(t), t)
-        with m.same("hood"): m.box([0, 15.85, 0], [1.6, 1.0, 1.4], "oldcopper", taper=(0.12, 0.12), bevel=0.03, bottom=True)
+        with m.same("hood"): m.box([0, 15.85, 0], [1.6, 1.0, 1.4], "greencopper", taper=(0.12, 0.12), bevel=0.03, bottom=True)
     m.place()
     for s_ in (-1, 1):    # and on the two pylons of the gate
-        with m.same("pylon hood"): m.box([s_ * 3.75, 13.0, 12.15], [1.7, 1.3, 2.05], "oldcopper", taper=(0.10, 0.10), bevel=0.04, bottom=True)
+        with m.same("pylon hood"): m.box([s_ * 3.75, 13.0, 12.15], [1.7, 1.3, 2.05], "greencopper", taper=(0.10, 0.10), bevel=0.04, bottom=True)
 
 
 def fan(m, x, y, z, radius, blades=6, material="steel"):
