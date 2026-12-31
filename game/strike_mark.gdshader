@@ -3,7 +3,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 #include "res://fog.gdshaderinc"
 #include "res://night.gdshaderinc"
 
-// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash, 4 burnt for ever, 5 mud, 6 sand), age in seconds, age from 0 to 1 (4: how hot it was), a number of its own.
+// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash, 4 burnt for ever, 5 mud, 6 sand), age in seconds, age from 0 to 1 (4: how hot it was), a number of its own (4: washed).
 uniform sampler2D shape_map : filter_linear, repeat_disable; // height of the ground, see Terrain
 uniform vec4 world;
 varying vec2 at;
@@ -11,13 +11,18 @@ varying flat vec4 mark;
 varying flat float size;
 varying vec3 place;
 varying flat float seen;
+varying flat float washed; // 4: how high the sea has been there since
+varying float ground;
 
 void vertex() {
 	mark = INSTANCE_CUSTOM;
 	at = VERTEX.xz;
 	size = length(MODEL_MATRIX[0].xyz);
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	VERTEX.y = textureLod(shape_map, (place.xz - world.xy) / world.zw, 0.0).r + 0.12;
+	ground = textureLod(shape_map, (place.xz - world.xy) / world.zw, 0.0).r;
+	VERTEX.y = ground + 0.12;
+	washed = mark.w;
+	if (mark.x > 3.5 && mark.x < 4.5) mark.w = fract(dot(MODEL_MATRIX[3].xz, vec2(0.137, 0.071)));
 	vec2 fog = fog_of(MODEL_MATRIX[3].xyz);
 	seen = smoothstep(0.4, 0.8, fog.x) * mix(0.35, 1.0, fog.y);
 }
@@ -80,7 +85,7 @@ void fragment() {
 		colour *= mix(vec3(1.0), LEFT, night.x);
 		float heat = (0.80 * cracks * burnt * exp(-age / 11.0) + 0.75 * smoothstep(0.45, 0.05, reach) * exp(-age / 3.5)) * mark.z;
 		colour += hot(clamp(heat, 0.0, 1.0));
-		cover = max(0.95 * burnt, 0.78 * singed) * smoothstep(0.0, 0.35, age) * smoothstep(1.0, 0.86, far);
+		cover = max(0.95 * burnt, 0.78 * singed) * smoothstep(0.0, 0.35, age) * smoothstep(1.0, 0.86, far) * smoothstep(-0.10, 0.30, ground - washed + 0.5 * (fine.x - 0.5)); // where the sea has been it is gone
 	} else if (mark.x > 2.5) {
 		// Ash lies in soft drifts, pale on top of dark.
 		float drift = smoothstep(0.30, 0.75, 0.55 * lumps.x + 0.45 * fine.x);

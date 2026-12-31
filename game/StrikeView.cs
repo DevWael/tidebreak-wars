@@ -79,7 +79,7 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects, Plumes 
             _all.RemoveAt(n);
         }
         terrain.Dazzle(dazzle * (Settings.Has(Habit.BrightFlashes) ? 1 : 0.2f));
-        _marks?.Show(moment.Now);
+        _marks?.Show(moment.Now, level);
     }
 
     /// <summary>The breath before the blow: in the last moment it gets dark and quiet around the place, 0 to 1. Only before the first hit, so nothing flickers.</summary>
