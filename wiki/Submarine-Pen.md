@@ -34,6 +34,8 @@ France hides its big weapon in the water. You choose three places, one for each 
 - Three power plants, or a silo, a radar and a refinery: three different things.
 - All three on one place, when it must be gone.
 
+![Submarine Pen at work](images/strike-strike-submarine.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

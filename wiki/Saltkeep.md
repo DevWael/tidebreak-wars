@@ -41,6 +41,8 @@ Where the water leaves it, it stands on the ground: it takes half the damage and
 - Leave with the next water, or stay.
 - Give it anti-air.
 
+![Saltkeep in battle](images/battle-saltkeep.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

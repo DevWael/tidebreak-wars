@@ -34,6 +34,8 @@ White walls, yellow sails, a coil under the roof. It needs no power and gives so
 - Early: it is a turret and half a power plant in one.
 - Two of them watch each other.
 
+![Windmill Coil in battle](images/battle-windmill-coil.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

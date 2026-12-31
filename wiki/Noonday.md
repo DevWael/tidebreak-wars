@@ -37,6 +37,8 @@ Reeds, gold, a sail like a fan. The great mirror finds one target and stays on i
 - Keep small boats away from it, they are too quick to get warm.
 - From the shore side it burns turrets.
 
+![Noonday in battle](images/battle-noonday.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

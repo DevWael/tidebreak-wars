@@ -33,6 +33,8 @@ Metal rods wait in space. They are heavy, they have no engine and no explosive. 
 - Look from above and turn the line until it touches the most.
 - Let an [Arrow](Arrow) take a photo first.
 
+![Orbital Uplink at work](images/strike-orbital-hammer.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
