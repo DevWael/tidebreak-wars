@@ -34,6 +34,8 @@ Its lightning hits one enemy and jumps to three more. Two crews of [Sappers](Sap
 - One or two crews of Sappers beside it, always.
 - Behind a [Pillbox](Pillbox), which takes the first hits.
 
+![Storm Coil in battle](images/battle-storm-coil.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

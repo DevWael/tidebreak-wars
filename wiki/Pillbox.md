@@ -33,6 +33,8 @@ Low, grey, with small black windows. The gun reaches 62 m. When the power is gon
 - At a lonely vent, where no power plant is near.
 - In front of a [Storm Coil](Storm-Coil).
 
+![Pillbox in battle](images/battle-pillbox.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

@@ -140,11 +140,13 @@ public sealed class Trails
 
     /// <summary>The ground around a building is trodden bare. It is painted once and stays, so it costs nothing afterwards. Call it for each building after a tick.</summary>
     /// <param name="wide">In m, as it stands.</param>
-    public void Wear(int unit, Vector3 place, float wide, float deep)
+    /// <returns>Whether it was not there before.</returns>
+    public bool Wear(int unit, Vector3 place, float wide, float deep)
     {
-        if (_built[unit] == place) return;
+        if (_built[unit] == place) return false;
         _built[unit] = place;
         _said.Add(new Work(What.Wear, new(place.X, place.Z), new(wide / 2, deep / 2), 7 + 0.28f * Math.Min(wide, deep), 0, 255));
+        return true;
     }
 
     private void PaintWear(Vector2 place, Vector2 half, float reach, int strength)

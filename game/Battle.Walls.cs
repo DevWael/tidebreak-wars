@@ -176,6 +176,7 @@ public partial class Battle
             case EventKind.WallDown:
                 _walls.Burst(place, happened.Other);
                 _effects.WallFalls(place + Vector3.Up);
+                if (HeightAt(place.X, place.Z) > WaterLevel - 0.3f) Scars.Burn(place, 3.2f, 120);
                 _sounds.PlayAt("wall_down", place);
                 if (place.Y > WaterLevel) _terrain.Trails.Stain(place, 3.4f, false, 190);
                 if ((place - _focus).Length() < 170) _sounds.Excite(0.06f);

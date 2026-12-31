@@ -38,6 +38,8 @@ She also calls the birds of others. An enemy drone near her listens for three se
 - Watch: she sees 120 m, so she is a scout as well.
 - When enemy drones come, bring her there. Each one that she takes counts twice.
 
+![Falconer in battle](images/battle-falconer.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

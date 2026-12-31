@@ -39,6 +39,8 @@ So you have to win twice.
 - Bring the hurt parts home. They are ships, too.
 - Shoot with all of it at one target: the side is longer than the bow.
 
+![Ninelink in battle](images/battle-ninelink.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

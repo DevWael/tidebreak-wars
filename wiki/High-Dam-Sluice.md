@@ -33,6 +33,8 @@ Egypt sends water. A giant wave runs over the low ground in the direction that y
 - Draw the way along the low ground, not across it.
 - Strike when the enemy has built on sea legs.
 
+![High Dam Sluice at work](images/strike-high-dam.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

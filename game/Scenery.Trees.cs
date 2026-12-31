@@ -20,6 +20,7 @@ public partial class Scenery
         public required int Number;       // which one it is in them
         public required Vector3 Middle;   // of its piece
         public bool Down;
+        public bool Sown;                // the rules know nothing of it: a fruit tree or one in a hedge, see LandPlan
         // From here on only while it falls.
         public Vector3 Way;
         public float Wait, Fell, Takes, Angle, Turned, Burns, Burnt, Char, Was;
@@ -67,12 +68,31 @@ public partial class Scenery
         if (!_trees.TryGetValue((Mathf.FloorToInt(place.X / Grove), Mathf.FloorToInt(place.Z / Grove)), out var list)) return;
         foreach (Tree tree in list)
         {
-            if (tree.High > 0 || tree.Down) continue;
+            if (tree.High > 0 && !tree.Sown || tree.Down) continue;
             Vector3 off = tree.Where.Origin - place;
             if (off.X * off.X + off.Z * off.Z > reach * reach) continue;
             tree.Down = true;
-            Flatten(tree);
+            if (tree.High <= 1.6f) { Flatten(tree); continue; }
+            // A tree that no rule knows gives way like a bush: it falls before the vehicle.
+            (tree.Way, tree.Takes, tree.Was) = (off.LengthSquared() > 0.1f ? (off with { Y = 0 }).Normalized() : Vector3.Right, 0.5f + 0.06f * tree.High, tree.Char);
+            _waiting.Add(tree);
         }
+    }
+
+    /// <summary>Somebody has built here: what people had planted is gone. The woods of the map are nowhere where one can build.</summary>
+    /// <param name="half">Half of its width, and of its depth, in m.</param>
+    public void MakeRoom(Vector3 place, float half, float deep)
+    {
+        for (int z = Mathf.FloorToInt((place.Z - deep - 3) / Grove); z <= Mathf.FloorToInt((place.Z + deep + 3) / Grove); z++)
+            for (int x = Mathf.FloorToInt((place.X - half - 3) / Grove); x <= Mathf.FloorToInt((place.X + half + 3) / Grove); x++)
+                if (_trees.TryGetValue((x, z), out var list))
+                    foreach (Tree tree in list)
+                    {
+                        Vector3 at = tree.Where.Origin;
+                        if (!tree.Sown || Math.Abs(at.X - place.X) > half + 2.5f || Math.Abs(at.Z - place.Z) > deep + 2.5f) continue;
+                        tree.Down = true;
+                        foreach (MultiMesh group in tree.Drawn) group.SetInstanceTransform(tree.Number, new Transform3D(Basis.FromScale(Vector3.One * 0.001f), at - tree.Middle));
+                    }
     }
 
     /// <summary>

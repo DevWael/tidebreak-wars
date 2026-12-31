@@ -45,6 +45,8 @@ Ready again after 22 s; works 8 m around.
 - Look for the largest ship.
 - When you see a snare of the other side, shoot at it. From near everybody can see them.
 
+![Night Net in battle](images/battle-night-net.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

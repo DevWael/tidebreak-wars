@@ -102,7 +102,7 @@ def near(unit, place):
         return f"{unit['id']},{side(unit)},{x},{z},1,100,0,{face}", f"14,@NUMBER,0,{high * 1.75:.0f},near-{unit['id']},0.62,5,45", f"near-{unit['id']}:{high * .45:.0f}"
     if unit["mover"] != "fixed":
         turn = -0.75 if unit["mover"] == "foot" else 0.62
-        view = f"{0 if unit['mover'] == 'air' else 1},@NUMBER,0,{far:.1f},near-{unit['id']},{turn},{steep},40"
+        view = f"{0.3 if 'jet' in unit['traits'] else 0 if unit['mover'] == 'air' else 1},@NUMBER,0,{far:.1f},near-{unit['id']},{turn},{steep},40"
         return f"{unit['id']},{side(unit)},{x},{z},1,100,0,{face}", view, f"near-{unit['id']}:{aim:.1f}"
     return f"{unit['id']},{side(unit)},{x},{z},1,100,0,{face}", f"{0 if unit['mover'] == 'air' else 1},{x},{z},{far:.1f},near-{unit['id']},{turn},{steep},40", f"near-{unit['id']}:" + (f"{3 + high * 0.35:.1f}" if sort(unit) == "sea" else f"+{aim:.1f}")
 
@@ -131,11 +131,12 @@ def battle(unit, place):
     mate = "" if "single" in unit["traits"] or unit["mover"] == "fixed" else f"{unit['id']},{me},{x - 5 - long * .5:.0f},{z + 7 + long * .7:.0f},1,100,0,20;"
     if not unit["weapon"]:
         mate += f"{'halberd' if country(unit) in ('usa', 'france', 'germany', 'pakistan', 'ukraine') else 'bulwark'},{me},{x + 4},{z - 12},1,100,0,20;"
-    if unit["mover"] == "fixed":  # attackers come over the meadow at its right
+    if unit["mover"] == "fixed":  # attackers come over the meadow
         gap = long * 0.5 + (14 if unit["weapon"] else 20)
         view = near(unit, place)[1].split(",")
-        view[0], view[1], view[3], view[4] = "3", f"{x + long * .3:.0f}", f"{float(view[3]) * 1.12 + 6:.1f}", f"battle-{unit['id']}"
-        others = ";".join(f"{foe},{1 - me},{x + gap + n * 5:.0f},{z + 13 - n * 11},1,100,0,190" for n, foe in enumerate(foes(unit)))
+        view[0], view[1], view[3], view[4] = "1.3", f"{x - long * .2 - 5:.0f}", f"{float(view[3]) * 1.12 + 6:.1f}", f"battle-{unit['id']}"
+        # At the left side of the picture, so that nobody stands before it.
+        others = ";".join(f"{foe},{1 - me},{x - gap * .95 + n * 7:.0f},{z + gap * .35 + n * 10 - 4:.0f},1,100,0,{-25}" for n, foe in enumerate(foes(unit)))
         return f"{unit['id']},{me},{x},{z},1,{100 if unit['weapon'] else 62},0,90;{others}", ",".join(view), f"battle-{unit['id']}:" + (f"{3 + high * 0.3:.1f}" if sort(unit) == "sea" else f"+{high * .35:.1f}")
     # Everybody looks to the north-west, so the sun stands behind the camera and the sea behind the enemy.
     face, foot = 200, unit["mover"] == "foot"
@@ -149,8 +150,8 @@ def battle(unit, place):
         mate = f"{kind},{me},{x - back[0] * math.cos(way) - back[1] * math.sin(way):.0f},{z - back[0] * math.sin(way) + back[1] * math.cos(way):.0f},1,100,0,{face};"
     far = 9 if foot else high * 1.9 if unit["id"] in GIANTS else long * 1.35 + 8
     aim = 1.3 if foot else 0 if unit["mover"] == "air" else high * 0.4 + 0.4
-    when = 14 if unit["id"] in GIANTS else 1 if foot else (0.3 if 'jet' in unit["traits"] else 0.7) if unit["mover"] == "air" else 2.2
-    return f"{unit['id']},{me},{x},{z},1,{400 if foot or unit["mover"] == "air" else 100},1,{face};{mate}" + ";".join(others), f"{when},@NUMBER,0,{far:.1f},battle-{unit['id']},{TURN},{9 if foot else 12 if unit['mover'] != 'air' else 6},50", f"battle-{unit['id']}:{aim:.1f}"
+    when = 0.2 if unit["id"] == "turtle" else 14 if unit["id"] in GIANTS else 1 if foot else (0.3 if 'jet' in unit["traits"] else 0.7) if unit["mover"] == "air" else 2.2
+    return f"{unit['id']},{me},{x},{z},1,{400 if foot or unit["mover"] == "air" else 250},1,{face};{mate}" + ";".join(others), f"{when},@NUMBER,0,{far:.1f},battle-{unit['id']},{TURN},{9 if foot else 12 if unit['mover'] != 'air' else 6},50", f"battle-{unit['id']}:{aim:.1f}"
 
 
 TURN = 2.35  # of the camera round the unit in a battle, counted from where it looks
@@ -189,7 +190,10 @@ def shoot(work, options):
             picture = Image.open(shot).convert("RGB")
             if not draft:
                 picture = picture.resize((1280, 720), Image.LANCZOS)
-            picture.save(out / f"{kind}-{unit['id']}.webp", quality=80, method=6)
+            file = out / f"{kind}-{unit['id']}.webp"
+            picture.save(file, quality=80, method=6)
+            if file.stat().st_size > 105_000:  # all pictures together stay below 60 MB
+                picture.save(file, quality=72, method=6)
             said.append(f"{kind}-{unit['id']}")
         else:
             said.append(f"MISSING {kind}-{unit['id']}, see {folder}/log.txt")

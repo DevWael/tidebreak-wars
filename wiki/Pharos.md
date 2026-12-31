@@ -34,6 +34,8 @@ Yellow stone, three floors, and a golden mirror on top. It sees 170 m. Its beam 
 - With a [Solar Ibis](Solar-Ibis) above it, which makes it stronger.
 - With something against crowds beside it.
 
+![Pharos in battle](images/battle-pharos.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
