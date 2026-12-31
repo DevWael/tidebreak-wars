@@ -327,6 +327,7 @@ public partial class UnitModels : Node3D
         foreach (Throng? group in _groups) group?.Begin();
         foreach (Throng? signs in _signs) signs?.Begin();
         foreach (Throng? shadow in _shadows) shadow?.Begin();
+        BeginBeneath();
         if (_close != Close) { _close = Close; for (int n = 0; n < _groups.Length; n++) if (n % Levels < 2) _groups[n]?.Casts(Close); }
         _edges.Look(camera);
         _eye = camera.GlobalPosition;
@@ -350,6 +351,7 @@ public partial class UnitModels : Node3D
     {
         if (!_models.TryGetValue(type.Model, out int m)) return;
         Model model = Models[m];
+        _whom = burnt > 0 ? -1 : unit;
         float since = (float)(_clock - _fired[unit]);
         if (since < 1) aim = _shotWay[unit]; // stay on the target for a moment, even if it is gone
         float wanted = aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : type.Mover == Mover.Ship ? LooksFor(unit, type, model) : _looks[unit];
@@ -411,6 +413,7 @@ public partial class UnitModels : Node3D
         Load(m);
         Model model = Models[m];
         Dress(model, where, colour, pose);
+        Beneath(m, where, colour, pose);
         float size = model.Long * _points / (where.Origin - _eye).Length() * (Close ? Closer : Detail[Video.Get(Setting.UnitDetail)]);
         int level = 0;
         while (level < Levels - 1 && size < model.FinerAbove[level]) level++;
@@ -427,6 +430,7 @@ public partial class UnitModels : Node3D
 
     public void End()
     {
+        _whom = -1;
         CountNearest();
         DrawDead();
         Dress();
@@ -435,6 +439,7 @@ public partial class UnitModels : Node3D
         foreach (Throng? signs in _signs) signs?.End();
         foreach (Throng? group in _groups) group?.End(); // some may be left out: see the constructor
         foreach (Throng? shadow in _shadows) shadow?.End();
+        EndBeneath();
     }
 
     /// <summary>A squad is gone at once: under a tank, or by a large blast.</summary>
