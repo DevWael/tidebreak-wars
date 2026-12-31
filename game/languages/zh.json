@@ -577,7 +577,7 @@
   "Twice as fast for 6 seconds": "6秒内速度翻倍",
   "Hard to find for 10 seconds. Slow and cannot shoot": "10秒内难以被发现，但速度慢，不能开火",
   "Finds hidden submarines and boats within 60 m for 8 seconds": "8秒内发现60米内隐藏的潜艇和小艇",
-  "Nobody finds the hacker for 10 seconds": "10秒内没人能发现黑客",
+  "A hacked building cannot trace the hacker for 10 seconds": "10秒内被入侵的建筑无法追踪黑客",
   "Takes 40% less damage and loads faster for 5 seconds": "5秒内受到的伤害-40%，装填加快",
   "Makes 3 copies of units nearby for 25 seconds": "为附近单位造出3个分身，持续25秒",
   "Hides all units nearby for 18 seconds": "隐藏附近所有单位18秒",
