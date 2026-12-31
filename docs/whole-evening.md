@@ -33,7 +33,7 @@ Eleven things and not twenty: more was not found in this time.
 | 7 | 3 | Great Delta: deep and shallow water meet in a dead straight line | told to the sea, which has changed its edges since. Not looked at again |
 | 8 | 2 | In the build menu and the panel vehicles of the Soviet countries and of Germany are sand-coloured or in camouflage, on the field they are nearly all in the colour of the side | told |
 | 9 | 1, start | A block of stone hangs half in the air over the shore of the first base | told |
-| 10 | 2, 14:09 | "28/29" lies over the picture of Lock Down | open |
+| 10 | 2, 14:09 | "28/29" lies over the picture of Lock Down | repaired: with two large numbers only the first stands there. Not seen again in the game |
 | 11 | 5 | At the edge of what is explored huts and palms stand on the clouds | open, small |
 
 Looked wrong and is not: tanks over each other on a shoal (they drive close together), a white cloud that hides a fight (the power Smoke), the time under the curve after a lost match (it counts up while the story is made).
@@ -47,7 +47,7 @@ Ground units may only choose a place that nobody has. For aircraft every place c
 | In each other | 104 of 2,790 | 44 of 2,834 |
 | At most at once | 23 | 10 |
 
-What is left happens on an attack-move. Whether countries with helicopters win more often now was not measured.
+In 36 staged fights of 16 and 24 Hammerheads up to 12 of 24 hung in each other before, and 0.4 at most now (`FlyerTests`: 8.9 of 16 without the change). What is left in whole matches is mostly on an attack-move. Whether countries with helicopters win more often now was not measured.
 
 ![A heap of helicopters, before](../design/shots/evening30-helicopters.jpg)
 ![Out and watching, before and now](../design/shots/evening30-watching.jpg)
