@@ -45,7 +45,7 @@ void fragment() {
 	// Thick right at the side, torn into threads and bubbles a little farther out.
 	float foam = smoothstep(1.06 - 0.86 * band, 1.62 - 0.80 * band, 0.55 * pattern.x + 0.50 * lace + 0.16 * swell) * smoothstep(0.0, 0.15, band);
 	// Thin rings go out from it.
-	float ring = smoothstep(0.75, 1.0, sin(off * 2.6 - TIME * 1.4 + luck + pattern.y * 2.0)) * smoothstep(3.4, 0.6, off) * smoothstep(0.1, 0.6, off) * 0.16;
+	float ring = smoothstep(0.75, 1.0, sin(off * 2.6 - TIME * 1.4 + luck + pattern.y * 2.0)) * smoothstep(3.4, 0.6, off) * smoothstep(0.1, 0.6, off) * 0.12 * smoothstep(0.25, 0.8, gathers) * smoothstep(0.35, 0.65, lace);
 	// Wet and dark beside the hull, and the body that lies below.
 	float dark = smoothstep(1.3, -0.1, off) * 0.42;
 	float below = smoothstep(1.1, -0.7, outside(at, told.b * 0.105, told.b * 0.5)) * hull.w * 0.74;
