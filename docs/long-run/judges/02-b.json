@@ -1,0 +1,110 @@
+{
+ "mule": {
+  "near": 5,
+  "above": 5,
+  "idle": 2,
+  "move": 5,
+  "world": 4,
+  "shot": 5,
+  "card": 6,
+  "worst": "Smooth, clean toy hull with no dirt, wear or crew.",
+  "change": "Put mud on wheels and lower hull, and wear on edges and hatches.",
+  "broken": "starts: body tips very far and the wheels on one side stand away from the hull; front and behind, 15 m: number on the side is garbled"
+ },
+ "thunderhead": {
+  "near": 6,
+  "above": 5,
+  "idle": 2,
+  "move": 5,
+  "world": 4,
+  "shot": 6,
+  "card": 7,
+  "worst": "Launcher stays almost flat while the rockets climb steeply out of it.",
+  "change": "Raise the launcher before firing and blow big smoke out behind the tubes.",
+  "broken": "shot, 0.05 s to 1 s: rockets go steeply up but the tubes lie almost flat, pointing at the cab"
+ },
+ "sparrow": {
+  "near": 6,
+  "above": 7,
+  "idle": 3,
+  "move": 7,
+  "world": 4,
+  "shot": null,
+  "card": 8,
+  "worst": "Rotor blades look frozen, so it hangs in the air like a toy.",
+  "change": "Blur the rotors and let the drone bob, tilt and turn its camera.",
+  "broken": "does nothing: blades look still while it flies; at night, from 205 m: light cone starts away from the drone; falls, 1.8 s and 3.5 s: wreck is out of the picture"
+ },
+ "drill-hall": {
+  "near": 4,
+  "above": 6,
+  "idle": 4,
+  "move": 5,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "Walls are covered with hard dark triangles that look like broken shading.",
+  "change": "Fix the wall shading and lay real concrete, streaks and chipped edges on it.",
+  "broken": "front, 15 m (and all near pictures): sharp grey triangles on the pale walls, not in the menu; falls, 0.1 s: flash is cut off in a straight line at the ground"
+ },
+ "barracks": {
+  "near": 6,
+  "above": 6,
+  "idle": 4,
+  "move": 4,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "At night windows and lamps stay dark, and no soldiers are ever seen.",
+  "change": "Light the windows, door and lamps at night so they fall on the ground.",
+  "broken": "falls, 0.1 s: flash is cut off in a straight line at the ground; at night: brown square patch lies beside the building"
+ },
+ "foundry": {
+  "near": 5,
+  "above": 8,
+  "idle": 3,
+  "move": 5,
+  "world": 5,
+  "shot": null,
+  "card": 7,
+  "worst": "Big chimneys give no smoke, and the walls show hard grey triangles.",
+  "change": "Let thick smoke rise from both chimneys and make the belt carry ore.",
+  "broken": "front, 15 m (and other near pictures): sharp grey triangles on pale walls and floor, not in the menu; falls, 0.1 s: flash is cut off in a straight line at the ground; in the menu: left and lower edge cut off"
+ },
+ "war-hangar": {
+  "near": 6,
+  "above": 8,
+  "idle": 2,
+  "move": 5,
+  "world": 3,
+  "shot": null,
+  "card": 8,
+  "worst": "At night no lamp, window or skylight shines at all.",
+  "change": "Light skylights, door and post lamps at night, with light on the ground.",
+  "broken": "front, 15 m: open gap between the round hall and the front gate; front, 15 m: door is flat grey with no ribs, but ribbed in falls, 0.1 s; falls, 0.1 s: flash is cut off in straight lines at gate and ground"
+ },
+ "heat-plant": {
+  "near": 5,
+  "above": 8,
+  "idle": 5,
+  "move": 5,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "Smoke is a few thin loose puffs, too weak for three big chimneys.",
+  "change": "Make thick, joined smoke columns and let the furnaces flicker on the ground.",
+  "broken": "front and behind, 15 m: sharp grey triangles on the pale walls, not in the menu"
+ },
+ "fusion-plant": {
+  "near": 6,
+  "above": 8,
+  "idle": 3,
+  "move": 5,
+  "world": 4,
+  "shot": null,
+  "card": 9,
+  "worst": "The blue glow never lights the ground or the walls around it.",
+  "change": "Let the blue core pulse and throw blue light on ground at night.",
+  "broken": "falls, 0.1 s: flash is cut off in a straight line at the ground"
+ }
+}

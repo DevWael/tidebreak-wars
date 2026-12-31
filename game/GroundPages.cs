@@ -420,7 +420,7 @@ public sealed partial class GroundPages : Node
         (Texture Picture, bool Colours, bool Again)[] from =
         [
             (_land.ColourPicture(), true, false), (_land.SharePictures()[0], false, false), (_land.SharePictures()[1], false, false), (_land.FormPicture(), false, false),
-            (GD.Load<Texture>("res://assets/terrain/ground_colour.webp"), false, true), (GD.Load<Texture>("res://assets/terrain/ground_detail.webp"), false, true), (Fog.Paper, false, true),
+            (GD.Load<Texture>("res://assets/terrain/ground_colour.webp"), false, true), (GD.Load<Texture>("res://assets/terrain/ground_detail.webp"), false, true), (Fog.Paper, false, true), (_land.FieldPicture(), false, false),
         ];
         for (int n = 0; n < from.Length; n++)
         {

@@ -1,0 +1,98 @@
+{
+ "sky-trooper": {
+  "near": 6,
+  "above": 4,
+  "idle": 4,
+  "move": 7,
+  "world": 5,
+  "shot": 7,
+  "card": 7,
+  "worst": "From above they are two tiny white specks without a readable jetpack.",
+  "change": "Make the jetpacks bigger and brighter from above, with glowing nozzles.",
+  "broken": "shot, 0.05 s: the flash hangs in the air away from the gun's mouth"
+ },
+ "tech-works": {
+  "near": 6,
+  "above": 7,
+  "idle": 4,
+  "move": 3,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "The finished building simply drops from the sky, with no building work.",
+  "change": "Build it up in steps with scaffold, crane, workers and dust.",
+  "broken": "is put up: the whole finished house hangs in the air; on snow: no snow on the roof"
+ },
+ "lamplighter": {
+  "near": 7,
+  "above": 7,
+  "idle": 4,
+  "move": 6,
+  "world": 5,
+  "shot": 5,
+  "card": 8,
+  "worst": "The hull meets the water in a hard line, without foam or reflection.",
+  "change": "Put foam, wet dark paint and a reflection along the waterline.",
+  "broken": "front, 15 m: the hull looks laid on top of the water, not in it; at night, from 205 m: the sea is harsh white noise"
+ },
+ "mast": {
+  "near": 6,
+  "above": 7,
+  "idle": 3,
+  "move": 3,
+  "world": 5,
+  "shot": null,
+  "card": 7,
+  "worst": "Nobody works here; in four seconds almost nothing changes.",
+  "change": "Add crew on the pads, a turning winch, blinking lamps and a windsock.",
+  "broken": "front, 15 m: dark plates over the roof float without a visible arm; is put up: the finished tower drops from the air; on snow: no snow on it"
+ },
+ "gold-refinery": {
+  "near": 5,
+  "above": 8,
+  "idle": 3,
+  "move": 3,
+  "world": 5,
+  "shot": null,
+  "card": 7,
+  "worst": "Smooth, clean toy surfaces: no rivets, rust, soot or spilled gold.",
+  "change": "Put soot, rivets, pipes and worn metal on the tower and drum.",
+  "broken": "is put up: the finished plant hangs in the air over the workers; in the menu: tower and plate are cut at the edge; on snow: no snow on it"
+ },
+ "black-ice": {
+  "near": 7,
+  "above": 7,
+  "idle": 4,
+  "move": 6,
+  "world": 5,
+  "shot": 6,
+  "card": 8,
+  "worst": "The ice crystals look like painted plastic and give no light at night.",
+  "change": "Make the crystals glow from inside and light deck and water at night.",
+  "broken": "front, 15 m: ice lumps at the bow hang loose beside the hull; at night, from 205 m: the sea is harsh white noise"
+ },
+ "gold-crawler": {
+  "near": 6,
+  "above": 6,
+  "idle": 2,
+  "move": 3,
+  "world": 4,
+  "shot": 6,
+  "card": 8,
+  "worst": "It starts and turns without dust, tracks or any lean.",
+  "change": "Throw up dirt from drum and tracks, and leave deep track marks.",
+  "broken": ""
+ },
+ "mirror-tank": {
+  "near": 7,
+  "above": 5,
+  "idle": 3,
+  "move": 3,
+  "world": 4,
+  "shot": 7,
+  "card": 8,
+  "worst": "It drives without dust, tracks or lean, like a sliding toy.",
+  "change": "Add dust, track marks and a hull that dips when it starts.",
+  "broken": "from 205 m, as on the screen: the mirror dome is almost lost under the red roof plate"
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "skiff-lancer": {
+  "near": 6,
+  "above": 6,
+  "idle": 2,
+  "move": 5,
+  "world": 5,
+  "shot": 7,
+  "card": 8,
+  "worst": "Nothing lives when it stands; both idle pictures look almost the same.",
+  "change": "Put a visible crew on deck and let the skirt breathe when idle.",
+  "broken": ""
+ },
+ "halberd": {
+  "near": 6,
+  "above": 7,
+  "idle": 2,
+  "move": 5,
+  "world": 5,
+  "shot": 8,
+  "card": 8,
+  "worst": "It stands dead: no crew, no turret move, no exhaust in four seconds.",
+  "change": "Let the turret look around and put a commander in the open hatch.",
+  "broken": "front, 15 m: a tow hook under the nose hangs in the air, not joined to the hull"
+ },
+ "bastion": {
+  "near": 7,
+  "above": 8,
+  "idle": 4,
+  "move": 3,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "It is put up as one finished block that sinks into the ground.",
+  "change": "Build it in stages with scaffold, crane, workers and dust.",
+  "broken": "is put up: the whole finished building sits too high, its base above the ground; on snow: no snow on roofs or ledges"
+ },
+ "riflemen": {
+  "near": 6,
+  "above": 4,
+  "idle": 6,
+  "move": 4,
+  "world": 5,
+  "shot": 3,
+  "card": 7,
+  "worst": "Shots look like big white drops that hang loose in the air.",
+  "change": "Replace the white blobs with small muzzle flashes and thin bright tracers.",
+  "broken": "shot, 0.05 s and 0.13 s: huge white blobs float in front of and above the men, not at the muzzles"
+ },
+ "harbour-command": {
+  "near": 7,
+  "above": 8,
+  "idle": 7,
+  "move": 5,
+  "world": 6,
+  "shot": null,
+  "card": 8,
+  "worst": "The finished building drops from the sky in one piece, without craft or crane.",
+  "change": "Build it in stages, with frame, crane and workers, before the dome closes.",
+  "broken": "front, 15 m, on sand, on snow: the flag pole ends in the air and stands on nothing; on snow: no snow on dome or roof"
+ },
+ "bulwark": {
+  "near": 7,
+  "above": 8,
+  "idle": 3,
+  "move": 4,
+  "world": 5,
+  "shot": 8,
+  "card": 8,
+  "worst": "So heavy a tank drives off without dust, torn earth or visible lean.",
+  "change": "Throw up dirt behind the tracks and leave deep marks in the ground.",
+  "broken": ""
+ },
+ "conscripts": {
+  "near": 6,
+  "above": 4,
+  "idle": 6,
+  "move": 4,
+  "world": 5,
+  "shot": 3,
+  "card": 7,
+  "worst": "Shots are fat glowing drops, as big as a man, loose in the air.",
+  "change": "Make small flashes at each muzzle and thin short tracers.",
+  "broken": "shot, 0.05 s and 0.13 s: huge glowing blobs float beyond and above the men, not at the muzzles"
+ },
+ "gull": {
+  "near": 7,
+  "above": 7,
+  "idle": 5,
+  "move": 7,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "Rotor blades look frozen, so the drone seems to hang on a string.",
+  "change": "Blur the spinning rotors and press the grass and dust down below.",
+  "broken": "behind, 15 m, starts: rotor blades are sharp and seem to stand still while it flies"
+ }
+}
