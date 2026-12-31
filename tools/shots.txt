@@ -95,7 +95,7 @@ design/shots/rivals-loading.jpg | menus | loading-rival | PARTS=loading-rival <s
 design/shots/rivals-page-arabic.jpg | menus | rivals-revenge | PARTS=rivals-revenge <screens> --language=ar
 design/shots/rivals-result.jpg | menus | rival-won | PARTS=rival-won <screens>
 design/shots/evenings-rivals.jpg | menus | rivals | PARTS=rivals <screens>
-design/shots/ten-countries-rivals.jpg | menus | rivals-new | PARTS=rivals-new <screens>
+design/shots/ten-countries-rivals.jpg | menus | rivals | PARTS=rivals <screens>
 design/shots/ten-countries-now.jpg | menus | start-country | PARTS=start-country <screens>
 design/shots/ten-countries-armies.jpg | menuart | army-usa:0.62+army-france:0.62/army-germany:0.62+army-pakistan:0.62/army-ukraine:0.62+army-russia:0.62/army-china:0.62+army-egypt:0.62/army-north-korea:0.62+army-iran:0.62 | cp game/assets/menu/army-*.webp {to}
 design/shots/evenings-war.jpg | coast menus | coast-attack | PARTS=coast-attack <screens>
