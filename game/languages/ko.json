@@ -4226,7 +4226,9 @@
   "READY#person": "준비",
   "More money": "자금 더 받기",
   "+{0}% money": "자금 +{0}%",
-  "{0} has a match open too": "{0}님도 방을 만들었습니다"
+  "{0} has a match open too": "{0}님도 방을 만들었습니다",
+  "Play alone": "혼자 하기",
+  "Friends": "친구"
  },
  "photo mode": {
   "Photo mode": "포토 모드",

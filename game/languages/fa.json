@@ -4310,7 +4310,9 @@
   "READY#person": "آماده‌ام",
   "More money": "پول بیشتر",
   "+{0}% money": "+{0}% پول",
-  "{0} has a match open too": "{0} هم یک نبرد باز کرده"
+  "{0} has a match open too": "{0} هم یک نبرد باز کرده",
+  "Play alone": "بازی تنها",
+  "Friends": "دوستان"
  },
  "photo mode": {
   "Photo mode": "حالت عکاسی",
