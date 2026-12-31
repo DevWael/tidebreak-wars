@@ -102,6 +102,7 @@ public partial class Battle : Node3D
         _buildings = LoadClock.Of("models of buildings", () => new BuildingModels(land, cast));
         (_effects, _missiles, _pontoons) = LoadClock.Of("effects, missiles and pontoons", () => (new Effects(land) { Ground = Map }, new MissileModels(land), new Pontoons(land)));
         _effects.Felt = _units.Feel;
+        _units.ManLost = GoesDown;
         _units.Ground = HeightAt;
         _units.Walled = (x, z) => Map.HouseAt(CellOf(new Vector3(x, 0, z))) >= 0;
         Now.Open = _before.Open = _spare.Open = open;
@@ -119,6 +120,7 @@ public partial class Battle : Node3D
     public override void _Ready()
     {
         AddChild(_terrain = Replay?.TakeGround() ?? LoadClock.Of("the terrain", () => new Terrain(Match.World.Map)));
+        _buildings.Around = _terrain.Around;
         AddChild(_weather = new WeatherView(_terrain, Match.World.Sky));
         SetUpNight(NightView.For(_terrain, Match.World.Day));
         AddChild(_bridges = new BridgeView(this, _terrain.Land));

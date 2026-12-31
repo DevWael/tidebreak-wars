@@ -6,9 +6,9 @@ namespace TidebreakWars.Game;
 public enum Act
 {
     // Select
-    Army, InView, SameType, NextType, PreviousType,
+    Army, InView, AllUnits, SameType, SameTypeAll, NextType, PreviousType,
     // Orders
-    AttackMove, ReverseMove, ForceMove, Patrol, Escort, Stop, Scatter, Ability, OwnAbility, Retreat, AwaitTide, LayMines, AskAllies, Draw, Signs, Planning,
+    AttackMove, ReverseMove, ForceMove, ForceFire, Patrol, Escort, Stop, Scatter, Ability, OwnAbility, Retreat, AwaitTide, LayMines, AskAllies, Draw, Signs, Planning,
     // Stances
     Aggressive, Guard, HoldGround, HoldFire, GoHome,
     // Match
@@ -86,7 +86,7 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
 /// Which key does what. The standard set is that of Red Alert 3, from its manual; what it leaves free is used for our own
 /// actions. The player can change every key. Changes are kept in settings.cfg with the other settings.
 /// </summary>
-public static class Keys
+public static partial class Keys
 {
     /// <summary>Whether the keys have the names of a Mac. The self-test and --mac set it, so that they can be seen on every computer.</summary>
     public static bool IsMac { get; set { field = value; Combo.Forget(); } } = OS.GetName() == "macOS" || OS.GetCmdlineUserArgs().Contains("--mac");
@@ -105,12 +105,15 @@ public static class Keys
     {
         [Act.Army] = new(N("The whole army"), Key.Q, default),
         [Act.InView] = new(N("All units on the screen, twice: all"), Key.O, default),
+        [Act.AllUnits] = new(N("All units on the map"), default, default),
         [Act.SameType] = new(N("Same type on the screen, twice: all"), Key.T, default),
+        [Act.SameTypeAll] = new(N("Same type on the map"), default, default),
         [Act.NextType] = new(N("Next unit type"), Key.Tab, default),
         [Act.PreviousType] = new(N("Previous unit type"), new(Key.Tab, Shift: true), default),
         [Act.AttackMove] = new(N("Attack-move"), Key.A, default, N("Click a place. They fight on the way")),
         [Act.ReverseMove] = new(N("Reverse"), Key.D, default, N("Click a place. They drive backwards")),
         [Act.ForceMove] = new(N("Move, never attack"), Key.G, default, N("Click a place. They do not attack")),
+        [Act.ForceFire] = new(N("Fire at that place"), default, default),
         [Act.Patrol] = new(N("Patrol"), Key.M, default, N("Click a place. Shift: more places")),
         [Act.Escort] = new(N("Escort"), Key.Slash, default, N("Click a friendly unit. They protect it")),
         [Act.Stop] = new(N("Stop"), Key.S, default),
@@ -184,7 +187,7 @@ public static class Keys
     public static string TypedShort(Act act) => Main(act).Short;
     private static Combo Main(Act act) => _set[act][0].Code == Key.None ? _set[act][1] : _set[act][0];
     public static bool AllStandard => _info.Keys.All(IsStandard);
-    public static bool IsStandard(Act act) => _set[act][0] == _info[act].First && _set[act][1] == _info[act].Second;
+    public static bool IsStandard(Act act) => _set[act][0] == Usual(act, 0) && _set[act][1] == Usual(act, 1);
 
     /// <summary>What a pressed key means. Shift means "later" for orders and changes nothing for the rest, unless the key has a use of its own with Shift.</summary>
     public static Act? Find(Combo pressed)
@@ -199,6 +202,7 @@ public static class Keys
     /// <summary>For keys that work as long as they are held.</summary>
     public static bool Holds(Act act)
     {
+        if (Pad.Holding.Contains(act)) return true;
         foreach (Combo keys in _set[act])
         {
             if (keys.Code == Key.None || !Input.IsPhysicalKeyPressed(keys.Code)) continue;
@@ -227,18 +231,22 @@ public static class Keys
 
     public static void Reset()
     {
-        foreach ((Act act, Info info) in _info) (_set[act][0], _set[act][1]) = (info.First, info.Second);
+        foreach (Act act in _info.Keys) (_set[act][0], _set[act][1]) = (Usual(act, 0), Usual(act, 1));
         Settings.Save();
     }
 
     // Only changes are written, so a later version can still improve what the player left alone.
     public static void Write(ConfigFile file)
     {
+        if (Chosen != KeySet.Standard) file.SetValue("keys", SetName, Chosen.ToString());
         foreach (Act act in _info.Keys.Where(a => !IsStandard(a))) file.SetValue("keys", act.ToString(), $"{_set[act][0].Saved} {_set[act][1].Saved}");
     }
 
     public static void Read(ConfigFile file)
     {
+        Chosen = default;
+        if (Enum.TryParse(file.GetValue("keys", SetName, "").AsString(), out KeySet set) && Enum.IsDefined(set)) Chosen = set;
+        foreach (Act act in _info.Keys) (_set[act][0], _set[act][1]) = (Usual(act, 0), Usual(act, 1));
         if (!file.HasSection("keys")) return;
         foreach (Act act in _info.Keys)
         {

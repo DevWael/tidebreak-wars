@@ -54,7 +54,8 @@ public partial class Effects
             if (rate < 1 && _random.NextSingle() > rate) return;
             float round = Any(0, Mathf.Tau), far = reach * Mathf.Sqrt(_random.NextSingle()) * 0.9f;
             Vector3 spot = place + new Vector3(Mathf.Sin(round) * far, 0.3f, Mathf.Cos(round) * far);
-            Add(Kind.Fire, spot, Vector3.Up * Any(1.5f, 3), Any(0.7f, 1.2f), 0.5f, Any(0.35f, 0.7f), Colors.White);
+            if (_random.NextSingle() < 0.24f) Flame(spot + Vector3.Down * 0.3f, (_random.NextSingle() < 0.3f ? Any(2.8f, 3.8f) : Any(1.3f, 2.2f)) * (0.6f + 0.4f * Math.Min(1, left * 2)), Any(1.1f, 1.8f));
+            if (_random.NextSingle() < 0.06f) Lights(spot, reach * 1.3f, 0.7f, Warm * 0.25f);
             if (_random.NextSingle() < 0.25f) Add(Kind.Light, spot, Vector3.Zero, 2.4f, 0, 0.4f, Warm * 0.4f);
         }
     }

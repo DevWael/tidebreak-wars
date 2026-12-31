@@ -77,7 +77,7 @@ public sealed class Trails
     }
 
     /// <summary>Leaves a mark at a point where there is no stronger one, also in the borders of the squares beside it.</summary>
-    private void Mark(int column, int row, int channel, int mark, bool stays = false)
+    private void Mark(int column, int row, int channel, int mark, bool stays = false, bool ruts = false)
     {
         if (mark <= 0) return;
         int x = column / Inner, y = row / Inner, inX = column % Inner + 1, inY = row % Inner + 1;
@@ -86,6 +86,7 @@ public sealed class Trails
             int square = y * Across + x, at = (inY * Side + inX) * 2 + channel;
             byte[] marks = _marks[square] ?? Marks(square);
             if (stays) Stay(square, at / 2);
+            else if (ruts) Rut(square, at / 2);
             if (mark <= marks[at]) return;
             (marks[at], _alive[square]) = ((byte)mark, true);
             Volatile.Write(ref _changed[square], true);
@@ -109,6 +110,7 @@ public sealed class Trails
             int square = squareY * Across + squareX, at = (py * Side + px) * 2 + channel;
             byte[] marks = Marks(square);
             if (stays) Stay(square, at / 2);
+            else if (ruts) Rut(square, at / 2);
             if (mark <= marks[at]) return;
             marks[at] = (byte)mark;
             _alive[square] = true;
@@ -120,8 +122,18 @@ public sealed class Trails
             byte[] worn = _worn[square] ??= new byte[Side * Side];
             worn[point] = Math.Max(worn[point], (byte)mark);
         }
+
+        // Every wheel and chain leaves a little for good, so the ways that an army takes again and again can be seen for the whole match. Below the highest water the sea takes it.
+        void Rut(int square, int point)
+        {
+            if (mark < 120 || Volatile.Read(ref _depth[square]) is not { } depth || depth[point] <= Dry) return;
+            byte[] worn = _worn[square] ??= new byte[Side * Side];
+            if (worn[point] < DeepestRut) worn[point] = (byte)Math.Min(DeepestRut, worn[point] + RutOfOne);
+        }
     }
 
+    private const int RutOfOne = 5, DeepestRut = 88; // for each tick in which something drives over a point, which is about four for a tank; and what it comes to at most
+    private const int Dry = (int)((Landscape.FloodLine + 10) * 10) + 1; // in the measure of _depth
     private const int Pressed = 195; // a track is never deeper: what is above it is the trodden yard of a building, which ground.gdshader draws pale
 
     private readonly Vector3[] _built = new Vector3[Snapshot.Capacity * 2];
@@ -214,7 +226,7 @@ public sealed class Trails
                 var point = new Vector2(column + 0.5f, row + 0.5f) - from;
                 float far = (point - way * Math.Clamp(point.Dot(way) / length, 0, 1)).Length();
                 int mark = (int)(strength * Math.Clamp((channel == 0 ? 1.7f : 1.25f) - far / radius, 0, 1));
-                Mark(column, row, channel, mark);
+                Mark(column, row, channel, mark, ruts: channel == 0 && strength > Pressed / 2);
             }
     }
 
@@ -275,6 +287,12 @@ public sealed class Trails
     }
 
     private void Finish() { if (!_painting.IsCompleted) _painting.Wait(); }
+
+    /// <summary>For the self-test: every square with marks knows how deep it is there.</summary>
+    internal bool KnowsDepth => Enumerable.Range(0, _marks.Length).All(n => _marks[n] == null || Volatile.Read(ref _depth[n]) != null);
+
+    /// <summary>For the self-test: how strong the track is at a place, of 255.</summary>
+    internal int TrackAt(float x, float z) => _marks[(int)z / Square * Across + (int)x / Square] is { } marks ? marks[((int)(z * Fine) % Inner + 1) * Side * 2 + ((int)(x * Fine) % Inner + 1) * 2] : 0;
 
     /// <summary>For the self-test: everything that was said is painted now, and what the marks come to.</summary>
     internal ulong Settle()

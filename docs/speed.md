@@ -23,7 +23,7 @@ Version 0.13, December 24, 2026, Apple M1 Pro, 300 units on Wadden Sea:
 | Loading | | Storm Coast with bases, 300 units and 24 buildings around a vent, all panels on |
 | The best picture | 20 | From High at 1440p. What one picture takes tells what the others will take, so two or three tries are enough. 21 ms are the limit while the battle stands still |
 | A battle that goes on | | 9 s. Every picture is noted. When it is too slow, 4 s more with fewer points, until second 34 |
-| What costs most | 45 | The battle stands still and one thing at a time is switched off for an eighth of a second, up to three rounds |
+| What costs most | 45 | The battle stands still, at High with 1440 lines, and one thing at a time is switched off for an eighth of a second, up to three rounds. The eight parts of the table come first |
 | What stops the pictures | | 1,200 units from far away, with the settings of the player, 5 s for each way: V-Sync on and off, plain enlarging, and each kind of change in the middle of a battle timed alone |
 | Part 2, after a new start | | The same battle with the other number of points for the window, V-Sync on and off. Only on a very large screen of a Mac |
 | Part 3, after a new start | | The better number of points, with three pictures on their way and not two |
@@ -35,10 +35,23 @@ The report, in its order:
 - **What stops the pictures** (`game/SpeedTest.Causes.cs`): "held up" is how many ms of each second pictures took beyond 34 ms, two turns of a 60 Hz screen. The last lines say in plain words what was best. The points of the window and the pictures on their way are set by the test. V-Sync and enlarging stay as the player has them. "NONE OF THESE" means that the cause is elsewhere: the rules, the clean-up of C# or saving. When the test breaks off, the next start takes its trials back.
 - **The longest pictures**, when they came, and what each is made of. "Scripts" is the work of the game, with its two largest parts. "Setup" is the engine that gets ready what has changed. "Clean-up" is the memory of C# and lies inside the others. "New programs" are shaders that were made at that moment. "Waiting" is mostly the graphics card.
 - **Processor**: the parts of the game (`game/Spent.cs`), the dearest first. The rules run beside the drawing, so their ticks are not a part of a picture.
-- **Saved without it**: each thing is compared with the picture before and after it, so a computer that gets warmer does not matter. "±" is how much the rounds differ. What two things save together is not the sum of both.
+- **TABLE**: what each part of the picture costs, see below.
+- **Of the processor**: the same things, what each saves there.
 - **"ms for each million points and ms always"** are the two numbers from which `Easing` starts.
 - **The graphics card by its order**: depth and normals (only with contact shading), shadows with ground and units, sky, water and effects, and all that comes after the 3D picture.
 - **Memory**, triangles and calls, the check that the rules give the same as everywhere, and one sentence at the end: what costs most here.
+
+### The table
+
+`game/SpeedTest.Table.cs`, from version 0.28 on. It names the ms of the graphics card for ground, sea, units, plants, shadows, ambient shading, smoke and shots, and glow, then for buildings, smooth edges, panels and half of the points. Always in this order.
+
+- **With and without** are the same moment of the same battle: each part is compared with the picture before and after it, so a computer that gets warmer does not matter. "±" is how much the rounds differ, "?" that there was time for one round only. What two parts save together is not the sum of both.
+- **Ambient shading is off at High.** There "with" is the picture with it, so one knows what it would cost. The same for glow when it is off.
+- **Ground** is the look of the ground beside one plain colour. The triangles and the light stay.
+- **One can compare versions** because the picture is always the same: High with 1440 lines on Storm Coast, whatever is best for the computer. Only when such a picture takes more than 70 ms the test measures with the picture that it has found. The line above the table says which it was.
+- **The version before** stands in the last column, when this computer has measured one at the same picture. The game keeps the table of each version (`user://speed-tables.cfg`). `tools/speed_tables.py OLD.txt NEW.txt` lays reports side by side.
+- **When a part is measured in another way,** give the table another number (`Edition`), or old and new are compared that cannot be.
+- **It takes no longer.** The test still stops with this part at second 45. On a slow computer the parts of the table are measured first, and what is below them is left out.
 
 "Find the best for me" does the first three parts and keeps the result. It takes at most 40 s.
 
@@ -217,7 +230,8 @@ The time before is the sum of two runs on the same machine: the first ended afte
 
 | What | Limit | Now | If it fails |
 | --- | --- | --- | --- |
-| Looks into pictures for one point of the ground, every branch taken | 45 | 45 | Put two pictures into the channels of one, or look only where it can be seen |
+| Looks into pictures for one point of the ground as a battle shows it ([ground.md](ground.md)), every branch taken | 26 | 23 |
+| The same worked out for each point: simple renderer, a camera under water | 46 | 46 | Put two pictures into the channels of one, or look only where it can be seen |
 | The same for the sea | 32 | 32 | |
 | Units and buildings | 9 | 8 | |
 | Any other shader | 12 | | |

@@ -19,10 +19,10 @@
   "events": [
     {"id": "start", "do": [{"goal": "go"}, {"weather": "Snow", "lasts": 1500}]},
     {"id": "ships", "wait": 110, "do": [{"send": {"type": "coxswain", "player": 1, "count": 3, "at": "sea", "tag": "ships", "order": "Attack", "to": "rock"}}, {"send": {"type": "lamplighter", "player": 1, "count": 1, "at": "sea", "tag": "ships", "order": "Attack", "to": "rock"}}]},
-    {"id": "leave", "when": [{"after": "ships", "seconds": 45}], "do": [{"order": "ships", "task": "Move", "to": "away"}]},
+    {"id": "leave", "when": [{"after": "ships", "seconds": 35}], "do": [{"order": "ships", "task": "Move", "to": "away"}]},
     {"id": "early", "when": [{"near": "home", "who": "tanks", "least": 2}, {"not": "ebb"}], "do": []},
     {"id": "all", "when": [{"near": "home", "who": "tanks", "least": 4}], "do": []},
-    {"id": "in", "when": [{"near": "home", "who": "tanks", "least": 2}], "wait": 12, "do": [{"done": "go"}, {"end": "won"}]},
+    {"id": "in", "when": [{"near": "home", "who": "tanks", "least": 2}], "wait": 16, "do": [{"done": "go"}, {"end": "won"}]},
     {"id": "few", "when": [{"alive": "tanks", "most": 1}], "do": [{"end": "lost", "text": "Too few tanks are left."}]},
     {"id": "ebb", "when": [{"tide": "Ebb"}], "do": []},
     {"id": "late", "when": [{"after": "ebb"}, {"not": "in"}, {"tide": "Rising"}], "do": [{"end": "lost", "text": "The sea is back. The tanks are not home."}]}

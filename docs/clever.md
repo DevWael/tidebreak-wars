@@ -1,6 +1,6 @@
 # A computer that thinks
 
-What was wanted stands in [next/clever.md](next/clever.md). First we looked at what the computer does stupidly, then we tried to repair it from the top. Everything here is for Hard and Admiral only: Easy, Medium and all missions play exactly as before.
+What was wanted stands in [next/clever.md](next/clever.md). First we looked at what the computer does stupidly, then we tried to repair it from the top. Almost everything here is for Hard and Admiral only. Easy and Medium got two things, an enemy each against a team and the end of a match that is won (Medium only), and all missions play exactly as before.
 
 | What it does now | Since | What it is for |
 | --- | --- | --- |
@@ -12,6 +12,8 @@ What was wanted stands in [next/clever.md](next/clever.md). First we looked at w
 | A few show themselves elsewhere before its army comes | 0.23 | the same |
 | On a large coast the armies of Hard gather before they attack a single enemy | 0.24 | matches end, and not by a rush |
 | It sees that it has won, and then it does not wait any more ([middle-game.md](middle-game.md)) | 0.27 | a decided match ends sooner |
+| Two friends of Easy and Medium take an enemy each; from Hard on they strike together ([below](#against-a-team-028)) | 0.28 | two against two is not lost by one alone |
+| It places everything that is ready, with ordinary money too | 0.29 | strength on maps with more than two starts |
 
 Each one can be left out by itself (`Thought` in `src/Rules/Builder.Thoughts.cs`), and that is how it was measured: the same matches with and without.
 
@@ -25,7 +27,7 @@ From 50 matches of Admiral against Admiral on Wadden Sea (22), Nile Delta (18), 
 | 2 | The same with one type only: 59 Thunderheads | Great Delta 3, minute 41 | The same |
 | 3 | Fought on alone among enemies until nobody was left: 7 to 12 % of all losses | Nile Delta 60, minute 11 | Back in 0.23 (Lives) |
 | 4 | Sent every guard at home against the first intruder, also those who cannot hit him | reading the code | Tried (Guards), and went out again |
-| 5 | Had no power for a third of the match, and all its guns were silent | Storm Coast 5 and 6 | Tried (Lights), and went out again |
+| 5 | Had no power for a third of the match, and all its guns were silent | Storm Coast 5 and 6 | Tried (Lights), and went out again. In 0.29 a power plant no longer waits behind a building without ground (Places) |
 | 6 | Lost 41,860 for 6,500, 9 Skyguards and 8 power plants among it, with an army standing near | Storm Coast 1, minute 32 | Not looked at by itself |
 | 7 | Let others stand idle while 10 Mules beside them fell | Storm Coast 3, minute 26 | Not looked at by itself |
 | 8 | Let a Lammergeier pick up its light vehicles one after the other and drop them: 85 in a match of four on Great Delta, 4 % of all losses. This list first said that the sea had caught 25 Thunderheads on the flats. That was wrong: the tool took vehicles hanging over water for stranded ones. The sea itself takes at most 0.1 % of all losses in seven matches on Great Delta, Salt Coast and Storm Coast | Great Delta 1, minute 28 | It counts among what flies (Skies) |
@@ -39,7 +41,7 @@ From 50 matches of Admiral against Admiral on Wadden Sea (22), Nile Delta (18), 
 | 16 | 44 Fledglings and 5 Simurghs for 1,500 | Storm Coast 6, minute 37 | Open |
 | 17 | 16 Wrens lost at one place within a minute | Wadden Sea 9, minute 18 | Open |
 | 18 | Five Groundswells lost in the harbour for nothing | Storm Coast 5, minute 36 | Open |
-| 19 | 7,000 lying idle on average through the whole match | Storm Coast 4 | Open |
+| 19 | 7,000 lying idle on average through the whole match | Storm Coast 4 | Repaired in 0.29 where a finished building blocked the others (Places) |
 | 20 | Five trucks lost at one base | Great Delta 2, minute 53 | Open |
 
 ## It builds against what it has seen
@@ -221,8 +223,19 @@ Two against two, the usual match, 40 matches each, everybody with the same thoug
 | Hard, Storm Coast | 100 → 99 % | 40 → 9 | 99 → 77 % |
 | Hard, Great Delta | 100 → 99 % | 39 → 13 | 99 → 78 % |
 
+- **On Hard it costs nothing that could be measured:** a team with it won 47.9 % ± 2.2 of 240 matches against one without it (Storm Coast, Great Delta, Salt Coast). Admiral: 50.2 % ± 2.2 of 240 on the same coasts.
 - **It does not end a decided match sooner:** on Medium 8.4 minutes without and 8.7 with it, 120 matches each.
 - **The unions stay even:** NATO won 59 of 111 without and 65 of 114 with it, Medium, four large coasts.
+
+## Placing everything that is ready, with ordinary money (0.29)
+
+Hard and Admiral, on maps with more than two starts (`Places` 512). A computer placed one finished building at a time, and one that found no ground blocked all behind it for up to three minutes, a power plant too. Now it looks for the ground of all of them at once, and what has no ground is given up for two minutes.
+
+- **It is stronger:** with it against without it, the usual match, new matches: Admiral on Storm Coast 71.2 % ± 7.5 of 40, Hard on Great Delta 63.7 % ± 6.1 of 40, together 67.5 % ± 4.8. Few matches: that it is stronger is sure, by how much is not.
+- **Matches end as before.** Admiral against Admiral, both with the same thoughts, 40 matches each, open after 60 minutes: Storm Coast 2 with it and 3 without, Great Delta 2 and 2.
+- **Why it waited so long:** in 0.27 four to ten times as many matches stayed open with it. That was counted with two players on opposite places, 1,250 to 1,600 m apart. The game puts them on neighbouring ones, 480 to 610 m apart, and there it does not happen.
+- **It costs no time:** eight Admirals with ordinary money, 25 minutes: 99 % of all ticks under 5.6 ms with it and 6.6 ms without, and no new long ones.
+- **Not counted:** maps with many players and teams, and how the ten countries stand with it.
 
 ## Tried, and out again
 
@@ -244,44 +257,21 @@ Two against two, the usual match, 40 matches each, everybody with the same thoug
 | **Cover:** who can hit aircraft comes to units under aircraft that they cannot hit (0.27). 25 to 28 % of what an Admiral loses on large coasts falls that way, mostly with nobody near who could help | 100 matches each: Storm Coast 54.5 % and in new matches 44.0 %, Great Delta 51.0 % |
 | The same, and those under aircraft go to meet him | 100 matches each: Storm Coast 46.0 %, Great Delta 58.0 %. Not measured again |
 | Do not come back at once after a lost attack | 47.5 % and 50.0 % |
+| **Early visits to somebody greedy:** until minute 12 a few quick ones go for the extractors of whoever has many of them and few troops | not needed: see below |
+| Goes against a base with a quarter more than it has seen there; gathers as an Admiral too | were meant to end matches that stayed open with the far start places. With the right ones they end |
 
 - **A lesson:** Guards won 60 % with one number, and 49 % and 51 % with the numbers on both sides of it. That was luck with the same 60 pairs of matches. So only new matches count.
 
-## On trial: placing faster with money that has an end
+**Greed does not pay as it is.** The greedy one built nothing that shoots before minute 8 and put everything into its income. The usual match on Storm Coast, with neighbours as in the game, 100 matches for each number, won by the other one:
 
-> **To be counted again.** On maps with more than two starts the match tool put two players on opposite places, 1,250 to 1,600 m apart. The game puts them on neighbouring ones, 480 to 610 m apart. The numbers of this section are for the long way.
-
-Nothing of this is in the game. Only the match tool gives these thoughts to anybody (`Places` 512, `GathersToo` 1024, `Breaks` 2048, added to 255).
-
-A computer places one finished building at a time, and one that finds no ground blocks all behind it for up to three minutes, a power plant too. Placing all at once repairs that, but more matches stay open. The usual match, Admiral on both sides, both with the same thoughts, 40 matches each from seed 60001, open after 60 minutes:
-
-| Thoughts of both sides | Storm Coast | Great Delta |
+| Against | Without visits | With visits |
 | --- | --- | --- |
-| as in the game (255) | 1 open, 33.5 min | 4 open, 38.4 min |
-| places faster (767) | 10 open, 44.3 min | 9 open, 41.8 min |
-| goes with as many as it takes to break the base (2303) | 3 open, 38.2 min | 2 open, 37.5 min |
-| both (2815) | 10 open, 42.6 min | 7 open, 40.5 min |
+| Hard, greedy, no turrets either | 88.5 % ± 3.0 | 91.5 % ± 3.0 |
+| Hard, greedy, turrets as usual | 86.0 % ± 3.2 | 89.5 % ± 3.2 |
+| Medium, greedy, no turrets either | 75.0 % ± 4.1 | 77.5 % ± 3.8 |
+| Hard as usual | | 47.0 % ± 4.1 |
 
-- **What changes:** at minute 40 the weaker side has 68,000 instead of 58,000 in its army on Storm Coast and 69,000 instead of 52,000 on Great Delta, and 14 instead of 10 to 11 buildings that earn. The stronger side has hardly more army.
-- **What was not the reason, or not the main one:** a leader sends 30 to 50 of strength against a base of 60 to 80. To send a quarter more than it has seen there helps little or nothing: the differences are within what chance does with 40 matches.
-- **Strength was not counted** with the usual match: first the matches have to end. Gathering besides (1791 against 767) won 43.0 % ± 3.5 of 100 on Storm Coast, and as many matches stayed open.
-
-## On trial: early visits to somebody greedy
-
-> **To be counted again.** On maps with more than two starts the match tool put two players on opposite places, 1,250 to 1,600 m apart. The game puts them on neighbouring ones, 480 to 610 m apart. The numbers of this section are for the long way.
-
-Not in the game either (`Punishes` 4096, `Builder.Greed.cs`). Until minute 12 a few quick ones (strength 4 to 14) go for an extractor of an enemy who has at least three of them and few troops, as far as the computer has seen. They go home before the water, or when they meet more than they can beat. A turret counts three times.
-
-China was thought to win by greed. The usual match, Hard, both sides with the same thoughts, 50 of her matches on each coast from seed 140000, won of those that ended:
-
-| Thoughts of both sides | Storm Coast | Great Delta | Salt Coast | Northern Fjords | Together | Open |
-| --- | --- | --- | --- | --- | --- | --- |
-| as in the game (255) | 32 of 43 | 26 of 43 | 24 of 48 | 27 of 45 | 61 % of 179 | 21 of 200 |
-| with visits (4351) | 24 of 39 | 31 of 41 | 18 of 47 | 26 of 43 | 58 % of 170 | 30 of 200 |
-
-- **No real difference in who wins.** At minute 16 China has 4,400 ± 1,100 less in her army and her enemy 2,900 ± 1,100 more, and that does not decide the match.
-- **She is not greedier than others:** 8.4 extractors against 8.6 at minute 8. Her army is about 15 % smaller until minute 10 and larger from minute 16.
-- **To measure it at all** there is an enemy who builds nothing that shoots before minute 8 (`Greeds` 8192, with turrets as usual 16384 more).
+The visits make a match against somebody greedy about two minutes shorter on Hard. That they win more is not shown. A person who is greedy in a cleverer way than this one was not measured.
 
 ## To measure again
 

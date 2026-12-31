@@ -5,7 +5,7 @@
 
 It needs fonttools and skia-pathops (pip install fonttools skia-pathops). A sign stands in a line of text like a capital letter, a
 little larger, and has one colour: letters and shapes are holes. The letters come from Barlow Condensed (OFL). The signs have the
-codes 0xE900 (Xbox), 0xE940 (PlayStation) and 0xE980 (Nintendo) plus the number of the button, see signs(). Arrows are at 0xE9C0."""
+codes 0xE900 (Xbox), 0xE940 (PlayStation) and 0xE980 (Nintendo) plus the number of the button, see signs(). The rare buttons follow from 20 on. Arrows are at 0xE9C0."""
 import math
 import pathlib
 
@@ -97,7 +97,7 @@ def stick(l, moved):
     """Pressed: an arrow goes down on the stick. Moved: arrows to all four sides."""
     if not moved:
         r = 325
-        return disc(r, BOTTOM + r, r) - text(l, r, BOTTOM + r, 440, wide=1.15) + triangle(r, TOP - 85, 360, 170).turned(180, r, TOP - 85)
+        return disc(r, BOTTOM + r, r) - text(l, r, BOTTOM + r, 440 if len(l) == 1 else 370, wide=1.15 if len(l) == 1 else 1) + triangle(r, TOP - 85, 360, 170).turned(180, r, TOP - 85)
     one = triangle(C, TOP - 52, 300, 104)
     shape = disc(C, MIDDLE, 302) - text(l, C, MIDDLE, 430, wide=1.2)
     for turn in range(4): shape += one.turned(90 * turn, C, MIDDLE)
@@ -144,6 +144,23 @@ def share():
     return shape
 
 
+def touch():
+    """The touch field: a wide plate with a finger on it."""
+    return plate(0, MIDDLE - 300, 900, MIDDLE + 300, 170, 170, 90, 90) - disc(450, MIDDLE, 175) + disc(450, MIDDLE, 95)
+
+
+def middle(base):
+    """The small button in the middle: a microphone (PlayStation), a picture that is sent (Xbox), a picture that is taken (Nintendo)."""
+    if base == 0xE940: return button(box(C, MIDDLE + 90, 190, 380, 95) + box(C, MIDDLE - 235, 80, 130) + box(C, MIDDLE - 270, 300, 70))
+    if base == 0xE900: return button(triangle(C, MIDDLE + 190, 330, 190) + box(C, MIDDLE + 40, 95, 240) + (box(C, MIDDLE - 150, 480, 250) - box(C, MIDDLE - 90, 300, 220)))
+    return box(C, MIDDLE, 2 * HALF, 2 * HALF, 150) - disc(C, MIDDLE, 230)
+
+
+def paddle(n):
+    """The four paddles at the back, as P1 to P4."""
+    return plate(0, MIDDLE - 310, 800, MIDDLE + 310, 260, 110, 260, 110) - text(f"P{n + 1}", 400, MIDDLE, 430, 45, 1.1)
+
+
 def arrow(turn):
     x = 220
     one = triangle(x, MIDDLE + 130, 440, 270) + box(x, MIDDLE - 115, 150, 300)
@@ -168,11 +185,12 @@ def signs():
     for base in faces:
         lb, rb, lt, rt = names[base]
         all_ |= {base + n: shape for n, shape in enumerate(faces[base])}
-        all_ |= {base + 4: small[base][0], base + 6: small[base][1], base + 7: stick("L", False), base + 8: stick("R", False), base + 9: shoulder(lb, False), base + 10: shoulder(rb, True)}
+        all_ |= {base + 4: small[base][0], base + 6: small[base][1], base + 7: stick("L3" if base == 0xE940 else "L", False), base + 8: stick("R3" if base == 0xE940 else "R", False), base + 9: shoulder(lb, False), base + 10: shoulder(rb, True)}
         all_ |= {base + 11: cross(0), base + 12: cross(2), base + 13: cross(1), base + 14: cross(3), base + 15: trigger(lt, False), base + 16: trigger(rt, True)}
         all_ |= {base + 17: stick("L", True), base + 18: stick("R", True), base + 19: cross()}
+        all_ |= {base + 20: touch(), base + 21: middle(base)} | {base + 22 + n: paddle(n) for n in range(4)}
     # Arrows: up, up-right, right, down-right, down, down-left, left, up-left.
-    return all_ | {0xE9C0 + n: arrow(-45 * n) for n in range(8)}
+    return all_ | {0xE9C0 + n: arrow(-45 * n) for n in range(8)} | {0xE9D0 + n: arrow(-30 * n) for n in range(12)}
 
 
 def main():

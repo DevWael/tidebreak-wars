@@ -114,6 +114,7 @@ public partial class Battle
         }
         if (keeps) { broken.Sank = Now.Tick; Remember(unit, type, spot, scene.Seed); }
         if (slow && UnitModels.LengthOf(type) > 14) HullBursts(type, spot, heading);
+        if (how == Ruin.Vehicle && !wet) FliesOff(type, spot, Now.Player[unit]);
         if (type.IsBuilding) FallDown(type, look, where, wet); else if (Sails(type)) { broken.Sinks = 7; _effects.Explode(spot + Vector3.Up * 2.5f, 1.5f); }
         return true;
     }
@@ -173,7 +174,7 @@ public partial class Battle
         for (int n = 0; n < (stone ? 3 : 2); n++)
         {
             Vector3 way = _plumes.Around(1) with { Y = 0.1f };
-            _plumes.Puff(Plumes.Of.Smoke, hit.Place + way * size, way * 5 * hard, size * 0.8f, size * 0.7f, _plumes.Any(1.6f, 3.2f), Plumes.Dust with { A = stone ? 0.5f : 0.4f }, 0.3f);
+            _plumes.Puff(Plumes.Of.Smoke, hit.Place + way * size, way * 5 * hard, size * (stone ? 0.8f : 0.55f), size * 0.7f, _plumes.Any(1.2f, 2.4f), Plumes.Dust with { A = stone ? 0.5f : 0.22f }, 0.3f);
         }
         if (size > 0.8f) _plumes.Scatter(hit.Place, size * 0.5f, 3.5f * hard, 3, stone ? new Color(0.36f, 0.33f, 0.30f) : new Color(0.07f, 0.065f, 0.06f), 0.28f);
     }
@@ -288,16 +289,9 @@ public partial class Battle
         {
             it.Banged = true;
             float size = Math.Clamp(it.Type.Reach / 5000f, 0.6f, 1.6f);
-            if (way.Bang > 0.2f)
-            {
-                // The ammunition goes: a jet of fire straight up, and the turret flies on it.
-                _plumes.Ball(heart + Vector3.Up * 2, 1.5f * size);
-                for (int n = 0; n < 7; n++) _plumes.Puff(Plumes.Of.Fire, heart + Vector3.Up * (1.5f + n * 0.5f), Vector3.Up * _plumes.Any(12, 24) * size + _plumes.Around(1.2f), 0.7f * size, 1.2f, _plumes.Any(0.35f, 0.6f), Colors.White, 0, n * 0.05f);
-                _plumes.Scatter(heart + Vector3.Up * 2, 0.6f, 11, 6, new Color(0.08f, 0.07f, 0.06f), 0.22f, hot: 1);
-                _effects.Glow(heart + Vector3.Up * 3, 9 * size, new Color(1f, 0.46f, 0.12f), 0.35f);
-            }
-            if (!wet && way.Bang > 0) Scars.Burn(heart, 2.6f * size, 80);
-            if (!wet) _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.7f, 0.95f * size, IsThronged(heart) ? 5 : 15, 1, 0.3f);
+            if (way.Bang > 0.2f) _effects.CookOff(heart, size); // the ammunition goes: a jet of fire straight up, and the turret flies on it
+            if (!wet) Scars.Burn(heart, 7.0f * size, 80);
+            if (!wet) BurnOut(way.PlaceOf(way.Heart, 99), it.Scene.Stands.Basis.Z.Normalized(), size, IsThronged(heart));
         }
         if (wet && age < 14) _effects.Bubble(heart with { Y = level }, 2.5f, delta);
     }
@@ -339,7 +333,7 @@ public partial class Battle
         bool great = it.Scene.Slow && UnitModels.LengthOf(it.Type) > 14;
         Vector3 ahead = it.Scene.Stands.Basis.Z with { Y = 0 };
         if (great && age < way.Bang) { HullBurns(it.Type, heart, ahead.Normalized(), delta); return; }
-        if (age < way.Bang) { _effects.Burn(heart, 0.9f, delta * 3); return; }
+        if (age < way.Bang) { _effects.Burn(heart, 0.9f, delta * 3, it.Type.Reach < 2700 ? 0.4f : 0.9f, (way.PlaceOf(way.Heart, age + 0.1f) - heart) * 10, 1 + it.Scene.Seed % 997); return; }
         if (it.Banged) return;
         it.Banged = true;
         bool wet = _terrain.Land.HeightAt(heart.X, heart.Z) < level - 0.3f, tiny = it.Type.Reach < 2700 && !it.Scene.Slow; // a drone, not much larger than a man

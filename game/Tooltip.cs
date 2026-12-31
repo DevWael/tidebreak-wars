@@ -40,13 +40,17 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
         float high = Put(default, false);
         float y = shown.Box.Position.Y > Size.Y / 2 ? shown.Panel.Position.Y - high - 8 : shown.Box.End.Y + 8;
         var box = new Rect2(Mathf.Clamp(shown.Box.GetCenter().X - wide / 2, 8, Size.X - wide - 8), y, wide, high);
-        bool column = shown.Panel.End.X > Size.X - 40 && shown.Panel.Size.Y > 300;
+        // The bar of the power stands before the cards: a card at the mouse keeps free of it.
+        Rect2 panel = shown.Panel;
+        PowerBar bar = Hud.Part<PowerBar>();
+        bool ofBar = PowerBar.In(Battle) && shown.Box == bar.Box, column = ofBar || panel.End.X > Size.X - 40 && panel.Size.Y > 300;
+        if (column && PowerBar.In(Battle)) panel = panel.Merge(new Rect2(Math.Min(Hud.MapFrame.Position.X, bar.Reach.Position.X), panel.Position.Y, 1, 1));
         if (column)
         {
             // Under the build menu when there is room, as a part of the same column, so that it hides nothing that matters.
             // Otherwise beside it, level with the picture that it explains.
-            if (shown.Panel.End.Y + 6 + high < Size.Y - 8) box = new Rect2(shown.Panel.End.X - wide, shown.Panel.End.Y + 6, wide, high);
-            else box.Position = new Vector2(shown.Panel.Position.X - wide - 8, Mathf.Clamp(shown.Box.GetCenter().Y - 60, 8, Size.Y - high - 8));
+            if (!ofBar && panel.End.Y + 6 + high < Size.Y - 8) box = new Rect2(panel.End.X - wide, panel.End.Y + 6, wide, high);
+            else box.Position = new Vector2(panel.Position.X - wide - 8, Mathf.Clamp(shown.Box.GetCenter().Y - 60, 8, Size.Y - high - 8));
         }
         Box(this, box);
         if (column && box.End.X < shown.Box.Position.X)
