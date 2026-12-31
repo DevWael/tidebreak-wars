@@ -207,7 +207,7 @@ public partial class Battle
     /// <summary>The fields of Battle, OrderBook and Alerts that are in no save, and why a loaded match does without them. Everything else has to be in the memory.</summary>
     internal static readonly Dictionary<(Type Owner, string Field), string> NotKept = new()
     {
-        [(typeof(Battle), "_leaving")] = "a sold building goes in two seconds, for the eye only", [(typeof(Battle), "_proud")] = "a second after a building is finished", [(typeof(Battle), "_sites")] = Again, [(typeof(Battle), "_sitesNow")] = Again, [(typeof(Battle), "_rose")] = "how far a new building is follows from the tick in which it was placed", [(typeof(Battle), "_work")] = Made, [(typeof(Battle), "_lamps")] = Made,
+        [(typeof(Battle), "_fieldFire")] = "a burning field, for the eye only", [(typeof(Battle), "_leaving")] = "a sold building goes in two seconds, for the eye only", [(typeof(Battle), "_proud")] = "a second after a building is finished", [(typeof(Battle), "_sites")] = Again, [(typeof(Battle), "_sitesNow")] = Again, [(typeof(Battle), "_rose")] = "how far a new building is follows from the tick in which it was placed", [(typeof(Battle), "_work")] = Made, [(typeof(Battle), "_lamps")] = Made,
         [(typeof(Battle), "Joy")] = "a word that stands there for some seconds",
         [(typeof(Battle), "_horns")] = "belongs to it", [(typeof(Battle), "Fell")] = Short,
         [(typeof(Battle), "_toolEnded")] = "one second after a sale", [(typeof(Battle), "_toLate")] = "a mouse button that is down", [(typeof(Battle), "_toldStopped")] = "a missile that was shot down is told once more after loading, for less than a minute",
