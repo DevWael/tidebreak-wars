@@ -35,7 +35,7 @@ public sealed partial class Fog : Node
         _types = types;
         (_wide, _high, _gridWords) = (map.Wide / 2, map.High / 2, (map.Width / 2 + 63) / 64);
         (_cells, _words, _size) = (_wide * _high, (_wide + 63) / 64, new Vector2(map.Wide, map.High) * 2);
-        (_found, _sight, _pace, _rows, _around, _pixels) = (new float[_cells], new float[_cells], new float[_cells], new float[_cells], new float[_cells], new byte[_cells * 2]);
+        (_found, _sight, _pace, _rows, _around, _bare, _pixels) = (new float[_cells], new float[_cells], new float[_cells], new float[_cells], new float[_cells], new float[_cells], new byte[_cells * 2]);
         (_foundNow, _sightNow, _under, _busy) = (new ulong[_words * _high], new ulong[_words * _high], new ulong[_words * _high], new bool[_words * _high]);
         (_more, _wider, _painted, _stale, _taken) = (new bool[_words * _high], new bool[_words * _high], new bool[_words * _high], new bool[_high], new bool[_high]);
         _image = Image.CreateFromData(_wide, _high, false, Image.Format.Rg8, _pixels);
@@ -101,11 +101,23 @@ public sealed partial class Fog : Node
         {
             if (now.Kind[i] != Mover.Fixed || !(now.Alive[i] || now.Remembered[i]) || _laid[i] == now.Id[i] + 1) continue;
             _laid[i] = now.Id[i] + 1;
-            float wide = Math.Max(_types[now.Type[i]].Wide, _types[now.Type[i]].Deep) + 8; // half of it in m, and what the soft border takes
-            for (int y = Row(now.Place[i].Z - wide); y <= Row(now.Place[i].Z + wide); y++)
-                for (int x = Column(now.Place[i].X - wide); x <= Column(now.Place[i].X + wide); x++) _under[y * _words + x / 64] |= 1ul << x % 64;
+            float half = Math.Max(_types[now.Type[i]].Wide, _types[now.Type[i]].Deep); // in m
+            Vector3 place = now.Place[i];
+            for (int y = Row(place.Z - half - Hem); y <= Row(place.Z + half + Hem); y++)
+                for (int x = Column(place.X - half - Hem); x <= Column(place.X + half + Hem); x++)
+                {
+                    var beyond = new Vector2(Math.Max(0, Math.Abs(x * 4 + 2 - place.X) - half), Math.Max(0, Math.Abs(y * 4 + 2 - place.Z) - half));
+                    float bare = Mathf.SmoothStep(Hem, 3, beyond.Length());
+                    if (bare <= _bare[y * _wide + x]) continue;
+                    _bare[y * _wide + x] = bare;
+                    _under[y * _words + x / 64] |= 1ul << x % 64;
+                    _laying = _painted[y * _words + x / 64] = _stale[y] = true;
+                }
         }
     }
+    private const float Hem = 14; // m: so far from its walls the clouds begin
+    private readonly float[] _bare; // how much of a cell a building keeps free, however little is known around it
+    private bool _laying;
     private readonly int[] _laid = new int[Snapshot.Capacity]; // the number of the building in this slot whose ground is there, and one more
     private int Row(float z) => Math.Clamp((int)(z / 4), 0, _high - 1);
     private int Column(float x) => Math.Clamp((int)(x / 4), 0, _wide - 1);
@@ -116,7 +128,7 @@ public sealed partial class Fog : Node
     /// <summary>For a replay that shows the sight of another team now: nothing is known. Call <see cref="ShowNow"/> after it.</summary>
     public void Forget()
     {
-        foreach (float[] all in (ReadOnlySpan<float[]>)[_found, _sight, _rows, _around]) Array.Clear(all);
+        foreach (float[] all in (ReadOnlySpan<float[]>)[_found, _sight, _rows, _around, _bare]) Array.Clear(all);
         foreach (ulong[] all in (ReadOnlySpan<ulong[]>)[_foundNow, _sightNow, _under]) Array.Clear(all);
         Array.Clear(_laid);
         foreach (bool[] all in (ReadOnlySpan<bool[]>)[_busy, _more, _painted, _stale]) Array.Fill(all, true);
@@ -136,7 +148,7 @@ public sealed partial class Fog : Node
     /// <summary>How well a place is known as it is drawn, 0 to 1. For what appears together with its ground.</summary>
     public float FoundAt(Vector3 place) => _found[Cell(place)];
     /// <summary>The clouds have left a place far enough for what stands there. Earlier it would stand or shine on top of them.</summary>
-    public bool Bares(Vector3 place) => FoundAt(place) > 0.9f;
+    public bool Bares(Vector3 place) => Clear(Cell(place)) > 0.85f;
     /// <summary>How much a place is in sight as it is drawn, 0 to 1.</summary>
     public float SightAt(Vector3 place) => _sight[Cell(place)];
     private int Cell(Vector3 place) => Row(place.Z) * _wide + Column(place.X);
@@ -145,7 +157,7 @@ public sealed partial class Fog : Node
     public void Fade(float delta)
     {
         if (delta <= 0) return;
-        bool any = false, more = false;
+        bool any = _laying, more = false;
         for (int y = 0; y < _high; y++)
         {
             for (int word = 0; word < _words; word++)
@@ -160,6 +172,7 @@ public sealed partial class Fog : Node
             }
         }
         if (!any) return;
+        _laying = false;
         if (more) LookAround();
         for (int at = 0; at < _painted.Length; at++)
         {
@@ -253,7 +266,7 @@ public sealed partial class Fog : Node
     }
 
     /// <summary>Wisps of cloud hang over the rim of the known ground: 0 where all around is unknown, 1 a few cells further in.</summary>
-    private float Clear(int cell) => _found[cell] <= 0 ? 0 : _found[cell] >= 1 && _around[cell] >= 0.94f ? 1 : _found[cell] * Mathf.SmoothStep(0.34f, 0.94f, _around[cell]);
+    private float Clear(int cell) => _found[cell] <= 0 ? 0 : _found[cell] >= 1 && _around[cell] >= 0.94f ? 1 : _found[cell] * Math.Max(_bare[cell], Mathf.SmoothStep(0.34f, 0.94f, _around[cell]));
 
     // ---- Minimap ----
 

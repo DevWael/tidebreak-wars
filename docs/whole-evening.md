@@ -77,6 +77,10 @@ Everything built and led by hand, Egypt on Storm Coast with a slow sea. The hand
 | Against Medium (United States) | lost at 17:46. At 8:46 seven lancers took the main building in 20 seconds, with five tanks 100 m away. A second one was built, and ships took that |
 | Mission The Mount, Medium | won at 7:50 (the page says about 8:00). At no moment was it unclear what to do |
 | Fleets at night in fog, Admiral, unlimited money, taken over at 9:00 | lost at 10:32, up to 481 units |
+| Storm Coast at night with rain and fog, France against Medium | lost at 10:23. My eleven lancers met their army on the way, then nine Mules took the whole base in 55 seconds |
+| Survival, Coral Isles, Easy, day and night, up to 8 times as fast | lost to wave 12 of 20 at 44:31 |
+| In Arabic from the menu to the last page, Egypt against Easy | won at 13:14 |
+| Two people, 640x360, Low, against each other | both saw the same end at 11:26 |
 
 ### Where I did not know what to do, or something was in the way
 
@@ -88,10 +92,13 @@ Everything built and led by hand, Egypt on Storm Coast with a slow sea. The hand
 | 4 | Three metres into the water: "no way back before the sea turns", but soldiers swim | repaired |
 | 5 | "Beeline aims: move aside" over a power plant | repaired: a building only learns who aims |
 | 6 | The end page says Grenadiers answer the Skiff Lancer, their card says fast vehicles are their weakness. The end page is right: for the same money they win against Skiff Lancer by 79 of 100, against Mule by 85, against Sun Chariot by 70 | repaired: the card |
-| 7 | On the small map the round sign of a group of own soldiers looks like a vent | open |
-| 8 | In the weather Fog explored land looks nearly like land that nobody has seen | open |
-| 9 | A building ordered twice by mistake is ready and stops all others until it is placed or cancelled. The card shows it, but it takes a while to see | open |
-| 10 | Towers, a lighthouse, huts and trees stand on the clouds | the next one to repair |
+| 7 | On the small map the round sign of a group of own soldiers looks like a vent | repaired: each vent has its flame, not only a free one |
+| 8 | In the weather Fog explored land looks nearly like land that nobody has seen | repaired: the clouds of the unknown are dark then |
+| 9 | A building that is ready and not placed stops all others behind it. It happened to me three times in two matches: once a missile silo held back four turrets, and the next wave broke through. Each card shows the picture of what it waits for, but only on its own page | open, a decision |
+| 10 | Towers, huts, trees, people, gold, vents and lamps stand on the clouds | repaired: they come up when the clouds have left |
+| 11 | Enemy buildings that were seen from their edge stand on the clouds | repaired: they bring the ground under them with them. A new check fails without it |
+| 12 | Great Delta: an old bunker hangs over the edge of the rock, half in the air | repaired: nothing is put where the ground falls away under it |
+| 13 | On the page of the end the frame rate lies over "Send feedback" | repaired |
 
 **For the balance:** the main building has 6,000 points and falls in 10 seconds to 16 Skiff Lancers (Hard, 7:26) and in 20 seconds to 7 (Medium, 8:46). One of them costs 750. Whoever is not beside it cannot be back in time. The card of the foundry says "weak against engineers, bombers, artillery", and four lancers need 16 seconds.
 
@@ -99,6 +106,17 @@ Everything built and led by hand, Egypt on Storm Coast with a slow sea. The hand
 ![Fleets at night](../design/shots/evening31-night-battle.jpg)
 ![Sixty ships in a small bay](../design/shots/evening31-fleet-pile.jpg)
 ![The reason is covered, before](../design/shots/evening31-reason-covered.jpg)
+
+![Seen and unseen land in fog: the clouds of the unknown are dark](../design/shots/evening32-fog-edge.jpg)
+![Survival: its last page, and the clock in the last minute](../design/shots/evening32-survival-end.jpg)
+![The victory in Arabic](../design/shots/evening32-arabic-victory.jpg)
+![Two people: what is seen brings its ground with it](../design/shots/evening32-two-players.jpg)
+
+**The red alarm in a real defeat** (the last picture but two, nine looks two seconds apart): Fusion Plant, Fusion Plant lost, Sentinel Turret, Harbour Command three times, 7, 8, 9 buildings lost. It never went grey. What lies on the screen shows nothing in the clock, only the main building does. That is meant so.
+
+**In Arabic** I went through the menu, the guide, settings, matches, armoury, missions, war of the coast, rivals, the day, play together, the set-up, a whole match and its last page. Nothing overlaps, nothing is cut off, nothing is English that should not be.
+
+**Two people at 640x360:** all can be used. Names and prices in the build menu are just readable, the small words on the cards are not. The list of window sizes begins at 1280x720, so this is only the test of the smallest screen.
 
 ### Helicopters: does the change move the balance?
 
@@ -113,4 +131,4 @@ No difference that such a number could show. In these usual matches there are on
 
 ## Not reached
 
-An hour of survival, a storm at night to its end, a whole evening in Arabic, two players. Pictures of this machine take up to half a minute with 1,000 units, so nobody has seen any of it move.
+Nobody has seen any of it move: pictures of this machine take up to half a minute with 1,000 units. Survival went to minute 44, not to the hour, because I lost. Units on the shoal were not looked at again: the thread `drills` counts them.
