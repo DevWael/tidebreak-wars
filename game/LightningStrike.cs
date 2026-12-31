@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public sealed partial class LightningStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
     private const float High = 74;
-    private readonly PuffCloud _cloud = new(230, 5, terrain.Land);
+    private readonly PuffCloud _cloud = new(135, 5, terrain.Land);
     private readonly OmniLight3D _light = new() { OmniRange = 150, OmniAttenuation = 0.8f, LightColor = new Color("b9d4ff"), Visible = false };
     private readonly Bolt _bolt = new(terrain.Land);
     private readonly ShaderMaterial _drops = new() { Shader = GD.Load<Shader>("res://rain.gdshader"), RenderPriority = 3 };
@@ -34,10 +34,11 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
             Vector3 place = middle + new Vector3(Mathf.Cos(turn) * reach, High + 13 * p.C + 5 * Mathf.Sin(clock * 0.5f + p.D * 9), Mathf.Sin(turn) * reach);
             float shine = lit * Mathf.Exp(-place.DistanceTo(struck) / 26);
             Color colour = new Color(0.045f, 0.055f, 0.075f).Lerp(new Color(0.20f, 0.23f, 0.27f), p.C * 0.8f) + new Color(0.75f, 0.85f, 1.1f) * shine;
+            // In the middle there are none: too thin to be seen, they were most of the 9 layers that this storm laid over the picture.
             // What would stand between the view and the place that is struck is thin.
             Vector3 behind = eye + (place - eye) * (Math.Max(1, eye.Y - middle.Y) / Math.Max(1, eye.Y - place.Y));
             float clear = Mathf.SmoothStep(0.75f, 1.2f, new Vector2(behind.X - middle.X, behind.Z - middle.Z).Length() / wide);
-            return (place, 14 + 9 * p.D, colour with { A = (0.045f + 0.47f * Mathf.SmoothStep(0.60f, 1, ring)) * Mathf.Lerp(0.22f, 1, clear) * thick });
+            return (place, 14 + 9 * p.D, colour with { A = Mathf.Max(0, 0.66f * Mathf.SmoothStep(0.60f, 1, ring) - 0.03f) * Mathf.Lerp(0.22f, 1, clear) * thick });
         });
         _drops.Tell("strength", Mathf.SmoothStep(warning - 4, warning, age) * Mathf.SmoothStep(lasts + 3, lasts, since));
         _drops.Tell("floor_y", Math.Max(middle.Y, at.Level));
