@@ -28,10 +28,11 @@ The usual match begins at high water (docs/middle-game.md). On the large coasts 
 
 | Coasts | Armed ships for each player when that high water begins | Matches in which ships fight or shell a base while it lasts |
 | --- | --- | --- |
-| Large (Storm Coast, Salt Coast, Northern Fjords, Coral Isles), 32 matches | 7.3 | 31 of 32 |
+| Large (Storm Coast, Salt Coast, Northern Fjords, Coral Isles), 48 matches, 41 of them that long | 4.9 | 41 of 41 |
 | Small (Wadden Sea, Strait of Malacca, White Sea), without the early yard, 32 matches that last so long | 0.0 | 5 of 32 |
 | Small, with an early yard for every third commander, 32 such matches | 0.5 | 14 of 32 |
 
+- **The large coasts with and without the sea rules,** the same 48 matches on the neighbouring places that the game gives (`UsualSeats`): a base under the fire of ships in 63% and not 46%, 27 seconds of it and not 15, 2.4 buildings that fall and not 1.2. A battle at sea in 85% and not 78%. (An older count here had the players as far apart as possible.)
 - **Every third commander on a small coast builds his yard right after the tech building.** Ships reach a base there only at high water, so before nearly nobody came. It makes no commander weaker: that side won 54 of 111 (counted with high water at minute 14).
 - **The yard costs what it did.** For 1,200 and in 20 seconds, tried alone, there were no more ships at minute 14 (0.9 against 0.8) and no more fights.
 - On the small coasts this is still less than every second match.
@@ -183,16 +184,18 @@ The same 120 matches on Hard (Storm Coast, Salt Coast, Coral Isles), at most 45 
 | 6, from 250 m around | 284 | 275 | 260 |
 | 10, from 250 m around | 257 | 236 | not counted |
 
-**By hand,** Storm Coast, Hard, an Admiral of the computer led until 8:00, then ships were the plan. Both lost:
+**By hand,** Storm Coast, Hard, an Admiral of the computer led until 8:00, then ships were the plan. All lost:
 
 1. **Twelve Lamplighters at 14:18,** in a battle at sea as the water stood highest. But 15,000 money lay there unspent and the base had hardly a turret: tanks took the main building at 14:41.
 2. **Eight ships sailed as one fleet** and were in the strait before the enemy at 14:50, as the clock had said. There they met his fleet and sank two of it. The strikes of both sides fell after 19:00, and both bases still stood. At 22:20 helicopters took an army that had nothing against aircraft.
 
 ![The second match by hand, 15:09: the fleet meets that of the enemy in the strait at high water](../design/shots/sea-power-hand.jpg)
 
+3. **Neighbouring places, as the game deals them** (the two above had the bases far apart): given up at 13:19. Yard at 9:00, five Lamplighters at 12:00, and the main building fell to tanks and helicopters before the water was high.
+
 - **The moment is there now:** a fleet, a battle at the hour the clock says, and no bomb before it. It did not win the match.
 - **The yard and the bombers:** with two Skyguards beside it, it still stood at 15:29 in the first match, when the base around it fell. Tanks took the one in the second, from the flats. No number was changed for that.
-- **The aim, one of three won by a person, is not reached.** Both times something on land or in the air decided, not the fleet.
+- **The aim, one of three won by a person, is not reached.** Each time something on land or in the air decided, not the fleet. With neighbouring bases the first job of a player is to live until minute 14.
 
 ## Not done, not proven
 
