@@ -1525,8 +1525,6 @@
   "Team {0}": "Equipo {0}",
   "Player {0}": "Jugador {0}",
   "The computer": "La computadora",
-  "Strength": "Ventaja",
-  "Weapon": "Superarma",
   "All against all, {0} teams": {
    "one": "Todos contra todos, {0} equipo",
    "other": "Todos contra todos, {0} equipos"
@@ -2172,7 +2170,6 @@
   "Only for": "Solo para",
   "Earns": "Da",
   "{0} a minute": "{0} por minuto",
-  "Makes": "Produce",
   ", #list": ", ",
   "Build it on": "Se construye en",
   "Deep water": "Aguas profundas",
@@ -2799,7 +2796,6 @@
   "Reset gameplay": "Restablecer juego",
   "Speed test": "Prueba de velocidad",
   "Find the best for me": "Buscar lo mejor para mí",
-  "Quality": "Calidad",
   "Sharpness": "Nitidez",
   "Light and water": "Luz y agua",
   "Detail": "Detalle",
@@ -2863,7 +2859,6 @@
   },
   "Use {0}": "Usar {0}",
   "FEWER LINES": "MENOR RESOLUCIÓN",
-  "RESOLUTION AT EACH QUALITY": "RESOLUCIÓN EN CADA CALIDAD",
   "SPEED": "VELOCIDAD",
   "Own mix": "A medida",
   "High": "Alto",
