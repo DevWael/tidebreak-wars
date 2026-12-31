@@ -1,24 +1,29 @@
-**Nothing is good against everything. This page says who should shoot at whom.**
+Every weapon is good against some targets and poor against others, and there's no unit you can build ten of and stop thinking. The short version is this:
 
-## In five lines
+| Who | Good against | Loses to |
+| --- | --- | --- |
+| **Rocket soldiers** | Tanks, vehicles, ships | Rifles, fire, being run over |
+| **Riflemen, conscripts** | Soldiers, drones | Tanks, artillery |
+| **Tanks** | Vehicles, other tanks, ships | Rocket soldiers |
+| **Fast vehicles** | Artillery, extractors, gold trucks | Turrets, groups of tanks |
+| **Artillery** | Turrets, buildings, anything that stands still | Fast vehicles |
+| **Bombers** | Buildings, ships | Fighters, anti-air |
+| **Warships** | Tanks and buildings near the shore | Submarines, bombers, low water |
+| **Submarines** | Ships | Sonar, scout drones |
 
-- **Soldiers with rockets** beat tanks. **Bullets and fire** beat soldiers.
-- **Tanks** beat vehicles and buildings, and drive over soldiers.
-- **Artillery** beats turrets and everything that stands still. **Fast vehicles** beat artillery.
-- **Bombers** beat ships and buildings. **Fighters and flak** beat bombers.
-- **Ships** beat everything at the shore, as long as there is water. **Submarines** beat ships.
+## Types of damage
 
-## Kinds of damage
-
-So much of a shot arrives:
+This is how much of a shot gets through, depending on what it hits. Bullets do a quarter of their damage to a tank, for example.
 
 <<matrix>>
 
-Armour-piercing shells do little to soldiers, so a tank alone does not stop them. Energy is best against tanks and weaker against soldiers and aircraft. Fire and explosions break houses and turrets.
+Armour-piercing shells are the reason a [[Bulwark]] struggles with infantry. Lasers and lightning get the most through to buildings and bullets almost nothing. Shells and bombs lose a quarter there, and artillery and bombers still take a base apart because so many of their heavy shots land at once, or from beyond the reach of its turrets.
 
-## The best for the money
+## Most damage for your money
 
-How much damage a second 1,000 money buys. The three best of each kind stand here. The numbers come from the tables: one shot after the other, every one a hit. Blasts, abilities, and how long somebody lives are not in them. Aircraft that must fly home to load, and those that fly into their target, are left out: a second says nothing about them. So this is a beginning, not the last word.
+These tables show the damage per second you get for every 1,000 you spend, with the best three in each group. They assume that every shot hits and nobody shoots back. Fighters and bombers that fly home to reload are left out, and so are drones that crash into their target.
+
+Read them as a list of candidates. The [[Blade Dancer]] tops nearly every one of them, but she fights with a sword and has to survive the walk first.
 
 ### Against soldiers
 
@@ -44,9 +49,8 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 
 <<best structure>>
 
-## The ground counts as well
+## Where they stand matters too
 
-- Soldiers in houses take 75% less damage. Fire gets them out. A wood does not protect them, but it hides them.
-- High ground sees further.
-- At high water ships reach 25% further.
-- Ships on dry ground stand still. Tanks in deep water are gone. The best weapon against either of them is often the [[The sea|sea]].
+Soldiers inside a house take 75% less damage, so a squad of rockets in a village can hold up tanks that would have run it over in the open. Fire gets them out. A wood gives no such protection. It only hides them until you're about 16 m away.
+
+At high water ships shoot 25% further, and a turret by the shore that could answer them before may not be able to any more. At low water it's the other way round: a stranded warship can't leave, and your tanks can come as close as they like.

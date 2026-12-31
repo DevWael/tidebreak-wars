@@ -4,66 +4,46 @@
 <tr><th colspan="2">Splinter</th></tr>
 <tr><td colspan="2"><img src="images/card-splinter.webp" width="310" alt="Splinter"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>480</td></tr>
-<tr><td><b>Time</b></td><td>10 s</td></tr>
-<tr><td><b>Strength</b></td><td>460, ship</td></tr>
+<tr><td><b>Cost</b></td><td>480</td></tr>
+<tr><td><b>Build time</b></td><td>10 s</td></tr>
+<tr><td><b>Health</b></td><td>460, ship</td></tr>
 <tr><td><b>Speed</b></td><td>13 m/s, on water</td></tr>
 <tr><td><b>Sight</b></td><td>95 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Ship missiles<br>reaches 74 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Ship missiles<br>range 74 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Dry-Dock">Dry Dock</a></td></tr>
 </table>
 
-**A small boat with two large missiles. It never comes alone.**
+A Splinter costs 480 and comes from the very first [Dry Dock](Dry-Dock), so it's the ship you'll have when the other side doesn't have any yet. Buy at least four. One boat with 460 health achieves nothing, but five cost the same as a [Dovecote](Dovecote) and can sink one with two or three volleys.
 
-## What it is
+Pick the biggest ship and give all of them the same target. They shoot over 74 m, further than a [Lamplighter](Lamplighter), and lose almost no accuracy on the move, which means you can keep them circling while they fire. If the enemy is Soviet too and has a [Groundswell](Groundswell), go right up to it. Closer than 28 metres its guns can't touch you.
 
-Two thin hulls, yellow edges, a low cabin, and launchers that are too large for it. It is ready from the first [Dry Dock](Dry-Dock) on and costs 480.
+## Against small boats
 
-One of them is a toy. Six of them have sunk every kind of ship.
+The [Coxswain](Coxswain) is just as fast and wins at short range. You outrange it by more than 20 metres, so back away and keep shooting, and save Surge Boost for the moment it gets close.
 
-- At high water its weapons reach 25% further
-
-## Its special ability
-
-**Surge Boost** (key **F**). 60% faster for 4 seconds.
-
-Lasts 4 s; ready again after 20 s.
+Missiles can be shot down. A fleet with a [Bristler](Bristler) or a truck like the [Markhor](Markhor) on the beach will stop a good part of what you fire. Torpedoes from a [Pike](Pike) get through.
 
 <br clear="right">
 
-![Splinter from near](images/near-splinter.webp)
+![Splinter up close](images/near-splinter.webp)
 
-## The plan
+## Along the coast
 
-![Splinter from the side, the front and above](images/plan-splinter.webp)
-
-## How to use it
-
-- Always four or more.
-- Look for the largest ship and shoot at that one, all together.
-- Use the ability to come close and once more to leave.
-- Keep moving. It is thin.
+They hit tanks as hard as ships and can clear a beach before a landing. Don't go near a [Harpoon Pier](Harpoon-Pier), which reaches further and needs two hits for a Splinter.
 
 ![Splinter in battle](images/battle-splinter.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Dovecote, Groundswell, tanks | Coxswain, turrets, drones |
+**Surge Boost** (key **F**): 60% faster for 4 seconds. Lasts 4 s; can be used again after 20 s.
 
-Large ships and tanks on the shore. A [Coxswain](Coxswain) with its quick gun is its natural enemy, turrets and drones are the others.
+**Strong against:** dovecote, Groundswell, tanks  
+**Weak against:** coxswain, turrets, drones
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Ship missiles | 9 | **37** | **37** | **37** | 28 |
 
-## At low and at high water
+- At high water its weapons have 25% more range
 
-It stops when the water is gone. Be in the harbour or in a channel by then.
-
-## Good together with
-
-- [Pike](Pike) below.
-- [Groundswell](Groundswell), which gives them something to look at.
-- [Bristler](Bristler) against drones.
+![Splinter from the side, the front and above](images/plan-splinter.webp)

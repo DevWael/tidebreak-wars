@@ -4,67 +4,47 @@
 <tr><th colspan="2">Dovecote</th></tr>
 <tr><td colspan="2"><img src="images/card-dovecote.webp" width="310" alt="Dovecote"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>2,400</td></tr>
-<tr><td><b>Time</b></td><td>27 s</td></tr>
-<tr><td><b>Strength</b></td><td>1,700, ship</td></tr>
+<tr><td><b>Cost</b></td><td>2,400</td></tr>
+<tr><td><b>Build time</b></td><td>27 s</td></tr>
+<tr><td><b>Health</b></td><td>1,700, ship</td></tr>
 <tr><td><b>Speed</b></td><td>6.4 m/s, on water</td></tr>
 <tr><td><b>Sight</b></td><td>115 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Dive drones<br>reaches 18 to 130 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Dive drones<br>range 18 to 130 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Naval-Yard">Naval Yard</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**A ship with six drones that rise together and come home together.**
+From 130 m away, more at high water, this ship sends six drones at a single target. They hit, fly back, and go out again nine seconds later. One flight that gets through kills a squad of [Riflemen](Riflemen), and a [Sentinel Turret](Sentinel-Turret) takes about six.
 
-## What it is
+You can stay in deep water at any tide and still work on the turrets behind a beach. None of the other ships that all of NATO can build reaches a base like that at low water. That is what the 2,400 are for, and on a coast with little sea you'd do better with tanks.
 
-A large round house of blue windows stands on the deck, and in each window sits a drone. They fly up to 130 m, fall on one target, and return to their windows.
+## Finding targets
 
-The lead drone shows the nearest enemy building for twelve seconds.
-
-- At high water its weapons reach 25% further
-
-## Its special ability
-
-**Lead Drone** (key **F**). Shows the nearest enemy building for 12 seconds.
-
-Lasts 12 s; ready again after 28 s; works 30 m around.
+The drones fly further than the ship can see. Lead Drone lights up the nearest enemy building for 12 seconds, or you can keep a [Gull Drone](Gull-Drone) over the target. The enemy sees the light too and will know something is coming.
 
 <br clear="right">
 
-![Dovecote from near](images/near-dovecote.webp)
+![Dovecote up close](images/near-dovecote.webp)
 
-## The plan
+## What stops it
 
-![Dovecote from the side, the front and above](images/plan-dovecote.webp)
+Lasers shoot the drones down. A [Flak Tower](Flak-Tower) gets two or so out of every flight, and a [Bristler](Bristler) rather more, so start with those or pick targets out of their reach. A [Static](Static) makes half of the drones miss.
 
-## How to use it
-
-- Lie far out in deep water.
-- Lead drone first, then the rest.
-- Take turrets and soldiers. Then the army can land.
-- Let somebody guard it. It has no other weapon.
+There's no other weapon on board and nothing it can do against a boat that has come within 18 m. Leave a couple of [Coxswains](Coxswain) with it for submarines and [Splinters](Splinter).
 
 ![Dovecote in battle](images/battle-dovecote.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Soldiers, turrets, tanks | Splinter, submarines, anti-air |
+**Lead Drone** (key **F**): shows the nearest enemy building for 12 seconds. Lasts 12 s; can be used again after 28 s; reaches 30 m around the unit.
 
-Soldiers, turrets, tanks. Small boats, submarines and anti-air beat it. A [Static](Static) or a [Flak Tower](Flak-Tower) at the target eats the drones.
+**Strong against:** soldiers, turrets, tanks  
+**Weak against:** splinter, submarines, anti-air
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Dive drones | 45 | 34 | 23 | 34 | 27 | **68** |
+| Dive drones | **45** | 34 | 23 | 34 | 27 | 34 |
 
-## At low and at high water
+- At high water its weapons have 25% more range
 
-In a deep channel it can attack at any water.
-
-## Good together with
-
-- [Coxswain](Coxswain) and [Moray](Moray) as guards.
-- [Drawbridge](Drawbridge), when the turrets are gone.
-- [Hacker](Hacker) at the flak.
+![Dovecote from the side, the front and above](images/plan-dovecote.webp)
