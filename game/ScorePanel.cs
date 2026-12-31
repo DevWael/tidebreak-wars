@@ -51,7 +51,7 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
             else for (int v = 0; v < now.Owner.Length; v++) Icon(this, "vent", new Vector2(vents + 8 + v * 20, y - 8), 20, v < held ? Sides.Colour(team) : new Color(1, 1, 1, 0.13f));
             // Of the enemy only what is in sight is known.
             bool all = team == now.Eyes || now.Open || now.Winner >= 0;
-            Plain(this, new Vector2(army, y), Counted(now.Army[team], all), Kit.Small, Kit.Quiet, font: Strong);
+            Counted(new Vector2(army, y), now.Army[team], all, Kit.Quiet);
             Plain(this, new Vector2(right, y), $"{now.Score[team]:N0}", Kit.Title, Ink, HorizontalAlignment.Right, Title);
             Bar(this, new Rect2(x, y + 7, right - x, 6), now.Score[team] / (float)Battle.Match.PointsToWin, Sides.Colour(team));
         }
@@ -59,7 +59,16 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
     }
 
     /// <summary>A number of units or buildings. Of the enemy only what is in sight is known.</summary>
-    private static string Counted(int number, bool all) => all ? $"{number}" : P(number, $"{number} seen", $"{number} seen");
+    /// <returns>How much room it takes. An eye behind the number says that there may be more.</returns>
+    private float Counted(Vector2 at, int number, bool all, Color colour, bool ends = false)
+    {
+        string text = $"{number}";
+        float wide = Wide(text, Kit.Small, Strong), eye = all ? 0 : 24;
+        float from = ends ? at.X - wide - eye : at.X;
+        Plain(this, new Vector2(from, at.Y), text, Kit.Small, colour, font: Strong);
+        if (!all) Icon(this, "eye", new Vector2(from + wide + 14, at.Y - 6), 18, Quiet);
+        return wide + eye;
+    }
 
     /// <summary>A flame for each vent has room only on the small maps. On the others a number says it.</summary>
     private static bool Dots(Snapshot now) => now.Owner.Length <= 9;
@@ -109,8 +118,13 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
             Icon(this, "vent", new Vector2(vents + 7, y - 6), 17, held > 0 ? Sides.Colour(side) : new Color(1, 1, 1, 0.2f));
             Plain(this, new Vector2(vents + 20, y), $"{held}", Kit.Small, held > 0 ? Ink : Quiet, font: Strong);
             bool all = side == now.Eyes || now.Open || now.Winner >= 0;
-            Plain(this, new Vector2(army, y), Counted(now.Army[side], all), Kit.Small, Kit.Quiet, font: Strong);
-            if (bases) { string base_ = stands[side] == 0 ? T("not found") : Counted(stands[side], all); Plain(this, new Vector2(right, y), base_, Shrunk(base_, Kit.Small, right - army - Wide(Counted(now.Army[side], all), Kit.Small, Strong) - 10, Strong), stands[side] == 0 ? Quiet : Ink, HorizontalAlignment.Right, Strong); continue; }
+            float taken = Counted(new Vector2(army, y), now.Army[side], all, Kit.Quiet);
+            if (bases)
+            {
+                if (stands[side] > 0) Counted(new Vector2(right, y), stands[side], all, Ink, true);
+                else Plain(this, new Vector2(right, y), T("not found"), Shrunk(T("not found"), Kit.Small, right - army - taken - 10, Strong), Quiet, HorizontalAlignment.Right, Strong);
+                continue;
+            }
             Plain(this, new Vector2(right, y), $"{now.Score[side]:N0}", Kit.Text, Ink, HorizontalAlignment.Right, Title);
             Bar(this, new Rect2(x, y + 4, right - x, 2.5f), now.Score[side] / (float)Battle.Match.PointsToWin, Sides.Colour(side));
         }

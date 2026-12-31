@@ -2409,9 +2409,6 @@
    "other": "{0}点先取で勝利"
   },
   "Each vent gives 1 point a second.": "間欠泉1つにつき毎秒1点。",
-  "{0} seen": {
-   "other": "発見{0}"
-  },
   "{0} OF {1} TEAMS": {
    "other": "残り{0}/{1}チーム"
   },

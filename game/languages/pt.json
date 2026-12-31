@@ -2448,10 +2448,6 @@
    "other": "Vence quem fizer {0} pontos primeiro"
   },
   "Each vent gives 1 point a second.": "Cada gêiser dá 1 ponto por segundo.",
-  "{0} seen": {
-   "one": "{0} vista",
-   "other": "{0} vistas"
-  },
   "{0} OF {1} TEAMS": {
    "one": "{0} DE {1} TIME",
    "other": "{0} DE {1} TIMES"

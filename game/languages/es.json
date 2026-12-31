@@ -2448,10 +2448,6 @@
    "other": "Gana el primero en llegar a {0} puntos"
   },
   "Each vent gives 1 point a second.": "Cada fumarola da 1 punto por segundo.",
-  "{0} seen": {
-   "one": "{0} a la vista",
-   "other": "{0} a la vista"
-  },
   "{0} OF {1} TEAMS": {
    "one": "{0} DE {1} EQUIPO",
    "other": "{0} DE {1} EQUIPOS"

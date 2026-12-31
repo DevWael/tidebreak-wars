@@ -2409,9 +2409,6 @@
    "other": "먼저 {0}점이면 승리"
   },
   "Each vent gives 1 point a second.": "분출구 하나가 1초에 1점을 줍니다.",
-  "{0} seen": {
-   "other": "발견 {0}"
-  },
   "{0} OF {1} TEAMS": {
    "other": "{1}팀 중 {0}팀 생존"
   },

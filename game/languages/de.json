@@ -2448,10 +2448,6 @@
    "other": "Wer zuerst {0} Punkte hat, gewinnt"
   },
   "Each vent gives 1 point a second.": "Jede Quelle gibt 1 Punkt pro Sekunde.",
-  "{0} seen": {
-   "one": "{0} gesehen",
-   "other": "{0} gesehen"
-  },
   "{0} OF {1} TEAMS": {
    "one": "{0} VON {1} TEAM",
    "other": "{0} VON {1} TEAMS"

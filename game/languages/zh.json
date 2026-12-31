@@ -2409,9 +2409,6 @@
    "other": "先得{0}分者胜"
   },
   "Each vent gives 1 point a second.": "每处热泉每秒得1分。",
-  "{0} seen": {
-   "other": "发现{0}"
-  },
   "{0} OF {1} TEAMS": {
    "other": "剩{0}/{1}队"
   },
