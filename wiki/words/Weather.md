@@ -1,6 +1,6 @@
 **The same weather for everybody, and everybody knows a minute before.**
 
-<<menu rule-storm|A sandstorm>>
+<<menu rule-storm|A storm over the sea>>
 
 | | Sight | On the ground | Weapons of aircraft | Lasers | Where |
 | --- | ---: | ---: | ---: | ---: | --- |

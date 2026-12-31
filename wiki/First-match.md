@@ -1,8 +1,8 @@
 **You need one hand on the mouse, a few keys, and about half an hour.**
 
-![The first minute: a main building, a few units, gold on the left and the build menu on the right](images/shot-second-stranger-first-match.jpg)
+![The first minute: your main building, a place for the first plant, and the build menu on the right](images/shot-hidden.jpg)
 
-*The first minute: a main building, a few units, gold on the left and the build menu on the right*
+*The first minute: your main building, a place for the first plant, and the build menu on the right*
 
 ## Before you begin
 

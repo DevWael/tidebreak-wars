@@ -1,8 +1,8 @@
 **The same weather for everybody, and everybody knows a minute before.**
 
-![A sandstorm](images/rule-storm.webp)
+![A storm over the sea](images/rule-storm.webp)
 
-*A sandstorm*
+*A storm over the sea*
 
 | | Sight | On the ground | Weapons of aircraft | Lasers | Where |
 | --- | ---: | ---: | ---: | ---: | --- |
