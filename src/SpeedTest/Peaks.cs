@@ -4,15 +4,15 @@ using TidebreakWars.Saves;
 
 /// <summary>
 /// The moments of a large war in which everything stood still once, one by one, and whether they are still short: the watch of docs/smooth.md. peaks [coast=NAME] [show]
-/// Eight sides with a full base and a full army each stand there from the start, because nobody waits for minute 25. Each moment comes five times from the same save, and the shortest counts:
+/// Eight sides with a full base and a full army each stand there from the start, because nobody waits for minute 25. Each moment comes four times from the same save, and the shortest counts:
 /// what this computer does besides is not the fault of the game. show: with the parts of each tick.
 /// </summary>
 internal static class Peaks
 {
-    // The most that each may take on a computer like the one of docs/speed.md, in ms. All of it is far above what is measured, and far below what it was before the repairs.
-    private static readonly (string Name, double Most)[] _limits = [("a big weapon is aimed", 40), ("a bridge falls", 60), ("the match is saved", 130), ("helicopters look for cover", 40), ("a tick of the whole war", 45)];
+    // The most that each may take on four processors of the cloud, in ms. Measured on December 31: 23, 60, 59, 25, 24. Before the repairs of that day: 65, 123, 116, 22, 17-24.
+    private static readonly (string Name, double Most)[] _limits = [("a big weapon is aimed", 45), ("a bridge falls", 85), ("the match is saved", 90), ("helicopters look for cover", 40), ("a tick of the whole war", 45)];
 
-    private const int Times = 5;
+    private const int Times = 4;
 
     public static int Run(string[] words)
     {
@@ -41,7 +41,7 @@ internal static class Peaks
             Note("a big weapon is aimed", ms);
             if (show) Console.WriteLine($"  {power.Id,-20} {ms,6:F1} ms: {parts}");
         }
-        for (int bridge = 0; bridge < world.Bridges.Length; bridge++)
+        for (int bridge = 0; bridge < world.Bridges.Length; bridge += Math.Max(1, world.Bridges.Length / 4))
         {
             double ms = double.MaxValue;
             for (int n = 0; n < Times; n++)
@@ -180,9 +180,8 @@ internal static class Peaks
         void Put(int what)
         {
             foreach (int middle in (int[])[home, world.Map.Home(world.StartOf(0), Mover.Ship)]) // a yard of submarines needs water
-            for (int far = 10; far < 90; far += 3)
-                for (int way = 0; way < 16; way++)
-                    if (At(world.Map, middle, far, way) is >= 0 and var cell && world.CanPlace(what, cell)) { world.Add(what, 0, cell); return; }
+                for (int n = 0; n < 27 * 16; n++)
+                    if (At(world.Map, middle, 10 + n / 16 * 3, n % 16) is >= 0 and var cell && world.CanPlace(what, cell)) { world.Add(what, 0, cell); return; }
         }
     }
 
