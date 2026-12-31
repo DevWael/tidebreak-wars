@@ -582,7 +582,7 @@ public partial class SelfTest(Main main) : Node
         Check("calm music plays before the fight", main.Music.Now == Music.Mood.Calm && main.Music.Playing, $"{main.Music.Now}");
         battle.SkipTo(int.MaxValue);
         await Until(() => main.HasScreen, 60);
-        Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Play again") != null && Fits());
+        Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Play again") != null && Fits(), $"{battle.Now.Winner} {main.HasScreen} {FindButton(main, "Play again") != null} {Fits()}");
         await Press("Send feedback");
         Check("the notes have the whole report", FindButton(main, "Copy") != null && Find<Label>(main).Any(l => l.Text.Contains($"Version {Main.Version}. Wadden Sea, ") && l.Text.Contains("frames a second")));
         Check("the ending has its own music", main.Music.Now is Music.Mood.Won or Music.Mood.Lost && main.Music.Playing);
