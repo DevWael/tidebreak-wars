@@ -354,7 +354,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         HBoxContainer both = Menu.Row(_page, 24);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
         VBoxContainer list = Menu.Column(both, 4);
-        const float listWide = 208; // "Постоянные клавиши" and "Todas las acciones" stand there with letters of the usual size
+        float listWide = Menu.Tight ? 188 : 208; // "Постоянные клавиши" and "Todas las acciones" stand there with letters of the usual size. With large letters the picture of the controller needs the room
         list.CustomMinimumSize = new Vector2(listWide, 0);
         var group = new ButtonGroup();
         string[] names = [T("General"), T("Mouse"), .. Keys.Parts.Select(p => p.Name), T("Fixed keys"), T("Layout"), T("Buttons"), T("All actions")];
