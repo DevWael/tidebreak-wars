@@ -50,7 +50,11 @@ public sealed partial class LifeView
             Deck(type, works); // LifeView.Decks.cs
             if (now.Floats[i] || now.Legs[i] || type.OnWater) continue; // no ground beside it
             if (age < Builds || now.Health[i] < 0.85f) Weld(wide, deep, age < Builds ? 3 : 2);
-            else Work(type, wide, deep, works, now.Asleep[i]);
+            else
+            {
+                Work(type, wide, deep, works, now.Asleep[i]);
+                Rounds(type, wide, deep, works); // LifeView.Decks.cs
+            }
         }
         ShowCrews(delta);
     }

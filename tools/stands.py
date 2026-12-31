@@ -44,6 +44,9 @@ def judge(model, what, places, turn, size):
             ground = below[-1] if len(below) else 0.0   # the land beside the slab
             if p[1] - ground > FLOAT: bad.append((p[1] - ground, f"{p[1] - ground:.1f} m above what is below it"))
             if len(above): bad.append((above[0] - p[1], f"something {above[0] - p[1]:.1f} m above its foot"))
+    if what == "Hand":
+        roofed = sum((heights(*model, p[0], p[2]) > p[1] + SUNK).any() for p in places)
+        if roofed > len(places) / 3: bad.append((9, "nobody sees him: he is under a roof or inside"))
     return bad
 
 def find(model, what, places, turn, size):
