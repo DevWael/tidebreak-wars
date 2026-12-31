@@ -270,7 +270,7 @@ public partial class UnitModels
         else if (deed == Deed.Flies) wants = all.Has("fly", "run");
         else if (deed == Deed.Cheers) wants = "cheer";
         else if (deed == Deed.Salutes && !goes && man.Turning < 0.5f) wants = all.Has("salute");
-        else if (goes) wants = aim != null && !model.Rides && all.Knows("press") ? "press" : hot && all.Knows("dash") && man.Speed > 1.4f ? Own(unit, n, 11) < 0.4f ? all.Has("dash_b", "dash") : "dash" : man.Speed > (Runs(man.Does) ? 1.75f : 2.05f) && all.Knows("run") ? Own(unit, n, 11) switch { < 0.33f => all.Has("run_b", "run"), < 0.66f => all.Has("run_c", "run"), _ => "run" } : "walk";
+        else if (goes) wants = aim != null && !model.Rides && all.Knows("press") ? "press" : hot && all.Knows("dash") && man.Speed > 1.4f ? (n + unit) % 2 == 0 ? all.Has("dash_b", "dash") : "dash" : man.Speed > (Runs(man.Does) ? 1.75f : 2.05f) && all.Knows("run") ? ((n + unit) % 3) switch { 0 => all.Has("run_b", "run"), 1 => all.Has("run_c", "run"), _ => "run" } : "walk";
         else if (deed == Deed.Works && all.Knows("work")) wants = "work";
         else if (deed == Deed.Special && all.Knows("special")) wants = "special";
         else if (aim != null || fired < 0.7)
