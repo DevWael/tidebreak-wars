@@ -41,6 +41,8 @@ FOLDER gets one sheet for each piece, and the single pictures in FOLDER/pictures
 - **The clock stands still for each picture,** so a slow computer gets the same pictures as a quick one.
 - Aircraft that cannot stand still are photographed in flight; the camera turns with them.
 
+- **A small wreck can stay beside the next piece.** Seen once after the last merge (Sun Chariot after Halberd). It does not belong to the piece.
+
 ## The marks
 
 20 judges, each with a clean head, had nine to thirteen sheets, mixed from all kinds. They knew only the questions in [judge.md](judge.md). Each of the first twenty pieces had two judges, all others one.
