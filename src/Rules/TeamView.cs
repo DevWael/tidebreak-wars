@@ -243,6 +243,7 @@ public sealed class TeamView
         if (world.Kind[unit] == Mover.Fixed) return near == int.MaxValue ? near : InNight(near);
         if (type.Glides > 0 && world.IsGliding(unit)) near = Math.Min(near, type.Glides);
         if (world.StillOf(unit) is > 0 and var still && world.IsLying(unit)) near = Math.Min(near, still);
+        if (type.Hacks > 0 && world.IsCovered(unit) && world.Covers(unit)) near = Math.Min(near, World.CoverSight);
         if (world.Storms.Count > 0 && world.IsVeiled(unit)) near = Math.Min(near, World.StormSight);
         if (near > WoodSight && world.Kind[unit] != Mover.Air && world.CellUnder(unit) is var cell && world.Map.Hides(cell) && !world.Map.IsDeck(cell)) near = WoodSight;
         return near == int.MaxValue ? near : InNight(near);
