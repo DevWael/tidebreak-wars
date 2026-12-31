@@ -1,5 +1,6 @@
 using TidebreakWars.Rules;
 using TidebreakWars.Saves;
+using TidebreakWars.Together;
 using Xunit;
 using static TidebreakWars.Rules.Tests.SharedSurvivalTests;
 
@@ -20,6 +21,14 @@ public class FriendsTests
         Assert.False(Two(5, null, BotLevel.Easy).ForFriends().Shared);
         Assert.False(new MatchSetup(5, [new(0), new(1)], Map: "Storm Coast", Mode: MatchMode.Bases).ForFriends().Shared); // against each other
         Assert.False((Two() with { Mode = MatchMode.Vents }).ForFriends().Shared);
+    }
+
+    [Fact]
+    public void Such_a_match_reaches_the_computers_of_the_friends()
+    {
+        MatchSetup setup = Two().ForFriends() with { Players = [.. Two().Players.Select(p => p with { Country = "france" })] };
+        var letter = new Unpacking(new Parcel().Put(setup).Written);
+        Assert.True(Post.Setup(ref letter, true).Shared);
     }
 
     [Fact]

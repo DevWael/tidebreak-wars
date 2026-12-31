@@ -111,6 +111,7 @@ public partial class SelfTest
         Check("the press of the host is enough: the round begins for both", await Soon(() => main.BattleTogether is { Now.Tick: > 5 } && friend.Session.Stage == Phase.Playing, 90));
         Battle battle = main.BattleTogether!;
         HideWorld(battle);
+        Check("who stops in the first battle finds the war again", Wars.Newest is { War: { Round: 1, Fight: null } } kept && kept.Id == host.War!.Id);
         MatchSetup setup = battle.Match.Setup;
         Check("two against two, with the gifts of our regions", setup.Map == Coast.Regions[goal].Map && setup.Players.Length == 4 && setup.Players[0] is { Country: "germany", Colour: 7 } && setup.Players[1].Country == "france" && setup.Players.Take(2).Sum(p => p.Aids!.Length) >= war.Holds(0) && setup.Players.All(p => p.Start != null));
         await Tap(Key.Escape);

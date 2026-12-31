@@ -52,6 +52,7 @@ public partial class Main
     {
         _loading = _staysTogether = true;
         Battle? before = _battle;
+        if (session.War is { } war && arrival.Setup.War != 0) Wars.Keep(war, true);
         try
         {
             if (arrival.Repairs && before != null) WriteReport(session, arrival, before.Kept);

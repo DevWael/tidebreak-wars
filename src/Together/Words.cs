@@ -253,7 +253,7 @@ public static partial class Post
         var hour = from.One<DayChoice>();
         bool giants = from.Yes(), wild = from.Yes(), survival = from.Yes(), isle = from.Yes(), shared = from.Yes();
         int leader = from.Num(-1, World.MostPlayers - 1), begins = from.Num(0, Tide.Cycle / Tide.TicksPerSecond - 1);
-        if (survival && (harbour || mode != MatchMode.Bases) || shared && !survival || isle && (survival || harbour || mode != MatchMode.Bases || title != NewCoast.SkerryBay.Title)) throw new BadParcelException("Such a match does not exist");
+        if (survival && (harbour || mode != MatchMode.Bases) || shared && (isle || mode != MatchMode.Bases) || isle && (survival || harbour || mode != MatchMode.Bases || title != NewCoast.SkerryBay.Title)) throw new BadParcelException("Such a match does not exist");
         int room = starts == 2 ? 4 : starts;
         var all = new PlayerSetup[from.Num(players ? 2 : 0, players ? room : 0)];
         for (int n = 0; n < all.Length; n++)

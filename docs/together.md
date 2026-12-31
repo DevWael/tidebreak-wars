@@ -84,6 +84,16 @@ While others still load, the short way in over the coast is flown, and it is cut
 
 After the match "To the table" brings all who are still there back, and they are ready for the next one: [evening.md](evening.md). The match counts in no record and wins no medal. Only the most waves survived together are kept, in a file of their own. Everybody has the replay, the film and his own saves. A save is played on alone: computers lead the armies of the others.
 
+**Two in one house who have both opened a match** would wait for each other for ever. Whoever is alone at his table looks for others too, and when somebody has a match open his large key becomes JOIN. When both are alone only one of them gets it (`TogetherScreen.LookBeside`).
+
+**Friends on one side help each other up** (`Match.Friends.cs`), as in survival: money and units with one key in the row of the friend, and a base vehicle for whoever has lost the last base. He plays on as long as a friend of his can still give him one. The match knows it by `MatchSetup.Shared`, set at the start when two persons are on one side, so every other match and every old replay stays as it was.
+
+**The menu** of a match together stops nothing: its clock of the sea runs on, and Pause in it stops the match for all.
+
+**The next table** of friends who played side by side against computers has as many of them again, as strong (`TableKept.cs`, `user://together-table.cfg`).
+
+**Colours.** Whoever has not chosen one gets mint or green beside a friend, and red when the two are enemies.
+
 ## Safe
 
 - The door is open only while a match is.
@@ -108,6 +118,7 @@ After the match "To the table" brings all who are still there back, and they are
     dotnet build -c Release src/TogetherTest
     src/TogetherTest/bin/Release/net10.0/TidebreakWars.TogetherTest village --people=4 --matches=10 --weather=40,30,30,20
     tools/together.sh FOLDER            # two windows of the game play one match, with pictures
+    tools/two.py start                  # two windows for two players who see only pictures: tools/hand.py twice, docs/fourth-stranger.md
 
 `--story="3000:cut=1;3100:mend=1;5000:leave=0"` makes things go wrong at a tick: cut, mend, leave, crash, back, cheat, pause, slow, freeze, thaw, crawl (a tick takes 70 ms), loads (needs 4 s to build the world). The tick -2 is the moment when all build the world.
 

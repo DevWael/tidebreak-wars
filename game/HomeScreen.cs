@@ -100,7 +100,7 @@ public sealed partial class HomeScreen : Control
         left.Alignment = BoxContainer.AlignmentMode.Center;
         // Whoever has begun a match most likely wants to go on with it.
         War? war = Conquests.Current;
-        SaveEntry? newest = Game.Saves.Shelf.List().FirstOrDefault(s => s.Trouble == SaveTrouble.None && !s.Ended);
+        SaveEntry? newest = Game.Saves.Shelf.List().FirstOrDefault(s => s.Trouble == SaveTrouble.None && !s.Ended && s.Head!.Players.Count(p => p.Computer == null) < 2); // one with friends would go on without them. It is among the saved matches
         if (newest is { Head: { } head })
         {
             GoesOnAt = head.Map;
@@ -141,7 +141,7 @@ public sealed partial class HomeScreen : Control
             Look.Icon(on, result.Won ? "check" : "lost", at + new Vector2(14, 0), 28, result.Won ? Kit.Ally : DailyScreen.Lost);
             if (result is { Won: true, Seconds: { } seconds }) Look.Plain(on, at + new Vector2(36, 8), Records.Time(seconds), Kit.Text, Kit.Ally, font: Look.Strong);
         });
-        Way(T("PLAY TOGETHER"), "", () => Together?.Invoke());
+        Way(T("PLAY TOGETHER"), Wars.Newest is { } ours ? Menu.Facts(T("Conquest"), T($"Round {ours.War.Round}")) : "", () => Together?.Invoke());
         HomeWay[] ways = [.. left.GetChildren().OfType<HomeWay>()];
         float reach = ways.Max(w => w.Reach), bar = Math.Max(reach, ways.Max(w => w.Second)) + HomeWay.Fade;
         // Seven of them with large letters still end above the foot.
