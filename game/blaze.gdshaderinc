@@ -16,7 +16,7 @@ vec4 film_at(float film, vec2 p, float n) {
 }
 
 // The picture ends before its edge, or one would see the square.
-float inside(vec2 p) { vec2 rim = smoothstep(1.0, 0.72, abs(p)); return rim.x * rim.y; }
+float inside(vec2 p) { vec2 rim = smoothstep(1.0, 0.72, abs(p)); return rim.x * rim.y * smoothstep(1.12, 0.62, length(p)); }
 
 // White heart, yellow, orange, and a rim of deep red that goes out in black.
 vec3 burning(float heat) {

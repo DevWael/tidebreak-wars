@@ -224,7 +224,7 @@ def together():
             y, x = (at // 2) * 8 + n // 8, (at % 2) * 8 + n % 8
             whole[y * CELL:(y + 1) * CELL, x * CELL:(x + 1) * CELL] = np.asarray(picture)
     OUT.parent.mkdir(exist_ok=True)
-    Image.fromarray(whole, "RGBA").save(OUT, lossless=False, quality=92, alpha_quality=92, exact=True, method=6)
+    Image.fromarray(whole, "RGBA").save(OUT, lossless=True, quality=80, exact=True, method=6) # four numbers, not colours: whatever saves on colours makes squares of them
     print(OUT, OUT.stat().st_size)
 
 if __name__ == "__main__":

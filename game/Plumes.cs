@@ -302,7 +302,7 @@ public sealed partial class Plumes : Node3D
         foreach ((Vector3 place, float size, double born, float lasts) in _fires)
         {
             float age = (float)(_clock - born);
-            if (age > 0) night.Glow(place, 6 + size * 9, new Color(1f, 0.44f, 0.13f) * (0.62f * Mathf.Min(1, (lasts - age) / lasts * 2) * (0.88f + 0.12f * Mathf.Sin(age * 5.3f + place.X))));
+            if (age > 0) night.Glow(place, 7 + size * 9, new Color(1f, 0.44f, 0.13f) * (0.85f * Mathf.Min(1, (lasts - age) / lasts * 2) * (0.88f + 0.12f * Mathf.Sin(age * 5.3f + place.X))));
         }
     }
 }
