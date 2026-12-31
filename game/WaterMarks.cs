@@ -92,7 +92,7 @@ public sealed partial class WaterMarks : Node3D
         {
             // The first in the middle burns at once and longest; the fire runs outwards.
             float far = Mathf.Sqrt((n + 0.15f) / oil.Fires.Length) * 0.74f, angle = n * 2.4f + oil.Seed * 6.3f;
-            oil.Fires[n] = (Vector2.FromAngle(angle) * far * radius, far * 2.6f, oil.Lasts * Mathf.Lerp(0.88f, 0.34f, far) * Any(0.85f, 1.1f), Math.Clamp(radius * 0.17f, 1.1f, 3.2f) * Any(0.45f, 1.5f), _random.NextSingle());
+            oil.Fires[n] = (Vector2.FromAngle(angle) * far * radius, far * 2.6f, oil.Lasts * Mathf.Lerp(0.88f, 0.34f, far) * Any(0.85f, 1.1f), Math.Clamp(radius * 0.17f, 1.1f, 3.2f) * (n == 0 ? 1.7f : n % 3 == 0 ? Any(1.0f, 1.3f) : Any(0.4f, 0.75f)), _random.NextSingle());
         }
     }
 

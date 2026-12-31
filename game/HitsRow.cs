@@ -132,7 +132,7 @@ public sealed partial class HitsRow(Main main, string folder) : Node
                 zoom = 80;
                 for (int n = 0; n < 4; n++) Add(n % 2 == 0 ? "conscripts" : "grenadiers", 1, at + new Vector2(-18 + 12 * n, -9), 1.5f, 60);
                 foreach ((string who, float x) in new[] { ("riflemen", -18f), ("panther", -6f), ("stoker", 6f), ("volt-trooper", 18f) }) Add(who, 0, at + new Vector2(x, 10), -1.5f, calm: false);
-                normal = "0.6,0.9,1.2,1.5,2,3,5,9";
+                normal = "0.15,0.35,0.6,1,1.6,2.6,4.5,9";
                 break;
             case "giant":
                 at = Open(Mover.Tank, 50, 30, middle);
@@ -152,6 +152,7 @@ public sealed partial class HitsRow(Main main, string folder) : Node
         float[] ages = [.. (Option("ages") ?? normal).Split(',').Select(a => a.ToFloat())];
         _battle.ReadForShow();
         _battle.HideHud();
+        Input.WarpMouse(new Vector2(90, 840)); // a wreck under the pointer has a ring
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         _battle.LookFrom(at, zoom, 0);
         if (Option("preset") is { } level) Video.SetPreset(level.ToInt(), save: false); // 0 is Low

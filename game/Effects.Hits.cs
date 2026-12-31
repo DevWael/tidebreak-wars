@@ -90,19 +90,19 @@ public partial class Effects
             case Struck.Steel or Struck.Air:
                 // White hot for a moment. Sparks fly back to where it came from, and the plate glows.
                 Glares(Glare.Splinters, place, 5.4f * might, WhiteHot, life: 0.10f);
-                Blow(place, 4.3f * might, 1.05f, 0.6f, 0, (-way * 3 + Vector3.Up * 3.5f) * might);
+                Blow(place, 4.0f * Mathf.Pow(might, 1.35f) + 0.7f, 1.05f, 0.6f, 0, (-way * 3 + Vector3.Up * 3.5f) * might);
                 // The ground jumps under it: pale dust all around its tracks.
                 if (on == Struck.Steel && might > 0.6f && place.Y - Bottom(place) < 4)
                     for (int n = 0, all = Some((int)(4 + 3 * might)); n < all; n++)
                     {
                         float angle = (n + _random.NextSingle()) * Mathf.Tau / all;
                         var side = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
-                        Add(Kind.Smoke, place with { Y = Bottom(place) + 0.4f } + side * 2.0f, side * Any(5, 8) * might, 0.8f * might, 1.7f * might, Any(0.7f, 1.2f), DustOf(place).Lerp(Colors.White, 0.12f) with { A = 0.55f }, brake: 3, fly: 0.2f);
+                        Add(Kind.Smoke, place with { Y = Bottom(place) + 0.4f } + side * 2.0f, side * Any(7, 11) * might, 0.9f * might, 1.9f * might, Any(0.8f, 1.4f), DustOf(place).Lerp(Colors.White, 0.12f) with { A = 0.55f }, brake: 3, fly: 0.2f);
                     }
                 Lights(place, 7 * might, 0.3f, Warm * 0.55f);
                 for (int n = 0, all = Some((int)(11 * might)); n < all; n++) Add(Kind.Spark, place, -way * Any(5, 20) * might + Around(7 * might) + Vector3.Up * Any(3, 10), 0.13f + 0.03f * might, 0, Any(0.25f, 0.65f), n % 3 == 0 ? WhiteHot : Ember);
                 for (int n = 0; n < Some(2); n++) Add(Kind.Chip, place, -way * Any(2, 6) + Around(4) + Vector3.Up * Any(6, 10), 0.26f * might, 0, 1.7f, Iron, 0, Bottom(place) + 0.1f, 0.4f, more: 1.6f);
-                Add(Kind.Light, place, Vector3.Zero, 1.5f * might, 0, 0.8f, new Color(1.5f, 0.42f, 0.06f), 0.1f);
+                Add(Kind.Light, place, Vector3.Zero, 1.7f * might, 0, 2.0f, new Color(1.5f, 0.42f, 0.06f), 0.1f);
                 for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, place + Around(0.5f), Around(1.8f) + Vector3.Up * 3, 0.75f * might, 2.1f * might, Any(1, 1.9f), Soot with { A = 0.68f }, 0.1f, brake: 2.4f);
                 break;
             case Struck.Stone:
@@ -201,7 +201,7 @@ public partial class Effects
             }
             Comets(place + Vector3.Up, 5, 15 * Mathf.Sqrt(size), size);
         }
-        if (burns) for (int n = 0; n < Some(3); n++) Flame(place + Around(2.8f * size) with { Y = 0.1f }, (n == 0 ? Any(2.0f, 2.8f) : Any(0.9f, 1.7f)) * Mathf.Sqrt(size), Any(1.4f, 2.8f), Any(0.3f, 0.9f));
+        if (burns && on != Struck.Air) for (int n = 0; n < Some(3); n++) Flame(place + Around(2.8f * size) with { Y = 0.1f }, (n == 0 ? Any(2.0f, 2.8f) : Any(0.9f, 1.7f)) * Mathf.Sqrt(size), Any(1.4f, 2.8f), Any(0.3f, 0.9f));
     }
 
     /// <summary>A shell for aircraft bursts in the air: a spark, and a black flower that hangs there.</summary>

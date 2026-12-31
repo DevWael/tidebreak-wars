@@ -15,7 +15,7 @@ void vertex() {
 		float times = floor(age / life);
 		age = age < 0.0 || age > INSTANCE_CUSTOM.y ? -1.0 : mod(age, life);
 		seed = fract(seed + times * 0.618);
-		middle.xz += (vec2(fract(seed * 7.13), fract(seed * 3.71)) - 0.5) * size_of.x * 1.6;
+		middle.xz += (vec2(fract(seed * 7.13), fract(seed * 3.71)) - 0.5) * size_of.x * (MODEL_MATRIX[2].z > 1.5 ? 0.5 : 1.6); // smoke stays one column
 	}
 	puff = vec4(MODEL_MATRIX[2].z, age / life, seed, seed * 6.28 + age * (seed - 0.5) * 0.7);
 	paint = COLOR;
@@ -45,6 +45,7 @@ void vertex() {
 		bool fire = puff.x > 0.5 && puff.x < 1.5;
 		float turn = fire ? 0.5 * sin(puff.w * 3.0) : puff.w, s = sin(turn), c = cos(turn);
 		vec2 stretch = vec2(1.0);
+		if (puff.x > 1.5 && puff.x < 2.5 && dusty(paint.rgb) < 0.5) { stretch = vec2(1.0, 1.0 + 0.35 * smoothstep(0.0, 0.3, puff.y)); s = 0.5 * sin(seed * 91.0) - 0.2; c = sqrt(1.0 - s * s); } // it stands
 		if (blast) { s = 0.35 * sin(seed * 91.0); c = sqrt(1.0 - s * s); }
 		if (flame) { s = -0.10 - 0.08 * sin(plume_clock * 1.7 + seed * 40.0); c = sqrt(1.0 - s * s); }
 		if (drops) {
