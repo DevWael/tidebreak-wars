@@ -10,12 +10,20 @@ public sealed partial class World
     private const int YardAir = 2200;                // mm between two in one row
     private const int YardRows = 8, YardSide = 4;    // rows, and how many stand on each side of the lane
 
-    private readonly int[] _yard;                    // the id of the factory in whose rows it stands, plus one, or 0
+    private readonly int[] _yard;                    // the id of the factory in whose rows it stands, plus one, or 0. Below zero: it comes out of that one now, and has no order yet
+
+    /// <summary>The next order of a new unit is the way out of its factory.</summary>
+    internal void ComesOutOf(int i, int maker)
+    {
+        if (Kind[i] is Mover.Land or Mover.Hover && !IsGiant(i) && Has(i, Wit.Parks)) _yard[i] = -IdOf(maker) - 1;
+    }
 
     /// <summary>Gives a new vehicle that is on its way out its place in the rows. Where there is none it goes as everybody does.</summary>
-    internal void GatherInRows(int i, int maker, int goal)
+    private void GatherInRows(int i, int goal)
     {
-        if (Kind[i] is not (Mover.Land or Mover.Hover) || IsGiant(i) || !Has(i, Wit.Parks) || Order[i] != OrderKind.Move || !Map.InGrid(goal)) return;
+        int maker = SlotOf(-_yard[i] - 1);
+        _yard[i] = 0;
+        if (maker < 0) return;
         bool turned = IsTurned(i);
         int own = OwnCell(goal, turned), region = Map.Region(Kind[i], CellOf(i)), yard = IdOf(maker) + 1;
         long gx = Map.CentreX(own), gy = Map.CentreY(own);
@@ -53,7 +61,6 @@ public sealed partial class World
                     Release(i);
                     Reserve(i, place, 60 * Tide.TicksPerSecond);
                     (_goal[i], _berth[i], _berthAt[i], _nudges[i], _yard[i]) = (place, OwnWay(way, turned) + 1, place, 0, yard);
-                    Request(i);
                     return;
                 }
             }

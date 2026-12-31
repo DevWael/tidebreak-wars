@@ -67,8 +67,8 @@ internal static class ParkDrill
                 int i = world.AddInside(world.Types.Find(kinds[n % kinds.Length]), factory);
                 units.Add(i);
                 if (name == "yard") goal = (at.X, at.Y + world.TypeOf(factory).Deep / 2 + 6);
+                world.ComesOutOf(i, factory);
                 Send(i);
-                if (name != "dock") world.GatherInRows(i, factory, DrillGround.At(goal.X, goal.Y));
                 Run_(name == "dock" ? 8 * Second : 4 * Second);
             }
         }
