@@ -12,11 +12,11 @@ public sealed partial class BehindPanels : MeshInstance3D
     /// <summary>To compare: --panels-hide-nothing, and the speed test.</summary>
     internal static bool Off { get; set; } = OS.GetCmdlineUserArgs().Contains("--panels-hide-nothing"); // no text
 
-    private sealed class Part { public readonly List<Rect2> Now = []; }
+    private sealed class Part { public readonly List<Vector2> Now = []; } // corners, three for each triangle
     private static readonly Dictionary<CanvasItem, Part> _parts = [];
 
     private readonly ImmediateMesh _shape = new();
-    private readonly List<Rect2> _all = [], _shown = [];
+    private readonly List<Vector2> _all = [], _shown = [];
 
     public BehindPanels()
     {
@@ -27,8 +27,14 @@ public sealed partial class BehindPanels : MeshInstance3D
     /// <summary>A panel paints its frame. Called while it paints.</summary>
     internal static void Note(CanvasItem on, Rect2 box)
     {
-        box = box.Grow(-Rim);
-        if (box.Size.X < 30 || box.Size.Y < 16) return;
+        if (box.Size.X < 60 || box.Size.Y < 36) return;
+        Note(on, [box.Position, new(box.End.X, box.Position.Y), box.End, new(box.Position.X, box.End.Y)]);
+    }
+
+    /// <summary>The same for steel of any shape.</summary>
+    internal static void Note(CanvasItem on, Vector2[] outline)
+    {
+        if (on is not HudPart) return; // pages and menus have no battle behind them that anybody waits for
         if (!_parts.TryGetValue(on, out Part? part))
         {
             _parts[on] = part = new Part();
@@ -36,7 +42,8 @@ public sealed partial class BehindPanels : MeshInstance3D
             on.Draw += () => mine.Now.Clear(); // the engine says so before the panel paints, so what it does not paint again is gone
             on.TreeExiting += () => mine.Now.Clear();
         }
-        part.Now.Add(box);
+        foreach (Vector2[] inner in Geometry2D.OffsetPolygon(outline, -Rim))
+            foreach (int corner in Geometry2D.TriangulatePolygon(inner)) part.Now.Add(inner[corner]);
     }
 
     public override void _EnterTree() => RenderingServer.FramePreDraw += Lay;
@@ -58,8 +65,7 @@ public sealed partial class BehindPanels : MeshInstance3D
             {
                 if (part.Now.Count == 0 || !IsInstanceValid(one) || !one.IsInsideTree() || one.GetViewport() != view || !one.IsVisibleInTree() || !Solid(one)) continue;
                 Transform2D way = one.GetGlobalTransformWithCanvas();
-                if (way.X.Y != 0) continue; // it is turned
-                foreach (Rect2 box in part.Now) _all.Add(new Rect2((way * box.Position) / size, box.Size * way.Scale / size));
+                foreach (Vector2 corner in part.Now) _all.Add(way * corner / size);
             }
         }
         if (_all.Count == _shown.Count && _all.SequenceEqual(_shown)) return;
@@ -68,13 +74,8 @@ public sealed partial class BehindPanels : MeshInstance3D
         _shape.ClearSurfaces();
         if (_all.Count == 0) return;
         _shape.SurfaceBegin(Mesh.PrimitiveType.Triangles);
-        foreach (Rect2 box in _all)
-        {
-            Vector3 a = Corner(box.Position), b = Corner(new(box.End.X, box.Position.Y)), c = Corner(box.End), d = Corner(new(box.Position.X, box.End.Y));
-            foreach (Vector3 corner in (ReadOnlySpan<Vector3>)[a, b, c, a, c, d]) _shape.SurfaceAddVertex(corner);
-        }
+        foreach (Vector2 at in _all) _shape.SurfaceAddVertex(new Vector3(at.X * 2 - 1, 1 - at.Y * 2, 0));
         _shape.SurfaceEnd();
-        static Vector3 Corner(Vector2 at) => new(at.X * 2 - 1, 1 - at.Y * 2, 0);
     }
 
     private static bool Solid(CanvasItem one)
