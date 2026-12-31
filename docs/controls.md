@@ -53,6 +53,8 @@ From the printed manual of Red Alert 3. Every line is tried with real events in 
 
 **On a MacBook:** two fingers move the map, a pinch zooms, a click with two fingers orders. The page Mouse shows it, on a Mac before the mouse.
 
+![The controller in Arabic](controls/arabic.jpg)
+
 ## In the code
 
 | File | What it does |
