@@ -5,6 +5,7 @@
   tools/costs.py FOLDER --game=/path/to/another  counts another checkout (built and imported) that has this Weigh.cs
   tools/costs.py --compare OLD.json NEW.json     two that were counted before
   Also: --against=OLD.json  --levels=High,Medium,Low (High without a word)  --scenes=base,fight  --shaders (which shader asks for how much)  --map="Storm Coast"  --at-once=2 (needs 14 GB)
+  --more="--hdr --set=Smoothing:2 --enlarge=Fsr2"  words for the game   --screen  which part of a picture moves how many MB on a screen of 3840 x 2160 with 1440 lines
 
 The game puts up each scene (game/Weigh.cs), and a layer below the software renderer counts (tools/looks/looks.c). What the numbers mean:
   looks     into pictures, for each point of the 3D picture, with the branches that were taken; the ground and the sea, units, shadows and all
@@ -63,7 +64,7 @@ def start(folder, game, scenes, levels, land):
     os.makedirs(asks, exist_ok=True)
     env = dict(os.environ, VK_LAYER_PATH=folder, VK_INSTANCE_LAYERS='VK_LAYER_TIDEBREAK_looks', LOOKS_FOLDER=asks, DOTNET_GCConserveMemory='7', XDG_DATA_HOME=f'{folder}/home-{name}')
     call = ['xvfb-run', '-a', '-s', '-screen 0 640x360x24', 'timeout', '-k', '5', '600', os.environ['GODOT'], '--path', game, '--resolution', '640x360', '--windowed', '--audio-driver', 'Dummy', '--fixed-fps', '15', '--verbose', '--',
-            f'--weigh={",".join(scenes)}', f'--map={land}', '--unrehearsed', '--warm=2', f'--levels={",".join(levels)}', '--village=1146,801', f'--shot={asks}']
+            f'--weigh={",".join(scenes)}', f'--map={land}', '--unrehearsed', '--warm=2', f'--levels={",".join(levels)}', '--village=1146,801', f'--shot={asks}'] + option.get('more', '').split() + (['--scale=0.6667'] if 'screen' in option else [])
     return asks, subprocess.Popen(call, env=env, stdout=open(f'{folder}/{name}.log', 'w'), stderr=subprocess.STDOUT)
 
 
@@ -111,6 +112,24 @@ def read(path, said, names):
     return {'costs': one, 'shaders': {k: v for k, v in sorted(shaders.items(), key=lambda s: -s[1][1])}}
 
 
+def screen(path, wide, high):
+    """What each part of the picture moves between the card and its memory, for a window of 3840 x 2160."""
+    # Parts before the picture have a size of their own; all others grow with the window.
+    rows, turn = {}, lambda where: int((re.findall(r'\(L(\d+)\)', where) or ['99'])[0])
+    parts = [l.rstrip('\n').split('\t') for l in open(path) if l.startswith('T')]
+    first = min(turn(p[1]) for p in parts if 'Opaque' in p[1])
+    for p in parts:
+        if 'Pre-Pass' in p[1]: continue
+        share = (1 if turn(p[1]) < first else 3840 * 2160 / wide / high) / 1048576
+        name = re.sub(r' *\((Draw|Copy[+]Draw)\)', '', p[1])
+        reads, writes = rows.get(name, (0, 0))
+        rows[name] = reads + (0 if 'Opaque' in name else float(p[3]) * share), writes + float(p[4]) * share
+    print(f'\n{os.path.basename(path)[:-4]}: MB for one picture, window 3840 x 2160, 1440 lines')
+    for name, (reads, writes) in rows.items():
+        if reads + writes > 0.5: print(f'  {name:<44}reads {reads:6.0f}   writes {writes:6.0f}')
+    print(f'  {"together":<44}{sum(map(sum, rows.values())):12.0f}')
+
+
 def count(folder, game, scenes, levels, land):
     folder = os.path.abspath(folder)
     os.makedirs(folder, exist_ok=True)
@@ -124,6 +143,7 @@ def count(folder, game, scenes, levels, land):
         log = open(f'{folder}/{"-".join(some)}.log', errors='replace').read()
         for name, numbers in re.findall(r'^COSTS (\S+) ([\d ]+)', log, re.M):
             n = [int(v) for v in numbers.split()]
+            if 'screen' in option and os.path.exists(f'{asks}/{name}.txt'): screen(f'{asks}/{name}.txt', *n[:2])
             if os.path.exists(f'{asks}/{name}.txt'): rows[name] = read(f'{asks}/{name}.txt', (n[:2], n[2:7], n[7:9]), names)
         if len([r for r in rows if r.split('-')[0] in some]) < len(some) * len(levels): print(f'Not all scenes were counted: see {folder}/{"-".join(some)}.log')
     print(f'Counted in {time.time() - began:.0f} s.')
