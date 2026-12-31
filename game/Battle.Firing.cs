@@ -35,6 +35,8 @@ public partial class Battle
         int found = 0;
         bool flies = Now.Kind[unit] == Mover.Air && Dressing.Shows;
         Vector3 speed = flies && unit < _before.Count && _before.Alive[unit] && _before.Id[unit] == Now.Id[unit] ? ((Now.Place[unit] - _before.Place[unit]) / (float)TickLength).LimitLength(90) : Vector3.Zero;
+        // After a jump both pictures are the same, but a jet never stands in the air.
+        if (flies && Match.World.Types[Now.Type[unit]] is { Jet: true } jet && speed.LengthSquared() < 1 && !Now.Landed[unit]) speed = new Vector3(Mathf.Sin(Now.Heading[unit]), 0, Mathf.Cos(Now.Heading[unit])) * jet.Speed / 1000f / (float)TickLength;
         foreach (ShotView shot in Now.Shots)
         {
             if (shot.Gun != gun.Index || shot.Shooter != Now.Id[unit] || shot.Start < Now.Tick - 1 || found == rounds.Length) continue;
