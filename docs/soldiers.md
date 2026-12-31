@@ -149,6 +149,42 @@ From 205 m a man is some 15 points high. There pale and grey cloth and armour on
 
 One run differs from the next by up to 15 %, so the first line says only that nothing can be seen, not that it became quicker. The first version cost 8 to 10 % more. All of that was in `DrawSquad`: each man looks up his movements by name, about 15 times in each picture. Now a name is found by the object and not by its letters (`SoldierMoves.Find`). **Not measured:** the time of a real graphics card.
 
+## Marks
+
+December 31, 2026. A judge who had not seen the game before got two sheets of each, in an order by chance, and was not told which was which. Before → now, from 0 to 10.
+
+| | Near | From 205 m | At rest | Moves | In the world | Shot | Better |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Riflemen | 5 → 6 | 4 → 5 | 5 → 5 | 4 → 4 | 5 → 5 | 2.5 → 4.5 | now |
+| Conscripts | 5 → 6.5 | 4.5 → 5 | 5 → 4 | 4.5 → 4.5 | 5 → 5 | 2.5 → 4 | now |
+| Missile Team | 5 → 5.5 | 4.5 → 6 | 4 → 4.5 | 4 → 4 | 5 → 5 | 4 → 6 | now |
+| Grenadiers | 5.5 → 6 | 4.5 → 5 | 3.5 → 5 | 4.5 → 4.5 | 5 → 5 | 3 → 5.5 | now |
+| Engineers | 5.5 → 6 | 5 → 5 | 5.5 → 4.5 | 4 → 4 | 5 → 5 | – → – | now |
+| Sappers | 6 → 6.5 | 4.5 → 5 | 5.5 → 4.5 | 4.5 → 4 | 5 → 5 | – → – | now |
+| Volt Trooper | 6.5 → 6.5 | 5.5 → 5.5 | 3.5 → 3.5 | 4 → 4 | 5 → 5 | 7.5 → 7.5 | the same |
+| Stoker | 6 → 6 | 4 → 4.5 | 5.5 → 4.5 | 4.5 → 4.5 | 5 → 5 | 8 → 8 | the same |
+| Frost Walker | 6 → 6.5 | 4.5 → 6 | 3 → 3 | 4 → 4 | 5 → 5 | 6.5 → 6.5 | now |
+| Shield Bearer | 6.5 → 6.5 | 4 → 5.5 | 4.5 → 4.5 | 4.5 → 4.5 | 5 → 5 | 2.5 → 5.5 | now |
+| Exo Ranger | 5.5 → 6 | 5 → 6 | 5.5 → 4.5 | 6.5 → 6.5 | 5 → 5 | 4.5 → 6.5 | now |
+| Mole | 6 → 6.5 | 4 → 5 | 5 → 5 | 5 → 5 | 5 → 5 | 3 → 4.5 | now |
+| Wind Rider | 6 → 6.5 | 5 → 5.5 | 5.5 → 6 | 4.5 → 4.5 | 5 → 5 | 2.5 → 4.5 | now |
+| Summit Guard | 6 → 6.5 | 5 → 5.5 | 4 → 4 | 4.5 → 4.5 | 5 → 5 | 2.5 → 4.5 | now |
+| **All** | **5.8 → 6.2** | **4.6 → 5.3** | **4.6 → 4.5** | **4.5 → 4.5** | **5.0 → 5.0** | **4.1 → 5.6** | **now 12, the same 2** |
+
+**The goal of 7 is not reached,** except for lightning and flame, which were good before. The marks for the shot are older than the last repair: the judge found that flashes hang in the air above the barrel. That was so for everybody who watched on one knee when he had to fire. Since then he fires from his knee, and flash, back flame and line begin at the weapon. Nobody has judged that yet.
+
+What the judge still finds poor, the worst first:
+
+- At rest single men stand like statues: no sparks between the coils of the Volt Trooper, no cold mist at the Frost Walker. Two stills show little of what is done in between.
+- They walk without dust, and nobody sees their prints.
+- The drill of the Mole floats loose beside its handle. It did before, too.
+- Two men of a squad lie or stand in each other (Engineers, Sappers, Exo-Ranger).
+- From 205 m one knows the side now, but not always who it is.
+
+Not seen in a picture yet: men who wave at a tank (in the scene `home` it pushed them aside before), and prints in snow and sand. The lamp on a helmet does not light the ground.
+
+![Before and now](long-run/men-and-shots.jpg)
+
 ## To look at it
 
 `tools/strips.sh FOLDER SCENE` has five more: `rest` (`--after=SECONDS`), `knock`, `wade`, `home`, `fight` (`--who=riflemen,conscripts`). `look.py` shows the second man of a squad with `riflemen@2:rifle/smoke/0.6`.
