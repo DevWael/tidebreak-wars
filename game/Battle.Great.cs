@@ -91,7 +91,7 @@ public partial class Battle
                 float left = Tides.TicksUntil(TidePhase.Flood, Now.Tick) / (float)Tide.TicksPerSecond, high = Mathf.Clamp(WaterLevel / 0.5f, 0, 1);
                 rush = Mathf.Max(0.48f * high, Mathf.SmoothStep(28, 9, left));
                 if (left < runs) wave = 3.3f * left / runs;
-                if (left < 1.4f && !_great.Broke) { _great.Broke = true; WaveStrikes(left); if (NearestShore() is { } shore) _sounds.PlayAt("wave", shore, softer: 5, rest: 20); }
+                if (left < 1.4f && !_great.Broke) { _great.Broke = true; WaveStrikes(left); if (NearestShore() is { } shore) _sounds.PlayAt("wave", shore, softer: 2, rest: 20); }
             }
             else if (phase == TidePhase.Flood && full is >= 0 and < 40) (rush, wave) = (Mathf.SmoothStep(40, 3, full), full < 16 ? -0.22f * full : -9);
             if (!_great.Scared && phase == TidePhase.Flood && full is >= 0 and < 2) { _great.Scared = true; _seaLife.Scare(_focus); }
@@ -226,7 +226,7 @@ public partial class Battle
             _plumes.Roll(ground, wide * 2.0f, new Color(0.40f, 0.33f, 0.26f, 0.55f), 0, 46);
             _plumes.Scatter(heart, wide * 0.5f, 26, 34, new Color(0.13f, 0.11f, 0.10f), 0.8f, hot: 1);
             for (int n = 0; n < 10; n++) _effects.Fling(heart, 44);
-            _sounds.PlayAt("giant_down", foot, softer: 3);
+            _sounds.PlayAt("giant_down", foot, softer: -1);
             Quake(foot, 1.5f);
             Shock.Send(ground, 0.34f);
             _terrain.Scenery?.Fell(foot, wide * 3.4f, true, 0.5f);

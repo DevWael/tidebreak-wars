@@ -100,7 +100,7 @@ public static class SoundTable
         new("giant_erupts", Weight.Big, 200, 5, "blast"),
         new("launch", Weight.Big, 40, 5),
         new("gates", Weight.Big, 40, 4, "launch"),
-        new("hammer", Weight.Big, 40, 4, "blast"),
+        new("hammer", Weight.Big, 40, 6, "blast"),
         new("thunder", Weight.Big, 120, 3, "blast"),
         new("rail", Weight.Big, 40, 4, "lance"),
         new("nuke", Weight.Big, 0, 7, "blast"),
