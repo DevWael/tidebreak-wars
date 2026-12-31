@@ -12,6 +12,7 @@ public partial class Screens
         {
             string end = day == DayChoice.Night ? "-night" : "";
             if (!Wants("power" + end)) continue;
+            string? states = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--states="))?[9..]; // --states=25: only the second and the fifth
             Open(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Easy) with { Hour = day });
             Settings.Set(Habit.Hints, false);
             _battle.SkipTo(600);
@@ -31,6 +32,7 @@ public partial class Screens
             foreach (string id in (string[])["heat-plant", "heat-plant", "heat-plant", "drill-hall", "foundry", "tech-works", "airfield", "sentinel-turret", "sentinel-turret"]) Add(id);
             await Pass(1);
             GD.PrintErr($"power {player.PowerMade} {player.PowerUsed}");
+            async Task Save(string name) { if (states == null || states.Contains(name[6])) await this.Save(name); }
             await Point(null);
             await Save("power-1-enough" + end);
             await Point("foundry"); // what it would take
