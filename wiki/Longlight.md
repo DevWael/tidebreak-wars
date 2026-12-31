@@ -48,7 +48,7 @@ Different units shoot at different parts. Soldiers and ships go for a leg, and w
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lantern ray | 60 | 80 | **100** | 80 | 80 |
+| Lantern ray | 60 | 80 | **100** | 80 | **100** |
 
 - Can't be taken over by the enemy
 - Walks through the sea

@@ -33,6 +33,6 @@ Put a [Pillbox](Pillbox) beside it for the tanks.
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Firework rockets | 46 | 35 | 23 | 35 | 28 | **69** |
+| Firework rockets | **46** | 35 | 23 | 35 | 28 | 35 |
 
 ![Firework Battery from the side, the front and above](images/plan-firework-battery.webp)

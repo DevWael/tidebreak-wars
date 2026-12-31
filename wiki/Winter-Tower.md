@@ -33,7 +33,7 @@ A [Drill Hall](Drill-Hall) is all it requires, which makes it the one Russian sp
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Stream of cold | 33 | 44 | **55** | 44 | 44 |
+| Stream of cold | 33 | 44 | **55** | 44 | **55** |
 
 - Stream of cold: the target: slower with every moment in the cold
 

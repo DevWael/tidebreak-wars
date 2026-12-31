@@ -45,7 +45,7 @@ Its own guns are fine against soldiers and drones. For 1,500 you're buying the d
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Rail of guns | 58 | 43 | 29 | 43 | 35 | **87** |
+| Rail of guns | **58** | 43 | 29 | 43 | 35 | 43 |
 
 - The dome has a radius of 30 m and stops shells, rockets, missiles and bombs
 - The dome can absorb 2,200 damage

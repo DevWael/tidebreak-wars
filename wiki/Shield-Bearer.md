@@ -42,7 +42,7 @@ The riot gun only reaches 32 m, but it's good against soldiers who come close. T
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Riot gun | 42 | 31 | 21 | 31 | **62** |
+| Riot gun | **42** | 31 | 21 | 31 | 31 |
 
 - 2 to a squad
 - Tanks can't crush them

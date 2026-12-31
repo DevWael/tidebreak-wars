@@ -40,7 +40,7 @@ It still works there, against tanks bunched up at a ford for example, because mo
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lightning | 30 | 40 | **50** | 40 | 40 |
+| Lightning | 30 | 40 | **50** | 40 | **50** |
 
 - Lightning: jumps to 2 more targets, each within 18 m of the last
 - Flies 13 m above the ground

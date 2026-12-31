@@ -32,6 +32,6 @@ It needs no power and pairs well with a [Pillbox](Pillbox), which has the opposi
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Jets of flame | **126** | 63 | 29 | 34 | 105 |
+| Jets of flame | **126** | 63 | 29 | 34 | 37 |
 
 ![Fire Gate from the side, the front and above](images/plan-fire-gate.webp)

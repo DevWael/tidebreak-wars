@@ -48,7 +48,7 @@ In 54 test matches between Medium computers on Wadden Sea in which somebody had 
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Burning slag | **168** | 84 | 39 | 45 | 140 |
+| Burning slag | **168** | 84 | 39 | 45 | 49 |
 
 - Can't be taken over by the enemy
 - Walks through the sea

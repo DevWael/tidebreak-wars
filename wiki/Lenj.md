@@ -39,7 +39,7 @@ At 6.6 m/s she's too slow for raids.
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Deck rockets | 50 | 37 | 25 | 37 | **74** |
+| Deck rockets | **50** | 37 | 25 | 37 | 37 |
 
 - Makes up to 4 small boats, one every 14 s
 - At high water its weapons have 25% more range

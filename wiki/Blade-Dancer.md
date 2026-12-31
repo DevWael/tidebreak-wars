@@ -45,6 +45,6 @@ Groups of [Conscripts](Conscripts) shoot her down before she arrives, and a [Sto
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Blade of light | 143 | 191 | **239** | 191 | 191 |
+| Blade of light | 143 | 191 | **239** | 191 | **239** |
 
 ![Blade Dancer from the side, the front and above](images/plan-blade-dancer.webp)

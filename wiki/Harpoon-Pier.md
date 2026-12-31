@@ -32,9 +32,9 @@ Your base only needs one if the enemy is building a fleet. Ships do the job bett
 **Strong against:** ships, submarines  
 **Weak against:** tanks, hovercraft, aircraft
 
-| Damage per second | Ships | Buildings |
-| --- | ---: | ---: |
-| Harpoons | **56** | 42 |
+| Damage per second | Ships |
+| --- | ---: |
+| Harpoons | **56** |
 
 - Harpoons: the target: a harpoon holds it: it can shoot but not move
 - Its sonar finds submarines within 50 m

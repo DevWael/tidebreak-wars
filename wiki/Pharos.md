@@ -33,7 +33,7 @@ It costs 1,750 and can't aim at aircraft, so it wants a [Flak Tower](Flak-Tower)
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Burning mirror | 36 | 48 | **60** | 48 | 48 |
+| Burning mirror | 36 | 48 | **60** | 48 | **60** |
 
 - Burning mirror: each shot at the same target does 8% more, up to 3 times
 

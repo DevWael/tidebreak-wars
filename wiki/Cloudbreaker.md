@@ -42,7 +42,7 @@ With no orders and about a third of its health left it flies home to the [Airfie
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Side guns | 200 | 150 | 100 | 150 | **300** |
+| Side guns | **200** | 150 | 100 | 150 | 150 |
 
 - Flies 26 m above the ground
 - Needs no airfield: it circles over the place you send it to

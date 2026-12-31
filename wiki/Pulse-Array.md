@@ -34,7 +34,7 @@ Soldiers don't notice it at all. Have some [Riflemen](Riflemen) nearby.
 
 | Damage per second | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Pulse | 12 | **15** | 12 | 9 | 12 |
+| Pulse | 12 | **15** | 12 | 9 | **15** |
 
 - Pulse: the target: does nothing until it starts again
 

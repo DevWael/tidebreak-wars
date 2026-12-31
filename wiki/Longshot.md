@@ -39,9 +39,9 @@ One or two are plenty. A scout drone that sweeps the hill will find him, so move
 **Strong against:** soldiers  
 **Weak against:** vehicles, scout drones
 
-| Damage per second | Soldiers | Light vehicles | Aircraft | Buildings |
-| --- | ---: | ---: | ---: | ---: |
-| Long rifle | **57** | 34 | **57** | 14 |
+| Damage per second | Soldiers | Light vehicles | Aircraft |
+| --- | ---: | ---: | ---: |
+| Long rifle | **57** | 34 | **57** |
 
 - Standing still, it is only seen from within 20 m
 

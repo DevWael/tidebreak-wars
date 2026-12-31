@@ -33,6 +33,6 @@ Lasers are the weak spot. A [Lightkeeper](Lightkeeper) can stop most of the dron
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Falcon drones | 44 | 33 | 22 | 33 | 27 | **67** |
+| Falcon drones | **44** | 33 | 22 | 33 | 27 | 33 |
 
 ![Falcon Loft from the side, the front and above](images/plan-falcon-loft.webp)

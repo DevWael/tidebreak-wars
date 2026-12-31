@@ -39,7 +39,7 @@ It can't shoot upwards at all, so a group of Refractors without anti-air is easy
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Breaking beam | 38 | 50 | **62** | 50 | 50 |
+| Breaking beam | 38 | 50 | **62** | 50 | **62** |
 
 - Breaking beam: splits and hits up to 3 more beside the target
 

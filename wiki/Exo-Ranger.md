@@ -43,7 +43,7 @@ Flames are worse than anything else for them. A [Stoker](Stoker) has to get with
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Shoulder cannon | 53 | 39 | 26 | 39 | **79** |
+| Shoulder cannon | **53** | 39 | 26 | 39 | 39 |
 
 - 2 to a squad
 - Tanks can't crush them

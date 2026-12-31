@@ -44,7 +44,7 @@ Send a damaged one back to the [Airship Mast](Airship-Mast) for free repairs.
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Bomb bay | 160 | 120 | 80 | 120 | **240** |
+| Bomb bay | **160** | 120 | 80 | 120 | 120 |
 
 - Flies 24 m above the ground
 

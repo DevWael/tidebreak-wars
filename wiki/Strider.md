@@ -39,7 +39,7 @@ A cliff above a vent is a good place for one. Enemy tanks have to drive all the 
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Twin autocannons | 80 | 60 | 40 | 60 | 48 | **120** |
+| Twin autocannons | **80** | 60 | 40 | 60 | 48 | 60 |
 
 - Climbs cliffs, up to 48 m in one go
 - Walks through the sea

@@ -39,7 +39,7 @@ Two or three Falconers among [Conscripts](Conscripts) are plenty. A house is a g
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Robot falcon | 30 | 22 | 15 | 22 | 18 | **45** |
+| Robot falcon | **30** | 22 | 15 | 22 | 18 | 22 |
 
 - Takes over one enemy drone within 62 m
 

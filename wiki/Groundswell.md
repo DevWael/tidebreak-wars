@@ -45,7 +45,7 @@ On land only the [Siege Mortar](Siege-Mortar) is certain to outrange it.
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 305 mm guns | 78 | 58 | 39 | 58 | **117** |
+| 305 mm guns | **78** | 58 | 39 | 58 | 58 |
 
 - At high water its weapons have 25% more range
 

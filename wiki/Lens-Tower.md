@@ -41,7 +41,7 @@ It reaches 78 m, further than most tanks. Artillery and big ships stand further 
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lens beam | 47 | 62 | **78** | 62 | 62 |
+| Lens beam | 47 | 62 | **78** | 62 | **78** |
 
 - Lens beam: splits and hits up to 3 more beside the target
 

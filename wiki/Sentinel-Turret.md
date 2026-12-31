@@ -35,6 +35,6 @@ In test matches between computers, Sentinels destroyed more than they cost. [Len
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Twin lance | 68 | 90 | **112** | 90 | 90 |
+| Twin lance | 68 | 90 | **112** | 90 | **112** |
 
 ![Sentinel Turret from the side, the front and above](images/plan-sentinel-turret.webp)

@@ -44,7 +44,7 @@ The [United States](United-States) has the [Ghost Bomber](Ghost-Bomber) instead.
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Guided bombs | 378 | 283 | 189 | 283 | **567** |
+| Guided bombs | **378** | 283 | 189 | 283 | 283 |
 
 - Flies 19 m above the ground
 - Needs a free place on an airfield

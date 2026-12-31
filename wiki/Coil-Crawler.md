@@ -39,7 +39,7 @@ Artillery and [snipers](Longshot) pick at it from far outside its reach. Against
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lightning | 35 | 46 | **58** | 46 | 46 |
+| Lightning | 35 | 46 | **58** | 46 | **58** |
 
 - Lightning: jumps to 2 more targets, each within 16 m of the last
 - Can crush enemy soldiers

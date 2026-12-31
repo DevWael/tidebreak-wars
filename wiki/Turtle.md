@@ -41,7 +41,7 @@ It swims at 60% of its speed and takes a quarter more damage there. It's a slow 
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Flames on all sides | **156** | 78 | 36 | 42 | 130 |
+| Flames on all sides | **156** | 78 | 36 | 42 | 46 |
 
 - Flames on all sides: ignores the protection of woods, houses and digging in
 - Can crush enemy soldiers

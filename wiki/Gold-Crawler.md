@@ -35,7 +35,7 @@ Against tanks or aircraft it can only turn round and drive home, which it does b
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Machine gun | **23** | 14 | 6 | 6 | **23** | 6 |
+| Machine gun | **23** | 14 | 6 | 6 | **23** | 1 |
 
 - Carries 700 gold
 

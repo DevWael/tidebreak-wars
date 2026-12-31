@@ -39,7 +39,7 @@ When the job's done, order a move back home and they'll dig again after a few se
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Digging charge | 70 | 52 | 35 | 52 | **105** |
+| Digging charge | **70** | 52 | 35 | 52 | 52 |
 
 - 2 to a squad
 - Digs a tunnel of up to 420 m

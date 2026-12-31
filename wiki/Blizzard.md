@@ -38,7 +38,7 @@ It carries 800 health, more than NATO's jet bombers, and still falls quickly to 
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Frost bombs | 344 | 258 | 172 | 258 | **517** |
+| Frost bombs | **344** | 258 | 172 | 258 | 258 |
 
 - Flies 21 m above the ground
 - Needs a free place on an airfield

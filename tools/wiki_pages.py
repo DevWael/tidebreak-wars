@@ -148,13 +148,19 @@ def reach(w):
     return (f"{w['least_m']} to " if int(w["least_m"]) else "") + f"{w['range_m']} m"
 
 
+def against_walls(damage):
+    """Percent that gets through to a building: nearly all have heavy armour, and the game multiplies both numbers (Catalogue.cs)."""
+    return int(damage["heavy"]) * int(damage["structure"]) / 100
+
+
 def per_second(w):
     """Damage a second against each kind it can hit."""
     shots = int(w["damage"]) * int(w["volley"]) / (int(w["reload_ms"]) / 1000)
     out = {k: shots * int(DAMAGE[w["damage_type"]][k]) / 100 for k in ("infantry", "light", "heavy", "hull", "air") if int(w["prefer_" + k])}
     if any(k != "air" for k in out):
         raze = traits(w["traits"]).get("razes")
-        out["structure"] = shots * int(DAMAGE[w["damage_type"]]["structure"]) / 100 * (int(raze) / 100 if raze else 1)
+        if int(w["prefer_heavy"]):
+            out["structure"] = shots * against_walls(DAMAGE[w["damage_type"]]) / 100 * (int(raze) / 100 if raze else 1)
     return out
 
 

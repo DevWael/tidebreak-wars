@@ -40,7 +40,7 @@ They're useful at home too. Each Volt Trooper standing next to a [Storm Coil](St
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lightning | 30 | 40 | **49** | 40 | 40 |
+| Lightning | 30 | 40 | **49** | 40 | **49** |
 
 - Lightning: jumps to 1 more targets, each within 12 m of the last; the target: stands still for a moment
 - Tanks can't crush them

@@ -38,7 +38,7 @@ Keep them away from rifles, which hurt them as much as any other soldier. During
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Lance carbines | 37 | 49 | **61** | 49 | 37 | 49 |
+| Lance carbines | 37 | 49 | **61** | 49 | 37 | **61** |
 
 - 2 to a squad
 - Jumps up to 42 m when the way round is long

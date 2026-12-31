@@ -43,7 +43,7 @@ It's a solid tank otherwise, with 1,650 health and a gun about as good as a Halb
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Frost cannon | 39 | 52 | **65** | 52 | 52 |
+| Frost cannon | 39 | 52 | **65** | 52 | **65** |
 
 - Frost cannon: the target: slower with every moment in the cold
 - Can crush enemy soldiers

@@ -42,7 +42,7 @@ A [Kestrel](Kestrel) is far faster and the Boar has nothing to shoot at it with.
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Rockets | 69 | 52 | 35 | 52 | **104** |
+| Rockets | **69** | 52 | 35 | 52 | 52 |
 
 - Flies 10 m above the ground
 - Can land anywhere, but tanks can hit it on the ground

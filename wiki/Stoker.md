@@ -36,7 +36,7 @@ A [Longshot](Longshot) is the worst thing to meet, as it starts shooting at 105 
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Flame thrower | **84** | 42 | 20 | 22 | 70 |
+| Flame thrower | **84** | 42 | 20 | 22 | 24 |
 
 - Flame thrower: ignores the protection of woods, houses and digging in
 - 2 to a squad

@@ -44,7 +44,7 @@ Later on, tanks drive over them and artillery catches whole groups. A few squads
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Assault rifles | **20** | 12 | 5 | 5 | **20** | 5 |
+| Assault rifles | **20** | 12 | 5 | 5 | **20** | 1 |
 
 - 4 to a squad
 

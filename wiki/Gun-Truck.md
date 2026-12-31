@@ -51,6 +51,6 @@ Tanks on the move are poor targets. The shells need a second to arrive and do on
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 155 mm guided shells | 71 | 53 | 35 | 53 | **106** |
+| 155 mm guided shells | **71** | 53 | 35 | 53 | 53 |
 
 ![Gun Truck from the side, the front and above](images/plan-gun-truck.webp)

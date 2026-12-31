@@ -43,7 +43,7 @@ One or two in an army are enough. It costs 1,200 and is poor against tanks, so b
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Furnace rockets | **168** | 84 | 39 | 45 | 140 |
+| Furnace rockets | **168** | 84 | 39 | 45 | 49 |
 
 - Can crush enemy soldiers
 

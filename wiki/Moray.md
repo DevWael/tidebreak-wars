@@ -41,9 +41,9 @@ Scout drones are what you should worry about, since a sweep finds you from 60 m.
 **Strong against:** ships, submarines  
 **Weak against:** scout drones
 
-| Damage per second | Ships | Buildings |
-| --- | ---: | ---: |
-| Homing torpedoes | **92** | 69 |
+| Damage per second | Ships |
+| --- | ---: |
+| Homing torpedoes | **92** |
 
 - Under water, enemies only notice it within 10 m, or with sonar
 - Its sonar finds submarines within 55 m
