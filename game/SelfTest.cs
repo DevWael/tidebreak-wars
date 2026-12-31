@@ -1909,7 +1909,7 @@ public partial class SelfTest(Main main) : Node
             await Until(() => main.HasScreen, 60);
             await Frames(3);
         }
-        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
+        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && Read(l.Text) == text);
         Node? News() => Find<HBoxContainer>(main).FirstOrDefault(p => p.Name == "News");
         Node? Medals() => Find<HBoxContainer>(main).FirstOrDefault(p => p.Name == "Medals");
         // Godot numbers equal names, so the cards are known by their picture.
@@ -2386,6 +2386,9 @@ public partial class SelfTest(Main main) : Node
     }
 
     private bool Close(int a, int b) => Math.Abs(a % Map.Width - b % Map.Width) < 14 && Math.Abs(a / Map.Width - b / Map.Width) < 14;
+
+    /// <summary>A text as it is read: the space that holds the last two words of a longer one together is a space (Look.Together).</summary>
+    private static string Read(string text) => text.Replace('\u00A0', ' ');
 
     private void Check(string what, bool good, string detail = "")
     {

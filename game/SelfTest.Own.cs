@@ -18,7 +18,7 @@ public partial class SelfTest
         Battle? Running() => main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion());
         Button Named(string name) => Find<Button>(main).Single(b => b.Name == name && b.IsVisibleInTree());
         bool Has(string name) => Find<Button>(main).Any(b => b.Name == name && b.IsVisibleInTree());
-        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Equals(text, StringComparison.OrdinalIgnoreCase));
+        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && Read(l.Text).Equals(text, StringComparison.OrdinalIgnoreCase));
         Task Hit(string name) => Click(Named(name).GetGlobalRect().GetCenter(), MouseButton.Left);
         OwnPaper Paper() => Find<OwnPaper>(main).Single();
         var pulls = new List<double>(); // the longest picture of each pull
@@ -359,7 +359,7 @@ public partial class SelfTest
         Battle? Running() => main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion());
         Button Named(string name) => Find<Button>(main).Single(b => b.Name == name && b.IsVisibleInTree());
         bool Has(string name) => Find<Button>(main).Any(b => b.Name == name && b.IsVisibleInTree());
-        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Equals(text, StringComparison.OrdinalIgnoreCase));
+        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && Read(l.Text).Equals(text, StringComparison.OrdinalIgnoreCase));
         Task Hit(string name) => Click(Named(name).GetGlobalRect().GetCenter(), MouseButton.Left);
 
         SampleRecord.Use();

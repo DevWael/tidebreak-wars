@@ -47,7 +47,7 @@ public partial class SelfTest
         Campaign.PretendStars();
         Evenings.Clear();
         Battle? Now() => main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion());
-        bool Says(string words) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Contains(words));
+        bool Says(string words) => Find<Label>(main).Any(l => l.IsVisibleInTree() && Read(l.Text).Contains(words));
         (Session host, Mate friend) = await SitWithFriend("Sami", "germany");
         Session his = friend.Session;
 

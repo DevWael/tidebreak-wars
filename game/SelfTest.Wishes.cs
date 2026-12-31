@@ -11,7 +11,7 @@ public partial class SelfTest
         Button Named(string name) => Find<Button>(main).Single(b => b.Name == name && b.IsVisibleInTree());
         async Task Hit(string name) { await Click(Named(name).GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(3); }
         async Task Choose(string band, string option) { await Hit(band); await Hit(option); await Tap(Key.Escape); await Frames(3); }
-        bool Says(string words) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Contains(words));
+        bool Says(string words) => Find<Label>(main).Any(l => l.IsVisibleInTree() && Read(l.Text).Contains(words));
         static MatchSetup[] Many() => [.. Enumerable.Range(1, 40).Select(seed => MatchChoice.Setup((ulong)seed))];
         static bool Apart(MatchSetup of) => Seating.Deal(of, MatchChoice.Plan)!.Distinct().Count() == of.Players.Length && of.Players.Select(p => p.Colour).Distinct().Count() == of.Players.Length && of.Players.All(p => p.Colour is >= 0 and < Sides.Colours);
 
