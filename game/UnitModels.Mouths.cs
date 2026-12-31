@@ -42,4 +42,7 @@ public partial class UnitModels
     /// <summary>The next small lightning of a machine, or null when it has none.</summary>
     public (Vector3 From, Vector3 To)? ArcOf(int unit, UnitType type, int n) =>
         Dressing.Shows && Arcs.TryGetValue(type.Model, out var arcs) && arcs[n % arcs.Length] is var (from, to) ? (_pose[unit] * from, _pose[unit] * to) : null;
+
+    /// <summary>A point of a machine, where it is in the picture now.</summary>
+    public Vector3 On(int unit, Vector3 of) => _pose[unit] * of;
 }
