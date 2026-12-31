@@ -3,9 +3,11 @@ import numpy as np
 
 import details as d
 import paints
+import yard as y_
 from houses import aircon
 from kit import Forge
 from make_models import lattice, lines, noise, smooth
+from make_models import unit as unit_
 from PIL import Image, ImageDraw, ImageFont
 from shapes import FONT
 
@@ -98,11 +100,47 @@ def workshop(s):
     return np.array([1.0, 0.70, 0.30]) * (0.04 + low + lamp)[..., None], 0.8, 0.0, 0.12 + 0.5 * lamp, 0
 
 
+def steelframe(s):
+    """Grey-blue beams with a joint now and then."""
+    colour, *rest = paints.enamel(s, (0.78, 0.83, 0.88))
+    return colour, *rest
+
+
+def plateteam(s):
+    """The plates of the dome: each was painted on another day."""
+    colour, *rest = paints.Paint.team(s)
+    turn, up = np.arctan2(s.P[..., 2], s.P[..., 0]) / (np.pi / 4), s.b / max(float(s.high), 0.01) * 4
+    own = lattice(np.stack([np.floor(turn), np.floor(up), turn * 0], -1), 95)
+    return colour * (0.80 + 0.30 * own)[..., None], *rest
+
+
+def hall(s):
+    """A hall behind a front of glass: a gallery, lamps in rows, desks with screens, people, and a map of the sea on the wall behind."""
+    u, v = s.a, s.b / np.maximum(s.high, 0.01)
+    colour = np.zeros(s.P.shape) + np.array([0.62, 0.52, 0.36]) * (0.75 + 0.5 * v)[..., None]
+    lamp = smooth(0.42, 0.30, np.abs((u / 0.95) % 1 - 0.5) * 2) * (np.abs(v - 0.93) < 0.025) + smooth(0.42, 0.30, np.abs((u / 0.95) % 1 - 0.5) * 2) * (np.abs(v - 0.46) < 0.018)
+    floor_, gallery = v < 0.07, np.abs(v - 0.52) < 0.022
+    rail = (np.abs(v - 0.645) < 0.008) | ((np.abs((u / 0.22) % 1 - 0.5) > 0.44) & (v > 0.54) & (v < 0.65))
+    chart = (np.abs(u - 0.35) < 1.05) & (v > 0.60) & (v < 0.86)
+    desk = (np.abs((u / 1.25) % 1 - 0.5) < 0.36) & (v > 0.07) & (v < 0.20)
+    screen = (np.abs((u / 1.25) % 1 - 0.5) < 0.17) & (v > 0.215) & (v < 0.30)
+    who = np.floor(u / 0.83)
+    man = lattice(np.stack([who, who * 0, who * 0], -1), 57) > 0.45
+    x = (u / 0.83) % 1 - 0.5
+    body = man & (np.abs(x) < 0.12) & (v > 0.07) & (v < 0.31) | man & (np.hypot(x * 0.83, (v - 0.355) * s.high) < 0.10)
+    glow = np.full(u.shape, 0.26) * (0.7 + 0.6 * v)
+    for where, paint, light in ((floor_ | gallery, (0.16, 0.13, 0.10), 0.05), (rail, (0.10, 0.10, 0.10), 0.02), (chart, (0.10, 0.36, 0.52), 0.32), (desk, (0.14, 0.11, 0.09), 0.03), (body, (0.09, 0.12, 0.17), 0.02), (screen, (0.35, 0.80, 0.95), 0.42)):
+        colour, glow = np.where(where[..., None], np.array(paint), colour), np.where(where, light, glow)
+    colour, glow = colour * (1 - lamp[..., None]) + np.array([1.0, 0.86, 0.60]) * lamp[..., None], glow + 0.45 * lamp
+    sky = smooth(0.72, 0.86, np.abs(((u * 0.8 - s.b) / 3.1) % 1 - 0.5) + 0.42) * 0.14    # and what the glass mirrors
+    return colour + sky[..., None] * np.array([0.6, 0.85, 1.0]), 0.12, 0.1, glow, 0
+
+
 PAD = (-9.2, 9.2, 2.85)
-for _paint in (lead, apron, aqua, homely, beam, pad, stripes, quay, plasma, magma, workshop):
+for _paint in (lead, apron, aqua, homely, beam, pad, stripes, quay, plasma, magma, workshop, steelframe, plateteam, hall):
     setattr(paints.Paint, _paint.__name__, staticmethod(_paint))
 paints.PAINTED |= {"lead", "apron", "pad", "quay"}
-paints.SOFT |= {"aqua", "homely", "beam", "pad", "plasma", "magma", "workshop"}
+paints.SOFT |= {"aqua", "homely", "beam", "pad", "plasma", "magma", "workshop", "hall"}
 
 
 # ---- Shapes that come again ----
@@ -241,19 +279,24 @@ def skylight(m, x, y, z, wide, deep, high=0.75, turned=0.0, name="skylight"):
 
 
 def window(m, wall, a, b, material="homely", rim_=0.09, hood=None):
-    """A window in a wall of four corners, with a frame, and a hood if wanted."""
+    """A window in a wall of four corners. Its glass lies deep in a frame that throws a shade, with a sill, and a hood if wanted."""
     p = [d.on(wall, u, v, 0.03) for u, v in ((a[0], b[0]), (a[1], b[0]), (a[1], b[1]), (a[0], b[1]))]
     normal = np.cross(p[1] - p[0], p[3] - p[0])
     normal /= np.linalg.norm(normal)
     with m.only(0, 2):
         m.face(p, material)
+    along, up = (p[1] - p[0]) / np.linalg.norm(p[1] - p[0]), (p[3] - p[0]) / np.linalg.norm(p[3] - p[0])
+    t, out = rim_ * 2.0, normal * rim_ * 3.4
+    corners = [p[0] - along * t - up * t, p[1] + along * t - up * t, p[2] + along * t + up * t, p[3] - along * t + up * t]
+    with m.only(0, 2):
+        m.solid([q for k in range(4) for q in ([corners[k], corners[(k + 1) % 4], corners[(k + 1) % 4] + out, corners[k] + out], [corners[k] + out, corners[(k + 1) % 4] + out, p[(k + 1) % 4] + out, p[k] + out], [p[k] + out, p[(k + 1) % 4] + out, p[(k + 1) % 4], p[k]])], "enamel", 0.02)
     with m.only(0, 1):
-        for k in range(4):
-            m.tube(p[k] + normal * 0.03, p[(k + 1) % 4] + normal * 0.03, rim_, "pale", 4, False)
+        q = [p[0] - along * t * 1.7 - up * t * 1.05, p[1] + along * t * 1.7 - up * t * 1.05]
+        m.solid([[q[0] + out * 1.5 - up * 0.08, q[1] + out * 1.5 - up * 0.08, q[1] + out * 1.5 + up * 0.03, q[0] + out * 1.5 + up * 0.03], [q[0] + out * 1.5 + up * 0.03, q[1] + out * 1.5 + up * 0.03, q[1] + up * 0.05, q[0] + up * 0.05], [q[1] + out * 1.5 - up * 0.08, q[0] + out * 1.5 - up * 0.08, q[0] - up * 0.08, q[1] - up * 0.08]], "steelframe")
     if hood:
         along = (p[1] - p[0]) / np.linalg.norm(p[1] - p[0]) * 0.2
         u, v = p[3] - along + [0, 0.12, 0], p[2] + along + [0, 0.12, 0]
-        o = normal * 0.45
+        o = normal * 0.80
         with m.only(0, 2):
             m.solid([[u + o - [0, 0.16, 0], v + o - [0, 0.16, 0], v + [0, 0.04, 0], u + [0, 0.04, 0]], [u + o - [0, 0.26, 0], v + o - [0, 0.26, 0], v + o - [0, 0.16, 0], u + o - [0, 0.16, 0]]], hood)
 
@@ -300,6 +343,7 @@ def command():
     """NATO's Harbour Command: a great blue dome on a ring of glass, over a white house with eight sides. Behind it stands the tower of the harbour master, and a radar turns on it."""
     m = Forge(2048, 91)
     m.rounder = 0.92
+    m.told, m.stood, m.foot, m.clean, m.gain = True, True, 0.6, 0.15, 1.10
     # The ground, with a step around it and a drive to the gate.
     base = cut(-12.95, 12.95, -12.95, 12.95, 3.0, 3.0, 3.0, 4.2)
     m.slab(base, 0, 0.6, "apron", "apron", inset=0.012, bevel=0.07)
@@ -318,18 +362,18 @@ def command():
     with m.only(0, 2):
         m.solid(sides(inset(body, -0.22), 0.6, 1.25, inset(body, -0.10)) + [[[x, 1.25, z] for x, z in inset(body, -0.10)]], "shadow", 0.04)
     walls = sides(body, 1.2, 4.9, upper)
-    m.solid(walls, "enamel", 0.05)
+    m.solid(walls, "cast", 0.05)
     rim(m, inset(body, -0.05), 0.95, 4.72, 5.35, 5.30, "team", "team", "team", 0.06)
     inside = rim(m, inset(body, 0.55), 0.42, 5.2, 5.95, roof, "enamel", "enamel", "enamel", 0.06)
     level(m, inside, roof, "lead")
     # Buttresses: large ones that climb over the parapet.
     for x in (-4.1, 4.1):
-        buttress(m, (x, 9.45), (0, 1), 0.75, 0.6, 6.25, 1.15, 0.55, name="front pillar")
+        buttress(m, (x, 9.45), (0, 1), 0.75, 0.6, 6.25, 1.15, 0.55, "cast", name="front pillar")
     for s in (-1, 1):
         for z in (4.0, 0.9, -2.2, -5.3):
-            buttress(m, (s * 9.4, z), (s, 0), 0.70, 0.6, 6.2, 1.45, 0.50, name=f"side pillar {s}")
+            buttress(m, (s * 9.4, z), (s, 0), 0.70, 0.6, 6.2, 1.45, 0.50, "cast", name=f"side pillar {s}")
     for x in (-5.4, -1.8, 1.8):
-        buttress(m, (x, -9.2), (0, -1), 0.70, 0.6, 6.2, 1.45, 0.50, name="back pillar")
+        buttress(m, (x, -9.2), (0, -1), 0.70, 0.6, 6.2, 1.45, 0.50, "cast", name="back pillar")
     # Between them roofs of glass over the offices on both sides.
     for s in (-1, 1):
         for z in (2.45, -0.65, -3.75):
@@ -341,9 +385,6 @@ def command():
                 m.box([s * 10.78, 2.2, z], [0.16, 0.18, 2.4], "enamel")
     # Windows in the walls that stand aslant, louvres behind.
     joints(m, walls)
-    for wall in (walls[7], walls[5]):
-        for t in (0.13, 0.41, 0.69):
-            window(m, wall, (t, t + 0.18), (0.42, 0.78), hood="team")
     for wall in (walls[1], walls[3]):
         for t in (0.16, 0.56):
             window(m, wall, (t, t + 0.28), (0.42, 0.78), hood="team")
@@ -351,8 +392,8 @@ def command():
         d.louvres(m, walls[2], a, (0.25, 0.70), 8, 0.10, "pale", 0.08)
     # The gate in its portal, and its broad roof.
     for s in (-1, 1):
-        m.box([s * 2.55, 2.55, 10.05], [0.9, 3.9, 1.3], "enamel", bevel=0.07)
-    m.box([0, 4.35, 10.05], [6.0, 0.75, 1.3], "enamel", bevel=0.07)
+        m.box([s * 2.55, 2.55, 10.05], [0.9, 3.9, 1.3], "cast", bevel=0.07)
+    m.box([0, 4.35, 10.05], [6.0, 0.75, 1.3], "cast", bevel=0.07)
     m.face([[-2.12, 0.8, 9.72], [2.12, 0.8, 9.72], [2.12, 4.0, 9.72], [-2.12, 4.0, 9.72]], "black")
     m.box([0, 3.94, 10.35], [4.0, 0.12, 0.2], "beam", bottom=True)
     m.part = 1
@@ -367,17 +408,28 @@ def command():
     m.solid([canopy, [low[0], low[1], canopy[1], canopy[0]], [low[1], low[2], canopy[2], canopy[1]], [low[3], low[0], canopy[0], canopy[3]], low[::-1]], ["team", "enamel", "enamel", "enamel", "pale"], 0.05)
     with m.only(0, 2):
         for s in (-1, 1):
-            m.box([s * 3.15, 4.80, 11.4], [0.34, 0.36, 3.0], "enamel", bevel=0.05)
-            m.tube([s * 3.0, 0.6, 12.5], [s * 3.0, 4.3, 12.5], 0.15, "enamel", 8, ends=False)
+            a, b = s * 3.15 - 0.17, s * 3.15 + 0.17    # a kerb that follows the slope of the roof
+            q = lambda x, z, up: [x, 4.45 + (12.85 - z) * 0.5 / 2.85 + up, z]
+            m.solid(y_.outwards([[q(x, 12.9, -0.2), q(x, 10.0, -0.2), q(x, 10.0, 0.16), q(x, 12.9, 0.16)] for x in (a, b)] + [[q(a, z, -0.2), q(b, z, -0.2), q(b, z, 0.16), q(a, z, 0.16)] for z in (12.9, 10.0)] + [[q(a, 12.9, up), q(b, 12.9, up), q(b, 10.0, up), q(a, 10.0, up)] for up in (-0.2, 0.16)]), "enamel", 0.04)
+            m.tube([s * 3.0, 0.6, 12.5], [s * 3.0, 4.3, 12.5], 0.17, "steelframe", 8, ends=False)
+            m.tube([s * 3.0, 2.9, 12.5], [s * 3.0, 4.45, 11.2], 0.09, "steelframe", 6, ends=False), m.tube([s * 3.0, 3.1, 12.5], [s * 1.7, 4.2, 12.5], 0.08, "steelframe", 6, ends=False)
+            m.box([s * 3.0, 0.72, 12.5], [0.55, 0.24, 0.55], "concrete", bevel=0.03)
     # The terrace around the dome, the ring of glass, and the dome with its ribs.
-    big(m, [0, roof, 0], [(6.35, 0), (6.25, 1.35), (5.95, 1.45), (5.30, 1.45)], ["enamel", "enamel", "lead"], 32, None, (0, 1, 3), (0, 1))
+    big(m, [0, roof, 0], [(6.35, 0), (6.25, 1.35), (5.95, 1.45), (5.30, 1.45)], ["cast", "cast", "lead"], 32, None, (0, 1, 3), (0, 1))
     big(m, [0, roof + 1.4, 0], [(5.30, 0), (5.30, 1.50)], "aqua", 32)
     big(m, [0, roof + 2.75, 0], [(5.45, 0), (5.80, 0.12), (5.80, 0.55), (5.55, 0.72), (5.12, 0.76)], "enamel", 32, None, (1, 2, 4), (1, 4))
     y = roof + 3.45
     bow = [(5.15 * np.cos(t), 4.25 * np.sin(t)) for t in np.linspace(0, np.pi / 2 - 0.20, 9)]
-    big(m, [0, y, 0], bow, "team", 32, None, (0, 2, 4, 6, 8), (0, 3, 6, 8))
+    big(m, [0, y, 0], bow, "plateteam", 32, None, (0, 2, 4, 6, 8), (0, 3, 6, 8))
     with m.only(0, 2):
         ribs(m, 0, y, 0, bow, 8, 0.62, 0.17, start=np.pi / 8, far=(0, 2, 4, 6, 8))
+    with m.baked():    # plates of the dome, riveted to one another
+        for k in (2, 4, 6):
+            m.hose([[bow[k][0] * np.cos(t), y + bow[k][1], bow[k][0] * np.sin(t)] for t in np.linspace(0, 2 * np.pi, 97)], 0.045, "team", 5)
+        for t in np.arange(8) * np.pi / 4:
+            m.hose([[r * np.cos(t), y + h, r * np.sin(t)] for r, h in bow], 0.045, "team", 5)
+        for t in np.arange(16) * np.pi / 8 + np.pi / 16:
+            for k in (1, 2, 3, 4, 5): m.bolts([[bow[k][0] * np.cos(t), y + bow[k][1], bow[k][0] * np.sin(t)]], [np.cos(t), 0.5, np.sin(t)], 0.05, "team")
     big(m, [0, y + 4.02, 0], [(1.45, 0), (1.45, 0.24), (1.25, 0.34), (0.80, 0.34), (0.80, 0.85), (0.95, 0.90), (0.40, 1.20)], ["enamel", "enamel", "enamel", "beam", "enamel", "enamel"], 18, "enamel", (1, 3, 4, 6), (1, 6))
     with m.only(0, 1):
         for t in np.linspace(0, 2 * np.pi, 9)[:-1]:
@@ -385,7 +437,7 @@ def command():
             m.tube([5.32 * c, roof + 1.45, 5.32 * s], [5.36 * c, roof + 2.9, 5.36 * s], 0.17, "enamel", 6, ends=False)
     # The tower of the harbour master.
     tx, tz = TOWER
-    big(m, [tx, 0.5, tz], [(2.55, 0), (2.45, 0.7), (1.95, 0.9), (1.75, 7.0), (2.55, 8.2), (2.65, 8.45)], ["enamel"] * 5, 24, None, (0, 2, 3, 5), (0, 3, 5))
+    big(m, [tx, 0.5, tz], [(2.55, 0), (2.45, 0.7), (1.95, 0.9), (1.75, 7.0), (2.55, 8.2), (2.65, 8.45)], ["cast"] * 5, 24, None, (0, 2, 3, 5), (0, 3, 5))
     big(m, [tx, 8.95, tz], [(2.42, 0), (2.88, 1.45)], "aqua", 24)
     big(m, [tx, 10.38, tz], [(3.0, -0.10), (3.12, 0.05), (3.12, 0.36), (2.70, 0.52)], "enamel", 24, None, (0, 2, 3), (0, 3))
     big(m, [tx, 10.90, tz], [(2.70, 0), (2.0, 0.24), (0.6, 0.38)], "team", 24, "team", (0, 2), (0, 2))
@@ -432,8 +484,123 @@ def command():
     tank(m, -10.6, 0.6, -10.3, 1.15, 2.0), tank(m, -7.9, 0.6, -11.3, 1.15, 2.0)
     for x, z in ((-12.2, 5.6), (-5.3, 12.3), (12.2, 9.2), (12.3, -4), (-12.3, -4), (5.0, 12.3)):
         lamp_post(m, x, 0.6, z)
+    _lived_in(m, walls, roof)
     m.write(words("01"), [7.2, 0.6, 11.2], UP, [0, 0, -1], 1.7, colour=(0.90, 0.90, 0.88), strong=0.9)
     return m
+
+
+def _glass_front(m, wall, deep):
+    a, b = np.array(wall[1])[[0, 2]], np.array(wall[0])[[0, 2]]
+    n2 = unit_([a[1] - b[1], b[0] - a[0]])
+    n2 = n2 if n2 @ (a + b) > 0 else -n2
+    middle = (a + b) / 2
+    m.place(middle[0], 0, middle[1], np.arctan2(n2[0], n2[1]))
+    w, y0, y1 = 2.55, 0.85, 4.35
+    m.box([0, 0.72, deep / 2], [2 * w + 0.5, 0.26, deep + 0.3], "concrete", bevel=0.04)
+    m.face([[-w, y0, deep - 0.22], [w, y0, deep - 0.22], [w, y1, deep - 0.22], [-w, y1, deep - 0.22]], "hall")
+    for s in (-1, 1): m.face([[s * w, y0, deep - 0.2], [s * w, y0, -0.2], [s * w, y1, -0.2], [s * w, y1, deep - 0.2]][::s], "hall")
+    with m.only(0, 2):
+        m.box([0, y1 + 0.14, deep / 2 + 0.12], [2 * w + 0.7, 0.30, deep + 0.75], "steelframe", bevel=0.03, bottom=True)
+        m.box([0, y1 + 0.32, deep / 2 + 0.12], [2 * w + 0.5, 0.08, deep + 0.60], "team")
+        for x in np.linspace(-w, w, 5):
+            with m.same("glass post"): m.box([x, (y0 + y1) / 2, deep - 0.08], [0.15, y1 - y0, 0.30], "steelframe", bevel=0.02)
+        for y in (y0 + 0.08, 2.55): m.box([0, y, deep - 0.10], [2 * w, 0.14, 0.24], "steelframe", bottom=True)
+        for s in (-1, 1): m.box([s * (w + 0.02), (y0 + y1) / 2, 0.05], [0.16, y1 - y0, 0.3], "steelframe")
+    with m.only(0, 1):
+        for x in np.linspace(-w, w, 5): m.tube([x, y1 - 0.75, deep + 0.03], [x, y1 + 0.05, deep + 0.45], 0.045, "steelframe", 5)
+    m.place()
+
+
+def _lived_in(m, walls, roof):
+    """What years in the harbour have left at the feet, on the walls and on the roof of the Harbour Command."""
+    g = 0.6
+    out = lambda wall: np.cross(np.subtract(wall[1], wall[0]), np.subtract(wall[3], wall[0]))
+    # Fronts of glass, two storeys high, with the hall of the staff behind them. The one on the right stands out, beside the pad there is no room for that.
+    _glass_front(m, walls[7], 1.05), _glass_front(m, walls[5], 0.42)
+    # Beams of steel climb over the walls between the pillars, behind and in front.
+    for wall, spots in ((walls[1], (0.06, 0.94)), (walls[3], (0.06, 0.94))):
+        n = unit_(out(wall))
+        for t in spots:
+            foot, head = d.on(wall, t, -0.12, 0.06), d.on(wall, t, 1.0, 0.06)
+            side = unit_(np.cross([0, 1, 0], n)) * 0.13
+            with m.only(0, 2):
+                m.solid([[foot - side + n * 0.26, foot + side + n * 0.26, head + side + n * 0.40, head - side + n * 0.40], [foot + side + n * 0.26, foot + side, head + side, head + side + n * 0.40], [foot - side, foot - side + n * 0.26, head - side + n * 0.40, head - side]], "steelframe", 0.02)
+    # A stair of iron outside, from the yard to the roof.
+    y_.stair(m, [12.0, g, 3.6], [12.0, 5.95, -3.2], [1, 0, 0], 1.05, "steelframe")
+    with m.only(0, 2):
+        m.box([11.0, 5.95, -3.85], [3.1, 0.12, 1.3], "steel", bottom=True)
+        for x, z in ((12.45, -3.3), (12.45, -4.4), (11.55, -4.4)): m.tube([x, g, z], [x, 5.9, z], 0.07, "steelframe", 6, ends=False)
+    y_.railing(m, [[12.5, 6.01, -3.2], [12.5, 6.01, -4.45], [9.6, 6.01, -4.45]], 0.95, "steelframe", 1.0)
+    # The harbour master walks around his tower.
+    tx, tz = TOWER
+    big(m, [tx, 7.35, tz], [(1.9, -0.55), (3.25, 0.0), (3.25, 0.16), (1.9, 0.18)], ["steelframe", "steelframe", "steel"], 20, None, (0, 1, 2, 3), (0, 1, 3))
+    y_.railing(m, [[tx + 3.15 * np.sin(t), 7.5, tz + 3.15 * np.cos(t)] for t in np.linspace(0, 2 * np.pi, 13)], 0.9, "steelframe", 5)
+    # A mast with dishes, and trays with cables from it.
+    y_.lattice_mast(m, -5.6, roof, -5.6, 6.2, 1.0, "steelframe", 3)
+    with m.only(0, 1):
+        m.box([-3.4, roof + 0.16, -5.55], [3.6, 0.10, 0.42], "steel", bottom=True), m.box([-1.55, roof + 0.16, -6.4], [0.42, 0.10, 2.0], "steel", bottom=True)
+        for k in (-0.1, 0.0, 0.1): m.hose([[-5.2, roof + 0.26, -5.55 + k], [-1.7, roof + 0.26, -5.55 + k], [-1.55 + k, roof + 0.26, -5.9], [-1.55 + k, roof + 0.26, -7.3]], 0.05, "black", 4)
+        for y in (1.55, 1.75): m.box([-0.9, y + 0.6, -9.43], [1.5, 0.06, 0.30], "steel", bottom=True)
+    # Rain comes down at the corners, beside the front and behind.
+    for wall, t in ((walls[7], 0.95), (walls[5], 0.05)):
+        p, n = d.on(wall, t, 0.0, 0.03), out(wall)
+        y_.downpipe(m, (p[0], p[2]), (n[0], n[2]), g, 4.65)
+        y_.drain(m, p[0] + n[0] / np.linalg.norm(n) * 0.75, g, p[2] + n[2] / np.linalg.norm(n) * 0.75, 0.55, 0.55, np.arctan2(n[0], n[2]))
+    for wall, t in ((walls[1], 0.5), (walls[3], 0.3), (walls[2], 0.15), (walls[2], 0.86)):
+        m.stain("water", d.on(wall, t, 0.98), 3.2, 1.1)
+    # Behind: a door for the crew, machines that cool the house, and what they drink.
+    y_.steps(m, 4.35, g, g + 0.01, -9.6, 1.3, 1, 0.3, np.pi)
+    y_.door(m, [4.35, g, -9.53], [0, 0, -1], 1.0, 2.05, "team")
+    y_.cooler(m, [2.65, 3.55, -9.24], [0, 0, -1]), y_.cooler(m, [-3.7, 3.4, -9.24], [0, 0, -1]), y_.fuse_box(m, [-4.55, 1.95, -9.28], [0, 0, -1])
+    # A lift in a shaft of glass, from the yard to the roof.
+    m.box([0.0, 4.5, -10.05], [2.1, 7.8, 1.75], "aqua")
+    with m.only(0, 2):
+        for x in (-1.05, 1.05):
+            for z in (-10.92, -9.25):
+                with m.same("lift post"): m.box([x, 4.5, z], [0.24, 7.9, 0.24], "steelframe", bevel=0.03)
+        for y_at in (0.75, 3.3, 5.9): m.box([0, y_at, -10.05], [2.3, 0.26, 1.95], "steelframe", bevel=0.03, bottom=True)
+    m.box([0.0, 8.6, -10.05], [2.6, 0.45, 2.2], "team", taper=(0.85, 0.85), bevel=0.05, bottom=True)
+    with m.only(0, 1): m.box([0.0, 1.9, -10.96], [1.1, 2.1, 0.10], "steel", bevel=0.02), m.box([0.0, 8.95, -10.05], [1.0, 0.4, 0.9], "lead", bevel=0.03)
+    # Two white balls that hide aerials.
+    for x, z, r in ((6.0, 5.5, 1.30), (7.0, -5.75, 0.85)):
+        with m.only(0, 2): m.lathe([x, roof, z], [(r * 0.75, 0), (r * 0.62, 0.9)], "steelframe", 14)
+        big(m, [x, roof + 0.75 + r, z], [(r * np.sin(t), -r * np.cos(t)) for t in np.linspace(0.55, np.pi - 0.02, 9)], "cast", 18, None, (0, 2, 4, 6, 8), (0, 3, 5, 8))
+    # Who paints the dome walks around it, and climbs over it.
+    dome = roof + 3.45
+    y_.railing(m, [[5.62 * np.sin(t), dome + 0.05, 5.62 * np.cos(t)] for t in np.linspace(0, 2 * np.pi, 25)], 0.85, "steelframe", 5)
+    arc = [(5.33 * np.cos(t), 4.43 * np.sin(t)) for t in np.linspace(0, np.pi / 2 - 0.25, 12)]
+    with m.only(0, 1), m.thin():
+        for side in (-0.28, 0.28): m.hose([[side, dome + h, r] for r, h in arc], 0.045, "steelframe", 5)
+        for k in range(1, 45):
+            r, h = (np.interp(k / 45 * 11, range(12), [q[j] for q in arc]) for j in (0, 1))
+            m.tube([-0.28, dome + h, r], [0.28, dome + h, r], 0.028, "steelframe", 4)
+    y_.seat(m, 3.0, g, -11.9, 0.3, 1.6), y_.pots(m, 5.5, g, -9.85, (0, 0, -1), 2)
+    y_.barrels(m, -3.7, g, -12.0, "drum_blue", 0.15, 4), y_.drum(m, -1.3, g, -12.1, 0.62, 0.62, 0.5), y_.drum(m, 0.35, g, -12.0, 0.45, 0.5, 0.0, False)
+    y_.pipe_run(m, [[-8.0, g + 0.35, -10.2], [-8.0, g + 0.35, -9.2], [-7.2, g + 0.35, -8.3]], 0.11, "steel"), y_.pipe_run(m, [[-9.45, g + 0.30, -10.6], [-9.05, g + 0.30, -11.0]], 0.11, "steel")
+    m.stain("oil", [-9.2, g, -9.9], 1.3), m.stain("oil", [-7.0, g, -11.9], 0.8), m.stain("rust", [-10.6, 2.4, -9.2], 1.8, 0.6), m.stain("rust", [-7.9, 2.4, -10.2], 1.8, 0.5)
+    # The sides: people work here all day.
+    y_.bicycle(m, 11.12, g, -0.45, np.pi / 2), y_.trough(m, 12.35, g, 5.6, 1.6, 0.6, np.pi / 2)
+    y_.pots(m, 11.2, g, 1.75, (0, 0, 1), 3, "pot 2")
+    y_.crate(m, 11.9, g, -6.4, (1.1, 0.75, 0.8), 0.2), y_.crate(m, 11.85, g + 0.75, -6.45, (0.7, 0.5, 0.6), 0.5), y_.crate(m, 11.7, g, -7.55, (0.9, 0.8, 0.8), -0.1)
+    y_.kennel(m, -12.1, g, -1.5, np.pi / 2 + 0.2), y_.barrels(m, -11.8, g, -6.9, "drum_ochre", 0.4, 5), y_.seat(m, -11.2, g, -4.1, np.pi / 2 * -1, 1.7)
+    y_.trough(m, -12.3, g, 4.6, 2.2, 0.62, np.pi / 2)
+    m.stain("earth", [-11.4, g, -1.4], 1.2)
+    # In front: tyres have come and gone, a sign for whoever comes in, what a crew paints at its door.
+    m.stain("tyres", [0.3, 0.82, 13.2], [0.1, 0.82, 9.9], 1.7), m.stain("tyres", [5.2, g, 13.0], [9.4, g, 6.6], 1.5), m.stain("tyres", [-3.4, g, 13.0], [-8.6, g, 5.3], 1.3)
+    m.stain("oil", [9.0, g, 9.3], 0.9), m.stain("oil", [6.0, g, 10.4], 0.5)
+    y_.manhole(m, -4.4, g, 11.0)
+    y_.poster(m, "habit", [2.55, 2.3, 10.71], [0, 0, 1], 0.74, False), y_.poster(m, "number", [-2.55, 2.3, 10.71], [0, 0, 1], 0.70, False)
+    y_.trough(m, 4.0, g, 10.9, 1.5, 0.62), y_.trough(m, -4.0, g, 11.9, 1.3, 0.5)
+    for s in (-1, 1): m.stain("water", [s * 2.55, 4.7, 10.7], 2.4, 0.9)
+    # The roof: aerials, a dish, an iron stair to the terrace, a bench that nobody was meant to know about.
+    y_.aerial(m, -5.2, roof, 7.0, 2.2, 4, -0.7), y_.dish(m, 5.35, roof, -6.4, 0.55, 2.6), y_.dish(m, -8.1, roof, 4.3, 0.42, -0.9)
+    y_.ladder(m, (0, 6.32), (0, 0, 1), roof, roof + 1.5, 0.5)
+    y_.seat(m, -5.6, roof, 6.4, 0.75, 1.5), y_.pots(m, -4.6, roof, 7.2, (1, 0, 0.2), 2)
+    y_.pipe_run(m, [[-7.2, roof + 0.12, 0.2], [-6.75, roof + 0.12, 1.4], [-6.9, roof + 0.12, 1.9]], 0.10, "steel")
+    for x, z in ((-7.15, -4.7), (-7.35, -1.8), (2.5, -7.25), (-3.2, -7.2)): m.stain("rust", [x + 0.9, roof + 0.3, z + 0.7], 0.9, 1.0), m.stain("oil", [x + 0.8, roof, z + 0.9], 0.8)
+    # The dome and the tower: gulls, salt and rain.
+    for t in np.arange(9) * 2 * np.pi / 9 + 0.35: m.stain("water", [5.6 * np.cos(t), roof + 3.0, 5.6 * np.sin(t)], 1.4, 0.7)
+    for t in np.arange(7) * 2 * np.pi / 7: m.stain("lime", [TOWER[0] + 3.0 * np.cos(t), 11.2, TOWER[1] + 3.0 * np.sin(t)], 0.9, 0.5), m.stain("water", [TOWER[0] + 1.9 * np.cos(t), 7.6, TOWER[1] + 1.9 * np.sin(t)], 4.2, 0.6)
 
 
 TOWER = (8.35, -8.35)
@@ -724,11 +891,12 @@ def sentinel():
 def skyguard():
     """NATO's turret against aircraft: two boxes of four missiles that look up into the sky, and a white dish between them, on a low base with cut corners."""
     m = Forge(1024, 95)
+    m.told, m.stood, m.recast, m.foot = True, True, True, 0.34
     m.small = True
     m.slab(cut(-2.85, 2.85, -2.85, 2.85, 1.1), 0, 0.34, "concrete", inset=0.02, bevel=0.05)
     foot, top = cut(-2.55, 2.55, -2.55, 2.55, 0.95), cut(-2.05, 2.05, -2.05, 2.05, 0.85)
     walls = sides(foot, 0.32, 1.75, top)
-    m.solid(walls, "enamel", 0.06)
+    m.solid(walls, "cast", 0.06)
     joints(m, walls[0::2], 1.4)
     rim(m, inset(top, -0.14), 0.42, 1.55, 2.02, 1.72, "team", "team", "team", 0.05)
     level(m, inset(top, 0.25), 1.75, "lead")
@@ -765,7 +933,21 @@ def skyguard():
         m.tube([0, 0, 0], [0, 0.62, 0], 0.05, "gun", 5), m.lathe([0, 0.55, 0], [(0.15, 0), (0.15, 0.16)], "gun", 8, cap="gun")
     m.place()
     m.part = 0
+    _watched(m)
     return m
+
+
+def _watched(m):
+    """The Skyguard Battery has stood in the rain and has been loaded many times."""
+    g = 0.34
+    for a in np.arange(8) * np.pi / 4 + 0.3: m.stain("water", [2.2 * np.sin(a), 1.7, 2.2 * np.cos(a)], 1.3, 0.8)
+    for x, z in ((2.3, 2.3), (-2.3, 2.3), (2.3, -2.3), (-2.3, -2.3)): m.stain("rust", [x, 1.35, z], 0.9, 0.5)
+    y_.ladder(m, (0.9, -2.52), (0, 0, -1), g, 1.95, 0.44), y_.fuse_box(m, [-0.75, 1.0, -2.45], [0, 0, -1], 0.5, 0.62, 0.5)
+    y_.crate(m, -2.62, g, 0.55, (0.38, 0.34, 0.8), 0.0), y_.crate(m, -2.62, g + 0.34, 0.55, (0.34, 0.26, 0.62), 0.1), y_.barrel(m, 2.6, g, -0.75, "drum_ochre")
+    y_.pipe_run(m, [[2.42, 0.95, 0.2], [2.72, 0.95, 0.2], [2.72, g, 0.2]], 0.055, "steel", False, True)
+    y_.railing(m, [[1.5, 2.02, -1.85], [1.85, 2.02, -1.5], [1.85, 2.02, 1.3]], 0.5, "gun", 0.8, 1)
+    m.stain("soot", [0, 1.9, -1.9], 1.5), m.stain("oil", [0, 1.76, -1.2], 0.9), m.stain("wet", [2.6, g, 0.3], 0.5)
+    y_.poster(m, "habit", [0.0, 1.0, 2.42], [0, 0.12, 1], 0.55, False)
 
 
 # ---- Fusion Plant ----
@@ -773,13 +955,14 @@ def skyguard():
 def power():
     """NATO's power station: two round reactors with blue domes. The plasma shines out between their coils and through the glass on top; a glowing pipe joins them."""
     m = Forge(1024, 96)
+    m.told, m.stood, m.recast, m.foot = True, True, True, 0.4
     m.rounder = 1.0
     m.slab(cut(-5.94, 5.94, -4.44, 4.44, 1.2), 0, 0.4, "apron", "apron", inset=0.012, bevel=0.05)
     bow = [(2.36 * np.cos(t), 2.2 * np.sin(t)) for t in np.linspace(0, np.pi / 2 - 0.42, 7)]
     for s in (-1, 1):
         x, z = s * 3.2, -0.55
         with m.same("reactor"):
-            big(m, [x, 0.38, z], [(2.66, 0), (2.60, 0.45), (2.25, 0.62)], "enamel", 26, None, (0, 1, 2), (0, 2))
+            big(m, [x, 0.38, z], [(2.66, 0), (2.60, 0.45), (2.25, 0.62)], "cast", 26, None, (0, 1, 2), (0, 2))
             big(m, [x, 0.95, z], [(2.12, 0), (2.12, 4.6)], "plasma", 26)
             for y in (1.55, 2.80, 4.05):
                 big(m, [x, y, z], [(2.12, 0), (2.42, 0.08), (2.42, 0.62), (2.12, 0.70)], "enamel", 26, None, (0, 1, 2, 3), ())
@@ -821,7 +1004,24 @@ def power():
             d.louvres(m, [[s * 4.55 - 0.7, 0.5, 3.73], [s * 4.55 + 0.7, 0.5, 3.73], [s * 4.55 + 0.7, 1.7, 3.73], [s * 4.55 - 0.7, 1.7, 3.73]], (0.1, 0.9), (0.15, 0.85), 5, 0.05, "pale", 0)
     for s in (-1, 1):
         lamp_post(m, s * 2.5, 0.4, 3.9)
+    _powered(m)
     return m
+
+
+def _powered(m):
+    """The Fusion Plant: pipes that sweat, transformers that leak, a crew that waits."""
+    g = 0.4
+    for s in (-1, 1):
+        for t in np.arange(8) * np.pi / 4 + 0.2 * s: m.stain("water", [s * 3.2 + 2.5 * np.cos(t), 5.6, -0.55 + 2.5 * np.sin(t)], 1.5, 0.7), m.stain("rust", [s * 3.2 + 2.45 * np.cos(t + 0.35), 1.5, -0.55 + 2.45 * np.sin(t + 0.35)], 1.0, 0.4)
+        for t in np.arange(6) * np.pi / 3: m.stain("water", [s * 3.2 + 1.9 * np.cos(t), 7.2, -0.55 + 1.9 * np.sin(t)], 1.4, 0.6)
+        m.stain("oil", [s * 4.55, g, 2.5], 0.95), m.stain("rust", [s * 4.55 + 0.4, 1.8, 3.75], 1.1, 0.5), m.stain("rust", [s * 5.45, 0.8, -1.6], 0.6, 0.6)
+        y_.railing(m, [[s * 5.7, g, 3.0], [s * 5.7, g, 1.2]], 0.85)
+        m.sign("power", [s * 4.55 + 0.42, 0.85, 3.79], [0, 0, 1], 0.36, last=1)
+    y_.cooler(m, [1.58, 1.55, 1.7], [1, 0, 0], 0.7, 0.52), y_.downpipe(m, (-1.56, 1.35), (-1, 0), g, 2.6, 0.06), y_.drain(m, -2.0, g, 1.35, 0.4, 0.4)
+    y_.aerial(m, 1.25, 2.6, 1.35, 1.7, 4), y_.seat(m, 0.95, g, 4.05, 0.0, 1.1, False), y_.pots(m, -1.9, g, 3.6, (0, 0, -1), 2)
+    y_.barrels(m, 1.95, g, -3.55, "drum_blue", 0.2, 4), y_.drum(m, -1.75, g, -3.75, 0.45, 0.45, 0.4), y_.crate(m, 5.35, g, 0.4, (0.65, 0.5, 0.8), 0.1)
+    y_.manhole(m, 1.9, g, 3.3, 0.28), y_.poster(m, "habit", [-1.585, 1.7, 2.75], [-1, 0, 0], 0.62, False)
+    m.stain("water", [0, 2.7, 3.78], 1.9, 1.2), m.stain("tyres", [2.9, g, 4.6], [2.9, g, 2.0], 0.9)
 
 
 # ---- Brine Extractor ----
@@ -829,6 +1029,7 @@ def power():
 def extractor():
     """NATO's extractor: a white tripod over a glowing vent. A pipe with blue collars brings the brine up, and the steam turns a large wheel on top."""
     m = Forge(1024, 97)
+    m.told, m.stood, m.recast, m.foot = True, True, True, 0.38
     m.slab(cut(-4.58, 4.58, -4.58, 4.58, 2.65), 0, 0.38, "apron", "apron", inset=0.02, bevel=0.05)
     # The vent in its collar.
     big(m, [0, 0.36, 0.35], [(2.72, 0), (2.62, 0.48), (2.24, 0.52), (2.16, 0.06)], ["enamel", "enamel", "dark"], 24, None, (0, 1, 2, 3), (0, 1))
@@ -877,7 +1078,23 @@ def extractor():
         m.tube([1.5, 9.4, -1.5], [1.5, 10.8, -1.5], 0.06, "gun", 4)
         m.lathe([1.5, 10.6, -1.5], [(0.14, 0), (0.14, 0.24)], "red", 6, cap="red")
     lamp_post(m, 1.6, 0.38, 4.0), lamp_post(m, 4.1, 0.38, 0.0)
+    _drilled(m)
     return m
+
+
+def _drilled(m):
+    """The Brine Extractor: salt where brine has dried, rust below each collar, mud around the vent."""
+    g = 0.38
+    for y in (2.3, 4.5, 6.7):
+        for t in (0.3, 1.7, 3.4, 4.9): m.stain("rust", [0.7 * np.sin(t), y, 0.1 + 0.7 * np.cos(t)], 1.7, 0.4)
+    for x, z in ((-3.35, 1.75), (3.35, 1.75), (0, -3.55)): m.stain("rust", [x * 0.95, 2.6, z * 0.95], 1.9, 0.7), m.stain("lime", [x, 1.25, z], 0.9, 1.3), m.stain("bare", [x, g, z], 1.3)
+    for x, h, r in ((3.05, 3.38, 1.22), (-3.05, 2.48, 0.95)):
+        for t in np.arange(6) * np.pi / 3: m.stain("lime" if int(t * 2) % 2 else "rust", [x + r * np.sin(t), h, -1.7 + r * np.cos(t)], h * 0.7, 0.45)
+    m.stain("earth", [0, g, 2.6], 1.8), m.stain("oil", [-1.6, g, 3.2], 0.8), m.stain("wet", [1.7, g, -2.6], 1.0), m.stain("soot", [0, 9.4, 0], 2.0)
+    y_.ladder(m, (4.27, -1.75), (1, 0, 0), g, 3.3, 0.4), y_.fuse_box(m, [-1.75, 1.1, 4.1], [0, 0, 1], 0.5, 0.6, 0.4)
+    y_.barrels(m, -4.05, g, 0.0, "drum_ochre", 0.1, 3, False), y_.crate(m, 1.5, g, 3.85, (0.75, 0.5, 0.55), 0.2), y_.drum(m, 0.35, g, 4.1, 0.36, 0.38, 0.9)
+    y_.pipe_run(m, [[3.05, 0.75, -2.9], [3.05, 0.75, -3.3], [2.2, 0.75, -3.75], [1.6, 0.75, -3.95], [1.6, g, -3.95]], 0.10, "steel", True, True)
+    y_.railing(m, [[-1.9, g, 2.95], [-2.6, g, 1.9]], 0.8)
 
 
 # ---- Airfield ----
