@@ -193,6 +193,27 @@ public class ThoughtTests
         for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] != me && world.TypeOf(i).IsBuilding) world.Health[i] = world.TypeOf(i).Health * 100;
     }
 
+    /// <summary>What flies only once goes for the dearest thing that it can destroy, and only as many as that takes.</summary>
+    [Fact]
+    public void Hornets_wait_for_something_dear()
+    {
+        var match = new Match(MatchSetup.Bases(5, BotLevel.Admiral).With("russia", "germany") with { Map = Map.PracticeBases, MapKnown = true });
+        World world = match.World;
+        int me = Enumerable.Range(0, match.Players.Length).First(p => match.BuilderOf(p) != null), home = world.Map.Home(world.StartOf(me), Mover.Land);
+        while (world.Tick < 5 * Tide.TicksPerSecond) match.Step();
+        List<int> hornets = Put(world, world.Types.Find("hornets"), (byte)me, home, 8);
+        int there = world.Map.Home(world.StartOf(1 - me), Mover.Land), far = (home / world.Map.Width + (there / world.Map.Width - home / world.Map.Width) / 2) * world.Map.Width + home % world.Map.Width + (there % world.Map.Width - home % world.Map.Width) / 2;
+        Put(world, world.Types.Find("sparrow"), (byte)me, far, 1); // it sees them, and the hornets do not
+        int cheap = Put(world, world.Types.Find("riflemen"), (byte)(1 - me), far, 1)[0], dear = Put(world, world.Types.Find("panther"), (byte)(1 - me), far, 1)[0];
+        for (int i = 0; i < 2; i++) world.Stances[i == 0 ? cheap : dear] = Stance.HoldFire;
+        int seen = match.Log.Count;
+        for (int t = 0; t < 6 * Tide.TicksPerSecond && !match.Log.Skip(seen).Any(l => l.Command.Kind == OrderKind.Attack && l.Command.Units.Any(u => hornets.Any(h => world.IdOf(h) == u))); t++) match.Step();
+        Command[] sent = [.. match.Log.Skip(seen).Select(l => l.Command).Where(c => c.Kind == OrderKind.Attack && c.Units.Any(u => hornets.Any(h => world.IdOf(h) == u)))];
+        Assert.NotEmpty(sent);
+        Assert.All(sent, c => Assert.Equal(world.IdOf(dear), c.Target));
+        Assert.InRange(sent[0].Units.Length, 1, 7);
+    }
+
     /// <summary>The second gun took the place of the dome, and hardly anybody built one on a large coast any more.</summary>
     [Fact]
     public void A_dome_has_its_place_beside_two_guns()
