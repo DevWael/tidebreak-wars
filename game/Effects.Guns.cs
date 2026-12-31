@@ -38,6 +38,8 @@ public partial class Effects
 
     /// <summary>Whether the next shot comes from an aircraft: what it fires goes straight ahead, not up.</summary>
     public bool Aloft { get; set; }
+    /// <summary>And where its nose points: the fire of a rocket goes back along the wing, also when the target lies right below.</summary>
+    public Vector3 Nose { get; set; }
 
     /// <summary>How strong a weapon looks: 1 is the gun of a tank.</summary>
     public static float Might(Weapon gun) => Math.Clamp(Mathf.Sqrt(gun.Damage / 120f) * (gun.Blast > 3000 ? 1 + gun.Blast / 40000f : 1), 0.4f, 2.3f);
@@ -160,7 +162,7 @@ public partial class Effects
     {
         float might = Math.Clamp(Mathf.Sqrt(gun.Damage / 90f), 0.6f, 2.2f);
         bool drone = gun.Flight == Flight.Drone;
-        Vector3 up = Aloft ? (way with { Y = way.Y * 0.3f }).Normalized() : gun.Flight == Flight.Rocket || drone ? (way + Vector3.Up * 0.9f).Normalized() : (way + Vector3.Up * 0.3f).Normalized();
+        Vector3 up = Aloft ? (Nose + way * 0.3f).Normalized() : gun.Flight == Flight.Rocket || drone ? (way + Vector3.Up * 0.9f).Normalized() : (way + Vector3.Up * 0.3f).Normalized();
         Add(Kind.Light, from, Vector3.Zero, (Aloft ? 3.2f : 5.5f) * might, 0, 0.2f, dress.Hot * (Aloft ? 0.32f : 0.5f), wait);
         if (drone)
         {
