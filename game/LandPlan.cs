@@ -127,11 +127,16 @@ public sealed partial class LandPlan
             }
         });
         foreach (StartPlace start in _plan.Starts) Clear(start.Land, BaseOf(start));
-        foreach (int[] place in _plan.Vents.SelectMany(v => v.Places).SelectMany(p => p).Concat(_plan.Salvage.SelectMany(s => s).SelectMany(s => s))) Clear(place, 13);
+        foreach (int[] place in _plan.Vents.SelectMany(v => v.Places).SelectMany(p => p).Concat(_plan.Salvage.SelectMany(s => s).SelectMany(s => s)))
+        {
+            Clear(place, 13);
+            _fights.Add((new Vector2(place[0], place[1]) / 1000, 85));
+        }
         foreach (FortPlace fort in _plan.Forts ?? [])
         {
             // A fortress as large as a town has people in its streets: there only its middle and its gates stay free.
             Clear(fort.Place, fort.Reach > 80 ? 30 : fort.Reach * 2 + 6);
+            _fights.Add((new Vector2(fort.Place[0], fort.Place[1]) / 1000, fort.Reach * 2 + 55));
             if (fort.Reach <= 80) continue;
             foreach (int[] gate in fort.Gates ?? []) Clear(gate, 16);
             _towns.Add((new Vector2(fort.Place[0], fort.Place[1]) / 1000, fort.Reach * 2 + 6));
@@ -270,7 +275,7 @@ public sealed partial class LandPlan
             if (_dice.NextSingle() > _style.Tilled + (home < 110 ? 0.25f : 0) - 0.0011f * Math.Max(0, home - 160) - 0.035f * Math.Max(0, high - 9)) continue;
             (Vector2 _, Vector2 along, _) = sites[(int)(of / 2 / 32 / 4096 / 4096)];
             float turn = Mathf.PosMod(Mathf.Atan2(along.Y, along.X) + ((of & 1) == 1 ? 0 : Mathf.Pi / 2), Mathf.Pi);
-            Fields.Add(new Field(_style.Choose(_dice.NextSingle(), home, area, ToBase(middle) < Calm), middle, turn, area, _dice.NextSingle()));
+            Fields.Add(new Field(_style.Choose(_dice.NextSingle(), home, area, IsCalm(middle)), middle, turn, area, _dice.NextSingle()));
             numbers[of] = (short)Fields.Count;
         }
         Parallel.For(0, _high, z =>
@@ -287,6 +292,16 @@ public sealed partial class LandPlan
 
         static float Hash(int a, int b, int c) => Flora.Luck(a * 3.13f + c * 0.625f, b * 1.875f + c * 17.5f, c);
     }
+
+    /// <summary>Here battles happen: around bases, vents, what can be salvaged, and forts. The land is plain there, and rich in the corners of the map.</summary>
+    private bool IsCalm(Vector2 at)
+    {
+        if (ToBase(at) < Calm) return true;
+        foreach ((Vector2 middle, float reach) in _fights) if ((middle - at).LengthSquared() < reach * reach) return true;
+        return false;
+    }
+
+    private readonly List<(Vector2 Middle, float Reach)> _fights = [];
 
     private const float Calm = 60; // m around a base without borders and bright crops
 
@@ -309,7 +324,7 @@ public sealed partial class LandPlan
             if (number == 0 || Math.Abs(_edge[c]) > 1.2f) continue;
             Field field = Fields[number - 1];
             bool wild = Landscape.Noise(field.Middle.X, field.Middle.Y, 260, 77) > 0.05f;
-            if (_style.BorderOf(field.Crop, field.Luck, wild) is not { } with || ToBase(field.Middle) < Calm || field.Area < 420 && with != "palms") continue; // a hedge around a corner of land is no field
+            if (_style.BorderOf(field.Crop, field.Luck, wild) is not { } with || ToBase(field.Middle) < Calm || with != "palms" && (field.Area < 420 || IsCalm(field.Middle) && field.Luck > 0.3f)) continue; // a hedge around a corner of land is no field
             if (Onto(Middle(c), number) is not { } start || Crowded(start.At, part * 0.93f)) continue;
             var chain = new List<Action>();
             bool tied = false; // it meets another one
@@ -338,7 +353,7 @@ public sealed partial class LandPlan
                     bool gate = !gates[number] && n > 1 && _road[cell] < 9;
                     if (gate) gates[number] = true;
                     else if (Chance(_style.Gaps)) continue;
-                    if (with == "hedge" && !gate && Chance(0.5f))
+                    if (with == "hedge" && !gate && Chance(0.28f) && !IsCalm(at))
                     {
                         var tree = new Landscape.Thing(Chance(0.035f) ? "lone" : "hedgerow", at.X + Any(-0.6f, 0.6f), at.Y + Any(-0.6f, 0.6f), Any(0.62f, 0.95f), Any(0, 6), 0.25f);
                         chain.Add(() => Trees.Add(tree));
@@ -393,7 +408,7 @@ public sealed partial class LandPlan
     {
         string hay = _style.Hay;
         bool bales = hay == "bale";
-        if (ToBase(field.Middle) < Calm) return;
+        if (IsCalm(field.Middle)) return;
         switch (field.Crop)
         {
             case Crop.Stubble or Crop.Hay:

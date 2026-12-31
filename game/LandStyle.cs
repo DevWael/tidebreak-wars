@@ -1,7 +1,7 @@
 namespace TidebreakWars.Game;
 
 /// <summary>Where a thing belongs. Flat: where the sea goes away twice a day. Beach: it swims when the sea comes.</summary>
-public enum LandSpot { Village, Meadow, Flat, Beach, Water, Ditch }
+public enum LandSpot { Village, Meadow, Flat, Beach, Water, Ditch, Outside, Landing }
 
 /// <summary>What people grow, build and leave lying about on a coast. A coast that was drawn or conquered takes the line of the one it is like.</summary>
 /// <param name="Tilled">How much of the free land is worked, 0 to 1.</param>
@@ -43,7 +43,7 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
     {
         ["storm-coast"] = _granite with { Known = [("bakery", 10, LandSpot.Village, 2.0f), ("footbridge", 12, LandSpot.Ditch, 3), ("flock", 6, LandSpot.Meadow, 3)] },
         ["bay"] = _granite with { Known = [("creperie", 10, LandSpot.Village, 2.0f), ("oysters", 14, LandSpot.Flat, 4), ("flock", 12, LandSpot.Meadow, 3)], Long = 110, Wide = 50, Tilled = 0.92f },
-        ["wadden-sea"] = _granite with { Known = [("rolls", 10, LandSpot.Village, 2.0f), ("footbridge", 16, LandSpot.Ditch, 3), ("flock", 26, LandSpot.Meadow, 3), ("smokehouse", 4, LandSpot.Village, 2.6f)], Long = 120, Wide = 40, Tilled = 0.8f, Homes = new(_west) { ["fishing-hut"] = ["a2", "a4", "h2", "h1", "h3"] }, Hedge = "fence" },
+        ["wadden-sea"] = _granite with { Known = [("rolls", 10, LandSpot.Village, 2.0f), ("footbridge", 16, LandSpot.Ditch, 3), ("flock", 30, LandSpot.Meadow, 3), ("mill", 6, LandSpot.Outside, 4), ("jetty", 5, LandSpot.Landing, 3), ("smokehouse", 4, LandSpot.Village, 2.6f)], Long = 120, Wide = 40, Tilled = 0.8f, Homes = new(_west) { ["fishing-hut"] = ["a2", "a4", "h2", "h1", "h3"] }, Hedge = "fence" },
         ["fjords"] = _wooden with { Known = [("landing", 10, LandSpot.Village, 2.0f), ("smokehouse", 5, LandSpot.Village, 2.6f), ("flock", 8, LandSpot.Meadow, 3)] },
         ["white-sea"] = _wooden with { Known = [("ryba", 10, LandSpot.Village, 2.0f), ("reindeer", 16, LandSpot.Meadow, 3.4f), ("smokehouse", 5, LandSpot.Village, 2.6f)], Tilled = 0.34f, Yard = ["logs", "sledge", "tent", "outhouse", "crates", "logs", "tent"], Hedge = "fence", Wall = "fence" },
         ["ember"] = _wooden with { Known = [("wool", 10, LandSpot.Village, 2.0f), ("horses", 14, LandSpot.Meadow, 3), ("flock", 12, LandSpot.Meadow, 3)], Tilled = 0.42f, Homes = new(_wooden.Homes) { ["fishing-hut"] = ["n4", "n3", "n1", "n5", "n4"] }, Hedge = "wall", Hay = "haycock" },
