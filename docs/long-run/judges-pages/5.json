@@ -1,0 +1,212 @@
+{
+ "allies-there": {
+  "clear": 7,
+  "lean": 6,
+  "fits": 8,
+  "right": 6,
+  "picture": 7,
+  "worst": "Eight locked, grey building cards fill the panel and bury the two usable ones.",
+  "change": "Shrink the locked buildings and let the two usable ones lead.",
+  "broken": "Arabic, both sizes: the Fusion Plant card has no gold frame, though the hint asks for it; English has it."
+ },
+ "coast-left": {
+  "clear": 7,
+  "lean": 5,
+  "fits": 6,
+  "right": 6,
+  "picture": 8,
+  "worst": "The attack panel holds six small blocks of facts, all equally loud.",
+  "change": "Cut the panel to enemy, strengths and prize, with larger type.",
+  "broken": "Arabic, both sizes: the panel covers White Cape, the target, and the attack arrow. Arabic 1280: the small map picture is missing. English, both: \"again.\" stands alone on a line."
+ },
+ "controls": {
+  "clear": 5,
+  "lean": 4,
+  "fits": 3,
+  "right": 7,
+  "picture": 5,
+  "worst": "Labels at the right of the controller are cut off with large letters.",
+  "change": "Wrap every controller label inside the frame at one letter size.",
+  "broken": "English 1280: \"Hold: All on th\", \"Hold: attack-\" and \"turn the view\" are cut at the frame. Arabic 1280: the label for Y is shrunk until hardly readable."
+ },
+ "graphics": {
+  "clear": 7,
+  "lean": 5,
+  "fits": 8,
+  "right": 7,
+  "picture": 6,
+  "worst": "A dozen equal dropdowns look like a form, and nothing leads.",
+  "change": "Put the four quality levels large on top and fold away the details.",
+  "broken": "Arabic, both sizes: the double arrow on the \"use medium\" button points right, against the reading direction."
+ },
+ "isle-kneels": {
+  "clear": 5,
+  "lean": 7,
+  "fits": 7,
+  "right": 7,
+  "picture": 8,
+  "worst": "The leg diagram is a cluster of equal green circles without an obvious target.",
+  "change": "Make the one part to hit now glow and dim all others.",
+  "broken": "1280, both languages: the top bar and diagram cover the walking island, the subject of the moment."
+ },
+ "late-base": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 8,
+  "right": 8,
+  "picture": 7,
+  "worst": "Twelve small dark vehicle cards look alike and take long to tell apart.",
+  "change": "Enlarge the vehicle pictures and make those that can be bought brighter.",
+  "broken": ""
+ },
+ "match-keys": {
+  "clear": 6,
+  "lean": 5,
+  "fits": 7,
+  "right": 7,
+  "picture": 5,
+  "worst": "Three layers of small dark buttons compete, and the keyboard keys are tiny.",
+  "change": "Make the keyboard the page: large, with each action written on its key.",
+  "broken": "Arabic, both sizes: comma and full stop appear as nearly invisible dots where English has words."
+ },
+ "missions": {
+  "clear": 9,
+  "lean": 7,
+  "fits": 8,
+  "right": 9,
+  "picture": 7,
+  "worst": "Half of the mission list is an empty dark box under five plain rows.",
+  "change": "Give each mission a picture so the list fills its panel.",
+  "broken": ""
+ },
+ "own-high": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 7,
+  "right": 7,
+  "picture": 7,
+  "worst": "A large hole gapes in the right panel, and small symbols stay unexplained.",
+  "change": "Shorten the right panel and give the free space to the map.",
+  "broken": "Arabic 1280: the map is unfinished, with a loading ring and no start places or forts. Arabic, both: the undo arrow points left, towards forward."
+ },
+ "parts-battle": {
+  "clear": 2,
+  "lean": 2,
+  "fits": 4,
+  "right": 5,
+  "picture": 3,
+  "worst": "Loose samples lie around a half empty panel with no purpose to see.",
+  "change": "Remove this page from what players see, or group samples in a full grid.",
+  "broken": "Arabic, both sizes: the title \"PARTS\" is English. English 1920: \"Attack-move\" touches both edges of its button."
+ },
+ "players-list": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 7,
+  "right": 9,
+  "picture": 8,
+  "worst": "The pop-up hides the map while one chooses a place on it.",
+  "change": "Open the panel beside the map so the start places stay visible.",
+  "broken": "All four: the panel covers the map and most start places. 1280: it also cuts over the edge line of the player's team."
+ },
+ "rebuild-work": {
+  "clear": 7,
+  "lean": 5,
+  "fits": 8,
+  "right": 7,
+  "picture": 7,
+  "worst": "The loss box says the same thing three times: text, label and bar.",
+  "change": "Keep only the title, the picture and the bar in the loss box.",
+  "broken": "Arabic, both sizes: the gold edge of the \"400 money back\" note stays on the left."
+ },
+ "replays": {
+  "clear": 8,
+  "lean": 6,
+  "fits": 7,
+  "right": 9,
+  "picture": 7,
+  "worst": "Every row carries small details, so results and names drown in one grey list.",
+  "change": "Make rows taller with larger names and results, and drop the clock time.",
+  "broken": "1280, both languages: the last row is cut at the panel edge and its date is sliced in half."
+ },
+ "saves-delete": {
+  "clear": 9,
+  "lean": 8,
+  "fits": 9,
+  "right": 9,
+  "picture": 6,
+  "worst": "A small plain box floats on a nearly black page.",
+  "change": "Show the picture of the save inside the box.",
+  "broken": ""
+ },
+ "sharp-battle": {
+  "clear": 5,
+  "lean": 7,
+  "fits": 5,
+  "right": 7,
+  "picture": 5,
+  "worst": "The task \"The sea comes\" does not say what one must do.",
+  "change": "Replace the task line with one short order.",
+  "broken": "English, both sizes: \"No raider is left\" touches its number 0 / 6. 1280, both: the view shows an empty land corner, far from the fight."
+ },
+ "sound": {
+  "clear": 8,
+  "lean": 4,
+  "fits": 8,
+  "right": 9,
+  "picture": 5,
+  "worst": "The large column chart repeats the six sliders and fills half the page.",
+  "change": "Remove the column chart, or make its columns the sliders themselves.",
+  "broken": ""
+ },
+ "start-harbour": {
+  "clear": 8,
+  "lean": 8,
+  "fits": 8,
+  "right": 9,
+  "picture": 8,
+  "worst": "The chosen mode hides in tiny letters under Rules, and no harbour is marked.",
+  "change": "Mark the harbour on the map and show the mode large above it.",
+  "broken": "All four: the map shows two start marks for a match of four players."
+ },
+ "start-wadden": {
+  "clear": 9,
+  "lean": 8,
+  "fits": 8,
+  "right": 9,
+  "picture": 9,
+  "worst": "Blurred bands above and below make the map look too small for its frame.",
+  "change": "Let the map fill its frame completely.",
+  "broken": "All four: the map shows two start marks for a match of four players."
+ },
+ "together-goodbye": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 7,
+  "right": 8,
+  "picture": 7,
+  "worst": "The row of tiny trophy tiles with flags is a riddle in the corner.",
+  "change": "Drop the trophy tiles and give their space to the four players.",
+  "broken": "1920, both languages: the feet of the four player cards stand at different heights, without a clear step."
+ },
+ "together-isle": {
+  "clear": 9,
+  "lean": 8,
+  "fits": 8,
+  "right": 9,
+  "picture": 9,
+  "worst": "The walking island's name sits small at the bottom, beside the big map name.",
+  "change": "Set the island's name as large as the map name.",
+  "broken": "1280, both languages: the trophy next to Nour, there at 1920, is missing."
+ },
+ "victory-best": {
+  "clear": 8,
+  "lean": 6,
+  "fits": 8,
+  "right": 9,
+  "picture": 7,
+  "worst": "The new medal, the best news, sits small beside a large empty dark area.",
+  "change": "Put the medal large in the centre and shrink the point curves.",
+  "broken": ""
+ }
+}

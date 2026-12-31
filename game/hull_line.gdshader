@@ -33,7 +33,8 @@ float outside(vec2 p, float wide, float half_) {
 
 void fragment() {
 	float half_ = 0.5 * (hull.y - hull.z), luck = told.g * 40.0;
-	float off = outside(at, hull.x, half_);
+	float off = outside(at, hull.x, half_), body_off = outside(at, told.b * 0.105, told.b * 0.5);
+	if (off > 3.4 && body_off > 1.1) discard; // neither foam nor rings nor the body reach farther
 	vec2 drift = vec2(0.03, 0.02) * sin(TIME * 0.5 + luck), pattern = texture(sea_foam, on_map / 11.0 + drift).rb;
 	float lace = texture(sea_foam, on_map.yx / 3.7 - drift * 2.0).r;
 	// The sea breathes along the side: it is higher at the bow, then at the stern.
@@ -45,12 +46,13 @@ void fragment() {
 	// Thick right at the side, torn into threads and bubbles a little farther out.
 	float foam = smoothstep(1.06 - 0.86 * band, 1.62 - 0.80 * band, 0.55 * pattern.x + 0.50 * lace + 0.16 * swell) * smoothstep(0.0, 0.15, band);
 	// Thin rings go out from it.
-	float ring = smoothstep(0.75, 1.0, sin(off * 2.6 - TIME * 1.4 + luck + pattern.y * 2.0)) * smoothstep(3.4, 0.6, off) * smoothstep(0.1, 0.6, off) * 0.16;
+	float ring = smoothstep(0.75, 1.0, sin(off * 2.6 - TIME * 1.4 + luck + pattern.y * 2.0)) * smoothstep(3.4, 0.6, off) * smoothstep(0.1, 0.6, off) * 0.12 * smoothstep(0.25, 0.8, gathers) * smoothstep(0.35, 0.65, lace);
 	// Wet and dark beside the hull, and the body that lies below.
 	float dark = smoothstep(1.3, -0.1, off) * 0.42;
-	float below = smoothstep(1.1, -0.7, outside(at, told.b * 0.105, told.b * 0.5)) * hull.w * 0.74;
+	float below = smoothstep(1.1, -0.7, body_off) * hull.w * 0.74;
 	dark = max(dark, below);
-	float all = max(foam * 0.82 + ring + dark * (1.0 - foam), 0.001);
+	float all = foam * 0.82 + ring + dark * (1.0 - foam);
+	if (all < 0.003) discard; // less than the screen can show
 	ALBEDO = mix(mix(vec3(0.004, 0.018, 0.028), vec3(0.34, 0.50, 0.53), ring / all), vec3(0.58, 0.66, 0.68), clamp(foam * 0.82 / all, 0.0, 1.0)) * (1.0 - mist);
 	ALPHA = clamp(all, 0.0, 1.0) * smoothstep(0.35, 0.8, sight) * (1.0 - 0.6 * mist);
 	ROUGHNESS = 0.7;

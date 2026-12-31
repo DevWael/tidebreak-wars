@@ -1,0 +1,222 @@
+{
+ "allies-asks": {
+  "clear": 5,
+  "lean": 6,
+  "fits": 7,
+  "right": 7,
+  "picture": 6,
+  "worst": "The ally's request is only a small mark; one cannot tell what he wants.",
+  "change": "Show the ally's face with his request and one answer button.",
+  "broken": "The gold frame around the Fusion Plant is missing in both Arabic pictures."
+ },
+ "coast-defend": {
+  "clear": 8,
+  "lean": 6,
+  "fits": 7,
+  "right": 8,
+  "picture": 8,
+  "worst": "The card holds too many small rows between the title and the button.",
+  "change": "Cut the win and lose rows to one line with icons.",
+  "broken": "Arabic, both sizes: the general's words leave one lonely word on a second line."
+ },
+ "coast-stand": {
+  "clear": 5,
+  "lean": 8,
+  "fits": 7,
+  "right": 8,
+  "picture": 8,
+  "worst": "Nothing says whose turn it is or what to do next.",
+  "change": "Make the lands one can attack glow and dim all others.",
+  "broken": ""
+ },
+ "faces-cards": {
+  "clear": 3,
+  "lean": 3,
+  "fits": 2,
+  "right": 2,
+  "picture": 5,
+  "worst": "Seven cards repeat the same sentence, and the last row is cut off.",
+  "change": "Give each face its own words and fit all cards on the page.",
+  "broken": "Arabic, both sizes: seven cards speak English. All four: last row is cut or covered; Arabic cards start at the left."
+ },
+ "home-new": {
+  "clear": 9,
+  "lean": 8,
+  "fits": 8,
+  "right": 7,
+  "picture": 9,
+  "worst": "The line under PLAY is tiny and reads like code.",
+  "change": "Replace the small line under PLAY with the mission name alone.",
+  "broken": "Arabic, both sizes: the play arrow of the quick match points right; the version and time are very small at 1920."
+ },
+ "language": {
+  "clear": 8,
+  "lean": 6,
+  "fits": 7,
+  "right": 8,
+  "picture": 5,
+  "worst": "The same names stand in two grids, and the rest is empty.",
+  "change": "Join both choices into one list with a small speaker for voices.",
+  "broken": "Arabic, 1920: Español (Latinoamérica) is written smaller than its neighbours."
+ },
+ "loading-rival": {
+  "clear": 8,
+  "lean": 6,
+  "fits": 7,
+  "right": 9,
+  "picture": 8,
+  "worst": "Weapon and strength are small grey sentences nobody reads while loading.",
+  "change": "Cut weapon and strength to one icon and three words each.",
+  "broken": "English, 1920 and 1280: a line ends with one or two lonely words (\"50% less\", \"wave\")."
+ },
+ "medals-old": {
+  "clear": 8,
+  "lean": 8,
+  "fits": 8,
+  "right": 9,
+  "picture": 8,
+  "worst": "Locked medals are all the same grey, so the wall looks dull.",
+  "change": "Give locked medals a faint tint of their metal and dim their names.",
+  "broken": ""
+ },
+ "orders": {
+  "clear": 6,
+  "lean": 4,
+  "fits": 5,
+  "right": 8,
+  "picture": 4,
+  "worst": "The keyboard is tiny in a wide empty box; its letters cannot be read.",
+  "change": "Remove the small keyboard and give its room to the list.",
+  "broken": "Arabic, 1280: Latin and Arabic letters on the small keyboard lie over each other."
+ },
+ "pad-actions": {
+  "clear": 5,
+  "lean": 4,
+  "fits": 3,
+  "right": 7,
+  "picture": 5,
+  "worst": "Words beside the controller are cut off at the right edge in large letters.",
+  "change": "Show only the short press beside each button and drop the \"Hold\" part.",
+  "broken": "English, 1280: \"Hold: All on th\", \"Hold: attack-\" are cut and \"turn the view\" touches the edge. Arabic, 1280: the line at Y is tiny."
+ },
+ "place": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 7,
+  "right": 7,
+  "picture": 7,
+  "worst": "The rival's greeting takes a large card while one places a building.",
+  "change": "Hide the rival's card while a building is being placed.",
+  "broken": "All four: the rival's words leave one lonely word on the second line (\"yours?\")."
+ },
+ "power-4-near": {
+  "clear": 7,
+  "lean": 8,
+  "fits": 7,
+  "right": 7,
+  "picture": 7,
+  "worst": "The pictures on the build cards are small strips; the buildings look alike.",
+  "change": "Make the building pictures twice as high and lay the names over them.",
+  "broken": ""
+ },
+ "record": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 8,
+  "right": 7,
+  "picture": 6,
+  "worst": "A plain table with thin bars; a wide gap lies between name and numbers.",
+  "change": "Make the bars thick and start them right beside the country names.",
+  "broken": "Arabic, both sizes: the double arrow of \"wins in a row\" points right."
+ },
+ "rivals-revenge": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 7,
+  "right": 8,
+  "picture": 9,
+  "worst": "The speech bubble covers the mouth of the chosen general.",
+  "change": "Move the bubble off the face, above or beside the card.",
+  "broken": "All four: the bubble lies over the face. The line under each name is very small at 1280."
+ },
+ "saves": {
+  "clear": 8,
+  "lean": 6,
+  "fits": 6,
+  "right": 7,
+  "picture": 6,
+  "worst": "The right panel is half empty and the picture is the same stock scene.",
+  "change": "Show a real picture of the saved battle, filling the whole right panel.",
+  "broken": "Both 1280 pictures: the last row is cut through its text. Arabic: several save names are English (maybe typed by the player)."
+ },
+ "sharp-old": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 8,
+  "right": 8,
+  "picture": 7,
+  "worst": "Two equal pictures fight for the eye, and neither one leads.",
+  "change": "Make the battle scene large and lay the map small in its corner.",
+  "broken": "Arabic, 1920: the names of the last two stations are smaller than the others."
+ },
+ "start-country": {
+  "clear": 7,
+  "lean": 6,
+  "fits": 6,
+  "right": 7,
+  "picture": 8,
+  "worst": "The window lies over the page and cuts words behind it.",
+  "change": "Darken or hide everything behind the window of countries.",
+  "broken": "Both 1920: \"ENEMIES\" is cut to \"EMIES\" behind the window. Arabic: Ukraine's double arrow points right."
+ },
+ "start-seven": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 7,
+  "right": 9,
+  "picture": 8,
+  "worst": "The warning is a dark strip laid across the middle of the map.",
+  "change": "Drop the warning strip and let the red lines on the map speak.",
+  "broken": ""
+ },
+ "together-coast": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 8,
+  "right": 8,
+  "picture": 7,
+  "worst": "Who holds up the start is only small white text, easy to miss.",
+  "change": "Give the row of the player who is not ready a glowing edge.",
+  "broken": ""
+ },
+ "together-guest-mission": {
+  "clear": 6,
+  "lean": 6,
+  "fits": 6,
+  "right": 8,
+  "picture": 7,
+  "worst": "The big button \"Wait for me\" does not say that one is ready.",
+  "change": "Make the button a clear green ready switch.",
+  "broken": "English, 1920: \"Arms.\" stands alone on a second line. The guest's own task is smaller than the host's."
+ },
+ "together-sharp": {
+  "clear": 7,
+  "lean": 6,
+  "fits": 7,
+  "right": 8,
+  "picture": 7,
+  "worst": "\"Not ready\" stands three times in the list and again under START.",
+  "change": "Take the names out from under START and mark waiting players by colour.",
+  "broken": "The gold cup beside Nour is only in English, 1920; it is missing in the other three."
+ },
+ "victory-medals": {
+  "clear": 7,
+  "lean": 5,
+  "fits": 6,
+  "right": 8,
+  "picture": 6,
+  "worst": "The new medals are tiny and drowned in small lines of text.",
+  "change": "Show the three medals large with names only, without their conditions.",
+  "broken": "All four: \"Your first victory\" stands beside \"12 wins in a row\". Arabic: medal texts leave one lonely word on a line."
+ }
+}

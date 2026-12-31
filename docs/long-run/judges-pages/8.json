@@ -1,0 +1,212 @@
+{
+ "coast-continue": {
+  "clear": 7,
+  "lean": 5,
+  "fits": 6,
+  "right": 8,
+  "picture": 8,
+  "worst": "The side panel packs five small tables together and nothing in it leads.",
+  "change": "Cut the panel to enemy, strength and prize; drop the weather and side attack.",
+  "broken": "Arabic 1920: last word of the quote stands alone on its line. English: \"Walls and turrets\" touches its numbers."
+ },
+ "coast-night": {
+  "clear": 7,
+  "lean": 5,
+  "fits": 6,
+  "right": 8,
+  "picture": 8,
+  "worst": "Four enemy quotes fill the panel and leave lonely words on their lines.",
+  "change": "Keep only the leader's quote; show the others as portrait, name and level.",
+  "broken": "English, both sizes: lonely words \"move.\", \"you.\", \"ours.\" on second lines. Arabic: panel covers White Cape and Gull Rocks."
+ },
+ "defeat": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 8,
+  "right": 7,
+  "picture": 7,
+  "worst": "The points chart is thin, flat and says little about why one lost.",
+  "change": "Make the chart taller with thicker lines and larger final points.",
+  "broken": "Arabic, both sizes: the play triangle points right, away from its words."
+ },
+ "home-daily": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 7,
+  "right": 7,
+  "picture": 9,
+  "worst": "Fourteen ways to go, and Play and Quick Match look like the same thing.",
+  "change": "Move version, credits and How to play out of the top line into Settings.",
+  "broken": "Arabic 1280: the line under Quick Match is cut off with \"...\". Arabic: play triangle points right."
+ },
+ "keys": {
+  "clear": 5,
+  "lean": 4,
+  "fits": 5,
+  "right": 8,
+  "picture": 4,
+  "worst": "A wall of over fifty tiny key lines, like a printed manual.",
+  "change": "Show one group at a time and give the first-match keys the whole page.",
+  "broken": "English 1920: the panel runs under the bottom bar; its lower edge and the last line \"Powers\" touch the bar."
+ },
+ "loading-eight": {
+  "clear": 8,
+  "lean": 6,
+  "fits": 8,
+  "right": 9,
+  "picture": 7,
+  "worst": "Each card says the player twice: team name, shape, colour bar, flag, \"You You\".",
+  "change": "Drop the team line for single players; make portraits and flags larger.",
+  "broken": ""
+ },
+ "medals-empty": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 8,
+  "right": 9,
+  "picture": 7,
+  "worst": "Locked medals look nearly like won ones; the wide lower box is almost empty.",
+  "change": "Put the large chosen medal, its name and goal into the lower box.",
+  "broken": ""
+ },
+ "options": {
+  "clear": 7,
+  "lean": 5,
+  "fits": 7,
+  "right": 8,
+  "picture": 6,
+  "worst": "The small resolution table repeats what the quality buttons and list already say.",
+  "change": "Remove the resolution table and let the preview picture fill its panel.",
+  "broken": "Arabic, both sizes: the double arrow on the medium quality button points right, not left."
+ },
+ "own": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 7,
+  "right": 7,
+  "picture": 7,
+  "worst": "Right panel has a big hole in its middle; many small icons stay unclear.",
+  "change": "Close the hole in the right panel and give the space to the map.",
+  "broken": "Arabic, both sizes: \"Hook Island\" is in English. 1280: map still loading, no start places or forts shown."
+ },
+ "place-locked": {
+  "clear": 5,
+  "lean": 3,
+  "fits": 2,
+  "right": 7,
+  "picture": 5,
+  "worst": "The tall Foundry card lies over the placing line and cuts its words.",
+  "change": "Show only name, need and cost on a locked card, above the placing line.",
+  "broken": "All four: the card covers the placing line (English: \"Right-click ca\", \"F w\"; Arabic: its title is cut or hidden). Quote ends in a lonely word."
+ },
+ "power-3-gives": {
+  "clear": 7,
+  "lean": 5,
+  "fits": 6,
+  "right": 7,
+  "picture": 7,
+  "worst": "The card explains in small grey lines what its numbers already show.",
+  "change": "Cut the card to name, price, time, power and weakness.",
+  "broken": "Both languages: the speaker's quote leaves a lonely last word. Arabic: two-line building names nearly touch each other."
+ },
+ "record-empty": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 6,
+  "right": 9,
+  "picture": 6,
+  "worst": "A half-empty box with a logo floats over an otherwise empty page.",
+  "change": "Centre the words in a smaller box, without the repeated logo.",
+  "broken": ""
+ },
+ "rivals-new": {
+  "clear": 7,
+  "lean": 5,
+  "fits": 7,
+  "right": 9,
+  "picture": 9,
+  "worst": "The same row of flags stands above, below and on the cards.",
+  "change": "Remove the flag row beside the cup and keep only the count.",
+  "broken": ""
+ },
+ "saves-other": {
+  "clear": 8,
+  "lean": 6,
+  "fits": 6,
+  "right": 7,
+  "picture": 6,
+  "worst": "The right panel is empty in its lower half, and all pictures look alike.",
+  "change": "Make the preview larger so it fills the right panel down to Delete.",
+  "broken": "1280, both languages: the last row is cut through its red line; the scroll bar touches the rows."
+ },
+ "sharp-new": {
+  "clear": 9,
+  "lean": 7,
+  "fits": 8,
+  "right": 9,
+  "picture": 8,
+  "worst": "Empty stars on the chosen row turn black and are hard to see.",
+  "change": "Draw the chosen row's stars in the same light outline as the others.",
+  "broken": ""
+ },
+ "start-coasts": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 6,
+  "right": 8,
+  "picture": 7,
+  "worst": "The chosen coast is not marked in the grid; one tile sits alone.",
+  "change": "Put the chosen coast into the grid with a bright frame.",
+  "broken": "All four: blurred, stretched bands above and below the large map look like a picture fault."
+ },
+ "start-nobody": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 7,
+  "right": 9,
+  "picture": 8,
+  "worst": "The red warning names computer 4, but its line points to number 3.",
+  "change": "Remove the warning's words and let the red line alone show the danger.",
+  "broken": "All four: \"Computer 4\" does not match the map, where number 3 is the near one."
+ },
+ "structures": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 7,
+  "right": 7,
+  "picture": 7,
+  "worst": "Building pictures are small and dark, and look nearly the same.",
+  "change": "Make the building pictures larger and brighter, each filling its tile.",
+  "broken": "Arabic, both sizes: the orange frame on the tank tab is missing. Arabic two-line names nearly touch."
+ },
+ "together-guest-isle": {
+  "clear": 6,
+  "lean": 7,
+  "fits": 8,
+  "right": 8,
+  "picture": 9,
+  "worst": "\"Wait for me\" is the largest word, yet one only has to wait.",
+  "change": "Shrink the button to a quiet \"Not ready\"; let the Ready mark lead.",
+  "broken": "All four: home and target on the map have the same red. Arabic 1920: a cup stands beside the host only there."
+ },
+ "together-plan": {
+  "clear": 6,
+  "lean": 5,
+  "fits": 7,
+  "right": 8,
+  "picture": 7,
+  "worst": "The tournament tree is thin empty boxes, and its cup hangs apart.",
+  "change": "Draw the tree larger with portraits and join the final to the cup.",
+  "broken": "English 1920 and 1280: Mei and Sami stand in a different order in the first pair."
+ },
+ "victory-medals-five": {
+  "clear": 8,
+  "lean": 5,
+  "fits": 6,
+  "right": 8,
+  "picture": 7,
+  "worst": "Medals, records, chart and quote are packed small into one panel.",
+  "change": "Show the five medals large and drop the chart from this moment.",
+  "broken": "\"Your first victory\" stands beside \"12 wins in a row\", which cannot both be true. English: lonely words \"SEA\", \"CURRENT\"."
+ }
+}
