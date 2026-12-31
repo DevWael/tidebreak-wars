@@ -14,6 +14,8 @@ uniform sampler2DArray sea_waves : filter_linear_mipmap, repeat_enable;  // 64 m
 uniform sampler2DArray sea_crests : filter_linear_mipmap, repeat_enable; // how high it stands now and next, how much foam is there now and next
 uniform sampler2D sea_foam : filter_linear_mipmap, repeat_enable;        // how much foam it takes until a point is white: threads, streaks, patches. See tools/make_sea.py
 uniform sampler2D way_map : hint_default_black, filter_linear, repeat_disable; // which way the swell runs, for two heights of the sea: see SeaField.cs
+uniform sampler2D shelf_map : filter_linear, repeat_disable; // how high the ground looks, with shelves that wind, and the highest ground within a few metres: see SeaField.cs
+uniform float shelf_there; // 0 until it is ready
 uniform vec2 run_way = vec2(1.0, 0.0); // where the waves of the wind go to
 uniform vec4 world;
 uniform vec2 map_size;
@@ -60,6 +62,9 @@ void fragment() {
 	if (depth < 0.0) discard;
 	if (lens_level > -900.0 && lens_deep(CAMERA_POSITION_WORLD, normalize(place - CAMERA_POSITION_WORLD), -INV_VIEW_MATRIX[2].xyz, flow) > 0.0) discard; // that part of the lens is under water
 	vec2 fog = fog_at(place.xz);
+	// Only for the colour: the edge of a shelf winds a little and is soft. Land that rose in the match is not in that picture.
+	vec2 shelf = textureLod(shelf_map, at, 0.0).rg;
+	float drawn = shelf_there > 0.5 && shape.r < shelf.g + 0.5 ? level - shelf.r : low, deep_look = drawn + tongue.x;
 	vec4 sheet = fog.x < 0.97 || mist_colour.a > 0.0 ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
 	float covered = fog.x < 0.97 ? cloud_cover(fog.x, sheet.a) : 0.0;
 	if (covered >= 1.0) {
@@ -125,7 +130,7 @@ void fragment() {
 
 	float bubbles_wide = threads_far.r;
 	vec3 wade = vec3(0.045, 0.370, 0.360), sail = vec3(0.003, 0.108, 0.140), deep = vec3(0.003, 0.030, 0.076);
-	vec3 colour = mix(mix(wade, sail, smoothstep(0.95, 1.40, low + 0.06 * (bubbles_wide - 0.5))), deep, 1.0 - exp(-0.27 * max(depth - 1.7 + 0.35 * uneven, 0.0))); // at 1.2 m of the rules a tank stops: there the glowing green ends, and one sees it from every height. // the floor of the sea is full of hills: a harder change would show them as spots
+	vec3 colour = mix(mix(wade, sail, smoothstep(0.95, 1.40, drawn + 0.06 * (bubbles_wide - 0.5))), deep, 1.0 - exp(-0.27 * max(deep_look - 1.7 + 0.35 * uneven, 0.0))); // at 1.2 m of the rules a tank stops: there the glowing green ends, and one sees it from every height. // the floor of the sea is full of hills: a harder change would show them as spots
 	colour *= tint;
 	colour *= mix(vec3(1.0), vec3(0.20, 0.30, 0.34), weather_falls.z); // without the sun nothing glows in it
 	if (night.x > 0.0) colour = mix(colour, vec3(dot(colour, vec3(0.2, 0.5, 0.3))) * vec3(0.50, 0.78, 1.02), 0.72 * night.x);
@@ -136,8 +141,8 @@ void fragment() {
 	colour *= 1.0 - 0.34 * row_here * (1.0 - crest) - 0.22 * large * smoothstep(0.2, -1.8, top);
 	colour += vec3(0.004, 0.075, 0.072) * tint * lit_up * (0.55 + 1.6 * clamp(dot(lean, -way.xz) + 0.12, 0.0, 0.6)) * (1.0 - 0.6 * weather_falls.z);
 	colour *= clamp(1.0 + 1.5 * (lean.x + lean.y) * calm, 0.45, 1.8);
-	float cover = mix(0.10, 0.60, smoothstep(0.0, 0.92, depth));
-	cover = mix(cover, 0.96, smoothstep(0.95, 1.55, depth)) + 0.04 * smoothstep(1.7, 3.1, depth) /* deeper than 3.3 m the ground is not worked out: see ground.gdshader */;
+	float cover = mix(0.10, 0.60, smoothstep(0.0, 0.92, min(depth, max(deep_look, 0.0))));
+	cover = max(mix(cover, 0.96, smoothstep(0.95, 1.55, deep_look)), 0.96 * smoothstep(1.3, 2.4, depth)) + 0.04 * smoothstep(1.7, 3.1, depth) /* deeper than 3.3 m the ground is not worked out: see ground.gdshader */;
 
 	if (OUTPUT_IS_SRGB) colour = 1.7 * colour + vec3(0.001, 0.010, 0.017); // the simple renderer mixes light otherwise, and deep water came out black
 
@@ -158,7 +163,7 @@ void fragment() {
 	float much = smoothstep(0.5 + 1.3 * tongue.z * patches, 0.0, shore) * (0.10 + 0.85 * fresh * (0.4 + 0.6 * lively) + 0.35 * patches);
 	much = max(much, smoothstep(3.6 + 2.6 * tongue.z, 0.4, beach) * (0.16 + 0.72 * old * (0.35 + 0.65 * lively)));
 	// Breakers: a crest falls over where the water is not much deeper than the wave is high. In front it is white, behind it leaves a field that breaks up.
-	float breaks = smoothstep(high * 2.6, high * 1.1, depth) * smoothstep(0.03, 0.22, low) * smoothstep(0.06, 0.28, strong);
+	float breaks = smoothstep(high * 2.6, high * 1.1, depth) * smoothstep(0.03, 0.22, low) * smoothstep(0.06, 0.28, strong) * mix(0.62, 1.0, smoothstep(0.012, 0.05, shape.g)); // over wide flats a wave has lost most of its force
 	if (breaks > 0.0) {
 		float whole = fract(sin(mod(floor(swell.x), 97.0) * 12.99) * 437.6); // waves come in sets: some crests are great, others hardly break, so the rows are not all alike
 		float parts = smoothstep(0.24, 0.60, tongue.w + 0.30 * strong + 0.42 * (whole - 0.55)) * mix(0.55, 1.0, whole); // and none breaks everywhere at once
@@ -170,7 +175,7 @@ void fragment() {
 	float line = smoothstep(0.55, 0.0, aged) * smoothstep(0.0, 0.05, aged);
 	much = max(much, (0.16 + 0.62 * line) * lively * smoothstep(5.0 + 22.0 * strong, 1.0, beach) * smoothstep(0.02, 0.15, low) * (0.45 + 0.75 * patches));
 	// Against a cliff or a wall the sea stands up and falls back: white at the rock, and further out only threads of it.
-	float wall = smoothstep(0.35, 0.8, shape.g) * smoothstep(0.03, 0.35, strong);
+	float wall = smoothstep(0.35, 0.8, shape.g) * smoothstep(0.03, 0.35, strong) * (shelf_there > 0.5 ? smoothstep(0.65, 0.15, level - max(shelf.g, shape.r)) : 1.0); // a wall that stands wholly under water stops no wave
 	if (wall > 0.0) {
 		float reach = 2.5 + 8.0 * strong * (0.5 + patches);
 		much = max(much, wall * (0.40 + 0.62 * exp(-2.4 * aged) * smoothstep(0.0, 0.06, aged)) * pow(clamp(1.0 - max(beach, 0.0) / reach, 0.0, 1.0), 0.8));
