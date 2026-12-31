@@ -1,4 +1,6 @@
+using System.Reflection;
 using TidebreakWars.Rules;
+using TidebreakWars.Saves;
 using Xunit;
 
 namespace TidebreakWars.Rules.Tests;
@@ -67,4 +69,29 @@ public class MeasureTests
         finder.Find(0, Tread.Tracks, 330, goal, goal + 1, 0, []);
         Assert.Empty(map.Measuring);
     }
+
+    /// <summary>A side gets the searcher that measures in the middle of a match. In a loaded match nobody has constructed it, and the match stopped with an error when it was first asked.</summary>
+    [Fact]
+    public void After_loading_it_measures_too()
+    {
+        var match = new Match(Today.Bases(3) with { Map = "Great Delta" });
+        MatchState state = MatchState.Begin(match);
+        Map map = match.World.Map;
+        int goal = map.Home(0, Mover.Land), far = map.Home(1, Mover.Land);
+        while (!map.CanPark(Mover.Land, goal)) goal += map.Width;
+        while (!map.CanPark(Mover.Land, far)) far += map.Width;
+        PathFinder finder = new(map) { Unhurried = true }, all = new(map);
+        SearchersOf(match)[0] = finder;
+        finder.MeasureFrom(Tread.Tracks, 330, goal, 0);
+        Assert.Single(map.Measuring);
+        Match loaded = MatchState.Load(state.Save()).Match;
+        Assert.Empty(map.Measuring); // what was not measured yet is, before it is written
+        PathFinder there = Assert.IsType<PathFinder>(SearchersOf(loaded)[0]);
+        Assert.True(there.Unhurried);
+        all.MeasureFrom(Tread.Tracks, 330, far, 100);
+        there.MeasureFrom(Tread.Tracks, 330, far, 100);
+        Assert.Equal(all.DistanceFrom(goal), there.DistanceFrom(goal));
+    }
+
+    private static PathFinder?[] SearchersOf(Match match) => (PathFinder?[])typeof(World).GetField("_patient", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(match.World)!;
 }
