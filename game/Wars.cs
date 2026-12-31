@@ -44,9 +44,10 @@ internal static class Wars
     }
 
     /// <summary>Writes it down, but never over a copy in which more was fought.</summary>
-    public static void Keep(Alliance war)
+    /// <param name="fights">Its first battle begins: from now on it is a war, and who stops in the middle finds it again.</param>
+    public static void Keep(Alliance war, bool fights = false)
     {
-        if (war.Rounds.Count == 0) return; // it has not begun
+        if (war.Rounds.Count == 0 && !fights) return; // it has not begun
         try
         {
             string file = FileOf(war.Id);
