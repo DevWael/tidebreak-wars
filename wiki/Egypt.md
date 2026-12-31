@@ -56,8 +56,8 @@ After [Tech Works](Tech-Works), a Noonday is worth building on any map with a re
 
 ## Playing against Egypt
 
-Have some tanks at the ford before the sea is fully out. If you hold there, no more tanks set off until the water moves again, which gives you time to hit back.
+Have some tanks at the ford before the sea is fully out. Against the computer, no more of them set off until the water moves again, which gives you time to hit back.
 
 When there's a Crossing Rig in his column, shoot it first. It has 800 health, and if it goes at high water the tanks around it start to drown.
 
-Once he has a [High Dam Sluice](High-Dam-Sluice), don't leave an army waiting on low ground.
+The [High Dam Sluice](High-Dam-Sluice) sends a wave across the low ground that destroys whatever stands there. Once he has one, wait for his tanks on the high ground behind the ford instead.

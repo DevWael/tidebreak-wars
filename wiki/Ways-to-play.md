@@ -46,7 +46,7 @@ You defend a base against waves that keep getting bigger. After twenty you've wo
 
 The panel on the left tells you what's coming, when, and from which side. At low water that means tanks and soldiers over the flats. At high water boats land troops, and later on warships join them. Aircraft show up from wave 5. Every fifth wave is much larger and comes by land and sea at once.
 
-**Enter** calls the next wave early and pays you for the time you give up. It's worth doing in the first few waves, when your turrets are bored anyway.
+**Enter** calls the next wave early and pays you for the time you give up. It's worth doing in the first few waves, which a couple of turrets can handle.
 
 Up to four people can defend together, each with a base. Click an arrow on the small map to tell the others that you're looking after that side.
 
@@ -84,7 +84,7 @@ The clock doesn't start until your first order, so take your time and look aroun
 
 *The map of the war*
 
-You and two to four computer powers fight over a coast of 18 regions. Every round is a real match: you attack a neighbour, or defend a region that's being attacked. Each region has its own land, tide and weather.
+You and two to four computer powers fight over a coast of 18 regions. Every round is a real match: you attack a neighbour, or defend a region that's being attacked. Each region has its own land and tide, and two storms wander over the map and bring bad weather to wherever they are.
 
 Regions give you something to start the next battles with, such as a tank, a warship, aircraft, money or turrets. When choosing a target, look at the golden number beside it. It shows how many regions you'd win, since cut-off neighbours fall along with the one you attack.
 

@@ -13,7 +13,7 @@ Most of the ground between two bases is sea bed. Some of the time tanks can driv
 | **High water** | 5:00 | 2:30 | Ships can sail over the low ground. Tanks need a road, a bridge or a ship to carry them |
 | **Sea leaves** | 3:00 | 1:30 | The water drops again |
 
-A full cycle takes 16 minutes. A usual match begins partway through high water. The sea starts to leave at minute 3, and the low ground is open from minute 6 to minute 11 and then from minute 22 to minute 27. If you draw a coast of your own with only two start positions, everything happens four minutes sooner.
+A full cycle takes 16 minutes. A usual match begins partway through high water. The sea starts to leave at minute 3, and the low ground is open from minute 6 to minute 11 and then from minute 22 to minute 27. If you draw a coast of your own with only two start positions, everything happens four minutes sooner, except against Easy.
 
 The speed is one of the match settings. There's a fast sea of 8 minutes, a very slow one of 32, and two where the water never moves: one for a pure tank match, one for ships.
 

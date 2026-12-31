@@ -1,4 +1,4 @@
-Coral Isles is a ring of green islands around a shallow sea full of reefs. It has more water than most coasts. If you only build tanks here, you'll spend about two thirds of the match waiting for the tide.
+Most of Coral Isles is water: a ring of green islands lies around a shallow sea full of reefs. If you only build tanks here, you'll spend about two thirds of the match waiting for the tide.
 
 ## How it plays
 

@@ -1,4 +1,4 @@
-Ember Island is a single young volcano with bases all around it and a fortress in the crater. Ridges of lava run down between the bases, and nothing on the ground gets over them, so everything depends on which ways round are open.
+All the bases on Ember Island lie around one young volcano, with a fortress in its crater. Ridges of lava run down between the bases, and nothing on the ground gets over them, so everything depends on which ways round are open.
 
 ## Low water
 
@@ -6,9 +6,9 @@ A black beach falls dry around the whole island, and the floor of the crater car
 
 ## High water
 
-The beach and the crater floor disappear. What stays open are four passes and a ledge inside the crater wall that connects them, with a small fort at each pass. If you hold the fort at yours, hardly any tanks will reach you until the sea goes out again, and its guns and repairs cost you nothing.
+The beach and the crater floor disappear. What stays open are four passes and a ledge inside the crater wall that connects them, with a small fort at each pass. If there's one near you and you hold its fort, hardly any tanks will reach you until the sea goes out again, and its guns and repairs cost you nothing.
 
-Ships can now sail through a gorge in the west right up to Crater Fortress. Bases near the gorge have ships in the crater in under three minutes, while those on the far side need more than six. All harbours lie on the open sea.
+Ships can now sail through a gorge in the west right up to Crater Fortress. Bases near the gorge get their ships into the crater much sooner than those on the far side. All harbours lie on the open sea.
 
 ## Who does well here
 

@@ -1,6 +1,6 @@
 [Coasts](Coasts) › **Northern Fjords**
 
-Northern Fjords is a group of snowy islands where the sea between them freezes at low water. Tanks can then drive across what was deep water a minute ago. When the ice breaks, everything on it sinks.
+The sea between the snowy islands of Northern Fjords freezes at low water, and tanks can then drive across what was deep water a minute ago. When the ice breaks, everything on it sinks.
 
 | Low water | High water |
 | --- | --- |

@@ -13,9 +13,9 @@ Each spell lasts two to three and a half minutes. In the rules of the match you 
 
 ## Using it
 
-Fog and sand are good cover for tanks. Turrets notice you later and bombers do little harm on the way. If your own turrets have to get through a sandstorm, a [[Lighthouse]] still sees as far as ever, and so does a flare.
+Fog and sand are good cover for tanks, because turrets notice you later. In a sandstorm bombers also do about a third less damage. NATO gets less out of it, since a sandstorm takes nearly as much off a [[Halberd]]'s shots. If your own turrets have to get through a sandstorm, a [[Lighthouse]] still sees as far as ever, and so does a flare.
 
-"Lasers" here means anything that fires a beam or a bolt of light, and that includes the [[Halberd]] and the [[Refractor]]. In the rain their shots do a quarter less, so NATO feels it more than the Soviet Union. Lightning from a [[Storm Coil]] isn't affected, and neither are shells and rockets.
+"Lasers" here means anything that fires a beam or a bolt of light, and that includes the [[Halberd]] and the [[Refractor]]. In the rain their shots do a quarter less, which NATO feels more than the Soviet Union. Lightning from a [[Storm Coil]] isn't affected, and neither are shells and rockets.
 
 ## Day and night
 

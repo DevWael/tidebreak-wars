@@ -1,6 +1,6 @@
 There are four campaigns with five missions each, and you can start with any of them. The first mission of each is open from the beginning, and winning one opens the next.
 
-You're given one goal at a time, with an arrow and a ring to show the place. In most missions you have no base, so the units you start with are what you've got. You pick the difficulty each time you start one.
+You're given one goal at a time, with an arrow and a ring to show the place. In most missions you have no base, so you have to manage with the units you're given. You pick the difficulty each time you start one.
 
 Many of them can be played by two people, each with a different job. Set that up at the table of [PLAY TOGETHER](Ways-to-play).
 
@@ -16,7 +16,7 @@ Every spring both unions fight for a town on a rock, and the loser gets a postca
 | <img src="images/mission-nine2.webp" width="260" alt="The Toll"> | **2. The Toll**<br>[Storm Coast](Storm-Coast) | Three bases side by side. You need to save up money, and there's a fort that opens at low water |
 | <img src="images/mission-nine3.webp" width="260" alt="Cold Post"> | **3. Cold Post**<br>[Northern Fjords](Northern-Fjords) | The same route twice, first over the ice with trucks and then by ship, with mines both times. No base |
 | <img src="images/mission-nine4.webp" width="260" alt="Nine Arms"> | **4. Nine Arms**<br>[Great Delta](Great-Delta) | A night landing by boat and helicopter. At one point you have to hold two gates at the same time. No base |
-| <img src="images/mission-nine5.webp" width="260" alt="Relieved"> | **5. Relieved**<br>[Coral Isles](Coral-Isles) | Get one car with both commanders in it to several places, over land and water |
+| <img src="images/mission-nine5.webp" width="260" alt="Relieved"> | **5. Relieved**<br>[Coral Isles](Coral-Isles) | Get one car with both commanders in it to several places, over land and water. With a base |
 
 ## Station Ten
 

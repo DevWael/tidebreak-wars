@@ -14,7 +14,7 @@
 <tr><td><b>Built by</b></td><td><a href="Harbour-Command">Harbour Command</a></td></tr>
 </table>
 
-An extractor turns a vent into 720 a minute, and on that income it has paid for itself in under two minutes. On coasts with more than two start positions it earns a quarter less and takes a little over two.
+An extractor on a vent brings in 540 a minute on all the ready-made coasts and has paid for itself in a little over two minutes. The 720 a minute in the table is for coasts with only two start positions, where there's no gold or oil.
 
 Your side has to hold the vent first. Standing there for six seconds is enough, so send one of your first two raiders ahead while the building is still in the queue. Once the extractor is up, nobody can take the vent without destroying or capturing it.
 
