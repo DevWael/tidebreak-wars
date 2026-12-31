@@ -126,6 +126,41 @@ public sealed partial class LandPlan
         Vector2 Low(Vector2 at) => new Vector2(_ground[At(at.X - 5, at.Y)] - _ground[At(at.X + 5, at.Y)], _ground[At(at.X, at.Y - 5)] - _ground[At(at.X, at.Y + 5)]) is var way && way.Length() > 0.01f ? way.Normalized() : Vector2.Right;
     }
 
+    private bool Sandy(int c) => _kind[c] is "sand" or "dune" or "gravel" or "mud" or "plain";
+
+    /// <summary>What a coast is known for: LandStyle.Known.</summary>
+    private void Known()
+    {
+        foreach ((string shape, int many, LandSpot where, float room) in _style.Known)
+        {
+            // A small map has less of it.
+            int set = 0, wanted = Math.Max((many + 1) / 2, (int)(many * Math.Min(1, _land.MapWide * _land.MapHigh / 2.2e6f)));
+            for (int n = 0; n < 20000 && set < wanted; n++)
+            {
+                Vector2 at = where == LandSpot.Village && _villages.Count > 0 ? _villages[_dice.Next(_villages.Count)] is var v ? v.Middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * Any(6, v.Reach + 12) : default : new(Any(-90, _land.MapWide + 90), Any(-90, _land.MapHigh + 90));
+                int c = At(at);
+                float high = _ground[c];
+                if (_kept[c] || Things.Exists(t => t.Shape == shape && new Vector2(t.X - at.X, t.Z - at.Y).Length() < (where == LandSpot.Village ? 25 : where == LandSpot.Meadow ? 48 : 30))) continue;
+                switch (where)
+                {
+                    case LandSpot.Village: if (Set(shape, at, Any(0, 6), room)) set++; break;
+                    case LandSpot.Meadow: // on grass, or in a pasture
+                        if (!IsGreen(_kind[c]) || _road[c] < 4 || ToBase(at) < 20 || _plot[c] > 0 && Fields[_plot[c] - 1].Crop != Crop.Pasture) break;
+                        if (_plot[c] == 0 ? Set(shape, at, Any(0, 6), room) : _edge[c] > room) { if (_plot[c] > 0) Add(shape, at, Any(0, 6)); set++; }
+                        break;
+                    default:
+                        (float low, float top) = where == LandSpot.Water ? (-1.25f, -0.4f) : where == LandSpot.Flat ? (0.25f, 1.1f) : (0.7f, 2.2f);
+                        if (high < low || high > top || where == LandSpot.Water && _ground[At(at.X + 26, at.Y)] < 0.4f && _ground[At(at.X - 26, at.Y)] < 0.4f && _ground[At(at.X, at.Y + 26)] < 0.4f && _ground[At(at.X, at.Y - 26)] < 0.4f) break;
+                        if (where != LandSpot.Water && (_taken[c] || !Sandy(c))) break;
+                        if (where == LandSpot.Water) Things.Add(new Put(shape, at.X, 2.1f, at.Y, Any(0, 6), 1, Any(0.9f, 1.1f), 0, false)); else Add(shape, at, Any(0, 6), 1, where == LandSpot.Beach);
+                        Take(at, room);
+                        set++;
+                        break;
+                }
+            }
+        }
+    }
+
     /// <summary>All around it is street: a town, and no village beside a road.</summary>
     private bool Paved(Vector2 at, float far)
     {
@@ -278,7 +313,6 @@ public sealed partial class LandPlan
 
     private void Shore()
     {
-        bool Sandy(int c) => _kind[c] is "sand" or "dune" or "gravel" or "mud" or "plain";
         // Before a village: boats, nets, pots.
         foreach ((Vector2 middle, float reach, int[] homes) in _villages)
         {
