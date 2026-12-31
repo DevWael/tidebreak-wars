@@ -33,7 +33,7 @@ What walls, roofs and yards of buildings and defences are made of, what rain and
 
 ## What a judge said
 
-Two judges, each one who had not seen the game before, and did not know which was new. Marks from 0 to 10, before and now.
+Four judges, each one who had not seen the game before, and did not know which was new. Marks from 0 to 10, before and now.
 
 | | near | from 205 m | he prefers |
 | --- | --- | --- | --- |
@@ -59,6 +59,8 @@ Two judges, each one who had not seen the game before, and did not know which wa
 | Mast | 6 → 5 | 7.5 → 5 | **the old one, clearly**: its landing pads had turned pink. It keeps its old look |
 
 A third judge compared the two main buildings once more, after they had got larger parts (lift, white balls, chimneys in threes, bays, metal roofs), with the ones above. He is stricter, so his marks count only beside each other: Harbour Command 5 → 6 near and 6.5 → 7 from above, clearly the new one; Command Bastion 5.5 → 6 and 6.5 → 6.5, slightly the new one.
+
+A fourth judge looked at 39 defences, forts and places. He prefers the new look for 28 (12 clearly, 16 slightly), the old one for 5, and sees no difference for 6. **What he did not prefer has its old look again:** Sunflower, Field Turret, Pharos, High Dam, Crystal Spire, Lens Tower, Falcon Loft, Monsoon, Ash Storm, Lighthouse, Oil Rig (and the Mast, see above). `PLAN` does not name them any more. Marks near for the 28: 4.5 to 6.5 before, 5.5 to 7.5 now; the Fort Gun has 8, most of it because the whole gun was made anew by others. From 205 m nearly nothing changes. The Lens Tower and the Shield Dome were falling apart in their pictures, so what he says about those two proves little.
 
 **The goal is about 7 near, not 8.** He says that 8 is not within reach with models of this kind, and that more things on them would not help: what counts are the surfaces. So only the two main buildings got larger parts, and all buildings got better surfaces instead: brick that does not smear on slanted walls, glass that mirrors the sky, paint without fog. No judge has seen those yet. What the judges took for mistakes was mended after them: smeared bricks, a crooked canopy, a dome without plates, and signs, pipes and ladders over windows.
 
