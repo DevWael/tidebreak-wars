@@ -50,14 +50,14 @@ def _faces(m):
 
 # name: side, seed, how many things on the ground, how many on the walls. Harbour Command, Command Bastion, the power plants, the extractors, Skyguard and Flak Tower were furnished by hand.
 PLAN = {"concord-hangar": ("nato", 1, 9, 7), "concord-navalyard": ("nato", 2, 9, 6), "concord-airfield": ("nato", 3, 9, 6), "concord-radar": ("nato", 4, 6, 5), "concord-goldworks": ("nato", 5, 5, 6), "concord-oilworks": ("nato", 6, 7, 5),
-        "concord-barracks": ("nato", 7, 8, 6), "concord-sentinel": ("nato", 8, 3, 2), "concord-halo": ("nato", 9, 5, 4),
+        "concord-barracks": ("nato", 7, 8, 6), "concord-sentinel": ("nato", 8, 3, 2), 
         "ironward-foundry": ("soviet", 11, 9, 7), "ironward-drydock": ("soviet", 12, 9, 6), "ironward-hall": ("soviet", 13, 8, 7), "ironward-techworks": ("soviet", 14, 7, 6), "ironward-goldworks": ("soviet", 15, 8, 6), "ironward-oilworks": ("soviet", 16, 7, 5),
         "ironward-pillbox": ("soviet", 17, 3, 2), "missile-silo": ("soviet", 20, 6, 4),
-        "lens-tower": ("nato", 31, 3, 2), "shield-dome": ("nato", 32, 3, 2), "harpoon-pier": ("nato", 33, 3, 2), "pulse-array": ("nato", 34, 3, 2), "vanishing-gun": ("nato", 35, 3, 1), "iron-watch": ("nato", 36, 2, 2), "field-turret": ("nato", 37, 2, 0),
-        "crystal-spire": ("nato", 38, 3, 2), "windmill-coil": ("nato", 39, 3, 2), "storm-coil": ("soviet", 41, 3, 2), "siege-mortar": ("soviet", 42, 3, 1), "fire-gate": ("soviet", 43, 3, 2), "winter-tower": ("soviet", 44, 3, 2),
-        "firework-battery": ("soviet", 45, 3, 1), "pharos": ("soviet", 46, 3, 3), "tunnel-gun": ("soviet", 47, 3, 2), "falcon-loft": ("soviet", 48, 3, 3), "orbital-uplink": ("nato", 51, 6, 4), "submarine-pen": ("nato", 52, 6, 4),
-        "thunder-gun": ("nato", 53, 5, 3), "monsoon-tower": ("nato", 54, 5, 3), "high-dam": ("soviet", 55, 5, 4), "bomber-base": ("soviet", 56, 6, 4), "dragon-battery": ("soviet", 57, 5, 3), "ash-mast": ("soviet", 58, 5, 3), "drone-hive": ("soviet", 59, 5, 3),
-        "lighthouse": ("nato", 61, 4, 3), "field-hospital": ("nato", 62, 4, 2), "radio-mast": ("nato", 63, 3, 2), "fort-gun": ("nato", 64, 2, 0), "oil-rig": ("nato", 65, 3, 1), "deep-cradle": ("soviet", 66, 5, 3), "casting-pit": ("soviet", 67, 5, 3)}
+        "shield-dome": ("nato", 32, 3, 2), "harpoon-pier": ("nato", 33, 3, 2), "pulse-array": ("nato", 34, 3, 2), "vanishing-gun": ("nato", 35, 3, 1), "iron-watch": ("nato", 36, 2, 2), 
+        "windmill-coil": ("nato", 39, 3, 2), "storm-coil": ("soviet", 41, 3, 2), "siege-mortar": ("soviet", 42, 3, 1), "fire-gate": ("soviet", 43, 3, 2), "winter-tower": ("soviet", 44, 3, 2),
+        "firework-battery": ("soviet", 45, 3, 1), "tunnel-gun": ("soviet", 47, 3, 2), "orbital-uplink": ("nato", 51, 6, 4), "submarine-pen": ("nato", 52, 6, 4),
+        "thunder-gun": ("nato", 53, 5, 3), "bomber-base": ("soviet", 56, 6, 4), "dragon-battery": ("soviet", 57, 5, 3), "drone-hive": ("soviet", 59, 5, 3),
+        "field-hospital": ("nato", 62, 4, 2), "radio-mast": ("nato", 63, 3, 2), "fort-gun": ("nato", 64, 2, 0), "deep-cradle": ("soviet", 66, 5, 3), "casting-pit": ("soviet", 67, 5, 3)}
 
 
 def furnish(m, side, seed, name="", things=8, walls=6, ground=None):
@@ -174,6 +174,7 @@ def furnish(m, side, seed, name="", things=8, walls=6, ground=None):
         for _ in range(90):
             p, n = wide_walls[rng.integers(len(wide_walls))]
             if what in ("habit", "number") and n[2] < 0.5: continue
+            if what == "number" and name == "ironward-drydock": continue    # its front is all windows
             if what in ("cooler", "fuse", "ladder", "vent") and n[2] > 0.5: continue
             n = unit([n[0], 0, n[2]])
             across = np.cross([0, 1, 0], n)
