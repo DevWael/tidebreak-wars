@@ -38,7 +38,7 @@ public static class PortraitFrames
         ["concord-power"] = new(0.256f, 0.081f, 0.488f, 0.840f),
         ["concord-radar"] = new(0.369f, 0.081f, 0.262f, 0.838f),
         ["concord-sentinel"] = new(0.273f, 0.088f, 0.454f, 0.838f),
-        ["concord-skyguard"] = new(0.304f, 0.079f, 0.393f, 0.843f),
+        ["concord-skyguard"] = new(0.304f, 0.081f, 0.394f, 0.840f),
         ["conscripts"] = new(0.301f, 0.081f, 0.398f, 0.554f),
         ["coxswain"] = new(0.237f, 0.138f, 0.525f, 0.721f),
         ["cracker"] = new(0.396f, 0.081f, 0.210f, 0.690f),

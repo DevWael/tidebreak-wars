@@ -192,7 +192,7 @@ public partial class Effects
             var at = new Vector2(from.X + way.X * far, from.Z + way.Z * far);
             (least, most) = (least.Min(at), most.Max(at));
             // And the air over it, as high as aircraft fly: they stand in front of ground that is much farther away.
-            float near = way.Y < -0.05f ? Math.Clamp((from.Y - AirHigh) / -way.Y, 0, far) : 0;
+            float near = way.Y < -0.05f ? Math.Min(Math.Max(0, (from.Y - AirHigh) / -way.Y), far) : 0; // far is less than 0 for a camera under the water
             var air = new Vector2(from.X + way.X * near, from.Z + way.Z * near);
             (least, most) = (least.Min(air), most.Max(air));
         }
