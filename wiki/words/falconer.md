@@ -1,27 +1,11 @@
-She has a falcon of steel on her glove, and it comes back.
+The Falconer sends a mechanical falcon at targets up to {falconer.range} away and gets it back a moment later. She also sees {falconer.sight}, further than any other soldier, so she's a good spotter for [[Drone Truck|Drone Trucks]].
 
-## What it is
+Shoot soldiers and light vehicles with her from behind your own line. The bird needs five seconds between strikes. That isn't enough to stop a tank or a charging squad, and with {falconer.health} health she won't survive either.
 
-The bird is a machine. It has eyes, claws, a small charge, and it knows her whistle. It flies {falconer.range}, strikes and returns to the glove.
+## Taking drones
 
-She also calls the birds of others. An enemy drone near her listens for three seconds and then belongs to her.
+If an enemy drone comes within {falconer.calls} m, she calls it over in three seconds. It's yours for as long as she lives and it stays close, but she can only hold one at a time. A [[Shrike]] costs NATO {shrike.cost}, so that's a nice thing to get for nothing. Being hit interrupts her, and the enemy can see where she is the whole time.
 
-## How to use it
+It doesn't work on the drones a Drone Truck fires, nor on a [[Hush]].
 
-- Stay far behind. The falcon reaches further than nearly every soldier.
-- Watch: she sees {falconer.sight}, so she is a scout as well.
-- When enemy drones come, bring her there. Each one that she takes counts twice.
-
-## What beats it and what it beats
-
-Soldiers, vehicles and drones. While the bird is away she can do nothing, and then rifles are enough. Tanks take one hit and arrive.
-
-## At low and at high water
-
-She swims, the bird does not. Send her over at low water.
-
-## Good together with
-
-- [[Drone Truck]], for even more in the air.
-- [[Simurgh]].
-- [[Conscripts]] who stand between her and the rifles.
+Mix two or three Falconers in with your [[Conscripts]]. A house is a good spot for them, since soldiers inside see and shoot further and take much less damage.

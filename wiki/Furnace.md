@@ -4,61 +4,47 @@
 <tr><th colspan="2">Furnace</th></tr>
 <tr><td colspan="2"><img src="images/card-furnace.webp" width="310" alt="Furnace"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Russia">Russia</a></td></tr>
-<tr><td><b>Price</b></td><td>1,200</td></tr>
-<tr><td><b>Time</b></td><td>20 s</td></tr>
-<tr><td><b>Strength</b></td><td>1,250, heavy</td></tr>
+<tr><td><b>Cost</b></td><td>1,200</td></tr>
+<tr><td><b>Build time</b></td><td>20 s</td></tr>
+<tr><td><b>Health</b></td><td>1,250, heavy</td></tr>
 <tr><td><b>Speed</b></td><td>6 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>75 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Furnace rockets<br>reaches 12 to 50 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Furnace rockets<br>range 12 to 50 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Eight fire rockets on a tank. Whatever they hit was a building.**
+The Furnace fires eight fire rockets in one go, and a crowd they land in is mostly gone. Against soldiers it's the best thing Russia has. One salvo at a house also sets it alight and drives everybody out.
 
-## What it is
+It has to stand still to shoot, and it only reaches 50 m, less than a main tank or an ordinary turret. That's why it's built like a tank, with 1,250 health. Drive it up behind [Bulwarks](Bulwark) and stop when their targets are busy.
 
-A heavy box with eight glowing mouths, on the tracks of a tank. Other launchers stand far away. The Furnace drives up to 50 m and opens the box.
+## Against turrets
 
-Its armour is thick enough for that. It has to stop to shoot, and then a whole house or a whole trench burns.
-
-- Drives over enemy soldiers
+Leave them to artillery. A Pillbox reaches 62 m and a [Sentinel Turret](Sentinel-Turret) 70 m, so the Furnace takes several hits on the way in and then does less to the building than a [Thunderhead](Thunderhead) would from safety. Sentinels are what kills it most often in test matches.
 
 <br clear="right">
 
-![Furnace from near](images/near-furnace.webp)
+![Furnace up close](images/near-furnace.webp)
 
-## The plan
+## The salvo
 
-![Furnace from the side, the front and above](images/plan-furnace.webp)
+Seven seconds pass between salvos, and there's nothing in the gap except driving over people. Rockets land where the target was, so slow or frozen enemies are the ones that burn properly. With a [Frost Walker](Frost-Walker) or an [Icebreaker](Icebreaker) working on the same group you'll waste far fewer.
 
-## How to use it
+Lasers like the [Lightkeeper](Lightkeeper)'s can shoot down part of a salvo.
 
-- Behind the [Bulwarks](Bulwark), and forward when the front stands still.
-- Shoot at groups, at houses with soldiers inside, at turrets.
-- It can drive over soldiers, so nothing close is a disaster.
-- Turn away after the salvo. It needs time to load.
+One or two in an army are enough. It costs 1,200 and is poor against tanks, so beyond that you're better off with more Bulwarks.
 
 ![Furnace in battle](images/battle-furnace.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Soldiers, buildings | Artillery, missile soldiers |
+**Strong against:** soldiers, buildings  
+**Weak against:** artillery, missile soldiers
 
-Soldiers and buildings, many at once. Artillery reaches further. Soldiers with missiles who stand apart from each other are hard to burn all at once.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Furnace rockets | **168** | 84 | 39 | 45 | 140 |
+| Furnace rockets | **168** | 84 | 39 | 45 | 49 |
 
-## At low and at high water
+- Can crush enemy soldiers
 
-It drowns on low ground. Fire on wet ground burns as well as anywhere.
-
-## Good together with
-
-- [Bulwark](Bulwark) in front.
-- [Winter Tower](Winter-Tower) and [Frost Walker](Frost-Walker): who is slow stays in the fire.
-- [Sparrow Drone](Sparrow-Drone) to find the groups.
+![Furnace from the side, the front and above](images/plan-furnace.webp)

@@ -1,28 +1,13 @@
-Three soldiers with rockets. Cheap, loud, and right often enough.
+Tanks are expensive and Grenadiers cost {grenadiers.cost}. Four squads need roughly ten seconds to destroy a [[Halberd]] that stands still. They cost about as much as the tank does, and most of the soldiers will still be there afterwards.
 
-## What it is
+That assumes the rockets hit. A rocket flies straight to where it was aimed and can't follow, so a tank that keeps driving is often gone when it lands. NATO's [[Missile Team]] has guided missiles and ten metres more range. On the other hand, jammers like the [[Hush]] have no effect on a Grenadier's rocket.
 
-The rocket is red and larger than it has to be. It flies straight and has no eye: where it was aimed, there it goes, and a driver who sees it coming can still turn away.
+## Where they shoot from
 
-So Grenadiers shoot best at what stands still, at what is large, and at what does not look.
+On open ground a Halberd fires first, as it reaches slightly further than their {grenadiers.range}. From the window of a house they reach 60 m and take a quarter of the damage, which turns the fight around. A wood by the road does nearly as well, since tanks don't see them until they're close.
 
-## How to use it
+They have to stand still to fire, so walk them into place early and let the enemy come. Tanks that have stopped to fight your own [[Bulwark|Bulwarks]] are ideal targets, and so are turrets and ships close to the shore. Quick Load doubles their fire for seven seconds.
 
-- Take twice as many as you think. They cost {grenadiers.cost}.
-- Let them wait behind a corner, in a wood or in a house, and shoot from near.
-- Send them at a tank that is busy with another tank.
-- Use the ability when the enemy has stopped to fight.
+## What beats them
 
-## What beats it and what it beats
-
-They break tanks, vehicles, ships and turrets. Fast vehicles drive out of the way of the rocket. [[Riflemen]] reach nearly as far and beat them.
-
-## At low and at high water
-
-In the water they are only swimmers. At high water they are good on the shore, because a ship is a large target.
-
-## Good together with
-
-- [[Conscripts]] in front.
-- [[Volt Trooper]]: a tank that stands still for a moment is hit.
-- [[Winter Tower]] of Russia for the same reason.
+[[Riflemen]] reach almost as far and Grenadiers do little to people. Send [[Conscripts]] with them. A [[Volt Trooper]] helps in a different way: a tank he hits stops for a second, long enough for a rocket to arrive.

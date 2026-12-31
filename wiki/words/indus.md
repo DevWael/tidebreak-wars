@@ -1,28 +1,13 @@
-The tank that swims. High water is just another road.
+An Indus fights like a [[Halberd]] with a little more health and costs {indus.cost} to the Halberd's {halberd.cost}. The extra money is for swimming. On a map with a land route to the enemy, buy Halberds.
 
-## What it is
+## Landing with it
 
-A real heavy tank with a boat on each side and a tall pipe for air. It is named after the river, and it crosses it.
+Swimming, it moves at {indus.swims}% of its speed and takes a quarter more damage, but its gun keeps working. Pick the shortest stretch of water and don't stop in it. The best place to come ashore is a beach behind the turrets, since those usually cover the ford. Take four or five and go for something expensive, a refinery for example.
 
-In the water it is slower, {indus.swims}% of its speed, and takes more damage. It shoots all the same.
+Warships are the danger on the way. A [[Groundswell]] reaches twice as far as you do, so look with a [[Gull Drone]] before you set off. Torpedoes can't hit an Indus. A [[Pike]] has to come up and use its deck gun.
 
-## How to use it
+You can order it from a [[Naval Yard]] as well as the [[War Hangar]]. That helps on island maps, where you may not want both.
 
-- Attack at high water, when the enemy has sent his tanks home.
-- Swim the short way and come out at the beach behind the turrets.
-- On land use it like every other tank.
-- Do not stop in the middle.
+## On land
 
-## What beats it and what it beats
-
-Tanks and vehicles. While it swims, warships beat it easily.
-
-## At low and at high water
-
-It has both. That is why it costs more than other tanks.
-
-## Good together with
-
-- [[Lamplighter]] or [[Saltkeep]], which keep the ships away.
-- [[Summit Guard]], who marks the target from above.
-- [[Markhor]] on land.
+Lock Down is missing, so it can't outrange a [[Pillbox]] the way a Halberd does. It does crush soldiers. And like a hovercraft it can't enter forest at all, which sometimes sends it on a long detour.

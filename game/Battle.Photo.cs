@@ -107,7 +107,7 @@ public partial class Battle
     }
 
     /// <summary>The simple renderer has no soft pictures.</summary>
-    internal static bool CanBlur => Telling.Renderer == "forward_plus";
+    internal static bool CanBlur => Telling.Renderer != "gl_compatibility";
 
     // ---- What the eye sees and what stands in its way ----
 

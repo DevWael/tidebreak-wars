@@ -133,6 +133,7 @@ if (mode == "abilities") { List<Promise> all = AbilityDrill.RunAll(args.FirstOrD
 if (mode == "drills") return DrillShow.Show(args[1..]);
 if (mode == "prints") return Prints.Show(args[1..]);
 if (mode == "ticks") return Ticks.Show(args[1..]);
+if (mode == "peaks") return Peaks.Run(args[1..]);
 if (mode == "rhythm") return Rhythm.Show(args[1..]);
 if (mode == "begins") return Begins.Show(args[1..]);
 if (mode == "seas") return SeaCheck.All(named);

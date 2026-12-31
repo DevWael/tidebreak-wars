@@ -4,41 +4,29 @@
 <tr><th colspan="2">Monsoon Tower</th></tr>
 <tr><td colspan="2"><img src="images/card-monsoon.webp" width="310" alt="Monsoon Tower"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Pakistan">Pakistan</a></td></tr>
-<tr><td><b>Price</b></td><td>3,500</td></tr>
-<tr><td><b>Time</b></td><td>60 s</td></tr>
-<tr><td><b>Strength</b></td><td>3,000</td></tr>
+<tr><td><b>Cost</b></td><td>3,500</td></tr>
+<tr><td><b>Build time</b></td><td>60 s</td></tr>
+<tr><td><b>Health</b></td><td>3,000</td></tr>
 <tr><td><b>Sight</b></td><td>60 m</td></tr>
 <tr><td><b>Power</b></td><td>needs 50</td></tr>
 <tr><td><b>Built by</b></td><td><a href="Harbour-Command">Harbour Command</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Two blue horns and a ball of lightning between them. It smells of rain.**
+Pakistan's big weapon covers a circle 120 m across with lightning for 20 seconds. Of its 34 bolts, half come down anywhere in the circle and half pick something standing in it. That can be your own unit, so pull out before you fire.
 
-## What it is
+A bolt does 1,000 damage to a unit and 550 to a building, and half as much again where there's water. The best target is therefore a harbour at high water. Something standing alone in the circle is hit again and again, because the bolts have nothing else to pick. A big weapon built off in a corner suffers badly from this, while a packed base spreads the damage out.
 
-A storm comes over a wide area, and for twenty seconds lightning falls out of it. Nobody knows where the next one hits, the owner neither.
+You have 12 seconds of warning if it's coming for you. Drive out of the circle in any direction.
 
 <br clear="right">
 
-![Monsoon Tower from near](images/near-monsoon.webp)
-
-## The plan
-
-![Monsoon Tower from the side, the front and above](images/plan-monsoon.webp)
-
-## How to use it
-
-- Choose a place full of units: an army that gathers, a harbour.
-- Bring your own people out first. The storm does not know anybody.
-- Ships are good targets, because they stand in the open.
+![Monsoon Tower up close](images/near-monsoon.webp)
 
 ![Monsoon Tower at work](images/strike-monsoon.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Groups of units, ships | — |
+**Strong against:** groups of units, ships  
 
-Groups and ships. Whoever spreads out and leaves the circle is safe. Against single strong buildings other weapons are better.
+![Monsoon Tower from the side, the front and above](images/plan-monsoon.webp)

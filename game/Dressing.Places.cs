@@ -64,7 +64,7 @@ public sealed partial class Dressing
         ["concord-skyguard"] = new([new(Duty.Serves, -0.75f, 2.02f, -2.05f, 0.1f), new(Duty.Looks, 0.95f, 2.02f, -2.05f, 0.8f)], Lamps: [new(1.6f, 2.2f, 1.6f, Glow.Side, 0, 0.4f), new(-1.6f, 2.2f, 1.6f, Glow.Side, 0, 0.4f)], Kind: CrewKind.Gunner),
         ["ironward-pillbox"] = new([new(Duty.Stands, 2.35f, 2.60f, -1.9f, 0.5f, 1), new(Duty.Looks, -2.45f, 2.60f, -1.75f, -0.4f, 1)], Lamps: [new(1f, 4.5f, 0f, Glow.Red, 1, 0.45f, 1), new(3.4f, 2.75f, 0f, Glow.Amber, 0, 0.4f), new(-3.4f, 2.75f, 0f, Glow.Amber, 0, 0.4f)], Kind: CrewKind.Kanonier),
         ["ironward-flak"] = new([new(Duty.Serves, 1.75f, 7.32f, -0.7f, -0.5f, 1), new(Duty.Stands, -1.85f, 7.32f, 0.3f, 0.3f, 1), new(Duty.Serves, 0.2f, 7.32f, -2, 0.1f, 1)], Lamps: [new(2.6f, 8.2f, 2f, Glow.Amber, 0, 0.4f), new(-2.6f, 8.2f, 2f, Glow.Amber, 0, 0.4f), new(0f, 8.3f, -2.9f, Glow.Red, 1, 0.45f)], Kind: CrewKind.Kanonier),
-        ["crystal-spire"] = new([new(Duty.Stands, 2.2f, 1.55f, 1.9f, 0.6f)], Gems: [new("salt", -0.62f, 1.75f, -0.18f, 1.2f, 0, 1.02f, 0.2f, 1.3f)], Kind: CrewKind.Gunner),
+        ["crystal-spire"] = new([new(Duty.Stands, 2.2f, 1.55f, 1.9f, 0.6f)], Kind: CrewKind.Gunner),
         ["lens-tower"] = new([new(Duty.Looks, 1.75f, 6.82f, -1.05f, 1.2f), new(Duty.Stands, -1.2f, 6.82f, -1.65f, 3)], Gems: [new("lens", 0, 9.3f, 0.15f, 1.2f, 1, 1.06f, -0.55f)], Lamps: [new(1.9f, 6.3f, 1.9f, Glow.Side, 0, 0.5f), new(-1.9f, 6.3f, 1.9f, Glow.Side, 0, 0.5f), new(1.9f, 6.3f, -1.9f, Glow.Side, 0, 0.5f), new(-1.9f, 6.3f, -1.9f, Glow.Side, 0, 0.5f)]),
         ["harpoon-pier"] = new([new(Duty.Serves, 1.75f, 1.72f, -1.9f, -0.3f, 1), new(Duty.Walks, 2.4f, 1.62f, -3.3f, 0, 0, -2.4f, -3.3f), new(Duty.Looks, 1.8f, 1.62f, 4.1f, 0.4f), new(Duty.Scrubs, -3.6f, 1.62f, 1.2f, -1.2f)], Lamps: [new(4.1f, 2.5f, 3.6f, Glow.Green, 0, 0.45f), new(-4.1f, 2.5f, 3.6f, Glow.Red, 0, 0.45f), new(0f, 3.8f, -3f, Glow.White, 2, 0.45f, 1)]),
         ["siege-mortar"] = new([new(Duty.Walks, 4.1f, 1.52f, -1.7f, 0, 0, 4.1f, 1.7f), new(Duty.Stands, -4.1f, 1.52f, -1.6f, 1.2f), new(Duty.Serves, 0, 0.92f, -3, 0, 1)], Kind: CrewKind.Kanonier),
@@ -88,7 +88,6 @@ public sealed partial class Dressing
     {
         ["prism"] = Prism(1.02f, 1.02f, 1.22f, 0.61f),
         ["lens"] = Lens(1.92f, 0.80f, 0.34f),
-        ["salt"] = Salt(),
         ["float"] = Ball(0.48f),
     };
 
@@ -115,20 +114,6 @@ public sealed partial class Dressing
             sides.Add(new(Mathf.Sin(turn) * wide, up, Mathf.Cos(turn) * wide, reach));
         }
         return new([.. sides], Vector3.One * reach, Vector3.Up, new(5.5f, 1.3f, 2.6f), new Color(0.05f, 0.42f, 0.22f), Edge: 0.25f);
-    }
-
-    /// <summary>The great crystal of rock salt: six sides, wider at the top, and a point. Rosy, with a warm heart.</summary>
-    private static Cut Salt()
-    {
-        List<Vector4> sides = [new(0, -1, 0, -1.3f)];
-        for (int n = 0; n < 6; n++)
-        {
-            float turn = n * Mathf.Tau / 6 + 0.5f;
-            Vector3 out_ = new(Mathf.Sin(turn), 0, Mathf.Cos(turn)), wall = (out_ - Vector3.Up * 0.12f).Normalized(), top = (out_ * 2.9f + Vector3.Up * (1.75f + 0.35f * (n % 2))).Normalized();
-            sides.Add(new(wall.X, wall.Y, wall.Z, wall.Dot(out_ * 1.92f + Vector3.Up * 4.9f)));
-            sides.Add(new(top.X, top.Y, top.Z, top.Dot(out_ * 1.92f + Vector3.Up * 4.95f)));
-        }
-        return new([.. sides], new(2, 3.2f, 2), Vector3.Up, new(0.05f, 0.30f, 0.26f), new Color(1.5f, 0.42f, 0.30f));
     }
 
     /// <summary>Three long sides, one edge up. half: half its length, wide: half its foot, up and down: how far the edge and the foot are from its middle.</summary>
