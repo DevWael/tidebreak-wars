@@ -278,6 +278,11 @@ public partial class Inspect(Main main, string folder) : Node
         foreach (string list in new[] { "_wrecks", "_ruins", "_homing", "_lowered" }) ((System.Collections.IList)Part(_battle, list)).Clear();
         ((System.Collections.IList)Part(Part(_battle, "_units"), "_dead")).Clear();
         foreach (Breakage.Broken broken in _battle.Breaking.All.ToArray()) _battle.Breaking.Free(broken);
+        // A main building burns on for a minute, and big blows leave the ground burnt.
+        object great = Part(_battle, "_great");
+        foreach (string list in new[] { "Next", "Fires", "Dusks" }) ((System.Collections.IList)great.GetType().GetField(list)!.GetValue(great)!).Clear();
+        _battle.Strikes.Marks.Know([]);
+        ((MultiMesh)Part(_battle.Strikes.Marks, "_wide")).VisibleInstanceCount = 0; // it is only told when there is something new
         object plumes = Part(_battle, "_plumes");
         ((Plumes)plumes).Forget();
         // The small chips too, which lie longer than smoke.
