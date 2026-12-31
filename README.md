@@ -113,6 +113,8 @@ mkdir -p build/linux
 godot --headless --path game --export-release "Linux" ../build/linux/TidebreakWars.x86_64
 ```
 
+A game built by hand is about 1.5 GB large, and the zip for the Mac 1.1 GB. The script packs the pictures tighter, so its zips are smaller.
+
 **If you build on Windows,** use PowerShell and leave out the `-p` after `mkdir`. Take the Godot program that ends in `_console.exe`, so that you see what it does.
 
 The game for the Mac is not signed by Apple. What to do at the first start on another Mac stands under [Play](#play).
