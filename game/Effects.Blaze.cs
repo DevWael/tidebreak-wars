@@ -15,11 +15,19 @@ public partial class Effects
     private static readonly Color Fume = new(0.062f, 0.047f, 0.036f);
 
     /// <summary>Something that happens a number of times in a second, evenly for each who burns, so that its smoke is one ribbon and not a row of dots.</summary>
-    private bool Due(float often, int who, float delta) => who == 0 ? _random.NextSingle() < delta * often : Mathf.Floor((float)(_clock % 600) * often + who * 0.618f) > Mathf.Floor(((float)(_clock % 600) - delta) * often + who * 0.618f);
+    private bool Due(float often, int who, float delta)
+    {
+        if (who == 0 || _frame <= 0) return _random.NextSingle() < delta * often;
+        float now = (float)(_clock % 600);
+        often *= delta / _frame; // who burns three times as much is called with three times the time
+        return Mathf.Floor(now * often + who * 0.618f) > Mathf.Floor((now - _frame) * often + who * 0.618f);
+    }
+    private float _frame;
 
     /// <summary>A soldier is lost.</summary>
-    public void ManDown(Vector3 place, bool flies, bool burnt)
+    public void ManDown(Vector3 place, bool flies, bool burnt, bool zapped)
     {
+        if (zapped) for (int n = 0; n < 7; n++) Add(Kind.Bolt, place + Around(0.4f) + Vector3.Up * Any(0.2f, 1.6f), Around(1).Normalized() * Any(0.7f, 1.5f), 0.26f, 0, 0.09f, new Color(0.45f, 0.65f, 1.6f), n * 0.07f);
         for (int n = 0; n < (flies ? 3 : 1); n++) Add(Kind.Smoke, place + Around(0.4f) + Vector3.Up * 0.3f, Around(2) + Vector3.Up * 1.2f, 0.6f, 1.5f, Any(0.8f, 1.3f), DustOf(place) with { A = 0.6f }, brake: 2.5f);
         if (!burnt) return;
         Flame(place, 1.5f, 1.6f, 0.5f);
@@ -46,7 +54,7 @@ public partial class Effects
             float round = (n + _random.NextSingle()) * Mathf.Tau / all, climbs = Any(0.9f, 1.7f);
             Vector3 way = new Vector3(Mathf.Cos(round), climbs, Mathf.Sin(round)) * speed * Any(0.6f, 1);
             Add(Kind.Spark, place, way, 0.09f * size, 0, Any(0.7f, 1.2f), Ember * 1.5f, brake: 0.5f);
-            for (int k = 1; k < 6; k++)
+            for (int k = 1; k < 5; k++)
             {
                 float t = k * 0.13f, slow = (1 - Mathf.Exp(-0.5f * t)) / 0.5f;
                 Add(Kind.Smoke, place + way * slow + Vector3.Down * 7 * t * t, Vector3.Zero, (0.42f - 0.04f * k) * size, 0.5f * size, Any(0.8f, 1.3f), Soot with { A = 0.62f }, t, fly: 0.3f);
