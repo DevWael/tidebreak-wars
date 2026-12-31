@@ -172,6 +172,52 @@ public partial class SelfTest
         await Tap(Key.Escape);
         await Frames(4);
         Check("and out again", host.Stage == Phase.Ended);
+
+        // ---- Both stop, and go on another day ----
+        main.ShowTogether();
+        await Frames(4);
+        await Hit("OpenMatch");
+        await Soon(() => Seen("Go") != null);
+        host = Find<TogetherScreen>(main).Single(p => !p.IsQueuedForDeletion()).Session!;
+        friend = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), sami, version: Main.Version));
+        AddChild(friend);
+        await Soon(() => friend.Session.Stage == Phase.Table && !Seen("Go")!.Disabled);
+        await Frames(6);
+        await Hit("Go");
+        await Soon(() => main.BattleTogether is { Now.Tick: > 210 } && friend.Session.Stage == Phase.Playing, 90);
+        battle = main.BattleTogether!;
+        HideWorld(battle);
+        await Tap(Key.Escape);
+        await Frames(4);
+        await Hit("Leave");
+        friend.Session.Dispose();
+        friend.QueueFree();
+        Check("who leaves is on the first screen", await Soon(() => Find<HomeScreen>(main).Any(h => !h.IsQueuedForDeletion()), 60));
+        await Press("Your matches");
+        await Frames(6);
+        SaveHead kept = Find<SavesScreen>(main).Single(s => !s.IsQueuedForDeletion()).Chosen!.Head!;
+        Check("the save knows the friends, and its large key says so", kept.IsForFriends && kept.Friends!.Any(f => f.Name == "Sami" && f.Print == sami.Print) && FindButton(main, "PLAY TOGETHER") != null && Seen("Alone") != null && Says_("Sami") && Fits() && Inside());
+        Shoot("friends-saved");
+        await Press("PLAY TOGETHER");
+        Check("it stands still at the same moment", await Soon(() => main.BattleTogether is { Frozen: true } there && there.Now.Tick >= kept.Tick && !main.HasScreen, 90) && main.BattleTogether!.Now.Tick <= kept.Tick + 2, $"{main.BattleTogether?.Now.Tick} {kept.Tick}");
+        battle = main.BattleTogether!;
+        HideWorld(battle);
+        host = battle.Together!;
+        Check("no computer touches his army before it goes on", !battle.Match.IsLed(1) && host.PersonOf(1) is { Name: "Sami", Presence: Presence.Led });
+        friend = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), sami, version: Main.Version));
+        AddChild(friend);
+        Check("he comes back to his army", await Soon(() => friend.Session is { Stage: Phase.Playing, Player: 1, Watches: false } && host.PersonOf(1)!.Presence == Presence.Here, 60) && friend.CameWith != null);
+        Shoot("friends-went-on");
+        await Tap(Key.P);
+        int from = battle.Now.Tick;
+        Check("and it goes on for both", await Soon(() => battle.Now.Tick > from + 40, 30) && !battle.Match.IsLed(1));
+        await Tap(Key.Escape);
+        await Frames(4);
+        await Hit("Leave");
+        await Soon(() => Find<HomeScreen>(main).Any(h => !h.IsQueuedForDeletion()), 60);
+        friend.Session.Dispose();
+
+        bool Says_(string words) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Contains(words)); // no text
     }
 
     /// <summary>A person without a picture: he takes every turn when it is there.</summary>

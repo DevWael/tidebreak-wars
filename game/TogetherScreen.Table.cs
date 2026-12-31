@@ -255,7 +255,7 @@ public sealed partial class TogetherScreen
         if (alone)
         {
             (_search ??= new HouseSearch(Identity.Passport)).Look();
-            other = _search.Found.FirstOrDefault(i => i.Id != _door!.Id && !i.Runs && i.Rules == Pack.Rules && i.People < i.Places && !i.Map.StartsWith(HouseCall.Coast) && (i.People > 1 || i.Id < _door.Id));
+            other = _search.Found.FirstOrDefault(i => i.Id != _door!.Id && i.Rules == Pack.Rules && (i.Mine || !i.Runs && i.People < i.Places && !i.Map.StartsWith(HouseCall.Coast) && (i.People > 1 || i.Id < _door.Id)));
         }
         if (other?.Id == _other?.Id || Input.IsMouseButtonPressed(MouseButton.Left)) return; // the key does not change under a finger
         _other = other;

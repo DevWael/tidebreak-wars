@@ -45,9 +45,9 @@ public sealed partial class TogetherScreen
                 foreach (int n in shown) if (group.Teams.Contains(chairs[n].Team)) AddChair(group.Own, n, chairs[n]);
             }
             _nobody = false;
+            if (!_shown.Frame.Isle) AddTeams(chairs);
             if (_shown.Waves is { } waves) AddWaves(waves);
             else if (begins) Heading(false, T("Enemies"), true); // all are on one side
-            if (_shown.Waves == null) AddTeams(chairs);
         }
         AddAway();
         if (!IsHost || Array.FindIndex(chairs, c => c.Kind == ChairKind.Closed) is not (>= 0 and var free)) return;
@@ -78,14 +78,16 @@ public sealed partial class TogetherScreen
         int sides = all.Distinct().Count();
         bool computers = chairs.Any(c => c.Kind == ChairKind.Computer);
         var forms = new List<(string Id, string Name, bool Chosen, Action Press)>();
-        Form("UsualApart", T("Against each other"), people.Length > 1 && sides == all.Length, () => Arrange(n => n, 0));
-        Form("UsualSide", T("Together against computers"), computers && teams.Distinct().Count() == 1 && chairs.All(c => c.Kind != ChairKind.Computer || c.Team != teams[0]), () => Arrange(_ => 0, Math.Min(people.Length, chairs.Length - people.Length)));
+        Form("UsualApart", T("Against each other"), _shown!.Waves == null && people.Length > 1 && sides == all.Length, () => Arrange(n => n, 0));
+        Form("UsualSide", T("Together against computers"), _shown.Waves == null && computers && teams.Distinct().Count() == 1 && chairs.All(c => c.Kind != ChairKind.Computer || c.Team != teams[0]), () => Arrange(_ => 0, Math.Min(people.Length, chairs.Length - people.Length)));
+        if (_shown.Waves != null || people.Length <= Table.MostDefenders && _shown.Running == null) Form("UsualSurvival", T("Survival"), _shown.Waves != null, () => TakeSurvival(people.Length));
         if (people.Length > 3) Form("UsualHalves", T("Two teams"), sides == 2 && teams.Distinct().Count() == 2, () => Arrange(n => n % 2, 0));
         if (_session!.Evening is { IsEmpty: false } && sides > 1 && chairs.Count(c => c.Kind == ChairKind.Person) > 2) Form("NextTeams", T("Mix the teams"), false, MixTeams);
         // Other teams than the usual ones are said by their sizes, as on the set-up.
         string now = forms.FirstOrDefault(f => f.Chosen).Name ?? (sides == 1 ? T("All are in one team") : all.GroupBy(t => t).OrderBy(t => t.Key != Mine.Team).Select(t => $"{t.Count()}").Aggregate((some, team) => T($"{some} against {team}")));
         SetField("TeamForm", "", now, under => OpenList(under, T("Who plays"), 1, // no text
             [.. forms.Select(f => (f.Id, f.Name, "", true, f.Chosen, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); if (!f.Chosen) f.Press(); })))]), IsHost);
+        if (_shown.Waves != null) return; // its level stands beside it: AddWaves
         if (CanChangeSides) AddNextSides();
         else if (chairs.Count(c => c.Kind == ChairKind.Computer) > 1) // that of a single one stands in his band
         {

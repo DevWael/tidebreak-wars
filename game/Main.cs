@@ -403,7 +403,7 @@ public partial class Main : Node
         long ticks = LoadClock.Mark;
         while (!practised.IsCompleted) if (!await Frame()) return;
         LoadClock.Since("waits for the first ticks", ticks); // no text
-        if (together != null && chronicle == null && HasCurtains)
+        if (together != null && chronicle == null && saved == null && HasCurtains)
         {
             // The others hear at once that this world stands. The way in is flown only when some of them still load.
             TidyUp();
@@ -412,7 +412,7 @@ public partial class Main : Node
             for (ulong since = Time.GetTicksMsec(); together.Waiting == 0 && (!start.IsCompleted || Time.GetTicksMsec() - since < 500);) if (!await Frame()) return;
             if (together.Waiting > 0) { battle.DropOverture(); start = Task.FromResult(false); }
         }
-        if (together == null || chronicle != null || !HasCurtains) LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
+        if (together == null || chronicle != null || saved != null || !HasCurtains) LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
         _ = Beside.Run(Saves.WarmUp); // when the menu had no time for it
         LoadClock.Of("the sizes for the last scene", () => FilmSet.Measure(Landscape.Of(battle.Match.World.Map))); // no text; or it holds up the moment of victory
         _loading = false;
