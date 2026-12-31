@@ -85,10 +85,16 @@ The usual renderer of the engine (Forward+) draws solid things in one round and 
 - **The same picture:** four moments (night with lamps, a base, the sea, the snow) with a clock that stands still: 0.3 to 0.5 of 255 apart on average, and 0.1 to 0.4 % of the points by more than 8. Only gold and one platform glow a little differently. Clouds seemed to differ at first, because they drift with the clock of the program (`TIME`); two starts of the usual renderer differ in the same way. For such a comparison set `rendering/limits/time/time_rollover_secs=0.001` in a copy of the game.
 - **Light above 2.0:** without HDR this renderer has 10 bits for each colour and cuts what is brighter. So with it the window always keeps the full range (`Hdr.Apply`), as with HDR on a plain screen: the curve and the colours stay the old ones, and only a screen that was asked for it shines brighter than white. That costs 63 MB, and they are in the 418.
 - **What it does not have:** contact shading (off at High). Fsr is refused, so on Windows and Linux it enlarges softly and is no use there. Apple's enlarging is not among what it refuses, but only the Mac can show that.
-- **Not tried yet:** whether all its programs are ready before a battle (`tools/shaders.sh` tests the usual renderer), fire with HDR off, a camera under water.
 - **Only the Mac can tell** how many ms the 426 MB are. It is the first thing to try: nothing in it can smear.
 
 **To try both ways on the Mac:** `tools/mac_speed.sh --ways` measures as now, in one round, and gathered with three quarters of the lines (`--gather`), and says which was the fastest. It takes about ten minutes, fifteen at most. `tools/mac_speed.sh --play=round`, `--play=gather` and `--play=now` start the game to look at it. No player gets either by himself.
+
+**A proposal: how the game chooses it by itself.** Not built. It waits until the Mac has said how much it wins, and the owner has seen it.
+
+1. **Only the Macs with an M chip.** One line in `game/project.godot`: `renderer/rendering_method.arm64="mobile"`. The engine reads it before it opens the window, and of our four builds only the one for M chips is `arm64`. Tried in an empty project, with the name of the chip here: the line counts on that chip and on no other. Intel Macs, Windows and Linux stay as they are, because their cards win little and lose the sharp enlarging.
+2. **The way back in one word.** A setting on the page of the picture, seen only on such a Mac: "Drawing: Quick / Usual", from the next start on. The game writes it as `renderer/rendering_method.arm64="forward_plus"` into `user://window.cfg`, which the engine already reads first. The key must have the name of the chip in it: without it the line of the project wins. In a terminal `--rendering-method forward_plus` wins over both.
+3. **Contact shading** does not exist there. With "Quick" that setting has to be grey and say why, and Ultra goes without it.
+4. **When:** if `tools/mac_speed.sh --ways` says at least 3 ms less at High with 1440 lines, and the owner sees nothing worse in a battle, at night and at sea.
 
 ### Shade that is kept: not done
 
