@@ -86,6 +86,9 @@ internal sealed partial class Referee
         return referee;
     }
 
+    /// <summary>A saved match that stands still: no computer touches the army of a friend before somebody lets it go on without him.</summary>
+    public bool Rests { get; set; }
+
     /// <summary>Somebody knocks. Who he is he says himself.</summary>
     public void Knock(Pipe pipe, long now)
     {
@@ -481,11 +484,16 @@ internal sealed partial class Referee
             foreach (Member member in _members)
             {
                 if (member.Presence != Presence.Led && (member.Left || member.Presence == Presence.Away)) CallComputer(member);
-                else _changes.Add(member.Presence == Presence.Led ? new Change(ChangeKind.ComputerTakes, (byte)member.Player, _settings.StandIn) : new Change(ChangeKind.PersonIsBack, (byte)member.Player));
+                else if (!Rests || member.Presence != Presence.Led) _changes.Add(member.Presence == Presence.Led ? new Change(ChangeKind.ComputerTakes, (byte)member.Player, _settings.StandIn) : new Change(ChangeKind.PersonIsBack, (byte)member.Player));
                 if (!member.NeedsState) member.Pipe?.Send(new Parcel(Word.Resume).Num(_next));
             }
             _note("the match goes on with a new host");
             _last = now;
+        }
+        if (Rests && _paused < 0)
+        {
+            Rests = false;
+            foreach (Member member in _members) if (member.Presence == Presence.Led) _changes.Add(new Change(ChangeKind.ComputerTakes, (byte)member.Player, _settings.StandIn));
         }
         bool waits = false;
         double pace = _percent / 100.0;
