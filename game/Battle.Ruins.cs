@@ -99,10 +99,13 @@ public partial class Battle
     {
         if (seen.Way is not { Open.Count: > 0 } way || seen.Tag is not Remains it) return;
         Transform3D moved = stands * it.Scene.Stands.AffineInverse(); // it may float
-        float size = Math.Clamp(type.Reach / 9000f, 0.65f, 1.5f);
-        int fires = harm switch { 1 => 0, 2 => 2, _ => 4 };
-        for (int n = 0; n < Math.Min(way.Open.Count, Math.Max(1, fires)); n++)
-            _effects.Burn(moved * way.Open[n], fires == 0 ? 0.32f * size : (n == 0 ? 1.7f : 1.1f) * size, delta);
+        BurnAt(way.Open, moved, harm, Math.Clamp(type.Reach / 9000f, 0.6f, 1.5f), delta);
+    }
+
+    private void BurnAt(List<Vector3> open, Transform3D moved, int harm, float size, float delta)
+    {
+        for (int n = 0; n < Math.Min(open.Count, harm switch { 1 => 1, 2 => 2, _ => 4 }); n++)
+            _effects.Burn(moved * open[n], harm switch { 1 => 0.15f, 2 => n == 0 ? 0.75f : 0.5f, _ => n == 0 ? 1.15f : 0.8f }, delta, size * (harm == 1 ? 1.5f : 1.25f + 0.25f * harm));
     }
 
     // ---- The fall ----
@@ -143,9 +146,11 @@ public partial class Battle
         _terrain.Scenery?.Fell(foot, wide * 1.35f, true);
         if (wet) { WaterMarks.Ring(foot with { Y = WaterLevel }, Math.Min(7, wide * 0.6f)); WaterMarks.Foam(foot with { Y = WaterLevel }, wide * 1.3f, 9); if (fuel) WaterMarks.Oil(foot with { Y = WaterLevel }, wide * 1.2f, 45); return; }
         // Then it burns in the rubble, each fire for its own time, and a black column stands over it.
-        for (int n = 0; n < 5; n++) _plumes.Puff(Plumes.Of.Smoke, foot + Vector3.Up * 2, new Vector3(_plumes.Any(-1, 1), 4, _plumes.Any(-1, 1)), 1.2f + wide * 0.10f, 0.9f + wide * 0.05f, _plumes.Any(6, 8), Plumes.Soot with { A = 0.6f }, 2.6f, end + n * 1.4f, fuel ? 60 : 42);
+        _plumes.Pillar(foot + Vector3.Up * 2, 0.9f + wide * 0.17f, fuel ? 60 : 45, fuel ? 1 : 0.8f, end, 9);
         for (int n = 0; n < Math.Clamp((int)(wide / 2.6f), 2, 6) + (fuel ? 3 : 0); n++)
-            _plumes.Fire(foot + new Vector3(Mathf.Sin(n * 2.4f + foot.X) * wide * 0.62f, 1.3f, Mathf.Cos(n * 1.9f + foot.Z) * wide * 0.62f), _plumes.Any(0.9f, 1.5f) + (fuel ? 0.9f : 0) + wide * 0.03f, _plumes.Any(22, 44) + (fuel ? 14 : 0), n % 2 == 0 ? 1 : 0.4f, end + n * 0.4f);
+            _plumes.Fire(foot + new Vector3(Mathf.Sin(n * 2.4f + foot.X) * wide * 0.62f, 0.8f, Mathf.Cos(n * 1.9f + foot.Z) * wide * 0.62f), (_plumes.Any(1.3f, 2.4f) + (fuel ? 1.2f : 0)) * (0.7f + wide * 0.05f), _plumes.Any(26, 55) + (fuel ? 14 : 0), n % 3 == 0 ? 0.5f : 0, end + n * 0.4f);
+        // At last only thin smoke comes out of the heap.
+        _plumes.Pillar(foot + Vector3.Up, 0.6f + wide * 0.12f, 50, 0.3f, end + 42, 5, new Color(0.30f, 0.28f, 0.26f));
     }
 
     /// <summary>Dust that runs out low over the ground from where something has come down.</summary>
@@ -158,4 +163,51 @@ public partial class Battle
             _plumes.Puff(Plumes.Of.Smoke, place + way * size * _plumes.Any(0.5f, 1.0f) + Vector3.Up * 0.5f, way * (4 + size * 1.1f) * _plumes.Any(0.7f, 1.2f) + Vector3.Up * _plumes.Any(0, 0.8f), 0.6f + size * _plumes.Any(0.10f, 0.18f), 0.5f + size * 0.10f, _plumes.Any(1.8f, 3.6f), dust with { A = dust.A * _plumes.Any(0.7f, 1.1f) }, _plumes.Any(0.05f, 0.3f), wait + _plumes.Any(0, 0.2f), brake: 1.5f);
         }
     }
+
+    // ---- Houses of the land ----
+
+    private readonly Dictionary<(int House, int Part), Hole> _houseHoles = [];
+
+    /// <summary>A house of the land that is hit has the same three states: its models are drawn in pieces instead of the ones of the scenery.</summary>
+    private void WoundHouse(int number, HouseView house, float delta)
+    {
+        int harm = house.Ruin ? 0 : HarmOf(house.Left);
+        if (harm == 0) { if (_houseHoles.Count > 0) HealHouse(number); return; }
+        int part = -1;
+        foreach (Landscape.Thing thing in ThingsOf(number).ToArray())
+        {
+            part++;
+            bool has = _houseHoles.TryGetValue((number, part), out Hole? old);
+            if (has && _breakage.Shows(old!.Broken))
+            {
+                if (old.Before != null) { _breakage.Free(old.Before); old.Before = null; }
+                if (old.Id == 0) { old.Id = 1; _terrain.Scenery?.Hide(thing, true); }
+                old.Broken.Pose = new Color(0, 0, 0.75f - house.Left, 0);
+                if (part < 3) BurnAt(old.Broken.Way!.Open, Transform3D.Identity, old.Harm, 0.8f, delta);
+            }
+            if (has && (old!.Harm >= harm || old.Before != null) || !has && _wounds.Count + _houseHoles.Count >= MostWounds[Video.Get(Setting.Effects)] || LookOf(thing) is not { Cut: { } cut } look) continue;
+            Transform3D where = StandsOf(thing);
+            Vector3 hit = has ? old!.Hit : where.Origin + new Vector3(Mathf.Sin(number * 2.4f), 0, 1.2f) * 20;
+            var scene = new Collapse.Scene(Ruin.Wound, where, default, (_, at) => at, _terrain.Land.HeightAt, WaterLevel, hit, number * 31 + part, Harm: harm);
+            if (_breakage.Break(look, scene, new Color(0.85f, 0, 0), float.MaxValue, 2, lives: true, tag: _bricks) is not { } broken) continue;
+            _houseHoles[(number, part)] = new Hole { Id = has ? old!.Id : 0, Harm = harm, Hit = hit, Broken = broken, Before = has ? old!.Broken : null };
+            if (part > 2) continue;
+            Vector3 top = where.Origin + Vector3.Up * cut.Box.Size.Y * thing.Size * 0.8f;
+            _plumes.Ball(top, 1.2f + 0.4f * harm);
+            _plumes.Scatter(top, 2, 7, 5 + 3 * harm, new Color(0.42f, 0.26f, 0.19f), 0.35f, 0.5f);
+        }
+    }
+
+    private void HealHouse(int number)
+    {
+        for (int part = 0; part < MostOfHouse; part++)
+            if (_houseHoles.Remove((number, part), out Hole? hole))
+            {
+                _breakage.Free(hole.Broken);
+                if (hole.Before != null) _breakage.Free(hole.Before);
+                if (hole.Id == 1 && ThingsOf(number).ElementAt(part) is var thing) _terrain.Scenery?.Hide(thing, false);
+            }
+    }
+
+    private Transform3D StandsOf(Landscape.Thing thing) => new(new Basis(Vector3.Up, thing.Turn).Scaled(Vector3.One * thing.Size), new Vector3(thing.X, _terrain.Land.HeightAt(thing.X, thing.Z) - thing.Sink, thing.Z));
 }

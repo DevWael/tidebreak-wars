@@ -27,6 +27,13 @@ public partial class Scenery
         foreach ((MultiMesh group, int n, _, _) in _at.Result[new Vector2I((int)place.X, (int)place.Z)]) group.SetInstanceColor(n, group.GetInstanceColor(n) with { A = dark ? 0 : 1 });
     }
 
+    /// <summary>Takes one thing out of the picture while its pieces are drawn in its place, or puts it back.</summary>
+    internal void Hide(Landscape.Thing thing, bool gone)
+    {
+        foreach ((MultiMesh group, int n, Transform3D where, Vector3 middle) in _at.Result[new Vector2I((int)thing.X, (int)thing.Z)])
+            if (Math.Abs(where.Origin.X - thing.X) + Math.Abs(where.Origin.Z - thing.Z) < 0.02f) group.SetInstanceTransform(n, new Transform3D(gone ? Basis.FromScale(Vector3.One * 0.001f) : where.Basis, where.Origin - middle));
+    }
+
     /// <summary>Everything that stands on the ground of a house falls together.</summary>
     public void Fall(Map map, int number)
     {

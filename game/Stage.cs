@@ -172,6 +172,11 @@ public partial class Stage(Main main, string folder) : Node
 
     private readonly Queue<string[]> _lost = new(Option("wreck", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(',')).OrderBy(w => w[0].ToFloat()));
 
+    private int[]? _whole; // the houses before the first of them was hit
+
+    /// <summary>--hurt="SECONDS,X,Z,PERCENT;..." takes so much from the house at a place, or else from the nearest bridge.</summary>
+    private readonly Queue<string[]> _hurt = new(Option("hurt", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(',')).OrderBy(w => w[0].ToFloat()));
+
     /// <summary>--wreck="SECONDS,NUMBER;..." destroys the units of --units, by their number in that list, and with a third number they only lose so much of their health in percent.</summary>
     private void Wreck(Battle battle, List<int> units, int start)
     {
@@ -180,6 +185,13 @@ public partial class Stage(Main main, string folder) : Node
             int unit = units[_lost.Peek()[1].ToInt()];
             if (_lost.Peek().Length > 2) battle.Match.World.Health[unit] = battle.Match.World.TypeOf(unit).Health * (100 - _lost.Peek()[2].ToInt());
             else if (battle.Match.World.Alive[unit]) battle.Wreck(unit);
+        }
+        World world = battle.Match.World;
+        for (; _hurt.Count > 0 && world.Tick >= start + _hurt.Peek()[0].ToFloat() * Tide.TicksPerSecond; _hurt.Dequeue())
+        {
+            (int x, int y, long percent) = ((int)(_hurt.Peek()[1].ToFloat() * 1000), (int)(_hurt.Peek()[2].ToFloat() * 1000), _hurt.Peek()[3].ToInt());
+            if (world.Map.HouseAt(world.Map.CellAt(x, y)) is >= 0 and var house) world.HurtHouse(house, (_whole ??= [.. world.Houses])[house] * percent / 100);
+            else if (world.Bridges.Length > 0) world.HurtBridge(Enumerable.Range(0, world.Bridges.Length).MinBy(n => world.Map.Bridges[n].FarFrom(x, y)), World.BridgeHealth * percent);
         }
     }
 

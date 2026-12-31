@@ -100,7 +100,8 @@ public partial class Battle
             HouseView house = Now.Houses[n];
             if (house.Left < 0.92f && !house.Ruin && _threatened.Add(n)) foreach (Landscape.Thing thing in ThingsOf(n)) _toCut.Enqueue(thing);
             if (house.Ruin && !_houseFell[n]) { _houseFell[n] = true; _terrain.Scenery?.Fall(Map, n); }
-            if (!house.Burns && house.Left > 0.6f || house.Ruin) continue;
+            WoundHouse(n, house, delta);
+            if (!house.Burns && (house.Left > 0.6f || _houseHoles.ContainsKey((n, 0))) || house.Ruin) continue;
             int[] windows = Map.Houses[n].Windows;
             if (house.Burns) _effects.Burn(RoofOf(n) + new Vector3(2.5f * Mathf.Sin((float)_clock * 3), 0, 2.5f * Mathf.Cos((float)_clock * 2.3f)), 1, delta * 2);
             for (int w = 0; w < windows.Length; w += house.Burns ? 1 : 2)
