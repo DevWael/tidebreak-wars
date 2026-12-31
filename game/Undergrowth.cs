@@ -48,8 +48,9 @@ public partial class Undergrowth : Node3D
                 int n = Array.IndexOf(terrain.Land.Palette, (byte)0);
                 if (n >= 0) dunes[n / 4][n % 4] = terrain.Land.Id == "wadden-sea" ? 1 : 0.08f;
             }
-            if (here.Max() < 0.02f) return; // nothing on this map carries it
-            Plant(PlantShapes.Of(kind).Mesh(shape, 1), size, patches, blend, here, dunes, kind == "crop");
+            float homely = likes == Grass ? HomeStyle.Of(terrain.Land.Id).Grass : 0; // in a base also where the ground carries none
+            if (here.Max() < 0.02f && homely == 0) return; // nothing on this map carries it
+            Plant(PlantShapes.Of(kind).Mesh(shape, 1), size, patches, blend, here, dunes, kind == "crop").SetShaderParameter("homely", homely);
         }
 
         // Corn stands thick, so a clump of it has few and simple stalks.
