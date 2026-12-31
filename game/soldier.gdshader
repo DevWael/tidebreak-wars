@@ -100,6 +100,7 @@ void vertex() {
 	if (has > 0.5 && !(has < 3.5 ? abs(has - man) < 0.5 : has < 4.5 ? man > 1.5 : has < 5.5 ? abs(man - 2.0) > 0.5 : has < 6.5 ? man < 1.5 || man > 3.5 : man > 3.5)) at = vec3(0.0, -4.0, 0.0);
 	NORMAL = normalize(normal);
 	VERTEX = at * (1.0 + 0.24 * far) + NORMAL * 0.055 * far; // from the normal height he is a little taller and stouter, or he would be a thin line
+	if (IN_SHADOW_PASS) VERTEX -= NORMAL * 0.030; // what throws his shade is slimmer than he is, or it would lie in dots on his face
 	TANGENT = normalize(along);
 	BINORMAL = normalize(cross(NORMAL, TANGENT)) * hand;
 }

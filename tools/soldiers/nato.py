@@ -88,7 +88,7 @@ def head_of(m):
 
 def fighters(m):
     """Three men of NATO, no two alike: their faces, what they wear on them, and their sleeves. From far away they are one."""
-    m.face(brows="hair")
+    m.heads({6: "lean", 2: "broad", 3: "old"})
     with m.of(HEAD), head_of(m), m.only(0, 1):
         with m.just(6):    # the leader: clean, his glasses pushed up on the helmet
             m.goggles("visor", y=0.238, high=0.026, frame="armour_dark", strap="gun_black")
@@ -154,7 +154,7 @@ def missile_team():
     m = Man(92)
     basics(m, bags=1, pouches=2, helmet=False, face=False)
     helmet_new(m, glass=None)
-    m.face()
+    m.heads({1: "broad", 2: "lean"})
     with m.of(HEAD), head_of(m), m.only(0, 1):
         with m.just(1):    # he who aims sees with bare eyes, and chews on his beard
             m.beard("hair_fair")

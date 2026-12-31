@@ -19,7 +19,7 @@ def skirt(m, rows, material, folds=0.020, open=0.10, sides=17, lining=None, edge
     with m.of(SKIRT):
         with m.whole():
             m.cloth([row[::-1] for row in grid], material, folds, False, crease=80, far=(0, len(rows) - 2, len(rows) - 1) if len(rows) > 3 else None, long=1.0)
-            m.cloth([[p * [0.95, 1, 0.95] + [0, 0.004, 0] for p in row][::-1] for row in grid[::-1]], lining or material, 0, False, crease=80, far=(0, len(rows) - 1))
+            m.cloth([[p * [0.89, 1, 0.89] + [0, 0.006, 0] for p in row][::-1] for row in grid[::-1]], lining or material, 0, False, crease=80, far=(0, len(rows) - 1))
         if edge:
             with m.baked():
                 m.hose([p + [0, 0.006, 0] for p in grid[0]], 0.011, edge, 6)
@@ -99,7 +99,7 @@ def conscripts():
     m.trousers("coat_dark", "boots_black", tucked=0.40, folds=0.014)
     coat(m, "coat", collar=None)
     m.sleeves("coat", "glove_brown", wide=1.10, cuff="coat_dark", folds=0.013)
-    m.face(stern=0.6)
+    m.heads({6: "old", 2: "broad", 3: "lean"}, stern=0.6)
     with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)), m.only(0, 1):
         with m.just(6):    # an old one who has seen much
             m.moustache("hair_grey")
@@ -168,7 +168,7 @@ def grenadiers():
     """A thin launcher with a wooden guard and a fat pointed rocket, and more rockets that stand in a bag."""
     m = Man(192)
     basics(m)
-    m.face(stern=0.8)
+    m.heads({1: "broad", 2: "lean", 3: "old"}, stern=0.8)
     with m.only(2, 3):
         helmet_old(m, star=True)
     with m.only(0, 1):

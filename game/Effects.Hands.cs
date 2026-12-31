@@ -19,8 +19,8 @@ public partial class Effects
     private void Spit(Vector3 end, Vector3 way, Color hot, float size, float wait)
     {
         size *= 1 + 0.7f * Height;
-        Add(Kind.Flash, end - way * 0.05f, way * Any(0.75f, 1.25f) * size, 0.19f * size, 0, 0.075f, hot, wait);
-        if (_far < 130) Glares(Glare.Petals, end + way * 0.10f, Any(0.24f, 0.36f) * size, hot, wait, 0.065f);
+        Add(Kind.Flash, end - way * 0.05f, way * Any(0.8f, 1.35f) * size, Any(0.26f, 0.38f) * size, 0, 0.067f, hot, wait, more: 1);
+        if (_far < 130) Glares(Glare.Petals, end + way * 0.06f, Any(0.24f, 0.36f) * size, hot, wait, 0.065f);
     }
 
     /// <summary>The colour of burning powder: nearly white, with a little of the manner of the union.</summary>
@@ -37,7 +37,7 @@ public partial class Effects
             Add(Kind.Beam, from, way * length, 0.035f, 0, 0.26f, dress.Shot);
             Add(Kind.Ribbon, from, way * length, 0.05f, 0.28f, 0.9f, new Color(0.9f, 0.93f, 0.97f, 0.38f), 0.02f, brake: _random.NextSingle());
             Spit(from, way, hot, 1.9f, 0);
-            foreach (int out_ in (ReadOnlySpan<int>)[-1, 1]) Add(Kind.Flash, from, side * out_ * 0.8f, 0.14f, 0, 0.05f, hot); // out of the brake
+            foreach (int out_ in (ReadOnlySpan<int>)[-1, 1]) Add(Kind.Flash, from, side * out_ * 0.8f, 0.14f, 0, 0.05f, hot, more: 1); // out of the brake
             Add(Kind.Light, from + way * 0.4f, Vector3.Zero, 2.0f, 0, 0.12f, hot * 0.25f);
             for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, from + way * n * 0.25f, way * (2 + 3 * n), 0.12f, 0.6f, Any(0.5f, 0.9f), dress.Smoke, brake: 4);
             Blown(from, way, 0.8f);
@@ -58,7 +58,7 @@ public partial class Effects
                 float when = wait + r * 0.1f; // as he is pushed back by it: moves.py
                 if (r == 0 || Height < 0.5f) Spit(end, ahead, hot, size, when);
                 // Not every shot leaves a line, or it would look like a hose.
-                if (m == 0 && r == 0 || (r + m) % 3 == 2 || burst == 1 && m == 2) Add(Kind.Tracer, end, there + (m + r == 0 ? Vector3.Zero : Around(0.8f)), 0.022f, 0, flies + 0.03f, dress.Shot, when, fly: flies, more: 5);
+                if (m == 0 && r == 0 || (r + m) % 3 == 2 || burst == 1 && m == 2) Add(Kind.Tracer, end, there + (m + r == 0 ? Vector3.Zero : Around(0.8f)), (0.022f + 0.075f * Height) * ((r + m) % 3 == 0 ? 1.4f : 1), 0, flies + 0.03f, dress.Shot, when, fly: flies, more: 5 + 5 * Height);
             }
             if (_far > 110) continue;
             Shell(end - ahead * 0.75f, side, burst == 1 ? 0.06f : 0.045f, wait + 0.05f);
@@ -104,7 +104,7 @@ public partial class Effects
             // A handful of shot: thin lines that spread, a wide short flash and a puff.
             for (int n = 0; n < 4; n++) Add(Kind.Tracer, from, there + (n == 0 ? Vector3.Zero : Around(1.3f)), 0.02f, 0, flies + 0.03f, dress.Shot, wait + n * 0.008f, fly: flies * (1 + 0.1f * n), more: 2.6f);
             Spit(from, way, hot, 1.6f, wait);
-            foreach (int out_ in (ReadOnlySpan<int>)[-1, 1]) Add(Kind.Flash, from, (way + side * out_ * 0.6f) * 0.9f, 0.16f, 0, 0.05f, hot, wait);
+            foreach (int out_ in (ReadOnlySpan<int>)[-1, 1]) Add(Kind.Flash, from, (way + side * out_ * 0.6f) * 0.9f, 0.16f, 0, 0.05f, hot, wait, more: 1);
             for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, from + way * 0.2f * n, way * (2 + 2 * n) + Around(0.3f), 0.13f, 0.8f, Any(0.5f, 0.9f), dress.Smoke with { A = 0.42f }, wait + 0.02f, brake: 4);
             Shell(from - way * 0.8f, side, 0.10f, wait + 0.15f);
             return true;
@@ -112,7 +112,7 @@ public partial class Effects
         // The cannon on a shoulder: a gun of a tank for one man.
         Add(Kind.Tracer, from, there, 0.07f + 0.05f * might, 0, flies + 0.04f, dress.Shot, wait, fly: flies, more: 6);
         Spit(from, way, hot, 2.6f, wait);
-        foreach (int out_ in (ReadOnlySpan<int>)[-1, 1]) Add(Kind.Flash, from - way * 0.1f, (side * out_ + way * 0.4f) * 1.5f, 0.3f, 0, 0.07f, hot, wait);
+        foreach (int out_ in (ReadOnlySpan<int>)[-1, 1]) Add(Kind.Flash, from - way * 0.1f, (side * out_ + way * 0.4f) * 1.5f, 0.3f, 0, 0.07f, hot, wait, more: 1);
         Add(Kind.Light, from + way * 0.5f, Vector3.Zero, 3.2f, 0, 0.14f, hot * 0.3f, wait);
         for (int n = 0; n < Some(4); n++) Add(Kind.Smoke, from + way * n * 0.35f, way * (4 + 4 * n) + Around(0.6f), 0.25f, 1.3f, Any(0.6f, 1.1f), dress.Smoke, wait + 0.02f, brake: 4);
         Blown(from, way, 1.5f);
@@ -126,8 +126,8 @@ public partial class Effects
         Vector3 rear = from - way * (gun.Flight == Flight.Rocket ? 3.1f : 2.3f), back = -way;
         Color hot = Powder(dress);
         float large = 1 + 0.6f * Height;
-        Add(Kind.Flash, rear, back * 1.7f * large, 0.34f * large, 0, 0.09f, hot, wait);
-        Add(Kind.Flash, rear, back * 0.9f * large, 0.24f * large, 0, 0.14f, new Color(2.2f, 1.9f, 1.4f), wait);
+        Add(Kind.Flash, rear, back * 1.7f * large, 0.34f * large, 0, 0.09f, hot, wait, more: 1);
+        Add(Kind.Flash, rear, back * 0.9f * large, 0.24f * large, 0, 0.14f, new Color(2.2f, 1.9f, 1.4f), wait, more: 1);
         Glares(Glare.Petals, from + way * 0.1f, 0.5f * large, hot, wait, 0.07f);
         Add(Kind.Light, rear, Vector3.Zero, 2.0f, 0, 0.15f, hot * 0.30f, wait);
         for (int n = 0, all = Some(3); n < all; n++) Add(Kind.Fire, rear + back * n * 0.4f, back * (9 + 4 * n) + Around(0.8f), 0.16f + 0.05f * n, 1.1f, Any(0.12f, 0.22f), Colors.White, wait, brake: 6);

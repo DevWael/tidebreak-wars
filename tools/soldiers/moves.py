@@ -152,7 +152,7 @@ def idle(s, u, t, kind):
     """0: he breathes and shifts his weight. 1: he looks around. 2: he puts his helmet right, and looks at what he holds."""
     p = Pose(s.bones)
     breath, shift = np.sin(TAU * round(t / 3.4) * u), wave(u)
-    gaze, nod, bow = 0.10 * wave(u, 1, 0.3), 0.03 * wave(u, 2), 0.0
+    gaze, nod, bow = key(u, (0, 0.10), (0.16, 0.42), (0.40, 0.38), (0.52, -0.30), (0.78, -0.36), (0.92, 0.10), (1, 0.10)), 0.05 * wave(u, 2), 0.0
     if kind == 1:
         gaze = key(u, (0, 0), (0.10, 0.75), (0.30, 0.85), (0.44, -0.55), (0.52, -0.80), (0.72, -0.70), (0.86, 0), (1, 0))
         nod = key(u, (0, 0), (0.2, -0.06), (0.5, 0.05), (0.65, -0.12), (0.86, 0), (1, 0))
