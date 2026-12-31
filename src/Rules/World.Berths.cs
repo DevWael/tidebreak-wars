@@ -51,7 +51,7 @@ public sealed partial class World
         for (int o = 0; o < Count; o++)
         {
             if (o == i || !Alive[o] || Kind[o] != Mover.Ship || Team[o] != Team[i] || _spot[o] < 0) continue;
-            int at = Order[o] == OrderKind.Attack ? CellOf(o) : _spot[o]; // where it lies or will lie
+            int at = Order[o] == OrderKind.Attack ? CellOf(o) : HasBerth(o) ? _berthAt[o] : _spot[o]; // where it lies or will lie
             (long ox, long oy) = OwnPlace(Map.CentreX(at), Map.CentreY(at), turned);
             if (Math.Abs(ox - gx) > 2 * BerthReach + 40_000 || Math.Abs(oy - gy) > 2 * BerthReach + 40_000) continue;
             int mine = _berth[o] > 0 ? OwnWay(_berth[o] - 1, turned) : -1;
@@ -215,7 +215,8 @@ public sealed partial class World
         }
     }
 
-    private bool IsAtAnchor(int i) => _berth[i] != 0 && Order[i] == OrderKind.None && _guard[i] < 0 && Near(i, _berthAt[i], 40_000);
+    private bool IsAtAnchor(int i) => _berth[i] != 0 && Order[i] == OrderKind.None && _guard[i] < 0 && Near(i, _berthAt[i], HomeWithin);
+    private const int HomeWithin = 60_000; // mm: whoever is further away after a fight stays there
 
     /// <summary>After an attack or a patrol, when it is quiet: a friend lies so near that a player could not tell them apart.</summary>
     private bool LiesTooTight(int i)
@@ -234,6 +235,9 @@ public sealed partial class World
         return false;
     }
     private const int TooTight = 1200; // mm between two hulls
+
+    /// <summary>It is his while he fights near it, too.</summary>
+    private bool HasBerth(int i) => _berth[i] != 0 && Order[i] is OrderKind.None or OrderKind.Move or OrderKind.Retreat && (Order[i] != OrderKind.None || Near(i, _berthAt[i], HomeWithin));
 
     /// <summary>Whoever comes in last pushes a little. When it is quiet again a ship goes back to its berth, a few times.</summary>
     private bool GoesBackToBerth(int i)

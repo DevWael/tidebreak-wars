@@ -321,6 +321,21 @@ With against without, Hard on both sides:
 - **Missions:** all are won as often as before, within luck, on Easy, Hard and Admiral.
 - **Not reached:** two fleets that pass each other in the mouth of a harbour take longer than before: four of the largest ships each way 51 s and not 41, middle ones 26 and not 23, small ones 14 and not 12. Nobody anchors in the mouth, so that is not the reason. Two cheap repairs were tried, and both made the drills worse as a whole (3,552 points and not 3,494): not to count the ships that still lie there when the order comes, and less water between the berths. Not tried: the smaller fleet waits until the other one is through. On a shoal with 45 vehicles 7 still drown. In a bay without a way out the ships that find no berth lie close together, as before.
 
+### Seen in a match
+
+Somebody played with the new places and saw what no drill had shown ([whole-evening.md](whole-evening.md)). Each is a scene now (`seen`, `seen without=Parks,Berths`):
+
+| Scene | Before | Now | What it does now |
+|---|---|---|---|
+| 48 vehicles, a river bed and behind it a gap of two cells, the sea comes | One stands 25 s in danger, 3.3 s on average | 3 s at most, 0.3 s on average | Nobody drives down while so many are in front that the sea would come first. He waits on the bank |
+| The same, how many are over before the sea comes | 40 | 23 | The price for it. The others keep their order and go with the next ebb |
+| Six idle vehicles in a river bed while the sea rises | 18 s in the water | 1.6 s | Whoever has nothing to do there leaves when his feet get wet, and not at the last moment |
+| 24 sent into a fort, near a corner | 8 stand outside behind the wall | 0 | Near is what is near by the way, not through a wall |
+| A yard of 30 after a small fight | 3 to 6 not back | 0 to 1 | His place in the row stays his while he fights, and he goes back when all is quiet |
+| Idle before the door of the factory | 1 of 4 stays | 0 | He goes into the rows |
+
+Not repaired yet: hovercraft from a naval yard have no berths, new ships fill the bay from the dock towards its mouth, and a submarine moved by its own length without an order.
+
 ## The drills
 
 | Drill | How many | What happens |

@@ -116,6 +116,19 @@ public class ParkTests(ITestOutputHelper output)
         for (int side = 0; side < 2; side++) Assert.True((world.GoalOf(unit[side]) / map.Width - world.CellOf(factory[side]) / map.Width) * map.South(side) > 0, $"side {side}");
     }
 
+    /// <summary>What somebody saw in a played match: a queue in a river bed with the sea coming, four outside the fort they were sent into, a yard mixed up after a fight.</summary>
+    [Fact]
+    public void What_was_seen_in_a_match_does_not_happen_any_more()
+    {
+        List<SeenResult> now = SeenDrill.RunAll(), before = SeenDrill.RunAll(without: Wit.Parks | Wit.Berths);
+        foreach (SeenResult one in now) output.WriteLine($"{one}, before {before.First(b => b.Drill == one.Drill).Bad:F1}");
+        double Bad(List<SeenResult> all, string drill) => all.First(r => r.Drill == drill).Bad;
+        Assert.All(now.Where(r => r.Drill.StartsWith("river") || r.Drill == "wet-feet"), r => Assert.Equal(0, r.Lost));
+        Assert.All(now.Where(r => r.Drill.StartsWith("river")), r => Assert.True(r.Bad < 0.6, r.ToString()));
+        Assert.True(Bad(before, "river") > 2 && Bad(before, "wet-feet") > 10 && Bad(before, "fort-near") >= 4, "the drills are easier than they were");
+        Assert.True(Bad(now, "wet-feet") < 3 && Bad(now, "fort") == 0 && Bad(now, "fort-near") == 0 && Bad(now, "door") == 0 && Bad(now, "yard-fight") <= 2 && Bad(now, "yard-chase") <= 1, string.Join("\n", now));
+    }
+
     [Fact]
     public void The_same_yard_fills_the_same_way_every_time()
     {
