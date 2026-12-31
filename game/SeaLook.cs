@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Development only: pictures of the sea, always the same places at the same moments, so that two versions can be laid side by side.
-/// --sea-look=FOLDER --map=NAME --at="SECOND,X,Z,ZOOM,NAME[,TURN[,storm|held]];..." in order of time, --night or --dusk, and --ships="TYPE,X,Z,TO X,TO Z;..." lets ships go
+/// --sea-look=FOLDER --map=NAME --at="SECOND,X,Z,ZOOM,NAME[,TURN[,storm|held|eye8]];..." in order of time, --night or --dusk, and --ships="TYPE,X,Z,TO X,TO Z;..." lets ships go
 /// 18 seconds before the first picture. Nobody plays. See tools/sea.sh.
 /// </summary>
 public sealed partial class SeaLook(Main main, string folder) : Node
@@ -33,9 +33,8 @@ public sealed partial class SeaLook(Main main, string folder) : Node
         foreach (string[] view in Option("at").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(v => v.Split(',')))
         {
             int tick = (int)(view[0].ToFloat() * Tide.TicksPerSecond);
-            float[] n = [.. view.Skip(1).Take(3).Select(w => w.ToFloat())];
             WeatherView.Forced = view.Contains("storm") ? (WeatherKind.Rain, 90, false) : null; // no text
-            battle.LookFrom(new Vector2(n[0], n[1]), n[2], view.Length > 5 ? view[5].ToFloat() : 0);
+            Look(battle, view);
             string[] ships = sailed ? [] : Option("ships").Split(';', StringSplitOptions.RemoveEmptyEntries);
             int early = ships.Length > 0 ? 18 * Tide.TicksPerSecond : 30;
             if (tick - battle.TickNow > early) battle.SkipTo(tick - early);
@@ -78,7 +77,7 @@ public sealed partial class SeaLook(Main main, string folder) : Node
             foreach (string[] view in lines[1].Split(';', StringSplitOptions.RemoveEmptyEntries).Select(v => v.Split(',')))
             {
                 WeatherView.Forced = view.Contains("storm") ? (WeatherKind.Rain, 90, false) : null; // no text
-                battle.LookFrom(new Vector2(view[1].ToFloat(), view[2].ToFloat()), view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
+                Look(battle, view);
                 battle.Ground.HeldLevel = view.FirstOrDefault(v => v.StartsWith('l')) is { } level && view[4] != level ? level[1..].ToFloat() : null;
                 for (int f = 0; f < (view.Contains("storm") ? 40 : 3); f++) await Frame(); // the weather comes
                 await Take(battle, view[4]);
@@ -86,6 +85,21 @@ public sealed partial class SeaLook(Main main, string folder) : Node
             System.IO.File.WriteAllText($"{folder}/done", "");
             folder = to;
         }
+    }
+
+    // The word eye8 holds the camera as low as 8 degrees over the water, so far away as ZOOM says.
+    private static void Look(Battle battle, string[] view)
+    {
+        var place = new Vector2(view[1].ToFloat(), view[2].ToFloat());
+        float zoom = view[3].ToFloat(), turn = view.Length > 5 ? view[5].ToFloat() : 0;
+        battle.LookFrom(place, zoom, turn);
+        battle.Cameraman = view.Skip(5).FirstOrDefault(v => v.StartsWith("eye")) is not { } low ? null : () => // no text
+        {
+            float steep = Mathf.DegToRad(low[3..].ToFloat());
+            Vector3 at = new(place.X, battle.WaterLevel + 2, place.Y);
+            battle.Camera.Position = at + new Vector3(0, zoom * Mathf.Sin(steep), zoom * Mathf.Cos(steep)).Rotated(Vector3.Up, turn);
+            battle.Camera.LookAt(at);
+        };
     }
 
     // NAME*8 takes eight pictures, one for each half second. NAME*8@ takes them one directly after the other: so one can measure what flickers.
