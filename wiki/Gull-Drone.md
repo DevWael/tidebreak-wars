@@ -41,8 +41,6 @@ Lasts 8 s; ready again after 35 s; works 60 m around.
 - Leave one over the low ground in front of your army.
 - Press the key where you think that somebody hides: hidden units show themselves for eight seconds.
 
-![Gull Drone in battle](images/battle-gull.webp)
-
 ## What beats it and what it beats
 
 | Strong against | Weak against |

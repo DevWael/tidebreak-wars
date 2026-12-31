@@ -39,8 +39,6 @@ They are ready early, from the [Barracks](Barracks) alone. The training is short
 - Jump onto a rock above a road and shoot down.
 - Jump home again before the answer arrives.
 
-![Sky Trooper in battle](images/battle-sky-trooper.webp)
-
 ## What beats it and what it beats
 
 | Strong against | Weak against |

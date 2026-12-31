@@ -36,7 +36,7 @@ When the clock says that the sea comes, bring everybody back to high ground or i
 
 ## How one wins
 
-Destroy all buildings and base vehicles of the enemy. The main building first: without it nothing new is built.
+Destroy every building that makes something, and the base vehicles. The main building first: without it nothing new is built.
 
 ## Ten things that every beginner learns too late
 
