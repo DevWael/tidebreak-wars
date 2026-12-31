@@ -97,13 +97,14 @@ public static partial class Ahead
         var view = new SubViewport { Size = new Vector2I(16, 16), OwnWorld3D = true, Msaa3D = like.Msaa3D, UseHdr2D = like.UseHdr2D, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         view.AddChild(new Camera3D { Position = new Vector3(0, 10, 10), RotationDegrees = new Vector3(-45, 0, 0), Current = true });
         view.AddChild(new DirectionalLight3D { ShadowEnabled = Video.Has(Setting.Shadows), RotationDegrees = new Vector3(-44, -92, 0), DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits, DirectionalShadowBlendSplits = true });
+        // In one round the engine makes the glow in steps that a picture so small does not have, and draws into nothing. No shader of a thing depends on it there.
         view.AddChild(new WorldEnvironment
         {
             Environment = new Godot.Environment
             {
                 BackgroundMode = Godot.Environment.BGMode.Sky, Sky = new Sky { RadianceSize = Sky.RadianceSizeEnum.Size128, ProcessMode = Sky.ProcessModeEnum.Quality, SkyMaterial = new ProceduralSkyMaterial() },
                 AmbientLightSource = Godot.Environment.AmbientSource.Sky, ReflectedLightSource = Godot.Environment.ReflectionSource.Sky, TonemapMode = Godot.Environment.ToneMapper.Aces,
-                AdjustmentEnabled = true, SsaoEnabled = Video.Has(Setting.Shade), GlowEnabled = Video.Has(Setting.Glow),
+                AdjustmentEnabled = true, SsaoEnabled = Video.Has(Setting.Shade), GlowEnabled = Video.Has(Setting.Glow) && !Graphics.InOneRound,
             },
         });
         return view;
