@@ -156,6 +156,7 @@ public partial class Effects
         else if (kind == Kind.Fire && life < 1.3f) (size, grow) = (size * (near + 1) / 2, grow * (near + 1) / 2);
         // Over the living and in a great battle smoke goes sooner. Where something died it stays.
         if (kind == Kind.Smoke) life *= (1 - 0.35f * Living.At(place)) * Mathf.Lerp(1, 0.7f, Mathf.SmoothStep(MostHaze * 0.15f, MostHaze * 0.6f, _haze.Alive));
+        if (low == Nowhere && kind is (Kind.Light or Kind.Star or Kind.Flash)) low = Bottom(place) - 0.05f; // where it ends softly
         float seed = kind == Kind.Ribbon ? brake : _random.NextSingle();
         (covers ? _haze : _glow).Put(new Transform3D(way, new Vector3(size, grow, life), new Vector3((float)(_clock + wait), (int)kind, fly), place), colour, new Color(seed, low, brake, more), _clock, wait + life);
         if (_dark && _shining.Count < 700 && (kind is Kind.Fire or Kind.Beam or Kind.Bolt or Kind.Star or Kind.Blast or Kind.Flame || kind == Kind.Light && size >= 1.4f && way == Vector3.Zero)) _shining.Add(new Shining(kind, place, way, size, colour, _clock + wait, life));

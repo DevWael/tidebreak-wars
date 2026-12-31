@@ -101,22 +101,25 @@ public sealed partial class LandPlan
             for (int n = 0, set = 0; n < 60 && set < 1 + homes.Length / 9; n++) if (Set("donkey", middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * Any(6, reach + 14), Any(0, 6), 2.2f, onRoad: Paved(middle, 9))) set++;
         }
         int wheels = 0, beams = 0, sails = 0;
+        List<Vector2> lifts = [], boats = [];
         for (int n = 0; n < 60000 && (wheels < 9 || beams < 14 || sails < 12); n++)
         {
             Vector2 at = new(Any(-60, _land.MapWide + 60), Any(-60, _land.MapHigh + 60));
             int c = At(at);
             if (_kept[c]) continue;
             Vector2 down = Low(at);
-            if (sails < 12 && _ground[c] is > -1.6f and < -0.9f && _sea[c] == 0 && _ground[At(at + down * -7)] > 0.4f && Things.All(t => t.Shape != "felucca" || new Vector2(t.X - at.X, t.Z - at.Y).Length() > 45))
+            if (sails < 12 && _ground[c] is > -1.6f and < -0.9f && _sea[c] == 0 && _ground[At(at + down * -7)] > 0.4f && boats.TrueForAll(b => (b - at).Length() > 45))
             {
                 Add("felucca", at, Mathf.Atan2(-down.Y, down.X), 1, true); // along the bank
+                boats.Add(at);
                 sails++;
             }
             // Where a field ends at a ditch.
             else if ((wheels < 9 || beams < 14) && _plot[c] > 0 && Math.Abs(_edge[c]) < 1.2f && _ground[c] > 0.6f && _ground[At(at + down * 6)] < _ground[c] - 0.35f && _road[c] > 3)
             {
                 bool wheel = wheels < 9 && Chance(0.4f);
-                if (!Things.All(t => t.Shape is not ("sakia" or "shaduf") || new Vector2(t.X - at.X, t.Z - at.Y).Length() > 34)) continue;
+                if (!lifts.TrueForAll(b => (b - at).Length() > 34)) continue;
+                lifts.Add(at);
                 // The wheel, on the left of the sakia, and the bucket, before the shaduf, hang over the water.
                 Add(wheel ? "sakia" : "shaduf", at, wheel ? Mathf.Atan2(down.Y, -down.X) : Mathf.Atan2(down.X, down.Y));
                 if (wheel) wheels++; else beams++;
@@ -134,13 +137,16 @@ public sealed partial class LandPlan
         foreach ((string shape, int many, LandSpot where, float room) in _style.Known)
         {
             // A small map has less of it.
+            var mine = new List<Vector2>(); // not all things of the land: there are thousands of them
+            float apart = where == LandSpot.Village ? 25 : where == LandSpot.Meadow ? 48 : 30;
             int set = 0, wanted = Math.Max((many + 1) / 2, (int)(many * Math.Min(1, _land.MapWide * _land.MapHigh / 2.2e6f)));
             for (int n = 0; n < 20000 && set < wanted; n++)
             {
                 Vector2 at = where == LandSpot.Village && _villages.Count > 0 ? _villages[_dice.Next(_villages.Count)] is var v ? v.Middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * Any(6, v.Reach + 12) : default : new(Any(-90, _land.MapWide + 90), Any(-90, _land.MapHigh + 90));
                 int c = At(at);
                 float high = _ground[c];
-                if (_kept[c] || Things.Exists(t => t.Shape == shape && new Vector2(t.X - at.X, t.Z - at.Y).Length() < (where == LandSpot.Village ? 25 : where == LandSpot.Meadow ? 48 : 30))) continue;
+                if (_kept[c] || mine.Exists(t => (t - at).LengthSquared() < apart * apart)) continue;
+                int before = set;
                 switch (where)
                 {
                     case LandSpot.Village: if (Set(shape, at, Any(0, 6), room)) set++; break;
@@ -186,6 +192,7 @@ public sealed partial class LandPlan
                         set++;
                         break;
                 }
+                if (set > before) mine.Add(at);
             }
         }
     }

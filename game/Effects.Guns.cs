@@ -68,6 +68,8 @@ public partial class Effects
         switch (gun.Flight)
         {
             case Flight.Instant: Rifles(gun, dress, from, way, length); return;
+            case Flight.Rocket when Thrown(gun): Strike(dress, from, way); return;
+            case Flight.Missile or Flight.Rocket when Barrels != null: Tube(gun, dress, from, way, rounds.Length > 0 ? rounds[0].Wait : 0); return;
             case Flight.Missile or Flight.Rocket or Flight.Drone:
                 for (int n = 0; n < Math.Max(1, rounds.Length); n++) BackBlast(gun, dress, rounds.Length > n && rounds[n].From is { } tube ? tube : from + side * (n % 2 - 0.5f) * (gun.Volley > 1 ? 1.2f : 0), way, rounds.Length > n ? rounds[n].Wait : 0, n, low);
                 return;
@@ -77,6 +79,7 @@ public partial class Effects
         for (int n = 0; n < rounds.Length; n++)
         {
             (Vector3 aim, float wait, float flies) = rounds[n];
+            if (HandShot(gun, dress, from, aim, way, wait, flies)) continue;
             Vector3 barrel = rounds[n].From is { } mouth ? mouth : from + side * (gun.Volley == 1 ? 0 : (n % 2 - 0.5f) * 0.9f * (gun.Volley > 2 ? 1.5f : 1));
             Vector3 there = aim - barrel;
             if (Rattles(gun))
@@ -140,36 +143,6 @@ public partial class Effects
         if (low && dress.Brass && _far < 170) Case(end - way * 1.8f, side, 0.13f, wait + 0.05f);
     }
 
-    /// <summary>Whether the next shot comes from several men.</summary>
-    public bool Squad { get; set; }
-
-    /// <summary>A squad with rifles: thin quick lines, and small lights that run from man to man.</summary>
-    private void Rifles(Weapon gun, in Dress dress, Vector3 from, Vector3 way, float length)
-    {
-        if (gun.Damage >= 100)
-        {
-            // One man, one shot, a very long way: a hair of light that stays, and the air trembles along it.
-            Add(Kind.Beam, from, way * length, 0.09f, 0, 0.30f, dress.Shot);
-            Add(Kind.Ribbon, from, way * length, 0.10f, 0.45f, 0.9f, new Color(0.9f, 0.93f, 0.97f, 0.40f), 0.02f, brake: _random.NextSingle());
-            Glares(Glare.Cross, from + way * 0.3f, 2.2f, dress.Hot);
-            Add(Kind.Flash, from, way * 4.2f, 0.45f, 0, 0.09f, dress.Hot);
-            for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, from + way * n * 0.4f, way * (4 + 5 * n), 0.25f, 0.9f, Any(0.5f, 0.9f), dress.Smoke, brake: 4);
-            return;
-        }
-        bool marks = gun.Puts?.Look == ConditionLook.Mark;
-        if (marks) Add(Kind.Beam, from, way * length, 0.05f, 0, 0.22f, dress.Shot * 0.8f); // a thin line of light tells what is marked
-        int rounds = Squad ? 5 : 3;
-        float gap = Squad ? 0.03f : 0.09f; // a squad fires nearly at once
-        for (int n = 0; n < rounds; n++)
-        {
-            Vector3 man = n == 0 || !Squad ? Vector3.Zero : new Vector3(way.Z, 0, -way.X) * ((n % 2 == 0 ? 1.1f : -1.1f) * ((n + 1) / 2)) + way * Any(-1, 0.6f); // another man of the squad
-            Add(Kind.Tracer, from + man, way * length - man + (n == 0 ? Vector3.Zero : Around(1.4f)), 0.17f, 0, 0.14f, dress.Shot, n * gap, fly: n == 0 ? 0.05f : 0.11f, more: 12);
-            Add(Kind.Flash, from + man, way * Any(2.4f, 3.4f), 0.55f, 0, 0.07f, dress.Hot, n * gap);
-        }
-        Glares(Glare.Petals, from + way * 0.2f, 0.95f, dress.Hot, life: 0.07f);
-        Add(Kind.Light, from + way * 0.5f, Vector3.Zero, 2.6f, 0, 0.2f, dress.Hot * 0.28f);
-    }
-
     /// <summary>A charge of light: a glowing slug, rings where it leaves, and no smoke at all.</summary>
     private void Lance(in Dress dress, Vector3 barrel, Vector3 there, Vector3 way, float might, float wait, float flies)
     {
@@ -227,6 +200,7 @@ public partial class Effects
         if (!InView(here)) return here;
         if (delta <= 0) return last; // the match stands still, and so does what was lit in the last picture
         float might = Math.Clamp(Mathf.Sqrt(gun.Damage / 90f), 0.6f, 2.2f), blink = Math.Max(0.05f, delta * 1.6f);
+        if (Thrown(gun)) return Fuse(last, here, way, gone, seed, blink);
         switch (gun.Flight)
         {
             case Flight.Torpedo when gun.Id == "snare-hold": return here; // a net closes under water
@@ -266,6 +240,7 @@ public partial class Effects
             default:
                 Add(Kind.Flash, here - way * 0.4f, -way * Any(2.4f, 3.4f) * might, 0.55f * might, 0, blink, dress.Hot);
                 Add(Kind.Light, here - way * 0.9f, Vector3.Zero, 2.1f * might, 0, blink, dress.Hot * 0.6f);
+                Add(Kind.Light, here - way * 0.2f, Vector3.Zero, 0.55f * might, 0, blink, new Color(2.2f, 2.0f, 1.7f)); // the bright point that the eye follows
                 break;
         }
         // One long piece of smoke after another, longer ones when many fly or when one looks from far.
