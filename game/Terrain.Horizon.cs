@@ -6,7 +6,8 @@ namespace TidebreakWars.Game;
 // back for it. At 2560 x 1440 that is about 450 MB. Whoever looks down on a battle sees no sky at all, so then it is left out. See docs/speed.md.
 public partial class Terrain
 {
-    private static readonly bool AlwaysSky = OS.GetCmdlineUserArgs().Contains("--always-sky"); // development: to compare
+    /// <summary>To compare: --always-sky, and the speed test.</summary>
+    internal static bool AlwaysSky { get; set; } = OS.GetCmdlineUserArgs().Contains("--always-sky"); // no text
 
     /// <summary>Right before the picture is drawn, when the camera stands where it will be.</summary>
     private void LeaveOutSky()
