@@ -19,7 +19,7 @@ kit.MADE |= {name: code for code, names in HOUSE.items() for name in names.split
 CODES = set(HOUSE)
 # What the model files of buildings have paints of their own for. What is missing here is paint, and wears off like paint.
 for _code, _names in {2: "castiron plated ironwork steelwork blackwork greencopper greyplate oldcopper copper copper_skin verdigris shaftiron ironplate brassy rusty rust shadow bolt weld seam gap gunmetal scorched sieve",
-                      3: "canvas_team", 4: "planks timber plank",
+                      3: "canvas_team needles", 4: "planks timber plank",
                       5: "deckgrey basin meadow snowfield black dark sootblack tar tar_black wingblack stripes hazard caution pad flightpad landing jetpad runway bullseye trefoil drillsand sand ore crust magma melted melt lavastone oil heart petal bay_floor antiskid pit",
                       6: "gilt oldbrass golden bullion goldleaf bellygold rocketgold bright_copper",
                       7: "tunnelmouth hall aqua homely warmglass workshop beam lantern ember plasma flame homelight stormpane burningglass optic iris pupil fresnel coldlight ray lens window_light redlamp key sunny amber"}.items():
