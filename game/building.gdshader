@@ -229,7 +229,7 @@ void fragment() {
 	float inside = 0.0;
 	bool harmed = hurt > 0.01 && hurt < 0.9;
 	// One look for many things: soot and the marks of shots lie where the paper is light, snow, dust and puddles where it is dark.
-	vec2 wall_at = abs(facing.y) > 0.6 ? body.xz : vec2(body.x + body.z, body.y * 0.55);
+	vec2 wall_at = facing.y > 0.15 ? body.xz : vec2(body.x + body.z, body.y * 0.55);
 	float blot = harmed || marks_row > 0.5 || max(max(weather.x, max(weather.y, weather.z)), max(snow_cover, dust_cover)) > 0.0 ? textureLod(paper_map, wall_at.yx * 0.036 + floor(MODEL_MATRIX[3].zx) * 0.17, 0.0).r : 0.5;
 	if (harmed) {
 		// Soot in broad patches with streaks that run up the walls, cracks, and at last windows behind which it burns. The paint between stays as it is.
