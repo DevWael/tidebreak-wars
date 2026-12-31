@@ -93,7 +93,7 @@ public partial class Effects
             {
                 bool great = Naval || might > 1.12f || gun.Range >= 70_000 && gun.Damage >= 120;
                 Add(Kind.Tracer, barrel, there, (0.20f + 0.12f * might) * (Naval ? 1.8f : 1), 0, flies + 0.04f, dress.Shot, wait, fly: flies, more: great ? 14 : 9);
-                if (IsFlak(gun)) { Rattle(dress, barrel, way, side, 0.9f, wait, false); continue; }
+                if (IsFlak(gun)) { Rattle(dress, barrel, way, side, 1.9f, wait, false); continue; }
                 // The line of hot air behind the shell of a great gun shows where it went.
                 if (great) Add(Kind.Ribbon, barrel, there, (Naval ? 0.24f : 0.14f) * might, 0.7f, Naval ? 1.1f : 0.75f, new Color(0.86f, 0.88f, 0.9f, Naval ? 0.5f : 0.34f), wait + flies * 0.6f, brake: _random.NextSingle(), more: 0);
                 Muzzle(dress, barrel, way, side, might, wait, low);
