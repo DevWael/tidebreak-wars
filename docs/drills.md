@@ -335,11 +335,12 @@ Somebody played with the new places and saw what no drill had shown ([whole-even
 | Idle before the door of the factory | 1 of 4 stays | 0 | He goes into the rows |
 | A fleet with an attack order at a bar, the water is too low (`mouth`) | 9 of 9 lie in a heap | 0 | They turn the bow the way they will sail, and drift apart. This was the heap before the docks of the computers |
 | A fleet from three sides comes to rest after an attack (`home`) | 9 of 9 lie in a heap | 0 | Whoever lies across another one takes a berth. The first keeps its bow, the others take the same |
+| Four submarines sent to where they could not hide at ebb, with deep water within 30 m (`hides`) | 4 leave by themselves later | 0 | They go to the deep water at once. Where none is so near the order counts, and they leave when the sea falls |
 | A Naval Yard makes ships and hovercraft in turns (`parks drill=pier`), 12 of them | 4 lie in each other | 0 | On the water a new hovercraft gets a berth among the ships. With a gathering point on land it stands in the rows there |
 
 `rest` counts how ships lie in whole matches of the computer against itself. 48 matches on Hard, 20 minutes each, before and now: ships closer than 1.5 m to another 5.8 and 2.0 %. Of those with a neighbour within 12 m, the bow points another way for 29 and 21 % (Storm Coast) and for 49 and 35 % (Amber Estuary). What is left are mostly empty ferries that wait for the water.
 
-Not repaired yet: new ships fill the bay from the dock towards its mouth, and a submarine moved by its own length without an order.
+Not repaired yet: new ships fill the bay from the dock towards its mouth.
 
 ## The drills
 
