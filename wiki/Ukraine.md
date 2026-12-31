@@ -5,7 +5,7 @@
 <tr><td colspan="2"><img src="images/flag-ukraine.webp" width="310" alt="Ukraine"></td></tr>
 <tr><td><b>Union</b></td><td><a href="NATO">NATO</a></td></tr>
 <tr><td><b>Commander</b></td><td>Nazar Stepovenko</td></tr>
-<tr><td><b>Advantages</b></td><td>Light vehicles are 8% faster<br>Units see 6% further<br>Extractors pay 9% more</td></tr>
+<tr><td><b>Advantages</b></td><td>Light vehicles are 8% faster<br>Units see 6% further<br>Extractors pay 7% more</td></tr>
 <tr><td><b>Big weapon</b></td><td><a href="Sunflower-Array">Sunflower Array</a></td></tr>
 <tr><td><b>Upgrade</b></td><td>Dust Wheels<br><sub>Light vehicles raise dust: 28% of shots at them miss</sub></td></tr>
 </table>
@@ -14,7 +14,7 @@
 
 The steppe is wide, and whoever lives there has wheels. Light vehicles are faster here than anywhere else, and units see further.
 
-Nearly everything that makes the army special is ready without a [Radar Uplink](Radar-Uplink): the [Steppe Raider](Steppe-Raider), the [Wind Rider](Wind-Rider), the [Wagon Fort](Wagon-Fort). So it is strong early.
+The two fast units of the army are ready without a [Radar Uplink](Radar-Uplink): the [Steppe Raider](Steppe-Raider) and the [Wind Rider](Wind-Rider). So it is strong early. The [Wagon Fort](Wagon-Fort) waits for the radar, and then it stands long.
 
 At home a mill turns and makes lightning. In the bay lies a ship with a kitchen.
 
@@ -46,7 +46,7 @@ At home a mill turns and makes lightning. In the bay lies a ship with a kitchen.
 
 Under thirty, goggles in his hair, a yellow scarf. The radio in his pocket he repaired himself, and he will tell you how. He likes a fast fight and says so.
 
-He raids often, and on Medium he sends more light vehicles than others. After 40 seconds he is gone again, unless he is winning.
+He raids often, and on Medium he waits for a larger army and keeps more of it at home. After 40 seconds he is gone again, unless he is winning.
 
 *"Stepovenko here! Are you awake? Good, it is no fun otherwise!"*
 

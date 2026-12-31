@@ -761,8 +761,8 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Steppe Raider** | 640 | 9 s | 385 light | 14.5 m/s | 105 m | War Hangar | — |
 | **Windmill Coil** | 900 | 17 s | 1,200 heavy | — | 110 m | Harbour Command | Barracks |
-| **Wind Rider** | 380 | 10 s | 500 infantry | 9.5 m/s | 90 m | Barracks | — |
-| **Wagon Fort** | 700 | 12 s | 950 light | 7.6 m/s | 80 m | War Hangar | — |
+| **Wind Rider** | 380 | 10 s | 620 infantry | 9.5 m/s | 90 m | Barracks | — |
+| **Wagon Fort** | 650 | 12 s | 1,200 light | 7.6 m/s | 80 m | War Hangar | Radar Uplink |
 | **Stork** | 750 | 13 s | 420 air | 13 m/s | 90 m | Airfield | — |
 | **Hearthlight** | 1,150 | 20 s | 1,500 hull | 6.8 m/s | 110 m | Naval Yard | Radar Uplink |
 
