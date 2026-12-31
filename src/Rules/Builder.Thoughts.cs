@@ -34,6 +34,11 @@ internal enum Thought
     /// <summary>It knows that a blast hits several at once, for units as for defences: Builder.Warriors.cs.</summary>
     Blasts = 8192,
     All = 255 + Places + Shuns + Waves + Blasts + Varies + Shares,
+    // On trial: only the match tool gives them to anybody.
+    /// <summary>With ordinary money too, the more flies against it the more fighters it keeps: Builder.Skies.cs.</summary>
+    Hunts = 65536,
+    /// <summary>With a second gun on a large coast it can still have something that helps the guns: Builder.Arsenal.cs.</summary>
+    Domes = 131072,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.

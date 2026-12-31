@@ -523,7 +523,7 @@ public sealed partial class Builder
             if (unit.OnlySinks) { if (_level > BotLevel.Easy && Me.Supply > 12 && count + (_grows ? 0 : Queued(type)) < Math.Min(2, Afloat() / 2200)) best = Better(best, type, 850); continue; } // before one more boat of the usual kind
             if (full) continue; // no pad for it
             // A fighter hits nothing on the ground, so it comes first when there is enough to shoot down.
-            if (unit.Role == Role.Fighter && _level > BotLevel.Easy && count < (Spreads ? Math.Max(Math.Min(2, _aloft / WorthAFighter), _aloft / 9000) : Math.Min(2, _aloft / WorthAFighter))) { best = Better(best, type, 600); continue; }
+            if (unit.Role == Role.Fighter && _level > BotLevel.Easy && count < FightersWanted) { best = Better(best, type, 600); continue; }
             int score = Worth(unit) * AtSea(unit) / 100;
             // Bombers that dare not fly are lost money, so with every battery it knows of they are worth less.
             if (Strikes(unit) || Rounds(unit)) score = score * 1000 / (1000 + flak * Daring(unit) / 100);

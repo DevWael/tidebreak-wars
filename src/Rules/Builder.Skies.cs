@@ -85,4 +85,10 @@ public sealed partial class Builder
 
     /// <summary>How many defences it lets build at the same time.</summary>
     private int GunsAtOnce => Has(Thought.Skies) && Spreads && WantsFlak ? Math.Min(4, 1 + Wealth) : 1;
+
+    /// <summary>
+    /// How many fighters it keeps. With ordinary money two were the most, whether two airships came or twelve. A fighter hits nothing on the ground, so it follows what it has seen of them.
+    /// </summary>
+    private int FightersWanted => Math.Min(2, _aloft / WorthAFighter) is var few && Spreads ? Math.Max(few, _aloft / 9000) : Has(Thought.Hunts) ? Math.Max(few, Math.Min(MostFighters, _aloft / 4500)) : few;
+    private const int MostFighters = 6;
 }
