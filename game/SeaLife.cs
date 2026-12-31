@@ -13,6 +13,8 @@ public sealed partial class SeaLife : Node3D
     private static readonly float[] Share = [0.35f, 0.7f, 1]; // of the spray, for each step of the setting Effects
 
     private readonly Terrain _terrain;
+    /// <summary>Seconds since the sea was full and broke on every shore. Below 0: not now.</summary>
+    internal float Breaks { get; set; } = -1;
     private readonly ShaderMaterial _surf = new() { Shader = GD.Load<Shader>("res://surf.gdshader"), RenderPriority = 2 };
     private readonly List<MultiMeshInstance3D> _tiles = [];
     private bool _made;
@@ -225,6 +227,8 @@ public sealed partial class SeaLife : Node3D
         if (_tiles.Count > 0)
         {
             _terrain.TeachSwell(_surf, level);
+            _surf.Tell("rush", _terrain.Rush);
+            _surf.Tell("breaks", Breaks);
             float part = Share[Video.Get(Setting.Effects)];
             foreach (MultiMeshInstance3D tile in _tiles) tile.Multimesh.VisibleInstanceCount = (int)(tile.Multimesh.InstanceCount * part);
         }

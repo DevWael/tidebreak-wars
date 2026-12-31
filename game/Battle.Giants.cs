@@ -225,6 +225,7 @@ public partial class Battle
             case EventKind.GiantWakes:
                 _sounds.Play(Match.World.Types[happened.Other].Army == "nato" ? "giant_wakes_longlight" : "giant_wakes_domna");
                 _sounds.Excite(0.6f);
+                Awakes(unit, Match.World.Types[happened.Other]);
                 break;
             case EventKind.GiantStep:
                 Vector3 foot = GiantOf(unit) is { } giant && happened.Other < giant.Feet.Length ? giant.Feet[happened.Other].To : place;
@@ -272,7 +273,7 @@ public partial class Battle
                     Scars.Crater(hit, 5);
                     Scars.Burn(hit, 9, 90);
                 }
-                Shock.Send(Now.Place[unit] + fell.Fall * length * 0.5f, 0.3f);
+                Lies(Now.Place[unit], fell.Fall, length);
                 break;
         }
     }

@@ -23,10 +23,10 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
             Hit hit = strike.Landed[_seen];
             var place = new Vector3(hit.X / 1000f, Terrain.Land.HeightAt(hit.X / 1000f, hit.Y / 1000f), hit.Y / 1000f);
             bool wet = at.Level > place.Y + 0.4f;
-            var ball = new NuclearBlast(Terrain, Effects, place, size, Seconds(hit.Tick), wet);
+            var ball = new NuclearBlast(Terrain, Effects, place, size, Seconds(hit.Tick), wet, pale: strike.Power.Shots > 1);
             AddChild(ball);
             _bursts.Add(new Burst(ball, place, size, Seconds(hit.Tick)));
-            if (!wet) Terrain.Trails.Stain(place, strike.Power.Inner / 1000f * 1.5f, false, 235);
+            if (!wet) { Terrain.Trails.Stain(place, strike.Power.Inner / 1000f * 1.5f, false, 235); Marks.Blast(place, strike.Power.Outer / 1000f * 1.12f, Seconds(hit.Tick)); }
         }
         for (int n = _bursts.Count - 1; n >= 0; n--)
         {
