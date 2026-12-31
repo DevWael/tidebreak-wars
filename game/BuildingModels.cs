@@ -76,6 +76,8 @@ public partial class BuildingModels : Node3D
     public HashSet<int> InPieces { get; } = [];
     private readonly float[] _turret = new float[Snapshot.Capacity], _door = new float[Snapshot.Capacity], _shotWay = new float[Snapshot.Capacity];
     private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
+    /// <summary>What shots have left on them.</summary>
+    public HitMarks Marks { get; } = new();
     private Vector3 _eye;
     private readonly Edges _edges = new();
     private float _points, _delta;
@@ -116,6 +118,7 @@ public partial class BuildingModels : Node3D
         paint.SetShaderParameter("axle", model.Axle);
         paint.SetShaderParameter("mill", model.Mill ? 1 : 0);
         paint.SetShaderParameter("recoil", model.Recoil);
+        paint.SetShaderParameter("hit_marks", Marks.Picture);
         paint.SetShaderParameter("sags", new Vector4(model.Sags.Y, model.Sags.Z, model.Sags.Angle, model.Sags.Part));
         _paints[m] = paint;
         for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(_meshes[m][level], paint, _close && level < 2 ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off);
@@ -165,7 +168,7 @@ public partial class BuildingModels : Node3D
     /// <param name="unpowered">A defence without power: it is dark and its gun hangs.</param>
     /// <param name="burnt">0 for a whole building, 1 for a ruin.</param>
     /// <param name="age">Seconds since it was placed.</param>
-    public void Draw(int slot, UnitType type, int team, int player, Vector3 place, float heading, float ground, bool legs, bool floats, float? aim = null, bool asleep = false, bool works = false, float burnt = 0, float age = 100, float footing = 0, float unfolded = 1, bool dark = false, bool ready = false, bool unpowered = false)
+    public void Draw(int slot, UnitType type, int team, int player, Vector3 place, float heading, float ground, bool legs, bool floats, float? aim = null, bool asleep = false, bool works = false, float burnt = 0, float age = 100, float footing = 0, float unfolded = 1, bool dark = false, bool ready = false, bool unpowered = false, int marks = 0)
     {
         int m = _models[type.Model];
         Model model = Models[m];
@@ -196,11 +199,11 @@ public partial class BuildingModels : Node3D
         float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : sag > 0 ? -sag : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
         var pose = new Color(part, kick, spins, (light > 0 || !model.Surge ? light : works ? 5 : ready ? 4 : 3) + Math.Clamp(burnt, 0, 0.99f));
         _moves[slot] = pose;
-        Color colour = Paint.Of(team, player);
+        Color colour = Paint.Of(team, player), marked = colour with { A = colour.A + marks };
         if (!InPieces.Contains(slot))
         {
             Load(m);
-            _groups[m * Levels + level]!.Put(where, colour, pose);
+            _groups[m * Levels + level]!.Put(where, marked, pose);
             if (!_close || level > 1) _shadows[m]!.Put(where, colour, pose);
         }
         if (model.Beside is { } beside && _models[beside] is var b)

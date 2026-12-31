@@ -127,7 +127,7 @@ public partial class Battle
         if (on == Struck.Stone && slot >= 0 && way != Vector3.Zero && IsNaval(gun)) _effects.Broadside(gun, spot, way);
         if (wet) GoesOff(gun, slot, spot);
         Shakes(gun, slot, way);
-        Marks(slot, way);
+        Marks(gun, slot, way);
         if (gun.Damage >= 400 && gun.Blast < 6000 && gun.Flight is Flight.Missile or Flight.Shell) Jolt(spot, 2.3f);
     }
 

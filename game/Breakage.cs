@@ -159,7 +159,7 @@ public sealed partial class Breakage : Node3D
         	broken_torn = CUSTOM0.y;
         	broken_shade = UV;
         	broken_whole = broken_lives ? 1.0 : 0.0;
-        	broken_black = broken_lives ? smoothstep(0.0, 0.5, broken_burnt) : 1.0;
+        	broken_black = broken_lives ? smoothstep(0.0, 0.5, broken_burnt) : smoothstep(0.07, 0.16, broken_burnt);
         	broken_heat = broken_lives ? 0.35 * smoothstep(0.1, 0.4, broken_burnt) : INSTANCE_CUSTOM.y; // below 0: how much grows on a wreck
 
         """;
@@ -187,8 +187,9 @@ public sealed partial class Breakage : Node3D
         		ROUGHNESS = 0.95;
         		SPECULAR = 0.15;
         		EMISSION = inner * 0.22 + mist_colour.rgb * mist;
-        		// Between the stones it glows as long as it burns.
-        		EMISSION += vec3(1.7, 0.34, 0.03) * max(broken_heat, 0.0) * smoothstep(0.60, 0.44, broken_soot) * smoothstep(0.56, 0.74, broken_grain) * max(sight, 0.2);
+        		// It is lit by what burns below, and deep between the stones it glows.
+        		float broken_glow = smoothstep(0.58, 0.40, broken_soot) * max(broken_heat, 0.0) * max(sight, 0.2);
+        		EMISSION += (inner * vec3(3.4, 1.15, 0.28) + vec3(0.9, 0.16, 0.012) * smoothstep(0.62, 0.40, broken_shade.x)) * broken_glow;
         		if (night.x > 0.0) EMISSION += inner * lamps(broken_place.xz);
         	} else if (broken_open > 0.5) {
         		vec3 inner = mix(broken_inside, vec3(0.018, 0.015, 0.013), BURNT) * (0.35 + 1.3 * broken_grain);
@@ -207,7 +208,7 @@ public sealed partial class Breakage : Node3D
         	if (broken_house > 0.5 && broken_torn < 0.5 && broken_whole < 0.5) {
         		// The walls and roofs of a ruin are black in places, and where they are not they keep their paint under dust.
         		vec3 broken_place = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-        		float broken_soot = smoothstep(0.42, 0.60, textureLod(paper_map, broken_body.xz * 0.039 + broken_body.y * vec2(0.05, 0.03), 0.0).r + 0.18 * (broken_grain - 0.5)), broken_up = smoothstep(0.35, 0.85, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
+        		float broken_soot = 1.0 - broken_black + broken_black * smoothstep(0.42, 0.60, textureLod(paper_map, broken_body.xz * 0.039 + broken_body.y * vec2(0.05, 0.03), 0.0).r + 0.18 * (broken_grain - 0.5)), broken_up = smoothstep(0.35, 0.85, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
         		ALBEDO = mix(ALBEDO, mix(vec3(dot(ALBEDO, vec3(0.3, 0.6, 0.1))), broken_stone, 0.5) * 0.8, 0.30 * broken_up * broken_soot);
         		ALBEDO *= mix(0.13, 1.0, broken_soot);
         		EMISSION *= mix(0.2, 1.0, broken_soot);
@@ -229,7 +230,7 @@ public sealed partial class Breakage : Node3D
         		ROUGHNESS = mix(ROUGHNESS, 0.85, broken_rust);
         		EMISSION *= 1.0 - broken_rust;
         	}
-        	EMISSION += vec3(1.5, 0.27, 0.025) * max(broken_heat, 0.0) * (broken_torn > 1.5 ? 0.0 : broken_torn + 0.12 * (broken_open - broken_torn)) * smoothstep(0.57, 0.74, broken_grain) * max(sight, 0.2);
+        	EMISSION += vec3(1.5, 0.27, 0.025) * max(broken_heat, 0.0) * (broken_torn > 1.5 ? 0.0 : broken_torn + 0.12 * (broken_open - broken_torn)) * smoothstep(0.57, 0.74, broken_grain) * mix(1.0, 0.45, broken_house) * max(sight, 0.2);
 
         """;
 
@@ -245,7 +246,7 @@ public sealed partial class Breakage : Node3D
             code = Regex.Replace(code, @"render_mode[^;]*;", "");
             code = code.Replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;");
             (int from, int to) = Body(code, "void vertex()"); // no text
-            string vertex = code[from..to].Replace("INSTANCE_CUSTOM", "broken_was").Replace("COLOR.a", "mod(COLOR.a, 32.0)"); // no text
+            string vertex = code[from..to].Replace("INSTANCE_CUSTOM", "broken_was").Replace("floor(COLOR.a / 1024.0", "floor(COLOR.r_ / 1024.0").Replace("COLOR.a", "mod(COLOR.a, 32.0)").Replace("COLOR.r_", "COLOR.a"); // no text
             string end = Last + (code.Contains("varying flat float burnt;") ? "\tif (!broken_lives) burnt = broken_burnt;\n" : "") + (code.Contains("varying flat float hurt;") ? "\tif (!broken_lives) hurt = 1.0;\n" : "") + (code.Contains("varying flat float unlit;") ? "\tif (!broken_lives) { asleep = 1.0; unlit = 1.0; }\n" : ""); // no text
             code = code[..from] + First + vertex + end + code[to..];
             (_, to) = Body(code, "void fragment()"); // no text
@@ -387,7 +388,7 @@ public sealed partial class Breakage : Node3D
                 colour.A += 32 * Mathf.Floor(Mathf.Clamp(broken.Pose.B, 0, 0.96f) * 32);
                 pose = new Color(broken.Pose.R, broken.Pose.G + 10 * broken.Pose.A, part, broken.Slot);
             }
-            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } => 0.45f, _ => 0.16f }, (broken.Look.Manner is { Whole: false, Along: 0 } ? 0.08f : 0.18f) + age * (broken.Look.Manner.Whole ? 0.5f : 0.13f)), broken.Keeps && LiesFor(broken) > 12 ? -Overgrown(LiesFor(broken)) : Mathf.Exp(-age / 5.5f) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)), part, broken.Slot);
+            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } => 0.45f, _ => 0.16f }, (broken.Look.Manner is { Whole: false, Along: 0 } ? 0.03f : 0.18f) + age * (broken.Look.Manner is { Whole: true } ? 0.5f : broken.Look.Manner.Along > 0 ? 0.13f : 0.06f)), broken.Keeps && LiesFor(broken) > 12 ? -Overgrown(LiesFor(broken)) : Mathf.Exp(-age / 5.5f) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)), part, broken.Slot);
             broken.Look.Group!.SetInstanceTransform(broken.Look.Next, where);
             broken.Look.Group.SetInstanceColor(broken.Look.Next, colour);
             broken.Look.Group.SetInstanceCustomData(broken.Look.Next++, pose);
