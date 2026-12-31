@@ -221,7 +221,7 @@ public sealed partial class Breakage : Node3D
         		vec3 broken_place = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
         		float broken_soot = 1.0 - broken_black + broken_black * smoothstep(0.42, 0.60, textureLod(paper_map, broken_body.xz * 0.039 + broken_body.y * vec2(0.05, 0.03), 0.0).r + 0.18 * (broken_grain - 0.5)), broken_up = smoothstep(0.35, 0.85, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
         		ALBEDO = mix(ALBEDO, mix(vec3(dot(ALBEDO, vec3(0.3, 0.6, 0.1))), broken_stone, 0.5) * 0.8, 0.30 * broken_up * broken_soot);
-        		ALBEDO *= mix(0.24, 1.15, broken_soot);
+        		ALBEDO *= mix(SOOTLESS ? 0.42 : 0.24, 1.15, broken_soot);
         		EMISSION *= mix(0.2, 1.0, broken_soot);
         		METALLIC *= broken_soot;
         	}
