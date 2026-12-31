@@ -10,11 +10,11 @@ Solène Courvallon leans towards long guns and doesn't like risks. She goes for 
 
 ## Playing France
 
-Artillery sees less far than it shoots. Fly a [[Gull Drone]] over the target or you'll have expensive trucks waiting for something to do.
+Artillery sees less far than it shoots. Fly a [[Gull Drone]] over the target or the guns won't fire at their full range.
 
 Two or three Gun Trucks are plenty at first. Put the rest into Cuirassiers, and add a pair of Blade Dancers to stand near the trucks, since fast raiders will come for them. All of these need a [[Radar Uplink]], so get it early.
 
-The French one of the [[Upgrades]] is Marker Shells. Anything hit by one of your vehicles takes 25% more damage for six seconds.
+The French one of the [[Upgrades]] is Marker Shells. Any soldier, vehicle or ship hit by one of your vehicles takes 25% more damage for six seconds.
 
 ## Playing against France
 

@@ -2,7 +2,7 @@ Compare it with the [[Halberd]] and you'll wonder why France builds Halberds at 
 
 ## Second Magazine
 
-For four seconds the gun fires three times as fast. That's five or six shots, about 750 damage to a tank, and then nothing special for the next 24 seconds.
+For four seconds the gun fires three times as fast. That's five or six shots, about 750 damage to a tank, and then nothing special for the next 20 seconds.
 
 It means the first few seconds decide the fight. Take a group of three or four, pick one target, and set them all off on it together. Two bursts nearly kill a [[Bulwark]] and three certainly do. Then drive away and come back when the magazines are full. One Cuirassier that stays to trade shots with a Bulwark loses.
 

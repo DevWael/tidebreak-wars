@@ -52,7 +52,7 @@ Panthers do little against soldiers, less even than Halberds. Bring [Riflemen](R
 
 Pull a tank back at about half health. Left in peace it needs around four minutes to mend that by itself, and next to a Workshop Walker about half a minute. The upgrade Repair Arms lets vehicles go on repairing under fire.
 
-None of these can shoot at a jet. Take a [Lightkeeper](Lightkeeper) along for the missiles and keep a [Kestrel](Kestrel) or two for the bombers.
+None of these units can shoot at a jet. Take a [Lightkeeper](Lightkeeper) along for the missiles and keep a [Kestrel](Kestrel) or two for the bombers.
 
 The [Night Owl](Night-Owl) is for the turret or the siege gun that your tanks can't approach.
 

@@ -10,7 +10,7 @@
 <tr><td><b>Upgrade</b></td><td>Sky Flares<br><sub>Flares: for 2 s no shot hits. Ready again after 9 s</sub></td></tr>
 </table>
 
-Pick the United States if you want to win from the air. Their aircraft are 8% cheaper than anyone else's, and they get three that nobody else can build. Their units also see further.
+Pick the United States if you want to win from the air. Their aircraft cost 8% less, and they get three that nobody else can build. Their units also see further.
 
 It takes a while to get there. An [Airfield](Airfield) needs a [Radar Uplink](Radar-Uplink) first, and so do most of the American ground units, so for the first minutes you're playing plain NATO. In test matches between computers the first [Exo Rangers](Exo-Ranger) and [Longhorns](Longhorn) turned up between minute seven and ten.
 
@@ -51,7 +51,7 @@ Loretta Tarbrook wants to see a place before she attacks it. She keeps scout dro
 
 Put the airfield up as soon as your [Halberds](Halberd) and [Riflemen](Riflemen) can hold your vents without help.
 
-Two [Ghost Bombers](Ghost-Bomber) on a power plant are a good first strike, because turrets on the way there seldom see them. Later on, a pair of [Arrows](Arrow) opens a hole in the anti-air for everything behind them.
+Three [Ghost Bombers](Ghost-Bomber) using Low Pass on a power plant are a good first strike, because turrets on the way there seldom see them. Later on, three [Arrows](Arrow) open a hole in the anti-air for everything behind them.
 
 On the ground, one or two Longhorns behind the tanks pay off wherever the enemy has to come down a road.
 
