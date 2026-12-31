@@ -46,7 +46,10 @@ The last count proves no gain in naming: one more of 48 is chance, and by then t
 
 ## What it costs
 
-SPEED
+- **Processor:** the heavy battle without a picture (about 340 units at the start, mostly squads), 12 runs of each version in changing order: 6.51 ms a frame before, 6.69 ms now. That is 0.18 ms or 2.7 % more, and the uncertainty is as large (0.18 ms). An earlier version was a little faster than before, six runs in between a little slower. So the limit of 3 % is not broken as far as one can see here, but not proven either.
+- **Graphics card:** not measured, there is none here. From the usual height a man has the 260 triangles he had. From near the finest shape has about 9 000 triangles instead of 3 000 to 4 500, for twenty men at most.
+- **`Budget.cs` holds.**
+- **Download:** the shapes of the soldiers take 5.3 MB more, their pictures the same as before. The limit was 15 MB.
 
 ## Decisions
 
