@@ -2,7 +2,7 @@ using TidebreakWars.Rules;
 
 /// <summary>
 /// What the modes that count countries play (armies, countries, characters): the usual match of the game, and only what is said differs from it.
-/// sea=Normal, seafrom=0, weather=None, day=Night, noplaces, nopowers, nogiants, nowild, rich, apart (start places as far from each other as possible). "old" is all as these modes had it until December 30, 2026:
+/// sea=Normal, seafrom=0, weather=None, day=Night, noplaces, nopowers, nogiants, nowild, rich, seats=1-2,7-8, apart (start places as far from each other as possible). "old" is all as these modes had it until December 30, 2026:
 /// normal sea from its beginning, no weather, no wild land, places, powers and giants only when they are named, and all as far apart as possible.
 /// </summary>
 internal static class Usual
@@ -13,6 +13,13 @@ internal static class Usual
     public static MatchSetup Of(MatchSetup match)
     {
         bool old = Words.Contains("old");
+        // seats=1-2,7-8: one against one on these start places in turn, to find out which pairs are even.
+        if (Said("seats") is { } seats && match.Players.Length == 2)
+        {
+            int[][] pairs = [.. seats.Split(',').Select(pair => pair.Split('-').Select(n => int.Parse(n) - 1).ToArray())];
+            int[] row = pairs[match.Seed / 2 % (ulong)pairs.Length];
+            match = match with { Players = [.. match.Players.Select((p, n) => p with { Start = row[n] })] };
+        }
         MatchSetup usual = old || Words.Contains("apart") ? UsualMatch.Of(match) : UsualMatch.Counted(match);
         SeaSpeed sea = Said("sea") is { } speed ? Enum.Parse<SeaSpeed>(speed, true) : old ? SeaSpeed.Normal : usual.Sea;
         bool Has(string word, bool normally) => old ? Words.Contains(word) : normally && !Words.Contains("no" + word);
