@@ -32,6 +32,8 @@ Lasts 4 s; ready again after 25 s.
 
 <br clear="right">
 
+![Bulwark from near](images/near-bulwark.webp)
+
 ## The plan
 
 ![Bulwark from the side, the front and above](images/plan-bulwark.webp)
@@ -42,6 +44,8 @@ Lasts 4 s; ready again after 25 s.
 - Get close. Its guns reach 52 m, a little less than those of NATO.
 - The ability makes it faster and tougher for four seconds. Use it to close the last part of the way, or to drive over a line of soldiers.
 - Leave early. A slow tank needs a long time to come home before the water.
+
+![Bulwark in battle](images/battle-bulwark.webp)
 
 ## What beats it and what it beats
 

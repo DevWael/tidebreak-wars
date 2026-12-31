@@ -44,6 +44,8 @@ Lasts 7 s; ready again after 30 s.
 - Use the ability at the first shot, not at the last one: it halves the time to load.
 - Two or three teams at a ramp stop a whole column.
 
+![Missile Team in battle](images/battle-missile-team.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

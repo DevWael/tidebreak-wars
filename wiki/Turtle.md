@@ -28,6 +28,8 @@ Then it opens, and flames come out on all sides. In that moment it is a tank lik
 
 <br clear="right">
 
+![Turtle from near](images/near-turtle.webp)
+
 ## The plan
 
 ![Turtle from the side, the front and above](images/plan-turtle.webp)
@@ -38,6 +40,8 @@ Then it opens, and flames come out on all sides. In that moment it is a tank lik
 - Go through a gap in the turrets. They will shoot for a long time.
 - Swim across the bay. It is slow, and few expect it.
 - Keep your own soldiers away from it. It is best alone.
+
+![Turtle in battle](images/battle-turtle.webp)
 
 ## What beats it and what it beats
 

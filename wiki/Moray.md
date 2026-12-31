@@ -47,6 +47,8 @@ Lasts 10 s; ready again after 40 s.
 - Stay in deep water, and still.
 - The ability hides it for ten seconds.
 
+![Moray in battle](images/battle-moray.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

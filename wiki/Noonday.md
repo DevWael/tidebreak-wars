@@ -24,6 +24,8 @@ Reeds, gold, a sail like a fan. The great mirror finds one target and stays on i
 
 <br clear="right">
 
+![Noonday from near](images/near-noonday.webp)
+
 ## The plan
 
 ![Noonday from the side, the front and above](images/plan-noonday.webp)

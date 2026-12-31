@@ -24,6 +24,8 @@ It shoots at everything that flies, up to 90 m, and it also hits missiles and ro
 
 <br clear="right">
 
+![Flak Tower from near](images/near-flak-tower.webp)
+
 ## The plan
 
 ![Flak Tower from the side, the front and above](images/plan-flak-tower.webp)

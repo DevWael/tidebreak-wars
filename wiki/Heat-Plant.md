@@ -20,6 +20,8 @@ It makes the power of the base. It is of brick, it is warm, and the cats know th
 
 <br clear="right">
 
+![Heat Plant from near](images/near-heat-plant.webp)
+
 ## The plan
 
 ![Heat Plant from the side, the front and above](images/plan-heat-plant.webp)

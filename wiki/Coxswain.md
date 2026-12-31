@@ -46,6 +46,8 @@ Lasts 8 s; ready again after 35 s; works 60 m around.
 - Hunt [Splinters](Splinter).
 - With the ability they find what hides.
 
+![Coxswain in battle](images/battle-coxswain.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

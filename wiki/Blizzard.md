@@ -32,6 +32,8 @@ Lasts 6 s; ready again after 30 s.
 
 <br clear="right">
 
+![Blizzard from near](images/near-blizzard.webp)
+
 ## The plan
 
 ![Blizzard from the side, the front and above](images/plan-blizzard.webp)
@@ -42,6 +44,8 @@ Lasts 6 s; ready again after 30 s.
 - Bomb the turrets, then let the tanks come. Frozen turrets do not shoot well.
 - Cut off a retreat.
 - Three together make a winter.
+
+![Blizzard in battle](images/battle-blizzard.webp)
 
 ## What beats it and what it beats
 

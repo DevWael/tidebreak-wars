@@ -21,6 +21,8 @@ Heavy tanks, submarines, the airship and the big weapons need this house. It see
 
 <br clear="right">
 
+![Tech Works from near](images/near-tech-works.webp)
+
 ## The plan
 
 ![Tech Works from the side, the front and above](images/plan-tech-works.webp)

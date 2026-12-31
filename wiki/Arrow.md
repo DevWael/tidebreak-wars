@@ -30,6 +30,8 @@ It shows everything under its way for twelve seconds and drops one very large bo
 
 <br clear="right">
 
+![Arrow from near](images/near-arrow.webp)
+
 ## The plan
 
 ![Arrow from the side, the front and above](images/plan-arrow.webp)
@@ -40,6 +42,8 @@ It shows everything under its way for twelve seconds and drops one very large bo
 - Take a building as the target, never a unit that drives.
 - Send it first, everybody else ten seconds later.
 - Two of them break a radar, a power plant or most turrets. A factory needs three or four.
+
+![Arrow in battle](images/battle-arrow.webp)
 
 ## What beats it and what it beats
 

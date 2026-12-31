@@ -26,6 +26,8 @@ It is quick and has no weapon.
 
 <br clear="right">
 
+![Haversack from near](images/near-haversack.webp)
+
 ## The plan
 
 ![Haversack from the side, the front and above](images/plan-haversack.webp)
@@ -37,6 +39,8 @@ It is quick and has no weapon.
 - Bring soldiers onto a rock or an island.
 - Fetch them again before the sea comes.
 - Fly around turrets. It is full of people.
+
+![Haversack in battle](images/battle-haversack.webp)
 
 ## What beats it and what it beats
 

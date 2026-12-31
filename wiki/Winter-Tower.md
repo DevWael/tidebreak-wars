@@ -22,6 +22,8 @@ A stream of cold goes out, up to 48 m. Enemies in it get slower and slower, then
 
 <br clear="right">
 
+![Winter Tower from near](images/near-winter-tower.webp)
+
 ## The plan
 
 ![Winter Tower from the side, the front and above](images/plan-winter-tower.webp)

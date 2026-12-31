@@ -27,6 +27,8 @@ In the water it is slower, 60% of its speed, and takes more damage. It shoots al
 
 <br clear="right">
 
+![Indus from near](images/near-indus.webp)
+
 ## The plan
 
 ![Indus from the side, the front and above](images/plan-indus.webp)
@@ -37,6 +39,8 @@ In the water it is slower, 60% of its speed, and takes more damage. It shoots al
 - Swim the short way and come out at the beach behind the turrets.
 - On land use it like every other tank.
 - Do not stop in the middle.
+
+![Indus in battle](images/battle-indus.webp)
 
 ## What beats it and what it beats
 

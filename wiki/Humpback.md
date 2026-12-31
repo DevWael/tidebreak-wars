@@ -24,6 +24,8 @@ Riveted steel, a broad mouth in front that opens, a row of round windows. It is 
 
 <br clear="right">
 
+![Humpback from near](images/near-humpback.webp)
+
 ## The plan
 
 ![Humpback from the side, the front and above](images/plan-humpback.webp)
@@ -35,6 +37,8 @@ Riveted steel, a broad mouth in front that opens, a row of round windows. It is 
 - Land where no turret looks, then walk the last part.
 - Two of them bring an army.
 - Fly home at once. Nobody waits with an open mouth.
+
+![Humpback in battle](images/battle-humpback.webp)
 
 ## What beats it and what it beats
 

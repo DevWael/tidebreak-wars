@@ -25,6 +25,8 @@ Carved wood, a high bow, patched sails, and between them barrels with rockets. O
 
 <br clear="right">
 
+![Lenj from near](images/near-lenj.webp)
+
 ## The plan
 
 ![Lenj from the side, the front and above](images/plan-lenj.webp)

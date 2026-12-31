@@ -29,6 +29,8 @@ Beams, lightning, flames and torpedoes pass.
 
 <br clear="right">
 
+![Seawall from near](images/near-seawall.webp)
+
 ## The plan
 
 ![Seawall from the side, the front and above](images/plan-seawall.webp)

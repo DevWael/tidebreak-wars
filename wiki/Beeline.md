@@ -37,6 +37,8 @@ A white hull and on it a gun of blue coils that is pointed at the horizon. It ch
 - Turn early. It turns slowly.
 - Keep small boats around it.
 
+![Beeline in battle](images/battle-beeline.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
