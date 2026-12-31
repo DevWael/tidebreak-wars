@@ -71,8 +71,7 @@ public sealed partial class Map
             for (int m = 0; m < 4; m++) CloseTimes((Mover)m, cell);
         }
         FindStepsAround(bridge.Cells);
-        Parallel.ForEach(_movers, FindRegions);
-        FindRetreatTimes();
+        MeasureAround(bridge.Cells);
         Blocks?.Renew(bridge.Cells.Min(c => c % Width) - 1, bridge.Cells.Min() / Width - 1, bridge.Cells.Max(c => c % Width) + 1, bridge.Cells.Max() / Width + 1, _allSteps);
     }
 }
