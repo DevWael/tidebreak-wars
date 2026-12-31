@@ -114,7 +114,7 @@ internal static class ParkDrill
     }
 
     /// <summary>Millimetres between two hulls, below zero when one is inside the other.</summary>
-    private static double Gap(World world, int a, int b)
+    internal static double Gap(World world, int a, int b)
     {
         UnitType one = world.TypeOf(a), two = world.TypeOf(b);
         double best = 1e9;

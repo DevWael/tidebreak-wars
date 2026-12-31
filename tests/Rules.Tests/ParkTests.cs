@@ -127,6 +127,7 @@ public class ParkTests(ITestOutputHelper output)
         Assert.All(now.Where(r => r.Drill.StartsWith("river")), r => Assert.True(r.Bad < 0.6, r.ToString()));
         Assert.True(Bad(before, "river") > 2 && Bad(before, "wet-feet") > 10 && Bad(before, "fort-near") >= 4, "the drills are easier than they were");
         Assert.True(Bad(now, "wet-feet") < 3 && Bad(now, "fort") == 0 && Bad(now, "fort-near") == 0 && Bad(now, "door") == 0 && Bad(now, "yard-fight") <= 2 && Bad(now, "yard-chase") <= 1, string.Join("\n", now));
+        Assert.True(Bad(before, "mouth") >= 6 && Bad(now, "mouth") <= 2 && Bad(before, "home") >= 6 && Bad(now, "home") <= 2, string.Join("\n", now.Concat(before)));
     }
 
     [Fact]
