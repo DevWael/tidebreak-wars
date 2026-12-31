@@ -94,7 +94,7 @@ Only neighbours are one to two minutes apart. Most of them are not equal: many p
 | --- | --- | --- | --- | --- | --- | --- |
 | Storm Coast | 1-2 83:77, 3-4 40:44, 4-5 46:38, 5-6 41:41 | about 25 min | 4-5 39:57 | 8 min | 2,3 against 4,5 9:15; 4,5 against 6,7 13:8, 3 open | 33, 34 min |
 | Salt Coast | 4-5 80:95, 5-6 76:79, 6-7 76:94 | about 25 min | 2-4 25:23, 2-8 20:28, 5-7 28:20 (48 each) | 6 to 7 min | 3,4 against 5,6 13:16; 6,7 against 8,1 19:10 | 25 to 33 min |
-| Great Delta | 3-4 55:51, 4-5 55:51, 6-7 46:56 (Medium only) | about 27 min | 2-3 55:41, 3-4 38:58 | 8 to 9 min | 2,3 against 4,5 26:19; 8,1 against 2,3 25:16 | 30, 27 min |
+| Great Delta | 3-4 72:74, 4-5 69:74, 6-7 59:82 | about 27 min | 2-3 55:41, 3-4 38:58 | 8 to 9 min | 2,3 against 4,5 26:19; 8,1 against 2,3 25:16 | 30, 27 min |
 | Northern Fjords | 1-2 92:62, 2-3 65:92, 7-8 68:89 | about 25 min | 1-2 49:47, 5-6 43:53 | 5 to 6 min | 4,5 against 6,7 34:52 | 29 min |
 | Coral Isles (24 duels each, December 27) | 1-2 14:10, 2-3 10:14, 3-4 13:11, 1-8 9:14 | 18 to 21 min | 4-5 13:11, no other pair is even | 5 min | 1,2 against 3,4 6:6; 2,3 against 4,5 6:6; 7,8 against 1,2 5:6 (12 each, normal sea) | 26 to 31 min |
 | Amber Estuary (December 27; 48 duels each) | 1-2 26:22, 2-3 20:28, 4-5 20:28, 5-6 22:26, 6-7 21:27, 1-8 23:25 | 16 to 19 min | 3-4 11:13 | 6 min | 1,2 against 3,4 7:5; 7,8 against 1,2 5:7 (12 each, normal sea) | 22 to 27 min |
