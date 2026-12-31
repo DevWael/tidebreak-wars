@@ -24,6 +24,8 @@ Meanwhile all your units do more damage to it.
 
 <br clear="right">
 
+![Magnet Crane from near](images/near-magnet-crane.webp)
+
 ## The plan
 
 ![Magnet Crane from the side, the front and above](images/plan-magnet-crane.webp)
@@ -34,6 +36,8 @@ Meanwhile all your units do more damage to it.
 - Have three tanks waiting where it arrives.
 - Pull ships onto the beach. They do not like it.
 - Keep it behind. While it holds something, everybody sees it.
+
+![Magnet Crane in battle](images/battle-magnet-crane.webp)
 
 ## What beats it and what it beats
 

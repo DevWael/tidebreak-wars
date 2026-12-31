@@ -47,6 +47,8 @@ Lasts 8 s; ready again after 35 s; works 60 m around.
 - Press the key when a ship is hit and nobody is there.
 - Look at the clock: a ship on the sand cannot move.
 
+![Lamplighter in battle](images/battle-lamplighter.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

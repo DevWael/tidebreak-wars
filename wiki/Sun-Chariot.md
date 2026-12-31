@@ -25,6 +25,8 @@ It shoots while it drives, so it never has a reason to stop.
 
 <br clear="right">
 
+![Sun Chariot from near](images/near-sun-chariot.webp)
+
 ## The plan
 
 ![Sun Chariot from the side, the front and above](images/plan-sun-chariot.webp)
@@ -35,6 +37,8 @@ It shoots while it drives, so it never has a reason to stop.
 - Draw a line of fire across the road, and he has to go around.
 - Hunt trucks and soldiers.
 - Stay away from turrets.
+
+![Sun Chariot in battle](images/battle-sun-chariot.webp)
 
 ## What beats it and what it beats
 

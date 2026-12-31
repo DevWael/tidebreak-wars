@@ -22,6 +22,8 @@ White walls, yellow sails, a coil under the roof. It needs no power and gives so
 
 <br clear="right">
 
+![Windmill Coil from near](images/near-windmill-coil.webp)
+
 ## The plan
 
 ![Windmill Coil from the side, the front and above](images/plan-windmill-coil.webp)

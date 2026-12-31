@@ -46,6 +46,8 @@ Lasts 6 s; ready again after 30 s.
 - Send two together, at the same building.
 - Bring it home: it is as thin as other bombers when somebody sees it.
 
+![Ghost Bomber in battle](images/battle-ghost.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

@@ -21,6 +21,8 @@ Sixty rockets go up together and come down over a wide area, one here, one there
 
 <br clear="right">
 
+![Dragon Battery from near](images/near-dragon-rain.webp)
+
 ## The plan
 
 ![Dragon Battery from the side, the front and above](images/plan-dragon-rain.webp)

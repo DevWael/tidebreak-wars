@@ -26,6 +26,8 @@ Whoever stands in the stream gets slower, and slower, and stops. A frozen tank b
 
 <br clear="right">
 
+![Frost Walker from near](images/near-frost-walker.webp)
+
 ## The plan
 
 ![Frost Walker from the side, the front and above](images/plan-frost-walker.webp)
@@ -35,6 +37,8 @@ Whoever stands in the stream gets slower, and slower, and stops. A frozen tank b
 - Aim at one target and stay on it. Half cold is not cold.
 - Come over the water, where no guard looks.
 - Let others shoot at what is frozen.
+
+![Frost Walker in battle](images/battle-frost-walker.webp)
 
 ## What beats it and what it beats
 

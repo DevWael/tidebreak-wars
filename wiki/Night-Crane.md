@@ -31,6 +31,8 @@ The bombs are thrown by hand.
 
 <br clear="right">
 
+![Night Crane from near](images/near-night-crane.webp)
+
 ## The plan
 
 ![Night Crane from the side, the front and above](images/plan-night-crane.webp)
@@ -41,6 +43,8 @@ The bombs are thrown by hand.
 - Hit trucks, extractors, power plants at the edge of the base.
 - Come often. They cost 750 and are ready again after 9 seconds.
 - Several pairs from several sides.
+
+![Night Crane in battle](images/battle-night-crane.webp)
 
 ## What beats it and what it beats
 

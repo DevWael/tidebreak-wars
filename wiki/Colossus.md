@@ -29,6 +29,8 @@ It can shoot at tanks and at aircraft, but only at one target at a time. A playe
 
 <br clear="right">
 
+![Colossus from near](images/near-colossus.webp)
+
 ## The plan
 
 ![Colossus from the side, the front and above](images/plan-colossus.webp)
@@ -39,6 +41,8 @@ It can shoot at tanks and at aircraft, but only at one target at a time. A playe
 - Keep [Sappers](Sappers) behind it all the time.
 - Drive it to one important place and let it stand there.
 - It is the slowest tank of the game. Begin the way home when others begin the attack.
+
+![Colossus in battle](images/battle-colossus.webp)
 
 ## What beats it and what it beats
 

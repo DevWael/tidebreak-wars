@@ -21,6 +21,8 @@ Low, grey, with small black windows. The gun reaches 62 m. When the power is gon
 
 <br clear="right">
 
+![Pillbox from near](images/near-pillbox.webp)
+
 ## The plan
 
 ![Pillbox from the side, the front and above](images/plan-pillbox.webp)

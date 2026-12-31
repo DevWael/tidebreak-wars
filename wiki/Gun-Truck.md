@@ -30,6 +30,8 @@ Lasts 4 s; ready again after 20 s.
 
 <br clear="right">
 
+![Gun Truck from near](images/near-gun-truck.webp)
+
 ## The plan
 
 ![Gun Truck from the side, the front and above](images/plan-gun-truck.webp)
@@ -40,6 +42,8 @@ Lasts 4 s; ready again after 20 s.
 - Move after some shots. The answer comes to where you were.
 - Shoot at buildings and at soldiers who have dug in.
 - Three trucks beside each other break a turret before it can do anything.
+
+![Gun Truck in battle](images/battle-gun-truck.webp)
 
 ## What beats it and what it beats
 

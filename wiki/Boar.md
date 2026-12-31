@@ -32,6 +32,8 @@ Needs 1.2 s to begin; ready again after 3 s.
 
 <br clear="right">
 
+![Boar from near](images/near-boar.webp)
+
 ## The plan
 
 ![Boar from the side, the front and above](images/plan-boar.webp)
@@ -42,6 +44,8 @@ Needs 1.2 s to begin; ready again after 3 s.
 - Land behind a hill at half strength, wait, come back.
 - Hunt trucks, soldiers and light vehicles.
 - Do not land where tanks can see it.
+
+![Boar in battle](images/battle-boar.webp)
 
 ## What beats it and what it beats
 

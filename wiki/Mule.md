@@ -29,6 +29,8 @@ Lasts 4 s; ready again after 20 s.
 
 <br clear="right">
 
+![Mule from near](images/near-mule.webp)
+
 ## The plan
 
 ![Mule from the side, the front and above](images/plan-mule.webp)
@@ -39,6 +41,8 @@ Lasts 4 s; ready again after 20 s.
 - Two Mules beside a column of tanks keep soldiers and drones away.
 - Go over the water where the enemy has only looked at the bridge.
 - The ability is good for the last part of a chase.
+
+![Mule in battle](images/battle-mule.webp)
 
 ## What beats it and what it beats
 
