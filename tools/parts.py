@@ -19,6 +19,7 @@ os.makedirs(out, exist_ok=True)
 cores = os.cpu_count()
 at_once = int(os.environ.get('AT_ONCE', cores + 1))
 SPARE = 1500  # MB that stay free for everything else
+ALONE = {'rising'}  # it measures single pictures in milliseconds, and another program beside it takes them away. These come first, one after the other
 godot = os.environ.get('GODOT') or sys.exit('set GODOT to the path of the Godot program')
 
 listed = re.search(r'^for part in \$\{PARTS:-(.*)\}; do$', open(f'{here}/tools/selftest.sh').read(), re.M).group(1).split()
@@ -152,7 +153,7 @@ class Part:
         return took
 
 
-waiting = sorted((Part(name) for name in wanted), key=lambda p: -p.seconds)
+waiting = sorted((Part(name) for name in wanted), key=lambda p: (p.name not in ALONE, -p.seconds))
 running, done, start = [], [], time.time()
 
 
@@ -172,8 +173,10 @@ while waiting or running:
         done.append(part)
     # The longest first, and a short one in between when only that has room. One alone may always run.
     for part in list(waiting):
-        if len(running) >= at_once:
+        if len(running) >= at_once or any(p.name in ALONE for p in running):
             break
+        if part.name in ALONE and running:
+            continue
         promised = sum(max(0, p.memory - p.most) for p in running)  # what the others have not taken yet
         fits = memory_free() - promised - SPARE > part.memory and sum(p.load for p in running) + part.load <= cores * 1.3
         if fits or not running:
