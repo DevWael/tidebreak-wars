@@ -82,6 +82,33 @@ A new way to hold something needs a class in `moves.py` and its name in `STYLES`
 - **Bodies are baked with their arms a little away** and with weapons far from the body, so nothing throws a shade that would be wrong in the next pose.
 - **Hits come from the barrel that fires:** a squad lets its men shoot in turn.
 
+### The third round (for the version after 0.30)
+
+- **Coats swing.** Each half of a coat has a bone of its own (`PANEL_L`, `PANEL_R` in `rig.py`): it goes ahead with the leg, but not back with it, and the leg behind pushes the back of the coat out. Below the knee `soldier.gdshader` lets it hang, fall in and swing a little. All 13 soldiers with a coat were baked again.
+- **Three ways to run,** each man of three another one: what he fires before him, upright before his shoulder, or pointing to the ground. Under fire every second man holds his helmet. This is for all who carry a rifle, an old rifle or a long one; the others still have one way.
+- **Signs from afar:** the pilot flame of the Stoker, the cold breath at the Frost Walker's gun, the charges on the backs of Sappers.
+- **Seen in the game for the first time:** men wave at a tank that comes by, stamp their feet on the White Sea, and leave prints. That they lean into a slope is there, but so little that one hardly sees it. The hand on the helmet under fire was seen only outside the game (`look.py`). In sand nobody could see a print, and in a shadow it was lighter than the ground: now it darkens what lies there, and it appears when the boot has left it.
+
+![Before and now: Conscripts, Riflemen, and from 205 m](long-run/men-in-coats.jpg)
+
+A first judge preferred the new one in only 4 of 7 rows: the coat was a tube with a black hole in it, one rifle hung loose at the hip, and the signs from afar were too big. That was repaired, and a second judge, who knew nothing of the first, saw new pictures of the same seven scenes. Before is the state after the second round.
+
+| | Before | Now | Better |
+| --- | --- | --- | --- |
+| Conscripts on the move | 3 | 5 | now |
+| Grenadiers on the move | 3 | 5 | now |
+| Riflemen run | 4 | 6 | now |
+| Conscripts at rest | 4 | 5 | now |
+| Prints in snow | 4 | 5 | now |
+| Four kinds from 205 m | 5 | 6 | now |
+| Four kinds from 120 m | 4 | 5 | now |
+
+**The goal of 7 is still not reached.** Marks of different judges cannot be compared with each other, only before with now.
+
+What it costs is being measured.
+
+Still open, the worst first: the Frost Walker hardly shows his side from 120 m, and red Sappers look like others there; the flame of the Stoker looks like a loose ball of light; a coat is still a little stiff and has no folds that move; what they carry hardly swings when they run; prints have no real depth; the lamp on a helmet does not light the ground.
+
 ## To look at it from near
 
 `tools/strips.sh FOLDER SCENE` plays a scene in a real match, follows one squad and puts the pictures side by side: `leap`, `transport`, `ship`, `house`, `walk`, `aim`, `work`, `shots` (game/Stage.Strips.cs). `--who=grenadiers,sappers` takes other soldiers. A flash of a rifle lasts 0.05 s: take `FPS=60` and `--every=1` for it.
@@ -207,11 +234,11 @@ What it costs, measured as above against 0.30, seven times each: 7.17 → 7.06 m
 
 Repaired after that judge, and judged by nobody yet: seated men hovered up to 14 cm above the ground, the Stoker smoked through his mask, the Volt Trooper did nothing.
 
-Still open: coats stand out like stiff cones when their men run or get up; after one second all run in the same pose; Sappers, Stoker and Frost Walker are small red blots from afar; men who wave at a tank and prints in snow and sand were not seen in a picture; the lamp on a helmet does not light the ground.
+Open after that round: stiff coats, one pose for all who run, small red blots from afar, prints that nobody saw. The third round is about these.
 
 ![Before and now](long-run/men-and-shots.jpg)
 
 ## To look at it
 
-`tools/strips.sh FOLDER SCENE` has five more: `rest` (`--after=SECONDS`), `knock`, `wade`, `home`, `fight` (`--who=riflemen,conscripts`). `look.py` shows the second man of a squad with `riflemen@2:rifle/smoke/0.6`.
+`tools/strips.sh FOLDER SCENE` has five more: `rest` (`--after=SECONDS`), `knock`, `wade`, `home`, `fight` (`--who=riflemen,conscripts`). `--on=snow` or `--on=sand` looks for such ground, `--hill` for the steepest way up, and `--tell` writes down what each man does. `look.py` shows the second man of a squad with `riflemen@2:rifle/smoke/0.6`.
 
