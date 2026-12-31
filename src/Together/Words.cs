@@ -363,6 +363,8 @@ public static partial class Post
         foreach (int fell in past.FellAt) to.Num(fell);
         to.Num(past.Course.Length);
         foreach (int[] moment in past.Course) foreach (int one in moment) to.Num(one);
+        to.Num(past.Burnt.Length);
+        foreach (int[] place in past.Burnt) foreach (int one in place) to.Num(one);
         return to;
     }
 
@@ -379,6 +381,12 @@ public static partial class Post
             course[m] = new int[wide];
             for (int n = 0; n < wide; n++) course[m][n] = from.Num();
         }
-        return new Past(sunken, course, fell);
+        var burnt = new int[from.Num(0, Past.MostBurnt)][];
+        for (int m = 0; m < burnt.Length; m++)
+        {
+            burnt[m] = new int[Past.OfBurnt];
+            for (int n = 0; n < Past.OfBurnt; n++) burnt[m][n] = from.Num();
+        }
+        return new Past(sunken, course, fell) { Burnt = burnt };
     }
 }

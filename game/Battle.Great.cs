@@ -16,6 +16,7 @@ public partial class Battle
         public readonly List<(Vector3 Place, double From, double Until, float Deep)> Dusks = [];
         public float Drift;                                                     // how far the wall of sand was when it last let sand fall
         public Vector2 Torn;                                                    // and where the whirlwind last tore the ground
+        public int[][]? Burnt;                                                  // from before this battle was built, until it has a ground to lie on
         public bool Knows, Broke, Scared;
     }
 
@@ -25,6 +26,7 @@ public partial class Battle
 
     private void DrawGreat(float delta)
     {
+        if (_great.Burnt is { } before) { _great.Burnt = null; if (StrikeMarks.Fit(before)) Strikes.Marks.Know(before); }
         for (int n = 0; n < _great.Next.Count; n++)
         {
             if (_great.Next[n].When > _clock) continue;

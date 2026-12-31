@@ -30,7 +30,7 @@ A **breath** before, a **blow**, and what **stays**.
 The ghost ship, the volcano and the victory were left as they were.
 
 - `game/Battle.Great.cs`: the sea, main buildings, airships, giants, the tracks of storms, and the darkness before a blow.
-- `game/StrikeMarks.cs` and `strike_mark.gdshader`: what stays on the ground. At most 24 burnt stars in a match; a new one pushes out the smallest.
+- `game/StrikeMarks.cs` and `strike_mark.gdshader`: what stays on the ground. At most 40 burnt stars in a match; then the oldest goes. The sea washes them away as high as it comes. They are in a save, and who comes back to a match with friends gets them too.
 - What belongs to one weapon is in its own file: see `game/StrikeLook.cs`.
 - The rules know nothing of all this. No damage, time or radius is different, there is no new text and no new sound: the last wave uses the sound of the High Dam, a main building that of a giant that falls, an airship that of a ship from which a part breaks off.
 - Who has turned off **Bright flashes** gets a fifth of the darkness and of the light, as before.
