@@ -495,7 +495,7 @@ public sealed partial class Builder
     {
         (int Type, int Score) best = (-1, 0);
         int army = _have.Sum() + 1, flak = Enemies().Where(e => _world.TypeOf(e.Unit).Role == Role.AntiAir).Sum(e => _world.TypeOf(e.Unit).Cost);
-        bool hunts = _level > BotLevel.Easy && Submarines().Count > 0, hears = _mine.Any(i => _world.TypeOf(i).Sonar > 0);
+        bool waits = WaitsForGround, hunts = _level > BotLevel.Easy && Submarines().Count > 0, hears = _mine.Any(i => _world.TypeOf(i).Sonar > 0);
         // What a jammer would spoil: drones, and whoever fires missiles.
         int flying = _world.Types.All.Where(t => t.IsDrone || t.Guns.Any(g => g.CanBeStopped)).Sum(t => _expects[t.Index]);
         foreach (int type in _match.Offers(_player, _world.Type[factory]))
@@ -531,6 +531,7 @@ public sealed partial class Builder
             if (Spreads) score = score * Dear(unit) / 100;
             score = score * (100 + 2 * Answers(unit)) / 100; // who can also shoot at what flies, when nobody else does
             if (_presses && unit.Mover != Mover.Ship) score = score * Arrives(unit) / 100;
+            if (waits && MindsNoSea(unit)) score *= 2;
             // Of everything something: the more of the army is of this kind already, the less one more is worth.
             score = score * 100 / (100 + 120 * _have[type] / army);
             // A few shields cover everybody behind them. A whole army of them only walks slowly.
@@ -579,6 +580,11 @@ public sealed partial class Builder
             if (weight == 0) continue;
             long gain = Rate(unit, enemy), loss = Spared(unit, enemy, _world.Types.GunFor(enemy.Index, unit.Index), Rate(enemy, unit));
             Mirrored(unit, enemy, ref gain, ref loss);
+            if (Has(Thought.Blasts))
+            {
+                gain = Blasted(_world.Types.GunFor(unit.Index, enemy.Index), gain, _crowd);
+                loss = Blasted(_world.Types.GunFor(enemy.Index, unit.Index), loss, _have.Sum() / 1000);
+            }
             if (gain > 0) gain = WithEffects(unit, enemy, _world.Types.GunFor(unit.Index, enemy.Index)!, gain, unit.Cost, 0);
             gain += Besides(unit, enemy);
             Upgraded(unit, enemy, ref gain, ref loss);

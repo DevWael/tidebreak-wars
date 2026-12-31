@@ -215,6 +215,45 @@ The rule holds in missions too. No mission had to be changed for it: none became
 - Five of the repairs were looked at in the game itself, on the Bay of the Mount (`tools/stage.sh` with `--march` and `--without=Queues`): the bridge from both sides, the bridge one way, two groups through each other, twelve large ships that meet, and twelve jets. All five are better. But the ships still huddle for some 15 seconds while they pass each other, before they come apart; after 65 seconds all lie in their places, and before they were still in the knot. The gap, the landing craft and the trucks on the flats were only seen from above or as numbers, and nothing was seen on a Mac.
 - The silly points are our own measure. Nobody asked players for the weights.
 
+## What units do: orders and abilities
+
+Orders and abilities, each in a short scene of its own: `src/SpeedTest/OrderDrill.cs` (26 orders, and 50 pairs of one order while another one runs) and `src/SpeedTest/AbilityDrill.cs` (every special ability of every unit against its card). One unit of 13 kinds, and a mixed army of 40: 12 Halberds, 10 Riflemen, 6 Missile Teams, 6 Skiff-Lancers, 3 Gun Trucks, 3 Lightkeepers.
+
+| | Before | Now |
+| --- | --- | --- |
+| Silly points in 719 scenes with orders | 788 | **53** |
+| Units that did not do what they were told | 34 | **13**, all in the army of 40, never more than 3 in one scene |
+| Promises of abilities not kept, of 401 | 12 | **0** |
+| Afterburner and Low Pass used by crews in 20 matches on Hard | 0 times | 112 times |
+
+Before is the same drill with `Wit.Obeys` taken away (`duties without=Obeys`, `abilities without=Obeys`). All repairs hang on that one habit.
+
+### What was wrong, worst first, and what became of it
+
+| | What a player saw | Why | Now |
+| --- | --- | --- | --- |
+| 1 | Hovercraft told to retreat stayed where they were, under fire, always | The way home was only for land, foot and ships. A hovercraft looked for "safe from the sea", and it always is | They go home |
+| 2 | Engineers beside a hurt vehicle did not finish it. They walked halfway, turned round, and began again; to wide vehicles and hovercraft they did not go at all | They chose a place under its hull, ended up beside that, too far away to work, and went home | They look for a free place beside the hull (`MendPlace`), also in the room that is kept free for the vehicle itself |
+| 3 | One squad on an attack-move walked past a weak enemy and left him alive, shot in the back | The way to the goal was worth more to it than a cheap enemy, so it took one step after another and never stood to shoot | With a target in reach it goes away from him only to a better place. It still closes in as before |
+| 4 | No jet used Afterburner or Low Pass by itself: 83 jets in 20 matches, 0 times | The crews of jets only knew abilities that load faster | Afterburner after another aircraft that is far, or out of the fire when badly hurt; Low Pass just before the bombs fall (`ConsiderHurry`) |
+| 5 | A mixed group in a line stood in heaps: 6 of 40 more than 9 m off the line | Each kind of unit took the whole line for itself | All share one line, in the order in which they stand already |
+| 6 | In an attack of 40, one to four Riflemen stood behind the others and never shot, in 12 of 21 scenes | All chose the same nearest place in reach | Each takes a free place of its own (`OwnFiringPlace`). One or two still find none in 6 of 21 scenes |
+| 7 | Field Workshop with nobody hurt, and Curtain Up with nobody to copy, did nothing and were used up for 40 and 45 seconds | Nobody asked | They stay ready, and the button only makes the sound for "not possible now" |
+| 8 | Computers on Hard hardly dug in: 238 squads, 6 times | What it is worth was measured for a tank that locks down for reach | A squad that guards digs in when somebody shoots at it, if its crew may (Hard and Admiral; people have to allow it) |
+| 9 | Cover Tracks: "Nobody finds the hacker", and everybody near saw him | The card was wrong. The rule is meant so: the link of a hacked building does not show him, but guards close by can see and stop him | The card says what it does: "Only those close by find the hacker for 10 seconds", in all languages |
+
+**Repaired with it, from the drills for moving:** the softer push between friends in a narrow place also worked between enemies. Two tanks that met head on slipped past each other and drove off half dead instead of fighting it out. An enemy blocks the way again.
+
+**Matches:** 40 on Hard on each of two coasts, with these habits against without them: Storm Coast 17 to 14 (9 open after an hour), Nile Delta 20 to 20. That was before the repair of the push between enemies, which both sides had alike.
+
+**Two rows of the first table were no faults.** Three engineers sent to one building: in a match only the first one is used up, because the building changes hands at once; the drill had left that out. And Star Shell of the Groundswell works, but computers send that ship where there is nothing to light up: in 20 matches it had no known enemy building within 160 m for 76 % of the time. That is a question for the computer, not for the ability.
+
+What is meant, and stays: who was told to dig in or to lock down does not leave for an attack order, he waits until the enemy comes to him. Star Shell and Lead Drone without a known building light up what lies ahead: that is a use. The crate of the Stork does nothing more while the Stork itself is there, because it cheers its friends in the same way; it helps when the Stork has gone.
+
+What is right already: guard, being lured away, all four stances, being shot at from out of reach, patrol, four points with Alt, a target between two points, reverse, scatter, stop, a changed mind, a target that is gone, and every pair of orders except the few soldiers of row 6. No shot at what cannot be hurt, nobody at the other end of the map. Every ability begins, lasts and is ready again to a fifth of a second as its row in `abilities.csv` says, and the numbers that the drill can read on the cards are the numbers in the rules.
+
+Not drilled again, because tests ask for all of it already: houses (`HouseTests`), loading, unloading and drops from the air (`TransportTests`), rally points (`EconomyTests`), and the big weapons with their warning, their harm, their countdown and the computers that use them (`PowerTests`, `NationalWeaponTests`, `PowerMindTests`).
+
 ## The drills
 
 | Drill | How many | What happens |

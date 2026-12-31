@@ -206,6 +206,10 @@ public partial class SpeedTest
             Without("buildings", N("Buildings"), Of(typeof(BuildingModels), typeof(WallModels), typeof(DomeModels))),
             new("smoothing of edges", N("Anti-aliasing"), () => (view.Msaa3D, view.ScreenSpaceAA) = (Viewport.Msaa.Disabled, Viewport.ScreenSpaceAAEnum.Disabled), () => (view.Msaa3D, view.ScreenSpaceAA) = (edges, soft)),
             new("panels", N("Panels"), () => _panels!.Visible = false, () => _panels!.Visible = true),
+            // What is left out since 0.30. "Off" puts it in again, so the table says what that would cost.
+            new("a sky nobody sees", N("Water"), () => Terrain.AlwaysSky = true, () => Terrain.AlwaysSky = false, Adds: true),
+            new("the world behind panels", N("Panels"), () => BehindPanels.Off = true, () => BehindPanels.Off = false, Adds: true),
+            new("units that can dissolve", N("Unit models"), () => UnitModels.AlwaysGrain = true, () => UnitModels.AlwaysGrain = false, Adds: true),
         ]; // no text
         // Each of them once before, so that the graphics card has all its programs.
         if (!_quick)

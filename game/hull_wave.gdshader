@@ -22,6 +22,10 @@ void vertex() {
 	bend = (COLOR.r - 0.5) * 0.04;
 	luck = COLOR.g * 40.0;
 	at = VERTEX.xz * vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[2].xyz)) + vec2(0.0, hull.z + (hull.z - hull.w) * (0.05 - 0.5 * (REACHES + 0.05)));
+	// The piece is no wider than what is seen of it: ahead of the arms it would only be thrown away again, point by point.
+	float back = hull.z - at.y, behind = max(0.0, hull.w - at.y), wide_here = 1.6 + hull.y * 0.45 + 0.43 * max(back, 0.0), half_wide = abs(at.x), aside = bend * behind * behind;
+	at.x = clamp(aside + sign(at.x) * wide_here, -half_wide, half_wide);
+	VERTEX.x = at.x / length(MODEL_MATRIX[0].xyz);
 	vec3 place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	on_map = place.xz;
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;

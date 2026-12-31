@@ -41,6 +41,19 @@ public partial class SelfTest
 
         UnitType tank = types.All.First(t => t.Id == "halberd");
         void Stand(float seconds, float? aim = null) { for (float t = 0; t < seconds; t += dt) { units.Begin(camera, dt); units.Draw(3, tank, 0, 0, Vector3.Zero, Basis.Identity, 0, aim, 0, 0); units.End(); } }
+        // Only a kind of which one is leaving sight wears the paint that throws points away: see UnitModels.Solid.cs.
+        UnitType men = types.All.First(t => t.Id == "riflemen");
+        bool[] Wear(float seen)
+        {
+            units.Sight = _ => seen;
+            units.Begin(camera, dt);
+            foreach (UnitType type in (UnitType[])[tank, men]) units.Draw(type == tank ? 3 : 4, type, 1, 1, Vector3.Zero, Basis.Identity, 0, null, 0, 0);
+            units.End();
+            return [units.Dissolves(tank), units.Dissolves(men)];
+        }
+        bool[] before = Wear(1), leaving = Wear(0.3f), after = Wear(1);
+        units.Sight = null;
+        Check("tanks and men wear the paint that dissolves only while one of them leaves sight", before is [false, false] && leaving is [true, true] && after is [false, false], $"{string.Join(", ", before)}; {string.Join(", ", leaving)}; {string.Join(", ", after)}");
         Stand(1);
         Vector3 there = new(30, 0, 0);
         Vector3 muzzle = units.Fire(3, tank, Vector3.Zero, 0, there, false);

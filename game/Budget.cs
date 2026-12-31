@@ -38,6 +38,8 @@ public static class Budget
             if (Regex.IsMatch(code, @"^\s+(?!const |uniform |return )[A-Za-z]\w*(\[\w+\]\s+\w+|\s+\w+\[\w+\])\s*[;=,]", RegexOptions.Multiline)) wrong.Add($"{file} keeps a list in memory for each point, which slows all points down");
             if (code.Contains("textureGrad")) wrong.Add($"{file} uses textureGrad, which is several times slower than textureLod");
         }
+        foreach (string file in (string[])["unit", "soldier"]) // no text
+            if (UnitModels.WithoutGrain(Whole(Godot.FileAccess.GetFileAsString($"res://{file}.gdshader"))).Contains("discard")) wrong.Add($"{file}.gdshader throws points away in another line than the one that UnitModels.Solid.cs leaves out: an Apple card then draws all that is hidden too");
         foreach (MapPlan plan in MapFile.All.Where(m => !m.Practice || m.Starts.Length > 2)) // and the plain map of 2 km, as long as no other is as large
         {
             Landscape land = Landscape.Of(plan.Title);
