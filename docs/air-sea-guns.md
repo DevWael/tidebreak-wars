@@ -48,3 +48,5 @@ A part of the gain in movement of the Lightkeeper and the Refractor comes from [
 - Fort Gun, towers: nothing special happens while they are put up.
 - No pilots behind glass.
 - The other ships, aircraft and defences have their crews, lamps and skins, but no judge has seen them.
+- The Fledgling shoots three turquoise feathers, but when it flies past its target they leave beside the tail and not from the beak.
+- From above, the Fort Gun could be lighter; the beam of the Lens Tower should leave the middle of its lens.
