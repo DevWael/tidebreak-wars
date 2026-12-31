@@ -15,6 +15,8 @@ What was wanted stands in [next/clever.md](next/clever.md). First we looked at w
 | Two friends of Easy and Medium take an enemy each; from Hard on they strike together ([below](#against-a-team-028)) | 0.28 | two against two is not lost by one alone |
 | It places everything that is ready, with ordinary money too | 0.29 | strength on maps with more than two starts |
 | It leaves a place alone for a while where an extractor fell before it had paid for itself | 0.30 | strength |
+| Whoever has clearly won comes over the water too, and does not wait for dry ground ([jobs.md](jobs.md)) | 0.30 | matches end 2.5 minutes sooner |
+| On a large coast a second gun later, of a type that it does not have ([jobs.md](jobs.md)) | 0.30 | one sees more of them; as strong as before |
 
 Each one can be left out by itself (`Thought` in `src/Rules/Builder.Thoughts.cs`), and that is how it was measured: the same matches with and without.
 

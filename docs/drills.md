@@ -221,8 +221,8 @@ Orders and abilities, each in a short scene of its own: `src/SpeedTest/OrderDril
 
 | | Before | Now |
 | --- | --- | --- |
-| Silly points in 719 scenes with orders | 788 | **53** |
-| Units that did not do what they were told | 34 | **13**, all in the army of 40, never more than 3 in one scene |
+| Silly points in 719 scenes with orders | 788 | **33** |
+| Units that did not do what they were told | 34 | **5**, all in the army of 40, never more than 3 in one scene |
 | Promises of abilities not kept, of 401 | 12 | **0** |
 | Afterburner and Low Pass used by crews in 20 matches on Hard | 0 times | 112 times |
 
@@ -237,7 +237,7 @@ Before is the same drill with `Wit.Obeys` taken away (`duties without=Obeys`, `a
 | 3 | One squad on an attack-move walked past a weak enemy and left him alive, shot in the back | The way to the goal was worth more to it than a cheap enemy, so it took one step after another and never stood to shoot | With a target in reach it goes away from him only to a better place. It still closes in as before |
 | 4 | No jet used Afterburner or Low Pass by itself: 83 jets in 20 matches, 0 times | The crews of jets only knew abilities that load faster | Afterburner after another aircraft that is far, or out of the fire when badly hurt; Low Pass just before the bombs fall (`ConsiderHurry`) |
 | 5 | A mixed group in a line stood in heaps: 6 of 40 more than 9 m off the line | Each kind of unit took the whole line for itself | All share one line, in the order in which they stand already |
-| 6 | In an attack of 40, one to four Riflemen stood behind the others and never shot, in 12 of 21 scenes | All chose the same nearest place in reach | Each takes a free place of its own (`OwnFiringPlace`). One or two still find none in 6 of 21 scenes |
+| 6 | In an attack of 40, one to four Riflemen stood behind the others and never shot, in 12 of 21 scenes | All chose the same nearest place in reach | Each takes a free place of its own (`OwnFiringPlace`). And who fires at a place goes two metres further in than his range before he stops: right at the edge the next friend pushed him out again before he could fire, for ever. In 2 of 21 scenes the last rifleman is still on his way after 45 seconds, and gets there later |
 | 7 | Field Workshop with nobody hurt, and Curtain Up with nobody to copy, did nothing and were used up for 40 and 45 seconds | Nobody asked | They stay ready, and the button only makes the sound for "not possible now" |
 | 8 | Computers on Hard hardly dug in: 238 squads, 6 times | What it is worth was measured for a tank that locks down for reach | A squad that guards digs in when somebody shoots at it, if its crew may (Hard and Admiral; people have to allow it) |
 | 9 | Cover Tracks: "Nobody finds the hacker", and everybody near saw him | The card was wrong. The rule is meant so: the link of a hacked building does not show him, but guards close by can see and stop him | The card says what it does: "Only those close by find the hacker for 10 seconds", in all languages |
@@ -248,11 +248,21 @@ Before is the same drill with `Wit.Obeys` taken away (`duties without=Obeys`, `a
 
 **Cost of a tick** in the richest match, with and without these habits, 12 pairs: +0.27 % ± 0.08. The same measured with nothing taken away: +0.32 % ± 0.24. So nothing that can be measured.
 
+**Missions.** Two of them were looked at again, 30 plays for each number, without and with the rule of the narrow places:
+
+| Mission | Level | Won without | With, before | With, now |
+| --- | --- | --- | --- | --- |
+| xii1 | Easy | 28 | 26 | 28 |
+| xii1 | Hard | 30 | 26 | 30 |
+| nine3 | Hard, 120 plays | 95 | not counted | 94 |
+
+In xii1 the first fight went wrong. The places of a group were dealt out so that who is in front goes to the far end. For a move that is right. On an attack the first ones drove past the goal, met the enemy alone, and the chairs stood a minute too late, so that Grandma did not get home before the sea. Now an attack deals out its places as before. nine3 seemed to lose four of 30; over 120 plays there is no difference. Sharp battles are laid out to the second and keep the old way of driving (`Match.cs`).
+
 **Two rows of the first table were no faults.** Three engineers sent to one building: in a match only the first one is used up, because the building changes hands at once; the drill had left that out. And Star Shell of the Groundswell works, but computers send that ship where there is nothing to light up: in 20 matches it had no known enemy building within 160 m for 76 % of the time. That is a question for the computer, not for the ability.
 
 What is meant, and stays: who was told to dig in or to lock down does not leave for an attack order, he waits until the enemy comes to him. Star Shell and Lead Drone without a known building light up what lies ahead: that is a use. The crate of the Stork does nothing more while the Stork itself is there, because it cheers its friends in the same way; it helps when the Stork has gone.
 
-What is right already: guard, being lured away, all four stances, being shot at from out of reach, patrol, four points with Alt, a target between two points, reverse, scatter, stop, a changed mind, a target that is gone, and every pair of orders except the few soldiers of row 6. No shot at what cannot be hurt, nobody at the other end of the map. Every ability begins, lasts and is ready again to a fifth of a second as its row in `abilities.csv` says, and the numbers that the drill can read on the cards are the numbers in the rules.
+What is right already: guard, being lured away, all four stances, being shot at from out of reach, patrol, four points with Alt, a target between two points, reverse, scatter, stop, a changed mind, a target that is gone, and every pair of orders. No shot at what cannot be hurt, nobody at the other end of the map. Every ability begins, lasts and is ready again to a fifth of a second as its row in `abilities.csv` says, and the numbers that the drill can read on the cards are the numbers in the rules.
 
 Not drilled again, because tests ask for all of it already: houses (`HouseTests`), loading, unloading and drops from the air (`TransportTests`), rally points (`EconomyTests`), and the big weapons with their warning, their harm, their countdown and the computers that use them (`PowerTests`, `NationalWeaponTests`, `PowerMindTests`).
 
