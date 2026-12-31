@@ -43,6 +43,8 @@ Lasts 10 s; ready again after 45 s.
 - The ability loads twice as fast for ten seconds.
 - Do not send it over open sand. There is nothing to hide behind.
 
+![Hammerhead in battle](images/battle-hammerhead.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

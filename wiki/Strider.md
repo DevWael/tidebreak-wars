@@ -40,6 +40,8 @@ The guns fire explosive shells and can also shoot at drones.
 - Hunt soldiers and light vehicles. Leave tanks to others.
 - Walk through the sea at high water, when all guards look at ships.
 
+![Strider in battle](images/battle-strider.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

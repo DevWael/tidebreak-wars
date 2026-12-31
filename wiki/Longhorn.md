@@ -39,6 +39,8 @@ It reaches 82 m. It has to stand still while it charges, and everybody sees a re
 - Stay far away. After the shot it needs time.
 - When you see the red line yourself, drive to the side. There is time.
 
+![Longhorn in battle](images/battle-longhorn.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

@@ -44,6 +44,8 @@ Lasts 8 s; ready again after 35 s.
 - The ability makes the silence half as wide again for eight seconds.
 - Let it hang over an important building when hackers are around.
 
+![Hush in battle](images/battle-hush.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

@@ -43,6 +43,8 @@ It shows everything under its way for twelve seconds and drops one very large bo
 - Send it first, everybody else ten seconds later.
 - Two of them kill nearly every building.
 
+![Arrow in battle](images/battle-arrow.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
