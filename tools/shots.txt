@@ -106,7 +106,7 @@ design/shots/sharp-new.jpg | menus | sharp-new | PARTS=sharp-new <screens>
 design/shots/sharp-battle.jpg | panels units sea | sharp-begin | PARTS=sharp-battle,sharp-won <screens> --battle=reef
 design/shots/sharp-won.jpg | menus | sharp-won | PARTS=sharp-battle,sharp-won <screens> --battle=reef
 design/shots/survival-together-table.jpg | menus | together-survival | PARTS=together-survival <screens>
-design/shots/own-coast-page.jpg | menus maps | own | PARTS=own <screens>
+design/shots/own-coast-page.jpg | menus maps | own:1 | PARTS=own <screens>
 docs/controls/arabic.jpg | menus | pad | PARTS=pad <screens> --language=ar --pad=PlayStation
 docs/controls/settings.jpg | menus | playstation:0.6+pad:0.6/pad-place:0.6+mouse:0.6 | PARTS=pad <screens> --pad=PlayStation && mv {to}/pad.png {to}/playstation.png && PARTS=pad,pad-place,mouse <screens> --pad=Xbox
 docs/faces/commanders.jpg | faces | usa+france+germany+pakistan+ukraine/russia+china+egypt+north-korea+iran | cp game/assets/commanders/{usa,france,germany,pakistan,ukraine,russia,china,egypt,north-korea,iran}.webp {to}
