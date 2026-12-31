@@ -587,8 +587,8 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Ghost Bomber** | 1,300 | 27 s | 600 air | 36 m/s | 90 m | Airfield | — |
 | **Pulse Array** | 900 | 18 s | 1,300 heavy | — | 85 m | Harbour Command | Radar Uplink |
-| **Exo Ranger** | 650 | 13 s | 620 infantry | 4.6 m/s | 80 m | Barracks | Radar Uplink |
-| **Longhorn** | 1,500 | 20 s | 950 heavy | 6.2 m/s | 95 m | War Hangar | Radar Uplink |
+| **Exo Ranger** | 650 | 13 s | 700 infantry | 4.6 m/s | 80 m | Barracks | Radar Uplink |
+| **Longhorn** | 1,500 | 20 s | 1,100 heavy | 6.2 m/s | 95 m | War Hangar | Radar Uplink |
 | **Sky Carrier** | 4,200 | 42 s | 3,000 air | 7 m/s | 120 m | Airfield | — |
 | **Arrow** | 2,400 | 28 s | 420 air | 76 m/s | 110 m | Airfield | — |
 | **Beeline** | 3,000 | 25 s | 1,900 hull | 7.4 m/s | 110 m | Naval Yard | Radar Uplink |
@@ -761,8 +761,8 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Steppe Raider** | 640 | 9 s | 385 light | 14.5 m/s | 105 m | War Hangar | — |
 | **Windmill Coil** | 900 | 17 s | 1,200 heavy | — | 110 m | Harbour Command | Barracks |
-| **Wind Rider** | 360 | 10 s | 760 infantry | 9.5 m/s | 90 m | Barracks | — |
-| **Wagon Fort** | 590 | 12 s | 1,000 light | 7.6 m/s | 80 m | War Hangar | — |
+| **Wind Rider** | 380 | 10 s | 500 infantry | 9.5 m/s | 90 m | Barracks | — |
+| **Wagon Fort** | 700 | 12 s | 950 light | 7.6 m/s | 80 m | War Hangar | — |
 | **Stork** | 750 | 13 s | 420 air | 13 m/s | 90 m | Airfield | — |
 | **Hearthlight** | 1,150 | 20 s | 1,500 hull | 6.8 m/s | 110 m | Naval Yard | Radar Uplink |
 
@@ -777,12 +777,12 @@ What a country has besides that of its union, or instead of it. Where a building
   - Strong against: Groups of vehicles, groups of tanks.
   - Weak against: Artillery.
 - **Wind Rider.** Two soldiers on fast electric bikes. They throw bombs while they drive.
-  - Thrown charge: 195 he every 2.6 s, 26 m, 3.5 m blast. Damage a second: 75 to infantry, 56 to light vehicles, 38 to tanks, 56 to ships.
+  - Thrown charge: 170 he every 2.6 s, 26 m, 3.5 m blast. Damage a second: 65 to infantry, 49 to light vehicles, 33 to tanks, 49 to ships.
   - Strong against: Soldiers, vehicles.
   - Weak against: Turrets, tanks.
   - Sea: Very slow in the water.
 - **Wagon Fort.** Wagons that stand close together protect each other and the soldiers beside them. Only direct shots do less.
-  - Wagon guns: 70 he every 0.9 s, 46 m. Damage a second: 78 to infantry, 58 to light vehicles, 39 to tanks, 58 to ships, 47 to aircraft.
+  - Wagon guns: 50 he every 0.9 s, 46 m. Damage a second: 56 to infantry, 42 to light vehicles, 28 to tanks, 42 to ships, 33 to aircraft.
   - Strong against: Soldiers, vehicles, drones.
   - Weak against: Artillery, bombers.
   - Sea: Drowns on low ground when the sea comes.
@@ -801,9 +801,9 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Furnace** | 1,200 | 20 s | 1,250 heavy | 6 m/s | 75 m | War Hangar | Radar Uplink |
 | **Winter Tower** | 1,100 | 16 s | 1,800 heavy | — | 70 m | Command Bastion | Drill Hall |
 | **Frost Walker** | 500 | 12 s | 720 infantry | 3.8 m/s | 65 m | Barracks | Radar Uplink |
-| **Icebreaker** | 1,150 | 20 s | 1,650 heavy | 5.6 m/s | 80 m | War Hangar | Radar Uplink |
+| **Icebreaker** | 1,250 | 20 s | 1,650 heavy | 5.6 m/s | 80 m | War Hangar | Radar Uplink |
 | **Blizzard** | 1,550 | 26 s | 800 air | 31 m/s | 90 m | Airfield | — |
-| **Black Ice** | 1,050 | 23 s | 3,400 hull | 6 m/s | 90 m | Naval Yard | Radar Uplink |
+| **Black Ice** | 1,250 | 23 s | 3,400 hull | 6 m/s | 90 m | Naval Yard | Radar Uplink |
 
 - **Furnace.** Fires 8 fire rockets at short range. It must stop to shoot.
   - Furnace rockets: 98 x 8 fire every 7 s, 12 to 50 m, 8 m blast. Damage a second: 168 to infantry, 84 to light vehicles, 39 to tanks, 45 to ships.

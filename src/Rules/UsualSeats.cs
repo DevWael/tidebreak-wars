@@ -6,13 +6,13 @@ namespace TidebreakWars.Rules;
 /// </summary>
 public static class UsualSeats
 {
-    /// <summary>For one against one with bases: neighbours that won about equally often against each other.</summary>
+    /// <summary>For one against one with bases: neighbours that won about equally often against each other, and with which neither union wins much more often. Those of the first four maps are from December 31, 2026: docs/maps.md.</summary>
     public static readonly Dictionary<string, (int One, int Other)[]> Pairs = new()
     {
-        ["Storm Coast"] = [(2, 3), (3, 4), (4, 5), (5, 6)],
-        ["Salt Coast"] = [(4, 5), (6, 7)],
-        ["Great Delta"] = [(3, 4), (5, 6), (7, 8)],
-        ["Northern Fjords"] = [(3, 4), (6, 7)],
+        ["Storm Coast"] = [(1, 2), (3, 4), (4, 5), (5, 6)],
+        ["Salt Coast"] = [(4, 5), (5, 6), (6, 7)],
+        ["Great Delta"] = [(3, 4), (4, 5), (6, 7)],
+        ["Northern Fjords"] = [(1, 2), (2, 3), (7, 8)],
         ["Coral Isles"] = [(1, 2), (2, 3), (3, 4), (1, 8)],
         ["Amber Estuary"] = [(1, 2), (2, 3), (4, 5), (5, 6), (6, 7), (1, 8)],
         ["Ember Island"] = [(2, 3), (3, 4), (4, 5), (5, 6), (7, 8), (1, 8)],
@@ -23,7 +23,7 @@ public static class UsualSeats
     public static readonly Dictionary<string, int[]> Rows = new()
     {
         ["Storm Coast"] = [2, 4],
-        ["Salt Coast"] = [3, 6, 8],
+        ["Salt Coast"] = [3, 6],
         ["Great Delta"] = [2, 8],
         ["Northern Fjords"] = [4],
         ["Coral Isles"] = [1, 2, 7],

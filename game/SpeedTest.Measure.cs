@@ -158,9 +158,10 @@ public partial class SpeedTest
 
     private sealed record Chore(string Name, string Shown, double Average, double Most);
     /// <summary>One thing that can be switched off. Shown: what it is called on the screen.</summary>
-    private sealed record Thing(string Name, string Shown, Action Off, Action On)
+    /// <param name="Adds">It is not in the picture as it is: "Off" puts it in, so that one knows what it would cost.</param>
+    private sealed record Thing(string Name, string Shown, Action Off, Action On, bool Adds = false)
     {
-        public readonly List<double> Card = [], Processor = [];
+        public readonly List<double> Card = [], Processor = [], With = [], Without = [];
     }
 
     private static readonly string Things = N("The number of things in the picture");
@@ -188,16 +189,22 @@ public partial class SpeedTest
         (float scale, Viewport.Msaa edges, Viewport.ScreenSpaceAAEnum soft) = (view.Scaling3DScale, view.Msaa3D, view.ScreenSpaceAA);
         double points = Points;
         var fewer = new Thing("half of the points", "", () => view.Scaling3DScale = scale * 0.7071f, () => view.Scaling3DScale = scale); // no text
+        Godot.Environment air = _terrain.GetChildren().OfType<WorldEnvironment>().Single().Environment;
+        bool shaded = air.SsaoEnabled, glows = air.GlowEnabled;
+        // The rows of the table first: see SpeedTest.Table.cs.
         List<Thing> list =
         [
-            new("shadows", N("Shadows"), () => _terrain.Sun.ShadowEnabled = false, () => _terrain.Sun.ShadowEnabled = Video.Has(Setting.Shadows)), fewer,
-            new("look of the ground", N("Look of the ground"), () => _terrain.GroundPaint.Shader = plain, () => _terrain.GroundPaint.Shader = ground),
+            new("ground", N("Look of the ground"), () => _terrain.GroundPaint.Shader = plain, () => _terrain.GroundPaint.Shader = ground),
             Without("sea", N("Water"), [_terrain.Sea]),
             Without("units", N("Unit models"), Of(typeof(UnitModels), typeof(GiantModels), typeof(VehicleModels), typeof(UpgradeModels), typeof(Flags))),
-            new("smoothing of edges", N("Anti-aliasing"), () => (view.Msaa3D, view.ScreenSpaceAA) = (Viewport.Msaa.Disabled, Viewport.ScreenSpaceAAEnum.Disabled), () => (view.Msaa3D, view.ScreenSpaceAA) = (edges, soft)),
-            Without("plants, houses and life", N("Scenery"), [.. _terrain.GetChildren().OfType<Scenery>(), .. Of(typeof(LifeView))]),
+            Without("plants", N("Scenery"), [.. _terrain.GetChildren().OfType<Scenery>(), .. _terrain.GetChildren().OfType<Undergrowth>(), .. Of(typeof(LifeView))]),
+            new("shadows", N("Shadows"), () => _terrain.Sun.ShadowEnabled = false, () => _terrain.Sun.ShadowEnabled = Video.Has(Setting.Shadows)),
+            new("ambient shading", N("Ambient occlusion"), () => air.SsaoEnabled = !shaded, () => air.SsaoEnabled = shaded, Adds: !shaded),
+            Without("smoke and shots", N("Effects"), Of(typeof(Effects), typeof(Plumes), typeof(Scars), typeof(WaterMarks), typeof(Breakage), typeof(MissileModels))),
+            new("glow", N("Bloom"), () => air.GlowEnabled = !glows, () => air.GlowEnabled = glows, Adds: !glows),
+            fewer,
             Without("buildings", N("Buildings"), Of(typeof(BuildingModels), typeof(WallModels), typeof(DomeModels))),
-            Without("effects", N("Effects"), Of(typeof(Effects), typeof(Plumes), typeof(Scars), typeof(WaterMarks), typeof(Breakage), typeof(MissileModels))),
+            new("smoothing of edges", N("Anti-aliasing"), () => (view.Msaa3D, view.ScreenSpaceAA) = (Viewport.Msaa.Disabled, Viewport.ScreenSpaceAAEnum.Disabled), () => (view.Msaa3D, view.ScreenSpaceAA) = (edges, soft)),
             new("panels", N("Panels"), () => _panels!.Visible = false, () => _panels!.Visible = true),
         ]; // no text
         // Each of them once before, so that the graphics card has all its programs.
@@ -222,15 +229,20 @@ public partial class SpeedTest
                 Reading off = await Look(least, 0.12);
                 thing.On();
                 Reading after = await Look(least, 0.12);
-                thing.Card.Add((before.Card + after.Card) / 2 - off.Card);
-                thing.Processor.Add((before.Processor + after.Processor) / 2 - off.Processor);
+                double sign = thing.Adds ? -1 : 1;
+                thing.Card.Add(sign * ((before.Card + after.Card) / 2 - off.Card));
+                thing.Processor.Add(sign * ((before.Processor + after.Processor) / 2 - off.Processor));
+                double Told(Reading r) => start.Card > 0 ? r.Card : r.Frame;
+                double stays = (Told(before) + Told(after)) / 2, changed = Told(off);
+                thing.With.Add(thing.Adds ? changed : stays);
+                thing.Without.Add(thing.Adds ? stays : changed);
                 before = after;
             }
         Report("");
         Report($"Standing still, {start.Frame:F1} ms: graphics card {start.Card:F1}, processor {start.Processor:F1}. At the end graphics card {before.Card:F1}"); // no text
         Thing[] done = [.. list.Where(t => t.Card.Count > 0).OrderByDescending(t => t.Card.Average())];
-        Report("  Saved without it, ms of the graphics card | of the processor (± between the rounds):"); // no text
-        foreach (Thing thing in done) Report($"    {thing.Name,-24}{thing.Card.Average(),6:F2} | {thing.Processor.Average(),5:F2}{(thing.Card.Count > 1 ? $"   ± {(thing.Card.Max() - thing.Card.Min()) / 2:F2}" : "")}"); // no text
+        TellTable(list, start);
+        Report($"  Of the processor, ms: {string.Join(", ", done.OrderByDescending(t => t.Processor.Average()).Select(t => $"{t.Name} {t.Processor.Average():F2}"))}"); // no text
         _left.AddRange(list.Except(done).Select(t => t.Name));
         if (fewer.Card.Count > 0 && start.Card > 0)
         {
@@ -242,7 +254,7 @@ public partial class SpeedTest
 
         // Who is the slower one, and what he works at most.
         bool processor = live.Processor > live.Card || start.Card <= 0;
-        Thing? thingMost = done.Where(t => t != fewer).FirstOrDefault();
+        Thing? thingMost = done.Where(t => t != fewer && !t.Adds).FirstOrDefault();
         Chore? choreMost = _chores.FirstOrDefault();
         if (!processor && thingMost != null) (_dearestThing, _dearest) = (thingMost.Shown, $"What costs most here: {thingMost.Name}, {thingMost.Card.Average():F1} of the {start.Card:F1} ms of the graphics card, which is slower than the processor ({live.Card:F1} and {live.Processor:F1} ms in the battle)."); // no text
         else if (choreMost != null) (_dearestThing, _dearest) = (choreMost.Shown, $"What costs most here: {choreMost.Name}, {choreMost.Average:F1} of the {live.Processor:F1} ms of the processor, which is slower than the graphics card ({live.Card:F1} ms)."); // no text

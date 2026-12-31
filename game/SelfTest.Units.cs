@@ -63,7 +63,7 @@ public partial class SelfTest
 
         battle.LookFrom(new Vector2(Map.CentreX(home) / 1000f, Map.CentreY(home) / 1000f), 120, 0);
         await Put("barracks", 0, home + 22 * Map.Width);
-        await Tap(Key.T);
+        await Tap(Key.W);
         await Frames(3);
         int rifles = Type("riflemen");
         Check("the page for infantry offers squads", battle.OpenTab == Tab.Infantry && menu.Pictures.ContainsKey(rifles) && menu.Pictures.ContainsKey(Type("engineers")), $"{battle.OpenTab} {menu.Pictures.Count}");

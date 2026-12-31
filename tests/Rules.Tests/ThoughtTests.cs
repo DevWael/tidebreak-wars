@@ -12,8 +12,8 @@ public class ThoughtTests
     [Fact]
     public void Only_Hard_and_Admiral_think_more_and_never_in_a_mission()
     {
-        Assert.Equal(Thought.None, Of(BotLevel.Easy).Thoughts);
-        Assert.Equal(Thought.Ends, Of(BotLevel.Medium).Thoughts);
+        Assert.Equal(Thought.Shares, Of(BotLevel.Easy).Thoughts);
+        Assert.Equal(Thought.Ends | Thought.Shares, Of(BotLevel.Medium).Thoughts);
         Assert.Equal(Thought.All, Of(BotLevel.Hard).Thoughts);
         Assert.Equal(Thought.All, Of(BotLevel.Admiral).Thoughts);
         foreach (MissionPlan plan in MissionPlan.All)
