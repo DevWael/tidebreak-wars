@@ -123,7 +123,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         string points = $"{Math.Ceiling(health * most)}";
         float number = Wide($"{most}", Kit.Text, Title);
         Bar(this, line with { Size = new Vector2(line.Size.X - number - 12, line.Size.Y) }, health, OfHealth(health));
-        Plain(this, new Vector2(line.End.X, line.GetCenter().Y + 8), points, Kit.Text, Ink, HorizontalAlignment.Right, Title);
+        Plain(this, new Vector2(line.End.X - number, line.GetCenter().Y + 8), points, Kit.Text, Ink, font: Title);
     }
 
     /// <summary>A building of a base has its name beside the picture. A gun that somebody holds in a battle without bases has the card of a unit: its name is on the picture, and its health stands where the title would be.</summary>
