@@ -41,7 +41,7 @@ public partial class SettingsScreen
         three.SizeFlagsVertical = SizeFlags.ExpandFill;
         VBoxContainer first = Menu.Column(three, 0), middle = Menu.Column(three, 0, true), last = Menu.Column(three, 0);
         middle.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(240, Menu.Tight ? 300 : 440) });
-        foreach (VBoxContainer side in (ReadOnlySpan<VBoxContainer>)[first, last]) side.CustomMinimumSize = new Vector2(Menu.Tight ? 400 : 430, 0);
+        foreach (VBoxContainer side in (ReadOnlySpan<VBoxContainer>)[first, last]) side.CustomMinimumSize = new Vector2(Menu.Tight ? 430 : 490, 0);
         foreach (PadKey key in all)
         {
             _rows = (int)key < all.Length / 2 ? first : last;

@@ -2932,7 +2932,6 @@
   "Second key": "Вторая клавиша",
   "Press a key": "Нажмите клавишу",
   "Press the new key. Esc leaves it as it is.": "Нажмите новую клавишу. Esc: оставить как есть.",
-  "Add": "Добавить",
   "Semicolon": "Точка с запятой",
   "The numbers are for groups. Press another key, or Esc.": "Цифры заняты группами. Нажмите другую клавишу или Esc.",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "Теперь это {0}. Раньше там было «{1}», теперь оно без клавиши.",

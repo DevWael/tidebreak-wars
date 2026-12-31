@@ -2797,7 +2797,6 @@
   "Second key": "备用键",
   "Press a key": "请按键",
   "Press the new key. Esc leaves it as it is.": "按下新键。按Esc保持不变。",
-  "Add": "添加",
   "Semicolon": "分号",
   "The numbers are for groups. Press another key, or Esc.": "数字键用于编队。请换一个键，或按Esc。",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "已设为{0}。它原本属于“{1}”，后者现在没有按键。",

@@ -523,12 +523,14 @@ public partial class SettingsScreen(bool overBattle) : Control
         {
             Combo combo = Keys.Get(act, which);
             bool none = combo.Code == Godot.Key.None;
-            string says = none ? T("Add") : combo.ToString() switch { "," => T("Comma"), "." => T("Full stop"), ";" => T("Semicolon"), string other => other };
+            string says = none ? "+" : combo.ToString() switch { "," => T("Comma"), "." => T("Full stop"), ";" => T("Semicolon"), string other => other };
             (key.Text, int size) = Look.Fit(KeyWide - 18, Kit.Small, says, none ? says : combo.Short);
             key.AddThemeFontSizeOverride("font_size", size);
             key.SetPressedNoSignal(false);
+            key.SelfModulate = none ? new Color(1, 1, 1, 0.45f) : Colors.White; // an empty place is there, but it does not call
             // An action without any key stands out.
             Color colour = !none ? Kit.Rest : Keys.Get(act, 0) == default && Keys.Get(act, 1) == default && Keys.Usual(act, 0) != default ? Kit.Warning : Kit.Quiet;
+            if (none && colour == Kit.Warning) key.SelfModulate = Colors.White;
             foreach (string state in (ReadOnlySpan<string>)["font_color", "font_hover_color"]) key.AddThemeColorOverride(state, colour);
         }
     }

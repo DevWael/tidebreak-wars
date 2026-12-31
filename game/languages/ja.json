@@ -2797,7 +2797,6 @@
   "Second key": "第2キー",
   "Press a key": "キーを押す",
   "Press the new key. Esc leaves it as it is.": "新しいキーを押します。Escでそのまま。",
-  "Add": "追加",
   "Semicolon": "セミコロン",
   "The numbers are for groups. Press another key, or Esc.": "数字は部隊用です。別のキーか、Escを押します。",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "キーは{0}になりました。前の「{1}」は、キーがなくなりました。",

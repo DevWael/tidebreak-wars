@@ -99,7 +99,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         SeaSign = null;
         bool lit = danger > 0 && Hud.Alarms.Lights(AlarmKind.Sea), turns = TurnsSoon(now) && Hud.Alarms.Lights(AlarmKind.Turn);
         string name = NameOf(phase).Caps();
-        Plain(this, box.Position + new Vector2(18, Language.Rtl ? 31 : 36), name, Kit.Page, PhaseColour[(int)phase], font: Title); // Arabic letters go further down
+        Plain(this, box.Position + new Vector2(18, Language.Rtl ? 33 : 36), name, Language.Rtl ? 31 : Kit.Page, PhaseColour[(int)phase], font: Title); // Arabic letters go further down
         string next = phase switch { TidePhase.Ebb => T("Sea returns in"), TidePhase.Rising => T("High water in"), TidePhase.Flood => T("Sea leaves in"), _ => T("Low water in") }, time = Minutes(left);
         // In another language both can be longer: then they share what the name and the time leave.
         float free = 500 - Wide(name, Kit.Page, Title) - Wide(time, Kit.Page, Title), from = box.Position.X + 32 + Wide(name, Kit.Page, Title);
@@ -211,7 +211,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     {
         var light = Kit.Chosen;
         float share = held / (float)Boon.Of(BoonKind.Hold).Lasts;
-        Plain(this, box.Position + new Vector2(18, Language.Rtl ? 31 : 36), name, Kit.Page, PhaseColour[(int)phase], font: Title);
+        Plain(this, box.Position + new Vector2(18, Language.Rtl ? 33 : 36), name, Language.Rtl ? 31 : Kit.Page, PhaseColour[(int)phase], font: Title);
         // In some missions nobody knows how long, and then no number stands there.
         bool open = held > Open;
         if (open) share = 1;

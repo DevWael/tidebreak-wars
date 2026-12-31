@@ -2842,7 +2842,6 @@
   "Second key": "Seconde touche",
   "Press a key": "Appuyez",
   "Press the new key. Esc leaves it as it is.": "Appuyez sur la nouvelle touche. Esc ne change rien.",
-  "Add": "Ajouter",
   "Semicolon": "Point-virgule",
   "The numbers are for groups. Press another key, or Esc.": "Les chiffres servent aux groupes. Une autre touche, ou Esc.",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "La touche est maintenant {0}. Elle servait à « {1} », qui n'en a plus.",
