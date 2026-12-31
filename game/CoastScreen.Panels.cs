@@ -148,7 +148,10 @@ public sealed partial class CoastScreen
         if (_friends == null) Ahead.Want(land, place.Sea);
         var plate = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
         plate.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color("05090c", 0.8f), ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 2, ContentMarginBottom = 2 }); // no text
-        HBoxContainer facts = Menu.Row(plate, 18);
+        var facts = new HFlowContainer { MouseFilter = MouseFilterEnum.Ignore }; // long words take a second row
+        facts.AddThemeConstantOverride("h_separation", 18); // no text
+        facts.AddThemeConstantOverride("v_separation", 0); // no text
+        plate.AddChild(facts);
         if (land == place.Map) Menu.Words(facts, T(place.Map), 22, font: Look.Strong); // land of its own has the name of the region
         if (place.Sea != SeaSpeed.Normal) Fact("wave", T("Slow sea"));
         if (_war.InStorm(region)) Fact(place.Land switch { "snow" => "w-snow", "desert" => "w-sand", _ => "w-rain" }, T("Bad weather"), new Color("ffcf8a"));
