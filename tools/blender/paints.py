@@ -3,6 +3,7 @@ corners and shade of the dense shape, and wear off where a hand or a boot would 
 import numpy as np
 
 import shapes
+import wear
 from make_models import Spot, lines, noise, smooth
 
 BARE = dict(gun=0.5, bolt=0.6, steel=0.5, dark=0.4, brass=0.4, blade=0.2)    # how much brighter an edge gets
@@ -180,6 +181,8 @@ def cover(model, data, far, larger, density):
         rgb = rgb * np.where(lit, 1.0, soft)[:, None]
         if name in PAINTED:    # the shader knows paint by its brightness
             rgb = np.maximum(rgb, 0.33) if name != "gap" else rgb
+        if getattr(model, "worn", None):    # wear.py: only for models that ask for it
+            rgb, rough, metal = wear.put_on(model, s, name, rgb, rough, metal, lit, name in SOFT)
         colour[mine] = rgb
         rest[mine], bump[mine] = np.stack([rough, metal, glow], 1), lift
     side = len(known)
