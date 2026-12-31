@@ -35,9 +35,11 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 	float wheels = smoothstep(0.55, 0.15, abs(abs(v - (pass - luck + 0.5) * 11.0) - 0.9)) * smoothstep(0.5, 0.2, size); // two lines of wheels
 	float head = smoothstep(5.0, 3.6, edge); // where they turn
 	vec3 own = colour;
+	float far_off = smoothstep(0.045, 0.13, size);
 	float bump = 0.0, way = 0.0, shine = 0.0, hides = 0.92;
 	if (crop == 1) { // ploughed
-		float row = row_of(mix(v, u, head), 1.1, size);
+		head *= 1.0 - far_off; // from above only the long furrows
+		float row = row_of(mix(v, u, head), 1.1, size) * (1.0 - 0.65 * far_off);
 		own = mix(vec3(0.122, 0.094, 0.062), vec3(0.172, 0.134, 0.088), 0.5 + 0.5 * row) * (0.86 + 0.18 * odd) * (0.82 + 0.40 * middle);
 		way = 0.42 * smoothstep(2.6, 5.2, 1.1 / size) * cos(mix(v, u, head) * 6.28318 / 1.1);
 	} else if (crop == 2) { // ripe corn, laid down by the wind here and there
@@ -64,7 +66,7 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 		own = mix(mix(vec3(0.150, 0.118, 0.076), leaf, clamp(0.66 + 0.30 * row + 0.16 * spot, 0.0, 1.0)), vec3(0.20, 0.155, 0.10), gap) * (0.90 + 0.2 * small);
 		way = 0.25 * smoothstep(2.6, 5.2, 1.05 / size) * cos(v * 6.28318 / 1.05);
 	} else if (crop >= 7 && crop <= 9) { // rice: in water, green, and ripe. A low dyke of earth goes around it
-		float row = row_of(v, 0.8, size) * 0.5 + row_of(u, 0.8, size) * 0.5, tall = crop == 7 ? 0.30 + 0.35 * middle : crop == 8 ? 0.94 : 0.97;
+		float row = row_of(v, 0.8, size) * 0.5 + row_of(u, 0.8, size) * 0.5, tall = crop == 7 ? 0.30 + 0.35 * middle : crop == 8 ? 0.80 + 0.16 * middle : 0.97;
 		vec3 leaf = crop == 9 ? vec3(0.40, 0.335, 0.115) : mix(vec3(0.120, 0.230, 0.055), vec3(0.185, 0.290, 0.080), small);
 		vec3 water = mix(vec3(0.090, 0.110, 0.092), vec3(0.150, 0.180, 0.170), middle);
 		float leaves_ = clamp(tall + 0.45 * row * (crop == 7 ? 1.0 : 0.3), 0.0, 1.0);

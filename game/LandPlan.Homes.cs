@@ -98,7 +98,7 @@ public sealed partial class LandPlan
         foreach ((Vector2 middle, float reach, int[] homes) in _villages)
         {
             for (int n = 0, set = 0; n < 60 && set < 1 + homes.Length / 5; n++) if (Set("dove", middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * Any(8, reach + 9), Any(0, 6), 3.2f)) set++;
-            for (int n = 0, set = 0; n < 60 && set < 1 + homes.Length / 4; n++) if (Set("donkey", middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * Any(6, reach + 14), Any(0, 6), 2.2f, onRoad: Paved(middle, 9))) set++;
+            for (int n = 0, set = 0; n < 60 && set < 1 + homes.Length / 9; n++) if (Set("donkey", middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * Any(6, reach + 14), Any(0, 6), 2.2f, onRoad: Paved(middle, 9))) set++;
         }
         int wheels = 0, beams = 0, sails = 0;
         for (int n = 0; n < 60000 && (wheels < 9 || beams < 14 || sails < 12); n++)
@@ -148,12 +148,12 @@ public sealed partial class LandPlan
                         if (!IsGreen(_kind[c]) || _road[c] < 4 || ToBase(at) < 20 || _plot[c] > 0 && Fields[_plot[c] - 1].Crop != Crop.Pasture) break;
                         if (_plot[c] == 0 ? Set(shape, at, Any(0, 6), room) : _edge[c] > room) { if (_plot[c] > 0) Add(shape, at, Any(0, 6)); set++; }
                         break;
-                    case LandSpot.Ditch: // boards from one bank to the other, where it is narrow
+                    case LandSpot.Ditch: // boards from one field to the other, where it is narrow
                         for (int k = 0; k < 4; k++)
                         {
                             Vector2 way = Vector2.FromAngle(k * Mathf.Pi / 4);
                             float a = _ground[At(at + way * 4)], b = _ground[At(at - way * 4)];
-                            if (_road[c] < 4 || a < 0.7f || b < 0.7f || Math.Abs(a - b) > 0.4f || high > Math.Min(a, b) - 0.45f || a > 4.5f) continue;
+                            if (_plot[At(at + way * 6)] == 0 || _plot[At(at - way * 6)] == 0 || _road[c] < 4 || a < 0.7f || b < 0.7f || Math.Abs(a - b) > 0.4f || high > Math.Min(a, b) - 0.45f || a > 4.5f) continue;
                             Things.Add(new Put(shape, at.X, Math.Min(a, b) - 0.30f, at.Y, -Mathf.Atan2(way.Y, way.X), 1.45f, Any(0.9f, 1.1f), 0, false));
                             Take(at, room);
                             set++;

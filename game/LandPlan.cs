@@ -187,6 +187,7 @@ public sealed partial class LandPlan
     // ---- Fields ----
 
     private short[] _plot = [];   // for each cell the number of its field + 1
+    private bool[] _torn = [];    // its edge is here because of a stone, a dip or a pond, and nobody builds a wall around those
     private float[] _edge = [];   // m to the edge of its field
 
     /// <summary>
@@ -208,6 +209,7 @@ public sealed partial class LandPlan
         }
         var shut = new short[_wide * _high];
         Spread(shut, c => !_free[c] || _taken[c] || InTown(Middle(c)), null);
+        _torn = new bool[_wide * _high];
         (_plot, _edge) = (new short[_wide * _high], new float[_wide * _high]);
         var key = new long[_wide * _high];
         float tall = _style.Long, wide = _style.Wide;
@@ -249,6 +251,7 @@ public sealed partial class LandPlan
                     near = Math.Min(near, Math.Abs(t - at));
                 }
                 _edge[c] = Math.Min(Math.Min(near * tall, (second - first) / 2), shut[c] * Cell - 1.2f) - _style.Strip / 2;
+                _torn[c] = shut[c] * Cell - 1.2f < Math.Min(near * tall, (second - first) / 2) && _road[c] > 7;
                 key[c] = ((((long)best * 4096 + j + 2048) * 4096 + (int)i + 2048) * 32 + k) * 2 + (lies ? 1 : 0);
             }
         });
@@ -331,7 +334,7 @@ public sealed partial class LandPlan
                         if (side == 1 && n < 14 && n % 2 == 0 && _road[cell] > 2 && _ground[cell] > 0.5f && new Landscape.Thing("palm", at.X + Any(-0.7f, 0.7f), at.Y + Any(-0.7f, 0.7f), Any(0.75f, 1.1f), Any(0, 6), 0.2f) is var palm) chain.Add(() => Trees.Add(palm));
                         continue;
                     }
-                    if (!_free[cell] && _road[cell] < 2 || _ground[cell] < Dry + 0.1f) continue;
+                    if (_torn[cell] || !_free[cell] && _road[cell] < 2 || _ground[cell] < Dry + 0.1f) continue;
                     bool gate = !gates[number] && n > 1 && _road[cell] < 9;
                     if (gate) gates[number] = true;
                     else if (Chance(_style.Gaps)) continue;
