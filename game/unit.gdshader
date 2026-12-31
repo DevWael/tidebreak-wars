@@ -267,7 +267,7 @@ void fragment() {
 		float sharp = 1.0 - smoothstep(0.25, 0.9, fwidth(along) * 6.0);
 		links = mix(1.0, mix(0.4, 2.2, smoothstep(0.30, 0.55, link)), sharp * (1.0 - smoothstep(0.5, 0.8, abs(facing.x))));
 	}
-	if (known) colour.rgb *= 1.0 + 0.16 * far; // what runs down and flakes off makes it darker, and from afar the coat of its side has to be as clear as before
+	if (known) colour.rgb *= 1.05 + 0.27 * smoothstep(0.04, 0.38, far); // what runs down and flakes off makes it darker, and from afar the coat of its side has to be as clear as before
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	float pale = smoothstep(mix(0.16, 0.045, fine), mix(0.34, 0.075, fine), min(min(colour.r, colour.g), colour.b)); // paint, not rubber, glass or steel
 	pale *= 1.0 - fine * smoothstep(0.45, 0.66, (colour.r - colour.b) / max(colour.r, 0.01)); // skin, wood and dust are no paint
