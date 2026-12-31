@@ -229,7 +229,7 @@ public sealed partial class World
             }
             else if (Aim[i] >= 0) FaceTowards(i, X[Aim[i]] - X[i], Y[Aim[i]] - Y[i]);
             else if (_watch[i] != 0 && SlotOf(_watch[i] - 1) is >= 0 and var foe) FaceTowards(i, X[foe] - X[i], Y[foe] - Y[i]);
-            else if (_berth[i] != 0) LieInRow(i);
+            else if (_berth[i] != 0) LieInRow(i, ref moveX, ref moveY);
             moveX += _pushX[i];
             moveY += _pushY[i];
             if (kind == Mover.Ship && Map.IsClosed(kind, cell, Tick)) moveX = moveY = 0; // beached
