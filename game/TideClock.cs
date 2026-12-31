@@ -293,21 +293,33 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         Arrives = 0;
         if (Battle.Replay != null || !Battle.Selected.Any(i => now.Alive[i] && now.Player[i] == Battle.Player && now.Kind[i] == Mover.Ship)) return;
         static bool Fights(UnitType type) => type is { Mover: Mover.Ship, Damage: > 0 };
-        int[] times = [.. Battle.Routes.Pointers.Where(r => Fights(r.Type) && r.Leg is { Found: true, Blind: false, Points.Count: > 1 }).Select(r => r.Leg.Arrive)];
-        if (times.Length == 0) times = [.. Battle.Routes.Groups.Where(g => Fights(g.Type) && g.Legs.Count > 0 && g.Legs[^1] is { Found: true, Blind: false }).Select(g => g.Legs[^1].Arrive)];
+        (int At, bool Sure)[] times = [.. Battle.Routes.Pointers.Where(r => Fights(r.Type) && r.Leg.Points.Count > 0).Select(r => Comes(r.Type, [r.Leg], r.Tick))];
+        if (times.Length == 0) times = [.. Battle.Routes.Groups.Where(g => Fights(g.Type) && g.Legs.Count > 0 && g.Legs[^1].Points.Count > 0).Select(g => Comes(g.Type, g.Legs, g.Tick))];
         if (times.Length == 0) return;
         SeaClock sea = Battle.Tides;
-        int there = times.Max(), away = there - now.Tick; // the last of them
+        (int there, bool sure) = times.Max(); // the last of them
+        int away = there - now.Tick;
         if (away < 10 * Tide.TicksPerSecond || away >= sea.Cycle) return; // beside the marker, or in another tide than the one that is drawn
         Arrives = there;
         int at = sea.At(there);
         bool high = sea.Phase(there) == TidePhase.Flood;
         float across = x(at), water = line[^1].Y;
         for (int n = 1; n < line.Length; n++) if (across <= line[n].X) { water = Mathf.Lerp(line[n - 1].Y, line[n].Y, (across - line[n - 1].X) / Math.Max(1, line[n].X - line[n - 1].X)); break; }
-        Color colour = high ? Good : Quiet;
+        Color colour = !sure ? new Color(high ? Good : Quiet, 0.6f) : high ? Good : Quiet;
         var middle = new Vector2(across, water);
         DrawCircle(middle, 13, new Color(Kit.Ground, 0.95f), true, -1, true);
         DrawArc(middle, 13, 0, Mathf.Tau, 32, colour, 2, true);
         Icon(this, "ship", middle, 18, colour);
+    }
+
+    /// <summary>When a leg ends. Over ground that nobody has seen only the line on the map is measured, as the player could do himself: the true time would tell him what the coast is like there.</summary>
+    private (int At, bool Sure) Comes(UnitType type, IReadOnlyList<RouteLeg> legs, int tick)
+    {
+        if (!legs.Any(l => l.Blind)) return (legs[^1].Arrive, true);
+        Map map = Battle.Match.World.Map;
+        double way = 0;
+        foreach (RouteLeg leg in legs)
+            for (int n = 0, from = leg.From; n < leg.Points.Count; from = leg.Points[n++].Cell) if (from >= 0) way += Math.Sqrt(map.Between(from, leg.Points[n].Cell));
+        return (tick + (int)(way / Math.Max(1, Battle.Match.World.SpeedOf(Battle.Player, type.Index))), false);
     }
 }
