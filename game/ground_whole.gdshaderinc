@@ -202,8 +202,9 @@ void fragment() {
 	// Outside the map it is a little darker, so the border is clear.
 	float outside = max(max(-place.x, place.x - map_size.x), max(-place.z, place.z - map_size.y));
 	colour *= mix(1.0, 0.72, smoothstep(0.0, 6.0, outside));
-	float sun = cloud_shadow(place.xz);
+	float sun = cloud_shadow(place.xz), dusk = max(0.6 * night.x, weather_falls.z);
 	colour *= sun;
+	if (dusk > 0.0) colour *= 1.0 + 0.9 * dusk * smoothstep(0.15, 0.03, dot(colour, vec3(0.3, 0.5, 0.2))); // black earth keeps its shape in the dark
 	if (dawn > 0.0) colour = mix(colour, sky_far * 0.75, 0.7 * dawn * smoothstep(2.6, 0.4, height) * smoothstep(-0.25, 0.35, uneven + specks));
 	float mist = 0.0;
 	vec4 air = sheet;
