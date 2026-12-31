@@ -24,6 +24,14 @@ public sealed partial class World
         int maker = SlotOf(-_yard[i] - 1);
         _yard[i] = 0;
         if (maker < 0) return;
+        if (TypeOf(maker).OnWater && Kind[i] == Mover.Hover && Has(i, Wit.Berths) && BerthFor(i, goal) is >= 0 and var berth)
+        {
+            // It comes from a Naval Yard: on the water it lies among the ships, and not wherever there is a gap.
+            Release(i);
+            Reserve(i, berth, 60 * Tide.TicksPerSecond);
+            _goal[i] = berth;
+            return;
+        }
         bool turned = IsTurned(i);
         int own = OwnCell(goal, turned), region = Map.Region(Kind[i], CellOf(i)), yard = IdOf(maker) + 1;
         long gx = Map.CentreX(own), gy = Map.CentreY(own);

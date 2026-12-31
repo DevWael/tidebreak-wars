@@ -20,7 +20,7 @@ internal sealed record ParkResult(string Drill, string Who, int Count, int Insid
 internal static class ParkDrill
 {
     private const int Second = Tide.TicksPerSecond;
-    private static readonly string[] _fleet = ["lamplighter", "groundswell", "coxswain", "moray", "lamplighter", "oxcart"], _made = ["halberd", "gun-truck", "halberd", "mule", "skiff-lancer", "halberd"], _wet = ["halberd", "gun-truck"];
+    private static readonly string[] _fleet = ["lamplighter", "groundswell", "coxswain", "moray", "lamplighter", "oxcart"], _made = ["halberd", "gun-truck", "halberd", "mule", "skiff-lancer", "halberd"], _wet = ["halberd", "gun-truck"], _pier = ["lamplighter", "skiff-lancer", "groundswell", "skiff-lancer", "coxswain", "skiff-lancer"];
 
     public static readonly (string Name, string What)[] All =
     [
@@ -29,6 +29,7 @@ internal static class ParkDrill
         ("trickle", "The same fleet, each ship by its own order to the same place, as when they come from a dock"),
         ("bay", "Into a bay of 78 by 74 m, each by its own order"),
         ("dock", "Twelve new ships from a dock in the bay, one every eight seconds, all to one gathering point"),
+        ("pier", "The same with a hovercraft after each ship"),
         ("yard", "New vehicles from a factory, one every four seconds, no gathering point"),
         ("yard-point", "The same with a gathering point 60 m away"),
         ("field", "Mixed vehicles to one place on land, each by its own order"),
@@ -46,21 +47,21 @@ internal static class ParkDrill
 
     public static ParkResult Run(string name, int count, Wit without = Wit.None, Action<World>? watch = null)
     {
-        bool sea = name is "open" or "attack" or "trickle" or "bay" or "dock", shoal = name == "shoal";
+        bool sea = name is "open" or "attack" or "trickle" or "bay" or "dock" or "pier", shoal = name == "shoal";
         var world = new World(3, 200, WorldSettings.WithBases, map: DrillGround.New(shoal ? SeaSpeed.Normal : SeaSpeed.LowWater));
         world.OpenEyes(mapKnown: true, light: true);
         for (int p = 0; p < world.Wits.Length; p++) world.Wits[p] &= ~without;
-        string[] kinds = sea ? _fleet : shoal ? _wet : _made;
+        string[] kinds = name == "pier" ? _pier : sea ? _fleet : shoal ? _wet : _made;
         var units = new List<int>();
         int factory = -1;
-        (int X, int Y) goal = name switch { "open" or "attack" or "trickle" => (60, 240), "bay" or "dock" => (231, 240), "field" => (90, 48), "yard-point" => (75, 60), "shoal" => (DrillGround.ShoalX, DrillGround.ShoalY), _ => (45, 42) };
+        (int X, int Y) goal = name switch { "open" or "attack" or "trickle" => (60, 240), "bay" or "dock" or "pier" => (231, 240), "field" => (90, 48), "yard-point" => (75, 60), "shoal" => (DrillGround.ShoalX, DrillGround.ShoalY), _ => (45, 42) };
         void Run_(int ticks) { for (int n = 0; n < ticks; n++) { world.Step(); watch?.Invoke(world); } }
         int Add(int n, int x, int y) { int i = world.Add(world.Types.Find(kinds[n % kinds.Length]), 0, DrillGround.At(x, y), quietly: true); units.Add(i); return i; }
         void Send(params int[] who) => world.Give(new Command(0, name == "attack" ? OrderKind.AttackMove : OrderKind.Move, DrillGround.At(goal.X, goal.Y), -1, [.. who.Select(world.IdOf)]));
-        if (name is "yard" or "yard-point" or "dock")
+        if (name is "yard" or "yard-point" or "dock" or "pier")
         {
-            string house = name == "dock" ? "naval-yard" : "war-hangar";
-            (int X, int Y) at = name == "dock" ? (218, 240) : (45, 24);
+            string house = sea ? "naval-yard" : "war-hangar";
+            (int X, int Y) at = sea ? (218, 240) : (45, 24);
             factory = world.Add(world.Types.Find(house), 0, DrillGround.At(at.X, at.Y), quietly: true);
             Run_(2);
             for (int n = 0; n < count; n++)
@@ -70,7 +71,7 @@ internal static class ParkDrill
                 if (name == "yard") goal = (at.X, at.Y + world.TypeOf(factory).Deep / 2 + 6);
                 world.ComesOutOf(i, factory);
                 Send(i);
-                Run_(name == "dock" ? 8 * Second : 4 * Second);
+                Run_(sea ? 8 * Second : 4 * Second);
             }
         }
         else if (shoal)
@@ -110,7 +111,7 @@ internal static class ParkDrill
             wide = Math.Max(wide, Math.Sqrt(Math.Pow(world.X[i] - goal.X * Map.CellSize, 2) + Math.Pow(world.Y[i] - goal.Y * Map.CellSize, 2)) / 1000);
         }
         double n = Math.Max(1, here.Length);
-        return new ParkResult(name, name is "open" or "attack" or "trickle" or "bay" or "dock" ? "fleet" : "vehicles", all.Count, inside, tight, air / n, 100 * Math.Sqrt(cos * cos + sin * sin) / n, 100 * same / n, Reached(world, here, goal, factory), all.Count - here.Length, wide);
+        return new ParkResult(name, name is "open" or "attack" or "trickle" or "bay" or "dock" or "pier" ? "fleet" : "vehicles", all.Count, inside, tight, air / n, 100 * Math.Sqrt(cos * cos + sin * sin) / n, 100 * same / n, Reached(world, here, goal, factory), all.Count - here.Length, wide);
     }
 
     /// <summary>Millimetres between two hulls, below zero when one is inside the other.</summary>
