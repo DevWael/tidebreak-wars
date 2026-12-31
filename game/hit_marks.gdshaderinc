@@ -51,7 +51,7 @@ vec3 marked(inout vec3 painted, int row, vec3 at, vec3 looks) {
 		} else if (what.x < 6.5) {
 			// Cold lies white over it, blue at its edge, and thaws slowly.
 			float ice = smoothstep(1.15, 0.75, ragged + 0.5 * (1.0 - hot) + 0.4 * (fine - 0.5)) * min(1.0, 0.35 + hot);
-			painted = mix(painted, mix(vec3(0.22, 0.48, 0.78), vec3(0.80, 0.92, 1.0), smoothstep(0.95, 0.4, ragged)) * (0.75 + 0.4 * fine), 0.93 * ice);
+			painted = mix(painted, mix(vec3(0.12, 0.40, 0.80), vec3(0.62, 0.84, 1.0), smoothstep(1.0, 0.35, ragged)) * (0.45 + 0.8 * fine), (0.62 + 0.30 * smoothstep(0.45, 0.6, coarse)) * ice);
 			glow += vec3(0.05, 0.12, 0.18) * ice * hot;
 		} else {
 			// Bullets: a handful of small holes.

@@ -124,7 +124,7 @@ public partial class Battle
         Vector3 size = broken.Look.Cut!.Box.Size, foot = scene.Stands.Origin, from = Towards(scene.Hit, foot);
         float wide = Math.Max(size.X, size.Z) / 2, begin = way.Falls.From, end = Math.Max(way.Falls.To, begin + 0.6f);
         Vector3 struck = foot + from * wide * 0.7f + Vector3.Up * size.Y * 0.55f, ground = foot with { Y = Math.Max(foot.Y, WaterLevel) };
-        Color stone = StoneOf(type), dust = type.Army == "soviet" ? new Color(0.42f, 0.27f, 0.19f, 0.34f) : new Color(0.47f, 0.43f, 0.37f, 0.32f);
+        Color stone = StoneOf(type), dust = type.Army == "soviet" ? new Color(0.46f, 0.35f, 0.27f, 0.44f) : new Color(0.50f, 0.46f, 0.40f, 0.42f);
         bool fuel = type.Role is Role.OilRefinery or Role.Extractor or Role.Silo or Role.Airfield;
 
         // The blow, and light that runs from window to window while it holds its breath.

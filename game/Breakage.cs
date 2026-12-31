@@ -163,10 +163,12 @@ public sealed partial class Breakage : Node3D
         	NORMAL = broken_turned(broken_q, NORMAL);
         	TANGENT = broken_turned(broken_q, TANGENT);
         	BINORMAL = broken_turned(broken_q, BINORMAL);
+        	// What stands keeps its paint, and what comes down gets the soot: so the walls of a ruin stand out of its heap.
+        	float broken_moved = smoothstep(0.5, 1.6, distance(broken_b.xyz, texelFetch(broken_poses, ivec3(broken_piece + 2, ROWS, broken_layer), 0).xyz));
         	broken_torn = CUSTOM0.y;
         	broken_shade = UV;
         	broken_whole = broken_lives ? 1.0 : 0.0;
-        	broken_black = broken_lives ? smoothstep(0.0, 0.5, broken_burnt) : smoothstep(0.07, 0.16, broken_burnt);
+        	broken_black = broken_lives ? smoothstep(0.0, 0.5, broken_burnt) : smoothstep(0.07, 0.16, broken_burnt) * (broken_house > 0.5 ? mix(0.45, 1.0, broken_moved) : 1.0);
         	broken_heat = broken_lives ? 0.35 * smoothstep(0.1, 0.4, broken_burnt) : INSTANCE_CUSTOM.y; // below 0: how much grows on a wreck
 
         """;
@@ -191,6 +193,8 @@ public sealed partial class Breakage : Node3D
         		vec3 inner = broken_torn < 2.5 ? mix(vec3(0.115, 0.058, 0.032), vec3(0.060, 0.056, 0.055), broken_shade.y) * (0.6 + 0.9 * broken_grain)
         			: broken_torn < 3.5 ? mix(vec3(0.30, 0.285, 0.255), broken_stone, 0.35) * (0.55 + 0.8 * broken_grain)
         			: mix(mix(broken_stone, vec3(0.33, 0.30, 0.26), 0.35), mix(vec3(0.38, 0.355, 0.315), broken_stone * 0.7, step(0.7, broken_shade.y)), 0.8 * step(0.3, broken_shade.y)) * (0.35 + 1.0 * broken_grain) * mix(0.75, 1.25, broken_top);
+        		if (!SOOTLESS) inner = mix(inner, vec3(0.19, 0.165, 0.145) * (0.5 + 0.6 * broken_grain), broken_torn > 3.5 ? 0.6 : 0.0) * 0.85; // calm, so that what stands is seen before it
+        		else if (broken_torn < 2.5) inner *= vec3(0.55, 0.75, 0.9); // beams of old wood
         		inner *= broken_shade.x * mix(1.0, mix(0.45, 1.3, smoothstep(0.34, 0.54, broken_soot)), broken_black);
         		ALBEDO = remembered(inner, max(sight, 0.25)) * (1.0 - mist);
         		NORMAL_MAP = vec3(0.5, 0.5, 1.0);
@@ -204,6 +208,7 @@ public sealed partial class Breakage : Node3D
         		if (night.x > 0.0) EMISSION += inner * lamps(broken_place.xz);
         	} else if (broken_open > 0.5) {
         		vec3 inner = mix(broken_inside, vec3(0.018, 0.015, 0.013), BURNT) * (0.35 + 1.3 * broken_grain);
+        		if (broken_house > 0.5 && broken_whole > 0.5) inner = mix(inner, broken_stone * (0.9 + 0.8 * broken_grain), broken_torn); // the edge of a hole is pale
         		if (broken_ribs > 0.0) {
         			float broken_frame = smoothstep(0.30, 0.42, abs(fract(broken_body.z / 0.95) - 0.5)), broken_long = smoothstep(0.36, 0.45, abs(fract(broken_body.y / 0.8) - 0.5));
         			inner *= mix(0.45, 1.9, max(broken_frame, 0.7 * broken_long));
@@ -228,7 +233,7 @@ public sealed partial class Breakage : Node3D
         		METALLIC *= broken_soot;
         		if (SOOTLESS && broken_whole < 0.5) {
         			// A house of the land has roofs of dark slate: under the dust of its own stones one still finds its ruin on dark ground.
-        			ALBEDO = mix(ALBEDO, mix(vec3(0.36, 0.33, 0.29), broken_stone, 0.3) * (0.4 + 1.1 * broken_grain), 0.42) * (1.0 - mist);
+        			ALBEDO = mix(ALBEDO, mix(vec3(0.36, 0.33, 0.29), broken_stone, 0.3) * (0.4 + 1.1 * broken_grain), mix(0.10, 0.42, smoothstep(0.15, 0.40, broken_black))) * (1.0 - mist);
         			EMISSION += ALBEDO * 0.20 * max(sight, 0.25);
         		}
         	}

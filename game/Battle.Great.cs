@@ -223,7 +223,7 @@ public partial class Battle
             Vector3 heart = foot + Vector3.Up * high * 0.3f;
             _effects.Explode(heart, 2.9f);
             _effects.Glow(heart + Vector3.Up * 4, 40, new Color(0.45f, 0.26f, 0.11f), 0.25f);
-            for (int n = 0; n < 5; n++) _plumes.Ball(heart + new Vector3(Mathf.Sin(n * 1.26f) * wide * 0.75f, n % 2 * high * 0.15f, Mathf.Cos(n * 1.26f) * wide * 0.75f), 3.1f, 0.05f + 0.09f * n);
+            for (int n = 0; n < 5; n++) _plumes.Ball(heart + new Vector3(Mathf.Sin(n * 1.26f) * wide * 0.42f, n % 2 * high * 0.12f, Mathf.Cos(n * 1.26f) * wide * 0.42f), 3.4f, 0.05f + 0.09f * n);
             _plumes.Ball(heart + Vector3.Up * high * 0.35f, 4.4f, 0.12f);
             for (int n = 0; n < 8; n++) _effects.Fling(heart, 40);
             Quake(foot, 0.8f);

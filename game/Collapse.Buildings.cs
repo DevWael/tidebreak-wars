@@ -28,7 +28,7 @@ public sealed partial class Collapse
         float[] begins = [.. Enumerable.Range(0, Sectors).Select(n => breath + n * each + Any(0, 0.12f))];
         float Along(Vector3 at) => Math.Clamp(0.5f + (at - _root).Dot(blow) / wide, 0, 0.999f);
         Falls = (breath, begins[^1] + 1.2f);
-        Func<int, float, Transform3D> stays = Remain(blow, at => begins[(int)(Along(at) * Sectors)], Falls.To + 0.7f, burst ? 0.25f : 0.62f);
+        Func<int, float, Transform3D> stays = Remain(blow, at => begins[(int)(Along(at) * Sectors)], Falls.To + 0.7f, burst ? 0.28f : 0.62f);
 
         for (int n = 0; n < _bodies.Length; n++)
         {
@@ -80,7 +80,7 @@ public sealed partial class Collapse
             // It leans towards what has gone before it.
             Vector3 foot = _root + blow * ((sector + 0.5f) / Sectors - 0.5f) * wide;
             var turn = new Basis(axis, Math.Min(0.62f, (0.15f + 0.07f * sector) * since * since));
-            return new Transform3D(turn, foot - turn * foot + Vector3.Down * Math.Min(high, 2.5f * since * since));
+            return new Transform3D(turn, foot - turn * foot + Vector3.Down * Math.Min(high, 3.3f * since * since));
         };
         return burst ? 7 : 7 + begins[^1];
     }
