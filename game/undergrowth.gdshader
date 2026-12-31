@@ -80,16 +80,22 @@ void vertex() {
 		vec2 lean = way * (0.10 + 0.42 * gust + 0.7 * weather.w) * (1.0 + 0.35 * sin(TIME * 3.4 + root.x * 0.8 + root.y * 0.6)) + wash.xy * (1.3 + 0.4 * sin(TIME * 17.0 + root.x)) + 1.6 * press;
 		if (shock_one.w + shock_two.w > 0.0) lean += pushed(root) * 1.5;
 		float flat_ = length(lean);
-		rel.xz += lean / max(flat_, 0.001) * up * min(flat_, 1.4) * 0.75;
-		rel.y -= up * min(0.85, 0.42 * flat_ * flat_);
+		// The foot stands firm and the tip goes far. Every leaf of a tuft answers a little later than the one beside it.
+		float give = up * mix(0.45, 1.15, COLOR.b);
+		rel.xz += lean / max(flat_, 0.001) * give * min(flat_, 1.4) * 0.75;
+		rel.xz += vec2(-way.y, way.x) * give * (0.05 + 0.10 * gust) * sin(TIME * (2.1 + 1.7 * COLOR.g) + COLOR.g * 40.0 + root.x);
+		rel.y -= give * min(0.85, 0.42 * flat_ * flat_);
 	}
 	VERTEX = transpose(turn) * (vec3(root.x, high - 0.03, root.y) + rel - MODEL_MATRIX[3].xyz) / dot(turn[1], turn[1]);
 	NORMAL = normalize(vec3(0.0, 1.0, 0.0) + 0.35 * NORMAL);
 	sight = fog.y;
 	mist = mist_colour.a > 0.0 ? mist_over(root, high, 0.42) * 0.85 : 0.0;
 	vec3 land = land_tone(textureLod(land_colour, at, 0.0).rgb);
+	// No two tufts have the same green: fresh, bluish and dry ones in broad drifts, and among them each its own. Petals (alpha 0) keep their colour.
+	float drift = textureLod(paper_map, root / 61.0 + 0.4, 0.0).r + 0.34 * (fract(luck * 37.0) - 0.5) + 0.16 * (COLOR.g - 0.5);
+	vec3 green = mix(mix(vec3(0.80, 0.97, 0.92), vec3(0.94, 1.06, 0.78), smoothstep(0.34, 0.50, drift)), vec3(1.32, 1.10, 0.80), smoothstep(0.54, 0.74, drift));
 	// The foot has the colour of the ground, so it grows out of it.
-	tone = mix(vec3(1.0), land * 3.5, blend) * mix(0.55, 1.12, COLOR.r) * (0.86 + 0.30 * luck) * (0.92 + 0.30 * gust * COLOR.r);
+	tone = mix(vec3(1.0), mix(vec3(1.0), land * 3.5, blend) * green, COLOR.a) * mix(0.55, 1.12, COLOR.r) * (0.86 + 0.30 * luck) * (0.92 + 0.30 * gust * COLOR.r);
 	tone *= mix(vec3(1.0), vec3(0.52, 0.58, 0.60), min(dune, 1.0)); // grey and green on the sand
 	tone *= 1.0 - 0.28 * weather.x;
 	float white = max(snow_cover, weather.y) * smoothstep(0.3, 1.0, COLOR.r);

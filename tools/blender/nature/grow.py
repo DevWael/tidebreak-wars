@@ -181,8 +181,8 @@ def marram(n):
 
 
 def grass(n):
-    """Tufts that come with the camera: see game/Undergrowth.cs."""
-    return [blades(205, n, T("grass"), 13, 0.80, 0.42, 0.13, lean=0.6, steps=(2, 1, 1), sky=(0.55, 1.0)), blades(206, n, T("grass"), 9, 1.10, 0.32, 0.11, lean=0.5, steps=(2, 1, 1), sky=(0.55, 1.0), plume=T("plume"), plumes=2)]
+    """Meadow grass, and taller grass that has begun to dry."""
+    return [others.meadow(205, n, T("grass"), T("reed"), 7, 0.78, 0.31, 0.070, dead=0.12), others.meadow(206, n, T("grass"), T("reed"), 7, 1.02, 0.26, 0.058, bow=0.62, dead=0.45)]
 
 
 def fern(n):

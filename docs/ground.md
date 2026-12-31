@@ -56,6 +56,24 @@ The processor needs 0.4 to 0.8 ms for a picture in which pages are painted, with
 
 **Seen on** Storm Coast, Northern Fjords, White Sea and Nile Delta, near and from the usual height. `tools/shaders.sh 2` finds no shader made in a battle at High.
 
+### The usual view, and the grass
+
+![Before and now](long-run/grass-and-usual.jpg)
+
+`game/ground_wide.gdshaderinc` gives the ground what one sees from 205 m. It is worked out once for each page (36 more looks at pictures for each point of a page), so a picture costs no more than before:
+
+- Meadows have drifts of fresh, bluish and dry grass, each some houses wide. The brightness changes by a few hundredths only.
+- Where the green ends, at a way, a yard or a beach, there is a trodden strip and a narrow dark seam on the green side. The ways themselves stay as light as they were. Each map builds its ways of another material, so the end of the green is what counts, not the name of the material.
+- The foot of a slope is darker, its upper edge lighter.
+- The highest water leaves a torn line of weed on open ground, and an older, thinner one above it.
+- Tracks (`Trails.cs`): each pass of a tank leaves about 20 of 255 for good (5 for each tick, about four ticks over a point), 88 at most, so ways that an army takes again and again are seen for the whole match. Not below the highest water: there the sea takes them. The trodden yards around buildings were there already.
+
+The simple renderer and a camera under water show the ground without these things.
+
+The tufts (`tools/blender/nature/others.py`, `meadow`, `bent`, `flowers`) were single triangles, 20 cm wide, and the flowers 30 cm stars. Now a leaf is two triangles with a narrow foot, a bow and a thin tip; the flowers have five petals, an eye and a stem, and are 17 cm wide. All of grass and flowers has 176,000 triangles; it had 177,000. `undergrowth.gdshader` gives the tufts the same kinds of green as the ground, a dark foot in the colour of the ground, and a wind that bends the tip and not the foot.
+
+**For who changes the painter:** Godot does not notice a change in a `.gdshaderinc` that `ground_paint.glsl` includes. Change the `.glsl` too, or delete its import. If it does not compile, the game shows the old ground without a word; the self-test (`wild`) looks for that now.
+
 ### Only the Mac can tell
 
 - How many ms the ground costs now: the row "ground" in [the table of the speed test](speed.md#the-table).

@@ -189,20 +189,66 @@ def drift(seed, level, bark, long_, thick):
     return plant
 
 
-def flowers(seed, level, green, petals, colour, count=5, high=0.50, spread=0.42):
-    """Stalks with a head of petals. colour: which of the four in the tile."""
-    plant = Plant(seed)
-    dice = np.random.default_rng(seed)
-    for n in range(count if level < 2 else 2):
-        a, r = n * 2.4, spread * np.sqrt((n + .5) / count)
-        foot, lean = np.array([np.cos(a) * r, 0, np.sin(a) * r]), dice.normal(0, .12, 2)
-        top = foot + [lean[0], high * dice.uniform(.7, 1.1), lean[1]]
-        plant.add([foot - [.03, 0, 0], foot + [.03, 0, 0], top], [UP] * 3, [(green + .4, .9), (green + .6, .9), (green + .5, .1)], [(.5, .5, 0, 1), (.5, .5, 0, 1), (1, .5, 1, 1)], [*foot, 1], [(0, 1, 2)])
-        s = .13 * dice.uniform(.8, 1.2)
-        turn = dice.uniform(0, 6)
-        # Five petals around a middle.
-        ring = [top] + [top + s * np.array([np.cos(turn + k * .6283) * r, .10 + .10 * (k % 2), np.sin(turn + k * .6283) * r]) for k in range(10) for r in [(1.15 if k % 2 else .55)]]
-        plant.add(ring, [UP] * 11, [(petals + (colour + .5) / 4 + .04 * (k % 2), .2 + .3 * (k > 0)) for k in range(11)], [(.78 if k == 0 else 1, dice.random(), 1, 1) for k in range(11)], [*foot, 1], [(0, 1 + k, 1 + (k + 1) % 10) for k in range(10)] if level == 0 else [(1 + (k - 1) % 10, 1 + k, 1 + (k + 1) % 10) for k in (1, 3, 5, 7, 9)] + [(1, 3, 5), (1, 5, 7), (1, 7, 9)])
+def bent(plant, foot, out, tall, wide, bow, tile, level, luck, sky, w=1.0, own=1.0):
+    """One leaf of grass: narrow where it leaves the ground, widest below its middle, and bowed to its tip. The game shows it with two triangles."""
+    side = unit(np.cross(out, UP))
+    knots = [(0, .30), (.30, .95), (.62, .80), (1, 0)] if level == 0 else [(0, 0), (.42, 1), (1, 0)]
+    place, normal, uv, colour = [], [], [], []
+    for t, broad in knots:
+        middle = foot - UP * .04 * (t == 0) + out * tall * bow * t ** 1.9 + UP * tall * (t - .42 * bow * t ** 2.6)
+        for s in (-1, 1) if broad > 0 else (0,):
+            place.append(middle + side * s * broad * wide * .5 + UP * s * wide * .12)
+            normal.append(UP + out * .5 * t + side * s * .5)
+            uv.append((tile + .5 + s * .30 + .15 * (luck - .5), 1 - .97 * t))
+            colour.append((sky[0] + (sky[1] - sky[0]) * t ** .8, luck, t, own))
+    if level == 0:
+        faces = [(0, 1, 3), (0, 3, 2), (2, 3, 5), (2, 5, 4), (4, 5, 6)]
+    elif level == 1:
+        faces = [(0, 2, 1), (1, 2, 3)]
+    else:
+        place, normal, uv, colour = [place[n] + d for n, d in ((0, -side * wide * .6), (0, side * wide * .6), (3, 0 * side))], [normal[n] for n in (0, 0, 3)], [uv[n] for n in (0, 0, 3)], [colour[n] for n in (0, 0, 3)]
+        faces = [(0, 1, 2)]
+    plant.add(place, np.array(normal), np.array(uv), np.array(colour), [*foot, w], faces)
+
+
+def meadow(seed, level, green, dry, count, high, spread, wide, bow=0.75, dead=0.2):
+    """A tuft of grass: long leaves in the middle, short ones that lie outwards at its rim, so it ends in the ground and not at a wall."""
+    plant, dice = Plant(seed), np.random.default_rng(seed)
+    luck = dice.random((count, 6))
+    for n in range(count if level < 2 else max(3, count // 2)):
+        r, rim = luck[n], np.sqrt((n + .5) / count)
+        a = n * 2.39996 + r[0]
+        foot = np.array([np.cos(a), 0, np.sin(a)]) * spread * rim
+        b = a + (r[1] - .5) * 2.2
+        out = np.array([np.cos(b), 0, np.sin(b)])
+        bent(plant, foot, out, high * (1.12 - .55 * rim) * (.8 + .4 * r[2]), wide * (.75 + .5 * r[3]), bow * (.45 + .75 * rim) * (.7 + .6 * r[4]), dry if r[5] < dead else green, level, (n + r[5]) / count, (.12, 1.0))
+    return plant
+
+
+def flowers(seed, level, green, petals, colour, count=3, high=0.66, spread=0.50, head=0.085):
+    """Small flowers, each on a stem of its own that stands above the grass: a head of five petals with an eye, and a leaf at the foot."""
+    plant, dice = Plant(seed), np.random.default_rng(seed)
+    eye = (petals + (1 + .5) / 4, .75) if colour != 1 else (green + .5, .60)  # yellow, and green in the yellow one
+    for n in range(count):
+        a = n * 2.39996 + dice.uniform(0, 1)
+        foot = np.array([np.cos(a), 0, np.sin(a)]) * spread * np.sqrt((n + .5) / count)
+        b = dice.uniform(0, 6.28)
+        lean = np.array([np.cos(b), 0, np.sin(b)])
+        top = foot + UP * high * dice.uniform(.72, 1.12) + lean * dice.uniform(.04, .16)
+        side = unit(np.cross(lean, UP)) * .026
+        plant.add([foot - side - UP * .03, foot + side - UP * .03, top], [UP] * 3, [(green + .4, .60), (green + .6, .60), (green + .5, .20)], [(.45, .5, 0, 1), (.45, .5, 0, 1), (1, .5, 1, 1)], [*foot, 1], [(0, 1, 2)])
+        # The head looks up and a little aside. Every petal is one triangle with its point in the middle, so there are gaps between them.
+        up = unit(UP + lean * .55)
+        x = unit(np.cross(up, [.3, .1, .9]))
+        y, size, turn, dim = np.cross(x, up), head * dice.uniform(.8, 1.2), dice.uniform(0, 6), dice.uniform(.80, 1.0)
+        for k in range(5):
+            m = turn + k * 1.2566
+            tips = [top + size * ((x * np.cos(m + d)) + y * np.sin(m + d) + up * .22) for d in (-.52, .52)]
+            plant.add([top, *tips], [up] * 3, [(petals + (colour + .5) / 4, v) for v in (.9, .25, .25)], [(.62 * dim, .5, 1, 0), (dim, .5, 1, 0), (dim * .94, .5, 1, 0)], [*foot, 1], [(0, 1, 2)])
+        ring = [top + up * size * .14 + size * .30 * (x * np.cos(turn + m) + y * np.sin(turn + m)) for m in (0, 2.094, 4.189)]
+        plant.add(ring, [up] * 3, [eye] * 3, [(.85, .5, 1, 0)] * 3, [*foot, 1], [(0, 1, 2)])
+        if n < 1:
+            bent(plant, foot, -lean, high * .42, .10, .9, green, 2 if level == 2 else 1, .5, (.25, .9))
     return plant
 
 
