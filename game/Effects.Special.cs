@@ -112,11 +112,15 @@ public partial class Effects
     {
         if (gun.Damage < 60)
         {
-            // Quick and thin: many of them must not fill the picture.
-            Add(Kind.Beam, from, to - from, 0.16f, 0, 0.16f, dress.Shot);
-            Glares(Glare.Splinters, to, 1.5f, dress.Shot);
-            Add(Kind.Light, from, Vector3.Zero, 2, 0, 0.12f, dress.Shot * 0.5f);
-            Sparks(to, Some(2), 6, Pale(dress.Shot, 0.6f));
+            // Four in a second: each stays until the next one is there, so one sees a single thick ray that trembles, and what it heats.
+            float breath = 0.9f + 0.2f * _random.NextSingle();
+            Add(Kind.Beam, from, to - from, 0.62f * breath, 0, 0.30f, dress.Shot * 0.55f);
+            Add(Kind.Beam, from, to - from, 0.24f * breath, 0, 0.27f, Pale(dress.Shot, 0.7f));
+            Glares(Glare.Cross, from, 2.6f * breath, dress.Shot, life: 0.26f);
+            Glares(Glare.Splinters, to, 2.6f * breath, dress.Shot, life: 0.22f);
+            Add(Kind.Light, from, Vector3.Zero, 5.5f, 0, 0.30f, dress.Shot * 0.5f);
+            Add(Kind.Light, to, Vector3.Zero, 3.4f, 0, 0.30f, dress.Shot * 0.6f);
+            Sparks(to, Some(3), 8, Pale(dress.Shot, 0.6f));
             return;
         }
         Beam(from, to, dress.Shot, 1.6f, 0.45f);

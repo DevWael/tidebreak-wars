@@ -15,15 +15,15 @@ def _with(base, more):
 
 
 def ship(**more):
-    return _with(dict(plates=1.7, tone=0.13, rust=0.75, salt=0.55, sea=1.2, oil=0.35, boots=0.35, soot=[]), more)
+    return _with(dict(plates=1.7, tone=0.13, joints=0.22, rust=0.75, salt=0.55, sea=1.2, oil=0.35, boots=0.35, soot=[]), more)
 
 
 def aircraft(**more):
-    return _with(dict(plates=0.9, tone=0.10, rust=0.0, salt=0.0, sea=None, oil=0.6, boots=0.2, soot=[]), more)
+    return _with(dict(plates=0.9, tone=0.10, rust=0.0, salt=0.0, sea=None, oil=0.6, wind=True, joints=0.42, boots=0.2, soot=[]), more)
 
 
 def gun(**more):
-    return _with(dict(plates=1.4, tone=0.12, rust=0.7, salt=0.0, sea=None, oil=0.3, boots=0.4, soot=[], mud=0.6), more)
+    return _with(dict(plates=1.4, tone=0.12, joints=0.20, rust=0.7, salt=0.0, sea=None, oil=0.3, boots=0.4, soot=[], mud=0.6), more)
 
 
 RUST, DARK = np.array([0.36, 0.145, 0.045]), np.array([0.17, 0.070, 0.028])
@@ -40,6 +40,12 @@ def put_on(model, s, name, rgb, rough, metal, lit, soft):
         size = how["plates"]
         flat = np.stack([np.floor(P[..., 0] / size + 0.31), np.floor(P[..., 1] / (size * 0.7) + 0.17), np.floor(P[..., 2] / (size * 1.35))], -1)
         rgb = rgb * (1 + how["tone"] * 2 * (lattice(flat, 401) - 0.5) * open_)[..., None]
+        # Where two of them meet runs a thin dark line, with a bright edge below it.
+        line = np.zeros(P.shape[:-1])
+        for k, step, off in ((0, size, 0.31), (1, size * 0.7, 0.17), (2, size * 1.35, 0.0)):
+            at = np.abs((P[..., k] / step + off + 0.5) % 1 - 0.5) * step
+            line = np.maximum(line, smooth(0.045, 0.012, at) * (np.abs(s.N[k]) < 0.6))
+        rgb = rgb * (1 - how["joints"] * line * open_)[..., None]
         fine = noise(P * [3.0, 1.0, 0.35], 0.05, 402, 2) - 0.5
         rgb = rgb * (1 + 0.10 * fine * open_)[..., None]
     if how["boots"] and not soft:
@@ -47,7 +53,10 @@ def put_on(model, s, name, rgb, rough, metal, lit, soft):
         rgb = rgb * (1 - 0.35 * way)[..., None] + np.array([0.40, 0.39, 0.36]) * (0.35 * way)[..., None]
         rough = rough - 0.18 * way
     if how["oil"] and not soft:
-        spot = smooth(0.70, 0.78, noise(P * [1, 1, 0.6], 0.42, 404)) * how["oil"] * (0.4 + 0.6 * roof) * open_
+        if how.get("wind"):    # the air draws it out behind
+            spot = smooth(0.60, 0.78, noise(P * [1, 1, 0.12], 0.11, 404)) * smooth(0.45, 0.65, noise(P, 0.9, 415)) * how["oil"] * open_
+        else:
+            spot = smooth(0.70, 0.78, noise(P * [1, 1, 0.6], 0.42, 404)) * how["oil"] * (0.4 + 0.6 * roof) * open_
         rgb, rough = rgb * (1 - 0.55 * spot)[..., None], rough - 0.35 * spot
     if how["rust"] and not soft:
         # It begins where plates meet and at edges, and rain draws it down.
@@ -76,3 +85,20 @@ def put_on(model, s, name, rgb, rough, metal, lit, soft):
         rgb = rgb * (1 - black)[..., None] + np.array([0.020, 0.018, 0.017]) * black[..., None]
         rough = np.minimum(1, rough + 0.3 * black)
     return rgb, np.clip(rough, 0.05, 1), np.clip(metal, 0, 1)
+
+
+# Who is worn, and how. Engines blow soot on what lies behind them, guns on their mouths.
+_dark = dict(rust=0.9, tone=0.16)
+WORN = {
+    **{name: ship(**_dark) for name in ("groundswell", "bristler", "splinter", "oxcart", "black-ice", "night-net")},
+    **{name: ship(rust=0.5, salt=0.7) for name in ("lamplighter", "dovecote", "drawbridge", "coxswain", "beeline", "seawall", "ricochet", "hearthlight", "ninelink", "ninelink-part")},
+    **{name: ship(rust=0.25, salt=0.6, oil=0.2) for name in ("saltkeep", "noonday", "lenj", "lenj-boat", "snare")},
+    **{name: aircraft() for name in ("cloudbreaker", "sky-carrier", "haversack", "shrike", "hush", "arrow", "swallow", "night-owl", "lammergeier", "stork", "solar-ibis", "wren", "kestrel", "nightjar", "gull", "ghost")},
+    **{name: aircraft(rust=0.55, tone=0.15) for name in ("humpback", "comet", "storm-glider", "hornets", "blizzard", "zeppelin")},
+    "hammerhead": aircraft(soot=[((0.66, 0.95, -2.3), 0.9), ((-0.66, 0.95, -2.3), 0.9), ((2.96, 0, 5.2), 0.45), ((-2.96, 0, 5.2), 0.45)]),
+    "boar": aircraft(rust=0.7, tone=0.16, oil=0.8, soot=[((0.86, 1.24, -2.9), 1.1), ((-0.86, 1.24, -2.9), 1.1), ((2.6, -0.56, 1.3), 0.7), ((-2.6, -0.56, 1.3), 0.7), ((0.62, -1, 5.2), 0.5), ((-0.62, -1, 5.2), 0.5)]),
+    "refractor": aircraft(plates=1.1, oil=0.4, mud=0.8),
+    "lightkeeper": aircraft(plates=1.1, oil=0.4, mud=0.8),
+    **{name: gun(rust=0.45) for name in ("concord-sentinel", "concord-skyguard", "lens-tower", "shield-dome", "harpoon-pier", "pulse-array", "vanishing-gun", "iron-watch", "field-turret", "crystal-spire", "windmill-coil")},
+    **{name: gun(rust=0.85, tone=0.15) for name in ("ironward-pillbox", "ironward-flak", "storm-coil", "siege-mortar", "fire-gate", "winter-tower", "firework-battery", "pharos", "tunnel-gun", "falcon-loft")},
+}
