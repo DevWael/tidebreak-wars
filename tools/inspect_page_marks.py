@@ -43,12 +43,13 @@ def pages():
     often = [(r'(base|structures|unit|commander|army|place|late-.*|power-.*|short|strike|rebuild)$', 1.0), (r'(home.*|start(-new|-all|-country|-coasts|-teams)?|loading.*|victory|defeat|pause)$', 0.95),
              (r'(coast(-new|-continue)?|missions|missions-won|fleet|options|gameplay|graphics|daily|medals|victory-.*|structure.*)$', 0.8),
              (r'(start-.*|coast-.*|mouse|keys|controls|sound|video|view|language|orders|saves|replays|record|rivals|players-list|together|together-(list|host|guest|plan)|rival-.*|allies.*|patrol.*|own|parts.*|isle-.*|shared.*|sharp.*|pad.*|help|rules)$', 0.65), (r'.*', 0.5)]
-    seen = lambda n: next(s for pattern, s in often if re.match(pattern, n))
+    ours = {'parts', 'parts-battle', 'faces', 'faces-cards', 'medal-art'} # sheets for who works on the game: no player sees them
+    seen = lambda n: 0 if n in ours else next(s for pattern, s in often if re.match(pattern, n))
     marks = {n: {q: mean(said, n, q) for q in share} for n in said}
     all_in_all = {n: whole(m, share) for n, m in marks.items()}
     order = sorted(said, key=lambda n: -(10 - all_in_all[n]) * seen(n))
     out = ['# The pages and panels', '', 'Written by `tools/inspect_page_marks.py` from what fresh judges said about the sheets of `tools/inspect_pages.py`. How it was done, and what comes back on many pages: [inspection.md](inspection.md). The names are those of `tools/screens.sh`: `tools/inspect_pages.py FOLDER NAME` takes a page again.', '',
-           '## The worst fifty', '', 'The order: what is missing to 10, times how often a player sees the page (1 in every match, 0.5 seldom; decided by hand in the tool).', '',
+           '## The worst fifty', '', 'The order: what is missing to 10, times how often a player sees the page (1 in every match, 0.5 seldom; decided by hand in the tool). The sheets for our own work (parts, parts-battle, faces, faces-cards, medal-art) are marked below, but no player sees them, so they are not in this list.', '',
            '| | Page | All in all | Weakest | Seen | The worst | What would help most |', '| --- | --- | --- | --- | --- | --- | --- |']
     for k, n in enumerate(order[:50], 1):
         low = sorted((q for q in share if marks[n][q] is not None), key=marks[n].get)[:2]

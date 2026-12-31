@@ -1,0 +1,222 @@
+{
+ "allies-attack": {
+  "clear": 6,
+  "lean": 6,
+  "fits": 7,
+  "right": 6,
+  "picture": 6,
+  "worst": "The ally's attack shows only as tiny arrows; the power hint leads instead.",
+  "change": "Make the attacking ally's face and target mark much larger and brighter.",
+  "broken": "Both Arabic pictures: the wanted power plant has no gold frame, English has one."
+ },
+ "coast-end": {
+  "clear": 7,
+  "lean": 6,
+  "fits": 5,
+  "right": 7,
+  "picture": 6,
+  "worst": "The panel hides a third of the won map and crams five speakers.",
+  "change": "Shrink the talk to faces only and show the whole map in your colour.",
+  "broken": "Arabic 1280: the victory picture is missing. All pictures: the panel covers places on the map; lands still wear rivals' colours though you hold all 18. Both 1280: faces touch each other."
+ },
+ "coast": {
+  "clear": 6,
+  "lean": 8,
+  "fits": 7,
+  "right": 8,
+  "picture": 8,
+  "worst": "No sign says whose move it is or which land to take first.",
+  "change": "Make one best target glow and calm all the other marks.",
+  "broken": ""
+ },
+ "faces": {
+  "clear": 4,
+  "lean": 6,
+  "fits": 7,
+  "right": 6,
+  "picture": 7,
+  "worst": "Pairs of nearly equal faces stand in a crowded wall; moods hardly differ.",
+  "change": "Make each mood much stronger, so happy and angry differ at small size.",
+  "broken": "Arabic: faces stand in the same left-to-right order, empty place at the right as in English. Arabic 1920 and English 1280: the lamp face is dark or dim."
+ },
+ "home-rivals": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 7,
+  "right": 8,
+  "picture": 9,
+  "worst": "Play and Quick Match compete, and small links crowd the top edge.",
+  "change": "Move version and credits into Settings and calm the top row.",
+  "broken": "Arabic 1280: the line under quick match is cut off with dots. Both Arabic: the play triangle points right, away from its words."
+ },
+ "late-army-night": {
+  "clear": 6,
+  "lean": 6,
+  "fits": 7,
+  "right": 7,
+  "picture": 7,
+  "worst": "Too many tiny unit pictures and numbers; nothing says the base is burning.",
+  "change": "Make the nuclear strike countdown large and red, above everything else.",
+  "broken": "Both 1280: the nuclear strike with 0:15 left is hidden behind a small +1. Both Arabic: group tab 1 stays at the left, away from the chosen unit."
+ },
+ "loading-rivals": {
+  "clear": 7,
+  "lean": 5,
+  "fits": 5,
+  "right": 8,
+  "picture": 5,
+  "worst": "Your panel is almost empty and \"You\" stands there twice.",
+  "change": "Replace the two boxes with large portraits facing each other.",
+  "broken": "Both 1280: the panels cover the front tank, only the turret is left."
+ },
+ "medals": {
+  "clear": 8,
+  "lean": 8,
+  "fits": 8,
+  "right": 9,
+  "picture": 8,
+  "worst": "Unwon medals are dull grey, so the right side looks dead.",
+  "change": "Give the pearl medals a faint pearl shine even before they are won.",
+  "broken": ""
+ },
+ "own-all": {
+  "clear": 6,
+  "lean": 7,
+  "fits": 3,
+  "right": 7,
+  "picture": 3,
+  "worst": "Two small tiles in a huge empty dark window.",
+  "change": "Shrink the window to its tiles and make the tiles much larger.",
+  "broken": "All pictures: both tiles show the same coast drawing, so the new one looks like a copy."
+ },
+ "pad-buttons": {
+  "clear": 5,
+  "lean": 3,
+  "fits": 6,
+  "right": 7,
+  "picture": 5,
+  "worst": "Every button is said twice: once in the list, once at the controller.",
+  "change": "Drop the list and let people change buttons on a large controller picture.",
+  "broken": "English 1280: \"All on the screen\" touches the frame. Arabic 1280: the line at Y is much smaller than its neighbours."
+ },
+ "plan-loading-isle": {
+  "clear": 6,
+  "lean": 5,
+  "fits": 5,
+  "right": 8,
+  "picture": 5,
+  "worst": "Wide empty team boxes cover the tank and leave bare sand below.",
+  "change": "Make the team boxes narrow and the map large in the middle.",
+  "broken": "All pictures: the tank shows as a blue strip between the two team boxes; Russia has no mark on the map."
+ },
+ "power-5-low": {
+  "clear": 6,
+  "lean": 7,
+  "fits": 7,
+  "right": 7,
+  "picture": 7,
+  "worst": "Missing power shows only as thin red bar and small -15.",
+  "change": "Make the power number pulse large in red and light up the power plant.",
+  "broken": ""
+ },
+ "replays-delete": {
+  "clear": 9,
+  "lean": 8,
+  "fits": 8,
+  "right": 8,
+  "picture": 6,
+  "worst": "A plain grey box; one must read a line to know which replay.",
+  "change": "Show the map picture and both flags of this replay in the box.",
+  "broken": ""
+ },
+ "rivals": {
+  "clear": 7,
+  "lean": 6,
+  "fits": 7,
+  "right": 8,
+  "picture": 9,
+  "worst": "Three rows of flags repeat what the big cards already show.",
+  "change": "Remove the flag row at the top and keep only cup and count.",
+  "broken": "All pictures: the revenge sign hangs over the card into the top bar."
+ },
+ "shared-break": {
+  "clear": 4,
+  "lean": 4,
+  "fits": 6,
+  "right": 7,
+  "picture": 5,
+  "worst": "The wave box is a dense table of tiny grey pictures and flags.",
+  "change": "Show one large picture row per attack and hide waves 4 and 5.",
+  "broken": "Both 1280: two of three strike clocks are hidden behind +2; the wave box covers part of the base."
+ },
+ "sharp-won": {
+  "clear": 8,
+  "lean": 8,
+  "fits": 7,
+  "right": 9,
+  "picture": 7,
+  "worst": "Three wide flat boxes with small stars look weak under the huge title.",
+  "change": "Take away the boxes and let three big stars shine in the middle.",
+  "broken": "All pictures: the lower rays of the stars run into the words below."
+ },
+ "start-drawing": {
+  "clear": 7,
+  "lean": 6,
+  "fits": 7,
+  "right": 8,
+  "picture": 7,
+  "worst": "\"Hard\" stands eight times, and the map is only faint lines.",
+  "change": "Say the level once and make the drawn coast bright with a moving line.",
+  "broken": ""
+ },
+ "start-survival": {
+  "clear": 9,
+  "lean": 7,
+  "fits": 8,
+  "right": 8,
+  "picture": 9,
+  "worst": "\"Survival\" stands twice, and the map has dull blurred bands above and below.",
+  "change": "Fill the whole frame with the map, without the dark bands.",
+  "broken": ""
+ },
+ "together-empty": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 6,
+  "right": 9,
+  "picture": 8,
+  "worst": "Joining a friend hides in a tiny address field in the bottom bar.",
+  "change": "Put the address field and Join together, large, in the empty middle.",
+  "broken": ""
+ },
+ "together-guest-survival": {
+  "clear": 6,
+  "lean": 6,
+  "fits": 7,
+  "right": 8,
+  "picture": 7,
+  "worst": "\"Wait for me\" is unclear: you are ready, yet the button seems to wait.",
+  "change": "Show one big green ready mark and make the button plainly undo it.",
+  "broken": "All pictures: marks 2 and 3 sit at the very edge of the map."
+ },
+ "together-survival": {
+  "clear": 8,
+  "lean": 6,
+  "fits": 7,
+  "right": 8,
+  "picture": 7,
+  "worst": "A huge empty shadow for one unknown enemy squeezes four players into small rows.",
+  "change": "Make the enemy side narrow and give the four players larger faces.",
+  "broken": "All pictures: marks 2 and 3 sit at the very edge of the map."
+ },
+ "victory": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 8,
+  "right": 9,
+  "picture": 7,
+  "worst": "Thin flat lines in a dark box make the win feel like a report.",
+  "change": "Fill the area under both lines with colour and make the winner's flag big.",
+  "broken": ""
+ }
+}
