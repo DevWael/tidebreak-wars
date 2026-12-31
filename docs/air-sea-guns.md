@@ -62,7 +62,7 @@ A part of the gain comes from others: movement of the Lightkeeper and the Refrac
 
 ## Not reached
 
-- 7 in every question: seven of nineteen pieces have about 7 in all, none has it everywhere. Weakest are the shots of ships and "does it touch the world".
+- 7 in every question: six of nineteen pieces have 7 in all from one of the judges, hardly one has it everywhere. Weakest are the shots of ships and "does it touch the world".
 - The harpoon on the bow of the pier, the smooth dome of the Sentinel and the dark Boar are as the judge saw them.
 - At night a wave can hide a few floats of a Snare.
 - From above, the Fort Gun could be lighter.
