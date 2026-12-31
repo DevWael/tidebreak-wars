@@ -1,55 +1,75 @@
-**Short answers.**
+Things people get stuck on, roughly in the order they come up.
 
 ## The game
 
-**Do I need the internet?** No. You play alone, or with friends in the same network. Nothing goes to a server of ours.
+**Do I need an internet connection?**
+No. You play alone or with friends on the same network, and nothing is sent to a server.
 
-**How long does a match take?** Most take 20 to 35 minutes. [[Ways to play|Vents only]] takes 5 to 10.
+**How long is a match?**
+Usually 20 to 35 minutes. If you have less time, [[Ways to play|Vents only]] takes 5 to 10.
 
-**Is there a limit for the army?** No.
+**Which difficulty should I start on?**
+Easy, until you've won a couple of times. From Medium upwards the computer plays better and also gets a bonus: 15% more income and 10% faster building on Medium, 30% of each on Hard, and 50% of each on Admiral. On the top two its units are slightly tougher and stronger as well.
 
-**Can I save in the middle?** Yes. Ctrl + S saves, Ctrl + O loads. The game menu has more places.
+**Can I save in the middle of a match?**
+Yes. **Ctrl + S** saves and **Ctrl + O** loads. There are more slots in the game menu.
 
-**Can I make the game slower?** Yes, with the comma. The full stop makes it faster. P stops it, and you can still give orders.
+**Can I slow it down?**
+The comma key slows the game and the full stop speeds it up. **P** pauses it, and you can still give orders while it's paused.
 
-**Which level should I take?** Easy, until you win twice. Then Medium. Above Easy the computer leads better, and it also gets help. Medium: 15% more income, and it builds 10% faster. Hard: 30% and 30%. Admiral: 50% and 50%. On Hard and Admiral its units also take less damage and do a little more.
+**Is there a unit limit?**
+No.
 
-**In which languages does it speak?** Settings has the list.
+**Which languages are there?**
+They're all listed in Settings.
 
-## In the match
+## During a match
 
-**Why can I not build there?** The game says it at the mouse. Mostly it is too far from a base building, too steep, too near to a vent, or under water. A turret does not make the place where you can build larger. A main building and a base vehicle do.
+**Why can't I build here?**
+The reason is shown next to the mouse. Most often you're too far from your main building, since turrets and other buildings don't extend the area you can build in. It may also be too steep, under water or too close to a vent.
 
-**Why can I not build on the vent?** It is not yours yet. Let one of your units stand there for six seconds, without an enemy beside it.
+**Why can't I build on this vent?**
+It isn't yours yet. Leave a unit on it for six seconds with no enemy nearby.
 
-**Why does my turret not shoot?** Too little power, or the sea has it. Look at the number beside the lightning, and at the ground.
+**My turret isn't shooting.**
+Check the number next to the lightning symbol first. If you're short of power, turrets stop. Otherwise it's probably standing in the sea without legs.
 
-**Why does my ship not move?** It lies on dry ground. Wait for the water. Until then it can shoot.
+**My ship won't move.**
+It has run aground. It can still shoot, but it can't go anywhere until the water is back.
 
-**Why did my tanks drown?** They had an order to stand there, or the way back was closed. The clock turns red before that happens. Press B.
+**Why did my tanks drown?**
+Either you'd ordered them to hold their ground, or their way back had already flooded. The clock turns red before it happens, and **B** sends the selected units to safety if there is still a way.
 
-**Where is the enemy?** On the other side of the clouds. The start places are on the map before the match. Send something fast.
+**I can't find the enemy.**
+The start positions are shown on the map before the match. Send something fast to look, because the rest of the map stays hidden until you've been there.
 
-**I have lost my main building. Is it over?** No. As long as you have a factory, barracks or a yard, you can order a new one, near what is left of your base.
+**My income has dropped.**
+Gold fields run out. If you aren't mining gold, see if you've lost an extractor.
 
-**What does the ring on the small map mean?** Somebody attacks you there. Space takes you to it.
+**I've lost my main building. Is that it?**
+Not if you still have a factory, a barracks or a yard. Any of them can order a new main building near what is left of your base.
 
-**Why do I get less money than before?** Gold fields become thin, and somebody may have broken an extractor or hunted your truck.
+**How do I get soldiers out of a vehicle?**
+Select it and press **X**.
 
-**How do I get soldiers out of a vehicle?** X.
+**How do I get through my own wall?**
+Click the wall to turn a piece into a gate. It opens for you and your allies.
 
-**How do I open my own wall?** Click it: it becomes a gate. It opens for you and your friends.
+## Playing with friends
 
-## With friends
+**How do we join the same match?**
+You all need to be on the same network. One person chooses PLAY TOGETHER and OPEN A MATCH, and the others choose PLAY TOGETHER and JOIN.
 
-**How do we play together?** All in the same network. One presses PLAY TOGETHER and OPEN A MATCH, the others press PLAY TOGETHER and JOIN. More: [[Ways to play]].
+**The match doesn't show up in the list.**
+Type in the address shown at the bottom of the host's table. On a Mac, also check that the game is allowed to find devices on your local network.
 
-**The list is empty.** Your friend types the address that stands at the foot of your table. On a Mac the game must be allowed to look for devices in the network.
+**Can someone join late?**
+They can watch straight away. If everybody agrees, they can also take over one of the computer's armies.
 
-**Can somebody come later?** They can watch, and they can take over the army of a computer when all agree.
+## This wiki
 
-## The wiki
+**Where do the numbers come from?**
+They're read from the game's own data, for the version named at the bottom of the page.
 
-**Where do the numbers come from?** Out of the tables of the game itself. A tool writes them into these pages, so they are those of the version that stands at the foot of each page.
-
-**Something is wrong here.** Then it is a mistake in our text, not in the numbers. Tell us.
+**I've found a mistake.**
+Please tell us. The tables should be right, so it's most likely in the text.

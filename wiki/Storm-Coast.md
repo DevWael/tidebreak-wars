@@ -1,14 +1,14 @@
 [Coasts](Coasts) › **Storm Coast**
 
-**Cliffs, small fields, and a bay that turns from a road into a sea.**
+Cliffs, small fields, and a bay that turns from a road into a sea.
 
 | Low water | High water |
 | --- | --- |
 | ![Storm Coast at low water](images/coast-storm-coast-low.webp) | ![Storm Coast at high water](images/coast-storm-coast-high.webp) |
 
-*The numbers are the start places. White squares are forts, the largest one is the fortress. An orange dot is a place where a vent can be: each match takes some of them.*
+*Numbers mark the start positions and white squares the forts; the biggest square is the fortress. Orange dots are possible vents. Only some of them are used in any one match.*
 
-**1,776 × 1,920 m, 8 start places, 9 forts**, 2 bridges
+**1,776 × 1,920 m, 8 start positions, 9 forts**, 2 bridges
 
 ## What decides here
 
@@ -37,10 +37,10 @@ Nine forts lie here, more than anywhere else, so soldiers and engineers are wort
 
 ## Forts
 
-**Tempest Fort** (the fortress), Gun Rock, Old Narrows Tower, Moor Redoubt, Gull Tower, North Battery, Tin Fort, Reef Keep, Lighthouse Fort. What they do for you: [Places to capture](Places-to-capture).
+**Tempest Fort** (the fortress), Gun Rock, Old Narrows Tower, Moor Redoubt, Gull Tower, North Battery, Tin Fort, Reef Keep, Lighthouse Fort. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![The wild land of this coast](images/shot-wild-ghost-ship.jpg)
+![This coast's natural hazard](images/shot-wild-ghost-ship.jpg)
 
-*The wild land of this coast*
+*This coast's natural hazard*
 
-More about it: [Wild land](Wild-land).
+How it works is explained under [Wild land](Wild-land).

@@ -1,14 +1,14 @@
 [Coasts](Coasts) › **Northern Fjords**
 
-**Islands in the snow. At low water the sea freezes and carries tanks. Then it breaks.**
+Islands in the snow. At low water the sea freezes and carries tanks. Then it breaks.
 
 | Low water | High water |
 | --- | --- |
 | ![Northern Fjords at low water](images/coast-fjords-low.webp) | ![Northern Fjords at high water](images/coast-fjords-high.webp) |
 
-*The numbers are the start places. White squares are forts, the largest one is the fortress. An orange dot is a place where a vent can be: each match takes some of them.*
+*Numbers mark the start positions and white squares the forts; the biggest square is the fortress. Orange dots are possible vents. Only some of them are used in any one match.*
 
-**1,920 × 1,760 m, 8 start places, 5 forts**
+**1,920 × 1,760 m, 8 start positions, 5 forts**
 
 ## What decides here
 
@@ -36,10 +36,10 @@ Fleets on the outside, tanks in the middle. [Russia](Russia) has one more way: [
 
 ## Forts
 
-**Sound Fortress** (the fortress), Frozen Sound Battery, Narrows Tower, Pass Fort, Kelp Ruin. What they do for you: [Places to capture](Places-to-capture).
+**Sound Fortress** (the fortress), Frozen Sound Battery, Narrows Tower, Pass Fort, Kelp Ruin. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![The wild land of this coast](images/shot-wild-rockfall.jpg)
+![This coast's natural hazard](images/shot-wild-rockfall.jpg)
 
-*The wild land of this coast*
+*This coast's natural hazard*
 
-More about it: [Wild land](Wild-land).
+How it works is explained under [Wild land](Wild-land).

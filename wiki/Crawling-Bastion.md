@@ -4,15 +4,19 @@
 <tr><th colspan="2">Crawling Bastion</th></tr>
 <tr><td colspan="2"><img src="images/card-crawling-bastion.webp" width="310" alt="Crawling Bastion"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>3,500</td></tr>
-<tr><td><b>Time</b></td><td>65 s</td></tr>
-<tr><td><b>Strength</b></td><td>3,800, heavy</td></tr>
+<tr><td><b>Cost</b></td><td>3,500</td></tr>
+<tr><td><b>Build time</b></td><td>65 s</td></tr>
+<tr><td><b>Health</b></td><td>3,800, heavy</td></tr>
 <tr><td><b>Speed</b></td><td>4 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>55 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
 </table>
 
-**A fortress on four tracks. It moves when it wants to.**
+A fortress on four tracks. It moves when it wants to.
+
+<br clear="right">
+
+![Crawling Bastion up close](images/near-crawling-bastion.webp)
 
 ## What it is
 
@@ -20,15 +24,7 @@ Brick, iron, a round tower with lit windows, chimneys, and a gate in front that 
 
 What it can do is what the [Command Bastion](Command-Bastion) can do: you can build around it.
 
-- Nobody can take it over
-
-<br clear="right">
-
-![Crawling Bastion from near](images/near-crawling-bastion.webp)
-
-## The plan
-
-![Crawling Bastion from the side, the front and above](images/plan-crawling-bastion.webp)
+![Crawling Bastion in battle](images/battle-crawling-bastion.webp)
 
 ## How to use it
 
@@ -37,11 +33,7 @@ What it can do is what the [Command Bastion](Command-Bastion) can do: you can bu
 - Build a [Pillbox](Pillbox) at once.
 - It takes more than the one of NATO, but it is slower. Give it time.
 
-![Crawling Bastion in battle](images/battle-crawling-bastion.webp)
-
 ## What beats it and what it beats
-
-**Weak against:** All enemies
 
 No weapon. Guard it.
 
@@ -54,3 +46,11 @@ Four tracks and no float. Start when the sea has just gone.
 - [Bulwark](Bulwark) in front.
 - [Sappers](Sappers) behind.
 - [Oil Works](Oil-Works) for a place without a vent.
+
+## Numbers
+
+**Weak against:** all enemies
+
+- Can't be taken over by the enemy
+
+![Crawling Bastion from the side, the front and above](images/plan-crawling-bastion.webp)

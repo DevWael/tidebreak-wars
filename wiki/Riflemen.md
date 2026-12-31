@@ -4,16 +4,20 @@
 <tr><th colspan="2">Riflemen</th></tr>
 <tr><td colspan="2"><img src="images/card-riflemen.webp" width="310" alt="Riflemen"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>200</td></tr>
-<tr><td><b>Time</b></td><td>7 s</td></tr>
-<tr><td><b>Strength</b></td><td>400, soldier</td></tr>
+<tr><td><b>Cost</b></td><td>200</td></tr>
+<tr><td><b>Build time</b></td><td>7 s</td></tr>
+<tr><td><b>Health</b></td><td>400, soldier</td></tr>
 <tr><td><b>Speed</b></td><td>4 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>70 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Assault rifles<br>reaches 45 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Assault rifles<br>range 45 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-**Three soldiers with rifles: cheap, quick to train, and useful from the first minute to the last.**
+Three soldiers with rifles: cheap, quick to train, and useful from the first minute to the last.
+
+<br clear="right">
+
+![Riflemen up close](images/near-riflemen.webp)
 
 ## What it is
 
@@ -23,21 +27,7 @@ Their rifles fire without a pause. That is little against a tank and a lot again
 
 A squad is one unit. The fewer of the three are left, the less it does.
 
-- One squad is 3 soldiers
-
-## Its special ability
-
-**Dig In** (key **F**). Half damage. Cannot move. It stays on until you press the key again.
-
-Needs 1.5 s to begin; ready again after 1.5 s.
-
-<br clear="right">
-
-![Riflemen from near](images/near-riflemen.webp)
-
-## The plan
-
-![Riflemen from the side, the front and above](images/plan-riflemen.webp)
+![Riflemen in battle](images/battle-riflemen.webp)
 
 ## How to use it
 
@@ -46,19 +36,9 @@ Needs 1.5 s to begin; ready again after 1.5 s.
 - Hold a vent or a ford: press the key of the ability and they dig in.
 - A single squad at an empty corner of the map tells you what comes.
 
-![Riflemen in battle](images/battle-riflemen.webp)
-
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| Soldiers, vehicles | Tanks, artillery |
-
 They are good against most soldiers with rockets and special jobs, and in numbers against small vehicles. [Conscripts](Conscripts) for the same money are as strong. Tanks drive over them, artillery finds them when they stand still, and a [Stoker](Stoker) burns them out of any house.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Assault rifles | **23** | 14 | 6 | 6 | **23** | 6 |
 
 ## At low and at high water
 
@@ -69,3 +49,18 @@ They can swim. It is slow, and nobody shoots with a rifle over his head. Do not 
 - [Halberd](Halberd): they keep each other's enemies away.
 - [Missile Team](Missile-Team): one shoots people, the other shoots tanks.
 - [Engineers](Engineers), who never go anywhere alone.
+
+## Numbers
+
+**Dig In** (key **F**): half damage. Cannot move. It stays on until you press the key again. Takes 1.5 s to set up; can be used again after 1.5 s.
+
+**Strong against:** soldiers, vehicles  
+**Weak against:** tanks, artillery
+
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Assault rifles | **23** | 14 | 6 | 6 | **23** | 6 |
+
+- 3 to a squad
+
+![Riflemen from the side, the front and above](images/plan-riflemen.webp)

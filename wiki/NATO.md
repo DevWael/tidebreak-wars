@@ -1,8 +1,4 @@
-**Fewer, better, further.**
-
-NATO comes with white and blue paint, blue lights and a lot of glass. Its engineers love everything that bends light: guns that shoot bolts, a laser that burns missiles out of the air, towers that pass a beam from one to the next.
-
-Most units of NATO see further than their counterparts and are a little faster. The soldiers cost more, the tanks and jets a little less, but they stand less. So a NATO commander wins with eyes and with order, not with numbers.
+Fewer, better, further.
 
 ## The countries
 
@@ -13,6 +9,12 @@ Most units of NATO see further than their counterparts and are a little faster. 
 | <img src="images/flag-germany.webp" width="60" alt=""> | **[Germany](Germany)** | Vehicles repair themselves outside of battle. Repairs go 25% faster |
 | <img src="images/flag-pakistan.webp" width="60" alt=""> | **[Pakistan](Pakistan)** | Defences cost 10% less |
 | <img src="images/flag-ukraine.webp" width="60" alt=""> | **[Ukraine](Ukraine)** | Light vehicles are 8% faster. Units see 6% further. Extractors pay 7% more |
+
+## The union
+
+NATO comes with white and blue paint, blue lights and a lot of glass. Its engineers love everything that bends light: guns that shoot bolts, a laser that burns missiles out of the air, towers that pass a beam from one to the next.
+
+Most units of NATO see further than their counterparts and are a little faster. The soldiers cost more, the tanks and jets a little less, but they stand less. So a NATO commander wins with eyes and with order, not with numbers.
 
 ## How it plays
 

@@ -44,9 +44,9 @@ You can also give orders with the left button, as in older games. The settings h
 | --- | --- |
 | **Q** | The whole army |
 | **O** | All units on the screen, twice: all |
-| none at first | All units on the map |
+| not set | All units on the map |
 | **T** | Same type on the screen, twice: all |
-| none at first | Same type on the map |
+| not set | Same type on the map |
 | **Tab** | Next unit type |
 | **Shift + Tab** | Previous unit type |
 
@@ -57,7 +57,7 @@ You can also give orders with the left button, as in older games. The settings h
 | **A** | Attack-move | Click a place. They fight on the way |
 | **D** | Reverse | Click a place. They drive backwards |
 | **G** | Move, never attack | Click a place. They do not attack |
-| none at first | Fire at that place |  |
+| not set | Fire at that place |  |
 | **M** | Patrol | Click a place. Shift: more places |
 | **/** | Escort | Click a friendly unit. They protect it |
 | **S** | Stop |  |

@@ -28,7 +28,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 
 ### Against soldiers
 
-|  |  | Damage a second for 1,000 money |
+|  |  | Damage per second for every 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (287), [Wind Rider](Wind-Rider) (172), [Longshot](Longshot) (126) |
 | **NATO** | Vehicles | [Wagon Fort](Wagon-Fort) (85), [Strider](Strider) (76), [Gun Truck](Gun-Truck) (64) |
@@ -43,7 +43,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 
 ### Against light vehicles
 
-|  |  | Damage a second for 1,000 money |
+|  |  | Damage per second for every 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (382), [Wind Rider](Wind-Rider) (129), [Sky Trooper](Sky-Trooper) (98) |
 | **NATO** | Vehicles | [Skiff Lancer](Skiff-Lancer) (71), [Cuirassier](Cuirassier) (64), [Wagon Fort](Wagon-Fort) (64) |
@@ -58,7 +58,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 
 ### Against tanks
 
-|  |  | Damage a second for 1,000 money |
+|  |  | Damage per second for every 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (478), [Sky Trooper](Sky-Trooper) (122), [Missile Team](Missile-Team) (90) |
 | **NATO** | Vehicles | [Skiff Lancer](Skiff-Lancer) (89), [Cuirassier](Cuirassier) (64), [Steppe Raider](Steppe-Raider) (63) |
@@ -73,7 +73,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 
 ### Against ships
 
-|  |  | Damage a second for 1,000 money |
+|  |  | Damage per second for every 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (382), [Wind Rider](Wind-Rider) (129), [Sky Trooper](Sky-Trooper) (98) |
 | **NATO** | Vehicles | [Skiff Lancer](Skiff-Lancer) (71), [Cuirassier](Cuirassier) (64), [Wagon Fort](Wagon-Fort) (64) |
@@ -88,7 +88,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 
 ### Against aircraft
 
-|  |  | Damage a second for 1,000 money |
+|  |  | Damage per second for every 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Longshot](Longshot) (126), [Riflemen](Riflemen) (117), [Sky Trooper](Sky-Trooper) (73) |
 | **NATO** | Vehicles | [Lightkeeper](Lightkeeper) (88), [Markhor](Markhor) (66), [Wagon Fort](Wagon-Fort) (51) |
@@ -103,7 +103,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 
 ### Against buildings
 
-|  |  | Damage a second for 1,000 money |
+|  |  | Damage per second for every 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (382), [Wind Rider](Wind-Rider) (258), [Shield Bearer](Shield-Bearer) (142) |
 | **NATO** | Vehicles | [Wagon Fort](Wagon-Fort) (128), [Strider](Strider) (114), [Gun Truck](Gun-Truck) (96) |

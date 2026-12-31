@@ -10,19 +10,13 @@
 <tr><td><b>Upgrade</b></td><td>Dust Wheels<br><sub>Light vehicles raise dust: 28% of shots at them miss</sub></td></tr>
 </table>
 
-**Fast, light, and gone before you turn round.**
-
-The steppe is wide, and whoever lives there has wheels. Light vehicles are faster here than anywhere else, and units see further.
-
-The two fast units of the army are ready without a [Radar Uplink](Radar-Uplink): the [Steppe Raider](Steppe-Raider) and the [Wind Rider](Wind-Rider). So it is strong early. The [Wagon Fort](Wagon-Fort) waits for the radar, and then it stands long.
-
-At home a mill turns and makes lightning. In the bay lies a ship with a kitchen.
+Fast, light, and gone before you turn round.
 
 <br clear="right">
 
 ![The army of Ukraine](images/army-ukraine.webp)
 
-## Only here
+## Only in Ukraine
 
 <table>
 <tr>
@@ -38,11 +32,19 @@ At home a mill turns and makes lightning. In the bay lies a ship with a kitchen.
 </tr>
 </table>
 
-## The commander
+Everything else comes from the [NATO list](NATO).
+
+## The country
+
+The steppe is wide, and whoever lives there has wheels. Light vehicles are faster here than anywhere else, and units see further.
+
+The two fast units of the army are ready without a [Radar Uplink](Radar-Uplink): the [Steppe Raider](Steppe-Raider) and the [Wind Rider](Wind-Rider). So it is strong early. The [Wagon Fort](Wagon-Fort) waits for the radar, and then it stands long.
+
+At home a mill turns and makes lightning. In the bay lies a ship with a kitchen.
+
+## Nazar Stepovenko
 
 <img align="left" src="images/commander-ukraine.webp" width="220" alt="Nazar Stepovenko">
-
-### Nazar Stepovenko
 
 Under thirty, goggles in his hair, a yellow scarf. The radio in his pocket he repaired himself, and he will tell you how. He likes a fast fight and says so.
 
@@ -66,5 +68,3 @@ He raids often, and on Medium he waits for a larger army and keeps more of it at
 - Or hit his base while he is away.
 - A turret at each vent and soldiers with rifles stop most of it.
 - In a long fight of heavy tanks he has nothing to put in front.
-
-Everything else it shares with its union: [NATO](NATO).

@@ -4,16 +4,20 @@
 <tr><th colspan="2">Skiff Lancer</th></tr>
 <tr><td colspan="2"><img src="images/card-skiff-lancer.webp" width="310" alt="Skiff Lancer"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>750</td></tr>
-<tr><td><b>Time</b></td><td>10 s</td></tr>
-<tr><td><b>Strength</b></td><td>420, light</td></tr>
+<tr><td><b>Cost</b></td><td>750</td></tr>
+<tr><td><b>Build time</b></td><td>10 s</td></tr>
+<tr><td><b>Health</b></td><td>420, light</td></tr>
 <tr><td><b>Speed</b></td><td>13 m/s, on land and water</td></tr>
 <tr><td><b>Sight</b></td><td>100 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Twin lance guns<br>reaches 50 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Twin lance guns<br>range 50 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a> or <a href="Naval-Yard">Naval Yard</a></td></tr>
 </table>
 
-**A fast hovercraft with two guns. It is where the enemy is not looking.**
+A fast hovercraft with two guns. It is where the enemy is not looking.
+
+<br clear="right">
+
+![Skiff Lancer up close](images/near-skiff-lancer.webp)
 
 ## What it is
 
@@ -21,19 +25,7 @@ A rubber skirt, a great blue fan at the back, and two short guns that shoot bolt
 
 It needs neither radar nor patience. It is the first real vehicle of a NATO army and stays useful to the end.
 
-## Its special ability
-
-**Surge Boost** (key **F**). 60% faster for 4 seconds.
-
-Lasts 4 s; ready again after 20 s.
-
-<br clear="right">
-
-![Skiff Lancer from near](images/near-skiff-lancer.webp)
-
-## The plan
-
-![Skiff Lancer from the side, the front and above](images/plan-skiff-lancer.webp)
+![Skiff Lancer in battle](images/battle-skiff-lancer.webp)
 
 ## How to use it
 
@@ -42,19 +34,9 @@ Lasts 4 s; ready again after 20 s.
 - The ability makes it much faster for four seconds. Use it to leave, not to arrive.
 - Do not stop. A moving Skiff is hard to hit, a standing one is thin.
 
-![Skiff Lancer in battle](images/battle-skiff-lancer.webp)
-
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| Vehicles, single tanks, ships | Turrets, groups of tanks, groups of soldiers |
-
 It beats vehicles, single tanks and ships that are alone. Turrets, groups of tanks and squads with rifles are too much for its thin skin.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Twin lance guns | 40 | 53 | **67** | 53 | 53 |
 
 ## At low and at high water
 
@@ -65,3 +47,16 @@ The sea does not matter to it, and that is its whole secret. While the tanks of 
 - [Coxswain](Coxswain) at high water.
 - [Gull Drone](Gull-Drone), which finds the empty corner of the enemy.
 - [Sky Trooper](Sky-Trooper), for a vent on the other side of a cliff.
+
+## Numbers
+
+**Surge Boost** (key **F**): 60% faster for 4 seconds. Lasts 4 s; can be used again after 20 s.
+
+**Strong against:** vehicles, single tanks, ships  
+**Weak against:** turrets, groups of tanks, groups of soldiers
+
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Twin lance guns | 40 | 53 | **67** | 53 | 53 |
+
+![Skiff Lancer from the side, the front and above](images/plan-skiff-lancer.webp)

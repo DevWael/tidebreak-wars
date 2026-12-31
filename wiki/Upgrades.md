@@ -4,7 +4,7 @@ A radar or a technology building makes them. They stay when that building falls.
 
 ## For a union
 
-| Upgrade | Whose | Price | Made in | What it does |
+| Upgrade | Used by | Cost | Bought in | What it does |
 | --- | --- | ---: | --- | --- |
 | **Arc Rounds** | [NATO](NATO) | 1,000 | [Radar Uplink](Radar-Uplink) | Hits of vehicles jump to one more enemy close by |
 | **Shield Packs** | [NATO](NATO) | 1,000 | [Radar Uplink](Radar-Uplink) | Soldiers carry a shield. It comes back when nobody hits them |
@@ -15,7 +15,7 @@ A radar or a technology building makes them. They stay when that building falls.
 
 ## One for each country
 
-| Upgrade | Whose | Price | Made in | What it does |
+| Upgrade | Used by | Cost | Bought in | What it does |
 | --- | --- | ---: | --- | --- |
 | **Sky Flares** | [United States](United-States) | 1,200 | [Radar Uplink](Radar-Uplink) | Flares: for 2 s no shot hits. Ready again after 9 s |
 | **Marker Shells** | [France](France) | 800 | [Radar Uplink](Radar-Uplink) | Units hit by a vehicle take 25% more damage |

@@ -4,17 +4,21 @@
 <tr><th colspan="2">Harbour Command</th></tr>
 <tr><td colspan="2"><img src="images/card-harbour-command.webp" width="310" alt="Harbour Command"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>3,500</td></tr>
-<tr><td><b>Time</b></td><td>60 s</td></tr>
-<tr><td><b>Strength</b></td><td>5,000</td></tr>
+<tr><td><b>Cost</b></td><td>3,500</td></tr>
+<tr><td><b>Build time</b></td><td>60 s</td></tr>
+<tr><td><b>Health</b></td><td>5,000</td></tr>
 <tr><td><b>Sight</b></td><td>150 m</td></tr>
 <tr><td><b>Power</b></td><td>gives 20</td></tr>
-<tr><td><b>Earns</b></td><td>150 a minute</td></tr>
+<tr><td><b>Income</b></td><td>150 a minute</td></tr>
 <tr><td><b>Built by</b></td><td><a href="Harbour-Command">Harbour Command</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 </table>
 
-**The main building of NATO. All that you build begins here.**
+The main building of NATO. All that you build begins here.
+
+<br clear="right">
+
+![Harbour Command up close](images/near-harbour-command.webp)
 
 ## What it is
 
@@ -24,15 +28,7 @@ The dome is the room of the harbour master. The tower looks after the sea. From 
 
 It is a little weaker than the [Command Bastion](Command-Bastion) of the other side, but it sees further: 150 m.
 
-- You can build within 120 m of it
-
-<br clear="right">
-
-![Harbour Command from near](images/near-harbour-command.webp)
-
-## The plan
-
-![Harbour Command from the side, the front and above](images/plan-harbour-command.webp)
+![Harbour Command in battle](images/battle-harbour-command.webp)
 
 ## How to use it
 
@@ -41,10 +37,14 @@ It is a little weaker than the [Command Bastion](Command-Bastion) of the other s
 - Do not build everything close together. A big weapon hits all of it at once.
 - With a [Base Carrier](Base-Carrier) you can open a second one somewhere else.
 
-![Harbour Command in battle](images/battle-harbour-command.webp)
-
 ## What beats it and what it beats
 
-**Weak against:** Engineers, bombers, artillery
-
 It cannot defend itself. [Turrets](Sentinel-Turret) in front and a [Skyguard Battery](Skyguard-Battery) behind do that. The worst guests are enemy engineers: when the building has lost three quarters of its strength, they can take it with everything that it can build. Bombers and artillery bring it down from far away.
+
+## Numbers
+
+**Weak against:** engineers, bombers, artillery
+
+- You can build within 120 m of it
+
+![Harbour Command from the side, the front and above](images/plan-harbour-command.webp)

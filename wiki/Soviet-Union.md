@@ -1,8 +1,4 @@
-**More, tougher, closer.**
-
-Red paint, thick walls, chimneys. The Soviet Union builds in brick and iron, and a building of theirs usually stands longer than the same thing on the other side. Its towers throw lightning, its trucks throw rockets, and its airship simply arrives.
-
-The machines are heavy and a little slow. The soldiers are cheap, and [Conscripts](Conscripts) come four at a time. Somebody will always say that a thing is old. It works in the rain, is the answer.
+More, tougher, closer.
 
 ## The countries
 
@@ -13,6 +9,12 @@ The machines are heavy and a little slow. The soldiers are cheap, and [Conscript
 | <img src="images/flag-egypt.webp" width="60" alt=""> | **[Egypt](Egypt)** | Tanks wade through shallow water at full speed. Sea legs cost 50% less |
 | <img src="images/flag-north-korea.webp" width="60" alt=""> | **[North Korea](North-Korea)** | Ships and hovercraft are 7% faster. Soldiers cost 10% less |
 | <img src="images/flag-iran.webp" width="60" alt=""> | **[Iran](Iran)** | Hovercraft cost 8% less. Drones cost 15% less |
+
+## The union
+
+Red paint, thick walls, chimneys. The Soviet Union builds in brick and iron, and a building of theirs usually stands longer than the same thing on the other side. Its towers throw lightning, its trucks throw rockets, and its airship simply arrives.
+
+The machines are heavy and a little slow. The soldiers are cheap, and [Conscripts](Conscripts) come four at a time. Somebody will always say that a thing is old. It works in the rain, is the answer.
 
 ## How it plays
 

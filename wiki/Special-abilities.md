@@ -8,7 +8,7 @@ You do not have to think of all of them. **Ctrl + F** lets the selected kind use
 
 They work for some seconds and then need a rest.
 
-| Ability | Who has it | What it does | Again | By itself |
+| Ability | Who has it | What it does | Ready again | Automatic |
 | --- | --- | --- | --- | --- |
 | **Afterburner** | [Kestrel](Kestrel), [Swallow](Swallow), [Dragon Kite](Dragon-Kite) | 60% faster for 5 seconds | every 35 s | yes |
 | **Cover Tracks** | [Hacker](Hacker), [Codebreaker](Codebreaker) | Only those close by find the hacker for 10 seconds | every 55 s | yes |
@@ -43,7 +43,7 @@ They work for some seconds and then need a rest.
 
 These stay until you press F again. Most of them mean that the unit stands still.
 
-| Ability | Who has it | What it does | To change | By itself |
+| Ability | Who has it | What it does | Switching | Automatic |
 | --- | --- | --- | --- | --- |
 | **Dig In** | [Riflemen](Riflemen), [Conscripts](Conscripts) | Half damage. Cannot move | takes 1.5 s | no |
 | **Lock Down** | [Halberd](Halberd), [Panther](Panther) | +40% range but cannot move | takes 2 s | no |

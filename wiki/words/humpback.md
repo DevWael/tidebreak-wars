@@ -1,27 +1,9 @@
-A flying whale with room for six squads.
+The Humpback is the Soviet transport helicopter. It holds six squads or three vehicles, which is two squads more than NATO's [[Haversack]] can take, and it's tougher but slower.
 
-## What it is
+Select the units you want to move and right-click the helicopter to load them. **X** lets everyone out again.
 
-Riveted steel, a broad mouth in front that opens, a row of round windows. It is larger, tougher and slower than the one of NATO, and it carries six squads or three vehicles.
+It earns its place with the soldiers who are too slow to walk anywhere. [[Volt Trooper|Volt Troopers]] and [[Stoker|Stokers]] are strong once they arrive, and on foot that can take most of a low water. [[Sappers]] are a good load too if you are after buildings.
 
-## How to use it
+Set down a little short of the target, out of sight of the turrets, and let them walk the rest. With {humpback.health} health the Humpback won't last long over a [[Skyguard Battery]], and if it's shot down full you lose everybody inside. Send a [[Comet]] or two with it if the enemy has fighters, then bring it straight home, since it has no weapon and is no use once it is empty.
 
-- Right-click it with others selected: they get in. **X** lets everybody out.
-- Bring [[Volt Trooper|volt troopers]] and [[Stoker|stokers]] behind the lines. They are too slow to walk.
-- Land where no turret looks, then walk the last part.
-- Two of them bring an army.
-- Fly home at once. Nobody waits with an open mouth.
-
-## What beats it and what it beats
-
-Turrets against aircraft and fighters. It has no weapon.
-
-## At low and at high water
-
-At high water it lands on every beach that is still there.
-
-## Good together with
-
-- [[Grenadiers]] and [[Sappers]].
-- [[Comet]] on the way.
-- [[Codebreaker]], as a passenger with a purpose.
+High water is a good time for a landing. The enemy's tanks can't cross the low ground to get to you, and you don't need it.

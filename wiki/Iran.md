@@ -10,17 +10,13 @@
 <tr><td><b>Upgrade</b></td><td>Wing Drones<br><sub>A small drone flies beside each vehicle and shoots too</sub></td></tr>
 </table>
 
-**How many birds do you see? Look again.**
-
-Iran sends many small things at the same time. Drones cost less here, and hovercraft too. A truck lets four of them go, a tower keeps five, and a great bird carries her young ones across the front.
-
-On the ground drives a tank covered with mirrors, and light that is meant for it goes back to where it came from.
+How many birds do you see? Look again.
 
 <br clear="right">
 
 ![The army of Iran](images/army-iran.webp)
 
-## Only here
+## Only in Iran
 
 <table>
 <tr>
@@ -36,11 +32,17 @@ On the ground drives a tank covered with mirrors, and light that is meant for it
 </tr>
 </table>
 
-## The commander
+Everything else comes from the [Soviet Union list](Soviet-Union).
+
+## The country
+
+Iran sends many small things at the same time. Drones cost less here, and hovercraft too. A truck lets four of them go, a tower keeps five, and a great bird carries her young ones across the front.
+
+On the ground drives a tank covered with mirrors, and light that is meant for it goes back to where it came from.
+
+## Golnar Karvandi
 
 <img align="left" src="images/commander-iran.webp" width="220" alt="Golnar Karvandi">
-
-### Golnar Karvandi
 
 She keeps pigeons, and one white feather is at her coat. She likes riddles, and she likes it when you solve them. Then she has another one.
 
@@ -64,5 +66,3 @@ She prefers many small attacks from all sides to a single large one: raids on se
 - A [Lightkeeper](Lightkeeper) or a [Static](Static) in every group.
 - [Riflemen](Riflemen). They are cheap and they can look up.
 - Shells against mirrors, not light.
-
-Everything else it shares with its union: [Soviet Union](Soviet-Union).

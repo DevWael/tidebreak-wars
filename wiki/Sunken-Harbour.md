@@ -1,14 +1,14 @@
 [Coasts](Coasts) › **Sunken Harbour**
 
-**A small coast for four. At low water a whole old town comes out of the sea.**
+A small coast for four. At low water a whole old town comes out of the sea.
 
 | Low water | High water |
 | --- | --- |
 | ![Sunken Harbour at low water](images/coast-sunken-low.webp) | ![Sunken Harbour at high water](images/coast-sunken-high.webp) |
 
-*The numbers are the start places. White squares are forts, the largest one is the fortress. An orange dot is a place where a vent can be: each match takes some of them.*
+*Numbers mark the start positions and white squares the forts; the biggest square is the fortress. Orange dots are possible vents. Only some of them are used in any one match.*
 
-**1,600 × 1,280 m, 4 start places, 2 forts**
+**1,600 × 1,280 m, 4 start positions, 2 forts**
 
 ## What decides here
 
@@ -35,4 +35,4 @@ Everybody who likes a short match: the ways are short, and there are only four s
 
 ## Forts
 
-West Watch, East Watch. What they do for you: [Places to capture](Places-to-capture).
+West Watch, East Watch. For what holding one gives you, see [Places to capture](Places-to-capture).
