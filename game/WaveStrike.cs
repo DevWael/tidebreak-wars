@@ -106,7 +106,7 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
     /// <summary>Spray along the crest and at the foot, and fountains where it runs against a cliff.</summary>
     private void Break(Vector3 from, Vector3 way, Vector3 side, float half, float run, float high, in Moment at)
     {
-        for (_spray += at.Delta * 260; _spray > 1; _spray--)
+        for (_spray += at.Delta * 170; _spray > 1; _spray--)
         {
             int c = GD.RandRange(2, Columns - 3);
             float across = ((c + GD.Randf()) * 2 / Columns - 1) * half;
@@ -134,10 +134,13 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
             {
                 int c = Math.Clamp((int)((across / half + 1) / 2 * Columns), 0, Columns - 1);
                 if (_soaked > _stops[c]) continue;
-                Vector3 place = from + way * (_soaked + 6 * GD.Randf()) + side * (across + 5 * GD.Randf());
+                Vector3 place = from + way * (_soaked + 6 * GD.Randf()) + side * (across + 9 * GD.Randf() - 5);
                 float ground = Terrain.Land.HeightAt(place.X, place.Z);
                 if (at.World.Knows(place)) Plumes.Puff(Plumes.Of.Spray, place with { Y = Math.Max(ground, at.Level) + 7 }, way * 9 + Vector3.Up * 5, 4.5f, 2.6f, 2.6f, Plumes.Foam with { A = 0.34f });
-                if (ground > at.Level - 0.3f) Marks.Burn(StrikeMarks.Kind.Mud, place, 12 + 4 * GD.Randf(), at.Now, 95);
+                // At its sides it reaches a little further here and there, or it would look like a carpet.
+                bool rim = Math.Abs(across) > half - 16;
+                if (rim && GD.Randf() < 0.4f) continue;
+                if (ground > at.Level - 0.3f) Marks.Burn(StrikeMarks.Kind.Mud, rim ? place - side * Math.Sign(across) * 4 : place, rim ? 7 + 9 * GD.Randf() : 12 + 4 * GD.Randf(), at.Now, 95);
             }
     }
 

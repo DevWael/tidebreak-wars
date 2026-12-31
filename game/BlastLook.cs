@@ -27,6 +27,7 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
             AddChild(ball);
             _bursts.Add(new Burst(ball, place, size, Seconds(hit.Tick)));
             if (!wet) { Terrain.Trails.Stain(place, strike.Power.Inner / 1000f * 1.5f, false, 235); Marks.Blast(place, strike.Power.Outer / 1000f * 1.12f, Seconds(hit.Tick)); }
+            if (strike.Power.Health > 0 && at.Now - Seconds(hit.Tick) < 1) FireRuns(place with { Y = Math.Max(place.Y, at.Level) }, size, at.Level);
         }
         for (int n = _bursts.Count - 1; n >= 0; n--)
         {
@@ -41,6 +42,27 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
             Hush = Math.Max(Hush, gone < 0 ? 0 : gone < 7 ? 1 : Math.Max(0, 1 - (gone - 7) / 5));
         }
         return _bursts.Count > 0;
+    }
+
+    /// <summary>Only the greatest bomb of all: a wall of fire runs outwards over the ground in five rings, and where it stops it burns on for a while.</summary>
+    private void FireRuns(Vector3 middle, float size, float level)
+    {
+        for (int ring = 1; ring <= 5; ring++)
+        {
+            float far = 15 * ring * size, wait = 0.30f + 0.24f * ring;
+            int many = (int)(far * Mathf.Tau / 8.5f);
+            for (int n = 0; n < many; n++)
+            {
+                // Uneven, or it looks like a string of lamps.
+                float turn = (n + GD.Randf()) * Mathf.Tau / many, tall = GD.Randf();
+                var way = new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn));
+                Vector3 at = middle + way * (far + 9 * GD.Randf() - 5);
+                at.Y = Math.Max(Terrain.Land.HeightAt(at.X, at.Z), level) + 1;
+                Plumes.Puff(Plumes.Of.Fire, at, way * (11 + 9 * GD.Randf()) + Vector3.Up * (4 + 13 * tall), 4.2f + 2.4f * tall, 7.5f, 0.75f + 0.4f * tall, Colors.White, 2, wait + 0.16f * GD.Randf(), brake: 1.4f);
+                if (n % 2 == 0) Plumes.Puff(Plumes.Of.Smoke, at, way * 9 + Vector3.Up * 7, 3.5f, 4, 2.4f, Plumes.Soot with { A = 0.6f }, 2, wait + 0.45f, brake: 1.4f);
+                if (ring == 5 && n % 7 == 0 && at.Y > level + 1.2f) Plumes.Fire(at, 2.6f, 26, 0.7f, wait);
+            }
+        }
     }
 
     protected internal static MeshInstance3D Model(string name)

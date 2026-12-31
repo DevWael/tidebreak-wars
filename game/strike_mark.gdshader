@@ -75,7 +75,7 @@ void fragment() {
 		colour *= mix(vec3(1.0), LEFT, night.x);
 		float heat = (0.80 * cracks * burnt * exp(-age / 11.0) + 0.75 * smoothstep(0.45, 0.05, reach) * exp(-age / 3.5)) * mark.z;
 		colour += hot(clamp(heat, 0.0, 1.0));
-		cover = max(0.94 * burnt, 0.70 * singed) * smoothstep(0.0, 0.35, age) * smoothstep(1.0, 0.86, far);
+		cover = max(0.95 * burnt, 0.78 * singed) * smoothstep(0.0, 0.35, age) * smoothstep(1.0, 0.86, far);
 	} else if (mark.x > 2.5) {
 		// Ash lies in soft drifts, pale on top of dark.
 		float drift = smoothstep(0.30, 0.75, 0.55 * lumps.x + 0.45 * fine.x);
