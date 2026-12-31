@@ -7,7 +7,7 @@ int made_of(float told) { return int((told > 0.49 ? told - 0.5 : told) * 32.0 + 
 
 const float WALLS_WIDE = 4.8; // m
 const vec3 SECOND[10] = { // what lies between, or below. The first five on walls, the others on what looks up. In linear light
-	vec3(0.150, 0.062, 0.022), vec3(0.175, 0.160, 0.135), vec3(0.130, 0.120, 0.105), vec3(0.165, 0.062, 0.020), vec3(0.120, 0.110, 0.080),
+	vec3(0.150, 0.062, 0.022), vec3(0.400, 0.365, 0.300), vec3(0.130, 0.120, 0.105), vec3(0.165, 0.062, 0.020), vec3(0.120, 0.110, 0.080),
 	vec3(0.150, 0.062, 0.022), vec3(0.070, 0.082, 0.026), vec3(0.130, 0.120, 0.105), vec3(0.075, 0.070, 0.045), vec3(0.052, 0.070, 0.022)
 };
 
@@ -17,7 +17,7 @@ vec4 wall_skin(vec3 at, vec3 way, int made, out vec3 across, out vec3 along, out
 	float turn = floor(atan(way.x, way.z) / 0.7853982 + 0.5) * 0.7853982;
 	across = up ? vec3(1.0, 0.0, 0.0) : vec3(cos(turn), 0.0, -sin(turn));
 	along = up ? vec3(0.0, 0.0, -1.0) : vec3(0.0, 1.0, 0.0);
-	vec2 spot = vec2(dot(at, across), -dot(at, along)) / WALLS_WIDE + (up ? 0.0 : turn * 0.37);
+	vec2 spot = vec2(dot(at, across), -dot(at, along)) / WALLS_WIDE;
 	if (made == 4 && !up) spot = spot.yx; // planks lie along
 	vec2 cell = made < 8 ? vec2(made == 2 || made > 4 ? 1.0 : made == 3 ? 2.0 : made == 4 ? 3.0 : 0.0, 2.0) : made == 9 ? (up ? vec2(3.0, 0.0) : vec2(1.0, 0.0)) : made == 10 ? vec2(2.0, 0.0) : made == 11 ? (up ? vec2(2.0, 1.0) : vec2(3.0, 1.0)) : made == 12 ? (up ? vec2(1.0, 1.0) : vec2(0.0, 1.0)) : vec2(0.0);
 	float level = clamp(log2(max(length(dFdx(spot)), length(dFdy(spot))) * 1024.0) - 0.4, 0.0, 6.0), air = exp2(level) * 0.0006;

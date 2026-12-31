@@ -14,15 +14,15 @@ import numpy as np
 import kit
 from make_models import lattice, noise, smooth
 
-HOUSE = {8: "concrete rawcast cornice jali", 9: "brick claybrick tile_team shingle_team scaleteam", 10: "cast plaster lime", 11: "tin sheetteam roofing lead iron_sheet", 12: "apron granite quay slabs masonry sandstone limestone fortstone searock pavement ashfloor crag"}
+HOUSE = {8: "concrete rawcast cornice jali ashlar", 9: "brick claybrick tile_team shingle_team scaleteam", 10: "cast plaster lime", 11: "tin sheetteam roofing lead iron_sheet", 12: "apron granite quay slabs masonry sandstone limestone fortstone searock pavement ashfloor crag"}
 kit.MADE |= {name: code for code, names in HOUSE.items() for name in names.split()}
 CODES = set(HOUSE)
 # What the model files of buildings have paints of their own for. What is missing here is paint, and wears off like paint.
 for _code, _names in {2: "castiron plated ironwork steelwork blackwork greyplate oldcopper copper copper_skin verdigris shaftiron ironplate brassy rusty rust shadow bolt weld seam gap gunmetal scorched sieve",
                       3: "canvas_team", 4: "planks timber plank",
                       5: "deckgrey basin meadow snowfield black dark sootblack tar tar_black wingblack stripes hazard caution pad flightpad landing jetpad runway bullseye trefoil drillsand sand ore crust magma melted melt lavastone oil heart petal bay_floor antiskid pit",
-                      6: "gilt golden bullion goldleaf bellygold rocketgold bright_copper",
-                      7: "aqua homely warmglass workshop beam lantern ember plasma flame homelight stormpane burningglass optic iris pupil fresnel coldlight ray lens window_light redlamp key sunny amber"}.items():
+                      6: "gilt oldbrass golden bullion goldleaf bellygold rocketgold bright_copper",
+                      7: "hall aqua homely warmglass workshop beam lantern ember plasma flame homelight stormpane burningglass optic iris pupil fresnel coldlight ray lens window_light redlamp key sunny amber"}.items():
     for _name in _names.split(): kit.MADE.setdefault(_name, _code)
 kit.MADE["dark"] = kit.MADE["black"] = 5
 kit.Forge.stains = None
@@ -45,6 +45,16 @@ def _even(base, much=0.12, size=1.8):
     return paint
 
 
+def _panels(s):
+    """Cast plates of 2.4 x 1.8 m, no two of one white."""
+    a, b = np.floor(s.a / 2.4 + 0.5), np.floor(s.P[..., 1] / 1.8)
+    own = lattice(np.stack([a, b, a * 0 + round(float(s.wide) * 7)], -1), 91)[..., None]
+    colour, *rest = _even((0.99, 0.99, 0.975), 0.05)(s)
+    tint = np.where(own > 0.72, np.array([0.90, 0.95, 1.0]), np.where(own < 0.24, np.array([0.93, 0.90, 0.83]), np.array([1.0, 1.0, 1.0])))
+    joint = np.maximum(np.abs((s.a / 2.4 + 0.5) % 1 - 0.5) > 0.487, np.abs((s.P[..., 1] / 1.8) % 1 - 0.5) > 0.483) * (min(float(s.wide), float(s.high)) > 1.5)
+    return colour * tint * (1 - 0.24 * joint)[..., None], *rest
+
+
 def _sheet(base):
     """Each sheet has a tone of its own."""
     def paint(s):
@@ -54,16 +64,12 @@ def _sheet(base):
 
 
 def _brick(s):
-    """Dark enough in its blue that no country washes it with its own colour. Some bricks were burnt darker, and some walls were mended with others: that shows from the middle distance too."""
-    colour, rough, *rest = _even((0.500, 0.340, 0.240), 0.26)(s)
-    row = np.floor(s.P[..., 1] / 0.2)
-    along = s.a + (row % 2) * 0.3
-    own = lattice(np.stack([np.floor(along / 0.6), row, row * 0 + round(float(s.wide) * 7)], -1), 83)
-    joint = np.maximum(np.abs(along / 0.6 % 1 - 0.5) > 0.44, np.abs(s.P[..., 1] / 0.2 % 1 - 0.5) > 0.40) if abs(s.N[1]).mean() < 0.5 else 0.0
-    mended = smooth(0.60, 0.64, noise(s.P * [1, 1.4, 1], 1.7, 87))
-    colour = colour * (0.78 + 0.44 * own - 0.13 * joint)[..., None]
-    colour = colour * (1 - mended[..., None]) + colour * np.array([0.80, 0.90, 1.0]) * mended[..., None]
-    return np.minimum(colour, [1, 1, 0.245]), rough, *rest
+    """Bricks of 0.48 x 0.15 m. Each one, and its colour, comes from walls.py and the shader, because a point here is as large as a brick. Here is what is
+    broad: some parts of a wall were mended with newer ones, and some were burnt longer."""
+    broad = noise(s.P, 1.5, 87)[..., None]
+    colour = np.array([0.640, 0.440, 0.325]) * (0.92 + 0.16 * noise(s.P, 1.8, 13, 4))[..., None]
+    colour = colour + (np.array([0.480, 0.340, 0.280]) - colour) * 0.55 * smooth(0.40, 0.33, broad)
+    return colour + (np.array([0.780, 0.510, 0.350]) - colour) * smooth(0.60, 0.64, broad), 0.93, 0.0, 0, 0
 
 
 def _poured(base):
@@ -77,9 +83,9 @@ def _poured(base):
 
 
 # In place of the paint of the same name, near the camera. What a model file has painted for itself stays when it is not here.
-NEAR = dict(brick=_brick, plank=_even((0.60, 0.46, 0.30), 0.3), concrete=_poured((0.63, 0.59, 0.52)), rawcast=_poured((0.65, 0.605, 0.53)), cast=_even((0.86, 0.865, 0.85), 0.10), plaster=_even((0.76, 0.70, 0.56), 0.10),
+NEAR = dict(brick=_brick, plank=_even((0.60, 0.46, 0.30), 0.3), concrete=_poured((0.63, 0.59, 0.52)), rawcast=_poured((0.735, 0.690, 0.615)), cast=_panels, plaster=_even((0.76, 0.70, 0.56), 0.10),
             tin=_sheet((0.41, 0.41, 0.405)), sheetteam=_sheet((0.84, 0.84, 0.84)), roofing=_even((0.62, 0.61, 0.59)), lead=_even((0.50, 0.515, 0.535)), iron_sheet=_sheet((0.56, 0.57, 0.57)),
-            apron=_even((0.62, 0.60, 0.555)), quay=_even((0.52, 0.522, 0.50)), granite=_even((0.485, 0.462, 0.42)), slabs=_even((0.55, 0.53, 0.485)), masonry=_even((0.56, 0.53, 0.47)))
+            apron=_even((0.76, 0.74, 0.69)), quay=_even((0.52, 0.522, 0.50)), granite=_even((0.55, 0.525, 0.475)), slabs=_even((0.55, 0.53, 0.485)), masonry=_even((0.56, 0.53, 0.47)), ashlar=_even((0.76, 0.715, 0.62), 0.14))
 
 
 def _far(name):
@@ -91,9 +97,9 @@ def _far(name):
 
 
 import paints  # noqa: E402  (it needs MADE)
-for _name in ("plank", "cast", "plaster", "iron_sheet", "slabs", "masonry"):
+for _name in ("plank", "ashlar", "cast", "plaster", "iron_sheet", "slabs", "masonry"):
     setattr(paints.Paint, _name, staticmethod(_far(_name)))
-paints.PAINTED |= {"cast", "plaster", "iron_sheet", "slabs", "masonry"}
+paints.PAINTED |= {"ashlar", "cast", "plaster", "iron_sheet", "slabs", "masonry"}
 
 BLACK, RUST, MOSS, LIME, EARTH = np.array([0.105, 0.098, 0.090]), np.array([0.330, 0.185, 0.095]), np.array([0.235, 0.255, 0.125]), np.array([0.80, 0.78, 0.72]), np.array([0.40, 0.33, 0.24])
 
@@ -138,20 +144,22 @@ def weather(model, s, rgb, wear, lit, larger, away, team):
     """Everything that happened to it after it was painted. Gives the colour and how far its plaster has gone."""
     P, wall, up = s.P / larger, 1 - np.abs(s.N[1]), np.clip(s.N[1], 0, 1)
     dry = ~lit
+    rgb = np.where(dry[:, None] & ~np.broadcast_to(np.asarray(team), dry.shape)[:, None], np.clip(rgb * getattr(model, "gain", 1.0), 0, 1), rgb)    # gain: dirt makes a light wall darker than it was, and this gives it back
     # What is broad and even shows from afar too, so there it is weaker and never thin.
     soft, thin = (0.75, 0.0) if away else (1.0, 1.0)
+    full, soft = soft, soft * getattr(model, "clean", 1.0)    # clean: how much of the broad dirt a building takes. What somebody put there with stain() stays
 
     lay = lambda rgb, colour, much: _lay(rgb, colour, much, dry, team)
     below = smooth(3.4, 0.0, s.high - s.b)
     # Rain: grey curtains below each upper edge, with thin dark runs in them.
     curtain = smooth(0.46, 0.74, noise(P * [1, 0.05, 1], 0.9, 301)) * (0.3 + 0.7 * below) * wall
     runs = smooth(0.58, 0.70, noise(P * [1, 0.03, 1], 0.17, 302)) * smooth(0.40, 0.62, noise(P * [1, 0.25, 1], 1.3, 303)) * (0.15 + 0.85 * below) * wall * thin
-    rgb = lay(rgb, rgb * 0.60 + BLACK * 0.2, 0.62 * soft * curtain + 0.55 * runs)
+    rgb = lay(rgb, rgb * 0.60 + BLACK * 0.2, 0.42 * soft * curtain + (0.15 + 0.35 * getattr(model, "clean", 1.0)) * runs)
     # The foot of a wall: what the rain throws up, then damp, then green.
     ground = model.foot if getattr(model, "foot", None) is not None else 0.6
     high = P[:, 1] - ground + 0.55 * (noise(P * [1, 0.6, 1], 0.55, 304) - 0.5)
     splash = smooth(1.05, 0.05, high) * wall
-    rgb = lay(rgb, EARTH * 0.92, 0.50 * soft * splash)
+    rgb = lay(rgb, EARTH * 0.92, 0.42 * soft * splash)
     rgb = lay(rgb, rgb * 0.62, 0.55 * soft * smooth(0.45, 0.05, high) * wall)
     north = smooth(-0.15, -0.75, s.N[2])
     corner = smooth(0.25, 0.80, s.deep)
@@ -174,7 +182,7 @@ def weather(model, s, rgb, wear, lit, larger, away, team):
         if np.linalg.norm(np.maximum(np.maximum(low - at, at - high_), 0)) > reach: continue
         near = np.flatnonzero(np.linalg.norm(P - at, axis=1) < reach)
         if len(near) == 0: continue
-        rgb[near], off[near] = _stained(kind, at, how, P[near], rgb[near], off[near], wall[near], up[near], dry[near], soft, thin, team)
+        rgb[near], off[near] = _stained(kind, at, how, P[near], rgb[near], off[near], wall[near], up[near], dry[near], full * (0.55 + 0.45 * getattr(model, "clean", 1.0) if kind == "water" else 1), thin, team)
     # Broken edges show what is inside.
     chips = smooth(0.30, 0.70, s.rim) * smooth(0.56, 0.66, noise(P, 0.16, 318)) * thin
     rgb = lay(rgb, rgb * 0.55 + np.array([0.30, 0.285, 0.26]), 0.55 * chips)

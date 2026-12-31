@@ -8,7 +8,8 @@ What walls, roofs and yards of buildings and defences are made of, what rain and
 
 | | |
 | --- | --- |
-| **Materials** | Bricks with mortar, some burnt darker, some walls mended with others; concrete with the lines of its boards; smooth cast walls with fine cracks; rough stone; tiles; felt on flat roofs; corrugated iron with rust; steel, wood and glass |
+| **The two main buildings** | Harbour Command: a glass front with the hall of the staff behind it, a gallery around the tower, a mast with dishes, beams of steel, a stair outside, a dome of riveted plates. Command Bastion: red brick with courses of stone, windows deep in arches of stone, stones below the parapets, a balcony over the gate, chains, steam pipes as thick as a man |
+| **Materials** | Bricks with mortar, no two of one colour, some walls mended with newer ones; concrete with the lines of its boards; smooth cast walls with fine cracks; rough stone; tiles; felt on flat roofs; corrugated iron with rust; steel, wood and glass |
 | **The two unions** | NATO: light cast walls, glass, painted plates. The Soviet Union: brick, raw concrete, cast iron, soot |
 | **Time and work** | Rain below edges and sills, rust below bolts, soot at chimneys and fires, tyre marks at gates, oil, damp and green at the foot of walls and on the north side, weed and a line of salt on what stands in the sea |
 | **The feet** | Barrels on pallets, crates, cable drums, benches, a bicycle, flower pots, a dog's kennel with its bowl, drains, pipes that go into the ground |
@@ -20,16 +21,30 @@ What walls, roofs and yards of buildings and defences are made of, what rain and
 
 1. **One picture for all buildings:** `game/assets/buildings/walls.webp`, made by `tools/blender/walls.py` in 20 seconds. 4 x 3 squares of 4.8 m that repeat: eight for walls, roofs and yards, and the four of the machines once more. So a point of a building needs one look, whatever it is made of.
 2. **`UV2.y` says what a face is made of,** as on vehicles. 8 to 12 are walls and roofs: `HOUSE` in `tools/blender/weathered.py`. What looks up takes another square than what stands: brick becomes tiles, corrugated iron becomes felt, stone becomes slabs. `game/building_skin.gdshaderinc` reads it.
-3. **It fades with distance:** a point wider than 3 cm shows less of it, one wider than 10 cm nothing.
+3. **It fades with distance:** a point wider than 3 cm shows less of it, one wider than 10 cm nothing. Brick and rough stone stay until 7 to 13 cm, because their courses are large.
 4. **`weathered.py`** paints what years have done. `m.stain("rust", at, long, wide)` puts something at one place; the rest follows from the shape: rain below edges, damp at the foot, green in the north.
-5. **`yard.py`** has the things, each with its hooks, feet and stains.
+5. **`yard.py`** has the things, each with its hooks, feet and stains, and the larger shapes: buttress stones, anchors, chains, thick pipes, a lattice mast, a stair.
 6. **`furnish.py`** finds places for them by itself: free ground beside a wall, and free wall. It keeps away from gates, pads, moving parts, and from where the game has cranes and people. `PLAN` says how many things a building gets. Eight buildings were furnished by hand.
 
 **A new building:** `m.told = m.stood = True` in its model, or a line in `PLAN`. Then `make.py NAME`, `tools/building_lamps.py NAME`, a new portrait. A paint with a name of its own that is not paint needs its place in the list at the top of `weathered.py`, or it wears off like paint.
 
 **To look at it:** `tools/inspect.sh FOLDER NAME ... --only=grass --still` takes five pictures of each: front, behind, 205 m, and two from very near. `tools/skins_sheet.py` puts before and now side by side.
 
+## What a judge said
+
+Each time one who had not seen the game before, and did not know which was new. Marks from 0 to 10, before and now.
+
+| | near | from 205 m | he prefers |
+| --- | --- | --- | --- |
+| Harbour Command | 5 → 6.5 | 7 → 7 | the new one, clearly |
+| Command Bastion | 4.5 → 6.5 | 6.5 → 7 | the new one, clearly |
+
+The goal of 8 near is not reached: "materials still look painted rather than real". What he took for mistakes was mended after that and not judged again: smeared bricks on the chimneys, a canopy with a crooked edge, a gear like a toy, a dome without plates, a pipe between two windows.
+
 ## Decided
+
+- **A light wall must not get darker.** Dirt always takes light away. So NATO gets less of the broad dirt (`m.clean`), and a little light back (`m.gain`).
+- **Each brick gets its colour from the picture of walls,** not from the paint of the model: there a point is as large as a brick, and the bricks smeared.
 
 - **Things are part of the model,** not things of the game. They cannot be clicked, block nothing that the building does not block, and fall with it.
 - **A sign on a building is a plate that hangs there.** On vehicles the paint of a sign is cut out point by point; an Apple card then draws what is hidden too. A plate needs no such cut.
