@@ -203,6 +203,27 @@ Players told it three times: tanks that wait at the shore for low water stand in
 - **It goes well with arriving together** ([arrive-together.md](arrive-together.md)): the same 149 places with the first ones slowing down on the last 400 m and without. With known guns waiting in shelter brings 3,031 instead of 2,589 to the goal, and 3,051 instead of 2,603 without slowing down. From one tank of ten to nine of ten at the goal it is 44 s and not 50 s.
 - **It does not win matches:** Hard with it against Hard without it, 200 new matches each: Wadden Sea 49.0 % ± 1.6, Storm Coast 48.3 % ± 1.8, and both sides lose as much as each other (49.8 to 50.3 %). In a whole match few tanks wait at a shore before guns. It is there for the player who sees his tanks stand in the fire.
 
+## Against a team (0.28)
+
+An enemy whom an ally already fights counted 450 points more, for every level. So the two of a team held each other at the same player, the one who lives nearer: two people who played together saw it in both of their matches. Now (`Shares`, `Builder.Shares.cs`):
+
+- **Easy and Medium** take an enemy each, until one of them is falling.
+- **From Hard on** they still strike together, but only the first of them chooses, and with every tide he may like another one better.
+- **A person as an ally** is helped as before, and missions are as they were.
+
+Two against two, the usual match, 40 matches each, everybody with the same thoughts, until somebody is out:
+
+| | Same enemy | Only one of two friends attacked | The nearer friend gets |
+| --- | --- | --- | --- |
+| Easy, Storm Coast | 100 → 10 % of the time | 40 → 0 matches | 100 → 55 % |
+| Medium, Storm Coast | 100 → 24 % | 38 → 0 | not counted |
+| Medium, Great Delta | 100 → 29 % | 39 → 0 | not counted |
+| Hard, Storm Coast | 100 → 99 % | 40 → 9 | 99 → 77 % |
+| Hard, Great Delta | 100 → 99 % | 39 → 13 | 99 → 78 % |
+
+- **It does not end a decided match sooner:** on Medium 8.4 minutes without and 8.7 with it, 120 matches each.
+- **The unions stay even:** NATO won 59 of 111 without and 65 of 114 with it, Medium, four large coasts.
+
 ## Tried, and out again
 
 120 matches or more for each number, on Wadden Sea and Nile Delta, Admiral, if nothing else is said.
