@@ -271,7 +271,7 @@ public partial class Battle
         float half = UnitModels.LengthOf(type) * 0.42f;
         var ahead = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
         _effects.Explode(spot + ahead * half * 0.6f, 2.1f);
-        _effects.Glow(spot, 34, new Color(1.3f, 0.75f, 0.32f), 0.6f);
+        _effects.Glow(spot, 34, new Color(0.8f, 0.42f, 0.16f), 0.6f);
         for (int n = 0; n < 7; n++) _plumes.Ball(spot + ahead * half * (1 - n / 3f) + Vector3.Up * 2, 3.8f, 0.09f * n);
         _plumes.Scatter(spot, half * 0.6f, 14, 26, new Color(0.16f, 0.12f, 0.09f), 0.6f, hot: 1);
     }
