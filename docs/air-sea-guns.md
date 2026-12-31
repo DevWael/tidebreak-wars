@@ -13,7 +13,7 @@ What fights in the air, on the sea and from a fixed place looked finished and de
 - **Crews.** Sailors look out with glasses, scrub, walk their round and stand beside their guns; gunners stand on towers and at forts. They hide behind nothing and take no orders. Who stands where: `Outfits` in `game/Dressing.Places.cs`.
 - **Guns that look around.** One without a target turns somewhere, waits, and turns again. One against aircraft sweeps the sky (`Watches`).
 - **Blades** that turn are a blurred disc with a shine in it, and one sees them slow down when the engine stops.
-- **Glass** that is cut, not painted: the prism of the Refractor, the lens of the tower, the crystal of salt. The light is followed through the piece itself, so its edges have the colours of the rainbow (`game/glass.gdshader`).
+- **Glass** that is cut, not painted: the prism of the Refractor, the lens of the tower. The light is followed through the piece itself, so its edges have the colours of the rainbow (`game/glass.gdshader`).
 - **Lamps** red to port, green to starboard, white behind, small and sharp.
 - **Shots** leave from the tube that one sees, one after the other: `Mouths` in `game/UnitModels.Mouths.cs`. Rockets of an aircraft fly straight ahead and no longer up through the rotor.
 - **Ships and water.** Foam lies along each hull. A submarine that dives shows its back and its dark body under the surface; before one saw only a tower and a gun that floated by themselves. The floats of a Snare ride the waves.
