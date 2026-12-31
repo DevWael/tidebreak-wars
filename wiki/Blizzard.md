@@ -13,11 +13,11 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-**Bomber with 2 cold bombs.**
+**A bomber whose bombs stay cold.**
 
 ## What it is
 
-Bomber with 2 cold bombs. They leave a field of ice for 18 seconds. Enemies on it get slow and then freeze.
+Four engines, a golden nose, two glass balls with something blue inside. Two bombs, and where they fall there is a field of ice for 18 seconds. Who drives into it slides, gets slow and freezes.
 
 - Flies 21 m above the ground
 - A jet: it needs a free place on an airfield
@@ -38,12 +38,29 @@ Lasts 6 s; ready again after 30 s.
 
 ## How to use it
 
+- Bomb the road in front of a column, not the column.
+- Bomb the turrets, then let the tanks come. Frozen turrets do not shoot well.
+- Cut off a retreat.
+- Three together make a winter.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Groups of units, turrets | Fighters, anti-air |
 
+Groups and turrets. Fighters and anti-air beat it. A single fast vehicle drives around the ice.
+
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Frost bombs | 344 | 258 | 172 | 258 | **517** |
+
+## At low and at high water
+
+At low water a field of ice on the only way home keeps an army there until the sea comes.
+
+## Good together with
+
+- [Bulwark](Bulwark): a frozen enemy breaks easily.
+- [Comet](Comet) in front.
+- [Icebreaker](Icebreaker) and [Winter Tower](Winter-Tower). It is a cold family.

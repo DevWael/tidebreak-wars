@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Artillery that shoots 100 m far.**
+**Three shells are in the air, and the truck is already gone.**
 
 ## What it is
 
-Artillery that shoots 100 m far. It must stop to shoot, and another unit has to see the target.
+A truck with a long gun on its back and orange shells behind the cabin. It stops, the back goes down, it shoots, the back goes up.
+
+It reaches 100 m. It does not see so far itself, so somebody else has to look at the target.
 
 ## Its special ability
 
@@ -34,11 +36,18 @@ Lasts 4 s; ready again after 20 s.
 
 ## How to use it
 
+- Let a scout or a soldier see the target, then shoot from behind the hill.
+- Move after some shots. The answer comes to where you were.
+- Shoot at buildings and at soldiers who have dug in.
+- Three trucks beside each other break a turret before it can do anything.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers, buildings | Fast vehicles |
+
+Soldiers and buildings. Whatever is fast and comes near is its end, because it cannot shoot at what is close.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -46,4 +55,10 @@ Lasts 4 s; ready again after 20 s.
 
 ## At low and at high water
 
-Drowns on low ground when the sea comes.
+From high ground it reaches far over the water. On low ground it is a truck with a clock.
+
+## Good together with
+
+- [Gull Drone](Gull-Drone) or [Longshot](Longshot) as its eyes.
+- [Blade Dancer](Blade-Dancer), who meets the visitors.
+- [Vanishing Gun](Vanishing-Gun) at home, which thinks in the same way.

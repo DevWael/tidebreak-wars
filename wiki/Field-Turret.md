@@ -10,11 +10,13 @@
 <tr><td><b>Weapon</b></td><td>Field gun<br>reaches 52 m</td></tr>
 </table>
 
-**A small gun that a Workshop Walker has put up.**
+**A small gun that stands where a workshop walked by.**
 
 ## What it is
 
-A small gun that a Workshop Walker has put up. It is gone after 50 seconds.
+Three legs, one short gun, and a sticker that says who built it. It comes out of the [Workshop Walker](Workshop-Walker) in one piece and works for 50 seconds. Then it falls over, and nobody is sad.
+
+It costs nothing and needs no power.
 
 - Works for 50 s
 
@@ -26,11 +28,17 @@ A small gun that a Workshop Walker has put up. It is gone after 50 seconds.
 
 ## How to use it
 
+- Put it up at the edge of a fight, so the enemy has one more thing to shoot at.
+- Two walkers have two turrets.
+- Put it in front of the repair, not behind it.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers, vehicles, drones | Artillery, tanks |
+
+It helps against vehicles and tanks. One good shot is enough to end it.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -38,4 +46,9 @@ A small gun that a Workshop Walker has put up. It is gone after 50 seconds.
 
 ## At low and at high water
 
-Stops when the sea comes.
+It stands where it was put. When the sea comes, its time is over anyway.
+
+## Good together with
+
+- [Workshop Walker](Workshop-Walker).
+- [Panther](Panther).

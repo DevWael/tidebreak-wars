@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Strong turret with 4 guns.**
+**An eye and four guns. It blinks, but never with all of them.**
 
 ## What it is
 
-Strong turret with 4 guns. It also shoots down missiles, rockets and drones, and it repairs itself. Needs power.
+It looks, it turns, it shoots with four guns at once. It also shoots down missiles, rockets and drones near it, and it repairs itself. It is one of the most expensive towers of all.
 
 - Repairs itself when nobody hits it
 - Stops missiles and rockets within 38 m
@@ -31,11 +31,17 @@ Strong turret with 4 guns. It also shoots down missiles, rockets and drones, and
 
 ## How to use it
 
+- One at the place where everything is decided.
+- Not two in a poor base. One tank company costs the same.
+- Give it power that nobody can reach.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles, ships | Artillery, lightning |
+
+Tanks, vehicles, ships. Artillery and lightning beat it, and so do many enemies at once.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |

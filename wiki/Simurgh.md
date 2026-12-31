@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-**Great robot bird with 5 young ones.**
+**The great bird of the old stories, with five young ones.**
 
 ## What it is
 
-Great robot bird with 5 young ones. They fly out, attack by themselves and come back. New ones hatch when some fall.
+Gold and green feathers, each of them made of steel, a long neck, and a nest on the back with five places. The Fledglings fly out by themselves, attack and come home. When some fall, new ones hatch.
+
+It has no crew. That helps against a [Mesmer](Mesmer) and not against a jammer.
 
 - Flies 23 m above the ground
 - Nobody can take it over
@@ -33,12 +35,28 @@ Great robot bird with 5 young ones. They fly out, attack by themselves and come 
 
 ## How to use it
 
+- Hold it behind the front. The young ones fly 85 m.
+- Send [Hornets](Hornets) with it. Nobody can shoot at everything.
+- Look for jammers first. A [Hush](Hush) is the end of the story.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers, vehicles, buildings | Fighters, jammers, many soldiers with rifles |
 
+Soldiers, vehicles, buildings. Fighters, jammers and a crowd with rifles beat it.
+
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Sharp feathers | 14 | **57** | **57** | **57** | **57** | 42 |
+
+## At low and at high water
+
+It can wait over the sea. Rifles do not reach out there.
+
+## Good together with
+
+- [Drone Truck](Drone-Truck) and [Falconer](Falconer).
+- [Comet](Comet) against fighters.
+- [Mirror Tank](Mirror-Tank), for the lasers that shoot at the young ones.

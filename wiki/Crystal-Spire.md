@@ -12,11 +12,11 @@
 <tr><td><b>Needs</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-**Slows down all enemies within 38 m and gives back a third of the damage it takes.**
+**A rock of salt that glows. Near it everything is slow.**
 
 ## What it is
 
-Slows down all enemies within 38 m and gives back a third of the damage it takes. It has no gun, so build turrets beside it.
+It has no gun. Enemies within 38 m drive and walk slowly, and whoever shoots at it from near gets a third of it back.
 
 - Within 38 m, enemies: rock salt slows everybody near it
 - Gives 35% of a hit back to whoever shot from within 62 m
@@ -30,8 +30,14 @@ Slows down all enemies within 38 m and gives back a third of the damage it takes
 
 ## How to use it
 
+- In front of turrets. They have twice the time.
+- At a ramp.
+- It costs 650, so one at each door is not too much.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Artillery, ships |
+
+Nothing by itself, everything together with a gun. Artillery and ships shoot from outside.

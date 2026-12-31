@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Three walking robots.**
+**Three warriors of fired clay. They do not blink.**
 
 ## What it is
 
-Three walking robots. Nobody can take them over, and tanks cannot drive over them.
+Each of them has another face. They stood under the ground for a long time, and somebody thought that this was a waste. Now there is a motor in the chest and a crossbow in the hands.
+
+They have no crew, so nobody can talk them over. No tank drives over them.
 
 - One squad is 3 figures
 - No tank can drive over them
@@ -32,11 +34,17 @@ Three walking robots. Nobody can take them over, and tanks cannot drive over the
 
 ## How to use it
 
+- Put them in front. They take more than they look.
+- Use them where the enemy has a [Mesmer](Mesmer) or a [Magnet Crane](Magnet-Crane).
+- Let them hold a road while others go around.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Vehicles, soldiers | Artillery |
+
+Vehicles and soldiers. Large shells hit all three at once, and that is their weak point. Clay breaks.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -44,4 +52,10 @@ Three walking robots. Nobody can take them over, and tanks cannot drive over the
 
 ## At low and at high water
 
-Swims slowly and cannot shoot in deep water.
+They swim slowly and cannot shoot in deep water. Better to wait on the shore. They can wait.
+
+## Good together with
+
+- [Thunder Drummer](Thunder-Drummer).
+- [Carrier Hunter](Carrier-Hunter) behind them.
+- [Conscripts](Conscripts), who are happy that somebody else is in front.

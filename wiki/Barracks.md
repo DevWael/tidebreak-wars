@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Fusion-Plant">Fusion Plant</a></td></tr>
 </table>
 
-**Trains soldiers.**
+**Beds, a kitchen, a flag. Soldiers come out of it.**
 
 ## What it is
 
-Trains soldiers. Also heals soldiers who stand near it.
+Cheap and quick to build. It trains all soldiers of NATO and heals those who stand near it. In the evening there is music.
 
 <br clear="right">
 
@@ -27,8 +27,14 @@ Trains soldiers. Also heals soldiers who stand near it.
 
 ## How to use it
 
+- Build it early, even when you want tanks. [Engineers](Engineers) and [missile teams](Missile-Team) are worth it.
+- The [Skyguard Battery](Skyguard-Battery) needs it.
+- Send hurt squads to its door.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Tanks, bombers, artillery |
+
+Tanks, bombers, artillery. It falls quickly and is quickly built again.

@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 </table>
 
-**Very fast pickup with guided missiles.**
+**A pickup with two missiles on the roof. It was here a moment ago.**
 
 ## What it is
 
-Very fast pickup with guided missiles. It repairs itself when nobody shoots at it.
+A car that carried cabbages, new paint, a cage in front, and a box with guided missiles that turns on the roof. One drives, one aims, both know every road, also those that are none.
+
+It repairs itself when nobody shoots at it. The crew stops behind a hill, there is some hammering, and it comes back.
 
 - Repairs itself when nobody hits it
 
@@ -35,11 +37,18 @@ Lasts 4 s; ready again after 20 s.
 
 ## How to use it
 
+- Shoot from as far as it can, 58 m, and drive away.
+- Come in groups of four and hit one tank after the other.
+- Never fight for a place. Take it when it is empty, leave when it is full.
+- The ability is for the way out.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles, ships | Soldiers with rifles, turrets |
+
+Tanks, vehicles and ships, from far. Rifles make holes in it quickly, and turrets hit it on the way in.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -47,4 +56,10 @@ Lasts 4 s; ready again after 20 s.
 
 ## At low and at high water
 
-Drowns on low ground when the sea comes.
+At low water the whole ground of the sea is one wide road, and nobody is faster on it. Watch the clock: it cannot swim.
+
+## Good together with
+
+- [Wind Rider](Wind-Rider) against soldiers.
+- [Stork](Stork), a workshop that lands anywhere.
+- [Windmill Coil](Windmill-Coil) at home, while everybody is out.

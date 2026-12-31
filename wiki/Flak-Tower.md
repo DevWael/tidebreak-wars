@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-**Turret that shoots down aircraft.**
+**Two quick guns on a tower of brick. The sky is closed.**
 
 ## What it is
 
-Turret that shoots down aircraft. It also stops missiles and rockets that fly near it. Needs power.
+It shoots at everything that flies, up to 90 m, and it also hits missiles and rockets that pass within 34 m. It needs power.
 
 - Stops missiles and rockets within 34 m
 
@@ -30,11 +30,17 @@ Turret that shoots down aircraft. It also stops missiles and rockets that fly ne
 
 ## How to use it
 
+- Beside the power plants and beside the [Tech Works](Tech-Works).
+- Two together stop three bombers.
+- Near the front it protects turrets from missiles.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | All aircraft | Soldiers, tanks, artillery |
+
+All aircraft. Soldiers, tanks and artillery beat it.
 
 | Damage a second | Aircraft |
 | --- | ---: |

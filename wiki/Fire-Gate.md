@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-**Cheap wall of fire.**
+**A gate with two ovens. It is not meant for passing through.**
 
 ## What it is
 
-Cheap wall of fire. Burns everybody who comes close. Put it at a ramp or a road.
+Cheap and short: flames up to 26 m. For soldiers it is the end of the way.
 
 <br clear="right">
 
@@ -27,11 +27,17 @@ Cheap wall of fire. Burns everybody who comes close. Put it at a ramp or a road.
 
 ## How to use it
 
+- On a ramp, in a street, between two rocks.
+- Behind a corner, so nobody shoots at it from far away.
+- Two beside each other close a road.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers | Tanks, artillery |
+
+Soldiers. Tanks and artillery shoot at it from where it is only warm.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |

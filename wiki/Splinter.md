@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Dry-Dock">Dry Dock</a></td></tr>
 </table>
 
-**Small, fast missile boat.**
+**A small boat with two large missiles. It never comes alone.**
 
 ## What it is
 
-Small, fast missile boat. Good in groups against big ships.
+Two thin hulls, yellow edges, a low cabin, and launchers that are too large for it. It is ready from the first [Dry Dock](Dry-Dock) on and costs 480.
+
+One of them is a toy. Six of them have sunk every kind of ship.
 
 ## Its special ability
 
@@ -33,11 +35,18 @@ Lasts 4 s; ready again after 20 s.
 
 ## How to use it
 
+- Always four or more.
+- Look for the largest ship and shoot at that one, all together.
+- Use the ability to come close and once more to leave.
+- Keep moving. It is thin.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Dovecote, Groundswell, tanks | Coxswain, turrets, drones |
+
+Large ships and tanks on the shore. A [Coxswain](Coxswain) with its quick gun is its natural enemy, turrets and drones are the others.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -45,4 +54,10 @@ Lasts 4 s; ready again after 20 s.
 
 ## At low and at high water
 
-Stops when the water is gone.
+It stops when the water is gone. Be in the harbour or in a channel by then.
+
+## Good together with
+
+- [Pike](Pike) below.
+- [Groundswell](Groundswell), which gives them something to look at.
+- [Bristler](Bristler) against drones.

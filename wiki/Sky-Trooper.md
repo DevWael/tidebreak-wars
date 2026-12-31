@@ -26,6 +26,8 @@ They are ready early, from the [Barracks](Barracks) alone. The training is short
 
 <br clear="right">
 
+![Sky Trooper from near](images/near-sky-trooper.webp)
+
 ## The plan
 
 ![Sky Trooper from the side, the front and above](images/plan-sky-trooper.webp)

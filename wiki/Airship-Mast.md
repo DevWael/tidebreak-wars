@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Builds drones, fighters and the Iron Zeppelin.**
+**A tower for a ship that never touches the water.**
 
 ## What it is
 
-Builds drones, fighters and the Iron Zeppelin. It has places for 2 fighters, where they land, reload and are repaired.
+The [Iron Zeppelin](Iron-Zeppelin) is tied up here. Below are 2 places for fighters, and drones are made in the basement. Everything that flies for the Soviet Union begins here.
 
 - Places for 2 jets
 
@@ -29,8 +29,14 @@ Builds drones, fighters and the Iron Zeppelin. It has places for 2 fighters, whe
 
 ## How to use it
 
+- Far back. An airship takes its time anyway.
+- Two [Comets](Comet) first.
+- A second mast for two more.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Bombers, artillery |
+
+Bombers and artillery. It is high, everybody sees it.

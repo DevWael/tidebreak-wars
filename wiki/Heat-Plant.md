@@ -12,11 +12,11 @@
 <tr><td><b>Built by</b></td><td><a href="Command-Bastion">Command Bastion</a></td></tr>
 </table>
 
-**Makes power for your base.**
+**Three chimneys, three boilers. The Soviet Union runs on it.**
 
 ## What it is
 
-Makes power for your base. Without enough power, everything works at half speed and some defences stop.
+It makes the power of the base. It is of brick, it is warm, and the cats know that. Without enough power everything works at half speed and some defences stop. The [Pillbox](Pillbox) does not care.
 
 <br clear="right">
 
@@ -26,8 +26,14 @@ Makes power for your base. Without enough power, everything works at half speed 
 
 ## How to use it
 
+- First building, and always one more than you need.
+- Spread them. One bomb should not find two.
+- In the middle of the base, not at the shore.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Fast vehicles, bombers, artillery |
+
+Fast vehicles, bombers, artillery. It has a little more strength than the one of NATO, and that is one more bomb.

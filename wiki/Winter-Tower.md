@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-**Freezes enemies.**
+**A tower of ice. It blows, and you stop.**
 
 ## What it is
 
-Freezes enemies. They get slower and slower, then they stop completely and take more damage. Needs power.
+A stream of cold goes out, up to 48 m. Enemies in it get slower and slower, then they stand, and frozen ones break easily. It needs power.
 
 <br clear="right">
 
@@ -28,11 +28,17 @@ Freezes enemies. They get slower and slower, then they stop completely and take 
 
 ## How to use it
 
+- Beside a gun. It holds, the gun hits.
+- At a narrow place.
+- With [Grenadiers](Grenadiers) behind a wall. Nobody runs away from their rockets now.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles | Artillery |
+
+Tanks and vehicles, one after the other. Artillery reaches further. Many at once get through.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |

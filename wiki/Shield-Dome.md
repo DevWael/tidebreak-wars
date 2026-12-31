@@ -13,15 +13,15 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Makes a shield, 30 m to each side.**
+**An umbrella against shells.**
 
 ## What it is
 
-Makes a shield, 30 m to each side. It stops shells, rockets, missiles and bombs until it is used up. Then it needs 50 seconds to come back. Needs power.
+It opens like one. Over the base stands a dome of light, 30 m to each side. Shells, rockets, missiles and bombs stop there until it is empty. Then it closes and has to fill up.
 
 - A dome 30 m to each side stops shells, rockets, missiles and bombs
 - The dome holds 3,000 damage
-- An empty dome needs 60 s to come back
+- It fills by 60 a second: an empty dome needs 50 s to come back
 
 <br clear="right">
 
@@ -31,8 +31,14 @@ Makes a shield, 30 m to each side. It stops shells, rockets, missiles and bombs 
 
 ## How to use it
 
+- Over power plants, not over turrets.
+- Two that cover each other never close at the same time.
+- When it closes, repair what is below.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Tanks inside the shield, lasers, lightning |
+
+It has no gun. Who walks in under it shoots as he likes. Beams and lightning go through.

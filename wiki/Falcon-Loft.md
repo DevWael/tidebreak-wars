@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Foundry">Foundry</a></td></tr>
 </table>
 
-**Home of 5 small attack drones.**
+**Five falcons sit on the tower and wait for a reason.**
 
 ## What it is
 
-Home of 5 small attack drones. They attack enemies who come near and fly back to reload. Needs power.
+A round tower of small windows, a great bird on the roof, and five drones that rise by themselves when something comes near. They strike, come home and load. They fly 95 m.
 
 <br clear="right">
 
@@ -28,11 +28,17 @@ Home of 5 small attack drones. They attack enemies who come near and fly back to
 
 ## How to use it
 
+- Early and in the middle: it reaches all doors of the base.
+- With a gun for what has a laser.
+- Near a vent it hunts raiders.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers, vehicles | Lasers, jammers, large groups |
+
+Soldiers and vehicles. Lasers, jammers and large groups are too much for five.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

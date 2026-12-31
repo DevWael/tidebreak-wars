@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Hunter submarine.**
+**A hunter below the water. It hears others before they hear it.**
 
 ## What it is
 
-Hunter submarine. It finds other submarines and is hard to find. It has no gun for targets on land.
+Dark, smooth, a line of blue light along the side. The mouth is always a little open, as with the fish. It finds other submarines up to 55 m away, and sonar finds it only from much nearer than others.
+
+It has torpedoes and nothing else. What stands on land is no business of a fish.
 
 - Under water it is found only from 10 m, or by sonar
 - Finds submarines up to 55 m away
@@ -38,11 +40,18 @@ Lasts 10 s; ready again after 40 s.
 
 ## How to use it
 
+- Put one in front of your harbour and one in front of theirs.
+- Hunt submarines first, large ships after that.
+- Stay in deep water, and still.
+- The ability hides it for ten seconds.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Ships, submarines | Scout drones |
+
+Ships and submarines. A scout drone on a sweep finds it. It can do nothing against the shore.
 
 | Damage a second | Ships | Buildings |
 | --- | ---: | ---: |
@@ -50,4 +59,10 @@ Lasts 10 s; ready again after 40 s.
 
 ## At low and at high water
 
-Can hide only in deep water.
+Deep channels stay deep at low water. There it can hide all day.
+
+## Good together with
+
+- [Lamplighter](Lamplighter) above it.
+- [Dovecote](Dovecote), which it guards.
+- [Harpoon Pier](Harpoon-Pier), which holds a ship until it arrives.

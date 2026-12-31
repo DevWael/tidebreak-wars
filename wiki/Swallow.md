@@ -13,11 +13,11 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-**Light jet for the air and the ground.**
+**A light jet that takes both: aircraft and tanks.**
 
 ## What it is
 
-Light jet for the air and the ground. Its flares stop one missile every 5 seconds.
+Thin wings like a bow, a red throat, small tails. It turns more quickly than others and carries decoys: one missile every 5 seconds flies into nothing.
 
 - Flies 17 m above the ground
 - A jet: it needs a free place on an airfield
@@ -39,12 +39,29 @@ Lasts 5 s; ready again after 30 s.
 
 ## How to use it
 
+- One kind of jet for everything, so you need only one [Airfield](Airfield).
+- Shoot down a drone on the way to a tank.
+- Come from the side and leave to the other.
+- Do not fly over ships with flak.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Aircraft, tanks, vehicles | Two fighters at once, guns of ships |
 
+Aircraft, tanks, vehicles. Two fighters at once are more than its decoys can take, and the guns of ships do not fire missiles.
+
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Swallow missiles | 36 | **145** | **145** | **145** | **145** | 109 |
+
+## At low and at high water
+
+It flies at every water.
+
+## Good together with
+
+- [Cuirassier](Cuirassier) and [Blade Dancer](Blade-Dancer) below it.
+- [Ricochet](Ricochet) at sea.
+- [Skyguard Battery](Skyguard-Battery) at home.

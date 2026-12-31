@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Heat-Plant">Heat Plant</a></td></tr>
 </table>
 
-**Trains soldiers.**
+**Left, right, and out of the door.**
 
 ## What it is
 
-Trains soldiers. Also heals soldiers who stand near it.
+A hall with a gold gear over the entrance and two loudspeakers on the roof. It trains the soldiers of the Soviet Union and heals those who stand near it.
 
 <br clear="right">
 
@@ -27,8 +27,14 @@ Trains soldiers. Also heals soldiers who stand near it.
 
 ## How to use it
 
+- Early. [Conscripts](Conscripts) are the cheapest guards of a vent.
+- The [Flak Tower](Flak-Tower) and the [Fire Gate](Fire-Gate) need it.
+- Two halls make an army of soldiers in two minutes.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Tanks, bombers, artillery |
+
+Tanks, bombers, artillery.

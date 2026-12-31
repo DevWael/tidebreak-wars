@@ -26,6 +26,8 @@ Whoever does not move is hard to see. A Longshot who lies still for two seconds 
 
 <br clear="right">
 
+![Longshot from near](images/near-longshot.webp)
+
 ## The plan
 
 ![Longshot from the side, the front and above](images/plan-longshot.webp)

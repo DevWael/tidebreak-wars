@@ -17,7 +17,9 @@
 
 ## What it is
 
-Seven small jets that fly as one long dragon. Each jet that falls makes it shorter and weaker.
+Red and gold, a head with horns, six parts of a body. They were built for a festival. They turn as one, dive as one and come up as one, and each has two guns.
+
+Each one that falls makes the dragon shorter.
 
 - One squad is 7 aircraft
 - Flies 18 m above the ground
@@ -39,12 +41,28 @@ Lasts 5 s; ready again after 30 s.
 
 ## How to use it
 
+- Attack soldiers, vehicles and drones. It passes over them once, and seven shoot.
+- Fly home before the tail is gone. A short dragon is a small jet.
+- The ability is for leaving.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers, vehicles, aircraft | Flak, guns that hit many at once |
 
+Soldiers, vehicles, aircraft. Flak and everything that hits many at once shortens it quickly.
+
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Guns of the dragon | 220 | 165 | 110 | 165 | 132 | **330** |
+
+## At low and at high water
+
+It flies at any water. Over the flats, where nothing hides, it is at its best.
+
+## Good together with
+
+- [Conscripts](Conscripts) with [Thunder Drummer](Thunder-Drummer) below. There is a lot of music in this army.
+- [Static](Static) against missiles.
+- [Firework Battery](Firework-Battery) at home.

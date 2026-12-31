@@ -14,15 +14,19 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Its shot flies very far and goes through all enemies in a line.**
+**A gun with two horns. The shot goes through everything in a line.**
 
 ## What it is
 
-Its shot flies very far and goes through all enemies in a line. It has to stand and charge for two seconds first.
+Two blue rails stand out in front like the horns of a bull. For two seconds they get brighter, and then the shot is already at the horizon. What stood in between has a hole.
+
+It reaches 82 m. It has to stand still while it charges, and everybody sees a red line that gets thicker.
 
 - Drives over enemy soldiers
 
 <br clear="right">
+
+![Longhorn from near](images/near-longhorn.webp)
 
 ## The plan
 
@@ -30,11 +34,18 @@ Its shot flies very far and goes through all enemies in a line. It has to stand 
 
 ## How to use it
 
+- Look for lines: a column on a road, tanks one behind the other, a ramp.
+- Shoot along the front, not across it.
+- Stay far away. After the shot it needs time.
+- When you see the red line yourself, drive to the side. There is time.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles, ships | Fast vehicles, soldiers |
+
+Tanks, vehicles, ships, many at once. Fast vehicles are gone before the shot. Soldiers stand too far apart, and close to it they win.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -42,4 +53,10 @@ Its shot flies very far and goes through all enemies in a line. It has to stand 
 
 ## At low and at high water
 
-Drowns on low ground when the sea comes.
+It drowns on low ground. On a high shore it looks over the whole bay, and ships love to sail in lines.
+
+## Good together with
+
+- [Exo Ranger](Exo-Ranger) against soldiers.
+- [Lightkeeper](Lightkeeper).
+- [Gull Drone](Gull-Drone), to find the line.

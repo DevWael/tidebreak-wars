@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Repairs ships near it.**
+**A workshop with a kitchen and a lighthouse. Ships come back from it whole.**
 
 ## What it is
 
-Repairs ships near it. When it lies near your base, it also gives the base 45 power.
+Two chimneys, two cranes, warm windows, a smell of soup. It repairs all ships near it. When it lies close to your base, a cable goes over, and the base has more power.
 
 - Repairs friends within 36 m
 - Gives 45 power when it lies within 110 m of your base
@@ -30,12 +30,24 @@ Repairs ships near it. When it lies near your base, it also gives the base 45 po
 
 ## How to use it
 
+- Keep it behind the fleet and bring the hurt ones to it.
+- At the beginning let it lie at home. It saves a power plant.
+- Move it early. It is slow and has no weapon.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | All ships, submarines, bombers |
 
+Everybody beats it. It wins by what others do afterwards.
+
 ## At low and at high water
 
-Stops when the water is gone.
+It stops when the water is gone. In the channel beside the base it still repairs and still gives power.
+
+## Good together with
+
+- [Lamplighter](Lamplighter) and [Coxswain](Coxswain).
+- [Windmill Coil](Windmill-Coil): together they feed half a base.
+- [Stork](Stork), for those on land.

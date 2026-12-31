@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-**Strong fighter jet with 5 heavy missiles.**
+**A fighter that flies straight at you.**
 
 ## What it is
 
-Strong fighter jet with 5 heavy missiles. It shoots down aircraft and protects your base by itself.
+A tube of steel with an open mouth and a red glow behind. It is heavier than the [Kestrel](Kestrel), a little slower, and it takes more hits.
+
+It carries 5 heavy missiles and guards your base by itself.
 
 - Flies 17 m above the ground
 - A jet: it needs a free place on an airfield
@@ -38,12 +40,29 @@ Lasts 5 s; ready again after 30 s.
 
 ## How to use it
 
+- Two at home keep bombers away.
+- Meet the enemy head-on: with the ability it takes less damage and loads faster for five seconds.
+- Fly with the [Iron Zeppelin](Iron-Zeppelin).
+- Keep away from turrets against aircraft.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | All aircraft | Anti-air turrets, warships |
 
+Everything that flies. It cannot shoot at the ground.
+
 | Damage a second | Aircraft |
 | --- | ---: |
 | Heavy air missiles | **115** |
+
+## At low and at high water
+
+It flies at every water.
+
+## Good together with
+
+- [Airship Mast](Airship-Mast), where it lives.
+- [Flak Tower](Flak-Tower): chase the enemy over it.
+- [Blizzard](Blizzard) of Russia and other bombers.

@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-**Turret that shoots down aircraft.**
+**Four missiles at a time. Aircraft turn round when they see it.**
 
 ## What it is
 
-Turret that shoots down aircraft. Fires 4 missiles at a time. Needs power.
+Two boxes of tubes and a small dish. It fires four missiles at once, up to 95 m far. It needs power and shoots only at what flies.
 
 <br clear="right">
 
@@ -28,11 +28,17 @@ Turret that shoots down aircraft. Fires 4 missiles at a time. Needs power.
 
 ## How to use it
 
+- One beside the power plants, one beside the [Radar Uplink](Radar-Uplink).
+- Two together against an [Iron Zeppelin](Iron-Zeppelin).
+- Before the first jet comes, not after it.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | All aircraft | Soldiers, tanks, artillery |
+
+All aircraft. Everything that walks or drives beats it, so it stands behind the other turrets.
 
 | Damage a second | Aircraft |
 | --- | ---: |

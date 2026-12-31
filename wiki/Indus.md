@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**A heavy tank that can swim.**
+**The tank that swims. High water is just another road.**
 
 ## What it is
 
-A heavy tank that can swim. In the water it is slow and easier to destroy.
+A real heavy tank with a boat on each side and a tall pipe for air. It is named after the river, and it crosses it.
+
+In the water it is slower, 60% of its speed, and takes more damage. It shoots all the same.
 
 - Drives over enemy soldiers
 - Swims at 60% of its speed
@@ -31,11 +33,18 @@ A heavy tank that can swim. In the water it is slow and easier to destroy.
 
 ## How to use it
 
+- Attack at high water, when the enemy has sent his tanks home.
+- Swim the short way and come out at the beach behind the turrets.
+- On land use it like every other tank.
+- Do not stop in the middle.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles | Warships |
+
+Tanks and vehicles. While it swims, warships beat it easily.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -43,4 +52,10 @@ A heavy tank that can swim. In the water it is slow and easier to destroy.
 
 ## At low and at high water
 
-Drives on land and swims in the sea.
+It has both. That is why it costs more than other tanks.
+
+## Good together with
+
+- [Lamplighter](Lamplighter) or [Saltkeep](Saltkeep), which keep the ships away.
+- [Summit Guard](Summit-Guard), who marks the target from above.
+- [Markhor](Markhor) on land.

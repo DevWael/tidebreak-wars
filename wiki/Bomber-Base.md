@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Sends a big bomber with the strongest bomb in the game.**
+**One old aircraft, one bomb. The strongest there is.**
 
 ## What it is
 
-Sends a big bomber with the strongest bomb in the game. The enemy can shoot the bomber down on the way. Needs power, and time to get ready.
+A big bomber with four engines waits here, and beside it lies something red. The bomb is stronger than the missile of a silo. The aircraft is slow, and everybody sees it come.
 
 <br clear="right">
 
@@ -27,8 +27,14 @@ Sends a big bomber with the strongest bomb in the game. The enemy can shoot the 
 
 ## How to use it
 
+- Break the anti-air on the way before it starts.
+- Let [Comets](Comet) fly in front.
+- Choose the middle of the base. It is large enough for the edges.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Enemy bases | Anti-air, fighters |
+
+Whole bases. Fighters and anti-air can shoot the bomber down on the way. It has a lot of strength, so one battery is not enough. If you are the target: two fighters are worth more now than ten tanks.

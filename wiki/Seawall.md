@@ -14,15 +14,17 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Carries a dome of energy.**
+**A ship that carries a roof for everybody.**
 
 ## What it is
 
-Carries a dome of energy. The dome stops shots at all ships and units under it.
+Two rows of blue plates along the sides and a wheel in the middle that hums. Around it stands a dome of light. Shells, rockets, missiles and bombs from outside stop there, until it is empty.
+
+Beams, lightning, flames and torpedoes pass.
 
 - A dome 30 m to each side stops shells, rockets, missiles and bombs
 - The dome holds 2,200 damage
-- An empty dome needs 45 s to come back
+- It fills by 45 a second: an empty dome needs 49 s to come back
 
 <br clear="right">
 
@@ -32,11 +34,18 @@ Carries a dome of energy. The dome stops shots at all ships and units under it.
 
 ## How to use it
 
+- In the middle of the fleet, close to the others.
+- Near the shore, over a landing or over your harbour.
+- When the dome is gone, go back and wait. It comes again.
+- Boats that sail in under the dome must be stopped by others.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Drones, soldiers | Submarines, bombers, tanks |
+
+Drones and soldiers. Submarines, bombs in numbers and tanks at close range beat it.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -44,4 +53,10 @@ Carries a dome of energy. The dome stops shots at all ships and units under it.
 
 ## At low and at high water
 
-Stops when the water is gone.
+It stops when the water is gone, and the dome still works. Beside the base that is a gift.
+
+## Good together with
+
+- [Drawbridge](Drawbridge) on the way to a beach.
+- [Lamplighter](Lamplighter) under the dome.
+- [Moray](Moray) against torpedoes from others.

@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Fusion-Plant">Fusion Plant</a></td></tr>
 </table>
 
-**Earns money all the time, without a vent.**
+**Pipes, balls, a flame. It earns money without going anywhere.**
 
 ## What it is
 
-Earns money all the time, without a vent. Each further one in the same base earns less. It burns everything near it when it falls.
+It needs no vent and no gold, only a place in the base. It pays 420 a minute. A second one in the same base pays less, a third still less.
+
+When it falls it burns everything near it.
 
 <br clear="right">
 
@@ -28,8 +30,14 @@ Earns money all the time, without a vent. Each further one in the same base earn
 
 ## How to use it
 
+- When all vents are taken.
+- One in each base, not four in one.
+- With empty ground around it.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Engineers, bombers, artillery |
+
+Engineers, bombers, artillery. Beside a power plant it is a match beside straw.

@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Fires 3 missiles.**
+**A cave at the shore. The submarine inside has three missiles.**
 
 ## What it is
 
-Fires 3 missiles. You choose a target for each one. Build it in deep water. Needs power, and time to get ready.
+France hides its big weapon in the water. You choose three places, one for each missile. Three smaller blasts, and no ground that stays dangerous.
 
 <br clear="right">
 
@@ -28,8 +28,14 @@ Fires 3 missiles. You choose a target for each one. Build it in deep water. Need
 
 ## How to use it
 
+- Build it in deep water, behind your fleet.
+- Three power plants, or a silo, a radar and a refinery: three different things.
+- All three on one place, when it must be gone.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Buildings | Ships |
+
+Buildings far apart from each other. Ships of the enemy come for it, so guard the water in front.

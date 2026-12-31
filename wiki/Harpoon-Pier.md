@@ -15,11 +15,11 @@
 <tr><td><b>Needs</b></td><td><a href="Naval-Yard">Naval Yard</a></td></tr>
 </table>
 
-**Defence in the water.**
+**A platform in the water with a very large harpoon.**
 
 ## What it is
 
-Defence in the water. Its harpoons damage ships and submarines and hold them in place for a moment. Needs power.
+Four legs, four lamps, and a bow that is pulled by a motor. The harpoon hits ships and submarines and holds them for a moment. It hears submarines within 50 m. It needs power.
 
 - Finds submarines up to 50 m away
 
@@ -31,11 +31,17 @@ Defence in the water. Its harpoons damage ships and submarines and hold them in 
 
 ## How to use it
 
+- In front of the [Naval Yard](Naval-Yard).
+- In a narrow lane: whoever is held closes it for all others.
+- Together with ships that shoot while it holds.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Ships, submarines | Tanks, hovercraft, aircraft |
+
+Ships and submarines. At low water tanks drive up to it, and it has nothing for them.
 
 | Damage a second | Ships | Buildings |
 | --- | ---: | ---: |

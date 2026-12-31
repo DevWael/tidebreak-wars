@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Ship with 6 attack drones.**
+**A ship with six drones that rise together and come home together.**
 
 ## What it is
 
-Ship with 6 attack drones. They hit one target from very far away and fly back.
+A large round house of blue windows stands on the deck, and in each window sits a drone. They fly up to 130 m, fall on one target, and return to their windows.
+
+The lead drone shows the nearest enemy building for twelve seconds.
 
 ## Its special ability
 
@@ -34,11 +36,18 @@ Lasts 12 s; ready again after 28 s; works 30 m around.
 
 ## How to use it
 
+- Lie far out in deep water.
+- Lead drone first, then the rest.
+- Take turrets and soldiers. Then the army can land.
+- Let somebody guard it. It has no other weapon.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers, turrets, tanks | Splinter, submarines, anti-air |
+
+Soldiers, turrets, tanks. Small boats, submarines and anti-air beat it. A [Static](Static) or a [Flak Tower](Flak-Tower) at the target eats the drones.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -46,4 +55,10 @@ Lasts 12 s; ready again after 28 s; works 30 m around.
 
 ## At low and at high water
 
-Stay in deep water. It can attack from there at any time.
+In a deep channel it can attack at any water.
+
+## Good together with
+
+- [Coxswain](Coxswain) and [Moray](Moray) as guards.
+- [Drawbridge](Drawbridge), when the turrets are gone.
+- [Hacker](Hacker) at the flak.

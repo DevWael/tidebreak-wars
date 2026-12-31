@@ -14,16 +14,20 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Walks on four long legs over cliffs and through the sea.**
+**Four long legs. The sea reaches to its knees.**
 
 ## What it is
 
-Walks on four long legs over cliffs and through the sea. Shoots at drones too.
+A small cabin high above the ground, two guns under it, and legs with blue lights. It walks up a cliff, over a wall and through the sea, and always looks as if it were looking for something it had dropped.
+
+The guns fire explosive shells and can also shoot at drones.
 
 - Climbs cliffs, up to 48 m in one go
 - Walks through the sea
 
 <br clear="right">
+
+![Strider from near](images/near-strider.webp)
 
 ## The plan
 
@@ -31,11 +35,18 @@ Walks on four long legs over cliffs and through the sea. Shoots at drones too.
 
 ## How to use it
 
+- Come from a side that has no road.
+- Stand on a cliff and shoot down.
+- Hunt soldiers and light vehicles. Leave tanks to others.
+- Walk through the sea at high water, when all guards look at ships.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers, vehicles, drones | Tanks, missile soldiers |
+
+Soldiers, vehicles, drones. Heavy tanks and soldiers with missiles beat it: a tall thing is easy to see.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -43,4 +54,10 @@ Walks on four long legs over cliffs and through the sea. Shoots at drones too.
 
 ## At low and at high water
 
-Walks on land and through the sea.
+It walks at every water. In the sea it stands on the ground, it does not swim.
+
+## Good together with
+
+- [Skiff Lancer](Skiff-Lancer) and [Longlight](Longlight), who also do not wait for the tide.
+- [Sky Trooper](Sky-Trooper) on the same cliff.
+- [Halberd](Halberd) at low water.

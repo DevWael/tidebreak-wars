@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Very strong and slow tank with two guns.**
+**Two guns, thick armour, no hurry. The main tank of the Soviet Union.**
 
 ## What it is
 
-Very strong and slow tank with two guns. It can drive over soldiers.
+A wide hull, a round turret with a star, two guns beside each other and a red barrel behind. It is heavier than the [Halberd](Halberd) and has more strength, 1,850 against 1,200.
+
+It is slow. People who build it say that it was never meant to run away.
 
 - Drives over enemy soldiers
 
@@ -36,11 +38,18 @@ Lasts 4 s; ready again after 25 s.
 
 ## How to use it
 
+- Come with many, on one road, and do not stop on the way.
+- Get close. Its guns reach 52 m, a little less than those of NATO.
+- The ability makes it faster and tougher for four seconds. Use it to close the last part of the way, or to drive over a line of soldiers.
+- Leave early. A slow tank needs a long time to come home before the water.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles, ships | Missile soldiers, attack drones |
+
+Tanks, vehicles, ships. Soldiers with missiles beat it for little money, and so do drones that fall from above. A [Longhorn](Longhorn) shoots through three of them at once.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -48,4 +57,10 @@ Lasts 4 s; ready again after 25 s.
 
 ## At low and at high water
 
-Drowns on low ground when the sea comes.
+Low water is short for it. Look at the clock: if the way back is longer than the time, stay on high ground.
+
+## Good together with
+
+- [Conscripts](Conscripts) around it.
+- [Flak Tower](Flak-Tower) at home and [Static](Static) on the way, against drones.
+- [Sappers](Sappers) behind it.

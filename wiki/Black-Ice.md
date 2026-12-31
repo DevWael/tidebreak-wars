@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Ice grows on enemy ships near it until they cannot move.**
+**Winter with a chimney. Ships near it stop.**
 
 ## What it is
 
-Ice grows on enemy ships near it until they cannot move. Keep it close to them.
+Blue ice grows out of its deck, taller than the bridge. It grows on others, too: every enemy ship near it gets slower and then stands fast. It can still shoot, but it goes nowhere.
+
+It has 3,400 strength, more than any other ship of its size.
 
 - Within 42 m, enemies: ice grows on its hull
 
@@ -30,11 +32,17 @@ Ice grows on enemy ships near it until they cannot move. Keep it close to them.
 
 ## How to use it
 
+- Sail into the middle of the enemy fleet and stay there.
+- Let others shoot at what stands.
+- Close the mouth of a harbour with it.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Splinter, Coxswain, hovercraft | Groundswell, bombers, tanks |
+
+Small boats and hovercraft, whose only armour is their speed. Long guns that keep away, bombers and tanks on the shore beat it.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -42,4 +50,10 @@ Ice grows on enemy ships near it until they cannot move. Keep it close to them.
 
 ## At low and at high water
 
-Stops when the water is gone.
+It stops when the water is gone. A narrow channel at low water is a good place: nobody can keep his distance.
+
+## Good together with
+
+- [Groundswell](Groundswell), which hits what cannot move.
+- [Pike](Pike).
+- [Icebreaker](Icebreaker) for the shallow part.

@@ -13,11 +13,13 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Builds the Domna in the open.**
+**Two iron towers, rails, and heat that one can see.**
 
 ## What it is
 
-Builds the Domna in the open. Everybody hears it.
+Here the [Domna](Domna) is cast, piece by piece. The cranes set one part on the other, and the whole coast hears it.
+
+A player has only one pit and one Domna.
 
 - One at a time
 
@@ -29,11 +31,17 @@ Builds the Domna in the open. Everybody hears it.
 
 ## How to use it
 
+- In the middle of the base, with [flak towers](Flak-Tower) on two sides.
+- [Sappers](Sappers) can repair it while the work goes on.
+- Keep money ready. A pit that waits is only a hole.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Bombers, artillery, tanks |
+
+Bombers, artillery, tanks. Attack it early: it has less strength than what comes out of it.
 
 ## At low and at high water
 

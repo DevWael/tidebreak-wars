@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Fast, with a big gun.**
+**Six wheels, a big gun, and a second magazine for the moment that counts.**
 
 ## What it is
 
-Fast, with a big gun. Its ability lets it shoot three times as fast for four seconds.
+Brown and green, a feather of steel on the turret, wheels that are nearly as high as the driver. It has the gun of a tank on a car that is twice as quick.
+
+The second magazine empties in four seconds. After that the crew has nothing in hand but an excuse.
 
 ## Its special ability
 
@@ -34,11 +36,18 @@ Lasts 4 s; ready again after 24 s.
 
 ## How to use it
 
+- Drive round the tanks and hit them from the side.
+- Use the ability at once, on one target, then leave.
+- Go with three. The first burst decides.
+- Do not stay for a long duel.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles | Missile soldiers, turrets |
+
+Tanks and vehicles, if it is quick. Soldiers with missiles and turrets punish it, and a heavy tank that is still alive after the burst wins.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -46,4 +55,10 @@ Lasts 4 s; ready again after 24 s.
 
 ## At low and at high water
 
-Drowns on low ground when the sea comes.
+It is fast enough to use the last minute of low water, when nobody else dares to. It cannot swim.
+
+## Good together with
+
+- [Gun Truck](Gun-Truck), which holds the enemy in place.
+- [Swallow](Swallow) above it.
+- [Riflemen](Riflemen) against missiles.

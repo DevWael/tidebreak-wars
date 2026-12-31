@@ -12,11 +12,13 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-**Flies very high in a circle and sees far.**
+**It has not landed for weeks. Nobody needs it to.**
 
 ## What it is
 
-Flies very high in a circle and sees far. Enemies in its light take more damage, and your Pharos hits harder. No weapon.
+Two very long wings of dark blue glass and a thin body between them. It drinks sunlight and circles high above everything, at 46 m. It sees 185 m, further than anything else in the game.
+
+Its mirrors throw light down: enemies in it take more damage.
 
 - Flies 46 m above the ground
 - A jet: it needs no field and circles over a place
@@ -31,8 +33,25 @@ Flies very high in a circle and sees far. Enemies in its light take more damage,
 
 ## How to use it
 
+- Send it over the place where the fight will be. It stays.
+- Leave one over your own coast as a watch.
+- Build a [Pharos](Pharos) below: it hits harder in this light.
+- Bring it away when fighters come.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Hidden units | Fighters, anti-air missiles |
+
+It has no weapon. It finds hidden units. Fighters and missiles against aircraft reach it, rifles do not.
+
+## At low and at high water
+
+Over the open sea it sees every ship long before it arrives.
+
+## Good together with
+
+- [Pharos](Pharos) and [Noonday](Noonday): all of them work with mirrors.
+- [Thunderhead](Thunderhead), which needs eyes.
+- [Bulwark](Bulwark), which finally knows what is behind the hill.

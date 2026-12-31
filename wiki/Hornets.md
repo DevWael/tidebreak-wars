@@ -13,11 +13,11 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-**Four drones that crash into a target and explode.**
+**Four drones, one flight, no way back.**
 
 ## What it is
 
-Four drones that crash into a target and explode. You can use them only once.
+Yellow and black, thin wings, a sharp nose. They come as four, they choose one target, and they are the ammunition.
 
 - One squad is 4 aircraft
 - Flies 10 m above the ground
@@ -37,12 +37,29 @@ Lasts 5 s; ready again after 25 s.
 
 ## How to use it
 
+- Send several swarms at once at one tank or one ship.
+- Fly around soldiers with rifles.
+- The ability makes them faster and harder to hit for the last part.
+- They cost 320. A tank costs more. That is the whole plan.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles, ships | Soldiers with rifles, lasers, jammers |
 
+Tanks, vehicles, ships. A [Lightkeeper](Lightkeeper) burns them, a [Hush](Hush) confuses them, and rifles hit them.
+
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Explosive charge | 35 | **142** | **142** | **142** | 106 |
+
+## At low and at high water
+
+At high water send them at ships in the bay.
+
+## Good together with
+
+- [Codebreaker](Codebreaker), who switches off the turret on the way.
+- [Bulwark](Bulwark) on the ground at the same time.
+- [Sparrow Drone](Sparrow-Drone), to know where there is a laser.

@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Sends most of every beam and lightning aimed at it back to the enemy who shot.**
+**Shoot at it with light, and you shoot at yourself.**
 
 ## What it is
 
-Sends most of every beam and lightning aimed at it back to the enemy who shot.
+A dome of small green mirrors, set by hand, with a gold edge. A beam or lightning that hits it goes back to where it came from, 75 of every 100 points of it.
+
+The lance in front shoots light as well. It has nobody to throw it back.
 
 - Drives over enemy soldiers
 - Gives 75% of a beam or lightning back
@@ -31,11 +33,17 @@ Sends most of every beam and lightning aimed at it back to the enemy who shot.
 
 ## How to use it
 
+- Put it in front against NATO. Half of what they have is light.
+- Drive it at a [Lens Tower](Lens-Tower) or a [Refractor](Refractor) and wait.
+- Do not send it at old guns. A shell is a shell.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Lasers, lightning, tanks | Missile soldiers, artillery |
+
+Lasers, lightning, tanks. Soldiers with missiles and artillery do not notice the mirrors.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -43,4 +51,10 @@ Sends most of every beam and lightning aimed at it back to the enemy who shot.
 
 ## At low and at high water
 
-Drowns on low ground when the sea comes.
+It drowns on low ground. On a sunny day everybody sees it from far away.
+
+## Good together with
+
+- [Drone Truck](Drone-Truck) behind it.
+- [Static](Static) against missiles.
+- [Falconer](Falconer), who looks after the soldiers.

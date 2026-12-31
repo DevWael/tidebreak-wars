@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a> or <a href="Dry-Dock">Dry Dock</a></td></tr>
 </table>
 
-**Fast boat that also drives on land.**
+**A dark boat that drives up the beach. You see it when it is already there.**
 
 ## What it is
 
-Fast boat that also drives on land. Enemies see it only when it is close or shoots.
+Low, blue-black, a small cabin with yellow windows, and at the back people sit on their bags and say nothing. The boat has wheels in its belly, so the beach is not the end of the way.
+
+Enemies see it only from 50 m or when it shoots.
 
 - Hidden: enemies see it only from 50 m, or when it shoots
 
@@ -35,11 +37,18 @@ Lasts 4 s; ready again after 20 s.
 
 ## How to use it
 
+- Go around by water and come out behind the base.
+- Hit what is alone: an extractor, a refinery, a power plant.
+- Leave with the ability, back into the sea.
+- Two groups at two places are worse for the enemy than one large one.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Buildings, soldiers, ships | Tanks, turrets |
+
+Buildings, soldiers and small ships. Tanks and turrets are too strong. Scout drones find it early.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -47,4 +56,10 @@ Lasts 4 s; ready again after 20 s.
 
 ## At low and at high water
 
-Drives on land and on water.
+At high water every coast is a door. At low water it drives over the flats, where nobody expects a boat.
+
+## Good together with
+
+- [Night Net](Night-Net), which closes the lane behind it.
+- [Mole](Mole), who comes from below at the same time.
+- [Turtle](Turtle) at the front.

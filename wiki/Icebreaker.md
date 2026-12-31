@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Makes a road of ice over shallow sea.**
+**A ship on tracks that builds its own road of ice.**
 
 ## What it is
 
-Makes a road of ice over shallow sea. Your tanks and soldiers can follow it for 50 seconds. Its gun slows enemies down.
+Bow, chimney, bridge, and under it the tracks of a tank. In the tanks behind the bridge is cold. It lets it out, and the shallow sea around it freezes hard enough for a [Bulwark](Bulwark).
+
+The road stays for 50 seconds. After that it is water again. The gun is cold too and slows down whoever it hits.
 
 - Drives over enemy soldiers
 - Shallow water freezes around it, and others can drive there
@@ -31,11 +33,18 @@ Makes a road of ice over shallow sea. Your tanks and soldiers can follow it for 
 
 ## How to use it
 
+- Drive in front and let the others follow closely.
+- Cross where the enemy trusts the water.
+- Look at the ice: over your tank stands how long it still holds.
+- Deep water does not freeze. The road goes only over ground that is dry at low water.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles | Fire |
+
+Tanks and vehicles, whom it makes slow. Fire is bad for it and worse for its road.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -45,4 +54,10 @@ Makes a road of ice over shallow sea. Your tanks and soldiers can follow it for 
 
 ## At low and at high water
 
-Drives on land and on water.
+At high water it is more useful than at low water. That can be said of no other tank.
+
+## Good together with
+
+- [Bulwark](Bulwark) and [Furnace](Furnace) on the road.
+- [Frost Walker](Frost-Walker), who needs no road.
+- [Black Ice](Black-Ice), for the deep part.

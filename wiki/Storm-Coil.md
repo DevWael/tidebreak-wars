@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Lightning tower.**
+**Black horns, a violet ball, and hair that stands up.**
 
 ## What it is
 
-Lightning tower. Its lightning hits one enemy and jumps to 3 more. Put Sappers beside it: then it reaches further and needs no power.
+Its lightning hits one enemy and jumps to three more. Two crews of [Sappers](Sappers) beside it charge it by hand: then it reaches further and works without power.
 
 <br clear="right">
 
@@ -28,11 +28,17 @@ Lightning tower. Its lightning hits one enemy and jumps to 3 more. Put Sappers b
 
 ## How to use it
 
+- Where tanks come in groups.
+- One or two crews of Sappers beside it, always.
+- Behind a [Pillbox](Pillbox), which takes the first hits.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Groups of vehicles, groups of tanks | Artillery |
+
+Groups of vehicles and tanks. It reaches 62 m. Artillery and a single strong tank beat it.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |

@@ -14,11 +14,11 @@
 <tr><td><b>Built by</b></td><td><a href="Harbour-Command">Harbour Command</a></td></tr>
 </table>
 
-**Earns money all the time.**
+**A tower on a hot spring in the ground. It earns money day and night.**
 
 ## What it is
 
-Earns money all the time. Build it on a vent that you hold.
+At some places hot salt water comes out of the ground, and what is in it is worth a lot. An extractor stands on such a vent and pays 720 a minute. Where there is gold on the map as well, it pays a little less.
 
 <br clear="right">
 
@@ -28,8 +28,15 @@ Earns money all the time. Build it on a vent that you hold.
 
 ## How to use it
 
+- Take the vents near you first, with a fast vehicle that goes ahead.
+- Build one more before you build one more tank.
+- A turret beside it is cheaper than a new extractor.
+- Some vents lie on low ground. There it needs sea legs, or it stops when the sea comes.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Fast vehicles, engineers |
+
+It cannot defend itself. Two [Mules](Mule) break it in a short time, and engineers take it. A hacker lets it work for the other side for some seconds.

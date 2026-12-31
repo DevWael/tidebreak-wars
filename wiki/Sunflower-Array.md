@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Burns the ground with a beam from space.**
+**Mirrors in space open like petals. Then there is a second sun.**
 
 ## What it is
 
-Burns the ground with a beam from space. The beam follows your mouse. Needs power, and time to get ready.
+A beam comes down and follows your mouse for sixteen seconds. Where it rests, things melt. Where it passes, they only burn.
 
 <br clear="right">
 
@@ -27,8 +27,14 @@ Burns the ground with a beam from space. The beam follows your mouse. Needs powe
 
 ## How to use it
 
+- Rest on one building until it is gone, then go to the next.
+- Follow slow units. They cannot leave the light.
+- Do not draw circles. It looks good and does little.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Buildings, slow units | — |
+
+Buildings and slow units. Whoever sees the light coming drives across its way, not along it.

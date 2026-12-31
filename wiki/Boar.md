@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-**Flying tank with rockets and a lot of health.**
+**A tank that somebody hung under a rotor.**
 
 ## What it is
 
-Flying tank with rockets and a lot of health. When it is hurt it lands and repairs itself. On the ground everybody can hit it.
+Steel plates, two tusks, small red eyes, rockets under short wings. It is loud, slow and hard to bring down.
+
+When it is hurt it simply lands and repairs itself. Then everybody can hit it, so it looks for a quiet place first.
 
 - Flies 10 m above the ground
 - Can land anywhere. On the ground tanks hit it too
@@ -36,12 +38,29 @@ Needs 1.2 s to begin; ready again after 3 s.
 
 ## How to use it
 
+- Fly over the front and break what stands behind it.
+- Land behind a hill at half strength, wait, come back.
+- Hunt trucks, soldiers and light vehicles.
+- Do not land where tanks can see it.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers, vehicles, buildings | Fighters, anti-air |
 
+Soldiers, vehicles, buildings. Fighters are its real problem: they are faster than anything it has.
+
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Rockets | 69 | 52 | 35 | 52 | **104** |
+
+## At low and at high water
+
+It can land on every dry piece of ground, also on a sandbank that is gone in five minutes.
+
+## Good together with
+
+- [Comet](Comet) against fighters.
+- [Bulwark](Bulwark) below.
+- [Sappers](Sappers) at the landing place.

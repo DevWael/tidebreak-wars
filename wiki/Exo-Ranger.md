@@ -28,6 +28,8 @@ The cannon throws explosive shells. That is good against people and light vehicl
 
 <br clear="right">
 
+![Exo Ranger from near](images/near-exo-ranger.webp)
+
 ## The plan
 
 ![Exo Ranger from the side, the front and above](images/plan-exo-ranger.webp)

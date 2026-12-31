@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Sends 4 attack drones at one target.**
+**Four drones leave the box, and none of them needs a road.**
 
 ## What it is
 
-Sends 4 attack drones at one target. They fly over cliffs and houses.
+An old truck with a round yellow nose and a wooden box full of small wings. They rise together, fly over cliffs and houses, and fall on one target.
+
+It reaches 88 m and does not have to see over the hill, as long as somebody does.
 
 <br clear="right">
 
@@ -28,11 +30,17 @@ Sends 4 attack drones at one target. They fly over cliffs and houses.
 
 ## How to use it
 
+- Stay behind a cliff. The drones do not mind.
+- Shoot at buildings, at trucks, at turrets without company.
+- Use several trucks at one target: a laser stops some drones, not twelve.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Buildings, vehicles | Fast vehicles, lasers, jammers |
+
+Buildings and vehicles. Fast vehicles escape. A [Lightkeeper](Lightkeeper) burns the drones, a [Hush](Hush) makes them fall.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -40,4 +48,10 @@ Sends 4 attack drones at one target. They fly over cliffs and houses.
 
 ## At low and at high water
 
-Drowns on low ground when the sea comes.
+It drowns on low ground, its drones do not. At high water it shoots from the shore over the bay.
+
+## Good together with
+
+- [Falconer](Falconer) and [Simurgh](Simurgh). More wings than anybody can count.
+- [Mirror Tank](Mirror-Tank) in front.
+- [Static](Static) against the drones of others.

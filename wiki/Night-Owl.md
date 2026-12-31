@@ -13,11 +13,11 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-**Bomber that turns its engine off and glides in.**
+**It switches the engine off. Then there is a bang.**
 
 ## What it is
 
-Bomber that turns its engine off and glides in. Enemies see it only from 42 m away, until the bombs fall.
+Broad wings with soft edges like feathers, and two round eyes in front. High above the sea the pilot turns the key. From there it glides, and nobody hears it from further than 42 m.
 
 - Flies 20 m above the ground
 - A jet: it needs a free place on an airfield
@@ -33,12 +33,29 @@ Bomber that turns its engine off and glides in. Enemies see it only from 42 m aw
 
 ## How to use it
 
+- Fly a long way round, so that the last part is over water.
+- Look for the radar first. When that is gone, all other nights are quiet.
+- Two at one building.
+- After the bombs it is an ordinary aircraft. Go home at once.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Buildings, turrets | Radar, scouts, fighters |
 
+Buildings and turrets. Radar sees it, scouts find it, fighters catch it.
+
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Silent bombs | 467 | 350 | 233 | 350 | **700** |
+
+## At low and at high water
+
+At high water its way over the sea is longest, and nobody lives there.
+
+## Good together with
+
+- [Kestrel](Kestrel) against scouts.
+- [Panther](Panther), which comes through the hole.
+- [Hacker](Hacker) at the radar.

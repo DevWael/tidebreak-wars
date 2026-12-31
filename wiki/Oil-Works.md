@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Heat-Plant">Heat Plant</a></td></tr>
 </table>
 
-**Earns money all the time, without a vent.**
+**A pump that nods all day. Yes, there is oil.**
 
 ## What it is
 
-Earns money all the time, without a vent. Each further one in the same base earns less. It burns everything near it when it falls.
+A blue horse of iron nods, a flame burns, money comes: 420 a minute for the first one in a base, less for each further one. It is a little stronger than that of NATO. When it falls, it burns its neighbours.
 
 <br clear="right">
 
@@ -28,8 +28,14 @@ Earns money all the time, without a vent. Each further one in the same base earn
 
 ## How to use it
 
+- One in each base.
+- At the edge of the base, away from the [Heat Plant](Heat-Plant).
+- Good when somebody has taken your vents.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Engineers, bombers, artillery |
+
+Engineers, bombers, artillery.

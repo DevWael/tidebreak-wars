@@ -12,11 +12,11 @@
 <tr><td><b>Made in</b></td><td><a href="Dry-Dock">Dry Dock</a></td></tr>
 </table>
 
-**Large landing ship.**
+**A wide ship with horns. Ten squads get out, one after the other.**
 
 ## What it is
 
-Large landing ship. It carries 10 squads of soldiers or 5 vehicles, and puts them on any beach. No weapon.
+Tar, iron, two horns at the bow and a ring in the nose. It pushes itself onto the beach and opens. It carries ten squads or five vehicles, more than the ship of NATO, and it takes more hits. It is a little slower.
 
 - Nobody can take it over
 - Where the water leaves it, it stands on the ground and waits
@@ -30,12 +30,25 @@ Large landing ship. It carries 10 squads of soldiers or 5 vehicles, and puts the
 
 ## How to use it
 
+- Fill it. An empty Oxcart is a waste of a morning.
+- Land at the side of the base, not in front of the turrets.
+- Two Oxcarts at two beaches split the enemy.
+- It can stand on the sand until the sea comes back.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Ships, turrets, aircraft |
 
+Ships, turrets, aircraft. It has no weapon.
+
 ## At low and at high water
 
-Sits on the ground when the water is gone.
+Come with the high water. When it goes, your tanks drive on, and the ship waits.
+
+## Good together with
+
+- [Bulwark](Bulwark) and [Conscripts](Conscripts) in it.
+- [Bristler](Bristler) beside it.
+- [Groundswell](Groundswell) behind it.

@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**A tank that shoots lightning.**
+**A tank with a storm on top.**
 
 ## What it is
 
-A tank that shoots lightning. The lightning jumps on to two more enemies beside the target.
+Gold rings, one on the other, a blue ball above and another in front. The hull is that of a heavy tank. The gun was taken out, and nobody misses it.
+
+The lightning hits one enemy and jumps on to two more beside it. It never misses and needs no shells.
 
 - Drives over enemy soldiers
 
@@ -30,11 +32,17 @@ A tank that shoots lightning. The lightning jumps on to two more enemies beside 
 
 ## How to use it
 
+- Drive into the middle of a group. More enemies are more targets.
+- Walk with [Bulwarks](Bulwark), so somebody else shoots at what is far.
+- It reaches only 46 m. Do not let it stand in the open.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Groups of soldiers, groups of vehicles | Artillery, snipers |
+
+Groups of soldiers and of vehicles. Everything that reaches further beats it: artillery, snipers, tanks at a distance. A [Mirror Tank](Mirror-Tank) throws the lightning back.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -44,4 +52,10 @@ A tank that shoots lightning. The lightning jumps on to two more enemies beside 
 
 ## At low and at high water
 
-Drowns on low ground when the sea comes.
+Low water, and home in time. Nobody wants to be near it when it gets wet.
+
+## Good together with
+
+- [Volt Trooper](Volt-Trooper).
+- [Storm Coil](Storm-Coil) behind it.
+- [Magnet Crane](Magnet-Crane), which brings the target.

@@ -12,11 +12,11 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-**Large transport helicopter.**
+**A flying whale with room for six squads.**
 
 ## What it is
 
-Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.
+Riveted steel, a broad mouth in front that opens, a row of round windows. It is larger, tougher and slower than the one of NATO, and it carries six squads or three vehicles.
 
 - Flies 13 m above the ground
 - Nobody can take it over
@@ -30,8 +30,25 @@ Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No we
 
 ## How to use it
 
+- Bring [volt troopers](Volt-Trooper) and [stokers](Stoker) behind the lines. They are too slow to walk.
+- Land where no turret looks, then walk the last part.
+- Two of them bring an army.
+- Fly home at once. Nobody waits with an open mouth.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Turrets against aircraft, fighters |
+
+Turrets against aircraft and fighters. It has no weapon.
+
+## At low and at high water
+
+At high water it lands on every beach that is still there.
+
+## Good together with
+
+- [Grenadiers](Grenadiers) and [Sappers](Sappers).
+- [Comet](Comet) on the way.
+- [Codebreaker](Codebreaker), as a passenger with a purpose.

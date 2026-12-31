@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Sends a storm of ash across the map.**
+**A tower with fire in its belly. It breathes out, and the sky is black.**
 
 ## What it is
 
-Sends a storm of ash across the map. Enemies inside cannot aim and lose health. Needs power, and time to get ready.
+A cloud of ash goes across the map in the direction that you choose. Those inside cannot aim, and they lose health as long as they stay. It takes nearly half a minute to pass.
 
 <br clear="right">
 
@@ -27,8 +27,14 @@ Sends a storm of ash across the map. Enemies inside cannot aim and lose health. 
 
 ## How to use it
 
+- Send it over the army of the enemy and come behind it.
+- Send it over turrets: they shoot badly while it is there.
+- Do not walk into it yourself.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Groups of units | — |
+
+Groups of units. Buildings suffer little. Drive across its way and out at the side.

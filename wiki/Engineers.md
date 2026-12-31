@@ -31,6 +31,8 @@ Lasts 8 s; ready again after 40 s; works 18 m around.
 
 <br clear="right">
 
+![Engineers from near](images/near-engineers.webp)
+
 ## The plan
 
 ![Engineers from the side, the front and above](images/plan-engineers.webp)

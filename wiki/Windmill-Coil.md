@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-**Lightning tower that makes 20 power for your base.**
+**A mill that makes lightning.**
 
 ## What it is
 
-Lightning tower that makes 20 power for your base. Its lightning jumps from one enemy to 2 more.
+White walls, yellow sails, a coil under the roof. It needs no power and gives some to the base. The lightning jumps from one enemy to two more. It sees 110 m.
 
 <br clear="right">
 
@@ -28,11 +28,17 @@ Lightning tower that makes 20 power for your base. Its lightning jumps from one 
 
 ## How to use it
 
+- At a lonely vent. It feeds itself.
+- Early: it is a turret and half a power plant in one.
+- Two of them watch each other.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Groups of vehicles, groups of tanks | Artillery |
+
+Groups of vehicles and tanks. It stands high and breaks easily, so artillery likes it.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |

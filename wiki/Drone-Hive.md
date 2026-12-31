@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Sends many drones to an area.**
+**A house like a hive. When it opens, there is no sky.**
 
 ## What it is
 
-Sends many drones to an area. They attack all enemies they find there. Needs power, and time to get ready.
+Forty-four small drones fly to a place and hunt whatever they find there. They look for the next target by themselves until they are used up.
 
 <br clear="right">
 
@@ -27,8 +27,14 @@ Sends many drones to an area. They attack all enemies they find there. Needs pow
 
 ## How to use it
 
+- Send them where many units stand and little anti-air.
+- Break flak first with something else.
+- An army on the way is a better target than a base.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Groups of units | Anti-air |
+
+Groups of units. Anti-air, lasers and jammers bring them down in numbers, so keep a [Lightkeeper](Lightkeeper) or a [Flak Tower](Flak-Tower) with the army.

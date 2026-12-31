@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Fires one very strong missile, 135 m far.**
+**One missile, very long, very fast. It is meant for a ship, and a tank does not like it either.**
 
 ## What it is
 
-Fires one very strong missile, 135 m far. Another unit has to see the target. It needs 12 seconds to reload.
+A truck with ten wheels, a cabin on each side, and a yellow and blue missile that is longer than most boats. It flies 135 m, faster than its own sound.
+
+Then the crew loads the next one, and that takes twelve seconds. In that time they are a truck.
 
 <br clear="right">
 
@@ -28,11 +30,17 @@ Fires one very strong missile, 135 m far. Another unit has to see the target. It
 
 ## How to use it
 
+- Keep it far behind and give it eyes: a drone, a radar, a ship.
+- Choose the target yourself. It is a pity to shoot such a missile at a jeep.
+- Three trucks together sink nearly every ship with one salvo.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Ships, tanks | Fast vehicles |
+
+Ships and heavy tanks. It misses its time against anything fast, and what is closer than 35 m is too near for it.
 
 | Damage a second | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: |
@@ -40,4 +48,10 @@ Fires one very strong missile, 135 m far. Another unit has to see the target. It
 
 ## At low and at high water
 
-Drowns on low ground when the sea comes.
+High water brings the targets, and it waits for them on high ground. At low water ships lie still in the channels, and that is even better.
+
+## Good together with
+
+- [Sparrow Drone](Sparrow-Drone) as its eyes.
+- [Ninelink](Ninelink), which holds the ships in place.
+- [Clay Guard](Clay-Guard), who has no fear and stands in front.

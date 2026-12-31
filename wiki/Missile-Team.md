@@ -31,6 +31,8 @@ Lasts 7 s; ready again after 30 s.
 
 <br clear="right">
 
+![Missile Team from near](images/near-missile-team.webp)
+
 ## The plan
 
 ![Missile Team from the side, the front and above](images/plan-missile-team.webp)

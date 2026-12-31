@@ -14,11 +14,13 @@
 <tr><td><b>Made in</b></td><td><a href="Naval-Yard">Naval Yard</a></td></tr>
 </table>
 
-**Small, fast patrol boat.**
+**A small boat with an orange belt. Submarines do not like it.**
 
 ## What it is
 
-Small, fast patrol boat. It finds submarines and drops charges on them.
+White, sturdy, a ring of orange rubber, a boat hook at the back. It was a rescue boat, and the crew still counts how many they brought home.
+
+It hears submarines up to 50 m away and throws charges at them. A quick gun looks after small boats, soldiers and drones.
 
 - Finds submarines up to 50 m away
 
@@ -36,11 +38,18 @@ Lasts 8 s; ready again after 35 s; works 60 m around.
 
 ## How to use it
 
+- Build two first of all when the other side has a dock.
+- Let them sail in front of the large ships.
+- Hunt [Splinters](Splinter).
+- With the ability they find what hides.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Submarines, soldiers, drones | Lamplighter, tanks |
+
+Submarines, small boats, soldiers, drones. A large gun beats it with two shots.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -49,4 +58,10 @@ Lasts 8 s; ready again after 35 s; works 60 m around.
 
 ## At low and at high water
 
-Stops when the water is gone.
+It stops when the water is gone. It is small, so there is always a channel for it.
+
+## Good together with
+
+- [Lamplighter](Lamplighter) and [Dovecote](Dovecote).
+- [Skiff Lancer](Skiff-Lancer) on the same shore.
+- [Drawbridge](Drawbridge) on the way to a beach.

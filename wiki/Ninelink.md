@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Long ship of three parts.**
+**One long ship. Break it, and there are three.**
 
 ## What it is
 
-Long ship of three parts. When it breaks, the three parts sail on and fight.
+A dragon head, two parts of a body with small roofs, blue scales. It is the longest ship of the war, and it is joined with bolts. When it breaks, every part starts its own engine and goes on.
+
+So you have to win twice.
 
 - Breaks into 3 smaller ships that fight on
 
@@ -30,11 +32,17 @@ Long ship of three parts. When it breaks, the three parts sail on and fight.
 
 ## How to use it
 
+- In front. It is made to be hit.
+- Bring the hurt parts home. They are ships, too.
+- Shoot with all of it at one target: the side is longer than the bow.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Vehicles, soldiers, ships | Submarines, bombers, artillery |
+
+Vehicles, soldiers, ships. Weapons that hit many at once, bombs and artillery, break the three as quickly as the one.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -42,4 +50,10 @@ Long ship of three parts. When it breaks, the three parts sail on and fight.
 
 ## At low and at high water
 
-Stops when the water is gone.
+It stops when the water is gone. It is long, so begin to turn early.
+
+## Good together with
+
+- [Bristler](Bristler) against bombers.
+- [Carrier Hunter](Carrier-Hunter) on the shore.
+- [Splinter](Splinter) around it.
