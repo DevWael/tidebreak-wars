@@ -87,10 +87,33 @@ def smokehouse(m):
         m.tube([2.9, y, -1.5], [2.9, y, 1.5], 0.03, "timber", 3), m.box([2.9, y - 0.22, 0], [0.06, 0.38, 2.5], "fish")
 
 
+def mill(m):
+    """A mill with a cap that turns into the wind, as on every dyke of the North Sea."""
+    m.lathe([0, 0, 0], [(2.7, -0.6), (2.6, 1.6), (1.65, 7.6), (1.75, 7.8)], ["brick", "shingle", "timber"], 8, smooth=False)
+    m.lathe([0, 7.8, 0], [(1.75, 0), (1.5, 0.9), (0.7, 1.7), (0.05, 1.9)], "slate_dark", 8), l.door(m, FRONT, 2.35, 0, "door_green", 1.0, 1.9, "plank_white", 0)
+    m.tube([0, 8.3, 0.4], [0, 8.45, 2.5], 0.16, "timber", 6)
+    for k in range(4):
+        a = 0.42 + k * np.pi / 2
+        d, e = np.array([np.cos(a), np.sin(a), 0]), np.array([-np.sin(a), np.cos(a), 0])
+        o = np.array([0, 8.42, 2.35])
+        m.tube(o, o + d * 5.5, 0.07, "timber", 4)
+        q = [o + d * 1.0 + e * 0.1, o + d * 5.4 + e * 0.1, o + d * 5.4 + e * 1.05, o + d * 1.0 + e * 0.95]
+        m.face([list(p) for p in q], "sail"), m.face([list(p - np.array([0, 0, 0.04])) for p in q[::-1]], "sail")
+
+
+def jetty(m):
+    """Boards on posts, with bollards and a crate."""
+    m.box([0, 1.55, 0], [1.9, 0.14, 11.0], "grey_wood", bottom=True)
+    for z in np.linspace(-5.2, 5.2, 6):
+        for x in (-0.95, 0.95):
+            m.tube([x, -4.2, z], [x, 2.0 + 0.2 * np.sin(z * 3), z], 0.10, "timber", 5)
+    l.crate(m, 0.3, 2.0, 0.7, 0.4, 1.62), l.crate(m, -0.3, 3.2, 0.6, 0.1, 1.62), l.barrel(m, 0.4, 4.2, 1.62)
+
+
 l.teach(deer=l.even((0.46, 0.40, 0.33), 0.95, 0.35, 0.5), bay_coat=l.even((0.42, 0.26, 0.16), 0.8), dun_coat=l.even((0.66, 0.56, 0.42), 0.85), camel_coat=l.even((0.66, 0.51, 0.34), 0.95, 0.25), wool=l.even((0.76, 0.73, 0.65), 1.0, 0.35, 0.12),
         net_green=l.net((0.24, 0.36, 0.34)), hull_isle=l.boards((0.44, 0.52, 0.42), 0.25, False, 0.3), oyster_bag=l.even((0.20, 0.21, 0.19), 0.9, 0.4, 0.2))
 
-OWN = [("reindeer", reindeer), ("horses", horses), ("camels", camels), ("flock", flock), ("kelong", kelong), ("outrigger", outrigger), ("oysters", oysters), ("smokehouse", smokehouse)]
+OWN = [("reindeer", reindeer), ("horses", horses), ("camels", camels), ("flock", flock), ("kelong", kelong), ("outrigger", outrigger), ("oysters", oysters), ("smokehouse", smokehouse), ("mill", mill), ("jetty", jetty)]
 
 
 def own():

@@ -1,0 +1,359 @@
+{
+"base-High": {
+"costs": {
+"looks": 30.827,
+"drawn": 1.553,
+"clear": 0.298,
+"thrown": 0.007,
+"shade": 0.002,
+"corners": 545.105,
+"triangles": 306.8,
+"drawings": 360,
+"panels": 383,
+"bytes": 1178.812,
+"after": 15.883,
+"memory": 737
+},
+"shaders": {
+"solid: ground": [
+1.156,
+27.23,
+0
+],
+"after: the engine, Tonemap": [
+1.0,
+13.0,
+3
+],
+"after: the engine, Gaussian Glow": [
+0.343,
+1.372,
+0
+],
+"clear: water": [
+0.103,
+1.359,
+0
+],
+"clear: weed_carpet (not yet its own program)": [
+0.176,
+1.235,
+0
+],
+"after: the engine, -": [
+1.0,
+1.0,
+4
+],
+"after: the engine, Command Graph": [
+0.511,
+0.511,
+6749
+],
+"solid: plant": [
+0.042,
+0.382,
+57299
+],
+"solid: building": [
+0.019,
+0.231,
+5066
+],
+"solid: scenery": [
+0.016,
+0.157,
+97856
+],
+"solid: the engine, Render Opaque Pass (not yet its own program)": [
+0.012,
+0.142,
+0
+]
+}
+},
+"fight-High": {
+"costs": {
+"looks": 42.84,
+"drawn": 3.266,
+"clear": 1.741,
+"thrown": 0.958,
+"shade": 0.196,
+"corners": 1451.488,
+"triangles": 759.194,
+"drawings": 287,
+"panels": 548,
+"bytes": 1178.812,
+"after": 15.939,
+"memory": 804
+},
+"shaders": {
+"solid: ground": [
+1.022,
+21.248,
+0
+],
+"after: the engine, Tonemap": [
+1.0,
+13.0,
+3
+],
+"clear: water": [
+0.523,
+10.142,
+0
+],
+"solid: unit": [
+0.4,
+4.825,
+390514
+],
+"before: unit": [
+0.891,
+3.672,
+390514
+],
+"clear: weed_carpet": [
+0.415,
+2.904,
+3132
+],
+"clear: hull_wave": [
+0.359,
+2.155,
+0
+],
+"after: the engine, Gaussian Glow": [
+0.343,
+1.372,
+0
+],
+"after: the engine, -": [
+1.0,
+1.0,
+4
+],
+"shade: unit": [
+0.184,
+0.757,
+387352
+],
+"solid: scenery": [
+0.064,
+0.637,
+93125
+],
+"after: the engine, Command Graph": [
+0.567,
+0.567,
+10613
+],
+"clear: shots": [
+0.384,
+0.318,
+0
+],
+"solid: soldier": [
+0.028,
+0.293,
+194220
+],
+"before: soldier": [
+0.067,
+0.178,
+194220
+],
+"clear: water_mark": [
+0.016,
+0.113,
+0
+],
+"solid: seabed": [
+0.007,
+0.069,
+5908
+],
+"clear: wade": [
+0.01,
+0.051,
+0
+]
+}
+},
+"stormnight-High": {
+"costs": {
+"looks": 50.081,
+"drawn": 3.266,
+"clear": 1.74,
+"thrown": 0.957,
+"shade": 0.226,
+"corners": 1466.881,
+"triangles": 761.867,
+"drawings": 264,
+"panels": 548,
+"bytes": 1184.938,
+"after": 19.751,
+"memory": 867
+},
+"shaders": {
+"solid: ground": [
+1.022,
+24.508,
+0
+],
+"after: the engine, Tonemap": [
+1.0,
+13.0,
+3
+],
+"clear: water": [
+0.523,
+12.836,
+0
+],
+"solid: unit": [
+0.401,
+5.237,
+390514
+],
+"before: unit": [
+0.891,
+4.605,
+390514
+],
+"after: the engine, Command Graph": [
+4.379,
+4.379,
+14817
+],
+"clear: weed_carpet": [
+0.416,
+3.324,
+3132
+],
+"clear: hull_wave": [
+0.36,
+2.518,
+0
+],
+"after: the engine, Gaussian Glow": [
+0.343,
+1.372,
+0
+],
+"shade: unit": [
+0.214,
+1.11,
+387352
+],
+"after: the engine, -": [
+1.0,
+1.0,
+4
+],
+"solid: scenery": [
+0.064,
+0.702,
+93125
+],
+"solid: soldier": [
+0.027,
+0.316,
+194220
+],
+"clear: shots": [
+0.364,
+0.293,
+0
+],
+"before: soldier": [
+0.067,
+0.244,
+194220
+],
+"clear: water_mark": [
+0.017,
+0.118,
+0
+],
+"solid: seabed": [
+0.007,
+0.078,
+5908
+],
+"clear: wade": [
+0.01,
+0.061,
+0
+]
+}
+},
+"village-High": {
+"costs": {
+"looks": 30.12,
+"drawn": 1.473,
+"clear": 0.106,
+"thrown": 0.006,
+"shade": 0.001,
+"corners": 754.813,
+"triangles": 409.585,
+"drawings": 484,
+"panels": 386,
+"bytes": 1178.812,
+"after": 15.882,
+"memory": 891
+},
+"shaders": {
+"solid: ground": [
+1.076,
+26.518,
+0
+],
+"after: the engine, Tonemap": [
+1.0,
+13.0,
+3
+],
+"solid: plant": [
+0.164,
+1.477,
+206616
+],
+"after: the engine, Gaussian Glow": [
+0.343,
+1.372,
+0
+],
+"solid: scenery": [
+0.107,
+1.074,
+51422
+],
+"after: the engine, -": [
+1.0,
+1.0,
+4
+],
+"after: the engine, Command Graph": [
+0.51,
+0.51,
+6794
+],
+"clear: weed_carpet": [
+0.068,
+0.473,
+488
+],
+"clear: water": [
+0.031,
+0.409,
+0
+],
+"solid: life": [
+0.016,
+0.131,
+27384
+]
+}
+}
+}
