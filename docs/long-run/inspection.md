@@ -91,7 +91,7 @@ One repair here helps more than ten single pieces.
 
 ## The pages and panels
 
-`tools/inspect_pages.py FOLDER [NAME ...]` takes every page and about 70 moments of the battle: English and Arabic at 1920 x 1080, and both at 1280 x 720 with the largest letters, on one sheet. All of them take about two hours. Eight judges with a clean head had about 22 sheets each and the questions in [judge-pages.md](judge-pages.md). What they wrote is in `docs/long-run/judges-pages`, and `tools/inspect_page_marks.py` makes [pages.md](pages.md) of it.
+`tools/inspect_pages.py FOLDER [NAME ...]` takes every page and about 70 moments of the battle: English and Arabic at 1920 x 1080, and both at 1280 x 720 with the largest letters, on one sheet. All of them take about two hours. Eight judges with a clean head had about 22 sheets each, a ninth the nine sheets of army, fleet, patrols and replay that were taken later, and the questions in [judge-pages.md](judge-pages.md). What they wrote is in `docs/long-run/judges-pages`, and `tools/inspect_page_marks.py` makes [pages.md](pages.md) of it.
 
 ![One sheet: a building is placed while the pointer rests on another one](page-sheet.jpg)
 
@@ -111,6 +111,10 @@ One repair here helps more than ten single pieces.
 | **"Wait for me" when one is ready** | All pages of a guest | Six of eight judges stumbled over it: it reads like "you are not ready". A button that says what one is would do |
 | **One lonely word on the last line** | About 30 pages, most of them what a general says | One rule in the text box could end it: never one word alone |
 | **Tiny words** | Under Quick Match, version and links on the home page, sides in the wave box | The line under Quick Match is cut in Arabic with the largest letters |
+| **In Arabic the needle of the tide touches the word for low water** | patrol-circle, patrol-escort, patrol-planned, patrol-there-and-back | Seen again by me |
+| **In Arabic the number of buildings one has seen is tiny** | replay-team | The word beside it takes the room |
+| **In Arabic the tabs of the groups run from left to right** | army | The cards below them run from right to left |
+| **The mark at the end of a replay hides under the handle** | replay, replay-mark, replay-team | |
 | **On the conquest map nothing says whose turn it is** | coast, coast-stand, coast-news, coast-fallen | The panel also covers the land it speaks of |
 
 **What the marks do not say**
@@ -147,6 +151,7 @@ Means of the marks: own 7.2, sea 6.8, light 6.7, clear 6.2, land 5.9, storm **5.
 **What the marks do not say**
 
 - Stills: wind, waves, rain and the rising water move in the game. A storm is a little better than its mark.
+- The pictures show the coasts as they were before the last joining with the shared branch on 31 December.
 - Each coast was seen by one judge only, so one point more or less between two coasts means nothing. What several coasts share does.
 - The pictures come from a renderer without a graphics card, at the quality High.
 - On coral, ember and estuary seven pictures of the shore at Flood were missing for the judge, because the match had been won just before. The tool takes them earlier now; they are taken again, without marks.
