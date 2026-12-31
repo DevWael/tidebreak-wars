@@ -38,10 +38,10 @@ From 50 matches of Admiral against Admiral on Wadden Sea (22), Nile Delta (18), 
 | 12 | Let engineers stand in the fire: helpers at home are 1 to 8 % of all losses | Nile Delta 22, minute 10: 7 Sappers | Tried, and went out again: it lost |
 | 13 | Never drew the enemy away before it came | reading the code | Back in 0.23 (Feints) |
 | 14 | Lost extractors far out: 4 to 10 % of all losses | Nile Delta 61, minute 15: 4 at once | Half of it repaired in 0.30 (Shuns) |
-| 15 | Two Colossi alone among enemies, for 11,200 | Wadden Sea 9, minute 20 | Open |
-| 16 | 44 Fledglings and 5 Simurghs for 1,500 | Storm Coast 6, minute 37 | Open |
-| 17 | 16 Wrens lost at one place within a minute | Wadden Sea 9, minute 18 | Open |
-| 18 | Five Groundswells lost in the harbour for nothing | Storm Coast 5, minute 36 | Open |
+| 15 | Two Colossi alone among enemies, for 11,200 | Wadden Sea 9, minute 20 | Looked at again: who falls alone among enemies is 8 to 9 % of all losses. Two ways against it were counted before and brought nothing (nobody follows an army alone, do not attack what is stronger). Left as it is |
+| 16 | 44 Fledglings and 5 Simurghs for 1,500 | Storm Coast 6, minute 37 | Mostly a mistake of the tool: Fledglings cost nothing, the Simurgh hatches new ones. It no longer counts them |
+| 17 | 16 Wrens lost at one place within a minute | Wadden Sea 9, minute 18 | The same: Wrens belong to a carrier and cost nothing |
+| 18 | Five Groundswells lost in the harbour for nothing | Storm Coast 5, minute 36 | A losing fleet that goes home together was tried in 0.30, and went out again. Ships that turned back settle in the harbour first now, and a submarine has one leader |
 | 19 | 7,000 lying idle on average through the whole match | Storm Coast 4 | Repaired in 0.29 where a finished building blocked the others (Places) |
 | 20 | Five trucks lost at one base | Great Delta 2, minute 53 | Looked at again: all trucks are 0.5 to 0.6 % of all losses on the large coasts. Left as it is |
 
@@ -249,7 +249,7 @@ Now a place where one did not pay for itself is left alone for two minutes, and 
 | Fell before it had paid, a match (10 matches each, Admiral) | 47 before, 26 now | 51 before, 19 now |
 | With it against without it, 120 new matches each | Admiral 57.5 % ± 2.6 | Hard 56.2 % ± 3.4 |
 
-**What it costs:** Admiral against Admiral, both with it, 6 of 80 matches were still open after 60 minutes, and 0 of the same 80 without it (3 and 3 of 40 on Storm Coast and Great Delta). They last 1 and 3.5 minutes longer. That is probably more than chance, because the weaker side throws less away too. It is being counted once more.
+**What it costs:** Admiral against Admiral, both with it, 9 of 120 matches were still open after 60 minutes, and 2 of the same 120 without it (Storm Coast 6 of 80 and 2 of 80, Great Delta 3 of 40 and 0 of 40). They last one to three and a half minutes longer. The weaker side throws less away too, and holds out longer.
 
 ## Tried, and out again
 
@@ -271,6 +271,7 @@ Now a place where one did not pay for itself is left alone for two minutes, and 
 | **Cover:** who can hit aircraft comes to units under aircraft that they cannot hit (0.27). 25 to 28 % of what an Admiral loses on large coasts falls that way, mostly with nobody near who could help | 100 matches each: Storm Coast 54.5 % and in new matches 44.0 %, Great Delta 51.0 % |
 | The same, and those under aircraft go to meet him | 100 matches each: Storm Coast 46.0 %, Great Delta 58.0 %. Not measured again |
 | Do not come back at once after a lost attack | 47.5 % and 50.0 % |
+| **Hauls:** a fleet that is losing goes back to its harbour together, as groups on land do (0.30) | 120 new matches each: Admiral, Storm Coast 50.0 % ± 2.0; Hard, Great Delta 50.4 % ± 2.4. It saved no ships: 50.1 and 50.3 % of all losses |
 | **Early visits to somebody greedy:** until minute 12 a few quick ones go for the extractors of whoever has many of them and few troops | not needed: see below |
 | Goes against a base with a quarter more than it has seen there; gathers as an Admiral too | were meant to end matches that stayed open with the far start places. With the right ones they end |
 

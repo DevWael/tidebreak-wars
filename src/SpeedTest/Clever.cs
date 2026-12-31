@@ -167,6 +167,7 @@ internal static class Clever
         int[] wasAboard = new int[world.X.Length], wasCarried = new int[world.X.Length];
         bool[] caught = new bool[world.X.Length], lived = new bool[world.X.Length];
         int[] since = new int[world.X.Length];
+        bool[] young = new bool[world.X.Length]; // what another one carries and lets out costs nothing
         var fell = new Dictionary<(int, int), int>(); // where an extractor stood, and when it fell
         var text = new System.Text.StringBuilder();
         // Attacks: from when a group is away from home until it is gone or back. What it was, what it lost, what fell to it.
@@ -190,7 +191,7 @@ internal static class Clever
                 int i = e.Unit;
                 if (e.Kind is not (EventKind.Destroyed or EventKind.Drowned) || !lived[i] || world.Alive[i]) continue;
                 UnitType what = world.Types[type[i]];
-                if (what.Cost == 0 || what.OneWay) continue;
+                if (what.Cost == 0 || what.OneWay || young[i]) continue;
                 for (int p = 0; p < players; p++)
                 {
                     if (waves[p].Begun == 0) continue;
@@ -203,6 +204,7 @@ internal static class Clever
             {
                 if (world.Alive[i] && !lived[i] && world.TypeOf(i) is { IsBuilding: true, IsOfPlace: false } && world.Tick > 10) placed[world.Player[i]]++;
                 if (world.Alive[i] && !lived[i]) since[i] = world.Tick;
+                if (world.Alive[i]) young[i] = world.IsYoung(i);
                 lived[i] = world.Alive[i];
                 if (!lived[i]) continue;
                 (type[i], x[i], y[i], player[i], order[i], caught[i]) = (world.Type[i], world.X[i], world.Y[i], world.Player[i], world.Order[i], world.Kind[i] == Mover.Land && !world.IsAboard(i) && world.IsCaught(i));
