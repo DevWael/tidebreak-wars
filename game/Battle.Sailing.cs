@@ -26,9 +26,9 @@ public partial class Battle
     /// <summary>A net on floats is never under a wave: each crest lifts it. In m over the still sea.</summary>
     private float Buoyed(Vector3 place, float level)
     {
-        if (_terrain.Swell is not { } field) return 0.40f;
+        if (_terrain.Swell is not { } field) return 0.55f;
         (float strong, float late) = field.At(place.X, place.Z, level);
-        return 0.40f + 0.30f * strong * Mathf.Cos((float)(_terrain.Flow - late) / SeaField.Surge * Mathf.Tau);
+        return 0.55f + 0.30f * strong * Mathf.Cos((float)(_terrain.Flow - late) / SeaField.Surge * Mathf.Tau);
     }
 
     /// <summary>A salvo pushes the ship to the other side. One that lies on the ground stands fast.</summary>

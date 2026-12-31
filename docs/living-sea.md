@@ -6,6 +6,8 @@ What came after [sea-sky.md](sea-sky.md), for 0.30. All of it is for the eye: wh
 
 ![The sea rises over a lagoon of Coral Isles](long-run/sea-rising.jpg)
 
+![Before and after from a low camera: morning, day, storm, evening; spray and the pools of Great Delta](long-run/sea-low.jpg)
+
 ## What one sees
 
 - **Waves of three sizes** lie over each other, each turned a little. From 205 m no pattern comes back that one could see.
@@ -42,6 +44,10 @@ What came after [sea-sky.md](sea-sky.md), for 0.30. All of it is for the eye: wh
 - **Shadows on the water are half as deep as on land,** because water is lit from inside. They cut foam into blue pieces.
 - **Rollers of the rising sea do not lean at a cliff.** There they showed as blue squares of one metre, in the old sea too.
 - **Waves come in sets:** some crests break hard, others hardly.
+- **From a low camera the sky lies on the water in wide flat pieces.** The true mirror of the clouds drew them upright, as grey blocks, most of all in the mist of the morning. From high above it is still the true mirror.
+- **No wave leans away from the eye further than one could see.** The sheet of water is flat, so it showed the hidden side of each wave, as a grey plate with a pale edge. Godot's own reflection of the sky is off for the same reason: the shader makes its own.
+- **The edge of the shallows is drawn, not cut.** Maps are made of cells of 2 m, and where the bottom falls like a wall the edge ran straight, in small steps. `SeaField.Shelf` holds the ground as the colour shows it: the edge winds up to 2.5 m out over the deep and about half a cell at most the other way. The self-test looks at every coast, at four heights of the sea: where a tank can go in a cell and in all cells around it, the water never looks too deep. The rules know nothing of it.
+- **A wall that stands wholly under water makes no surf,** and over wide flats breakers are weaker.
 - **The simple renderer gets lighter water.** Its deep sea was nearly black, before this work too.
 - **The waves do not lift the surface.** That stays as in sea-sky.md.
 - **The old pictures of waves and foam stay,** because the great wave, the marks on the water and the view from below use them.
@@ -66,6 +72,8 @@ After that came everything from the tide to the simple renderer. Two more judges
 
 This judge says that after the first pairs one can tell which version is which, by the waves themselves. So later marks may lean on the earlier ones.
 
+**The round for the low camera.** A sixth judge saw thirteen pairs of equal size, the state before this round against the new one: morning, day, storm and evening from low down, the usual views from above, Great Delta. The new one is preferred in 12, one is equal; 6.4 on average against 4.7. From low down it is 4.5 to 7 now and was 3 to 4. After that the mist of the morning was made thinner, as the judge wished.
+
 ## What it costs
 
 December 31, 2026, no graphics card, four processors, 960 x 540, Storm Coast, old and new in turns, the middle of 16 pictures (of 8 with simple water). The times only say how the two versions relate.
@@ -78,7 +86,7 @@ December 31, 2026, no graphics card, four processors, 960 x 540, Storm Coast, ol
 | Shore in a storm | 731 ms | 465 ms |
 | The same four with Water on Simple | 475, 427, 694, 597 ms | 249, 259, 383, 341 ms |
 | Twenty ships under way, from 205 m (8 pictures) | 924 ms | about 530 ms |
-| Looks of the sea for a point, every branch taken | 32 | 31 |
+| Looks of the sea for a point, every branch taken | 32 | 32 |
 | Looks of the marks on the water | at most 12 | 10 |
 | Working out the swell of Coral Isles, beside the loading | 222 ms | 241 ms, before the streams were added |
 
@@ -88,10 +96,13 @@ The new pictures take 4.7 MB in the download and about 18 MB on the graphics car
 
 How much the sea trembles between directly successive pictures (less is calmer), before and after: 0.69 and 0.65 by day from 205 m, 1.82 and 1.58 from 60 m, 2.40 and 3.20 in a storm.
 
+The round for the low camera was measured by itself, in the same way, old and new in turns (16 pictures each): 460 and 466 ms for open sea, 482 and 490 at the shore, 855 and 867 over flats, 498 and 502 from low down. That was before the soft edge of the shallows, which adds one look and a picture of at most a few MB, worked out beside the loading.
+
 ## Not reached, not proven
 
 - **8 on average is not reached,** only in three pictures. What the last judge still dislikes: grey patches of sky with sharp edges on dark water, spray that looks cut out, thin breakers over flats that lead to no shore, a sharp edge of the shallows. That edge is wanted: it is where tanks stop.
 - **Nothing was seen on a real graphics card.** The sea was looked at in rows of twelve pictures, half a second apart, by day and in a storm, and while it rises in a row of eight. No jumps were seen. Nobody has seen it move at full speed. A storm is livelier than before.
 - **The time for the rocking of hulls, and for finding the rocks for the whirls,** was not measured by itself.
 - **Looked at, but by no judge:** the held sea, the great wave, ice, twenty ships, whirls beside a ship, pieces in the oil, streams at low water. Whirls at buildings in the sea were not photographed.
-- **Seen on** Storm Coast, Coral Isles, Northern Fjords and a part of White Sea only.
+- **From a low camera** white slabs of foam in a storm have no shade, the far sea in the evening is flat and brown, and some spray still looks like splinters. The pools of Great Delta are round now, but still look like stains without a slope.
+- **Seen on** Storm Coast, Coral Isles, Northern Fjords, Great Delta, Salt Coast, the Estuary and a part of White Sea only.
