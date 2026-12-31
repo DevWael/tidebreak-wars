@@ -26,8 +26,8 @@ Written by `tools/long_run.py` from the tables of the game. Marks are 0 to 10, e
 | Gold Smelter (Soviet Union) | 6 | 7 | 2 | 4 | 4 | — |  |  |  | 8 |
 | Oil Refinery (NATO) | 5 | 8 | 4 | 4 | 4 | — |  |  |  | 8 |
 | Oil Works (Soviet Union) | 6 | 7 | 2 | 4 | 4 | — |  |  |  | 7 |
-| Deep Cradle (NATO) | 6 | 7 | 3 | 4 | 4 | — |  |  |  | 7 |
-| Casting Pit (Soviet Union) | 6 | 6 | 2 | 4 | 4 | — |  |  |  | 4 |
+| Deep Cradle (NATO) | 6 | 7 | 2 | 4 | 5 | — |  |  |  | 6 |
+| Casting Pit (Soviet Union) | 7 | 7 | 3 | 4 | 5 | — |  |  |  | 5 |
 
 ## Defences (31)
 
@@ -35,21 +35,21 @@ Written by `tools/long_run.py` from the tables of the game. Marks are 0 to 10, e
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Sentinel Turret (NATO) | 5 | 5 | 1 | 1 | 4 | 7 |  |  |  | 7 |
 | Skyguard Battery (NATO) | 5 | 7 | 1 | 1 | 5 | 7 |  |  |  | 7 |
-| Missile Silo (both) | 7 | 8 | 5 | 1 | 4 | — |  |  |  | 8 |
-| Orbital Uplink (United States) | 4 | 6 | 1 |  | 3 | — |  |  |  | 7 |
-| Submarine Pen (France) | 5 | 7 | 1 | 1 | 2 | — |  |  |  | 8 |
-| Thunder Gun (Germany) | 7 | 6 | 3 | 4 | 4 | — |  |  |  | 7 |
-| Sunflower Array (Ukraine) | 7 | 8 | 3 | 4 | 4 | — |  |  |  | 7 |
-| Monsoon Tower (Pakistan) | 6 | 7 | 2 | 4 | 3 | — |  |  |  | 7 |
-| Bomber Base (Russia) | 5 | 7 | 1 | 4 | 3 | — |  |  |  | 7 |
-| Dragon Battery (China) | 5 | 7 | 1 | 4 | 3 | — |  |  |  | 7 |
-| High Dam Sluice (Egypt) | 5 | 6 | 2 | 3 | 3 | — |  |  |  | 7 |
-| Ash Mast (North Korea) | 5 | 7 | 1 | 6 | 3 | — |  |  |  | 7 |
-| Drone Hive (Iran) | 3 | 4 | 1 | 4 | 3 | — |  |  |  | 6 |
+| Missile Silo (both) | 6 | 8 | 4 | 2 | 5 | — |  |  |  | 8 |
+| Orbital Uplink (United States) | 4 | 7 | 3 | 2 | 4 | — |  |  |  | 6 |
+| Submarine Pen (France) | 6 | 7 | 1 | 4 | 4 | — |  |  |  | 7 |
+| Thunder Gun (Germany) | 6 | 7 | 4 | 5 | 4 | — |  |  |  | 8 |
+| Sunflower Array (Ukraine) | 6 | 8 | 3 | 5 | 4 | — |  |  |  | 7 |
+| Monsoon Tower (Pakistan) | 5 | 8 | 3 | 4 | 4 | — |  |  |  | 7 |
+| Bomber Base (Russia) | 5 | 7 | 4 | 5 | 4 | — |  |  |  | 6 |
+| Dragon Battery (China) | 5 | 7 | 3 | 4 | 4 | — |  |  |  | 8 |
+| High Dam Sluice (Egypt) | 5 | 7 | 3 | 4 | 4 | — |  |  |  | 8 |
+| Ash Mast (North Korea) | 5 | 7 | 2 | 4 | 4 | — |  |  |  | 7 |
+| Drone Hive (Iran) | 4 | 5 | 2 | 4 | 3 | — |  |  |  | 6 |
 | Pillbox (Soviet Union) | 6 | 6 | 1 | 3 | 4 | 7 |  |  |  | 8 |
 | Flak Tower (Soviet Union) | 5 | 6 | 1 | 4 | 5 | 4 |  |  |  | 7 |
 | Lens Tower (NATO) | 4 | 6 | 3 | 3 | 2 | 6 |  |  |  | 8 |
-| Shield Dome (NATO) | 5 | 5 | 3 | 5 | 4 | — |  |  |  | 7 |
+| Shield Dome (NATO) | 4 | 6 | 4 | 4 | 6 | — |  |  |  | 7 |
 | Harpoon Pier (NATO) | 5 | 6 | 1 | 4 | 3 | 4 |  |  |  | 6 |
 | Storm Coil (Soviet Union) | 6 | 8 | 5 | 5 | 5 | 7 |  |  |  | 7 |
 | Siege Mortar (Soviet Union) | 5 | 8 | 1 | 5 | 5 | 8 |  |  |  | 8 |
@@ -106,7 +106,7 @@ Written by `tools/long_run.py` from the tables of the game. Marks are 0 to 10, e
 | Gold Runner (NATO) | 5 | 8 | 1 | 4 | 5 | — |  |  |  | 8 |
 | Gold Crawler (Soviet Union) | 6 | 6 | 2 | 3 | 4 | 6 |  |  |  | 8 |
 | Longlight (NATO) | 8 | 7 | 6 | 5 | 6 | 7 |  |  |  | 7 |
-| Domna (Soviet Union) | 8 | 8 | 8 | 6 | 6 | 4 |  |  |  | 7 |
+| Domna (Soviet Union) | 8 | 7 | 8 | 6 | 6 | 6 |  |  |  | 8 |
 
 ## Soldiers (26)
 
@@ -144,28 +144,28 @@ Written by `tools/long_run.py` from the tables of the game. Marks are 0 to 10, e
 | Piece | Near | From above | Idle | Movement | World | Shot | Hit and fall | Sound | Use | Card |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Gull Drone (NATO) | 6.5 | 6.5 | 4 | 6.5 | 5 | — |  |  |  | 8 |
-| Kestrel (NATO) | 7 | 7 | 6 | 8 | 5 | 5 |  |  |  | 9 |
+| Kestrel (NATO) | 7 | 5 | 5 | 6 | 5 | 6 |  |  |  | 8 |
 | Nightjar (NATO) | 5 | 6 | 5 | 6 | 5 | 3 |  |  |  | 7 |
-| Ghost Bomber (United States) | 5 |  | 5 | 6 | 5 | 4 |  |  |  | 4 |
+| Ghost Bomber (United States) | 6 | 4 | 5 | 6 | 5 | 4 |  |  |  | 4 |
 | Shrike (NATO) | 5 | 6 | 3 | 6 | 4 | 5 |  |  |  | 7 |
 | Hush (NATO) | 5 | 7 | 3 | 6 | 4 | — |  |  |  | 7 |
 | Sparrow Drone (Soviet Union) | 6 | 6 | 3 | 7 | 4.5 | — |  |  |  | 8 |
 | Hornets (Soviet Union) | 5 | 6 | 3 | 7 | 4 | 7 |  |  |  | 6 |
-| Iron Zeppelin (Soviet Union) | 6 | 6 | 4 | 5 | 4 | 5 |  |  |  | 7 |
+| Iron Zeppelin (Soviet Union) | 6 | 8 | 4 | 5 | 5 | 6 |  |  |  | 7 |
 | Comet (Soviet Union) | 7 | 7 | 6 | 7 | 6 | 4 |  |  |  | 8 |
 | Hammerhead (NATO) | 6 | 7 | 5 | 6 | 6 | 5 |  |  |  | 7 |
-| Cloudbreaker (NATO) | 6 | 7 | 5 | 5 | 5 | 5 |  |  |  | 7 |
+| Cloudbreaker (NATO) | 7 | 8 | 5 | 6 | 6 | 5 |  |  |  | 8 |
 | Boar (Soviet Union) | 6 | 6 | 3 | 3 | 5 | 7 |  |  |  | 8 |
 | Storm Glider (Soviet Union) | 6 | 8 | 3 | 6 | 5 | 7 |  |  |  | 7 |
-| Sky Carrier (United States) | 6 |  | 5 | 5 | 5 | 3 |  |  |  | 7 |
-| Arrow (United States) | 5 |  | 5 | 6 | 4 | 4 |  |  |  | 6 |
-| Swallow (France) | 6 | 6 | 6 | 7 | 5 | 5 |  |  |  | 6 |
+| Sky Carrier (United States) | 7 | 8 | 6 | 6 | 6 | 4 |  |  |  | 8 |
+| Arrow (United States) | 5 | 5 | 4 | 5 | 4 | 3 |  |  |  | 7 |
+| Swallow (France) | 6 | 6 | 5 | 6 | 5 | 5 |  |  |  | 7 |
 | Night Owl (Germany) | 6 | 5 | 5 | 7 | 5 | 3 |  |  |  | 7 |
 | Lammergeier (Pakistan) | 6 | 8 | 3 | 6 | 5 | 7 |  |  |  | 7 |
 | Stork (Ukraine) | 6 | 6 | 2 | 6 | 5 | — |  |  |  | 7 |
 | Blizzard (Russia) | 7 | 6 | 6 | 7 | 4 | 3 |  |  |  | 8 |
 | Dragon Kite (China) | 6 | 8 | 6 | 7 | 5 | 4 |  |  |  | 5 |
-| Solar Ibis (Egypt) | 7 |  | 5 | 6 | 4 | — |  |  |  | 7 |
+| Solar Ibis (Egypt) | 6 | 6 | 5 | 5 | 3 | — |  |  |  | 7 |
 | Night Crane (North Korea) | 4 | 4 | 6 | 6 | 5 | 1 |  |  |  | 7 |
 | Simurgh (Iran) | 7 | 8 | 7 | 6 | 5 | 5 |  |  |  | 7 |
 | Haversack (NATO) | 7 | 7 | 4 | 5 | 4 | — |  |  |  | 7 |
@@ -206,7 +206,7 @@ Written by `tools/long_run.py` from the tables of the game. Marks are 0 to 10, e
 | Radio Mast (nobody) | 5 | 8 | 4 | 4 | 5 | — |  |  |  | 8 |
 | Fort Gun (nobody) | 3 | 5 | 0 | 3 | 3 | 6 |  |  |  | 7 |
 | Field Turret (Germany) | 5 | 5 | 5 | 5 | 5 | 4 |  |  |  | 7 |
-| Wren (nobody) | 5 |  | 5 | 6 | 3 |  |  |  |  | 8 |
+| Wren (nobody) | 5 | 3 | 4 | 4 | 4 | 1 |  |  |  | 8 |
 | Fledgling (nobody) | 6 | 3 | 6 | 7 | 4 | 3 |  |  |  | 8 |
 | Boar (nobody) | 5 | 6 | 2 | 2 | 3 | — |  |  |  | 5 |
 | Stork (nobody) | 5 | 6 | 3 | 3 | 3 | — |  |  |  | 6 |
@@ -291,7 +291,7 @@ Written by `tools/long_run.py` from the tables of the game. Marks are 0 to 10, e
 | Wadden Sea |  |  |  |  |  |  |  |  |  |
 | White Sea |  |  |  |  |  |  |  |  |  |
 
-## Pages and panels (48)
+## Pages and panels (49)
 
 | Piece | 3 seconds | Nothing too much | Answers | Mouse and keys | Controller | 13 languages | Picture |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -324,6 +324,7 @@ Written by `tools/long_run.py` from the tables of the game. Marks are 0 to 10, e
 | Own Screen |  |  |  |  |  |  |  |
 | Pad Menus |  |  |  |  |  |  |  |
 | Parts Screen |  |  |  |  |  |  |  |
+| Power Bar |  |  |  |  |  |  |  |
 | Power Panel |  |  |  |  |  |  |  |
 | Race Panel |  |  |  |  |  |  |  |
 | Record Screen |  |  |  |  |  |  |  |
@@ -344,7 +345,7 @@ Written by `tools/long_run.py` from the tables of the game. Marks are 0 to 10, e
 | Watch Panel |  |  |  |  |  |  |  |
 | Wave Panel |  |  |  |  |  |  |  |
 
-## Drawings (shaders) (75)
+## Drawings (shaders) (77)
 
 | Piece | Look | Looks into pictures | ms on the Mac |
 | --- | --- | --- | --- |
@@ -373,6 +374,7 @@ Written by `tools/long_run.py` from the tables of the game. Marks are 0 to 10, e
 | ghost |  |  |  |
 | giant |  |  |  |
 | ground |  |  |  |
+| ground_pages |  |  |  |
 | gull |  |  |  |
 | hull_wave |  |  |  |
 | isle |  |  |  |
@@ -392,6 +394,7 @@ Written by `tools/long_run.py` from the tables of the game. Marks are 0 to 10, e
 | photo_moon |  |  |  |
 | photo_stars |  |  |  |
 | plant |  |  |  |
+| power_bar |  |  |  |
 | pulse |  |  |  |
 | rain |  |  |  |
 | ring |  |  |  |

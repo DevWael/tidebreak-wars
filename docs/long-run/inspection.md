@@ -43,11 +43,30 @@ FOLDER gets one sheet for each piece, and the single pictures in FOLDER/pictures
 
 ## The marks
 
-18 judges, each with a clean head, had nine to thirteen sheets, mixed from all kinds. They knew only the questions in [judge.md](judge.md). Each of the first twenty pieces had two judges, all others one.
+20 judges, each with a clean head, had nine to thirteen sheets, mixed from all kinds. They knew only the questions in [judge.md](judge.md). Each of the first twenty pieces had two judges, all others one.
 
 What the judges wrote is in `docs/long-run/judges`. With a new file there, `tools/inspect_marks.py` writes the three lists again; marks for sound, use, hits and falls stay as they are.
 
 **How often a player sees a piece** is counted: 16 matches of 2 against 2 with computers (Hard, Great Delta, 30 minutes), 64 players. [built.csv](built.csv) has how many one player builds. It is what computers build, on one coast, so ships and heavy tanks may be too low. The six pieces of the brief count full for that reason.
+
+| Question | Mean of 175 | Two judges apart by |
+| --- | --- | --- |
+| 1 From near | 5.9 | 0.6 |
+| 2 From above | 6.1 | 0.5 |
+| 3 Doing nothing | **3.2** | 0.5 |
+| 4 Movement, or being put up | 4.4 | 0.4 |
+| 5 In the world | 4.4 | 0.3 |
+| 6 Shot | 5.6 | 0.8 |
+| 10 In the menu | 7.3 | 0.5 |
+
+Two judges were never more than 2 apart. A difference under 1 therefore says nothing about a single piece.
+
+**What the marks do not say**
+
+- Hits and falls (7), sound (8) and use (9) are not marked. The pictures of falls and of the half broken piece are on the sheets.
+- Movement is judged from two still pictures, so it is only a first mark.
+- The pictures for the marks were taken before the new daylight, grass and ground came in. The marks for "in the world" are the first to look at again.
+- 13 of the 16 counted matches were not finished after 30 minutes, so what is built late counts too little.
 
 ## What comes back in many pieces
 
@@ -58,9 +77,9 @@ One repair here helps more than ten single pieces.
 | **Nothing moves at rest** | Nearly all, the weakest question by far | The two pictures 4 s apart are the same. Crew in the hatch, a turret that looks around, lamps, fans, aerials |
 | **Buildings come down from the sky, finished** | All buildings, named for about 50 | `BuildingModels.Draw`: 22 m above, in the first moments |
 | **Light at night does not reach what is near** | About 60 | Windows, fires and glowing balls shine, but not on ground and wall |
-| **No snow on roofs, no dust in the desert** | All; named for 24 buildings | The same picture on grass, sand and snow |
+| **No snow on roofs, no dust in the desert** | All; named for about 25 | The same picture on grass, sand and snow |
 | **Shots of rifles are drops as big as a man** | Riflemen, Conscripts, Summit Guard, Sky Trooper | Checked in a real fight: the same. A thrown charge of the Wind Rider makes the flash of a rocket |
-| **A flash ends in a straight line at the ground** | 19, most of them buildings that fall, 0.1 s | The sheet of light is cut by the ground. It needs a soft edge where it meets something |
+| **A flash ends in a straight line at the ground** | About 20, most of them buildings that fall, 0.1 s | The sheet of light is cut by the ground. It needs a soft edge where it meets something |
 | **The body leans, the wheels stay** | 11 with wheels, at the start: Mule, Steppe Raider, Markhor, Cuirassier, Sun Chariot, Gold Runner, Wagon Fort, Lightkeeper, Refractor, Gun Truck, Crossing Rig | `UnitModels.Weight.cs`: up to 11 degrees around a line 1.6 m under the ground. On wheels about half would do |
 | **No line where the hull meets the water** | 17 ships and boats | No foam, no wet edge, and little wake at the start |
 | **The sea at night is white from above** | 8 ships | The road of the moon in `water.gdshader`: right in the middle of the screen, where one looks |

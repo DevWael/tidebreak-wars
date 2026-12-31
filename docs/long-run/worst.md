@@ -49,8 +49,8 @@ Written by `tools/inspect_marks.py`. The order: what is missing to 10, times how
 | 43 | Strider (NATO) | 5.8 | idle 2, movement 5 | 4.1 | Legs are clean, smooth sticks without pistons, cables, dirt or weight | Give the legs pistons, cables and muddy feet that press into the ground |
 | 44 | Lenj boat (Iran) | 4.6 | idle 2, world 4 | 1.2 | The empty boat has no crew and seems to float above the water | Put a crew aboard and set the hull deeper with foam around it |
 | 45 | Boar (Soviet Union) | 5.5 | idle 3, movement 3 | 2.8 | It hangs stiff in the air; start and curve look the same | Tilt the body hard when it starts and banks, and blow the grass |
-| 46 | Harbour Command (NATO) | 6.8 | movement 4.5, world 5.5 | 0.4 | The finished building drops from the sky in one piece, without craft or crane | Build it in stages, with frame, crane and workers, before the dome closes |
-| 47 | Illusionist (NATO) | 4.5 | idle 3, from above 4 | 0.8 | From above he is a tiny dark dot; hat and staff are lost | Make staff lights and cape brighter and bigger so they read from above |
-| 48 | Storm Glider (Soviet Union) | 6.2 | idle 3, world 5 | 5.0 | The coil and tubes look dead: flat cyan plastic without sparks or glow | Let sparks crawl over the coil and blow the grass below the fans |
-| 49 | Indus (Pakistan) | 4.5 | idle 1, movement 3 | 0.8 | Big smooth blocks without dirt or detail look like a plastic toy | Put mud, scratches, bolts and stowed gear on hull and floats |
-| 50 | Magnet Crane (Soviet Union) | 5.0 | idle 1, movement 3 | 1.3 | Stands frozen when idle: magnet, smoke, lamps and cab all stay the same | Let the magnet swing on its cables, with engine smoke and track dust |
+| 46 | Wren (nobody) | 3.6 | shot 1, from above 3 | 0.3 | The shot shows nothing: no flash, no tracer, no rocket leaves | Show a bright muzzle flash and tracers from the nose when it fires |
+| 47 | Harbour Command (NATO) | 6.8 | movement 4.5, world 5.5 | 0.4 | The finished building drops from the sky in one piece, without craft or crane | Build it in stages, with frame, crane and workers, before the dome closes |
+| 48 | Illusionist (NATO) | 4.5 | idle 3, from above 4 | 0.8 | From above he is a tiny dark dot; hat and staff are lost | Make staff lights and cape brighter and bigger so they read from above |
+| 49 | Storm Glider (Soviet Union) | 6.2 | idle 3, world 5 | 5.0 | The coil and tubes look dead: flat cyan plastic without sparks or glow | Let sparks crawl over the coil and blow the grass below the fans |
+| 50 | Indus (Pakistan) | 4.5 | idle 1, movement 3 | 0.8 | Big smooth blocks without dirt or detail look like a plastic toy | Put mud, scratches, bolts and stowed gear on hull and floats |
