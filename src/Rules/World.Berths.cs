@@ -172,6 +172,25 @@ public sealed partial class World
             }
     }
 
+    /// <summary>
+    /// The middle of all the water within 90 m of a dock, as a ship sails. New ships lie around it: counted from the dock, the mouth of the bay is as near as its
+    /// other side, and they filled the mouth while half of the bay was empty.
+    /// </summary>
+    private int MiddleOfBay(int front, bool turned)
+    {
+        const int Side = 2 * SoundReach + 1, Near = 22; // steps of 4 m
+        int region = Map.Region(Mover.Ship, front), own = OwnCell(front, turned);
+        if (region < 0) return front;
+        Sound(own, region, turned);
+        long sumX = 0, sumY = 0;
+        int all = 0;
+        for (int n = 0; n < Side * Side; n++) if (_soundings[n] is >= 0 and <= Near) (sumX, sumY, all) = (sumX + n % Side, sumY + n / Side, all + 1);
+        int best = -1, nearest = int.MaxValue;
+        for (int n = 0; n < Side * Side; n++)
+            if (_soundings[n] is >= 0 and <= Near && Square((int)(n % Side - sumX / all)) + Square((int)(n / Side - sumY / all)) is var far && far < nearest) (nearest, best) = ((int)far, n);
+        return OwnCell((own / Map.Width + (best / Side - SoundReach) * 2) * Map.Width + own % Map.Width + (best % Side - SoundReach) * 2, turned);
+    }
+
     private bool IsNearByWater(int own, int cell)
     {
         int dx = cell % Map.Width - own % Map.Width, dy = cell / Map.Width - own / Map.Width, x = dx / 2 + SoundReach, y = dy / 2 + SoundReach;

@@ -11,7 +11,7 @@ internal sealed record SeenResult(string Drill, int Count, double Bad, int Done,
 internal static class SeenDrill
 {
     private const int Second = Tide.TicksPerSecond, Wide = 320, High = 288, Dry = 4500, Bed = 300;
-    public static readonly string[] All = ["river-early", "river", "river-late", "wet-feet", "fort", "fort-near", "yard-fight", "yard-chase", "door", "mouth", "home", "hides"];
+    public static readonly string[] All = ["river-early", "river", "river-late", "wet-feet", "fort", "fort-near", "yard-fight", "yard-chase", "door", "mouth", "home", "hides", "bay"];
     private static readonly string[] _made = ["halberd", "gun-truck", "halberd", "mule", "skiff-lancer", "halberd"], _mixed = ["halberd", "gun-truck", "cuirassier", "halberd"];
     private static readonly Lazy<bool> _laid = new(() =>
     {
@@ -31,12 +31,15 @@ internal static class SeenDrill
         var ground = new short[Wide * High];
         var kind = new byte[Wide * High];
         Array.Fill(kind, (byte)Array.FindIndex(GroundKind.All, g => g.Id == "grass"));
-        for (int y = 0; y < High; y++) for (int x = 0; x < Wide; x++) ground[At(x, y)] = (short)(x is < 16 or > 303 ? Dry : x is >= 150 and < 170 ? -700 : x >= 240 ? -1300 - 30 * Math.Abs(y - 150) : -6000); // in the east it gets deeper to the north and the south
+        for (int y = 0; y < High; y++) for (int x = 0; x < Wide; x++) ground[At(x, y)] = (short)(IsAshore(x, y) || x is < 16 or > 303 ? Dry : x is >= 150 and < 170 ? -700 : x >= 240 ? -1300 - 30 * Math.Abs(y - 150) : -6000); // in the east it gets deeper to the north and the south
         static int[] Mm(int x, int y) => [x * Map.CellSize + 1000, y * Map.CellSize + 1000];
         StartPlace Start(int x, int y) => new(Mm(x, y), Mm(x, y), Mm(x, y), Mm(x + 1, y + 1), 4, 4);
         MapFile.Lay(new MapPlan("Bar", "", true, false, [Start(8, 150), Start(311, 150)], [], []), Wide, High, ground, kind);
         return true;
     });
+
+    /// <summary>In the south a bay of 140 by 100 m with its mouth in the north west, right beside the place of the dock.</summary>
+    private static bool IsAshore(int x, int y) => y >= 222 && !(x is >= 30 and < 100 && y is >= 234 and < 284) && !(x is >= 38 and < 62 && y < 234);
 
     private static int At(int x, int y) => y * Wide + x;
 
@@ -63,7 +66,7 @@ internal static class SeenDrill
 
     public static SeenResult Run(string name, Wit without = Wit.None, Action<World, IReadOnlyList<int>>? watch = null)
     {
-        bool sea = name is "mouth" or "home" or "hides", river = name.StartsWith("river") || name == "wet-feet", fort = name.StartsWith("fort");
+        bool sea = name is "mouth" or "home" or "hides" or "bay", river = name.StartsWith("river") || name == "wet-feet", fort = name.StartsWith("fort");
         var world = new World(3, 300, WorldSettings.WithBases, map: sea ? _sea.Value ? new Map("Bar", null, MatchMode.Bases, SeaSpeed.Normal) : null! : river || fort ? _laid.Value ? new Map("Seen", null, MatchMode.Bases, river ? SeaSpeed.Normal : SeaSpeed.LowWater) : null! : DrillGround.New());
         world.OpenEyes(mapKnown: true, light: true);
         for (int p = 0; p < world.Wits.Length; p++) world.Wits[p] &= ~without;
@@ -71,6 +74,24 @@ internal static class SeenDrill
         void Go(int ticks, Action? each = null) { for (int n = 0; n < ticks; n++) { world.Step(); each?.Invoke(); watch?.Invoke(world, units); } }
         int Add(string id, int cell, int player = 0) => world.Add(world.Types.Find(id), (byte)player, cell, quietly: true);
         void Send(OrderKind order, int cell) => world.Give(new Command(0, order, cell, -1, [.. units.Select(world.IdOf)]));
+        if (name == "bay")
+        {
+            // Twelve new ships, no gathering point. How many lie in the mouth, or in the half of the bay with the dock when the other is empty?
+            string[] fleet = ["lamplighter", "moray", "coxswain", "lamplighter"];
+            int dock = Add("naval-yard", At(41, 246));
+            Go(2);
+            for (int n = 0; n < 12; n++)
+            {
+                int i = world.AddInside(world.Types.Find(fleet[n % fleet.Length]), dock);
+                units.Add(i);
+                world.ComesOutOf(i, dock);
+                world.Give(new Command(0, OrderKind.Move, world.FrontOf(dock, i), -1, [world.IdOf(i)]));
+                Go(8 * Second);
+            }
+            Go(60 * Second);
+            int mouth = units.Count(i => world.CellOf(i) / Wide < 238), west = units.Count(i => world.CellOf(i) / Wide >= 238 && world.CellOf(i) % Wide < 65), east = units.Count - mouth - west;
+            return new SeenResult(name, units.Count, mouth + Math.Max(0, west - east), units.Count(i => !world.IsMoving(i)), units.Count(i => !world.Alive[i]), $"too many on one side: {mouth} in the mouth, {west} in the half with the dock, {east} in the other");
+        }
         if (name == "hides")
         {
             // Submarines come to rest at high water, where it is too shallow to hide at ebb.
