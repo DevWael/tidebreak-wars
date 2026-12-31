@@ -14,16 +14,51 @@ The brief is [next/men-near.md](next/men-near.md). What soldiers do and how they
 
 ## Known from above
 
-- **The head keeps its own colour** from the usual height; shoulders, chest and back take the colour of the side. So a white helmet, a yellow one and a hood of leaves are three kinds of men.
-- **One large part for each kind**, light or dark and nothing that glows: yellow helmets for Engineers and Sappers, white wings on the Falconer, a bright umbrella, black wedges in the robe of the Mesmer, a long pale rifle and green sleeves for the Longshot, a large light shield. What was once all in the colour of the side and is no sign of it (the shield, the umbrella) is now light.
-- **Conscripts, Grenadiers and Sappers have dark trousers and boots, Riflemen light ones** (`dark_below`), so they are told apart when both are on the same side.
-- **At 205 m a man is drawn about 1.35 times as tall as he is.** This grows slowly from 110 m on, and the men of a squad stand up to 35 % farther apart there, so that they do not melt together. Clicks, hits and rules know nothing of it.
-- **A Longshot lies down after 1.1 s at rest**, not in water. A man who lies is a long line, and nobody else is one.
+![The same battle from 205 m, before and now](long-run/men-near-above.jpg)
 
-`tools/lineup.sh FOLDER` puts all kinds beside each other at 205 m and cuts them out with numbers, for a judge who has to name them. `--near=8` takes each from near.
+- **Riflemen, Engineers, Sappers and the Illusionist keep the colour of their heads** from the usual height (`own_head`): a white helmet, a yellow one, a tall black hat. All others take the colour of the side there, as before.
+- **Conscripts, Grenadiers and Sappers have dark trousers and boots, Riflemen light ones** (`dark_below`), so they are told apart when both are on the same side.
+- **At 205 m a man is drawn about 1.2 times as tall as he is** (before: 1.15), and the men of a squad stand up to 15 % farther apart there. Both grow slowly from 110 m on. Clicks, hits and rules know nothing of it.
+- **The Falconer's bird has short white wings** from above. The Longshot has green sleeves and a pale rifle, and lies down after 1.1 s at rest, not in water.
+- **What a man holds is left out last** when `Coarser.cs` makes his shape for far away. Hands of more pieces had pushed the rifles and the crossbows out of it.
+
+`tools/lineup.sh FOLDER` puts all kinds beside each other at 205 m and cuts them out with numbers. `--near=8` takes each from near.
+
+## What the judges said
+
+![Conscripts, Codebreaker, Falconer, Wind Rider, Longshot and Clay Guard, before and now](long-run/men-near-pairs.jpg)
+
+Judges saw the pictures without knowing which was new.
+
+| From near | Before | Now | Now preferred |
+|---|---|---|---|
+| First judge, first version, 8 kinds | 4.7 | 5.6 | 8 of 8 |
+| Second judge, 26 kinds | 5.8 | 7.4 | 26 of 26 |
+
+| Named from 205 m in battles | Before | Now | Marks for telling apart / looks |
+|---|---|---|---|
+| Second judge, large signs, growth of 1.35 | 43 of 47 | 40 of 47 | one mark: before 7, now 6 |
+| The same judge, other battles, as it is today | 46 of 48 | 47 of 48 | before 7 / 8, now 8 / 7 |
+
+**The large signs lost and are gone:** wide white wings, a white umbrella, white hats and a growth to 1.35 were taken for each other, glared and hid the men. From above only the four heads, the dark trousers and the bird are left of them.
+
+The last count proves no gain in naming: one more of 48 is chance, and by then the judge knew the kinds. The preference is narrow.
+
+## What it costs
+
+SPEED
 
 ## Decisions
 
-- **Only the nearest twenty have the finest shape**, as the brief says. The step before it begins sooner than before (170 m and not 260 m), which pays for it.
+- **Only the nearest twenty have the finest shape.** The step before it begins sooner than before.
 - **Ten caps and not ten uniforms.** The cap is on the second man of a squad of Riflemen or Conscripts; coat and trousers have the cloth of the country as before. The special warriors of a country keep what they had.
-- **No signs over heads.** They were known at once, but the brief wants the man himself to be known.
+- **No signs over heads.** The brief wants the man himself to be known.
+
+## Still open
+
+- An empty hand closes into a loop: it has the shape of a hand that holds something.
+- When a man sits, his coat lies flat like a mat and the thighs of the Missile Team break into flat pieces.
+- The faces of the Illusionist and the Sand Conjurer are very dark in the shade of their hats.
+- From above Understudy, Hacker and Mesmer are still mixed up now and then: all three show a disc.
+- No judge has compared the Clay Guard from near, and none has seen how the men move.
+- The graphics card was not measured: there is none here.
