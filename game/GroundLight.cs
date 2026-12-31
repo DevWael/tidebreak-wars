@@ -63,6 +63,13 @@ public sealed partial class GroundLight : Node
     private long _now;
     private static GroundLight? _newest;
 
+    /// <summary>For tests: how much of the sky a place sees now, 0 to 1.</summary>
+    public float SkyAt(Vector3 place)
+    {
+        int x = Math.Clamp((int)place.X, 0, _land.MapWide - 1), z = Math.Clamp((int)place.Z, 0, _land.MapHigh - 1);
+        return _shown[z / Square * _across + x / Square][((z % Square + 1) * Side + x % Square + 1) * 4 + 3] / 255f;
+    }
+
     /// <summary>For tests: whether something still changes.</summary>
     public bool Rests => _stale.Count == 0 && _changing.Count == 0 && _work == null;
 
