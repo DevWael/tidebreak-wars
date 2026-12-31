@@ -11,6 +11,7 @@ public partial class BuildingModels
     internal static Shader RisingShader => _risingShader ??= new Shader { Code = GD.Load<Shader>("res://building.gdshader").Code.Replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;\n#define RISES") }; // no text
 
     private readonly Dictionary<int, Throng> _raised = []; // by model
+    private double _handed = -1;
     /// <summary>How far each new building was in the last picture, or 1.</summary>
     private readonly float[] _risen = [.. Enumerable.Repeat(1f, Snapshot.Capacity)];
 
@@ -41,6 +42,8 @@ public partial class BuildingModels
         if (PartsOf(m, brick) is not { } parts) return false;
         if (!_raised.TryGetValue(m, out Throng? list))
         {
+            if (_handed == _clock) return false; // one new shape in a picture, however many are placed at once
+            _handed = _clock;
             Load(m);
             var paint = (ShaderMaterial)_paints[m].Duplicate();
             paint.Shader = RisingShader;

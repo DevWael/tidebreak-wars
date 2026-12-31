@@ -96,7 +96,8 @@ public partial class Battle
         // A little light over the whole yard, and pools below its windows, lamps and fires.
         (Transform3D where, _) = _buildings.LastOf(i);
         bool lit = BuildingLamps.Of(type.Model).Length > 0;
-        night.Glow(place, reach * 1.5f + 8, Warm * (lit ? 0.17f : 0.40f));
+        (Color mix, float much) = BuildingLamps.MixOf(type.Model);
+        night.Glow(place, reach * 1.7f + 11, !lit ? Warm * 0.40f : BuildingModels.IsBrick(type) ? mix.Lerp(Steam, 0.45f) * (0.40f + 0.65f * much) : mix.Lerp(Warm, 0.2f) * (0.30f + 0.42f * much));
         if (lit && night.Shows(place, reach + 14)) _lamps!.Light(night, type.Model, where, Now.Works[i], now, (int)((_zoom > 330 ? 5 : 12) * Math.Clamp(Now.Health[i] * 1.5f, 0.2f, 1)), _zoom < 420);
         if (type.Role is not (Role.Command or Role.Turret or Role.AntiAir or Role.Defence or Role.Tech or Role.Airfield)) return;
         // Its searchlight follows what it aims at, and looks around when there is nothing.
