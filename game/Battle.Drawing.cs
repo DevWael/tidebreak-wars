@@ -398,7 +398,6 @@ public partial class Battle
         _costs += System.Diagnostics.Stopwatch.GetElapsedTime(great).TotalMilliseconds;
         DrawBreaking(level, delta);
         Spent.To(Spent.Part.Units);
-        _domes.End();
         _sailing.End();
         EndSea(level);
         DrawsMore?.Invoke(level, delta);
@@ -455,6 +454,7 @@ public partial class Battle
         _effects.Level = WaterLevel;
         _effects.Living.Show(Now, Match.World.Types, _effects.View, Camera.GlobalPosition, WaterLevel);
         DrawShots(tick, delta);
+        _domes.End(); // a harpoon on its way pulls a rope
         DrawStrikes(tick, level, delta);
         DrawWild(tick, level, delta);
         DrawGround(level, delta);
