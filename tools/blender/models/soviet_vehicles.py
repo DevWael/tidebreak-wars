@@ -163,6 +163,34 @@ def chassis(m, x, wide, wheels, radius, front, back, ends, guard, deck, z0, z1, 
         m.weld([n0 + [0.02, 0.03, 0], s0 + [-0.05, 0.03, 0]], 0.035, "lowsteel")
 
 
+def tracked_gear(m, x, wide, front, guard, deck, z0, z1, wood="chassis log", left="net"):
+    """What a crew hangs on a hull of chassis(): handles and signs on the skirts, tools on the guards, links on the nose, rings at both ends."""
+    outer, end = x + wide / 2, front[0] - 0.75
+    face, top, long = outer + 0.122, guard + 0.076, (end - z0 - 0.5) / 4
+    middles = [end - 0.12 - long * (n + 0.5) for n in range(4)]
+    for s in (1, -1):
+        out = [s, 0, 0]
+        for n, z in enumerate(middles):
+            g.grab(m, [s * face, guard - 0.17, z - 0.16], [s * face, guard - 0.17, z + 0.16], 0.055, 0.015, out)
+            for q in (-0.32, 0.32):
+                g.hinge(m, [s * (face - 0.01), guard - 0.05, z + q * long], [0, 0, 1], [s, 0.4, 0], 0.18)
+            m.tread([s * face, guard - 0.62, z], 0.55, 0.55)
+        m.sign("number", [s * (face + 0.002), guard - 0.37, middles[0]], out, 0.46), m.sign("habit" if s > 0 else "joke", [s * (face + 0.002), guard - 0.37, middles[1]], out, 0.44)
+        m.sign("tally" if s > 0 else "chalk", [s * (face + 0.002), guard - 0.36, middles[2]], out, 0.38), m.sign("patch", [s * (face + 0.002), guard - 0.35, middles[3]], out, 0.40, turned=0.05 * s)
+        g.rung(m, [s * face, guard - 0.40, (middles[1] + middles[2]) / 2], out)
+        m.tread([s * x, top, end - 0.3], 0.6, 0.6), m.tread([s * x, top, middles[2]], 0.6, 0.45), m.tread([s * x * 0.5, deck + 0.05, end - 1.2], 0.6, 0.45)
+        g.eye(m, [s * (x - 0.10), top, end - 0.02], UP, (0, 0, 1), 0.09, 0.03)
+        g.mudflap(m, s * x, guard - 0.80, guard - 0.08, z0 + 0.22, wide * 0.94)
+    tool = lambda x_, a, b, kind: g.shovel(m, [x_, top, middles[a] + 0.55], [x_, top, middles[b] - 0.35], UP, kind)
+    tool(x + 0.24, 0, 0, "shovel"), tool(x - 0.05, 0, 0, "bar"), tool(-x - 0.22, 1, 1, "axe")
+    g.jerry(m, -x, top, middles[0] + 0.34, np.pi / 2, "iron"), g.jerry(m, -x, top, middles[0] + 0.10, np.pi / 2, "bone")
+    g.beam(m, [x + 0.14, top + 0.17, middles[1] + 0.5], [x + 0.14, top + 0.17, middles[2] + 0.3], 0.13, 2, wood)
+    if left == "net":
+        g.net(m, -x - 0.05, top, middles[2], 1.0, 0.44, 0.24, np.pi / 2, wood + " net", 5)
+    else:
+        g.coil(m, -x, top, middles[2], 0.20, 3, 0.026, wood + " coil")
+
+
 def nose(m, x, wide, guard, deck, z1, front, across=3, up=2, board=True, links=(3, 2), z0=None):
     """What a hull from chassis() shows from near, with the same numbers: blocks of armour or large plates on the plough in the colour of the side, a board
     against spray, hooks and spare links of the track below it, ribs on the guards, flaps of rubber, tools, and lids in the skirts. front: the front wheel's place."""
@@ -559,6 +587,7 @@ def static_gear(m, c):
 def coil_crawler():
     """The lightning tank: on a round turret stands a tower of three thick coils with a ball of light on top, and an arm with a second ball reaches to the front."""
     m = Forge(1024, 104)
+    m.told = True
     m.lighter = True
     chassis(m, 1.64, 0.84, [2.95, 1.80, 0.62, -0.58, -1.78, -2.95], 0.44, (3.92, 0.84), (-4.06, 0.80), 0.42, 1.40, 1.76, -4.55, 4.66)
     nose(m, 1.64, 0.84, 1.40, 1.76, 4.66, 3.92, z0=-4.55)
@@ -634,12 +663,31 @@ def coil_crawler():
                 m.hose([np.array([0, 2.66, 3.66]) + v * r + [0, 0, h] for r, h in ((0.28, -0.40), (0.44, -0.24), (0.50, 0.02), (0.44, 0.24))], 0.040, "iron", 4)
     ball(m, 0, 2.68, 3.66, 0.46, "blue_glow", "ball in front")
     m.part = 0
+    tracked_gear(m, 1.64, 0.84, (3.92, 0.84), 1.40, 1.76, -4.55, 4.66, "crawler oak", "coil")
+    m.part = 1
+    lip = lambda q, r, h: np.array([r * np.sign(np.sin(q)) * abs(np.sin(q)), h, c + r * np.sign(np.cos(q)) * abs(np.cos(q))])
+    for q, name, high in ((1.18, "number", 0.24), (-1.18, "number", 0.24), (1.96, "tally", 0.22), (-1.96, "chalk", 0.22), (np.pi, "power", 0.22)):
+        q = round(q / (TURN / 8)) * TURN / 8    # in the middle of a shield
+        w = np.array([np.sin(q), 0, np.cos(q)])
+        m.sign(name, w * 1.942 + [0, 2.07, c], w, high, on="team")
+    for q in np.arange(4) * TURN / 4 + TURN / 8:
+        w = np.array([np.sin(q), 0, np.cos(q)])
+        g.eye(m, w * 1.52 + [0, 2.56, c], UP + w * 0.5, (np.cos(q), 0, -np.sin(q)), 0.09, 0.03), m.tread(w * 1.6 + [0, 2.5, c], 0.45, 0.4)
+    d.hatch(m, 0.80, 2.60, c - 0.90, 0.26, scopes=0, material="forged")
+    # Two pairs of rubber gloves on the stays: nobody climbs this turret without them.
+    for x_ in (-0.88, 0.88):
+        with g.near(m):
+            m.box([x_ * 1.36, 2.74, c + 1.22], [0.10, 0.24, 0.06], "rubber", bevel=0.012)
+    m.part = 0
+    m.sign("power", [1.223, 1.88, -2.60], [1, 0, 0], 0.20, on="team"), m.sign("power", [-1.223, 1.88, -2.60], [-1, 0, 0], 0.20, on="team"), m.sign("habit", [0.0, 2.045, -2.65], UP, 0.34, (0, 0, 1), on="team")
+    g.spare_links(m, [-0.90, 1.66, -4.405], [0.0, 1.66, -4.405], [0, 0, -1], 0.30, 5), m.sign("number", [0.55, 1.90, -4.402], [0, 0, -1], 0.24, on="team")
     return m
 
 
 def magnet_crane():
     """The magnet crane: a yellow boom of girders over a round house, and at its end a great round magnet on chains, as wide as the tracks are apart."""
     m = Forge(1024, 106)
+    m.told = True
     m.lighter = True
     chassis(m, 1.66, 0.84, [2.85, 1.72, 0.58, -0.58, -1.72, -2.85], 0.44, (3.80, 0.84), (-3.98, 0.80), 0.42, 1.36, 1.58, -4.46, 4.55)
     nose(m, 1.66, 0.84, 1.36, 1.58, 4.55, 3.80, across=2, up=2, board=False, z0=-4.46)
@@ -771,6 +819,34 @@ def magnet_crane():
             m.tube(head + [0.12 * np.sin(t), -0.40, 0.12 * np.cos(t) + 0.12], [x + 1.02 * np.sin(t), y + 0.78, z + 1.02 * np.cos(t)], 0.075, "iron", 6, ends=False)
     with m.only(3):
         m.tube(head - [0, 0.4, 0], [x, y + 1.1, z], 0.10, "iron", 6, ends=False)
+    m.part = 0
+    tracked_gear(m, 1.66, 0.84, (3.80, 0.84), 1.36, 1.58, -4.46, 4.55, "crane log")
+    m.part = 1
+    # The house: numbers, a ladder, a bell, a lunch box, a bird that has built its nest on the boom.
+    for s in (1, -1):
+        at_ = lambda z, h, o=0.075: [s * (1.62 + (h - 1.86) * 0.053 - 0.074 * abs(z - hz) + o), h, z]
+        m.sign("number", at_(hz + 1.32, 2.28, 0.06), unit([s, 0, 0.28]), 0.40), m.sign("weight" if s > 0 else "tally", at_(hz - 1.28, 2.28, 0.05), unit([s, 0, -0.28]), 0.34)
+        m.sign("habit" if s < 0 else "hands", [s * 0.88, 2.32, -4.482], [0, 0, -1], 0.34)
+        for z in (-1.60, -3.10):
+            g.eye(m, [s * 1.30, 2.945, z], UP, (0, 0, 1), 0.09, 0.03), m.tread([s * 0.9, 2.94, z], 0.6, 0.5)
+    m.sign("number", [0.0, 2.32, -4.482], [0, 0, -1], 0.50)
+    m.sign("joke", [-1.783, 2.23, 0.55], [-1, 0, 0], 0.30, on="team"), m.sign("weight", [-0.545, 2.24, 0.30], [1, 0, 0], 0.34, on="team")
+    g.flask(m, [-0.50, 2.02, -0.52], [-0.50, 2.40, -0.52], 0.075, "red"), d.roll(m, [-1.62, 3.74, -0.42], [-0.70, 3.74, -0.42], 0.11, "mat")
+    d.crate(m, 1.10, 2.94, -1.75, (0.46, 0.26, 0.34), "bone", "crane box"), g.bucket(m, 0.72, 2.94, -3.75, 0.14, 0.24, "iron"), g.coil(m, -0.85, 2.96, -1.85, 0.24, 3, 0.028, "crane coil")
+    for t, a_ in ((0.16, 1), (0.36, -1), (0.56, 1), (0.76, -1)):    # plates that warn on the boom
+        p, q = at(t, a_, 0), at(t + 0.03, a_, 0)
+        m.sign("bar", p + [a_ * 0.09, 0, 0], [a_, 0, 0], 0.16, over)
+    nest = at(0.62, 0.55, 1) + over * 0.09
+    with g.near(m):
+        m.lathe(nest, [(0.10, 0), (0.20, 0.06), (0.21, 0.13), (0.16, 0.13), (0.06, 0.07)], "wood", 9, cap="wood")
+        for k in range(3):
+            m.lathe(nest + [0.06 * np.cos(k * 2.1), 0.075, 0.06 * np.sin(k * 2.1)], [(0.02, 0), (0.042, 0.035), (0.03, 0.08), (0.001, 0.10)], "bone", 6)
+    for k in range(5):    # what the magnet did not let go of
+        t = k * 1.31 + 0.4
+        p = np.array([0.55 + 1.05 * np.sin(t), 2.80, 5.05 + 1.05 * np.cos(t)])
+        with m.only(0, 1):
+            m.tube(p, p + [0.16 * np.cos(t * 3), -0.26 - 0.05 * k, 0.12 * np.sin(t * 5)], 0.035 + 0.01 * (k % 3), "rusty", 6)
+    m.sign("lift", [0.55, 3.62, 4.42], unit([0, 0.8, -0.6]), 0.26, on="team"), m.sign("hands", [1.45, 3.52, 5.05], unit([0.45, 0.9, 0]), 0.26, on="team")
     m.part = 0
     return m
 
