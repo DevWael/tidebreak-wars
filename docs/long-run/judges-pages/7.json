@@ -1,0 +1,212 @@
+{
+ "coast-attack": {
+  "clear": 7,
+  "lean": 5,
+  "fits": 6,
+  "right": 8,
+  "picture": 7,
+  "worst": "The side panel packs five small blocks of facts into one tall column.",
+  "change": "Cut the panel to enemy, strength compare and prize.",
+  "broken": "English, both sizes: the panel covers the island where the attack arrow starts. Arabic 1920: one lonely word on the enemy's second line."
+ },
+ "coast-news": {
+  "clear": 4,
+  "lean": 7,
+  "fits": 7,
+  "right": 8,
+  "picture": 7,
+  "worst": "Nothing says what happened or what to do; the bottom bar is empty.",
+  "change": "Light up the lands one can attack and mark what just changed.",
+  "broken": ""
+ },
+ "daily": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 7,
+  "right": 8,
+  "picture": 6,
+  "worst": "The calendar is a grid of same dark boxes with tiny green times.",
+  "change": "Let the calendar fill its panel and make today's box much stronger.",
+  "broken": ""
+ },
+ "home-continue": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 6,
+  "right": 6,
+  "picture": 8,
+  "worst": "The sub-lines and the top right links are far too small.",
+  "change": "Translate and shorten the quick match line and make it bigger.",
+  "broken": "Arabic, both sizes: \"Hook Island\" stays in English. Arabic 1280: the quick match line is cut with \"...\". Arabic: the play triangle points right."
+ },
+ "isle-walks": {
+  "clear": 6,
+  "lean": 6,
+  "fits": 6,
+  "right": 7,
+  "picture": 6,
+  "worst": "The weak point panel is a tangle of same green circles without rank.",
+  "change": "Make the one target to shoot now stand out in the giant panel.",
+  "broken": "English and Arabic 1280: the tide panel covers the giant."
+ },
+ "late-giant": {
+  "clear": 6,
+  "lean": 5,
+  "fits": 6,
+  "right": 7,
+  "picture": 6,
+  "worst": "The unit panel squeezes five tiny facts above five orders.",
+  "change": "Show only health and orders; drop the row of tiny facts.",
+  "broken": "Both sizes: the tide panel covers the top of the giant. The Arabic unit panel shows speed, the English one does not."
+ },
+ "medals-all": {
+  "clear": 8,
+  "lean": 8,
+  "fits": 8,
+  "right": 9,
+  "picture": 8,
+  "worst": "Every medal has the same weight, so nothing leads the eye.",
+  "change": "Show the chosen medal large beside its text and date.",
+  "broken": ""
+ },
+ "opponent": {
+  "clear": 7,
+  "lean": 6,
+  "fits": 6,
+  "right": 7,
+  "picture": 7,
+  "worst": "The pop-up hides the map while it asks for a start place on it.",
+  "change": "Move the pop-up off the map so start places can be seen.",
+  "broken": "English and Arabic 1280: the pop-up lies over the slanted frame line and the edge of the player's portrait. Arabic: \"HOOK ISLAND\" stays in English."
+ },
+ "own-start": {
+  "clear": 8,
+  "lean": 8,
+  "fits": 7,
+  "right": 7,
+  "picture": 8,
+  "worst": "Names under the portraits sit crooked, and small question marks mean little.",
+  "change": "Centre each name under its portrait and drop the small question marks.",
+  "broken": "Arabic, both sizes: \"HOOK ISLAND\" stays in English."
+ },
+ "pause": {
+  "clear": 8,
+  "lean": 6,
+  "fits": 8,
+  "right": 8,
+  "picture": 7,
+  "worst": "Eight buttons and a table of small facts fill a simple pause.",
+  "change": "Cut the fact table to goal and sea, and enlarge Resume.",
+  "broken": ""
+ },
+ "power-2-takes": {
+  "clear": 6,
+  "lean": 4,
+  "fits": 5,
+  "right": 7,
+  "picture": 5,
+  "worst": "The Foundry tip is a long wall of tiny unit names.",
+  "change": "Replace the list of units with a row of small unit pictures.",
+  "broken": "Arabic, both sizes: one lonely word on the enemy's second line. English, both sizes: \"yours?\" stands alone."
+ },
+ "record-delete": {
+  "clear": 9,
+  "lean": 8,
+  "fits": 8,
+  "right": 8,
+  "picture": 7,
+  "worst": "The small box has cramped lines and its buttons sit far apart.",
+  "change": "Give the box more room and set the two buttons closer.",
+  "broken": "Arabic, both sizes: the double arrow at \"wins in a row\" behind the box points right."
+ },
+ "rival-won": {
+  "clear": 7,
+  "lean": 5,
+  "fits": 7,
+  "right": 9,
+  "picture": 6,
+  "worst": "Six small strips compete under the title, with a big hole beside the medal.",
+  "change": "Drop the graph and let medal and beaten rival fill the panel.",
+  "broken": ""
+ },
+ "saves-name": {
+  "clear": 6,
+  "lean": 6,
+  "fits": 6,
+  "right": 7,
+  "picture": 6,
+  "worst": "The chosen row, Load, Delete and big Save fight over what happens.",
+  "change": "Mark clearly whether Save makes a new match or writes over the chosen one.",
+  "broken": "English and Arabic 1280: the last row is cut in half with its date sliced. The panel under the picture is half empty."
+ },
+ "sharp-lost": {
+  "clear": 9,
+  "lean": 8,
+  "fits": 8,
+  "right": 8,
+  "picture": 7,
+  "worst": "Three big boxes hold only empty stars and very small words.",
+  "change": "Make the three star boxes smaller and their words bigger.",
+  "broken": "Arabic, both sizes: the numbers on the tank and ship are mirrored."
+ },
+ "start-coast": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 7,
+  "right": 9,
+  "picture": 7,
+  "worst": "Enemy panels are messy: small faces, soft edges, names off to one side.",
+  "change": "Fill each enemy panel fully with the face and centre the name.",
+  "broken": ""
+ },
+ "start-new": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 7,
+  "right": 9,
+  "picture": 8,
+  "worst": "Ten small buttons crowd under the enemy and look all the same.",
+  "change": "Put level and teams into two clean rows with bigger buttons.",
+  "broken": ""
+ },
+ "strike": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 7,
+  "right": 8,
+  "picture": 7,
+  "worst": "The count of enemies hit is tiny and lost in the bottom box.",
+  "change": "Show the number of enemies hit large beside the aiming circle.",
+  "broken": "English and Arabic 1280: the bottom box and the side bar cover the outer ring."
+ },
+ "together-guest-evening": {
+  "clear": 6,
+  "lean": 6,
+  "fits": 7,
+  "right": 8,
+  "picture": 6,
+  "worst": "\"Wait for me\" does not say clearly that one is ready now.",
+  "change": "Make the ready state big and green on the button and each player.",
+  "broken": ""
+ },
+ "together-mission": {
+  "clear": 7,
+  "lean": 5,
+  "fits": 6,
+  "right": 8,
+  "picture": 7,
+  "worst": "Three chatty lines in tiny type hide what the mission asks.",
+  "change": "Replace the three spoken lines with one short goal in large type.",
+  "broken": "English 1920: \"Arms.\" stands alone on a line. All: the two flags on the map lie over each other."
+ },
+ "victory-medals-all": {
+  "clear": 7,
+  "lean": 5,
+  "fits": 6,
+  "right": 9,
+  "picture": 6,
+  "worst": "24 new medals, the great moment, are shown as a tiny row.",
+  "change": "Remove the graph and show the medals big across the panel.",
+  "broken": "All: \"Your first victory\" stands beside \"12 wins in a row\", which cannot both be true. English 1920: \"Shore\" stands alone on a line."
+ }
+}
