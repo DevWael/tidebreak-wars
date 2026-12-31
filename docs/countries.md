@@ -84,18 +84,18 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 | Country | Hard, big maps (80) | Hard, small maps (120) | Medium, big maps (80) | Medium, small maps (120) |
 | --- | --- | --- | --- | --- |
-| United States | 41% | 42% | 44% | 41% |
-| France | 55% | 48% | 58% | 46% |
-| Germany | 45% | 45% | 51% | 53% |
-| Pakistan | 46% | 40% | 40% | 43% |
-| Ukraine | 40% | 44% | 52% | **62%** |
-| Russia | 51% | 58% | 52% | 47% |
-| China | 59% | 55% | 44% | 52% |
-| Egypt | 48% | 57% | **65%** | 54% |
-| North Korea | **66%** | 51% | 40% | 46% |
-| Iran | 49% | **62%** | 54% | 58% |
+| United States | 52% | 42% | 52% | 41% |
+| France | 44% | 48% | 56% | 46% |
+| Germany | 48% | 45% | 41% | 53% |
+| Pakistan | 44% | 40% | **61%** | 43% |
+| Ukraine | **32%** | 44% | 44% | **62%** |
+| Russia | 51% | 58% | 58% | 47% |
+| China | **61%** | 55% | 52% | 52% |
+| Egypt | 57% | 57% | 54% | 54% |
+| North Korea | **68%** | 51% | 41% | 46% |
+| Iran | 44% | **62%** | 41% | 58% |
 
-These are two counts on fresh seeds together. Between them North Korea's taste for light vehicles on Hard went from 115 to 107, because of the 74% that she won on the big maps in the first; in the second it was 59%. The mean distance from 50% is 6.2, 6.3, 6.5 and 5.5 in the four columns. With the numbers of 0.27 it was 11.5 on Hard and 7.6 on Medium on the big maps (77 and 119 matches for each country), and 12.4 and 9.8 on the small ones (60).
+The big maps are one count of the game as 0.28 went out (seeds 400000 to 400099 on each map), with the new start pairs and the new salvage on Great Delta. The small maps are two counts together from a few hours before; the numbers of the countries and the maps were the same but for a last step of North Korea on Hard (light vehicles from 115 to 107). The mean distance from 50% is 7.7 and 6.6 on the big maps on Hard and Medium. With the numbers of 0.27 it was 11.5 and 7.6 there, on other start places, and 12.4 and 9.8 on the small ones, where it is 6.3 and 5.5 now. Just before the new start pairs the same countries had been counted with 80 matches each on the big maps, usa to iran as above: on Hard 41 55 45 46 40 51 59 48 66 49, on Medium 44 58 51 40 52 52 44 65 40 54. Where both counts agree, it is no chance: Ukraine and North Korea on Hard.
 
 On Easy and Admiral, small maps only, 60 matches for each: all between 38% and 60% on Easy, and between 32% (North Korea) and 60% on Admiral.
 
@@ -103,9 +103,9 @@ On Easy and Admiral, small maps only, 60 matches for each: all between 38% and 6
 
 By chance alone a number can be 5.5 points off with 80 matches and 4.5 with 120, and twice that is possible. A match with no end after an hour counts for the side that was clearly ahead, and half for each when nobody was.
 
-**The unions.** One against one NATO wins 45% on Hard on the big maps and 44% on the small ones, on Medium 49% on both, from the same matches as the table. With the numbers of 0.27 it was 40% (229 of 566) and 50% (392 of 787) on the big maps. Two against two on the big maps it wins 56% on both levels (64 of 114 on Medium, 62 of 111 on Hard). All this is from before the new start pairs and the new salvage on Great Delta ([maps.md](maps.md#which-start-places-a-small-match-gets)).
+**The unions.** One against one on the big maps NATO wins 44% on Hard (165 of 378 with an end) and 51% on Medium (201 of 393). On the small ones it is 44% and 49%. With the numbers of 0.27 it was 40% and 50% on the big maps. Two against two on the big maps it wins 56% on both levels (64 of 114 on Medium, 62 of 111 on Hard), from before the new start pairs.
 
-**Not as wished.** The wish is 47% to 57% for each country, and 16 of the 40 numbers are there; 36 are between 40% and 60%. Outside of that: North Korea on Hard and Egypt on Medium on the big maps, Iran on Hard and Ukraine on Medium on the small ones. China on Hard on the big maps is at the edge, about 60% in five counts together. Ukraine leads after six minutes on the big maps on Hard and then falls behind the long guns of the enemy; no habit of her computer and no strength of her early units repaired that. Not counted: Easy and Admiral on the big maps, and teams of four.
+**Not as wished.** The wish is 47% to 57% for each country, and 16 of the 40 numbers are there; 34 are between 40% and 60%. Outside of that: on Hard on the big maps Ukraine (32%), North Korea (68%) and China (61%), on Medium there Pakistan (61%); on the small ones Iran on Hard and Ukraine on Medium. Ukraine leads after six minutes on the big maps on Hard and then falls behind the long guns of the enemy; no habit of her computer and no strength of her early units repaired that. Not counted: Easy and Admiral on the big maps, and teams of four.
 
 **The numbers of 0.25 and 0.26 were another match.** They were counted with the normal sea from low water, without weather, places and wild land, because the match tool did that when nobody said otherwise. "All between 40% and 60% on Hard" was true there and is not true in the match that people play. Since then the usual match stands in one place (`src/Rules/UsualMatch.cs`), and `armies`, `countries` and `characters` of the match tool play it by themselves; `armies` and `countries` say so in their first line.
 
