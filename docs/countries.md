@@ -95,6 +95,8 @@ Every country can build the nuclear missile, which is the same for all. Each als
 | North Korea | 60% | **25%** | 54% | 50% |
 | Iran | 45% | **32%** | 38% | 35% |
 
+**The two columns of the big maps are not the usual match yet.** The game puts two players on neighbouring places from a list of even pairs (`src/Rules/UsualSeats.cs`), and four in a row. These matches had them as far apart as possible, because the match tool did that. The small maps have only two places and are right. In `armies` this is repaired since December 31, 2026 (`apart` brings it back), and the count comes again. The same goes for what is said below about teams and about Storm Coast.
+
 By chance alone a number can be 5.5 points off with 80 matches, 6.5 with 60 and 8 with 40, and twice that is possible. On the big maps 63 of 400 matches on Hard and 29 of 200 on Medium had no end after an hour. They count for the side that was clearly ahead, and half for each when nobody was. The numbers come from several states of that day; the tables of units and countries were the same in all of them.
 
 **The unions.** One against one they are even: NATO won 45% on Hard on the big maps (153 of 337 with an end) and 55% on the small ones (164 of 300), on Medium 49% (84 of 171) and 54% (160 of 299). Two against two on the big maps NATO wins too often: 67 of 110 on Medium (61%).

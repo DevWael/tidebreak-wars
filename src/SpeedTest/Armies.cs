@@ -52,7 +52,7 @@ internal static class Armies
     public static int Show(string map, string teams, int matches, BotLevel level, string[] args)
     {
         string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
-        Console.WriteLine(Usual.Say(map, level));
+        Console.WriteLine(Usual.Say(map, level, teams));
         int minutes = int.Parse(Said("minutes") ?? "60");
         ulong from = ulong.Parse(Said("from") ?? "1");
         int[] sizes = [.. teams.Split('v').Select(int.Parse)];
@@ -66,7 +66,7 @@ internal static class Armies
         List<(int Minute, string Country, int Vents, long Army, long Homes, long Money)>? trace = args.Contains("trace") ? [] : null;
         // course=FILE writes what each player has every five minutes: who is ahead in a match that does not end.
         // each=1 writes it every minute. kinds: what it has just then of all that moves or shoots.
-        List<string>? course = Said("course") != null ? ["seed,minute,player,country,open,won,vents,income,army,homes,money,kinds"] : null;
+        List<string>? course = Said("course") != null ? ["seed,minute,player,country,open,won,vents,income,army,homes,money,start,kinds"] : null;
         int each = int.Parse(Said("each") ?? "5");
         // only=ukraine: only matches with this country, in the same order as without.
         ulong[] seeds = [.. Enumerable.Range(0, int.MaxValue).Select(n => from + (ulong)n).Where(s => Said("only") is not { } one || Draw(s, sizes).Contains(one)).Take(matches)];
@@ -194,7 +194,7 @@ internal static class Armies
             string Has(int p)
             {
                 (int vents, long army, long homes) = Count(p);
-                return $"{vents},{match.Players[p].Income},{army},{homes},{match.Players[p].Money},{string.Join(' ', Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == p && !world.IsCopy(i) && (world.TypeOf(i).Mover != Mover.Fixed || world.TypeOf(i).Damage > 0)).GroupBy(i => world.TypeOf(i).Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key}:{g.Count()}"))}";
+                return $"{vents},{match.Players[p].Income},{army},{homes},{match.Players[p].Money},{world.StartOf(p) + 1},{string.Join(' ', Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == p && !world.IsCopy(i) && (world.TypeOf(i).Mover != Mover.Fixed || world.TypeOf(i).Damage > 0)).GroupBy(i => world.TypeOf(i).Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Key}:{g.Count()}"))}";
             }
             (int Vents, long Army, long Homes) Count(int p)
             {
