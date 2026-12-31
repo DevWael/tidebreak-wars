@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public partial class Battle
 {
     private const int MostEnsigns = 10;
-    private const float EnsignSize = 0.40f;
+    private const float EnsignSize = 0.34f;
     private readonly Dictionary<string, Vector3?> _poles = [];
     private int _ensigns;
 

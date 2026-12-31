@@ -322,7 +322,7 @@ public partial class Battle
             if (IsGiant(Match.World.Types[Now.Type[i]])) continue; // DrawGiants
             if (IsOfIsle(Match.World.Types[Now.Type[i]])) { if (Selected.Contains(i)) Ring(place, Vector3.Up, 15, 0.4f, new Color(1f, 0.5f, 0.3f, 0.95f)); continue; } // DrawIsle
             if (Now.Depths[i] != Depth.None) place.Y -= Sink(i, place, level, delta);
-            if (Dressing.Shows && Match.World.Types[Now.Type[i]].IsSnare) place.Y += Buoyed(place, level);
+            if (Dressing.Shows && Match.World.Types[Now.Type[i]].IsSnare) place.Y += Buoyed(i, place, level);
             // What swims and drives stands still on the ground.
             bool stands = kind == Mover.Hover && (Match.World.Types[Now.Type[i]] is { Stilts: true } || !Now.Afloat[i] && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Paves: true } && place.Y > level - 0.5f);
             if (kind is not (Mover.Tank or Mover.Foot or Mover.Air) && !stands) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
