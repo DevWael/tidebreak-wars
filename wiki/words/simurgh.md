@@ -1,27 +1,13 @@
-The great bird of the old stories, with five young ones.
+The Simurgh is a huge mechanical bird that carries five small ones. They dive at anything within {simurgh.launches} m of her, come back, load and go again. A lost Fledgling is replaced for free after eleven seconds, so what you're protecting is the mother, who costs {simurgh.cost}.
 
-## What it is
+She hangs back on her own and lets the young ones do the work. Station her behind your army and move her forward as it advances. Rifles can't reach that high, and neither can the laser of a [[Lightkeeper]].
 
-Gold and green feathers, each of them made of steel, a long neck, and a nest on the back with five places. The Fledglings fly out by themselves, attack and come home. When some fall, new ones hatch.
+## What brings her down
 
-It has no crew. That helps against a [[Mesmer]] and not against a jammer.
+[[Kestrel|Kestrels]] are the main danger. She flies at {simurgh.speed} and has only small guns for defence, so keep two [[Comet|Comets]] close by. She doesn't take up a place at the [[Airship Mast]], which leaves both free for them.
 
-## How to use it
+A [[Skyguard Battery]] reaches further than her young fly. Over a base with two or three of those you'll lose the bird and hardly scratch anything. Drone Trucks or artillery have to go first.
 
-- Hold it behind the front. The young ones fly {simurgh.launches} m.
-- Send [[Hornets]] with it. Nobody can shoot at everything.
-- Look for jammers first. A [[Hush]] is the end of the story.
+There's no crew on board either, so near a [[Hush]] or [[Static]] the Fledglings fall out of the sky, and she'll go the same way if you leave her there.
 
-## What beats it and what it beats
-
-Soldiers, vehicles, buildings. Fighters, jammers and a crowd with rifles beat it.
-
-## At low and at high water
-
-It can wait over the sea. Rifles do not reach out there.
-
-## Good together with
-
-- [[Drone Truck]] and [[Falconer]].
-- [[Comet]] against fighters.
-- [[Mirror Tank]], for the lasers that shoot at the young ones.
+In matches between computers she destroyed about 125 for every 100 spent, the best of anything only Iran can build.

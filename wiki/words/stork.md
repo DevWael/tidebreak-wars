@@ -1,28 +1,11 @@
-It brings good things and lands on one leg, nearly.
+A Stork lands next to your army and repairs it. Everyone within {stork.serves} m gets back 2.5% of their health a second, soldiers as well as vehicles and ships, and it can put down on water.
 
-## What it is
+It also hands out ammunition. While it's on the ground, friends around it reload 30% faster. The crate (**F**) does the same for 30 seconds and stays behind when the plane leaves. By itself the crew drops it when three or more units nearby are fighting.
 
-White and blue, a long orange beak, floats like long feet, and a parcel. It lands beside your army, on sand, on grass, on water, and repairs everybody near it. The parcel is a crate of ammunition.
+## Where to land
 
-It has no weapon at all. It is the most friendly aircraft of the war.
+Behind a hill, or at least out of [[Conscripts]]' range. Parked, it can be hit by anything on the field, and it has {stork.health} health. In the air it flies so low that rifles and a [[Mule]] reach it too.
 
-## How to use it
+For a planned attack, land it with the army before you go, let it top everyone up, then have it drop the crate where the shooting will be and fly off.
 
-- Follow the fast ones. The [[Steppe Raider]] is never where a workshop is.
-- Land behind a hill, not in the middle.
-- Drop the crate just before the fight: friends near it load faster for 30 seconds.
-- Leave before the visitors come.
-
-## What beats it and what it beats
-
-Everybody beats it.
-
-## At low and at high water
-
-It lands on water too, so it can repair ships and tanks from the same place.
-
-## Good together with
-
-- [[Steppe Raider]] and [[Wind Rider]].
-- [[Hearthlight]] at sea.
-- [[Wagon Fort]], as a place to land in.
+[[Steppe Raider|Steppe Raiders]] repair themselves, so the Stork is more use to [[Wagon Fort|Wagon Forts]]. They stand still, and a Stork parked in the middle keeps them repaired and firing faster. One is plenty for most armies. The second {stork.cost} is usually better spent on another wagon.

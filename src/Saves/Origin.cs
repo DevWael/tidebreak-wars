@@ -12,17 +12,21 @@ internal sealed class Origin
 {
     private const int PieceSize = 4096;
     internal const int Large = 2 * PieceSize; // bytes
+    private const int Small = 256; // bytes: below that it is written always. A large map has tens of thousands of lists between the two, for its ways, and nearly all stay as they were
 
     /// <summary>The objects of the match, by the order in which they are found.</summary>
     private readonly List<object> _things = [];
     public readonly Dictionary<object, int> Numbers = new(ReferenceEqualityComparer.Instance);
-    /// <summary>For each large list of numbers: a print of each of its pieces.</summary>
+    /// <summary>For each list of numbers that is not quite small: a print of each of its pieces.</summary>
     public readonly Dictionary<object, ulong[]> Prints = new(ReferenceEqualityComparer.Instance);
     /// <summary>What all matches share and never change: units, weapons, countries, the plan of the map.</summary>
     public readonly Dictionary<object, int> Tables = new(ReferenceEqualityComparer.Instance);
     private readonly List<object> _tables = [];
-    /// <summary>The bytes of all large lists together.</summary>
+    /// <summary>The bytes of all these lists together.</summary>
     public long Size { get; private set; }
+    /// <summary>What can never change, only be replaced, by the order in which it is found: a large map has 15,000 blocks for its ways, 27 MB of them.</summary>
+    public readonly Dictionary<object, int> Fixed = new(ReferenceEqualityComparer.Instance);
+    private readonly List<object> _fixed = [];
     private readonly HashSet<int> _claimed = [];
     private bool _inTables;
 
@@ -40,7 +44,7 @@ internal sealed class Origin
         Look(GroundKind.All.ToArray());
         _inTables = false;
         Look(match);
-        Total = (Total ^ (ulong)_things.Count << 32 ^ (ulong)_tables.Count) * 1099511628211UL;
+        Total = (Total ^ (ulong)_things.Count << 32 ^ (ulong)_tables.Count ^ (ulong)_fixed.Count << 16) * 1099511628211UL;
     }
 
     private void Look<T>(T thing) where T : class { Meet(thing); Body.Of(thing.GetType()).Visit(this, thing); }
@@ -54,9 +58,12 @@ internal sealed class Origin
         return true;
     }
 
+    public void Keep(object thing) { if (!_inTables && !Tables.ContainsKey(thing) && Fixed.TryAdd(thing, _fixed.Count)) _fixed.Add(thing); }
+    public object? FixedAt(int number) => (uint)number < (uint)_fixed.Count ? _fixed[number] : null;
+
     public void Note(object list, ReadOnlySpan<byte> bytes)
     {
-        if (_inTables || bytes.Length < Large) return;
+        if (_inTables || bytes.Length < Small) return;
         Size += bytes.Length;
         var prints = new ulong[(bytes.Length + PieceSize - 1) / PieceSize];
         for (int n = 0; n < prints.Length; n++) Total = (Total ^ (prints[n] = Print(Piece(bytes, n)))) * 1099511628211UL;

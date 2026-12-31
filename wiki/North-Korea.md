@@ -10,21 +10,19 @@
 <tr><td><b>Upgrade</b></td><td>Leaf Nets<br><sub>Vehicles that stand still are hard to see. First shot: +80% damage</sub></td></tr>
 </table>
 
-**It comes from the sea, before it is light.**
+North Korea fights along the shore. Its ships and hovercraft are 7% faster, its soldiers cost 10% less, and its fast boat, the [Sea Tigers](Sea-Tigers), stays invisible until it's 50 m away. You can build that boat straight from the first [Foundry](Foundry), so you have something of your own to raid with from the start.
 
-Its ships and hovercraft are faster than others, and its soldiers cost less. It fights at the shore, at places where nobody has put a guard.
-
-A boat that drives up the beach. A diver, a miner, a turtle of steel. Two old aircraft that fly below the radar. Much of it is cheap, and most of it is not seen until it is there.
+The boat replaces the [Mule](Mule), the only early Soviet vehicle that can shoot at aircraft. Use [Conscripts](Conscripts) against drones and helicopters until you have [Comets](Comet).
 
 <br clear="right">
 
 ![The army of North Korea](images/army-north-korea.webp)
 
-## Only here
+## Only in North Korea
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="Sea-Tigers"><img src="images/card-sea-tigers.webp" width="150" alt="Sea Tigers"></a><br><a href="Sea-Tigers">Sea Tigers</a><br><sub>Its own raider</sub></td>
+<td align="center" width="25%"><a href="Sea-Tigers"><img src="images/card-sea-tigers.webp" width="150" alt="Sea Tigers"></a><br><a href="Sea-Tigers">Sea Tigers</a><br><sub>Raider</sub></td>
 <td align="center" width="25%"><a href="Mole"><img src="images/card-mole.webp" width="150" alt="Mole"></a><br><a href="Mole">Mole</a><br><sub>Soldiers</sub></td>
 <td align="center" width="25%"><a href="Turtle"><img src="images/card-turtle.webp" width="150" alt="Turtle"></a><br><a href="Turtle">Turtle</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Night-Crane"><img src="images/card-night-crane.webp" width="150" alt="Night Crane"></a><br><a href="Night-Crane">Night Crane</a><br><sub>Aircraft</sub></td>
@@ -36,33 +34,30 @@ A boat that drives up the beach. A diver, a miner, a turtle of steel. Two old ai
 </tr>
 </table>
 
-## The commander
+Everything else comes from the [Soviet Union list](Soviet-Union).
+
+## Ryu Hae-sol
 
 <img align="left" src="images/commander-north-korea.webp" width="220" alt="Ryu Hae-sol">
 
-### Ryu Hae-sol
+Ryu Hae-sol wears a white cap and a whistle on a cord. She likes ships more than the others do and lands troops twice as often. Her boats set out while the water is rising. The tanks come at low water, as with everybody else.
 
-Young, awake, a white cap, a whistle on a white cord. The whistle is for her boats. She writes her reports herself, also the bad ones, and she praises whoever has deserved it.
-
-She comes with the rising water: ships, hovercraft and landings, twice as often as others. Her tanks come at low water like everybody's.
-
-*"Commander. We have been here for some time."*
+*"I made a joke once. It was approved."*
 
 <br clear="left">
 
-## How to play it
+## Raiding for a living
 
-- [Sea Tigers](Sea-Tigers) at two places at once, when the water rises.
-- [Moles](Mole) at the power plant while the boats shoot at the shore.
-- A [Tunnel Gun](Tunnel-Gun) at home and one at the far vent.
-- The [Turtle](Turtle) opens the door.
-- [Night Cranes](Night-Crane) all the time. They cost little and worry everybody.
+Send Sea Tigers in two groups to two places, preferably an extractor and something behind the turrets. [Moles](Mole) can come up beside a power plant while everyone is looking at the beach. If you want to go in through the front, the [Turtle](Turtle) can cross the bay and take the first volleys with its shell closed.
 
-## How to play against it
+At sea a [Night Net](Night-Net) holds big ships still for whatever you have waiting.
 
-- Guard the shore when the water rises. At low water you can breathe.
-- Scouts, drones and [radar](Radar-Uplink): most of her army lives from not being seen.
-- Turrets beside what is important, not only at the front.
-- In an open fight on dry ground she is weaker than others.
+All of this is weak in a plain tank battle on dry sand, so build ordinary [Bulwarks](Bulwark) for low water. In the last count of matches on Hard, North Korea won 68% on the big maps, more than any other country.
 
-Everything else it shares with its union: [Soviet Union](Soviet-Union).
+## Defending the beach
+
+Have your turrets and a few tanks facing the water before it comes in. One or two [Skiff Lancers](Skiff-Lancer) near each outlying vent are worth it, as they're what kills most Sea Tigers in test matches.
+
+Turrets at the front do nothing about Moles. The ground shakes for three seconds before they climb out, and a squad posted among your power plants can be waiting.
+
+Once the sea has gone, attack. Her boats can drive on sand, but they lose to tanks there.

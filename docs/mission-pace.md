@@ -61,7 +61,7 @@ The gap of two minutes in Hide and Seek is the pilot's: it waits for the mark, a
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | The Parcel | 13:40 | 7:58 | 11 s | 4 s | 53% | 24% | 8:34 Hold it until the sea leaves | 3:52 Hold it until the sea leaves |
 | The Mount | 10:49 | 6:02 | 45 s | 14 s | 85% | 56% | 4:34 Hold until the sea leaves | 2:11 Hold the Mount until high water |
-| Nine Arms | 13:26 | 9:36 | 36 s | 19 s | 73% | 35% | 6:20 Be the night shift | 3:45 Be the night shift |
+| Nine Arms | 13:26 | 9:36 | 36 s | 19 s | 73% | 35% | 6:20 Be the night shift | 4:00 Be the night shift (3:45 until 0.30) |
 | First Shift | 13:51 | 9:47 | 38 s | 24 s | 80% | 61% | 3:54 Hold the lever until low water | 2:34 Hold the lever until water comes |
 | This Seat Is Taken | 12:47 | 10:38 | 80 s | 41 s | 0% | 4% | 2:50 Keep three chairs | 2:50 Keep three chairs |
 | After You | 12:35 | 10:53 | 80 s | 41 s | 0% | 0% | 2:45 Guard the door while both pull | 2:45 Guard the door while both pull |

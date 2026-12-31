@@ -1,28 +1,7 @@
-A small boat with an orange belt. Submarines do not like it.
+The cheapest cure for submarines is this little boat with the orange collar. It costs {coxswain.cost}, needs nothing but a [[Naval Yard]], and its rocket charges do double damage to anything that dives.
 
-## What it is
+Two are enough to start with if you've seen a [[Dry Dock]] go up. Let them sail in front of your big ships. They hear a [[Pike]] at {coxswain.sonar} m and can fire at it straight away, and three of them cost less than a pair of Pikes. A Coxswain survives one Pike salvo by a hair. The torpedoes of a [[Moray]] sink it outright, and since a Moray is quieter you'll need Sonar Ping to find it in time.
 
-White, sturdy, a ring of orange rubber, a boat hook at the back. It was a rescue boat, and the crew still counts how many they brought home.
+The gun at the front looks after everything small: soldiers on the beach, scout drones, and [[Splinter|Splinters]] if you can get near them. A Splinter fires from {splinter.range} and is just as fast, so catch it while it's busy with somebody else.
 
-It hears submarines up to {coxswain.sonar} m away and throws charges at them. A quick gun looks after small boats, soldiers and drones.
-
-## How to use it
-
-- Build two first of all when the other side has a dock.
-- Let them sail in front of the large ships.
-- Hunt [[Splinter|Splinters]].
-- With the ability they find what hides.
-
-## What beats it and what it beats
-
-Submarines, small boats, soldiers, drones. A large gun beats it with two shots.
-
-## At low and at high water
-
-It stops when the water is gone. It is small, so there is always a channel for it.
-
-## Good together with
-
-- [[Lamplighter]] and [[Dovecote]].
-- [[Skiff Lancer]] on the same shore.
-- [[Drawbridge]] on the way to a beach.
+Don't build a whole fleet of these. The gun reaches {coxswain.range}, almost no base is that close to the water, and most tanks shoot a little further than that.

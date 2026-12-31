@@ -1,9 +1,9 @@
 {
-"Smoke": ["Smoke", "Nobody on the ground sees in or through it. Whoever stands in it sees 12 m", "Aircraft and an air photo see into it"],
-"Repair": ["Repair drop", "Your side gets back 60% of its strength in this time, buildings 30%", "It stays in one place"],
-"Photo": ["Air photo", "Shows everything there, hidden units too. Units there take 25% more damage", "Leave the circle"],
-"Hold": ["Hold the tide", "The sea stands still, for everybody. After it nobody can hold it for 90 s", "It is short, and it helps both sides"],
-"Drop": ["Paratroops", "Two squads with rifles and two with rockets land on dry ground that you know", "Turrets and tanks"],
-"Rush": ["Full speed", "Your units there drive 40% faster and load twice as fast", "Step back until it is over"],
-"Dark": ["Power cut", "Enemy buildings there stop, turrets too", "Units that stand beside the turrets"]
+"Smoke": ["Smoke", "Nobody on the ground can see into it or through it. Units inside see 12 m", "Aircraft and an air photo see into it"],
+"Repair": ["Repair drop", "Your side's units get back 60% of their health while it lasts, buildings 30%", "Wait it out or draw them away. It can't move"],
+"Photo": ["Air photo", "Shows everything there, hidden units too. Units inside take 25% more damage", "Leave the circle"],
+"Hold": ["Hold the tide", "Stops the sea for everybody. After that nobody can hold it for 90 s", "Use the time yourself"],
+"Drop": ["Paratroops", "Two rifle squads and two rocket squads land on dry ground you've already seen", "Turrets and tanks"],
+"Rush": ["Full speed", "Your side's units inside drive 40% faster and reload twice as fast", "Back off until it's over"],
+"Dark": ["Power cut", "Enemy buildings inside stop working, turrets included", "Keep units next to your turrets"]
 }

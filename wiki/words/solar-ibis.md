@@ -1,28 +1,11 @@
-It has not landed for weeks. Nobody needs it to.
+The Solar Ibis never has to land. It circles wherever you send it, {solar-ibis.flies} m up, and sees {solar-ibis.sight} over hills and cliffs. No other unit sees as far.
 
-## What it is
+The best use for that is artillery. A [[Thunderhead]] shoots further than it can see, and a [[Siege Mortar]] three times as far. With an Ibis above the front, both can use their whole range.
 
-Two very long wings of dark blue glass and a thin body between them. It drinks sunlight and circles high above everything, at {solar-ibis.flies} m. It sees {solar-ibis.sight}, further than anything else in the game.
+Enemies on the ground below it take 12% more damage from everyone. That reaches {solar-ibis.aura} m from the plane, so to help in a fight it has to be over the fight. And a [[Pharos]] within 110 m shoots 22% further and a little harder. A second plane adds the same again.
 
-Its mirrors throw light down: enemies in it take more damage.
+## Losing it
 
-## How to use it
+It has {solar-ibis.health} health and no weapon. Rifles and light anti-air can't get that high, but a [[Skyguard Battery]] or a [[Kestrel]] brings it down in seconds. With that much sight it can stay over your own side of the line. When jets turn up, call it back over a [[Flak Tower]].
 
-- Send it over the place where the fight will be. It stays.
-- Leave one over your own coast as a watch.
-- Build a [[Pharos]] below: it hits harder in this light.
-- Bring it away when fighters come.
-
-## What beats it and what it beats
-
-It has no weapon. It finds hidden units. Fighters and missiles against aircraft reach it, rifles do not.
-
-## At low and at high water
-
-Over the open sea it sees every ship long before it arrives.
-
-## Good together with
-
-- [[Pharos]] and [[Noonday]]: all of them work with mirrors.
-- [[Thunderhead]], which needs eyes.
-- [[Bulwark]], which finally knows what is behind the hill.
+You need an [[Airship Mast]], which comes late. If you're building one anyway, get an Ibis first and the [[Iron Zeppelin]] after it.

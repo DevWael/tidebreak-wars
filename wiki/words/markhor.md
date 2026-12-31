@@ -1,28 +1,11 @@
-A truck that keeps the sky empty. Pakistan named it after a goat with great horns.
+Buy this when bombers are the problem. The Markhor's missiles reach {markhor.range}, further than any Soviet aircraft can shoot at the ground. It's named after a mountain goat, which is where the twisted horns on the cab come from.
 
-## What it is
+Drive one or two in the middle of the column and leave them there. They have {markhor.health} health and can't fire at anything on the ground, so a single [[Mule]] that gets behind your tanks kills them for free. They miss more often on the move. If you see an [[Iron Zeppelin]] coming, stop the column while they deal with it.
 
-Eight tubes at the back, a turning eye, and two twisted antennas in front that look like the horns of the animal. It lives on high rocks and is not afraid of anybody. The truck stays on the road and is not afraid of aircraft.
+## Markhor or Lightkeeper
 
-It shoots down everything that flies, and every {markhor.shield} seconds it also stops a missile or a rocket near it.
+Both shoot down missiles and rockets for everyone within {markhor.guards} m. The Markhor manages one every {markhor.shield} seconds and a [[Lightkeeper]] more than two a second for {lightkeeper.cost}. So the Lightkeeper is the better buy against [[Grenadiers]] or a [[Thunderhead]]. It only reaches what flies low, though, such as drones, and for bombers you need to pay the {markhor.cost}.
 
-## How to use it
+## Nuclear missiles
 
-- One in every group, in the middle.
-- Two at home beside the power plants.
-- Before you attack a base with a [[Dragon Battery]] or many rockets, take two.
-- It cannot shoot at the ground. Never send it alone.
-
-## What beats it and what it beats
-
-All aircraft, drones, missiles. Every tank, every vehicle and every soldier beats it.
-
-## At low and at high water
-
-It has to be off the low ground when the sea comes. Aircraft do not wait for the tide, so think of a place on high ground for it.
-
-## Good together with
-
-- [[Indus]] and [[Halberd]].
-- [[Saltkeep]], which stands on low ground and fears aircraft.
-- [[Crystal Spire]] against those who come on wheels.
+Each Markhor in range of the target has a 35% chance of stopping one just before it lands. A [[Skyguard Battery]] has 9%. Park two or three in the base once you've seen a [[Missile Silo]], but don't rely on them: however many you have, it never gets better than 70%.

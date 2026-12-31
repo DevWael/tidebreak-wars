@@ -1,32 +1,23 @@
-There is always one more, and it walks to music.
+China wins by having more of everything. Its units cost 5% less and its factories make them 6% faster, which sounds small and adds up to a noticeably bigger army by the time the serious fighting starts.
 
-## The country
-
-China makes units faster than anybody else, and each of them costs 5% less. Whatever you break is already being built again.
-
-The heart of the army are people in great numbers, and drums that make them run. Beside them stand warriors of fired clay who are not afraid of anything, and far behind waits a missile for ships.
-
-Red, gold, a dragon where others have a number.
+The [[Firework Battery]] is available as soon as you have a [[Drill Hall]]. Everything else that only China builds waits for [[Tech Works]], and in test matches the first [[Clay Guard]] usually reached the field between minutes seven and eleven.
 
 ## The commander
 
-Calm, three moves ahead. In her pocket are the shears for her plum trees. She thinks a match is like a garden: most of it is waiting, and then one day everything is there.
+Qiao Ruolan carries the shears for her plum trees in her pocket. Two fifths of what she builds is soldiers. Her first attack arrives early and is on the small side, and after that each one is bigger than the last.
 
-Two fifths of all that she builds are soldiers. The first attack comes early, and each one is larger than the last.
+*"I grow plum trees. They have taught me waiting."*
 
-*"Good day, Commander. I have looked forward to this."*
+## Building the crowd
 
-## How to play it
+Put up a second Drill Hall and a second [[Foundry]] early, because one of each can't spend what you earn. [[Conscripts]] are the bulk of the army. Once a [[Thunder Drummer]] walks with them they move and shoot a quarter faster, tanks included.
 
-- Two [[Drill Hall|Drill Halls]] and two [[Foundry|Foundries]]. Use what you are good at.
-- One [[Thunder Drummer]] in the middle of every crowd.
-- [[Clay Guard]] in front of them.
-- [[Carrier Hunter]] on the shore. With eyes, no large ship comes near.
-- The [[Dragon Kite]] is for soldiers and drones, not for flak.
+Clay Guards go in front, where they can't be run over. [[Carrier Hunter|Carrier Hunters]] stay well behind and deal with ships and heavy tanks as long as something else spots for them. In counts of matches between computers they destroyed half as much again as they cost, and of China's land vehicles only the [[Colossus]] and the [[Thunderhead]] did better.
 
-## How to play against it
+## When Qiao is the enemy
 
-- Whatever hits many at once: fire, large shells, lightning, [[Refractor]].
-- Strike right after a wave has broken. The next one needs a moment.
-- A [[Longshot]] for the drummer.
-- Do not let the match get long.
+Beat the first attack without spending everything on it, then go straight for a vent while her next wave is still in the queue. The longer you leave her alone, the more arrives at once.
+
+A [[Refractor]] hits several people with one beam, and a [[Cloudbreaker]] is excellent over a crowd if you've dealt with her Firework Batteries. At home, put [[Riflemen]] in any houses along the road.
+
+Sinking money into one huge ship is risky against China. Three Carrier Hunters can take off more than 2,000 health in a single salvo.

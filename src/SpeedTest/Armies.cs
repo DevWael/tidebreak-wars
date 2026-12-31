@@ -117,13 +117,13 @@ internal static class Armies
             }
         var unions = every.Select(r => (r.Seed, r.Player, r.Won, all.First(c => c.Id == r.Country).Union)).Distinct().Where(r => r.Won).Select(r => (r.Seed, r.Union)).Distinct().ToArray();
         Console.WriteLine($"  NATO wins {unions.Count(u => u.Union == Union.Nato)}, the Soviet Union {unions.Count(u => u.Union == Union.Soviet)}");
-        Console.WriteLine("  type              could  built    each  of money   destroyed for each 100 lost");
+        Console.WriteLine("  type              could  built    each  of money   destroyed for each 100 lost, and for each 100 paid");
         double money = every.Sum(r => (double)r.Spent);
         foreach (var kind in every.GroupBy(r => r.Type).OrderBy(g => (double)g.Count(r => r.Built > 0) / g.Count()))
         {
             int built = kind.Count(r => r.Built > 0);
             long lost = kind.Sum(r => r.LostWorth);
-            Console.WriteLine($"  {kind.Key,-16} {kind.Count(),6} {100.0 * built / kind.Count(),5:F0}% {kind.Sum(r => r.Built) / (double)Math.Max(1, built),7:F1} {100 * kind.Sum(r => (double)r.Spent) / money,8:F2}% {(lost == 0 ? "-" : $"{100.0 * kind.Sum(r => r.Destroyed) / lost:F0}"),8}");
+            Console.WriteLine($"  {kind.Key,-16} {kind.Count(),6} {100.0 * built / kind.Count(),5:F0}% {kind.Sum(r => r.Built) / (double)Math.Max(1, built),7:F1} {100 * kind.Sum(r => (double)r.Spent) / money,8:F2}% {(lost == 0 ? "-" : $"{100.0 * kind.Sum(r => r.Destroyed) / lost:F0}"),8} {(kind.Sum(r => r.Spent) is > 0 and var paid ? $"{100.0 * kind.Sum(r => r.Destroyed) / paid:F0}" : "-"),8}");
         }
         return 0;
 
