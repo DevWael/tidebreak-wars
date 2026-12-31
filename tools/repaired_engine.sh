@@ -1,6 +1,7 @@
 #!/bin/sh
 # Makes a copy of Godot whose C# library has the repair of src/Holder/Library.cs. The installed Godot stays as it is. See docs/hunt.md.
 #   tools/repaired_engine.sh GODOT_FOLDER_OR_APP WHERE_THE_COPY_GOES
+# On a Mac the copy loses its internet mark and is signed on this computer. tools/engine.sh, for tools/play.sh, asks before it calls this.
 # Then: GODOT=COPY/... tools/test_all.sh FOLDER, or start the game with the copy.
 set -e
 here=$(cd "$(dirname "$0")/.." && pwd)

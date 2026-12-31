@@ -2,7 +2,8 @@
 # Prints the path of the Godot to start: a copy whose C# library has the repair that players get, or the given one when there is no such copy. docs/hunt.md, "Lost in the middle of a call".
 #   program=$(tools/engine.sh GODOT_PROGRAM)       build and import the game first: the new copy is tried with it once
 # The copy is made once, in ~/.cache/tidebreak, and anew when Godot or the repair changes. The given Godot is only read, never changed. All words go to the screen, not into the answer.
-# AS_IT_COMES=1 takes the given one without a question. To begin afresh: delete ~/.cache/tidebreak.
+# On a Mac it asks before the first copy, because the copy loses its internet mark and is signed anew there. The answer is kept in ~/.cache/tidebreak/answer. Without a yes there is no copy.
+# AS_IT_COMES=1 takes the given one without a question. ASK=1 asks once more. To begin afresh: delete ~/.cache/tidebreak.
 given=${1:?which Godot: the path of the program}
 here=$(cd "$(dirname "$0")/.." && pwd)
 say() { echo "$*" >&2; }
@@ -40,6 +41,23 @@ opens() { within "${PATIENCE:-120}" "$1" --headless --path "$here/game" --audio-
 cache=${TIDEBREAK_CACHE:-$HOME/.cache/tidebreak}
 key=$(cat "$program" "$api/Debug/GodotSharp.dll" "$api/Release/GodotSharp.dll" "$here/src/Holder/Library.cs" "$here/tools/repaired_engine.sh" 2> /dev/null | cksum | tr ' ' '-')
 place=$cache/godot-$key; copy=$place/$(basename "$from")
+mac=; case $from in *.app) mac=1 ;; esac; [ "$(uname)" != Darwin ] || mac=1
+if [ -n "$mac" ]; then
+    answer=; [ -n "$ASK" ] || answer=$(cat "$cache/answer" 2> /dev/null)
+    if [ "$answer" != yes ] && [ "$answer" != no ]; then
+        # Nobody to ask: Godot as it is, and the question comes the next time.
+        [ -t 0 ] && [ -t 2 ] || as_it_is
+        say "Godot can close by itself, very rarely, through a fault in its C# library. A copy with a repair does not."
+        say "The copy goes into $cache (220 MB), without the internet mark, and is signed on this computer. Your Godot stays as it is."
+        printf 'Make it? [y/n] ' >&2
+        read -r answer || say ""
+        case $answer in [yY]|[yY][eE][sS]) answer=yes ;; [nN]|[nN][oO]) answer=no ;; *) as_it_is "No answer." ;; esac
+        mkdir -p "$cache" 2> /dev/null && echo $answer 2> /dev/null > "$cache/answer"
+        [ $answer = yes ] || say "Godot is used as it is."
+        say "To be asked once more: ASK=1 tools/play.sh"
+    fi
+    [ "$answer" = yes ] || as_it_is
+fi
 if [ -f "$place/does-not-start" ]; then as_it_is "The repaired copy of Godot does not start on this computer (to try once more, delete $place)."; fi
 if [ ! -x "$copy/$inside" ]; then
     say "A repaired copy of Godot is made, once. It takes a moment..."
