@@ -114,12 +114,12 @@ public static class Settings
         Save();
     }
 
-    public static void ResetControls()
+    /// <summary>Only what stands on the page General of the controls.</summary>
+    public static void ResetScrolling()
     {
         for (int i = 0; i < (int)FirstOfPlay; i++) _habit[i] = Habits[i].First;
         Array.Fill(_pace, 1);
-        Pad.Reset();
-        Keys.Reset();
+        Save();
     }
 
     /// <summary>The language of the voices, which can be another one than that of the texts. "" means the same as the texts.</summary>
@@ -170,6 +170,7 @@ public static class Settings
             (Zoom, Tilt, Turn) = (Named("zoom", Zooms, Zoom), Named("tilt", Tilts, Tilt), Named("turn", Turns, Turn));
             float Named(string key, (string Name, float Value)[] choices, float first) => Array.FindIndex(choices, c => c.Name == file.GetValue("gameplay", key, "").AsString()) is >= 0 and var n ? choices[n].Value : first;
             Keys.Read(file);
+            MouseWays.Read(file);
             Pad.Read(file);
             for (int i = 0; i < _on.Length; i++) _on[i] = file.GetValue("sound", Switches[i].Key, _on[i]).AsBool();
             AnnouncerSaysAll = file.GetValue("sound", "announcer_words", AnnouncerWords[0]).AsString() != AnnouncerWords[1];
@@ -229,6 +230,7 @@ public static class Settings
         file.SetValue("language", "texts", Language.Now.Id);
         file.SetValue("language", "voices", VoiceLanguage);
         Keys.Write(file);
+        MouseWays.Write(file);
         Pad.Write(file);
         if (!file.SaveWhole(Path)) GD.PushWarning("The settings could not be saved.");
     }

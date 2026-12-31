@@ -65,7 +65,7 @@ public sealed partial class Demo : Control
 
     private bool Is(Habit habit) => _what == habit.ToString();
     private bool OnScreen => _setting is Setting.Mode or Setting.WindowSize or Setting.Monitor;
-    private bool Drawn => _what.StartsWith("key") || _what == "fixed" || _what.StartsWith("pad") || _what.StartsWith("sound") || OnScreen; // no text
+    private bool Drawn => _what.StartsWith("key") || _what == "fixed" || _what.StartsWith("pad") || _what.StartsWith("mouse") || _what.StartsWith("sound") || OnScreen; // no text
 
     // Which picture, which part of it, and how it is changed.
     private void Update()
@@ -112,7 +112,8 @@ public sealed partial class Demo : Control
         public override void _Draw()
         {
             if (demo._what.StartsWith("key") || demo._what == "fixed") Board();
-            else if (demo._what.StartsWith("pad")) { Ground(); PadPicture.Paint(this, new Rect2(Vector2.Zero, Size).Grow(-24), Enum.TryParse(demo._what[3..], out PadKey pad) ? Pad.Get(pad) : -1); }
+            else if (demo._what.StartsWith("pad")) { Ground(); PadPicture.PaintNamed(this, new Rect2(Vector2.Zero, Size).Grow(-18), demo._what is ['p', 'a', 'd', '#', ..] ? demo._what[4..].ToInt() : Enum.TryParse(demo._what[3..], out PadKey pad) ? Pad.Get(pad) : -1); }
+            else if (demo._what.StartsWith("mouse")) { Ground(); MousePicture.Paint(this, new Rect2(Vector2.Zero, Size).Grow(-20), demo._what[5..], demo._clock); }
             else if (demo._what.StartsWith("sound")) Loudness();
             else if (demo.OnScreen) Monitor();
             else Over();
@@ -316,12 +317,17 @@ public sealed partial class Demo : Control
                     }
                     // The letters of the player's own keyboard.
                     string says = key is Key.Space or Key.End or Key.Enter || name.Length == 1 && key is not (Key.Quoteleft or Key.Backslash) ? new Combo(key).ToString() : AsIs(key == Key.Alt ? Game.Keys.AltName : key == Key.Backspace ? "Back" : key == Key.Ctrl ? Game.Keys.CtrlName : name); // no text
+                    if (key == Key.Pause && Look.Wide(says, 14, Look.Strong) > box.Size.X - 4)
+                    {
+                        foreach (int side in (ReadOnlySpan<int>)[-1, 1]) DrawRect(new Rect2(box.GetCenter() + new Vector2(side * unit * 0.12f - unit * 0.05f, -unit * 0.18f), new Vector2(unit * 0.1f, unit * 0.36f)), ink);
+                        continue;
+                    }
                     int size = unit < 40 ? 14 : name.Length > 3 && wide < 1.5f ? 14 : Kit.Small;
                     if (says == "Option") (says, size) = Look.Fit(box.Size.X - 6, size, says, "Opt"); // no text
                     string own = Language.Now.Id == "ar" ? Cairo.GetValueOrDefault(key, "") : ""; // no text
                     // Two letters share a key as they do on the real one: the Latin one at the upper left, the own one at the lower right.
-                    Look.Plain(this, box.GetCenter() + (own == "" ? new Vector2(0, size * 0.38f) : new Vector2(-box.Size.X * 0.2f, size * 0.38f - box.Size.Y * 0.16f)), says, size, ink, HorizontalAlignment.Center, Look.Strong);
-                    if (own != "") Look.Plain(this, box.End - box.Size * new Vector2(0.24f, 0.2f), own, unit < 40 ? 12 : 16, lit ? Kit.Ground : new Color(blue ? Kit.Rest : Kit.Quiet, 0.8f), HorizontalAlignment.Center, Look.Letters);
+                    Look.Plain(this, box.GetCenter() + (own == "" ? new Vector2(0, size * 0.38f) : new Vector2(-box.Size.X * (unit < 40 ? 0.25f : 0.2f), size * 0.38f - box.Size.Y * (unit < 40 ? 0.21f : 0.16f))), says, size, ink, HorizontalAlignment.Center, Look.Strong);
+                    if (own != "") Look.Plain(this, box.End - box.Size * (unit < 40 ? new Vector2(0.2f, 0.16f) : new Vector2(0.24f, 0.2f)), own, unit < 40 ? 12 : 16, lit ? Kit.Ground : new Color(blue ? Kit.Rest : Kit.Quiet, 0.8f), HorizontalAlignment.Center, Look.Letters);
                 }
             }
 

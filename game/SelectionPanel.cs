@@ -172,6 +172,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         OrderKind.ForceFire => T("Shelling a place"), OrderKind.LayMines => NoMoneyForMines(now, i) ? T("No money for mines") : T("Laying mines"), OrderKind.AwaitTide => T("Waits for the sea"), _ => now.Aim[i] >= 0 ? T("Fighting") : now.Depths[i] switch { Depth.Under => T("Lies in wait"), Depth.Shallow => T("Too shallow to hide"), _ => T("Ready", "unit") },
     };
 
+    /// <summary>Where the picture of each type stands, for the self-test.</summary>
+    internal readonly Dictionary<int, Rect2> Tiles = [];
     private int _ledBy = -1, _tiles; // which types are shown when there are too many
 
     /// <summary>A tile for each type: its picture, how many there are, and once somebody is hurt a small bar for each single unit.</summary>
@@ -197,6 +199,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             Icon(this, "right", new Vector2(more.GetCenter().X, more.Position.Y + 43), 16, Ink);
             Button(more, _ => _tiles++, new Tip(T("More"), ""));
         }
+        Tiles.Clear();
         var pips = new List<(Rect2 Box, int Unit)>();
         for (int n = 0; n < types.Length; n++)
         {
@@ -235,14 +238,16 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
                 if (hurt) DrawRect(pip with { Size = new Vector2(Math.Max(4, pip.Size.X * health), pip.Size.Y) }, now.Caught[units[u]] && Hud.Alarms.Lights(AlarmKind.Sea) ? Hud.Alarms.Red : OfHealth(health));
                 pips.Add((pip.GrowIndividual(1, 4, 1, 4), units[u]));
             }
+            Tiles[type.Index] = tile;
             Button(tile, press =>
             {
                 int unit = pips.FirstOrDefault(p => p.Box.HasPoint(press.Position), (default, -1)).Unit;
                 bool away = press.ButtonIndex == MouseButton.Right && !Battle.HoldsCtrl(press); // on a Mac Ctrl and a click come as a right-click
-                if (unit >= 0 && away) Battle.Deselect(unit);
+                // One less, as in Red Alert 3: the one under the mouse, otherwise the one that is hurt most. With Shift all of the type.
+                if (away && !press.ShiftPressed) Battle.Deselect(unit >= 0 ? unit : units.Where(Battle.Selected.Contains).DefaultIfEmpty(units[0]).MinBy(u => Battle.Now.Health[u]));
                 else if (unit >= 0 && !Battle.HoldsCtrl(press)) Battle.SelectOnly(unit);
                 else Battle.SelectOnly(i => Battle.Now.Type[i] == type.Index != away);
-            }, new Tip(type.Name, Game.Pad.InUse ? "" : T("Click: only these. Right-click: remove these.")));
+            }, new Tip(type.Name, Game.Pad.InUse ? "" : T("Click: only these. Right-click: one less.")));
         }
     }
 
@@ -493,7 +498,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Role == Role.Command && now.Player[first] == Battle.Player) PaintFoldUp(now, box, first);
         if (!type.Makes.Any(t => !Battle.Match.World.Types[t].IsBuilding)) return;
         Icon(this, "flag", new Vector2(box.Position.X + 10, box.End.Y - 12), 20, own.Rally[first] >= 0 ? Good : Quiet);
-        Button(new Rect2(box.Position.X, box.End.Y - 24, 24, 24), _ => { }, new Tip(Game.Pad.InUse ? $"{Game.Pad.Sign(PadKey.Order)} {T("Set the flag")}" : own.Rally[first] >= 0 ? T("Right-click moves the flag") : T("Right-click: set the flag"), ""));
+        Button(new Rect2(box.Position.X, box.End.Y - 24, 24, 24), _ => { }, new Tip(Game.Pad.InUse ? $"{Game.Pad.Sign(PadKey.Order)} {T("Set the flag")}" : MouseWays.LeftGives ? T("Click: set the flag") : own.Rally[first] >= 0 ? T("Right-click moves the flag") : T("Right-click: set the flag"), ""));
     }
 
     private string OilText(Snapshot now, UnitType type, int unit)
@@ -574,7 +579,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         else if (Battle.Pending == OrderKind.Escort) (title, keys) = (T("Escort"), [(click, T("a friendly unit")), (leave, cancel)]);
         else if (Battle.Pending == OrderKind.LayMines) (title, keys) = (T("Lay mines"), [(drag, T("a line")), .. Game.Pad.InUse ? (ReadOnlySpan<(string, string)>)[] : [(T("Ctrl + drag"), T("an area")), (T("Click"), T("a few"))], (esc, cancel)]);
         else if (!Settings.Has(Habit.Hints) || Battle.Mission?.IsSharp == true || Battle.LooksOn || Battle.Selected.Count > 0 || now.Tick > HelpTicks || Battle.OrdersGiven > 8) return;
-        else keys = [(drag, T("select")), (Keys.Short(Act.Army), T("whole army")), (esc, T("move, attack")), (Keys.Short(Act.AttackMove), T("attack-move")), (Keys.Short(Act.Retreat), T("retreat")), (Game.Pad.Or(PadKey.Menu, T("Esc")), T("menu"))];
+        else keys = [(drag, T("select")), (Keys.Short(Act.Army), T("whole army")), (MouseWays.LeftGives ? click : esc, T("move, attack")), (Keys.Short(Act.AttackMove), T("attack-move")), (Keys.Short(Act.Retreat), T("retreat")), (Game.Pad.Or(PadKey.Menu, T("Esc")), T("menu"))];
 
         // Whoever has switched off the hints knows the mouse. What a strike would do, and sea legs, he sees all the same.
         bool legs = Battle.Placing >= 0 && Battle.PlaceGround is Footing.Floods or Footing.Deep;

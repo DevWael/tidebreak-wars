@@ -39,7 +39,9 @@ public sealed partial class Landscape
 
     /// <summary>Where something that is drawn as one thing can be, all over the map: the numbers for a map of 640 x 576 m, and more on a larger one.</summary>
     /// <param name="land">Nothing where there is no map, in the pictures of units.</param>
-    public static Aabb Field(Landscape? land, Vector3 from, Vector3 size) => new(from, land == null ? size : size + new Vector3(Math.Max(0, land.MapWide - 640), 0, Math.Max(0, land.MapHigh - 576)));
+    public static Aabb Field(Landscape? land, Vector3 from, Vector3 size) => new(from, land == null ? size : new Vector3(
+        Math.Max(size.X + Math.Max(0, land.MapWide - 640), land.MapWide + 50 - from.X), size.Y,
+        Math.Max(size.Z + Math.Max(0, land.MapHigh - 576), land.MapHigh + 50 - from.Z))); // it has to reach over the last shore, or what stands there is gone when one looks along the ground
 
     private static readonly object _door = new();
     private static readonly Dictionary<string, Landscape> _made = [];

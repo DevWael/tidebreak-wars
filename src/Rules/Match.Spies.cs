@@ -41,6 +41,13 @@ public sealed partial class Match
 
     /// <summary>All power of a player is out.</summary>
     public bool IsDark(int player) => Thefts.Count > 0 && Suffers(player, Loot.Power);
+    /// <summary>Ticks until it is back, or 0.</summary>
+    public int DarkLeft(int player)
+    {
+        int until = World.Tick;
+        foreach (Theft theft in Thefts) if (theft.What == Loot.Power && theft.Victim == player) until = Math.Max(until, theft.Until);
+        return until - World.Tick;
+    }
     /// <summary>The small map of a player stands still.</summary>
     public bool IsMapFrozen(int player) => Thefts.Count > 0 && Suffers(player, Loot.Map);
     /// <summary>A side sees what a player builds.</summary>

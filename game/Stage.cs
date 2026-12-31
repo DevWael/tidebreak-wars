@@ -13,7 +13,7 @@ namespace TidebreakWars.Game;
 /// --walls="PLAYER,X,Z,X,Z;..." builds lines of wall near the bases before the clock starts, --break="X,Z;..." and --go="X,Z;..." let the units of
 /// player 0 shoot at walls or drive somewhere. --drag=X,Z,X,Z holds such a line with the mouse, and --home=yes says where the bases are, and with --places where these are. --mission=ID puts them into a mission, and --moved=TYPE,X,Z,FACE puts somebody of it elsewhere.
 /// With --play a sharp battle is played up to --tide with its trick.
-/// --aim=M is the height the camera looks at, --aim=+M that above the ground there. --countries=ID,ID gives both sides a country and its coat, and --map=NAME then their map. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
+/// --aim=M is the height the camera looks at, --aim=+M that above the ground there. --aims="NAME:+M;..." gives single views another one. @NUMBER for X follows that unit of --units, and then all heights count from where it is. --stand: nobody gets an order to attack, but who sees an enemy shoots. --countries=ID,ID gives both sides a country and its coat, and --map=NAME then their map. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
 /// </summary>
 public partial class Stage(Main main, string folder) : Node
 {
@@ -80,7 +80,7 @@ public partial class Stage(Main main, string folder) : Node
             (world.X[who], world.Y[who], world.FaceX[who], world.FaceY[who]) = ((int)(moved[1].ToFloat() * 1000), (int)(moved[2].ToFloat() * 1000), (int)look.X, (int)look.Y);
         }
         if (OS.GetCmdlineUserArgs().Contains("--calm")) foreach (int unit in units) world.Give(new Command(world.Player[unit], OrderKind.SetStance, (int)Stance.HoldFire, -1, [world.IdOf(unit)]));
-        else
+        else if (!OS.GetCmdlineUserArgs().Contains("--stand"))
             for (byte player = 0; player < 2; player++)
             {
                 int[] own = [.. units.Where(i => world.Player[i] == player)], other = [.. units.Where(i => world.Player[i] != player)];
@@ -152,11 +152,16 @@ public partial class Stage(Main main, string folder) : Node
             }
             foreach ((int when, int part) in _parts.Where(p => p.When <= tick).OrderBy(p => p.When).ToArray()) { battle.SkipTo(when); battle.Match.LosePart(part); _parts.Remove((when, part)); }
             battle.SkipTo(tick - 40);
+            _view = view[4];
+            // @NUMBER in place of x: the camera follows that unit of --units, and TURN counts from where it looks.
+            _after = view[1].StartsWith('@') ? units[view[1][1..].ToInt()] : -1;
+            if (_after >= 0) (view[1], view[2]) = ($"{world.X[_after] / 1000}", $"{world.Y[_after] / 1000}");
             battle.LookFrom(new Vector2(view[1].ToFloat(), view[2].ToFloat()), view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
             _eye = view.Length > 7 ? (battle, new Vector3(view[1].ToFloat(), 0, view[2].ToFloat()), view[3].ToFloat(), view[5].ToFloat(), Mathf.DegToRad(view[6].ToFloat()), view[7].ToFloat()) : null;
             while (world.Tick < tick) { Wreck(battle, units, start); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
             if (OS.GetCmdlineUserArgs().Contains("--nomines")) world.Mines.Clear(); // those of a mission, for its picture
             if (OS.GetCmdlineUserArgs().Contains("--panels") && battle.Selected.Count == 0 && units.FirstOrDefault(i => world.Player[i] == 0 && world.Alive[i], -1) is >= 0 and var first) battle.SelectOnly(first); // they were not on the screen before
+            _faced = null;
             GetViewport().Disable3D = false;
             for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             if (Option("drag", "").Split(',') is { Length: 4 } drag) await DrawLine(battle, new Vector3(drag[0].ToFloat(), 0, drag[1].ToFloat()), new Vector3(drag[2].ToFloat(), 0, drag[3].ToFloat()));
@@ -221,6 +226,9 @@ public partial class Stage(Main main, string folder) : Node
     }
 
     private (Battle Battle, Vector3 At, float Far, float Yaw, float Steep, float Fov)? _eye;
+    private string _view = "";
+    private int _after = -1;
+    private float? _faced;
 
     // After the battle has placed the camera of the player.
     public override void _Process(double delta)
@@ -231,7 +239,15 @@ public partial class Stage(Main main, string folder) : Node
         if (_eye is not { } eye) return;
         eye.Battle.HideRings();
         string aim = Option("aim", $"{3 + Option("level", "0").ToFloat()}");
-        Map land = eye.Battle.Match.World.Map;
+        if (_view != "" && Option("aims", "").Split(';').FirstOrDefault(a => a.StartsWith(_view + ":")) is { } other) aim = other[(_view.Length + 1)..];
+        World world = eye.Battle.Match.World;
+        Map land = world.Map;
+        if (_after >= 0 && world.Alive[_after]) 
+        {
+            Vector3 there = eye.Battle.Now.Place[_after];
+            eye = eye with { At = there, Yaw = eye.Yaw + (_faced ??= Mathf.Atan2(world.FaceX[_after], world.FaceY[_after])) };
+            aim = $"{there.Y + aim.TrimStart('=').ToFloat()}";
+        }
         Vector3 at = eye.At with { Y = aim.TrimStart('+').ToFloat() + (aim.StartsWith('+') ? Snapshot.OnGround(land, land.CellAt((int)(eye.At.X * 1000), (int)(eye.At.Z * 1000))).Y : 0) };
         foreach (VentModel vent in eye.Battle.GetChildren().OfType<VentModel>()) vent.Visible = false; // their rings are for players
         eye.Battle.Camera.Fov = eye.Fov;

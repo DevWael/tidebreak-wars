@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dybnab48n02g"
+path="res://.godot/imported/ground_paint.glsl-c1e1a5e96332a978846bcae6e7167da4.res"
+
+[deps]
+
+source_file="res://ground_paint.glsl"
+dest_files=["res://.godot/imported/ground_paint.glsl-c1e1a5e96332a978846bcae6e7167da4.res"]
+
+[params]
+

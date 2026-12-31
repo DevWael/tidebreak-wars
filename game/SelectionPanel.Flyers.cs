@@ -12,7 +12,7 @@ public partial class SelectionPanel
         if (now.CarriedBy[i] is >= 0 and var by && !now.Young[i]) return now.Team[by] == now.Team[i] ? T($"Carried by the {Of(by).Name}") : T($"Shoot down the {Of(by).Name}");
         for (int other = 0; other < now.Count; other++)
             if (now.Slung[other] == i && now.Alive[other] && now.Team[other] != now.Team[i] && now.Hook[other] is > 0 and < 1) return T($"{Of(other).Name}: drive away");
-        if (now.Slung[i] >= 0) return now.Hook[i] >= 1 ? now.Team[now.Slung[i]] == now.Team[i] ? T($"Carries a {Of(now.Slung[i]).Name}: right-click where to") : T($"Has a {Of(now.Slung[i]).Name}: drop it with {Keys.Short(Act.Ability)}") : T($"Lifts a {Of(now.Slung[i]).Name}");
+        if (now.Slung[i] >= 0) return now.Hook[i] >= 1 ? now.Team[now.Slung[i]] == now.Team[i] ? (MouseWays.LeftGives ? T($"Carries a {Of(now.Slung[i]).Name}: click where to") : T($"Carries a {Of(now.Slung[i]).Name}: right-click where to")) : T($"Has a {Of(now.Slung[i]).Name}: drop it with {Keys.Short(Act.Ability)}") : T($"Lifts a {Of(now.Slung[i]).Name}");
         if (now.Sits[i] >= 1) return type.Serves > 0 ? T("Landed. Repairs units nearby") : T("Landed. Repairs itself");
         if (now.Sits[i] > 0) return T("Lands or rises");
         if (now.Glides[i]) return T($"Engine off, heard from {Battle.Match.World.FoundNow(type.Glides) / 1000} m");

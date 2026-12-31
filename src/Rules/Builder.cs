@@ -45,7 +45,7 @@ public sealed partial class Builder
     // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter, Sailor, Sweeper, Keeper, Helper, Ferry, Lander, Harbour, Drawn, Visitor }
+    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter, Sailor, Sweeper, Keeper, Helper, Ferry, Lander, Harbour, Drawn }
 
     private readonly Match _match;
     private readonly World _world;
@@ -80,7 +80,7 @@ public sealed partial class Builder
         _start = _world.StartOf(player);
         _turned = _world.Map.IsTurned(_start);
         _many = _world.Sides > 2 || _world.Map.Plan.Starts.Length > 2;
-        _pressing = _many && (match.Players.Length > 2 || match.UnlimitedMoney || ((level is BotLevel.Medium or BotLevel.Hard) && Has(Thought.Gathers) || Has(Thought.GathersToo)) && match.Isle is null) && level > BotLevel.Easy && Plainly?.Invoke(match, player) != true;
+        _pressing = _many && (match.Players.Length > 2 || match.UnlimitedMoney || (level is BotLevel.Medium or BotLevel.Hard) && Has(Thought.Gathers) && match.Isle is null) && level > BotLevel.Easy && Plainly?.Invoke(match, player) != true;
         LookCell = Map.Width > 320 ? 24 : 12;
         Catalogue types = _world.Types;
         _level = level;
@@ -207,7 +207,7 @@ public sealed partial class Builder
         FollowRoads();
         Steps.To("computers: mines and raids"); // no text
         UseMines();
-        if (!blind) { if (_habits.Thrifty && !_match.IsSiege) { Raid(); Punish(); } Prowl(); }
+        if (!blind) { if (_habits.Thrifty && !_match.IsSiege) Raid(); Prowl(); }
         Steps.To("computers: ships and landings"); // no text
         RepelShips();
         if (!_match.IsSiege) Sail();
@@ -367,7 +367,7 @@ public sealed partial class Builder
         flyers = Foreseen(flyers);
         if (NeedsPowerForGuns) Order(_plant);
         int hangars = Count(_hangar);
-        if (!guarding && (!Hoards || Has(Thought.GreedsWithTurrets)) && NextDefence(flyers) is >= 0 and var defence) Order(defence);
+        if (!guarding && NextDefence(flyers) is >= 0 and var defence) Order(defence);
         _growing = busy || _plan.Distinct().Any(t => !(_landlocked && t == _yard) && !IsForLater(t) && Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
         if (!busy && FirstRefinery() is >= 0 and var first) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[first].Power < 0 ? _plant : first); return; }
         if (_many && !busy && Count(_plant) > 0 && !FactoryComesFirst && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
@@ -421,7 +421,7 @@ public sealed partial class Builder
     }
 
     /// <summary>Whether the army is large enough for what it has to guard.</summary>
-    private bool Guarding => Hoards || Strength(_mine) >= Math.Min(30, 1 + _habits.Guards * Count(_extractor));
+    private bool Guarding => Strength(_mine) >= Math.Min(30, 1 + _habits.Guards * Count(_extractor));
 
     private void OrderUnits()
     {
@@ -442,7 +442,7 @@ public sealed partial class Builder
         if (_grows) CountQueue();
         FindBare();
         // What every factory would make now, and how good that is. A poor choice waits when money is short.
-        var wanted = factories.Select(f => (Factory: f, Best: BestOf(f))).Where(w => w.Best.Type >= 0 && !(Hoards && _world.Types[w.Best.Type].Damage > 0)).OrderByDescending(w => _world.Types[w.Best.Type].OnlySinks).ToArray();
+        var wanted = factories.Select(f => (Factory: f, Best: BestOf(f))).Where(w => w.Best.Type >= 0).OrderByDescending(w => _world.Types[w.Best.Type].OnlySinks).ToArray();
         int most = wanted.Length == 0 ? 0 : wanted.Max(w => w.Best.Score);
         foreach ((int factory, (int type, int score)) in wanted)
         {
