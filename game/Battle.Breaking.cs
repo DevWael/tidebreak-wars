@@ -19,6 +19,7 @@ public partial class Battle
 
     private Breakage _breakage = null!;
     private Plumes _plumes = null!;
+    private BuildingWork _work = null!;
     private readonly HashSet<int> _known = [];                                      // types that are cut, or have nothing to cut
     private readonly Dictionary<int, Hole> _wounds = [];                            // buildings that stand with holes, by slot
     /// <summary>For tests and measurements.</summary>
@@ -26,6 +27,7 @@ public partial class Battle
 
     private void SetUpBreaking()
     {
+        AddChild(_work = new BuildingWork(_terrain.Land));
         AddChild(_breakage = new Breakage(_terrain.Land));
         AddChild(_plumes = new Plumes(_terrain.Land));
         _breakage.Lands += Land;
