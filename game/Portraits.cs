@@ -72,20 +72,85 @@ public partial class Portraits(string folder) : Node3D
     // These also get a wide picture, for the page that explains the game.
     private static readonly string[] Broad = ["ironward-furnace", "ironward-extractor", "ironward-foundry", "bulwark", "mule", "pike", "concord-power", "concord-extractor", "concord-hangar", "halberd", "skiff-lancer", "lamplighter"];
 
-    // How far away the camera stands, how high it looks, and how the unit is turned. The others get these numbers from their size.
-    private static readonly Dictionary<string, (float Far, float Up, float Turn)> Poses = new() { ["gold-runner"] = (16.5f, 1.3f, 0.62f), ["gold-crawler"] = (18.5f, 1.3f, 0.62f), ["base-carrier"] = (28, 2.2f, 0.62f), ["crawling-bastion"] = (29, 2.5f, 0.62f), ["halberd"] = (17.5f, 1.4f, 0.62f), ["skiff-lancer"] = (12.5f, 1.4f, 0.62f), ["lamplighter"] = (43, 3.4f, 0.74f), ["gull"] = (11.5f, 0.6f, 0.62f), ["nightjar"] = (27, 0.4f, 0.95f), ["panther"] = (18, 1.4f, 0.62f), ["ghost"] = (35, 0.4f, 0.95f), ["gun-truck"] = (21, 1.8f, 0.62f), ["carrier-hunter"] = (21, 1.8f, 0.62f), ["drone-truck"] = (17, 1.8f, 0.62f), ["furnace"] = (17, 1.7f, 0.62f), ["sea-tigers"] = (19, 1.1f, 0.62f), ["crossing-rig"] = (22, 1.6f, 0.62f), ["shrike"] = (9f, 0.5f, 0.62f), ["hush"] = (13.6f, 0.8f, 0.62f), ["lightkeeper"] = (13.4f, 1.7f, 0.62f), ["hornets"] = (15.5f, 0.6f, 0.62f), ["static"] = (16.5f, 2.4f, 0.62f), ["zeppelin"] = (40, 0, 0.8f), ["pike"] = (38, 2.6f, 0.74f), 
-        ["workshop-walker"] = (18.5f, 3.9f, 0.62f), ["magnet-crane"] = (20.5f, 3.4f, 0.62f), ["strider"] = (19, 3.5f, 0.62f),
-        ["mesmer"] = (11.6f, 2.75f, 0.75f), ["illusionist"] = (11.4f, 2.75f, 0.75f), ["sand-conjurer"] = (13.2f, 3.1f, 0.75f), ["exo-ranger"] = (13, 2.35f, 0.75f), ["clay-guard"] = (15.5f, 2.5f, 0.85f), ["wind-rider"] = (13.2f, 1.7f, 0.7f), ["shield-bearer"] = (11.6f, 1.7f, 0.68f), ["blade-dancer"] = (9.6f, 2.1f, 0.55f) };
+    // How a unit is turned, where it differs from the others.
+    private static readonly Dictionary<string, float> Turns = new() { ["lamplighter"] = 0.74f, ["pike"] = 0.74f, ["nightjar"] = 0.95f, ["ghost"] = 0.95f, ["zeppelin"] = 0.8f, ["clay-guard"] = 0.85f, ["blade-dancer"] = 0.55f };
 
-    /// <summary>People are taken from near, some from the knees up: one wants to see a face.</summary>
-    private static (float, float, float) Hero(UnitType type, float high) => type.Figures > 1 ? (high * 1.25f + (type.Figures > 2 ? 5.0f : 6.0f), high * 0.52f, type.Figures > 2 ? 0.85f : 0.62f) : (high * 1.3f + 2.9f, high * 0.55f, 0.75f);
-
-    // Broad ones, which would not fit into the picture: how much farther away the camera stands.
-    private static readonly Dictionary<string, float> Beamy = new() { ["splinter"] = 1.16f, ["oxcart"] = 1.16f, ["snare"] = 1.32f, ["dragon-kite"] = 1.7f, ["sky-carrier"] = 1.14f, ["ghost"] = 1.12f, ["hammerhead"] = 1.1f, ["boar"] = 1.06f, ["blizzard"] = 1.08f };
+    // From how high the camera looks, as a share of how far away it stands. Flat ones from higher up, or one sees only their edge.
+    private static readonly Dictionary<string, float> Steep = new() { ["casting-pit"] = 0.62f, ["deep-cradle"] = 0.42f, ["missile-silo"] = 0.52f, ["concord-airfield"] = 0.52f, ["field-hospital"] = 0.52f, ["snare"] = 0.62f, ["ninelink"] = 0.42f, ["ghost"] = 0.62f, ["nightjar"] = 0.58f, ["arrow"] = 0.58f, ["swallow"] = 0.58f, ["solar-ibis"] = 0.58f, ["dragon-kite"] = 0.58f };
 
     // High ones need more room above. In m.
     private static readonly Dictionary<string, float> Towers = new() { ["deep-cradle"] = 23, ["casting-pit"] = 21, ["lens-tower"] = 14, ["shield-dome"] = 9, ["harpoon-pier"] = 8, ["pulse-array"] = 8, ["vanishing-gun"] = 7, ["field-turret"] = 5, ["iron-watch"] = 8, ["crystal-spire"] = 9, ["windmill-coil"] = 17, ["storm-coil"] = 13, ["siege-mortar"] = 10, ["fire-gate"] = 6, ["winter-tower"] = 13, ["firework-battery"] = 7, ["pharos"] = 22, ["tunnel-gun"] = 11, ["falcon-loft"] = 14, ["concord-extractor"] = 15, ["concord-radar"] = 19, ["concord-navalyard"] = 17, ["concord-sentinel"] = 8, ["concord-power"] = 12, ["concord-skyguard"] = 9, ["high-dam"] = 26, ["orbital-uplink"] = 16, ["thunder-gun"] = 13, ["bomber-base"] = 14, ["submarine-pen"] = 22, ["concord-halo"] = 28, ["monsoon-tower"] = 27, ["dragon-battery"] = 15, ["ash-mast"] = 22, ["drone-hive"] = 19, ["ironward-bastion"] = 29, ["ironward-furnace"] = 21, ["ironward-extractor"] = 14, ["ironward-foundry"] = 20, ["ironward-hall"] = 13, ["ironward-techworks"] = 18, ["ironward-mast"] = 38, ["ironward-flak"] = 17, ["ironward-drydock"] = 19, ["oil-rig"] = 26, ["lighthouse"] = 28, ["field-hospital"] = 8, ["radio-mast"] = 25, ["fort-gun"] = 5, ["concord-goldworks"] = 17, ["ironward-goldworks"] = 19, ["concord-oilworks"] = 15, ["ironward-oilworks"] = 15 };
     internal static float TallOf(UnitType type) => Towers.GetValueOrDefault(type.Model, Math.Max(type.Wide, type.Deep) * 0.7f);
+
+    // What must be free around the piece. The tiles of the build menu are flatter than the pictures and cut a tenth off above and below.
+    private const float AtSides = 0.06f, AboveAndBelow = 0.115f;
+
+    /// <summary>
+    /// Moves the camera until the piece fills the picture and nothing of it is cut off, whatever its shape: it is taken before nothing,
+    /// and what is not empty is the piece. Thin things such as aerials may stand out of the tile, but not out of the picture.
+    /// </summary>
+    /// <param name="draw">Draws the piece for one moment.</param>
+    /// <param name="share">How much of the height counts, from above: a single man is shown from the knees up, so that one sees his face.</param>
+    private async Task Frame(SubViewport picture, Camera3D camera, Node3D[] around, string name, Vector3 looks, float down, float far, Action draw, float share = 1)
+    {
+        Vector3 back = new Vector3(0, down, 1).Normalized();
+        far *= 1.5f;
+        foreach (Node3D thing in around) thing.Visible = false;
+        picture.TransparentBg = true;
+        for (int round = 0; round < 6; round++)
+        {
+            camera.LookAtFromPosition(looks + back * far, looks);
+            for (int n = 0; n < 3; n++)
+            {
+                draw();
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            Image seen = picture.GetTexture().GetImage();
+            (Rect2 all, Rect2 body) = Outline(seen);
+            if (all.Size.X <= 0) { GD.PrintErr($"nothing to be seen: {name}"); break; }
+            if (all.Position.X <= 0 || all.Position.Y <= 0 || all.End.X >= 1 || all.End.Y >= 1) { far *= 1.4f; continue; } // more of it may lie outside
+            float fits = Math.Max(Math.Max(body.Size.X / (1 - 2 * AtSides), body.Size.Y / (1 - 2 * AboveAndBelow)), Math.Max(all.Size.X, all.Size.Y) / 0.97f);
+            // The middle of the body, unless something thin would then be cut off.
+            float reach = 0.485f * fits;
+            Vector2 middle = body.GetCenter();
+            middle = new Vector2(Math.Clamp(middle.X, all.End.X - reach, all.Position.X + reach), Math.Clamp(middle.Y, all.End.Y - reach, all.Position.Y + reach));
+            float high = 2 * far * Mathf.Tan(Mathf.DegToRad(camera.Fov / 2)), wide = high * Size.X / Size.Y;
+            looks += camera.Basis.X * (middle.X - 0.5f) * wide - camera.Basis.Y * (middle.Y - 0.5f) * high;
+            far *= fits;
+            if (Math.Abs(fits - 1) < 0.01f && middle.DistanceTo(Vector2.One / 2) < 0.005f) break;
+        }
+        if (share < 1)
+        {
+            // From the top of the frame to the lower edge of the picture there is room for this share of him. The piece fills the frame by now.
+            float closer = (1 - 2 * AboveAndBelow) * share / (1 - AboveAndBelow), high = 2 * far * Mathf.Tan(Mathf.DegToRad(camera.Fov / 2));
+            looks += camera.Basis.Y * high * (0.5f - AboveAndBelow) * (1 - closer);
+            far *= closer;
+        }
+        camera.LookAtFromPosition(looks + back * far, looks);
+        picture.TransparentBg = false;
+        foreach (Node3D thing in around) thing.Visible = true;
+        GD.Print($"{name}: {far:0.0} m");
+    }
+
+    /// <summary>Where something is in a picture with nothing around it, as shares of the picture: everything, and what is thicker than an aerial.</summary>
+    private static (Rect2 All, Rect2 Body) Outline(Image seen)
+    {
+        const int thin = 5;
+        seen.Convert(Image.Format.Rgba8);
+        byte[] points = seen.GetData();
+        int wide = seen.GetWidth(), high = seen.GetHeight();
+        int[] across = new int[wide], along = new int[high];
+        for (int y = 0; y < high; y++)
+            for (int x = 0; x < wide; x++)
+                if (points[(y * wide + x) * 4 + 3] > 40) { across[x]++; along[y]++; }
+        Rect2 Of(int least)
+        {
+            int left = Array.FindIndex(across, n => n >= least), right = Array.FindLastIndex(across, n => n >= least), top = Array.FindIndex(along, n => n >= least), low = Array.FindLastIndex(along, n => n >= least);
+            return left < 0 || top < 0 ? default : new Rect2(left / (float)wide, top / (float)high, (right + 1 - left) / (float)wide, (low + 1 - top) / (float)high);
+        }
+        Rect2 all = Of(1), body = Of(thin);
+        return (all, body.Size.X > 0 ? body : all);
+    }
 
     // --models=NAME,NAME takes only these. "parade" is the picture of all units.
     private static readonly string[]? Wanted = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--models="))?[9..].Split(',');
@@ -112,7 +177,8 @@ public partial class Portraits(string folder) : Node3D
         picture.AddChild(new WorldEnvironment { Environment = air });
         // The evening behind it is painted: sky, a line of light over the sea, and haze into which the ground fades.
         ShaderMaterial sky = Painted(Backdrop);
-        picture.AddChild(new MeshInstance3D { Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = sky }, ExtraCullMargin = 10000, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        var behind = new MeshInstance3D { Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = sky }, ExtraCullMargin = 10000, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        picture.AddChild(behind);
         ShaderMaterial ground = Painted(Ground);
         var floor = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(900, 900), Material = ground } };
         picture.AddChild(floor);
@@ -140,18 +206,22 @@ public partial class Portraits(string folder) : Node3D
         foreach (UnitType type in Catalogue.Standard.All.Where(t => !t.IsBuilding && UnitModels.Has(t.Model) && Wants(t.Model)).DistinctBy(t => t.Model))
         {
             float size = UnitModels.LengthOf(type), high = UnitModels.HeightOf(type);
-            (float far, float up, float turn) = Poses.GetValueOrDefault(type.Model, type.Mover == Mover.Foot ? Hero(type, high) : (Math.Max(size * 1.72f, high * 2.6f), high * 0.38f, 0.62f));
-            far *= Beamy.GetValueOrDefault(type.Model, 1);
-            camera.Position = new Vector3(0, type.Mover == Mover.Foot ? up + far * 0.115f : far * (type.Mover == Mover.Air ? 0.44f : 0.25f), far); // people from the height of their eyes, as low as the painted horizon allows
-            camera.LookAtFromPosition(camera.Position, new Vector3(0, up, 0));
-            Clear(far, type.Mover, type.Model == "sea-tigers");
+            float turn = Turns.GetValueOrDefault(type.Model, type.Mover == Mover.Foot && type.Figures != 2 ? 0.75f : 0.62f), far = Math.Max(size, high) * 2.4f;
             // As on the field: what belongs to one country wears its paint.
-            Paint.Wear(type.Army == "nato" ? "usa" : type.Army);
-            for (int n = 0; n < 4; n++)
+            Paint.Wear(CoatOf(type));
+            void Stand()
             {
                 units.Begin(camera, 0.05f);
                 units.Draw(0, type, 0, 0, type.Mover == Mover.Ship ? Vector3.Down * 1.2f : Vector3.Zero, new Basis(Vector3.Up, turn), turn, turn - 0.25f, 0, 0, type.Figures);
                 units.End();
+            }
+            float down = Steep.GetValueOrDefault(type.Model, type.Mover switch { Mover.Foot => 0.10f, Mover.Air => 0.44f, _ => 0.22f });
+            await Frame(picture, camera, [floor, behind], type.Model, Vector3.Up * high * 0.45f, down, far, Stand, type.Mover == Mover.Foot && type.Figures <= 1 ? 0.8f : 1);
+            far = camera.Position.Z;
+            Clear(far, type.Mover, type.Model == "sea-tigers");
+            for (int n = 0; n < 4; n++)
+            {
+                Stand();
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             picture.GetTexture().GetImage().SavePng($"{folder}/{(post ? "post-truck" : type.Model)}.png");
@@ -166,16 +236,20 @@ public partial class Portraits(string folder) : Node3D
         picture.AddChild(giants);
         foreach (UnitType type in Catalogue.Standard.All.Where(t => t.IsGiant && Wants(t.Model)))
         {
-            // From low down, so that one feels how high it is.
-            float high = GiantModels.HeightOf(type.Model), far = high * 2.35f;
-            camera.LookAtFromPosition(new Vector3(0, high * 0.16f, far), new Vector3(0, high * 0.47f, 0));
-            Clear(far, type.Mover);
-            Paint.Wear(type.Army == "nato" ? "usa" : type.Army);
-            for (int n = 0; n < 4; n++)
+            // From lower down than the others, so that one feels how high it is.
+            Paint.Wear(CoatOf(type));
+            void Stand()
             {
                 giants.Begin(camera, 0.05f);
                 giants.DrawStanding(type, 0.62f);
                 giants.End();
+            }
+            float high = GiantModels.HeightOf(type.Model);
+            await Frame(picture, camera, [floor, behind], type.Model, Vector3.Up * high * 0.47f, 0.13f, high * 2.4f, Stand);
+            Clear(camera.Position.Z, type.Mover);
+            for (int n = 0; n < 4; n++)
+            {
+                Stand();
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             picture.GetTexture().GetImage().SavePng($"{folder}/{type.Model}.png");
@@ -183,19 +257,26 @@ public partial class Portraits(string folder) : Node3D
         giants.Visible = false;
         await Upgrades(picture, camera, units, Clear);
         units.Visible = false;
+        // The two lights from behind draw the edges of machines. On the flat floors of buildings they would lie as a pale shine, also over lava.
+        foreach (DirectionalLight3D light in lights[1..]) (light.LightSpecular, light.LightEnergy) = (0.1f, light.LightEnergy * 0.6f);
         var buildings = new BuildingModels();
         picture.AddChild(buildings);
         foreach (UnitType type in Catalogue.Standard.All.Where(t => t.IsBuilding && buildings.Has(t) && Wants(t.Model)).DistinctBy(t => t.Model))
         {
-            // The larger the building, the farther the camera. Flat ones are seen from higher up. Its front looks a little to the left.
-            float size = Math.Max(type.Wide, type.Deep) * 2, tall = Towers.GetValueOrDefault(type.Model, size * 0.35f), far = Math.Max(size * 1.75f, tall * 2.0f + size * 0.30f) + 4;
-            camera.LookAtFromPosition(new Vector3(0, far * (type.Model is "missile-silo" or "concord-airfield" or "field-hospital" ? 0.52f : 0.30f), far), new Vector3(0, tall * 0.41f, 0));
-            Clear(far, type.Mover, type.OnWater);
-            for (int n = 0; n < 4; n++)
+            // Flat ones are seen from higher up. Its front looks a little to the left.
+            float size = Math.Max(type.Wide, type.Deep) * 2;
+            Paint.Wear(CoatOf(type));
+            void Stand()
             {
                 buildings.Begin(camera, 0.05f);
                 buildings.Draw(0, type, 0, 0, Vector3.Zero, 0.5f, 0, false, false, works: true);
                 buildings.End();
+            }
+            await Frame(picture, camera, [floor, behind], type.Model, Vector3.Up * TallOf(type) * 0.45f, Steep.GetValueOrDefault(type.Model, 0.30f), Math.Max(size, TallOf(type)) * 2.4f, Stand);
+            Clear(camera.Position.Z, type.Mover, type.OnWater);
+            for (int n = 0; n < 4; n++)
+            {
+                Stand();
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             picture.GetTexture().GetImage().SavePng($"{folder}/{type.Model}.png");
@@ -209,6 +290,9 @@ public partial class Portraits(string folder) : Node3D
         if (Wants("parade")) await Parade(picture, camera, air, units, buildings);
         Beside.Quit(GetTree());
     }
+
+    /// <summary>What a country has alone wears its paint. What a union shares looks as it does for its first country.</summary>
+    private static string CoatOf(UnitType type) => type.Army == "nato" ? "usa" : type.Army == "soviet" ? "russia" : type.Army;
 
     /// <summary>
     /// For those who build models: each one from the front, from behind, from above, and as small as on the field (3 times

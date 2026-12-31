@@ -7,7 +7,7 @@
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 here=$(dirname "$0")/..
-xvfb-run -a -s "-screen 0 640x360x24" timeout -k 5 "${LIMIT:-200}" "${GODOT:?set GODOT to the path of the Godot program}" --path "$here/game" --audio-driver Dummy --fixed-fps 15 \
+xvfb-run -a -s "-screen 0 640x360x24" timeout -k 5 "${LIMIT:-2400}" "${GODOT:?set GODOT to the path of the Godot program}" --path "$here/game" --audio-driver Dummy --fixed-fps 15 \
     --rendering-method forward_plus --windowed --resolution 640x360 -- "--portraits=$work" --quality=High ${MODELS:+--models=$MODELS} ${POST:+--post} > "$work/log.txt" 2>&1 || tail -5 "$work/log.txt"
 mkdir -p "$here/game/assets/portraits"
 [ -n "$PARADE" ] && cp "$work"/parade*.png "$PARADE"

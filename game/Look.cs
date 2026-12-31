@@ -148,7 +148,7 @@ public static class Look
 
     /// <summary>The middle of a photo of a unit, cut to the shape of a box.</summary>
     /// <param name="grey">How much of its colours is gone: this cannot be had now.</param>
-    public static void Photo(CanvasItem on, UnitType type, Rect2 box, Color tint, float from = 0.45f, float closer = 1, float grey = 0)
+    public static void Photo(CanvasItem on, UnitType type, Rect2 box, Color tint, float from = 0.5f, float closer = 1, float grey = 0)
     {
         on.DrawRect(box, new Color("123243"));
         if (Portrait(type) is not { } photo) { if (on is Control control) Icon(control, Icons.Of(type), box.GetCenter(), Math.Min(box.Size.X, box.Size.Y) * 0.6f, new Color(tint, 0.7f)); return; }
