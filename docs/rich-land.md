@@ -37,7 +37,13 @@ Everything here is for the eye. No rule knows of it, no map file has changed, an
 - **The land around a base is calm:** within 60 m of it there are no borders, no bright crops and nothing in rows.
 - **From high above** a field has soft edges, bright crops stay small, and small things are a little nearer to the colour of the ground.
 - **Under snow** only the lines of the work show.
-- **Dunes** are tilled only in their hollows, and on dry coasts only orchards have a wall.
+- **Black earth is farmed although it floods.** What the map calls farm land lies low, between the arms of a river: that is where the green belongs. Great Delta is rice from bank to bank, and the desert of the Nile Delta is empty.
+- **The Nile Delta** has narrow strips of clover, cotton, cane, rice and wheat up to the edge of each canal, date palms, dovecotes of clay with pegs, sakias, shadufs, feluccas, donkeys and a coffee house.
+- **Each coast has what it is known for** (`LandStyle.Known`): oysters and sheep in the Bay, sheep on the Wadden Sea, reindeer at the White Sea, horses on Ember, smokehouses at the Estuary, nets on stakes at Malacca, boats with an outrigger at Coral, camels in the desert.
+- **Signs of shops** are written in the language of the coast. They are part of the picture and are not translated.
+- **Ripe corn, stubble and hay burn** where a shell lands or a wreck falls (`LandFire.cs`): the fire creeps some metres, stays in its field and leaves black ground. Rain puts it out. No rule knows of it.
+- **The simple renderer** has its fields painted into the colours of the map (`LandPlan.Picture.cs`), for a look more for each point is too much for old computers.
+- **A field needs a shape:** corners and slivers stay grass, and a hedge stands only around a field of 420 m² or more.
 - **The walled city of Great Delta** is a fortress and a town: markets and yards stand in its streets, its middle and its gates stay free.
 
 ![Four coasts before and now](long-run/land-now.jpg)
