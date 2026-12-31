@@ -45,7 +45,7 @@ Karim has played Red Alert 3 for years. Mona plays such a game twice a year. Bot
 
 - **The rules of survival, and nothing new.** The keys, the card NO BASE and the crossed-out house were there. The friend's money stands below the name, red when the main building is gone: so nobody has to ask.
 - **Only money, no tougher tanks.** A friend who wins because the shells of the other do less harm has not won. With more income the weaker one makes the same mistakes, but can pay for them.
-- **Which matches are different from before:** those with two persons on one side, and only from the moment when somebody falls or gives. Until then they are the same to the last number (`FriendsTests`). All others, all saves and all replays of them are untouched.
+- **Which matches are different from before:** those with two persons on one side, and only from the moment when somebody falls or gives. Until then they are the same to the last number (`FriendsTests`). All others are untouched.
 - **Both computers go for the same friend.** That is for the thread about computers ([clever.md](clever.md)).
 
 ## Not reached

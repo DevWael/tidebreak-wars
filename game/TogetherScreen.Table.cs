@@ -207,12 +207,12 @@ public sealed partial class TogetherScreen
             // The colour that I had last, or the first that is free: everybody sees from the start who is who.
             if (Mine.Colour < 0)
             {
-                if (Free(MatchChoice.Colour)) Wish(_session!.Mine with { Colour = MatchChoice.Colour }); else DealColour();
+                if (Free(MatchChoice.Colour)) Wish(_session!.Mine with { Colour = MatchChoice.Colour }); else { _dealt = true; DealColour(); }
             }
             Callable.From(Rebuild).CallDeferred();
             return;
         }
-        if (_dealt >= 0 && _session!.Mine.Colour == _dealt) DealColour();
+        if (_dealt) DealColour();
         if (_shown.Chairs.Count(c => c.Kind == ChairKind.Person) > before!.Chairs.Count(c => c.Kind == ChairKind.Person)) Main.Click(); // somebody has come
         // More players, or other teams: a coast that chance has drawn and that does not suit them gives way to another one.
         if (IsHost && _shown.Story == null && _shown.Race == null && _shown.Frame.Map == MatchChoice.Map && MatchChoice.SuitCoast(Teams)) { Callable.From(() => TakeMap(() => { })).CallDeferred(); return; }
@@ -221,8 +221,9 @@ public sealed partial class TogetherScreen
         if (_window != null) Callable.From(() => { Refresh(); RenewRules(); }).CallDeferred();
     }
 
-    private int _dealt = -1; // the colour that I have because mine was taken. One that I choose myself stays
+    private static bool _dealt; // I have a colour that I did not choose, because mine was taken. The page is built anew after each match, and this stays as long as the session
     // Red is for enemies: beside a friend, everybody who is red would look like one.
+    private const int Red = 1;
     private static readonly int[] _beside = [4, 5, 0, 3, 6, 7, 2, 1];
 
     private bool Free(int colour) => _shown!.Chairs.Where((c, n) => n != _session!.Chair && c.Plays).All(c => c.Colour != colour);
@@ -232,8 +233,8 @@ public sealed partial class TogetherScreen
         if (_shown is not { Story: null, War: null, Race: null }) return;
         bool beside = _shown.Waves != null || _shown.Chairs.Where((c, n) => n != _session!.Chair && c.Kind == ChairKind.Person).Any(c => c.Team == Mine.Team);
         int colour = (beside ? _beside : Enumerable.Range(0, Sides.Colours)).First(Free);
-        if (_session!.Mine.Colour != colour) Wish(_session.Mine with { Colour = colour });
-        _dealt = colour;
+        int mine = _session!.Mine.Colour;
+        if (mine != colour && !(beside && mine >= 0 && mine != Red && Free(mine))) Wish(_session.Mine with { Colour = colour });
     }
 
     // ---- Two in one house who have both opened a match ----
@@ -243,10 +244,13 @@ public sealed partial class TogetherScreen
 
     private Invitation? _other; // I am alone at my table, and somebody else at another one
 
+    /// <summary>I am the first here, and a chair waits for a friend. Computers may sit there already, as at the last table: START rests all the same, or one press too early would begin without him. Whoever wants no friend closes the chair.</summary>
+    private static bool AwaitsSomebody(Session session, Table table) => table is { War: null, Race: null, Running: null } && table.Chairs.Count(c => c.Kind == ChairKind.Person) == 1 && table.Chairs.Any(c => c.Kind == ChairKind.Open) && session.Evening is not { IsEmpty: false };
+
     /// <summary>Who is alone at the own table goes to the other one. When both are alone, only one of them is asked to go.</summary>
     private void LookBeside(Session session)
     {
-        bool alone = Meets && session.Table is { War: null, Race: null, Running: null } table && table.Chairs.Count(c => c.Kind == ChairKind.Person) == 1 && session.Evening is not { IsEmpty: false };
+        bool alone = Meets && session.Table is { } table && AwaitsSomebody(session, table);
         Invitation? other = null;
         if (alone)
         {
@@ -284,10 +288,11 @@ public sealed partial class TogetherScreen
         // Everybody's computer draws the coast for itself, and compares it with that of the host.
         Chair? other = all.FirstOrDefault(c => c.Land == LandState.Other), draws = all.FirstOrDefault(c => c.Land == LandState.Waits);
         string[] rest = [.. all.Where(c => c is { Kind: ChairKind.Person, Ready: false }).Select(c => c.Name)];
-        string enemy = _shown.Missing == "enemy" && _shown.Race != null || all.Length < 2 ? T("Nobody else is here") : _shown.Missing == "enemy" ? T("All are in one team") : other != null ? T($"{other.Name} has another coast") : ""; // no text
+        bool waits = IsHost && AwaitsSomebody(_session!, _shown);
+        string enemy = waits ? T("Nobody else is here") : _shown.Missing == "enemy" && _shown.Race != null || all.Length < 2 ? T("Nobody else is here") : _shown.Missing == "enemy" ? T("All are in one team") : other != null ? T($"{other.Name} has another coast") : ""; // no text
         string why = enemy != "" ? enemy : draws != null ? draws == Mine ? T("The coast is being drawn") : T($"{draws.Name} is still drawing the coast") : (IsHost || Mine.Ready) && _shown.Missing == "ready" ? $"{T("Not ready")}: {Menu.Facts(rest)}" : IsHost || !Mine.Ready || _shown.Missing != null ? "" : T($"{_shown.Chairs[0].Name} can start now");
         if (_other is { } match) { DressGo(T("JOIN"), true, false, T($"{match.Host} has a match open too")); return; }
-        DressGo(IsHost ? _shown.Running != null ? T("NEXT MATCH") : _shown.Race == null && _session!.IsRevenge ? Again : T("START") : Mine.Ready ? T("WAIT FOR ME") : T("READY", "person"), IsHost || !Mine.Ready, IsHost && _shown.Missing != null, why);
+        DressGo(IsHost ? _shown.Running != null ? T("NEXT MATCH") : _shown.Race == null && _session!.IsRevenge ? Again : T("START") : Mine.Ready ? T("WAIT FOR ME") : T("READY", "person"), IsHost || !Mine.Ready, IsHost && (waits || _shown.Missing != null), why);
     }
 
     /// <summary>The large key always says what it does, and small below it why it rests or what is missing.</summary>

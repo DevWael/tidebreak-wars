@@ -84,7 +84,7 @@ While others still load, the short way in over the coast is flown, and it is cut
 
 After the match "To the table" brings all who are still there back, and they are ready for the next one: [evening.md](evening.md). The match counts in no record and wins no medal. Only the most waves survived together are kept, in a file of their own. Everybody has the replay, the film and his own saves. A save is played on alone: computers lead the armies of the others.
 
-**Two in one house who have both opened a match** would wait for each other for ever. Whoever is alone at his table looks for others too, and when somebody has a match open his large key becomes JOIN. When both are alone only one of them gets it (`TogetherScreen.LookBeside`).
+**Two in one house who have both opened a match** would wait for each other for ever. Whoever is alone at his table looks for others too, and when somebody has a match open his large key becomes JOIN. When both are alone only one of them gets it (`TogetherScreen.LookBeside`). As long as the first one waits for somebody START rests, also with computers at the table. Whoever wants no friend closes the chair.
 
 **Friends on one side help each other up** (`Match.Friends.cs`), as in survival: money and units with one key in the row of the friend, and a base vehicle for whoever has lost the last base. He plays on as long as a friend of his can still give him one. The match knows it by `MatchSetup.Shared`, set at the start when two persons are on one side, so every other match and every old replay stays as it was.
 

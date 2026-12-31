@@ -188,6 +188,8 @@ public sealed partial class TogetherScreen : SidesScreen
     {
         _session?.Dispose();
         _door?.Dispose();
+        _search?.Dispose(); // it still knows my own table
+        _search = null;
         (_session, _door, _said, _shown, _handed, _other) = (null, null, said, null, false, null);
         Callable.From(Rebuild).CallDeferred();
     }

@@ -149,7 +149,7 @@ public sealed partial class TogetherScreen
         var says = new List<(string, Color)>();
         if (me) says.Add((T("You"), Kit.Chosen));
         if (person) says.Add(at == 0 ? (T("Host"), Kit.Quiet) : chair.Ready ? (T("Ready", "person"), Kit.Ally) : (T("Not ready"), Kit.Rest));
-        if (person && chair.Extra > 0 && _shown.Frame.Mode == MatchMode.Bases && !_shown.Frame.UnlimitedMoney) says.Add((T($"+{chair.Extra}% money"), Kit.Chosen));
+        if (person && chair.Extra > 0 && _shown.Story == null && _shown.Race == null && _shown.Running == null && _shown.Frame.Mode == MatchMode.Bases && !_shown.Frame.UnlimitedMoney) says.Add((T($"+{chair.Extra}% money"), Kit.Chosen));
         else if (!person && !open) says.Add((T(MatchChoice.NameOf(chair.Level)), Kit.Rest));
         AddBand(own, new Band
         {
@@ -173,7 +173,7 @@ public sealed partial class TogetherScreen
         {
             Country = dress ? (chair.Country, !me, id => { Put(at, Now(at) with { Country = id }); if (me) MatchChoice.SetCountry(id); }) : null, Facts = me, Has = person ? null : IsPersons,
             Levels = !IsHost || person || race ? [] : [new Choice("Person", T("Person"), open, () => Put(at, new Chair(ChairKind.Open, Now(at).Team))), .. LevelsOf(open ? null : chair.Level, l => Put(at, Now(at) with { Kind = ChairKind.Computer, Level = l }))], // no text
-            Colour = dress && !race ? (chair.Colour < 0 ? null : chair.Colour, !me, c => Holder(o => o.Colour == c) is >= 0 and var has && has != at ? (NameOf(all, has), false) : ("", true), c => Put(at, Now(at) with { Colour = c ?? -1 })) : null,
+            Colour = dress && !race ? (chair.Colour < 0 ? null : chair.Colour, !me, c => Holder(o => o.Colour == c) is >= 0 and var has && has != at ? (NameOf(all, has), false) : ("", true), c => { if (me) _dealt = false; Put(at, Now(at) with { Colour = c ?? -1 }); }) : null,
             Place = dress && !race && CanPlace ? (chair.Start < 0 ? null : chair.Start, p => Holder(o => o.Start == p) is >= 0 and var has && has != at ? (NameOf(all, has), all[has].Kind == ChairKind.Computer, all[has].Colour is >= 0 and var shade ? shade : null) : ("", true, null), p => Put(at, Now(at) with { Start = p ?? -1 })) : null,
             // Against waves all are on one side, and in a tournament or a race there are none.
             Sides = race || table.Waves != null || table.Running != null ? [] : SidesOf(chair.Team, Mine.Team, [.. all.Where(c => c.Kind != ChairKind.Closed).Select(c => c.Team)], MapFile.PlacesOf(table.Frame.Map), t => Put(at, Now(at) with { Team = t })),

@@ -32,7 +32,7 @@ internal static class Wars
     }
 
     /// <summary>The one that goes on, or null.</summary>
-    public static Alliance? Newest => All.FirstOrDefault(w => !w.War.Over);
+    public static Alliance? Newest => All.Where((w, n) => !w.War.Over && (n == 0 || w.Rounds.Count > 0)).FirstOrDefault(); // one in which nothing was decided is forgotten when another was played after it
 
     public static Alliance? Of(ulong war) => Read(FileOf(war));
 

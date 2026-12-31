@@ -40,7 +40,7 @@ public sealed partial class TogetherScreen
         return session;
     }
 
-    private void TakeSession(Session session) => _session = Ready(session);
+    private void TakeSession(Session session) => (_session, _dealt) = (Ready(session), false);
 
     /// <summary>Instead of the page with the chairs.</summary>
     private void BuildCoast()
@@ -59,7 +59,7 @@ public sealed partial class TogetherScreen
         ]);
         _warMap.WarWanted += (id, level) =>
         {
-            if (id == 0 && _onMap != null) Wars.Drop(_onMap.Id); // it is won, and its story was seen
+            if (_onMap != null && (id == 0 || _onMap.Rounds.Count == 0)) Wars.Drop(_onMap.Id); // it is won, and its story was seen; or nothing was decided in it yet
             _session.SetWar(NewWar(level, id));
         };
     }
