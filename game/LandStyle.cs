@@ -1,5 +1,8 @@
 namespace TidebreakWars.Game;
 
+/// <summary>Where a thing belongs. Flat: where the sea goes away twice a day. Beach: it swims when the sea comes.</summary>
+public enum LandSpot { Village, Meadow, Flat, Beach, Water }
+
 /// <summary>What people grow, build and leave lying about on a coast. A coast that was drawn or conquered takes the line of the one it is like.</summary>
 /// <param name="Tilled">How much of the free land is worked, 0 to 1.</param>
 /// <param name="Long">Of a block of fields, in m.</param>
@@ -38,20 +41,20 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
 
     private static readonly Dictionary<string, LandStyle> _all = new()
     {
-        ["storm-coast"] = _granite,
-        ["bay"] = _granite with { Long = 110, Wide = 50, Tilled = 0.92f },
-        ["wadden-sea"] = _granite with { Long = 120, Wide = 40, Tilled = 0.8f, Homes = new(_west) { ["fishing-hut"] = ["a2", "a4", "h2", "h1", "h3"] }, Hedge = "fence" },
-        ["fjords"] = _wooden,
-        ["white-sea"] = _wooden with { Tilled = 0.34f, Yard = ["logs", "sledge", "tent", "outhouse", "crates", "logs", "tent"], Hedge = "fence", Wall = "fence" },
-        ["ember"] = _wooden with { Tilled = 0.42f, Homes = new(_wooden.Homes) { ["fishing-hut"] = ["n4", "n3", "n1", "n5", "n4"] }, Hedge = "wall", Hay = "haycock" },
+        ["storm-coast"] = _granite with { Known = [("flock", 6, LandSpot.Meadow, 3)] },
+        ["bay"] = _granite with { Known = [("oysters", 14, LandSpot.Flat, 4), ("flock", 12, LandSpot.Meadow, 3)], Long = 110, Wide = 50, Tilled = 0.92f },
+        ["wadden-sea"] = _granite with { Known = [("flock", 26, LandSpot.Meadow, 3), ("smokehouse", 4, LandSpot.Village, 2.6f)], Long = 120, Wide = 40, Tilled = 0.8f, Homes = new(_west) { ["fishing-hut"] = ["a2", "a4", "h2", "h1", "h3"] }, Hedge = "fence" },
+        ["fjords"] = _wooden with { Known = [("smokehouse", 5, LandSpot.Village, 2.6f), ("flock", 8, LandSpot.Meadow, 3)] },
+        ["white-sea"] = _wooden with { Known = [("reindeer", 16, LandSpot.Meadow, 3.4f), ("smokehouse", 5, LandSpot.Village, 2.6f)], Tilled = 0.34f, Yard = ["logs", "sledge", "tent", "outhouse", "crates", "logs", "tent"], Hedge = "fence", Wall = "fence" },
+        ["ember"] = _wooden with { Known = [("horses", 14, LandSpot.Meadow, 3), ("flock", 12, LandSpot.Meadow, 3)], Tilled = 0.42f, Homes = new(_wooden.Homes) { ["fishing-hut"] = ["n4", "n3", "n1", "n5", "n4"] }, Hedge = "wall", Hay = "haycock" },
         ["estuary"] = _wooden with
-        {
+        { Known = [("smokehouse", 8, LandSpot.Village, 2.6f), ("horses", 6, LandSpot.Meadow, 3)],
             Tilled = 0.74f, Hay = "haystack", Hedge = "fence", Wall = "fence",
             Crops = [(Crop.Stubble, 2.4f, 0.8f), (Crop.Ploughed, 2.0f, 0.8f), (Crop.Hay, 1.8f, 1), (Crop.Pasture, 1.6f, 1), (Crop.Greens, 1.0f, 3), (Crop.Orchard, 0.9f, 2.4f), (Crop.Wheat, 0.7f, 0.6f)],
         },
         ["great-delta"] = _rice,
-        ["malacca"] = _rice with { Tilled = 0.8f },
-        ["coral"] = _rice with { Tilled = 0.55f, Crops = [(Crop.Orchard, 3.0f, 1.5f), (Crop.Greens, 2.0f, 2), (Crop.Rice, 1.2f, 1), (Crop.Paddy, 0.8f, 1), (Crop.Pasture, 0.8f, 1)] },
+        ["malacca"] = _rice with { Known = [("kelong", 12, LandSpot.Water, 4)], Tilled = 0.8f },
+        ["coral"] = _rice with { Known = [("outrigger", 16, LandSpot.Beach, 2.6f), ("kelong", 7, LandSpot.Water, 4)], Tilled = 0.55f, Crops = [(Crop.Orchard, 3.0f, 1.5f), (Crop.Greens, 2.0f, 2), (Crop.Rice, 1.2f, 1), (Crop.Paddy, 0.8f, 1), (Crop.Pasture, 0.8f, 1)] },
         // Long narrow strips between the canals, each with its own crop: clover, cotton, cane, wheat, maize.
         ["nile-delta"] = _palms with
         {
@@ -60,8 +63,8 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
             Yard = ["jars", "jars", "shelter", "crates", "washing", "coop", "bench"],
             Homes = new(_palms.Homes) { ["house-b"] = ["d4", "d5", "cafe"] },
         },
-        ["sunken"] = _palms with { Tilled = 0.30f, Yard = ["jars", "jars", "shade", "bench", "crates", "washing", "cart"] },
-        ["salt-coast"] = _palms with { Tilled = 0.34f, Crops = [(Crop.Salt, 2.6f, 0.8f), .. _palms.Crops], Yard = ["jars", "shade", "bench", "crates", "shade", "cart", "jars"] },
+        ["sunken"] = _palms with { Known = [("camels", 7, LandSpot.Meadow, 3.4f)], Tilled = 0.30f, Yard = ["jars", "jars", "shade", "bench", "crates", "washing", "cart"] },
+        ["salt-coast"] = _palms with { Known = [("camels", 12, LandSpot.Meadow, 3.4f)], Tilled = 0.34f, Crops = [(Crop.Salt, 2.6f, 0.8f), .. _palms.Crops], Yard = ["jars", "shade", "bench", "crates", "shade", "cart", "jars"] },
     };
 
     public static LandStyle Of(string map) => _all.GetValueOrDefault(Rules.MapFile.Alike(map)) ?? _granite;
@@ -95,6 +98,9 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
             _ => luck < 0.22f ? null : wild ? Wall : Hedge,
         };
     }
+
+    /// <summary>What this coast is known for: shape, how many of it on a large map, where, and how much room it needs in m.</summary>
+    public (string Shape, int Many, LandSpot Where, float Room)[] Known { get; init; } = [];
 
     /// <summary>All green lies on the black earth between the canals, and the desert begins where it ends.</summary>
     public bool Nile { get; init; }

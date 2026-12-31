@@ -64,6 +64,7 @@ public sealed partial class LandPlan
         Border();
         Settle();
         Bank();
+        Known();
         Line();
         Cross();
         Shore();
