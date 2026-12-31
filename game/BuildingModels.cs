@@ -120,7 +120,7 @@ public partial class BuildingModels : Node3D
         paint.SetShaderParameter("mill", model.Mill ? 1 : 0);
         paint.SetShaderParameter("recoil", model.Recoil);
         paint.SetShaderParameter("hit_marks", Marks.Picture);
-        UnitModels.TellSkin(paint);
+        paint.SetShaderParameter("signs_map", Ahead.Load<Texture2D>(UnitModels.Shared[1]));
         paint.SetShaderParameter("walls_map", Ahead.Load<Texture2D>(WallsFile));
         paint.SetShaderParameter("sags", new Vector4(model.Sags.Y, model.Sags.Z, model.Sags.Angle, model.Sags.Part));
         _paints[m] = paint;

@@ -772,7 +772,7 @@ def sentinel():
 def skyguard():
     """NATO's turret against aircraft: two boxes of four missiles that look up into the sky, and a white dish between them, on a low base with cut corners."""
     m = Forge(1024, 95)
-    m.told, m.stood, m.foot = True, True, 0.34
+    m.told, m.stood, m.recast, m.foot = True, True, True, 0.34
     m.small = True
     m.slab(cut(-2.85, 2.85, -2.85, 2.85, 1.1), 0, 0.34, "concrete", inset=0.02, bevel=0.05)
     foot, top = cut(-2.55, 2.55, -2.55, 2.55, 0.95), cut(-2.05, 2.05, -2.05, 2.05, 0.85)
@@ -835,7 +835,7 @@ def _watched(m):
 def power():
     """NATO's power station: two round reactors with blue domes. The plasma shines out between their coils and through the glass on top; a glowing pipe joins them."""
     m = Forge(1024, 96)
-    m.told, m.stood, m.foot = True, True, 0.4
+    m.told, m.stood, m.recast, m.foot = True, True, True, 0.4
     m.rounder = 1.0
     m.slab(cut(-5.94, 5.94, -4.44, 4.44, 1.2), 0, 0.4, "apron", "apron", inset=0.012, bevel=0.05)
     bow = [(2.36 * np.cos(t), 2.2 * np.sin(t)) for t in np.linspace(0, np.pi / 2 - 0.42, 7)]
@@ -909,7 +909,7 @@ def _powered(m):
 def extractor():
     """NATO's extractor: a white tripod over a glowing vent. A pipe with blue collars brings the brine up, and the steam turns a large wheel on top."""
     m = Forge(1024, 97)
-    m.told, m.stood, m.foot = True, True, 0.38
+    m.told, m.stood, m.recast, m.foot = True, True, True, 0.38
     m.slab(cut(-4.58, 4.58, -4.58, 4.58, 2.65), 0, 0.38, "apron", "apron", inset=0.02, bevel=0.05)
     # The vent in its collar.
     big(m, [0, 0.36, 0.35], [(2.72, 0), (2.62, 0.48), (2.24, 0.52), (2.16, 0.06)], ["enamel", "enamel", "dark"], 24, None, (0, 1, 2, 3), (0, 1))
