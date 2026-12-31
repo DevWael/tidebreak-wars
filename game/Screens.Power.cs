@@ -14,9 +14,9 @@ public partial class Screens
             if (!Wants("power" + end)) continue;
             Open(MatchSetup.Bases(5, BotLevel.Hard, BotLevel.Easy) with { Hour = day });
             Settings.Set(Habit.Hints, false);
-            _battle.SkipTo(8400);
+            _battle.SkipTo(600);
             _battle.LookFrom(Home + new Vector2(14, 6), 150, 0);
-            await Pass(7);
+            await Pass(1);
             Match match = _battle.Match;
             World world = match.World;
             PlayerState player = match.Players[Battle.Player];
@@ -28,7 +28,7 @@ public partial class Screens
             void Add(string id) => world.Add(Type(id), 0, Enumerable.Range(0, Map.Cells).Where(c => world.CanPlace(Type(id), c)).MinBy(c => world.Map.Between(c, home)));
             async Task Point(string? id) { Vector2 at = id != null && menu.Pictures.TryGetValue(Type(id), out Rect2 box) ? box.GetCenter() : new Vector2(960, 470); await Mouse(at.X, at.Y); await Pass(1); }
 
-            Add("heat-plant");
+            foreach (string id in (string[])["heat-plant", "heat-plant", "heat-plant", "drill-hall", "foundry", "tech-works", "airfield", "sentinel-turret", "sentinel-turret"]) Add(id);
             await Pass(1);
             GD.PrintErr($"power {player.PowerMade} {player.PowerUsed}");
             await Point(null);
