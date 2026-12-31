@@ -40,6 +40,24 @@ public partial class SelfTest
                 units.End();
             }
         }
+        // Who stands below an airship: seen through it only when somebody asks. UnitModels.Beneath.cs
+        int Below(int chosen, int pointed)
+        {
+            (units.Chosen, units.Pointed) = (chosen < 0 ? new HashSet<int>() : [chosen], pointed);
+            for (int n = 0; n < 3; n++)
+            {
+                camera.LookAtFromPosition(at + new Vector3(0, 170, 100), at);
+                units.Begin(camera, dt);
+                units.Draw(5, Type("halberd"), 0, 0, at, Basis.Identity, 0, null, 0, 0);
+                units.Draw(6, Type("bulwark"), 1, 1, at + Vector3.Right * 5, Basis.Identity, 0, null, 0, 0);
+                units.Draw(7, Type("zeppelin"), 0, 0, at + new Vector3(0, 16, 9), Basis.Identity, 0, null, 0, 0);
+                units.End();
+            }
+            return units.Shining();
+        }
+        Check("below an airship nobody shines through it until he is chosen or under the mouse, and all do while the mouse is on the airship",
+            (Below(-1, -1), Below(5, -1), Below(-1, 6), Below(-1, 7), Below(7, -1), Below(-1, -1)) == (0, 1, 1, 2, 0, 0), $"{Below(-1, -1)} {Below(5, -1)} {Below(-1, 6)} {Below(-1, 7)} {Below(7, -1)}");
+        (units.Chosen, units.Pointed) = (null, -1);
         foreach (string id in new[] { "halberd", "bulwark" })
         {
             UnitType tank = Type(id);

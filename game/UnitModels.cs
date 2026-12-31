@@ -351,6 +351,7 @@ public partial class UnitModels : Node3D
     {
         if (!_models.TryGetValue(type.Model, out int m)) return;
         Model model = Models[m];
+        _whom = burnt > 0 ? -1 : unit;
         float since = (float)(_clock - _fired[unit]);
         if (since < 1) aim = _shotWay[unit]; // stay on the target for a moment, even if it is gone
         float wanted = aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : type.Mover == Mover.Ship ? LooksFor(unit, type, model) : _looks[unit];
@@ -429,6 +430,7 @@ public partial class UnitModels : Node3D
 
     public void End()
     {
+        _whom = -1;
         CountNearest();
         DrawDead();
         Dress();

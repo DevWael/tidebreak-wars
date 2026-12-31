@@ -35,11 +35,11 @@ What was wrong for vehicles, 26 answers of 178, sorted by looking at each pictur
 
 ## What was changed
 
-**Who stands below an airship shines through it** (`UnitModels.Beneath.cs`, `beneath.gdshader`): a dark calm form in the colour of its side with a nearly white edge, only where the airship covers it. For Zeppelin, Sky Carrier, Solar Ibis and Cloudbreaker, from 60 m up.
+**Who stands below an airship shines through it when somebody asks** (`UnitModels.Beneath.cs`, `beneath.gdshader`): units that are chosen or under the mouse, and all of them while the mouse rests on the airship. It is a dark calm form in the colour of its side with a nearly white edge, only where the airship covers it. For Zeppelin, Sky Carrier, Solar Ibis and Cloudbreaker, from 60 m up. In every other moment the airship is whole, and nothing is worked out or drawn. `--only=alive` tests it.
 
-![Below an airship, by day and at night](long-run/apart-airship.jpg)
+![Nothing chosen, and the Markhor below it chosen](long-run/apart-airship.jpg)
 
-Three judges gave a fainter form with an edge in the colour of the side 4 to 5 of 10 over its own side and 6 over the other: enemies were clear, one's own were not. Two of three would not have shipped it. The edge was made nearly white and the form denser after that. **No judge has seen this last state.**
+At first everybody below shone through all the time. Three judges gave that 4 to 6 of 10, and two of three would not have shipped it: it looked like something stuck on the airship. No judge has seen the present state. In the pictures of `tools/apart.py` nobody is chosen, so an airship hides again who is below it.
 
 ## What was tried and taken back
 
@@ -49,7 +49,7 @@ Flames at the edge of the stern when a damaged unit is seen from high up, so tha
 
 ## Second measurement
 
-The new effects here are the flames that were taken back and the airship with its earlier edge.
+The new effects here are the flames that were taken back and the airship that showed everybody below it, with an earlier edge.
 
 New battles (`--seed=77`), 205 m only. The same battles were taken twice, with the old and the new effects: the same 118 units at the same places, one fresh judge for each.
 
