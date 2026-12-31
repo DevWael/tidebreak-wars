@@ -4,13 +4,14 @@
 <tr><th colspan="2">Wagon Fort</th></tr>
 <tr><td colspan="2"><img src="images/card-wagon-fort.webp" width="310" alt="Wagon Fort"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Ukraine">Ukraine</a></td></tr>
-<tr><td><b>Price</b></td><td>700</td></tr>
+<tr><td><b>Price</b></td><td>650</td></tr>
 <tr><td><b>Time</b></td><td>12 s</td></tr>
-<tr><td><b>Strength</b></td><td>950, light</td></tr>
+<tr><td><b>Strength</b></td><td>1,200, light</td></tr>
 <tr><td><b>Speed</b></td><td>7.6 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>80 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Wagon guns<br>reaches 46 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
+<tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
 **Alone it is a wagon. Four of them are a castle.**

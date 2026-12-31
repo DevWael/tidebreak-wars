@@ -57,10 +57,12 @@ public sealed class GroundShape
     public static float Sink(float height) => height is > -0.6f and < Landscape.FloodLine + 0.4f ? 0.05f : 0;
 
     /// <summary>For each point: how wrong the ground would be without it, as a part of what is allowed.</summary>
-    public float[] Bend(Func<float, float> allowed)
+    /// <param name="into">A list from before that nobody needs any more.</param>
+    public float[] Bend(Func<float, float> allowed, float[]? into = null)
     {
         int wide = _across.Length, high = _along.Length;
-        var bend = new float[_height.Length];
+        float[] bend = into ?? new float[_height.Length];
+        if (into != null) Array.Clear(bend);
         // From the smallest triangles to the largest. First the points in the middle of the sides of a square, then in its middle.
         for (int s = 1; s <= Piece / 2; s *= 2)
         {
@@ -151,7 +153,8 @@ public sealed class GroundShape
     public Part[] Parts(float[] bend, Func<float, float> sink, float coarser = 1)
     {
         var parts = new Part[PiecesAcross * PiecesAlong];
-        Parallel.For(0, parts.Length, n => parts[n] = Build(n % PiecesAcross, n / PiecesAcross, bend, sink, coarser));
+        // Each thread fills its own lists again and again.
+        Parallel.For(0, parts.Length, () => new Lists([], [], [], []), (n, _, lists) => { parts[n] = Build(n % PiecesAcross, n / PiecesAcross, bend, sink, coarser, lists); return lists; }, _ => { });
         return parts;
     }
 
@@ -167,13 +170,16 @@ public sealed class GroundShape
         return mesh;
     }
 
-    private Part Build(int left, int top, float[] bend, Func<float, float> sink, float coarser)
+    private readonly record struct Lists(List<Vector3> Points, List<Vector3> Normals, List<int> Corners, Dictionary<int, int> Known);
+
+    private Part Build(int left, int top, float[] bend, Func<float, float> sink, float coarser, Lists lists)
     {
         int wide = _across.Length;
-        var points = new List<Vector3>();
-        var normals = new List<Vector3>();
-        var corners = new List<int>();
-        var known = new Dictionary<int, int>();
+        (List<Vector3> points, List<Vector3> normals, List<int> corners, Dictionary<int, int> known) = lists;
+        points.Clear();
+        normals.Clear();
+        corners.Clear();
+        known.Clear();
         (int px, int py, int qx, int qy) = Ends(left, top);
         Cut(px, py, qx, qy, px, qy);
         Cut(px, py, qx, qy, qx, py);

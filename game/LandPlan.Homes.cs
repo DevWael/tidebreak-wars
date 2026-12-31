@@ -250,7 +250,7 @@ public sealed partial class LandPlan
         if (!_style.Poles) return;
         var linked = new HashSet<(int, int)>();
         var stands = new List<Vector2>();
-        var from = new int[_wide * _high];
+        int[] from = _line!;
         var price = new int[_wide * _high];
         for (int v = 0; v < _villages.Count; v++)
         {

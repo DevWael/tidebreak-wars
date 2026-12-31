@@ -103,9 +103,9 @@ public sealed partial class Landscape
     private Landscape(string id, string title)
     {
         Id = id;
-        _worked = new(() => Beside.Run(() => new LandPlan(this, title)));
-        Swell = new(() => Beside.Run(() => new SeaField(this)));
-        Floor = new(() => { byte[][]? share = _share; return Beside.Run(() => new SeaFloor(this, share)); }); // the materials are gone when the graphics card has them
+        _worked = new(() => Beside.Run(() => LoadClock.Of("the land: fields and villages", () => new LandPlan(this, title))));
+        Swell = new(() => Beside.Run(() => LoadClock.Of("the land: how waves run", () => new SeaField(this))));
+        Floor = new(() => { byte[][]? share = _share; return Beside.Run(() => LoadClock.Of("the land: floor of the sea", () => new SeaFloor(this, share))); }); // the materials are gone when the graphics card has them
         if (NewCoast.Coast.Knows(id))
         {
             // A coast that the game has drawn itself: nothing comes from the disk.
@@ -136,6 +136,7 @@ public sealed partial class Landscape
         Things = ReadThings(drawn.Things);
         Air = drawn.Look.Length > 0 ? System.Text.Json.JsonSerializer.Deserialize<Air>(drawn.Look, Air.Names)! : new Air();
         Parallel.For(0, High, row => { for (int n = row * Wide; n < (row + 1) * Wide; n++) _height[n] = drawn.Heights[n] / 100f; });
+        Things = [.. Things.Where(t => !IsStranded(t))];
         LeanAll();
     }
 
@@ -175,12 +176,15 @@ public sealed partial class Landscape
             {
                 var shape = new GroundShape(this);
                 // For the shadows of the cliffs a much coarser ground, a little lower, is enough.
-                float[] fine = shape.Bend(GroundShape.Allowed), coarse = shape.Bend(GroundShape.ForShadows);
-                float more = shape.Fit(fine, Budget.Ground), moreShadow = shape.Fit(coarse, Budget.GroundShadow);
-                _parts = new Ready(shape.Parts(fine, h => GroundShape.Sink(h) * more, more), shape.Parts(coarse, h => GroundShape.ForShadows(h) * moreShadow, moreShadow), more, moreShadow);
+                float[] bend = shape.Bend(GroundShape.Allowed);
+                float more = shape.Fit(bend, Budget.Ground);
+                GroundShape.Part[] seen = shape.Parts(bend, h => GroundShape.Sink(h) * more, more);
+                shape.Bend(GroundShape.ForShadows, bend);
+                float moreShadow = shape.Fit(bend, Budget.GroundShadow);
+                _parts = new Ready(seen, shape.Parts(bend, h => GroundShape.ForShadows(h) * moreShadow, moreShadow), more, moreShadow);
             }
         }
-        Planting.Of(this);
+        LoadClock.Of("the land: plants", () => Planting.Of(this));
         lock (_work)
         {
             if (_mini != null && (_picture != null || _colourPicture != null)) return;
@@ -272,6 +276,17 @@ public sealed partial class Landscape
         return things;
     }
 
+    /// <summary>What belongs to the sea and lies in a meadow: no high water comes near it. Some map files have a few, from before their land was moved.</summary>
+    private bool IsStranded(Thing thing)
+    {
+        if (thing.Name is not ("pier" or "shipwreck" or "trawler" or "felucca")) return false;
+        for (int way = 0; way < 16; way++)
+            for (int far = 0; far <= 24; far += 6)
+                if (HeightAt(thing.X + far * Mathf.Cos(way * Mathf.Pi / 8), thing.Z + far * Mathf.Sin(way * Mathf.Pi / 8)) < FloodLine - 0.2f) return false;
+        if (OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--landmap="))) GD.Print($"     stranded: {thing.Name} at {thing.X:F0}, {thing.Z:F0}, {HeightAt(thing.X, thing.Z):F1} m high");
+        return true;
+    }
+
     /// <summary>Height of the ground at a place, in m.</summary>
     public float HeightAt(float x, float z)
     {
@@ -290,11 +305,13 @@ public sealed partial class Landscape
     // The average of a square around each point. A running sum makes a wide one as quick as a narrow one.
     private float[] Blur(float[] from, int reach)
     {
-        var half = new float[from.Length];
+        // The sums of the rows need as much room as Shape, which is filled only after this.
+        Half[] room = Shape;
         var done = new float[from.Length];
         float part = 1f / (2 * reach + 1);
         Parallel.For(0, High, row =>
         {
+            Span<float> half = System.Runtime.InteropServices.MemoryMarshal.Cast<Half, float>(room.AsSpan());
             int start = row * Wide;
             double sum = from[start] * (double)reach;
             for (int d = 0; d <= reach; d++) sum += from[start + d];
@@ -309,6 +326,7 @@ public sealed partial class Landscape
         {
             int left = n * strip, wide = Math.Min(strip, Wide - left);
             Span<double> sum = stackalloc double[wide];
+            ReadOnlySpan<float> half = System.Runtime.InteropServices.MemoryMarshal.Cast<Half, float>(room.AsSpan());
             for (int d = -reach; d <= reach; d++)
                 for (int c = 0; c < wide; c++) sum[c] += half[Math.Max(d, 0) * Wide + left + c];
             for (int row = 0; row < High; row++)
@@ -321,7 +339,7 @@ public sealed partial class Landscape
                     var low = new Vector<double>(sum[c..]);
                     var high = new Vector<double>(sum[(c + Vector<double>.Count)..]);
                     (Vector.Narrow(low, high) * part).CopyTo(done, row * Wide + left + c);
-                    Vector.Widen(new Vector<float>(half, next + c) - new Vector<float>(half, first + c), out Vector<double> more, out Vector<double> evenMore);
+                    Vector.Widen(new Vector<float>(half[(next + c)..]) - new Vector<float>(half[(first + c)..]), out Vector<double> more, out Vector<double> evenMore);
                     (low + more).CopyTo(sum[c..]);
                     (high + evenMore).CopyTo(sum[(c + Vector<double>.Count)..]);
                 }

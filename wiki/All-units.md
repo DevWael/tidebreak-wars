@@ -22,7 +22,7 @@ Every unit and building with its numbers. **Strength** is how much it can take, 
 | **[Blade Dancer](Blade-Dancer)** | [France](France) | 500 | 12 s | 760 | 5.4 m/s | 75 m | 5 m |
 | **[Shield Bearer](Shield-Bearer)** | [Germany](Germany) | 440 | 11 s | 620 | 3.6 m/s | 65 m | 32 m |
 | **[Summit Guard](Summit-Guard)** | [Pakistan](Pakistan) | 400 | 10 s | 320 | 4 m/s | 85 m | 64 m |
-| **[Wind Rider](Wind-Rider)** | [Ukraine](Ukraine) | 380 | 10 s | 500 | 9.5 m/s | 90 m | 26 m |
+| **[Wind Rider](Wind-Rider)** | [Ukraine](Ukraine) | 380 | 10 s | 620 | 9.5 m/s | 90 m | 26 m |
 | **[Frost Walker](Frost-Walker)** | [Russia](Russia) | 500 | 12 s | 720 | 3.8 m/s | 65 m | 32 m |
 | **[Thunder Drummer](Thunder-Drummer)** | [China](China) | 450 | 12 s | 360 | 3.8 m/s | 60 m | — |
 | **[Sand Conjurer](Sand-Conjurer)** | [Egypt](Egypt) | 500 | 12 s | 240 | 3.8 m/s | 75 m | — |
@@ -61,7 +61,7 @@ Every unit and building with its numbers. **Strength** is how much it can take, 
 | **[Cuirassier](Cuirassier)** | [France](France) | 950 | 15 s | 1,000 | 10.5 m/s | 95 m | 58 m |
 | **[Workshop Walker](Workshop-Walker)** | [Germany](Germany) | 1,000 | 17 s | 850 | 6 m/s | 75 m | — |
 | **[Indus](Indus)** | [Pakistan](Pakistan) | 1,400 | 20 s | 1,250 | 6.2 m/s | 85 m | 55 m |
-| **[Wagon Fort](Wagon-Fort)** | [Ukraine](Ukraine) | 700 | 12 s | 950 | 7.6 m/s | 80 m | 46 m |
+| **[Wagon Fort](Wagon-Fort)** | [Ukraine](Ukraine) | 650 | 12 s | 1,200 | 7.6 m/s | 80 m | 46 m |
 | **[Icebreaker](Icebreaker)** | [Russia](Russia) | 1,250 | 20 s | 1,650 | 5.6 m/s | 80 m | 50 m |
 | **[Clay Guard](Clay-Guard)** | [China](China) | 1,100 | 16 s | 1,500 | 4.6 m/s | 75 m | 52 m |
 | **[Sun Chariot](Sun-Chariot)** | [Egypt](Egypt) | 750 | 12 s | 660 | 16 m/s | 100 m | 40 m |

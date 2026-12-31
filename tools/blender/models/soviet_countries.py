@@ -219,7 +219,7 @@ def furnace_gear(m):
         g.eye(m, [s * 1.62, 1.378, 2.55], UP, (0, 0, 1), 0.09, 0.03)
     # Coal in a box in front, shovels on the guards, a bucket, an iron to poke the fire.
     with m.only(0, 2):
-        m.box([1.56, 1.50, 1.60], [0.52, 0.26, 1.10], "rusty", bevel=0.02)
+        m.box([1.56, 1.50, 1.60], [0.52, 0.26, 1.10], "iron", bevel=0.02)
     with g.near(m):
         for k in range(16):
             so_ = np.random.default_rng(k + 40)
@@ -236,7 +236,6 @@ def furnace_gear(m):
         for x in (-0.88, -0.74):
             m.box([x, 1.80, -3.60], [0.10, 0.09, 0.26], "sack", bevel=0.02), m.box([x, 1.92, -3.68], [0.10, 0.22, 0.11], "sack", bevel=0.02)
     g.net(m, 0.0, 1.62, 2.52, 1.10, 0.46, 0.24, 0, "furnace net", 14)
-    g.spare_links(m, [-0.80, 1.00, 3.93], [-0.10, 1.00, 3.93], [0, 0, 1], 0.32, 4)
 
 
 def icebreaker():
