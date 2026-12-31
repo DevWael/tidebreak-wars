@@ -10,7 +10,7 @@ uniform sampler2D screen_texture : hint_screen_texture, filter_nearest, repeat_d
 uniform vec3 ring;
 uniform float turns; // 0: a soldier, who has no turret
 varying flat vec3 team;
-varying flat float shade; // 1: the dark edge around it, which is the same form a little larger
+varying flat float shade; // 1: the bright edge around it, which is the same form a little larger
 varying float away; // from the eye, in m
 
 void vertex() {
@@ -21,7 +21,7 @@ void vertex() {
 		NORMAL.xz = vec2(c * NORMAL.x + s * NORMAL.z, c * NORMAL.z - s * NORMAL.x);
 	}
 	shade = step(50.0, INSTANCE_CUSTOM.y);
-	VERTEX.xz += normalize(VERTEX.xz + 0.0001) * mix(0.16, 0.55, turns) * shade; // outwards, not along its faces: they would come apart
+	VERTEX.xz += normalize(VERTEX.xz + 0.0001) * mix(0.20, 0.50, turns) * shade; // outwards, not along its faces: they would come apart
 	team = COLOR.rgb - 2.0 * floor(COLOR.rgb * 0.5 + 0.00001);
 	vec4 at = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	away = -at.z;
@@ -34,9 +34,9 @@ void fragment() {
 	if (-before.z / before.w > away - 5.0) discard;
 	vec3 up = normalize((VIEW_MATRIX * vec4(0.35, 0.85, 0.40, 0.0)).xyz), own = texture(colour_map, UV).rgb;
 	float lit = 0.45 + 0.75 * max(dot(normalize(NORMAL), up), 0.0), grey = dot(own, vec3(0.3, 0.6, 0.1));
-	// In full colour with a light edge: on an aircraft of its own side one would not see it otherwise.
+	// Its form is faint, and the edge around it bright: on an aircraft of its own side one would not see it otherwise.
 	float edge = smoothstep(0.62, 0.30, abs(normalize(NORMAL).z));
 	vec3 form = (team * 1.5 + 0.04 + 0.55 * edge) * lit * mix(0.45, 1.30, smoothstep(0.02, 0.35, grey)) * mix(1.0, 0.50, night.x);
-	ALBEDO = mix(textureLod(screen_texture, SCREEN_UV, 0.0).rgb, form, 0.80);
-	if (shade > 0.5) ALBEDO = textureLod(screen_texture, SCREEN_UV, 0.0).rgb * 0.22;
+	ALBEDO = mix(textureLod(screen_texture, SCREEN_UV, 0.0).rgb, form, 0.55);
+	if (shade > 0.5) ALBEDO = (team / max(max(team.r, max(team.g, team.b)), 0.05) * 0.85 + 0.22) * mix(1.0, 0.75, night.x);
 }

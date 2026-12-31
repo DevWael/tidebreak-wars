@@ -48,7 +48,7 @@ public partial class Battle
             Basis pose = _units.TurnOf(i);
             Vector3 up = (-Camera.GlobalBasis.Z with { Y = 0 }).Normalized(), first = default, second = default;
             float best = float.MinValue, next = float.MinValue, high = spot.Y > 4 ? spot.Y - 1 : Math.Min(spot.Y, 1.5f);
-            foreach (Vector3 edge in new ReadOnlySpan<Vector3>([new(0, high, -reach * 0.92f), new(reach * 0.43f, high, -reach * 0.55f), new(-reach * 0.43f, high, -reach * 0.55f)]))
+            foreach (Vector3 edge in new ReadOnlySpan<Vector3>([new(0, high, -reach * 0.76f), new(reach * 0.33f, high, -reach * 0.52f), new(-reach * 0.33f, high, -reach * 0.52f)]))
             {
                 float far = (pose * edge).Dot(up);
                 if (far > best) (next, second, best, first) = (best, first, far, edge);
@@ -58,7 +58,7 @@ public partial class Battle
             // Where the stern looks at us, its smoke would cross the roof: there it is thin and goes off to the side.
             float over = (1 - Mathf.SmoothStep(0.05f, 0.5f, best / reach)) * HighUp;
             off += _units.TurnOf(i).X * Math.Sign(first.X) * 3 * over;
-            float size = wide * (1 + (health < 0.24f ? 0.65f : 0.15f) * HighUp); // beside the hull there is room, and one has to see it from up here
+            float size = wide * (1 + (health < 0.24f ? 0.45f : 0.10f) * HighUp); // one has to see it from up here
             _effects.Burn(at, amount, delta, size, going, i + 1, off, HighUp, over);
             if (health < 0.24f) _effects.Burn(_units.PlaceOn(i, spot.Lerp(second, HighUp)), amount * 0.6f, delta, size * 0.75f, going, 700 + i, off, HighUp, over);
             return;
