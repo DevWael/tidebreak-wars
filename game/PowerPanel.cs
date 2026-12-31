@@ -41,7 +41,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
             else PaintSmall(power, type, new Rect2(clock.Main.End.X + n * TideClock.Column, 0, TideClock.Column, clock.Main.Size.Y), n == Hud.Alarms.Columns - 1 ? n + 1 : -1);
         }
         foreach (StrikeState strike in coming) { PaintStrike(now, strike, y); y += 60; }
-        Bottom = y - 6;
+        Bottom = y - 6 + clock.HitTakes;
         if (Battle.Aiming >= 0) PaintAdvice(now);
         else if (Battle.Steering && !Battle.PointerOnScreen) Plate(this, GetViewport().GetMousePosition() + new Vector2(34, 30), Pad.InUse ? T("Move the pointer") : T("Move the mouse to steer"), Kit.Small, Gold);
     }

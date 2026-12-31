@@ -180,7 +180,7 @@ public static class Look
         if (Language.Watches && text != "") Paragraphs.Add(text);
         if (Language.Watches && most > 0 && Tall(text, room, size) > (most + 0.5f) * Letters.GetHeight(size)) Language.Cut.Add(text);
         if (IsTurned(on)) { float axis = _turned!.Value.Axis; place.X = axis - place.X - room; on.DrawSetTransformMatrix(Transform2D.Identity); }
-        on.DrawMultilineString(font ?? Letters, place, text, Language.Rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left, room, size, most, colour);
+        on.DrawMultilineString(font ?? Letters, place, Together(text), Language.Rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left, room, size, most, colour);
         TurnedAgain(on);
     }
 
@@ -195,7 +195,17 @@ public static class Look
     }
 
     /// <summary>How high a text is in lines of this length.</summary>
-    public static float Tall(string text, float room, int size) => Letters.GetMultilineStringSize(Shown(text), HorizontalAlignment.Left, room, size).Y;
+    public static float Tall(string text, float room, int size) => Letters.GetMultilineStringSize(Together(Shown(text)), HorizontalAlignment.Left, room, size).Y;
+
+    /// <summary>The last two words of a longer text stay on one line, so that no last line has a single word. A space that does not break holds them.</summary>
+    public static string Together(string text)
+    {
+        int last = text.LastIndexOf(' ');
+        if (last <= 0 || text.Length - last > 14 || text.LastIndexOf('\n') > last) return text;
+        int before = text.LastIndexOf(' ', last - 1);
+        // Two long words in a narrow place would only leave a hole in the line before.
+        return before <= 0 || last - before > 14 || text.LastIndexOf(' ', before - 1) < 0 ? text : $"{text[..last]}\u00A0{text[(last + 1)..]}"; // no text
+    }
 
     // ---- From right to left ----
 

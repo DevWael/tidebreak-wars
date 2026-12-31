@@ -16,6 +16,7 @@ public partial class Main
         var page = new ReplaysScreen(chosen);
         page.Closed += ShowHome;
         page.Page += ShowKept;
+        page.Play += ShowStart;
         _kept = Kept.Replays;
         page.Watch += file => WatchReplay(page, file);
         page.Film += file => WatchReplay(page, file, true);

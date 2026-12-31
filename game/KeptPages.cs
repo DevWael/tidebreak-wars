@@ -17,6 +17,19 @@ internal static class KeptPages
         Menu.Tabs(body, [T("Saved matches"), T("Replays"), T("Record"), T("Medals")], (int)now, page => { if ((Kept)page != now) go((Kept)page); }, 208);
     }
 
+    /// <summary>How dark the picture behind a page is that has nothing to show yet: there it is the page.</summary>
+    public const float Bright = 0.10f;
+
+    /// <summary>Nothing is there yet: the picture stays free, and one small plate at its foot says so. The golden key beside BACK begins a match.</summary>
+    public static VBoxContainer Nothing(VBoxContainer body, string words)
+    {
+        Menu.Gap(body);
+        VBoxContainer plate = Menu.Panel(body, 8, 0, false, 32, Menu.Tight ? 14 : 20);
+        plate.GetParent<Control>().SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        Menu.Heading(plate, words, Kit.Page);
+        return plate;
+    }
+
     /// <summary>Two flags, or room for them.</summary>
     public static void Flags(HBoxContainer row, SaveHead? head)
     {
