@@ -190,7 +190,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
             Button(plate, _ => LookAtHit(hit), tip);
         }
         Look.Part(this, picture, lit ? red : Kit.Steel, lit ? red : Quiet, 3);
-        if (type >= 0) Photo(this, Battle.Match.World.Types[type], picture.Grow(lit ? -5 : -3), lit ? Colors.White : new Color(0.7f, 0.7f, 0.7f), 0.5f); else Icon(this, "attack", picture.GetCenter(), 44, lit ? Colors.White : Quiet);
+        if (type >= 0) Photo(this, Battle.Match.World.Types[type], picture.Grow(lit ? -5 : -3), lit ? Colors.White : new Color(0.7f, 0.7f, 0.7f)); else Icon(this, "attack", picture.GetCenter(), 44, lit ? Colors.White : Quiet);
         Button(picture, _ => LookAtHit(hit), tip);
     }
 

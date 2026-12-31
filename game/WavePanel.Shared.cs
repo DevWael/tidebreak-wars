@@ -41,9 +41,7 @@ public sealed partial class WavePanel
             DrawRect(box, new Color(0, 0, 0, 0.35f));
             if (Portrait(Battle.Match.World.Types[one.Type]) is { } picture)
             {
-                Vector2 size = picture.GetSize();
-                float high = Math.Min(size.Y, size.X * box.Size.Y / box.Size.X), wide = Math.Min(size.X, size.Y * box.Size.X / box.Size.Y);
-                Unmirrored(this, picture, box, new Color(1, 1, 1, rest), new Rect2((size.X - wide) / 2, (size.Y - high) / 2, wide, high));
+                Unmirrored(this, picture, box, new Color(1, 1, 1, rest), PartOf(Battle.Match.World.Types[one.Type], picture.GetSize(), box.Size));
             }
             string count = $"{one.Count}";
             float plate = Wide(count, Kit.Small, Title) + 8;

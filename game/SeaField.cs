@@ -271,7 +271,7 @@ public sealed class SeaField
     }
 
     /// <summary>
-    /// Red: rills, green: how deep a pool is that stays. The sea rises over the ground in thought, one centimetre after the other: every
+    /// Red: rills, green: how deep a pool is that stays, blue and alpha: how far its water runs to the sea, as the cosine and sine of a turn for each 9 m. The sea rises over the ground in thought, one centimetre after the other: every
     /// place drains to the neighbour from which the water reached it, and what it had to fill first is a pool.
     /// </summary>
     private byte[] Drain(Landscape land)
@@ -279,7 +279,7 @@ public sealed class SeaField
         const float lowest = -0.4f, highest = 3.4f;
         const int bins = 420;
         int fine = _fine, wide = _landWide / fine, high = _landHigh / fine, all = wide * high;
-        var picture = new byte[all * 2];
+        var picture = new byte[all * 4];
         var height = new short[all]; // in cm above the lowest; -1 sea, short.MaxValue dry land
         Parallel.For(0, high, row =>
         {
@@ -324,16 +324,21 @@ public sealed class SeaField
             water[n] += fine * fine;
             if (from[n] >= 0) water[from[n]] += water[n];
         }
+        var runs = new float[all]; // m to the sea, along the channel
+        for (int k = 0; k < count; k++) if (from[order[k]] is >= 0 and var to) runs[order[k]] = runs[to] + fine * (order[k] % wide != to % wide && order[k] / wide != to / wide ? 1.414f : 1);
         Parallel.For(1, high - 1, row =>
         {
             for (int column = 1; column < wide - 1; column++)
             {
                 int n = row * wide + column;
+                (picture[n * 4 + 2], picture[n * 4 + 3]) = (128, 128);
                 if (height[n] is < 0 or >= bins) continue;
+                (float sine, float cosine) = MathF.SinCos(runs[n] / 9 * MathF.Tau);
+                (picture[n * 4 + 2], picture[n * 4 + 3]) = ((byte)(128 + 127 * cosine), (byte)(128 + 127 * sine));
                 float here = Strong(water[n]), around = Strong(water[n - 1]) + Strong(water[n + 1]) + Strong(water[n - wide]) + Strong(water[n + wide]), corner = Strong(water[n - wide - 1]) + Strong(water[n - wide + 1]) + Strong(water[n + wide - 1]) + Strong(water[n + wide + 1]);
                 // A low field is no pool, or it would look like a lake while tanks can drive there: only what is as shallow as a puddle keeps its water.
                 float rill = Math.Min(1, 0.55f * here + 0.20f * around + 0.09f * corner), deep = from[n] == -1 ? 0 : (filled[n] - height[n]) / 100f;
-                (picture[n * 2], picture[n * 2 + 1]) = ((byte)(255 * rill), (byte)(255 * Math.Clamp(deep / 0.25f, 0, 1) * Mathf.SmoothStep(0.40f, 0.24f, deep)));
+                (picture[n * 4], picture[n * 4 + 1]) = ((byte)(255 * rill), (byte)(255 * Math.Clamp(deep / 0.25f, 0, 1) * Mathf.SmoothStep(0.40f, 0.24f, deep)));
             }
         });
         return picture;
@@ -364,7 +369,7 @@ public sealed class SeaField
     }
 
     /// <summary>Rills and pools of the low ground.</summary>
-    public Texture2D Low => _lowPicture ??= Handed.Texture(Image.CreateFromData(_landWide / _fine, _landHigh / _fine, false, Image.Format.Rg8, _low));
+    public Texture2D Low => _lowPicture ??= Handed.Texture(Image.CreateFromData(_landWide / _fine, _landHigh / _fine, false, Image.Format.Rgba8, _low));
 
     /// <summary>How strong the swell is at a place, and when its crest comes there, in s.</summary>
     public (float Strong, float Late) At(float x, float z, float level)
@@ -386,7 +391,7 @@ public sealed class SeaField
     internal int PoolsAbove(float height)
     {
         int wide = _landWide / _fine, count = 0;
-        for (int n = 0; n < _low.Length / 2; n++) if (_low[n * 2 + 1] > 0 && _ground(n % wide * _fine, n / wide * _fine) > height) count++;
+        for (int n = 0; n < _low.Length / 4; n++) if (_low[n * 4 + 1] > 0 && _ground(n % wide * _fine, n / wide * _fine) > height) count++;
         return count;
     }
 
@@ -402,7 +407,7 @@ public sealed class SeaField
             picture.SavePng($"{folder}/waves{height}.png");
         }
         GD.Print($"steep places: {Steep.Length}, hit hard {Steep.Count(s => s.Hit > 0.6f)}, for each height {string.Join(" ", Steep.GroupBy(s => (int)MathF.Round(s.Height)).OrderBy(g => g.Key).Select(g => $"{g.Key}:{g.Count()}"))}");
-        using Image low = Image.CreateFromData(_landWide / _fine, _landHigh / _fine, false, Image.Format.Rg8, _low);
+        using Image low = Image.CreateFromData(_landWide / _fine, _landHigh / _fine, false, Image.Format.Rgba8, _low);
         low.Convert(Image.Format.Rgb8);
         low.SavePng($"{folder}/low.png");
     }

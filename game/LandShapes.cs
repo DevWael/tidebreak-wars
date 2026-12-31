@@ -22,6 +22,9 @@ public static class LandShapes
         new("land-south", 24, 4, ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"]),
         new("land-sun", 24, 4, ["d1", "d2", "d3", "d4", "d5", "d6"]),
         new("land-few", 10, 4, ["hayrack", "fishrack", "tent", "sledge", "long-boat", "wheel", "jars", "shade", "salt", "pigeons", "bamboo", "mudwall", "shelter", "drying"]),
+        new("land-signs", 6, 4, ["bakery", "creperie", "rolls", "landing", "ryba", "wool", "smoked", "soup", "kedai", "warung", "dates", "nile-cafe", "sea-cafe"]),
+        new("land-own", 12, 3, ["reindeer", "horses", "camels", "flock", "kelong", "outrigger", "oysters", "smokehouse"]),
+        new("land-nile", 14, 3, ["dove", "sakia", "shaduf", "donkey", "cafe", "felucca"]),
         new(Small, 9, 7, ["fence", "gate", "wall", "hedge", "bale", "bales", "haycock", "haystack", "stook", "cart", "scarecrow", "trough", "hives", "pole", "signpost", "milestone", "cairn", "bench", "crates", "netrack", "nets", "pots", "boat", "boat-blue",
             "boat-over", "ribs", "stakes", "drift", "trunk", "stump", "logs", "coop", "outhouse", "garden", "beans", "glasshouse", "footbridge", "hedgehog", "pillbox", "oldgun", "chapel", "stones", "ferns", "caps", "stall", "stall-blue", "well", "washing", "hedge-b"]),
     ];

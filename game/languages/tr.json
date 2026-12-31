@@ -577,7 +577,7 @@
   "Twice as fast for 6 seconds": "6 saniye iki kat hızlı",
   "Hard to find for 10 seconds. Slow and cannot shoot": "10 saniye zor bulunur. Yavaştır, ateş edemez",
   "Finds hidden submarines and boats within 60 m for 8 seconds": "8 saniye 60 m içindeki gizli denizaltı ve botları bulur",
-  "Nobody finds the hacker for 10 seconds": "10 saniye hacker'ı kimse bulamaz",
+  "A hacked building cannot trace the hacker for 10 seconds": "Hacklenen bina 10 saniye hacker'ın izini süremez",
   "Takes 40% less damage and loads faster for 5 seconds": "5 saniye %40 az hasar alır, mermiyi daha hızlı doldurur",
   "Makes 3 copies of units nearby for 25 seconds": "Yakındaki birliklerin 25 saniyelik 3 kopyasını çıkarır",
   "Hides all units nearby for 18 seconds": "18 saniye yakındaki bütün birlikleri gizler",
