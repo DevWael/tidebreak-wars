@@ -12,7 +12,7 @@ public sealed partial class BehindPanels : MeshInstance3D
     /// <summary>To compare: --panels-hide-nothing, and the speed test.</summary>
     internal static bool Off { get; set; } = OS.GetCmdlineUserArgs().Contains("--panels-hide-nothing"); // no text
 
-    private sealed class Part { public readonly List<Rect2> Now = [], Next = []; }
+    private sealed class Part { public readonly List<Rect2> Now = []; }
     private static readonly Dictionary<CanvasItem, Part> _parts = [];
 
     private readonly ImmediateMesh _shape = new();
@@ -33,10 +33,10 @@ public sealed partial class BehindPanels : MeshInstance3D
         {
             _parts[on] = part = new Part();
             Part mine = part;
-            on.Draw += () => { mine.Now.Clear(); mine.Now.AddRange(mine.Next); mine.Next.Clear(); }; // it has painted: what it did not paint again is gone
+            on.Draw += () => mine.Now.Clear(); // the engine says so before the panel paints, so what it does not paint again is gone
             on.TreeExiting += () => mine.Now.Clear();
         }
-        part.Next.Add(box);
+        part.Now.Add(box);
     }
 
     public override void _EnterTree() => RenderingServer.FramePreDraw += Lay;
