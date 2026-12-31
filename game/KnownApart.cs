@@ -6,12 +6,12 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Development only: a mixed battle of given units, for the question whether one knows them apart. docs/apart.md, tools/apart.py.
-/// --apart=FOLDER --plan=FILE.json on --map=NAME: [{"name", "one": [ids], "two": [ids], "night", "weather", "seed", "zooms": [205, 130]}]. For each it writes
+/// --apart=FOLDER --plan=FILE.json on --map=NAME: [{"name", "one": [ids], "two": [ids], "night", "weather", "seed", "zooms": [205, 130], "calm": before the first shot}]. For each it writes
 /// NAME-ZOOM.png and NAME-ZOOM.json, where each unit stands in the picture, what it is and whose.
 /// </summary>
 public partial class KnownApart(Main main, string folder) : Node
 {
-    private sealed record Plan(string Name, string[] One, string[] Two, bool Night, string? Weather, int Seed, float[] Zooms);
+    private sealed record Plan(string Name, string[] One, string[] Two, bool Night, string? Weather, int Seed, float[] Zooms, bool Calm);
     private sealed record Seen(int Id, string Kind, int Player, float X, float Y, float Left, float Top, float Right, float Bottom);
 
     private static readonly JsonSerializerOptions Way = new() { PropertyNameCaseInsensitive = true };
@@ -62,7 +62,7 @@ public partial class KnownApart(Main main, string folder) : Node
                 taken.Add(best);
                 world.Add(type.Index, player, map.CellAt((int)(best.X * 1000), (int)(best.Y * 1000)), quietly: true);
             }
-        for (byte player = 0; player < 2; player++)
+        for (byte player = 0; player < 2 && !plan.Calm; player++)
         {
             Vector2 to = middle + new Vector2(player == 0 ? 0.5f : -0.5f, 0) * reach;
             battle.Match.Give(new Command(player, OrderKind.AttackMove, map.CellAt((int)(to.X * 1000), (int)(to.Y * 1000)), -1, [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == player && world.Kind[i] != Mover.Fixed).Select(world.IdOf)]));
@@ -75,7 +75,8 @@ public partial class KnownApart(Main main, string folder) : Node
         // The fight has begun: guns have turned, there is smoke, and hardly anybody is dead.
         Viewport view = GetViewport();
         view.Disable3D = true;
-        await Frames(75);
+        if (plan.Calm) battle.Paused = true;
+        await Frames(plan.Calm ? 10 : 75);
         view.Disable3D = false;
         await Frames(12);
         battle.Paused = true;

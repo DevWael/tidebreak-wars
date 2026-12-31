@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Does one know the units apart in a crowd? docs/apart.md. Three steps, and a judge who has seen nothing else in between.
 
-    python3 tools/apart.py plan FOLDER [--seed=N]         the battles: FOLDER/MAP.json, for game/KnownApart.cs
+    python3 tools/apart.py plan FOLDER [--seed=N] [--calm: before the first shot, vehicles only]         the battles: FOLDER/MAP.json, for game/KnownApart.cs
     python3 tools/apart.py sheets FOLDER                  marks 20 units in each picture, all kinds equally often: FOLDER/sheets/*.png, and the menu pictures; FOLDER/truth.json is not for the judge
     python3 tools/apart.py count FOLDER ANSWERS.json      the share that is right, by kind and picture, and which pairs are mixed up"""
 import collections
@@ -21,6 +21,8 @@ FLYERS = ["gull", "kestrel", "nightjar", "hush", "comet", "zeppelin", "hornets",
 # map, name, units of both sides, night, weather
 BATTLES = [("Storm Coast", "day-20", 20, False, None), ("Storm Coast", "day-40", 40, False, None), ("Storm Coast", "day-80", 80, False, None), ("Storm Coast", "night-40", 40, True, None),
            ("White Sea", "snow-40", 40, False, "Snow"), ("Storm Coast", "storm-40", 40, False, "Rain")]
+# Before the first shot nothing lies over anything: only the look counts.
+CALM = [("Storm Coast", "calm-1", 40, False, None), ("Storm Coast", "calm-2", 40, False, None), ("White Sea", "calm-snow", 40, False, "Snow"), ("Storm Coast", "calm-night", 40, True, None)]
 option = lambda name, normal: next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{name}=")), normal)
 font = lambda size: ImageFont.load_default(size)
 
@@ -33,12 +35,12 @@ def plan(folder):
         if not decks.get(id(deck)):
             decks[id(deck)] = luck.sample(deck, len(deck))
         return decks[id(deck)].pop()
-    for number, (place, name, count, night, weather) in enumerate(BATTLES):
-        men, flyers = round(count * 0.15), round(count * 0.10)
+    for number, (place, name, count, night, weather) in enumerate(CALM if "--calm" in sys.argv else BATTLES):
+        men, flyers = (0, 0) if "--calm" in sys.argv else (round(count * 0.15), round(count * 0.10))
         all_ = [draw(VEHICLES) for _ in range(count - men - flyers)] + [draw(MEN) for _ in range(men)] + [draw(FLYERS) for _ in range(flyers)]
         # Every kind can fight on either side, so nobody guesses the side from the kind.
         luck.shuffle(all_)
-        plans[place].append(dict(name=name, one=all_[::2], two=all_[1::2], night=night, weather=weather, seed=luck.randrange(9999), zooms=[205, 130]))
+        plans[place].append(dict(name=name, one=all_[::2], two=all_[1::2], night=night, weather=weather, seed=luck.randrange(9999), zooms=[205] if "--calm" in sys.argv else [205, 130], calm="--calm" in sys.argv))
     for place, battles in plans.items():
         (folder / f"{place}.json").write_text(json.dumps(battles, indent=1))
     print(*[f"{p}: {len(b)} battles" for p, b in plans.items()], sep="\n")
@@ -53,7 +55,7 @@ def sheets(folder):
         seen = [u for u in json.loads(file.read_text()) if u["Left"] > 26 and u["Top"] > 34 and u["Right"] < picture.width - 26 and u["Bottom"] < picture.height - 10 and u["Kind"] in VEHICLES + MEN + FLYERS]
         luck.shuffle(seen)
         chosen = []
-        for pool, most in ((VEHICLES, 15), (MEN, 3), (FLYERS, 2)):
+        for pool, most in ((VEHICLES, 36 if file.stem.startswith("calm") else 15), (MEN, 3), (FLYERS, 2)):
             mine = sorted((u for u in seen if u["Kind"] in pool), key=lambda u: used[u["Kind"], file.stem[-3:]])
             mine = [u for n, u in enumerate(mine) if u["Kind"] not in [v["Kind"] for v in mine[:n]]] + [u for n, u in enumerate(mine) if u["Kind"] in [v["Kind"] for v in mine[:n]]]
             chosen += mine[:most]
