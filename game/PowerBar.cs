@@ -98,6 +98,8 @@ public sealed partial class PowerBar(Hud hud) : HudPart(hud)
         Share("made", _made); Share("made_work", _madeWork); Share("made_then", _madeThen); Share("gone", _gone);
         Tell("used", Math.Clamp(_used / _scale, least, 1)); Tell("used_work", Math.Clamp(_usedWork / _scale, least, 1)); Tell("used_then", Math.Clamp(_usedThen / _scale, least, 1));
         Tell("near", _near); Tell("low", _low); Tell("dark", _dark); Tell("back", 1 - Math.Min(1, own.DarkFor / (float)Match.DarkTicks));
+        float jump = (float)(Hud.Clock % 2.7) / 0.35f; // one soft spark, and then rest
+        Tell("spark", _dark > 0 && jump < 1 ? Mathf.Sin(jump * Mathf.Pi) : 0);
         Tell("beat", 0.5f + 0.5f * Mathf.Sin((float)Hud.Clock * 3.6f));
         Tell("step_", (scale <= 200 ? 25 : scale <= 600 ? 50 : scale <= 1600 ? 200 : 800) / _scale);
 
