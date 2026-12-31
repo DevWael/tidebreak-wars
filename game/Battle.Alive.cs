@@ -26,7 +26,7 @@ public partial class Battle
     /// <summary>For each vehicle that drives, once it is drawn: then one knows where its hatch is.</summary>
     private void DrawAlive(int i, UnitType type, Vector3 place, Basis turn)
     {
-        if (Now.Depths[i] != Depth.None || type.Chain || type.Figures > 1 || Now.Crosses[i] == Crossing.Leap) return;
+        if (!Alive.On || Now.Depths[i] != Depth.None || type.Chain || type.Figures > 1 || Now.Crosses[i] == Crossing.Leap) return;
         bool digs = type.Role == Role.GoldTruck && (Now.Hauls[i] == TruckJob.Digging || i < _before.Count && _before.Alive[i] && Now.Load[i] > _before.Load[i]);
         int country = (int)Paint.Of(Now.Team[i], Now.Player[i]).A / 2;
         bool soviet = type.Army == "soviet" || country is >= 5 and < 10;
