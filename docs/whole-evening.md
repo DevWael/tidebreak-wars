@@ -30,11 +30,11 @@ Eleven things and not twenty: more was not found in this time.
 | 4 | 9 | Storm Coast: a wooden jetty and two boats stand in a meadow in the middle of a base | repaired: `Landscape.IsStranded`, for all coasts |
 | 5 | 2 | With 500 units chosen the green rings hide the units | repaired: they step back from 40 units on |
 | 6 | 2, 9:00 | 30 ships in a small bay look like one heap. In the rules they only touch: ships are left out of the rule that keeps air between friends | open, it changes matches |
-| 7 | 3 | Great Delta: deep and shallow water meet in a dead straight line | told to the sea, which has changed its edges since. Not looked at again |
+| 7 | 3 | Great Delta: deep and shallow water meet in a dead straight line | gone: seen again from above in the second round, in three quarters of the map, the fords have soft bent edges |
 | 8 | 2 | In the build menu and the panel vehicles of the Soviet countries and of Germany are sand-coloured or in camouflage, on the field they are nearly all in the colour of the side | told |
 | 9 | 1, start | A block of stone hangs half in the air over the shore of the first base | told |
 | 10 | 2, 14:09 | "28/29" lies over the picture of Lock Down | repaired: with two large numbers only the first stands there. Not seen again in the game |
-| 11 | 5 | At the edge of what is explored huts and palms stand on the clouds | open, small |
+| 11 | 5 | At the edge of what is explored huts and palms stand on the clouds | repaired in the second round |
 
 Looked wrong and is not: tanks over each other on a shoal (they drive close together), a white cloud that hides a fight (the power Smoke), the time under the curve after a lost match (it counts up while the story is made).
 
