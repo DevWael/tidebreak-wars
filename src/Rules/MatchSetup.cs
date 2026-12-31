@@ -36,7 +36,7 @@ public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bo
 /// <param name="MapKnown">The ground shows from the start, instead of only what units have seen.</param>
 /// <param name="Landmarks">Neutral places to capture, in a match with bases on a map with more than two start places. Off, a match is exactly what it was before there were any.</param>
 /// <param name="Survival">With bases: the last player has no base but sends waves, and everybody else is on one side against him. See Match.Survival.cs.</param>
-/// <param name="Shared">Survival of several persons: who loses his base plays on, and some waves are a trial for all. See Match.Survival.Shared.cs.</param>
+/// <param name="Shared">Several persons on one side: who loses his base plays on, and friends give each other money and units. See Match.Friends.cs, and for survival Match.Survival.Shared.cs, where some waves are a trial for all.</param>
 /// <param name="Weather">How often fog, rain, snow or sand come over the map, for everybody. See WeatherClock.</param>
 /// <param name="Hour">By day, at dusk, at night, or with the time going on. See DayClock.</param>
 /// <param name="Boons">With bases: everybody earns points in battle and chooses powers for them. See Match.Boons.cs. Off, a match is exactly what it was before there were any.</param>
@@ -81,6 +81,9 @@ public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToW
         PlayerSetup own = new(0, player, Start: start), all = new(1, waves);
         return new(seed, friend is { } ally ? [own, new(0, ally), all] : [own, all], Map: map, Mode: MatchMode.Bases, Survival: true);
     }
+
+    /// <summary>The same match, and when several persons play on one side they can help each other up: Match.Friends.cs.</summary>
+    public MatchSetup ForFriends() => Mode != MatchMode.Bases || Survival || Isle || Mission != null || Players.Where(p => p.Computer == null).GroupBy(p => p.Side).All(side => side.Count() < 2) ? this : this with { Shared = true };
 
     /// <summary>Survival of several persons.</summary>
     /// <param name="players">The levels of the computers in their places, or null for each person.</param>

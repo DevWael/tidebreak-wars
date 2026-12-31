@@ -43,7 +43,7 @@ public sealed partial class Match
     public int Persons { get { int all = 0; for (int p = 0; IsShared && p < Raider; p++) if (IsPerson(p)) all |= 1 << p; return all; } }
 
     /// <summary>Whether somebody has no base any more, but still plays.</summary>
-    public bool IsDown(int player) => IsShared && Survival!.Down[player];
+    public bool IsDown(int player) => IsShared ? Survival!.Down[player] : IsFriendDown(player);
 
     // ---- Trials ----
 
@@ -224,7 +224,7 @@ public sealed partial class Match
     // ---- Friends ----
 
     /// <summary>Whether somebody can give another one something.</summary>
-    public bool CanGive(int from, int to) => (IsShared || Isle != null) && from != to && (uint)from < (uint)Raider && (uint)to < (uint)Raider && !Players[from].Out && !Players[to].Out;
+    public bool CanGive(int from, int to) => AreFriends(from, to) || (IsShared || Isle != null) && from != to && (uint)from < (uint)Raider && (uint)to < (uint)Raider && !Players[from].Out && !Players[to].Out;
 
     private void GiveMoney(Command order)
     {
