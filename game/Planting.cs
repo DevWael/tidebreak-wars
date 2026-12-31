@@ -51,7 +51,7 @@ public sealed class Planting
     private Planting(Landscape land)
     {
         _land = land;
-        _all = new(land.Things.Length + 2000);
+        _all = new(land.Things.Length + 4000);
         Undergrowth.MakeReady();
         // Reading the files takes longest, so several are read at a time.
         Parallel.ForEach([.. Flora.KindsOf(land), .. Undergrowth.Kinds], kind => PlantShapes.Of(kind));
@@ -59,6 +59,7 @@ public sealed class Planting
         else
         {
             foreach (Landscape.Thing thing in land.Things) Grow(thing);
+            foreach (Landscape.Thing thing in land.Worked.Trees) Grow(thing);
             WashAshore();
         }
         Join();

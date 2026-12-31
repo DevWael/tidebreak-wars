@@ -28,6 +28,8 @@ public static class Flora
             ["shrub"] = [new("shrub")],
             ["shrub-red"] = [new("shrub-red")],
             ["reeds"] = [new("reeds")],
+            ["orchard"] = [new("olive")], // see LandPlan
+            ["lone"] = [new("oak")],
         },
         ["ember"] = new() { ["pine"] = [new("birch", 0.62f, 0, 1.4f), new("spruce", 0.26f), new("snag", 0.12f)], ["shrub"] = [new("heath", 0.7f), new("shrub-red", 0.3f)] },
         ["bay"] = new() { ["jungle"] = [new("oak", 0.70f), new("poplar", 0.18f), new("plane", 0.12f)], ["shrub"] = [new("gorse")] },
@@ -58,7 +60,7 @@ public static class Flora
     public static bool IsPlant(string name) => _maps[""].ContainsKey(name);
 
     /// <summary>All kinds that can stand on a map, with what the sea throws ashore.</summary>
-    public static string[] KindsOf(Landscape land) => [.. land.Things.Select(t => t.Name).Distinct().SelectMany(n => Row(land.Id, n) ?? []).Select(p => p.Kind).Append("drift").Append("kelp").Distinct()];
+    public static string[] KindsOf(Landscape land) => [.. land.Things.Select(t => t.Name).Concat(land.Worked.Trees.Select(t => t.Name)).Distinct().SelectMany(n => Row(land.Id, n) ?? []).Select(p => p.Kind).Append("drift").Append("kelp").Distinct()];
 
     private static Part[]? Row(string map, string name) => _maps.GetValueOrDefault(map)?.GetValueOrDefault(name) ?? _maps[""].GetValueOrDefault(name);
 

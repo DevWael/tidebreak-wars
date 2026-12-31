@@ -355,9 +355,9 @@ public partial class Battle
 
     private const int MostOfHouse = 5; // models of one house that break: a block of flats is one, a farm three
 
-    private IEnumerable<Landscape.Thing> ThingsOf(int house) => _terrain.Land.Things.Where(t => t.Size >= 0.45f && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) == house).OrderByDescending(t => t.Size).Take(MostOfHouse);
+    private IEnumerable<Landscape.Thing> ThingsOf(int house) => _terrain.Land.Things.Where(t => t.Size >= 0.45f && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) == house).Select(_terrain.Land.Worked.Dress).OrderByDescending(t => t.Size).Take(MostOfHouse);
 
-    private Breakage.Look LookOf(Landscape.Thing thing) => _breakage.Prepare("scenery/" + thing.Name, () => (UnitModels.LoadLevels($"res://assets/scenery/{thing.Name}.glb"), Scenery.Paint(thing.Name)), new CutModel.Manner(2.2f, 22, 0.4f), 1300);
+    private Breakage.Look LookOf(Landscape.Thing thing) => _breakage.Prepare("scenery/" + thing.Name, () => (LandShapes.Levels(thing.Name), Scenery.Paint(thing.Name)), new CutModel.Manner(2.2f, 22, 0.4f), 1300);
 
     /// <summary>Somebody shoots at a house: its models are cut, before it falls.</summary>
     internal void PrepareHouse(int house) { foreach (Landscape.Thing thing in ThingsOf(house).ToArray()) LookOf(thing); }

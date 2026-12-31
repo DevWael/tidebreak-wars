@@ -20,7 +20,8 @@ public partial class Scenery : Node3D
     public Scenery(Landscape land, bool lives)
     {
         _land = land;
-        foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing) && !Flora.IsPlant(thing.Name) && !(lives && thing.Name == "sheep")) Put(thing); // boats float: see BridgeView
+        LandPlan plan = land.Worked;
+        foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing) && !Flora.IsPlant(thing.Name) && !(lives && thing.Name == "sheep")) Put(plan.Dress(thing)); // boats float: see BridgeView
         Build();
         PrepareToFall();
     }
@@ -92,7 +93,7 @@ public partial class Scenery : Node3D
                 }
                 continue;
             }
-            Mesh[] levels = UnitModels.LoadLevels($"res://assets/scenery/{name}.glb");
+            Mesh[] levels = LandShapes.Levels(name);
             ShaderMaterial paint = Paint(name);
             if (name is "boulder" or "rocks") Weathered(paint);
             if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"{name}: {_placed.Where(p => p.Key.Name == name).Sum(p => p.Value.Count)} x {string.Join(' ', levels.Select(l => l.GetFaces().Length / 3))}");
@@ -123,7 +124,8 @@ public partial class Scenery : Node3D
         // For each kind: the triangles of its three levels and where they change.
         var kinds = new Dictionary<string, (int[] Triangles, int Small, float Middle, float Far)>();
         float turn = Planting.Of(land).LastTurn;
-        var things = land.Things.Select(thing =>
+        LandPlan plan = land.Worked;
+        var things = land.Things.Select(plan.Dress).Concat(plan.Trees).Concat(plan.Things.Select(t => new Landscape.Thing(LandShapes.Mark + t.Shape, t.X, t.Z, 1, t.Turn, 0))).Select(thing =>
         {
             if (Counted(land, thing) is not (string plant, bool small, int[] sizes)) return (thing.Name, Small: thing.Size < 0.45f, Thing: thing);
             kinds.TryAdd(plant, (sizes, sizes[^1], FirstTurn, turn));
@@ -132,7 +134,7 @@ public partial class Scenery : Node3D
         foreach (string name in things.Select(t => t.Name).Distinct().Where(n => !kinds.ContainsKey(n)).ToArray())
         {
             if (name == "stone") { kinds[name] = ([20, 20, 20], 20, 0, 0); continue; }
-            Mesh[] levels = UnitModels.LoadLevels($"res://assets/scenery/{name}.glb");
+            Mesh[] levels = LandShapes.Levels(name);
             (float middle, float far) = Ranges(name, levels[0].GetAabb().GetLongestAxisSize());
             kinds[name] = ([.. levels[1..4].Select(l => ((ArrayMesh)l).SurfaceGetArrayIndexLen(0) / 3)], ((ArrayMesh)levels[3]).SurfaceGetArrayIndexLen(0) / 3, middle, far);
         }
@@ -192,10 +194,11 @@ public partial class Scenery : Node3D
     }
 
     /// <summary>Where people live: at night there is light behind the glass.</summary>
-    public static bool HasWindows(string name) => name is "apartments" or "clock-tower" or "farmhouse" or "fishing-hut" or "gatehouse" or "house-a" or "house-b" or "house-c" or "keep" or "lighthouse" or "norman-a" or "norman-b" or "tide-station" or "tower" or "windmill" || name.EndsWith("-house") || name.EndsWith("-barracks") || name.EndsWith("-citadel") || name.EndsWith("-keep") || name is "ash-gate" or "coral-gate" or "yard-gate" or "yard-shed";
+    public static bool HasWindows(string name) => name.StartsWith("land-") || name is "apartments" or "clock-tower" or "farmhouse" or "fishing-hut" or "gatehouse" or "house-a" or "house-b" or "house-c" or "keep" or "lighthouse" or "norman-a" or "norman-b" or "tide-station" or "tower" or "windmill" || name.EndsWith("-house") || name.EndsWith("-barracks") || name.EndsWith("-citadel") || name.EndsWith("-keep") || name is "ash-gate" or "coral-gate" or "yard-gate" or "yard-shed";
 
     public static ShaderMaterial Paint(string name)
     {
+        if (LandShapes.Is(name)) name = LandShapes.FileOf(name[LandShapes.Mark.Length..]);
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://scenery.gdshader") };
         paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/scenery/{name}_colour.webp"));
         paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/scenery/{name}_detail.webp"));
