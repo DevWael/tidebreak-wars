@@ -12,8 +12,11 @@ public partial class UnitModels
         Mesh[] levels = _skins[m] = Standins.Levels($"res://assets/units/{file}.glb");
         for (int level = 0; level < Levels; level++) _groups[m * Levels + level]!.Draw.Mesh = levels[level];
         for (int far = 0; far < 2; far++) _shadows[m * 2 + far]!.Draw.Mesh = levels[2 + far];
-        paint.SetShaderParameter("colour_map", Standins.Paint($"res://assets/units/{file}_colour.webp"));
-        paint.SetShaderParameter("detail_map", Standins.Paint($"res://assets/units/{file}_detail.webp"));
+        foreach (ShaderMaterial one in (ReadOnlySpan<ShaderMaterial>)[paint, _solid[m]])
+        {
+            one.SetShaderParameter("colour_map", Standins.Paint($"res://assets/units/{file}_colour.webp"));
+            one.SetShaderParameter("detail_map", Standins.Paint($"res://assets/units/{file}_detail.webp"));
+        }
     }
 }
 

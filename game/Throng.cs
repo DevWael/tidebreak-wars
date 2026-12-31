@@ -38,6 +38,8 @@ public sealed class Throng(MultiMesh draw, Node3D? node = null)
         if (node is GeometryInstance3D drawn && drawn.CastShadow != how) drawn.CastShadow = how;
     }
 
+    public void Wear(Material paint) { if (node is GeometryInstance3D drawn) drawn.MaterialOverride = paint; }
+
     public void Put(in Transform3D where, Color colour, Color more = default)
     {
         int at = Count++ * _numbers;

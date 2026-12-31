@@ -4,7 +4,7 @@
   tools/costs.py FOLDER                          counts the game, writes FOLDER/costs.json and says what changed since docs/long-run/costs.json
   tools/costs.py FOLDER --game=/path/to/another  counts another checkout (built and imported) that has this Weigh.cs
   tools/costs.py --compare OLD.json NEW.json     two that were counted before
-  Also: --against=OLD.json  --levels=High,Low  --scenes=base,fight  --shaders (which shader asks for how much)  --map="Storm Coast"  --at-once=2
+  Also: --against=OLD.json  --levels=High,Medium,Low (High without a word)  --scenes=base,fight  --shaders (which shader asks for how much)  --map="Storm Coast"  --at-once=2 (needs 14 GB)
 
 The game puts up each scene (game/Weigh.cs), and a layer below the software renderer counts (tools/looks/looks.c). What the numbers mean:
   looks     into pictures, for each point of the 3D picture, with the branches that were taken; the ground and the sea, units, shadows and all
@@ -19,6 +19,7 @@ The game puts up each scene (game/Weigh.cs), and a layer below the software rend
 import json, os, re, shutil, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+AT = 2560 * 1440 # points of the picture that everything is told for
 LEVELS, SCENES = ['High', 'Medium', 'Low'], ['base', 'fight', 'stormnight', 'village']
 WORDS = {'base': 'calm base', 'fight': 'battle of 300', 'stormnight': 'storm at night', 'village': 'village'}
 COLUMNS = ['looks', 'drawn', 'clear', 'thrown', 'shade', 'corners', 'triangles', 'drawings', 'panels', 'bytes', 'after', 'memory']
@@ -60,7 +61,7 @@ def start(folder, game, scenes, levels, land):
     os.makedirs(f'{folder}/home-{name}', exist_ok=True)
     asks = f'{folder}/asks-{name}'
     os.makedirs(asks, exist_ok=True)
-    env = dict(os.environ, VK_LAYER_PATH=folder, VK_INSTANCE_LAYERS='VK_LAYER_TIDEBREAK_looks', LOOKS_FOLDER=asks, XDG_DATA_HOME=f'{folder}/home-{name}')
+    env = dict(os.environ, VK_LAYER_PATH=folder, VK_INSTANCE_LAYERS='VK_LAYER_TIDEBREAK_looks', LOOKS_FOLDER=asks, DOTNET_GCConserveMemory='7', XDG_DATA_HOME=f'{folder}/home-{name}')
     call = ['xvfb-run', '-a', '-s', '-screen 0 640x360x24', 'timeout', '-k', '5', '600', os.environ['GODOT'], '--path', game, '--resolution', '640x360', '--windowed', '--audio-driver', 'Dummy', '--fixed-fps', '15', '--verbose', '--',
             f'--weigh={",".join(scenes)}', f'--map={land}', '--unrehearsed', '--warm=2', f'--levels={",".join(levels)}', '--village=1146,801', f'--shot={asks}']
     return asks, subprocess.Popen(call, env=env, stdout=open(f'{folder}/{name}.log', 'w'), stderr=subprocess.STDOUT)
@@ -79,7 +80,10 @@ def read(path, said, names):
     size, all_, memory = said
     points = size[0] * size[1]
     shaders, one = {}, dict.fromkeys(COLUMNS, 0.0)
-    for line in open(path):
+    lines = open(path).read().splitlines()
+    turn = lambda where: int((re.findall(r'\(L(\d+)\)', where) or ['99'])[0])
+    opaque = max(turn(l.split('\t')[2]) for l in lines if l.startswith('S') and 'Opaque' in l.split('\t')[2])
+    for line in lines:
         part = line.rstrip('\n').split('\t')
         if part[0] == 'S':
             (name, where), (colours, samples, ran, looks, corners) = part[1:3], map(int, part[3:8])
@@ -87,18 +91,21 @@ def read(path, said, names):
             uber, number = name.endswith(' !'), int(name.split()[0])
             name, throws = names[number - 1] if number else (f'the engine, {re.sub(r"  *[(].*", "", where)}', False)
             if uber and not throws: name += ' (not yet its own program)'
-            one['corners'] += corners / 1000
-            if what in ('solid', 'clear'): one['looks'] += looks / points; one['drawn'] += ran / points
-            if what == 'clear': one['clear'] += ran / points
-            if what == 'before' and throws: one['thrown'] += ran / points
-            if what == 'shade' and throws: one['shade'] += ran / points
-            if what == 'after': one['after'] += looks / points
+            # Pictures that are made before the picture have a size of their own: of shadows, of lamps.
+            of = AT if what == 'shade' or what == 'after' and turn(where) < opaque else points
+            one['corners'] += corners / 1000 * (what != 'before')
+            if what in ('solid', 'clear'): one['looks'] += looks / of; one['drawn'] += ran / of
+            if what == 'clear': one['clear'] += ran / of
+            if what == 'before' and throws: one['thrown'] += ran / of
+            if what == 'shade' and throws: one['shade'] += ran / of
+            if what == 'after': one['after'] += looks / of
             if what in ('shade', 'before') and not throws: ran = looks = 0 # nobody asks for a colour there, so the compiler leaves all of it out
             s = shaders.setdefault(f'{what}: {name}', [0, 0, 0])
-            s[0] += ran / points; s[1] += looks / points; s[2] += corners
+            s[0] += ran / of; s[1] += looks / of; s[2] += corners
         else:
-            shadow = 'hadow' in part[1]
-            one['bytes'] += (float(part[3]) + float(part[4])) / 1048576 * (1 if shadow else 2560 * 1440 / points)
+            if 'Pre-Pass' in part[1]: continue # an Apple card has none
+            loads = 0 if 'Opaque' in part[1] else float(part[3])
+            one['bytes'] += (loads + float(part[4])) / 1048576 * (1 if turn(part[1]) < opaque else AT / points)
     one['triangles'], one['drawings'], one['panels'], one['memory'] = (all_[1] + all_[3]) / 1000, all_[0] + all_[2], all_[4], sum(memory)
     return {'costs': one, 'shaders': {k: v for k, v in sorted(shaders.items(), key=lambda s: -s[1][1])}}
 
@@ -107,7 +114,7 @@ def count(folder, game, scenes, levels, land):
     folder = os.path.abspath(folder)
     os.makedirs(folder, exist_ok=True)
     layer(folder)
-    rows, waits, running = {}, [scenes[i::2] for i in range(2)] if int(option.get('at-once', 2)) > 1 and len(scenes) > 1 else [scenes], []
+    rows, waits, running = {}, [scenes[i::2] for i in range(2)] if int(option.get('at-once', 1)) > 1 and len(scenes) > 1 else [scenes], []
     began = time.time()
     game, names = marked(folder, os.path.abspath(game))
     running = [start(folder, game, some, levels, land) + (some,) for some in waits]
@@ -150,7 +157,7 @@ def shaders(new, old=None):
 if 'compare' in option:
     old, new = (json.load(open(f)) for f in rest[:2])
 elif rest:
-    new = count(rest[0], option.get('game', ROOT), option['scenes'].split(',') if option.get('scenes') else SCENES, option['levels'].split(',') if option.get('levels') else LEVELS, option.get('map') or 'Storm Coast')
+    new = count(rest[0], option.get('game', ROOT), option['scenes'].split(',') if option.get('scenes') else SCENES, option['levels'].split(',') if option.get('levels') else ['High'], option.get('map') or 'Storm Coast')
     json.dump(new, open(f'{rest[0]}/costs.json', 'w'), indent=0)
     past = option.get('against') or f'{ROOT}/docs/long-run/costs.json'
     old = json.load(open(past)) if os.path.exists(past) else None
