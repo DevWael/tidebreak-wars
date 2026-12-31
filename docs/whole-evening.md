@@ -129,6 +129,26 @@ The United States (aircraft cost 8 % less) on one side, Hard on both, the same 4
 
 No difference that such a number could show. In these usual matches there are only two to six helicopters at a time, and how often two hang inside each other stays the same (4 to 6 %): the change helps where there are many.
 
+## How units stand, seen in a match
+
+The new rows, berths and columns ([drills](drills.md#how-units-stand)), played by hand: United States on Storm Coast, start 7, unlimited money, 28 vehicles in the yard and 13 ships.
+
+**Good:** the yard at 4:18 looks tidy and not like a parade. A single click was met exactly, by three units too, and nobody turned round afterwards. 28 vehicles left the yard in seven seconds without a jam. A fleet sent into the bay turned its bows the same way, with air between the hulls, and lay still after half a minute.
+
+| | When | What I saw |
+| --- | --- | --- |
+| 1 | from 5:19 | After the first small fight the rows are gone. Who drove at the enemy stays where he stopped, new ones fill the places in between, and at 8:12 the yard is mixed again and two stand right before the door |
+| 2 | 11:07 to 11:29 | On the way to a gap about ten vehicles stood in a riverbed for 20 seconds while the sea came: "6 vehicles in danger". They all got out |
+| 3 | 11:29 to 13:35 | Sent into a fort, four vehicles stayed outside behind its wall for good. They are near the point, but on the wrong side |
+| 4 | 12:02 to about 13:00 | One vehicle stood in rising water beside dry ground for a minute before it left |
+| 5 | 7:17 to 8:00 | New ships fill the west of the bay from the dock up into its mouth, more than half of the bay beside them is empty |
+| 6 | 5:29 | Skiff Lancers from the naval yard have no berths: they lie anywhere between the ships, and one stood on the grass above the cliff |
+| 7 | 5:36 to 7:17 | A submarine that lay still moved by about its own length without an order |
+
+![The yard at 4:18 and at 8:12](../design/shots/evening33-yard.jpg)
+![New ships at about 8:00, and the same fleet after a click into the bay](../design/shots/evening33-bay.jpg)
+![Waiting in the riverbed, and the four behind the wall](../design/shots/evening33-fort.jpg)
+
 ## Not reached
 
 Nobody has seen any of it move: pictures of this machine take up to half a minute with 1,000 units. Survival went to minute 44, not to the hour, because I lost. Units on the shoal were not looked at again: the thread `drills` counts them.
