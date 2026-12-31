@@ -81,7 +81,7 @@ public partial class UnitModels : Node3D
         Soldier("conscripts", "old", 1) with { Warm = 0.5f }, Soldier("grenadiers", "rocket", 1) with { Warm = 0.5f },
         new("mule", 3, 8.3f, 4.3f) { House = 1, Ring = new(0.6f, 3, -0.2f), Muzzle = new(0, 0.2f, 2.15f), Recoil = 0.15f, FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.6f, -2.6f), Circle = 5 },
         new("bulwark", 3, 11.7f, 4.4f) { House = 1, Ring = new(0, 2.05f, -0.4f), Muzzle = new(0.5f, 0.63f, 7.1f), Recoil = 0.5f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -4), Circle = 7.2f },
-        new("thunderhead", 3, 8.6f, 4.7f) { House = 1, Ring = new(0, 1.6f, -1.4f), Muzzle = new(0, 1.2f, 2.6f), Recoil = 0.3f, FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.4f, 1.4f), Circle = 5.4f },
+        new("thunderhead", 3, 8.6f, 4.7f) { House = 1, Ring = new(0, 1.6f, -1.4f), Muzzle = new(0, 3.55f, 0.9f), Recoil = 0.3f, FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.4f, 1.4f), Circle = 5.4f },
         new("pike", 3, 22.8f, 8) { House = 1, Ring = new(0, 3.9f, 6), Axle = new(0, 2, -10.9f), SpinForward = true, Muzzle = new(0, 0.6f, 3.2f), Recoil = 0.3f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 5, -2), Circle = 12.5f },
         new("zeppelin", 3, 22, 7) { House = 1, SpinForward = true, Joints = [new(6.7f, -2.6f, 9.2f), new(-6.7f, -2.6f, 9.2f), new(6.7f, -2.6f, -7.4f), new(-6.7f, -2.6f, -7.4f)], Scale = 0.66f, Muzzle = new(0, -6.4f, -0.6f), Turns = false, FinerAbove = [700, 260, 90], CoarseShadow = 120, Smoke = new(0, -3, -9), Circle = 11 },
         new("comet", 3, 12.1f, 3.6f) { House = 1, Muzzle = new(2.02f, -0.8f, 2.2f), Turns = false, FinerAbove = [330, 170, 60], CoarseShadow = 90, Smoke = new(0, 0.9f, -3.6f), Circle = 7, Jets = [new(0, 0.15f, -5.9f)] },
@@ -253,9 +253,10 @@ public partial class UnitModels : Node3D
         paint.SetShaderParameter("strides", model.Strides ? 1f : 0f);
         paint.SetShaderParameter("lifts", model.Lifts);
         paint.SetShaderParameter("flaps", model.Flaps);
-        if (model.Style == "") { TellRolls(model.File, model.Scale, paint); TellLimbs(model.File, paint); TellGrounds(paint); }
+        if (model.Style == "") { TellRolls(model.File, model.Scale, paint); TellLimbs(model.File, paint); TellGrounds(paint); TellSkin(paint); }
         paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
         (_skins[m], _paints[m]) = (meshes, paint);
+        LoadSigns(m, paint);
         paint = Solid(m, paint);
         for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, _close && level < 2 ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off);
         for (int far = 0; far < 2; far++) _shadows[m * 2 + far] = Add(meshes[2 + far], paint, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
@@ -280,7 +281,11 @@ public partial class UnitModels : Node3D
         var levels = new Mesh?[5];
         Node scene = Ahead.Load<PackedScene>(file).Instantiate();
         foreach (Node part in scene.GetChildren())
-            if (part is MeshInstance3D shape) levels[part.Name.ToString()[^1] - '0'] = shape.Mesh;
+            if (part is MeshInstance3D shape)
+            {
+                if (part.Name == "signs") _signsOf[file] = shape.Mesh; // no text
+                else levels[part.Name.ToString()[^1] - '0'] = shape.Mesh;
+            }
         scene.Free();
         levels[4] ??= levels[3];
         for (int level = 3; level >= 0; level--) levels[level] ??= levels[level + 1];
@@ -296,7 +301,7 @@ public partial class UnitModels : Node3D
     }
 
     /// <summary>The shapes of one file are given back, because nobody shows them now.</summary>
-    internal static void Forget(string file) { if (_levels.Remove(file, out Mesh[]? old)) foreach (Mesh mesh in old.Distinct()) mesh.Dispose(); }
+    internal static void Forget(string file) { if (_signsOf.Remove(file, out Mesh? signs)) signs.Dispose(); if (_levels.Remove(file, out Mesh[]? old)) foreach (Mesh mesh in old.Distinct()) mesh.Dispose(); }
 
     /// <summary>The shapes of other units and buildings are given back: see Ahead.</summary>
     public static void KeepOnly(HashSet<string> models)
@@ -317,6 +322,7 @@ public partial class UnitModels : Node3D
     public void Begin(Camera3D camera, float delta, float seen = 1)
     {
         foreach (Throng? group in _groups) group?.Begin();
+        foreach (Throng? signs in _signs) signs?.Begin();
         foreach (Throng? shadow in _shadows) shadow?.Begin();
         if (_close != Close) { _close = Close; for (int n = 0; n < _groups.Length; n++) if (n % Levels < 2) _groups[n]?.Casts(Close); }
         _edges.Look(camera);
@@ -407,6 +413,7 @@ public partial class UnitModels : Node3D
         while (level < Levels - 1 && size < model.FinerAbove[level]) level++;
         if (level == 0 && !Close && Video.Get(Setting.UnitDetail) < 2) level = 1;
         _groups[m * Levels + level]!.Put(where, colour, pose);
+        if (level < 2) _signs[m]?.Put(where, colour, pose);
         Leaves(m, where.Origin);
         if (Close && level < 2) return; // it throws its own shadow
         // A coarse shape is enough for a shadow, except that the coarsest ship has no mast and no turret.
@@ -420,6 +427,7 @@ public partial class UnitModels : Node3D
         Dress();
         _dress.End();
         SendTells();
+        foreach (Throng? signs in _signs) signs?.End();
         foreach (Throng? group in _groups) group?.End(); // some may be left out: see the constructor
         foreach (Throng? shadow in _shadows) shadow?.End();
     }
