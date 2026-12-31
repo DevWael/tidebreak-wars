@@ -104,7 +104,7 @@ Every country also has a weapon of its own: rods from orbit, three missiles from
 
 Above: the United States, France, Germany, Pakistan and Ukraine. Below: Russia, China, Egypt, North Korea and Iran.
 
-| The launch | Three seconds after the hit |
+| The launch | One second after the hit |
 | --- | --- |
 | ![A missile leaves its silo](../design/shots/launch.jpg) | ![The fireball and the shock wave over the enemy's base](../design/shots/nuclear.jpg) |
 
