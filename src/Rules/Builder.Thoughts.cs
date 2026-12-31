@@ -35,6 +35,8 @@ internal enum Thought
     Greeds = 8192,
     /// <summary>With Greeds: turrets it builds as usual.</summary>
     GreedsWithTurrets = 16384,
+    /// <summary>Against a team Easy and Medium take an enemy each, and from Hard on one leads and the others follow him: Builder.Shares.cs.</summary>
+    Shares = 32768,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.
