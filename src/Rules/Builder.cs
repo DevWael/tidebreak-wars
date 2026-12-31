@@ -367,7 +367,7 @@ public sealed partial class Builder
         flyers = Foreseen(flyers);
         if (NeedsPowerForGuns) Order(_plant);
         int hangars = Count(_hangar);
-        if (!guarding && NextDefence(flyers) is >= 0 and var defence) Order(defence);
+        if (!guarding && (!Hoards || Has(Thought.GreedsWithTurrets)) && NextDefence(flyers) is >= 0 and var defence) Order(defence);
         _growing = busy || _plan.Distinct().Any(t => !(_landlocked && t == _yard) && !IsForLater(t) && Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
         if (!busy && FirstRefinery() is >= 0 and var first) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[first].Power < 0 ? _plant : first); return; }
         if (_many && !busy && Count(_plant) > 0 && !FactoryComesFirst && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
@@ -421,7 +421,7 @@ public sealed partial class Builder
     }
 
     /// <summary>Whether the army is large enough for what it has to guard.</summary>
-    private bool Guarding => Strength(_mine) >= Math.Min(30, 1 + _habits.Guards * Count(_extractor));
+    private bool Guarding => Hoards || Strength(_mine) >= Math.Min(30, 1 + _habits.Guards * Count(_extractor));
 
     private void OrderUnits()
     {
@@ -442,7 +442,7 @@ public sealed partial class Builder
         if (_grows) CountQueue();
         FindBare();
         // What every factory would make now, and how good that is. A poor choice waits when money is short.
-        var wanted = factories.Select(f => (Factory: f, Best: BestOf(f))).Where(w => w.Best.Type >= 0).OrderByDescending(w => _world.Types[w.Best.Type].OnlySinks).ToArray();
+        var wanted = factories.Select(f => (Factory: f, Best: BestOf(f))).Where(w => w.Best.Type >= 0 && !(Hoards && _world.Types[w.Best.Type].Damage > 0)).OrderByDescending(w => _world.Types[w.Best.Type].OnlySinks).ToArray();
         int most = wanted.Length == 0 ? 0 : wanted.Max(w => w.Best.Score);
         foreach ((int factory, (int type, int score)) in wanted)
         {

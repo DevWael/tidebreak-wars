@@ -14,6 +14,9 @@ public sealed partial class Builder
 
     private int _visits = -1, _visitAgain;          // the cell to which some are on their way, or -1, and when it looks again
 
+    /// <summary>For the match tool: whether it builds no troops yet, as somebody greedy.</summary>
+    private bool Hoards => Has(Thought.Greeds) && _world.Tick < 8 * Minute;
+
     /// <summary>For the match tool and tests: how often it has gone.</summary>
     internal int Punished { get; private set; }
 
