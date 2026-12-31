@@ -43,7 +43,7 @@ The report, in its order:
 
 ### The table
 
-`game/SpeedTest.Table.cs`, from version 0.29 on. It names the ms of the graphics card for ground, sea, units, plants, shadows, ambient shading, smoke and shots, and glow, then for buildings, smooth edges, panels and half of the points. Always in this order.
+`game/SpeedTest.Table.cs`, from version 0.28 on. It names the ms of the graphics card for ground, sea, units, plants, shadows, ambient shading, smoke and shots, and glow, then for buildings, smooth edges, panels and half of the points. Always in this order.
 
 - **With and without** are the same moment of the same battle: each part is compared with the picture before and after it, so a computer that gets warmer does not matter. "±" is how much the rounds differ, "?" that there was time for one round only. What two parts save together is not the sum of both.
 - **Ambient shading is off at High.** There "with" is the picture with it, so one knows what it would cost. The same for glow when it is off.
