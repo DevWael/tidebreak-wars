@@ -263,9 +263,15 @@ void fragment() {
 	METALLIC = (wear > 0.0 || known && (made == 1 || made > 7) ? 0.0 : detail.a * 0.8) * (1.0 - burnt);
 	if (known && burnt < 0.5) {
 		float tone = (fine_skin.a - 0.5) * near_;
+		if (made > 7 && made < 13 && !sign_here) { // wet slate, dull brick, whitewash, sheets of iron
+			vec3 shine = SHINE[made - 8 + (abs(facing.y) > 0.62 ? 5 : 0)];
+			ROUGHNESS = mix(shine.x, shine.y, shows);
+			METALLIC = shine.z * (1.0 - shows);
+		} else if (made == 1) ROUGHNESS = mix(0.36, 0.75, wear); // enamel, dull where it is worn
+		else if (made == 3 || made == 5) ROUGHNESS = 0.95;
 		ROUGHNESS = clamp(ROUGHNESS + 0.8 * tone, 0.25, 1.0);
 		if (made == 1) { ROUGHNESS = mix(ROUGHNESS, 0.42, chipped); METALLIC = 0.7 * chipped; }
-		else if (made == 2) { METALLIC = 0.55; ROUGHNESS = clamp(ROUGHNESS - 0.9 * (fine_skin.b - 0.42) * near_, 0.25, 1.0); }
+		else if (made == 2) { METALLIC = 0.70; ROUGHNESS = clamp(min(ROUGHNESS, 0.52) - 0.9 * (fine_skin.b - 0.42) * near_, 0.25, 1.0); }
 		else if (made == 6) { METALLIC = 0.9; ROUGHNESS = clamp(0.32 - 0.8 * tone, 0.15, 0.7); }
 		else if (made == 7) { METALLIC = 0.0; ROUGHNESS = 0.08; SPECULAR = 0.8; }
 	}
