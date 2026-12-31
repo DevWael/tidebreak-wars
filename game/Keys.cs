@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 public enum Act
 {
     // Select
-    Army, SameType, NextType, PreviousType,
+    Army, InView, SameType, NextType, PreviousType,
     // Orders
     AttackMove, ReverseMove, ForceMove, Patrol, Escort, Stop, Scatter, Ability, OwnAbility, Retreat, AwaitTide, LayMines, AskAllies, Draw, Signs, Planning,
     // Stances
@@ -104,7 +104,8 @@ public static class Keys
     private static readonly Dictionary<Act, Info> _info = new()
     {
         [Act.Army] = new(N("The whole army"), Key.Q, default),
-        [Act.SameType] = new(N("Same type on the screen, twice: all"), Key.W, default),
+        [Act.InView] = new(N("All units on the screen, twice: all"), Key.O, default),
+        [Act.SameType] = new(N("Same type on the screen, twice: all"), Key.T, default),
         [Act.NextType] = new(N("Next unit type"), Key.Tab, default),
         [Act.PreviousType] = new(N("Previous unit type"), new(Key.Tab, Shift: true), default),
         [Act.AttackMove] = new(N("Attack-move"), Key.A, default, N("Click a place. They fight on the way")),
@@ -156,7 +157,7 @@ public static class Keys
         [Act.View4] = new(N("Saved view 4"), Key.Semicolon, default, N("With Ctrl it saves the view")),
         [Act.Structures] = new(N("Base"), Key.E, default),
         [Act.Support] = new(N("Defences"), Key.R, default),
-        [Act.Infantry] = new(N("Soldiers"), Key.T, default),
+        [Act.Infantry] = new(N("Soldiers"), Key.W, default),
         [Act.Vehicles] = new(N("Vehicles"), Key.Y, default),
         [Act.Aircraft] = new(N("Aircraft"), Key.U, default),
         [Act.Ships] = new(N("Ships"), Key.I, default),
@@ -164,7 +165,7 @@ public static class Keys
         [Act.Repair] = new(N("Repair"), Key.C, default),
         [Act.Wall] = new(N("Wall"), new(Key.W, Alt: true), default, N("Drag a line. Click a wall for a gate")),
         [Act.NextHauler] = new(N("Next gold truck"), Key.N, default),
-        [Act.Power] = new(N("Big weapon"), Key.O, default, N("Aims it when it is ready")),
+        [Act.Power] = new(N("Big weapon"), new(Key.O, Shift: true), default, N("Aims it when it is ready")),
         [Act.Powers] = new(N("Powers"), new(Key.O, Alt: true), default),
     };
 
