@@ -1,6 +1,6 @@
 # The pictures of the pages, for tools/shots.py. One line for each file, or a pattern for many:
 #   FILE | LOOKS | SHAPE | COMMAND        FILE | stays | WHY
-# LOOKS: what of the game it shows, see "look" below. When one of these files changes, the picture is old.
+# LOOKS: what of the game it shows, see "look" below; {model}, {name} and {id} there are those of the picture. When one of these files changes, the picture is old.
 # SHAPE: which raw pictures of the command, and how they are put together: see compose() in tools/shots.py. "own": the command writes the file itself.
 # COMMAND: {to} is the folder for the raw pictures, {name} the file without its ending, {id} the same without its first word. <word> is a "word" below.
 # "by hand: ..." instead of a command says how a person takes it. A group begins with its name in [brackets]. A single file goes before a pattern.
@@ -18,9 +18,14 @@ look film = game/Film*.cs game/CutFrame*.cs
 look models = game/assets/units/* game/assets/buildings/*
 look maps = game/maps/*
 look menuart = game/assets/menu/*
-look portraits = game/assets/portraits/*
 look faces = game/assets/commanders/*
 look shots = design/shots/*
+look one = game/assets/units/{model}.* game/assets/units/{model}_* game/assets/buildings/{model}.* game/assets/buildings/{model}_* game/unit.gdshader game/building.gdshader game/soldier.gdshader
+look form = game/assets/units/{model}.glb game/assets/buildings/{model}.glb
+look card = game/assets/portraits/{model}.webp
+look art = game/assets/menu/{name}.webp
+look shot = design/shots/{id}.jpg
+look coastmap = game/maps/*.card
 
 word day = --sun=32,62,fff0d8,3.2,2c5f92,cfe0e6
 word stage = tools/stage.sh {to}
@@ -43,12 +48,12 @@ design/shots/rivals-page.jpg | menus | rivals-revenge | PARTS=rivals-revenge <sc
 design/art/battle-rising-tide.jpg | stays | a sketch that set the look, no picture of the game
 design/art/battle-flood.jpg | stays | a sketch that set the look, no picture of the game
 design/icon/*.png | stays | the icon
-design/shots/base-ebb.jpg | land sea units | base-ebb | by hand
-design/shots/base-flood.jpg | land sea units | base-flood | by hand
+design/shots/base-ebb.jpg | land sea units | base-ebb | <stage> "harbour-command,0,206,336;fusion-plant,0,184,322;fusion-plant,0,180,338;war-hangar,0,206,364;barracks,0,230,346;airfield,0,178,360;brine-extractor,0,250,290;naval-yard,0,196,262;halberd,0,232,322,3;mule,0,240,330,2;gold-runner,0,220,318" "3,212,318,205,base-ebb" 1600x900 --calm --quality=High --level=0 --tide=40
+design/shots/base-flood.jpg | land sea units | base-flood | <stage> "harbour-command,0,206,336;fusion-plant,0,184,322;fusion-plant,0,180,338;war-hangar,0,206,364;barracks,0,230,346;airfield,0,178,360;brine-extractor,0,250,290;naval-yard,0,196,262;halberd,0,232,322,3;mule,0,240,330,2;gold-runner,0,220,318;lamplighter,0,220,240,2" "3,212,318,205,base-flood" 1600x900 --calm --quality=High --level=3 --tide=285
 design/shots/hidden.jpg | panels land units | place | PARTS=place <screens>
 design/shots/start.jpg | menus | start | PARTS=start <screens>
 design/shots/countries.jpg | units land | countries | <stage> "halberd,1,276,262,1,100,0,200;panther,1,286,274,1,100,0,200;mule,0,240,246,1,100,0,20;bulwark,0,248,238,1,100,0,20;bulwark,0,236,258,1,100,0,20;halberd,1,292,262,1,100,0,200" "2.2,262,256,85,countries" 1600x900 --countries=egypt,france --quality=High --level=0 --tide=40
-design/shots/launch.jpg | units fire panels | launch | by hand
+design/shots/launch.jpg | units fire | 00 | <row> --moment=strike:missile-silo --ages=-9 --own
 design/shots/nuclear.jpg | units fire | 02 | <row> --moment=strike:missile-silo --ages=0.5,1.2,3
 design/shots/weapons.jpg | units fire | strike-orbital-hammer:0.3+strike-strike-submarine:0.3+strike-thunder-gun:0.3+strike-monsoon:0.3+strike-sunflower:0.3/strike-tsar-bomb:0.3+strike-dragon-rain:0.3+strike-high-dam:0.3+strike-ash-storm:0.3+strike-thousand-wings:0.3 | cp wiki/images/strike-*.webp {to}
 design/shots/base.jpg | panels units land | base | PARTS=base <screens>
@@ -66,12 +71,12 @@ design/shots/camera-army.jpg | units land | camera-army | <stage> "volt-trooper,
 design/shots/camera-rain.jpg | units land | camera-rain | <stage> "domna,0,262,262,1,100,1,200;riflemen,1,244,254,4,300,0,20" "16,@0,0,75,camera-rain,2.0,7,46" 1600x900 --quality=High --stand --aim=22 --level=0 --tide=40 --weather=Rain:60
 design/shots/camera-night.jpg | units land | camera-night | <stage> "bastion,0,200,330;heat-plant,0,224,322;foundry,0,180,316;storm-coil,0,214,346;bulwark,0,232,340,2" "3,204,334,75,camera-night,0.6,10,46" 1600x900 --calm --quality=High --aim=+7 --day=Night --level=0 --tide=40
 design/shots/camera-snow.jpg | units land | camera-snow | <stage> "volt-trooper,0,262,262,3,100,0,20;conscripts,0,268,268,4,100,0,20" "1,264,264,13,camera-snow,1.4,6,44" 1600x900 --calm --quality=High --aim=+1.6 --level=0 --tide=40 --weather=Snow:60
-design/shots/camera-row.jpg | units land panels | camera-row | by hand
+design/shots/camera-row.jpg | units land panels | row | by hand: Ctrl + P in a match, and a picture of the screen, because the photo itself has no row
 
 [Powers, plans and allies]
-design/shots/POINT-15-choose.jpg | panels units land | choose | by hand
-design/shots/POINT-15-fight.jpg | panels units land fire | fight | by hand
-design/shots/POINT-15-held.jpg | panels units land sea | held | by hand
+design/shots/POINT-15-choose.jpg | panels units land | choose | <stage> "halberd,0,276,268,1,70,0,200;halberd,0,284,276,1,60,0,200;halberd,0,268,276,1,80,0,200;halberd,0,276,286,1,50,0,200;missile-team,0,266,266,1,100,0,200;bulwark,1,234,246,1,100,0,20;bulwark,1,230,258,1,100,0,20;mule,1,240,238,1,100,0,20" "4,262,264,110,choose" 1600x900 --stand --panels --powers --earned=14 --quality=High --level=0 --tide=40
+design/shots/POINT-15-fight.jpg | panels units land fire | fight | <stage> "halberd,0,276,268,1,70,0,200;halberd,0,284,276,1,60,0,200;halberd,0,268,276,1,80,0,200;halberd,0,276,286,1,50,0,200;missile-team,0,266,266,1,100,0,200;bulwark,1,234,246,1,100,0,20;bulwark,1,230,258,1,100,0,20;mule,1,240,238,1,100,0,20" "7,258,262,120,fight" 1600x900 --stand --panels --powers --earned=40 "--uses=Repair,0,276,274,3;Smoke,0,248,254,2;Cut,0,232,248,3" --quality=High --level=0 --tide=40
+design/shots/POINT-15-held.jpg | panels units land sea | held | <stage> "halberd,0,262,262,3,100,0,200;mule,0,256,274,2,100,0,200;lamplighter,1,190,246,1,100,0,20" "5,236,258,150,held" 1600x900 --calm --panels --powers --earned=120 "--uses=Hold,0,236,258,2" --quality=High --tide=200
 design/shots/POINT-33-asks.jpg | panels units land | allies-asks | PARTS=allies <screens>
 design/shots/POINT-33-coming.jpg | panels units land | allies-coming | PARTS=allies <screens>
 design/shots/POINT-33-there.jpg | panels units land | allies-there | PARTS=allies <screens>
@@ -108,15 +113,15 @@ design/shots/station-twelve-covers.jpg | menuart | mission-xii1:0.48+mission-xii
 design/shots/station-twelve-faces.jpg | stays | the faces of the story have not changed since
 
 [Survival and the walking island]
-design/shots/survival-break.jpg | panels units land | survival-break | by hand
-design/shots/survival-great-wave.jpg | panels units land | survival-great-wave | by hand
+design/shots/survival-break.jpg | panels units land | break | <stage> "" "100,0,0,170,break" 1600x900 --survival --panels --quality=High
+design/shots/survival-great-wave.jpg | stays | a moment of a match of the tenth wave: a new one needs such a match
 design/shots/survival-together-break.jpg | panels units land | shared-break | PARTS=shared <screens>
 design/shots/survival-together-side.jpg | panels units land | shared-ground | PARTS=shared <screens>
-design/shots/survival-together-host.jpg | panels units land | host | by hand
-design/shots/survival-together-guest.jpg | panels units land | guest | by hand
-design/shots/evenings-wave.jpg | panels units land | wave | by hand
+design/shots/survival-together-host.jpg | panels units land | host-400 | AT=400 tools/together.sh {to} 1600x900 --waves=Medium --plan --quality=High
+design/shots/survival-together-guest.jpg | panels units land | join-400 | AT=400 tools/together.sh {to} 1600x900 --waves=Medium --plan --quality=High
+design/shots/evenings-wave.jpg | stays | the words of a beaten wave, from an evening that was played
 design/shots/isle-kneels.jpg | isle panels sea | isle-kneels | PARTS=isle <screens>
-design/shots/isle-film.jpg | isle sea film | isle-film | by hand
+design/shots/isle-film.jpg | isle sea film | isle-film | by hand: tools/film.sh with the replay of a match against the walking island, and six of its shots
 design/shots/island-idea-*.jpg | stays | the three sketches that were compared before it was made
 
 [The power bar]
@@ -156,11 +161,13 @@ design/shots/wild-great-delta.jpg | land sea fire | 00 | <row> --moment=wild:0 "
 design/shots/wild-new-coast.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=New Coast 1.7" --minute=10 --ages=6
 design/shots/wild-*.jpg | land sea fire | {name} | by hand
 design/shots/nature-usual.jpg | land units | nature-usual | <look> "9000,1390,475,150,nature-usual" 1600x900 "--map=Great Delta" --teams=1v1 --meet --quality=High
-design/shots/nature-small.jpg | land | nature-small | by hand
-design/shots/nature-weather.jpg | land units | nature-weather | by hand
+design/shots/nature-small.jpg | land | wood:0.6+rocks:0.6 | <look> "40,1215,475,38,wood" 1600x900 "--map=Great Delta" --quality=High; <look> "40,1100,130,38,rocks" 1600x900 "--map=Storm Coast" --quality=High
+design/shots/nature-weather.jpg | land units | white:0.6+fjord:0.6 | <look> "1500,250,220,150,white" 1600x900 "--map=White Sea" --quality=High; <look> "1500,565,1391,150,fjord" 1600x900 "--map=Northern Fjords" --quality=High
+design/shots/under-sea-attack.jpg | sea units | attack | by hand: tools/under.sh with --units and --wreck, see under-sea.md
+design/shots/under-sea-floor.jpg | sea units | floor | by hand: tools/under.sh, see under-sea.md
 design/shots/under-sea-*.jpg | sea units | {name} | by hand
 design/shots/places-to-capture.jpg | land units | a:0.6+b:0.6/c:0.6+d:0.6/e:0.6+f:0.6 | by hand: tools/look.sh with --places; --home=yes of tools/stage.sh says where they are
-design/shots/places-fortress.jpg | panels units land | fortress | by hand
+design/shots/places-fortress.jpg | panels units land | fortress | by hand: tools/look.sh --places --hud
 design/shots/station-twelve-low-water.jpg | land sea | low | <sea> "20,620,560,205,low" 1600x900 "--map=Sunken Harbour" --quality=High
 design/shots/station-twelve-rising.jpg | land sea | rising | <sea> "215,620,560,205,rising" 1600x900 "--map=Sunken Harbour" --quality=High
 
@@ -182,10 +189,10 @@ design/shots/white-sea.jpg | land sea | ebb:0.6+cracks:0.6/breaks:0.6+flood:0.6 
 design/shots/fair-starts-fjords.jpg | land sea | low0:0.6+high0:0.6 | <sea> "20,823,277,205,low0;320,823,277,205,high0" 1600x900 "--map=Northern Fjords" --quality=High
 design/shots/POINT-32-storm-near.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6/low2:0.6+high2:0.6 | <sea> "20,1427,475,205,low0;20,1315,811,205,low1;20,1631,937,205,low2;320,1427,475,205,high0;320,1315,811,205,high1;320,1631,937,205,high2" 1600x900 "--map=Storm Coast" --quality=High
 design/shots/new-coast-isles.jpg | land sea | isles | <sea> "20,700,600,330,isles" 1600x900 "--map=New Coast 1.24" --quality=High
-design/shots/new-coast-plans.jpg | maps | {name} | by hand
-design/shots/own-coast-first.jpg | maps | {name} | by hand
-design/shots/own-coast-repair.jpg | maps | {name} | by hand
-design/shots/own-coast-3-battle.jpg | land units | {name} | by hand
+design/shots/new-coast-plans.jpg | stays | the coasts as the tool for new land paints them, and that paints them the same today
+design/shots/own-coast-first.jpg | stays | strokes on paper and the plan of the coast: painted the same today
+design/shots/own-coast-repair.jpg | stays | two plans of a coast: painted the same today
+design/shots/own-coast-3-battle.jpg | land units | battle | by hand: tools/look.sh with --map= and the code of an own coast
 
 [Soldiers at work]
 design/shots/39-battle.jpg | stays | a pull request links it by the name of a branch
@@ -193,19 +200,36 @@ design/shots/39-*.jpg | units land | {id} | SIZE=400x400 tools/strips.sh {to} {i
 
 [Ships and fleets]
 design/shots/fleet-night.jpg | sea units | fleet-night | <stage> "saltkeep,0,196,246,1,100,0,200;hearthlight,0,170,232,1,100,0,200;black-ice,0,214,226,1,100,0,200;noonday,0,184,214,1,100,0,200;lamplighter,0,160,256,1,100,0,200" "4,186,238,110,fleet-night" 1600x900 --calm --quality=High --day=Night --level=3 --tide=285
+design/shots/sea-power-hand.jpg | stays | the diary of a match that was played by hand
+design/shots/sea-power-landing.jpg | stays | the diary of one match, with its seed
+design/shots/sea-power-reach.jpg | stays | the diary of a match that was played by hand
+design/shots/sea-power-arrival.jpg | panels | arrival | by hand: choose warships and point at water far away, then cut the clock out
+design/shots/sea-power-hits.jpg | units fire sea | a:0.4+b:0.4+c:0.4/d:0.4+e:0.4+f:0.4 | <stage> "foundry,1,216,300,1,60;lamplighter,0,176,262,1,100,0,40;lamplighter,0,190,248,1,100,0,40" "2,206,288,70,a;2.6,206,288,70,b;3.2,206,288,70,c;4,206,288,70,d;5,206,288,70,e;7,206,288,70,f" 1600x900 --quality=High --level=3 --tide=285
 design/shots/sea-power-*.jpg | units sea land fire | {name} | by hand
 
 [Shots, stories and other pages]
-design/shots/firepower-families.jpg | fire units | {name} | by hand
+design/shots/firepower-families.jpg | fire units | families | by hand: tools/range.py, and four of its sheets one below the other
 design/shots/spies-models.jpg | units | a+b | <stage> "understudy,0,250,240,1,100,0,55;codebreaker,1,262,262,1,100,0,55" "1,@0,0,10,a,-0.75,7,40;1.2,@1,0,10,b,-0.75,7,40" 960x900 --calm --aim=1.5 --quality=High --level=0 --tide=40 <day>
+design/shots/spies-power.jpg | units | power | by hand: a match with a spy at the door of a building
+design/shots/spies-slip.jpg | units | slip | by hand: a match with a spy at the door of a building
+design/shots/spies-watched.jpg | units | watched | by hand: a match with a spy at the door of a building
 design/shots/spies-*.jpg | units | {name} | by hand
+design/shots/mission-pace-arms.jpg | panels units land | arms | <look> "3000,820,790,150,arms" 1600x900 --mission=nine4 --hud --fog --quality=High
+design/shots/mission-pace-mount.jpg | panels units land | mount | <look> "5000,300,280,205,mount" 1600x900 --mission=nine1 --hud --fog --quality=High
+design/shots/mission-pace-parcel.jpg | panels units land | parcel | <look> "60,1173,690,150,parcel" 1600x900 --mission=ten1 --hud --fog --quality=High
+design/shots/mission-pace-shift.jpg | panels units land | shift | <look> "5200,1004,905,205,shift" 1600x900 --mission=nine5 --hud --fog --quality=High
 design/shots/mission-pace-*.jpg | panels units land | {name} | by hand
+design/shots/story-lost.jpg | menus maps | lost | by hand: tools/story.sh with a tape
+design/shots/story-run.jpg | menus maps | run | by hand: tools/story.sh with a tape
+design/shots/story-sides.jpg | menus maps | sides | by hand: tools/story.sh with a tape
 design/shots/story-*.jpg | menus | {name} | by hand
-design/shots/35-film-giant.jpg | film units | {name} | by hand
-design/shots/arabic-together.jpg | panels units land | {name} | by hand
-design/shots/whole-war-battle.jpg | panels units land | {name} | by hand
-design/shots/whole-war-yours.jpg | units land | {name} | by hand
-design/shots/tidy-downfall.jpg | panels units land fire | {name} | by hand
+design/shots/35-film-giant.jpg | film units | giant | by hand: tools/film.sh with a tape of SpeedTest -- film, see film.md
+design/shots/arabic-together.jpg | panels units land | host-400:0.6+join-400:0.6 | AT=400 tools/together.sh {to} 1600x900 --teams=1v1 --robots --language=ar --quality=High
+design/shots/whole-war-battle.jpg | stays | the diary of a war that was played
+design/shots/whole-war-yours.jpg | stays | the diary of a war that was played
+design/shots/tidy-downfall.jpg | stays | the end of a war that a tool prepared for 0.27
+design/shots/wiki-page.jpg | shots | own | by hand: the page Halberd on GitHub
+design/shots/wiki-coast.jpg | shots | own | by hand: the page Great Delta on GitHub
 design/shots/wiki-*.jpg | shots | {name} | by hand
 
 [Comparisons, judges' sheets and faults: they stay]
@@ -248,21 +272,21 @@ docs/long-run/* | stays | before and now, of the thread that changed it, and the
 docs/ui-review/* | stays | before and after the first review of the screens: the page links the folder
 
 [The wiki]
-wiki/images/card-*.webp | portraits | own | python3 tools/wiki.py
-wiki/images/army-*.webp | menuart | own | python3 tools/wiki.py
-wiki/images/mission-*.webp | menuart | own | python3 tools/wiki.py
-wiki/images/rule-*.webp | menuart | own | python3 tools/wiki.py
-wiki/images/tide-*.webp | menuart | own | python3 tools/wiki.py
-wiki/images/home.webp | menuart | own | python3 tools/wiki.py
-wiki/images/defeat.webp | menuart | own | python3 tools/wiki.py
+wiki/images/card-*.webp | card | own | python3 tools/wiki.py
+wiki/images/army-*.webp | art | own | python3 tools/wiki.py
+wiki/images/mission-*.webp | art | own | python3 tools/wiki.py
+wiki/images/rule-*.webp | art | own | python3 tools/wiki.py
+wiki/images/tide-*.webp | art | own | python3 tools/wiki.py
+wiki/images/home.webp | art | own | python3 tools/wiki.py
+wiki/images/defeat.webp | art | own | python3 tools/wiki.py
 wiki/images/commander-*.webp | faces | own | python3 tools/wiki.py
-wiki/images/shot-*.jpg | shots | own | python3 tools/wiki.py
+wiki/images/shot-*.jpg | shot | own | python3 tools/wiki.py
 wiki/images/flag-*.webp | stays | a flag
 wiki/images/first.jpg | stays | the first drafts of the wiki, for whoever works on it
-wiki/images/plan-*.webp | models | own | python3 tools/wiki_draw.py {id}
-wiki/images/near-*.webp | units | own | python3 tools/wiki_photos.py {id} --near
-wiki/images/battle-*.webp | units fire | own | python3 tools/wiki_photos.py {id} --battle
-wiki/images/coast-*.webp | maps | own | python3 tools/wiki_maps.py
+wiki/images/plan-*.webp | form | own | python3 tools/wiki_draw.py {id}
+wiki/images/near-*.webp | one | own | python3 tools/wiki_photos.py {id} --near
+wiki/images/battle-*.webp | one fire | own | python3 tools/wiki_photos.py {id} --battle
+wiki/images/coast-*.webp | coastmap | own | python3 tools/wiki_maps.py
 wiki/images/strike-*.webp | fire units | own | python3 tools/wiki_moments.py {name} --jobs=1
 wiki/images/giant-*.webp | fire units | own | python3 tools/wiki_moments.py {name} --jobs=1
 wiki/images/scene-*.webp | fire units | own | python3 tools/wiki_moments.py {name} --jobs=1
