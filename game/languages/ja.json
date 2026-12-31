@@ -4016,7 +4016,8 @@
   "Main building destroyed": "司令部を破壊",
   "{0} buildings left": {
    "other": "残りの建物：{0}"
-  }
+  },
+  "This battle ends for all and counts as lost": "この戦闘は全員で終了し、敗北になります"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "征服",
@@ -4222,7 +4223,10 @@
   "No answer": "応答がありません",
   "The host has left": "ホストが退出しました",
   "Ready#person": "準備OK",
-  "READY#person": "準備OK"
+  "READY#person": "準備OK",
+  "More money": "資金を増やす",
+  "+{0}% money": "資金+{0}%",
+  "{0} has a match open too": "{0}も対戦を開いています"
  },
  "photo mode": {
   "Photo mode": "フォトモード",
