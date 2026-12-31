@@ -78,8 +78,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Strong against: Tanks, vehicles, ships.
   - Weak against: Missile soldiers.
   - Sea: Drowns on low ground when the sea comes.
-- **Skiff Lancer.** Very fast vehicle for quick attacks. Good for taking vents and for hunting in groups.
-  - Twin lance guns: 64 energy every 1.2 s, 50 m. Damage a second: 40 to infantry, 53 to light vehicles, 67 to tanks, 53 to ships.
+- **Skiff Lancer.** Very fast vehicle for quick attacks. Good for taking vents and for hunting in groups. Weak against buildings.
+  - Twin lance guns: 64 energy every 1.2 s, 50 m. Damage a second: 40 to infantry, 53 to light vehicles, 67 to tanks, 53 to ships; to buildings only 45%.
   - F, Surge Boost: 60% faster for 4 seconds.
   - Strong against: Vehicles, single tanks, ships.
   - Weak against: Turrets, groups of tanks, groups of soldiers.
@@ -347,8 +347,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Gold Crawler** | 750 | 15 s | 1,300 heavy | 7.2 m/s | 55 m | Foundry | Gold Smelter |
 | **Domna** | 7,000 | 220 s | 17,000 heavy | 3 m/s | 120 m | Casting Pit | — |
 
-- **Mule.** Vehicle with a machine cannon. Good for quick attacks and for taking vents. It can also shoot at drones.
-  - 30 mm autocannon: 37 he every 0.5 s, 46 m. Damage a second: 74 to infantry, 56 to light vehicles, 37 to tanks, 56 to ships, 44 to aircraft.
+- **Mule.** Vehicle with a machine cannon. Good for quick attacks and for taking vents. It can also shoot at drones. Weak against buildings.
+  - 30 mm autocannon: 37 he every 0.5 s, 46 m. Damage a second: 74 to infantry, 56 to light vehicles, 37 to tanks, 56 to ships, 44 to aircraft; to buildings only 50%.
   - F, Surge Boost: 60% faster for 4 seconds.
   - Strong against: Soldiers, vehicles.
   - Weak against: Tanks, turrets.
@@ -766,8 +766,8 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Stork** | 750 | 13 s | 420 air | 13 m/s | 90 m | Airfield | — |
 | **Hearthlight** | 1,150 | 20 s | 1,500 hull | 6.8 m/s | 110 m | Naval Yard | Radar Uplink |
 
-- **Steppe Raider.** Very fast pickup with guided missiles. It repairs itself when nobody shoots at it.
-  - Guided missiles: 141 ap every 3.5 s, 58 m. Damage a second: 10 to infantry, 40 to light vehicles, 40 to tanks, 40 to ships.
+- **Steppe Raider.** Very fast pickup with guided missiles. It repairs itself when nobody shoots at it. Weak against buildings.
+  - Guided missiles: 141 ap every 3.5 s, 58 m. Damage a second: 10 to infantry, 40 to light vehicles, 40 to tanks, 40 to ships; to buildings only 70%.
   - F, Surge Boost: 60% faster for 4 seconds.
   - Strong against: Tanks, vehicles, ships.
   - Weak against: Soldiers with rifles, turrets.
