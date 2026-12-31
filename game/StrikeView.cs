@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// Draws the weapons of mass destruction at work: the target area that everybody sees, and for each strike the look of its
 /// weapon. It only reads the snapshot.
 /// </summary>
-public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3D
+public sealed partial class StrikeView(Terrain terrain, Effects effects, Plumes plumes) : Node3D
 {
     private static readonly Color Danger = new("ff2a12");
 
@@ -26,6 +26,8 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
     public float Flash { get; private set; }
     public float Shake { get; private set; }
     public float Hush { get; private set; }
+    /// <summary>How dark it gets for something great that is no strike: a giant that wakes, a main building that goes. 0 to 1.</summary>
+    public float Dusk { get; set; }
 
     /// <summary>Buildings whose doors are open now, by slot.</summary>
     public HashSet<int> Open { get; } = [];
@@ -43,7 +45,7 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
     public void Draw(Snapshot now, float tick, float level, Camera3D camera, Vector3 focus, float delta)
     {
         Flash = Shake = Hush = 0;
-        float dazzle = 0;
+        float dazzle = Dusk;
         Open.Clear();
         Turned.Clear();
         Bangs.Clear();
@@ -64,8 +66,9 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
             if (Plain || over || tick >= strike.Start + strike.Power.Warning + strike.Power.Lasts) seen.Target.Hide(); else Warn(seen, tick, level);
             Flash = Math.Max(Flash, seen.Look.Flash);
             Shake = Math.Max(Shake, seen.Look.Shake);
-            dazzle = Math.Max(dazzle, seen.Look.Dazzle);
-            Hush = Math.Max(Hush, seen.Look.Hush);
+            float breath = over ? 0 : Breath(strike, tick) * StrikeLook.Nearness(strike.At, focus);
+            dazzle = Math.Max(dazzle, Math.Max(seen.Look.Dazzle, 0.62f * breath));
+            Hush = Math.Max(Hush, Math.Max(seen.Look.Hush, 0.9f * breath));
             if (seen.Look.Opens && strike.From >= 0) Open.Add(strike.From);
             if (seen.Look.Target is { } target && strike.From >= 0) Turned[strike.From] = (target, seen.Look is GunStrike { Fired: true });
             foreach (Vector3 place in seen.Look.Bangs) Bangs.Add(place);
@@ -76,17 +79,33 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
             _all.RemoveAt(n);
         }
         terrain.Dazzle(dazzle * (Settings.Has(Habit.BrightFlashes) ? 1 : 0.2f));
-        _marks?.Show(moment.Now);
+        _marks?.Show(moment.Now, level);
+    }
+
+    /// <summary>The breath before the blow: in the last moment it gets dark and quiet around the place, 0 to 1. Only before the first hit, so nothing flickers.</summary>
+    private static float Breath(StrikeState strike, float tick)
+    {
+        float left = (strike.Start + strike.Power.Warning - tick) / Tide.TicksPerSecond;
+        return strike.Done > 0 || left < -0.15f ? 0 : Mathf.SmoothStep(1.7f, 0.35f, left);
     }
 
     private StrikeMarks? _marks;
 
     private StrikeLook Marked(StrikeLook look)
     {
-        // Beside this node, not in it: what the strikes leave on the ground outlasts them.
-        if (_marks == null) AddSibling(_marks = new StrikeMarks(terrain));
-        look.Marks = _marks;
+        (look.Marks, look.Plumes) = (Marks, plumes);
         return look;
+    }
+
+    /// <summary>What great blows leave on the ground.</summary>
+    public StrikeMarks Marks
+    {
+        get
+        {
+            // Beside this node, not in it: what the strikes leave on the ground outlasts them.
+            if (_marks == null) AddSibling(_marks = new StrikeMarks(terrain));
+            return _marks;
+        }
     }
 
     /// <summary>It beats faster and faster until the first hit, and then stays, faint, as long as more is to come.</summary>

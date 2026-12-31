@@ -19,6 +19,7 @@ internal static class LeftOut
         ["World.Rings"] = "the cells of a square from its middle outwards: only geometry, the same for every match, made when somebody first asks for that size",
         ["Steps._listens"] = "who measures what a tick is made of; it changes nothing in a match",
         ["Match.Diverted"] = "tests of matches over a network send the orders of a robot around with it. In the game nobody sets it",
+        ["Match.AtOnce"] = "the match tool counts with it what the first strike did before it waited for the high water. In the game nobody sets it",
         ["World.Harmed"] = "the match tool counts with it what each type destroys. In the game nobody sets it",
         ["Builder.Unimproved"] = "the same, for a computer that buys no upgrades", ["Builder.WithoutSpies"] = "the same, for a computer that sends no spies", ["Builder.WithoutMines"] = "the same, for a computer that lays no mines", ["Builder.WithoutWalls"] = "the same, for one that builds no walls", ["Builder.Homeless"] = "the same: who leaves the houses alone",
         ["Builder.Landless"] = "the same: who lands nowhere", ["Builder.Unled"] = "the same: whoever leads in the last battle brings his fleet as before", ["Builder.Adrift"] = "the same: whose ships are sent back and forth while the sea falls", ["Builder.Yardless"] = "the same: who builds no early yard on a small coast", ["Builder.Tideless"] = "the same: whose fleet sails at any water", ["Builder.Skyless"] = "the same, for a computer that does not look at the weather and the hour",

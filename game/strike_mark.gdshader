@@ -3,7 +3,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 #include "res://fog.gdshaderinc"
 #include "res://night.gdshaderinc"
 
-// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash), age in seconds, age from 0 to 1, a number of its own.
+// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash, 4 burnt for ever, 5 mud, 6 sand), age in seconds, age from 0 to 1 (4: how hot it was), a number of its own (4: washed).
 uniform sampler2D shape_map : filter_linear, repeat_disable; // height of the ground, see Terrain
 uniform vec4 world;
 varying vec2 at;
@@ -11,13 +11,18 @@ varying flat vec4 mark;
 varying flat float size;
 varying vec3 place;
 varying flat float seen;
+varying flat float washed; // 4: how high the sea has been there since
+varying float ground;
 
 void vertex() {
 	mark = INSTANCE_CUSTOM;
 	at = VERTEX.xz;
 	size = length(MODEL_MATRIX[0].xyz);
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	VERTEX.y = textureLod(shape_map, (place.xz - world.xy) / world.zw, 0.0).r + 0.12;
+	ground = textureLod(shape_map, (place.xz - world.xy) / world.zw, 0.0).r;
+	VERTEX.y = ground + 0.12;
+	washed = mark.w;
+	if (mark.x > 3.5 && mark.x < 4.5) mark.w = fract(dot(MODEL_MATRIX[3].xz, vec2(0.137, 0.071)));
 	vec2 fog = fog_of(MODEL_MATRIX[3].xyz);
 	seen = smoothstep(0.4, 0.8, fog.x) * mix(0.35, 1.0, fog.y);
 }
@@ -30,7 +35,7 @@ vec3 hot(float heat) {
 }
 
 void fragment() {
-	float far = length(at), age = mark.y, leaves = smoothstep(1.0, 0.75, mark.z);
+	float far = length(at), age = mark.y, leaves = mark.x > 3.5 && mark.x < 4.5 ? 1.0 : smoothstep(1.0, 0.75, mark.z);
 	vec2 lumps = texture(paper_map, place.xz / 23.0 + mark.w).rg, fine = texture(paper_map, place.zx / 6.5).rg;
 	float cracks = pow(clamp(1.0 - 3.2 * abs(lumps.x + 0.35 * fine.x - 0.68), 0.0, 1.0), 3.0);
 	vec3 colour = vec3(0.0);
@@ -38,7 +43,7 @@ void fragment() {
 	if (mark.x < 0.5) {
 		// Molten sand. A crust grows over it, and in its cracks it stays hot for longest.
 		float edge = smoothstep(1.0, 0.70, far + 0.35 * (lumps.x - 0.5) + 0.2 * (fine.x - 0.5));
-		float heat = exp(-age / 5.5) * (0.62 + 0.38 * edge) + 0.75 * cracks * exp(-age / 13.0);
+		float heat = exp(-age / 3.2) * (0.62 + 0.38 * edge) + 0.75 * cracks * exp(-age / 13.0);
 		vec3 half_way = normalize(normalize(CAMERA_POSITION_WORLD - place) + vec3(0.45, 0.74, 0.50));
 		float shine = pow(max(0.0, dot(normalize(vec3(fine.x - 0.5, 1.0, lumps.x - 0.5)), half_way)), 60.0);
 		vec3 glass = mix(vec3(0.020, 0.026, 0.026), vec3(0.075, 0.105, 0.095), fine.x) + vec3(0.55, 0.62, 0.62) * shine * (1.0 - night.x);
@@ -56,14 +61,39 @@ void fragment() {
 		float heat = exp(-age / 3.2) * body;
 		colour = vec3(0.022, 0.020, 0.022) + hot(heat) + vec3(0.35, 0.75, 1.9) * body * exp(-age / 0.7);
 		cover = body * 0.95;
+	} else if (mark.x > 5.5) {
+		// Sand that a storm has left: long drifts across its way, with the ground between them.
+		float ripple = 0.5 + 0.5 * sin(place.x * 0.55 + place.z * 0.42 + 9.0 * lumps.x), drift = smoothstep(0.35, 0.75, 0.55 * lumps.y + 0.25 * fine.x + 0.25 * ripple);
+		colour = mix(vec3(0.36, 0.19, 0.075), vec3(0.62, 0.37, 0.165), drift * (0.6 + 0.4 * ripple)) * mix(vec3(1.0), LEFT, night.x);
+		cover = smoothstep(1.0, 0.3, far + 0.6 * (lumps.x - 0.5)) * mix(0.30, 0.88, drift) * smoothstep(0.0, 5.0, age);
+	} else if (mark.x > 4.5) {
+		// What a flood leaves: brown mud with puddles that shine, and it dries up from its edge.
+		float edge = smoothstep(1.0, 0.45, far + 1.0 * (lumps.x - 0.5) + 0.4 * (fine.x - 0.5) + 0.35 * mark.z), puddle = smoothstep(0.52, 0.60, 0.6 * lumps.y + 0.4 * fine.y) * smoothstep(0.8, 0.2, mark.z);
+		vec3 half_way = normalize(normalize(CAMERA_POSITION_WORLD - place) + vec3(0.45, 0.74, 0.50));
+		float shine = pow(max(0.0, dot(normalize(vec3(0.25 * (fine.x - 0.5), 1.0, 0.25 * (lumps.x - 0.5))), half_way)), 24.0);
+		colour = mix(vec3(0.078, 0.053, 0.030), vec3(0.130, 0.140, 0.125), puddle) * (0.7 + 0.6 * fine.x) + vec3(0.30, 0.34, 0.36) * shine * (0.15 + puddle) * (1.0 - night.x);
+		colour *= mix(vec3(1.0), LEFT, night.x);
+		cover = edge * mix(0.78, 0.9, puddle) * smoothstep(0.5, 4.0, age);
+	} else if (mark.x > 3.5) {
+		// Earth that was burnt black and thrown outwards in rays, brown and singed further out. Between the rays the grass still stands.
+		float round_ = atan(at.y, at.x) / TAU;
+		float rays = 0.60 * textureLod(paper_map, vec2(round_ * 2.0 + mark.w, far * 0.07), 0.0).r + 0.40 * textureLod(paper_map, vec2(round_ * 7.0 - mark.w, far * 0.16), 0.0).g;
+		float reach = far + 1.5 * (0.5 - rays) * smoothstep(0.15, 0.8, far) + 0.30 * (0.5 - lumps.x);
+		float burnt = smoothstep(0.74, 0.36, reach), singed = smoothstep(0.98, 0.50, reach);
+		colour = mix(vec3(0.120, 0.086, 0.050), vec3(0.019, 0.016, 0.014), burnt) * (0.55 + 0.9 * fine.x);
+		colour = mix(colour, vec3(0.105, 0.100, 0.095), 0.55 * burnt * smoothstep(8.0, 45.0, age) * smoothstep(0.52, 0.72, 0.6 * lumps.y + 0.4 * fine.y)); // ash
+		colour *= mix(vec3(1.0), LEFT, night.x);
+		float heat = (0.80 * cracks * burnt * exp(-age / 11.0) + 0.75 * smoothstep(0.45, 0.05, reach) * exp(-age / 3.5)) * mark.z;
+		colour += hot(clamp(heat, 0.0, 1.0));
+		cover = max(0.95 * burnt, 0.78 * singed) * smoothstep(0.0, 0.35, age) * smoothstep(1.0, 0.86, far) * smoothstep(-0.10, 0.30, ground - washed + 0.5 * (fine.x - 0.5)); // where the sea has been it is gone
 	} else if (mark.x > 2.5) {
 		// Ash lies in soft drifts, pale on top of dark.
-		float drift = smoothstep(0.30, 0.75, 0.55 * lumps.x + 0.45 * fine.x);
+		float drift = smoothstep(0.30, 0.75, 0.40 * lumps.x + 0.35 * lumps.y + 0.25 * fine.x);
 		colour = mix(vec3(0.075, 0.070, 0.068), vec3(0.24, 0.23, 0.225), drift) * mix(vec3(1.0), LEFT, night.x);
 		cover = smoothstep(1.0, 0.25, far + 0.5 * (lumps.x - 0.5)) * mix(0.65, 0.92, drift) * smoothstep(0.0, 3.0, age);
 	} else {
 		// Only light: the hole itself is one of Scars.cs.
-		float throat = smoothstep(0.85, 0.10, far + 0.25 * (fine.x - 0.5)), heat = clamp((throat * 0.95 + 0.55 * cracks * smoothstep(1.0, 0.6, far)) * exp(-age / 6.0), 0.0, 1.0);
+		float throat = smoothstep(0.85, 0.10, far + 0.25 * (fine.x - 0.5)), heat = clamp(throat * 0.95 * (0.35 + 0.65 * fine.x) * exp(-age / 3.0) + 0.70 * cracks * smoothstep(1.0, 0.5, far) * exp(-age / 9.0), 0.0, 1.0); // the ground cools first, its cracks last
 		colour = hot(heat);
 		cover = smoothstep(0.03, 0.30, heat);
 	}

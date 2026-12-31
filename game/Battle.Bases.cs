@@ -322,7 +322,7 @@ public partial class Battle
         bool Keeps(int i) => Now.Alive[i] && Match.World.Types[Now.Type[i]].KeepsAlive;
         if (!buildings.Any(Keeps)) return false;
         // There a friend who still stands keeps the match going, and can help him up again.
-        bool together = Match.IsShared || Now.Isle != null || Mission is { IsTwo: true };
+        bool together = Match.IsShared || Match.HasFriends || Now.Isle != null || Mission is { IsTwo: true };
         for (int i = 0; i < Now.Count; i++)
             if (Keeps(i) && !sold.Contains(i) && (Now.Player[i] == Player || together && Now.Team[i] == Side && (Mission == null || Now.Player[i] == Mission.Friend || Now.Player[i] == 0))) return false;
         return true;
