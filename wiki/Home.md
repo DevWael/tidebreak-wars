@@ -16,6 +16,8 @@ The year is 2035. The Soviet Union never fell, and it faces NATO on every coast 
 | --- | --- |
 | **[First match](First-match)** | Somebody who has never played begins here |
 | **[The sea](The-sea)** | When it comes, when it goes, and who drowns |
+| **[Coasts](Coasts)** | Every place to fight, from above |
+| **[Ways to play](Ways-to-play)** | Alone, against waves, in missions, with friends |
 | **[Tips](Tips)** | For later |
 | **[Keys](Keys)** | Keyboard, mouse and controller |
 | **[Questions](Questions)** | Short answers |
@@ -45,22 +47,29 @@ The year is 2035. The Soviet Union never fell, and it faces NATO on every coast 
 
 ## Units and buildings
 
-[All units](All-units) side by side, with all numbers.
+[All units](All-units) side by side, with all numbers. What only one country has stands on the page of that country.
 
-| | |
-| --- | --- |
-| **NATO, soldiers** | [Riflemen](Riflemen) · [Missile Team](Missile-Team) · [Engineers](Engineers) · [Hacker](Hacker) · [Longshot](Longshot) · [Sky Trooper](Sky-Trooper) · [Illusionist](Illusionist) · [Understudy](Understudy) |
-| **NATO, vehicles** | [Halberd](Halberd) · [Skiff Lancer](Skiff-Lancer) · [Lightkeeper](Lightkeeper) · [Chameleon](Chameleon) · [Refractor](Refractor) · [Strider](Strider) · [Base Carrier](Base-Carrier) · [Gold Runner](Gold-Runner) · [Longlight](Longlight) |
-| **NATO, aircraft** | [Gull Drone](Gull-Drone) · [Kestrel](Kestrel) · [Nightjar](Nightjar) · [Shrike](Shrike) · [Hush](Hush) · [Hammerhead](Hammerhead) · [Cloudbreaker](Cloudbreaker) · [Haversack](Haversack) |
-| **NATO, ships** | [Lamplighter](Lamplighter) · [Moray](Moray) · [Coxswain](Coxswain) · [Dovecote](Dovecote) · [Drawbridge](Drawbridge) |
-| **NATO, buildings** | [Harbour Command](Harbour-Command) · [Fusion Plant](Fusion-Plant) · [Brine Extractor](Brine-Extractor) · [War Hangar](War-Hangar) · [Naval Yard](Naval-Yard) · [Radar Uplink](Radar-Uplink) · [Barracks](Barracks) · [Airfield](Airfield) · [Gold Refinery](Gold-Refinery) · [Oil Refinery](Oil-Refinery) · [Deep Cradle](Deep-Cradle) |
-| **NATO, defences** | [Sentinel Turret](Sentinel-Turret) · [Skyguard Battery](Skyguard-Battery) · [Lens Tower](Lens-Tower) · [Shield Dome](Shield-Dome) · [Harpoon Pier](Harpoon-Pier) |
-| **Soviet Union, soldiers** | [Conscripts](Conscripts) · [Grenadiers](Grenadiers) · [Sappers](Sappers) · [Codebreaker](Codebreaker) · [Volt Trooper](Volt-Trooper) · [Stoker](Stoker) · [Mesmer](Mesmer) · [Rusalka](Rusalka) |
-| **Soviet Union, vehicles** | [Mule](Mule) · [Bulwark](Bulwark) · [Thunderhead](Thunderhead) · [Static](Static) · [Coil Crawler](Coil-Crawler) · [Colossus](Colossus) · [Magnet Crane](Magnet-Crane) · [Crawling Bastion](Crawling-Bastion) · [Gold Crawler](Gold-Crawler) · [Domna](Domna) |
-| **Soviet Union, aircraft** | [Sparrow Drone](Sparrow-Drone) · [Hornets](Hornets) · [Iron Zeppelin](Iron-Zeppelin) · [Comet](Comet) · [Boar](Boar) · [Storm Glider](Storm-Glider) · [Humpback](Humpback) |
-| **Soviet Union, ships** | [Pike](Pike) · [Splinter](Splinter) · [Bristler](Bristler) · [Groundswell](Groundswell) · [Oxcart](Oxcart) |
-| **Soviet Union, buildings** | [Command Bastion](Command-Bastion) · [Heat Plant](Heat-Plant) · [Extractor Bunker](Extractor-Bunker) · [Drill Hall](Drill-Hall) · [Foundry](Foundry) · [Dry Dock](Dry-Dock) · [Tech Works](Tech-Works) · [Airship Mast](Airship-Mast) · [Gold Smelter](Gold-Smelter) · [Oil Works](Oil-Works) · [Casting Pit](Casting-Pit) |
-| **Soviet Union, defences** | [Pillbox](Pillbox) · [Flak Tower](Flak-Tower) · [Storm Coil](Storm-Coil) · [Siege Mortar](Siege-Mortar) · [Fire Gate](Fire-Gate) |
+### NATO
+
+| | | |
+| --- | --- | --- |
+| <img src="images/card-missile-team.webp" width="110" alt="Missile Team"> | **Soldiers** | [Riflemen](Riflemen) · [Missile Team](Missile-Team) · [Engineers](Engineers) · [Hacker](Hacker) · [Longshot](Longshot) · [Sky Trooper](Sky-Trooper) · [Illusionist](Illusionist) · [Understudy](Understudy) |
+| <img src="images/card-halberd.webp" width="110" alt="Halberd"> | **Vehicles** | [Halberd](Halberd) · [Skiff Lancer](Skiff-Lancer) · [Lightkeeper](Lightkeeper) · [Chameleon](Chameleon) · [Refractor](Refractor) · [Strider](Strider) · [Base Carrier](Base-Carrier) · [Gold Runner](Gold-Runner) · [Longlight](Longlight) |
+| <img src="images/card-kestrel.webp" width="110" alt="Kestrel"> | **Aircraft** | [Gull Drone](Gull-Drone) · [Kestrel](Kestrel) · [Nightjar](Nightjar) · [Shrike](Shrike) · [Hush](Hush) · [Hammerhead](Hammerhead) · [Cloudbreaker](Cloudbreaker) · [Haversack](Haversack) |
+| <img src="images/card-lamplighter.webp" width="110" alt="Lamplighter"> | **Ships** | [Lamplighter](Lamplighter) · [Moray](Moray) · [Coxswain](Coxswain) · [Dovecote](Dovecote) · [Drawbridge](Drawbridge) |
+| <img src="images/card-harbour-command.webp" width="110" alt="Harbour Command"> | **Buildings** | [Harbour Command](Harbour-Command) · [Fusion Plant](Fusion-Plant) · [Brine Extractor](Brine-Extractor) · [War Hangar](War-Hangar) · [Naval Yard](Naval-Yard) · [Radar Uplink](Radar-Uplink) · [Barracks](Barracks) · [Airfield](Airfield) · [Gold Refinery](Gold-Refinery) · [Oil Refinery](Oil-Refinery) · [Deep Cradle](Deep-Cradle) |
+| <img src="images/card-lens-tower.webp" width="110" alt="Lens Tower"> | **Defences** | [Sentinel Turret](Sentinel-Turret) · [Skyguard Battery](Skyguard-Battery) · [Lens Tower](Lens-Tower) · [Shield Dome](Shield-Dome) · [Harpoon Pier](Harpoon-Pier) |
+
+### Soviet Union
+
+| | | |
+| --- | --- | --- |
+| <img src="images/card-volt-trooper.webp" width="110" alt="Volt Trooper"> | **Soldiers** | [Conscripts](Conscripts) · [Grenadiers](Grenadiers) · [Sappers](Sappers) · [Codebreaker](Codebreaker) · [Volt Trooper](Volt-Trooper) · [Stoker](Stoker) · [Mesmer](Mesmer) · [Rusalka](Rusalka) |
+| <img src="images/card-bulwark.webp" width="110" alt="Bulwark"> | **Vehicles** | [Mule](Mule) · [Bulwark](Bulwark) · [Thunderhead](Thunderhead) · [Static](Static) · [Coil Crawler](Coil-Crawler) · [Colossus](Colossus) · [Magnet Crane](Magnet-Crane) · [Crawling Bastion](Crawling-Bastion) · [Gold Crawler](Gold-Crawler) · [Domna](Domna) |
+| <img src="images/card-zeppelin.webp" width="110" alt="Iron Zeppelin"> | **Aircraft** | [Sparrow Drone](Sparrow-Drone) · [Hornets](Hornets) · [Iron Zeppelin](Iron-Zeppelin) · [Comet](Comet) · [Boar](Boar) · [Storm Glider](Storm-Glider) · [Humpback](Humpback) |
+| <img src="images/card-groundswell.webp" width="110" alt="Groundswell"> | **Ships** | [Pike](Pike) · [Splinter](Splinter) · [Bristler](Bristler) · [Groundswell](Groundswell) · [Oxcart](Oxcart) |
+| <img src="images/card-bastion.webp" width="110" alt="Command Bastion"> | **Buildings** | [Command Bastion](Command-Bastion) · [Heat Plant](Heat-Plant) · [Extractor Bunker](Extractor-Bunker) · [Drill Hall](Drill-Hall) · [Foundry](Foundry) · [Dry Dock](Dry-Dock) · [Tech Works](Tech-Works) · [Airship Mast](Airship-Mast) · [Gold Smelter](Gold-Smelter) · [Oil Works](Oil-Works) · [Casting Pit](Casting-Pit) |
+| <img src="images/card-storm-coil.webp" width="110" alt="Storm Coil"> | **Defences** | [Pillbox](Pillbox) · [Flak Tower](Flak-Tower) · [Storm Coil](Storm-Coil) · [Siege Mortar](Siege-Mortar) · [Fire Gate](Fire-Gate) |
 
 ## Everything else
 
@@ -73,9 +82,7 @@ The year is 2035. The Soviet Union never fell, and it faces NATO on every coast 
 | **[Weapons](Weapons)** | Every gun with its numbers |
 | **[Upgrades](Upgrades)** | Bought once, for all |
 | **[What beats what](What-beats-what)** | Who should shoot at whom |
-| **[Coasts](Coasts)** | Every place to fight |
 | **[Wild land](Wild-land)** | The land itself joins in |
 | **[Places to capture](Places-to-capture)** | Oil, light and guns that belong to nobody |
 | **[Weather](Weather)** | Fog, rain, snow, sand and the night |
-| **[Ways to play](Ways-to-play)** | Matches, survival, conquest, together |
 | **[Missions](Missions)** | Four stories, twenty missions |

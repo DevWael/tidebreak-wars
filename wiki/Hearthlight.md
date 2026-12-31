@@ -36,9 +36,7 @@ Two chimneys, two cranes, warm windows, a smell of soup. It repairs all ships ne
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | All ships, submarines, bombers |
+**Weak against:** All ships, submarines, bombers
 
 Everybody beats it. It wins by what others do afterwards.
 

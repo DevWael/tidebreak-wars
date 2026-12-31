@@ -45,8 +45,6 @@ It has more strength than the [Harbour Command](Harbour-Command) of NATO: 6,000 
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Engineers, bombers, artillery |
+**Weak against:** Engineers, bombers, artillery
 
 It has no gun of its own. Bombers and artillery break it from far away. Engineers are quicker: when it has lost three quarters of its strength, a crew can walk in and take it, and then it builds for the enemy. Repair it early, and keep a few soldiers at the gate.

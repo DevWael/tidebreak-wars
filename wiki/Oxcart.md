@@ -38,9 +38,7 @@ Tar, iron, two horns at the bow and a ring in the nose. It pushes itself onto th
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Ships, turrets, aircraft |
+**Weak against:** Ships, turrets, aircraft
 
 Ships, turrets, aircraft. It has no weapon.
 

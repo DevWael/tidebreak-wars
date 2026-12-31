@@ -45,9 +45,7 @@ Lasts 8 s; ready again after 40 s; works 18 m around.
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | All enemies |
+**Weak against:** All enemies
 
 They have no weapon, and everybody beats them. Send them late, when the shooting is over, and never first.
 

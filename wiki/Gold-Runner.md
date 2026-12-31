@@ -39,9 +39,7 @@ It works by itself: it looks for the nearest field that is safe, leaves before t
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | All enemies |
+**Weak against:** All enemies
 
 It has no weapon. Every fast vehicle hunts it, and what it carried lies in the wreck for whoever comes.
 

@@ -40,9 +40,7 @@ It is quick and has no weapon.
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Turrets against aircraft, fighters |
+**Weak against:** Turrets against aircraft, fighters
 
 Everything that shoots upwards beats it, with those inside. Over land every second one gets out, hurt. Over the sea all are lost.
 

@@ -35,8 +35,6 @@ Cheap and quick to build. It trains all soldiers of NATO and heals those who sta
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Tanks, bombers, artillery |
+**Weak against:** Tanks, bombers, artillery
 
 Tanks, bombers, artillery. It falls quickly and is quickly built again.

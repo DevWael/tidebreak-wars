@@ -39,9 +39,7 @@ Drive it to a good place and unfold it. Now you can build around it. Fold it up 
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | All enemies |
+**Weak against:** All enemies
 
 No weapon, slow, 3,500 in one vehicle. Everybody will come for it.
 

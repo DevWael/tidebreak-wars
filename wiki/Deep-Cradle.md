@@ -39,9 +39,7 @@ It needs dry ground or sea legs, and a player has only one.
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Bombers, artillery, tanks |
+**Weak against:** Bombers, artillery, tanks
 
 Bombers, artillery, tanks. An enemy who does nothing now will meet the Longlight later.
 

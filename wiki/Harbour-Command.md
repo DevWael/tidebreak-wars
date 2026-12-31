@@ -45,8 +45,6 @@ It is a little weaker than the [Command Bastion](Command-Bastion) of the other s
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Engineers, bombers, artillery |
+**Weak against:** Engineers, bombers, artillery
 
 It cannot defend itself. [Turrets](Sentinel-Turret) in front and a [Skyguard Battery](Skyguard-Battery) behind do that. The worst guests are enemy engineers: when the building has lost three quarters of its strength, they can take it with everything that it can build. Bombers and artillery bring it down from far away.

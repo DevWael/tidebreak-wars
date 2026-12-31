@@ -33,8 +33,6 @@ A hall with a gold gear over the entrance and two loudspeakers on the roof. It t
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Tanks, bombers, artillery |
+**Weak against:** Tanks, bombers, artillery
 
 Tanks, bombers, artillery.

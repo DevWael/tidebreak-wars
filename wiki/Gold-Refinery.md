@@ -37,8 +37,6 @@ Gold lies in fields on maps with more than two start places. It grows again, slo
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Engineers, bombers, artillery |
+**Weak against:** Engineers, bombers, artillery
 
 Engineers, bombers, artillery. Whoever cannot break it hunts the trucks.

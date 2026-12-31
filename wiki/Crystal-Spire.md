@@ -36,8 +36,6 @@ It has no gun. Enemies within 38 m drive and walk slowly, and whoever shoots at 
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Artillery, ships |
+**Weak against:** Artillery, ships
 
 Nothing by itself, everything together with a gun. Artillery and ships shoot from outside.

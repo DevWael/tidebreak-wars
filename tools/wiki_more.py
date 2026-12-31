@@ -25,20 +25,23 @@ def home():
     own = words("Home", ["The game"])
     borrow("menu/home.webp", "home.webp")
     out = ["# Tidebreak Wars", "", picture("home.webp", "The sea comes in: a tank on the last wet sand, and the warship that takes over"), "", f"**{own.get('', '')}**", "", own.get("The game", ""), ""]
-    start = [(t, note) for t, note in (("First match", "Somebody who has never played begins here"), ("The sea", "When it comes, when it goes, and who drowns"), ("Tips", "For later"), ("Keys", "Keyboard, mouse and controller"), ("Questions", "Short answers")) if t in OTHERS]
+    start = [(t, note) for t, note in (("First match", "Somebody who has never played begins here"), ("The sea", "When it comes, when it goes, and who drowns"), ("Coasts", "Every place to fight, from above"), ("Ways to play", "Alone, against waves, in missions, with friends"), ("Tips", "For later"), ("Keys", "Keyboard, mouse and controller"), ("Questions", "Short answers")) if t in OTHERS]
     if start:
         out += ["## Begin here", "", "| | |", "| --- | --- |", *(f"| **{to(t)}** | {note} |" for t, note in start), ""]
     out += ["## The ten countries", "", f"**{to('NATO')}:** " + ", ".join(to(COUNTRIES[c['id']]) for c in table("countries") if c["union"] == "nato") + ".", "",
             f"**{to('Soviet Union')}:** " + ", ".join(to(COUNTRIES[c['id']]) for c in table("countries") if c["union"] == "soviet") + ".", "", flags(), ""]
-    rows = []
-    for army, title in UNIONS.items():
+    faces = {"infantry": ("missile-team", "volt-trooper"), "vehicles": ("halberd", "bulwark"), "aircraft": ("kestrel", "zeppelin"), "ships": ("lamplighter", "groundswell"), "structures": ("harbour-command", "bastion"), "defences": ("lens-tower", "storm-coil")}
+    out += ["## Units and buildings", "", f"{to('All units')} side by side, with all numbers. What only one country has stands on the page of that country.", ""]
+    for side, (army, title) in enumerate(UNIONS.items()):
+        out += [f"### {title}", "", "| | | |", "| --- | --- | --- |"]
         for tab, name in TABS.items():
             some = [u for u in UNITS.values() if u["army"] == army and u["tab"] == tab and paged(u) and u["made_by"]]
             if some:
-                rows.append(f"| **{title}, {name.lower()}** | " + " · ".join(to(u["name"]) for u in some) + " |")
-    out += ["## Units and buildings", "", f"{to('All units')} side by side, with all numbers.", "", "| | |", "| --- | --- |", *rows, ""]
+                face = UNITS[faces[tab][side]]
+                out.append(f'| <img src="{portrait(face)}" width="110" alt="{face["name"]}"> | **{name}** | ' + " · ".join(to(u["name"]) for u in some) + " |")
+        out.append("")
     more = [(t, note) for t, note in (("Big weapons", "Everybody hears them before they come"), ("Giants", "Two that are larger than houses"), ("Powers", "What the commander can do himself"), ("Special abilities", "One for each unit, on one key"), ("Weapons", "Every gun with its numbers"),
-                                      ("Upgrades", "Bought once, for all"), ("What beats what", "Who should shoot at whom"), ("Coasts", "Every place to fight"), ("Wild land", "The land itself joins in"), ("Places to capture", "Oil, light and guns that belong to nobody"), ("Weather", "Fog, rain, snow, sand and the night"), ("Ways to play", "Matches, survival, conquest, together"), ("Missions", "Four stories, twenty missions")) if t in OTHERS]
+                                      ("Upgrades", "Bought once, for all"), ("What beats what", "Who should shoot at whom"), ("Wild land", "The land itself joins in"), ("Places to capture", "Oil, light and guns that belong to nobody"), ("Weather", "Fog, rain, snow, sand and the night"), ("Missions", "Four stories, twenty missions")) if t in OTHERS]
     if more:
         out += ["## Everything else", "", "| | |", "| --- | --- |", *(f"| **{to(t)}** | {note} |" for t, note in more), ""]
     PAGES["Home"] = tidy(out)

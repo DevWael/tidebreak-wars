@@ -39,8 +39,6 @@ It opens like one. Over the base stands a dome of light, 30 m to each side. Shel
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | Tanks inside the shield, lasers, lightning |
+**Weak against:** Tanks inside the shield, lasers, lightning
 
 It has no gun. Who walks in under it shoots as he likes. Beams and lightning go through.

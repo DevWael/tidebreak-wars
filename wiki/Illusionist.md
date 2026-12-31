@@ -46,9 +46,7 @@ Lasts 25 s; ready again after 45 s; works 32 m around.
 
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| — | All enemies |
+**Weak against:** All enemies
 
 Everybody beats him when they find him. A drone on a full sweep sees through every copy, and weapons that hit many at once clear the stage.
 
