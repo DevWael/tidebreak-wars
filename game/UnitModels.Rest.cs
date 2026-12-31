@@ -86,6 +86,8 @@ public partial class UnitModels
     private string Rests(ref Man man, int unit, int n, SoldierMoves all)
     {
         string does = man.Does ?? (!all.Knows("easy") || Own(unit, n, 6) < 0.3f ? "idle" : Own(unit, n, 6) < 0.7f ? "easy" : "look");
+        // Who waits with the long rifle lies down behind it: so one knows him from high above. Not in water.
+        if (all.Waits && _clock - man.Since > 1.1 && (Underfoot?.Invoke(man.At).Deep ?? 0) < 0.05f) return "lie";
         if (!all.Knows("easy")) return does is "look" or "fiddle" or "idle" ? does : "idle";
         if (PlaysOnce(does) && man.Part < 1) return does;
         if (does == "sit_down") return "sit";
