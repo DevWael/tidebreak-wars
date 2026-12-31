@@ -5,6 +5,12 @@
 #   METHOD=mobile tools/shaders.sh   the same for everything drawn in one round: docs/speed.md
 cd "$(dirname "$0")/.." || exit 1
 if [ -z "$DISPLAY" ] && command -v xvfb-run >/dev/null; then screen='xvfb-run -a -s "-screen 0 320x180x24"'; else screen=; fi
+# For one round the project says on an M chip that light is written down finely. Here a file of the player says it, in a folder of its own, and the test is the same.
+if [ "$METHOD" = mobile ]; then
+    home=$(mktemp -d); trap 'rm -rf "$home"' EXIT; export XDG_DATA_HOME="$home"
+    name=$(sed -n 's/^config\/custom_user_dir_name.linuxbsd="\(.*\)"/\1/p' game/project.godot)
+    mkdir -p "$home/$name"; printf '[rendering]\nviewport/hdr_2d=true\n' > "$home/$name/window.cfg"
+fi
 for level in ${*:-0 2}; do
     said=$(eval "$screen" timeout -k 5 "${LIMIT:-1500}" '"${GODOT:?set GODOT to the path of the Godot program}"' --rendering-method "${METHOD:-forward_plus}" --path game --audio-driver Dummy --resolution 320x180 --fixed-fps 8 -- \
         --firsts=kinds --only=halberd,riflemen,concord-power --drawn --shaders --preset="$level" --most="${MOST:-6}" 2>&1 | grep "^SHADERS" | cut -c1-600)
