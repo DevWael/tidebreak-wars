@@ -13,15 +13,15 @@ public sealed partial class LifeView
 
     private static readonly Dictionary<string, Hand[]> Hands = new()
     {
-        ["concord-navalyard"] = [new(LifeKind.Worker, new(-9, 2.6f, 4), new(-9, 2.6f, -5)), new(LifeKind.Worker, new(8.6f, 2.6f, 10), new(8.6f, 2.6f, 1)), new(LifeKind.Worker, new(-7, 2.8f, -5), new(4, 2.8f, -5)), new(LifeKind.Worker, new(-7.4f, 2.8f, 7.5f), new(-7.4f, 2.8f, 7.5f), 1.57f, true), new(LifeKind.Worker, new(7.4f, 2.8f, 4), new(7.4f, 2.8f, 4), -1.57f, true)],
-        ["ironward-drydock"] = [new(LifeKind.Worker, new(-10, 3, 8), new(-9, 3, -3)), new(LifeKind.Worker, new(9, 3, 5), new(9, 3, -3)), new(LifeKind.Worker, new(-6, 3.2f, -3), new(5, 3.2f, -3)), new(LifeKind.Worker, new(-7, 3.2f, 6.6f), new(-7, 3.2f, 6.6f), 1.57f, true), new(LifeKind.Worker, new(7, 3.2f, 7), new(7, 3.2f, 7), -1.57f, true)],
-        ["ironward-bastion"] = [new(LifeKind.Man, new(-10.8f, 10.9f, 10), new(-7, 10.9f, 10)), new(LifeKind.Man, new(6.4f, 10.9f, 10.2f), new(6.4f, 10.9f, 7.4f))],
-        ["concord-hq"] = [new(LifeKind.Pilot, new(8.6f, 1.7f, 10.4f), new(12, 1.7f, 10.4f)), new(LifeKind.Worker, new(8.6f, 6.2f, -2), new(8.6f, 6.2f, 4))],
-        ["concord-barracks"] = [new(LifeKind.Man, new(0.6f, 5, 0.8f), new(5.2f, 5, 0.8f))],
-        ["ironward-hall"] = [new(LifeKind.Man, new(-8, 0.5f, 6.9f), new(-2.4f, 0.5f, 6.9f)), new(LifeKind.Man, new(8, 0.5f, 6.9f), new(2.4f, 0.5f, 6.9f))],
+        ["concord-navalyard"] = [new(LifeKind.Worker, new(-9, 2.6f, 4), new(-9, 2.6f, -5)), new(LifeKind.Worker, new(8.6f, 2.6f, 10), new(8.6f, 2.6f, 1)), new(LifeKind.Worker, new(-7, 2.8f, -6), new(4, 2.8f, -6)), new(LifeKind.Worker, new(-7.9f, 2.8f, 7.5f), new(-7.9f, 2.8f, 7.5f), 1.57f, true), new(LifeKind.Worker, new(7.9f, 2.8f, 4), new(7.9f, 2.8f, 4), -1.57f, true)],
+        ["ironward-drydock"] = [new(LifeKind.Worker, new(-13.5f, 3, 8), new(-12.5f, 3, -3)), new(LifeKind.Worker, new(9, 3, 5), new(9, 3, -3)), new(LifeKind.Worker, new(-6, 3.2f, -3.5f), new(5, 3.2f, -3.5f)), new(LifeKind.Worker, new(-7, 3.2f, 6.6f), new(-7, 3.2f, 6.6f), 1.57f, true), new(LifeKind.Worker, new(7, 3.2f, 7), new(7, 3.2f, 7), -1.57f, true)],
+        ["ironward-bastion"] = [new(LifeKind.Man, new(-6.3f, 7.3f, 5), new(-2.5f, 7.3f, 5)), new(LifeKind.Man, new(9.9f, 9.8f, 9.2f), new(9.9f, 9.8f, 6.4f))],
+        ["concord-hq"] = [new(LifeKind.Pilot, new(8.6f, 0.6f, 10.4f), new(12, 0.6f, 10.4f)), new(LifeKind.Worker, new(8.1f, 5, -2), new(8.1f, 5, 4))],
+        ["concord-barracks"] = [new(LifeKind.Man, new(-0.9f, 4.6f, 0.3f), new(3.7f, 4.6f, 0.3f))],
+        ["ironward-hall"] = [new(LifeKind.Man, new(-8, 0.5f, 5.9f), new(-2.4f, 0.5f, 5.9f)), new(LifeKind.Man, new(8, 0.5f, 5.9f), new(2.4f, 0.5f, 5.9f))],
         ["concord-hangar"] = [new(LifeKind.Worker, new(3.4f, 0.4f, 11.2f), new(-6, 0.4f, 11.2f))],
-        ["ironward-foundry"] = [new(LifeKind.Worker, new(-6.8f, 7.8f, 3), new(-6.8f, 7.8f, 5.2f))],
-        ["concord-goldworks"] = [new(LifeKind.Worker, new(5, 0.4f, 1), new(5, 0.4f, 7))],
+        ["ironward-foundry"] = [new(LifeKind.Worker, new(-5.3f, 7.8f, 1.5f), new(-5.3f, 7.8f, 3.7f))],
+        ["concord-goldworks"] = [new(LifeKind.Worker, new(5, 0.1f, 1), new(5, 0.1f, 7))],
         ["ironward-goldworks"] = [new(LifeKind.Worker, new(-9, 2.2f, 1.2f), new(-9, 2.2f, 2.8f))],
     };
 

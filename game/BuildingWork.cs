@@ -17,22 +17,21 @@ public partial class BuildingWork : Node3D
 
     private static readonly Dictionary<string, Thing[]> Things = new()
     {
-        ["concord-hq"] = [new(What.Crane, new(10.5f, 1.7f, 8.5f), 2.4f, 0.8f), new(What.Fan, new(-6.9f, 6.2f, -1), Size: 1.1f), new(What.Fan, new(-6.9f, 6.2f, 2), Size: 1.1f), new(What.Beacon, new(9, 13.2f, -9))],
-        ["concord-hangar"] = [new(What.Crane, new(3.6f, 0.4f, -10.8f), 2.0f, 0.85f), new(What.Beacon, new(-2, 7.2f, 9))],
-        ["concord-barracks"] = [new(What.Laundry, new(3, 5.1f, 2.3f)), new(What.Fan, new(2.2f, 5, -1.2f)), new(What.Fan, new(4.4f, 5, -1.2f))],
-        ["concord-navalyard"] = [new(What.Crane, new(10, 2.6f, -4.5f), 3.4f, 1.15f), new(What.Crane, new(-9, 2.6f, 9), 0.6f, 0.85f), new(What.Beacon, new(-13, 15.4f, 0)), new(What.Beacon, new(13, 15.4f, 0))],
-        ["concord-goldworks"] = [new(What.Crane, new(9, 2.9f, -1.2f), 0.4f, 0.8f), new(What.Beacon, new(-9.7f, 13.7f, -7.7f))],
-        ["concord-oilworks"] = [new(What.Beacon, new(-6, 14.9f, -5))],
-        ["concord-radar"] = [new(What.Beacon, new(0, 13.0f, 0))],
-        ["concord-airfield"] = [new(What.Laundry, new(-17, 0.6f, 9), 1.57f, 0.8f)],
-        ["ironward-bastion"] = [new(What.Crane, new(9, 0.6f, 12.6f), 0.9f, 1), new(What.Laundry, new(-9, 10.9f, 8.6f), 0, 0.7f)],
-        ["ironward-furnace"] = [new(What.Fan, new(-3, 6.9f, 0.6f), Size: 1.2f), new(What.Fan, new(3, 6.9f, 0.6f), Size: 1.2f)],
-        ["ironward-hall"] = [new(What.Laundry, new(-6.6f, 4.9f, 1.6f)), new(What.Laundry, new(6.8f, 5.4f, 3), 0, 0.8f)],
+        ["concord-hq"] = [new(What.Crane, new(10, 0.6f, 9), 2.4f, 0.8f), new(What.Fan, new(-6.9f, 5, -1.5f), Size: 1.1f), new(What.Fan, new(-6.9f, 4.8f, 2), Size: 1.1f)],
+        ["concord-hangar"] = [new(What.Crane, new(3.6f, 0.4f, -10.8f), 2.0f, 0.85f), new(What.Beacon, new(-2, 7.2f, 8.5f))],
+        ["concord-barracks"] = [new(What.Laundry, new(3, 4.6f, 1.8f)), new(What.Fan, new(1.2f, 4.6f, -1.2f)), new(What.Fan, new(4.9f, 4.6f, -1.2f))],
+        ["concord-navalyard"] = [new(What.Crane, new(9.5f, 2.6f, -4.5f), 3.4f, 1.15f), new(What.Crane, new(-9, 2.6f, 9), 0.6f, 0.85f), new(What.Beacon, new(-12.5f, 15.3f, 0)), new(What.Beacon, new(12.5f, 15.3f, 0))],
+        ["concord-goldworks"] = [new(What.Crane, new(9.5f, 3, -2.2f), 0.4f, 0.8f), new(What.Beacon, new(-9.7f, 13.7f, -7.7f))],
+        ["concord-oilworks"] = [new(What.Beacon, new(-6, 14.7f, -4.5f))],
+        ["concord-airfield"] = [new(What.Laundry, new(-16, 0.6f, 4.5f), 1.57f, 0.8f)],
+        ["ironward-bastion"] = [new(What.Crane, new(9, 0.6f, 12.6f), 0.9f, 1), new(What.Laundry, new(-9, 9.8f, 10.1f), 0, 0.7f)],
+        ["ironward-furnace"] = [new(What.Fan, new(-2.5f, 6.7f, 0.1f), Size: 1.2f), new(What.Fan, new(2.5f, 6.7f, 0.1f), Size: 1.2f)],
+        ["ironward-hall"] = [new(What.Laundry, new(-4.6f, 4.4f, 5.1f)), new(What.Laundry, new(6.3f, 6.3f, 3.5f), 0, 0.8f)],
         ["ironward-foundry"] = [new(What.Crane, new(12.6f, 0.6f, 9.2f), 0.9f, 1)],
         ["ironward-drydock"] = [new(What.Crane, new(9.2f, 3.0f, -5), 3.4f, 1.2f), new(What.Crane, new(9.2f, 3.0f, 9), 0.6f, 0.85f), new(What.Beacon, new(-13, 14.8f, 0)), new(What.Beacon, new(13, 14.8f, 0))],
         ["ironward-goldworks"] = [new(What.Crane, new(-10.4f, 0.5f, -1.4f), 0.4f, 0.95f)],
-        ["ironward-oilworks"] = [new(What.Fan, new(-3, 7.0f, -4.6f), Size: 1.2f)],
-        ["ironward-techworks"] = [new(What.Crane, new(-7.6f, 7.3f, 1.4f), 0.5f, 0.75f), new(What.Fan, new(7.2f, 7.3f, 3), Size: 1.1f)],
+        ["ironward-oilworks"] = [new(What.Fan, new(-3, 0.5f, -4.6f), Size: 1.2f)],
+        ["ironward-techworks"] = [new(What.Crane, new(-6.1f, 7.3f, 1.4f), 0.5f, 0.75f), new(What.Fan, new(7.2f, 0.5f, 3), Size: 1.1f)],
     };
 
     private readonly Throng[] _lists;

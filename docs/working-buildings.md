@@ -58,7 +58,17 @@ A fresh judge saw ten buildings, before and now, without being told which was wh
 
 ## What it costs
 
-COST
+60 buildings in view, old and new way switched to and fro inside one program (software graphics, all processors counted):
+
+| | Old way | New way | |
+| --- | --- | --- | --- |
+| Drawing, by night | 1608 and 1485 ms | 1645 and 1501 ms | +2.3 and +1.1 % |
+| Drawing, by day | 1417 ms | 1410 ms | none |
+| Without a picture, by night | 2.82 and 2.69 ms | 2.63 and 2.78 ms | none |
+
+The limit was 3 %. The cranes and fans were there both times in the first two rows, so they are only in the last one. **Two runs of the program cannot be compared:** on the same computer they differ by 15 %, and a first measure said +8 to 14 % for that reason.
+
+Twenty buildings put down at once: 0.7 ms of a picture on average, 5.4 ms at most. Each point of a building looks into 26 pictures at most, as before (`--budget`).
 
 ## Not reached, not proven
 
