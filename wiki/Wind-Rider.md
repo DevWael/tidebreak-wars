@@ -6,7 +6,7 @@
 <tr><td><b>Army</b></td><td><a href="Ukraine">Ukraine</a></td></tr>
 <tr><td><b>Price</b></td><td>380</td></tr>
 <tr><td><b>Time</b></td><td>10 s</td></tr>
-<tr><td><b>Strength</b></td><td>500, soldier</td></tr>
+<tr><td><b>Strength</b></td><td>620, soldier</td></tr>
 <tr><td><b>Speed</b></td><td>9.5 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>90 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Thrown charge<br>reaches 26 m</td></tr>
