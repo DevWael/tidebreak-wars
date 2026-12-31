@@ -32,19 +32,22 @@ vec3 dirtied(vec3 skin, vec3 at, vec3 way, vec4 dirt, float wet, float luck, flo
 		vec2 fan = vec2(at.z + at.x + 0.55 * at.y, at.y * 0.62 - 0.22 * at.z) + 9.0 * luck;
 		vec2 lies = textureLod(paper_map, fan * 0.21, 0.0).rg;
 		float splash = lies.r + 0.14 * (lies.g - 0.5);
-		thrown = smoothstep(0.0, 0.025, splash - 0.555 - 0.24 * max(high, 0.0) + 0.05 * back);
+		thrown = smoothstep(0.0, 0.055, splash - 0.555 - 0.24 * max(high, 0.0) + 0.05 * back);
 		// Runs: thin, long, and only below what lies there.
 		thrown = max(thrown, 0.60 * smoothstep(0.57, 0.62, run) * smoothstep(0.75, 0.05, high));
 	}
-	thick = clamp(max(thick, 0.88 * thrown), 0.0, 1.0) * some * clean * clear_ * smoothstep(2.0, 1.2, at.y) * (belt ? 0.72 : 1.0);
-	skin = mix(skin, mud_paint * mix(1.45, 0.90, wet) * (0.80 + 0.40 * grit), 0.90 * thick);
+	float runs_on = smoothstep(0.95, 0.55, at.y); // wheels wear an even coat: patches on them look like bites
+	thick = clamp(max(max(thick, 0.88 * thrown), 0.62 * runs_on), 0.0, 1.0) * some * clean * clear_ * smoothstep(2.0, 1.2, at.y) * (belt ? 0.72 : 1.0);
+	// It has grain and lumps, is darker where it is thick, and lets the light and dark of the part below through, or a wheel would lose its shape.
+	vec3 clay = mud_paint * mix(1.45, 0.90, wet) * (0.55 + 0.50 * grit + 0.45 * fine_) * (1.12 - 0.30 * thick) * mix(0.55, 1.15, smoothstep(0.0, 0.16, dot(skin, vec3(0.33))));
+	skin = mix(skin, clay, 0.88 * thick);
 	// Where the water stood it is washed below, and a pale line of silt stays when it has dried.
 	if (dirt.w > 0.0) {
 		float line = at.y - dirt.w - 0.10 * (broad - 0.5);
 		skin = mix(skin, dust_paint * 1.25, 0.62 * (1.0 - wet) * clean * down * smoothstep(0.075, 0.02, abs(line + 0.03)) * (0.6 + 0.6 * fine_));
 	}
-	// Snow: lies on what looks up, with a soft edge, and packs between the wheels.
-	float cold = dirt.z * max(up * smoothstep(0.18, 0.50, dirt.z * 0.75 + 0.35 * rough - 0.06), 0.9 * smoothstep(0.30 + 0.7 * dirt.z, 0.05 + 0.5 * dirt.z, at.y + 0.6 * (rough - 0.5)));
+	// Snow: lies on what looks up, with a soft edge. On what runs only lumps of it stick, and the steel stays dark: all white it looks like glass.
+	float cold = dirt.z * max(up * smoothstep(0.18, 0.50, dirt.z * 0.75 + 0.35 * rough - 0.06) * (1.0 - 0.75 * runs_on), 0.75 * smoothstep(0.52, 0.72, rough) * smoothstep(1.1, 0.5, at.y));
 	cold = clamp(cold * 1.5, 0.0, 0.95) * (1.0 - 0.72 * mark) * mix(0.35, 1.0, smoothstep(0.004, 0.05, dot(skin, vec3(0.33)))); // the driver keeps his glass clear
 	skin = mix(skin, vec3(0.62, 0.68, 0.75) * (0.86 + 0.2 * fine_), cold);
 	// Water: dark and shining up to where it stood, and it runs down in streaks.
