@@ -124,6 +124,8 @@ public partial class UnitModels
             if (((n + unit * 7 + k) % 4) switch { 0 => "peer", 1 => "check", 2 => "sit_down", _ => "smoke" } is var task && all.Knows(task)) return task;
         return null;
     }
+    /// <summary>What a man does now, by its name in tools/soldiers.</summary>
+    public string? DoesNow(int unit, int n = 0) => _men[unit * MostFigures + n] is { There: true } man ? man.Does : null;
     /// <summary>Whether they freeze: on a coast with snow, or while snow falls.</summary>
     public bool Cold { get; set; }
 

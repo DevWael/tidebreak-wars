@@ -42,7 +42,10 @@ public partial class Battle
             Vector3 On(float x, float y, float z) => chest * (new Vector3(x, y, z) * scale); // a place on the model, as in tools/soldiers
             switch (type.Id)
             {
-                case "volt-trooper": if (Now_(0.24f)) _effects.Coils(On(-0.135f, 2.095f, -0.29f), On(0.135f, 2.095f, -0.29f)); break;
+                case "volt-trooper":
+                    if (Now_(0.24f)) _effects.Coils(On(-0.135f, 2.095f, -0.29f), On(0.135f, 2.095f, -0.29f));
+                    if (_units.DoesNow(i) == "check" && Now_(0.09f)) _effects.Coils(On(-0.19f, 1.22f, 0.50f), On(0.19f, 1.22f, 0.50f));
+                    break;
                 case "frost-walker":
                     if (Now_(0.16f)) _effects.Mist(On(Random.Shared.NextSingle() * 0.7f - 0.35f, 1.26f, -0.385f));
                     break;

@@ -75,7 +75,7 @@ def sits(s, u, t, down=1.0):
     p = Pose(s.bones)
     breath, gaze = wave(u, 2), key(u, (0, 0), (0.12, 0.5), (0.30, 0.55), (0.42, -0.1), (0.55, -0.6), (0.75, -0.5), (0.9, 0), (1, 0)) * (k == 1)
     bow = np.sin(np.pi * k) if k < 1 else 0.0
-    p.body([0, -0.815 * k, -0.34 * k - 0.05 * bow], pitch(-0.22 * k + 0.55 * bow), pitch(0.24 * k + 0.75 * bow - 0.02 * breath) @ yaw(0.15 * gaze), pitch(0.12 + 0.35 * bow + 0.05 * wave(u, 1, 0.3)) @ yaw(gaze), (0.01 * breath,) * 2)
+    p.body([0, -0.885 * k, -0.34 * k - 0.05 * bow], pitch(-0.22 * k + 0.55 * bow), pitch(0.24 * k + 0.75 * bow - 0.02 * breath) @ yaw(0.35 * gaze), pitch(0.12 + 0.35 * bow + 0.05 * wave(u, 1, 0.3)) @ yaw(gaze), (0.01 * breath,) * 2)
     p.leg(1, [0.15 + 0.03 * k, 0, 0.36 * k], -0.05 * k, out=0.22, pole=[0.24, 0.5 * k, 1])
     p.leg(-1, [-0.15 - 0.03 * k, 0, 0.24 * k], 0.0, out=0.26, pole=[-0.26, 0.5 * k, 1])
     c = p.r[CHEST]
@@ -97,6 +97,10 @@ def sits(s, u, t, down=1.0):
         q = facing([0.98, 0.16 - 0.35 * (1 - k), 0.12 + 0.4 * (1 - k)], [0.0, 1, 0.55])
         p.hold(WEAPON, s.place(p, [-0.16, 1.120 - 0.02 * k, 0.235 + 0.17 * k]), q)
         s.both(p, (-0.90, -0.45, -0.30), (0.75, -0.75, 0.0))
+        lift = key(u, (0, 0), (0.40, 0), (0.50, 1), (0.66, 1), (0.76, 0), (1, 0)) * (k == 1)
+        if lift > 0:    # he pushes his helmet back
+            h, w = p.r[HEAD], p.r[WEAPON]
+            p.arm(1, p.on(WEAPON, s.grip2) * (1 - lift) + (p.p[HEAD] + h @ np.array([0.075, 0.205, 0.145])) * lift + c @ np.array([0.06, 0, 0.10]) * np.sin(np.pi * lift), unit((1 - lift) * (w @ [-0.62, 0.66, 0.30]) + lift * (h @ [-0.80, 0.50, 0.10])), unit((1 - lift) * (w @ [0, 0, 1]) + lift * (h @ [0.1, -0.35, 0.95])), (0.85, -0.65 + 0.3 * lift, 0.1))
     lies(p, k)
     s.extra(p, u, t)
     return p
@@ -315,6 +319,24 @@ def stamps(s, u, t):
     return p
 
 
+def charges(s, u, t):
+    """Of him with the gloves: he lifts his hands before him, and draws them apart and together. The lightning between them is made by the game."""
+    from moves import key, stands, tails, wave
+    p = Pose(s.bones)
+    up = key(u, (0, 0), (0.10, 1), (0.88, 1), (1, 0))
+    breath, wide = wave(u, 2), 0.20 + 0.07 * wave(u, 3)
+    p.body([0.02 * wave(u), -0.030 - 0.02 * up, 0], yaw(0.05 * wave(u)), pitch(0.06 + 0.10 * up - 0.01 * breath) @ yaw(0.10 * wave(u, 1, 0.2)), pitch(0.06 + 0.22 * up) @ yaw(0.12 * wave(u, 2)), (0.03 * up, 0.03 * up))
+    p.leg(1, [0.150 + s.wide, 0, 0.10], out=0.30)
+    p.leg(-1, [-0.150 - s.wide, 0, -0.04], out=0.35)
+    c = p.r[CHEST]
+    for side, arm in ((1, ARM_L), (-1, ARM_R)):
+        low, high = p.p[arm] + c @ np.array([side * 0.20, -0.42, 0.20]), s.place(p, [side * wide, 1.200 + 0.05 * side * wave(u, 2, 0.1), 0.420])
+        p.arm(side, low * (1 - up) + high * up, unit((1 - up) * (c @ [side * 0.10, -0.75, 0.65]) + up * (c @ [-side * 0.35, 0.30, 0.90])), unit((1 - up) * (c @ [-side * 0.8, 0.3, 0.5]) + up * (c @ [-side * 0.2, 1.0, -0.2])), (side * 0.9, -0.5, -0.3))
+    tails(p, 0.02)
+    s.extra(p, u, t)
+    return p
+
+
 def all_of(s):
     """Name: (seconds, rows a second, does it go round, how he looks at each part)."""
     from moves import Clay, Exo, Lance, Launcher, Rider, Tool
@@ -322,6 +344,8 @@ def all_of(s):
         return {}
     if not armed(s):    # heroes and special soldiers: calm, and each in his own bearing
         out = dict(easy=(9.0, 5, True, lambda u, t: easy(s, u, t)), gaze=(5.0, 5, True, lambda u, t: gazes(s, u, t)))
+        if s.__class__.__name__ == "Gloves":
+            out |= dict(check=(6.0, 9, True, lambda u, t: charges(s, u, t)))
         return out if isinstance(s, Exo) else out | dict(duck=(1.8, 8, True, lambda u, t: ducks(s, u, t)))
     out = dict(
         dash=(0.72, 24, True, lambda u, t: dashes(s, u, t)),
@@ -339,6 +363,6 @@ def all_of(s):
     out |= dict(peer=(8.0, 6, True, lambda u, t: peers(s, u, t)), stamp=(3.6, 14, True, lambda u, t: stamps(s, u, t)))
     if not isinstance(s, (Tool, Launcher, Lance)):
         out |= dict(check=(7.0, 9, True, lambda u, t: checks(s, u, t)))
-    if not isinstance(s, Tool):
+    if not isinstance(s, (Tool, Lance)):    # through a mask nobody smokes
         out |= dict(smoke=(8.0, 6, True, lambda u, t: smokes(s, u, t)))
     return out
