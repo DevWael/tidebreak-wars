@@ -101,9 +101,9 @@ On Easy and Admiral, small maps only, 60 matches for each: all between 38% and 6
 
 **The big maps were counted again on December 31, 2026.** The game puts two players on neighbouring places from a list of pairs (`src/Rules/UsualSeats.cs`), and four in a row. The first counts had them as far apart as possible, because the match tool did that. Now both take the same list, and the unions change places between the two matches of each pair. The self-test (`starts`) holds the usual match of the menu against the one of the tool, field by field. The word `apart` brings the old places back.
 
-By chance alone a number can be 6.5 points off with 60 matches and 8 with 40, and twice that is possible. On the big maps 15 of 200 matches on Hard and 6 of 200 on Medium had no end after an hour. They count for the side that was clearly ahead, and half for each when nobody was.
+By chance alone a number can be 5.6 points off with 80 matches and 4.5 with 120, and twice that is possible. On the big maps a few matches had no end after an hour, about 6% on Hard and 2% on Medium. They count for the side that was clearly ahead, and half for each when nobody was.
 
-**The unions.** One against one NATO won 45% on Hard on the big maps (83 of 185 with an end) and 55% on the small ones (164 of 300), on Medium 57% (110 of 194) and 54% (160 of 299). Two against two on the big maps it won 57% on Medium (64 of 113) and 54% on Hard (62 of 114).
+**The unions.** One against one these numbers give NATO 45% on Hard and 49% on Medium on the big maps, 44% and 49% on the small ones. With the numbers of 0.27 it was 40% (229 of 566 with an end), 50% (392 of 787), 55% and 54%. Two against two on the big maps, with the numbers for 0.28, NATO wins 56% on both levels (64 of 114 on Medium, 62 of 111 on Hard).
 
 **Not as wished.** The wish is 40% to 60% for each country, and 36 of the 40 numbers are there. Outside: North Korea on Hard and Egypt on Medium on the big maps, Iran on Hard and Ukraine on Medium on the small ones. China on Hard on the big maps is at the edge, about 60% in five counts together. Ukraine leads after six minutes on the big maps on Hard and then falls behind the long guns of the enemy; no habit of her computer and no strength of her early units repaired that. Not counted: Easy and Admiral on the big maps, and teams of four.
 
