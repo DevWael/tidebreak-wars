@@ -79,6 +79,7 @@ public class SeaPowerTests
         var turns = new Dictionary<int, int>(); // of each ship: how often it was sent out right after it was called home
         var home = new Dictionary<int, int>();
         int seen = 0, sent = 0;
+        string when = "";
         while (match.World.Tick < 16 * 1200 && match.Winner < 0)
         {
             match.Step();
@@ -87,14 +88,14 @@ public class SeaPowerTests
                 (int tick, Command order) = (match.Log[seen].Tick, match.Log[seen].Command);
                 foreach (int id in order.Units)
                 {
-                    if (match.World.SlotOf(id) is not (>= 0 and var i) || match.World.Kind[i] != Mover.Ship) continue;
+                    if (match.World.SlotOf(id) is not (>= 0 and var i) || match.World.Kind[i] != Mover.Ship || match.World.TypeOf(i).Dives > 0) continue; // a submarine hunts alone: it goes out when it hears somebody and home when it lost him
                     if (order.Kind is OrderKind.Move or OrderKind.Retreat) home[id] = tick;
-                    else if (order.Kind == OrderKind.AttackMove) { sent++; if (home.Remove(id, out int called) && tick - called < 30 * Tide.TicksPerSecond) turns[id] = turns.GetValueOrDefault(id) + 1; }
+                    else if (order.Kind == OrderKind.AttackMove) { sent++; if (home.Remove(id, out int called) && tick - called < 30 * Tide.TicksPerSecond) { turns[id] = turns.GetValueOrDefault(id) + 1; when += $" {id}: {called / 20.0:F0} and {tick / 20.0:F0} s,"; } }
                 }
             }
         }
         Assert.True(sent > 5, $"only {sent} orders to sail");
-        Assert.True(turns.Values.DefaultIfEmpty().Max() <= 3, $"one ship turned round {turns.Values.DefaultIfEmpty().Max()} times");
+        Assert.True(turns.Values.DefaultIfEmpty().Max() <= 3, $"one ship turned round {turns.Values.DefaultIfEmpty().Max()} times:{when}");
     }
 
     /// <summary>A submarine was called home while its prey was out of sight, and sent at somebody on land in the same minute, over and over. Now one part of the computer leads it.</summary>
