@@ -76,6 +76,8 @@ public sealed partial class Builder
         _gentle = IsGentle(match.Setup, player);
         if (_gentle) _habits = _habits with { Attack = FirstParty, Most = SmallArmy, Idle = Slowly };
         _habits = _habits with { Attack = _habits.Attack * _character.Army / 100, Guards = Math.Max(1, _habits.Guards * _character.Guards / 100), Extractors = _habits.Extractors + _character.Vents };
+        (_pumpsSince, _shuns) = (new int[_world.Map.Vents.Length], new int[_world.Map.Vents.Length]);
+        Array.Fill(_pumpsSince, -1);
         (_thoughts, _restsUntil, _bare, _groundless) = (Of(match, player, level), new int[_world.X.Length], new long[_world.Types.Count], new int[_world.Types.Count]);
         _start = _world.StartOf(player);
         _turned = _world.Map.IsTurned(_start);
@@ -247,6 +249,7 @@ public sealed partial class Builder
     /// <summary>Looks for a place around the middle of the base, a few each time, and goes on further out the next time.</summary>
     private void PlaceReady()
     {
+        NoteVents();
         if (PlacesMany) { PlaceAll(); return; }
         // A new command structure comes before everything else that waits.
         foreach (Job job in Me.Queue.Where(j => j.Ready).OrderBy(j => j.Type == _command ? 0 : 1).ToArray())
@@ -330,7 +333,7 @@ public sealed partial class Builder
     {
         int best = -1;
         for (int v = 0; v < _world.Map.Vents.Length; v++)
-            if ((_many ? MayPump(v) : _match.Owner[v] == _side && _match.Extractors[v] < 0) && (best < 0 || Far(Base, _world.Map.Vents[v].Cell) < Far(Base, _world.Map.Vents[best].Cell))) best = v;
+            if ((_many ? MayPump(v) : _match.Owner[v] == _side && _match.Extractors[v] < 0) && IsWorthIt(v) && (best < 0 || Far(Base, _world.Map.Vents[v].Cell) < Far(Base, _world.Map.Vents[best].Cell))) best = v;
         return best;
     }
 
@@ -339,7 +342,7 @@ public sealed partial class Builder
     {
         if (_many) return WantsExtractor();
         int free = 0;
-        for (int v = 0; v < _world.Map.Vents.Length; v++) if (_match.Owner[v] == _side && _match.Extractors[v] < 0) free++;
+        for (int v = 0; v < _world.Map.Vents.Length; v++) if (_match.Owner[v] == _side && _match.Extractors[v] < 0 && IsWorthIt(v)) free++;
         for (int p = 0; p < _match.Players.Length; p++) if (_match.Setup.Players[p].Side == _side) free -= _match.Players[p].Queue.Count(j => j.Type == _extractor);
         return free > 0;
     }
@@ -903,7 +906,8 @@ public sealed partial class Builder
             }
         }
         if (intruder < 0) return;
-        int[] guards = [.. _mine.Where(i => _role[i] == Post.Army && !Rests(i) && _world.TypeOf(i).Damage > 0 && !_world.TypeOf(i).Jet && !_world.TypeOf(i).OnlySinks && _world.Aim[i] < 0 && _world.Tick - _sentAt[i] > 5 * Second && MayGo(i, intruder))];
+        // Submarines are led by Prowl, and against ships by RepelShips: from here they were sent out again each time they had just been called home.
+        int[] guards = [.. _mine.Where(i => _role[i] == Post.Army && !Rests(i) && _world.TypeOf(i) is { Damage: > 0, Dives: 0 } && !_world.TypeOf(i).Jet && !_world.TypeOf(i).OnlySinks && _world.Aim[i] < 0 && _world.Tick - _sentAt[i] > 5 * Second && MayGo(i, intruder))];
         if (guards.Length == 0) return;
         foreach (int i in guards) _sentAt[i] = _world.Tick;
         Give(OrderKind.AttackMove, intruder, guards, cautious: true);
