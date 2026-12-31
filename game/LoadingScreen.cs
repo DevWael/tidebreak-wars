@@ -113,7 +113,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
             card.GetParent<Control>().SizeFlagsVertical = SizeFlags.ShrinkEnd; // no taller than who stands in it
             // Who plays for himself needs no name of a team above his own: his sign stands before his face.
             bool single = players.Length == 1;
-            float face = single && Sides.Count <= 4 ? 88 : 58;
+            float face = single && Sides.Count <= 4 ? Menu.Tight ? 72 : 88 : 58;
             HBoxContainer? head = single ? null : Menu.Row(card, 10);
             head?.AddChild(new SignMark(side, 10));
             if (head != null) Menu.Tag(head, side == Sides.Own ? players.Length == 1 ? Mine(players[0]) : LooksOn ? T($"Team {SignNames[(int)Sides.SignOf(side)]}") : T("Your team") : T($"Team {SignNames[(int)Sides.SignOf(side)]}"), Sides.Ink(Sides.Colour(side)), Kit.Text);
@@ -125,7 +125,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
                 HBoxContainer line = Menu.Row(list, 10);
                 if (single) line.AddChild(new SignMark(side, 10));
                 if (Settings.CommanderTalk != CommanderTalk.Off && Sides.NationOf(p) is { } from && CommanderFace.Portrait(from) != null) line.AddChild(new CommanderFace(from) { CustomMinimumSize = new Vector2(face, face), SizeFlagsVertical = SizeFlags.ShrinkCenter });
-                bool narrow = Menu.Tight && Sides.Count > 4 && line.GetChildCount() > 0; // with the largest text a face takes the room of the flag, and the country is written
+                bool narrow = Menu.Tight && Sides.Count > 3 && line.GetChildCount() > 0; // with the largest text a face takes the room of the flag, and the country is written
                 if (!narrow && Sides.NationOf(p) is { } nation) line.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(48, 31) });
                 line.AddChild(new ColorRect { Color = Sides.ColourOf(p), CustomMinimumSize = new Vector2(6, 31), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
                 VBoxContainer words = Menu.Column(line, -4, true);
