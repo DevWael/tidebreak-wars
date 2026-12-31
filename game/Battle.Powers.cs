@@ -20,7 +20,8 @@ public partial class Battle
 
     private void SetUpStrikes()
     {
-        AddChild(Strikes = new StrikeView(_terrain, _effects));
+        AddChild(Strikes = new StrikeView(_terrain, _effects, _plumes));
+        _ = Strikes.Marks; // made now, and not when the first one falls
         AddChild(_aim = new TargetArea(_terrain, new Color("ffb52e")));
         var above = new CanvasLayer { Layer = 0 };
         AddChild(above);

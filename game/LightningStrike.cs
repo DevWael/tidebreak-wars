@@ -16,7 +16,7 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
 
     public override bool Draw(StrikeState strike, bool over, in Moment at)
     {
-        Flash = Shake = Hush = 0;
+        Flash = Shake = Hush = Dazzle = 0;
         Opens = !over;
         float age = at.Now - Seconds(strike.Start), warning = Seconds(strike.Power.Warning), since = age - warning, lasts = Seconds(strike.Power.Lasts), wide = strike.Power.Reach / 1000f;
         Vector3 middle = strike.Places[0];
@@ -31,8 +31,8 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
             float ring = 0.35f + 0.65f * Mathf.Sqrt(p.B), reach = ring * wide * 1.12f * grown, turn = p.A * Mathf.Tau + clock * 0.22f * (1.3f - 0.8f * p.B);
             Vector3 place = middle + new Vector3(Mathf.Cos(turn) * reach, High + 13 * p.C + 5 * Mathf.Sin(clock * 0.5f + p.D * 9), Mathf.Sin(turn) * reach);
             float shine = lit * Mathf.Exp(-place.DistanceTo(struck) / 26);
-            Color colour = new Color(0.085f, 0.100f, 0.125f).Lerp(new Color(0.27f, 0.30f, 0.34f), p.C * 0.8f) + new Color(0.75f, 0.85f, 1.1f) * shine;
-            return (place, 10 + 8 * p.D, colour with { A = (0.10f + 0.34f * Mathf.SmoothStep(0.55f, 1, ring)) * thick });
+            Color colour = new Color(0.045f, 0.055f, 0.075f).Lerp(new Color(0.20f, 0.23f, 0.27f), p.C * 0.8f) + new Color(0.75f, 0.85f, 1.1f) * shine;
+            return (place, 10 + 8 * p.D, colour with { A = (0.15f + 0.40f * Mathf.SmoothStep(0.55f, 1, ring)) * thick });
         });
         _drops.Tell("strength", Mathf.SmoothStep(warning - 4, warning, age) * Mathf.SmoothStep(lasts + 3, lasts, since));
         _drops.Tell("floor_y", Math.Max(middle.Y, at.Level));
@@ -45,13 +45,18 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
             if (gone > 0.6f) continue;
             _bolt.Strike(place, High, hit.Tick);
             Effects.Strike(place, at.Level > ground + 0.3f);
-            if (at.Level <= ground) { Terrain.Trails.Stain(place, 3.5f, false, 230); Marks.Burn(StrikeMarks.Kind.Star, place, 9.5f, Seconds(hit.Tick), 30); Terrain.Scenery?.Fell(place, 6, true, 0.1f); }
+            Effects.Glow(place + Vector3.Up * 3, 34, new Color(0.75f, 1.0f, 1.8f), 0.22f);
+            Shock.Send(place, 0.045f);
+            if (at.Level > ground + 0.3f) Plumes.Column(place, 3.4f); else { Effects.Explode(place, 1.3f); if (_landed % 2 == 0) Plumes.Fire(place, 1.7f, 26); }
+            if (at.Level <= ground) { Terrain.Trails.Stain(place, 3.5f, false, 230); Marks.Burn(StrikeMarks.Kind.Star, place, 13, Seconds(hit.Tick), 80); Terrain.Scenery?.Fell(place, 9, true, 0.15f); }
         }
         float now = last < 0.6f ? Mathf.Exp(-last / 0.17f) : 0;
         _bolt.Show(last);
         (_light.Visible, _light.LightEnergy, _light.Position) = (now > 0.05f, 16 * now, struck with { Y = 26 });
         Flash = 0.13f * now * Nearness(struck with { Y = 0 }, at.Focus, 240);
         Shake = 0.8f * now * Nearness(struck with { Y = 0 }, at.Focus, 200);
+        // It is dusk under it, and for a moment before each bolt the eye has got used to that.
+        Dazzle = 0.46f * thick * Nearness(middle, at.Focus, 240) * (1 - 0.7f * now);
         Hum("rain", middle, 0.8f * thick, 1, at);
         return !over || since < lasts + 6 && strike.Done > 0;
     }

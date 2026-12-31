@@ -3,7 +3,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 #include "res://fog.gdshaderinc"
 #include "res://night.gdshaderinc"
 
-// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash), age in seconds, age from 0 to 1, a number of its own.
+// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash, 4 burnt for ever, 5 mud), age in seconds, age from 0 to 1 (4: how hot it was), a number of its own.
 uniform sampler2D shape_map : filter_linear, repeat_disable; // height of the ground, see Terrain
 uniform vec4 world;
 varying vec2 at;
@@ -30,7 +30,7 @@ vec3 hot(float heat) {
 }
 
 void fragment() {
-	float far = length(at), age = mark.y, leaves = smoothstep(1.0, 0.75, mark.z);
+	float far = length(at), age = mark.y, leaves = mark.x > 3.5 && mark.x < 4.5 ? 1.0 : smoothstep(1.0, 0.75, mark.z);
 	vec2 lumps = texture(paper_map, place.xz / 23.0 + mark.w).rg, fine = texture(paper_map, place.zx / 6.5).rg;
 	float cracks = pow(clamp(1.0 - 3.2 * abs(lumps.x + 0.35 * fine.x - 0.68), 0.0, 1.0), 3.0);
 	vec3 colour = vec3(0.0);
@@ -56,6 +56,26 @@ void fragment() {
 		float heat = exp(-age / 3.2) * body;
 		colour = vec3(0.022, 0.020, 0.022) + hot(heat) + vec3(0.35, 0.75, 1.9) * body * exp(-age / 0.7);
 		cover = body * 0.95;
+	} else if (mark.x > 4.5) {
+		// What a flood leaves: brown mud with puddles that shine, and it dries up from its edge.
+		float edge = smoothstep(1.0, 0.45, far + 0.7 * (lumps.x - 0.5) + 0.3 * (fine.x - 0.5) + 0.35 * mark.z), puddle = smoothstep(0.52, 0.60, 0.6 * lumps.y + 0.4 * fine.y) * smoothstep(0.8, 0.2, mark.z);
+		vec3 half_way = normalize(normalize(CAMERA_POSITION_WORLD - place) + vec3(0.45, 0.74, 0.50));
+		float shine = pow(max(0.0, dot(normalize(vec3(0.25 * (fine.x - 0.5), 1.0, 0.25 * (lumps.x - 0.5))), half_way)), 24.0);
+		colour = mix(vec3(0.078, 0.053, 0.030), vec3(0.130, 0.140, 0.125), puddle) * (0.7 + 0.6 * fine.x) + vec3(0.30, 0.34, 0.36) * shine * (0.15 + puddle) * (1.0 - night.x);
+		colour *= mix(vec3(1.0), LEFT, night.x);
+		cover = edge * mix(0.78, 0.9, puddle) * smoothstep(0.5, 4.0, age);
+	} else if (mark.x > 3.5) {
+		// Earth that was burnt black and thrown outwards in rays, brown and singed further out. Between the rays the grass still stands.
+		float round_ = atan(at.y, at.x) / TAU;
+		float rays = 0.60 * textureLod(paper_map, vec2(round_ * 2.0 + mark.w, far * 0.07), 0.0).r + 0.40 * textureLod(paper_map, vec2(round_ * 7.0 - mark.w, far * 0.16), 0.0).g;
+		float reach = far + 1.5 * (0.5 - rays) * smoothstep(0.15, 0.8, far) + 0.30 * (0.5 - lumps.x);
+		float burnt = smoothstep(0.74, 0.36, reach), singed = smoothstep(0.98, 0.50, reach);
+		colour = mix(vec3(0.120, 0.086, 0.050), vec3(0.019, 0.016, 0.014), burnt) * (0.55 + 0.9 * fine.x);
+		colour = mix(colour, vec3(0.105, 0.100, 0.095), 0.55 * burnt * smoothstep(8.0, 45.0, age) * smoothstep(0.52, 0.72, 0.6 * lumps.y + 0.4 * fine.y)); // ash
+		colour *= mix(vec3(1.0), LEFT, night.x);
+		float heat = (0.80 * cracks * burnt * exp(-age / 11.0) + 0.75 * smoothstep(0.45, 0.05, reach) * exp(-age / 3.5)) * mark.z;
+		colour += hot(clamp(heat, 0.0, 1.0));
+		cover = max(0.94 * burnt, 0.70 * singed) * smoothstep(0.0, 0.35, age) * smoothstep(1.0, 0.86, far);
 	} else if (mark.x > 2.5) {
 		// Ash lies in soft drifts, pale on top of dark.
 		float drift = smoothstep(0.30, 0.75, 0.55 * lumps.x + 0.45 * fine.x);

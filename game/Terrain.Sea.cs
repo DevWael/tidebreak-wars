@@ -13,6 +13,10 @@ public partial class Terrain
     private float _overcast, _flash;
     private Color _sunNow = Colors.White;
 
+    /// <summary>How hard the sea comes in now, 0 to 1, and how deep the place is over which its last great wave stands, in m; below -5 there is none.</summary>
+    internal float Rush { get; set; }
+    internal float LastWave { get; set; } = -9;
+
     /// <summary>The swell of this map, or null while it is worked out.</summary>
     public SeaField? Swell => _field.IsCompletedSuccessfully ? _field.Result : null;
     /// <summary>The time of the waves in s. It stands still while somebody holds the sea.</summary>
@@ -64,6 +68,8 @@ public partial class Terrain
             glitter = new Vector4(there.X, there.Y, there.Z, _sun.LightEnergy * 0.5f * (1 - _overcast));
         }
         _drift += delta * 5.5;
+        _water.Tell("rush", Rush);
+        _water.Tell("last_wave", LastWave);
         foreach (ShaderMaterial part in both)
         {
             part.Tell("flow", _flow);

@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The Thousand Wings: drones rise from their hive, circle over an area like birds, and dive one after the other.</summary>
 public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
-    private const float Height = 24, Size = 2.1f;
+    private const float Height = 24, Size = 3.1f;
     private sealed class Wing { public Vector3 Place, Way = Vector3.Forward; public float Bank; public bool Seen; }
     private readonly Dictionary<int, Wing> _wings = [];
     private MultiMesh? _drones;
@@ -32,7 +32,7 @@ public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : Stri
 
     public override bool Draw(StrikeState strike, bool over, in Moment at)
     {
-        Flash = Shake = Hush = 0;
+        Flash = Shake = Hush = Dazzle = 0;
         if (_drones == null)
         {
             _drones = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = Shape(), InstanceCount = strike.Power.Shots, VisibleInstanceCount = 0 };
@@ -73,6 +73,8 @@ public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : Stri
                 if (way.IsFinite() && way.LengthSquared() > 0.5f) wing.Way = way;
             }
             Basis turn = Basis.LookingAt(-wing.Way, Math.Abs(wing.Way.Y) > 0.98f ? Vector3.Forward : Vector3.Up) * new Basis(Vector3.Back, -wing.Bank);
+            // One that dives draws a line of smoke down the sky, so the eye follows it to where it hits.
+            if (dives) Effects.Trace(wing.Place, wing.Way, 26, 1.8f, at.Delta);
             _drones.SetInstanceTransform(shown++, new Transform3D(turn.Scaled(Vector3.One * Size), wing.Place));
         }
         _drones.VisibleInstanceCount = shown;
@@ -87,8 +89,21 @@ public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : Stri
             Hit hit = strike.Landed[_landed];
             if (at.Now - Seconds(hit.Tick) > 0.6f) continue;
             var place = new Vector3(hit.X / 1000f, Math.Max(Terrain.Land.HeightAt(hit.X / 1000f, hit.Y / 1000f), at.Level) + 1, hit.Y / 1000f);
-            Effects.Explode(place, 0.75f);
+            Effects.Explode(place, 1.45f);
+            Effects.Glow(place + Vector3.Up * 2, 17, new Color(1.4f, 0.85f, 0.4f), 0.28f);
+            Shock.Send(place, 0.035f);
+            if (place.Y > at.Level + 1.2f)
+            {
+                Terrain.Trails.Stain(place, 5, false, 235);
+                Marks.Burn(StrikeMarks.Kind.Heat, place, 4.5f, at.Now, 14);
+                Terrain.Scenery?.Fell(place, 7, true, 0.2f);
+                if (_landed % 3 == 0) Plumes.Fire(place, 1.5f, 24);
+            }
         }
+        // Under the flock it gets a little darker.
+        float near = Nearness(strike.At, at.Focus, 260);
+        Dazzle = over ? 0 : 0.34f * near * Mathf.SmoothStep(warning - 6, warning, age);
+        if (strike.Landed.Length > 0) Shake = 0.8f * near * Mathf.Exp((Seconds(strike.Landed[^1].Tick) - at.Now) / 0.2f);
         return !over;
     }
 }
