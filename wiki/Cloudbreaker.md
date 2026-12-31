@@ -45,8 +45,6 @@ Lasts 10 s; ready again after 45 s.
 - Use it to defend, too. A circle over your own base is a strong roof.
 - The ability doubles the fire for ten seconds.
 
-![Cloudbreaker in battle](images/battle-cloudbreaker.webp)
-
 ## What beats it and what it beats
 
 | Strong against | Weak against |

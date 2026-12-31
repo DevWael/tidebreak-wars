@@ -42,8 +42,6 @@ A player has only one.
 - It has guns against aircraft, but not many.
 - Bring it home before it is in trouble. It is slow.
 
-![Sky Carrier in battle](images/battle-sky-carrier.webp)
-
 ## What beats it and what it beats
 
 | Strong against | Weak against |

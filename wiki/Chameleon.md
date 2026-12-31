@@ -41,8 +41,6 @@ Its first shot from there does 80% more. Then leaves fly off, and everybody know
 - After the shot drive away, stand still somewhere else, be a rock.
 - Watch the land when you play against it: that tree was not there before.
 
-![Chameleon in battle](images/battle-chameleon.webp)
-
 ## What beats it and what it beats
 
 | Strong against | Weak against |

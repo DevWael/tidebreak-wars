@@ -36,8 +36,6 @@ The Great Light turns the lamp up. For eight seconds all enemies nearby shoot at
 
 <br clear="right">
 
-![Longlight from near](images/near-longlight.webp)
-
 ## The plan
 
 ![Longlight from the side, the front and above](images/plan-longlight.webp)

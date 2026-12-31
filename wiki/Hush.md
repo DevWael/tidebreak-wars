@@ -31,8 +31,6 @@ Lasts 8 s; ready again after 35 s.
 
 <br clear="right">
 
-![Hush from near](images/near-hush.webp)
-
 ## The plan
 
 ![Hush from the side, the front and above](images/plan-hush.webp)
@@ -43,8 +41,6 @@ Lasts 8 s; ready again after 35 s.
 - Take it along against [Grenadiers](Grenadiers), [drone trucks](Drone-Truck) and [Hornets](Hornets).
 - The ability makes the silence half as wide again for eight seconds.
 - Let it hang over an important building when hackers are around.
-
-![Hush in battle](images/battle-hush.webp)
 
 ## What beats it and what it beats
 

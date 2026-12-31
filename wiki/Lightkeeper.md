@@ -45,8 +45,6 @@ Lasts 6 s; ready again after 30 s.
 - Press the key when the great salvo comes: it works twice as fast for six seconds.
 - Keep it in the middle. It has no other weapon.
 
-![Lightkeeper in battle](images/battle-lightkeeper.webp)
-
 ## What beats it and what it beats
 
 | Strong against | Weak against |

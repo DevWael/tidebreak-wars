@@ -19,6 +19,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from wiki import WITHOUT
 from wiki_draw import drawn, path_of, shape
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,7 +28,7 @@ OUT = ROOT / "wiki/images"
 PARTNER = {"usa": "russia", "france": "china", "germany": "russia", "pakistan": "iran", "ukraine": "russia", "russia": "usa", "china": "france", "egypt": "germany", "north-korea": "usa", "iran": "pakistan"}
 DAY = "--sun=30,62,fff0d8,3.2,2c5f92,cfe0e6"
 # Places on the usual coast of the stage, x and z in m. The camera looks to the north-west, over the water.
-FLATS, FIGHTS = [(250, 240), (262, 262), (290, 292), (277, 250)], [(272, 252), (322, 352)]
+FLATS, FIGHTS = [(250, 240), (262, 262), (290, 292)], [(268, 256)]
 GRASS, SEA, SEA_FIGHTS = [(206, 336)], [(200, 250), (160, 232), (178, 282)], [(196, 246)]
 
 
@@ -59,7 +60,12 @@ def flies(unit):
     return int(found[1]) if found else 0
 
 
+GIANTS = {"longlight": (30, 60), "domna": (34, 50)}
+
+
 def size(unit):
+    if unit["id"] in GIANTS:
+        return GIANTS[unit["id"]]
     try:
         corners = shape(path_of(unit["model"]), drawn(unit["model"]))[0].reshape(-1, 3)
     except StopIteration:
@@ -73,7 +79,7 @@ def size(unit):
 
 
 def sort(unit):
-    return "sea" if unit["mover"] == "ship" or unit["armour"] == "hull" else "grass" if unit["mover"] == "fixed" else "flats"
+    return "open" if unit["id"] in GIANTS else "sea" if unit["mover"] == "ship" or unit["armour"] == "hull" else "grass" if unit["mover"] == "fixed" else "flats"
 
 
 def near(unit, place):
@@ -83,7 +89,7 @@ def near(unit, place):
     if unit["mover"] == "fixed":
         far, turn, steep, aim = max(long * 1.9, high * 2.2) + 8, 0.62, 13, high * 0.42
     elif unit["mover"] == "air":
-        far, turn, steep, aim = long * 1.75 + 4, 1.0, 4, 0.4
+        far, turn, steep, aim = long * 1.4 + 4, 1.0, 4, 0.4
     elif unit["mover"] == "foot":
         far, turn, steep, aim = 10.5, 0.95, 7, 1.5
     else:
@@ -91,6 +97,8 @@ def near(unit, place):
     face = 90 if unit["mover"] == "fixed" else 55
     if unit["mover"] == "ship":
         aim, far = high * 0.30, far * 0.92
+    if unit["id"] in GIANTS:
+        return f"{unit['id']},{side(unit)},{x},{z},1,100,0,{face}", f"14,@NUMBER,0,{high * 1.75:.0f},near-{unit['id']},0.62,5,45", f"near-{unit['id']}:{high * .45:.0f}"
     if unit["mover"] != "fixed":
         turn = -0.75 if unit["mover"] == "foot" else 0.62
         view = f"{0 if unit['mover'] == 'air' else 1},@NUMBER,0,{far:.1f},near-{unit['id']},{turn},{steep},40"
@@ -128,22 +136,30 @@ def battle(unit, place):
         view[0], view[1], view[3], view[4] = "3", f"{x + long * .3:.0f}", f"{float(view[3]) * 1.12 + 6:.1f}", f"battle-{unit['id']}"
         others = ";".join(f"{foe},{1 - me},{x + gap + n * 5:.0f},{z + 13 - n * 11},1,100,0,190" for n, foe in enumerate(foes(unit)))
         return f"{unit['id']},{me},{x},{z},1,{100 if unit['weapon'] else 62},0,90;{others}", ",".join(view), f"battle-{unit['id']}:+{high * .35:.1f}"
-    way = math.radians(18)
-    others = []
+    # Everybody looks to the north-west, so the sun stands behind the camera and the sea behind the enemy.
+    face, foot = 200, unit["mover"] == "foot"
+    way, others = math.radians(face), []
+    gap = 20 if foot else gap
     for n, foe in enumerate(foes(unit)):
-        off = (n - (len(foes(unit)) - 1) / 2) * 13
-        others.append(f"{foe},{1 - me},{x + gap * math.cos(way) - off * math.sin(way):.0f},{z + gap * math.sin(way) + off * math.cos(way):.0f},1,100,0,198")
-    far = 12 if unit["mover"] == "foot" else long * 1.35 + 8
-    aim = f"{0 if unit['mover'] == 'air' else high * 0.4 + 0.4:.1f}"
-    # Over its shoulder, to the enemy.
-    return f"{unit['id']},{me},{x},{z},1,100,1,18;{mate}" + ";".join(others), f"{1.2 if unit['mover'] == 'air' else 3},@NUMBER,0,{far:.1f},battle-{unit['id']},{2.35},{12 if unit['mover'] != 'air' else 6},50", f"battle-{unit['id']}:{aim}"
+        off = (n - (len(foes(unit)) - 1) / 2) * 13 - (4 if foot else 0)
+        others.append(f"{foe},{1 - me},{x + gap * math.cos(way) - off * math.sin(way):.0f},{z + gap * math.sin(way) + off * math.cos(way):.0f},1,{70 if foot else 100},0,{face - 180}")
+    if mate:
+        kind, back = mate.split(",")[0], (3 + long * .4, 6 + long * .8) if unit["weapon"] else (-9, 9)
+        mate = f"{kind},{me},{x - back[0] * math.cos(way) - back[1] * math.sin(way):.0f},{z - back[0] * math.sin(way) + back[1] * math.cos(way):.0f},1,100,0,{face};"
+    far = 9 if foot else high * 1.9 if unit["id"] in GIANTS else long * 1.35 + 8
+    aim = 1.3 if foot else 0 if unit["mover"] == "air" else high * 0.4 + 0.4
+    when = 14 if unit["id"] in GIANTS else 1 if foot else (0.3 if 'jet' in unit["traits"] else 0.7) if unit["mover"] == "air" else 2.2
+    return f"{unit['id']},{me},{x},{z},1,{400 if foot or unit["mover"] == "air" else 100},1,{face};{mate}" + ";".join(others), f"{when},@NUMBER,0,{far:.1f},battle-{unit['id']},{TURN},{9 if foot else 12 if unit['mover'] != 'air' else 6},50", f"battle-{unit['id']}:{aim:.1f}"
+
+
+TURN = 2.35  # of the camera round the unit in a battle, counted from where it looks
 
 
 def shoot(work, options):
     number, (kind, land, name, some) = work
     draft = "--draft" in options
     own = scenes()
-    places = {"near": {"flats": FLATS, "grass": GRASS, "sea": SEA}, "battle": {"flats": FIGHTS, "grass": GRASS, "sea": SEA_FIGHTS}}[kind][land]
+    places = {"near": {"flats": FLATS, "open": FLATS[1:2], "grass": GRASS, "sea": SEA}, "battle": {"flats": FIGHTS, "open": FIGHTS, "grass": GRASS, "sea": SEA_FIGHTS}}[kind][land]
     units, views, aims, more = [], [], [], []
     count = 0
     for unit, place in zip(some, places):
@@ -186,6 +202,8 @@ def main():
     jobs = int(next((a[7:] for a in options if a.startswith("--jobs=")), 3))
     own, groups = scenes(), {}
     for unit in UNITS.values():
+        if unit["id"] in WITHOUT or unit["role"] == "isle":
+            continue
         if names and unit["id"] not in names:
             continue
         for kind in kinds:
@@ -193,7 +211,7 @@ def main():
                 continue
             key = (kind, sort(unit), country(unit)) + ((unit["id"],) if (unit["id"], kind) in own else ())
             groups.setdefault(key, []).append(unit)
-    room = {("near", "flats"): 4, ("near", "grass"): 1, ("near", "sea"): 3, ("battle", "flats"): 2, ("battle", "grass"): 1, ("battle", "sea"): 1}
+    room = {("near", "flats"): 3, ("near", "open"): 1, ("battle", "open"): 1, ("near", "grass"): 1, ("near", "sea"): 3, ("battle", "flats"): 1, ("battle", "grass"): 1, ("battle", "sea"): 1}
     work = [(*key[:3], some[n:n + room[key[:2]]]) for key, some in groups.items() for n in range(0, len(some), room[key[:2]])]
     with ThreadPoolExecutor(jobs) as pool:
         for text in pool.map(lambda w: shoot(w, options), enumerate(work)):

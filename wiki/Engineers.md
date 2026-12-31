@@ -43,8 +43,6 @@ Lasts 8 s; ready again after 40 s; works 18 m around.
 - To take a building, shoot it below half of its strength first. A main building has to fall below a quarter. Then send the crew in, with soldiers around it.
 - A crew at home repairs what bombers left.
 
-![Engineers in battle](images/battle-engineers.webp)
-
 ## What beats it and what it beats
 
 | Strong against | Weak against |

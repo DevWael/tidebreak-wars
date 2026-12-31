@@ -39,8 +39,6 @@ Whoever does not move is hard to see. A Longshot who lies still for two seconds 
 - Keep one or two, not ten. Against vehicles they are nothing.
 - Never move while somebody looks.
 
-![Longshot in battle](images/battle-longshot.webp)
-
 ## What beats it and what it beats
 
 | Strong against | Weak against |

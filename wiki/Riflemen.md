@@ -46,8 +46,6 @@ Needs 1.5 s to begin; ready again after 1.5 s.
 - Hold a vent or a ford: press the key of the ability and they dig in.
 - A single squad at an empty corner of the map tells you what comes.
 
-![Riflemen in battle](images/battle-riflemen.webp)
-
 ## What beats it and what it beats
 
 | Strong against | Weak against |
