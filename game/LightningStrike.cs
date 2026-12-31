@@ -51,7 +51,17 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
             _bolt.Strike(place, High, hit.Tick);
             Effects.Strike(place, at.Level > ground + 0.3f);
             Effects.Glow(place + Vector3.Up * 3, 34, new Color(0.75f, 1.0f, 1.8f), 0.22f);
-            Shock.Send(place, 0.045f);
+            Shock.Send(place, _landed == 0 ? 0.30f : 0.045f, at.Level <= ground);
+            // The first one is as thick as a tower: it splits, and runs over the ground on all sides.
+            if (_landed == 0)
+                for (int n = 0; n < 6; n++)
+                {
+                    float turn = n * 1.05f + place.X, far = 12 + 5 * (n % 3);
+                    Vector3 end = place + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * far;
+                    end.Y = Math.Max(Terrain.Land.HeightAt(end.X, end.Z), at.Level) + 0.6f;
+                    Effects.Lightning(place + Vector3.Up * 2, end, 1, 3);
+                    Effects.Lightning((place + (end - place) * 1.3f) with { Y = High }, place + Vector3.Up * 6, 1.2f, 2);
+                }
             if (at.Level > ground + 0.3f) Plumes.Column(place, 3.4f); else { Effects.Explode(place, 1.3f); if (_landed % 2 == 0) Plumes.Fire(place, 1.7f, 26); }
             if (at.Level <= ground) { Terrain.Trails.Stain(place, 3.5f, false, 230); Marks.Burn(StrikeMarks.Kind.Star, place, 13, Seconds(hit.Tick), 80); Terrain.Scenery?.Fell(place, 9, true, 0.15f); }
         }
@@ -69,7 +79,7 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
         Flash = 0.13f * now * Nearness(struck with { Y = 0 }, at.Focus, 240);
         Shake = 0.8f * now * Nearness(struck with { Y = 0 }, at.Focus, 200);
         // It is dusk under it, and for a moment before each bolt the eye has got used to that.
-        Dazzle = 0.46f * thick * Nearness(middle, at.Focus, 240) * (1 - 0.7f * now);
+        Dazzle = 0.66f * thick * Nearness(middle, at.Focus, 240) * (1 - 0.7f * now);
         // The storm drives water over the ground, round and round under the cloud.
         if (thick > 0.4f)
             for (_driven += at.Delta * 34 * thick; _driven > 1; _driven--)

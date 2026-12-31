@@ -253,7 +253,15 @@ public partial class Battle
             for (int n = 0; n < 5; n++) _plumes.Ball(heart + new Vector3(Mathf.Sin(n * 1.26f) * wide * 0.42f, n % 2 * high * 0.12f, Mathf.Cos(n * 1.26f) * wide * 0.42f), 3.4f, 0.05f + 0.09f * n);
             _plumes.Ball(heart + Vector3.Up * high * 0.35f, 4.4f, 0.12f);
             for (int n = 0; n < 8; n++) _effects.Fling(heart, 40);
-            Quake(foot, 0.8f);
+            // It stands over the whole base as a tower of fire, and throws burning beams over the roofs.
+            for (int n = 0; n < 7; n++) _plumes.Puff(Plumes.Of.Blast, heart + new Vector3(3 * Mathf.Sin(n * 2.4f), 5 * n, 3 * Mathf.Cos(n * 2.4f)), Vector3.Up * (9 + 4.5f * n), 10.5f - 0.5f * n, 2, 2.5f + 0.3f * n, Plumes.Soot with { A = 1 }, 2, 0.06f * n);
+            for (int n = 0; n < 7; n++)
+            {
+                float turn = n * 2.4f + foot.X, far = wide * 1.5f + 4.5f * n;
+                _slag.Add((heart, On(foot + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * far), _clock + 0.05 * n, 1.7f + 0.07f * n));
+            }
+            Shock.Send(foot with { Y = Math.Max(foot.Y, WaterLevel) }, 0.55f, !wet);
+            Quake(foot, 1.3f);
         });
         Soon(last, () =>
         {
@@ -266,12 +274,11 @@ public partial class Battle
             for (int n = 0; n < 5; n++) _effects.Fling(heart, 44);
             _sounds.PlayAt("giant_down", foot, softer: -1);
             Quake(foot, 1.5f);
-            Shock.Send(ground, 0.34f);
             _terrain.Scenery?.Fell(foot, wide * 3.4f, true, 0.5f);
             BurnGround(foot, wide * 2.9f, 0.12f);
             if (wet) return;
             // A black column that everybody sees for a minute.
-            _plumes.Pillar(foot + new Vector3(2, 4, -wide * 0.4f), 3.6f, 55, 0.95f, 2.4f, 10);
+            _plumes.Pillar(foot + new Vector3(2, 4, -wide * 0.4f), 5.2f, 55, 0.95f, 2.4f, 10);
             for (int n = 0; n < 7; n++) _plumes.Fire(foot + new Vector3(Mathf.Sin(n * 2.4f) * wide * (0.2f + 0.10f * n), 1.6f, Mathf.Cos(n * 2.4f) * wide * (0.2f + 0.10f * n)), 1.4f + 0.35f * (n % 4), 34 + 5 * n, 1, 0.4f);
         });
     }
