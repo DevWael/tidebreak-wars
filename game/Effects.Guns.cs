@@ -85,8 +85,8 @@ public partial class Effects
             if (Rattles(gun))
             {
                 // Three small rounds; the first of them is the one that counts.
-                for (int r = 0; r < 3; r++) Add(Kind.Tracer, barrel, there + (r == 0 ? Vector3.Zero : Around(0.9f)), 0.24f + 0.08f * might, 0, flies + 0.03f, dress.Shot, wait + r * 0.045f, fly: flies, more: 6);
-                Rattle(dress, barrel, way, side, might, wait, low);
+                for (int r = 0; r < 3; r++) Add(Kind.Tracer, barrel, there + (r == 0 ? Vector3.Zero : Around(0.9f)), (0.24f + 0.08f * might) * (Naval ? 1.7f : 1), 0, flies + 0.03f, dress.Shot, wait + r * 0.045f, fly: flies, more: 6);
+                Rattle(dress, barrel, way, side, Naval ? Math.Max(1.25f, might * 1.8f) : might, wait, low);
             }
             else if (gun.DamageType == DamageType.Energy) Lance(dress, barrel, there, way, might, wait, flies);
             else
@@ -168,7 +168,7 @@ public partial class Effects
             for (int n = 0; n < Some(4); n++) Add(Kind.Smoke, from, Around(3) - up * 3, 0.5f, 1.6f, Any(0.5f, 0.9f), dress.Smoke with { A = 0.35f }, wait, brake: 3);
             return;
         }
-        Add(Kind.Flash, from, -up * (Aloft ? 3.4f : 5) * might, (Aloft ? 0.6f : 1.1f) * might, 0, 0.16f, dress.Hot, wait);
+        Add(Kind.Flash, from, -up * (Aloft ? 4.2f : 5) * might, (Aloft ? 0.85f : 1.1f) * might, 0, 0.18f, dress.Hot, wait);
         int clouds = !low ? 1 : Some(number == 0 ? 6 : 3);
         for (int n = 0; n < clouds; n++) Add(Kind.Smoke, from - up * (0.4f + n * 0.4f), -up * (5 + 5 * n) * might + Around(1), (0.5f + 0.1f * n) * might, 2.0f * might * dress.Heavy, Any(0.9f, 1.8f), dress.Smoke with { A = 0.55f }, wait, brake: 3.4f);
         if (!low || number > 0 || might < 0.8f) return;

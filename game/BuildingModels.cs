@@ -212,7 +212,7 @@ public partial class BuildingModels : Node3D
         else if (!InPieces.Contains(slot))
         {
             Load(m);
-            Dress(slot, model, where, colour, pose, burnt, light is 0 or 7);
+            Dress(slot, type, model, where, colour, pose, burnt, light is 0 or 7);
             _groups[m * Levels + level]!.Put(where, marked, pose);
             if (!_close || level > 1) _shadows[m]!.Put(where, colour, pose);
         }
