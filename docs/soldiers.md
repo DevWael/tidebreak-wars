@@ -144,10 +144,10 @@ From 205 m a man is some 15 points high. There pale and grey cloth and armour on
 
 | | Before | Now |
 | --- | --- | --- |
-| A picture of the game, without the graphics card, the middle of all | 6.98 ms | 6.64 ms |
-| Layers of transparency over the picture | 0.106 | 0.076 (-28 %) |
+| A picture of the game, without the graphics card, the middle of all | 5.49 ms | 5.22 ms |
+| Layers of transparency over the picture | 0.112 | 0.078 (-30 %) |
 
-One run differs from the next by up to 15 %, so the first line says only that nothing can be seen, not that it became quicker. The first version cost 8 to 10 % more. All of that was in `DrawSquad`: each man looks up his movements by name, about 15 times in each picture. Now a name is found by the object and not by its letters (`SoldierMoves.Find`). **Not measured:** the time of a real graphics card.
+"Before" is the shared branch without this work. One run differs from the next by about 5 %, so the first line says only that no cost can be seen, not that it became quicker. The first version cost 8 to 10 % more. All of that was in `DrawSquad`: each man looks up his movements by name, about 15 times in each picture. Now a name is found by the object and not by its letters (`SoldierMoves.Find`). **Not measured:** the time of a real graphics card.
 
 ## Marks
 
