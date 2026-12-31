@@ -10,9 +10,9 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class StrikeMarks : MultiMeshInstance3D
 {
-    public enum Kind { Glass, Star, Heat, Ash, Blast, Mud, Sand, Rift, Frost, Snow }
+    public enum Kind { Glass, Star, Heat, Ash, Blast, Mud, Sand, Rift, Frost, Snow, Furrow }
     private const int Most = 240;
-    private record struct Mark(Kind Kind, Vector3 Place, float Size, float Born, float Lasts, float Turn, float Hot = 1, float Washed = Dry);
+    private record struct Mark(Kind Kind, Vector3 Place, float Size, float Born, float Lasts, float Turn, float Hot = 1, float Washed = Dry, float Broad = 0);
     private readonly Mark[] _marks = new Mark[Most];
     private int _next, _used;
     // Where something great has come down the ground stays burnt for the rest of the match. These are few and wide, so they have a finer sheet of their own.
@@ -51,6 +51,16 @@ public sealed partial class StrikeMarks : MultiMeshInstance3D
         _marks[_next] = new Mark(kind, place, size, now, lasts, GD.Randf() * Mathf.Tau);
         _next = (_next + 1) % Most;
         _used = Math.Max(_used, _next == 0 ? Most : _next);
+    }
+
+    /// <summary>A long furrow that is torn open from one end to the other. It glows, and cools slowly.</summary>
+    /// <param name="broad">Half of its width with the burnt earth beside it, in m.</param>
+    /// <param name="takes">Seconds until it is as long as it gets, at most 10.</param>
+    public void Tear(Vector3 from, Vector3 to, float broad, float now, float takes, float lasts)
+    {
+        if (_large.Count == MostLarge) _large.RemoveAt(0);
+        Vector3 way = to - from;
+        _large.Add(new Mark(Kind.Furrow, (from + to) / 2, way.Length() / 2 + broad, now, lasts, Mathf.Atan2(-way.Z, way.X), takes / 10, Dry, broad));
     }
 
     /// <summary>Burnt and thrown earth around the place of a great blow. It stays.</summary>
@@ -96,8 +106,8 @@ public sealed partial class StrikeMarks : MultiMeshInstance3D
             float age = now - mark.Born;
             if (age > mark.Lasts) { _large.RemoveAt(n--); continue; }
             if (age < 0) continue;
-            _wide.SetInstanceTransform(shown, new Transform3D(new Basis(Vector3.Up, mark.Turn) * Basis.FromScale(new Vector3(mark.Size, 1, mark.Size)), mark.Place with { Y = 0 }));
-            _wide.SetInstanceCustomData(shown++, new Color((int)mark.Kind, age, age / mark.Lasts, mark.Turn / Mathf.Tau));
+            _wide.SetInstanceTransform(shown, new Transform3D(new Basis(Vector3.Up, mark.Turn) * Basis.FromScale(new Vector3(mark.Size, 1, mark.Broad > 0 ? mark.Broad : mark.Size)), mark.Place with { Y = 0 }));
+            _wide.SetInstanceCustomData(shown++, new Color((int)mark.Kind, age, age / mark.Lasts, mark.Broad > 0 ? mark.Hot : mark.Turn / Mathf.Tau));
         }
         _wide.VisibleInstanceCount = shown;
     }
