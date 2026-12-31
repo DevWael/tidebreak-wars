@@ -30,7 +30,7 @@ You can land at high water too, when enemy tanks can't come across to help. Leav
 
 ## Numbers
 
-**Weak against:** turrets against aircraft, fighters
+**Weak against:** anti-air turrets, fighters
 
 - Flies 13 m above the ground
 - Can't be taken over by the enemy

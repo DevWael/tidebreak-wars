@@ -33,7 +33,7 @@ At home it can guard a building from hackers. Nobody can break into anything tha
 **Full Power** (key **F**): jams +50% further for 8 seconds. Lasts 8 s; can be used again after 35 s.
 
 **Strong against:** drones, missiles  
-**Weak against:** soldiers with rifles, anti-air, fighters
+**Weak against:** anti-air, fighters
 
 - Flies 14 m above the ground
 - Jams drones and missiles within 48 m
