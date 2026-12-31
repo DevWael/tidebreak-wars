@@ -201,7 +201,7 @@ void fragment() {
 	float drift = 1.0 - blot;
 	if (snow + dust > 0.0) {
 		float warm = 1.0 - min(glow * 4.0, 1.0);
-		painted = mix(painted, vec3(0.60, 0.655, 0.72), warm * roof * smoothstep(0.72 - 0.42 * snow, 0.80 - 0.40 * snow, drift) * snow * (1.0 - 0.30 * trim));
+		painted = mix(painted, vec3(0.60, 0.655, 0.72), warm * roof * smoothstep(0.72 - 0.52 * snow, 0.80 - 0.50 * snow, drift) * snow * (1.0 - 0.30 * trim));
 		painted = mix(painted, DUST, roof * smoothstep(0.35, 0.62, drift + 0.25 * dust) * dust * (0.62 - 0.30 * trim));
 		painted = mix(painted, DUST, dust * 0.45 * smoothstep(2.2, 0.0, body.y) * (1.0 - trim)); // and against the foot of its walls
 	}
