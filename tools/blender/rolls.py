@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Finds what rolls, whips and hangs on a vehicle, and says so in its finished file, so that unit.gdshader can move it: docs/weight.md.
 
-    python3 tools/blender/rolls.py [NAME ...]      without a name all vehicles. Only needs numpy. Afterwards import the project once
+    python3 tools/blender/rolls.py [NAME ...]      without a name all vehicles. Only needs numpy. Afterwards run limbs.py for the same
+    names, and import the project once
 
 It looks at the shape alone: a wheel is a round thing that stands on the ground or lies in a track. No model has to be made again, and running
 it twice changes nothing. UV2.x of a corner says what it belongs to (0 to 19 are the moving parts as before):
@@ -71,7 +72,7 @@ def pieces(place, faces):
 def find(name):
     blob, levels = read(UNITS / f"{name}.glb")
     for _, extra, _ in levels:    # as it was before this tool
-        extra[:, 0] = np.where(extra[:, 0] < 19.5, extra[:, 0], np.where(extra[:, 0] < 79.5, 0, 1))
+        extra[:, 0] = np.where(extra[:, 0] < 19.5, extra[:, 0], np.where((extra[:, 0] < 79.5) | (abs(extra[:, 0] - 114.5) < 5), 0, 1))
     cut = [pieces(place, faces) for place, _, faces in levels]
     # From the finest level: the belts first, then the wheels.
     place, extra, _ = levels[0]

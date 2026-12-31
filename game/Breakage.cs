@@ -64,6 +64,7 @@ public sealed partial class Breakage : Node3D
     private static readonly Dictionary<string, Task<CutModel>> Cuts = [];
     private static readonly Dictionary<string, CutModel.Raw> Raws = []; // read, but not cut yet
     private static readonly Dictionary<Shader, Shader> Torn = [];
+    private static readonly Dictionary<string, string> Shared = new() { ["burnt"] = "float", ["hurt"] = "vec2" }; // no text
     private static readonly Dictionary<Shader, StringName[]> Knobs = []; // what can be set in the paint of the whole model
     // Two at a time, so that hundreds of losses at once do not stand before the next step of the rules.
     private static readonly TaskFactory Workers = new(new ConcurrentExclusiveSchedulerPair(TaskScheduler.Default, 2).ConcurrentScheduler);
@@ -277,14 +278,17 @@ public sealed partial class Breakage : Node3D
             code = code.Replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;");
             (int from, int to) = Body(code, "void vertex()"); // no text
             string vertex = code[from..to].Replace("INSTANCE_CUSTOM", "broken_was").Replace("floor(COLOR.a / 1024.0", "floor(COLOR.r_ / 1024.0").Replace("COLOR.a", "mod(COLOR.a, 32.0)").Replace("COLOR.r_", "COLOR.a"); // no text
-            string end = Last + (code.Contains("varying flat float burnt;") ? "\tif (!broken_lives) burnt = broken_burnt;\n" : "") + (code.Contains("varying flat float hurt;") ? "\tif (!broken_lives) hurt = 1.0;\n" : "") + (code.Contains("varying flat vec2 hurt;") ? "\tif (!broken_lives) hurt = vec2(0.6, 1.0);\n" : "") + (code.Contains("varying flat float unlit;") ? "\tif (!broken_lives) { asleep = 1.0; unlit = 1.0; }\n" : ""); // no text
+            string end = Last + (Knows("float", "burnt") ? "\tif (!broken_lives) burnt = broken_burnt;\n" : "") + (Knows("float", "hurt") ? "\tif (!broken_lives) hurt = 1.0;\n" : "") + (Knows("vec2", "hurt") ? "\tif (!broken_lives) hurt = vec2(0.6, 1.0);\n" : "") + (Knows("float", "unlit") ? "\tif (!broken_lives) { asleep = 1.0; unlit = 1.0; }\n" : ""); // no text
             code = code[..from] + First + vertex + end + code[to..];
             (_, to) = Body(code, "void fragment()"); // no text
-            code = code[..to] + Seen.Replace("BURNT", code.Contains("varying flat float burnt;") ? "burnt" : "0.3").Replace("SOOTLESS", code.Contains("varying flat float hurt;") ? "false" : "true").Replace("FACING_Y", code.Contains("varying vec3 facing;") ? "facing.y" : "0.0") + code[to..]; // no text
+            code = code[..to] + Seen.Replace("BURNT", Knows("float", "burnt") ? "burnt" : "0.3").Replace("SOOTLESS", Knows("float", "hurt") ? "false" : "true").Replace("FACING_Y", Knows("vec3", "facing") ? "facing.y" : "0.0") + code[to..]; // no text
             code = code.Insert(code.IndexOf("void vertex()", StringComparison.Ordinal), Above).Replace("ROWS", $"{Collapse.Rows - 1}").Replace("KEYS", $"{Collapse.Keys - 1}.0"); // no text
             Torn[whole] = torn = new Shader { Code = code };
         }
         return torn;
+
+        // Several of them may share one place on their way to the points: then a line says what is meant by the name.
+        bool Knows(string kind, string name) => whole.Code.Contains($"varying flat {kind} {name};") || whole.Code.Contains($"varying {kind} {name};") || kind == Shared.GetValueOrDefault(name) && whole.Code.Contains($"#define {name} "); // no text
 
         // From the first letter inside of a function to its last bracket.
         static (int From, int To) Body(string code, string head)

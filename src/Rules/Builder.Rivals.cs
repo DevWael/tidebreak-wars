@@ -250,6 +250,7 @@ public sealed partial class Builder
         MendHurt();
         if (_rival < 0 || GuardsWithGifts) return;
         if (_presses) Storm(away);
+        SendWave();
 
         // A sea that stands still gives no sign to go. Then the usual tide is the rhythm, and land and sea still take turns.
         bool still = Map.Clock.Still;
@@ -468,7 +469,7 @@ public sealed partial class Builder
     {
         if (Count(_extractor) >= MostExtractors || _match.WhyNot(_player, _extractor) == Lack.Forbidden) return false;
         int free = 0;
-        for (int v = 0; v < Map.Vents.Length; v++) if (MayPump(v) && !Guarded(Map.Vents[v].Cell)) free++;
+        for (int v = 0; v < Map.Vents.Length; v++) if (MayPump(v) && !Guarded(Map.Vents[v].Cell) && IsWorthIt(v)) free++;
         return free > Me.Queue.Count(j => j.Type == _extractor);
     }
 
