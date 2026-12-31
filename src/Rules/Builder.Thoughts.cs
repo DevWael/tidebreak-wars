@@ -28,6 +28,9 @@ internal enum Thought
     /// <summary>Does not build an extractor again at once where one fell before it had paid for itself: Builder.Vents.cs.</summary>
     Shuns = 1024,
     All = 255 + Places + Shuns + Shares,
+    // On trial: only the match tool gives it to anybody.
+    /// <summary>To finish somebody it does not wait for dry ground: what floats and flies goes over the water: Builder.Floods.cs.</summary>
+    Waves = 4096,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.
