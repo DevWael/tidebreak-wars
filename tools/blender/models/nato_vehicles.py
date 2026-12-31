@@ -593,6 +593,8 @@ def strider():
                 beam(m, foot + c * 0.52 + [0, 0.05, 0], foot + c * 1.02 + [0, 0.045, 0], (0.42, 0.10), (0.24, 0.07), "gun", bevel=0.02)
         with m.only(3):
             m.lathe(foot, [(0.80, 0.0), (0.74, 0.12), (0.26, 0.36)], ["gun", "enamel"], 6, cap="gun", smooth=False)
+        for s in (1, -1):    # what holds the plates of the calf
+            m.bolts([knee + to * t + side * s * 0.352 + out * q for t in (0.13, 0.22, 0.31) for q in (-0.10, 0.10)], side * s, 0.026)
         g.joint(m, ankle + [0, 0.02, 0], side, 0.23, 0.50, "enamel")
         for s in (1, -1):
             g.ram(m, knee + to * 0.76 + side * s * 0.20, foot + side * s * 0.36 + out * 0.30 + [0, 0.20, 0], 0.05, 0.55)
@@ -601,7 +603,7 @@ def strider():
         beam(m, knee + out * 0.40 + [0, 0.07, 0], knee + out * 0.34 + [0, 0.56, 0], (0.60, 0.13), (0.42, 0.09), "team", bevel=0.03)
         with m.only(0, 2):
             for s in (1, -1):
-                beam(m, knee + to * 0.10 + side * s * 0.32, knee + to * 0.46 + side * s * 0.25, (0.10, 0.56), (0.07, 0.24), "enamel", bevel=0.025)
+                beam(m, knee + to * 0.09 + side * s * 0.305, knee + to * 0.40 + side * s * 0.275, (0.08, 0.40), (0.06, 0.20), "enamel", bevel=0.025)
     m.part = 0
     # The cabin: flat and angular, wide in the middle.
     y = 5.32
