@@ -77,7 +77,7 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
 
     private void AddList(VBoxContainer into)
     {
-        (_scroll, VBoxContainer list) = RecordScreen.Scroll(into, 5);
+        (_scroll, VBoxContainer list) = RecordScreen.Scroll(into, 5, true);
         var group = new ButtonGroup();
         foreach (ReplayEntry one in _all)
         {
