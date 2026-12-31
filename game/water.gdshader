@@ -109,7 +109,7 @@ void fragment() {
 			roller = max(roller, smoothstep(0.05, 0.4, rush) * vec3(smoothstep(-1.0, 0.6, past) * smoothstep(8.0, 3.0, past), smoothstep(2.0, 6.0, past) * exp(-max(past, 0.0) / 24.0), 1.5 * step(-1.5, past) * exp(-max(past, 0.0) / 9.0) - 1.1 * step(past, -1.5) * exp((past + 1.5) / 5.0)));
 		}
 		if (!full) roller.y *= 0.3; // the one picture of foam that Low looks at would show as a grid
-		lean += inland * roller.z * 0.60;
+		lean += inland * roller.z * 0.60 * smoothstep(0.36, 0.14, shape.g); // not at a cliff: it falls evenly within each metre of the map, and showed as blue blocks
 	}
 	vec3 ridge = vec3(0.0); // of the shock of a blast
 	if (shock_one_sea.z + shock_two_sea.z > 0.0) {
@@ -157,7 +157,8 @@ void fragment() {
 	// Breakers: a crest falls over where the water is not much deeper than the wave is high. In front it is white, behind it leaves a field that breaks up.
 	float breaks = smoothstep(high * 2.6, high * 1.1, depth) * smoothstep(0.03, 0.22, low) * smoothstep(0.06, 0.28, strong);
 	if (breaks > 0.0) {
-		float parts = smoothstep(0.24, 0.60, tongue.w + 0.30 * strong); // no crest breaks everywhere at once
+		float whole = fract(sin(mod(floor(swell.x), 97.0) * 12.99) * 437.6); // waves come in sets: some crests are great, others hardly break, so the rows are not all alike
+		float parts = smoothstep(0.24, 0.60, tongue.w + 0.30 * strong + 0.42 * (whole - 0.55)) * mix(0.55, 1.0, whole); // and none breaks everywhere at once
 		float ragged = tongue.y - 0.06 + 0.15 * (0.5 - patches) + 0.09 * (0.5 - bubbles); // here it is ahead, there behind
 		float front = smoothstep(-0.02, 0.012, ragged) * smoothstep(0.17, 0.06, ragged), trail = smoothstep(0.02, 0.09, ragged) * exp(-2.3 * tongue.y);
 		much = max(much, breaks * parts * max(1.15 * front, 0.80 * trail));
@@ -252,7 +253,7 @@ void fragment() {
 	vec3 half_way = normalize(glitter.xyz - way);
 	float path = max(dot(normalize(vec3(lean.x * 0.75, 1.0, lean.y * 0.75)), half_way), 0.0);
 	float point_of = pow(path, 700.0); // with HDR the heart of a spark is as bright as the screen can be, and no spark gets larger
-	float spark = (0.050 * pow(path, 50.0) + 0.32 * point_of * smoothstep(0.35, 0.9, bubbles) * (1.0 + 12.0 * over_white * step(400.0, VIEWPORT_SIZE.x) * point_of * point_of)) * glitter.w * sun;
+	float spark = (0.034 * pow(path, 50.0) + 0.32 * point_of * smoothstep(0.35, 0.9, bubbles) * (1.0 + 12.0 * over_white * step(400.0, VIEWPORT_SIZE.x) * point_of * point_of)) * glitter.w * sun;
 
 	colour = mix(mix(colour, mix(vec3(0.40, 0.58, 0.60), vec3(0.76, 0.82, 0.83), thick) * (0.84 + lump), foam * mix(0.65, 1.0, thick)), ice, iced) * dim * sun;
 	foam = max(foam, iced);
@@ -294,4 +295,10 @@ void fragment() {
 	ROUGHNESS = mix(0.12, 0.8, foam);
 	SPECULAR = mix(0.4, 0.2, foam);
 	}
+}
+
+// Water is lit from inside too: the shadow of a rock or a ship on it is soft and never deep, and does not cut foam into blue pieces.
+void light() {
+	float lit = LIGHT_IS_DIRECTIONAL ? mix(0.50, 1.0, ATTENUATION) : ATTENUATION;
+	DIFFUSE_LIGHT += clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * lit * LIGHT_COLOR / PI;
 }
