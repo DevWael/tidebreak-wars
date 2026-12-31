@@ -26,12 +26,12 @@ public static class Cast
     private static HashSet<string> Armies(IEnumerable<string?> countries, IEnumerable<Union> unions) =>
         [.. countries.OfType<string>(), .. unions.Select(u => u == Union.Nato ? "nato" : "soviet"), "none", "all"]; // no text
 
-    /// <summary>The model that a file belongs to: a giant and a few others have several. Nothing for other files, for the parts of upgrades, and for the skin and the signs of all machines: every match needs those.</summary>
+    /// <summary>The model that a file belongs to: a giant and a few others have several. Nothing for other files, for the parts of upgrades, for the skin and the signs of all machines and for the walls of all buildings: every match needs those.</summary>
     public static string? ModelIn(string file)
     {
         if (!file.StartsWith("res://assets/units/") && !file.StartsWith("res://assets/buildings/")) return null; // no text
         string name = file[(file.LastIndexOf('/') + 1)..file.LastIndexOf('.')];
         foreach (string end in (ReadOnlySpan<string>)["_colour", "_detail"]) if (name.EndsWith(end)) { name = name[..^end.Length]; break; } // no text
-        return name switch { "mast-apron" => "ironward-mast", "dragon-link" => "dragon-kite", "upgrade-parts" or "skin" or "signs" => null, _ => GiantModels.OwnerOf(name) ?? name }; // no text
+        return name switch { "mast-apron" => "ironward-mast", "dragon-link" => "dragon-kite", "upgrade-parts" or "skin" or "signs" or "walls" => null, _ => GiantModels.OwnerOf(name) ?? name }; // no text
     }
 }

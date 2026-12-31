@@ -39,6 +39,10 @@ public enum Wit
     Queues = 65536,
     /// <summary>It does what it was told or what its card says, also where a rule once forgot it: docs/drills.md, orders and abilities.</summary>
     Obeys = 131072,
+    /// <summary>New vehicles stand in rows in front of their factory, and when the sea comes a slope will do: docs/drills.md, how units stand.</summary>
+    Parks = 262144,
+    /// <summary>Ships lie at berths, in rows and with water between them: the same page.</summary>
+    Berths = 524288,
     All = ~0,
 }
 

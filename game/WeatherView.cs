@@ -21,7 +21,7 @@ public sealed partial class WeatherView : Node3D
 
     private static readonly Dictionary<WeatherKind, Look> Looks = new()
     {
-        [WeatherKind.Fog] = new(new Color(0.50f, 0.56f, 0.60f), 0.66f, 1, 0.45f, new Color("dfe9ee"), 0.12f, 5, 0.22f, 0.80f),
+        [WeatherKind.Fog] = new(new Color(0.50f, 0.56f, 0.60f), 0.60f, 0.55f, 0.45f, new Color("dfe9ee"), 0.12f, 5, 0.22f, 0.80f),
         [WeatherKind.Rain] = new(new Color(0.20f, 0.25f, 0.29f), 0.20f, 0.8f, 0.55f, new Color("b9cbdc"), 0.55f, 13, 0.20f, 0.84f),
         [WeatherKind.Snow] = new(new Color(0.58f, 0.64f, 0.71f), 0.26f, 0.85f, 0.48f, new Color("d3e2f2"), 0.75f, 17, 0.20f, 0.80f),
         [WeatherKind.Sand] = new(new Color(0.46f, 0.255f, 0.105f), 0.74f, 1.5f, 0.60f, new Color("ffb066"), 1, 26, 0.26f, 0.92f),
