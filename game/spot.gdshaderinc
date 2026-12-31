@@ -81,7 +81,7 @@ vec4 look() {
 		float rim = (1.0 - smoothstep(0.0, 0.16, abs(ground - washed - 0.08))) * step(washed, ground) * body;
 		float breath = 0.82 + 0.18 * sin(TIME * 1.7 + lumps * 9.0);
 		// Under it lies burnt earth, and that must stay black: so only its thickest swathes shine, and its edge.
-		float swathe = body * smoothstep(0.50, 0.66, 0.5 * lumps + 0.5 * small), all = (swathe * 0.20 + body * 0.05 + ring(far, outer - 0.6, 0.5) * 0.26) * dry * breath * strength;
+		float swathe = body * smoothstep(0.48, 0.80, 0.5 * lumps + 0.5 * small), all = (swathe * 0.09 + body * 0.018 + ring(far, outer - 0.6, 0.5) * 0.26) * dry * breath * strength;
 		return vec4(colour * (all + rim * 0.5 * strength), all * 0.5);
 	}
 	if (mode == 3) {

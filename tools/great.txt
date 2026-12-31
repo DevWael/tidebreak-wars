@@ -11,12 +11,12 @@ dragon --moment=strike:dragon-rain --ages=-9,-3,-0.5,0.5,2,5,8,12,16,28
 dam --moment=strike:high-dam --map="Wadden Sea" --minute=12.5 --ages=-6,-3,-0.5,1,2.5,4,6,9,14,24
 ash --moment=strike:ash-storm --ages=-6,-3,0.2,2,4,6,9,14,20,34
 wings --moment=strike:thousand-wings --ages=-6,-2,0.2,1,3,6,10,14,18,28
-longlight --moment=giant:longlight --ages=-3,0.5,1.5,2.5,3.5,5,6.5,8,10,14
-domna --moment=giant:domna --ages=-3,0.5,1.5,2.5,3.5,5,6.5,8,10,14
+longlight --moment=giant:longlight --ages=-3,0.5,1.5,2.5,3.5,5,6.5,8,8.9,14
+domna --moment=giant:domna --ages=-3,0.5,1.5,2.5,3.5,5,6.5,8,9,14
 longlight-falls --moment=felled:longlight --ages=-1,1,3,5,7,8.1,8.6,9.5,13,30
 domna-falls --moment=felled:domna --ages=-1,1,3,5,7,8.1,8.6,9.5,13,30
 main --moment=main --ages=-3,-0.3,0.15,0.5,1,1.8,3,6,14,35
-airship --moment=airship --ages=-1,0.3,1,1.7,2.2,2.8,3.6,6,14,30
+airship --moment=airship --beside=-58,38 --ages=-1,0.3,1,1.7,2.2,2.8,3.6,6,14,30
 ship --moment=wild:0 --minute=10 --blow=86 --ages=-40,-20,-8,-3,-0.5,0.5,1.5,4,12,30
 sand --moment=wild:0 --map="Salt Coast" --minute=10 --blow=40 --ages=-20,-12,-8,-5,-2,0,3,8,30,70
 whirl --moment=wild:0 --map="Coral Isles" --minute=10 --blow=20 --ages=-30,-22,-14,-8,-3,0,3,8,16,40

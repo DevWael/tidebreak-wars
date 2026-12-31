@@ -26,6 +26,8 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects, Plumes 
     public float Flash { get; private set; }
     public float Shake { get; private set; }
     public float Hush { get; private set; }
+    /// <summary>How dark it gets for something great that is no strike: a giant that wakes, a main building that goes. 0 to 1.</summary>
+    public float Dusk { get; set; }
 
     /// <summary>Buildings whose doors are open now, by slot.</summary>
     public HashSet<int> Open { get; } = [];
@@ -43,7 +45,7 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects, Plumes 
     public void Draw(Snapshot now, float tick, float level, Camera3D camera, Vector3 focus, float delta)
     {
         Flash = Shake = Hush = 0;
-        float dazzle = 0;
+        float dazzle = Dusk;
         Open.Clear();
         Turned.Clear();
         Bangs.Clear();

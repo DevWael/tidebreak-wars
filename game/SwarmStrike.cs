@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The Thousand Wings: drones rise from their hive, circle over an area like birds, and dive one after the other.</summary>
 public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
-    private const float Height = 24, Size = 3.1f;
+    private const float Height = 24, Size = 3.9f;
     private sealed class Wing { public Vector3 Place, Way = Vector3.Forward; public float Bank; public bool Seen; }
     private readonly Dictionary<int, Wing> _wings = [];
     private MultiMesh? _drones;
@@ -26,7 +26,7 @@ public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : Stri
         data[(int)Mesh.ArrayType.Normal] = Enumerable.Range(0, points.Count / 3).SelectMany(n => Enumerable.Repeat((points[n * 3 + 2] - points[n * 3]).Cross(points[n * 3 + 1] - points[n * 3]).Normalized(), 3)).ToArray();
         var mesh = new ArrayMesh();
         Handed.Surface(mesh, data);
-        mesh.SurfaceSetMaterial(0, new StandardMaterial3D { AlbedoColor = new Color("4c5248"), Roughness = 0.55f, Metallic = 0.2f });
+        mesh.SurfaceSetMaterial(0, new StandardMaterial3D { AlbedoColor = new Color("23262a"), Roughness = 0.45f, Metallic = 0.2f });
         return mesh;
     }
 
@@ -73,6 +73,9 @@ public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : Stri
                 if (way.IsFinite() && way.LengthSquared() > 0.5f) wing.Way = way;
             }
             Basis turn = Basis.LookingAt(-wing.Way, Math.Abs(wing.Way.Y) > 0.98f ? Vector3.Forward : Vector3.Up) * new Basis(Vector3.Back, -wing.Bank);
+            // Each has a red light at its tail that beats, one after the other: so the flock is seen as one thing that is awake.
+            float beat = Mathf.PosMod(at.Now * 1.1f + own, 1);
+            if (beat < 0.4f || dives) Effects.Glow(wing.Place - wing.Way * 2.5f, dives ? 4.5f : 3.2f, new Color(1.7f, 0.22f, 0.10f), 0.05f);
             // One that dives draws a line of smoke down the sky, so the eye follows it to where it hits.
             if (dives) Effects.Trace(wing.Place, wing.Way, 26, 1.8f, at.Delta);
             _drones.SetInstanceTransform(shown++, new Transform3D(turn.Scaled(Vector3.One * Size), wing.Place));

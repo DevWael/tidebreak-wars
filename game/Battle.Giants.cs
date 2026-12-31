@@ -169,6 +169,7 @@ public partial class Battle
             Vector3 at = Giants.PlaceOn(giant.Slot, new Vector3(6 * Mathf.Sin(burst * 2.4f), (slender ? 32 : 22) * (0.1f + 0.9f * (burst * 0.37f % 1)), 6 * Mathf.Cos(burst * 2.4f)));
             _effects.Explode(at, 0.9f + 0.6f * Random.Shared.NextSingle());
             _sounds.PlayAt("explode", at);
+            if (burst == 21) Darken(at, 0, 1.8, 0.55f); // it leans over, and everybody holds their breath
         }
         for (int n = 0; n < 4; n++) _effects.Burn(Giants.PlaceOn(giant.Slot, new Vector3(4 * Mathf.Sin(n * 1.9f), 4 + 7 * n, 4 * Mathf.Cos(n * 1.9f))), 0.95f, delta);
         for (int n = 0; n < 3; n++) _effects.Vent(Giants.PlaceOn(giant.Slot, new Vector3(0, 2 + 8 * n, 0)), new Vector3(9 * Mathf.Sin(n * 2.1f), 3, 9 * Mathf.Cos(n * 2.1f)), 2, 8, delta);

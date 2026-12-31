@@ -76,16 +76,12 @@ void fragment() {
 	vec3 roller = vec3(0.0);
 	vec2 inland = vec2(0.0);
 	if (rush > 0.01 && low < 3.6) {
-		// The height of the ground is taken from wide around: only the large shape of it guides a wave.
-		vec2 aside = vec2(7.0) / world.zw;
-		float east = textureLod(shape_map, at + vec2(aside.x, 0.0), 0.0).r, west = textureLod(shape_map, at - vec2(aside.x, 0.0), 0.0).r;
-		float south = textureLod(shape_map, at + vec2(0.0, aside.y), 0.0).r, north = textureLod(shape_map, at - vec2(0.0, aside.y), 0.0).r;
-		inland = vec2(east - west, south - north) / 14.0;
-		float even = max(length(inland), 0.03), bent = level - 0.2 * (east + west + south + north + shape.r) + 0.20 * uneven;
-		inland = inland / even;
+		float low_x = dFdx(shape.r), low_y = dFdy(shape.r), even = max(shape.g, 0.03), bent = low + 0.20 * uneven; // even: how steep the ground is
+		inland = vec2(low_x * along_y.z - low_y * along_x.z, low_y * along_x.x - low_x * along_y.x) / across;
+		inland /= max(length(inland), 0.03);
 		float line = bent * 1.1 + flow * 0.085, number = floor(line), after = (line - number) / 1.1 / even; // m behind the crest
-		float row = smoothstep(0.34, 0.50, textureLod(paper_map, uv / 120.0 + vec2(number * 0.37, number * 0.61), 0.0).r);
-		float here = rush * row * smoothstep(2.7, 1.5, low) * smoothstep(-0.02, 0.10, low);
+		float row = smoothstep(-0.35, 0.25, sin(9.0 * uneven + 2.4 * number)); // no crest is whole, and each has its gaps elsewhere
+		float here = rush * row * mix(0.45, 1.0, smoothstep(0.012, 0.035, shape.g)) * smoothstep(2.7, 1.5, low) * smoothstep(-0.02, 0.10, low);
 		roller = here * vec3(smoothstep(0.0, 0.7, after) * smoothstep(3.4, 1.2, after), smoothstep(1.0, 3.0, after) * exp(-after / 6.0), exp(-after / 2.5) - 0.5 * exp(-after / 7.0));
 		if (last_wave > -5.0) {
 			float past = (bent - last_wave) / even; // the great one is higher, whole, and drags a field of foam

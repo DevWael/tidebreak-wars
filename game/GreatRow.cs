@@ -99,10 +99,11 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                     break;
                 case "felled": // it falls among those who fight it
                 case "airship":
+                    Vector2 open = middle + (Option("beside") is { } off ? new Vector2(off.Split(',')[0].ToFloat(), off.Split(',')[1].ToFloat()) : new Vector2(-10, 6)); // where it comes down
                     int unit = kind == "airship" ? World.Add(Type("zeppelin"), 1 - 1, CellAt(middle + new Vector2(-10, 6))) : Put(id, 0, middle + new Vector2(-45, 25), 6);
                     if (kind == "felled") typeof(Giant).GetProperty("WakesAt")!.SetValue(World.GiantOf(unit), 0); // no text
                     if (kind == "airship") World.Give(new Command(0, OrderKind.AttackMove, CellAt(middle), -1, [World.IdOf(unit)]));
-                    act = () => { if (kind == "airship" && World.Tick < blow) (World.X[unit], World.Y[unit]) = ((int)(middle.X * 1000 - 10_000), (int)(middle.Y * 1000) + 6000); if (World.Tick < blow) World.Health[unit] = World.TypeOf(unit).Health * 40; else if (World.Alive[unit] && World.Tick == blow) _battle.Wreck(unit); };
+                    act = () => { if (kind == "airship" && World.Tick < blow) (World.X[unit], World.Y[unit]) = ((int)(open.X * 1000), (int)(open.Y * 1000)); if (World.Tick < blow) World.Health[unit] = World.TypeOf(unit).Health * 40; else if (World.Alive[unit] && World.Tick == blow) _battle.Wreck(unit); };
                     if (kind == "felled") middle = Of(unit);
                     break;
                 case "main":
