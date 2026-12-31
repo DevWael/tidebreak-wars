@@ -2971,7 +2971,8 @@
   "Draw your plan on the map. In the match, hold:": "Planını haritaya çiz. Maçta basılı tut:",
   "HDR": "HDR",
   "Not on this screen": "Bu ekranda yok",
-  "They go home. Where the sea comes, to safety first": "Üsse dönerler. Deniz geliyorsa önce güvenli yere"
+  "They go home. Where the sea comes, to safety first": "Üsse dönerler. Deniz geliyorsa önce güvenli yere",
+  "All units on the screen, twice: all": "Ekrandaki birlikler, iki kez: hepsi"
  },
  "help": {
   "How to play": "Nasıl oynanır",
@@ -4098,7 +4099,8 @@
   "{0} buildings left": {
    "one": "{0} bina kaldı",
    "other": "{0} bina kaldı"
-  }
+  },
+  "This battle ends for all and counts as lost": "Bu savaş herkes için biter ve yenilgi sayılır"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "FETİH",
@@ -4278,7 +4280,7 @@
   "Copied": "Kopyalandı",
   "Nobody else is here": "Sizden başka kimse yok",
   "All are in one team": "Herkes aynı takımda",
-  "NOT READY": "HAZIR DEĞİLİM",
+  "WAIT FOR ME": "HAZIR DEĞİLİM",
   "{0} has another coast": "{0} farklı bir kıyı çizdi",
   "The coast is being drawn": "Kıyı çiziliyor",
   "{0} is still drawing the coast": "{0} kıyıyı hâlâ çiziyor",
@@ -4306,7 +4308,12 @@
   "No answer": "Cevap yok",
   "The host has left": "Kurucu ayrıldı",
   "Ready#person": "Hazır",
-  "READY#person": "HAZIRIM"
+  "READY#person": "HAZIRIM",
+  "More money": "Daha çok para",
+  "+{0}% money": "Para: +%{0}",
+  "{0} has a match open too": "Maç açan biri daha var: {0}",
+  "Play alone": "Tek başına oyna",
+  "Friends": "Arkadaşlar"
  },
  "photo mode": {
   "Photo mode": "Fotoğraf modu",

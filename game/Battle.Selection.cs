@@ -157,6 +157,16 @@ public partial class Battle
         if (unit >= 0) Choose(i => Now.Type[i] == Now.Type[unit] && OnScreen(i));
     }
 
+    /// <summary>What works or becomes a base does not go to the front, and a spy goes his own way.</summary>
+    private bool IsOfTheArmy(int i) => Now.Kind[i] != Mover.Fixed && Match.World.Types[Now.Type[i]].Role is not (Role.BaseVehicle or Role.GoldTruck or Role.Transport) && !Match.World.Types[Now.Type[i]].Robs;
+
+    /// <summary>The army on the screen, or all of it. With nobody there the first press takes all, as with the same type.</summary>
+    private void SelectInView(bool everywhere)
+    {
+        everywhere |= !Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && IsOfTheArmy(i) && OnScreen(i));
+        Choose(i => IsOfTheArmy(i) && (everywhere || OnScreen(i)));
+    }
+
     private void SelectKinds(bool everywhere)
     {
         var types = Selected.Select(i => Now.Type[i]).ToHashSet();

@@ -101,7 +101,7 @@ public partial class Battle
         Landscape land = _terrain.Land;
         var scene = new Collapse.Scene(how, where, moves, (part, at) => type.IsBuilding ? BuildingModels.Moved(type, moves, part, at) : UnitModels.Moved(type, moves, part, at), land.HeightAt, level, BlowFrom(unit, spot), unit * 7919 + Now.Tick, speed, Slow: slow, Quiet: type.Role is Role.GoldTruck or Role.Transport, End: unit % 3);
         Heal(unit);
-        float stays = how switch { Ruin.Ship => 55, Ruin.Vehicle => 26, Ruin.Crash => 24, _ => type.IsBuilding ? 48 : 24 };
+        float stays = how switch { Ruin.Ship => 55, Ruin.Vehicle => 26, Ruin.Crash => slow ? 70 : 24, _ => type.IsBuilding ? 48 : 24 };
         int weight = type.IsBuilding || Sails(type) || slow ? 3 : how == Ruin.Crash ? 2 : 1;
         bool keeps = Sails(type) && !type.IsSnare && !_sounds.Voices.Rehearses;
         if (_breakage.Break(look, scene, Paint.Of(Now.Team[unit], Now.Player[unit]), keeps ? float.MaxValue : stays, weight, tag: new Remains(type, scene, wet), keeps: keeps) is not { } broken)
@@ -113,6 +113,7 @@ public partial class Battle
             return false;
         }
         if (keeps) { broken.Sank = Now.Tick; Remember(unit, type, spot, scene.Seed); }
+        if (slow && UnitModels.LengthOf(type) > 14) HullBursts(type, spot, heading);
         if (type.IsBuilding) FallDown(type, look, where, wet); else if (Sails(type)) { broken.Sinks = 7; _effects.Explode(spot + Vector3.Up * 2.5f, 1.5f); }
         return true;
     }
@@ -148,6 +149,7 @@ public partial class Battle
         _plumes.Billow(foot, wide, size.Y * 0.7f, dust, 0.5f);
         _plumes.Roll(foot with { Y = Math.Max(foot.Y, WaterLevel) }, wide, dust, 1.0f);
         if (size.Y > 9) _plumes.Roll(foot with { Y = Math.Max(foot.Y, WaterLevel) }, wide * 1.2f, dust, 1.7f, 14);
+        if (type.Role == Role.Command) HeartFalls(foot, wide, size.Y, wet);
         bool fuel = type.Role is Role.OilRefinery or Role.Extractor or Role.Silo or Role.Airfield;
         for (int n = 0; n < (fuel ? 4 : 1 + (int)(wide / 7)); n++) _plumes.Ball(foot + new Vector3(_plumes.Any(-0.6f, 0.6f) * wide, 2.5f, _plumes.Any(-0.6f, 0.6f) * wide), fuel ? 2.4f + wide * 0.22f : 1.5f + wide * 0.10f, n * (fuel ? 0.45f : 0.3f));
         Jolt(foot, 1.4f + wide * 0.22f);
@@ -334,6 +336,9 @@ public partial class Battle
 
     private void Spiral(Breakage.Broken broken, Remains it, Collapse way, Vector3 heart, float age, float level, float delta)
     {
+        bool great = it.Scene.Slow && UnitModels.LengthOf(it.Type) > 14;
+        Vector3 ahead = it.Scene.Stands.Basis.Z with { Y = 0 };
+        if (great && age < way.Bang) { HullBurns(it.Type, heart, ahead.Normalized(), delta); return; }
         if (age < way.Bang) { _effects.Burn(heart, 0.9f, delta * 3); return; }
         if (it.Banged) return;
         it.Banged = true;
@@ -342,6 +347,7 @@ public partial class Battle
         Vector3 at = heart with { Y = Math.Max(_terrain.Land.HeightAt(heart.X, heart.Z), level) };
         _effects.Explode(at, size);
         if (size > 1) Jolt(at, 1.6f * size);
+        if (great) HullStrikes(it.Type, at, ahead.Normalized(), wet);
         if (wet) { _plumes.Column(at, 2.4f * size); WaterMarks.Ring(at, 3 * size); WaterMarks.Foam(at, 4 * size, 5); if (size > 1) WaterMarks.Oil(at, 4.5f * size, 25); return; }
         Scars.Burn(at, 3.6f * size, 90);
         if (size > 1) Scars.Crater(at, 2.2f * size);

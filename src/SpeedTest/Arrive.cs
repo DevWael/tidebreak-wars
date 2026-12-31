@@ -8,10 +8,21 @@ using TidebreakWars.Rules;
 /// </summary>
 internal static class Arrive
 {
+    private static bool _ships; // a fleet and not an army: warships that are no submarines
+
+    private static int[] Fleet(Catalogue types, bool nato, int units, Random64 dice)
+    {
+        Country[] all = [.. Country.All.Where(c => c.Union == (nato ? Union.Nato : Union.Soviet))];
+        Country own = all[dice.Next(all.Length)];
+        UnitType[] fit = [.. types.All.Where(t => t.Mover == Mover.Ship && World.IsAfloat(t) && t.Damage > 0 && t.Tab == Tab.Ships && !t.IsBuilding && !t.Single && !t.OfGiants && (t.Army == (nato ? "nato" : "soviet") || t.Army == own.Id))];
+        return [.. Enumerable.Range(0, units).Select(_ => fit[dice.Next(fit.Length)].Index)];
+    }
+
     private readonly record struct Result(double Score, double First, double Spread, double Straggle, double Together, int Drowned, bool Met, double Time);
 
     public static int Show(int units, int marches, string[] maps, SeaSpeed sea, Wit wits, Wit others, ulong from, int threads, string[] args)
     {
+        _ships = args.Contains("ships");
         int foe = Said(args, "foe", 80), apart = Said(args, "apart", 90), far = Said(args, "far", 600), late = Said(args, "late", 0);
         var rows = new (Result New, Result Old)?[marches];
         Parallel.For(0, marches, new ParallelOptions { MaxDegreeOfParallelism = threads }, n =>
@@ -118,13 +129,15 @@ internal static class Arrive
         var world = new World(seed, units * 4 + 40, WorldSettings.WithBases, map: land, starts: starts);
         if (!land.Clock.Still) land.Clock.Shift(dice.Next(land.Clock.Cycle)); // a person sends them at any time of the tide
         world.Wits[0] = wits;
-        int[] army = Minds.Army(world.Types, dice.Next(2) == 0 ? "nato" : "soviet", units, dice, false);
+        bool nato = dice.Next(2) == 0;
+        int[] army = _ships ? Fleet(world.Types, nato, units, dice) : Minds.Army(world.Types, nato ? "nato" : "soviet", units, dice, false);
+        Mover first = _ships ? Mover.Ship : Mover.Land, second = _ships ? Mover.Ship : Mover.Foot;
         int home = -1, goal = -1;
         for (int tries = 0; tries < 300_000 && goal < 0; tries++)
         {
             int a = dice.Next(land.High) * land.Width + dice.Next(land.Wide), b = dice.Next(land.High) * land.Width + dice.Next(land.Wide);
             if (land.Between(a, b) is var way && (way < Square(far) || way > Square(far * 1.6)) || !Good(a) || !Good(b)) continue;
-            if (land.Region(Mover.Land, a) != land.Region(Mover.Land, b) || land.Region(Mover.Foot, a) != land.Region(Mover.Foot, b)) continue;
+            if (land.Region(first, a) != land.Region(first, b) || land.Region(second, a) != land.Region(second, b)) continue;
             (home, goal) = (a, b);
         }
         if (goal < 0) return null;
@@ -135,7 +148,7 @@ internal static class Arrive
             for (int tries = 0; tries < 200; tries++)
             {
                 int c = home + dice.Next(2 * apart) * 1000 / Map.CellSize - apart * 1000 / Map.CellSize + (dice.Next(2 * apart) * 1000 / Map.CellSize - apart * 1000 / Map.CellSize) * land.Width;
-                if (!land.InGrid(c) || land.Between(c, home) > Square(apart) || !Good(c) || land.Region(Mover.Land, c) != land.Region(Mover.Land, home) || land.Region(Mover.Foot, c) != land.Region(Mover.Foot, home)) continue;
+                if (!land.InGrid(c) || land.Between(c, home) > Square(apart) || !Good(c) || land.Region(first, c) != land.Region(first, home) || land.Region(second, c) != land.Region(second, home)) continue;
                 cell = c;
                 break;
             }
@@ -176,7 +189,7 @@ internal static class Arrive
             100.0 * Math.Max(0, there) / mine, world.LostToWater[0], met >= 0, Stopwatch.GetElapsedTime(began).TotalMilliseconds / Math.Max(1, ticks));
 
         void Send(int[] who, int where) => world.Give(new Command(0, OrderKind.AttackMove, where, -1, [.. who.Select(world.IdOf)]));
-        bool Good(int cell) => land.NeverCloses(Mover.Land, cell) && land.CanPark(Mover.Land, cell);
+        bool Good(int cell) => land.NeverCloses(first, cell) && land.CanPark(first, cell);
         static long Square(double metres) => (long)(metres * metres * 1_000_000);
         double Health(int player) { long sum = 0; for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == player) sum += world.Health[i]; return sum; }
         double Worth(int player)

@@ -9,5 +9,8 @@ namespace TidebreakWars.Saves;
 /// <param name="FellAt">For each side the tick in which it was out, or -1.</param>
 public sealed record Past(Sunk[] Sunken, int[][] Course, int[] FellAt)
 {
+    /// <summary>Where great blows have burnt the ground, as the screen keeps it: StrikeMarks.Kept. Each has the same number of values.</summary>
+    public int[][] Burnt { get; init; } = [];
+    public const int OfBurnt = 7, MostBurnt = 40;
     public static readonly Past None = new([], [], []);
 }

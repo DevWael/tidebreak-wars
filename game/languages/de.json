@@ -2971,7 +2971,8 @@
   "Draw your plan on the map. In the match, hold:": "Zeichne deinen Plan auf die Karte. Im Spiel halten:",
   "HDR": "HDR",
   "Not on this screen": "Nicht auf diesem Bildschirm",
-  "They go home. Where the sea comes, to safety first": "Sie fahren heim. Wo das Meer kommt, erst in Sicherheit"
+  "They go home. Where the sea comes, to safety first": "Sie fahren heim. Wo das Meer kommt, erst in Sicherheit",
+  "All units on the screen, twice: all": "Einheiten im Bild, 2x: überall"
  },
  "help": {
   "How to play": "Spielhilfe",
@@ -4098,7 +4099,8 @@
   "{0} buildings left": {
    "one": "Noch {0} Gebäude",
    "other": "Noch {0} Gebäude"
-  }
+  },
+  "This battle ends for all and counts as lost": "Diese Schlacht endet für alle und gilt als verloren"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "EROBERUNG",
@@ -4278,7 +4280,7 @@
   "Copied": "Kopiert",
   "Nobody else is here": "Noch ist sonst niemand da",
   "All are in one team": "Alle sind in einem Team",
-  "NOT READY": "NOCH NICHT",
+  "WAIT FOR ME": "NOCH NICHT",
   "{0} has another coast": "{0} hat eine andere Küste",
   "The coast is being drawn": "Die Küste wird gezeichnet",
   "{0} is still drawing the coast": "{0} zeichnet die Küste noch",
@@ -4306,7 +4308,12 @@
   "No answer": "Keine Antwort",
   "The host has left": "Der Gastgeber ist gegangen",
   "Ready#person": "Bereit",
-  "READY#person": "BEREIT"
+  "READY#person": "BEREIT",
+  "More money": "Mehr Geld",
+  "+{0}% money": "+{0}% Geld",
+  "{0} has a match open too": "{0} hat auch eine Partie eröffnet",
+  "Play alone": "Allein spielen",
+  "Friends": "Freunde"
  },
  "photo mode": {
   "Photo mode": "Fotomodus",

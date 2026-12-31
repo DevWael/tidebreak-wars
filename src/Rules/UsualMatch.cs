@@ -30,4 +30,14 @@ public static class UsualMatch
         Sea = Sea, SeaFrom = BeginsAt(Sea, match), Weather = Weather, Hour = Hour, Weapons = Weapons, MapKnown = MapKnown, UnlimitedMoney = UnlimitedMoney, Boons = Boons, Giants = Giants,
         Wild = Wild && WildPlan.IsThere(match.Map), Landmarks = Places && !IsForTwo(match.Map),
     };
+
+    /// <summary>The same with the start places of the game, for a count: the match tool plays this one when nobody says otherwise. The self-test holds it against what the menu gives.</summary>
+    public static MatchSetup Counted(MatchSetup match) => UsualSeats.InTurn(Of(match), match.Seed / 2);
+
+    /// <summary>All that is decided in a match as text, to hold two against each other: every field, also one that is new. Left out is what a count changes from match to match: seed, countries, colours and start places, and who is a person.</summary>
+    public static string Said(MatchSetup match)
+    {
+        static string Fields(object of, params string[] but) => string.Join("; ", of.GetType().GetProperties().Where(p => p.CanWrite && !but.Contains(p.Name)).Select(p => $"{p.Name} {(p.GetValue(of) is System.Collections.IEnumerable list and not string ? string.Join(",", list.Cast<object>()) : p.GetValue(of))}"));
+        return Fields(match, nameof(MatchSetup.Seed), nameof(MatchSetup.Players)) + string.Concat(match.Players.Select(p => $" | {Fields(p, nameof(PlayerSetup.Computer), nameof(PlayerSetup.Country), nameof(PlayerSetup.Colour), nameof(PlayerSetup.Start))}"));
+    }
 }

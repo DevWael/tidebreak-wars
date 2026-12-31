@@ -31,6 +31,8 @@ public partial class SelfTest(Main main) : Node
     public override async void _Ready()
     {
         Started = true;
+        TogetherScreen.Meets = false;
+        TableKept.Path = "";
         OS.AddLogger(_errors);
         // Most computers that run this have no graphics card. A tiny 3D picture is enough to check the game.
         Graphics.Smooth = false;
@@ -382,9 +384,9 @@ public partial class SelfTest(Main main) : Node
         int tank = Enumerable.Range(0, battle.Now.Count).First(i => battle.Now.Team[i] == Battle.Player && battle.Now.Kind[i] == Mover.Tank);
         await Click(At(battle.PlaceOf(tank) + Vector3.Up * 1.5f), MouseButton.Left);
         Check("a click selects one unit", battle.Selected.Count == 1, $"{battle.Selected.Count}");
-        await Tap(Key.W);
-        await Tap(Key.W);
-        Check("W twice selects that type everywhere", battle.Selected.Count == 10 && battle.Selected.All(i => battle.Now.Kind[i] == Mover.Tank), $"{battle.Selected.Count}");
+        await Tap(Key.T);
+        await Tap(Key.T);
+        Check("T twice selects that type everywhere", battle.Selected.Count == 10 && battle.Selected.All(i => battle.Now.Kind[i] == Mover.Tank), $"{battle.Selected.Count}");
         int other = battle.Selected.First(i => i != tank && new Rect2(300, 200, 1300, 650).HasPoint(At(battle.PlaceOf(i))));
         await Click(At(battle.PlaceOf(other) + Vector3.Up * 1.5f), MouseButton.Left, shift: true);
         Check("Shift-click drops a unit", battle.Selected.Count == 9, $"{battle.Selected.Count}");
@@ -467,11 +469,20 @@ public partial class SelfTest(Main main) : Node
         ulong before = Time.GetTicksMsec();
         while (Time.GetTicksMsec() < before + 1200) await Frames(1); // the next press is a first one
         int[] Same(bool seen) => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Type[i] == type && (!seen || GetViewport().GetVisibleRect().HasPoint(At(battle.PlaceOf(i)))))];
-        await Tap(Key.W);
+        await Tap(Key.T);
         int first = battle.Selected.Count;
-        Check("W once selects that type on the screen", first >= 2 && first < Same(false).Length && battle.Selected.All(i => battle.Now.Type[i] == type), $"{first} of {Same(false).Length}, {Same(true).Length} on the screen");
-        await Tap(Key.W);
-        Check("W again selects that type on the whole map, and no other tank", battle.Selected.SetEquals(Same(false)) && !battle.Selected.Contains(stranger), $"{battle.Selected.Count} of {Same(false).Length}");
+        Check("T once selects that type on the screen", first >= 2 && first < Same(false).Length && battle.Selected.All(i => battle.Now.Type[i] == type), $"{first} of {Same(false).Length}, {Same(true).Length} on the screen");
+        await Tap(Key.T);
+        Check("T again selects that type on the whole map, and no other tank", battle.Selected.SetEquals(Same(false)) && !battle.Selected.Contains(stranger), $"{battle.Selected.Count} of {Same(false).Length}");
+
+        // The whole army in the same way, whatever type it is.
+        while (Time.GetTicksMsec() < before + 4000) await Frames(1);
+        int[] Fighters() => [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Kind[i] != Mover.Fixed && field.Types[battle.Now.Type[i]] is { Role: not (Role.BaseVehicle or Role.GoldTruck or Role.Transport), Robs: false })];
+        await Tap(Key.O);
+        int seen = battle.Selected.Count;
+        Check("O once selects all units on the screen, of every type", battle.Selected.Contains(one) && battle.Selected.Contains(stranger) && !battle.Selected.Contains(away) && battle.Selected.All(i => GetViewport().GetVisibleRect().HasPoint(At(battle.PlaceOf(i)))), $"{seen} of {Fighters().Length}");
+        await Tap(Key.O);
+        Check("O again selects all on the whole map", battle.Selected.Contains(away) && battle.Selected.SetEquals(Fighters()), $"{battle.Selected.Count} of {Fighters().Length}");
     }
 
     private async Task CheckView(Battle battle)
@@ -989,7 +1000,7 @@ public partial class SelfTest(Main main) : Node
         World world = battle.Match.World;
         PowerPanel panel = main.Hud!.Part<PowerPanel>();
         int silo = world.Types.Find("missile-silo"), slot = -1, theirs = world.Map.Home(1, Mover.Land);
-        await Tap(Key.O);
+        await Tap(Key.O, shift: true);
         Check("without a weapon the key only says so", battle.Aiming < 0 && panel.Own == null);
         battle.SkipTo(battle.Now.Tick);
         foreach (string id in new[] { "fusion-plant", "fusion-plant", "missile-silo" })
@@ -1006,7 +1017,7 @@ public partial class SelfTest(Main main) : Node
         bool clicked = battle.Aiming == silo;
         await Tap(Key.Escape);
         bool ended = battle.Aiming < 0 && !main.HasScreen;
-        await Tap(Key.O);
+        await Tap(Key.O, shift: true);
         Check("a click or the key aims, and Esc ends it", clicked && ended && battle.Aiming == silo);
         battle.LookFrom(new Vector2(Map.CentreX(theirs) / 1000f, Map.CentreY(theirs) / 1000f), 200, 0);
         await Frames(4);
@@ -1028,6 +1039,8 @@ public partial class SelfTest(Main main) : Node
         await Frames(6);
         Check("it hits, and a healthy command building outlives it", world.Alive[command] && world.Health[command] < world.TypeOf(command).Health * 30 && battle.Now.Strikes[0].Done == 1);
         StrikeState fell = battle.Now.Strikes[0];
+        int[][] burnt = battle.Strikes.Marks.Kept;
+        Check("the ground stays burnt there, as a replay and a save know it", burnt.Any(b => Math.Abs(b[0] - fell.Landed[0].X) < 5 && Math.Abs(b[1] - fell.Landed[0].Y) < 5 && Math.Abs(b[2] - BurntList.Of(fell.Power)!.Value.Size * 1000) < 5) && StrikeMarks.Fit(burnt), $"{burnt.Length} places");
         Check("only a missile of which nothing arrives was shot down", Battle.StoppedText(fell, battle.Now.Tick) == null && Battle.StoppedText(fell with { Landed = [], Coming = [], Stopped = fell.Landed }, battle.Now.Tick) != null, $"{fell.Landed.Length} hits");
         battle.SkipTo(battle.Now.Tick + 70 * Tide.TicksPerSecond);
         await Until(() => battle.Now.Strikes.Count == 0, 60);
@@ -1053,7 +1066,7 @@ public partial class SelfTest(Main main) : Node
         // At Ebb the plateaus are safe from a wave.
         battle.SkipTo(power.Works == Works.Wave ? Tide.Cycle + Tide.FloodAt + 20 : Power.FirstCharge + 20);
         await Until(() => battle.PowerOf(Battle.Player)?.Left == 0, 60);
-        await Tap(Key.O);
+        await Tap(Key.O, shift: true);
         // Two places near the enemy's base, a little beside it.
         battle.LookFrom(new Vector2(Map.CentreX(theirs) / 1000f, Map.CentreY(theirs) / 1000f), 200, 0);
         await Frames(4);

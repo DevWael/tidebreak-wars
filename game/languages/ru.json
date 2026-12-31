@@ -3065,7 +3065,8 @@
   "Draw your plan on the map. In the match, hold:": "Нарисуйте план на карте. В матче удерживайте:",
   "HDR": "HDR",
   "Not on this screen": "Не на этом мониторе",
-  "They go home. Where the sea comes, to safety first": "На базу. Где идёт море, сначала в безопасное место"
+  "They go home. Where the sea comes, to safety first": "На базу. Где идёт море, сначала в безопасное место",
+  "All units on the screen, twice: all": "Войска на экране (дважды: все)"
  },
  "help": {
   "How to play": "Как играть",
@@ -4262,7 +4263,8 @@
    "few": "Осталось {0} здания",
    "many": "Осталось {0} зданий",
    "other": "Осталось {0} здания"
-  }
+  },
+  "This battle ends for all and counts as lost": "Эта битва закончится для всех и будет засчитана как поражение"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "ЗАВОЕВАНИЕ",
@@ -4444,7 +4446,7 @@
   "Copied": "Скопировано",
   "Nobody else is here": "Пока больше никого нет",
   "All are in one team": "Все в одной команде",
-  "NOT READY": "ЕЩЁ НЕТ",
+  "WAIT FOR ME": "ЕЩЁ НЕТ",
   "{0} has another coast": "У {0} другой берег",
   "The coast is being drawn": "Берег рисуется",
   "{0} is still drawing the coast": "{0} ещё рисует берег",
@@ -4474,7 +4476,12 @@
   "No answer": "Нет ответа",
   "The host has left": "Хозяин ушёл",
   "Ready#person": "Готово",
-  "READY#person": "ГОТОВО"
+  "READY#person": "ГОТОВО",
+  "More money": "Больше денег",
+  "+{0}% money": "деньги +{0}%",
+  "{0} has a match open too": "{0}: тоже открыт матч",
+  "Play alone": "В одиночку",
+  "Friends": "Друзья"
  },
  "photo mode": {
   "Photo mode": "Фоторежим",

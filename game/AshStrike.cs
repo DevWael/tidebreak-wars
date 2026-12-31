@@ -8,12 +8,14 @@ public sealed partial class AshStrike(Terrain terrain, Effects effects) : Strike
 {
     private readonly PuffCloud _cloud = new(260, 11, terrain.Land);
     private float _blown, _strewn, _sparked;
+    private int _burst = -1;
+    private float _jolt = -100;
 
     public override void _Ready() => AddChild(_cloud);
 
     public override bool Draw(StrikeState strike, bool over, in Moment at)
     {
-        Flash = Shake = Hush = 0;
+        Flash = Shake = Hush = Dazzle = 0;
         Opens = !over;
         if (over && strike.Done == 0) return false;
         Power power = strike.Power;
@@ -59,7 +61,19 @@ public sealed partial class AshStrike(Terrain terrain, Effects effects) : Strike
                 Effects.Blow(place, new Vector3(-Mathf.Sin(turn), 0.05f, Mathf.Cos(turn)) * 16 + way * 9);
             }
         float inside = Mathf.Clamp(1.3f - (at.Focus with { Y = 0 }).DistanceTo(middle with { Y = 0 }) / wide, 0, 1) * thick;
-        Shake = 0.25f * inside;
+        // Down in it something bursts again and again: the whole funnel glows red from inside, and the ground jumps.
+        if (thick > 0.5f && since > 0 && !over && (int)(since / 1.9f) is var burst && burst != _burst)
+        {
+            (_burst, _jolt) = (burst, at.Now);
+            Vector3 heart = middle + new Vector3(GD.Randf() - 0.5f, 0, GD.Randf() - 0.5f) * wide * 0.7f;
+            heart.Y = Math.Max(Terrain.Land.HeightAt(heart.X, heart.Z), at.Level);
+            Effects.Glow(heart + Vector3.Up * 14, 46, new Color(1.8f, 0.42f, 0.08f), 0.55f);
+            Effects.Hammer(heart, 0.7f, heart.Y <= at.Level + 0.01f);
+            Shock.Send(heart, 0.05f);
+            if (heart.Y > at.Level + 0.3f) Plumes.Fire(heart, 2.2f, 30);
+        }
+        Dazzle = 0.35f * inside;
+        Shake = 0.25f * inside + 1.0f * inside * Mathf.Exp((_jolt - at.Now) / 0.25f);
         Hush = 0.5f * inside;
         Hum("sandstorm", middle with { Y = ground + 4 }, thick, 4, at);
         return !over || since < lasts + 5;

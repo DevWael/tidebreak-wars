@@ -68,6 +68,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- fleets 1v1v1v1 [matches] [level] [minutes=45] [from=1] [countries=usa,iran] [threads=3] map="Storm Coast"     what computers of both unions do at sea: yards, ships, and what those destroy
 //   dotnet run -c Release --project src/SpeedTest -- seapower 8 Hard maps="Storm Coast,Salt Coast" seas=Slow,HighWater [kinds] [lift=none|half|tide|fleet|all] [teams=1v1] [from=1] [minutes=45] [threads=4]     who wins with ships: what goes into them, what they destroy, where and at which water, who sinks them. lift=none: they reach no further at high water; half: one side of each match; tide: one side does not wait for high water
 //                       moments: landings at high water with ships that fire over them, for tools/look.sh
+//   dotnet run -c Release --project src/SpeedTest -- bombs [matches] [level] maps="Storm Coast,Wadden Sea" [from=1] [minutes=30] [threads=4] [teams=1v1] [atonce]     when the first weapon of mass destruction falls, against the first high water after the start, and what it takes
 //   dotnet run -c Release --project src/SpeedTest -- wild [matches=0] [level] map="Ember Island" [teams=1v1] [from=1] [threads=3] [table]     the wild land: each place alone, then matches with it and without it
 //   dotnet run -c Release --project src/SpeedTest -- isle [matches] [level] [players=1] [of=Medium] [from=1] [threads=3] [story]     matches against the walking island: how long, who wins, what is left of it, how the acts fall
 //   dotnet run -c Release --project src/SpeedTest -- giants [matches] [level] [teams=1v1] [from=1] [threads=3] [off] [story] [full]     when giants come, what becomes of them, and whether their owners win. off: the same matches without them. full: everybody has one after three minutes, and the time of a tick is measured
@@ -103,7 +104,12 @@ if (skyless != null) Builder.Skyless = (match, player) => skyless == "all" || Is
 string? characters = args.FirstOrDefault(a => a.StartsWith("characters="))?[11..];
 if (characters != null && (characters == "none" ? [] : Character.Read(File.ReadAllText(characters))) is var others) Builder.CharacterFor = (match, player) => Character.In(others, match.Setup.Players[player]);
 args = [.. args.Where(a => !a.StartsWith("map=") && !a.StartsWith("characters=") && !a.StartsWith("sea=") && !a.StartsWith("weather=") && !a.StartsWith("day=") && !a.StartsWith("skyless="))];
+Match.AtOnce = args.Contains("atonce"); // the first weapon of mass destruction does not wait for the end of the high water
+args = [.. args.Where(a => a != "atonce")];
 string mode = args.Length > 0 ? args[0] : "crowd";
+// Every mode that plays with computers says in its first line what match that is, and whether it is the usual one.
+var habits = Builder.CharacterFor;
+Builder.CharacterFor = (match, player) => { Usual.Note(match.Setup); return habits?.Invoke(match, player); };
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? $"{Math.Max(1, Environment.ProcessorCount - 1)}") };
 if (mode == "ways") return Ways.Show(map, Number(1, 40), args.Length > 2 && int.TryParse(args[2], out int metres) ? metres : 600, args.Contains("story"), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0"), sea);
@@ -165,7 +171,7 @@ if (mode == "upgrades")
 if (mode == "asked") return Allies.Asked(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "allies") return Allies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "rivals") return Rivals.Show(map, Number(1, 40), Level(2), sea, args);
-if (mode == "clever") return Clever.Run(map, sea, args);
+if (mode == "clever") return Clever.Run(map, args);
 if (mode == "middle") return Middle.Show(named ?? "Storm Coast", sea, args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), args);
 if (mode == "face") return OwnFace.Show(map, Level(2), Number(1, 10), sea);
 if (mode == "characters") return Characters.Show(map, Level(2), Number(1, 20), sea, args);
@@ -173,6 +179,11 @@ if (mode == "fleets")
 {
     string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
     return FleetCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 4), Level(3), int.Parse(Said("minutes") ?? "45"), ulong.Parse(Said("from") ?? "1"), sea, Said("countries")?.Split(',') ?? [], int.Parse(Said("threads") ?? "3"));
+}
+if (mode == "bombs")
+{
+    string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+    return Bombs.Show(Number(1, 24), Level(2), Said("maps")?.Split(',') ?? ["Storm Coast", "Salt Coast", "Northern Fjords", "Wadden Sea", "White Sea", "Strait of Malacca"], Said("teams") ?? "1v1", ulong.Parse(Said("from") ?? "1"), int.Parse(Said("minutes") ?? "30"), int.Parse(Said("threads") ?? "4"));
 }
 if (mode == "seapower") // seapower 10 Hard map="Wadden Sea,Storm Coast" seas=Slow,HighWater kinds
 {

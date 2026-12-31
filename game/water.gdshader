@@ -25,6 +25,8 @@ uniform float held;             // how much of that is seen, from 0 to 1
 uniform vec3 held_from;         // where the light began, x and z, and how far it has come
 uniform float loose;            // 0: the ice carries tanks, 1: only drifting floes are left
 const float SHARP = -0.3; // the pictures are not filtered at an angle, which would cost twice as much: this keeps them as crisp
+uniform float rush;             // how hard the rising sea comes in, 0 to 1
+uniform float last_wave = -9.0; // over which depth its last great wave stands now, in m
 varying vec3 place;
 
 void vertex() { place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
@@ -69,6 +71,25 @@ void fragment() {
 	vec3 big = wave(uv / 46.0, 2.0), small = full && VERTEX.z > -520.0 ? wave(vec2(-uv.y, uv.x) / 17.0 + 0.37, 2.6) : vec3(0.5);
 	vec2 lean = ((big.rg - 0.5) * 0.9 + (small.rg - 0.5) * 0.8) * mix(0.3, 1.0, calm) * (0.55 + 0.6 * smoothstep(0.0, 0.6, swell.y) + 0.7 * weather.w);
 	lean += runs * slope * strong * mix(0.10, 0.34, steep) * smoothstep(0.05, 0.6, depth);
+	// While the sea rises, rollers run in over the flats. Each follows a line of equal depth, so it bends around every bank and into every
+	// channel, and comes to the edge of the water by itself. x: how white it is there, y: what it leaves behind, z: how it leans.
+	vec3 roller = vec3(0.0);
+	vec2 inland = vec2(0.0);
+	if (rush > 0.01 && low < 3.6) {
+		float low_x = dFdx(shape.r), low_y = dFdy(shape.r), even = max(shape.g, 0.03), bent = low + 0.20 * uneven; // even: how steep the ground is
+		inland = vec2(low_x * along_y.z - low_y * along_x.z, low_y * along_x.x - low_x * along_y.x) / across;
+		inland /= max(length(inland), 0.03);
+		float line = bent * 1.1 + flow * 0.085, number = floor(line), after = (line - number) / 1.1 / even; // m behind the crest
+		float row = smoothstep(-0.35, 0.25, sin(9.0 * uneven + 2.4 * number)); // no crest is whole, and each has its gaps elsewhere
+		float here = rush * row * mix(0.45, 1.0, smoothstep(0.012, 0.035, shape.g)) * smoothstep(2.7, 1.5, low) * smoothstep(-0.02, 0.10, low);
+		roller = here * vec3(smoothstep(0.0, 0.7, after) * smoothstep(3.4, 1.2, after), smoothstep(1.0, 3.0, after) * exp(-after / 6.0), exp(-after / 2.5) - 0.5 * exp(-after / 7.0));
+		if (last_wave > -5.0) {
+			float past = (bent - last_wave) / even; // the great one is higher, whole, and drags a field of foam
+			roller = max(roller, smoothstep(0.05, 0.4, rush) * vec3(smoothstep(-1.0, 0.6, past) * smoothstep(8.0, 3.0, past), smoothstep(2.0, 6.0, past) * exp(-max(past, 0.0) / 24.0), 1.5 * step(-1.5, past) * exp(-max(past, 0.0) / 9.0) - 1.1 * step(past, -1.5) * exp((past + 1.5) / 5.0)));
+		}
+		if (!full) roller.y *= 0.3; // the one picture of foam that Low looks at would show as a grid
+		lean += inland * roller.z * 0.60;
+	}
 	vec3 ridge = vec3(0.0); // of the shock of a blast
 	if (shock_one_sea.z + shock_two_sea.z > 0.0) {
 		ridge = (ridge_of(shock_one.xy, shock_one_sea, uv) + ridge_of(shock_two.xy, shock_two_sea, uv)) * fog.y * smoothstep(0.0, 1.2, depth);
@@ -104,6 +125,10 @@ void fragment() {
 		float parts = smoothstep(0.30, 0.62, tongue.w + 0.25 * strong); // no crest breaks everywhere at once
 		float front = smoothstep(0.0, 0.03, tongue.y) * smoothstep(0.17, 0.05, tongue.y + 0.10 * (0.5 - threads)), trail = smoothstep(0.02, 0.10, tongue.y) * exp(-2.6 * tongue.y);
 		foam += breaks * parts * max(front * (0.65 + 0.5 * threads), smoothstep(0.96 - 0.85 * trail, 1.60 - 0.85 * trail, threads + 0.35));
+	}
+	if (rush > 0.01) {
+		foam += roller.x * (0.55 + 0.75 * threads) + smoothstep(0.0, 0.2, roller.y) * smoothstep(1.05 - 0.75 * roller.y, 1.50 - 0.75 * roller.y, threads + 0.36);
+		foam += 0.75 * rush * smoothstep(5.5, 0.0, beach) * smoothstep(0.30, 0.75, threads + 0.12); // the edge of the water is white as long as it moves
 	}
 	// Against a cliff or a wall the sea stands up and falls back.
 	float wall = smoothstep(0.35, 0.8, shape.g) * smoothstep(0.03, 0.35, strong);

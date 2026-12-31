@@ -2971,7 +2971,8 @@
   "Draw your plan on the map. In the match, hold:": "طرحتان را روی نقشه بکشید. در بازی این کلید را نگه دارید:",
   "HDR": "HDR",
   "Not on this screen": "این نمایشگر ندارد",
-  "They go home. Where the sea comes, to safety first": "به پایگاه برمی‌گردند. اگر دریا برسد، اول به جای امن"
+  "They go home. Where the sea comes, to safety first": "به پایگاه برمی‌گردند. اگر دریا برسد، اول به جای امن",
+  "All units on the screen, twice: all": "نیروهای روی صفحه، دو بار: همه"
  },
  "help": {
   "How to play": "راهنمای بازی",
@@ -4098,7 +4099,8 @@
   "{0} buildings left": {
    "one": "{0} ساختمان مانده",
    "other": "{0} ساختمان مانده"
-  }
+  },
+  "This battle ends for all and counts as lost": "این نبرد برای همه تمام می‌شود و باخت حساب می‌شود"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "فتح",
@@ -4278,7 +4280,7 @@
   "Copied": "کپی شد",
   "Nobody else is here": "هنوز کس دیگری نیست",
   "All are in one team": "همه در یک تیم‌اند",
-  "NOT READY": "هنوز نه",
+  "WAIT FOR ME": "هنوز نه",
   "{0} has another coast": "ساحل {0} فرق دارد",
   "The coast is being drawn": "ساحل دارد آماده می‌شود",
   "{0} is still drawing the coast": "ساحل هنوز برای {0} آماده نیست",
@@ -4306,7 +4308,12 @@
   "No answer": "پاسخی نیست",
   "The host has left": "میزبان رفت",
   "Ready#person": "آماده",
-  "READY#person": "آماده‌ام"
+  "READY#person": "آماده‌ام",
+  "More money": "پول بیشتر",
+  "+{0}% money": "+{0}% پول",
+  "{0} has a match open too": "{0} هم یک نبرد باز کرده",
+  "Play alone": "بازی تنها",
+  "Friends": "دوستان"
  },
  "photo mode": {
   "Photo mode": "حالت عکاسی",
