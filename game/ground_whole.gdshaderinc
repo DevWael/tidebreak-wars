@@ -208,7 +208,10 @@ void fragment() {
 	float mist = 0.0;
 	vec4 air = sheet;
 	if (mist_colour.a > 0.0) {
-		if (blows) air = driven(place.xz);
+		if (blows) {
+			air = driven(place.xz);
+			air.a *= mix(0.45, 1.0, smoothstep(45.0, 150.0, -VERTEX.z)) * smoothstep(0.55, 0.88, up.y); // from near one sees the flakes themselves, and no ribbon folds down a cliff
+		}
 		mist = mist_over(place.xz, max(height, level), air.a) * (blows ? mix(0.34, 1.0, smoothstep(0.0, 0.8, height - level)) : 1.0); // as thin at the shore as over the sea
 	}
 	colour = under_clouds(colour, fog.x);
