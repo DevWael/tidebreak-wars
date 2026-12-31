@@ -4,7 +4,7 @@ You don't order the jump. Send them somewhere, and they'll do it on their own wh
 
 ## Early raids
 
-A lonely extractor is the best target you'll find in the first minutes. Three squads burn down a [[Brine Extractor]] in about ten seconds, and few people have a turret there yet. Leave by the shortest way over a cliff, because whatever comes to help will have to drive around it.
+In the first minutes, look for an extractor without a turret. Three squads burn down a [[Brine Extractor]] in about ten seconds. Leave by the shortest way over a cliff, because whatever comes to help will have to drive around it.
 
 Later on, use them against tanks that stand below a rock or are busy with your own. Two to four squads is what the computer usually takes along, and it builds them in practically every NATO army.
 

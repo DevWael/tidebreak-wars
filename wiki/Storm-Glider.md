@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-Over water the Storm Glider does half as much damage again, which makes it a good way to deal with a group of ships. Its lightning hits one and jumps to two more if they lie within 18 metres of each other, as ships at anchor in a bay usually do.
+Over water the Storm Glider does half as much damage again, which makes it a good way to deal with a group of ships. Its lightning hits one and jumps to two more if they lie within 18 metres of each other, as ships at anchor in a bay often do.
 
 It hangs 13 metres up on a small cloud. That's just too high for rifles, autocannons and the quick gun of a [Coxswain](Coxswain), so a fleet of small boats can do nothing about it. A [Lamplighter](Lamplighter) can, and from almost twice as far away as the 46 m the lightning reaches.
 
@@ -29,7 +29,7 @@ At 7.5 m/s it's barely quicker than a tank and it has only 640 health. Full Stea
 
 ## Over land
 
-It still works there, against tanks bunched up at a ford for example, because most tanks can't shoot upwards. A base is another matter. With two [Skyguards](Skyguard-Battery) in the way, several of these won't achieve much. If you want buildings destroyed from the air, a [Boar](Boar) is tougher and does it faster.
+It still works there, against tanks bunched up at a ford for example, because most tanks can't shoot upwards. At a base with two [Skyguards](Skyguard-Battery) several of these won't achieve much. If you want buildings destroyed from the air, a [Boar](Boar) is tougher and does it faster.
 
 ## Numbers
 

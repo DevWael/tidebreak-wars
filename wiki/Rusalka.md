@@ -13,7 +13,7 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-Rusalka is the Soviet spy. She comes out of the sea dressed like an ordinary enemy soldier, walks to a building, works at the door for two seconds and takes something. She only does it once: after a theft she's gone. NATO's [Understudy](Understudy) can go on to the next door, but costs 800 to her 500 and can't hide under water.
+Rusalka is the Soviet spy. She comes out of the sea dressed like an ordinary enemy soldier, walks to a building, works at the door for two seconds and takes something. After one theft she's gone for good. NATO's [Understudy](Understudy) can go on to the next door, but costs 800 to her 500 and can't hide under water.
 
 <br clear="right">
 

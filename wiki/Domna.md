@@ -37,7 +37,7 @@ Different enemies shoot at different parts. Soldiers and ships go for a leg, and
 
 Repairs work at only a quarter of the usual speed. [Sappers](Sappers) are still worth taking. When it finally goes down it falls away from the unit that killed it and crushes a strip of 44 metres, your own tanks included.
 
-In 54 test matches between Medium computers on Wadden Sea in which somebody had a Domna, its owner won 55%. On Salt Coast, where it was mostly the losing side that built one, none of 24 were won, so don't count on it to turn a match around.
+In 54 test matches between Medium computers on Wadden Sea in which somebody had a Domna, its owner won 55%. On Salt Coast, where it was mostly the losing side that built one, all 24 were lost.
 
 ## Numbers
 

@@ -55,7 +55,7 @@ There are fields of wrecks on the low ground. Soldiers and vehicles standing in 
 
 High water clears any mines on low ground. On some coasts it also leaves mud, which slows tanks down for a while.
 
-Up north, much of the remaining water freezes at low water, and the ice is thick enough for tanks. It breaks up about ten seconds after the sea starts to come in, and any vehicle still on it goes down.
+Up north, much of the remaining water freezes at low water, and the ice is thick enough for tanks. It breaks up about 20 seconds after the sea starts to come in, and any vehicle still on it goes down.
 
 ## Using it
 

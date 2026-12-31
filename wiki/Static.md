@@ -15,7 +15,7 @@
 
 You buy a Static when the enemy has started using drones or guided missiles, and hardly ever before. It has no weapon. Enemy drones that come within 44 m stop obeying, sink and are lost after about 14 seconds, and half of the guided missiles fired at your units in there miss.
 
-So a [Missile Team](Missile-Team) or a [Steppe Raider](Steppe-Raider) becomes half as dangerous, and so does a [Skyguard Battery](Skyguard-Battery) shooting at your aircraft overhead. The jamming does nothing about shells, lasers or the plain rockets of [Grenadiers](Grenadiers), and jets fly through it as if it weren't there.
+A [Missile Team](Missile-Team) or a [Steppe Raider](Steppe-Raider) becomes half as dangerous, and so does a [Skyguard Battery](Skyguard-Battery) shooting at your aircraft overhead. The jamming does nothing about shells, lasers or the plain rockets of [Grenadiers](Grenadiers), and jets fly through it as if it weren't there.
 
 <br clear="right">
 

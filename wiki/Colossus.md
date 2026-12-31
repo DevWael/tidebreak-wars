@@ -15,7 +15,7 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-A land battleship on four tracks, with three big guns for the ground and six small ones for the sky. You can only have one at a time and it costs 5,600, which is more than four [Bulwarks](Bulwark).
+The Colossus is a land battleship on four tracks, with three big guns for the ground and six small ones for the sky. You can only have one at a time and it costs 5,600, which is more than four [Bulwarks](Bulwark).
 
 For a plain exchange of fire you'd be better off with the four, which have more health between them and do about twice the damage. The reason to buy a Colossus is its reach. At 70 m it hits tanks and a [Pillbox](Pillbox) before they can answer, and unlike a Bulwark it can shoot at jets. It only fires at one target at a time, though.
 
@@ -33,7 +33,7 @@ A place it can hold for a long time suits it best, such as the ramp to your base
 
 ## Keeping it in one piece
 
-Two crews of [Sappers](Sappers) should follow it everywhere. Their Field Workshop gives back about a third of its health in eight seconds, even in the middle of a fight, and on something with 5,400 health that's a lot. Put a [Static](Static) next to it if the other side has [Missile Teams](Missile-Team), and [Conscripts](Conscripts) around it against [Grenadiers](Grenadiers). Bombers are the usual end of it, so keep [Comets](Comet) at home while it's out.
+Two crews of [Sappers](Sappers) should follow it everywhere. Their Field Workshop gives back about a third of its health in eight seconds, even in the middle of a fight. Put a [Static](Static) next to it if the other side has [Missile Teams](Missile-Team), and [Conscripts](Conscripts) around it against [Grenadiers](Grenadiers). Bombers are the usual end of it, so keep [Comets](Comet) at home while it's out.
 
 ## Numbers
 

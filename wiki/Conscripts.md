@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-Four soldiers with old rifles for 150. It's the cheapest thing in the game that can fight.
+A squad of Conscripts is four soldiers with old rifles, and at 150 it's the cheapest thing in the game that can fight.
 
 Squad against squad they lose to [Riflemen](Riflemen), who cost 200. For the same money they come out about even, and you have more bodies to spread around. That matters most in the first minutes, when each squad can walk to a different vent or oil rig.
 

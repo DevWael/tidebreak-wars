@@ -1,4 +1,4 @@
-Most ships can't reach a base from the water. The Groundswell can: its four guns carry {groundswell.range}, and at high water they reach 137 m, far enough to shell the middle of most bases over the sea wall.
+Most ships can't reach a base from the water, but the four guns of a Groundswell carry {groundswell.range}. At high water they reach 137 m, far enough to shell the middle of most bases over the sea wall.
 
 Get it into position while the tide is coming in and it'll have the whole of high water to work with. At low water it can go on firing from a deep channel.
 

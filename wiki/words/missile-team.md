@@ -6,4 +6,4 @@ The missile follows its target, unlike the rockets of the [[Grenadiers]], which 
 
 Put [[Riflemen]] in front. A missile is wasted on a soldier, and any squad with rifles will beat a team that's caught alone. Tanks that get close enough simply drive over them.
 
-From the shore they do well against small ships and anything stranded on the sand. A [[Lamplighter]] fires from further away than they can. They can't shoot at aircraft.
+From the shore they do well against ships that come close or get stranded on the sand. A [[Lamplighter]] fires from further away than they can. They can't shoot at aircraft.

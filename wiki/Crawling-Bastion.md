@@ -12,7 +12,7 @@
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
 </table>
 
-A second main building that drives to where you want it. It costs 3,500, the same as an ordinary [Command Bastion](Command-Bastion), and only needs a [Foundry](Foundry).
+With a Crawling Bastion you can start a second base anywhere on land you can drive to. It costs 3,500, the same as an ordinary [Command Bastion](Command-Bastion), and only needs a [Foundry](Foundry).
 
 Send it to high ground with a vent or gold nearby and use its button to unfold. That takes ten seconds. From then on you can build within 120 m of it just as you do at home, and an [Oil Works](Oil-Works) there earns the full amount again, because only refineries in the same base cut into each other. If you change your mind you can fold it up and drive on. Whatever you've built stays where it is.
 
@@ -22,7 +22,7 @@ Send it to high ground with a vent or gold nearby and use its button to unfold. 
 
 ## The drive
 
-It has no weapon and does 4 m/s and should never travel without a few [Bulwarks](Bulwark). NATO's [Base Carrier](Base-Carrier) is a little faster and noticeably weaker. Neither can swim, and an [Oxcart](Oxcart) won't take them, so check that the crossing stays dry for as long as you need.
+It has no weapon and only does 4 m/s, so don't let it travel without a few [Bulwarks](Bulwark). NATO's [Base Carrier](Base-Carrier) is a little faster and noticeably weaker. Neither can swim, and an [Oxcart](Oxcart) won't take them, so check that the crossing stays dry for as long as you need.
 
 Have the money for a [Pillbox](Pillbox) ready when it unfolds.
 
