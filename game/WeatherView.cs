@@ -28,7 +28,7 @@ public sealed partial class WeatherView : Node3D
     };
 
     private const float Comes = 35, Goes = 30, Edge = 130; // seconds that the front needs over the map, before the weather counts and after it; Edge: how deep it is, in m
-    private const int Pieces = 9000;
+    private const int Pieces = 6500;
 
     private readonly Terrain _terrain;
     private readonly WeatherClock _clock;
