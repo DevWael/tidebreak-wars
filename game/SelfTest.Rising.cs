@@ -69,5 +69,26 @@ public partial class SelfTest
         Check("a sold building is taken apart", battle.LeavingNow == 1 && !world.Alive[house], $"{battle.LeavingNow}");
         await Until(() => battle.LeavingNow == 0, 400);
         Check("and is gone after that", battle.LeavingNow == 0);
+
+        // Somebody orders many at once, each of another kind: no picture waits for them.
+        battle.Paused = true;
+        await Frames(3);
+        UnitType[] many = [.. all.Where(t => !t.OnWater && !t.OnVent && !t.IsOfPlace && t.Life == 0).Take(20)];
+        for (int n = 0; n < many.Length; n++) world.Add(many[n].Index, (byte)(n % 2), home + (n % 5 - 2) * 16 + (n / 5 + 2) * 16 * world.Map.Width);
+        battle.Paused = false;
+        Spent.Keep();
+        double[] spent = new double[Spent.Names.Length];
+        double Took() { Spent.Sum(spent); return spent[(int)Spent.Part.Buildings] + spent[(int)Spent.Part.Effects]; }
+        double worst = 0, sum = 0, last = Took();
+        int pictures = 0;
+        for (; pictures < 90; pictures++)
+        {
+            await Frames(1);
+            double all_ = Took(), took = all_ - last;
+            last = all_;
+            (worst, sum) = (Math.Max(worst, took), sum + took);
+        }
+        GD.Print($"     {many.Length} buildings put down at once: {sum / pictures:F2} ms of a picture for buildings and effects, {worst:F1} ms at most");
+        Check("twenty at once stop no picture", worst < 10, $"{worst:F1} ms");
     }
 }

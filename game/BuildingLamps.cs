@@ -36,6 +36,17 @@ public partial class BuildingLamps : Node3D
         }).ToArray());
     }
 
+    /// <summary>The colour of all its lamps together, and how much of them there is, 0 to 1.</summary>
+    public static (Color Colour, float Much) MixOf(string model)
+    {
+        if (_mixes.TryGetValue(model, out var known)) return known;
+        Color all = Colors.Black;
+        float area = 0;
+        foreach (Lamp lamp in Of(model)) (all, area) = (all + lamp.Colour * Math.Min(lamp.Area, 4), area + Math.Min(lamp.Area, 4));
+        return _mixes[model] = (area > 0 ? (all / area) with { A = 1 } : Colors.Black, Math.Clamp(area / 14, 0, 1));
+    }
+    private static readonly Dictionary<string, (Color, float)> _mixes = [];
+
     private readonly Throng _halos;
 
     public BuildingLamps(Landscape land) =>
