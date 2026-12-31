@@ -216,8 +216,8 @@ public static class PadPicture
             Vector2 foot = At(new Vector2(220, 234));
             bool hot = lit == Pad.Touch;
             Thread(on, [At(new Vector2(220, 110)), foot], hot, scale);
-            string[] lines = Look.TwoLines(touch, 150 * scale, Kit.Small, Look.Strong);
-            for (int n = 0; n < lines.Length; n++) Look.Plain(on, foot + new Vector2(0, 22 + n * 22), lines[n], Menu.Letters(lines[n], Kit.Small, 150 * scale, Look.Strong), hot ? Menu.Gold : Menu.Ink, HorizontalAlignment.Center, Look.Strong);
+            string[] lines = Look.TwoLines(touch, 170 * scale, Kit.Text, Look.Strong);
+            for (int n = 0; n < lines.Length; n++) Look.Plain(on, foot + new Vector2(0, 24 + n * 25), lines[n], Menu.Letters(lines[n], Kit.Text, 170 * scale, Look.Strong), hot ? Menu.Gold : Menu.Ink, HorizontalAlignment.Center, Look.Strong);
         }
 
         Vector2 At(Vector2 place) => from + place * scale;
