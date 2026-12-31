@@ -23,7 +23,7 @@ public sealed partial class TogetherScreen
     {
         if (_session != null || _finds) return;
         (_said, _sat) = ("", true);
-        try { TakeSession(Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, WarTable(Wars.Newest ?? NewWar(MatchChoice.Level)), version: Main.Version)); }
+        try { TakeSession(Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, WarTable(Wars.Newest ?? NewWar(MatchChoice.Level)), clock: Main.HandClock, version: Main.Version)); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); ShowFoot(); return; }
         Callable.From(Rebuild).CallDeferred();
     }
