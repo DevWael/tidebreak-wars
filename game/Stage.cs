@@ -147,10 +147,11 @@ public partial class Stage(Main main, string folder) : Node
             battle.LookFrom(new Vector2(clock[0].ToFloat(), clock[1].ToFloat()), clock[2].ToFloat(), 0);
             for (int n = 0; n < 15 * (DisplayServer.GetName() == "headless" ? 8 : 5); n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             var took = new List<double>();
+            TimeSpan worked = System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime; // all threads: with software graphics other programs disturb this less than the time
             int count = DisplayServer.GetName() == "headless" ? 900 : 24;
             for (int n = 0; n < count; n++) { long from = System.Diagnostics.Stopwatch.GetTimestamp(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); took.Add(System.Diagnostics.Stopwatch.GetElapsedTime(from).TotalMilliseconds); }
             took.Sort();
-            GD.Print($"CLOCK {took[count / 2]:F2} ms in the middle, {took.Average():F2} on average, {took[count * 9 / 10]:F2} for one in ten");
+            GD.Print($"CLOCK {took[count / 2]:F2} ms in the middle, {took.Average():F2} on average, {took[count * 9 / 10]:F2} for one in ten, {(System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime - worked).TotalMilliseconds / count:F2} ms of all processors");
             return;
         }
         foreach (string[] view in Option("at", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(v => v.Split(',')))
