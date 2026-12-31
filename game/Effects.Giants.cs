@@ -119,15 +119,15 @@ public partial class Effects
     }
 
     /// <summary>The great light goes up: a wave of light over land and sea.</summary>
-    public void GreatLight(Vector3 lamp, Vector3 ground, float reach)
+    public void GreatLight(Vector3 lamp, Vector3 ground, float reach, float bright = 1)
     {
-        Add(Kind.Light, lamp, Vector3.Zero, 60, 0, 0.9f, Lamp * 1.4f);
-        Add(Kind.Light, lamp, Vector3.Zero, 26, 0, 1.6f, new Color(2.2f, 2.3f, 2.5f));
+        Add(Kind.Light, lamp, Vector3.Zero, 60, 0, 0.9f, Lamp * (1.4f * bright));
+        Add(Kind.Light, lamp, Vector3.Zero, 26, 0, 1.6f, new Color(2.2f, 2.3f, 2.5f) * bright);
         for (int n = 0; n < 72; n++)
         {
             float angle = n * Mathf.Tau / 72;
             var way = new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle));
-            Add(Kind.Light, ground + Vector3.Up * 2, way * reach * 1.75f, 4, 3, 1.3f, Lamp * 0.8f);
+            Add(Kind.Light, ground + Vector3.Up * 2, way * reach * 1.75f, 5, 9, 1.3f, Lamp * 0.6f);
         }
     }
 

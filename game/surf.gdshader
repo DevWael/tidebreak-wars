@@ -11,6 +11,8 @@ uniform sampler2D foam_map : filter_linear_mipmap, repeat_enable;
 uniform vec4 world;
 uniform float level;
 uniform vec3 light = vec3(1.0);
+uniform float rush;         // how hard the sea comes in, 0 to 1
+uniform float breaks = -1.0; // seconds since its last great wave broke on every shore
 varying flat float strong;
 varying flat float luck;
 varying flat float age;
@@ -23,7 +25,12 @@ void vertex() {
 	vec2 swell = swell_at((root.xz + away * 5.0 - world.xy) / world.zw, uneven);
 	age = fract(swell.x) * SURGE - 0.5 * luck;
 	float other = fract(luck * 13.7 + floor(swell.x) * 0.37);
-	strong = COLOR.r * smoothstep(0.03, 0.42, swell.y * (1.0 + 0.8 * weather.w)) * smoothstep(1.0, 0.4, abs(level - root.y)) * step(0.22 - 0.2 * weather.w, other);
+	strong = COLOR.r * smoothstep(0.03, 0.42, swell.y * (1.0 + 0.8 * weather.w + 0.9 * rush)) * smoothstep(1.0, 0.4, abs(level - root.y)) * step(0.22 - 0.2 * weather.w, other);
+	if (breaks >= 0.0 && breaks < 4.0) {
+		// In that moment all of them burst, higher than ever, one stretch of the shore a little after the other.
+		float own = breaks - 0.9 * textureLod(paper_map, root.xz / 90.0, 0.0).r - 0.35 * luck;
+		if (own > 0.0 && own < 1.9) { age = own * 0.9; strong = (0.7 + 0.8 * other) * smoothstep(1.4, 0.5, abs(level - root.y)); }
+	}
 	vec2 fog = fog_of(root);
 	strong *= smoothstep(0.4, 0.9, fog.y);
 	if (strong < 0.05 || age < 0.0 || age > 1.7) POSITION = vec4(2.0, 2.0, 2.0, 1.0);

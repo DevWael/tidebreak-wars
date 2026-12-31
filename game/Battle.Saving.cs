@@ -72,7 +72,7 @@ public partial class Battle
         WorkClock clock = WorkClock.Start();
         SaveHead? head = null;
         byte[] screen = [];
-        try { (head, screen) = (SaveHead.Of(Match, Player) with { Match = Id, WentBack = WentBack }, Things.Write(Remember())); }
+        try { (head, screen) = (SaveHead.Of(Match, Player) with { Match = Id, WentBack = WentBack, Friends = Together is { Persons.Count: > 1 } friends ? [.. friends.Persons.Select(p => new SavedFriend(p.Player, p.Name, p.Key))] : null }, Things.Write(Remember())); }
         catch (Exception problem) { wanted.SetException(problem); }
         _step = Beside.Run(() =>
         {
@@ -145,7 +145,7 @@ public partial class Battle
             OrdersGiven = OrdersGiven, LastOrder = _lastOrder, LongestWait = LongestWait,
             SpeedStep = SpeedStep, AtOnce = _atOnce, Follows = _follows, Greeted = _greeted, Clock = _clock, Time = _time,
             Course = Course, Witness = Witness, Chronicle = Chronicle, Held = _held, Talk = _talk, Heard = _heard, Narrated = _narrated, Narrator = _narrator.Memory, Alerts = Alerts.Kept, Words = _words, FieldSeen = _fieldSeen,
-            Sunken = _sunken, Warned = _warned, TideSaid = TideSaid, FirstUnits = FirstUnits,
+            Sunken = _sunken, Strikes = Strikes.Marks.Kept, Warned = _warned, TideSaid = TideSaid, FirstUnits = FirstUnits,
         };
 
         WaitingOrder[] Waits(List<Command> orders) => [.. orders.Select(o => new WaitingOrder(o, _notes.GetValueOrDefault(o)))];
@@ -170,6 +170,7 @@ public partial class Battle
         (SpeedStep, _atOnce, _follows, _greeted, _clock, _time) = (memory.SpeedStep, memory.AtOnce, memory.Follows, memory.Greeted, memory.Clock, memory.Time);
         memory.FieldSeen.CopyTo(_fieldSeen, 0);
         _sunken.AddRange(memory.Sunken);
+        Strikes.Marks.Know(memory.Strikes);
         memory.Held.CopyTo(_held, 0);
         (_heard, _narrated) = (memory.Heard, memory.Narrated);
         (_warned, TideSaid, FirstUnits) = (memory.Warned, memory.TideSaid, memory.FirstUnits);
@@ -248,13 +249,13 @@ public partial class Battle
         [(typeof(Battle), "_vehicles")] = Again, [(typeof(Battle), "_upgrades")] = Again, [(typeof(Battle), "_companions")] = Again, [(typeof(Battle), "_fellows")] = Again, [(typeof(Battle), "_carriers")] = Again, [(typeof(Battle), "_carriersNow")] = Again, [(typeof(Battle), "_could")] = Again, [(typeof(Battle), "_couldNow")] = Again, [(typeof(Battle), "_fighters")] = Again, [(typeof(Battle), "_loudUntil")] = Short, [(typeof(Battle), "_mirrorSaid")] = Short, [(typeof(Battle), "_mended")] = Short, [(typeof(Battle), "_ambushes")] = Short, [(typeof(Battle), "_domes")] = Again, [(typeof(Battle), "_sailing")] = Again, [(typeof(Battle), "_seaLife")] = Again, [(typeof(Battle), "_homing")] = Short, [(typeof(Battle), "_iced")] = Again, [(typeof(Battle), "_plates")] = Short, [(typeof(Battle), "_lastPlate")] = Short, [(typeof(Battle), "_beatAt")] = Again, [(typeof(Battle), "_vents")] = Again, [(typeof(Battle), "_places")] = Again, [(typeof(Battle), "_parcels")] = Again, [(typeof(Battle), "_levers")] = Again, [(typeof(Battle), "_lampPosts")] = Again, [(typeof(Battle), "Glimpses")] = Short, [(typeof(Battle), "_units")] = Again, [(typeof(Battle), "_buildings")] = Again, [(typeof(Battle), "_effects")] = Again, [(typeof(Battle), "_missiles")] = Again, [(typeof(Battle), "_pontoons")] = Again, [(typeof(Battle), "_flags")] = Again,
         [(typeof(Battle), "_breakage")] = "ruins are seen for a minute", [(typeof(Battle), "_plumes")] = Short, [(typeof(Battle), "_known")] = Again, [(typeof(Battle), "_wounds")] = Again, [(typeof(Battle), "_ofHouses")] = Again, [(typeof(Battle), "_costs")] = Again, [(typeof(Battle), "BreakingCost")] = Again, [(typeof(Battle), "_cleared")] = Again, [(typeof(Battle), "_threatened")] = Again,
         [(typeof(Battle), "_mines")] = Again, [(typeof(Battle), "_mineFrom")] = Hand, [(typeof(Battle), "_minePlan")] = Hand, [(typeof(Battle), "MineBlasts")] = Short,
-        [(typeof(Battle), "_salvage")] = Again, [(typeof(Battle), "_gold")] = Again, [(typeof(Battle), "_bridges")] = Again, [(typeof(Battle), "_life")] = "everybody is where he would be at this time", [(typeof(Battle), "Strikes")] = Again, [(typeof(Battle), "_aim")] = Again, [(typeof(Battle), "_flash")] = Again,
+        [(typeof(Battle), "_salvage")] = Again, [(typeof(Battle), "_gold")] = Again, [(typeof(Battle), "_bridges")] = Again, [(typeof(Battle), "_life")] = "everybody is where he would be at this time", [(typeof(Battle), "_aim")] = Again, [(typeof(Battle), "_flash")] = Again,
         [(typeof(Battle), "_terrain")] = "the ground is made again. The tracks in the sand are gone, and soon there are new ones", [(typeof(Battle), "_sounds")] = "what sounds just now is over soon",
         [(typeof(Battle), "_weather")] = "the weather follows from the match and its tick", [(typeof(Battle), "_night")] = "the hour follows from the tick", [(typeof(Battle), "_homes")] = Again, [(typeof(Battle), "_blinked")] = Short,
         [(typeof(Battle), "SaveCost")] = Saving, [(typeof(Battle), "PictureCost")] = Saving, [(typeof(Battle), "_memory")] = Saving, [(typeof(Battle), "_wanted")] = Saving, [(typeof(Battle), "_picture")] = Saving, [(typeof(Battle), "_firstTick")] = Saving, [(typeof(Battle), "_firstOrders")] = Saving,
         [(typeof(Battle), "Scars")] = "the ground is made again without its craters, and soon there are new ones", [(typeof(Battle), "WaterMarks")] = Short, [(typeof(Battle), "_jolt")] = Short,
         [(typeof(Battle), "_houseFell")] = "a loaded match shows its ruins from the match", [(typeof(Battle), "_houseShakes")] = Short, [(typeof(Battle), "_boarded")] = Short, [(typeof(Battle), "LastShown")] = Short, [(typeof(Battle), "_cameFrom")] = Short,
-        [(typeof(Battle), "_giants")] = "how a giant stands follows from the match", [(typeof(Battle), "_asksForGiants")] = Again, [(typeof(Battle), "_sight")] = Again, [(typeof(Battle), "_shock")] = Short, [(typeof(Battle), "_treads")] = Short, [(typeof(Battle), "_tread")] = Short, [(typeof(Battle), "_stilled")] = Short, [(typeof(Battle), "_rotors")] = Short, [(typeof(Battle), "_washed")] = Short, [(typeof(Battle), "_settles")] = "only at the end of a replay", [(typeof(Battle), "_foamed")] = Short, [(typeof(Battle), "_boomed")] = Short, [(typeof(Battle), "_strikes")] = Short,
+        [(typeof(Battle), "_giants")] = "how a giant stands follows from the match", [(typeof(Battle), "_asksForGiants")] = Again, [(typeof(Battle), "_sight")] = Again, [(typeof(Battle), "_shock")] = Short, [(typeof(Battle), "_great")] = Short, [(typeof(Battle), "_treads")] = Short, [(typeof(Battle), "_tread")] = Short, [(typeof(Battle), "_stilled")] = Short, [(typeof(Battle), "_rotors")] = Short, [(typeof(Battle), "_washed")] = Short, [(typeof(Battle), "_settles")] = "only at the end of a replay", [(typeof(Battle), "_foamed")] = Short, [(typeof(Battle), "_boomed")] = Short, [(typeof(Battle), "_strikes")] = Short,
         [(typeof(Battle), "_flying")] = Short, [(typeof(Battle), "_landed")] = Short, [(typeof(Battle), "_dresses")] = Again, [(typeof(Battle), "_armies")] = Again,
         [(typeof(Battle), "_dressed")] = Again, [(typeof(Battle), "_dressedNow")] = Again, [(typeof(Battle), "_chairs")] = Again, [(typeof(Battle), "_doors")] = Again, [(typeof(Battle), "_sleepers")] = Again, [(typeof(Battle), "_awake")] = Again,
         [(typeof(Battle), "_diveWatch")] = "only in the last seconds of a mission, and then the view goes down anew", [(typeof(Battle), "_diveEye")] = "only in the last seconds of a mission, and then the view goes down anew",

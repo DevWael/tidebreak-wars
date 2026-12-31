@@ -56,6 +56,7 @@ public sealed partial class Match
         Players = [.. setup.Players.Select(p => new PlayerState(UnlimitedMoney ? Plenty : setup.StartMoney, p.BonusIn(setup.Mode)))];
         var map = new Map(setup.Map, setup.Seed, setup.Mode, setup.Sea);
         if (MissionPlan.Find(setup.Mission) is { SeaFrom: > 0 } begins) map.Clock.Begin(begins.SeaFrom); else if (setup.SeaFrom > 0) map.Clock.Begin(setup.SeaFrom);
+        _firstStrikeAt = AfterHighWater(map.Clock);
         World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan)) { Sky = new WeatherClock(setup.Weather, setup.Seed, map.Plan.Id), Day = new DayClock(setup.Hour) };
         World.MoneyIsFree = UnlimitedMoney;
         if (MissionPlan != null) Array.Fill(World.Wits, Wit.All & ~(Wit.Room | Wit.Musters | Wit.HelpsFar | Wit.Shelters | Wit.LeavesFire)); // missions are laid out by hand, and some became harder with it: docs/battle-look.md, docs/player.md, docs/veteran.md

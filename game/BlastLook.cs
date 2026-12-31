@@ -8,7 +8,8 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
 {
     private sealed record Burst(NuclearBlast Ball, Vector3 Place, float Size, float Struck);
     private readonly List<Burst> _bursts = [];
-    private int _seen;
+    private readonly Queue<NuclearBlast> _made = [];
+    private int _seen, _begun;
 
     /// <summary>How many hits have been drawn so far.</summary>
     protected int Seen => _seen;
@@ -18,15 +19,24 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
     {
         Flash = Shake = Hush = Dazzle = 0;
         float size = strike.Power.Outer / 64_000f;
+        // One with each picture, as long as they are on their way.
+        if (_begun < strike.Power.Shots && strike.Places.Length > 0 && strike.Landed.Length == 0 && at.Now - Seconds(strike.Start) > 0.5f)
+        {
+            NuclearBlast next = NuclearBlast.Ahead(Terrain, Effects, strike.Places[Math.Min(_begun++, strike.Places.Length - 1)], size, strike.Power.Shots > 1, at.Now);
+            AddChild(next);
+            _made.Enqueue(next);
+        }
         for (; _seen < strike.Landed.Length; _seen++)
         {
             Hit hit = strike.Landed[_seen];
             var place = new Vector3(hit.X / 1000f, Terrain.Land.HeightAt(hit.X / 1000f, hit.Y / 1000f), hit.Y / 1000f);
             bool wet = at.Level > place.Y + 0.4f;
-            var ball = new NuclearBlast(Terrain, Effects, place, size, Seconds(hit.Tick), wet);
-            AddChild(ball);
+            // After a jump in a replay there may be none.
+            if (_made.TryDequeue(out NuclearBlast? ball)) ball.Strike(place, Seconds(hit.Tick), wet);
+            else AddChild(ball = new NuclearBlast(Terrain, Effects, place, size, Seconds(hit.Tick), wet, pale: strike.Power.Shots > 1));
             _bursts.Add(new Burst(ball, place, size, Seconds(hit.Tick)));
-            if (!wet) Terrain.Trails.Stain(place, strike.Power.Inner / 1000f * 1.5f, false, 235);
+            if (!wet) { Terrain.Trails.Stain(place, strike.Power.Inner / 1000f * 1.5f, false, 235); BurnFor(strike, place, Seconds(hit.Tick)); }
+            if (strike.Power.Health > 0 && at.Now - Seconds(hit.Tick) < 1) FireRuns(place with { Y = Math.Max(place.Y, at.Level) }, size, at.Level);
         }
         for (int n = _bursts.Count - 1; n >= 0; n--)
         {
@@ -41,6 +51,27 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
             Hush = Math.Max(Hush, gone < 0 ? 0 : gone < 7 ? 1 : Math.Max(0, 1 - (gone - 7) / 5));
         }
         return _bursts.Count > 0;
+    }
+
+    /// <summary>Only the greatest bomb of all: a wall of fire runs outwards over the ground in five rings, and where it stops it burns on for a while.</summary>
+    private void FireRuns(Vector3 middle, float size, float level)
+    {
+        for (int ring = 1; ring <= 5; ring++)
+        {
+            float far = 15 * ring * size, wait = 0.30f + 0.24f * ring;
+            int many = (int)(far * Mathf.Tau / 6);
+            for (int n = 0; n < many; n++)
+            {
+                // Uneven, or it looks like a string of lamps.
+                float turn = (n + GD.Randf()) * Mathf.Tau / many, tall = GD.Randf();
+                var way = new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn));
+                Vector3 at = middle + way * (far + 15 * GD.Randf() - 9);
+                at.Y = Math.Max(Terrain.Land.HeightAt(at.X, at.Z), level) + 1;
+                Plumes.Puff(Plumes.Of.Fire, at, way * (11 + 9 * GD.Randf()) + Vector3.Up * (4 + 13 * tall), 4.6f + 4.4f * tall * tall, 9, 0.75f + 0.4f * tall, Colors.White, 2, wait + 0.3f * GD.Randf(), brake: 1.4f);
+                if (n % 3 == 0) Plumes.Puff(Plumes.Of.Smoke, at, way * 9 + Vector3.Up * 7, 3.5f, 4, 2.4f, Plumes.Soot with { A = 0.6f }, 2, wait + 0.45f, brake: 1.4f);
+                if (ring == 5 && n % 7 == 0 && at.Y > level + 1.2f) Plumes.Fire(at, 2.6f, 26, 0.7f, wait);
+            }
+        }
     }
 
     protected internal static MeshInstance3D Model(string name)

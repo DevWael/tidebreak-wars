@@ -364,6 +364,7 @@ public sealed partial class Snapshot
         }
         for (int p = 0; p < match.Players.Length; p++) Fallen[p] = match.Players[p].Out;
         PlayerOut = Fallen[Battle.Player];
+        ReadFriends(match);
         // Where whoever leads the enemies has his main building now, or what else keeps him alive: he may have put up another one far away.
         (LeaderCell, LeaderLeft) = (-1, 0);
         if (match.Setup.Leader is >= 0 and var leads)
@@ -436,7 +437,7 @@ public sealed partial class Snapshot
         for (int p = 0; p < match.Players.Length; p++)
         {
             int[] types = [.. match.PowersOf(p).Select(i => world.Type[i])];
-            if (types.Length > 0) Powers.Add(new PowerState(p, world.SideOf(p), types, match.Countdown(p), match.ChargeNeeded(p), match.IsHeld(p), match.PowersOf(p).All(world.IsHacked)));
+            if (types.Length > 0) Powers.Add(new PowerState(p, world.SideOf(p), types, match.Countdown(p), Math.Max(match.ChargeNeeded(p), match.Countdown(p)), match.IsHeld(p), match.PowersOf(p).All(world.IsHacked)));
         }
         Strikes.Clear();
         foreach (Strike strike in match.Strikes)

@@ -13,10 +13,9 @@ internal static class Usual
     public static MatchSetup Of(MatchSetup match)
     {
         bool old = Words.Contains("old");
-        MatchSetup usual = UsualMatch.Of(match);
+        MatchSetup usual = old || Words.Contains("apart") ? UsualMatch.Of(match) : UsualMatch.Counted(match);
         SeaSpeed sea = Said("sea") is { } speed ? Enum.Parse<SeaSpeed>(speed, true) : old ? SeaSpeed.Normal : usual.Sea;
         bool Has(string word, bool normally) => old ? Words.Contains(word) : normally && !Words.Contains("no" + word);
-        if (!old && !Words.Contains("apart")) usual = UsualSeats.InTurn(usual, usual.Seed / 2);
         return usual with
         {
             Sea = sea, SeaFrom = Said("seafrom") is { } second ? int.Parse(second) : old ? 0 : UsualMatch.BeginsAt(sea, match),

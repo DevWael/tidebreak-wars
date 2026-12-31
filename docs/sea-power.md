@@ -24,14 +24,15 @@ From a real match between two computers on Hard (Wadden Sea, slow sea, seed 33, 
 
 ## The moment in the usual match
 
-The usual match begins at high water (docs/middle-game.md). On the large coasts the low ground is open from minute 6 to 11, and the next high water comes at minute 14. On a coast for two all this is two minutes earlier: high water comes at minute 12. Two computers on Hard, slow sea:
+The usual match begins at high water (docs/middle-game.md). On the large coasts the low ground is open from minute 6 to 11, and the next high water comes at minute 14. On a coast for two all this is four minutes earlier: high water comes at minute 10. Two computers on Hard, slow sea:
 
 | Coasts | Armed ships for each player when that high water begins | Matches in which ships fight or shell a base while it lasts |
 | --- | --- | --- |
-| Large (Storm Coast, Salt Coast, Northern Fjords, Coral Isles), 32 matches | 7.3 | 31 of 32 |
+| Large (Storm Coast, Salt Coast, Northern Fjords, Coral Isles), 48 matches, 41 of them that long | 4.9 | 41 of 41 |
 | Small (Wadden Sea, Strait of Malacca, White Sea), without the early yard, 32 matches that last so long | 0.0 | 5 of 32 |
 | Small, with an early yard for every third commander, 32 such matches | 0.5 | 14 of 32 |
 
+- **The large coasts with and without the sea rules,** the same 48 matches on the neighbouring places that the game gives (`UsualSeats`): a base under the fire of ships in 63% and not 46%, 27 seconds of it and not 15, 2.4 buildings that fall and not 1.2. A battle at sea in 85% and not 78%. (An older count here had the players as far apart as possible.)
 - **Every third commander on a small coast builds his yard right after the tech building.** Ships reach a base there only at high water, so before nearly nobody came. It makes no commander weaker: that side won 54 of 111 (counted with high water at minute 14).
 - **The yard costs what it did.** For 1,200 and in 20 seconds, tried alone, there were no more ships at minute 14 (0.9 against 0.8) and no more fights.
 - On the small coasts this is still less than every second match.
@@ -142,10 +143,65 @@ Then twice more, with the sea of the usual match (high water at the start and ag
 What that says:
 
 - **The great moment did not come for the one who plays by hand.** With the old start the first high water (8:00) was too early for a fleet, and the second one (24:00) after the match. With the new start the hour is right: at 13:30 there was a fleet, and the clock said it to the second. But a fleet that only sails when the sea comes needs most of the high water for the way, and damaged ships that leave one by one are lost one by one.
-- **The big bomb takes the moment away.** It fell 22 seconds after high water began, and it did more than any fleet could. One match, so not a rule yet, but worth a look by whoever keeps the times of the big weapons.
+- **The big bomb took the moment away.** It fell 22 seconds after high water began, and it did more than any fleet could. That was no chance, see below.
 - Ships alone do not win against Hard: they come after the ground is held.
 - **What ships did was clear.** The lines, "ship in danger" and "would wait for deep water, there in 8:41" said in time what the sea would do. Whether it is clear why a base burns under the guns of a fleet was seen only against Easy.
 - **A cheaper and quicker yard was tried** and brought nothing, see above.
+
+## For 0.28: a fleet that comes in time
+
+**The first big strike waits for the end of the first high water.** In the usual match nobody can use a weapon of mass destruction for the first time before the first high water after the start is over: minute 19 on the large coasts. The clock shows that time from the moment the building stands. Later strikes, prices and power stay as they were. Missions, other speeds of the sea and a sea that stands still have no such wait (`Match.FirstStrikeAt`).
+
+Why: the first strike came right at the moment of the fleets. `SpeedTest -- bombs`, one against one, half of the matches by then:
+
+| | High water | First strike | Before or during it |
+| --- | --- | --- | --- |
+| Hard, large coasts, 72 matches | 14 to 19 | 13:30 to 14:12, by coast | 72 of 72 |
+| Medium, large coasts, 72 matches | 14 to 19 | about 16:00 | 64 of 72 |
+| Hard and Medium, small coasts, 144 matches | 10 to 15 | after minute 20 | 1 of 144 |
+
+The table above had the players far apart. From here on they stand on the neighbouring places of the game. The same matches with the wait and without it (`atonce`), at most 45 minutes:
+
+| | Without the wait | With it |
+| --- | --- | --- |
+| First strike before or during the high water, Hard, 96 matches on four large coasts | 79 | 0 |
+| No strike at all, because the match was over | 17 | 30 |
+| Matches with an end | 86 | 76 |
+| Average length | 25 min | 28 min |
+| Who fired first won | 48 of 69 | 28 of 46 |
+| NATO won, one against one, Hard, 200 matches on Storm Coast and Salt Coast | 83 of 172 | 77 of 162 |
+| NATO won, two against two, Medium, 112 matches on Storm Coast and Great Delta | 55 of 92 | 55 of 92 |
+| NATO won, two against two, Hard, the same coasts | 40 of 89 | 49 of 90 |
+
+- **The price:** matches take about three minutes longer, and one in ten more has no end after 45 minutes. A big bomb is something that ends a match.
+- Whoever is ahead has the strike first, so it does not decide alone.
+- **The unions** stay where they were, but for two against two on Hard: 54% and not 45%, nearly all of it on Great Delta. That can be chance.
+- On small coasts nearly nothing changes, the building comes too late there.
+
+**The clock shows when the fleet arrives.** With warships chosen a small ship stands on the curve of the sea: at the place under the mouse, or where they are going. Green: they come with the high water. No words, no voice. Over ground that nobody has seen it measures only the line on the map and is paler, so it gives nothing away.
+
+![The small ship on the clock: this fleet will be there in the middle of the high water](../design/shots/sea-power-arrival.jpg)
+
+**Sailing together needs no new order.** The attack-move does it for ships too. Two fleets of the same kinds, the attacked one 80% as large, 300 voyages each (`SpeedTest -- arrive 6 300 ships`):
+
+| Ships | Won with it | Without the last part of the rule | Without the whole rule |
+| --- | --- | --- | --- |
+| 6, from 90 m around | 284 | 274 | 261 |
+| 6, from 250 m around | 284 | 275 | 260 |
+| 10, from 250 m around | 257 | 236 | not counted |
+
+**By hand,** Storm Coast, Hard, an Admiral of the computer led until 8:00, then ships were the plan. All lost:
+
+1. **Twelve Lamplighters at 14:18,** in a battle at sea as the water stood highest. But 15,000 money lay there unspent and the base had hardly a turret: tanks took the main building at 14:41.
+2. **Eight ships sailed as one fleet** and were in the strait before the enemy at 14:50, as the clock had said. There they met his fleet and sank two of it. The strikes of both sides fell after 19:00, and both bases still stood. At 22:20 helicopters took an army that had nothing against aircraft.
+
+![The second match by hand, 15:09: the fleet meets that of the enemy in the strait at high water](../design/shots/sea-power-hand.jpg)
+
+3. **Neighbouring places, as the game deals them** (the two above had the bases far apart): given up at 13:19. Yard at 9:00, five Lamplighters at 12:00, and the main building fell to tanks and helicopters before the water was high.
+
+- **The moment is there now:** a fleet, a battle at the hour the clock says, and no bomb before it. It did not win the match.
+- **The yard and the bombers:** with two Skyguards beside it, it still stood at 15:29 in the first match, when the base around it fell. Tanks took the one in the second, from the flats. No number was changed for that.
+- **The aim, one of three won by a person, is not reached.** Each time something on land or in the air decided, not the fleet. With neighbouring bases the first job of a player is to live until minute 14.
 
 ## Not done, not proven
 
