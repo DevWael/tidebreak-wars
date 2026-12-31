@@ -187,7 +187,7 @@ def cover(model, data, far, larger, density):
         dirt = corner * (0.55 + 0.45 * noise(s.P, 0.3, 29)) * ~lit
         rgb = rgb * (1 - (np.where(away[mine], 0.66, 0.56) * dirt)[:, None]) + np.array([0.30, 0.25, 0.18]) * (0.07 * dirt)[:, None]
         rough = np.minimum(1, rough + 0.2 * dirt)
-        soft = np.where(away[mine], 0.34, 0.26) + np.where(away[mine], 0.74, 0.82) * np.clip(shade[mine], 0, 1) ** 1.15
+        soft = np.where(away[mine], 0.34, 0.26) + np.where(away[mine], 0.74, 0.82) * np.clip(shade[mine], 0, 1) ** np.where(away[mine], 1.15, getattr(model, "shady", 1.15))    # shady: a man shows more shade under helmet, belt and arms
         rgb = rgb * np.where(lit, 1.0, soft)[:, None]
         if name in PAINTED:    # the shader knows paint by its brightness
             rgb = np.maximum(rgb, 0.33) if name != "gap" else rgb

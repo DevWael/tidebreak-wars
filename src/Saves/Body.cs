@@ -130,11 +130,28 @@ internal sealed class NumbersBody<T> : Body
                 for (int n = part * 64; n < Math.Min(prints.Length, part * 64 + 64); n++) found[n] = Origin.Print(Origin.Piece(BytesOf(thing), n)) != prints[n];
             });
         }
+        if (changed != null)
+        {
+            // They also take it away together: most of the time goes into fetching it from the memory.
+            int[] which = [.. Enumerable.Range(0, changed.Length).Where(n => changed[n])];
+            int full = Origin.Piece(bytes, 0).Length + 4, all = bytes.Length;
+            Memory<byte> into = pen.Take(which.Sum(n => 4 + Math.Min(full - 4, all - n * (full - 4)))); // only the last one can be shorter, and it comes last
+            Parallel.For(0, (which.Length + 63) / 64, part =>
+            {
+                for (int k = part * 64; k < Math.Min(which.Length, part * 64 + 64); k++)
+                {
+                    Span<byte> place = into.Span[(k * full)..];
+                    System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(place, which[k]);
+                    Origin.Piece(BytesOf(thing), which[k]).CopyTo(place[4..]);
+                }
+            });
+            pen.Int(-1);
+            return;
+        }
         for (int n = 0; n < prints!.Length; n++)
         {
-            if (changed?[n] == false) continue;
             Span<byte> piece = Origin.Piece(bytes, n);
-            if (changed == null && Origin.Print(piece) == prints[n]) continue;
+            if (Origin.Print(piece) == prints[n]) continue;
             pen.Int(n);
             pen.Bytes(piece);
         }
