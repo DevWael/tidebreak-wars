@@ -130,6 +130,7 @@ def star(m, x, y, z, radius, high=0.10, bend=0.0):
 def bulwark():
     """The heavy tank: a round cast turret on a hull as broad as a house, two thick guns, a nose like a plough, and an engine that stands in the open."""
     m = Forge(1024, 51)
+    m.told = True
     m.lighter = True
     for _ in m.both("side"):
         running_gear(m, 2.64, [3.10, 1.86, 0.62, -0.62, -1.86, -3.10], 0.47, 1.12, (4.20, 0.86), (-4.52, 0.84), 0.42)
@@ -324,9 +325,55 @@ def bulwark():
                     m.box([0, y + r + 0.012, z], [0.07, 0.03, 0.12], "forged")
             m.place()
     m.part = 0
-    for side in (-1, 1):
-        so.number(m, "07", [side * 2.13, 2.62, -1.25], [side, 0.35, -0.2], [0, 1, 0], 0.46)
+    bulwark_gear(m, z=-0.45)
     return m
+
+
+def bulwark_gear(m, z):
+    """A house on tracks: a samovar for the crew, a bench for those who ride along, and the trunk that every heavy tank needs."""
+    for s in (1, -1):
+        for k, q in enumerate((2.16, 0.55, -1.05, -2.66)):
+            g.grab(m, [s * 3.252, 1.24, q - 0.18], [s * 3.252, 1.24, q + 0.18], 0.06, 0.018, [s, 0, 0])
+            m.tread([s * 3.25, 0.75, q], 0.6, 0.6)
+        m.sign("number", [s * 3.254, 1.04, -1.05], [s, 0, 0], 0.62), m.sign("joke" if s > 0 else "chalk", [s * 3.254, 1.04, -2.66], [s, 0, 0], 0.50)
+        g.rung(m, [s * 3.25, 0.88, -0.25], [s, 0, 0], out=0.14)
+        m.tread([s * 2.6, 1.565, 2.4], 0.9, 0.6), m.tread([s * 2.5, 1.565, -0.4], 0.8, 0.45)
+        m.sign("step", [s * 2.55, 1.568, 1.90], UP, 0.34, (0, 0, 1)), m.sign("bar", [s * 2.55, 1.44, 3.72], unit([0, 0.8, 0.6]), 0.34, on="team")
+        for q in (2.90, -4.05):
+            g.eye(m, [s * 3.02, 1.565, q], UP, (0, 0, 1), 0.085, 0.030)
+        if s > 0:    # a bench of planks on the guard, for the men who ride
+            g.bench(m, [2.16, 1.56, -1.62], [2.16, 1.56, -2.86], 0.44, 0.32, 3)
+            g.jerry(m, 2.44, 1.89, -3.36, 0, "bone"), g.jerry(m, 2.44, 1.89, -3.58, 0, "plain")
+        else:
+            g.net(m, -2.60, 1.56, -2.16, 1.30, 0.66, 0.34, np.pi / 2, "bulwark net", 9)
+            g.coil(m, -2.62, 1.892, -3.55, 0.22, 4, 0.030, "bulwark coil")
+    g.beam(m, [-1.70, 2.06, -4.40], [1.70, 2.06, -4.40], 0.19, 4, "bulwark log")
+    for x in (-1.2, 1.2):
+        with m.only(0, 1):
+            m.hose([[x, 1.70, -4.24], [x, 1.76, -4.62], [x, 1.98, -4.66], [x, 2.10, -4.60]], 0.032, "gun", 5)
+    for s in (1, -1):
+        m.sign("fuel", [s * 0.62, 1.42, -4.998], [0, 0.0, -1], 0.24, on="team"), m.sign("number", [s * 1.22, 1.36, -5.001], [0, 0, -1], 0.40, on="team")
+    m.part = 1
+    for t, name, high in ((1.92, "number", 0.66), (-1.92, "number", 0.66), (2.45, "tally", 0.50), (-2.45, "habit", 0.62)):
+        x, w = np.sin(t), np.cos(t)
+        e = 2 / 2.3
+        at_ = np.array([2.14 * np.sign(x) * abs(x) ** e, 2.61, z + 2.44 * np.sign(w) * abs(w) ** e])
+        m.sign(name, at_ + unit([x, 0.3, w]) * 0.03, unit([x, 0.42, w]), high)
+    m.tread([0.72, 3.15, -0.42], 0.6, 0.6), m.tread([-0.74, 3.15, 0.2], 0.6, 0.5), m.tread([1.9, 2.8, -0.5], 0.6, 0.5), m.tread([-1.9, 2.8, -0.5], 0.6, 0.5)
+    m.sign("nostep", [0.62, 3.173, -1.55], UP, 0.30, (0, 0, 1), on="team"), m.sign("bare", [0.1, 3.173, 0.2], UP, 0.42, (0, 0, 1), on="team"), m.sign("oil", [-0.95, 3.173, -1.35], UP, 0.32, (0, 0, 1), on="team")
+    # The samovar stands on the box behind, warm and polished.
+    with g.near(m):
+        m.lathe([0.24, 2.83, -2.94], [(0.09, 0), (0.05, 0.04), (0.07, 0.08), (0.13, 0.14), (0.15, 0.26), (0.13, 0.36), (0.09, 0.39), (0.10, 0.42), (0.03, 0.48)], "gilt", 12, cap="gilt")
+        m.tube([0.24, 3.0, -3.06], [0.24, 2.98, -3.18], 0.018, "gilt", 5)
+    with m.only(0, 0):
+        for s in (-1, 1):
+            m.hose([[0.24 + s * 0.13, 3.02, -2.94], [0.24 + s * 0.22, 3.05, -2.94], [0.24 + s * 0.22, 3.14, -2.94], [0.24 + s * 0.13, 3.16, -2.94]], 0.014, "gilt", 4)
+    g.helmet(m, 1.02, 2.83, -2.94, 0.3)
+    m.part = 2
+    for s in (1, -1):
+        m.sign("tally", [s * 0.832, 2.68, 2.28], [s, 0, 0], 0.34)
+        m.sign("chalk", [s * 0.5 + s * 0.361, 2.68, 5.76], [s, 0, 0], 0.26)
+    m.part = 0
 
 
 
@@ -729,7 +776,7 @@ def thunderhead():
         m.tube([1.44, 1.74, z], [1.60, 1.74, z], 0.10, "gilt", 10)
         with m.only(0, 1):
             m.tube([1.49, 1.66, -1.90], [1.49, 1.90, -0.85], 0.085, "iron", 8)
-            m.tube([1.49, 1.90, -0.85], [1.49, 2.10, 0.02], 0.045, "steel", 6)
+            m.tube([1.49, 1.90, -0.85], [1.49, 2.18, 0.36], 0.045, "steel", 6)
             m.box([1.53, 1.66, -1.98], [0.22, 0.22, 0.20], "iron", bottom=True)
     # The pipes look up a little. Their mouths are wide and dark, with the head of a rocket deep inside.
     for y in (-0.42, 0.42):
