@@ -153,7 +153,9 @@ public partial class Battle
             aim = Mathf.Atan2(turned.Target.X - place.X, turned.Target.Z - place.Z);
             if (turned.Fired) _buildings.Kick(i, aim.Value);
         }
+        long wounded = System.Diagnostics.Stopwatch.GetTimestamp();
         Wound(i, type, delta);
+        _costs += System.Diagnostics.Stopwatch.GetElapsedTime(wounded).TotalMilliseconds;
         _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i] || Now.Robbed[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: HasStrike(i), unpowered: Now.Unpowered[i], marks: _buildings.Marks.CodeOf(i, Now.Id[i]));
         if (Flags.FliesOn(type) && age > 2 && Now.Unfolded[i] >= 1)
         {
@@ -293,7 +295,9 @@ public partial class Battle
         BeginCompanies();
         _rings.Begin();
         DrawPlans(level);
+        long marked = System.Diagnostics.Stopwatch.GetTimestamp();
         DrawWounds();
+        _costs += System.Diagnostics.Stopwatch.GetElapsedTime(marked).TotalMilliseconds;
         for (int i = 0; i < Now.Count; i++)
         {
             if (Now.Remembered[i]) DrawBuilding(i, Now.Place[i], level, delta);
@@ -377,7 +381,9 @@ public partial class Battle
         DrawSeaPower(level, delta);
         DrawHouses(delta);
         DrawWrecks(level, delta);
+        long great = System.Diagnostics.Stopwatch.GetTimestamp();
         DrawGreat(delta);
+        _costs += System.Diagnostics.Stopwatch.GetElapsedTime(great).TotalMilliseconds;
         DrawBreaking(level, delta);
         Spent.To(Spent.Part.Units);
         _domes.End();
