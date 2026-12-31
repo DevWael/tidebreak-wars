@@ -47,7 +47,7 @@ public sealed partial class Builder
     private bool Sweeps => IsLast && _ownLand >= 4 * _theirsLeft;
 
     /// <summary>With how many it storms, once it has clearly won.</summary>
-    private int ToStorm() => Math.Clamp(FearedThere() * 11 / 10, LeastToStorm, Enough) is var usual && BreaksIn ? ToBreak(FearedThere(), OnLand(), usual) : usual;
+    private int ToStorm() => Math.Clamp(FearedThere() * 11 / 10, LeastToStorm, Enough);
     private const int LeastToStorm = 15;
     private const int StormsAfter = Minute;         // and so long those who are there wait for the others. What falls is there again soon, and he cannot replace what he loses
 
