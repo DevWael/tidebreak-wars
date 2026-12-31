@@ -4098,7 +4098,8 @@
   "{0} buildings left": {
    "one": "{0} ساختمان مانده",
    "other": "{0} ساختمان مانده"
-  }
+  },
+  "This battle ends for all and counts as lost": "این نبرد برای همه تمام می‌شود و باخت حساب می‌شود"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "فتح",
@@ -4306,7 +4307,10 @@
   "No answer": "پاسخی نیست",
   "The host has left": "میزبان رفت",
   "Ready#person": "آماده",
-  "READY#person": "آماده‌ام"
+  "READY#person": "آماده‌ام",
+  "More money": "پول بیشتر",
+  "+{0}% money": "+{0}% پول",
+  "{0} has a match open too": "{0} هم یک نبرد باز کرده"
  },
  "photo mode": {
   "Photo mode": "حالت عکاسی",
