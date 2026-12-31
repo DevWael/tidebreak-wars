@@ -400,6 +400,7 @@ public sealed partial class World
                     // Behind one who waits for the same water it waits too: else all of them press onto the one place at the front.
                     if (Tick < _gate[i] && !otherMoving && Team[other] == Team[i] && !up && Waits(other) && Distance(other, _gateAt[i]) < Distance(i, _gateAt[i]) && square < Square(me.Reach + you.Reach + Lane)) _behind[i] = true;
                     long nearest = (long)(radii + Lane) * (radii + Lane), nearX = 0, nearY = 0;
+                    bool settled = Team[other] == Team[i] && Has(i, Wit.Queues); // who stands and shoots stays where he is, and the other finds his way around him
                     int shares = Has(i, Wit.Queues) ? Math.Min(me.Hull.Length, you.Hull.Length) : 1; // side by side all circles of a hull touch, and together they must not push further than it takes: else both bounce
                     foreach (int mine in me.Hull)
                         foreach (int theirs in you.Hull)
@@ -412,7 +413,7 @@ public sealed partial class World
                             int distance = Math.Max(1, Numbers.Sqrt(gap)), overlap = radii - distance;
                             Overlap += overlap;
                             // Parked units step aside for moving ones.
-                            int share = orderly ? overlap * (first ? HoldsLine : GivesWay) / 100 : moving == otherMoving ? overlap / 2 : moving ? overlap / 5 : overlap * 4 / 5;
+                            int share = orderly ? overlap * (first ? HoldsLine : GivesWay) / 100 : moving == otherMoving ? overlap / 2 : settled && Aim[moving ? other : i] >= 0 ? overlap * (moving ? 4 : 1) / 5 : moving ? overlap / 5 : overlap * 4 / 5;
                             share /= shares;
                             if (slips && Team[other] == Team[i]) share = _idle[i] < Wedged ? share / 6 : 0;
                             pushX += ox * share / distance;

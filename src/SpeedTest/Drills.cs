@@ -221,7 +221,7 @@ internal sealed class Drill
             case "changes":
                 Look(Stand(count, (west + east) / 2, row, 1000, 0));
                 for (int n = 0; n < 6; n++) { int turn = n; After(n, () => Send(Us, turn % 2 == 0 ? east : west, row)); }
-                After(6, () => Send(Us, east, row));
+                After(6, () => { foreach (One one in _all) (one.From, one.Driven) = (World.CellOf(one.Unit), 0); Send(Us, east, row); }); // what it was sent before does not count
                 break;
             default: return Fight(count, west, row);
         }
