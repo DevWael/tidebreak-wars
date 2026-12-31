@@ -55,6 +55,7 @@ public sealed partial class World
             GoToSafety(i, OrderKind.Retreat);
             return;
         }
+        if (LeavesTheShallows(i, cell)) return;
         long dx = X[i] - _checkX[i], dy = Y[i] - _checkY[i];
         bool still = dx * dx + dy * dy < 1000L * 1000;
         _checkX[i] = X[i];
