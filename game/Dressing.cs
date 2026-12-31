@@ -73,6 +73,9 @@ public sealed partial class Dressing : Node3D
         (_eye, _points, _clock) = (eye, points, clock);
     }
 
+    /// <summary>The lamp of a searchlight.</summary>
+    public void Shine(Vector3 at, float size) => _lamps.Put(new Transform3D(Basis.FromScale(Vector3.One * size), at), new Color(1.5f, 1.45f, 1.3f), new Color(0, 0, 0));
+
     public void End() { foreach (Throng one in All) one.End(); }
 
     /// <summary>How many hands stand on decks now: for the self-test.</summary>
@@ -88,8 +91,9 @@ public sealed partial class Dressing : Node3D
     /// <param name="spins">How fast its blades turn, 0 to 1.</param>
     /// <param name="burnt">0 for a whole one, 1 for a wreck.</param>
     /// <param name="lit">Whether its lamps burn.</param>
+    /// <param name="since">How long ago it fired, in s: men duck.</param>
     /// <param name="larger">How much larger than life it is drawn, as on the coast of the conquest.</param>
-    public void Wear(string model, int who, in Transform3D where, Color colour, Vector3 ring, float turret, float spins, float burnt, bool lit = true, float larger = 1)
+    public void Wear(string model, int who, in Transform3D where, Color colour, Vector3 ring, float turret, float spins, float burnt, bool lit = true, float larger = 1, float since = 10)
     {
         if (!Shows || !Outfits.TryGetValue(model, out Outfit? outfit)) return;
         float seen = _points / Math.Max(1, (where.Origin - _eye).Length()); // points of the picture for a metre
@@ -119,12 +123,12 @@ public sealed partial class Dressing : Node3D
         int list = (int)outfit.Kind * 2 + (seen * Tall > 60 ? 0 : 1);
         Color dye = (colour with { A = 1 }).LinearToSrgb();
         dye = dye.Lerp(Colors.White, 0.24f);
-        for (int n = 0; n < outfit.Crew.Length; n++) Post(_crews[list], outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, dye, grows);
+        for (int n = 0; n < outfit.Crew.Length; n++) Post(_crews[list], outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, dye, grows, since);
     }
 
     private static float Luck(int seed) { float s = Mathf.Sin(seed * 12.9898f) * 43758.547f; return s - MathF.Floor(s); }
 
-    private void Post(Throng crew, in Hand hand, int n, int who, in Transform3D on, Color dye, float grows)
+    private void Post(Throng crew, in Hand hand, int n, int who, in Transform3D on, Color dye, float grows, float since)
     {
         int own = who * 13 + n * 7;
         double now = _clock + Luck(own) * 40;
@@ -154,6 +158,12 @@ public sealed partial class Dressing : Node3D
                 else turn += Mathf.SmoothStep(0, 1, Math.Min(1, (into - goes) / waits)) * Mathf.Pi + looks * 0.5f; // he looks over the side, and turns back
                 at = back ? to.Lerp(at, share) : at.Lerp(to, share);
                 break;
+        }
+        if (hand.Duty is Duty.Stands or Duty.Looks && since < 1.6f)
+        {
+            // The gun beside him goes off: he ducks away from it, and straightens up again.
+            float ducks = Mathf.SmoothStep(0, 0.12f, since) * Mathf.SmoothStep(1.6f, 0.7f, since) * (0.75f + 0.25f * Luck(own));
+            (bend, lift, turn) = (Mathf.Lerp(bend, 0.55f, ducks), Mathf.Lerp(lift, 1.7f, ducks), turn + 0.35f * ducks * (n % 2 == 0 ? 1 : -1));
         }
         crew.Put(new Transform3D(on.Basis.Orthonormalized() * new Basis(Vector3.Up, turn) * Basis.FromScale(Vector3.One * grows), on * at), dye with { A = bend }, new Color(phase, stride, lift, work));
     }
