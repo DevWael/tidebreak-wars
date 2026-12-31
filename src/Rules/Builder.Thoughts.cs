@@ -31,6 +31,10 @@ internal enum Thought
     // On trial: only the match tool gives it to anybody.
     /// <summary>To finish somebody it does not wait for dry ground: what floats and flies goes over the water: Builder.Floods.cs.</summary>
     Waves = 4096,
+    /// <summary>It knows that a blast hits several at once, for units as for defences: Builder.Warriors.cs.</summary>
+    Blasts = 8192,
+    /// <summary>On a large coast a second gun later, of a type that it does not have: Builder.Arsenal.cs.</summary>
+    Varies = 16384,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.

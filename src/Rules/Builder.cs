@@ -580,6 +580,11 @@ public sealed partial class Builder
             if (weight == 0) continue;
             long gain = Rate(unit, enemy), loss = Spared(unit, enemy, _world.Types.GunFor(enemy.Index, unit.Index), Rate(enemy, unit));
             Mirrored(unit, enemy, ref gain, ref loss);
+            if (Has(Thought.Blasts))
+            {
+                gain = Blasted(_world.Types.GunFor(unit.Index, enemy.Index), gain, _crowd);
+                loss = Blasted(_world.Types.GunFor(enemy.Index, unit.Index), loss, _have.Sum() / 1000);
+            }
             if (gain > 0) gain = WithEffects(unit, enemy, _world.Types.GunFor(unit.Index, enemy.Index)!, gain, unit.Cost, 0);
             gain += Besides(unit, enemy);
             Upgraded(unit, enemy, ref gain, ref loss);
