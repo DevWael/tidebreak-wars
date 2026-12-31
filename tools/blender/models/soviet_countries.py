@@ -782,10 +782,10 @@ def crossing_gear(m):
         m.hose([[0.95, 2.46, 4.10], [0.97, 2.78, 4.12], [0.95, 3.02, 4.14]], 0.035, "wood", 5)
     with m.only(0, 1):
         for t in np.arange(7) * TURN / 7:
-            w, k = np.array([np.cos(t), 0, np.sin(t)]), np.array([-np.sin(t), 0, np.cos(t)]) * 0.055
+            w, k = np.array([np.cos(t), 0, np.sin(t)]), np.array([-np.sin(t), 0, np.cos(t)]) * 0.085
             p = np.array([0.95, 3.02, 4.14])
-            leaf = [p, p + w * 0.24 + [0, 0.10, 0] - k, p + w * 0.50 + [0, -0.06, 0], p + w * 0.24 + [0, 0.10, 0] + k]
-            m.solid([leaf, leaf[::-1]], "green")
+            leaf = [p, p + w * 0.30 + [0, 0.12, 0] - k, p + w * 0.66 + [0, -0.08, 0], p + w * 0.30 + [0, 0.10, 0] + k]
+            g.cloth(m, leaf, "green", 0.02)
     with g.near(m):
         m.lathe([-0.95, 2.20, 4.25], [(0.20, 0.02), (0.21, 0.035)], "gilt", 12, cap="gilt")
         for q in range(3):
@@ -1230,10 +1230,10 @@ def drone_gear(m, half, step, rise):
                 m.sign("habit" if n else "first", [x + s * 0.36, y + 0.004, q - 0.34], UP, 0.22, (0, 0, 1), on="team")
     # The kite: a cross of wood with cloth in two colours, and a tail with bows.
     with g.near(m):
-        a, b, c, e = np.array([-0.62, 0.42, -0.14]), np.array([-0.30, 0.98, -0.14]), np.array([-0.62, 1.30, -0.14]), np.array([-0.94, 0.98, -0.14])
-        o = np.array([-0.62, 0.98, -0.14])
+        a, b, c, e = np.array([-0.62, 0.40, -0.62]), np.array([-0.26, 1.02, -0.32]), np.array([-0.62, 1.40, -0.14]), np.array([-0.98, 1.02, -0.32])
+        o = np.array([-0.62, 1.02, -0.32])
         for p, q, stuff in ((a, b, "red"), (b, c, "bone"), (c, e, "red"), (e, a, "bone")):
-            m.solid([[o, p, q], [q, p, o]], stuff)
+            g.cloth(m, [o, p, q], stuff)
         m.tube(a + [0, 0, -0.01], c + [0, 0, -0.01], 0.010, "wood", 4), m.tube(e + [0, 0, -0.01], b + [0, 0, -0.01], 0.010, "wood", 4)
         m.hose([a, a + [0.10, -0.16, 0], a + [-0.04, -0.30, 0], a + [0.08, -0.44, 0]], 0.008, "rope", 4)
         for k in (0.12, 0.27, 0.40):
@@ -1241,8 +1241,6 @@ def drone_gear(m, half, step, rise):
     m.place()
     with g.near(m):    # the starling's box
         m.box([1.18, 3.30, 0.10], [0.20, 0.24, 0.18], "wood", bottom=True, bevel=0.01), m.box([1.18, 3.44, 0.12], [0.27, 0.03, 0.27], "wood", bottom=True), m.disc([1.18, 3.33, 0.192], [0, 0, 1], 0.035, "black", 8), m.tube([1.18, 3.25, 0.19], [1.18, 3.25, 0.27], 0.010, "wood", 4)
-    for k in range(3):
-        g.jerry(m, -1.06 + 0.0 * k, 1.28, 0.36 - 0.20 * k, 0, "iron" if k != 1 else "bone")
     d.roll(m, [-0.62, 1.90, 0.10], [0.62, 1.90, 0.10], 0.10, "mat"), g.coil(m, 0.40, 1.825, -0.34, 0.16, 3, 0.022, "drone coil"), g.helmet(m, -0.40, 1.82, -0.32, 0.4, "iron")
     d.roll(m, [-0.70, 2.54, 0.84], [0.30, 2.54, 0.84], 0.09, "mat")
 

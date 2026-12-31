@@ -1353,16 +1353,16 @@ def bastion_gear(m):
     g.spare_wheel(m, [-2.75, 2.87, 5.60], UP, 0.48, 0.24, "forged", "bastion spare", 14), g.net(m, 2.78, 2.862, 3.60, 1.3, 0.50, 0.30, 0, "bastion net", 17), g.net(m, -2.78, 2.862, 3.55, 1.1, 0.46, 0.28, 0, "bastion net 2", 18)
     # The cock on the top of the fort, and washing between the chimneys.
     with m.only(0, 1):
-        m.tube([0, 6.28, fort], [0, 7.00, fort], 0.024, "gilt", 6), m.tube([-0.26, 6.72, fort], [0.26, 6.72, fort], 0.014, "gilt", 5), m.tube([0, 6.72, fort - 0.26], [0, 6.72, fort + 0.26], 0.014, "gilt", 5)
-        bird = [[-0.02, 7.00, fort + 0.10], [-0.02, 7.02, fort - 0.12], [-0.02, 7.26, fort - 0.30], [-0.02, 7.16, fort - 0.10], [-0.02, 7.18, fort + 0.08], [-0.02, 7.36, fort + 0.16], [-0.02, 7.24, fort + 0.26], [-0.02, 7.10, fort + 0.20]]
-        other = [[0.02, y, z] for _, y, z in bird]
+        m.tube([0, 6.28, fort], [0, 6.80, fort], 0.028, "gilt", 6), m.lathe([0, 6.52, fort], [(0.03, 0), (0.09, 0.07), (0.03, 0.14)], "gilt", 8)    # no arms on the pole: with them it is a cross
+        bird = [[-0.03, 6.78, fort + 0.16], [-0.03, 6.80, fort - 0.20], [-0.03, 7.24, fort - 0.52], [-0.03, 7.06, fort - 0.17], [-0.03, 7.10, fort + 0.13], [-0.03, 7.42, fort + 0.27], [-0.03, 7.20, fort + 0.46], [-0.03, 6.98, fort + 0.34]]
+        other = [[0.03, y, z] for _, y, z in bird]
         m.solid([bird, other[::-1]] + [[bird[(k + 1) % 8], bird[k], other[k], other[(k + 1) % 8]] for k in range(8)], "gilt")
     with m.only(0, 0):
         m.hose([[-0.62, 5.52, -6.15], [0.0, 5.40, -6.15], [0.62, 5.52, -6.15]], 0.010, "rope", 4)
     with g.near(m):
         for x, wide, high, stuff in ((-0.38, 0.30, 0.36, "bone"), (0.0, 0.26, 0.46, "team"), (0.36, 0.28, 0.30, "canvas")):
             q = [[x - wide / 2, 5.42 - high, -6.16], [x + wide / 2, 5.42 - high, -6.16], [x + wide / 2, 5.42, -6.16], [x - wide / 2, 5.42, -6.16]]
-            m.solid([q, q[::-1]], stuff)
+            g.cloth(m, q, stuff)
     stern = [[1.92, 2.12, -7.2], [-1.92, 2.12, -7.2], [-1.92, 3.22, -7.2], [1.92, 3.22, -7.2]]
     m.sign("number", d.on(stern, 0.20, 0.68, 0.006), [0, 0, -1], 0.56), m.sign("tow", d.on(stern, 0.80, 0.68, 0.006), [0, 0, -1], 0.42)
     m.sign("oil", [1.5, 3.305, 0.6], UP, 0.56, (0, 0, 1))

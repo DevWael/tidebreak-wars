@@ -641,9 +641,6 @@ def walker_gear(m):
         # Tools on the ribs and between them: a saw, a hammer, spanners in a row by size.
         with g.near(m):
             m.tube([s * 1.40, 3.50, 0.70], [s * 1.40, 3.50, -1.72], 0.018, "gun", 5)
-            for k, z in enumerate(np.linspace(0.52, -1.52, 9)):
-                long = 0.16 + 0.018 * k
-                m.box([s * 1.41, 3.47 - long / 2, z], [0.02, long, 0.035], "steel", bottom=True), m.box([s * 1.41, 3.47 - long, z], [0.024, 0.055, 0.075], "steel", bottom=True)
         g.grab(m, [s * 1.25, 2.30, 1.16], [s * 1.25, 2.62, 1.16], 0.07, 0.016, out), g.rung(m, [s * 1.28, 1.92, 0.0], out, wide=0.5)
         # A box of flowers below the driver's window.
         with g.near(m):
