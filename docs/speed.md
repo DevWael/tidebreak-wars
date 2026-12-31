@@ -69,12 +69,25 @@ At Low: looks 13.7 to 10.9 in the base, 25 to 19.8 in the storm, and 376 to 263 
 | Fast: edges smoothed afterwards | 451 | 100 % | 0.882 / not looked at |
 | Gathered over several pictures, 1440 lines | 690 | 100 % | 0.925 / 0.923 |
 | Gathered, 1080 lines | about 555, worked out | 56 % | 0.897 / not looked at |
+| **Everything in one round** (below), 4 points at each edge | **418** | 100 % | 0.998 before it is enlarged |
 
+- **The likeness is a weak judge of enlarging.** It likes what is soft: one picture enlarged softly got 0.944 where Fsr got 0.904, and the soft one is plainly worse to look at. So look at the pictures too.
 - **Where it goes:** 562 of the 844 MB only because the solid things and the see-through ones are two rounds, and between them all four points of each place are written and read again. HDR costs 63.
 - What the enlarging itself moves is not in it, and it is dearest with the gathering way. The likeness is of Fsr2 and one moment on land (`tools/twelve.sh`, two thirds and half of the lines of a small window); Apple's own way may look different.
 - The software renderer knows 4 points at an edge or 1. When it is asked for 2 it takes 1, so nothing about 2 can be judged from its pictures.
-- **The way with the most to win** is the gathering one with 1080 lines: about half of the work, and as near to the full picture as now. Rotors do not fall into dots any more, since they are soft rings ([light.md](light.md)), and vehicles on the move are whole. What is still worse than now: the rim of a rotor is jagged, and turning wheels are crumbly. So it stays off until the Mac has shown it.
+- **After the way in one round, the most to win** has the gathering one with 1080 lines: about half of the work, and as near to the full picture as now. Rotors do not fall into dots any more, since they are soft rings ([light.md](light.md)), and vehicles on the move are whole. What is still worse than now: the rim of a rotor is jagged, and turning wheels are crumbly. So it stays off until the Mac has shown it.
 - **The safe step** is 2 points at each edge in High: nothing can smear, and about a quarter less to move. The owner can try it today in the settings, Anti-aliasing 2x. What he would see: thin edges, such as masts and fences, a little rougher.
+
+### Everything in one round
+
+The usual renderer of the engine (Forward+) draws solid things in one round and see-through ones in the next. Nothing in it can put the two together, or go on with one point after the first. The engine has a second renderer, Mobile, that does both in one round. An Apple card then keeps the four points in its own small memory and writes only the finished picture: 28 MB and not 562. In all 418 MB and not 844, the same in the base and in a battle of 300, and each point has the same looks as before.
+
+- **The same picture:** calm base 0.998 alike, 1.3 of 255 darker. Night with lamps, a base, the sea and the snow were looked at side by side (`METHOD=mobile tools/twelve.sh`). Clouds, their shade and the fog lie or shine a little differently, and why is not known yet.
+- **What it does not have:** contact shading (off at High), and light above 2.0 while HDR is off, so fire and lamps may glow less then. Fsr is refused, so on Windows and Linux it enlarges softly and is no use there. Apple's enlarging is not among what it refuses, but only the Mac can show that.
+- **Not tried yet:** whether all its programs are ready before a battle (`tools/shaders.sh` tests the usual renderer), fire with HDR off, a camera under water.
+- **Only the Mac can tell** how many ms the 426 MB are. It is the first thing to try: nothing in it can smear.
+
+**To try both ways on the Mac:** `tools/mac_speed.sh --ways` measures as now, in one round, and gathered with three quarters of the lines (`--gather`), and says which was the fastest. It takes about ten minutes, fifteen at most. `tools/mac_speed.sh --play=round`, `--play=gather` and `--play=now` start the game to look at it. No player gets either by himself.
 
 ### Shade that is kept: not done
 
