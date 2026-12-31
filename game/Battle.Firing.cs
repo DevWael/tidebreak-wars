@@ -12,6 +12,7 @@ public partial class Battle
     {
         public Vector3 Muzzle, Last;   // where it left, and where its smoke ends
         public int Target = -1;        // whom it was aimed at
+        public Vector3 Carry;          // how fast the aircraft was that let it go, in m/s: at first it goes on with it
         public float Steep = 1;        // how much of its arc it flies: from an aircraft it goes straight out of its tube
         public Effects.Dress Dress;
         public float Gone, Seed;       // how far it has flown
@@ -33,11 +34,14 @@ public partial class Battle
         Span<Effects.Round> rounds = stackalloc Effects.Round[Math.Clamp(gun.Volley, 1, 16)];
         int found = 0;
         bool flies = Now.Kind[unit] == Mover.Air && Dressing.Shows;
+        Vector3 speed = flies && unit < _before.Count && _before.Alive[unit] && _before.Id[unit] == Now.Id[unit] ? ((Now.Place[unit] - _before.Place[unit]) / (float)TickLength).LimitLength(90) : Vector3.Zero;
+        // After a jump both pictures are the same, but a jet never stands in the air.
+        if (flies && Match.World.Types[Now.Type[unit]] is { Jet: true } jet && speed.LengthSquared() < 1 && !Now.Landed[unit]) speed = new Vector3(Mathf.Sin(Now.Heading[unit]), 0, Mathf.Cos(Now.Heading[unit])) * jet.Speed / 1000f / (float)TickLength;
         foreach (ShotView shot in Now.Shots)
         {
             if (shot.Gun != gun.Index || shot.Shooter != Now.Id[unit] || shot.Start < Now.Tick - 1 || found == rounds.Length) continue;
             Vector3 mouth = Now.Type[unit] is var kind && !Match.World.Types[kind].IsBuilding && _units.MouthOf(unit, Match.World.Types[kind], gun, found) is { } tube ? tube : from;
-            if (MissileModels.Shows(gun.Flight)) { var key = (shot.Gun, shot.Start, shot.From.X, shot.From.Z); _flying.TryAdd(key, new Flying { Muzzle = mouth, Last = mouth, Steep = flies ? 0.14f : 1, Target = target, Dress = dress, Seed = Random.Shared.NextSingle() }); }
+            if (MissileModels.Shows(gun.Flight)) { var key = (shot.Gun, shot.Start, shot.From.X, shot.From.Z); _flying.TryAdd(key, new Flying { Muzzle = mouth, Last = mouth, Carry = speed, Steep = flies ? 0.14f : 1, Target = target, Dress = dress, Seed = Random.Shared.NextSingle() }); }
             // On the target itself, unless it goes past.
             Vector3 aim = new Vector2(shot.To.X - to.X, shot.To.Z - to.Z).Length() < 1.6f ? to : shot.To with { Y = target >= 0 && Now.Kind[target] == Mover.Air ? to.Y : shot.To.Y + 0.4f };
             rounds[found++] = new Effects.Round(aim, (shot.Start - Now.Tick + 1) * (float)TickLength, Math.Max(0.05f, (shot.Land - shot.Start) * (float)TickLength)) { From = mouth == from ? null : mouth };
@@ -70,7 +74,9 @@ public partial class Battle
         }
         Vector3 end = shot.To;
         if (flying.Target >= 0 && Now.Alive[flying.Target] && Now.Kind[flying.Target] == Mover.Air) end.Y = PlaceOf(flying.Target).Y;
-        Vector3 here = MissileModels.Between(gun, flying.Muzzle, end, part, flying.Seed, flying.Steep), next = MissileModels.Between(gun, flying.Muzzle, end, part + 0.02f, flying.Seed, flying.Steep), way = (next - here).Normalized();
+        Vector3 carry = MissileModels.Carry(gun, flying.Muzzle, end, flying.Carry * all * (float)TickLength);
+        Vector3 At(float share) => MissileModels.Between(gun, flying.Muzzle, end, share, flying.Seed, flying.Steep) + carry * share * (1 - share) * (1 - share);
+        Vector3 here = At(part), next = At(part + 0.02f), way = (next - here).Normalized();
         if (gun.Id == "harpoons" && Dressing.Shows) { DrawHarpoon(flying, end, part, shot.Team == Sides.Own, gun); return; }
         // It runs under the surface. From above that would hide it, so there it only goes down when a camera is in the water too.
         bool dives = gun.Flight == Flight.Torpedo && _dive is { Near: true };
