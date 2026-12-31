@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT, WORK = ROOT / "wiki/images", Path("/tmp/wiki-moments")
 # Name: options, seconds after the blow, which of them (from 0).
 MOMENTS = {
-    "strike-missile-silo": ("--moment=strike:missile-silo", "0.5,1.2,3", 1),
+    "strike-missile-silo": ("--moment=strike:missile-silo --seed=4", "0.5,1.2,3", 1),
     "strike-orbital-hammer": ("--moment=strike:orbital-hammer", "0.6,2,4", 2),
     "strike-strike-submarine": ("--moment=strike:strike-submarine", "0.6,1.6,3.1", 2),
     "strike-thunder-gun": ("--moment=strike:thunder-gun", "1.8,3.6,9", 1),
