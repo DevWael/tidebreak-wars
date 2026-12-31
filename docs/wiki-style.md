@@ -36,6 +36,13 @@ A player who knows the game well explains it to a friend who has just started. B
 | A reason behind every tip | Only where the reader could not guess it. Some tips stay bare |
 | "it", "that", "they" pointing two nouns back | The noun |
 | Sections and paragraphs all of the same length | Go long on what decides fights with this unit, one line for the rest |
+| A short sentence as the punchline after a long one: "Lock Down does." | Join it to the sentence before |
+| Every rule with its exception and its remedy, in the same order | The case that comes up in play. The rest may be missing |
+| Three numbers in one sentence and the sum done for the reader | The one number that changes a decision. The table has the others |
+| Reassurance: "that's all right", "it isn't your fault" | Nothing |
+| Openers without a verb: "Rocket soldiers." | A full sentence |
+
+**Experience we do have:** thousands of matches between computers were counted, and `docs/` says how they went (middle-game.md, characters.md, countries.md, ten-countries.md, fleet.md, sea-power.md, economy.md, arsenal.md and more). "In test matches between computers, ..." is honest and worth more than another tip. Check that the number still belongs to today's rules.
 
 ## Facts
 
