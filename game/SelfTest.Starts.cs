@@ -11,6 +11,7 @@ public partial class SelfTest
     {
         SampleRecord.Use();
         SampleSaves.Use(0);
+        CheckCounted();
         Battle? Running() => main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion());
         Vector2 GoKey() => Find<Button>(main).Last(b => b.Name == "Go" && b.IsVisibleInTree() && !b.IsQueuedForDeletion()).GetGlobalRect().GetCenter(); // no text
         int turn = 0;
@@ -87,5 +88,38 @@ public partial class SelfTest
             await Until(() => battle.Now.Tick > 5, 200);
             return battle.Now.Tick > 5;
         }
+    }
+
+    /// <summary>What the menu gives to somebody who changes nothing is the match in which the countries are counted: all rules, the sides, and start places out of the same list.</summary>
+    private void CheckCounted()
+    {
+        MatchChoice.SetBases(true);
+        MatchChoice.SetUsualRules();
+        var wrong = new List<string>();
+        int seen = 0;
+        foreach (string map in UsualSeats.Pairs.Keys.Append("Wadden Sea").Append("Nile Delta").Append("White Sea")) // no text
+        {
+            MatchChoice.SetMap(map);
+            foreach (string teams in new[] { "1v1", "2v2" }) // no text
+            {
+                if (teams == "1v1") MatchChoice.Arrange(1); else MatchChoice.Arrange(0, 1, 1); // no text
+                foreach (BotLevel level in new[] { BotLevel.Easy, BotLevel.Medium, BotLevel.Hard, BotLevel.Admiral })
+                {
+                    MatchChoice.SetLevel(level);
+                    MatchSetup[] game = [.. Enumerable.Range(1, 40).Select(n => MatchChoice.Setup((ulong)n))], tool = [.. Enumerable.Range(1, 40).Select(n => UsualMatch.Counted(MatchSetup.Teams((ulong)n, map, teams, level)))];
+                    // The first beginner's match is easier on purpose, and only while nothing is won: Newcomer.Ease.
+                    if (map == MatchChoice.FirstMap && level == BotLevel.Easy && teams == "1v1") game = [.. game.Where(m => !m.MapKnown)]; // no text
+                    seen += game.Length;
+                    // Which side has which end is a matter of dice in the game, and the tool changes the countries instead.
+                    string Places(MatchSetup m) => string.Join(" - ", m.Players.GroupBy(p => p.Side).Select(side => string.Join(" ", side.Select(p => p.Start?.ToString() ?? "?").Order())).Order());
+                    string[] played = [.. game.Select(UsualMatch.Said).Distinct()], counted = [.. tool.Select(UsualMatch.Said).Distinct()], from = [.. game.Select(Places).Distinct().Order()], to = [.. tool.Select(Places).Distinct().Order()];
+                    if (game.Length == 0) continue;
+                    if (!played.SequenceEqual(counted)) wrong.Add($"{map} {teams} {level}: {string.Join(" / ", played)} and not {string.Join(" / ", counted)}");
+                    if (!from.SequenceEqual(to)) wrong.Add($"{map} {teams} {level}: places {string.Join(", ", from)} and not {string.Join(", ", to)}");
+                    if (game.Any(m => m.Players.Skip(1).Any(p => p.Computer != level))) wrong.Add($"{map} {teams}: a computer is not {level}");
+                }
+            }
+        }
+        Check("the usual match of the menu is the one in which the countries are counted", seen > 3000 && wrong.Count == 0, $"{seen} {string.Join("\n", wrong.Take(4))}");
     }
 }
