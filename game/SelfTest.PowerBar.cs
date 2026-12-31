@@ -51,7 +51,7 @@ public partial class SelfTest
         battle.CancelJob(Type("heat-plant"));
         await Until(() => own.Jobs.Count == 0, 60);
 
-        // Its place: at the outer edge of the cards, where reading begins, in every size.
+        // Its place: at the side of the small map where reading begins, as high as the map, in every size. No map gets smaller for it.
         Language.Tongue spoken = Language.Now;
         foreach (string tongue in (string[])["en", "ar"])
         {
@@ -61,8 +61,9 @@ public partial class SelfTest
                 Video.Set(Setting.InterfaceSize, size);
                 await Frames(6);
                 Rect2 box = bar.Box, cards = menu.Pictures.Values.Aggregate((a, b) => a.Merge(b)), screen = GetViewport().GetVisibleRect(), map = main.Hud!.MapRoom;
-                bool beside = tongue == "ar" ? box.Position.X >= cards.End.X - 1 && box.Position.X >= map.End.X - 1 : box.End.X <= cards.Position.X + 1 && box.End.X <= map.Position.X + 1;
-                Check($"it stands beside the cards where reading begins, {tongue}, size {size}", beside && box.Size.Y > 250 && box.End.Y <= screen.End.Y && cards.End.X <= screen.End.X, $"{box} {cards} {map} {screen}");
+                bool beside = tongue == "ar" ? box.Position.X >= map.End.X && box.End.X <= screen.End.X : box.End.X <= map.Position.X;
+                Check($"it stands at the side of the map where reading begins, {tongue}, size {size}", beside && main.Hud!.MapFrame.Encloses(box) && box.End.Y >= map.End.Y && box.Position.Y >= 4 && box.End.Y < menu.PageBox(Tab.Structures).Position.Y && cards.End.X <= screen.End.X, $"{box} {cards} {map} {screen}");
+                Check($"the map is as large as without it, {tongue}, size {size}", main.Hud!.MapBox.Size.Y > map.Size.Y - 1.5f, $"{main.Hud!.MapBox} in {map}");
                 Shoot($"power-{tongue}-{size}");
             }
         }

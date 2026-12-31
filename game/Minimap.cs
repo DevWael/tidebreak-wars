@@ -10,8 +10,8 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
 {
     private const double FallenFor = 7; // seconds
     protected override double Rests => 0.05;
-    private const float MapWidth = SteelConsole.Inner - 16;
-    private float MapHeight => Battle.Base == null ? 292 : Math.Clamp(Size.Y * 0.238f, 232, 292); // with the largest text the build menu needs the room below
+    private const float MapWidth = SteelConsole.Wide - 16;
+    private float MapHeight => Battle.Base == null ? 292 : Math.Clamp(Size.Y * 0.245f, 232, 292); // with the largest text the build menu needs the room below
 
     private ImageTexture? _map;
     private Vector2 _size; // of the map in m
@@ -25,7 +25,10 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     private readonly Vector2[] _hexagon = new Vector2[7]; // the last one closes the line
 
     /// <summary>What the panel has for a map.</summary>
-    public Rect2 Room => new(Size.X - MapWidth - 8 - (Language.Rtl && PowerBar.In(Battle) ? PowerBar.Wider : 0), Battle.Replay == null ? MatchControls.High : 8, MapWidth, MapHeight);
+    public Rect2 Room => new(Size.X - RoomWidth - (Language.Rtl && PowerBar.In(Battle) ? PowerBar.Room : 8), Battle.Replay == null ? MatchControls.High : 8, RoomWidth, MapHeight);
+    // The bar of the power stands in the same frame. Most maps leave it enough room at their side. For a wide one the frame grows, so that no map gets smaller for it.
+    private float RoomWidth => !PowerBar.In(Battle) ? MapWidth : Math.Clamp(_size.Y > 0 ? Mathf.Ceil(_size.X / _size.Y * MapHeight) : 0, SteelConsole.Wide - 8 - PowerBar.Room, MapWidth);
+    private float Across => PowerBar.In(Battle) ? RoomWidth + 8 + PowerBar.Room : SteelConsole.Wide;
 
     /// <summary>The map itself: in its own proportions in the middle of the room. The maps of 640 x 576 m fill the room.</summary>
     public Rect2 MapBox
@@ -39,7 +42,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     }
 
     /// <summary>The frame around the map and the buttons above it. The build menu goes below it.</summary>
-    public Rect2 Frame => new(Size.X - SteelConsole.Of(Battle), 0, SteelConsole.Of(Battle), Room.End.Y + 6);
+    public Rect2 Frame => new(Size.X - Across, 0, Across, Room.End.Y + 6);
 
     public override void _Ready()
     {

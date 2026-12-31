@@ -11,7 +11,7 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
     public const int High = 54;
     private float _shown = -1; // the money counts up and down, so that a change is seen
 
-    public Rect2 Frame => new(Hud.MapRoom.Position.X - 8, Hud.MapFrame.End.Y + 2, SteelConsole.Inner, High);
+    public Rect2 Frame => new(Size.X - SteelConsole.Wide, Hud.MapFrame.End.Y + 2, SteelConsole.Wide, High);
 
     public override void _Process(double delta)
     {
@@ -43,7 +43,7 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         else Part(0, power, "vent", $"{Mathf.RoundToInt(_shown):N0}", Kit.Title, lit ? alarm : Ink, stopped ? T("Work stopped") : $"+{own.Income:N0}", lit && stopped ? Bad : stopped ? Ink : Quiet,
             new Tip(T("Money"), (poor ? T("Not enough money. Work waits.") : Battle.Match.HasFields ? T("You earn it with vents, gold, oil and wrecks.") : T("You earn it with extractors on vents, and with wrecks.")) + held));
 
-        // One number: what is left, or in red what is missing: that is a state, and only as an alarm it moves. How much is made and used the bar at the edge says: PowerBar.
+        // One number: what is left, or in red what is missing: that is a state, and only as an alarm it moves. How much is made and used the bar beside the small map says: PowerBar.
         lit = low && Hud.Alarms.Lights(AlarmKind.Power);
         int spare = own.PowerMade - own.PowerUsed;
         string rest = $"{(spare < 0 ? "−" : "+")}{Math.Abs(spare)}"; // no text
