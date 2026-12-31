@@ -37,7 +37,7 @@ public partial class BuildingModels : Node3D
         new("high-dam", 24, 1) { Surge = true }, new("orbital-uplink", 18, 1) { Light = true, Surge = true }, new("thunder-gun", 30) { Light = true, Recoil = 1.4f, Surge = true }, new("bomber-base", 28, 1, default, new(9.9f, 0, 9.6f)) { Surge = true },
         new("submarine-pen", 30, 3) { Light = true, Slides = 2.5f, Surge = true }, new("concord-halo", 26), new("monsoon-tower", 22) { Light = true, Surge = true }, new("dragon-battery", 18, 1) { Surge = true }, new("ash-mast", 18, 1) { Surge = true, Chimneys = [new(0, 16.2f, 4), new(3.5f, 16.2f, -2), new(-3.5f, 16.2f, -2)] }, new("drone-hive", 18, 1) { Surge = true },
         // The big arsenal: tools/blender/models/nato_defences.py and soviet_defences.py.
-        new("lens-tower", 14, 0, new(0, 6.9f, 0), default, new(0, 2.8f, 0.85f)) { Sags = (7.2f, 0, 0.32f, 1) }, new("shield-dome", 10, 0, default, new(0, 5.35f, 0)), new("harpoon-pier", 14, 0, new(0, 2.4f, 0), default, new(0, 2.3f, 5.9f), 0.5f) { Sags = (3.5f, 0.5f, 0.24f, 2) },
+        new("lens-tower", 14, 0, new(0, 6.9f, 0), default, new(0, 2.8f, 0.85f)) { Sags = (7.2f, 0, 0.32f, 1) }, new("shield-dome", 10, 0, default, new(0, 5.35f, 0)), new("harpoon-pier", 14, 0, new(0, 2.4f, 0), default, new(0, 2.3f, 5.9f), 10) { Sags = (3.5f, 0.5f, 0.24f, 2) },
         new("pulse-array", 11, 0, new(0, 2.5f, 0), default, new(0, 3.1f, 2.3f)) { Sags = (2.8f, 0, 0.26f, 1) }, new("vanishing-gun", 11, 4, new(0, 1.6f, 0), default, new(0, 1.4f, 6.2f), 0.6f), new("iron-watch", 11, 0, new(0, 2.6f, 0), default, new(2.6f, 1.1f, 5.6f), 0.4f) { Sags = (3.7f, 1.6f, 0.36f, 2) },
         new("crystal-spire", 11), new("windmill-coil", 15, 0, new(0, 8.6f, 0), new(0, 6.75f, 2.15f), new(0, 4.5f, 0)) { Mill = true },
         new("storm-coil", 13, 0, default, default, new(0, 11.7f, 0)) { Light = true }, new("siege-mortar", 12, 0, new(0, 0.7f, 0), default, new(0, 5.6f, 1.8f), 0.45f) { Light = true }, new("fire-gate", 9, 0, new(0, 3.5f, -0.1f), default, new(0, 0.74f, 2.6f)) { Light = true },
@@ -205,7 +205,7 @@ public partial class BuildingModels : Node3D
         while (level < Levels - 1 && size < (level == 2 && model.Light ? 220 : FinerAbove[level])) level++;
         // One that lies under the ground comes up when it has somebody to shoot at, and goes down again a little later.
         if (model.Moves == 4) _door[slot] = Mathf.MoveToward(_door[slot], (aim != null || works || since < 3) && !asleep ? 1 : 0, _delta * (since < 0.4f ? 8 : 1.6f)); // who fires is up
-        float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : sag > 0 ? -sag : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
+        float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : sag > 0 ? -sag : model.Recoil > 9 ? since < 2.6f ? 1 : 0.97f * Mathf.SmoothStep(3.9f, 2.6f, since) : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
         var pose = new Color(part, kick, spins, (light is > 0 and < 7 || !model.Surge ? light : works ? 5 : ready ? 4 : 3) + Math.Clamp(burnt, 0, 0.99f));
         _moves[slot] = pose;
         Color colour = Paint.Of(team, player), marked = colour with { A = colour.A + marks };
