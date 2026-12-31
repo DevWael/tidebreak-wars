@@ -36,7 +36,8 @@ public sealed partial class World
         for (int o = 0; o < Count; o++)
         {
             if (o == i || !Alive[o] || Team[o] != Team[i] || Kind[o] is not (Mover.Land or Mover.Hover) || _spot[o] < 0) continue;
-            (long ox, long oy) = OwnPlace(Map.CentreX(_spot[o]), Map.CentreY(_spot[o]), turned);
+            int at = HasBerth(o) ? _berthAt[o] : _spot[o];
+            (long ox, long oy) = OwnPlace(Map.CentreX(at), Map.CentreY(at), turned);
             if (Math.Abs(ox - gx) > YardRows * YardRow + 20_000 || Math.Abs(oy - gy) > YardRows * YardRow + 20_000) continue;
             int mine = _berth[o] > 0 ? OwnWay(_berth[o] - 1, turned) : -1;
             (int fx, int fy) = mine >= 0 ? _ways[mine] : !turned ? (FaceX[o], FaceY[o]) : (-FaceX[o], Map.Plan.Facing ? FaceY[o] : -FaceY[o]);
@@ -64,6 +65,29 @@ public sealed partial class World
                     return;
                 }
             }
+    }
+
+    private const int DoorWide = 3500, DoorDeep = 12_000; // mm from the middle of the door to each side, and out of it
+    private bool[] _makes = [];                      // for each type of building: vehicles come out of it
+
+    /// <summary>Whoever has nothing to do does not stand right before the door of a factory, but in its rows. True when it goes there.</summary>
+    private bool LeavesTheDoor(int i)
+    {
+        if (Kind[i] is not (Mover.Land or Mover.Hover) || IsGiant(i) || !Has(i, Wit.Parks) || Order[i] != OrderKind.None || _guard[i] >= 0 || Aim[i] >= 0 || Locked[i] || IsMoving(i) || Stances[i] == Stance.HoldGround || Quiet(i) < 5 * Tide.TicksPerSecond) return false;
+        if (_makes.Length == 0) _makes = [.. Enumerable.Range(0, Types.Count).Select(t => Types[t].IsBuilding && !Types[t].OnWater && Types.All.Any(u => u.Mover is Mover.Land or Mover.Hover && !u.IsBuilding && u.MadeBy.Contains(t)))];
+        for (int o = 0; o < Count; o++)
+        {
+            if (Kind[o] != Mover.Fixed || !Alive[o] || Player[o] != Player[i] || !_makes[Type[o]]) continue;
+            int south = Map.South(StartOf(Player[o])), front = (Y[i] - Y[o]) * south - TypeOf(o).Deep * Map.CellSize / 2;
+            if (Math.Abs(X[i] - X[o]) > DoorWide || front < 0 || front > DoorDeep) continue;
+            _yard[i] = -IdOf(o) - 1;
+            _berth[i] = 0;
+            GatherInRows(i, CellOf(o) + south * (TypeOf(o).Deep / 2 + 6) * Map.Width);
+            if (_berth[i] == 0) return false;
+            Step(i, _berthAt[i]);
+            return true;
+        }
+        return false;
     }
 
     private bool IsGroundFor(int i, int cell, int ax, int ay, int region, bool turned, bool dry)

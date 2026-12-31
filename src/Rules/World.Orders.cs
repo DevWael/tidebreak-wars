@@ -303,12 +303,12 @@ public sealed partial class World
         // On an attack the first ones do not drive on past the goal to make room: there they would meet the enemy alone.
         if (end < 0 && order != OrderKind.AttackMove && FarthestFirst(units, target) is { } places)
         {
-            for (int n = 0; n < units.Length; n++) Go(places[n].Unit, order, places[n].Cell);
+            for (int n = 0; n < units.Length; n++) Go(places[n].Unit, order, OnThisSide(places[n].Unit, places[n].Cell, target));
             return;
         }
         for (int n = 0; n < units.Length; n++)
         {
-            Go(units[n], order, end >= 0 ? OnLine(units.Length, n, target, end) : Slot(units, n, target));
+            Go(units[n], order, end >= 0 ? OnLine(units.Length, n, target, end) : OnThisSide(units[n], Slot(units, n, target), target));
         }
     }
 
