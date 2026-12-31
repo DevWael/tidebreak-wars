@@ -195,6 +195,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=patrol")) { await CheckPatrol(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=life")) { await CheckLife(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=walls")) { await CheckWalls(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=powerbar")) { await CheckPowerBar(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=spies")) { await CheckSpies(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=night")) { await CheckNight(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=weather")) { await CheckWeather(); CheckErrors(); return; }
@@ -1132,8 +1133,8 @@ public partial class SelfTest(Main main) : Node
         {
             Video.Set(Setting.InterfaceSize, size);
             await Frames(4);
-            Rect2 purse = main.Hud!.Part<ResourcePanel>().Frame, power = main.Hud!.Part<ResourcePanel>().PowerBar, screen = GetViewport().GetVisibleRect();
-            Check($"money and the bar of the power stand between the minimap and the build menu, size {size}", main.Hud!.MapFrame.End.Y < purse.Position.Y && purse.End.Y < menu.PageBox(Tab.Structures).Position.Y && purse.Encloses(power) && power.Size.X > 80
+            Rect2 purse = main.Hud!.Part<ResourcePanel>().Frame, power = main.Hud!.Part<PowerBar>().Box, screen = GetViewport().GetVisibleRect();
+            Check($"money and the power stand between the minimap and the build menu, and its bar at the side of the map, size {size}", main.Hud!.MapFrame.End.Y < purse.Position.Y && purse.End.Y < menu.PageBox(Tab.Structures).Position.Y && main.Hud!.MapFrame.Encloses(power) && power.End.X <= main.Hud!.MapRoom.Position.X && power.Size.Y > 230
                 && menu.Pictures.Values.Max(p => p.End.Y) + 8 <= screen.End.Y && main.Hud!.Part<BuildMenu>().Foot <= screen.End.Y, $"{main.Hud!.MapFrame} {purse} {power} {screen}");
         }
         Check("a match with bases starts with a headquarters and money", Mine(Type("harbour-command")).Length == 1 && own.Money > 1000 && menu.Pictures.Count >= 5, $"{own.Money} {menu.Pictures.Count}");
