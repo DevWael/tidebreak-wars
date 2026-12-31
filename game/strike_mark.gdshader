@@ -69,12 +69,13 @@ void fragment() {
 	} else if (mark.x > 6.5) {
 		// The ground breaks: cracks run out from the middle, twigs grow out of them, and what is below shines through.
 		float angle = atan(at.y, at.x), cold = step(7.5, mark.x), metres = far * size;
-		float wave = 0.55 * sin(metres * 0.33 + mark.w * 30.0) + 0.30 * sin(metres * 0.83 + mark.w * 70.0) + 1.5 * (lumps.x - 0.5) + 0.45 * (fine.x - 0.5);
-		float turn = (angle + mark.w * TAU + wave * 0.30) / TAU, number = floor(turn * 9.0), ends = 0.62 + 0.38 * fract(sin(number * 12.9 + mark.w * 40.0) * 43.7);
-		float runs = smoothstep(-0.2, 5.2, age), wide = mix(1.7, 0.25, far / ends) * smoothstep(0.0, 1.5, age - 4.5 * far);
+		// So many m the cracks go aside, never more than they could at that distance from the middle.
+		float aside = (2.2 * sin(metres * 0.21 + mark.w * 30.0) + 1.0 * sin(metres * 0.62 + mark.w * 70.0) + 3.0 * (lumps.x - 0.5)) / (metres + 5.0);
+		float turn = (angle + mark.w * TAU + aside) / TAU, number = floor(turn * 9.0), ends = 0.62 + 0.38 * fract(sin(number * 12.9 + mark.w * 40.0) * 43.7);
+		float runs = smoothstep(-0.2, 5.2, age), wide = mix(2.5, 0.5, far / ends) * smoothstep(0.0, 1.5, age - 4.5 * far) * (0.75 + 0.5 * fine.x);
 		float line = smoothstep(wide, wide * 0.35, abs(fract(turn * 9.0) - 0.5) * TAU / 9.0 * metres) * smoothstep(ends * runs, ends * runs - 0.05, far);
-		float twig = (angle - wave * 0.55) / TAU, thin = wide * 0.45;
-		line = max(line, 0.85 * smoothstep(thin, thin * 0.3, abs(fract(twig * 21.0 + mark.w) - 0.5) * TAU / 21.0 * metres) * smoothstep(0.85 * ends * runs, 0.8 * ends * runs - 0.06, far) * smoothstep(0.16, 0.30, far));
+		float twig = (angle - 1.6 * aside + 0.10 * sin(metres * 0.35 + number)) / TAU, thin = wide * 0.5;
+		line = max(line, 0.85 * smoothstep(thin, thin * 0.3, abs(fract(twig * 20.0 + mark.w) - 0.5) * TAU / 20.0 * metres) * smoothstep(0.85 * ends * runs, 0.8 * ends * runs - 0.06, far) * smoothstep(0.20, 0.34, far));
 		float shade = smoothstep(1.0, 0.25, far / max(runs, 0.05)) * (0.35 + 0.45 * cracks + 0.3 * (0.5 - lumps.y)); // the earth between them is lifted and dark
 		float beat = 0.82 + 0.18 * sin(age * 5.0 - far * 9.0), heat = line * (0.62 * exp(-age / 45.0) + 0.42 * exp(-age / 9.0)) * mix(beat, 1.0, smoothstep(8.0, 14.0, age));
 		colour = vec3(0.030, 0.024, 0.019) + mix(hot(clamp(heat, 0.0, 1.0)), vec3(0.22, 0.75, 1.55) * line * exp(-age / 8.0) * beat, cold);
