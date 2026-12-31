@@ -82,26 +82,26 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 **Where they stand.** Version 0.27, measured on December 30 and 31, 2026 in the usual match of the game, between computers, one against one: slow sea, weather, places, powers, giants and wild land as a player gets them who changes nothing. Each country met all five of the other union, from both sides. Small maps are Wadden Sea, Nile Delta and White Sea, big ones Northern Fjords, Storm Coast, Great Delta and Salt Coast. In brackets: the matches behind each number.
 
-| Country | Hard, big maps (40) | Hard, small maps (60) | Medium, big maps (40) | Medium, small maps (60) |
+| Country | Hard, big maps (120) | Hard, small maps (60) | Medium, big maps (160) | Medium, small maps (60) |
 | --- | --- | --- | --- | --- |
-| United States | 42% | 48% | 45% | 47% |
-| France | 35% | 50% | 56% | 57% |
-| Germany | 48% | 57% | 50% | 60% |
-| Pakistan | 46% | 33% | 51% | 32% |
-| Ukraine | 51% | **85%** | **78%** | **72%** |
-| Russia | 59% | 60% | 55% | 58% |
-| China | 62% | 52% | 45% | 37% |
-| Egypt | 52% | 58% | 59% | 52% |
-| North Korea | 61% | **25%** | **31%** | 50% |
-| Iran | 42% | **32%** | **30%** | 35% |
+| United States | **35%** | 48% | 39% | 47% |
+| France | 40% | 50% | 50% | 57% |
+| Germany | 40% | 57% | 43% | 60% |
+| Pakistan | 44% | 33% | 47% | 32% |
+| Ukraine | 47% | **85%** | **71%** | **72%** |
+| Russia | **65%** | 60% | 53% | 58% |
+| China | **66%** | 52% | 49% | 37% |
+| Egypt | 56% | 58% | 64% | 52% |
+| North Korea | 57% | **25%** | 39% | 50% |
+| Iran | 50% | **32%** | 44% | 35% |
 
 **The big maps were counted again on December 31, 2026.** The game puts two players on neighbouring places from a list of pairs (`src/Rules/UsualSeats.cs`), and four in a row. The first counts had them as far apart as possible, because the match tool did that. Now both take the same list, and the unions change places between the two matches of each pair. The self-test (`starts`) holds the usual match of the menu against the one of the tool, field by field. The word `apart` brings the old places back.
 
-By chance alone a number can be 6.5 points off with 60 matches and 8 with 40, and twice that is possible. On the big maps 15 of 200 matches on Hard and 6 of 200 on Medium had no end after an hour. They count for the side that was clearly ahead, and half for each when nobody was.
+By chance alone a number can be 4.5 points off with 120 matches, 4 with 160 and 6.5 with 60, and twice that is possible. On the big maps 34 of 600 matches on Hard and 13 of 800 on Medium had no end after an hour. They count for the side that was clearly ahead, and half for each when nobody was.
 
-**The unions.** One against one NATO won 45% on Hard on the big maps (83 of 185 with an end) and 55% on the small ones (164 of 300), on Medium 57% (110 of 194) and 54% (160 of 299). Two against two on the big maps it won 57% on Medium (64 of 113) and 54% on Hard (62 of 114).
+**The unions.** One against one on the big maps NATO is too weak on Hard, 40% (229 of 566 with an end), and even on Medium, 50% (392 of 787). On the small ones it won 55% on Hard (164 of 300) and 54% on Medium (160 of 299). Two against two on the big maps it is 55% on Medium (123 of 224) and 54% on Hard (62 of 114).
 
-**Not as wished.** The wish is 47% to 57% for each country. Ukraine wins far too much on the small maps, and on Medium on the big ones too; the Wind Rider, the Wagon Fort and the Steppe Raider do it together. Pakistan wins too little on the small maps, Iran there and on Medium on the big ones, and North Korea on the small maps on Hard and on the big ones on Medium. On Hard on the big maps China and North Korea are a little too strong and France is too weak. Not counted in the usual match: Easy and Admiral for each country, and teams of four.
+**Not as wished.** The wish is 47% to 57% for each country. Ukraine wins far too much on the small maps, and on Medium on the big ones too; the Wind Rider, the Wagon Fort and the Steppe Raider do it together. Russia and China win too much on the big maps on Hard, and Egypt there on Medium. The United States win too little on the big maps on both levels, France and Germany there on Hard, and North Korea there on Medium. On the small maps Pakistan and Iran win too little, and North Korea on Hard. Not counted in the usual match: Easy and Admiral for each country, and teams of four.
 
 **The numbers of 0.25 and 0.26 were another match.** They were counted with the normal sea from low water, without weather, places and wild land, because the match tool did that when nobody said otherwise. "All between 40% and 60% on Hard" was true there and is not true in the match that people play. Since then the usual match stands in one place (`src/Rules/UsualMatch.cs`), and `armies`, `countries` and `characters` of the match tool play it by themselves; `armies` and `countries` say so in their first line.
 
