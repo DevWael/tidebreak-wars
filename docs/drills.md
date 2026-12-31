@@ -347,7 +347,7 @@ Somebody played with the new places and saw what no drill had shown ([whole-even
 
 **An army of the computer as a tight ball** was seen once, beside a vent. In 12 matches 2 % of the idle vehicles stand closer than 1.5 m to another, and the air to the next one is 12 m on average (counted up to 20). The only ones that wait for the ebb hull at hull are pairs of gold runners. Letting them drive apart was tried: it changed nothing there, and in the river scenes one stood badly for 17 s and not 3. So nothing was changed.
 
-`rest` counts how ships lie in whole matches of the computer against itself. 48 matches on Hard, 20 minutes each, before and now: ships closer than 1.5 m to another 5.8 and 2.0 %. Of those with a neighbour within 12 m, the bow points another way for 29 and 21 % (Storm Coast) and for 49 and 35 % (Amber Estuary). What is left are mostly empty ferries that wait for the water.
+`rest` counts how ships lie in whole matches of the computer against itself. 48 matches on Hard, 20 minutes each, before and now: ships closer than 1.5 m to another 5.8 and 2.4 % (Storm Coast), 5.8 and 3.0 % (Amber Estuary). Of those with a neighbour within 12 m, the bow points another way for 29 and 22 % on Storm Coast. On Amber Estuary it did not get better: 49 and 48 %, and 0.6 % and not 0.2 % lie in another hull. Aground are 2.6 and 2.6 % on Storm Coast, 3.4 and 2.6 % on Amber Estuary. What is left are mostly empty ferries that wait for the water.
 
 ## The drills
 
