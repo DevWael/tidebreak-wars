@@ -36,7 +36,7 @@ public sealed partial class Alive : Node3D
     }
 
     /// <summary>What does not change of a type. It is looked up once: by name for each vehicle in every picture it cost a third of a millisecond in a battle of 300.</summary>
-    private sealed record Kind(float Half, float Middle, float HalfLong, float Wide, float Size, float Long, float Speed, float BeltLong, float BeltMiddle, Wheel[] Wheels, bool Looks, bool Turning, bool Tool, bool Gun, Pipe[] Pipes);
+    private sealed record Kind(float Half, float Middle, float HalfLong, float Wide, float Size, float Long, float Speed, float BeltLong, float BeltMiddle, Wheel[] Wheels, bool Looks, bool Lid, bool Turning, bool Tool, bool Gun, Pipe[] Pipes);
 
     private readonly Kind?[] _kinds;
     private Kind Of(UnitType type)
@@ -48,7 +48,7 @@ public sealed partial class Alive : Node3D
         bool belts = rolls is { Belts: true };
         (float first, float last) = belts ? (rolls!.Wheels.Min(w => w.Z - w.Radius), rolls.Wheels.Max(w => w.Z + w.Radius)) : (0, 0);
         return _kinds[type.Index] = new Kind(mount.Half * 0.94f, (mount.Front + mount.Rear) / 2, (mount.Front - mount.Rear) / 2, belts ? rolls!.Wide * size : -1, size, UnitModels.LengthOf(type), type.Speed * Tide.TicksPerSecond / 1000f, (last - first) / 2 * size, ((last + first) / 2 * size) - (mount.Front + mount.Rear) / 2, belts || rolls == null ? [] : rolls.Wheels,
-            UnitModels.LooksOf(type) != null, UnitModels.Turning(type), UnitModels.HasTool(type), UnitModels.TurnsItsGun(type), UnitModels.PipesOf(type));
+            UnitModels.LooksOf(type) != null, UnitModels.NeedsLid(type), UnitModels.Turning(type), UnitModels.HasTool(type), UnitModels.TurnsItsGun(type), UnitModels.PipesOf(type));
     }
 
     private readonly Habit[] _all = new Habit[Snapshot.Capacity];
@@ -138,7 +138,7 @@ public sealed partial class Alive : Node3D
         bool seen = _units.Sees(place, kind.Long);
         if (seen) Under(kind, place, ground, turn, away);
         Turns(ref it, unit, type, kind, now, seen ? away : 999, way);
-        if (seen && away < NearMen && kind.Looks) Hatch(ref it, unit, type, now);
+        if (seen && away < NearMen && kind.Looks) Hatch(ref it, unit, type, kind, now);
         else if (it.Hatch > 0) (it.Hatch, it.Man) = (0, 0);
         if (away < NearLife && (kind.Looks || kind.Turning || kind.Tool)) _units.Moves(unit, it.Hatch, it.Spins, it.Tool);
     }
@@ -146,7 +146,7 @@ public sealed partial class Alive : Node3D
     /// <summary>It is seen for the first time. It comes from somewhere: a new machine has a little of the ground on it already.</summary>
     private void Born(ref Habit it, int unit, in Doing now, Vector3 place, float ground)
     {
-        it = new Habit { Id = now.Id + 1, Place = place, Health = now.Health, NextLook = _clock + Any(1, 5), Opens = _clock + Any(2, 7), NextTurn = _clock + 2, Glasses = _luck.Next(2) == 0 };
+        it = new Habit { Id = now.Id + 1, Place = place, Health = now.Health, NextLook = _clock + Any(1, 5), Opens = _clock + Any(1, 4), NextTurn = _clock + 2, Glasses = _luck.Next(2) == 0 };
         float luck = _luck.NextSingle();
         it.Dirt = _winter ? new Dirt { Snow = 0.30f + 0.25f * luck, Mud = 0.22f } : SoilOf(CellAt(place)) switch
         {
@@ -248,7 +248,7 @@ public sealed partial class Alive : Node3D
     }
 
     /// <summary>Somebody comes up, looks around and goes down again. With an enemy or a hit he is inside at once.</summary>
-    private void Hatch(ref Habit it, int unit, UnitType type, in Doing now)
+    private void Hatch(ref Habit it, int unit, UnitType type, Kind kind, in Doing now)
     {
         bool danger = now.Aims || _clock < it.Alarm || now.Health < 0.45f || now.Afloat;
         if (danger) (it.Opens, it.Shuts) = (Math.Max(it.Opens, _clock + Any(5, 12)), 0);
@@ -261,6 +261,7 @@ public sealed partial class Alive : Node3D
         // The lid first, then the man; inside again the other way round.
         it.Hatch = Mathf.MoveToward(it.Hatch, out_ || it.Man > 0.25f ? 1 : 0, _delta * (danger ? 5 : 1.7f));
         it.Man = Mathf.MoveToward(it.Man, out_ && it.Hatch > 0.75f ? 1 : 0, _delta * (danger ? 5 : 1.15f));
+        if (kind.Lid) _crew.Lid(_units.RimOf(unit, type), Mathf.SmoothStep(0, 1, it.Hatch));
         if (it.Man <= 0) return;
         if (_clock > it.NextTurn) (it.Turns, it.NextTurn) = (Any(-1.25f, 1.25f), _clock + Any(1.6f, 4.5f));
         it.Sees = Mathf.Lerp(it.Sees, it.Turns, 1 - Mathf.Exp(-2.6f * _delta));

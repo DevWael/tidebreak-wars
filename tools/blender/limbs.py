@@ -19,7 +19,7 @@ from rolls import ROOT, UNITS, pieces, read  # noqa: E402
 TABLE = ROOT / "game/UnitModels.Limbs.cs"
 HATCH, TURN, TOOL = 0, 1, 2
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
-# name: [([(box from, box to), ...], hinge, around, how far in degrees, what moves it), ...], where somebody looks out or None, where the engine breathes out: [(place, way), ...]
+# name: [([(box from, box to), ...], hinge, around, how far in degrees, what moves it), ...], where somebody looks out or None (without a lid that opens, Crew.cs puts one there), where the engine breathes out: [(place, way), ...]
 UP, BACK, OUT = (0, 1, -0.15), (0, 0.25, -1), (-0.8, 0.1, -0.5)
 
 
@@ -37,17 +37,19 @@ LIMBS = {
     # The tanks, transports, trucks and bases that one meets most.
     "halberd": hatch(-1.04, 2.66, -0.70, -0.36, 2.78, -0.02, stacks(1.02, 1.30, -4.45, BACK)),
     "bulwark": hatch(0.38, 3.22, -0.76, 1.06, 3.34, -0.08, stacks(1.0, 3.12, -3.86)),
-    "gold-runner": ([([((-1.80, 0.05, 3.42), (1.80, 1.10, 4.35)), ((1.55, 0.30, 0.80), (1.80, 1.80, 3.90)), ((-1.80, 0.30, 0.80), (-1.55, 1.80, 3.90))], (0, 1.52, 1.0), X, -21, TOOL)], None, [((-1.5, 0.52, 0.30), OUT)]),
+    "gold-runner": ([([((-1.80, 0.05, 3.42), (1.80, 1.10, 4.35)), ((1.55, 0.30, 0.80), (1.80, 1.80, 3.90)), ((-1.80, 0.30, 0.80), (-1.55, 1.80, 3.90))], (0, 1.52, 1.0), X, -21, TOOL)], (0.40, 2.73, 1.32), [((-1.5, 0.52, 0.30), OUT)]),
     "gold-crawler": ([([((-1.64, 0.02, 2.70), (1.64, 1.98, 4.66))], (0, 1.0, 3.68), X, 360, TURN)], None, [((-1.52, 3.34, 0.92), UP)]),
     "base-carrier": hatch(-0.11, 5.03, 4.66, 0.61, 5.14, 5.38, stacks(2.78, 3.92, -6.02)),
-    "crawling-bastion": ([], None, stacks(1.15, 6.44, -6.15)),
+    "crawling-bastion": ([], (0, 6.31, 3.62), stacks(1.15, 6.44, -6.15)),
     "mule": hatch(-0.95, 2.72, 0.43, -0.37, 2.84, 1.01, stacks(0.80, 3.64, -3.38)),
     "skiff-lancer": hatch(-0.25, 1.76, -0.67, 0.25, 1.88, -0.17),
     "lightkeeper": hatch(-0.85, 2.18, 1.11, -0.27, 2.30, 1.69),
-    "thunderhead": ([], None, stacks(0.98, 3.38, 1.10)),
+    "thunderhead": ([], (-0.40, 2.91, 1.75), stacks(0.98, 3.38, 1.10)),
     "static": hatch(-0.30, 2.77, 0.76, 0.30, 2.88, 1.36, stacks(1.18, 3.04, 0.24)),
     # And those of single countries and of the great arsenal.
     "panther": hatch(-0.88, 2.52, -1.18, -0.32, 2.63, -0.62, stacks(0.76, 1.35, -3.82, BACK)),
+    "markhor": ([], (0, 2.98, 3.05), []),
+    "steppe-raider": ([], (0, 1.92, 0.04), []),
     "furnace": hatch(-0.82, 1.61, 1.03, -0.28, 1.73, 1.57, stacks(1.30, 2.64, -3.42)),
     "crossing-rig": ([([((-1.55, 3.38, -5.10), (-0.34, 4.65, 2.02)), ((-1.40, 2.64, 0.15), (-0.95, 4.10, 1.40))], (-1.20, 3.40, 1.62), Y, -34, TOOL)], None, []),
     "carrier-hunter": ([], None, stacks(1.36, 2.64, 3.10)),
