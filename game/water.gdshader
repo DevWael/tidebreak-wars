@@ -48,7 +48,7 @@ vec2 leans(vec2 at, vec2 way, float size, float frame, float soft) {
 }
 
 // White where there is more foam than this point of the pattern asks for: a sheet, then holes in it, then threads, then nothing.
-float froth(float much, float grain) { return smoothstep(0.96 - much, 1.26 - much, grain); }
+float froth(float much, float grain) { return smoothstep(0.94 - much, 1.34 - much, grain); }
 
 void fragment() {
 	vec2 shape = texture(shape_map, (place.xz - world.xy) / world.zw).rg;
@@ -117,6 +117,10 @@ void fragment() {
 		lean += ridge.xy * 0.55;
 	}
 	lean /= 1.0 + 1.3 * length(lean); // a wave that leans further would take its light from below the horizon
+	// The side of a wave that turns away from the eye is hidden behind the wave. This sheet is flat and would show it, as a grey plate with a pale edge: so no wave leans away further than one could see.
+	vec3 way = normalize(place - CAMERA_POSITION_WORLD);
+	float away_from_eye = dot(lean, way.xz), most_away = max(-0.42 * way.y, 0.004);
+	if (away_from_eye > most_away) lean -= way.xz / max(dot(way.xz, way.xz), 0.01) * (away_from_eye - most_away) * (1.0 - most_away / away_from_eye);
 	NORMAL_MAP = vec3(0.5 + lean * 0.85, 1.0);
 
 	float bubbles_wide = threads_far.r;
@@ -127,7 +131,6 @@ void fragment() {
 	if (night.x > 0.0) colour = mix(colour, vec3(dot(colour, vec3(0.2, 0.5, 0.3))) * vec3(0.50, 0.78, 1.02), 0.72 * night.x);
 	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.5, 0.2))) * vec3(0.70, 1.12, 1.12) + 0.004, 0.30 * weather_falls.z); // the sea has the colour of the sky
 	// Light shines through a crest, most where it leans towards the eye, and the valley behind it is dark: so one sees the waves from far above, also under a grey sky.
-	vec3 way = normalize(place - CAMERA_POSITION_WORLD);
 	float crest = 0.5 + 0.5 * cos(6.2832 * tongue.y), row_here = strong * (0.35 + 0.65 * smoothstep(0.10, 0.75, patches + 0.35 * uneven)) * smoothstep(0.3, 1.2, depth);
 	float lit_up = clamp(0.52 * pow(crest, 4.0) * row_here + 0.30 * large * smoothstep(0.2, 2.6, top), 0.0, 1.0);
 	colour *= 1.0 - 0.34 * row_here * (1.0 - crest) - 0.22 * large * smoothstep(0.2, -1.8, top);
@@ -161,7 +164,7 @@ void fragment() {
 		float parts = smoothstep(0.24, 0.60, tongue.w + 0.30 * strong + 0.42 * (whole - 0.55)) * mix(0.55, 1.0, whole); // and none breaks everywhere at once
 		float ragged = tongue.y - 0.06 + 0.15 * (0.5 - patches) + 0.09 * (0.5 - bubbles); // here it is ahead, there behind
 		float front = smoothstep(-0.02, 0.012, ragged) * smoothstep(0.17, 0.06, ragged), trail = smoothstep(0.02, 0.09, ragged) * exp(-2.3 * tongue.y);
-		much = max(much, breaks * parts * max(1.15 * front, 0.80 * trail));
+		much = max(much, breaks * parts * max(1.02 * front, 0.80 * trail));
 	}
 	// What the last waves left there comes in with the next one, in lines along the shore.
 	float line = smoothstep(0.55, 0.0, aged) * smoothstep(0.0, 0.05, aged);
@@ -241,13 +244,15 @@ void fragment() {
 	// The sky lies on the water as in a mirror, most of it far away and where a wave leans back. Made here, because a real reflection turns
 	// calm water white. Clouds are in it too, and the sun, broken into sparks.
 	vec3 up = normalize(vec3(lean.x, 1.0, lean.y));
-	float flat_look = 1.0 - clamp(dot(up, -way), 0.0, 1.0), mirror = (0.022 + 0.30 * film + 0.42 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * weather_falls.x);
+	float flat_look = 1.0 - clamp(dot(up, -way), 0.0, 1.0), mirror = (0.022 + 0.30 * film + 0.42 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * weather_falls.x) + 0.50 * smoothstep(0.09, 0.0, -way.y) /* haze at the horizon */;
 	vec3 sky = sky_in(way, up);
 	float sun = cloud_shade.z > 0.0 ? 1.0 - 0.50 * cloud_shade.z * smoothstep(0.10, 0.95, textureLod(cloud_map, (uv + cloud_shade.xy) * cloud_shade.w, 4.5).g) : 1.0; // softer than on land: water is lit from inside, too
 	float above = 0.4;
 	if (full && cloud_shade.w > 0.0) {
-		vec3 back = reflect(way, normalize(vec3(lean.x * 0.025, 1.0, lean.y * 0.025)));
-		above = textureLod(cloud_map, (uv + cloud_shade.xy + back.xz / max(back.y, 0.25) * 260.0) * cloud_shade.w, 4.0).g;
+		// They lie on the water as wide flat pieces, pushed about by the waves. From high above it is the true mirror of clouds in 260 m; from low down that would draw every cloud upright, as a block. Near the horizon all is haze.
+		vec2 from_eye = place.xz - CAMERA_POSITION_WORLD.xz;
+		above = textureLod(cloud_map, (uv + cloud_shade.xy + from_eye * min(260.0 / max(CAMERA_POSITION_WORLD.y - level, 1.0), 1.0) + slow_lean * 80.0) * cloud_shade.w, 4.0).g;
+		above = mix(0.42, above, smoothstep(0.03, 0.22, -way.y));
 		sky = mix(sky, vec3(dot(sky_far, vec3(0.4))) * vec3(0.96, 1.0, 1.06), 0.6 * smoothstep(0.15, 0.95, above) * step(0.001, cloud_shade.z));
 	}
 	vec3 half_way = normalize(glitter.xyz - way);
@@ -293,7 +298,7 @@ void fragment() {
 		ALPHA = max(ALPHA, clamp(light, 0.0, 0.85) * fog.y);
 	}
 	ROUGHNESS = mix(0.12, 0.8, foam);
-	SPECULAR = mix(0.4, 0.2, foam);
+	SPECULAR = 0.0; // the sky in it is worked out above. Godot's own would come on top, and draw a pale line wherever a wave is seen edge on
 	}
 }
 
