@@ -47,7 +47,7 @@ vec2 leans(vec2 at, vec2 way, float size, float frame) {
 }
 
 // White where there is more foam than this point of the pattern asks for: a sheet, then holes in it, then threads, then nothing.
-float froth(float much, float grain) { return smoothstep(1.00 - much, 1.13 - much, grain); }
+float froth(float much, float grain) { return smoothstep(0.98 - much, 1.19 - much, grain); }
 
 void fragment() {
 	vec2 shape = texture(shape_map, (place.xz - world.xy) / world.zw).rg;
@@ -118,8 +118,8 @@ void fragment() {
 	lean /= 1.0 + 1.3 * length(lean); // a wave that leans further would take its light from below the horizon
 	NORMAL_MAP = vec3(0.5 + lean * 0.85, 1.0);
 
-	vec3 wade = vec3(0.045, 0.370, 0.360), sail = vec3(0.004, 0.150, 0.168), deep = vec3(0.003, 0.034, 0.080);
-	vec3 colour = mix(mix(wade, sail, smoothstep(0.6, 1.6, depth)), deep, 1.0 - exp(-0.27 * max(depth - 2.3 + 0.35 * uneven, 0.0))); // the floor of the sea is full of hills: a harder change would show them as spots
+	vec3 wade = vec3(0.045, 0.370, 0.360), sail = vec3(0.003, 0.108, 0.140), deep = vec3(0.003, 0.030, 0.076);
+	vec3 colour = mix(mix(wade, sail, smoothstep(0.95, 1.40, low)), deep, 1.0 - exp(-0.27 * max(depth - 1.7 + 0.35 * uneven, 0.0))); // at 1.2 m of the rules a tank stops: there the glowing green ends, and one sees it from every height. // the floor of the sea is full of hills: a harder change would show them as spots
 	colour *= tint;
 	colour *= mix(vec3(1.0), vec3(0.20, 0.30, 0.34), weather_falls.z); // without the sun nothing glows in it
 	if (night.x > 0.0) colour = mix(colour, vec3(dot(colour, vec3(0.2, 0.5, 0.3))) * vec3(0.50, 0.78, 1.02), 0.72 * night.x);
@@ -132,7 +132,7 @@ void fragment() {
 	colour += vec3(0.004, 0.075, 0.072) * tint * lit_up * (0.55 + 1.6 * clamp(dot(lean, -way.xz) + 0.12, 0.0, 0.6)) * (1.0 - 0.6 * weather_falls.z);
 	colour *= clamp(1.0 + 1.5 * (lean.x + lean.y) * calm, 0.45, 1.8);
 	float cover = mix(0.10, 0.62, smoothstep(0.0, 0.9, depth));
-	cover = mix(cover, 0.96, smoothstep(0.9, 1.7, depth)) + 0.04 * smoothstep(1.7, 3.1, depth) /* deeper than 3.3 m the ground is not worked out: see ground.gdshader */;
+	cover = mix(cover, 0.96, smoothstep(0.95, 1.55, depth)) + 0.04 * smoothstep(1.7, 3.1, depth) /* deeper than 3.3 m the ground is not worked out: see ground.gdshader */;
 
 	// Foam: lace along the shore that comes and goes, waves rolling in, whitecaps far out, and what ships leave behind.
 	// What the pattern lies on is pushed to and fro by the waves.
@@ -140,8 +140,9 @@ void fragment() {
 	vec3 threads_near = texture(sea_foam, drifting / 17.0, SHARP).rgb;
 	float bubbles = threads_near.r, lace = full ? threads_far.r : bubbles, grain = 0.60 * bubbles + 0.40 * lace, threads = grain;
 	float shore = depth / max(shape.g, 0.012), beach = low / max(shape.g, 0.012); // distance to the edge of the water in m, now and on average
+	float aged = fract(tongue.y - 0.06 + 0.15 * (0.5 - patches) + 0.09 * (0.5 - bubbles)); // the age of this wave for its foam: ahead here, behind there, so that nothing ends in a straight line
 	// The edge itself: a white rim while a tongue runs up. When it slides back its foam stays behind, gets holes, is threads and is gone.
-	float fresh = smoothstep(0.40, 0.10, tongue.y), old = smoothstep(0.02, 0.2, tongue.y) * (1.0 - tongue.y), lively = smoothstep(0.0, 0.3, swell.y);
+	float fresh = smoothstep(0.40, 0.10, tongue.y), old = smoothstep(0.02, 0.2, aged) * (1.0 - aged), lively = smoothstep(0.0, 0.3, swell.y);
 	float much = smoothstep(0.9 + 0.9 * tongue.z * patches, 0.0, shore) * (0.45 + 0.65 * fresh);
 	much = max(much, smoothstep(3.6 + 2.6 * tongue.z, 0.4, beach) * (0.16 + 0.72 * old * (0.35 + 0.65 * lively)));
 	// Breakers: a crest falls over where the water is not much deeper than the wave is high. In front it is white, behind it leaves a field that breaks up.
@@ -153,13 +154,13 @@ void fragment() {
 		much = max(much, breaks * parts * max(1.15 * front, 0.80 * trail));
 	}
 	// What the last waves left there comes in with the next one, in lines along the shore.
-	float line = smoothstep(0.55, 0.0, tongue.y) * smoothstep(0.0, 0.03, tongue.y);
+	float line = smoothstep(0.55, 0.0, aged) * smoothstep(0.0, 0.05, aged);
 	much = max(much, (0.16 + 0.62 * line) * lively * smoothstep(5.0 + 22.0 * strong, 1.0, beach) * smoothstep(0.02, 0.15, low) * (0.45 + 0.75 * patches));
 	// Against a cliff or a wall the sea stands up and falls back: white at the rock, and further out only threads of it.
 	float wall = smoothstep(0.35, 0.8, shape.g) * smoothstep(0.03, 0.35, strong);
 	if (wall > 0.0) {
 		float reach = 2.5 + 8.0 * strong * (0.5 + patches);
-		much = max(much, wall * (0.40 + 0.62 * exp(-2.4 * tongue.y)) * pow(clamp(1.0 - max(beach, 0.0) / reach, 0.0, 1.0), 0.8));
+		much = max(much, wall * (0.40 + 0.62 * exp(-2.4 * aged) * smoothstep(0.0, 0.06, aged)) * pow(clamp(1.0 - max(beach, 0.0) / reach, 0.0, 1.0), 0.8));
 	}
 	much = min(much, 0.90); // there are always holes
 	float foam = max(froth(much, grain), 0.30 * froth(1.45 * much, grain)) * smoothstep(0.0, 0.25, much); // and around it a thin film of bubbles
@@ -173,7 +174,7 @@ void fragment() {
 		// In a storm the crests break far out too: rows of white with gaps, steep in front, threads behind them, and streaks that the wind draws.
 		vec2 gale = mist_front.xy, drawn = vec2(dot(uv, vec2(-gale.y, gale.x)), dot(uv, gale));
 		float streak = texture(sea_foam, drawn.yx / 47.0 - vec2(flow * 0.05, 0.0), SHARP).g, wild = smoothstep(0.3, 0.55, weather.w) * smoothstep(0.08, 0.45, swell.y);
-		float row = smoothstep(0.34, 0.56, tongue.w + 0.22 * uneven), behind = tongue.y - 0.05 + 0.13 * (0.5 - patches) + 0.08 * (0.5 - bubbles);
+		float row = smoothstep(0.34, 0.60, tongue.w + 0.22 * uneven + 0.45 * (patches - 0.5)), behind = tongue.y - 0.05 + 0.13 * (0.5 - patches) + 0.08 * (0.5 - bubbles);
 		float lip = smoothstep(-0.02, 0.012, behind) * smoothstep(0.15, 0.05, behind), back = smoothstep(0.03, 0.10, behind) * exp(-3.0 * tongue.y);
 		horses = max(horses, wild * row * max(1.1 * lip, 0.75 * back));
 		foam += wild * 0.40 * froth(0.12 + 0.26 * smoothstep(0.7, 0.1, tongue.y), streak);
@@ -239,7 +240,7 @@ void fragment() {
 	float point_of = pow(path, 1400.0); // with HDR the heart of a spark is as bright as the screen can be, and no spark gets larger
 	float spark = (0.050 * pow(path, 50.0) + 0.45 * point_of * smoothstep(0.35, 0.9, bubbles) * (1.0 + 12.0 * over_white * step(400.0, VIEWPORT_SIZE.x) * point_of * point_of)) * glitter.w * sun;
 
-	colour = mix(mix(colour, mix(vec3(0.40, 0.58, 0.60), vec3(0.86, 0.90, 0.90), thick) * (0.84 + lump), foam * mix(0.65, 1.0, thick)), ice, iced) * dim * sun;
+	colour = mix(mix(colour, mix(vec3(0.40, 0.58, 0.60), vec3(0.76, 0.82, 0.83), thick) * (0.84 + lump), foam * mix(0.65, 1.0, thick)), ice, iced) * dim * sun;
 	foam = max(foam, iced);
 	NORMAL_MAP = mix(NORMAL_MAP, vec3(0.5, 0.5, 1.0), iced * 0.85);
 	if (weather_falls.x > 0.0) colour += vec3(0.10, 0.12, 0.13) * drop_rings(uv) * weather_falls.x * (1.0 - iced) * smoothstep(330.0, 60.0, -VERTEX.z);
@@ -263,7 +264,7 @@ void fragment() {
 		// In the middle it is nearly whole, to the sides only the waves that lean the right way still catch it.
 		float catches = abs(dot(lean, away) + 0.05 * (bubbles - 0.5)) * (0.55 + 0.6 * bubbles), long_ = exp(-far_off * far_off * mix(14.0, 6.0, wide)), core = exp(-side * side * mix(260.0, 90.0, wide)), wing = exp(-side * side * mix(42.0, 14.0, wide));
 		float sheen = 0.7 * core * long_, glints = long_ * (0.75 * core * smoothstep(0.03, 0.14, catches) + wing * smoothstep(0.10 + 0.13 * (1.0 - wing), 0.17 + 0.13 * (1.0 - wing), catches));
-		EMISSION += mix(MOON, EVENING, night.y) * night.z * (mix(0.12, 0.30, wide) * sheen + mix(0.85, 1.25, wide) * glints * (1.0 + over_white)) * calm * (1.0 - foam) * (1.0 - mist) * mix(0.25, 1.0, fog.y) * dim * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
+		EMISSION += mix(MOON, EVENING, night.y) * night.z * (mix(0.09, 0.15, wide) * sheen + mix(0.85, 1.25, wide) * glints * (1.0 + over_white)) * smoothstep(0.4, 2.2, depth) * (1.0 - foam) * (1.0 - mist) * mix(0.25, 1.0, fog.y) * dim * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
 		EMISSION += colour * night.x * 0.35 * stripe * (1.0 - covered);
 	}
 	if (held > 0.0) {
