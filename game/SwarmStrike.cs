@@ -42,9 +42,9 @@ public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : Stri
         // Its engine: a thin tongue of light behind it, so that one can follow each of them, at night too.
         var flame = new Godot.Collections.Array();
         flame.Resize((int)Mesh.ArrayType.Max);
-        Vector3 middle = new(0, 0.05f, -0.6f), far = new(0, 0.05f, -7.5f);
-        Color bright = new(1f, 0.46f, 0.14f), none = new(0, 0, 0);
-        flame[(int)Mesh.ArrayType.Vertex] = new Vector3[] { middle + Vector3.Right * 0.34f, middle + Vector3.Left * 0.34f, far, middle + Vector3.Up * 0.3f, middle + Vector3.Down * 0.3f, far };
+        Vector3 middle = new(0, 0.05f, -0.6f), far = new(0, 0.05f, -3.4f);
+        Color bright = new(1f, 0.30f, 0.05f), none = new(0, 0, 0);
+        flame[(int)Mesh.ArrayType.Vertex] = new Vector3[] { middle + Vector3.Right * 0.13f, middle + Vector3.Left * 0.13f, far, middle + Vector3.Up * 0.11f, middle + Vector3.Down * 0.11f, far };
         flame[(int)Mesh.ArrayType.Color] = new[] { bright, bright, none, bright, bright, none };
         Handed.Surface(mesh, flame);
         mesh.SurfaceSetMaterial(1, new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, BlendMode = BaseMaterial3D.BlendModeEnum.Add, VertexColorUseAsAlbedo = true, CullMode = BaseMaterial3D.CullModeEnum.Disabled, DisableReceiveShadows = true });
