@@ -34,6 +34,7 @@ internal static class LeftOut
     public static readonly Dictionary<(Type Owner, string Field), string> Fields = new()
     {
         [(typeof(World), "_lists")] = "how to empty and read the lists of the units, made by the constructor. The lists themselves are saved: each is a field of the world",
+        [(typeof(World), "_hoverers")] = "found again when somebody asks", [(typeof(World), "_hoverersAt")] = "-1 after loading, so they are found again",
         [(typeof(TeamView), "_foundBy")] = "who is asked first. The answer is the same", [(typeof(TeamView), "_overheadOf")] = "the same",
         [(typeof(Sightlines), "_past")] = "only saves looking again",
         [(typeof(Vision), "_rest")] = "what those who rest see together. After loading nobody rests, and soon they do again", [(typeof(Vision), "_holes")] = "the same", [(typeof(Vision), "_calm")] = "the same", [(typeof(Vision), "_eyes")] = "everybody looks again in the first tick after loading; those that nobody moves are in _lamps", [(typeof(Vision), "_ownTurns")] = "only tells that it was loaded", [(typeof(Vision), "Looks")] = "only for measuring",

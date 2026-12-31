@@ -323,6 +323,7 @@ public sealed partial class World
         byte team = _sides[player];
         if (!unit.IsBuilding && kind != Mover.Air && !unit.IsGiant && !unit.IsOfIsle) cell = FreePlace(i, player, kind, cell, Map.Region(kind, cell));
         (Type[i], Kind[i], Player[i], Team[i], Alive[i]) = (type, kind, player, team, true);
+        _hoverersAt = -1;
         Health[i] = unit.Health * 100;
         Legs[i] = legs;
         Born[i] = Tick;
