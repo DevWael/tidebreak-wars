@@ -145,7 +145,7 @@ A third fresh judge saw them blind on the same ground. "Before" is the new coat 
 | Triangles of the Halberd | 6,950 / 5,426 / 1,945 / 930 | 9,946 / 7,792 / 2,027 / 950 |
 | Triangles of the Panther | 8,261 / 6,466 / 2,159 / 793 | 11,541 / 8,987 / 2,225 / 793 |
 | Triangles of the Colossus | not noted | 17,764 / 13,960 / 3,476 / 1,158 |
-| Files of all 35 machines, their menu pictures and the shared pictures | 40.9 MB | 68.4 MB (+27.4, 40 allowed) |
+| Files of all 35 machines, their menu pictures and the shared pictures | 40.9 MB | 72.4 MB with the new shapes (+31.5, 40 allowed) |
 | Work of the scripts for one picture, a battle that begins with 300 vehicles of ten kinds, middle of five runs in turns | 4.59 ms (4.54 to 4.75) | 4.49 ms (4.24 to 5.06) |
 | The same battle drawn: calls / triangles / triangles of the shadows | 152 / 463,393 / 349,472 | 152 / 490,585 / 370,682 |
 
