@@ -28,7 +28,7 @@ The ground shakes for three seconds before they surface, and they need another s
 
 At 4 m/s the full distance takes nearly two minutes. They only dig where the ground will stay dry until they've passed, so with the tide coming in they'll surface early or walk.
 
-When the job's done, order a move back home and they'll dig again after a few seconds. In matches between computers Moles destroyed only 41 for every 100 spent, so save them for buildings that hurt, such as the power plant that feeds his turrets.
+When the job's done, order a move back home and they'll dig again after a few seconds. In matches between computers Moles destroyed only 41 for every 100 spent, so save them for buildings that hurt, such as the power plant that feeds the enemy's turrets.
 
 ![Mole in battle](images/battle-mole.webp)
 

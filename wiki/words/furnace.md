@@ -1,6 +1,6 @@
 The Furnace fires eight fire rockets in one go, and a crowd they land in is mostly gone. Against soldiers it's the best thing Russia has. One salvo at a house also sets it alight and drives everybody out.
 
-It has to come within {furnace.range} and stand still to shoot, closer than a main tank or an ordinary turret. That's why it's built like a tank, with {furnace.health} health. Drive it up behind [[Bulwark|Bulwarks]] and stop when their targets are busy.
+It has to stand still to shoot, and it only reaches {furnace.range}, less than a main tank or an ordinary turret. That's why it's built like a tank, with {furnace.health} health. Drive it up behind [[Bulwark|Bulwarks]] and stop when their targets are busy.
 
 ## Against turrets
 

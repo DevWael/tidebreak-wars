@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-NATO's main tank, and for every NATO country except [Germany](Germany) the unit you'll build more of than any other. It does best against tanks and is nearly as good against vehicles and ships. You can recognise it by the blue rings of light around its long gun.
+This is NATO's main tank, and every NATO country has it except [Germany](Germany), which builds the [Panther](Panther) instead. It does best against tanks and is nearly as good against vehicles and ships. You can recognise it by the blue rings of light around its long gun.
 
 <br clear="right">
 
@@ -22,7 +22,7 @@ NATO's main tank, and for every NATO country except [Germany](Germany) the unit 
 
 ## Halberd or Bulwark
 
-One against one, up close, the [Bulwark](Bulwark) wins. It has 1,850 health to your 1,200, does slightly more damage, and costs 1,250 to your 1,100. Your three metres of extra range don't change that. Lock Down does.
+One against one, up close, the [Bulwark](Bulwark) wins. It has 1,850 health to your 1,200, does slightly more damage, and costs 1,250 to your 1,100. Your three metres of extra range don't change that, but Lock Down does.
 
 ![Halberd in battle](images/battle-halberd.webp)
 
@@ -36,9 +36,9 @@ Locking takes two seconds, and so does getting moving again. A locked tank won't
 
 ## What to watch out for
 
-Rocket soldiers. A squad of [Grenadiers](Grenadiers) costs 300, and the lance cannon isn't much good against people. Bring two or three squads of [Riflemen](Riflemen), or run the rocket squads over if they're in the open. With a [Lightkeeper](Lightkeeper) in the group, most rockets are shot down before they land.
+Rocket soldiers kill more Halberds than you'd like. A squad of [Grenadiers](Grenadiers) costs 300, and the lance cannon isn't much good against people. Bring two or three squads of [Riflemen](Riflemen), or run the rocket squads over if they're in the open. With a [Lightkeeper](Lightkeeper) in the group, most rockets are shot down before they land.
 
-Pull damaged tanks out early. The [War Hangar](War-Hangar) repairs anything parked next to it for nothing.
+Pull damaged tanks out early. The [War Hangar](War-Hangar) repairs any vehicle parked next to it for nothing.
 
 ## Numbers
 

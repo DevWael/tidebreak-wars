@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-Build Mirror Tanks when the enemy is NATO. 75% of every beam, energy bolt or lightning strike goes straight back to the shooter, and that covers the [Halberd](Halberd), the [Skiff Lancer](Skiff-Lancer), the [Sentinel Turret](Sentinel-Turret), the [Lens Tower](Lens-Tower) and the [Refractor](Refractor).
+Build Mirror Tanks when the enemy is NATO. They send 75% of every beam, energy bolt or lightning strike straight back to the shooter, and that covers the [Halberd](Halberd), the [Skiff Lancer](Skiff-Lancer), the [Sentinel Turret](Sentinel-Turret), the [Lens Tower](Lens-Tower) and the [Refractor](Refractor).
 
 A Halberd shooting at one does more harm to itself than to the mirror. It makes no difference how far away it is, so Lock Down doesn't help it either.
 
@@ -26,7 +26,7 @@ A Halberd shooting at one does more harm to itself than to the mirror. It makes 
 
 Shells, rockets, missiles and bombs all work normally. Germany's [Panther](Panther) fires a plain cannon and beats a Mirror Tank comfortably, and [Missile Teams](Missile-Team) are cheap. Bring [Conscripts](Conscripts) for those. Artillery is the other thing to look out for.
 
-Against another Soviet country you'll mostly meet guns and rockets, and then a [Bulwark](Bulwark) is better value: 1,250 for 1,850 health, where this one costs 1,180 and has 1,250. The exceptions are the [Storm Coil](Storm-Coil) and the [Coil Crawler](Coil-Crawler).
+Against another Soviet country you'll mostly meet guns and rockets, and then a [Bulwark](Bulwark) is better value: 1,250 for 1,850 health, where this one costs 1,180 and has 1,250. The main exceptions are the [Storm Coil](Storm-Coil) and the [Coil Crawler](Coil-Crawler).
 
 ![Mirror Tank in battle](images/battle-mirror-tank.webp)
 

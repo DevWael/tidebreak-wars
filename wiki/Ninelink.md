@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-You have to sink the Ninelink twice. When its 1,500 health is gone, the long hull comes apart into three smaller ships of 560 health each, and all three keep fighting. Together they're nearly as strong as the ship was.
+You have to sink the Ninelink twice. When its 1,500 health is gone, the long hull comes apart into three smaller ships of 560 health each, and all three keep fighting. Together they have slightly more health than the ship had, and nearly its firepower.
 
 That makes it the one to put at the front of a Chinese fleet. It shoots 68 m, a quarter further at high water, and it's good against smaller ships as well as vehicles and soldiers on the shore. [Morays](Moray) and [Lamplighters](Lamplighter) usually sink it.
 

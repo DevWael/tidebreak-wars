@@ -1,6 +1,6 @@
 This is a [[Harbour Command]] on tracks. It costs the same {base-carrier.cost}, but you aren't limited to the ground next to your base: drive it wherever you like on land, unfold it, and you can build around it ten seconds later. The new base also brings in {harbour-command.income} by itself.
 
-Most players will want one for a second gold field or a cluster of vents. Don't wait too long. If the good spots nearby already have enemy turrets, you've paid a lot for a slow truck.
+Most players will want one for a second gold field, or to put turrets beside a cluster of vents. Don't wait too long. If the good spots nearby already have enemy turrets, you've paid a lot for a slow truck.
 
 ## Getting it there
 

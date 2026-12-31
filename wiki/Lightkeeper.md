@@ -18,7 +18,7 @@ Bring one of these along whenever the enemy has rocket soldiers. Its laser shoot
 
 It needs 0.4 seconds for each shot it stops. That's plenty against a couple of [Missile Teams](Missile-Team). A [Thunderhead](Thunderhead) fires twelve rockets in under two seconds, though, and only about half of them get stopped. A second Lightkeeper helps, and so does Overcharge, which doubles the speed of the laser for six seconds.
 
-The laser also burns low aircraft at 50 m. [Shrikes](Shrike), [Hornets](Hornets) and even helicopters are low enough. Jets aren't.
+The laser also burns low aircraft at 50 m. [Shrikes](Shrike), [Hornets](Hornets) and even helicopters are low enough, but jets fly above it.
 
 <br clear="right">
 

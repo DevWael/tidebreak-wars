@@ -8,4 +8,4 @@ If an enemy drone comes within {falconer.calls} m, she calls it over in three se
 
 It doesn't work on the drones a Drone Truck fires, nor on a [[Hush]].
 
-Two or three Falconers among [[Conscripts]] are plenty. A house is a good spot for them, since soldiers inside see and shoot further and take much less damage.
+Mix two or three Falconers in with your [[Conscripts]]. A house is a good spot for them, since soldiers inside see and shoot further and take much less damage.

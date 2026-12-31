@@ -26,7 +26,7 @@ It reaches 74 m, which beats a [Bulwark](Bulwark) by more than 20 metres and is 
 
 The Refractor has to stand still to fire, and with 620 health it won't survive much attention. Park it well behind your tanks and leave a couple of units next to it, because a pair of [Mules](Mule) coming round the side will kill it in seconds. Shoot at somebody in the middle of the crowd. The beam finds more neighbours there than at the edge.
 
-A few things are poor targets. A [Mirror Tank](Mirror-Tank) throws most of the beam back at you, and against a single tank you're paying 1,300 for roughly the damage of a Halberd.
+A [Mirror Tank](Mirror-Tank) throws most of the beam back at you, and against a single tank you're paying 1,300 for roughly the damage of a Halberd.
 
 It can't shoot upwards at all, so a group of Refractors without anti-air is easy prey for helicopters and airships. In one test match the computer lost 23 of them that way.
 
