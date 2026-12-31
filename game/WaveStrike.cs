@@ -13,6 +13,8 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
     private static readonly (Shader Shader, Texture2D Foam, CompressedTexture2DArray Waves) _look = (GD.Load<Shader>("res://wave.gdshader"), GD.Load<Texture2D>("res://assets/terrain/foam.webp"), GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
     /// <summary>What all waves share, made while the match loads.</summary>
     public static void Warm() => _ = _sheet.GetSurfaceCount() + (_look.Waves == null ? 1 : 0);
+    internal static ArrayMesh Sheet => _sheet;
+    internal static CompressedTexture2DArray Waves => _look.Waves;
     private readonly float[] _stops = new float[Columns];
     private readonly bool[] _broken = new bool[Columns];
     private ShaderMaterial? _water;
