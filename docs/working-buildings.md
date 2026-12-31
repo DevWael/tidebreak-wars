@@ -15,7 +15,7 @@ Before, and a first state of it:
 | **NATO rises** | A flat packet slides open. The walls fold up out of it, storey by storey, and the roof closes over them. Masts, dishes and chimneys push up, small things pop out, and the lamps go on one after the other, each with a flicker |
 | **The Soviet Union rises** | A frame of steel pushes out of the ground. Plates are lifted beside it and slammed on, with sparks and hot seams, from below to above. Chimneys come through the roof and let off steam |
 | **How long** | 1.5 s for a small defence, 4.2 s for the largest building, 5 s for the main building. A base that unfolds from its vehicle rises in the same way in the ten seconds of the rules. Walls came up quickly before and still do |
-| **When it is done** | One short proud moment: the lamps of NATO go through once, the Soviet Union lets off steam and a star of sparks |
+| **When it is done** | One short proud moment: NATO lights a row of lamps around the foot of the house, the Soviet Union lets off steam under a red star |
 | **Sound** | Servos and latches for NATO, hammers and steam for the Soviet Union (`tools/sounds/site.py`). Quieter when many are built at once |
 | **Selling** | The same way back, in about two thirds of the time |
 | **Work** | Cranes that swing a crate over, fans, laundry, crews on decks, roofs and walls, smoke from the chimneys, furnaces that flicker. Quick while something is made, slow while it waits, still without power |
