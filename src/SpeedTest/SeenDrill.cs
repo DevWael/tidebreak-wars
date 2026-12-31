@@ -1,0 +1,129 @@
+namespace TidebreakWars.Rules;
+
+/// <summary>What somebody saw in a played match, each as a scene: docs/drills.md, seen in a match.</summary>
+/// <param name="Bad">What the drill is about: seconds in danger for each vehicle, or how many stand wrong.</param>
+/// <param name="Done">How many got to where they were sent.</param>
+internal sealed record SeenResult(string Drill, int Count, double Bad, int Done, int Lost, string Says)
+{
+    public override string ToString() => $"{Drill,-10} {Count,3} | bad {Bad,6:F1} | done {Done,3} lost {Lost,2} | {Says}";
+}
+
+internal static class SeenDrill
+{
+    private const int Second = Tide.TicksPerSecond, Wide = 320, High = 288, Dry = 4500, Bed = 300;
+    public static readonly string[] All = ["river-early", "river", "river-late", "wet-feet", "fort", "fort-near", "yard-fight", "yard-chase", "door"];
+    private static readonly string[] _made = ["halberd", "gun-truck", "halberd", "mule", "skiff-lancer", "halberd"], _mixed = ["halberd", "gun-truck", "cuirassier", "halberd"];
+    private static readonly Lazy<bool> _laid = new(() =>
+    {
+        var ground = new short[Wide * High];
+        var kind = new byte[Wide * High];
+        Array.Fill(kind, (byte)Array.FindIndex(GroundKind.All, g => g.Id == "grass"));
+        for (int y = 0; y < High; y++) for (int x = 0; x < Wide; x++) ground[At(x, y)] = (short)HeightAt(x, y);
+        static int[] Mm(int x, int y) => [x * Map.CellSize + 1000, y * Map.CellSize + 1000];
+        StartPlace Start(int x, int y) => new(Mm(x, y), Mm(x, y), Mm(x, y), Mm(x + 1, y + 1), 4, 4);
+        MapFile.Lay(new MapPlan("Seen", "", true, false, [Start(8, 150), Start(190, 150)], [], []), Wide, High, ground, kind);
+        return true;
+    });
+
+    private static int At(int x, int y) => y * Wide + x;
+
+    /// <summary>In the north a river bed that the sea takes, a narrow bank and behind it a wall with a gap of two cells. In the south a fort with one gate, that looks north.</summary>
+    private static int HeightAt(int x, int y)
+    {
+        if (y is >= 74 and < 77) return 14_000;
+        if (y < 74) return x is >= 56 and < 74 ? Math.Max(Bed, Dry - 1050 * Math.Min(x - 55, 74 - x)) : x is >= 77 and < 80 && y is < 35 or > 36 ? 14_000 : Dry;
+        bool wall = x is >= 80 and < 130 && y is >= 95 and < 140 && !(x is >= 82 and < 128 && y is >= 97 and < 138), gate = y < 97 && x is >= 118 and < 123;
+        return wall && !gate ? 14_000 : Dry;
+    }
+
+    public static List<SeenResult> RunAll(Func<string, bool>? only = null, Wit without = Wit.None)
+    {
+        string[] names = [.. All.Where(n => only == null || only(n))];
+        var results = new SeenResult[names.Length];
+        Parallel.For(0, names.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, n => results[n] = Run(names[n], without));
+        return [.. results];
+    }
+
+    public static SeenResult Run(string name, Wit without = Wit.None, Action<World, IReadOnlyList<int>>? watch = null)
+    {
+        bool river = name.StartsWith("river") || name == "wet-feet", fort = name.StartsWith("fort");
+        var world = new World(3, 300, WorldSettings.WithBases, map: river || fort ? _laid.Value ? new Map("Seen", null, MatchMode.Bases, river ? SeaSpeed.Normal : SeaSpeed.LowWater) : null! : DrillGround.New());
+        world.OpenEyes(mapKnown: true, light: true);
+        for (int p = 0; p < world.Wits.Length; p++) world.Wits[p] &= ~without;
+        var units = new List<int>();
+        void Go(int ticks, Action? each = null) { for (int n = 0; n < ticks; n++) { world.Step(); each?.Invoke(); watch?.Invoke(world, units); } }
+        int Add(string id, int cell, int player = 0) => world.Add(world.Types.Find(id), (byte)player, cell, quietly: true);
+        void Send(OrderKind order, int cell) => world.Give(new Command(0, order, cell, -1, [.. units.Select(world.IdOf)]));
+        if (name == "wet-feet")
+        {
+            for (int n = 0; n < 6; n++) units.Add(Add(_mixed[n % _mixed.Length], At(60 + n % 2 * 10, 16 + n * 8)));
+            int wet = 0;
+            Go(Tide.FloodAt + 10 * Second - world.Tick, () => { foreach (int i in units) if (world.Alive[i] && world.Map.Clock.Level(world.Tick) > world.Map.Ground[world.CellOf(i)] + 300 && !world.Map.NeverCloses(Mover.Land, world.CellOf(i))) wet++; });
+            return new SeenResult(name, units.Count, (double)wet / Second / units.Count, units.Count(i => world.Alive[i] && world.Map.NeverCloses(Mover.Land, world.CellOf(i))), units.Count(i => !world.Alive[i]), "seconds for each in the water of a river bed that it could have left");
+        }
+        if (river)
+        {
+            for (int n = 0; n < 48; n++) units.Add(Add(_mixed[n % _mixed.Length], At(12 + n % 6 * 5, 12 + n / 6 * 6)));
+            var still = new int[units.Count];
+            int leave = Tide.RisingAt + (name == "river-early" ? -20 : name == "river" ? 0 : 12) * Second, risk = 0;
+            Go(leave - world.Tick);
+            Send(OrderKind.Move, At(110, 36));
+            Go(150 * Second, () =>
+            {
+                foreach (int i in units)
+                    if (world.Alive[i] && world.CellOf(i) is var cell && !world.Map.NeverCloses(Map.Shore(world.Kind[i]), cell) && (world.Map.IsClosed(Mover.Land, cell, world.Tick) || world.Map.UntilClosed(Mover.Land, cell, world.Tick) < 25 * Second) && !world.HasMoved(i)) { risk++; still[units.IndexOf(i)]++; }
+            });
+            int lost = units.Count(i => !world.Alive[i]), over = units.Count(i => world.Alive[i] && world.CellOf(i) % Wide > 81);
+            return new SeenResult(name, units.Count, (double)risk / Second / units.Count, over, lost, $"seconds for each that it stood still where the sea comes within 25 s, the worst {still.Max() / Second}");
+        }
+        if (fort)
+        {
+            for (int n = 0; n < 24; n++) units.Add(Add(_mixed[n % _mixed.Length], At(150 + n % 4 * 5, 90 + n / 4 * 6)));
+            Go(2 * Second);
+            Send(OrderKind.Move, name == "fort" ? At(105, 118) : At(86, 128)); // the middle, and near a corner
+            Go(150 * Second);
+            int outside = units.Count(i => world.Alive[i] && !(world.CellOf(i) % Wide is >= 82 and < 128 && world.CellOf(i) / Wide is >= 97 and < 138));
+            return new SeenResult(name, units.Count, outside, units.Count - outside, units.Count(i => !world.Alive[i]), "stand outside the walls");
+        }
+        // The yard of a factory, filled; then an enemy comes near, is shot, and all is quiet again.
+        int factory = Add("war-hangar", DrillGround.At(45, 24)), door = world.TypeOf(factory).Deep / 2 + 24, goal = DrillGround.At(45, door + 6);
+        Go(2);
+        if (name == "door")
+        {
+            for (int n = 0; n < 4; n++) units.Add(Add(_made[n], DrillGround.At(44 + n % 2 * 2, door + 1 + n / 2 * 3)));
+            Go(30 * Second);
+            int stay = units.Count(i => Math.Abs(world.X[i] - world.X[factory]) < 3500 && world.Y[i] > world.Y[factory] && world.Y[i] < world.Y[factory] + world.TypeOf(factory).Deep * 1000 + 12_000);
+            return new SeenResult(name, units.Count, stay, units.Count - stay, 0, "stand before the door with nothing to do");
+        }
+        for (int n = 0; n < 30; n++)
+        {
+            int i = world.AddInside(world.Types.Find(_made[n % _made.Length]), factory);
+            units.Add(i);
+            world.ComesOutOf(i, factory);
+            world.Give(new Command(0, OrderKind.Move, goal, -1, [world.IdOf(i)]));
+            Go(3 * Second);
+        }
+        Go(20 * Second);
+        (int X, int Y)[] was = [.. units.Select(i => (world.X[i], world.Y[i]))];
+        // They come one after the other, stay at the edge of the reach, and one runs away.
+        for (int wave = 0; wave < 3; wave++)
+        {
+            int[] foes = [.. Enumerable.Range(0, 3).Select(n => Add("gun-truck", DrillGround.At(wave == 1 ? 118 : 96, 40 + n * 6), 1))];
+            Go(6 * Second);
+            if (name == "yard-chase") world.Give(new Command(1, OrderKind.Move, DrillGround.At(148, 45), -1, [.. foes.Where(f => world.Alive[f]).Select(world.IdOf)]));
+            Go(14 * Second);
+            foreach (int f in foes) if (world.Alive[f]) world.Remove(f);
+        }
+        Go(45 * Second);
+        int away = 0, before = 0;
+        for (int n = 0; n < units.Count; n++)
+        {
+            int i = units[n];
+            if (!world.Alive[i]) continue;
+            long dx = world.X[i] - was[n].X, dy = world.Y[i] - was[n].Y;
+            if (dx * dx + dy * dy > 4000L * 4000) away++;
+            if (Math.Abs(world.X[i] - world.X[factory]) < 3500 && world.Y[i] > world.Y[factory] && world.Y[i] < world.Y[factory] + world.TypeOf(factory).Deep * 1000 + 12_000) before++;
+        }
+        return new SeenResult(name, units.Count, away + before, units.Count - away, units.Count(i => !world.Alive[i]), $"are not back at their place, {before} of them before the door");
+    }
+}

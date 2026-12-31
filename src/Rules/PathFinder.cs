@@ -56,7 +56,7 @@ public sealed partial class PathFinder(Map map)
         int x = cell % map.Width - there % map.Width, y = cell / map.Width - there / map.Width;
         return x * x + y * y >= (goal == Refuge ? Elbow : Squeezed);
     }
-    private const int Elbow = 13, Squeezed = 5; // square cells: hull beside hull, and as they stand when it is that or drown
+    private const int Elbow = 10, Squeezed = 4; // square cells: hull beside hull, and as they stand when it is that or drown
 
     /// <summary>Cells opened by the last search. The world uses it as a time budget that every computer agrees on.</summary>
     public int Opened { get; private set; }
