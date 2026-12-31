@@ -18,9 +18,6 @@ public static partial class LifeModels
         return Crews[(kind, near)] = LifeShape.Made(shape.Data());
     }
 
-    /// <summary>For the budget.</summary>
-    public static int CrewTriangles(CrewKind kind, bool near) { var shape = new LifeShape(near ? 8 : 4); Crewman(shape, kind); return shape.Triangles; }
-
     private static void Crewman(LifeShape s, CrewKind kind)
     {
         Vector3 hips = new(0, HipsUp, 0), shoulders = new(0, ShouldersUp, 0);
