@@ -89,6 +89,17 @@ public class DrillTests(ITestOutputHelper output)
         Assert.True(now.Silly < before.Silly, $"{now.Silly:F0} silly points, before {before.Silly:F0}");
     }
 
+    /// <summary>The sea closes the way while they are on the flats. They save themselves, wait, and drive on: before, they forgot where they were sent, or drowned on the way there.</summary>
+    [Theory]
+    [InlineData(4UL)]
+    [InlineData(5UL)]
+    public void Whoever_has_to_run_from_the_sea_goes_on_with_his_order(ulong seed)
+    {
+        DrillResult now = Drill.March("Storm Coast", "gun-truck", 20, seed)!, before = Drill.March("Storm Coast", "gun-truck", 20, seed, without: Wit.Queues)!;
+        Assert.True(now.Missing + now.Drowned == 0, now.ToString());
+        Assert.True(before.Missing + before.Drowned > 1, before.ToString());
+    }
+
     [Fact]
     public void Two_programs_see_the_same()
     {

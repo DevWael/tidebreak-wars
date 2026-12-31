@@ -670,6 +670,7 @@ public sealed partial class World
             return;
         }
         if (Refuses(i, found, finder)) return;
+        if (!found && KeepsOrder(i, start)) { path.Clear(); WaitsInSafety(i); return; }
         if (found && _cautious[i] && IsTrap(team, Type[i], _goal[i], Tick + finder.Duration)) { found = false; path.Clear(); }
         if (found && finder.WaitsInTheOpen && !Map.IsSafe(team, kind, start))
         {

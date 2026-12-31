@@ -153,15 +153,42 @@ public sealed partial class World
         return IsClear(i, X[i], Y[i], x, y);
     }
 
-    /// <summary>A ship under way where the water is about to run off goes to deep water first and on from there. In a crowd it came too late, and lay on the mud until the next tide.</summary>
+    private const int Nearly = 12;                  // stops: so near dry ground on its way it goes on and does not turn back
+
+    /// <summary>
+    /// A ship under way where the water is about to run off goes to deep water first and on from there. In a crowd it came too late, and lay on
+    /// the mud until the next tide. The same for a vehicle that the sea has caught on its way, or that stands in line where the sea comes soon: it crawled on
+    /// towards its goal until it was full of water.
+    /// </summary>
     private bool LeavesTheShallows(int i, int cell)
     {
-        if (Kind[i] != Mover.Ship || _goal[i] < 0 || _step[i] >= 0 || Order[i] is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Patrol) || !Has(i, Wit.Queues) || Map.NeverCloses(Mover.Ship, cell) || Map.IsClosed(Mover.Ship, cell, Tick) || !IsTrap(Team[i], Type[i], cell, Tick + 30 * Tide.TicksPerSecond)) return false;
+        Mover kind = Kind[i];
+        if (kind is not (Mover.Ship or Mover.Land) || !IsUnderWay(i) || Map.NeverCloses(kind, cell)) return false;
+        bool closed = Map.IsClosed(kind, cell, Tick);
+        if (kind == Mover.Ship ? closed || !IsTrap(Team[i], Type[i], cell, Tick + 30 * Tide.TicksPerSecond) : !Settings.Combat || !closed && !(IsTrap(Team[i], Type[i], cell, Tick) && (WaitingForTide(i) || _yields[i] >= Tick - 2 && _yields[i] > 0)) || IsNearlyOut(i)) return false;
+        WaitsInSafety(i);
+        return true;
+    }
+
+    private bool IsUnderWay(int i) => _goal[i] >= 0 && _step[i] < 0 && Order[i] is OrderKind.Move or OrderKind.AttackMove or OrderKind.Patrol && Has(i, Wit.Queues);
+
+    private bool IsNearlyOut(int i)
+    {
+        List<PathFinder.Stop> path = _path[i];
+        for (int n = _next[i], last = Math.Min(path.Count, n + Nearly); n < last && path[n].NotBefore <= Tick; n++) if (!Map.IsClosed(Kind[i], path[n].Cell, Tick) && Map.UntilClosed(Kind[i], path[n].Cell, Tick) > 60 * Tide.TicksPerSecond) return true;
+        return false;
+    }
+
+    /// <summary>It goes to where no sea comes, and on with its order from there.</summary>
+    private void WaitsInSafety(int i)
+    {
         (_later[i], _laterOrder[i]) = (_goal[i], Order[i]);
         _goal[i] = PathFinder.Safety;
         Request(i);
-        return true;
     }
+
+    /// <summary>The sea has closed the way of a vehicle while it was on the flats, so that no way was found any more. It forgot its order for that, saved itself and stayed there.</summary>
+    private bool KeepsOrder(int i, int cell) => Kind[i] == Mover.Land && IsUnderWay(i) && !Map.NeverCloses(Mover.Land, cell) && Map.Region(Mover.Land, cell) == Map.Region(Mover.Land, _goal[i]);
 
     /// <summary>
     /// The places of a block, dealt out so that nobody has to push through those who are there already: who is in front gets a place at the far
