@@ -108,7 +108,7 @@ Measured in the running game, in LUFS. The number is how loud it is; less far be
 
 ## How long it takes
 
-Work for one picture at most, measured without drawing: nuclear missile 6.3 ms (30 before), High Dam 8.5 (10.8), Tsar Bomb 6.1, submarine 4.7, Hammer 4.6, Sunflower 6.5, Thunder Gun 7.8, Monsoon 5.5, the sea 8.7, Longlight 3.8, Domna 5.1. The aim was 10. How it runs on a real graphics card was not measured.
+Work for one picture at most, measured without drawing: nuclear missile 6.3 ms (30 before), High Dam 8.5 (10.8), Tsar Bomb 6.1, submarine 4.7, Hammer 4.6, Sunflower 6.5, Thunder Gun 7.8, Monsoon 6.4, the sea 7.9, Longlight 2.8, Domna 5.1. The aim was 10. How it runs on a real graphics card was not measured.
 
 ## Not reached, not proven
 
