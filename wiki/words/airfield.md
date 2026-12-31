@@ -1,16 +1,5 @@
-Three circles with an H, and a tower that counts.
+Every NATO aircraft except the [[Gull Drone]] is built here. It has room for {airfield.pads} jets. [[Kestrel|Kestrels]] and [[Nightjar|Nightjars]] carry only a few shots and have to land here to reload, and a fourth jet won't be built until you have a second Airfield.
 
-## What it is
+Helicopters and drones don't use up places. With a full Airfield you can go on building [[Hammerhead|Hammerheads]] or a [[Haversack]].
 
-Jets and drones are made here. There is room for {airfield.pads} jets: they land, load, are repaired and fly again. A jet without a free place is not built.
-
-## How to use it
-
-- Far from the front and near a [[Skyguard Battery]].
-- Two fighters and one bomber are a good first set.
-- Drones and helicopters need no place, so do not wait for one.
-- A second airfield for a second three.
-
-## What beats it and what it beats
-
-Bombers and artillery. When it is lost, your jets have nowhere to load, and in the air they are only noise.
+Put it at the back. Jets are fast enough that a longer flight hardly matters, while a lost Airfield leaves them with nowhere to reload.

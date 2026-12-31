@@ -1,15 +1,7 @@
-A dish that talks to something above the clouds.
+The Orbital Uplink is the American big weapon. You draw a line across the map, and {orbital-hammer.warning} seconds later ten metal rods come down along it from space. The line is 110 m long.
 
-## What it is
+One rod is enough for a power plant and for most turrets, but the damage falls off fast to the sides. Zoom in before you draw and turn the line until it runs through as many buildings as possible. A factory survives a single rod, so you want two to land on it. A main building always keeps a fifth of its health, however many hit.
 
-Metal rods wait in space. They are heavy, they have no engine and no explosive. They only fall. You draw a line, and ten of them come down along it, one after the other.
+Nothing can shoot the rods down. The target is marked for everyone, so tanks will simply drive off the line.
 
-## How to use it
-
-- Look for a row: a street of buildings, a line of turrets, a dam.
-- Look from above and turn the line until it touches the most.
-- Let an [[Arrow]] take a photo first.
-
-## What beats it and what it beats
-
-Buildings in a row. Units can leave the line, because everybody sees it before. Bases that are built like a chess board suffer least.
+If it's pointed at you, there's no saving the buildings on the line. Move your units out sideways.

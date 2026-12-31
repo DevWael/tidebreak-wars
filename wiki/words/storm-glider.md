@@ -1,27 +1,11 @@
-It hangs on a cloud of its own and throws lightning.
+Over water the Storm Glider does half as much damage again, which makes it a good way to deal with a group of ships. Its lightning hits one and jumps to two more if they lie within 18 metres of each other, as ships at anchor in a bay often do.
 
-## What it is
+It hangs 13 metres up on a small cloud. That's just too high for rifles, autocannons and the quick gun of a [[Coxswain]], so a fleet of small boats can do nothing about it. A [[Lamplighter]] can, and from almost twice as far away as the {storm-glider.range} the lightning reaches.
 
-Wide wings with a bright edge, two fans, a tower of rings, and two coils in front that look like the horns of a snail. It is slow and low. The air under it smells of rain.
+## Getting there
 
-The lightning jumps on to two more enemies. Over water it has half as much again.
+At {storm-glider.speed} it's barely quicker than a tank and it has only {storm-glider.health} health. Full Steam doubles the speed for six seconds, enough to close in on a ship or to leave when fighters turn up, and then you wait more than half a minute for the next time. Send it out over open water, where nobody has turrets.
 
-## How to use it
+## Over land
 
-- Work over the sea, against ships that sail close together.
-- On land go where there is no anti-air.
-- With the ability it is twice as fast for six seconds, which is then as fast as others.
-
-## What beats it and what it beats
-
-Tanks, ships, groups. It reaches {storm-glider.range}. Anti-air and fighters reach further.
-
-## At low and at high water
-
-High water is its season: more water below it, more ships in it.
-
-## Good together with
-
-- [[Splinter]] and [[Bristler]] on the same water.
-- [[Pike]] below it.
-- [[Storm Coil]] on the shore.
+It still works there, against tanks bunched up at a ford for example, because most tanks can't shoot upwards. At a base with two [[Skyguard Battery|Skyguards]] several of these won't achieve much. For an attack on a base a [[Boar]] is the safer choice, because it has more than twice the health.
