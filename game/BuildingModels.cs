@@ -120,11 +120,16 @@ public partial class BuildingModels : Node3D
         paint.SetShaderParameter("mill", model.Mill ? 1 : 0);
         paint.SetShaderParameter("recoil", model.Recoil);
         paint.SetShaderParameter("hit_marks", Marks.Picture);
+        UnitModels.TellSkin(paint);
+        paint.SetShaderParameter("walls_map", Ahead.Load<Texture2D>(WallsFile));
         paint.SetShaderParameter("sags", new Vector4(model.Sags.Y, model.Sags.Z, model.Sags.Angle, model.Sags.Part));
         _paints[m] = paint;
         for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(_meshes[m][level], paint, _close && level < 2 ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off);
         _shadows[m] = Add(_meshes[m][model.Light ? 3 : 2], paint, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
     }
+
+    /// <summary>What walls and roofs are made of from near, for all of them: docs/building-skins.md. Read before the first battle, see Ahead.cs.</summary>
+    internal const string WallsFile = "res://assets/buildings/walls.webp";
 
     /// <summary>All files that it needs.</summary>
     public static IEnumerable<string> AllFiles => Models.SelectMany(m => (string[])[$"res://assets/buildings/{m.File}.glb", $"res://assets/buildings/{m.File}_colour.webp", $"res://assets/buildings/{m.File}_detail.webp"]);
