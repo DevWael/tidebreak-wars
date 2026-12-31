@@ -27,7 +27,7 @@ def play(game, which):
         for f in os.listdir(asks): os.remove(f'{asks}/{f}')
         env = dict(os.environ, VK_LAYER_PATH=here, VK_INSTANCE_LAYERS='VK_LAYER_TIDEBREAK_looks', LOOKS_FOLDER=asks)
         ages = option.get('ages', '0.2,0.6,1.2,2,3,4.5,6,9')
-        call = f"xvfb-run -a -s '-screen 0 640x360x24' timeout -k 5 900 '{os.environ['GODOT']}' --path '{path}' --audio-driver Dummy --fixed-fps 15 --rendering-method forward_plus --windowed --resolution 640x360 -- --great={asks} --rough --ages={ages} {words}"
+        call = f"xvfb-run -a -s '-screen 0 640x360x24' timeout -k 5 900 '{os.environ['GODOT']}' --path '{path}' --audio-driver Dummy --fixed-fps 15 --rendering-method forward_plus --windowed --resolution 640x360 --verbose -- --great={asks} --rough --ages={ages} {words}"
         subprocess.run(call, shell=True, env=env, stdout=open(f'{asks}/log.txt', 'w'), stderr=subprocess.STDOUT)
         for n, age in enumerate(ages.split(',')):
             file = f'{asks}/{n:02}.txt'
