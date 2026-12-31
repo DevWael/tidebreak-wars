@@ -5,8 +5,10 @@ shader_type spatial;
 #include "res://cloud_shade.gdshaderinc"
 #include "res://paint.gdshaderinc"
 #include "res://hit_marks.gdshaderinc"
+#include "res://unit_skin.gdshaderinc"
+#include "res://building_skin.gdshaderinc"
 
-// Buildings. UV2.x: 0 what stands still, 1 the turret, door or gantry, 2 the barrel, 3 the dish. UV2.y: 1 on team paint.
+// Buildings. UV2.x: 0 what stands still, 1 the turret, door or gantry, 2 the barrel, 3 the dish. UV2.y: from 0.5 on team paint, and what it is made of: building_skin.gdshaderinc.
 uniform int house; // whose paint the model comes with: 0 blue, 1 red
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
@@ -148,7 +150,21 @@ void fragment() {
 #ifdef RISES
 	if (rising.x < -0.03) discard; // still in the ground
 #endif
-	vec4 colour = texture(colour_map, UV);
+	int made = made_of(paint);
+	bool known = made > 0 && made < 16, sign_here = known && made > 12;
+	vec4 colour, detail;
+	if (sign_here) {
+		// A sign is a plate that hangs there: its place is one in the picture of all signs.
+		vec2 at_ = UV, own_ = abs(fract(UV * 8.0) - 0.5);
+		if (made == 14) at_.x += floor(fract(MODEL_MATRIX[3].x * 0.137 + MODEL_MATRIX[3].z * 0.071 + 0.37 * floor(UV.y * 8.0)) * 8.0) / 8.0;
+		if (made == 15) at_ += vec2(mod(floor(min(country, 9.0) + 0.5), 8.0), floor(floor(min(country, 9.0) + 0.5) / 8.0)) / 8.0;
+		vec4 sign_ = texture(signs_map, at_);
+		colour = vec4(mix((made == 14 ? vec3(0.035, 0.050, 0.065) : house == 1 ? vec3(0.175, 0.170, 0.150) : vec3(0.47, 0.49, 0.50)) * (0.55 + 0.45 * smoothstep(0.485, 0.47, max(own_.x, own_.y))), sign_.rgb * 0.8, sign_.a), 0.0);
+		detail = vec4(0.5, 0.5, 0.55, 0.0);
+	} else {
+		colour = texture(colour_map, UV);
+		detail = texture(detail_map, UV);
+	}
 	float glow = colour.a * power;
 	// Fires breathe and flicker, each at its own pace, and higher while something is made. What is blue in the works of NATO beats slowly.
 	if (glow > 0.02) {
@@ -156,14 +172,15 @@ void fragment() {
 		if (colour.r > 2.2 * colour.g) glow *= mix(0.72, 1.30, busy) + 0.20 * sin(TIME * 6.1 + own) * sin(TIME * 2.7 + own * 1.9) + 0.14 * sin(TIME * 1.1 + own);
 		else if (colour.b > 1.4 * colour.r) glow *= 0.95 + 0.22 * sin(TIME * 1.6 + MODEL_MATRIX[3].x);
 	}
-	vec4 detail = texture(detail_map, UV);
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	float pale = smoothstep(mix(0.16, 0.045, fine), mix(0.34, 0.075, fine), min(min(colour.r, colour.g), colour.b)); // paint and concrete, not rubber, glass or steel
+	if (known && made != 1 && made != 10 && made != 8 && made != 11) pale = 0.0; // nobody paints brick, stone, glass and steel
 	float trim = step(0.5, paint);
 	if (house == 1) {
 		// The red paint of the Soviet Union takes the colour of the side: in full on roofs and domes, which are seen from above.
 		// The walls keep the grey and brown of brick with a wash of it, so that windows, doors and pipes stand out. On fine models fire keeps its own red.
 		float red_paint = smoothstep(-0.005, 0.03, colour.r - 1.75 * max(colour.g, colour.b)) * (1.0 - fine * step(0.08, colour.a)), keep = mix(0.10, 1.0, smoothstep(0.30, 0.55, facing.y));
+		if (known) red_paint = 0.0; // brick and rust keep their red: what is painted says so
 		colour.rgb = mix(colour.rgb, vec3(2.70, 2.36, 1.92) * bright + vec3(0.030, 0.026, 0.020), red_paint * (1.0 - keep));
 		trim = max(trim, red_paint * keep);
 	}
@@ -172,17 +189,51 @@ void fragment() {
 	// The enemy has the same buildings, so he paints the walls as well.
 	vec3 red = mix(mix(colour.rgb * vec3(0.60, 0.48, 0.43), team * worn * 0.85 + 0.012, pale * 0.55), team * worn + 0.02, trim);
 	vec3 painted = mix(blue, red, enemy);
+	// From near: bricks, boards, sheets and the grain of paint, which no picture of a whole building has room for. From the usual height nothing of it is left, so nothing crawls.
+	float wide_ = length(fwidth(body)), near_ = known && made != 7 && colour.a < 0.1 ? (1.0 - smoothstep(0.03, 0.10, wide_)) * (1.0 - burnt) : 0.0, wear = known && (made == 1 || made > 7) ? detail.a : 0.0;
+	vec4 fine_skin = vec4(0.5, 0.5, 0.0, 0.5);
+	vec3 second = vec3(0.0);
+	float shows = 0.0, chipped = 0.0;
+	if (near_ > 0.0) {
+		vec3 across, along;
+		if (made > 7 && !sign_here) {
+			// Where plaster has come off lies brick.
+			bool up;
+			if (made == 10 && house == 1 && wear > 0.5) made = 9;
+			fine_skin = wall_skin(body, facing, made, across, along, up);
+			second = SECOND[made - 8 + (up ? 5 : 0)];
+			shows = fine_skin.b * near_;
+			NORMAL = bumped(NORMAL, body, VERTEX, (across * (fine_skin.r - 0.5) + along * (fine_skin.g - 0.5)) * -1.5 * near_);
+		} else {
+			fine_skin = skin_of(body, facing, sign_here ? 1 : made, 0.0, across, along);
+			NORMAL = bumped(NORMAL, body, VERTEX, (across * (fine_skin.r - 0.5) + along * (fine_skin.g - 0.5)) * -1.0 * near_);
+		}
+	}
 	if (country < 9.5) {
 		// Walls are only washed with the colours of the country, so that they still look like walls.
 		vec3 coat = coat_of(country, body, facing, 2.4, 0.3) * mix(0.25 + 1.25 * min(bright, 0.8), 0.06 + 1.38 * min(bright, 1.0), fine);
 		vec3 wall = mix(colour.rgb * vec3(0.66, 0.67, 0.68), coat, max(pale * mix(0.12, 0.62, smoothstep(0.4, 0.7, facing.y)), 0.42 * step(0.6, facing.y) * smoothstep(0.02, 0.06, bright)) * mix(0.25, 1.0, smoothstep(1.2, 2.6, body.y)));
 		painted = mix(wall, side_mark(team, enemy, body, 2.2, 0.0) * worn + 0.02, trim);
 	}
+	if (known) {
+		if (sign_here) painted = colour.rgb;
+		painted *= 1.0 + (fine_skin.a - 0.5) * near_ * (made > 7 && !sign_here ? 1.7 : 1.5);
+		if (made > 7 && !sign_here) painted = mix(painted, second * mix(0.6, 1.5, clamp(bright * 1.6, 0.0, 1.0)), 0.85 * shows * (1.0 - 0.4 * trim));
+		else if (made == 1) {
+			// Edges lose their paint first: down to the primer, then to the steel.
+			float from = mix(0.80, 0.26, wear), soft = 0.02 + 0.10 * (1.0 - near_);
+			chipped = mix(wear * wear * 0.35, smoothstep(from - soft, from + soft, fine_skin.b), near_);
+			painted = mix(painted, vec3(0.120, 0.046, 0.028), 0.75 * smoothstep(from - 0.10, from - 0.06, fine_skin.b) * near_ * smoothstep(0.05, 0.3, wear));
+			painted = mix(painted, vec3(0.250, 0.240, 0.225), chipped);
+		}
+	}
 	float inside = 0.0;
+	// Soot, snow, puddles and hot seams come from the same two looks at the lumps of the paper.
+	vec4 lumps = textureLod(paper_map, (body.xz + MODEL_MATRIX[3].xz) * 0.043 + body.y * 0.03, 0.0);
 	if (hurt > 0.01 && hurt < 0.9) {
 		// Soot in broad patches with streaks that run up the walls, cracks, and at last windows behind which it burns. The paint between stays as it is.
 		vec2 wall_at = abs(facing.y) > 0.6 ? body.xz : vec2(body.x + body.z, body.y * 0.55);
-		float vein = textureLod(paper_map, wall_at * 0.031 + floor(MODEL_MATRIX[3].xz) * 0.13, 1.0).r, blot = textureLod(paper_map, wall_at.yx * 0.036 + floor(MODEL_MATRIX[3].zx) * 0.17, 0.0).r;
+		float vein = textureLod(paper_map, wall_at * 0.031 + floor(MODEL_MATRIX[3].xz) * 0.13, 0.0).r, blot = textureLod(paper_map, wall_at.yx * 0.036 + floor(MODEL_MATRIX[3].zx) * 0.17, 0.0).r;
 		float harm = sqrt(min(hurt / 0.62, 1.0)), near = smoothstep(0.70 - 0.30 * harm, 0.77 - 0.27 * harm, blot + 0.12 * (vein - 0.5));
 		float crack = smoothstep(0.022, 0.006, abs(vein - 0.5)) * near;
 		painted *= 1.0 - 0.90 * near;
@@ -196,7 +247,7 @@ void fragment() {
 	// Snow, dust and rain lie on roofs and ledges: what the land always has, and what the weather brings and takes away again.
 	float snow = max(weather.y, min(1.0, snow_cover * 1.6)), dust = max(weather.z, dust_cover), roof = smoothstep(0.18, 0.58, facing.y) * (1.0 - burnt);
 	if (snow + dust > 0.0) {
-		float drift = textureLod(paper_map, (body.xz + MODEL_MATRIX[3].xz) * 0.043 + body.y * 0.03, 0.0).r, warm = 1.0 - min(glow * 4.0, 1.0);
+		float drift = lumps.r, warm = 1.0 - min(glow * 4.0, 1.0);
 		painted = mix(painted, vec3(0.60, 0.655, 0.72), warm * roof * smoothstep(0.72 - 0.42 * snow, 0.80 - 0.40 * snow, drift) * snow * (1.0 - 0.30 * trim));
 		painted = mix(painted, DUST, roof * smoothstep(0.35, 0.62, drift + 0.25 * dust) * dust * (0.62 - 0.30 * trim));
 		painted = mix(painted, DUST, dust * 0.45 * smoothstep(2.2, 0.0, body.y) * (1.0 - trim)); // and against the foot of its walls
@@ -208,13 +259,21 @@ void fragment() {
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
 	SPECULAR = 0.5 - 0.4 * burnt;
-	METALLIC = detail.a * 0.8 * (1.0 - burnt);
+	METALLIC = (wear > 0.0 || known && (made == 1 || made > 7) ? 0.0 : detail.a * 0.8) * (1.0 - burnt);
+	if (known && burnt < 0.5) {
+		float tone = (fine_skin.a - 0.5) * near_;
+		ROUGHNESS = clamp(ROUGHNESS + 0.8 * tone, 0.25, 1.0);
+		if (made == 1) { ROUGHNESS = mix(ROUGHNESS, 0.42, chipped); METALLIC = 0.7 * chipped; }
+		else if (made == 2) { METALLIC = 0.55; ROUGHNESS = clamp(ROUGHNESS - 0.9 * (fine_skin.b - 0.42) * near_, 0.25, 1.0); }
+		else if (made == 6) { METALLIC = 0.9; ROUGHNESS = clamp(0.32 - 0.8 * tone, 0.15, 0.7); }
+		else if (made == 7) { METALLIC = 0.0; ROUGHNESS = 0.08; SPECULAR = 0.8; }
+	}
 	AO = around.a;
 	// The sky lights the walls too: without it every wall that faces the player is black.
 	float wall_light = 0.42 * around.a * (1.0 - smoothstep(0.35, 0.65, facing.y)) * smoothstep(-0.6, -0.1, facing.y);
 	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + shining(mix(colour.rgb, vec3(1.0, 0.30, 0.03) * (0.4 + bright), inside) * glow * 2.2) * (1.0 - burnt) * (1.0 - min(0.94 * asleep, 1.0)) * sight + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
 	EMISSION += fresh * sight + painted * around.rgb * under_cloud * max(sight, 0.25) * (1.0 - mist);
-	ROUGHNESS *= 1.0 - weather.x * mix(0.40, 0.80, roof * smoothstep(0.42, 0.56, textureLod(paper_map, body.xz * 0.07, 0.0).r));
+	ROUGHNESS *= 1.0 - weather.x * mix(0.40, 0.80, roof * smoothstep(0.42, 0.56, lumps.r));
 	if (night.x > 0.0) {
 		vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		float works = (1.0 - unlit) * (1.0 - step(0.3, burnt)) * sight, side = 1.0 - smoothstep(0.30, 0.50, abs(facing.y));
@@ -239,7 +298,7 @@ void fragment() {
 		if (night.x > 0.0) EMISSION += raw * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * 0.5;
 	}
 	// Where a plate was put on, it is hot at first: orange for the welders of the Soviet Union, a cool shine where locks of NATO close.
-	float seam = textureLod(paper_map, body.xz * 0.19 + body.y * vec2(0.23, 0.11), 0.0).r;
+	float seam = lumps.r;
 	EMISSION += (house == 1 ? vec3(1.7, 0.42, 0.06) * smoothstep(0.035, 0.0, abs(seam - 0.5)) + vec3(0.10, 0.028, 0.006) : vec3(0.05, 0.11, 0.17)) * rising.y * sight;
 #endif
 }

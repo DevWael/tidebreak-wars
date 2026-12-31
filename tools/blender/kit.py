@@ -515,6 +515,10 @@ def _object(name, places, normals, extra=None, uv=None):
     """An object out of triangles. Corners at the same place are one point."""
     flat = places.reshape(-1, 3)
     _, first, same = np.unique(np.round(flat, 5), axis=0, return_index=True, return_inverse=True)
+    three = same.reshape(-1, 3)
+    good = (three[:, 0] != three[:, 1]) & (three[:, 1] != three[:, 2]) & (three[:, 2] != three[:, 0])
+    if not good.all():    # two equal corners: Blender crashes when it sets the normals
+        return _object(name, places[good], normals[good], None if extra is None else extra[good], None if uv is None else uv[good])
     data = bpy.data.meshes.new(name)
     data.vertices.add(len(first))
     data.vertices.foreach_set("co", flat[first].astype("f4").reshape(-1))

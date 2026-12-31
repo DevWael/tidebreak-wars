@@ -15,8 +15,9 @@ import fast
 import make_models
 import paints
 import shapes
+import weathered
 
-make_models.noise = shapes.noise = paints.noise = fast.noise
+make_models.noise = shapes.noise = paints.noise = weathered.noise = fast.noise
 
 
 KEPT = Path(tempfile.gettempdir()) / "tidebreak-bakes"
