@@ -185,13 +185,13 @@ The same 120 matches on Hard (Storm Coast, Salt Coast, Coral Isles), at most 45 
 
 **By hand,** Storm Coast, Hard, an Admiral of the computer led until 8:00, then ships were the plan. Both lost:
 
-1. **Twelve Lamplighters at 14:18,** in a battle at sea as the water stood highest. But 15,000 money lay there unspent and the base had two turrets: tanks took the main building at 14:41.
+1. **Twelve Lamplighters at 14:18,** in a battle at sea as the water stood highest. But 15,000 money lay there unspent and the base had hardly a turret: tanks took the main building at 14:41.
 2. **Eight ships sailed as one fleet** and were in the strait before the enemy at 14:50, as the clock had said. There they met his fleet and sank two of it. The strikes of both sides fell after 19:00, and both bases still stood. At 22:20 helicopters took an army that had nothing against aircraft.
 
 ![The second match by hand, 15:09: the fleet meets that of the enemy in the strait at high water](../design/shots/sea-power-hand.jpg)
 
 - **The moment is there now:** a fleet, a battle at the hour the clock says, and no bomb before it. It did not win the match.
-- **The yard and the bombers:** with two Skyguards beside it, it stood through the first match. Tanks took the one in the second, from the flats. No number was changed for that.
+- **The yard and the bombers:** with two Skyguards beside it, it still stood at 15:29 in the first match, when the base around it fell. Tanks took the one in the second, from the flats. No number was changed for that.
 - **The aim, one of three won by a person, is not reached.** Both times something on land or in the air decided, not the fleet.
 
 ## Not done, not proven

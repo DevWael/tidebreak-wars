@@ -249,7 +249,7 @@ The self-test aims and launches every one of them with the mouse (`--only=weapon
 
 Rules for both kinds:
 
-- One silo and one national weapon per player, each 3,500 and a lot of power. First charge 5 minutes, then 6 minutes. The two never charge at the same time, so owning both gives a choice, not double fire. Too little power stops the countdown.
+- One silo and one national weapon per player, each 3,500 and a lot of power. First charge 5 minutes, then 6 minutes. In the usual match the first strike also waits until the first high water after the start is over (minute 19 on large coasts, see [sea-power.md](sea-power.md)). The two never charge at the same time, so owning both gives a choice, not double fire. Too little power stops the countdown.
 - Everybody hears the siren, sees the building and the countdown, and gets at least 10 seconds of warning with the target area on the map. On a hidden map, the building shows as soon as it is finished.
 - It never destroys a healthy command structure alone.
 - **Equal strength is measured, not guessed.** A test base and a test army stand on a map, each weapon strikes at its best, and the value destroyed must be within 10% of the average. Weapons that need aim or the right tide may score a little more, and easy ones a little less.
