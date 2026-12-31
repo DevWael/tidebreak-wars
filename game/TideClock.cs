@@ -271,6 +271,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         int p = (int)phase;
         DrawColoredPolygon([line[p], line[p + 1], new Vector2(line[p + 1].X, bar.End.Y), new Vector2(line[p].X, bar.End.Y)], new Color(PhaseColour[p], 0.45f));
         DrawPolyline(line, new Color(Sea, 0.9f), 3, true);
+        PaintArrival(now, X, line);
         // The marker: a disc on the water, on a line through the whole height.
         float marker = bar.Position.X + bar.Size.X * at, part = (marker - line[p].X) / Math.Max(1, line[p + 1].X - line[p].X), water = Mathf.Lerp(line[p].Y, line[p + 1].Y, Mathf.Clamp(part, 0, 1));
         DrawRect(new Rect2(marker - 1.5f, bar.Position.Y, 3, bar.Size.Y), mark);
@@ -281,5 +282,32 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         DrawCircle(middle, 15, Kit.Ground);
         Icon(this, Stands, middle, 19, mark);
         DrawArc(middle, 15, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * held, 40, mark, 3, true);
+    }
+
+    /// <summary>The tick at which chosen warships are there, or 0: where the mouse points, or else where they sail already. For the self-test too.</summary>
+    public int Arrives { get; private set; }
+
+    /// <summary>A small ship on the curve, at the moment when the chosen warships are there: the player sees whether they come with the high water, or must leave earlier or later. No words.</summary>
+    private void PaintArrival(Snapshot now, Func<int, float> x, Vector2[] line)
+    {
+        Arrives = 0;
+        if (Battle.Replay != null || !Battle.Selected.Any(i => now.Alive[i] && now.Player[i] == Battle.Player && now.Kind[i] == Mover.Ship)) return;
+        static bool Fights(UnitType type) => type is { Mover: Mover.Ship, Damage: > 0 };
+        int[] times = [.. Battle.Routes.Pointers.Where(r => Fights(r.Type) && r.Leg is { Found: true, Blind: false, Points.Count: > 1 }).Select(r => r.Leg.Arrive)];
+        if (times.Length == 0) times = [.. Battle.Routes.Groups.Where(g => Fights(g.Type) && g.Legs.Count > 0 && g.Legs[^1] is { Found: true, Blind: false }).Select(g => g.Legs[^1].Arrive)];
+        if (times.Length == 0) return;
+        SeaClock sea = Battle.Tides;
+        int there = times.Max(), away = there - now.Tick; // the last of them
+        if (away < 10 * Tide.TicksPerSecond || away >= sea.Cycle) return; // beside the marker, or in another tide than the one that is drawn
+        Arrives = there;
+        int at = sea.At(there);
+        bool high = sea.Phase(there) == TidePhase.Flood;
+        float across = x(at), water = line[^1].Y;
+        for (int n = 1; n < line.Length; n++) if (across <= line[n].X) { water = Mathf.Lerp(line[n - 1].Y, line[n].Y, (across - line[n - 1].X) / Math.Max(1, line[n].X - line[n - 1].X)); break; }
+        Color colour = high ? Good : Quiet;
+        var middle = new Vector2(across, water);
+        DrawCircle(middle, 13, new Color(Kit.Ground, 0.95f), true, -1, true);
+        DrawArc(middle, 13, 0, Mathf.Tau, 32, colour, 2, true);
+        Icon(this, "ship", middle, 18, colour);
     }
 }

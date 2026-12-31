@@ -436,7 +436,7 @@ public sealed partial class Snapshot
         for (int p = 0; p < match.Players.Length; p++)
         {
             int[] types = [.. match.PowersOf(p).Select(i => world.Type[i])];
-            if (types.Length > 0) Powers.Add(new PowerState(p, world.SideOf(p), types, match.Countdown(p), match.ChargeNeeded(p), match.IsHeld(p), match.PowersOf(p).All(world.IsHacked)));
+            if (types.Length > 0) Powers.Add(new PowerState(p, world.SideOf(p), types, match.Countdown(p), Math.Max(match.ChargeNeeded(p), match.Countdown(p)), match.IsHeld(p), match.PowersOf(p).All(world.IsHacked)));
         }
         Strikes.Clear();
         foreach (Strike strike in match.Strikes)

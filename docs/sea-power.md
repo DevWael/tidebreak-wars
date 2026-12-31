@@ -24,7 +24,7 @@ From a real match between two computers on Hard (Wadden Sea, slow sea, seed 33, 
 
 ## The moment in the usual match
 
-The usual match begins at high water (docs/middle-game.md). On the large coasts the low ground is open from minute 6 to 11, and the next high water comes at minute 14. On a coast for two all this is two minutes earlier: high water comes at minute 12. Two computers on Hard, slow sea:
+The usual match begins at high water (docs/middle-game.md). On the large coasts the low ground is open from minute 6 to 11, and the next high water comes at minute 14. On a coast for two all this is four minutes earlier: high water comes at minute 10. Two computers on Hard, slow sea:
 
 | Coasts | Armed ships for each player when that high water begins | Matches in which ships fight or shell a base while it lasts |
 | --- | --- | --- |
