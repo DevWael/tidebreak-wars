@@ -90,6 +90,9 @@ public sealed partial class World
 
     private readonly bool[] _behind;                // it does so in this tick: written down when all have looked, or it would hang on their numbers
 
+    /// <summary>Whether it stands before water that is still too high for its way, or behind somebody who does.</summary>
+    public bool WaitsAtTheShore(int i) => Waits(i) || IsMoving(i) && Tick < _gate[i] && WaitingForTide(i);
+
     private bool Waits(int i) => Has(i, Wit.Room) && Kind[i] is not (Mover.Foot or Mover.Air) && IsMoving(i) && Map.NeverCloses(Kind[i], CellOf(i)) && (WaitingForTide(i) || HoldsBack(i) || _queues[i] >= Tick - 1 && Tick < _gate[i]);
 
     /// <summary>Where the sea bars its way within the next steps, looked up every two seconds.</summary>
@@ -313,6 +316,7 @@ public sealed partial class World
     // Those of one bucket stand one behind the other, so that whoever looks for his neighbours does not have to go through all of the memory. Good for one Move.
     private Neighbour[] _crowd = [];
     private int _crowdReach; // the largest of them
+    private readonly List<int> _jets = [];   // those in the air that never stand still: see SlipsAside
     private readonly List<int> _flyers = []; // those that keep away from each other in the air: see Berths
     private readonly int[] _crowdFrom, _crowdTo;
     private int[] _bucketOf = [];
@@ -322,7 +326,13 @@ public sealed partial class World
         if (_crowd.Length < Count) _crowd = new Neighbour[X.Length];
         int at = _crowdReach = 0;
         _flyers.Clear();
-        for (int i = 0; i < Count; i++) if (Kind[i] == Mover.Air && Alive[i] && TypeOf(i) is var flyer && (flyer.Circles > 0 || IsAirborneShip(flyer))) _flyers.Add(i);
+        _jets.Clear();
+        for (int i = 0; i < Count; i++)
+        {
+            if (Kind[i] != Mover.Air || !Alive[i]) continue;
+            UnitType flyer = TypeOf(i);
+            if (flyer.Circles > 0 || IsAirborneShip(flyer)) _flyers.Add(i); else if (flyer.Jet && Air[i] == AirState.Flying) _jets.Add(i);
+        }
         for (int first = 0; first < Count; first++)
         {
             int bucket = _bucketOf[first];
@@ -358,6 +368,7 @@ public sealed partial class World
         (long wayX, long wayY) = polite ? (_headX[i], _headY[i]) : (0, 0);
         _slow[i] = 1000;
         _behind[i] = false;
+        bool queues = Has(i, Wit.Queues);
         for (int cy = top; cy <= bottom; cy++)
             for (int cx = left; cx <= right; cx++)
             {
@@ -400,8 +411,8 @@ public sealed partial class World
                     // Behind one who waits for the same water it waits too: else all of them press onto the one place at the front.
                     if (Tick < _gate[i] && !otherMoving && Team[other] == Team[i] && !up && Waits(other) && Distance(other, _gateAt[i]) < Distance(i, _gateAt[i]) && square < Square(me.Reach + you.Reach + Lane)) _behind[i] = true;
                     long nearest = (long)(radii + Lane) * (radii + Lane), nearX = 0, nearY = 0;
-                    bool settled = Team[other] == Team[i] && Has(i, Wit.Queues); // who stands and shoots stays where he is, and the other finds his way around him
-                    int shares = Has(i, Wit.Queues) ? Math.Min(me.Hull.Length, you.Hull.Length) : 1; // side by side all circles of a hull touch, and together they must not push further than it takes: else both bounce
+                    bool settled = queues && Team[other] == Team[i]; // who stands and shoots stays where he is, and the other finds his way around him
+                    int shares = queues ? Math.Min(me.Hull.Length, you.Hull.Length) : 1; // side by side all circles of a hull touch, and together they must not push further than it takes: else both bounce
                     foreach (int mine in me.Hull)
                         foreach (int theirs in you.Hull)
                         {
@@ -414,7 +425,7 @@ public sealed partial class World
                             Overlap += overlap;
                             // Parked units step aside for moving ones.
                             int share = orderly ? overlap * (first ? HoldsLine : GivesWay) / 100 : moving == otherMoving ? overlap / 2 : settled && Aim[moving ? other : i] >= 0 ? overlap * (moving ? 4 : 1) / 5 : moving ? overlap / 5 : overlap * 4 / 5;
-                            share /= shares;
+                            if (shares > 1) share /= shares;
                             if (slips && Team[other] == Team[i]) share = _idle[i] < Wedged ? share / 6 : 0;
                             pushX += ox * share / distance;
                             pushY += oy * share / distance;
@@ -423,7 +434,7 @@ public sealed partial class World
                             pushX -= oy * share / distance / 2;
                             pushY += ox * share / distance / 2;
                         }
-                    if (orderly && !first && nearest < Square(radii + Lane)) LetPass(i, other, wayX, wayY, nearX, nearY, Numbers.Sqrt(nearest), radii);
+                    if (orderly && !first && nearest < (long)(radii + Behind) * (radii + Behind)) LetPass(i, other, wayX, wayY, nearX, nearY, Numbers.Sqrt(nearest), radii);
                     if (friends && nearest < (long)(radii + Lane) * (radii + Lane)) MakeRoom(i, other, moving, nearX, nearY, Numbers.Sqrt(nearest), radii + Lane, ref roomX, ref roomY);
                 }
             }
