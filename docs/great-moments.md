@@ -2,7 +2,42 @@
 
 A match has moments that one shows to a friend. They were made one after the other; here they are looked at as one row, always from the usual height, in the middle of a real match between two computers (`tools/great.sh`). What was asked: [next/great-moments.md](next/great-moments.md).
 
-@@NOW@@
+## Before and now
+
+![Six of the ten pictures of each moment, before above and now below](../design/shots/great-now.jpg)
+
+A fresh judge, who knew neither the plan nor the marks below, looked once at both rows. Five marks each, in this order: do I see it coming, is it large, do I feel the weight, what stays behind, is it unlike the others.
+
+| Moment | Before | Now | Sum |
+| --- | --- | --- | --- |
+| The sea comes over the land | 5 5 2 3 6 | 6 6 5 3 7 | 21 → 27 |
+| Nuclear missile | 8 7 7 6 6 | 8 8 7 7 6 | 34 → 36 |
+| Tsar Bomb | 8 8 7 5 6 | 8 9 8 8 7 | 34 → 40 |
+| Hammer from Orbit | 7 5 5 6 7 | 7 5 6 6 7 | 30 → 31 |
+| Missiles of the submarine | 8 7 6 5 6 | 8 7 6 6 7 | 32 → 34 |
+| Thunder Gun | 5 4 4 4 6 | 5 4 5 5 6 | 23 → 25 |
+| Sunflower | 8 7 5 5 8 | 8 7 6 4 8 | 33 → 33 |
+| Monsoon | 7 7 4 5 8 | 7 7 4 5 8 | 31 → 31 |
+| Dragon Rain | 7 6 6 7 6 | 8 7 7 7 7 | 32 → 36 |
+| High Dam | 8 6 5 4 8 | 8 6 6 8 8 | 31 → 36 |
+| Ash Storm | 8 7 5 5 7 | 8 8 6 6 7 | 32 → 35 |
+| Thousand Wings | 5 4 5 6 6 | 6 5 5 6 7 | 26 → 29 |
+| Longlight wakes | 3 4 3 3 7 | 4 6 6 4 7 | 20 → 27 |
+| Domna wakes | 3 4 2 2 6 | 4 5 5 3 6 | 17 → 23 |
+| Longlight falls | 6 6 5 5 6 | 6 7 7 6 7 | 28 → 33 |
+| Domna falls | 6 5 5 5 5 | 6 6 6 7 6 | 26 → 31 |
+| A main building falls | 3 3 3 5 4 | 3 7 6 6 5 | 18 → 27 |
+| An airship falls | 4 5 4 1 5 | 5 7 7 6 7 | 19 → 32 |
+| Ghost ship | 7 6 4 5 8 | 7 6 4 5 8 | 30 → 30 |
+| Wall of sand | 8 9 6 3 9 | 8 9 6 3 9 | 35 → 35 |
+| Whirlwind | 8 8 6 2 9 | 8 8 7 6 9 | 33 → 38 |
+| Volcano | 7 8 7 8 9 | 7 8 7 8 9 | 39 → 39 |
+| Victory | 4 6 6 5 9 | 4 6 6 5 9 | 30 → 30 |
+
+**The aim was that none is below 8, and by this judge it is not reached**: 88 of 115 marks are below it. All together rose from 5.7 to 6.4. The judge saw still pictures: no movement, no shaking, no sound.
+
+After these marks one more round took up what the judge had named, and nobody but its maker has looked at that yet: the last wave of the sea throws water and driftwood on land and leaves a wet edge; a main building burns before it goes, and the blow comes sooner; a dock steams before its giant wakes, and the earth around it is torn wider; the Sunflower leaves a burnt track; the Monsoon leaves puddles; the fire of the Tsar Bomb is a wall and no string of lamps; the smoke of the submarine is gone sooner; the flash no longer covers a giant that falls; glowing ground cools to cracks and no longer to flat red patches.
+
 ## How each of them is built now
 
 A **breath** before, a **blow**, and what **stays**.
@@ -40,7 +75,7 @@ The ghost ship, the volcano and the victory were left as they were.
 
 ![Six of the ten pictures of each moment, before](../design/shots/great-first.jpg)
 
-Marks from 1 to 10: do I see it coming, is it large, do I feel the weight, what stays behind, is it unlike the others.
+The marks of the maker, from 1 to 10: do I see it coming, is it large, do I feel the weight, what stays behind, is it unlike the others.
 
 | Moment | Coming | Large | Weight | Stays | Unlike | What is weak |
 | --- | --- | --- | --- | --- | --- | --- |
