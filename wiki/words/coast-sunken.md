@@ -1,14 +1,13 @@
-A small coast for four. At low water a whole old town comes out of the sea.
+Sunken Harbour is a small Egyptian coast for two to four players. There's one bay with a base in each corner, and at low water an old town rises out of it. It's a good place for a first match. Between neighbours, test matches took 18 to 20 minutes.
 
-## What decides here
+## The old town
 
-The bay between the two arms of land, and the town in it.
+At low water the bay is the way across, and most of the fighting happens in the old streets. Walls and columns stop tanks as well as ships, so an army gets strung out in there. Come through with your tanks close together, and have a squad or two look around the corners first.
 
-- **At low water** tanks drive through old streets, between walls and columns. They give cover, and they stop both tanks and ships.
-- **At high water** all of it is gone. Then only the coast road through the fishing village joins both sides, and it is narrow.
-- **The village** has houses. Soldiers in them hold the road against tanks. Fire gets them out.
-- **Two small forts** look at the bay, one from each arm. There is no great fortress.
+When the sea comes back the town is gone and the bay belongs to ships.
 
-## Who feels at home
+## The village road
 
-Everybody who likes a short match: the ways are short, and there are only four start places. It is a good coast to learn on.
+At high water one road still joins the two sides. It runs along the coast through the fishing village, and it's narrow. Soldiers in the houses can hold it against tanks for a long time. If you have to get through, bring something that burns.
+
+West Watch and East Watch, one fort on each arm of land, look out over the bay. There's no great fortress to fight over.

@@ -1,15 +1,5 @@
-An old lighthouse, a new mirror. It looks at you until you burn.
+The Pharos burns one target at a time and gets hotter for as long as it stays there, up to four times its first strength after about 19 seconds. A [[Halberd]] on its own is gone in about 11. A group is another matter, because the mirror starts cold on each new target.
 
-## What it is
+It reaches {pharos.range} and sees {pharos.sight}, so it doubles as an early warning at sea. A [[Solar Ibis]] circling nearby adds 22% to its range, and a second one the same again, which puts it out of reach of nearly everything.
 
-Yellow stone, three floors, and a golden mirror on top. It sees {pharos.sight}. Its beam rests on one enemy, and the longer it does, the more it hurts.
-
-## How to use it
-
-- On the highest rock of your coast.
-- With a [[Solar Ibis]] above it, which makes it stronger.
-- With something against crowds beside it.
-
-## What beats it and what it beats
-
-Tanks and ships. Many small units share the beam, and none of them gets hot.
+It costs {pharos.cost} and can't aim at aircraft, so it wants a [[Flak Tower]] beside it.

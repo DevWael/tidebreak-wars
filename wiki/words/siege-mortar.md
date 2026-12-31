@@ -1,15 +1,11 @@
-A pot with a shell in it as large as a cow.
+No tank, ship or artillery piece reaches as far as the Siege Mortar. It fires {siege-mortar.range}, so [[Gun Truck|Gun Trucks]] and [[Groundswell|Groundswells]] that shell your base can be shelled back, and it may cover your nearest vents too. It needs no power.
 
-## What it is
+## Finding it targets
 
-It throws very heavy shells, up to {siege-mortar.range}, further than anything else that shoots every day. Another unit has to see the target. What is nearer than 50 m is too near.
+It sees only {siege-mortar.sight} itself. Everything beyond that has to be spotted by somebody else, and a [[Sparrow Drone]] for {sparrow.cost} does it nicely. A captured [[Lighthouse]] near the front is even better, as nobody can shoot it down.
 
-## How to use it
+The shells are in the air for a few seconds and moving tanks have usually left by then. Aim it at buildings, at ships stuck at low water or at artillery that has just set up. It fires only once every 11 seconds, and a [[Sentinel Turret]] takes six direct hits, so one mortar needs about a minute for it.
 
-- Behind the base, on high ground.
-- Give it a [[Sparrow Drone]].
-- It reaches the next vent, and sometimes the next base.
+## Protecting it
 
-## What beats it and what it beats
-
-Buildings and slow groups. Fast vehicles are long gone, and when they stand beside it, it is lost.
+Nothing closer than 50 m can be hit, and with {siege-mortar.health} health it won't last once a few [[Skiff Lancer|Skiff Lancers]] get there. It belongs at the back with a [[Pillbox]] beside it.
