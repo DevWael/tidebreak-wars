@@ -14,7 +14,7 @@ import numpy as np
 import kit
 from make_models import lattice, noise, smooth
 
-HOUSE = {8: "concrete rawcast cornice jali ashlar", 9: "brick claybrick tile_team shingle_team scaleteam", 10: "cast plaster lime", 11: "tin sheetteam roofing lead iron_sheet", 12: "apron granite quay slabs masonry sandstone limestone fortstone searock pavement ashfloor crag"}
+HOUSE = {8: "concrete rawcast cornice jali ashlar", 9: "brick tile_team shingle_team", 10: "cast plaster lime claybrick limestone", 11: "tin sheetteam roofing lead iron_sheet", 12: "apron granite quay slabs masonry sandstone fortstone searock pavement ashfloor crag"}
 kit.MADE |= {name: code for code, names in HOUSE.items() for name in names.split()}
 CODES = set(HOUSE)
 # What the model files of buildings have paints of their own for. What is missing here is paint, and wears off like paint.
@@ -22,7 +22,7 @@ for _code, _names in {2: "castiron plated ironwork steelwork blackwork greyplate
                       3: "canvas_team", 4: "planks timber plank",
                       5: "deckgrey basin meadow snowfield black dark sootblack tar tar_black wingblack stripes hazard caution pad flightpad landing jetpad runway bullseye trefoil drillsand sand ore crust magma melted melt lavastone oil heart petal bay_floor antiskid pit",
                       6: "gilt oldbrass golden bullion goldleaf bellygold rocketgold bright_copper",
-                      7: "hall aqua homely warmglass workshop beam lantern ember plasma flame homelight stormpane burningglass optic iris pupil fresnel coldlight ray lens window_light redlamp key sunny amber"}.items():
+                      7: "tunnelmouth hall aqua homely warmglass workshop beam lantern ember plasma flame homelight stormpane burningglass optic iris pupil fresnel coldlight ray lens window_light redlamp key sunny amber"}.items():
     for _name in _names.split(): kit.MADE.setdefault(_name, _code)
 kit.MADE["dark"] = kit.MADE["black"] = 5
 kit.Forge.stains = None
