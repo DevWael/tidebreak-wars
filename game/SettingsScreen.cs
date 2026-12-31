@@ -354,19 +354,22 @@ public partial class SettingsScreen(bool overBattle) : Control
         HBoxContainer both = Menu.Row(_page, 24);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
         VBoxContainer list = Menu.Column(both, 4);
-        list.CustomMinimumSize = new Vector2(168, 0);
+        const float listWide = 208; // "Постоянные клавиши" and "Todas las acciones" stand there with letters of the usual size
+        list.CustomMinimumSize = new Vector2(listWide, 0);
         var group = new ButtonGroup();
         string[] names = [T("General"), T("Mouse"), .. Keys.Parts.Select(p => p.Name), T("Fixed keys"), T("Layout"), T("Buttons"), T("All actions")];
+        Pad.KeepMouse = true; // "Mouse" is the name of a page here, also while the controller is in use
         for (int n = 0; n < names.Length; n++)
         {
             int part = n;
             // What follows are pages of keys, and the last one those that nobody can change.
             if (n == FirstKeys) Menu.Tag(list, T("Keys"), Kit.Quiet);
             if (n == PadPart) Menu.Tag(list, T("Controller"), Kit.Quiet);
-            Button key = Menu.Key(list, names[n], () => { _part = part; Callable.From(() => Open(Tab.Controls)).CallDeferred(); }, 168, Kit.Low, size: Kit.Text, option: true);
+            Button key = Menu.Key(list, names[n], () => { _part = part; Callable.From(() => Open(Tab.Controls)).CallDeferred(); }, listWide, Kit.Low, size: Kit.Text, option: true);
             (key.ButtonGroup, key.Alignment) = (group, HorizontalAlignment.Left);
             key.SetPressedNoSignal(n == _part);
         }
+        Pad.KeepMouse = false;
         VBoxContainer right = Menu.Column(both, 16, true);
         if (_part >= FirstKeys && _part < FixedPart) AddSets(right);
         else if (_part == PadPart + 2) AddPadParts(right);

@@ -3273,7 +3273,7 @@
   "Zoom. Hold it to turn": "تقريب وإبعاد. مع الضغط: دوران",
   "Go to your base": "اذهب إلى قاعدتك",
   "Go to the last event": "اذهب إلى آخر حدث",
-  "Move the view": "حرّك الكاميرا",
+  "Move the view": "تحريك الكاميرا",
   "Build buildings": "ابنِ المباني",
   "Build vehicles": "اصنع المركبات",
   "Shift + click": "Shift + نقرة",
@@ -5430,6 +5430,9 @@
   "Reset this page": "إعادة ضبط الصفحة",
   "In a match press {0} and {1}.": "أثناء المباراة، استخدم {0} و{1}.",
   "Plan orders": "تخطيط الأوامر",
-  "All actions": "كل الأوامر"
+  "All actions": "كل الأوامر",
+  "Twice: {0}": "مرتين: {0}",
+  "Wheel: {0}": "العجلة: {0}",
+  "Hold: {0}": "مع الضغط: {0}"
  }
 }

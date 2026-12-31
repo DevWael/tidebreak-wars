@@ -5070,8 +5070,8 @@
   "Hold#a button": "Maintenir",
   "No button": "Aucun bouton",
   "Groups 1 to 4": "Groupes 1 à 4",
-  "All on the screen": "Tout l'écran",
-  "All on the map": "Toute la carte",
+  "All on the screen": "Toutes à l'écran",
+  "All on the map": "Toutes sur la carte",
   "Next type": "Type suivant",
   "Previous type": "Type précédent",
   "Plan orders": "Préparer les ordres",
@@ -5090,6 +5090,9 @@
   "Change all keys": "Tout changer",
   "Reset this page": "Rétablir la page",
   "In a match press {0} and {1}.": "En partie, appuyez sur {0} et {1}.",
-  "All actions": "Toutes les actions"
+  "All actions": "Toutes les actions",
+  "Twice: {0}": "Deux fois : {0}",
+  "Wheel: {0}": "Molette : {0}",
+  "Hold: {0}": "Maintenir : {0}"
  }
 }

@@ -4985,8 +4985,8 @@
   "Hold#a button": "길게",
   "No button": "버튼 없음",
   "Groups 1 to 4": "부대 1–4",
-  "All on the screen": "화면 전체",
-  "All on the map": "맵 전체",
+  "All on the screen": "화면의 모든 유닛",
+  "All on the map": "맵의 모든 유닛",
   "Next type": "다음 종류",
   "Previous type": "이전 종류",
   "Plan orders": "명령 계획",
@@ -5005,6 +5005,9 @@
   "Change all keys": "모두 바꾸기",
   "Reset this page": "이 페이지 초기화",
   "In a match press {0} and {1}.": "게임 중 {0} 키와 {1} 키를 누르십시오.",
-  "All actions": "모든 동작"
+  "All actions": "모든 동작",
+  "Twice: {0}": "두 번: {0}",
+  "Wheel: {0}": "휠: {0}",
+  "Hold: {0}": "누른 채: {0}"
  }
 }
