@@ -15,6 +15,7 @@ public partial class Terrain : Node3D
     public Scenery? Scenery { get; private set; }
     /// <summary>Grass and flowers around the place that the player looks at.</summary>
     public Undergrowth? Undergrowth { get; private set; }
+    public GroundPages Pages { get; }
     public Landscape Land { get; }
     public Trails Trails { get; }
     /// <summary>For the speed test: what draws the ground and the sea.</summary>
@@ -72,6 +73,7 @@ public partial class Terrain : Node3D
         // The sea reaches further than the ground, to beyond what the camera can see.
         AddChild(_surface = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(Land.MapWide + 2360, Land.MapHigh + 2424), Material = _water }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         if (!Telling.Began("--bare")) AddChild(Scenery = LoadClock.Of("trees, rocks and houses", () => new Scenery(Land, LifeView.Lives(map))));
+        AddChild(Pages = new GroundPages(this, _ground));
         if (Scenery != null) AddChild(Undergrowth = new Undergrowth(this));
     }
 

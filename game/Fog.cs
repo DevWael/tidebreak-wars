@@ -65,6 +65,7 @@ public sealed partial class Fog : Node
     }
 
     /// <summary>It gives the paint of the countries its patches too, also where nothing is hidden.</summary>
+    public static Texture2D Paper => Grain();
     public static void LayGrain() => RenderingServer.GlobalShaderParameterSet(Telling.Name("paper_map"), Grain());
 
     public override void _ExitTree() { if (_shown == this) Switch(false); }
