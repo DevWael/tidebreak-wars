@@ -44,6 +44,8 @@ public partial class Graphics : Node
     private Strain? _strain;
     private static Viewport.Scaling3DModeEnum? _enlarges; // for tests
     private ulong _compiled;
+    /// <summary>The other renderer of the engine, which draws solid and see-through things in one round: a trial, docs/speed.md.</summary>
+    public static bool InOneRound { get; } = RenderingServer.GetCurrentRenderingMethod() == "mobile"; // no text
     /// <summary>A trial, off for everybody: --gather draws three quarters of the lines and gathers the rest from the pictures before. docs/speed.md</summary>
     private static readonly bool Gathers = OS.GetCmdlineUserArgs().Contains("--gather"); // no text
     private const float Fewer = 0.75f;
