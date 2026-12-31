@@ -158,16 +158,13 @@ void fragment() {
 		vec3 coat = country < 9.5 ? mix(coat_of(country, body * mix(5.2, 3.1, far), facing, 1.0, 0.4 + 0.6 * far), plain, warm) : plain;
 		// Cloth that is almost white or black is brought nearer to the middle, so that a small man stands out from sand and from mud.
 		coat = mix(coat, vec3(dot(coat, vec3(0.3, 0.6, 0.1))), 0.05) * 1.25 + 0.018;
-		painted = coat * bright * mix(1.62, 2.35, far);
+		// The inside of a coat, and his legs under it, were painted in the dark: where it opens there would be a black hole.
+		painted = coat * (body.y < 0.97 ? max(bright, 0.10) : bright) * mix(1.62, 2.35, far);
 	} else if (stuff > 0.5) {
 		mark = 1.0;
 		painted = side_mark(team, enemy, body, 0.34, far) * (0.10 + 1.35 * bright) * 1.55 + team * 0.10 * far;
 	}
-	if (stuff > -0.5 && stuff < 2.5 && body.y < 0.97 && body.y > 0.12) {
-		// The inside of a coat, and his legs under it, were painted in the dark: where it opens there would be a black hole.
-		float lined = stuff > 1.5 ? 1.0 : smoothstep(0.1, 0.5, -dot(facing.xz, normalize(body.xz + vec2(0.0, 0.0001))));
-		painted = mix(painted, max(painted, plain * (stuff > 1.5 ? 0.34 : 0.22)), lined);
-	}
+	else if (stuff > -0.5 && body.y < 0.97 && body.y > 0.12) painted = max(painted, plain * 0.10 * smoothstep(0.1, 0.5, -dot(facing.xz, normalize(body.xz + vec2(0.0, 0.0001)))));
 	// From the usual height one sees his back, his shoulders and his helmet. What is pale or grey there takes the colour of his side, so that one knows at once whose
 	// he is. What has a strong colour of its own (brass, lamps, a red cape) keeps it, and so does what he holds.
 	float high = smoothstep(0.0, 0.30, far);

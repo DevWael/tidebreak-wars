@@ -103,7 +103,7 @@ A first judge preferred the new one in only 4 of 7 rows: the coat was a tube wit
 | Four kinds from 205 m | 5 | 6 | now |
 | Four kinds from 120 m | 4 | 5 | now |
 
-**The goal of 7 is still not reached.** Marks of different judges cannot be compared with each other, only before with now.
+**The goal of 7 is still not reached.** After this judge only one thing was changed: the inside of a coat takes the colour of its cloth, because the grey he saw there also washed out the camouflage of the Falconer and the Summit Guard. Marks of different judges cannot be compared with each other, only before with now.
 
 What the second and the third round cost together, against the shared branch without them, seven times each: the median goes from 6.87 to 6.98 ms (+1.6 %), the mean from 6.96 to 7.13 ms (+2.4 %), layers 0.075 → 0.074. That is below the 3 % allowed, but single runs differ by more than that. **Not measured:** a real graphics card.
 
