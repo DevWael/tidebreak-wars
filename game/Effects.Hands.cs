@@ -219,11 +219,11 @@ public partial class Effects
         Vector3 last = from, way = to - from;
         for (int n = 1; n <= 3; n++)
         {
-            Vector3 next = n == 3 ? to : from + way * (n / 3f) + Around(0.20f * way.Length()) + Vector3.Up * 0.16f * way.Length();
-            Add(Kind.Bolt, last, (next - last) * 1.05f, 0.09f, 0, 0.13f, Azure);
+            Vector3 next = n == 3 ? to : from + way * (n / 3f) + Around(0.30f * way.Length()) + Vector3.Up * Any(0.1f, 0.6f) * way.Length();
+            Add(Kind.Bolt, last, (next - last) * 1.05f, 0.17f, 0, 0.14f, Azure);
             last = next;
         }
-        Add(Kind.Light, from + way / 2, Vector3.Zero, 0.9f, 0, 0.09f, Azure * 0.35f);
+        Add(Kind.Light, from + way / 2, Vector3.Zero, 1.3f, 0, 0.14f, Azure * 0.45f);
     }
 
     /// <summary>Cold air runs down from a tank or a gun and creeps away over the ground.</summary>

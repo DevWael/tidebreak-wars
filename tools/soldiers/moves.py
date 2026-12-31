@@ -217,13 +217,13 @@ def gait(s, u, kind, long):
             tilt = key(t, (0, 0.95 if run else 0.62), (0.30, 1.15 if run else 0.55), (0.72, -0.05), (1, -0.16 if run else -0.34))
         feet.append((side, [w * side, y, z], tilt))
     # Highest in the middle of the flight when he runs, over the standing leg when he walks.
-    low, up = (-0.085, 0.040) if run else (-0.045, 0.022)
+    low, up = (-0.105, 0.058) if run else (-0.052, 0.030)
     phase = u - stance / 2
     bob = low + up * (-np.cos(2 * TAU * phase) if run else np.cos(2 * TAU * phase))
-    sway = (0.012 if run else 0.026) * np.cos(TAU * phase)
+    sway = (0.018 if run else 0.036) * np.cos(TAU * phase)
     step_ = np.cos(TAU * u)    # 1: the left foot is ahead
-    lean = 0.30 if run else 0.06
-    motion = dict(bob=bob, sway=sway, step=step_, lean=lean, hips=yaw(-0.13 * step_) @ pitch(lean * 0.6) @ roll(0.05 * np.cos(TAU * phase)), feet=feet)
+    lean = 0.35 if run else 0.09
+    motion = dict(bob=bob, sway=sway, step=step_, lean=lean, hips=yaw(-0.13 * step_) @ pitch(lean * 0.6) @ roll(0.075 * np.cos(TAU * phase)), feet=feet)
     motion["beat"] = np.cos(2 * TAU * (phase + 0.05))
     return p, motion
 
