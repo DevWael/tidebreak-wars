@@ -327,8 +327,12 @@ public sealed partial class World
         int at = _crowdReach = 0;
         _flyers.Clear();
         _jets.Clear();
-        for (int i = 0; i < Count; i++) if (Kind[i] == Mover.Air && Alive[i] && Air[i] == AirState.Flying && TypeOf(i) is { Jet: true, Circles: 0 }) _jets.Add(i);
-        for (int i = 0; i < Count; i++) if (Kind[i] == Mover.Air && Alive[i] && TypeOf(i) is var flyer && (flyer.Circles > 0 || IsAirborneShip(flyer))) _flyers.Add(i);
+        for (int i = 0; i < Count; i++)
+        {
+            if (Kind[i] != Mover.Air || !Alive[i]) continue;
+            UnitType flyer = TypeOf(i);
+            if (flyer.Circles > 0 || IsAirborneShip(flyer)) _flyers.Add(i); else if (flyer.Jet && Air[i] == AirState.Flying) _jets.Add(i);
+        }
         for (int first = 0; first < Count; first++)
         {
             int bucket = _bucketOf[first];
