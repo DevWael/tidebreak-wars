@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pictures of hit and lost buildings, always the same scenes: ruins.py FOLDER [NAME,NAME] [option of the game ...]. SIDE=N draw at once, GAME=FOLDER draws another copy, SIZE=1600x900.
 ruins.py sheet OUT.jpg FOLDER [FOLDER2] [names=a,b] [wide=480]: with two folders each scene has two rows, before and now."""
-import os, signal, subprocess, sys, time
+import os, shlex, signal, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -10,7 +10,7 @@ SCENES = {}
 for line in (HERE / "ruins.txt").read_text().splitlines():
     if line and line[0] != "#":
         name, units, views, more = (p.strip() for p in line.split("|"))
-        SCENES[name] = (units, views, more.split())
+        SCENES[name] = (units, views, shlex.split(more))
 CROP = {"fall": (0.22, 0.10, 0.82, 0.70), "night": (0.22, 0.10, 0.82, 0.70), "states": (0.10, 0.06, 0.90, 0.86), "battle": (0.10, 0.08, 0.90, 0.88)} # what of the picture is on the sheet
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 

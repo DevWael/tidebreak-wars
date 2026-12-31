@@ -106,10 +106,38 @@ public sealed partial class BridgeFall : Node3D
     public void Stand()
     {
         (_age, Visible) = (-1, false);
+        _harm = -1;
         foreach (Piece piece in _pieces) (piece.State, piece.Place, piece.Way, piece.Turned, piece.Sunk) = (State.Whole, piece.Home + piece.Heart, Vector3.Zero, Vector3.Zero, 0);
     }
 
     public bool Fallen => _age >= 0;
+
+    private int _harm = -1;
+
+    /// <summary>It still stands, but it is hit: 0 not badly, 1 it sags and is black in places, 2 it sags deep, its pieces stand askew and some are gone.</summary>
+    /// <returns>Whether it is drawn here and not whole.</returns>
+    public bool Hurts(int harm)
+    {
+        if (Fallen) { _harm = -1; return false; }
+        if (harm == _harm) return harm > 0;
+        _harm = harm;
+        if (!(Visible = harm > 0)) return false;
+        foreach ((Node3D body, _, _) in _ends) body.Visible = false;
+        foreach (Pier pier in _piers) pier.Body.Transform = new Transform3D(Basis.Identity, new Vector3(pier.Along, 0, 0));
+        for (int n = 0; n < _pieces.Count; n++)
+        {
+            Piece piece = _pieces[n];
+            float off = (piece.Home.X + piece.Heart.X - _middle) / _half, sag = (harm > 1 ? 0.75f : 0.28f) * (1 - off * off), luck = (n * 0.618f + 0.3f) % 1;
+            var turned = Basis.FromEuler(new Vector3((luck - 0.5f) * 0.10f * harm, 0, 2 * sag * off / _half + (luck - 0.5f) * 0.05f * harm));
+            piece.Body.Transform = new Transform3D(turned, piece.Home + piece.Heart + Vector3.Down * (sag + 0.12f * harm * luck) - turned * piece.Heart);
+            piece.Body.Visible = harm < 2 || piece.Stays || n % 5 != 2;
+            piece.Body.MaterialOverride = luck < 0.3f * harm + 0.15f ? Burnt : Scenery.Paint("bridge-span");
+        }
+        return true;
+    }
+
+    private static ShaderMaterial? _burnt;
+    private static ShaderMaterial Burnt { get { if (_burnt == null) { _burnt = (ShaderMaterial)Scenery.Paint("bridge-span").Duplicate(); _burnt.Tell("tint", new Vector3(0.30f, 0.27f, 0.25f)); } return _burnt; } }
 
     // Everything in here is measured from the road at the beginning of the bridge.
     private Vector3 InWorld(Vector3 at) => GetParent<Node3D>().Transform * at;

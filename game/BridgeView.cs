@@ -72,16 +72,17 @@ public partial class BridgeView : Node3D
         {
             bool stands = now.BridgeStands[n];
             BridgeFall fall = _bridges[n].Fall;
-            _bridges[n].Whole.Visible = stands;
             Bridge bridge = _battle.Match.World.Map.Bridges[n];
             if (stands && fall.Fallen) fall.Stand();
             else if (!stands && !fall.Fallen) { if (_seen && _stood[n]) fall.Begin(); else fall.Lie(level); }
             fall.Show(level, delta, effects);
+            _bridges[n].Whole.Visible = stands && !fall.Hurts(now.BridgeHealth[n] switch { < 0.25f => 2, < 0.5f => 1, _ => 0 });
             _stood[n] = stands;
             // The worse it is, the more it smokes, so that everybody sees how long it will hold.
             float hurt = 1 - now.BridgeHealth[n];
-            if (hurt < 0.35f || !stands && hurt > 0.98f) continue;
-            for (int s = -1; s <= 1; s += 2) effects.Burn(On(bridge, 0.5f + 0.16f * s, 5 * s), Mathf.Min(0.8f, hurt * 0.8f), delta);
+            if (hurt < 0.25f || !stands && hurt > 0.98f) continue;
+            int burns = hurt < 0.5f ? 1 : hurt < 0.75f ? 2 : 4;
+            for (int s = 0; s < burns; s++) effects.Burn(On(bridge, 0.5f + 0.13f * (s % 2 == 0 ? 1 : -1) * (1 + s / 2), 4.5f * (s % 3 - 1)), burns switch { 1 => 0.15f, 2 => 0.55f, _ => 0.9f }, delta, 1.5f);
         }
         _seen = true; // what lies already at the first picture fell long ago
         foreach ((MeshInstance3D boat, float bed, float draft, float luck) in _boats)

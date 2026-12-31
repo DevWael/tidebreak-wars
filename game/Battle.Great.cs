@@ -219,10 +219,10 @@ public partial class Battle
         {
             Vector3 heart = foot + Vector3.Up * 4, ground = foot with { Y = Math.Max(foot.Y, WaterLevel) };
             _effects.Hammer(ground, 1.5f, wet);
-            _effects.Explode(heart, 3.4f);
+            _effects.Explode(heart, 2.5f);
             _effects.Glow(heart + Vector3.Up * 6, 40, new Color(0.45f, 0.26f, 0.11f), 0.28f);
-            _plumes.Ball(heart + Vector3.Up * 3, 8.5f);
-            for (int n = 0; n < 5; n++) _plumes.Ball(heart + new Vector3(Mathf.Sin(n * 1.26f) * wide * 0.7f, 1, Mathf.Cos(n * 1.26f) * wide * 0.7f), 4.2f, 0.06f + 0.05f * n);
+            // Few, or their smoke would hide the walls that fall now.
+            for (int n = 0; n < 3; n++) _plumes.Ball(heart + new Vector3(Mathf.Sin(n * 2.1f) * wide * 0.8f, 1, Mathf.Cos(n * 2.1f) * wide * 0.8f), 2.4f, 0.06f + 0.07f * n);
             Skirt(ground, wide * 1.5f, new Color(0.40f, 0.33f, 0.26f, 0.38f), 0, 34);
             _plumes.Scatter(heart, wide * 0.5f, 26, 34, new Color(0.13f, 0.11f, 0.10f), 0.8f, hot: 1);
             for (int n = 0; n < 10; n++) _effects.Fling(heart, 44);
@@ -233,7 +233,7 @@ public partial class Battle
             BurnGround(foot, wide * 3.4f, 0.4f);
             if (wet) return;
             // A black column that everybody sees for a minute.
-            for (int n = 0; n < 9; n++) _plumes.Puff(Plumes.Of.Smoke, foot + new Vector3(_plumes.Any(-4, 4), 4, _plumes.Any(-4, 4)), new Vector3(_plumes.Any(-1, 1), 7, _plumes.Any(-1, 1)), 3.4f, 2.3f, _plumes.Any(7, 9), Plumes.Soot with { A = 0.72f }, 3.4f, 0.5f + n * 0.9f, burns: 48);
+            _plumes.Pillar(foot + new Vector3(2, 4, -wide * 0.4f), 3.6f, 55, 0.95f, 2.4f, 10);
             for (int n = 0; n < 7; n++) _plumes.Fire(foot + new Vector3(Mathf.Sin(n * 2.4f) * wide * (0.2f + 0.10f * n), 1.6f, Mathf.Cos(n * 2.4f) * wide * (0.2f + 0.10f * n)), 1.4f + 0.35f * (n % 4), 34 + 5 * n, 1, 0.4f);
         });
     }
