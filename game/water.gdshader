@@ -99,7 +99,7 @@ void fragment() {
 		inland = vec2(low_x * along_y.z - low_y * along_x.z, low_y * along_x.x - low_x * along_y.x);
 		inland /= along_x.x * along_y.z - along_x.z * along_y.x;
 		inland /= max(length(inland), 0.03);
-		float line = bent * 1.1 + flow * 0.085, number = floor(line), after = (line - number) / 1.1 / even; // m behind the crest
+		float line = bent * 1.1 + flow * 0.085, number = floor(line), after = (line - number) / 1.1 / even + 2.6 * (patches - 0.5) + 1.4 * (threads_far.r - 0.5); // m behind the crest, which is ragged
 		float row = smoothstep(-0.35, 0.25, sin(9.0 * uneven + 2.4 * number)); // no crest is whole, and each has its gaps elsewhere
 		float here = rush * row * mix(0.45, 1.0, smoothstep(0.012, 0.035, shape.g)) * smoothstep(2.7, 1.5, low) * smoothstep(-0.02, 0.10, low);
 		roller = here * vec3(smoothstep(0.0, 0.7, after) * smoothstep(3.4, 1.2, after), smoothstep(1.0, 3.0, after) * exp(-after / 6.0), exp(-after / 2.5) - 0.5 * exp(-after / 7.0));
@@ -166,7 +166,7 @@ void fragment() {
 	much = min(much, 0.90); // there are always holes
 	float foam = max(froth(much, grain), 0.42 * froth(1.40 * much, grain)) * smoothstep(0.0, 0.25, much); // and around it a thin film of bubbles
 	if (rush > 0.01) {
-		foam += roller.x * (0.55 + 0.75 * threads) + froth(0.85 * roller.y, grain) * smoothstep(0.0, 0.2, roller.y);
+		foam += (full ? max(froth(0.88 * roller.x, grain), 0.42 * froth(1.2 * roller.x, grain)) * smoothstep(0.0, 0.3, roller.x) : roller.x * (0.55 + 0.75 * threads)) + froth(0.85 * roller.y, grain) * smoothstep(0.0, 0.2, roller.y);
 		foam += 0.75 * rush * smoothstep(5.5, 0.0, beach) * smoothstep(0.30, 0.75, threads + 0.12); // the edge of the water is white as long as it moves
 	}
 	// The wind makes white horses where its waves fold over. None in a lagoon.
