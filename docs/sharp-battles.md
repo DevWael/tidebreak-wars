@@ -58,15 +58,17 @@ Medium for everybody, there is no other. Time until the end, with the pilot of t
 | 1 Six Trucks | 3:34 | 3:53 | 1:01 |
 | 2 Give and Take | 4:00 | 4:00 | 1:55 |
 | 3 Low Water | 3:01 | 1:10 | 5:40 |
-| 4 The Last Bridge | 3:20 | 3:20 | 1:43 |
-| 5 The Quiet Wood | 2:59 | 3:01 | 3:02 |
+| 4 The Last Bridge | 3:20 | 3:20 | 1:45 |
+| 5 The Quiet Wood | 2:54 | 3:02 | 3:02 |
 | 6 Heavy Luggage | 2:59 | 3:01 | 3:21 |
 | 7 Slow Airships | 3:15 | 2:18 | 5:20 |
-| 8 A Road of Ice | 2:52 | 5:24 | 6:35 |
+| 8 A Road of Ice | 2:56 | 5:26 | 6:35 |
 | 9 Twelve Soldiers | 2:53 | 3:35 | 3:01 |
 | 10 No Noise | 2:55 | 4:06 | 6:00 |
 | 11 Under the Wall | 3:35 | 4:29 | 5:30 |
 | 12 Twenty to One | 3:57 | 3:55 | 3:59 |
+
+**Changed on December 31, 2026,** because the countries have other numbers since 0.28. Number 4: the tanks have a little more health, the first line of the player a little less, and it is lost when three tanks are in the town and no longer at two. With two it tipped between two lost and all lost for one percent of health. Number 5: the trucks have 44% of their health and no longer 50%. Number 8: the ships shoot for 35 seconds and no longer 45, and the battle waits 16 seconds for the last tanks and no longer 12.
 
 A person needs some minutes more, because he tries things. Those with a sea of the normal speed (1, 3, 4, 7 to 11) end in the same way at the other two speeds, only later: up to 17:40.
 
