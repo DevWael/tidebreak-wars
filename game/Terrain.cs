@@ -52,7 +52,7 @@ public partial class Terrain : Node3D
             Compositor = new Compositor { CompositorEffects = [_paper] },
             Environment = _air = new Godot.Environment
             {
-                BackgroundMode = Godot.Environment.BGMode.Sky,
+                BackgroundMode = Godot.Environment.BGMode.Sky, BackgroundColor = new Color(look.SkyHorizon),
                 Sky = new Sky
                 {
                     RadianceSize = Sky.RadianceSizeEnum.Size128, ProcessMode = Sky.ProcessModeEnum.Quality,
@@ -93,6 +93,7 @@ public partial class Terrain : Node3D
         Hdr.Changed += SetTone;
         SetTone();
         SetQuality();
+        RenderingServer.FramePreDraw += LeaveOutSky;
     }
 
     private static Terrain? _newest;    // after a jump in a replay the new battle comes before the old one goes
@@ -101,6 +102,7 @@ public partial class Terrain : Node3D
 
     public override void _ExitTree()
     {
+        RenderingServer.FramePreDraw -= LeaveOutSky;
         Video.Changed -= SetQuality;
         Hdr.Changed -= SetTone;
         Hdr.Calm(false);

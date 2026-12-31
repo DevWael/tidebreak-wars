@@ -47,7 +47,7 @@ public static partial class Ahead
     private static readonly string[] Files =
     [
         "ground", "ground_pages", "water", "plant", "scenery", "undergrowth", "ring", "beam", "vent_ring", "legs", "ghost", "wall", "wall_ghost", "surf", "gull", "wade", "scar", "water_mark", "weather", "rain", "spot", "spot_over",
-        "shaft", "night_beam", "strike_mark", "wave", "surge", "whirl", "swirl", "ash", "lava", "slide", "cinders", "oil_fire", "flag", "life", "giant", "dome", "shell", "cloud_ring", "chip", "hull_wave", "chalk", // no text
+        "shaft", "night_beam", "strike_mark", "wave", "surge", "whirl", "swirl", "ash", "lava", "slide", "cinders", "oil_fire", "flag", "life", "giant", "dome", "shell", "cloud_ring", "chip", "hull_wave", "chalk", "behind_panels", // no text
     ];
 
     /// <summary>One thing more, from time to time.</summary>
@@ -138,6 +138,7 @@ public static partial class Ahead
         // One of each kind is enough: a tank, a squad and a building have all shaders of their kind.
         string[] few = ["halberd", "riflemen", "concord-power"]; // no text
         yield return () => new UnitModels(null, false, few);
+        yield return () => new UnitModels(null, false, few).Dissolving();
         yield return () => new BuildingModels(null, few);
         yield return () => new UpgradeModels();
         // What breaks has the same paint with some lines more, and its shape says which piece it belongs to.
