@@ -17,7 +17,7 @@ The ninth question of [long-run.md](long-run.md): is there a reason for each but
 ## What one sees
 
 - **One gun on large coasts.** Lens Tower, Storm Coil, Fire Gate, Pharos, Vanishing Gun, Tunnel Gun, Falcon Loft, Windmill Coil and Iron Watch are built in 42 to 98 % of the matches on small coasts and in 0 to 10 % on large ones. There a computer wants one gun, takes the cheapest at the beginning, and never asks again.
-- **The Furnace** was not built once. The computer thinks that it is worth little, because it did not know that a blast hits several at once.
+- **The Furnace** was not built once. The computer rates it last but one of what a Foundry makes. One reason: for its units it does not know that a blast hits several at once. That is not the whole reason: when it knows it, the Furnace comes in one or two of ten matches.
 - **The best answers to everything:** Iron Zeppelin (311 for 100), Black Ice (301), Noonday (285). The Sky Carrier (441) and the bombers from an airfield (Cloudbreaker 332, Ghost Bomber 307) stay few, because they need room. Hammerheads are not that good for their price (143), but they are the first of what beats 29 other pieces.
 
 ## The list
