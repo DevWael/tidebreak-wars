@@ -6,9 +6,9 @@ namespace TidebreakWars.Game;
 /// <summary>The Hammer from Orbit: a light from above draws the line, then heavy rods fall along it, white with heat.</summary>
 public sealed partial class RodStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
-    private const float Falls = 1.1f, Speed = 420, Cools = 24, Stands = 150, Long = 21;   // seconds, m in a second, seconds, seconds, m
+    private const float Falls = 1.1f, Speed = 420, Cools = 24, Stands = 150, Long = 34;   // seconds, m in a second, seconds, seconds, m
     private static readonly Vector3 Way = new Vector3(0.10f, -1, 0.06f).Normalized();
-    private static readonly CylinderMesh _shape = new() { TopRadius = 0.62f, BottomRadius = 0.95f, Height = Long, RadialSegments = 10, Rings = 0 };
+    private static readonly CylinderMesh _shape = new() { TopRadius = 0.95f, BottomRadius = 1.25f, Height = Long, RadialSegments = 10, Rings = 0 };
 
     private sealed class Rod
     {
@@ -44,12 +44,14 @@ public sealed partial class RodStrike(Terrain terrain, Effects effects) : Strike
 
         foreach (Hit hit in strike.Coming.Concat(strike.Landed)) if (_rods.All(r => r.Hit != hit)) _rods.Add(Make(hit, at.Level));
         bool some = false;
+        // The day goes out while it aims.
+        if (!over && left > 0) Dazzle = 0.72f * Mathf.SmoothStep(6.5f, 1.5f, left) * Nearness(strike.Places[0].Lerp(strike.Places[1], 0.5f), at.Focus, 300);
         foreach (Rod rod in _rods)
         {
             float since = at.Now - Seconds(rod.Hit.Tick);
             if (since > Stands) { rod.Body.Hide(); continue; }
             some = true;
-            Fall(rod, since, strike.Power, at);
+            Fall(rod, since, strike, at);
         }
         for (int n = _seam.Count - 1; n >= 0; n--)
         {
@@ -58,7 +60,7 @@ public sealed partial class RodStrike(Terrain terrain, Effects effects) : Strike
             _seam.RemoveAt(n);
             place.Y = Terrain.Land.HeightAt(place.X, place.Z);
             if (place.Y < at.Level - 0.2f || at.Now - when > 1) continue;
-            Marks.Burn(StrikeMarks.Kind.Glass, place, 4.4f + 1.4f * GD.Randf(), when, 170);
+            Marks.Burn(StrikeMarks.Kind.Glass, place, 6.2f + 1.6f * GD.Randf(), when, 170);
             Effects.Scorch(place, 2.2f, false, 0.06f);
         }
         return some;
@@ -79,13 +81,21 @@ public sealed partial class RodStrike(Terrain terrain, Effects effects) : Strike
         return rod;
     }
 
-    private void Fall(Rod rod, float since, Power power, in Moment at)
+    private void Fall(Rod rod, float since, StrikeState strike, in Moment at)
     {
+        Power power = strike.Power;
         var turn = new Basis(new Quaternion(Vector3.Down, Way));
         if (since < 0)
         {
             rod.Body.Visible = since > -Falls;
-            if (!rod.Body.Visible) return;
+            if (!rod.Body.Visible)
+            {
+                // Long before it falls its line is drawn: one thread of light after the other stands on the ground, until all of them wait.
+                float left = Seconds(strike.Start + power.Warning) - at.Now, own = _rods.IndexOf(rod) * 0.42f;
+                rod.Needle.Show(rod.Place - Way * 420, rod.Place, 0.20f + 0.10f * Mathf.Exp(-3 * Math.Max(0, 6 - own - left)), left > 6 - own ? 0 : 0.42f + 1.6f * Mathf.Exp(-4 * (6 - own - left)));
+                if (left < 6 - own) Effects.Glow(rod.Place + Vector3.Up, 5.5f, new Color(0.9f, 0.6f, 0.35f) * 0.7f, 0.05f);
+                return;
+            }
             Vector3 tip = rod.Place + Way * since * Speed;
             Heat(rod, 7);
             rod.Body.Transform = new Transform3D(turn, tip - Way * Long / 2);
@@ -98,12 +108,12 @@ public sealed partial class RodStrike(Terrain terrain, Effects effects) : Strike
         if (!rod.Landed)
         {
             rod.Landed = true;
-            if (since < 1) { Effects.Hammer(rod.Place, reach / 16, rod.Wet); Effects.Crown(rod.Place, reach / 12, rod.Wet); Shock.Send(rod.Place, 0.12f); if (rod.Wet) Plumes.Column(rod.Place, 5.5f); else Fountain(rod.Place, reach, 1.5f); }
+            if (since < 1) { Effects.Hammer(rod.Place, reach / 16, rod.Wet); Effects.Crown(rod.Place, reach / 12, rod.Wet); Shock.Send(rod.Place, strike.Coming.Length == 0 ? 0.30f : 0.06f); if (rod.Wet) Plumes.Column(rod.Place, 5.5f); else Fountain(rod.Place, reach, 1.4f, fire: true); }
             // The line tears open from one hole to the next, and what is below shines out of it.
             if (_last is { Wet: false } before && !rod.Wet && since < 1)
                 for (float gone = 3, long_ = before.Place.DistanceTo(rod.Place); gone < long_ - 2; gone += 3.6f) _seam.Add((before.Place.Lerp(rod.Place, gone / long_), at.Now + 0.12f + 0.6f * gone / long_));
             _last = rod;
-            if (!rod.Wet) { Terrain.Trails.Stain(rod.Place, power.Inner / 1000f * 1.5f, false, 245); Dig(rod.Place, 6); Marks.Burn(StrikeMarks.Kind.Heat, rod.Place, reach * 0.42f, at.Now - since, 60); if (BurntList.Of(power) is var (wide, hot)) Marks.Blast(rod.Place, wide, at.Now - since, hot); Terrain.Scenery?.Fell(rod.Place, reach * 1.15f, false, 0.25f); if (since < 1) Plumes.Fire(rod.Place + new Vector3(reach * 0.4f, 0, reach * 0.2f), 2.4f, 36); }
+            if (!rod.Wet) { Terrain.Trails.Stain(rod.Place, power.Inner / 1000f * 1.5f, false, 245); Dig(rod.Place, 6); Marks.Burn(StrikeMarks.Kind.Heat, rod.Place, reach * 0.6f, at.Now - since, 70); if (BurntList.Of(power) is var (wide, hot)) Marks.Blast(rod.Place, wide, at.Now - since, hot); Terrain.Scenery?.Fell(rod.Place, reach * 1.15f, false, 0.25f); if (since < 1) Plumes.Fire(rod.Place + new Vector3(reach * 0.4f, 0, reach * 0.2f), 2.4f, 36); }
         }
         // It sticks in the ground, a third of it to be seen, cools down and goes on standing there. In the sea it is gone.
         rod.Body.Visible = !rod.Wet;

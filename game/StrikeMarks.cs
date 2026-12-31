@@ -20,6 +20,10 @@ public sealed partial class StrikeMarks : MultiMeshInstance3D
     private const float Dry = -100;
     private const float ForEver = 1e6f;
     private readonly List<Mark> _blasts = [];
+    // Wide ones that go again: they lie on the finer sheet too, or a hill would cut them into pieces.
+    private const int MostLarge = 10;
+    private const float Large = 22;
+    private readonly List<Mark> _large = [];
     private readonly MultiMesh _wide;
     private bool _drew;
 
@@ -29,7 +33,7 @@ public sealed partial class StrikeMarks : MultiMeshInstance3D
         terrain.Teach(paint);
         Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = new PlaneMesh { Size = new Vector2(2, 2), SubdivideWidth = 7, SubdivideDepth = 7, Material = paint }, InstanceCount = Most, VisibleInstanceCount = 0 };
         CastShadow = ShadowCastingSetting.Off;
-        _wide = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = new PlaneMesh { Size = new Vector2(2, 2), SubdivideWidth = 39, SubdivideDepth = 39, Material = paint }, InstanceCount = MostBlasts, VisibleInstanceCount = 0 };
+        _wide = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = new PlaneMesh { Size = new Vector2(2, 2), SubdivideWidth = 39, SubdivideDepth = 39, Material = paint }, InstanceCount = MostBlasts + MostLarge, VisibleInstanceCount = 0 };
         AddChild(new MultiMeshInstance3D { Multimesh = _wide, CastShadow = ShadowCastingSetting.Off, CustomAabb = Landscape.Field(terrain.Land, new Vector3(-50, -20, -50), new Vector3(740, 80, 676)) });
         CustomAabb = Landscape.Field(terrain.Land, new Vector3(-50, -20, -50), new Vector3(740, 80, 676));
     }
@@ -38,6 +42,12 @@ public sealed partial class StrikeMarks : MultiMeshInstance3D
     /// <param name="now">Seconds of the match.</param>
     public void Burn(Kind kind, Vector3 place, float size, float now, float lasts)
     {
+        if (size > Large)
+        {
+            if (_large.Count == MostLarge) _large.RemoveAt(0);
+            _large.Add(new Mark(kind, place, size, now, lasts, GD.Randf() * Mathf.Tau));
+            return;
+        }
         _marks[_next] = new Mark(kind, place, size, now, lasts, GD.Randf() * Mathf.Tau);
         _next = (_next + 1) % Most;
         _used = Math.Max(_used, _next == 0 ? Most : _next);
@@ -80,12 +90,21 @@ public sealed partial class StrikeMarks : MultiMeshInstance3D
             _wide.SetInstanceTransform(shown, new Transform3D(new Basis(Vector3.Up, mark.Turn) * Basis.FromScale(new Vector3(mark.Size, 1, mark.Size)), mark.Place with { Y = 0 }));
             _wide.SetInstanceCustomData(shown++, new Color((int)mark.Kind, now - mark.Born, mark.Hot, mark.Washed));
         }
+        for (int n = 0; n < _large.Count; n++)
+        {
+            Mark mark = _large[n];
+            float age = now - mark.Born;
+            if (age > mark.Lasts) { _large.RemoveAt(n--); continue; }
+            if (age < 0) continue;
+            _wide.SetInstanceTransform(shown, new Transform3D(new Basis(Vector3.Up, mark.Turn) * Basis.FromScale(new Vector3(mark.Size, 1, mark.Size)), mark.Place with { Y = 0 }));
+            _wide.SetInstanceCustomData(shown++, new Color((int)mark.Kind, age, age / mark.Lasts, mark.Turn / Mathf.Tau));
+        }
         _wide.VisibleInstanceCount = shown;
     }
 
     public void Show(float now, float level)
     {
-        if (_blasts.Count > 0) ShowBlasts(now, level);
+        if (_blasts.Count + _large.Count > 0 || _wide.VisibleInstanceCount > 0) ShowBlasts(now, level);
         int shown = 0;
         // From the oldest to the newest, so that the hot end of a track lies on top.
         for (int k = 0; k < _used; k++)
