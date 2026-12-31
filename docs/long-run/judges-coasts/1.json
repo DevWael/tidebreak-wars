@@ -83,7 +83,7 @@
     "change": "Lay paved paths, market stalls and worn tracks between the houses."
    }
   ],
-  "broken": "shore at Flood, all four hours: a victory screen is shown instead of the coast, so it could not be judged. harbour at Flood, all hours: a wood stands in water at the lower left; perhaps meant as mangroves."
+  "broken": "harbour at Flood, all hours: a wood stands in water at the lower left; perhaps meant as mangroves."
  },
  "ember": {
   "land": 5,
@@ -126,7 +126,7 @@
     "change": "Lift the darkest shades on the banks with soft blue light."
    }
   ],
-  "broken": "shore at Flood, noon and storm: a victory screen is shown instead of the coast. shore from near, evening: strange blurred bright spots on the sand tips and over the water. home and harbour, storm: small dark dashes over the ground look like dirt, not rain."
+  "broken": "shore from near, evening: strange blurred bright spots on the sand tips and over the water. home and harbour, storm: small dark dashes over the ground look like dirt, not rain."
  },
  "estuary": {
   "land": 6,
@@ -169,7 +169,7 @@
     "change": "Light torches along the walls and at the gate."
    }
   ],
-  "broken": "shore at Flood, evening: a victory screen is shown instead of the coast. harbour, noon, evening and night: flat white patches with hard edges at the left border of the sea. shore from near, evening: a glaring white-gold spot on dry land, as if the ground were water."
+  "broken": "harbour, noon, evening and night: flat white patches with hard edges at the left border of the sea. shore from near, evening: a glaring white-gold spot on dry land, as if the ground were water."
  },
  "fjords": {
   "land": 6,
