@@ -4,17 +4,21 @@
 <tr><th colspan="2">Markhor</th></tr>
 <tr><td colspan="2"><img src="images/card-markhor.webp" width="310" alt="Markhor"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Pakistan">Pakistan</a></td></tr>
-<tr><td><b>Price</b></td><td>1,260</td></tr>
-<tr><td><b>Time</b></td><td>17 s</td></tr>
-<tr><td><b>Strength</b></td><td>620, light</td></tr>
+<tr><td><b>Cost</b></td><td>1,260</td></tr>
+<tr><td><b>Build time</b></td><td>17 s</td></tr>
+<tr><td><b>Health</b></td><td>620, light</td></tr>
 <tr><td><b>Speed</b></td><td>8.5 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>110 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Shield missiles<br>reaches 65 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Shield missiles<br>range 65 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**A truck that keeps the sky empty. Pakistan named it after a goat with great horns.**
+A truck that keeps the sky empty. Pakistan named it after a goat with great horns.
+
+<br clear="right">
+
+![Markhor up close](images/near-markhor.webp)
 
 ## What it is
 
@@ -22,16 +26,7 @@ Eight tubes at the back, a turning eye, and two twisted antennas in front that l
 
 It shoots down everything that flies, and every 4 seconds it also stops a missile or a rocket near it.
 
-- Shoots down one missile every 4 s
-- Stops missiles and rockets within 42 m
-
-<br clear="right">
-
-![Markhor from near](images/near-markhor.webp)
-
-## The plan
-
-![Markhor from the side, the front and above](images/plan-markhor.webp)
+![Markhor in battle](images/battle-markhor.webp)
 
 ## How to use it
 
@@ -40,19 +35,9 @@ It shoots down everything that flies, and every 4 seconds it also stops a missil
 - Before you attack a base with a [Dragon Battery](Dragon-Battery) or many rockets, take two.
 - It cannot shoot at the ground. Never send it alone.
 
-![Markhor in battle](images/battle-markhor.webp)
-
 ## What beats it and what it beats
 
-| Strong against | Weak against |
-| --- | --- |
-| All aircraft, missiles | Tanks, vehicles, soldiers |
-
 All aircraft, drones, missiles. Every tank, every vehicle and every soldier beats it.
-
-| Damage a second | Aircraft |
-| --- | ---: |
-| Shield missiles | **83** |
 
 ## At low and at high water
 
@@ -63,3 +48,17 @@ It has to be off the low ground when the sea comes. Aircraft do not wait for the
 - [Indus](Indus) and [Halberd](Halberd).
 - [Saltkeep](Saltkeep), which stands on low ground and fears aircraft.
 - [Crystal Spire](Crystal-Spire) against those who come on wheels.
+
+## Numbers
+
+**Strong against:** all aircraft, missiles  
+**Weak against:** tanks, vehicles, soldiers
+
+| Damage per second | Aircraft |
+| --- | ---: |
+| Shield missiles | **83** |
+
+- Shoots down a missile every 4 s
+- Shoots down missiles and rockets within 42 m
+
+![Markhor from the side, the front and above](images/plan-markhor.webp)

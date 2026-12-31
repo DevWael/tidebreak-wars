@@ -1,14 +1,14 @@
 [Coasts](Coasts) › **Amber Estuary**
 
-**The mouth of a cold river in autumn: grey mud, golden woods, and a gate of ice.**
+The mouth of a cold river in autumn: grey mud, golden woods, and a gate of ice.
 
 | Low water | High water |
 | --- | --- |
 | ![Amber Estuary at low water](images/coast-estuary-low.webp) | ![Amber Estuary at high water](images/coast-estuary-high.webp) |
 
-*The numbers are the start places. White squares are forts, the largest one is the fortress. An orange dot is a place where a vent can be: each match takes some of them.*
+*Numbers mark the start positions and white squares the forts; the biggest square is the fortress. Orange dots are possible vents. Only some of them are used in any one match.*
 
-**1,960 × 1,960 m, 8 start places, 5 forts**, one bridge
+**1,960 × 1,960 m, 8 start positions, 5 forts**, one bridge
 
 ## What decides here
 
@@ -37,10 +37,10 @@ Everybody a little. Whoever holds the bridge decides how the others drive.
 
 ## Forts
 
-**Old Shipyard** (the fortress), Pilot Battery, Raft Tower, Ropewalk Fort, Tar Kiln Ruin. What they do for you: [Places to capture](Places-to-capture).
+**Old Shipyard** (the fortress), Pilot Battery, Raft Tower, Ropewalk Fort, Tar Kiln Ruin. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![The wild land of this coast](images/shot-wild-forest-fire.jpg)
+![This coast's natural hazard](images/shot-wild-forest-fire.jpg)
 
-*The wild land of this coast*
+*This coast's natural hazard*
 
-More about it: [Wild land](Wild-land).
+How it works is explained under [Wild land](Wild-land).

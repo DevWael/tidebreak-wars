@@ -1,14 +1,14 @@
 [Coasts](Coasts) › **Ember Island**
 
-**One young volcano, black sand around it, and a fortress in its crater.**
+One young volcano, black sand around it, and a fortress in its crater.
 
 | Low water | High water |
 | --- | --- |
 | ![Ember Island at low water](images/coast-ember-low.webp) | ![Ember Island at high water](images/coast-ember-high.webp) |
 
-*The numbers are the start places. White squares are forts, the largest one is the fortress. An orange dot is a place where a vent can be: each match takes some of them.*
+*Numbers mark the start positions and white squares the forts; the biggest square is the fortress. Orange dots are possible vents. Only some of them are used in any one match.*
 
-**1,980 × 1,960 m, 8 start places, 5 forts**
+**1,980 × 1,960 m, 8 start positions, 5 forts**
 
 ## What decides here
 
@@ -36,10 +36,10 @@ Whoever likes narrow places: turrets, artillery, [Pakistan](Pakistan). Harbours 
 
 ## Forts
 
-**Crater Fortress** (the fortress), Sulphur Battery, Obsidian Tower, Cinder Fort, Bathhouse Ruin. What they do for you: [Places to capture](Places-to-capture).
+**Crater Fortress** (the fortress), Sulphur Battery, Obsidian Tower, Cinder Fort, Bathhouse Ruin. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![The wild land of this coast](images/shot-wild-volcano-2-wakes.jpg)
+![This coast's natural hazard](images/shot-wild-volcano-2-wakes.jpg)
 
-*The wild land of this coast*
+*This coast's natural hazard*
 
-More about it: [Wild land](Wild-land).
+How it works is explained under [Wild land](Wild-land).

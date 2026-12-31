@@ -1,14 +1,14 @@
 [Coasts](Coasts) › **Salt Coast**
 
-**A desert with a white lake in the middle. It is the fastest road of the coast, until it is a sea.**
+A desert with a white lake in the middle. It is the fastest road of the coast, until it is a sea.
 
 | Low water | High water |
 | --- | --- |
 | ![Salt Coast at low water](images/coast-salt-coast-low.webp) | ![Salt Coast at high water](images/coast-salt-coast-high.webp) |
 
-*The numbers are the start places. White squares are forts, the largest one is the fortress. An orange dot is a place where a vent can be: each match takes some of them.*
+*Numbers mark the start positions and white squares the forts; the biggest square is the fortress. Orange dots are possible vents. Only some of them are used in any one match.*
 
-**1,920 × 1,920 m, 8 start places, 5 forts**
+**1,920 × 1,920 m, 8 start positions, 5 forts**
 
 ## What decides here
 
@@ -36,10 +36,10 @@ Fast vehicles and hovercraft. Ships get over the reef only at high water, so a f
 
 ## Forts
 
-**Fortress of the Salt** (the fortress), Customs Rock, Cistern Tower, Canyon Watch, Fort of the Wells. What they do for you: [Places to capture](Places-to-capture).
+**Fortress of the Salt** (the fortress), Customs Rock, Cistern Tower, Canyon Watch, Fort of the Wells. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![The wild land of this coast](images/shot-wild-sand.jpg)
+![This coast's natural hazard](images/shot-wild-sand.jpg)
 
-*The wild land of this coast*
+*This coast's natural hazard*
 
-More about it: [Wild land](Wild-land).
+How it works is explained under [Wild land](Wild-land).

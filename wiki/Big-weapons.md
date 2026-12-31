@@ -14,19 +14,19 @@
 
 In the rules of the match you can switch off the nuclear missile alone, or all big weapons.
 
-| Weapon | Whose | Price | Warning | Works for | How you aim |
+| Weapon | Used by | Cost | Warning | Lasts | How you aim it |
 | --- | --- | ---: | ---: | ---: | --- |
-| **[Missile Silo](Missile-Silo)** | All | 3,500 | 15 s | at once | One click: a place |
-| **[Orbital Uplink](Orbital-Uplink)** | [United States](United-States) | 3,500 | 12 s | 4.5 s | A line that you draw |
-| **[Submarine Pen](Submarine-Pen)** | [France](France) | 3,500 | 14 s | 3 s | Three clicks: three places |
-| **[Thunder Gun](Thunder-Gun)** | [Germany](Germany) | 3,500 | 11 s | 20 s | A place, then it follows your mouse |
-| **[Sunflower Array](Sunflower-Array)** | [Ukraine](Ukraine) | 3,500 | 11 s | 16 s | A place, then it follows your mouse |
-| **[Monsoon Tower](Monsoon-Tower)** | [Pakistan](Pakistan) | 3,500 | 12 s | 20 s | One click: a place |
-| **[Bomber Base](Bomber-Base)** | [Russia](Russia) | 3,500 | 30 s | at once | One click: a place |
-| **[Dragon Battery](Dragon-Battery)** | [China](China) | 3,500 | 12 s | 12 s | One click: a place |
-| **[High Dam Sluice](High-Dam-Sluice)** | [Egypt](Egypt) | 3,500 | 12 s | 16 s | A way that you draw |
-| **[Ash Mast](Ash-Mast)** | [North Korea](North-Korea) | 3,500 | 11 s | 26 s | A way that you draw |
-| **[Drone Hive](Drone-Hive)** | [Iran](Iran) | 3,500 | 12 s | 18 s | One click: a place |
+| **[Missile Silo](Missile-Silo)** | All | 3,500 | 15 s | at once | Click a spot |
+| **[Orbital Uplink](Orbital-Uplink)** | [United States](United-States) | 3,500 | 12 s | 4.5 s | Draw a line |
+| **[Submarine Pen](Submarine-Pen)** | [France](France) | 3,500 | 14 s | 3 s | Click three spots |
+| **[Thunder Gun](Thunder-Gun)** | [Germany](Germany) | 3,500 | 11 s | 20 s | Click a spot, then steer it with the mouse |
+| **[Sunflower Array](Sunflower-Array)** | [Ukraine](Ukraine) | 3,500 | 11 s | 16 s | Click a spot, then steer it with the mouse |
+| **[Monsoon Tower](Monsoon-Tower)** | [Pakistan](Pakistan) | 3,500 | 12 s | 20 s | Click a spot |
+| **[Bomber Base](Bomber-Base)** | [Russia](Russia) | 3,500 | 30 s | at once | Click a spot |
+| **[Dragon Battery](Dragon-Battery)** | [China](China) | 3,500 | 12 s | 12 s | Click a spot |
+| **[High Dam Sluice](High-Dam-Sluice)** | [Egypt](Egypt) | 3,500 | 12 s | 16 s | Draw a path |
+| **[Ash Mast](Ash-Mast)** | [North Korea](North-Korea) | 3,500 | 11 s | 26 s | Draw a path |
+| **[Drone Hive](Drone-Hive)** | [Iran](Iran) | 3,500 | 12 s | 18 s | Click a spot |
 
 ## What always helps
 

@@ -1,45 +1,49 @@
-**For those who win against Easy and want more.**
+This page is for when you can beat Easy and want to know why Medium still beats you.
 
 ## Money
 
-- Your main building earns 150 a minute by itself. A vent earns {brine-extractor.income}, or three quarters of it when there is gold on the map.
-- An [[Oil Refinery]] is safe inside the base, but each further one earns less: the second three quarters, the third about half.
-- Gold lies on coasts with more than two start places. It is the most money and the most trouble. Put a turret at the field, and look after the truck: [[Gold Runner]], [[Gold Crawler]].
-- When you have more than 2,000 and nothing to buy, you need another factory.
-- Selling a building pays half of its price. A turret that is far behind the front is money.
+Your main building makes 150 a minute. A vent makes {brine-extractor.income}, or about three quarters of that on coasts with gold, so vents are where your money comes from early on.
 
-## Army
+An [[Oil Refinery]] is the safe option because it sits inside your base, but the returns drop quickly. The second one earns three quarters as much as the first and the third about half, so think of the first two as worth having and the rest as a way to use up spare cash.
 
-- **Mix it.** Tanks in front, soldiers with rockets behind them, one or two vehicles against aircraft, something that repairs.
-- **Do not send them one by one.** Set the meeting point of the factory behind a turret and go when ten are there.
-- Hold **Shift** while you give orders and they become a list: go here, then there, then attack.
-- **Hold both mouse buttons and drag** a line: they stand along it.
-- **D** drives backwards. The thick armour stays in front.
-- Go for the turrets with artillery, for the artillery with something fast.
-- Units that have destroyed 2, 4 and 7 times their own price rise in rank. At the highest one they do 20% more damage and repair themselves. An old tank is worth going home for.
+Gold pays best and needs the most looking after. The truck ([[Gold Runner]] or [[Gold Crawler]]) drives back and forth on its own and is an obvious target. Put a turret by the field.
 
-## The sea
+If you have more than 2,000 in the bank and nothing to spend it on, you need another factory. You can also sell buildings for half their price, which is a sensible end for a turret the front has left behind.
 
-- Ships have to be there when the water comes. Order them at low water.
-- Turrets on low ground need sea legs.
-- Mines lie well at the end of a ford. High water clears them, so lay them again.
-- The enemy knows the clock, too. The best moment for him is when your army stands on the wrong side.
+## Fighting
 
-## Base
+Tanks need company. A decent group has tanks in front, rocket soldiers behind them, a vehicle or two that can shoot at aircraft, and something that repairs.
 
-- Power plants in two places.
-- A wall costs little and holds tanks for a moment, in front of your turrets. A click on it makes a gate.
-- One turret against aircraft beside the power, one beside the money.
-- Take the [[Places to capture]] near you. An oil rig pays for a tank every few minutes.
+It should also arrive together. By default each new tank sets off alone, so set the factory's meeting point behind one of your turrets and wait until you have about ten.
 
-## Against the big weapons
+Use artillery on turrets, and something fast on enemy artillery. If a fight is going against you, hold **D** and click behind you to reverse out. Tanks have their thickest armour at the front, and turning round shows the enemy the back.
 
-- You hear and see when somebody builds one. The first shot comes at the earliest five minutes later. That is your time.
-- The first strike goes where most stands. Leave space between buildings.
-- When the siren sounds, leave the red circle. All about it: [[Big weapons]].
+Look after units that survive. They go up a rank after destroying 2, 4 and 7 times their own price, and at the top rank they do 20% more damage and slowly repair themselves.
 
-## Looking and hearing
+Two controls that are easy to miss: hold **Shift** to queue up several orders, and drag with both mouse buttons to spread a group out along a line.
 
-- [[Lighthouse]], [[Radio Mast]], aircraft that fly over, soldiers on a hill: whoever sees first shoots first.
-- An army in a wood is not seen from far. Yours neither.
-- Fog and night change how far you see: [[Weather]].
+## Working with the tide
+
+Order ships at low water so that they're finished when the sea comes in. If you wait until you can see the water, most of high water is over before you have a fleet.
+
+Mines at the far end of a ford are very effective against an army hurrying home, but high water removes them, so you have to lay them again.
+
+The computer reads the same clock you do. When your army is on the wrong side of the water, expect a visit.
+
+## Your base
+
+Split your power plants between two places. If they are all in one corner, a single raid turns off your turrets as well.
+
+A length of wall in front of the turrets is cheap and holds tanks up while they're being shot at. Click a piece of it to turn it into a gate. For aircraft, one anti-air turret by the power and another by the money covers what they usually go for.
+
+See whether any of the [[Places to capture]] are close to you. An oil rig is well worth a squad of soldiers.
+
+## Scouting
+
+Your units can often shoot further than they can see in fog, at night or over a hill. A cheap drone or a squad on high ground fixes that, and a [[Lighthouse]] or [[Radio Mast]] is better still. Woods hide whole armies, so look before you drive past one. [[Weather]] has the details.
+
+## Big weapons
+
+You'll be told when someone starts building one, and the first shot is at least five minutes away. If you can reach it in that time, attack it.
+
+If you can't, spread out. The computer aims at the densest part of your base. When the siren goes, move everything that can move out of the red circle. There's more on each of them under [[Big weapons]].

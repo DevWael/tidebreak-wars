@@ -1,56 +1,53 @@
-**You need one hand on the mouse, a few keys, and about half an hour.**
+This page takes you through a first match against an easy opponent. Allow about half an hour. You need the mouse and very few keys.
 
-![The first minute: a main building, a few units, gold on the left and the build menu on the right](images/shot-second-stranger-first-match.jpg)
+![The first minute of a match. Your main building and a few units, gold on the left, the build menu on the right](images/shot-second-stranger-first-match.jpg)
 
-*The first minute: a main building, a few units, gold on the left and the build menu on the right*
+*The first minute of a match. Your main building and a few units, gold on the left, the build menu on the right*
 
-## Before you begin
+## Starting
 
-The very first time, **PLAY** starts the first mission. You get an army at once, and you do not have to build. It is a good beginning.
+The very first time you press **PLAY**, the game puts you in the first mission. You get an army straight away and don't have to build anything, so it's a gentle way to learn how units move and shoot. Once you've done that mission, PLAY takes you to the set-up for a normal match. If you'd rather skip it, press **MORE** first and then **PLAY**.
 
-For a match with a base press **MORE** first and then **PLAY**. After your first mission PLAY leads there by itself. Take the enemy on **Easy** and leave everything else as it is. For the country there is no wrong choice: [France](France) and the [United States](United-States) are easy to understand, [Russia](Russia) forgives many mistakes.
+In the set-up, put the enemy on **Easy** and leave the rest alone. You can pick any country. [France](France) and the [United States](United-States) are the easiest to get your head round, and [Russia](Russia) is good if you expect to make mistakes, because its tanks can take a lot of punishment.
 
-The first match shows hints at the left side. Follow them if you like.
+Hints appear on the left during your first match. They are worth following.
 
-## The first five minutes
+## Building a base
 
-You begin with a main building, a few units and 6,000 money.
+You start with a main building, a few units and 6,000 money. The names below are the NATO buildings, with the Soviet ones in brackets.
 
-1. **Power.** Press **E** for the buildings and order a [Fusion Plant](Fusion-Plant) (Soviet Union: [Heat Plant](Heat-Plant)). When it says READY, click it and then click the ground near your main building.
-2. **Money.** Order a [Brine Extractor](Brine-Extractor) ([Extractor Bunker](Extractor-Bunker)). It goes on a vent, the steaming spot with a ring. Send your vehicles there first: the vent must be yours before you can build on it.
-3. **Soldiers.** [Barracks](Barracks) ([Drill Hall](Drill-Hall)). Make two squads and send one to the next vent.
-4. **Tanks.** [War Hangar](War-Hangar) ([Foundry](Foundry)). From now on it should never stand still.
-5. **Money again.** A second and a third vent. Where there is gold (on coasts with more than two start places), build a [Gold Refinery](Gold-Refinery) ([Gold Smelter](Gold-Smelter)) beside it. A gold truck comes with it.
+1. Press **E** to open the buildings and order a [Fusion Plant](Fusion-Plant) ([Heat Plant](Heat-Plant)). When it says READY, click it, then click a spot near your main building. Everything else needs the power it makes.
+2. Send your vehicles to the nearest vent, which is the steaming spot with a ring around it. You can only build there once the vent is yours, and that takes a unit standing on it for a few seconds. Then put a [Brine Extractor](Brine-Extractor) ([Extractor Bunker](Extractor-Bunker)) on it. This is your first real income.
+3. Build a [Barracks](Barracks) ([Drill Hall](Drill-Hall)) and train two squads. Send one of them ahead to claim the next vent.
+4. Build a [War Hangar](War-Hangar) ([Foundry](Foundry)) and keep it busy from then on.
+5. Take a second and a third vent. On coasts with more than two start positions there is gold as well. A [Gold Refinery](Gold-Refinery) ([Gold Smelter](Gold-Smelter)) next to it comes with a truck that does the collecting.
 
-## Minute five to ten
+To get proper tanks you also need a [Radar Uplink](Radar-Uplink) ([Tech Works](Tech-Works)).
 
-- Make five or six [Halberds](Halberd) or [Bulwarks](Bulwark) and a few squads.
-- Two turrets where the enemy will come: a [Sentinel Turret](Sentinel-Turret) or a [Pillbox](Pillbox). One against aircraft: a [Skyguard Battery](Skyguard-Battery) or a [Flak Tower](Flak-Tower).
-- Look at the clock at the top. The sea leaves, and a new way opens. **Hold V** to see where.
+## Getting ready to fight
 
-## The first attack
+By about ten minutes you want five or six [Halberds](Halberd) or [Bulwarks](Bulwark) and a few squads to walk with them. Put two turrets ([Sentinel Turret](Sentinel-Turret) or [Pillbox](Pillbox)) on the side the enemy will come from, and one [Skyguard Battery](Skyguard-Battery) or [Flak Tower](Flak-Tower) for aircraft.
 
-Press **Q** for the whole army, then **A**, then click a place at the enemy. With **A** they fight on the way. With a right-click alone they drive on and are shot.
+Keep an eye on the clock at the top of the screen, which shows what the sea is doing. Hold **V** to see which ground is about to flood.
 
-If it goes wrong: **B**. They go home, and the factory repairs them.
+## Your first attack
 
-When the clock says that the sea comes, bring everybody back to high ground or into the base of the enemy. Do not leave them between.
+Press **Q** to select the whole army, then **A**, then click somewhere in the enemy base. The **A** matters. It tells your units to stop and fight whatever they meet, whereas a plain right-click makes them drive on while they are being shot at.
 
-## How one wins
+If it goes badly, press **B**. Everyone retreats, and the factory repairs the vehicles that make it back, which is much cheaper than losing them.
 
-Destroy every building that makes something, and the base vehicles. The main building first: without it no other buildings can be built, until there is a new one.
+Attack early in low water so there is time to finish. If the clock says the sea is coming and you're still fighting, get everyone onto high ground, either yours or the enemy's. Tanks caught in between will drown.
 
-## Ten things that every beginner learns too late
+You win when the enemy has no building left that can produce anything, and no base vehicle. Go for the main building first. Until it is replaced they can't put up any other buildings.
 
-1. Money that lies around wins nothing. Spend it.
-2. Power below zero makes everything slow, and turrets stop.
-3. The small red ring on the small map is an attack. **Space** jumps there.
-4. Soldiers in a house are hard to get out.
-5. Repair buildings: **C**, then click.
-6. Engineers take buildings of the enemy. They cost 500.
-7. A tank without soldiers beside it dies to rockets.
-8. Aircraft need an airfield to load again.
-9. Pressing on a picture twice orders two.
-10. **P** stops the time, and you can still give orders.
+## Things that catch new players out
 
-Then: [Tips](Tips), [Keys](Keys) and [What beats what](What-beats-what).
+- Having a lot of money saved up is a bad sign. If you can't spend it fast enough, build another factory.
+- If you use more power than you make, everything slows down and your turrets stop shooting.
+- A red ring on the small map means something of yours is under attack. **Space** takes you there.
+- Tanks on their own lose to soldiers with rockets. Always send a few rifle squads along.
+- Damaged buildings don't mend themselves. Press **C** and click one to repair it.
+- Soldiers inside a house take far less damage. Don't waste rifles on them; burn them out or shell the house.
+- You can press **P** at any time to stop the clock and give orders in peace.
+
+When Easy stops being a challenge, read [Tips](Tips) and [What beats what](What-beats-what). All the controls are under [Keys](Keys).

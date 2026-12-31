@@ -4,54 +4,36 @@
 <tr><th colspan="2">Humpback</th></tr>
 <tr><td colspan="2"><img src="images/card-humpback.webp" width="310" alt="Humpback"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>1,000</td></tr>
-<tr><td><b>Time</b></td><td>16 s</td></tr>
-<tr><td><b>Strength</b></td><td>820, aircraft</td></tr>
+<tr><td><b>Cost</b></td><td>1,000</td></tr>
+<tr><td><b>Build time</b></td><td>16 s</td></tr>
+<tr><td><b>Health</b></td><td>820, aircraft</td></tr>
 <tr><td><b>Speed</b></td><td>15 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>90 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-**A flying whale with room for six squads.**
+The Humpback is the Soviet transport helicopter. It holds six squads or three vehicles, which is two squads more than NATO's [Haversack](Haversack) can take, and it's tougher but slower.
 
-## What it is
+Select the units you want to move and right-click the helicopter to load them. **X** lets everyone out again.
 
-Riveted steel, a broad mouth in front that opens, a row of round windows. It is larger, tougher and slower than the one of NATO, and it carries six squads or three vehicles.
+It earns its place with the soldiers who are too slow to walk anywhere. [Volt Troopers](Volt-Trooper) and [Stokers](Stoker) are strong once they arrive, and on foot that can take most of a low water. [Sappers](Sappers) are a good load too if you are after buildings.
 
-- Flies 13 m above the ground
-- Nobody can take it over
-- 6 places for others
+Set down a little short of the target, out of sight of the turrets, and let them walk the rest. With 820 health the Humpback won't last long over a [Skyguard Battery](Skyguard-Battery), and if it's shot down full you lose everybody inside. Send a [Comet](Comet) or two with it if the enemy has fighters, then bring it straight home, since it has no weapon and is no use once it is empty.
+
+High water is a good time for a landing. The enemy's tanks can't cross the low ground to get to you, and you don't need it.
 
 <br clear="right">
 
-![Humpback from near](images/near-humpback.webp)
-
-## The plan
-
-![Humpback from the side, the front and above](images/plan-humpback.webp)
-
-## How to use it
-
-- Right-click it with others selected: they get in. **X** lets everybody out.
-- Bring [volt troopers](Volt-Trooper) and [stokers](Stoker) behind the lines. They are too slow to walk.
-- Land where no turret looks, then walk the last part.
-- Two of them bring an army.
-- Fly home at once. Nobody waits with an open mouth.
+![Humpback up close](images/near-humpback.webp)
 
 ![Humpback in battle](images/battle-humpback.webp)
 
-## What beats it and what it beats
+## Numbers
 
-**Weak against:** Turrets against aircraft, fighters
+**Weak against:** turrets against aircraft, fighters
 
-Turrets against aircraft and fighters. It has no weapon.
+- Flies 13 m above the ground
+- Can't be taken over by the enemy
+- Carries 6 squads, or 3 vehicles
 
-## At low and at high water
-
-At high water it lands on every beach that is still there.
-
-## Good together with
-
-- [Grenadiers](Grenadiers) and [Sappers](Sappers).
-- [Comet](Comet) on the way.
-- [Codebreaker](Codebreaker), as a passenger with a purpose.
+![Humpback from the side, the front and above](images/plan-humpback.webp)

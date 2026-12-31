@@ -10,19 +10,13 @@
 <tr><td><b>Upgrade</b></td><td>Marker Shells<br><sub>Units hit by a vehicle take 25% more damage</sub></td></tr>
 </table>
 
-**It hits from far away and is somewhere else when you look.**
-
-France likes distance. Its long guns reach further than others, its truck shoots and leaves, and its gun at home lies under the ground until it is needed.
-
-When something does come close, there is the [Blade Dancer](Blade-Dancer), who has been waiting for exactly that. At sea the [Ricochet](Ricochet) never stops, and in the air one light jet does the work of two.
-
-Brown and green paint, a feather here and there, and a certain opinion about how a thing should look.
+It hits from far away and is somewhere else when you look.
 
 <br clear="right">
 
 ![The army of France](images/army-france.webp)
 
-## Only here
+## Only in France
 
 <table>
 <tr>
@@ -38,11 +32,19 @@ Brown and green paint, a feather here and there, and a certain opinion about how
 </tr>
 </table>
 
-## The commander
+Everything else comes from the [NATO list](NATO).
+
+## The country
+
+France likes distance. Its long guns reach further than others, its truck shoots and leaves, and its gun at home lies under the ground until it is needed.
+
+When something does come close, there is the [Blade Dancer](Blade-Dancer), who has been waiting for exactly that. At sea the [Ricochet](Ricochet) never stops, and in the air one light jet does the work of two.
+
+Brown and green paint, a feather here and there, and a certain opinion about how a thing should look.
+
+## Solène Courvallon
 
 <img align="left" src="images/commander-france.webp" width="220" alt="Solène Courvallon">
-
-### Solène Courvallon
 
 She has drawn every coast of this war herself, and the pencil is still behind her ear. One eyebrow stands higher than the other. She is polite, exact and never in a hurry.
 
@@ -66,5 +68,3 @@ She keeps her distance and lets the long guns talk. She takes what lies in front
 - Shoot her drones down. Without eyes her artillery is blind.
 - She gives way. Hold the outer places, and she has less each time.
 - Drones on a sweep find the [Vanishing Gun](Vanishing-Gun).
-
-Everything else it shares with its union: [NATO](NATO).

@@ -10,19 +10,13 @@
 <tr><td><b>Upgrade</b></td><td>Repair Arms<br><sub>Vehicles repair themselves all the time and also in battle</sub></td></tr>
 </table>
 
-**The best tanks, and somebody who repairs them.**
-
-Germany builds few things and builds them well. Its [Panther](Panther) beats a [Halberd](Halberd) in a duel. Against a [Bulwark](Bulwark) it needs its longer reach: from near, the Bulwark wins. When it does not win, it drives home, and tomorrow it is there again.
-
-Vehicles repair themselves here when nobody shoots at them, and repairs go faster than elsewhere. With the upgrade they do it even in a fight.
-
-What does not drive stands in front with a shield, or watches with an eye as large as a door.
+The best tanks, and somebody who repairs them.
 
 <br clear="right">
 
 ![The army of Germany](images/army-germany.webp)
 
-## Only here
+## Only in Germany
 
 <table>
 <tr>
@@ -38,11 +32,19 @@ What does not drive stands in front with a shield, or watches with an eye as lar
 </tr>
 </table>
 
-## The commander
+Everything else comes from the [NATO list](NATO).
+
+## The country
+
+Germany builds few things and builds them well. Its [Panther](Panther) beats a [Halberd](Halberd) in a duel. Against a [Bulwark](Bulwark) it needs its longer reach: from near, the Bulwark wins. When it does not win, it drives home, and tomorrow it is there again.
+
+Vehicles repair themselves here when nobody shoots at them, and repairs go faster than elsewhere. With the upgrade they do it even in a fight.
+
+What does not drive stands in front with a shield, or watches with an eye as large as a door.
+
+## Henning Brinkwerth
 
 <img align="left" src="images/commander-germany.webp" width="220" alt="Henning Brinkwerth">
-
-### Henning Brinkwerth
 
 Glasses, a folding rule in the pocket, a pencil beside it. He measures things that others guess. The hall where his tanks are repaired is his favourite place, and he knows all people there by name.
 
@@ -66,5 +68,3 @@ A quarter of his army is heavy tanks. Those that are hurt drive home, and the ot
 - Many cheap soldiers with rockets are better than your best tank.
 - Artillery and lightning against the [Iron Watch](Iron-Watch).
 - He wants dry ground. High water is your time.
-
-Everything else it shares with its union: [NATO](NATO).

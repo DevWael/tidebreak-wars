@@ -10,17 +10,13 @@
 <tr><td><b>Upgrade</b></td><td>Leaf Nets<br><sub>Vehicles that stand still are hard to see. First shot: +80% damage</sub></td></tr>
 </table>
 
-**It comes from the sea, before it is light.**
-
-Its ships and hovercraft are faster than others, and its soldiers cost less. It fights at the shore, at places where nobody has put a guard.
-
-A boat that drives up the beach. A diver, a miner, a turtle of steel. Two old aircraft that fly below the radar. Much of it is cheap, and most of it is not seen until it is there.
+It comes from the sea, before it is light.
 
 <br clear="right">
 
 ![The army of North Korea](images/army-north-korea.webp)
 
-## Only here
+## Only in North Korea
 
 <table>
 <tr>
@@ -36,11 +32,17 @@ A boat that drives up the beach. A diver, a miner, a turtle of steel. Two old ai
 </tr>
 </table>
 
-## The commander
+Everything else comes from the [Soviet Union list](Soviet-Union).
+
+## The country
+
+Its ships and hovercraft are faster than others, and its soldiers cost less. It fights at the shore, at places where nobody has put a guard.
+
+A boat that drives up the beach. A diver, a miner, a turtle of steel. Two old aircraft that fly below the radar. Much of it is cheap, and most of it is not seen until it is there.
+
+## Ryu Hae-sol
 
 <img align="left" src="images/commander-north-korea.webp" width="220" alt="Ryu Hae-sol">
-
-### Ryu Hae-sol
 
 Young, awake, a white cap, a whistle on a white cord. The whistle is for her boats. She writes her reports herself, also the bad ones, and she praises whoever has deserved it.
 
@@ -64,5 +66,3 @@ She comes with the rising water: ships, hovercraft and landings, twice as often 
 - Scouts, drones and [radar](Radar-Uplink): most of her army lives from not being seen.
 - Turrets beside what is important, not only at the front.
 - In an open fight on dry ground she is weaker than others.
-
-Everything else it shares with its union: [Soviet Union](Soviet-Union).

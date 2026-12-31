@@ -10,17 +10,13 @@
 <tr><td><b>Upgrade</b></td><td>Salt Shells<br><sub>Units hit by a vehicle are 45% slower and take 15% more damage</sub></td></tr>
 </table>
 
-**Nothing uninvited stays in the sky, and the money comes in.**
-
-Pakistan has the best shield against everything that flies. Its [Markhor](Markhor) shoots down aircraft and the missiles that they leave behind. Its defences cost 10% less.
-
-So the base stands early and stands well, and time works for it. On the ground there is a tank that swims, soldiers who climb, and rock salt that makes everybody slow.
+Nothing uninvited stays in the sky, and the money comes in.
 
 <br clear="right">
 
 ![The army of Pakistan](images/army-pakistan.webp)
 
-## Only here
+## Only in Pakistan
 
 <table>
 <tr>
@@ -36,11 +32,17 @@ So the base stands early and stands well, and time works for it. On the ground t
 </tr>
 </table>
 
-## The commander
+Everything else comes from the [NATO list](NATO).
+
+## The country
+
+Pakistan has the best shield against everything that flies. Its [Markhor](Markhor) shoots down aircraft and the missiles that they leave behind. Its defences cost 10% less.
+
+So the base stands early and stands well, and time works for it. On the ground there is a tank that swims, soldiers who climb, and rock salt that makes everybody slow.
+
+## Sarmad Tanoli
 
 <img align="left" src="images/commander-pakistan.webp" width="220" alt="Sarmad Tanoli">
-
-### Sarmad Tanoli
 
 The oldest of the ten, a green beret, a white beard, a piece of salt on a string: it comes from the mine where his grandfather worked. He offers tea before a battle and means it.
 
@@ -64,5 +66,3 @@ He is in no hurry. He takes more vents than others and on Easy and Admiral lets 
 - Do not send aircraft. Send tanks and artillery.
 - Each vent that you take from him counts twice, because he has counted on it.
 - Artillery and ships reach over the salt.
-
-Everything else it shares with its union: [NATO](NATO).

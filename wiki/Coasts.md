@@ -2,7 +2,7 @@
 
 Choose the coast before the match. Take one of the start places, or let the game choose. With two players it puts them near each other, so that the way is not too long.
 
-|  | Coast | Start places | Size | Forts | Bridges |
+|  | Coast | Start positions | Size | Forts | Bridges |
 | --- | --- | ---: | ---: | ---: | ---: |
 | [<img src="images/coast-storm-coast-low.webp" width="220" alt="Storm Coast at low water">](Storm-Coast) | **[Storm Coast](Storm-Coast)**<br>Atlantic coast. Cliffs, beaches and an old sea fort. | 8 | 1,776 × 1,920 m | 9 | 2 |
 | [<img src="images/coast-salt-coast-low.webp" width="220" alt="Salt Coast at low water">](Salt-Coast) | **[Salt Coast](Salt-Coast)**<br>Desert with a salt lake. In low water the fastest way. Beware of quicksand. | 8 | 1,920 × 1,920 m | 5 | — |

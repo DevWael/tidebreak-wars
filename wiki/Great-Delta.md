@@ -1,14 +1,14 @@
 [Coasts](Coasts) › **Great Delta**
 
-**A dozen rivers, rice, and nine bridges. At high water a tank needs a bridge, and a bridge can burn.**
+A dozen rivers, rice, and nine bridges. At high water a tank needs a bridge, and a bridge can burn.
 
 | Low water | High water |
 | --- | --- |
 | ![Great Delta at low water](images/coast-great-delta-low.webp) | ![Great Delta at high water](images/coast-great-delta-high.webp) |
 
-*The numbers are the start places. White squares are forts, the largest one is the fortress. An orange dot is a place where a vent can be: each match takes some of them.*
+*Numbers mark the start positions and white squares the forts; the biggest square is the fortress. Orange dots are possible vents. Only some of them are used in any one match.*
 
-**2,000 × 1,840 m, 8 start places, 6 forts**, 9 bridges
+**2,000 × 1,840 m, 8 start positions, 6 forts**, 9 bridges
 
 ## What decides here
 
@@ -37,10 +37,10 @@ Artillery, which reaches a bridge from far. Hovercraft and soldiers, which slip 
 
 ## Forts
 
-**City of the Nine Arms** (the fortress), Heron Rock, Stone Ferry, Fork Fort, Lotus Tower, Mouth Fort. What they do for you: [Places to capture](Places-to-capture).
+**City of the Nine Arms** (the fortress), Heron Rock, Stone Ferry, Fork Fort, Lotus Tower, Mouth Fort. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![The wild land of this coast](images/shot-wild-great-delta.jpg)
+![This coast's natural hazard](images/shot-wild-great-delta.jpg)
 
-*The wild land of this coast*
+*This coast's natural hazard*
 
-More about it: [Wild land](Wild-land).
+How it works is explained under [Wild land](Wild-land).

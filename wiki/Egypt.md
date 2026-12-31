@@ -10,17 +10,13 @@
 <tr><td><b>Upgrade</b></td><td>Sun Dishes<br><sub>Who is hit by a vehicle shoots 40% slower</sub></td></tr>
 </table>
 
-**No water has stopped its engineers yet.**
-
-Egypt has lived with a rising and falling river for some thousand years, so the tide is nothing new. Its tanks wade through shallow water at full speed, sea legs cost half, and the [Crossing Rig](Crossing-Rig) holds tanks above the sea.
-
-The rest is sun and sand: a chariot with a burning beam, a barge with a mirror, a lighthouse that looks back, and a man who makes a storm.
+No water has stopped its engineers yet.
 
 <br clear="right">
 
 ![The army of Egypt](images/army-egypt.webp)
 
-## Only here
+## Only in Egypt
 
 <table>
 <tr>
@@ -36,11 +32,17 @@ The rest is sun and sand: a chariot with a burning beam, a barge with a mirror, 
 </tr>
 </table>
 
-## The commander
+Everything else comes from the [Soviet Union list](Soviet-Union).
+
+## The country
+
+Egypt has lived with a rising and falling river for some thousand years, so the tide is nothing new. Its tanks wade through shallow water at full speed, sea legs cost half, and the [Crossing Rig](Crossing-Rig) holds tanks above the sea.
+
+The rest is sun and sand: a chariot with a burning beam, a barge with a mirror, a lighthouse that looks back, and a man who makes a storm.
+
+## Hatem Elgisrawy
 
 <img align="left" src="images/commander-egypt.webp" width="220" alt="Hatem Elgisrawy">
-
-### Hatem Elgisrawy
 
 A yellow hard hat with wet paint on it, paint on his cheek as well, a great moustache. He is loud and glad about everybody. He builds bridges, and between two bridges he leads an army.
 
@@ -64,5 +66,3 @@ He moves when the water moves. His tanks set off while the sea still leaves, his
 - Keep your army on high ground when his dam is ready.
 - Many small targets against mirrors.
 - Look for the rig in the middle of his tanks. When it falls, the sea does the rest.
-
-Everything else it shares with its union: [Soviet Union](Soviet-Union).

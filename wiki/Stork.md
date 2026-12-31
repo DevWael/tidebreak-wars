@@ -4,15 +4,19 @@
 <tr><th colspan="2">Stork</th></tr>
 <tr><td colspan="2"><img src="images/card-stork.webp" width="310" alt="Stork"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Ukraine">Ukraine</a></td></tr>
-<tr><td><b>Price</b></td><td>750</td></tr>
-<tr><td><b>Time</b></td><td>13 s</td></tr>
-<tr><td><b>Strength</b></td><td>420, aircraft</td></tr>
+<tr><td><b>Cost</b></td><td>750</td></tr>
+<tr><td><b>Build time</b></td><td>13 s</td></tr>
+<tr><td><b>Health</b></td><td>420, aircraft</td></tr>
 <tr><td><b>Speed</b></td><td>13 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>90 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-**It brings good things and lands on one leg, nearly.**
+It brings good things and lands on one leg, nearly.
+
+<br clear="right">
+
+![Stork up close](images/near-stork.webp)
 
 ## What it is
 
@@ -20,24 +24,7 @@ White and blue, a long orange beak, floats like long feet, and a parcel. It land
 
 It has no weapon at all. It is the most friendly aircraft of the war.
 
-- Flies 12 m above the ground
-- Can land anywhere. On the ground tanks hit it too
-- On the ground it repairs friends within 26 m
-- Friends within 26 m: loads 30% faster near the crate
-
-## Its special ability
-
-**Drop Crate** (key **F**). Friends nearby load 30% faster for 30 seconds.
-
-Lasts 1 s; ready again after 40 s; works 20 m around.
-
-<br clear="right">
-
-![Stork from near](images/near-stork.webp)
-
-## The plan
-
-![Stork from the side, the front and above](images/plan-stork.webp)
+![Stork in battle](images/battle-stork.webp)
 
 ## How to use it
 
@@ -46,11 +33,7 @@ Lasts 1 s; ready again after 40 s; works 20 m around.
 - Drop the crate just before the fight: friends near it load faster for 30 seconds.
 - Leave before the visitors come.
 
-![Stork in battle](images/battle-stork.webp)
-
 ## What beats it and what it beats
-
-**Weak against:** Everybody
 
 Everybody beats it.
 
@@ -63,3 +46,16 @@ It lands on water too, so it can repair ships and tanks from the same place.
 - [Steppe Raider](Steppe-Raider) and [Wind Rider](Wind-Rider).
 - [Hearthlight](Hearthlight) at sea.
 - [Wagon Fort](Wagon-Fort), as a place to land in.
+
+## Numbers
+
+**Drop Crate** (key **F**): friends nearby load 30% faster for 30 seconds. Lasts 1 s; can be used again after 40 s; reaches 20 m around the unit.
+
+**Weak against:** everybody
+
+- Flies 12 m above the ground
+- Can land anywhere, but tanks can hit it on the ground
+- On the ground it repairs friends within 26 m
+- Friends within 26 m: loads 30% faster near the crate
+
+![Stork from the side, the front and above](images/plan-stork.webp)

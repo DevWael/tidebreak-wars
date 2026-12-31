@@ -1,27 +1,24 @@
 [Coasts](Coasts) › **Coral Isles**
 
-**Green islands around a warm sea. The wettest coast of all.**
+Coral Isles is a ring of green islands around a shallow sea full of reefs. It's the wettest of the eight coasts, and if you only build tanks here you'll spend half the match waiting.
 
 | Low water | High water |
 | --- | --- |
 | ![Coral Isles at low water](images/coast-coral-low.webp) | ![Coral Isles at high water](images/coast-coral-high.webp) |
 
-*The numbers are the start places. White squares are forts, the largest one is the fortress. An orange dot is a place where a vent can be: each match takes some of them.*
+*Numbers mark the start positions and white squares the forts; the biggest square is the fortress. Orange dots are possible vents. Only some of them are used in any one match.*
 
-**2,000 × 1,880 m, 8 start places, 5 forts**
+**2,000 × 1,880 m, 8 start positions, 5 forts**
 
-## What decides here
+## How it plays
 
-Being in the right place when the water changes. At high water every island is alone. At low water the reefs join them.
+At low water the reefs dry out and join the islands together. Tanks can cross, but slowly, and there's no cover on the way. At high water every island is on its own, and only ships, hovercraft and aircraft can reach you.
 
-- **At low water** tanks cross on the reefs. They are slow there, and there is nothing to hide behind.
-- **The deep pools** never fall dry. Ships that did not leave in time lie in them like fish in a bucket. Shoot at them from the reef.
-- **At high water** all of it is open sea. Then only ships, hovercraft and aircraft get to you.
-- **Mangrove and jungle** hide soldiers. Tanks cannot get into the one and hardly through the other.
+Get a [Naval Yard](Naval-Yard) or [Dry Dock](Dry-Dock) up early. Then watch the deep blue pools between the reefs when the sea goes out. They never dry up, so ships that leave it too late are trapped there until the water returns, and tanks on the reef can shoot at them. Try to do that to the enemy and not to yourself.
 
-## Who feels at home
+Soldiers can hide in the mangrove and the jungle. Tanks can't enter mangrove at all and take forever to get through jungle, so it's worth walking a few squads along the edge before you drive past.
 
-[North Korea](North-Korea) and [Iran](Iran), who are good with small boats, and everybody with a fleet. A pure army of tanks waits half of the time. Build a [Naval Yard](Naval-Yard) or a [Dry Dock](Dry-Dock) early.
+[North Korea](North-Korea) and [Iran](Iran) suit this map because of their small boats, but anyone with a decent fleet will do well.
 
 ## The land
 
@@ -36,10 +33,10 @@ Being in the right place when the water changes. At high water every island is a
 
 ## Forts
 
-**Pearl Fortress** (the fortress), Heron Battery, Lantern Tower, Clove Fort, Old Spice Fort. What they do for you: [Places to capture](Places-to-capture).
+**Pearl Fortress** (the fortress), Heron Battery, Lantern Tower, Clove Fort, Old Spice Fort. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![The wild land of this coast](images/shot-wild-whirlwind.jpg)
+![This coast's natural hazard](images/shot-wild-whirlwind.jpg)
 
-*The wild land of this coast*
+*This coast's natural hazard*
 
-More about it: [Wild land](Wild-land).
+How it works is explained under [Wild land](Wild-land).

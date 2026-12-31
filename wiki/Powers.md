@@ -16,7 +16,7 @@ You choose twice in a match, and both choices are free. The first one opens at 1
 
 In the first choice all three are offered. In the second, Hold the tide is always there, with two of the other three. Which two is the same for everybody in the match.
 
-| Power | Choice | Points | Circle | Works for | Then rests | What it does | What helps against it |
+| Power | Choice | Points | Radius | Lasts | Recharge | What it does | How to deal with it |
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
 | **Smoke** | first | 15 | 28 m | 25 s | 40 s | Nobody on the ground sees in or through it. Whoever stands in it sees 12 m | Aircraft and an air photo see into it |
 | **Repair drop** | first | 25 | 26 m | 10 s | 60 s | Your side gets back 60% of its strength in this time, buildings 30% | It stays in one place |
