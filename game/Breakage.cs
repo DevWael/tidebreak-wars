@@ -225,6 +225,11 @@ public sealed partial class Breakage : Node3D
         		ALBEDO *= mix(SOOTLESS ? 0.5 : 0.34, 1.2, broken_soot);
         		EMISSION *= mix(0.2, 1.0, broken_soot);
         		METALLIC *= broken_soot;
+        		if (SOOTLESS && broken_whole < 0.5) {
+        			// A house of the land has roofs of dark slate: under the dust of its own stones one still finds its ruin on dark ground.
+        			ALBEDO = mix(ALBEDO, mix(vec3(0.36, 0.33, 0.29), broken_stone, 0.3) * (0.4 + 1.1 * broken_grain), 0.62) * (1.0 - mist);
+        			EMISSION += ALBEDO * 0.20 * max(sight, 0.25);
+        		}
         	}
         	float broken_weed = max(-broken_heat, 0.0);
         	if (broken_weed > 0.0) {
