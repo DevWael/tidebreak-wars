@@ -30,8 +30,11 @@ for module in (flight_unions, flight_countries):
             for a in np.linspace(angles[0] + 0.10 * (angles[-1] - angles[0]), angles[-1] - 0.10 * (angles[-1] - angles[0]), 4):
                 way = np.mean([b.normal(z0 + (z1 - z0) * p, a) for p in np.linspace(*part, 5)], 0)
                 sides.append(way / np.linalg.norm(way))
-        low = points[:, 1].min()
-        text = [(*w, (points @ w).max() - middle @ w + OUT) for w in sides] + [(0, -1, 0, middle[1] - low + 0.02)]
+        # Its foot follows the back of the aircraft, which mostly falls towards the nose. Without that a corner would look out of the hull below.
+        foot = np.array([(b.at(z, a)[1], z) for z in zs for a in (angles[0], angles[-1])])
+        slope = np.polyfit(foot[:, 1], foot[:, 0], 1)[0]
+        under = np.array([0, -1, slope]) / np.hypot(1, slope)
+        text = [(*w, (points @ w).max() - middle @ w + OUT) for w in sides] + [(*under, np.quantile(np.array([(0, y, z) for y, z in foot]) @ under, 0.80) - middle @ under)]
         heads = []
         for share in ((0.36, 0.70) if z1 - z0 > 2.5 else (0.44,)):
             z = z0 + (z1 - z0) * share

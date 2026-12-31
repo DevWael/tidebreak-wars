@@ -10,6 +10,7 @@ uniform vec4 sides[14];  // where each side looks, and how far it is from the mi
 uniform int count = 5;
 uniform vec3 size = vec3(1.0); // of the whole, for the light inside
 uniform vec3 drinks = vec3(0.42, 0.13, 0.08); // how much of each colour thick glass keeps for itself
+uniform float edge = 1.0; // how wide and bright the line is where two sides meet
 uniform float splits = 0.0; // how strongly the light inside comes apart into its colours
 uniform vec4 heads[2]; // of a canopy: where the heads of its crew are, and how large
 uniform int crew = 0; // 0: a solid piece of glass. Else a thin shell with so many people in it
@@ -149,7 +150,7 @@ void fragment() {
 		float d = sides[n].w - dot(sides[n].xyz, body);
 		if (dot(sides[n].xyz, normalize(facing)) < 0.999) rim = min(rim, d);
 	}
-	float line = smoothstep(0.045 + fwidth(rim), 0.012, rim);
+	float line = smoothstep(0.045 * edge + fwidth(rim), 0.012 * edge, rim) * min(1.0, edge * 1.6);
 	vec3 whole_ = mix(through, skin, mirror) + in_ + line * (crew > 0 ? 0.0 : 1.0) * (vec3(0.42, 0.52, 0.58) * mix(1.0, 0.1, night.x) + inner * 0.35 * told.x);
 	if (crew > 0) whole_ = mix(whole_, vec3(0.045, 0.048, 0.052) * mix(1.0, 0.12, night.x), smoothstep(0.034, 0.020, rim)); // its frame
 	whole_ = mix(whole_ * under_cloud, vec3(0.012), told.z * 0.85);
