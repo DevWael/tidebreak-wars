@@ -201,7 +201,7 @@ public sealed partial class World
             SkipPassedCells(i, path);
             if (_stunned[i] || _breach[i] != 0) { }
             else if (IsMoving(i) && StopsToFight(i)) FaceTowards(i, X[Aim[i]] - X[i], Y[Aim[i]] - Y[i]);
-            else if (_queues[i] == Tick && Waits(i) || HoldsBack(i) || Tick < _banks[i]) { }
+            else if (_queues[i] == Tick && Waits(i) || HoldsBack(i) || Tick < _banks[i]) { if (kind == Mover.Ship) LieWaiting(i, ref moveX, ref moveY); }
             else if (IsMoving(i) && !Locked[i] && Tick >= _busyUntil[i] && _sits[i] == 0)
             {
                 int target = path[_next[i]].Cell;
@@ -211,6 +211,7 @@ public sealed partial class World
                 {
                     // Pushed off the waiting place: go back to it.
                     if (!Map.IsSafe(Team[i], kind, cell) && _next[i] > 0) Drive(i, path[_next[i] - 1].Cell, SpeedOf(i) / 2, out moveX, out moveY);
+                    else if (kind == Mover.Ship) LieWaiting(i, ref moveX, ref moveY);
                 }
                 else if (!Map.IsClosed(kind, target, Tick) || kind == Mover.Land && (_goal[i] <= PathFinder.Safety || Map.IsClosed(kind, cell, Tick)))
                 {
