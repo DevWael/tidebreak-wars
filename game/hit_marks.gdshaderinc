@@ -7,6 +7,7 @@ vec3 marked(inout vec3 painted, int row, vec3 at, vec3 looks) {
 	vec3 glow = vec3(0.0);
 	vec3 bent = at * 0.17;
 	float coarse = texture(paper_map, bent.xz * 0.5 + bent.y * vec2(0.35, 0.2)).r, fine = texture(paper_map, bent.zx * 1.3 + bent.y * vec2(0.9, 1.1)).r; // from afar it is even, or it would glitter
+	float ember = texture(paper_map, bent.xz * 5.0 + bent.y * vec2(3.1, 4.3)).g; // once for all eight
 	for (int n = 0; n < 8; n++) {
 		vec4 where = texelFetch(hit_marks, ivec2(n * 2, row), 0);
 		if (where.w <= 0.0) break;
@@ -30,7 +31,6 @@ vec3 marked(inout vec3 painted, int row, vec3 at, vec3 looks) {
 			float licks = length(off * vec3(1.0, off.y > 0.0 ? 0.45 : 1.3, 1.0)) / size + (coarse - 0.5) * 1.1;
 			float burnt = smoothstep(1.0, 0.72, licks);
 			painted = mix(painted, vec3(0.014, 0.011, 0.010) * (0.6 + fine), 0.96 * burnt);
-			float ember = texture(paper_map, bent.xz * 5.0 + bent.y * vec2(3.1, 4.3)).g;
 			glow += vec3(1.9, 0.46, 0.05) * hot * (0.35 * smoothstep(0.06, 0.01, abs(licks - 0.90)) + 0.9 * burnt * smoothstep(0.62, 0.80, ember));
 		} else if (what.x < 4.5) {
 			// A beam draws a line: white hot, then a black groove with a brown edge.
