@@ -1,0 +1,222 @@
+{
+ "allies-coming": {
+  "clear": 6,
+  "lean": 6,
+  "fits": 8,
+  "right": 6,
+  "picture": 7,
+  "worst": "The coming allies are only two tiny faces and faint green arrows.",
+  "change": "Make the arriving ally's face and arrow lead the screen.",
+  "broken": "Both Arabic pictures: the ordered Fusion Plant has no gold frame, unlike the English ones."
+ },
+ "coast-last": {
+  "clear": 7,
+  "lean": 5,
+  "fits": 6,
+  "right": 8,
+  "picture": 8,
+  "worst": "Five commander quotes fill the panel, and most leave one lonely word.",
+  "change": "Cut the quotes of the four lesser commanders.",
+  "broken": "Both English pictures: quotes end in lonely words (move, you, ours). 1280 x 720: panel covers Northlight in English and half of Old Harbour in Arabic."
+ },
+ "commander": {
+  "clear": 5,
+  "lean": 5,
+  "fits": 7,
+  "right": 7,
+  "picture": 7,
+  "worst": "Tip, tide, speech, stopped work and queue all call at once.",
+  "change": "Show the money shortage once, and hide the tip while a commander speaks.",
+  "broken": "Arabic pictures show health as 6000, English as 6000 / 6000. Tip names a Bulwark while the queue waits on an Extractor Bunker."
+ },
+ "gameplay": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 7,
+  "right": 9,
+  "picture": 7,
+  "worst": "\"The match\" and \"Your matches\" sound alike and do not sort the settings.",
+  "change": "Name the two columns by what they hold, such as Battle and Comfort.",
+  "broken": ""
+ },
+ "isle-heart": {
+  "clear": 5,
+  "lean": 6,
+  "fits": 5,
+  "right": 6,
+  "picture": 6,
+  "worst": "The alarm picture covers the tide line and squeezes its title.",
+  "change": "Move the attack alarm below the tide panel.",
+  "broken": "All four: alarm picture lies over the tide line. Arabic pictures: it touches the word for low water. Arabic says \"under fire\", English does not."
+ },
+ "late-base-night": {
+  "clear": 5,
+  "lean": 6,
+  "fits": 4,
+  "right": 7,
+  "picture": 7,
+  "worst": "With large letters the bomb warning shrinks to a tiny \"+1\".",
+  "change": "Show the bomb countdown first, large and red, at every size.",
+  "broken": "1280 x 720, both: the 0:15 bomb countdown is gone, only \"+1\" is left. All four: alarm picture covers the tide line."
+ },
+ "loading": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 7,
+  "right": 5,
+  "picture": 8,
+  "worst": "The map's name stays in English on the Arabic page.",
+  "change": "Translate the map name, and set each strength on one short line.",
+  "broken": "Both Arabic pictures: \"HOOK ISLAND\" is in English. 1280 x 720: lonely words \"wave\", \"missiles\" and the Arabic word for missiles."
+ },
+ "missions-xi": {
+  "clear": 8,
+  "lean": 8,
+  "fits": 7,
+  "right": 9,
+  "picture": 8,
+  "worst": "The mission list is half empty beside a very full right side.",
+  "change": "Let the mission rows grow to fill the whole list panel.",
+  "broken": "Arabic pictures: letters in the last two tabs are smaller than in the others."
+ },
+ "own-faults": {
+  "clear": 6,
+  "lean": 7,
+  "fits": 7,
+  "right": 7,
+  "picture": 7,
+  "worst": "The red faults do not lead; Repair is a small dark button.",
+  "change": "Make Repair the gold button while the map has faults.",
+  "broken": "Both Arabic pictures: the undo and redo arrows are not mirrored. 1280 x 720: the largest brush dot fills past its box."
+ },
+ "pad": {
+  "clear": 7,
+  "lean": 6,
+  "fits": 6,
+  "right": 8,
+  "picture": 7,
+  "worst": "Button labels jump between big and small letters on the same drawing.",
+  "change": "Set all button labels in one size, with the hold line below.",
+  "broken": "1920 x 1080: labels of Y and X are tiny in English, and most labels are tiny in Arabic."
+ },
+ "plan-setup": {
+  "clear": 8,
+  "lean": 6,
+  "fits": 8,
+  "right": 9,
+  "picture": 8,
+  "worst": "Two question marks per player and \"Easy\" six times fill the sides.",
+  "change": "Drop the small question mark circles and show the level only once.",
+  "broken": ""
+ },
+ "rebuild-place": {
+  "clear": 7,
+  "lean": 3,
+  "fits": 8,
+  "right": 7,
+  "picture": 6,
+  "worst": "The order to click the ground is given four times.",
+  "change": "Keep only the bottom bar and the lost message; remove the rest.",
+  "broken": "All four: \"Click flat ground\", \"Click the ground\", \"Find a place\" and \"Left-click build here\" say the same."
+ },
+ "replays-other": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 6,
+  "right": 9,
+  "picture": 6,
+  "worst": "The reason it cannot play is tiny pale red on bright blue.",
+  "change": "Show the version fault large over the map, not in the row.",
+  "broken": "1280 x 720, both: last row is cut off at the bottom, its date is halved. Pale red on blue is hard to read in all four."
+ },
+ "saves-damaged": {
+  "clear": 6,
+  "lean": 6,
+  "fits": 4,
+  "right": 7,
+  "picture": 5,
+  "worst": "The right panel is half empty and shows a picture of another match.",
+  "change": "Replace the false picture with one large broken-file sign and Delete.",
+  "broken": "1280 x 720, both: the last row is cut through its red line. All four: a normal tank picture stands for a damaged save."
+ },
+ "shared-ground": {
+  "clear": 4,
+  "lean": 4,
+  "fits": 5,
+  "right": 7,
+  "picture": 5,
+  "worst": "The wave table is a grid of tiny faces, units and flags.",
+  "change": "Show only the attack that is yours; fold the other rows.",
+  "broken": "1280 x 720, both: two weapon countdowns shrink to \"+2\". 1920 x 1080: unit pictures and their numbers are too small to read."
+ },
+ "short": {
+  "clear": 6,
+  "lean": 5,
+  "fits": 7,
+  "right": 5,
+  "picture": 7,
+  "worst": "In Arabic the gold arrow points at empty grass, not at the vent.",
+  "change": "Hold the gold arrow exactly over the glowing vent in both languages.",
+  "broken": "Both Arabic pictures: gold arrow stands beside the vent, and the gold ring on the small map is missing."
+ },
+ "start-friends": {
+  "clear": 8,
+  "lean": 8,
+  "fits": 8,
+  "right": 8,
+  "picture": 9,
+  "worst": "The seven team rows are small and tight beside one giant enemy.",
+  "change": "Give your own team more width when the enemy is alone.",
+  "broken": "1920 x 1080: the last team row (Ukraine) touches the bottom bar."
+ },
+ "start-vents": {
+  "clear": 8,
+  "lean": 8,
+  "fits": 8,
+  "right": 8,
+  "picture": 9,
+  "worst": "The map shows two marks for four players, in other colours.",
+  "change": "Mark every known player on the map in his own colour.",
+  "broken": "All four: enemies are blue and yellow in the list, but the only enemy mark is red. Arabic pictures: \"United States\" is smaller than \"Germany\"."
+ },
+ "together-evening": {
+  "clear": 7,
+  "lean": 6,
+  "fits": 7,
+  "right": 8,
+  "picture": 8,
+  "worst": "The one player who is not ready looks as calm as the rest.",
+  "change": "Colour the not-ready player's row in amber.",
+  "broken": "Both Arabic pictures: the host line under Nour is smaller than the other status lines."
+ },
+ "together-host": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 8,
+  "right": 8,
+  "picture": 8,
+  "worst": "Mei holds up the start, but her row does not stand out.",
+  "change": "Colour the not-ready player's row in amber.",
+  "broken": ""
+ },
+ "unit": {
+  "clear": 5,
+  "lean": 4,
+  "fits": 5,
+  "right": 6,
+  "picture": 6,
+  "worst": "The unit panel packs values, orders and keys into two tight rows.",
+  "change": "Keep only health and orders in the panel; hide the values.",
+  "broken": "Both Arabic pictures: the gold frame on the vehicles tab is missing, and values touch the lines above. All four: key letters float between the buttons."
+ },
+ "view": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 6,
+  "right": 8,
+  "picture": 7,
+  "worst": "The right column is half empty under three camera choices.",
+  "change": "Move camera shake and scenes under the camera column to even both.",
+  "broken": "All four: the tab is \"View\" in English but \"Camera\" in Arabic. English says \"Back to normal\" where other pages say \"Reset\"."
+ }
+}
