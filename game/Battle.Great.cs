@@ -104,6 +104,10 @@ public partial class Battle
         (_terrain.Swept, _terrain.Fresh) = up < 0 ? (0, 0) : (Highest * Mathf.SmoothStep(-0.3f, 2.2f, up), Mathf.SmoothStep(85, 45, up));
         _terrain.Rush = rush;
         _terrain.LastWave = wave;
+        const float fastest = 0.045f; // m in a second
+        _terrain.Race = Tides.Still ? 0 : Math.Clamp((Tides.Level(Now.Tick + Tide.TicksPerSecond) - Tides.Level(Now.Tick)) / 1000f / fastest, -1, 1);
+        float moves = phase is TidePhase.Rising or TidePhase.Falling && !Tides.Still ? (Tides.At(Now.Tick) - (phase == TidePhase.Rising ? Tide.RisingAt : Tide.FallingAt)) / (float)Tide.TicksPerSecond : 0;
+        _terrain.TurnedTide = Mathf.SmoothStep(0, 12, moves) * Mathf.SmoothStep(80, 40, moves);
         _seaLife.Breaks = phase == TidePhase.Flood && !Tides.Still ? (float)(_clock - _great.Turned) : -1;
     }
 
