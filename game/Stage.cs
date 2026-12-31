@@ -271,6 +271,7 @@ public partial class Stage(Main main, string folder) : Node
         if (_isle && eye.Battle.Now.Isle is { } isle) eye = eye with { At = new Vector3(isle.Place.X, 0, isle.Place.Y), Yaw = eye.Yaw + (_faced ??= Mathf.Atan2(isle.Face.X, isle.Face.Y)) };
         Vector3 at = eye.At with { Y = aim.TrimStart('+').ToFloat() + (aim.StartsWith('+') ? Snapshot.OnGround(land, land.CellAt((int)(eye.At.X * 1000), (int)(eye.At.Z * 1000))).Y : 0) };
         foreach (VentModel vent in eye.Battle.GetChildren().OfType<VentModel>()) vent.Visible = false; // their rings are for players
+        foreach (Node chalk in eye.Battle.FindChildren("*", "MeshInstance3D", true, false)) if (chalk is ChalkLine line) line.Visible = false; // and so are arrows on the ground
         eye.Battle.Camera.Fov = eye.Fov;
         eye.Battle.Camera.LookAtFromPosition(at + new Vector3(0, eye.Far * Mathf.Sin(eye.Steep), eye.Far * Mathf.Cos(eye.Steep)).Rotated(Vector3.Up, eye.Yaw), at);
     }
