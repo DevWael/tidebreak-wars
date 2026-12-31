@@ -97,7 +97,7 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 	} else if (crop == 13) { // under fruit trees
 		own = mix(vec3(0.150, 0.190, 0.068), vec3(0.205, 0.225, 0.092), odd * 0.6 + 0.4 * small) * (0.88 + 0.24 * tufts);
 	} else { // pasture: short, with darker tufts that no cow wants, and a bare corner at the trough
-		own = colour * mix(vec3(1.10, 1.08, 0.92), vec3(0.74, 0.86, 0.74), smoothstep(0.56, 0.66, tufts));
+		own = mix(colour, vec3(0.120, 0.172, 0.058), 0.5) * mix(vec3(1.10, 1.08, 0.92), vec3(0.74, 0.86, 0.74), smoothstep(0.56, 0.66, tufts)); // greener than outside of the hedge
 		hides = 0.9;
 	}
 	own *= mix(vec3(1.0), clamp(grain, 0.5, 1.7), crop == 12 ? 0.0 : 0.55); // the small things of the ground go on in it
@@ -105,6 +105,10 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 	own = mix(own, vec3(dot(own, vec3(0.30, 0.59, 0.11))) * vec3(1.05, 1.02, 0.80), 0.20 * high_up); // far away all green is a little grey
 	// Under snow only the lines of the work show. Snow is blue where sand is not.
 	float snowed = smoothstep(0.26, 0.40, colour.b);
+	// An army has to be found on it at once: from high above no crop is much brighter or darker than the others.
+	float far_up = smoothstep(0.045, 0.13, size), tone = dot(own, vec3(0.30, 0.59, 0.11));
+	own *= mix(1.0, clamp(tone, 0.115, 0.215) / max(tone, 0.01), 0.60 * far_up);
+	own = mix(own, vec3(0.175, 0.180, 0.090), 0.14 * far_up);
 	hides *= inside * (1.0 - 0.86 * snowed);
 	if (crop != 7) stands = max(stands, (crop == 1 ? 0.03 : 0.08) * smoothstep(0.2, 0.7, inside)); // the ground shader sees no wet mud through what grows here
 	colour = mix(colour, own * mix(1.0, form.w, 0.6), hides);
