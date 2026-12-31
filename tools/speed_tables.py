@@ -29,7 +29,8 @@ if sys.argv[1] == "--short":
     one, text = table(sys.argv[2]), open(sys.argv[2], encoding="utf-8").read()
     rows, saved = one["rows"], ("a sky nobody sees", "the world behind panels", "units that can dissolve")
     whole = rows.pop("the whole picture", 0)
-    print(f"1. High with 1440 lines: {whole:.1f} ms for a picture ({one['unit']}). It was 28; the goal is below 17. {'REACHED' if whole < 17 else 'NOT REACHED'}. {one['picture']}, version {one['version']}")
+    same = one["picture"].startswith("High") and re.search(r" x 1440\b", one["picture"])
+    print(f"1. {whole:.1f} ms for a picture: " + (f"High with 1440 lines. It was 28; the goal is below 17. {'REACHED' if whole < 17 else 'NOT REACHED'}." if same else "NOT at High with 1440 lines, so it says nothing about the goal.") + f" {one['picture']}, {one['unit']}, version {one['version']}")
     dear = sorted((r for r in rows.items() if r[0] not in saved + ("half of the points", "ambient shading")), key=lambda r: -r[1])[:4]
     print("2. What costs most: " + ", ".join(f"{name} {cost:.1f} ms" for name, cost in dear))
     kept = [f"{name} {rows[name]:.1f} ms" for name in saved if name in rows]
