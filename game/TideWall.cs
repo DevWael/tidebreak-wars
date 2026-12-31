@@ -38,12 +38,12 @@ public sealed partial class TideWall : Node3D
             }
             _stops[c] = stop;
         }
-        // Behind an island the wave closes again slowly, and no edge is cut straight.
+        // Beside an island and at both of its ends it dies away in a slant, or it would end like a block that somebody has cut.
         for (int c = 0; c < Columns; c++)
         {
-            float sum = 0, all = 0;
-            for (int k = Math.Max(0, c - 2); k <= Math.Min(Columns - 1, c + 2); k++) { float much = 3 - Math.Abs(k - c); sum += _stops[k] * much; all += much; }
-            picture.SetPixel(c, 0, new Color(Math.Min(_stops[c] + 6, sum / all) - 14 * Mathf.SmoothStep(0.55f, 1, Math.Abs((c + 0.5f) * 2 / Columns - 1)), 0, 0));
+            float ends = 34 + 11 * Math.Min(c, Columns - 1 - c);
+            for (int k = 0; k < Columns; k++) ends = Math.Min(ends, _stops[k] + 9 * Math.Abs(k - c));
+            picture.SetPixel(c, 0, new Color(ends, 0, 0));
         }
         terrain.Teach(_water);
         _water.Tell("stops", Handed.Texture(picture));
