@@ -40,6 +40,16 @@ vec3 from_afar(vec3 colour, vec2 ground, vec2 at, vec2 metre, vec4 form, ivec3 k
 	float both = mix(here, near, 0.5), edge = smoothstep(0.45, 0.95, 4.0 * both * (1.0 - both)) * smoothstep(0.30, 0.55, small) * smoothstep(0.62, 0.38, here);
 	colour *= 1.0 - 0.30 * edge;
 
+	// Dry ground above the sea is never so dark that a unit is lost on it: heath and bog are lifted, and what is dark there becomes small clumps of heather.
+	float dry = smoothstep(flood + 0.2, flood + 0.8, form.x);
+	light = dot(colour, vec3(0.30, 0.59, 0.11));
+	float dark = dry * smoothstep(0.105, 0.035, light);
+	colour *= mix(1.0, 0.085 / max(light, 0.02), 0.62 * dark) * (1.0 - 0.26 * dark * smoothstep(0.52, 0.60, tufts));
+	// Ways are pale and even, also where the map has only a breath of them: units gather there.
+	light = dot(colour, vec3(0.30, 0.59, 0.11));
+	float way = dry * smoothstep(0.25, 0.65, here) * smoothstep(0.35, 0.18, length(form.yz)) * (1.0 - open);
+	colour = mix(colour, vec3(1.16, 1.0, 0.76) * max(light, 0.19), 0.45 * way);
+
 	// The foot of a slope is moist and dark, and its upper edge is bare and light.
 	float seam = clamp(rise * 1.6, -1.0, 1.0);
 	colour *= seam > 0.0 ? mix(vec3(1.0), vec3(0.66, 0.69, 0.68), seam * (0.70 + 0.6 * (small - 0.5))) : vec3(1.0 - 0.13 * seam);
