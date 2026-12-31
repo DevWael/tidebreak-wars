@@ -105,12 +105,7 @@ internal static class WarTogether
 
     private static int Any(CoastWar war, Random dice) { int[] open = [.. Coast.Regions.Select(r => r.Number).Where(r => war.FightFor(r) != null)]; return open[dice.Next(open.Length)]; }
 
-    // The pairs and rows of MatchChoice.Starts.cs, numbers from 1 on.
-    private static readonly Dictionary<string, ((int, int)[] Pairs, int[] Rows)> _near = new()
-    {
-        ["Storm Coast"] = ([(2, 3), (3, 4), (4, 5), (5, 6)], [2, 4]), ["Salt Coast"] = ([(4, 5), (6, 7)], [3, 6, 8]), ["Great Delta"] = ([(3, 4), (5, 6), (7, 8)], [2, 8]),
-        ["Northern Fjords"] = ([(3, 4), (6, 7)], [4]), ["Coral Isles"] = ([(1, 2), (2, 3), (3, 4), (1, 8)], [1, 2, 7]),
-    };
+    private static readonly Dictionary<string, ((int, int)[] Pairs, int[] Rows)> _near = UsualSeats.Pairs.ToDictionary(p => p.Key, p => (p.Value.Select(two => (two.One, two.Other)).ToArray(), UsualSeats.Rows[p.Key]));
 
     internal static (int, int)[] PairsOf(string map) => _near[map].Pairs;
 
