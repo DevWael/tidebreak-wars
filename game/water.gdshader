@@ -120,7 +120,7 @@ void fragment() {
 
 	float bubbles_wide = threads_far.r;
 	vec3 wade = vec3(0.045, 0.370, 0.360), sail = vec3(0.003, 0.108, 0.140), deep = vec3(0.003, 0.030, 0.076);
-	vec3 colour = mix(mix(wade, sail, smoothstep(0.95, 1.50, low + 0.10 * (bubbles_wide - 0.5))), deep, 1.0 - exp(-0.27 * max(depth - 1.7 + 0.35 * uneven, 0.0))); // at 1.2 m of the rules a tank stops: there the glowing green ends, and one sees it from every height. // the floor of the sea is full of hills: a harder change would show them as spots
+	vec3 colour = mix(mix(wade, sail, smoothstep(0.95, 1.40, low + 0.06 * (bubbles_wide - 0.5))), deep, 1.0 - exp(-0.27 * max(depth - 1.7 + 0.35 * uneven, 0.0))); // at 1.2 m of the rules a tank stops: there the glowing green ends, and one sees it from every height. // the floor of the sea is full of hills: a harder change would show them as spots
 	colour *= tint;
 	colour *= mix(vec3(1.0), vec3(0.20, 0.30, 0.34), weather_falls.z); // without the sun nothing glows in it
 	if (night.x > 0.0) colour = mix(colour, vec3(dot(colour, vec3(0.2, 0.5, 0.3))) * vec3(0.50, 0.78, 1.02), 0.72 * night.x);
@@ -132,7 +132,7 @@ void fragment() {
 	colour *= 1.0 - 0.34 * row_here * (1.0 - crest) - 0.22 * large * smoothstep(0.2, -1.8, top);
 	colour += vec3(0.004, 0.075, 0.072) * tint * lit_up * (0.55 + 1.6 * clamp(dot(lean, -way.xz) + 0.12, 0.0, 0.6)) * (1.0 - 0.6 * weather_falls.z);
 	colour *= clamp(1.0 + 1.5 * (lean.x + lean.y) * calm, 0.45, 1.8);
-	float cover = mix(0.08, 0.48, smoothstep(0.0, 0.95, depth));
+	float cover = mix(0.10, 0.60, smoothstep(0.0, 0.92, depth));
 	cover = mix(cover, 0.96, smoothstep(0.95, 1.55, depth)) + 0.04 * smoothstep(1.7, 3.1, depth) /* deeper than 3.3 m the ground is not worked out: see ground.gdshader */;
 
 	// Foam: lace along the shore that comes and goes, waves rolling in, whitecaps far out, and what ships leave behind.
