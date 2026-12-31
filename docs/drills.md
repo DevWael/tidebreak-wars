@@ -129,12 +129,15 @@ Two equal computers on Hard, each seed from both sides, one side with the rule a
 | --- | --- | --- | --- |
 | Storm Coast | from 5000, before the last two repairs | 18 : 16 | 6 |
 | Nile Delta | from 5000, before the last two repairs | 21 : 19 | 0 |
-| Storm Coast | from 7000, as it is now | 18 : 17 | 5 |
-| Nile Delta | from 7000, as it is now | 20 : 20 | 0 |
+| Storm Coast | from 7000, after the first round | 18 : 17 | 5 |
+| Nile Delta | from 7000, after the first round | 20 : 20 | 0 |
+| Nile Delta | from 9000, with everything of today | 20 : 20 | 0 |
+| Storm Coast | from 9000, with everything of today | 23 : 12 | 5 |
+| Storm Coast | from 11000, with everything of today | 18 : 17 | 5 |
 
-Together 77 : 72. So no side is stronger for it that one could see; 160 matches would not show a small difference.
+As it is today 61 : 49, and with all before it 138 : 121. So whoever has the rule may win a little more often, which chance alone could do as well (about one time in four). In the game both sides have it. 280 matches would not show a small difference.
 
-**Time of a tick:** rich matches of six Admirals, minutes 3 to 7, five seeds, each twice old and new in turn, alone on the machine: 3.47 ms before and 3.40 ms now. By pairs 1.6 % less, ± 2.4 %. So no cost was found, but the noise is as large as the 2 % that are allowed.
+**Time of a tick:** 1.1 % more, ± 0.9 %. Rich matches of six Admirals with 700 to 1300 units, minutes 3 to 5, six seeds. Two of the same match run in turns, tick by tick, and one of them forgets the habit (`ticks pair=Queues`). The same with nothing forgotten gives −0.3 % ± 0.5, so the count is fair. In the first round it was compared between two programs, one after the other, and "no cost" was found: that was noise. Counted like this it was near 4 % at first, and half of that was that every vehicle read the next 40 stops of its way again every two seconds.
 
 ## Not reached, not proven
 
