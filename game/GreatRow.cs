@@ -161,6 +161,12 @@ public sealed partial class GreatRow(Main main, string folder) : Node
             if (DisplayServer.GetName() == "headless") continue; // only for --cost
             RenderingServer.RenderLoopEnabled = true;
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (OS.GetEnvironment("LOOKS_FOLDER") is { Length: > 0 } looks) // tools/great_costs.py: the next picture is counted
+            {
+                System.IO.File.WriteAllText($"{looks}/ask.new", $"{n:00}"); // no text
+                System.IO.File.Move($"{looks}/ask.new", $"{looks}/ask", true); // no text
+                for (int k = 0; k < 20 && !System.IO.File.Exists($"{looks}/{n:00}.txt"); k++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); // no text
+            }
             if (Option("tell") != null) GD.Print($"picture {n}, {watch.Elapsed.TotalSeconds:F1} s"); // no text
             GetViewport().GetTexture().GetImage().SavePng($"{folder}/{n:00}.png");
             RenderingServer.RenderLoopEnabled = false;
