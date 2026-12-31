@@ -4,6 +4,7 @@
   tools/shots.py NAME ...      takes these: a file, its name without the ending, a group in [brackets], or with * for many
   tools/shots.py               takes all, one after the other (hours without a graphics card)
   tools/shots.py --old         names those that are older than the last change of a look they show. Exit 1 when there are any
+  tools/shots.py --right NAME  somebody looked at these: they still show the game as it is, so they are not old any more
   tools/shots.py --page        writes the list of all pictures in docs/shots.md anew. --check only says whether every picture has its row
   --try=FOLDER                 leaves the finished pictures there and touches no page: look at them in full size first
   --jobs=2                     so many programs at once   --keep=FOLDER  keeps the raw pictures
@@ -18,12 +19,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TABLE, PAGE = ROOT / 'tools/shots.txt', ROOT / 'docs/shots.md'
+SEEN, TABLE, PAGE = ROOT / 'tools/shots.seen', ROOT / 'tools/shots.txt', ROOT / 'docs/shots.md'
 ENDS = ('.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg')
 MARK = '<!-- Below this line: tools/shots.py --page -->'
 
@@ -82,24 +84,37 @@ def dates():
     return last
 
 
-def newest(looks, last):
-    """For each look the time and the file of its last change."""
-    out = {}
-    for name, paths in looks.items():
-        fits = [(when, f) for f, when in last.items() if (ROOT / f).exists() and any(fnmatch.fnmatchcase(f, p) or f.startswith(p.rstrip('/') + '/') for p in paths)]
-        out[name] = max(fits, default=(0, ''))
-    return out
+def models():
+    import csv
+    with open(ROOT / 'data/game/units.csv', encoding='utf8') as f: return {u['id']: u['model'] for u in csv.DictReader(f)}
 
 
 def old(names, rows, looks):
-    last = dates()
-    change, found = newest(looks, last), []
+    """Each picture with a look that was changed after it was taken, and the file that was changed."""
+    last, model, known, found, looked = dates(), models(), {}, [], seen()
+    here = [(f, when) for f, when in last.items() if f.startswith(('game/', 'design/shots/')) and not f.endswith(('.import', '.uid')) and (ROOT / f).exists()]
+    def newest(pattern):
+        if pattern not in known: known[pattern] = max(((when, f) for f, when in here if fnmatch.fnmatchcase(f, pattern)), default=(0, ''))
+        return known[pattern]
     for name in names:
         row = row_of(name, rows)
         if row is None or not row.looks: continue
-        when, why = max(change[look] for look in row.looks)
-        if last.get(name, 0) < when: found.append((name, row, why))
+        stem = Path(name).stem
+        own = stem.split('-', 1)[-1]
+        paths = [p.replace('{model}', model.get(own, own)).replace('{name}', stem).replace('{id}', own) for look in row.looks for p in looks[look]]
+        when, why = max(newest(p) for p in paths)
+        if max(last.get(name, 0), looked.get(name, 0)) < when: found.append((name, row, why))
     return found
+
+
+def seen():
+    """When a picture was taken or looked at, for those that came out the same as before: git knows nothing of them."""
+    return {n: int(w) for n, w in (line.rsplit(' ', 1) for line in SEEN.read_text(encoding='utf8').splitlines())} if SEEN.exists() else {}
+
+
+def note(names):
+    know = {**seen(), **{n: int(time.time()) for n in names}}
+    SEEN.write_text(''.join(f'{n} {w}\n' for n, w in sorted(know.items()) if (ROOT / n).exists()), encoding='utf8')
 
 
 # ---- Taking them ----
@@ -165,6 +180,7 @@ def take(names, rows, options):
     with ThreadPoolExecutor(int(options.get('jobs', 1))) as pool:
         for good, said in pool.map(run, enumerate(work.items())):
             print('\n'.join(said), flush=True); bad += not good
+            if not trial: note([n for n in said if not n.startswith('MISSING')])
     return bad
 
 
@@ -183,7 +199,8 @@ def shown(every):
     return out
 
 
-def page(names, rows, every):
+def page(names, rows, every, looks):
+    late = {name for name, _, _ in old(names, rows, looks)}
     where, out, group = shown(every), [], None
     order = sorted(names, key=lambda n: (next((i for i, r in enumerate(rows) if r is row_of(n, rows)), 9999), n))
     for name in order:
@@ -196,7 +213,7 @@ def page(names, rows, every):
         pages = f'[{Path(uses[0][0]).stem}]({os.path.relpath(ROOT / uses[0][0], PAGE.parent)})' + (f' and {len({u[0] for u in uses}) - 1} more' if len({u[0] for u in uses}) > 1 else '') if uses else 'a tool or a folder'
         about = next((u[1] for u in uses if u[1]), '').replace('|', ' ')
         how = 'no row' if row is None else row.how if not row.looks else row.how if row.how.startswith('by hand') else f'`{re.split(chr(32), row.how)[0].split("/")[-1] if "=" not in row.how.split(chr(32))[0] else row.how.split(chr(32))[1].split("/")[-1]}`'
-        out.append(f'| {link} | {pages} | {about} | {"stays" if row and not row.looks else "today"} | {how} |')
+        out.append(f'| {link} | {pages} | {about} | {"stays" if row and not row.looks else "old" if name in late else "today"} | {how} |')
     return '\n'.join(out) + '\n'
 
 
@@ -215,6 +232,7 @@ def main():
         return bool(lonely or gone)
     if words: names = sorted({n for n in {*names, *(r.what for r in rows if '*' not in r.what)} for w in words if n == w or Path(n).stem == w or fnmatch.fnmatchcase(n, w) or fnmatch.fnmatchcase(Path(n).stem, w) or (r := row_of(n, rows)) and f'[{r.group}]' == w})
     if words and not names: print('No picture has this name.'); return 2
+    if 'right' in options: note(names); return 0
     if 'old' in options:
         found = old(names, rows, looks)
         for name, row, why in found: print(f'{name}  after it changed: {why}')
@@ -222,7 +240,7 @@ def main():
         return bool(found)
     if 'page' in options:
         text = PAGE.read_text(encoding='utf8').split(MARK)[0]
-        PAGE.write_text(text + MARK + '\n' + page(pictures(every), rows, every), encoding='utf8')
+        PAGE.write_text(text + MARK + '\n' + page(pictures(every), rows, every, looks), encoding='utf8')
         return 0
     if 'list' in options: print('\n'.join(names)); return 0
     return bool(take(names, rows, options))
