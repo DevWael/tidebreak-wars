@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The Thousand Wings: drones rise from their hive, circle over an area like birds, and dive one after the other.</summary>
 public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
-    private const float Height = 24, Size = 3.9f;
+    private const float Height = 24, Size = 5.2f;
     private sealed class Wing { public Vector3 Place, Way = Vector3.Forward; public float Bank; public bool Seen; }
     private readonly Dictionary<int, Wing> _wings = [];
     private MultiMesh? _drones;
@@ -101,6 +101,8 @@ public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : Stri
                 Marks.Burn(StrikeMarks.Kind.Heat, place, 4.5f, at.Now, 14);
                 Terrain.Scenery?.Fell(place, 7, true, 0.2f);
                 if (_landed % 3 == 0) Plumes.Fire(place, 1.5f, 24);
+                // A torn wing stands where it hit.
+                Plumes.Chip(place + Vector3.Up, new Vector3(GD.Randf() * 6 - 3, 7, GD.Randf() * 6 - 3), new Vector3(3.2f, 0.22f, 2.2f), new Color(0.05f, 0.055f, 0.06f), 90, form: Plumes.Form.Plate);
             }
         }
         // Under the flock it gets a little darker.

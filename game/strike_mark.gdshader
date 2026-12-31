@@ -3,7 +3,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 #include "res://fog.gdshaderinc"
 #include "res://night.gdshaderinc"
 
-// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash, 4 burnt for ever, 5 mud, 6 sand), age in seconds, age from 0 to 1 (4: how hot it was), a number of its own (4: washed).
+// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash, 4 burnt for ever, 5 mud, 6 sand, 7 a rift that glows, 8 one with cold light, 9 a snow of ash), age in seconds, age from 0 to 1 (4: how hot it was), a number of its own (4: washed).
 uniform sampler2D shape_map : filter_linear, repeat_disable; // height of the ground, see Terrain
 uniform vec4 world;
 varying vec2 at;
@@ -61,6 +61,24 @@ void fragment() {
 		float heat = exp(-age / 3.2) * body;
 		colour = vec3(0.022, 0.020, 0.022) + hot(heat) + vec3(0.35, 0.75, 1.9) * body * exp(-age / 0.7);
 		cover = body * 0.95;
+	} else if (mark.x > 8.5) {
+		// Ash that has come down like snow: thin, pale, and the ground shows through.
+		float drift = smoothstep(0.32, 0.72, 0.40 * lumps.x + 0.30 * lumps.y + 0.30 * fine.x);
+		colour = mix(vec3(0.13, 0.125, 0.12), vec3(0.34, 0.33, 0.325), drift) * mix(vec3(1.0), LEFT, night.x);
+		cover = smoothstep(1.0, 0.10, far + 0.55 * (lumps.x - 0.5)) * mix(0.10, 0.58, drift) * smoothstep(0.0, 24.0, age);
+	} else if (mark.x > 6.5) {
+		// The ground breaks: cracks run out from the middle, twigs grow out of them, and what is below shines through.
+		float angle = atan(at.y, at.x), cold = step(7.5, mark.x), metres = far * size;
+		float wave = 0.55 * sin(metres * 0.33 + mark.w * 30.0) + 0.30 * sin(metres * 0.83 + mark.w * 70.0) + 1.5 * (lumps.x - 0.5) + 0.45 * (fine.x - 0.5);
+		float turn = (angle + mark.w * TAU + wave * 0.30) / TAU, number = floor(turn * 9.0), ends = 0.62 + 0.38 * fract(sin(number * 12.9 + mark.w * 40.0) * 43.7);
+		float runs = smoothstep(-0.2, 5.2, age), wide = mix(1.7, 0.25, far / ends) * smoothstep(0.0, 1.5, age - 4.5 * far);
+		float line = smoothstep(wide, wide * 0.35, abs(fract(turn * 9.0) - 0.5) * TAU / 9.0 * metres) * smoothstep(ends * runs, ends * runs - 0.05, far);
+		float twig = (angle - wave * 0.55) / TAU, thin = wide * 0.45;
+		line = max(line, 0.85 * smoothstep(thin, thin * 0.3, abs(fract(twig * 21.0 + mark.w) - 0.5) * TAU / 21.0 * metres) * smoothstep(0.85 * ends * runs, 0.8 * ends * runs - 0.06, far) * smoothstep(0.16, 0.30, far));
+		float shade = smoothstep(1.0, 0.25, far / max(runs, 0.05)) * (0.35 + 0.45 * cracks + 0.3 * (0.5 - lumps.y)); // the earth between them is lifted and dark
+		float beat = 0.82 + 0.18 * sin(age * 5.0 - far * 9.0), heat = line * (0.62 * exp(-age / 45.0) + 0.42 * exp(-age / 9.0)) * mix(beat, 1.0, smoothstep(8.0, 14.0, age));
+		colour = vec3(0.030, 0.024, 0.019) + mix(hot(clamp(heat, 0.0, 1.0)), vec3(0.22, 0.75, 1.55) * line * exp(-age / 8.0) * beat, cold);
+		cover = max(line * 0.96, clamp(shade, 0.0, 0.7)) * smoothstep(1.0, 0.92, far);
 	} else if (mark.x > 5.5) {
 		// Sand that a storm has left: long drifts across its way, with the ground between them.
 		float ripple = 0.5 + 0.5 * sin(place.x * 0.55 + place.z * 0.42 + 9.0 * lumps.x), drift = smoothstep(0.35, 0.75, 0.55 * lumps.y + 0.25 * fine.x + 0.25 * ripple);

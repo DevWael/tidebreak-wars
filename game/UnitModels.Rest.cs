@@ -67,6 +67,16 @@ public partial class UnitModels
             _aid[unit] = (fell, all > 1 ? (fell + 1) % all : -1, _clock);
         }
     }
+    /// <summary>The front of a great blast passes one unit: soldiers duck, and what stands on wheels rocks away from it.</summary>
+    /// <param name="hard">0 to 1.</param>
+    public void Passes(int unit, Vector3 from, float hard)
+    {
+        if (hard < 0.02f) return;
+        if (_figures[unit] > 0) { _shaken[unit] = _clock; return; }
+        Vector3 way = (_heft[unit].Place - from) with { Y = 0 };
+        if (_clock - _heft[unit].Seen < Lately && _heft[unit].Model >= 0 && way.LengthSquared() > 0.2f) Push(unit, _heft[unit].Model, way, Math.Min(0.075f, 0.16f * hard) * Math.Clamp(9 / Models[_heft[unit].Model].Long, 0.4f, 1.3f));
+    }
+
     /// <summary>For pictures: no luck in it.</summary>
     internal static bool AlwaysFalls;
 

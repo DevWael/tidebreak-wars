@@ -45,6 +45,7 @@ public partial class Battle
         }
         RaiseSea();
         LeaveTracks();
+        DrawWakers(delta);
         WarnOfGreat(delta);
         float dusk = 0;
         for (int n = _great.Dusks.Count - 1; n >= 0; n--)
@@ -338,7 +339,8 @@ public partial class Battle
         bool Lives() => unit < Now.Count && Now.Alive[unit] && Now.Kind[unit] != Mover.Fixed;
         Color steam = slender ? new Color(0.80f, 0.86f, 0.90f, 0.62f) : new Color(0.52f, 0.46f, 0.42f, 0.62f);
         // The ground cracks before it moves. Around a furnace light comes out of the cracks.
-        BurnGround(At(), 26, slender ? 0 : 1);
+        Strikes.Marks.Burn(slender ? StrikeMarks.Kind.Frost : StrikeMarks.Kind.Rift, At(), 58, Now.Tick / (float)Tide.TicksPerSecond, slender ? 60 : 160);
+        Darken(At(), 0.2, 5.2, slender ? 0.42f : 0.55f);
         Scatters(0.4, 9);
         for (int n = 0; n < 4; n++)
         {
@@ -361,21 +363,24 @@ public partial class Battle
             if (!Lives()) return;
             _plumes.Roll(At(), 31, new Color(0.42f, 0.36f, 0.28f, 0.58f), 0, 46);
             Scatters(0, 34);
-            _terrain.Scenery?.Fell(At(), 44, false, 0.6f);
+            _terrain.Scenery?.Fell(At(), 44, !slender, 0.6f);
+            // What was built over it flies apart.
+            _plumes.Shards(Plumes.Form.Slab, At() + Vector3.Up * 4, 13, 24, 18, new Color(0.34f, 0.30f, 0.26f), 2.6f, slender ? 0 : 0.5f, 0, 70);
+            _plumes.Shards(Plumes.Form.Beam, At() + Vector3.Up * 8, 13, 22, 12, new Color(0.11f, 0.09f, 0.08f), 3.4f, slender ? 0 : 0.6f, 0, 70);
             _effects.Tread(At(), 1.8f);
             Tread(At(), 1.6f, 60);
             Quake(At(), 0.95f);
             BurnGround(At(), BurntList.OfDock(type).Size, BurntList.OfDock(type).Hot); // the earth around the dock is torn open by its weight
             Darken(At(), 1.2, 1.8, 0.6f);
-            Shock.Send(At(), 0.10f);
+            Shock.Send(At(), 0.30f, hot: false);
             _seaLife.Scare(At());
         });
         Soon(8.6, () =>
         {
             if (!Lives() || GiantOf(unit) is null) return;
-            if (slender) { _effects.GreatLight(Giants.MuzzleOf(unit), At(), 100, 0.55f); }
-            else { Vector3 top = Giants.PlaceOn(unit, new Vector3(0, 34, -7)); _effects.Erupt(top); _effects.Glow(top, 64, new Color(1.4f, 0.70f, 0.25f), 1.2f); }
-            Quake(At(), 0.6f);
+            if (slender) { _effects.GreatLight(Giants.MuzzleOf(unit), At(), 100, 0.55f); Sweeps(unit); }
+            else { Vector3 top = Giants.PlaceOn(unit, new Vector3(0, 34, -7)); _effects.Erupt(top); _effects.Glow(top, 64, new Color(1.4f, 0.70f, 0.25f), 1.2f); Throws(top, At()); }
+            Quake(At(), slender ? 0.6f : 1.1f);
         });
     }
 

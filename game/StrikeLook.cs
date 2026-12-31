@@ -83,6 +83,19 @@ public abstract partial class StrikeLook(Terrain terrain, Effects effects) : Nod
 
     protected static float Seconds(int ticks) => ticks / (float)Tide.TicksPerSecond;
 
+    /// <summary>Something goes deep into the ground, and the earth comes out of it like a tree: a trunk that shoots up and a crown that falls apart and rains down.</summary>
+    /// <param name="tall">1 for one of about 40 m.</param>
+    protected void Fountain(Vector3 place, float reach, float tall = 1)
+    {
+        var earth = new Color(0.13f, 0.095f, 0.06f, 0.95f);
+        for (int n = 0; n < 16; n++)
+        {
+            float part = n / 15f, turn = n * 2.4f;
+            Plumes.Puff(Plumes.Of.Smoke, place, new Vector3(Mathf.Sin(turn) * 5 * part, (20 + 46 * part) * tall, Mathf.Cos(turn) * 5 * part), 1.9f + 1.6f * part, 2.4f, 2.2f + 1.2f * part, earth.Lerp(new Color(0.30f, 0.23f, 0.15f, 0.8f), part), -9, 0.02f * n, brake: 1.5f);
+        }
+        Plumes.Roll(place, reach * 0.9f, new Color(0.36f, 0.29f, 0.21f, 0.5f), 0.06f, 26);
+    }
+
     /// <summary>1 beside the view, less far away.</summary>
     internal static float Nearness(Vector3 place, Vector3 focus, float reach = 420) => Mathf.Clamp(1.25f - (place - focus).Length() / reach, 0.12f, 1);
 
