@@ -358,7 +358,7 @@ void fragment() {
 	}
 	vec2 coated = vec2(0.0); // how much the dirt takes the shine away, and how much the water gives
 	if (burnt < 0.99 && dot(dirt, vec4(1.0)) > 0.0) painted = dirtied(painted, body * size, facing, dirt * vec4(vec3(known && made == 5 ? 1.0 - 0.92 * smoothstep(0.55, 0.9, abs(facing.x)) * (1.0 - far) : 1.0), 1.0), soaked, one_of, max(trim, min(4.0 * colour.a, 1.0)), far, body.z / max(half_way, 1.0), ran > -0.5, 1.0 - burnt, coated); // the wall of a tyre wipes clean, its tread does not
-	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * 0.42);
+	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * 0.24);
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
