@@ -217,13 +217,16 @@ void fragment() {
 	vec4 around = light_around(place.xz);
 	colour *= mix(1.0, around.a, 0.24); // in truth only the light of the sky is weaker beside a wall. A little less of the sun lets things stand on the ground
 	ALBEDO = colour * (1.0 - covered);
-	EMISSION = (mist_light(air.rgb) * mist * mix(0.62, 1.0, fog.y) + vec3(0.040, 0.054, 0.068) * (1.0 - 0.80 * night.x) * shine * (1.0 - mist) * fog.y) * (1.0 - covered) + unknown(sheet.rgb, place.xz) * covered;
-	if (puddle + rings > 0.0) {
+	EMISSION = (mist_light(air.rgb) * mist * mix(0.62, 1.0, fog.y)) * (1.0 - covered) + unknown(sheet.rgb, place.xz) * covered;
+	if (puddle + rings + shine > 0.0) {
 		// The sky lies in the puddles, with its clouds, and each drop breaks it.
 		vec3 way = normalize(place - CAMERA_POSITION_WORLD);
-		float cloud = textureLod(cloud_map, (place.xz + cloud_shade.xy + (place.xz - CAMERA_POSITION_WORLD.xz) * 0.8) / 170.0, 3.0).g;
-		vec3 above_it = vec3(dot(sky_far, vec3(0.33))) * vec3(0.74, 1.0, 1.26) * mix(0.03, 0.26, smoothstep(0.25, 0.80, cloud)) * (0.10 + 1.6 * (1.0 + way.y)) * mix(1.0, 0.55, smoothstep(0.0, 0.16, hollow_here));
-		EMISSION += (above_it * puddle * (1.0 + 2.4 * rings) + vec3(0.030, 0.036, 0.042) * rings) * (1.0 - 0.80 * night.x) * (1.0 - mist) * mix(0.35, 1.0, fog.y) * (1.0 - covered);
+		float cloud = textureLod(cloud_map, (place.xz + cloud_shade.xy + (place.xz - CAMERA_POSITION_WORLD.xz) * 0.8) / 74.0, 2.0).g;
+		// Where the grey sky is brightest, over the far end of the view, all wet ground shines: broad in the puddles, broken by stones and blades elsewhere.
+		vec3 tilted = normalize(vec3(up.x + (detail.r - 0.5) * 0.9, up.y, up.z + (detail.g - 0.5) * 0.9)), half_way = normalize(glitter.xyz - way);
+		float gleam = pow(max(dot(tilted, half_way), 0.0), 14.0), calm_gleam = pow(max(dot(up, half_way), 0.0), 7.0);
+		vec3 above_it = vec3(dot(sky_far, vec3(0.33))) * vec3(0.74, 1.0, 1.26) * mix(0.05, 0.62, smoothstep(0.20, 0.72, cloud)) * (0.16 + 0.9 * (1.0 + way.y) + 0.45 * calm_gleam);
+		EMISSION += (above_it * puddle * (1.0 + 2.4 * rings) + sky_far * vec3(0.90, 1.0, 1.10) * shine * (1.0 - puddle) * (0.10 + 2.6 * gleam) + vec3(0.030, 0.036, 0.042) * rings) * (1.0 - 0.80 * night.x) * (1.0 - mist) * mix(0.35, 1.0, fog.y) * (1.0 - covered);
 	}
 	if (film > 0.0) {
 		vec3 way = normalize(place - CAMERA_POSITION_WORLD), lean = normalize(vec3(up.x + (detail.r - 0.5) * 0.10, up.y, up.z + (detail.g - 0.5) * 0.10));
