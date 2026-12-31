@@ -301,7 +301,7 @@ void fragment() {
 		painted = mix(painted, dead * mix(1.0, 1.05, far), burnt);
 	}
 	vec2 coated = vec2(0.0); // how much the dirt takes the shine away, and how much the water gives
-	if (dot(dirt, vec4(1.0)) > 0.0) painted = dirtied(painted, body * size, facing, dirt, soaked, one_of, trim, far, ran > -0.5, 1.0 - burnt, coated);
+	if (dot(dirt, vec4(1.0)) > 0.0) painted = dirtied(painted, body * size, facing, dirt, soaked, one_of, trim, far, body.z / max(half_way, 1.0), ran > -0.5, 1.0 - burnt, coated);
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * 0.42);
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
