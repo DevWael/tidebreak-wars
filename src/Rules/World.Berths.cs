@@ -91,7 +91,7 @@ public sealed partial class World
                     int x = (int)(gx + (a * ax - b * ay) / 1000), y = (int)(gy + (a * ay + b * ax) / 1000);
                     if (x < 0 || y < 0 || x >= Map.Width * Map.CellSize || y >= Map.Height * Map.CellSize) break;
                     int cell = Map.CellAt(x, y);
-                    if (!IsFreeBerth(i, Map.CentreX(cell), Map.CentreY(cell), ax, ay) || !IsWaterFor(i, cell, ax, ay, region, turned, calm, floor) || careful && IsNarrowWater(cell, way, region, turned)) continue;
+                    if (!IsFreeBerth(i, Map.CentreX(cell), Map.CentreY(cell), ax, ay, WaterAhead, WaterAbeam) || !IsWaterFor(i, cell, ax, ay, region, turned, calm, floor) || careful && IsNarrowWater(cell, way, region, turned)) continue;
                     (least, best) = (far, cell);
                     break;
                 }
@@ -109,9 +109,9 @@ public sealed partial class World
         return false;
     }
 
-    private bool IsFreeBerth(int i, long x, long y, int ax, int ay)
+    private bool IsFreeBerth(int i, long x, long y, int ax, int ay, int ahead, int beside)
     {
-        int reach = TypeOf(i).Reach + WaterAhead, broad = TypeOf(i).Radius + WaterAbeam;
+        int reach = TypeOf(i).Reach + ahead, broad = TypeOf(i).Radius + beside;
         foreach (ref readonly Lies one in System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_lying))
         {
             long dx = one.X - x, dy = one.Y - y;
@@ -161,9 +161,10 @@ public sealed partial class World
     {
         if (!IsAtAnchor(i) || Aim[i] >= 0 || Locked[i] || Near(i, _berthAt[i], 2000)) return false;
         int tries = ++_nudges[i];
-        if (Near(i, _berthAt[i], Drifts) && tries % 8 != 0) return false; // it drifts there
+        if (Kind[i] == Mover.Ship && Near(i, _berthAt[i], Drifts) && tries % 8 != 0) return false; // it drifts there
         if (tries > 48) { _berthAt[i] = CellOf(i); return false; } // so be it
-        if (tries % 8 == 0) { BerthFor(i, CellOf(i)); _nudges[i] = tries; } // somebody lies there: the next free one
+        if (Kind[i] != Mover.Ship && tries > 6) { _berthAt[i] = CellOf(i); return false; }
+        if (Kind[i] == Mover.Ship && tries % 8 == 0) { BerthFor(i, CellOf(i)); _nudges[i] = tries; } // somebody lies there: the next free one
         Step(i, _berthAt[i]);
         return true;
     }
@@ -174,6 +175,7 @@ public sealed partial class World
         if (!IsAtAnchor(i) || !Near(i, _berthAt[i], Drifts)) return;
         (int x, int y) = _ways[_berth[i] - 1];
         FaceTowards(i, x, y);
+        if (Kind[i] != Mover.Ship) return; // no tank slides sideways
         int dx = Map.CentreX(_berthAt[i]) - X[i], dy = Map.CentreY(_berthAt[i]) - Y[i], far = Numbers.Sqrt((long)dx * dx + (long)dy * dy);
         if (far < 300 || !Map.NeverCloses(Mover.Ship, _berthAt[i]) && (Map.NeverCloses(Mover.Ship, CellOf(i)) || Map.UntilClosed(Mover.Ship, _berthAt[i], Tick) < Map.UntilClosed(Mover.Ship, CellOf(i), Tick))) return; // not to where the water goes earlier
         int step = Math.Min(far, DriftPace);
