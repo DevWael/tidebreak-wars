@@ -150,12 +150,13 @@ public partial class Effects : Node3D
         Comets(place + Vector3.Up, 5, 15 * Mathf.Sqrt(size), Mathf.Sqrt(size));
     }
 
-    /// <summary>Thin smoke out of a chimney, more of it while the building makes something.</summary>
-    public void Chimney(Vector3 place, bool busy, float delta)
+    /// <summary>Smoke out of a chimney: a thread while the building waits, a thick column while it makes something.</summary>
+    /// <param name="coal">The dark smoke of the Soviet Union.</param>
+    public void Chimney(Vector3 place, bool busy, float delta, bool coal = false)
     {
         if (_haze.Alive > MostHaze / 3) return; // in a battle the puffs belong to the weapons
-        if (_random.NextSingle() < delta * (busy ? 3 : 1.4f))
-            Add(Kind.Smoke, place + Around(0.2f), Vector3.Up * Any(1.6f, 2.6f), busy ? 1.0f : 0.8f, busy ? 1.3f : 1.0f, Any(2.6f, 3.8f), Haze with { A = busy ? 0.55f : 0.38f });
+        if (_random.NextSingle() < delta * (busy ? 3.6f : 1.5f))
+            Add(Kind.Smoke, place + Around(0.2f), Vector3.Up * Any(1.9f, 2.8f), busy ? 1.15f : 0.75f, busy ? 1.7f : 1.0f, Any(3.0f, 4.4f), (coal && busy ? Haze.Lerp(Soot, 0.45f) : Haze) with { A = busy ? 0.60f : 0.34f });
     }
 
     /// <summary>The thin smoke of a stove where people live. It gives way to everything else.</summary>

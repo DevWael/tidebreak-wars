@@ -163,8 +163,8 @@ public partial class Battle
             else if (_flagged.Remove(i)) LowerFlag(i, type, place);
         }
         bool busy = Now.Works[i] || Strikes.Open.Contains(i);
-        if ((busy || type.Role == Role.Power) && !Now.Asleep[i] && Now.Alive[i] && !_buildings.IsRising(i))
-            foreach (Vector3 chimney in _buildings.ChimneysOf(type)) _effects.Chimney(place + new Basis(Vector3.Up, Now.Heading[i]) * chimney, busy, delta);
+        if (!Now.Asleep[i] && Now.Alive[i] && !_buildings.IsRising(i))
+            foreach (Vector3 chimney in _buildings.ChimneysOf(type)) _effects.Chimney(place + new Basis(Vector3.Up, Now.Heading[i]) * chimney, busy, delta, BuildingModels.IsBrick(type));
         if (Now.Health[i] < 0.5f && Now.Alive[i] && !_buildings.InPieces.Contains(i))
         {
             // The worse it is, the more places burn.
@@ -173,6 +173,8 @@ public partial class Battle
                 _effects.Burn(place + new Vector3(wide * Mathf.Sin(i + n * 2.4f), 3.5f, deep * Mathf.Cos(i * 1.7f + n * 2.1f)), 0.75f - Now.Health[i], delta);
         }
         Raises(i, type, place, age, delta); // Battle.Rising.cs
+        if (_zoom < 520 && Now.Alive[i] && !Now.Remembered[i] && Now.Health[i] > 0.5f && !_buildings.IsRising(i) && _buildings.Sees(place, type.Reach / 1000f + 6))
+            _work.Draw(i, type.Model, _buildings.LastOf(i).Where, Paint.Of(Now.Team[i], Now.Player[i]), busy, Now.Asleep[i], delta);
         if (Now.Alive[i]) { DrawAilments(i, type, place, Now.Heading[i], delta); DrawReach(i, type, place, level); }
         if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 0.6f, place.Z), Vector3.Up, type.Reach / 1000f, 0.2f, new Color(0.62f, 1f, 0.60f, 0.8f));
     }
@@ -286,6 +288,7 @@ public partial class Battle
         Spent.To(Spent.Part.Units);
         _units.Begin(Camera, delta);
         _buildings.Begin(Camera, delta);
+        _work.Begin();
         _flags.Begin(Camera, delta);
         _domes.Begin(delta);
         _sailing.Begin(delta);
@@ -393,6 +396,7 @@ public partial class Battle
         DrawsMore?.Invoke(level, delta);
         _units.End();
         _buildings.End();
+        _work.End();
         _pontoons.Begin();
         for (int i = 0; i < Now.Count; i++)
         {

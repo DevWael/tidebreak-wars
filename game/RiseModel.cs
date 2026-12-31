@@ -187,7 +187,9 @@ public sealed class RiseModel
         }
         Vector3 way = face is > 0 and < 9 || face == 0 && plate.Facing.Length() > 0.3f * size.LengthSquared() ? plate.Facing with { Y = 0 } : away;
         if (way.Length() < 0.05f) way = Vector3.Back;
-        bool small = size.Length() < 1.8f;
+        bool small = size.Length() < 2.1f;
+        // Pipes, lamps and railings are not lifted one by one: they are there when the plates around them are on.
+        if (small && face == 0) { Set(plate, Rises.Grow, Math.Min(0.82f, 0.34f + 0.42f * up + 0.08f * luck), 0.10f, at with { Y = plate.Least.Y }, 0, 0); return; }
         Set(plate, Rises.Lift, Math.Min(0.76f, 0.15f + 0.42f * up + (face >= 9 ? 0.05f : 0) + 0.12f * round + 0.05f * luck), small ? 0.11f : 0.17f, at, Mathf.Atan2(way.X, way.Z), at.Y - Box.Position.Y);
     }
 

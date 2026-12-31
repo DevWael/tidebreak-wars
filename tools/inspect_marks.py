@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Puts what the judges of the inspection said into docs/long-run: marks into pieces.md, words into found.md, the order of the work into worst.md.
 
-  tools/inspect_marks.py FOLDER BUILT.csv     FOLDER: a JSON file of each judge, see docs/long-run/judge.md. BUILT.csv: the table of `armies` in src/SpeedTest
+  tools/inspect_marks.py [FOLDER]     FOLDER: a JSON file of each judge, see docs/long-run/judge.md. docs/long-run/judges without a word
+
+docs/long-run/built.csv says how many of each one player builds in a match: counted with `armies 2v2 16 Hard minutes=30` of src/SpeedTest.
 """
 import collections, csv, json, pathlib, statistics, subprocess, sys
 
@@ -16,26 +18,22 @@ COLUMN = {'near': 1, 'above': 2, 'idle': 3, 'move': 4, 'world': 5, 'shot': 6, 'c
 SHARE = {'near': 1.5, 'above': 2, 'idle': 1, 'move': 1, 'world': 1, 'shot': 1.5, 'card': 0.5}
 
 said = collections.defaultdict(list)
-for file in sorted(pathlib.Path(sys.argv[1]).glob('*.json')):
+for file in sorted(pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else docs / 'judges').glob('*.json')):
     for name, words in json.load(open(file)).items():
         if name not in units: sys.exit(f'{file}: {name} is not in units.csv')
         said[name].append(words)
 marks = {i: {q: statistics.mean(v) for q in QUESTIONS if (v := [w[q] for w in all_ if w.get(q) is not None])} for i, all_ in said.items()}
 whole = {i: sum(SHARE[q] * m for q, m in of.items()) / sum(SHARE[q] for q in of) for i, of in marks.items() if of}
 
-# How often a player sees it: how many of them an army that may build it has made, on average. What stands in every base from the start counts as one more.
-rows = [r for r in csv.reader(open(sys.argv[2])) if len(r) > 6 and r[6].isdigit()]
-made, could = collections.Counter(), collections.Counter()
-for r in rows: made[r[5]] += int(r[6]); could[r[5]] += 1
-players = len({(r[0], r[1]) for r in rows})
+# How often a player sees it: how many of them one player builds in a match, on average. What stands in every base from the start counts as one more.
+made = collections.defaultdict(float, {r['type']: float(r['for_each_player']) for r in csv.DictReader(open(docs / 'built.csv'))})
 START = {'harbour-command', 'bastion'}
 FIRST = ['skiff-lancer', 'halberd', 'bastion', 'pike', 'riflemen', 'harbour-command'] # the brief names them
 
 
 def seen(i):
     """0.4 to 1: what comes in hundreds counts two and a half times as much as what nobody builds."""
-    a_match = made[i] / max(1, players)
-    return 1.0 if i in FIRST else min(1.0, 0.4 + 0.6 * (a_match + (i in START)) ** 0.5 / 3)
+    return 1.0 if i in FIRST else min(1.0, 0.4 + 0.6 * (made[i] + (i in START)) ** 0.5 / 3)
 
 
 page = docs / 'pieces.md'
@@ -55,7 +53,7 @@ for tab, name in [('structures', 'Buildings'), ('defences', 'Defences'), ('vehic
     out += [f'## {name}', '', '| Piece | All in all | The worst | What would help most |', '| --- | --- | --- | --- |']
     out += [f"| {title(i)} | {whole[i]:.1f} | " + ' — '.join(clean(w['worst']) for w in said[i]) + ' | ' + ' — '.join(clean(w['change']) for w in said[i]) + ' |' for i in units if units[i]['tab'] == tab and i in whole]
     out.append('')
-out += ['## What looks like a mistake', '', 'Said by judges who do not know the game, so some of it may be meant.', '']
+out += ['## What looks like a mistake', '', 'Said by judges who do not know the game, so some of it may be meant. What comes back in many pieces is put together in [inspection.md](inspection.md). A dead man who lies beside living ones, and aircraft that show their tail in the picture called front, come from the tool and not from the game.', '']
 out += [f"- **{title(i)}:** {clean(w['broken'])}" for i in units for w in said.get(i, []) if w.get('broken')]
 (docs / 'found.md').write_text('\n'.join(out) + '\n')
 
@@ -65,7 +63,7 @@ out = ['# The worst fifty', '', 'Written by `tools/inspect_marks.py`. The order:
 word = {'near': 'near', 'above': 'from above', 'idle': 'idle', 'move': 'movement', 'world': 'world', 'shot': 'shot', 'card': 'card'}
 for n, i in enumerate(order[:50], 1):
     low = sorted(marks[i], key=marks[i].get)[:2]
-    out.append(f"| {n} | {title(i)} | {whole[i]:.1f} | " + ', '.join(f'{word[q]} {plain(marks[i][q])}' for q in low) + f" | {made[i] / max(1, players):.1f} | {clean(said[i][0]['worst'])} | {clean(said[i][0]['change'])} |")
+    out.append(f"| {n} | {title(i)} | {whole[i]:.1f} | " + ', '.join(f'{word[q]} {plain(marks[i][q])}' for q in low) + f" | {made[i]:.1f} | {clean(said[i][0]['worst'])} | {clean(said[i][0]['change'])} |")
 (docs / 'worst.md').write_text('\n'.join(out) + '\n')
 
 print(len(whole), 'pieces;', ', '.join(f'{q} {statistics.mean(m[q] for m in marks.values() if q in m):.1f}' for q in QUESTIONS))

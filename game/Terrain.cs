@@ -252,6 +252,7 @@ public partial class Terrain : Node3D
         float[] tint = Land.Air.Water ?? [1, 1, 1];
         _water.Tell("tint", new Vector3(tint[0], tint[1], tint[2]));
         RenderingServer.GlobalShaderParameterSet(Telling.Name("snow_cover"), Land.Air.Snow);
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("dust_cover"), Land.Id switch { "salt-coast" => 0.60f, "nile-delta" => 0.42f, _ => 0f }); // the dust of the desert on roofs
         if (Land.Ice != null)
         {
             _water.Tell("freezes", true);

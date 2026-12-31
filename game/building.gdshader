@@ -16,6 +16,8 @@ uniform vec3 ring;
 uniform vec3 axle;
 uniform float recoil;
 uniform vec4 sags; // how it hangs without power: y and z of the axle, how far, and which part: 2 the barrel, 1 the whole head
+global uniform float snow_cover;
+global uniform float dust_cover;
 uniform int mill; // 1: what spins turns around an axle that lies level, like the sails of a windmill
 
 varying flat vec3 team;
@@ -74,7 +76,7 @@ void put_together(float t, vec4 joint, vec4 way, inout vec3 at, inout vec3 norma
 		from.xz = vec2(c * from.x + s * from.z, c * from.z - s * from.x);
 		normal.xz = vec2(c * normal.x + s * normal.z, c * normal.z - s * normal.x);
 		tangent.xz = vec2(c * tangent.x + s * tangent.z, c * tangent.z - s * tangent.x);
-		at = joint.xyz + from * smoothstep(0.0, 0.12, part) + outward * (2.6 + 2.4 * luck) * (1.0 - slam) + vec3(0.0, 2.2 * (1.0 - slam) * up - (way.z + 0.4) * (1.0 - up), 0.0);
+		at = joint.xyz + from * smoothstep(0.0, 0.12, part) + outward * (1.8 + 1.8 * luck) * (1.0 - slam) + vec3(0.0, 2.2 * (1.0 - slam) * up - (way.z + 0.4) * (1.0 - up), 0.0);
 		hot = part >= 1.0 ? exp(-(t - joint.w - way.w) * 22.0) : 0.0;
 	}
 }
@@ -173,7 +175,7 @@ void fragment() {
 	if (country < 9.5) {
 		// Walls are only washed with the colours of the country, so that they still look like walls.
 		vec3 coat = coat_of(country, body, facing, 2.4, 0.3) * mix(0.25 + 1.25 * min(bright, 0.8), 0.06 + 1.38 * min(bright, 1.0), fine);
-		vec3 wall = mix(colour.rgb * vec3(0.66, 0.67, 0.68), coat, max(pale * 0.78, 0.42 * step(0.6, facing.y) * smoothstep(0.02, 0.06, bright)));
+		vec3 wall = mix(colour.rgb * vec3(0.66, 0.67, 0.68), coat, max(pale * mix(0.34, 0.78, smoothstep(0.4, 0.7, facing.y)), 0.42 * step(0.6, facing.y) * smoothstep(0.02, 0.06, bright)));
 		painted = mix(wall, side_mark(team, enemy, body, 2.2, 0.0) * worn + 0.02, trim);
 	}
 	float inside = 0.0;
@@ -191,7 +193,15 @@ void fragment() {
 	vec3 fresh = marks_row > 0.5 ? marked(painted, int(marks_row + 0.5), body, facing) : vec3(0.0);
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	if (ash_fall.w > 0.0) painted = mix(painted, ASH, 0.8 * ash_at((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * smoothstep(0.35, 0.85, facing.y) * (1.0 - 0.6 * trim) * (1.0 - burnt));
-	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.7 * trim) * (1.0 - burnt) * 0.72);
+	// Snow, dust and rain lie on roofs and ledges: what the land always has, and what the weather brings and takes away again.
+	float snow = max(weather.y, snow_cover), dust = max(weather.z, dust_cover), roof = smoothstep(0.30, 0.80, facing.y) * (1.0 - burnt);
+	if (snow + dust > 0.0) {
+		float drift = textureLod(paper_map, (body.xz + MODEL_MATRIX[3].xz) * 0.043 + body.y * 0.03, 0.0).r, warm = 1.0 - min(glow * 4.0, 1.0);
+		painted = mix(painted, vec3(0.60, 0.655, 0.72), warm * roof * smoothstep(0.72 - 0.42 * snow, 0.80 - 0.40 * snow, drift) * snow * (1.0 - 0.45 * trim));
+		painted = mix(painted, DUST, roof * smoothstep(0.35, 0.62, drift + 0.25 * dust) * dust * (0.62 - 0.30 * trim));
+		painted = mix(painted, DUST, dust * 0.45 * smoothstep(2.2, 0.0, body.y) * (1.0 - trim)); // and against the foot of its walls
+	}
+	painted *= 1.0 - 0.30 * weather.x * roof;
 	float off = max(asleep - 1.0, 0.0);
 	painted = mix(painted, vec3(dot(painted, vec3(0.3, 0.6, 0.1))), 0.30 * off) * (1.0 - 0.42 * off); // seen from far too
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
@@ -204,7 +214,7 @@ void fragment() {
 	float wall_light = 0.42 * around.a * (1.0 - smoothstep(0.35, 0.65, facing.y)) * smoothstep(-0.6, -0.1, facing.y);
 	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + shining(mix(colour.rgb, vec3(1.0, 0.30, 0.03) * (0.4 + bright), inside) * glow * 2.2) * (1.0 - burnt) * (1.0 - min(0.94 * asleep, 1.0)) * sight + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
 	EMISSION += fresh * sight + painted * around.rgb * under_cloud * max(sight, 0.25) * (1.0 - mist);
-	ROUGHNESS *= 1.0 - 0.45 * weather.x;
+	ROUGHNESS *= 1.0 - weather.x * mix(0.40, 0.80, roof * smoothstep(0.42, 0.56, textureLod(paper_map, body.xz * 0.07, 0.0).r));
 	if (night.x > 0.0) {
 		vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		float works = (1.0 - unlit) * (1.0 - step(0.3, burnt)) * sight, side = 1.0 - smoothstep(0.30, 0.50, abs(facing.y));
