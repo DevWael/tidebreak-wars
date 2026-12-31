@@ -237,7 +237,7 @@
   "Groups of units, ships": "成群单位、舰船",
   "Drops 60 rockets over a wide area. Needs power, and time to get ready.": "向大片区域倾泻60枚火箭。需要电力和准备时间。",
   "Groups of units, buildings": "成群单位、建筑",
-  "Sends a storm of ash across the map. Nobody inside can shoot, and everybody inside loses health, your own units too. Needs power, and time to get ready.": "放出横扫地图的灰暴。风暴中谁都无法开火，所有单位都会持续受伤，包括你自己的。需要电力和准备时间。",
+  "Sends a storm of ash across the map. Nobody inside can shoot, and everybody inside loses health, your own units too. Needs power, and time to get ready.": "放出横扫地图的灰暴。风暴中谁都无法开火，所有单位都会持续受伤，你自己的也一样。需要电力和准备时间。",
   "Groups of units": "成群单位",
   "Sends many drones to an area. They attack all enemies they find there. Needs power, and time to get ready.": "向指定区域派出大批无人机，见敌就打。需要电力和准备时间。",
   "Anti-air": "防空武器",
