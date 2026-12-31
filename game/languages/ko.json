@@ -1511,8 +1511,6 @@
   "Team {0}": "{0} 팀",
   "Player {0}": "플레이어 {0}",
   "The computer": "컴퓨터",
-  "Strength": "특성",
-  "Weapon": "무기",
   "All against all, {0} teams": {
    "other": "{0}팀 난전"
   },
@@ -2148,7 +2146,6 @@
   "Only for": "전용",
   "Earns": "수입",
   "{0} a minute": "분당 {0}",
-  "Makes": "생산",
   ", #list": ", ",
   "Build it on": "건설 장소",
   "Deep water": "깊은 바다",
@@ -2410,9 +2407,6 @@
    "other": "먼저 {0}점이면 승리"
   },
   "Each vent gives 1 point a second.": "분출구 하나가 1초에 1점을 줍니다.",
-  "{0} seen": {
-   "other": "발견 {0}"
-  },
   "{0} OF {1} TEAMS": {
    "other": "{1}팀 중 {0}팀 생존"
   },
@@ -2751,7 +2745,6 @@
   "Reset gameplay": "게임플레이 초기화",
   "Speed test": "성능 테스트",
   "Find the best for me": "최적 설정 찾기",
-  "Quality": "품질",
   "Sharpness": "선명도",
   "Light and water": "빛과 물",
   "Detail": "세부 묘사",
@@ -2803,7 +2796,6 @@
   "Second key": "보조 키",
   "Press a key": "키를 누르십시오",
   "Press the new key. Esc leaves it as it is.": "새 키를 누르십시오. Esc를 누르면 그대로 둡니다.",
-  "Add": "추가",
   "Semicolon": "세미콜론",
   "The numbers are for groups. Press another key, or Esc.": "숫자는 부대용입니다. 다른 키나 Esc를 누르십시오.",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "새 키: {0}. 원래 \"{1}\" 키였으며, 그 명령에는 이제 키가 없습니다.",
@@ -2814,7 +2806,6 @@
   },
   "Use {0}": "{0} 사용",
   "FEWER LINES": "해상도 낮추기",
-  "RESOLUTION AT EACH QUALITY": "품질별 해상도",
   "SPEED": "속도",
   "Own mix": "사용자 지정",
   "High": "높음",
@@ -3990,7 +3981,6 @@
   "Warship": "군함",
   "Walls and turrets": "방벽과 포탑",
   "Conquest": "정복",
-  "Day": "낮",
   "Bad weather": "궂은 날씨",
   "If you win": "이기면",
   "Give up": "포기",

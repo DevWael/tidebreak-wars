@@ -45,7 +45,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         RecordBook book = Records.Book;
         Tally tally = book.Tally;
         bool empty = tally.All.Matches == 0;
-        (Control root, VBoxContainer body) = Menu.Screen("above", T("Your matches"), dark: 0.58f);
+        (Control root, VBoxContainer body) = Menu.Screen(empty && !medals ? "home" : "above", T("Your matches"), dark: empty && !medals ? KeptPages.Bright : 0.58f);
         AddChild(root);
         KeptPages.Keys(body, medals ? Kept.Medals : Kept.Record, page => Page?.Invoke(page));
         if (medals) AddMedals(body, book);
@@ -206,17 +206,10 @@ public sealed partial class RecordScreen(bool medals = false) : Control
 
     // ---- Nothing yet ----
 
-    private void AddNothing(VBoxContainer into)
+    private static void AddNothing(VBoxContainer into)
     {
-        var centre = new CenterContainer { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-        into.AddChild(centre);
-        VBoxContainer panel = Menu.Panel(centre, _tight ? 12 : 16, 860, sides: 48, above: 36);
-        HBoxContainer head = Menu.Row(panel, 24);
-        head.AddChild(new Emblem { CustomMinimumSize = new Vector2(104, 104) });
-        VBoxContainer words = Menu.Column(head, 2, true);
-        words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         bool unread = Records.Book.Unread;
-        Menu.Heading(words, unread ? T("Not readable now") : T("No matches yet"), Kit.Great);
+        VBoxContainer words = KeptPages.Nothing(into, unread ? T("Not readable now") : T("No matches yet"));
         string why = unread ? T("Your matches are still in the file. Close other programs that use it.") : Settings.Recording == Recording.Off ? NotSaved : "";
         if (why != "") Menu.Words(words, why, Kit.Text, Kit.Rest, Look.Strong);
     }

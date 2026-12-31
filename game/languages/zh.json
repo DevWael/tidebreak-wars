@@ -1511,8 +1511,6 @@
   "Team {0}": "{0}队",
   "Player {0}": "玩家{0}",
   "The computer": "电脑",
-  "Strength": "特长",
-  "Weapon": "武器",
   "All against all, {0} teams": {
    "other": "混战，{0}队"
   },
@@ -2148,7 +2146,6 @@
   "Only for": "专属",
   "Earns": "收入",
   "{0} a minute": "每分钟{0}",
-  "Makes": "生产",
   ", #list": "、",
   "Build it on": "建造地点",
   "Deep water": "深水区",
@@ -2410,9 +2407,6 @@
    "other": "先得{0}分者胜"
   },
   "Each vent gives 1 point a second.": "每处热泉每秒得1分。",
-  "{0} seen": {
-   "other": "发现{0}"
-  },
   "{0} OF {1} TEAMS": {
    "other": "剩{0}/{1}队"
   },
@@ -2751,7 +2745,6 @@
   "Reset gameplay": "重置游戏",
   "Speed test": "性能测试",
   "Find the best for me": "自动选择最佳",
-  "Quality": "画质",
   "Sharpness": "清晰度",
   "Light and water": "光影与水面",
   "Detail": "细节",
@@ -2803,7 +2796,6 @@
   "Second key": "备用键",
   "Press a key": "请按键",
   "Press the new key. Esc leaves it as it is.": "按下新键。按Esc保持不变。",
-  "Add": "添加",
   "Semicolon": "分号",
   "The numbers are for groups. Press another key, or Esc.": "数字键用于编队。请换一个键，或按Esc。",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "已设为{0}。它原本属于“{1}”，后者现在没有按键。",
@@ -2814,7 +2806,6 @@
   },
   "Use {0}": "改用{0}画质",
   "FEWER LINES": "降低分辨率",
-  "RESOLUTION AT EACH QUALITY": "各档画质的分辨率",
   "SPEED": "速度",
   "Own mix": "自定义",
   "High": "高",
@@ -3990,7 +3981,6 @@
   "Warship": "战舰",
   "Walls and turrets": "围墙和炮塔",
   "Conquest": "征服",
-  "Day": "白天",
   "Bad weather": "恶劣天气",
   "If you win": "获胜奖励",
   "Give up": "放弃",

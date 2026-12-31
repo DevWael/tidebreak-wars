@@ -1511,8 +1511,6 @@
   "Team {0}": "チーム{0}",
   "Player {0}": "プレイヤー{0}",
   "The computer": "CPU",
-  "Strength": "強み",
-  "Weapon": "超兵器",
   "All against all, {0} teams": {
    "other": "全員が敵、{0}チーム"
   },
@@ -2148,7 +2146,6 @@
   "Only for": "専用",
   "Earns": "収入",
   "{0} a minute": "毎分{0}",
-  "Makes": "生産",
   ", #list": "、",
   "Build it on": "建設場所",
   "Deep water": "深い海",
@@ -2410,9 +2407,6 @@
    "other": "{0}点先取で勝利"
   },
   "Each vent gives 1 point a second.": "間欠泉1つにつき毎秒1点。",
-  "{0} seen": {
-   "other": "発見{0}"
-  },
   "{0} OF {1} TEAMS": {
    "other": "残り{0}/{1}チーム"
   },
@@ -2751,7 +2745,6 @@
   "Reset gameplay": "ゲーム設定を初期化",
   "Speed test": "速度テスト",
   "Find the best for me": "最適な設定を探す",
-  "Quality": "画質",
   "Sharpness": "鮮明さ",
   "Light and water": "光と水",
   "Detail": "細かさ",
@@ -2803,7 +2796,6 @@
   "Second key": "第2キー",
   "Press a key": "キーを押す",
   "Press the new key. Esc leaves it as it is.": "新しいキーを押します。Escでそのまま。",
-  "Add": "追加",
   "Semicolon": "セミコロン",
   "The numbers are for groups. Press another key, or Esc.": "数字は部隊用です。別のキーか、Escを押します。",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "キーは{0}になりました。前の「{1}」は、キーがなくなりました。",
@@ -2814,7 +2806,6 @@
   },
   "Use {0}": "「{0}」にする",
   "FEWER LINES": "線を減らす",
-  "RESOLUTION AT EACH QUALITY": "画質ごとの解像度",
   "SPEED": "速度",
   "Own mix": "カスタム",
   "High": "高",
@@ -3990,7 +3981,6 @@
   "Warship": "軍艦",
   "Walls and turrets": "防壁と砲塔",
   "Conquest": "征服",
-  "Day": "昼",
   "Bad weather": "荒天",
   "If you win": "勝てば",
   "Give up": "降参する",

@@ -1615,8 +1615,6 @@
   "Team {0}": "فريق {0}",
   "Player {0}": "اللاعب {0}",
   "The computer": "الكمبيوتر",
-  "Strength": "الميزة",
-  "Weapon": "السلاح",
   "All against all, {0} teams": {
    "zero": "الجميع ضد الجميع",
    "one": "الجميع ضد الجميع، فريق واحد",
@@ -2298,7 +2296,6 @@
   "Only for": "حصري",
   "Earns": "الدخل",
   "{0} a minute": "{0} في الدقيقة",
-  "Makes": "الإنتاج",
   ", #list": "، ",
   "Build it on": "مكان البناء",
   "Deep water": "مياه عميقة",
@@ -2669,14 +2666,6 @@
    "other": "الفوز لأول من يجمع {0} نقطة"
   },
   "Each vent gives 1 point a second.": "كل نبع يعطي نقطة في الثانية.",
-  "{0} seen": {
-   "zero": "الظاهر: {0}",
-   "one": "الظاهر: {0}",
-   "two": "الظاهر: {0}",
-   "few": "الظاهر: {0}",
-   "many": "الظاهر: {0}",
-   "other": "الظاهر: {0}"
-  },
   "{0} OF {1} TEAMS": {
    "zero": "بقي {0} من {1}",
    "one": "بقي {0} من {1}",
@@ -3022,7 +3011,6 @@
   "Reset gameplay": "إعادة ضبط اللعب",
   "Speed test": "اختبار السرعة",
   "Find the best for me": "اختر الأنسب لجهازي",
-  "Quality": "الجودة",
   "Sharpness": "الوضوح",
   "Light and water": "الضوء والماء",
   "Detail": "التفاصيل",
@@ -3074,7 +3062,6 @@
   "Second key": "مفتاح آخر",
   "Press a key": "اضغط مفتاحًا",
   "Press the new key. Esc leaves it as it is.": "اضغط المفتاح الجديد. Esc يتركه كما هو.",
-  "Add": "إضافة",
   "Semicolon": "فاصلة منقوطة",
   "The numbers are for groups. Press another key, or Esc.": "الأرقام للمجموعات. اضغط مفتاحًا آخر، أو Esc.",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "المفتاح الآن {0}. أخذته من «{1}»، فأصبح بلا مفتاح.",
@@ -3090,7 +3077,6 @@
   },
   "Use {0}": "اختر جودة {0}",
   "FEWER LINES": "دقة أقل",
-  "RESOLUTION AT EACH QUALITY": "الدقة لكل مستوى",
   "SPEED": "التأثير على السرعة",
   "Own mix": "مخصّصة",
   "High": "عالية",
@@ -4399,7 +4385,6 @@
   "Battles": "المعارك",
   "Us": "نحن",
   "Your colour": "لونك",
-  "Day": "نهار",
   "Bad weather": "طقس سيئ",
   "If you win": "إذا فزت",
   "If we win": "إذا فزنا",

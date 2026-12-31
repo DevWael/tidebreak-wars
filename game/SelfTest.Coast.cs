@@ -13,7 +13,7 @@ public partial class SelfTest
         Battle? Running() => main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion());
         Button Named(string name) => Find<Button>(main).Single(b => b.Name == name && b.IsVisibleInTree());
         LineEdit Number() => Find<LineEdit>(main).Single(f => f.Name == "CoastNumber");
-        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Equals(text, StringComparison.OrdinalIgnoreCase));
+        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && Read(l.Text).Equals(text, StringComparison.OrdinalIgnoreCase));
         Task Hit(Control on) => Click(on.GetGlobalRect().GetCenter(), MouseButton.Left);
         // A coast takes seconds. No picture may wait for it, so the longest of them is watched meanwhile.
         async Task<double> Drawn()

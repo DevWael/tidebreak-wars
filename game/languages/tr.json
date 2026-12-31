@@ -1524,8 +1524,6 @@
   "Team {0}": "Takım {0}",
   "Player {0}": "Oyuncu {0}",
   "The computer": "Bilgisayar",
-  "Strength": "Üstünlük",
-  "Weapon": "Silah",
   "All against all, {0} teams": {
    "one": "Herkes tek, {0} takım",
    "other": "Herkes tek, {0} takım"
@@ -2170,7 +2168,6 @@
   "Only for": "Yalnızca",
   "Earns": "Kazanç",
   "{0} a minute": "dakikada {0}",
-  "Makes": "Üretir",
   ", #list": ", ",
   "Build it on": "Yeri",
   "Deep water": "Derin su",
@@ -2449,10 +2446,6 @@
    "other": "{0} puana ilk ulaşan kazanır"
   },
   "Each vent gives 1 point a second.": "Her kaynak saniyede 1 puan verir.",
-  "{0} seen": {
-   "one": "{0} görüldü",
-   "other": "{0} görüldü"
-  },
   "{0} OF {1} TEAMS": {
    "one": "{0} / {1} TAKIM",
    "other": "{0} / {1} TAKIM"
@@ -2797,7 +2790,6 @@
   "Reset gameplay": "Oynanışı sıfırla",
   "Speed test": "Hız testi",
   "Find the best for me": "Bana en uygununu bul",
-  "Quality": "Kalite",
   "Sharpness": "Netlik",
   "Light and water": "Işık ve su",
   "Detail": "Ayrıntı",
@@ -2849,7 +2841,6 @@
   "Second key": "İkinci tuş",
   "Press a key": "Bir tuşa basın",
   "Press the new key. Esc leaves it as it is.": "Yeni tuşa basın. Esc: olduğu gibi kalır.",
-  "Add": "Ekle",
   "Semicolon": "Noktalı virgül",
   "The numbers are for groups. Press another key, or Esc.": "Rakamlar gruplar için. Başka bir tuşa ya da Esc'ye basın.",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "Yeni tuş: {0}. Önceden \"{1}\" içindi, onun artık tuşu yok.",
@@ -2861,7 +2852,6 @@
   },
   "Use {0}": "Kullan: {0}",
   "FEWER LINES": "ÇÖZÜNÜRLÜĞÜ DÜŞÜR",
-  "RESOLUTION AT EACH QUALITY": "HER KALİTEDE ÇÖZÜNÜRLÜK",
   "SPEED": "HIZ",
   "Own mix": "Kendi ayarım",
   "High": "Yüksek",
@@ -4071,7 +4061,6 @@
   "Warship": "Savaş gemisi",
   "Walls and turrets": "Duvarlar ve kuleler",
   "Conquest": "Fetih",
-  "Day": "Gündüz",
   "Bad weather": "Kötü hava",
   "If you win": "Kazanırsanız",
   "Give up": "Pes et",

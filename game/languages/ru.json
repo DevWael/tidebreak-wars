@@ -1550,8 +1550,6 @@
   "Team {0}": "Команда {0}",
   "Player {0}": "Игрок {0}",
   "The computer": "Компьютер",
-  "Strength": "Сила",
-  "Weapon": "Оружие",
   "All against all, {0} teams": {
    "one": "Все против всех, {0} команда",
    "few": "Все против всех, {0} команды",
@@ -2214,7 +2212,6 @@
   "Only for": "Страна",
   "Earns": "Приносит",
   "{0} a minute": "{0} в минуту",
-  "Makes": "Выпускает",
   ", #list": ", ",
   "Build it on": "Где ставить",
   "Deep water": "Глубокая вода",
@@ -2527,12 +2524,6 @@
    "other": "Цель: {0} очка"
   },
   "Each vent gives 1 point a second.": "Каждый гейзер даёт 1 очко в секунду.",
-  "{0} seen": {
-   "one": "видно {0}",
-   "few": "видно {0}",
-   "many": "видно {0}",
-   "other": "видно {0}"
-  },
   "{0} OF {1} TEAMS": {
    "one": "{0} ИЗ {1} КОМАНДЫ",
    "few": "{0} ИЗ {1} КОМАНД",
@@ -2889,7 +2880,6 @@
   "Reset gameplay": "Сброс: игра",
   "Speed test": "Тест скорости",
   "Find the best for me": "Подобрать лучшее",
-  "Quality": "Качество",
   "Sharpness": "Чёткость",
   "Light and water": "Свет и вода",
   "Detail": "Детали",
@@ -2941,7 +2931,6 @@
   "Second key": "Вторая клавиша",
   "Press a key": "Нажмите клавишу",
   "Press the new key. Esc leaves it as it is.": "Нажмите новую клавишу. Esc: оставить как есть.",
-  "Add": "Добавить",
   "Semicolon": "Точка с запятой",
   "The numbers are for groups. Press another key, or Esc.": "Цифры заняты группами. Нажмите другую клавишу или Esc.",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "Теперь это {0}. Раньше там было «{1}», теперь оно без клавиши.",
@@ -2955,7 +2944,6 @@
   },
   "Use {0}": "Выбрать: {0}",
   "FEWER LINES": "НИЖЕ РАЗРЕШЕНИЕ",
-  "RESOLUTION AT EACH QUALITY": "РАЗРЕШЕНИЕ ПО КАЧЕСТВУ",
   "SPEED": "СКОРОСТЬ",
   "Own mix": "Свой набор",
   "High": "Высокие",
@@ -4233,7 +4221,6 @@
   "Warship": "Боевой корабль",
   "Walls and turrets": "Стены и турели",
   "Conquest": "Завоевание",
-  "Day": "День",
   "Bad weather": "Непогода",
   "If you win": "Если победите",
   "Give up": "Сдаться",

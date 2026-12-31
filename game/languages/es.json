@@ -1524,8 +1524,6 @@
   "Team {0}": "Equipo {0}",
   "Player {0}": "Jugador {0}",
   "The computer": "La computadora",
-  "Strength": "Ventaja",
-  "Weapon": "Superarma",
   "All against all, {0} teams": {
    "one": "Todos contra todos, {0} equipo",
    "other": "Todos contra todos, {0} equipos"
@@ -2170,7 +2168,6 @@
   "Only for": "Solo para",
   "Earns": "Da",
   "{0} a minute": "{0} por minuto",
-  "Makes": "Produce",
   ", #list": ", ",
   "Build it on": "Se construye en",
   "Deep water": "Aguas profundas",
@@ -2449,10 +2446,6 @@
    "other": "Gana el primero en llegar a {0} puntos"
   },
   "Each vent gives 1 point a second.": "Cada fumarola da 1 punto por segundo.",
-  "{0} seen": {
-   "one": "{0} a la vista",
-   "other": "{0} a la vista"
-  },
   "{0} OF {1} TEAMS": {
    "one": "{0} DE {1} EQUIPO",
    "other": "{0} DE {1} EQUIPOS"
@@ -2797,7 +2790,6 @@
   "Reset gameplay": "Restablecer juego",
   "Speed test": "Prueba de velocidad",
   "Find the best for me": "Buscar lo mejor para mí",
-  "Quality": "Calidad",
   "Sharpness": "Nitidez",
   "Light and water": "Luz y agua",
   "Detail": "Detalle",
@@ -2849,7 +2841,6 @@
   "Second key": "Segunda tecla",
   "Press a key": "Presiona una tecla",
   "Press the new key. Esc leaves it as it is.": "Presiona la tecla nueva. Esc la deja como está.",
-  "Add": "Agregar",
   "Semicolon": "Punto y coma",
   "The numbers are for groups. Press another key, or Esc.": "Los números son para los grupos. Presiona otra tecla o Esc.",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "Ahora la tecla es {0}. Antes era de \"{1}\", que se quedó sin tecla.",
@@ -2861,7 +2852,6 @@
   },
   "Use {0}": "Usar {0}",
   "FEWER LINES": "MENOR RESOLUCIÓN",
-  "RESOLUTION AT EACH QUALITY": "RESOLUCIÓN EN CADA CALIDAD",
   "SPEED": "VELOCIDAD",
   "Own mix": "A medida",
   "High": "Alto",
@@ -4071,7 +4061,6 @@
   "Warship": "Buque de guerra",
   "Walls and turrets": "Muros y torretas",
   "Conquest": "Conquista",
-  "Day": "Día",
   "Bad weather": "Mal tiempo",
   "If you win": "Si ganas",
   "Give up": "Rendirse",

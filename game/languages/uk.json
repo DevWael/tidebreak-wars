@@ -1550,8 +1550,6 @@
   "Team {0}": "Команда {0}",
   "Player {0}": "Гравець {0}",
   "The computer": "Комп’ютер",
-  "Strength": "Сила",
-  "Weapon": "Зброя",
   "All against all, {0} teams": {
    "one": "Усі проти всіх, {0} команда",
    "few": "Усі проти всіх, {0} команди",
@@ -2214,7 +2212,6 @@
   "Only for": "Лише для",
   "Earns": "Приносить",
   "{0} a minute": "{0} за хвилину",
-  "Makes": "Дає",
   ", #list": ", ",
   "Build it on": "Місце",
   "Deep water": "Глибока вода",
@@ -2527,12 +2524,6 @@
    "other": "Перемагає, хто перший набере {0} очка"
   },
   "Each vent gives 1 point a second.": "Кожен гейзер дає 1 очко за секунду.",
-  "{0} seen": {
-   "one": "видно {0}",
-   "few": "видно {0}",
-   "many": "видно {0}",
-   "other": "видно {0}"
-  },
   "{0} OF {1} TEAMS": {
    "one": "{0} З {1} КОМАНДИ",
    "few": "{0} З {1} КОМАНД",
@@ -2889,7 +2880,6 @@
   "Reset gameplay": "Скинути розділ «Гра»",
   "Speed test": "Тест швидкості",
   "Find the best for me": "Підібрати для мене",
-  "Quality": "Якість",
   "Sharpness": "Чіткість",
   "Light and water": "Світло й вода",
   "Detail": "Деталі",
@@ -2941,7 +2931,6 @@
   "Second key": "Друга клавіша",
   "Press a key": "Натисніть клавішу",
   "Press the new key. Esc leaves it as it is.": "Натисніть нову клавішу. Esc лишає все як є.",
-  "Add": "Додати",
   "Semicolon": "Крапка з комою",
   "The numbers are for groups. Press another key, or Esc.": "Цифри для груп. Натисніть іншу клавішу або Esc.",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "Тепер це {0}. Раніше тут було «{1}», воно лишилося без клавіші.",
@@ -2955,7 +2944,6 @@
   },
   "Use {0}": "Узяти: {0}",
   "FEWER LINES": "МЕНШЕ РЯДКІВ",
-  "RESOLUTION AT EACH QUALITY": "РОЗДІЛЬНІСТЬ ЗА ЯКІСТЮ",
   "SPEED": "ШВИДКІСТЬ",
   "Own mix": "Власний набір",
   "High": "Високі",
@@ -4233,7 +4221,6 @@
   "Warship": "Бойовий корабель",
   "Walls and turrets": "Мури й турелі",
   "Conquest": "Завоювання",
-  "Day": "День",
   "Bad weather": "Негода",
   "If you win": "Якщо переможете",
   "Give up": "Здатися",

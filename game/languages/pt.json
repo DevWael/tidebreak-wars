@@ -1524,8 +1524,6 @@
   "Team {0}": "Time {0}",
   "Player {0}": "Jogador {0}",
   "The computer": "Computador",
-  "Strength": "Vantagem",
-  "Weapon": "Arma",
   "All against all, {0} teams": {
    "one": "Todos contra todos, {0} time",
    "other": "Todos contra todos, {0} times"
@@ -2170,7 +2168,6 @@
   "Only for": "Só para",
   "Earns": "Rende",
   "{0} a minute": "{0} por minuto",
-  "Makes": "Gera",
   ", #list": ", ",
   "Build it on": "Construa em",
   "Deep water": "Água funda",
@@ -2449,10 +2446,6 @@
    "other": "Vence quem fizer {0} pontos primeiro"
   },
   "Each vent gives 1 point a second.": "Cada gêiser dá 1 ponto por segundo.",
-  "{0} seen": {
-   "one": "{0} vista",
-   "other": "{0} vistas"
-  },
   "{0} OF {1} TEAMS": {
    "one": "{0} DE {1} TIME",
    "other": "{0} DE {1} TIMES"
@@ -2797,7 +2790,6 @@
   "Reset gameplay": "Restaurar jogo",
   "Speed test": "Teste de FPS",
   "Find the best for me": "Achar a melhor",
-  "Quality": "Qualidade",
   "Sharpness": "Nitidez",
   "Light and water": "Luz e água",
   "Detail": "Detalhes",
@@ -2849,7 +2841,6 @@
   "Second key": "Segunda tecla",
   "Press a key": "Aperte uma tecla",
   "Press the new key. Esc leaves it as it is.": "Aperte a tecla nova. Esc deixa como está.",
-  "Add": "Adicionar",
   "Semicolon": "Ponto e vírgula",
   "The numbers are for groups. Press another key, or Esc.": "Os números são dos grupos. Aperte outra tecla ou Esc.",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "A tecla agora é {0}. Antes era de \"{1}\", que ficou sem tecla.",
@@ -2861,7 +2852,6 @@
   },
   "Use {0}": "Usar {0}",
   "FEWER LINES": "MENOR RESOLUÇÃO",
-  "RESOLUTION AT EACH QUALITY": "RESOLUÇÃO EM CADA QUALIDADE",
   "SPEED": "VELOCIDADE",
   "Own mix": "Personalizada",
   "High": "Alta",
@@ -4071,7 +4061,6 @@
   "Warship": "Navio de guerra",
   "Walls and turrets": "Muros e torres",
   "Conquest": "Conquista",
-  "Day": "Dia",
   "Bad weather": "Tempo ruim",
   "If you win": "Se você vencer",
   "Give up": "Desistir",

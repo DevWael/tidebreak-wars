@@ -1524,8 +1524,6 @@
   "Team {0}": "Équipe {0}",
   "Player {0}": "Joueur {0}",
   "The computer": "L'ordinateur",
-  "Strength": "Bonus",
-  "Weapon": "Arme",
   "All against all, {0} teams": {
    "one": "Chacun pour soi, {0} équipe",
    "other": "Chacun pour soi, {0} équipes"
@@ -2170,7 +2168,6 @@
   "Only for": "Réservé à",
   "Earns": "Rapporte",
   "{0} a minute": "{0} par minute",
-  "Makes": "Fournit",
   ", #list": ", ",
   "Build it on": "À construire sur",
   "Deep water": "Eau profonde",
@@ -2449,10 +2446,6 @@
    "other": "Le premier à {0} points gagne"
   },
   "Each vent gives 1 point a second.": "Chaque geyser donne 1 point par seconde.",
-  "{0} seen": {
-   "one": "{0} en vue",
-   "other": "{0} en vue"
-  },
   "{0} OF {1} TEAMS": {
    "one": "{0} ÉQUIPE SUR {1}",
    "other": "{0} ÉQUIPES SUR {1}"
@@ -2797,7 +2790,6 @@
   "Reset gameplay": "Rétablir le jeu",
   "Speed test": "Test de vitesse",
   "Find the best for me": "Trouver le meilleur réglage",
-  "Quality": "Qualité",
   "Sharpness": "Netteté",
   "Light and water": "Lumière et eau",
   "Detail": "Détails",
@@ -2849,7 +2841,6 @@
   "Second key": "Seconde touche",
   "Press a key": "Appuyez",
   "Press the new key. Esc leaves it as it is.": "Appuyez sur la nouvelle touche. Esc ne change rien.",
-  "Add": "Ajouter",
   "Semicolon": "Point-virgule",
   "The numbers are for groups. Press another key, or Esc.": "Les chiffres servent aux groupes. Une autre touche, ou Esc.",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "La touche est maintenant {0}. Elle servait à « {1} », qui n'en a plus.",
@@ -2861,7 +2852,6 @@
   },
   "Use {0}": "Choisir {0}",
   "FEWER LINES": "RÉSOLUTION RÉDUITE",
-  "RESOLUTION AT EACH QUALITY": "RÉSOLUTION SELON LA QUALITÉ",
   "SPEED": "VITESSE",
   "Own mix": "Personnalisé",
   "High": "Élevé",
@@ -4071,7 +4061,6 @@
   "Warship": "Navire de guerre",
   "Walls and turrets": "Murs et tourelles",
   "Conquest": "Conquête",
-  "Day": "Jour",
   "Bad weather": "Mauvais temps",
   "If you win": "Si vous gagnez",
   "Give up": "Abandonner",

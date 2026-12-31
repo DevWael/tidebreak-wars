@@ -1524,8 +1524,6 @@
   "Team {0}": "تیم {0}",
   "Player {0}": "بازیکن {0}",
   "The computer": "کامپیوتر",
-  "Strength": "قوت",
-  "Weapon": "سلاح",
   "All against all, {0} teams": {
    "one": "همه علیه همه، {0} تیم",
    "other": "همه علیه همه، {0} تیم"
@@ -2170,7 +2168,6 @@
   "Only for": "فقط برای",
   "Earns": "درآمد",
   "{0} a minute": "{0} در دقیقه",
-  "Makes": "می‌سازد",
   ", #list": "، ",
   "Build it on": "محل ساخت",
   "Deep water": "آب عمیق",
@@ -2449,10 +2446,6 @@
    "other": "هر که زودتر به {0} امتیاز برسد می‌برد"
   },
   "Each vent gives 1 point a second.": "هر چشمه ثانیه‌ای 1 امتیاز می‌دهد.",
-  "{0} seen": {
-   "one": "{0} دیده شده",
-   "other": "{0} دیده شده"
-  },
   "{0} OF {1} TEAMS": {
    "one": "{0} از {1} تیم",
    "other": "{0} از {1} تیم"
@@ -2797,7 +2790,6 @@
   "Reset gameplay": "بازنشانی بازی",
   "Speed test": "آزمون سرعت",
   "Find the best for me": "بهترین برای من",
-  "Quality": "کیفیت",
   "Sharpness": "تیزی",
   "Light and water": "نور و آب",
   "Detail": "جزئیات",
@@ -2849,7 +2841,6 @@
   "Second key": "کلید دوم",
   "Press a key": "کلیدی بزنید",
   "Press the new key. Esc leaves it as it is.": "کلید تازه را بزنید. با Esc همان می‌ماند.",
-  "Add": "افزودن",
   "Semicolon": "نقطه‌ویرگول",
   "The numbers are for groups. Press another key, or Esc.": "عددها برای گروه‌هاست. کلید دیگری بزنید، یا Esc.",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "کلید حالا {0} است. قبلاً مال «{1}» بود که حالا کلیدی ندارد.",
@@ -2861,7 +2852,6 @@
   },
   "Use {0}": "استفاده: {0}",
   "FEWER LINES": "وضوح کمتر",
-  "RESOLUTION AT EACH QUALITY": "وضوح در هر کیفیت",
   "SPEED": "سرعت",
   "Own mix": "ترکیب خودم",
   "High": "زیاد",
@@ -4071,7 +4061,6 @@
   "Warship": "ناو جنگی",
   "Walls and turrets": "دیوار و برجک",
   "Conquest": "فتح",
-  "Day": "روز",
   "Bad weather": "هوای بد",
   "If you win": "اگر ببرید",
   "Give up": "تسلیم",

@@ -1524,8 +1524,6 @@
   "Team {0}": "Team {0}",
   "Player {0}": "Spieler {0}",
   "The computer": "Der Computer",
-  "Strength": "Stärke",
-  "Weapon": "Waffe",
   "All against all, {0} teams": {
    "one": "Jeder gegen jeden, {0} Team",
    "other": "Jeder gegen jeden, {0} Teams"
@@ -2170,7 +2168,6 @@
   "Only for": "Nur für",
   "Earns": "Bringt",
   "{0} a minute": "{0} pro Minute",
-  "Makes": "Liefert",
   ", #list": ", ",
   "Build it on": "Bauplatz",
   "Deep water": "Tiefes Wasser",
@@ -2449,10 +2446,6 @@
    "other": "Wer zuerst {0} Punkte hat, gewinnt"
   },
   "Each vent gives 1 point a second.": "Jede Quelle gibt 1 Punkt pro Sekunde.",
-  "{0} seen": {
-   "one": "{0} gesehen",
-   "other": "{0} gesehen"
-  },
   "{0} OF {1} TEAMS": {
    "one": "{0} VON {1} TEAM",
    "other": "{0} VON {1} TEAMS"
@@ -2797,7 +2790,6 @@
   "Reset gameplay": "Gameplay zurücksetzen",
   "Speed test": "Tempotest",
   "Find the best for me": "Beste Einstellungen finden",
-  "Quality": "Qualität",
   "Sharpness": "Schärfe",
   "Light and water": "Licht und Wasser",
   "Detail": "Details",
@@ -2849,7 +2841,6 @@
   "Second key": "Zweite Taste",
   "Press a key": "Drück eine Taste",
   "Press the new key. Esc leaves it as it is.": "Drück die neue Taste. Esc lässt alles, wie es ist.",
-  "Add": "Neu",
   "Semicolon": "Semikolon",
   "The numbers are for groups. Press another key, or Esc.": "Die Zahlen sind für Gruppen. Drück eine andere Taste oder Esc.",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "Die Taste ist jetzt {0}. Vorher gehörte sie zu „{1}“, das jetzt keine Taste mehr hat.",
@@ -2861,7 +2852,6 @@
   },
   "Use {0}": "{0} verwenden",
   "FEWER LINES": "WENIGER AUFLÖSUNG",
-  "RESOLUTION AT EACH QUALITY": "AUFLÖSUNG JE QUALITÄT",
   "SPEED": "TEMPO",
   "Own mix": "Eigene Wahl",
   "High": "Hoch",
@@ -4071,7 +4061,6 @@
   "Warship": "Kriegsschiff",
   "Walls and turrets": "Mauern und Geschütze",
   "Conquest": "Eroberung",
-  "Day": "Tag",
   "Bad weather": "Schlechtes Wetter",
   "If you win": "Wenn du gewinnst",
   "Give up": "Aufgeben",
