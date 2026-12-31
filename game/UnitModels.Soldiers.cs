@@ -249,7 +249,8 @@ public partial class UnitModels
         else if (aim != null || fired < 0.7)
         {
             bool high = rise > 0.35f, low = (deed == Deed.LiesLow || hot && own > 0.6f && type.Figures > 1) && all.Knows("lie") && !high, kneels = !high && !low && all.Knows("kneel") && (deed == Deed.LiesLow || own < 0.5f || hot) && (hot || _clock - man.Since > 0.5 + own);
-            if (fired < 0 && man.Does is "aim" or "kneel" or "lie" && !high) (low, kneels) = (man.Does == "lie", man.Does == "kneel"); // he fires in a moment, and stays as he is
+            // While he fires, and in the moment before, he stays as he is: or his flash would hang in the air above him who goes down on his knee.
+            if (fired < 0.7 && !high) (low, kneels) = (FiresLying(man, deed, all), !FiresLying(man, deed, all) && OnKnee(man, all));
             string aims = low ? "lie" : kneels ? "kneel" : high ? all.Has("aim_up", "aim") : "aim";
             once = fired >= 0 && fired < all["fire"].Seconds;
             wants = once ? low ? "fire_lie" : kneels ? "fire_kneel" : high ? all.Has("fire_up", "fire") : "fire" : aims;
@@ -352,7 +353,9 @@ public partial class UnitModels
     {
         SoldierMoves all = SoldierMoves.Of(model.Style);
         int count = Math.Clamp(Math.Min(_figures[unit], type.Figures), 1, MostFigures), who = 0;
-        for (int n = 1; n < count; n++) if (_men[unit * MostFigures + n].Fired < _men[unit * MostFigures + who].Fired) who = n;
+        // Who has his weapon up already goes first, and of those who waited longest.
+        for (int n = 1; n < count; n++)
+            if ((!Ready(_men[unit * MostFigures + n]), _men[unit * MostFigures + n].Fired).CompareTo((!Ready(_men[unit * MostFigures + who]), _men[unit * MostFigures + who].Fired)) < 0) who = n;
         ref Man man = ref _men[unit * MostFigures + who];
         man.Fired = _clock;
         Vector3 end = BarrelOf(unit, who, model, all, type, place, heading, way);
@@ -364,7 +367,7 @@ public partial class UnitModels
             {
                 int next = (who + n) % count;
                 if (count > 2 && Random.Shared.NextSingle() < 0.4f) continue; // he aims, or loads
-                if (_men[unit * MostFigures + next] is not { Changed: >= 0.6f, Does: "aim" or "kneel" or "lie" or "aim_up" or "press" or "fire" or "fire_kneel" or "fire_lie" or "fire_up" }) continue; // he still lifts his rifle, or goes down on his knee
+                if (!Ready(_men[unit * MostFigures + next])) continue; // he still lifts his rifle, or goes down on his knee
                 float wait = n * 0.11f + 0.09f * Random.Shared.NextSingle();
                 _men[unit * MostFigures + next].Fired = _clock + wait;
                 _barrels.Add((BarrelOf(unit, next, model, all, type, place, heading, way), wait));
@@ -383,10 +386,17 @@ public partial class UnitModels
         Vector3 post = Post(unit, who, type.Figures, model.Apart, place, heading), at = man.There && new Vector2(man.At.X - post.X, man.At.Z - post.Z).Length() < 5 ? man.At : post;
         if (Math.Abs(at.Y - place.Y) > 2) at.Y = place.Y;
         (Deed deed, float rise, _) = _deeds[unit];
-        string does = man.There && man.Does is "press" && all.Knows("press") ? "press" : (deed == Deed.LiesLow || man.There && man.Does is "lie" or "fire_lie") && all.Knows("lie") ? "lie" : man.There && man.Does is "kneel" or "fire_kneel" && all.Knows("kneel") ? "kneel" : rise > 0.35f ? all.Has("aim_up", "aim") : all.Has("aim");
-        Transform3D weapon = all.Bone(all.MuzzleOn, all[does].At(0));
-        return at + new Basis(Vector3.Up, way) * (weapon * all.Muzzle) * model.Scale;
+        string does = man.There && man.Does is "press" && all.Knows("press") ? "press" : rise > 0.35f ? all.Has("aim_up", "aim") : FiresLying(man, deed, all) ? "lie" : OnKnee(man, all) ? "kneel" : all.Has("aim");
+        Vector3 end = all.Bone(all.MuzzleOn, all[does].At(0)) * all.Muzzle;
+        if (man.There && man.Changed < 1 && Aims(man)) end = (all.Bone(all.MuzzleOn, man.Before) * all.Muzzle).Lerp(end, man.Changed); // he is on his way down or up
+        return at + new Basis(Vector3.Up, way) * end * model.Scale;
     }
+
+    // How he fires follows from how he was before: who watched on one knee fires from it. The flash and the man have to ask the same.
+    private static bool FiresLying(in Man man, Deed deed, SoldierMoves all) => (deed == Deed.LiesLow || man.There && man.Does is "lie" or "fire_lie") && all.Knows("lie");
+    private static bool OnKnee(in Man man, SoldierMoves all) => man.There && man.Does is "kneel" or "fire_kneel" or "watch" or "duck" && all.Knows("kneel");
+    private static bool Aims(in Man man) => man.Does is "aim" or "fire" or "kneel" or "fire_kneel" or "lie" or "fire_lie" or "aim_up" or "fire_up" or "press";
+    private static bool Ready(in Man man) => man.There && man.Changed >= 0.6f && Aims(man);
 
     /// <summary>Where the tools of those are who work now, one after another.</summary>
     public Vector3? ToolOf(int unit, UnitType type)
