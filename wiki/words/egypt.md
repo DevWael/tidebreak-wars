@@ -18,7 +18,7 @@ After [[Tech Works]], a Noonday is worth building on any map with a real harbour
 
 ## Playing against Egypt
 
-Have a turret and some tanks at the ford before the sea is fully out. If you hold there, no more tanks set off until the water moves again, which gives you time to hit back.
+Have some tanks at the ford before the sea is fully out. If you hold there, no more tanks set off until the water moves again, which gives you time to hit back.
 
 When there's a Crossing Rig in his column, shoot it first. It has {crossing-rig.health} health, and if it goes at high water the tanks around it start to drown.
 

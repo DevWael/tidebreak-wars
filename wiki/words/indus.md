@@ -1,4 +1,4 @@
-An Indus fights like a [[Halberd]] with a little more health and costs {indus.cost} to the Halberd's {halberd.cost}. What you're paying for is that it swims. On a map with a land route to the enemy, buy Halberds.
+An Indus fights like a [[Halberd]] with a little more health and costs {indus.cost} to the Halberd's {halberd.cost}. The extra money is for swimming. On a map with a land route to the enemy, buy Halberds.
 
 ## Landing with it
 

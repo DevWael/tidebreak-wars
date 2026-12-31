@@ -6,7 +6,7 @@ Two of them at a ramp or on a bridge hold up a column nicely, and whatever you'v
 
 {volt-trooper.range} is short. In the open he's shot by tanks, turrets and [[Riflemen]] long before he can do anything, and at {volt-trooper.speed} he is the slowest soldier around. Use corners, houses and narrow streets, or fly him in with a [[Humpback]].
 
-In counted matches Volt Troopers destroyed only about a third of what they cost, which is a poor return. Two or three in the right spot are fine, but they make a poor core for an army.
+In counted matches Volt Troopers destroyed only about half of what they cost, which is a poor return. Two or three in the right spot are fine, but they make a poor core for an army.
 
 ## At a Storm Coil
 

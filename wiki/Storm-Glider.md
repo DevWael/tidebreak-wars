@@ -29,7 +29,7 @@ At 7.5 m/s it's barely quicker than a tank and it has only 640 health. Full Stea
 
 ## Over land
 
-It still works there, against tanks bunched up at a ford for example, because most tanks can't shoot upwards. At a base with two [Skyguards](Skyguard-Battery) several of these won't achieve much. If you want buildings destroyed from the air, a [Boar](Boar) is tougher and does it faster.
+It still works there, against tanks bunched up at a ford for example, because most tanks can't shoot upwards. At a base with two [Skyguards](Skyguard-Battery) several of these won't achieve much. For an attack on a base a [Boar](Boar) is the safer choice, because it has more than twice the health.
 
 ## Numbers
 

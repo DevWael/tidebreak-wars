@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-An Indus fights like a [Halberd](Halberd) with a little more health and costs 1,400 to the Halberd's 1,100. What you're paying for is that it swims. On a map with a land route to the enemy, buy Halberds.
+An Indus fights like a [Halberd](Halberd) with a little more health and costs 1,400 to the Halberd's 1,100. The extra money is for swimming. On a map with a land route to the enemy, buy Halberds.
 
 <br clear="right">
 

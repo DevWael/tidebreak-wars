@@ -12,7 +12,7 @@
 
 Pakistan is the NATO country for people who like to dig in. Turrets are a tenth cheaper, the [Crystal Spire](Crystal-Spire) makes each of them better, and the [Markhor](Markhor) is the only NATO truck that can deal with proper aircraft instead of just drones.
 
-What it lacks is an early punch of its own. [Summit Guard](Summit-Guard) squads are the one special unit you can train before the [Radar Uplink](Radar-Uplink), and the rest is dear. So the opening is mostly about holding on to what you have.
+It has little to attack with early. [Summit Guard](Summit-Guard) squads are the one special unit you can train before the [Radar Uplink](Radar-Uplink), and the rest is dear. So the opening is mostly about holding on to what you have.
 
 <br clear="right">
 
@@ -48,7 +48,7 @@ Sarmad Tanoli likes to have one more vent than the others would take, and he isn
 
 ## Playing Pakistan
 
-Put a Crystal Spire and a [Sentinel Turret](Sentinel-Turret) at the vents nearest the enemy. That's enough for most raids by [Mules](Mule), and your army can stay together.
+Turrets have to stand within 120 m of a main building. If one of your outer vents is that close, put a Crystal Spire and a [Sentinel Turret](Sentinel-Turret) beside it. That's enough for most raids by [Mules](Mule), and your army can stay together.
 
 Your main tank is still the [Halberd](Halberd). An [Indus](Indus) costs 1,400, so it only makes sense if you're going to swim with it. Land a few at high water, when nobody expects tanks.
 
@@ -58,6 +58,6 @@ If you have a yard anyway, park a [Saltkeep](Saltkeep) on the flats in front of 
 
 ## Playing against Pakistan
 
-On Easy and Admiral you have the whole first low water to take his outer vents while his tanks stay at home. After that he only gets richer.
+On Easy and Admiral you have the whole first low water to take his outer vents while his tanks stay at home. Don't let it pass, because he gets richer all the time.
 
 Send tanks for the Markhors before you send bombers. They can't shoot back at anything on the ground. Break Crystal Spires with a [Thunderhead](Thunderhead). Anything that shoots from closer than 62 m gets a third of its own damage back.

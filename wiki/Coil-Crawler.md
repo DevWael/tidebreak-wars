@@ -30,7 +30,7 @@ Lightning also goes straight through a [Shield Dome](Shield-Dome) and can't be s
 
 ## What stops it
 
-Artillery and [snipers](Longshot) pick at it from far outside its reach. Against Iran, look before you fire: the [Mirror Tank](Mirror-Tank) throws three quarters of a bolt back at you. Leave that one to the Bulwarks and shoot at its neighbours.
+Artillery and the [Longhorn](Longhorn) hit it from far outside its reach. Against Iran, look before you fire: the [Mirror Tank](Mirror-Tank) throws three quarters of a bolt back at you. Leave that one to the Bulwarks and shoot at its neighbours.
 
 ## Numbers
 

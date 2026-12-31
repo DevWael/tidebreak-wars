@@ -6,6 +6,6 @@ After an ordinary move order a truck returns to work on its own. If you press st
 
 ## Protecting them
 
-A Runner has {gold-runner.health} health and no gun, where the Soviet [[Gold Crawler]] is slower but tougher and armed. One turret by the field or a pair of [[Skiff Lancer|Skiffs]] keeps most raiders off. A short route matters just as much, and it also means more trips, so put the refinery right beside the gold.
+A Runner has {gold-runner.health} health and no gun, where the Soviet [[Gold Crawler]] is slower but tougher and armed. A turret, if the field is close enough to your base, or a pair of [[Skiff Lancer|Skiffs]] keeps most raiders off. A short route matters just as much, and it also means more trips, so put the refinery right beside the gold.
 
 Half of what a truck was carrying is left in its wreck. Send something to pick it up before the enemy does.

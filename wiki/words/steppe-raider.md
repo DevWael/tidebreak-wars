@@ -1,4 +1,4 @@
-A pickup with guided missiles on the roof. It costs {steppe-raider.cost}, needs no radar and takes nine seconds to build.
+This pickup carries guided missiles on its roof. It costs {steppe-raider.cost}, needs no radar and takes nine seconds to build.
 
 ## Keeping your distance
 

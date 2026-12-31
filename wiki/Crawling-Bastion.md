@@ -30,7 +30,7 @@ Have the money for a [Pillbox](Pillbox) ready when it unfolds.
 
 ## As a reserve
 
-You aren't out of the match while you own one of these. If your main building is about to fall and you still have a Foundry, a Crawling Bastion parked somewhere quiet lets you start again.
+You aren't out of the match while you own one of these. If your main building is about to fall, a Crawling Bastion parked somewhere quiet lets you start again.
 
 ## Numbers
 

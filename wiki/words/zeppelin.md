@@ -1,4 +1,4 @@
-An Iron Zeppelin over a base without anti-air will take the whole base apart, one building after another. It carries {zeppelin.health} health and drops three heavy bombs every six seconds on whatever is underneath. For {zeppelin.cost} you'd expect that. But it flies no faster than a [[Halberd]] drives, and the enemy has plenty of time to shoot at it on the way in.
+An Iron Zeppelin over a base without anti-air will take the whole base apart, one building after another. It carries {zeppelin.health} health and drops three heavy bombs every six seconds on whatever is underneath. It costs {zeppelin.cost} and flies no faster than a [[Halberd]] drives, so the enemy has plenty of time to shoot at it on the way in.
 
 ## Clearing the way
 

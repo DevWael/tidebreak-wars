@@ -8,7 +8,7 @@ When the water goes out again your army is already on the enemy's doorstep. In t
 
 ## The other jobs
 
-It repairs vehicles, ships and buildings for nothing, 40 health a second, and looks for work nearby by itself. **F** repairs everything around it for eight seconds, with a wait of 40 afterwards. As it drives on water too, it's the easiest way to patch up a base on islands.
+It repairs vehicles, ships and buildings for nothing, 40 health a second, and looks for work nearby by itself. **F** repairs everything around it for eight seconds, and you can use it every 40. As it drives on water too, it's the easiest way to patch up a base on islands.
 
 It can capture buildings like a crew of [[Sappers]]. Like them it stays inside, so you'd be paying {crossing-rig.cost} for something a {sappers.cost} squad does. Do it when the building is worth it and nobody else is close.
 

@@ -2,7 +2,7 @@ Every other warship has to be out of the shallows before the sea leaves. A Saltk
 
 ## Where to park it
 
-Pick a spot on low ground within {saltkeep.range} of what you want to destroy. It has to be low enough to be dry at low water, or the ship just keeps floating at normal strength. Its guns outrange a [[Pillbox]] and a [[Storm Coil]], and they're good against buildings. A [[Siege Mortar]] reaches far beyond it.
+Pick a spot on low ground within {saltkeep.range} of what you want to destroy. It has to be low enough to be dry at low water, or the ship just keeps floating at normal strength. Its guns outrange a [[Pillbox]] and a [[Storm Coil]], but a [[Siege Mortar]] reaches far beyond it.
 
 Set off as soon as the tide allows. At {saltkeep.speed} it's the slowest ship in the game.
 

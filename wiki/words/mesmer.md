@@ -4,7 +4,7 @@ At {mesmer.cost} he only pays off with expensive victims. A [[Panther]], a [[Lon
 
 ## Who won't listen
 
-No aircraft and no buildings. Transports, base vehicles, the giants and most units that exist only once are safe from him, and so are China's [[Clay Guard|robots]].
+He can't take aircraft or buildings. Transports, base vehicles, the giants and most units that exist only once are safe from him, and so are China's [[Clay Guard|robots]].
 
 ## Afterwards
 

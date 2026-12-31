@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 </table>
 
-A pickup with guided missiles on the roof. It costs 640, needs no radar and takes nine seconds to build.
+This pickup carries guided missiles on its roof. It costs 640, needs no radar and takes nine seconds to build.
 
 <br clear="right">
 

@@ -10,4 +10,4 @@ A place it can hold for a long time suits it best, such as the ramp to your base
 
 ## Keeping it in one piece
 
-Two crews of [[Sappers]] should follow it everywhere. Their Field Workshop gives back about a third of its health in eight seconds, even in the middle of a fight. Put a [[Static]] next to it if the other side has [[Missile Team|Missile Teams]], and [[Conscripts]] around it against [[Grenadiers]]. Bombers are the usual end of it, so keep [[Comet|Comets]] at home while it's out.
+Two crews of [[Sappers]] should follow it everywhere. Their Field Workshop gives back about a third of its health in eight seconds, even in the middle of a fight. Put a [[Static]] next to it if the other side has [[Missile Team|Missile Teams]], and [[Conscripts]] around it against [[Grenadiers]]. In counted matches no unit destroyed more of them than the [[Hammerhead]], so keep a few [[Comet|Comets]] close by.

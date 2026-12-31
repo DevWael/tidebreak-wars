@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-If a turret is in your way, this is what you build. The truck fires twelve rockets at a time over 115 m, which is further than any NATO turret, and they do the most damage to buildings.
+If a turret is in your way, this is what you build. The truck fires twelve rockets at a time over 115 m, which is further than any NATO turret.
 
 It can't see that far itself, though. Its own sight ends at 75 m, so something else has to keep the target in view. A [Sparrow Drone](Sparrow-Drone) costs 120 and does the job.
 
@@ -24,7 +24,7 @@ It can't see that far itself, though. Its own sight ends at 75 m, so something e
 
 ## Where to put it
 
-Park it on high ground behind your tanks, since it can't fire on the move. The rockets come down in a wide circle around the place they were aimed at. Buildings and dug-in soldiers get the full load while a moving tank has often left. Three trucks on one target with Rapid Salvo running should be enough for most turrets.
+Park it on high ground behind your tanks, since it can't fire on the move. The rockets come down in a wide circle around the place they were aimed at. A building gets the full load, while a moving tank has often left. Three trucks on one target with Rapid Salvo running should be enough for most turrets.
 
 Inside 38 metres it can't fire at all, and with 700 health it won't survive a visit from a couple of [Skiff Lancers](Skiff-Lancer). Leave a [Mule](Mule) or two squads with it.
 
