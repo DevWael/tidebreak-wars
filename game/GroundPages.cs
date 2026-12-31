@@ -112,6 +112,8 @@ public sealed partial class GroundPages : Node
     public int Missing => _missing.Count;
     /// <summary>The ground is read from pages now, and not worked out for each point.</summary>
     public bool Works { get; private set; }
+    /// <summary>Development only, --bare-ground: without stones, blades and the rest, to compare it with --live.</summary>
+    private static readonly bool _bare = OS.GetCmdlineUserArgs().Contains("--bare-ground");
     /// <summary>Development only, --live: the ground as before.</summary>
     private static readonly bool _never = OS.GetCmdlineUserArgs().Contains("--live");
     /// <summary>Development only, --page-lines=1440: as many pages as for a picture with so many lines, to count them with a small window.</summary>
@@ -357,6 +359,7 @@ public sealed partial class GroundPages : Node
         for (int n = 0; n < 8; n++) whole[4 + n] = n < _land.Palette.Length && _land.Palette[n] != 255 ? _land.Palette[n] : -1;
         (numbers[12], numbers[13], numbers[14], whole[15]) = (work.Page.X * side - Landscape.Beyond, work.Page.Z * side - Landscape.Beyond, side / Side, work.Layer);
         (whole[16], whole[17], numbers[18]) = (Whole, Rim, Sharper);
+        numbers[19] = _bare ? 1 : 0;
         return given;
     }
 

@@ -38,6 +38,18 @@ What does not change while one plays is the colour of the map, the grains of up 
 
 **The same picture:** before anything was added, four places of Storm Coast (205, 60 and 12 m, and a shore) were 1.0 to 1.5 of 255 apart on average.
 
+The same in all weathers, `--live` against `--bare-ground` (the pages without what was added), 960 × 540, average distance of 255:
+
+| | from 205 m | from 60 m |
+|---|---|---|
+| Shore while the water falls (tick 8500) | 0.50 | 1.09 |
+| Night | 0.76 | 1.38 |
+| Rain (its drops fall elsewhere in each run) | 0.38 | 0.99 |
+| Snow, White Sea | 0.37 | 0.52 |
+| Before a jump of the camera over 1.2 km, and the five views after it, with `--bit-by-bit` | 1.26, then 1.01 to 1.06 | |
+
+Single points differ by up to 176, where a drop, a wave or a unit is elsewhere. The first pictures right after a jump are softer than that, because only the coarse page is there yet; there are no holes.
+
 The brief hoped for about 6 looks. 4 of the 12 that were left are the soft edge of the fog, and one each goes to the form of the ground, the list, two pages, two large swells, tracks, and the shadow of clouds.
 
 The processor needs 0.4 to 0.8 ms for a picture in which pages are painted, with 2160 lines on the machine of the cloud, and nothing while the camera stands still and all is there. The first picture of a match took 46 ms, behind the loading screen. A match loads as quickly as before.
