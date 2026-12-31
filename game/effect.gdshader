@@ -55,10 +55,10 @@ void fragment() {
 		float body = 1.0 - far + 0.85 * (lumps.r - 0.55) + 0.25 * (lumps.g - 0.5);
 		if (puff.x < 1.5) {
 			// It starts white hot, turns orange and ends as soot.
-			float heat = clamp(body * 1.5, 0.0, 1.0) * (1.0 - 0.85 * age);
+			float heat = clamp(body * 1.5, 0.0, 1.0) * (1.0 - 0.85 * age) * mix(0.42, 1.15, smoothstep(0.34, 0.66, lumps.g)); // darker folds, or many of them together are one flat colour
 			vec3 fire = mix(vec3(0.55, 0.035, 0.002), vec3(1.7, 0.42, 0.04), smoothstep(0.12, 0.45, heat));
 			fire = mix(fire, vec3(3.0, 1.9, 0.75), smoothstep(0.50, 0.95, heat));
-			float cover = smoothstep(0.02 + 0.45 * age, 0.30 + 0.45 * age, body) * smoothstep(1.0, 0.7, age);
+			float cover = smoothstep(0.02 + 0.45 * age, 0.46 + 0.45 * age, body) * smoothstep(1.0, 0.7, age);
 			ALBEDO = mix(vec3(0.018, 0.015, 0.013), fire, smoothstep(0.03, 0.16, heat)) * cover * paint.rgb;
 			ALPHA = cover * mix(0.55, 0.9, age);
 		} else if (puff.x < 2.5) {

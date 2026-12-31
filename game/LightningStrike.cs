@@ -26,6 +26,7 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
         // Lightning lights the cloud up from inside.
         float last = strike.Landed.Length > 0 ? at.Now - Seconds(strike.Landed[^1].Tick) : 10, lit = 1.6f * Mathf.Exp(-last / 0.16f); // no second flash: it must not flicker
         Vector3 struck = strike.Landed.Length > 0 ? new Vector3(strike.Landed[^1].X / 1000f, High, strike.Landed[^1].Y / 1000f) : middle;
+        Vector3 eye = at.Camera.GlobalPosition;
         _cloud.Show(at.Camera.GlobalPosition, at.Now * 0.4f, p =>
         {
             // Most of it turns around an open middle, so that both players see what happens under it.
@@ -33,7 +34,10 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
             Vector3 place = middle + new Vector3(Mathf.Cos(turn) * reach, High + 13 * p.C + 5 * Mathf.Sin(clock * 0.5f + p.D * 9), Mathf.Sin(turn) * reach);
             float shine = lit * Mathf.Exp(-place.DistanceTo(struck) / 26);
             Color colour = new Color(0.045f, 0.055f, 0.075f).Lerp(new Color(0.20f, 0.23f, 0.27f), p.C * 0.8f) + new Color(0.75f, 0.85f, 1.1f) * shine;
-            return (place, 14 + 9 * p.D, colour with { A = (0.045f + 0.47f * Mathf.SmoothStep(0.60f, 1, ring)) * thick });
+            // What would stand between the view and the place that is struck is thin.
+            Vector3 behind = eye + (place - eye) * (Math.Max(1, eye.Y - middle.Y) / Math.Max(1, eye.Y - place.Y));
+            float clear = Mathf.SmoothStep(0.75f, 1.2f, new Vector2(behind.X - middle.X, behind.Z - middle.Z).Length() / wide);
+            return (place, 14 + 9 * p.D, colour with { A = (0.045f + 0.47f * Mathf.SmoothStep(0.60f, 1, ring)) * Mathf.Lerp(0.22f, 1, clear) * thick });
         });
         _drops.Tell("strength", Mathf.SmoothStep(warning - 4, warning, age) * Mathf.SmoothStep(lasts + 3, lasts, since));
         _drops.Tell("floor_y", Math.Max(middle.Y, at.Level));

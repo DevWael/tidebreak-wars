@@ -98,10 +98,10 @@ public partial class Battle
         }
         // It runs up the shore, falls back, and comes twice more, each time less. What it has reached is wet and dark for a minute, with weed and wood along its edge.
         const float Highest = 0.85f;
-        float up = phase == TidePhase.Flood && !Tides.Still ? (float)(_clock - _great.Turned) + 0.6f : phase == TidePhase.Rising && wave > -5 && wave < 0.16f ? 0.6f - wave / 3.3f * runs : -1;
-        float Surge(float from, float part) => up < from ? 0 : part * Mathf.SmoothStep(0, 0.9f, up - from) * Mathf.SmoothStep(8, 1.2f, up - from);
+        float up = phase == TidePhase.Flood && !Tides.Still ? (float)(_clock - _great.Turned) + 0.9f : phase == TidePhase.Rising && wave > -5 && wave < 0.25f ? 0.9f - wave / 3.3f * runs : -1;
+        float Surge(float from, float part) => up < from ? 0 : part * Mathf.SmoothStep(-0.3f, 2.2f, up - from) * Mathf.SmoothStep(8.5f, 2.4f, up - from);
         _terrain.RunUp = Highest * Math.Max(Surge(0, 1), Math.Max(Surge(9, 0.55f), Surge(17, 0.35f)));
-        (_terrain.Swept, _terrain.Fresh) = up < 0 ? (0, 0) : (Highest * Mathf.SmoothStep(0, 0.9f, up), Mathf.SmoothStep(85, 45, up));
+        (_terrain.Swept, _terrain.Fresh) = up < 0 ? (0, 0) : (Highest * Mathf.SmoothStep(-0.3f, 2.2f, up), Mathf.SmoothStep(85, 45, up));
         _terrain.Rush = rush;
         _terrain.LastWave = wave;
         _seaLife.Breaks = phase == TidePhase.Flood && !Tides.Still ? (float)(_clock - _great.Turned) : -1;
@@ -358,7 +358,7 @@ public partial class Battle
         Soon(8.6, () =>
         {
             if (!Lives() || GiantOf(unit) is null) return;
-            if (slender) { _effects.GreatLight(Giants.MuzzleOf(unit), At(), 100); _effects.Glow(Giants.MuzzleOf(unit), 50, new Color(0.7f, 0.9f, 1.25f), 1.1f); }
+            if (slender) { _effects.GreatLight(Giants.MuzzleOf(unit), At(), 100, 0.55f); }
             else { Vector3 top = Giants.PlaceOn(unit, new Vector3(0, 34, -7)); _effects.Erupt(top); _effects.Glow(top, 64, new Color(1.4f, 0.70f, 0.25f), 1.2f); }
             Quake(At(), 0.6f);
         });
