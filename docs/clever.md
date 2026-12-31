@@ -221,7 +221,7 @@ Two against two, the usual match, 40 matches each, everybody with the same thoug
 | Hard, Storm Coast | 100 → 99 % | 40 → 9 | 99 → 77 % |
 | Hard, Great Delta | 100 → 99 % | 39 → 13 | 99 → 78 % |
 
-- **On Hard it costs nothing that could be measured:** a team with it won 47.9 % ± 2.2 of 240 matches against one without it (Storm Coast, Great Delta, Salt Coast). Admiral was not counted.
+- **On Hard it costs nothing that could be measured:** a team with it won 47.9 % ± 2.2 of 240 matches against one without it (Storm Coast, Great Delta, Salt Coast). Admiral: 50.2 % ± 2.2 of 240 on the same coasts.
 - **It does not end a decided match sooner:** on Medium 8.4 minutes without and 8.7 with it, 120 matches each.
 - **The unions stay even:** NATO won 59 of 111 without and 65 of 114 with it, Medium, four large coasts.
 
@@ -245,8 +245,21 @@ Two against two, the usual match, 40 matches each, everybody with the same thoug
 | **Cover:** who can hit aircraft comes to units under aircraft that they cannot hit (0.27). 25 to 28 % of what an Admiral loses on large coasts falls that way, mostly with nobody near who could help | 100 matches each: Storm Coast 54.5 % and in new matches 44.0 %, Great Delta 51.0 % |
 | The same, and those under aircraft go to meet him | 100 matches each: Storm Coast 46.0 %, Great Delta 58.0 %. Not measured again |
 | Do not come back at once after a lost attack | 47.5 % and 50.0 % |
+| **Early visits to somebody greedy:** until minute 12 a few quick ones go for the extractors of whoever has many of them and few troops | not needed: see below |
+| Goes against a base with a quarter more than it has seen there; gathers as an Admiral too | were meant to end matches that stayed open with the far start places. With the right ones they end |
 
 - **A lesson:** Guards won 60 % with one number, and 49 % and 51 % with the numbers on both sides of it. That was luck with the same 60 pairs of matches. So only new matches count.
+
+**Greed does not pay as it is.** The greedy one built nothing that shoots before minute 8 and put everything into its income. The usual match on Storm Coast, with neighbours as in the game, 100 matches for each number, won by the other one:
+
+| Against | Without visits | With visits |
+| --- | --- | --- |
+| Hard, greedy, no turrets either | 88.5 % ± 3.0 | 91.5 % ± 3.0 |
+| Hard, greedy, turrets as usual | 86.0 % ± 3.2 | 89.5 % ± 3.2 |
+| Medium, greedy, no turrets either | 75.0 % ± 4.1 | 77.5 % ± 3.8 |
+| Hard as usual | | 47.0 % ± 4.1 |
+
+The visits make a match against somebody greedy about two minutes shorter on Hard. That they win more is not shown. A person who is greedy in a cleverer way than this one was not measured.
 
 ## On trial: placing faster with money that has an end
 
@@ -266,23 +279,6 @@ A computer places one finished building at a time, and one that finds no ground 
 - **What changes:** at minute 40 the weaker side has 68,000 instead of 58,000 in its army on Storm Coast and 69,000 instead of 52,000 on Great Delta, and 14 instead of 10 to 11 buildings that earn. The stronger side has hardly more army.
 - **What was not the reason, or not the main one:** a leader sends 30 to 50 of strength against a base of 60 to 80. To send a quarter more than it has seen there helps little or nothing: the differences are within what chance does with 40 matches.
 - **Strength was not counted** with the usual match: first the matches have to end. Gathering besides (1791 against 767) won 43.0 % ± 3.5 of 100 on Storm Coast, and as many matches stayed open.
-
-## On trial: early visits to somebody greedy
-
-> **To be counted again.** On maps with more than two starts the match tool put two players on opposite places, 1,250 to 1,600 m apart. The game puts them on neighbouring ones, 480 to 610 m apart. The numbers of this section are for the long way.
-
-Not in the game either (`Punishes` 4096, `Builder.Greed.cs`). Until minute 12 a few quick ones (strength 4 to 14) go for an extractor of an enemy who has at least three of them and few troops, as far as the computer has seen. They go home before the water, or when they meet more than they can beat. A turret counts three times.
-
-China was thought to win by greed. The usual match, Hard, both sides with the same thoughts, 50 of her matches on each coast from seed 140000, won of those that ended:
-
-| Thoughts of both sides | Storm Coast | Great Delta | Salt Coast | Northern Fjords | Together | Open |
-| --- | --- | --- | --- | --- | --- | --- |
-| as in the game (255) | 32 of 43 | 26 of 43 | 24 of 48 | 27 of 45 | 61 % of 179 | 21 of 200 |
-| with visits (4351) | 24 of 39 | 31 of 41 | 18 of 47 | 26 of 43 | 58 % of 170 | 30 of 200 |
-
-- **No real difference in who wins.** At minute 16 China has 4,400 ± 1,100 less in her army and her enemy 2,900 ± 1,100 more, and that does not decide the match.
-- **She is not greedier than others:** 8.4 extractors against 8.6 at minute 8. Her army is about 15 % smaller until minute 10 and larger from minute 16.
-- **To measure it at all** there is an enemy who builds nothing that shoots before minute 8 (`Greeds` 8192, with turrets as usual 16384 more).
 
 ## To measure again
 
