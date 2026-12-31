@@ -59,10 +59,14 @@ public abstract partial class ChoiceScreen
         NoteOpener();
         _window?.QueueFree(); // that of all coasts
         _leave = null;
-        (_window, VBoxContainer body) = Menu.Window(this, T("Your own coasts"), _tight ? 1180 : 1280, Close);
+        // The window is as large as what is in it, and a few coasts are large.
+        int tiles = OwnShelf.All.Count() + 1, across = tiles <= 3 ? tiles : 5;
+        bool few = tiles <= 3;
+        Vector2 size = few ? new(370, 300) : new(200, 178);
+        (_window, VBoxContainer body) = Menu.Window(this, T("Your own coasts"), few ? Math.Max(2, tiles) * 390 + 80 : _tight ? 1180 : 1280, Close);
         (ScrollContainer scroll, VBoxContainer list) = RecordScreen.Scroll(body, 8);
-        scroll.CustomMinimumSize = new Vector2(0, _tight ? 520 : 620);
-        var grid = new GridContainer { Columns = 5, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        scroll.CustomMinimumSize = new Vector2(0, Math.Min(_tight ? 520 : 620, (tiles + across - 1) / across * (size.Y + 10)));
+        var grid = new GridContainer { Columns = across, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) grid.AddThemeConstantOverride(gap, 10);
         list.AddChild(grid);
         Add("OwnNew", (on, box, _) => // no text
@@ -90,7 +94,7 @@ public abstract partial class ChoiceScreen
 
         OwnTile Add(string id, Action<CanvasItem, Rect2, bool> paint, Action press)
         {
-            var key = new OwnTile(paint) { Name = id, CustomMinimumSize = new Vector2(200, 178), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            var key = new OwnTile(paint) { Name = id, CustomMinimumSize = size, SizeFlagsHorizontal = SizeFlags.ExpandFill };
             key.Pressed += () => { Main.Click(); press(); };
             grid.AddChild(key);
             return key;
