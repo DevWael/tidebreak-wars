@@ -34,8 +34,8 @@ public partial class Undergrowth : Node3D
         Layer("grass", 0, Sizes[0], Grass, 0, 0.88f);
         Layer("grass", 1, Sizes[1], Grass, 0, 0.82f);
         Layer("fern", 0, Sizes[2], Fern, 0, 0.35f);
-        Layer("flowers", hue, Sizes[3], Flower, 1, 0);
-        Layer("flowers", hue + 1, Sizes[4], Flower, 1, 0);
+        Layer("flowers", hue, Sizes[3], Flower, 1, 0.85f);
+        Layer("flowers", hue + 1, Sizes[4], Flower, 1, 0.85f);
         Layer("crop", 0, Sizes[5], Crop, 0, 0.25f);
 
         void Layer(string kind, int shape, (int Across, int Along, float Loose) size, float[] likes, float patches, float blend)

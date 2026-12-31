@@ -31,6 +31,8 @@ Lasts 8 s; ready again after 40 s; works 18 m around.
 
 <br clear="right">
 
+![Crossing Rig from near](images/near-crossing-rig.webp)
+
 ## The plan
 
 ![Crossing Rig from the side, the front and above](images/plan-crossing-rig.webp)
@@ -40,6 +42,8 @@ Lasts 8 s; ready again after 40 s; works 18 m around.
 - Stop beside your tanks before the sea comes. They live, and at low water you go on while others only start.
 - Follow an attack and repair.
 - Take the building that your army shot down to half.
+
+![Crossing Rig in battle](images/battle-crossing-rig.webp)
 
 ## What beats it and what it beats
 

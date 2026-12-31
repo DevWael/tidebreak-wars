@@ -38,6 +38,8 @@ Four legs, four lamps, and a bow that is pulled by a motor. The harpoon hits shi
 - In a narrow lane: whoever is held closes it for all others.
 - Together with ships that shoot while it holds.
 
+![Harpoon Pier in battle](images/battle-harpoon-pier.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

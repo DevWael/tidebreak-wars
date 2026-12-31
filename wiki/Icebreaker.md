@@ -27,6 +27,8 @@ The road stays for 50 seconds. After that it is water again. The gun is cold too
 
 <br clear="right">
 
+![Icebreaker from near](images/near-icebreaker.webp)
+
 ## The plan
 
 ![Icebreaker from the side, the front and above](images/plan-icebreaker.webp)
@@ -37,6 +39,8 @@ The road stays for 50 seconds. After that it is water again. The gun is cold too
 - Cross where the enemy trusts the water.
 - Look at the ice: over your tank stands how long it still holds.
 - Deep water does not freeze. The road goes only over ground that is dry at low water.
+
+![Icebreaker in battle](images/battle-icebreaker.webp)
 
 ## What beats it and what it beats
 

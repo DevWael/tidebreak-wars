@@ -30,6 +30,8 @@ Lasts 4 s; ready again after 24 s.
 
 <br clear="right">
 
+![Cuirassier from near](images/near-cuirassier.webp)
+
 ## The plan
 
 ![Cuirassier from the side, the front and above](images/plan-cuirassier.webp)
@@ -40,6 +42,8 @@ Lasts 4 s; ready again after 24 s.
 - Use the ability at once, on one target, then leave.
 - Go with three. The first burst decides.
 - Do not stay for a long duel.
+
+![Cuirassier in battle](images/battle-cuirassier.webp)
 
 ## What beats it and what it beats
 

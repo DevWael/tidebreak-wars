@@ -32,6 +32,8 @@ Ready again after 1 s.
 
 <br clear="right">
 
+![Lammergeier from near](images/near-lammergeier.webp)
+
 ## The plan
 
 ![Lammergeier from the side, the front and above](images/plan-lammergeier.webp)
@@ -42,6 +44,8 @@ Ready again after 1 s.
 - Take an enemy truck, fly over the sea, press the key.
 - Put a [Skiff Lancer](Skiff-Lancer) onto a rock that nobody can reach.
 - Keep away from turrets: it is slow while it carries.
+
+![Lammergeier in battle](images/battle-lammergeier.webp)
 
 ## What beats it and what it beats
 

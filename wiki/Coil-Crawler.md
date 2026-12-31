@@ -26,6 +26,8 @@ The lightning hits one enemy and jumps on to two more beside it. It never misses
 
 <br clear="right">
 
+![Coil Crawler from near](images/near-coil-crawler.webp)
+
 ## The plan
 
 ![Coil Crawler from the side, the front and above](images/plan-coil-crawler.webp)
@@ -35,6 +37,8 @@ The lightning hits one enemy and jumps on to two more beside it. It never misses
 - Drive into the middle of a group. More enemies are more targets.
 - Walk with [Bulwarks](Bulwark), so somebody else shoots at what is far.
 - It reaches only 46 m. Do not let it stand in the open.
+
+![Coil Crawler in battle](images/battle-coil-crawler.webp)
 
 ## What beats it and what it beats
 

@@ -21,6 +21,8 @@ Cheap and short: flames up to 26 m. For soldiers it is the end of the way.
 
 <br clear="right">
 
+![Fire Gate from near](images/near-fire-gate.webp)
+
 ## The plan
 
 ![Fire Gate from the side, the front and above](images/plan-fire-gate.webp)

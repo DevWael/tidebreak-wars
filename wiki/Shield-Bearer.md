@@ -27,6 +27,8 @@ What comes from the front hits the shield. Friends within a few steps behind tak
 
 <br clear="right">
 
+![Shield Bearer from near](images/near-shield-bearer.webp)
+
 ## The plan
 
 ![Shield Bearer from the side, the front and above](images/plan-shield-bearer.webp)
@@ -37,6 +39,8 @@ What comes from the front hits the shield. Friends within a few steps behind tak
 - Put [missile teams](Missile-Team) behind them and walk slowly forward.
 - One or two units are enough for a group.
 - Watch the sides. The shield is only in front.
+
+![Shield Bearer in battle](images/battle-shield-bearer.webp)
 
 ## What beats it and what it beats
 

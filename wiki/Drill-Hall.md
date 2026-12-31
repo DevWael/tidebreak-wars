@@ -21,6 +21,8 @@ A hall with a gold gear over the entrance and two loudspeakers on the roof. It t
 
 <br clear="right">
 
+![Drill Hall from near](images/near-drill-hall.webp)
+
 ## The plan
 
 ![Drill Hall from the side, the front and above](images/plan-drill-hall.webp)

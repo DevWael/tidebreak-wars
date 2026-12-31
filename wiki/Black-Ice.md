@@ -27,6 +27,8 @@ It has 3,400 strength, more than any other ship of its size.
 
 <br clear="right">
 
+![Black Ice from near](images/near-black-ice.webp)
+
 ## The plan
 
 ![Black Ice from the side, the front and above](images/plan-black-ice.webp)

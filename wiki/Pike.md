@@ -34,6 +34,8 @@ Lasts 10 s; ready again after 40 s.
 
 <br clear="right">
 
+![Pike from near](images/near-pike.webp)
+
 ## The plan
 
 ![Pike from the side, the front and above](images/plan-pike.webp)

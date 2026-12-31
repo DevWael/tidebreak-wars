@@ -40,6 +40,8 @@ The cannon throws explosive shells. That is good against people and light vehicl
 - Go around the tanks, not through them.
 - Two or three units together clear a whole vent.
 
+![Exo Ranger in battle](images/battle-exo-ranger.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

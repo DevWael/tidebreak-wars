@@ -31,6 +31,8 @@ Lasts 4 s; ready again after 20 s.
 
 <br clear="right">
 
+![Steppe Raider from near](images/near-steppe-raider.webp)
+
 ## The plan
 
 ![Steppe Raider from the side, the front and above](images/plan-steppe-raider.webp)
@@ -41,6 +43,8 @@ Lasts 4 s; ready again after 20 s.
 - Come in groups of four and hit one tank after the other.
 - Never fight for a place. Take it when it is empty, leave when it is full.
 - The ability is for the way out.
+
+![Steppe Raider in battle](images/battle-steppe-raider.webp)
 
 ## What beats it and what it beats
 
