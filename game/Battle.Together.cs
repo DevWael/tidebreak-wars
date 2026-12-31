@@ -107,12 +107,13 @@ public partial class Battle
         (Kept, _keptNow) = ((kept.Tick, kept.State), null);
     }
 
-    internal Past PastUntil(int tick) => Course.Until(tick) is var course ? new Past(_wentDown.Until(tick), course.Course, course.FellAt) : Past.None;
+    internal Past PastUntil(int tick) => Course.Until(tick) is var course ? new Past(_wentDown.Until(tick), course.Course, course.FellAt) { Burnt = Strikes.Marks.Kept } : Past.None;
 
     /// <summary>What was before this battle was built, in the same match: he has come late, was away, or looks through other eyes now. To be told before the first picture.</summary>
     internal void Know(Past past)
     {
         _wentDown = new SunkList(past.Sunken);
+        _great.Burnt = past.Burnt;
         Course.Know(past.Course, past.FellAt);
         KnowSunken(past.Sunken.Where(s => (s.Known >> Side & 1) != 0 && (uint)s.Type < (uint)Match.World.Types.Count && Match.World.Types[s.Type].Mover == Mover.Ship).TakeLast(MostSunken));
     }

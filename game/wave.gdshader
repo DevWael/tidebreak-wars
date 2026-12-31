@@ -21,6 +21,8 @@ varying vec3 upward;
 varying float behind;   // m behind the front
 varying float across;
 
+const float TALL = 1.45;
+
 float ground_at(vec2 at) { return textureLod(shape_map, (at - world.xy) / world.zw, 0.0).r; }
 
 vec3 surface(vec2 p) {
@@ -35,13 +37,14 @@ vec3 surface(vec2 p) {
 	float rise = smoothstep(-2.0, 5.0, after);
 	float body = after < 9.0 ? 1.0 : 0.13 + 0.87 * exp(-(after - 9.0) / 17.0);
 	float high = height * alive * edge * rise * body * (1.0 + 0.55 * lumps) * smoothstep(105.0, 62.0, after);
+	high *= 1.0 + (TALL - 1.0) * smoothstep(17.0, 7.0, after); // the crest of it stands higher than the water behind, which is what the rules count
 	// The top falls forward over the foot.
-	float over = height * 0.62 * smoothstep(0.55, 1.0, rise) * smoothstep(10.0, 4.0, after) * edge * alive * (1.0 + 0.8 * lumps);
+	float over = height * 0.80 * smoothstep(0.55, 1.0, rise) * smoothstep(10.0, 4.0, after) * edge * alive * (1.0 + 0.8 * lumps);
 	float y = level - 0.05 + high;
 	// Over land it piles up in front, and leaves brown water behind that runs off slowly.
 	vec2 at = start.xz + ahead * (p.x + over) + vec2(-ahead.y, ahead.x) * p.y;
 	float ground = ground_at(at), room = smoothstep(0.5, -0.3, ground - level - height) * smoothstep(0.0, 1.0, height) * alive * edge;
-	float pile = (3.4 + 2.2 * lumps) * rise * smoothstep(15.0, 6.0, after) + 0.42 * smoothstep(0.0, 6.0, after) * smoothstep(80.0, 30.0, after);
+	float pile = (5.0 + 2.6 * lumps) * rise * smoothstep(15.0, 6.0, after) + 0.42 * smoothstep(0.0, 6.0, after) * smoothstep(80.0, 30.0, after);
 	if (ground > level - 0.5) y = max(y, ground + pile * room);
 	return vec3(p.x + over, y, p.y);
 }
@@ -63,7 +66,7 @@ void fragment() {
 	if (place.y - ground < 0.02 || deep < 0.03) discard;
 	vec2 fog = fog_at(place.xz);
 	if (fog.x < 0.02) discard;
-	float high = clamp((place.y - level) / max(height, 0.5), 0.0, 1.2);
+	float high = clamp((place.y - level) / max(height * mix(1.0, TALL, smoothstep(17.0, 7.0, behind)), 0.5), 0.0, 1.2);
 	vec3 big = texture(waves, vec3(place.xz / 21.0 + vec2(place.y / 13.0, TIME * 0.05), mod(floor(TIME * 7.0), 16.0))).rgb;
 	vec3 n = normalize(upward + vec3(big.r - 0.5, 0.0, big.g - 0.5) * 1.1);
 	float steep = 1.0 - clamp(upward.y, 0.0, 1.0);

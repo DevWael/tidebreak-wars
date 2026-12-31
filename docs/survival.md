@@ -13,7 +13,7 @@ You hold a base on a big shore, alone, with one computer friend, or together wit
 
 ## With friends
 
-**PLAY TOGETHER**, OPEN A MATCH, then **Survival** in the first row of RULES. Two to four hold the shore, and computers can fill the empty places. The level is that of the waves. Everybody chooses country, colour and start place as always.
+**PLAY TOGETHER**, OPEN A MATCH, then **Survival** in the list of who plays above the coast. It stands in RULES too. Two to four hold the shore, and computers can fill the empty places. The level is that of the waves. Everybody chooses country, colour and start place as always.
 
 - **Everybody has a part of each wave of their own.** The coloured edge of a row in the panel says for whom it comes. Great waves, trials and all waves after the tenth come from more sides than there are defenders, but never from more than six.
 - **Share the sides:** one click on an arrow of the small map, or on the flag in the row, says "this one is mine". Arrow and flag get your colour, on the small map, in the panel and on the ground. Another click gives it back. Two can take the same side.

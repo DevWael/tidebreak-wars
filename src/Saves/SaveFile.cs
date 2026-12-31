@@ -20,7 +20,12 @@ public enum SaveTrouble : byte { None, Gone, NoSave, Damaged, OtherVersion, Fore
 /// <param name="Colour">As in <see cref="PlayerSetup"/>.</param>
 public sealed record SavedPlace(int Side, string? Country = null, string? Computer = null, int? Colour = null);
 
-/// <summary>What the page of saved matches shows of a save. It holds nothing about the person or the computer but the name that the player typed.</summary>
+/// <summary>Somebody who was in a match together when it was saved.</summary>
+/// <param name="Player">His place in the match.</param>
+/// <param name="Print">Made from the key of his computer, which cannot be found from it: so he is known again when he comes back.</param>
+public sealed record SavedFriend(int Player, string Name, ulong Print);
+
+/// <summary>What the page of saved matches shows of a save. It holds nothing about the person or the computer but the name that the player typed, and of friends the names that they typed.</summary>
 public sealed record SaveHead
 {
     public string Name { get; init; } = "";
@@ -48,6 +53,10 @@ public sealed record SaveHead
     /// <summary>The place of the player in <see cref="Players"/>.</summary>
     public int Me { get; init; }
     public SavedPlace[] Players { get; init; } = [];
+    /// <summary>All persons of a match together, the player too, or null when it was played alone.</summary>
+    public SavedFriend[]? Friends { get; init; }
+    /// <summary>It can be gone on with together. A battle of the war is played again from the map: docs/war-together.md.</summary>
+    public bool IsForFriends => Friends is { Length: > 1 } && War == 0;
 
     /// <summary>The facts about a match as it is now.</summary>
     public static SaveHead Of(Match match, int me) => new()
@@ -58,7 +67,8 @@ public sealed record SaveHead
 
     internal bool MakesSense =>
         (object?)Name is not null && Name.Length <= 200 && (object?)Game is not null && (object?)Build is not null && (object?)Match is { } && Match.Length is > 0 and <= 64 && (object?)Map is not null && (object?)Mode is not null && (object?)Mission is not null
-        && Enum.IsDefined(Kind) && Saved.Year is > 2000 and < 9999 && Number is >= 0 and <= MostNumber && Tick >= 0 && WentBack >= 0 && (object?)Players is not null && Players.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length && Players.All(p => (object?)p is not null);
+        && Enum.IsDefined(Kind) && Saved.Year is > 2000 and < 9999 && Number is >= 0 and <= MostNumber && Tick >= 0 && WentBack >= 0 && (object?)Players is not null && Players.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length && Players.All(p => (object?)p is not null)
+        && (Friends is not { } friends || friends.Length <= Players.Length && friends.All(f => (object?)f is not null && (object?)f.Name is not null && f.Name.Length <= 200 && f.Player >= 0 && f.Player < Players.Length) && friends.Select(f => f.Player).Distinct().Count() == friends.Length);
 }
 
 /// <summary>

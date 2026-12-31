@@ -86,6 +86,9 @@ internal sealed partial class Referee
         return referee;
     }
 
+    /// <summary>A saved match that stands still: no computer touches the army of a friend before somebody lets it go on without him.</summary>
+    public bool Rests { get; set; }
+
     /// <summary>Somebody knocks. Who he is he says himself.</summary>
     public void Knock(Pipe pipe, long now)
     {
@@ -155,7 +158,7 @@ internal sealed partial class Referee
         {
             Member member = _members.First(m => m.Chair == n);
             if (chair.Kind != ChairKind.Person) { if (n == 0) return; _sentAway.Add(member.Print); SendAway(member, Refusal.SentAway); Table.Chairs[n] = chair with { Name = "", Ready = false }; TellTable(); return; }
-            chair = old with { Team = chair.Team, Ready = n == 0 || old.Ready }; // country, colour and place are his own wish: the page may still show those of a mission
+            chair = old with { Team = chair.Team, Extra = Math.Clamp(chair.Extra, 0, PlayerSetup.MostExtra), Ready = n == 0 || old.Ready }; // country, colour and place are his own wish: the page may still show those of a mission
         }
         else if (chair.Kind == ChairKind.Person) return;
         else chair = chair with { Name = "", Ready = false };
@@ -244,7 +247,7 @@ internal sealed partial class Referee
     {
         if (Setup != null || Table.Missing != null || !HasBoth) return false;
         if (Table.Race != null) return StartRace(seed, now);
-        Setup = Seated(Deal(seed, out int[] players));
+        Setup = Seated(Deal(seed, out int[] players)).ForFriends();
         SeatWatchers(players);
         foreach (Member member in _members) (member.Player, member.Presence, member.AwaySince) = (players[member.Chair], Presence.Loading, now);
         foreach (Member member in _members) Begin(member, false);
@@ -481,11 +484,16 @@ internal sealed partial class Referee
             foreach (Member member in _members)
             {
                 if (member.Presence != Presence.Led && (member.Left || member.Presence == Presence.Away)) CallComputer(member);
-                else _changes.Add(member.Presence == Presence.Led ? new Change(ChangeKind.ComputerTakes, (byte)member.Player, _settings.StandIn) : new Change(ChangeKind.PersonIsBack, (byte)member.Player));
+                else if (!Rests || member.Presence != Presence.Led) _changes.Add(member.Presence == Presence.Led ? new Change(ChangeKind.ComputerTakes, (byte)member.Player, _settings.StandIn) : new Change(ChangeKind.PersonIsBack, (byte)member.Player));
                 if (!member.NeedsState) member.Pipe?.Send(new Parcel(Word.Resume).Num(_next));
             }
             _note("the match goes on with a new host");
             _last = now;
+        }
+        if (Rests && _paused < 0)
+        {
+            Rests = false;
+            foreach (Member member in _members) if (member.Presence == Presence.Led) _changes.Add(new Change(ChangeKind.ComputerTakes, (byte)member.Player, _settings.StandIn));
         }
         bool waits = false;
         double pace = _percent / 100.0;
@@ -693,7 +701,7 @@ internal sealed partial class Referee
         {
             // I became the host in the middle of the match and have never seen the table.
             // The waves of survival are the last player and have no chair.
-            chairs = [.. (Setup.AgainstOne ? Setup.Players.SkipLast(1) : Setup.Players).Select(p => new Chair(p.Computer is null ? ChairKind.Open : ChairKind.Computer, p.Side, p.Country ?? Together.Table.Any, p.Colour ?? -1, p.Start ?? -1, p.Computer ?? BotLevel.Medium))];
+            chairs = [.. (Setup.AgainstOne ? Setup.Players.SkipLast(1) : Setup.Players).Select(p => new Chair(p.Computer is null ? ChairKind.Open : ChairKind.Computer, p.Side, p.Country ?? Together.Table.Any, p.Colour ?? -1, p.Start ?? -1, p.Computer ?? BotLevel.Medium, Extra: p.Extra))];
             foreach (Member member in _members) member.Chair = member.Player;
             if (Setup.Mission is { } played) // only the two persons have a chair
             {

@@ -364,6 +364,7 @@ public sealed partial class Snapshot
         }
         for (int p = 0; p < match.Players.Length; p++) Fallen[p] = match.Players[p].Out;
         PlayerOut = Fallen[Battle.Player];
+        ReadFriends(match);
         // Where whoever leads the enemies has his main building now, or what else keeps him alive: he may have put up another one far away.
         (LeaderCell, LeaderLeft) = (-1, 0);
         if (match.Setup.Leader is >= 0 and var leads)
