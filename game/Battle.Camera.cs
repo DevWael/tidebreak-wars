@@ -56,6 +56,18 @@ public partial class Battle
     /// <summary>Development only: somebody else holds the camera, before anything is drawn for it. See Inspect.cs.</summary>
     internal Action? Cameraman { get; set; }
 
+    private float _heldFor; // how long a key for turning or for near and far is down
+
+    /// <summary>The press gives one step at once. Held, the view goes on until the key is let go.</summary>
+    private void KeepTurning(float delta)
+    {
+        int turn = (Keys.Holds(Act.TurnRight) ? 1 : 0) - (Keys.Holds(Act.TurnLeft) ? 1 : 0), near = (Keys.Holds(Act.ZoomIn) ? 1 : 0) - (Keys.Holds(Act.ZoomOut) ? 1 : 0);
+        _heldFor = turn == 0 && near == 0 ? 0 : _heldFor + delta;
+        if (_heldFor < 0.25f) return;
+        _yaw += turn * 1.6f * delta;
+        if (near != 0) Zoom(Mathf.Exp(-near * 1.4f * delta));
+    }
+
     private void MoveCamera(float delta)
     {
         if (Cameraman != null) { Cameraman(); return; }
@@ -69,6 +81,7 @@ public partial class Battle
             if (Keys.Holds(Act.ScrollRight)) way.X++;
             if (Keys.Holds(Act.ScrollUp)) way.Y--;
             if (Keys.Holds(Act.ScrollDown)) way.Y++;
+            KeepTurning(delta);
             Vector2 mouse = GetViewport().GetMousePosition(), size = GetViewport().GetVisibleRect().Size;
             way += Pad.View;
             if (Settings.Has(Habit.EdgeScroll) && (!Pad.InUse || Pad.Pushes) && way == Vector2.Zero && GetWindow().HasFocus() && _leftDown == null && _rightDown == null && (GetWindow().Mode == Window.ModeEnum.Fullscreen || new Rect2(-2, -2, size + new Vector2(4, 4)).HasPoint(mouse)))

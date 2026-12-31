@@ -194,6 +194,9 @@ public partial class SelfTest
         await Frames(30);
         HudPart[] parts = [.. main.Hud!.GetChildren().OfType<HudPart>().Where(p => p is not Minimap && p.IsVisibleInTree())];
         var moved = new Dictionary<string, int>();
+        // The bar of the power beats as long as there is too little, whatever else calls: docs/power-bar.md.
+        Rect2 beats = main.Hud.Part<PowerBar>().Reach.Grow(2);
+        bool barMoves = false, low = battle.Base?.LowPower == true;
         Image? last = null;
         for (int n = 0; n < 4; n++)
         {
@@ -206,6 +209,7 @@ public partial class SelfTest
                     Color a = last.GetPixel(x, y), b = now.GetPixel(x, y);
                     if (Math.Abs(a.R - b.R) + Math.Abs(a.G - b.G) + Math.Abs(a.B - b.B) < 0.1f) continue;
                     var at = new Vector2(x + 0.5f, y + 0.5f) * size;
+                    if (beats.HasPoint(at)) { barMoves = true; continue; }
                     foreach (HudPart part in parts) if (part.Covers(at)) { moved[part.GetType().Name] = moved.GetValueOrDefault(part.GetType().Name) + 1; break; }
                 }
             last?.Dispose();
@@ -213,6 +217,7 @@ public partial class SelfTest
             await Frames(7);
         }
         last?.Dispose();
+        Check(low ? "the bar of the power beats: there is too little" : "the bar of the power is still", barMoves == low, $"{barMoves} {low}");
         battle.Do(Act.Freeze);
         Input.WarpMouse(Window(there));
         await Frames(4);

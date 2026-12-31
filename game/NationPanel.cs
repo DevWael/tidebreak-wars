@@ -19,7 +19,7 @@ public sealed partial class NationPanel(Hud hud) : HudPart(hud)
         // More than one enemy: their signs in two rows. Who is out goes dark.
         void Signs()
         {
-            var box = new Rect2(map.Position.X + 114, map.Position.Y - MatchControls.High + 7, 50, 27);
+            var box = new Rect2(map.Position.X + 107, map.Position.Y - MatchControls.High + 7, 50, 27);
             int n = 0;
             foreach (int side in Enumerable.Range(0, Sides.Count).Where(s => s != Sides.Own))
             {
@@ -35,7 +35,7 @@ public sealed partial class NationPanel(Hud hud) : HudPart(hud)
         void Flag(Nation nation, int team)
         {
             int place = Language.Rtl && !Sides.Many ? 1 - team : team; // the own flag stands where reading begins
-            var box = new Rect2(map.Position.X + 72 + place * 44, map.Position.Y - MatchControls.High + 9, 36, 24);
+            var box = new Rect2(map.Position.X + 66 + place * 42, map.Position.Y - MatchControls.High + 9, 36, 24);
             DrawRect(box.Grow(2), Sides.Colour(team == 0 ? Sides.Own : 1 - Sides.Own).Darkened(0.45f));
             // Everybody of that side, the player himself first: two beside each other, up to four in two rows.
             Nation[] all = Sides.Many ? [nation] : [nation, .. Sides.NationsOf(team == 0 ? Sides.Own : 1 - Sides.Own).Where(n => n != nation).Take(3)];

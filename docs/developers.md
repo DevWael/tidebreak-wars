@@ -37,6 +37,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](roadmap.md).
 | [Saved matches](saves.md) | How a match is saved and goes on, what a new field needs, and what replays can use |
 | [The armoury](armoury.md) | The hall with every unit and building, the range, and how its small models are made anew |
 | [Replays](replays.md) | How the last 20 matches are kept and shown again, and how one jumps in them |
+| [Controls](controls.md) | The keys and the mouse next to those of Red Alert 3, what can be changed, and where it is in the code |
 | [Controller](controller.md) | What every button of a controller does, what was decided, and how it works |
 | [Models made with Blender](models.md) | What makes a model better from the normal height, and how to make one |
 | [Soldiers](soldiers.md) | How everybody who walks is made and moves, what it costs, and how to make a new one |

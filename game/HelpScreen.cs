@@ -203,6 +203,8 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         for (int n = 0; n < First.Length; n++)
         {
             (string keys, Act? act, string text) = First[n];
+            if (keys == "Right-click") keys = MouseWays.Order; // no text
+            if (keys == "Wheel" && MouseWays.Wheel != WheelUse.Turn) text = N("Zoom"); // no text
             HBoxContainer line = AddLine(part[n % 3], act is not { } one ? [(keys, keys)] : one != Act.ScrollLeft ? [Both(one)] : Keys.IsArrow(one) ? [(T("Arrow keys"), T("Arrows"))] : [Both(one), ("...", "...")], text, true); // no text
             if (act != null) line.Name = $"KeyOf{act}";
         }
@@ -212,7 +214,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         VBoxContainer[] column = [.. Enumerable.Range(0, 4).Select(_ => Menu.Column(columns, Menu.Tight ? 0 : 2, true))];
         foreach (VBoxContainer one in column) one.CustomMinimumSize = new Vector2(330, 0);
         Heading(column[0], T("Mouse"));
-        foreach ((string keys, string text) in MouseKeys) AddLine(column[0], [(keys, keys)], text, false);
+        foreach ((string keys, string text) in MouseKeys) if (!MouseWays.LeftGives || keys != "Right-click") AddLine(column[0], [(keys, keys)], text, false);
         Heading(column[0], T("Groups"));
         foreach ((string keys, string text) in GroupKeys) AddLine(column[0], [(keys, keys)], text, false);
         Act[] known = [.. First.Where(f => f.Act != null).Select(f => f.Act!.Value)];
@@ -227,6 +229,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
             {
                 (string Name, Act[] Acts) many = Together.FirstOrDefault(t => t.Acts.Contains((Act)act));
                 if (many.Acts != null && many.Acts[0] != (Act)act || known.Contains((Act)act)) continue;
+                if (many.Acts == null && Keys.Usual((Act)act, 0) == default && Keys.Get((Act)act, 0) == default && Keys.Get((Act)act, 1) == default) continue; // it has a key only when the player gives it one
                 AddLine(into, [.. (many.Acts ?? [(Act)act]).Select(Both)], many.Name ?? Short.GetValueOrDefault((Act)act, Keys.Of((Act)act).Name), false).Name = $"KeyOf{(Act)act}";
             }
         }
