@@ -41,6 +41,8 @@ It has no crew. That helps against a [Mesmer](Mesmer) and not against a jammer.
 - Send [Hornets](Hornets) with it. Nobody can shoot at everything.
 - Look for jammers first. A [Hush](Hush) is the end of the story.
 
+![Simurgh in battle](images/battle-simurgh.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

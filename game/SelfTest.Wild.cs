@@ -114,7 +114,7 @@ public partial class SelfTest
         var roads = new Trails(land);
         foreach (Vector2 way in (Vector2[])[dry, beach]) roads.Stain(new Vector3(way.X, 0, way.Y), 2, true, 1);
         roads.Settle();
-        await Frames(60);
+        for (int wait = 0; wait < 600 && !roads.KnowsDepth; wait++) await Frames(2); // it comes a moment later, and later still on a busy computer
         for (int pass = 0; pass < 12; pass++)
             for (int step = 0; step < 40; step++)
                 foreach ((int unit, Vector2 way) in (ReadOnlySpan<(int, Vector2)>)[(0, dry), (1, beach)]) roads.Follow(unit, Mover.Tank, 1200, new Vector3(way.X + step * 0.6f, land.HeightAt(way.X, way.Y), way.Y), Mathf.Pi / 2, -5);
@@ -124,7 +124,7 @@ public partial class SelfTest
         roads.Settle();
         (int stays, int washed) = (roads.TrackAt(dry.X + 12, dry.Y + 2.1f), roads.TrackAt(beach.X + 12, beach.Y + 2.1f));
         Check("tracks stay faintly on dry ground, and not on the beach", fresh > 150 && stays is > 40 and < 100 && washed == 0, $"{fresh} {stays} {washed} {dry} {beach}");
-        Check("the program that paints the ground is without a mistake", GD.Load<RDShaderFile>("res://ground_paint.glsl").GetSpirV() is { CompileErrorCompute: "" });
+        foreach (string program in (string[])["ground_paint", "fog_smooth"]) Check($"the program {program} is without a mistake", GD.Load<RDShaderFile>($"res://{program}.glsl").GetSpirV() is { CompileErrorCompute: "" });
 
         // The other lands: each has a sign and a name of its own, it is there and it goes, and gold is left.
         foreach ((string map, WildKind kind, int middle) in new[] { ("Northern Fjords", WildKind.Slide, 8), ("Coral Isles", WildKind.Whirl, 40), ("Salt Coast", WildKind.Sand, 42), ("Storm Coast", WildKind.Ship, 87), ("Amber Estuary", WildKind.Fire, 40) })

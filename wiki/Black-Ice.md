@@ -39,6 +39,8 @@ It has 3,400 strength, more than any other ship of its size.
 - Let others shoot at what stands.
 - Close the mouth of a harbour with it.
 
+![Black Ice in battle](images/battle-black-ice.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

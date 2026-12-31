@@ -204,37 +204,48 @@ public partial class Battle
 
     // ---- A main building ----
 
-    /// <summary>The heart of a base goes: first it burns out from inside, one floor after the other, and then all of it goes up at once.</summary>
-    private void HeartFalls(Vector3 foot, float wide, float high, bool wet)
+    /// <summary>The heart of a base goes: first it burns out from inside, one floor after the other, while its storeys sink into each other, and what is left of it goes up at once.</summary>
+    private void HeartFalls(Vector3 foot, float wide, float high, bool wet, double last)
     {
-        const double last = 1.0;
-        Darken(foot, 0, last, 0.55f);
-        for (int n = 0; n < 6; n++)
+        double blast = Math.Max(0.3, last - 0.95);
+        Darken(foot, blast - 0.8, 0.8, 0.45f);
+        for (int k = 0; k < 6; k++)
         {
+            int n = k;
             float turn = n * 2.4f, off = wide * (0.25f + 0.45f * (n % 3) / 2);
             Vector3 at = foot + new Vector3(Mathf.Sin(turn) * off, high * (0.15f + 0.11f * n), Mathf.Cos(turn) * off);
-            Soon(0.05 + 0.14 * n, () => { _effects.Explode(at, 1.25f); _plumes.Ball(at, 2.4f); _plumes.Scatter(at, 2, 15, 8, new Color(0.10f, 0.09f, 0.08f), 0.5f, hot: 1); });
+            // Small, or their smoke would hide how it falls.
+            Soon(last * (0.03 + 0.12 * n), () => { _effects.Burst(at); _plumes.Ball(at, 1.5f); _plumes.Shards(n % 2 == 0 ? Plumes.Form.Plate : Plumes.Form.Beam, at, 2, 14, 5, new Color(0.13f, 0.11f, 0.10f), 1.5f, 1); });
         }
+        // Its heart goes up while it is half way down: one sees the tower against the fire, and it breaks apart in it.
+        Soon(blast, () =>
+        {
+            Vector3 heart = foot + Vector3.Up * high * 0.3f;
+            _effects.Explode(heart, 2.9f);
+            _effects.Glow(heart + Vector3.Up * 4, 40, new Color(0.45f, 0.26f, 0.11f), 0.25f);
+            for (int n = 0; n < 5; n++) _plumes.Ball(heart + new Vector3(Mathf.Sin(n * 1.26f) * wide * 0.42f, n % 2 * high * 0.12f, Mathf.Cos(n * 1.26f) * wide * 0.42f), 3.4f, 0.05f + 0.09f * n);
+            _plumes.Ball(heart + Vector3.Up * high * 0.35f, 4.4f, 0.12f);
+            for (int n = 0; n < 8; n++) _effects.Fling(heart, 40);
+            Quake(foot, 0.8f);
+        });
         Soon(last, () =>
         {
             Vector3 heart = foot + Vector3.Up * 4, ground = foot with { Y = Math.Max(foot.Y, WaterLevel) };
             _effects.Hammer(ground, 1.5f, wet);
-            _effects.Explode(heart, 3.4f);
-            _effects.Glow(heart + Vector3.Up * 6, 46, new Color(0.9f, 0.52f, 0.22f), 0.32f);
-            _plumes.Ball(heart + Vector3.Up * 3, 8.5f);
-            for (int n = 0; n < 5; n++) _plumes.Ball(heart + new Vector3(Mathf.Sin(n * 1.26f) * wide * 0.7f, 1, Mathf.Cos(n * 1.26f) * wide * 0.7f), 4.2f, 0.06f + 0.05f * n);
-            _plumes.Roll(ground, wide * 2.0f, new Color(0.40f, 0.33f, 0.26f, 0.55f), 0, 46);
-            _plumes.Scatter(heart, wide * 0.5f, 26, 34, new Color(0.13f, 0.11f, 0.10f), 0.8f, hot: 1);
-            for (int n = 0; n < 10; n++) _effects.Fling(heart, 44);
+            Skirt(ground, wide * 1.5f, new Color(0.44f, 0.38f, 0.31f, 0.26f), 0, 26);
+            _plumes.Shards(Plumes.Form.Plate, heart, wide * 0.5f, 26, 14, new Color(0.13f, 0.11f, 0.10f), 1.9f, 1, 0, 60);
+            _plumes.Shards(Plumes.Form.Beam, heart, wide * 0.5f, 24, 10, new Color(0.11f, 0.08f, 0.07f), 2.2f, 1, 0, 60);
+            _plumes.Shards(Plumes.Form.Slab, heart, wide * 0.5f, 18, 14, new Color(0.34f, 0.29f, 0.25f), 1.8f, 0.3f, 0, 60);
+            for (int n = 0; n < 5; n++) _effects.Fling(heart, 44);
             _sounds.PlayAt("giant_down", foot, softer: -1);
             Quake(foot, 1.5f);
             Shock.Send(ground, 0.34f);
             _terrain.Scenery?.Fell(foot, wide * 3.4f, true, 0.5f);
-            BurnGround(foot, wide * 4.6f);
+            BurnGround(foot, wide * 2.9f, 0.12f);
             if (wet) return;
             // A black column that everybody sees for a minute.
-            for (int n = 0; n < 9; n++) _plumes.Puff(Plumes.Of.Smoke, foot + new Vector3(_plumes.Any(-4, 4), 4, _plumes.Any(-4, 4)), new Vector3(_plumes.Any(-1, 1), 7, _plumes.Any(-1, 1)), 3.4f, 2.3f, _plumes.Any(7, 9), Plumes.Soot with { A = 0.72f }, 3.4f, 0.5f + n * 0.9f, burns: 48);
-            for (int n = 0; n < 7; n++) KeepBurning(foot + new Vector3(Mathf.Sin(n * 2.4f) * wide * (0.3f + 0.12f * n), 1.4f, Mathf.Cos(n * 2.4f) * wide * (0.3f + 0.12f * n)), 2.6f, 34 + 5 * n, 0.4);
+            _plumes.Pillar(foot + new Vector3(2, 4, -wide * 0.4f), 3.6f, 55, 0.95f, 2.4f, 10);
+            for (int n = 0; n < 7; n++) _plumes.Fire(foot + new Vector3(Mathf.Sin(n * 2.4f) * wide * (0.2f + 0.10f * n), 1.6f, Mathf.Cos(n * 2.4f) * wide * (0.2f + 0.10f * n)), 1.4f + 0.35f * (n % 4), 34 + 5 * n, 1, 0.4f);
         });
     }
 

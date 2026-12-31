@@ -34,6 +34,8 @@ A round tower of small windows, a great bird on the roof, and five drones that r
 - With a gun for what has a laser.
 - Near a vent it hunts raiders.
 
+![Falcon Loft in battle](images/battle-falcon-loft.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

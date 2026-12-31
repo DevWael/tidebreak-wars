@@ -33,6 +33,8 @@ A beam comes down and follows your mouse for sixteen seconds. Where it rests, th
 - Follow slow units. They cannot leave the light.
 - Do not draw circles. It looks good and does little.
 
+![Sunflower Array at work](images/strike-sunflower.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
