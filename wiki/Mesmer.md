@@ -26,6 +26,8 @@ It works up to 55 m away, on soldiers, vehicles and ships. It lasts as long as h
 
 <br clear="right">
 
+![Mesmer from near](images/near-mesmer.webp)
+
 ## The plan
 
 ![Mesmer from the side, the front and above](images/plan-mesmer.webp)
@@ -36,6 +38,8 @@ It works up to 55 m away, on soldiers, vehicles and ships. It lasts as long as h
 - Use it at once, against its friends. You will not keep it for ever.
 - Hide him behind a hill or a house. The other side sees him all the time while he leads somebody.
 - After a loss he needs a moment before he can take the same unit again.
+
+![Mesmer in battle](images/battle-mesmer.webp)
 
 ## What beats it and what it beats
 

@@ -32,6 +32,8 @@ Ready again after 22 s; works 8 m around.
 
 <br clear="right">
 
+![Night Net from near](images/near-night-net.webp)
+
 ## The plan
 
 ![Night Net from the side, the front and above](images/plan-night-net.webp)

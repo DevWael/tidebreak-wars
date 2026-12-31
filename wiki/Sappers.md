@@ -31,6 +31,8 @@ Lasts 8 s; ready again after 40 s; works 18 m around.
 
 <br clear="right">
 
+![Sappers from near](images/near-sappers.webp)
+
 ## The plan
 
 ![Sappers from the side, the front and above](images/plan-sappers.webp)
@@ -40,6 +42,8 @@ Lasts 8 s; ready again after 40 s; works 18 m around.
 - One crew behind the tanks, one at home.
 - When you attack a base, keep a crew ready. A building below half of its strength can be taken in a few seconds. A main building has to be below a quarter.
 - Put two crews beside a [Storm Coil](Storm-Coil). They charge it by hand, it reaches further, and it works without power.
+
+![Sappers in battle](images/battle-sappers.webp)
 
 ## What beats it and what it beats
 

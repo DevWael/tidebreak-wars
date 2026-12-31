@@ -45,6 +45,8 @@ Lasts 12 s; ready again after 28 s; works 30 m around.
 - Take turrets and soldiers. Then the army can land.
 - Let somebody guard it. It has no other weapon.
 
+![Dovecote in battle](images/battle-dovecote.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

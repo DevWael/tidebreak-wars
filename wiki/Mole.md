@@ -27,6 +27,8 @@ Where they come up the ground shakes for three seconds. Then there is a hole, an
 
 <br clear="right">
 
+![Mole from near](images/near-mole.webp)
+
 ## The plan
 
 ![Mole from the side, the front and above](images/plan-mole.webp)
@@ -36,6 +38,8 @@ Where they come up the ground shakes for three seconds. Then there is a hole, an
 - Choose a building behind the turrets: a power plant, a refinery.
 - Come with two or three units, at the moment when your tanks attack the front.
 - Go home the same way.
+
+![Mole in battle](images/battle-mole.webp)
 
 ## What beats it and what it beats
 

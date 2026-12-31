@@ -21,6 +21,8 @@ Egypt sends water. A giant wave runs over the low ground in the direction that y
 
 <br clear="right">
 
+![High Dam Sluice from near](images/near-high-dam.webp)
+
 ## The plan
 
 ![High Dam Sluice from the side, the front and above](images/plan-high-dam.webp)

@@ -21,6 +21,8 @@ Forty-four small drones fly to a place and hunt whatever they find there. They l
 
 <br clear="right">
 
+![Drone Hive from near](images/near-thousand-wings.webp)
+
 ## The plan
 
 ![Drone Hive from the side, the front and above](images/plan-thousand-wings.webp)

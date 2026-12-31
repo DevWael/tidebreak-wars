@@ -21,6 +21,8 @@ A cloud of ash goes across the map in the direction that you choose. Those insid
 
 <br clear="right">
 
+![Ash Mast from near](images/near-ash-storm.webp)
+
 ## The plan
 
 ![Ash Mast from the side, the front and above](images/plan-ash-storm.webp)

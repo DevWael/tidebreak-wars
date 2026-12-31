@@ -31,6 +31,8 @@ Lasts 4 s; ready again after 20 s.
 
 <br clear="right">
 
+![Splinter from near](images/near-splinter.webp)
+
 ## The plan
 
 ![Splinter from the side, the front and above](images/plan-splinter.webp)

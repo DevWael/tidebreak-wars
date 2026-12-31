@@ -25,6 +25,8 @@ The flame reaches only 24 m, but it goes everywhere: into houses, into woods, in
 
 <br clear="right">
 
+![Stoker from near](images/near-stoker.webp)
+
 ## The plan
 
 ![Stoker from the side, the front and above](images/plan-stoker.webp)
@@ -35,6 +37,8 @@ The flame reaches only 24 m, but it goes everywhere: into houses, into woods, in
 - Clear a town, house by house.
 - Clear the wood beside your vent, before somebody else sits in it.
 - Let something large walk in front.
+
+![Stoker in battle](images/battle-stoker.webp)
 
 ## What beats it and what it beats
 

@@ -21,6 +21,8 @@ A blast furnace, a long black belt, and a gate with yellow lines. It makes all v
 
 <br clear="right">
 
+![Foundry from near](images/near-foundry.webp)
+
 ## The plan
 
 ![Foundry from the side, the front and above](images/plan-foundry.webp)

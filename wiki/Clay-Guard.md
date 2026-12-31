@@ -28,6 +28,8 @@ They have no crew, so nobody can talk them over. No tank drives over them.
 
 <br clear="right">
 
+![Clay Guard from near](images/near-clay-guard.webp)
+
 ## The plan
 
 ![Clay Guard from the side, the front and above](images/plan-clay-guard.webp)
@@ -37,6 +39,8 @@ They have no crew, so nobody can talk them over. No tank drives over them.
 - Put them in front. They take more than they look.
 - Use them where the enemy has a [Mesmer](Mesmer) or a [Magnet Crane](Magnet-Crane).
 - Let them hold a road while others go around.
+
+![Clay Guard in battle](images/battle-clay-guard.webp)
 
 ## What beats it and what it beats
 

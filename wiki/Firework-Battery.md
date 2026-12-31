@@ -22,6 +22,8 @@ Red lanterns, a gold fan, rockets like pencils in a box. It shoots at the ground
 
 <br clear="right">
 
+![Firework Battery from near](images/near-firework-battery.webp)
+
 ## The plan
 
 ![Firework Battery from the side, the front and above](images/plan-firework-battery.webp)

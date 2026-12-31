@@ -24,6 +24,8 @@ It reaches 88 m and does not have to see over the hill, as long as somebody does
 
 <br clear="right">
 
+![Drone Truck from near](images/near-drone-truck.webp)
+
 ## The plan
 
 ![Drone Truck from the side, the front and above](images/plan-drone-truck.webp)

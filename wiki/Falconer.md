@@ -26,6 +26,8 @@ She also calls the birds of others. An enemy drone near her listens for three se
 
 <br clear="right">
 
+![Falconer from near](images/near-falconer.webp)
+
 ## The plan
 
 ![Falconer from the side, the front and above](images/plan-falconer.webp)

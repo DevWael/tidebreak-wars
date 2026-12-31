@@ -26,6 +26,8 @@ It drives by itself like the truck of the other side. It is slower and brings mo
 
 <br clear="right">
 
+![Gold Crawler from near](images/near-gold-crawler.webp)
+
 ## The plan
 
 ![Gold Crawler from the side, the front and above](images/plan-gold-crawler.webp)
@@ -35,6 +37,8 @@ It drives by itself like the truck of the other side. It is slower and brings mo
 - One comes with each [Gold Smelter](Gold-Smelter). A second one is worth its price.
 - The way is what costs time, so build close to the gold.
 - It holds out until help comes. Send help.
+
+![Gold Crawler in battle](images/battle-gold-crawler.webp)
 
 ## What beats it and what it beats
 

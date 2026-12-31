@@ -33,6 +33,8 @@ Needs 2 s to begin; ready again after 2 s.
 
 <br clear="right">
 
+![Panther from near](images/near-panther.webp)
+
 ## The plan
 
 ![Panther from the side, the front and above](images/plan-panther.webp)
@@ -43,6 +45,8 @@ Needs 2 s to begin; ready again after 2 s.
 - Drive home when it is hurt. In Germany vehicles repair themselves, and an old Panther is better than a new one.
 - With the ability it reaches further, but it stands still.
 - Keep something against soldiers beside it.
+
+![Panther in battle](images/battle-panther.webp)
 
 ## What beats it and what it beats
 

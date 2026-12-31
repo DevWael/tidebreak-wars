@@ -22,6 +22,8 @@ A round tower of small windows, a great bird on the roof, and five drones that r
 
 <br clear="right">
 
+![Falcon Loft from near](images/near-falcon-loft.webp)
+
 ## The plan
 
 ![Falcon Loft from the side, the front and above](images/plan-falcon-loft.webp)

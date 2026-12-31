@@ -34,6 +34,8 @@ Six corners of blue metal, one in the other. The pulse goes out, and vehicles, s
 - Where tanks come in one group.
 - Four seconds are enough for two [Sentinels](Sentinel-Turret).
 
+![Pulse Array in battle](images/battle-pulse-array.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
