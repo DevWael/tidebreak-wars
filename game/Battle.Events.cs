@@ -342,6 +342,7 @@ public partial class Battle
                 Alerts.Add(mine ? AlertKind.Captured : AlertKind.BuildingLost, place, type: Now.Type[happened.Unit]);
                 Hear(mine ? "captured" : "building_lost", mine ? "taken" : "lost");
                 break;
+            case EventKind.Sold: TakeApart(happened.Unit); break;
             case EventKind.Used when Match.World.Types[Now.Type[happened.Unit]].Ability is { Effect: Effect.Mend }: _sounds.PlayAt("weld", Now.Place[happened.Unit]); break;
             case EventKind.Ready when happened.Unit == Player:
                 Alerts.Add(AlertKind.Ready, HomePlace, type: happened.Other);
