@@ -20,7 +20,7 @@ There is always one more, and it walks to music.
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="Carrier-Hunter"><img src="images/card-carrier-hunter.webp" width="150" alt="Carrier Hunter"></a><br><a href="Carrier-Hunter">Carrier Hunter</a><br><sub>Its own vehicle</sub></td>
+<td align="center" width="25%"><a href="Carrier-Hunter"><img src="images/card-carrier-hunter.webp" width="150" alt="Carrier Hunter"></a><br><a href="Carrier-Hunter">Carrier Hunter</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Thunder-Drummer"><img src="images/card-thunder-drummer.webp" width="150" alt="Thunder Drummer"></a><br><a href="Thunder-Drummer">Thunder Drummer</a><br><sub>Soldiers</sub></td>
 <td align="center" width="25%"><a href="Clay-Guard"><img src="images/card-clay-guard.webp" width="150" alt="Clay Guard"></a><br><a href="Clay-Guard">Clay Guard</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Dragon-Kite"><img src="images/card-dragon-kite.webp" width="150" alt="Dragon Kite"></a><br><a href="Dragon-Kite">Dragon Kite</a><br><sub>Aircraft</sub></td>

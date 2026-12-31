@@ -38,8 +38,8 @@ Fleets on the outside, tanks in the middle. [Russia](Russia) has one more way: [
 
 **Sound Fortress** (the fortress), Frozen Sound Battery, Narrows Tower, Pass Fort, Kelp Ruin. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![This coast's natural hazard](images/shot-wild-rockfall.jpg)
+![A rockfall](images/shot-wild-rockfall.jpg)
 
-*This coast's natural hazard*
+*A rockfall*
 
-How it works is explained under [Wild land](Wild-land).
+What happens and when is explained under [Wild land](Wild-land).

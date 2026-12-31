@@ -8,7 +8,7 @@
 <tr><td><b>Build time</b></td><td>16 s</td></tr>
 <tr><td><b>Health</b></td><td>2,000</td></tr>
 <tr><td><b>Sight</b></td><td>60 m</td></tr>
-<tr><td><b>Power</b></td><td>gives 50</td></tr>
+<tr><td><b>Power</b></td><td>+50</td></tr>
 <tr><td><b>Built by</b></td><td><a href="Command-Bastion">Command Bastion</a></td></tr>
 </table>
 

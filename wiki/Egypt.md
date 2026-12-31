@@ -20,7 +20,7 @@ No water has stopped its engineers yet.
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="Crossing-Rig"><img src="images/card-crossing-rig.webp" width="150" alt="Crossing Rig"></a><br><a href="Crossing-Rig">Crossing Rig</a><br><sub>Its own vehicle</sub></td>
+<td align="center" width="25%"><a href="Crossing-Rig"><img src="images/card-crossing-rig.webp" width="150" alt="Crossing Rig"></a><br><a href="Crossing-Rig">Crossing Rig</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Sand-Conjurer"><img src="images/card-sand-conjurer.webp" width="150" alt="Sand Conjurer"></a><br><a href="Sand-Conjurer">Sand Conjurer</a><br><sub>Soldiers</sub></td>
 <td align="center" width="25%"><a href="Sun-Chariot"><img src="images/card-sun-chariot.webp" width="150" alt="Sun Chariot"></a><br><a href="Sun-Chariot">Sun Chariot</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Solar-Ibis"><img src="images/card-solar-ibis.webp" width="150" alt="Solar Ibis"></a><br><a href="Solar-Ibis">Solar Ibis</a><br><sub>Aircraft</sub></td>

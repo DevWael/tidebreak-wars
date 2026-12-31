@@ -30,9 +30,35 @@ A player who knows the game well explains it to a friend who has just started. B
 | Every page opening "The X is a Y that Z" | Vary it among neighbours |
 | "remember", "make sure", "key", "crucial", "excels", "shines", "devastating", "formidable" | Plain words |
 
+| A short verdict at the start of a paragraph, then its explanation: "Tanks need company." | Begin with the situation or the detail |
+| Announcing the point: "The catch is", "What you have is", "The thing people forget is" | The point itself |
+| Pairs that mirror each other: "slow to arrive and slow to get away" | One half |
+| A reason behind every tip | Only where the reader could not guess it. Some tips stay bare |
+| "it", "that", "they" pointing two nouns back | The noun |
+| Sections and paragraphs all of the same length | Go long on what decides fights with this unit, one line for the rest |
+
 ## Facts
 
 Numbers come from the tables: `{halberd.range}`, `{halberd.longrange}` with its ability switched on. Rules come from `src/Rules` or `docs/`. What cannot be found there is left out. No invented matches, players, quotes or experiences, and nothing about who writes. Names of things are those of [wording.md](wording.md): vent, low water, high water, sea legs, main building, big weapon, soldiers. Quotes of commanders come from `data/commanders/lines.csv`.
+
+What the old pages had wrong, and new ones easily repeat:
+
+- Repairs of vehicles, ships and aircraft at the factory, dock or airfield are **free** (within 28 m, after 5 s without a hit). Only buildings cost money to repair, by hand (C). Engineers repair for nothing.
+- Tanks have **no thicker front**. Reversing keeps the gun on the enemy, at half speed.
+- New units **wait at the factory** until a rally point is set.
+- Too little power: building goes at half speed, and only defences that *use* power stop. Pillbox, Siege Mortar, Fire Gate, Tunnel Gun and Windmill Coil keep shooting.
+- Building is allowed within 120 m of a main building of your side. Extractors go on any vent you hold, a gold refinery up to 60 m outside beside gold.
+- Engineers take a building below half its health, a main building below a quarter, in 5 s.
+- Big weapons are announced when they are **finished**, the first shot comes 5 minutes later at the earliest. The computer aims at what is worth most.
+- When a transport is shot down over land, every second passenger gets out with at most half his health.
+- Tanks wade to 1.2 m, then lose 3% a second. On the lowest ground that is 70 s after the tide turns. Ships need 1.1 m. Soldiers swim.
+- The Crossing Rig carries nobody: tanks within 17 m of it do not drown. Static has no weapon and jams drones and missiles, not jets.
+- `needs` and `made_by` in `units.csv` name the NATO building; the page's box shows the Soviet one.
+- The Halberd's page has the numbers of a one-on-one with the Bulwark. Don't repeat them elsewhere.
+
+## Words
+
+"At low water", "at high water", "the tide turns / comes in / goes out". The clock's own labels "Sea comes" and "Sea leaves" only in its table. Rally point. Engineers, not crew. Rocket soldiers. Anti-air turret. Money, or "in the bank". A Bulwark is "it", people are "they".
 
 ## Before and after
 

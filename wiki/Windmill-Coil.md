@@ -9,7 +9,7 @@
 <tr><td><b>Health</b></td><td>1,200</td></tr>
 <tr><td><b>Sight</b></td><td>110 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Lightning<br>range 66 m</td></tr>
-<tr><td><b>Power</b></td><td>gives 20</td></tr>
+<tr><td><b>Power</b></td><td>+20</td></tr>
 <tr><td><b>Built by</b></td><td><a href="Harbour-Command">Harbour Command</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>

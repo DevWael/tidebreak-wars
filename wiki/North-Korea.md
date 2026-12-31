@@ -20,7 +20,7 @@ It comes from the sea, before it is light.
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="Sea-Tigers"><img src="images/card-sea-tigers.webp" width="150" alt="Sea Tigers"></a><br><a href="Sea-Tigers">Sea Tigers</a><br><sub>Its own raider</sub></td>
+<td align="center" width="25%"><a href="Sea-Tigers"><img src="images/card-sea-tigers.webp" width="150" alt="Sea Tigers"></a><br><a href="Sea-Tigers">Sea Tigers</a><br><sub>Raider</sub></td>
 <td align="center" width="25%"><a href="Mole"><img src="images/card-mole.webp" width="150" alt="Mole"></a><br><a href="Mole">Mole</a><br><sub>Soldiers</sub></td>
 <td align="center" width="25%"><a href="Turtle"><img src="images/card-turtle.webp" width="150" alt="Turtle"></a><br><a href="Turtle">Turtle</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Night-Crane"><img src="images/card-night-crane.webp" width="150" alt="Night Crane"></a><br><a href="Night-Crane">Night Crane</a><br><sub>Aircraft</sub></td>

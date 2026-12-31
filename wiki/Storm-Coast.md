@@ -39,8 +39,8 @@ Nine forts lie here, more than anywhere else, so soldiers and engineers are wort
 
 **Tempest Fort** (the fortress), Gun Rock, Old Narrows Tower, Moor Redoubt, Gull Tower, North Battery, Tin Fort, Reef Keep, Lighthouse Fort. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![This coast's natural hazard](images/shot-wild-ghost-ship.jpg)
+![A ghost ship](images/shot-wild-ghost-ship.jpg)
 
-*This coast's natural hazard*
+*A ghost ship*
 
-How it works is explained under [Wild land](Wild-land).
+What happens and when is explained under [Wild land](Wild-land).

@@ -20,7 +20,7 @@ The best tanks, and somebody who repairs them.
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="Panther"><img src="images/card-panther.webp" width="150" alt="Panther"></a><br><a href="Panther">Panther</a><br><sub>Its own tank</sub></td>
+<td align="center" width="25%"><a href="Panther"><img src="images/card-panther.webp" width="150" alt="Panther"></a><br><a href="Panther">Panther</a><br><sub>Tank</sub></td>
 <td align="center" width="25%"><a href="Shield-Bearer"><img src="images/card-shield-bearer.webp" width="150" alt="Shield Bearer"></a><br><a href="Shield-Bearer">Shield Bearer</a><br><sub>Soldiers</sub></td>
 <td align="center" width="25%"><a href="Workshop-Walker"><img src="images/card-workshop-walker.webp" width="150" alt="Workshop Walker"></a><br><a href="Workshop-Walker">Workshop Walker</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Night-Owl"><img src="images/card-night-owl.webp" width="150" alt="Night Owl"></a><br><a href="Night-Owl">Night Owl</a><br><sub>Aircraft</sub></td>

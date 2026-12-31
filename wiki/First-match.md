@@ -1,4 +1,4 @@
-This page takes you through a first match against an easy opponent. Allow about half an hour. You need the mouse and very few keys.
+A first match against an easy opponent takes about half an hour. You'll mostly use the mouse, plus a handful of keys.
 
 ![The first minute of a match. Your main building and a few units, gold on the left, the build menu on the right](images/shot-second-stranger-first-match.jpg)
 
@@ -6,48 +6,46 @@ This page takes you through a first match against an easy opponent. Allow about 
 
 ## Starting
 
-The very first time you press **PLAY**, the game puts you in the first mission. You get an army straight away and don't have to build anything, so it's a gentle way to learn how units move and shoot. Once you've done that mission, PLAY takes you to the set-up for a normal match. If you'd rather skip it, press **MORE** first and then **PLAY**.
+The first time you press **PLAY** you go straight into a mission with an army and nothing to build. Play it if you want to get used to moving units around. After that, PLAY opens the set-up for a normal match. To go there right away, press **MORE** first and then **PLAY**.
 
-In the set-up, put the enemy on **Easy** and leave the rest alone. You can pick any country. [France](France) and the [United States](United-States) are the easiest to get your head round, and [Russia](Russia) is good if you expect to make mistakes, because its tanks can take a lot of punishment.
-
-Hints appear on the left during your first match. They are worth following.
+Set the enemy to **Easy** and leave the rest alone. Any country will do; [France](France) and the [United States](United-States) are probably the easiest to follow. Hints appear on the left during your first match, and they're worth following.
 
 ## Building a base
 
-You start with a main building, a few units and 6,000 money. The names below are the NATO buildings, with the Soviet ones in brackets.
+You start with a main building, a turret, three vehicles and 6,000 in the bank. These are the NATO names, with the Soviet ones in brackets.
 
-1. Press **E** to open the buildings and order a [Fusion Plant](Fusion-Plant) ([Heat Plant](Heat-Plant)). When it says READY, click it, then click a spot near your main building. Everything else needs the power it makes.
-2. Send your vehicles to the nearest vent, which is the steaming spot with a ring around it. You can only build there once the vent is yours, and that takes a unit standing on it for a few seconds. Then put a [Brine Extractor](Brine-Extractor) ([Extractor Bunker](Extractor-Bunker)) on it. This is your first real income.
-3. Build a [Barracks](Barracks) ([Drill Hall](Drill-Hall)) and train two squads. Send one of them ahead to claim the next vent.
-4. Build a [War Hangar](War-Hangar) ([Foundry](Foundry)) and keep it busy from then on.
-5. Take a second and a third vent. On coasts with more than two start positions there is gold as well. A [Gold Refinery](Gold-Refinery) ([Gold Smelter](Gold-Smelter)) next to it comes with a truck that does the collecting.
+1. Press **E** to open the buildings and order a [Fusion Plant](Fusion-Plant) ([Heat Plant](Heat-Plant)). When it says READY, click it, then click a spot near your main building.
+2. Meanwhile, send your vehicles to the nearest vent, the steaming spot with a ring around it. Leave one on it for six seconds and the vent is yours. Put a [Brine Extractor](Brine-Extractor) ([Extractor Bunker](Extractor-Bunker)) there. Extractors can go on any vent you hold, however far away it is; nearly everything else has to be within 120 m of the main building.
+3. [Barracks](Barracks) ([Drill Hall](Drill-Hall)), then two squads. Send one ahead to the next vent.
+4. [War Hangar](War-Hangar) ([Foundry](Foundry)).
+5. [Radar Uplink](Radar-Uplink) ([Tech Works](Tech-Works)). You can't build proper tanks without it.
+6. More vents, as many as you can hold. If there's gold near you, a [Gold Refinery](Gold-Refinery) ([Gold Smelter](Gold-Smelter)) beside it comes with a truck that does the collecting.
 
-To get proper tanks you also need a [Radar Uplink](Radar-Uplink) ([Tech Works](Tech-Works)).
+It's fine to be short of money while you do this. 1,100 for a tank every 16 s is more than two vents can pay for, so extra vents come before extra factories.
 
 ## Getting ready to fight
 
-By about ten minutes you want five or six [Halberds](Halberd) or [Bulwarks](Bulwark) and a few squads to walk with them. Put two turrets ([Sentinel Turret](Sentinel-Turret) or [Pillbox](Pillbox)) on the side the enemy will come from, and one [Skyguard Battery](Skyguard-Battery) or [Flak Tower](Flak-Tower) for aircraft.
+Put a couple of turrets on the side the enemy will come from ([Sentinel Turret](Sentinel-Turret) or [Pillbox](Pillbox)) and one [Skyguard Battery](Skyguard-Battery) or [Flak Tower](Flak-Tower) for aircraft. Everything else goes into [Halberds](Halberd) or [Bulwarks](Bulwark), with a few rifle squads to walk beside them.
 
-Keep an eye on the clock at the top of the screen, which shows what the sea is doing. Hold **V** to see which ground is about to flood.
+The clock at the top of the screen shows what the sea is doing. In a usual match the low ground is dry from about minute 6 to minute 11, and then not again until minute 22. Hold **V** to see which ground will flood. You probably won't be ready to attack in the first low water. That's all right against Easy. Hold your base, take vents, and go in the second one with everything you've got.
 
 ## Your first attack
 
-Press **Q** to select the whole army, then **A**, then click somewhere in the enemy base. The **A** matters. It tells your units to stop and fight whatever they meet, whereas a plain right-click makes them drive on while they are being shot at.
+Press **Q** to select the whole army, then **A**, then click somewhere in the enemy base. With **A** your units stop and fight whatever they meet. With a plain right-click they keep driving while they're being shot at.
 
-If it goes badly, press **B**. Everyone retreats, and the factory repairs the vehicles that make it back, which is much cheaper than losing them.
+If it goes badly, press **B** and everyone you have selected pulls back. Damaged vehicles that make it to the factory are repaired there for nothing.
 
-Attack early in low water so there is time to finish. If the clock says the sea is coming and you're still fighting, get everyone onto high ground, either yours or the enemy's. Tanks caught in between will drown.
+Set off as soon as the ground is dry. If the clock says the sea is coming and you're still fighting, get onto high ground, the enemy's if need be.
 
-You win when the enemy has no building left that can produce anything, and no base vehicle. Go for the main building first. Until it is replaced they can't put up any other buildings.
+You win once the enemy has no production buildings left and no vehicle that can unfold into a new base. The main building is usually the best target, since they can't put up anything else until they've replaced it. If the factory is closer and still turning out tanks, take that first.
 
 ## Things that catch new players out
 
-- Having a lot of money saved up is a bad sign. If you can't spend it fast enough, build another factory.
-- If you use more power than you make, everything slows down and your turrets stop shooting.
-- A red ring on the small map means something of yours is under attack. **Space** takes you there.
-- Tanks on their own lose to soldiers with rockets. Always send a few rifle squads along.
-- Damaged buildings don't mend themselves. Press **C** and click one to repair it.
-- Soldiers inside a house take far less damage. Don't waste rifles on them; burn them out or shell the house.
-- You can press **P** at any time to stop the clock and give orders in peace.
+- When you use more power than you make, building slows to half speed and most turrets stop.
+- Rings on the small map mean something has happened there. Red is trouble. **Space** takes you to the latest one.
+- Tanks on their own lose to soldiers with rockets.
+- Buildings don't mend themselves. Press **C** and click one. It costs money, but far less than a new one.
+- Soldiers inside a house are hard to hit. Burn them out or shell the house.
+- **P** pauses the game, and you can give orders while it's paused.
 
-When Easy stops being a challenge, read [Tips](Tips) and [What beats what](What-beats-what). All the controls are under [Keys](Keys).
+After that, try [Tips](Tips) and [What beats what](What-beats-what). All the controls are under [Keys](Keys).

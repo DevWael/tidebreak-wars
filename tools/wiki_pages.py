@@ -200,7 +200,7 @@ def unit_box(unit):
             ("Speed", f"{speed(unit)}, {MOVES[unit['mover']]}" if int(unit["speed_mm_s"]) else None),
             ("Sight", f"{unit['sight_m']} m" if int(unit["sight_m"]) else None)]
     rows += [("Weapon" if n == 0 else "Second weapon", f"{w['name']}<br>range {reach(w)}") for n, w in enumerate(guns)]
-    rows += [("Power", f"gives {power}" if power > 0 else f"needs {-power}") if power and unit["mover"] == "fixed" else ("Power", None),
+    rows += [("Power", f"+{power}" if power > 0 else f"needs {-power}") if power and unit["mover"] == "fixed" else ("Power", None),
              ("Income", f"{income:,} a minute" if income else None),
              ("Built", GROUNDS.get(unit["stands_on"])),
              ("Made in" if unit["mover"] != "fixed" else "Built by", " or ".join(makers)),
@@ -337,7 +337,7 @@ def country_page(country):
     better = next((u for u in UPGRADES.values() if u["army"] == name), None)
     rows = [("Union", html(UNIONS[country["union"]])), ("Commander", leader["name"]), ("Advantages", "<br>".join(bonuses(country)) or None), ("Big weapon", html(weapon["name"])), ("Upgrade", better and f"{better['name']}<br><sub>{better['text']}</sub>")]
     out = [f"{to(UNIONS[country['union']])} › {title}", "", box(title, f"images/flag-{name}.webp", rows), "", own.pop("", ""), "", '<br clear="right">', "",
-           picture(f"army-{name}.webp", f"The army of {title}"), "", f"## Only in {'the ' if name == 'usa' else ''}{title}", "", tiles(things, 4, lambda u: CALLED.get(u["role"], "Its own " + {"tank": "tank", "raider": "raider", "bomber": "bomber"}.get(u["role"], "vehicle"))), "",
+           picture(f"army-{name}.webp", f"The army of {title}"), "", f"## Only in {'the ' if name == 'usa' else ''}{title}", "", tiles(things, 4, lambda u: CALLED.get(u["role"], {"tank": "Tank", "raider": "Raider", "bomber": "Bomber"}.get(u["role"], "Vehicle"))), "",
            f"Everything else comes from the {to(UNIONS[country['union']], UNIONS[country['union']] + ' list')}.", ""]
     for heading, text in own.items():
         if heading == "The commander":

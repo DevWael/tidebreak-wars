@@ -39,8 +39,8 @@ Artillery, which reaches a bridge from far. Hovercraft and soldiers, which slip 
 
 **City of the Nine Arms** (the fortress), Heron Rock, Stone Ferry, Fork Fort, Lotus Tower, Mouth Fort. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![This coast's natural hazard](images/shot-wild-great-delta.jpg)
+![A whirlwind](images/shot-wild-great-delta.jpg)
 
-*This coast's natural hazard*
+*A whirlwind*
 
-How it works is explained under [Wild land](Wild-land).
+What happens and when is explained under [Wild land](Wild-land).

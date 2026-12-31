@@ -28,19 +28,19 @@ Everybody a little. Whoever holds the bridge decides how the others drive.
 
 |  |  |
 | --- | --- |
-| **River mud** | Dry in low water, slow for tanks. Ships only in high water. |
-| **Sea ice** | It carries tanks in low water. When the sea rises it breaks. |
-| **Salt marsh** | The sea covers it in high water. Then ships sail there. |
+| **River mud** | Dry at low water, slow for tanks. Ships only at high water. |
+| **Sea ice** | It carries tanks at low water. When the sea rises it breaks. |
+| **Salt marsh** | The sea covers it at high water. Then ships sail there. |
 | **Larch forest** | Hides units. Slow, and no hovercraft. |
 | **Ring road** | Dry at every tide. Where fire breaks its bridge, ships get through. |
-| **Fortresses** | Each has a gap in its wall that opens in low water. |
+| **Fortresses** | Each has a gap in its wall that opens at low water. |
 
 ## Forts
 
 **Old Shipyard** (the fortress), Pilot Battery, Raft Tower, Ropewalk Fort, Tar Kiln Ruin. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![This coast's natural hazard](images/shot-wild-forest-fire.jpg)
+![A forest fire](images/shot-wild-forest-fire.jpg)
 
-*This coast's natural hazard*
+*A forest fire*
 
-How it works is explained under [Wild land](Wild-land).
+What happens and when is explained under [Wild land](Wild-land).
