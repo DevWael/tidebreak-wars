@@ -105,7 +105,7 @@ public sealed partial class CountryHall : Control
     {
         if (ArmyOf(nation) is not { } picture)
         {
-            if (nation.Own is { } own && Look.Portrait(own, true) is { } one) SetupScreen.Cover(this, one, new Rect2(Vector2.Zero, Size), new Color(1, 1, 1, seen));
+            if (nation.Own is { } own && Look.Portrait(own) is { } one) SetupScreen.Cover(this, one, new Rect2(Vector2.Zero, Size), new Color(1, 1, 1, seen));
             return;
         }
         // A slow way over the army, as if somebody walked along it.
@@ -143,7 +143,7 @@ public sealed partial class OwnThings : Control
         {
             var box = new Rect2(n * (wide + gap), 0, wide, Size.Y);
             DrawRect(box, Kit.Ground);
-            if (Look.Portrait(_all[n]) is { } picture) SetupScreen.Cover(this, picture, box, Colors.White);
+            if (Look.Portrait(_all[n]) is { } picture) Look.Unmirrored(this, picture, box, Colors.White, Look.PartOf(_all[n], picture.GetSize(), box.Size));
             Color deep = new(0.008f, 0.028f, 0.045f, 0.9f), none = new(deep, 0);
             float foot = box.End.Y;
             DrawPolygon([new(box.Position.X, foot - 44), new(box.End.X, foot - 44), box.End, new(box.Position.X, foot)], [none, none, deep, deep]);

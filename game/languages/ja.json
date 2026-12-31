@@ -577,7 +577,7 @@
   "Twice as fast for 6 seconds": "6秒間、2倍速",
   "Hard to find for 10 seconds. Slow and cannot shoot": "10秒間、見つかりにくい。低速で射撃不可",
   "Finds hidden submarines and boats within 60 m for 8 seconds": "8秒間、60m以内の潜水艦や隠れた艇を発見",
-  "Nobody finds the hacker for 10 seconds": "10秒間、ハッカーは見つからない",
+  "Only those close by find the hacker for 10 seconds": "10秒間、近くの敵にしか見つからない",
   "Takes 40% less damage and loads faster for 5 seconds": "5秒間、損害40%減、装填も加速",
   "Makes 3 copies of units nearby for 25 seconds": "25秒間、周りのユニットの偽物を3体作る",
   "Hides all units nearby for 18 seconds": "18秒間、周りの味方をすべて隠す",

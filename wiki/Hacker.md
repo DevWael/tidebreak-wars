@@ -25,7 +25,7 @@ It takes four seconds to break in. Then the building does nothing for 15 seconds
 
 ## Its special ability
 
-**Cover Tracks** (key **F**). Nobody finds the hacker for 10 seconds.
+**Cover Tracks** (key **F**). Only those close by find the hacker for 10 seconds.
 
 Lasts 10 s; ready again after 45 s.
 

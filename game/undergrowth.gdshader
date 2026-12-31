@@ -52,7 +52,7 @@ void vertex() {
 	vec3 corn = vec3(0.0);
 	if (sown > 0.5) {
 		// Ripe corn, young corn, rice, rape: how high it stands and its colour.
-		vec4 as = crop == 2 ? vec4(0.335, 0.245, 0.100, 1.0) : crop == 11 ? vec4(0.40, 0.35, 0.065, 1.05) : crop == 9 ? vec4(0.32, 0.26, 0.085, 0.85) : crop == 8 ? vec4(0.160, 0.265, 0.070, 0.75) : crop == 5 ? vec4(0.125, 0.205, 0.062, 0.42) : crop == 3 ? vec4(0.26, 0.215, 0.125, 0.16) : vec4(0.0);
+		vec4 as = crop == 2 ? vec4(0.335, 0.245, 0.100, 1.0) : crop == 11 ? vec4(0.40, 0.35, 0.065, 1.05) : crop == 9 ? vec4(0.32, 0.26, 0.085, 0.85) : crop == 8 ? vec4(0.160, 0.265, 0.070, 0.75) : crop == 5 ? vec4(0.125, 0.205, 0.062, 0.42) : crop == 14 ? vec4(0.092, 0.190, 0.036, 0.34) : crop == 15 ? vec4(0.150, 0.205, 0.075, 1.55) : crop == 3 ? vec4(0.26, 0.215, 0.125, 0.16) : vec4(0.0);
 		corn = as.rgb;
 		high_ = as.a;
 		grows = as.a > 0.0 ? 1.4 * field : 0.0;

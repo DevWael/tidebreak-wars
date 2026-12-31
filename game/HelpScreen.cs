@@ -93,7 +93,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         void Step(int number, UnitType type, string name, string text)
         {
             VBoxContainer card = Card(steps);
-            TextureRect picture = Menu.Unit(card, Look.Portrait(type, wide: true), 0, 110);
+            TextureRect picture = Menu.Unit(card, Look.Portrait(type), 0, 110);
             picture.SizeFlagsHorizontal = picture.SizeFlagsVertical = SizeFlags.ExpandFill;
             Title(card, "", $"{number}. {Shown(name)}");
             Text(card, text);

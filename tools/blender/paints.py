@@ -3,6 +3,7 @@ corners and shade of the dense shape, and wear off where a hand or a boot would 
 import numpy as np
 
 import shapes
+import wear
 from kit import MADE
 from make_models import Spot, lines, noise, smooth
 
@@ -199,6 +200,8 @@ def cover(model, data, far, larger, density):
             for spot, radius, much in model.trodden:
                 worn = worn + much * smooth(1.0, 0.25, np.linalg.norm(s.P / larger - spot, axis=1) / radius + 0.5 * (noise(s.P, 0.16, 176) - 0.5))
             metal = np.clip(worn, 0, 1)
+        elif getattr(model, "worn", None):    # wear.py: only for models that ask for it
+            rgb, rough, metal = wear.put_on(model, s, name, rgb, rough, metal, lit, name in SOFT)
         colour[mine] = rgb
         rest[mine], bump[mine] = np.stack([rough, metal, glow], 1), lift
     side = len(known)
