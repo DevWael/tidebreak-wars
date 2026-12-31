@@ -63,6 +63,10 @@ public sealed partial class LandPlan
         return many >= 8;
     }
 
+    private readonly List<Vector3> _fires = [];
+    /// <summary>Where fire shows in the ground of a base: Battle.Home.cs gives it light and steam.</summary>
+    public IReadOnlyList<Vector3> Fires => _fires;
+
     // ---- Ways ----
 
     /// <summary>A ring of worn ways from place to place, spokes from the middle, and ways out to the harbour, to the front and to the nearest road.</summary>
@@ -77,8 +81,9 @@ public sealed partial class LandPlan
         for (int n = 0; n < many; n++)
         {
             Vector2 a = spots[(n + many - 1) % many], b = spots[n], c = spots[(n + 1) % many], d = spots[(n + 2) % many];
-            if (n != gap && n != gap - 3) Curve(a, b, c, d, HomeLine.Wheels, n % 3 == 0 ? 0.65f : 1);
+            if (n != gap && n != gap - 3) Curve(a, b, c, d, HomeLine.Wheels, n % 3 == 0 ? 0.65f : 1, Open(n - 1), Open(n + 1));
         }
+        bool Open(int n) => (n + many) % many is var k && (k == gap || k == gap - 3);
         for (int n = _luck.Next(2); n < many; n += 2 + _luck.Next(2)) Curve(middle, middle + Vector2.FromAngle(first + n * Mathf.Tau / many) * 9, spots[n], spots[(n + 1) % many], HomeLine.Wheels, 0.8f);
         foreach (int[] to in (int[][])[start.Harbour, start.Front])
         {
@@ -93,7 +98,22 @@ public sealed partial class LandPlan
             Vector2 end = Middle(_way[beside]), from = spots.MinBy(s => (s - end).LengthSquared());
             Curve(middle, from, end, end + end - from, HomeLine.Wheels, 1);
         }
-        for (int n = 0; n < many; n++)
+        for (int n = 0; style.Fire && n < 60 && into.Count(l => l.Kind == HomeLine.Path) < 34; n++)
+        {
+            // Where the ground has torn open: short, crooked, and never on a way.
+            Vector2 at = middle + Vector2.FromAngle(Some(0, Mathf.Tau)) * reach * Some(0.42f, 1.0f), way = Vector2.FromAngle(first + 1.1f + Some(-0.4f, 0.4f));
+            if (_fires.Any(f => new Vector2(f.X - at.X, f.Z - at.Y).Length() < 26) || into.Any(l => l.Kind == HomeLine.Wheels && (Geometry2D.GetClosestPointToSegment(at, l.From, l.To) - at).Length() < 11) || !(_kind[At(at)] == "packed" || IsGreen(_kind[At(at)])) || _ground[At(at)] < Dry + 0.4f) continue;
+            const int parts = 7;
+            Vector2 last = at - way * 9;
+            for (int k = 0; k < parts; k++)
+            {
+                Vector2 next = last + way * 2.6f + way.Orthogonal() * Some(-1.5f, 1.5f);
+                Straight(last, next, HomeLine.Path, k is 0 or parts - 1 ? 0.35f : 1);
+                last = next;
+            }
+            _fires.Add(new Vector3(at.X, _land.HeightAt(at.X, at.Y), at.Y));
+        }
+        for (int n = 0; n < many && !style.Fire; n++)
         {
             // Short cuts on foot.
             Vector2 a = spots[n], b = spots[(n + 2) % many];
@@ -114,14 +134,15 @@ public sealed partial class LandPlan
             }
         }
 
-        void Curve(Vector2 before, Vector2 from, Vector2 to, Vector2 after, HomeLine kind, float strong)
+        void Curve(Vector2 before, Vector2 from, Vector2 to, Vector2 after, HomeLine kind, float strong, bool begins = false, bool ends = false)
         {
             int steps = Math.Max(3, (int)((to - from).Length() / 3.5f));
             Vector2 last = Wander(from);
             for (int n = 1; n <= steps; n++)
             {
                 Vector2 next = Wander(from.CubicInterpolate(to, before, after, n / (float)steps));
-                Straight(last, next, kind, strong);
+                float part = n / (float)steps; // where nothing goes on, a way fades
+                Straight(last, next, kind, strong * (begins ? Mathf.SmoothStep(0, 0.45f, part) : 1) * (ends ? Mathf.SmoothStep(1.05f, 0.55f, part) : 1));
                 last = next;
             }
         }
