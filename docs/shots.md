@@ -61,8 +61,8 @@ The first page before (left) and now, tried out: [one sheet](../design/shots/rea
 
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
-| [ARMOURY-hall.jpg](../design/shots/ARMOURY-hall.jpg) | [armoury](armoury.md) |  | old | `armoury.sh` |
-| [ARMOURY-near.jpg](../design/shots/ARMOURY-near.jpg) | [armoury](armoury.md) |  | old | `armoury.sh` |
+| [ARMOURY-hall.jpg](../design/shots/ARMOURY-hall.jpg) | [armoury](armoury.md) |  | today | `armoury.sh` |
+| [ARMOURY-near.jpg](../design/shots/ARMOURY-near.jpg) | [armoury](armoury.md) |  | today | `armoury.sh` |
 | [ARMOURY-range.jpg](../design/shots/ARMOURY-range.jpg) | [armoury](armoury.md) |  | old | `armoury.sh` |
 
 ### The camera
@@ -669,7 +669,7 @@ The first page before (left) and now, tried out: [one sheet](../design/shots/rea
 | [commander-russia.webp](../wiki/images/commander-russia.webp) | [Russia](../wiki/Russia.md) | Gleb Zalivnov | today | `python3` |
 | [commander-ukraine.webp](../wiki/images/commander-ukraine.webp) | [Ukraine](../wiki/Ukraine.md) | Nazar Stepovenko | today | `python3` |
 | [commander-usa.webp](../wiki/images/commander-usa.webp) | [United-States](../wiki/United-States.md) | Loretta Tarbrook | today | `python3` |
-| [shot-ARMOURY-hall.jpg](../wiki/images/shot-ARMOURY-hall.jpg) | [Ways-to-play](../wiki/Ways-to-play.md) | The hall | today | `python3` |
+| [shot-ARMOURY-hall.jpg](../wiki/images/shot-ARMOURY-hall.jpg) | [Ways-to-play](../wiki/Ways-to-play.md) | The hall | old | `python3` |
 | [shot-evenings-war.jpg](../wiki/images/shot-evenings-war.jpg) | [Ways-to-play](../wiki/Ways-to-play.md) | The map of the war | today | `python3` |
 | [shot-isle-rises.jpg](../wiki/images/shot-isle-rises.jpg) | [Ways-to-play](../wiki/Ways-to-play.md) | It stands up | today | `python3` |
 | [shot-new-coast-plans.jpg](../wiki/images/shot-new-coast-plans.jpg) | [Coasts](../wiki/Coasts.md) | Six new coasts, each at low and at high water | today | `python3` |
