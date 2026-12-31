@@ -151,6 +151,7 @@ public sealed partial class World
         }
         if (to < 0) return;
         path.RemoveRange(from + 1, to - from - 1);
+        _neckSeen[i] = 0;
     }
     private const int MostStops = 600;
 

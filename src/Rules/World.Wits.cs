@@ -45,5 +45,8 @@ public sealed partial class World
     /// <summary>What the crews of each player do by themselves. In the game people have all of it, and Match.cs says what computers do not have. Else only the match tool changes this.</summary>
     internal readonly Wit[] Wits = [.. Enumerable.Repeat(Wit.All, MostPlayers)];
 
+    /// <summary>For pictures of before and now: nobody in this match has that habit any more.</summary>
+    public void Unlearn(string habit) { for (int p = 0; p < Wits.Length; p++) Wits[p] &= ~Enum.Parse<Wit>(habit); }
+
     private bool Has(int i, Wit habit) => (Wits[Player[i]] & habit) != 0;
 }

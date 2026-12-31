@@ -287,6 +287,11 @@ public sealed partial class World
     private void Send(int[] units, OrderKind order, int target, int end)
     {
         if (target < 0) return;
+        if (end < 0 && FarthestFirst(units, target) is { } places)
+        {
+            for (int n = 0; n < units.Length; n++) Go(places[n].Unit, order, places[n].Cell);
+            return;
+        }
         for (int n = 0; n < units.Length; n++)
         {
             Go(units[n], order, end >= 0 ? OnLine(units.Length, n, target, end) : Slot(units, n, target));
@@ -642,7 +647,7 @@ public sealed partial class World
         int start = CellOf(i), team = Team[i];
         Mover kind = Kind[i];
         List<PathFinder.Stop> path = _path[i];
-        _next[i] = 0;
+        _next[i] = _neckSeen[i] = 0;
         if (!found && kind == Mover.Ship && Map.IsClosed(kind, start, Tick) && _step[i] < 0 && _goal[i] >= 0)
         {
             // Aground: the order waits for the water.
@@ -665,6 +670,7 @@ public sealed partial class World
             return;
         }
         if (Refuses(i, found, finder)) return;
+        if (!found && KeepsOrder(i, start)) { path.Clear(); WaitsInSafety(i); return; }
         if (found && _cautious[i] && IsTrap(team, Type[i], _goal[i], Tick + finder.Duration)) { found = false; path.Clear(); }
         if (found && finder.WaitsInTheOpen && !Map.IsSafe(team, kind, start))
         {
