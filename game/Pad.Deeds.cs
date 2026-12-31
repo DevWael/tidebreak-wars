@@ -44,7 +44,7 @@ public static partial class Pad
     /// <summary>Where an action is, or nothing: then it is on a wheel.</summary>
     public static PadSpot? SpotOf(Act act)
     {
-        foreach ((PadSpot spot, Act own) in _own) if (own == act) return spot;
+        foreach ((PadSpot spot, Act own) in _own) if (own == act && (spot.Place != PadSpot.Rare || Kind == PadKind.PlayStation)) return spot; // the others have no touch field
         for (int place = 0; place < PadSpot.Rare; place++)
             foreach (bool held in (ReadOnlySpan<bool>)[false, true])
                 if (new PadSpot(place, held) is var spot && Natural(spot) == act && !_own.ContainsKey(spot)) return spot;

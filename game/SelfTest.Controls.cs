@@ -440,6 +440,25 @@ public partial class SelfTest
         Check("the number of the maker stands in the long number too, and the older one of PlayStation has a plain name", Pad.MakerOf("030000004c050000e60c000000000000") == 0x054c && Pad.MakerOf("") == 0 && Pad.KindOf("Wireless Controller", 0) == PadKind.PlayStation && Pad.KindOf("DUALSHOCK 4 Wireless Controller", 0) == PadKind.PlayStation);
         Check("every sign is there, also of the rare buttons", Enumerable.Range(0, Pad.Buttons).Where(b => Pad.PlaceOf(b) >= 0).All(b => Pad.Font.HasChar(Pad.SignOf(b)[0])));
 
+        // The pictures are drawn anew all the time, so they have to be quick.
+        var sheet = new Control { Size = new Vector2(1500, 560) };
+        double slowest = 0;
+        int drawn = 0;
+        sheet.Draw += () =>
+        {
+            foreach (Action paint in (Action[])[() => PadPicture.PaintNamed(sheet, new Rect2(0, 0, 1500, 560), 0), () => MousePicture.Paint(sheet, new Rect2(0, 0, 1500, 560), "wheel", 1)])
+            {
+                long from = System.Diagnostics.Stopwatch.GetTimestamp();
+                paint();
+                if (drawn > 0) slowest = Math.Max(slowest, System.Diagnostics.Stopwatch.GetElapsedTime(from).TotalMilliseconds);
+            }
+            drawn++;
+        };
+        main.AddChild(sheet);
+        for (int n = 0; n < 12; n++) { sheet.QueueRedraw(); await Frames(1); }
+        sheet.QueueFree();
+        Check("the pictures of the controller and the mouse are drawn in less than 5 ms", drawn > 5 && slowest < 5, $"{slowest:F2} ms, {drawn} times");
+
         // With the mouse: a click on the picture, and one on the wheel.
         Pad.ResetButtons();
         main.Preview("pad-actions");
@@ -522,6 +541,12 @@ public partial class SelfTest
         await PadTap(JoyButton.B, 3);
         Check("an action of his own on a held button works, and a tap does what it did", stopped && battle.Selected.Count == 0, $"{battle.LastOrder} {battle.Selected.Count}");
         await PadTap(JoyButton.Touchpad, 3);
+        PadButton(JoyButton.LeftShoulder, true);
+        await Frames(8);
+        for (int page = 0; page < PadWheel.Sheets.Length; page++) { Hand.Wheel?.Point(Vector2.Up); await Frames(3); Shoot($"controls-wheel-{page}"); await PadTap(JoyButton.DpadRight); }
+        await PadTap(JoyButton.B);
+        PadButton(JoyButton.LeftShoulder, false);
+        await Frames(3);
         Check("the touch field takes all units", battle.Selected.Contains(away) && mine.All(battle.Selected.Contains));
         bool frozen = battle.Frozen;
         PadButton(JoyButton.Back, true);

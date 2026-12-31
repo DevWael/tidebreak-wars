@@ -78,6 +78,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     public void Open(Tab tab)
     {
         Current = tab;
+        Pad.MousePage = tab == Tab.Controls && _part == MousePart;
         foreach (Node old in _all.GetChildren()) { _all.RemoveChild(old); old.QueueFree(); }
         (_demo, _facts, _rate, _title, _note, _help) = (null, null, null, null, null, null);
         // The panels end below the last line. Only the controls have a picture that takes the rest of the page.
@@ -532,6 +533,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         Video.Changed -= Refresh;
         Hdr.Changed -= Refresh;
         Graphics.Holds = false;
+        Pad.MousePage = false;
         PadHand.Ask(null);
     }
 

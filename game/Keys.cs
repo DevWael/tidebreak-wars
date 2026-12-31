@@ -113,7 +113,7 @@ public static partial class Keys
         [Act.AttackMove] = new(N("Attack-move"), Key.A, default, N("Click a place. They fight on the way")),
         [Act.ReverseMove] = new(N("Reverse"), Key.D, default, N("Click a place. They drive backwards")),
         [Act.ForceMove] = new(N("Move, never attack"), Key.G, default, N("Click a place. They do not attack")),
-        [Act.ForceFire] = new(N("Fire at that place"), default, default, N("The same as Ctrl and a click")),
+        [Act.ForceFire] = new(N("Fire at that place"), default, default),
         [Act.Patrol] = new(N("Patrol"), Key.M, default, N("Click a place. Shift: more places")),
         [Act.Escort] = new(N("Escort"), Key.Slash, default, N("Click a friendly unit. They protect it")),
         [Act.Stop] = new(N("Stop"), Key.S, default),

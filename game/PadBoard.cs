@@ -22,15 +22,15 @@ public sealed partial class PadBoard(Act act, Action done) : HBoxContainer
     {
         AddThemeConstantOverride("separation", 32);
         if (Pad.SpotOf(act) is { } now) _held = now.Held; // the picture begins with what is so
-        float high = Menu.Tight ? 380 : 480;
+        float high = Menu.Tight ? 440 : 580;
         VBoxContainer left = Menu.Column(this, 12, true), right = Menu.Column(this, 12, true);
         left.SizeFlagsStretchRatio = 1.25f;
 
         HBoxContainer ways = Menu.Row(left, 8);
         var group = new ButtonGroup();
-        foreach ((string name, bool held) in (ReadOnlySpan<(string, bool)>)[(T("Press"), false), (T("Hold"), true)])
+        foreach ((string name, bool held) in (ReadOnlySpan<(string, bool)>)[(T("Press", "a button"), false), (T("Hold", "a button"), true)])
         {
-            Button key = Menu.Key(ways, name, () => { _held = held; _pad.QueueRedraw(); }, 120, Kit.Low, size: Kit.Text, option: true);
+            Button key = Menu.Key(ways, name, () => { _held = held; _pad.QueueRedraw(); }, 0, Kit.Low, size: Kit.Text, option: true);
             (key.Name, key.ButtonGroup) = ($"Way{(held ? 1 : 0)}", group); // no text
             key.SetPressedNoSignal(held == _held);
         }
@@ -176,12 +176,12 @@ public sealed partial class PadBoard(Act act, Action done) : HBoxContainer
             bool mine = there == act, hot = n == _slot;
             if (mine || hot) Sector(n * step - Mathf.Pi / 2, step, hot ? new Color("24506f") : new Color(Menu.Gold, 0.22f), hot ? Kit.Chosen : Menu.Gold);
             Vector2 at = middle + Vector2.Up.Rotated(n * step) * (outer + inner) / 2;
-            Look.Relief(_wheel, PadWheel.IconOf(there), at - new Vector2(0, 14), outer * 0.15f, mine ? Menu.Gold : Look.Brass.Lightened(0.3f));
+            Look.Relief(_wheel, PadWheel.IconOf(there), at - new Vector2(0, 16), outer * 0.14f, mine ? Menu.Gold : Look.Brass.Lightened(0.3f));
             string name = PadWheel.NameOf(there);
             float room = outer * (Slots > 8 ? 0.33f : 0.42f);
             string[] lines = Look.TwoLines(name, room, 17, Look.Title);
             int size = lines.Min(l => Menu.Letters(l, 17, room, Look.Title));
-            for (int l = 0; l < lines.Length; l++) Look.Plain(_wheel, at + new Vector2(0, outer * 0.075f + 12 + l * 16), lines[l], size, mine ? Menu.Gold : hot ? Kit.Rest : Kit.Quiet, HorizontalAlignment.Center, Look.Title);
+            for (int l = 0; l < lines.Length; l++) Look.Plain(_wheel, at + new Vector2(0, outer * 0.075f + 10 + l * 19), lines[l], size, mine ? Menu.Gold : hot ? Kit.Rest : Kit.Quiet, HorizontalAlignment.Center, Look.Title);
         }
         _wheel.DrawCircle(middle, inner, new Color(Look.Dark, 0.96f), true, -1, true);
         foreach (float r in (ReadOnlySpan<float>)[inner, outer]) _wheel.DrawArc(middle, r, 0, Mathf.Tau, 96, Look.Brass, 2, true);

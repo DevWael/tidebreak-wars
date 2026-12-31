@@ -69,7 +69,7 @@ public partial class SettingsScreen
         {
             int part = n;
             Button key = Menu.Key(row, Keys.Parts[n].Name, () => { _deeds = part; Again(); }, 0, Kit.Low, size: Kit.Text, option: true);
-            (key.Name, key.ButtonGroup) = ($"Deeds{n}", group);
+            (key.Name, key.ButtonGroup) = ($"Deeds{n}", group); // no text
             key.SetPressedNoSignal(n == _deeds);
         }
     }
