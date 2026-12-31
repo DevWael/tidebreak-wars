@@ -50,7 +50,7 @@ Lasts 7 s; ready again after 30 s.
 
 | Strong against | Weak against |
 | --- | --- |
-| Tanks, vehicles, ships | Soldiers with rifles, fast vehicles |
+| Tanks, vehicles, ships | Soldiers with rifles |
 
 They break tanks, vehicles, ships and turrets. Fast vehicles drive out of the way of the rocket. [Riflemen](Riflemen) reach nearly as far and beat them.
 
