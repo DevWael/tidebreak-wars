@@ -26,6 +26,8 @@ They never stop to fight. They shoot while they drive past, turn round and come 
 
 <br clear="right">
 
+![Wind Rider from near](images/near-wind-rider.webp)
+
 ## The plan
 
 ![Wind Rider from the side, the front and above](images/plan-wind-rider.webp)
@@ -36,6 +38,8 @@ They never stop to fight. They shoot while they drive past, turn round and come 
 - Hunt gold trucks and lonely extractors.
 - Go with four or more. One charge does little, eight destroy a target.
 - Do not send them at turrets.
+
+![Wind Rider in battle](images/battle-wind-rider.webp)
 
 ## What beats it and what it beats
 

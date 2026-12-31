@@ -24,6 +24,8 @@ What it can do is what the [Command Bastion](Command-Bastion) can do: you can bu
 
 <br clear="right">
 
+![Crawling Bastion from near](images/near-crawling-bastion.webp)
+
 ## The plan
 
 ![Crawling Bastion from the side, the front and above](images/plan-crawling-bastion.webp)
@@ -34,6 +36,8 @@ What it can do is what the [Command Bastion](Command-Bastion) can do: you can bu
 - Unfold on high ground, behind a hill.
 - Build a [Pillbox](Pillbox) at once.
 - It takes more than the one of NATO, but it is slower. Give it time.
+
+![Crawling Bastion in battle](images/battle-crawling-bastion.webp)
 
 ## What beats it and what it beats
 

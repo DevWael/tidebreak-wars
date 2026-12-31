@@ -22,6 +22,8 @@ A gold wheel turns under an iron frame, thick walls around it. It earns as much 
 
 <br clear="right">
 
+![Extractor Bunker from near](images/near-bunker-extractor.webp)
+
 ## The plan
 
 ![Extractor Bunker from the side, the front and above](images/plan-bunker-extractor.webp)

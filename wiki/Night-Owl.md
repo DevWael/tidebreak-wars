@@ -27,6 +27,8 @@ Broad wings with soft edges like feathers, and two round eyes in front. High abo
 
 <br clear="right">
 
+![Night Owl from near](images/near-night-owl.webp)
+
 ## The plan
 
 ![Night Owl from the side, the front and above](images/plan-night-owl.webp)
@@ -37,6 +39,8 @@ Broad wings with soft edges like feathers, and two round eyes in front. High abo
 - Look for the radar first. When that is gone, all other nights are quiet.
 - Two at one building.
 - After the bombs it is an ordinary aircraft. Go home at once.
+
+![Night Owl in battle](images/battle-night-owl.webp)
 
 ## What beats it and what it beats
 

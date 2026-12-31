@@ -44,6 +44,8 @@ Lasts 10 s; ready again after 45 s.
 - Sit still. Whoever walks loses the line, and every hit ends it.
 - The other side sees where you sit while the line is open. The ability hides you for ten seconds.
 
+![Hacker in battle](images/battle-hacker.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

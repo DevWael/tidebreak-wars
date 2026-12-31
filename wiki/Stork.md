@@ -33,6 +33,8 @@ Lasts 1 s; ready again after 40 s; works 20 m around.
 
 <br clear="right">
 
+![Stork from near](images/near-stork.webp)
+
 ## The plan
 
 ![Stork from the side, the front and above](images/plan-stork.webp)
@@ -43,6 +45,8 @@ Lasts 1 s; ready again after 40 s; works 20 m around.
 - Land behind a hill, not in the middle.
 - Drop the crate just before the fight: friends near it load faster for 30 seconds.
 - Leave before the visitors come.
+
+![Stork in battle](images/battle-stork.webp)
 
 ## What beats it and what it beats
 

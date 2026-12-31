@@ -32,6 +32,8 @@ Lasts 12 s; ready again after 28 s; works 30 m around.
 
 <br clear="right">
 
+![Groundswell from near](images/near-groundswell.webp)
+
 ## The plan
 
 ![Groundswell from the side, the front and above](images/plan-groundswell.webp)

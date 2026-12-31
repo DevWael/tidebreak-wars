@@ -38,6 +38,8 @@ He walks to a door, needs three seconds, and takes something: money from a refin
 - Choose what helps now: a power plant before an attack, a big weapon in the last minute.
 - After the theft drive a fight somewhere else, so he can run.
 
+![Understudy in battle](images/battle-understudy.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

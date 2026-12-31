@@ -21,6 +21,8 @@ A big bomber with a row of propellers waits here, and beside it lies something r
 
 <br clear="right">
 
+![Bomber Base from near](images/near-tsar-bomb.webp)
+
 ## The plan
 
 ![Bomber Base from the side, the front and above](images/plan-tsar-bomb.webp)

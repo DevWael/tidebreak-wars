@@ -27,6 +27,8 @@ The gun in front shoots normal shells. Another Mirror Tank cannot throw them bac
 
 <br clear="right">
 
+![Mirror Tank from near](images/near-mirror-tank.webp)
+
 ## The plan
 
 ![Mirror Tank from the side, the front and above](images/plan-mirror-tank.webp)

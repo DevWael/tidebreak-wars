@@ -27,6 +27,8 @@ It shoots down everything that flies, and every 4 seconds it also stops a missil
 
 <br clear="right">
 
+![Markhor from near](images/near-markhor.webp)
+
 ## The plan
 
 ![Markhor from the side, the front and above](images/plan-markhor.webp)
@@ -37,6 +39,8 @@ It shoots down everything that flies, and every 4 seconds it also stops a missil
 - Two at home beside the power plants.
 - Before you attack a base with a [Dragon Battery](Dragon-Battery) or many rockets, take two.
 - It cannot shoot at the ground. Never send it alone.
+
+![Markhor in battle](images/battle-markhor.webp)
 
 ## What beats it and what it beats
 

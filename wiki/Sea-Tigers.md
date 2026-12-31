@@ -31,6 +31,8 @@ Lasts 4 s; ready again after 20 s.
 
 <br clear="right">
 
+![Sea Tigers from near](images/near-sea-tigers.webp)
+
 ## The plan
 
 ![Sea Tigers from the side, the front and above](images/plan-sea-tigers.webp)
@@ -41,6 +43,8 @@ Lasts 4 s; ready again after 20 s.
 - Hit what is alone: an extractor, a refinery, a power plant.
 - Leave with the ability, back into the sea.
 - Two groups at two places are worse for the enemy than one large one.
+
+![Sea Tigers in battle](images/battle-sea-tigers.webp)
 
 ## What beats it and what it beats
 

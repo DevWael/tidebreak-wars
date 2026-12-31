@@ -27,6 +27,8 @@ On land she looks like a soldier of the enemy. At the door she needs two seconds
 
 <br clear="right">
 
+![Rusalka from near](images/near-rusalka.webp)
+
 ## The plan
 
 ![Rusalka from the side, the front and above](images/plan-rusalka.webp)
@@ -36,6 +38,8 @@ On land she looks like a soldier of the enemy. At the door she needs two seconds
 - Swim around the base and come out where nobody stands.
 - Go to the building that is nearest to the water. Wet footsteps give her away for a while.
 - She works once, so choose well: a big weapon, a power plant, the full refinery.
+
+![Rusalka in battle](images/battle-rusalka.webp)
 
 ## What beats it and what it beats
 

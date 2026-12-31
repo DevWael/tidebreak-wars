@@ -37,6 +37,8 @@ It works by itself: it looks for the nearest field that is safe, leaves before t
 - Build the refinery near the field. A short way is worth more than a third truck.
 - Put a turret beside the field, or keep two tanks there.
 
+![Gold Runner in battle](images/battle-gold-runner.webp)
+
 ## What beats it and what it beats
 
 **Weak against:** All enemies

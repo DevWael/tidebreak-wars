@@ -26,6 +26,8 @@ Their shots do not hurt much. They mark: whoever is hit takes 25% more damage fr
 
 <br clear="right">
 
+![Summit Guard from near](images/near-summit-guard.webp)
+
 ## The plan
 
 ![Summit Guard from the side, the front and above](images/plan-summit-guard.webp)
@@ -35,6 +37,8 @@ Their shots do not hurt much. They mark: whoever is hit takes 25% more damage fr
 - Climb the high rock beside the fight and stay there.
 - Shoot at the largest target. The guns below do the rest.
 - They reach 64 m, more than most soldiers, so keep the distance.
+
+![Summit Guard in battle](images/battle-summit-guard.webp)
 
 ## What beats it and what it beats
 

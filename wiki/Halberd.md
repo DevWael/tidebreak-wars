@@ -47,6 +47,8 @@ Needs 2 s to begin; ready again after 2 s.
 - Standing still in a good place? Press the key of the ability. It reaches much further then, but it needs a moment to begin and a moment to leave.
 - Drive over soldiers. It needs no shot for that.
 
+![Halberd in battle](images/battle-halberd.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

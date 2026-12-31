@@ -31,6 +31,8 @@ Needs 1.5 s to begin; ready again after 1.5 s.
 
 <br clear="right">
 
+![Conscripts from near](images/near-conscripts.webp)
+
 ## The plan
 
 ![Conscripts from the side, the front and above](images/plan-conscripts.webp)
@@ -41,6 +43,8 @@ Needs 1.5 s to begin; ready again after 1.5 s.
 - Let them go first and find out what is there. [Bulwarks](Bulwark) follow.
 - Dig in at a vent and let the enemy walk.
 - Put them into houses when tanks are near.
+
+![Conscripts in battle](images/battle-conscripts.webp)
 
 ## What beats it and what it beats
 

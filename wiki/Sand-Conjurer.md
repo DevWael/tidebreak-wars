@@ -31,6 +31,8 @@ Lasts 18 s; ready again after 45 s; works 28 m around.
 
 <br clear="right">
 
+![Sand Conjurer from near](images/near-sand-conjurer.webp)
+
 ## The plan
 
 ![Sand Conjurer from the side, the front and above](images/plan-sand-conjurer.webp)
@@ -40,6 +42,8 @@ Lasts 18 s; ready again after 45 s; works 28 m around.
 - Start the storm just before the way over open ground.
 - Hide the attack, not the retreat.
 - Or put it onto the enemy: whoever is slow is easy to hit.
+
+![Sand Conjurer in battle](images/battle-sand-conjurer.webp)
 
 ## What beats it and what it beats
 

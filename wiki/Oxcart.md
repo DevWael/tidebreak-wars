@@ -24,6 +24,8 @@ Tar, iron, two horns at the bow and a ring in the nose. It pushes itself onto th
 
 <br clear="right">
 
+![Oxcart from near](images/near-oxcart.webp)
+
 ## The plan
 
 ![Oxcart from the side, the front and above](images/plan-oxcart.webp)

@@ -24,6 +24,8 @@ It makes ships and hovercraft, repairs them and hears submarines within 45 m. It
 
 <br clear="right">
 
+![Dry Dock from near](images/near-dry-dock.webp)
+
 ## The plan
 
 ![Dry Dock from the side, the front and above](images/plan-dry-dock.webp)

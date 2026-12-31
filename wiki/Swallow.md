@@ -33,6 +33,8 @@ Lasts 5 s; ready again after 30 s.
 
 <br clear="right">
 
+![Swallow from near](images/near-swallow.webp)
+
 ## The plan
 
 ![Swallow from the side, the front and above](images/plan-swallow.webp)
@@ -43,6 +45,8 @@ Lasts 5 s; ready again after 30 s.
 - Shoot down a drone on the way to a tank.
 - Come from the side and leave to the other.
 - Do not fly over ships with flak.
+
+![Swallow in battle](images/battle-swallow.webp)
 
 ## What beats it and what it beats
 

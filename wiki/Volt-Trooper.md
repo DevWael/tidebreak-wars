@@ -25,6 +25,8 @@ The gloves throw lightning over a short way. It jumps to one more target, and a 
 
 <br clear="right">
 
+![Volt Trooper from near](images/near-volt-trooper.webp)
+
 ## The plan
 
 ![Volt Trooper from the side, the front and above](images/plan-volt-trooper.webp)
@@ -34,6 +36,8 @@ The gloves throw lightning over a short way. It jumps to one more target, and a 
 - Walk in front of your tanks. He takes a lot and stops what comes.
 - Stand two at a narrow place. Vehicles do not get past.
 - He is slow, so let a [Humpback](Humpback) or an [Oxcart](Oxcart) carry him.
+
+![Volt Trooper in battle](images/battle-volt-trooper.webp)
 
 ## What beats it and what it beats
 
