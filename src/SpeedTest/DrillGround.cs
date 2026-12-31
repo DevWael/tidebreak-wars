@@ -9,6 +9,9 @@ internal static class DrillGround
     /// <summary>The edge of the slope of the hill, and the bottom of the tidal shore.</summary>
     public const int HillFrom = 30, HillTop = 50, HillTo = 74, ShoreFrom = 130, FlatsFrom = 148, SeaFrom = 160;
 
+    /// <summary>The middle of the shoal in the open sea.</summary>
+    public const int ShoalX = 160, ShoalY = 271;
+
     /// <summary>A place in cells.</summary>
     public static int At(int x, int y) => y * Wide + x;
 
@@ -46,6 +49,8 @@ internal static class DrillGround
             if (x < 206) return y is >= 143 and <= 148 && x is not (157 or 158) ? 14_000 : Up;                  // cliff with a gap of two cells
             return y < ShoreFrom ? Up : y < FlatsFrom ? Up - 150 * (y - ShoreFrom) : y < SeaFrom ? 1800 - 110 * (y - FlatsFrom) : Math.Max(Deep, 480 - 1200 * (y + 1 - SeaFrom)); // shore, and a bottom without a step, which would stop a hovercraft
         }
+        // A shoal: a dry top, a slope that everybody climbs, and a flat around it that the sea takes. Nothing else is near.
+        if (Math.Abs(x - ShoalX) < 20 && Math.Abs(y - ShoalY) < 20 && Math.Sqrt((x - ShoalX) * (x - ShoalX) + (y - ShoalY) * (y - ShoalY)) is < 14.5 and var from) return from < 9.5 ? Math.Min(Up, Up - (int)((from - 6) * 1000)) : 600;
         if (x < 191) return x is >= 97 and <= 100 && y is < 233 or > 246 ? Up : Deep;                           // open sea, and a strait of 14 cells
         bool basin = x is >= 212 and <= 250 && y is >= 222 and <= 258, entrance = x is > 250 and < 264 && y is >= 234 and <= 245;
         return basin || entrance || x >= 264 ? Deep : Up;                                                       // harbour
