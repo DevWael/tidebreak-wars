@@ -55,6 +55,7 @@ public sealed partial class Dressing
         ["blizzard"] = new(Lamps: [new(7.5f, 0.7f, -0.95f, Glow.Red, 1, 0.5f), new(-7.5f, 0.7f, -0.95f, Glow.Green, 1, 0.5f), new(0, 3.1f, -6.9f, Glow.White, 2, 0.6f)]),
         ["wren"] = new(Lamps: [new(1.57f, 0.08f, 0.3f, Glow.Red, 1, 0.35f), new(-1.57f, 0.08f, 0.3f, Glow.Green, 1, 0.35f), new(0.45f, 0.98f, -1.68f, Glow.White, 2, 0.42f)]),
         ["night-owl"] = new(Lamps: [new(7, 0.5f, 1.4f, Glow.Red, 1, 0.5f), new(-7, 0.5f, 1.4f, Glow.Green, 1, 0.5f), new(0.23f, 0.2f, -3.6f, Glow.White, 2, 0.6f)]),
+        ["snare"] = new(Lamps: [new(0, 3.32f, 0, Glow.Green, 1, 0.8f)], Gems: [new("float", 0.00f, 1.42f, 3.35f, 0.8f, 0, 1, 0, 0.0f), new("float", 2.51f, 1.42f, 2.51f, 0.8f, 0, 1, 0, 0.7f), new("float", 3.25f, 1.42f, 0.00f, 0.8f, 0, 1, 0, 1.4f), new("float", 2.44f, 1.42f, -2.44f, 0.8f, 0, 1, 0, 2.1f), new("float", 0.00f, 1.42f, -3.30f, 0.8f, 0, 1, 0, 2.8f), new("float", -2.55f, 1.42f, -2.55f, 0.8f, 0, 1, 0, 3.5f), new("float", -3.20f, 1.42f, 0f, 0.8f, 0, 1, 0, 4.2f), new("float", -2.47f, 1.42f, 2.47f, 0.8f, 0, 1, 0, 4.9f)]),
         ["shield-dome"] = new([new(Duty.Stands, 1.8f, 0.42f, 1.6f, 2.4f), new(Duty.Serves, -0.9f, 0.42f, -2.2f, 0.4f)], Lamps: [new(3.1f, 0.6f, 0, Glow.Side, 0, 0.4f), new(-3.1f, 0.6f, 0, Glow.Side, 0, 0.4f), new(0, 0.6f, 3.1f, Glow.Side, 0, 0.4f), new(0, 0.6f, -3.1f, Glow.Side, 0, 0.4f)]),
         ["fire-gate"] = new([new(Duty.Looks, 3, 2.14f, 0, 0.5f), new(Duty.Stands, -3, 2.14f, 0, -0.6f)], Lamps: [new(3.2f, 3.7f, 1.2f, Glow.Amber, 0, 0.45f), new(-3.2f, 3.7f, 1.2f, Glow.Amber, 0, 0.45f)], Kind: CrewKind.Kanonier),
         ["windmill-coil"] = new([new(Duty.Stands, 1.6f, 0.32f, 2.9f, 0.4f), new(Duty.Walks, -3, 0.32f, 1.6f, 0, 0, -3, -1.6f)], Lamps: [new(0, 14, 0, Glow.Red, 1, 0.5f)], Kind: CrewKind.Old),
@@ -88,6 +89,7 @@ public sealed partial class Dressing
         ["prism"] = Prism(1.02f, 1.02f, 1.22f, 0.61f),
         ["lens"] = Lens(1.92f, 0.80f, 0.34f),
         ["salt"] = Salt(),
+        ["float"] = Ball(0.54f),
     };
 
     /// <summary>A round lens, cut like a diamond: two flat faces and six slanted ones on each side.</summary>
@@ -101,6 +103,18 @@ public sealed partial class Dressing
             sides.Add(new(way.X, way.Y, way.Z, way.Dot(new Vector3(Mathf.Sin(turn), Mathf.Cos(turn), 0)) * reach));
         }
         return new([.. sides], new(reach, reach, flat), Vector3.Back, Splits: 0.3f);
+    }
+
+    /// <summary>A ball of green glass, blown by hand: fourteen flat faces are round enough for something so small.</summary>
+    private static Cut Ball(float reach)
+    {
+        List<Vector4> sides = [new(0, 1, 0, reach), new(0, -1, 0, reach)];
+        for (int n = 0; n < 12; n++)
+        {
+            float turn = (n % 6 + (n < 6 ? 0 : 0.5f)) * Mathf.Tau / 6, up = n < 6 ? 0.42f : -0.42f, wide = Mathf.Sqrt(1 - up * up);
+            sides.Add(new(Mathf.Sin(turn) * wide, up, Mathf.Cos(turn) * wide, reach));
+        }
+        return new([.. sides], Vector3.One * reach, Vector3.Up, new(3.4f, 0.5f, 1.5f), new Color(0.10f, 0.75f, 0.42f));
     }
 
     /// <summary>The great crystal of rock salt: six sides, wider at the top, and a point. Rosy, with a warm heart.</summary>

@@ -60,6 +60,7 @@ public sealed partial class Dressing : Node3D
         _blurs = Add(new PlaneMesh { Size = Vector2.One * 2 }, new ShaderMaterial { Shader = GD.Load<Shader>("res://rotor.gdshader") }, false);
         _lamps = Add(new QuadMesh { Size = Vector2.One * 2 }, new ShaderMaterial { Shader = GD.Load<Shader>("res://night_dot.gdshader") }, false);
         foreach (string shape in Cuts.Keys) _gems[shape] = Add(ShapeOf(Cuts[shape]), Glass(Cuts[shape]), false);
+        foreach ((string model, (_, Cut glass)) in Canopies) _gems[model] = Add(ShapeOf(glass), Glass(glass), false);
     }
 
     private Throng Add(Mesh mesh, Material paint, bool shadow) => Throng.Under(this, mesh, paint, Landscape.Field(_land, new Vector3(-50, -20, -50), _wide ? new Vector3(900, 200, 700) : new Vector3(600, 120, 600)), shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off);
@@ -100,6 +101,7 @@ public sealed partial class Dressing : Node3D
                 Transform3D stands = (gem.Part > 0 ? turned : where) * new Transform3D(new Basis(Vector3.Up, gem.Turn) * new Basis(Vector3.Right, gem.Tilt) * Basis.FromScale(Vector3.One * gem.Size), new Vector3(gem.X, gem.Y, gem.Z));
                 _gems[gem.Shape].Put(stands, Cuts[gem.Shape].Light is { } own ? own.Lerp((colour with { A = 1 }) * 2, 0.2f) : Inside(colour), new Color(lit ? gem.Light : 0.12f, who * 0.71f % 6, burnt, 0));
             }
+        if (Canopies.TryGetValue(model, out var canopy) && seen > 4) _gems[model].Put(where * new Transform3D(Basis.Identity, canopy.Place), Inside(colour), new Color(lit ? 1 : 0.2f, who * 0.71f % 6, burnt, 0));
         if (burnt > 0) return;
         if (outfit.Blurs != null && spins > 0.05f && seen > 2)
             for (int n = 0; n < outfit.Blurs.Length; n++)
@@ -167,7 +169,11 @@ public sealed partial class Dressing : Node3D
     // ---- Cut glass ----
 
     /// <summary>A body between planes: where each side looks, and how far it is from the middle.</summary>
-    internal sealed record Cut(Vector4[] Sides, Vector3 Size, Vector3 Axis, Vector3? Drinks = null, Color? Light = null, float Splits = 0);
+    internal sealed record Cut(Vector4[] Sides, Vector3 Size, Vector3 Axis, Vector3? Drinks = null, Color? Light = null, float Splits = 0)
+    {
+        /// <summary>Of a canopy: the heads of its crew, and how large they are.</summary>
+        public Vector4[] Heads { get; init; } = [];
+    }
 
     private static ShaderMaterial Glass(Cut cut)
     {
@@ -177,6 +183,8 @@ public sealed partial class Dressing : Node3D
         paint.SetShaderParameter("size", cut.Size);
         paint.SetShaderParameter("stands", cut.Axis);
         paint.SetShaderParameter("splits", cut.Splits);
+        paint.SetShaderParameter("heads", (Vector4[])[.. cut.Heads, .. new Vector4[2 - cut.Heads.Length]]);
+        paint.SetShaderParameter("crew", cut.Heads.Length);
         if (cut.Drinks is { } drinks) paint.SetShaderParameter("drinks", drinks);
         return paint;
     }
