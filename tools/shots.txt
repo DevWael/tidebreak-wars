@@ -201,7 +201,7 @@ design/shots/39-battle.jpg | stays | a pull request links it by the name of a br
 design/shots/39-*.jpg | units land | {id} | SIZE=400x400 tools/strips.sh {to} {id} --count=8 --quality=High
 
 [Ships and fleets]
-design/shots/fleet-night.jpg | sea units | fleet-night | <stage> "saltkeep,0,196,246,1,300,0,200;hearthlight,0,170,232,1,300,0,200;black-ice,0,214,226,1,300,0,200;noonday,0,184,214,1,300,0,200;lamplighter,0,160,256,1,300,0,200;pike,1,76,196,1,300,0,20;splinter,1,84,216,1,300,0,20" "7,150,226,115,fleet-night" 1600x900 --quality=High --day=Night --level=3 --tide=285
+design/shots/fleet-night.jpg | sea units | fleet-night | <stage> "saltkeep,0,196,246,1,300,0,200;hearthlight,0,170,232,1,300,0,200;black-ice,0,214,226,1,300,0,200;noonday,0,184,214,1,300,0,200;lamplighter,0,160,256,1,300,0,200;splinter,1,76,196,1,300,0,20;splinter,1,84,216,1,300,0,20" "7,150,226,115,fleet-night" 1600x900 --quality=High --day=Night --level=3 --tide=285
 design/shots/sea-power-hand.jpg | stays | the diary of a match that was played by hand
 design/shots/sea-power-landing.jpg | stays | the diary of one match, with its seed
 design/shots/sea-power-reach.jpg | stays | the diary of a match that was played by hand
