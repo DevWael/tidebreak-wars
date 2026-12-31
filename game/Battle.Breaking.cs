@@ -19,6 +19,7 @@ public partial class Battle
 
     private Breakage _breakage = null!;
     private Plumes _plumes = null!;
+    private BuildingWork _work = null!;
     private readonly HashSet<int> _known = [];                                      // types that are cut, or have nothing to cut
     private readonly Dictionary<int, Hole> _wounds = [];                            // buildings that stand with holes, by slot
     /// <summary>For tests and measurements.</summary>
@@ -26,12 +27,13 @@ public partial class Battle
 
     private void SetUpBreaking()
     {
+        AddChild(_work = new BuildingWork(_terrain.Land));
         AddChild(_breakage = new Breakage(_terrain.Land));
         AddChild(_plumes = new Plumes(_terrain.Land));
         _breakage.Lands += Land;
         // Reading a model back stops the drawing until the graphics card has done everything before it. So it is done now for all who play, and not in the battle.
         HashSet<string> cast = Cast.Of(Match.Setup, Match.World.Types);
-        LoadClock.Of("models to break", () => { foreach (UnitType type in Match.World.Types.All.Where(t => cast.Contains(t.Model))) LookOf(type, read: true); });
+        LoadClock.Of("models to break", () => { foreach (UnitType type in Match.World.Types.All.Where(t => cast.Contains(t.Model))) { LookOf(type, read: true); if (type.IsBuilding && _buildings.Has(type)) _buildings.ReadParts(type); } });
     }
 
     private static bool Sails(UnitType type) => type.Mover == Mover.Ship;

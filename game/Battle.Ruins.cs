@@ -70,7 +70,7 @@ public partial class Battle
             _buildings.InPieces.Add(i);
             if (Now.Alive[i]) BurnsInside(i, type, where, seen, old.Harm, delta);
         }
-        if (harm == 0 || has && (old!.Harm == harm || old.Before != null) || !Now.Alive[i] || Now.Unfolded[i] < 1 || LookOf(type) is not { Cut: { } cut } look) return;
+        if (harm == 0 || has && (old!.Harm == harm || old.Before != null) || !Now.Alive[i] || Now.Unfolded[i] < 1 || _buildings.IsRising(i) || LookOf(type) is not { Cut: { } cut } look) return;
         (Transform3D stands, Color pose) = _buildings.LastOf(i);
         if (!has && _wounds.Count >= MostWounds[Video.Get(Setting.Effects)])
         {
