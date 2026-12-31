@@ -58,8 +58,8 @@ public static class Coarser
         Handed.Surface(coarse, shape);
         return coarse;
 
-        // What he holds and what is on his back tells what he is, his fingers do not (the bones of tools/soldiers/rig.py). What comes last is left out when there are too many.
-        float Tells(int[] piece) => ((int)(knows[piece[0]].X + 0.02f) % 32) switch { 16 or 17 or 18 => 2, 6 or 9 => 0.5f, _ => 1 };
+        // What he holds and what is on his back tells what he is, and without head, shins and feet he is no man; his fingers tell nothing (the bones of tools/soldiers/rig.py). What comes last is left out when there are too many.
+        float Tells(int[] piece) => ((int)(knows[piece[0]].X + 0.02f) % 32) switch { 3 or 16 or 17 or 18 or 11 or 12 or 14 or 15 => 2, 6 or 9 => 0.5f, _ => 1 };
 
         float Skin(int[] piece)
         {
