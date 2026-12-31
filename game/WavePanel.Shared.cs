@@ -31,23 +31,15 @@ public sealed partial class WavePanel
         Vector2 tip = middle + from * 13, back = middle + from * 25, side = from.Orthogonal() * 7;
         DrawColoredPolygon([tip, back + side, back - side], new Color(colour, rest));
 
-        // What: the picture of each kind with its number.
-        float x = middle.X + 31, end = row.End.X - 52;
+        // What: the picture of its main part, and beside it how many come in all. The others are in the card at the mouse.
+        float x = middle.X + 31;
         WavePart[] parts = [.. group.Units.Append(group.Squads).OfType<WavePart>()];
-        int room = Math.Max(1, (int)((end - x) / 51)), shown = parts.Length <= room ? parts.Length : room;
-        foreach (WavePart one in parts.OrderByDescending(p => p.Count * Battle.Match.World.Types[p.Type].Cost).Take(shown))
+        if (parts.Length > 0)
         {
-            var box = new Rect2(x, row.Position.Y + 5, 47, row.Size.Y - 10);
-            DrawRect(box, new Color(0, 0, 0, 0.35f));
-            if (Portrait(Battle.Match.World.Types[one.Type]) is { } picture)
-            {
-                Unmirrored(this, picture, box, new Color(1, 1, 1, rest), PartOf(Battle.Match.World.Types[one.Type], picture.GetSize(), box.Size));
-            }
-            string count = $"{one.Count}";
-            float plate = Wide(count, Kit.Small, Title) + 8;
-            DrawRect(new Rect2(box.End.X - plate, box.End.Y - 20, plate, 20), new Color(Dark, 0.85f));
-            Plain(this, new Vector2(box.End.X - 4, box.End.Y - 4), count, Kit.Small, new Color(Ink, rest), HorizontalAlignment.Right, Title);
-            x += 51;
+            UnitType main = Battle.Match.World.Types[parts.MaxBy(p => p.Count * Battle.Match.World.Types[p.Type].Cost)!.Type];
+            var box = new Rect2(x, row.Position.Y + 4, 92, row.Size.Y - 8);
+            Photo(this, main, box, new Color(1, 1, 1, rest));
+            Plain(this, new Vector2(row.End.X - 60, row.GetCenter().Y + 11), $"{group.Count}", Kit.Page, new Color(open ? Gold : Ink, rest), HorizontalAlignment.Right, Title);
         }
 
         string title = group.Against == Battle.Player ? T($"{WaveView.WordOf(group.Kind)} from the {WaveView.SideOf(group)}") : T($"{WaveView.WordOf(group.Kind)} from the {WaveView.SideOf(group)}, against {Sides.PlayerName(group.Against)}");
@@ -65,26 +57,30 @@ public sealed partial class WavePanel
         Button(key, _ => Battle.TakeSide(part), new Tip(taken.Length == 0 ? T("Take this side") : string.Join(T(", ", "list"), taken.Select(Sides.PlayerName)), ""));
     }
 
-    /// <summary>Two cards: the number of a later wave, a picture of what is special about it, and the face of the one it is meant for.</summary>
-    private void PaintAhead(SharedView plan, Rect2 row)
+    private const float AheadLine = 32;
+    /// <summary>A later wave has a line only when it is another one than usual.</summary>
+    private static bool IsTold((int Wave, WaveTrial Trial, int Focus) next) => next.Trial != WaveTrial.None || Match.IsGreat(next.Wave);
+    private static float AheadHigh(WaveView wave) => wave.Shared == null ? 0 : wave.Shared.Ahead.Skip(1).Take(2).Count(a => IsTold((a.Wave, a.Trial, a.Focus))) * AheadLine + 4;
+
+    /// <summary>Of the next two waves those that are special: the number, what it is, and the face of the one it is meant for.</summary>
+    private void PaintAhead(SharedView plan, Vector2 at, float wide)
     {
-        // A line for each: signs alone were a riddle.
-        float each = (row.Size.Y - 4) / 2;
+        const float each = AheadLine - 4;
         for (int n = 1; n < plan.Ahead.Length && n <= 2; n++)
         {
             (int next, WaveTrial kind, int focus) = plan.Ahead[n];
-            bool great = Match.IsGreat(next), special = kind != WaveTrial.None || great;
-            var card = new Rect2(row.Position.X, row.Position.Y + (n - 1) * (each + 4), row.Size.X, each);
-            Color shade = special ? Kit.Warning : Quiet;
-            Part(this, card, new Color(shade, special ? 0.16f : 0.06f), new Color(shade, special ? 0.6f : 0.25f));
-            string wave = T($"WAVE {next}"), told = kind != WaveTrial.None ? SharedView.NameOf(kind, focus) : great ? T("Great wave") : "";
+            string wave = T($"WAVE {next}"), told = kind != WaveTrial.None ? SharedView.NameOf(kind, focus) : Match.IsGreat(next) ? T("Great wave") : "";
             _said.Add(told == "" ? $"{next}: {wave}" : $"{next}: {told}");
+            if (told == "") continue;
+            var card = new Rect2(at, new Vector2(wide, each));
+            at.Y += AheadLine;
+            Part(this, card, new Color(Kit.Warning, 0.16f));
             float line = card.GetCenter().Y + 6, x = card.Position.X + 12, end = card.End.X - 10;
-            Plain(this, new Vector2(x, line), wave, Kit.Small, shade, font: Title);
+            Plain(this, new Vector2(x, line), wave, Kit.Small, Kit.Warning, font: Title);
             x += Wide(wave, Kit.Small, Title) + 16;
             if (focus >= 0) DrawFace(focus, new Rect2(end - each + 4, card.Position.Y + 2, each - 4, each - 4), 1);
-            else if (kind != WaveTrial.None || great) Icon(this, SharedView.IconOf(kind), new Vector2(end - 10, card.GetCenter().Y), 20, shade);
-            if (told != "") Plain(this, new Vector2(x, line), told, Shrunk(told, Kit.Small, end - each - 4 - x, Strong), Ink, font: Strong);
+            else Icon(this, SharedView.IconOf(kind), new Vector2(end - 10, card.GetCenter().Y), 20, Kit.Warning);
+            Plain(this, new Vector2(x, line), told, Shrunk(told, Kit.Small, end - each - 4 - x, Strong), Ink, font: Strong);
         }
     }
 

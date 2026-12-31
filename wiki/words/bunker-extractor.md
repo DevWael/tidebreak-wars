@@ -1,4 +1,4 @@
-This is what the Soviet Union builds on a vent. It earns the same as NATO's [[Brine Extractor]] but has {bunker-extractor.health} health, so a [[Skiff Lancer]] has to shoot at it for the better part of a minute.
+This is what the Soviet Union builds on a vent. It earns the same as NATO's [[Brine Extractor]] but has {bunker-extractor.health} health, so a [[Skiff Lancer]] has to shoot at it for close to two minutes.
 
 The thick walls cost you {bunker-extractor.cost}, which is 250 more than NATO pays, and on the ready-made coasts it takes more than two and a half minutes to earn its price back.
 

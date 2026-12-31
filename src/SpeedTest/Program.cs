@@ -26,6 +26,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- sides [matches]                      what each side has and when, to find out why one wins more often
 //   dotnet run -c Release --project src/SpeedTest -- duels [money] [eyes] [names ...]            every armed unit against every other for the same money, on open ground.
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
+//   dotnet run -c Release --project src/SpeedTest -- raid [money] [unit=a,b] [units=FILE] [guns=FILE]   how many seconds a main building, a factory and an extractor stand against so much money of fast vehicles, tanks or artillery
 //   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE] [units=FILE] [guns=FILE] [less=Wit]   is every country equally strong?
 //                       each one plays that many matches against the others of its union, or with plain against a player without a country
 //   dotnet run -c Release --project src/SpeedTest -- defences [minute=10]     what the computer of each country thinks of each defence, on the ground and against aircraft, and of each unit, from 0 to 1000
@@ -125,7 +126,6 @@ if (mode == "music") return MusicCheck.Run(args.Length > 1 ? args[1] : "1v1", na
 if (mode == "harbours") return HarbourCheck.Show(named, Number(1, 6), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), Environment.GetCommandLineArgs().Any(a => a.StartsWith("sea=")) ? sea : null);
 if (mode == "tr") { SeenDrill.Run(args[1], WitsOf("without", Wit.None), (w, u) => { if (w.Tick % 200 == 0 && u.Count > 20) Console.WriteLine($"{w.Tick / 20} {w.Map.Clock.Phase(w.Tick)} " + string.Join(" ", u.Select(i => w.Alive[i] ? $"{w.CellOf(i) % w.Map.Width},{w.CellOf(i) / w.Map.Width}{(w.IsMoving(i) ? "m" : "")}{w.Order[i].ToString()[..1]}" : "-"))); }); return 0; }
 if (mode == "seen") { foreach (SeenResult one in SeenDrill.RunAll(args.FirstOrDefault(a => a.StartsWith("drill="))?[6..].Split(',') is { } seen ? d => seen.Contains(d) : null, WitsOf("without", Wit.None))) Console.WriteLine(one); return 0; }
-if (mode == "rest") return Rest.Show(named ?? "Storm Coast", args[1..], WitsOf("without", Wit.None));
 if (mode == "parks") { List<ParkResult> parks = ParkDrill.RunAll(args.FirstOrDefault(a => a.StartsWith("drill="))?[6..].Split(',') is { } some ? d => some.Contains(d) : null, WitsOf("without", Wit.None)); Console.WriteLine(ParkResult.Head); foreach (ParkResult one in parks) Console.WriteLine(one); return 0; }
 if (mode == "duties") { List<DutyResult> duties = OrderDrill.RunAll((d, u) => (args.FirstOrDefault(a => a.StartsWith("order="))?[6..].Split(',').Contains(d) ?? true) && (args.FirstOrDefault(a => a.StartsWith("unit="))?[5..].Split(',').Contains(u) ?? true), WitsOf("without", Wit.None)); Console.WriteLine(DutyResult.Head); foreach (DutyResult one in duties) Console.WriteLine(one); Console.WriteLine($"{duties.Count} orders, silly points {duties.Sum(d => d.Silly):F0}, failed {duties.Sum(d => d.Failed)}, print {duties.OrderBy(r => (r.Order, r.Who)).Aggregate(0UL, (sum, r) => sum * 1099511628211UL ^ r.Print):X16}"); return 0; }
 AbilityDrill.Without = mode == "abilities" ? WitsOf("without", Wit.None) : Wit.None;
@@ -225,6 +225,7 @@ if (mode == "saves") return SaveCheck.Run(Number(1, 8), Number(2, 5), Number(3, 
 if (mode == "sides") return Sides(Number(1, 60));
 if (mode == "growth") return Growth.Show(map, Number(1, 40));
 if (mode == "duels") return Duels(Number(1, 4000), [.. args.Skip(2).Where(a => a != "eyes")], args.Contains("eyes"));
+if (mode == "raid") return Raid.Run(Number(1, 5000), args.FirstOrDefault(a => a.StartsWith("unit="))?[5..].Split(',') ?? [], new Catalogue(args.FirstOrDefault(a => a.StartsWith("units=")) is { } tried ? File.ReadAllText(tried[6..]) : Catalogue.BuiltIn("units.csv"), Catalogue.BuiltIn("damage.csv"), args.FirstOrDefault(a => a.StartsWith("guns=")) is { } tried2 ? File.ReadAllText(tried2[5..]) : null));
 if (mode == "minds") return Minds.Show(Number(1, 50), Number(2, 30), [.. map.Split(',')], args.FirstOrDefault(a => a.StartsWith("kind="))?[5..].Split(',') ?? Minds.Kinds,
     WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), WitsOf("old", Wit.None), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? "3"), args.Contains("tanks"));
 if (mode == "short") return Short.Show(args);

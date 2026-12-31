@@ -63,6 +63,9 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         foreach (string word in spaces ? text.Split(' ') : [.. System.Text.RegularExpressions.Regex.Matches(text, "[“（《「『]*.[，。！？：；、）》”…」』ーぁぃぅぇぉっゃゅょァィゥェォッャュョ]*").Select(m => m.Value)])
             if (lines.Count > 0 && Wide(lines[^1] + (spaces ? " " : "") + word, letter, Strong) <= room) lines[^1] += (spaces ? " " : "") + word;
             else lines.Add(Language.Begin(word));
+        // Never one word alone on the last line: the one before it comes along.
+        if (spaces && lines.Count > 1 && !lines[^1].Contains(' ') && lines[^2].LastIndexOf(' ') is > 0 and var cut && Wide($"{lines[^2][(cut + 1)..]} {lines[^1]}", letter, Strong) <= room)
+            (lines[^2], lines[^1]) = (lines[^2][..cut], Language.Begin($"{lines[^2][(cut + 1)..]} {lines[^1]}")); // no text
         return lines;
     }
 

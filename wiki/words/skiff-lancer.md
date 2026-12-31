@@ -2,7 +2,7 @@ You can build this hovercraft as soon as you have a [[War Hangar]] or a [[Naval 
 
 ## Raiding
 
-Send two or three together. They can chase down a [[Gold Runner]], shoot up a [[Brine Extractor]] that nobody is guarding, or take on a tank that has wandered off alone. An [[Extractor Bunker]] has nearly twice the health of NATO's version and usually isn't worth the time if there are defenders nearby.
+Send two or three together. They can chase down a [[Gold Runner]] or take on a tank that has wandered off alone. Their guns do less than half their usual damage to buildings. Three of them need over half a minute for an [[Extractor Bunker]], which is only worth it when nobody is coming to defend it.
 
 Be choosy, because the Skiff has only {skiff-lancer.health} health. One [[Mule]] beats one Skiff if they simply stop and shoot at each other, and so do three squads of [[Riflemen]], who are cheaper. You're faster than either. Surge Boost adds to that for four seconds, and it's worth more on the way out than on the way in.
 

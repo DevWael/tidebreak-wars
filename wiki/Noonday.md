@@ -4,7 +4,7 @@
 <tr><th colspan="2">Noonday</th></tr>
 <tr><td colspan="2"><img src="images/card-noonday.webp" width="310" alt="Noonday"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Egypt">Egypt</a></td></tr>
-<tr><td><b>Cost</b></td><td>1,650</td></tr>
+<tr><td><b>Cost</b></td><td>1,900</td></tr>
 <tr><td><b>Build time</b></td><td>25 s</td></tr>
 <tr><td><b>Health</b></td><td>2,050, ship</td></tr>
 <tr><td><b>Speed</b></td><td>5.2 m/s, on water</td></tr>
@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-In our last count of test matches between computers, a Noonday destroyed more than two and a half times what it cost. Few units did better, so if there's enough sea on your map, build a [Dry Dock](Dry-Dock) and make several.
+In our last count of test matches between computers, a Noonday destroyed more than twice what it costs. Few units did better, so if there's enough sea on your map, build a [Dry Dock](Dry-Dock) and make several.
 
 ## Keeping the beam on
 

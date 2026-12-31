@@ -5,7 +5,7 @@
 <tr><td colspan="2"><img src="images/flag-usa.webp" width="310" alt="United States"></td></tr>
 <tr><td><b>Union</b></td><td><a href="NATO">NATO</a></td></tr>
 <tr><td><b>Commander</b></td><td>Loretta Tarbrook</td></tr>
-<tr><td><b>Advantages</b></td><td>Aircraft cost 8% less<br>Units see 8% further</td></tr>
+<tr><td><b>Advantages</b></td><td>Aircraft cost 8% less<br>Units see 8% further<br>Extractors pay 7% more</td></tr>
 <tr><td><b>Big weapon</b></td><td><a href="Orbital-Uplink">Orbital Uplink</a></td></tr>
 <tr><td><b>Upgrade</b></td><td>Sky Flares<br><sub>Flares: for 2 s no shot hits. Ready again after 9 s</sub></td></tr>
 </table>

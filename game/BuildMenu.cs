@@ -91,9 +91,19 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         Rect2 Place(int n) => new(x + FromStart(n % Columns, Columns) * (wide + Gap), y + n / Columns * (high + Gap), wide, high);
         bool held = IsHeld(Battle.OpenTab);
         SizeNames(offers, wide - 10);
+        // All cards, then all pictures, and only then what lies on them: so the graphics card gets one call for all grounds.
+        Card[] cards = [.. Enumerable.Range(0, shown).Select(n => Read(own, offers[first + n], Place(n)))];
+        foreach (Card card in cards)
+        {
+            DrawRect(card.Box, card.Placing ? Kit.Lit : Kit.Steel);
+            DrawRect(card.Picture, PhotoGround);
+        }
+        foreach (Card card in cards)
+            Photo(this, card.Type, card.Picture, card.Stands || card.Dear || card.Full || card.Waits ? new Color(0.72f, 0.74f, 0.78f) : card.Can ? Bright : new Color(0.50f, 0.58f, 0.66f),
+                grey: card.Stands ? 0 : card.Can ? card.Dear || card.Full || card.Waits ? 0.5f : 0 : 0.85f, ground: false);
         for (int n = 0; n < shown; n++)
         {
-            PaintPicture(now, own, offers[first + n], Place(n), first + n);
+            PaintCard(now, own, cards[n], first + n);
             if (held && NumberOf(first + n) is { } number)
             {
                 Look.Cap(this, Place(n).GetCenter() - new Vector2(CapWide(number, Kit.Title) / 2, 26), number, Kit.Title);
@@ -140,12 +150,14 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Part(this, key, open ? Kit.Lit : new Color(0.62f, 0.80f, 0.90f, Hovers(key) ? 0.18f : 0), open ? Kit.Chosen : null, 1.5f);
             // A building that is ready stops all the others behind it, so its page is green as a whole and not only by a dot.
             bool calls = ready >= 0 && !open && Battle.Match.World.Types[ready].IsBuilding;
-            if (calls) Part(this, key, new Color(Good, Hovers(key) ? 0.46f : 0.32f), Good, 2);
+            // It breathes calmly, for it holds up all that waits behind it until it has a place.
+            float breath = 0.5f + 0.5f * Mathf.Sin((float)Clock * 3);
+            if (calls) Part(this, key, new Color(Good, (Hovers(key) ? 0.38f : 0.22f) + 0.2f * breath), Good, 2);
             Icon(this, icon, key.GetCenter() + new Vector2(0, 4), 30, new Color(open || calls ? Ink : Quiet, some ? 1 : 0.35f));
             if (ShowsKeys) KeyName(this, act, key, new Vector2(key.End.X - 4, key.Position.Y + 17), wide - 28, KeyInk(key), HorizontalAlignment.Right, Kit.Small);
             // Only what is ready calls from here. What is made, how many and how far, stands on the cards.
             string about = "";
-            if (ready >= 0) { if (!calls) ReadyDot(this, key); about = T("Ready. Click to place it."); }
+            if (ready >= 0) { Disc(this, key.Position + new Vector2(10, 10), calls || Battle.Match.World.Types[ready].IsBuilding ? 5 + 2 * breath : 5, Good); about = T("Ready. Click to place it."); }
             else if (!open && jobs.Length > 0 && jobs.All(IsStuck)) about = WhyStuck(jobs.MaxBy(j => j.Share).State);
             if (own.LowPower && tab == Tab.Defences && own.DefenceOut) { PowerBar.Starved(this, key.End - new Vector2(10, 12), 9); Slowed++; }
             if (open) DrawRect(new Rect2(key.Position.X + 3, key.End.Y - 4, wide - 6, 2), Sea);
@@ -161,28 +173,44 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     /// <summary>Something is ready behind this key.</summary>
     internal static void ReadyDot(CanvasItem on, Rect2 key) => Disc(on, key.Position + new Vector2(9, 9), 5, Good);
 
+    /// <summary>The light of what can be had. The pictures were taken in the evening, and on a small card that is too dark.</summary>
+    private static readonly Color Bright = new(1.18f, 1.17f, 1.14f);
+
     /// <summary>The height of the bar of a work, at the lower edge of what it belongs to.</summary>
     private const float Thin = 5;
 
-    private void PaintPicture(Snapshot now, BaseView own, int index, Rect2 box, int place)
+    /// <summary>How a thing stands on its card.</summary>
+    private readonly record struct Card(UnitType Type, Rect2 Box, Rect2 Picture, string[] Called, JobView[] Jobs, int Count, int Ready, bool Has, bool Full, bool Can, bool Placing, bool Dear, bool Stands, bool Waits);
+
+    private const float LineHigh = 24, NameHigh = 19;
+
+    private Card Read(BaseView own, int index, Rect2 box)
     {
         UnitType type = Battle.Match.World.Types[index];
         JobView[] jobs = [.. own.Jobs.Where(j => j.Type == index)];
         int count = jobs.Length + Battle.Waiting(index), ready = jobs.Count(j => j.State == JobState.Ready);
-        bool has = own.Has(index), full = own.Lack[index] == Lack.QueueFull && count == 0, can = own.Lack[index] is Lack.None or Lack.QueueFull || count > 0 || has, hot = Hovers(box), placing = Battle.Placing == index || Battle.Comes == index, dear = can && !has && count == 0 && own.Money < own.Price[index];
+        bool has = own.Has(index), full = own.Lack[index] == Lack.QueueFull && count == 0, can = own.Lack[index] is Lack.None or Lack.QueueFull || count > 0 || has;
         // A beginner knows no name yet: his units show only what they look like and cost, and the name is in the card under the mouse.
         string[] called = Battle.OpenTab != Tab.Structures && Newcomer.IsEased(Battle.Match.Setup) ? [] : _names[index];
-        // Below the picture is a solid strip: two lines for the name, and one that belongs to the price alone, or to the time while it is made.
-        // How many stands at the upper left. The progress is a thin bar below all of it.
-        const float lineHigh = 24, nameHigh = 19;
-        float strip = called.Length == 0 ? lineHigh + 4 : lineHigh + 2 * nameHigh + (Language.Rtl ? 7 : 3); // Arabic letters go further down
-        var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - strip);
-        var line = new Rect2(box.Position.X, box.End.Y - lineHigh, box.Size.X, lineHigh);
-        bool stands = has || !can && own.Lack[index] == Lack.OnlyOne; // it is there already, and there can be only one
-        DrawRect(box, placing ? Kit.Lit : Kit.Steel);
-        bool waits = ready == 0 && jobs.Length > 0 && jobs.All(j => j.State is JobState.NoMoney or JobState.Waiting) && jobs.Any(j => j.State == JobState.NoMoney); // for money: as pale as what is too dear
-        Photo(this, type, picture, stands || dear || full || waits ? new Color(0.66f, 0.68f, 0.72f) : can ? Colors.White : new Color(0.50f, 0.58f, 0.66f), grey: stands ? 0 : can ? dear || full || waits ? 0.5f : 0 : 0.85f);
-        if (hot) DrawRect(box, Pointed);
+        // The picture is as large as it can be: only the last line of the name has a strip of its own, a first one lies on the foot of the picture.
+        float strip = called.Length == 0 ? LineHigh + 4 : NameHigh + (Language.Rtl ? 11 : 7); // Arabic letters go further down
+        return new Card(type, box, new Rect2(box.Position, box.Size.X, box.Size.Y - strip), called, jobs, count, ready, has, full, can,
+            Battle.Placing == index || Battle.Comes == index,
+            can && !has && count == 0 && own.Money < own.Price[index],
+            has || !can && own.Lack[index] == Lack.OnlyOne, // it is there already, and there can be only one
+            ready == 0 && jobs.Length > 0 && jobs.All(j => j.State is JobState.NoMoney or JobState.Waiting) && jobs.Any(j => j.State == JobState.NoMoney)); // for money: as pale as what is too dear
+    }
+
+    /// <summary>What lies on the picture of a card.</summary>
+    private void PaintCard(Snapshot now, BaseView own, in Card card, int place)
+    {
+        (UnitType type, Rect2 box, Rect2 picture, string[] called, JobView[] jobs, int count, int ready, _, bool full, bool can, bool placing, bool dear, bool stands, _) = card;
+        int index = type.Index;
+        // The price, the time or what stops it is a small tag at the upper right, how many at the upper left. The progress is a thin bar below all of it.
+        const float lineHigh = LineHigh, nameHigh = NameHigh;
+        bool named = called.Length > 0;
+        Rect2 line = new(box.Position.X, named ? box.Position.Y : box.End.Y - lineHigh, box.Size.X, lineHigh);
+        if (Hovers(box)) DrawRect(box, Pointed);
         Turn(this, box);
         Color words = Ink, ink = Quiet; // only the picture of what cannot be had is dark
         string says = "", sign = "";
@@ -211,16 +239,27 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         }
         float left = box.Position.X + 5, right = box.End.X - 5;
         int letters = called.Aggregate(_letters, (size, part) => Menu.Letters(part, size, box.Size.X - 10, Title, true));
+        if (called.Length > 1) DrawRect(new Rect2(box.Position.X, picture.End.Y - nameHigh - 3, box.Size.X, nameHigh + 3), new Color(Kit.Steel, 0.88f));
+        // How many stands there too: the tag leaves it its room.
+        float free = right - left - (sign == "" ? 0 : 20) - (named && (count > 1 || count == 1 && says == "") ? Wide($"×{count}", Kit.Small, Title) + 12 : 0);
+        int size = says == "" ? Kit.Small : Menu.Letters(says, named ? 20 : Kit.Text, free, Title, true);
+        if (named && (says != "" || sign != ""))
+        {
+            float tag = (says == "" ? 0 : Wide(says, size, Title) + 10) + (sign == "" ? 0 : says == "" ? 26 : 20);
+            DrawRect(new Rect2(box.End.X - tag, line.Position.Y, tag, 23), new Color(Dark, 0.88f));
+        }
+        // All plates first and then all words: each change between them is one more call for the graphics card.
         for (int n = 0; n < called.Length; n++)
-            Plain(this, new Vector2(left, picture.End.Y + 17 + n * nameHigh + (!Language.Rtl ? 0 : called.Length > 1 ? -1 : 4)), called[n], letters, words, font: Title);
-        if (says != "") Plain(this, new Vector2(right, line.End.Y - (!Language.Rtl ? 7 : says.Any(char.IsLetter) ? 11 : 6)), says, Menu.Letters(says, Kit.Text, right - left - (sign == "" ? 0 : 20), Title, true), ink, HorizontalAlignment.Right, Title);
-        if (sign == "slow") { PowerBar.Starved(this, new Vector2(left + 8, line.GetCenter().Y - 1), 9); Slowed++; } // no text
-        else if (sign != "") Icon(this, sign, new Vector2(says == "" ? right - 8 : left + 8, line.GetCenter().Y - 1), 18, sign == "rise" ? Sea : Quiet);
+            Plain(this, new Vector2(left, picture.End.Y + 16 - (called.Length - 1 - n) * nameHigh + (!Language.Rtl ? 0 : 2)), called[n], letters, words, font: Title);
+        if (says != "") Plain(this, new Vector2(right, line.End.Y - (!Language.Rtl || named && !says.Any(char.IsLetter) ? 7 : says.Any(char.IsLetter) ? named ? 8 : 11 : 6)), says, size, ink, HorizontalAlignment.Right, Title);
+        float signAt = says == "" ? right - 8 : named ? right - Wide(says, size, Title) - 12 : left + 8;
+        if (sign == "slow") { PowerBar.Starved(this, new Vector2(signAt, line.GetCenter().Y - 1), 9); Slowed++; } // no text
+        else if (sign != "") Icon(this, sign, new Vector2(signAt, line.GetCenter().Y - 1), 18, sign == "rise" ? Sea : Quiet);
         if (count > 1 || count == 1 && says == "") Count(this, box.Position, count);
         // It waits for a building that is ready and has no place yet: that one, small and with the green of what is ready.
         if (ready == 0 && says == "" && job is { Type: >= 0, State: JobState.Waiting, Share: 0 } && own.Jobs.FirstOrDefault(j => j.State == JobState.Ready && Battle.Match.World.Types[j.Type] is { IsBuilding: true } holds && holds.Tab == type.Tab, new JobView(-1, -1, default, 0, 0)).Type is >= 0 and var before)
         {
-            var small = new Rect2(line.End - new Vector2(47, 27), 44, 22);
+            var small = new Rect2(named ? new Vector2(line.End.X - 47, line.Position.Y + 3) : line.End - new Vector2(47, 27), 44, 22);
             Photo(this, Battle.Match.World.Types[before], small, Colors.White);
             DrawRect(small, Good, false, 1.5f);
             _waitsFor[index] = before;
@@ -229,7 +268,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         // It could not stand anywhere: a finished one holds up all that waits behind it, and that was only told when it was in the hand already.
         if (type.OnVent && can && job.Type < 0 && Battle.FreeVent() == null)
         {
-            Vector2 at = new(picture.End.X - 14, picture.Position.Y + 14);
+            Vector2 at = new(picture.Position.X + 14, picture.Position.Y + 14); // nothing of it is ordered, so no number stands there
             DrawCircle(at, 12, new Color(Dark, 0.9f), true, -1, true);
             DrawArc(at, 12, 0, Mathf.Tau, 28, Bad, 2, true);
             Icon(this, "vent", at, 15, Bad);
@@ -240,6 +279,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         // Without a command structure this is what everything waits for.
         if (own.LacksCommand && own.Rescue < 0 && index == own.Command && count == 0)
         {
+            line = new Rect2(box.Position.X, box.Position.Y, box.Size.X, lineHigh);
             DrawRect(line, Gold.Darkened(0.05f));
             Plain(this, new Vector2(line.GetCenter().X, line.End.Y - 7), T("BUILD THIS"), Menu.Letters(T("BUILD THIS"), Kit.Small, line.Size.X - 8, Title, true), Dark, HorizontalAlignment.Center, Title);
             DrawRect(box.Grow(1), Gold, false, 3);
@@ -249,7 +289,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         {
             if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(index, press.ShiftPressed ? WithShift : 1);
             else Battle.Build(index, press.ShiftPressed && !type.IsBuilding && type.Upgrade == null ? WithShift : 1);
-        }, type.Upgrade is { } better ? new Tip(better.Name, better.Text, null, Describe(own, better)) : new Tip(type.Name, type.Job, null, Describe(own, type, now.Tick, place)));
+        }, type.Upgrade is { } better ? new Tip(better.Name, Opens(own, index) == null ? better.Text : "", null, Describe(own, better)) : new Tip(type.Name, Opens(own, index) == null ? type.Job : "", null, Describe(own, type, now.Tick, place)));
         _pictures[index] = box;
     }
 
@@ -368,14 +408,16 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (type.Ability.Name != "" && all) lines.Add((T("Ability"), $"{T(type.Ability.Name)}: {T(type.Ability.Text)}", Gold));
         if (Country.Find(type.Army) is { } owner) lines.Add((T("Only for"), Nation.Find(owner.Id)?.Name ?? owner.Id, Gold));
         if (type.Income > 0) lines.Add((T("Earns"), T($"{Battle.Match.IncomeOf(Battle.Player, type.Index):N0} a minute"), Gold));
-        if (own.Makes(type) is { Length: > 0 } makes) lines.Add((T("Makes"), string.Join(T(", ", "list"), makes.Select(t => T(Battle.Match.World.Types[t].Name))), Good));
         if (type.OnVent && Battle.FreeVent() == null) lines.Add((T("Build it on"), T("Needs a vent that you hold"), Bad));
-        if (type.IsBuilding && !type.OnVent) lines.Add((T("Build it on"), type.OnWater ? T("Deep water") : T("Land"), Sea));
+        if (type.OnWater && !type.OnVent) lines.Add((T("Build it on"), T("Deep water"), Sea)); // that all others stand on land goes without saying
 
+        // Of a locked one only what opens it matters, and what it will cost.
+        UnitType? opens = Opens(own, type.Index);
+        if (opens != null) return new TipCard([.. facts], [], why0, Kit.Changed, "", Opens: opens);
         string why = why0;
         (string state, Color colour) = why != "" ? (why, Kit.Changed) : own.LacksCommand && type.Index == own.Command ? (T("Click to build it"), Good) : own.Money < own.Price[type.Index] && own.Income == 0 ? (Battle.Match.HasFields ? T("Not enough money") : T("You need a vent for money"), Bad) : MoneyIn(own, type.Index) is { Length: > 0 } soon ? (soon, Bad)
             : all && !type.IsBuilding && own.Ticks[type.Index] >= 0 ? ($"{InTime(type, tick, tick + own.Ticks[type.Index], Battle.Tides)}", Sea) : ("", soft);
-        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding || Pad.InUse ? Pad.OrCancel(T("Right-click: cancel")) : all ? T($"Shift-click: order {WithShift}.  Right-click: cancel") : Settings.Has(Habit.Hints) ? T($"Shift-click: order {WithShift}.  {Keys.AltName}: more") : "", drowns, Opens(own, type.Index));
+        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding || Pad.InUse ? own.Jobs.Any(j => j.Type == type.Index) ? Pad.OrCancel(T("Right-click: cancel")) : "" : all ? T($"Shift-click: order {WithShift}.  Right-click: cancel") : Settings.Has(Habit.Hints) ? T($"Shift-click: order {WithShift}.  {Keys.AltName}: more") : "", drowns, Makes: type.IsBuilding ? [.. own.Makes(type).Select(t => Battle.Match.World.Types[t])] : null);
     }
 
     /// <summary>The building that opens a locked card.</summary>

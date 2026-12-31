@@ -5,7 +5,7 @@
 <tr><td colspan="2"><img src="images/flag-germany.webp" width="310" alt="Germany"></td></tr>
 <tr><td><b>Union</b></td><td><a href="NATO">NATO</a></td></tr>
 <tr><td><b>Commander</b></td><td>Henning Brinkwerth</td></tr>
-<tr><td><b>Advantages</b></td><td>Vehicles repair themselves outside of battle<br>Repairs go 25% faster</td></tr>
+<tr><td><b>Advantages</b></td><td>Vehicles repair themselves outside of battle<br>Repairs go 25% faster<br>Extractors pay 5% more</td></tr>
 <tr><td><b>Big weapon</b></td><td><a href="Thunder-Gun">Thunder Gun</a></td></tr>
 <tr><td><b>Upgrade</b></td><td>Repair Arms<br><sub>Vehicles repair themselves all the time and also in battle</sub></td></tr>
 </table>

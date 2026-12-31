@@ -26,7 +26,7 @@ It needs no power and mends itself slowly, but two next to each other don't slow
 
 **Weak against:** artillery, ships
 
-- Within 38 m, enemies: rock salt slows everybody near it
+- Within 38 m, enemies: rock salt slows enemies near it
 - Throws 35% of a hit back at anyone who shot from within 62 m
 - Repairs itself when it isn't being hit
 

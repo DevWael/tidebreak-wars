@@ -19,7 +19,7 @@ This pickup carries guided missiles on its roof. It costs 640, needs no radar an
 
 Its missiles reach 58 m and lose no accuracy while it drives. A [Bulwark](Bulwark) reaches 52 m and can't catch it, so four Raiders that keep moving can take a lone tank apart and lose nothing. Send them past the target with move orders instead of attack orders, or they'll stop to shoot.
 
-It does less well once there are rifles about. 385 health doesn't last against [Conscripts](Conscripts), and missiles are wasted on people. A [Pillbox](Pillbox) or a [Storm Coil](Storm-Coil) outranges it by a few metres. And if your missiles keep missing, look for a [Static](Static) nearby and kill that first.
+It does less well once there are rifles about. 385 health doesn't last against [Conscripts](Conscripts), and missiles are wasted on people. They also do about a third less damage to buildings, and one Raider needs about two and a half minutes for an [Extractor Bunker](Extractor-Bunker). A [Pillbox](Pillbox) or a [Storm Coil](Storm-Coil) outranges it by a few metres. And if your missiles keep missing, look for a [Static](Static) nearby and kill that first.
 
 Surge Boost makes it 60% faster for four seconds. The crew uses it on its own unless you tell it not to, so check that it's ready before you go in deep.
 
@@ -44,8 +44,9 @@ Later in the match they're still useful for hunting [Thunderheads](Thunderhead),
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Guided missiles | 10 | **40** | **40** | **40** | 30 |
+| Guided missiles | 10 | **40** | **40** | **40** | 21 |
 
+- Guided missiles: only 70% damage to buildings
 - Repairs itself when it isn't being hit
 
 ![Steppe Raider from the side, the front and above](images/plan-steppe-raider.webp)

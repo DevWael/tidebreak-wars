@@ -4,7 +4,7 @@ What fights in the air, on the sea and from a fixed place looked finished and de
 
 ![Before and after: Pike, Hammerhead, Refractor, Fort Gun, Lightkeeper, Snare](long-run/guns-first.jpg)
 
-![A salvo of the Groundswell twice, the Lens Tower fires; Hush, Stork and Cloudbreaker with their repaired canopies](long-run/guns-third.jpg)
+![A salvo of the Groundswell, the Lens Tower fires, the Winter Tower closed behind; the repaired canopies of Hush and Stork, the engines of a Kestrel](long-run/guns-third.jpg)
 
 ![Each time the old one above the new one: Lamplighter, Snare, Groundswell; Hammerhead, Vanishing Gun at night, Coxswain](long-run/guns-ships.jpg)
 
@@ -71,7 +71,8 @@ One look at each, no comparison: 6.3 in the middle (near 7.0, above 6.4, idle 5.
 - **A grey wedge, metres long,** on Hush, Stork, Arrow, Cloudbreaker and Humpback. The glass of a canopy had sides and no ends, so on a body that does not get thinner it went on and on. It has ends now, and `tools/canopies.py` measures how far the glass reaches and stops if that is too far.
 - **Red and green lamps in the air beside the wings.** An older pair of lamps did not lean with the aircraft. Whoever has lamps of his own no longer gets it.
 - **Bombs that slid back over the wing,** all of them plain white. See above.
-- **Engine flames like white sticks:** they are shorter and point where the engine points, but they are still too white.
+- **Engine flames like white sticks.** They are dark at the nozzle now, then blue, then orange, they tremble, and they point where the engine points.
+- **The gun of the Winter Tower** was open behind, as the judge of the buildings saw. It is closed.
 
 All of this was looked at in the game, but no judge has given new marks.
 

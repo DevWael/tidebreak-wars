@@ -40,8 +40,8 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
             if (Hud.Alarms.Columns == 1 && Hud.Alarms.Weapons.Count > 1) PaintTwo(new Rect2(clock.Main.End.X, 0, TideClock.Column, clock.Main.Size.Y));
             else PaintSmall(power, type, new Rect2(clock.Main.End.X + n * TideClock.Column, 0, TideClock.Column, clock.Main.Size.Y), n == Hud.Alarms.Columns - 1 ? n + 1 : -1);
         }
-        foreach (StrikeState strike in coming) { PaintStrike(now, strike, y); y += 60; }
-        Bottom = y - 6;
+        foreach (StrikeState strike in coming) { PaintStrike(now, strike, y); y += Language.Rtl ? 66 : 60; }
+        Bottom = y - 6 + clock.HitTakes;
         if (Battle.Aiming >= 0) PaintAdvice(now);
         else if (Battle.Steering && !Battle.PointerOnScreen) Plate(this, GetViewport().GetMousePosition() + new Vector2(34, 30), Pad.InUse ? T("Move the pointer") : T("Move the mouse to steer"), Kit.Small, Gold);
     }
@@ -139,11 +139,12 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         int friends = inside > 0 || Battle.Replay != null ? 0 : Inside(now, strike.Power, [.. strike.Places.Select(p => ((int)(p.X * 1000), (int)(p.Z * 1000)))], strike.Start + strike.Power.Warning, true);
         string text = T($"IMPACT IN {Math.Max(0, left):0}"), more = inside > 0 ? P(inside, $"{inside} of yours in danger!", $"{inside} of yours in danger!") : friends > 0 ? T("Your ally is in danger") : Battle.OnlyWatches ? "" : T("None of yours in danger");
         float wide = Math.Max(Wide(text, Kit.Page, Title), Wide(more, Kit.Small, Strong)) + 60;
-        var box = new Rect2(Size.X / 2 - wide / 2, y, wide, more == "" ? 44 : 54);
+        var box = new Rect2(Size.X / 2 - wide / 2, y, wide, more == "" ? 44 : Language.Rtl ? 60 : 54); // Arabic letters go further down
+        float up = Language.Rtl ? 3 : 0;
         bool lit = Hud.Alarms.Lights(AlarmKind.Strike);
         Part(this, box, lit ? new Color(0.20f, 0.02f, 0.01f, 0.86f) : new Color(Dark, 0.86f), lit ? new Color(Danger, 0.6f + 0.4f * Mathf.Sin((float)Clock * 9)) : Quiet, 2);
-        Plain(this, new Vector2(Size.X / 2, y + 31), text, Kit.Page, lit ? Danger.Lightened(0.15f) : Ink, HorizontalAlignment.Center, Title);
-        Plain(this, new Vector2(Size.X / 2, y + 48), more, Kit.Small, inside + friends > 0 && lit ? Kit.Changed : Quiet, HorizontalAlignment.Center, Strong);
+        Plain(this, new Vector2(Size.X / 2, y + 31 - up), text, Kit.Page, lit ? Danger.Lightened(0.15f) : Ink, HorizontalAlignment.Center, Title);
+        Plain(this, new Vector2(Size.X / 2, y + 48 + up), more, Kit.Small, inside + friends > 0 && lit ? Kit.Changed : Quiet, HorizontalAlignment.Center, Strong);
         Button(box, _ => Battle.LookAt(new Vector2(strike.Places[0].X, strike.Places[0].Z)), new Tip(T("A strike is on its way"), Escape(strike.Power)));
     }
 

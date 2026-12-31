@@ -8,7 +8,7 @@ At low water the seabed is dry and your tanks drive across it. Some minutes late
 
 | Low water | High water, the same place |
 | --- | --- |
-| ![Dry seabed between two shores](design/shots/ebb.jpg) | ![The same coast under water](design/shots/flood.jpg) |
+| ![Tanks on the dry sand before an old sea fort](design/shots/ebb.jpg) | ![Warships at the same place](design/shots/flood.jpg) |
 
 It plays like the great base-building games of the 2000s: build a base, earn money, raise an army, and take the coast from your enemy.
 

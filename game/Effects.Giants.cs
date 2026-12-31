@@ -127,7 +127,7 @@ public partial class Effects
         {
             float angle = n * Mathf.Tau / 72;
             var way = new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle));
-            Add(Kind.Light, ground + Vector3.Up * 2, way * reach * 1.75f, 5, 9, 1.3f, Lamp * 0.6f);
+            Add(Kind.Light, ground + Vector3.Up * 2, way * reach * Any(1.35f, 1.95f), Any(4, 8), 10, Any(0.8f, 1.4f), Lamp * Any(0.2f, 0.75f));
         }
     }
 

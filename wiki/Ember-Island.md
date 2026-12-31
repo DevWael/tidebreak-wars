@@ -31,7 +31,7 @@ Narrow passes suit turrets and artillery. [Pakistan](Pakistan) pays less for its
 | **Black beach** | A road around the island at low water. The sea covers it at high water. |
 | **Crater floor** | Tanks cross it at low water. Ships come through the gorge at high water. |
 | **Crater ledge** | Dry at every tide. It joins the four passes. |
-| **Lava ridges** | Nobody gets up there. |
+| **Lava ridges** | Nobody can climb them. |
 | **Woods** | They hide units. Slow, and no hovercraft. |
 | **Fortresses** | Each has a gap in its wall that opens at low water. |
 

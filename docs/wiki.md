@@ -48,6 +48,7 @@ When a number changes in the tables, step 4 alone is enough.
 | `tools/wiki_photos.py` | A photo from near and one in battle, with `tools/stage.sh`. `--draft` is small and goes to `/tmp/wiki-draft`; `--missing` makes only what is not there |
 | `tools/wiki_moments.py` | The big weapons at work, the giants when they wake, and the powers |
 | `tools/wiki_maps.py` | The coasts from above at low and at high water |
+| `tools/wiki_page.py` | A picture of one page as GitHub shows it |
 | `tools/wiki.sh` | Sends it to GitHub |
 
 For the photos `game/Stage.cs` learned three things that only pictures use: a camera that follows a unit (`@NUMBER`), a height to look at for each picture (`--aims`), and units that wait for no order (`--stand`).
