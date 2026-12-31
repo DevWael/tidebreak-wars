@@ -25,8 +25,8 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- face [matches] [level] map="Storm Coast"     what only one country has: what of it stands on the field after 5, 8 and 12 minutes
 //   dotnet run -c Release --project src/SpeedTest -- sides [matches]                      what each side has and when, to find out why one wins more often
 //   dotnet run -c Release --project src/SpeedTest -- duels [money] [eyes] [names ...]            every armed unit against every other for the same money, on open ground.
-//   dotnet run -c Release --project src/SpeedTest -- raid [money] [unit=a,b] [units=FILE] [guns=FILE]   how many seconds a main building, a factory and an extractor stand against so much money of fast vehicles, tanks or artillery
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
+//   dotnet run -c Release --project src/SpeedTest -- raid [money] [unit=a,b] [units=FILE] [guns=FILE]   how many seconds a main building, a factory and an extractor stand against so much money of fast vehicles, tanks or artillery
 //   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE] [units=FILE] [guns=FILE] [less=Wit]   is every country equally strong?
 //                       each one plays that many matches against the others of its union, or with plain against a player without a country
 //   dotnet run -c Release --project src/SpeedTest -- defences [minute=10]     what the computer of each country thinks of each defence, on the ground and against aircraft, and of each unit, from 0 to 1000
