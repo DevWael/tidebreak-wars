@@ -34,6 +34,7 @@ varying flat vec2 two; // two numbers in one, because a shader has room for 32
 #define open_sky two.y // how much of the sky his place sees: light_around.gdshaderinc
 varying vec3 body;   // the place on the model, before anything moves
 varying vec3 facing; // and the direction it faces
+varying flat float head; // 1 on his head: from the usual height it keeps its own colour, so that a white helmet, a yellow one and a hood of leaves are three kinds of men
 varying flat float close; // 1 so near that one sees of what his cloth is woven
 
 vec3 rotated(vec3 v, vec4 q) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
@@ -63,6 +64,7 @@ void vertex() {
 	float code = floor(UV2.y + 0.02), weight = clamp((UV2.y - code) / 0.9, 0.0, 1.0);
 	float has = floor(code / 8.0);
 	stuff = code - 8.0 * has;
+	head = first > 2.5 && first < 3.5 ? 1.0 : 0.0;
 	body = VERTEX;
 	facing = NORMAL;
 	team = COLOR.rgb;
@@ -129,9 +131,11 @@ void vertex() {
 		normal = normalize(mix(normal, facing, clamp(hem * 3.0, 0.0, 0.7)));
 	}
 	// What another man of the squad has shrinks to nothing: 4 is for all but the first, 5 for all but the second, 6 for the first and the fourth, 7 for the fourth.
-	if (has > 0.5 && !(has < 3.5 ? abs(has - man) < 0.5 : has < 4.5 ? man > 1.5 : has < 5.5 ? abs(man - 2.0) > 0.5 : has < 6.5 ? man < 1.5 || man > 3.5 : man > 3.5)) at = vec3(0.0, -4.0, 0.0);
+	// 8 to 17: the second man, when he is of country 0 to 9; 18: when he is of none of NATO; 19: when he is of none of the four others of the Soviet Union. tools/soldiers/caps.py
+	if (has > 7.5) { if (abs(man - 2.0) > 0.5 || !(has < 17.5 ? abs(country - (has - 8.0)) < 0.5 : has < 18.5 ? country > 4.5 : country < 5.5 || country > 9.5)) at = vec3(0.0, -4.0, 0.0); }
+	else if (has > 0.5 && !(has < 3.5 ? abs(has - man) < 0.5 : has < 4.5 ? man > 1.5 : has < 5.5 ? abs(man - 2.0) > 0.5 : has < 6.5 ? man < 1.5 || man > 3.5 : man > 3.5)) at = vec3(0.0, -4.0, 0.0);
 	NORMAL = normalize(normal);
-	VERTEX = at * (1.0 + 0.10 * high + 0.14 * far) + NORMAL * (0.020 * high + 0.045 * far); // from the normal height he is a little taller and stouter, or he would be a thin line
+	VERTEX = at * (1.0 + 0.19 * high + 0.14 * far) + NORMAL * (0.026 * high + 0.045 * far); // from the normal height he is a little taller and stouter, or he would be a thin line
 	if (IN_SHADOW_PASS) VERTEX -= NORMAL * 0.030; // what throws his shade is slimmer than he is, or it would lie in dots on his face
 	TANGENT = normalize(along);
 	BINORMAL = normalize(cross(NORMAL, TANGENT)) * hand;
@@ -162,7 +166,7 @@ void fragment() {
 		// Cloth that is almost white or black is brought nearer to the middle, so that a small man stands out from sand and from mud.
 		coat = mix(coat, vec3(dot(coat, vec3(0.3, 0.6, 0.1))), 0.05) * 1.25 + 0.018;
 		// The inside of a coat, and his legs under it, were painted in the dark: where it opens there would be a black hole.
-		painted = coat * (body.y < 0.97 ? max(bright, 0.10) : bright) * mix(1.62, 2.35, far);
+		painted = coat * (body.y < 0.97 ? max(bright, 0.10) : bright) * mix(1.36, 2.35, far);
 	} else if (stuff > 0.5) {
 		mark = 1.0;
 		painted = side_mark(team, enemy, body, 0.34, far) * (0.10 + 1.35 * bright) * 1.55 + team * 0.10 * far;
@@ -174,7 +178,7 @@ void fragment() {
 	if (high > 0.0 && stuff > -0.5 && stuff < 2.5 && mark < 0.5) {
 		float most = max(max(colour.r, colour.g), colour.b), strong = most > 0.001 ? (most - min(min(colour.r, colour.g), colour.b)) / most : 0.0;
 		float seen_ = max(smoothstep(-0.1, 0.4, facing.y), smoothstep(0.1, 0.5, -facing.z)) * smoothstep(0.50, 0.85, body.y);
-		float covers = high * seen_ * 0.85 * (stuff > 1.5 ? 1.0 : 1.0 - smoothstep(0.35, 0.60, strong)) * (1.0 - colour.a);
+		float covers = high * seen_ * (0.85 - 0.60 * head) * (stuff > 1.5 ? 1.0 : 1.0 - smoothstep(0.35, 0.60, strong)) * (1.0 - colour.a);
 		painted = mix(painted, side_mark(team, enemy, body, 0.34, far) * (0.55 + 0.9 * bright), covers);
 		mark = 0.7 * covers;
 	}

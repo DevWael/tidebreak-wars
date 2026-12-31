@@ -2,6 +2,7 @@
 shoulders, helmet and pack."""
 import numpy as np
 
+import caps
 import carried as gear    # tools/blender has a gear.py of its own, for vehicles
 from body import ARMS_L, ARMS_R, CLOAK, SKIRT, TORSO, Man
 from kit import Forge
@@ -53,7 +54,7 @@ def helmet_new(m, shell="armour", mark="team_plate", glass="visor", ears=True, l
     b = m.bones
     with m.of(HEAD), m.turned(b.neck, np.eye(3)):
         m.helmet(shell, wide, 0.160, 0.312, 0.190, 0.098, 0.112, flat=0.66, back_out=0.05)
-        m.band(mark, 0.036, 0.318, 0.164, flat=0.66, low=0.150)
+        m.band(mark, 0.036, 0.325, 0.172, flat=0.66, low=0.150)
         if ears:
             for side in (-1, 1):
                 with m.same("ear"):
@@ -95,6 +96,7 @@ def fighters(m):
         with m.just(2):    # the one with the heavy bag: a beard and dark glasses, and the net with leaves
             m.beard("hair")
             m.goggles("visor", y=0.150, high=0.030)
+        with m.just(caps.HELMET_OF_NATO):
             m.leaves("leaf", 11, 5, 0.144, 0.166, 0.318)
         with m.just(3):    # the one who looks after the others: a cloth before his mouth
             m.mask("scarf")
@@ -117,7 +119,13 @@ def riflemen():
             m.sleeves("coat", "glove", bare=0.86, folds=0.017, elbow="armour_dark")
     vest(m, pouches=3)
     m.belt()
-    helmet_new(m, glass=None)
+    with m.only(2, 3):
+        helmet_new(m, glass=None)
+    with m.only(0, 1):
+        for who in (5, caps.HELMET_OF_NATO):
+            with m.just(who):
+                helmet_new(m, glass=None)
+    caps.of_nato(m)
     fighters(m)
     pads(m)
     gear.pack(m, (0.31, 0.36, 0.145), "armour_grey", (0, 1.30, -0.245), roll_of="team", pockets=True)
