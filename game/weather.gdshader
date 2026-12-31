@@ -38,5 +38,7 @@ void vertex() {
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	ALBEDO = colour.rgb;
+	// With smooth edges a piece thinner than a point is asked for places outside of itself, where this would be below 0 and paint black dashes.
+	p = clamp(p, -1.0, 1.0);
 	ALPHA = colour.a * faint * (tall > wide * 3.0 ? (1.0 - abs(p.x)) * (1.0 - p.y * p.y) : smoothstep(1.0, 0.25, length(p)));
 }

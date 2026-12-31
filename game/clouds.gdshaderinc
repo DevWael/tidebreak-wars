@@ -33,10 +33,10 @@ vec4 driven(vec2 at) {
 	vec2 way = mist_front.xy, run = at + weather_drift, on = vec2(dot(run, way), dot(run, vec2(-way.y, way.x)));
 	bool rain = weather_falls.y < 2.5;
 	float gust = texture(paper_map, rain ? on / vec2(230.0, 700.0) : on / vec2(900.0, 300.0)).r; // rain comes in walls across the wind, sand and snow in lanes along it
-	on.y += 9.0 * sin(on.x * 0.013 + 9.0 * gust); // no ribbon is straight
-	vec2 thread = texture(paper_map, (rain ? on / vec2(150.0, 60.0) : on / vec2(weather_falls.y > 3.5 ? vec2(330.0, 36.0) : vec2(420.0, 52.0))) + 0.37).rg;
-	float thick = rain ? smoothstep(0.42, 0.70, 0.7 * gust + 0.3 * thread.r) : smoothstep(0.34, 0.66, gust) * smoothstep(0.30, 0.74, thread.r) * (0.70 + 0.60 * thread.g);
-	return vec4(vec3(0.70 + 0.75 * thread.r), clamp(thick, 0.0, 1.0));
+	on.y += 5.0 * sin(on.x * 0.011 + 3.0 * gust); // no ribbon is straight
+	vec2 thread = texture(paper_map, (rain ? on / vec2(150.0, 60.0) : on / vec2(weather_falls.y > 3.5 ? vec2(380.0, 27.0) : vec2(460.0, 34.0))) + 0.37).rg;
+	float thick = rain ? smoothstep(0.42, 0.70, 0.7 * gust + 0.3 * thread.r) : smoothstep(0.30, 0.72, gust) * smoothstep(0.22, 0.88, thread.r) * (0.35 + 1.30 * thread.g);
+	return vec4(vec3(0.62 + 0.55 * thread.r + 0.35 * thread.g), clamp(thick, 0.0, 1.0));
 }
 
 // In thick fog the known land lies in white, too. There the clouds of the unknown are much darker, so that one look tells them apart.
