@@ -34,7 +34,7 @@ public static class Coarser
             if (places.TryGetValue(place, out int same)) root[c] = Root(same); else places[place] = c;
         }
         for (int t = 0; t < corners.Length; t += 3) { root[Root(corners[t])] = Root(corners[t + 1]); root[Root(corners[t + 1])] = Root(corners[t + 2]); }
-        int[][] pieces = [.. Enumerable.Range(0, corners.Length / 3).GroupBy(t => Root(corners[3 * t])).Select(piece => (int[])[.. piece.SelectMany(t => corners[(3 * t)..(3 * t + 3)])]).OrderByDescending(Skin)];
+        int[][] pieces = [.. Enumerable.Range(0, corners.Length / 3).GroupBy(t => Root(corners[3 * t])).Select(piece => (int[])[.. piece.SelectMany(t => corners[(3 * t)..(3 * t + 3)])]).OrderByDescending(piece => Skin(piece) * Tells(piece))];
 
         // On which side a triangle of this shape is seen.
         float side = Math.Sign(Enumerable.Range(0, corners.Length / 3).Sum(t => (at[corners[3 * t + 1]] - at[corners[3 * t]]).Cross(at[corners[3 * t + 2]] - at[corners[3 * t]]).Dot(faces[corners[3 * t]])));
@@ -57,6 +57,9 @@ public static class Coarser
         var coarse = new ArrayMesh();
         Handed.Surface(coarse, shape);
         return coarse;
+
+        // What he holds and what is on his back tells what he is, and without head, shins and feet he is no man; his fingers tell nothing (the bones of tools/soldiers/rig.py). What comes last is left out when there are too many.
+        float Tells(int[] piece) => ((int)(knows[piece[0]].X + 0.02f) % 32) switch { 3 or 16 or 17 or 18 or 11 or 12 or 14 or 15 => 2, 6 or 9 => 0.5f, _ => 1 };
 
         float Skin(int[] piece)
         {
