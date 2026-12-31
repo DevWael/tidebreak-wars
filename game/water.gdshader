@@ -272,7 +272,7 @@ void fragment() {
 	if (iced > 0.0) colour = mix(colour, SNOW * 1.15 * dim, iced * weather.y * 0.7);
 	float mist = 0.0;
 	if (mist_colour.a > 0.0) mist = mist_over(place.xz, level, sheet.a) * mix(1.0, 0.45, weather_falls.x); // rain leaves the sea its depth
-	if (dawn > 0.0) colour = mix(colour, vec3(dot(sky_far, vec3(0.33))) * vec3(0.92, 0.95, 1.0), dawn * dawn_mist(above, uneven) * smoothstep(0.2, 2.0, low));
+	if (dawn > 0.0) colour = mix(colour, vec3(dot(sky_far, vec3(0.33))) * vec3(0.92, 0.95, 1.0), 0.62 * dawn * dawn_mist(above, uneven) * smoothstep(0.2, 2.0, low));
 	colour = under_clouds(colour, fog.x);
 	ALBEDO = remembered(colour, fog.y) * (1.0 - covered) * (1.0 - mist);
 	ALPHA = mix(clamp(mix(cover, 0.95, foam) * smoothstep(0.0, 0.05, depth), 0.75 * stripe, 1.0), 1.0, max(max(covered, iced), mist * smoothstep(0.0, 0.05, depth)));
