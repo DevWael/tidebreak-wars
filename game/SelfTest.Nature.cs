@@ -16,7 +16,7 @@ public partial class SelfTest
             Landscape land = Landscape.Of(title);
             Planting planting = Planting.Of(land);
             Planting.Plant[] grown = [.. planting.Groups.Where(g => g.Kind is not ("drift" or "kelp")).SelectMany(g => g.Plants)];
-            Landscape.Thing[] wanted = [.. land.Things.Where(t => Flora.IsPlant(t.Name))];
+            Landscape.Thing[] wanted = [.. land.Things.Where(t => Flora.IsPlant(t.Name)), .. land.Worked.Trees];
             plants += grown.Length;
             kinds = Math.Max(kinds, planting.Groups.Select(g => g.Kind).Distinct().Count());
             // The same number, and each of them on its own spot: units see and hide as the map says, so the picture may not differ.

@@ -119,6 +119,10 @@ public partial class Stage(Main main, string folder) : Node
                     string[] places = list.Split(';'), place = places[n % places.Length].Split(',');
                     battle.Match.Give(new Command(0, kind == "go" ? OrderKind.Move : OrderKind.ForceFire, world.Map.CellAt((int)(place[0].ToFloat() * 1000), (int)(place[1].ToFloat() * 1000)), -1, [world.IdOf(unit)]));
                 }
+        // --march="FIRST,COUNT,X,Z;...": so many of --units from this number on get one order together. --without=Queues: the crews without that habit, to compare.
+        if (Option("without", "") is { Length: > 0 } habit) world.Unlearn(habit);
+        foreach (string[] group in Option("march", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(g => g.Split(',')))
+            battle.Match.Give(new Command(world.Player[units[group[0].ToInt()]], OrderKind.Move, world.Map.CellAt((int)(group[2].ToFloat() * 1000), (int)(group[3].ToFloat() * 1000)), -1, [.. units.Skip(group[0].ToInt()).Take(group[1].ToInt()).Select(world.IdOf)]));
         // --aimed="N,M;...": the unit with the number N in --units shoots at the one with the number M.
         void Aims()
         {

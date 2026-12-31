@@ -37,20 +37,30 @@ public partial class Undergrowth : Node3D
         Layer("flowers", hue, Sizes[3], Flower, 1, 0.85f);
         Layer("flowers", hue + 1, Sizes[4], Flower, 1, 0.85f);
         Layer("crop", 0, Sizes[5], Crop, 0, 0.25f);
+        if (terrain.Land.Worked.Fields.Any(f => f.Crop is Game.Crop.Wheat or Game.Crop.Rape or Game.Crop.Rice or Game.Crop.RiceGold or Game.Crop.Young or Game.Crop.Stubble)) Corn();
 
         void Layer(string kind, int shape, (int Across, int Along, float Loose) size, float[] likes, float patches, float blend)
         {
             Vector4[] dunes = new Vector4[2];
             float[] here = [.. terrain.Land.Palette.Select(p => p == 255 ? 0 : likes[p])];
-            (int across, int along, float loose) = size;
             if (likes == Grass) // sand carries it above the highest water only. Marram grass holds the dunes of the Wadden Sea
             {
                 int n = Array.IndexOf(terrain.Land.Palette, (byte)0);
                 if (n >= 0) dunes[n / 4][n % 4] = terrain.Land.Id == "wadden-sea" ? 1 : 0.08f;
             }
             if (here.Max() < 0.02f) return; // nothing on this map carries it
+            Plant(PlantShapes.Of(kind).Mesh(shape, 1), size, patches, blend, here, dunes, kind == "crop");
+        }
+
+        // Corn stands thick, so a clump of it has few and simple stalks.
+        void Corn() => Plant(Stalks(), Sizes[6], 0, 0, new float[8], new Vector4[2], false).SetShaderParameter("sown", 1f);
+
+        ShaderMaterial Plant(Mesh mesh, (int Across, int Along, float Loose) size, float patches, float blend, float[] here, Vector4[] dunes, bool rows)
+        {
+            (int across, int along, float loose) = size;
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://undergrowth.gdshader") };
             terrain.TeachGround(paint);
+            paint.SetShaderParameter("field_map", terrain.Land.FieldPicture());
             paint.SetShaderParameter("leaves", Scenery.LeafPictures);
             paint.SetShaderParameter("likes_0", new Vector4(here[0], here[1], here[2], here[3]));
             paint.SetShaderParameter("likes_1", new Vector4(here[4], here[5], here[6], here[7]));
@@ -60,12 +70,44 @@ public partial class Undergrowth : Node3D
             paint.SetShaderParameter("side", Square);
             paint.SetShaderParameter("patches", patches);
             paint.SetShaderParameter("blend", blend);
-            if (kind == "crop") paint.SetShaderParameter("broad", 8f);
-            var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = PlantShapes.Of(kind).Mesh(shape, 1), InstanceCount = across * along };
+            if (rows) paint.SetShaderParameter("broad", 8f);
+            var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = across * along };
             group.Buffer = ListOf(across, along, loose);
             _layers.Add((group, paint));
             AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-1000, -50, -1000), new Vector3(terrain.Land.Wide + 2000, 150, terrain.Land.High + 2000)) });
+            return paint;
         }
+    }
+
+    /// <summary>A clump of eight stalks over a good metre. The colours say what those of the plants say: how bright, whose luck, how high up, and that it is a leaf.</summary>
+    private static ArrayMesh Stalks()
+    {
+        var dice = new Random(7);
+        var places = new List<Vector3>();
+        var ways = new List<Vector3>();
+        var spots = new List<Vector2>();
+        var colours = new List<Color>();
+        for (int n = 0; n < 8; n++)
+        {
+            float x = (dice.NextSingle() - 0.5f) * 1.35f, z = (dice.NextSingle() - 0.5f) * 1.35f, turn = dice.NextSingle() * Mathf.Tau, high = 0.78f + 0.3f * dice.NextSingle(), luck = dice.NextSingle();
+            Vector3 side = new Vector3(Mathf.Cos(turn), 0, Mathf.Sin(turn)) * 0.17f, top = new((dice.NextSingle() - 0.5f) * 0.36f, high, (dice.NextSingle() - 0.5f) * 0.36f), foot = new(x, 0, z);
+            foreach ((Vector3 at, float up) in (ReadOnlySpan<(Vector3, float)>)[(foot - side * 0.7f, 0), (foot + side * 0.7f, 0), (foot + top * 0.72f + side, 0.72f), (foot - side * 0.7f, 0), (foot + top * 0.72f + side, 0.72f), (foot + top - side * 0.4f, 1)])
+            {
+                places.Add(at);
+                ways.Add(Vector3.Up);
+                spots.Add(Vector2.Zero);
+                colours.Add(new Color(1, luck, up, 1));
+            }
+        }
+        var data = new Godot.Collections.Array();
+        data.Resize((int)Mesh.ArrayType.Max);
+        data[(int)Mesh.ArrayType.Vertex] = places.ToArray();
+        data[(int)Mesh.ArrayType.Normal] = ways.ToArray();
+        data[(int)Mesh.ArrayType.TexUV] = spots.ToArray();
+        data[(int)Mesh.ArrayType.Color] = colours.ToArray();
+        var mesh = new ArrayMesh();
+        Handed.Surface(mesh, data);
+        return mesh;
     }
 
     // Where the plants of one layer stand in the square. It is the same on every map, so it is worked out once, beside the menu.
@@ -96,7 +138,7 @@ public partial class Undergrowth : Node3D
     }
 
     public static void MakeReady() { foreach ((int across, int along, float loose) in Sizes) ListOf(across, along, loose); }
-    private static readonly (int Across, int Along, float Loose)[] Sizes = [(76, 76, 1), (52, 52, 1), (24, 24, 1), (40, 40, 1), (30, 30, 1), (56, 100, 0.12f)];
+    private static readonly (int Across, int Along, float Loose)[] Sizes = [(76, 76, 1), (52, 52, 1), (24, 24, 1), (40, 40, 1), (30, 30, 1), (56, 100, 0.12f), (100, 100, 0.8f)];
 
     /// <summary>Before the things of a picture are named.</summary>
     /// <param name="focus">Where the player looks.</param>
