@@ -30,7 +30,7 @@ public partial class BuildingModels : Node3D
     private static readonly Model[] Models =
     [
         new("concord-hq", 26, 1, default, new(8.35f, 0, -8.35f)), new("concord-power", 12, 0, default, new(0, 0, 2.4f)), new("concord-extractor", 10), new("concord-hangar", 24, 1, default, new(7, 0, 4.55f)), new("concord-navalyard", 30, 2),
-        new("concord-barracks", 16, 1), new("concord-airfield", 40, 0, default, new(9.3f, 0, -12.25f)) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), default, new(1.5f, 0.9f, 1.9f), 0.15f) { Sags = (2.6f, 0.6f, 0.30f, 1) },
+        new("concord-barracks", 16, 1), new("concord-airfield", 40, 0, default, new(9.3f, 0, -12.25f)) { Shift = new(0, 0, 4.6f) }, new("concord-skyguard", 6, 0, new(0, 2.8f, 0), new(0, 4.5f, 0), new(1.5f, 0.9f, 1.9f), 0.15f) { Sags = (2.6f, 0.6f, 0.30f, 1) },
         new("concord-radar", 13, 0, default, new(0, 9.4f, 0)), new("concord-sentinel", 8, 0, new(0, 2.6f, 0), default, new(0.5f, 0.8f, 5.1f), 0.5f) { Sags = (3.4f, 1.4f, 0.40f, 2) },
         new("ironward-bastion", 27) { Chimneys = [new(-8.5f, 18.8f, -8.5f), new(8.5f, 18.8f, -8.5f)] }, new("ironward-furnace", 16, 0, default, new(0, 0, -0.55f)) { Chimneys = [new(-4.7f, 15, -3.45f), new(0, 15, -3.45f), new(4.7f, 15, -3.45f)] }, new("ironward-extractor", 12) { Light = true, Chimneys = [new(2.05f, 9.6f, -4.75f)] }, new("ironward-hall", 20, 1) { Chimneys = [new(-7.85f, 10.4f, -4), new(7.85f, 10.4f, -4)] }, new("ironward-foundry", 28, 0, default, new(12.75f, 0, -8.2f)) { Chimneys = [new(-12.1f, 17, -8.1f), new(-7.3f, 17, -8.1f), new(-9.6f, 13.6f, -1.6f)] }, new("ironward-drydock", 30, 2, default, new(-11.2f, 0, -7.4f)) { Chimneys = [new(-2.1f, 14.5f, -9.9f), new(0.6f, 14.5f, -9.9f)] },
         new("ironward-techworks", 18, 0, default, new(0, 0, -0.9f)) { Chimneys = [new(6, 15.8f, -4.6f)] }, new("ironward-mast", 18) { Beside = "mast-apron" }, new("ironward-pillbox", 10, 0, new(0, 2.8f, 0), default, new(0, 0.6f, 4.6f), 0.4f), new("ironward-flak", 9, 0, new(0, 8, 0), default, new(0.5f, 1.1f, 4.9f), 0.3f) { Sags = (9.1f, 0.9f, 0.40f, 2) },
@@ -200,7 +200,7 @@ public partial class BuildingModels : Node3D
         int level = 0;
         while (level < Levels - 1 && size < (level == 2 && model.Light ? 220 : FinerAbove[level])) level++;
         // One that lies under the ground comes up when it has somebody to shoot at, and goes down again a little later.
-        if (model.Moves == 4) _door[slot] = Mathf.MoveToward(_door[slot], (aim != null || works || since < 3) && !asleep ? 1 : 0, _delta * 1.6f);
+        if (model.Moves == 4) _door[slot] = Mathf.MoveToward(_door[slot], (aim != null || works || since < 3) && !asleep ? 1 : 0, _delta * (since < 0.4f ? 8 : 1.6f)); // who fires is up
         float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : sag > 0 ? -sag : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
         var pose = new Color(part, kick, spins, (light > 0 || !model.Surge ? light : works ? 5 : ready ? 4 : 3) + Math.Clamp(burnt, 0, 0.99f));
         _moves[slot] = pose;

@@ -50,7 +50,7 @@ At Low: looks 13.7 to 10.9 in the base, 25 to 19.8 in the storm, and 376 to 263 
 | --- | --- | --- | --- | --- | --- | --- |
 | Calm base | 18.7 | 18.4 | 18.4 | 0.24 to 0.24 | 389,000 to 319,000 | 416 to 389 |
 | Battle of 300 | 31.3 | 32.2 | 31.1 | 1.48 to 1.67 | 848,000 to 830,000 | 337 to 303 |
-| Storm at night | 36.8 | 37.6 | NIGHT | 1.46 to 1.63 | 849,000 to 832,000 | 314 to 281 |
+| Storm at night | 36.8 | 37.6 | about 36.5, not counted again | 1.46 to 1.63 | 849,000 to 832,000 | 314 to 281 |
 | Village | 18.9 | 18.3 | 18.3 | 0.10 to 0.11 | 687,000 to 475,000 | 701 to 609 |
 
 - **What they cost in a battle:** mud and dust on the vehicles 0.55 looks, the wet line where a hull meets the sea 0.56, more marks on the sea 0.2, wider wakes 0.16. The village got cheaper, because small things of the land are no longer drawn from far away.

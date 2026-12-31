@@ -43,11 +43,12 @@ public partial class Battle
         }
         // Nothing in the air: it is there at once.
         if (found == 0) rounds[found++] = new Effects.Round(to, 0, Math.Max(0.05f, gun.FlightTicks((int)(from.DistanceTo(to) * 1000)) * (float)TickLength));
-        _effects.Squad = Now.Kind[unit] == Mover.Foot && Now.Figures[unit] > 1; // the last man shoots alone
+        _effects.Barrels = Now.Kind[unit] == Mover.Foot ? _units.Barrels : null; // what a man holds is no gun of a tank
         _effects.Naval = Now.Kind[unit] == Mover.Ship;
         _effects.Aloft = flies;
         _effects.Shot(gun, dress, from, to, rounds[..found]);
         _effects.Naval = _effects.Aloft = false;
+        _effects.Barrels = null;
         if (gun.Flight is Flight.Shell or Flight.Lob && Effects.Might(gun) >= 1.2f) Jolt(from, 1 + Effects.Might(gun) * 0.45f); // one feels a great gun, within the setting for it
     }
 
@@ -68,6 +69,7 @@ public partial class Battle
         Vector3 end = shot.To;
         if (flying.Target >= 0 && Now.Alive[flying.Target] && Now.Kind[flying.Target] == Mover.Air) end.Y = PlaceOf(flying.Target).Y;
         Vector3 here = MissileModels.Between(gun, flying.Muzzle, end, part, flying.Seed, flying.Steep), next = MissileModels.Between(gun, flying.Muzzle, end, part + 0.02f, flying.Seed, flying.Steep), way = (next - here).Normalized();
+        if (gun.Id == "harpoons" && Dressing.Shows) { DrawHarpoon(flying, end, part, shot.Team == Sides.Own, gun); return; }
         // It runs under the surface. From above that would hide it, so there it only goes down when a camera is in the water too.
         bool dives = gun.Flight == Flight.Torpedo && _dive is { Near: true };
         if (dives) { here.Y -= 1.3f * Math.Min(1, part * 7); _dive!.Machines.Run(here, way, (float)(_wet * 21 % Math.Tau), shot.Team == Sides.Own); }
@@ -79,6 +81,25 @@ public partial class Battle
         _terrain.Trails.Track(here);
         if (shot.Team == Sides.Own && (_torpedo.Tick < Now.Tick - 1 || shot.Start <= _torpedo.Start)) _torpedo = (Now.Tick, shot.Start, here, way, end);
         if (delta > 0 && here.Y < WaterLevel && flying.Last != before) Stir(here - way * 2.8f, (before - way * 2.8f) with { Y = here.Y }, 0);
+    }
+
+    /// <summary>An iron shaft that flies over the water and pulls its rope behind it. docs/air-sea-guns.md</summary>
+    private void DrawHarpoon(Flying flying, Vector3 end, float part, bool ours, Weapon gun)
+    {
+        Vector3 At(float share) => flying.Muzzle.Lerp(end + Vector3.Up * 0.8f, share) + Vector3.Up * flying.Muzzle.DistanceTo(end) * 0.05f * 4 * share * (1 - share);
+        Vector3 head = At(part), way = (At(part + 0.02f) - head).Normalized(), tail = head - way * 3.4f;
+        _missiles.Draw(gun, head, way, ours);
+        _domes.Cable(tail, head, 0.22f);
+        // The rope hangs a little.
+        Vector3 last = flying.Muzzle;
+        for (int n = 1; n <= 4; n++)
+        {
+            float share = n / 4f;
+            Vector3 next = flying.Muzzle.Lerp(tail, share) + Vector3.Down * 0.05f * flying.Muzzle.DistanceTo(tail) * 4 * share * (1 - share);
+            _domes.Cable(last, next, 0.07f);
+            last = next;
+        }
+        flying.Last = head;
     }
 
     private (int Tick, int Start, Vector3 Place, Vector3 Way, Vector3 To) _torpedo = (-100, 0, default, default, default);
