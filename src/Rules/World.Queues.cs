@@ -206,7 +206,8 @@ public sealed partial class World
         if (units.Length < Front || !Has(units[0], Wit.Queues) || Kind[units[0]] is Mover.Air or Mover.Fixed) return null;
         long x = 0, y = 0;
         foreach (int i in units) { x += X[i]; y += Y[i]; }
-        long dx = Map.CentreX(target) - x / units.Length, dy = Map.CentreY(target) - y / units.Length, far = Numbers.Sqrt(dx * dx + dy * dy);
+        // Rounded towards the group and not towards the corner of the map, so that both sides get the same.
+        long dx = (Map.CentreX(target) * (long)units.Length - x) / units.Length, dy = (Map.CentreY(target) * (long)units.Length - y) / units.Length, far = Numbers.Sqrt(dx * dx + dy * dy);
         if (far < 15_000) return null;
         (dx, dy) = (dx * 1000 / far, dy * 1000 / far);
         int row = Math.Max(1, Numbers.Sqrt(units.Length));

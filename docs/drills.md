@@ -221,8 +221,8 @@ Orders and abilities, each in a short scene of its own: `src/SpeedTest/OrderDril
 
 | | Before | Now |
 | --- | --- | --- |
-| Silly points in 719 scenes with orders | 788 | **51** |
-| Units that did not do what they were told | 34 | **12**, all in the army of 40, never more than 3 in one scene |
+| Silly points in 719 scenes with orders | 788 | **53** |
+| Units that did not do what they were told | 34 | **13**, all in the army of 40, never more than 3 in one scene |
 | Promises of abilities not kept, of 401 | 12 | **0** |
 | Afterburner and Low Pass used by crews in 20 matches on Hard | 0 times | 112 times |
 
@@ -238,9 +238,13 @@ Before is the same drill with `Wit.Obeys` taken away (`duties without=Obeys`, `a
 | 4 | No jet used Afterburner or Low Pass by itself: 83 jets in 20 matches, 0 times | The crews of jets only knew abilities that load faster | Afterburner after another aircraft that is far, or out of the fire when badly hurt; Low Pass just before the bombs fall (`ConsiderHurry`) |
 | 5 | A mixed group in a line stood in heaps: 6 of 40 more than 9 m off the line | Each kind of unit took the whole line for itself | All share one line, in the order in which they stand already |
 | 6 | In an attack of 40, one to four Riflemen stood behind the others and never shot, in 12 of 21 scenes | All chose the same nearest place in reach | Each takes a free place of its own (`OwnFiringPlace`). One or two still find none in 6 of 21 scenes |
-| 7 | Field Workshop with nobody hurt, and Curtain Up with nobody to copy, did nothing and were used up for 40 and 45 seconds | Nobody asked | They stay ready |
+| 7 | Field Workshop with nobody hurt, and Curtain Up with nobody to copy, did nothing and were used up for 40 and 45 seconds | Nobody asked | They stay ready, and the button only makes the sound for "not possible now" |
 | 8 | Computers on Hard hardly dug in: 238 squads, 6 times | What it is worth was measured for a tank that locks down for reach | A squad that guards digs in when somebody shoots at it, if its crew may (Hard and Admiral; people have to allow it) |
-| 9 | Cover Tracks: "Nobody finds the hacker", and everybody near saw him | The card was wrong. The rule is meant so: guards beside him can stop him | The card says what it does: "A hacked building cannot trace the hacker for 10 seconds", in all languages |
+| 9 | Cover Tracks: "Nobody finds the hacker", and everybody near saw him | The card was wrong. The rule is meant so: guards beside him can stop him, and he is only not traced by the building | The card says what it does: "Only those close by find the hacker for 10 seconds", in all languages |
+
+**Repaired with it, from the drills for moving:** the softer push between friends in a narrow place also worked between enemies. Two tanks that met head on slipped past each other and drove off half dead instead of fighting it out. An enemy blocks the way again.
+
+**Matches:** 40 on Hard on each of two coasts, with these habits against without them: Storm Coast 17 to 14 (9 open after an hour), Nile Delta 20 to 20. That was before the repair of the push between enemies, which both sides had alike.
 
 **Two rows of the first table were no faults.** Three engineers sent to one building: in a match only the first one is used up, because the building changes hands at once; the drill had left that out. And Star Shell of the Groundswell works, but computers send that ship where there is nothing to light up: in 20 matches it had no known enemy building within 160 m for 76 % of the time. That is a question for the computer, not for the ability.
 
