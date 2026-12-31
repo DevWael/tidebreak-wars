@@ -34,6 +34,8 @@ Red lanterns, a gold fan, rockets like pencils in a box. It shoots at the ground
 - In the middle of the base.
 - Together with a [Pillbox](Pillbox) for the tanks.
 
+![Firework Battery in battle](images/battle-firework-battery.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

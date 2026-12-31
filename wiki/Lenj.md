@@ -38,6 +38,8 @@ Carved wood, a high bow, patched sails, and between them barrels with rockets. O
 - Stay behind and shoot with the rockets.
 - Protect the mother. Without her the boats do not grow back.
 
+![Lenj in battle](images/battle-lenj.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

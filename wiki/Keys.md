@@ -1,6 +1,8 @@
 **All of them can be changed under Settings, Controls. The letters here are those of a new game.**
 
-On a Mac, Alt is Option.
+They follow the manual of Red Alert 3, with three differences: **T** takes the same type, **W** opens the soldiers, **O** takes all units on the screen. The settings also have a ready-made set with the original keys. Each action can have two keys.
+
+On a Mac, Alt is Option. On a MacBook two fingers move the map, a pinch zooms, and a click with two fingers gives the order.
 
 ## Twelve that are enough
 
@@ -27,8 +29,14 @@ On a Mac, Alt is Option.
 | **Shift + order** | One order after the other |
 | **Ctrl + click** | Fire at that place |
 | **Right-click on a friend** | Protect it |
+| **Alt held, and clicks** | One place after the other |
+| **D held, and clicks** | Drive backwards, over as many places as you like |
+| **Right button held, and move** | Move the view fast |
+| **Wheel held, and move** | Turn the view |
 | **Both buttons, and drag** | They stand along the line |
 | **Double click** | All of this kind on the screen |
+
+You can also give orders with the left button, as in older games. The settings have it on the page Mouse.
 
 ## Select
 
@@ -36,7 +44,9 @@ On a Mac, Alt is Option.
 | --- | --- |
 | **Q** | The whole army |
 | **O** | All units on the screen, twice: all |
+| none at first | All units on the map |
 | **T** | Same type on the screen, twice: all |
+| none at first | Same type on the map |
 | **Tab** | Next unit type |
 | **Shift + Tab** | Previous unit type |
 
@@ -47,6 +57,7 @@ On a Mac, Alt is Option.
 | **A** | Attack-move | Click a place. They fight on the way |
 | **D** | Reverse | Click a place. They drive backwards |
 | **G** | Move, never attack | Click a place. They do not attack |
+| none at first | Fire at that place |  |
 | **M** | Patrol | Click a place. Shift: more places |
 | **/** | Escort | Click a friendly unit. They protect it |
 | **S** | Stop |  |
@@ -128,7 +139,7 @@ What units do when nobody gives an order.
 
 ## Controller
 
-The whole game works with a controller. Press any button on it and the signs on the screen change. Move the mouse, and it is the mouse again. The table is for a controller of Xbox. No real one has been tried yet, so tell us how it feels.
+The whole game works with a controller. Press any button on it and the signs on the screen change. Move the mouse, and it is the mouse again. The table is for a controller of Xbox. There is a layout for PlayStation too, with its own signs, and every button can be changed. No real one has been tried yet, so tell us how it feels.
 
 | Button | One press | Held |
 | --- | --- | --- |
@@ -136,7 +147,8 @@ The whole game works with a controller. Press any button on it and the signs on 
 | **Right stick** | The view | Pressed: to the last event. Pressed and moved: turn, near and far |
 | **A** | Select. Twice: all of the kind | A circle grows and takes everybody in it |
 | **X** | The order of a right-click | Go there and fight on the way |
-| **Y** | The ability. While you place a building: sea legs | |
+| **Y** | The ability. While you place a building: sea legs | All units on the screen. Again: all on the map |
+| **Touch field** (PlayStation) | All units on the map | |
 | **B** | One step back | |
 | **LB** | The whole army | The wheel of orders |
 | **RB** | Takes the building that is ready | The wheel for building |

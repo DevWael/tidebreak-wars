@@ -84,7 +84,7 @@ public partial class Terrain
             part.Tell("dawn", Dawn * (1 - _overcast));
         }
         // Under a grey sky there are no shadows of single clouds, and at night only the moon throws weak ones.
-        float dark = Video.Has(Setting.Water) ? (Hour.IsDay ? 0.34f : 0.20f) * Math.Max(0, 1 - 1.6f * _overcast) : 0;
+        float dark = Video.Has(Setting.Water) ? (Hour.IsDay ? (_oldLight ? 0.34f : 0.46f) : 0.20f) * Math.Max(0, 1 - 1.6f * _overcast) : 0;
         LayClouds(CloudShade = new Vector4((float)(_drift * _wind.X % Clouds), (float)(_drift * _wind.Y % Clouds), dark, 1f / Clouds));
     }
 
@@ -124,6 +124,7 @@ public partial class Terrain
         float pitch = look.Sun?[0] ?? -44, yaw = look.Sun?[1] ?? -92;
         _sun.RotationDegrees = new Vector3(Mathf.Lerp(pitch, Math.Max(pitch, -27), warm), yaw - 26 * early + 24 * late, 0);
         _hour = new HourLight(look.SunEnergy * (1 + 0.06f * warm), new Color(look.SunColour).Lerp(Evening, 0.52f * warm), 1 - 0.12f * warm, 1, true);
+        if (!_oldLight && Telling.Renderer != "gl_compatibility") Daylight(warm);
         Darken(0, Colors.White, 1, 0);
     }
 }
