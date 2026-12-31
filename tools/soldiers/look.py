@@ -80,6 +80,8 @@ def main():
     kept, skins = {}, {}
     for name in names:
         name, _, how = name.partition(":")
+        name, _, man = name.partition("@")    # NAME@2: the second of the squad
+        one = int(man or option("one", "1"))
         file = Path(folder) / name
         if name not in kept:
             kept[name] = read(file.with_suffix(".glb"), level)
@@ -118,7 +120,7 @@ def main():
             skins[name] = looks
         points, normals, uv, extra, faces = kept[name]
         which = (extra[:, 1] // 8).astype(int)
-        shown = (which == 0) | (which == one) | (which == 4) & (one != 1) | (which == 5) & (one != 2)
+        shown = (which == 0) | (which == one) | (which == 4) & (one != 1) | (which == 5) & (one != 2) | (which == 6) & (one in (1, 4)) | (which == 7) & (one == 4)
         faces = faces[shown[faces[:, 0]]]
         if how:
             style, move, part = how.split("/")
