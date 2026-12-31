@@ -213,6 +213,9 @@ public partial class Sounds : Node3D
         return false;
     }
 
+    /// <summary>The last of them, for the self-test.</summary>
+    public string LastPlayed { get; private set; } = "";
+
     /// <summary>A sound without a place, such as a button or a siren.</summary>
     /// <param name="rest">For so many seconds after itself it is not played again.</param>
     public void Play(string name, double rest = 0)
@@ -227,6 +230,7 @@ public partial class Sounds : Node3D
         if (player.Stream != clip) player.Stream = clip;
         player.VolumeDb = sound.Row.Level;
         player.Play();
+        LastPlayed = name;
     }
 
     private const float AlarmFades = 0.5f;

@@ -1,0 +1,212 @@
+{
+ "base": {
+  "clear": 7,
+  "lean": 6,
+  "fits": 6,
+  "right": 7,
+  "picture": 7,
+  "worst": "The selection panel is a large, nearly empty box with one tiny flag.",
+  "change": "Shrink the foundry panel to its picture, name and health.",
+  "broken": "Both Arabic pictures: the health number shows only 3700, the second half is missing at the screen edge. English: \"water\" stands alone on a line in the tooltip; Arabic: one lonely word in the description."
+ },
+ "coast-new": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 6,
+  "right": 8,
+  "picture": 8,
+  "worst": "With large letters the panel covers the right part of the map.",
+  "change": "Shrink and shift the map so the panel never covers it.",
+  "broken": "Both 1280 x 720 pictures: the panel lies over the map; English loses the name Amber Dunes and Arabic loses the name Stone Ford."
+ },
+ "credits": {
+  "clear": 7,
+  "lean": 6,
+  "fits": 6,
+  "right": 4,
+  "picture": 6,
+  "worst": "Arabic credits are mostly English sentences in tiny letters.",
+  "change": "Translate every sentence that is not a name or licence into Arabic.",
+  "broken": "Both Arabic pictures: whole English sentences remain. Arabic 1280 x 720: headings are not in line with the text below, and \"rearranged.\" stands alone on a line. English 1280 x 720: the web address breaks in two."
+ },
+ "help": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 7,
+  "right": 8,
+  "picture": 8,
+  "worst": "The lines under the pictures are tiny and grey at 1920 x 1080.",
+  "change": "Make the lines under the pictures larger and brighter.",
+  "broken": "Lonely words: \"itself.\" and \"enemy.\" in English 1920 x 1080, \"slow.\" in English 1280 x 720, one last word in both Arabic pictures."
+ },
+ "isle-wakes": {
+  "clear": 5,
+  "lean": 7,
+  "fits": 6,
+  "right": 8,
+  "picture": 6,
+  "worst": "The isle diagram is a crowd of equal green rings; nothing leads.",
+  "change": "Highlight the one part to hit now and dim all others.",
+  "broken": "Both 1280 x 720 pictures: the tide panel covers the walking isle. Build pictures are cropped to thin strips there."
+ },
+ "late-chosen": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 7,
+  "right": 8,
+  "picture": 7,
+  "worst": "The orders, unit groups and shop all ask for the eye equally.",
+  "change": "Make the chosen group and its main order clearly stronger than the rest.",
+  "broken": "Both Arabic pictures: the group tag \"1 x21\" still runs left to right and sits far from the panel start at the right."
+ },
+ "medal-art": {
+  "clear": 4,
+  "lean": 3,
+  "fits": 2,
+  "right": 2,
+  "picture": 6,
+  "worst": "With large letters the last row and last column fall off the screen.",
+  "change": "Fit all 24 medals on the page and show each only once.",
+  "broken": "Both 1280 x 720 pictures: the sixth column is missing and the bottom row is cut with no names. Both Arabic pictures: order runs left to right. Every medal is shown four times; no title and no way back."
+ },
+ "mouse": {
+  "clear": 7,
+  "lean": 6,
+  "fits": 7,
+  "right": 5,
+  "picture": 6,
+  "worst": "In Arabic the drawing puts mouse and trackpad under the wrong columns.",
+  "change": "Swap the two halves of the drawing in Arabic.",
+  "broken": "Both Arabic pictures: mouse settings are right but the mouse drawing is left; the three trackpad drawings also run left to right."
+ },
+ "own-new": {
+  "clear": 5,
+  "lean": 6,
+  "fits": 7,
+  "right": 8,
+  "picture": 6,
+  "worst": "A gold DONE leads although the real choice is a map or size.",
+  "change": "Replace the gold DONE with a small close cross.",
+  "broken": ""
+ },
+ "parts": {
+  "clear": 3,
+  "lean": 3,
+  "fits": 6,
+  "right": 6,
+  "picture": 5,
+  "worst": "A pile of loose buttons and samples with no purpose for a player.",
+  "change": "Group the samples by kind and fill the empty lower half.",
+  "broken": "Both Arabic pictures: the title PARTS stays in English. The middle panel is nearly half empty in all four pictures."
+ },
+ "power-1-enough": {
+  "clear": 6,
+  "lean": 7,
+  "fits": 6,
+  "right": 8,
+  "picture": 7,
+  "worst": "The talk box leaves one lonely word on its second line.",
+  "change": "Widen the talk box so the sentence fits on one line.",
+  "broken": "Lonely last word in the talk box in all four pictures. Both Arabic pictures: the sign above the word for low water touches the top edge of the screen."
+ },
+ "rebuild": {
+  "clear": 8,
+  "lean": 5,
+  "fits": 7,
+  "right": 8,
+  "picture": 7,
+  "worst": "The same order to build stands twice, plus a long bar of keys.",
+  "change": "Hide the key bar while the loss warning is shown.",
+  "broken": "Both Arabic pictures: the sign above the word for low water touches the top edge of the screen."
+ },
+ "rival-lost": {
+  "clear": 8,
+  "lean": 6,
+  "fits": 8,
+  "right": 7,
+  "picture": 8,
+  "worst": "The panel mixes flags, a graph with no name, a quote and scores.",
+  "change": "Take the row of rival flags out of this panel.",
+  "broken": "Both Arabic pictures: the play triangle beside \"continue on medium\" points right, away from its words."
+ },
+ "saves-empty": {
+  "clear": 5,
+  "lean": 6,
+  "fits": 3,
+  "right": 8,
+  "picture": 3,
+  "worst": "A huge empty box with three small words in the middle.",
+  "change": "Replace the empty box with a large picture and one button to play.",
+  "broken": "The page is almost completely empty in all four pictures."
+ },
+ "sharp-begin": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 4,
+  "right": 7,
+  "picture": 6,
+  "worst": "In the small pictures a gold arrow lies on top of the goals.",
+  "change": "Keep the gold direction arrows clear of every panel.",
+  "broken": "Both 1280 x 720 pictures: a gold arrow covers the goal panel. Both English pictures: \"No raider is left\" runs into \"0 / 6\" without a gap. Arabic: the sign above low water touches the top edge."
+ },
+ "start-all": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 7,
+  "right": 8,
+  "picture": 8,
+  "worst": "The warning strip lies across the middle of the map and hides land.",
+  "change": "Move the near-start warning off the map, under the map name.",
+  "broken": ""
+ },
+ "start-isle": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 8,
+  "right": 8,
+  "picture": 9,
+  "worst": "The walking island is named twice, on its picture and under Rules.",
+  "change": "Remove the small line under Rules.",
+  "broken": ""
+ },
+ "start": {
+  "clear": 8,
+  "lean": 8,
+  "fits": 8,
+  "right": 8,
+  "picture": 8,
+  "worst": "The enemy half is one grey shadow and looks dead beside Egypt.",
+  "change": "Give the surprise enemy a coloured, lively picture instead of a grey shadow.",
+  "broken": ""
+ },
+ "together-guest-coast": {
+  "clear": 6,
+  "lean": 7,
+  "fits": 8,
+  "right": 8,
+  "picture": 8,
+  "worst": "The big button WAIT FOR ME hides that you are ready and waiting.",
+  "change": "Show the ready state large on the button and make cancelling small.",
+  "broken": ""
+ },
+ "together-list": {
+  "clear": 6,
+  "lean": 5,
+  "fits": 6,
+  "right": 8,
+  "picture": 6,
+  "worst": "The country window is crammed with six rows and hides the map.",
+  "change": "Put all five levels in one row and drop the taken colours.",
+  "broken": "Arabic 1920 x 1080: the window covers the map name and leaves only a piece of its arrow showing."
+ },
+ "victory-medal": {
+  "clear": 8,
+  "lean": 6,
+  "fits": 8,
+  "right": 8,
+  "picture": 7,
+  "worst": "The new medals are tiny and lost in a crowded panel.",
+  "change": "Make the two medals twice as large and drop the graph below them.",
+  "broken": ""
+ }
+}

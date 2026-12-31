@@ -53,6 +53,8 @@ public partial class UnitModels
     public static bool NeedsLid(UnitType type) => _limbs.GetValueOrDefault(type.Model) is { Looks: not null } limbs && limbs.Parts.All(l => l.By != 0);
     public static bool Turning(UnitType type) => _limbs.GetValueOrDefault(type.Model)?.Parts.Any(l => l.By == 1) ?? false;
     public static bool HasTool(UnitType type) => _limbs.GetValueOrDefault(type.Model)?.Parts.Any(l => l.By == 2) ?? false;
+    /// <summary>Its tool is what it fires from: it rises when there is something to fire at.</summary>
+    public static bool Raises(UnitType type) => type.Model == "thunderhead";
     public static bool TurnsItsGun(UnitType type) => _models.TryGetValue(type.Model, out int m) && Models[m] is { Turns: true, Lifts: 0, Style: "" };
     public static Rolls? RollsOf(UnitType type) => _rolls.GetValueOrDefault(type.Model);
     /// <summary>The tracks it leaves: how far from its middle, and half of how broad, in m. Wheels leave thin ones.</summary>

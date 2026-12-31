@@ -134,6 +134,68 @@ public class ThoughtTests
         return wasted;
     }
 
+    /// <summary>Whoever has clearly won and waits for dry ground sends his hovercraft over the water.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_one_who_has_won_comes_over_the_water(bool thinks)
+    {
+        var match = new Match(MatchSetup.Bases(5, BotLevel.Admiral).With("russia", "germany") with { Map = "Storm Coast", Sea = SeaSpeed.Slow, MapKnown = true });
+        World world = match.World;
+        int me = Enumerable.Range(0, match.Players.Length).First(p => match.BuilderOf(p) != null);
+        Builder builder = match.BuilderOf(me)!;
+        Set(builder, "_thoughts", thinks ? Thought.All : Thought.All & ~Thought.Waves);
+        while (match.Winner < 0 && (world.Tick < 10 * 60 * Tide.TicksPerSecond || world.Map.Clock.Phase(world.Tick) != TidePhase.Flood)) { Mend(world, me); match.Step(); }
+        Assert.True(match.Winner < 0);
+        Put(world, world.Types.Find("mule"), (byte)me, world.Map.Home(world.StartOf(me), Mover.Land), 40);
+        int[] wings = (int[])typeof(Builder).GetField("_wing", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(builder)!;
+        int most = 0;
+        for (int t = 0; t < 20 * Tide.TicksPerSecond && match.Winner < 0; t++)
+        {
+            Set(builder, "_endsUntil", world.Tick + 60 * Tide.TicksPerSecond);
+            Mend(world, me);
+            match.Step();
+            most = Math.Max(most, Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Player[i] == me && wings[i] == 8));
+        }
+        Assert.True(thinks ? most >= 20 : most == 0, $"{most} went over the water");
+    }
+
+    /// <summary>On a large coast one gun used to be all, and always the cheapest: nine others were hardly ever seen there.</summary>
+    [Fact]
+    public void On_a_large_coast_it_builds_different_guns()
+    {
+        int with = Guns(Thought.All), without = Guns(Thought.All & ~Thought.Varies);
+        Assert.True(with > without, $"{with} types with it and {without} without");
+    }
+
+    /// <summary>The other one does nothing. So that the match does not end too early his buildings stay whole.</summary>
+    private static void Mend(World world, int me)
+    {
+        for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] != me && world.TypeOf(i).IsBuilding) world.Health[i] = world.TypeOf(i).Health * 100;
+    }
+
+    /// <summary>Different defences against the ground that one computer ever had, all matches added up.</summary>
+    private static int Guns(Thought thoughts)
+    {
+        int types = 0;
+        foreach (string country in new[] { "russia", "egypt", "iran", "germany" })
+        {
+            var match = new Match(MatchSetup.Bases(6, BotLevel.Admiral).With(country, country == "germany" ? "russia" : "germany") with { Map = "Storm Coast", Sea = SeaSpeed.Slow });
+            World world = match.World;
+            int me = Enumerable.Range(0, match.Players.Length).First(p => match.BuilderOf(p) != null);
+            Set(match.BuilderOf(me)!, "_thoughts", thoughts);
+            var had = new HashSet<int>();
+            while (world.Tick < 14 * 60 * Tide.TicksPerSecond && match.Winner < 0)
+            {
+                Mend(world, me);
+                match.Step();
+                if (world.Tick % 100 == 0) for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == me && world.TypeOf(i) is { Tab: Tab.Defences, Role: Role.Turret or Role.Defence, OnWater: false }) had.Add(world.Type[i]);
+            }
+            types += had.Count;
+        }
+        return types;
+    }
+
     private static int Batteries(Thought thoughts)
     {
         var match = new Match(MatchSetup.Bases(5, BotLevel.Admiral).With("germany", "russia") with { Map = Map.PracticeBases, MapKnown = true, UnlimitedMoney = true });
