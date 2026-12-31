@@ -56,7 +56,9 @@ Tanks, vehicles and ships, from far. Rifles make holes in it quickly, and turret
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Guided missiles | 10 | **40** | **40** | **40** | 30 |
+| Guided missiles | 10 | **40** | **40** | **40** | 21 |
+
+- **Guided missiles:** only 70% damage to buildings.
 
 ## At low and at high water
 
