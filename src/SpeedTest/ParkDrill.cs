@@ -11,7 +11,7 @@ namespace TidebreakWars.Rules;
 internal sealed record ParkResult(string Drill, string Who, int Count, int Inside, int Tight, double Air, double Along, double Kinds, double Free, int Lost, double Wide)
 {
     /// <summary>What a player frowns at, in points for a hundred units. In a yard also that kinds are mixed and nobody gets out, in a fleet that the bows look everywhere.</summary>
-    public double Silly => (100.0 * Inside + 40.0 * (Tight - Inside) + 100.0 * Lost) / Count + (Who == "fleet" ? 0.2 * (100 - Along) : Drill.StartsWith("yard") ? 0.3 * (100 - Kinds) + 0.3 * (100 - Free) : 0);
+    public double Silly => (100.0 * Inside + 40.0 * (Tight - Inside) + 300.0 * Lost) / Count + (Who == "fleet" ? 0.2 * (100 - Along) : Drill.StartsWith("yard") ? 0.3 * (100 - Kinds) + 0.3 * (100 - Free) : 0);
     public override string ToString() => $"{Drill,-12} {Who,-16} {Count,3} | {Silly,6:F1} | {Inside,4} {Tight,5} {Air,5:F1} {Along,5:F0} {Kinds,5:F0} {Free,5:F0} {Lost,4} {Wide,5:F0}";
     public const string Head = "drill        who              how |  silly | inside tight  air along kinds  free lost  wide";
 }
@@ -37,7 +37,7 @@ internal static class ParkDrill
 
     public static List<ParkResult> RunAll(Func<string, bool>? only = null, Wit without = Wit.None)
     {
-        var jobs = (from d in All from n in _counts where only == null || only(d.Name) select (d.Name, n)).ToList();
+        var jobs = (from d in All from n in d.Name == "shoal" ? [12, 20, 30, 45] : _counts where only == null || only(d.Name) select (d.Name, n)).ToList();
         var results = new ParkResult[jobs.Count];
         Parallel.For(0, jobs.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, n => results[n] = Run(jobs[n].Name, jobs[n].n, without));
         return [.. results.OrderByDescending(r => r.Silly)];
