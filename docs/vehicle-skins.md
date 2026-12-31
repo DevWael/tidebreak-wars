@@ -36,7 +36,7 @@ Three things on each that one finds only when one looks, for example: the bird i
 - A triangle that has one point twice after rounding brings Blender down without a word. `kit._object` gives it points of its own.
 - The refractor and the Lightkeeper keep the cut glass of [air-sea-guns](air-sea-guns.md), which is drawn over the model.
 - Signs have a mesh of their own in each file, `signs`, and their own paint (`UnitModels.Skin.cs`). A sign lets what is below shine through, so its shader throws points away, and an Apple card would then draw everything that is hidden. Now only 16 to 80 triangles of each machine do that, and only from near. So `signs.py` is the last step after `limbs.py`.
-- What runs down and flakes off makes paint darker. From afar the shader lifts it again, or the coat of the side would be weaker than before.
+- What runs down and flakes off makes paint darker. From afar the shader lifts it again and leaves out the bare metal at worn edges, which made the colour of the side pale. Measured from 205 m: the colour of the Cuirassier is 4% stronger than before, that of the Mule 3% weaker.
 - `m.weary` asks for more wear, for machines with large clean plates (Chameleon 1.7, Longhorn 1.5).
 
 ## Before and after
