@@ -8,13 +8,17 @@ uniform vec3 mud_paint = vec3(0.085, 0.058, 0.034);
 vec3 dirtied(vec3 skin, vec3 at, vec3 way, vec4 dirt, float wet, float luck, float mark, float far, float along, bool belt, float whole, inout vec2 shine) {
 	dirt.xyz *= whole;
 	vec2 spot = (abs(way.y) > 0.6 ? at.xz : vec2(at.x + at.z, at.y * 1.15)) + 17.0 * luck;
-	// Three sizes of one picture: large lumps, hand-wide ones, and grit that only shows from near.
-	float broad = clamp((textureLod(paper_map, spot * 0.052, 0.0).r - 0.5) * 2.4 + 0.5, 0.0, 1.0), fine_ = 0.5, grit = 0.5;
+	// Three sizes: large lumps, hand-wide ones, and grit that only shows from near. The picture has soft lumps and fine fibres, so two looks are enough: docs/speed.md.
+	float broad = clamp((textureLod(paper_map, spot * 0.052, 0.0).r - 0.5) * 2.4 + 0.5, 0.0, 1.0), fine_ = 0.5, grit = 0.5, run = 0.5;
 	if (far < 0.95) {
-		fine_ = clamp((textureLod(paper_map, spot * 0.37 + 0.43, 0.0).r - 0.5) * 2.6 + 0.5, 0.0, 1.0);
-		grit = clamp((texture(paper_map, spot * 3.1 + 0.21).r - 0.5) * 2.0 + 0.5, 0.0, 1.0);
+		vec2 small = texture(paper_map, spot * 0.43 + 0.43).rg;
+		fine_ = clamp((small.r - 0.5) * 2.6 + 0.5, 0.0, 1.0);
+		grit = clamp((small.g - 0.5) * 1.6 + 0.5, 0.0, 1.0);
+		run = textureLod(paper_map, vec2((at.x + at.z) * 0.95 + luck, at.y * 0.055 + luck), 0.0).r; // stretched: what ran down
 	}
 	float rough = 0.40 * broad + 0.35 * fine_ + 0.25 * grit, up = smoothstep(0.45, 0.9, way.y), down = 1.0 - up;
+	// Glass is dark and smooth: wipers and hands keep it clear, or it looks broken. Down where the wheels are, dark is rubber and steel.
+	float clear_ = 1.0 - smoothstep(0.075, 0.030, dot(skin, vec3(0.33))) * smoothstep(1.0, 1.35, at.y);
 	// Dust: a thin film, most of it low down. The turret and the marks of the side stay clean: one has to know at once whose it is.
 	float low = smoothstep(2.0, 0.4, at.y), clean = 1.0 - mark * mix(0.92, 0.60, smoothstep(1.1, 0.5, at.y));
 	float film = dirt.y * (0.05 + 0.58 * low * low + 0.16 * up * smoothstep(2.3, 1.5, at.y)) * (0.72 + 0.56 * rough);
@@ -23,16 +27,16 @@ vec3 dirtied(vec3 skin, vec3 at, vec3 way, vec4 dirt, float wet, float luck, flo
 	// Mud: thick on what runs, thrown up higher the farther back, in lumps as large as a hand and a plate, and it has run down from there.
 	float back = smoothstep(0.35, -1.0, along), edge = 0.15 + (0.85 + 0.55 * back) * dirt.x, some = smoothstep(0.0, 0.25, dirt.x), high = at.y - edge;
 	float thick = smoothstep(0.30, -0.40, high + 0.9 * (0.5 - rough)) * (0.45 + 0.55 * smoothstep(0.25, 0.60, rough)), thrown = 0.0;
-	if (far < 0.95 && down > 0.3 && at.y < 2.6) {
+	if (far < 0.95 && down > 0.3 && at.y < 2.0) {
 		// Splashes lie in arcs that rise to the back. Each has a clear edge.
 		vec2 fan = vec2(at.z + at.x + 0.55 * at.y, at.y * 0.62 - 0.22 * at.z) + 9.0 * luck;
-		float splash = textureLod(paper_map, fan * 0.21, 0.0).r + 0.30 * (textureLod(paper_map, fan * 0.83, 0.0).r - 0.5);
-		thrown = smoothstep(0.0, 0.025, splash - 0.555 - 0.13 * max(high, 0.0) + 0.05 * back);
+		vec2 lies = textureLod(paper_map, fan * 0.21, 0.0).rg;
+		float splash = lies.r + 0.14 * (lies.g - 0.5);
+		thrown = smoothstep(0.0, 0.025, splash - 0.555 - 0.24 * max(high, 0.0) + 0.05 * back);
 		// Runs: thin, long, and only below what lies there.
-		float run = textureLod(paper_map, vec2((at.x + at.z) * 0.95 + luck, at.y * 0.055 + luck), 0.0).r;
 		thrown = max(thrown, 0.60 * smoothstep(0.57, 0.62, run) * smoothstep(0.75, 0.05, high));
 	}
-	thick = clamp(max(thick, 0.88 * thrown), 0.0, 1.0) * some * clean * (belt ? 0.72 : 1.0);
+	thick = clamp(max(thick, 0.88 * thrown), 0.0, 1.0) * some * clean * clear_ * smoothstep(2.0, 1.2, at.y) * (belt ? 0.72 : 1.0);
 	skin = mix(skin, mud_paint * mix(1.45, 0.90, wet) * (0.80 + 0.40 * grit), 0.90 * thick);
 	// Where the water stood it is washed below, and a pale line of silt stays when it has dried.
 	if (dirt.w > 0.0) {
@@ -44,7 +48,7 @@ vec3 dirtied(vec3 skin, vec3 at, vec3 way, vec4 dirt, float wet, float luck, flo
 	cold = clamp(cold * 1.5, 0.0, 0.95) * (1.0 - 0.72 * mark) * mix(0.35, 1.0, smoothstep(0.004, 0.05, dot(skin, vec3(0.33)))); // the driver keeps his glass clear
 	skin = mix(skin, vec3(0.62, 0.68, 0.75) * (0.86 + 0.2 * fine_), cold);
 	// Water: dark and shining up to where it stood, and it runs down in streaks.
-	float run_down = down * 0.5 * smoothstep(0.55, 0.8, textureLod(paper_map, vec2(spot.x * 0.42, at.y * 0.03 + luck), 0.0).r + 0.12);
+	float run_down = down * 0.5 * smoothstep(0.55, 0.8, run + 0.12);
 	float damp = wet * smoothstep(dirt.w + 0.10 + run_down, dirt.w - 0.06, at.y + 0.18 * (rough - 0.5));
 	skin *= 1.0 - 0.46 * damp;
 	shine = vec2(clamp(film * 0.9 + thick + cold, 0.0, 1.0), damp) * whole;

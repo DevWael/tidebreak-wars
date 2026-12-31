@@ -49,6 +49,8 @@ public partial class UnitModels
         !((ArrayMesh)LoadLevels($"res://assets/units/{file}.glb")[0]).SurfaceGetArrays(0)[(int)Mesh.ArrayType.TexUV2].AsVector2Array().Any(c => c.X is > 19.5f and < 49.5f));
 
     private static readonly Dictionary<string, Pipe[]> _pipes = [];
+    /// <summary>Somebody looks out, but the model has no lid that opens: it gets one, see Crew.cs.</summary>
+    public static bool NeedsLid(UnitType type) => _limbs.GetValueOrDefault(type.Model) is { Looks: not null } limbs && limbs.Parts.All(l => l.By != 0);
     public static bool Turning(UnitType type) => _limbs.GetValueOrDefault(type.Model)?.Parts.Any(l => l.By == 1) ?? false;
     public static bool HasTool(UnitType type) => _limbs.GetValueOrDefault(type.Model)?.Parts.Any(l => l.By == 2) ?? false;
     public static bool TurnsItsGun(UnitType type) => _models.TryGetValue(type.Model, out int m) && Models[m] is { Turns: true, Lifts: 0, Style: "" };
