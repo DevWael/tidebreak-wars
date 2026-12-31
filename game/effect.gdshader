@@ -16,6 +16,7 @@ varying flat vec4 puff;
 varying flat vec4 paint;
 varying flat vec3 lit_by; // at night: the light of fires and lamps on smoke
 varying flat vec2 light_way; // where the sun is, seen in the turned picture
+varying flat vec3 sky_way; // where the sky is in it, and how high the puff is
 
 void vertex() {
 	puff = INSTANCE_CUSTOM;
@@ -27,6 +28,7 @@ void vertex() {
 		lit_by = lamps(MODEL_MATRIX[3].xz) * vec3(0.10, 0.095, 0.09);
 	} else lit_by = vec3(0.0);
 	light_way = vec2(0.0);
+	sky_way = vec3(0.0, 1.0, MODEL_MATRIX[3].y);
 	if (puff.x > 3.5 && puff.x < 7.5) {
 		vec3 along = (VIEW_MATRIX * vec4(MODEL_MATRIX[2].xyz, 0.0)).xyz;
 		vec2 across = normalize(vec2(-along.y, along.x) + vec2(0.0001, 0.0));
@@ -40,6 +42,7 @@ void vertex() {
 		middle *= 1.0 - min(size * 1.05, 0.6 * length(middle)) / length(middle);
 		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy; // the same sun as in Terrain
 		light_way = vec2(c * sun.x + s * sun.y, c * sun.y - s * sun.x);
+		sky_way.xy = vec2(s, c);
 		if (clears && puff.x > 1.5 && puff.x < 2.5) paint.a *= clear_of(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz, MODEL_MATRIX[3].xyz, MODEL_MATRIX[3].y - 4.0);
 	}
 	POSITION = PROJECTION_MATRIX * vec4(middle, 1.0);
@@ -62,7 +65,7 @@ void fragment() {
 		float dust = dusty(paint.rgb);
 		vec4 gas = film_at(FUMES, vec2(p.x * side, p.y) * mix(0.56, 0.84, age), 14.0 + 49.0 * age);
 		float cover = inside(p) * mix(smoothstep(0.0, 0.8, gas.g), 0.85 * gas.g * gas.g, dust) * paint.a * smoothstep(1.0, 0.50, age) * smoothstep(0.0, 0.14, age), lit = mix(lit_from(gas, light_way * vec2(side, 1.0)), 0.95, 0.55 * dust);
-		ALBEDO = (paint.rgb * lit + lit_by * clamp(1.6 - lit * 0.5, 0.4, 1.5)) * cover;
+		ALBEDO = (paint.rgb * lit + lit_by * lamp_from(gas, sky_way.xy * vec2(side, 1.0), sky_way.z)) * cover;
 		ALPHA = cover;
 	} else if (puff.x < 3.5) {
 		vec2 at = p * 0.21 + vec2(puff.z, puff.z * 7.3);
@@ -79,7 +82,7 @@ void fragment() {
 		float side = fract(puff.z * 7.0) < 0.5 ? 1.0 : -1.0;
 		vec4 gas = film_at(puff.z < 0.5 ? BALL : BURST, vec2(p.x * side, p.y) * 0.84, 2.0 + 61.0 * pow(age, 0.62));
 		float cover = inside(p) * smoothstep(0.0, 0.7, gas.g) * smoothstep(1.0, 0.42, age);
-		ALBEDO = (burning(heat_of(gas)) + paint.rgb * lit_from(gas, light_way * vec2(side, 1.0)) + lit_by) * cover;
+		ALBEDO = (burning(heat_of(gas)) + paint.rgb * lit_from(gas, light_way * vec2(side, 1.0)) + lit_by * lamp_from(gas, sky_way.xy * vec2(side, 1.0), sky_way.z)) * cover;
 		ALPHA = cover;
 	} else if (puff.x > 8.5) {
 		float side = fract(puff.z * 7.0) < 0.5 ? 1.0 : -1.0;
