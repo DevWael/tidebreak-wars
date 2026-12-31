@@ -69,4 +69,5 @@ The 21 vehicles that were wrong with the new effects:
 
 - 300 vehicles in battle, `--weigh=fight`, without the graphics card, with the new shapes: 4.36 ms of scripts in the middle of five runs (4.49 before). Drawn: 155 calls, 501,887 triangles, and 388,883 for shadows. With the new flames: 4.22, 4.35, 4.32, 4.31, 4.76, so 4.35 ms. No airship was in that battle.
 - Not measured: the time of a real graphics card. The shapes below an airship read the picture and its depth, but only while somebody is below one.
-- Not looked at: whether the shapes below an airship are steady in motion, the renderer for old computers, and the airship over snow or in a storm.
+- In motion: eight pictures, every second frame, about half a second, one airship by day over a vehicle of its own side: the shape stays steady. Longer flights were not watched.
+- Not looked at: the renderer for old computers, and the airship over snow or in a storm.
