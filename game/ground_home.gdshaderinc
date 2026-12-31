@@ -95,6 +95,8 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	float small = 0.5 + 0.72 * (paper_at(ground + 5.0, 19.0, size) + paper_at(turned_ + 9.0, 31.0, size) - 1.0), fine = 0.5 + 0.72 * (paper_at(ground.yx + 2.0, 6.7, size) + paper_at(turned_ + 4.0, 10.3, size) - 1.0);
 	float grit = 0.5 + 0.72 * (paper_at(ground + 3.0, 2.3, size) + paper_at(turned_, 3.7, size) - 1.0) * smoothstep(0.11, 0.04, size);
 	// Soft rises: no triangle moves, but the light lies on them.
+	float gone_way = GREEN[coast] * smoothstep(0.02, 0.40, bare) * smoothstep(0.55, 0.90, is_home); // an old way that a base has swallowed
+	lean *= 1.0 - gone_way * much;
 	float roll = rolling(ground), step_ = 2.5;
 	vec2 rise = vec2(rolling(ground + vec2(step_, 0.0)), rolling(ground + vec2(0.0, step_))) - roll;
 	rise *= 9.0 * RISES[coast] / step_;
@@ -106,7 +108,7 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	own = mix(own, DEEP[coast], smoothstep(-0.12, -0.60, drift));
 	float light = dot(colour, vec3(0.30, 0.59, 0.11)), is = dot(own, vec3(0.30, 0.59, 0.11));
 	float grain = clamp(light / max(dot(MEAN[coast], vec3(0.30, 0.59, 0.11)), 0.02), 0.75, 1.3); // what the map says, light or dark, stays a little
-	colour = mix(colour, own * mix(1.0, grain, 0.45 * (1.0 - bare * GREEN[coast])) * (0.90 + 0.40 * (grit - 0.5) + 0.30 * (fine - 0.5)), mix(TINT[coast], coast == 12 ? 1.0 : 0.90, bare * GREEN[coast]) * much);
+	colour = mix(colour, own * mix(1.0, grain, 0.45 * (1.0 - gone_way)) * (0.90 + 0.40 * (grit - 0.5) + 0.30 * (fine - 0.5)), mix(TINT[coast], coast == 12 ? 1.0 : 0.90, gone_way) * much);
 	colour = mix(colour, SPREAD[coast].rgb * (0.80 + 0.8 * (grit - 0.25)), SPREAD[coast].a * much * smoothstep(0.50, 0.60, paper_at(mat2(0.28, 0.96, -0.96, 0.28) * ground + 80.0, 127.0, 1.0) + 0.45 * (small - 0.5) + 0.35 * (fine - 0.5)));
 
 	Near n = Near(0.0, vec2(0.0), colour, 0.0, 1.0);
@@ -187,14 +189,16 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 			n.high = max(n.high, 0.0);
 		}
 	}
-	float grows = TUFTS[coast] * much;
-	clumps(n, ground, 2.7, grows * (0.02 + 0.95 * group * group), size, TUFT[coast], colour, 711);
-	clumps(n, ground + 1.7, 1.15, grows * (0.04 + 0.90 * group * (0.3 + patch_)), size, TUFT[coast] * 1.12, colour, 715);
+	// Some parts are quiet and some are full, and from above the small dark things are only a breath: evenly spread they look like pepper.
+	float full = smoothstep(0.42, 0.60, paper_at(mat2(0.96, 0.28, -0.28, 0.96) * ground + 23.0, 113.0, 1.5) + 0.25 * (small - 0.5)), breath = 1.0 - 0.45 * smoothstep(0.05, 0.12, size);
+	float grows = TUFTS[coast] * much * mix(0.08, 1.25, full);
+	clumps(n, ground, 2.7, grows * (0.02 + 0.95 * group * group), size, mix(colour, TUFT[coast], breath), colour, 711);
+	clumps(n, ground + 1.7, 1.15, grows * (0.04 + 0.90 * group * (0.3 + patch_)), size, mix(colour, TUFT[coast] * 1.12, breath), colour, 715);
 	float stony = ROCKS[coast] * much * smoothstep(0.15, 0.75, high + 0.9 * (small - 0.5) + 0.35);
 	float heap = smoothstep(0.50, 0.66, paper_at(mat2(-0.6, 0.8, -0.8, -0.6) * ground + 50.0, 43.0, size) + 0.25 * (fine - 0.5)); // stones lie where something has brought them
 	vec3 stone = coast == 2 ? vec3(0.035, 0.033, 0.034) : colour * 1.1;
-	stones(n, ground + 0.7, 2.3, stony * (0.06 + 0.70 * heap), size, stone, 721);
-	stones(n, ground + 5.1, 0.80, stony * (0.10 + 0.95 * heap), size, stone, 725);
+	stones(n, ground + 0.7, 2.3, stony * mix(0.15, 1.2, full) * (0.03 + 0.70 * heap), size, stone, 721);
+	stones(n, ground + 5.1, 0.80, stony * mix(0.15, 1.2, full) * (0.05 + 0.95 * heap), size, stone, 725);
 	if (coast == 2) n.own = mix(n.own, n.own * 0.45, n.cover * step(0.06, n.high)); // black rock
 	float loose = LITTER[coast] * much;
 	if (loose > 0.0) {
