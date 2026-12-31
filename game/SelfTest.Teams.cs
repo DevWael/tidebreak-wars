@@ -91,6 +91,7 @@ public partial class SelfTest
         await Press("Watch");
         await Frames(6);
         Check("who watches sees the whole map", battle.Watching && !main.HasScreen && battle.Now.InSight.All(row => row == ulong.MaxValue) && Enumerable.Range(0, battle.Now.Count).Any(i => battle.Now.Alive[i] && battle.Now.Team[i] == 1));
+        Check("and no build menu and no hints: he has no base any more", battle.OnlyWatches && main.GetViewport().GetVisibleRect().Size is var whole && !main.Hud!.Part<BuildMenu>().Covers(new Vector2(whole.X - 100, whole.Y * 0.7f)) && main.Hud.Part<Guide>().Said == "");
         int given = battle.OrdersGiven, speed = battle.SpeedStep;
         await Tap(Key.Q);
         await Tap(Key.S);
