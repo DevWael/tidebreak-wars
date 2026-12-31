@@ -66,6 +66,51 @@ In 36 staged fights of 16 and 24 Hammerheads up to 12 of 24 hung in each other b
 
 Six Admirals with unlimited money, 20 minutes, up to 1,651 units, nothing beside it: the longest 37 ms of 50, 5.6 ms on average in the worst half minute. After the last join and the change for the helicopters, 13 minutes: 37.8 and 7.6 ms. It is another match by then, so this does not say what the change costs.
 
+## The second round: whole matches by hand (December 31, afternoon)
+
+Everything built and led by hand, Egypt on Storm Coast with a slow sea. The hand looks every 5 to 30 seconds, so it is slower than a person.
+
+| Match | End |
+| --- | --- |
+| Against Hard (United States), no soldiers | lost at 10:07. Four Skiff Lancers took the foundry in 16 seconds at 4:34 |
+| Against Hard (Pakistan), with Grenadiers as the end page said | lost at 7:57. They drove off six lancers, then 19 came at once and the main building fell in 10 seconds |
+| Against Medium (United States) | lost at 17:46. At 8:46 seven lancers took the main building in 20 seconds, with five tanks 100 m away. A second one was built, and ships took that |
+| Mission The Mount, Medium | won at 7:50 (the page says about 8:00). At no moment was it unclear what to do |
+| Fleets at night in fog, Admiral, unlimited money, taken over at 9:00 | lost at 10:32, up to 481 units |
+
+### Where I did not know what to do, or something was in the way
+
+| | What I saw | |
+| --- | --- | --- |
+| 1 | **The base is overrun and the clock goes grey.** Seven seconds after the first loss the alarm lost its red, and a power plant that fell took the place of the main building that was being shot at. So I saw nothing for the 34 seconds in which I lost everything | repaired: `Alerts.Own`, `Alarms`. Two new checks fail without it |
+| 2 | "Enough money in 0:40", in red, on a building that is ready and paid | repaired |
+| 3 | A place for the extractor: the sign of eight soldiers covers the reason, only "eeds a vent that you hold" is left | repaired: `PlacementWords` lies above the signs |
+| 4 | Three metres into the water: "no way back before the sea turns", but soldiers swim | repaired |
+| 5 | "Beeline aims: move aside" over a power plant | repaired: a building only learns who aims |
+| 6 | The end page says Grenadiers answer the Skiff Lancer, their card says fast vehicles are their weakness. The end page is right: for the same money they win against Skiff Lancer by 79 of 100, against Mule by 85, against Sun Chariot by 70 | repaired: the card |
+| 7 | On the small map the round sign of a group of own soldiers looks like a vent | open |
+| 8 | In the weather Fog explored land looks nearly like land that nobody has seen | open |
+| 9 | A building ordered twice by mistake is ready and stops all others until it is placed or cancelled. The card shows it, but it takes a while to see | open |
+| 10 | Towers, a lighthouse, huts and trees stand on the clouds | the next one to repair |
+
+**For the balance:** the main building has 6,000 points and falls in 10 seconds to 16 Skiff Lancers (Hard, 7:26) and in 20 seconds to 7 (Medium, 8:46). One of them costs 750. Whoever is not beside it cannot be back in time. The card of the foundry says "weak against engineers, bombers, artillery", and four lancers need 16 seconds.
+
+![After 34 seconds](../design/shots/evening31-base-flat.jpg)
+![Fleets at night](../design/shots/evening31-night-battle.jpg)
+![Sixty ships in a small bay](../design/shots/evening31-fleet-pile.jpg)
+![The reason is covered, before](../design/shots/evening31-reason-covered.jpg)
+
+### Helicopters: does the change move the balance?
+
+The United States (aircraft cost 8 % less) on one side, Hard on both, the same 40 matches with and without the change:
+
+| | Without | With |
+| --- | --- | --- |
+| Storm Coast | 17 of 40 won, 4 open after an hour | 19 of 40 won, 3 open |
+| Wadden Sea | 24 of 40 | 24 of 40 |
+
+No difference that such a number could show. In these usual matches there are only two to six helicopters at a time, and how often two hang inside each other stays the same (4 to 6 %): the change helps where there are many.
+
 ## Not reached
 
-A whole match by hand to its end, an hour of survival, a whole mission, a battle of fleets, a storm at night, and everything in Arabic. Pictures of this machine take up to half a minute with 1,000 units, so nobody has seen any of it move.
+An hour of survival, a storm at night to its end, a whole evening in Arabic, two players. Pictures of this machine take up to half a minute with 1,000 units, so nobody has seen any of it move.
