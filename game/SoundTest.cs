@@ -131,7 +131,7 @@ public partial class SoundTest(Main main) : Node
     }
 
     /// <summary>What a place in the chain of sound hears: how loud it is for people, and how high it goes.</summary>
-    private sealed class Ear
+    internal sealed class Ear
     {
         public readonly AudioEffectCapture Capture = new() { BufferLength = 4 };
         public readonly List<Vector2> Heard = [];

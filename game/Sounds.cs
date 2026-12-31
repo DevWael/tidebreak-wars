@@ -9,7 +9,10 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class Sounds : Node3D
 {
-    private static readonly string[] Channels = ["Effects", "Voices", "Ambience", "Music", "Commanders"];
+    private static readonly string[] Channels = ["Effects", "Voices", "Ambience", "Music", "Commanders", Blows];
+    /// <summary>The blow of a big weapon and the fall of what is great. It goes around the compressor of the other effects, and everything else makes room for it.</summary>
+    public const string Blows = "Blows";
+    private static readonly AudioEffectAmplify _held = new();   // the battle in the breath before a blow
     private const float MasterGain = 3;
     private static bool _busesReady;
 
@@ -26,7 +29,7 @@ public partial class Sounds : Node3D
     private readonly AudioStreamPlayer _siren = new() { Bus = "Effects" };
 
     // Three warheads can fall within three seconds, and a wave beside them. Their ends are long.
-    private readonly AudioStreamPlayer[] _great = [.. Enumerable.Range(0, 5).Select(_ => new AudioStreamPlayer { Bus = "Effects" })];
+    private readonly AudioStreamPlayer[] _great = [.. Enumerable.Range(0, 5).Select(_ => new AudioStreamPlayer { Bus = Blows })];
     private readonly Dictionary<string, ulong> _begun = [];
     // Two, so that one can take over from the other.
     private readonly AudioStreamPlayer[] _alarm = [new() { Bus = "Effects" }, new() { Bus = "Effects" }];
@@ -165,6 +168,7 @@ public partial class Sounds : Node3D
         // Last in the list, so that the others hear speech after its own volume and mute are applied.
         AudioServer.MoveBus(AudioServer.GetBusIndex("Voices"), -1);
         AudioServer.MoveBus(AudioServer.GetBusIndex("Commanders"), -1);
+        AudioServer.MoveBus(AudioServer.GetBusIndex(Blows), -1);
         // Godot's compressor cuts 2.08 x overshoot x (1 - 1 / ratio), about twice what the ratio says. Above 1.92 loud sounds would
         // even come out softer than quiet ones. So 1.45 here means a normal 3:1, and 1.3 a normal 2:1.
         AddCompressor("Master", -20, 1.3f, 250, gain: MasterGain);
@@ -177,6 +181,9 @@ public partial class Sounds : Node3D
             AddCompressor("Ambience", -30, 1.13f, 420, speech);
             AddCompressor("Music", -30, 1.18f, 420, speech);
         }
+        // For a blow everything makes room, also speech: it is short.
+        foreach (string other in (ReadOnlySpan<string>)["Effects", "Ambience", "Music", "Voices", "Commanders"]) AddCompressor(other, -26, 1.3f, 600, Blows); // no text
+        AudioServer.AddBusEffect(AudioServer.GetBusIndex("Effects"), _held);
         // The commanders speak over the radio of the enemy: narrow, and a little rough. Their files are dry.
         int radio = AudioServer.GetBusIndex("Commanders");
         AudioServer.AddBusEffect(radio, new AudioEffectHighPassFilter { CutoffHz = 320, Resonance = 0.6f });
@@ -266,8 +273,10 @@ public partial class Sounds : Node3D
 
     /// <summary>After a nuclear blast there is no music, no sea and no gulls for a while.</summary>
     /// <param name="amount">0 for everything as usual, 1 for silence.</param>
-    public void Hush(float amount)
+    /// <param name="held">The breath before a blow, 0 to 1: then the battle and the alarm are quieter too.</param>
+    public void Hush(float amount, float held = 0)
     {
+        if (_held.VolumeDb != -11 * held) _held.VolumeDb = -11 * held;
         if (Mathf.IsEqualApprox(amount, _hush)) return;
         _hush = amount;
         foreach ((int which, string bus) in (ReadOnlySpan<(int, string)>)[(1, "Music"), (4, "Ambience")])
@@ -275,6 +284,18 @@ public partial class Sounds : Node3D
     }
 
     public override void _ExitTree() => Hush(0);
+
+    /// <summary>The blows are as loud as the effects are set, whoever sets them: the settings, a film, a photo.</summary>
+    public override void _Process(double delta)
+    {
+        int effects = AudioServer.GetBusIndex("Effects"), blows = AudioServer.GetBusIndex(Blows);
+        (float loud, bool mute) = (AudioServer.GetBusVolumeDb(effects), AudioServer.IsBusMute(effects));
+        if (AudioServer.GetBusVolumeDb(blows) != loud) AudioServer.SetBusVolumeDb(blows, loud);
+        if (AudioServer.IsBusMute(blows) != mute) AudioServer.SetBusMute(blows, mute);
+    }
+
+    /// <summary>Whether a sound is a blow, and not only a large thing.</summary>
+    internal static bool IsBlow(string name, Weight weight) => weight == Weight.Big && !name.StartsWith("launch_") && name is not ("giant_part" or "giant_begun");
 
     // A quiet player if there is one, else the one with the least important sound, but never for one that matters less.
     private AudioStreamPlayer? FreePlain(string name, Weight matters)

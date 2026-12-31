@@ -162,6 +162,17 @@ public partial class SelfTest
                 battle = await Jump(battle, tick);
                 await Compare($"after a jump to {tick}");
             }
+            // Where great blows burnt the ground: one early and one late, on the highest dry places near the middle.
+            Rules.Map map = battle.Match.World.Map;
+            int[] high = [.. Enumerable.Range(0, map.Cells).Where(c => battle.GroundOf(c).Y > 4)], dry = [high[0], high[^1]];
+            foreach ((int cell, int tick) in new[] { (dry[0], 400), (dry[1], show.Ticks - 400) }) typeof(BurntList).GetMethod("Add", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(show.Burnt, [new BurntList.Place(tick, map.CentreX(cell), map.CentreY(cell), 30, 1)]);
+            var stars = new List<int>();
+            foreach (int tick in (int[])[200, show.Ticks / 2, show.Ticks - 100, show.Ticks / 2])
+            {
+                battle = await Jump(battle, tick);
+                stars.Add(battle.Strikes.Marks.Kept.Count(b => dry.Any(c => map.CentreX(c) == b[0] && map.CentreY(c) == b[1])));
+            }
+            Check("after a jump the ground is burnt where a great blow fell before, and not where one falls later", stars is [0, 1, 2, 1], string.Join(' ', stars));
             // Back to before the first, and then quickly over all of them.
             battle = await Jump(battle, Math.Max(0, at[0] - 100));
             while (battle.Speed < 16) await Tap(Key.Period);

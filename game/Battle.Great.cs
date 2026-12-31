@@ -1,5 +1,6 @@
 using Godot;
 using TidebreakWars.Rules;
+using TidebreakWars.Saves;
 
 namespace TidebreakWars.Game;
 
@@ -17,7 +18,7 @@ public partial class Battle
         public float Drift;                                                     // how far the wall of sand was when it last let sand fall
         public Vector2 Torn;                                                    // and where the whirlwind last tore the ground
         public int[][]? Burnt;                                                  // from before this battle was built, until it has a ground to lie on
-        public bool Knows, Broke, Scared;
+        public bool Looked, Knows, Broke, Scared;
     }
 
     private readonly GreatMoments _great = new();
@@ -26,6 +27,7 @@ public partial class Battle
 
     private void DrawGreat(float delta)
     {
+        if (!_great.Looked) { _great.Looked = true; LayBurnt(); }
         if (_great.Burnt is { } before) { _great.Burnt = null; if (StrikeMarks.Fit(before)) Strikes.Marks.Know(before); }
         for (int n = 0; n < _great.Next.Count; n++)
         {
@@ -89,11 +91,17 @@ public partial class Battle
                 float left = Tides.TicksUntil(TidePhase.Flood, Now.Tick) / (float)Tide.TicksPerSecond, high = Mathf.Clamp(WaterLevel / 0.5f, 0, 1);
                 rush = Mathf.Max(0.48f * high, Mathf.SmoothStep(28, 9, left));
                 if (left < runs) wave = 3.3f * left / runs;
-                if (left < 1.4f && !_great.Broke) { _great.Broke = true; WaveStrikes(left); if (NearestShore() is { } shore) _sounds.PlayAt("wave", shore, softer: 5, rest: 20); }
+                if (left < 1.4f && !_great.Broke) { _great.Broke = true; WaveStrikes(left); if (NearestShore() is { } shore) _sounds.PlayAt("wave", shore, softer: 2, rest: 20); }
             }
             else if (phase == TidePhase.Flood && full is >= 0 and < 40) (rush, wave) = (Mathf.SmoothStep(40, 3, full), full < 16 ? -0.22f * full : -9);
             if (!_great.Scared && phase == TidePhase.Flood && full is >= 0 and < 2) { _great.Scared = true; _seaLife.Scare(_focus); }
         }
+        // It runs up the shore, falls back, and comes twice more, each time less. What it has reached is wet and dark for a minute, with weed and wood along its edge.
+        const float Highest = 0.85f;
+        float up = phase == TidePhase.Flood && !Tides.Still ? (float)(_clock - _great.Turned) + 0.9f : phase == TidePhase.Rising && wave > -5 && wave < 0.25f ? 0.9f - wave / 3.3f * runs : -1;
+        float Surge(float from, float part) => up < from ? 0 : part * Mathf.SmoothStep(-0.3f, 2.2f, up - from) * Mathf.SmoothStep(8.5f, 2.4f, up - from);
+        _terrain.RunUp = Highest * Math.Max(Surge(0, 1), Math.Max(Surge(9, 0.55f), Surge(17, 0.35f)));
+        (_terrain.Swept, _terrain.Fresh) = up < 0 ? (0, 0) : (Highest * Mathf.SmoothStep(-0.3f, 2.2f, up), Mathf.SmoothStep(85, 45, up));
         _terrain.Rush = rush;
         _terrain.LastWave = wave;
         _seaLife.Breaks = phase == TidePhase.Flood && !Tides.Still ? (float)(_clock - _great.Turned) : -1;
@@ -103,8 +111,8 @@ public partial class Battle
     private void WaveStrikes(float wait)
     {
         const float near = 170, step = 15;
-        float now = Now.Tick / (float)Tide.TicksPerSecond, full = WaterLevel;
-        int columns = 0, marks = 0;
+        float full = WaterLevel;
+        int columns = 0, wood = 0;
         for (float x = -near; x <= near; x += step)
             for (float z = -near; z <= near; z += step)
             {
@@ -120,7 +128,13 @@ public partial class Battle
                     float size = _plumes.Any(2.2f, 4.2f);
                     Soon(late, () => { _plumes.Column(at, size); _plumes.Scatter(at + Vector3.Up, 3, 7, 3, new Color(0.17f, 0.12f, 0.07f), 0.7f); });
                 }
-                if (marks < 60 && bed is > -0.5f and < 0.2f) { marks++; Soon(late, () => Strikes.Marks.Burn(StrikeMarks.Kind.Mud, at, _plumes.Any(5, 8), now, 120)); }
+                if (wood < 40 && bed is > 0.3f and < 1f)
+                {
+                    // Driftwood, and now and then a pale board: it lies there for a minute.
+                    wood++;
+                    Vector3 lies = at with { Y = full + bed + 1.5f };
+                    Soon(late + 0.5, () => { for (int n = 0; n < 2; n++) _plumes.Chip(lies + new Vector3(_plumes.Any(-3, 3), n, _plumes.Any(-3, 3)), new Vector3(_plumes.Any(-1.5f, 1.5f), 2, _plumes.Any(-1.5f, 1.5f)), new Vector3(_plumes.Any(1.6f, 3.4f), 0.3f, 0.36f), n == 0 ? new Color(0.13f, 0.09f, 0.055f) : new Color(0.33f, 0.27f, 0.19f), 65); });
+                }
             }
         if (columns > 4) Soon(wait, () => { Quake(_focus, 0.45f); });
     }
@@ -135,6 +149,26 @@ public partial class Battle
                 if (Math.Abs(BedAt(at.X, at.Z) - WaterLevel) < 1) return at with { Y = WaterLevel };
             }
         return null;
+    }
+
+    /// <summary>A moment of a replay begins: what was burnt before it is black, and gone as far as the sea has come since.</summary>
+    private void LayBurnt()
+    {
+        if (Replay is not { } show || Now.Tick < 40) return;
+        var places = show.Burnt.Until(Now.Tick - 2).ToList();
+        foreach (WreckView giant in Now.Lying)
+            for (int n = 0; n < 2; n++)
+            {
+                Vector3 at = giant.Place + giant.Fall * (GiantPlan.Of(Match.World.Types[giant.Type]).Long / 1000f) * (0.25f + 0.5f * n);
+                places.Add(new BurntList.Place(Now.Tick - 1200, (int)(at.X * 1000), (int)(at.Z * 1000), 46, 0.9f));
+            }
+        foreach (BurntList.Place p in places.TakeLast(Past.MostBurnt))
+        {
+            float bed = BedAt(p.X / 1000f, p.Y / 1000f), washed = -100;
+            if (bed <= Tides.Level(p.Tick) / 1000f - 0.3f) continue; // it fell into the sea
+            for (int tick = p.Tick; tick < Now.Tick; tick += 100) washed = Math.Max(washed, Tides.Level(tick) / 1000f);
+            Strikes.Marks.Blast(new Vector3(p.X / 1000f, 0, p.Y / 1000f), p.Size, p.Tick / (float)Tide.TicksPerSecond, p.Hot, washed);
+        }
     }
 
     // ---- Storms ----
@@ -192,7 +226,7 @@ public partial class Battle
             _plumes.Roll(ground, wide * 2.0f, new Color(0.40f, 0.33f, 0.26f, 0.55f), 0, 46);
             _plumes.Scatter(heart, wide * 0.5f, 26, 34, new Color(0.13f, 0.11f, 0.10f), 0.8f, hot: 1);
             for (int n = 0; n < 10; n++) _effects.Fling(heart, 44);
-            _sounds.PlayAt("giant_down", foot, softer: 3);
+            _sounds.PlayAt("giant_down", foot, softer: -1);
             Quake(foot, 1.5f);
             Shock.Send(ground, 0.34f);
             _terrain.Scenery?.Fell(foot, wide * 3.4f, true, 0.5f);
@@ -219,11 +253,11 @@ public partial class Battle
                 float bad = 1 - Now.Health[i] / 0.4f;
                 for (int n = 0; n < 2 + (int)(bad * 5); n++) _effects.Burn(at + new Vector3(Mathf.Sin(n * 2.4f) * 7, 4 + 2.2f * n, Mathf.Cos(n * 2.4f) * 7), 1, delta * (1.2f + 1.5f * bad));
             }
-            else if (role == Role.GiantDock && Now.Grows[i] > 0.88f && _plumes.Any(0, 1) < delta * 3.2f)
+            else if (role == Role.GiantDock && Now.Grows[i] > 0.8f && _plumes.Any(0, 1) < delta * 7)
             {
                 float turn = _plumes.Any(0, Mathf.Tau);
                 var out_ = new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn));
-                for (int n = 0; n < 3; n++) _plumes.Puff(Plumes.Of.Smoke, at + out_ * 13 + Vector3.Up * 2, out_ * 9 + Vector3.Up * (7 + 5 * n), 2.2f, 2.4f, 3, new Color(0.80f, 0.83f, 0.85f, 0.6f), 2);
+                for (int n = 0; n < 3; n++) _plumes.Puff(Plumes.Of.Smoke, at + out_ * 16 + Vector3.Up * 2, out_ * 12 + Vector3.Up * (5 + 5 * n), 3.2f, 3.0f, 3.4f, new Color(0.80f, 0.83f, 0.85f, 0.65f), 2);
                 Quake(at, 0.12f);
             }
         }
@@ -288,6 +322,9 @@ public partial class Battle
         Vector3 At() => On(Now.Place[unit]);
         bool Lives() => unit < Now.Count && Now.Alive[unit] && Now.Kind[unit] != Mover.Fixed;
         Color steam = slender ? new Color(0.80f, 0.86f, 0.90f, 0.62f) : new Color(0.52f, 0.46f, 0.42f, 0.62f);
+        // The ground cracks before it moves. Around a furnace light comes out of the cracks.
+        BurnGround(At(), 26, slender ? 0 : 1);
+        Scatters(0.4, 9);
         for (int n = 0; n < 4; n++)
         {
             int blow = n;
@@ -296,18 +333,24 @@ public partial class Battle
                 if (!Lives()) return;
                 _plumes.Roll(At() + Vector3.Up, 15 + 2.5f * blow, steam, 0, 34);
                 for (int k = 0; k < 6; k++) { float turn = k * Mathf.Tau / 6 + blow; _plumes.Puff(Plumes.Of.Smoke, At() + new Vector3(Mathf.Sin(turn) * 10, 3, Mathf.Cos(turn) * 10), new Vector3(Mathf.Sin(turn) * 3, 17, Mathf.Cos(turn) * 3), 2.4f, 2.3f, _plumes.Any(2.6f, 3.8f), steam, 2); }
+                // One of them stands in water, which runs out of the dock; in the other a furnace burns.
+                if (slender) for (int k = 0; k < 5; k++) { float turn = k * Mathf.Tau / 5 + blow * 0.6f; _plumes.Column(At() + new Vector3(Mathf.Sin(turn) * 15, 0, Mathf.Cos(turn) * 15), 2.6f + 0.5f * blow, 0.1f * k); }
+                else for (int k = 0; k < 5; k++) { float turn = k * Mathf.Tau / 5 + blow * 0.6f; Vector3 vent = At() + new Vector3(Mathf.Sin(turn) * 13, 2, Mathf.Cos(turn) * 13); _plumes.Ball(vent, 2.2f + 0.5f * blow, 0.08f * k); _plumes.Scatter(vent, 1, 13, 5, new Color(0.12f, 0.08f, 0.05f), 0.4f, hot: 1); }
                 Quake(At(), 0.22f + 0.08f * blow);
             });
         }
+        void Scatters(double wait, int count) => Soon(wait, () => { if (Lives()) for (int k = 0; k < 4; k++) _plumes.Scatter(At() + new Vector3(Mathf.Sin(k * 1.57f) * 14, 1, Mathf.Cos(k * 1.57f) * 14), 4, 15, count / 4 + 1, new Color(0.17f, 0.12f, 0.07f), 0.75f); });
         // Its weight comes onto its feet.
         Soon(5.6, () =>
         {
             if (!Lives()) return;
-            _plumes.Roll(At(), 19, new Color(0.42f, 0.36f, 0.28f, 0.55f), 0, 44);
+            _plumes.Roll(At(), 31, new Color(0.42f, 0.36f, 0.28f, 0.58f), 0, 46);
+            Scatters(0, 34);
+            _terrain.Scenery?.Fell(At(), 44, false, 0.6f);
             _effects.Tread(At(), 1.8f);
             Tread(At(), 1.6f, 60);
             Quake(At(), 0.95f);
-            BurnGround(At(), 46, slender ? 0.35f : 1); // the earth around the dock is torn open by its weight
+            BurnGround(At(), BurntList.OfDock(type).Size, BurntList.OfDock(type).Hot); // the earth around the dock is torn open by its weight
             Darken(At(), 1.2, 1.8, 0.6f);
             Shock.Send(At(), 0.10f);
             _seaLife.Scare(At());
@@ -315,7 +358,7 @@ public partial class Battle
         Soon(8.6, () =>
         {
             if (!Lives() || GiantOf(unit) is null) return;
-            if (slender) { _effects.GreatLight(Giants.MuzzleOf(unit), At(), 100); _effects.Glow(Giants.MuzzleOf(unit), 50, new Color(0.7f, 0.9f, 1.25f), 1.1f); }
+            if (slender) { _effects.GreatLight(Giants.MuzzleOf(unit), At(), 100, 0.55f); }
             else { Vector3 top = Giants.PlaceOn(unit, new Vector3(0, 34, -7)); _effects.Erupt(top); _effects.Glow(top, 64, new Color(1.4f, 0.70f, 0.25f), 1.2f); }
             Quake(At(), 0.6f);
         });
