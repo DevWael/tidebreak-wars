@@ -120,6 +120,7 @@ public partial class Stage(Main main, string folder) : Node
                     battle.Match.Give(new Command(0, kind == "go" ? OrderKind.Move : OrderKind.ForceFire, world.Map.CellAt((int)(place[0].ToFloat() * 1000), (int)(place[1].ToFloat() * 1000)), -1, [world.IdOf(unit)]));
                 }
         if (Option("home", "") != "") GD.Print($"homes {world.Map.CentreX(world.Map.Home(0, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(0, Mover.Land)) / 1000} and {world.Map.CentreX(world.Map.Home(1, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(1, Mover.Land)) / 1000}");
+        if (Option("home", "") != "") GD.Print($"houses {string.Join(' ', world.Map.Houses.Where(h => !h.IsWall).Select(h => $"{h.X / 1000},{h.Y / 1000}"))}");
         if (Option("home", "") != "") foreach (Landmark place in battle.Match.Landmarks) GD.Print($"place {place.Kind} {world.Map.CentreX(place.Cell) / 1000},{world.Map.CentreY(place.Cell) / 1000}{string.Concat(place.Posts.Select(c => $" gun {world.Map.CentreX(c) / 1000},{world.Map.CentreY(c) / 1000}"))}");
         if (Option("level", "") is { Length: > 0 } level) battle.FindChildren("*", "", true, false).OfType<Terrain>().First().HeldLevel = level.ToFloat();
         // --dark: the lamp of the lighthouse is out, as in the last mission.
@@ -190,7 +191,7 @@ public partial class Stage(Main main, string folder) : Node
         for (; _hurt.Count > 0 && world.Tick >= start + _hurt.Peek()[0].ToFloat() * Tide.TicksPerSecond; _hurt.Dequeue())
         {
             (int x, int y, long percent) = ((int)(_hurt.Peek()[1].ToFloat() * 1000), (int)(_hurt.Peek()[2].ToFloat() * 1000), _hurt.Peek()[3].ToInt());
-            if (world.Map.HouseAt(world.Map.CellAt(x, y)) is >= 0 and var house) world.HurtHouse(house, (_whole ??= [.. world.Houses])[house] * percent / 100);
+            if (Array.FindIndex(world.Map.Houses, h => !h.IsWall && Math.Abs(h.X - x) + Math.Abs(h.Y - y) < 5000) is >= 0 and var house) world.HurtHouse(house, (_whole ??= [.. world.Houses])[house] * percent / 100);
             else if (world.Bridges.Length > 0) world.HurtBridge(Enumerable.Range(0, world.Bridges.Length).MinBy(n => world.Map.Bridges[n].FarFrom(x, y)), World.BridgeHealth * percent);
         }
     }

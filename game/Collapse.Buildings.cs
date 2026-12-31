@@ -165,6 +165,15 @@ public sealed partial class Collapse
             (body.Kick, body.KickSpin) = ((flat + to * 0.7f) * Any(2.2f, 4.8f) + Vector3.Up * Any(1, 5) * Light(body), Vector3.Up.Cross(flat) * Any(1, 3) + Around(1));
             body.Crumbles = Math.Clamp(Math.Min(body.Half.X, Math.Min(body.Half.Y, body.Half.Z)) - 0.35f, 0, 1.6f);
         }
+        // At last every second chimney breaks off, the nearest one to the hole first.
+        if (_scene.Harm > 2)
+            foreach (var group in Enumerable.Range(0, _bodies.Length).Where(n => _model.Pieces[n].Group >= 0).GroupBy(n => _model.Pieces[n].Group).OrderBy(g => _bodies[g.First()].First.DistanceTo(bite)).Where((_, n) => n % 2 == 0))
+                foreach (int n in group.OrderBy(n => _bodies[n].First.Y).Skip(group.Count() > 1 ? 1 : 0))
+                {
+                    Body body = _bodies[n];
+                    Vector3 flat = Flat(body.First - _root + to * 2);
+                    (body.Release, body.Kick, body.KickSpin) = (0.25f + Any(0, 0.1f), flat * Any(2, 3.5f), Vector3.Up.Cross(flat) * Any(0.7f, 1.2f));
+                }
         // What hung on it hangs into the hole.
         var hangs = new Dictionary<int, (Vector3 Hinge, Vector3 Axis, float Angle)>();
         for (int n = now; n < Math.Min(order.Length, now + _scene.Harm + 1); n++)

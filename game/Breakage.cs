@@ -191,7 +191,7 @@ public sealed partial class Breakage : Node3D
         		vec3 inner = broken_torn < 2.5 ? mix(vec3(0.115, 0.058, 0.032), vec3(0.060, 0.056, 0.055), broken_shade.y) * (0.6 + 0.9 * broken_grain)
         			: broken_torn < 3.5 ? mix(vec3(0.30, 0.285, 0.255), broken_stone, 0.35) * (0.55 + 0.8 * broken_grain)
         			: mix(broken_stone, mix(vec3(0.34, 0.32, 0.285), broken_stone * 0.55, step(0.6, broken_shade.y)), 0.75 * step(0.35, broken_shade.y)) * (0.35 + 1.0 * broken_grain) * mix(0.75, 1.25, broken_top);
-        		inner *= broken_shade.x * mix(1.0, mix(0.20, 1.0, smoothstep(0.36, 0.60, broken_soot)), broken_black);
+        		inner *= broken_shade.x * mix(1.0, mix(0.34, 1.2, smoothstep(0.34, 0.56, broken_soot)), broken_black);
         		ALBEDO = remembered(inner, max(sight, 0.25)) * (1.0 - mist);
         		NORMAL_MAP = vec3(0.5, 0.5, 1.0);
         		METALLIC = 0.0;
@@ -221,7 +221,7 @@ public sealed partial class Breakage : Node3D
         		vec3 broken_place = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
         		float broken_soot = 1.0 - broken_black + broken_black * smoothstep(0.42, 0.60, textureLod(paper_map, broken_body.xz * 0.039 + broken_body.y * vec2(0.05, 0.03), 0.0).r + 0.18 * (broken_grain - 0.5)), broken_up = smoothstep(0.35, 0.85, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
         		ALBEDO = mix(ALBEDO, mix(vec3(dot(ALBEDO, vec3(0.3, 0.6, 0.1))), broken_stone, 0.5) * 0.8, 0.30 * broken_up * broken_soot);
-        		ALBEDO *= mix(0.13, 1.0, broken_soot);
+        		ALBEDO *= mix(0.24, 1.15, broken_soot);
         		EMISSION *= mix(0.2, 1.0, broken_soot);
         		METALLIC *= broken_soot;
         	}
