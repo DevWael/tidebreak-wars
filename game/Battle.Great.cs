@@ -369,6 +369,7 @@ public partial class Battle
         Color steam = slender ? new Color(0.80f, 0.86f, 0.90f, 0.62f) : new Color(0.52f, 0.46f, 0.42f, 0.62f);
         // The ground cracks before it moves. Around a furnace light comes out of the cracks.
         Strikes.Marks.Burn(slender ? StrikeMarks.Kind.Frost : StrikeMarks.Kind.Rift, At(), 58, Now.Tick / (float)Tide.TicksPerSecond, slender ? 60 : 160);
+        Glimmers(At(), 66, slender ? Cool * 0.7f : Steam * 1.2f, slender ? 20 : 80);
         Darken(At(), 0.2, slender ? 5.2 : 8.6, slender ? 0.6f : 0.85f);
         Scatters(0.4, 9);
         for (int n = 0; n < 4; n++)

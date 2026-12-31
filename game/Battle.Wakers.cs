@@ -12,6 +12,21 @@ public partial class Battle
     private (int Unit, double From)? _sweep;
     private Shaft[]? _rays;
 
+    private readonly List<(Vector3 Place, float Size, Color Colour, double From, float Lasts)> _embers = [];
+
+    /// <summary>Glowing ground lights what is around it in the dark, less and less.</summary>
+    private void Glimmers(Vector3 place, float size, Color colour, float lasts) { if (_embers.Count < 24) _embers.Add((place, size, colour, _clock, lasts)); }
+
+    private void LightEmbers(NightView night)
+    {
+        _embers.RemoveAll(e => _clock - e.From is var age && (age > e.Lasts || age < -1));
+        foreach ((Vector3 place, float size, Color colour, double from, float lasts) in _embers)
+        {
+            float age = (float)(_clock - from), now = Mathf.SmoothStep(0, 3, age) * Mathf.Exp(-2.5f * age / lasts) * (0.92f + 0.08f * Mathf.Sin(age * 5 + place.X));
+            if (night.Shows(place, size)) night.Glow(place, size, colour * now);
+        }
+    }
+
     private void Sweeps(int unit) => _sweep = (unit, _clock);
 
     /// <summary>Slag that is thrown out of its chimneys. Each piece falls somewhere else, the far ones last.</summary>
@@ -69,6 +84,7 @@ public partial class Battle
             Quake(heart, 1.8f);
         });
         if (dry) Strikes.Marks.Burn(StrikeMarks.Kind.Rift, heart, 46, now, 170);
+        Glimmers(heart, 56, Steam * 1.1f, 80);
         LetAshFall(heart, 80, 4, 45, 1);
     }
 
