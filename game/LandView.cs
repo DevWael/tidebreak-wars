@@ -11,6 +11,7 @@ public partial class LandView : Node3D
     private const int Piece = 128; // m
     private static readonly float[] Share = [0.35f, 0.7f, 1];
     private readonly List<MultiMesh> _groups = [];
+    private readonly List<MultiMeshInstance3D> _small = []; // on Low nobody draws them: each is one more order to the graphics card
 
     /// <summary>These throw a shadow; the others are too small for it to be missed.</summary>
     private static bool IsHigh(string shape) => shape is "hedge" or "hedge-b" or "bales" or "bale" or "haystack" or "haycock" or "cart" or "pole" or "pillbox" or "chapel" or "boat" or "boat-blue" or "boat-over" or "ribs" or "coop" or "outhouse" or "stall" or "stall-blue" or "well" or "glasshouse" or "logs" or "netrack" or "wall" or "crates" or "beans" or "hayrack" or "fishrack" or "tent" or "long-boat" or "wheel" or "shade" or "pigeons" or "shelter" or "mudwall" or "kelong" or "mill" or "jetty" or "smokehouse" or "sakia" or "dove" or "felucca" or "camels" or "horses";
@@ -75,7 +76,9 @@ public partial class LandView : Node3D
         {
             var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = things.Length, Buffer = list };
             if (IsLoose(shape)) _groups.Add(group);
-            AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, Position = middle, CustomAabb = box, VisibilityRangeBegin = from, VisibilityRangeEnd = to, CastShadow = IsHigh(shape) ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off });
+            var seen = new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, Position = middle, CustomAabb = box, VisibilityRangeBegin = from, VisibilityRangeEnd = to, CastShadow = IsHigh(shape) ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off };
+            if (ends < 300 && shape is not ("fence" or "bamboo")) _small.Add(seen);
+            AddChild(seen);
         }
     }
 
@@ -127,5 +130,9 @@ public partial class LandView : Node3D
 
     public override void _ExitTree() { Video.Changed -= Thin; Easing.Thinned -= Thin; }
 
-    private void Thin() { foreach (MultiMesh group in _groups) group.VisibleInstanceCount = Mathf.CeilToInt(group.InstanceCount * Easing.Scenery(Share)); }
+    private void Thin()
+    {
+        foreach (MultiMeshInstance3D one in _small) one.Visible = Easing.Scenery(Share) > 0.5f;
+        foreach (MultiMesh group in _groups) group.VisibleInstanceCount = Mathf.CeilToInt(group.InstanceCount * Easing.Scenery(Share));
+    }
 }
