@@ -381,7 +381,7 @@ public sealed partial class World
                     if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && you.Crushes) continue;
                     if (_idle[i] > 0 && _ward[other] == IdOf(i) + 1) continue; // who escorts him must not hold him up: like infantry it gives way
                     bool otherMoving = Drives(other);
-                    bool orderly = polite && otherMoving && Team[other] == Team[i] && IsPolite(other), first = orderly && GoesFirst(i, other);
+                    bool orderly = polite && otherMoving && Team[other] == Team[i] && IsPolite(other) && !Meets(i, other), first = orderly && GoesFirst(i, other);
                     if (moving && otherMoving && square > 0 && !slips && !drifts && !orderly)
                     {
                         // Queue behind a unit that goes the same way, instead of driving into it.
