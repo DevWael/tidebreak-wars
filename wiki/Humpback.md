@@ -4,54 +4,36 @@
 <tr><th colspan="2">Humpback</th></tr>
 <tr><td colspan="2"><img src="images/card-humpback.webp" width="310" alt="Humpback"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>1,000</td></tr>
-<tr><td><b>Time</b></td><td>16 s</td></tr>
-<tr><td><b>Strength</b></td><td>820, aircraft</td></tr>
+<tr><td><b>Cost</b></td><td>1,000</td></tr>
+<tr><td><b>Build time</b></td><td>16 s</td></tr>
+<tr><td><b>Health</b></td><td>820, aircraft</td></tr>
 <tr><td><b>Speed</b></td><td>15 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>90 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-**A flying whale with room for six squads.**
+The Humpback is a transport helicopter for six squads or three vehicles. NATO's [Haversack](Haversack) takes four squads and is faster.
 
-## What it is
+Select what you want to move and right-click the helicopter to load it. **X** lets everyone out. Gold trucks, base vehicles and a few one-of-a-kind units don't fit.
 
-Riveted steel, a broad mouth in front that opens, a row of round windows. It is larger, tougher and slower than the one of NATO, and it carries six squads or three vehicles.
+Use it to put soldiers where nobody is looking. Six squads of [Volt Troopers](Volt-Trooper) behind a base are hard to get rid of, and on foot they'd need half of low water to get there. [Sappers](Sappers) are good if you're after buildings. Tanks work as well, but three [Bulwarks](Bulwark) don't do much on their own.
 
-- Flies 13 m above the ground
-- Nobody can take it over
-- 6 places for others
+Land short of the target, out of reach of the turrets. A [Skyguard Battery](Skyguard-Battery) does 67 damage a second against aircraft and the Humpback has 820 health, so it lasts about 12 seconds in range of one. When it's shot down over land, about half of the passengers get out, badly hurt, but over the sea everyone on board is lost. A [Comet](Comet) or two alongside will keep fighters off.
+
+You can land at high water too, when enemy tanks can't come across to help. Leave the Humpback somewhere safe nearby if you want your soldiers back, since they'd have to swim home.
 
 <br clear="right">
 
-![Humpback from near](images/near-humpback.webp)
-
-## The plan
-
-![Humpback from the side, the front and above](images/plan-humpback.webp)
-
-## How to use it
-
-- Right-click it with others selected: they get in. **X** lets everybody out.
-- Bring [volt troopers](Volt-Trooper) and [stokers](Stoker) behind the lines. They are too slow to walk.
-- Land where no turret looks, then walk the last part.
-- Two of them bring an army.
-- Fly home at once. Nobody waits with an open mouth.
+![Humpback up close](images/near-humpback.webp)
 
 ![Humpback in battle](images/battle-humpback.webp)
 
-## What beats it and what it beats
+## Numbers
 
-**Weak against:** Turrets against aircraft, fighters
+**Weak against:** anti-air turrets, fighters
 
-Turrets against aircraft and fighters. It has no weapon.
+- Flies 13 m above the ground
+- Can't be taken over by the enemy
+- Carries 6 squads, or 3 vehicles
 
-## At low and at high water
-
-At high water it lands on every beach that is still there.
-
-## Good together with
-
-- [Grenadiers](Grenadiers) and [Sappers](Sappers).
-- [Comet](Comet) on the way.
-- [Codebreaker](Codebreaker), as a passenger with a purpose.
+![Humpback from the side, the front and above](images/plan-humpback.webp)

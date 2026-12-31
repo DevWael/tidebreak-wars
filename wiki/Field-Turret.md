@@ -4,54 +4,34 @@
 <tr><th colspan="2">Field Turret</th></tr>
 <tr><td colspan="2"><img src="images/card-field-turret.webp" width="310" alt="Field Turret"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Germany">Germany</a></td></tr>
-<tr><td><b>Strength</b></td><td>420</td></tr>
+<tr><td><b>Health</b></td><td>420</td></tr>
 <tr><td><b>Sight</b></td><td>70 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Field gun<br>reaches 52 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Field gun<br>range 52 m</td></tr>
 </table>
 
-**A small gun that stands where a workshop walked by.**
+You can't build this one. A [Workshop Walker](Workshop-Walker) puts it up with its ability, and after 50 seconds it's gone again. It costs nothing and uses no power.
 
-## What it is
+The gun is about as good as two squads of [Riflemen](Riflemen) against people, reaches 52 m and can hit low drones. Against tanks it does very little, and with 420 health a [Bulwark](Bulwark) flattens it in three volleys.
 
-Three legs, one short gun, and a sticker that says who built it. It comes out of the [Workshop Walker](Workshop-Walker) in one piece and works for 50 seconds. Then it falls over, and nobody is sad.
+Have the walker set it up slightly ahead of your tanks just before a fight, so that it draws some of the first shots. The next one is ready ten seconds before the old one disappears.
 
-It costs nothing and needs no power.
-
-- Works for 50 s
+It stops working when the sea comes in.
 
 <br clear="right">
 
-![Field Turret from near](images/near-field-turret.webp)
-
-## The plan
-
-![Field Turret from the side, the front and above](images/plan-field-turret.webp)
-
-## How to use it
-
-- Put it up at the edge of a fight, so the enemy has one more thing to shoot at.
-- Two walkers have two turrets.
-- Put it in front of the repair, not behind it.
+![Field Turret up close](images/near-field-turret.webp)
 
 ![Field Turret in battle](images/battle-field-turret.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Soldiers, vehicles, drones | Artillery, tanks |
+**Strong against:** soldiers, vehicles, drones  
+**Weak against:** artillery, tanks
 
-It helps against soldiers, vehicles and drones. A tank breaks it in a few shots.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Field gun | 49 | 36 | 24 | 36 | 29 | **73** |
+| Field gun | **49** | 36 | 24 | 36 | 29 | 36 |
 
-## At low and at high water
+- Lasts 50 s
 
-It stands where it was put. When the sea comes, its time is over anyway.
-
-## Good together with
-
-- [Workshop Walker](Workshop-Walker).
-- [Panther](Panther).
+![Field Turret from the side, the front and above](images/plan-field-turret.webp)

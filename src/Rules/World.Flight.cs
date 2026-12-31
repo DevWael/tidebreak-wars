@@ -71,15 +71,25 @@ public sealed partial class World
     /// <summary>Whether a friend hangs in the air there or is on his way to it. All look at the same enemy and find the same few places good: without this a whole swarm hung in one of them.</summary>
     private bool IsTakenInAir(int i, int x, int y)
     {
-        for (int other = 0; other < Count; other++)
+        // Up to twenty-eight places are asked about for one helicopter, and with a thousand units on the map most are none.
+        if (_hoverersAt != Tick)
         {
-            if (other == i || !Alive[other] || Team[other] != Team[i] || Kind[other] != Mover.Air || TypeOf(other).Jet || !IsUp(other)) continue;
+            _hoverersAt = Tick;
+            _hoverers.Clear();
+            for (int other = 0; other < Count; other++) if (Alive[other] && Kind[other] == Mover.Air && !TypeOf(other).Jet) _hoverers.Add(other);
+        }
+        foreach (int other in _hoverers)
+        {
+            if (other == i || !Alive[other] || Team[other] != Team[i] || !IsUp(other)) continue;
             int there = _step[other] >= 0 ? _step[other] : Order[other] == OrderKind.Attack && _goal[other] >= 0 ? _goal[other] : -1;
             long dx = x - (there < 0 ? X[other] : Map.CentreX(there)), dy = y - (there < 0 ? Y[other] : Map.CentreY(there)), want = TypeOf(i).Reach + TypeOf(other).Reach;
             if (dx * dx + dy * dy < want * want) return true;
         }
         return false;
     }
+
+    private readonly List<int> _hoverers = []; // all that can hang in the air, found when somebody first asks in a tick. Whoever comes later makes it be found again
+    private int _hoverersAt = -1;
 
     /// <summary>Looks for a cliff between itself and the enemy worth most. False: there is none, and it fights like everybody else.</summary>
     private bool Lurk(int i)

@@ -1,34 +1,39 @@
-**Nothing is good against everything. This page says who should shoot at whom.**
+Every weapon is good against some targets and poor against others, and there's no unit you can build ten of and stop thinking. The short version is this:
 
-## In five lines
+| Who | Good against | Loses to |
+| --- | --- | --- |
+| **Rocket soldiers** | Tanks, vehicles, ships | Rifles, fire, being run over |
+| **Riflemen, conscripts** | Soldiers, drones | Tanks, artillery |
+| **Tanks** | Vehicles, other tanks, ships | Rocket soldiers |
+| **Fast vehicles** | Artillery, extractors, gold trucks | Turrets, groups of tanks |
+| **Artillery** | Turrets, buildings, anything that stands still | Fast vehicles |
+| **Bombers** | Buildings, ships | Fighters, anti-air |
+| **Warships** | Tanks and buildings near the shore | Submarines, bombers, low water |
+| **Submarines** | Ships | Sonar, scout drones |
 
-- **Soldiers with rockets** beat tanks. **Bullets and fire** beat soldiers.
-- **Tanks** beat vehicles and buildings, and drive over soldiers.
-- **Artillery** beats turrets and everything that stands still. **Fast vehicles** beat artillery.
-- **Bombers** beat ships and buildings. **Fighters and flak** beat bombers.
-- **Ships** beat everything at the shore, as long as there is water. **Submarines** beat ships.
+## Types of damage
 
-## Kinds of damage
-
-So much of a shot arrives:
+This is how much of a shot gets through, depending on what it hits. Bullets do a quarter of their damage to a tank, for example.
 
 |  | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Bullets** | **100%** | 60% | 25% | 25% | **100%** | 25% |
+| **Bullets** | **100%** | 60% | 25% | 25% | **100%** | 6% |
 | **Armour-piercing** | 25% | **100%** | **100%** | **100%** | **100%** | 75% |
-| **Explosive** | 100% | 75% | 50% | 75% | 60% | **150%** |
-| **Fire** | **150%** | 75% | 35% | 40% | 25% | 125% |
-| **Energy** | 75% | 100% | **125%** | 100% | 75% | 100% |
+| **Explosive** | **100%** | 75% | 50% | 75% | 60% | 75% |
+| **Fire** | **150%** | 75% | 35% | 40% | 25% | 44% |
+| **Energy** | 75% | 100% | **125%** | 100% | 75% | **125%** |
 
-Armour-piercing shells do little to soldiers, so a tank alone does not stop them. Energy is best against tanks and weaker against soldiers and aircraft. Fire and explosions break houses and turrets.
+Armour-piercing shells are the reason a [Bulwark](Bulwark) struggles with infantry. Lasers and lightning get the most through to buildings and bullets almost nothing. Shells and bombs lose a quarter there, and artillery and bombers still take a base apart because so many of their heavy shots land at once, or from beyond the reach of its turrets.
 
-## The best for the money
+## Most damage for your money
 
-How much damage a second 1,000 money buys. The three best of each kind stand here. The numbers come from the tables: one shot after the other, every one a hit. Blasts, abilities, and how long somebody lives are not in them. Aircraft that must fly home to load, and those that fly into their target, are left out: a second says nothing about them. So this is a beginning, not the last word.
+These tables show the damage per second you get for every 1,000 you spend, with the best three in each group. They assume that every shot hits and nobody shoots back. Fighters and bombers that fly home to reload are left out, and so are drones that crash into their target.
+
+Read them as a list of candidates. The [Blade Dancer](Blade-Dancer) tops nearly every one of them, but she fights with a sword and has to survive the walk first.
 
 ### Against soldiers
 
-|  |  | Damage a second for 1,000 money |
+|  |  | Damage per second for every 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (287), [Wind Rider](Wind-Rider) (172), [Longshot](Longshot) (126) |
 | **NATO** | Vehicles | [Wagon Fort](Wagon-Fort) (85), [Strider](Strider) (76), [Gun Truck](Gun-Truck) (64) |
@@ -43,7 +48,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 
 ### Against light vehicles
 
-|  |  | Damage a second for 1,000 money |
+|  |  | Damage per second for every 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (382), [Wind Rider](Wind-Rider) (129), [Sky Trooper](Sky-Trooper) (98) |
 | **NATO** | Vehicles | [Skiff Lancer](Skiff-Lancer) (71), [Cuirassier](Cuirassier) (64), [Wagon Fort](Wagon-Fort) (64) |
@@ -58,7 +63,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 
 ### Against tanks
 
-|  |  | Damage a second for 1,000 money |
+|  |  | Damage per second for every 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (478), [Sky Trooper](Sky-Trooper) (122), [Missile Team](Missile-Team) (90) |
 | **NATO** | Vehicles | [Skiff Lancer](Skiff-Lancer) (89), [Cuirassier](Cuirassier) (64), [Steppe Raider](Steppe-Raider) (63) |
@@ -73,7 +78,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 
 ### Against ships
 
-|  |  | Damage a second for 1,000 money |
+|  |  | Damage per second for every 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (382), [Wind Rider](Wind-Rider) (129), [Sky Trooper](Sky-Trooper) (98) |
 | **NATO** | Vehicles | [Skiff Lancer](Skiff-Lancer) (71), [Cuirassier](Cuirassier) (64), [Wagon Fort](Wagon-Fort) (64) |
@@ -88,7 +93,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 
 ### Against aircraft
 
-|  |  | Damage a second for 1,000 money |
+|  |  | Damage per second for every 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Longshot](Longshot) (126), [Riflemen](Riflemen) (117), [Sky Trooper](Sky-Trooper) (73) |
 | **NATO** | Vehicles | [Lightkeeper](Lightkeeper) (88), [Markhor](Markhor) (66), [Wagon Fort](Wagon-Fort) (51) |
@@ -103,22 +108,21 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 
 ### Against buildings
 
-|  |  | Damage a second for 1,000 money |
+|  |  | Damage per second for every 1,000 money |
 | --- | --- | --- |
-| **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (382), [Wind Rider](Wind-Rider) (258), [Shield Bearer](Shield-Bearer) (142) |
-| **NATO** | Vehicles | [Wagon Fort](Wagon-Fort) (128), [Strider](Strider) (114), [Gun Truck](Gun-Truck) (96) |
-| **NATO** | Aircraft | [Cloudbreaker](Cloudbreaker) (100), [Shrike](Shrike) (38), [Hammerhead](Hammerhead) (30) |
-| **NATO** | Ships | [Coxswain](Coxswain) (265), [Ricochet](Ricochet) (152), [Seawall](Seawall) (58) |
-| **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (125), [Windmill Coil](Windmill-Coil) (64), [Lens Tower](Lens-Tower) (57) |
-| **Soviet Union** | Soldiers | [Mole](Mole) (210), [Stoker](Stoker) (175), [Frost Walker](Frost-Walker) (96) |
-| **Soviet Union** | Vehicles | [Mule](Mule) (141), [Sea Tigers](Sea-Tigers) (128), [Drone Truck](Drone-Truck) (119) |
-| **Soviet Union** | Aircraft | [Iron Zeppelin](Iron-Zeppelin) (80), [Boar](Boar) (69), [Storm Glider](Storm-Glider) (31) |
-| **Soviet Union** | Ships | [Black Ice](Black-Ice) (86), [Pike](Pike) (77), [Ninelink](Ninelink) (76) |
-| **Soviet Union** | Defences | [Fire Gate](Fire-Gate) (175), [Firework Battery](Firework-Battery) (77), [Pillbox](Pillbox) (60) |
+| **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (478), [Wind Rider](Wind-Rider) (129), [Sky Trooper](Sky-Trooper) (122) |
+| **NATO** | Vehicles | [Skiff Lancer](Skiff-Lancer) (89), [Wagon Fort](Wagon-Fort) (64), [Strider](Strider) (57) |
+| **NATO** | Aircraft | [Cloudbreaker](Cloudbreaker) (50), [Shrike](Shrike) (38), [Hammerhead](Hammerhead) (30) |
+| **NATO** | Ships | [Coxswain](Coxswain) (108), [Ricochet](Ricochet) (76), [Lamplighter](Lamplighter) (36) |
+| **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (156), [Windmill Coil](Windmill-Coil) (80), [Lens Tower](Lens-Tower) (71) |
+| **Soviet Union** | Soldiers | [Frost Walker](Frost-Walker) (120), [Mole](Mole) (105), [Grenadiers](Grenadiers) (96) |
+| **Soviet Union** | Vehicles | [Sun Chariot](Sun-Chariot) (97), [Mule](Mule) (70), [Sea Tigers](Sea-Tigers) (64) |
+| **Soviet Union** | Aircraft | [Iron Zeppelin](Iron-Zeppelin) (40), [Storm Glider](Storm-Glider) (39), [Boar](Boar) (35) |
+| **Soviet Union** | Ships | [Black Ice](Black-Ice) (108), [Noonday](Noonday) (70), [Splinter](Splinter) (57) |
+| **Soviet Union** | Defences | [Fire Gate](Fire-Gate) (61), [Pillbox](Pillbox) (60), [Storm Coil](Storm-Coil) (53) |
 
-## The ground counts as well
+## Where they stand matters too
 
-- Soldiers in houses take 75% less damage. Fire gets them out. A wood does not protect them, but it hides them.
-- High ground sees further.
-- At high water ships reach 25% further.
-- Ships on dry ground stand still. Tanks in deep water are gone. The best weapon against either of them is often the [sea](The-sea).
+Soldiers inside a house take 75% less damage, so a squad of rockets in a village can hold up tanks that would have run it over in the open. Fire gets them out. A wood gives no such protection. It only hides them until you're about 16 m away.
+
+At high water ships shoot 25% further, and a turret by the shore that could answer them before may not be able to any more. At low water it's the other way round: a stranded warship can't leave, and your tanks can come as close as they like.

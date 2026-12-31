@@ -4,66 +4,44 @@
 <tr><th colspan="2">Night Crane</th></tr>
 <tr><td colspan="2"><img src="images/card-night-crane.webp" width="310" alt="Night Crane"></td></tr>
 <tr><td><b>Army</b></td><td><a href="North-Korea">North Korea</a></td></tr>
-<tr><td><b>Price</b></td><td>750</td></tr>
-<tr><td><b>Time</b></td><td>12 s</td></tr>
-<tr><td><b>Strength</b></td><td>330, aircraft</td></tr>
+<tr><td><b>Cost</b></td><td>750</td></tr>
+<tr><td><b>Build time</b></td><td>12 s</td></tr>
+<tr><td><b>Health</b></td><td>330, aircraft</td></tr>
 <tr><td><b>Speed</b></td><td>19 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>80 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Hand bombs<br>reaches 24 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Hand bombs<br>range 24 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-**Two old biplanes. The radar thinks they are birds.**
+For 750 you get two old biplanes whose crews throw their bombs by hand. They fly so low that hills hide them, and enemies only notice them within 36 m. Pick a lonely truck, an extractor or a power plant at the edge of a base, fly there along the valleys and leave.
 
-## What it is
+Each trip is two rounds of bombs. After 9 seconds at the [Airship Mast](Airship-Mast) they're ready to go again, sooner than any other aircraft there.
 
-Wood, cloth, wire, and an engine that sounds like a sewing machine. They fly so low that the grass moves. Hills hide them, and enemies see them only from 36 m.
+They're slow and low enough for ordinary rifles to hit, so avoid soldiers as much as turrets. In test matches the pairs that were shot down had lasted a minute and a half on average. At night they get within about 20 m before anyone sees them, which is the best time to risk a real base.
 
-The bombs are thrown by hand.
-
-- One squad is 2 aircraft
-- Flies 8 m above the ground
-- A jet: it needs a free place on an airfield
-- Attacks 2 times, then flies home
-- Needs 9 s to load again at home
-- Hidden: enemies see it only from 36 m, or when it shoots
-- Hills and cliffs hide it like a tank
+The Mast only has two places. Against a player who builds anti-air everywhere, a [Comet](Comet) is a better use of them.
 
 <br clear="right">
 
-![Night Crane from near](images/near-night-crane.webp)
-
-## The plan
-
-![Night Crane from the side, the front and above](images/plan-night-crane.webp)
-
-## How to use it
-
-- Fly between the hills, never over them.
-- Hit trucks, extractors, power plants at the edge of the base.
-- Come often. They cost 750 and are ready again after 9 seconds.
-- Several pairs from several sides.
+![Night Crane up close](images/near-night-crane.webp)
 
 ![Night Crane in battle](images/battle-night-crane.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Vehicles, buildings | Soldiers with rifles, turrets |
+**Strong against:** vehicles, buildings  
+**Weak against:** soldiers with rifles, turrets
 
-Vehicles and buildings. Every rifle that is close enough hits them, and so does every turret.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Hand bombs | 271 | 204 | 136 | 204 | **407** |
+| Hand bombs | **271** | 204 | 136 | 204 | 204 |
 
-## At low and at high water
+- Flies as a group of 2
+- Flies 8 m above the ground
+- Needs a free place on an airfield
+- Has ammunition for 2 attacks, then flies home to reload
+- Takes 9 s to reload at home
+- Hidden until it shoots or an enemy comes within 36 m
+- Flies so low that hills and cliffs hide it
 
-At high water fly low over the sea. Nobody stands there with a rifle.
-
-## Good together with
-
-- [Mole](Mole) and [Sea Tigers](Sea-Tigers), who arrive at the same time from below and from the side.
-- [Codebreaker](Codebreaker) at a turret.
-- [Splinter](Splinter).
+![Night Crane from the side, the front and above](images/plan-night-crane.webp)

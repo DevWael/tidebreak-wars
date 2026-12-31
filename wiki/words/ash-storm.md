@@ -1,15 +1,5 @@
-A tower with fire in its belly. It breathes out, and the sky is black.
+North Korea's big weapon sends a cloud of ash across the map. You click where it starts and which way it goes, and it rolls 260 m in 26 seconds. Nothing inside can shoot, and everything inside loses health.
 
-## What it is
+A [[Halberd]] that sits in the middle until it has passed is dead, and soldiers and light vehicles lose health twice as fast. Even a turret right on the path can fall. Lay it along a line of defences and attack behind it, at a distance, because it hurts your own side just as much.
 
-A cloud of ash goes across the map in the direction that you choose. Those inside cannot aim, and they lose health as long as they stay. It takes nearly half a minute to pass.
-
-## How to use it
-
-- Send it over the army of the enemy and come behind it.
-- Send it over turrets: they shoot badly while it is there.
-- Do not walk into it yourself.
-
-## What beats it and what it beats
-
-Groups of units. Buildings suffer little. Drive across its way and out at the side.
+You get {ash-storm.warning} seconds of warning. The cloud is 88 m across, so drive out sideways.
