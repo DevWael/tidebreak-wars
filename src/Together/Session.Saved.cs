@@ -19,6 +19,7 @@ public sealed partial class Session
         // My own key may be another one than in those days. The save is from this computer, so I am who I was.
         session.Persons = [new Person(player, me.Name, me.Print, Presence.Loading, 0), .. persons.Where(p => p.Player != player && p.Key != me.Print).Select(p => p with { Presence = Presence.Led })];
         session.BecomeHost(session._clock(), false);
+        session._referee!.Rests = true;
         session.Look();
         return session;
     }

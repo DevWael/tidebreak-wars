@@ -18,10 +18,10 @@ public sealed partial class Guide
         if (Clock - _lookedAt < 0.5) return _hides;
         _lookedAt = Clock;
         World world = Battle.Match.World;
-        Vector3 own = HomeOf(Battle.Player);
+        Vector3[] ours = [.. Enumerable.Range(0, players.Length).Where(p => players[p].Side == Battle.Side).Select(HomeOf)]; // of all friends, so that all are led to the same one
         int[] left = [.. Enumerable.Range(0, players.Length).Where(p => players[p].Side != Battle.Side && !Battle.Match.Players[p].Out)];
-        foreach (int p in left) if (now.Sees(world.Map.Home(world.StartOf(p), Mover.Land))) _found.Add(p);
-        return _hides = left.Any(_found.Contains) ? null : left.Select(p => (Vector3?)HomeOf(p)).MinBy(at => at!.Value.DistanceSquaredTo(own));
+        foreach (int p in left) if (now.Sees(HomeOf(p))) _found.Add(p);
+        return _hides = left.Any(_found.Contains) ? null : left.Select(p => (Vector3?)HomeOf(p)).MinBy(at => ours.Sum(o => at!.Value.DistanceTo(o)));
 
         Vector3 HomeOf(int player) => Battle.GroundOf(world.Map.Home(world.StartOf(player), Mover.Land));
     }
