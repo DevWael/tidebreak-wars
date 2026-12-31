@@ -240,6 +240,7 @@ public partial class UnitModels : Node3D
         paint.SetShaderParameter("colour_map", Standins.Paint($"res://assets/units/{skin}_colour.webp"));
         paint.SetShaderParameter("detail_map", Standins.Paint($"res://assets/units/{skin}_detail.webp"));
         if (model.Style != "") paint.SetShaderParameter("moves", SoldierMoves.Of(model.Style).Picture);
+        if (Signs.TryGetValue(model.File, out Vector4 sign)) paint.SetShaderParameter("sign_", sign);
         if (model.House == 1) paint.SetShaderParameter("plain", new Color("9c8a66"));
         if (model.Warm > 0) paint.SetShaderParameter("warm", model.Warm);
         paint.SetShaderParameter("kind", model.Paint);

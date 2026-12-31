@@ -5,6 +5,8 @@ import numpy as np
 from rig import *  # noqa: F401,F403
 from rig import ARM_L, ARM_R, CHEST, FRONT, HEAD, HIPS, ITEM, TAIL, WEAPON, Pose, between, facing, pitch, roll, unit, yaw
 
+TAU = 2 * np.pi
+
 
 def armed(s):
     """Whether he holds something that he can let hang from one hand. The others keep it as they always do."""
@@ -250,9 +252,72 @@ def dashes(s, u, t):
     return p
 
 
+def peers(s, u, t):
+    """A hand above the eyes: he looks far out over the land, from one side to the other, and leans ahead where he sees something."""
+    from moves import key, tails, wave
+    p = Pose(s.bones)
+    breath = wave(u, 3)
+    gaze = key(u, (0, -0.55), (0.16, -0.60), (0.34, 0.05), (0.50, 0.12), (0.66, 0.65), (0.84, 0.60), (1, -0.55))
+    sees = key(u, (0, 0), (0.34, 0), (0.40, 1), (0.54, 1), (0.62, 0), (1, 0))
+    p.body([0.02, -0.030 - 0.02 * sees, 0.02 + 0.05 * sees], yaw(0.18 * gaze), yaw(0.40 * gaze) @ pitch(0.04 + 0.13 * sees - 0.01 * breath), yaw(0.95 * gaze) @ pitch(0.02 + 0.04 * sees), (0.06, 0.01 * breath))
+    p.leg(1, [0.150 + s.wide, 0, 0.12], out=0.25)
+    p.leg(-1, [-0.150 - s.wide, 0, -0.10], out=0.40)
+    easy_hands(s, p, breath)
+    h = p.r[HEAD]
+    p.arm(1, p.p[HEAD] + h @ np.array([0.085, 0.165, 0.150]), h @ unit([-0.95, 0.10, 0.18]), h @ unit([0.1, -0.35, 0.9]), (0.95, 0.10, 0.30))
+    if ITEM in s.lets_go:
+        p.hold(ITEM, [0.40, 0.335, 0.12], yaw(0.4))    # his case stands beside him
+    tails(p, 0.03)
+    s.extra(p, u, t)
+    return p
+
+
+def checks(s, u, t):
+    """He lifts what he fires before his chest, turns it to the light, pulls the bolt back twice, and wipes it."""
+    from moves import bump, key, tails, wave
+    p = Pose(s.bones)
+    breath = wave(u, 3)
+    turned = key(u, (0, 0), (0.12, 0), (0.22, 1), (0.60, 1), (0.72, 0), (1, 0))
+    pull = bump(u, 0.32, 0.035) + bump(u, 0.44, 0.035)
+    wipe = key(u, (0, 0), (0.66, 0), (0.72, 1), (0.92, 1), (1, 0))
+    p.body([-0.03, -0.028 - 0.004 * breath, 0], yaw(0.08) @ roll(0.05), pitch(0.12 - 0.01 * breath) @ yaw(0.06 * wipe * wave(u, 6)) @ roll(-0.05), pitch(0.40 - 0.10 * turned) @ yaw(-0.10 - 0.12 * turned), (0.02, 0.01 + 0.02 * pull))
+    p.leg(1, [0.140 + s.wide, 0, 0.10], out=0.35)
+    p.leg(-1, [-0.135 - s.wide, 0, 0.0], out=0.35)
+    c = p.r[CHEST]
+    p.hold(WEAPON, s.place(p, [-0.150, 1.170 + 0.035 * turned, 0.285]), facing(c @ unit([0.80, 0.18 + 0.30 * turned, 0.42]), c @ unit([-0.75 * turned, 1, 0.45])))
+    w = p.r[WEAPON]
+    s.right(p, (-0.85, -0.65, -0.25))
+    along = 0.02 + 0.20 * (1 - wipe) - 0.13 * pull + 0.17 * wipe * (1 + wave(u, 6))
+    p.arm(1, p.on(WEAPON, [0.015, 0.075, along]), w @ unit([-0.75, -0.55, 0.25]), w @ unit([0, 0.2, 1]), (0.80, -0.80, 0.10))
+    tails(p, 0.02)
+    s.extra(p, u, t)
+    return p
+
+
+def stamps(s, u, t):
+    """It is cold: he steps from one foot to the other, his shoulders high, and beats his free arm against his side."""
+    from moves import bump, swing, tails, wave
+    p = Pose(s.bones)
+    beat = 4    # double steps in a round
+    x = (u * beat) % 1
+    left, right = max(0.0, np.sin(TAU * x)), max(0.0, -np.sin(TAU * x))
+    beats, shiver = wave(u, beat * 2), 0.006 * wave(u, 31)
+    p.body([0.045 * (right - left), -0.050 + 0.018 * abs(np.sin(TAU * x)), 0], roll(0.05 * (left - right)), pitch(0.17) @ yaw(0.05 * (left - right) + shiver), pitch(0.10) @ yaw(0.25 * wave(u) + shiver), (0.055, 0.050))
+    p.leg(1, [0.110 + s.wide, 0.13 * left ** 1.3, 0.03 + 0.03 * left], 0.25 * left, out=0.20)
+    p.leg(-1, [-0.115 - s.wide, 0.13 * right ** 1.3, 0.03 * right], 0.25 * right, out=0.20)
+    easy_hands(s, p, 0)
+    c = p.r[CHEST]
+    p.arm(1, s.place(p, [-0.03 + 0.05 * beats, 1.215, 0.215 + 0.02 * beats]), c @ unit([-0.95, 0.12, -0.10]), c @ unit([0, 1, 0.2]), (0.95, -0.55, 0.45))
+    if ITEM in s.lets_go:
+        p.hold(ITEM, [0.40, 0.335, 0.12], yaw(0.4))    # his case stands beside him
+    tails(p, 0.03 + 0.02 * beats)
+    s.extra(p, u, t)
+    return p
+
+
 def all_of(s):
     """Name: (seconds, rows a second, does it go round, how he looks at each part)."""
-    from moves import Clay, Exo, Rider, Tool
+    from moves import Clay, Exo, Lance, Launcher, Rider, Tool
     if isinstance(s, (Clay, Rider)):
         return {}
     if not armed(s):    # heroes and special soldiers: calm, and each in his own bearing
@@ -271,6 +336,9 @@ def all_of(s):
         knocked=(4.2, 10, False, lambda u, t: knocked(s, u, t)),
         help=(2.3, 10, False, lambda u, t: helps(s, u, t)),
     )
+    out |= dict(peer=(8.0, 6, True, lambda u, t: peers(s, u, t)), stamp=(3.6, 14, True, lambda u, t: stamps(s, u, t)))
+    if not isinstance(s, (Tool, Launcher, Lance)):
+        out |= dict(check=(7.0, 9, True, lambda u, t: checks(s, u, t)))
     if not isinstance(s, Tool):
         out |= dict(smoke=(8.0, 6, True, lambda u, t: smokes(s, u, t)))
     return out

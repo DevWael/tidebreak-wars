@@ -21,6 +21,7 @@ public partial class Battle
     {
         _prints.Follow(_clock, _zoom);
         if (_zoom > SeesMen || delta <= 0 || Now.Count == 0) return;
+        _units.Cold = _terrain.Land.Air.Snow > 0.2f || _weather.Now is { Kind: WeatherKind.Snow, Strength: > 0.2f };
         int most = Math.Max(4, (int)(Now.Count * delta * 1.4f) + 1);
         for (int k = 0; k < most; k++)
         {
@@ -29,6 +30,30 @@ public partial class Battle
             Notice(i);
         }
     }
+
+    /// <summary>What a special soldier has on his back lives while he waits: sparks, cold mist, smoke, lamps. Near the camera only.</summary>
+    private void DrawOwnLife(int i, UnitType type, float delta)
+    {
+        if (_zoom > 110 || delta <= 0 || Now.Swims[i] || Now.Within[i] >= 0 || !HasOwnLife.Contains(type.Id)) return;
+        bool Now_(float each) => Random.Shared.NextSingle() < delta / each; // on average once in so many seconds
+        float scale = UnitModels.ScaleOf(type);
+        foreach (Transform3D chest in _units.PosesOf(i, type, Now.Figures[i], null))
+        {
+            Vector3 On(float x, float y, float z) => chest * (new Vector3(x, y, z) * scale); // a place on the model, as in tools/soldiers
+            switch (type.Id)
+            {
+                case "volt-trooper": if (Now_(0.55f)) _effects.Coils(On(-0.135f, 2.095f, -0.29f), On(0.135f, 2.095f, -0.29f)); break;
+                case "frost-walker":
+                    if (Now_(0.16f)) _effects.Mist(On(Random.Shared.NextSingle() * 0.7f - 0.35f, 1.26f, -0.385f));
+                    break;
+                case "stoker": if (Now_(0.28f)) _effects.Chimney(On(0, 1.98f, -0.285f), 0.8f, 1); break;
+                case "mole": if (Now_(0.34f)) _effects.Chimney(On(Random.Shared.Next(2) * 0.304f - 0.152f, 1.88f, -0.322f), 0.55f, 0.9f); break;
+                case "hacker": if (Now_(0.7f)) _effects.Blink(On(-0.13f, 1.95f, -0.15f), new Color(0.3f, 0.9f, 1.8f), 0.55f, 0.16f); break;
+                case "codebreaker": if (Now_(0.5f)) _effects.Blink(On(Random.Shared.Next(3) * 0.095f - 0.095f, 1.535f, -0.29f), new Color(1.8f, 0.9f, 0.25f), 0.5f, 0.2f); break;
+            }
+        }
+    }
+    private static readonly HashSet<string> HasOwnLife = ["volt-trooper", "frost-walker", "stoker", "mole", "hacker", "codebreaker"];
 
     /// <summary>The most important thing around one squad: an enemy, something in the air, or a tank of its own that comes by.</summary>
     private void Notice(int i)
