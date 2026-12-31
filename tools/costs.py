@@ -5,7 +5,7 @@
   tools/costs.py FOLDER --game=/path/to/another  counts another checkout (built and imported) that has this Weigh.cs
   tools/costs.py --compare OLD.json NEW.json     two that were counted before
   Also: --against=OLD.json  --levels=High,Medium,Low (High without a word)  --scenes=base,fight  --shaders (which shader asks for how much)  --map="Storm Coast"  --at-once=2 (needs 14 GB)
-  --more="--hdr --set=Smoothing:2 --enlarge=Fsr2"  words for the game   --screen  which part of a picture moves how many MB on a screen of 3840 x 2160 with 1440 lines
+  --more="--hdr --set=Smoothing:2 --enlarge=Fsr2"  words for the game   --screen  which part of a picture moves how many MB on a screen of 3840 x 2160 with 1440 lines   --method=mobile  the other renderer of the engine
 
 The game puts up each scene (game/Weigh.cs), and a layer below the software renderer counts (tools/looks/looks.c). What the numbers mean:
   looks     into pictures, for each point of the 3D picture, with the branches that were taken; the ground and the sea, units, shadows and all
@@ -63,7 +63,7 @@ def start(folder, game, scenes, levels, land):
     asks = f'{folder}/asks-{name}'
     os.makedirs(asks, exist_ok=True)
     env = dict(os.environ, VK_LAYER_PATH=folder, VK_INSTANCE_LAYERS='VK_LAYER_TIDEBREAK_looks', LOOKS_FOLDER=asks, DOTNET_GCConserveMemory='7', XDG_DATA_HOME=f'{folder}/home-{name}')
-    call = ['xvfb-run', '-a', '-s', '-screen 0 640x360x24', 'timeout', '-k', '5', '600', os.environ['GODOT'], '--path', game, '--resolution', '640x360', '--windowed', '--audio-driver', 'Dummy', '--fixed-fps', '15', '--verbose', '--',
+    call = ['xvfb-run', '-a', '-s', '-screen 0 640x360x24', 'timeout', '-k', '5', '600', os.environ['GODOT'], '--path', game, '--resolution', '640x360', '--windowed', '--audio-driver', 'Dummy', '--fixed-fps', '15', '--verbose', '--rendering-method', option.get('method', 'forward_plus'), '--',
             f'--weigh={",".join(scenes)}', f'--map={land}', '--unrehearsed', '--warm=2', f'--levels={",".join(levels)}', '--village=1146,801', f'--shot={asks}'] + option.get('more', '').split() + (['--scale=0.6667'] if 'screen' in option else [])
     return asks, subprocess.Popen(call, env=env, stdout=open(f'{folder}/{name}.log', 'w'), stderr=subprocess.STDOUT)
 
