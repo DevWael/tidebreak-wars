@@ -36,7 +36,9 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         for (int n = 0; n < Hud.Alarms.Columns; n++)
         {
             (PowerState power, int type) = Hud.Alarms.Weapons[n];
-            PaintSmall(power, type, new Rect2(clock.Main.End.X + n * TideClock.Column, 0, TideClock.Column, clock.Main.Size.Y), n == Hud.Alarms.Columns - 1 ? n + 1 : -1);
+            // On a small screen with large letters there is room for one: then two share it, so that the bomb of an enemy keeps its time.
+            if (Hud.Alarms.Columns == 1 && Hud.Alarms.Weapons.Count > 1) PaintTwo(new Rect2(clock.Main.End.X, 0, TideClock.Column, clock.Main.Size.Y));
+            else PaintSmall(power, type, new Rect2(clock.Main.End.X + n * TideClock.Column, 0, TideClock.Column, clock.Main.Size.Y), n == Hud.Alarms.Columns - 1 ? n + 1 : -1);
         }
         foreach (StrikeState strike in coming) { PaintStrike(now, strike, y); y += 60; }
         Bottom = y - 6;
@@ -87,6 +89,29 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         }
     }
 
+    /// <summary>Two weapons above each other: a small sign and the time. Below the enemy's lies a line in red, below that of an ally one in green. The card says the rest.</summary>
+    private void PaintTwo(Rect2 box)
+    {
+        Slab.Line(this, new Vector2(box.Position.X, 12), new Vector2(box.Position.X, box.End.Y - 20));
+        for (int n = 0; n < 2; n++)
+        {
+            (PowerState power, int type) = Hud.Alarms.Weapons[n];
+            var half = new Rect2(box.Position.X, 6 + n * 38, box.Size.X, 38);
+            bool own = IsOwn(power), ready = power.Left == 0 && !power.Held;
+            Lights(power, type);
+            Color light = ready && own ? Good : Hovers(half) ? Ink : Quiet, whose = Sides.Many ? Sides.Colour(power.Team) : IsFriends(power) ? Good : Bad;
+            if (own && Battle.Aiming == type) Part(this, half.Grow(-3), Kit.Lit);
+            Icon(this, IconOf(type), new Vector2(half.Position.X + 14, half.GetCenter().Y), 19, own ? light : whose);
+            string time = TimeOf(power);
+            Plain(this, new Vector2(half.Position.X + 26, half.GetCenter().Y + 6), time, Menu.Letters(time, Kit.Text, 31, Title, true), own && power.Held ? Bad : own ? light : Ink, font: Title);
+            if (!own) DrawRect(new Rect2(half.Position.X + 6, half.End.Y - 5, half.Size.X - 18, 2), whose);
+            Tip tip = TipOf(power, type);
+            if (n == 1 && Hud.Alarms.Weapons.Count > 2) tip = tip with { Text = tip.Text + "\n" + string.Join("\n", Hud.Alarms.Weapons.Skip(2).Select(w => $"{Owner(w.Power)}: {T(NameOf(w.Type))} {TimeOf(w.Power)}")) }; // no text
+            Button(half, _ => Press(power, type), tip);
+            if (own) Own = half;
+        }
+    }
+
     internal void Press(PowerState power, int type) { if (IsOwn(power)) Battle.AimStrike(type); else LookAt(Battle.Now, type, power.Player); }
 
     internal Tip TipOf(PowerState power, int type)
@@ -112,9 +137,9 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         float left = (strike.Start + strike.Power.Warning - now.Tick) / (float)Tide.TicksPerSecond;
         int inside = Inside(now, strike.Power, [.. strike.Places.Select(p => ((int)(p.X * 1000), (int)(p.Z * 1000)))], strike.Start + strike.Power.Warning, true, Battle.Replay == null);
         int friends = inside > 0 || Battle.Replay != null ? 0 : Inside(now, strike.Power, [.. strike.Places.Select(p => ((int)(p.X * 1000), (int)(p.Z * 1000)))], strike.Start + strike.Power.Warning, true);
-        string text = T($"IMPACT IN {Math.Max(0, left):0}"), more = inside > 0 ? P(inside, $"{inside} of yours in danger!", $"{inside} of yours in danger!") : friends > 0 ? T("Your ally is in danger") : T("None of yours in danger");
+        string text = T($"IMPACT IN {Math.Max(0, left):0}"), more = inside > 0 ? P(inside, $"{inside} of yours in danger!", $"{inside} of yours in danger!") : friends > 0 ? T("Your ally is in danger") : Battle.OnlyWatches ? "" : T("None of yours in danger");
         float wide = Math.Max(Wide(text, Kit.Page, Title), Wide(more, Kit.Small, Strong)) + 60;
-        var box = new Rect2(Size.X / 2 - wide / 2, y, wide, 54);
+        var box = new Rect2(Size.X / 2 - wide / 2, y, wide, more == "" ? 44 : 54);
         bool lit = Hud.Alarms.Lights(AlarmKind.Strike);
         Part(this, box, lit ? new Color(0.20f, 0.02f, 0.01f, 0.86f) : new Color(Dark, 0.86f), lit ? new Color(Danger, 0.6f + 0.4f * Mathf.Sin((float)Clock * 9)) : Quiet, 2);
         Plain(this, new Vector2(Size.X / 2, y + 31), text, Kit.Page, lit ? Danger.Lightened(0.15f) : Ink, HorizontalAlignment.Center, Title);

@@ -5,10 +5,11 @@ from pathlib import Path
 import numpy as np
 
 import details as d
+import gear as g
 import paints
 import model_parts as parts
 from kit import Forge
-from make_models import smooth
+from make_models import UP, smooth, unit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "models"))
 from trucks import drum, flank, prism, steps  # noqa: E402
@@ -33,6 +34,8 @@ def window(m, quad, a, b, rim=0.045, out=0.03, glass="glass"):
 def lightkeeper():
     """NATO's laser: an armoured hull on eight wheels, clad in blocks. A deep lens in a thick housing turns to whatever flies, and a flat radar turns over the crew."""
     m = Forge(1024, 6)
+    m.told = True
+    m.lighter = True
     rows = (2.42, 1.12, -1.42, -2.72)
     edge, roof = 1.42, 2.12
     m.box([0, 0.86, -0.15], [1.70, 0.66, 6.6], "dark", bottom=True)
@@ -170,7 +173,55 @@ def lightkeeper():
             m.box([x, y + 0.94, middle + 0.20], [0.28, 0.24, 0.60], "gun", bevel=0.03)
             m.disc([x, y + 0.94, middle + 0.505], [0, 0, 1], 0.09, "lens", 12)
     m.part = 0
+    keeper_gear(m, side, nose, roof, middle, y)
     return m
+
+
+def keeper_gear(m, side, nose, roof, middle, y):
+    """Whoever keeps a light has time: a chair, a kettle, a broom, and a bird that sits on the radar."""
+    for s in (1, -1):
+        wall = side if s > 0 else [[-x, h, z] for x, h, z in (side[1], side[0], side[3], side[2])]
+        way, a = unit(np.cross(np.subtract(wall[1], wall[0]), np.subtract(wall[3], wall[0]))), (lambda t: t) if s > 0 else (lambda t: 1 - t)
+        m.sign("number", d.on(wall, a(0.735), 0.50, 0.071), way, 0.56), m.sign("habit" if s < 0 else "joke", d.on(wall, a(0.910), 0.50, 0.071), way, 0.52)
+        m.sign("tally" if s > 0 else "chalk", d.on(wall, a(0.14), 0.36, 0.071), way, 0.34)
+        g.rope(m, [d.on(wall, a(t), h, 0.06) for t, h in ((0.45, 0.06), (0.54, 0.02), (0.63, 0.08), (0.80, 0.02), (0.97, 0.06))], 0.024)
+        for t in (0.03, 0.97):
+            g.eye(m, d.on(wall, a(t), 0.72, 0.01), way, (0, 0, 1), 0.065, 0.022)
+        g.hinge(m, d.on(wall, a(0.268), 0.22), np.subtract(wall[3], wall[0]), way, 0.14), g.hinge(m, d.on(wall, a(0.268), 0.80), np.subtract(wall[3], wall[0]), way, 0.14)
+        # Below: a shelf with cans on one side, a box on the other, steps, flaps behind the wheels.
+        m.sign("wrench", [s * 1.462, 1.06, 0.06], [s, 0, 0], 0.30), m.sign("arrows", [s * 1.395, 1.12, 3.16], [s, 0, 0], 0.18), m.sign("patch", [s * 1.40, 1.10, -2.08], [s, 0, 0], 0.32, turned=0.05)
+        g.rung(m, [s * 1.40, 0.84, 1.76], [s, 0, 0]), g.mudflap(m, s * 1.10, 0.34, 0.92, -3.46, 0.46), g.mudflap(m, s * 1.10, 0.34, 0.90, 0.42, 0.46)
+        m.tread([s * 1.4, 1.42, -0.15], 0.5, 0.6), m.tread([s * 1.0, roof, 0.9], 0.5, 0.5), m.tread(d.on(wall, a(0.35), 0.95), 0.4, 0.5)
+        for z in (0.95, -3.40):
+            g.eye(m, [s * 0.92, roof, z], UP, (0, 0, 1), 0.06, 0.02)
+    ahead = unit(np.cross(np.subtract(nose[1], nose[0]), np.subtract(nose[3], nose[0])))
+    m.sign("number", d.on(nose, 0.35, 0.27, 0.061), ahead, 0.44, on="team"), m.sign("weight", d.on(nose, 0.66, 0.27, 0.061), ahead, 0.26, on="team")
+    g.eye(m, d.on(nose, 0.10, 0.28), ahead, (0, 1, 0), 0.07, 0.024)
+    g.shovel(m, d.on(nose, 0.90, 0.10), d.on(nose, 0.88, 0.94), ahead), g.rope(m, [[-0.60, 0.92, 3.66], [-0.3, 0.76, 3.70], [0.3, 0.76, 3.70], [0.60, 0.92, 3.66]], 0.026)
+    for x in (-0.62, 0.62):
+        g.eye(m, [x, 0.80, 3.60], [0, 0, 1], (1, 0, 0), 0.08, 0.026)
+    # On the roof between the hatches: a roll, a kettle; behind the light a wheel and a box.
+    d.roll(m, [-0.92, roof + 0.12, 0.98], [-0.92, roof + 0.12, 0.50], 0.09, "keeper roll", 2)
+    with g.near(m):
+        m.lathe([0.90, roof, 1.02], [(0.09, 0), (0.11, 0.06), (0.09, 0.14), (0.05, 0.17), (0.012, 0.20)], "steel", 10, cap="gun")
+        m.tube([0.90, roof + 0.08, 1.12], [0.90, roof + 0.16, 1.21], 0.022, "steel", 5, thin=0.014)
+    m.sign("hot", [0.0, 1.00, -3.785], [0, 0, -1], 0.13)
+    m.sign("number", [0.96, 1.02, -3.705], [0, 0, -1], 0.36)
+    m.part = 3
+    for x in (-0.52, 0.52):
+        m.sign("chalk" if x > 0 else "hands", [x, 3.32, 1.215], [0, 0, -1], 0.24, on="team")
+    with g.near(m):    # the bird
+        m.tube([0.50, 3.62, 1.26], [0.50, 3.66, 1.42], 0.055, "plain", 8, thin=0.035), m.tube([0.50, 3.63, 1.26], [0.50, 3.62, 1.12], 0.045, "shadow", 6, thin=0.012)
+        m.lathe([0.50, 3.66, 1.42], [(0.03, 0), (0.042, 0.03), (0.02, 0.07)], "plain", 8, cap="plain"), m.tube([0.50, 3.695, 1.45], [0.50, 3.69, 1.51], 0.012, "yellow", 4, thin=0.003)
+    m.part = 1
+    for s in (1, -1):
+        m.sign("power", [s * 1.222, 2.95, middle - 0.36], [s, 0, 0], 0.24), m.sign("nostep", [s * 1.222, 3.36, middle + 0.02], [s, 0, 0], 0.18) if s > 0 else None
+        m.sign("tally" if s < 0 else "number", np.array([s * 0.905, y, middle + 0.24]), [s, 0, 0], 0.34)
+        for t in (0.5, -0.5):
+            n = np.array([s * np.cos(t), np.sin(t), 0])
+            g.grab(m, np.array([0, y, middle + 0.72]) + n * 0.95, np.array([0, y, middle + 0.90]) + n * 0.965, 0.05, 0.013, n)
+        m.tread([s * 1.1, 2.4, middle], 0.5, 0.5)
+    m.part = 0
 
 
 def sky_glass(s):
@@ -204,6 +255,7 @@ def lance(m, x, y, start, end, thick, rings, sides=12):
 def skiff_lancer():
     """NATO's hovercraft: a pointed white deck on a fat black cushion, a cabin of dark glass, a Lance on each side and one large fan in a ring."""
     m = Forge(1024, 43)
+    m.told = True
     m.lighter = True
     half = [(0.62, 3.58), (1.40, 2.86), (1.90, 1.62), (1.92, -2.92), (1.48, -3.48)]
     outline = [*half, *[(-x, z) for x, z in half[::-1]]]
@@ -293,8 +345,65 @@ def skiff_lancer():
             m.face(blade, "steel")
             m.face(blade[::-1], "steel")
     m.part = 0
-    m.write("12", [0, 0.97, 2.86], [0, 1, 0], [0, 0, 1], 0.42)
+    skiff_gear(m, outline)
     return m
+
+
+def skiff_gear(m, outline):
+    """A boat and a tank at once: ropes, a hook, rings of cork, an anchor, a rod to fish with."""
+    for s in (1, -1):
+        # Straps of canvas that hold the cushion, a patch from the last reef, and tyres as fenders.
+        for z in (1.30, 0.40, -0.50, -1.40, -2.30):
+            with m.only(0, 1):
+                m.hose([[s * 1.80, 0.60, z], [s * 1.935, 0.36, z], [s * 1.86, 0.14, z]], 0.026, "strap", 4)
+        for z in (0.85, -1.85):
+            at_, n = np.array([s * 1.90, 0.52, z]), np.array([s, 0, 0])
+            with g.near(m):
+                m.hose([at_ + n * 0.06 + np.array([0, np.cos(t), np.sin(t)]) * 0.17 for t in np.linspace(0, 2 * np.pi, 11)], 0.062, "tread", 6)
+            with m.only(0, 0):
+                m.hose([at_ + n * 0.06 + [0, 0.17, 0], [s * 1.66, 0.97, z]], 0.014, "rope", 4)
+        pod = [[s * 1.25, 1.15, 1.02], [s * 1.25, 1.15, -1.10], [s * 1.25, 1.52, -1.10], [s * 1.25, 1.52, 1.02]]
+        pod = pod if s > 0 else [pod[1], pod[0], pod[3], pod[2]]
+        a = (lambda t: t) if s > 0 else (lambda t: 1 - t)
+        m.sign("number", d.on(pod, a(0.22), 0.48), [s, 0, 0], 0.42), m.sign("habit" if s < 0 else "joke", d.on(pod, a(0.52), 0.50), [s, 0, 0], 0.36), m.sign("tally" if s > 0 else "chalk", d.on(pod, a(0.82), 0.48), [s, 0, 0], 0.34)
+        for t in (0.37, 0.68):
+            m.gap([d.on(pod, t, 0.04), d.on(pod, t, 0.96)], [s, 0, 0], 0.025)
+        for t in (0.06, 0.94):
+            m.row(d.on(pod, t, 0.10), d.on(pod, t, 0.90), [s, 0, 0], 0.10, 0.014)
+        for z in (0.80, -0.92):
+            g.grab(m, [s * 1.255, 1.60, z - 0.10], [s * 1.255, 1.60, z + 0.10], 0.05, 0.012, unit([s, 0.6, 0]))
+            g.hinge(m, [s * 1.20, 1.715, z * 0.55], [0, 0, 1], unit([s, 0.6, 0]), 0.16)
+        m.sign("nostep", [s * 0.98, 1.785, -0.72], UP, 0.24, (0, 0, 1), on="team"), m.sign("hot", [s * 0.98, 1.785, 0.62], UP, 0.22, (0, 0, 1), on="team")
+        # The deck: ropes on their bollards, plates against slipping, steps, a boat hook.
+        g.coil(m, s * 1.18, 0.965, 2.02, 0.15, 3, 0.022, "skiff coil"), g.eye(m, [s * 1.60, 0.965, 1.72], UP, (0, 0, 1), 0.06, 0.02), g.eye(m, [s * 1.62, 0.965, -2.40], UP, (0, 0, 1), 0.06, 0.02)
+        m.tread([s * 1.45, 0.96, 0.3], 0.5, 0.6), m.tread([s * 0.6, 0.96, 2.9], 0.5, 0.5), m.tread([s * 1.4, 0.96, -1.3], 0.5, 0.5)
+        m.sign("step", [s * 1.44, 0.967, 0.62], UP, 0.24, (0, 0, 1))
+        for z in np.arange(-0.9, 1.3, 0.16):
+            with m.baked():
+                m.box([s * 1.42, 0.965, z], [0.20, 0.022, 0.05], "enamel")
+    g.shovel(m, [1.545, 0.965, -1.30], [1.545, 0.965, 0.90], UP, "bar"), g.flask(m, [-0.52, 1.06, -1.22], [-0.52, 1.06, -0.86], 0.06)
+    # A ring of cork on each side of the cabin, a net, a can, and an anchor on the bow.
+    for s in (1, -1):
+        c, n = np.array([s * 0.655, 1.34, -0.72]), unit([s, 0.12, 0])
+        with g.near(m):
+            m.hose([c + n * 0.05 + np.array([0, np.cos(t), np.sin(t)]) * 0.155 for t in np.linspace(0, 2 * np.pi, 11)], 0.046, "red" if s > 0 else "yellow", 6)
+        m.tread([s * 0.6, 1.66, -0.5], 0.3, 0.4)
+    with m.only(0, 1):
+        m.tube([0, 1.00, 2.62], [0, 1.00, 3.20], 0.028, "gun", 6)
+        m.hose([[-0.20, 1.00, 3.02], [-0.15, 1.00, 3.17], [0, 1.00, 3.24], [0.15, 1.00, 3.17], [0.20, 1.00, 3.02]], 0.032, "gun", 5)
+        m.tube([-0.13, 1.00, 2.70], [0.13, 1.00, 2.70], 0.020, "gun", 5)
+    g.rope(m, [[0, 1.0, 2.62], [0.18, 0.99, 2.50], [0.42, 0.99, 2.64], [0.34, 0.99, 2.82], [0.55, 0.99, 2.94], [0.80, 1.0, 2.60], [1.18, 1.04, 2.34]], 0.018)
+    m.sign("number", [-0.52, 0.968, 2.86], UP, 0.44, (0, 0, -1)), m.sign("lift", [0.60, 0.967, 3.18], UP, 0.22, (0, 0, 1))
+    # The cabin: a rail and a lamp on its roof. The engine: a can, soot, oil.
+    with m.only(0, 1), m.thin():
+        m.hose([[-0.42, 1.73, 0.40], [-0.42, 1.84, 0.36], [0.42, 1.84, 0.36], [0.42, 1.73, 0.40]], 0.016, "gun", 5)
+    with g.near(m):
+        m.tube([0.22, 1.88, 0.34], [0.22, 1.88, 0.46], 0.075, "gun", 8), m.disc([0.22, 1.88, 0.462], [0, 0, 1], 0.06, "white_lamp", 8)
+    g.jerry(m, 0.62, 0.98, -1.86, np.pi / 2, "pale"), g.jerry(m, -0.62, 0.98, -1.86, np.pi / 2, "plain")
+    m.sign("oil", [0.86, 1.004, -2.40], UP, 0.34, (0, 0, 1))
+    for t in (0.55, np.pi - 0.55):
+        n = np.array([np.cos(t), np.sin(t), 0])
+        m.sign("arrows", np.array([0, 2.10, -2.32]) + n * 1.168, n, 0.18, (0, 0, 1), on="team")
 
 
 MODELS = {"lightkeeper": (lightkeeper, "units"), "skiff-lancer": (skiff_lancer, "units")}

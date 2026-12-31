@@ -45,6 +45,7 @@ public static partial class Ahead
                 if (!_asked.Contains(file) && !_kept.ContainsKey(file)) continue; // a giant, or it has no model of its own
                 yield return (file, () => UnitModels.LoadLevels(file), false);
                 if (Battle.Breaks(type)) yield return (file, () => Breakage.Read(type.Model, UnitModels.LoadLevels(file), Battle.MannerOf(type).Triangles), true);
+                if (type.IsBuilding) yield return (file, () => RiseModel.Read(type.Model, UnitModels.LoadLevels(file)), true);
             }
             // The loading screen: it is the answer to START, so it comes at once.
             yield return ("", () => _picture = GD.Load<Texture2D>(LoadingScreen.Picture), false);
