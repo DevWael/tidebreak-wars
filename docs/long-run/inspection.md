@@ -4,6 +4,7 @@ One tool takes the same pictures of every unit and building, and judges who have
 
 - **Marks:** [pieces.md](pieces.md). **The worst thing of each piece, and what would help most:** [found.md](found.md). **The worst fifty, in the order of the work:** [worst.md](worst.md).
 - **What a sheet looks like:** [first.jpg](first.jpg).
+- **Pages and panels:** [pages.md](pages.md), with the worst fifty first. See below.
 
 ## How to take a sheet
 
@@ -86,6 +87,38 @@ One repair here helps more than ten single pieces.
 | **No line where the hull meets the water** | 17 ships and boats | No foam, no wet edge, and little wake at the start |
 | **The sea at night is white from above** | 8 ships | The road of the moon in `water.gdshader`: right in the middle of the screen, where one looks |
 | **The lamp shines from the air** | About 15 | The cone on the ground begins beside aircraft, and the searchlight of small towers has no lamp |
+
+## The pages and panels
+
+`tools/inspect_pages.py FOLDER [NAME ...]` takes every page and about 70 moments of the battle: English and Arabic at 1920 x 1080, and both at 1280 x 720 with the largest letters, on one sheet. All of them take about two hours. Eight judges with a clean head had about 22 sheets each and the questions in [judge-pages.md](judge-pages.md). What they wrote is in `docs/long-run/judges-pages`, and `tools/inspect_page_marks.py` makes [pages.md](pages.md) of it.
+
+![One sheet: a building is placed while the pointer rests on another one](page-sheet.jpg)
+
+| What comes back | Where | What is known |
+| --- | --- | --- |
+| **The gold light of the guide is missing in Arabic** | All moments with a hint: base, unit, structures, short, allies | Neither the wanted picture, nor the tab, nor the vent on the small map is lit, and the arrow on the land stands beside the vent. In English all four are right. `Guide.Light` seems to draw at the places from before the page is turned round |
+| **The card of a building lies over the line that says how to place** | place-locked | All four pictures. Seen again by me |
+| **Words beside the controller are cut** | pad-actions, controls, pad-place | English, largest letters: "Hold: All on th", "Hold: attack-". In Arabic the line at Y is shrunk until nobody can read it |
+| **The last row of a list is cut through its words** | saves, saves-other, saves-damaged, saves-name, replays, replays-other | Largest letters. Whole rows only, or a soft edge |
+| **With the largest letters the countdown of a strike becomes "+1"** | late-base-night, late-army-night, shared | The 15 seconds until the bomb are what one must see |
+| **The top bar lies over the giant and the walking island** | isle-kneels, isle-walks, isle-wakes, late-giant | Largest letters. The camera could look a little higher |
+| **The alarm picture lies over the line of the tide** | late-base-night, isle-heart | It squeezes the word for low water |
+| **Arrows that point the wrong way in Arabic** | home, defeat, rival-lost (play); options, graphics, start-country, record (double arrow); own (undo) | The play sign beside words should point where one reads. Undo and redo are a matter of taste |
+| **The same thing said twice** | rebuild, rebuild-place, rebuild-work, loading-teams and -eight ("You" twice), pad-buttons, sound (chart and sliders), rivals (flags three times), start-survival, start-isle | The weakest question of all |
+| **Large boxes with little in them** | saves-empty, replays-empty, own-all, plan-loading, missions, base (one flag), language | |
+| **The best moment is small** | victory-medal, victory-medals, victory-best | New medals are a tiny row among lines of text |
+| **"Wait for me" when one is ready** | All pages of a guest | Six of eight judges stumbled over it: it reads like "you are not ready". A button that says what one is would do |
+| **One lonely word on the last line** | About 30 pages, most of them what a general says | One rule in the text box could end it: never one word alone |
+| **Tiny words** | Under Quick Match, version and links on the home page, sides in the wave box | The line under Quick Match is cut in Arabic with the largest letters |
+| **On the conquest map nothing says whose turn it is** | coast, coast-stand, coast-news, coast-fallen | The panel also covers the land it speaks of |
+
+**What the marks do not say**
+
+- Movement, sound and the way with keyboard or controller: stills cannot show it.
+- A judge sees a page without having come to it. "What do I do here" is therefore a little too low on pages one reaches with a purpose.
+- "Hook Island" in Arabic is no fault: it is the name a player gave to a coast of his own. "Your first victory" beside "12 wins in a row" comes from the made up numbers of the pictures.
+- Not on sheets: the armoury of the countries, the photo mode, the films, the last page of an evening, and small windows that ask before something is lost.
+- The four pictures of allies from far away have no marks: they show the same panels as those from near.
 
 ## Repaired on the way
 
