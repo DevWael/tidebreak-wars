@@ -292,6 +292,7 @@ public partial class Battle
         _terrain.Trails.Send(_focus, _zoom * 2.5f + 60);
         Fog?.Fade(delta);
         Spent.To(Spent.Part.Units);
+        (_units.Chosen, _units.Pointed) = (Selected, HoverUnit);
         _units.Begin(Camera, delta);
         DrawRest(delta);
         BeginAlive(level, delta);
