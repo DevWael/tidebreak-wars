@@ -59,6 +59,7 @@ public sealed partial class LifeView
     /// <param name="wide">Half of its ground, in m, as in ShowBases.</param>
     private void Rounds(UnitType type, float wide, float deep, bool works)
     {
+        if (_moment.Zoom > 170) return; // from the usual height nobody sees them, and in a large base they cost a tenth of the work of a picture
         if (type.Role is Role.Turret or Role.AntiAir or Role.Defence || Math.Min(wide, deep) < 3.5f) return;
         float far = deep * 1.6f, pace = works ? 1.5f : 0.9f, walk = far / pace, rest = works ? 2 : 4, all = 2 * (walk + rest);
         for (int side = -1; side <= 1; side += 2)
