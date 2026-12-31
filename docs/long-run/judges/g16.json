@@ -1,0 +1,98 @@
+{
+ "steppe-raider": {
+  "near": 5,
+  "above": 5,
+  "idle": 1,
+  "move": 5,
+  "world": 5,
+  "shot": 6,
+  "card": 8,
+  "worst": "It is clean and empty like a toy: no crew, no mud, no life.",
+  "change": "Put a driver and gunner in it and mud on doors and wheels.",
+  "broken": "starts: body tips far over and the front wheels stand away from it. shot: both rockets stay on the mount after firing. at night: windscreen shines flat white."
+ },
+ "pillbox": {
+  "near": 6,
+  "above": 6,
+  "idle": 1,
+  "move": 3,
+  "world": 4,
+  "shot": 7,
+  "card": 8,
+  "worst": "It is dead when idle: gun, aerial and slits never change.",
+  "change": "Let the turret look around and show men and light in the slits.",
+  "broken": "is put up: only a shade lies on the ground, no building. at night: light beam comes out of the gun or turret with no lamp to see."
+ },
+ "clay-guard": {
+  "near": 6,
+  "above": 5,
+  "idle": 5,
+  "move": 3,
+  "world": 4,
+  "shot": 4,
+  "card": 7,
+  "worst": "They walk stiffly, all in one pose, with no weight or dust.",
+  "change": "Give each man his own heavy step, with clay dust falling at each foot.",
+  "broken": "behind, 15 m: pale skin-like patches on the back of the heads. half broken and at night: a loose crossbow hangs in the air beside a man. shot: crossbow makes gun smoke."
+ },
+ "markhor": {
+  "near": 6,
+  "above": 5,
+  "idle": 2,
+  "move": 5,
+  "world": 4,
+  "shot": 7,
+  "card": 7,
+  "worst": "From above the horns and rockets melt into one dark blue block.",
+  "change": "Make horns and rocket box lighter than the roof, so they read from above.",
+  "broken": "starts: body tips far over and the left wheels stand away from it. in the menu: front bumper is cut off at the right edge."
+ },
+ "mesmer": {
+  "near": 6,
+  "above": 3,
+  "idle": 4,
+  "move": 3,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "From above he is a tiny dark red speck; the spiral is lost.",
+  "change": "Tilt the spiral disc up to the sky and let it glow and turn.",
+  "broken": "in the menu: disc touches the top edge and the feet are cut off at the bottom."
+ },
+ "crystal-spire": {
+  "near": 6,
+  "above": 7,
+  "idle": 3,
+  "move": 4,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "The crystal looks like painted wax and throws no light on the ground.",
+  "change": "Make the crystal clear and let its glow light the grass at night.",
+  "broken": "is put up: the whole finished spire drops from the sky. at night: a light beam hangs in the air and does not start at the spire. in the menu: tip touches the top edge."
+ },
+ "moray": {
+  "near": 3,
+  "above": 3,
+  "idle": 2,
+  "move": 2,
+  "world": 2,
+  "shot": 5,
+  "card": 5,
+  "worst": "Only a plain blue tower shows; the boat below is missing.",
+  "change": "Raise the hull so its back breaks the water, with foam and wake.",
+  "broken": "front and behind, 15 m: hull cannot be seen, even as a dark shape; the tower stands on the water with no foam. starts, curve: no wake at all."
+ },
+ "pike": {
+  "near": 3,
+  "above": 3,
+  "idle": 2,
+  "move": 2,
+  "world": 2,
+  "shot": 5,
+  "card": 6,
+  "worst": "Tower, gun and rings float apart on the sea with no boat under them.",
+  "change": "Raise the hull so the deck joins tower and gun above the water.",
+  "broken": "front and behind, 15 m: gun, rails and two rings float loose on the water, hull cannot be seen. shot: a red fin tip lies alone far behind. starts, curve: no wake."
+ }
+}
