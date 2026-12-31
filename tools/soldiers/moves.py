@@ -151,7 +151,7 @@ def stands(p, s, crouch=0.0, ahead=0.0, out=0.30, shift=0.0, back=0.0):
 def idle(s, u, t, kind):
     """0: he breathes and shifts his weight. 1: he looks around. 2: he puts his helmet right, and looks at what he holds."""
     p = Pose(s.bones)
-    breath, shift = np.sin(TAU * round(t / 3.4) * u), wave(u)
+    breath, shift = np.sin(TAU * round(t / 3.4) * u), np.tanh(2.4 * wave(u)) / np.tanh(2.4)    # he rests on one leg, then goes over to the other
     gaze, nod, bow = key(u, (0, 0.10), (0.16, 0.42), (0.40, 0.38), (0.52, -0.30), (0.78, -0.36), (0.92, 0.10), (1, 0.10)), 0.05 * wave(u, 2), 0.0
     if kind == 1:
         gaze = key(u, (0, 0), (0.10, 0.75), (0.30, 0.85), (0.44, -0.55), (0.52, -0.80), (0.72, -0.70), (0.86, 0), (1, 0))
@@ -160,7 +160,7 @@ def idle(s, u, t, kind):
         bow = key(u, (0, 0), (0.10, 1), (0.42, 1), (0.54, 0), (1, 0))
         gaze, nod = 0.15 * bow, 0.42 * bow + 0.08 * bump(u, 0.75, 0.07)
     lift = ease(1 - abs(u - 0.75) / 0.17) if kind == 2 else 0.0
-    p.body([0.022 * shift, -0.018 - 0.004 * breath, 0], hips=yaw(-0.12 + 0.05 * shift) @ roll(-0.035 * shift), chest=yaw(-0.10 + 0.32 * gaze) @ pitch(0.035 - 0.018 * breath + 0.05 * bow) @ roll(0.03 * shift),
+    p.body([0.036 * shift, -0.024 - 0.004 * breath, 0], hips=yaw(-0.12 + 0.05 * shift) @ roll(-0.070 * shift), chest=yaw(-0.10 + 0.32 * gaze) @ pitch(0.035 - 0.018 * breath + 0.05 * bow) @ roll(0.03 * shift),
            head=yaw(gaze) @ pitch(0.05 + nod), shrug=(0.006 * breath + 0.03 * lift, 0.006 * breath))
     stands(p, s, ahead=0.045)
     s.low(p, t, breath, 0)
@@ -223,7 +223,7 @@ def gait(s, u, kind, long):
     sway = (0.018 if run else 0.036) * np.cos(TAU * phase)
     step_ = np.cos(TAU * u)    # 1: the left foot is ahead
     lean = 0.35 if run else 0.09
-    motion = dict(bob=bob, sway=sway, step=step_, lean=lean, hips=yaw(-0.13 * step_) @ pitch(lean * 0.6) @ roll(0.075 * np.cos(TAU * phase)), feet=feet)
+    motion = dict(bob=bob, sway=sway, step=step_, lean=lean, hips=yaw((-0.14 if run else -0.19) * step_) @ pitch(lean * 0.6) @ roll((0.075 if run else 0.095) * np.cos(TAU * phase)), feet=feet)
     motion["beat"] = np.cos(2 * TAU * (phase + 0.05))
     return p, motion
 

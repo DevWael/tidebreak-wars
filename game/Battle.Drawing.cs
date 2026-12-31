@@ -322,7 +322,7 @@ public partial class Battle
             if (IsGiant(Match.World.Types[Now.Type[i]])) continue; // DrawGiants
             if (IsOfIsle(Match.World.Types[Now.Type[i]])) { if (Selected.Contains(i)) Ring(place, Vector3.Up, 15, 0.4f, new Color(1f, 0.5f, 0.3f, 0.95f)); continue; } // DrawIsle
             if (Now.Depths[i] != Depth.None) place.Y -= Sink(i, place, level, delta);
-            if (Dressing.Shows && Match.World.Types[Now.Type[i]].IsSnare) place.Y += Buoyed(place, level);
+            if (Dressing.Shows && Match.World.Types[Now.Type[i]].IsSnare) place.Y += Buoyed(i, place, level);
             // What swims and drives stands still on the ground.
             bool stands = kind == Mover.Hover && (Match.World.Types[Now.Type[i]] is { Stilts: true } || !Now.Afloat[i] && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Paves: true } && place.Y > level - 0.5f);
             if (kind is not (Mover.Tank or Mover.Foot or Mover.Air) && !stands) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
@@ -447,7 +447,7 @@ public partial class Battle
         for (int v = 0; v < _vents.Length; v++)
         {
             // All are drawn once behind the loading screen, so that finding one does not hold up a frame.
-            bool shown = _vents[v].Visible = Fog == null || _clock == 0 || Fog.FoundAt(VentPlace(v)) > 0.6f;
+            bool shown = _vents[v].Visible = Fog == null || _clock == 0 || Fog.Bares(VentPlace(v));
             if (!shown) continue;
             _vents[v].Show(Now.Owner[v], Now.Taker[v], Now.Capture[v], Now.Contested[v], level, _clock, _clock < 1 || Now.Contested[v] || Now.Capture[v] is > 0 and < 1 || WantsExtractor(v) || PointsAt(VentPlace(v), Match.VentRadius / 1000f));
             _effects.Smoulder(VentPlace(v) + Vector3.Up * Math.Max(3.4f, level - VentPlace(v).Y + 0.5f), delta);
