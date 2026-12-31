@@ -222,7 +222,7 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
         UnitType? type = lesson.Type < 0 ? null : Catalogue.Standard[lesson.Type];
         if (type != null)
         {
-            TextureRect picture = Menu.Unit(row, Look.Portrait(type, true) ?? Look.Portrait(type), CardWide, 0);
+            TextureRect picture = Menu.Unit(row, Look.Portrait(type), CardWide, 0);
             (picture.SizeFlagsHorizontal, picture.SizeFlagsVertical) = (alone ? SizeFlags.ExpandFill : SizeFlags.Fill, SizeFlags.ExpandFill);
             if (lesson.Kind == LessonKind.Nothing) picture.Modulate = new Color(0.62f, 0.56f, 0.56f);
             if (lesson.Rank > 0) picture.AddChild(new Stars(lesson.Rank));

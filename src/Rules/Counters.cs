@@ -44,13 +44,15 @@ public static class Counters
 
         int Best(IEnumerable<(long Score, int Type)> some)
         {
+            var tried = new List<(int Lead, int Type)>();
+            foreach ((_, int unit) in some.Where(k => !types[k.Type].NeedsPad && !types[k.Type].Jet).Take(Tried)) tried.Add((Lead(unit, 130_000), unit));
+            // One fight can be luck. The two best have another one from elsewhere.
             (int most, int type) = (0, -1);
-            foreach ((_, int unit) in some.Where(k => !types[k.Type].NeedsPad && !types[k.Type].Jet).Take(Tried))
-            {
-                (int mine, int theirs) = Duel(types, unit, enemy, 130_000);
-                if (mine - theirs > most) (most, type) = (mine - theirs, unit);
-            }
+            foreach ((int lead, int unit) in tried.Where(t => t.Lead > 0).OrderByDescending(t => t.Lead).Take(2).ToArray())
+                if (lead + Lead(unit, 160_000) is var both && both > most) (most, type) = (both, unit);
             return type;
+
+            int Lead(int unit, int apart) { (int mine, int theirs) = Duel(types, unit, enemy, apart); return mine - theirs; }
         }
     }
 

@@ -20,6 +20,9 @@ public partial class Terrain
     internal float Fresh { get; set; }
     internal float RunUp { get; set; }
     internal float LastWave { get; set; } = -9;
+    /// <summary>How fast the tide runs: 1 when it comes in at its fastest, -1 when it goes out. And how plain the line of foam is that it left where it turned, 0 to 1.</summary>
+    internal float Race { get; set; }
+    internal float TurnedTide { get; set; }
 
     /// <summary>The swell of this map, or null while it is worked out.</summary>
     public SeaField? Swell => _field.IsCompletedSuccessfully ? _field.Result : null;
@@ -75,6 +78,7 @@ public partial class Terrain
         _drift += delta * 5.5;
         _water.Tell("rush", Rush);
         _water.Tell("last_wave", LastWave);
+        _water.Tell("turned_tide", TurnedTide);
         foreach (ShaderMaterial part in both)
         {
             part.Tell("flow", _flow);

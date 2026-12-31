@@ -252,7 +252,7 @@ public partial class UnitModels : Node3D
         paint.SetShaderParameter("strides", model.Strides ? 1f : 0f);
         paint.SetShaderParameter("lifts", model.Lifts);
         paint.SetShaderParameter("flaps", model.Flaps);
-        if (model.Style == "") TellRolls(model.File, model.Scale, paint);
+        if (model.Style == "") { TellRolls(model.File, model.Scale, paint); TellLimbs(model.File, paint); TellGrounds(paint); }
         paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
         (_skins[m], _paints[m]) = (meshes, paint);
         for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, _close && level < 2 ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off);
@@ -341,7 +341,7 @@ public partial class UnitModels : Node3D
         Model model = Models[m];
         float since = (float)(_clock - _fired[unit]);
         if (since < 1) aim = _shotWay[unit]; // stay on the target for a moment, even if it is gone
-        float wanted = aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : LooksFor(unit, type, model);
+        float wanted = aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : type.Mover == Mover.Ship ? LooksFor(unit, type, model) : _looks[unit];
         TurnTurret(unit, model, wanted, aim != null);
         Color colour = Paint.Of(team, player);
         if (model.Style != "")
@@ -415,6 +415,7 @@ public partial class UnitModels : Node3D
     {
         DrawDead();
         _dress.End();
+        SendTells();
         foreach (Throng? group in _groups) group?.End(); // some may be left out: see the constructor
         foreach (Throng? shadow in _shadows) shadow?.End();
     }
