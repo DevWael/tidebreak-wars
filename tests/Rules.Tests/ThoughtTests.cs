@@ -33,6 +33,25 @@ public class ThoughtTests
         Assert.True(better ? with > without : with < without, $"{with} with it and {without} without");
     }
 
+    /// <summary>What hits several at once is worth more against many. Before, only its defences were judged like that, and the Furnace was never built.</summary>
+    [Fact]
+    public void A_blast_counts_for_more_against_a_crowd()
+    {
+        int with = Furnace(Thought.All), without = Furnace(Thought.All & ~Thought.Blasts);
+        Assert.True(with > without, $"{with} with it and {without} without");
+
+        static int Furnace(Thought thoughts)
+        {
+            var match = new Match(MatchSetup.Bases(5, BotLevel.Admiral).With("russia", "germany") with { Map = Map.PracticeBases, MapKnown = true });
+            World world = match.World;
+            Builder builder = match.BuilderOf(0)!;
+            Set(builder, "_thoughts", thoughts);
+            Put(world, world.Types.Find("riflemen"), 1, world.Map.Home(0, Mover.Land), 40);
+            for (int t = 0; t < 2 * Tide.TicksPerSecond; t++) match.Step();
+            return builder.WorthNow(world.Types[world.Types.Find("furnace")]) * 100 / builder.WorthNow(world.Types[world.Types.Find("halberd")]);
+        }
+    }
+
     /// <summary>What a Lightkeeper is worth to it for each 100 that a Halberd is, after it has seen an army of one kind.</summary>
     private static int AntiAir(string foes, Thought thoughts)
     {
