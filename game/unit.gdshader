@@ -4,6 +4,7 @@ shader_type spatial;
 #include "res://weather.gdshaderinc"
 #include "res://cloud_shade.gdshaderinc"
 #include "res://paint.gdshaderinc"
+#include "res://unit_dirt.gdshaderinc"
 
 // One material for each model. UV2.x: 0 hull, 1 turret, 2 barrel, 3 fan or radar, 4 to 7 the legs of a machine or the
 // wings of a bird, 8 and more rotors that turn around their own mast. UV2.y: 1 on team paint. Soldiers have soldier.gdshader.
@@ -11,6 +12,8 @@ shader_type spatial;
 // these numbers is how far a corner is from its foot, in m. tools/blender/rolls.py writes them, game/UnitModels.Weight.cs tells what they do: twice a
 // whole number over COLOR.r and .g (how far each side has rolled), .b (how an aerial bends), INSTANCE_CUSTOM.y and .a (how the body leans over its
 // wheels), and 32 times one over COLOR.a (how high it stands on its springs, and how the front wheels steer).
+// 110 to 117 what moves by itself on the hull, and from 120 on the same on the turret: hatches, drums, tools. tools/blender/limbs.py writes them.
+// Which one of all units it is lies in 16 steps over that and 8 times over INSTANCE_CUSTOM.x: what it remembers is in the picture "tells", docs/alive.md.
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
 uniform int kind; // 0 tank, 1 hovercraft, 2 ship: these wear painted stripes. 3 anything else: only its own paint is team colour
@@ -29,20 +32,32 @@ uniform vec4 wheels[24]; // where each one is, and how often it turns in one rou
 uniform float steers[24];
 uniform float round_way = 32.0; // m
 uniform float half_way = 1.0; // how far the last wheel is from the middle
+uniform vec4 limb_at[8]; // the hinge, and what moves it: 0 the hatch, 1 it turns round, 2 the tool
+uniform vec4 limb_way[8]; // around what, and how far, in radians
 uniform float flaps; // how far the wings of a bird beat. Its parts 4 and 5 are the right wing and its tip, 6 and 7 the left one
 
 varying flat vec3 team;
 varying flat vec3 rim; // the thin edge of light, and at night half the light of its lamps. One value for both: a shader has room for 32
-varying flat float enemy;
-varying flat float country; // whose paint it wears; 10 is nobody
-varying flat float burnt;
-varying flat vec2 hurt; // of one that lives: how badly, 0 to 1, and which of four ways its marks lie
-varying flat float far;
-varying float paint;
-varying vec3 body;   // the place on the model, before anything turns
+// A shader has room for 32 of these, however much each holds. So four numbers share one.
+varying flat vec4 whose;
+#define enemy whose.x
+#define country whose.y // whose paint it wears; 10 is nobody
+#define burnt whose.z
+#define far whose.w
+varying vec4 skin_at;
+#define body skin_at.xyz // the place on the model, before anything turns
+#define paint skin_at.w
 varying vec3 facing; // and the direction it faces
-varying flat float sight;
-varying flat float mist;
+varying flat vec4 seen;
+#define sight seen.x
+#define mist seen.y
+#define under_cloud seen.z
+#define ran seen.w // on the belt of a track: how far it has run, in m. Below 0 on everything else
+varying flat vec4 harm;
+#define hurt harm.xy // of one that lives: how badly, 0 to 1, and which of four ways its marks lie
+#define soaked harm.z // how wet it still is, up to the height in dirt.w
+#define one_of harm.w // another number for each unit
+varying flat vec4 dirt; // mud, dust, snow, and how high the water stood, in m
 
 vec2 turned(vec2 v, float angle) {
 	float s = sin(angle), c = cos(angle);
@@ -55,26 +70,35 @@ vec3 bent(vec3 v, vec3 joint, float angle) {
 	return v + joint;
 }
 
-varying flat vec2 two; // two numbers in one, because a shader has room for 32
-#define under_cloud two.x
-#define ran two.y // on the belt of a track: how far it has run, in m. Below 0 on everything else
-
 float whole(float value) { return floor(value * 0.5 + 0.00001); } // what lies over a number: UnitModels.Told
 float minus(float value, float room) { return value < room * 0.5 ? value : value - room; }
 
 varying vec4 around;
 
 void vertex() {
-	two = vec2(0.0);
 	vec4 told = INSTANCE_CUSTOM;
 	vec3 over = vec3(whole(COLOR.r), whole(COLOR.g), whole(COLOR.b));
 	float more = floor(COLOR.a / 32.0), leans = whole(told.w), rolls = whole(told.y), belongs = UV2.x;
 	told.y -= 2.0 * rolls;
 	told.w -= 2.0 * leans;
+	float above = floor(more / 32768.0), slot = floor((told.x + 4.0) / 8.0);
+	more -= 32768.0 * above;
+	told.x -= 8.0 * slot;
+	slot = slot * 16.0 + above;
+	vec4 tale = vec4(0.0);
+	dirt = vec4(0.0);
+	soaked = 0.0;
+	one_of = fract(slot * 0.618);
+	if (slot > 0.5) {
+		ivec2 at = ivec2(int(mod(slot, 64.0)) * 2, int(slot / 64.0));
+		dirt = texelFetch(tells, at, 0) * vec4(1.0, 1.0, 1.0, 4.0);
+		tale = texelFetch(tells, at + ivec2(1, 0), 0);
+		soaked = tale.x;
+	}
 	float belt = 0.0;
 	ran = 0.0;
 	under_cloud = mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.6);
-	float part = belongs < 19.5 ? floor(belongs + 0.5) : belongs < 79.5 ? 0.0 : 1.0;
+	float part = belongs < 19.5 ? floor(belongs + 0.5) : belongs < 79.5 || abs(belongs - 114.5) < 5.0 ? 0.0 : 1.0;
 	paint = UV2.y;
 	body = VERTEX;
 	facing = NORMAL;
@@ -88,6 +112,18 @@ void vertex() {
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
 	mist = mist_worn(MODEL_MATRIX[3].xyz);
 	far = smoothstep(110.0, 330.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
+	if (belongs > 109.5) {
+		// It turns around its own hinge first, and then with what it sits on.
+		int n = int(mod(belongs + 0.5, 10.0));
+		vec4 hinge = limb_at[n], way = limb_way[n];
+		float angle = way.w * (hinge.w < 0.5 ? tale.y : hinge.w < 1.5 ? tale.z : tale.w), s = sin(angle), c = cos(angle);
+		mat3 round_it;
+		round_it[0] = vec3(c + way.x * way.x * (1.0 - c), way.y * way.x * (1.0 - c) + way.z * s, way.z * way.x * (1.0 - c) - way.y * s);
+		round_it[1] = vec3(way.x * way.y * (1.0 - c) - way.z * s, c + way.y * way.y * (1.0 - c), way.z * way.y * (1.0 - c) + way.x * s);
+		round_it[2] = vec3(way.x * way.z * (1.0 - c) + way.y * s, way.y * way.z * (1.0 - c) - way.x * s, c + way.z * way.z * (1.0 - c));
+		VERTEX = round_it * (VERTEX - hinge.xyz) + hinge.xyz;
+		NORMAL = round_it * NORMAL; TANGENT = round_it * TANGENT; BINORMAL = round_it * BINORMAL;
+	}
 	if (strides > 0.5 && part >= 4.0 && part < 8.0) {
 		// Two legs across from each other swing forward while the other two carry.
 		float going = floor(told.z / 10.0) / 8.0, step_at = mod(told.z, 10.0) + (part == 4.0 || part == 7.0 ? 0.0 : PI);
@@ -128,12 +164,12 @@ void vertex() {
 		VERTEX = v + axle;
 	}
 	if (strides > 0.5 && (part < 4.0 || part > 7.0)) VERTEX.y += floor(told.z / 10.0) / 8.0 * 0.12 * abs(sin(told.z));
-	if (belongs > 63.5) {
+	if (belongs > 63.5 && belongs < 109.5) {
 		// It stays behind at its end. The turret has turned already.
 		float high = belongs >= 99.5 ? belongs - 100.0 : belongs >= 79.5 ? belongs - 80.0 : belongs - 64.0;
 		vec2 bends = vec2(minus(mod(over.z, 64.0), 64.0) * 0.0156, minus(floor(over.z / 64.0), 128.0) * 0.0078);
 		VERTEX.xz += bends * (belongs >= 99.5 ? high * 0.45 : high * high * 0.32);
-	} else if (belongs > 19.5) {
+	} else if (belongs > 19.5 && belongs < 63.5) {
 		float at_z = belongs < 49.5 ? wheels[int(belongs - 19.5)].z : VERTEX.z;
 		ran = (VERTEX.x > 0.0 ? over.x : over.y) * round_way / 4096.0;
 		if (belongs < 49.5) {
@@ -152,6 +188,9 @@ void vertex() {
 		VERTEX.yz = turned(VERTEX.yz, lean.x); NORMAL.yz = turned(NORMAL.yz, lean.x);
 		VERTEX.xy = turned(VERTEX.xy, lean.y); NORMAL.xy = turned(NORMAL.xy, lean.y);
 		VERTEX.y += pivot / size;
+		// Each wheel gives way to what it rolls over: the ground is the same when it stands, and a round of the way ends as it began.
+		float rolls_on = (ran + at_z * size) / round_way * TAU;
+		if (belongs < 49.5 && abs(at_z) < half_way * 0.9) VERTEX.y += (0.013 * sin(10.0 * rolls_on) + 0.010 * sin(17.0 * rolls_on + 1.0) + 0.007 * sin(29.0 * rolls_on + 2.0)) / size;
 		// The row of wheels follows the ground between front and back.
 		float out_there = clamp(at_z / half_way, -1.15, 1.15);
 		VERTEX.y += minus(floor(leans / 1024.0), 32.0) * 0.03 * out_there * out_there / size;
@@ -261,6 +300,8 @@ void fragment() {
 		dead = mix(dead, team * 0.30 + 0.03, trim * mix(0.42, 0.12, far) * smoothstep(0.36, 0.52, fine_)); // one still sees whose it was
 		painted = mix(painted, dead * mix(1.0, 1.05, far), burnt);
 	}
+	vec2 coated = vec2(0.0); // how much the dirt takes the shine away, and how much the water gives
+	if (dot(dirt, vec4(1.0)) > 0.0) painted = dirtied(painted, body * size, facing, dirt, soaked, one_of, trim, far, ran > -0.5, 1.0 - burnt, coated);
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * 0.42);
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
@@ -268,7 +309,9 @@ void fragment() {
 	SPECULAR = 0.5 - 0.4 * burnt;
 	METALLIC = detail.a * 0.8 * (1.0 - burnt);
 	AO = around.a;
-	ROUGHNESS *= 1.0 - 0.45 * weather.x;
+	ROUGHNESS = mix(ROUGHNESS, 0.93, coated.x);
+	METALLIC *= 1.0 - coated.x;
+	ROUGHNESS *= (1.0 - 0.45 * weather.x) * (1.0 - 0.62 * coated.y);
 	EMISSION = shining(colour.rgb * colour.a * (2.2 + 2.0 * fine * night.x)) * (1.0 - burnt) * (1.0 - 0.6 * hurt.x) + mist_colour.rgb * mist + vec3(0.42, 0.060, 0.004) * glows * max(sight, 0.25);
 	EMISSION += painted * around.rgb * under_cloud * max(sight, 0.25) * (1.0 - mist);
 	// A thin edge of light in the colour of the side, where the hull turns away: in a crowd one sees where each ends.
