@@ -16,8 +16,12 @@ public partial class Effects
         Add(Kind.Flame, place, way, size, 0, life, new Color(bright, bright, bright), wait, brake: 0.05f);
 
     /// <summary>The ground around a fire is lit for a moment.</summary>
-    private void Lights(Vector3 place, float reach, float life, Color colour, float wait = 0) =>
-        Add(Kind.Glow, place with { Y = Bottom(place) + 0.25f }, Vector3.Zero, reach, 0, life, colour, wait);
+    private void Lights(Vector3 place, float reach, float life, Color colour, float wait = 0)
+    {
+        // What burns high in the sky lights nothing below it.
+        float ground = Bottom(place), near = 1 - Mathf.SmoothStep(4, 16, place.Y - ground);
+        if (near > 0.05f) Add(Kind.Glow, place with { Y = ground + 0.25f }, Vector3.Zero, reach, 0, life, colour * near, wait);
+    }
 
     /// <summary>Glowing pieces that draw a thread of smoke behind them.</summary>
     private void Comets(Vector3 place, int count, float speed, float size)

@@ -309,7 +309,7 @@ public partial class Battle
         Quake(ground, 1.1f);
         Shock.Send(ground, 0.20f);
         _terrain.Scenery?.Fell(ground, half * 2, true, 0.5f);
-        BurnGround(ground, half * 3.5f);
+        BurnGround(ground, half * 3.2f, 0.15f);
         if (!wet) for (int n = 0; n < 7; n++) _plumes.Puff(Plumes.Of.Smoke, ground + ahead * half * _plumes.Any(-0.6f, 0.6f) + Vector3.Up * 3, new Vector3(_plumes.Any(-1, 1), 6, _plumes.Any(-1, 1)), 2.6f, 1.9f, _plumes.Any(6, 8), Plumes.Soot with { A = 0.7f }, 3, 0.4f + n * 0.9f, burns: 26);
     }
 
@@ -383,7 +383,7 @@ public partial class Battle
         _plumes.Scatter(middle + Vector3.Up * 4, length * 0.35f, 24, 44, new Color(0.13f, 0.12f, 0.11f), 0.85f, hot: 1);
         _effects.Glow(middle + Vector3.Up * 5, 34, new Color(0.7f, 0.42f, 0.2f), 0.28f);
         Shock.Send(middle, 0.5f);
-        if (dry) for (int n = 0; n < 2; n++) BurnGround(from + way * length * (0.25f + 0.5f * n), length * (0.8f + 0.02f * n), 0.9f);
+        if (dry) for (int n = 0; n < 2; n++) BurnGround(from + way * length * (0.25f + 0.5f * n), length * (0.8f + 0.02f * n), 0.35f);
         _plumes.Roll(middle, length * 0.62f, new Color(0.42f, 0.35f, 0.28f, 0.5f), 0.25f, 46); // the bank of dust that runs out over everything around it
         _terrain.Scenery?.Fell(middle, length * 1.1f, true, 0.4f);
     }

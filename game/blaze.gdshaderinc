@@ -37,3 +37,9 @@ float lit_from(vec4 gas, vec2 way) {
 	float aside = way.x > 0.0 ? gas.b : 0.75 - 0.6 * gas.b, over = way.y > 0.0 ? gas.a : 0.75 - 0.6 * gas.a;
 	return 0.34 + 1.05 * (abs(way.x) * aside + abs(way.y) * over) / max(abs(way.x) + abs(way.y), 0.2);
 }
+
+// Lamps and fires shine on smoke from below: only its lower folds get their light, and high up nothing is left of it. Up is where the sky is, seen in the picture.
+float lamp_from(vec4 gas, vec2 up, float high) {
+	float below = clamp(1.0 - (abs(up.x) * (up.x > 0.0 ? gas.b : 1.0 - gas.b) + abs(up.y) * (up.y > 0.0 ? gas.a : 1.0 - gas.a)) / max(abs(up.x) + abs(up.y), 0.2), 0.0, 1.0);
+	return 1.7 * below * below * exp(-max(high - 2.0, 0.0) / 9.0);
+}
