@@ -52,7 +52,7 @@ public sealed partial class SunStrike(Terrain terrain, Effects effects) : Strike
         if (power > 0.05f)
         {
             Effects.Scorch(here, inner, wet, at.Delta);
-            if (!wet && here.DistanceTo(_burnt) > 2.5f) { Terrain.Trails.Stain(here, inner * 0.9f, false, 240); Marks.Burn(StrikeMarks.Kind.Glass, here, inner * 1.15f, at.Now, 46); Terrain.Scenery?.Fell(here, inner * 1.5f, true, 0.2f); _burnt = here; }
+            if (!wet && here.DistanceTo(_burnt) > 2.5f) { Terrain.Trails.Stain(here, inner * 0.9f, false, 240); Marks.Burn(StrikeMarks.Kind.Glass, here, inner * 1.15f, at.Now, 170); Terrain.Scenery?.Fell(here, inner * 1.5f, true, 0.2f); _burnt = here; }
             if (!wet && here.DistanceTo(_lit) > BurntList.Between) { BurnFor(strike, here, at.Now); Plumes.Fire(here + new Vector3(3 - GD.Randf() * 6, 0, 3 - GD.Randf() * 6), 2.4f, 30, wait: 0.8f); _lit = here; }
             float near = Nearness(here, at.Focus, 260);
             Shake = 0.35f * near * power;
