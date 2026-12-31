@@ -26,6 +26,8 @@ Written by `tools/inspect_marks.py` from what fresh judges said about the sheets
 | Gold Smelter (Soviet Union) | 5.3 | A smelter without life: no smoke, no sparks, no workers, no glowing heat | Pour molten gold with sparks, smoke the chimney and light the yard |
 | Oil Refinery (NATO) | 5.6 | The flare is a hard solid orange drop, not a fire | Make the flare a real moving flame with smoke, lighting the plant at night |
 | Oil Works (Soviet Union) | 5.2 | The flame is a hard yellow solid and the chimney gives no smoke | Give the torch a real flickering flame and let the chimney smoke |
+| Deep Cradle (NATO) | 5.3 | Nothing moves in idle: crane, water and lamps look the same | Turn the crane, ripple the water and put workers on the deck |
+| Casting Pit (Soviet Union) | 5.6 | Chimneys give no smoke and the cranes stand still over the lava | Let the chimneys smoke, the lava bubble and the cranes swing |
 
 ## Defences
 
@@ -33,9 +35,21 @@ Written by `tools/inspect_marks.py` from what fresh judges said about the sheets
 | --- | --- | --- | --- |
 | Sentinel Turret (NATO) | 4.4 | It stands dead still and clean, like a plastic toy on grass | Let the dome turn and look around when it does nothing |
 | Skyguard Battery (NATO) | 5.0 | It stands there finished and dead: no building, no turning dish, no crew | Turn the radar dish all the time and show how it is built |
+| Missile Silo (both) | 5.7 | It stands there finished at once; nobody sees it being built | Show the building rise in steps, with scaffold, crane and dust |
+| Orbital Uplink (United States) | 4.6 | Big smooth surfaces without panels, bolts, cables or dirt look like a toy | Cover bowl and legs with panel seams, bolts, cables, ladders and water stains |
+| Submarine Pen (France) | 5.1 | Nothing lives: no crew, no lamps, no foam at the walls | Put dock crew on the piers and foam along the waterline |
+| Thunder Gun (Germany) | 5.7 | Glowing tanks and coils throw no light on ground or metal at night | Let tanks and barrel cast blue light on the ground and flicker |
+| Sunflower Array (Ukraine) | 5.8 | Tower stands stiff; petals, rings and lamps do not change while it waits | Let the petals turn slowly to the sun and pulse with light |
+| Monsoon Tower (Pakistan) | 5.4 | Lightning bolts are stiff white plastic sticks without glow or flicker | Make thin flickering lightning that lights the horns, water and ground |
+| Bomber Base (Russia) | 5.4 | Stretched angular camouflage and flat stripes hide all panels of the aircraft | Replace fuselage camouflage with metal panels, rivets, oil streaks and markings |
+| Dragon Battery (China) | 5.2 | Body looks like a shiny rubber ring, not a weapon of metal | Give the body real metal scales with edges, gaps, soot and worn gold |
+| High Dam Sluice (Egypt) | 5.2 | Water is a flat painted sheet without spray, foam or wet stone | Give the falls real spray, mist, foam and dark wet stone |
+| Ash Mast (North Korea) | 5.0 | A burning ash tower without any smoke, ash or turning fan | Let ash and sparks rise from the top while the fan turns |
+| Drone Hive (Iran) | 4.0 | No drone is seen; it looks like a heap of chimney pots | Let drones sit clearly on top, take off, circle and land |
 | Pillbox (Soviet Union) | 5.1 | It is dead when idle: gun, aerial and slits never change | Let the turret look around and show men and light in the slits |
 | Flak Tower (Soviet Union) | 4.6 | Fully frozen when idle; no crew, and the gun never looks around | Give the gun a crew and let it sweep the sky when idle |
 | Lens Tower (NATO) | 4.6 | A smooth plain toy pillar, and the great lamp is dark at night | Make the lens glow and throw a turning beam across the ground at night |
+| Shield Dome (NATO) | 5.1 | Smooth clean umbrella on a disc looks like a garden parasol or lamp | Add panels, bolts, cables, vents, a door and dirt to the base |
 | Harpoon Pier (NATO) | 4.3 | The harpoon stays on the bow while only white smoke flies out | Let the harpoon itself fly out on a rope and snap the bow |
 | Storm Coil (Soviet Union) | 6.4 | Yellow coil is smooth plastic without copper, wear or burn marks | Make the coil worn copper with burn marks, cables and insulators |
 | Siege Mortar (Soviet Union) | 5.9 | Nothing lives at rest: no gunners, no smoke, a toy with giant shells | Give the mortar gunners who carry shells and look around |
@@ -92,6 +106,7 @@ Written by `tools/inspect_marks.py` from what fresh judges said about the sheets
 | Gold Runner (NATO) | 5.4 | Gold looks like yellow cheese blocks, not like metal | Give the gold real metal shine, and put mud on shovel and wheels |
 | Gold Crawler (Soviet Union) | 5.1 | It starts and turns without dust, tracks or any lean | Throw up dirt from drum and tracks, and leave deep track marks |
 | Longlight (NATO) | 6.7 | Walking looks stiff; feet hardly press the ground and raise little dust | Make the body sway and dip, with dust and prints at each foot |
+| Domna (Soviet Union) | 6.9 | Its own steam hides the shot, and the fireball looks tiny | Make the thrown fireball much bigger, with a thick fire trail and splash |
 
 ## Soldiers
 
@@ -129,20 +144,28 @@ Written by `tools/inspect_marks.py` from what fresh judges said about the sheets
 | Piece | All in all | The worst | What would help most |
 | --- | --- | --- | --- |
 | Gull Drone (NATO) | 6.0 | Rotor blades look frozen, so the drone seems to hang on a string — When idle it hangs almost still, with rotor blades that look frozen | Blur the spinning rotors and press the grass and dust down below — Blur the spinning rotors and let the camera eye look around |
+| Kestrel (NATO) | 5.8 | From above it is a small thin sliver, hard to know | Bank it less in circles so the wings show from above |
 | Nightjar (NATO) | 5.1 | The belly is bare camouflage: no bay doors, panel lines, bolts or dirt | Give the belly bay doors that open and drop a detailed bomb |
+| Ghost Bomber (United States) | 4.8 | The upper side is nearly black and hides all panels and engines | Lighten the top and show panel lines, intakes and burnt metal |
 | Shrike (NATO) | 5.1 | Smooth toy drone: thick plain blue rings and flat stickers for eyes | Add bolts, wires, scratches and real glass lenses to rings and head |
 | Hush (NATO) | 5.4 | Plain cyan blocks stuck all over make it look like an unfinished toy | Replace the cyan blocks with real sensors, lamps, panel lines and bolts |
 | Sparrow Drone (Soviet Union) | 5.6 | Rotor blades look almost still, so nothing seems to hold it up — Rotor blades look frozen, so it hangs in the air like a toy | Blur the spinning rotors and let their wind press down the grass — Blur the rotors and let the drone bob, tilt and turn its camera |
 | Hornets (Soviet Union) | 5.5 | Smooth plastic bodies with hardly any panels, bolts, glass or worn metal | Cut panels, rivets and vents into the bodies and make wings blur |
+| Iron Zeppelin (Soviet Union) | 6.1 | The huge hull is smooth painted stripes with little cloth, rust or dirt | Add cloth folds, patches, rust streaks and soot to the hull |
 | Comet (Soviet Union) | 6.3 | The missile leaves sideways and is gone at once; the shot tells nothing | Fire the missile forward from the wing with a long smoke trail |
 | Hammerhead (NATO) | 6.0 | Rockets rise from behind the rotor, not from the pods with yellow tips | Fire the rockets from the hammer pods, with flash and smoke there |
+| Cloudbreaker (NATO) | 6.5 | Propellers look frozen, with every blade sharp, while it flies | Blur the propellers into spinning discs with a faint shine |
 | Boar (Soviet Union) | 5.5 | It hangs stiff in the air; start and curve look the same | Tilt the body hard when it starts and banks, and blow the grass |
 | Storm Glider (Soviet Union) | 6.2 | The coil and tubes look dead: flat cyan plastic without sparks or glow | Let sparks crawl over the coil and blow the grass below the fans |
+| Sky Carrier (United States) | 6.4 | The shot is a tiny pale spark; one cannot see which gun fires | Give the deck guns big flashes, tracers and smoke, and launch a jet |
+| Arrow (United States) | 4.5 | Body is a flat black shape with almost no panels or cockpit seen | Lighten the body and add clear panels, glass and heat stains |
+| Swallow (France) | 5.6 | The upper wings are plain black with no panels or camouflage seen | Bring the green and brown camouflage and panel lines onto the upper wings |
 | Night Owl (Germany) | 5.2 | The bomb is a plain white blob without detail or effect | Give the bomb dark metal, fins and a visible drop from the belly |
 | Lammergeier (Pakistan) | 6.2 | While waiting, head, claws and wings stay stiff like a plastic model | Let the head look around and the claws open and close while waiting |
 | Stork (Ukraine) | 5.4 | Nothing visibly changes when idle; even the rotor seems to stand still | Turn the rotor, blink the eye and swing the bundle when idle |
 | Blizzard (Russia) | 5.6 | The attack is one plain red bomb; no frost and no hit are seen | Drop icy bombs from open bay doors with a trail of frost and mist |
 | Dragon Kite (China) | 6.1 | The body is loose barrels with empty gaps between them | Join the barrels with cloth, rope or chain so the dragon is whole |
+| Solar Ibis (Egypt) | 5.4 | Thick white beams hang below it and look like a drawing fault | Make the light beams thin, soft and warm, and end them on the ground |
 | Night Crane (North Korea) | 4.2 | The shot shows nothing: no clear bomb, no flash, no hit | Show big bombs dropping from the wings, with a clear blast below |
 | Simurgh (Iran) | 6.5 | The black box on its back looks like a plain stuck-on block | Shape the back box into the body with panels, rivets and worn gold |
 | Haversack (NATO) | 5.9 | Hovers low but throws up no dust, sand or snow at all | Blow dust, sand and snow outward under both rotors when low |
@@ -183,9 +206,8 @@ Written by `tools/inspect_marks.py` from what fresh judges said about the sheets
 | Radio Mast (nobody) | 5.8 | The big blue wave arcs are smooth plastic, like an icon | Make the arcs real antennas with ribs, bolts, cables and worn paint |
 | Fort Gun (nobody) | 3.9 | It looks like a plastic toy: thick, flat colours and nothing moves | Add a crew and give the carriage real wood, iron bands and dirt |
 | Field Turret (Germany) | 4.9 | It looks like a plastic toy: fat barrel, plain drums, few real parts | Give the drums visible cartridges, bolts and scratched metal, and thin the barrel |
+| Wren (nobody) | 3.6 | The shot shows nothing: no flash, no tracer, no rocket leaves | Show a bright muzzle flash and tracers from the nose when it fires |
 | Fledgling (nobody) | 4.8 | The shot is a giant white blob that explains no weapon | Fire thin turquoise bolts from the beak, with a clear hit |
-| Boar (nobody) | 4.1 | The body is sunk in the ground, so its snout and tusks vanish | Set it on bent landing gear above the ground, with torn earth around |
-| Stork (nobody) | 4.5 | The machine sinks into the ground and slides on its belly without legs | Stand it on its legs and floats, and make it waddle when it moves |
 | Link (China) | 5.4 | The hull sits on the water like a toy, with no foam or wake | Sink the hull deeper and add foam, bow wave and wake |
 | Snare (North Korea) | 3.1 | The net sinks under the waves, so only loose floats remain to be seen | Let every float ride the waves, so net and beams stay in sight |
 | Lenj boat (Iran) | 4.6 | The empty boat has no crew and seems to float above the water | Put a crew aboard and set the hull deeper with foam around it |
@@ -215,11 +237,24 @@ Said by judges who do not know the game, so some of it may be meant. What comes 
 - **Engineers (NATO):** at night: lamps on the poles glow but light neither the men nor the ground
 - **Gull Drone (NATO):** behind, 15 m, starts: rotor blades are sharp and seem to stand still while it flies
 - **Gull Drone (NATO):** front, 15 m: rotor blades look still while it flies; at night: no lamp seen on the body, but a light beam from 205 m
+- **Kestrel (NATO):** at night: big green and red lamp balls float in the air away from the wing tips; behind, 15 m: the 07 on one wing reads upside down; shot, 0.05 s: a missile starts at the cockpit, not at the wing
 - **Nightjar (NATO):** shot, 0.05 s and 0.13 s: a plain white capsule appears above the wing and passes through it; half broken: no damage to see; behind, 15 m: dotted shade on the tail fin
 - **Airfield (NATO):** is put up: the building is already whole, only a car, crates and a man appear 1 s later. at night: floodlights give no light. on snow: the slab edge stands off the ground
 - **Skyguard Battery (NATO):** is put up and 1 s later: both pictures are the same finished building, no building is seen
+- **Missile Silo (both):** falls, 0.1 s, 0.4 s and 1.8 s: glow and smoke are cut off in a hard straight line near the ground; is put up: already complete
+- **Orbital Uplink (United States):** at night and at night, from 205 m: the shade is a brown-red patch on green ground; in the menu: tip touches the upper edge; is put up: already complete
+- **Submarine Pen (France):** is put up: whole pen hovers high on the water and sinks in; front, 15 m: no foam or wet line where walls meet the sea; in the menu: cut off at the lower and side edges
+- **Thunder Gun (Germany):** falls, 0.1 s: glow is cut in a hard straight line above the front of the plate; is put up: finished gun drops from the sky without crane or ropes
+- **Sunflower Array (Ukraine):** on snow: a grey angular patch with hard edges lies under the base; is put up: finished tower hovers over the ground; at night, from 205 m: brown-red shade
+- **Monsoon Tower (Pakistan):** half broken: lightning bolts lie on the ground like solid debris; is put up: finished tower hangs high in the air
+- **Bomber Base (Russia):** in the menu: tower is cut off at the right edge; behind, 15 m: tail and wings run into the red roofs around; is put up: whole base hangs in the air
+- **Dragon Battery (China):** falls, 0.1 s: glow is cut in a hard straight line at the ground; is put up: finished piece hangs in the air; at night: lanterns throw no light on the ground
+- **High Dam Sluice (Egypt):** is put up: the waterfall sticks out under the floor while the building hangs in the air; falls, 0.9 s and half broken: water still runs through the wreck; at night, from 205 m: fires in the towers throw no light
+- **Ash Mast (North Korea):** does nothing and 4 s later: the big fan stands in the same place; at night: glowing lava throws no light on ribs or ground; is put up: finished tower hangs in the air
+- **Drone Hive (Iran):** falls, 0.1 s: glow is cut in a hard straight line at the ground; front, 15 m: flames are solid yellow lumps; in the menu: drones on top, on the field they are sunk in the pots; is put up: hangs in the air
 - **Panther (Germany):** front and behind, 15 m, does nothing: the number 214 on the turret side is mirrored
 - **Steppe Raider (Ukraine):** starts: body tips far over and the front wheels stand away from it. shot: both rockets stay on the mount after firing. at night: windscreen shines flat white
+- **Ghost Bomber (United States):** shot, 0.05 s and 0.13 s: the white bomb is seen over the top of the wing, not under it; behind, 15 m: flames stand on top of the wing, away from the nozzles
 - **Gun Truck (France):** starts: a wheel seems to stand out loose beside the body; shot, 0.05 s: the flash glows down at the cab and under the truck, not only at the muzzle; shot, 0.27 s to 1 s: rear spade stays up off the ground
 - **Markhor (Pakistan):** starts: body tips far over and the left wheels stand away from it. in the menu: front bumper is cut off at the right edge
 - **Sea Tigers (North Korea):** front and behind, 15 m: soldiers are pegs; starts, curve, on sand: boat glides on land without skirt, wheels or dust; at night: windows and engines light nothing around
@@ -259,10 +294,12 @@ Said by judges who do not know the game, so some of it may be meant. What comes 
 - **Pike (Soviet Union):** front, behind and all sea pictures: tower, gun, rails and two pipe ends stick out of the water with no hull between them; starts, curve: no wake or bow wave; shot, 0.05 s: a loose red bar floats behind the tower
 - **Pike (Soviet Union):** front and behind, 15 m: gun, rails and two rings float loose on the water, hull cannot be seen. shot: a red fin tip lies alone far behind. starts, curve: no wake
 - **Hornets (Soviet Union):** shot, 0.05 s: the missile is nearly as big as the hornet and leaves from its back, not from a visible launcher
+- **Iron Zeppelin (Soviet Union):** at night, from 205 m: the green and red lamps float in the air far from the hull
 - **Hacker (NATO):** falls, 0.1 s: the laptop hangs in the air at the belly while both hands are away from it
 - **Comet (Soviet Union):** at night: green lamp glow floats in the air away from the wing tip; shot, 0.05 s: missile flies sideways from the body, not from the wing racks
 - **Moray (NATO):** front and behind, 15 m: hull cannot be seen, even as a dark shape; the tower stands on the water with no foam. starts, curve: no wake at all
 - **Lens Tower (NATO):** at night: lens gives no light at all; is put up: finished tower hangs in the air; on sand / on snow: base stands on bare ground with no dirt, sand or snow on it
+- **Shield Dome (NATO):** is put up: finished building hangs so high that it leaves the picture; at night, from 205 m: shield wall is seen only here, by day no shield is visible
 - **Harpoon Pier (NATO):** shot, 0.05 s to 0.5 s: the trail starts at the bow tip and corner lamp, the harpoon never leaves. at night: a light beam hangs in the air with no lamp. is put up: the pier hangs in the air above the water
 - **Storm Coil (Soviet Union):** is put up: whole finished tower hangs in the sky; in the menu: claw tips touch the top edge; on snow: no snow on the roof; at night: orb throws no violet light around
 - **Siege Mortar (Soviet Union):** is put up: finished mortar hangs in the sky and drops down; at night, from 205 m: light beam has no lamp to be seen
@@ -326,18 +363,22 @@ Said by judges who do not know the game, so some of it may be meant. What comes 
 - **Groundswell (Soviet Union):** at night, from 205 m: the dark sea turns into harsh white noise. front, 15 m, on sand and on snow: the ram and the bow's underside hang clear of the water. curve: the foam is hard white crumbs in thin lines
 - **Coxswain (NATO):** shot, 0.27 s to 1 s: nothing to be seen, no hit, no smoke
 - **Hammerhead (NATO):** shot, 0.05 s: the rocket trail starts at the rotor and body, not at the pods; in the menu: right pod is cut off at the edge
+- **Cloudbreaker (NATO):** front, 15 m: propeller blades stand still in flight; at night, from 205 m: green and red lamps float beside the wings
 - **Boar (Soviet Union):** front, 15 m: shows the tail side, not the front; jagged striped shade on fins and wings. shot, 0.05 s to 1 s: flame shows under the tail while the rockets' smoke starts above the rotor, not at the pods
 - **Storm Glider (Soviet Union):** front, 15 m: shows the tail, not the front; at night, from 205 m: the light cone starts apart from the craft; shot, 0.27 s to 1 s: the hit tank shows no mark, spark or smoke
+- **Sky Carrier (United States):** on snow: a parked jet seems to hang in the air beside the deck
+- **Arrow (United States):** behind, 15 m: the big middle flame floats behind the hull with no nozzle; front, 15 m: the middle flame does not touch the plane
+- **Swallow (France):** shot, 0.05 s: a missile starts at the nose tip, not at the wing racks
 - **Night Owl (Germany):** shot, 0.05 s and 0.13 s: plain white bomb seems to come out of the top of the wing, not the belly; front and behind, 15 m: wings cut off by the frame
 - **Lammergeier (Pakistan):** at night, from 205 m: the light cone starts on the ground far from the craft, not at it. front and behind, 15 m: coarse dot pattern in the shaded parts of the body
 - **Stork (Ukraine):** does nothing / 4 s later: rotor blades stand sharp and still while it hovers; on sand and on snow: wreck debris lies under it
 - **Blizzard (Russia):** shot, 0.05 s: the bomb appears over the top of the wing, not from the belly; front, 15 m: wing tips are cut off by the picture
 - **Dragon Kite (China):** front and behind, 15 m: open gap between head and body, nothing joins them; shot, 0.05 s to 0.27 s: fire streaks start beside the eye and between the parts, not from the mouth
+- **Solar Ibis (Egypt):** front, 15 m, from 205 m and does nothing: hard white spikes spread from the belly, end in the air and some do not touch the plane
 - **Night Crane (North Korea):** shot, 0.05 s to 1 s: no shot, bomb or hit to be made out. front, does nothing, shot 1 s: the nose and propeller of the rear plane touch the tail of the front one. front, behind, on sand: the wings are almost pure black
 - **Simurgh (Iran):** front, 15 m: small birds cut through the big wings; shot, 0.05 s: small bird sits inside the target tank
+- **Wren (nobody):** front, 15 m and 4 s later: wheels hang in the air under the plane without legs; shot, 0.05 s to 1 s: no shot is seen
 - **Fledgling (nobody):** shot, 0.05 s and 0.13 s: huge white cones appear beside and behind the bird, not at beak or wing, and no target is seen
-- **Boar (nobody):** front, behind, on sand, on snow, curve: belly, snout, wing tips and wing weapons are in the ground, only tusk tips show; starts and curve: slides along the ground with no gear
-- **Stork (nobody):** front, 15 m: belly and bundle sunk in the ground, no legs or floats; falls, 0.9 s to 3.5 s: a wing tip floats in the air beside the wreck, and legs appear that were not there before; falls, 0.1 s and 0.4 s: glow and fire cut off by a straight line
 - **Beeline (United States):** front, does nothing, on sand: the hull sits on the water with no foam, wet line or reflection, as if it floats above; at night, from 205 m: the sea is a harsh white noise
 - **Ricochet (France):** front, does nothing, on sand, on snow: hull hangs above the water at rest, with no waterline and hardly any shade; curve: spray is loose white balls, not joined to the foils
 - **Seawall (Germany):** front, 15 m: the hull seems to lie on top of the water, with no waterline or foam
@@ -355,6 +396,9 @@ Said by judges who do not know the game, so some of it may be meant. What comes 
 - **Oxcart (Soviet Union):** behind, 15 m: green side lamp is a plain bright cube; at night, from 205 m: water is hard white noise, far brighter than the night
 - **Haversack (NATO):** on snow: no clear shade under it; everywhere: rotor blades stay razor sharp in flight, as if standing still
 - **Humpback (Soviet Union):** front, 15 m: main wheels seem to hang under the hull with no clear struts
+- **Deep Cradle (NATO):** is put up: the finished building rises whole out of the ground, with no scaffold or dust; in the menu: right arm is cut off
+- **Casting Pit (Soviet Union):** in the menu: the lava is pale blue and white, not glowing, and the towers are cut off; is put up: the finished building rises whole, without dust
 - **Longlight (NATO):** shot, 0.05 s to 0.5 s: beam starts at the gallery rim below the lens, not at the lens, and seems to end on its own knee
+- **Domna (Soviet Union):** front, 15 m: a pale curved band stands loose beside the elbow of the ladle arm
 - **Understudy (NATO):** from 205 m and at night, from 205 m: he is red and white pixel noise, while near he is blue and dark. falls, 0.9 s to 3.5 s: the body stays bent with its middle up, not flat on the ground
 - **Rusalka (Soviet Union):** falls, 0.4 s: arms stay stiffly raised while the body sinks straight down
