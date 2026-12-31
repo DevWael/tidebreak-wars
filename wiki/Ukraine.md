@@ -5,28 +5,24 @@
 <tr><td colspan="2"><img src="images/flag-ukraine.webp" width="310" alt="Ukraine"></td></tr>
 <tr><td><b>Union</b></td><td><a href="NATO">NATO</a></td></tr>
 <tr><td><b>Commander</b></td><td>Nazar Stepovenko</td></tr>
-<tr><td><b>Advantages</b></td><td>Light vehicles are 8% faster<br>Units see 6% further<br>Extractors pay 7% more</td></tr>
+<tr><td><b>Advantages</b></td><td>Light vehicles are 8% faster<br>Units see 6% further<br>Extractors pay 6% more</td></tr>
 <tr><td><b>Big weapon</b></td><td><a href="Sunflower-Array">Sunflower Array</a></td></tr>
 <tr><td><b>Upgrade</b></td><td>Dust Wheels<br><sub>Light vehicles raise dust: 28% of shots at them miss</sub></td></tr>
 </table>
 
-**Fast, light, and gone before you turn round.**
+Light vehicles are faster here than in any other country, and two of the country's own units come early. A [Steppe Raider](Steppe-Raider) needs only a [War Hangar](War-Hangar) and a [Wind Rider](Wind-Rider) only [Barracks](Barracks), so you can be at somebody's vents in the third minute.
 
-The steppe is wide, and whoever lives there has wheels. Light vehicles are faster here than anywhere else, and units see further.
-
-The two fast units of the army are ready without a [Radar Uplink](Radar-Uplink): the [Steppe Raider](Steppe-Raider) and the [Wind Rider](Wind-Rider). So it is strong early. The [Wagon Fort](Wagon-Fort) waits for the radar, and then it stands long.
-
-At home a mill turns and makes lightning. In the bay lies a ship with a kitchen.
+Later you get the [Wagon Fort](Wagon-Fort) and two helpers without a gun: the [Stork](Stork) repairs on land and the [Hearthlight](Hearthlight) at sea.
 
 <br clear="right">
 
 ![The army of Ukraine](images/army-ukraine.webp)
 
-## Only here
+## Only in Ukraine
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="Steppe-Raider"><img src="images/card-steppe-raider.webp" width="150" alt="Steppe Raider"></a><br><a href="Steppe-Raider">Steppe Raider</a><br><sub>Its own raider</sub></td>
+<td align="center" width="25%"><a href="Steppe-Raider"><img src="images/card-steppe-raider.webp" width="150" alt="Steppe Raider"></a><br><a href="Steppe-Raider">Steppe Raider</a><br><sub>Raider</sub></td>
 <td align="center" width="25%"><a href="Wind-Rider"><img src="images/card-wind-rider.webp" width="150" alt="Wind Rider"></a><br><a href="Wind-Rider">Wind Rider</a><br><sub>Soldiers</sub></td>
 <td align="center" width="25%"><a href="Wagon-Fort"><img src="images/card-wagon-fort.webp" width="150" alt="Wagon Fort"></a><br><a href="Wagon-Fort">Wagon Fort</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Stork"><img src="images/card-stork.webp" width="150" alt="Stork"></a><br><a href="Stork">Stork</a><br><sub>Aircraft</sub></td>
@@ -38,33 +34,28 @@ At home a mill turns and makes lightning. In the bay lies a ship with a kitchen.
 </tr>
 </table>
 
-## The commander
+Everything else comes from the [NATO list](NATO).
+
+## Nazar Stepovenko
 
 <img align="left" src="images/commander-ukraine.webp" width="220" alt="Nazar Stepovenko">
 
-### Nazar Stepovenko
-
-Under thirty, goggles in his hair, a yellow scarf. The radio in his pocket he repaired himself, and he will tell you how. He likes a fast fight and says so.
-
-He raids often, and on Medium he waits for a larger army and keeps more of it at home. After 40 seconds he is gone again, unless he is winning.
+Nazar Stepovenko can't sit still. He raids whenever he can, sometimes in two places at once, and leaves after 40 seconds unless he's winning. On Medium he is more careful: he gathers a bigger army first and pulls damaged vehicles out early.
 
 *"Stepovenko here! Are you awake? Good, it is no fun otherwise!"*
 
 <br clear="left">
 
-## How to play it
+## Playing Ukraine
 
-- Raid from the third minute on. Trucks, vents, what stands alone.
-- Never fight for a place that you do not need.
-- A [Stork](Stork) behind the raiders keeps them going.
-- Hold a vent with four [wagons](Wagon-Fort) and soldiers between them.
-- The [Sunflower Array](Sunflower-Array) follows your hand. Practise once.
+Use the early minutes. Raiders outrange every vehicle the Soviet Union has at that stage, so keep them moving and never park them to hold a vent. Holding is a job for the [Wagon Fort](Wagon-Fort) once you have a [Radar Uplink](Radar-Uplink). Build four and stand them close together.
 
-## How to play against it
+Speed doesn't win the match by itself. In test matches between Hard computers on the big maps, Ukraine was ahead after six minutes and then lost to the enemy's artillery. Turn the early lead into vents and a second factory, and have [Halberds](Halberd) or aircraft ready by the time the first [Thunderhead](Thunderhead) shows up.
 
-- He does not stay. Hold out for 40 seconds.
-- Or hit his base while he is away.
-- A turret at each vent and soldiers with rifles stop most of it.
-- In a long fight of heavy tanks he has nothing to put in front.
+The [Sunflower Array](Sunflower-Array) has to be steered by hand while it fires. Try it once against an easy opponent before you need it.
 
-Everything else it shares with its union: [NATO](NATO).
+## Playing against Ukraine
+
+A squad or two of rifles at each vent stop most raids, with a turret beside them where your base reaches that far. You don't have to chase, since he'll be gone in 40 seconds anyway and his cars are faster than yours. Go for his base while they're out.
+
+If you're still level once your artillery is out, time is on your side. Keep [Conscripts](Conscripts) around the guns and push along one road. The wagons hold well against tanks, but rockets and shells from above ignore their joined armour.

@@ -1,17 +1,7 @@
-Half on land, half in the water, with a crane over both.
+Ships and hovercraft are built and repaired here. It can only stand in water that never dries up, so you may not have many places to choose from.
 
-## What it is
+Deep water at the yard doesn't mean there's a way out of the bay, though. At low water new ships may be shut in until the sea returns, so look at the map before you order a fleet.
 
-The yard makes ships and hovercraft and repairs them. It listens as well: submarines within {naval-yard.sonar} m are heard.
+The first boats need no [[Radar Uplink]]: the [[Coxswain]], the [[Drawbridge]] and the [[Skiff Lancer]], which is also made in the [[War Hangar]]. Have a Coxswain stay behind. The yard hears submarines within {naval-yard.sonar} m but can't do anything about them, and a [[Pike]] shoots from further away than that.
 
-It stands in the water at the shore, so it needs a place where the sea reaches the land and stays deep enough.
-
-## How to use it
-
-- Look for a bay that has water at every tide. Else your ships wait inside for the next one.
-- One [[Coxswain]] and one [[Harpoon Pier]] keep it safe.
-- On a map with little water you can win without it.
-
-## What beats it and what it beats
-
-Tanks at low water, when suddenly there is a dry way to it. Submarines and bombers at any time.
+Tanks can shell it from the beach. If there's low ground beside it, expect them when the water goes out.

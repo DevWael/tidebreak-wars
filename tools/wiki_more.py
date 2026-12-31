@@ -22,16 +22,16 @@ def flags(columns=5):
 
 
 def home():
-    own = words("Home", ["The game"])
+    own = words("Home")
     borrow("menu/home.webp", "home.webp")
-    out = ["# Tidebreak Wars", "", picture("home.webp", "The sea comes in: a tank on the last wet sand, and the warship that takes over"), "", f"**{own.get('', '')}**", "", own.get("The game", ""), ""]
-    start = [(t, note) for t, note in (("First match", "Somebody who has never played begins here"), ("The sea", "When it comes, when it goes, and who drowns"), ("Coasts", "Every place to fight, from above"), ("Ways to play", "Alone, against waves, in missions, with friends"), ("Tips", "For later"), ("Keys", "Keyboard, mouse and controller"), ("Questions", "Short answers")) if t in OTHERS]
+    out = ["# Tidebreak Wars", "", picture("home.webp", "The sea comes in: a tank on the last wet sand, and the warship that takes over"), "", own.get("", ""), ""]
+    start = [(t, note) for t, note in (("First match", "New to the game? Start here"), ("The sea", "How the tide works and what it does to your units"), ("Coasts", "The maps, seen from above at low and high water"), ("Ways to play", "Skirmishes, survival, missions and playing with friends"), ("Tips", "What to learn once you can beat Easy"), ("Keys", "Keyboard, mouse and controller controls"), ("Questions", "The things people get stuck on")) if t in OTHERS]
     if start:
-        out += ["## Begin here", "", "| | |", "| --- | --- |", *(f"| **{to(t)}** | {note} |" for t, note in start), ""]
+        out += ["## Getting started", "", "| | |", "| --- | --- |", *(f"| **{to(t)}** | {note} |" for t, note in start), ""]
     out += ["## The ten countries", "", f"**{to('NATO')}:** " + ", ".join(to(COUNTRIES[c['id']]) for c in table("countries") if c["union"] == "nato") + ".", "",
             f"**{to('Soviet Union')}:** " + ", ".join(to(COUNTRIES[c['id']]) for c in table("countries") if c["union"] == "soviet") + ".", "", flags(), ""]
     faces = {"infantry": ("missile-team", "volt-trooper"), "vehicles": ("halberd", "bulwark"), "aircraft": ("kestrel", "zeppelin"), "ships": ("lamplighter", "groundswell"), "structures": ("harbour-command", "bastion"), "defences": ("lens-tower", "storm-coil")}
-    out += ["## Units and buildings", "", f"{to('All units')} side by side, with all numbers. What only one country has stands on the page of that country.", ""]
+    out += ["## Units and buildings", "", f"These are the units every country in a union can build. Each country's own units are on its page, and {to('All units', 'one big table')} compares everything.", ""]
     for side, (army, title) in enumerate(UNIONS.items()):
         out += [f"### {title}", "", "| | | |", "| --- | --- | --- |"]
         for tab, name in TABS.items():
@@ -40,22 +40,24 @@ def home():
                 face = UNITS[faces[tab][side]]
                 out.append(f'| <img src="{portrait(face)}" width="110" alt="{face["name"]}"> | **{name}** | ' + " · ".join(to(u["name"]) for u in some) + " |")
         out.append("")
-    more = [(t, note) for t, note in (("Big weapons", "Everybody hears them before they come"), ("Giants", "Two that are larger than houses"), ("Powers", "What the commander can do himself"), ("Special abilities", "One for each unit, on one key"), ("Weapons", "Every gun with its numbers"),
-                                      ("Upgrades", "Bought once, for all"), ("What beats what", "Who should shoot at whom"), ("Wild land", "The land itself joins in"), ("Places to capture", "Oil, light and guns that belong to nobody"), ("Weather", "Fog, rain, snow, sand and the night"), ("Missions", "Four stories, twenty missions")) if t in OTHERS]
+    more = [(t, note) for t, note in (("Big weapons", "What they do, and what to do when the siren goes"), ("Giants", "The two huge walking machines"), ("Powers", "Smoke, paratroops and the rest: what you buy with points"), ("Special abilities", "What the F key does for each unit"), ("Weapons", "Every gun in one table"),
+                                      ("Upgrades", "Bought once, for every unit of that kind"), ("What beats what", "Damage types, armour and the best value for money"), ("Wild land", "Volcanoes, whirlwinds and other local trouble"), ("Places to capture", "Oil rigs, lighthouses and forts you can take over"), ("Weather", "How fog, rain, snow, sand and night change a match"), ("Missions", "Twenty missions in four campaigns")) if t in OTHERS]
     if more:
         out += ["## Everything else", "", "| | |", "| --- | --- |", *(f"| **{to(t)}** | {note} |" for t, note in more), ""]
     PAGES["Home"] = tidy(out)
 
 
 def union(name):
-    title, own = UNIONS[name], words(name, ["The union", "How it plays", "Its weak side"])
+    title, own = UNIONS[name], dict(words(name))
     mine = [c["id"] for c in table("countries") if c["union"] == name]
-    out = [f"**{own.get('', '')}**", "", own.get("The union", ""), "", "## The countries", "", "| | | |", "| --- | --- | --- |"]
+    out = [own.pop("", ""), "", "## The countries", "", "| | | |", "| --- | --- | --- |"]
     for c in table("countries"):
         if c["id"] in mine:
             borrow(f"flags/{c['id']}.webp", f"flag-{c['id']}.webp")
             out.append(f'| <img src="images/flag-{c["id"]}.webp" width="60" alt=""> | **{to(COUNTRIES[c["id"]])}** | ' + ". ".join(bonuses(c)) + " |")
-    out += ["", "## How it plays", "", own.get("How it plays", ""), "", "## Its weak side", "", own.get("Its weak side", ""), ""]
+    out.append("")
+    for heading, text in own.items():
+        out += [f"## {heading}", "", text, ""]
     for tab, heading in TABS.items():
         some = [u for u in UNITS.values() if u["army"] == name and u["tab"] == tab and paged(u) and u["made_by"]]
         if some:
@@ -64,9 +66,9 @@ def union(name):
 
 
 def all_units():
-    out = ["Every unit and building with its numbers. **Strength** is how much it can take, **reach** is how far its weapon goes. The best number of a column says nothing alone: a unit is good when it is at the right place while the water is right.", ""]
+    out = ["Every unit and building you can buy, with its numbers. Where a unit has two weapons, both ranges are given. For what does best against what, see " + to("What beats what") + ".", ""]
     for tab, heading in TABS.items():
-        out += [f"## {heading}", "", "| | Army | Price | Time | Strength | Speed | Sight | Reach |", "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+        out += [f"## {heading}", "", "| | Army | Cost | Build time | Health | Speed | Sight | Range |", "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
         for u in UNITS.values():
             if u["tab"] == tab and paged(u) and u["made_by"]:
                 guns = [WEAPONS[u[w]] for w in ("weapon", "weapon2") if u[w]]
@@ -79,7 +81,7 @@ def around():
     lines = ["**[Tidebreak Wars](Home)**", ""]
     begin = [t for t in ("First match", "The sea", "Tips", "Keys", "Questions") if t in OTHERS]
     if begin:
-        lines += ["**Begin**", "", *(f"- {to(t)}" for t in begin), ""]
+        lines += ["**Getting started**", "", *(f"- {to(t)}" for t in begin), ""]
     for name, title in UNIONS.items():
         lines += [f"**{to(title)}**", "", *(f"- {to(COUNTRIES[c['id']])}" for c in table("countries") if c["union"] == name), ""]
     rest = [t for t in ("All units", "What beats what", "Weapons", "Special abilities", "Upgrades", "Big weapons", "Giants", "Powers") if t in OTHERS]
@@ -90,7 +92,7 @@ def around():
     PAGES["_Sidebar"] = tidy(lines)
     version = (wiki.ROOT / "docs/releases").glob("*.md")
     newest = max((p.stem for p in version), key=lambda v: [int(x) for x in v.split(".")])
-    PAGES["_Footer"] = f"Tidebreak Wars, version {newest}. All numbers come from the game itself."
+    PAGES["_Footer"] = f"Tidebreak Wars, version {newest}. The numbers are taken from the game's own data."
 
 
 def make():

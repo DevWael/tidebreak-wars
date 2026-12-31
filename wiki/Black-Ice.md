@@ -4,61 +4,46 @@
 <tr><th colspan="2">Black Ice</th></tr>
 <tr><td colspan="2"><img src="images/card-black-ice.webp" width="310" alt="Black Ice"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Russia">Russia</a></td></tr>
-<tr><td><b>Price</b></td><td>1,250</td></tr>
-<tr><td><b>Time</b></td><td>23 s</td></tr>
-<tr><td><b>Strength</b></td><td>3,400, ship</td></tr>
+<tr><td><b>Cost</b></td><td>1,500</td></tr>
+<tr><td><b>Build time</b></td><td>23 s</td></tr>
+<tr><td><b>Health</b></td><td>3,400, ship</td></tr>
 <tr><td><b>Speed</b></td><td>6 m/s, on water</td></tr>
 <tr><td><b>Sight</b></td><td>90 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Ice lance<br>reaches 62 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Ice lance<br>range 62 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Dry-Dock">Dry Dock</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Winter with a chimney. Ships near it stop.**
+Black Ice has 3,400 health, more than any other ship, for only 1,500. It's one of the best buys in the game: in matches between computers it destroyed well over twice what it costs.
 
-## What it is
+Enemy ships within 42 m of it ice up. They get slower, and after about seven seconds they're stuck for three and a half. They can still shoot while they're stuck, so the ice won't protect your other ships.
 
-Blue ice grows out of its deck, taller than the bridge. It grows on others, too: every enemy ship near it gets slower and then stands fast. It can still shoot, but it goes nowhere.
+## Getting close
 
-It has 3,400 strength, more than any other ship of its size.
+At 6 m/s it won't catch anything that doesn't want to be caught. Use it where the enemy has to come to you, or sail into a harbour mouth and sit there. Its ice lance is strong against ships at 62 m and quite good against tanks on the shore as well.
 
-- Within 42 m, enemies: ice grows on its hull
-- At high water its weapons reach 25% further
+Boats like the [Coxswain](Coxswain) and the [Splinter](Splinter) suffer most, since they live by staying on the move. Hovercraft don't freeze.
 
 <br clear="right">
 
-![Black Ice from near](images/near-black-ice.webp)
+![Black Ice up close](images/near-black-ice.webp)
 
-## The plan
+## What hurts it
 
-![Black Ice from the side, the front and above](images/plan-black-ice.webp)
-
-## How to use it
-
-- Sail into the middle of the enemy fleet and stay there.
-- Let others shoot at what stands.
-- Close the mouth of a harbour with it.
+It has most to fear from submarines and aircraft. [Morays](Moray) fire from 66 m, just outside its own range except at high water, and it can't find them when they're submerged. [Hammerheads](Hammerhead) can hover over it for as long as they like. Take a [Pike](Pike) to listen for the first and a [Bristler](Bristler) for the second.
 
 ![Black Ice in battle](images/battle-black-ice.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Splinter, Coxswain, hovercraft | Groundswell, bombers, tanks |
+**Strong against:** splinter, Coxswain, other ships  
+**Weak against:** groundswell, bombers, tanks
 
-Small boats and hovercraft, whose only armour is their speed. Long guns that keep away, bombers and tanks on the shore beat it.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Ice lance | 81 | 108 | **135** | 108 | 108 |
+| Ice lance | 81 | 108 | **135** | 108 | **135** |
 
-## At low and at high water
+- Within 42 m, enemies: ice grows on its hull
+- At high water its weapons have 25% more range
 
-It stops when the water is gone. A narrow channel at low water is a good place: nobody can keep his distance.
-
-## Good together with
-
-- [Groundswell](Groundswell), which hits what cannot move.
-- [Pike](Pike).
-- [Icebreaker](Icebreaker) for the shallow part.
+![Black Ice from the side, the front and above](images/plan-black-ice.webp)

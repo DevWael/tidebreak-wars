@@ -1,15 +1,5 @@
-An umbrella against shells.
+A Shield Dome swallows shells, rockets, missiles, bombs and attack drones that come in from outside its {shield-dome.dome} m. Build one if you're being shelled by [[Thunderhead|Thunderheads]] or bombed. It stops a [[Bulwark]]'s shells as well, but only until the tank has driven in under it. Beams, lightning and a [[Halberd]]'s bolts go straight through.
 
-## What it is
+It absorbs {shield-dome.store} damage, about four full salvos from a Thunderhead. After that it is gone for 50 seconds. A new dome needs the same 50 seconds before it covers anything, so it won't save you if you order it during the attack.
 
-It opens like one. Over the base stands a dome of light, {shield-dome.dome} m to each side. Shells, rockets, missiles and bombs stop there until it is empty. Then it closes and has to fill up.
-
-## How to use it
-
-- Over power plants, not over turrets.
-- Two that cover each other never close at the same time.
-- When it closes, repair what is below.
-
-## What beats it and what it beats
-
-It has no gun. Who walks in under it shoots as he likes. Beams and lightning go through.
+Power plants and a [[Deep Cradle]] are good things to put under it. It takes 25 power and goes down with the rest of your defences in a shortage.

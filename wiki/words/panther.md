@@ -1,28 +1,17 @@
-The tank with the long gun, and it has the price of one.
+Germany builds this instead of the [[Halberd]]. You pay {panther.cost} rather than {halberd.cost} and get three more metres of range, a bit more health and slightly more damage against tanks. It's enough to win a duel with a Halberd, narrowly.
 
-## What it is
+## Against a Bulwark
 
-Green, brown and rust, straight plates, a long black gun, and small tubes on the turret that look like decoration. They are not: when a missile comes, one of them shoots it down. That works once every {panther.shield} seconds.
+At close range the [[Bulwark]] still wins, because it does the same damage and has {bulwark.health} health to your {panther.health}. Six metres of extra range don't make up for that.
 
-Germany builds it instead of the [[Halberd]]. It is a little stronger, reaches a little further and costs a little more. All three can be felt.
+With Lock Down the gun reaches {panther.longrange}, and a Bulwark has to cover nearly 30 m under fire. Set up on a rise before the fight starts, since locking takes two seconds and you can't leave in a hurry.
 
-## How to use it
+## The tubes on the turret
 
-- Look for fights of one against one, or three against three.
-- Drive home when it is hurt. In Germany vehicles repair themselves, and an old Panther is better than a new one.
-- With the ability it reaches further, but it stands still.
-- Keep something against soldiers beside it.
+They shoot down one guided missile every {panther.shield} seconds. A [[Missile Team]] or a [[Steppe Raider]] on its own loses its first shot to them, but a second one fires while they reload. Rocket grenades get through every time, so [[Grenadiers]] are as dangerous to a Panther as to any other tank.
 
-## What beats it and what it beats
+And it's bad at shooting people. A Halberd does more than twice as much damage to soldiers. Drive over them where the ground is open, and otherwise bring [[Riflemen]].
 
-Tanks, vehicles, ships. One missile is stopped, the second is not, so many cheap soldiers with rockets still win. So do bombers.
+## Keep the old ones
 
-## At low and at high water
-
-Low water is for the attack. It is a heavy tank and drowns on low ground like all others.
-
-## Good together with
-
-- [[Workshop Walker]], which repairs it in the middle of the fight.
-- [[Shield Bearer]] in front.
-- [[Lightkeeper]] for the second missile.
+German vehicles repair themselves when they're left alone, which makes retreating worthwhile. A tank that has destroyed a few enemies also goes up a rank and hits harder, which a new one from the factory doesn't. With a [[Workshop Walker]] behind the group you often don't need to drive home at all.

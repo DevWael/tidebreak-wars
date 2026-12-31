@@ -1,6 +1,6 @@
 {
   "title": "Bay of the Mount",
-  "about": "Normandy. Sand and a town on a rock. In high water an island.",
+  "about": "Normandy. Sand and a town on a rock. At high water an island.",
   "practice": false,
   "mirror": false,
   "facing": true,
@@ -24,7 +24,7 @@
   ],
   "lands": [
     ["Sands", "The widest and fastest way at Ebb. The Flood covers all of it."],
-    ["Quicksand", "Dark rings in the sand. Who stands still there sinks, so drive on."],
+    ["Quicksand", "Dark rings in the sand. Whoever stands still there sinks, so drive on."],
     ["Town on the rock", "One gate, and walls that soldiers hold. At Flood an island: only hovercraft and aircraft come and go."],
     ["Salt meadows and dyke road", "Soft but never deep. The road with its two bridges is the only way for tanks at Flood."],
     ["Fields with hedges", "Hedges stop wheels, slow tanks and hide soldiers."]

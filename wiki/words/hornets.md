@@ -1,26 +1,13 @@
-Four drones, one flight, no way back.
+Hornets are ammunition that you steer. Four drones fly as one group, dive into whatever you point them at and are gone. Each group costs {hornets.cost}.
 
-## What it is
+Work out how many you need before you send them. If all four get through, a group does up to 680 damage to a tank or a ship. Two groups are roughly one [[Halberd]], and three will do for a [[Dovecote]]. Sending one too few is the common mistake, because a tank that survives is repaired for nothing.
 
-Yellow and black, thin wings, a sharp nose. They come as four, they choose one target, and they are the ammunition.
+## The way in
 
-## How to use it
+They fly low enough for rifles to reach them, and with {hornets.health} health for the whole group it doesn't take much. Go round soldiers. Jink halves the damage they take for five seconds and makes them quicker, and it should be running for the last stretch.
 
-- Send several swarms at once at one tank or one ship.
-- Fly around soldiers with rifles.
-- The ability makes them faster and harder to hit for the last part.
-- They cost {hornets.cost}. A tank costs more. That is the whole plan.
+A [[Lightkeeper]] or a [[Hush]] near the target spoils everything, so look with a [[Sparrow Drone]] first. Artillery parked on its own and ships out in the bay are often left without cover.
 
-## What beats it and what it beats
+## Are they worth it?
 
-Tanks, vehicles, ships. A [[Lightkeeper]] burns them, a [[Hush]] makes them crash, and rifles hit them.
-
-## At low and at high water
-
-At high water send them at ships in the bay.
-
-## Good together with
-
-- [[Codebreaker]], who switches off the turret on the way.
-- [[Bulwark]] on the ground at the same time.
-- [[Sparrow Drone]], to know where there is a laser.
+In counted matches they destroyed only about half of what they cost, so keep them for something expensive. They come from the [[Airship Mast]] and don't take up a landing place there, so you can have them beside your [[Comet|Comets]].

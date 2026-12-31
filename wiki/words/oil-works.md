@@ -1,15 +1,5 @@
-A pump that nods all day. Yes, there is oil.
+A steady {oil-works.income} from inside your own walls, for as long as nobody bombs it. The Oil Works costs what NATO's [[Oil Refinery]] does and takes about a quarter more damage before it goes up.
 
-## What it is
+The explosion reaches 13 m past the walls and can set off a second Oil Works standing there, if that one is already damaged. Spread them along the edges of the base. Ground you'd never use for a factory is fine, as nothing has to drive in or out.
 
-A blue horse of iron nods, a flame burns, money comes: {oil-works.income} for the first one in a base, less for each further one. It is a little stronger than that of NATO. When it falls, it burns its neighbours.
-
-## How to use it
-
-- One in each base.
-- At the edge of the base, away from the [[Heat Plant]].
-- Good when somebody has taken your vents.
-
-## What beats it and what it beats
-
-Engineers, bombers, artillery.
+You'll get full pay for only one per base, so a [[Crawling Bastion]] is a good reason to build another.

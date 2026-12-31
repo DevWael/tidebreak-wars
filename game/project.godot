@@ -35,6 +35,7 @@ theme/custom_font="res://fonts/Barlow-Medium.ttf"
 
 [rendering]
 anti_aliasing/quality/msaa_3d=2
+viewport/hdr_2d.arm64=true
 environment/glow/upscale_mode=0
 textures/vram_compression/import_etc2_astc=true
 
@@ -148,6 +149,10 @@ night_map={
 night_moon={
 "type": "vec4",
 "value": Vector4(0, 1, 0, 0)
+}
+cloud_torn={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
 }
 shock_one={
 "type": "vec4",

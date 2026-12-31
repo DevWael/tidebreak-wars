@@ -15,6 +15,9 @@ dotnet build "$here/game/TidebreakWars.csproj" --no-incremental -p:Optimize=true
 [ $failed = 0 ] || { grep " error " "$out/build.txt" | sort -u | head; exit 1; }
 timeout 900 "${GODOT:?set GODOT to the path of the Godot program}" --headless --path "$here/game" --import > "$out/import.txt" 2>&1; say $? import
 python3 "$here/tools/check.py" > "$out/check.txt" 2>&1; say $? documents
+# The moments in which everything once stood still for a while. Alone, because it measures milliseconds.
+dotnet run -c Release --project "$here/src/SpeedTest" -- peaks > "$out/peaks.txt" 2>&1; result=$?; say $result peaks
+[ $result = 0 ] || grep -E "FAIL|error|Exception" "$out/peaks.txt" | head
 # The rules, each part of the self-test, the sound of a large battle and the graphics budget, side by side.
 "$here/tools/parts.py" "$out" $2 || exit 1
 [ $failed = 0 ] || { echo "NOT READY: reports in $out"; exit 1; }

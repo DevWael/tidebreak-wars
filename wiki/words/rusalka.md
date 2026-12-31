@@ -1,40 +1,24 @@
-A diver with fins on her back. She comes out of the sea, and something is missing.
+Rusalka is the Soviet spy. She comes out of the sea dressed like an ordinary enemy soldier, walks to a building, works at the door for two seconds and takes something. After one theft she's gone for good. NATO's [[Understudy]] can go on to the next door, but costs {understudy.cost} to her {rusalka.cost} and can't hide under water.
 
-## What it is
-
-Rubber, brass, a fur cap with a snorkel through it. In deep water nobody finds her but sonar, and she swims three times as fast as other soldiers.
-
-On land she looks like a soldier of the enemy. At the door she needs two seconds. Then she is gone for good, and so is what she came for.
-
-## What each door gives
+## What each building gives
 
 | Building | What you get | How long |
 | --- | --- | --- |
-| Refinery, extractor | 800 money, and the owner loses it | At once |
-| Power plant | No power for the owner | 30 s |
-| Radar | The small map of the owner stands still | 45 s |
-| Main building | You see all buildings of the owner and what they make | 60 s |
-| Barracks, factory, yard | The next unit that it makes comes to you | 90 s at most |
-| Big weapon | Its clock begins again | At once |
+| Refinery, extractor | 800 money, taken from the owner as far as he has it | At once |
+| Power plant | The owner has no power at all | 30 s |
+| Radar building | The owner's small map freezes | 45 s |
+| Main building | You see all the owner's buildings and what they are making | 60 s |
+| Barracks, factory, yard, airfield | The next unit it makes is yours | 90 s at most |
+| Big weapon | Its countdown starts again | At once |
 
-There are no spies in missions, in survival and against the walking island.
+A refinery pays for her straight away. The power plant is better if you have an army at the door. The same building can't be robbed again for two minutes.
 
-## How to use it
+## Getting in
 
-- Swim around the base and come out where nobody stands.
-- Go to the building that is nearest to the water. Wet footsteps give her away for a while.
-- She works once, so choose well: a big weapon, a power plant, the full refinery.
+In deep water only sonar finds her, or somebody within {rusalka.sinks} m, and she swims faster than she walks. High water brings the sea closest to the buildings, so go then. For 20 seconds after she comes out she leaves wet footprints.
 
-## What beats it and what it beats
+Her disguise fools soldiers. A scout drone sees through it within 35 metres and a turret within 14, and passing through an enemy gate takes it off as well. She also gives herself away by loitering near a building for eight seconds. Once she's exposed everybody can see her for ten seconds.
 
-Buildings. Scout drones see through the mask, turrets and walls stop her, ships with sonar hear her.
+At the door she wears no disguise. Soldiers standing beside the building will stop her, which is also how you protect your own.
 
-## At low and at high water
-
-High water is her door, because then the sea ends at the houses. At low water she has to walk a long way in wet boots.
-
-## Good together with
-
-- [[Pike]], which goes the same way.
-- [[Groundswell]] far outside, so everybody looks there.
-- [[Hornets]], for some noise on the other side.
+There are no spies in missions, in Survival or against the Walking Island.

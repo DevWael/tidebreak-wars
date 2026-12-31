@@ -1,27 +1,11 @@
-A tank with a storm on top.
+Build a Coil Crawler when the enemy comes in a crowd. Its lightning hits one enemy, jumps to a second and then a third if they're close together, and hardly ever misses. Against a single tank a [[Bulwark]] for the same {bulwark.cost} is the better buy, with stronger guns and more health. Against three in a bunch the Coil Crawler does nearly twice the damage of a Bulwark.
 
-## What it is
+## Reach
 
-Gold rings, one on the other, a blue ball above and another in front. The hull is that of a heavy tank. The gun was taken out, and nobody misses it.
+It has to come within {coil-crawler.range}, and nearly every tank shoots further than that. Drive Bulwarks in front so that they take the first shots, and bring the Crawlers up once both sides are tangled. Narrow places suit it very well: a ramp, a bridge or a street in a town, where the enemy can't spread out and can't keep away either.
 
-The lightning hits one enemy and jumps on to two more beside it. It never misses and needs no shells.
+Lightning also goes straight through a [[Shield Dome]] and can't be shot down like a missile. If your rockets are getting nowhere because of a dome or a [[Lightkeeper]], a few of these will do better.
 
-## How to use it
+## What stops it
 
-- Drive into the middle of a group. More enemies are more targets.
-- Walk with [[Bulwark|Bulwarks]], so somebody else shoots at what is far.
-- It reaches only {coil-crawler.range}. Do not let it stand in the open.
-
-## What beats it and what it beats
-
-Groups of soldiers and of vehicles. Everything that reaches further beats it: artillery, snipers, tanks at a distance. A [[Mirror Tank]] throws the lightning back.
-
-## At low and at high water
-
-Low water, and home in time. Nobody wants to be near it when it gets wet.
-
-## Good together with
-
-- [[Volt Trooper]].
-- [[Storm Coil]] behind it.
-- [[Magnet Crane]], which brings the target.
+Artillery and the [[Longhorn]] hit it from far outside its reach. Against Iran, look before you fire: the [[Mirror Tank]] throws three quarters of a bolt back at you. Leave that one to the Bulwarks and shoot at its neighbours.

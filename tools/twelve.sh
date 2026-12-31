@@ -20,5 +20,5 @@ rm -f "$TAPES/missing"
 more="$*"; export more
 # One program for each moment: with a second match in it one takes more than 6 GB without a graphics card.
 grep -v -e '^#' -e '^match' -e '^$' "$list" | while read -r name _; do case ",$which," in ,,|*,$name,*) echo "$name" ;; esac; done |
-    xargs -P"${SIDE:-2}" -I{} sh -c 'xvfb-run -a -s "-screen 0 1600x900x24" timeout -k 5 "${LIMIT:-1200}" "$GODOT" --path "${GAME:-game}" --audio-driver Dummy --fixed-fps "${FPS:-15}" --rendering-method "${METHOD:-forward_plus}" --windowed --resolution 1600x900 -- "--twelve=$folder" "--moments=$list" "--tapes=$TAPES" "--which={}" $more 2>&1 | grep -E "triangles|Exception: |SHADER ERROR|error CS"'
+    xargs -P"${SIDE:-2}" -I{} sh -c 'xvfb-run -a -s "-screen 0 1600x900x24" timeout -k 5 "${LIMIT:-1200}" "$GODOT" --path "${GAME:-game}" --audio-driver Dummy --fixed-fps "${FPS:-15}" --rendering-method "${METHOD:-forward_plus}" --windowed --resolution 1600x900 -- "--twelve=$folder" "--moments=$list" "--tapes=$TAPES" "--which={}" $more 2>&1 | grep -E "triangles|small picture|Exception: |SHADER ERROR|error CS"'
 python3 tools/twelve_sheet.py "$folder"

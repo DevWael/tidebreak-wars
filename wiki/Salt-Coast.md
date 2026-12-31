@@ -1,27 +1,30 @@
 [Coasts](Coasts) › **Salt Coast**
 
-**A desert with a white lake in the middle. It is the fastest road of the coast, until it is a sea.**
+In the middle of this desert lies a white salt lake. When it's dry it's the fastest road on the map, and at high water it's a sea with a fortress in it.
 
 | Low water | High water |
 | --- | --- |
 | ![Salt Coast at low water](images/coast-salt-coast-low.webp) | ![Salt Coast at high water](images/coast-salt-coast-high.webp) |
 
-*The numbers are the start places. White squares are forts, the largest one is the fortress. An orange dot is a place where a vent can be: each match takes some of them.*
+*Numbers mark the start positions and white squares the forts; the biggest square is the fortress. Orange dots are possible vents. Only some of them are used in any one match.*
 
-**1,920 × 1,920 m, 8 start places, 5 forts**
+**1,920 × 1,920 m, 8 start positions, 5 forts**
 
-## What decides here
+## Crossing the lake
 
-The salt lake. At low water everybody races over it. Two gates of the great fortress in it stay open at all times, a third one is cut off by high water.
+Go over the salt while you can. Just keep moving near the edges, because the dark patches there are quicksand, and a vehicle that stands still on one for about three seconds starts to sink. Hovercraft don't mind it.
 
-- **At low water** take the short way over the salt. But look at the ground: the dark patches at its rim are quicksand. Drive on, never stop there.
-- **At high water** go around, over the tableland, or by ship.
-- **Up to the tableland** lead only canyons and tongues of sand. A turret at the top of one of them holds a whole army.
-- **Dunes** slow everybody, and hide what is behind them.
+The Fortress of the Salt stands right in the lake. Two of its gates can be reached at any time, the third is cut off at high water, and a gap in the wall opens at low water. So it's harder to seal off than most fortresses, and you can expect visitors at any hour.
 
-## Who feels at home
+## The high ground
 
-Fast vehicles and hovercraft. Ships get over the reef only at high water, so a fleet needs a plan. Sandstorms come here: then turrets see late and aircraft hit little.
+Up on the tableland you're safe from the sea, and the only ways up are canyons and tongues of sand blown against the cliffs. A couple of turrets at the top of one of those will hold up a whole army. Dunes slow everybody down. Their crests also hide what's on the other side, so fly a drone over before you drive across.
+
+## Ships and sand
+
+Some harbours open onto the lake and some onto the outer sea. A reef lies off the coast, and ships only get over it at high water, which makes it easy to end up with half a fleet on the wrong side.
+
+Fast vehicles and hovercraft do well here. Aircraft are less dependable than elsewhere, since sandstorms take away a third of their damage.
 
 ## The land
 
@@ -36,10 +39,10 @@ Fast vehicles and hovercraft. Ships get over the reef only at high water, so a f
 
 ## Forts
 
-**Fortress of the Salt** (the fortress), Customs Rock, Cistern Tower, Canyon Watch, Fort of the Wells. What they do for you: [Places to capture](Places-to-capture).
+**Fortress of the Salt** (the fortress), Customs Rock, Cistern Tower, Canyon Watch, Fort of the Wells. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![The wild land of this coast](images/shot-wild-sand.jpg)
+![A sandstorm](images/shot-wild-sand.jpg)
 
-*The wild land of this coast*
+*A sandstorm*
 
-More about it: [Wild land](Wild-land).
+When it comes and what to do is explained under [Wild land](Wild-land).

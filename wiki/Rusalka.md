@@ -4,57 +4,53 @@
 <tr><th colspan="2">Rusalka</th></tr>
 <tr><td colspan="2"><img src="images/card-rusalka.webp" width="310" alt="Rusalka"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>500</td></tr>
-<tr><td><b>Time</b></td><td>12 s</td></tr>
-<tr><td><b>Strength</b></td><td>440, soldier</td></tr>
+<tr><td><b>Cost</b></td><td>500</td></tr>
+<tr><td><b>Build time</b></td><td>12 s</td></tr>
+<tr><td><b>Health</b></td><td>440, soldier</td></tr>
 <tr><td><b>Speed</b></td><td>4.2 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>70 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**A diver with fins on her back. She comes out of the sea, and something is missing.**
+Rusalka is the Soviet spy. She comes out of the sea dressed like an ordinary enemy soldier, walks to a building, works at the door for two seconds and takes something. After one theft she's gone for good. NATO's [Understudy](Understudy) can go on to the next door, but costs 800 to her 500 and can't hide under water.
 
-## What it is
+## What each building gives
 
-Rubber, brass, a fur cap with a snorkel through it. In deep water nobody finds her but sonar, and she swims three times as fast as other soldiers.
+| Building | What you get | How long |
+| --- | --- | --- |
+| Refinery, extractor | 800 money, taken from the owner as far as he has it | At once |
+| Power plant | The owner has no power at all | 30 s |
+| Radar building | The owner's small map freezes | 45 s |
+| Main building | You see all the owner's buildings and what they are making | 60 s |
+| Barracks, factory, yard, airfield | The next unit it makes is yours | 90 s at most |
+| Big weapon | Its countdown starts again | At once |
 
-On land she looks like a soldier of the enemy. At the door she needs two seconds. Then she is gone for good, and so is what she came for.
-
-- Needs 2 s at the door of an enemy building
-- In deep water found only from 10 m, or by sonar
-- Swims at 3 times the speed of other soldiers
+A refinery pays for her straight away. The power plant is better if you have an army at the door. The same building can't be robbed again for two minutes.
 
 <br clear="right">
 
-![Rusalka from near](images/near-rusalka.webp)
+![Rusalka up close](images/near-rusalka.webp)
 
-## The plan
+## Getting in
 
-![Rusalka from the side, the front and above](images/plan-rusalka.webp)
+In deep water only sonar finds her, or somebody within 10 m, and she swims faster than she walks. High water brings the sea closest to the buildings, so go then. For 20 seconds after she comes out she leaves wet footprints.
 
-## How to use it
+Her disguise fools soldiers. A scout drone sees through it within 35 metres and a turret within 14, and passing through an enemy gate takes it off as well. She also gives herself away by loitering near a building for eight seconds. Once she's exposed everybody can see her for ten seconds.
 
-- Swim around the base and come out where nobody stands.
-- Go to the building that is nearest to the water. Wet footsteps give her away for a while.
-- She works once, so choose well: a big weapon, a power plant, the full refinery.
+At the door she wears no disguise. Soldiers standing beside the building will stop her, which is also how you protect your own.
+
+There are no spies in missions, in Survival or against the Walking Island.
 
 ![Rusalka in battle](images/battle-rusalka.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Buildings | Scout drones, turrets, walls, sonar |
+**Strong against:** buildings  
+**Weak against:** scout drones, turrets, walls, sonar
 
-Buildings. Scout drones see through the mask, turrets and walls stop her, ships with sonar hear her.
+- Has to stand at the door of an enemy building for 2 s
+- In deep water, enemies only notice it within 10 m, or with sonar
+- Swims 3 times as fast as other soldiers
 
-## At low and at high water
-
-High water is her door, because then the sea ends at the houses. At low water she has to walk a long way in wet boots.
-
-## Good together with
-
-- [Pike](Pike), which goes the same way.
-- [Groundswell](Groundswell) far outside, so everybody looks there.
-- [Hornets](Hornets), for some noise on the other side.
+![Rusalka from the side, the front and above](images/plan-rusalka.webp)

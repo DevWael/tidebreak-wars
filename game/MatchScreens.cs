@@ -219,13 +219,13 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         AddChild(root);
         VBoxContainer all = Page(root, tight);
         all.AddChild(new Headline(won, SaysItself(battle) ? "" : Reason(battle), battle.Verdict) { CustomMinimumSize = new Vector2(0, Headline.High(tight)) });
-        Menu.Gap(all);
+        if (medals.Length > 0) AddMedals(all, tight); else Menu.Gap(all);
         if (battle.Mission is { } mission) { BuildMission(mission, won, root, all); return; }
         VBoxContainer panel = Table(all);
         ComeUp((Control)panel.GetParent(), 0);
         // One table for all of it, each fact once: how it stands, what is new, the whole match in one line, and last what he says.
         HBoxContainer story = AddPoints(panel, now, tight);
-        AddNew(panel, tight);
+        AddNew(panel);
         if (!Sides.Many) panel.MoveChild(story, -1);
         AddBane(panel, tight);
         if (battle.LastWord != null) AddLastWord(panel);
@@ -297,10 +297,9 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         if (battle.LastWord is { } word) into.AddChild(new LastWordCard(word, battle.Commanders) { InWar = WarWord(word), Rival = RivalTalk.After(battle, word.Player) });
     }
 
-    /// <summary>What this match has brought: the medal is the one large thing of the table, and the record one line below it.</summary>
-    private void AddNew(VBoxContainer panel, bool tight)
+    /// <summary>The new record is one line of the table. The medals hang large over the field: ResultScreen.Medals.cs.</summary>
+    private void AddNew(VBoxContainer panel)
     {
-        if (medals.Length > 0) AddMedals(panel, WideTable - 2 * Edge, tight);
         if (news.Length > 0) AddNews(panel);
     }
 
@@ -355,46 +354,6 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             words.AddThemeFontSizeOverride("font_size", size); // no text
             words.SetMeta("fitted", true); // no text
         }
-    }
-
-    /// <summary>The medals that this match has brought, the hardest first. Up to three say what they were given for.</summary>
-    private void AddMedals(BoxContainer into, float wide, bool tight)
-    {
-        const int gap = 16;
-        Medal[] shown = [.. medals.OrderByDescending(m => m.Rank).Take(medals.Length > 5 ? 4 : 5)];
-        int more = medals.Length - shown.Length;
-        bool alone = shown.Length == 1;
-        float side = alone ? tight ? 116 : 144 : tight ? 72 : 84, rest = more > 0 ? 92 : 0;
-        // As wide as the words need, but all together never wider than the panel.
-        float room = Mathf.Min((wide - (more > 0 ? rest + 2 * gap : 0)) / shown.Length - 2 * gap - 2, side + gap + 540) - side - gap;
-        bool about = shown.Length <= 3;
-        HBoxContainer line = Menu.Row(into, gap);
-        line.Name = "Medals"; // no text
-        VBoxContainer all = Menu.Column(line, 4);
-        string called = P(medals.Length, $"New\nmedal", $"{medals.Length} new\nmedals").Replace('\n', ' ');
-        if (!alone) Menu.Heading(all, called, Kit.Title);
-        HBoxContainer row = Menu.Row(all, gap);
-        foreach (Medal medal in shown)
-        {
-            if (row.GetChildCount() > 0) row.AddChild(Rule());
-            HBoxContainer one = Menu.Row(row, gap);
-            one.AddChild(new MedalPicture(medal, true) { CustomMinimumSize = new Vector2(side, side) });
-            VBoxContainer words = Menu.Column(one, 0);
-            words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            // A single one says in one line that it is new, and of what it is made.
-            if (alone) Menu.Tag(words, Menu.Facts(called, RecordScreen.RankNames[(int)medal.Rank]), Kit.Quiet, Kit.Text);
-            Label name = Menu.Heading(words, medal.Name, alone ? Kit.Great : Kit.Text);
-            // A name of several words may take two lines when there is little room.
-            (name.AutowrapMode, name.CustomMinimumSize) = (TextServer.AutowrapMode.WordSmart, new Vector2(room, 0));
-            name.AddThemeConstantOverride("line_spacing", -4);
-            if (!alone) Menu.Tag(words, RecordScreen.RankNames[(int)medal.Rank], Kit.Quiet, Kit.Text);
-            if (about) Menu.Words(words, medal.About, alone ? Kit.Text : Kit.Small, Kit.Rest, wrap: room).AddThemeConstantOverride("line_spacing", -1);
-        }
-        if (more == 0) return;
-        row.AddChild(Rule());
-        Label others = Menu.Heading(row, P(more, $"and {more}\nmore", $"and {more}\nmore"), Kit.Title);
-        others.AddThemeConstantOverride("line_spacing", -4);
-        (others.HorizontalAlignment, others.CustomMinimumSize) = (HorizontalAlignment.Center, new Vector2(rest, 0));
     }
 
     // Of several enemies the best one, as the record counts it.

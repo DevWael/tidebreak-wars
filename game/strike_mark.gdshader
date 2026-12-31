@@ -3,12 +3,13 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 #include "res://fog.gdshaderinc"
 #include "res://night.gdshaderinc"
 
-// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash, 4 burnt for ever, 5 mud, 6 sand), age in seconds, age from 0 to 1 (4: how hot it was), a number of its own (4: washed).
+// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash, 4 burnt for ever, 5 mud, 6 sand, 7 a rift that glows, 8 one with cold light, 9 a snow of ash, 10 a furrow; its last number is how long it takes to get whole, in tens of seconds, 11 the print of a giant's foot), age in seconds, age from 0 to 1 (4: how hot it was), a number of its own (4: washed).
 uniform sampler2D shape_map : filter_linear, repeat_disable; // height of the ground, see Terrain
 uniform vec4 world;
 varying vec2 at;
 varying flat vec4 mark;
 varying flat float size;
+varying flat float broad;
 varying vec3 place;
 varying flat float seen;
 varying flat float washed; // 4: how high the sea has been there since
@@ -18,6 +19,7 @@ void vertex() {
 	mark = INSTANCE_CUSTOM;
 	at = VERTEX.xz;
 	size = length(MODEL_MATRIX[0].xyz);
+	broad = length(MODEL_MATRIX[2].xyz);
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	ground = textureLod(shape_map, (place.xz - world.xy) / world.zw, 0.0).r;
 	VERTEX.y = ground + 0.12;
@@ -61,6 +63,41 @@ void fragment() {
 		float heat = exp(-age / 3.2) * body;
 		colour = vec3(0.022, 0.020, 0.022) + hot(heat) + vec3(0.35, 0.75, 1.9) * body * exp(-age / 0.7);
 		cover = body * 0.95;
+	} else if (mark.x > 10.5) {
+		// Pressed earth with a bank around it: dark on the side of the sun, light on the other. Near the sea water stands in it.
+		float rim = far + 0.10 * (lumps.x - 0.5) + 0.05 * (fine.x - 0.5), bank = smoothstep(0.60, 0.72, rim) * smoothstep(0.98, 0.76, rim), sole = smoothstep(0.70, 0.60, rim);
+		vec2 turned = (place.xz - (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xz) / size; // the mark is turned by luck, the sun is not
+		float side = dot(turned, vec2(0.67, 0.74)) / max(far, 0.1);
+		colour = mix(vec3(0.052, 0.038, 0.024) * (0.7 + 0.6 * fine.x), vec3(0.24, 0.19, 0.125) * (0.55 + 0.75 * clamp(0.5 + 0.7 * side, 0.0, 1.0)), bank);
+		colour = mix(colour, vec3(0.055, 0.105, 0.11), sole * smoothstep(1.6, 0.3, ground)) * mix(vec3(1.0), LEFT, night.x);
+		cover = max(0.66 * sole * (0.55 + 0.45 * fine.x), 0.30 * bank * smoothstep(0.35, 0.75, lumps.y + 0.4 * side));
+	} else if (mark.x > 9.5) {
+		// Torn open from one end to the other: a deep line of melted ground between two banks of burnt earth. Its middle stays hot for longest.
+		float along = at.x * size, since = age - (at.x * 0.5 + 0.5) * mark.w * 10.0;
+		float off = abs(at.y * broad + 2.6 * (lumps.x - 0.5) + 1.2 * sin(along * 0.19) + 0.8 * (fine.x - 0.5)), end = smoothstep(size, size - 7.0, abs(along) + 5.0 * (lumps.y - 0.5));
+		float core = smoothstep(3.6, 1.4, off + 1.6 * (fine.x - 0.5)), burnt = smoothstep(broad * 0.95, broad * 0.35, off + 5.0 * (lumps.y - 0.5));
+		float heat = core * (0.55 * exp(-since / 5.0) + 0.42 * exp(-since / 38.0)) + 0.75 * cracks * burnt * exp(-since / 26.0);
+		colour = mix(vec3(0.085, 0.060, 0.036), vec3(0.016, 0.014, 0.013), max(burnt * 0.8, core)) * (0.6 + 0.8 * fine.x) * mix(vec3(1.0), LEFT, night.x) + hot(clamp(heat, 0.0, 1.0));
+		cover = max(core * 0.97, burnt * 0.86) * end * smoothstep(0.0, 0.25, since);
+	} else if (mark.x > 8.5) {
+		// Ash that has come down like snow: thin, pale, and the ground shows through.
+		float drift = smoothstep(0.32, 0.72, 0.40 * lumps.x + 0.30 * lumps.y + 0.30 * fine.x);
+		colour = mix(vec3(0.13, 0.125, 0.12), vec3(0.34, 0.33, 0.325), drift) * mix(vec3(1.0), LEFT, night.x);
+		cover = smoothstep(1.0, 0.10, far + 0.55 * (lumps.x - 0.5)) * mix(0.10, 0.58, drift) * smoothstep(0.0, 24.0, age);
+	} else if (mark.x > 6.5) {
+		// The ground breaks: cracks run out from the middle, twigs grow out of them, and what is below shines through.
+		float angle = atan(at.y, at.x), cold = step(7.5, mark.x), metres = far * size;
+		// So many m the cracks go aside, never more than they could at that distance from the middle.
+		float aside = (2.2 * sin(metres * 0.21 + mark.w * 30.0) + 1.0 * sin(metres * 0.62 + mark.w * 70.0) + 3.0 * (lumps.x - 0.5)) / (metres + 5.0);
+		float turn = (angle + mark.w * TAU + aside) / TAU, number = floor(turn * 9.0), ends = 0.62 + 0.38 * fract(sin(number * 12.9 + mark.w * 40.0) * 43.7);
+		float runs = smoothstep(-0.2, 5.2, age), wide = mix(2.5, 0.5, far / ends) * smoothstep(0.0, 1.5, age - 4.5 * far) * (0.75 + 0.5 * fine.x) * clamp(size / 52.0, 0.36, 1.0);
+		float line = smoothstep(wide, wide * 0.35, abs(fract(turn * 9.0) - 0.5) * TAU / 9.0 * metres) * smoothstep(ends * runs, ends * runs - 0.05, far);
+		float twig = (angle - 1.6 * aside + 0.10 * sin(metres * 0.35 + number)) / TAU, thin = wide * 0.5;
+		line = max(line, 0.85 * smoothstep(thin, thin * 0.3, abs(fract(twig * 20.0 + mark.w) - 0.5) * TAU / 20.0 * metres) * smoothstep(0.85 * ends * runs, 0.8 * ends * runs - 0.06, far) * smoothstep(0.20, 0.34, far));
+		float shade = smoothstep(1.0, 0.25, far / max(runs, 0.05)) * (0.35 + 0.45 * cracks + 0.3 * (0.5 - lumps.y)); // the earth between them is lifted and dark
+		float beat = 0.82 + 0.18 * sin(age * 5.0 - far * 9.0), open = 0.25 + 0.75 * smoothstep(0.30, 0.62, 0.6 * fine.x + 0.4 * lumps.y + 0.25 * (1.0 - far)), heat = line * open * (0.44 * exp(-age / 45.0) + 0.40 * exp(-age / 9.0)) * mix(beat, 1.0, smoothstep(8.0, 14.0, age));
+		colour = vec3(0.030, 0.024, 0.019) + mix(hot(clamp(heat, 0.0, 1.0)), vec3(0.22, 0.75, 1.55) * line * (1.1 * exp(-age / 9.0) + 0.5 * exp(-age / 40.0)) * beat, cold);
+		cover = max(line * 0.96, clamp(1.35 * shade, 0.0, 0.84)) * smoothstep(1.0, 0.92, far);
 	} else if (mark.x > 5.5) {
 		// Sand that a storm has left: long drifts across its way, with the ground between them.
 		float ripple = 0.5 + 0.5 * sin(place.x * 0.55 + place.z * 0.42 + 9.0 * lumps.x), drift = smoothstep(0.35, 0.75, 0.55 * lumps.y + 0.25 * fine.x + 0.25 * ripple);

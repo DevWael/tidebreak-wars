@@ -2,25 +2,23 @@
 
 ![The sea comes in: a tank on the last wet sand, and the warship that takes over](images/home.webp)
 
-**Two armies, one coast, and a sea that comes and goes.**
+Tidebreak Wars is a strategy game about fighting over a coast while the tide goes in and out. You build a base, earn money and send tanks, ships and aircraft at the enemy. You can play against the computer or with friends.
 
-Tidebreak Wars is a strategy game for one player against computers, or for friends in the same house. You build a base, earn money and send tanks, ships and aircraft.
+At low water the sea bed is dry and tanks can drive straight across it. A few minutes later the same ground is under three metres of water and belongs to the ships, so a good part of any match is spent working out what you can still do before the tide turns.
 
-The sea is the third player. At low water tanks drive over the ground of the sea. At high water ships sail over the same place.
+It is set in 2035, in a world where the Soviet Union never fell and is still facing NATO. There are ten countries to play. They share most of their army with the rest of their union, and each has a few units, a defence and a big weapon of its own.
 
-The year is 2035. The Soviet Union never fell, and it faces NATO on every coast that the tide reaches. There are ten countries to choose from, and each has things that nobody else can build.
-
-## Begin here
+## Getting started
 
 | | |
 | --- | --- |
-| **[First match](First-match)** | Somebody who has never played begins here |
-| **[The sea](The-sea)** | When it comes, when it goes, and who drowns |
-| **[Coasts](Coasts)** | Every place to fight, from above |
-| **[Ways to play](Ways-to-play)** | Alone, against waves, in missions, with friends |
-| **[Tips](Tips)** | For later |
-| **[Keys](Keys)** | Keyboard, mouse and controller |
-| **[Questions](Questions)** | Short answers |
+| **[First match](First-match)** | New to the game? Start here |
+| **[The sea](The-sea)** | How the tide works and what it does to your units |
+| **[Coasts](Coasts)** | The maps, seen from above at low and high water |
+| **[Ways to play](Ways-to-play)** | Skirmishes, survival, missions and playing with friends |
+| **[Tips](Tips)** | What to learn once you can beat Easy |
+| **[Keys](Keys)** | Keyboard, mouse and controller controls |
+| **[Questions](Questions)** | The things people get stuck on |
 
 ## The ten countries
 
@@ -47,7 +45,7 @@ The year is 2035. The Soviet Union never fell, and it faces NATO on every coast 
 
 ## Units and buildings
 
-[All units](All-units) side by side, with all numbers. What only one country has stands on the page of that country.
+These are the units every country in a union can build. Each country's own units are on its page, and [one big table](All-units) compares everything.
 
 ### NATO
 
@@ -75,14 +73,14 @@ The year is 2035. The Soviet Union never fell, and it faces NATO on every coast 
 
 | | |
 | --- | --- |
-| **[Big weapons](Big-weapons)** | Everybody hears them before they come |
-| **[Giants](Giants)** | Two that are larger than houses |
-| **[Powers](Powers)** | What the commander can do himself |
-| **[Special abilities](Special-abilities)** | One for each unit, on one key |
-| **[Weapons](Weapons)** | Every gun with its numbers |
-| **[Upgrades](Upgrades)** | Bought once, for all |
-| **[What beats what](What-beats-what)** | Who should shoot at whom |
-| **[Wild land](Wild-land)** | The land itself joins in |
-| **[Places to capture](Places-to-capture)** | Oil, light and guns that belong to nobody |
-| **[Weather](Weather)** | Fog, rain, snow, sand and the night |
-| **[Missions](Missions)** | Four stories, twenty missions |
+| **[Big weapons](Big-weapons)** | What they do, and what to do when the siren goes |
+| **[Giants](Giants)** | The two huge walking machines |
+| **[Powers](Powers)** | Smoke, paratroops and the rest: what you buy with points |
+| **[Special abilities](Special-abilities)** | What the F key does for each unit |
+| **[Weapons](Weapons)** | Every gun in one table |
+| **[Upgrades](Upgrades)** | Bought once, for every unit of that kind |
+| **[What beats what](What-beats-what)** | Damage types, armour and the best value for money |
+| **[Wild land](Wild-land)** | Volcanoes, whirlwinds and other local trouble |
+| **[Places to capture](Places-to-capture)** | Oil rigs, lighthouses and forts you can take over |
+| **[Weather](Weather)** | How fog, rain, snow, sand and night change a match |
+| **[Missions](Missions)** | Twenty missions in four campaigns |

@@ -61,7 +61,7 @@ public partial class Battle
             LightIsle(night, level);
             foreach ((Vector3 place, float reach, bool beacon, int house) in _homes)
             {
-                if (house >= 0 && house < _houseFell.Length && _houseFell[house] || !beacon && (_life?.IsDarkAt(place) == true || Sleeps(place))) continue;
+                if (house >= 0 && house < _houseFell.Length && _houseFell[house] || !beacon && (_life?.IsDarkAt(place) == true || Sleeps(place) || _blackouts.Count > 0 && IsOut(place))) continue;
                 if (!night.Shows(place, beacon ? 130 : reach) || Fog != null && !Fog.Bares(place)) continue;
                 if (beacon) Turn(night, place + Vector3.Up * 19, now * 0.55f + place.X, 120, level); else night.Glow(place, reach, Warm * 0.40f);
             }
@@ -83,6 +83,7 @@ public partial class Battle
             foreach ((UnitType type, Vector3 place, double born) in _ruins) night.Glow(place, 14 + type.Wide * 2, Steam * (0.8f * (1 - (float)(_clock - born) / 18) * (0.85f + 0.15f * Mathf.Sin(now * 13 + place.X))));
             _effects.Shine(night);
             _plumes.Shine(night);
+            LightEmbers(night);
         }
         night.End();
         _lamps.End();
@@ -152,9 +153,9 @@ public partial class Battle
                 if (Now.Landed[i]) break;
                 bool jet = type.Jet;
                 if (!jet) night.Cone(place + way * 2, heading + 0.3f * Mathf.Sin(now * 0.7f + i), 20, 13, Cool * 0.62f);
-                // The lamps at the wings blink, red on the left and green on the right.
+                // The lamps at the wings blink, red on the left and green on the right. Most models have their own, which lean with them (Dressing.Places.cs).
                 float beat = now * 0.9f + i * 0.37f;
-                if (_zoom < 260 && (int)beat != _blinked[i]) { _blinked[i] = (int)beat;  var side = new Vector3(way.Z, 0, -way.X) * half * 0.7f; _effects.Blink(place + side + Vector3.Up, new Color(1.6f, 0.12f, 0.08f)); _effects.Blink(place - side + Vector3.Up, new Color(0.10f, 1.4f, 0.35f)); }
+                if (_zoom < 260 && !(Dressing.Shows && Dressing.HasLamps(type.Model)) && (int)beat != _blinked[i]) { _blinked[i] = (int)beat;  var side = new Vector3(way.Z, 0, -way.X) * half * 0.7f; _effects.Blink(place + side + Vector3.Up, new Color(1.6f, 0.12f, 0.08f)); _effects.Blink(place - side + Vector3.Up, new Color(0.10f, 1.4f, 0.35f)); }
                 break;
             default:
                 // Dimmed while it stands.

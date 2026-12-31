@@ -4,58 +4,43 @@
 <tr><th colspan="2">Carrier Hunter</th></tr>
 <tr><td colspan="2"><img src="images/card-carrier-hunter.webp" width="310" alt="Carrier Hunter"></td></tr>
 <tr><td><b>Army</b></td><td><a href="China">China</a></td></tr>
-<tr><td><b>Price</b></td><td>1,300</td></tr>
-<tr><td><b>Time</b></td><td>20 s</td></tr>
-<tr><td><b>Strength</b></td><td>620, light</td></tr>
+<tr><td><b>Cost</b></td><td>1,300</td></tr>
+<tr><td><b>Build time</b></td><td>20 s</td></tr>
+<tr><td><b>Health</b></td><td>620, light</td></tr>
 <tr><td><b>Speed</b></td><td>7.5 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>80 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Hypersonic missile<br>reaches 35 to 135 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Hypersonic missile<br>range 35 to 135 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**One missile, very long, very fast. It is meant for a ship, and a tank does not like it either.**
+A Carrier Hunter fires one enormous missile 135 m and then spends twelve seconds loading the next. Two hits sink a [Lamplighter](Lamplighter) or finish a [Halberd](Halberd). It's China's best answer to expensive ships, and it does nearly as well against heavy tanks.
 
-## What it is
+The truck itself sees only 80 m. Without a [Sparrow Drone](Sparrow-Drone), a ship or some forward soldiers to spot for it, most of that range is wasted.
 
-A truck with ten wheels, a cabin on each side, and a yellow and blue missile that is longer than most boats. It flies 135 m, faster than its own sound.
+## Picking targets
 
-Then the crew loads the next one, and that takes twelve seconds. In that time they are a truck.
+Give the order yourself when something valuable shows up, or it may spend the shot on a truck. It can't aim at soldiers or aircraft at all.
+
+Missiles can be shot down. One [Lightkeeper](Lightkeeper) or [Bristler](Bristler) with its laser or guns ready stops one, so fire three or four trucks at the same ship and accept that the first missile won't arrive.
 
 <br clear="right">
 
-![Carrier Hunter from near](images/near-carrier-hunter.webp)
+![Carrier Hunter up close](images/near-carrier-hunter.webp)
 
-## The plan
+## Keeping it alive
 
-![Carrier Hunter from the side, the front and above](images/plan-carrier-hunter.webp)
-
-## How to use it
-
-- Keep it far behind and give it eyes: a drone, a radar, a ship.
-- Choose the target yourself. It is a pity to shoot such a missile at a small vehicle.
-- Three trucks together sink most ships with one salvo, but not the largest.
+With 620 health it dies to anything that gets close, and below 35 m it can't shoot back. Raiders are the usual problem on land. Aircraft are worse, as [Hammerheads](Hammerhead) and [Cloudbreakers](Cloudbreaker) killed more of them than anything else in test matches. Park the trucks near a [Flak Tower](Flak-Tower) or [Firework Battery](Firework-Battery) if the coast lets you reach the shipping lanes from there.
 
 ![Carrier Hunter in battle](images/battle-carrier-hunter.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Ships, tanks | Fast vehicles |
+**Strong against:** ships, tanks  
+**Weak against:** fast vehicles
 
-Ships and heavy tanks. It is too slow against anything fast, and what is closer than 35 m is too near for it.
-
-| Damage a second | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: |
 | Hypersonic missile | **65** | **65** | **65** | 49 |
 
-## At low and at high water
-
-High water brings the targets, and it waits for them on high ground. At low water ships lie still in the channels, and that is even better.
-
-## Good together with
-
-- [Sparrow Drone](Sparrow-Drone) as its eyes.
-- [Ninelink](Ninelink), which holds the ships in place.
-- [Clay Guard](Clay-Guard), who has no fear and stands in front.
+![Carrier Hunter from the side, the front and above](images/plan-carrier-hunter.webp)

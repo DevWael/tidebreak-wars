@@ -1,26 +1,15 @@
-A bomber that is not there until the bombs are.
+The Ghost Bomber replaces the [[Nightjar]] for the United States. It carries the same two bombs and is cheaper, and the enemy can't see it until something of his is within {ghost.stealth} m of it or the bombs have fallen. Most of the time that means turrets along the way never fire.
 
-## What it is
+## Choosing a target
 
-A dark wing without a tail, and two small aircraft that keep it company. The United States build it instead of the [[Nightjar]]. Radar slides off it. Enemies see it only from {ghost.stealth} m, and then it is too late to look for the key.
+Go for one important building per trip. Three bombers with Low Pass switched on destroy any power plant if all their bombs hit. A [[Tech Works]] takes four of them and a [[Foundry]] five.
 
-## How to use it
+Low Pass gives the next bombs half as much damage again, but slows the bomber down and makes it easier to kill. Switch it on just before the drop.
 
-- Fly around the turrets, not over them.
-- Take the most important building of the base first. The second time they wait for you.
-- Send two together, at the same building.
-- Bring it home: it is as thin as other bombers when somebody sees it.
+The bombs leave from {ghost.range} away, a little outside the distance at which it can be seen. Usually it's something on the way in that spots you. Give it a move order round the turrets and soldiers first, then the attack.
 
-## What beats it and what it beats
+## Getting home
 
-Buildings and ships. Fighters and anti-air, when they notice it. After the bombs fall, everybody sees it.
+Each bomb gives it away for three seconds. After that it's hidden again, unless it's still within {ghost.stealth} m of somebody. A single [[Flak Tower]] needs about twelve seconds to shoot one down, so it normally gets away from one or two. Three or four around the target are too many, and with Low Pass on it takes 30% more damage.
 
-## At low and at high water
-
-It comes at any water. Over the open sea nobody looks up.
-
-## Good together with
-
-- [[Arrow]]: one shows the base, the other knows where to go.
-- [[Longhorn]], which comes when the turrets have no power.
-- [[Kestrel]] for the way home.
+Scout drones doing a full sweep can find it early. Radar can't. It's a poor choice against anything that moves.

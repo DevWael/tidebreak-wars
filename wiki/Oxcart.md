@@ -4,54 +4,40 @@
 <tr><th colspan="2">Oxcart</th></tr>
 <tr><td colspan="2"><img src="images/card-oxcart.webp" width="310" alt="Oxcart"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>1,000</td></tr>
-<tr><td><b>Time</b></td><td>16 s</td></tr>
-<tr><td><b>Strength</b></td><td>2,700, ship</td></tr>
+<tr><td><b>Cost</b></td><td>1,000</td></tr>
+<tr><td><b>Build time</b></td><td>16 s</td></tr>
+<tr><td><b>Health</b></td><td>2,700, ship</td></tr>
 <tr><td><b>Speed</b></td><td>12.5 m/s, on water</td></tr>
 <tr><td><b>Sight</b></td><td>85 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Dry-Dock">Dry Dock</a></td></tr>
 </table>
 
-**A wide ship with horns. Ten squads get out, one after the other.**
+Ten squads or five vehicles fit into an Oxcart, two squads or one vehicle more than NATO's [Drawbridge](Drawbridge) carries. It's tougher and a bit slower as well.
 
-## What it is
+Load it like a house, by right-clicking it with the passengers selected, and press **X** to let them out. Unloading ten squads takes only a few seconds, as long as there's ground within 13 metres that isn't too high above the water.
 
-Tar, iron, two horns at the bow and a ring in the nose. It pushes itself onto the beach and opens. It carries ten squads or five vehicles, more than the ship of NATO, and it takes more hits. It is a little slower.
+## Where to land
 
-- Nobody can take it over
-- Where the water leaves it, it stands on the ground and waits
-- 10 places for others
+High water is the time for it, since the ship gets right up to dry land and enemy tanks can't come round the bay to meet you. Pick a beach at the side of the base that no turret covers. The enemy can't see who is on board but does see the number above the ship, so a full one draws fire.
+
+Everybody aboard is lost if it sinks at sea. Close to a beach about half of them make it, badly hurt.
+
+[Bulwarks](Bulwark) and [Sappers](Sappers) make a good load, because the Sappers can capture what the tanks have shot to pieces. [Mules](Mule) swim and can follow by themselves. Gold trucks, base vehicles and the [Colossus](Colossus) aren't allowed on.
+
+When the tide goes out the ship settles on the sand unharmed and floats again later. It has no weapon, so don't leave it sitting there with tanks about.
 
 <br clear="right">
 
-![Oxcart from near](images/near-oxcart.webp)
-
-## The plan
-
-![Oxcart from the side, the front and above](images/plan-oxcart.webp)
-
-## How to use it
-
-- Right-click it with others selected: they get in. **X** lets everybody out.
-- Fill it. An empty Oxcart is a waste of a morning.
-- Land at the side of the base, not in front of the turrets.
-- Two Oxcarts at two beaches split the enemy.
-- It can stand on the sand until the sea comes back.
+![Oxcart up close](images/near-oxcart.webp)
 
 ![Oxcart in battle](images/battle-oxcart.webp)
 
-## What beats it and what it beats
+## Numbers
 
-**Weak against:** Ships, turrets, aircraft
+**Weak against:** ships, turrets, aircraft
 
-Ships, turrets, aircraft. It has no weapon.
+- Can't be taken over by the enemy
+- When the water leaves, it settles on the ground and waits
+- Carries 10 squads, or 5 vehicles
 
-## At low and at high water
-
-Come with the high water. When it goes, your tanks drive on, and the ship waits.
-
-## Good together with
-
-- [Bulwark](Bulwark) and [Conscripts](Conscripts) in it.
-- [Bristler](Bristler) beside it.
-- [Groundswell](Groundswell) behind it.
+![Oxcart from the side, the front and above](images/plan-oxcart.webp)

@@ -47,7 +47,7 @@ public partial class Battle
         if (WaitsForTicks) _terrain.Scenery?.Reach(4); // and nothing in it changes its shape before one's eyes
         if (Camera.Attributes is not CameraAttributesPractical lens) return;
         // Far things are soft behind something near, and a long lens blurs more. A view over the land is sharp everywhere.
-        bool soft = Graphics.Level is not (Quality.Low or Quality.Medium) && Telling.Renderer == "forward_plus" && eye.Sharp < 75;
+        bool soft = Graphics.Level is not (Quality.Low or Quality.Medium) && Telling.Renderer != "gl_compatibility" && eye.Sharp < 75;
         (lens.DofBlurFarEnabled, lens.DofBlurFarDistance, lens.DofBlurFarTransition) = (soft, eye.Sharp * 1.7f + 10, eye.Sharp * 3 + 30);
     }
 

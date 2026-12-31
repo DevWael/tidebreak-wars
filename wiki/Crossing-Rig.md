@@ -4,59 +4,43 @@
 <tr><th colspan="2">Crossing Rig</th></tr>
 <tr><td colspan="2"><img src="images/card-crossing-rig.webp" width="310" alt="Crossing Rig"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Egypt">Egypt</a></td></tr>
-<tr><td><b>Price</b></td><td>750</td></tr>
-<tr><td><b>Time</b></td><td>16 s</td></tr>
-<tr><td><b>Strength</b></td><td>800, light</td></tr>
+<tr><td><b>Cost</b></td><td>750</td></tr>
+<tr><td><b>Build time</b></td><td>16 s</td></tr>
+<tr><td><b>Health</b></td><td>800, light</td></tr>
 <tr><td><b>Speed</b></td><td>8 m/s, on land and water</td></tr>
 <tr><td><b>Sight</b></td><td>80 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a> or <a href="Dry-Dock">Dry Dock</a></td></tr>
 </table>
 
-**A boat with wheels, a crane and a crew. Tanks cross the sea beside it.**
+Tanks within 17 m of a parked Crossing Rig don't drown. Its floats hold them up when the sea comes in, and they can go on shooting from there.
 
-## What it is
+## Staying out over high water
 
-Egypt has always been good at going over water. The Crossing Rig carries floats on its sides. When it stands still, tanks beside it are held up and do not drown, even at high water.
+Drive the Rig with your attack and stop it in the middle of the tanks while the ground is still dry. Once the water is up, no tank can get onto the floats any more. Then leave it alone, because the floats come in as soon as you order it somewhere else.
 
-It is also a full crew of engineers: it repairs buildings, vehicles and ships, and it takes enemy buildings that are badly damaged. It needs no [Drill Hall](Drill-Hall) for that, but it is a large target.
-
-- Repairs buildings, vehicles and ships, and takes enemy buildings
-- Carries tanks over the water
-
-## Its special ability
-
-**Field Workshop** (key **F**). Repairs all nearby for 8 seconds.
-
-Lasts 8 s; ready again after 40 s; works 18 m around.
+When the water goes out again your army is already on the enemy's doorstep. In the meantime nobody there can move, so bring anti-air and stay out of range of artillery. NATO's ships will come for you too if they aren't kept busy.
 
 <br clear="right">
 
-![Crossing Rig from near](images/near-crossing-rig.webp)
+![Crossing Rig up close](images/near-crossing-rig.webp)
 
-## The plan
+## The other jobs
 
-![Crossing Rig from the side, the front and above](images/plan-crossing-rig.webp)
+It repairs vehicles, ships and buildings for nothing, 40 health a second, and looks for work nearby by itself. **F** repairs everything around it for eight seconds, and you can use it every 40. As it drives on water too, it's the easiest way to patch up a base on islands.
 
-## How to use it
+It can capture buildings like a crew of [Sappers](Sappers). Like them it stays inside, so you'd be paying 750 for something a 450 squad does. Do it when the building is worth it and nobody else is close.
 
-- Stop beside your tanks before the sea comes. They live, and at low water you go on while others only start.
-- Follow an attack and repair.
-- Take the building that your army shot down to half.
+It has no weapon and 800 health. Build two if the attack depends on it.
 
 ![Crossing Rig in battle](images/battle-crossing-rig.webp)
 
-## What beats it and what it beats
+## Numbers
 
-**Weak against:** All enemies
+**Field Workshop** (key **F**): repairs all nearby for 8 seconds. Lasts 8 s; can be used again after 40 s; reaches 18 m around the unit.
 
-It has no weapon. Everybody beats it.
+**Weak against:** all enemies
 
-## At low and at high water
+- Repairs buildings, vehicles and ships, and captures enemy buildings
+- Carries tanks across water
 
-This is its page: it drives on land and on water, and it makes high water a pause instead of an end.
-
-## Good together with
-
-- [Bulwark](Bulwark) on low ground.
-- [Domna](Domna), which walks through the same water.
-- [Noonday](Noonday), which needs repairs out there.
+![Crossing Rig from the side, the front and above](images/plan-crossing-rig.webp)

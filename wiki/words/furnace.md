@@ -1,28 +1,15 @@
-Eight fire rockets on a tank. Whatever they hit was a building.
+The Furnace fires eight fire rockets in one go, and a crowd they land in is mostly gone. Against soldiers it's the best thing Russia has. One salvo at a house also sets it alight and drives everybody out.
 
-## What it is
+It has to stand still to shoot, and it only reaches {furnace.range}, less than a main tank or an ordinary turret. That's why it's built like a tank, with {furnace.health} health. Drive it up behind [[Bulwark|Bulwarks]] and stop when their targets are busy.
 
-A heavy box with eight glowing mouths, on the tracks of a tank. Other launchers stand far away. The Furnace drives up to {furnace.range} and opens the box.
+## Against turrets
 
-Its armour is thick enough for that. It has to stop to shoot, and then a whole house or a whole trench burns.
+Leave them to artillery. A Pillbox reaches {pillbox.range} and a [[Sentinel Turret]] {sentinel-turret.range}, so the Furnace takes several hits on the way in and then does less to the building than a [[Thunderhead]] would from safety. Sentinels are what kills it most often in test matches.
 
-## How to use it
+## The salvo
 
-- Behind the [[Bulwark|Bulwarks]], and forward when the front stands still.
-- Shoot at groups, at houses with soldiers inside, at turrets.
-- It can drive over soldiers, so nothing close is a disaster.
-- Turn away after the salvo. It needs time to load.
+Seven seconds pass between salvos, and there's nothing in the gap except driving over people. Rockets land where the target was, so slow or frozen enemies are the ones that burn properly. With a [[Frost Walker]] or an [[Icebreaker]] working on the same group you'll waste far fewer.
 
-## What beats it and what it beats
+Lasers like the [[Lightkeeper]]'s can shoot down part of a salvo.
 
-Soldiers and buildings, many at once. Artillery reaches further. Soldiers with missiles who stand apart from each other are hard to burn all at once.
-
-## At low and at high water
-
-It drowns on low ground. Fire on wet ground burns as well as anywhere.
-
-## Good together with
-
-- [[Bulwark]] in front.
-- [[Winter Tower]] and [[Frost Walker]]: who is slow stays in the fire.
-- [[Sparrow Drone]] to find the groups.
+One or two in an army are enough. It costs {furnace.cost} and is poor against tanks, so beyond that you're better off with more Bulwarks.

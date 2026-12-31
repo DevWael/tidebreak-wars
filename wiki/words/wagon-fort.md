@@ -1,28 +1,15 @@
-Alone it is a wagon. Four of them are a castle.
+For {wagon-fort.cost} you get as much health as a [[Halberd]] has. That makes the Wagon Fort the cheapest way for NATO to hold a piece of ground, provided you buy several and leave them standing.
 
-## What it is
+## Making a fort
 
-A round roof, high wheels, small lit windows, and two guns on top. On the steppe wagons have stood in a circle at night for hundreds of years. This is the same circle with thicker wood.
+Wagons within {wagon-fort.joins} m of each other share their armour. Each neighbour takes {wagon-fort.joint}% off a direct hit, up to three neighbours, so four in a tight square is the size to aim for. Soldiers next to them take 45% less from direct hits, and two wagons are already enough for that.
 
-Wagons near each other protect each other: each one takes {wagon-fort.joint}% off a direct shot, three at most. Soldiers beside them are safer as well.
+All of it stops the moment they move. Drive to the vent, bunch them up by hand, and leave them alone. If you need to fall back, go all at once.
 
-## How to use it
+Put a [[Missile Team]] or two in the gaps. The wagons' own guns are for soldiers and light vehicles and reach only {wagon-fort.range}, so [[Bulwark|Bulwarks]] can stand off and shoot.
 
-- Never build one. Build three or four.
-- Drive to a vent, stand close together, stay.
-- Put soldiers with missiles between them.
-- Move all at once. A wagon on the road is only a wagon.
+## What gets through
 
-## What beats it and what it beats
+Tank shells, bullets and lances count as direct. Rockets, artillery and bombs don't. [[Grenadiers]] do full damage to a fort, and one salvo from a [[Thunderhead]] can hit all four wagons because they're standing so close. Send [[Steppe Raider|Steppe Raiders]] after the artillery. A few [[Riflemen]] in front deal with the rocket squads.
 
-Soldiers, vehicles and drones. Artillery and bombs do not care about the circle, because they come from above.
-
-## At low and at high water
-
-Choose high ground for the circle. When the sea comes, a castle on the sand is soon none.
-
-## Good together with
-
-- [[Missile Team]] in the middle.
-- [[Hearthlight]] in the bay beside it, which repairs them.
-- [[Steppe Raider]], which comes home here.
+It drowns like any other vehicle. A fort at a vent on low ground has to pack up before the sea comes in.

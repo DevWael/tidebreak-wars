@@ -11,6 +11,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
 {
     public event Action? Closed;
     public event Action<Kept>? Page;
+    public event Action? Play;
     /// <summary>The name of a file.</summary>
     public event Action<string>? Load;
     /// <summary>The name of a file: it goes on with the friends who were in it.</summary>
@@ -82,9 +83,18 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         _tight = Menu.Tight;
         _saves = Saves.Shelf.List();
         if (Chosen == null) _chosen = _saves.FirstOrDefault()?.File;
-        (Control root, VBoxContainer body) = Menu.Screen("above", battle != null ? T("Saved matches") : T("Your matches"), battle != null, battle != null ? Menu.OverBattle : 0.58f);
+        (Control root, VBoxContainer body) = Menu.Screen(Bare ? "ebb" : "above", battle != null ? T("Saved matches") : T("Your matches"), battle != null, battle != null ? Menu.OverBattle : Bare ? KeptPages.Bright : 0.58f);
         AddChild(root);
         if (battle == null) KeptPages.Keys(body, Kept.Saves, page => Page?.Invoke(page));
+        if (Bare)
+        {
+            KeptPages.Nothing(body, T("Nothing saved yet"));
+            SlabFoot only = SlabFoot.Under(body, () => Closed?.Invoke());
+            _foot = RecordScreen.Cut(Menu.Words(only.Keys, "", Kit.Small));
+            only.Begin(T("Play"), () => Play?.Invoke());
+            ShowFoot();
+            return;
+        }
         HBoxContainer both = Menu.Row(body, _tight ? 12 : 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
         VBoxContainer panel = Menu.Panel(both, _tight ? 8 : 12, 0, true, 24, _tight ? 16 : 22);
@@ -103,6 +113,9 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         ShowChosen();
         ShowFoot();
     }
+
+    /// <summary>Opened from the first screen, and nothing is saved.</summary>
+    private bool Bare => battle == null && _saves.Length == 0;
 
     private int Aside => _tight ? 600 : 700;
 

@@ -1,28 +1,9 @@
-It flies in the middle of your army, and the missiles forget where they wanted to go.
+Half of all missiles aimed at your units go wide while a Hush is within {hush.jams} m of them, and enemy drones that come that close stop shooting and crash. It also works on torpedoes, so it's as useful over ships as over tanks.
 
-## What it is
+Whether it's worth {hush.cost} depends on what you're facing. Against [[Missile Team|Missile Teams]], [[Hornets]] or [[Drone Truck|Drone Trucks]] it saves you several tanks. Unguided rockets don't care about it, and that includes [[Grenadiers]] and the [[Thunderhead]]. You'd want a [[Lightkeeper]] for those. The two work well in the same group.
 
-A small white machine with two large rotors and a dish on its back. It says nothing on all channels, very loudly.
+Keep it above the middle of the army. It's much faster than the tanks below, so give it an escort order by right-clicking one of them, or it'll arrive first.
 
-Enemy drones near it crash. Half of all missiles aimed at your units there miss.
+The Hush flies at 14 m, too high for rifles and for the gun of a [[Mule]]. Real anti-air and fighters are another matter, and it has only {hush.health} health. A [[Flak Tower]] fires plain shells, which can't be jammed.
 
-## How to use it
-
-- Above the tanks, a little behind the first ones.
-- Take it along against [[Grenadiers]], [[Drone Truck|drone trucks]] and [[Hornets]].
-- The ability makes the silence half as wide again for eight seconds.
-- Let it hang over an important building when hackers are around.
-
-## What beats it and what it beats
-
-Drones and missiles. It has no weapon, and a few rifles are enough.
-
-## At low and at high water
-
-The sea is the same to it. It can guard ships as well as tanks.
-
-## Good together with
-
-- [[Halberd]] and [[Panther]].
-- [[Dovecote]], against flak ships with missiles.
-- [[Lightkeeper]] for the missiles that still come.
+At home it can guard a building from hackers. Nobody can break into anything that's inside the circle.

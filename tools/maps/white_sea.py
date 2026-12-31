@@ -256,7 +256,7 @@ def plan(w, h, kind):
     write_plan(NAME, {
         "title": "White Sea", "about": "The Arctic coast. A strait that freezes at every Ebb and breaks when the sea rises, between two shores of snow, granite and pine forest.",
         "practice": False, "mirror": False, "wet": True, "starts": [start(lambda p: p), start(turned)], "vents": vents, "salvage": salvage,
-        "lands": [["Sea ice", "At Ebb it carries tanks over deep water and holds ships fast. When the sea rises it breaks, and who is on it sinks."], ["Deep snow", "Everybody is slow. The cleared roads are fast."],
+        "lands": [["Sea ice", "At low water it carries tanks over deep water and holds ships fast. When the sea rises it breaks, and everybody on it sinks."], ["Deep snow", "Everybody is slow. The cleared roads are fast."],
                   ["Pine forest", "Nobody sees far into it. Slow for tanks, closed to hovercraft."], ["Fjords and leads", "They never freeze: ships sail here at every tide."], ["Granite hills", "They hide what is behind them, also from ships at Flood."]]})
 
 

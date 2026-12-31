@@ -4,53 +4,40 @@
 <tr><th colspan="2">Base Carrier</th></tr>
 <tr><td colspan="2"><img src="images/card-base-carrier.webp" width="310" alt="Base Carrier"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>3,500</td></tr>
-<tr><td><b>Time</b></td><td>60 s</td></tr>
-<tr><td><b>Strength</b></td><td>3,000, heavy</td></tr>
+<tr><td><b>Cost</b></td><td>3,500</td></tr>
+<tr><td><b>Build time</b></td><td>60 s</td></tr>
+<tr><td><b>Health</b></td><td>3,000, heavy</td></tr>
 <tr><td><b>Speed</b></td><td>4.6 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>60 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 </table>
 
-**A harbour with an engine. It stops, and there is your second base.**
+This is a [Harbour Command](Harbour-Command) on tracks. It costs the same 3,500, but you aren't limited to the ground next to your base: drive it wherever you like on land, unfold it, and you can build around it ten seconds later. The new base also brings in 150 a minute by itself.
 
-## What it is
+Most players will want one for a second gold field, or to put turrets beside a cluster of vents. Don't wait too long. If the good spots nearby already have enemy turrets, you've paid a lot for a slow truck.
 
-White, wide, with a glass front, a small dome and a radar. Inside is everything that a [Harbour Command](Harbour-Command) has, folded.
+## Getting it there
 
-Drive it to a good place and unfold it. Now you can build around it. Fold it up again and drive on, when the place was not so good.
+It moves at 4.6 m/s, has no weapon, and no transport can lift it. Send tanks ahead to clear the way and look at the clock before crossing low ground, since it drowns like any other vehicle. The start of low water leaves you time for a wrong turn.
 
-- Nobody can take it over
+The damage it takes on the road stays with it. A Carrier that arrives with half its health unfolds into a base with half its health.
 
 <br clear="right">
 
-![Base Carrier from near](images/near-base-carrier.webp)
+![Base Carrier up close](images/near-base-carrier.webp)
 
-## The plan
+## Folding up again
 
-![Base Carrier from the side, the front and above](images/plan-base-carrier.webp)
+You can pack it up at any time unless the sea is about to arrive. Everything you've built around it stays where it is.
 
-## How to use it
-
-- Take it to the second vent or the second gold field, early.
-- Send tanks first, the Carrier behind.
-- Unfold on high ground, never on low ground.
-- When a base is lost, it is the best way to begin again.
+A Base Carrier also keeps you in the match when all your other buildings are gone, so sending one to a quiet corner is a decent plan when things look bad.
 
 ![Base Carrier in battle](images/battle-base-carrier.webp)
 
-## What beats it and what it beats
+## Numbers
 
-**Weak against:** All enemies
+**Weak against:** all enemies
 
-No weapon, slow, 3,500 in one vehicle. Everybody will come for it.
+- Can't be taken over by the enemy
 
-## At low and at high water
-
-It drowns on low ground like a truck. Cross at the beginning of low water and not at the end.
-
-## Good together with
-
-- [Halberd](Halberd) and [Lightkeeper](Lightkeeper) as guards.
-- [Sentinel Turret](Sentinel-Turret) as the first building.
-- [Engineers](Engineers) on board of the first [Haversack](Haversack).
+![Base Carrier from the side, the front and above](images/plan-base-carrier.webp)

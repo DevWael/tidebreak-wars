@@ -135,7 +135,8 @@ void vertex() {
 					TANGENT.zy = turned(TANGENT.zy, down);
 					BINORMAL.zy = turned(BINORMAL.zy, down);
 				}
-			} else if (part == 2.0) VERTEX.z -= recoil * KICK;
+			} else if (part == 2.0 && recoil > 9.0) VERTEX = KICK > 0.98 ? ring : VERTEX - vec3(0.0, 0.0, 2.6 * KICK); // what it shoots is gone, until the next one is pushed in from behind
+			else if (part == 2.0) VERTEX.z -= recoil * KICK;
 			VERTEX -= ring;
 			VERTEX.xz = turned(VERTEX.xz, INSTANCE_CUSTOM.x);
 			VERTEX += ring;

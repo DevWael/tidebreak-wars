@@ -1,16 +1,5 @@
-A tower on a vent. It earns money day and night.
+An extractor on a vent brings in 540 a minute on all the ready-made coasts and has paid for itself in a little over two minutes. The {brine-extractor.income} in the table is for coasts with only two start positions, where there's no gold or oil.
 
-## What it is
+Your side has to hold the vent first. Standing there for six seconds is enough, so send one of your first two raiders ahead while the building is still in the queue. Once the extractor is up, nobody can take the vent without destroying or capturing it.
 
-At some places hot salt water comes out of the ground, and what is in it is worth a lot. An extractor stands on such a vent and pays {brine-extractor.income}. Where there is gold on the map as well, it pays a little less.
-
-## How to use it
-
-- Take the vents near you first, with a fast vehicle that goes ahead.
-- Build one more before you build one more tank.
-- A turret beside it is cheaper than a new extractor.
-- Some vents lie on low ground. There it needs sea legs, or it stops when the sea comes.
-
-## What beats it and what it beats
-
-It cannot defend itself. Two [[Mule|Mules]] break it in a short time, and engineers take it. A hacker lets it work for the other side for some seconds.
+It has little more than half the health of the Soviet [[Extractor Bunker]]. A single [[Mule]] needs about a minute to break it, and a group is much quicker. Put a [[Sentinel Turret]] beside it if the vent is close enough to your base, and a few soldiers if it isn't.

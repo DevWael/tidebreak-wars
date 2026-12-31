@@ -1,15 +1,3 @@
-A gold gear, a coil on the roof, and light behind the high windows at night.
+You need it for the [[Bulwark]], and that alone is reason to order it the moment your first [[Foundry]] is up. It also brings submarines, the [[Airship Mast]], the [[Storm Coil]] and the [[Siege Mortar]], and it sells the upgrades.
 
-## What it is
-
-Heavy tanks, submarines, the airship and the big weapons need this house. It sees {tech-works.sight} around it, a little less than the dish of NATO.
-
-## How to use it
-
-- Right after the first [[Foundry]].
-- Behind other buildings. It is worth more than it looks.
-- A second one, later, for bad days.
-
-## What beats it and what it beats
-
-Bombers and artillery. While it is gone, the large things wait.
+It has {tech-works.health} health, a third more than NATO's [[Radar Uplink]]. Put a [[Flak Tower]] near it all the same. If the building goes, a Bulwark you've already begun is still finished, but the next ones in the queue wait until you have rebuilt it.

@@ -4,70 +4,50 @@
 <tr><th colspan="2">Pike</th></tr>
 <tr><td colspan="2"><img src="images/card-pike.webp" width="310" alt="Pike"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>1,100</td></tr>
-<tr><td><b>Time</b></td><td>18 s</td></tr>
-<tr><td><b>Strength</b></td><td>1,400, ship</td></tr>
+<tr><td><b>Cost</b></td><td>1,100</td></tr>
+<tr><td><b>Build time</b></td><td>18 s</td></tr>
+<tr><td><b>Health</b></td><td>1,400, ship</td></tr>
 <tr><td><b>Speed</b></td><td>7.6 m/s, on water</td></tr>
 <tr><td><b>Sight</b></td><td>95 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Torpedoes<br>reaches 62 m</td></tr>
-<tr><td><b>Second weapon</b></td><td>Deck gun<br>reaches 64 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Torpedoes<br>range 62 m</td></tr>
+<tr><td><b>Second weapon</b></td><td>Deck gun<br>range 64 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Dry-Dock">Dry Dock</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**A submarine with a gun. You notice it when you sink.**
+Until it fires, a Pike in deep water can only be found by enemies within 15 m or by sonar. So a boat for 1,100 can sit in the entrance of a bay and wait for ships that cost far more.
 
-## What it is
+It fires two torpedoes together, and three such volleys sink a [Lamplighter](Lamplighter). A hit gives its position away for three seconds. Silent Running hides it again at once and halves the distance at which it can be found, but it's slow and can't shoot for those ten seconds, so use it to get away.
 
-Brown and red, a high tower with a number, teeth painted at the bow. Under water nobody finds it from further than 15 m, unless he has sonar.
+## Who finds it
 
-It has torpedoes for ships and a gun for the shore. For the gun it has to come up.
-
-- Under water it is found only from 15 m, or by sonar
-- Finds submarines up to 35 m away
-
-## Its special ability
-
-**Silent Running** (key **F**). Hard to find for 10 seconds. Slow and cannot shoot.
-
-Lasts 10 s; ready again after 40 s.
+The [Coxswain](Coxswain) is built for this, with good sonar and charges that do double damage to submarines. A [Moray](Moray) hears a Pike long before the Pike hears it, and two of them sink it with one volley. Lamplighters, harpoon piers and naval yards also listen, and a [Gull Drone](Gull-Drone) on a full sweep sees straight down through the water.
 
 <br clear="right">
 
-![Pike from near](images/near-pike.webp)
+![Pike up close](images/near-pike.webp)
 
-## The plan
+## The deck gun
 
-![Pike from the side, the front and above](images/plan-pike.webp)
+Unlike the Moray, a Pike can shoot at the shore. It has to surface for that and stays up for five seconds after each shot. It won't do it unasked when it could be hiding, so give an attack order. 64 m isn't enough to reach most bases, but tanks and extractors near the beach are fair game once no warships are left.
 
-## How to use it
-
-- Wait in deep water where ships have to pass.
-- Shoot, move, wait again.
-- With the ability it is hard to find for ten seconds, but slow and without a shot. That is for leaving.
-- When there are no ships, come up and shoot at the coast.
+It needs two and a half metres of water to dive. When the tide goes out the crew heads for deep water by itself, if there is any close by.
 
 ![Pike in battle](images/battle-pike.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Ships | Warships, scout drones |
+**Silent Running** (key **F**): hard to find for 10 seconds. Slow and cannot shoot. Lasts 10 s; can be used again after 40 s.
 
-Ships. Warships with sonar, a [Moray](Moray) and scout drones find it, and then it is only a slow boat.
+**Strong against:** ships  
+**Weak against:** warships, scout drones
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Torpedoes | — | — | — | **65** | 49 |
+| Torpedoes | — | — | — | **65** | — |
 | Deck gun | 12 | **48** | **48** | **48** | 36 |
 
-## At low and at high water
+- Under water, enemies only notice it within 15 m, or with sonar
+- Its sonar finds submarines within 35 m
 
-It can hide only where the water is deep. At low water it lies in the channels like everybody else.
-
-## Good together with
-
-- [Splinter](Splinter): they look at the small ones, not down.
-- [Bristler](Bristler) against drones.
-- [Rusalka](Rusalka), who swims beside it.
+![Pike from the side, the front and above](images/plan-pike.webp)

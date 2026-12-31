@@ -103,6 +103,7 @@ public partial class Main : Node
             Beside.Quit(GetTree());
         }
         else if (arguments.FirstOrDefault(a => a.StartsWith("--goodbye=")) is { } goodbye) AddChild(new Goodbye(this, goodbye[10..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--apart=")) is { } apart) AddChild(new KnownApart(this, apart[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--weigh=")) is { } weigh) AddChild(new Weigh(this, weigh[8..]));
         else if (arguments.Contains("--budget"))
         {
