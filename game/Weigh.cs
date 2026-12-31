@@ -98,7 +98,15 @@ public partial class Weigh(Main main, string parts) : Node
         foreach (Quality level in Option("levels", "High").Split(',').Select(Enum.Parse<Quality>)) // no text
         {
             Graphics.Set(level, Option("scale", "1").ToFloat()); // no text
-            for (int n = 0; n < 12; n++) { _battle.LookFrom(at, zoom, 0); await Frames(1); } // shaders are ready, plants and people have come or gone
+            // Plants and people come or go, and each shader gets its own program: before that the engine takes a slower one that can do everything.
+            ulong made = 0;
+            for (int n = 0, calm = 0; n < 120 && (n < 12 || calm < 8); n++)
+            {
+                _battle.LookFrom(at, zoom, 0);
+                await Frames(1);
+                calm = Graphics.Compiled() == made ? calm + 1 : 0;
+                made = Graphics.Compiled();
+            }
             (long[] all, double time) = await Count(1);
             string name = $"{part}-{level}", answer = $"{folder}/{name}.txt"; // no text
             System.IO.File.Delete(answer);
