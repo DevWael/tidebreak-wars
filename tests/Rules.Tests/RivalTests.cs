@@ -64,8 +64,10 @@ public class RivalTests
     [Fact]
     public void Two_strong_computers_go_for_the_same_enemy()
     {
-        (int together, int all, _) = Aimed(BotLevel.Hard, seed: 4);
-        Assert.True(together * 10 > all * 7, $"{together} of {all}");
+        // Three matches: one alone says little, and every change of a unit moves it by some looks.
+        (int Together, int All, int[] Aimed)[] three = [Aimed(BotLevel.Hard, seed: 4), Aimed(BotLevel.Hard, seed: 5), Aimed(BotLevel.Hard, seed: 6)];
+        (int together, int all) = (three.Sum(m => m.Together), three.Sum(m => m.All));
+        Assert.True(together * 10 > all * 7, string.Join(", ", three.Select(m => $"{m.Together} of {m.All}")));
     }
 
     /// <summary>In two against two: how often two friends had the same enemy, how often that was looked at, and how often each player was somebody's enemy.</summary>
