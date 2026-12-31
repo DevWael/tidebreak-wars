@@ -36,7 +36,7 @@ In matches between computers she destroyed about 125 for every 100 spent, the be
 ## Numbers
 
 **Strong against:** soldiers, vehicles, buildings  
-**Weak against:** fighters, jammers, many soldiers with rifles
+**Weak against:** anti-air, fighters, jammers
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

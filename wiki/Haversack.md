@@ -32,7 +32,7 @@ Plan the route first. A [Skyguard Battery](Skyguard-Battery) takes about eight s
 
 ## Numbers
 
-**Weak against:** turrets against aircraft, fighters
+**Weak against:** anti-air turrets, fighters
 
 - Flies 13 m above the ground
 - Can't be taken over by the enemy
