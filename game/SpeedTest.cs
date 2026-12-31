@@ -154,6 +154,12 @@ public partial class SpeedTest : Node3D
             _still[choice] = (await Look(_quick ? 1 : 14, 0.35)).Rate;
             _battle.Paused = false;
         }
+        // What each part costs is measured with the same picture in every version, whatever is best here.
+        if (SamePicture(choice) is var same && same != choice)
+        {
+            Use(same);
+            await Quiet(1.5);
+        }
         Muster();
         await Fight(1);
         await Shoot("battle");

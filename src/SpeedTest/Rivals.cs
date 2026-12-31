@@ -34,7 +34,7 @@ internal static class Rivals
         int gift = int.Parse(Said("gift") ?? "0"); // a little more money and force for the player, so that both win about as often without a memory
         bool rich = args.Contains("rich"), both = !args.Contains("alone"), onlyWith = args.Contains("with");
         var players = new System.Runtime.CompilerServices.ConditionalWeakTable<MatchSetup, Tie>();
-        Builder.CharacterFor = (match, player) => player != match.Setup.Players.Length - 1 && players.TryGetValue(match.Setup, out Tie? tie) ? tie.Habit : null;
+        Builder.CharacterFor = (match, player) => { Usual.Note(match.Setup); return player != match.Setup.Players.Length - 1 && players.TryGetValue(match.Setup, out Tie? tie) ? tie.Habit : null; };
         Builder.Studies = (match, player) => player == 1 ? 0 : -1;
         var parallel = new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads") ?? "4") };
         var results = new List<string>();
