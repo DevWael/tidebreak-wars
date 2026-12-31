@@ -2,7 +2,7 @@
 pride. No signs, no saints, no jokes about a people: see Respect in docs/countries.md."""
 import numpy as np
 
-import gear
+import carried as gear    # tools/blender has a gear.py of its own, for vehicles
 from body import ARMS_L, ARMS_R, CLOAK, LEGS_L, LEGS_R, SKIRT, TORSO, Man
 from nato import basics, cape, helmet_new, pads, vest
 from rig import *  # noqa: F401,F403
@@ -77,7 +77,7 @@ def exo_ranger():
 def blade_dancer():
     """France: a fencer with a mask and a plume, a jacket of white cloth, a half cape, and a blade of light."""
     m = Man(182)
-    m.trousers("coat", "boots_black", wide=0.92, tucked=0.46, folds=0.010, knee="armour")
+    m.trousers("coat", "boots_black", wide=0.92, tucked=0.46, folds=0.010, knee="armour", thigh=0.86)
     m.torso("cream", 0.96, 1.0, 0.009, low=0.95)
     m.sleeves("cream", "glove", wide=0.96, cuff="team", folds=0.010, elbow="armour")
     m.belt("team", 1.02, 1.020, "brass", 1.06, 0.036)
@@ -191,7 +191,7 @@ def shield_bearer():
 def summit_guard():
     """Pakistan: a guard of the high mountains, in a parka and a cap of rolled wool, with a tall pack, a rope, an ice axe and snow shoes."""
     m = Man(184)
-    m.trousers("coat", "boots_brown", wide=1.10, tucked=0.30, folds=0.015, shaft="fur_pale")
+    m.trousers("coat", "boots_brown", wide=1.10, tucked=0.30, folds=0.015, shaft="fur_pale", thigh=0.86)
     m.torso("coat", 1.08, 1.10, 0.017)
     skirt(m, [(0.74, 0.232, 0.205, -0.006), (0.86, 0.214, 0.180, -0.004), (0.95, 0.196, 0.158, 0.0)], "coat", 0.014, 0.14, lining="coat_dark")
     m.sleeves("coat", "glove_brown", wide=1.18, cuff="fur_pale", folds=0.016)
@@ -376,7 +376,7 @@ def drum(m, c, way, r, deep, body="leather_red", skin="bone"):
 def thunder_drummer():
     """China: a great red drum before the chest and two more high over the shoulders, with ribbons in the colour of the side."""
     m = Man(187)
-    m.trousers("coat", "boots_black", wide=1.06, tucked=0.40, folds=0.015)
+    m.trousers("coat", "boots_black", wide=1.06, tucked=0.40, folds=0.015, thigh=0.86)
     m.torso("coat", 1.03, 1.03)
     skirt(m, [(0.60, 0.250, 0.224, -0.012), (0.78, 0.222, 0.190, -0.008), (0.92, 0.192, 0.154, -0.004), (1.02, 0.180, 0.140, 0.0)], "coat", 0.014, 0.35, lining="leather_red", edge="brass")
     m.sleeves("coat", "glove_brown", wide=1.10, bare=0.45, forearm="leather", folds=0.014)
@@ -417,7 +417,7 @@ def thunder_drummer():
 def sand_conjurer():
     """Egypt: a traveller of the desert in a long coat, with a wide hat against the sun, scarves in the wind, and a staff with a turning fan of brass."""
     m = Man(188)
-    m.trousers("canvas", "boots_brown", wide=1.0, tucked=0.30, folds=0.014)
+    m.trousers("canvas", "boots_brown", wide=1.0, tucked=0.30, folds=0.014, thigh=0.86)
     m.torso("coat", 0.98, 1.0, 0.012)
     skirt(m, [(0.15, 0.370, 0.340, -0.035), (0.42, 0.305, 0.275, -0.024), (0.70, 0.240, 0.212, -0.014), (0.90, 0.192, 0.158, -0.004), (1.02, 0.182, 0.143, 0.0)], "coat", 0.022, 0.20, sides=19, lining="canvas", edge="brass", waves=0.05)
     m.sleeves("coat", "skin", wide=1.16, cuff="team", folds=0.016)
@@ -450,7 +450,9 @@ def sand_conjurer():
         m.tube([0, -0.09, 0], [0, 0.09, 0], 0.025, "leather", 8)
         t = np.linspace(0, 2 * np.pi, 17)
         c = np.array([0, 1.240, 0.050])
-        m.hose([c + [0.275 * np.cos(a), 0.275 * np.sin(a), 0] for a in t], 0.016, "brass", 6)
+        with m.only(0, 1):
+            m.hose([c + [0.275 * np.cos(a), 0.275 * np.sin(a), 0] for a in t], 0.016, "brass", 6)
+        m.hoop(c, 0.275, 0.034, "brass")
         m.tube(c - [0, 0, 0.07], c + [0, 0, 0.03], 0.034, "brass", 10, bevel=0.007)
         with m.of(WHEEL), m.whole():
             for k in range(6):
@@ -527,7 +529,7 @@ def mole():
 def falconer():
     """Iran: a woman in a long field coat and a scarf, with a falcon of steel and glass on the raised arm."""
     m = Man(190)
-    m.trousers("coat_dark", "boots_brown", wide=0.94, tucked=0.42, folds=0.012)
+    m.trousers("coat_dark", "boots_brown", wide=0.94, tucked=0.42, folds=0.012, thigh=0.86)
     m.torso("coat", 0.94, 0.98, 0.011)
     skirt(m, [(0.26, 0.312, 0.285, -0.030), (0.50, 0.262, 0.236, -0.020), (0.74, 0.216, 0.190, -0.012), (0.90, 0.184, 0.152, -0.004), (1.02, 0.174, 0.138, 0.0)], "coat", 0.018, 0.22, sides=19, lining="team", edge="brass", waves=0.03)
     m.sleeves("coat", "glove_brown", wide=0.98, cuff="team", folds=0.011)
@@ -565,6 +567,11 @@ def falconer():
         rows = [[[0.020 + w * s, y, z] for s in (-1, 0, 1)] for y, z, w in ((1.535, -0.110, 0.070), (1.380, -0.165, 0.092), (1.180, -0.185, 0.100), (0.980, -0.200, 0.092))]
         m.ribbon(rows, "team", 0.010, far=(0, 1, 3), long=1)
     with m.held(ITEM):    # the falcon: it looks ahead, y is up
+        with m.only(2, 3), m.whole():    # from above one sees that it is a bird. Wider ones were taken for planks
+            for side in (-1, 1):
+                wing = [np.array(p) for p in ([0.03 * side, 0.27, 0.10], [0.34 * side, 0.32, 0.02], [0.28 * side, 0.31, -0.15], [0.03 * side, 0.25, -0.12])][::side]
+                m.solid([wing], "eye_clear")
+                m.solid([[p - [0, 0.012, 0] for p in wing[::-1]]], "armour_grey")
         m.skin([[0, 0.060, -0.110], [0, 0.105, -0.080], [0, 0.185, -0.010], [0, 0.255, 0.050], [0, 0.300, 0.080]], [(0.028, 0.022), (0.056, 0.050), (0.074, 0.070), (0.056, 0.056), (0.034, 0.036)], "armour", 10, ends=True, far=(0, 1, 2, 3, 4))
         m.ball([0, 0.330, 0.100], [0.046, 0.046, 0.056], "armour_grey", 10, 6)
         m.tube([0, 0.326, 0.145], [0, 0.300, 0.192], 0.019, "brass", 6, thin=0.003)

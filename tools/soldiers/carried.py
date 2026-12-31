@@ -59,6 +59,8 @@ def long_rifle(m, length=1.75, wrap=None):
         m.box([0, -0.034, -0.012], [0.042, 0.115, 0.052], "gun_black", bottom=True, bevel=0.012, shift=(0, 0.026))
         m.box([0, -0.030, 0.150], [0.040, 0.110, 0.074], "gunmetal", bottom=True, bevel=0.010)
         m.skin([[0, 0.048, -0.10], [0, 0.034, -0.20], [0, 0.020, -0.33]], [(0.024, 0.030), (0.026, 0.050), (0.028, 0.066)], "armour_grey", 8, 2.6, ends=True, toward=UP, far=(0, 2))
+        with m.only(2, 3):    # from high above it is one long pale line: that is what one knows him by
+            m.tube([0, 0.066, 0.16], [0, 0.066, end + 0.10], 0.052, "canvas", 6)
         m.tube([0, 0.142, -0.09], [0, 0.142, 0.24], 0.024, "gun_black", 10)
         m.tube([0, 0.142, 0.19], [0, 0.142, 0.30], 0.037, "gun_black", 10, bevel=0.006)
         m.disc([0, 0.142, 0.302], [0, 0, 1], 0.031, "glow_blue", 10)

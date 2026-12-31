@@ -445,7 +445,7 @@ public partial class Battle
                 for (int k = 0; k < 11; k++) { float turn = k * 2.4f; _effects.Lightning(Giants.MuzzleOf(unit), On(At() + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * (26 + 3.5f * k)) + Vector3.Up * 0.8f, 1.5f, 3); }
                 Shock.Send(At(), 0.5f, hot: false);
             }
-            else { Vector3 top = Giants.PlaceOn(unit, new Vector3(0, 34, -7)); _effects.Erupt(top); _effects.Glow(top, 38, new Color(1.2f, 0.52f, 0.16f), 0.8f); Shock.Send(At(), 0.5f); Throws(top, At()); }
+            else { Vector3 top = Giants.PlaceOn(unit, new Vector3(0, 34, -7)); _effects.Erupt(top); _effects.Glow(top, 26, new Color(0.8f, 0.36f, 0.11f), 0.4f); Shock.Send(At(), 0.5f); Throws(top, At()); }
             Quake(At(), slender ? 0.6f : 1.1f);
         });
     }

@@ -37,7 +37,7 @@ from skins import SIGNS  # noqa: E402
 
 DENSE, NEAR, FAR = 0, 1, 2
 # What a face is made of, for game/unit_skin.gdshaderinc. What is not named here is paint.
-MADE = {name: code for code, names in {2: "gun iron steel darksteel dark blade track grille mesh rusty chain", 3: "clay canvas rope sack uniform strap net", 4: "wood", 5: "rubber tread black boots",
+MADE = {name: code for code, names in {2: "gun iron steel darksteel dark blade track grille mesh rusty chain", 3: "clay canvas rope sack uniform strap net drill", 4: "wood", 5: "rubber tread black boots",
                                        6: "gilt brass ingot nuggets goldheap goldglass goldshade", 7: "glass lens sky_glass pane panes amber white_lamp lantern blue_glow visor sight crystal mirror_a mirror_b mirror_c mirror_d"}.items() for name in names.split()}
 FARTHER = 100.0    # added to what is baked, because light is never below 0
 
@@ -54,11 +54,13 @@ class Forge(shapes.Fine):
         super().__init__(size, seed)
         self.shapes, self._baked, self._thin, self._carving = [], False, False, None
         self._whole = False
+        self.sharper = {}    # paints that get more points of the picture than others, and how much more: faces
         self.lighter = False    # True: level 1 leaves out small parts. Without it levels 0 and 1 are the same
         self.kept = range(4)    # which levels are written
         self.dusty = True    # False: a ship, which has no ground under it
         self.sizes, self.paints = [], []    # of each flat piece or skin
         self.signs, self.trodden = [], []
+        self.recast = False    # True: large faces of enamel are walls
         self.told = False    # True: the shader is told what each face is made of, and the wear of its paint lies in place of its metal
 
     # ---- How it is kept ----
@@ -397,6 +399,7 @@ def _mesh(model, faces, name, shared):
     mesh = bmesh.new()
     piece, local = mesh.faces.layers.int.new("patch"), mesh.loops.layers.uv.new("local")
     for points, material, spots, size in faces:
+        if model.recast and material == "enamel" and min(size) > 0.9 and size[0] * size[1] > 4: material = "cast"    # what is as large as a wall is a wall
         key = (id(size), material)
         if key not in shared:
             shared[key] = len(model.paints)
@@ -466,16 +469,18 @@ def soup_of(model, shape, quality):
     limit = np.cos(np.radians(max(shape.crease, 62) if quality != FAR and (shape.bevel or quality == DENSE) else shape.crease + (22 if quality == FAR else 0)))
     if quality == FAR and shape.crease <= 25:
         limit = np.cos(np.radians(20))
-    normals = np.zeros_like(places)
-    around = [[] for _ in points]
-    for f, three in enumerate(corner):
-        for v in three:
-            around[v].append(f)
-    for f, three in enumerate(corner):
-        for c, v in enumerate(three):
-            near = np.array(around[v])
-            near = near[flat[near] @ flat[f] > limit]
-            normals[f, c] = unit((flat[near] * size[near, None]).sum(0)) if len(near) else flat[f]
+    # For each corner: all faces around its point that look nearly the same way, in one go for all corners.
+    at, face = corner.reshape(-1), np.arange(len(corner)).repeat(3)
+    order = np.argsort(at, kind="stable")
+    count = np.bincount(at, minlength=len(points))
+    start = np.concatenate([[0], np.cumsum(count)])[:-1]
+    many = count[at]
+    mine = np.arange(len(at)).repeat(many)
+    other = face[order[start[at].repeat(many) + np.arange(len(mine)) - (np.cumsum(many) - many).repeat(many)]]
+    good = (flat[other] * flat[face[mine]]).sum(1) > limit
+    normals = np.stack([np.bincount(mine[good], flat[other[good], k] * size[other[good]], len(at)) for k in range(3)], 1)
+    long = np.linalg.norm(normals, axis=1, keepdims=True)
+    normals = np.where(np.bincount(mine[good], minlength=len(at))[:, None] > 0, normals / np.maximum(long, 1e-9), flat[face]).reshape(places.shape)
     if quality != DENSE and getattr(shape, "lean", None) is not None:
         normals[:] = shape.lean    # what looks up, but must not take the paint of a roof: see the shaders
     keep = size > 1e-10
