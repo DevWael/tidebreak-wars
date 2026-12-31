@@ -24,7 +24,7 @@ public static partial class Pad
     /// <summary>The choice of the player. Nothing: the game finds it by itself.</summary>
     public static PadKind? Wanted { get; private set; } = Enum.TryParse(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--pad="))?[6..], out PadKind asked) ? asked : null; // for pictures: --pad=PlayStation
     public static void Want(PadKind? kind) { Wanted = kind; Settings.Save(); Changed(); }
-    public static readonly (string Name, PadKind? Kind)[] Layouts = [(N("Automatic"), null), (N("PlayStation"), PadKind.PlayStation), (N("Xbox"), PadKind.Xbox), (N("Nintendo"), PadKind.Nintendo)];
+    public static readonly (string Name, PadKind? Kind)[] Layouts = [(N("Automatic"), null), ("PlayStation", PadKind.PlayStation), ("Xbox", PadKind.Xbox), ("Nintendo", PadKind.Nintendo)]; // no text. Names
 
     /// <summary>What the stick for the view does now, from -1 to 1 each way.</summary>
     public static Vector2 View { get; internal set; }
@@ -130,7 +130,7 @@ public static partial class Pad
         : PlaceOf(act);
 
     /// <summary>The same on a small button. Where ten of them stand beside each other, ten times the same sign would say nothing.</summary>
-    public static string? ShortOf(Act act) => !InUse ? null : SpotOf(act) is { } spot ? SignOf(spot) : PadWheel.WayOf(act) < 0 && (PadWheel.IsStance(act) || PadWheel.IsBuild(act)) ? "" : SignOf(act);
+    public static string? ShortOf(Act act) => !InUse ? null : SpotOf(act) is { Held: false } spot ? SignOf(spot) : PadWheel.WayOf(act) < 0 && (PadWheel.IsStance(act) || PadWheel.IsBuild(act)) ? "" : SignOf(act);
 
     /// <summary>What stands on the tab of a group.</summary>
     public static string OfGroup(int number) => InUse && number is >= 1 and <= 4 ? Sign(PadKey.Group1 + number - 1) : $"{number}";

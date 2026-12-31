@@ -21,7 +21,7 @@ public sealed partial class HelpScreen
         Head2(left, T("Enough for your first match"));
         Line(left, Pad.SwapSticks ? Pad.RightStick : Pad.LeftStick, T("Move the pointer"));
         Line(left, Pad.SwapSticks ? Pad.LeftStick : Pad.RightStick, T("Move the view"));
-        foreach (PadKey key in (ReadOnlySpan<PadKey>)[PadKey.Choose, PadKey.Order, PadKey.Orders, PadKey.Build, PadKey.Ability, PadKey.Back]) Line(left, Pad.Sign(key), Pad.NameOf(key));
+        foreach (PadKey key in (ReadOnlySpan<PadKey>)[PadKey.Choose, PadKey.Order, PadKey.Orders, PadKey.Build, PadKey.Ability, PadKey.Back]) Line(left, Pad.Sign(key), Pad.NameOf(key), PadPicture.ColourOf(Pad.Get(key)));
 
         Head2(right, T("More", "keys"));
         Line(right, choose + choose, T("Same type. Three times: all"));
@@ -29,7 +29,7 @@ public sealed partial class HelpScreen
         Line(right, $"{orders} {order}", T("Queue the order"));
         Line(right, Pad.Cross, T("Groups. Twice: go there. Hold: make one"));
         Line(right, $"{Pad.Sign(PadKey.Farther)} {Pad.Sign(PadKey.Nearer)}", T("Zoom"));
-        foreach (PadKey key in (ReadOnlySpan<PadKey>)[PadKey.Base, PadKey.LastEvent, PadKey.Pause, PadKey.Menu]) Line(right, Pad.Sign(key), Pad.NameOf(key));
+        foreach (PadKey key in (ReadOnlySpan<PadKey>)[PadKey.Base, PadKey.LastEvent, PadKey.Pause, PadKey.Menu]) Line(right, Pad.Sign(key), Pad.NameOf(key), PadPicture.ColourOf(Pad.Get(key)));
 
         static VBoxContainer Side(HBoxContainer into)
         {
@@ -40,11 +40,11 @@ public sealed partial class HelpScreen
 
         static void Head2(VBoxContainer into, string name) => Menu.Heading(into, name, Kit.Title).CustomMinimumSize = new Vector2(0, 40);
 
-        static void Line(VBoxContainer into, string signs, string text)
+        static void Line(VBoxContainer into, string signs, string text, Color? colour = null)
         {
             HBoxContainer line = Menu.Row(Menu.Field(into, 14, Menu.Tight ? 2 : 6), 14);
             line.CustomMinimumSize = new Vector2(0, Menu.Tight ? 44 : 52);
-            Label sign = Menu.Words(line, signs, Kit.Page, Kit.Rest, Look.Strong);
+            Label sign = Menu.Words(line, signs, Kit.Page, colour ?? Kit.Rest, Look.Strong);
             (sign.CustomMinimumSize, sign.HorizontalAlignment) = (new Vector2(96, 0), HorizontalAlignment.Center);
             Label words = Menu.Words(line, text, Menu.Letters(text, Kit.Text, 560, Look.Strong), font: Look.Strong);
             (words.SizeFlagsHorizontal, words.AutowrapMode, words.CustomMinimumSize) = (SizeFlags.ExpandFill, TextServer.AutowrapMode.WordSmart, new Vector2(200, 0));

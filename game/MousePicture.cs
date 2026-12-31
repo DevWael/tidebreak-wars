@@ -36,17 +36,19 @@ public static class MousePicture
         for (float y = wheel.Position.Y + 5 + roll; y < wheel.End.Y - 4; y += 7) on.DrawLine(new Vector2(wheel.Position.X + 3, y), new Vector2(wheel.End.X - 3, y), new Color(turns ? Kit.Ground : Low, 0.8f), 1.5f);
 
         // What each part does stands beside it.
-        float outer = 26, line = Kit.Text + 9;
-        Side(body.Position.X - outer, seam - high * 0.22f, false, part is "orders" or "twice", [leftGives ? T("Select, order") : T("Select"), .. MouseWays.Twice == TwiceUse.Nothing ? (ReadOnlySpan<string>)[] : [$"{T("Twice")}: {T(MouseWays.Twices[(int)MouseWays.Twice].Name)}"]]);
-        Side(body.End.X + outer, seam - high * 0.22f, true, part is "orders" or "scroll", [leftGives ? T("Let go") : T("Order"), .. MouseWays.RightScrolls ? (ReadOnlySpan<string>)[T("Hold: scroll")] : []]);
-        Side(body.End.X + outer, body.End.Y - high * 0.22f, true, turns, [$"{T("Wheel")}: {T("Zoom")}", .. MouseWays.Wheel == WheelUse.Nothing ? (ReadOnlySpan<string>)[] : [$"{T("Hold the wheel")}: {T(MouseWays.Wheels[(int)MouseWays.Wheel].Name)}"]]);
+        float outer = 26, line = Kit.Text + 5;
+        string held = T("Hold", "a button");
+        Side(body.Position.X - outer, seam - high * 0.22f, false, part is "orders" or "twice", leftGives ? T("Select, order", "mouse") : T("Select", "mouse"), MouseWays.Twice == TwiceUse.Nothing ? "" : $"{T("Twice")}: {T(MouseWays.Twices[(int)MouseWays.Twice].Name)}");
+        Side(body.End.X + outer, seam - high * 0.22f, true, part is "orders" or "scroll", leftGives ? T("Let go", "mouse") : T("Order", "mouse"), MouseWays.RightScrolls ? T("Hold: scroll") : "");
+        Side(body.End.X + outer, body.End.Y - high * 0.22f, true, turns, $"{T("Wheel")}: {T("Zoom")}", MouseWays.Wheel == WheelUse.Nothing ? "" : $"{held}: {T(MouseWays.Wheels[(int)MouseWays.Wheel].Name)}");
 
-        void Side(float x, float y, bool right, bool hot, string[] lines)
+        void Side(float x, float y, bool right, bool hot, string name, string more)
         {
-            float space = right ? room.End.X - x : x - room.Position.X;
+            float space = (right ? room.End.X - x : x - room.Position.X) - 4;
+            string[] lines = [name, .. more == "" ? [] : Look.TwoLines(more, space, Kit.Small, Look.Letters)];
             for (int n = 0; n < lines.Length; n++)
             {
-                int size = Menu.Letters(lines[n], n == 0 ? Kit.Text : Kit.Small, space, n == 0 ? Look.Strong : Look.Letters);
+                int size = Menu.Letters(lines[n], n == 0 ? Kit.Text : Kit.Small, space, n == 0 ? Look.Strong : Look.Letters, true);
                 Look.Plain(on, new Vector2(x, y + (n - (lines.Length - 1) / 2f) * line + 7), lines[n], size, hot ? Kit.Chosen : n == 0 ? Kit.Rest : Kit.Quiet, right ? HorizontalAlignment.Left : HorizontalAlignment.Right, n == 0 ? Look.Strong : Look.Letters);
             }
             on.DrawLine(new Vector2(right ? x - 6 : x + 6, y), new Vector2(right ? x - outer : x + outer, y), hot ? Kit.Chosen : Kit.Corner, 2, true);
@@ -68,9 +70,9 @@ public static class MousePicture
     private static void Trackpad(CanvasItem on, Rect2 room, string part, double clock)
     {
         // Three small pictures beside each other: two fingers move, two fingers apart, and a press with two.
-        string[] says = [$"{T("Two fingers")}: {T(MouseWays.Swipes[(int)MouseWays.Swipe].Name)}", $"{T("Pinch")}: {T("Zoom")}", $"{T("Click with two")}: {(MouseWays.LeftOrders ? T("Let go") : T("Order"))}"];
-        float each = room.Size.X / 3, letters = Kit.Text + 12, high = Math.Min(room.Size.Y - letters - 8, (each - 24) * 0.72f), wide = high / 0.72f, top = room.GetCenter().Y - (high + letters) / 2, beat = Mathf.PosMod((float)clock * 0.55f, 1), way = Mathf.SmoothStep(0, 1, Math.Min(1, beat * 1.4f));
-        int size = says.Min(s => Menu.Letters(s, Kit.Text, each - 10, Look.Strong));
+        (string Name, string Use)[] says = [(T("Two fingers"), T(MouseWays.Swipes[(int)MouseWays.Swipe].Name)), (T("Pinch"), T("Zoom")), (T("Click with two"), MouseWays.LeftOrders ? T("Let go", "mouse") : T("Order", "mouse"))];
+        float each = room.Size.X / 3, letters = 2 * Kit.Text + 16, high = Math.Min(room.Size.Y - letters - 8, (each - 24) * 0.72f), wide = high / 0.72f, top = room.GetCenter().Y - (high + letters) / 2, beat = Mathf.PosMod((float)clock * 0.55f, 1), way = Mathf.SmoothStep(0, 1, Math.Min(1, beat * 1.4f));
+        int size = says.Min(s => Math.Min(Menu.Letters(s.Name, Kit.Text, each - 10, Look.Strong, true), Menu.Letters(s.Use, Kit.Text, each - 10, Look.Letters, true)));
         for (int n = 0; n < 3; n++)
         {
             bool hot = part == "swipe" && n == 0;
@@ -91,7 +93,8 @@ public static class MousePicture
                 on.DrawCircle(tip, high * 0.075f, new Color("1f7fb8"), true, -1, true);
                 on.DrawCircle(tip, high * 0.045f, new Color("8fdcf5"), true, -1, true);
             }
-            Look.Plain(on, new Vector2(middle.X, pad.End.Y + letters - 4), says[n], size, hot ? Kit.Chosen : Kit.Rest, HorizontalAlignment.Center, Look.Strong);
+            Look.Plain(on, new Vector2(middle.X, pad.End.Y + Kit.Text + 6), says[n].Name, size, hot ? Kit.Chosen : Kit.Rest, HorizontalAlignment.Center, Look.Strong);
+            Look.Plain(on, new Vector2(middle.X, pad.End.Y + 2 * Kit.Text + 11), says[n].Use, size, hot ? Kit.Chosen : Kit.Quiet, HorizontalAlignment.Center, Look.Letters);
         }
     }
 

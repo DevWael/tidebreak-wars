@@ -696,7 +696,7 @@ public partial class SelfTest
             var wrong = new List<string>();
             foreach (string key in texts)
             {
-                if (key == "Both buttons") continue; // only on the page about the mouse
+                if (key is "Both buttons" or "Right button" or "Left button" or "Scroll: hold the right button") continue; // only on the pages about the mouse
                 IEnumerable<string> all = id == "en" ? [key] : !Language.Table.TryGetValue(key, out Language.Entry? entry) ? [] : entry.Text != null ? [entry.Text] : entry.Forms!.Values;
                 bool about = System.Text.RegularExpressions.Regex.IsMatch(key, @"click|\bmouse|Shift|\bwheel\b|edge of the screen|On a friendly unit", System.Text.RegularExpressions.RegexOptions.IgnoreCase); // no text
                 foreach (string text in all) if (Pad.Words(text) is var shown && (stays.IsMatch(shown) || !about && shown != text)) wrong.Add($"{text} = {shown}");

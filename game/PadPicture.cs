@@ -204,7 +204,7 @@ public static class PadPicture
         (float scale, Vector2 from) = Fit(room);
         float free = from.X + 14 * scale - room.Position.X;
         Paint(on, room, lit);
-        if (free < 190) return;
+        if (free < 190 || room.Size.Y / 8 < 27) return; // eight names stand below each other at the right
         Look_ look = _looks[Pad.Kind];
         bool crossHigh = look.Cross.Y < look.Left.Y;
         int cross = (int)JoyButton.DpadUp, stick = (int)JoyButton.LeftStick;
@@ -245,7 +245,7 @@ public static class PadPicture
                 string sign = groups ? Pad.Cross : Pad.SignOf(button);
                 float wide = Look.Wide(sign, Kit.Title, Look.Strong) + 10;
                 Look.Plain(on, new Vector2(right ? x : x - wide + 10, y + 10), sign, Kit.Title, hot ? Menu.Gold : ColourOf(button), font: Look.Strong);
-                string[] lines = Look.TwoLines(says, space - wide, Kit.Text, Look.Strong);
+                string[] lines = step < 42 ? [says] : Look.TwoLines(says, space - wide, Kit.Text, Look.Strong);
                 for (int l = 0; l < lines.Length; l++)
                     Look.Plain(on, new Vector2(right ? x + wide : x - wide, y + 8 + (l - (lines.Length - 1) / 2f) * 23), lines[l], Menu.Letters(lines[l], lines.Length > 1 ? Kit.Small : Kit.Text, space - wide, Look.Strong), hot ? Menu.Gold : Menu.Ink, right ? HorizontalAlignment.Left : HorizontalAlignment.Right, Look.Strong);
             }
@@ -284,7 +284,7 @@ public static class PadPicture
         float r = 7.4f * scale, line = 2.1f * scale;
         if (Pad.Kind != PadKind.PlayStation)
         {
-            string letter = Pad.Kind == PadKind.Xbox ? "ABXY"[seat].ToString() : "BAYX"[seat].ToString();
+            string letter = Pad.Kind == PadKind.Xbox ? "ABXY"[seat].ToString() : "BAYX"[seat].ToString(); // no text
             Look.Plain(on, at + new Vector2(0, 6.6f * scale), letter, (int)(19 * scale), ink, HorizontalAlignment.Center, Look.Title);
             return;
         }

@@ -384,7 +384,9 @@ public static class Look
     public static string[] TwoLines(string text, float room, int size, Font font)
     {
         if (Wide(text, size, font) <= room || !text.Contains(' ')) return [text];
-        int cut = Enumerable.Range(1, text.Length - 2).Where(n => text[n] == ' ').MinBy(n => Math.Abs(n - text.Length / 2));
+        // Where a sentence ends, otherwise near the middle.
+        int cut = text.IndexOf(". ") + 1; // no text
+        if (cut <= 0) cut = Enumerable.Range(1, text.Length - 2).Where(n => text[n] == ' ').MinBy(n => Math.Abs(n - text.Length / 2));
         return [text[..cut], text[(cut + 1)..]];
     }
 

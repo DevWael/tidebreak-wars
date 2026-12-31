@@ -245,7 +245,7 @@ public sealed partial class PadWheel(Battle battle, bool builds)
         for (int n = 0; n < lines.Length; n++)
         {
             (string name, int letters) = Fit(lines[n], 104);
-            Plain(on, at + new Vector2(0, 31 + n * 17), name, Math.Min(letters, lines.Length > 1 ? 16 : 18), new Color(item.Lit ? Gold : Ink, light), HorizontalAlignment.Center, Title);
+            Plain(on, at + new Vector2(0, 30 + n * 18), name, Math.Min(letters, lines.Length > 1 ? 16 : 18), new Color(item.Lit ? Gold : Ink, light), HorizontalAlignment.Center, Title);
         }
     }
 
