@@ -246,6 +246,8 @@ Before is the same drill with `Wit.Obeys` taken away (`duties without=Obeys`, `a
 
 **Matches:** 40 on Hard on each of two coasts, with these habits against without them: Storm Coast 17 to 14 (9 open after an hour), Nile Delta 20 to 20. That was before the repair of the push between enemies, which both sides had alike.
 
+**Cost of a tick** in the richest match, with and without these habits, 12 pairs: +0.27 % ± 0.08. The same measured with nothing taken away: +0.32 % ± 0.24. So nothing that can be measured.
+
 **Two rows of the first table were no faults.** Three engineers sent to one building: in a match only the first one is used up, because the building changes hands at once; the drill had left that out. And Star Shell of the Groundswell works, but computers send that ship where there is nothing to light up: in 20 matches it had no known enemy building within 160 m for 76 % of the time. That is a question for the computer, not for the ability.
 
 What is meant, and stays: who was told to dig in or to lock down does not leave for an attack order, he waits until the enemy comes to him. Star Shell and Lead Drone without a known building light up what lies ahead: that is a use. The crate of the Stork does nothing more while the Stork itself is there, because it cheers its friends in the same way; it helps when the Stork has gone.

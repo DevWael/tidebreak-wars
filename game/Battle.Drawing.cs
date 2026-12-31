@@ -293,6 +293,7 @@ public partial class Battle
         Fog?.Fade(delta);
         Spent.To(Spent.Part.Units);
         _units.Begin(Camera, delta);
+        DrawRest(delta);
         BeginAlive(level, delta);
         _buildings.Begin(Camera, delta);
         _work.Begin();
