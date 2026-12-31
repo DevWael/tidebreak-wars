@@ -25,6 +25,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     /// <summary>The pictures and buttons as they are drawn now, for the self-test.</summary>
     public IReadOnlyDictionary<int, Rect2> Pictures => _pictures;
     public IReadOnlyDictionary<Act, Rect2> Buttons => _keys;
+    /// <summary>What the picture at a point makes, or -1.</summary>
+    public int At(Vector2 point) { foreach ((int type, Rect2 box) in _pictures) if (box.HasPoint(point)) return type; return -1; }
     /// <summary>For the self-test: what the page shows in place of its own pictures, to see how it stands with many.</summary>
     public int[]? Stuffed { get; set; }
     /// <summary>Goes on to the next leaf of a long page, or back.</summary>
@@ -142,6 +144,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             string about = "";
             if (ready >= 0) { if (!calls) ReadyDot(this, key); about = T("Ready. Click to place it."); }
             else if (!open && jobs.Length > 0 && jobs.All(IsStuck)) about = WhyStuck(jobs.MaxBy(j => j.Share).State);
+            if (own.LowPower && tab == Tab.Defences && own.DefenceOut) PowerBar.Starved(this, key.End - new Vector2(10, 12), 9);
             if (open) DrawRect(new Rect2(key.Position.X + 3, key.End.Y - 4, wide - 6, 2), Sea);
             Button(key, _ =>
             {
@@ -194,6 +197,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             // While all goes well there is the time, else what stops it. That the money is gone the money says, in red.
             says = job.Type < 0 || job.State == JobState.NoMoney || job.State == JobState.Waiting && job.Share == 0 ? "" : StateOf(job);
             ink = Ink;
+            if (own.LowPower && says != "" && IsTime(job)) sign = "slow"; // no text
         }
         else if (stands) says = type.Upgrade != null ? T("Done").Caps() : T("BUILT");
         else if (!can) { sign = "lock"; _locks.Add(index); } // what opens it stands large in the card under the mouse
@@ -207,7 +211,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         for (int n = 0; n < called.Length; n++)
             Plain(this, new Vector2(left, picture.End.Y + 17 + n * nameHigh + (!Language.Rtl ? 0 : called.Length > 1 ? -1 : 4)), called[n], letters, words, font: Title);
         if (says != "") Plain(this, new Vector2(right, line.End.Y - (!Language.Rtl ? 7 : says.Any(char.IsLetter) ? 11 : 6)), says, Menu.Letters(says, Kit.Text, right - left - (sign == "" ? 0 : 20), Title, true), ink, HorizontalAlignment.Right, Title);
-        if (sign != "") Icon(this, sign, new Vector2(says == "" ? right - 8 : left + 8, line.GetCenter().Y - 1), 18, sign == "rise" ? Sea : Quiet);
+        if (sign == "slow") PowerBar.Starved(this, new Vector2(left + 8, line.GetCenter().Y - 1), 9);
+        else if (sign != "") Icon(this, sign, new Vector2(says == "" ? right - 8 : left + 8, line.GetCenter().Y - 1), 18, sign == "rise" ? Sea : Quiet);
         if (count > 1 || count == 1 && says == "") Count(this, box.Position, count);
         // It waits for a building that is ready and has no place yet: that one, small and with the green of what is ready.
         if (ready == 0 && says == "" && job is { Type: >= 0, State: JobState.Waiting, Share: 0 } && own.Jobs.FirstOrDefault(j => j.State == JobState.Ready && Battle.Match.World.Types[j.Type] is { IsBuilding: true } holds && holds.Tab == type.Tab, new JobView(-1, -1, default, 0, 0)).Type is >= 0 and var before)

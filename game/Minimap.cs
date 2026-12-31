@@ -10,7 +10,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
 {
     private const double FallenFor = 7; // seconds
     protected override double Rests => 0.05;
-    private const float MapWidth = SteelConsole.Wide - 16;
+    private const float MapWidth = SteelConsole.Inner - 16;
     private float MapHeight => Battle.Base == null ? 292 : Math.Clamp(Size.Y * 0.245f, 232, 292); // with the largest text the build menu needs the room below
 
     private ImageTexture? _map;
@@ -25,7 +25,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     private readonly Vector2[] _hexagon = new Vector2[7]; // the last one closes the line
 
     /// <summary>What the panel has for a map.</summary>
-    public Rect2 Room => new(Size.X - MapWidth - 8, Battle.Replay == null ? MatchControls.High : 8, MapWidth, MapHeight);
+    public Rect2 Room => new(Size.X - MapWidth - 8 - (Language.Rtl && PowerBar.In(Battle) ? PowerBar.Wider : 0), Battle.Replay == null ? MatchControls.High : 8, MapWidth, MapHeight);
 
     /// <summary>The map itself: in its own proportions in the middle of the room. The maps of 640 x 576 m fill the room.</summary>
     public Rect2 MapBox
@@ -39,7 +39,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     }
 
     /// <summary>The frame around the map and the buttons above it. The build menu goes below it.</summary>
-    public Rect2 Frame => new(Size.X - SteelConsole.Wide, 0, SteelConsole.Wide, Room.End.Y + 6);
+    public Rect2 Frame => new(Size.X - SteelConsole.Of(Battle), 0, SteelConsole.Of(Battle), Room.End.Y + 6);
 
     public override void _Ready()
     {

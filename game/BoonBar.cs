@@ -39,7 +39,7 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
         var key = new Rect2(Language.Rtl ? beside.Position.X + 8 : beside.End.X - 8 - KeyWide, beside.End.Y + 53, KeyWide, 32);
         PaintStar(own, key, open, buys);
         if (shown.Length == 0) return;
-        var box = new Rect2(beside.Position.X - Side - 14, key.Position.Y, Side + 8, shown.Sum(HighOf) + 8);
+        var box = new Rect2(Hud.MapFrame.Position.X - Side - 14, key.Position.Y, Side + 8, shown.Sum(HighOf) + 8);
         Box(this, box);
         Area(box);
         float y = box.Position.Y + 5;
