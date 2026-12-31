@@ -13,11 +13,12 @@ internal static class Usual
     public static MatchSetup Of(MatchSetup match)
     {
         bool old = Words.Contains("old");
-        // seats=1-2,7-8: one against one on these start places in turn, to find out which pairs are even.
-        if (Said("seats") is { } seats && match.Players.Length == 2)
+        // seats=1-2,7-8: one against one on these start places in turn, to find out which pairs are even. seats=3,6 for two against two: the first of four places in a row.
+        if (Said("seats") is { } seats && match.Players.Length is (2 or 4))
         {
-            int[][] pairs = [.. seats.Split(',').Select(pair => pair.Split('-').Select(n => int.Parse(n) - 1).ToArray())];
-            int[] row = pairs[match.Seed / 2 % (ulong)pairs.Length];
+            int places = MapFile.PlacesOf(match.Map);
+            int[][] rows = [.. seats.Split(',').Select(one => match.Players.Length == 2 ? one.Split('-').Select(n => int.Parse(n) - 1).ToArray() : [.. Enumerable.Range(0, 4).Select(n => (int.Parse(one) - 1 + n) % places)])];
+            int[] row = rows[match.Seed / 2 % (ulong)rows.Length];
             match = match with { Players = [.. match.Players.Select((p, n) => p with { Start = row[n] })] };
         }
         MatchSetup usual = old || Words.Contains("apart") ? UsualMatch.Of(match) : UsualMatch.Counted(match);
