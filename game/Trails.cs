@@ -184,7 +184,7 @@ public sealed class Trails
         {
             // Boiling water behind the stern, as wide as this hull. The bow wave moves with the ship: Sailing.cs.
             float wide = hull.Wide > 0 ? hull.Wide : reach * 0.27f, stern = hull.Wide > 0 ? -hull.Stern : reach, size = Math.Clamp(wide / 3.4f, 0.45f, 1.3f);
-            foreach (float edge in (ReadOnlySpan<float>)[-0.62f, 0, 0.62f]) Line(from + side * edge * wide + back * stern, to + side * edge * wide + back * stern, (edge == 0 ? 1.4f : 1.1f) * size, 1, (int)((edge == 0 ? 215 : 165) * pace));
+            foreach (float edge in (ReadOnlySpan<float>)[-0.62f, 0, 0.62f]) Line(from + side * edge * wide + back * stern, to + side * edge * wide + back * stern, (edge == 0 ? 2.4f : 1.9f) * size, 1, (int)((edge == 0 ? 215 : 165) * pace));
         }
         else if (floats) foreach (float edge in (ReadOnlySpan<float>)[-1.6f, 0, 1.6f]) Line(from + side * edge + back * 3, to + side * edge + back * 3, 0.8f, 1, (int)(235 * pace));
         else Line(from, to, 1.5f, 0, 55); // a hovercraft only ruffles the sand
@@ -253,7 +253,7 @@ public sealed class Trails
             {
                 int track = marks[at * 2], foam = marks[at * 2 + 1], rest = worn?[at] ?? 0;
                 if (track > rest) marks[at * 2] = (byte)Math.Max(rest, track - (depth[at] < water ? 14 : 1));
-                if (foam > 0) marks[at * 2 + 1] = (byte)Math.Max(0, foam - 2 - foam / 22);
+                if (foam > 0) marks[at * 2 + 1] = (byte)Math.Max(0, foam - 1 - foam / 34);
                 left |= marks[at * 2] > rest || marks[at * 2 + 1] > 0;
             }
             _alive[square] = left;

@@ -53,7 +53,7 @@ public partial class Battle
         bool same = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i];
         if (ship) turn *= _soaring.Lists(i, Match.World.Types[Now.Type[i]], !floats && UnitModels.Weighs, !same, delta);
         if (!ship || !floats) { float swell = (float)_clock * 1.1f + i * 1.7f; return floats ? turn * Basis.FromEuler(new Vector3(0.018f * Mathf.Sin(swell), 0, 0.03f * Mathf.Sin(swell * 0.8f))) : turn; }
-        return turn * _sailing.Rock(i, Match.World.Types[Now.Type[i]], same ? new Vector2(Now.Place[i].X - _before.Place[i].X, Now.Place[i].Z - _before.Place[i].Z).Length() : 0, same ? Mathf.AngleDifference(_before.Heading[i], Now.Heading[i]) : 0, !same);
+        return turn * _sailing.Rock(i, Match.World.Types[Now.Type[i]], same ? new Vector2(Now.Place[i].X - _before.Place[i].X, Now.Place[i].Z - _before.Place[i].Z).Length() : 0, same ? Mathf.AngleDifference(_before.Heading[i], Now.Heading[i]) : 0, !same, Now.Place[i], heading, new Sailing.Sea(_terrain.Swell, _terrain.Flow, WaterLevel, Weather.Now.Kind == WeatherKind.Rain ? Weather.Now.Strength : 0));
     }
 
     private static Basis Upright(Vector3 up, float heading)

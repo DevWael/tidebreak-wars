@@ -233,16 +233,15 @@ public partial class Terrain : Node3D
     {
         int wide = Land.Wide, high = Land.High;
         Texture2D shapes = _shapes = Land.ShapePicture();
-        var foam = Ahead.Load<Texture2D>("res://assets/terrain/foam.webp");
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
         {
             part.Tell("shape_map", shapes);
             part.Tell("trails", Trails.Texture);
             part.Tell("trails_across", Trails.Across);
-            part.Tell("foam_map", foam);
             part.Tell("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, wide, high));
             part.Tell("map_size", new Vector2(Land.MapWide, Land.MapHigh));
         }
+        _ground.Tell("foam_map", Ahead.Load<Texture2D>("res://assets/terrain/sea_light.webp")); // the light on the floor of the sea is all that it takes from there
         _ground.Tell("land_colour", Land.ColourPicture());
         _ground.Tell("form_map", Land.FormPicture());
         for (int n = 0; n < 2; n++) _ground.Tell($"share_{n}", Land.SharePictures()[n]);
@@ -258,7 +257,7 @@ public partial class Terrain : Node3D
             _water.Tell("ice_map", Handed.Texture(Image.CreateFromData(wide, high, false, Image.Format.R8, Land.Ice)));
             _water.Tell("floes", Ahead.Load<Texture2D>("res://assets/terrain/floes.webp"));
         }
-        _water.Tell("waves", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
+        TeachWaves(_water);
     }
 
     private void AddGround()
