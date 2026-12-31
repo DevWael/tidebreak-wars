@@ -32,10 +32,12 @@ Download the newest version from the [releases page](https://github.com/DevWael/
 
 | Computer | File | First start |
 | --- | --- | --- |
-| Mac with M1 or newer | `mac-apple` | Right-click the app, then Open |
-| Older Mac | `mac-intel` | Right-click the app, then Open |
+| Mac with M1 or newer | `mac-apple` | See below |
+| Older Mac | `mac-intel` | See below |
 | Windows | `windows` | Start `TidebreakWars.exe` |
 | Linux | `linux` | Start `TidebreakWars.x86_64` |
+
+**First start on a Mac:** the game is not signed by Apple, so the Mac refuses it at first. Open the app once, close the message, then go to *System Settings → Privacy & Security* and press *Open Anyway*. Before macOS 15 a right-click on the app and *Open* is enough. After that it starts like any other app.
 
 **Your first match:** press PLAY, choose a country and Easy, then START. Build a power plant, take the vent beside your base, and make your first tanks. The game shows you the way.
 
@@ -62,6 +64,58 @@ tools/play.sh
 ```
 
 The first start takes some minutes, because the pictures are prepared. If Godot is not in `~/Godot48`, tell the script where it is: `GODOT=/path/to/godot tools/play.sh`.
+
+## Build the game files
+
+This makes the files you can give to somebody else: a zip for each kind of Mac, one for Windows and one for Linux. Any of the three systems can build for all of them.
+
+**Once, before the first build:** install [Godot 4.8, .NET version](https://godotengine.org/download) and the [.NET 10 SDK](https://dotnet.microsoft.com/download). Then open Godot and choose *Editor → Manage Export Templates → Download and Install*.
+
+### All four at once, on a Mac or on Linux
+
+```sh
+tools/release.sh --build
+```
+
+The zips are then in `build/release-VERSION`. The script also needs `python3` and `zip`. If it does not find Godot, tell it where it is: `GODOT=/path/to/godot tools/release.sh --build`.
+
+### One system by hand
+
+In the folder of the game, with `godot` as the path to your Godot program. On a Mac that is usually `/Applications/Godot_mono.app/Contents/MacOS/Godot`. These two lines come first:
+
+```sh
+dotnet build game/TidebreakWars.csproj
+godot --headless --path game --import
+```
+
+Then the one you want:
+
+**Mac**
+
+```sh
+mkdir -p build
+godot --headless --path game --export-release "macOS Apple" ../build/TidebreakWars-mac.zip
+```
+
+For a Mac with an Intel processor write `"macOS Intel"`.
+
+**Windows**
+
+```sh
+mkdir -p build/windows
+godot --headless --path game --export-release "Windows" ../build/windows/TidebreakWars.exe
+```
+
+**Linux**
+
+```sh
+mkdir -p build/linux
+godot --headless --path game --export-release "Linux" ../build/linux/TidebreakWars.x86_64
+```
+
+**If you build on Windows,** use PowerShell and leave out the `-p` after `mkdir`. Take the Godot program that ends in `_console.exe`, so that you see what it does.
+
+The game for the Mac is not signed by Apple. What to do at the first start on another Mac stands under [Play](#play).
 
 ## The project
 
