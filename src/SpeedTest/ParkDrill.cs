@@ -68,6 +68,7 @@ internal static class ParkDrill
                 units.Add(i);
                 if (name == "yard") goal = (at.X, at.Y + world.TypeOf(factory).Deep / 2 + 6);
                 Send(i);
+                if (name != "dock") world.GatherInRows(i, factory, DrillGround.At(goal.X, goal.Y));
                 Run_(name == "dock" ? 8 * Second : 4 * Second);
             }
         }
