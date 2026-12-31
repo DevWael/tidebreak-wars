@@ -92,10 +92,10 @@ Only neighbours are one to two minutes apart. Most of them are not equal: many p
 
 | Map | One against one with bases (96 duels each) | Length | Race for vents (96 each) | Length | Two against two, four places in a row (24 each) | Length |
 | --- | --- | --- | --- | --- | --- | --- |
-| Storm Coast | 2-3 47:46, 3-4 46:47, 4-5 49:46, 5-6 43:52 | 21 to 25 min | 4-5 39:57 | 8 min | 2,3 against 4,5 9:15; 4,5 against 6,7 13:8, 3 open | 33, 34 min |
-| Salt Coast | 4-5 55:41, 6-7 47:48 | 20 to 23 min | 2-4 25:23, 2-8 20:28, 5-7 28:20 (48 each) | 6 to 7 min | 3,4 against 5,6 13:10; 6,7 against 8,1 11:13; 8,1 against 2,3 13:11 | 25 to 33 min |
-| Great Delta | 3-4 52:44, 5-6 51:43, 7-8 53:42 | 18 to 26 min | 2-3 55:41, 3-4 38:58 | 8 to 9 min | 2,3 against 4,5 12:12; 8,1 against 2,3 14:10 | 30, 27 min |
-| Northern Fjords | 3-4 45:51, 6-7 49:47 | 18 to 21 min | 1-2 49:47, 5-6 43:53 | 5 to 6 min | 4,5 against 6,7 13:11 | 29 min |
+| Storm Coast | 1-2 83:77, 3-4 40:44, 4-5 46:38, 5-6 41:41 | about 25 min | 4-5 39:57 | 8 min | 2,3 against 4,5 9:15; 4,5 against 6,7 13:8, 3 open | 33, 34 min |
+| Salt Coast | 4-5 80:95, 5-6 76:79, 6-7 76:94 | about 25 min | 2-4 25:23, 2-8 20:28, 5-7 28:20 (48 each) | 6 to 7 min | 3,4 against 5,6 13:16; 6,7 against 8,1 19:10 | 25 to 33 min |
+| Great Delta | 3-4 55:51, 4-5 55:51, 6-7 46:56 (Medium only) | about 27 min | 2-3 55:41, 3-4 38:58 | 8 to 9 min | 2,3 against 4,5 26:19; 8,1 against 2,3 25:16 | 30, 27 min |
+| Northern Fjords | 1-2 92:62, 2-3 65:92, 7-8 68:89 | about 25 min | 1-2 49:47, 5-6 43:53 | 5 to 6 min | 4,5 against 6,7 34:52 | 29 min |
 | Coral Isles (24 duels each, December 27) | 1-2 14:10, 2-3 10:14, 3-4 13:11, 1-8 9:14 | 18 to 21 min | 4-5 13:11, no other pair is even | 5 min | 1,2 against 3,4 6:6; 2,3 against 4,5 6:6; 7,8 against 1,2 5:6 (12 each, normal sea) | 26 to 31 min |
 | Amber Estuary (December 27; 48 duels each) | 1-2 26:22, 2-3 20:28, 4-5 20:28, 5-6 22:26, 6-7 21:27, 1-8 23:25 | 16 to 19 min | 3-4 11:13 | 6 min | 1,2 against 3,4 7:5; 7,8 against 1,2 5:7 (12 each, normal sea) | 22 to 27 min |
 | Ember Island (December 28; 48 duels each) | 2-3 27:21, 3-4 23:25, 4-5 20:28, 5-6 27:21, 7-8 22:26, 1-8 26:22 | 17 to 19 min | 1-2 29:19, 6-7 24:24, 7-8 23:25 (48 each) | 5 to 6 min | 1,2 against 3,4 14:10; 2,3 against 4,5 13:10; 4,5 against 6,7 12:12; 6,7 against 8,1 11:13; 7,8 against 1,2 11:12; 8,1 against 2,3 10:14 (24 each, normal sea; in the race and here half of them before the last small change of the ramps) | 22 to 31 min |
@@ -103,6 +103,8 @@ Only neighbours are one to two minutes apart. Most of them are not equal: many p
 
 Half of the 96 matches were played before the giants and the new prices of the units came, and half after, with other seeds.
 
+- **The first four maps were counted again on December 31, 2026,** in the usual match of the game (`armies 1v1 ... seats=1-2,7-8`), Medium and Hard together, the unions on both ends equally often. The old pairs were even with the old sea and are not now: on Storm Coast 2-3 was 21:61, on Great Delta 5-6 was 72:38 and 7-8 77:34. Two pairs were even for the places and not for the unions: on Northern Fjords NATO won 116 of 167 on 6-7 and 51 of 173 on 3-4. A player gets one match and not the sum, so these went too, and 7-8 of Storm Coast was not taken (NATO 44 of 150).
+- **On Great Delta 4 and 6 were too weak:** 3 beat 4 by 76:39, 5 beat 4 by 28:11, 7 beat 6 by 32:8. The changes of December 28 had given salvage of nobody to 2, 5, 7 and 8, and to them nothing. Now each has two fields more. 5-6 is still not even for the unions (NATO 35 of 104) and 7-8 is 64:40, so both are out.
 - **No start place next to another is even in the race on Salt Coast** (the best were 2-3 with 67:29 and 3-4 with 26:70). So there is one start place between the two. The way is longer, but the race is not.
 - **Storm Coast has no row that is clearly even** for two against two. The two in the list are the nearest, and they were 29:23 and 31:19 in an older count.
 - **With places to capture** all these pairs stay near even (Medium, slow sea, 48 each): Storm Coast 2-3 21:24, 3-4 28:19, 4-5 18:28, 5-6 26:22; Salt Coast 4-5 24:23, 6-7 23:24; Great Delta 3-4 26:22, 5-6 28:18, 7-8 23:23; Northern Fjords 3-4 19:27, 6-7 28:20.
