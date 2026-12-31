@@ -56,6 +56,8 @@ public partial class Terrain
                 part.Tell("swell_there", 1f);
             }
             _water.Tell("way_map", swell.WaysAt(from));
+            _water.Tell("shelf_map", swell.Shelf);
+            _water.Tell("shelf_there", 1f);
             _swellFrom = from;
         }
         Color top = new Color(Land.Air.SkyTop).SrgbToLinear(), far = new Color(Land.Air.SkyHorizon).SrgbToLinear(), sun = _sunNow.SrgbToLinear();

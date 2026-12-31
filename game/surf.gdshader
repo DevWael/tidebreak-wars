@@ -57,7 +57,7 @@ void fragment() {
 	float grain = mix(jets, drops.r, 0.35 + 0.4 * gone);
 	// Thick at the foot, single jets at the top, and later only drops.
 	float much = (1.12 - 0.62 * h) * (1.0 - pow(side, 2.2)) * smoothstep(1.0, 0.75, h) * mix(1.0, 0.30, smoothstep(0.25, 1.0, gone));
-	float white = smoothstep(1.0 - much, 1.20 - much, grain);
+	float white = smoothstep(0.96 - much, 1.46 - much, grain); // soft: it is made of drops
 	ALBEDO = mix(vec3(0.56, 0.66, 0.69), vec3(0.90, 0.94, 0.95), smoothstep(0.0, 0.45, grain - 1.0 + much)) * light * mix(vec3(1.0), vec3(0.80, 0.90, 1.0), weather_falls.z);
-	ALPHA = min(strong * 1.6, 1.0) * white * smoothstep(0.0, 0.08, age) * (1.0 - gone * gone) * 0.88;
+	ALPHA = min(strong * 1.6, 1.0) * white * smoothstep(0.0, 0.08, age) * (1.0 - gone * gone) * mix(0.92, 0.55, h);
 }
