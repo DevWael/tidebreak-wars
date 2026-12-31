@@ -116,9 +116,9 @@ public partial class Effects
             float breath = 0.9f + 0.2f * _random.NextSingle();
             Add(Kind.Beam, from, to - from, 0.62f * breath, 0, 0.30f, dress.Shot * 0.55f);
             Add(Kind.Beam, from, to - from, 0.24f * breath, 0, 0.27f, Pale(dress.Shot, 0.7f));
-            Glares(Glare.Cross, from, 2.6f * breath, dress.Shot, life: 0.26f);
+            Glares(Glare.Cross, from, 1.7f * breath, dress.Shot, life: 0.26f);
             Glares(Glare.Splinters, to, 2.6f * breath, dress.Shot, life: 0.22f);
-            Add(Kind.Light, from, Vector3.Zero, 5.5f, 0, 0.30f, dress.Shot * 0.5f);
+            Add(Kind.Light, from, Vector3.Zero, 4f, 0, 0.30f, dress.Shot * 0.32f);
             Add(Kind.Light, to, Vector3.Zero, 3.4f, 0, 0.30f, dress.Shot * 0.6f);
             Sparks(to, Some(3), 8, Pale(dress.Shot, 0.6f));
             return;
