@@ -1,6 +1,6 @@
 {
   "title": "Amber Estuary",
-  "about": "A river mouth in the cold north. In low water tanks cross the mud and the ice.",
+  "about": "A river mouth in the cold north. At low water tanks cross the mud and the ice.",
   "practice": false,
   "mirror": false,
   "wet": true,
@@ -55,11 +55,11 @@
     {"name": "Raftsmen's Bridge", "from": [1499500, 856075], "to": [1499820, 918858], "wide": 16000, "deck": 3720}
   ],
   "lands": [
-    ["River mud", "Dry in low water, slow for tanks. Ships only in high water."],
-    ["Sea ice", "It carries tanks in low water. When the sea rises it breaks."],
-    ["Salt marsh", "The sea covers it in high water. Then ships sail there."],
+    ["River mud", "Dry at low water, slow for tanks. Ships only at high water."],
+    ["Sea ice", "It carries tanks at low water. When the sea rises it breaks."],
+    ["Salt marsh", "The sea covers it at high water. Then ships sail there."],
     ["Larch forest", "Hides units. Slow, and no hovercraft."],
     ["Ring road", "Dry at every tide. Where fire breaks its bridge, ships get through."],
-    ["Fortresses", "Each has a gap in its wall that opens in low water."]
+    ["Fortresses", "Each has a gap in its wall that opens at low water."]
   ]
 }

@@ -1,6 +1,15 @@
 # Texts of the game that the wiki's writers stumbled over
 
-Found on December 31, 2026 while every page of the wiki was held against the tables and the code ([wiki-style.md](wiki-style.md)). Nothing of this was changed in the game: it is a list for whoever works on its texts. New English needs new lines in all languages.
+Found on December 31, 2026 while every page of the wiki was held against the tables and the code ([wiki-style.md](wiki-style.md)), and **repaired the same evening** in `data/game` and `data/maps`, with their lines in all twelve other languages. None of them is spoken by a recorded voice. The tables below say what stood there and why it changed; the words in the game are sometimes shorter than the column "Better".
+
+Decided on the way:
+
+- The Lammergeier flies at 18 m, so "soldiers with rifles" was wrong there too.
+- "One in a match" of the giants became "You can build only one in a match". The other languages said it well already.
+- A unit that everybody can shoot at says "All enemies" on every card now. The Stork had a word of its own.
+- Not changed: `stork` and `hearthlight` job ("near it" is plain enough).
+- Texts in the code that say "in high water" (a hint while it loads, the medals, How to play, building on low ground) are still so. They are not on this list, and tests look for some of them.
+- What `data/maps` says about the land is only shown in the wiki, so it has no other languages.
 
 ## Wrong: the card says something the rules do not
 

@@ -25,10 +25,10 @@ Mangrove and jungle hide soldiers. Tanks can't enter mangrove at all and are ver
 |  |  |
 | --- | --- |
 | **Coral reef** | Dry at low water, slow for tanks. Ships only at high water. |
-| **Deep pools** | They never fall dry. Ships in them wait for high water. |
+| **Deep pools** | They never dry out. Ships in them wait for high water. |
 | **Mangrove** | Hides units. No tanks and no ships. |
 | **Jungle** | Hides units. Very slow, and no hovercraft. |
-| **Hills and limestone** | Nobody gets up there. |
+| **Hills and limestone** | Nobody can climb them. |
 | **Fortresses** | Each has a gap in its wall that opens at low water. |
 
 ## Forts

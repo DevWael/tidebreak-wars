@@ -26,7 +26,7 @@ Shield Packs are strong against soldiers and weak against tanks, and Swim Vests 
 | **Dust Wheels** | [Ukraine](Ukraine) | 1,000 | [Radar Uplink](Radar-Uplink) | Light vehicles raise dust: 28% of shots at them miss |
 | **Shock Shells** | [Russia](Russia) | 900 | [Tech Works](Tech-Works) | Shots of tanks hurt every enemy within 7 m of the target |
 | **Spare Parts** | [China](China) | 1,000 | [Tech Works](Tech-Works) | A lost vehicle gives 20% of its price back |
-| **Sun Dishes** | [Egypt](Egypt) | 1,000 | [Tech Works](Tech-Works) | Who is hit by a vehicle shoots 40% slower |
+| **Sun Dishes** | [Egypt](Egypt) | 1,000 | [Tech Works](Tech-Works) | Units hit by a vehicle shoot 40% slower |
 | **Leaf Nets** | [North Korea](North-Korea) | 800 | [Tech Works](Tech-Works) | Vehicles that stand still are hard to see. First shot: +80% damage |
 | **Wing Drones** | [Iran](Iran) | 1,000 | [Tech Works](Tech-Works) | A small drone flies beside each vehicle and shoots too |
 
