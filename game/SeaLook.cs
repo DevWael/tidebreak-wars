@@ -1,0 +1,106 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Development only: pictures of the sea, always the same places at the same moments, so that two versions can be laid side by side.
+/// --sea-look=FOLDER --map=NAME --at="SECOND,X,Z,ZOOM,NAME[,TURN[,storm]];..." in order of time, --night or --dusk, and --ships="TYPE,X,Z,TO X,TO Z;..." lets ships go
+/// 18 seconds before the first picture. Nobody plays. NAME*8 takes eight pictures, one for each half second. See tools/sea.sh.
+/// </summary>
+public sealed partial class SeaLook(Main main, string folder) : Node
+{
+    private static string Option(string name, string normal = "") => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..] ?? normal; // no text
+
+    public override async void _Ready()
+    {
+        try { await Run(); }
+        catch (Exception problem) { GD.PrintErr(problem); }
+        System.Environment.Exit(0); // it only takes pictures, so nothing has to be put away
+    }
+
+    private async Task Run()
+    {
+        string[] all = OS.GetCmdlineUserArgs();
+        MatchSetup setup = MatchSetup.Bases(3, null, null).With("usa", "russia") with { Map = Main.WantedMap ?? "Storm Coast", Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal }; // no text
+        if (all.Contains("--night")) setup = setup with { Hour = DayChoice.Night };
+        if (all.Contains("--dusk")) setup = setup with { Hour = DayChoice.Dusk };
+        (GetViewport().Disable3D, RenderingServer.RenderLoopEnabled) = (true, false); // nothing is drawn while the time goes by. This needs --fixed-fps
+        Battle battle = main.StartMatch(setup, open: true);
+        World world = battle.Match.World;
+        battle.HideHud();
+        bool sailed = false;
+        foreach (string[] view in Option("at").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(v => v.Split(',')))
+        {
+            int tick = (int)(view[0].ToFloat() * Tide.TicksPerSecond);
+            float[] n = [.. view.Skip(1).Take(3).Select(w => w.ToFloat())];
+            WeatherView.Forced = view.Contains("storm") ? (WeatherKind.Rain, 90, false) : null; // no text
+            battle.LookFrom(new Vector2(n[0], n[1]), n[2], view.Length > 5 ? view[5].ToFloat() : 0);
+            string[] ships = sailed ? [] : Option("ships").Split(';', StringSplitOptions.RemoveEmptyEntries);
+            int early = ships.Length > 0 ? 18 * Tide.TicksPerSecond : 30;
+            if (tick - battle.TickNow > early) battle.SkipTo(tick - early);
+            foreach (string[] one in ships.Select(s => s.Split(',')))
+            {
+                int Cell(int first) => world.Map.CellAt((int)(one[first].ToFloat() * 1000), (int)(one[first + 1].ToFloat() * 1000));
+                int unit = world.Add(world.Types.Find(one[0]), 0, Cell(1), quietly: true);
+                if (unit < 0) { GD.Print($"no room for {one[0]}"); continue; }
+                var way = new Vector2(one[3].ToFloat() - one[1].ToFloat(), one[4].ToFloat() - one[2].ToFloat()).Normalized() * 1000;
+                (world.FaceX[unit], world.FaceY[unit]) = ((int)way.X, (int)way.Y);
+                battle.Match.Give(new Command(0, OrderKind.Move, Cell(3), -1, [world.IdOf(unit)]));
+                sailed = true;
+            }
+            while (battle.TickNow < tick - 0.01)
+            {
+                await Frame();
+                battle.RunTo(Math.Min(tick, battle.TickNow + 1));
+            }
+            await Take(battle, view[4]);
+        }
+        // --serve: it stays, and takes pictures again whenever FOLDER/go appears: first line a folder, second line views. The shaders are read anew, so a change is seen within seconds.
+        while (all.Contains("--serve")) // no text
+        {
+            System.Threading.Thread.Sleep(150);
+            await Frame();
+            if (!System.IO.File.Exists($"{folder}/go")) continue;
+            string[] lines = System.IO.File.ReadAllLines($"{folder}/go");
+            System.IO.File.Delete($"{folder}/go");
+            if (lines.Length < 2) return;
+            foreach (string name in (ReadOnlySpan<string>)["sea.gdshaderinc", "water.gdshader", "surf.gdshader", "hull_wave.gdshader"])
+            {
+                string code = System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://" + name));
+                if (name.EndsWith("inc")) GD.Load<ShaderInclude>("res://" + name).Code = code; else GD.Load<Shader>("res://" + name).Code = code;
+            }
+            string to = folder;
+            folder = lines[0];
+            System.IO.Directory.CreateDirectory(folder);
+            foreach (string[] view in lines[1].Split(';', StringSplitOptions.RemoveEmptyEntries).Select(v => v.Split(',')))
+            {
+                WeatherView.Forced = view.Contains("storm") ? (WeatherKind.Rain, 90, false) : null; // no text
+                battle.LookFrom(new Vector2(view[1].ToFloat(), view[2].ToFloat()), view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
+                battle.Ground.HeldLevel = view.FirstOrDefault(v => v.StartsWith('l')) is { } level && view[4] != level ? level[1..].ToFloat() : null;
+                for (int f = 0; f < (view.Contains("storm") ? 40 : 3); f++) await Frame(); // the weather comes
+                await Take(battle, view[4]);
+            }
+            System.IO.File.WriteAllText($"{folder}/done", "");
+            folder = to;
+        }
+    }
+
+    private async Task Take(Battle battle, string wanted)
+    {
+        string[] name = wanted.Split('*');
+        int count = name.Length > 1 ? name[1].ToInt() : 1;
+        for (int p = 0; p < count; p++)
+        {
+            if (p > 0) for (int t = 0; t < 10; t++) { await Frame(); battle.RunTo(battle.TickNow + 1); }
+            (GetViewport().Disable3D, RenderingServer.RenderLoopEnabled) = (false, true);
+            ulong from = Time.GetTicksMsec();
+            for (int f = 0; f < 5; f++) await Frame();
+            GetViewport().GetTexture().GetImage().SavePng($"{folder}/{name[0]}{(count > 1 ? $"-{p}" : "")}.png");
+            (GetViewport().Disable3D, RenderingServer.RenderLoopEnabled) = (true, false);
+            GD.Print($"{name[0]}: level {battle.WaterLevel:F2}, {(Time.GetTicksMsec() - from) / 5} ms for a picture");
+        }
+    }
+
+    private async Task Frame() => await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+}

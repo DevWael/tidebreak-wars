@@ -7,7 +7,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 // Water that a crest throws up where it hits a cliff, a wall or a rock. The pieces stand still all over the steep shore (SeaLife.cs puts them there
 // once); each one asks the swell when its crest comes, and bursts at that moment. So the spray fits the waves, and nobody has to reckon it in every picture.
 // COLOR: how squarely the swell hits this shore, a number of its own, the way from the land to the sea (x and z, 0.5 is none).
-uniform sampler2D foam_map : filter_linear_mipmap, repeat_enable;
+uniform sampler2D sea_foam : filter_linear_mipmap, repeat_enable;
 uniform vec4 world;
 uniform float level;
 uniform vec3 light = vec3(1.0);
@@ -46,7 +46,7 @@ void vertex() {
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
-	float drops = texture(foam_map, UV * 0.70 + luck * vec2(7.0, 3.0)).r, gone = age / 1.7;
+	float drops = texture(sea_foam, UV * 0.11 + luck * vec2(7.0, 3.0)).r, gone = age / 1.7;
 	ALBEDO = vec3(0.86, 0.91, 0.92) * light;
 	ALPHA = strong * smoothstep(1.0, 0.15, length(p) + 0.35 * (0.5 - drops)) * smoothstep(0.0, 0.10, age) * (1.0 - gone * gone) * smoothstep(gone * 0.7, gone * 0.7 + 0.5, drops + 0.5) * 0.9;
 }

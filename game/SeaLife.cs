@@ -48,7 +48,7 @@ public sealed partial class SeaLife : Node3D
         var foam = GD.Load<Texture2D>("res://assets/terrain/foam.webp");
         var wade = new ShaderMaterial { Shader = GD.Load<Shader>("res://wade.gdshader"), RenderPriority = 1 };
         wade.Tell("foam_map", foam);
-        _surf.Tell("foam_map", foam);
+        _surf.Tell("sea_foam", GD.Load<Texture2D>("res://assets/terrain/sea_foam.webp"));
         terrain.Teach(_surf);
         _wades = new Throng(Throng.Empty(new PlaneMesh { Size = Vector2.One }));
         Aabb all = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(740, 180, 676));
