@@ -25,7 +25,13 @@ public partial class Battle
 
     private void LeaveTrails()
     {
-        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] is not (Mover.Fixed or Mover.Foot or Mover.Air)) _terrain.Trails.Follow(i, Now.Kind[i], Match.World.Types[Now.Type[i]].Speed, Now.Place[i], Now.Heading[i], WaterLevel, Match.World.Types[Now.Type[i]].Reach / 1000f, Now.Depths[i] == Depth.Under, Now.Kind[i] == Mover.Ship ? _sailing.HullOf(Match.World.Types[Now.Type[i]]) : default, UnitModels.TracksOf(Match.World.Types[Now.Type[i]]).Wide, UnitModels.TracksOf(Match.World.Types[Now.Type[i]]).Broad, UnitModels.RollsOf(Match.World.Types[Now.Type[i]]) is { Wheels.Length: > 0 });
+        for (int i = 0; i < Now.Count; i++)
+        {
+            if (!Now.Alive[i] || Now.Kind[i] is Mover.Fixed or Mover.Foot or Mover.Air) continue;
+            UnitType type = Match.World.Types[Now.Type[i]];
+            (float wide, float broad, bool rolls) = UnitModels.TracksOf(type);
+            _terrain.Trails.Follow(i, Now.Kind[i], type.Speed, Now.Place[i], Now.Heading[i], WaterLevel, type.Reach / 1000f, Now.Depths[i] == Depth.Under, Now.Kind[i] == Mover.Ship ? _sailing.HullOf(type) : default, wide, broad, rolls);
+        }
         for (int i = 0; i < Now.Count; i++)
             if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && Match.World.Types[Now.Type[i]] is { Wide: > 3 } built && Now.Place[i].Y > WaterLevel) _terrain.Trails.Wear(i, Now.Place[i], built.Wide * 2, built.Deep * 2);
         // The water boils over what just sank.

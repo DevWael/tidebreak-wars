@@ -18,7 +18,7 @@ public partial class SelfTest
         AddChild(units);
         var effects = new Effects(land) { Ground = map };
         AddChild(effects);
-        var alive = new Alive(land, map, units, effects);
+        var alive = new Alive(land, map, units, effects, match.World.Types.All.Count);
         AddChild(alive);
         await Frames(2);
         double clock = 0;
