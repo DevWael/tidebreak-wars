@@ -38,7 +38,7 @@ One is useful, and with two you can keep one in the air while the other reloads.
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Guns of the dragon | 220 | 165 | 110 | 165 | 132 | **330** |
+| Guns of the dragon | **220** | 165 | 110 | 165 | 132 | 165 |
 
 - Flies as a group of 7
 - Flies 18 m above the ground

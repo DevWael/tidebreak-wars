@@ -30,7 +30,7 @@ It stops working when the sea comes in.
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Field gun | 49 | 36 | 24 | 36 | 29 | **73** |
+| Field gun | **49** | 36 | 24 | 36 | 29 | 36 |
 
 - Lasts 50 s
 

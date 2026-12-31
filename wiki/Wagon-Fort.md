@@ -43,7 +43,7 @@ It drowns like any other vehicle. A fort at a vent on low ground has to pack up 
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Wagon guns | 56 | 42 | 28 | 42 | 33 | **83** |
+| Wagon guns | **56** | 42 | 28 | 42 | 33 | 42 |
 
 - Friends within 13 m: direct shots do 45% less damage
 - Each other one within 15 m takes 14% off a direct hit (three count at most)

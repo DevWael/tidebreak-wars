@@ -41,7 +41,7 @@ It doesn't mind being caught in a channel at low water, as the beam still works,
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Noon mirror | 69 | 92 | **115** | 92 | 92 |
+| Noon mirror | 69 | 92 | **115** | 92 | **115** |
 
 - Noon mirror: each shot at the same target does 8% more, up to 3 times
 - At high water its weapons have 25% more range

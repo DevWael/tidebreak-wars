@@ -39,7 +39,7 @@ Neither the ship nor its links can shoot at aircraft, so sail with a [Bristler](
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Chain of guns | 96 | 72 | 48 | 72 | **144** |
+| Chain of guns | **96** | 72 | 48 | 72 | 72 |
 
 - Breaks into 3 smaller ships that fight on
 - At high water its weapons have 25% more range

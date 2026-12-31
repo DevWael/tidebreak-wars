@@ -34,7 +34,7 @@ The Mast only has two places. Against a player who builds anti-air everywhere, a
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Hand bombs | 271 | 204 | 136 | 204 | **407** |
+| Hand bombs | **271** | 204 | 136 | 204 | 204 |
 
 - Flies as a group of 2
 - Flies 8 m above the ground

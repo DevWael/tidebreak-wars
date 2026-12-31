@@ -42,7 +42,7 @@ They count as soldiers, so they swim and don't drown. They're very slow at it, t
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Thrown charge | 65 | 49 | 33 | 49 | **98** |
+| Thrown charge | **65** | 49 | 33 | 49 | 49 |
 
 - 2 to a squad
 - Can shoot on the move

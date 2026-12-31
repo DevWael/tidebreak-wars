@@ -41,7 +41,7 @@ It's a slow ship with 3,200 health that costs 2,700. On maps where the fighting 
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Keep guns | 65 | 49 | 32 | 49 | **98** |
+| Keep guns | **65** | 49 | 32 | 49 | 49 |
 
 - When the water leaves, it settles on the ground and takes 50% less damage
 - Settled, it reloads in 60% of the usual time

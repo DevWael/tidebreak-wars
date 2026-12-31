@@ -17,11 +17,11 @@ This is how much of a shot gets through, depending on what it hits. Bullets do a
 
 |  | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Bullets** | **100%** | 60% | 25% | 25% | **100%** | 25% |
+| **Bullets** | **100%** | 60% | 25% | 25% | **100%** | 6% |
 | **Armour-piercing** | 25% | **100%** | **100%** | **100%** | **100%** | 75% |
-| **Explosive** | 100% | 75% | 50% | 75% | 60% | **150%** |
-| **Fire** | **150%** | 75% | 35% | 40% | 25% | 125% |
-| **Energy** | 75% | 100% | **125%** | 100% | 75% | 100% |
+| **Explosive** | **100%** | 75% | 50% | 75% | 60% | 75% |
+| **Fire** | **150%** | 75% | 35% | 40% | 25% | 44% |
+| **Energy** | 75% | 100% | **125%** | 100% | 75% | **125%** |
 
 Armour-piercing shells are the reason a [Bulwark](Bulwark) struggles with infantry. Explosives do the most to buildings, which is why artillery and bombers take a base apart faster than tanks do.
 
@@ -110,16 +110,16 @@ Read them as a list of candidates. The [Blade Dancer](Blade-Dancer) tops nearly 
 
 |  |  | Damage per second for every 1,000 money |
 | --- | --- | --- |
-| **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (382), [Wind Rider](Wind-Rider) (258), [Shield Bearer](Shield-Bearer) (142) |
-| **NATO** | Vehicles | [Wagon Fort](Wagon-Fort) (128), [Strider](Strider) (114), [Gun Truck](Gun-Truck) (96) |
-| **NATO** | Aircraft | [Cloudbreaker](Cloudbreaker) (100), [Shrike](Shrike) (38), [Hammerhead](Hammerhead) (30) |
-| **NATO** | Ships | [Coxswain](Coxswain) (265), [Ricochet](Ricochet) (152), [Seawall](Seawall) (58) |
-| **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (125), [Windmill Coil](Windmill-Coil) (64), [Lens Tower](Lens-Tower) (57) |
-| **Soviet Union** | Soldiers | [Mole](Mole) (210), [Stoker](Stoker) (175), [Frost Walker](Frost-Walker) (96) |
-| **Soviet Union** | Vehicles | [Mule](Mule) (141), [Sea Tigers](Sea-Tigers) (128), [Drone Truck](Drone-Truck) (119) |
-| **Soviet Union** | Aircraft | [Iron Zeppelin](Iron-Zeppelin) (80), [Boar](Boar) (69), [Storm Glider](Storm-Glider) (31) |
-| **Soviet Union** | Ships | [Black Ice](Black-Ice) (86), [Pike](Pike) (77), [Ninelink](Ninelink) (76) |
-| **Soviet Union** | Defences | [Fire Gate](Fire-Gate) (175), [Firework Battery](Firework-Battery) (77), [Pillbox](Pillbox) (60) |
+| **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (478), [Wind Rider](Wind-Rider) (129), [Sky Trooper](Sky-Trooper) (122) |
+| **NATO** | Vehicles | [Skiff Lancer](Skiff-Lancer) (89), [Wagon Fort](Wagon-Fort) (64), [Strider](Strider) (57) |
+| **NATO** | Aircraft | [Cloudbreaker](Cloudbreaker) (50), [Shrike](Shrike) (38), [Hammerhead](Hammerhead) (30) |
+| **NATO** | Ships | [Coxswain](Coxswain) (108), [Ricochet](Ricochet) (76), [Lamplighter](Lamplighter) (36) |
+| **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (156), [Windmill Coil](Windmill-Coil) (80), [Lens Tower](Lens-Tower) (71) |
+| **Soviet Union** | Soldiers | [Frost Walker](Frost-Walker) (120), [Mole](Mole) (105), [Grenadiers](Grenadiers) (96) |
+| **Soviet Union** | Vehicles | [Sun Chariot](Sun-Chariot) (97), [Mule](Mule) (70), [Sea Tigers](Sea-Tigers) (64) |
+| **Soviet Union** | Aircraft | [Iron Zeppelin](Iron-Zeppelin) (40), [Storm Glider](Storm-Glider) (39), [Boar](Boar) (35) |
+| **Soviet Union** | Ships | [Black Ice](Black-Ice) (108), [Noonday](Noonday) (70), [Splinter](Splinter) (57) |
+| **Soviet Union** | Defences | [Fire Gate](Fire-Gate) (61), [Pillbox](Pillbox) (60), [Storm Coil](Storm-Coil) (53) |
 
 ## Where they stand matters too
 

@@ -41,6 +41,6 @@ Behind something tanks can't climb. A truck has 460 health and can't hit anythin
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Attack drones | 67 | 51 | 34 | 51 | **101** |
+| Attack drones | **67** | 51 | 34 | 51 | 51 |
 
 ![Drone Truck from the side, the front and above](images/plan-drone-truck.webp)

@@ -41,7 +41,7 @@ High water is when they're most useful. Swimming soldiers can't hold a vent and 
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Gun of cold | 36 | 48 | **60** | 48 | 48 |
+| Gun of cold | 36 | 48 | **60** | 48 | **60** |
 
 - Gun of cold: the target: slower with every moment in the cold
 - Walks over water

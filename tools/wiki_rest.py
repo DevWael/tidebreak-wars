@@ -5,7 +5,7 @@ import shutil
 
 import wiki
 from wiki import (ABILITIES, AIMS, COUNTRIES, IMAGES, OTHERS, PAGES, POWERS, ROOT, TABS, UNIONS, UNITS, UPGRADES, WEAPONS, WORDS, borrow, image, number, paged, picture, polish, problems, seconds, table, to)
-from wiki_pages import KINDS, army_link, damage_table, per_second, reach, tidy, traits, union_of, weapon_rules
+from wiki_pages import KINDS, against_walls, army_link, damage_table, per_second, reach, tidy, traits, union_of, weapon_rules
 
 PLAIN = ["First match", "The sea", "Tips", "Keys", "Questions", "Big weapons", "Giants", "Powers", "Special abilities", "Weapons", "Upgrades", "What beats what", "Coasts", "Wild land", "Places to capture", "Ways to play", "Missions", "Weather"]
 COASTS = {"storm-coast": "wild-ghost-ship", "salt-coast": "wild-sand", "great-delta": "wild-great-delta", "fjords": "wild-rockfall", "coral": "wild-whirlwind", "estuary": "wild-forest-fire", "ember": "wild-volcano-2-wakes", "sunken": ""}
@@ -64,8 +64,9 @@ def matrix(_, __):
     kinds = ["infantry", "light", "heavy", "hull", "air", "structure"]
     lines = []
     for name, d in wiki.DAMAGE.items():
-        most = max(int(d[k]) for k in kinds)
-        lines.append((f"**{KINDS[name].capitalize()}**", *(f"**{d[k]}%**" if int(d[k]) == most else f"{d[k]}%" for k in kinds)))
+        gets = {k: against_walls(d) if k == "structure" else int(d[k]) for k in kinds}
+        most = max(gets.values())
+        lines.append((f"**{KINDS[name].capitalize()}**", *(f"**{gets[k]:.0f}%**" if gets[k] == most else f"{gets[k]:.0f}%" for k in kinds)))
     return rows(["", *(AIMS[k].capitalize() + ">" for k in kinds)], lines)
 
 

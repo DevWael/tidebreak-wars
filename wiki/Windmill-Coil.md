@@ -33,7 +33,7 @@ With 1,200 health it's easily broken by artillery, and the electricity goes with
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lightning | 43 | 58 | **72** | 58 | 58 |
+| Lightning | 43 | 58 | **72** | 58 | **72** |
 
 - Lightning: jumps to 2 more targets, each within 18 m of the last
 

@@ -41,7 +41,7 @@ When the tide goes out it needs a long, wide channel or a way home. In a narrow 
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Skipping guns | 86 | 64 | 43 | 64 | 52 | **129** |
+| Skipping guns | **86** | 64 | 43 | 64 | 52 | 64 |
 
 - At full speed, torpedoes, harpoons and snares pass underneath it
 - At high water its weapons have 25% more range

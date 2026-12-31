@@ -43,6 +43,6 @@ A [Lightkeeper](Lightkeeper) burns some of each salvo out of the air, and a [Shi
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Rocket battery | 74 | 56 | 37 | 56 | **112** |
+| Rocket battery | **74** | 56 | 37 | 56 | 56 |
 
 ![Thunderhead from the side, the front and above](images/plan-thunderhead.webp)

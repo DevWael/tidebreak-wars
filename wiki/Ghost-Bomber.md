@@ -44,7 +44,7 @@ Scout drones doing a full sweep can find it early. Radar can't. It's a poor choi
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Guided bombs | 378 | 283 | 189 | 283 | **567** |
+| Guided bombs | **378** | 283 | 189 | 283 | 283 |
 
 - Flies 22 m above the ground
 - Needs a free place on an airfield

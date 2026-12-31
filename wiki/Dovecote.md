@@ -43,7 +43,7 @@ There's no other weapon on board and nothing it can do against a boat that has c
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Dive drones | 45 | 34 | 23 | 34 | 27 | **68** |
+| Dive drones | **45** | 34 | 23 | 34 | 27 | 34 |
 
 - At high water its weapons have 25% more range
 

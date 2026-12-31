@@ -49,7 +49,7 @@ Pull damaged tanks out early. The [War Hangar](War-Hangar) repairs anything park
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lance cannon | 36 | 48 | **60** | 48 | 48 |
+| Lance cannon | 36 | 48 | **60** | 48 | **60** |
 
 - Can crush enemy soldiers
 

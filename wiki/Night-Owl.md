@@ -42,7 +42,7 @@ It's useless against moving targets, and it needs 15 seconds on the [Airfield](A
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Silent bombs | 467 | 350 | 233 | 350 | **700** |
+| Silent bombs | **467** | 350 | 233 | 350 | 350 |
 
 - Flies 20 m above the ground
 - Needs a free place on an airfield

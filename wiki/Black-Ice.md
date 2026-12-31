@@ -41,7 +41,7 @@ It has most to fear from submarines and aircraft. [Morays](Moray) fire from 66 m
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Ice lance | 81 | 108 | **135** | 108 | 108 |
+| Ice lance | 81 | 108 | **135** | 108 | **135** |
 
 - Within 42 m, enemies: ice grows on its hull
 - At high water its weapons have 25% more range

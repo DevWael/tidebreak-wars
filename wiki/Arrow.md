@@ -40,7 +40,7 @@ It costs 2,400, has 420 health and spends 45 seconds on the ground after each bo
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Arrow bomb | 760 | 570 | 380 | 570 | **1140** |
+| Arrow bomb | **760** | 570 | 380 | 570 | 570 |
 
 - Flies 36 m above the ground
 - Needs a free place on an airfield

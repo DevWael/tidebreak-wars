@@ -39,9 +39,9 @@ Its torpedoes hit nothing on land, although a [Naval Yard](Naval-Yard) or [Harpo
 **Strong against:** big ships  
 **Weak against:** coxswain, tanks, drones
 
-| Damage per second | Ships | Buildings |
-| --- | ---: | ---: |
-| Night torpedoes | **46** | 34 |
+| Damage per second | Ships |
+| --- | ---: |
+| Night torpedoes | **46** |
 
 - Hidden until it shoots or an enemy comes within 34 m
 - Can put up a Snare

@@ -37,8 +37,8 @@ Don't build a whole fleet of these. The gun reaches 50 m, almost no base is that
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 35 mm gun | 72 | 54 | 36 | 54 | 43 | **108** |
-| Rocket charges | — | — | — | **32** | — | 24 |
+| 35 mm gun | **72** | 54 | 36 | 54 | 43 | 54 |
+| Rocket charges | — | — | — | **32** | — | — |
 
 - Its sonar finds submarines within 50 m
 - At high water its weapons have 25% more range

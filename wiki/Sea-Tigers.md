@@ -40,7 +40,7 @@ A [Gull Drone](Gull-Drone) on a sweep finds them from further away. If the enemy
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Boarding guns and charges | 68 | 51 | 34 | 51 | **101** |
+| Boarding guns and charges | **68** | 51 | 34 | 51 | 51 |
 
 - Hidden until it shoots or an enemy comes within 50 m
 

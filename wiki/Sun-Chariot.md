@@ -40,7 +40,7 @@ It can't swim, but at this speed you can leave the flats later than anyone else.
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Beam of the sun | 44 | 58 | **73** | 58 | 58 |
+| Beam of the sun | 44 | 58 | **73** | 58 | **73** |
 
 - Can shoot on the move
 

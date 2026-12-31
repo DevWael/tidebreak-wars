@@ -44,7 +44,7 @@ It needs two and a half metres of water to dive. When the tide goes out the crew
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Torpedoes | — | — | — | **65** | 49 |
+| Torpedoes | — | — | — | **65** | — |
 | Deck gun | 12 | **48** | **48** | **48** | 36 |
 
 - Under water, enemies only notice it within 15 m, or with sonar

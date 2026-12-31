@@ -37,7 +37,7 @@ The crews have only 180 health and stand right next to a target. Put them on the
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lightning | 33 | 45 | **56** | 45 | 45 |
+| Lightning | 33 | 45 | **56** | 45 | **56** |
 
 - Lightning: jumps to 3 more targets, each within 18 m of the last
 

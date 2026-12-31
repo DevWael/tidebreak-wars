@@ -38,6 +38,6 @@ Nothing closer than 50 m can be hit, and with 1,300 health it won't last once a 
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 320 mm shells | 38 | 29 | 19 | 29 | **57** |
+| 320 mm shells | **38** | 29 | 19 | 29 | 29 |
 
 ![Siege Mortar from the side, the front and above](images/plan-siege-mortar.webp)

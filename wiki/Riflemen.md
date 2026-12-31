@@ -44,7 +44,7 @@ If you play the [United States](United-States), an orange robot dog trots along 
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Assault rifles | **23** | 14 | 6 | 6 | **23** | 6 |
+| Assault rifles | **23** | 14 | 6 | 6 | **23** | 1 |
 
 - 3 to a squad
 

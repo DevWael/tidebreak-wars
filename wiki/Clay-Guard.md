@@ -37,7 +37,7 @@ Computers get back only about half their price in kills. Two or three groups ahe
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Clay crossbows | 57 | 43 | 29 | 43 | **86** |
+| Clay crossbows | **57** | 43 | 29 | 43 | 43 |
 
 - A group of 3
 - Tanks can't crush them

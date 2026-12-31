@@ -42,7 +42,7 @@ They have 320 health, and a [Mule](Mule) or any artillery that finds them ends i
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Marking rifles | **28** | 16 | 7 | 7 | **28** | 7 |
+| Marking rifles | **28** | 16 | 7 | 7 | **28** | 2 |
 
 - Marking rifles: the target: takes +25% damage
 - 2 to a squad
