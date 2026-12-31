@@ -145,6 +145,7 @@ public partial class Firsts(Main main, string parts) : Node
         }
         if (part == "steps") Graphics.Adapts = true; // no text
         if (part == "start") Main.Curtains = true; // no text
+        if (OS.GetCmdlineUserArgs().Contains("--setup")) GD.Print($"SETUP {setup} PLAYERS {string.Join("; ", setup.Players)}"); // to play the same match in the speed test of the rules // no text
         await main.TimeLoading(map, setup);
         _battle = main.Running!;
         _counts = true;
@@ -403,6 +404,7 @@ public partial class Firsts(Main main, string parts) : Node
     {
         _counts = false;
         _battle.State.MakeReady(); // as while a match loads
+        if (OS.GetCmdlineUserArgs().Contains("--setup")) foreach (int tick in (int[])[0, 1, 20, 60]) { _battle.SkipTo(tick); GD.Print($"PRINT {_battle.Match.World.Tick} {_battle.Match.Fingerprint():X16}"); } // no text
         _battle.SkipTo((int)(Option("from", "10").ToFloat() * 60 * Tide.TicksPerSecond)); // no text
         if (Option("latency", "") is not "" and var latency) System.Runtime.GCSettings.LatencyMode = Enum.Parse<System.Runtime.GCLatencyMode>(latency); // no text
         Engine.MaxFps = 60;
