@@ -306,6 +306,21 @@ A unit that is lost counts for 300 points here, and a hull inside another one fo
 - **Out of the front.** On the maps with left and right exchanged (Nile Delta, Bay of the Mount) the new units of the second player left the factory through the back. They now leave by the front, as those of the first player do.
 - **When the sea comes** a unit looks for a free level place, as before. If there is none, it takes any dry place with some room, on a slope too, and in the end a tighter one. Before, it found nothing, stood still and drowned a few metres from dry ground.
 
+### Does it change matches, and what does it cost?
+
+With against without, Hard on both sides:
+
+| | With | Without | Open after an hour |
+|---|---|---|---|
+| Nile Delta | 22 | 18 | 0 |
+| Storm Coast | 17 | 19 | 4 |
+
+- **Matches:** no side is stronger. Earlier states of these rules played 160 more, 86 won with and 71 without: also within luck, with a small lean to those who have them.
+- **Movement drills:** 3,494 points, 3,498 before.
+- **A tick** costs 1.2 % more on average (± 0.5), mostly from three of 24 measurements in which the computers did something else in one of the two copies. The others are at 0 to 1 %.
+- **Missions:** all are won as often as before, within luck, on Easy, Hard and Admiral.
+- **Not reached:** two fleets of large ships that pass each other in the mouth of a harbour take longer than before. On a shoal with 45 vehicles 7 still drown. In a bay without a way out the ships that find no berth lie close together, as before.
+
 ## The drills
 
 | Drill | How many | What happens |
