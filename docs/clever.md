@@ -1,6 +1,6 @@
 # A computer that thinks
 
-What was wanted stands in [next/clever.md](next/clever.md). First we looked at what the computer does stupidly, then we tried to repair it from the top. Everything here is for Hard and Admiral only: Easy, Medium and all missions play exactly as before.
+What was wanted stands in [next/clever.md](next/clever.md). First we looked at what the computer does stupidly, then we tried to repair it from the top. Almost everything here is for Hard and Admiral only. Easy and Medium got two things, an enemy each against a team and the end of a match that is won (Medium only), and all missions play exactly as before.
 
 | What it does now | Since | What it is for |
 | --- | --- | --- |
