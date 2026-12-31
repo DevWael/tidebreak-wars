@@ -424,7 +424,8 @@ def make(unit):
 
 if __name__ == "__main__":
     names = sys.argv[1:]
-    units = [u for u in table("units") if (not names or u["id"] in names) and u["role"] != "isle" and u["id"] not in ("boar-grounded", "stork-grounded")]
+    from wiki import WITHOUT  # who has no page
+    units = [u for u in table("units") if (not names or u["id"] in names) and u["role"] != "isle" and (names or u["id"] not in WITHOUT)]
     raster()
     if len(units) < 3:
         for u in units:
