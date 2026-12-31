@@ -202,7 +202,7 @@ public partial class Scenery : Node3D
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://scenery.gdshader") };
         paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/scenery/{name}_colour.webp"));
         paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/scenery/{name}_detail.webp"));
-        if (HasWindows(name)) paint.SetShaderParameter("windows", 1f);
+        if (HasWindows(name)) paint.SetShaderParameter("windows", name.StartsWith("land-") ? 2f : 1f);
         return paint;
     }
 
