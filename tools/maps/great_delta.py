@@ -24,7 +24,7 @@ FAIRER = {
         "Marsh Vent": ("Village Vent", (739, 1539)),
         "North Ferry Vent": ("Estate Vent", (299, 1151)),
     },
-    "salvage": [(1689, 1263), (1723, 905), (509, 351), (765, 427), (361, 939), (533, 1385), (637, 1665), (169, 1195)],
+    "salvage": [(1689, 1263), (1723, 905), (509, 351), (765, 427), (361, 939), (533, 1385), (637, 1665), (169, 1195), (1751, 365), (1557, 451), (1183, 1393), (1405, 1677)],
 }
 DECK, ROAD = 3.72, 3.66
 DEEP_FORD, LOW = -1.15, 1.85        # at -1.15 m tanks still wade at Ebb and ships just pass; at 1.85 m the same is true at Flood, so there a dyke road crosses a canal

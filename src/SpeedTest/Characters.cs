@@ -43,7 +43,7 @@ internal static class Characters
         string teams = Said("teams") ?? "1v1";
         var watches = new System.Runtime.CompilerServices.ConditionalWeakTable<World, Watch>();
         var players = new System.Runtime.CompilerServices.ConditionalWeakTable<MatchSetup, Tuple<int, Character, Character>>();
-        Builder.CharacterFor = (match, player) => !players.TryGetValue(match.Setup, out var with) ? Character.None : with.Item1 == player ? with.Item2 : with.Item3;
+        Builder.CharacterFor = (match, player) => { Usual.Note(match.Setup); return !players.TryGetValue(match.Setup, out var with) ? Character.None : with.Item1 == player ? with.Item2 : with.Item3; };
         World.Harmed = (world, by, victim, _) => { if (watches.TryGetValue(world, out Watch? watch) && world.Player[by] == watch.Player && world.TypeOf(victim).IsBuilding && world.TypeOf(victim).Tab != Tab.None) Note(watch, world, by, victim); };
         var list = (from m in Enumerable.Range(begin, matches) from half in halves from country in only select (m, half, country)).ToArray();
         var rows = new string[list.Length];
