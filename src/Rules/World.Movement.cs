@@ -368,7 +368,7 @@ public sealed partial class World
         (long wayX, long wayY) = polite ? (_headX[i], _headY[i]) : (0, 0);
         _slow[i] = 1000;
         _behind[i] = false;
-        bool queues = Has(i, Wit.Queues);
+        bool queues = Has(i, Wit.Queues), blocked = false;
         for (int cy = top; cy <= bottom; cy++)
             for (int cx = left; cx <= right; cx++)
             {
@@ -412,7 +412,7 @@ public sealed partial class World
                     if (Tick < _gate[i] && !otherMoving && Team[other] == Team[i] && !up && Waits(other) && Distance(other, _gateAt[i]) < Distance(i, _gateAt[i]) && square < Square(me.Reach + you.Reach + Lane)) _behind[i] = true;
                     long nearest = (long)(radii + Lane) * (radii + Lane), nearX = 0, nearY = 0;
                     bool settled = queues && Team[other] == Team[i]; // who stands and shoots stays where he is, and the other finds his way around him
-                    int shares = queues ? Math.Min(me.Hull.Length, you.Hull.Length) : 1; // side by side all circles of a hull touch, and together they must not push further than it takes: else both bounce
+                    int shares = settled ? Math.Min(me.Hull.Length, you.Hull.Length) : 1; // of two friends: side by side all circles of a hull touch, and together they must not push further than it takes: else both bounce
                     foreach (int mine in me.Hull)
                         foreach (int theirs in you.Hull)
                         {
@@ -427,6 +427,7 @@ public sealed partial class World
                             int share = orderly ? overlap * (first ? HoldsLine : GivesWay) / 100 : moving == otherMoving ? overlap / 2 : settled && Aim[moving ? other : i] >= 0 ? overlap * (moving ? 4 : 1) / 5 : moving ? overlap / 5 : overlap * 4 / 5;
                             if (shares > 1) share /= shares;
                             if (slips && Team[other] == Team[i]) share = _idle[i] < Wedged ? share / 6 : 0;
+                            blocked |= Team[other] != Team[i];
                             pushX += ox * share / distance;
                             pushY += oy * share / distance;
                             // Step to the right of a unit coming the other way, so two columns can pass.
@@ -439,7 +440,7 @@ public sealed partial class World
                 }
             }
         TakeRoom(i, moving, roomX, roomY);
-        int limit = drifts ? SpeedOf(i) : SpeedOf(i) * (polite ? 60 : 150) / 100;
+        int limit = drifts ? SpeedOf(i) : SpeedOf(i) * (polite && !blocked ? 60 : 150) / 100; // friends let each other through, an enemy does not
         _pushX[i] = (int)Math.Clamp(pushX, -limit, limit);
         _pushY[i] = (int)Math.Clamp(pushY, -limit, limit);
     }

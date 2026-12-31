@@ -37,8 +37,8 @@ from skins import SIGNS  # noqa: E402
 
 DENSE, NEAR, FAR = 0, 1, 2
 # What a face is made of, for game/unit_skin.gdshaderinc. What is not named here is paint.
-MADE = {name: code for code, names in {2: "gun iron steel darksteel dark blade track grille mesh rusty chain", 3: "canvas rope sack uniform strap net", 4: "wood", 5: "rubber tread black boots",
-                                       6: "gilt brass ingot nuggets", 7: "glass lens sky_glass pane panes amber white_lamp lantern blue_glow visor sight"}.items() for name in names.split()}
+MADE = {name: code for code, names in {2: "gun iron steel darksteel dark blade track grille mesh rusty chain", 3: "clay canvas rope sack uniform strap net", 4: "wood", 5: "rubber tread black boots",
+                                       6: "gilt brass ingot nuggets goldheap goldglass goldshade", 7: "glass lens sky_glass pane panes amber white_lamp lantern blue_glow visor sight crystal mirror_a mirror_b mirror_c mirror_d"}.items() for name in names.split()}
 FARTHER = 100.0    # added to what is baked, because light is never below 0
 
 
@@ -283,7 +283,7 @@ class Forge(shapes.Fine):
     def sign(self, name, at, normal, high=0.4, up=None, turned=0.0, on="plain", first=0, last=1):
         """A sign from the picture of all signs (skins.py), just above a flat place. on="team": it lies on the colour of the side."""
         n = unit(normal)
-        up = unit(np.asarray(up, float)) if up is not None else np.array([0, 0, 1.0]) if abs(n[1]) > 0.9 else UP
+        up = unit(np.asarray(up, float)) if up is not None else np.array([0, 0, 1.0]) if abs(n[1]) > 0.995 else UP
         right = unit(np.cross(up, n))
         up = np.cross(n, right)
         c, s = np.cos(turned), np.sin(turned)
@@ -517,10 +517,10 @@ def _object(name, places, normals, extra=None, uv=None):
     """An object out of triangles. Corners at the same place are one point."""
     flat = places.reshape(-1, 3)
     _, first, same = np.unique(np.round(flat, 5), axis=0, return_index=True, return_inverse=True)
-    three = same.reshape(-1, 3)
-    good = (three[:, 0] != three[:, 1]) & (three[:, 1] != three[:, 2]) & (three[:, 2] != three[:, 0])
-    if not good.all():    # two equal corners: Blender crashes when it sets the normals
-        return _object(name, places[good], normals[good], None if extra is None else extra[good], None if uv is None else uv[good])
+    same = same.reshape(-1, 3)
+    thin = np.flatnonzero((same[:, 0] == same[:, 1]) | (same[:, 1] == same[:, 2]) | (same[:, 0] == same[:, 2]))    # a triangle with one point twice brings Blender down: it gets points of its own
+    same[thin] = len(first) + np.arange(len(thin) * 3).reshape(-1, 3)
+    first = np.concatenate([first, (thin[:, None] * 3 + np.arange(3)).reshape(-1)])
     data = bpy.data.meshes.new(name)
     data.vertices.add(len(first))
     data.vertices.foreach_set("co", flat[first].astype("f4").reshape(-1))
