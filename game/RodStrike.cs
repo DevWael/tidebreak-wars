@@ -97,7 +97,7 @@ public sealed partial class RodStrike(Terrain terrain, Effects effects) : Strike
         if (!rod.Landed)
         {
             rod.Landed = true;
-            if (since < 1) { Effects.Hammer(rod.Place, reach / 16, rod.Wet); Effects.Crown(rod.Place, reach / 12, rod.Wet); Shock.Send(rod.Place, strike.Coming.Length == 0 ? 0.30f : 0.06f); if (rod.Wet) Plumes.Column(rod.Place, 5.5f); else Fountain(rod.Place, reach, 1.4f, fire: true); }
+            if (since < 1) { Effects.Hammer(rod.Place, 0.5f * reach / 16, rod.Wet); Effects.Crown(rod.Place, 0.9f * reach / 16, rod.Wet); Shock.Send(rod.Place, strike.Coming.Length == 0 ? 0.30f : 0.06f); if (rod.Wet) Plumes.Column(rod.Place, 5.5f); else Fountain(rod.Place, reach, 1.4f, fire: true); }
             // At the first one the whole land feels it, and from there the ground tears open along the line.
             if (!_tore)
             {
@@ -109,7 +109,7 @@ public sealed partial class RodStrike(Terrain terrain, Effects effects) : Strike
                 {
                     Shock.Send(rod.Place, 0.42f);
                     Effects.Glow(rod.Place + Vector3.Up * 6, 52, new Color(1.5f, 1.25f, 1.0f), 0.45f);
-                    Plumes.Roll(rod.Place, 17, new Color(0.40f, 0.33f, 0.25f, 0.5f), 0, 40);
+                    Plumes.Roll(rod.Place, 17, new Color(0.40f, 0.33f, 0.25f, 0.5f), 0, 20);
                 }
             }
             if (!rod.Wet) { Terrain.Trails.Stain(rod.Place, power.Inner / 1000f * 1.5f, false, 245); Dig(rod.Place, 6); Marks.Burn(StrikeMarks.Kind.Heat, rod.Place, reach * 0.6f, at.Now - since, 70); if (BurntList.Of(power) is var (wide, hot)) Marks.Blast(rod.Place, wide, at.Now - since, hot); Terrain.Scenery?.Fell(rod.Place, reach * 1.15f, false, 0.25f); if (since < 1) Plumes.Fire(rod.Place + new Vector3(reach * 0.4f, 0, reach * 0.2f), 2.4f, 36); }
