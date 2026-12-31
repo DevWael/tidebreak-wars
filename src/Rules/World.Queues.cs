@@ -125,11 +125,11 @@ public sealed partial class World
     private const int BridgeAhead = 12;             // stops before a bridge from which on it goes to its half of the road
     private const int BridgeBeyond = 14_000;        // mm behind the bridge until which it stays on its half, so that those who wait there leave room
 
-    /// <summary>On a bridge everybody keeps to the right half of the road when friends come the other way, so that two columns pass each other. Else they go two abreast. False where the road is too narrow for two of them.</summary>
+    /// <summary>On a bridge every vehicle keeps to the right half of the road when friends come the other way, so that two columns pass each other. Else they go two abreast. False where the road is too narrow for two of them.</summary>
     private bool KeepsRight(int i, out int x, out int y)
     {
         x = y = 0;
-        if (_crosses[i] == 0 || !Has(i, Wit.Queues) || _step[i] >= 0 || Kind[i] is not (Mover.Land or Mover.Hover or Mover.Foot)) return false;
+        if (_crosses[i] == 0 || !Has(i, Wit.Queues) || _step[i] >= 0 || Kind[i] is not (Mover.Land or Mover.Hover)) return false; // soldiers slip past each other
         List<PathFinder.Stop> path = _path[i];
         int next = _next[i], number = Math.Abs(_crosses[i]) - 1, near = next;
         if (number < 0) return false;
