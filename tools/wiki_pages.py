@@ -11,12 +11,6 @@ MOVES = {"foot": "on foot", "land": "on land", "hover": "on land and water", "sh
 GROUNDS = {"vent": "on a vent", "water": "in the water at the shore", "deep": "in deep water"}
 
 
-# Where a card of the game (data/game/words.txt) says something that its own rules do not, or in English that is not good: docs/wiki-game-texts.md.
-# When a card is repaired, its line here goes.
-CARDS = {("black-ice", "strong"): "Splinters, Coxswains, other ships", ("hush", "weak"): "Anti-air, fighters", ("simurgh", "weak"): "Anti-air, fighters, jammers",
-         ("haversack", "weak"): "Anti-air turrets, fighters", ("humpback", "weak"): "Anti-air turrets, fighters", ("stork", "weak"): "Anything that shoots"}
-
-
 def union_of(army):
     return next((c["union"] for c in table("countries") if c["id"] == army), army)
 
@@ -260,7 +254,7 @@ BESIDE = 130  # words
 
 def unit_page(unit):
     """The box, then what a person wrote with its own headings and in its own order, and at the end the drawing and the numbers of the tables."""
-    say, own = {**SAYS.get(unit["id"], {}), **{key: text for (name, key), text in CARDS.items() if name == unit["id"]}}, dict(words(unit["id"]))
+    say, own = SAYS.get(unit["id"], {}), dict(words(unit["id"]))
     guns = [WEAPONS[unit[w]] for w in ("weapon", "weapon2") if unit[w]]
     first = own.pop("", "")
     if not first:

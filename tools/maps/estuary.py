@@ -461,11 +461,11 @@ WEAK = ["The wall fell towards the river in the south-east. At Ebb the mud leads
 
 
 def plan(w, r, h, kind):
-    out = {"title": "Amber Estuary", "about": "A river mouth in the cold north. In low water tanks cross the mud and the ice.",
+    out = {"title": "Amber Estuary", "about": "A river mouth in the cold north. At low water tanks cross the mud and the ice.",
            "wet": True, "starts": [{k: s[k] for k in ("land", "sea", "harbour", "front")} | {"landReach": 42, "seaReach": 24} for s in STARTS], "vents": [], "salvage": [],
            "bridges": [{"name": n, "from": a, "to": b, "wide": 16, "deck": DECK} for n, a, b in BRIDGES],
            "forts": [{k: v for k, v in f.items() if k != "breaches"} | {"breaches": f["breaches"], "weak": {"place": f["breaches"][0], "opens": "Ebb", "how": how}} for f, how in zip(r["forts"], WEAK)],
-           "lands": [["River mud", "Dry in low water, slow for tanks. Ships only in high water."], ["Sea ice", "It carries tanks in low water. When the sea rises it breaks."], ["Salt marsh", "The sea covers it in high water. Then ships sail there."], ["Larch forest", "Hides units. Slow, and no hovercraft."], ["Ring road", "Dry at every tide. Where fire breaks its bridge, ships get through."], ["Fortresses", "Each has a gap in its wall that opens in low water."]]}
+           "lands": [["River mud", "Dry at low water, slow for tanks. Ships only at high water."], ["Sea ice", "It carries tanks at low water. When the sea rises it breaks."], ["Salt marsh", "The sea covers it at high water. Then ships sail there."], ["Larch forest", "Hides units. Slow, and no hovercraft."], ["Ring road", "Dry at every tide. Where fire breaks its bridge, ships get through."], ["Fortresses", "Each has a gap in its wall that opens at low water."]]}
     middle_ = [(name, lay(place), k) for name, place, k in MIDDLE]
     find = Finder(w, r, h, kind, out, STARTS, soft=("forest", "ice"))
     find.vents("home", "Home", 9, 36)

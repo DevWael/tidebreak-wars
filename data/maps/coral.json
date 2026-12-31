@@ -1,6 +1,6 @@
 {
   "title": "Coral Isles",
-  "about": "Green islands around a coral sea. In low water tanks cross on the reefs.",
+  "about": "Green islands around a coral sea. At low water tanks cross on the reefs.",
   "practice": false,
   "mirror": false,
   "wet": true,
@@ -53,11 +53,11 @@
     {"name": "Old Spice Fort", "place": [667000, 1317000], "reach": 26, "great": false, "gates": [[653000, 1357000], [673000, 1277000], [703000, 1309000], [629000, 1321000]], "weak": [{"place": [643000, 1287000], "phase": "Ebb"}]}
   ],
   "lands": [
-    ["Coral reef", "Dry in low water, slow for tanks. Ships only in high water."],
-    ["Deep pools", "They never fall dry. Ships in them wait for high water."],
+    ["Coral reef", "Dry at low water, slow for tanks. Ships only at high water."],
+    ["Deep pools", "They never dry out. Ships in them wait for high water."],
     ["Mangrove", "Hides units. No tanks and no ships."],
     ["Jungle", "Hides units. Very slow, and no hovercraft."],
-    ["Hills and limestone", "Nobody gets up there."],
-    ["Fortresses", "Each has a gap in its wall that opens in low water."]
+    ["Hills and limestone", "Nobody can climb them."],
+    ["Fortresses", "Each has a gap in its wall that opens at low water."]
   ]
 }

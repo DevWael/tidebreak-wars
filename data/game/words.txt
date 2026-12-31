@@ -79,7 +79,7 @@ job: Bomber with 2 heavy bombs. After the attack it flies home to reload.
 strong: Buildings, ships
 weak: Anti-air, fighters
 [missile-silo]
-job: Fires a nuclear missile. It destroys nearly everything in a wide circle. Everybody sees when you build it. Needs power, and time to get ready.
+job: Fires a nuclear missile. It destroys nearly everything in a wide circle. Everybody sees it when it is finished. Needs power, and time to get ready.
 strong: Enemy bases
 [high-dam]
 job: Sends a giant wave over the low ground. It destroys what stands there. Needs power, and time to get ready.
@@ -109,19 +109,19 @@ strong: Groups of units, ships
 job: Drops 60 rockets over a wide area. Needs power, and time to get ready.
 strong: Groups of units, buildings
 [ash-storm]
-job: Sends a storm of ash across the map. Enemies inside cannot aim and lose health. Needs power, and time to get ready.
+job: Sends a storm of ash across the map. Nobody inside can shoot, and everybody inside loses health, your own units too. Needs power, and time to get ready.
 strong: Groups of units
 [thousand-wings]
 job: Sends many drones to an area. They attack all enemies they find there. Needs power, and time to get ready.
 strong: Groups of units
 weak: Anti-air
 [panther]
-job: The best tank in a one-to-one fight, but expensive. It shoots down one missile every 9 seconds.
+job: A strong tank, but expensive. It shoots down one guided missile every 9 seconds.
 strong: Tanks, vehicles, ships
 weak: Missile soldiers, large groups, bombers
 sea: Drowns on low ground when the sea comes
 [steppe-raider]
-job: Very fast pickup with guided missiles. It repairs itself when nobody shoots at it.
+job: Very fast pickup with guided missiles. It repairs itself when it is not under fire.
 strong: Tanks, vehicles, ships
 weak: Soldiers with rifles, turrets
 sea: Drowns on low ground when the sea comes
@@ -155,7 +155,7 @@ strong: Ships, tanks
 weak: Fast vehicles
 sea: Drowns on low ground when the sea comes
 [crossing-rig]
-job: Repairs buildings, vehicles and ships, and takes enemy buildings that are badly damaged. Tanks beside it do not drown while it stands still. No weapon.
+job: Repairs buildings, vehicles and ships, and captures enemy buildings that are badly damaged. Tanks beside it do not drown while it stands still. No weapon.
 weak: All enemies
 sea: Drives on land and on water
 [drone-truck]
@@ -173,9 +173,9 @@ strong: Drones, missiles, rockets
 weak: Tanks, vehicles, soldiers
 sea: Drowns on low ground when the sea comes
 [hush]
-job: Flying jammer that protects your army. Enemy drones near it crash, and half of all enemy missiles miss. No weapon.
+job: Flying jammer that protects your army. Enemy drones near it crash, and half of the guided missiles fired at units near it miss. No weapon.
 strong: Drones, missiles
-weak: Soldiers with rifles, anti-air, fighters
+weak: Anti-air, fighters
 [bastion]
 job: Your main building. It lets you build all other buildings and earns a little money. Stronger than the NATO one.
 weak: Engineers, bombers, artillery
@@ -241,7 +241,7 @@ strong: Soldiers, buildings
 weak: Fast vehicles, lasers
 sea: Drowns on low ground when the sea comes
 [static]
-job: Jammer truck that protects your army. Enemy drones near it crash, and half of all enemy missiles miss. No weapon.
+job: Jammer truck that protects your army. Enemy drones near it crash, and half of the guided missiles fired at units near it miss. No weapon.
 strong: Drones, missiles
 weak: Tanks, vehicles, soldiers
 sea: Drowns on low ground when the sea comes
@@ -293,7 +293,7 @@ job: Lightning tower. Its lightning hits one enemy and jumps to 3 more. Put Sapp
 strong: Groups of vehicles, groups of tanks
 weak: Artillery
 [siege-mortar]
-job: Very big gun that shoots 185 m far. Another unit has to see the target for it.
+job: Very big gun that reaches 185 m. Another unit has to see the target for it.
 strong: Buildings, groups of slow units
 weak: Fast vehicles
 [fire-gate]
@@ -343,13 +343,13 @@ job: Earns 300 a minute for the owner.
 [lighthouse]
 job: Shows everything within 170 m of it, over hills and walls.
 [field-hospital]
-job: Heals all your soldiers and those of your allies, wherever they are in peace. Close to it they heal five times as fast.
+job: Heals all your soldiers and those of your allies, wherever they are, when nobody shoots at them. Near it they heal five times as fast.
 [radio-mast]
 job: Once a minute it finds the largest group of enemies that you do not see, and shows it for ten seconds.
 [fort-gun]
 job: Shoots for whoever holds the fort. When it is shot down it comes back after a while.
 [longshot]
-job: Sniper. Shoots 105 m far and kills a soldier with one shot. Hard to see while he does not move.
+job: Sniper. Reaches 105 m and kills a soldier with one shot. Hard to see while he does not move.
 strong: Soldiers
 weak: Vehicles, scout drones
 sea: Can swim, but slowly and without shooting
@@ -466,7 +466,7 @@ strong: Tanks, vehicles
 weak: Missile soldiers, turrets
 sea: Drowns on low ground when the sea comes
 [workshop-walker]
-job: Repairs all your vehicles near it, also in a fight. Its ability puts up a small gun for 50 seconds. It has no weapon.
+job: Repairs all your vehicles near it, even in a fight. Its ability puts up a small gun for 50 seconds. It has no weapon.
 weak: All enemies
 sea: Drowns on low ground when the sea comes
 [field-turret]
@@ -533,10 +533,10 @@ strong: Soldiers
 weak: Tanks, missile soldiers, aircraft
 sea: Leaves low ground before the sea comes
 [oil-refinery]
-job: Earns money all the time, without a vent. Each further one in the same base earns less. It burns everything near it when it falls.
+job: Earns money all the time, without a vent. Each extra one in the same base earns less. When it is destroyed, it explodes.
 weak: Engineers, bombers, artillery
 [oil-works]
-job: Earns money all the time, without a vent. Each further one in the same base earns less. It burns everything near it when it falls.
+job: Earns money all the time, without a vent. Each extra one in the same base earns less. When it is destroyed, it explodes.
 weak: Engineers, bombers, artillery
 [splinter]
 job: Small, fast missile boat. Good in groups against big ships.
@@ -559,7 +559,7 @@ strong: Submarines, soldiers, drones
 weak: Lamplighter, tanks
 sea: Stops when the water is gone
 [dovecote]
-job: Ship with 6 attack drones. They hit one target from very far away and fly back.
+job: Ship with 6 attack drones. They attack one target from very far away and then fly back.
 strong: Soldiers, turrets, tanks
 weak: Splinter, submarines, anti-air
 sea: Stay in deep water. It can attack from there at any time
@@ -580,13 +580,13 @@ weak: Fighters, anti-air
 job: Flies low and throws lightning that jumps to 2 more enemies.
 strong: Tanks, ships, groups of enemies
 weak: Anti-air, fighters, long guns
-sea: Half again as strong over water
+sea: 50% more damage over water
 [sky-carrier]
 job: An airfield that flies. Its 4 small jets attack by themselves, come back to load, and lost ones are built again. You can have only one.
 strong: Aircraft, tanks, buildings
 weak: Many fighters, many anti-air turrets
 [arrow]
-job: The fastest plane. Every second shot misses it. It drops one very big bomb and shows you everything under its way for 12 seconds.
+job: The fastest plane. Half of all shots miss it. It drops one very big bomb and shows you everything under its way for 12 seconds.
 strong: Buildings, turrets
 weak: Units that move, many anti-air turrets
 [swallow]
@@ -600,11 +600,11 @@ weak: Radar, scouts, fighters
 [lammergeier]
 job: Fighter that can lift a small vehicle. It drops enemies into the sea, or carries your own where you want.
 strong: Aircraft, light vehicles
-weak: Anti-air turrets, soldiers with rifles
-sea: At high water what it drops into the water is gone
+weak: Anti-air turrets, fighters
+sea: Vehicles that it drops into deep water drown
 [stork]
 job: Helper plane. It lands beside your army and repairs everybody near it. Its crate of ammunition makes friends load faster. No weapon.
-weak: Everybody
+weak: All enemies
 sea: Can land on water too
 [blizzard]
 job: Bomber with 2 cold bombs. They leave a field of ice for 18 seconds. Enemies on it get slow and then freeze.
@@ -625,7 +625,7 @@ weak: Soldiers with rifles, turrets
 [simurgh]
 job: Great robot bird with 5 young ones. They fly out, attack by themselves and come back. New ones hatch when some fall.
 strong: Soldiers, vehicles, buildings
-weak: Fighters, jammers, many soldiers with rifles
+weak: Anti-air, fighters, jammers
 [wren]
 job: Small jet of the Sky Carrier. It attacks by itself and flies back to load.
 strong: Aircraft, tanks, buildings
@@ -633,7 +633,7 @@ weak: Fighters, anti-air
 [fledgling]
 job: Young robot bird of the Simurgh. It dives at enemies near its mother and flies back.
 strong: Soldiers, vehicles
-weak: Jammers, soldiers with rifles
+weak: Anti-air, jammers
 [boar-grounded]
 job: A Boar that stands on the ground and repairs itself. Click Take Off to fly again.
 weak: Everybody
@@ -666,7 +666,7 @@ weak: All ships, submarines, bombers
 sea: Stops when the water is gone
 [black-ice]
 job: Ice grows on enemy ships near it until they cannot move. Keep it close to them.
-strong: Splinter, Coxswain, hovercraft
+strong: Splinter, Coxswain, other ships
 weak: Groundswell, bombers, tanks
 sea: Stops when the water is gone
 [ninelink]
@@ -713,29 +713,29 @@ weak: Ships, turrets, aircraft
 sea: Sits on the ground when the water is gone
 [haversack]
 job: Fast transport helicopter. It carries 4 squads of soldiers or 2 vehicles. No weapon.
-weak: Turrets against aircraft, fighters
+weak: Anti-air turrets, fighters
 [humpback]
 job: Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.
-weak: Turrets against aircraft, fighters
+weak: Anti-air turrets, fighters
 
 [deep-cradle]
-job: Builds the Longlight in the open. Everybody hears it.
+job: Builds the Longlight. Everybody hears it and can see it.
 weak: Bombers, artillery, tanks
 sea: Needs dry ground or sea legs.
 
 [casting-pit]
-job: Builds the Domna in the open. Everybody hears it.
+job: Builds the Domna. Everybody hears it and can see it.
 weak: Bombers, artillery, tanks
 sea: Needs dry ground or sea legs.
 
 [longlight]
-job: A walking lighthouse. Its ray burns everything on one line, its drones strike far away. One in a match.
+job: A walking lighthouse. Its ray burns everything on one line, its drones strike far away. You can build only one in a match.
 strong: Tanks, ships
 weak: Many units at once
 sea: Walks everywhere. Only in the sea does its shield come back.
 
 [domna]
-job: A walking furnace. Its hammer breaks buildings, its slag burns the ground. One in a match.
+job: A walking furnace. Its hammer breaks buildings, its slag burns the ground. You can build only one in a match.
 strong: Buildings, tanks, soldiers
 weak: Artillery, ships
 sea: Walks everywhere. In deep water its fire goes out.
@@ -748,4 +748,4 @@ sea: Can swim
 job: A spy. Looks like an enemy soldier and robs one enemy building. No weapon.
 strong: Buildings
 weak: Scout drones, turrets, walls, sonar
-sea: Swims fast, and nobody sees her in deep water
+sea: Swims fast, and is hard to find in deep water
