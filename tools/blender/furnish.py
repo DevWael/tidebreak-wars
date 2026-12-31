@@ -167,7 +167,7 @@ def furnish(m, side, seed, name="", things=8, walls=6, ground=None):
                 if hit is None or abs(far - out) > 0.10 or face_way @ Vector(n) < 0.96: return False
         return all(np.linalg.norm(at - u) > (wide + w) / 2 + 0.15 or abs(at[1] - u[1]) > (high + h) / 2 + 0.1 for u, w, h in used)
     tops = lambda p: p[:, 1].max()
-    metal = "rusty" if red else "iron_sheet"
+    metal = "blackwork" if red else "iron_sheet"
     kinds = ["downpipe", "cooler", "downpipe", "fuse", "habit", "ladder", "vent", "downpipe", "number", "cooler", "vent"]
     for what in kinds[:walls + 3]:
         if len(hung) >= walls or not wide_walls: break
