@@ -62,7 +62,7 @@ public partial class Battle
             foreach ((Vector3 place, float reach, bool beacon, int house) in _homes)
             {
                 if (house >= 0 && house < _houseFell.Length && _houseFell[house] || !beacon && (_life?.IsDarkAt(place) == true || Sleeps(place))) continue;
-                if (!night.Shows(place, beacon ? 130 : reach) || Fog != null && Fog.FoundAt(place) < 0.6f) continue;
+                if (!night.Shows(place, beacon ? 130 : reach) || Fog != null && !Fog.Bares(place)) continue;
                 if (beacon) Turn(night, place + Vector3.Up * 19, now * 0.55f + place.X, 120, level); else night.Glow(place, reach, Warm * 0.40f);
             }
             foreach (LampModel lamp in _lampPosts.Values)
@@ -77,7 +77,7 @@ public partial class Battle
             // The harbour lies in the colour of its holder. Everybody knows where it is, so no fog hides it.
             foreach (HarbourMark mark in _harbours)
                 if (mark.Shines is { } colour && night.Shows(mark.Position, 60)) { night.Glow(mark.Position, 55, colour * 0.42f); night.Glow(mark.Position, 18, colour * 0.5f); }
-            for (int v = 0; v < _vents.Length; v++) if (Fog == null || Fog.FoundAt(VentPlace(v)) > 0.6f) night.Glow(VentPlace(v), 15, Steam * 0.55f);
+            for (int v = 0; v < _vents.Length; v++) if (Fog == null || Fog.Bares(VentPlace(v))) night.Glow(VentPlace(v), 15, Steam * 0.55f);
             foreach ((_, Vector3 place, double born, float burns, float radius, _) in _flares)
                 if (_clock - born is var age && age > FlareRises && age < burns) night.Glow(place, radius * 1.7f, new Color(1f, 0.90f, 0.70f) * (1.1f * Math.Min(1, (burns - (float)age) / 1.5f)));
             foreach ((UnitType type, Vector3 place, double born) in _ruins) night.Glow(place, 14 + type.Wide * 2, Steam * (0.8f * (1 - (float)(_clock - born) / 18) * (0.85f + 0.15f * Mathf.Sin(now * 13 + place.X))));
