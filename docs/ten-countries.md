@@ -67,6 +67,17 @@ north-korea,soviet,boat_pace=107 infantry=90 buildings=96
 iran,soviet,boat_price=92 drones=85 buildings=97
 ```
 
+**0.28: one against one.** Each country has its second advantage now, and what made single countries too strong or too weak was changed in `units.csv`, `weapons.csv` and `characters.csv`. The rows of the countries above have changed since; `data/game/countries.csv` counts. The results stand in [countries.md](countries.md).
+
+- **Ukraine:** her Wagon Fort costs more and does less damage, her Wind Rider breaks more easily. They are still the first that one meets from her, but they no longer win the match alone: 85% on the small maps on Hard became 44%. On Hard her computer likes long guns more, and its large attack lets the first low water pass; its raids do not wait.
+- **United States:** Longhorn and Exo Ranger are tougher, aircraft cost 8% less.
+- **Russia:** Black Ice and Icebreaker are dearer. They destroyed far more than they cost.
+- **Pakistan:** on Medium her computer attacks earlier. It gathered a very large army and never came to use it.
+- **North Korea:** on Hard her computer likes light vehicles a little more, so more Sea Tigers.
+- **China:** no change. She seemed too strong only while the match tool put the two as far apart as possible.
+- **What made no difference:** when North Korea attacks and how many ships she builds, how long Ukraine stays at one place, one extractor more for her, earlier technology (that made her much weaker on the big maps).
+- **All counts on big maps of before 01:35 UTC on December 31 are void,** also the one above. The first line of `armies` must end with "neighbours".
+
 ## Nobody fights himself
 
 - **The usual match and survival:** the own country cannot be chosen for a computer, enemy or friend. Who takes the country of a computer gives it the one he leaves, so nothing has to be chosen again. An old choice that says otherwise counts as chance (`game/MatchChoice.Self.cs`).

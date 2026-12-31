@@ -76,6 +76,8 @@ December 28 and 29, 2026. Duels on Wadden Sea and Nile Delta, each match played 
 
 **Changed again, on December 30, 2026,** for the balance on Medium and Hard: the United States build their airfield later than others and no longer earlier (Medium, Hard and Admiral), Germany likes heavy tanks a little less, Ukraine likes light vehicles more on Medium, and on Hard no more than others; there Ukraine also raids like others and no longer more often, Russia likes long guns less, North Korea likes hovercraft less, and Pakistan on Hard no longer lets the first low water pass and comes with an army of usual size, because with the long wait it won 73% on the big maps and without it 61%. Germany and North Korea have no row of their own for Easy, so theirs counts there too. Ukraine got one: with her stronger Wagon Fort and Wind Rider she won 77% on Easy and 62% on Admiral, on the small maps. Now she likes light vehicles less on both, lets the first low water pass on Easy, and wins 51% and 53% (150 new matches each). No table on this page was measured again.
 
+**And on December 31, 2026,** for 0.28: Ukraine on Hard likes long guns more, light vehicles and soldiers a little less, and lets the first low water pass with the large attack. North Korea on Hard likes light vehicles more. Pakistan on Medium comes with a smaller army and no longer lets the first low water pass.
+
 **Can one tell them apart?** A stranger who sees only what was built and when, where and with what they attacked names the right one of ten after ten minutes (luck: 10 %):
 
 | | without | with |
