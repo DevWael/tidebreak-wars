@@ -19,6 +19,12 @@ public sealed partial class World
     /// <summary>Soldiers slip past each other, and nobody queues who runs from the sea.</summary>
     private bool IsPolite(int i) => Kind[i] is Mover.Land or Mover.Hover or Mover.Ship && _goal[i] != PathFinder.Safety && Has(i, Wit.Queues);
 
+    /// <summary>They come towards each other: then nobody waits, and each goes a little to his right, as in Push.</summary>
+    private bool Meets(int i, int other) => _headX[i] * _headX[other] + _headY[i] * _headY[other] < 100_000L && !(MouthOf(i) is >= 0 and var mine && MouthOf(other) is >= 0 and var theirs && Map.Between(mine, theirs) < 12_000L * 12_000);
+
+    /// <summary>The first cell of the narrow place that it is on its way to, or -1. Who goes into the same one from two sides does not meet but queues.</summary>
+    private int MouthOf(int i) => _neckFrom[i] is > 0 and var from && from > _next[i] && from <= _path[i].Count ? _path[i][from - 1].Cell : -1;
+
     private int StopsLeft(int i) => _path[i].Count - _next[i];
 
     /// <summary>Which of two friends goes first: who has the lower number, and else who was made earlier. An order among all, so that somebody can always go on.</summary>
