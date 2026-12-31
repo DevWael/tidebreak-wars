@@ -36,7 +36,7 @@ A fresh judge, who knew neither the plan nor the marks below, looked once at bot
 
 **The aim was that none is below 8, and by this judge it is not reached**: 88 of 115 marks are below it. All together rose from 5.7 to 6.4. The judge saw still pictures: no movement, no shaking, no sound.
 
-After these marks one more round took up what the judge had named, and nobody but its maker has looked at that yet: the last wave of the sea throws water and driftwood on land and leaves a wet edge; a main building burns before it goes, and the blow comes sooner; a dock steams before its giant wakes, and the earth around it is torn wider; the Sunflower leaves a burnt track; the Monsoon leaves puddles; the fire of the Tsar Bomb is a wall and no string of lamps; the smoke of the submarine is gone sooner; the flash no longer covers a giant that falls; glowing ground cools to cracks and no longer to flat red patches.
+After these marks one more round took up what the judge had named, and nobody but its maker has looked at that yet: the last wave of the sea throws water and driftwood on land and leaves a wet edge; a main building burns before it goes, and the blow comes sooner; a dock steams before its giant wakes, and the earth around it is torn wider; the Sunflower leaves a burnt track; the Monsoon leaves puddles; the fire of the Tsar Bomb is a wall and no string of lamps; the smoke of the submarine is gone sooner; the flash no longer covers a giant that falls; glowing ground cools to cracks and no longer to flat red patches. The sheet above is from after this round; the judge saw the one before it.
 
 ## How each of them is built now
 
@@ -70,6 +70,14 @@ The ghost ship, the volcano and the victory were left as they were.
 - The rules know nothing of all this. No damage, time or radius is different, there is no new text and no new sound: the last wave uses the sound of the High Dam, a main building that of a giant that falls, an airship that of a ship from which a part breaks off.
 - Who has turned off **Bright flashes** gets a fifth of the darkness and of the light, as before.
 - `tools/great.sh FOLDER [NAMES]` takes the ten pictures of each moment, `tools/great_sheet.py` puts two such folders on one sheet.
+
+## Not reached, not proven
+
+- None below 8: see the marks above. Weakest by the judge: the sea (what stays), the Thunder Gun, the Monsoon, the giants that wake, the Ghost ship (weight) and the Wall of sand (what stays). The Ghost ship, the Volcano and the Victory were not touched, and the judge put them lower than the maker had.
+- The steam of a dock before its giant wakes is in no picture: the pictures begin too late for it.
+- Nobody has heard it. The sounds were chosen by what they are used for elsewhere.
+- Replays: burnt ground is there when the blow is played. After a jump over the blow it is missing.
+- Work for one picture, measured without drawing (`--cost=1`): main building 5.9 ms, the last wave 7.3, airship 6.2, a giant that falls 3. The first nuclear blast of a match takes about 30 ms, also without the new star and rings; later ones less than 7. The High Dam takes 10.8 once when its water is made. How it runs on a real graphics card was not measured.
 
 ## The first look
 

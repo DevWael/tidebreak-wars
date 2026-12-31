@@ -155,13 +155,14 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                 if (++frames % 40 == 0 && Option("tell") != null) GD.Print($"{n}: tick {World.Tick} of {blow}, winner {_battle.Match.Winner}, ended {_battle.EndedFor:F1}, {watch.Elapsed.TotalSeconds:F1} s"); // no text
                 if (watch.Elapsed.TotalSeconds > 900) { GD.Print("too long"); return; } // no text
             }
+            if (DisplayServer.GetName() == "headless") continue; // only for --cost
             RenderingServer.RenderLoopEnabled = true;
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             if (Option("tell") != null) GD.Print($"picture {n}, {watch.Elapsed.TotalSeconds:F1} s"); // no text
             GetViewport().GetTexture().GetImage().SavePng($"{folder}/{n:00}.png");
             RenderingServer.RenderLoopEnabled = false;
         }
-        foreach ((double took, float when, string of) in costs.OrderByDescending(c => c.Took).Take(6)) GD.Print($"COST {took:F1} ms at {when:F1} s: {of}"); // no text
+        foreach ((double took, float when, string what) in costs.OrderByDescending(c => c.Took).Take(6)) GD.Print($"COST {took:F1} ms at {when:F1} s: {what}"); // no text
         GD.Print($"{Option("moment")}: done in {watch.Elapsed.TotalSeconds:F0} s"); // no text
     }
 
