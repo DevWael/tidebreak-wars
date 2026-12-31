@@ -35,16 +35,21 @@ What was wrong for vehicles, 26 answers of 178, sorted by looking at each pictur
 
 ## What was changed
 
-- **A damaged unit burns at the edge of its stern when it is seen from high up** (`Battle.Hurt.cs`), at the edge farthest from the eye, because flames and smoke rise up the picture. The roof and the colour of the side stay free. Where the stern faces the eye the smoke is thin and goes off to the side. From near (below 100 m) it is as before, and so are ships and lost units.
-- **Who stands below an airship shines through it** (`UnitModels.Beneath.cs`, `beneath.gdshader`): a faint form with a bright edge in the colour of its side, only where the airship covers it. For Zeppelin, Sky Carrier, Solar Ibis and Cloudbreaker, from 60 m up.
+**Who stands below an airship shines through it** (`UnitModels.Beneath.cs`, `beneath.gdshader`): a dark calm form in the colour of its side with a nearly white edge, only where the airship covers it. For Zeppelin, Sky Carrier, Solar Ibis and Cloudbreaker, from 60 m up.
 
-![Before and now: lightly, badly and nearly lost](long-run/apart-flames.jpg)
+![Below an airship, by day and at night](long-run/apart-airship.jpg)
 
-![Below an airship by day, at night and from 130 m; the last column has nobody below](long-run/apart-airship.jpg)
+Three judges gave a fainter form with an edge in the colour of the side 4 to 5 of 10 over its own side and 6 over the other: enemies were clear, one's own were not. Two of three would not have shipped it. The edge was made nearly white and the form denser after that. **No judge has seen this last state.**
 
-A judge of looks saw both before the last step. Flames, before and new: who is nearly lost 8 and 7, which kind and whose 7 and 8, believable 7 and 5; the judge preferred the old ones, because the new fire stood beside the hull. Airship: 6, 9 and 5, not to be shipped without a bright edge. Then the fire was moved back onto the stern, the smoke got a foot, and the edge was made. **No judge of looks has seen that last state.**
+## What was tried and taken back
+
+Flames at the edge of the stern when a damaged unit is seen from high up, so that its roof stays free. In the pictures it was free, but the share of right answers did not grow beyond luck (below), and it looked worse: three fresh judges chose between old and new in eight mixed pairs without names, "which burning vehicle do you believe more?". The new flames won 6 of 24 marks, 3 of 18 from 205 m; 60 % were needed. (From below 100 m both were the same, so the pairs from 30 and 80 m only show luck.) `Battle.Hurt.cs` and `Effects.cs` are as before.
+
+![Left as it is, right what was tried](long-run/apart-flames.jpg)
 
 ## Second measurement
+
+The new effects here are the flames that were taken back and the airship with its earlier edge.
 
 New battles (`--seed=77`), 205 m only. The same battles were taken twice, with the old and the new effects: the same 118 units at the same places, one fresh judge for each.
 
@@ -67,7 +72,7 @@ The 21 vehicles that were wrong with the new effects:
 
 ## What it costs, and what is not proven
 
-- 300 vehicles in battle, `--weigh=fight`, without the graphics card, with the new shapes: 4.36 ms of scripts in the middle of five runs (4.49 before). Drawn: 155 calls, 501,887 triangles, and 388,883 for shadows. With the new flames: 4.22, 4.35, 4.32, 4.31, 4.76, so 4.35 ms. No airship was in that battle.
+- 300 vehicles in battle, `--weigh=fight`, without the graphics card, with the new shapes: 4.36 ms of scripts in the middle of five runs (4.49 before). Drawn: 155 calls, 501,887 triangles, and 388,883 for shadows. With the flames that were tried: 4.22, 4.35, 4.32, 4.31, 4.76, so 4.35 ms. No airship was in that battle.
 - Not measured: the time of a real graphics card. The shapes below an airship read the picture and its depth, but only while somebody is below one.
 - In motion: eight pictures, every second frame, about half a second, one airship by day over a vehicle of its own side: the shape stays steady. Longer flights were not watched.
 - Not looked at: the renderer for old computers, and the airship over snow or in a storm.
