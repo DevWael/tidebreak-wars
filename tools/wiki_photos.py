@@ -190,7 +190,10 @@ def shoot(work, options):
             picture = Image.open(shot).convert("RGB")
             if not draft:
                 picture = picture.resize((1280, 720), Image.LANCZOS)
-            picture.save(out / f"{kind}-{unit['id']}.webp", quality=80, method=6)
+            file = out / f"{kind}-{unit['id']}.webp"
+            picture.save(file, quality=80, method=6)
+            if file.stat().st_size > 105_000:  # all pictures together stay below 60 MB
+                picture.save(file, quality=72, method=6)
             said.append(f"{kind}-{unit['id']}")
         else:
             said.append(f"MISSING {kind}-{unit['id']}, see {folder}/log.txt")
