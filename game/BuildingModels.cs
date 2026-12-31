@@ -91,6 +91,7 @@ public partial class BuildingModels : Node3D
     public BuildingModels(Landscape? land = null, ICollection<string>? only = null, bool wide = false)
     {
         (_land, _wide) = (land, wide);
+        AddChild(_dress = new Dressing(land, wide));
         var steel = new ShaderMaterial { Shader = GD.Load<Shader>("res://legs.gdshader") };
         _legs = Add(new CylinderMesh { TopRadius = 0.45f, BottomRadius = 0.55f, Height = 1, RadialSegments = 8, Rings = 0 }, steel, GeometryInstance3D.ShadowCastingSetting.On);
         _decks = Add(new BoxMesh { Size = Vector3.One }, steel, GeometryInstance3D.ShadowCastingSetting.On);
@@ -158,6 +159,7 @@ public partial class BuildingModels : Node3D
         _points = (Weigh.Lines > 0 ? Weigh.Lines : camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale) / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2)) * seen;
         _delta = delta;
         _clock += delta;
+        _dress.Begin(_eye, _points, _clock);
     }
 
     /// <param name="slot">Its number in the match, for the parts that move.</param>
@@ -176,7 +178,7 @@ public partial class BuildingModels : Node3D
         Model model = Models[m];
         float since = (float)(_clock - _fired[slot]);
         if (since < 1) aim = _shotWay[slot];
-        Basis? leans = Heave(slot, model, aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : 0, aim != null, asleep, works, unpowered, out float spins); // BuildingModels.Weight.cs
+        Basis? leans = Heave(slot, model, aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : LooksFor(slot, type, model, asleep || unpowered), aim != null, asleep, works, unpowered, out float spins); // BuildingModels.Weight.cs
         bool dim = IsDim(slot, asleep);
         float sag = Sag(slot, unpowered);
         int light = dim ? unpowered ? 6 : 1 : dark ? 2 : works ? 7 : 0; // see building.gdshader
@@ -210,6 +212,7 @@ public partial class BuildingModels : Node3D
         else if (!InPieces.Contains(slot))
         {
             Load(m);
+            Dress(slot, model, where, colour, pose, burnt, light is 0 or 7);
             _groups[m * Levels + level]!.Put(where, marked, pose);
             if (!_close || level > 1) _shadows[m]!.Put(where, colour, pose);
         }
@@ -247,6 +250,7 @@ public partial class BuildingModels : Node3D
         foreach (Throng? group in _groups) group?.End(); // some may be left out: see the constructor
         foreach (Throng? shadow in _shadows) shadow?.End();
         foreach (Throng list in _raised.Values) list.End();
+        _dress.End();
         _legs.End();
         _decks.End();
         _floats.End();
