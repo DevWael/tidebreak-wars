@@ -104,6 +104,10 @@ So Fsr2 is a little nearer to the full picture on the whole, and less so when th
 - MetalfxTemporal would get the same movement from Godot, so it would most likely have the same fault. Nobody has seen it.
 - What it costs on an M1 Pro: we found no number. HDR and photos with it were not tried, because it had failed before that.
 
+**Looked at again, December 31, 2026,** because rotors are soft rings now. Fsr2 with two thirds of the lines: 0.925 to 0.890 with the camera still, 0.923 to 0.891 with it moving. Tanks on the move are whole. The rim of a rotor is jagged and wheels are crumbly, which fits the guess above: the engine does not know that they turn. What it would save: [speed.md](speed.md).
+
+![The full picture, as now, gathered over several pictures; the camera moves](../design/shots/light-gather.jpg)
+
 **To look again:** when Godot keeps the old numbers of a unit too, or when rotors turn as parts of their own. Then start the game on the Mac with `-- --enlarge=MetalfxTemporal --set=Smoothing:0` and look at three things:
 
 1. A helicopter in the air, and a tank that turns its turret: are rotor and gun whole?
