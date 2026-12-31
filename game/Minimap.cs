@@ -11,7 +11,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     private const double FallenFor = 7; // seconds
     protected override double Rests => 0.05;
     private const float MapWidth = SteelConsole.Inner - 16;
-    private float MapHeight => Battle.Base == null ? 292 : Math.Clamp(Size.Y * 0.245f, 232, 292); // with the largest text the build menu needs the room below
+    private float MapHeight => Battle.Base == null ? 292 : Math.Clamp(Size.Y * 0.238f, 232, 292); // with the largest text the build menu needs the room below
 
     private ImageTexture? _map;
     private Vector2 _size; // of the map in m
