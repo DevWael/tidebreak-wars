@@ -27,8 +27,7 @@ public partial class Stage
         {
             await frames(6);
             Camera3D eye = GetViewport().GetCamera3D();
-            Vector2 centre = eye.UnprojectPosition(eye.GlobalPosition - eye.GlobalBasis.Z * 100); // whatever units it counts in: this is the middle of the picture
-            places = [.. all.Select(i => eye.UnprojectPosition(battle.PlaceOf(i) + Vector3.Up * 1.5f) / (2 * centre) * GetViewport().GetTexture().GetSize())];
+            places = [.. all.Select(i => GetViewport().GetFinalTransform() * eye.UnprojectPosition(battle.PlaceOf(i) + Vector3.Up * 1.5f))];
             GetViewport().GetTexture().GetImage().SavePng($"{folder}/above-{n:00}.png");
         }
         for (int n = 0; n < all.Length; n++)
