@@ -814,11 +814,26 @@ def magnet_crane():
                 m.gap([[x + r * np.sin(q), y + h + 0.004, z + r * np.cos(q)] for r, h in ((1.31, 0.647), (1.10, 0.80), (0.62, 0.92))], UP + np.array([np.sin(q), 0, np.cos(q)]) * 0.5, 0.036)
     for t in np.arange(24) * TURN / 24:
         m.bolts([[x + 1.59 * np.sin(t), y + 0.49, z + 1.59 * np.cos(t)]], [np.sin(t), 0, np.cos(t)], 0.035, "forged")
+    # It hangs on three chains from a block with a hook, and the block on ropes from the wheel at the head.
+    block = np.array([x, 4.62, z])
+    with m.only(0, 2):
+        for side in (-1, 1):
+            m.tube(head + [side * 0.10, -0.30, 0.42], block + [side * 0.10, 0.40, 0.02], 0.030, "iron", 5, ends=False)
+        m.box(block + [0, 0.12, 0], [0.42, 0.62, 0.50], "craneyellow", bottom=True, bevel=0.06, taper=(0.8, 0.7))
+        m.tube(block + [-0.26, 0.16, 0], block + [0.26, 0.16, 0], 0.17, "iron", 12)
+        m.sign("bar", block + [0, 0.06, 0.262], [0, 0.1, 1], 0.14)
+        m.hose([block + p for p in ([0, -0.18, 0], [0, -0.32, 0.02], [0, -0.44, 0.13], [0, -0.58, 0.08], [0, -0.60, -0.06], [0, -0.50, -0.14])], 0.065, "gilt", 7)
+        m.lathe([x, y + 1.20, z], [(0.08, 0), (0.16, 0.02), (0.16, 0.08), (0.08, 0.10)], "iron", 12, cap="iron")
     for t in np.arange(3) * TURN / 3 + np.pi / 3:
-        with m.only(0, 2):
-            m.tube(head + [0.12 * np.sin(t), -0.40, 0.12 * np.cos(t) + 0.12], [x + 1.02 * np.sin(t), y + 0.78, z + 1.02 * np.cos(t)], 0.075, "iron", 6, ends=False)
+        foot_ = np.array([x + 1.06 * np.sin(t), y + 0.86, z + 1.06 * np.cos(t)])
+        g.chain(m, foot_, block + [0.05 * np.sin(t), -0.56, 0.05 * np.cos(t)], 0.30, 0.044, "iron")
+        g.eye(m, foot_ - [0, 0.06, 0], UP, unit([np.cos(t), 0, -np.sin(t)]), 0.12, 0.045, "iron")
+    # The cable that feeds it hangs in a wide bow from the boom, and ends in a plug as large as a head.
+    with m.only(0, 2):
+        m.hose(g.curve([at(0.30, 0.9, 0), at(0.50, 1.5, -1.4), [x + 1.30, 3.45, 3.75], [x + 0.95, 3.42, 4.70], [x + 0.42, y + 1.10, z - 0.1]], 19), 0.062, "black", 7)
+        m.lathe([x + 0.42, y + 0.86, z - 0.1], [(0.17, 0), (0.17, 0.16), (0.10, 0.28)], "gilt", 10, cap="iron")
     with m.only(3):
-        m.tube(head - [0, 0.4, 0], [x, y + 1.1, z], 0.10, "iron", 6, ends=False)
+        m.tube(head - [0, 0.4, 0], [x, y + 1.1, z], 0.12, "iron", 6, ends=False), m.box(block, [0.42, 0.7, 0.5], "craneyellow", bottom=True)
     m.part = 0
     tracked_gear(m, 1.66, 0.84, (3.80, 0.84), 1.36, 1.58, -4.46, 4.55, "crane log")
     m.part = 1

@@ -260,6 +260,7 @@ void fragment() {
 	// Only the paint of a sign is there. Soot and oil thin out in grains as large as those of the skin.
 	if (sign_.a < 0.5 + 1.7 * (fine_skin.b - 0.42)) discard;
 #endif
+	if (near_ > 0.0 && made == 7 && known && colour.a > 0.2 && colour.r > 1.25 * colour.b) colour.rgb *= mix(1.0, room_behind(body * size, facing, VERTEX, normalize(NORMAL)), near_); // lit windows have a room
 	float links = 1.0;
 	if (ran > -0.5) {
 		// The links run around: where one is on its way follows from the direction in which the belt looks there.

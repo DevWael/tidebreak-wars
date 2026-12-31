@@ -584,7 +584,24 @@ def strider():
         # The foot: a dark ankle and a broad plate that does not sink in.
         m.tube(ankle - [0, 0.30, 0], ankle + [0, 0.16, 0], 0.21, "gun", 10)
         foot = way(3.36, 0, 3.36)
-        m.lathe(foot, [(0.60, 0.0), (0.60, 0.12), (0.26, 0.36)], ["gun", "enamel"], 8, cap="gun", smooth=False)
+        out, to = unit(np.array([x, 0, z])), ankle - knee
+        with m.only(0, 2):
+            m.lathe(foot, [(0.34, 0.06), (0.36, 0.20), (0.24, 0.42)], ["gun", "enamel"], 9, cap="gun", smooth=False)
+            for t in (0.0, 2 * np.pi / 3, -2 * np.pi / 3):    # three toes, each with a pad and a claw
+                c = out * np.cos(t) + side * np.sin(t)
+                beam(m, foot + c * 0.16 + [0, 0.27, 0], foot + c * 0.74 + [0, 0.13, 0], (0.34, 0.26), (0.30, 0.16), "enamel", bevel=0.03)
+                beam(m, foot + c * 0.52 + [0, 0.05, 0], foot + c * 1.02 + [0, 0.045, 0], (0.42, 0.10), (0.24, 0.07), "gun", bevel=0.02)
+        with m.only(3):
+            m.lathe(foot, [(0.80, 0.0), (0.74, 0.12), (0.26, 0.36)], ["gun", "enamel"], 6, cap="gun", smooth=False)
+        g.joint(m, ankle + [0, 0.02, 0], side, 0.23, 0.50, "enamel")
+        for s in (1, -1):
+            g.ram(m, knee + to * 0.76 + side * s * 0.20, foot + side * s * 0.36 + out * 0.30 + [0, 0.20, 0], 0.05, 0.55)
+        # The guard over the knee rises to a point, and the calf is broad.
+        beam(m, knee + out * 0.24 + [0, -0.62, 0], knee + out * 0.40 + [0, 0.10, 0], (0.34, 0.60), (0.12, 0.16), "team", bevel=0.03)
+        beam(m, knee + out * 0.40 + [0, 0.07, 0], knee + out * 0.34 + [0, 0.56, 0], (0.60, 0.13), (0.42, 0.09), "team", bevel=0.03)
+        with m.only(0, 2):
+            for s in (1, -1):
+                beam(m, knee + to * 0.10 + side * s * 0.32, knee + to * 0.46 + side * s * 0.25, (0.10, 0.56), (0.07, 0.24), "enamel", bevel=0.025)
     m.part = 0
     # The cabin: flat and angular, wide in the middle.
     y = 5.32
@@ -650,10 +667,6 @@ def strider_gear(m, y, belt, roof):
             m.tread(shin(t) + front * 0.25, 0.45, 0.6 if t > 0.4 else 0.35)
         m.sign("drips", shin(0.10) + front * 0.29, front, 0.30)
         foot = way(3.36, 0, 3.36)
-        for t in np.arange(4) * np.pi / 2 + 0.4:
-            c = np.array([np.cos(t), 0, np.sin(t)])
-            with m.only(0, 1):    # claws that hold in soft ground
-                m.solid([[foot + c * 0.52 + np.cross(UP, c) * 0.11 + [0, 0.10, 0], foot + c * 0.52 - np.cross(UP, c) * 0.11 + [0, 0.10, 0], foot + c * 0.80 + [0, 0.02, 0]][::k] for k in (1, -1)], "rusty")
         m.tread(foot + [0, 0.12, 0], 0.7, 0.8)
         if n == 0:
             for t in np.linspace(0.12, 0.90, 9):

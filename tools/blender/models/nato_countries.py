@@ -145,8 +145,12 @@ def longhorn():
     for _ in m.both("rail"):
         m.box([0.36, y, 3.40], [0.30, 0.50, 3.10], "enamel", bottom=True, bevel=0.04)
         # The horn: outwards, and then forward again to a point.
-        horn(m, [[0.34, y, 4.86], [0.50, y, 5.42], [1.10, y + 0.02, 6.02], [1.70, y + 0.08, 6.42], [1.96, y + 0.20, 6.98], [1.90, y + 0.36, 7.92]],
-             [(0.40, 0.58), (0.44, 0.58), (0.44, 0.52), (0.42, 0.46), (0.32, 0.36), (0.06, 0.08)], "team")
+        way = [[0.34, y, 4.86], [0.52, y, 5.40], [1.12, y + 0.02, 5.98], [1.74, y + 0.08, 6.40], [2.02, y + 0.22, 6.98], [1.92, y + 0.46, 7.98]]
+        g.horn(m, way, [0.30, 0.31, 0.29, 0.25, 0.18, 0.09], "team", 11, 0.14, 14, last=0.90)
+        g.horn(m, way, [0.30, 0.31, 0.29, 0.25, 0.18, 0.035], "blue_glow", 0, sides=8, first=0.885)
+        with m.only(0, 1):    # three windings at the root, as on a coil
+            for t in (0.10, 0.17, 0.24):
+                g.horn(m, way, [0.385, 0.385, 0.36, 0.3, 0.2, 0.1], "brass", 0, sides=14, first=t - 0.022, last=t + 0.022)
         with m.only(0, 2):
             m.box([0.36, y, 4.84], [0.42, 0.64, 0.24], "gun", bottom=True, bevel=0.03)
             for z in (2.35, 3.60):
@@ -521,7 +525,17 @@ def workshop_walker():
             m.tube(hip - side * 0.30, hip + side * 0.30, 0.36, "gun", 12, bevel=0.03)
         beam(m, hip, knee, (0.40, 0.36), (0.36, 0.32), "gun")
         beam(m, hip + (knee - hip) * 0.22 + [0, 0.24, 0], hip + (knee - hip) * 0.90 + [0, 0.20, 0], (0.74, 0.60), (0.18, 0.16), "team", bevel=0.035)
-        beam(m, knee + [0, -0.06, 0], ankle, (0.60, 0.32), (0.50, 0.30), "enamel", bevel=0.04)
+        out, to = unit(np.array([x, 0, z])), ankle - knee
+        with m.only(0, 2):
+            for s in (1, -1):
+                beam(m, knee + side * s * 0.25 + [0, -0.06, 0], ankle + side * s * 0.19, (0.15, 0.40), (0.13, 0.24), "enamel", bevel=0.03)
+            beam(m, knee + to * 0.26 + out * 0.10, knee + to * 0.58 + out * 0.10, (0.42, 0.12), (0.40, 0.12), "enamel", bevel=0.025)
+        with m.only(3):
+            beam(m, knee + [0, -0.06, 0], ankle, (0.60, 0.32), (0.50, 0.30), "enamel")
+        g.ram(m, knee + to * 0.08 - out * 0.02, knee + to * 0.93 - out * 0.02, 0.085, 0.60)
+        for s in (1, -1):    # and two short ones that hold the foot level
+            g.ram(m, knee + to * 0.70 + side * s * 0.23 + out * 0.10, way(2.72, 0.22, 2.60) + side * s * 0.34 + out * 0.36, 0.05, 0.5)
+        g.joint(m, ankle, side, 0.20, 0.58, "enamel")
         with m.only(0):    # rams along the thigh and the shin
             q = hip * 0.95 + [0, -0.42, 0]
             m.tube(q, q * 0.45 + (knee + [0, -0.34, 0]) * 0.55, 0.10, "gun", 8)
@@ -533,7 +547,11 @@ def workshop_walker():
         with m.only(3):
             m.box(way(2.72, 0.12, 2.60), [0.90, 0.24, 0.90], "enamel", taper=(0.6, 0.6))
         with m.only(0, 2):
-            m.lathe(way(2.72, 0, 2.60), [(0.55, 0.0), (0.55, 0.12), (0.26, 0.32)], ["gun", "enamel"], 8, cap="gun", smooth=False)
+            m.lathe(way(2.72, 0, 2.60), [(0.64, 0.0), (0.64, 0.09), (0.50, 0.15), (0.24, 0.32)], ["gun", "gun", "enamel"], 10, cap="gun", smooth=False)
+        with m.only(0, 1):
+            for t in np.arange(5) * 2 * np.pi / 5 + 0.3:
+                c = np.array([np.cos(t), 0, np.sin(t)])
+                m.solid([[way(2.72, 0.13, 2.60) + c * 0.50 + np.cross(UP, c) * 0.10, way(2.72, 0.13, 2.60) + c * 0.50 - np.cross(UP, c) * 0.10, way(2.72, 0.01, 2.60) + c * 0.84][::k] for k in (1, -1)], "gun")
     m.part = 0
     # The floor, the walls, and the driver's room in front.
     m.slab(half((0.95, 2.10), (1.30, 1.55), (1.30, -2.05), (1.05, -2.40)), 1.70, 2.14, "shadow", bottom=True, bevel=0.05)
@@ -618,11 +636,11 @@ def walker_gear(m):
         out = unit(np.array([x, 0, z]) - along * (np.array([x, 0, z]) @ along))
         side = unit(np.array([z, 0, -x]))
         shin = lambda t, o=0.0, a=0.0: knee * (1 - t) + ankle * t + out * o + side * a
-        m.sign("number" if n % 2 == 0 else "arrows", shin(0.42) + out * 0.166, out, 0.34 if n % 2 == 0 else 0.20), m.sign("tally" if n == 1 else "chalk", shin(0.70) + out * 0.158, out, 0.26)
+        m.sign("number" if n % 2 == 0 else "arrows", shin(0.42) + out * 0.166, out, 0.34 if n % 2 == 0 else 0.20)
         with m.only(0, 1):
             m.hose([shin(0.04, 0.0, 0.32), shin(0.2, 0.02, 0.36), shin(0.6, 0.02, 0.32), shin(0.95, 0.0, 0.26)], 0.030, "black", 5)
-            for t in (0.22, 0.62, 0.88):
-                m.box(shin(t), [0.66 - 0.12 * t, 0.07, 0.40], "gun", bottom=True)
+            for t in (0.20, 0.64):
+                m.box(shin(t), [0.60 - 0.12 * t, 0.08, 0.36], "gun", bottom=True)
         for t in (0.15, 0.55, 0.9):
             m.tread(shin(t, 0.16), 0.4, 0.4 + 0.3 * t)
         m.tread([x * 2.72, 0.12, z * 2.60], 0.6, 0.8)
@@ -686,9 +704,10 @@ def markhor():
         outside_mirror(m, 1.27, 2.10, 4.20)
         steps(m, 1.34, (0.44, 0.70), 2.70, 0.36)
         # A horn, wound twice, from the brow to the back and outwards.
-        t = np.linspace(0, 1, 13)[:, None]
-        way = (1 - t) ** 2 * np.array([0.34, 2.86, 3.92]) + 2 * t * (1 - t) * np.array([0.62, 4.05, 3.80]) + t ** 2 * np.array([1.50, 4.26, 2.60])
-        horn(m, way, [(0.50 * (1 - s) + 0.07, 0.36 * (1 - s) + 0.06) for s in t[:, 0] ** 1.3], "team", 1.0, 12, range(0, 13, 2))
+        way = np.array([[0.34, 2.86, 3.92], [0.46, 3.38, 3.98], [0.74, 3.92, 3.74], [1.10, 4.34, 3.22], [1.52, 4.72, 2.62], [1.82, 5.22, 2.24]])
+        g.horn(m, way, [0.27, 0.27, 0.235, 0.18, 0.115, 0.03], "team", 0, sides=12, flat=0.70, wound=2.4, keel=0.36)
+        with m.only(0, 2):    # the root sits in a ring of brass
+            m.lathe([0.34, 2.84, 3.90], [(0.36, 0), (0.36, 0.07), (0.30, 0.13)], ["gun", "brass"], 14)
         m.slab([(1.22, 4.74), (1.36, 4.74), (1.52, 4.46), (1.52, 1.20), (1.22, 1.20)], low - 0.05, low + 0.11, "team", bevel=0.035)
         # Long shoulders over the bed.
         m.slab([(0.98, 1.10), (1.46, 1.10), (1.46, -4.10), (1.20, -4.50), (0.98, -4.50)], 1.40, 1.60, "team", bevel=0.04)
@@ -839,8 +858,23 @@ def indus():
             return [[x + w * 0.45, y0, z], [x + w, (y0 + y1) / 2, z], [x + w * 0.62, y1, z], [x - w * 0.62, y1, z], [x - w, (y0 + y1) / 2, z], [x - w * 0.45, y0, z]]
         m.loft([ring_(z, w, a, b) for z, w, a, b in ((-4.42, 0.28, 1.02, 1.62), (-3.90, 0.42, 0.86, 1.74), (2.50, 0.42, 0.86, 1.74))], "team", crease=15)
         m.loft([ring_(z, w, a, b) for z, w, a, b in ((2.50, 0.42, 0.86, 1.74), (3.40, 0.34, 1.00, 1.84), (4.30, 0.05, 1.62, 2.02))], "enamel", crease=15)
-        for z in (-2.95, -1.30, 0.35):
-            m.gap([[1.94, 1.743, z], [2.46, 1.743, z]], UP, 0.035)
+        for z in (-3.86, -2.65, -1.29, 0.05, 1.40, 2.48):
+            with m.only(0, 2), m.same("band"):
+                m.place(0, 0, z)
+                m.loft([ring_(-0.055, 0.445, 0.835, 1.765), ring_(0.055, 0.445, 0.835, 1.765)], "gun", crease=15)
+                m.place()
+            m.bolts([[2.20 + q, 1.768, z] for q in (-0.2, 0, 0.2)], UP, 0.022)
+        with m.only(0, 2):    # the runner on which it is pulled over a bank, and how high the water stands
+            m.box([2.20, 0.82, -0.60], [0.16, 0.16, 6.4], "gun", bottom=True, bevel=0.03)
+        with m.only(0, 1):
+            m.tube([2.625, 1.27, -3.8], [2.625, 1.27, 2.42], 0.022, "bone", 5)
+        # The prow curls up, with a ball of brass at its end.
+        prow = [[2.20, 1.62, 3.55], [2.20, 1.92, 4.30], [2.20, 2.42, 4.86], [2.20, 2.98, 4.92], [2.20, 3.30, 4.58], [2.20, 3.20, 4.26]]
+        g.horn(m, prow, [0.26, 0.21, 0.165, 0.135, 0.10, 0.075], "enamel", 0, sides=10)
+        with m.only(0, 2):
+            m.lathe([2.20, 3.06, 4.22], [(0.02, 0), (0.10, 0.04), (0.13, 0.12), (0.10, 0.20), (0.02, 0.24)], "brass", 10)
+            for t in (0.30, 0.52, 0.74):
+                g.horn(m, prow, [0.29, 0.24, 0.195, 0.165, 0.13, 0.1], "team", 0, sides=10, first=t - 0.03, last=t + 0.03)
         for z in (-2.60, -0.40, 1.80):
             with m.same("arm"):
                 m.box([1.72, 1.72, z], [1.00, 0.20, 0.42], "gun", bottom=True, bevel=0.03)
