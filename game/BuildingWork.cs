@@ -26,7 +26,7 @@ public partial class BuildingWork : Node3D
         ["concord-airfield"] = [new(What.Laundry, new(-16, 0.6f, 4.5f), 1.57f, 0.8f)],
         ["ironward-bastion"] = [new(What.Crane, new(9, 0.6f, 12.6f), 0.9f, 1), new(What.Laundry, new(-9, 9.8f, 10.1f), 0, 0.7f)],
         ["ironward-furnace"] = [new(What.Fan, new(-2.5f, 6.7f, 0.1f), Size: 1.2f), new(What.Fan, new(2.5f, 6.7f, 0.1f), Size: 1.2f)],
-        ["ironward-hall"] = [new(What.Laundry, new(-4.6f, 4.4f, 5.1f)), new(What.Laundry, new(6.3f, 6.3f, 3.5f), 0, 0.8f)],
+        ["ironward-hall"] = [new(What.Laundry, new(6.3f, 6.3f, 3.5f), 0, 0.8f)],
         ["ironward-foundry"] = [new(What.Crane, new(12.6f, 0.6f, 9.2f), 0.9f, 1)],
         ["ironward-drydock"] = [new(What.Crane, new(9.2f, 3.0f, -5), 3.4f, 1.2f), new(What.Crane, new(9.2f, 3.0f, 9), 0.6f, 0.85f), new(What.Beacon, new(-13, 14.8f, 0)), new(What.Beacon, new(13, 14.8f, 0))],
         ["ironward-goldworks"] = [new(What.Crane, new(-10.4f, 0.5f, -1.4f), 0.4f, 0.95f)],
