@@ -510,6 +510,7 @@ def cog(m, y, z, low, high, inner, outer, teeth, material, top=None):
 def workshop_walker():
     """Germany: a workshop under a broad saddle roof, on four strong legs. On the roof a crane stands on a large toothed wheel, and there is light behind its windows."""
     m = Forge(1024, 113)
+    m.told = True
     m.lighter = True
     for n, (x, z) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))):
         m.part = 4 + n
@@ -604,7 +605,70 @@ def workshop_walker():
         beam(m, [x * 0.10, 5.20, 3.36], [x * 0.36, 4.92, 3.52], (0.17, 0.15), (0.17, 0.15), "gun")
         beam(m, [x * 0.36, 4.96, 3.50], [x * 0.10, 4.56, 3.68], (0.17, 0.10), (0.17, 0.10), "gun")
     m.part = 0
+    walker_gear(m)
     return m
+
+
+def walker_gear(m):
+    """The workshop: every tool has its hook. A clock that is never right hangs on the gable, geraniums below the window, and a gnome keeps watch."""
+    for n, (x, z) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))):
+        m.part = 4 + n
+        knee, ankle = np.array([x * 2.52, 2.92, z * 2.28]), np.array([x * 2.74, 0.44, z * 2.58])
+        along = unit(ankle - knee)
+        out = unit(np.array([x, 0, z]) - along * (np.array([x, 0, z]) @ along))
+        side = unit(np.array([z, 0, -x]))
+        shin = lambda t, o=0.0, a=0.0: knee * (1 - t) + ankle * t + out * o + side * a
+        m.sign("number" if n % 2 == 0 else "arrows", shin(0.42) + out * 0.166, out, 0.34 if n % 2 == 0 else 0.20), m.sign("tally" if n == 1 else "chalk", shin(0.70) + out * 0.158, out, 0.26)
+        with m.only(0, 1):
+            m.hose([shin(0.04, 0.0, 0.32), shin(0.2, 0.02, 0.36), shin(0.6, 0.02, 0.32), shin(0.95, 0.0, 0.26)], 0.030, "black", 5)
+            for t in (0.22, 0.62, 0.88):
+                m.box(shin(t), [0.66 - 0.12 * t, 0.07, 0.40], "gun", bottom=True)
+        for t in (0.15, 0.55, 0.9):
+            m.tread(shin(t, 0.16), 0.4, 0.4 + 0.3 * t)
+        m.tread([x * 2.72, 0.12, z * 2.60], 0.6, 0.8)
+        g.eye(m, [x * 1.98, 2.78, z * 1.94], UP, side, 0.07, 0.024)
+    m.part = 0
+    for s in (1, -1):
+        slope = [[s * 1.86, 3.40, 1.94], [s * 1.86, 3.40, -2.50], [s * 0.34, 4.40, -2.50], [s * 0.34, 4.40, 1.94]]
+        slope = slope if s > 0 else [slope[1], slope[0], slope[3], slope[2]]
+        way, a = unit(np.cross(np.subtract(slope[1], slope[0]), np.subtract(slope[3], slope[0]))), (lambda t: t) if s > 0 else (lambda t: 1 - t)
+        m.sign("number", d.on(slope, a(0.66), 0.52, 0.054), way, 0.86, on="team"), m.sign("habit" if s > 0 else "joke", d.on(slope, a(0.86), 0.52, 0.054), way, 0.74, on="team")
+        for u, v in ((0.06, 0.90), (0.94, 0.90)):
+            g.eye(m, d.on(slope, u, v, 0.05), way, (0, 0, 1), 0.08, 0.026)
+        m.tread(d.on(slope, a(0.48), 0.5), 0.5, 0.6), m.tread(d.on(slope, a(0.96), 0.2), 0.4, 0.6)
+        out = [s, 0, 0]
+        m.sign("wrench", [s * 1.432, 3.18, 0.92], out, 0.30), m.sign("power", [s * 1.432, 3.18, -1.92], out, 0.28), m.sign("weight", [s * 1.432, 2.70, 0.92], out, 0.26)
+        # Tools on the ribs and between them: a saw, a hammer, spanners in a row by size.
+        with g.near(m):
+            m.tube([s * 1.40, 3.50, 0.70], [s * 1.40, 3.50, -1.72], 0.018, "gun", 5)
+            for k, z in enumerate(np.linspace(0.52, -1.52, 9)):
+                long = 0.16 + 0.018 * k
+                m.box([s * 1.41, 3.47 - long / 2, z], [0.02, long, 0.035], "steel", bottom=True), m.box([s * 1.41, 3.47 - long, z], [0.024, 0.055, 0.075], "steel", bottom=True)
+        g.grab(m, [s * 1.25, 2.30, 1.16], [s * 1.25, 2.62, 1.16], 0.07, 0.016, out), g.rung(m, [s * 1.28, 1.92, 0.0], out, wide=0.5)
+        # A box of flowers below the driver's window.
+        with g.near(m):
+            m.box([s * 0.56, 2.16, 2.56], [0.72, 0.14, 0.16], "wood", bottom=True, bevel=0.012)
+            for k in range(7):
+                p = np.array([s * 0.56 - 0.30 + 0.10 * k, 2.25 + 0.025 * (k % 3), 2.56 + 0.03 * (-1) ** k])
+                m.lathe(p, [(0.02, 0), (0.055, 0.03), (0.03, 0.075)], ("green", "red", "green", "bone", "green", "red", "green")[k], 6, cap="red" if k % 2 else "green")
+    # The clock on the gable: a small house of wood with a face of brass, two cones on chains.
+    with g.near(m):
+        m.box([0, 3.88, 1.70], [0.30, 0.32, 0.18], "wood", bottom=True, bevel=0.012)
+        m.solid([[[-0.24, 4.00, 1.62], [0.0, 4.22, 1.62], [0.0, 4.22, 1.86], [-0.24, 4.00, 1.86]][::-1], [[0.24, 4.00, 1.62], [0.0, 4.22, 1.62], [0.0, 4.22, 1.86], [0.24, 4.00, 1.86]]], "red")
+        m.tube([0, 3.88, 1.785], [0, 3.88, 1.80], 0.095, "bone", 12)
+        m.box([0, 3.91, 1.806], [0.014, 0.075, 0.008], "black"), m.box([0.022, 3.88, 1.806], [0.055, 0.014, 0.008], "black")
+        for x, y in ((-0.06, 3.46), (0.07, 3.36)):
+            m.tube([x, 3.72, 1.74], [x, y + 0.10, 1.74], 0.006, "gilt", 4), m.lathe([x, y, 1.74], [(0.012, 0), (0.035, 0.03), (0.02, 0.10)], "brass", 6)
+    # The gnome on the crane's great wheel does not turn with it: it stands on the ridge.
+    with g.near(m):
+        x, y, z = 0.0, 4.45, 1.74
+        m.lathe([x, y, z], [(0.07, 0), (0.085, 0.10), (0.06, 0.19)], "green", 8), m.lathe([x, y + 0.18, z], [(0.05, 0), (0.06, 0.05), (0.04, 0.10)], "bone", 8), m.lathe([x, y + 0.26, z], [(0.065, 0), (0.035, 0.10), (0.001, 0.20)], "red", 8)
+    # Behind: a spare wheel for others, a vice, a barrel; a number beside the ladder.
+    g.spare_wheel(m, [0.82, 2.86, -2.20], [0, 0, -1], 0.34, 0.16, "pale", "walker spare", 12), m.sign("number", [-0.80, 3.05, -2.203], [0, 0, -1], 0.56), m.sign("hands", [-0.80, 2.50, -2.203], [0, 0, -1], 0.30)
+    m.part = 1
+    for s in (1, -1):
+        m.sign("weight", [s * 0.302, 5.0, -0.34], [s, 0.1, 0], 0.32), m.sign("bar", [s * 0.196, 5.64, 0.75], [s, 0, 0], 0.13, unit([0, 1.56, -0.97]))
+    m.part = 0
 
 
 def markhor():

@@ -379,6 +379,7 @@ def icebreaker_gear(m, rows):
 def carrier_hunter():
     """Two huge missiles look out of tubes as long as the truck, over ten wheels and two low round cabs."""
     m = Forge(1024, 303)
+    m.told = True
     m.lighter = True
     for _ in m.both("side"):
         for z in (2.92, 1.55, -1.05, -2.42, -3.79):
@@ -476,7 +477,45 @@ def carrier_hunter():
             m.hose([[q, 0.42, 0.6], [q, 0.36, 2.4], [q, 0.38, 4.4], [q, 0.36, 6.4]], 0.06, "iron", 6)
     m.place()
     parts.aerial(m, 1.30, 1.85, 3.75, 1.7, (0.03, -0.10))
+    hunter_gear(m, 0.68, 0.755)
     return m
+
+
+def hunter_gear(m, r, x):
+    """The crew calls itself fishermen: a rod, a landing net, a bucket with the catch, a small ship of tin with a cross through it."""
+    m.place(0, 2.24, -4.62, 0, -0.118)
+    for s in (1, -1):
+        for t, z, name, high in ((0.42, 2.35, "number", 0.44), (0.42, 0.85, "habit" if s > 0 else "joke", 0.44), (0.42, 5.18, "tally", 0.38), (0.42, 6.42, "number", 0.42), (0.95, 5.20, "chalk", 0.34)):
+            w = np.array([s * np.cos(t), np.sin(t), 0])
+            m.sign(name, np.array([s * x, 0, z]) + w * (r + 0.026), w, high, on="team")
+        w = np.array([s * np.cos(0.3), np.sin(0.3), 0])
+        m.sign("bar", np.array([s * x, 0, 3.72]) + w * (r + 0.02), w, 0.20), m.sign("hands", np.array([s * x, 0, 4.05]) + np.array([s * 0.7, 0.714, 0]) * (r + 0.022), [s * 0.7, 0.714, 0], 0.24)
+        m.tread([s * x, r, 1.6], 0.6, 0.4), m.tread([s * (x + r), 0, 5.9], 0.6, 0.35)
+        m.sign("chalk" if s < 0 else "habit", [s * x, 0.462 + 0.004, 8.12], unit([0, 1, 0.08]), 0.22, (0, 0, 1))
+    m.place()
+    for s in (1, -1):
+        out = [s, 0, 0]
+        m.sign("number", [s * 1.552, 1.12, 4.52], unit([s, 0.03, 0]), 0.34), m.sign("arrows", [s * 1.592, 1.26, -4.25], out, 0.09), m.tread([s * 1.55, 0.8, 4.4], 0.4, 0.5), m.tread([s * 1.0, 2.0, 4.4], 0.4, 0.4)
+        for z in (3.25, -0.62, -4.40):
+            g.eye(m, [s * 1.50, 1.31, z], UP, (0, 0, 1), 0.07, 0.024)
+        g.jerry(m, s * 1.32, 1.312, 1.22, 0, "iron"), g.jerry(m, s * 1.32, 1.312, 1.42, 0, "bone")
+        g.mudflap(m, s * 1.28, 0.30, 1.15, -4.55, 0.50), g.mudflap(m, s * 1.28, 0.34, 1.18, 0.86, 0.50)
+        g.flask(m, [s * 1.52, 0.70, 0.10], [s * 1.52, 1.08, 0.10], 0.07, "red" if s > 0 else "iron")
+        m.sign("weight", [s * 0.9, 0.62, 5.366], [0, 0, 1], 0.20)
+    g.net(m, -1.30, 1.312, 2.20, 1.05, 0.44, 0.26, np.pi / 2, "hunter net", 31), g.beam(m, [1.34, 1.46, 1.75], [1.34, 1.46, 2.85], 0.14, 2, "hunter log")
+    m.sign("number", [0.0, 0.62, 5.366], [0, 0, 1], 0.24), g.rope(m, [[-0.72, 0.78, 5.38], [-0.40, 0.66, 5.46], [0.40, 0.66, 5.46], [0.72, 0.78, 5.38]], 0.028)
+    # The fishing gear on the box behind the cabs.
+    with m.only(0, 1):
+        m.tube([1.60, 1.36, -4.30], [1.62, 1.62, 0.40], 0.018, "wood", 5), m.tube([1.60, 1.40, -3.90], [1.60, 1.40, -3.78], 0.055, "gilt", 8)
+        m.tube([-1.60, 1.36, -4.1], [-1.60, 1.40, -2.5], 0.018, "wood", 5), m.hose([[-1.60, 1.40 + 0.16 * np.sin(t), -2.33 + 0.17 * np.cos(t)] for t in np.linspace(0, TURN, 10)], 0.014, "steel", 4)
+    g.bucket(m, 0.0, 1.925, 2.45, 0.12, 0.20, "steel")
+    with g.near(m):
+        for a, k in ((0.3, 1), (-0.25, -1)):
+            m.lathe([0.04 * k, 2.02, 2.45 + 0.03 * k], [(0.02, 0), (0.035, 0.08), (0.012, 0.15), (0.045, 0.21)], "steel", 6)
+        # The tin ship.
+        ship = [(-0.30, 0.05), (0.24, 0.05), (0.34, 0.12), (-0.30, 0.12)]
+        for q, y0, y1, half, stuff in (((-0.30, 0.34), 1.925, 2.00, 0.07, "bone"), ((-0.16, 0.04), 2.00, 2.07, 0.035, "red")):
+            m.box([0.55, (y0 + y1) / 2, 2.50 + (q[0] + q[1]) / 2], [half * 2, y1 - y0, q[1] - q[0]], stuff, bottom=True, bevel=0.01)
 
 
 # ---- Egypt ----
@@ -625,6 +664,7 @@ def chariot_gear(m, foot, high):
 def crossing_rig():
     """A boat on four wheels that carries its road folded on its back, with a dashed line and striped edges, a yellow crane beside it and a thick float on each side."""
     m = Forge(1024, 305)
+    m.told = True
     m.lighter = True
     wells = (2.75, -2.75)
     rows = [(-5.10, 1.50, 1.56, 1.10, 1.96), (-4.40, 1.70, 1.72, 0.64, 2.02), (-3.74, 1.70, 1.72, 0.56, 2.02), (-3.73, 1.08, 1.72, 0.56, 2.02), (-1.77, 1.08, 1.72, 0.56, 2.02),
@@ -704,7 +744,63 @@ def crossing_rig():
         m.tube([x, 2.75, z - 0.35], a * 0.62 + b * 0.38, 0.11, "iron", 8)
     for side in (-1, 1):
         parts.aerial(m, side * 1.05, 3.28, 2.42, 1.6)
+    crossing_gear(m)
     return m
+
+
+def crossing_gear(m):
+    """The ferry people: lifebelts, tea on a tray, a palm in an oil tin, an ibis that rides on the crane for the fish."""
+    for s in (1, -1):
+        out = [s, 0, 0]
+        for z, name, high in ((0.0, "number", 0.62), (-1.05, "habit", 0.62), (1.05, "joke" if s > 0 else "tally", 0.52), (4.02, "chalk", 0.40), (-4.05, "patch", 0.44)):
+            m.sign(name, [s * 1.703, 1.16, z], out, high)
+        for z in (-3.0, 0.90, 2.70):
+            m.sign("number" if z == 0.90 else "tally" if z < 0 else "arrows", [s * 2.206, 2.03, z], unit([s, 0.08, 0]), 0.30 if z == 0.90 else 0.24, on="team")
+        for z in (-0.6, 0.55, 4.1):
+            m.sign("drips", [s * 1.703, 1.42, z], out, 0.40)
+        for z in (-1.3, 1.35):    # tyres that keep the quay away
+            with m.only(0, 1), m.same("tyre on the float"):
+                m.hose([[s * 2.26, 1.86 + 0.25 * np.sin(t), z + 0.25 * np.cos(t)] for t in np.linspace(0, TURN, 13)], 0.075, "rubber", 6)
+            with m.only(0, 0):
+                m.tube([s * 2.24, 2.10, z], [s * 1.95, 2.40, z], 0.018, "rope", 5)
+        with m.only(0, 1), m.same("lifebelt"):    # and belts beside the wheelhouse
+            m.hose([[s * 1.42, 2.46 + 0.22 * np.sin(t), 2.55 + 0.22 * np.cos(t)] for t in np.linspace(0, TURN, 13)], 0.055, "bone", 6)
+        with m.only(0, 0):
+            for a in np.arange(4) * TURN / 4 + 0.4:
+                m.tube([s * 1.42, 2.46 + 0.22 * np.sin(a - 0.12), 2.55 + 0.22 * np.cos(a - 0.12)], [s * 1.42, 2.46 + 0.22 * np.sin(a + 0.12), 2.55 + 0.22 * np.cos(a + 0.12)], 0.062, "hazard", 6)
+        for z in (-0.42, -3.62):    # the packs: eyes, and how much may drive over them
+            for q in (-1.25, 1.25):
+                g.eye(m, [s * 1.10, 2.965, z + q], UP, (0, 0, 1), 0.08, 0.028)
+            m.sign("weight", [s * 1.683, 2.62, z], out, 0.26), m.tread([s * 0.9, 2.96, z], 0.9, 0.7)
+        g.rung(m, [s * 1.70, 0.90, 1.55], out, wide=0.26), g.rung(m, [s * 1.70, 1.35, 1.55], out, wide=0.26), m.tread([s * 1.1, 2.2, 4.4], 0.7, 0.6), m.tread([s * 1.7, 0.9, 0.0], 0.8, 0.5)
+        g.eye(m, [s * 0.80, 2.20, 5.22], UP, (0, 0, 1), 0.10, 0.034)
+        m.sign("bare", [s * 1.05, 2.204, 4.75], UP, 0.40, (0, 0, -1), on="team")
+    m.sign("number", [0.0, 1.62, -5.105], [0, 0, -1], 0.40), m.sign("tow", [0.62, 1.74, -5.105], [0, 0, -1], 0.26)
+    # The bow: a palm in a tin, tea, a coil; an anchor at the side.
+    with g.near(m):
+        m.lathe([0.95, 2.20, 4.10], [(0.15, 0), (0.15, 0.30), (0.14, 0.28)], "hazard", 10, cap="dark")
+        m.hose([[0.95, 2.46, 4.10], [0.97, 2.78, 4.12], [0.95, 3.02, 4.14]], 0.035, "wood", 5)
+    with m.only(0, 1):
+        for t in np.arange(7) * TURN / 7:
+            w, k = np.array([np.cos(t), 0, np.sin(t)]), np.array([-np.sin(t), 0, np.cos(t)]) * 0.055
+            p = np.array([0.95, 3.02, 4.14])
+            leaf = [p, p + w * 0.24 + [0, 0.10, 0] - k, p + w * 0.50 + [0, -0.06, 0], p + w * 0.24 + [0, 0.10, 0] + k]
+            m.solid([leaf, leaf[::-1]], "green")
+    with g.near(m):
+        m.lathe([-0.95, 2.20, 4.25], [(0.20, 0.02), (0.21, 0.035)], "gilt", 12, cap="gilt")
+        for q in range(3):
+            m.lathe([-0.95 + 0.09 * np.cos(q * 2.1), 2.235, 4.25 + 0.09 * np.sin(q * 2.1)], [(0.025, 0), (0.030, 0.07)], "rusty", 7, cap="rusty")
+        m.lathe([-0.95, 2.235, 4.25], [(0.03, 0), (0.05, 0.03), (0.035, 0.09), (0.01, 0.12)], "steel", 8)
+    g.coil(m, 0.0, 2.20, 4.42, 0.24, 4, 0.032, "rig coil"), g.jerry(m, 1.34, 2.03, 1.60, np.pi / 2, "iron"), g.jerry(m, 1.34, 2.03, 1.38, np.pi / 2, "bone")
+    g.shovel(m, [0.95, 2.03, 1.32], [0.10, 2.03, 1.32], UP), g.net(m, 0.30, 2.03, 1.72, 0.9, 0.40, 0.26, 0, "rig net", 41)
+    # The ibis on the elbow of the crane.
+    b = np.array([-0.95, 4.34 + 0.26, -2.3])
+    with g.near(m):
+        for q in (-0.035, 0.035):
+            m.tube(b + [q, 0, 0], b + [q, 0.24, 0.01], 0.009, "black", 4)
+        m.loft([[b + [w * np.cos(t), 0.30 + h + w * 0.9 * np.sin(t), z] for t in np.linspace(0, TURN, 8, endpoint=False)] for z, w, h in ((-0.22, 0.012, 0.02), (-0.08, 0.075, 0.0), (0.08, 0.085, 0.01), (0.18, 0.03, 0.06))], "bone", crease=60)
+        m.hose([b + p for p in ([0, 0.36, 0.17], [0, 0.48, 0.24], [0, 0.57, 0.20])], 0.022, "black", 5)
+        m.hose([b + p for p in ([0, 0.58, 0.20], [0, 0.56, 0.30], [0, 0.48, 0.38])], 0.014, "black", 4)
 
 
 # ---- North Korea ----
@@ -976,6 +1072,7 @@ def turtle_gear(m):
 def drone_truck():
     """A truck with a round bonnet and a stair of two broad steps on its back. On each step lie two great drones like arrowheads, in the colour of the side."""
     m = Forge(1024, 308)
+    m.told = True
     m.lighter = True
     for _ in m.both("side"):
         for z in (2.62, -1.52, -2.72):
@@ -1019,8 +1116,6 @@ def drone_truck():
         m.face([[1.032, 1.66, 1.74], [1.032, 1.66, 0.94], [0.925, 2.18, 0.98], [0.925, 2.18, 1.56]], "glass")
     cab_fittings(m, *cab, [[[x - 0.38, 1.68, 1.877], [x + 0.38, 1.68, 1.877], [x + 0.36, 2.20, 1.667], [x - 0.36, 2.20, 1.667]] for x in (-0.46, 0.46)],
                  [[1.032, 1.66, 1.74], [1.032, 1.66, 0.94], [0.925, 2.18, 0.98], [0.925, 2.18, 1.56]], paint="lowsteel", lamps=(-0.30, 0.0, 0.30))
-    for side in (-1, 1):
-        so.number(m, "48", [side * 1.04, 1.04, 1.36], [side, -0.1, 0], [0, 1, 0], 0.26, colour=(0.62, 0.55, 0.40))
     # The bed.
     m.box([0, 1.20, -1.70], [2.46, 0.16, 4.40], "lowsteel", bottom=True, bevel=0.03)
     bed_edge(m, 1.23, 1.20, -3.90, 0.4)
@@ -1111,7 +1206,45 @@ def drone_truck():
         m.tube([1.18, 1.25, 0.02], [1.18, 4.40, 0.02], 0.06, "iron", 6)
         for y, long in ((4.30, 0.34), (3.92, 0.34)):
             m.tube([1.18 - long, y, 0.02], [1.18 + long, y, 0.02], 0.045, "gilt", 5)
+    drone_gear(m, half, step, rise)
     return m
+
+
+def drone_gear(m, half, step, rise):
+    """They fly kites when nobody looks: one of paper leans at the stair, with its tail, and a starling has moved into a box on the mast."""
+    for s in (1, -1):
+        out = unit([s, -0.05, 0])
+        m.sign("number", [s * 1.056, 1.06, 1.42], unit([s, -0.12, 0]), 0.34), m.sign("joke" if s > 0 else "chalk", [s * 1.052, 1.06, 0.98], unit([s, -0.12, 0]), 0.28)
+        g.grab(m, [s * 1.055, 1.34, 0.94], [s * 1.055, 1.34, 1.14], 0.06, 0.016, [s, 0, 0]), m.tread([s * 1.05, 0.9, 1.2], 0.4, 0.55), m.tread([s * 1.0, 1.25, 2.6], 0.5, 0.45)
+        m.sign("fuel", [s * 1.266, 0.72, 1.20], [s, 0, 0], 0.22), m.sign("wrench", [s * 1.254, 0.80, -0.35], [s, 0, 0], 0.24)
+        g.mudflap(m, s * 1.03, 0.30, 1.05, -3.32, 0.46), g.eye(m, [s * 0.72, 1.20, -3.92], [0, 0, -1], (1, 0, 0), 0.08, 0.028), g.eye(m, [s * 0.62, 0.66, 3.755], [0, 0, 1], (1, 0, 0), 0.08, 0.028)
+        g.rung(m, [s * 1.23, 1.10, -2.12], [s, 0, 0], wide=0.30)
+    m.sign("number", [0.0, 0.66, 3.755], [0, 0, 1], 0.24)
+    m.place(0, 1.36, -3.72, 0, -0.27)
+    for s in (1, -1):
+        m.sign("number", [s * (half + 0.056), 0.92, 0.70 * step], [s, 0, 0], 0.52), m.sign("habit" if s > 0 else "joke", [s * (half + 0.056), 0.92, 0.27 * step], [s, 0, 0], 0.52), m.sign("tally", [s * (half + 0.056), 0.24, 1.72 * step], [s, 0, 0], 0.24), m.sign("arrows", [s * (half + 0.056), 0.24, 1.28 * step], [s, 0, 0], 0.18)
+        m.sign("drips", [s * (half + 0.006), 1.40, 0.5 * step], [s, 0, 0], 0.34), m.tread([s * half, 0.7, step], 0.6, 0.45)
+        for n in range(2):    # marks on the wings of each drone
+            y, q = 0.74 + rise * n + 0.273, (1 - n) * step + 0.98
+            for x in (-0.62, 0.62):
+                m.sign("habit" if n else "first", [x + s * 0.36, y + 0.004, q - 0.34], UP, 0.22, (0, 0, 1), on="team")
+    # The kite: a cross of wood with cloth in two colours, and a tail with bows.
+    with g.near(m):
+        a, b, c, e = np.array([-0.62, 0.42, -0.14]), np.array([-0.30, 0.98, -0.14]), np.array([-0.62, 1.30, -0.14]), np.array([-0.94, 0.98, -0.14])
+        o = np.array([-0.62, 0.98, -0.14])
+        for p, q, stuff in ((a, b, "red"), (b, c, "bone"), (c, e, "red"), (e, a, "bone")):
+            m.solid([[o, p, q], [q, p, o]], stuff)
+        m.tube(a + [0, 0, -0.01], c + [0, 0, -0.01], 0.010, "wood", 4), m.tube(e + [0, 0, -0.01], b + [0, 0, -0.01], 0.010, "wood", 4)
+        m.hose([a, a + [0.10, -0.16, 0], a + [-0.04, -0.30, 0], a + [0.08, -0.44, 0]], 0.008, "rope", 4)
+        for k in (0.12, 0.27, 0.40):
+            m.box(a + [0.05, -k, 0], [0.12, 0.05, 0.02], "red" if k != 0.27 else "bone")
+    m.place()
+    with g.near(m):    # the starling's box
+        m.box([1.18, 3.30, 0.10], [0.20, 0.24, 0.18], "wood", bottom=True, bevel=0.01), m.box([1.18, 3.44, 0.12], [0.27, 0.03, 0.27], "wood", bottom=True), m.disc([1.18, 3.33, 0.192], [0, 0, 1], 0.035, "black", 8), m.tube([1.18, 3.25, 0.19], [1.18, 3.25, 0.27], 0.010, "wood", 4)
+    for k in range(3):
+        g.jerry(m, -1.06 + 0.0 * k, 1.28, 0.36 - 0.20 * k, 0, "iron" if k != 1 else "bone")
+    d.roll(m, [-0.62, 1.90, 0.10], [0.62, 1.90, 0.10], 0.10, "mat"), g.coil(m, 0.40, 1.825, -0.34, 0.16, 3, 0.022, "drone coil"), g.helmet(m, -0.40, 1.82, -0.32, 0.4, "iron")
+    d.roll(m, [-0.70, 2.54, 0.84], [0.30, 2.54, 0.84], 0.09, "mat")
 
 
 def mirror_tank():
