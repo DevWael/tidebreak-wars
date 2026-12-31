@@ -115,6 +115,7 @@ public sealed partial class Breakage : Node3D
 
         uniform sampler2DArray broken_poses : filter_nearest, repeat_disable;
         uniform float broken_ribs = 0.0; // a ship: frames and stringers inside, and holes where it is torn
+        uniform float broken_bends = 0.0; // a vehicle: the fire bends its plates and opens its roof
         uniform vec3 broken_inside = vec3(0.17, 0.155, 0.14);
         uniform vec3 broken_stone = vec3(0.30, 0.285, 0.26); // what its walls are made of, where they are broken: see CutFrame
         uniform float broken_house = 0.0; // 1: a building
@@ -144,6 +145,12 @@ public sealed partial class Breakage : Node3D
         		broken_was += vec4(0.0, -10.0 * broken_state, 0.0, broken_state);
         	}
         	broken_body = VERTEX;
+        	if (broken_bends > 0.0 && !broken_lives) {
+        		// Dents, a sagging roof and plates that stand out, each time others.
+        		vec3 at = VERTEX * 1.35 + fract(float(broken_layer) * 0.37) * 19.0;
+        		vec3 dent = vec3(sin(at.y * 2.3 + at.z * 1.7) + sin(at.z * 3.9 + at.x), sin(at.x * 2.1 + at.z * 1.3) + 0.8 * sin(at.z * 3.1 - at.x * 2.7), sin(at.x * 2.9 + at.y * 1.9));
+        		VERTEX += dent * vec3(0.10, 0.13, 0.08) * smoothstep(0.25, 0.75, broken_burnt) * smoothstep(0.2, 1.1, VERTEX.y);
+        	}
 
         """;
     private const string Last = """
@@ -172,6 +179,10 @@ public sealed partial class Breakage : Node3D
         		// Torn plates: the edge of the tear is ragged, and one looks through it at the frames.
         		float broken_hole = broken_grain * 0.55 + 0.55 * textureLod(paper_map, broken_body.xy * 0.43 + broken_body.z * vec2(0.29, 0.37), 0.0).r;
         		if (broken_hole > 0.545) discard;
+        	}
+        	if (broken_bends > 0.0 && BURNT > 0.3 && FACING_Y > 0.25) {
+        		float broken_hole = textureLod(paper_map, broken_body.xz * 0.085 + 0.21, 0.0).r * 0.6 + 0.4 * textureLod(paper_map, broken_body.xz * 0.33, 0.0).r;
+        		if (broken_hole > mix(0.62, 0.535, smoothstep(0.3, 0.8, BURNT))) discard;
         	}
         	if (broken_torn > 1.5) {
         		// Columns, floors and the heap have no pictures: they are steel, concrete and broken stone.
@@ -205,7 +216,7 @@ public sealed partial class Breakage : Node3D
         		EMISSION = mist_colour.rgb * mist;
         		if (night.x > 0.0) EMISSION += inner * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
         	}
-        	if (broken_house > 0.5 && broken_torn < 0.5 && broken_whole < 0.5) {
+        	if (broken_house > 0.5 && broken_torn < 0.5 && (broken_whole < 0.5 || SOOTLESS)) {
         		// The walls and roofs of a ruin are black in places, and where they are not they keep their paint under dust.
         		vec3 broken_place = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
         		float broken_soot = 1.0 - broken_black + broken_black * smoothstep(0.42, 0.60, textureLod(paper_map, broken_body.xz * 0.039 + broken_body.y * vec2(0.05, 0.03), 0.0).r + 0.18 * (broken_grain - 0.5)), broken_up = smoothstep(0.35, 0.85, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
@@ -250,7 +261,7 @@ public sealed partial class Breakage : Node3D
             string end = Last + (code.Contains("varying flat float burnt;") ? "\tif (!broken_lives) burnt = broken_burnt;\n" : "") + (code.Contains("varying flat float hurt;") ? "\tif (!broken_lives) hurt = 1.0;\n" : "") + (code.Contains("varying flat float unlit;") ? "\tif (!broken_lives) { asleep = 1.0; unlit = 1.0; }\n" : ""); // no text
             code = code[..from] + First + vertex + end + code[to..];
             (_, to) = Body(code, "void fragment()"); // no text
-            code = code[..to] + Seen.Replace("BURNT", code.Contains("varying flat float burnt;") ? "burnt" : "0.3") + code[to..]; // no text
+            code = code[..to] + Seen.Replace("BURNT", code.Contains("varying flat float burnt;") ? "burnt" : "0.3").Replace("SOOTLESS", code.Contains("varying flat float hurt;") ? "false" : "true").Replace("FACING_Y", code.Contains("varying vec3 facing;") ? "facing.y" : "0.0") + code[to..]; // no text
             code = code.Insert(code.IndexOf("void vertex()", StringComparison.Ordinal), Above).Replace("ROWS", $"{Collapse.Rows - 1}").Replace("KEYS", $"{Collapse.Keys - 1}.0"); // no text
             Torn[whole] = torn = new Shader { Code = code };
         }
@@ -272,6 +283,7 @@ public sealed partial class Breakage : Node3D
         foreach (StringName name in knobs)
             if (whole.GetShaderParameter(name) is { VariantType: not Variant.Type.Nil } value) paint.SetShaderParameter(name, value);
         paint.Tell("broken_poses", _poses);
+        if (manner.Whole) paint.Tell("broken_bends", 1.0f);
         if (manner.Along > 0) paint.Tell("broken_ribs", 1.0f);
         if (manner.Whole || manner.Along > 0) paint.Tell("broken_inside", new Vector3(0.10f, 0.085f, 0.075f));
         else

@@ -279,7 +279,7 @@ public partial class Battle
                 bool broke = BreakApart(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], spot, water, flew);
                 if (flew) _effects.Downed(spot);
                 else if (water) _effects.Splash(new Vector3(spot.X, WaterLevel, spot.Z), 3);
-                else if (!broke || Now.Kind[happened.Unit] is Mover.Tank or Mover.Hover) _effects.Explode(spot, Now.Kind[happened.Unit] switch { Mover.Tank => 1, Mover.Hover => 0.8f, _ => 1.7f });
+                else if (!broke || Now.Kind[happened.Unit] is Mover.Tank or Mover.Hover) _effects.Explode(spot, Now.Kind[happened.Unit] switch { Mover.Tank or Mover.Hover => LossSize(Match.World.Types[Now.Type[happened.Unit]]), _ => 1.7f });
                 if (Now.Kind[happened.Unit] == Mover.Fixed && !broke)
                 {
                     // A building goes up in several places and leaves a black patch as wide as itself.

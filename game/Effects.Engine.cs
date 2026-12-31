@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 public partial class Effects
 {
     /// <summary>The numbers are those of shots.gdshader.</summary>
-    private enum Kind { Light, Fire, Smoke, Spray, Flash, Spark, Tracer, Bolt, Beam, Ring, Star, Ribbon, Chip, Slash }
+    private enum Kind { Light, Fire, Smoke, Spray, Flash, Spark, Tracer, Bolt, Beam, Ring, Star, Ribbon, Chip, Slash, Blast, Flame, Glow }
     /// <summary>The form of the light in the first moment. The numbers are those of shots.gdshader.</summary>
     private enum Glare { Ball, Splinters, Cross, Crooked, Crystal, Petals }
     public const int MostHaze = 2400, MostGlow = 2400;
@@ -93,6 +93,7 @@ public partial class Effects
         {
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://shots.gdshader"), RenderPriority = priority };
             paint.Tell("lumps_map", LumpsMap);
+            paint.Tell("blaze_map", BlazeMap);
             return paint;
         }
 
@@ -143,9 +144,9 @@ public partial class Effects
     private void Add(Kind kind, Vector3 place, Vector3 way, float size, float grow, float life, Color colour, float wait = 0, float low = Nowhere, float brake = 1.6f, float fly = 1, float more = 0)
     {
         if (!InView(place) && (kind is not (Kind.Tracer or Kind.Beam or Kind.Bolt) || !InView(place + way))) return;
-        bool covers = kind is Kind.Smoke or Kind.Spray or Kind.Ribbon or Kind.Chip;
+        bool covers = kind is Kind.Smoke or Kind.Spray or Kind.Ribbon or Kind.Chip or Kind.Blast;
         // The Effects setting leaves out smoke, spray and sparks, but never the flashes and tracers that tell who shoots.
-        if ((covers || kind == Kind.Spark) && _random.NextSingle() > Share[Video.Get(Setting.Effects)]) return;
+        if ((covers && kind != Kind.Blast || kind == Kind.Spark) && _random.NextSingle() > Share[Video.Get(Setting.Effects)]) return;
         if (kind == Kind.Tracer && grow < 0) (kind, grow) = (Kind.Beam, 0); // a line that is there at once
         // Seen from the usual height a flash is a few points wide, so what tells of a hit is a little larger there.
         float near = 1 + 0.35f * Mathf.SmoothStep(110, 230, _far);
