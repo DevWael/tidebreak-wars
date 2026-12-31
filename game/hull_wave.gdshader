@@ -61,7 +61,8 @@ void fragment() {
 	// Waves without foam show by the light: the side towards the sky is bright, the other one dark.
 	float tilt = (cos(turn) * body * 0.75 + cos(long_turn) * inside * 0.30) * own * broken, lit = step(0.0, tilt);
 	float wave_seen = abs(tilt) * mix(0.42, 0.24, lit) * (1.0 - foam);
-	float all = max(foam * 0.92 + wave_seen, 0.001);
+	float all = foam * 0.92 + wave_seen;
+	if (all < 0.003) discard; // less than the screen can show: no light is worked out for it
 	ALBEDO = mix(mix(vec3(0.0, 0.020, 0.040), vec3(0.30, 0.52, 0.56), lit), vec3(0.74, 0.81, 0.82), foam * 0.92 / all) * (1.0 - mist);
 	ALPHA = all * smoothstep(0.35, 0.8, sight) * (1.0 - 0.6 * mist);
 	ROUGHNESS = 0.8;

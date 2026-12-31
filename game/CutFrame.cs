@@ -23,6 +23,7 @@ internal sealed class CutFrame
     private readonly float _grid;
     private readonly Aabb _box;
     private readonly Random _dice;
+    private readonly bool _bare;
     private Vector3 _least, _most;
     private int _piece;
     private float _stuff, _coarse;
@@ -31,10 +32,11 @@ internal sealed class CutFrame
 
     /// <param name="shell">The triangles of walls and roofs, without masts and moving parts.</param>
     /// <param name="first">The number of the first piece that is made here.</param>
+    /// <param name="bare">Only columns and beams: the frame of a new building, see RiseModel.</param>
     /// <param name="room">So many triangles it may have at most. If they are not enough, there are fewer columns and larger stones.</param>
-    public CutFrame(Aabb box, List<(Vector3 A, Vector3 B, Vector3 C)> shell, int first, int room)
+    public CutFrame(Aabb box, List<(Vector3 A, Vector3 B, Vector3 C)> shell, int first, int room, bool bare = false)
     {
-        (_box, _dice) = (box, new Random(shell.Count));
+        (_box, _dice, _bare) = (box, new Random(shell.Count), bare);
         _grid = Math.Max(0.4f, Math.Max(box.Size.X, box.Size.Z) / 64);
         (_wide, _deep) = ((int)(box.Size.X / _grid) + 2, (int)(box.Size.Z / _grid) + 2);
         _high = new float[_wide * _deep];
@@ -42,7 +44,7 @@ internal sealed class CutFrame
         for (_coarse = 1; ; _coarse *= 1.2f)
         {
             MakeFrame(first);
-            MakeHeap();
+            if (!bare) MakeHeap();
             if (Corners.Count / 3 <= room || _coarse > 2.4f) return;
             foreach (System.Collections.IList list in (System.Collections.IList[])[Points, Normals, Shade, Pieces, Corners, Cuts]) list.Clear();
         }
@@ -112,7 +114,7 @@ internal sealed class CutFrame
                         // The rafters go from the top of one column to the next.
                         if (up <= top && up > low && Under((X(x) + X(nx)) / 2, (Z(z) + Z(nz)) / 2, 0.2f) > (up + other) / 2 - 0.2f) Beam(new Vector3(X(x), up, Z(z)), new Vector3(X(nx), Math.Min(top, other), Z(nz)), thick * 0.8f, thick);
                     }
-                    if (x == across || z == along) continue;
+                    if (x == across || z == along || _bare) continue;
                     // Floors, with a corner broken out here and there.
                     float all = Math.Min(Math.Min(up, high[x + 1, z]), Math.Min(high[x, z + 1], high[x + 1, z + 1]));
                     _stuff = Floor;

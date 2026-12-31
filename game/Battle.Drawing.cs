@@ -163,14 +163,14 @@ public partial class Battle
         Wound(i, type, delta);
         _costs += System.Diagnostics.Stopwatch.GetElapsedTime(wounded).TotalMilliseconds;
         _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i] || Now.Robbed[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: HasStrike(i), unpowered: Now.Unpowered[i], marks: _buildings.Marks.CodeOf(i, Now.Id[i]));
-        if (Flags.FliesOn(type) && age > 2 && Now.Unfolded[i] >= 1)
+        if (Flags.FliesOn(type) && !_buildings.IsRising(i))
         {
             if (Now.Health[i] > 0.25f) { _flagged.Add(i); _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1, HoistOf(i)); }
             else if (_flagged.Remove(i)) LowerFlag(i, type, place);
         }
         bool busy = Now.Works[i] || Strikes.Open.Contains(i);
-        if ((busy || type.Role == Role.Power) && !Now.Asleep[i] && Now.Alive[i] && age > 2 && Now.Unfolded[i] >= 1)
-            foreach (Vector3 chimney in _buildings.ChimneysOf(type)) _effects.Chimney(place + new Basis(Vector3.Up, Now.Heading[i]) * chimney, busy, delta);
+        if (!Now.Asleep[i] && Now.Alive[i] && !_buildings.IsRising(i))
+            foreach (Vector3 chimney in _buildings.ChimneysOf(type)) _effects.Chimney(place + new Basis(Vector3.Up, Now.Heading[i]) * chimney, busy, delta, BuildingModels.IsBrick(type));
         if (Now.Health[i] < 0.5f && Now.Alive[i] && !_buildings.InPieces.Contains(i))
         {
             // The worse it is, the more places burn.
@@ -178,7 +178,9 @@ public partial class Battle
             for (int n = 0; n < (Now.Health[i] < 0.25f ? 3 : 1); n++)
                 _effects.Burn(place + new Vector3(wide * Mathf.Sin(i + n * 2.4f), 3.5f, deep * Mathf.Cos(i * 1.7f + n * 2.1f)), 0.75f - Now.Health[i], delta);
         }
-        if (age is > 1.3f and < 1.9f && Random.Shared.NextSingle() < delta * 40) _effects.Whirl(place + new Vector3((Random.Shared.NextSingle() - 0.5f) * type.Wide * 2.2f, 0.3f, (Random.Shared.NextSingle() - 0.5f) * type.Deep * 2.2f));
+        Raises(i, type, place, age, delta); // Battle.Rising.cs
+        if (_zoom < 520 && Now.Alive[i] && !Now.Remembered[i] && Now.Health[i] > 0.5f && !_buildings.IsRising(i) && _buildings.Sees(place, type.Reach / 1000f + 6))
+            _work.Draw(i, type.Model, _buildings.LastOf(i).Where, Paint.Of(Now.Team[i], Now.Player[i]), busy, Now.Asleep[i], delta);
         if (Now.Alive[i]) { DrawAilments(i, type, place, Now.Heading[i], delta); DrawReach(i, type, place, level); }
         if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 0.6f, place.Z), Vector3.Up, type.Reach / 1000f, 0.2f, new Color(0.62f, 1f, 0.60f, 0.8f));
     }
@@ -294,6 +296,7 @@ public partial class Battle
         DrawRest(delta);
         BeginAlive(level, delta);
         _buildings.Begin(Camera, delta);
+        _work.Begin();
         _flags.Begin(Camera, delta);
         _ensigns = 0;
         _domes.Begin(delta);
@@ -378,6 +381,7 @@ public partial class Battle
             if ((HoverUnit == i || Selected.Contains(i) && Selected.Count <= 8) && Math.Max(type.Guards, Now.Active[i] ? type.Jams * type.Ability.Range / 100 : type.Jams) is > 0 and var covers) Ring(new Vector3(place.X, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level) + 1, place.Z), Vector3.Up, covers / 1000f, 0.25f, new Color(0.45f, 0.85f, 1f, 0.5f));
             if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level) - (kind == Mover.Air ? 1.5f : 0), place.Z), _up[i], UnitModels.CircleOf(type), heading, kind == Mover.Ship ? 0.46f : kind == Mover.Tank ? 0.86f : 1);
         }
+        DrawLeaving(delta);
         DrawCarrier(delta);
         DrawHonour(delta);
         DrawFinale(delta);
@@ -398,13 +402,13 @@ public partial class Battle
         _costs += System.Diagnostics.Stopwatch.GetElapsedTime(great).TotalMilliseconds;
         DrawBreaking(level, delta);
         Spent.To(Spent.Part.Units);
-        _domes.End();
         _sailing.End();
         EndSea(level);
         DrawsMore?.Invoke(level, delta);
         _alive.End();
         _units.End();
         _buildings.End();
+        _work.End();
         _pontoons.Begin();
         for (int i = 0; i < Now.Count; i++)
         {
@@ -455,6 +459,7 @@ public partial class Battle
         _effects.Level = WaterLevel;
         _effects.Living.Show(Now, Match.World.Types, _effects.View, Camera.GlobalPosition, WaterLevel);
         DrawShots(tick, delta);
+        _domes.End(); // a harpoon on its way pulls a rope
         DrawStrikes(tick, level, delta);
         DrawWild(tick, level, delta);
         DrawGround(level, delta);
