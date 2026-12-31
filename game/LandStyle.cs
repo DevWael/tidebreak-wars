@@ -28,7 +28,7 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
 
     private static readonly LandStyle _rice = new(0.94f, 72, 25, 11, 0.4f, "stook", 0.10f,
         [(Crop.Rice, 3.6f, 1), (Crop.Paddy, 2.2f, 1), (Crop.RiceGold, 1.6f, 1), (Crop.Greens, 0.8f, 3), (Crop.Orchard, 0.9f, 2.4f), (Crop.Pasture, 0.4f, 1), (Crop.Stubble, 0.4f, 1)],
-        new() { ["fishing-hut"] = ["s1", "s2", "s3"], ["farmhouse"] = ["s8", "s5"], ["house-a"] = ["s4", "s2", "s3"], ["house-b"] = ["s5", "s8"], ["house-c"] = ["s6", "s4"], ["delta-house"] = ["s4", "s1", "s2", "s3"] }, [("house-b", "s7"), ("farmhouse", "s7"), ("house-c", "s7")],
+        new() { ["fishing-hut"] = ["s1", "s2", "s3", "s9"], ["farmhouse"] = ["s8", "s5"], ["house-a"] = ["s4", "s2", "s3"], ["house-b"] = ["s5", "s8"], ["house-c"] = ["s6", "s4"], ["delta-house"] = ["s4", "s1", "s2", "s3", "s9"] }, [("house-b", "s7"), ("farmhouse", "s7"), ("house-c", "s7")],
         ["jars", "jars", "drying", "coop", "washing", "crates", "bench", "shelter", "cart"], ["garden", "beans", "garden", "beans"], ["long-boat", "boat", "long-boat", "nets", "drying", "netrack", "pots", "boat-over"]);
 
     private static readonly LandStyle _palms = new(0.40f, 66, 27, 12, 1.4f, "stook", 0.14f,
@@ -64,9 +64,11 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
     public string Wall { get; init; } = "wall";
 
     /// <param name="home">How far it is to the next house, in m: vegetables grow near to it.</param>
-    public Crop Choose(float luck, float home, float size)
+    /// <param name="calm">Near to a base: nothing bright and nothing with trees.</param>
+    public Crop Choose(float luck, float home, float size, bool calm)
     {
-        float Weight((Crop Crop, float Weight, float Near) c) => c.Weight * (home < 70 ? c.Near : c.Near > 2 ? 0.4f : 1) * (c.Crop == Crop.Greens && size > 2400 ? 0.2f : 1);
+        // What is bright from high above stays small, or it catches the eye before a tank does.
+        float Weight((Crop Crop, float Weight, float Near) c) => c.Weight * (c.Crop is Crop.Stubble or Crop.Wheat or Crop.Rape or Crop.RiceGold ? calm ? 0 : size > 4500 ? 0.12f : size > 3000 ? 0.5f : 1 : calm && c.Crop == Crop.Orchard ? 0 : 1) * (home < 70 ? c.Near : c.Near > 2 ? 0.4f : 1) * (c.Crop == Crop.Greens && size > 2400 ? 0.2f : 1);
         float at = luck * Crops.Sum(Weight);
         foreach (var crop in Crops) if ((at -= Weight(crop)) <= 0) return crop.Crop;
         return Crops[0].Crop;

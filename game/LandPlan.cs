@@ -120,7 +120,7 @@ public sealed partial class LandPlan
                 _free[c] = green > 120;
             }
         });
-        foreach (StartPlace start in _plan.Starts) Clear(start.Land, Math.Max(46, start.LandReach * 2 + 8));
+        foreach (StartPlace start in _plan.Starts) Clear(start.Land, BaseOf(start));
         foreach (int[] place in _plan.Vents.SelectMany(v => v.Places).SelectMany(p => p).Concat(_plan.Salvage.SelectMany(s => s).SelectMany(s => s))) Clear(place, 13);
         foreach (FortPlace fort in _plan.Forts ?? []) Clear(fort.Place, fort.Reach * 2 + 6);
 
@@ -131,6 +131,12 @@ public sealed partial class LandPlan
                 for (float x = -reach; x <= reach; x += Cell) if (x * x + z * z < reach * reach) _taken[At(middle.X + x, middle.Y + z)] = _kept[At(middle.X + x, middle.Y + z)] = true;
         }
     }
+
+    /// <summary>How far around a start place nothing stands, in m.</summary>
+    private static float BaseOf(StartPlace start) => Math.Max(46, start.LandReach * 2 + 8);
+
+    /// <summary>How far it is from here to the nearest base, in m: around it the land stays calm, because there one builds, and there the armies gather.</summary>
+    private float ToBase(Vector2 at) => _plan.Starts.Length == 0 ? 999 : _plan.Starts.Min(s => (new Vector2(s.Land[0], s.Land[1]) / 1000 - at).Length() - BaseOf(s));
 
     /// <summary>For each cell how many cells it is to the nearest one that is like this, up to 60.</summary>
     private void Spread(short[] far, Func<int, bool> like, int[]? which)
@@ -240,7 +246,7 @@ public sealed partial class LandPlan
             if (_dice.NextSingle() > _style.Tilled + (home < 110 ? 0.25f : 0) - 0.0011f * Math.Max(0, home - 160) - 0.035f * Math.Max(0, high - 9)) continue;
             (Vector2 _, Vector2 along, _) = sites[(int)(of / 2 / 8 / 4096 / 4096)];
             float turn = Mathf.PosMod(Mathf.Atan2(along.Y, along.X) + ((of & 1) == 1 ? 0 : Mathf.Pi / 2), Mathf.Pi);
-            Fields.Add(new Field(_style.Choose(_dice.NextSingle(), home, area), middle, turn, area, _dice.NextSingle()));
+            Fields.Add(new Field(_style.Choose(_dice.NextSingle(), home, area, ToBase(middle) < Calm), middle, turn, area, _dice.NextSingle()));
             numbers[of] = (short)Fields.Count;
         }
         Parallel.For(0, _high, z =>
@@ -257,6 +263,8 @@ public sealed partial class LandPlan
 
         static float Hash(int a, int b, int c) => Flora.Luck(a * 3.13f + c * 0.625f, b * 1.875f + c * 17.5f, c);
     }
+
+    private const float Calm = 60; // m around a base without borders and bright crops
 
     private readonly Dictionary<(int, int), List<Vector2>> _borders = []; // what stands between fields, by squares of 6 m
     private bool Crowded(Vector2 at, float room)
@@ -277,7 +285,7 @@ public sealed partial class LandPlan
             if (number == 0 || Math.Abs(_edge[c]) > 1.2f) continue;
             Field field = Fields[number - 1];
             bool wild = Landscape.Noise(field.Middle.X, field.Middle.Y, 260, 77) > 0.05f;
-            if (_style.BorderOf(field.Crop, field.Luck, wild) is not { } with) continue;
+            if (_style.BorderOf(field.Crop, field.Luck, wild) is not { } with || ToBase(field.Middle) < Calm) continue;
             if (Onto(Middle(c), number) is not { } start || Crowded(start.At, part * 0.93f)) continue;
             foreach (int side in (ReadOnlySpan<int>)[1, -1])
             {
@@ -337,6 +345,7 @@ public sealed partial class LandPlan
     {
         string hay = _style.Hay;
         bool bales = hay == "bale";
+        if (ToBase(field.Middle) < Calm) return;
         switch (field.Crop)
         {
             case Crop.Stubble or Crop.Hay:

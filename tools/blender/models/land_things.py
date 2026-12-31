@@ -212,7 +212,7 @@ def boat_blue(m):
 
 
 def boat_over(m):
-    shell(m, 4.4, 1.7, 0.74, "clap_red", "plank", True)
+    shell(m, 4.4, 1.7, 0.74, "hull_brown", "plank", True)
     m.box([0, 0.1, -1.3], [2.0, 0.22, 0.2], "timber"), m.box([0, 0.1, 1.0], [1.8, 0.22, 0.2], "timber")
 
 
@@ -424,7 +424,7 @@ def _hedging(s):
     return tone * (0.34 + 0.95 * k)[..., None], 0.95, 0, 0, 0.09 * k
 
 
-l.teach(boat_in=l.boards((0.86, 0.72, 0.50), 0.3, False, 0.2), moss=_moss, hedging=_hedging)
+l.teach(hull_brown=l.boards((0.46, 0.38, 0.30), 0.2, False, 0.4), boat_in=l.boards((0.86, 0.72, 0.50), 0.3, False, 0.2), moss=_moss, hedging=_hedging)
 
 ALL = [("fence", fence), ("gate", gate), ("wall", wall), ("hedge", hedge), ("bale", bale), ("bales", bales), ("haycock", haycock), ("haystack", haystack), ("stook", stook), ("cart", cart), ("scarecrow", scarecrow), ("trough", trough),
        ("hives", hives), ("pole", pole), ("signpost", signpost), ("milestone", milestone), ("cairn", cairn), ("bench", bench), ("crates", crates), ("netrack", netrack), ("nets", nets), ("pots", pots), ("boat", boat), ("boat-blue", boat_blue),
