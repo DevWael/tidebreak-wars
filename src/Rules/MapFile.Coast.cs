@@ -47,7 +47,7 @@ public static partial class MapFile
     /// <summary>The plan of a coast. The first time it takes some seconds, because the land has to be drawn.</summary>
     private static MapPlan? OfCoast(string title)
     {
-        if (!Coast.Knows(title)) return null;
+        if (!Coast.Knows(title)) return Laid(title)?.Plan;
         lock (_door) if (_coasts.TryGetValue(title, out MapPlan? known)) return known;
         Coast coast = Coast.Of(title);
         var plan = Checked(new MapPlan(title, "", false, false,
@@ -63,7 +63,7 @@ public static partial class MapFile
 
     private static (int, int, short[], byte[])? ReadCoast(string id)
     {
-        if (!Coast.Knows(id)) return null;
+        if (!Coast.Knows(id)) return Laid(id) is { } laid ? (laid.Wide, laid.High, laid.Ground, laid.Kind) : null;
         Coast coast = Coast.Of(id);
         return (coast.Wide, coast.High, coast.Ground, coast.Kind);
     }
