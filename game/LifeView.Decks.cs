@@ -15,22 +15,14 @@ public sealed partial class LifeView
     {
         ["concord-navalyard"] = [new(LifeKind.Worker, new(-9, 2.6f, 4), new(-9, 2.6f, -5)), new(LifeKind.Worker, new(8.6f, 2.6f, 10), new(8.6f, 2.6f, 1)), new(LifeKind.Worker, new(-7, 2.8f, -6), new(4, 2.8f, -6)), new(LifeKind.Worker, new(-7.9f, 2.8f, 7.5f), new(-7.9f, 2.8f, 7.5f), 1.57f, true), new(LifeKind.Worker, new(7.9f, 2.8f, 4), new(7.9f, 2.8f, 4), -1.57f, true)],
         ["ironward-drydock"] = [new(LifeKind.Worker, new(-13.5f, 3, 8), new(-12.5f, 3, -3)), new(LifeKind.Worker, new(9, 3, 5), new(9, 3, -3)), new(LifeKind.Worker, new(-6, 3.2f, -3.5f), new(5, 3.2f, -3.5f)), new(LifeKind.Worker, new(-7, 3.2f, 6.6f), new(-7, 3.2f, 6.6f), 1.57f, true), new(LifeKind.Worker, new(7, 3.2f, 7), new(7, 3.2f, 7), -1.57f, true)],
-        ["ironward-bastion"] = [new(LifeKind.Man, new(-6.3f, 7.3f, 5), new(-2.5f, 7.3f, 5)), new(LifeKind.Man, new(-13.9f, 0.6f, -8), new(-13.9f, 0.6f, 8)), new(LifeKind.Man, new(13.9f, 0.6f, 8), new(13.9f, 0.6f, -6))],
-        ["concord-hq"] = [new(LifeKind.Pilot, new(8.6f, 0.6f, 10.4f), new(12, 0.6f, 10.4f)), new(LifeKind.Worker, new(8.1f, 5, -2), new(8.1f, 5, 4)), new(LifeKind.Worker, new(-10.1f, 0.6f, 8), new(-10.1f, 0.6f, -6)), new(LifeKind.Worker, new(11.9f, 0.6f, -8), new(11.9f, 0.6f, 5))],
+        ["ironward-bastion"] = [new(LifeKind.Man, new(-5.3f, 7.3f, 9.5f), new(-1.5f, 7.3f, 9.5f))],
+        ["concord-hq"] = [new(LifeKind.Pilot, new(8.6f, 0.6f, 10.4f), new(12, 0.6f, 10.4f)), new(LifeKind.Worker, new(8.1f, 5, -2), new(8.1f, 5, 4))],
         ["concord-barracks"] = [new(LifeKind.Man, new(-0.9f, 4.6f, 0.3f), new(3.7f, 4.6f, 0.3f))],
-        ["ironward-hall"] = [new(LifeKind.Man, new(-8, 0.5f, 5.9f), new(-2.4f, 0.5f, 5.9f)), new(LifeKind.Man, new(8, 0.5f, 5.9f), new(2.4f, 0.5f, 5.9f)), new(LifeKind.Man, new(-8.5f, 0.5f, 3.5f), new(-8.5f, 0.5f, -5.5f)), new(LifeKind.Man, new(8.5f, 0.5f, -5.5f), new(8.5f, 0.5f, 2.5f))],
-        ["concord-hangar"] = [new(LifeKind.Worker, new(3.4f, 0.4f, 11.2f), new(-6, 0.4f, 11.2f)), new(LifeKind.Worker, new(-7.4f, 0.4f, -9), new(-7.4f, 0.4f, 4)), new(LifeKind.Worker, new(8.4f, 0.4f, 8), new(8.4f, 0.4f, -4))],
-        ["ironward-foundry"] = [new(LifeKind.Worker, new(-5.3f, 7.8f, 1.5f), new(-5.3f, 7.8f, 3.7f)), new(LifeKind.Worker, new(-13.9f, 0.6f, -8), new(-13.9f, 0.6f, 8)), new(LifeKind.Worker, new(8, 0.6f, -9.9f), new(-6, 0.6f, -9.9f))],
-        ["concord-goldworks"] = [new(LifeKind.Worker, new(5, 0.1f, 1), new(5, 0.1f, 7)), new(LifeKind.Worker, new(-10, 0.4f, -2), new(-10, 0.4f, 7.5f)), new(LifeKind.Worker, new(10.4f, 0.4f, -7), new(10.4f, 0.4f, 0))],
-        ["ironward-goldworks"] = [new(LifeKind.Worker, new(-9, 2.2f, 1.2f), new(-9, 2.2f, 2.8f)), new(LifeKind.Worker, new(8, 0.5f, -7.9f), new(-6, 0.5f, -7.9f)), new(LifeKind.Worker, new(11.3f, 0.5f, -4.8f), new(11.3f, 0.5f, 0.3f))],
-        ["concord-power"] = [new(LifeKind.Worker, new(-3.9f, 0.4f, -2), new(-3.9f, 0.4f, 1)), new(LifeKind.Worker, new(3.5f, 0.4f, 3.4f), new(-1, 0.4f, 3.4f))],
-        ["concord-radar"] = [new(LifeKind.Worker, new(-2, 0.4f, -3.4f), new(-2, 0.4f, 3.2f))],
-        ["concord-airfield"] = [new(LifeKind.Worker, new(-14, 0.5f, 4.9f), new(-4, 0.5f, 4.9f)), new(LifeKind.Worker, new(19.4f, 0.5f, -5), new(19.4f, 0.5f, 5))],
-        ["concord-oilworks"] = [new(LifeKind.Worker, new(8.4f, 0.4f, -2), new(8.4f, 0.4f, 0.8f)), new(LifeKind.Worker, new(-5, 0.4f, -6.4f), new(1.5f, 0.4f, -6.4f))],
-        ["ironward-furnace"] = [new(LifeKind.Worker, new(-6.5f, 0.5f, -5), new(-6.5f, 0.5f, 2.2f)), new(LifeKind.Worker, new(6.5f, 0.5f, 1.2f), new(6.5f, 0.5f, -5))],
-        ["ironward-techworks"] = [new(LifeKind.Worker, new(-8.3f, 0.5f, -5), new(-8.3f, 0.5f, 5)), new(LifeKind.Worker, new(6.9f, 0.5f, 5.5f), new(6.9f, 0.5f, -5.5f))],
-        ["ironward-oilworks"] = [new(LifeKind.Worker, new(7.1f, 0.5f, 5), new(7.1f, 0.5f, -6)), new(LifeKind.Worker, new(-9.3f, 0.5f, -5.2f), new(-9.3f, 0.5f, 1.8f))],
-        ["ironward-mast"] = [new(LifeKind.Worker, new(8.4f, 0.6f, -6), new(8.4f, 0.6f, 6))],
+        ["ironward-hall"] = [new(LifeKind.Man, new(-8, 0.5f, 5.9f), new(-2.4f, 0.5f, 5.9f)), new(LifeKind.Man, new(8, 0.5f, 5.9f), new(2.4f, 0.5f, 5.9f))],
+        ["concord-hangar"] = [new(LifeKind.Worker, new(3.4f, 0.4f, 11.2f), new(-6, 0.4f, 11.2f))],
+        ["ironward-foundry"] = [new(LifeKind.Worker, new(-5.3f, 7.8f, 1.5f), new(-5.3f, 7.8f, 3.7f))],
+        ["concord-goldworks"] = [new(LifeKind.Worker, new(5, 0.1f, 1), new(5, 0.1f, 7))],
+        ["ironward-goldworks"] = [new(LifeKind.Worker, new(-9, 2.2f, 1.2f), new(-9, 2.2f, 2.8f))],
     };
 
     /// <summary>Everybody who works on a building itself.</summary>
@@ -60,6 +52,23 @@ public sealed partial class LifeView
                 _crowd.Put(hand.Kind, new Transform3D(new Basis(Vector3.Up, where.Basis.GetEuler().Y + Mathf.Atan2(way.X, way.Z) + (moves ? 0 : 1.6f)).Scaled(Vector3.One * Tall), where * at), dye, 0, moves ? gone * far * 3.9f : clock, moves ? 0.46f : 0, moves ? 0 : 0.3f, moves ? 0 : 0.15f);
             }
             AtWork++;
+        }
+    }
+
+    /// <summary>Somebody walks along each side of a building, a step away from its wall, and looks after it. Slowly while it waits.</summary>
+    /// <param name="wide">Half of its ground, in m, as in ShowBases.</param>
+    private void Rounds(UnitType type, float wide, float deep, bool works)
+    {
+        if (type.Role is Role.Turret or Role.AntiAir or Role.Defence || Math.Min(wide, deep) < 3.5f) return;
+        float far = deep * 1.6f, pace = works ? 1.5f : 0.9f, walk = far / pace, rest = works ? 2 : 4, all = 2 * (walk + rest);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            float now = Clock(0.4f + side * 0.27f) % all;
+            bool back = now > walk + rest, moves = (back ? now - walk - rest : now) < walk;
+            float gone = Math.Clamp((back ? now - walk - rest : now) / walk, 0, 1), z = (back ? 0.5f - gone : gone - 0.5f) * far;
+            LifeKind kind = BuildingModels.IsBrick(type) && type.Role is Role.Command or Role.Barracks ? LifeKind.Man : LifeKind.Worker;
+            // Whoever rests turns to the wall.
+            Post(kind, side * (wide + 1), z, moves ? back ? Mathf.Pi : 0 : -side * Mathf.Pi / 2, kind == LifeKind.Man ? Olive : _overall[(_site.Slot + side + 1) % 4], 0, moves ? gone * far * 3.9f : now, moves ? 0.55f : 0, 0, moves ? 0 : 0.2f);
         }
     }
 }
