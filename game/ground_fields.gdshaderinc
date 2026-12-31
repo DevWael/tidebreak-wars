@@ -21,14 +21,16 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, vec2 gr
 	int both = int(told.r * 255.0 + 0.5), crop = both / 16;
 	if (crop == 0) return colour;
 	float luck = float(both % 16) / 15.0, turn = told.g * 255.0 / 255.99 * 3.14159265, edge = (smooth_.b * 255.0 - 128.0) / 8.0;
-	float inside = smoothstep(-0.4, 0.5, edge) * dry;
+	// From high above its edge is soft and ragged, and the passes of the machine are a breath: a field may never catch the eye before a tank does.
+	float high_up = smoothstep(0.045, 0.13, size);
+	float inside = smoothstep(-0.4 - 0.9 * high_up, 0.5 + 1.5 * high_up, edge + 2.6 * high_up * (tufts - 0.5) + 1.4 * high_up * (small - 0.5)) * dry;
 	// The strip around it: longer grass, a little darker, and a trodden line just outside of it.
 	colour *= 1.0 - 0.16 * smoothstep(-2.6, -0.6, edge) * (1.0 - inside) * dry;
 	if (inside <= 0.0) return colour;
 	vec2 along = vec2(cos(turn), sin(turn)), across = vec2(-along.y, along.x);
 	float u = dot(ground, along), v = dot(ground, across) + 0.5 * (small - 0.5);
 	float lane = 2.0 * abs(fract(v / 11.0 + luck) - 0.5); // 0 in the middle of a pass of the machine, 1 at its side
-	float pass = floor(v / 11.0 + luck), odd = mod(pass, 2.0);
+	float pass = floor(v / 11.0 + luck), odd = mix(mod(pass, 2.0), 0.5, 0.62 * high_up);
 	float wheels = smoothstep(0.55, 0.15, abs(abs(v - (pass - luck + 0.5) * 11.0) - 0.9)) * smoothstep(0.5, 0.2, size); // two lines of wheels
 	float head = smoothstep(5.0, 3.6, edge); // where they turn
 	vec3 own = colour;
@@ -46,7 +48,7 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, vec2 gr
 		own = mix(vec3(0.285, 0.236, 0.134), vec3(0.340, 0.286, 0.166), odd) * (0.86 + 0.24 * small) * (1.0 + 0.10 * row_of(v, 0.7, size));
 		own = mix(own, vec3(0.19, 0.215, 0.085), 0.40 * smoothstep(0.50, 0.70, middle + 0.2 * (tufts - 0.5)));
 	} else if (crop == 4) { // mown grass, one pass this way and one that way
-		own = mix(vec3(0.162, 0.205, 0.074), vec3(0.205, 0.243, 0.092), odd * 0.8 + 0.2 * smoothstep(0.75, 1.0, lane)) * (0.84 + 0.32 * small) * (0.86 + 0.28 * tufts);
+		own = mix(vec3(0.162, 0.205, 0.074), vec3(0.186, 0.224, 0.083), odd * 0.8 + 0.2 * smoothstep(0.75, 1.0, lane)) * (0.84 + 0.32 * small) * (0.86 + 0.28 * tufts);
 		own = mix(own, vec3(0.36, 0.33, 0.165), 0.55 * smoothstep(0.13, 0.03, abs(lane - 0.5) + 0.12 * (tufts - 0.5)) * smoothstep(0.42, 0.60, tufts)); // hay in rows
 	} else if (crop == 5) { // young corn in rows
 		float row = row_of(v, 0.9, size);
@@ -89,6 +91,7 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, vec2 gr
 		hides = 0.9;
 	}
 	own *= mix(vec3(1.0), clamp(grain, 0.5, 1.7), crop == 12 ? 0.0 : 0.55); // the small things of the ground go on in it
+	own = mix(own, colour, 0.18 * high_up);
 	hides *= inside;
 	colour = mix(colour, own * mix(1.0, form.w, 0.6), hides);
 	lean = mix(lean, lean * 0.35 + across * way, hides);
