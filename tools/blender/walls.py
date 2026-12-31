@@ -63,7 +63,7 @@ def boards():
 
 
 def brick():
-    high, long = WIDE / 48, WIDE / 16
+    high, long = WIDE / 32, WIDE / 10    # larger than real ones, or nobody would see them
     row = np.floor(Y / high)
     wobble = 0.004 * n(20, 0.05, 0.3)
     a = X + (row % 2) * long / 2 + wobble
@@ -71,12 +71,12 @@ def brick():
     col = np.floor(a / long)
     edge = np.minimum(np.minimum(a % long, long - a % long), np.minimum(b % high, high - b % high))
     chipped = 0.006 * np.maximum(0, n(22, 0.02, 0.08) - 0.6)
-    face = step(0.007, 0.013, edge - chipped)
-    own = luck(23, row, col % 16)
+    face = step(0.009, 0.017, edge - chipped)
+    own = luck(23, row, col % 10)
     gone = (own > 0.985) * face    # one fell out
-    burnt = (luck(24, row, col % 16) > 0.86) * 0.13
-    height = 7 * face - 26 * gone + 2.5 * (luck(25, row, col % 16) - 0.5) * face + 0.8 * n(26, 0.01, 0.04)
-    tone = 0.5 + face * (0.34 * (own - 0.5) - burnt) + 0.045 * n(27, 0.01, 0.05) + 0.03 * n(28, 0.3, 1.2) - 0.35 * gone
+    burnt = (luck(24, row, col % 10) > 0.86) * 0.13
+    height = 7 * face - 26 * gone + 2.5 * (luck(25, row, col % 10) - 0.5) * face + 0.8 * n(26, 0.01, 0.04)
+    tone = 0.5 + face * (0.52 * (own - 0.5) - burnt) + 0.045 * n(27, 0.01, 0.05) + 0.03 * n(28, 0.3, 1.2) - 0.35 * gone
     lime = step(1.5, 2.3, n(29, 0.05, 0.5)) * 0.35
     return layer(height, np.maximum((1 - face) * 0.85, lime * face), tone)
 

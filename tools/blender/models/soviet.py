@@ -106,12 +106,18 @@ def gilt(s):
     return np.array([0.86, 0.71, 0.20]) * (0.85 + 0.25 * noise(s.P, 0.6, 93))[..., None], 0.35, 0.45, 0, 0
 
 
+def oldbrass(s):
+    """Brass that nobody polishes: brown where it is old, bright where something rubs."""
+    old = smooth(0.35, 0.68, noise(s.P, 0.8, 171))[..., None]
+    return np.array([0.95, 0.72, 0.28]) * (1 - 0.30 * old), 0.40 + 0.25 * old[..., 0], 0.5, 0, 0
+
+
 def caution(s):
     bar = smooth(0.44, 0.54, np.abs(((s.P[..., 0] + s.P[..., 1] + s.P[..., 2]) / 1.3) % 1 - 0.5) * 2)
     return np.array([0.78, 0.63, 0.12]) * bar[..., None] + 0.06 * (1 - bar[..., None]), 0.7, 0.0, 0, 0
 
 
-for _paint in (brick, steelwork, greyplate, sootblack, blackwork, tin, sheetteam, rawcast, granite, ember, warmglass, gilt, caution):
+for _paint in (brick, steelwork, greyplate, sootblack, blackwork, tin, sheetteam, rawcast, granite, ember, warmglass, gilt, oldbrass, caution):
     setattr(paints.Paint, _paint.__name__, staticmethod(_paint))
 paints.PAINTED |= {"rawcast", "sheetteam"}
 paints.SOFT |= {"ember", "warmglass", "sootblack"}
@@ -158,11 +164,17 @@ def arch(wide, high, bend=5):
 
 
 def window(m, x, y, wide, high, paint="warmglass", frame="blackwork"):
-    """A tall window with a round top, on the wall that lies at z = 0 of the place."""
+    """A tall window with a round top, on the wall that lies at z = 0 of the place. Its glass lies deep in a frame of iron, with stones around it that throw a shade."""
+    ring = lambda grow, z: [[x + a, y - grow * 0.4 + b, z] for a, b in arch(wide + grow, high + grow * 0.9)]
     with m.only(0, 1), m.same(f"window {wide} {high} {paint}"):
-        prism(m, [(x + a, y - 0.12 + b) for a, b in arch(wide + 0.44, high + 0.34)], -0.05, 0.12, frame, bevel=0.03)
-        m.face([[x + a, y + b, 0.135] for a, b in arch(wide, high)], paint)
-        m.box([x, y - 0.16, 0.10], [wide + 0.8, 0.22, 0.34], "rawcast", bevel=0.03)
+        out, inner, deep = 0.34, 0.24, 0.03
+        for big_, small_, z0, z1, made in ((0.95, 0.36, -0.05, out, "ashlar"), (0.36, 0.0, -0.05, inner, frame)):
+            a, b, c, e = ring(big_, z0), ring(big_, z1), ring(small_, z1), ring(small_, deep)
+            n = len(a)
+            m.solid([q for k in range(n) for q in ([a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]], [b[k], b[(k + 1) % n], c[(k + 1) % n], c[k]], [c[k], c[(k + 1) % n], e[(k + 1) % n], e[k]])], made, 0.025 if made == "ashlar" else 0.0)
+        m.face([[x + a, y + b, deep + 0.01] for a, b in arch(wide, high)], paint)
+        m.box([x, y - 0.26, 0.26], [wide + 1.15, 0.24, 0.62], "ashlar", bevel=0.03, bottom=True)
+    m.stain("water", [x - wide * 0.55, y - 0.36, 0.1], 1.6, 0.4), m.stain("water", [x + wide * 0.55, y - 0.36, 0.1], 1.6, 0.4)
 
 
 def gear(m, x, y, z, inner, outer, tooth, count, thick, material="steelwork", spokes=0, wide=None):
@@ -310,7 +322,7 @@ def bastion():
     # The great gear, and the drum with its lights inside of it.
     m.part = 3
     with m.only(0, 2):
-        gear(m, 0, 14.15, 0, 4.35, 5.55, 0.75, 16, 0.62, "gilt")
+        gear(m, 0, 14.9, 0, 5.2, 6.45, 0.8, 18, 0.62, "oldbrass", 6)
     m.part = 0
     m.lathe([0, 13.9, 0], [(3.95, 0.6), (3.95, 2.75), (4.95, 2.95)], ["warmglass", "steelwork"], 24)
     with m.only(0, 1):
@@ -364,13 +376,15 @@ def bastion():
             with m.same("cross bar"):
                 m.box([0, y, 13.44], [4.3 if y < 5 else 4.3, 0.24, 0.10], "steel", bevel=0.02)
         m.face([[-2.3, 1.2, 13.52], [2.3, 1.2, 13.52], [2.3, 1.75, 13.52], [-2.3, 1.75, 13.52]], "caution")
-    wheel_sign(m, 0, 7.75, 13.2, 1.45)
+    wheel_sign(m, 0, 8.72, 13.2, 1.40, 12)
     # Two round towers with guns under painted domes, at the corners in front.
     for k in (1, 7):
         t = k * TURN / 8
         m.place(11.5 * np.sin(t), 0, 11.5 * np.cos(t), t)
         with m.same("tower"):
             m.lathe([0, 1.1, 0], [(2.75, 0), (2.5, 1.0), (2.3, 7.3), (2.75, 7.6), (2.75, 8.6)], ["steelwork", "brick", "rawcast", "rawcast"], 15, cap="tin")
+            for h, r, tall in ((1.0, 2.62, 0.55), (3.55, 2.53, 0.34), (5.85, 2.45, 0.34)):
+                with m.only(0, 2): m.lathe([0, 1.1 + h, 0], [(r - 0.2, 0), (r, 0.03), (r - 0.01, tall), (r - 0.2, tall + 0.05)], "ashlar", 15)
             with m.only(0, 2):
                 m.lathe([0, 8.6, 0], [(2.1, 0), (2.1, 1.2), (1.35, 2.3)], ["steelwork", "team"], 6, cap="steelwork", smooth=False, bevel=0.05)
             for s in (-0.55, 0.55):
@@ -409,6 +423,46 @@ def _garrison(m):
     g, low = 1.15, 0.55
     face = lambda a, k: (np.array([np.sin(k * TURN / 8), 0, np.cos(k * TURN / 8)]) * a, np.array([np.sin(k * TURN / 8), 0, np.cos(k * TURN / 8)]))
     beside = lambda k: np.array([np.cos(k * TURN / 8), 0, -np.sin(k * TURN / 8)])
+    # ---- Shape that the eye finds at once.
+    for k in range(8):
+        n, side_ = face(1, k)[1], beside(k)
+        lean = lambda y: 11.75 - 0.55 * (y - 2.2) / 4.8
+        if k:
+            # A course of stone in the brick, stones below the parapet, and the irons that hold the beams.
+            for y in (4.45,) if k not in (2, 4, 6) else (): 
+                p = n * lean(y)
+                m.place(*(p + [0, y, 0]), k * TURN / 8)
+                with m.only(0, 2), m.same("course"): m.box([0, 0, 0.0], [7.9, 0.36, 0.34], "ashlar", bevel=0.03, bottom=True)
+                m.place()
+            q = n * 11.18
+            y_.corbels(m, (q + side_ * -3.9)[[0, 2]], (q + side_ * 3.9)[[0, 2]], (n[0], n[2]), 7.12, 1.05, (0.44, 0.78, 0.62))
+            for x in ((-3.35, 3.35) if k in (2, 6) else (-3.5, 3.5) if k == 4 else (-1.9, 1.9)): y_.anchor(m, n * (lean(5.75) + 0.02) + side_ * x + [0, 5.75, 0], n, 0.95)
+        # Caps of stone on the ribs, lighter than all around.
+        t = (k + 0.5) * TURN / 8
+        m.place(12.45 * np.sin(t), 0, 12.45 * np.cos(t), t)
+        with m.only(0, 2), m.same("rib foot"): m.box([0, 1.75, 0.10], [2.25, 1.25, 2.55], "ashlar", taper=(0.94, 0.94), bevel=0.07)
+        with m.only(0, 2), m.same("rib belt"): m.box([0, 6.2, -0.27], [1.90, 0.36, 1.98], "ashlar", bevel=0.05, bottom=True)
+        m.place()
+        q = n * 8.0
+        y_.corbels(m, (q + side_ * -2.9)[[0, 2]], (q + side_ * 2.9)[[0, 2]], (n[0], n[2]), 13.35, 1.16, (0.36, 0.62, 0.50))
+    # The balcony of the commander over the gate, with a door behind it.
+    with m.only(0, 2):
+        m.box([0, 6.42, 14.15], [5.2, 0.34, 2.0], "ashlar", bevel=0.05, bottom=True)
+        for x in (-1.9, 0, 1.9):
+            with m.same("bracket"): m.solid(y_.outwards([[[x + 0.22, 6.25, 13.2], [x + 0.22, 6.25, 14.85], [x + 0.22, 5.95, 14.85], [x + 0.22, 5.0, 13.2]][::-1], [[x - 0.22, 6.25, 13.2], [x - 0.22, 6.25, 14.85], [x - 0.22, 5.95, 14.85], [x - 0.22, 5.0, 13.2]], [[x - 0.22, 5.0, 13.2], [x + 0.22, 5.0, 13.2], [x + 0.22, 5.95, 14.85], [x - 0.22, 5.95, 14.85]][::-1], [[x - 0.22, 5.95, 14.85], [x + 0.22, 5.95, 14.85], [x + 0.22, 6.25, 14.85], [x - 0.22, 6.25, 14.85]]]), "ashlar", 0.03)
+    y_.railing(m, [[-2.5, 6.59, 13.3], [-2.5, 6.59, 15.05], [2.5, 6.59, 15.05], [2.5, 6.59, 13.3]], 1.0, "gilt", 0.42, 2)
+    y_.pots(m, -2.1, 6.59, 14.8, (1, 0, 0), 2), y_.seat(m, 1.4, 6.59, 13.75, 0.0, 1.3)
+    # Two chains hold the ramp.
+    for s_ in (-1, 1):
+        y_.chain(m, [s_ * 2.75, 5.35, 13.5], [s_ * 2.65, 0.95, 14.9], 0.46, 0.065, 0.35)
+        with m.only(0, 1): m.box([s_ * 2.75, 5.45, 13.45], [0.5, 0.5, 0.4], "gun", bevel=0.04)
+    # Steam goes around the house in a pipe as thick as a man.
+    for s_ in (-1, 1):
+        x = lambda out: s_ * (11.75 + out)
+        y_.main_pipe(m, [[x(-0.6), 9.35, -4.15], [x(0.35), 9.45, -4.15], [x(0.72), 9.0, -4.15], [x(0.95), 2.75, -4.05], [x(0.98), 2.15, -3.6], [x(0.98), 2.05, -2.9], [x(0.98), 2.05, 2.9], [x(0.98), 1.9, 3.6], [x(0.98), 1.1, 3.85]], 0.40, "steelwork")
+        for z in (-1.8, 0.2, 2.2):
+            with m.only(0, 1), m.same("pipe foot"): m.box([x(0.98), 1.4, z], [0.95, 0.55, 0.36], "ashlar", bevel=0.03)
+        m.stain("wet", [x(1.3), g, 3.9], 1.0)
     # Rain: from the walk, from each sill, over the painted edge of the second step.
     for k in range(8):
         p, n = face(11.7, k)
@@ -417,28 +471,26 @@ def _garrison(m):
         for x in (-2.6, 2.4): m.stain("water", p + beside(k) * x + [0, 13.6, 0], 5.6, 0.9)
         m.stain("rust", face(8.6, k)[0] + beside(k) * -1.95 + [0, 9.0, 0], 1.8, 0.6), m.stain("rust", face(11.9, k)[0] + beside(k) * 2.9 + [0, 2.0, 0], 1.2, 1.8)
     # Pipes from the walk to the ground, on the slanting sides.
-    for k, x in ((2, 3.7), (6, -3.7), (4, 3.9), (4, -3.9), (2, -3.9), (6, 3.9)):
+    for k, x in ((1, 3.4), (7, -3.4), (3, -2.9), (5, 2.9)):
         p, n = face(11.62, k)
         p = p + beside(k) * x
-        y_.downpipe(m, (p[0], p[2]), (n[0], n[2]), g, 6.9, 0.10, "rusty")
+        y_.downpipe(m, (p[0], p[2]), (n[0], n[2]), g, 6.9, 0.10, "blackwork")
         y_.drain(m, p[0] + n[0] * 1.15, g, p[2] + n[2] * 1.15, 0.5, 0.5, k * TURN / 8)
     # Two sides have a yard: fuel for the furnaces, cable, a door for the crew, a bench in the sun.
     p, n = face(12.0, 4)
     y_.steps(m, 1.25, g, g + 0.01, -12.0, 1.5, 1, 0.3, np.pi), y_.door(m, [1.25, g, -12.06], [0, 0, -1], 1.05, 2.15, "team", "steelwork")
     y_.fuse_box(m, [-1.25, 2.85, -11.72], [0, 0, -1], 0.7, 0.9), y_.cooler(m, [2.7, 2.8, -11.75], [0, 0, -1])
-    y_.barrels(m, -4.0, low, -14.2, "drum_green", 0.1, 4), y_.drum(m, -1.9, low, -14.2, 0.6, 0.6, 0.6), y_.seat(m, 3.1, low, -14.1, np.pi, 1.8), y_.kennel(m, 5.4, low, -14.1, np.pi - 0.3)
+    y_.barrels(m, -4.0, low, -14.2, "drum_green", 0.1, 4), y_.drum(m, -1.9, low, -14.2, 0.6, 0.6, 0.6), y_.seat(m, 3.1, low, -14.1, np.pi, 1.8), y_.bicycle(m, -2.4, g, -12.35, np.pi), y_.kennel(m, 5.4, low, -14.1, np.pi - 0.3)
     for s, k in ((1, 2), (-1, 6)):
         x = s * 14.15
         y_.crate(m, x, low, -3.4, (1.1, 0.8, 0.85), 0.15), y_.crate(m, x, low, -2.1, (0.9, 0.7, 0.8), -0.2), y_.crate(m, x, low + 0.8, -3.2, (0.8, 0.55, 0.6), 0.4)
         y_.barrels(m, x, low, 3.9, "drum_ochre" if s > 0 else "drum_green", 0.3 * s, 4)
-        y_.vent_box(m, [s * 11.72, 2.75, -1.18], [s, 0, 0], 0.8, 0.5)
-        y_.drum(m, x, low, 1.7, 0.55, 0.55, 0.3) if s > 0 else y_.bicycle(m, -12.35, g, 1.2, -np.pi / 2)
-        y_.pipe_run(m, [[s * 11.6, 3.0, 2.0 * s + 0.35], [s * 12.55, 3.0, 2.0 * s + 0.35], [s * 12.55, g, 2.0 * s + 0.35]], 0.13, "rusty", True, True)
+        y_.drum(m, x, low, 1.7, 0.55, 0.55, 0.3)
     # The way in: chains of tanks, a sentry box, what the garrison painted.
     m.stain("tyres", [0.2, g, 15.0], [0.0, g, 12.8], 2.6), m.stain("tyres", [-0.5, low, 15.2], [-0.2, g, 12.9], 2.4), m.stain("oil", [1.4, low, 14.4], 0.8)
     for s in (-1, 1):
         m.stain("water", [s * 3.75, 10.6, 13.5], 5.0, 1.2), m.stain("rust", [s * 1.9, 5.9, 13.3], 2.4, 0.9), m.stain("rust", [s * 3.75, 8.4, 13.6], 1.8, 0.5)
-    y_.poster(m, "habit", [3.75, 4.3, 13.66], [0, 0, 1], 1.05), y_.poster(m, "number", [-3.75, 4.3, 13.66], [0, 0, 1], 0.95)
+    y_.poster(m, "habit", [3.75, 3.6, 13.70], [0, 0, 1], 1.05), y_.poster(m, "number", [-3.75, 3.6, 13.70], [0, 0, 1], 0.95)
     # Fire: the chimneys and the furnaces below them.
     for k in (3, 5):
         p, n = face(12.0, k)

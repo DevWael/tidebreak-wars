@@ -178,10 +178,10 @@ def drain(m, x, y, z, wide=0.5, deep=0.5, turned=0.0):
 
 def manhole(m, x, y, z, radius=0.36):
     with near(m):
-        m.lathe([x, y, z], [(radius + 0.06, 0), (radius + 0.05, 0.022), (radius, 0.022), (radius, 0.014)], "gun", 16, cap="gun")
+        m.lathe([x, y, z], [(radius + 0.06, 0), (radius + 0.05, 0.022), (radius, 0.022), (radius, 0.014)], "steel", 16, cap="lead")
     with m.baked():
         for i in (-1, 0, 1):
-            for j in (-1, 0, 1): m.box([x + i * radius * 0.42, y + 0.02, z + j * radius * 0.42], [radius * 0.2, 0.014, radius * 0.2], "gun")
+            for j in (-1, 0, 1): m.box([x + i * radius * 0.42, y + 0.02, z + j * radius * 0.42], [radius * 0.2, 0.014, radius * 0.2], "steel")
 
 
 def kerb(m, points, y, wide=0.24, high=0.14, material="concrete", closed=True):
@@ -401,3 +401,109 @@ def door(m, at, normal, wide=1.0, high=2.1, paint="team", frame="pale", lamp=Tru
         if lamp: m.box([0, high + 0.20, 0.12], [0.2, 0.08, 0.12], "lantern", bottom=True)
     m.place()
     m.tread(at + n * 0.3, 0.6, 0.5)
+
+
+# ---- What gives a wall its shape ----
+
+def chain(m, a, b, link=0.34, thick=0.045, sag=0.5, material="gun"):
+    """Links from a to b, every second one turned."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    count = max(3, int(np.linalg.norm(b - a) / (link * 0.72)))
+    at = lambda t: a + (b - a) * t - np.array([0, sag * 4 * t * (1 - t), 0])
+    for k in range(count):
+        p, q = at((k + 0.5) / count), at((k + 1.0) / count)
+        way = unit(q - p)
+        side = unit(np.cross(way, UP))
+        side = side if k % 2 else np.cross(way, side)
+        with large(m):
+            m.hose([p + way * link / 2 * np.cos(t) + side * link * 0.30 * np.sin(t) for t in np.linspace(0, TURN, 9)], thick, material, 4)
+    with m.only(2, 2), m.whole():
+        m.hose([at(t) for t in np.linspace(0, 1, 5)], thick * 1.8, material, 3)
+
+
+def anchor(m, at, normal, size=1.0, material="gun"):
+    """The end of an iron beam that holds the wall from inside: an S on a plate."""
+    n, side, turned = _way(normal)
+    m.place(*np.asarray(at, float), turned)
+    with large(m), m.same(f"anchor {size}"):
+        m.hose([[size * x, size * y, 0.09] for x, y in ((0.26, 0.42), (0.10, 0.50), (-0.12, 0.42), (-0.14, 0.22), (0.0, 0.0), (0.14, -0.22), (0.12, -0.42), (-0.10, -0.50), (-0.26, -0.42))], 0.065 * size, material, 5)
+        m.box([0, 0, 0.07], [0.30 * size, 0.30 * size, 0.18], material, bevel=0.02)
+    m.place()
+    m.stain("rust", np.asarray(at, float) - [0, size * 0.4, 0], 1.7, 0.6)
+
+
+def outwards(faces):
+    """The corners of each face in the order that lets it look away from the middle of all."""
+    middle, good = np.mean([p for q in faces for p in q], 0), []
+    for q in faces:
+        q = np.asarray(q, float)
+        way = sum(np.cross(q[k] - q[0], q[k + 1] - q[0]) for k in range(1, len(q) - 1))
+        good.append(q if way @ (q.mean(0) - middle) > 0 else q[::-1])
+    return good
+
+
+def corbels(m, a, b, normal, y, step=0.95, size=(0.42, 0.70, 0.55), material="ashlar"):
+    """Stones that carry what stands out above. a and b: x and z on the wall, y: their upper side."""
+    n, side, turned = _way([normal[0], 0, normal[1]])
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    long = np.linalg.norm(b - a)
+    w, h, d = size
+    for t in (np.arange(int(long / step)) + 0.5) / int(long / step):
+        p = a + (b - a) * t
+        m.place(p[0], y, p[1], turned)
+        with m.only(0, 2), m.same(f"corbel {size}"):
+            out = [(0, 0), (d, 0), (d, -h * 0.35), (d * 0.55, -h * 0.70), (0.0, -h)]
+            f = lambda x: [[x, v, u] for u, v in out]
+            faces = [f(w / 2), f(-w / 2)] + [[[-w / 2, out[k + 1][1], out[k + 1][0]], [w / 2, out[k + 1][1], out[k + 1][0]], [w / 2, out[k][1], out[k][0]], [-w / 2, out[k][1], out[k][0]]] for k in range(1, 4)]
+            m.solid(outwards(faces), material, 0.03)
+        m.place()
+
+
+def main_pipe(m, points, radius=0.45, material="steelwork", step=1.6):
+    """As thick as a man, with flanges that are bolted together."""
+    points = [np.asarray(p, float) for p in points]
+    with m.only(0, 2):
+        m.hose(points, radius, material, 12)
+    for a, b in zip(points[:-1], points[1:]):
+        long = np.linalg.norm(b - a)
+        if long < step: continue
+        w = unit(b - a)
+        s = unit(np.cross(w, UP if abs(w[1]) < 0.9 else [1.0, 0, 0]))
+        o = np.cross(w, s)
+        for t in np.linspace(0.12, 0.88, max(2, int(long / step))):
+            p = a + (b - a) * t
+            with large(m): m.tube(p - w * 0.09, p + w * 0.09, radius * 1.24, "gun", 14)
+            for k in np.arange(10) * TURN / 10: m.bolts([p + (s * np.cos(k) + o * np.sin(k)) * radius * 1.24], s * np.cos(k) + o * np.sin(k), 0.05, "gun")
+            m.stain("rust", p, 0.9, 0.9)
+
+
+def lattice_mast(m, x, y, z, high=6.0, wide=0.8, material="gun", dishes=2):
+    """A mast of angle iron with dishes, held by ropes."""
+    m.place(x, y, z)
+    foot = [np.array([a, 0, b]) * wide / 2 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    at = lambda k, t: foot[k % 4] * (1 - 0.72 * t) + np.array([0, high * t, 0])
+    with m.only(0, 2), m.thin():
+        for k in range(4): m.tube(at(k, 0), at(k, 1), 0.045, material, 4)
+    with large(m), m.thin():
+        for s in range(5):
+            for k in range(4):
+                m.tube(at(k, s / 5), at(k + 1, (s + 1) / 5), 0.024, material, 3, ends=False), m.tube(at(k, (s + 1) / 5), at(k + 1, (s + 1) / 5), 0.024, material, 3, ends=False)
+        m.tube([0, high, 0], [0, high * 1.22, 0], 0.03, "steel", 4)
+    m.place()
+    for k in range(dishes): dish(m, x + (0.35 if k % 2 else -0.35), y + high * (0.48 + 0.2 * k), z + 0.2, 0.42 - 0.08 * k, 0.7 - 1.9 * k)
+
+
+def stair(m, a, b, side, wide=1.0, material="gun", tread="steel"):
+    """An iron stair from a up to b with railings. side: across it."""
+    a, b, s = np.asarray(a, float), np.asarray(b, float), unit(side) * wide / 2
+    count = max(3, int((b[1] - a[1]) / 0.24))
+    way = unit([b[0] - a[0], 0, b[2] - a[2]])
+    turned = np.arctan2(way[0], way[2])
+    for k in range(count):
+        p = a + (b - a) * (k + 0.5) / count
+        m.place(*p, turned)
+        with large(m), m.same(f"tread {wide}"): m.box([0, 0, 0], [wide, 0.05, 0.27], tread, bottom=True)
+        m.place()
+    with m.only(0, 2):
+        for t in (-1, 1): m.solid([[a + s * t + [0, -0.16, 0], b + s * t + [0, -0.16, 0], b + s * t + [0, 0.10, 0], a + s * t + [0, 0.10, 0]], [a + s * t + [0, 0.10, 0], b + s * t + [0, 0.10, 0], b + s * t + [0, -0.16, 0], a + s * t + [0, -0.16, 0]]], material)
+    for t in (-1, 1): railing(m, [a + s * t, b + s * t], 0.95, material, 1.1)

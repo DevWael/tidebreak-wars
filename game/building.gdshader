@@ -191,7 +191,7 @@ void fragment() {
 	vec3 red = mix(mix(colour.rgb * vec3(0.60, 0.48, 0.43), team * worn * 0.85 + 0.012, pale * 0.55), team * worn + 0.02, trim);
 	vec3 painted = mix(blue, red, enemy);
 	// From near: bricks, boards, sheets and the grain of paint, which no picture of a whole building has room for. From the usual height nothing of it is left, so nothing crawls.
-	float wide_ = length(fwidth(body)), near_ = known && made != 7 && colour.a < 0.1 ? (1.0 - smoothstep(0.03, 0.10, wide_)) * (1.0 - burnt) : 0.0, wear = known && (made == 1 || made > 7) ? detail.a : 0.0;
+	float wide_ = length(fwidth(body)), near_ = known && made != 7 && colour.a < 0.1 ? (made == 9 || made == 12 ? 1.0 - smoothstep(0.075, 0.135, wide_) : 1.0 - smoothstep(0.03, 0.10, wide_)) * (1.0 - burnt) : 0.0, wear = known && (made == 1 || made > 7) ? detail.a : 0.0;
 	vec4 fine_skin = vec4(0.5, 0.5, 0.0, 0.5);
 	vec3 second = vec3(0.0);
 	float shows = 0.0, chipped = 0.0;
@@ -216,6 +216,7 @@ void fragment() {
 	if (known) {
 		if (sign_here) painted = colour.rgb;
 		painted *= 1.0 + (fine_skin.a - 0.5) * near_ * (made > 7 && !sign_here ? 1.7 : 1.5);
+		if (made == 9 && abs(facing.y) < 0.62) painted *= 1.0 + (fine_skin.a - 0.5) * near_ * vec3(0.45, 0.0, -0.45); // a pale brick is warmer than one that was burnt longer
 		if (made > 7 && !sign_here) painted = mix(painted, second * mix(0.6, 1.5, clamp(bright * 1.6, 0.0, 1.0)), 0.85 * shows * (1.0 - 0.4 * trim));
 		else if (made == 1) {
 			// Edges lose their paint first: down to the primer, then to the steel.

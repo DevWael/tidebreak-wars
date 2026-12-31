@@ -38,6 +38,8 @@ def main():
                 if name in furnish.PLAN and "--plain" not in sys.argv:
                     made.told = made.stood = True
                     furnish.furnish(made, *furnish.PLAN[name][:2], name, *furnish.PLAN[name][2:])
+                if getattr(made, "stood", False) and getattr(made, "recast", False) and not hasattr(made, "clean"):
+                    made.clean, made.gain = 0.35, 1.08    # the light walls of NATO take less dirt, or they would be darker than before
                 made.worn = getattr(made, "worn", None) or (None if getattr(made, "told", False) else wear.WORN.get(name))
                 how = (made, out / folder / name, getattr(make, "ground", True) and folder != "powers", *larger)
                 if "--paint" in sys.argv:
