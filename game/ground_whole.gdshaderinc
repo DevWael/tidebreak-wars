@@ -108,6 +108,7 @@ void fragment() {
 		film = max(max(rill * 0.8, pool), wet * even * 0.62 * smoothstep(0.05, -0.17, 1.5 * uneven + 0.45 * specks + 11.0 * p.high + 0.5 * (shade - 1.0) - 0.35 * stays.r)); // large calm sheets with a soft edge: with more specks it looks like camouflage
 		film *= 1.0 - smoothstep(0.006, 0.018, p.high); // stones stand out of the water, and it stays in ripples and cracks
 		damp = max(damp, max(rill, pool));
+		damp *= 1.0 - 0.80 * smoothstep(0.035, 0.065, p.high); // crops stand over the mud: ground_fields.gdshaderinc
 		colour *= 1.0 - 0.40 * film; // clear water over dark sand: what is bright in it is the sky
 		film *= smoothstep(level - 0.06, level + 0.03, height); // under the sea it is no mirror
 		colour = mix(colour, colour * vec3(0.72, 0.90, 0.92), pool); // water stands on it

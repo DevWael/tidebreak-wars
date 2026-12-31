@@ -136,6 +136,7 @@ public partial class Battle : Node3D
         AddChild(Camera);
         AddChild(_units);
         AddChild(new BehindPanels());
+        SetUpAlive();
         AddChild(_buildings);
         AddChild(_walls = new WallModels(this, _terrain.Land));
         AddChild(_pontoons);
