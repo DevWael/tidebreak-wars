@@ -194,10 +194,10 @@ void fragment() {
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	if (ash_fall.w > 0.0) painted = mix(painted, ASH, 0.8 * ash_at((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * smoothstep(0.35, 0.85, facing.y) * (1.0 - 0.6 * trim) * (1.0 - burnt));
 	// Snow, dust and rain lie on roofs and ledges: what the land always has, and what the weather brings and takes away again.
-	float snow = max(weather.y, snow_cover), dust = max(weather.z, dust_cover), roof = smoothstep(0.30, 0.80, facing.y) * (1.0 - burnt);
+	float snow = max(weather.y, min(1.0, snow_cover * 1.6)), dust = max(weather.z, dust_cover), roof = smoothstep(0.30, 0.80, facing.y) * (1.0 - burnt);
 	if (snow + dust > 0.0) {
 		float drift = textureLod(paper_map, (body.xz + MODEL_MATRIX[3].xz) * 0.043 + body.y * 0.03, 0.0).r, warm = 1.0 - min(glow * 4.0, 1.0);
-		painted = mix(painted, vec3(0.60, 0.655, 0.72), warm * roof * smoothstep(0.72 - 0.42 * snow, 0.80 - 0.40 * snow, drift) * snow * (1.0 - 0.45 * trim));
+		painted = mix(painted, vec3(0.60, 0.655, 0.72), warm * roof * smoothstep(0.72 - 0.42 * snow, 0.80 - 0.40 * snow, drift) * snow * (1.0 - 0.30 * trim));
 		painted = mix(painted, DUST, roof * smoothstep(0.35, 0.62, drift + 0.25 * dust) * dust * (0.62 - 0.30 * trim));
 		painted = mix(painted, DUST, dust * 0.45 * smoothstep(2.2, 0.0, body.y) * (1.0 - trim)); // and against the foot of its walls
 	}
