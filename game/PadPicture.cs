@@ -243,9 +243,10 @@ public static class PadPicture
                 string sign = groups ? Pad.Cross : Pad.SignOf(button);
                 float wide = Look.Wide(sign, Kit.Title, Look.Strong) + 10;
                 Look.Plain(on, new Vector2(right ? x : x - wide + 10, y + 10), sign, Kit.Title, hot ? Menu.Gold : ColourOf(button), font: Look.Strong);
-                string[] lines = step < 50 ? [says] : Look.TwoLines(says, space - wide, Kit.Text, Look.Strong);
+                string[] lines = step < 38 ? [says] : Look.TwoLines(says, space - wide, Kit.Text, Look.Strong);
+                float apart = Math.Min(23, step * 0.44f);
                 for (int l = 0; l < lines.Length; l++)
-                    Look.Plain(on, new Vector2(right ? x + wide : x - wide, y + 8 + (l - (lines.Length - 1) / 2f) * 23), lines[l], Menu.Letters(lines[l], lines.Length > 1 ? Kit.Small : Kit.Text, space - wide, Look.Strong), hot ? Menu.Gold : Menu.Ink, right ? HorizontalAlignment.Left : HorizontalAlignment.Right, Look.Strong);
+                    Look.Plain(on, new Vector2(right ? x + wide : x - wide, y + 8 + (l - (lines.Length - 1) / 2f) * apart), lines[l], Menu.Letters(lines[l], lines.Length > 1 ? Kit.Small : Kit.Text, space - wide, Look.Strong, true), hot ? Menu.Gold : Menu.Ink, right ? HorizontalAlignment.Left : HorizontalAlignment.Right, Look.Strong);
             }
         }
     }
