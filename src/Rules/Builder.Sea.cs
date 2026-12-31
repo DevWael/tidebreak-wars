@@ -45,6 +45,8 @@ public sealed partial class Builder
         }
     }
 
+    private const int Lurks = 20 * Second;          // so long it stays out at least when its prey is out of sight
+
     /// <summary>
     /// Its submarines do not wait for the Flood. They lie in wait beside ships and harbours of the enemy, in water that stays
     /// deep long enough, and leave when too much is there that could sink them.
@@ -75,7 +77,7 @@ public sealed partial class Builder
             if (worth <= most || Ambush(at, first) is not (>= 0 and var goal)) continue;
             (most, best) = (worth, goal);
         }
-        int[] free = [.. boats.Where(i => best < 0 ? _role[i] == Post.Prowler && CanSail(i, home) : _world.Aim[i] < 0 && (_role[i] == Post.Army || Far(_way[i], best) > 20_000L * 20_000 && _world.Tick - _sentAt[i] > 6 * Second))];
+        int[] free = [.. boats.Where(i => best < 0 ? _role[i] == Post.Prowler && _world.Tick - _sentAt[i] > Lurks && CanSail(i, home) : _world.Aim[i] < 0 && (_role[i] == Post.Army || Far(_way[i], best) > 20_000L * 20_000 && _world.Tick - _sentAt[i] > 6 * Second))];
         foreach (int i in free) (_role[i], _way[i], _sentAt[i]) = (best < 0 ? Post.Army : Post.Prowler, best, _world.Tick);
         if (free.Length > 0) Give(OrderKind.Move, best < 0 ? home : best, free);
     }

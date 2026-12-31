@@ -79,6 +79,7 @@ public class SeaPowerTests
         var turns = new Dictionary<int, int>(); // of each ship: how often it was sent out right after it was called home
         var home = new Dictionary<int, int>();
         int seen = 0, sent = 0;
+        string when = "";
         while (match.World.Tick < 16 * 1200 && match.Winner < 0)
         {
             match.Step();
@@ -89,11 +90,42 @@ public class SeaPowerTests
                 {
                     if (match.World.SlotOf(id) is not (>= 0 and var i) || match.World.Kind[i] != Mover.Ship) continue;
                     if (order.Kind is OrderKind.Move or OrderKind.Retreat) home[id] = tick;
-                    else if (order.Kind == OrderKind.AttackMove) { sent++; if (home.Remove(id, out int called) && tick - called < 30 * Tide.TicksPerSecond) turns[id] = turns.GetValueOrDefault(id) + 1; }
+                    else if (order.Kind == OrderKind.AttackMove) { sent++; if (home.Remove(id, out int called) && tick - called < 30 * Tide.TicksPerSecond) { turns[id] = turns.GetValueOrDefault(id) + 1; when += $" {id}: {called / 20.0:F0} and {tick / 20.0:F0} s,"; } }
                 }
             }
         }
         Assert.True(sent > 5, $"only {sent} orders to sail");
-        Assert.True(turns.Values.DefaultIfEmpty().Max() <= 3, $"one ship turned round {turns.Values.DefaultIfEmpty().Max()} times");
+        Assert.True(turns.Values.DefaultIfEmpty().Max() <= 3, $"one ship turned round {turns.Values.DefaultIfEmpty().Max()} times:{when}");
+    }
+
+    /// <summary>A submarine was called home while its prey was out of sight, and sent at somebody on land in the same minute, over and over. Now one part of the computer leads it.</summary>
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(5)]
+    [InlineData(8)]
+    public void A_submarine_has_one_leader(int seed)
+    {
+        var match = new Match(MatchSetup.Teams((ulong)seed, "Storm Coast", "1v1", BotLevel.Hard).With("france", "china") with { Sea = SeaSpeed.Slow });
+        var turns = new Dictionary<int, int>(); // of each boat: how often it was sent somewhere else within ten seconds after it was sent home
+        var home = new Dictionary<int, int>();
+        int seen = 0, orders = 0;
+        while (match.World.Tick < 16 * 1200 && match.Winner < 0)
+        {
+            match.Step();
+            for (; seen < match.Log.Count; seen++)
+            {
+                (int tick, Command order) = (match.Log[seen].Tick, match.Log[seen].Command);
+                foreach (int id in order.Units)
+                {
+                    if (match.World.SlotOf(id) is not (>= 0 and var i) || match.World.TypeOf(i).Dives == 0) continue;
+                    orders++;
+                    if (order.Kind == OrderKind.Retreat || order.Kind == OrderKind.Move && Enumerable.Range(0, 2).Any(p => order.Cell == match.World.Map.Harbour(match.World.StartOf(p)))) home[id] = tick;
+                    else if (home.Remove(id, out int called) && tick - called < 10 * Tide.TicksPerSecond) turns[id] = turns.GetValueOrDefault(id) + 1;
+                }
+            }
+        }
+        Assert.True(orders > 5, $"only {orders} orders to submarines");
+        Assert.True(turns.Values.DefaultIfEmpty().Max() <= 3, $"one boat turned round {turns.Values.DefaultIfEmpty().Max()} times");
     }
 }

@@ -1,0 +1,86 @@
+{
+ "nightjar": {
+  "near": 5,
+  "above": 6,
+  "idle": 5,
+  "move": 6,
+  "world": 5,
+  "shot": 3,
+  "card": 7,
+  "worst": "The belly is bare camouflage: no bay doors, panel lines, bolts or dirt.",
+  "change": "Give the belly bay doors that open and drop a detailed bomb.",
+  "broken": "shot, 0.05 s and 0.13 s: a plain white capsule appears above the wing and passes through it; half broken: no damage to see; behind, 15 m: dotted shade on the tail fin"
+ },
+ "gun-truck": {
+  "near": 5,
+  "above": 5,
+  "idle": 1,
+  "move": 4,
+  "world": 5,
+  "shot": 6,
+  "card": 7,
+  "worst": "Nothing moves in four seconds; the truck stands dead with no crew.",
+  "change": "Give it a crew who load shells, and let the gun look around.",
+  "broken": "starts: a wheel seems to stand out loose beside the body; shot, 0.05 s: the flash glows down at the cab and under the truck, not only at the muzzle; shot, 0.27 s to 1 s: rear spade stays up off the ground"
+ },
+ "static": {
+  "near": 7,
+  "above": 6,
+  "idle": 5,
+  "move": 5,
+  "world": 6,
+  "shot": null,
+  "card": 8,
+  "worst": "No driver, no sparks, and the clean toy paint shows hardly any dirt.",
+  "change": "Let electric arcs jump between the rings and the red insulators.",
+  "broken": "falls, 0.1 s: the glow is cut off by a straight line at the bottom; at night: headlamps look dark though a beam shows from 205 m"
+ },
+ "wind-rider": {
+  "near": 6,
+  "above": 4,
+  "idle": 4,
+  "move": 3,
+  "world": 4,
+  "shot": 2,
+  "card": 7,
+  "worst": "Throwing a small charge makes a huge cannon flash and smoke beam.",
+  "change": "Show the charge fly from the hand in an arc, without muzzle flash.",
+  "broken": "shot, 0.05 s and 0.13 s: a giant white muzzle blast from a hand throw, beside the rider and larger than him; does nothing: bikes stand upright with no stand and feet off the ground; at night: a lying rider and bike overlap the standing bike; at night, from 205 m: headlamps throw no beam"
+ },
+ "lighthouse": {
+  "near": 6,
+  "above": 8,
+  "idle": 4,
+  "move": 4,
+  "world": 4,
+  "shot": null,
+  "card": 8,
+  "worst": "At night the great lamp throws no beam and lights no ground.",
+  "change": "Give the lamp a long turning beam that sweeps over the ground.",
+  "broken": "is put up: the whole finished tower hangs in the air above the ground; behind, 15 m: the round lenses stick out through the lantern glass; at night: no beam or light on the ground; on snow: no snow on it"
+ },
+ "storm-glider": {
+  "near": 6,
+  "above": 8,
+  "idle": 3,
+  "move": 6,
+  "world": 5,
+  "shot": 7,
+  "card": 7,
+  "worst": "The coil and tubes look dead: flat cyan plastic without sparks or glow.",
+  "change": "Let sparks crawl over the coil and blow the grass below the fans.",
+  "broken": "front, 15 m: shows the tail, not the front; at night, from 205 m: the light cone starts apart from the craft; shot, 0.27 s to 1 s: the hit tank shows no mark, spark or smoke"
+ },
+ "shield-bearer": {
+  "near": 7,
+  "above": 4,
+  "idle": 4,
+  "move": 3,
+  "world": 4,
+  "shot": 4,
+  "card": 8,
+  "worst": "The shot is a thick white bar, larger than the man's arm.",
+  "change": "Make thin quick tracers with a small flash at the gun's mouth.",
+  "broken": "shot, 0.05 s and 0.13 s: shot and flash come from above the head, not from the gun; shield seems to hang in front with no hand on it (behind, 15 m; half broken)"
+ }
+}
