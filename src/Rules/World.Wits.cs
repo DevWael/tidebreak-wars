@@ -39,6 +39,8 @@ public enum Wit
     Queues = 65536,
     /// <summary>It does what it was told or what its card says, also where a rule once forgot it: docs/drills.md, orders and abilities.</summary>
     Obeys = 131072,
+    /// <summary>It finds a place to stand where many stand: docs/drills.md, how units stand.</summary>
+    Parks = 262144,
     All = ~0,
 }
 
