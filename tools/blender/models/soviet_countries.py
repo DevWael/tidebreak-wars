@@ -242,6 +242,7 @@ def furnace_gear(m):
 def icebreaker():
     """A ship on tracks: a tall bow with a blade of steel, a wheelhouse, a red-hot funnel, and at the stern two great drums under domes of ice."""
     m = Forge(1024, 302)
+    m.told = True
     m.lighter = True
     # Along the ship: z, half the width of the deck and its height, half the width at the chine and its height, the keel, and the top of the bulwark.
     rows = np.array([(-4.95, 2.22, 2.10, 1.95, 1.58, 1.20, 2.30), (-1.0, 2.36, 2.10, 2.05, 1.58, 1.15, 2.32), (1.6, 2.36, 2.12, 2.00, 1.58, 1.10, 2.46), (3.3, 2.02, 2.20, 1.62, 1.56, 0.95, 2.78),
@@ -319,7 +320,59 @@ def icebreaker():
     m.place()
     ball(m, 0, 2.82, 4.85, 0.36, "frost", "ice")
     m.part = 0
+    icebreaker_gear(m, rows)
     return m
+
+
+def icebreaker_gear(m, rows):
+    """A ship that has forgotten the water: lifebelts, a sledge, ropes, frost scrapers, a bell, and a penguin that was no part of the crew when they left."""
+    row = lambda z: [float(np.interp(z, rows[:, 0], rows[:, k])) for k in range(1, 7)]
+    for s in (1, -1):
+        def flank(z, q=0.5, o=0.012):    # on the side of the hull below the deck
+            w, h, c_, e_, _, _ = row(z)
+            n = unit([s * (h - e_), -(w - c_), 0.0])
+            return np.array([s * (c_ + (w - c_) * q), e_ + (h - e_) * q, z]) + n * o, n
+        for z, name, high in ((-4.35, "number", 0.42), (-2.9, "habit" if s > 0 else "joke", 0.42), (-1.5, "tally", 0.36), (-0.1, "chalk", 0.34), (1.2, "patch", 0.40), (2.4, "number", 0.38)):
+            m.sign(name, *flank(z), high)
+        for z in (-3.7, -1.9, 0.4, 2.0):
+            m.sign("drips", *flank(z, 0.62), 0.34), m.tread(flank(z)[0], 0.5, 0.5)
+        # Lifebelts on the rail, ropes in loops along it, steps up the side.
+        for z in (-0.35, 1.95):
+            w, h, _, _, _, t = row(z)
+            with m.only(0, 1), m.same(f"lifebelt {z}"):
+                m.hose([[s * (w + 0.09), h + 0.02 + 0.21 * np.sin(a), z + 0.21 * np.cos(a)] for a in np.linspace(0, TURN, 13)], 0.055, "bone", 6)
+            with m.only(0, 0):
+                for a in np.arange(4) * TURN / 4 + 0.4:
+                    m.tube([s * (w + 0.09), h + 0.02 + 0.21 * np.sin(a - 0.12), z + 0.21 * np.cos(a - 0.12)], [s * (w + 0.09), h + 0.02 + 0.21 * np.sin(a + 0.12), z + 0.21 * np.cos(a + 0.12)], 0.062, "hazard", 6)
+        g.rope(m, [[s * (row(z)[0] + 0.06), row(z)[5] - (0.05 if k % 2 == 0 else 0.20), z] for k, z in enumerate(np.linspace(-4.6, -0.9, 9))], 0.026)
+        for q in (0.12, 0.62):
+            g.rung(m, flank(-0.75, q, 0.0)[0], [s, 0, 0])
+        for z in (-4.5, 3.0):
+            g.eye(m, [s * (row(z)[0] - 0.42), row(z)[1], z], UP, (0, 0, 1), 0.09, 0.03)
+        m.tread([s * 1.5, 2.12, -1.0], 0.9, 0.5), m.tread([s * 1.4, 2.12, 0.4], 0.7, 0.5)
+        with m.only(0, 1), m.thin():    # rails around the wheelhouse
+            m.hose([[s * 1.36, 3.06, -0.35], [s * 1.62, 3.06, -0.35], [s * 1.62, 3.06, -1.75], [s * 1.36, 3.06, -1.75]], 0.022, "gun", 5)
+        m.sign("number", [s * 1.29, 2.62, -1.05], [s, 0.03, 0], 0.40)
+        g.flask(m, [s * 1.33, 2.30, -1.55], [s * 1.33, 2.68, -1.55], 0.07, "red" if s > 0 else "iron")
+    # A sledge on the deck behind the bow, with a crate and a fur; tools for the ice; a coil of rope; a bell of brass.
+    with m.only(0, 1):
+        for x in (-0.24, 0.24):
+            m.hose([[x + 1.45, 2.20, -0.10], [x + 1.45, 2.20, -1.10], [x + 1.45, 2.20, -1.40], [x + 1.45, 2.42, -1.56]], 0.03, "wood", 5)
+        m.box([1.45, 2.30, -0.72], [0.60, 0.05, 1.10], "wood", bottom=True)
+    d.crate(m, 1.45, 2.32, -0.50, (0.48, 0.26, 0.42), "bone", "sledge box"), g.net(m, 1.45, 2.32, -1.00, 0.52, 0.42, 0.20, 0, "sledge fur", 9)
+    g.coil(m, -1.50, 2.12, -0.20, 0.26, 4, 0.032, "ship rope"), g.jerry(m, -1.55, 2.12, -1.10, np.pi / 2, "iron"), g.jerry(m, -1.55, 2.12, -1.36, np.pi / 2, "bone")
+    g.shovel(m, [-1.86, 2.13, 1.2], [-1.86, 2.13, 0.1], UP, "pick"), g.shovel(m, [1.86, 2.13, 0.1], [1.86, 2.13, 1.2], UP)
+    with m.only(0, 1):
+        m.lathe([0, 3.76, -0.42], [(0.13, 0), (0.12, 0.06), (0.08, 0.16), (0.02, 0.20)], "gilt", 9)
+        m.tube([0, 3.72, -0.42], [0, 4.02, -0.42], 0.014, "gilt", 5)
+    d.roll(m, [-0.95, 3.84, -1.45], [-0.10, 3.84, -1.45], 0.11, "mat"), m.sign("habit", [0.55, 3.745, -1.05], UP, 0.60, (0, 0, 1), on="team")
+    with g.near(m):    # it stands where it is warm, beside the funnel
+        x, y, z = 0.98, 2.12, -2.35
+        m.lathe([x, y, z], [(0.07, 0), (0.12, 0.06), (0.13, 0.20), (0.09, 0.32), (0.075, 0.40), (0.04, 0.46), (0.001, 0.475)], "black", 9)
+        m.lathe([x, y + 0.02, z + 0.035], [(0.05, 0), (0.095, 0.06), (0.10, 0.19), (0.05, 0.28), (0.001, 0.30)], "bone", 8)
+        m.box([x, y + 0.40, z + 0.09], [0.035, 0.025, 0.08], "gilt")
+    m.sign("number", [1.2, 1.95, -4.962], [0, 0, -1], 0.42), m.sign("bar", [-0.9, 1.95, -4.962], [0, 0, -1], 0.24)
+    m.sign("weight", [0.0, 1.95, -4.962], [0, 0, -1], 0.26)
 
 
 # ---- China ----
@@ -798,6 +851,7 @@ def tigers_gear(m, rows):
 def turtle():
     """A turtle of iron: an oval shell of thick plates with brass spikes, four flippers over its tracks, a tail, and a head with burning eyes and fire in its mouth. The shell rises and lets the flames out."""
     m = Forge(1024, 307)
+    m.told = True
     m.lighter = True
     wide, long = 3.12, 3.62
     e = lambda t, k, y: np.array([wide * k * np.sin(t), y, long * k * np.cos(t)])
@@ -883,8 +937,39 @@ def turtle():
         foot = [p + (side * np.cos(t) + other * np.sin(t)) * r for t in np.arange(5) * TURN / 5]
         with m.only(0, 2), m.same("spike"):
             m.solid([[foot[k], foot[(k + 1) % 5], p + way * 0.52] for k in range(5)], "gilt")
+    # Signs on the great plates of the shell, each beside its spike, and rings to lift it off for cleaning.
+    for n in range(6):
+        p, n_ = spikes[12 + n]
+        t = n * TURN / 6
+        side = unit(np.array([np.cos(t), 0, -np.sin(t)]))
+        up_ = np.cross(n_, side)
+        up_ = up_ if up_[1] > 0 else -up_
+        for q, name in ((-1, ("number", "tally", "habit", "chalk", "number", "joke")[n]), (1, ("habit", "number", "chalk", "number", "joke", "number")[n])):
+            m.sign(name, p + side * q * 0.52 - up_ * 0.12, n_, 0.50, up_, on="team")
+        g.eye(m, p + up_ * 0.42, n_, side, 0.09, 0.03), m.tread(p - up_ * 0.3, 0.6, 0.35)
     m.part = 0
+    turtle_gear(m)
     return m
+
+
+def turtle_gear(m):
+    """Lanterns, a scroll case, a kettle and a small turtle of brass that rides on the nose."""
+    for s in (1, -1):
+        for way in (1, -1):
+            m.sign("number" if way > 0 else "arrows", [s * 2.35, 1.385, 2.55 * way], UP, 0.44 if way > 0 else 0.26, (0, 0, -1 if way > 0 else 1), on="team")
+            m.tread([s * 2.3, 1.38, 3.1 * way], 0.6, 0.6), g.eye(m, [s * 1.55, 1.385, 3.2 * way], UP, (0, 0, 1), 0.08, 0.028)
+            g.grab(m, [s * 2.75, 1.385, 2.3 * way], [s * 2.75, 1.385, 2.75 * way], 0.07, 0.017)
+        # A lantern of brass and paper on a hook beside the neck.
+        with m.only(0, 1):
+            m.hose([[s * 0.58, 1.72, 3.44], [s * 0.86, 1.92, 3.44], [s * 0.96, 1.84, 3.44]], 0.022, "gilt", 5)
+            m.lathe([s * 0.96, 1.52, 3.44], [(0.05, 0), (0.12, 0.05), (0.13, 0.17), (0.05, 0.25)], ["gilt", "lantern", "gilt"], 8, cap="gilt")
+    with g.near(m):
+        m.lathe([0, 2.12, 4.10], [(0.15, 0), (0.15, 0.03), (0.12, 0.09), (0.06, 0.13), (0.001, 0.14)], "gilt", 9)
+        m.box([0, 2.15, 4.27], [0.07, 0.06, 0.10], "gilt", bevel=0.015)
+        for x, z in ((-0.13, 4.20), (0.13, 4.20), (-0.13, 4.0), (0.13, 4.0)):
+            m.box([x, 2.125, z], [0.09, 0.03, 0.06], "gilt")
+    g.rope(m, [[-0.44, 1.18, 5.0], [-0.30, 1.04, 5.16], [0.10, 1.02, 5.18], [0.44, 1.18, 5.0]], 0.028)
+    g.jerry(m, 0.62, 1.40, -3.05, 0.2, "iron"), g.jerry(m, -0.62, 1.40, -3.05, -0.2, "bone")
 
 
 # ---- Iran ----
