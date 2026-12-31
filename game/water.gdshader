@@ -29,6 +29,7 @@ uniform vec3 held_from;         // where the light began, x and z, and how far i
 uniform float loose;            // 0: the ice carries tanks, 1: only drifting floes are left
 const float SHARP = -0.3; // the pictures are not filtered at an angle, which would cost twice as much: this keeps them as crisp
 uniform float rush;             // how hard the rising sea comes in, 0 to 1
+uniform float turned_tide;      // how plain the line of foam is that lies on the sea after the tide has turned, 0 to 1
 uniform float last_wave = -9.0; // over which depth its last great wave stands now, in m
 varying vec3 place;
 
@@ -135,6 +136,8 @@ void fragment() {
 	float cover = mix(0.10, 0.60, smoothstep(0.0, 0.92, depth));
 	cover = mix(cover, 0.96, smoothstep(0.95, 1.55, depth)) + 0.04 * smoothstep(1.7, 3.1, depth) /* deeper than 3.3 m the ground is not worked out: see ground.gdshader */;
 
+	if (OUTPUT_IS_SRGB) colour = 1.7 * colour + vec3(0.001, 0.010, 0.017); // the simple renderer mixes light otherwise, and deep water came out black
+
 	// The tongue that runs up the beach is a thin film: one sees it by the sky in it. It runs back, and the wet sand below comes out.
 	float film = smoothstep(0.03, -0.03, low) * smoothstep(0.0, 0.035, depth);
 	cover = max(cover, 0.42 * film);
@@ -167,6 +170,11 @@ void fragment() {
 	if (wall > 0.0) {
 		float reach = 2.5 + 8.0 * strong * (0.5 + patches);
 		much = max(much, wall * (0.40 + 0.62 * exp(-2.4 * aged) * smoothstep(0.0, 0.06, aged)) * pow(clamp(1.0 - max(beach, 0.0) / reach, 0.0, 1.0), 0.8));
+	}
+	// Where the tide turned, the water that goes and the water that comes meet: a long crooked line of foam off the shore, that gets gaps and goes.
+	if (turned_tide > 0.0 && full) {
+		float off_line = (low - 2.3 - 0.9 * uneven - 0.5 * (patches - 0.5)) / max(shape.g, 0.07); // m from it
+		much = max(much, turned_tide * (0.60 * exp(-off_line * off_line * 0.45) + 0.34 * exp(-abs(off_line + 3.0) * 0.35)) * smoothstep(0.20, 0.62, patches + 0.25 * uneven));
 	}
 	much = min(much, 0.90); // there are always holes
 	float foam = max(froth(much, grain), 0.42 * froth(1.40 * much, grain)) * smoothstep(0.0, 0.25, much); // and around it a thin film of bubbles
