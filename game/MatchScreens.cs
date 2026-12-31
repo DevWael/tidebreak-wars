@@ -130,7 +130,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
     {
         if (battle.Together == null || !IsInstanceValid(battle)) return;
         if (_sea != null && SeaNow is var sea && _sea.Text != sea) _sea.Text = sea;
-        if (_pause != null && Shown(Rests) is var rests && _pause.Text != rests) _pause.Text = rests;
+        if (_pause != null && Shown(Rests).Caps() is var rests && _pause.Text != rests) _pause.Text = rests;
     }
 
     /// <summary>A flag in a frame that has the same size for every country.</summary>

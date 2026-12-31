@@ -295,7 +295,7 @@ public sealed partial class TogetherScreen
     {
         const float room = SlabFoot.Wide - 40;
         (_go!.Disabled, _go.Text) = (locked, Shown(says).Caps());
-        Menu.Dress(_go, main ? Menu.Kind.Main : Menu.Kind.Plain, Menu.Letters(_go.Text, Kit.Vast, room, Look.Title));
+        Menu.Dress(_go, main ? Menu.Kind.Main : Menu.Kind.Plain, Menu.Letters(_go.Text, Language.Rtl && why != "" ? Kit.Great : Kit.Vast, room, Look.Title)); // Arabic letters reach down into the small line
         _goAbout!.Text = why;
         _goAbout.AddThemeColorOverride("font_color", locked ? Kit.Rest : main ? new Color(Kit.Ground, 0.9f) : Kit.Quiet); // no text
         _goAbout.AddThemeFontSizeOverride("font_size", Menu.Letters(why, Kit.Text, room, Look.Strong, true)); // no text
