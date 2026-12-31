@@ -60,6 +60,9 @@ internal sealed class Participant : IDisposable
 
     public void Look(long now, int until) { Listen(now); Go(now, until); }
 
+    /// <summary>He has the match already: he opens a saved one.</summary>
+    public void Opens(Arrival saved) => Build(saved);
+
     public void Listen(long now)
     {
         Session.Look();

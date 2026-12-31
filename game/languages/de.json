@@ -4310,7 +4310,9 @@
   "READY#person": "BEREIT",
   "More money": "Mehr Geld",
   "+{0}% money": "+{0}% Geld",
-  "{0} has a match open too": "{0} hat auch eine Partie eröffnet"
+  "{0} has a match open too": "{0} hat auch eine Partie eröffnet",
+  "Play alone": "Allein spielen",
+  "Friends": "Freunde"
  },
  "photo mode": {
   "Photo mode": "Fotomodus",

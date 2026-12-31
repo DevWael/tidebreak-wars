@@ -180,7 +180,7 @@ public partial class SelfTest
         await Hit("UsualApart");
         Check("and against each other with another one", await Soon(() => friend.Table!.Chairs is var c && c[0].Team != c[1].Team && c.All(x => x.Kind != ChairKind.Computer)));
         await HitKind("KindSurvival");
-        Check("survival with one press: all on one side, and room for four", await Soon(() => friend.Table! is { Waves: not null, Frame.Survival: true, Chairs.Length: 4 } t && t.Chairs.All(c => c.Team == 0)) && Seen("TeamForm") == null && Fits() && Inside());
+        Check("survival with one press: all on one side, and room for four", await Soon(() => friend.Table! is { Waves: not null, Frame.Survival: true, Chairs.Length: 4 } t && t.Chairs.All(c => c.Team == 0)) && Seen("TeamForm") != null && Fits() && Inside());
         await HitIn("LevelOfAll", "AllHard");
         Check("the level of the waves comes to everybody", await Soon(() => friend.Table!.Waves!.Level == BotLevel.Hard) && Seen("LevelOfAll")!.GetMeta(ChoiceScreen.Stands).AsString() == "Hard");
         friend.Wish(friend.Table!.Chairs[friend.Chair] with { Ready = true });
