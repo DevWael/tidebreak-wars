@@ -241,6 +241,21 @@ A computer places one finished building at a time, and one that finds no ground 
 - **What was not the reason, or not the main one:** a leader sends 30 to 50 of strength against a base of 60 to 80. To send a quarter more than it has seen there helps little or nothing: the differences are within what chance does with 40 matches.
 - **Strength was not counted** with the usual match: first the matches have to end. Gathering besides (1791 against 767) won 43.0 % ± 3.5 of 100 on Storm Coast, and as many matches stayed open.
 
+## On trial: early visits to somebody greedy
+
+Not in the game either (`Punishes` 4096, `Builder.Greed.cs`). Until minute 12 a few quick ones (strength 4 to 14) go for an extractor of an enemy who has at least three of them and few troops, as far as the computer has seen. They go home before the water, or when they meet more than they can beat. A turret counts three times.
+
+China was thought to win by greed. The usual match, Hard, both sides with the same thoughts, 50 of her matches on each coast from seed 140000, won of those that ended:
+
+| Thoughts of both sides | Storm Coast | Great Delta | Salt Coast | Northern Fjords | Together | Open |
+| --- | --- | --- | --- | --- | --- | --- |
+| as in the game (255) | 32 of 43 | 26 of 43 | 24 of 48 | 27 of 45 | 61 % of 179 | 21 of 200 |
+| with visits (4351) | 24 of 39 | 31 of 41 | 18 of 47 | 26 of 43 | 58 % of 170 | 30 of 200 |
+
+- **No real difference in who wins.** At minute 16 China has 4,400 ± 1,100 less in her army and her enemy 2,900 ± 1,100 more, and that does not decide the match.
+- **She is not greedier than others:** 8.4 extractors against 8.6 at minute 8. Her army is about 15 % smaller until minute 10 and larger from minute 16.
+- **To measure it at all** there is an enemy who builds nothing that shoots before minute 8 (`Greeds` 8192, with turrets as usual 16384 more).
+
 ## To measure again
 
 ```
