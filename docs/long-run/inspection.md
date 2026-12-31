@@ -96,11 +96,11 @@ One repair here helps more than ten single pieces.
 
 | What comes back | Where | What is known |
 | --- | --- | --- |
-| **The gold light of the guide is missing in Arabic** | All moments with a hint: base, unit, structures, short, allies | Neither the wanted picture, nor the tab, nor the vent on the small map is lit, and the arrow on the land stands beside the vent. In English all four are right. `Guide.Light` seems to draw at the places from before the page is turned round |
-| **The card of a building lies over the line that says how to place** | place-locked | All four pictures. Seen again by me |
-| **Words beside the controller are cut** | pad-actions, controls, pad-place | English, largest letters: "Hold: All on th", "Hold: attack-". In Arabic the line at Y is shrunk until nobody can read it |
-| **The last row of a list is cut through its words** | saves, saves-other, saves-damaged, saves-name, replays, replays-other | Largest letters. Whole rows only, or a soft edge |
-| **With the largest letters the countdown of a strike becomes "+1"** | late-base-night, late-army-night, shared | The 15 seconds until the bomb are what one must see |
+| **The gold light of the guide is missing in Arabic** | All moments with a hint: base, unit, structures, short, allies | Neither the wanted picture, nor the tab, nor the vent on the small map is lit, and the arrow on the land stands beside the vent. In English all four are right. `Guide.Light` seems to draw at the places from before the page is turned round. **Repaired** |
+| **The card of a building lies over the line that says how to place** | place-locked | All four pictures. Seen again by me. **Repaired** |
+| **Words beside the controller are cut** | pad-actions, controls, pad-place | English, largest letters: "Hold: All on th", "Hold: attack-". In Arabic the line at Y is shrunk until nobody can read it. **Repaired** |
+| **The last row of a list is cut through its words** | saves, saves-other, saves-damaged, saves-name, replays, replays-other | Largest letters. Whole rows only, or a soft edge. **Repaired** |
+| **With the largest letters the countdown of a strike becomes "+1"** | late-base-night, late-army-night, shared | The 15 seconds until the bomb are what one must see. **Repaired** |
 | **The top bar lies over the giant and the walking island** | isle-kneels, isle-walks, isle-wakes, late-giant | Largest letters. The camera could look a little higher |
 | **The alarm picture lies over the line of the tide** | late-base-night, isle-heart | It squeezes the word for low water |
 | **Arrows that point the wrong way in Arabic** | home, defeat, rival-lost (play); options, graphics, start-country, record (double arrow); own (undo) | The play sign beside words should point where one reads. Undo and redo are a matter of taste |
@@ -123,6 +123,11 @@ One repair here helps more than ten single pieces.
 ## Repaired on the way
 
 - **Units, buildings, walls and shots were gone along the eastern 90 m of a large coast** when one looked along the ground, and in a strip in the south. The box in which the engine looks for them ended before the map did (`Landscape.Field`). Found because an extractor was missing in its own picture.
+- **In Arabic the gold light of the guide** lay beside what it meant. The card of the hint is turned round for Arabic, and the light was painted on the canvas that was still turned. The picture, the tab, the vent on the small map and the arrow on the land are right now, and the part `guide` looks at it in Arabic.
+- **The card of a building** no longer covers the line that says how to place: it stands above it.
+- **Words beside the controller** go in two lines where one is too narrow, in every language, and never get smaller than one can read.
+- **Saved matches and replays** end below a whole row at every size of the letters.
+- **The countdown of a strike** keeps its time where there is room for one weapon only: two weapons share the place, the own one above, the first of the enemy below with a red line.
 - **The pictures in the menus** were cut off or too small, because the distance of the camera was chosen for each by hand, and the build menu then cut another third off, above and below. `tools/portraits.sh` now measures the outline of each piece and moves the camera until all of it is in the picture. The pictures are twice as wide as high, `game/PortraitFrames.cs` (written by the tool) knows where the piece stands, and every tile takes the part that shows it whole. A new model needs no numbers. All 191 are taken anew in the coat that is worn on the field. Together they are as large as before, 6.4 MB. The lava of the Casting Pit glows, and the two giants stand before the same evening as all others. After `tools/portraits.sh` the game has to be built once.
 
 ![Before and now, as the build menu shows them](menu-pictures.jpg)
