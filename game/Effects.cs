@@ -202,10 +202,10 @@ public partial class Effects : Node3D
     {
         float black = Mathf.Clamp((amount - 0.05f) * 2.4f, 0, 1);
         if (Due(3.0f + 1.8f * amount, who, delta))
-            Add(Kind.Smoke, place + Around(0.3f) + Vector3.Up * (0.4f + amount), Vector3.Up * Any(2.2f, 3.4f) + Around(0.3f), (0.95f + 0.75f * amount) * wide, (0.62f + 0.50f * amount) * wide, Any(3.0f, 4.0f) + 2.4f * amount, new Color(0.27f, 0.26f, 0.25f, 0.80f).Lerp(Soot with { A = 0.92f }, black), brake: 0.6f, fly: 1.1f);
+            Add(Kind.Smoke, place + Around(0.3f) + Vector3.Up * (0.4f + amount), Vector3.Up * Any(2.2f, 3.4f) + Around(0.3f), (0.95f + 0.75f * amount) * wide, (0.62f + 0.50f * amount) * wide, Any(3.0f, 4.0f) + 2.4f * amount, new Color(0.115f, 0.110f, 0.105f, 0.88f).Lerp(Soot with { A = 0.92f }, black), brake: 0.6f, fly: 1.1f);
         if (amount < 0.25f) return;
         // Each flame lives long enough to be seen as one, and there are always two or three.
-        if (_random.NextSingle() < delta * 2.6f) Flame(place + new Vector3(Any(-0.8f, 0.8f), -0.3f, Any(-0.8f, 0.8f)) * wide, (0.7f + 1.5f * amount) * wide * Any(0.8f, 1.15f), Any(0.9f, 1.5f), way: going);
+        if (_random.NextSingle() < delta * 2.6f) Flame(place + new Vector3(Any(-0.8f, 0.8f), -0.3f, Any(-0.8f, 0.8f)) * wide, (0.5f + 1.7f * amount) * wide * Any(0.5f, 1.3f), Any(0.9f, 1.5f), way: going);
         if (_random.NextSingle() < delta * 3 * amount) Add(Kind.Spark, place, Around(1) + Vector3.Up * Any(4, 7), 0.05f, 0, Any(0.7f, 1.2f), Ember);
         if (amount > 0.4f && _random.NextSingle() < delta * 3) Lights(place, 6 * wide, 0.6f, Warm * 0.22f * amount);
     }

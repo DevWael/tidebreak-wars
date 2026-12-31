@@ -34,7 +34,7 @@ public partial class Battle
             _effects.Lingers((int)what, on, wide, delta);
         }
         if (health >= 0.72f || Now.Depths[i] == Depth.Under) return;
-        float amount = health >= 0.46f ? 0.10f + 0.5f * (0.72f - health) : health >= 0.24f ? 0.30f + 0.7f * (0.46f - health) : 0.62f + 0.9f * (0.24f - health);
+        float amount = health >= 0.46f ? 0.12f + 0.5f * (0.72f - health) : health >= 0.24f ? 0.30f + 0.7f * (0.46f - health) : 0.62f + 0.9f * (0.24f - health);
         Vector3 spot = UnitModels.SmokeOf(type), going = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i] ? (Now.Place[i] - _before.Place[i]) * Tide.TicksPerSecond : default;
         if (going.Length() > 60) going = default;
         _effects.Burn(_units.PlaceOn(i, spot), amount, delta, wide, going, i + 1);
@@ -61,11 +61,12 @@ public partial class Battle
     /// <summary>A wreck burns from end to end, and a column of black smoke stands over it for a while. In a crowd it is shorter and thinner.</summary>
     private void BurnOut(Vector3 heart, Vector3 along, float size, bool crowd)
     {
-        float lasts = crowd ? 6 : 15 + 5 * _plumes.Any(0, 1);
-        _plumes.Fire(heart + Vector3.Up * 0.7f, 1.5f * size, lasts, 0, 0.3f);
+        // Some burn high, and some only smoulder.
+        float luck = _plumes.Any(0, 1), lasts = crowd ? 6 : 14 + 9 * _plumes.Any(0, 1), high = luck < 0.3f ? 0.62f : _plumes.Any(0.85f, 1.25f);
+        _plumes.Fire(heart + Vector3.Up * 0.7f, 1.6f * size * high, lasts, 0, 0.3f);
         _plumes.Fire(heart + along * 1.7f * size * _plumes.Any(0.5f, 1.2f) + Vector3.Up * 0.4f, _plumes.Any(0.6f, 0.95f) * size, lasts * 0.7f, 0, 0.5f);
         if (!crowd) _plumes.Fire(heart - along * 1.8f * size * _plumes.Any(0.4f, 1.2f) + Vector3.Up * 0.4f, _plumes.Any(0.35f, 0.7f) * size, lasts * 0.5f, 0, 0.8f);
-        _plumes.Pillar(heart + Vector3.Up * 1.8f * size, 1.45f * size, lasts + (crowd ? 2 : 8), crowd ? 0.7f : 1, 0.5f, crowd ? 8 : 15);
+        _plumes.Pillar(heart + Vector3.Up * 1.2f * size, 1.45f * size * high, lasts + (crowd ? 2 : 8), crowd ? 0.5f : 1, 0.5f, crowd ? 8 : 14);
     }
 
     /// <summary>A soldier is lost: a puff of dust where he stood, his helmet flies on its own, and who burnt leaves a black spot.</summary>
@@ -73,8 +74,8 @@ public partial class Battle
     {
         if (!OnScreen(place)) return;
         _effects.ManDown(place, way != default, burnt);
-        if (way != default) _plumes.Shards(Plumes.Form.Lump, place + Vector3.Up * 1.7f, 0.1f, 5, 1, side * 0.6f, 0.45f, stays: 10);
-        if (burnt) _terrain.Trails.Stain(place, 1.7f, false, 190);
+        if (way != default) _plumes.Shards(Plumes.Form.Lump, place + Vector3.Up * 1.7f, 0.1f, 5, 1, side * 0.7f, 0.55f, stays: 14);
+        if (burnt) { _terrain.Trails.Stain(place, 2.6f, false, 255); Scars.Burn(place, 1.9f, 25); }
     }
 
     /// <summary>For pictures.</summary>

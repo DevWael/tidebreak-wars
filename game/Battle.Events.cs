@@ -225,7 +225,7 @@ public partial class Battle
                 Vector3 spot2 = place + Vector3.Up * (Math.Max(bed, WaterLevel) + (struck ? 1.8f : onWall ? WallModels.Middle : 0.3f));
                 ShowHit(landed, happened.Other, spot2, wet && !onWall, onWall);
                 if (onWall && landed.Flight != Flight.Instant) _effects.Chip(spot2);
-                if (!onWall) MarkImpact(landed, spot2, wet, struck);
+                if (!onWall && !_onSkin) MarkImpact(landed, spot2, wet, struck);
                 if (landed.ComesBack) SendHome(landed, spot2);
                 if (landed.Id == "wreck-fire") { if (Now.Tick % 40 < 10) _sounds.PlayAt("flame", spot2, softer: 5); break; } // nobody has attacked: it is no news
                 if (landed.Flight is not (Flight.Beam or Flight.Lightning or Flight.Flame))

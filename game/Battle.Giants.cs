@@ -154,7 +154,7 @@ public partial class Battle
         if (giant.Shield > 0.03f && Now.Tick - giant.ShieldHit < 16 && Now.Tick > giant.ShieldHit) _domes.Dome(i, new Vector3(place.X, Math.Max(level, place.Y) - 2, place.Z), 27, 0.2f + 0.8f * giant.Shield, true, IsEnemy(i) ? Foreign : Shielded, 2.5f);
         // The worse it is, the more places burn.
         Giants.Hurts[i] = HurtLook(i);
-        for (int n = 0; n < (int)((1 - Now.Health[i]) * 7); n++) _effects.Burn(Giants.PlaceOn(i, new Vector3(4.5f * Mathf.Sin(n * 2.4f + 1), 1 + 3.6f * n, 4.5f * Mathf.Cos(n * 2.4f + 1))), 0.42f + 0.09f * n, delta, 2.3f + 0.25f * n, who: 900 + 9 * i + n);
+        for (int n = 0; n < (int)((1 - Now.Health[i]) * 7); n++) _effects.Burn(Giants.PlaceOn(i, new Vector3(4.5f * Mathf.Sin(n * 2.4f + 1), 1 + 3.6f * n, 4.5f * Mathf.Cos(n * 2.4f + 1))), 0.42f + 0.09f * n, delta, 3.0f + 0.35f * n, who: 900 + 9 * i + n);
         // Waves around its legs.
         for (int n = 0; n < giant.Feet.Length; n++)
             if (n != giant.LostLeg && Giants.FootOf(i, n) is var foot && foot.Y < level - 0.4f && delta > 0 && _foamed != Now.Tick && Now.Tick % 6 == n % 6) _terrain.Trails.Stain(foot, 4.4f, true, 150);
