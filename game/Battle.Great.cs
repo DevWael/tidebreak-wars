@@ -269,17 +269,16 @@ public partial class Battle
             _effects.Glow(heart + Vector3.Up * 4, 40, new Color(0.45f, 0.26f, 0.11f), 0.25f);
             for (int n = 0; n < 5; n++) _plumes.Ball(heart + new Vector3(Mathf.Sin(n * 1.26f) * wide * 0.42f, n % 2 * high * 0.12f, Mathf.Cos(n * 1.26f) * wide * 0.42f), 3.4f, 0.05f + 0.09f * n);
             _plumes.Ball(heart + Vector3.Up * high * 0.35f, 6.5f, 0.12f);
-            // The ground under the whole base breaks, and a wall of dust runs out between the houses.
+            // A wall of dust runs out between the houses.
             Vector3 low = foot with { Y = Math.Max(foot.Y, WaterLevel) };
-            if (!wet) Strikes.Marks.Burn(StrikeMarks.Kind.Rift, foot, wide * 3.6f, Now.Tick / (float)Tide.TicksPerSecond - 3, 130);
             Skirt(low, wide * 2.6f, new Color(0.47f, 0.40f, 0.32f, 0.42f), 0.05f, 40);
             for (int n = 0; n < 8; n++) _effects.Fling(heart, 40);
             // It stands over the whole base as a tower of fire, and throws burning beams over the roofs.
             for (int n = 0; n < 7; n++) _plumes.Puff(Plumes.Of.Blast, heart + new Vector3(3 * Mathf.Sin(n * 2.4f), 5 * n, 3 * Mathf.Cos(n * 2.4f)), Vector3.Up * (11 + 6.5f * n), 15f - 0.9f * n, 3, 2.8f + 0.3f * n, Plumes.Soot with { A = 1 }, 2, 0.06f * n);
-            for (int n = 0; n < 12; n++)
+            for (int n = 0; n < 9; n++)
             {
-                float turn = n * 2.4f + foot.X, far = wide * 1.4f + 5.5f * n;
-                _slag.Add((heart, On(foot + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * far), _clock + 0.05 * n, 1.7f + 0.07f * n));
+                float turn = n * 2.4f + foot.X + _plumes.Any(-0.9f, 0.9f), far = wide * _plumes.Any(1.3f, 4.6f);
+                _slag.Add((heart, On(foot + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * far), _clock + _plumes.Any(0, 0.7f), 1.1f + far * 0.022f));
             }
             Shock.Send(foot with { Y = Math.Max(foot.Y, WaterLevel) }, 0.8f, !wet);
             Quake(foot, 1.3f);
@@ -382,8 +381,7 @@ public partial class Battle
             _plumes.Puff(Plumes.Of.Fire, ground + ahead * half * along + Vector3.Up * 1.5f, beside * side * _plumes.Any(13, 22) + Vector3.Up * _plumes.Any(2, 7), 6.5f, 9, _plumes.Any(0.9f, 1.4f), Colors.White, 2, 0.05f + 0.10f * (1 + along), brake: 1.4f);
         }
         for (int n = 0; n < 6; n++) _plumes.Puff(Plumes.Of.Blast, ground + ahead * half * (n / 2.5f - 1) + Vector3.Up * 4, Vector3.Up * (14 + 5 * (n % 3)), 11, 2, 2.6f, Plumes.Soot with { A = 1 }, 2, 0.12f + 0.05f * n);
-        for (int n = 0; n < 9; n++) { float turn = n * 2.4f + at.X; _slag.Add((ground + Vector3.Up * 6, On(ground + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * (20 + 4.5f * n)), _clock + 0.05 * n, 1.5f + 0.07f * n)); }
-        if (!wet) Strikes.Marks.Burn(StrikeMarks.Kind.Rift, ground, half * 2.6f, Now.Tick / (float)Tide.TicksPerSecond - 3, 70);
+        for (int n = 0; n < 6; n++) { float far = _plumes.Any(14, 46); _slag.Add((ground + ahead * half * _plumes.Any(-1, 1) + Vector3.Up * 6, On(ground + (ahead * _plumes.Any(-0.4f, 1.2f) + beside * _plumes.Any(-1, 1)).Normalized() * far), _clock + _plumes.Any(0, 0.6f), 1.0f + far * 0.022f)); }
         _terrain.Scenery?.Fell(ground, half * 2, true, 0.5f);
         BurnGround(ground, half * 3.2f, 0.15f);
         if (!wet) for (int n = 0; n < 7; n++) _plumes.Puff(Plumes.Of.Smoke, ground + ahead * half * _plumes.Any(-0.6f, 0.6f) + Vector3.Up * 3, new Vector3(_plumes.Any(-1, 1), 6, _plumes.Any(-1, 1)), 2.6f, 1.9f, _plumes.Any(6, 8), Plumes.Soot with { A = 0.7f }, 3, 0.4f + n * 0.9f, burns: 26);

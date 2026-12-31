@@ -70,7 +70,7 @@ void fragment() {
 		float side = dot(turned, vec2(0.67, 0.74)) / max(far, 0.1);
 		colour = mix(vec3(0.052, 0.038, 0.024) * (0.7 + 0.6 * fine.x), vec3(0.24, 0.19, 0.125) * (0.55 + 0.75 * clamp(0.5 + 0.7 * side, 0.0, 1.0)), bank);
 		colour = mix(colour, vec3(0.055, 0.105, 0.11), sole * smoothstep(1.6, 0.3, ground)) * mix(vec3(1.0), LEFT, night.x);
-		cover = max(0.72 * sole * (0.65 + 0.35 * smoothstep(0.1, 0.6, rim)), 0.62 * bank);
+		cover = max(0.66 * sole * (0.55 + 0.45 * fine.x), 0.30 * bank * smoothstep(0.35, 0.75, lumps.y + 0.4 * side));
 	} else if (mark.x > 9.5) {
 		// Torn open from one end to the other: a deep line of melted ground between two banks of burnt earth. Its middle stays hot for longest.
 		float along = at.x * size, since = age - (at.x * 0.5 + 0.5) * mark.w * 10.0;
@@ -97,7 +97,7 @@ void fragment() {
 		float shade = smoothstep(1.0, 0.25, far / max(runs, 0.05)) * (0.35 + 0.45 * cracks + 0.3 * (0.5 - lumps.y)); // the earth between them is lifted and dark
 		float beat = 0.82 + 0.18 * sin(age * 5.0 - far * 9.0), heat = line * (0.62 * exp(-age / 45.0) + 0.42 * exp(-age / 9.0)) * mix(beat, 1.0, smoothstep(8.0, 14.0, age));
 		colour = vec3(0.030, 0.024, 0.019) + mix(hot(clamp(heat, 0.0, 1.0)), vec3(0.22, 0.75, 1.55) * line * (1.1 * exp(-age / 9.0) + 0.5 * exp(-age / 40.0)) * beat, cold);
-		cover = max(line * 0.96, clamp(shade, 0.0, 0.7)) * smoothstep(1.0, 0.92, far);
+		cover = max(line * 0.96, clamp(1.35 * shade, 0.0, 0.84)) * smoothstep(1.0, 0.92, far);
 	} else if (mark.x > 5.5) {
 		// Sand that a storm has left: long drifts across its way, with the ground between them.
 		float ripple = 0.5 + 0.5 * sin(place.x * 0.55 + place.z * 0.42 + 9.0 * lumps.x), drift = smoothstep(0.35, 0.75, 0.55 * lumps.y + 0.25 * fine.x + 0.25 * ripple);

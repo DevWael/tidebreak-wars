@@ -91,7 +91,7 @@ public partial class Battle
     /// <summary>Its weight stays in the ground for a while, and the joint above the foot lets off steam.</summary>
     private void Presses(int unit, Vector3 foot, bool heavy, bool wet)
     {
-        if (!wet) Strikes.Marks.Burn(StrikeMarks.Kind.Print, foot, heavy ? 6.4f : 4.6f, Now.Tick / (float)Tide.TicksPerSecond, 55);
+        if (!wet) Strikes.Marks.Burn(StrikeMarks.Kind.Print, foot, heavy ? 5.2f : 3.8f, Now.Tick / (float)Tide.TicksPerSecond, 55);
         Vector3 body = Giants.PlaceOn(unit, Vector3.Zero), joint = foot.Lerp(body, 0.5f) with { Y = Mathf.Lerp(foot.Y, body.Y, 0.75f) }, away = ((foot - body) with { Y = 0 }).Normalized();
         for (int n = 0; n < 3; n++) _effects.Hiss(joint, away * (7 + 3 * n) + Vector3.Up * (2 + n), heavy ? 1.3f : 0.9f);
         // Every step of the heavy one shakes glowing cinders out of the furnace.

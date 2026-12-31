@@ -62,9 +62,7 @@ public sealed partial class RocketStrike(Terrain terrain, Effects effects) : Str
             Effects.Glow(place + Vector3.Up * 3, 24, new Color(1.5f, 0.75f, 0.3f), 0.22f);
             Shock.Send(place, _landed == 0 ? 0.30f : 0.05f);
             if (wet) { Plumes.Column(place, 2.8f); continue; }
-            Effects.Explode(place, 2.6f);
-            // Every fifth one tears the ground up: a tree of fire that stands over the roofs.
-            if (_landed % 6 == 0) { Fountain(place, 12, 0.9f, fire: true); Marks.Burn(StrikeMarks.Kind.Rift, place, 24, at.Now - 3, 80); }
+            Effects.Explode(place, 2.1f + 1.1f * (_landed * 7 % 5) / 4);
             Terrain.Trails.Stain(place, 7, false, 240);
             Marks.Burn(StrikeMarks.Kind.Heat, place, 6.5f, at.Now, 20);
             Terrain.Scenery?.Fell(place, 10, true, 0.25f);
