@@ -178,6 +178,7 @@ public partial class Stage(Main main, string folder) : Node
             battle.LookFrom(new Vector2(view[1].ToFloat(), view[2].ToFloat()), view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
             _eye = view.Length > 7 ? (battle, new Vector3(view[1].ToFloat(), 0, view[2].ToFloat()), view[3].ToFloat(), view[5].ToFloat(), Mathf.DegToRad(view[6].ToFloat()), view[7].ToFloat()) : null;
             while (world.Tick < tick) { Wreck(battle, units, start); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+            if (OS.GetCmdlineUserArgs().Contains("--open") && !battle.PowersOpen) battle.OpenPowers(); // with --powers: their column, as after a press on the star
             if (OS.GetCmdlineUserArgs().Contains("--nomines")) world.Mines.Clear(); // those of a mission, for its picture
             if (OS.GetCmdlineUserArgs().Contains("--panels") && battle.Selected.Count == 0 && units.FirstOrDefault(i => world.Player[i] == 0 && world.Alive[i], -1) is >= 0 and var first) battle.SelectOnly(first); // they were not on the screen before
             _faced = null;
