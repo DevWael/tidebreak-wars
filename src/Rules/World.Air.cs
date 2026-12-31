@@ -99,6 +99,7 @@ public sealed partial class World
         bool busy = Order[i] is OrderKind.Attack or OrderKind.AttackMove or OrderKind.ForceFire or OrderKind.Move or OrderKind.Scatter or OrderKind.Reverse || IsAloft(i);
         // A crew whose ability helps in a fight uses it by itself when one more hit is not enough.
         if (Auto[i] && Air[i] == AirState.Flying && type.Ability is { Use: AbilityUse.Burst, Reload: < 100 } && Aim[i] >= 0 && Health[Aim[i]] > Blow(i, Aim[i])) UseAbility(i);
+        else if (Auto[i] && Air[i] == AirState.Flying && Tick >= AbilityReady[i] && Has(i, Wit.Obeys)) ConsiderHurry(i);
         switch (Air[i])
         {
             case AirState.Landed:
@@ -125,6 +126,17 @@ public sealed partial class World
                 }
                 break;
         }
+    }
+
+    /// <summary>What helps a jet on its way: more speed after another aircraft that is still far, or out of the fire when it is hurt; and a low pass just before its bombs fall.</summary>
+    private void ConsiderHurry(int i)
+    {
+        Ability ability = TypeOf(i).Ability;
+        if (ability is not { Use: AbilityUse.Burst, Effect: Effect.None, Reload: 100, Taken: >= 100 }) return;
+        int prey = Order[i] == OrderKind.Attack ? _target[i] : _work[i] - 1;
+        long far = prey >= 0 && Shows(i, prey) ? Numbers.Sqrt(DistanceBetween(i, prey)) : -1;
+        if (ability.Speed > 100 && (far >= 0 && Ammo[i] > 0 && Kind[prey] == Mover.Air && far > ReachOf(i, prey) + 20_000 || Tick - _lastHit[i] < 20 && Health[i] < TypeOf(i).Health * 50)) UseAbility(i);
+        else if (ability.Damage > 100 && far >= 0 && Ammo[i] > 0 && far < ReachOf(i, prey) + 2L * Tide.TicksPerSecond * SpeedOf(i) && Health[prey] > Blow(i, prey) / 2) UseAbility(i);
     }
 
     /// <summary>How long an aircraft needs on the ground until it has loaded everything again.</summary>

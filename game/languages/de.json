@@ -577,7 +577,7 @@
   "Twice as fast for 6 seconds": "6 Sekunden lang doppelt so schnell",
   "Hard to find for 10 seconds. Slow and cannot shoot": "10 Sekunden schwer zu finden. Langsam, schießt nicht",
   "Finds hidden submarines and boats within 60 m for 8 seconds": "Findet getauchte U-Boote und Boote bis 60 m, 8 Sekunden lang",
-  "Nobody finds the hacker for 10 seconds": "10 Sekunden lang findet niemand den Hacker",
+  "A hacked building cannot trace the hacker for 10 seconds": "10 Sekunden lang verrät ein gehacktes Gebäude den Hacker nicht",
   "Takes 40% less damage and loads faster for 5 seconds": "5 Sekunden lang 40% weniger Schaden, lädt schneller",
   "Makes 3 copies of units nearby for 25 seconds": "Macht für 25 Sekunden 3 Trugbilder von Einheiten ringsum",
   "Hides all units nearby for 18 seconds": "Verbirgt 18 Sekunden lang alle Einheiten ringsum",
