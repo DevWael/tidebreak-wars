@@ -1,0 +1,44 @@
+[NATO](NATO) › [Defences](All-units) › Harpoon Pier
+
+<table align="right" width="330">
+<tr><th colspan="2">Harpoon Pier</th></tr>
+<tr><td colspan="2"><img src="images/card-harpoon-pier.webp" width="310" alt="Harpoon Pier"></td></tr>
+<tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
+<tr><td><b>Price</b></td><td>850</td></tr>
+<tr><td><b>Time</b></td><td>16 s</td></tr>
+<tr><td><b>Strength</b></td><td>1,700</td></tr>
+<tr><td><b>Sight</b></td><td>90 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Harpoons<br>reaches 85 m</td></tr>
+<tr><td><b>Power</b></td><td>needs 10</td></tr>
+<tr><td><b>Stands</b></td><td>in the water at the shore</td></tr>
+<tr><td><b>Built by</b></td><td><a href="Harbour-Command">Harbour Command</a></td></tr>
+<tr><td><b>Needs</b></td><td><a href="Naval-Yard">Naval Yard</a></td></tr>
+</table>
+
+**Defence in the water.**
+
+## What it is
+
+Defence in the water. Its harpoons damage ships and submarines and hold them in place for a moment. Needs power.
+
+- Finds submarines up to 50 m away
+
+<br clear="right">
+
+## The plan
+
+![Harpoon Pier from the side, the front and above](images/plan-harpoon-pier.webp)
+
+## How to use it
+
+## What beats it and what it beats
+
+| Strong against | Weak against |
+| --- | --- |
+| Ships, submarines | Tanks, hovercraft, aircraft |
+
+| Damage a second | Ships | Buildings |
+| --- | ---: | ---: |
+| Harpoons | **56** | 42 |
+
+- **Harpoons:** the target: a harpoon holds it: it can shoot but not move.

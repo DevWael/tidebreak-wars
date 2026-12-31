@@ -1,0 +1,53 @@
+# Tidebreak Wars
+
+![The sea comes in: a tank on the last wet sand, and the warship that takes over](images/home.webp)
+
+**Two armies, one coast, and a sea that comes and goes.**
+
+Tidebreak Wars is a strategy game for one player against computers, or for friends in the same house. You build a base, earn money and send tanks, ships and aircraft.
+
+The sea is the third player. At low water tanks drive over the ground of the sea. At high water ships sail over the same place.
+
+The year is 2035. The Soviet Union never fell, and it faces NATO on every coast that the tide reaches. There are ten countries to choose from, and each has things that nobody else can build.
+
+## The ten countries
+
+**[NATO](NATO):** [United States](United-States), [France](France), [Germany](Germany), [Pakistan](Pakistan), [Ukraine](Ukraine).
+
+**[Soviet Union](Soviet-Union):** [Russia](Russia), [China](China), [Egypt](Egypt), [North Korea](North-Korea), [Iran](Iran).
+
+<table>
+<tr>
+<td align="center" width="20%"><a href="United-States"><img src="images/flag-usa.webp" width="130" alt="United States"></a><br><a href="United-States">United States</a></td>
+<td align="center" width="20%"><a href="France"><img src="images/flag-france.webp" width="130" alt="France"></a><br><a href="France">France</a></td>
+<td align="center" width="20%"><a href="Germany"><img src="images/flag-germany.webp" width="130" alt="Germany"></a><br><a href="Germany">Germany</a></td>
+<td align="center" width="20%"><a href="Pakistan"><img src="images/flag-pakistan.webp" width="130" alt="Pakistan"></a><br><a href="Pakistan">Pakistan</a></td>
+<td align="center" width="20%"><a href="Ukraine"><img src="images/flag-ukraine.webp" width="130" alt="Ukraine"></a><br><a href="Ukraine">Ukraine</a></td>
+</tr>
+<tr>
+<td align="center" width="20%"><a href="Russia"><img src="images/flag-russia.webp" width="130" alt="Russia"></a><br><a href="Russia">Russia</a></td>
+<td align="center" width="20%"><a href="China"><img src="images/flag-china.webp" width="130" alt="China"></a><br><a href="China">China</a></td>
+<td align="center" width="20%"><a href="Egypt"><img src="images/flag-egypt.webp" width="130" alt="Egypt"></a><br><a href="Egypt">Egypt</a></td>
+<td align="center" width="20%"><a href="North-Korea"><img src="images/flag-north-korea.webp" width="130" alt="North Korea"></a><br><a href="North-Korea">North Korea</a></td>
+<td align="center" width="20%"><a href="Iran"><img src="images/flag-iran.webp" width="130" alt="Iran"></a><br><a href="Iran">Iran</a></td>
+</tr>
+</table>
+
+## Units and buildings
+
+[All units](All-units) side by side, with all numbers.
+
+| | |
+| --- | --- |
+| **NATO, soldiers** | [Riflemen](Riflemen) · [Missile Team](Missile-Team) · [Engineers](Engineers) · [Hacker](Hacker) · [Longshot](Longshot) · [Sky Trooper](Sky-Trooper) · [Illusionist](Illusionist) · [Understudy](Understudy) |
+| **NATO, vehicles** | [Halberd](Halberd) · [Skiff Lancer](Skiff-Lancer) · [Lightkeeper](Lightkeeper) · [Chameleon](Chameleon) · [Refractor](Refractor) · [Strider](Strider) · [Base Carrier](Base-Carrier) · [Gold Runner](Gold-Runner) · [Longlight](Longlight) |
+| **NATO, aircraft** | [Gull Drone](Gull-Drone) · [Kestrel](Kestrel) · [Nightjar](Nightjar) · [Shrike](Shrike) · [Hush](Hush) · [Hammerhead](Hammerhead) · [Cloudbreaker](Cloudbreaker) · [Haversack](Haversack) |
+| **NATO, ships** | [Lamplighter](Lamplighter) · [Moray](Moray) · [Coxswain](Coxswain) · [Dovecote](Dovecote) · [Drawbridge](Drawbridge) |
+| **NATO, buildings** | [Harbour Command](Harbour-Command) · [Fusion Plant](Fusion-Plant) · [Brine Extractor](Brine-Extractor) · [War Hangar](War-Hangar) · [Naval Yard](Naval-Yard) · [Radar Uplink](Radar-Uplink) · [Barracks](Barracks) · [Airfield](Airfield) · [Gold Refinery](Gold-Refinery) · [Oil Refinery](Oil-Refinery) · [Deep Cradle](Deep-Cradle) |
+| **NATO, defences** | [Sentinel Turret](Sentinel-Turret) · [Skyguard Battery](Skyguard-Battery) · [Lens Tower](Lens-Tower) · [Shield Dome](Shield-Dome) · [Harpoon Pier](Harpoon-Pier) |
+| **Soviet Union, soldiers** | [Conscripts](Conscripts) · [Grenadiers](Grenadiers) · [Sappers](Sappers) · [Codebreaker](Codebreaker) · [Volt Trooper](Volt-Trooper) · [Stoker](Stoker) · [Mesmer](Mesmer) · [Rusalka](Rusalka) |
+| **Soviet Union, vehicles** | [Mule](Mule) · [Bulwark](Bulwark) · [Thunderhead](Thunderhead) · [Static](Static) · [Coil Crawler](Coil-Crawler) · [Colossus](Colossus) · [Magnet Crane](Magnet-Crane) · [Crawling Bastion](Crawling-Bastion) · [Gold Crawler](Gold-Crawler) · [Domna](Domna) |
+| **Soviet Union, aircraft** | [Sparrow Drone](Sparrow-Drone) · [Hornets](Hornets) · [Iron Zeppelin](Iron-Zeppelin) · [Comet](Comet) · [Boar](Boar) · [Storm Glider](Storm-Glider) · [Humpback](Humpback) |
+| **Soviet Union, ships** | [Pike](Pike) · [Splinter](Splinter) · [Bristler](Bristler) · [Groundswell](Groundswell) · [Oxcart](Oxcart) |
+| **Soviet Union, buildings** | [Command Bastion](Command-Bastion) · [Heat Plant](Heat-Plant) · [Extractor Bunker](Extractor-Bunker) · [Drill Hall](Drill-Hall) · [Foundry](Foundry) · [Dry Dock](Dry-Dock) · [Tech Works](Tech-Works) · [Airship Mast](Airship-Mast) · [Gold Smelter](Gold-Smelter) · [Oil Works](Oil-Works) · [Casting Pit](Casting-Pit) |
+| **Soviet Union, defences** | [Pillbox](Pillbox) · [Flak Tower](Flak-Tower) · [Storm Coil](Storm-Coil) · [Siege Mortar](Siege-Mortar) · [Fire Gate](Fire-Gate) |

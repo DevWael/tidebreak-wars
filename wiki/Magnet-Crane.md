@@ -1,0 +1,45 @@
+[Soviet Union](Soviet-Union) › [Vehicles](All-units) › Magnet Crane
+
+<table align="right" width="330">
+<tr><th colspan="2">Magnet Crane</th></tr>
+<tr><td colspan="2"><img src="images/card-magnet-crane.webp" width="310" alt="Magnet Crane"></td></tr>
+<tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
+<tr><td><b>Price</b></td><td>1,100</td></tr>
+<tr><td><b>Time</b></td><td>17 s</td></tr>
+<tr><td><b>Strength</b></td><td>1,300, heavy</td></tr>
+<tr><td><b>Speed</b></td><td>5.4 m/s, on land</td></tr>
+<tr><td><b>Sight</b></td><td>80 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Magnet<br>reaches 8 to 62 m</td></tr>
+<tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
+<tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
+</table>
+
+**Pulls one enemy vehicle or ship to itself and holds it for eight seconds.**
+
+## What it is
+
+Pulls one enemy vehicle or ship to itself and holds it for eight seconds. All your units do more damage to it then.
+
+<br clear="right">
+
+## The plan
+
+![Magnet Crane from the side, the front and above](images/plan-magnet-crane.webp)
+
+## How to use it
+
+## What beats it and what it beats
+
+| Strong against | Weak against |
+| --- | --- |
+| Tanks, vehicles, ships | Artillery, snipers |
+
+| Damage a second | Light vehicles | Tanks | Ships | Buildings |
+| --- | ---: | ---: | ---: | ---: |
+| Magnet | **4** | **4** | **4** | 3 |
+
+- **Magnet:** the target: can shoot but not move. Takes +25% damage.
+
+## At low and at high water
+
+Drowns on low ground when the sea comes.
