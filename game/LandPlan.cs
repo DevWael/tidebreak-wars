@@ -40,6 +40,7 @@ public sealed partial class LandPlan
     private readonly float[] _ground;     // m
     private readonly bool[] _free;        // level, dry and green: here one can sow
     private readonly bool[] _taken;       // by a field or by a thing
+    private readonly bool[] _kept;        // for bases, vents and forts: nothing stands there
     private readonly short[] _road;       // cells to the nearest way, up to 60
     private readonly int[] _way;          // and which cell of it that is
     private readonly short[] _sea;        // cells to the nearest ground that floods, up to 60
@@ -55,7 +56,7 @@ public sealed partial class LandPlan
         (_wide, _high) = (land.Wide / Cell, land.High / Cell);
         (PaintWide, PaintHigh) = (_wide, _high);
         int all = _wide * _high;
-        (_kind, _ground, _free, _taken, _road, _way, _sea, Paint) = (new string[all], new float[all], new bool[all], new bool[all], new short[all], new int[all], new short[all], new byte[all * 4]);
+        (_kind, _ground, _free, _taken, _kept, _road, _way, _sea, Paint) = (new string[all], new float[all], new bool[all], new bool[all], new bool[all], new short[all], new int[all], new short[all], new byte[all * 4]);
         if (_none || _plan.Practice) return;
         Read();
         FindHomes();
@@ -127,7 +128,7 @@ public sealed partial class LandPlan
         {
             var middle = new Vector2(place[0], place[1]) / 1000;
             for (float z = -reach; z <= reach; z += Cell)
-                for (float x = -reach; x <= reach; x += Cell) if (x * x + z * z < reach * reach) _taken[At(middle.X + x, middle.Y + z)] = true;
+                for (float x = -reach; x <= reach; x += Cell) if (x * x + z * z < reach * reach) _taken[At(middle.X + x, middle.Y + z)] = _kept[At(middle.X + x, middle.Y + z)] = true;
         }
     }
 
@@ -390,6 +391,7 @@ public sealed partial class LandPlan
     /// <param name="along">It is long and follows the ground this way.</param>
     private void Add(string shape, Vector2 at, float turn, float size = 1, bool floats = false, Vector2? along = null)
     {
+        if (_kept[At(at)]) return;
         float high = _land.HeightAt(at.X, at.Y), tilt = 0;
         if (along is { } way)
         {

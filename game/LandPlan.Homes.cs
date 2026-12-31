@@ -50,6 +50,16 @@ public sealed partial class LandPlan
                 if (shape != "") Dressed[(what.X, what.Z)] = shape;
                 Take(place, what.Name is "farmhouse" ? 9 : 7);
             }
+            // Who came last had no choice: then a neighbour takes another one.
+            for (int n = first; n < Homes.Count; n++)
+            {
+                Home one = Homes[n];
+                if (one.Shape == church.Shape || !_style.Homes.TryGetValue(one.Name, out string[]? choice)) continue;
+                bool Alike(string shape) => Homes.Any(h => h.Thing != one.Thing && h.Shape == shape && (h.Place - one.Place).Length() < 15);
+                if (!Alike(one.Shape) || choice.FirstOrDefault(s => !Alike(s)) is not { } other) continue;
+                Homes[n] = one with { Shape = other };
+                Dressed[(one.Place.X, one.Place.Y)] = other;
+            }
             _villages.Add((middle, Enumerable.Range(first, Homes.Count - first).Max(h => (Homes[h].Place - middle).Length()), [.. Enumerable.Range(first, Homes.Count - first)]));
         }
         // A garden and a yard come before the fields take the ground.
@@ -155,6 +165,7 @@ public sealed partial class LandPlan
                 int cell = At(at);
                 bool bad = _ground[cell] < Dry + 0.1f || _kind[cell] is "house" or "wall" or "block" or "ruin" || stands.Any(s => (s - at).Length() < 14) || Homes.Any(h => (h.Place - at).Length() < 7);
                 if (bad) { if (last is { } gone && (at - new Vector2(gone.X, gone.Z)).Length() > 60) last = null; continue; }
+                if (_kept[cell]) { last = null; continue; } // no wires over a base
                 Add("pole", at, -Mathf.Atan2(to.Y, to.X) + Mathf.Pi / 2, 1.05f);
                 stands.Add(at);
                 var top = new Vector3(at.X, Things[^1].Y + 7.4f, at.Y);
