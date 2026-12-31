@@ -60,6 +60,7 @@ def flies(unit):
     return int(found[1]) if found else 0
 
 
+TALL = {"clay-guard": 1.45, "sand-conjurer": 1.25}  # larger than other people, or with something long in the hand
 GIANTS = {"longlight": (30, 60), "domna": (34, 50)}
 
 
@@ -91,7 +92,7 @@ def near(unit, place):
     elif unit["mover"] == "air":
         far, turn, steep, aim = long * 1.4 + 4, 1.0, 4, 0.4
     elif unit["mover"] == "foot":
-        far, turn, steep, aim = 10.5, 0.95, 7, 1.5
+        far, turn, steep, aim = 10.5 * TALL.get(unit["id"], 1), 0.95, 7, 1.5 * TALL.get(unit["id"], 1)
     else:
         far, turn, steep, aim = max(long * 1.45, high * 2.4) + 3, 1.0, 8, high * 0.42
     face = 90 if unit["mover"] == "fixed" else 55
