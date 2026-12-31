@@ -76,6 +76,10 @@ A judge who did not know which picture was new gave the grass 6 (before: 3.5) an
 
 **For who changes the painter:** Godot does not notice a change in a `.gdshaderinc` that `ground_paint.glsl` includes. Change the `.glsl` too, or delete its import. If it does not compile, the game shows the old ground without a word; the self-test (`wild`) looks for that now.
 
+### The fog in one look
+
+Ground and sea looked four times into the picture of the fog for each point, so that its borders are round. `FogSmooth.cs` lets the graphics card mix these four once, into a picture with one point for each 2 m, and only when the fog has changed. Ground and sea now look once. With a border of clouds, land seen before and land in sight, the two ways are 0.08 (205 m) and 0.13 (110 m) of 255 apart on average. The simple renderer, and a card on which the program cannot be made, look four times as before. `--fog-each-point` does that too, to compare. The budget counts the one look beside the four, though no point takes both, so its limits for `ground` and `water` went up by one.
+
 ### If painting does not work, and how to compare
 
 The game goes back to the old ground by itself when the painter does not compile, when it cannot be made ready, when the graphics card does not give the memory, and when it takes every order and yet paints nothing (the first page is looked at once for that). It writes one line about it and never tries again until the next start. Each of the four was forced here on Storm Coast with `--fail-paint=shader`, `pipeline`, `memory` and `empty`: each picture is the same as with the old ground, 0.00 of 255. What this does not find is a painter that paints something wrong.

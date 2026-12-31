@@ -136,7 +136,7 @@ def keys(what, _):
         if act in begins:
             now = parts[begins.index(act)][0]
         if now == what:
-            lines.append((read(combos), name, note))
+            lines.append((read(combos) or "none at first", name, note))
     if not lines:
         problems.append(f"no keys for the part {what}")
     return rows(["Key", "What it does", ""], lines) if any(note for _, _, note in lines) else rows(["Key", "What it does"], [line[:2] for line in lines])

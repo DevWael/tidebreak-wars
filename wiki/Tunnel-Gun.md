@@ -35,6 +35,8 @@ Grass on the roof, a round steel door, a gun above it. Build two of them, and yo
 - Bring soldiers to the place that needs them, in seconds.
 - It has a lot of strength, so put it in front.
 
+![Tunnel Gun in battle](images/battle-tunnel-gun.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

@@ -33,6 +33,8 @@ Cheap and short: flames up to 26 m. For soldiers it is the end of the way.
 - Behind a corner, so nobody shoots at it from far away.
 - Two beside each other close a road.
 
+![Fire Gate in battle](images/battle-fire-gate.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
