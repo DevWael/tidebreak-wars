@@ -92,6 +92,8 @@ After the match "To the table" brings all who are still there back, and they are
 
 **The next table** of friends who played side by side against computers has as many of them again, as strong (`TableKept.cs`, `user://together-table.cfg`).
 
+**More money for the weaker friend.** The host presses on a person: 25, 50 or 100 percent more income (`PlayerSetup.Extra`). It stands beside the name for all. **A computer added to two who fight each other** goes to the friend of the host.
+
 **Colours.** Whoever has not chosen one gets mint or green beside a friend, and red when the two are enemies.
 
 ## Safe
