@@ -35,6 +35,8 @@ public enum Wit
     LeavesFire = 16384,
     /// <summary>On the last part of the way whoever is far ahead of his group goes slower than the slowest of it, so that the last ones really come up. Not for the computers (Match.cs).</summary>
     Closes = 32768,
+    /// <summary>Where it is narrow one goes after the other, and nobody pushes back who is in front of him.</summary>
+    Queues = 65536,
     All = ~0,
 }
 
