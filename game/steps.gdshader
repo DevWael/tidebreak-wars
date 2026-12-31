@@ -11,7 +11,7 @@ void vertex() {
 	life = vec2(age, INSTANCE_CUSTOM.w);
 	life_s = INSTANCE_CUSTOM.y;
 	vec3 at = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	at *= 1.0 - 0.10 / max(length(at), 1.0); // no bump of the ground hides it
+	at *= 1.0 - 0.22 / max(length(at), 1.0); // no bump of the ground hides it
 	POSITION = age < 0.0 || age > 1.0 ? vec4(0.0, 0.0, -2.0, 1.0) : PROJECTION_MATRIX * vec4(at, 1.0);
 }
 
@@ -24,5 +24,5 @@ void fragment() {
 	float left = (1.0 - life.x) * life.y * smoothstep(0.16, 0.30, life.x * life_s); // it is there when the boot has left it
 	// It darkens what lies there, so it is right in the sun, in the shade and at night. Snow turns blue in it.
 	float white = smoothstep(0.45, 0.75, dot(COLOR.rgb, vec3(0.3, 0.6, 0.1)));
-	ALBEDO = mix(vec3(1.0), mix(vec3(0.42, 0.40, 0.38), vec3(0.50, 0.60, 0.78), white), inside_ * left) * (1.0 - 0.28 * inside_ * smoothstep(0.05, -0.55, p.x) * left) * (1.0 + 0.45 * rim * (1.0 - inside_) * left);
+	ALBEDO = mix(vec3(1.0), mix(vec3(0.42, 0.40, 0.38), vec3(0.40, 0.51, 0.72), white), inside_ * left) * (1.0 - 0.28 * inside_ * smoothstep(0.05, -0.55, p.x) * left) * (1.0 + 0.45 * rim * (1.0 - inside_) * left);
 }
