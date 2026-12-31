@@ -4,7 +4,7 @@ namespace TidebreakWars.Game;
 public sealed partial class PadWheel
 {
     /// <summary>The pages of the orders and how many places each one has.</summary>
-    public static readonly (string Name, string Icon, int Size)[] Sheets = [(N("Orders"), "o-attack", 8), (N("Stances"), "s-guard", 12), (N("Select"), "person", 8), (N("Match"), "gear", 12), (N("View"), "eye", 12)];
+    public static readonly (string Name, string Icon, int Size)[] Sheets = [(N("Orders"), "o-attack", 8), (N("Stances"), "s-guard", 12), (N("Select"), "person", 8), (N("Match"), "gear", 12), (N("View"), "eye", 11)];
 
     /// <summary>Clockwise from the top, page after page. What belongs together lies on opposite sides: attack is up and retreat is down, near and far, left and right.</summary>
     private static readonly Act[] _usual =

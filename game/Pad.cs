@@ -41,16 +41,16 @@ public static partial class Pad
     /// <summary>The number that Godot gives, in ours. -1: none that the game uses.</summary>
     internal static int Inner(JoyButton button) => button switch { JoyButton.Touchpad => Touch, JoyButton.Misc1 => Small, >= JoyButton.Paddle1 and <= JoyButton.Paddle4 => Paddle + (int)(button - JoyButton.Paddle1), >= 0 and < (JoyButton)LeftTrigger => (int)button, _ => -1 };
 
-    private static readonly (PadKey Key, string Tap, string Held, int First)[] _info =
+    private static readonly (PadKey Key, string Tap, string Held, string Both, int First)[] _info =
     [
-        (PadKey.Choose, N("Select"), N("circle"), (int)JoyButton.A), (PadKey.Order, N("Move or attack"), N("attack-move"), (int)JoyButton.X),
-        (PadKey.Ability, N("Use the ability"), "", (int)JoyButton.Y), (PadKey.Back, N("Back"), "", (int)JoyButton.B),
-        (PadKey.Orders, N("The whole army"), N("orders"), (int)JoyButton.LeftShoulder), (PadKey.Build, N("Place a building"), N("build"), (int)JoyButton.RightShoulder),
-        (PadKey.Nearer, N("Zoom in"), "", RightTrigger), (PadKey.Farther, N("Zoom out"), "", LeftTrigger),
-        (PadKey.Pause, N("Pause"), N("what floods next"), (int)JoyButton.Back), (PadKey.Menu, N("Menu"), "", (int)JoyButton.Start),
-        (PadKey.Base, N("Go to the base"), "", (int)JoyButton.LeftStick), (PadKey.LastEvent, N("Last event"), N("turn the view"), (int)JoyButton.RightStick),
-        (PadKey.Group1, "", "", (int)JoyButton.DpadUp), (PadKey.Group2, "", "", (int)JoyButton.DpadRight),
-        (PadKey.Group3, "", "", (int)JoyButton.DpadDown), (PadKey.Group4, "", "", (int)JoyButton.DpadLeft),
+        (PadKey.Choose, N("Select"), N("circle"), N("Select. Hold: a circle"), (int)JoyButton.A), (PadKey.Order, N("Move or attack"), N("attack-move"), N("Move or attack. Hold: attack-move"), (int)JoyButton.X),
+        (PadKey.Ability, N("Use the ability"), "", "", (int)JoyButton.Y), (PadKey.Back, N("Back"), "", "", (int)JoyButton.B),
+        (PadKey.Orders, N("The whole army"), N("orders"), N("The whole army. Hold: orders"), (int)JoyButton.LeftShoulder), (PadKey.Build, N("Place a building"), N("build"), N("Place a building. Hold: build"), (int)JoyButton.RightShoulder),
+        (PadKey.Nearer, N("Zoom in"), "", "", RightTrigger), (PadKey.Farther, N("Zoom out"), "", "", LeftTrigger),
+        (PadKey.Pause, N("Pause"), N("what floods next"), N("Pause. Hold: what floods next"), (int)JoyButton.Back), (PadKey.Menu, N("Menu"), "", "", (int)JoyButton.Start),
+        (PadKey.Base, N("Go to the base"), "", "", (int)JoyButton.LeftStick), (PadKey.LastEvent, N("Last event"), N("turn the view"), N("Last event. Hold: turn the view"), (int)JoyButton.RightStick),
+        (PadKey.Group1, "", "", "", (int)JoyButton.DpadUp), (PadKey.Group2, "", "", "", (int)JoyButton.DpadRight),
+        (PadKey.Group3, "", "", "", (int)JoyButton.DpadDown), (PadKey.Group4, "", "", "", (int)JoyButton.DpadLeft),
     ];
 
     private static readonly int[] _set = [.. _info.Select(i => i.First)];
@@ -61,6 +61,7 @@ public static partial class Pad
     /// <summary>What it does now, pressed and held.</summary>
     public static string NameOf(PadKey key)
     {
+        if (_info[(int)key].Both is { Length: > 0 } both && Given(new((int)key, false)) == null && Given(new((int)key, true)) == null) return T(both);
         string tap = Given(new((int)key, false)) is { } own ? PadWheel.NameOf(own) : TapOf(key), held = Given(new((int)key, true)) is { } other ? PadWheel.NameOf(other) : HeldOf(key);
         return held == "" ? tap : T($"{tap}. Hold: {held}");
     }
@@ -170,7 +171,7 @@ public static partial class Pad
     /// <summary>The page Buttons: which button is which.</summary>
     public static void ResetButtons()
     {
-        foreach ((PadKey key, _, _, int first) in _info) _set[(int)key] = first;
+        foreach ((PadKey key, _, _, _, int first) in _info) _set[(int)key] = first;
         ResetDeeds();
     }
 
