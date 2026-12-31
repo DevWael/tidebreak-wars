@@ -243,6 +243,8 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
 
     /// <summary>The group of keys that is open: the mouse, then those of the settings. The orders at first.</summary>
     private static int _group = 2;
+    internal static int Groups => Keys.Parts.Length + 1;
+    internal void ShowGroup(int group) { _group = group; Show(2); }
 
     private const float CapsWide = 190; // more than this would leave no room for the words
 
