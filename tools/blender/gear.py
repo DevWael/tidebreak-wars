@@ -20,7 +20,7 @@ def _net(s):
 def _rusty(s):
     """Steel that has lain in the rain: brown and orange, dark in its pits."""
     a, b = noise(s.P, 0.30, 182), noise(s.P, 0.05, 183)
-    return (np.array([0.150, 0.082, 0.046]) + np.array([0.15, 0.055, 0.010]) * (a * b * 1.7)[..., None]) * (0.62 + 0.7 * b)[..., None], 0.80, 0.35, 0, 0.004 * b
+    return (np.array([0.205, 0.155, 0.120]) + np.array([0.200, 0.105, 0.050]) * (a * b * 1.7)[..., None]) * (0.62 + 0.7 * b)[..., None], 0.80, 0.35, 0, 0.004 * b
 
 
 paints.Paint.net, paints.Paint.rusty = staticmethod(_net), staticmethod(_rusty)

@@ -25,7 +25,7 @@ public sealed partial class World
     private bool IsMendable(int i, int other) => Alive[other] && Team[other] == Team[i] && other != i && Kind[other] != Mover.Foot && !IsAboard(other) && Health[other] < TypeOf(other).Health * 100;
 
     /// <summary>Nobody is there for whom it could do anything: then it stays ready.</summary>
-    private bool IsWasted(int i, Ability ability) => Has(i, Wit.Obeys) && (ability.Effect == Effect.Mend && WorthMending(i, ability.Radius) == 0 || ability.Effect == Effect.Decoys && WorthCopying(i, ability.Radius) == 0);
+    public bool IsWasted(int i) => TypeOf(i).Ability is var ability && ability.Effect is Effect.Mend or Effect.Decoys && Has(i, Wit.Obeys) && (ability.Effect == Effect.Mend && WorthMending(i, ability.Radius) == 0 || ability.Effect == Effect.Decoys && WorthCopying(i, ability.Radius) == 0);
 
     /// <summary>What repairs around a unit would be worth, in brine-fire.</summary>
     private long WorthMending(int i, int radius)
