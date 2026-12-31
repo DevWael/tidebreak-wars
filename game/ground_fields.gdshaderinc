@@ -93,7 +93,9 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, vec2 gr
 	own *= mix(vec3(1.0), clamp(grain, 0.5, 1.7), crop == 12 ? 0.0 : 0.55); // the small things of the ground go on in it
 	own = mix(own, colour, 0.18 * high_up);
 	own = mix(own, vec3(dot(own, vec3(0.30, 0.59, 0.11))) * vec3(1.05, 1.02, 0.80), 0.20 * high_up); // far away all green is a little grey
-	hides *= inside;
+	// Under snow only the lines of the work show. Snow is blue where sand is not.
+	float snowed = smoothstep(0.26, 0.40, colour.b);
+	hides *= inside * (1.0 - 0.86 * snowed);
 	colour = mix(colour, own * mix(1.0, form.w, 0.6), hides);
 	lean = mix(lean, lean * 0.35 + across * way, hides);
 	rough = mix(rough, mix(0.95, 0.16, shine), hides);
