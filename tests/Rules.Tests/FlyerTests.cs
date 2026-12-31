@@ -53,6 +53,26 @@ public class FlyerTests
         Assert.Equal(0, Lost(heli));
     }
 
+    [Fact]
+    public void A_swarm_in_a_fight_does_not_hang_in_one_heap()
+    {
+        int[] swarm = [.. Enumerable.Range(0, 16).Select(n => Put("hammerhead", 0, n % 5 * 5, n / 5 * 5))];
+        int[] tanks = [.. Enumerable.Range(0, 6).Select(n => Put("bulwark", 1, 45, n * 3, Stance.HoldGround))];
+        _world.OpenEyes(mapKnown: true, light: false);
+        _world.Give(new Command(0, OrderKind.AttackMove, Home + 45, -1, [.. swarm.Select(_world.IdOf)]));
+        int looks = 0, close = 0;
+        for (int t = 0; t < 40 * Second; t++)
+        {
+            Run(1);
+            foreach (int unit in (int[])[.. swarm, .. tanks]) _world.Health[unit] = Types[_world.Type[unit]].Health * 100; // the fight goes on
+            if (t < 8 * Second || t % Second != 0) continue;
+            looks++;
+            // Half of what two of them need: there one hangs inside the other.
+            close += swarm.Count(a => swarm.Any(b => a != b && Math.Sqrt(_world.DistanceBetween(a, b)) < _world.TypeOf(a).Reach));
+        }
+        Assert.True(close <= looks, $"{close / (double)looks:F1} of {swarm.Length} inside each other");
+    }
+
     // ---- Round and round ----
 
     [Fact]
