@@ -25,6 +25,7 @@ layout(push_constant, std430) uniform Given {
 #define PALETTE(n) given.palette[n >> 2][n & 3]
 #include "one_hand_colour.gdshaderinc"
 #include "ground_paint.gdshaderinc"
+#include "ground_near.gdshaderinc"
 
 const float PAGE_BUMPS = 1.2; // as in pages.gdshaderinc
 
@@ -36,9 +37,19 @@ void main() {
 	vec3 up = vec3(form.y, sqrt(max(0.04, 1.0 - form.y * form.y - form.z * form.z)), form.z);
 	// How far away a camera is that sees this page as fine as it is, with 1440 lines and the usual lens.
 	float away = given.size * 1978.0;
-	Paint p = painted(vec3(ground.x, form.x, ground.y), at, 1.0 / given.world.zw, up, form.w, given.size * given.sharper, smoothstep(330.0, 60.0, away), false, smoothstep(190.0, 60.0, away));
+	Paint p = painted(vec3(ground.x, form.x, ground.y), at, 1.0 / given.world.zw, up, form.w, given.size * given.sharper, smoothstep(330.0, 60.0, away), false, smoothstep(190.0, 60.0, away), textureLod(paper_map, ground / 31.0, log2(given.size * given.sharper) + 3.05).r);
+	vec2 lean = (p.detail.rg - 0.5) * 2.0 * p.bumps;
+	// What one sees from near lies on it.
+	// The grains make the colour of the map lighter or darker on the whole: what lies there must follow, or it is dirt.
+	vec3 usual = p.kinds.x < 0 ? vec3(1.0) : textureLod(colour_layers, vec3(0.5, 0.5, float(p.kinds.x)), 9.0).rgb * 2.0;
+	float open = p.kinds.x < 0 ? 1.0 : mix(1.0, textureLod(detail_layers, vec3(0.5, 0.5, float(p.kinds.x)), 9.0).a, 0.5);
+	usual = max(mix(vec3(1.0), usual * usual, p.kinds.x < 0 ? 0.0 : PATTERN[p.kinds.x]), 1.0) * open;
+	Near n = from_near(ground, p.kinds, p.weight, p.land * usual * mix(1.0, form.w, 0.7), given.size, smoothstep(0.80, 0.92, up.y), smoothstep(4.6, 3.2, form.x));
+	p.colour = mix(p.colour, n.own * (0.75 + 0.25 * p.bright), n.cover) * n.dark;
+	lean = lean * (1.0 - 0.7 * n.cover) + vec2(-n.lean.x, n.lean.y);
+	p.detail.b = mix(p.detail.b, 0.72, n.cover);
 	// A breath of noise hides the steps of 8 bits.
 	float noise = (fract(52.9829189 * fract(dot(vec2(point), vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
 	imageStore(page_colour, ivec3(point, given.page), vec4(sqrt(clamp(p.colour * 0.5, 0.0, 1.0)) + noise, clamp(p.specks * 0.5 + 0.5, 0.0, 1.0)));
-	imageStore(page_form, ivec3(point, given.page), vec4((p.detail.rg - 0.5) * p.bumps / PAGE_BUMPS + 0.5, p.detail.b, p.paved));
+	imageStore(page_form, ivec3(point, given.page), vec4(clamp(lean / (2.0 * PAGE_BUMPS) + 0.5, 0.0, 1.0), p.detail.b, p.paved > 0.0 ? 0.25 * (1.0 - p.paved) : clamp(0.66 + n.high * 4.0, 0.33, 1.0)));
 }
