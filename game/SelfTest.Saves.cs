@@ -710,6 +710,15 @@ public partial class SelfTest
         await Tap(Key.P);
         await Until(() => !battle.Frozen && battle.Now.Tick > old.Now.Tick + 3, 100);
         Check("also when the match goes on", built.All(b => battle.Now.Remembered[b]) && after.Select(Still).SequenceEqual(built.Select(Look).Select(Still)));
+        // As if nobody had ever known anything of the land but these buildings.
+        var little = new Snapshot(battle.Match);
+        little.Read(battle.Match);
+        Array.Clear(little.Known);
+        Array.Clear(little.InSight);
+        var clouds = new Fog(battle.Map, types);
+        clouds.ShowNow(little);
+        Check("a building that was seen brings the ground under it out of the clouds, and no more", built.All(b => little.Remembered[b] && clouds.Bares(little.Place[b]) && !clouds.Bares(little.Place[b] + Vector3.Right * 60 * (little.Place[b].X > battle.Map.Wide ? -1 : 1))), string.Join(" ", built.Select(b => $"{little.Remembered[b]} {clouds.Bares(little.Place[b])}")));
+        clouds.Free();
 
         // Its place goes up and down with the sea when it floats, and that is no difference.
         string Look(int i) { Snapshot now = battle.Now; return $"{types[now.Type[i]].Id} {now.Player[i]} {now.Id[i]} x {now.Place[i].X} z {now.Place[i].Z} turned {now.Heading[i]} legs {now.Legs[i]} floats {now.Floats[i]} health {now.Health[i]} asleep {now.Asleep[i]} works {now.Works[i]} born {now.Born[i]} aims {now.Aim[i]} high {now.Place[i].Y}"; }

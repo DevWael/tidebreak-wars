@@ -92,6 +92,16 @@ public partial class SelfTest
         await Frames(4);
         Check("beside a weapon the picture of what is hit and the sign of the sea do not cover its time", alarms.Weapon != null && clock.Hit is { } picture && picture.End.X <= clock.TimeFrom && clock.SeaSign is { } sign && sign.End.X <= clock.TimeFrom, $"{clock.Hit} {clock.TimeFrom}");
         Shoot("alarms-weapon-hit");
+        // A base that is overrun: one building after the other falls for longer than an attack is news, and then the main building is hit.
+        Alert fallen = battle.Alerts.Add(AlertKind.BuildingLost, hangar, type: Type("war-hangar"));
+        await Until(() => { battle.Alerts.Own(fallen, Type("war-hangar"), hangar); return battle.Alerts.Clock - fallen.Born > Alarms.Fresh + 0.2; }, 400);
+        await Frames(4);
+        Check("as long as buildings fall the base keeps its alarm", alarms.Calls.Any(c => c.Kind == AlarmKind.Base), string.Join(" ", alarms.Calls));
+        battle.Alerts.Own(struck, battle.Base!.Command, hangar);
+        battle.Alerts.Own(struck, Type("war-hangar"), hangar);
+        battle.Alerts.Own(fallen, Type("war-hangar"), hangar);
+        Check("the main building that is hit goes before what is lost or hit beside it", battle.Alerts.BaseHit is { Kind: AlertKind.BaseAttacked } main_ && main_.OwnType == battle.Base!.Command, $"{battle.Alerts.BaseHit?.Kind} {battle.Alerts.BaseHit?.OwnType}");
+        battle.Alerts.Drop(fallen);
         battle.Alerts.Drop(struck);
         battle.LookAt(new Vector2(hangar.X, hangar.Z));
         foreach ((AlarmKind next, Action end) in new (AlarmKind, Action)[] { (AlarmKind.Sea, () => remove.Invoke(world, [silo, EventKind.Sold, -1])), (AlarmKind.Attack, () => { remove.Invoke(world, [tank, EventKind.Sold, -1]); foreach (Alert old in battle.Alerts.Newest.ToArray()) battle.Alerts.Drop(old); Attacked(); }), (AlarmKind.Power, () => { foreach (Alert old in battle.Alerts.Newest.ToArray()) battle.Alerts.Drop(old); }) })
