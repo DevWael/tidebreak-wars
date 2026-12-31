@@ -10,7 +10,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class StrikeMarks : MultiMeshInstance3D
 {
-    public enum Kind { Glass, Star, Heat, Ash, Blast, Mud, Sand, Rift, Frost, Snow, Furrow }
+    public enum Kind { Glass, Star, Heat, Ash, Blast, Mud, Sand, Rift, Frost, Snow, Furrow, Print }
     private const int Most = 240;
     private record struct Mark(Kind Kind, Vector3 Place, float Size, float Born, float Lasts, float Turn, float Hot = 1, float Washed = Dry, float Broad = 0);
     private readonly Mark[] _marks = new Mark[Most];
