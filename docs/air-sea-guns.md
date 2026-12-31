@@ -69,3 +69,4 @@ A part of the gain comes from others: movement of the Lightkeeper and the Refrac
 - At night a wave can hide a few floats of a Snare.
 - From above, the Fort Gun could be lighter.
 - The other ships, aircraft and defences have crews, lamps and skins, but no judge has seen them.
+- From above, the thread of the vehicles measured who is known in a real battle: of the few aircraft four in five were. Nightjar was taken for Kestrel, Stork for Boar at night. A hint, not a proof: eleven marks at each height.
