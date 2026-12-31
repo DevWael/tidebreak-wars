@@ -42,6 +42,14 @@ public partial class Battle
     {
         if (_marks.Count > 0) LeaveMarks(level);
         Scars.Draw(level, _focus, _zoom, delta);
+        if (Math.Abs(_terrain.Race) > 0.05f)
+            for (int i = 0; i < Now.Count; i++)
+            {
+                // The tide runs past whatever stands in the sea: the piles of a building, or a ship that lies still.
+                if (!Now.Alive[i] || Now.Kind[i] is not (Mover.Fixed or Mover.Ship) || !Now.Knows(Now.Place[i])) continue;
+                bool stands = i < _before.Count && _before.Id[i] == Now.Id[i] && _before.Place[i].DistanceSquaredTo(Now.Place[i]) < 0.001f;
+                if (stands) WaterMarks.Whirl(Now.Place[i], Math.Min(12, Match.World.Types[Now.Type[i]].Reach / 1000f), Now.Id[i] * 0.37f % 1);
+            }
         WaterMarks.Draw(level, _focus, _zoom, _night, delta);
         _jolt = _jolt < 0.01f ? 0 : _jolt * Mathf.Exp(-(float)GetProcessDeltaTime() / 0.13f); // gone after 0.4 s, whatever the speed of the match
     }

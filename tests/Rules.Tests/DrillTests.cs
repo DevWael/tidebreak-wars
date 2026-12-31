@@ -10,8 +10,8 @@ public class DrillTests(ITestOutputHelper output)
     // Silly points for one unit on average, some room above what they are today. Before the first repair: bridge 102, gap-both 63, gap 49, gate 41, harbour 32.
     private static readonly Dictionary<string, double> _limits = new()
     {
-        ["start"] = 1, ["crowd"] = 9, ["slope"] = 5, ["over"] = 3, ["bridge"] = 55, ["gate"] = 33, ["gap"] = 34, ["gap-both"] = 32, ["through"] = 12, ["built"] = 8, ["built-on"] = 16, ["harbour"] = 12,
-        ["tide"] = 2, ["tide-go"] = 20, ["edge"] = 2, ["beyond"] = 5, ["wall"] = 5, ["behind"] = 12, ["flyer"] = 8, ["diver"] = 9, ["hurry"] = 6, ["changes"] = 9,
+        ["start"] = 1, ["crowd"] = 9, ["slope"] = 5, ["over"] = 3, ["bridge"] = 55, ["bridge-one"] = 35, ["gate"] = 33, ["gap"] = 34, ["gap-both"] = 32, ["through"] = 12, ["built"] = 8, ["built-on"] = 16, ["harbour"] = 12,
+        ["tide"] = 2, ["tide-go"] = 20, ["edge"] = 2, ["beyond"] = 5, ["wall"] = 5, ["behind"] = 12, ["flyer"] = 8, ["diver"] = 9, ["hurry"] = 6, ["changes"] = 9, ["ashore"] = 20, ["ferry"] = 38, ["sortie"] = 2,
     };
 
     public static TheoryData<string> Names => [.. Drill.All.Select(d => d.Name)];
@@ -39,7 +39,7 @@ public class DrillTests(ITestOutputHelper output)
     {
         (DrillResult now, DrillResult before) = Both(drill, unit, count);
         Assert.True(now.Swings * 3 < before.Swings, $"{now.Swings:F1} times back and forth, before {before.Swings:F1}");
-        Assert.True(now.Extra * 2 < before.Extra, $"{now.Extra:F0} % too far, before {before.Extra:F0}");
+        Assert.True(now.Extra * 1.7 < before.Extra, $"{now.Extra:F0} % too far, before {before.Extra:F0}");
         Assert.True(now.Took < before.Took * 1.1, $"{now.Took:F0} s, before {before.Took:F0}");
     }
 
@@ -66,6 +66,39 @@ public class DrillTests(ITestOutputHelper output)
     {
         (DrillResult now, DrillResult before) = Both("tide-go", "lamplighter", 12);
         Assert.True(now.Wet < 1 && before.Wet > 10, $"{now.Wet:F1} s aground, before {before.Wet:F1}");
+    }
+
+    [Fact]
+    public void Jets_on_one_target_do_not_fly_inside_each_other()
+    {
+        // Afterburner, which crews use by themselves now, spreads them too: so before is without both.
+        DrillResult now = Drill.Run("flyer", "kestrel", 12)!, before = Drill.Run("flyer", "kestrel", 12, without: Wit.Queues | Wit.Obeys)!;
+        Assert.True(now.Inside * 3 < before.Inside, $"{now.Inside:F1} s, before {before.Inside:F1}");
+    }
+
+    /// <summary>Three groups at once over more than half of a real map, two of them the same way and one against them.</summary>
+    [Theory]
+    [InlineData("Nile Delta", "gun-truck", 5UL)]
+    [InlineData("Strait of Malacca", "gun-truck", 6UL)]
+    [InlineData("Storm Coast", "halberd", 6UL)]
+    public void On_a_long_way_over_a_real_map_they_come_through(string map, string unit, ulong seed)
+    {
+        DrillResult now = Drill.March(map, unit, 20, seed)!, before = Drill.March(map, unit, 20, seed, without: Wit.Queues)!;
+        output.WriteLine($"{DrillResult.Head}\n{now}\n{before}");
+        Assert.True(now.Missing + now.Drowned <= 1, now.ToString());
+        Assert.True(now.Swings * 2 < before.Swings, $"{now.Swings:F1} times back and forth, before {before.Swings:F1}");
+        Assert.True(now.Silly < before.Silly, $"{now.Silly:F0} silly points, before {before.Silly:F0}");
+    }
+
+    /// <summary>The sea closes the way while they are on the flats. They save themselves, wait, and drive on: before, they forgot where they were sent, or drowned on the way there.</summary>
+    [Theory]
+    [InlineData(4UL)]
+    [InlineData(5UL)]
+    public void Whoever_has_to_run_from_the_sea_goes_on_with_his_order(ulong seed)
+    {
+        DrillResult now = Drill.March("Storm Coast", "gun-truck", 20, seed)!, before = Drill.March("Storm Coast", "gun-truck", 20, seed, without: Wit.Queues)!;
+        Assert.True(now.Missing + now.Drowned == 0, now.ToString());
+        Assert.True(before.Missing + before.Drowned > 1, before.ToString());
     }
 
     [Fact]

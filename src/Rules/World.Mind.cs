@@ -227,6 +227,8 @@ public sealed partial class World
         }
         if (ability.Holds && ability.Effect != Effect.SetDown && ConsiderLock(i, here, best, loss)) return;
         if (Locked[i] || Tick < _busyUntil[i]) return;
+        // Its target is in reach: away from him it goes only to a better place. The goal waits, or it would walk past him without a shot.
+        if (place != here && Order[i] == OrderKind.AttackMove && Aim[i] >= 0 && _reload[i] == 0 && !_gathers && Has(i, Wit.Obeys) && Distance(Aim[i], place) > DistanceBetween(i, Aim[i]) && best - Pull(i, Map.CentreX(place), Map.CentreY(place)) <= now + worthIt) place = here;
         if (place == here || best < stay + worthIt + Math.Abs(stay) / 10)
         {
             if (_step[i] >= 0) StopStep(i);
@@ -368,7 +370,9 @@ public sealed partial class World
             _noLock[i] = Tick + 10 * Tide.TicksPerSecond;
             return true;
         }
-        if (!Auto[i] || leaving || target < 0 || Tick < _noLock[i] || value < best + 10 + Math.Abs(best) / 2) return false;
+        // A trench gives no reach, only cover, and that is worth it as soon as somebody shoots at a squad that would stay here anyway.
+        bool trench = ability.Range == 100 && Order[i] == OrderKind.None && Has(i, Wit.Obeys);
+        if (!Auto[i] || leaving || target < 0 || Tick < _noLock[i] || value < best + (trench ? 2 + Math.Abs(best) / 10 : 10 + Math.Abs(best) / 2)) return false;
         if (IsTrapFor(i, here, Tick + 20 * Tide.TicksPerSecond)) return false;
         LockDown(i);
         _ownLock[i] = true;

@@ -158,7 +158,8 @@ public sealed partial class SetupScreen : SidesScreen
                 if (nation == null) { Unknown.Draw(this, new Rect2(3, 3, Size.X - 6, Size.Y - 6), 2, lit: true); return; }
                 if (Stands != null && Look.Portrait(Stands) is { } unit)
                 {
-                    Cover(this, unit, new Rect2(4, 4, Size.X - 8, Size.Y - 8), Chosen || IsHovered() ? Colors.White : new Color(0.78f, 0.82f, 0.86f));
+                    var room = new Rect2(4, 4, Size.X - 8, Size.Y - 8);
+                    Look.Unmirrored(this, unit, room, Chosen || IsHovered() ? Colors.White : new Color(0.78f, 0.82f, 0.86f), Look.PartOf(Stands, unit.GetSize(), room.Size));
                     DrawFlag(this, nation.Flag, new Rect2(6, 6, 54, 36));
                     Color deep = new(0.008f, 0.028f, 0.045f, 0.92f), none = new(deep, 0);
                     DrawPolygon([new(4, Size.Y - 42), new(Size.X - 4, Size.Y - 42), new(Size.X - 4, Size.Y - 4), new(4, Size.Y - 4)], [none, none, deep, deep]);
