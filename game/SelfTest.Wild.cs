@@ -102,6 +102,30 @@ public partial class SelfTest
             }
         Check("tracks painted beside the drawing are the same", late.Settle() == atOnce.Settle() && late.Settle() != new Trails(land).Settle());
 
+        // A way that tanks took again and again is seen for the whole match, but not where the sea comes.
+        Vector2 dry = default, beach = default;
+        for (int x = 100; x < land.MapWide - 100 && (dry == default || beach == default); x += 7)
+            for (int z = 100; z < land.MapHigh - 100; z += 7)
+            {
+                float high = land.HeightAt(x, z), other = land.HeightAt(x + 24, z);
+                if (Math.Min(high, other) > Landscape.FloodLine + 1) dry = new(x, z);
+                else if (Math.Max(high, other) < Landscape.FloodLine - 0.6f && Math.Min(high, other) > 0.6f) beach = new(x, z);
+            }
+        var roads = new Trails(land);
+        foreach (Vector2 way in (Vector2[])[dry, beach]) foreach (int along in (int[])[0, 12, 24]) roads.Stain(new Vector3(way.X + along, 0, way.Y), 2, true, 1); // the way may lie in two squares, and both must know their depth
+        roads.Settle();
+        for (int wait = 0; wait < 600 && !roads.KnowsDepth; wait++) await Frames(2); // it comes a moment later, and later still on a busy computer
+        for (int pass = 0; pass < 12; pass++)
+            for (int step = 0; step < 40; step++)
+                foreach ((int unit, Vector2 way) in (ReadOnlySpan<(int, Vector2)>)[(0, dry), (1, beach)]) roads.Follow(unit, Mover.Tank, 1200, new Vector3(way.X + step * 0.6f, land.HeightAt(way.X, way.Y), way.Y), Mathf.Pi / 2, -5);
+        roads.Settle();
+        int fresh = roads.TrackAt(dry.X + 12, dry.Y + 2.1f);
+        for (int tick = 0; tick < 1100; tick++) { roads.Fade(0); if (tick % 200 == 0) roads.Settle(); }
+        roads.Settle();
+        (int stays, int washed) = (roads.TrackAt(dry.X + 12, dry.Y + 2.1f), roads.TrackAt(beach.X + 12, beach.Y + 2.1f));
+        Check("tracks stay faintly on dry ground, and not on the beach", fresh > 150 && stays is > 40 and < 100 && washed == 0, $"{fresh} {stays} {washed} {dry} {beach}");
+        foreach (string program in (string[])["ground_paint", "fog_smooth"]) Check($"the program {program} is without a mistake", GD.Load<RDShaderFile>($"res://{program}.glsl").GetSpirV() is { CompileErrorCompute: "" });
+
         // The other lands: each has a sign and a name of its own, it is there and it goes, and gold is left.
         foreach ((string map, WildKind kind, int middle) in new[] { ("Northern Fjords", WildKind.Slide, 8), ("Coral Isles", WildKind.Whirl, 40), ("Salt Coast", WildKind.Sand, 42), ("Storm Coast", WildKind.Ship, 87), ("Amber Estuary", WildKind.Fire, 40) })
         {

@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 public partial class Effects
 {
     /// <summary>The numbers are those of shots.gdshader.</summary>
-    private enum Kind { Light, Fire, Smoke, Spray, Flash, Spark, Tracer, Bolt, Beam, Ring, Star, Ribbon, Chip, Slash }
+    private enum Kind { Light, Fire, Smoke, Spray, Flash, Spark, Tracer, Bolt, Beam, Ring, Star, Ribbon, Chip, Slash, Blast, Flame, Glow }
     /// <summary>The form of the light in the first moment. The numbers are those of shots.gdshader.</summary>
     private enum Glare { Ball, Splinters, Cross, Crooked, Crystal, Petals }
     public const int MostHaze = 2400, MostGlow = 2400;
@@ -93,6 +93,7 @@ public partial class Effects
         {
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://shots.gdshader"), RenderPriority = priority };
             paint.Tell("lumps_map", LumpsMap);
+            paint.Tell("blaze_map", BlazeMap);
             return paint;
         }
 
@@ -143,9 +144,9 @@ public partial class Effects
     private void Add(Kind kind, Vector3 place, Vector3 way, float size, float grow, float life, Color colour, float wait = 0, float low = Nowhere, float brake = 1.6f, float fly = 1, float more = 0)
     {
         if (!InView(place) && (kind is not (Kind.Tracer or Kind.Beam or Kind.Bolt) || !InView(place + way))) return;
-        bool covers = kind is Kind.Smoke or Kind.Spray or Kind.Ribbon or Kind.Chip;
+        bool covers = kind is Kind.Smoke or Kind.Spray or Kind.Ribbon or Kind.Chip or Kind.Blast;
         // The Effects setting leaves out smoke, spray and sparks, but never the flashes and tracers that tell who shoots.
-        if ((covers || kind == Kind.Spark) && _random.NextSingle() > Share[Video.Get(Setting.Effects)]) return;
+        if ((covers && kind != Kind.Blast || kind == Kind.Spark) && _random.NextSingle() > Share[Video.Get(Setting.Effects)]) return;
         if (kind == Kind.Tracer && grow < 0) (kind, grow) = (Kind.Beam, 0); // a line that is there at once
         // Seen from the usual height a flash is a few points wide, so what tells of a hit is a little larger there.
         float near = 1 + 0.35f * Mathf.SmoothStep(110, 230, _far);
@@ -156,7 +157,7 @@ public partial class Effects
         if (kind == Kind.Smoke) life *= (1 - 0.35f * Living.At(place)) * Mathf.Lerp(1, 0.7f, Mathf.SmoothStep(MostHaze * 0.15f, MostHaze * 0.6f, _haze.Alive));
         float seed = kind == Kind.Ribbon ? brake : _random.NextSingle();
         (covers ? _haze : _glow).Put(new Transform3D(way, new Vector3(size, grow, life), new Vector3((float)(_clock + wait), (int)kind, fly), place), colour, new Color(seed, low, brake, more), _clock, wait + life);
-        if (_dark && _shining.Count < 700 && (kind is Kind.Fire or Kind.Beam or Kind.Bolt or Kind.Star || kind == Kind.Light && size >= 1.4f && way == Vector3.Zero)) _shining.Add(new Shining(kind, place, way, size, colour, _clock + wait, life));
+        if (_dark && _shining.Count < 700 && (kind is Kind.Fire or Kind.Beam or Kind.Bolt or Kind.Star or Kind.Blast or Kind.Flame || kind == Kind.Light && size >= 1.4f && way == Vector3.Zero)) _shining.Add(new Shining(kind, place, way, size, colour, _clock + wait, life));
     }
 
     /// <summary>The light of a first moment. It is gone after a tenth of a second, so it never hides who was hit.</summary>
@@ -167,6 +168,7 @@ public partial class Effects
     public void Draw(float delta)
     {
         _clock += delta;
+        _frame = delta;
         _haze.Follow(_clock);
         _glow.Follow(_clock);
         _hazePaint.Tell("clock", (float)_clock);
@@ -212,6 +214,13 @@ public partial class Effects
                     break;
                 case Kind.Fire:
                     night.Glow(puff.Place, 5 + puff.Size * 5, new Color(1f, 0.44f, 0.13f) * (0.2f * (1 - part)));
+                    break;
+                case Kind.Flame:
+                    night.Glow(puff.Place, 4 + puff.Size * 5, new Color(1f, 0.44f, 0.13f) * (0.22f * Mathf.Sin(Mathf.Pi * part)));
+                    break;
+                case Kind.Blast:
+                    // Its fire is out after a third of its time.
+                    night.Glow(puff.Place, Math.Min(80, 8 + puff.Size * 3), new Color(1f, 0.50f, 0.17f) * (0.95f * Math.Max(0, 1 - part * 2.4f)));
                     break;
                 case Kind.Bolt or Kind.Beam when puff.Size > 0.15f:
                     // A laser lights the ground all along.

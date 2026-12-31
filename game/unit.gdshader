@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://light_around.gdshaderinc"
 #include "res://fog.gdshaderinc"
 #include "res://weather.gdshaderinc"
 #include "res://cloud_shade.gdshaderinc"
@@ -35,6 +36,7 @@ varying flat vec3 rim; // the thin edge of light, and at night half the light of
 varying flat float enemy;
 varying flat float country; // whose paint it wears; 10 is nobody
 varying flat float burnt;
+varying flat vec2 hurt; // of one that lives: how badly, 0 to 1, and which of four ways its marks lie
 varying flat float far;
 varying float paint;
 varying vec3 body;   // the place on the model, before anything turns
@@ -53,20 +55,23 @@ vec3 bent(vec3 v, vec3 joint, float angle) {
 	return v + joint;
 }
 
-varying flat float under_cloud;
-varying flat float belt; // 1 on the belt of a track
-varying flat float ran;  // how far it has run, in m
+varying flat vec2 two; // two numbers in one, because a shader has room for 32
+#define under_cloud two.x
+#define ran two.y // on the belt of a track: how far it has run, in m. Below 0 on everything else
 
 float whole(float value) { return floor(value * 0.5 + 0.00001); } // what lies over a number: UnitModels.Told
 float minus(float value, float room) { return value < room * 0.5 ? value : value - room; }
 
+varying vec4 around;
+
 void vertex() {
+	two = vec2(0.0);
 	vec4 told = INSTANCE_CUSTOM;
 	vec3 over = vec3(whole(COLOR.r), whole(COLOR.g), whole(COLOR.b));
 	float more = floor(COLOR.a / 32.0), leans = whole(told.w), rolls = whole(told.y), belongs = UV2.x;
 	told.y -= 2.0 * rolls;
 	told.w -= 2.0 * leans;
-	belt = 0.0;
+	float belt = 0.0;
 	ran = 0.0;
 	under_cloud = mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.6);
 	float part = belongs < 19.5 ? floor(belongs + 0.5) : belongs < 79.5 ? 0.0 : 1.0;
@@ -74,10 +79,12 @@ void vertex() {
 	body = VERTEX;
 	facing = NORMAL;
 	team = COLOR.rgb - 2.0 * over;
-	rim = mix(0.10 + 0.55 * team, night.x > 0.0 ? 0.48 * lamp_of(team) : vec3(0.0), night.x) * 0.62 * (1.0 + 0.7 * night.x);
+	rim = mix(0.10 + 0.55 * team, night.x > 0.0 ? 0.48 * lamp_of(team) : vec3(0.0), night.x) * mix(1.30, 0.62, night.x) * (1.0 + 0.7 * night.x);
 	enemy = enemy_of(mod(COLOR.a, 32.0));
 	country = country_of(mod(COLOR.a, 32.0));
-	burnt = told.a;
+	burnt = told.a > 1.005 ? 0.0 : told.a;
+	hurt = vec2(0.0);
+	if (told.a > 1.005) { float marks = floor((told.a - 1.0) * 32.0); hurt = vec2(floor(marks / 4.0) / 7.0, mod(marks, 4.0)); }
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
 	mist = mist_worn(MODEL_MATRIX[3].xyz);
 	far = smoothstep(110.0, 330.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
@@ -149,6 +156,9 @@ void vertex() {
 		float out_there = clamp(at_z / half_way, -1.15, 1.15);
 		VERTEX.y += minus(floor(leans / 1024.0), 32.0) * 0.03 * out_there * out_there / size;
 	}
+	if (belt < 0.5) ran = -1.0;
+	// What the place does to the light. Low parts have more of it, and what flies over the houses none.
+	around = mix(light_around(MODEL_MATRIX[3].xz), vec4(0.0, 0.0, 0.0, 1.0), max(0.55 * smoothstep(0.5, 5.0, body.y), smoothstep(16.0, 26.0, MODEL_MATRIX[3].y)));
 }
 
 float within(float value, float from, float to) { return step(from, value) * step(value, to); }
@@ -181,7 +191,7 @@ void fragment() {
 	vec4 colour = texture(colour_map, UV);
 	vec4 detail = texture(detail_map, UV);
 	float links = 1.0;
-	if (belt > 0.5) {
+	if (ran > -0.5) {
 		// The links run around: where one is on its way follows from the direction in which the belt looks there.
 		float along = (body.z * facing.y - body.y * facing.z) * size - ran, link = abs(fract(along * 6.0) - 0.5) * 2.0;
 		float sharp = 1.0 - smoothstep(0.25, 0.9, fwidth(along) * 6.0);
@@ -223,18 +233,44 @@ void fragment() {
 		coat = mix(coat, (0.10 + 1.7 * dot(coat, vec3(0.3, 0.6, 0.1))) * mix(vec3(dot(team, vec3(0.3, 0.6, 0.1))), team, 0.85) + 0.02, mix(0.54, 0.22, smoothstep(0.25, 0.60, dot(team, vec3(0.3, 0.6, 0.1)))) * far * pale) + 0.030 * far * pale; // from the usual height the whole hull has a breath of its side
 		if (kind == 2) coat *= mix(1.5, 1.0, pale);
 		vec3 mark = side_mark(team, enemy, body, coarse, far) * mix(0.46 + 1.25 * min(bright * bright, 0.55), 0.06 + 1.10 * min(bright, 1.0), fine) + 0.02;
-		painted = mix(coat, mark, trim) * mix(1.15, 1.42, far);
+		painted = mix(coat, mark, trim) * mix(1.15, (1.42 + 0.16 * trim) * mix(1.40, 1.0, smoothstep(0.05, 0.22, dot(team, vec3(0.3, 0.6, 0.1)))), far); // dark paint is lifted from afar, or it sinks into burnt ground
 	}
 	painted *= links * mix(1.0, mix(0.70, 1.14, smoothstep(-0.1, 0.8, facing.y)) * mix(0.42, 1.0, smoothstep(0.1, 1.7, body.y)), far); // light on what the sky sees and shade on the sides: so one hull ends where the next begins
-	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
+	float glows = 0.0;
+	if (hurt.x > 0.0) {
+		// Soot spreads from where it was hit, plates are torn, and below lies what glows. The marks of its side stay readable.
+		float coarse = kind == 2 ? 2.2 : 1.0, far_out = mix(1.0, 0.62, far);
+		vec2 spot = (abs(facing.y) > 0.6 ? body.xz : vec2(body.x + body.z, body.y * 1.6)) * size / coarse * far_out + hurt.y * vec2(3.7, 8.1);
+		float large = textureLod(paper_map, spot * 0.043, 1.0).r, fine_ = textureLod(paper_map, spot * 0.16 + 0.37, 0.0).r, there = 0.72 * large + 0.28 * fine_;
+		float edge_ = mix(0.60, 0.465, hurt.x) - 0.055 * far * (1.0 - hurt.x), soot = smoothstep(edge_ - 0.05, edge_ + 0.04, there), torn = smoothstep(edge_ + 0.10, edge_ + 0.12, there) * smoothstep(0.25, 0.5, hurt.x);
+		float bare = smoothstep(edge_ - 0.05, edge_ - 0.03, there) * (1.0 - soot) * smoothstep(0.60, 0.50, fine_) * (1.0 - far);
+		painted *= 1.0 - 0.22 * hurt.x;
+		painted = mix(painted, vec3(0.30, 0.29, 0.27), 0.5 * bare);
+		painted = mix(painted, vec3(0.016, 0.014, 0.013), soot * mix(0.90, 0.62, trim));
+		painted = mix(painted, vec3(0.004), torn);
+		glows = torn * smoothstep(0.66, 0.80, textureLod(paper_map, spot * 0.075 + 0.71, 0.0).r) * (0.3 + 0.7 * fine_) * smoothstep(0.55, 0.95, hurt.x);
+	}
+	if (burnt > 0.0) {
+		// Burnt out: soot, grey ash on what looks up, and bare steel that rusts in the heat.
+		vec2 spot = (abs(facing.y) > 0.6 ? body.xz : vec2(body.x + body.z, body.y * 1.4)) * size;
+		float large = textureLod(paper_map, spot * 0.09, 0.0).r, fine_ = textureLod(paper_map, spot * 0.31 + 0.4, 0.0).r;
+		float up = smoothstep(0.35, 0.85, facing.y), grain_ = 0.8 + 0.4 * fine_;
+		vec3 dead = (vec3(0.026, 0.022, 0.019) + 0.10 * bright) * grain_;
+		dead = mix(dead, vec3(0.165, 0.066, 0.026) * grain_, 0.75 * smoothstep(0.50, 0.62, large));
+		dead = mix(dead, vec3(0.200, 0.190, 0.175) * grain_ * (0.75 + 0.9 * bright), up * smoothstep(0.62, 0.42, large) * 0.85);
+		dead = mix(dead, team * 0.30 + 0.03, trim * mix(0.42, 0.12, far) * smoothstep(0.36, 0.52, fine_)); // one still sees whose it was
+		painted = mix(painted, dead * mix(1.0, 1.05, far), burnt);
+	}
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * 0.42);
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
 	SPECULAR = 0.5 - 0.4 * burnt;
 	METALLIC = detail.a * 0.8 * (1.0 - burnt);
+	AO = around.a;
 	ROUGHNESS *= 1.0 - 0.45 * weather.x;
-	EMISSION = shining(colour.rgb * colour.a * (2.2 + 2.0 * fine * night.x)) * (1.0 - burnt) + mist_colour.rgb * mist;
+	EMISSION = shining(colour.rgb * colour.a * (2.2 + 2.0 * fine * night.x)) * (1.0 - burnt) * (1.0 - 0.6 * hurt.x) + mist_colour.rgb * mist + vec3(0.42, 0.060, 0.004) * glows * max(sight, 0.25);
+	EMISSION += painted * around.rgb * under_cloud * max(sight, 0.25) * (1.0 - mist);
 	// A thin edge of light in the colour of the side, where the hull turns away: in a crowd one sees where each ends.
 	float edge = 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
 	EMISSION += rim * edge * edge * far * (1.0 - burnt) * (1.0 - mist) * max(sight, 0.25) * under_cloud;

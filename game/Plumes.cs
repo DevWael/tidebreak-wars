@@ -11,9 +11,9 @@ public sealed partial class Plumes : Node3D
 {
     private const int MostPuffs = 1800, MostChips = 700;
     private static readonly float[] Share = [0.4f, 0.75f, 1];
-    public enum Of { Fire = 1, Smoke = 2, Spray = 3 }
+    public enum Of { Fire = 1, Smoke = 2, Spray = 3, Blast = 8, Flame = 9 } // the numbers are those of effect.gdshader
 
-    public static readonly Color Soot = new(0.028f, 0.025f, 0.023f, 0.9f), Dust = new(0.44f, 0.37f, 0.29f, 0.62f), Foam = new(0.80f, 0.88f, 0.90f, 0.9f);
+    public static readonly Color Soot = new(0.038f, 0.032f, 0.027f, 0.9f), Dust = new(0.44f, 0.37f, 0.29f, 0.62f), Foam = new(0.80f, 0.88f, 0.90f, 0.9f);
 
     private const float Drop = -3; // the pieces need 3 s to go into the ground: see chip.gdshader
     private readonly MultiMesh _puffs, _chips;
@@ -58,21 +58,60 @@ public sealed partial class Plumes : Node3D
         return list;
     }
 
-    /// <summary>A box with uneven corners.</summary>
+    /// <summary>What a small piece is: a lump, a torn plate that is bent, a beam, a piece of a wall or a floor, a pipe or a wheel. Its size goes along its length, its thickness and its width.</summary>
+    public enum Form { Lump, Plate, Beam, Slab, Pipe }
+
+    /// <summary>All forms in one mesh; chip.gdshader shows the one that an instance asks for. The number of a form lies in the UV.</summary>
     private static ArrayMesh Splinter()
     {
-        Vector3[] points = [new(-0.5f, -0.45f, -0.4f), new(0.42f, -0.5f, -0.5f), new(0.5f, -0.4f, 0.45f), new(-0.4f, -0.5f, 0.5f), new(-0.42f, 0.35f, -0.5f), new(0.5f, 0.5f, -0.32f), new(0.34f, 0.42f, 0.5f), new(-0.5f, 0.5f, 0.30f)];
-        int[] sides = [0, 1, 2, 3, 7, 6, 5, 4, 0, 4, 5, 1, 1, 5, 6, 2, 2, 6, 7, 3, 3, 7, 4, 0];
         var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.Triangles);
-        for (int n = 0; n < sides.Length; n += 4)
-            foreach (int[] three in (ReadOnlySpan<int[]>)[[0, 1, 2], [0, 2, 3]])
-            {
-                Vector3 a = points[sides[n + three[0]]], b = points[sides[n + three[1]]], c = points[sides[n + three[2]]], flat = (c - a).Cross(b - a).Normalized();
-                if (flat.Dot(a + b + c) < 0) (b, c, flat) = (c, b, -flat);
-                foreach (Vector3 point in (ReadOnlySpan<Vector3>)[a, b, c]) { tool.SetNormal(flat); tool.AddVertex(point); }
-            }
+        Box(Form.Lump, [new(-0.5f, -0.45f, -0.4f), new(0.42f, -0.5f, -0.5f), new(0.5f, -0.4f, 0.45f), new(-0.4f, -0.5f, 0.5f), new(-0.42f, 0.35f, -0.5f), new(0.5f, 0.5f, -0.32f), new(0.34f, 0.42f, 0.5f), new(-0.5f, 0.5f, 0.30f)]);
+        // A plate is bent in two places and torn at both ends.
+        Vector2[] bends = [new(-0.5f, 1.6f), new(-0.16f, 0), new(0.2f, 0.2f), new(0.5f, 2.6f)];
+        float[] left = [-0.30f, -0.5f, -0.44f, -0.5f], right = [0.5f, 0.42f, 0.5f, 0.16f];
+        for (int n = 0; n < 3; n++)
+        {
+            (Vector2 a, Vector2 b) = (bends[n], bends[n + 1]);
+            Box(Form.Plate, [new(a.X, a.Y - 0.5f, left[n]), new(b.X, b.Y - 0.5f, left[n + 1]), new(b.X, b.Y - 0.5f, right[n + 1]), new(a.X, a.Y - 0.5f, right[n]), new(a.X, a.Y + 0.5f, left[n]), new(b.X, b.Y + 0.5f, left[n + 1]), new(b.X, b.Y + 0.5f, right[n + 1]), new(a.X, a.Y + 0.5f, right[n])]);
+        }
+        Block(Form.Beam, new(-0.5f, 0.32f, -0.5f), new(0.5f, 0.5f, 0.5f));
+        Block(Form.Beam, new(-0.5f, -0.5f, -0.5f), new(0.46f, -0.32f, 0.5f));
+        Block(Form.Beam, new(-0.48f, -0.32f, -0.11f), new(0.49f, 0.32f, 0.11f));
+        // A slab has five corners and one that is broken off, and iron looks out of its edge.
+        Prism(Form.Slab, [new(-0.5f, -0.5f), new(0.28f, -0.5f), new(0.5f, -0.12f), new(0.36f, 0.5f), new(-0.12f, 0.36f), new(-0.5f, 0.44f)]);
+        Block(Form.Slab, new(0.40f, -0.08f, -0.02f), new(0.78f, 0.08f, 0.04f));
+        Block(Form.Slab, new(0.30f, -0.08f, 0.26f), new(0.62f, 0.08f, 0.32f));
+        Prism(Form.Pipe, [.. Enumerable.Range(0, 9).Select(n => new Vector2(0.5f * Mathf.Cos(n * Mathf.Tau / 9), 0.5f * Mathf.Sin(n * Mathf.Tau / 9)))]);
         return tool.Commit();
+
+        void Block(Form form, Vector3 a, Vector3 b) => Box(form, [new(a.X, a.Y, a.Z), new(b.X, a.Y, a.Z), new(b.X, a.Y, b.Z), new(a.X, a.Y, b.Z), new(a.X, b.Y, a.Z), new(b.X, b.Y, a.Z), new(b.X, b.Y, b.Z), new(a.X, b.Y, b.Z)]);
+
+        void Box(Form form, Vector3[] points)
+        {
+            int[] sides = [0, 1, 2, 3, 7, 6, 5, 4, 0, 4, 5, 1, 1, 5, 6, 2, 2, 6, 7, 3, 3, 7, 4, 0];
+            Vector3 middle = points.Aggregate(Vector3.Zero, (sum, p) => sum + p) / 8;
+            for (int n = 0; n < sides.Length; n += 4) { Three(form, middle, points[sides[n]], points[sides[n + 1]], points[sides[n + 2]]); Three(form, middle, points[sides[n]], points[sides[n + 2]], points[sides[n + 3]]); }
+        }
+
+        void Prism(Form form, Vector2[] round)
+        {
+            Vector3 At(int n, float high) => new(round[n % round.Length].X, high, round[n % round.Length].Y);
+            for (int n = 0; n < round.Length; n++)
+            {
+                Three(form, Vector3.Zero, new Vector3(0, 0.5f, 0), At(n, 0.5f), At(n + 1, 0.5f));
+                Three(form, Vector3.Zero, new Vector3(0, -0.5f, 0), At(n, -0.5f), At(n + 1, -0.5f));
+                Three(form, Vector3.Zero, At(n, -0.5f), At(n + 1, -0.5f), At(n + 1, 0.5f));
+                Three(form, Vector3.Zero, At(n, -0.5f), At(n + 1, 0.5f), At(n, 0.5f));
+            }
+        }
+
+        void Three(Form form, Vector3 middle, Vector3 a, Vector3 b, Vector3 c)
+        {
+            Vector3 flat = (c - a).Cross(b - a).Normalized();
+            if (flat.Dot(a + b + c - 3 * middle) < 0) (b, c, flat) = (c, b, -flat);
+            foreach (Vector3 point in (ReadOnlySpan<Vector3>)[a, b, c]) { tool.SetNormal(flat); tool.SetUV(new Vector2((int)form, 0)); tool.AddVertex(point); }
+        }
     }
 
     public float Any(float from, float to) => from + (to - from) * _dice.NextSingle();
@@ -106,7 +145,7 @@ public sealed partial class Plumes : Node3D
     /// <param name="hot">1 for one that glows.</param>
     /// <param name="shines">1 for glass.</param>
     /// <param name="stays">How long it lies there, in s. Drop: it is gone when it lands.</param>
-    public void Chip(Vector3 place, Vector3 way, Vector3 size, Color colour, float stays, float hot = 0, float shines = 0, float wait = 0)
+    public void Chip(Vector3 place, Vector3 way, Vector3 size, Color colour, float stays, float hot = 0, float shines = 0, float wait = 0, Form form = Form.Lump)
     {
         if (Skips) return;
         // When it lands: where the ground is there, and once more from there.
@@ -120,7 +159,7 @@ public sealed partial class Plumes : Node3D
         bool sinks = low < _level - 0.3f;
         _chips.SetInstanceTransform(_nextChip, new Transform3D(way, size, new Vector3((float)_clock + wait, flies, sinks && stays > 0 ? 0.1f : stays), place));
         _chips.SetInstanceColor(_nextChip, colour);
-        _chips.SetInstanceCustomData(_nextChip, new Color(_dice.NextSingle(), low + size.Y * 0.3f, hot, shines));
+        _chips.SetInstanceCustomData(_nextChip, new Color(_dice.NextSingle(), low + size.Y * 0.3f, hot, shines + 2 * (int)form));
         _nextChip = (_nextChip + 1) % MostChips;
         if (_chips.VisibleInstanceCount < MostChips) _chips.VisibleInstanceCount = Math.Max(_chips.VisibleInstanceCount, _nextChip == 0 ? MostChips : _nextChip);
     }
@@ -149,18 +188,32 @@ public sealed partial class Plumes : Node3D
     }
 
     /// <summary>A place that burns for a while, with its smoke.</summary>
+    /// <param name="size">As high as this, or a little higher, and about as wide.</param>
+    /// <param name="smoke">How much of the smoke of such a fire: 0 none, 1 a thick black thread.</param>
     public void Fire(Vector3 place, float size, float seconds, float smoke = 1, float wait = 0)
     {
-        for (int n = 0; n < 3; n++) Puff(Of.Fire, place + Around(size * 0.5f) with { Y = 0.2f }, new Vector3(Any(-0.4f, 0.4f), Any(1.5f, 3.2f), Any(-0.4f, 0.4f)) * Mathf.Sqrt(size), size * Any(0.5f, 0.85f), size * 0.35f, Any(0.55f, 0.95f), Colors.White, 1, wait + Any(0, 0.6f), seconds * Any(0.7f, 1));
-        for (int n = 0; n < 3 * smoke; n++) Puff(Of.Smoke, place + Vector3.Up * size * 1.3f, new Vector3(Any(-0.5f, 0.5f), Any(2, 4), Any(-0.5f, 0.5f)), size * Any(0.6f, 0.9f), size * 0.55f, Any(3.2f, 5), Soot with { A = 0.75f }, 1.9f, wait + n * 1.3f + Any(0, 0.7f), seconds * 1.25f);
+        for (int n = 0; n < 2; n++) Puff(Of.Flame, place + (n == 0 ? Vector3.Zero : Around(size * 0.7f) with { Y = 0 }), Vector3.Zero, size * (n == 0 ? Any(1.5f, 1.9f) : Any(0.8f, 1.2f)), 0, seconds * (n == 0 ? 1 : Any(0.5f, 0.85f)), Colors.White, 0, wait + n * 0.2f);
+        if (smoke > 0) Pillar(place + Vector3.Up * size * 1.2f, size * 0.85f, seconds * 1.2f, Math.Min(1, 0.35f + 0.5f * smoke), wait + 0.2f, smoke < 0.6f ? 3 : 5);
         if (_fires.Count < 90) _fires.Add((place, size, _clock + wait, seconds));
     }
 
+    /// <summary>A column of smoke that stands over a place and leans with the wind. Its pieces come again and again until it ends, and it gets thin before.</summary>
+    /// <param name="size">Half its width at the foot, in m. At its top, ten times as high, it is three times as wide.</param>
+    /// <param name="dark">1 for the black smoke of oil, less for thinner smoke.</param>
+    public void Pillar(Vector3 place, float size, float seconds, float dark = 1, float wait = 0, int count = 9, Color? colour = null)
+    {
+        float life = 3.4f + 2.6f * Mathf.Sqrt(size);
+        for (int n = 0; n < count; n++)
+            Puff(Of.Smoke, place + Around(size * 0.25f), new Vector3(Any(-0.4f, 0.4f), Any(2.6f, 3.2f) * Mathf.Sqrt(size), Any(-0.4f, 0.4f)), size * Any(1.0f, 1.2f), size * Any(0.75f, 0.95f), life, (colour ?? Soot) with { A = 0.92f * dark }, 1.7f * Mathf.Sqrt(size), wait + n * life / count, seconds, brake: 0.45f);
+    }
+
     /// <summary>A ball of fire that turns into black smoke.</summary>
+    /// <param name="size">Half the width of the fire, in m.</param>
     public void Ball(Vector3 place, float size, float wait = 0)
     {
-        for (int n = 0; n < 9; n++) Puff(Of.Fire, place + Around(size * 0.35f), Around(size * 1.5f) + Vector3.Up * size * 1.1f, size * Any(0.35f, 0.6f), size * 0.75f, Any(0.55f, 1.15f), Colors.White, 1.5f, wait + Any(0, 0.12f), brake: 2.2f);
-        for (int n = 0; n < 8; n++) Puff(Of.Smoke, place + Around(size * 0.4f) + Vector3.Up * size * 0.5f, Around(size) + Vector3.Up * size * 1.3f, size * Any(0.4f, 0.65f), size * 0.5f, Any(2.6f, 5), Soot, 2.4f, wait + Any(0.25f, 0.8f), brake: 2);
+        Puff(Of.Blast, place, Vector3.Up * size * 0.4f, size * 2.2f, size * 0.2f, 1.5f + 0.45f * size, Soot with { A = 1 }, 1.0f, wait);
+        Puff(Of.Blast, place + Around(size * 0.7f) + Vector3.Up * size * 0.5f, Vector3.Up * size * 0.5f, size * Any(1.2f, 1.6f), size * 0.2f, 1.2f + 0.4f * size, Soot with { A = 1 }, 1.4f, wait + Any(0.08f, 0.22f));
+        for (int n = 0; n < 3; n++) Puff(Of.Smoke, place + Around(size * 0.4f) + Vector3.Up * size * 0.8f, Around(size * 0.6f) + Vector3.Up * size * 1.1f, size * Any(0.6f, 0.9f), size * 0.5f, Any(3, 5), Soot with { A = 0.7f }, 2.2f, wait + Any(0.5f, 1.1f), brake: 2);
     }
 
     /// <summary>Bricks, plaster, splinters: a handful of small pieces.</summary>
@@ -170,6 +223,19 @@ public sealed partial class Plumes : Node3D
         {
             Vector3 way = new Vector3(Any(-1, 1), Any(0.5f, 1.8f), Any(-1, 1)) * speed * Any(0.4f, 1);
             Chip(place + Around(reach) with { Y = Any(0, reach * 0.6f) }, way, new Vector3(Any(0.4f, 1.5f), Any(0.3f, 0.8f), Any(0.4f, 1)) * size, colour * Any(0.6f, 1.25f), Any(9, 20), _dice.NextSingle() < 0.4f ? hot : 0, 0, wait + Any(0, 0.1f));
+        }
+    }
+
+    /// <summary>Pieces that one can tell: plates of a hull, beams, pieces of a wall, pipes and wheels. Some glow at first.</summary>
+    /// <param name="size">The length of a piece in m.</param>
+    public void Shards(Form form, Vector3 place, float reach, float speed, int count, Color colour, float size, float hot = 0, float wait = 0, float stays = 14)
+    {
+        for (int n = 0; n < count; n++)
+        {
+            float round = (n + _dice.NextSingle()) * Mathf.Tau / count, large = size * Any(0.6f, 1.25f);
+            Vector3 way = new Vector3(Mathf.Cos(round), Any(0.7f, 1.9f), Mathf.Sin(round)) * speed * Any(0.45f, 1);
+            Vector3 shape = form switch { Form.Plate => new(1, 0.09f, Any(0.5f, 0.9f)), Form.Beam => new(1.5f, 0.22f, 0.20f), Form.Slab => new(1, 0.20f, Any(0.6f, 1)), Form.Pipe => new(0.5f, Any(0.25f, 1.6f), 0.5f), _ => new(0.7f, 0.5f, 0.6f) };
+            Chip(place + Around(reach) with { Y = Any(0, reach * 0.6f) }, way, shape * large, colour * Any(0.7f, 1.2f), stays * Any(0.7f, 1.3f), hot * Any(0.3f, 1), 0, wait + Any(0, 0.08f), form);
         }
     }
 
@@ -236,7 +302,7 @@ public sealed partial class Plumes : Node3D
         foreach ((Vector3 place, float size, double born, float lasts) in _fires)
         {
             float age = (float)(_clock - born);
-            if (age > 0) night.Glow(place, 6 + size * 9, new Color(1f, 0.44f, 0.13f) * (0.62f * Mathf.Min(1, (lasts - age) / lasts * 2) * (0.88f + 0.12f * Mathf.Sin(age * 5.3f + place.X))));
+            if (age > 0) night.Glow(place, 7 + size * 9, new Color(1f, 0.44f, 0.13f) * (0.85f * Mathf.Min(1, (lasts - age) / lasts * 2) * (0.88f + 0.12f * Mathf.Sin(age * 5.3f + place.X))));
         }
     }
 }

@@ -311,6 +311,16 @@ internal sealed class SetBody<T> : RowBody<HashSet<T>, T>
 {
     protected override void Clear(HashSet<T> row) => row.Clear();
     protected override void Add(HashSet<T> row, T item) { if (item is null || !row.Add(item)) throw new BrokenSaveException("A set has something twice"); }
+
+    // What is taken out leaves a gap that the next one fills, and a loaded set has none: so the same set comes in another order. Things with twins are compared in their order.
+    public override string? Differs(Twins twins, object one, object other)
+    {
+        if (!typeof(T).IsValueType) return base.Differs(twins, one, other);
+        (var a, var b) = ((HashSet<T>)one, (HashSet<T>)other);
+        if (a.Count != b.Count) return $" has {a.Count} and {b.Count} things";
+        foreach (T item in a) if (!b.Contains(item)) return $" has {item} in only one of them";
+        return null;
+    }
 }
 
 internal sealed class DictionaryBody<TKey, T> : RowBody<Dictionary<TKey, T>, KeyValuePair<TKey, T>> where TKey : notnull

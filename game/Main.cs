@@ -73,6 +73,7 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--diary=")) is { } diary) AddChild(new Diary(this, diary[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--stage=")) is { } stage) AddChild(new Stage(this, stage[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--range=")) is { } range) AddChild(new Range(this, range[8..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--inspect=")) is { } inspect) AddChild(new Inspect(this, inspect[10..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--curtain=")) is { } curtain) AddChild(new Curtain(this, curtain[10..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--saga=")) is { } saga) AddChild(new StoryLook(this, saga[7..]));
         else if (arguments.Any(a => a.StartsWith("--match-film="))) AddChild(new FilmStrip(this));
@@ -81,6 +82,7 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--twelve=")) is { } twelve) AddChild(new Twelve(this, twelve[9..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--under=")) is { } under) AddChild(new UnderLook(this, under[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--great=")) is { } great) AddChild(new GreatRow(this, great[8..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--hits=")) is { } hits) AddChild(new HitsRow(this, hits[7..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--parade=")) is { } parade) AddChild(new Parade(parade[9..]));
@@ -535,7 +537,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["parts", "home-new", "start-new", "home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-left", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-last", "coast-stand", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "view", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "start-teams", "start-all", "start-seven", "start-friends", "start-nobody", "start-wadden", "start-survival", "start-harbour", "start-vents", "start-coasts", "start-country", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "start-isle", "together", "together-empty", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "together-sharp", "start-drawing", "start-coast", "together-isle", "together-guest-isle"];
+    internal static readonly string[] Previews = ["mouse", "orders", "fixed", "pad", "pad-buttons", "pad-actions", "pad-place", "parts", "home-new", "start-new", "home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-left", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-last", "coast-stand", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "view", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "start-teams", "start-all", "start-seven", "start-friends", "start-nobody", "start-wadden", "start-survival", "start-harbour", "start-vents", "start-coasts", "start-country", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "start-isle", "together", "together-empty", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "together-sharp", "start-drawing", "start-coast", "together-isle", "together-guest-isle"];
 
     internal void Preview(string name)
     {
@@ -577,7 +579,9 @@ public partial class Main : Node
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
             case "match-keys": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.QuickSave); break;
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;
-            case "pad" or "pad-buttons": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenPad(name == "pad-buttons"); break;
+            case "pad" or "pad-buttons" or "pad-actions": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenPad(name == "pad" ? 0 : name == "pad-buttons" ? 1 : 2); break;
+            case "mouse": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenMouse(); break;
+            case "pad-place": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenPad(2, 0); ((SettingsScreen)_screen!).AskDeed(Act.InView); break;
             case "credits": ShowCredits(); break;
             case "missions": Campaign.Pretend(); ShowMissions(); break;
             case "missions-xi": Campaign.Pretend(); ShowMissions("xi1"); break;

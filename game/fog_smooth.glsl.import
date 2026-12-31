@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://b3nretivyf8tq"
+path="res://.godot/imported/fog_smooth.glsl-1131096de03b214e1384da963bc290b6.res"
+
+[deps]
+
+source_file="res://fog_smooth.glsl"
+dest_files=["res://.godot/imported/fog_smooth.glsl-1131096de03b214e1384da963bc290b6.res"]
+
+[params]
+

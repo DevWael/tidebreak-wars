@@ -200,6 +200,8 @@ public partial class Battle
                 Vector3 from = FireOf(happened.Unit, to);
                 Launch(gun, happened.Unit, other, from, to, Now.Team[happened.Unit], Now.Heat[happened.Unit]);
                 TingeShot(happened.Unit, gun, from, to);
+                // What burns or goes through everything in a line has no place where it lands.
+                if (happened.Kind == EventKind.Shot && (gun.Flight == Flight.Flame || gun.Pierces)) Marks(gun, other, to - from);
                 if ((from - _focus).Length() < 170) _sounds.Excite(0.02f);
                 break;
             case EventKind.Intercepted:
@@ -225,7 +227,7 @@ public partial class Battle
                 Vector3 spot2 = place + Vector3.Up * (Math.Max(bed, WaterLevel) + (struck ? 1.8f : onWall ? WallModels.Middle : 0.3f));
                 ShowHit(landed, happened.Other, spot2, wet && !onWall, onWall);
                 if (onWall && landed.Flight != Flight.Instant) _effects.Chip(spot2);
-                if (!onWall) MarkImpact(landed, spot2, wet, struck);
+                if (!onWall && !_onSkin) MarkImpact(landed, spot2, wet, struck);
                 if (landed.ComesBack) SendHome(landed, spot2);
                 if (landed.Id == "wreck-fire") { if (Now.Tick % 40 < 10) _sounds.PlayAt("flame", spot2, softer: 5); break; } // nobody has attacked: it is no news
                 if (landed.Flight is not (Flight.Beam or Flight.Lightning or Flight.Flame))
@@ -279,7 +281,7 @@ public partial class Battle
                 bool broke = BreakApart(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], spot, water, flew);
                 if (flew) _effects.Downed(spot);
                 else if (water) _effects.Splash(new Vector3(spot.X, WaterLevel, spot.Z), 3);
-                else if (!broke || Now.Kind[happened.Unit] is Mover.Tank or Mover.Hover) _effects.Explode(spot, Now.Kind[happened.Unit] switch { Mover.Tank => 1, Mover.Hover => 0.8f, _ => 1.7f });
+                else if (!broke || Now.Kind[happened.Unit] is Mover.Tank or Mover.Hover) _effects.Explode(spot, Now.Kind[happened.Unit] switch { Mover.Tank or Mover.Hover => LossSize(Match.World.Types[Now.Type[happened.Unit]]), _ => 1.7f });
                 if (Now.Kind[happened.Unit] == Mover.Fixed && !broke)
                 {
                     // A building goes up in several places and leaves a black patch as wide as itself.

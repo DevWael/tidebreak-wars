@@ -24,6 +24,7 @@ public sealed partial class Fog : Node
     private readonly byte[] _pixels;
     private readonly Image _image;
     private readonly ImageTexture _texture;
+    private readonly FogSmooth _smooth;
 
     /// <summary>Lies over the minimap: clouds where nothing is known, and a shade where nobody looks now.</summary>
     public ImageTexture MapLayer { get; }
@@ -37,6 +38,7 @@ public sealed partial class Fog : Node
         (_more, _wider, _painted, _stale, _taken) = (new bool[_words * _high], new bool[_words * _high], new bool[_words * _high], new bool[_high], new bool[_high]);
         _image = Image.CreateFromData(_wide, _high, false, Image.Format.Rg8, _pixels);
         _texture = Handed.Texture(_image);
+        _smooth = new FogSmooth(_texture, _wide, _high);
         var random = new Random(1702);
         for (int cell = 0; cell < _cells; cell++) _pace[cell] = 0.65f + 0.8f * random.NextSingle();
         // One point for each cell of the rules, or fewer on a map that has more of them than the minimap can show.
@@ -62,12 +64,14 @@ public sealed partial class Fog : Node
         LayGrain();
         RenderingServer.GlobalShaderParameterSet(Telling.Name("cloud_map"), GD.Load<Texture2D>(Picture));
         Switch(true);
+        _smooth.Renew();
     }
 
     /// <summary>It gives the paint of the countries its patches too, also where nothing is hidden.</summary>
+    public static Texture2D Paper => Grain();
     public static void LayGrain() => RenderingServer.GlobalShaderParameterSet(Telling.Name("paper_map"), Grain());
 
-    public override void _ExitTree() { if (_shown == this) Switch(false); }
+    public override void _ExitTree() { _smooth.Leave(_shown == this); if (_shown == this) Switch(false); }
 
     private static void Switch(bool on)
     {
@@ -144,6 +148,7 @@ public sealed partial class Fog : Node
         }
         _image.SetData(_wide, _high, false, Image.Format.Rg8, _pixels);
         _texture.Update(_image);
+        _smooth.Renew();
     }
 
     /// <summary>The cells of a word: 64, and fewer at the end of a row.</summary>
