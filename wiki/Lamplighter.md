@@ -33,7 +33,9 @@ Soldiers are a poor target. The gun fires armour-piercing shells, so a few [Gren
 
 A [Pike](Pike) fires from 62 m and you only hear it at 40, so it gets the first shot. Hit Sonar Ping when a ship is struck and there's nothing in sight. It searches 60 m around the ship for eight seconds, and once the submarine is found, every gun in the group can fire at it.
 
-Its missiles do less than one [Skyguard Battery](Skyguard-Battery). Two or three ships together will see off a bomber. Don't sail a single one under an airship.
+## Aircraft
+
+A Lamplighter's missiles do less damage than one [Skyguard Battery](Skyguard-Battery). Two or three ships together will see off a bomber, but don't sail a single one under an airship.
 
 ## Numbers
 

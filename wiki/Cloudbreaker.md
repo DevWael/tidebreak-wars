@@ -21,7 +21,7 @@ For 3,000 you get a gunship that circles over one spot and doesn't stop firing u
 
 ## When to buy one
 
-Wait until you know what the enemy has against aircraft. In a test against a small base with no anti-air, one Cloudbreaker destroyed about 6,850 worth of buildings and units in 90 seconds. Two [Skyguards](Skyguard-Battery) brought that down to 800, and it was usually lost. It flies at 16 m/s, so it won't escape once they start.
+Wait until you know what the enemy has against aircraft. In a test against a small base with no anti-air, one Cloudbreaker destroyed about 6,850 worth of buildings in 90 seconds. Two [Skyguards](Skyguard-Battery) brought that down to 800, and it was usually lost. It flies at 16 m/s, so it won't escape once they start.
 
 Clear the anti-air with artillery or [Nightjars](Nightjar), and only then send it in. Its guns reach 50 m, and a Skyguard 95 m.
 

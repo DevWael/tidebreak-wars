@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Foundry">Foundry</a></td></tr>
 </table>
 
-Five drones sit on this tower, fly out at whatever comes within 95 m, and return to reload. That's a very long reach for a turret. It hits a [Halberd](Halberd) or a [Refractor](Refractor) well before they can answer, and only proper artillery outranges it.
+Five drones sit on this tower, fly out at whatever comes within 95 m, and return to reload. That's a very long reach for a turret. It hits a [Halberd](Halberd) or a [Refractor](Refractor) well before they can answer, and apart from artillery hardly anything outranges it.
 
 The damage is modest and spread over nine seconds, so it wears attackers down more than it stops them. Put a [Pillbox](Pillbox) in front. It also shoots at drones and helicopters, but not at jets.
 
-Lasers are the weak spot. A [Lightkeeper](Lightkeeper) can stop most of the drones, and near a [Hush](Hush) half of them miss. It needs power and a [Foundry](Foundry).
+Lasers are the weak spot. A [Lightkeeper](Lightkeeper) can stop most of the drones, and near a [Hush](Hush) half of them miss. The loft needs power, and a [Foundry](Foundry) before you can build it.
 
 <br clear="right">
 

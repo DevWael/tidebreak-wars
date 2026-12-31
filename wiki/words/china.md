@@ -12,7 +12,7 @@ Qiao Ruolan carries the shears for her plum trees in her pocket. Two fifths of w
 
 Put up a second Drill Hall and a second [[Foundry]] early, because one of each can't spend what you earn. [[Conscripts]] are the bulk of the army. Once a [[Thunder Drummer]] walks with them they move and shoot a quarter faster, tanks included.
 
-Clay Guards go in front, where they can't be run over. [[Carrier Hunter|Carrier Hunters]] stay well behind and deal with ships and heavy tanks as long as something else spots for them. In counts of matches between computers they destroyed half as much again as they cost, better than anything else China sends over land.
+Clay Guards go in front, where they can't be run over. [[Carrier Hunter|Carrier Hunters]] stay well behind and deal with ships and heavy tanks as long as something else spots for them. In counts of matches between computers they destroyed half as much again as they cost, and of China's land vehicles only the [[Colossus]] and the [[Thunderhead]] did better.
 
 ## When Qiao is the enemy
 

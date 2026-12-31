@@ -1,8 +1,8 @@
-NATO's main tank, and for every NATO country except [[Germany]] the unit you'll build more of than any other. It does best against tanks and is nearly as good against vehicles and ships. You can recognise it by the blue rings of light around its long gun.
+This is NATO's main tank, and every NATO country has it except [[Germany]], which builds the [[Panther]] instead. It does best against tanks and is nearly as good against vehicles and ships. You can recognise it by the blue rings of light around its long gun.
 
 ## Halberd or Bulwark
 
-One against one, up close, the [[Bulwark]] wins. It has {bulwark.health} health to your {halberd.health}, does slightly more damage, and costs {bulwark.cost} to your {halberd.cost}. Your three metres of extra range don't change that. Lock Down does.
+One against one, up close, the [[Bulwark]] wins. It has {bulwark.health} health to your {halberd.health}, does slightly more damage, and costs {bulwark.cost} to your {halberd.cost}. Your three metres of extra range don't change that, but Lock Down does.
 
 ## Ability
 
@@ -14,6 +14,6 @@ Locking takes two seconds, and so does getting moving again. A locked tank won't
 
 ## What to watch out for
 
-Rocket soldiers. A squad of [[Grenadiers]] costs {grenadiers.cost}, and the lance cannon isn't much good against people. Bring two or three squads of [[Riflemen]], or run the rocket squads over if they're in the open. With a [[Lightkeeper]] in the group, most rockets are shot down before they land.
+Rocket soldiers kill more Halberds than you'd like. A squad of [[Grenadiers]] costs {grenadiers.cost}, and the lance cannon isn't much good against people. Bring two or three squads of [[Riflemen]], or run the rocket squads over if they're in the open. With a [[Lightkeeper]] in the group, most rockets are shot down before they land.
 
-Pull damaged tanks out early. The [[War Hangar]] repairs anything parked next to it for nothing.
+Pull damaged tanks out early. The [[War Hangar]] repairs any vehicle parked next to it for nothing.

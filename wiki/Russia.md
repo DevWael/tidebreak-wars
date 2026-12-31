@@ -12,9 +12,9 @@
 
 Russia has the heaviest-hitting tanks in the game, by a small margin, and its turrets take less damage than anyone else's. Pick it if you'd rather win one big fight than ten small ones.
 
-Its own units mostly use cold. A [Winter Tower](Winter-Tower) or a [Frost Walker](Frost-Walker) slows whatever it hits and eventually freezes it solid, and frozen units take 50% more damage. [Black Ice](Black-Ice) is a ship that does the same to enemy ships around it. The [Icebreaker](Icebreaker) lays a road of ice over shallow sea for the rest of your army.
+Its own units mostly use cold. A [Winter Tower](Winter-Tower) or a [Frost Walker](Frost-Walker) slows whatever it hits and eventually freezes it solid, and frozen units take 50% more damage. [Black Ice](Black-Ice) is a ship that slows the enemy ships around it and then holds them fast. The [Icebreaker](Icebreaker) lays a road of ice over shallow sea for the rest of your army.
 
-Apart from the Winter Tower, none of this comes quickly. You need Tech Works first, and in most matches Russia's own units turn up some time after minute eight. Until then you're playing a plain Soviet army.
+Apart from the Winter Tower, none of this comes quickly. You need [Tech Works](Tech-Works) first, and in most matches Russia's own units turn up some time after minute eight. Until then you're playing a plain Soviet army.
 
 <br clear="right">
 
@@ -60,7 +60,7 @@ The [Bomber Base](Bomber-Base) costs 3,500. The bomber gives 30 seconds of warni
 
 ## Playing against Russia
 
-Against the computer, take more vents than you'd normally dare. Zalivnov leaves them alone, and he is slow to protect his own. Raiding him while you out-earn him works better than it does against any other commander.
+Against the computer, take more vents than you'd normally dare. Zalivnov leaves them alone. Raiding him while you out-earn him works better than it does against any other commander.
 
 His attack comes down one road, usually at low water. Put mines and artillery there, and rocket soldiers in the houses beside it. If you can hold him on the flats until the tide turns, the sea will do a lot of the work.
 

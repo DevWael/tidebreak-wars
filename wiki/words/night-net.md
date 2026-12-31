@@ -8,4 +8,4 @@ A held ship can still shoot. Don't sail up to a big one, use your {night-net.ran
 
 The snares can be seen and shot from up close, and hovercraft pass over them. A [[Coxswain]] sailing ahead of the fleet will spring the trap for only {coxswain.cost}. If you see one coming, sink it first.
 
-Its torpedoes hit nothing on land, although a [[Naval Yard]] or [[Harpoon Pier]] floats and counts as a target. Against tanks on the shore or aircraft it's helpless. For a ship that can fight back, get a [[Pike]]. One Night Net is enough to hold targets for several of them.
+The Night Net's torpedoes hit nothing on land, although a [[Naval Yard]] or [[Harpoon Pier]] floats and counts as a target. Against tanks on the shore or aircraft it's helpless. For a ship that can fight back, get a [[Pike]]. One Night Net is enough to hold targets for several of them.

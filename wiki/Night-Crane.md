@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-Two old biplanes for 750, with bombs thrown by hand. They fly so low that hills hide them, and enemies only notice them within 36 m. Pick a lonely truck, an extractor or a power plant at the edge of a base, fly there along the valleys and leave.
+For 750 you get two old biplanes whose crews throw their bombs by hand. They fly so low that hills hide them, and enemies only notice them within 36 m. Pick a lonely truck, an extractor or a power plant at the edge of a base, fly there along the valleys and leave.
 
 Each trip is two rounds of bombs. After 9 seconds at the [Airship Mast](Airship-Mast) they're ready to go again, sooner than any other aircraft there.
 

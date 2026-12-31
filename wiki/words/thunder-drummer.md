@@ -4,6 +4,6 @@ He's unarmed, has {thunder-drummer.health} health and should be somewhere in the
 
 ## One drummer or two
 
-A second drummer adds nothing for the troops around him. What he does do is speed up the first, who can't hear his own drums. A lone drummer walks at {thunder-drummer.speed} while the [[Conscripts]] beside him hurry ahead at 5 m/s. Use an attack-move, which keeps the group together, or bring a pair and let them carry each other along. It also means one lucky shot doesn't end the music.
+A second drummer adds nothing for the troops around him. What he does do is speed up the first, who can't hear his own drums. A lone drummer walks at {thunder-drummer.speed} while the [[Conscripts]] beside him hurry ahead at 5 m/s. Use an attack-move, which keeps the group together, or bring a pair and let them carry each other along. With two you also keep the bonus when one of them is killed.
 
 The drums stop while he's swimming. If the army crosses deep water, get him over first.

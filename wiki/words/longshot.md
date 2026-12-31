@@ -2,7 +2,7 @@ The Longshot is a sniper whose rifle reaches {longshot.range}. Lying still for t
 
 ## Good targets
 
-Look for the expensive people who come alone. A [[Codebreaker]] or a crew of [[Engineers]] dies from a single bullet, a [[Mesmer]] or a crew of [[Sappers]] from two. A squad of [[Conscripts]] takes two and [[Riflemen]] take three, with three seconds between shots, so he won't hold off a crowd. He's also surprisingly good at shooting down scout drones.
+Look for the expensive people who come alone. A [[Codebreaker]] or a squad of [[Engineers]] dies from a single bullet, a [[Mesmer]] or a squad of [[Sappers]] from two. A squad of [[Conscripts]] takes two and [[Riflemen]] take three, with three seconds between shots, so he won't hold off a crowd. He's also surprisingly good at shooting down scout drones.
 
 He can't shoot at tanks or ships at all. Trucks and other light vehicles he can hurt, but slowly.
 

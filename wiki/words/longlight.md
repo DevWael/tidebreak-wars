@@ -10,7 +10,7 @@ That decides where you build the cradle and how you fight. Put the cradle close 
 
 The ray burns everything along a line of {longlight.range}, so it does best against tanks or ships coming straight at you. The drones on its back pick their own targets up to 95 m away. Turrets such as the [[Pillbox]] never get to fire if you keep your distance, and neither does the Soviet [[Domna]], whose slag flies {domna.range}.
 
-Crowds are harder. A ray every three seconds can't deal with twenty squads of soldiers, so keep a few [[Strider|Striders]] around its feet, which can follow it into the water, and [[Riflemen]] on the shore. Its steps don't hurt your own units.
+Crowds are harder. A ray every three seconds can't deal with twenty squads of soldiers, so keep [[Riflemen]] on the shore and a few [[Strider|Striders]] around its feet, since those can follow it into the water. Its steps don't hurt your own units.
 
 Great Light is for when the crowd gets there anyway. For eight seconds nothing within 110 m can aim at you except another giant. That includes turrets, and you see every armed enemy in the circle. Use the time to kill the ones that matter or to walk away.
 

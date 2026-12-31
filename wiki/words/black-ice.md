@@ -1,6 +1,6 @@
 Black Ice has {black-ice.health} health, more than any other ship, for only {black-ice.cost}. It's one of the best buys in the game: in matches between computers it destroyed more than three times what it cost. If you're Russia and there's water, build some.
 
-Enemy ships within 42 m of it ice up. They get slower, and after about seven seconds they're stuck for three and a half. They can still shoot, so it's a way of stopping them from leaving more than a way of disarming them.
+Enemy ships within 42 m of it ice up. They get slower, and after about seven seconds they're stuck for three and a half. They can still shoot while they're stuck, so the ice won't protect your other ships.
 
 ## Getting close
 
@@ -10,4 +10,4 @@ Boats like the [[Coxswain]] and the [[Splinter]] suffer most, since they live by
 
 ## What hurts it
 
-It has most to fear from submarines and aircraft. [[Moray|Morays]] fire from {moray.range}, just outside its own range, and it can't find them under water. [[Hammerhead|Hammerheads]] can hover over it for as long as they like. Take a [[Pike]] to listen for the first and a [[Bristler]] for the second.
+It has most to fear from submarines and aircraft. [[Moray|Morays]] fire from {moray.range}, just outside its own range except at high water, and it can't find them when they're submerged. [[Hammerhead|Hammerheads]] can hover over it for as long as they like. Take a [[Pike]] to listen for the first and a [[Bristler]] for the second.

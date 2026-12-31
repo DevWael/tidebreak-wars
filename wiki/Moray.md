@@ -30,7 +30,7 @@ Park one in the deep channel outside the enemy's harbour and let the ships come 
 
 ## Being hunted
 
-A torpedo that hits shows where you are for three seconds. Silent Running ends that at once and halves the distance at which you can be found, but you crawl and can't fire for ten seconds. Use it after the salvo, while the tubes are loading anyway.
+A torpedo that hits shows where you are for three seconds. Silent Running ends that at once and halves the distance at which you can be found, but for ten seconds you're much slower and can't fire. Use it after the salvo, while the tubes are loading anyway.
 
 Scout drones are what you should worry about, since a sweep finds you from 60 m. In a straight fight against [Lamplighters](Lamplighter) for the same money you'd lose narrowly.
 

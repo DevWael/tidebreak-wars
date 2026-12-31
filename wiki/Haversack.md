@@ -14,7 +14,7 @@
 
 This helicopter carries four squads or two vehicles at 20 m/s, which makes it quicker than the Soviet [Humpback](Humpback) but smaller. It has no weapon.
 
-[Engineers](Engineers) and a few [Riflemen](Riflemen) make a good load. If your tanks or bombers have knocked a building down to half its health, you can have a crew at its door before anybody has repaired it. [Missile Teams](Missile-Team) on a rock above the enemy's road are another good use, as they walk slowly and would never get up there in time.
+[Engineers](Engineers) and a few [Riflemen](Riflemen) make a good load. If your tanks or bombers have knocked a building down to half its health, you can have engineers at its door before anybody has repaired it. [Missile Teams](Missile-Team) on a rock above the enemy's road are another good use, as they walk slowly and would never get up there in time.
 
 It also brings people home. Soldiers left on the far side when the tide turns would have to swim, and a Haversack fetches them in one trip.
 

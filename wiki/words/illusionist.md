@@ -1,4 +1,4 @@
-Somewhere behind your tanks stands a man in a top hat, and three of the tanks aren't real. Curtain Up copies the most expensive units within 32 m of him for 25 seconds. The copies drive and appear to fire, but do no damage, and each one bursts at the first hit.
+The Illusionist, a man in a top hat, makes three false units out of your real ones. His Curtain Up copies the most expensive units within 32 m of him for 25 seconds. The copies drive and appear to fire, but do no damage, and each one bursts at the first hit.
 
 What you gain is the shots that go into them. A heavy shell that hits a copy of your [[Longhorn]] is a shell the real one didn't take, and slow, powerful guns such as the [[Siege Mortar]] waste the most.
 

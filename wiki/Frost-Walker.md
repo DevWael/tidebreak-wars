@@ -32,7 +32,7 @@ They can be run over like other soldiers. Don't walk them straight at tanks acro
 
 ## Over the water
 
-High water is when they're most useful. Swimming soldiers can't hold a vent and most tanks are stuck on high ground, but Frost Walkers can stand on a flooded vent and keep it, or walk up behind a base on a side with no guards. There's no cover on the sea, though, and [Skiff Lancers](Skiff-Lancer) are much faster. Those kill more of them than anything else.
+High water is when they're most useful. Swimming soldiers can't hold a vent and most tanks are stuck on high ground, but Frost Walkers can stand on a flooded vent and keep it, or walk up behind a base on a side with no guards. There's no cover on the sea, though, and [Skiff Lancers](Skiff-Lancer), which are much faster, kill more of them than anything else.
 
 ## Numbers
 

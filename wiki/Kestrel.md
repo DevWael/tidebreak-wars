@@ -21,7 +21,7 @@ You need fighters once the enemy has bombers, and this is NATO's usual one. Left
 
 ## How many
 
-One is rarely enough. It carries 6 missiles, and all six together don't quite bring down an undamaged [Nightjar](Nightjar). An [Iron Zeppelin](Iron-Zeppelin) has 2,900 health, so even five Kestrels can't finish it before they have to reload. Keep at least two at home.
+A Kestrel carries 6 missiles, and all of them together don't quite bring down an undamaged [Nightjar](Nightjar), so one is rarely enough. An [Iron Zeppelin](Iron-Zeppelin) has 2,900 health, so even five Kestrels can't finish it before they have to reload. Keep at least two at home.
 
 The Soviet [Comet](Comet) is tougher, hits harder and wins one against one. It also costs 1,500 to your 1,200, so at equal money it comes out about even. You're faster, and Afterburner gets a damaged Kestrel home when a Comet couldn't make it.
 
