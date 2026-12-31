@@ -91,27 +91,31 @@ public partial class Portraits(string folder) : Node3D
     /// </summary>
     /// <param name="draw">Draws the piece for one moment.</param>
     /// <param name="share">How much of the height counts, from above: a single man is shown from the knees up, so that one sees his face.</param>
-    private async Task Frame(SubViewport picture, Camera3D camera, Node3D[] around, string name, Vector3 looks, float down, float far, Action draw, float share = 1)
+    private async Task Frame(SubViewport picture, Camera3D camera, Node3D[] around, string name, Vector3 looks, float down, float far, Action<float> draw, float share = 1, bool sea = false)
     {
         Vector3 back = new Vector3(0, down, 1).Normalized();
         far *= 1.5f;
         foreach (Node3D thing in around) thing.Visible = false;
         picture.TransparentBg = true;
-        for (int round = 0; round < 6; round++)
+        // What is under water is not seen: there a sheet of one colour lies, which counts as nothing.
+        var water = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(900, 900), Material = Painted("shader_type spatial; render_mode unshaded, fog_disabled, shadows_disabled; void fragment() { ALBEDO = vec3(1.0, 0.0, 1.0); }") }, Visible = sea };
+        picture.AddChild(water);
+        for (int round = 0; round < 12; round++)
         {
             camera.LookAtFromPosition(looks + back * far, looks);
             for (int n = 0; n < 3; n++)
             {
-                draw();
+                draw(round == 0 ? 0.05f : 0); // later it holds still, or wings would beat while they are measured
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             Image seen = picture.GetTexture().GetImage();
-            (Rect2 all, Rect2 body) = Outline(seen);
+            (Rect2 all, Rect2 body) = Outline(seen, sea);
             if (all.Size.X <= 0) { GD.PrintErr($"nothing to be seen: {name}"); break; }
-            if (all.Position.X <= 0 || all.Position.Y <= 0 || all.End.X >= 1 || all.End.Y >= 1) { far *= 1.4f; continue; } // more of it may lie outside
-            float fits = Math.Max(Math.Max(body.Size.X / (1 - 2 * AtSides), body.Size.Y / (1 - 2 * AboveAndBelow)), Math.Max(all.Size.X, all.Size.Y) / 0.97f);
+            if (all.Position.X <= 0 || all.Position.Y <= 0 || all.End.X >= 1 || all.End.Y >= 1) { far *= round == 0 ? 1.4f : 1.06f; continue; } // more of it may lie outside
+            if (OS.GetCmdlineUserArgs().Contains("--told")) GD.Print($"{name} {round}: {far:0.0} m, all {all}, body {body}");
+            float fits = Math.Max(Math.Max(body.Size.X / (1 - 2 * AtSides), body.Size.Y / (1 - 2 * AboveAndBelow)), Math.Max(all.Size.X, all.Size.Y) / 0.95f);
             // The middle of the body, unless something thin would then be cut off.
-            float reach = 0.485f * fits;
+            float reach = 0.475f * fits;
             Vector2 middle = body.GetCenter();
             middle = new Vector2(Math.Clamp(middle.X, all.End.X - reach, all.Position.X + reach), Math.Clamp(middle.Y, all.End.Y - reach, all.Position.Y + reach));
             float high = 2 * far * Mathf.Tan(Mathf.DegToRad(camera.Fov / 2)), wide = high * Size.X / Size.Y;
@@ -128,12 +132,13 @@ public partial class Portraits(string folder) : Node3D
         }
         camera.LookAtFromPosition(looks + back * far, looks);
         picture.TransparentBg = false;
+        water.QueueFree();
         foreach (Node3D thing in around) thing.Visible = true;
         GD.Print($"{name}: {far:0.0} m");
     }
 
     /// <summary>Where something is in a picture with nothing around it, as shares of the picture: everything, and what is thicker than an aerial.</summary>
-    private static (Rect2 All, Rect2 Body) Outline(Image seen)
+    private static (Rect2 All, Rect2 Body) Outline(Image seen, bool sea)
     {
         const int thin = 5;
         seen.Convert(Image.Format.Rgba8);
@@ -142,7 +147,12 @@ public partial class Portraits(string folder) : Node3D
         int[] across = new int[wide], along = new int[high];
         for (int y = 0; y < high; y++)
             for (int x = 0; x < wide; x++)
-                if (points[(y * wide + x) * 4 + 3] > 40) { across[x]++; along[y]++; }
+            {
+                int at = (y * wide + x) * 4;
+                if (points[at + 3] <= 40 || sea && Math.Min(points[at], points[at + 2]) > points[at + 1] + 60) continue;
+                across[x]++;
+                along[y]++;
+            }
         Rect2 Of(int least)
         {
             int left = Array.FindIndex(across, n => n >= least), right = Array.FindLastIndex(across, n => n >= least), top = Array.FindIndex(along, n => n >= least), low = Array.FindLastIndex(along, n => n >= least);
@@ -209,19 +219,19 @@ public partial class Portraits(string folder) : Node3D
             float turn = Turns.GetValueOrDefault(type.Model, type.Mover == Mover.Foot && type.Figures != 2 ? 0.75f : 0.62f), far = Math.Max(size, high) * 2.4f;
             // As on the field: what belongs to one country wears its paint.
             Paint.Wear(CoatOf(type));
-            void Stand()
+            void Stand(float passes)
             {
-                units.Begin(camera, 0.05f);
+                units.Begin(camera, passes);
                 units.Draw(0, type, 0, 0, type.Mover == Mover.Ship ? Vector3.Down * 1.2f : Vector3.Zero, new Basis(Vector3.Up, turn), turn, turn - 0.25f, 0, 0, type.Figures);
                 units.End();
             }
             float down = Steep.GetValueOrDefault(type.Model, type.Mover switch { Mover.Foot => 0.10f, Mover.Air => 0.44f, _ => 0.22f });
-            await Frame(picture, camera, [floor, behind], type.Model, Vector3.Up * high * 0.45f, down, far, Stand, type.Mover == Mover.Foot && type.Figures <= 1 ? 0.8f : 1);
+            await Frame(picture, camera, [floor, behind], type.Model, Vector3.Up * high * 0.45f, down, far, Stand, type.Mover == Mover.Foot && type.Figures <= 1 ? 0.8f : 1, type.Mover == Mover.Ship || type.Model == "sea-tigers");
             far = camera.Position.Z;
             Clear(far, type.Mover, type.Model == "sea-tigers");
             for (int n = 0; n < 4; n++)
             {
-                Stand();
+                Stand(0);
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             picture.GetTexture().GetImage().SavePng($"{folder}/{(post ? "post-truck" : type.Model)}.png");
@@ -238,9 +248,9 @@ public partial class Portraits(string folder) : Node3D
         {
             // From lower down than the others, so that one feels how high it is.
             Paint.Wear(CoatOf(type));
-            void Stand()
+            void Stand(float passes)
             {
-                giants.Begin(camera, 0.05f);
+                giants.Begin(camera, passes);
                 giants.DrawStanding(type, 0.62f);
                 giants.End();
             }
@@ -249,7 +259,7 @@ public partial class Portraits(string folder) : Node3D
             Clear(camera.Position.Z, type.Mover);
             for (int n = 0; n < 4; n++)
             {
-                Stand();
+                Stand(0);
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             picture.GetTexture().GetImage().SavePng($"{folder}/{type.Model}.png");
@@ -266,17 +276,17 @@ public partial class Portraits(string folder) : Node3D
             // Flat ones are seen from higher up. Its front looks a little to the left.
             float size = Math.Max(type.Wide, type.Deep) * 2;
             Paint.Wear(CoatOf(type));
-            void Stand()
+            void Stand(float passes)
             {
-                buildings.Begin(camera, 0.05f);
+                buildings.Begin(camera, passes);
                 buildings.Draw(0, type, 0, 0, Vector3.Zero, 0.5f, 0, false, false, works: true);
                 buildings.End();
             }
-            await Frame(picture, camera, [floor, behind], type.Model, Vector3.Up * TallOf(type) * 0.45f, Steep.GetValueOrDefault(type.Model, 0.30f), Math.Max(size, TallOf(type)) * 2.4f, Stand);
+            await Frame(picture, camera, [floor, behind], type.Model, Vector3.Up * TallOf(type) * 0.45f, Steep.GetValueOrDefault(type.Model, 0.30f), Math.Max(size, TallOf(type)) * 2.4f, Stand, sea: type.OnWater);
             Clear(camera.Position.Z, type.Mover, type.OnWater);
             for (int n = 0; n < 4; n++)
             {
-                Stand();
+                Stand(0);
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             picture.GetTexture().GetImage().SavePng($"{folder}/{type.Model}.png");
