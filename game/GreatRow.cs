@@ -150,9 +150,9 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                 else
                 {
                     double translated = counts ? System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds : 0; // .NET makes each piece of the program when it is needed first
-                    if (counts) Spent.Take(parts);
+                    double paused = System.GC.GetTotalPauseDuration().TotalMilliseconds; if (counts) Spent.Take(parts);
                     _battle.RunTo(_battle.TickNow + (counts ? 0.5 : 1)); // many times quicker than whole frames of the engine
-                    if (counts) { Spent.Rest(); Spent.Take(parts); costs.Add((parts[(int)Spent.Part.Effects] + parts[(int)Spent.Part.Buildings] + parts[(int)Spent.Part.Land], (World.Tick - blow) / 20f, $"{System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - translated:F1} of it translating; " + string.Join(", ", parts.Select((ms, k) => (ms, k)).Where(p => p.ms > 1).Select(p => $"{Spent.Names[p.k]} {p.ms:F1}")))); } // no text
+                    if (counts) { Spent.Rest(); Spent.Take(parts); costs.Add((parts[(int)Spent.Part.Effects] + parts[(int)Spent.Part.Buildings] + parts[(int)Spent.Part.Land], (World.Tick - blow) / 20f, $"{System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - translated:F1} of it translating, {System.GC.GetTotalPauseDuration().TotalMilliseconds - paused:F1} of it tidying memory; " + string.Join(", ", parts.Select((ms, k) => (ms, k)).Where(p => p.ms > 1).Select(p => $"{Spent.Names[p.k]} {p.ms:F1}")))); } // no text
                 }
                 act?.Invoke();
                 if (++frames % 40 == 0 && Option("tell") != null) GD.Print($"{n}: tick {World.Tick} of {blow}, winner {_battle.Match.Winner}, ended {_battle.EndedFor:F1}, {watch.Elapsed.TotalSeconds:F1} s"); // no text
