@@ -34,9 +34,9 @@ void fragment() {
 	if (-before.z / before.w > away - 5.0) discard;
 	vec3 up = normalize((VIEW_MATRIX * vec4(0.35, 0.85, 0.40, 0.0)).xyz), own = texture(colour_map, UV).rgb;
 	float lit = 0.45 + 0.75 * max(dot(normalize(NORMAL), up), 0.0), grey = dot(own, vec3(0.3, 0.6, 0.1));
-	// Its form is faint, and the edge around it bright: on an aircraft of its own side one would not see it otherwise.
+	// Its form is dark and calm, and the edge around it nearly white: on an aircraft of its own side one would not see it otherwise.
 	float edge = smoothstep(0.62, 0.30, abs(normalize(NORMAL).z));
-	vec3 form = (team * 1.5 + 0.04 + 0.55 * edge) * lit * mix(0.45, 1.30, smoothstep(0.02, 0.35, grey)) * mix(1.0, 0.50, night.x);
-	ALBEDO = mix(textureLod(screen_texture, SCREEN_UV, 0.0).rgb, form, 0.55);
-	if (shade > 0.5) ALBEDO = (team / max(max(team.r, max(team.g, team.b)), 0.05) * 0.85 + 0.22) * mix(1.0, 0.75, night.x);
+	vec3 form = (team * 1.05 + 0.02 + 0.22 * edge) * lit * mix(0.62, 1.05, smoothstep(0.02, 0.35, grey)) * mix(1.0, 0.50, night.x);
+	ALBEDO = mix(textureLod(screen_texture, SCREEN_UV, 0.0).rgb, form, 0.78);
+	if (shade > 0.5) ALBEDO = mix(team / max(max(team.r, max(team.g, team.b)), 0.05), vec3(1.0), 0.72) * mix(1.0, 0.75, night.x);
 }

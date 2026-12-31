@@ -18,7 +18,6 @@ How vehicles, soldiers, ships, aircraft and giants look when they are hit, and t
 | **Below 72 %** | Thin grey smoke |
 | **Below 46 %** | More smoke and small flames, torn plates |
 | **Below 24 %** | Black smoke, it burns from end to end and stands crooked. Large ships and giants burn in several places |
-| **From high up** | Flames and smoke of a damaged unit stand at the edge of its stern, so that its roof and the colour of its side stay free: [apart.md](apart.md) |
 | **What each weapon leaves** | Flames burn on for 2.6 s, lightning crawls over the hull for a second, what a laser hit glows and drips, cold smokes white |
 | **A wreck** | Bent, its roof open, burnt out: soot, grey ash, rust and a rest of its paint. Some burn high, some only smoulder |
 | **Soldiers** | A shell throws them high and they turn over, fire leaves a black spot, lightning flickers around them. No blood, and helmets are of steel: in the red of a side they would look like it |

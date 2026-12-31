@@ -30,39 +30,14 @@ public partial class Battle
         (After what, double until) = _lingers[i];
         if (what != After.None && until > _clock && _units.TurnOf(i) is var turn)
         {
-            float aside = (Random.Shared.NextSingle() - 0.5f) * reach * 0.7f;
-            if (what == After.Flames && Now.Kind[i] != Mover.Ship) aside = Mathf.Lerp(aside, Math.Sign(aside) * reach * 0.42f, HighUp); // burning fuel runs down its sides, and the roof stays free
-            Vector3 on = place + turn * new Vector3(aside, 1 + 0.6f * wide, (Random.Shared.NextSingle() - 0.5f) * reach * 1.1f);
+            Vector3 on = place + turn * new Vector3((Random.Shared.NextSingle() - 0.5f) * reach * 0.7f, 1 + 0.6f * wide, (Random.Shared.NextSingle() - 0.5f) * reach * 1.1f);
             _effects.Lingers((int)what, on, wide, delta);
         }
         if (health >= 0.72f || Now.Depths[i] == Depth.Under) return;
         float amount = health >= 0.46f ? 0.12f + 0.5f * (0.72f - health) : health >= 0.24f ? 0.30f + 0.7f * (0.46f - health) : 0.62f + 0.9f * (0.24f - health);
         Vector3 spot = UnitModels.SmokeOf(type), going = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i] ? (Now.Place[i] - _before.Place[i]) * Tide.TicksPerSecond : default;
         if (going.Length() > 60) going = default;
-        bool ship = Now.Kind[i] == Mover.Ship;
-        if (ship) wide *= 1 + 0.45f * HighUp; // from the usual height one has to see it too
-        else if (HighUp > 0)
-        {
-            // From the usual height a fire on the roof hides what it is and whose. So there it burns at that edge of the stern which is farthest from the eye,
-            // for flames and smoke rise up the picture, and what they rise from there is no longer the hull: docs/apart.md.
-            Basis pose = _units.TurnOf(i);
-            Vector3 up = (-Camera.GlobalBasis.Z with { Y = 0 }).Normalized(), first = default, second = default;
-            float best = float.MinValue, next = float.MinValue, high = spot.Y > 4 ? spot.Y - 1 : Math.Min(spot.Y, 1.5f);
-            foreach (Vector3 edge in new ReadOnlySpan<Vector3>([new(0, high, -reach * 0.76f), new(reach * 0.33f, high, -reach * 0.52f), new(-reach * 0.33f, high, -reach * 0.52f)]))
-            {
-                float far = (pose * edge).Dot(up);
-                if (far > best) (next, second, best, first) = (best, first, far, edge);
-                else if (far > next) (next, second) = (far, edge);
-            }
-            Vector3 at = _units.PlaceOn(i, spot.Lerp(first, HighUp)), off = (up * 1.6f + ((at - place) with { Y = 0 }).Normalized() * 1.4f) * HighUp;
-            // Where the stern looks at us, its smoke would cross the roof: there it is thin and goes off to the side.
-            float over = (1 - Mathf.SmoothStep(0.05f, 0.5f, best / reach)) * HighUp;
-            off += _units.TurnOf(i).X * Math.Sign(first.X) * 3 * over;
-            float size = wide * (1 + (health < 0.24f ? 0.45f : 0.10f) * HighUp); // one has to see it from up here
-            _effects.Burn(at, amount, delta, size, going, i + 1, off, HighUp, over);
-            if (health < 0.24f) _effects.Burn(_units.PlaceOn(i, spot.Lerp(second, HighUp)), amount * 0.6f, delta, size * 0.75f, going, 700 + i, off, HighUp, over);
-            return;
-        }
+        wide *= 1 + 0.45f * Mathf.SmoothStep(110, 230, _zoom); // from the usual height one has to see it too
         _effects.Burn(_units.PlaceOn(i, spot), amount, delta, wide, going, i + 1);
         // A long hull burns in more places the less is left of it.
         int more = (health < 0.46f ? 1 : 0) + (health < 0.24f ? 1 : 0);
@@ -70,9 +45,6 @@ public partial class Battle
         for (int n = 0; n < (reach < 5.5f ? 1 : more); n++)
             _effects.Burn(_units.PlaceOn(i, spot + new Vector3((n == 0 ? 0.25f : -0.2f) * wide, -0.3f, (n == 0 ? 1 : -1) * reach * 0.42f * (spot.Z > 0 ? -1 : 1))), amount * (reach < 5.5f ? 0.6f : 0.85f), delta, wide * 0.85f, going, 700 * (n + 1) + i);
     }
-
-    /// <summary>0 from near, 1 from the height at which people play.</summary>
-    private float HighUp => Mathf.SmoothStep(100, 170, _zoom);
 
     /// <summary>How large the blast is with which a vehicle goes. Small things stay small.</summary>
     private static float LossSize(UnitType type) => Math.Clamp(type.Reach / 4300f, 0.62f, 1.45f);
