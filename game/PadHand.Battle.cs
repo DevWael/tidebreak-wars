@@ -22,8 +22,15 @@ public sealed partial class PadHand
 
     private void Fight(int button, bool down)
     {
-        if (Battle is not { } battle || Pad.Find(button) is not { } key) return;
-        if (Wheel != null && TurnWheel(button, key, down)) return;
+        if (Battle is not { } battle || Pad.PlaceOf(button) is not (>= 0 and var place)) return;
+        if (Wheel != null && (place >= PadSpot.Rare || TurnWheel(button, (PadKey)place, down))) { if (!down) EndDeed(place); return; }
+        if (Deed(battle, place, down)) return;
+        Fight(battle, (PadKey)place, down);
+    }
+
+    /// <summary>What a button does by itself.</summary>
+    private void Fight(Battle battle, PadKey key, bool down)
+    {
         switch (key)
         {
             case PadKey.Choose when down:
@@ -49,9 +56,9 @@ public sealed partial class PadHand
             case PadKey.Ability when down: battle.Do(Act.Ability, Adds()); break;
             case PadKey.Back when down: (_choosing, _ordering, Circle) = (-1, -1, null); battle.StepBack(); break;
             case PadKey.Menu when down: battle.EndModes(); Key(Godot.Key.Escape); break;
-            case PadKey.Pause: Hold(ref _pauseAt, down, ForTide, () => battle.Do(Act.Freeze)); if (!down) _tide = false; break;
+            case PadKey.Pause: Hold(ref _pauseAt, down, ForTide, () => Tapped(battle, key, Act.Freeze)); if (!down) _tide = false; break;
             case PadKey.Base when down: battle.Do(Act.Base); break;
-            case PadKey.LastEvent: Hold(ref _viewAt, down, 0.5, () => { if (!_turned) battle.Do(Act.LastEvent); }); _turned = false; break;
+            case PadKey.LastEvent: Hold(ref _viewAt, down, 0.5, () => { if (!_turned) Tapped(battle, key, Act.LastEvent); }); _turned = false; break;
             case PadKey.Orders or PadKey.Build: Shoulder(battle, key, down); break;
             case >= PadKey.Group1 when down: (_group, _groupAt, _later) = (key - PadKey.Group1 + 1, _clock, Adds()); break;
             case >= PadKey.Group1 when _group == key - PadKey.Group1 + 1:
@@ -100,7 +107,7 @@ public sealed partial class PadHand
         _shoulder = null;
         if (_spent) { if (battle.Pending != null && _picked == false) battle.EndModes(); return; }
         if (_clock - _shoulderAt > ForWheel + 0.25) return; // held to add something, and then not used
-        if (key == PadKey.Orders) battle.Do(Act.Army); else battle.PlaceReady();
+        if (key == PadKey.Orders) Tapped(battle, key, Act.Army); else battle.PlaceReady();
     }
 
     /// <summary>The buttons while a wheel is open. Tells whether the press was for the wheel.</summary>
@@ -117,7 +124,7 @@ public sealed partial class PadHand
         if (button is (int)JoyButton.DpadLeft or (int)JoyButton.DpadRight) { wheel.Turn(button == (int)JoyButton.DpadLeft ? -1 : 1); return true; }
         if (key is PadKey.Back or PadKey.Menu) { (Wheel, _spent, _picked) = (null, true, true); return true; }
         if (key == PadKey.Choose && wheel.At >= 0) { _picked = true; if (!wheel.Choose()) (Wheel, _spent) = (null, true); return true; }
-        if (key == PadKey.Order && wheel.Builds) { if (wheel.At >= 0) { wheel.Cancel(); _picked = true; } return true; }
+        if (key == PadKey.Order && wheel.TakesBack) { if (wheel.At >= 0) { wheel.Cancel(); _picked = true; } return true; }
         return key is not (PadKey.Choose or PadKey.Order) || wheel.Builds;
     }
 
@@ -141,6 +148,7 @@ public sealed partial class PadHand
             (Pad.View, Pad.Pushes) = (Vector2.Zero, false);
             return;
         }
+        HoldDeeds(battle);
         if (_pauseAt >= 0 && _clock - _pauseAt > ForTide) _tide = true;
         if (_group >= 0 && _clock - _groupAt > ForGroup) { battle.MakeGroup(_group, _later); _group = -1; Shake(0.3f, 0, 0.06f); }
         if (_ordering >= 0 && _clock - _ordering > ForAttack && battle.HasMovers)
@@ -180,7 +188,7 @@ public sealed partial class PadHand
     }
 
     /// <summary>How far a trigger is pulled. Another button is pulled or not.</summary>
-    private float Force(PadKey key) => Pad.Get(key) is var button && button >= Pad.LeftTrigger ? _axis[4 + button - Pad.LeftTrigger] is var pull && pull > 0.12f ? pull : 0 : _down[button] ? 1 : 0;
+    private float Force(PadKey key) => Pad.Given(new((int)key, false)) != null ? 0 : Pad.Get(key) is var button && button >= Pad.LeftTrigger ? _axis[4 + button - Pad.LeftTrigger] is var pull && pull > 0.12f ? pull : 0 : _down[button] ? 1 : 0;
 
     private float Slow(Battle battle, Vector2 stick)
     {

@@ -82,7 +82,7 @@ public partial class Battle
     }
 
     /// <summary>After Shift and a click the same kind of order can follow at once. It ends when Shift is let go.</summary>
-    private void EndPending(bool queue) { if (queue) _pendingStays = true; else Pending = null; }
+    private void EndPending(bool queue) { if (queue || PendingKeyHeld) _pendingStays = true; else Pending = null; }
 
     /// <summary>The order that a click at the mouse would give, its place, and whether it would wait behind the others.</summary>
     public (OrderKind Kind, int Cell, bool Later) Intent()
@@ -175,14 +175,7 @@ public partial class Battle
         int unit = UnitAt(screen, force ? null : team => team != Side);
         if (pending == null && !force && OrderAtHouse(screen, unit, queue)) return;
         if (unit >= 0 && pending == null) { Give(OrderKind.Attack, CellAt(Now.Place[unit]), unit, queue); Mark(Now.Place[unit], new Color("ff6a50")); return; }
-        if (pending == null && !force && _gold != null && UnitAt(screen, team => team == Side) is var house && (house >= 0 ? CellAt(Now.Place[house]) : GroundUnder(screen) is { } soil ? CellAt(soil) : -1) is >= 0 and var gold && FetchAt(gold, house, queue || Planning)) return;
-        if (pending == null && !force && UnitAt(screen, team => team == Side) is >= 0 and var transport && OrderToTransport(transport, queue)) return;
-        if (pending == null && !force && UnitAt(screen, team => team == Side) is >= 0 and var friend && (Helpers(friend) is { Length: > 0 } helpers ? helpers : Lifters(friend)) is { Length: > 0 } crews)
-        {
-            Submit(new Command(Player, OrderKind.Attack, CellAt(Now.Place[friend]), friend, crews, Queue: queue || Planning));
-            Mark(Now.Place[friend], new Color("7fd0ff"));
-            return;
-        }
+        if (pending == null && !force && Serve(screen, queue)) return;
         if (pending == null && !force && UnitAt(screen, team => team == Side) is var ally && Followed(ally)) { EscortAt(ally, queue); return; }
         if (unit < 0 && (pending == null || force) && WallUnder(screen) is >= 0 and var wall && (force || CanShootWall(wall)))
         {
@@ -196,6 +189,19 @@ public partial class Battle
         OrderKind kind = force ? OrderKind.ForceFire : pending ?? OrderKind.Move;
         Give(kind, CellAt(place), -1, queue);
         Mark(place, kind switch { OrderKind.AttackMove => new Color("ff9a4d"), OrderKind.ForceFire => new Color("ff6a50"), _ => new Color("8ff0a8") });
+    }
+
+    /// <summary>A click on something of the own side that means more than to stand there: fetch gold, go into a transport, repair, lift.</summary>
+    private bool Serve(Vector2 screen, bool queue)
+    {
+        int own = UnitAt(screen, team => team == Side);
+        if (_gold != null && (own >= 0 ? CellAt(Now.Place[own]) : GroundUnder(screen) is { } soil ? CellAt(soil) : -1) is >= 0 and var gold && FetchAt(gold, own, queue || Planning)) return true;
+        if (own < 0) return false;
+        if (OrderToTransport(own, queue)) return true;
+        if ((Helpers(own) is { Length: > 0 } helpers ? helpers : Lifters(own)) is not { Length: > 0 } crews) return false;
+        Submit(new Command(Player, OrderKind.Attack, CellAt(Now.Place[own]), own, crews, Queue: queue || Planning));
+        Mark(Now.Place[own], new Color("7fd0ff"));
+        return true;
     }
 
     /// <summary>The cell of a place on the ground.</summary>

@@ -216,8 +216,8 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
     {
         switch (input)
         {
-            case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp, Pressed: true }: Zoom(0.88f); break;
-            case InputEventMouseButton { ButtonIndex: MouseButton.WheelDown, Pressed: true }: Zoom(1.136f); break;
+            case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp, Pressed: true }: Zoom(MouseWays.WheelWay > 0 ? 0.88f : 1.136f); break;
+            case InputEventMouseButton { ButtonIndex: MouseButton.WheelDown, Pressed: true }: Zoom(MouseWays.WheelWay > 0 ? 1.136f : 0.88f); break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right or MouseButton.Middle } button:
                 if (button.Pressed) (_down, _pulls, _with) = (button.Position, false, button.ButtonIndex);
                 else if (_down != null) { if (!_pulls) Press(button.Position); _down = null; }

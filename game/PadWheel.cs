@@ -8,44 +8,24 @@ namespace TidebreakWars.Game;
 /// A wheel of a controller: a button is held, a stick points, and letting go does it. The cross turns the pages. One wheel has the
 /// orders, the other all that can be built, with the same pages as the build menu.
 /// </summary>
-public sealed class PadWheel(Battle battle, bool builds)
+public sealed partial class PadWheel(Battle battle, bool builds)
 {
     /// <summary>One thing on a wheel.</summary>
     /// <param name="Short">Below the sign, in few letters.</param>
     /// <param name="Fact">Its price.</param>
     /// <param name="State">What it is doing, or why it cannot be had.</param>
     /// <param name="Repeats">It can be done several times while the wheel stays open.</param>
-    private sealed record Item(string Name, Action Do, bool Works = true, string Icon = "", UnitType? Type = null, BoonKind? Boon = null, bool Lit = false, int Count = 0, string Fact = "", string State = "", bool Good = false, float Share = -1, Action? Cancel = null, bool Repeats = false, string Short = "");
-    private sealed record Page(string Name, string Icon, Item[] Items, bool Calls = false, Tab Tab = Tab.None);
+    private sealed record Item(string Name, Action Do, bool Works = true, string Icon = "", UnitType? Type = null, BoonKind? Boon = null, bool Lit = false, int Count = 0, string Fact = "", string State = "", bool Good = false, float Share = -1, Action? Cancel = null, bool Repeats = false, string Short = "", string Hint = "");
+    private sealed record Page(string Name, string Icon, Item?[] Items, bool Calls = false, Tab Tab = Tab.None);
 
     private const int Most = 16, Outer = 336, Inner = 178;
 
     // ---- What stands where ----
 
-    /// <summary>The orders of the first page never change their place, so that the hand learns them: attack is up, back is down.</summary>
-    private static readonly (Act Act, string Short, string Icon)[] First =
-    [
-        (Act.AttackMove, N("Attack"), "o-attack"), (Act.Patrol, N("Patrol"), "o-patrol"), (Act.Scatter, N("Scatter"), "o-spread"), (Act.Escort, N("Escort"), "o-escort"),
-        (Act.Retreat, N("Retreat"), "o-safe"), (Act.AwaitTide, N("Wait"), "o-wait"), (Act.Stop, N("Stop"), "o-stop"), (Act.ReverseMove, N("Reverse"), "o-back"),
-    ];
-    private static readonly (Act Act, string Short, string Icon)[] Second =
-    [
-        (Act.Aggressive, N("Chase"), "s-chase"), (Act.Guard, N("Guard"), "s-guard"), (Act.HoldGround, N("Hold"), "s-hold"), (Act.HoldFire, N("Hold fire"), "s-quiet"),
-        (Act.GoHome, "", "repair"), (Act.OwnAbility, "", "ability"), (Act.ForceMove, "", "move"), (Act.Planning, "", "flag"), (Act.LayMines, N("Mines"), "o-mine"),
-    ];
-    private static readonly (Act Act, string Short, string Icon)[] Third =
-    [
-        (Act.Faster, "", "faster"), (Act.NextHauler, "", "vent"), (Act.AskAllies, "", "call"), (Act.Draw, N("Draw a plan"), "chalk"), (Act.NextWave, "", "warning"), (Act.QuickSave, N("Quick save"), "disk"),
-        (Act.QuickLoad, N("Quick load"), "folder"), (Act.HealthBars, N("All health bars"), "heart"), (Act.ResetView, "", "eye"), (Act.HideScreen, "", "menu"), (Act.Slower, "", "slower"),
-    ];
     private static readonly (Tab Tab, string Name, string Icon)[] Tabs =
         [(Tab.Structures, N("Base"), "base"), (Tab.Defences, N("Defences"), "shield"), (Tab.Infantry, N("Soldiers"), "person"), (Tab.Vehicles, N("Vehicles"), "tank"), (Tab.Aircraft, N("Aircraft"), "plane"), (Tab.Ships, N("Ships"), "ship")];
 
-    /// <summary>Where an order stands on the first page, clockwise from the top, or -1.</summary>
-    public static int WayOf(Act act) => Array.FindIndex(First, f => f.Act == act);
-    public static bool IsStance(Act act) => Second.Any(s => s.Act == act);
-    public static bool IsOrder(Act act) => WayOf(act) >= 0 || IsStance(act) || Third.Any(t => t.Act == act);
-    public static bool IsBuild(Act act) => act is >= Act.Structures and <= Act.Ships or Act.Sell or Act.Repair or Act.Wall or Act.Power;
+    public static bool IsBuild(Act act) => act is >= Act.Structures and <= Act.Ships or Act.Sell or Act.Repair or Act.Wall or Act.Power or Act.Powers;
 
     // ---- In the hand ----
 
@@ -57,10 +37,11 @@ public sealed class PadWheel(Battle battle, bool builds)
     private double _clock;
     public int Pages => _pages.Length;
     /// <summary>What stands on the page now, for the self-test.</summary>
-    public IReadOnlyList<string> Names => _pages.Length == 0 ? [] : [.. _pages[_page].Items.Select(i => i.Name)];
+    public IReadOnlyList<string> Names => _pages.Length == 0 ? [] : [.. _pages[_page].Items.Select(i => i?.Name ?? "")];
     /// <summary>The way of the stick for one of them, for the self-test.</summary>
     public Vector2 WayTo(int item) => Vector2.Up.Rotated(item * Mathf.Tau / Slots);
-    private int Slots => Math.Max(_pages[_page].Items.Length, 8);
+    // On the pages of orders what lies opposite belongs together, so their number of places can be parted by four.
+    private int Slots => _pages[_page].Items.Length is var many && builds ? Math.Max(many, 8) : Math.Max((many + 3) / 4 * 4, 8);
 
     public void Open()
     {
@@ -73,7 +54,7 @@ public sealed class PadWheel(Battle battle, bool builds)
     {
         _pages = builds ? BuildPages() : OrderPages();
         _page = Math.Clamp(_page, 0, Math.Max(0, _pages.Length - 1));
-        if (_pages.Length == 0 || At >= _pages[_page].Items.Length) At = -1;
+        if (_pages.Length == 0 || At >= _pages[_page].Items.Length || At >= 0 && _pages[_page].Items[At] == null) At = -1;
     }
 
     public void Turn(int step)
@@ -89,19 +70,21 @@ public sealed class PadWheel(Battle battle, bool builds)
     {
         if (_pages.Length == 0 || stick.Length() < 0.55f) return;
         int slot = Mathf.PosMod(Mathf.RoundToInt(Vector2.Up.AngleTo(stick) / Mathf.Tau * Slots), Slots);
-        At = slot < _pages[_page].Items.Length ? slot : -1;
+        At = slot < _pages[_page].Items.Length && _pages[_page].Items[slot] != null ? slot : -1;
     }
 
     /// <summary>Does it. Tells whether the wheel can stay open for more.</summary>
     public bool Choose()
     {
         if (At < 0) return false;
-        Item item = _pages[_page].Items[At];
+        Item item = _pages[_page].Items[At]!;
         item.Do(); // what cannot be had says why
         return item.Repeats;
     }
 
-    public void Cancel() { if (At >= 0) _pages[_page].Items[At].Cancel?.Invoke(); }
+    /// <summary>The button for orders means something here: it takes one back, or saves a view.</summary>
+    public bool TakesBack => builds || At >= 0 && _pages[_page].Items[At]!.Cancel != null;
+    public void Cancel() { if (At >= 0) _pages[_page].Items[At]!.Cancel?.Invoke(); }
 
     // ---- Orders ----
 
@@ -109,23 +92,48 @@ public sealed class PadWheel(Battle battle, bool builds)
     {
         bool movers = battle.HasMovers, any = battle.Selected.Count > 0;
         int first = any ? battle.Selected.FirstOrDefault(i => battle.Now.Type[i] == battle.Subgroup, battle.Selected.First()) : -1;
-        Item Of((Act Act, string Short, string Icon) line, bool works, bool lit = false) => new(line.Act == Act.Scatter && battle.AnyoneInside ? T("Everybody out") : line.Act == Act.Draw ? T("Draw a plan") : Shown(Keys.Of(line.Act).Name), () => battle.Do(line.Act), works && battle.CanDo(line.Act), line.Icon, Lit: lit, Short: line.Short == "" ? Keys.Of(line.Act).Name : line.Short, Repeats: line.Act is Act.Slower or Act.Faster);
         Stance? stance = movers ? battle.StanceOf(first) : null;
-        var match = new Page(N("Match"), "gear", [.. Third.Where(t => t.Act switch { Act.NextHauler => battle.Match.HasFields && !battle.Watching, Act.AskAllies => battle.HasHelpers, Act.Draw => battle.CanDraw, Act.NextWave => battle.Now.Wave != null, Act.QuickSave or Act.QuickLoad => !battle.Watching, _ => true })
-            .Select(t => Of(t, true, t.Act == Act.HealthBars && Settings.Has(Habit.HealthBars)))]);
-        if (battle.Watching) return [match];
-        return
-        [
-            new Page(N("Orders"), "o-attack", [.. First.Select(f => Of(f, f.Act is Act.Stop ? any : f.Act is Act.AwaitTide ? movers && !battle.Tides.Still : movers, battle.Pending == f.Act switch { Act.AttackMove => OrderKind.AttackMove, Act.Patrol => OrderKind.Patrol, Act.Escort => OrderKind.Escort, Act.ReverseMove => OrderKind.Reverse, _ => (OrderKind)255 }))]),
-            new Page(N("Stances"), "s-guard",
-            [
-                .. Second.Where(s => s.Act != Act.LayMines || battle.CanLayMines).Select(s => Of(s, s.Act == Act.Planning || movers,
-                    s.Act switch { Act.Aggressive => stance == Stance.Aggressive, Act.Guard => stance == Stance.Guard, Act.HoldGround => stance == Stance.HoldGround, Act.HoldFire => stance == Stance.HoldFire, Act.GoHome => movers && battle.CaresOf(first), Act.OwnAbility => movers && battle.AutoOf(first), Act.Planning => battle.Planning, _ => false })),
-                new Item(T("Fire at that place"), battle.AwaitFire, movers, "attack", Short: N("Fire at that place")),
-            ]),
-            match,
-            .. battle.CanSign ? new[] { new Page(N("Signs"), "eye", [.. SignMarks.All.Select(s => new Item(T(s.Name), () => battle.ShowSign(s.Kind, battle.PointerOnScreen ? null : battle.Pointer), Icon: s.Icon, Short: s.Name))]) } : [], // no text
-        ];
+        var pages = new List<Page>();
+        for (int page = 0, at = 0; page < Sheets.Length; at += Sheets[page++].Size)
+        {
+            // A place keeps its order, also when that means nothing now: then nothing stands there, and the others stay where the hand knows them.
+            Item?[] items = [.. _places.AsSpan(at, Sheets[page].Size).ToArray().Select(act => IsThere(act) ? Of(act) : null)];
+            if (items.Any(i => i != null)) pages.Add(new Page(Sheets[page].Name, Sheets[page].Icon, items));
+        }
+        if (battle.CanSign) pages.Add(new Page(N("Signs"), "eye", [.. SignMarks.All.Select(s => new Item(T(s.Name), () => battle.ShowSign(s.Kind, battle.PointerOnScreen ? null : battle.Pointer), Icon: s.Icon, Short: s.Name))]));
+        return [.. pages];
+
+        Item Of(Act act)
+        {
+            (string brief, string icon) = _looks[act];
+            string name = act == Act.Scatter && battle.AnyoneInside ? T("Everybody out") : act == Act.Draw ? T("Draw a plan") : Shown(NameFor(act));
+            int view = act - Act.View1;
+            bool saves = act is >= Act.View1 and <= Act.View4;
+            return new Item(name, () => PadHand.Do(battle, act), Works(act), icon, Lit: IsOn(act), Short: brief == "" ? NameFor(act) : brief,
+                Repeats: act is Act.Slower or Act.Faster or Act.ZoomIn or Act.ZoomOut or Act.TurnLeft or Act.TurnRight or Act.NextType or Act.PreviousType or Act.NextHauler,
+                Cancel: saves ? () => battle.SaveView(view) : null, Hint: saves ? $"{Pad.Sign(PadKey.Order)} {T("Save")}" : "");
+        }
+
+        bool IsThere(Act act) => battle.CanDo(act) && (!battle.Watching || !NeedsUnits(act)) && act switch
+        {
+            Act.NextHauler => battle.Match.HasFields && !battle.Watching, Act.AskAllies => battle.HasHelpers, Act.Draw => battle.CanDraw, Act.NextWave => battle.Now.Wave != null,
+            Act.QuickSave or Act.QuickLoad => !battle.Watching, Act.LayMines => battle.CanLayMines, Act.AwaitTide => !battle.Tides.Still, _ => true,
+        };
+
+        bool Works(Act act) => act switch
+        {
+            Act.Stop or Act.SameType or Act.SameTypeAll or Act.NextType or Act.PreviousType or Act.Ability => any,
+            _ when NeedsUnits(act) => movers, _ => true,
+        };
+
+        bool IsOn(Act act) => act switch
+        {
+            Act.Aggressive => stance == Stance.Aggressive, Act.Guard => stance == Stance.Guard, Act.HoldGround => stance == Stance.HoldGround, Act.HoldFire => stance == Stance.HoldFire,
+            Act.GoHome => movers && battle.CaresOf(first), Act.OwnAbility => movers && battle.AutoOf(first), Act.Planning => battle.Planning, Act.Freeze => battle.Frozen,
+            Act.HealthBars => Settings.Has(Habit.HealthBars), Act.TidePreview => PadHand.ShowsTide,
+            Act.AttackMove => battle.Pending == OrderKind.AttackMove, Act.Patrol => battle.Pending == OrderKind.Patrol, Act.Escort => battle.Pending == OrderKind.Escort, Act.ReverseMove => battle.Pending == OrderKind.Reverse,
+            Act.ForceMove => battle.Pending == OrderKind.Move, Act.ForceFire => battle.Pending == OrderKind.ForceFire, Act.LayMines => battle.Pending == OrderKind.LayMines, _ => false,
+        };
     }
 
     // ---- Building ----
@@ -190,7 +198,7 @@ public sealed class PadWheel(Battle battle, bool builds)
         for (int n = 0; n < page.Items.Length; n++)
         {
             Vector2 at = middle + Vector2.Up.Rotated(n * step) * (Outer + Inner) / 2;
-            PaintItem(on, page.Items[n], at, n == At, page.Items.Length > 12 ? 80 : 92);
+            if (page.Items[n] is { } item) PaintItem(on, item, at, n == At, page.Items.Length > 12 ? 80 : 92);
         }
         on.DrawCircle(middle, Inner, new Color(Dark, 0.96f), true, -1, true);
         on.DrawArc(middle, Inner, 0, Mathf.Tau, 96, new Color(Brass, 0.7f), 1.5f, true);
@@ -231,8 +239,14 @@ public sealed class PadWheel(Battle battle, bool builds)
             return;
         }
         Relief(on, item.Icon, at - new Vector2(0, 11), 42, item.Lit ? Gold : new Color(Brass.Lightened(0.3f), light));
-        (string name, int letters) = Fit(Shown(item.Short), 104);
-        Plain(on, at + new Vector2(0, 31), name, letters, new Color(item.Lit ? Gold : Ink, light), HorizontalAlignment.Center, Title);
+        // On one line if it can be read there, otherwise on two.
+        string brief = Shown(item.Short);
+        string[] lines = Wide(brief, 16, Title) <= 104 ? [brief] : TwoLines(brief, 104, 17, Title);
+        for (int n = 0; n < lines.Length; n++)
+        {
+            (string name, int letters) = Fit(lines[n], 104);
+            Plain(on, at + new Vector2(0, 31 + n * 17), name, Math.Min(letters, lines.Length > 1 ? 16 : 18), new Color(item.Lit ? Gold : Ink, light), HorizontalAlignment.Center, Title);
+        }
     }
 
     private static (string Text, int Size) Fit(string text, float room)
@@ -252,7 +266,7 @@ public sealed class PadWheel(Battle battle, bool builds)
     private void PaintMiddle(CanvasItem on, Page page, Vector2 middle)
     {
         if (At < 0) { Centred(on, middle + new Vector2(0, 10), Shown(page.Name).Caps(), 34, Ink); return; }
-        Item item = page.Items[At];
+        Item item = page.Items[At]!;
         Centred(on, middle + new Vector2(0, item.Fact == "" && item.State == "" ? 10 : -34), Shown(item.Name).Caps(), 30, item.Works || item.Lit ? Ink : Quiet);
         if (item.Fact != "")
         {
@@ -262,7 +276,8 @@ public sealed class PadWheel(Battle battle, bool builds)
             Plain(on, middle + new Vector2(4, 13), item.Fact, 30, dear ? Bad : Gold, HorizontalAlignment.Center, Title);
         }
         if (item.State != "") Centred(on, middle + new Vector2(0, 50), item.State, 21, item.Good ? Good : item.Works ? Sea : Gold, 26);
-        if (item.Repeats && item.Works && item.Cancel != null) Plain(on, middle + new Vector2(0, 108), $"{Pad.Sign(PadKey.Choose)} +    {Pad.Sign(PadKey.Order)} −", 26, Ink, HorizontalAlignment.Center, Strong);
+        if (item.Hint != "") Plain(on, middle + new Vector2(0, 108), item.Hint, 26, Ink, HorizontalAlignment.Center, Strong);
+        else if (item.Repeats && item.Works && item.Cancel != null) Plain(on, middle + new Vector2(0, 108), $"{Pad.Sign(PadKey.Choose)} +    {Pad.Sign(PadKey.Order)} −", 26, Ink, HorizontalAlignment.Center, Strong);
     }
 
     /// <summary>In one line, or in two when it is long, never wider than the hole of the wheel.</summary>
