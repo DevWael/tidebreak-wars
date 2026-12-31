@@ -13,6 +13,7 @@ uniform float near = 0.0;      // 1: nearly at the end
 uniform float low = 0.0;       // 1: too little
 uniform float dark = 0.0;      // 1: all of it is out
 uniform float back = 0.0;      // while it is out: how much of that time is over
+uniform float spark = 0.0;     // while it is out: now and then one jumps over the break
 uniform float beat = 0.0;      // the pulse
 uniform float step_ = 0.1;     // between two marks
 uniform float turned = 0.0;    // 1: written from right to left
@@ -98,6 +99,17 @@ void fragment() {
 	glass = mix(glass, vec3(0.20, 0.50, 0.66) * (0.30 + 0.70 * round_), cold * 0.85);
 	glass = mix(glass, vec3(0.75, 0.93, 1.0), dark * in_(abs(y - FOOT - (y_gone - FOOT) * back) - 0.8));
 
+	// The glass is broken: two jagged lines, and the spark between them.
+	if (dark > 0.0) {
+		float wave = abs(fract(at.x / 6.0 + 0.2) - 0.5) * 9.0 + (at.x - MIDDLE) * 0.45, middle = min(y_mark + 44.0, FOOT + long_ - 24.0);
+		float one = y - middle - wave, two = y - middle + 13.0 - wave * 0.6 + (at.x - MIDDLE) * 0.8;
+		float broken = in_(abs(one) * 0.6 - 0.7) + in_(abs(two) * 0.6 - 0.5), hole = step(one, 0.0) * step(0.0, two);
+		glass = mix(glass, vec3(0.0, 0.004, 0.008), dark * hole * 0.9);
+		glass = mix(glass, vec3(0.62, 0.72, 0.77), dark * clamp(broken, 0.0, 1.0) * 0.8);
+		float jump = abs(at.x - MIDDLE - (abs(fract(y / 7.0) - 0.5) * 8.0 - 2.0));
+		glass += dark * spark * (vec3(0.85, 0.95, 1.0) * in_(jump * 0.7 - 0.8) * hole + vec3(0.16, 0.36, 0.50) * exp(-abs(y - middle + 5.0) / 14.0));
+	}
+
 	// The surface of the light, the shadow of the housing, and one sharp light on the glass.
 	glass = mix(glass, mix(light, vec3(1.0), 0.78), in_(abs(y - y_used + 1.0) - 1.0) * step(0.004, used) * (1.0 - dark));
 	glass *= 0.62 + 0.38 * smoothstep(0.0, 9.0, FOOT + long_ - y);
@@ -121,7 +133,7 @@ void fragment() {
 		vec2 leaf = lamp;
 		leaf.x *= mix(1.0, -1.0, turned); // the sign is never mirrored
 		float crack = dark * in_(abs(leaf.y - leaf.x * 0.5) - 1.1);
-		over(paint, mix(mix(mix(vec3(0.82, 0.93, 0.97), vec3(1.0, 0.80, 0.35), near), vec3(1.0, 0.95, 0.92), alarm), vec3(0.62, 0.30, 0.27), dark), in_(bolt(leaf / 0.66) * 0.66) * (1.0 - crack));
+		over(paint, mix(mix(mix(vec3(0.82, 0.93, 0.97), vec3(1.0, 0.80, 0.35), near), vec3(1.0, 0.95, 0.92), alarm), vec3(0.62, 0.30, 0.27), dark), in_(bolt(leaf / 0.76) * 0.76) * (1.0 - crack));
 	}
 
 	// How far the power goes: a collar of steel around it, with a point from outside.
