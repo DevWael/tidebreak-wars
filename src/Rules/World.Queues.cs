@@ -103,7 +103,7 @@ public sealed partial class World
         for (int i = 0; i < Count; i++)
         {
             _queuesUp[i] = false;
-            if (!Alive[i] || Kind[i] is Mover.Air or Mover.Fixed or Mover.Foot || !IsMoving(i) || _goal[i] == PathFinder.Safety || !Has(i, Wit.Queues) || Hurries(i)) continue;
+            if (!Alive[i] || Kind[i] is Mover.Air or Mover.Fixed or Mover.Foot || !IsMoving(i) || _goal[i] <= PathFinder.Safety || !Has(i, Wit.Queues) || Hurries(i)) continue;
             (_headX[i], _headY[i]) = WayOf(i);
             _queuesUp[i] = true;
             _rank[i] = RankOfWay(i);
