@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-One soldier with a rifle that reaches 105 m. Lying still for two seconds makes him invisible to anyone further than 20 m away, although each shot gives him away for a moment.
+The Longshot is a sniper whose rifle reaches 105 m. Lying still for two seconds makes him invisible to anyone further than 20 m away, although each shot gives him away for a moment.
 
 <br clear="right">
 
@@ -30,9 +30,9 @@ He can't shoot at tanks or ships at all. Trucks and other light vehicles he can 
 
 ## Where he goes
 
-High ground, with a long view and something between him and the enemy's vehicles. If there's a cliff in front of him they need to find the way round. He sees as far as he shoots by day, but at night his sight shrinks by almost a third and he'll want a [Gull Drone](Gull-Drone) to help.
+Put him on high ground with a cliff in front of him, so that vehicles have to find the way round. He sees as far as he shoots by day, but at night his sight shrinks by almost a third and he'll want a [Gull Drone](Gull-Drone) to help.
 
-One or two are plenty. When the shots start drawing attention, move him. A scout drone that sweeps the hill will find him, and with 130 health he won't last long after that.
+One or two are plenty. A scout drone that sweeps the hill will find him, so move him once his shots have drawn attention.
 
 ## Numbers
 

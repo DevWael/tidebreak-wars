@@ -23,7 +23,7 @@ Fifteen seconds without a turret is long enough to get a dozen tanks past it, an
 
 Usually the turret in your way. If the enemy is short of power, a power plant may be better, since most turrets need it, but a [Pillbox](Pillbox) or a [Siege Mortar](Siege-Mortar) will keep firing. A hacked extractor pays its income to you. A big weapon stops counting down.
 
-Have the attack ready before you start. The tanks should be driving when the link goes up, and not getting their orders then.
+Have the attack ready before you start. The tanks should already be driving when the link goes up.
 
 ![Hacker in battle](images/battle-hacker.webp)
 

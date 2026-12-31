@@ -2,7 +2,7 @@ You need fighters once the enemy has bombers, and this is NATO's usual one. Left
 
 ## How many
 
-One is rarely enough. It carries {kestrel.ammo} missiles, and all six together don't quite bring down an undamaged [[Nightjar]]. An [[Iron Zeppelin]] has {zeppelin.health} health so even five Kestrels can't finish it before they have to reload. Two at home are a sensible minimum, and three fill the field.
+One is rarely enough. It carries {kestrel.ammo} missiles, and all six together don't quite bring down an undamaged [[Nightjar]]. An [[Iron Zeppelin]] has {zeppelin.health} health, so even five Kestrels can't finish it before they have to reload. Keep at least two at home.
 
 The Soviet [[Comet]] is tougher, hits harder and wins one against one. It also costs {comet.cost} to your {kestrel.cost}, so at equal money it comes out about even. You're faster, and Afterburner gets a damaged Kestrel home when a Comet couldn't make it.
 

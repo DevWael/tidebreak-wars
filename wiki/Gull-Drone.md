@@ -16,12 +16,6 @@ Get one early. For 250 and six seconds in the [Barracks](Barracks) you find out 
 
 It sees 130 m, so you can fly past a base at a distance and still get a good look. Going straight over the middle usually costs you the drone. It has 120 health, and one squad with rifles needs about five seconds.
 
-<br clear="right">
-
-![Gull Drone up close](images/near-gull.webp)
-
-## Later on
-
 Park one behind your front. Artillery like the [Gun Truck](Gun-Truck) shoots further than it can see and needs somebody to spot for it.
 
 Full Sweep finds everything hidden within 60 m for eight seconds: submarines, a [Chameleon](Chameleon) pretending to be a rock, the copies an [Illusionist](Illusionist) makes. Spies are found without it if the drone passes within 35 m.
@@ -29,6 +23,10 @@ Full Sweep finds everything hidden within 60 m for eight seconds: submarines, a 
 A Gull that hovers nearby also clears mines, one a second. It's safer than sending [Engineers](Engineers) over the same ground.
 
 Don't fly it anywhere near a [Static](Static) or a [Hush](Hush). It slows to a crawl and falls down in about a quarter of a minute.
+
+<br clear="right">
+
+![Gull Drone up close](images/near-gull.webp)
 
 ![Gull Drone in battle](images/battle-gull.webp)
 

@@ -16,17 +16,15 @@ Half of all missiles aimed at your units go wide while a Hush is within 48 m of 
 
 Whether it's worth 900 depends on what you're facing. Against [Missile Teams](Missile-Team), [Hornets](Hornets) or [Drone Trucks](Drone-Truck) it saves you several tanks. Unguided rockets don't care about it, and that includes [Grenadiers](Grenadiers) and the [Thunderhead](Thunderhead). You'd want a [Lightkeeper](Lightkeeper) for those. The two work well in the same group.
 
-<br clear="right">
-
-![Hush up close](images/near-hush.webp)
-
-## Flying it
-
 Keep it above the middle of the army. It's much faster than the tanks below, so give it an escort order by right-clicking one of them, or it'll arrive first.
 
 The Hush flies at 14 m, too high for rifles and for the gun of a [Mule](Mule). Real anti-air and fighters are another matter, and it has only 320 health. A [Flak Tower](Flak-Tower) fires plain shells, which can't be jammed.
 
 At home it can guard a building from hackers. Nobody can break into anything that's inside the circle.
+
+<br clear="right">
+
+![Hush up close](images/near-hush.webp)
 
 ![Hush in battle](images/battle-hush.webp)
 

@@ -1,4 +1,4 @@
-Three soldiers for {riflemen.cost}, and the first thing you can train in the [[Barracks]]. You want them for one job in particular, which is shooting the rocket soldiers who would otherwise kill your tanks. A squad does four times as much damage to people as to a tank.
+You can train these three as soon as the [[Barracks]] is up, for {riflemen.cost} a squad. Their main job is shooting the rocket soldiers who would otherwise kill your tanks. A squad does four times as much damage to people as to a tank.
 
 They have to stop to fire. Send them ahead of the tanks with an attack-move, so that they're already shooting when the [[Halberd|Halberds]] come up behind them.
 
