@@ -35,7 +35,7 @@ public partial class Battle
         foreach (ShotView shot in Now.Shots)
         {
             if (shot.Gun != gun.Index || shot.Shooter != Now.Id[unit] || shot.Start < Now.Tick - 1 || found == rounds.Length) continue;
-            Vector3 mouth = Now.Type[unit] is var kind && !Match.World.Types[kind].IsBuilding && _units.MouthOf(unit, Match.World.Types[kind], found) is { } tube ? tube : from;
+            Vector3 mouth = Now.Type[unit] is var kind && !Match.World.Types[kind].IsBuilding && _units.MouthOf(unit, Match.World.Types[kind], gun, found) is { } tube ? tube : from;
             if (MissileModels.Shows(gun.Flight)) { var key = (shot.Gun, shot.Start, shot.From.X, shot.From.Z); _flying.TryAdd(key, new Flying { Muzzle = mouth, Last = mouth, Steep = flies ? 0.14f : 1, Target = target, Dress = dress, Seed = Random.Shared.NextSingle() }); }
             // On the target itself, unless it goes past.
             Vector3 aim = new Vector2(shot.To.X - to.X, shot.To.Z - to.Z).Length() < 1.6f ? to : shot.To with { Y = target >= 0 && Now.Kind[target] == Mover.Air ? to.Y : shot.To.Y + 0.4f };
