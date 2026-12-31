@@ -56,6 +56,32 @@ The processor needs 0.4 to 0.8 ms for a picture in which pages are painted, with
 
 **Seen on** Storm Coast, Northern Fjords, White Sea and Nile Delta, near and from the usual height. `tools/shaders.sh 2` finds no shader made in a battle at High.
 
+### The usual view, and the grass
+
+![Before and now](long-run/grass-and-usual.jpg)
+
+`game/ground_wide.gdshaderinc` gives the ground what one sees from 205 m. It is worked out once for each page (37 more looks at pictures for each point of a page), so a picture costs no more than before:
+
+- Open meadows are fresh green with bluish drifts, some houses wide. Dry grass has a cause: it stands on slopes and near what is bare, and its border is made of tufts. The brightness changes by some hundredths only.
+- Where the green ends, at a way, a yard or a beach, there is a trodden strip and a narrow dark seam on the green side. The ways themselves stay as light as they were. Each map builds its ways of another material, so the end of the green is what counts, not the name of the material.
+- The foot of a slope is darker, its upper edge lighter.
+- The highest water leaves a torn line of weed on open ground, and an older, thinner one above it.
+- Tracks (`Trails.cs`): each pass of a tank leaves about 20 of 255 for good (5 for each tick, about four ticks over a point), 88 at most, so ways that an army takes again and again are seen for the whole match. Not below the highest water: there the sea takes them. The trodden yards around buildings were there already.
+
+The simple renderer and a camera under water show the ground without these things.
+
+The tufts (`tools/blender/nature/others.py`, `meadow`, `bent`, `flowers`) were single triangles, 20 cm wide, and the flowers 30 cm stars. Now a leaf is two triangles with a narrow foot, a bow and a thin tip; the flowers have five petals, an eye and a stem, and are 17 cm wide. All of grass and flowers has 176,000 triangles; it had 177,000. `undergrowth.gdshader` gives the tufts the same kinds of green as the ground, a dark foot in the colour of the ground, and a wind that bends the tip and not the foot.
+
+A judge who did not know which picture was new gave the grass 6 (before: 3.5) and the usual view 6.5 (before: 6.5). What the judge named was repaired after that: tufts now grow from one root with a foot in the colour of the soil, the brown patches in open fields are gone. Nobody has judged that again; the goal is 8.
+
+**For who changes the painter:** Godot does not notice a change in a `.gdshaderinc` that `ground_paint.glsl` includes. Change the `.glsl` too, or delete its import. If it does not compile, the game shows the old ground without a word; the self-test (`wild`) looks for that now.
+
+### If painting does not work, and how to compare
+
+The game goes back to the old ground by itself when the painter does not compile, when it cannot be made ready, when the graphics card does not give the memory, and when it takes every order and yet paints nothing (the first page is looked at once for that). It writes one line about it and never tries again until the next start. Each of the four was forced here on Storm Coast with `--fail-paint=shader`, `pipeline`, `memory` and `empty`: each picture is the same as with the old ground, 0.00 of 255. What this does not find is a painter that paints something wrong.
+
+**On the Mac, in one minute:** `tools/play.sh -- --old-ground` plays with the old ground, `tools/play.sh` with the new one. Only the ground changes; the grass and the light are the same in both.
+
 ### Only the Mac can tell
 
 - How many ms the ground costs now: the row "ground" in [the table of the speed test](speed.md#the-table).
