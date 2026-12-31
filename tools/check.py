@@ -185,6 +185,15 @@ def pacing_checks():
         check(fast["first_strike"] >= 840, f"{faction}: superweapon at {pacing.mmss(fast['first_strike'])}, before 14:00")
 
 
+def wiki_check():
+    """The pages for players say what the tables say: tools/wiki.py."""
+    said = subprocess.run([sys.executable, ROOT / "tools/wiki.py", "--check"], capture_output=True, text=True)
+    lines = (said.stdout + said.stderr).strip().splitlines()
+    for line in lines[1:9] if said.returncode else []:
+        check(False, line)
+    check(said.returncode == 0 or len(lines) < 10, f"{len(lines) - 9} more in the wiki: python3 tools/wiki.py --check")
+
+
 if __name__ == "__main__":
     units, structures = data_checks()
     game_checks()
@@ -198,6 +207,7 @@ if __name__ == "__main__":
     voices = subprocess.run([sys.executable, ROOT / "tools/sounds/voices/missions.py", "check"], capture_output=True, text=True)
     check(voices.returncode == 0, voices.stderr.strip())
     pacing_checks()
+    wiki_check()
     for p in problems:
         print("PROBLEM", p)
     print(f"{len(problems)} problems")

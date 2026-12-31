@@ -63,6 +63,7 @@ public partial class SelfTest
             await CheckLanguageInBattle(tongue);
             await CheckLanguageOfHarbourAndBoons(tongue);
             await CheckLanguageOfMissions(tongue);
+            await CheckLanguageOfMouse(tongue);
             await CheckLanguageOfPad(tongue);
             await CheckLanguageOfMaps(tongue);
             await CheckLanguageOfFilm(tongue);
@@ -474,6 +475,54 @@ public partial class SelfTest
         await Frames(2);
     }
 
+    /// <summary>The page of the mouse with each choice, the sets of keys with own keys among them, and the question before they go.</summary>
+    private async Task CheckLanguageOfMouse(Language.Tongue tongue)
+    {
+        var wrong = new List<string>();
+        foreach (int size in (int[])[2, 4])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            for (int n = 0; n < 3; n++)
+            {
+                MouseWays.SetOrders(n == 1);
+                MouseWays.SetWheel(MouseWays.Wheels[n].Use);
+                MouseWays.SetTwice(MouseWays.Twices[n].Use);
+                MouseWays.SetSwipe(MouseWays.Swipes[n % 2].Use);
+                main.Preview("mouse");
+                await See($"mouse-{n}");
+            }
+            Keys.Set(Act.Stop, 0, Key.J);
+            main.Preview("orders");
+            await Frames(2);
+            Find<SettingsScreen>(main).Single(s => !s.IsQueuedForDeletion()).OpenKeys(Act.AttackMove);
+            await See("own-keys");
+            await Click(Find<Button>(main).First(b => b.Name == "KeySetManual").GetGlobalRect().GetCenter(), MouseButton.Left);
+            await See("own-keys-ask");
+            if (!Find<Button>(main).Any(b => b.Name == "Yes" && b.IsVisibleInTree())) wrong.Add("nobody asks before own keys go");
+            Keys.Use(KeySet.Standard);
+        }
+        MouseWays.SetOrders(false);
+        MouseWays.SetWheel(MouseWays.Wheels[0].Use);
+        MouseWays.SetTwice(MouseWays.Twices[0].Use);
+        MouseWays.SetSwipe(MouseWays.Swipes[0].Use);
+        Video.Set(Setting.InterfaceSize, 2);
+        string[] all = [.. wrong.Distinct()];
+        Check($"{tongue.English}: every text about the mouse and own keys fits", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
+        main.ShowHome();
+        await Frames(2);
+
+        async Task See(string what)
+        {
+            await Frames(4);
+            Look.Written.Clear();
+            await Frames(1);
+            string where = $"{what}, size {Video.Get(Setting.InterfaceSize)}";
+            wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
+            if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
+            Shoot($"{tongue.Id}-{what}{(Video.Get(Setting.InterfaceSize) == 4 ? "-large" : "")}");
+        }
+    }
+
     /// <summary>The pages about the controller while it is in use, so the signs of its buttons stand in the texts.</summary>
     private async Task CheckLanguageOfPad(Language.Tongue tongue)
     {
@@ -481,7 +530,7 @@ public partial class SelfTest
         foreach (int size in (int[])[2, 4])
         {
             Video.Set(Setting.InterfaceSize, size);
-            foreach (string page in (string[])["help", "keys", "pad", "pad-buttons"])
+            foreach (string page in (string[])["help", "keys", "pad", "pad-buttons", "pad-actions", "pad-place"])
             {
                 main.Preview(page);
                 await Frames(3);

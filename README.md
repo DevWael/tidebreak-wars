@@ -79,7 +79,7 @@ The game is made with Godot and C#. The rules are a library of their own without
 
 ## State
 
-A hobby project, made for fun and not for sale. Version 0.28. The game is played and tested every day, and it changes quickly. Saved matches and replays only open in the version that made them.
+A hobby project, made for fun and not for sale. Version 0.29. The game is played and tested every day, and it changes quickly. Saved matches and replays only open in the version that made them.
 
 ## Made by
 
@@ -87,4 +87,4 @@ A hobby project, made for fun and not for sale. Version 0.28. The game is played
 
 ## Thanks
 
-Music by Kevin MacLeod (CC BY 4.0). Flags from [country-flags](https://github.com/hampusborgos/country-flags). Some sounds from the Sonniss GDC bundles. The voices are made by a computer. The [whole list](docs/developers.md#sounds).
+Music by Kevin MacLeod (CC BY 4.0). Flags from [country-flags](https://github.com/hampusborgos/country-flags). Sounds made for this game. The voices are made by a computer. The [whole list](docs/developers.md#sounds).

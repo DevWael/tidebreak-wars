@@ -11,7 +11,7 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
     public const int High = 54;
     private float _shown = -1; // the money counts up and down, so that a change is seen
 
-    public Rect2 Frame => new(Hud.MapFrame.Position.X, Hud.MapFrame.End.Y + 2, Hud.MapFrame.Size.X, High);
+    public Rect2 Frame => new(Size.X - SteelConsole.Wide, Hud.MapFrame.End.Y + 2, SteelConsole.Wide, High);
 
     public override void _Process(double delta)
     {
@@ -19,8 +19,9 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         base._Process(delta);
     }
 
-    /// <summary>Where the bar of the power is, for the self-test.</summary>
-    public Rect2 PowerBar { get; private set; }
+    /// <summary>The card of the power, here and at its bar.</summary>
+    internal Tip OfPower(BaseView own) => own.DarkFor > 0 ? new Tip(T("A spy cut your power"), T($"Back in {Minutes(own.DarkFor + Tide.TicksPerSecond - 1)}")) : new Tip(own.LowPower ? T("Too little power") : T("Power"),
+        own.LowPower ? T($"{own.PowerUsed - own.PowerMade} too little. Half speed, turrets off. Build a power plant.") : T($"{own.PowerUsed} of {own.PowerMade} used."));
 
     protected override void Paint(Snapshot now)
     {
@@ -42,25 +43,18 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         else Part(0, power, "vent", $"{Mathf.RoundToInt(_shown):N0}", Kit.Title, lit ? alarm : Ink, stopped ? T("Work stopped") : $"+{own.Income:N0}", lit && stopped ? Bad : stopped ? Ink : Quiet,
             new Tip(T("Money"), (poor ? T("Not enough money. Work waits.") : Battle.Match.HasFields ? T("You earn it with vents, gold, oil and wrecks.") : T("You earn it with extractors on vents, and with wrecks.")) + held));
 
-        // One number: what is left, or in red what is missing: that is a state, and only as an alarm it moves. The bar below it says how much of what the plants make is used, and a line how far the power goes when it is not enough.
+        // One number: what is left, or in red what is missing: that is a state, and only as an alarm it moves. How much is made and used the bar beside the small map says: PowerBar.
         lit = low && Hud.Alarms.Lights(AlarmKind.Power);
         int spare = own.PowerMade - own.PowerUsed;
         string rest = $"{(spare < 0 ? "−" : "+")}{Math.Abs(spare)}"; // no text
-        Color colour = lit ? alarm : Quiet;
-        Part(power, army - power, "ability", rest, Kit.Text, lit ? alarm : low ? Bad : Ink, "", Quiet, new Tip(low ? T("Too little power") : T("Power"),
-            low ? T($"{-spare} too little. Half speed, turrets off. Build a power plant.") : T($"{own.PowerUsed} of {own.PowerMade} used.")), 24);
-        PowerBar = new Rect2(box.Position + new Vector2(power + 10, 36), army - power - 20, 8);
-        float most = Math.Max(1, Math.Max(own.PowerMade, own.PowerUsed));
-        DrawRect(PowerBar, new Color(1, 1, 1, 0.13f));
-        DrawRect(new Rect2(PowerBar.Position, PowerBar.Size.X * own.PowerUsed / most, PowerBar.Size.Y), colour);
-        if (low) DrawRect(new Rect2(PowerBar.Position.X + PowerBar.Size.X * own.PowerMade / most - 2, PowerBar.Position.Y - 3, 3, PowerBar.Size.Y + 6), lit ? Ink : Dark);
+        Part(power, army - power, "ability", rest, Kit.Text, lit ? alarm : low ? Bad : Ink, "", Quiet, OfPower(own));
         Part(army, box.Size.X - army, "tank", $"{own.Supply:N0}", Kit.Text, Ink, "", Quiet, new Tip(T("Army"), T("Size of your army. There is no limit.")));
 
         void Part(float left, float wide, string icon, string value, int size, Color ink, string about, Color quiet, Tip tip, float line = 26)
         {
             Vector2 at = box.Position + new Vector2(left + 8, 0);
             if (left > 0) Slab.Line(this, box.Position + new Vector2(left, 9), box.Position + new Vector2(left, High - 9));
-            if (about == "" && tip.Title == T("Army")) line = 34;
+            if (about == "") line = 34;
             Icon(this, icon, at + new Vector2(11, line - 8), 22, ink == Ink ? Quiet : ink);
             float room = wide - 38;
             while (size > Kit.Small && Wide(value, size, Title) > room) size--;

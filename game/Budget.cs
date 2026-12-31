@@ -12,7 +12,7 @@ namespace TidebreakWars.Game;
 public static class Budget
 {
     /// <summary>How often one point may look into a picture at most, with every branch taken. What is not named here may do it 12 times.</summary>
-    private static readonly Dictionary<string, int> Looks = new() { ["ground"] = 45, ["water"] = 32, ["dive_light"] = 17 /* only while a camera is in the water: 14 steps through the shafts of light */, ["wave"] = 18, ["unit"] = 9, ["building"] = 9, ["scenery"] = 3, ["effect"] = 2, ["own_paper"] = 50 /* a page of the menu, with no battle behind it */ };
+    private static readonly Dictionary<string, int> Looks = new() { ["ground"] = 46 /* worked out for each point: the simple renderer, and a camera under water; one more since the light from around */, ["ground_pages"] = 26, ["water"] = 32, ["dive_light"] = 17 /* only while a camera is in the water: 14 steps through the shafts of light */, ["wave"] = 18, ["unit"] = 10 /* 5 of them only on what is hit or burnt out */, ["building"] = 9, ["scenery"] = 3, ["effect"] = 4, ["own_paper"] = 50 /* a page of the menu, with no battle behind it */ };
     /// <summary>Triangles of the ground of a whole map, and of all plants, rocks and houses in the fullest view from the normal height.</summary>
     public const int Ground = 330_000, GroundShadow = 120_000, Scenery = 650_000;
     /// <summary>Triangles of one unit, squad member or building from near, and seen from far, when hundreds are on the screen.</summary>
@@ -96,10 +96,16 @@ public static class Budget
 
     private const string Loop = @"for \(int \w+ = 0; \w+ < (\d+); \w+\+\+\)\s*(\{?)";
 
-    private static string Whole(string code)
+    private static string Whole(string code, bool whole = true)
     {
-        code = Regex.Replace(code, "#include \"(.+?)\"", m => Whole(Godot.FileAccess.GetFileAsString(m.Groups[1].Value)));
+        code = Regex.Replace(code, "#include \"(.+?)\"", m => Whole(Godot.FileAccess.GetFileAsString(m.Groups[1].Value), false));
         code = Regex.Replace(code, @"#ifdef WITHOUT_.*?#endif", "", RegexOptions.Singleline); // only for the speed test
+        // The ground has two ways: the pages, or all of it for each point.
+        if (whole)
+        {
+            bool pages = code.Contains("#define PAGES");
+            code = Regex.Replace(code, @"#(ifdef|ifndef) PAGES(.*?)(?:#else(.*?))?#endif", m => pages == (m.Groups[1].Value == "ifdef") ? m.Groups[2].Value : m.Groups[3].Value, RegexOptions.Singleline);
+        }
         return Regex.Replace(code, "//.*", "");
     }
 

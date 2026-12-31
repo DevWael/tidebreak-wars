@@ -92,7 +92,7 @@ public partial class Range(Main main, string folder) : Node
     private async Task Frame() => await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
 
     /// <summary>The flattest dry place, or the most even deep one, far from both bases.</summary>
-    private static Vector2 Place(Map map, bool sea, float wide, float deep)
+    internal static Vector2 Place(Map map, bool sea, float wide, float deep)
     {
         (float best, Vector2 place) = (float.MaxValue, Vector2.Zero);
         for (float z = deep / 2 + 30; z < map.Height * 2f - deep / 2 - 30; z += 8)
