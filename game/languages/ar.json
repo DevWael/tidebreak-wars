@@ -616,7 +616,7 @@
   "Twice as fast for 6 seconds": "ضعف السرعة لمدة 6 ثوانٍ",
   "Hard to find for 10 seconds. Slow and cannot shoot": "اختفاء شبه تام لمدة 10 ثوانٍ، لكن ببطء وبلا إطلاق نار",
   "Finds hidden submarines and boats within 60 m for 8 seconds": "كشف الغواصات والزوارق المتخفّية في نطاق 60 مترًا لمدة 8 ثوانٍ",
-  "A hacked building cannot trace the hacker for 10 seconds": "لا يستطيع المبنى المخترَق تعقّب المخترِق لمدة 10 ثوانٍ",
+  "Only those close by find the hacker for 10 seconds": "لمدة 10 ثوانٍ لا يرى المخترِق إلا من كان قريبًا منه",
   "Takes 40% less damage and loads faster for 5 seconds": "تلقيم أسرع، وكل إصابة أخفّ بنسبة 40%، لمدة 5 ثوانٍ",
   "Makes 3 copies of units nearby for 25 seconds": "3 نسخ وهمية من الوحدات القريبة لمدة 25 ثانية",
   "Hides all units nearby for 18 seconds": "إخفاء كل الوحدات القريبة لمدة 18 ثانية",

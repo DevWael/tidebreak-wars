@@ -282,8 +282,11 @@ public static class Look
     }
 
     /// <summary>A panel in a steel frame.</summary>
-    public static void Box(CanvasItem on, Rect2 box, float strength = 1) =>
+    public static void Box(CanvasItem on, Rect2 box, float strength = 1)
+    {
+        if (strength > 0.98f) BehindPanels.Note(on, box);
         Pieces(box, FrameSide, Corner, Finer, (place, from) => on.DrawTextureRectRegion(Frame, place, from, new Color(1, 1, 1, strength)));
+    }
 
     /// <summary>Steel angles at the corners of a small plate, so that it belongs to the large ones.</summary>
     public static void Corners(CanvasItem on, Rect2 box, float strength = 1, float long_ = 9)

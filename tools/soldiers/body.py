@@ -36,7 +36,7 @@ class Man(kit.Forge):
 
     @contextmanager
     def just(self, which):
-        """Only one of the squad has it: 1, 2 or 3. 4: all but the first, 5: all but the second."""
+        """Only one of the squad has it: 1, 2 or 3. 4: all but the first, 5: all but the second, 6: the first and the fourth, 7: the fourth."""
         before, self.part = self.part, self.part % 100 + 100 * which
         yield self
         self.part = before
@@ -304,23 +304,73 @@ class Man(kit.Forge):
                         self.ball([side * 0.034, 0.145, 0.102], [0.0068, 0.0075, 0.0055], "pupil", 8, 5)
                         self.around([[side * 0.012, 0.166 - stern * 0.004, 0.107], [side * 0.036, 0.172, 0.103], [side * 0.058, 0.164, 0.084]], [0.0065, 0.0075, 0.005], brows, 6, toward=UP)
                         self.around([[side * 0.016, 0.156, 0.103], [side * 0.036, 0.159, 0.101], [side * 0.054, 0.153, 0.086]], [0.006, 0.006, 0.005], skin, 6, toward=UP)
-                        self.ball([side * 0.045, 0.098, 0.078], [0.024, 0.026, 0.022], skin, 8, 6)
+                        self.ball([side * 0.043, 0.104, 0.070], [0.032, 0.030, 0.026], skin, 8, 6)
             if ears and not mask:
                 for side in (-1, 1):
                     self.ball([side * 0.092, 0.135, -0.012], [0.012, 0.032, 0.022], skin, 6, 4)
             if hair:
                 self.hair(hair)
             if beard:
-                rows = [[[w * np.sin(u), y, -0.004 + d * np.cos(u)] for u in np.linspace(-1.75, 1.75, 9)] for y, w, d in ((0.006, 0.036, 0.094), (0.022, 0.066, 0.122), (0.052, 0.080, 0.128), (0.080, 0.087, 0.118), (0.118, 0.091, 0.078))]
-                rows = np.array(rows)
-                rows[3:, 2:7, 1] -= [[0.012, 0.020, 0.024, 0.020, 0.012], [0.032, 0.046, 0.048, 0.046, 0.032]]
-                self.cloth(rows, beard, 0.004, False, far=(0, 2, 4))
+                self.beard(beard)
             if glasses:
                 self.goggles(glasses)
             if mask == "cloth":
-                rows = [[[w * np.sin(u), y, -0.006 + d * np.cos(u)] for u in np.linspace(0, 2 * np.pi, 12, endpoint=False)] for y, w, d in ((-0.030, 0.076, 0.082), (0.020, 0.074, 0.106), (0.070, 0.084, 0.126), (0.112, 0.092, 0.122), (0.128, 0.093, 0.114))]
-                self.cloth(rows, "scarf", 0.007, True, far=(0, 2, 4))
+                self.mask()
                 self.eyes()
+
+    def beard(self, material="hair", long=0.0):
+        """On his cheeks and chin. long: how far it hangs down. Made at the head."""
+        rows = [[[w * np.sin(u), y - long * max(0, np.cos(u)) * (y < 0.05), -0.004 + d * np.cos(u)] for u in np.linspace(-1.75, 1.75, 9)] for y, w, d in ((0.006, 0.036, 0.094), (0.022, 0.066, 0.122), (0.052, 0.080, 0.128), (0.080, 0.087, 0.118), (0.118, 0.091, 0.078))]
+        rows = np.array(rows)
+        rows[3:, 2:7, 1] -= [[0.012, 0.020, 0.024, 0.020, 0.012], [0.032, 0.046, 0.048, 0.046, 0.032]]
+        self.cloth(rows, material, 0.004, False, far=(0, 2, 4))
+
+    def moustache(self, material="hair"):
+        for side in (-1, 1):
+            self.around([[0, 0.083, 0.116], [side * 0.022, 0.080, 0.113], [side * 0.046, 0.066, 0.096]], [(0.008, 0.007), (0.010, 0.008), (0.004, 0.004)], material, 6, toward=UP)
+
+    def mask(self, material="scarf"):
+        """A cloth over nose and mouth."""
+        rows = [[[w * np.sin(u), y, -0.006 + d * np.cos(u)] for u in np.linspace(0, 2 * np.pi, 12, endpoint=False)] for y, w, d in ((-0.030, 0.076, 0.082), (0.020, 0.074, 0.106), (0.070, 0.084, 0.126), (0.112, 0.092, 0.122), (0.128, 0.093, 0.114))]
+        self.cloth(rows, material, 0.007, True, far=(0, 2, 4))
+
+    def spectacles(self, frame="gunmetal"):
+        for side in (-1, 1):
+            ring = [[side * 0.037 + 0.023 * np.cos(a), 0.146 + 0.019 * np.sin(a), 0.121] for a in np.linspace(0, 2 * np.pi, 9)]
+            self.hose(ring, 0.0036, frame, 4)
+            self.disc([side * 0.037, 0.146, 0.1195], [0, 0, 1], 0.021, "visor", 8)
+            self.hose([[side * 0.060, 0.148, 0.120], [side * 0.094, 0.150, 0.030]], 0.0036, frame, 4)
+
+    def leaves(self, material="leaf", count=16, seed=1, wide=0.142, deep=0.162, top=0.312):
+        """Twigs behind the net of a helmet."""
+        rng = np.random.default_rng(seed)
+        for n in range(count):
+            u, t = n * 2.4 + rng.uniform(-0.3, 0.3), rng.uniform(0.25, 0.95)
+            if abs(np.sin(u)) < 0.30 and np.cos(u) > 0:
+                continue
+            r = np.cos(t * np.pi / 2) ** 0.7
+            at = np.array([wide * r * np.sin(u), 0.150 + (top - 0.150) * np.sin(t * np.pi / 2), -0.008 + deep * r * np.cos(u)])
+            out = unit(at - [0, 0.12, 0])
+            way = unit(out * 0.55 + rng.uniform(-1, 1, 3) * 0.8)
+            side, long = unit(np.cross(way, out)) * rng.uniform(0.012, 0.020), rng.uniform(0.050, 0.085)
+            a, b, c = at - out * 0.004, at + way * long * 0.5 + out * 0.012, at + way * long
+            self.solid([[a, b - side, c], [a, c, b + side], [a, c, b - side], [a, b + side, c]], material)
+
+    def heads(self, who, stern=0.0):
+        """One head for each man of a squad: who says whose it is (see just) and how it is built. From far away they share the usual one."""
+        with self.only(2, 3):
+            self.face(stern=stern)
+        with self.only(0, 1):
+            for which, build in who.items():
+                jaw, wide, chin, brows = dict(broad=(1.13, 1.04, 0.004, "hair"), lean=(0.90, 0.95, -0.004, "hair_fair"), old=(1.02, 0.99, 0.008, "hair_grey"))[build]
+                rings = [(y - (0.010 if build == "lean" and y < 0.05 else 0), w * (jaw if y < 0.08 else wide), f + (chin if y < 0.05 else 0), b) for y, w, f, b in HEAD_RINGS]
+                with self.just(which):
+                    self.face(stern=stern + (0.8 if build == "old" else 0), brows=brows, rings=rings)
+                    if build == "old":    # furrows beside nose and mouth, and across the brow
+                        with self.of(HEAD), self.turned(self.bones.neck, np.eye(3)), self.baked():
+                            for side in (-1, 1):
+                                self.hose([[side * 0.024, 0.104, 0.109], [side * 0.036, 0.080, 0.105], [side * 0.038, 0.060, 0.098]], 0.0028, "lip", 5)
+                            self.hose([[-0.045, 0.186, 0.096], [0, 0.190, 0.104], [0.045, 0.186, 0.096]], 0.0024, "lip", 5)
 
     def character(self, skin, brow, hair=None, rings=None, brows=(0.0, 0.0), smile=(0.0, 0.0), wide=0.028, lips="lip", nose=1.0, lash=0.0035):
         """The face of somebody whom one knows again: large eyes, strong brows and lips are shapes of their own, so they are left in the far model too.

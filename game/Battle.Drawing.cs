@@ -210,7 +210,7 @@ public partial class Battle
 
     // ---- Under water ----
 
-    private const float HiddenDepth = 3.0f, SilentDepth = 5.6f;     // m: only the tower looks out, or only its tip
+    private const float HiddenDepth = 2.0f, SilentDepth = 5.6f;     // m: the back just breaks the water, or only the tip of the tower looks out
     private readonly float[] _sunk = new float[Snapshot.Capacity];
     private readonly int[] _sunkId = new int[Snapshot.Capacity];
     private readonly double[] _swept = new double[Snapshot.Capacity];
@@ -293,10 +293,12 @@ public partial class Battle
         Fog?.Fade(delta);
         Spent.To(Spent.Part.Units);
         _units.Begin(Camera, delta);
+        DrawRest(delta);
         BeginAlive(level, delta);
         _buildings.Begin(Camera, delta);
         _work.Begin();
         _flags.Begin(Camera, delta);
+        _ensigns = 0;
         _domes.Begin(delta);
         _sailing.Begin(delta);
         _seaLife.Begin(delta);
@@ -320,6 +322,7 @@ public partial class Battle
             if (IsGiant(Match.World.Types[Now.Type[i]])) continue; // DrawGiants
             if (IsOfIsle(Match.World.Types[Now.Type[i]])) { if (Selected.Contains(i)) Ring(place, Vector3.Up, 15, 0.4f, new Color(1f, 0.5f, 0.3f, 0.95f)); continue; } // DrawIsle
             if (Now.Depths[i] != Depth.None) place.Y -= Sink(i, place, level, delta);
+            if (Dressing.Shows && Match.World.Types[Now.Type[i]].IsSnare) place.Y += Buoyed(place, level);
             // What swims and drives stands still on the ground.
             bool stands = kind == Mover.Hover && (Match.World.Types[Now.Type[i]] is { Stilts: true } || !Now.Afloat[i] && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Paves: true } && place.Y > level - 0.5f);
             if (kind is not (Mover.Tank or Mover.Foot or Mover.Air) && !stands) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
@@ -354,7 +357,7 @@ public partial class Battle
             _units.Draw(i, type, Now.Team[i], Now.Player[i], place, turn, heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? _footAt ??= FootAt : _footBeside ??= FootBeside : null, HurtLook(i));
             if (kind is Mover.Tank or Mover.Hover) DrawAlive(i, type, place, turn);
             if (kind == Mover.Foot) { DrawWarrior(i, type, place, heading, level, delta); DrawWork(i, type, delta); DrawSpy(i, place, heading); }
-            if (kind == Mover.Ship) { DrawVessel(i, type, place, heading, level, delta); DrawWave(i, type, place, heading, level, delta); }
+            if (kind == Mover.Ship) { DrawVessel(i, type, place, heading, level, delta); DrawWave(i, type, place, heading, level, delta); DrawEnsign(i, type, place); }
             if (type.Role == Role.Vehicle) DrawVehicle(i, type, place, level, delta);
             DrawUpgrades(i, type, place, heading, level, delta);
             DrawCompany(i, type, place, heading, level, delta);

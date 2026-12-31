@@ -12,6 +12,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))    # tools/models has a file ships.py too
 import details as d  # noqa: E402
 import paints
+import wear
 import model_parts as parts
 import soviet as so
 from kit import Forge
@@ -705,6 +706,7 @@ def pike():
     m = Forge(1024, 54)
     m.lighter = True
     m.dusty = False
+    m.worn = wear.ship(soot=[((0.46, 4.62, -3.55), 1.3), ((-0.46, 4.62, -3.55), 1.3), ((0, 4.5, 9.2), 0.8)])
     #      z     half width, top, bottom
     form = [(-10.60, 0.42, 2.50, 1.55), (-9.6, 0.80, 2.85, 1.15), (-8.0, 1.36, 3.28, 0.62), (-5.6, 1.86, 3.60, 0.18), (-2.4, 2.10, 3.72, 0.0), (1.4, 2.14, 3.74, 0.0), (4.6, 1.96, 3.68, 0.10),
             (7.2, 1.60, 3.48, 0.45), (9.0, 1.20, 3.20, 0.90), (10.3, 0.84, 2.92, 1.35), (11.0, 0.48, 2.66, 1.75), (11.2, 0.16, 2.42, 2.0)]
