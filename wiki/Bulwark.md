@@ -16,15 +16,13 @@
 
 The Bulwark is what a Soviet army is built around. No NATO tank has as much health, and its two guns are good against everything that drives or sails. It is slow, though, so you have to decide early where you want it.
 
-You need [Tech Works](Tech-Works) before the [Foundry](Foundry) will make one.
-
 <br clear="right">
 
 ![Bulwark up close](images/near-bulwark.webp)
 
 ## Getting close
 
-Its guns reach 52 m, a little less than a [Halberd](Halberd) and a lot less than a Halberd that has locked itself down. Ram Speed is the answer to that. For four seconds the tank is much faster and takes 30% less damage, which is enough to cross nearly 40 metres. Left alone the crew uses it when they see fit, but it's worth saving for the stretch where you're being shot at and can't shoot back.
+Its guns reach 52 m, a little less than a [Halberd](Halberd) and a lot less than a Halberd that has locked itself down. Ram Speed is the answer to that. For four seconds the tank is much faster and takes 30% less damage, which is enough to cross nearly 40 metres. Use it on the stretch where you're being shot at and can't shoot back yet.
 
 Come with a group and spread it out before you arrive. A [Longhorn](Longhorn) can put one shot through every tank that stands in a line.
 

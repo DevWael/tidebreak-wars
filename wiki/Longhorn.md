@@ -32,11 +32,11 @@ Buildings in a street work too, though they take a quarter less damage.
 
 ## Charging
 
-It has to stand still for two seconds before each shot, and whoever it's aiming at sees a red line and where it's coming from. Fast vehicles drive off the line. If you're moving it about all the time it never fires.
+It has to stand still for two seconds before each shot, and the enemy sees a red line that shows where it's coming from. If you keep moving it about, it never fires.
 
 With 1,100 health it's weaker than a Halberd, and the rail gun is a waste on soldiers. A squad of rocket soldiers that reaches it wins. Keep [Riflemen](Riflemen) or [Exo Rangers](Exo-Ranger) near.
 
-When you're on the wrong end of the red line, drive sideways straight away, all of you, in different directions.
+When the red line points at you, it follows the unit it's aimed at, and only getting out of range or out of sight helps that one. The others should drive out from in front of it and behind it.
 
 ## Numbers
 

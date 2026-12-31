@@ -2,4 +2,4 @@ China's own turret fires sixteen small rockets at a time, at the ground or into 
 
 At {firework-battery.range} it reaches further than a [[Halberd]] can even with Lock Down, though tanks don't take much harm from it. Soldiers do. Against aircraft it has about half the punch of a [[Flak Tower]], so build one of those as well once bombers appear.
 
-Nothing within 8 m of it can be hit. A [[Pillbox]] beside it covers both that and the tanks.
+Put a [[Pillbox]] beside it for the tanks.

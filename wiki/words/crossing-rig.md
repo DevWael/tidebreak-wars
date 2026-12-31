@@ -2,9 +2,9 @@ Tanks within {crossing-rig.carries} m of a parked Crossing Rig don't drown. Its 
 
 ## Staying out over high water
 
-Drive the Rig with your attack and stop it in the middle of the tanks while the ground is still dry. Once the water is up, no tank can get onto the floats any more. Then leave it alone. The moment you order it somewhere else, everything around it is in the sea.
+Drive the Rig with your attack and stop it in the middle of the tanks while the ground is still dry. Once the water is up, no tank can get onto the floats any more. Then leave it alone, because the floats come in as soon as you order it somewhere else.
 
-When the water goes out again your army is already on the enemy's doorstep. In the meantime it's a cluster of targets that can't move, so it needs anti-air and shouldn't be within range of artillery. A few [[Noonday|Noondays]] next to it keep NATO's ships away.
+When the water goes out again your army is already on the enemy's doorstep. In the meantime nobody there can move, so bring anti-air and stay out of range of artillery. NATO's ships will come for you too if they aren't kept busy.
 
 ## The other jobs
 

@@ -32,9 +32,9 @@ They're also good at clearing soldiers off a hill. At 54 m they outrange [Conscr
 
 ## What stops them
 
-Tanks do. The cannon fires explosive shells that lose half their damage against heavy armour. If a [Bulwark](Bulwark) shows up, jump back over the cliff, where it can't follow.
+Send them away from tanks. The cannon fires explosive shells that lose half their damage against heavy armour. If a [Bulwark](Bulwark) shows up, jump back over the cliff, where it can't follow.
 
-Flames are worse than anything else for them. A [Stoker](Stoker) has to get within 24 m, though, so you'll see him coming.
+Flames are worse than anything else for them. A [Stoker](Stoker) has to get within 24 m, though, so shoot first.
 
 ## Numbers
 

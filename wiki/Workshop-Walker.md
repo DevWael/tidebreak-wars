@@ -13,7 +13,7 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-Put a Workshop Walker behind your tanks and they mend while they fight. Everything within 24 m except soldiers gets back 1.5% of its health each second, and several damaged tanks are repaired at once at no extra cost.
+Put a Workshop Walker behind your tanks and they mend while they fight. Every vehicle within 24 m gets back 1.5% of its health each second, and several damaged tanks are repaired at once at no extra cost.
 
 For a [Panther](Panther) that's about 20 health a second. It won't save one that three [Bulwarks](Bulwark) are shooting at. The gain comes between fights, when a battered group is fit again in under a minute without going home. Two walkers add up, and with eight or more tanks the second is worth buying.
 
@@ -31,7 +31,7 @@ The ability sets up a [Field Turret](Field-Turret) for 50 seconds and is ready a
 
 It has 850 health and no weapon, and anyone sensible goes for it first. Keep a rank of tanks between it and the enemy, and watch for jets and fast raiders coming round the back.
 
-At 6 m/s it's slower than the Panthers it follows. When you retreat before the tide, send it off first. The legs look as if they could wade, but it drowns where a tank does. Only the [Strider](Strider) can walk through the sea.
+At 6 m/s it's slower than the Panthers it follows. When you retreat before the tide, send it off first. The legs look as if they could wade, but it drowns where a tank does. The [Strider](Strider) is the one that can walk through the sea.
 
 It can't repair itself. Another walker can.
 

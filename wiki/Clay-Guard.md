@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-Three walking clay statues with crossbows, sold as one vehicle for 1,100. They walk slightly faster than soldiers, shoot 52 m and are good against both people and light vehicles. Use them as the front rank of a Chinese army, with [Conscripts](Conscripts) behind.
+Clay Guards are three walking statues with crossbows, bought as one vehicle for 1,100. They walk slightly faster than soldiers, shoot 52 m and are good against both people and light vehicles. Use them as the front rank of a Chinese army, with [Conscripts](Conscripts) behind.
 
 Tanks can't drive over them, which is the usual way a [Halberd](Halberd) deals with people. A [Mesmer](Mesmer) can't take them over and a [Magnet Crane](Magnet-Crane) can't pull them.
 
-Their armour counts as light, though, so rockets hurt them as much as they'd hurt a truck. Artillery is worse still because one shell reaches all three. Spread several groups out when you're holding a road, and don't leave them facing heavy tanks alone. Those are what [Grenadiers](Grenadiers) are for.
+Their armour counts as light, though, and rockets hurt them as much as they'd hurt a truck. Their crossbows don't do much to heavy tanks either, so keep some [Grenadiers](Grenadiers) close. In test matches it was mostly [Chameleons](Chameleon) and [Hammerheads](Hammerhead) that destroyed them.
 
 They can swim, slowly and without shooting. Although they walk, they don't fit into houses, and repairs happen at the [Foundry](Foundry) and not the [Drill Hall](Drill-Hall).
 

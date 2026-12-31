@@ -20,6 +20,6 @@ If you don't know, take the **repair drop** first. Among computers it was the on
 
 **Smoke** pays off if you attack turrets a lot. Put it right in front of them just before your tanks drive in, and leave gaps for your own artillery, which can't see through it either. The **air photo** finds units hiding in a wood and makes them take more damage for 15 seconds, so have something ready to shoot.
 
-For the second choice, **Hold the tide** is the strange one. It stops the sea for 30 seconds for both sides. Use it to get an army home over the flats, or to keep a fleet stuck outside a little longer. Just check first that it doesn't help the other side more.
+For the second choice, **Hold the tide** is the strange one. It stops the sea for 30 seconds for both sides. Use it to get an army home over the flats, or to keep a fleet stuck outside a little longer. Check first that it doesn't help the other side more.
 
 **Power cut** switches off turrets for 12 seconds, and it takes two seconds to start working. Click when your tanks are almost in range. **Full speed** also doubles the rate of fire, so it's as good at the start of a fight as for getting away from one. **Paratroops** are two rifle squads and two with rockets. They're too few for a base, but plenty for an extractor nobody is guarding.

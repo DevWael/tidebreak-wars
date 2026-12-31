@@ -15,9 +15,9 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-Until it fires, a Pike in deep water can only be found by enemies within 15 m or by sonar. That lets a boat for 1,100 sit in the entrance of a bay and wait for ships that cost far more.
+Until it fires, a Pike in deep water can only be found by enemies within 15 m or by sonar. So a boat for 1,100 can sit in the entrance of a bay and wait for ships that cost far more.
 
-Put it where they have to pass and leave it alone. It fires two torpedoes together, and three such volleys sink a [Lamplighter](Lamplighter). A hit gives its position away for three seconds. Silent Running hides it again at once and halves the distance at which it can be found, but it's slow and can't shoot for those ten seconds, so use it to get away.
+It fires two torpedoes together, and three such volleys sink a [Lamplighter](Lamplighter). A hit gives its position away for three seconds. Silent Running hides it again at once and halves the distance at which it can be found, but it's slow and can't shoot for those ten seconds, so use it to get away.
 
 <br clear="right">
 
@@ -25,7 +25,7 @@ Put it where they have to pass and leave it alone. It fires two torpedoes togeth
 
 ## Who finds it
 
-The [Coxswain](Coxswain) is built for this, with good sonar and charges that do double damage to submarines. A [Moray](Moray) hears a Pike long before the Pike hears it, and two of them sink it with one volley. Lamplighters, [Harpoon Piers](Harpoon-Pier) and naval yards also listen, and a [Gull Drone](Gull-Drone) on a full sweep sees straight down through the water. If a small drone starts circling over your boat, move.
+The [Coxswain](Coxswain) is built for this, with good sonar and charges that do double damage to submarines. A [Moray](Moray) hears a Pike long before the Pike hears it, and two of them sink it with one volley. Lamplighters, harpoon piers and naval yards also listen, and a [Gull Drone](Gull-Drone) on a full sweep sees straight down through the water.
 
 ![Pike in battle](images/battle-pike.webp)
 
@@ -33,7 +33,7 @@ The [Coxswain](Coxswain) is built for this, with good sonar and charges that do 
 
 Unlike the Moray, a Pike can shoot at the shore. It has to surface for that and stays up for five seconds after each shot. It won't do it unasked when it could be hiding, so give an attack order. 64 m isn't enough to reach most bases, but tanks and extractors near the beach are fair game once no warships are left.
 
-At low water most of the sea is too shallow to dive in, and a surfaced Pike is a slow boat with a small gun. The crew heads for deep water by itself when the tide goes out, if there is any close by.
+It needs two and a half metres of water to dive. When the tide goes out the crew heads for deep water by itself, if there is any close by.
 
 ## Numbers
 

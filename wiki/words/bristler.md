@@ -1,6 +1,6 @@
-Your fleet needs one of these as soon as aircraft or missiles show up, because no other Soviet warship can shoot upwards. The Bristler hits planes and drones out to {bristler.range} and picks missiles and rockets out of the air within {bristler.guards} m, whoever they were meant for.
+Your fleet needs one of these as soon as aircraft or missiles show up, because the other Soviet ships can't shoot upwards. The Bristler hits planes and drones out to {bristler.range} and picks missiles and rockets out of the air within {bristler.guards} m, no matter who they were meant for.
 
-It's no use against ships. Forty barrels all point at the sky and not one can be lowered, so keep it in the middle of the group with [[Splinter|Splinters]] or a [[Groundswell]] around it. Torpedoes and shells get through too. A [[Moray]] will sink it without any trouble if nobody is hunting submarines.
+It's no use against ships. Keep it in the middle of the group with [[Splinter|Splinters]] or a [[Groundswell]] around it. Torpedoes and shells get through too. A [[Moray]] will sink it without any trouble if nobody is hunting submarines.
 
 ## How many
 

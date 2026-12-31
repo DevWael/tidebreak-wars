@@ -18,7 +18,7 @@ The Pharos burns one target at a time and gets hotter for as long as it stays th
 
 It reaches 80 m and sees 170 m, so it doubles as an early warning at sea. A [Solar Ibis](Solar-Ibis) circling nearby adds 22% to its range, and a second one the same again, which puts it out of reach of nearly everything.
 
-Aircraft are its weak spot, since it can't aim up. Build a [Flak Tower](Flak-Tower) beside it before you spend 1,750 here.
+It costs 1,750 and can't aim at aircraft, so it wants a [Flak Tower](Flak-Tower) beside it.
 
 <br clear="right">
 

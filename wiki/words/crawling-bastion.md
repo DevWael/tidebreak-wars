@@ -4,9 +4,9 @@ Send it to high ground with a vent or gold nearby and use its button to unfold. 
 
 ## The drive
 
-It has no weapon and does {crawling-bastion.speed}, so clear the way first and give it a few [[Bulwark|Bulwarks]]. NATO's [[Base Carrier]] is a little faster and noticeably weaker. Neither can swim, and an [[Oxcart]] won't take them, so check that the crossing stays dry for as long as you need. A vehicle that arrives damaged becomes a building that is just as damaged.
+It has no weapon and does {crawling-bastion.speed} and should never travel without a few [[Bulwark|Bulwarks]]. NATO's [[Base Carrier]] is a little faster and noticeably weaker. Neither can swim, and an [[Oxcart]] won't take them, so check that the crossing stays dry for as long as you need.
 
-Have the money for a [[Pillbox]] ready when it unfolds. A lonely main building with nothing next to it is easy to shoot down, and below a quarter of its health it can be captured.
+Have the money for a [[Pillbox]] ready when it unfolds.
 
 ## As a reserve
 

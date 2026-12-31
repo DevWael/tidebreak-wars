@@ -2,7 +2,7 @@ For {sky-carrier.cost} you get a flying airfield with four small jets, the Wrens
 
 ## Where to keep it
 
-The jets do the work, so hold the carrier well behind your tanks. Left alone it tries to keep that distance by itself and backs away from what can shoot it. At {sky-carrier.speed} it can't run from anything that flies.
+The jets do the work, so hold the carrier well behind your tanks. Left alone it tries to keep that distance by itself and backs away from what can shoot it. At {sky-carrier.speed} it can't get away from fighters.
 
 It has {sky-carrier.health} health, as much as a [[War Hangar]], but several fighters together get through that quickly. Its own guns only reach {sky-carrier.range} and don't do much. Keep two [[Kestrel|Kestrels]] close by. If the carrier falls, the Wrens go with it.
 
@@ -12,4 +12,4 @@ It wears an army down. Wrens hit tanks, ships and aircraft about equally well, a
 
 Bases with proper anti-air are the wrong target. A [[Flak Tower]] reaches {flak-tower.range}, nearly as far as the jets fly, and in test matches the carrier took almost nothing from a base that had two of them. Break those with [[Arrow|Arrows]] first.
 
-Since it hovers, it can also wait over open sea, where tanks and soldiers with rockets can't follow.
+It can also wait over open sea, where the only things that can come after it are aircraft and ships.

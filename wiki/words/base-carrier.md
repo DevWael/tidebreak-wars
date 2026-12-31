@@ -10,6 +10,6 @@ The damage it takes on the road stays with it. A Carrier that arrives with half 
 
 ## Folding up again
 
-You can pack it in at any time unless the sea is about to arrive. Everything you've built around it stays where it is.
+You can pack it up at any time unless the sea is about to arrive. Everything you've built around it stays where it is.
 
 A Base Carrier also keeps you in the match when all your other buildings are gone, so sending one to a quiet corner is a decent plan when things look bad.

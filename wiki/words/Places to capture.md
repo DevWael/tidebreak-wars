@@ -17,7 +17,7 @@ Soldiers have to stand within 16 m for 12 seconds. Engineers do it in 4. Vehicle
 
 The place then helps your whole team. It can't be sold or destroyed, only taken away again, and a squad left behind will at least keep a lone enemy squad from doing that quietly.
 
-Most oil rigs stand on low ground. You can walk to them at low water, and at high water they're surrounded by sea, which protects whoever got there first.
+Most oil rigs stand on low ground. You can walk to them at low water, and at high water they're surrounded by sea, which protects the side that got there first.
 
 ## Forts
 

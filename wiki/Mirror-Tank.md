@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-Build Mirror Tanks when the enemy is NATO. 75% of every beam, energy bolt or lightning strike goes back to whoever fired it, and that covers the [Halberd](Halberd), the [Skiff Lancer](Skiff-Lancer), the [Sentinel Turret](Sentinel-Turret), the [Lens Tower](Lens-Tower) and the [Refractor](Refractor).
+Build Mirror Tanks when the enemy is NATO. 75% of every beam, energy bolt or lightning strike goes straight back to the shooter, and that covers the [Halberd](Halberd), the [Skiff Lancer](Skiff-Lancer), the [Sentinel Turret](Sentinel-Turret), the [Lens Tower](Lens-Tower) and the [Refractor](Refractor).
 
 A Halberd shooting at one does more harm to itself than to the mirror. It makes no difference how far away it is, so Lock Down doesn't help it either.
 
@@ -32,7 +32,7 @@ Against another Soviet country you'll mostly meet guns and rockets, and then a [
 
 ## Using it
 
-Lead with it and let the lasers open fire. Its own gun is weaker than a Bulwark's, so much of the damage it does is reflected. In matches between computers it earned back its price almost exactly, which is good for something that stands in front.
+Lead with it and let the lasers open fire. Its own gun is weaker than a Bulwark's, so much of the damage it does is reflected. In matches between computers it earned back its price almost exactly.
 
 ## Numbers
 

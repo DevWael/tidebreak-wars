@@ -34,7 +34,7 @@ Turn back in time as well. If the attack fails, the road home is gone unless the
 
 ## In a fight
 
-It's a solid tank otherwise, with 1,650 health and a gun nearly as good as a Halberd's. Each hit slows the target a little. It takes many to freeze something, so don't count on that from one alone. Aircraft are the main worry, [Hammerheads](Hammerhead) above all.
+It's a solid tank otherwise, with 1,650 health and a gun about as good as a Halberd's. Each hit slows the target a little. It takes many to freeze something, so don't count on that from one alone. Aircraft are the main worry, [Hammerheads](Hammerhead) above all.
 
 ## Numbers
 

@@ -16,7 +16,7 @@
 
 Keep it moving. At speed the Ricochet rises onto two wings, and torpedoes, harpoons and snares pass underneath. The moment it stops it's an ordinary thin boat with 1,000 health.
 
-At 15 m/s no other warship catches it. That makes it a good answer to a [Pike](Pike), which has nothing left but its small deck gun and has to surface to use it. You'll still want a [Coxswain](Coxswain) or [Lamplighter](Lamplighter) to find submarines, because the Ricochet has no sonar.
+At 15 m/s no other warship catches it. That makes it a good answer to a [Pike](Pike), which has only its small deck gun left and must surface to use it. You'll still want a [Coxswain](Coxswain) or [Lamplighter](Lamplighter) to find submarines, because the Ricochet has no sonar.
 
 <br clear="right">
 
@@ -30,7 +30,7 @@ Give it move orders, several in a row with **Shift**, and let it shoot in passin
 
 A [Pillbox](Pillbox) reaches slightly further than its 60 m and will sink it if you hang about. The wings don't help against sea mines either.
 
-When the tide goes out it needs a long, wide channel or a way home. In a narrow one it has to slow down, and then everything hits it.
+When the tide goes out it needs a long, wide channel or a way home. In a narrow one it runs out of room and stops, and then everything hits it.
 
 ![Ricochet in battle](images/battle-ricochet.webp)
 

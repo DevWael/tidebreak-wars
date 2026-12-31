@@ -17,7 +17,7 @@
 
 A land battleship on four tracks, with three big guns for the ground and six small ones for the sky. You can only have one at a time and it costs 5,600, which is more than four [Bulwarks](Bulwark).
 
-For a plain exchange of fire you'd be better off with the four, which have more health between them and do about twice the damage. The reason to buy a Colossus is its reach. At 70 m it hits tanks and a [Pillbox](Pillbox) before they can answer, and unlike a Bulwark it can shoot at jets. It fires at one target at a time, though, so a few bombers together with a tank attack will overload it.
+For a plain exchange of fire you'd be better off with the four, which have more health between them and do about twice the damage. The reason to buy a Colossus is its reach. At 70 m it hits tanks and a [Pillbox](Pillbox) before they can answer, and unlike a Bulwark it can shoot at jets. It only fires at one target at a time, though.
 
 <br clear="right">
 
@@ -25,17 +25,15 @@ For a plain exchange of fire you'd be better off with the four, which have more 
 
 ## Moving it
 
-At 3.6 m/s this is the slowest tank in the game. It drowns like any other, and no landing ship will take it. Keep it to high ground, or send it across in the first minute of low water and not later. Even then it needs somewhere dry on the far side, because it won't be coming home on the same tide. Start its retreat long before everyone else's.
+At 3.6 m/s this is the slowest tank in the game. It drowns like any other, and no landing ship will take it. Keep it to high ground, or send it across in the first minute of low water and not later. Start its retreat long before everyone else's.
 
-A place it can hold for a long time suits it best, such as the ramp to your base or a vent on high ground that you both want.
+A place it can hold for a long time suits it best, such as the ramp to your base.
 
 ![Colossus in battle](images/battle-colossus.webp)
 
 ## Keeping it in one piece
 
-Two crews of [Sappers](Sappers) should follow it everywhere. Their Field Workshop gives back about a third of its health in eight seconds, even in the middle of a fight, and on something with 5,400 health that's a lot. Put a [Static](Static) next to it if the other side has [Missile Teams](Missile-Team), and [Conscripts](Conscripts) around it against [Grenadiers](Grenadiers).
-
-It can't be hypnotised by a [Mesmer](Mesmer) or pulled by a [Magnet Crane](Magnet-Crane). Bombers are the usual end of it, so keep [Comets](Comet) at home while it's out.
+Two crews of [Sappers](Sappers) should follow it everywhere. Their Field Workshop gives back about a third of its health in eight seconds, even in the middle of a fight, and on something with 5,400 health that's a lot. Put a [Static](Static) next to it if the other side has [Missile Teams](Missile-Team), and [Conscripts](Conscripts) around it against [Grenadiers](Grenadiers). Bombers are the usual end of it, so keep [Comets](Comet) at home while it's out.
 
 ## Numbers
 

@@ -26,7 +26,7 @@ Behind a hill, or at least out of [Conscripts](Conscripts)' range. Parked, it ca
 
 For a planned attack, land it with the army before you go, let it top everyone up, then have it drop the crate where the shooting will be and fly off.
 
-[Steppe Raiders](Steppe-Raider) repair themselves, so the Stork is more use to [Wagon Forts](Wagon-Fort). They sit still in one place, and faster reloading helps them more than anything. One is plenty for most armies. The second 750 is usually better spent on another wagon.
+[Steppe Raiders](Steppe-Raider) repair themselves, so the Stork is more use to [Wagon Forts](Wagon-Fort). They stand still, and a Stork parked in the middle keeps them repaired and firing faster. One is plenty for most armies. The second 750 is usually better spent on another wagon.
 
 ![Stork in battle](images/battle-stork.webp)
 

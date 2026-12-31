@@ -30,9 +30,9 @@ Because it opens for the first squad it meets, a Turtle sent at the power plants
 
 ## Across the water
 
-It swims at 60% of its speed and takes a quarter more damage there. It's a slow crossing, but nothing drowns, and most players only guard the beach against boats.
+It swims at 60% of its speed and takes a quarter more damage there. It's a slow crossing, best made where there are no turrets on the shore.
 
-[Hammerheads](Hammerhead) kill more of them than anything else. It has no answer to aircraft, open or shut, so clear the sky or take [Conscripts](Conscripts) along at a safe distance behind it.
+[Hammerheads](Hammerhead) kill more of them than anything else. It can't shoot at aircraft, but [Conscripts](Conscripts) following at a distance can.
 
 ## Numbers
 

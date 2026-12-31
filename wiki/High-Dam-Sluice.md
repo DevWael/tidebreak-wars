@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-The High Dam sends a wave 110 m wide and up to 240 m inland. Every land unit in its way that isn't on high ground takes 1,500 damage, enough for any NATO tank you'll meet short of a giant. Yours too, if they're there.
+The High Dam sends a wave 110 m wide that runs for 240 m. Tanks and soldiers in its way take 1,500 damage unless they're on high ground, which is enough for a [Halberd](Halberd) or a [Panther](Panther). Yours aren't spared.
 
 You click twice: where it starts and which way it runs. It always begins in the sea nearest to your first click. The wave rides on top of the water, so at high water it climbs further up the slopes, and at low water you catch the army that's crossing.
 
-It's a poor choice against buildings on sea legs, which let more than half of it through, and ships mostly ride over it.
+It's a poor choice against buildings on sea legs, which take only about half of it, and ships take a third.
 
 Against you, 12 seconds is enough to drive uphill if you were already near a slope. A ridge between you and the sea stops the wave.
 

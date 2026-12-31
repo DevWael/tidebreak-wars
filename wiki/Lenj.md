@@ -28,7 +28,7 @@ The boats have 150 health and a short range. Left alone they stay around her. Yo
 
 Keep her at the back, then. [Lamplighters](Lamplighter) and [Morays](Moray) go for her, and she can't do anything about submarines or aircraft. A [Pike](Pike) and a [Bristler](Bristler) cover those two.
 
-It's a good ship for a long siege and a poor one for a quick raid at 6.6 m/s.
+At 6.6 m/s she's too slow for raids.
 
 ![Lenj in battle](images/battle-lenj.webp)
 

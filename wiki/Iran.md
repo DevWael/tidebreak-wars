@@ -10,7 +10,7 @@
 <tr><td><b>Upgrade</b></td><td>Wing Drones<br><sub>A small drone flies beside each vehicle and shoots too</sub></td></tr>
 </table>
 
-Iran's army comes in small pieces from several directions. [Drone Trucks](Drone-Truck) and [Hornets](Hornets) cost 15% less than they'd cost anyone else and hovercraft 8% less. For the front it has the [Mirror Tank](Mirror-Tank), which throws laser fire back at whoever shot. It's a good choice against NATO and an awkward one if you'd rather look after a single army.
+Iran's army comes in small pieces from several directions. [Drone Trucks](Drone-Truck) and [Hornets](Hornets) cost 15% less than they'd cost anyone else and hovercraft 8% less. For the front it has the [Mirror Tank](Mirror-Tank), which throws laser fire back at the shooter. It's a good choice against NATO and an awkward one if you'd rather look after a single army.
 
 You start as an ordinary Soviet player. The [Falcon Loft](Falcon-Loft) only needs a [Foundry](Foundry), but the rest takes [Tech Works](Tech-Works), usually some time after minute eight.
 
@@ -40,7 +40,7 @@ Everything else comes from the [Soviet Union list](Soviet-Union).
 
 <img align="left" src="images/commander-iran.webp" width="220" alt="Golnar Karvandi">
 
-Golnar Karvandi wears a white feather on her coat and speaks in riddles. She raids several vents at once and splits her attacks into as many as three groups. From Hard upwards the raids are larger and there are more scout drones watching you.
+Golnar Karvandi wears a white feather on her coat and speaks in riddles. She raids several vents at once and splits her attacks into as many as three groups. From Hard upwards she raids in bigger groups and flies an extra scout drone.
 
 *"My father kept pigeons. He says this is the same, with more paperwork."*
 
@@ -48,7 +48,7 @@ Golnar Karvandi wears a white feather on her coat and speaks in riddles. She rai
 
 ## Playing Iran
 
-Drone Trucks shoot over cliffs and houses, so park them where tanks can't get at them and put Mirror Tanks on the road in between. Several trucks on one target matter more than several targets, since a single [Lightkeeper](Lightkeeper) can burn all four drones from one truck.
+Drone Trucks shoot over cliffs and houses, so park them where tanks can't get at them and put Mirror Tanks on the road in between. Give several trucks the same target, since a single [Lightkeeper](Lightkeeper) can burn all four drones from one of them.
 
 Hunt lasers and jammers before you commit to a [Simurgh](Simurgh) or empty the [Drone Hive](Drone-Hive).
 
@@ -56,7 +56,7 @@ With hovercraft at a discount, a handful of [Mules](Mule) can keep two distant v
 
 ## Playing against Iran
 
-Leave a couple of units at every vent and keep the rest together. None of her groups is strong, and her own base is often thinly held because they're all out. That's the moment to go there.
+Leave a couple of units at every vent and keep the rest together. None of her groups is strong. One solid army going for her base while they're out is hard for her to stop.
 
 Every group you send should have a Lightkeeper with it, or a [Static](Static) if you're on the Soviet side. If half your army is [Halberds](Halberd), bring rockets or artillery for the Mirror Tanks.
 

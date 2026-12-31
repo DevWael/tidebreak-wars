@@ -26,7 +26,7 @@ If the dock is destroyed while the work goes on, the money is gone, but you may 
 
 ## Walking
 
-A giant goes in a straight line, through the sea and through walls. Wherever a foot comes down, enemy soldiers and tanks under it are finished, and houses break. Your own units are spared. That stops being true when it falls: whatever lies under it then is crushed, whoever it belongs to.
+A giant goes in a straight line, through the sea and through walls. Wherever a foot comes down, enemy soldiers and tanks under it are finished, and houses break. Your own units are spared. That stops being true when it falls: anything under it then is crushed, your own tanks included.
 
 ## Bringing one down
 

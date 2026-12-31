@@ -1,6 +1,4 @@
-A soldier with a sword who hunts tanks sounds like a joke until you see the numbers. The Blade Dancer does over 230 damage a second to a tank, about four times what a [[Halberd]] manages, and a [[Bulwark]] is dead in some eight seconds. She costs {blade-dancer.cost}.
-
-She has to be within {blade-dancer.range} to do it.
+A soldier with a sword who hunts tanks sounds like a joke until you see the numbers. For {blade-dancer.cost} the Blade Dancer does over 230 damage a second to a tank, about four times what a [[Halberd]] manages, and a [[Bulwark]] is dead in some eight seconds. The difficulty is that she has to be within {blade-dancer.range} to do it.
 
 ## Getting there
 
@@ -12,8 +10,6 @@ Tank guns do very little to her. Tracks do: she can be run over like any ordinar
 
 ## What to send her at
 
-- Artillery and anything parked. It can't get away.
-- Single tanks, or the last one in a column.
-- Buildings, if nobody's guarding them. She cuts through a [[Heat Plant]] in about ten seconds.
+Artillery is the best target, since it stands still and can't fight back up close. A single tank or the last one in a column is good too. If you find buildings with nobody guarding them, she cuts through a [[Heat Plant]] in about ten seconds.
 
 Groups of [[Conscripts]] shoot her down before she arrives, and a [[Stoker]] or [[Fire Gate]] is worse still. Turrets have plenty of time on open ground. Send two at once and at least one tends to get through.

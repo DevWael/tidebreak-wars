@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 </table>
 
-A pickup with guided missiles on the roof, and the reason to choose [Ukraine](Ukraine) if you like being annoying. It costs 640, needs no radar and takes nine seconds to build.
+A pickup with guided missiles on the roof. It costs 640, needs no radar and takes nine seconds to build.
 
 <br clear="right">
 
@@ -21,7 +21,7 @@ A pickup with guided missiles on the roof, and the reason to choose [Ukraine](Uk
 
 ## Keeping your distance
 
-Its missiles reach 58 m and lose no accuracy while it drives. A [Bulwark](Bulwark) reaches 52 m and can't catch it, so four Raiders that keep moving will take a lone tank apart without a scratch. Give move orders past the target instead of attack orders, or they'll stop to shoot.
+Its missiles reach 58 m and lose no accuracy while it drives. A [Bulwark](Bulwark) reaches 52 m and can't catch it, so four Raiders that keep moving can take a lone tank apart and lose nothing. Send them past the target with move orders instead of attack orders, or they'll stop to shoot.
 
 It does less well once there are rifles about. 385 health doesn't last against [Conscripts](Conscripts), and missiles are wasted on people. A [Pillbox](Pillbox) or a [Storm Coil](Storm-Coil) outranges it by a few metres. And if your missiles keep missing, look for a [Static](Static) nearby and kill that first.
 
@@ -33,7 +33,7 @@ Surge Boost makes it 60% faster for four seconds. The crew uses it on its own un
 
 After ten seconds without a hit it starts to repair itself, and it is good as new in about a minute and a half. You don't need to drive home, only out of sight. Rotating two groups of four works well: one bothers the vents while the other recovers behind a hill.
 
-Later in the match they're still useful for hunting [Thunderheads](Thunderhead), which are the main thing that kills your army and are helpless up close.
+Later in the match they're still useful for hunting [Thunderheads](Thunderhead), which can't hit anything closer than 38 m.
 
 ## Numbers
 

@@ -4,10 +4,10 @@ It's a specialist, and a costly one. Against a single ship it does about half th
 
 ## Using it
 
-Stay in deep water near your maximum range. The gun reaches further than the ship can see, so have a [[Gull Drone]] over the target. It turns slowly, and it has to lie still for two and a half seconds before it fires, so bring the bow round before the enemy arrives.
+Stay in deep water near your maximum range. The gun reaches further than the ship can see, so have a [[Gull Drone]] over the target. It has to lie still for two and a half seconds before it fires, and it turns slowly, so be in position before the enemy arrives.
 
-Then there are eight seconds between shots. Anything that gets close in that time has it more or less to itself. [[Splinter|Splinters]] are the worst, because they're too quick and too spread out to be caught on one line. Give it a few [[Coxswain|Coxswains]], which can handle the boats and also listen for submarines.
+Then there are eight seconds between shots. Anything that gets close in that time has it more or less to itself. [[Splinter|Splinters]] are the worst, because they come from several sides and one shot rarely catches two. Give it a few [[Coxswain|Coxswains]], which can handle the boats and also listen for submarines.
 
-From high water it can take a coastal base apart without ever coming within reach of a [[Pillbox]]. The [[Siege Mortar]] is the one turret that outranges it by a lot.
+It can take a coastal base apart without ever coming within reach of a [[Pillbox]]. The [[Siege Mortar]] is the one turret that outranges it by a lot.
 
-If you see its red line across your ship, turn out of it at once. The others behind you should do the same.
+If its red line runs across your fleet, move every ship except the one it's aimed at out of the line. That one gets hit anyway.

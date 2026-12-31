@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-The Strider goes nearly everywhere. It walks through the sea at any tide and climbs cliffs up to 48 m across, so it can turn up on the side of a base where there's no road and probably no turret.
+On its four long legs the Strider walks through the sea at any tide and climbs cliffs up to 48 m across, so it can turn up on the side of a base where there's no road and probably no turret.
 
 Climbing is slow. It can't shoot on the way up and everybody can shoot at it, so do it where nobody is watching.
 

@@ -15,7 +15,7 @@
 
 Wind Riders never stop to fight. They throw their charges while riding past and keep going, so you use them by drawing a route.
 
-Give an attack order (attack-move) to a spot behind the target. They'll throw at whatever they pass and come out the other side. Then send them back through from another direction. Sent to a point in the middle of the enemy, they arrive there and get shot.
+Press **A** and click on a spot behind the target. They'll throw at whatever they pass and come out the other side. Then send them back through from another direction. If you send them to a point in the middle of an army, they stop there and get shot.
 
 <br clear="right">
 
@@ -23,15 +23,15 @@ Give an attack order (attack-move) to a spot behind the target. They'll throw at
 
 ## Good targets
 
-Charges have a small blast and do most to soldiers. Light vehicles and buildings take three quarters of that. An undefended extractor or a gold truck on the road is ideal for a group of six. Against a [Bulwark](Bulwark) they do half damage and risk being run over.
+Charges have a small blast and do most to soldiers. Light vehicles and buildings take three quarters of that. An undefended extractor or a gold truck on the road is ideal for a group of six. Tanks take half.
 
-You have to get within 26 m, which means every turret has several seconds to shoot at you first. Go around.
+You have to get within 26 m, so a turret gets to shoot first. Go around them.
 
 ![Wind Rider in battle](images/battle-wind-rider.webp)
 
 ## Looking after them
 
-At 620 health for 380 they are much tougher than they look, tougher than three squads of [Conscripts](Conscripts) at once if you catch them in the open. The [Barracks](Barracks) heals them for free. A [Stork](Stork) does it closer to the front.
+At 620 health for 380 they're much tougher than other soldiers at that price. The [Barracks](Barracks) heals them for free. A [Stork](Stork) does it closer to the front.
 
 They count as soldiers, so they swim and don't drown. They're very slow at it, though, and can't throw anything until they're out. They can't go into houses either, because of the bikes.
 

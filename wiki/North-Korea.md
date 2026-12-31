@@ -12,7 +12,7 @@
 
 North Korea fights along the shore. Its ships and hovercraft are 7% faster, its soldiers cost 10% less, and its fast boat, the [Sea Tigers](Sea-Tigers), stays invisible until it's 50 m away. You can build that boat straight from the first [Foundry](Foundry), so you have something of your own to raid with from the start.
 
-It replaces the [Mule](Mule), and with it goes the only early Soviet vehicle that can shoot at aircraft. Use [Conscripts](Conscripts) against drones and helicopters until you have [Comets](Comet).
+The boat replaces the [Mule](Mule), the only early Soviet vehicle that can shoot at aircraft. Use [Conscripts](Conscripts) against drones and helicopters until you have [Comets](Comet).
 
 <br clear="right">
 
@@ -58,6 +58,6 @@ All of this is weak in a plain tank battle on dry sand, so build ordinary [Bulwa
 
 Have your turrets and a few tanks facing the water before it comes in. One or two [Skiff Lancers](Skiff-Lancer) near each outlying vent are worth it, as they're what kills most Sea Tigers in test matches.
 
-A turret at the front does nothing about Moles. You'll see the ground shaking for three seconds before they climb out, so keep one squad among your power plants.
+Turrets at the front do nothing about Moles. The ground shakes for three seconds before they climb out, and a squad posted among your power plants can be waiting.
 
-Once the sea has gone, attack. Her boats still drive on sand, but they've got nowhere to hide from tanks.
+Once the sea has gone, attack. Her boats can drive on sand, but they lose to tanks there.

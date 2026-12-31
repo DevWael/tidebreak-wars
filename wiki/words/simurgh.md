@@ -8,6 +8,6 @@ She hangs back on her own and lets the young ones do the work. Station her behin
 
 A [[Skyguard Battery]] reaches further than her young fly. Over a base with two or three of those you'll lose the bird and hardly scratch anything. Drone Trucks or artillery have to go first.
 
-Jamming is nasty as well. There's no crew on board, so near a [[Hush]] or [[Static]] the Fledglings fall out of the sky, and she'll go the same way if you leave her there.
+There's no crew on board either, so near a [[Hush]] or [[Static]] the Fledglings fall out of the sky, and she'll go the same way if you leave her there.
 
 In matches between computers she destroyed about 125 for every 100 spent, the best of anything only Iran can build.

@@ -13,7 +13,7 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-Keep it two ship lengths behind the fleet and it repairs everything within 36 m at 1.5% a second, even while it's moving and even under fire. A [Lamplighter](Lamplighter) that pulls back to it at half health is whole again in a little over half a minute, and you save the trip to the [Naval Yard](Naval-Yard).
+Keep the Hearthlight two ship lengths behind the fleet and it repairs everything within 36 m at 1.5% a second, even while it's moving and even under fire. A [Lamplighter](Lamplighter) that pulls back to it at half health is whole again in a little over half a minute, and you save the trip to the [Naval Yard](Naval-Yard).
 
 It works on more than ships. Vehicles on the beach and buildings near the shore are repaired too, and for buildings that saves money.
 
@@ -23,7 +23,7 @@ It works on more than ships. Vehicles on the beach and buildings near the shore 
 
 ## As a power plant
 
-Lying still within 110 m of your main building, a factory or a yard, it feeds 45 power into the base. That's nearly a [Fusion Plant](Fusion-Plant). It isn't a reason to build one, since a plant costs 665 and this costs 1,150, but it's a nice bonus while the fleet is at home. Watch the number when you sail: if your turrets were living off the ship, they go dark as it leaves.
+Lying still within 110 m of your main building, a factory or a yard, it feeds 45 power into the base. That's nearly a [Fusion Plant](Fusion-Plant). It isn't a reason to build one, since a plant costs 665 and this costs 1,150, but it helps while the fleet is at home. If your turrets depend on it, they go dark when it sails.
 
 It has no gun. An [Iron Zeppelin](Iron-Zeppelin) is the usual end of it, so leave a Lamplighter close by. If the water leaves it stranded near the base, it carries on repairing and giving power.
 

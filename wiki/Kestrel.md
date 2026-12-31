@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-You need fighters once the enemy has bombers, and for most of NATO this is the one you get. Left on the [Airfield](Airfield) with no orders, a Kestrel takes off by itself when an enemy aircraft comes near, then lands and reloads.
+You need fighters once the enemy has bombers, and this is NATO's usual one. Left on the [Airfield](Airfield) with no orders, a Kestrel takes off by itself when an enemy aircraft comes near, then lands and reloads.
 
 <br clear="right">
 
@@ -21,7 +21,7 @@ You need fighters once the enemy has bombers, and for most of NATO this is the o
 
 ## How many
 
-One is rarely enough. It carries 6 missiles, and all six together don't quite bring down an undamaged [Nightjar](Nightjar). An [Iron Zeppelin](Iron-Zeppelin) has 2,900 health and would take five Kestrels in one go. Two at home are a sensible minimum, and three fill the field.
+One is rarely enough. It carries 6 missiles, and all six together don't quite bring down an undamaged [Nightjar](Nightjar). An [Iron Zeppelin](Iron-Zeppelin) has 2,900 health so even five Kestrels can't finish it before they have to reload. Two at home are a sensible minimum, and three fill the field.
 
 The Soviet [Comet](Comet) is tougher, hits harder and wins one against one. It also costs 1,500 to your 1,200, so at equal money it comes out about even. You're faster, and Afterburner gets a damaged Kestrel home when a Comet couldn't make it.
 

@@ -23,9 +23,9 @@ So a [Missile Team](Missile-Team) or a [Steppe Raider](Steppe-Raider) becomes ha
 
 ## On the road and at home
 
-One is enough for a column if it drives in the middle. It is faster than the [Bulwarks](Bulwark) around it, so hold it back or have it escort one of them, or it'll be the first thing the enemy meets. Full Power widens the circle by half for eight seconds but slows the truck down. Use it when the drones are already in sight.
+One is enough for a column if it drives in the middle. It outruns the [Bulwarks](Bulwark) around it, so have it escort one of them or it'll be the first thing the enemy meets. Full Power widens the circle by half for eight seconds but slows the truck down.
 
-At home it has a second job. No [Hacker](Hacker) can break into a building that stands inside the circle, which makes a Static next to your power plants a cheap insurance against losing the turrets at a bad moment.
+At home it keeps hackers out. No [Hacker](Hacker) can break into a building that stands inside the circle.
 
 An enemy with a radar building always sees where it is, even in the dark or behind a hill. If you're trying to sneak up on somebody, leave it out.
 

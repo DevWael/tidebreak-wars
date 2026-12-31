@@ -1,4 +1,4 @@
-Many units can do something extra when you press **F**. The picture above the panel shows whether it's ready. If you've selected a mixed group, everyone with an ability uses it at the same time, which is not always what you want.
+Many units can do something extra when you press **F**. The picture above the panel shows whether it's ready. If you've selected a mixed group, only one kind of unit uses its ability at a time. **Tab** switches to the next kind.
 
 You don't have to press it for every little thing. Select some units of one kind and press **Ctrl + F**, and they'll use their ability on their own when it makes sense. The last column says where that works.
 

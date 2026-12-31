@@ -4,9 +4,9 @@ They turn the shield towards the nearest enemy by themselves. Your job is to kee
 
 ## What it stops
 
-Bullets, shells, beams and guided missiles are weakened. Rocket grenades, flames, bombs, lightning and artillery aren't, and neither is anything from the side. Against [[Conscripts]] and [[Bulwark|Bulwarks]] they're excellent. If the other side brings [[Grenadiers]], [[Stoker|Stokers]] or a [[Storm Coil]], you've paid for two men with short guns.
+Bullets, shells, beams and guided missiles are weakened. Rocket grenades, flames, bombs, lightning and artillery aren't, and neither is anything from the side. Against [[Conscripts]] and [[Bulwark|Bulwarks]] they're excellent. If the other side brings [[Grenadiers]], [[Stoker|Stokers]] or a [[Storm Coil]], they're mostly in the way.
 
-Two shields don't add up, so a squad or two per group is plenty. The computer once bought six at a time in test matches and won noticeably less with them.
+Two shields don't add up, so a squad or two per group is plenty. In test matches the computer did worse when it wanted six of them than when it stopped at two or three.
 
 ## Who goes behind
 

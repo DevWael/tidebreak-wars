@@ -12,11 +12,11 @@
 <tr><td><b>Needs</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-This glowing block of rock salt has no gun, but every enemy on the ground within 38 m moves at little more than half speed. Put it a few steps in front of a [Sentinel Turret](Sentinel-Turret), so that whatever comes for the turret has to stop in the salt.
+This glowing block of rock salt has no gun, but every enemy within 38 m loses 40% of its speed, unless it can fly. Put it a few steps in front of a [Sentinel Turret](Sentinel-Turret), so that tanks coming for the turret have to do it from inside the salt.
 
-It also sends 35% of the damage it takes back to anyone shooting from within 62 m. That includes every ordinary Soviet tank. A [Thunderhead](Thunderhead) or a [Groundswell](Groundswell) fires from much further off and doesn't care.
+It also sends 35% of the damage it takes back to anyone shooting from within 62 m. A [Bulwark](Bulwark) can't avoid that, and neither can [Grenadiers](Grenadiers). A [Thunderhead](Thunderhead) or a [Groundswell](Groundswell) fires from much further off and pays nothing.
 
-It needs no power and mends itself slowly, and two next to each other don't slow anyone down twice.
+It needs no power and mends itself slowly, but two next to each other don't slow anyone down twice.
 
 <br clear="right">
 

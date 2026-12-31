@@ -23,13 +23,13 @@ It hangs 13 metres up on a small cloud. That's just too high for rifles, autocan
 
 ## Getting there
 
-At 7.5 m/s it's barely quicker than a tank and it has only 640 health. Full Steam doubles the speed for six seconds, enough to close in on a ship or to leave when fighters turn up, and then you wait more than half a minute for the next time. Send it out over open water, where nobody has turrets, and keep it away from the [Kestrel](Kestrel) in particular.
+At 7.5 m/s it's barely quicker than a tank and it has only 640 health. Full Steam doubles the speed for six seconds, enough to close in on a ship or to leave when fighters turn up, and then you wait more than half a minute for the next time. Send it out over open water, where nobody has turrets.
 
 ![Storm Glider in battle](images/battle-storm-glider.webp)
 
 ## Over land
 
-It still works there, against tanks bunched up at a ford for example, because most tanks can't shoot upwards. A base is another matter. Two [Skyguards](Skyguard-Battery) or a [Lightkeeper](Lightkeeper) in the right place will bring down several of these before they've paid for themselves. If you want buildings destroyed from the air, a [Boar](Boar) is tougher and does it faster.
+It still works there, against tanks bunched up at a ford for example, because most tanks can't shoot upwards. A base is another matter. With two [Skyguards](Skyguard-Battery) in the way, several of these won't achieve much. If you want buildings destroyed from the air, a [Boar](Boar) is tougher and does it faster.
 
 ## Numbers
 

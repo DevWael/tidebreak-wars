@@ -4,7 +4,7 @@ The truck itself sees only {carrier-hunter.sight}. Without a [[Sparrow Drone]], 
 
 ## Picking targets
 
-Give the order yourself when something valuable shows up, or it may spend the shot on a jeep. It can't aim at soldiers or aircraft at all.
+Give the order yourself when something valuable shows up, or it may spend the shot on a truck. It can't aim at soldiers or aircraft at all.
 
 Missiles can be shot down. One [[Lightkeeper]] or [[Bristler]] with its laser or guns ready stops one, so fire three or four trucks at the same ship and accept that the first missile won't arrive.
 

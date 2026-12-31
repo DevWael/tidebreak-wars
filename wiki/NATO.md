@@ -18,7 +18,7 @@ It also starts out cheaper than people expect. A [Brine Extractor](Brine-Extract
 
 Two things protect an army that can't take many hits. A [Lightkeeper](Lightkeeper) burns missiles and rockets out of the air for everyone around it, and at home a [Shield Dome](Shield-Dome) swallows shells and bombs until it's empty. Neither has a Soviet equivalent that does the same job.
 
-When the sea is in, the [Skiff Lancer](Skiff-Lancer) and the [Strider](Strider) carry on as if nothing had happened. That's a good time to go after extractors, while the enemy's tanks are stuck at home. The [Moray](Moray) hunts submarines better than anything else.
+When the sea is in, the [Skiff Lancer](Skiff-Lancer) and the [Strider](Strider) carry on as if nothing had happened. That's a good time to go after extractors, while the enemy's tanks are stuck at home. Under the water, the [Moray](Moray) hears other submarines from further away than any of them hear it.
 
 ## What it's bad at
 
@@ -28,7 +28,7 @@ There's no long-range artillery that all five countries share. [France](France) 
 
 [Conscripts](Conscripts) cost 150 a squad and arrive in crowds. The lances of your tanks fire too slowly for that, so build more [Riflemen](Riflemen) than you think you'll need.
 
-In test matches on the big coasts, NATO won about half of its duels against Medium computers and 44 in 100 against each other on Hard. In teams of two it was slightly ahead.
+In test matches between computers on the big coasts, NATO won about half of its duels on Medium and 44 in 100 on Hard. In teams of two it was slightly ahead.
 
 ## Soldiers
 

@@ -10,4 +10,4 @@ Boats like the [[Coxswain]] and the [[Splinter]] suffer most, since they live by
 
 ## What hurts it
 
-Submarines and aircraft. [[Moray|Morays]] fire from {moray.range}, just outside its own range, and it can't find them under water. [[Hammerhead|Hammerheads]] can hover over it for as long as they like. Take a [[Pike]] to listen for the first and a [[Bristler]] for the second.
+It has most to fear from submarines and aircraft. [[Moray|Morays]] fire from {moray.range}, just outside its own range, and it can't find them under water. [[Hammerhead|Hammerheads]] can hover over it for as long as they like. Take a [[Pike]] to listen for the first and a [[Bristler]] for the second.

@@ -25,7 +25,7 @@ Pick the biggest ship and give all of them the same target. They shoot over 74 m
 
 The [Coxswain](Coxswain) is just as fast and wins at short range. You outrange it by more than 20 metres, so back away and keep shooting, and save Surge Boost for the moment it gets close.
 
-Missiles can be shot down. A fleet with a [Bristler](Bristler) or a truck like the [Markhor](Markhor) on the beach will stop a good part of what you fire, and then it takes more boats or a different tool, a [Pike](Pike) for instance.
+Missiles can be shot down. A fleet with a [Bristler](Bristler) or a truck like the [Markhor](Markhor) on the beach will stop a good part of what you fire. Torpedoes from a [Pike](Pike) get through.
 
 ![Splinter in battle](images/battle-splinter.webp)
 

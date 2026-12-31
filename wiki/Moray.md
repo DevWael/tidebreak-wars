@@ -16,7 +16,7 @@
 
 Build this submarine if the enemy has a fleet, and leave it if he hasn't. It carries torpedoes and nothing else, so it can't touch a target on land.
 
-At sea it's the better hunter. It hears other submarines from 55 m, while a [Pike](Pike) has to come within about 23 m to hear the Moray. Two of them firing together sink a Pike with one salvo. In test fights, two Morays lying in wait beat three Pikes, which cost about the same, roughly two times in three.
+At sea it's the better hunter. It hears other submarines from 55 m, while a [Pike](Pike) has to come within about 23 m to hear the Moray. Two of them firing together can sink a Pike with one salvo. In test fights, two Morays lying in wait beat three Pikes, which cost about the same, roughly two times in three.
 
 <br clear="right">
 

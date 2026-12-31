@@ -8,4 +8,4 @@ Four or five are enough for an extractor or a lone power plant. Go round by the 
 
 With {sea-tigers.health} health against the Mule's {mule.health}, they lose a straight fight. They can't shoot at aircraft at all, and a [[Hammerhead]] overhead will finish a whole group.
 
-A [[Gull Drone]] on a sweep finds them before they arrive. If the enemy has a few of those, split up and go for two places, so that he can only meet one of the groups in time.
+A [[Gull Drone]] on a sweep finds them from further away. If the enemy uses those, attack two places at once.
