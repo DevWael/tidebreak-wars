@@ -30,7 +30,7 @@ void fragment() {
 	float body = (0.13 + 0.42 * blade + 0.10 * shine) * edge * smoothstep(0.04, 0.16, far);
 	float day = 1.0 - 0.75 * night.x;
 	vec3 colour = mix(vec3(0.030, 0.033, 0.038), vec3(0.62, 0.68, 0.74), clamp(shine * 0.75, 0.0, 1.0)) * day;
-	float ends = ring * (0.07 + 0.42 * tail * tail);
+	float ends = ring * (0.03 + 0.30 * tail * tail);
 	float all = clamp(body + ends, 0.0, 0.8);
 	ALBEDO = mix(mix(colour, tips.rgb * mix(1.0, 0.45, night.x), ends / max(all, 0.001)), mist_colour.rgb, mist);
 	ALPHA = all * tips.a;

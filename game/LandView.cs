@@ -11,7 +11,7 @@ public partial class LandView : Node3D
     private const int Piece = 128; // m
     private static readonly float[] Share = [0.35f, 0.7f, 1];
     // A large map has some two thousand of these drawings. They are given to the renderer itself: as nodes each would be two objects of the engine more, and a match has enough of them.
-    private readonly List<(Rid Group, Rid Drawn, int Count, bool Loose)> _groups = [];
+    private readonly List<(Rid Group, Rid Drawn, int Count, bool Loose, bool Small)> _groups = []; // the small ones nobody draws on Low: each is one more order to the graphics card
     private readonly List<Resource> _held = []; // what they are drawn with
 
     /// <summary>These throw a shadow; the others are too small for it to be missed.</summary>
@@ -85,7 +85,7 @@ public partial class LandView : Node3D
             RenderingServer.InstanceSetCustomAabb(drawn, box);
             RenderingServer.InstanceGeometrySetVisibilityRange(drawn, from, to, 0, 0, RenderingServer.VisibilityRangeFadeMode.Disabled);
             RenderingServer.InstanceGeometrySetCastShadowsSetting(drawn, IsHigh(shape) ? RenderingServer.ShadowCastingSetting.On : RenderingServer.ShadowCastingSetting.Off);
-            _groups.Add((group, drawn, things.Length, IsLoose(shape)));
+            _groups.Add((group, drawn, things.Length, IsLoose(shape), ends < 300 && shape is not ("fence" or "bamboo")));
             if (!_held.Contains(mesh)) _held.Add(mesh);
         }
     }
@@ -133,19 +133,22 @@ public partial class LandView : Node3D
     {
         Video.Changed += Thin;
         Easing.Thinned += Thin;
-        VisibilityChanged += Show;
+        VisibilityChanged += ShowAll;
         foreach (var one in _groups) RenderingServer.InstanceSetScenario(one.Drawn, GetWorld3D().Scenario);
-        Show();
         Thin();
     }
 
-    private void Show() { foreach (var one in _groups) RenderingServer.InstanceSetVisible(one.Drawn, IsVisibleInTree()); }
+    private void ShowAll()
+    {
+        bool seen = IsVisibleInTree(), small = seen && Easing.Scenery(Share) > 0.5f;
+        foreach (var one in _groups) RenderingServer.InstanceSetVisible(one.Drawn, one.Small ? small : seen);
+    }
 
     public override void _ExitTree()
     {
         Video.Changed -= Thin;
         Easing.Thinned -= Thin;
-        VisibilityChanged -= Show;
+        VisibilityChanged -= ShowAll;
         foreach (var one in _groups) RenderingServer.InstanceSetScenario(one.Drawn, default);
     }
 
@@ -156,5 +159,9 @@ public partial class LandView : Node3D
         _groups.Clear();
     }
 
-    private void Thin() { foreach (var one in _groups) if (one.Loose) RenderingServer.MultimeshSetVisibleInstances(one.Group, Mathf.CeilToInt(one.Count * Easing.Scenery(Share))); }
+    private void Thin()
+    {
+        ShowAll();
+        foreach (var one in _groups) if (one.Loose) RenderingServer.MultimeshSetVisibleInstances(one.Group, Mathf.CeilToInt(one.Count * Easing.Scenery(Share)));
+    }
 }

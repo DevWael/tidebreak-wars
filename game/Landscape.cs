@@ -166,8 +166,7 @@ public sealed partial class Landscape
     /// <summary>Does all of it that needs no graphics card, beside the drawing. Whoever asks for something that is not ready does it then.</summary>
     public void Prepare()
     {
-        _ = _worked.Value;
-        LoadClock.Of("the land: plants", () => Planting.Of(this));
+        _ = _worked.Value; // the plants wait for it, so the shape of the ground comes first
         _ = Swell.Value; // beside the ground, so that a match that was prepared in the menu does not wait for it
         _ = Floor.Value;
         lock (_work)
@@ -183,6 +182,10 @@ public sealed partial class Landscape
                 float moreShadow = shape.Fit(bend, Budget.GroundShadow);
                 _parts = new Ready(seen, shape.Parts(bend, h => GroundShape.ForShadows(h) * moreShadow, moreShadow), more, moreShadow);
             }
+        }
+        LoadClock.Of("the land: plants", () => Planting.Of(this));
+        lock (_work)
+        {
             if (_mini != null && (_picture != null || _colourPicture != null)) return;
             Image picture = Picture();
             _mini ??= new MiniGround(this, picture);
