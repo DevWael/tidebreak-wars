@@ -228,21 +228,23 @@ void fragment() {
 	// An enemy who leaves sight dissolves, grain by grain. Own units are always in sight.
 	float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	if (enemy > 0.5 && sight < 0.55 && grain > sight * 1.8) discard;
+#ifdef SIGNS
+	// A sign lies on the paint and has no piece of the two pictures: its place is one in the picture of all signs.
+	int made = made_of(paint);
+	const bool known = true, sign_here = true;
+	if (made == 15 && country > 9.5) discard;
+	vec2 at_ = UV;
+	if (made == 14) at_.x += floor(fract(one_of + 0.37 * floor(UV.y * 8.0)) * 8.0) / 8.0;
+	if (made == 15) at_ += vec2(mod(floor(country + 0.5), 8.0), floor(floor(country + 0.5) / 8.0)) / 8.0;
+	vec4 sign_ = texture(signs_map, at_), colour = vec4(0.66, 0.67, 0.68, 0.0), detail = vec4(0.5, 0.5, 0.62, 0.0);
+#else
 	vec4 colour = texture(colour_map, UV);
 	vec4 detail = texture(detail_map, UV);
-	// What it is made of. A sign lies on the paint and has no piece of these pictures: its place is one in the picture of all signs.
 	int made = made_of(paint);
-	bool known = made > 0 && made < 16, sign_here = made > 12 && known;
-	vec4 sign_ = vec4(0.0);
-	if (sign_here) {
-		vec2 at_ = UV;
-		if (made == 14) at_.x += floor(fract(one_of + 0.37 * floor(UV.y * 8.0)) * 8.0) / 8.0;
-		if (made == 15) at_ += vec2(mod(floor(country + 0.5), 8.0), floor(floor(country + 0.5) / 8.0)) / 8.0;
-		sign_ = texture(signs_map, at_);
-		if (made == 15 && country > 9.5) discard;
-		colour = vec4(0.66, 0.67, 0.68, 0.0);
-		detail = vec4(0.5, 0.5, 0.62, 0.0);
-	}
+	bool known = made > 0 && made < 16;
+	const bool sign_here = false;
+	const vec4 sign_ = vec4(0.0);
+#endif
 	if (!known) made = detail.a > 0.22 ? 2 : min(min(colour.r, colour.g), colour.b) > 0.08 ? 1 : 5;
 	bool paint_here = made == 1 || sign_here;
 	// From near: relief, grain and chips, which no picture of a whole machine has room for.
@@ -254,8 +256,10 @@ void fragment() {
 		fine_skin = skin_of(body * size, facing, made, one_of, across, along);
 		NORMAL = normal_ = bumped(NORMAL, body * size, VERTEX, (across * (fine_skin.r - 0.5) + along * (fine_skin.g - 0.5)) * -1.25 * near_ * (made == 1 || sign_here ? 0.8 : made == 5 ? 0.6 : 1.0));
 	}
+#ifdef SIGNS
 	// Only the paint of a sign is there. Soot and oil thin out in grains as large as those of the skin.
-	if (sign_here && sign_.a < 0.5 + 1.7 * (fine_skin.b - 0.42)) discard;
+	if (sign_.a < 0.5 + 1.7 * (fine_skin.b - 0.42)) discard;
+#endif
 	float links = 1.0;
 	if (ran > -0.5) {
 		// The links run around: where one is on its way follows from the direction in which the belt looks there.
@@ -263,6 +267,7 @@ void fragment() {
 		float sharp = 1.0 - smoothstep(0.25, 0.9, fwidth(along) * 6.0);
 		links = mix(1.0, mix(0.4, 2.2, smoothstep(0.30, 0.55, link)), sharp * (1.0 - smoothstep(0.5, 0.8, abs(facing.x))));
 	}
+	if (known) colour.rgb *= 1.0 + 0.16 * far; // what runs down and flakes off makes it darker, and from afar the coat of its side has to be as clear as before
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	float pale = smoothstep(mix(0.16, 0.045, fine), mix(0.34, 0.075, fine), min(min(colour.r, colour.g), colour.b)); // paint, not rubber, glass or steel
 	pale *= 1.0 - fine * smoothstep(0.45, 0.66, (colour.r - colour.b) / max(colour.r, 0.01)); // skin, wood and dust are no paint

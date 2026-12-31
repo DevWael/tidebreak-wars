@@ -189,14 +189,16 @@ def cover(model, data, far, larger, density):
         if painted:
             # Rust runs down from what is screwed on and from the upper edge, soot and oil gather in corners.
             below = smooth(1.1, 0.0, s.high - s.b) * 0.8 + 0.2
-            streak = smooth(0.60, 0.74, noise(s.P * [1, 0.05, 1], 0.075, 171)) * smooth(0.45, 0.62, noise(s.P * [1, 0.4, 1], 0.7, 172)) * wall * below * ~lit
+            more = getattr(model, "weary", 1.0)
+            streak = smooth(0.60 - 0.05 * (more - 1), 0.74, noise(s.P * [1, 0.05, 1], 0.075, 171)) * smooth(0.45, 0.62, noise(s.P * [1, 0.4, 1], 0.7, 172)) * wall * below * ~lit
             seep = smooth(0.30, 0.80, s.deep) * smooth(0.46, 0.66, noise(s.P, 0.22, 173)) * ~lit
             # Grey water runs over all of it, and what lies flat keeps rings where puddles dried.
-            grey = 0.24 * smooth(0.48, 0.70, noise(s.P * [1, 0.07, 1], 0.13, 177)) * wall * (0.35 + 0.65 * below) + 0.17 * smooth(0.50, 0.72, noise(s.P, 0.9, 178)) + 0.16 * smooth(0.05, 0.0, np.abs(noise(s.P, 0.7, 179) - 0.52)) * (1 - wall)
+            grey = 0.24 * more * smooth(0.48, 0.70, noise(s.P * [1, 0.07, 1], 0.13, 177)) * wall * (0.35 + 0.65 * below) + 0.17 * smooth(0.50, 0.72, noise(s.P, 0.9, 178)) + 0.16 * smooth(0.05, 0.0, np.abs(noise(s.P, 0.7, 179) - 0.52)) * (1 - wall)
             rgb = rgb * (1 - grey * ~lit * (0.6 if name == "team" else 1.0))[:, None] * (1 - grey[:, None] * np.array([0.0, 0.05, 0.12]))
             rgb = rgb * (1 - 0.52 * streak)[:, None] + np.array([0.30, 0.170, 0.085]) * (0.52 * streak)[:, None]
             rgb = rgb * (1 - 0.55 * seep)[:, None] + np.array([0.21, 0.120, 0.062]) * (0.55 * seep)[:, None]
-            worn = 0.95 * smooth(0.05, 0.42, s.rim) * (0.40 + 0.60 * smooth(0.38, 0.62, noise(s.P, 0.24, 174))) + 0.26 * smooth(0.50, 0.70, noise(s.P, 0.8, 175))
+            weary = getattr(model, "weary", 1.0)    # large clean plates ask for more
+            worn = weary * 0.95 * smooth(0.05 / weary, 0.42 / weary, s.rim) * (0.40 + 0.60 * smooth(0.38, 0.62, noise(s.P, 0.24, 174))) + 0.26 * weary * smooth(0.50 - 0.06 * (weary - 1), 0.70, noise(s.P, 0.8, 175)) + 0.55 * (weary - 1) * smooth(0.60, 0.72, noise(s.P * [6, 6, 0.5], 0.5, 180))
             for spot, radius, much in model.trodden:
                 worn = worn + much * smooth(1.0, 0.25, np.linalg.norm(s.P / larger - spot, axis=1) / radius + 0.5 * (noise(s.P, 0.16, 176) - 0.5))
             metal = np.clip(worn, 0, 1)

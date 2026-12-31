@@ -83,6 +83,7 @@ def longhorn():
     """United States: two rails with blue light between them, which open like the horns of a bull, as wide as the tank itself."""
     m = Forge(1024, 111)
     m.told = True
+    m.weary = 1.5
     m.lighter = True
     for _ in m.both("side"):
         tracks(m, 1.64, [2.95, 1.77, 0.59, -0.59, -1.77, -2.95], 0.40, 0.74, (3.86, 0.76), (-3.84, 0.74), 0.38)
