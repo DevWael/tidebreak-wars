@@ -164,7 +164,9 @@ public sealed class Trails
     /// <summary>Call for each living unit after a tick, then Fade once.</summary>
     /// <param name="speed">Of this type of unit, in mm for each tick.</param>
     /// <param name="reach">Half its length, in m: a small boat draws a small wake.</param>
-    public void Follow(int unit, Mover kind, int speed, Vector3 place, float heading, float level, float reach = 11.5f, bool under = false, Sailing.Hull hull = default)
+    /// <param name="apart">How far its wheels or belts are from its middle, in m, and how broad the track of each is: half of it.</param>
+    /// <param name="rolls">It drives where there is no water, although it swims.</param>
+    public void Follow(int unit, Mover kind, int speed, Vector3 place, float heading, float level, float reach = 11.5f, bool under = false, Sailing.Hull hull = default, float apart = 2.1f, float broad = 0.8f, bool rolls = false)
     {
         Vector3 before = _last[unit];
         _last[unit] = place;
@@ -176,10 +178,10 @@ public sealed class Trails
         // A ship that only turns on the spot makes little foam; at full speed the streaks are thick and stay long.
         float pace = Math.Clamp(way / (speed * 0.0008f), 0, 1);
         bool floats = kind != Mover.Tank && place.Y <= level + 0.3f && place.Y >= level - 1.6f;
-        if (kind == Mover.Tank)
+        if (kind == Mover.Tank || rolls && !floats)
         {
             bool wades = place.Y < level - 0.05f;
-            foreach (float edge in (ReadOnlySpan<float>)[-2.1f, 2.1f]) Line(from + side * edge, to + side * edge, wades ? 0.9f : 0.8f, wades ? 1 : 0, wades ? 150 : 255);
+            foreach (float edge in (ReadOnlySpan<float>)[-apart, apart]) Line(from + side * edge, to + side * edge, wades ? 0.9f : broad, wades ? 1 : 0, wades ? 150 : 255);
         }
         else if (under) Line(from, to, 0.6f, 1, (int)(130 * pace)); // only its tower cuts the water
         else if (floats && kind == Mover.Ship)
