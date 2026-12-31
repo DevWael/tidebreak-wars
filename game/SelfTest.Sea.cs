@@ -18,6 +18,8 @@ public partial class SelfTest
             all.Sort();
             float calm = all[all.Count / 10], open = all[all.Count * 19 / 20];
             Check($"{plan.Title}: waves do not run backwards while the sea falls", sea.LargestStep < 20, $"{sea.LargestStep:F1} s of 30");
+            (int wrong, int wound) = sea.ShelvesWrong();
+            Check($"{plan.Title}: the edge of the shallows winds, but no way for tanks looks deep", wrong == 0 && wound > 0, $"{wrong} cells wrong, {wound} drawn otherwise than they are");
             int pools = sea.PoolsAbove(Landscape.FloodLine + 0.5f);
             Check($"{plan.Title}: open sea and calm places, and no pool on high ground", open > 0.35f && calm < open - 0.25f && pools == 0, $"calm {calm:F2}, open {open:F2}, pools {pools}");
         }
