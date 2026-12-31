@@ -13,7 +13,7 @@ namespace TidebreakWars.Game;
 /// --walls="PLAYER,X,Z,X,Z;..." builds lines of wall near the bases before the clock starts, --break="X,Z;..." and --go="X,Z;..." let the units of
 /// player 0 shoot at walls or drive somewhere. --drag=X,Z,X,Z holds such a line with the mouse, and --home=yes says where the bases are, and with --places where these are. --mission=ID puts them into a mission, and --moved=TYPE,X,Z,FACE puts somebody of it elsewhere.
 /// With --play a sharp battle is played up to --tide with its trick.
-/// --aim=M is the height the camera looks at, --aim=+M that above the ground there. --countries=ID,ID gives both sides a country and its coat, and --map=NAME then their map. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
+/// --aim=M is the height the camera looks at, --aim=+M that above the ground there. --aims="NAME:+M;..." gives single views another one. @NUMBER for X follows that unit of --units, and then all heights count from where it is. --stand: nobody gets an order to attack, but who sees an enemy shoots. --countries=ID,ID gives both sides a country and its coat, and --map=NAME then their map. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
 /// </summary>
 public partial class Stage(Main main, string folder) : Node
 {
@@ -80,7 +80,7 @@ public partial class Stage(Main main, string folder) : Node
             (world.X[who], world.Y[who], world.FaceX[who], world.FaceY[who]) = ((int)(moved[1].ToFloat() * 1000), (int)(moved[2].ToFloat() * 1000), (int)look.X, (int)look.Y);
         }
         if (OS.GetCmdlineUserArgs().Contains("--calm")) foreach (int unit in units) world.Give(new Command(world.Player[unit], OrderKind.SetStance, (int)Stance.HoldFire, -1, [world.IdOf(unit)]));
-        else
+        else if (!OS.GetCmdlineUserArgs().Contains("--stand"))
             for (byte player = 0; player < 2; player++)
             {
                 int[] own = [.. units.Where(i => world.Player[i] == player)], other = [.. units.Where(i => world.Player[i] != player)];
@@ -119,7 +119,15 @@ public partial class Stage(Main main, string folder) : Node
                     string[] places = list.Split(';'), place = places[n % places.Length].Split(',');
                     battle.Match.Give(new Command(0, kind == "go" ? OrderKind.Move : OrderKind.ForceFire, world.Map.CellAt((int)(place[0].ToFloat() * 1000), (int)(place[1].ToFloat() * 1000)), -1, [world.IdOf(unit)]));
                 }
+        // --aimed="N,M;...": the unit with the number N in --units shoots at the one with the number M.
+        void Aims()
+        {
+            foreach (string[] aim in Option("aimed", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(a => a.Split(',')))
+                if ((units[aim[0].ToInt()], units[aim[1].ToInt()]) is var (who, at) && world.Alive[who] && world.Alive[at]) battle.Match.Give(new Command(world.Player[who], OrderKind.Attack, world.CellOf(at), world.IdOf(at), [world.IdOf(who)]));
+        }
+        Aims();
         if (Option("home", "") != "") GD.Print($"homes {world.Map.CentreX(world.Map.Home(0, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(0, Mover.Land)) / 1000} and {world.Map.CentreX(world.Map.Home(1, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(1, Mover.Land)) / 1000}");
+        if (Option("home", "") != "") GD.Print($"houses {string.Join(' ', world.Map.Houses.Where(h => !h.IsWall).Select(h => $"{h.X / 1000},{h.Y / 1000}"))}");
         if (Option("home", "") != "") foreach (Landmark place in battle.Match.Landmarks) GD.Print($"place {place.Kind} {world.Map.CentreX(place.Cell) / 1000},{world.Map.CentreY(place.Cell) / 1000}{string.Concat(place.Posts.Select(c => $" gun {world.Map.CentreX(c) / 1000},{world.Map.CentreY(c) / 1000}"))}");
         if (Option("level", "") is { Length: > 0 } level) battle.FindChildren("*", "", true, false).OfType<Terrain>().First().HeldLevel = level.ToFloat();
         // --dark: the lamp of the lighthouse is out, as in the last mission.
@@ -131,6 +139,7 @@ public partial class Stage(Main main, string folder) : Node
         if (Option("earned", "") is { Length: > 0 } earned) battle.Match.GiveBoons(0, earned.ToInt());
         foreach (string[] view in Option("at", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(v => v.Split(',')))
         {
+            Aims(); // or they choose somebody else
             // The last two seconds are played in real time without the 3D picture, so that smoke and wrecks are there.
             GetViewport().Disable3D = true;
             int tick = start + (int)(view[0].ToFloat() * Tide.TicksPerSecond);
@@ -143,11 +152,16 @@ public partial class Stage(Main main, string folder) : Node
             }
             foreach ((int when, int part) in _parts.Where(p => p.When <= tick).OrderBy(p => p.When).ToArray()) { battle.SkipTo(when); battle.Match.LosePart(part); _parts.Remove((when, part)); }
             battle.SkipTo(tick - 40);
+            _view = view[4];
+            // @NUMBER in place of x: the camera follows that unit of --units, and TURN counts from where it looks.
+            _after = view[1].StartsWith('@') ? units[view[1][1..].ToInt()] : -1;
+            if (_after >= 0) (view[1], view[2]) = ($"{world.X[_after] / 1000}", $"{world.Y[_after] / 1000}");
             battle.LookFrom(new Vector2(view[1].ToFloat(), view[2].ToFloat()), view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
             _eye = view.Length > 7 ? (battle, new Vector3(view[1].ToFloat(), 0, view[2].ToFloat()), view[3].ToFloat(), view[5].ToFloat(), Mathf.DegToRad(view[6].ToFloat()), view[7].ToFloat()) : null;
             while (world.Tick < tick) { Wreck(battle, units, start); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
             if (OS.GetCmdlineUserArgs().Contains("--nomines")) world.Mines.Clear(); // those of a mission, for its picture
             if (OS.GetCmdlineUserArgs().Contains("--panels") && battle.Selected.Count == 0 && units.FirstOrDefault(i => world.Player[i] == 0 && world.Alive[i], -1) is >= 0 and var first) battle.SelectOnly(first); // they were not on the screen before
+            _faced = null;
             GetViewport().Disable3D = false;
             for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             if (Option("drag", "").Split(',') is { Length: 4 } drag) await DrawLine(battle, new Vector3(drag[0].ToFloat(), 0, drag[1].ToFloat()), new Vector3(drag[2].ToFloat(), 0, drag[3].ToFloat()));
@@ -172,6 +186,11 @@ public partial class Stage(Main main, string folder) : Node
 
     private readonly Queue<string[]> _lost = new(Option("wreck", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(',')).OrderBy(w => w[0].ToFloat()));
 
+    private int[]? _whole; // the houses before the first of them was hit
+
+    /// <summary>--hurt="SECONDS,X,Z,PERCENT;..." takes so much from the house at a place, or else from the nearest bridge.</summary>
+    private readonly Queue<string[]> _hurt = new(Option("hurt", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(',')).OrderBy(w => w[0].ToFloat()));
+
     /// <summary>--wreck="SECONDS,NUMBER;..." destroys the units of --units, by their number in that list, and with a third number they only lose so much of their health in percent.</summary>
     private void Wreck(Battle battle, List<int> units, int start)
     {
@@ -180,6 +199,16 @@ public partial class Stage(Main main, string folder) : Node
             int unit = units[_lost.Peek()[1].ToInt()];
             if (_lost.Peek().Length > 2) battle.Match.World.Health[unit] = battle.Match.World.TypeOf(unit).Health * (100 - _lost.Peek()[2].ToInt());
             else if (battle.Match.World.Alive[unit]) battle.Wreck(unit);
+        }
+        World world = battle.Match.World;
+        for (; _hurt.Count > 0 && world.Tick >= start + _hurt.Peek()[0].ToFloat() * Tide.TicksPerSecond; _hurt.Dequeue())
+        {
+            (int x, int y, long percent) = ((int)(_hurt.Peek()[1].ToFloat() * 1000), (int)(_hurt.Peek()[2].ToFloat() * 1000), _hurt.Peek()[3].ToInt());
+            if (Array.FindIndex(world.Map.Houses, h => !h.IsWall && Math.Abs(h.X - x) + Math.Abs(h.Y - y) < 5000) is >= 0 and var house) world.HurtHouse(house, (_whole ??= [.. world.Houses])[house] * percent / 100);
+            // The nearest piece of a wall within 5 m. No text in here.
+            else if (Enumerable.Range(0, world.Walls.Count).Where(n => !world.Walls[n].Gone && world.Map.Between(world.Walls[n].Cell, world.Map.CellAt(x, y)) < 5000L * 5000).OrderBy(n => world.Map.Between(world.Walls[n].Cell, world.Map.CellAt(x, y))).FirstOrDefault(-1) is >= 0 and var wall)
+                typeof(World).GetMethod("HurtWall", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(world, [wall, world.Walls[wall].Health * percent / 100]); // no text
+            else if (world.Bridges.Length > 0) world.HurtBridge(Enumerable.Range(0, world.Bridges.Length).MinBy(n => world.Map.Bridges[n].FarFrom(x, y)), World.BridgeHealth * percent);
         }
     }
 
@@ -197,6 +226,9 @@ public partial class Stage(Main main, string folder) : Node
     }
 
     private (Battle Battle, Vector3 At, float Far, float Yaw, float Steep, float Fov)? _eye;
+    private string _view = "";
+    private int _after = -1;
+    private float? _faced;
 
     // After the battle has placed the camera of the player.
     public override void _Process(double delta)
@@ -207,7 +239,15 @@ public partial class Stage(Main main, string folder) : Node
         if (_eye is not { } eye) return;
         eye.Battle.HideRings();
         string aim = Option("aim", $"{3 + Option("level", "0").ToFloat()}");
-        Map land = eye.Battle.Match.World.Map;
+        if (_view != "" && Option("aims", "").Split(';').FirstOrDefault(a => a.StartsWith(_view + ":")) is { } other) aim = other[(_view.Length + 1)..];
+        World world = eye.Battle.Match.World;
+        Map land = world.Map;
+        if (_after >= 0 && world.Alive[_after]) 
+        {
+            Vector3 there = eye.Battle.Now.Place[_after];
+            eye = eye with { At = there, Yaw = eye.Yaw + (_faced ??= Mathf.Atan2(world.FaceX[_after], world.FaceY[_after])) };
+            aim = $"{there.Y + aim.TrimStart('=').ToFloat()}";
+        }
         Vector3 at = eye.At with { Y = aim.TrimStart('+').ToFloat() + (aim.StartsWith('+') ? Snapshot.OnGround(land, land.CellAt((int)(eye.At.X * 1000), (int)(eye.At.Z * 1000))).Y : 0) };
         foreach (VentModel vent in eye.Battle.GetChildren().OfType<VentModel>()) vent.Visible = false; // their rings are for players
         eye.Battle.Camera.Fov = eye.Fov;

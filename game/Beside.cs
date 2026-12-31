@@ -104,6 +104,8 @@ public static class Beside
     /// </summary>
     private static void TidyUp()
     {
+        GroundPages.Leave();
+        FogSmooth.LeaveCard();
         GC.Collect();
         GC.WaitForPendingFinalizers();
         try { GC.TryStartNoGCRegion(32 << 20); }

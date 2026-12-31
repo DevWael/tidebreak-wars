@@ -23,20 +23,9 @@ internal enum Thought
     Ends = 128,
     /// <summary>Against a team Easy and Medium take an enemy each, and from Hard on one chooses and the others follow him: Builder.Shares.cs. The only one that every level has.</summary>
     Shares = 32768,
-    All = 255 + Shares,
-    // Trials: only the match tool gives them to anybody.
-    /// <summary>As Hands, with money that has an end, on a large map.</summary>
+    /// <summary>As Hands, with money that has an end, on a map with more than two starts: Builder.Hands.cs.</summary>
     Places = 512,
-    /// <summary>Gathers for an Admiral too.</summary>
-    GathersToo = 1024,
-    /// <summary>Goes against a base with as many as it takes to break it: Builder.Breaks.cs.</summary>
-    Breaks = 2048,
-    /// <summary>Goes early for the extractors of somebody who has many of them and few troops: Builder.Greed.cs.</summary>
-    Punishes = 4096,
-    /// <summary>For the enemy in a measurement: builds nothing that shoots before minute 8, and puts everything into its income.</summary>
-    Greeds = 8192,
-    /// <summary>With Greeds: turrets it builds as usual.</summary>
-    GreedsWithTurrets = 16384,
+    All = 255 + Places + Shares,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.

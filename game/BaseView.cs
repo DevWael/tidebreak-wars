@@ -23,6 +23,12 @@ public sealed class BaseView(Match match)
     public int PowerMade { get; private set; }
     public int PowerUsed { get; private set; }
     public bool LowPower => PowerUsed > PowerMade;
+    /// <summary>What the own plants would make that stand still now: robbed, hacked or stunned.</summary>
+    public int PowerGone { get; private set; }
+    /// <summary>A defence of the player has no power.</summary>
+    public bool DefenceOut { get; private set; }
+    /// <summary>Ticks until the power that a spy has cut is back.</summary>
+    public int DarkFor { get; private set; }
     public int Supply { get; private set; }
     public IReadOnlyList<JobView> Jobs => _jobs;
     private readonly List<JobView> _jobs = [];
@@ -107,15 +113,20 @@ public sealed class BaseView(Match match)
         _jobs.Clear();
         for (int n = 0; n < player.Queue.Count; n++)
             if (player.Queue[n] is var job) _jobs.Add(InTurn(player, job, new JobView(job.Type, world.SlotOf(job.Maker), job.State, match.Progress(job) / 1000f, job.Ready ? 0 : match.TicksLeft(Battle.Player, n))));
-        int buildings = 0;
+        int buildings = 0, gone = 0;
+        DefenceOut = false;
+        DarkFor = match.DarkLeft(Battle.Player);
         for (int i = 0; i < world.Count; i++)
         {
             if (!world.Alive[i] || world.Player[i] != Battle.Player || world.Kind[i] != Mover.Fixed) continue;
+            if (world.TypeOf(i).Power is > 0 and var makes && (DarkFor > 0 || world.IsStopped(i))) gone += makes;
             buildings = buildings * 31 + world.IdOf(i);
             Hacked[i] = world.HackLeft(i);
             if (world.TypeOf(i).Role == Role.Command) FoldState[i] = match.CheckFoldUp(i);
             (Rally[i], Repairing[i], Offline[i], NoPower[i], Legs[i]) = (world.Rally[i], world.Repairing[i], world.Offline[i], world.NoPower[i], world.Legs[i]);
+            DefenceOut |= world.NoPower[i];
         }
+        PowerGone = gone;
         // A new or lost building changes at once what can be made. Otherwise a fifth of all types is asked in each tick: together they would hold up a picture.
         bool all = buildings != _buildings || world.Tick < _asked || world.Tick - _asked >= AskEvery;
         if (!all && world.Tick == _asked) return;

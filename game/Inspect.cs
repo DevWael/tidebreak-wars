@@ -14,7 +14,7 @@ public partial class Inspect(Main main, string folder) : Node
 {
     public const float Near = 15, High = 205;
     private const int Fps = 30;
-    private static readonly Dictionary<string, string> Coasts = new() { ["grass"] = "Storm Coast", ["sand"] = "Salt Coast", ["snow"] = "White Sea" };
+    private static readonly Dictionary<string, string> Coasts = new() { ["grass"] = "Storm Coast", ["sand"] = "Salt Coast", ["snow"] = "White Sea" }; // no text
     private static string Option(string name, string normal) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..] ?? normal;
 
     private Battle _battle = null!;

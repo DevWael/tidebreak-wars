@@ -46,7 +46,7 @@ public static partial class Ahead
     // What a match does not have from its beginning. The rest comes with the models below.
     private static readonly string[] Files =
     [
-        "ground", "water", "plant", "scenery", "undergrowth", "ring", "beam", "vent_ring", "legs", "ghost", "wall", "wall_ghost", "surf", "gull", "wade", "scar", "water_mark", "weather", "rain", "spot", "spot_over",
+        "ground", "ground_pages", "water", "plant", "scenery", "undergrowth", "ring", "beam", "vent_ring", "legs", "ghost", "wall", "wall_ghost", "surf", "gull", "wade", "scar", "water_mark", "weather", "rain", "spot", "spot_over",
         "shaft", "night_beam", "strike_mark", "wave", "surge", "whirl", "swirl", "ash", "lava", "slide", "cinders", "oil_fire", "flag", "life", "giant", "dome", "shell", "cloud_ring", "chip", "hull_wave", "chalk", // no text
     ];
 
@@ -67,6 +67,8 @@ public static partial class Ahead
         {
             main.AddChild(_view = View(main.GetViewport()));
             _view.AddChild(_hidden = new Node3D { Visible = false });
+            GroundPages.Prepare();
+            GroundLight.Prepare();
         }
         if (++_pause % Between != 0) return true;
         if (_things.TryDequeue(out Func<Node>? thing))

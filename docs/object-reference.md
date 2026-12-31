@@ -298,7 +298,7 @@ Units are equally clever on both sides and at every difficulty level.
 | Attack | Right-click an enemy | Pursues that target. When it is lost from sight, the unit goes to where it was last seen, and gives up there. Ignores others unless it cannot reach the target. |
 | Force fire | Ctrl + click | Fires at a unit, an ally or the ground. Splash weapons shell the spot. The only way to fire at a radar contact. Goes on until told otherwise, or for 10 s when more orders wait. |
 | Force move | G, then click | Moves even if an enemy is under the mouse. |
-| Reverse | D, then click | Vehicles and ships back up at 50% speed with their guns kept on the target. |
+| Reverse | Hold D and click, one place after the other, or D and then click | Vehicles and ships back up at 50% speed with their guns kept on the target. |
 | Patrol | M, then click | Goes there and back for ever and fights on the way. Shift adds points, and a click on the first one closes the way into a circle. Points that the sea closes are left out. With other orders behind it, it goes round once. |
 | Escort | / and click a friend, or right-click a friend | Stays with a unit or a building, at its speed, and fights what comes near. Ends when the friend is lost. |
 | Stop | S | Cancels all orders and keeps the stance. |
@@ -314,11 +314,11 @@ Units are equally clever on both sides and at every difficulty level.
 | Lay mines | Alt + M, then a drag, Ctrl and a drag, or a click | A line, an area or a small patch. Engineers lay them on land, armed ships at sea. High water washes the ones on low ground away. See [rules.md](rules.md#mines). |
 | Wait for the sea | Shift + V | A step in a queue: land units wait until the Ebb begins, ships until the Flood. They wait on safe ground if the sea would catch them. |
 | Tide preview | Hold V | Hatches the ground that floods or dries next. Gives no order. |
-| Queue | Shift (or Alt) + any order | Adds the order after the current ones. |
+| Queue | Shift (or Alt) + any order. With Alt a left-click is enough | Adds the order after the current ones. |
 | Plan | Ctrl + Z | Orders pile up and start together when the key is pressed again. |
 | Rally point (with buildings) | Right-click with a production building selected | New units drive there when they leave the building. |
 
-The keys are those of Red Alert 3, and the player can change every one of them in Settings, Controls. The list there is `game/Keys.cs`.
+The keys are those of Red Alert 3 with two that the owner wished for (T the same type, W the soldiers). Keys, mouse, trackpad and controller can be changed in Settings, Controls: see [controls.md](controls.md). The list there is `game/Keys.cs`.
 
 **Choosing a target.** Each weapon scores every enemy it is allowed to hit and fires at the highest score.
 
