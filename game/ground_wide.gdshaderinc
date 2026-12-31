@@ -24,10 +24,11 @@ vec3 from_afar(vec3 colour, vec2 ground, vec2 at, vec2 metre, vec4 form, ivec3 k
 		rise += (textureLod(form_map, at + to * 3.0 * metre, 0.0).x - form.x) / 6.0;
 	}
 
-	// Meadows: drifts of fresh, of bluish and of dry grass, each some houses wide.
-	float drift = 0.60 * broad + 0.40 * middle;
-	vec3 green = mix(vec3(0.86, 0.95, 0.93), vec3(1.0), smoothstep(0.36, 0.48, drift));
-	green = mix(green, vec3(1.17, 1.07, 0.88), smoothstep(0.52, 0.66, drift));
+	// Meadows: open fields are fresh, with bluish drifts some houses wide. Dry grass has a cause: it stands on slopes and near what is bare. Its border is made of tufts.
+	float tufts = textureLod(paper_map, ground / 7.3 + 0.21, fine - 2.9).r;
+	float drift = 0.40 * broad + 0.26 * middle + 0.14 + 0.62 * smoothstep(0.05, 0.30, length(form.yz)) * (0.4 + broad) * 0.5 + 0.22 * wide + 0.24 * (tufts - 0.5) + 0.12 * (small - 0.5);
+	vec3 green = mix(vec3(0.84, 0.95, 0.90), vec3(0.95, 1.05, 0.90), smoothstep(0.41, 0.49, drift));
+	green = mix(green, vec3(1.13, 1.07, 0.88), smoothstep(0.58, 0.68, drift));
 	green *= 1.0 + 0.16 * (small - 0.5);
 	colour *= mix(vec3(1.0), green, grass);
 
