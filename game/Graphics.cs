@@ -60,7 +60,13 @@ public partial class Graphics : Node
             else if (option.StartsWith("--enlarge=")) _enlarges = Enum.Parse<Viewport.Scaling3DModeEnum>(option[10..]);
             else if (option == "--rough") Smooth = false;
             else if (option.StartsWith("--set="))
-                foreach (string[] pair in option[6..].Split(',').Select(p => p.Split(':'))) Video.Set(Enum.Parse<Setting>(pair[0]), int.Parse(pair[1]), save: false);
+                Also(option[6..]);
+    }
+
+    /// <summary>For development: other values than the preset has, as in Smoothing:2,Glow:0.</summary>
+    internal static void Also(string values)
+    {
+        foreach (string[] pair in values.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Split(':'))) Video.Set(Enum.Parse<Setting>(pair[0]), int.Parse(pair[1]), save: false);
     }
 
     /// <summary>Uses a preset without remembering it. For measuring and tests.</summary>

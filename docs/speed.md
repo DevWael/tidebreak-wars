@@ -58,6 +58,24 @@ At Low: looks 13.7 to 10.9 in the base, 25 to 19.8 in the storm, and 376 to 263 
 - **Weed carpets** end in the same way, and under more than 3.3 m of water, where the sea hides them, they end before their first look. For each of their points in the village 5.1 looks and not 6.9; 4.8 in the battle, where they are 1.2 of 31.
 - What is still dear: the ground (12 to 16 looks for each point of the picture) and the water (8 to 11 in a battle at sea).
 
+### A smaller picture, for the version after 0.30
+
+**What one picture moves between the card and its memory** on a screen of 3840 x 2160 with HDR, 1440 lines, calm base at High (`tools/costs.py FOLDER --scenes=base --screen --more="--hdr"`). An M1 Pro has one memory for everything, so this is what binds it first.
+
+| Way | MB for each picture | Points worked out | Likeness to the full picture, camera still / moving |
+| --- | --- | --- | --- |
+| Now: 4 points at each edge, then enlarged | 844 (781 without HDR) | 100 % | 0.890 / 0.891 |
+| 2 points at each edge | about 650, worked out and not counted | 100 % | cannot be seen here |
+| Fast: edges smoothed afterwards | 451 | 100 % | 0.882 / not looked at |
+| Gathered over several pictures, 1440 lines | 690 | 100 % | 0.925 / 0.923 |
+| Gathered, 1080 lines | about 555, worked out | 56 % | 0.897 / not looked at |
+
+- **Where it goes:** 562 of the 844 MB only because the solid things and the see-through ones are two rounds, and between them all four points of each place are written and read again. HDR costs 63.
+- What the enlarging itself moves is not in it, and it is dearest with the gathering way. The likeness is of Fsr2 and one moment on land (`tools/twelve.sh`, two thirds and half of the lines of a small window); Apple's own way may look different.
+- The software renderer knows 4 points at an edge or 1. When it is asked for 2 it takes 1, so nothing about 2 can be judged from its pictures.
+- **The way with the most to win** is the gathering one with 1080 lines: about half of the work, and as near to the full picture as now. Rotors do not fall into dots any more, since they are soft rings ([light.md](light.md)), and vehicles on the move are whole. What is still worse than now: the rim of a rotor is jagged, and turning wheels are crumbly. So it stays off until the Mac has shown it.
+- **The safe step** is 2 points at each edge in High: nothing can smear, and about a quarter less to move. The owner can try it today in the settings, Anti-aliasing 2x. What he would see: thin edges, such as masts and fences, a little rougher.
+
 ### Shade that is kept: not done
 
 What stands still could throw its shade into a picture that stays. Then ground, sea, units and houses would have to look into two pictures of the shade and not one, for every point. It would save triangles, which are cheap, and none of the 96 MB that the picture of the shade moves. So it would most likely be slower on an Apple card. If the row "shadows" of the speed test says more than 3 ms on the Mac, look again.
