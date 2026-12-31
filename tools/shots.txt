@@ -37,10 +37,10 @@ word screens = tools/screens.sh {to} 1600x900 --quality=High
 
 [README]
 design/shots/trailer-still.jpg | stays | the cover: the coordinating thread takes it with tools/trailer.sh
-design/shots/ebb.jpg | land sea units | ebb | <stage> "halberd,0,868,826,1,100,0,60;halberd,0,884,812,1,100,0,60;halberd,0,850,812,1,100,0,60;halberd,0,866,798,1,100,0,60;mule,0,848,836,1,100,0,60;thunderhead,0,836,800,1,100,0,60" "3,880,850,150,ebb,-2.5,17,46" 1600x900 --calm --countries=usa,russia "--map=Storm Coast" --quality=High --tide=40 <day>
-design/shots/flood.jpg | land sea units | flood | <stage> "lamplighter,0,868,826,1,100,0,60;lamplighter,0,850,790,1,100,0,60;coxswain,0,892,806,1,100,0,60;coxswain,0,838,826,1,100,0,60" "3,880,850,150,flood,-2.5,17,46" 1600x900 --calm --countries=usa,russia "--map=Storm Coast" --quality=High --tide=285 <day>
-design/shots/fleet-day.jpg | land sea units | fleet-day | <stage> "saltkeep,0,196,246,1,100,0,200;hearthlight,0,170,232,1,100,0,200;black-ice,0,214,226,1,100,0,200;noonday,0,184,214,1,100,0,200;lamplighter,0,160,256,1,100,0,200" "4,186,238,95,fleet-day,0.9,20,46" 1600x900 --calm --quality=High --level=3 --tide=285 <day>
-design/shots/camera-airship.jpg | land units fire | camera-airship | <stage> "zeppelin,0,262,262,1,100,1,200" "3,262,262,60,camera-airship,0.6,6,50" 1600x900 --quality=High --level=0 --tide=40 <day>
+design/shots/ebb.jpg | land sea units | ebb | <stage> "halberd,0,868,826,1,100,0,60;halberd,0,884,812,1,100,0,60;halberd,0,850,812,1,100,0,60;halberd,0,900,838,1,100,0,60;mule,0,848,836,1,100,0,60;mule,0,886,848,1,100,0,60;thunderhead,0,836,800,1,100,0,60;thunderhead,0,866,798,1,100,0,60;halberd,0,912,822,1,100,0,60" "3,890,862,135,ebb,-2.5,16,46" 1600x900 --calm --countries=usa,russia "--map=Storm Coast" --quality=High --tide=40 --sun=38,-100,fff0d8,3.0,2c5f92,cfe0e6
+design/shots/flood.jpg | land sea units | flood | <stage> "lamplighter,0,872,832,1,100,0,30;lamplighter,0,846,796,1,100,0,30;coxswain,0,900,816,1,100,0,30;coxswain,0,838,836,1,100,0,30;skiff-lancer,0,880,802,1,100,0,30" "3,890,862,135,flood,-2.5,16,46" 1600x900 --calm --countries=usa,russia "--map=Storm Coast" --quality=High --tide=285 --sun=38,-100,fff0d8,3.0,2c5f92,cfe0e6
+design/shots/fleet-day.jpg | land sea units | fleet-day | <stage> "saltkeep,0,196,246,1,300,0,200;hearthlight,0,170,232,1,300,0,200;black-ice,0,214,226,1,300,0,200;noonday,0,184,214,1,300,0,200;lamplighter,0,160,256,1,300,0,200;coxswain,0,150,236,1,300,0,200;pike,1,76,196,1,300,0,20;splinter,1,84,216,1,300,0,20" "7,@1,0,88,fleet-day,0.6,13,48" 1600x900 --quality=High --level=3 --aim=4 --tide=285 --sun=34,-20,fff0d8,3.2,2c5f92,cfe0e6
+design/shots/camera-airship.jpg | land units fire | camera-airship | <stage> "zeppelin,1,905,880,1,300,1,200;boar,1,880,896,1,300,1,200;boar,1,920,858,1,300,1,200;halberd,0,866,850,1,300,0,30;halberd,0,884,838,1,300,0,30;skyguard,0,850,838,1,300,0,30;thunderhead,0,872,828,1,300,0,30" "4,890,866,105,camera-airship,-2.5,5,52" 1600x900 --countries=usa,russia "--map=Storm Coast" --aim=22 --quality=High --level=0 --tide=40 --sun=17,-110,ffd2a0,3.4,1d4a74,e9b98c
 design/shots/isle-rises.jpg | isle sea | isle-rises | <stage> "" "165,@isle,0,190,isle-rises,0.5,9,46" 1600x900 --isle --quality=High --aim=30 --tide=200 <day>
 design/shots/rivals-page.jpg | menus | rivals-revenge | PARTS=rivals-revenge <screens>
 
@@ -199,7 +199,7 @@ design/shots/39-battle.jpg | stays | a pull request links it by the name of a br
 design/shots/39-*.jpg | units land | {id} | SIZE=400x400 tools/strips.sh {to} {id} --count=8 --quality=High
 
 [Ships and fleets]
-design/shots/fleet-night.jpg | sea units | fleet-night | <stage> "saltkeep,0,196,246,1,100,0,200;hearthlight,0,170,232,1,100,0,200;black-ice,0,214,226,1,100,0,200;noonday,0,184,214,1,100,0,200;lamplighter,0,160,256,1,100,0,200" "4,186,238,110,fleet-night" 1600x900 --calm --quality=High --day=Night --level=3 --tide=285
+design/shots/fleet-night.jpg | sea units | fleet-night | <stage> "saltkeep,0,196,246,1,300,0,200;hearthlight,0,170,232,1,300,0,200;black-ice,0,214,226,1,300,0,200;noonday,0,184,214,1,300,0,200;lamplighter,0,160,256,1,300,0,200;coxswain,0,150,236,1,300,0,200;pike,1,76,196,1,300,0,20;splinter,1,84,216,1,300,0,20" "7,150,226,115,fleet-night" 1600x900 --quality=High --day=Night --level=3 --tide=285
 design/shots/sea-power-hand.jpg | stays | the diary of a match that was played by hand
 design/shots/sea-power-landing.jpg | stays | the diary of one match, with its seed
 design/shots/sea-power-reach.jpg | stays | the diary of a match that was played by hand
