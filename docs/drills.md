@@ -333,6 +333,10 @@ Somebody played with the new places and saw what no drill had shown ([whole-even
 | 24 sent into a fort, near a corner | 8 stand outside behind the wall | 0 | Near is what is near by the way, not through a wall |
 | A yard of 30 after a small fight | 3 to 6 not back | 0 to 1 | His place in the row stays his while he fights, and he goes back when all is quiet |
 | Idle before the door of the factory | 1 of 4 stays | 0 | He goes into the rows |
+| A fleet with an attack order at a bar, the water is too low (`mouth`) | 9 of 9 lie in a heap | 0 | They turn the bow the way they will sail, and drift apart. This was the heap before the docks of the computers |
+| A fleet from three sides comes to rest after an attack (`home`) | 9 of 9 lie in a heap | 0 | Whoever lies across another one takes a berth. The first keeps its bow, the others take the same |
+
+`rest` counts how ships lie in whole matches of the computer against itself. 48 matches on Hard, 20 minutes each, before and now: ships closer than 1.5 m to another 5.8 and 2.0 %. Of those with a neighbour within 12 m, the bow points another way for 29 and 21 % (Storm Coast) and for 49 and 35 % (Amber Estuary). What is left are mostly empty ferries that wait for the water.
 
 Not repaired yet: hovercraft from a naval yard have no berths, new ships fill the bay from the dock towards its mouth, and a submarine moved by its own length without an order.
 
