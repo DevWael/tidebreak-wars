@@ -107,6 +107,9 @@ args = [.. args.Where(a => !a.StartsWith("map=") && !a.StartsWith("characters=")
 Match.AtOnce = args.Contains("atonce"); // the first weapon of mass destruction does not wait for the end of the high water
 args = [.. args.Where(a => a != "atonce")];
 string mode = args.Length > 0 ? args[0] : "crowd";
+// Every mode that plays with computers says in its first line what match that is, and whether it is the usual one.
+var habits = Builder.CharacterFor;
+Builder.CharacterFor = (match, player) => { Usual.Note(match.Setup); return habits?.Invoke(match, player); };
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? $"{Math.Max(1, Environment.ProcessorCount - 1)}") };
 if (mode == "ways") return Ways.Show(map, Number(1, 40), args.Length > 2 && int.TryParse(args[2], out int metres) ? metres : 600, args.Contains("story"), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0"), sea);
@@ -168,7 +171,7 @@ if (mode == "upgrades")
 if (mode == "asked") return Allies.Asked(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "allies") return Allies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "rivals") return Rivals.Show(map, Number(1, 40), Level(2), sea, args);
-if (mode == "clever") return Clever.Run(map, sea, args);
+if (mode == "clever") return Clever.Run(map, args);
 if (mode == "middle") return Middle.Show(named ?? "Storm Coast", sea, args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), args);
 if (mode == "face") return OwnFace.Show(map, Level(2), Number(1, 10), sea);
 if (mode == "characters") return Characters.Show(map, Level(2), Number(1, 20), sea, args);

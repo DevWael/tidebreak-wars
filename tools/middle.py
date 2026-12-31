@@ -17,6 +17,8 @@ def read(files):
     for name in files:
         for line in open(name):
             w = line.rstrip("\n").split("\t")
+            if len(w) < 7:
+                continue  # the first line says which match it was
             row = {"t": int(w[4]), "winner": int(w[5]), "phase": w[6]}
             for n, key in enumerate(PAIRS):
                 row[key] = (int(w[7 + 2 * n]), int(w[8 + 2 * n]))
