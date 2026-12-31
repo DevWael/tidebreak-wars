@@ -151,10 +151,13 @@ public partial class Battle
         if (add && Selected.Contains(unit)) Deselect(unit); else Choose(i => i == unit, add);
     }
 
-    private void SelectKindAt(Vector2 screen)
+    /// <summary>Tells whether a unit was there.</summary>
+    private bool SelectKindAt(Vector2 screen, bool everywhere)
     {
         int unit = UnitAt(screen, team => team == Side);
-        if (unit >= 0) Choose(i => Now.Type[i] == Now.Type[unit] && OnScreen(i));
+        if (unit < 0) return false;
+        Choose(i => Now.Type[i] == Now.Type[unit] && (everywhere || OnScreen(i)));
+        return true;
     }
 
     /// <summary>What works or becomes a base does not go to the front, and a spy goes his own way.</summary>

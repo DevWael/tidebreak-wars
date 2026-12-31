@@ -16,7 +16,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     private const int KeyWide = 146, ValueWide = 272;
     /// <summary>The pages of keys have lower lines: they are lists of sixteen. The others are as high as the longest of them allows.</summary>
     private static float RowHigh => Current == Tab.Sound && !Menu.Tight ? Kit.High + 8
-        : Current == Tab.Controls && _part > 0 && _part != PadPart ? Kit.Low + (Menu.Tight ? 0 : 4)
+        : Current == Tab.Controls && _part is not (0 or MousePart) && _part != PadPart ? Kit.Low + (Menu.Tight ? 0 : 4)
         : Kit.High + (Menu.Tight ? 0 : (int)Math.Clamp(12 + (((SceneTree)Engine.GetMainLoop()).Root.GetVisibleRect().Size.Y - 1080) / 10, 4, 12));
 
     /// <summary>The player comes back to the part they used last.</summary>
@@ -44,7 +44,9 @@ public partial class SettingsScreen(bool overBattle) : Control
     private SlabFoot _foot = null!;
     private Demo? _demo;
     private Facts? _facts;
-    private static int _part; // of the controls: 0 for the view and the hints, then the groups of keys, and last what is fixed
+    private const int MousePart = 1, FirstKeys = 2;
+    private static int FixedPart => FirstKeys + Keys.Parts.Length;
+    private static int _part; // of the controls: the view, the mouse, the groups of keys, what is fixed, and the pages for the controller
     private double _time;
     private int _frames;
 
@@ -71,7 +73,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     }
 
     /// <summary>The same as the Back button.</summary>
-    public void GoBack() => Closed?.Invoke();
+    public void GoBack() { if (CloseQuestion()) Again(); else Closed?.Invoke(); }
 
     public void Open(Tab tab)
     {
@@ -87,6 +89,8 @@ public partial class SettingsScreen(bool overBattle) : Control
         _keys.Clear();
         _asks = null;
         _padKeys.Clear();
+        _padDeeds.Clear();
+        CloseQuestion();
         PadHand.Ask(null);
         _presets.Clear();
         _own = null;
@@ -130,7 +134,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         _foot.OnlyBack();
         if (tab == Tab.Language) return;
-        _foot.Small(tab switch { Tab.Graphics => T("Reset graphics"), Tab.Video => T("Reset video"), Tab.Sound => T("Reset sound"), Tab.Gameplay => T("Reset gameplay"), Tab.View => T("Back to normal", "camera"), _ => T("Reset controls") }, "again", Reset);
+        _foot.Small(tab switch { Tab.Graphics => T("Reset graphics"), Tab.Video => T("Reset video"), Tab.Sound => T("Reset sound"), Tab.Gameplay => T("Reset gameplay"), Tab.View => T("Back to normal", "camera"), _ => T("Reset this page") }, "again", Reset);
         // Where nothing stands beside the lines, what there is to say about the one under the mouse stands here.
         if (tab is Tab.Gameplay or Tab.View or Tab.Controls) (_note = RecordScreen.Cut(Menu.Words(_foot.Keys, "", Kit.Text, Kit.Quiet))).HorizontalAlignment = HorizontalAlignment.Right;
         if (tab != Tab.Graphics || overBattle) return; // measuring would end the match
@@ -144,7 +148,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         if (Current == Tab.Sound) { Settings.Reset(); Open(Tab.Sound); }
         else if (Current == Tab.Gameplay) { Settings.ResetGameplay(); Open(Tab.Gameplay); }
         else if (Current == Tab.View) { Settings.ResetView(); Open(Tab.View); }
-        else if (Current == Tab.Controls) { Settings.ResetControls(); Open(Tab.Controls); }
+        else if (Current == Tab.Controls) { ResetPart(); Open(Tab.Controls); }
         else { Video.Reset(Current == Tab.Graphics); if (Current == Tab.Graphics) ShowPreset(); }
     }
 
@@ -316,7 +320,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             () => Array.FindIndex(Settings.Zooms, z => z.Value == Settings.Zoom), n => Settings.SetZoom(Settings.Zooms[n].Value), Array.FindIndex(Settings.Zooms, z => z.Value == Battle.NormalZoom));
         Choice("Tilt", T("Angle"), "", // no text
             [.. Settings.Tilts.Select(t => Menu.Facts(Settings.NameOfTilt(t.Name), $"{t.Value:0}°"))], () => Array.FindIndex(Settings.Tilts, t => t.Value == Settings.Tilt), n => Settings.SetTilt(Settings.Tilts[n].Value), Array.FindIndex(Settings.Tilts, t => t.Value == Battle.NormalTilt));
-        Choice("Turn", T("Rotation"), Pad.InUse ? $"{Pad.Sign(PadKey.LastEvent)} {T("Turn the view")}." : T($"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}."), // no text
+        Choice("Turn", T("Rotation"), Pad.InUse ? $"{Pad.Sign(PadKey.LastEvent)} {T("Turn the view")}." : MouseWays.Wheel == WheelUse.Turn ? T($"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}.") : T($"In a match press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}."), // no text
             [.. Settings.Turns.Select(t => t.Name)], () => Array.FindIndex(Settings.Turns, t => t.Value == Settings.Turn), n => Settings.SetTurn(Settings.Turns[n].Value), Array.FindIndex(Settings.Turns, t => t.Value == 0));
     }
 
@@ -332,14 +336,14 @@ public partial class SettingsScreen(bool overBattle) : Control
     /// <summary>Opens the page on which the keys of an action stand.</summary>
     public void OpenKeys(Act act)
     {
-        _part = Array.FindLastIndex(Keys.Parts, p => p.First <= act) + 1;
+        _part = FirstKeys + Array.FindLastIndex(Keys.Parts, p => p.First <= act);
         Open(Tab.Controls);
     }
 
     /// <summary>Opens the page of what cannot be changed.</summary>
     public void OpenFixed()
     {
-        _part = Keys.Parts.Length + 1;
+        _part = FixedPart;
         Open(Tab.Controls);
     }
 
@@ -351,23 +355,25 @@ public partial class SettingsScreen(bool overBattle) : Control
         VBoxContainer list = Menu.Column(both, 4);
         list.CustomMinimumSize = new Vector2(168, 0);
         var group = new ButtonGroup();
-        string[] names = [T("General"), .. Keys.Parts.Select(p => p.Name), T("Fixed keys"), T("General"), T("Buttons")];
+        string[] names = [T("General"), T("Mouse"), .. Keys.Parts.Select(p => p.Name), T("Fixed keys"), T("General"), T("Buttons"), T("All actions")];
         for (int n = 0; n < names.Length; n++)
         {
             int part = n;
             // What follows are pages of keys, and the last one those that nobody can change.
-            if (n == 1) Menu.Tag(list, T("Keys"), Kit.Quiet);
+            if (n == FirstKeys) Menu.Tag(list, T("Keys"), Kit.Quiet);
             if (n == PadPart) Menu.Tag(list, T("Controller"), Kit.Quiet);
             Button key = Menu.Key(list, names[n], () => { _part = part; Callable.From(() => Open(Tab.Controls)).CallDeferred(); }, 168, Kit.Low, size: Kit.Text, option: true);
             (key.ButtonGroup, key.Alignment) = (group, HorizontalAlignment.Left);
             key.SetPressedNoSignal(n == _part);
         }
         VBoxContainer right = Menu.Column(both, 16, true);
+        if (_part >= FirstKeys && _part < FixedPart) AddSets(right);
+        else if (_part == PadPart + 2) AddPadParts(right);
         VBoxContainer[] columns = Columns(right);
         // Below the lines what the one under the mouse does: a keyboard is wide and low.
         right.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill });
-        Pad.KeepMouse = _part == 0 || _part == Keys.Parts.Length + 1; // these two pages are about the mouse itself
-        try { if (_part == 0) AddView(columns); else if (_part <= Keys.Parts.Length) AddKeys(_part - 1, columns); else if (_part == PadPart) AddPad(columns); else if (_part > PadPart) AddPadKeys(columns); else AddFixed(columns); }
+        Pad.KeepMouse = _part is 0 or MousePart || _part == FixedPart; // these pages are about the mouse itself
+        try { if (_part == 0) AddView(columns); else if (_part == MousePart) AddMouse(columns); else if (_part < FixedPart) AddKeys(_part - FirstKeys, columns); else if (_part == FixedPart) AddFixed(columns); else if (_part == PadPart) AddPad(columns); else if (_part == PadPart + 1) AddPadKeys(columns); else AddPadDeeds(columns); }
         finally { Pad.KeepMouse = false; }
     }
 
@@ -375,7 +381,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     private void AddFixed(VBoxContainer[] columns)
     {
         Head(T("Mouse"));
-        foreach ((string keys, string text) in (ReadOnlySpan<(string, string)>)[(T("Click, drag"), T("Select units")), (T("Right-click"), T("Move, or attack")), (T("Wheel"), T("Zoom")), (T("Hold the wheel"), T("Turn the view")), (T("Shift + click"), T("Add a unit, or drop it")), (T("Shift + order"), T("Queue the order")), (T("Ctrl + click"), T("Fire at that place")), (T("Both buttons"), T("Drag a line: a formation"))]) Line(keys, text);
+        foreach ((string keys, string text) in (ReadOnlySpan<(string, string)>)[(T("Shift + click"), T("Add a unit, or drop it")), (T("Shift + order"), T("Queue the order")), (T("Ctrl + click"), T("Fire at that place")), (T("Both buttons"), T("Drag a line: a formation"))]) Line(keys, text);
         _rows = columns[1];
         Head(T("Groups"));
         foreach ((string keys, string text) in (ReadOnlySpan<(string, string)>)[(T("Ctrl + 1 to 0"), T("Make a group of what is selected")), (T("1 to 0"), T("Select the group")), (T("Twice"), T("Go to the group"))]) Line(keys, text);
@@ -493,7 +499,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             key.AddThemeFontSizeOverride("font_size", size);
             key.SetPressedNoSignal(false);
             // An action without any key stands out.
-            Color colour = !none ? Kit.Rest : Keys.Get(act, 0) == default && Keys.Get(act, 1) == default ? Kit.Warning : Kit.Quiet;
+            Color colour = !none ? Kit.Rest : Keys.Get(act, 0) == default && Keys.Get(act, 1) == default && Keys.Usual(act, 0) != default ? Kit.Warning : Kit.Quiet;
             foreach (string state in (ReadOnlySpan<string>)["font_color", "font_hover_color"]) key.AddThemeColorOverride(state, colour);
         }
     }
@@ -501,6 +507,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     // The new key must come here before the buttons and the menu get it.
     public override void _Input(InputEvent input)
     {
+        if (_question != null && input is InputEventKey { Pressed: true, PhysicalKeycode: Godot.Key.Escape }) { GetViewport().SetInputAsHandled(); Again(); return; }
         if (PadHand.Asks && input is InputEventKey { Pressed: true, PhysicalKeycode: Godot.Key.Escape }) { PadHand.Ask(null); ShowPadKeys(); GetViewport().SetInputAsHandled(); return; }
         if (_asks is not { } place || input is not InputEventKey { Echo: false } key) return;
         GetViewport().SetInputAsHandled();
@@ -512,6 +519,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         _asks = null;
         Act? robbed = Keys.Set(place.Act, place.Which, combo);
         ShowKeys();
+        ShowOwnKeys();
         Explain(name, robbed is { } other ? Keys.Get(other, 0) == default && Keys.Get(other, 1) == default
             ? T($"The key is {combo} now. Before it was \"{Keys.Of(other).Name}\", which has no key now.")
             : T($"The key is {combo} now. Before it was \"{Keys.Of(other).Name}\", which still has its other key.") : T($"The key is {combo} now."), "key" + place.Act);
