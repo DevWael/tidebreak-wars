@@ -36,7 +36,9 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         for (int n = 0; n < Hud.Alarms.Columns; n++)
         {
             (PowerState power, int type) = Hud.Alarms.Weapons[n];
-            PaintSmall(power, type, new Rect2(clock.Main.End.X + n * TideClock.Column, 0, TideClock.Column, clock.Main.Size.Y), n == Hud.Alarms.Columns - 1 ? n + 1 : -1);
+            // On a small screen with large letters there is room for one: then two share it, so that the bomb of an enemy keeps its time.
+            if (Hud.Alarms.Columns == 1 && Hud.Alarms.Weapons.Count > 1) PaintTwo(new Rect2(clock.Main.End.X, 0, TideClock.Column, clock.Main.Size.Y));
+            else PaintSmall(power, type, new Rect2(clock.Main.End.X + n * TideClock.Column, 0, TideClock.Column, clock.Main.Size.Y), n == Hud.Alarms.Columns - 1 ? n + 1 : -1);
         }
         foreach (StrikeState strike in coming) { PaintStrike(now, strike, y); y += 60; }
         Bottom = y - 6;
@@ -84,6 +86,29 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
             Flags[power.Player] = at;
             DrawRect(at.Grow(1.5f), frame);
             DrawTextureRect(flag, at, false);
+        }
+    }
+
+    /// <summary>Two weapons above each other: a small sign and the time. Below the enemy's lies a line in red, below that of an ally one in green. The card says the rest.</summary>
+    private void PaintTwo(Rect2 box)
+    {
+        Slab.Line(this, new Vector2(box.Position.X, 12), new Vector2(box.Position.X, box.End.Y - 20));
+        for (int n = 0; n < 2; n++)
+        {
+            (PowerState power, int type) = Hud.Alarms.Weapons[n];
+            var half = new Rect2(box.Position.X, 6 + n * 38, box.Size.X, 38);
+            bool own = IsOwn(power), ready = power.Left == 0 && !power.Held;
+            Lights(power, type);
+            Color light = ready && own ? Good : Hovers(half) ? Ink : Quiet, whose = Sides.Many ? Sides.Colour(power.Team) : IsFriends(power) ? Good : Bad;
+            if (own && Battle.Aiming == type) Part(this, half.Grow(-3), Kit.Lit);
+            Icon(this, IconOf(type), new Vector2(half.Position.X + 14, half.GetCenter().Y), 19, own ? light : whose);
+            string time = TimeOf(power);
+            Plain(this, new Vector2(half.Position.X + 26, half.GetCenter().Y + 6), time, Menu.Letters(time, Kit.Text, 31, Title, true), own && power.Held ? Bad : own ? light : Ink, font: Title);
+            if (!own) DrawRect(new Rect2(half.Position.X + 6, half.End.Y - 5, half.Size.X - 18, 2), whose);
+            Tip tip = TipOf(power, type);
+            if (n == 1 && Hud.Alarms.Weapons.Count > 2) tip = tip with { Text = tip.Text + "\n" + string.Join("\n", Hud.Alarms.Weapons.Skip(2).Select(w => $"{Owner(w.Power)}: {T(NameOf(w.Type))} {TimeOf(w.Power)}")) }; // no text
+            Button(half, _ => Press(power, type), tip);
+            if (own) Own = half;
         }
     }
 
