@@ -19,7 +19,7 @@ os.makedirs(out, exist_ok=True)
 cores = os.cpu_count()
 at_once = int(os.environ.get('AT_ONCE', cores + 1))
 SPARE = 1500  # MB that stay free for everything else
-ALONE = {'rising'}  # it measures single pictures in milliseconds, and another program beside it takes them away. These come first, one after the other
+ALONE = {'rising', 'sound'}  # they measure milliseconds and parts of them, and another program beside them takes those away. These come first, one after the other
 godot = os.environ.get('GODOT') or sys.exit('set GODOT to the path of the Godot program')
 
 
