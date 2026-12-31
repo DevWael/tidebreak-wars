@@ -113,7 +113,7 @@ def felucca(m):
     m.sheet(lean, "sail_nile", crease=80), m.sheet(lean[::-1] - [0.02, 0, 0], "sail_nile", crease=80)
 
 
-l.teach(ox=l.even((0.40, 0.29, 0.20), 0.9, 0.3, 0.5), donkey=l.even((0.50, 0.47, 0.43), 0.95, 0.25, 0.4), clover_heap=l.heap(((0.20, 0.34, 0.10), (0.30, 0.44, 0.15)), 0.2), awning_nile=l.stripes((0.66, 0.61, 0.48), (0.40, 0.47, 0.43), 0.55),
+l.teach(ox=l.even((0.40, 0.29, 0.20), 0.9, 0.3, 0.5), donkey=l.even((0.50, 0.47, 0.43), 0.95, 0.25, 0.4), clover_heap=l.heap(((0.52, 0.46, 0.27), (0.64, 0.56, 0.34)), 0.2), awning_nile=l.stripes((0.66, 0.61, 0.48), (0.40, 0.47, 0.43), 0.55),
         brass_tray=l.even((0.70, 0.60, 0.36), 0.4), hull_nile=l.boards((0.42, 0.50, 0.50), 0.3, False, 0.3), sail_nile=l.even((0.80, 0.77, 0.68), 0.95, 0.14, 1.4))
 
 NILE = [("dove", dove), ("sakia", sakia), ("shaduf", shaduf), ("donkey", donkey), ("cafe", cafe), ("felucca", felucca)]

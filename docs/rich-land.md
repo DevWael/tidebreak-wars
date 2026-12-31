@@ -54,33 +54,33 @@ Everything here is for the eye. No rule knows of it, no map file has changed, an
 
 ## Judged
 
-A judge who did not know which picture was which saw eight pairs, marks 0 to 10. Then three of them were repaired and shown to the same judge again, which is less than a fresh look.
+A new judge, who had seen nothing of it before, was given eight pairs without being told which is which. Marks 0 to 10. Only one pair shows armies: calm in the others is a guess of the judge.
 
 | View | Rich, before | Rich, now | Calm, before | Calm, now | Better |
 | --- | --- | --- | --- | --- | --- |
-| Storm Coast, village, 205 m | 5 | 7 | 7.5 | 6.5 | now, clearly |
-| Storm Coast, village, 60 m | 5 | 7 | 6 | 6 | now, clearly |
-| Storm Coast, fields with two armies, 205 m (repaired) | 4.5 | 7 | 8.5 | 7.5 | now, clearly |
-| Great Delta, 205 m | 5.5 | 6 | 6.5 | 6.5 | now, slightly |
-| Great Delta, city, 60 m | 5 | 6.5 | 6.5 | 6 | now, clearly |
-| Northern Fjords, 205 m (repaired) | 6 | 6.5 | 6 | 6 | now, slightly |
-| Northern Fjords, village, 60 m | 4.5 | 6.5 | 7 | 6 | now, clearly |
-| Nile Delta, 205 m (repaired) | 5 | 6.5 | 8 | 7 | now, clearly |
+| Nile Delta, 205 m | 5 | 7 | 6 | 6 | now, clearly |
+| Nile Delta, a village, 70 m | 5 | 7 | 6 | 5 | now, clearly |
+| Great Delta, 205 m | 4 | 7 | 6 | 6 | now, clearly |
+| Storm Coast with two armies, 205 m | 4 | 7 | 8 | 6 | now, slightly |
+| Coral Isles, 150 m | 5 | 7 | 6 | 6 | now, clearly |
+| Amber Estuary, 150 m | 5 | 7 | 5 | 5 | now, clearly |
+| Ember Island, 150 m | 4 | 7 | 6 | 5 | now, clearly |
+| Sunken Harbour, 205 m | 4 | 7 | 7 | 5 | now, clearly |
 
-**Goal 8 is not reached:** 7 is the best, and the land is a little less calm than the empty one. Tanks are found at once in both; a single squad of red infantry was slightly harder to find now.
+**Goal 8 is not reached,** and calm is not back at 7. Tanks are found at once before and now, infantry a little faster on the empty land. After these marks the worst fault was repaired: walls no longer follow stones and dips, furrows are quieter from above, paddies show water, and there are fewer carts. **That repair was not judged again.**
 
 ## What it costs
 
-- **Triangles** (`--budget`): the fullest view has 638,488 of 650,000 on the Strait of Malacca, 510,849 on Great Delta and 357,372 on Storm Coast. On Malacca nothing more fits.
-- **Loading,** a Debug build without a picture, four processors, with and without `--bare-land`: Great Delta 8.96 s against 8.82 s (mean of three each, 8.5 to 9.8 and 8.6 to 9.1). In runs of several maps Storm Coast took 0.2 and 0.4 s longer in two pairs. In two single pairs it was 4.7 s (Storm Coast, the first run of all) and 3.0 s (Great Delta), which did not come again. Measured before the last repairs.
+- **Triangles** (`--budget`): the fullest view has 623,754 of 650,000 on the Strait of Malacca. No look for a point was added.
+- **Loading,** a Debug build without a picture, four processors, with and without `--bare-land`: Great Delta 8.96 s against 8.82 s (mean of three each, 8.5 to 9.8 and 8.6 to 9.1). In runs of several maps Storm Coast took 0.2 and 0.4 s longer in two pairs. In two single pairs it was 4.7 s (Storm Coast, the first run of all) and 3.0 s (Great Delta), which did not come again. Measured before the second round (the Nile, signs, animals, burning corn) and not again.
 - **The plan** of a map takes 50 to 600 ms beside the menu.
 
 ## Not reached, not proven
 
 - How long a frame takes on a real graphics card. All pictures come from software Vulkan.
-- Fire does not take hay or dry corn, and high water takes nothing away but the boats swim.
-- No ditches, no canals beside the fields, no small bridges (`footbridge` is modelled and stands nowhere), no signs in the language of a coast.
-- Houses stand where the map files put them, so they do not line up along lanes. That is a matter of the maps.
-- Some short pieces of hedge are left where fields meet ways.
-- The other nine coasts were looked at in one picture each and not judged. The picture of the Wadden Sea shows its salt meadows, not a village. Ember has the most loose pieces of wall.
-- Low was looked at on Storm Coast only, and so were night and the simple renderer.
+- **A village on a mound in the Wadden Sea.** The mounds of the map lie where units drive, and a house that is only for the eye would hide soldiers. It needs houses in the map file.
+- High water takes nothing away: what lies loose stands above it. Only boats swim.
+- The figures of the red infantry are mostly white, so they are hard to find on any ground. That is a matter of the units.
+- Houses stand where the map files put them, so they do not line up along lanes.
+- Bay, Malacca, Salt Coast, Wadden Sea, White Sea and Northern Fjords have their own things now, but nobody has judged them with these.
+- Low was looked at on Storm Coast only, before the second round. Night too.
