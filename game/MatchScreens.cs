@@ -34,6 +34,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
         VBoxContainer left = Menu.Column(both, 12);
         if (battle.Race == null) Entry(left, T("Save"), "", () => Save?.Invoke(), Menu.Kind.Plain, "disk");
         if (battle.Together == null && battle.Race == null) Entry(left, T("Load"), "", () => Load?.Invoke(), Menu.Kind.Plain, "folder");
+        if (battle.Together != null && battle.Race == null) _pause = Entry(left, Rests, Game.Keys.Short(Act.Freeze), battle.Freeze, Menu.Kind.Plain, "pause"); // the match goes on behind this window, unless somebody stops it for all
         Entry(left, T("Settings"), "", () => Options?.Invoke(), Menu.Kind.Plain, "gear");
         Entry(left, T("How to play"), "", () => Help?.Invoke(), Menu.Kind.Plain, "book");
         if (battle.Now.Wave is { Won: true }) Entry(left, T("Stop as the winner"), P(battle.Now.Wave.Survived, $"{battle.Now.Wave.Survived} waves", $"{battle.Now.Wave.Survived} waves"), () => Finish?.Invoke(), Menu.Kind.Plain, "best");
@@ -63,10 +64,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
         int best = Enumerable.Range(0, now.Score.Length).Where(side => side != Sides.Own).MaxBy(side => now.Score[side]), others = now.Out.Where((o, side) => !o && side != Sides.Own).Count();
         if (battle.Base == null) Fact("flag", T("Points"), T($"You {now.Score[Sides.Own]:N0}, {Sides.TheEnemy(best)} {now.Score[best]:N0}"));
         Fact("person", T("Enemy"), battle.Together != null ? battle.EnemyName : battle.Mission != null ? battle.Levels : now.Wave is { } wave ? T($"Wave {wave.Wave}, {wave.Survived} survived, {battle.Levels}") : Sides.Many ? P(others, $"{others} teams, the computer, {battle.Levels}", $"{others} teams, the computer, {battle.Levels}") : T($"The computer, {battle.Levels}"));
-        SeaClock clock = battle.Tides;
-        TidePhase phase = clock.Phase(now.Tick);
-        string left2 = Look.Minutes(clock.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1);
-        Fact("wave", T("Sea"), clock.Still ? T("No tide in this match") : phase switch { TidePhase.Ebb => T($"The sea returns in {left2}"), TidePhase.Rising => T($"High water in {left2}"), TidePhase.Flood => T($"The sea leaves in {left2}"), _ => T($"Low water in {left2}") });
+        _sea = Fact("wave", T("Sea"), SeaNow).GetChildren().OfType<Label>().Last();
 
         Menu.Line(all);
         HBoxContainer foot = Menu.Row(all, 12);
@@ -109,6 +107,30 @@ public sealed partial class PauseScreen(Battle battle) : Control
             if (text != "") Menu.Words(line, text, Kit.Text);
             return line;
         }
+    }
+
+    // ---- A match together goes on behind the window ----
+
+    private Label? _sea;
+    private Button? _pause;
+    private string Rests => battle.Together is { PausedBy: >= 0 } ? T("Go on") : T("Pause", "match");
+
+    private string SeaNow
+    {
+        get
+        {
+            SeaClock clock = battle.Tides;
+            int tick = battle.Now.Tick;
+            string left = Look.Minutes(clock.TicksToNextPhase(tick) + Tide.TicksPerSecond - 1);
+            return clock.Still ? T("No tide in this match") : clock.Phase(tick) switch { TidePhase.Ebb => T($"The sea returns in {left}"), TidePhase.Rising => T($"High water in {left}"), TidePhase.Flood => T($"The sea leaves in {left}"), _ => T($"Low water in {left}") };
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (battle.Together == null || !IsInstanceValid(battle)) return;
+        if (_sea != null && SeaNow is var sea && _sea.Text != sea) _sea.Text = sea;
+        if (_pause != null && Shown(Rests) is var rests && _pause.Text != rests) _pause.Text = rests;
     }
 
     /// <summary>A flag in a frame that has the same size for every country.</summary>
