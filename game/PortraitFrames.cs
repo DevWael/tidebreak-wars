@@ -53,7 +53,7 @@ public static class PortraitFrames
         ["dragon-kite"] = new(0.236f, 0.221f, 0.529f, 0.557f),
         ["drawbridge"] = new(0.237f, 0.160f, 0.527f, 0.679f),
         ["drone-hive"] = new(0.237f, 0.090f, 0.527f, 0.819f),
-        ["drone-truck"] = new(0.251f, 0.081f, 0.496f, 0.838f),
+        ["drone-truck"] = new(0.251f, 0.081f, 0.496f, 0.840f),
         ["engineers"] = new(0.319f, 0.079f, 0.362f, 0.556f),
         ["exo-ranger"] = new(0.335f, 0.079f, 0.331f, 0.555f),
         ["falcon-loft"] = new(0.375f, 0.081f, 0.250f, 0.840f),
