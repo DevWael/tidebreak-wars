@@ -62,26 +62,22 @@ public sealed class SeaField
             for (int n = 0; n < _wide * _high; n++)
                 (picture[n * 4], picture[n * 4 + 1], picture[n * 4 + 2], picture[n * 4 + 3]) = (Pack(_late[height][n] / Longest), Pack(_strong[height][n]), Pack(_late[height + 1][n] / Longest), Pack(_strong[height + 1][n]));
         });
-        var ways = new Vector2[Heights][];
-        Parallel.For(0, Heights, height => ways[height] = Ways(_late[height]));
-        for (int height = 0; height < Heights - 1; height++)
-        {
-            var picture = _ways[height] = new byte[_wide * _high * 4];
-            for (int n = 0; n < _wide * _high; n++)
-                (picture[n * 4], picture[n * 4 + 1], picture[n * 4 + 2], picture[n * 4 + 3]) = (Side(ways[height][n].X), Side(ways[height][n].Y), Side(ways[height + 1][n].X), Side(ways[height + 1][n].Y));
-        }
+        for (int height = 0; height < Heights - 1; height++) _ways[height] = new byte[_wide * _high * 4];
+        Parallel.For(0, Heights, height => Ways(_late[height], height));
         _low = Drain(land);
         Steep = FindSteep(land);
 
-        static byte Side(float way) => (byte)Math.Clamp(MathF.Round(way * 127 + 128), 0, 255);
         static ushort Pack(float part) => (ushort)(Math.Clamp(part, 0, 1) * 65535);
     }
 
+    private static byte Side(float way) => (byte)Math.Clamp(MathF.Round(way * 127 + 128), 0, 255);
+
     /// <summary>Which way the swell runs at each place. Shorter than 1 where two waves meet behind an island, and 0 where they run against each other.</summary>
-    private Vector2[] Ways(float[] late)
+    private void Ways(float[] late, int height)
     {
         const int far = 2;
-        var ways = new Vector2[late.Length];
+        // Each picture has two heights in it, and each height is in the picture above and the one below.
+        byte[]? first = height < Heights - 1 ? _ways[height] : null, second = height > 0 ? _ways[height - 1] : null;
         for (int row = 0; row < _high; row++)
             for (int column = 0; column < _wide; column++)
             {
@@ -90,9 +86,10 @@ public sealed class SeaField
                 // Each side alone, so that a line where two waves meet stays narrow.
                 Vector2 one = new(here - late[row * _wide + west], here - late[north * _wide + column]), two = new(late[row * _wide + east] - here, late[south * _wide + column] - here);
                 Vector2 both = one.Normalized() + two.Normalized();
-                ways[n] = both / 2;
+                (byte x, byte y) = (Side(both.X / 2), Side(both.Y / 2));
+                if (first != null) (first[n * 4], first[n * 4 + 1]) = (x, y);
+                if (second != null) (second[n * 4 + 2], second[n * 4 + 3]) = (x, y);
             }
-        return ways;
     }
 
     /// <summary>When a crest of the swell reaches each place, in seconds.</summary>
@@ -129,7 +126,7 @@ public sealed class SeaField
         }
         // A map without open sea at its border: the waves of the wind.
         for (int n = 0; n < late.Length; n++) if (late[n] >= none) late[n] = ((n % wide * way.X + n / wide * way.Y) * Cell / deep) - first;
-        return Soften(late, 1);
+        return Soften(late, 1, slow);
 
         void Begin(int column, int row)
         {
@@ -157,7 +154,7 @@ public sealed class SeaField
             float[] wide = Wide(gap, 9);
             var late = new float[gap.Length];
             for (int n = 0; n < gap.Length; n++) late[n] = Math.Max(0, _late[from][n] + most * MathF.Tanh((gap[n] - wide[n]) / most));
-            _late[height] = Soften(late, 2);
+            _late[height] = Soften(late, 2, gap);
         }
     }
 
@@ -218,23 +215,23 @@ public sealed class SeaField
             }
         }
         for (int n = 0; n < sum.Length; n++) sum[n] = Mathf.SmoothStep(0.08f, 0.90f, sum[n] / all);
-        return Soften(sum, 2);
+        return Soften(sum, 2, left);
     }
 
     // Each point takes a part of its neighbours.
-    private float[] Soften(float[] from, int times)
+    /// <param name="to">Another list that nobody needs any more: the two are filled in turn.</param>
+    private float[] Soften(float[] from, int times, float[] to)
     {
         int wide = _wide, high = _high;
         for (; times > 0; times--)
         {
-            var to = new float[from.Length];
             for (int row = 0; row < high; row++)
                 for (int column = 0; column < wide; column++)
                 {
                     int n = row * wide + column, west = column > 0 ? -1 : 0, east = column < wide - 1 ? 1 : 0, north = row > 0 ? -wide : 0, south = row < high - 1 ? wide : 0;
                     to[n] = (4 * from[n] + 2 * (from[n + west] + from[n + east] + from[n + north] + from[n + south]) + from[n + north + west] + from[n + north + east] + from[n + south + west] + from[n + south + east]) / 16;
                 }
-            from = to;
+            (from, to) = (to, from);
         }
         return from;
     }
