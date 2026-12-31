@@ -144,7 +144,7 @@ Together 77 : 72. So no side is stronger for it that one could see; 160 matches 
 - Giants touch no friend and nobody touches them: a giant walks through its own army. That is as it was made, and nothing was changed. Two giants of friends can stand one in the other.
 - A hovercraft or a soldier counts a step in the bottom of the sea as a cliff, also deep under water, and drives around it. On the real maps that cuts off nothing (at most 1.2 % of the sea, Strait of Malacca), so it was left.
 - Three of 3780 units still drown on long ways: the sea was quicker than the way back.
-GAMELOOK
+- Five of the repairs were looked at in the game itself, on the Bay of the Mount (`tools/stage.sh` with `--march` and `--without=Queues`): the bridge from both sides, the bridge one way, two groups through each other, twelve large ships that meet, and twelve jets. All five are better. But the ships still huddle for some 15 seconds while they pass each other, before they come apart; after 65 seconds all lie in their places, and before they were still in the knot. The gap, the landing craft and the trucks on the flats were only seen from above or as numbers, and nothing was seen on a Mac.
 - The silly points are our own measure. Nobody asked players for the weights.
 
 ## The drills
