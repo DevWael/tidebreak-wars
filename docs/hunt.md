@@ -177,13 +177,22 @@ It works for one library only, 4.8.0+6b1d9928. With any other the publish stops 
 
 One run with both repairs died all the same, the first time that it opened a replay, and left no trace. It did not come again. In `saves` one limit of time is not kept under such a clean-up; without it all is well.
 
-**A game that is started from the checkout does not have it.** Godot takes its own library then, from the folder where it is installed, and not the one of the game. The same is true of all tests. So the game can still die there now and then. A copy of Godot helps, the installed one is not touched:
+**A game that is started from the checkout gets it from a copy.** Godot takes its own library then, from the folder where it is installed, and not the one of the game. So `tools/play.sh` and `tools/parts.py` ask `tools/engine.sh` which Godot to start. It makes a repaired copy once, in `~/.cache/tidebreak` (about 220 MB), and anew when Godot or the repair changes. The installed Godot is only read.
+
+- **Before it is used** the new copy has to say its version and to open the menu of the game without a window. At every later start it has to say its version.
+- **The way back:** when the copy cannot be made, signed or started, or does not answer in time, one line says so and Godot is started as it is. A copy that did not start is not tried again until its folder is deleted. `AS_IT_COMES=1 tools/play.sh` never takes the copy.
+- **On a Mac** the copy loses the mark "came from the internet" and gets a signature of this computer, because a changed app has no valid one any more. Its rights to run are those of any program that was built there.
+- **Tried on Linux** (December 31, 2026): a fresh copy, the second start (0.1 s more), a changed repair, a link and a space in the path, no .NET, a folder that cannot be written, a copy that is broken, hangs or breaks later, a game that does not open, three starts at once, and an app laid out as on a Mac with stand-ins for `codesign` and `xattr`. The originals and the files of the player stayed as they were.
+- **Only a Mac can show:** whether it starts the app with its new signature, whether it asks something at the first start (the firewall for matches with friends, or the right to change apps for the terminal), and whether the first start is slower because the graphics card gets its programs anew.
+
+**To try it on the Mac:** `tools/play.sh`. The first start after the change is fetched still runs the old script, the second one says "A repaired copy of Godot is made" and then "It is made". When it says "Godot is used as it is", the line tells why.
+
+By hand, for a copy somewhere else:
 
     tools/repaired_engine.sh FOLDER_OF_GODOT COPY          # on a Mac: tools/repaired_engine.sh ~/Godot48/Godot_mono.app ~/Godot48/Godot_repaired.app
-    GODOT=COPY/Godot_v4.8-stable_mono_linux.x86_64 tools/test_all.sh FOLDER
     $GODOT --headless --path game -- --selftest --only=cleanup --seconds=50 --lists    # dies soon without the repair
 
-On a Mac this was not tried. No exported game was started.
+No exported game was started.
 
 **"Disposable not registered", signal 6 or 11** (part `cleanup`, twice on December 31, 2026) is this same fault and none of the game. Both times the test ran on Godot as it comes. A list is given back while the clean-up moves it. The engine then reads and changes what lies at the old address by now. What was hit differs each time, most likely: when it is the register of the lists, the next list is not found in it and the program ends with these words; otherwise it dies without any. `tools/library_test.sh` shows both in an empty project:
 
@@ -193,8 +202,7 @@ On a Mac this was not tried. No exported game was started.
 | With the repair that players get | 0 |
 
 - **Players have the repair** in every export, and `tools/publish_check.sh` refuses one without it.
-- **The tests had not.** `tools/parts.py`, and with it `tools/test_all.sh`, now makes a repaired copy of Godot once (217 MB in `~/.cache/tidebreak`) and uses that. `AS_IT_COMES=1` takes Godot as it is. `tools/selftest.sh` alone, all tools for pictures and everything on a Mac still do.
-- **A game started from the checkout on a Mac can still die of it.** The copy above is the remedy, once somebody has tried it there.
+- **The tests and a game started from the checkout had not.** Both take the repaired copy now, see above. `tools/selftest.sh` alone, `tools/mac_speed.sh` and the tools for pictures still take Godot as it is.
 - **After an update of Godot:** `tools/library_test.sh 30`. When none dies, the repair can go.
 
 **"The caller thread can't call propagate_notification() on /root"** in a report means that the program was dying already: the engine tells the whole tree of it from the thread that failed. Look for the cause elsewhere.

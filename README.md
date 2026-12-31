@@ -63,7 +63,7 @@ cd tidebreak-wars
 tools/play.sh
 ```
 
-The first start takes some minutes, because the pictures are prepared. If Godot is not in `~/Godot48`, tell the script where it is: `GODOT=/path/to/godot tools/play.sh`.
+The first start takes some minutes, because the pictures are prepared. If Godot is not in `~/Godot48`, tell the script where it is: `GODOT=/path/to/godot tools/play.sh`. It makes a copy of Godot once, with a small repair, in `~/.cache/tidebreak`; your Godot stays as it is.
 
 ## Build the game files
 
