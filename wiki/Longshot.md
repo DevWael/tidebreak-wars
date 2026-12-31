@@ -24,13 +24,13 @@ One soldier with a rifle that reaches 105 m. Lying still for two seconds makes h
 
 Look for the expensive people who come alone. A [Codebreaker](Codebreaker) or a crew of [Engineers](Engineers) dies from a single bullet, a [Mesmer](Mesmer) or a crew of [Sappers](Sappers) from two. A squad of [Conscripts](Conscripts) takes two and [Riflemen](Riflemen) take three, with three seconds between shots, so he won't hold off a crowd. He's also surprisingly good at shooting down scout drones.
 
-Against a tank he can't do anything, and he barely scratches a truck.
+He can't shoot at tanks or ships at all. Trucks and other light vehicles he can hurt, but slowly.
 
 ![Longshot in battle](images/battle-longshot.webp)
 
 ## Where he goes
 
-High ground, with a long view and something between him and the enemy's vehicles. If there's a cliff in front of him they need to find the way round. He sees as far as he shoots by day, but at night his sight shrinks by almost a third and he'll want a [Gull Drone](Gull-Drone) or a flare to help.
+High ground, with a long view and something between him and the enemy's vehicles. If there's a cliff in front of him they need to find the way round. He sees as far as he shoots by day, but at night his sight shrinks by almost a third and he'll want a [Gull Drone](Gull-Drone) to help.
 
 One or two are plenty. When the shots start drawing attention, move him. A scout drone that sweeps the hill will find him, and with 130 health he won't last long after that.
 

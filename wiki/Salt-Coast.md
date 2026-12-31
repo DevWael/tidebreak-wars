@@ -1,6 +1,6 @@
 [Coasts](Coasts) › **Salt Coast**
 
-A desert with a white salt lake in the middle. When the lake is dry it's the shortest road between most bases, and at high water it's a sea with a fortress in it.
+A desert with a white salt lake in the middle. When the lake is dry it's the fastest road on the map. At high water it's a sea with a fortress in it.
 
 | Low water | High water |
 | --- | --- |
@@ -14,7 +14,7 @@ A desert with a white salt lake in the middle. When the lake is dry it's the sho
 
 Go over the salt while you can. Just keep moving near the edges, because the dark patches there are quicksand, and a vehicle that stands still on one for about three seconds starts to sink. Hovercraft don't mind it.
 
-The Fortress of the Salt stands right in the lake. Two of its gates can be reached at any time, the third is cut off at high water, and a gap in the wall opens at low water. That makes it easier to get into than most fortresses, and harder to keep.
+The Fortress of the Salt stands right in the lake. Two of its gates can be reached at any time, the third is cut off at high water, and a gap in the wall opens at low water. So it's harder to seal off than most fortresses, and you can expect visitors at any hour.
 
 ## The high ground
 

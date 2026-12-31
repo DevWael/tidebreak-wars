@@ -22,9 +22,7 @@ Keep one crew at home and two behind the army. They look after anything damaged 
 
 ## Capturing
 
-A building below half its health is yours after five seconds of work, a main building below a quarter. Any hit on the crew makes them start again, and they stay inside afterwards, so each capture costs you 450. For a factory or a refinery that's a bargain. For a turret that's about to fall anyway, it isn't.
-
-Have the tanks stop shooting in time. It's easy to flatten the building your crew is walking towards.
+A building below half its health is yours after five seconds of work, a main building below a quarter. Any hit on the crew makes them start again, and they stay inside afterwards, so each capture costs you 450. For a factory or a refinery that's a bargain.
 
 ![Sappers in battle](images/battle-sappers.webp)
 

@@ -10,6 +10,6 @@ Have the attack ready before you start. The tanks should be driving when the lin
 
 Walking breaks the link, and so does any hit. The other side can also see where the Hacker is standing while it lasts. Cover Tracks hides that for ten seconds.
 
-A [[Sentinel Turret]] can't reach that far, but a [[Lens Tower]], a [[Pharos]] or a [[Falcon Loft]] can, so approach those from behind a hill or leave them alone.
+A [[Sentinel Turret]] can't reach that far. A [[Falcon Loft]], a [[Firework Battery]] or a [[Vanishing Gun]] can, so leave those alone unless something else is keeping them busy.
 
 A building near a [[Static]] or a [[Hush]] can't be hacked. If this is being done to you, one of those beside your power plants puts an end to it.

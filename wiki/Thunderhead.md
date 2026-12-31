@@ -16,7 +16,7 @@
 
 If a turret is in your way, this is what you build. The truck fires twelve rockets at a time over 115 m, which is further than any NATO turret, and they do the most damage to buildings.
 
-It can't see that far itself, though. Its own sight ends at 75 m, so something else has to keep the target in view. A [Sparrow Drone](Sparrow-Drone) costs 120 and does the job for as long as one bombardment usually takes.
+It can't see that far itself, though. Its own sight ends at 75 m, so something else has to keep the target in view. A [Sparrow Drone](Sparrow-Drone) costs 120 and does the job.
 
 <br clear="right">
 
@@ -24,7 +24,7 @@ It can't see that far itself, though. Its own sight ends at 75 m, so something e
 
 ## Where to put it
 
-Park it on high ground behind your tanks and leave it there, because it has to stand still to fire. The rockets don't follow anybody. They come down in a wide circle around the place they were aimed at, so buildings and dug-in soldiers get the full load while a moving tank has often left. Three trucks on one target with Rapid Salvo running should be enough for most turrets.
+Park it on high ground behind your tanks. It has to stand still to fire. The rockets don't follow anybody. They come down in a wide circle around the place they were aimed at, so buildings and dug-in soldiers get the full load while a moving tank has often left. Three trucks on one target with Rapid Salvo running should be enough for most turrets.
 
 Inside 38 metres it can't fire at all, and with 700 health it won't survive a visit from a couple of [Skiff Lancers](Skiff-Lancer). Leave a [Mule](Mule) or two squads with it.
 
@@ -32,7 +32,7 @@ Inside 38 metres it can't fire at all, and with 700 health it won't survive a vi
 
 ## When it doesn't work
 
-A [Lightkeeper](Lightkeeper) burns some of each salvo out of the air, and a [Shield Dome](Shield-Dome) swallows all of it until the dome is used up. Shoot the Lightkeeper first if you can see it. Among other artillery the [Gun Truck](Gun-Truck) has to come closer than you do, but the [Siege Mortar](Siege-Mortar) and the [Carrier Hunter](Carrier-Hunter) both outrange you, and you'll have to move after every few salvos when one of them is about.
+A [Lightkeeper](Lightkeeper) burns some of each salvo out of the air, and a [Shield Dome](Shield-Dome) swallows all of it until the dome is used up. Among other artillery the [Gun Truck](Gun-Truck) has to come closer than you do, but the [Siege Mortar](Siege-Mortar) and the [Carrier Hunter](Carrier-Hunter) both outrange you, and you'll have to move after every few salvos when one of them is about.
 
 ## Numbers
 

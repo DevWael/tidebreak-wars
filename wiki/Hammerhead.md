@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-Give this helicopter a target and it looks for a cliff to hide behind. It comes up, fires four missiles, stays in view for about a second and drops down again. A tank below never gets a shot at it, and neither does an ordinary turret.
+Give this helicopter a target and it looks for a cliff to hide behind. It comes up, fires four missiles, stays in view for about a second and drops down again. Tanks and ordinary turrets can't shoot at aircraft in any case, so what the cliff protects it from is anti-air.
 
 You'll get the most out of it along the edge between high and low ground. At low water, when enemy tanks have to cross the flats, a pair of Hammerheads behind the shore can pick at them the whole way. Over open sand there's nothing to hide behind, and it hovers in plain sight like any other helicopter.
 

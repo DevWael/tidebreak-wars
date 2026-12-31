@@ -18,7 +18,7 @@ Five drones sit on this tower, fly out at whatever comes within 95 m, and return
 
 The damage is modest and spread over nine seconds, so it wears attackers down more than it stops them. Put a [Pillbox](Pillbox) in front. It also shoots at drones and helicopters, but not at jets.
 
-Lasers are the weak spot. A [Lightkeeper](Lightkeeper) can stop all five drones, and near a [Hush](Hush) half of them miss. It needs power and a [Foundry](Foundry).
+Lasers are the weak spot. A [Lightkeeper](Lightkeeper) can stop most of the drones, and near a [Hush](Hush) half of them miss. It needs power and a [Foundry](Foundry).
 
 <br clear="right">
 

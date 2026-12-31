@@ -23,11 +23,11 @@ His sandstorm hides your army for 18 seconds. Anyone in it can only be seen from
 
 The storm stays where he started it. It's 28 m to each side and doesn't follow him, so you can't walk an army across the map in one. It's good for a short stretch: the end of a ford that turrets look down on, or a ramp where a [Gun Truck](Gun-Truck) has you in range. Guns that shoot from far off lose their targets straight away.
 
-Hold fire if you want to stay hidden. Your tanks give themselves away with the first shot, though only those that fired.
+A tank that fires gives itself away, though the ones beside it stay hidden.
 
-You can also use it on the enemy. Raise it on a road that a column is coming down and your [Pillbox](Pillbox) gets nearly twice as long to shoot at it. That takes nerve, because he has to be standing in the middle.
+You can also use it on the enemy. Raise it on a road that a column is coming down and your [Pillbox](Pillbox) gets a good deal longer to shoot at it. He has to be standing there when he starts it.
 
-He uses it himself when he thinks the moment is right. If you're saving it for something, switch that off, since the next storm takes 45 seconds.
+He uses it himself when he thinks the moment is right. If you're saving the storm for something, switch that off with **Ctrl + F**. The next one takes 45 seconds.
 
 ![Sand Conjurer in battle](images/battle-sand-conjurer.webp)
 

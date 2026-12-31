@@ -23,13 +23,13 @@ It fires while driving and never stops for a fight. With an attack-move it carri
 
 ## How long it lasts
 
-The beam reaches 40 m. Every NATO tank and turret reaches further, and with 660 health you can cross their range once or twice and that's it. The beam does hurt tanks more than you'd think, about 70 damage a second, so three Chariots can finish off a damaged [Halberd](Halberd) that's driving home. Don't take on a healthy group.
+The beam reaches 40 m. Every NATO tank and turret reaches further, and with 660 health you won't cross that ground many times. The beam does hurt tanks more than you'd think, about 70 damage a second, so three Chariots can finish off a damaged [Halberd](Halberd) that's driving home. Don't take on a healthy group.
 
 The burning ground it leaves is mostly for show. It does about 20 damage a second for four seconds, and people walk out of it.
 
-In test matches between computers, Chariots destroyed about 80 for every 100 spent on them, which is average. They pay off through what the enemy has to leave at home. Stop making them once you have [Tech Works](Tech-Works) and the money for [Bulwarks](Bulwark), and keep the ones you have for hunting artillery.
+In test matches between computers, Chariots destroyed about 80 for every 100 spent on them, which is average. Stop making them once you have [Tech Works](Tech-Works) and the money for [Bulwarks](Bulwark), and keep the ones you have for hunting artillery.
 
-It can't swim. With this speed you can stay on the flats longer than anyone, but it still has to be out before the deep part fills.
+It can't swim, but at this speed you can leave the flats later than anyone else.
 
 ![Sun Chariot in battle](images/battle-sun-chariot.webp)
 

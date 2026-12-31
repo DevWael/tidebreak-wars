@@ -4,7 +4,7 @@ The Soviet Union builds things that take a lot of punishment. Its tanks and buil
 
 You want to be close. Most Soviet guns reach a few metres less than NATO's, so an army that stands around at a distance is losing. Send [[Conscripts]] and [[Grenadiers]] ahead to find out what's there and bring the [[Bulwark|Bulwarks]] in right behind them. Once the two lines meet, the Bulwarks usually win.
 
-For everything that stands still, there's artillery. The [[Thunderhead]] shoots {thunderhead.range} and the [[Siege Mortar]] {siege-mortar.range}, and NATO has nothing on the ground to match that second number. Both need somebody else to see the target, so send a [[Sparrow Drone]] along. At {sparrow.cost} each you can afford to lose a few.
+For everything that stands still, there's artillery. The [[Thunderhead]] shoots {thunderhead.range} and the [[Siege Mortar]] {siege-mortar.range}, and NATO has nothing on the ground to match that second number. Both need somebody else to see the target, so send a [[Sparrow Drone]] along. It costs only {sparrow.cost} and stays up for {sparrow.lasts} seconds, so have the next one ready.
 
 The base is harder to shut down than NATO's. A [[Pillbox]], a [[Siege Mortar]] and a [[Fire Gate]] keep shooting without power, so a raid on your [[Heat Plant|Heat Plants]] hurts but doesn't open the door.
 

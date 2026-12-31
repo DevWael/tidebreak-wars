@@ -1,6 +1,6 @@
 Tanks are expensive and Grenadiers cost {grenadiers.cost}. Four squads need roughly ten seconds to destroy a [[Halberd]] that stands still. They cost about as much as the tank does, and most of the soldiers will still be there afterwards.
 
-The difficulty is hitting. Their rocket flies straight to where it was aimed and doesn't follow, so a tank that keeps driving is often gone when it lands. NATO's [[Missile Team]] has guided missiles and ten metres more range. On the other hand, jammers like the [[Hush]] have no effect on a Grenadier's rocket.
+That assumes the rockets hit. A rocket flies straight to where it was aimed and can't follow, so a tank that keeps driving is often gone when it lands. NATO's [[Missile Team]] has guided missiles and ten metres more range. On the other hand, jammers like the [[Hush]] have no effect on a Grenadier's rocket.
 
 ## Where they shoot from
 

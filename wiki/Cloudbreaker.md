@@ -29,7 +29,7 @@ Clear the anti-air with artillery or [Nightjars](Nightjar), and only then send i
 
 ## Other uses
 
-It holds a ford at low water better than most turrets do, because the whole attack has to pass underneath. Over your own base it will take apart anything that gets through on the ground. It can't fire at other aircraft, though. Keep a couple of [Kestrels](Kestrel) close if the enemy has fighters.
+Park it over a ford at low water and the whole attack has to pass underneath. Over your own base it will take apart anything that gets through on the ground. It can't fire at other aircraft, though. Keep a couple of [Kestrels](Kestrel) close if the enemy has fighters.
 
 With no orders and about a third of its health left it flies home to the [Airfield](Airfield) for repairs. It won't do that while it's carrying out an attack order, so keep an eye on it.
 

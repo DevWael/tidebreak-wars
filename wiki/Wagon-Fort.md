@@ -22,7 +22,7 @@ For 650 you get as much health as a [Halberd](Halberd) has. That makes the Wagon
 
 ## Making a fort
 
-Wagons within 15 m of each other share their armour. Each neighbour takes 14% off a direct hit, up to three neighbours, so four in a tight square is the size to aim for. Soldiers next to them take 45% less, and two wagons are already enough for that.
+Wagons within 15 m of each other share their armour. Each neighbour takes 14% off a direct hit, up to three neighbours, so four in a tight square is the size to aim for. Soldiers next to them take 45% less from direct hits, and two wagons are already enough for that.
 
 All of it stops the moment they move. Drive to the vent, bunch them up by hand, and leave them alone. If you need to fall back, go all at once.
 
@@ -32,7 +32,7 @@ Put a [Missile Team](Missile-Team) or two in the gaps. The wagons' own guns are 
 
 ## What gets through
 
-Tank shells, bullets and lances count as direct. Rockets, artillery and bombs don't. [Grenadiers](Grenadiers) do full damage to a fort, which surprises people, and a [Thunderhead](Thunderhead) hits all four wagons with one salvo because they're standing so close. Send [Steppe Raiders](Steppe-Raider) after the artillery. A few [Riflemen](Riflemen) in front deal with the rocket squads.
+Tank shells, bullets and lances count as direct. Rockets, artillery and bombs don't. [Grenadiers](Grenadiers) do full damage to a fort, and one salvo from a [Thunderhead](Thunderhead) can hit all four wagons because they're standing so close. Send [Steppe Raiders](Steppe-Raider) after the artillery. A few [Riflemen](Riflemen) in front deal with the rocket squads.
 
 It drowns like any other vehicle. A fort at a vent on low ground has to pack up before the sea comes in.
 

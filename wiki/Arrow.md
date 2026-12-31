@@ -15,9 +15,9 @@
 
 Nothing in the game is faster. The Arrow crosses a base at 76 m/s, drops a single very large bomb and is gone, and half the shots fired at it miss anyway.
 
-Use Arrows on anti-air. One bomb nearly finishes a [Skyguard Battery](Skyguard-Battery), and two are enough for a [Flak Tower](Flak-Tower), a power plant or a [Radar Uplink](Radar-Uplink). A [Pillbox](Pillbox) just about survives two. Send a pair at the same turret with your bombers some ten seconds behind, and they'll fly through the gap.
+Use Arrows on anti-air. Two are enough for a [Flak Tower](Flak-Tower), a power plant or a [Radar Uplink](Radar-Uplink). A [Pillbox](Pillbox) just about survives two. Send a pair at the same turret with your bombers some ten seconds behind, and they'll fly through the gap.
 
-Don't aim it at anything that drives. The bomb takes long enough to fall that a tank will have moved on.
+It's wasted on tanks. They take a third of what the same bomb does to a building, and they can drive out of the blast.
 
 <br clear="right">
 
@@ -31,7 +31,7 @@ Everything within 44 m of its flight path stays visible to you for twelve second
 
 ## The price
 
-It costs 2,400, has 420 health and spends 45 seconds on the ground after each bomb, taking up a place on the [Airfield](Airfield) that a bomber could use. A [Ghost Bomber](Ghost-Bomber) is a little over half the price and does more damage per trip if both bombs land. Buy Arrows when the other side has plenty of turrets, and leave them if it hasn't.
+It costs 2,400, has 420 health and spends 45 seconds on the ground after each bomb, taking up a place on the [Airfield](Airfield) that a bomber could use. A [Ghost Bomber](Ghost-Bomber) is a little over half the price and with Low Pass it does more damage per trip. Buy Arrows when the other side has plenty of turrets, and leave them if it hasn't.
 
 ## Numbers
 

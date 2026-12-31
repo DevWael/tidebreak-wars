@@ -1,4 +1,4 @@
-Four soldiers with old rifles for {conscripts.cost}. It's the cheapest thing in the game that can fight, and it takes six seconds to train, so there's no excuse for not having some.
+Four soldiers with old rifles for {conscripts.cost}. It's the cheapest thing in the game that can fight.
 
 Squad against squad they lose to [[Riflemen]], who cost {riflemen.cost}. For the same money they come out about even, and you have more bodies to spread around. That matters most in the first minutes, when each squad can walk to a different vent or oil rig.
 
@@ -12,4 +12,4 @@ Rifles also reach drones, so a squad beside your artillery will bring down a [[G
 
 ## When to stop
 
-Later on, tanks drive over them and artillery catches whole groups. Don't answer that with more Conscripts. A few squads per army are plenty by then, and the money is better spent on [[Grenadiers]] or armour. If you play China, a [[Thunder Drummer]] makes a large crowd of them walk and shoot a quarter faster.
+Later on, tanks drive over them and artillery catches whole groups. A few squads per army are plenty by then, and the rest of the money is better spent on [[Grenadiers]] or armour. If you play China, a [[Thunder Drummer]] makes a large crowd of them walk and shoot a quarter faster.

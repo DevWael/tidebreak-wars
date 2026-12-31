@@ -8,4 +8,4 @@ The boats have {lenj-boat.health} health and a short range. Left alone they stay
 
 Keep her at the back, then. [[Lamplighter|Lamplighters]] and [[Moray|Morays]] go for her, and she can't do anything about submarines or aircraft. A [[Pike]] and a [[Bristler]] cover those two.
 
-It's a good ship for a long siege and a poor one for a quick raid at {lenj.speed}.
+At {lenj.speed} she's too slow for raids.

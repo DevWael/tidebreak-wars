@@ -2,7 +2,7 @@ Northern Fjords is a group of snowy islands where the sea between them freezes a
 
 ## The ice
 
-On other coasts a tank that's late can still wade for a bit. Here it can't. The ice breaks ten seconds after the tide turns, and the siren goes ten seconds before, so you have twenty seconds in all. Start back early, and don't pick a fight in the middle of a sound during the last minute of low water.
+On other coasts a tank that's late can still wade for a bit. Here it can't. The siren goes ten seconds before the tide turns, and in a usual match the ice breaks twenty seconds after, so you have half a minute in all. Start back early, and don't pick a fight in the middle of a sound during the last minute of low water.
 
 A ship caught in the ice is stuck until it breaks. The long fjords and the outer sea never freeze and never fall dry, so fleets can always move around the outside. They only get into the middle when the water is up.
 

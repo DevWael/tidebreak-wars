@@ -23,9 +23,9 @@ This is a fighter that can also steal vehicles. It hangs over a light vehicle fo
 
 Right-click an enemy vehicle to pick it up. Fly it over deep water, press **F**, and it's gone. Dropped on land it loses a bit more than half its health.
 
-The one to look for is a [Thunderhead](Thunderhead). It costs 1,300, usually stands well behind the front and is just light enough. [Static](Static) trucks and a [Carrier Hunter](Carrier-Hunter) work too. A [Mule](Mule) can be lifted, but it's a hovercraft and just floats when you drop it in the sea. Tanks are too heavy. Your victim gets a warning and those two seconds to drive off, so go for vehicles that are busy or parked.
+The one to look for is a [Thunderhead](Thunderhead). It costs 1,300 and is just light enough. [Static](Static) trucks and a [Carrier Hunter](Carrier-Hunter) work too. A [Mule](Mule) can be lifted, but it's a hovercraft and just floats when you drop it in the sea. Tanks are too heavy. Your victim gets a warning and those two seconds to drive off, so go for ones that look forgotten.
 
-If you don't give it anything to do, it hunts for light vehicles near its post by itself and looks for water to drop them in.
+If you don't give it anything to do, it hunts for light vehicles near its post by itself and takes them to the nearest water.
 
 Your own vehicles come down softly. A [Lightkeeper](Lightkeeper) or a [Markhor](Markhor) on a plateau with no ramp is hard for anyone to get rid of.
 
@@ -35,7 +35,7 @@ Your own vehicles come down softly. A [Lightkeeper](Lightkeeper) or a [Markhor](
 
 Its missiles reach 64 m and hit only aircraft. It never has to land and reload, unlike a [Kestrel](Kestrel), so it can stay over the army. In a straight duel with a [Comet](Comet) it loses: the Comet is quicker, reaches further and has 840 health to its 540.
 
-While carrying it flies at 70% speed. Keep it away from a [Flak Tower](Flak-Tower), and bear in mind that if it's shot down, the enemy gets his vehicle back.
+While carrying it flies at 70% speed. Keep it away from a [Flak Tower](Flak-Tower). If it's shot down, the enemy gets his vehicle back.
 
 ## Numbers
 

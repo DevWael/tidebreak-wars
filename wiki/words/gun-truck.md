@@ -12,7 +12,7 @@ It has to stand still to fire. The answer will come from a [[Thunderhead]], whic
 
 A [[Siege Mortar]] outranges it too, by a lot. Leave that one to bombers.
 
-The shells count as rockets, so a [[Flak Tower]] or [[Markhor]] beside the target will shoot some of them down. Fire from several trucks at once and most get through.
+The shells count as rockets, so a [[Flak Tower]] beside the target will shoot some of them down. Fire from several trucks at once and most get through.
 
 ## Up close
 

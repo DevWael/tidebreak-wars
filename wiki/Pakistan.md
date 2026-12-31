@@ -12,7 +12,7 @@
 
 Pakistan is the NATO country for people who like to dig in. Turrets are a tenth cheaper, the [Crystal Spire](Crystal-Spire) makes each of them better, and the [Markhor](Markhor) is the only NATO truck that can deal with proper aircraft instead of just drones.
 
-What it lacks is an early punch of its own. [Summit Guard](Summit-Guard) squads are the one special unit you can train before the [Radar Uplink](Radar-Uplink), and the rest is dear. Expect to defend first and win later.
+What it lacks is an early punch of its own. [Summit Guard](Summit-Guard) squads are the one special unit you can train before the [Radar Uplink](Radar-Uplink), and the rest is dear. So the opening is mostly about holding on to what you have.
 
 <br clear="right">
 
@@ -40,7 +40,7 @@ Everything else comes from the [NATO list](NATO).
 
 <img align="left" src="images/commander-pakistan.webp" width="220" alt="Sarmad Tanoli">
 
-Sarmad Tanoli likes to have one more vent than the others would take, and he isn't in a rush to use the money. On Easy and Admiral he lets the first low water go by without a tank attack. On Medium and Hard he comes at the usual time. The lump of salt he carries is from his grandfather's mine.
+Sarmad Tanoli likes to have one more vent than the others would take, and he isn't in a rush to use the money. On Easy and Admiral he lets the first low water go by without a tank attack. On Medium and Hard he comes at the usual time.
 
 *"Welcome, Commander. You came a long way. Do sit down."*
 
@@ -48,16 +48,16 @@ Sarmad Tanoli likes to have one more vent than the others would take, and he isn
 
 ## Playing Pakistan
 
-Put a Crystal Spire and a [Sentinel Turret](Sentinel-Turret) at the vents nearest the enemy. Together they hold off the usual raid of [Mules](Mule), and your army can stay in one piece.
+Put a Crystal Spire and a [Sentinel Turret](Sentinel-Turret) at the vents nearest the enemy. That's enough for most raids by [Mules](Mule), and your army can stay together.
 
-Your main tank is still the [Halberd](Halberd). An [Indus](Indus) costs 1,400, so it only makes sense if you're going to swim with it. A few of them landing at high water, when the enemy isn't expecting tanks, do more than the same number in the middle of your column.
+Your main tank is still the [Halberd](Halberd). An [Indus](Indus) costs 1,400, so it only makes sense if you're going to swim with it. Land a few at high water, when nobody expects tanks.
 
-Take one or two squads of Summit Guard wherever there's a cliff. Whatever they hit takes a quarter more damage from everyone, which is a lot of extra firepower for 400.
+Take one or two squads of Summit Guard wherever there's a cliff. Whatever they hit takes a quarter more damage from everyone, for 400 a squad.
 
-If you have a yard anyway, a [Saltkeep](Saltkeep) parked on the flats is the strongest thing you can leave in front of an enemy base over low water.
+If you have a yard anyway, park a [Saltkeep](Saltkeep) on the flats in front of an enemy base and let the tide go out under it.
 
 ## Playing against Pakistan
 
-Don't let the computer sit. On Easy and Admiral you have the whole first low water to take his outer vents, and he'll have more of them than he can guard.
+On Easy and Admiral you have the whole first low water to take his outer vents while his tanks stay at home. After that he only gets richer.
 
-Markhors can't shoot at the ground and fall over quickly, so send tanks for them before you send bombers. Break Crystal Spires with a [Thunderhead](Thunderhead). Anything that shoots from closer than 62 m gets a third of its own damage back.
+Send tanks for the Markhors before you send bombers. They can't shoot back at anything on the ground. Break Crystal Spires with a [Thunderhead](Thunderhead). Anything that shoots from closer than 62 m gets a third of its own damage back.

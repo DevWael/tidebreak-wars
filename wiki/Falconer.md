@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-The Falconer sends a mechanical falcon at targets up to 74 m away and gets it back a moment later. She also sees 120 m, further than most scouts on the ground, so she's a good spotter for [Drone Trucks](Drone-Truck).
+The Falconer sends a mechanical falcon at targets up to 74 m away and gets it back a moment later. She also sees 120 m, further than any other soldier, so she's a good spotter for [Drone Trucks](Drone-Truck).
 
 Shoot soldiers and light vehicles with her from behind your own line. The bird needs five seconds between strikes. That isn't enough to stop a tank or a charging squad, and with 280 health she won't survive either.
 

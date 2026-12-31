@@ -10,4 +10,4 @@ One [[Lightkeeper]] can burn all four drones from a single truck. Twelve at once
 
 Behind something tanks can't climb. A truck has {drone-truck.health} health and can't hit anything closer than 14 m. It can move and fire, but aims far worse that way. If you're on open ground, keep [[Mirror Tank|Mirror Tanks]] in front and pull back early, since at {drone-truck.speed} the trucks are quicker than any main tank.
 
-[[Hammerhead|Hammerheads]] will still find them. Have something nearby that shoots upwards.
+[[Hammerhead|Hammerheads]] will still find them, so have something nearby that shoots upwards.

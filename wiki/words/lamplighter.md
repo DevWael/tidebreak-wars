@@ -1,4 +1,4 @@
-One Lamplighter does a bit of everything at sea. Its deck gun reaches {lamplighter.range}, its missiles hit aircraft at {lamplighter.range2}, and it hears submarines within {lamplighter.sonar} m. If you're only going to build one kind of large ship, build this one.
+One Lamplighter does a bit of everything at sea. Its deck gun reaches {lamplighter.range}, its missiles hit aircraft at {lamplighter.range2}, and it has sonar against submarines. If you're only going to build one kind of large ship, build this one.
 
 ## Against the shore
 
@@ -8,6 +8,6 @@ Soldiers are a poor target. The gun fires armour-piercing shells, so a few [[Gre
 
 ## Submarines
 
-A [[Pike]] fires from 62 m and you only hear it at 40, so it gets the first shot. Hit Sonar Ping when a ship is struck and there's nothing in sight. It searches 60 m around the ship for eight seconds, and once the submarine is found, every gun in the group can fire at it.
+A [[Pike]] fires from {pike.range} and you only hear it at {lamplighter.sonar}, so it gets the first shot. Hit Sonar Ping when a ship is struck and there's nothing in sight. It searches 60 m around the ship for eight seconds, and once the submarine is found, every gun in the group can fire at it.
 
 Its missiles do less than one [[Skyguard Battery]]. Two or three ships together will see off a bomber. Don't sail a single one under an airship.

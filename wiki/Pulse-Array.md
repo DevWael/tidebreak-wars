@@ -18,7 +18,7 @@ A Pulse Array switches things off. Every seven seconds it sends a pulse out to 7
 
 It barely scratches a tank, so it's only worth 900 next to turrets that can use the pause. Put it behind two [Sentinels](Sentinel-Turret) on the road your enemy likes best. A second array covering the same spot adds little: once something has been switched off, it can't be again for eight seconds.
 
-Drones and low helicopters drop out of the sky while they're switched off, which makes it a surprisingly good guard against a [Humpback](Humpback). Jets fly too high for it.
+Drones and low helicopters drop out of the sky while they're switched off, which makes it a surprisingly good guard against a [Humpback](Humpback). Most jets fly too high for it.
 
 Soldiers don't notice it at all. Have some [Riflemen](Riflemen) nearby.
 

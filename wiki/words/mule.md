@@ -1,6 +1,6 @@
-For most of the match the low ground is under water, and the Mule is one of the few Soviet vehicles that doesn't care. It drives into the sea on one side and out on the other, so it can take vents while the tanks on both sides are waiting. You can order it from the [[Foundry]] or from the [[Dry Dock]], whichever you built first.
+For most of the match the low ground is under water, and the Mule is one of the few Soviet vehicles that doesn't care. It drives into the sea on one side and out on the other, so it can take vents while the tanks on both sides are waiting. Both the [[Foundry]] and the [[Dry Dock]] make it.
 
-NATO's version is the [[Skiff Lancer]], which is faster and reaches four metres further but has {skiff-lancer.health} health to your {mule.health}. If a Skiff stays and fights a Mule, the Mule normally wins.
+NATO's version is the [[Skiff Lancer]], which is faster and reaches four metres further but has {skiff-lancer.health} health to your {mule.health}.
 
 ## Raiding
 

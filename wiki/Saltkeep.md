@@ -24,9 +24,9 @@ Every other warship has to be out of the shallows before the sea leaves. A Saltk
 
 Pick a spot on low ground within 78 m of what you want to destroy. It has to be low enough to be dry at low water, or the ship just keeps floating at normal strength. Its guns outrange a [Pillbox](Pillbox) and a [Storm Coil](Storm-Coil), and they're good against buildings. A [Siege Mortar](Siege-Mortar) reaches far beyond it.
 
-Set off as soon as the tide allows. At 4.4 m/s it is the slowest ship in the game, and arriving after the water has gone isn't possible.
+Set off as soon as the tide allows. At 4.4 m/s it's the slowest ship in the game.
 
-Until the sea returns it can't move, so think about what will come for it. Its guns can't shoot at aircraft, and an [Iron Zeppelin](Iron-Zeppelin) overhead has all the time in the world. Bring a [Markhor](Markhor) down onto the sand once it's dry, and take it home before the water is back. Halved damage or not, [Thunderheads](Thunderhead) are the other thing to watch for.
+Until the sea returns it can't move, so think about what will come for it. Its guns can't shoot at aircraft, so an [Iron Zeppelin](Iron-Zeppelin) can sit on top of it for the whole of low water. Bring a [Markhor](Markhor) down onto the sand once it's dry, and take it home before the water is back. [Thunderheads](Thunderhead) outrange it, and those are a job for something fast.
 
 ![Saltkeep in battle](images/battle-saltkeep.webp)
 

@@ -19,7 +19,7 @@ One shell destroys nearly any building it hits squarely. The aim only moves at 1
 
 There are 11 seconds of warning. Tanks have time to leave the first place, but you can follow slow ones.
 
-The gun has to survive until its last shot. If somebody has steered it onto your base and you've got bombers near his, that's a way to cut it short.
+The gun has to survive until its last shot. If one is firing at your base and you have bombers near it, destroying it ends the strike.
 
 <br clear="right">
 

@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-When an enemy army arrives in a tight bunch, nothing else in the War Hangar punishes it as well. The beam hits one target, then splits and does half damage to up to three more within 14 m of it.
+The Refractor is for enemy armies that arrive in a tight bunch. Its beam hits one target, then splits and does half damage to up to three more within 14 m of it.
 
 It reaches 74 m, which beats a [Bulwark](Bulwark) by more than 20 metres and is enough to pick off a [Pillbox](Pillbox) or a [Sentinel Turret](Sentinel-Turret) without being hit back. Only a [Halberd](Halberd) with Lock Down on reaches a little further.
 

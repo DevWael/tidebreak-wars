@@ -23,7 +23,7 @@ What you gain is the shots that go into them. A heavy shell that hits a copy of 
 
 ## Getting it right
 
-Start it just before the armies meet. The copies follow the orders of the units they were made from, so they'll be in the thick of it without your help. If there's only one good unit near him you get three copies of that one, which works well for a single dear tank.
+Start it just before the armies meet. The copies follow the orders of the units they were made from, so they'll be in the thick of it without your help. If there's only one good unit near him you get three copies of that one, which works well for a single expensive tank.
 
 He can copy most fighting vehicles, soldiers and surface ships. Aircraft, submarines and anything whose job is to help others, like a [Lightkeeper](Lightkeeper), don't count, and neither do your allies' units.
 

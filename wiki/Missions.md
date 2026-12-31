@@ -37,7 +37,7 @@ You lead [Egypt](Egypt), and there's a light at sea that isn't on any map. Three
 |  |  |  |
 | --- | --- | --- |
 | <img src="images/mission-xi1.webp" width="260" alt="The Wrong Light"> | **1. The Wrong Light**<br>[Coral Isles](Coral-Isles) | You sail at night and have nothing to steer by except a light. No base |
-| <img src="images/mission-xi2.webp" width="260" alt="The Stove"> | **2. The Stove**<br>[Ember Island](Ember-Island) | The enemy is too big to beat. Build a base and hold him up until the sea comes |
+| <img src="images/mission-xi2.webp" width="260" alt="The Stove"> | **2. The Stove**<br>[Ember Island](Ember-Island) | Something is coming that's too big to beat. Build a base and hold it up until the sea comes |
 | <img src="images/mission-xi3.webp" width="260" alt="This Way, Please"> | **3. This Way, Please**<br>[Amber Estuary](Amber-Estuary) | You're escorting somebody very large who only walks towards burning lamps. Night and snow, no base |
 | <img src="images/mission-xi4.webp" width="260" alt="Return to Sender"> | **4. Return to Sender**<br>[Salt Coast](Salt-Coast) | The guns here see everything, except in a sandstorm. Wait for one. No base |
 | <img src="images/mission-xi5.webp" width="260" alt="The Last One Home"> | **5. The Last One Home**<br>Nile Delta | Eight boats are out at night and have to come home. With a base |

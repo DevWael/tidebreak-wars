@@ -2,4 +2,4 @@ A beam from orbit comes down where you point and follows your mouse for 16 secon
 
 Go in with a route. Start on the thing you want most, hold still until it collapses, then move to the next. The beam travels at 14 m/s and still burns on the way, but crossing empty ground wastes time you don't get back. A main building always keeps its last fifth, so leave that for the army.
 
-If it's aimed at you, there are {sunflower.warning} seconds of warning. Send your units off to different sides, because a fast one can outrun the beam and it can only follow one group. Your enemy's own people burn just as well, which is a reason to stay close to them.
+If it's aimed at you, there are {sunflower.warning} seconds of warning. Send your units off to different sides, since the beam can only follow one group. It burns its owner's units as well.

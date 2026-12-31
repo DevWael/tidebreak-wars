@@ -32,7 +32,7 @@ Boats like the [Coxswain](Coxswain) and the [Splinter](Splinter) suffer most, si
 
 ## What hurts it
 
-Submarines and aircraft. [Morays](Moray) fire from 66 m, just outside its own range, and it can't find them under water. [Hammerheads](Hammerhead) can hover over it for as long as they like. Take a [Pike](Pike) to listen for the first and a [Bristler](Bristler) for the second.
+It has most to fear from submarines and aircraft. [Morays](Moray) fire from 66 m, just outside its own range, and it can't find them under water. [Hammerheads](Hammerhead) can hover over it for as long as they like. Take a [Pike](Pike) to listen for the first and a [Bristler](Bristler) for the second.
 
 ## Numbers
 

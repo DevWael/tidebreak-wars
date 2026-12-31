@@ -22,7 +22,7 @@ Germany builds this instead of the [Halberd](Halberd). You pay 1,260 rather than
 
 ## Against a Bulwark
 
-At close range the [Bulwark](Bulwark) still wins, because it does the same damage and has 1,850 health to your 1,300. You have six metres of extra range and drive faster, so back away and make it follow you.
+At close range the [Bulwark](Bulwark) still wins, because it does the same damage and has 1,850 health to your 1,300. Six metres of extra range don't make up for that.
 
 With Lock Down the gun reaches 81 m, and a Bulwark has to cover nearly 30 m under fire. Set up on a rise before the fight starts, since locking takes two seconds and you can't leave in a hurry.
 
@@ -36,7 +36,7 @@ And it's bad at shooting people. A Halberd does more than twice as much damage t
 
 ## Keep the old ones
 
-German vehicles repair themselves when they're left alone, which makes retreating worthwhile. A tank that has survived a few fights also gains ranks, so three veterans with a [Workshop Walker](Workshop-Walker) behind them are well worth driving home.
+German vehicles repair themselves when they're left alone, which makes retreating worthwhile. A tank that has destroyed a few enemies also goes up a rank and hits harder, which a new one from the factory doesn't. With a [Workshop Walker](Workshop-Walker) behind the group you often don't need to drive home at all.
 
 ## Numbers
 

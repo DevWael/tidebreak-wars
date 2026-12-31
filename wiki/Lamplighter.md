@@ -15,7 +15,7 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-One Lamplighter does a bit of everything at sea. Its deck gun reaches 70 m, its missiles hit aircraft at 80 m, and it hears submarines within 40 m. If you're only going to build one kind of large ship, build this one.
+One Lamplighter does a bit of everything at sea. Its deck gun reaches 70 m, its missiles hit aircraft at 80 m, and it has sonar against submarines. If you're only going to build one kind of large ship, build this one.
 
 <br clear="right">
 

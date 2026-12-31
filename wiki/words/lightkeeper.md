@@ -1,6 +1,6 @@
 Bring one of these along whenever the enemy has rocket soldiers. Its laser shoots down missiles, rockets and attack drones within {lightkeeper.guards} m, for every friend inside that circle. Shells, bombs and bullets get through, and it can't shoot at anything on the ground.
 
-It needs 0.4 seconds for each shot it stops. That's plenty against a couple of [[Missile Team|Missile Teams]]. A [[Thunderhead]] fires twelve rockets in under two seconds, though, and most of them will land. A second Lightkeeper helps, and so does Overcharge, which doubles the speed of the laser for six seconds.
+It needs 0.4 seconds for each shot it stops. That's plenty against a couple of [[Missile Team|Missile Teams]]. A [[Thunderhead]] fires twelve rockets in under two seconds, though, and only about half of them get stopped. A second Lightkeeper helps, and so does Overcharge, which doubles the speed of the laser for six seconds.
 
 The laser also burns low aircraft at {lightkeeper.range}. [[Shrike|Shrikes]], [[Hornets]] and even helicopters are low enough. Jets aren't.
 

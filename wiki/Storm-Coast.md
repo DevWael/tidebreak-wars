@@ -12,7 +12,7 @@ Storm Coast is an Atlantic shore of cliffs, small fields and beaches, with a wid
 
 ## The bay
 
-At low water the bay is the quickest way to almost everyone, and tanks need about two minutes from their base to Tempest Fort in the middle of it. All three gates of the fort are under water again at high water. Its broken wall opens only at low water as well, across a rock platform that's slow to drive on. Whoever is inside when the sea comes back will be left alone by tanks for a good while.
+At low water the bay is the quickest way to almost everyone, and tanks need about two minutes from their base to Tempest Fort in the middle of it. All three gates of the fort are under water again at high water. Its broken wall opens only at low water as well, across a rock platform that's slow to drive on. If you're inside when the sea comes back, tanks will leave you alone for a good while.
 
 Tanks also get to the three islands at low water, over fords and sands. Afterwards they belong to ships and hovercraft. Gun Rock is different, because it sits at the end of a shingle bar that never floods.
 

@@ -11,13 +11,13 @@ Rusalka is the Soviet spy. She comes out of the sea dressed like an ordinary ene
 | Barracks, factory, yard, airfield | The next unit it makes is yours | 90 s at most |
 | Big weapon | Its countdown starts again | At once |
 
-A refinery pays for her straight away. The power plant is better if you have an army at the door, and resetting a big weapon can save you the match. The same building can't be robbed again for two minutes.
+A refinery pays for her straight away. The power plant is better if you have an army at the door. The same building can't be robbed again for two minutes.
 
 ## Getting in
 
 In deep water only sonar finds her, or somebody within {rusalka.sinks} m, and she swims faster than she walks. High water brings the sea closest to the buildings, so go then. For 20 seconds after she comes out she leaves wet footprints.
 
-Her disguise fools soldiers. A scout drone sees through it within 35 metres and a turret within 14, and passing through an enemy gate takes it off as well. She also gives herself away by loitering near a building for eight seconds, so don't park her there while you think. Once she's exposed everybody can see her for ten seconds.
+Her disguise fools soldiers. A scout drone sees through it within 35 metres and a turret within 14, and passing through an enemy gate takes it off as well. She also gives herself away by loitering near a building for eight seconds. Once she's exposed everybody can see her for ten seconds.
 
 At the door she wears no disguise. Soldiers standing beside the building will stop her, which is also how you protect your own.
 

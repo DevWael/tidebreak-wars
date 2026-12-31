@@ -16,7 +16,7 @@
 
 You have to sink the Ninelink twice. When its 1,500 health is gone, the long hull comes apart into three smaller ships of 560 health each, and all three keep fighting. Together they're nearly as strong as the ship was.
 
-That makes it the one to put at the front of a Chinese fleet. It shoots 68 m, a quarter further at high water, and it's good against smaller ships as well as vehicles and soldiers on the shore. [Morays](Moray) and [Lamplighters](Lamplighter) are what usually sinks it.
+That makes it the one to put at the front of a Chinese fleet. It shoots 68 m, a quarter further at high water, and it's good against smaller ships as well as vehicles and soldiers on the shore. [Morays](Moray) and [Lamplighters](Lamplighter) usually sink it.
 
 <br clear="right">
 
@@ -24,11 +24,11 @@ That makes it the one to put at the front of a Chinese fleet. It shoots 68 m, a 
 
 ## After it breaks
 
-The links are faster than the whole ship was. Bring them back to the [Dry Dock](Dry-Dock) once the fight is decided, since each is repaired there for nothing. They never join up again, but three free gunboats are handy for guarding a harbour.
+The links are faster than the whole ship was. They never join up again, and the [Dry Dock](Dry-Dock) won't repair them, because it only mends ships of a kind it builds. Spend them on the fight you're in, or leave them to guard a harbour. The time to go home for repairs is before the big ship breaks.
 
 Artillery and bombs are the way to deal with them if you're on the other side, because the pieces come up right next to each other and one blast can catch all three.
 
-It can't shoot at aircraft. Without a [Bristler](Bristler) alongside, a single flight of bombers may do both halves of the job.
+Neither the ship nor its links can shoot at aircraft, so sail with a [Bristler](Bristler).
 
 ![Ninelink in battle](images/battle-ninelink.webp)
 

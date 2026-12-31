@@ -25,13 +25,13 @@ Work out how many you need before you send them. If all four get through, a grou
 
 They fly low enough for rifles to reach them, and with 130 health for the whole group it doesn't take much. Go round soldiers. Jink halves the damage they take for five seconds and makes them quicker, and it should be running for the last stretch.
 
-A [Lightkeeper](Lightkeeper) or a [Hush](Hush) near the target spoils everything, so look with a [Sparrow Drone](Sparrow-Drone) first. If there is one, either shoot it with something else or pick another victim. Artillery parked on its own and ships out in the bay are often left without cover.
+A [Lightkeeper](Lightkeeper) or a [Hush](Hush) near the target spoils everything, so look with a [Sparrow Drone](Sparrow-Drone) first. Artillery parked on its own and ships out in the bay are often left without cover.
 
 ![Hornets in battle](images/battle-hornets.webp)
 
 ## Are they worth it?
 
-In counted matches on the big coasts they destroyed more than twice what they cost. They were also rarely built, since you need an [Airship Mast](Airship-Mast) before you can order any and that comes late. If you already have a mast standing there for [Comets](Comet), use it for these too. They don't take up one of its two landing places.
+In counted matches on the big coasts they destroyed more than twice what they cost. They were also rarely built, since they need an [Airship Mast](Airship-Mast) and that comes late. If you have one for your [Comets](Comet), order these there too. They don't take up a landing place.
 
 ## Numbers
 
