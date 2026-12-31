@@ -187,15 +187,15 @@ public partial class Effects
     {
         float might = Math.Clamp(Mathf.Sqrt(gun.Damage / 90f), 0.6f, 2.2f);
         bool drone = gun.Flight == Flight.Drone;
-        Vector3 up = Aloft ? way : gun.Flight == Flight.Rocket || drone ? (way + Vector3.Up * 0.9f).Normalized() : (way + Vector3.Up * 0.3f).Normalized();
-        Add(Kind.Light, from, Vector3.Zero, 5.5f * might, 0, 0.2f, dress.Hot * 0.5f, wait);
+        Vector3 up = Aloft ? (way with { Y = way.Y * 0.3f }).Normalized() : gun.Flight == Flight.Rocket || drone ? (way + Vector3.Up * 0.9f).Normalized() : (way + Vector3.Up * 0.3f).Normalized();
+        Add(Kind.Light, from, Vector3.Zero, (Aloft ? 3.2f : 5.5f) * might, 0, 0.2f, dress.Hot * (Aloft ? 0.32f : 0.5f), wait);
         if (drone)
         {
             // A catapult: a puff of air, no fire.
             for (int n = 0; n < Some(4); n++) Add(Kind.Smoke, from, Around(3) - up * 3, 0.5f, 1.6f, Any(0.5f, 0.9f), dress.Smoke with { A = 0.35f }, wait, brake: 3);
             return;
         }
-        Add(Kind.Flash, from, -up * 5 * might, 1.1f * might, 0, 0.16f, dress.Hot, wait);
+        Add(Kind.Flash, from, -up * (Aloft ? 3.4f : 5) * might, (Aloft ? 0.6f : 1.1f) * might, 0, 0.16f, dress.Hot, wait);
         int clouds = !low ? 1 : Some(number == 0 ? 6 : 3);
         for (int n = 0; n < clouds; n++) Add(Kind.Smoke, from - up * (0.4f + n * 0.4f), -up * (5 + 5 * n) * might + Around(1), (0.5f + 0.1f * n) * might, 2.0f * might * dress.Heavy, Any(0.9f, 1.8f), dress.Smoke with { A = 0.55f }, wait, brake: 3.4f);
         if (!low || number > 0 || might < 0.8f) return;
