@@ -53,8 +53,12 @@ public partial class Battle
 
     public void LookAt(Vector2 place) { _focus = new Vector3(place.X, 0, place.Y); _zoomTo = null; }
 
+    /// <summary>Development only: somebody else holds the camera, before anything is drawn for it. See Inspect.cs.</summary>
+    internal Action? Cameraman { get; set; }
+
     private void MoveCamera(float delta)
     {
+        if (Cameraman != null) { Cameraman(); return; }
         if (Filmed) { FollowDirector(); return; }
         if (Photo is { } eye) { FollowPhoto(eye); return; }
         if (WatchesIsleFall(delta) || WatchesDive(delta)) return;
