@@ -12,7 +12,7 @@
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-Engineers fix things for free and steal buildings. Two people with a toolbox for 500, no weapon, and 160 health between them, so everything depends on when you send them in.
+Engineers fix things for free and steal buildings. A crew costs 500 and has no weapon and only 160 health, so everything depends on when you send it in.
 
 <br clear="right">
 
@@ -30,7 +30,7 @@ It's worth doing for a factory or a dock. You get to build the other union's uni
 
 A crew standing around with nothing to do will walk to any damaged building, vehicle or ship within 28 m and mend it. One behind the front saves your tanks the drive home, and one near your turrets does wonders against artillery. Field Workshop repairs everything within 18 m at once, about a third of its health over eight seconds.
 
-They don't heal soldiers. The [Barracks](Barracks) does that.
+Soldiers have to go to the [Barracks](Barracks) to be healed.
 
 They also lay mines, 40 money apiece, and find enemy ones within 26 m. If your tanks have to cross a ford that has gone suspiciously quiet, let a crew walk in front.
 

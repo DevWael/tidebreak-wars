@@ -1,4 +1,4 @@
-Four soldiers with old rifles for {conscripts.cost}. It's the cheapest thing in the game that can fight.
+A squad of Conscripts is four soldiers with old rifles, and at {conscripts.cost} it's the cheapest thing in the game that can fight.
 
 Squad against squad they lose to [[Riflemen]], who cost {riflemen.cost}. For the same money they come out about even, and you have more bodies to spread around. That matters most in the first minutes, when each squad can walk to a different vent or oil rig.
 

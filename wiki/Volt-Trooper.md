@@ -31,7 +31,7 @@ In counted matches Volt Troopers destroyed only about a third of what they cost,
 
 ## At a Storm Coil
 
-There is a quieter use for them at home. Each Volt Trooper standing next to a [Storm Coil](Storm-Coil), up to two, gives it 15% more damage and 15% more range, and the coil then works without power.
+They're useful at home too. Each Volt Trooper standing next to a [Storm Coil](Storm-Coil), up to two, gives it 15% more damage and 15% more range, and the coil then works without power.
 
 ## Numbers
 

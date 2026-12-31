@@ -1,4 +1,4 @@
-Engineers fix things for free and steal buildings. Two people with a toolbox for {engineers.cost}, no weapon, and {engineers.health} health between them, so everything depends on when you send them in.
+Engineers fix things for free and steal buildings. A crew costs {engineers.cost} and has no weapon and only {engineers.health} health, so everything depends on when you send it in.
 
 ## Taking a building
 
@@ -10,6 +10,6 @@ It's worth doing for a factory or a dock. You get to build the other union's uni
 
 A crew standing around with nothing to do will walk to any damaged building, vehicle or ship within 28 m and mend it. One behind the front saves your tanks the drive home, and one near your turrets does wonders against artillery. Field Workshop repairs everything within 18 m at once, about a third of its health over eight seconds.
 
-They don't heal soldiers. The [[Barracks]] does that.
+Soldiers have to go to the [[Barracks]] to be healed.
 
 They also lay mines, 40 money apiece, and find enemy ones within 26 m. If your tanks have to cross a ford that has gone suspiciously quiet, let a crew walk in front.

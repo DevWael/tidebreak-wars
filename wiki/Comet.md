@@ -13,15 +13,15 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-The Soviet fighter. It shoots down anything that flies and can't touch anything on the ground, so you build it because of what the enemy has.
+How many Comets you need depends on what the enemy flies. They're the Soviet fighters, and they can't touch anything on the ground.
 
-One against one it beats the [Kestrel](Kestrel). Four hits bring a Kestrel down, while a Kestrel can fire off everything it carries and a healthy Comet will still be flying. The Kestrel is faster and 1,200 is cheaper than 1,500, but you pay for a plane that comes back.
+One against one it beats the [Kestrel](Kestrel). Four hits bring a Kestrel down, while a Kestrel can fire off everything it carries and a healthy Comet will still be flying. The Kestrel is faster and 1,200 is cheaper than 1,500.
 
 Each one needs a free landing place, and an [Airship Mast](Airship-Mast) has two. A pair standing there takes off by itself when enemy aircraft come close, which is enough to discourage single bombers. Against a [Cloudbreaker](Cloudbreaker) or several bombers at once you'll want a second mast.
 
 Away from home they're escorts for an [Iron Zeppelin](Iron-Zeppelin) or a [Humpback](Humpback). After 5 attacks they have to go back and reload, so don't send them so far ahead that they leave just when the enemy fighters arrive. Head-On is best used in the first pass, when both sides are shooting: they take 40% less damage and fire faster for five seconds.
 
-Leave [Skyguards](Skyguard-Battery) and [Lamplighters](Lamplighter) alone. Both reach further than 70 m, and a Comet has no way to hurt them. If a fleeing plane heads for its own anti-air, let it go.
+Leave [Skyguards](Skyguard-Battery) and [Lamplighters](Lamplighter) alone. Both reach further than 70 m, and a Comet has no way to hurt them.
 
 <br clear="right">
 

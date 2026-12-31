@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-Two heavy bombs, and then the Nightjar has to fly home and load again. Used well, that's enough to take one important building out of a base that your tanks can't reach.
+The Nightjar drops two heavy bombs and then has to fly home to load again. Used well, that's enough to take one important building out of a base that your tanks can't reach.
 
 <br clear="right">
 

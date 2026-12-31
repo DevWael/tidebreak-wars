@@ -1,6 +1,6 @@
-The Soviet gold truck, though it looks more like a tank with a drum of teeth on the front. One comes free with every [[Gold Smelter]]. It finds the gold, brings {gold-crawler.holds} home at a time and goes back for more without any orders from you.
+This is the Soviet gold truck, though it looks more like a tank with a drum of teeth on the front. One comes free with every [[Gold Smelter]]. It finds the gold, brings {gold-crawler.holds} home at a time and goes back for more without any orders from you.
 
-Filling up takes about half a minute and unloading four seconds. Everything else is driving, at {gold-crawler.speed}, so a smelter close to the gold makes more difference than anything you do with the truck. A second Crawler for {gold-crawler.cost} pays for itself soon enough if the field is large. On the small fields next to your start the gold runs thin, and two trucks only empty it sooner.
+Filling up takes about half a minute and unloading four seconds. Everything else is driving, at {gold-crawler.speed}, so build the smelter as close to the gold as you can. A second Crawler for {gold-crawler.cost} pays for itself soon enough if the field is large. On the small fields next to your start the gold runs thin, and two trucks only empty it sooner.
 
 NATO's [[Gold Runner]] is much quicker but carries less and has about half the health. Yours has tank armour, so rifles barely scratch it, and the machine gun on the roof deals with a stray squad or a drone.
 

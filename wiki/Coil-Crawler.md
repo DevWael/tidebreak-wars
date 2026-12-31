@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-This is the tank for a crowd. The lightning hits one enemy, jumps to a second and then a third if they're close together, and hardly ever misses. Against a single tank a [Bulwark](Bulwark) for the same 1,250 is the better buy, with stronger guns and more health. Against three in a bunch the Coil Crawler does nearly twice the damage of a Bulwark.
+Build a Coil Crawler when the enemy comes in a crowd. Its lightning hits one enemy, jumps to a second and then a third if they're close together, and hardly ever misses. Against a single tank a [Bulwark](Bulwark) for the same 1,250 is the better buy, with stronger guns and more health. Against three in a bunch the Coil Crawler does nearly twice the damage of a Bulwark.
 
 <br clear="right">
 

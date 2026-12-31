@@ -4,7 +4,7 @@ It can't see that far itself, though. Its own sight ends at {thunderhead.sight},
 
 ## Where to put it
 
-Park it on high ground behind your tanks. It has to stand still to fire. The rockets don't follow anybody. They come down in a wide circle around the place they were aimed at, so buildings and dug-in soldiers get the full load while a moving tank has often left. Three trucks on one target with Rapid Salvo running should be enough for most turrets.
+Park it on high ground behind your tanks, since it can't fire on the move. The rockets come down in a wide circle around the place they were aimed at. Buildings and dug-in soldiers get the full load while a moving tank has often left. Three trucks on one target with Rapid Salvo running should be enough for most turrets.
 
 Inside 38 metres it can't fire at all, and with {thunderhead.health} health it won't survive a visit from a couple of [[Skiff Lancer|Skiff Lancers]]. Leave a [[Mule]] or two squads with it.
 
