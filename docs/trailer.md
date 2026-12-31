@@ -42,7 +42,7 @@ One tide, from one dawn to the next.
 - **The cuts are on the bars.** The music is "Volatile Reaction", the battle music of the game. A bar has 2.71 s, and the giant hits the water on the last chord.
 - **The picture is 2.39 to 1**, with 24 pictures a second.
 - **No country's flag behind the name.** The end belongs to the sea.
-- **The credit stands under the name.** The music is by Kevin MacLeod, CC BY 4.0: it may go out only with this line. All other sounds were made for the game or come from Sonniss, which allows this, see [sources.md](sources.md) and `game/sounds/credits.txt`.
+- **The credit stands under the name.** The music is by Kevin MacLeod, CC BY 4.0: it may go out only with this line. The trailer was cut when a few sounds still came from the Sonniss bundles, which allow this in a finished film; today all other sounds are made for the game, see [sources.md](sources.md) and `game/sounds/credits.txt`.
 
 ## What a fresh reader said
 
