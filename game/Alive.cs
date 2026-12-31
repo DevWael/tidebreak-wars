@@ -35,6 +35,21 @@ public sealed partial class Alive : Node3D
         public bool Glasses;
     }
 
+    /// <summary>What does not change of a type. It is looked up once: by name for each vehicle in every picture it cost a third of a millisecond in a battle of 300.</summary>
+    private sealed record Kind(float Half, float Middle, float HalfLong, float Wide, float Size, float Long, float Speed, bool Belts, Wheel[] Wheels, bool Looks, bool Turning, bool Tool, bool Gun, Pipe[] Pipes);
+
+    private readonly Kind?[] _kinds;
+    private Kind Of(UnitType type)
+    {
+        if (_kinds[type.Index] is { } known) return known;
+        Mount mount = UnitModels.MountOf(type);
+        Rolls? rolls = UnitModels.RollsOf(type);
+        float size = UnitModels.SizeOf(type);
+        bool belts = rolls is { Belts: true };
+        return _kinds[type.Index] = new Kind(mount.Half * 0.94f, (mount.Front + mount.Rear) / 2, (mount.Front - mount.Rear) / 2, belts ? rolls!.Wide * size : -1, size, UnitModels.LengthOf(type), type.Speed * Tide.TicksPerSecond / 1000f, belts, belts || rolls == null ? [] : rolls.Wheels,
+            UnitModels.LooksOf(type) != null, UnitModels.Turning(type), UnitModels.HasTool(type), UnitModels.TurnsItsGun(type), UnitModels.PipesOf(type));
+    }
+
     private readonly Habit[] _all = new Habit[Snapshot.Capacity];
     private readonly UnitModels _units;
     private readonly Effects _effects;
@@ -44,12 +59,14 @@ public sealed partial class Alive : Node3D
     private readonly Random _luck = new(7);
     private Vector3 _eye;
     private double _clock;
+    public Vector3 Eye => _eye;
     private float _delta, _level, _snows, _wets;
     private int _picture;
     private readonly bool _winter;
 
-    public Alive(Landscape land, Map map, UnitModels units, Effects effects)
+    public Alive(Landscape land, Map map, UnitModels units, Effects effects, int types)
     {
+        _kinds = new Kind?[types];
         (_units, _effects, _map) = (units, effects, map);
         Aabb field = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600));
         _under = Throng.Under(this, new PlaneMesh { Size = new Vector2(2, 2) }, new ShaderMaterial { Shader = Ahead.Load<Shader>("res://under.gdshader"), RenderPriority = -3 }, field, GeometryInstance3D.ShadowCastingSetting.Off);
@@ -116,11 +133,13 @@ public sealed partial class Alive : Node3D
         it.Load += way;
         if ((unit + _picture) % 12 == 0) { Soils(ref it, place, ground, it.Load, _delta * 12, now); it.Load = 0; _units.Soil(unit, it.Dirt); }
 
-        Under(unit, type, place, ground, turn, away);
-        Turns(ref it, unit, type, now, away, way);
-        if (away < NearMen && UnitModels.LooksOf(type) != null) Hatch(ref it, unit, type, now);
+        Kind kind = Of(type);
+        bool seen = _units.Sees(place, kind.Long);
+        if (seen) Under(kind, place, ground, turn, away);
+        Turns(ref it, unit, type, kind, now, seen ? away : 999, way);
+        if (seen && away < NearMen && kind.Looks) Hatch(ref it, unit, type, now);
         else if (it.Hatch > 0) (it.Hatch, it.Man) = (0, 0);
-        _units.Moves(unit, it.Hatch, it.Spins, it.Tool);
+        if (away < NearLife && (kind.Looks || kind.Turning || kind.Tool)) _units.Moves(unit, it.Hatch, it.Spins, it.Tool);
     }
 
     /// <summary>It is seen for the first time. It comes from somewhere: a new machine has a little of the ground on it already.</summary>
@@ -172,34 +191,31 @@ public sealed partial class Alive : Node3D
     }
 
     /// <summary>The close shade under it. A hull that glides has a softer one.</summary>
-    private void Under(int unit, UnitType type, Vector3 place, float ground, Basis turn, float away)
+    private void Under(Kind kind, Vector3 place, float ground, Basis turn, float away)
     {
         if (ground < _level - 0.25f || away > 420) return;
-        Mount mount = UnitModels.MountOf(type);
-        Rolls? rolls = UnitModels.RollsOf(type);
-        float size = UnitModels.SizeOf(type), off = place.Y - ground, dark = Math.Clamp(1 - off * 0.35f, 0, 1) * Mathf.SmoothStep(420, 330, away), soft = 0.55f + 0.4f * Math.Max(0, off);
+        float size = kind.Size, off = place.Y - ground, dark = Math.Clamp(1 - off * 0.35f, 0, 1) * Mathf.SmoothStep(420, 330, away), soft = 0.55f + 0.4f * Math.Max(0, off);
         if (dark <= 0) return;
-        Vector3 middle = place + turn * new Vector3(0, 0.02f - off, (mount.Front + mount.Rear) / 2);
-        bool belts = rolls is { Belts: true };
-        _under.Put(new Transform3D(turn, middle), new Color(mount.Half * 0.94f, (mount.Front - mount.Rear) / 2, belts ? rolls!.Wide * size : -1, 0.42f * size), new Color(dark, soft, 0, 0));
-        if (belts || rolls is not { Wheels.Length: > 0 } || away > 150) return;
-        foreach (Wheel wheel in rolls.Wheels)
+        Vector3 middle = place + turn * new Vector3(0, 0.02f - off, kind.Middle);
+        _under.Put(new Transform3D(turn, middle), new Color(kind.Half, kind.HalfLong, kind.Wide, 0.42f * size), new Color(dark, soft, 0, 0));
+        if (away > 150) return;
+        foreach (Wheel wheel in kind.Wheels)
             for (int side = -1; side <= 1; side += 2)
                 _under.Put(new Transform3D(turn, place + turn * new Vector3(side * wheel.X * size, 0.03f - off, wheel.Z * size)), new Color(0.20f * size, wheel.Radius * size * 0.52f, -1, 0), new Color(1.5f * dark, 0.30f, 0, 0));
     }
 
     /// <summary>The turret looks around, drums turn, tools go down, and the engine trembles.</summary>
-    private void Turns(ref Habit it, int unit, UnitType type, in Doing now, float away, float way)
+    private void Turns(ref Habit it, int unit, UnitType type, Kind kind, in Doing now, float away, float way)
     {
         if (now.Aims || now.Moving || it.Stood < 2.5f || _clock < it.Alarm) { it.Look = 0; it.NextLook = Math.Max(it.NextLook, _clock + Any(2, 6)); }
-        else if (_clock > it.NextLook && UnitModels.TurnsItsGun(type))
+        else if (_clock > it.NextLook && kind.Gun)
         {
             // Not far, and back ahead every now and then: nobody may think that it has found somebody.
             it.Look = _luck.Next(3) == 0 ? 0.001f : Any(0.22f, 0.62f) * (it.Look > 0.01f ? -1 : it.Look < -0.01f ? 1 : _luck.Next(2) * 2 - 1);
             it.NextLook = _clock + Any(5, 12);
         }
-        if (away < NearLife && now.Health > 0) Breathes(ref it, unit, type, now, way);
-        float shakes = away > 60 ? 0 : (it.Stood > 0.4f ? 0.0042f : 0.0025f) * Mathf.SmoothStep(60, 35, away) * Math.Clamp(9 / UnitModels.LengthOf(type), 0.6f, 1.3f);
+        if (away < NearLife && now.Health > 0) Breathes(ref it, unit, kind, now, way);
+        float shakes = away > 60 ? 0 : (it.Stood > 0.4f ? 0.0042f : 0.0025f) * Mathf.SmoothStep(60, 35, away) * Math.Clamp(9 / kind.Long, 0.6f, 1.3f);
         _units.Idles(unit, it.Look, shakes);
         if (away > NearLife) return;
         if (now.Digs) it.Digs = _clock + 1.2;
@@ -208,26 +224,26 @@ public sealed partial class Alive : Node3D
         if (it.Stood < 1.5f) it.Tries = _clock + Any(1.5f, 6);
         else if (_clock > it.Tries + 3) it.Tries = _clock + Any(7, 16);
         bool tries = _clock > it.Tries;
-        if (UnitModels.Turning(type))
+        if (kind.Turning)
         {
             it.Runs = Mathf.MoveToward(it.Runs, digs ? 0.6f : tries ? 0.22f : 0, 0.35f * _delta);
             it.Spins = Mathf.PosMod(it.Spins + it.Runs * _delta + way * 0.055f, 1);
         }
-        if (UnitModels.HasTool(type)) it.Tool = Mathf.Lerp(it.Tool, digs ? 0.5f + 0.5f * Mathf.Sin((float)_clock * 1.9f + unit) : tries ? 0.85f : it.Stood > 1.5f ? 0 : 0.32f, 1 - Mathf.Exp(-3.2f * _delta));
+        if (kind.Tool) it.Tool = Mathf.Lerp(it.Tool, digs ? 0.5f + 0.5f * Mathf.Sin((float)_clock * 1.9f + unit) : tries ? 0.85f : it.Stood > 1.5f ? 0 : 0.32f, 1 - Mathf.Exp(-3.2f * _delta));
     }
 
     /// <summary>The engine breathes: thin and slow at rest, a dark cloud when it pulls away. In the cold it is white.</summary>
-    private void Breathes(ref Habit it, int unit, UnitType type, in Doing now, float way)
+    private void Breathes(ref Habit it, int unit, Kind kind, in Doing now, float way)
     {
         if (now.Afloat || _delta <= 0) return;
-        float speed = way / _delta, pulls = Math.Clamp((speed - it.Pace) / Math.Max(2, type.Speed * Tide.TicksPerSecond / 1000f), 0, 1);
+        float speed = way / _delta, pulls = Math.Clamp((speed - it.Pace) / Math.Max(2, kind.Speed), 0, 1);
         it.Pace = Mathf.Lerp(it.Pace, speed, 1 - Mathf.Exp(-1.7f * _delta));
-        Pipe[] pipes = UnitModels.PipesOf(type);
+        Pipe[] pipes = kind.Pipes;
         // It breathes in strokes, each engine in its own time.
         float stroke = 0.55f + 0.45f * Mathf.Sin((float)_clock * 2.1f + unit * 1.9f), rate = (speed > 0.5f ? 3.5f : 2.6f * stroke) + 26 * pulls;
         if (_luck.NextSingle() > rate * _delta) return;
         Pipe pipe = pipes[_luck.Next(pipes.Length)];
-        _effects.Breath(_units.PlaceOn(unit, pipe.Place), _units.TurnOf(unit) * pipe.Way.Normalized(), Math.Clamp(UnitModels.LengthOf(type) / 9.5f, 0.6f, 1.5f), pulls, _winter || _snows > 0);
+        _effects.Breath(_units.PlaceOn(unit, pipe.Place), _units.TurnOf(unit) * pipe.Way.Normalized(), Math.Clamp(kind.Long / 9.5f, 0.6f, 1.5f), pulls, _winter || _snows > 0);
     }
 
     /// <summary>Somebody comes up, looks around and goes down again. With an enemy or a hit he is inside at once.</summary>

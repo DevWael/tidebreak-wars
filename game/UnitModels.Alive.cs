@@ -28,7 +28,7 @@ public partial class UnitModels
     private const int TellsWide = 128, TellsHigh = 64; // two points for each of 4096
     private readonly byte[] _tells4 = new byte[TellsWide * TellsHigh * 4];
     private readonly ImageTexture _tellsPicture = ImageTexture.CreateFromImage(Image.CreateEmpty(TellsWide, TellsHigh, false, Image.Format.Rgba8));
-    private bool _toldNew;
+    private bool _toldNew, _movesNew;
     private readonly float[] _looks = new float[Snapshot.Capacity];   // where an idle turret looks, from ahead, in radians
     private readonly float[] _runs = new float[Snapshot.Capacity];    // how hard its engine shakes it, in m
 
@@ -50,7 +50,13 @@ public partial class UnitModels
     public static bool TurnsItsGun(UnitType type) => _models.TryGetValue(type.Model, out int m) && Models[m] is { Turns: true, Lifts: 0, Style: "" };
     public static Rolls? RollsOf(UnitType type) => _rolls.GetValueOrDefault(type.Model);
     /// <summary>The tracks it leaves: how far from its middle, and half of how broad, in m. Wheels leave thin ones.</summary>
-    public static (float Wide, float Broad) TracksOf(UnitType type) => RollsOf(type) is { Wheels.Length: > 0 } rolls ? (rolls.Wide * SizeOf(type), rolls.Belts ? 0.72f : 0.50f) : (2.1f, 0.8f);
+    public static (float Wide, float Broad, bool Rolls) TracksOf(UnitType type)
+    {
+        if (_tracks.TryGetValue(type.Index, out var known)) return known;
+        return _tracks[type.Index] = RollsOf(type) is { Wheels.Length: > 0 } rolls ? (rolls.Wide * SizeOf(type), rolls.Belts ? 0.72f : 0.50f, true) : (2.1f, 0.8f, false);
+    }
+    private static readonly Dictionary<int, (float Wide, float Broad, bool Rolls)> _tracks = [];
+
     public static float SizeOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Scale : 1;
 
     /// <summary>Where the rim of the hatch is now, with the turret, and which way is up and ahead there.</summary>
@@ -72,7 +78,10 @@ public partial class UnitModels
     public void Moves(int unit, float hatch, float turned, float tool)
     {
         int at = At(unit) + 5;
+        bool before = _toldNew;
+        _toldNew = false;
         Set(at, hatch); Set(at + 1, turned); Set(at + 2, tool);
+        (_movesNew, _toldNew) = (_movesNew | _toldNew, _toldNew | before);
     }
 
     /// <summary>An idle turret looks there, and the engine shakes the hull so far, in m.</summary>
@@ -87,9 +96,14 @@ public partial class UnitModels
         (_tells4[at], _toldNew) = (now, true);
     }
 
+    /// <summary>Whether something of this size at a place could be in the picture.</summary>
+    public bool Sees(Vector3 place, float size) => _edges.See(place, size + 6);
+
     private void SendTells()
     {
-        if (!_toldNew) return;
+        // Dirt can wait for a moment. What moves cannot.
+        if (!_toldNew || !_movesNew && _picture % 6 != 0) return;
+        _movesNew = false;
         _toldNew = false;
         using Image picture = Image.CreateFromData(TellsWide, TellsHigh, false, Image.Format.Rgba8, _tells4);
         _tellsPicture.Update(picture);
