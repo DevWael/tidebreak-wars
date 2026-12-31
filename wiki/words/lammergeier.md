@@ -1,28 +1,17 @@
-A bird that picks up a car and lets it fall.
+This fighter can also carry vehicles away. It hangs over a light vehicle for two seconds, lifts it off the ground and carries it wherever you like.
 
-## What it is
+## Lifting
 
-Two rotors at the ends of brown wings, a hooked beak, and claws that are really claws. It is a fighter with missiles. It is also a crane.
+Right-click an enemy vehicle to pick it up. Fly it over deep water, press **F**, and it's gone. Dropped on land it loses a bit more than half its health.
 
-It lifts one light vehicle. Your own it puts down where you want. One of the enemy it lets go over the water.
+The one to look for is a [[Thunderhead]]. It costs {thunderhead.cost} and is just light enough. [[Static]] trucks and a [[Carrier Hunter]] work too. A [[Mule]] can be lifted, but it's a hovercraft and just floats when you drop it in the sea. Tanks are too heavy. Your victim gets a warning and those two seconds to drive off, so go for ones that look forgotten.
 
-## How to use it
+If you don't give it anything to do, it hunts for light vehicles near its post by itself and takes them to the nearest water.
 
-- Shoot down drones and helicopters while there is nothing to carry.
-- Take an enemy truck, fly over the sea, press the key.
-- Put a [[Skiff Lancer]] onto a rock that nobody can reach.
-- Keep away from turrets: it is slow while it carries.
+Your own vehicles come down softly. A [[Lightkeeper]] or a [[Markhor]] on a plateau with no ramp is hard for anyone to get rid of.
 
-## What beats it and what it beats
+## As a fighter
 
-Aircraft and light vehicles. Rifles and anti-air turrets beat it.
+Its missiles reach {lammergeier.range} and hit only aircraft. It never has to land and reload, unlike a [[Kestrel]], so it can stay over the army. In a straight duel with a [[Comet]] it loses: the Comet is quicker, reaches further and has {comet.health} health to its {lammergeier.health}.
 
-## At low and at high water
-
-At high water whatever it drops into the sea is gone. At low water it only falls onto wet sand.
-
-## Good together with
-
-- [[Markhor]] below.
-- [[Summit Guard]] on the same rock.
-- [[Lightkeeper]] as a passenger.
+While carrying it flies at 70% speed. Keep it away from a [[Flak Tower]]. If it's shot down, the enemy gets his vehicle back.

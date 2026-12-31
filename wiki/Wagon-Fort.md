@@ -4,62 +4,48 @@
 <tr><th colspan="2">Wagon Fort</th></tr>
 <tr><td colspan="2"><img src="images/card-wagon-fort.webp" width="310" alt="Wagon Fort"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Ukraine">Ukraine</a></td></tr>
-<tr><td><b>Price</b></td><td>650</td></tr>
-<tr><td><b>Time</b></td><td>12 s</td></tr>
-<tr><td><b>Strength</b></td><td>1,200, light</td></tr>
+<tr><td><b>Cost</b></td><td>650</td></tr>
+<tr><td><b>Build time</b></td><td>12 s</td></tr>
+<tr><td><b>Health</b></td><td>1,200, light</td></tr>
 <tr><td><b>Speed</b></td><td>7.6 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>80 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Wagon guns<br>reaches 46 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Wagon guns<br>range 46 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Alone it is a wagon. Four of them are a castle.**
+For 650 you get as much health as a [Halberd](Halberd) has. That makes the Wagon Fort the cheapest way for NATO to hold a piece of ground, provided you buy several and leave them standing.
 
-## What it is
+## Making a fort
 
-A round roof, high wheels, small lit windows, and two guns on top. On the steppe wagons have stood in a circle at night for hundreds of years. This is the same circle with thicker wood.
+Wagons within 15 m of each other share their armour. Each neighbour takes 14% off a direct hit, up to three neighbours, so four in a tight square is the size to aim for. Soldiers next to them take 45% less from direct hits, and two wagons are already enough for that.
 
-Wagons near each other protect each other: each one takes 14% off a direct shot, three at most. Soldiers beside them are safer as well.
+All of it stops the moment they move. Drive to the vent, bunch them up by hand, and leave them alone. If you need to fall back, go all at once.
 
-- Friends within 13 m: direct shots do 45% less damage
-- Each other one within 15 m takes 14% off a direct shot, three at most
+Put a [Missile Team](Missile-Team) or two in the gaps. The wagons' own guns are for soldiers and light vehicles and reach only 46 m, so [Bulwarks](Bulwark) can stand off and shoot.
 
 <br clear="right">
 
-![Wagon Fort from near](images/near-wagon-fort.webp)
+![Wagon Fort up close](images/near-wagon-fort.webp)
 
-## The plan
+## What gets through
 
-![Wagon Fort from the side, the front and above](images/plan-wagon-fort.webp)
+Tank shells, bullets and lances count as direct. Rockets, artillery and bombs don't. [Grenadiers](Grenadiers) do full damage to a fort, and one salvo from a [Thunderhead](Thunderhead) can hit all four wagons because they're standing so close. Send [Steppe Raiders](Steppe-Raider) after the artillery. A few [Riflemen](Riflemen) in front deal with the rocket squads.
 
-## How to use it
-
-- Never build one. Build three or four.
-- Drive to a vent, stand close together, stay.
-- Put soldiers with missiles between them.
-- Move all at once. A wagon on the road is only a wagon.
+It drowns like any other vehicle. A fort at a vent on low ground has to pack up before the sea comes in.
 
 ![Wagon Fort in battle](images/battle-wagon-fort.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Soldiers, vehicles, drones | Artillery, bombers |
+**Strong against:** soldiers, vehicles, drones  
+**Weak against:** artillery, bombers
 
-Soldiers, vehicles and drones. Artillery and bombs do not care about the circle, because they come from above.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Wagon guns | 56 | 42 | 28 | 42 | 33 | **83** |
+| Wagon guns | **56** | 42 | 28 | 42 | 33 | 42 |
 
-## At low and at high water
+- Friends within 13 m: direct shots do 45% less damage
+- Each other one within 15 m takes 14% off a direct hit (three count at most)
 
-Choose high ground for the circle. When the sea comes, a castle on the sand is soon none.
-
-## Good together with
-
-- [Missile Team](Missile-Team) in the middle.
-- [Hearthlight](Hearthlight) in the bay beside it, which repairs them.
-- [Steppe Raider](Steppe-Raider), which comes home here.
+![Wagon Fort from the side, the front and above](images/plan-wagon-fort.webp)

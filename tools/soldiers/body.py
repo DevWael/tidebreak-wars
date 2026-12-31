@@ -26,6 +26,8 @@ class Man(kit.Forge):
         super().__init__(size, seed)
         self.bones, self.seed, self.dusty = bones or Bones(), seed, True
         self.part = CHEST
+        self.shady = 1.75
+        self.sharper = {"skin": 1.9, "hair": 1.3, "hair_grey": 1.3, "hair_fair": 1.3}
 
     @contextmanager
     def of(self, bone, only=0):
@@ -40,6 +42,10 @@ class Man(kit.Forge):
         before, self.part = self.part, self.part % 100 + 100 * which
         yield self
         self.part = before
+
+    def worn_in(self, country):
+        """Only the second of a squad has it, and only when it is one of this country (0 to 9, in the order of countries.csv). See caps.py."""
+        return self.just(8 + country)
 
     @contextmanager
     def held(self, bone=WEAPON):
@@ -58,9 +64,17 @@ class Man(kit.Forge):
         yield self
         self.way, self.at = way, was
 
+    def hoop(self, c, r, thick, material, sides=8, across=(1, 0, 0), up=UP):
+        """A ring for the far shapes. Coarser.cs makes a box of every piece with more than 12 triangles, and a ring as one piece would become a board: so it is made of straight ones."""
+        c, a, b = np.asarray(c, float), unit(across), unit(up)
+        at = [c + r * (a * np.cos(t) + b * np.sin(t)) for t in np.linspace(0, 2 * np.pi, sides + 1)]
+        with self.only(2, 3):
+            for p, q in zip(at, at[1:]):
+                self.tube(p, q, thick, material, 4)
+
     # ---- Skins ----
 
-    def skin(self, points, sizes, material, sides=12, square=2.0, folds=0.0, ends=False, crease=60, far=None, toward=(0, 0, 1.0), shift=None, long=0.0, coarse=None):
+    def skin(self, points, sizes, material, sides=12, square=2.0, folds=0.0, ends=False, crease=60, far=None, toward=(0, 0, 1.0), shift=None, long=0.0, coarse=None, bends=()):
         """A body along a line. sizes: at each point its half width and half depth. square: 2 is round, 4 nearly a box.
         folds: how deep the folds of the cloth are. far: the rows that are left when it is far away. toward: where the depth is."""
         points = np.asarray(points, float)
@@ -77,9 +91,9 @@ class Man(kit.Forge):
             c, s = np.cos(t), np.sin(t)
             c, s = np.sign(c) * abs(c) ** (2 / square[n]), np.sign(s) * abs(s) ** (2 / square[n])
             rows.append(p - x * (sizes[n][0] * c)[:, None] + y * (sizes[n][1] * s)[:, None])
-        self.cloth(rows, material, folds, True, ends, crease, far, long, coarse)
+        self.cloth(rows, material, folds, True, ends, crease, far, long, coarse, bends=bends)
 
-    def cloth(self, rows, material, folds=0.0, closed=True, ends=False, crease=60, far=None, long=0.0, coarse=None, inside=False):
+    def cloth(self, rows, material, folds=0.0, closed=True, ends=False, crease=60, far=None, long=0.0, coarse=None, inside=False, bends=(), form=None):
         """A skin through rows of points. Its folds are only in the dense shape and are baked."""
         rows = np.asarray(rows, float)
         if closed:    # so nobody has to think about which way round the points go
@@ -94,9 +108,11 @@ class Man(kit.Forge):
             grid = rows
             if q == DENSE:
                 grid = finer(finer(grid, 1, closed, crease), 0, False, crease)
+                if form:    # what is carved into it: only the dense shape and the nearest one have it
+                    grid = form(finer(finer(grid, 1, closed, 180, 2), 0, False, 180, 3))
                 if folds:
                     grid = finer(finer(grid, 1, closed, 180, 2), 0, False, 180, 3)
-                    grid = wrinkle(grid, folds, closed, seed, long)
+                    grid = wrinkle(grid, folds, closed, seed, long, bends)
                 faces = self._grid(grid, material, closed, 180, None, NEAR)
             elif q == FAR:
                 columns = coarse if coarse is not None else (list(range(0, rows.shape[1], 2)) if closed and rows.shape[1] > 7 else list(range(rows.shape[1])) if rows.shape[1] < 5 else sorted({*range(0, rows.shape[1], 2), rows.shape[1] - 1}))
@@ -147,8 +163,8 @@ class Man(kit.Forge):
 
     # ---- Clothes ----
 
-    def trousers(self, cloth="coat", boot="boots", wide=1.0, tucked=0.33, knee=None, folds=0.013, shaft=None, sole="rubber", bags=None, shin=None):
-        """Two legs and boots. tucked: how high the boots are. knee, shin: plates."""
+    def trousers(self, cloth="coat", boot="boots", wide=1.0, tucked=0.33, knee=None, folds=0.013, shaft=None, sole="rubber", bags=None, shin=None, thigh=1.0):
+        """Two legs and boots. tucked: how high the boots are. knee, shin: plates. thigh: slimmer below a coat, or they come through it."""
         b = self.bones
         for side, chain, foot in ((1, LEGS_L, FOOT_L), (-1, LEGS_R, FOOT_R)):
             f = np.array([side, 1, 1.0])
@@ -156,9 +172,12 @@ class Man(kit.Forge):
             top = hip + [0.004 * side, 0.055, -0.006]
             low = an + (kn - an) * ((tucked - an[1]) / (kn[1] - an[1]))
             with self.of(chain):
-                self.skin([low + [0, -0.025, -0.004], low + [0, 0.015, -0.006], an * 0.42 + kn * 0.58 + [0, 0.01, -0.014], kn + [0, -0.055, -0.004], kn + [0, 0.045, 0.006], hip * 0.42 + kn * 0.58 + [0, 0, 0.006], hip * 0.78 + kn * 0.22, top],
-                          [(0.062 * wide, 0.066 * wide), (0.080 * wide, 0.086 * wide), (0.078 * wide, 0.086 * wide), (0.074 * wide, 0.080 * wide), (0.078 * wide, 0.084 * wide), (0.090 * wide, 0.098 * wide), (0.103, 0.116), (0.096, 0.112)],
-                          cloth, 12, 2.2, folds, far=(0, 1, 3, 5, 7))
+                # The thigh narrows to the knee, the calf swells behind it, and above the boot the cloth hangs over in a bag.
+                calf = an * 0.42 + kn * 0.58
+                self.skin([low + [0, -0.030, -0.004], low + [0, 0.006, -0.006], low + [0, 0.050, -0.008], calf + [0, 0.015, -0.018], kn + [0, -0.060, -0.008], kn + [0, 0.035, 0.008], hip * 0.36 + kn * 0.64 + [0, 0, 0.008], hip * 0.74 + kn * 0.26 + [0.004 * side, 0, 0.002], top],
+                          [(0.064 * wide, 0.068 * wide), (0.088 * wide, 0.094 * wide), (0.084 * wide, 0.092 * wide), (0.078 * wide, 0.088 * wide), (0.070 * wide, 0.076 * wide), (0.076 * wide, 0.083 * wide), (0.090 * wide, 0.099 * wide), (0.106 * thigh, 0.119 * thigh), (0.098 * thigh, 0.114 * thigh)],
+                          cloth, 12, 2.15, folds, far=(0, 1, 4, 6, 8),
+                          bends=((low + [0, 0.045, 0], 0.055, 0.036, 22, (0, 0, 1)), (kn, 0.095, 0.034, 17, (0, 0, -1)), (hip * 0.6 + kn * 0.4, 0.130, 0.022, 11, (side * 0.6, 0, 0.8)), (hip + [0, -0.050, 0], 0.075, 0.030, 14, (-side, 0, 0.8))))
                 self.boot(side, an, low, boot, sole, shaft)
                 if knee:
                     self.plate(kn + [0, 0.0, 0.086 * wide], [0.064, 0.082, 0.030], knee, (0.2, 0, 1.0))
@@ -174,24 +193,32 @@ class Man(kit.Forge):
         self.skin([an + [0, 0.005, -0.004], an + [0, 0.055, -0.006], (an + [0, 0.055, -0.006]) * 0.5 + low * 0.5 + [0, 0, -0.004], low + [0, 0.0, -0.005]], [(0.056, 0.070), (0.058, 0.066), (0.063, 0.069), (0.070, 0.075)], boot, 10, 2.2, 0.006, far=(0, 3))
         if shaft:    # a cuff at the top
             self.skin([low + [0, -0.03, -0.005], low + [0, 0.012, -0.005]], [(0.080, 0.085), (0.084, 0.089)], shaft, 10, far=(0, 1))
-        row = lambda zz, w, y0, y1: [[x + side * 0.006 + w * np.sign(np.cos(t)) * abs(np.cos(t)) ** 0.7, (y0 + y1) / 2 + (y1 - y0) / 2 * np.sign(np.sin(t)) * abs(np.sin(t)) ** 0.7, z + zz] for t in np.linspace(0, 2 * np.pi, 10, endpoint=False) + np.pi / 10]
-        self.cloth([row(-0.092, 0.042, 0.02, 0.120), row(-0.070, 0.057, 0.02, 0.150), row(0.02, 0.060, 0.02, 0.160), row(0.085, 0.066, 0.02, 0.115), row(0.150, 0.064, 0.02, 0.092), row(0.192, 0.042, 0.02, 0.070)][::-1], boot, 0.003, ends=True, far=(0, 2, 4, 5))
-        self.box([x + side * 0.006, 0.014, z + 0.045], [0.128, 0.030, 0.290], sole, bevel=0.010, taper=(0.98, 0.98))
+        # The foot: narrow at the heel, wide at the ball, and turned in a little at the toes. The sole has the same outline, a waist, and a heel that stands apart.
+        outline = ((-0.098, 0.030), (-0.080, 0.049), (-0.040, 0.054), (0.020, 0.052), (0.085, 0.063), (0.135, 0.065), (0.175, 0.052), (0.200, 0.024))
+        row = lambda zz, w, y0, y1, lean=0.0: [[x + side * (0.006 + lean) + w * np.sign(np.cos(t)) * abs(np.cos(t)) ** 0.75, (y0 + y1) / 2 + (y1 - y0) / 2 * np.sign(np.sin(t)) * abs(np.sin(t)) ** 0.75, z + zz] for t in np.linspace(0, 2 * np.pi, 10, endpoint=False) + np.pi / 10]
+        self.cloth([row(-0.094, 0.040, 0.03, 0.120), row(-0.070, 0.054, 0.03, 0.150), row(-0.010, 0.056, 0.03, 0.172), row(0.045, 0.057, 0.03, 0.142), row(0.095, 0.062, 0.03, 0.100), row(0.150, 0.060, 0.03, 0.086, -0.003), row(0.186, 0.044, 0.03, 0.068, -0.006)][::-1], boot, 0.004, ends=True, far=(0, 2, 4, 6))
+        edge = lambda y, grow: [[x + side * 0.006 + s * (w + grow), y, z + zz + np.sign(zz - 0.05) * grow] for s, line in ((1, outline), (-1, outline[::-1])) for zz, w in line]
+        self.cloth([edge(0.040, 0.004), edge(0.012, 0.006), edge(0.004, 0.002)], sole, 0, True, ends=True, far=(0, 2), coarse=[0, 1, 5, 7, 8, 10, 14, 15])
+        with self.only(0, 1):
+            self.box([x + side * 0.006, 0.010, z - 0.050], [0.100, 0.022, 0.086], sole, bevel=0.006)
         with self.baked():
             for k in range(6):
-                y, zz = 0.115 + k * 0.024, 0.078 - k * 0.012
-                self.tube([x - 0.030, y, z + zz], [x + 0.030, y + 0.008, z + zz], 0.0065, "webbing", 6)
-            for zz in np.arange(-0.08, 0.18, 0.028):
-                self.box([x + side * 0.006, 0.010, z + zz], [0.136, 0.022, 0.012], sole)
+                y, zz = 0.112 + k * 0.024, 0.082 - k * 0.013
+                self.tube([x - 0.030, y, z + zz], [x + 0.030, y + 0.010 * (-1) ** k, z + zz], 0.0060, "webbing_tan" if "brown" in boot else "webbing", 6)
+            self.hose([[x + side * 0.006 + w * np.cos(t), 0.062 + 0.040 * np.sin(t), z + 0.128] for w in (0.066,) for t in np.linspace(-0.2, np.pi + 0.2, 11)], 0.0035, "gap", 5)    # the seam of the toe cap
+            for zz in np.arange(-0.08, 0.19, 0.024):
+                self.box([x + side * 0.006, 0.010, z + zz], [0.136, 0.022, 0.010], "gap")
 
     def torso(self, cloth="coat", wide=1.0, deep=1.0, folds=0.013, collar=True, low=0.93):
         """The body from the hips to the neck."""
         up = np.array([0, self.bones.stilts, 0])
         p = np.array([[0, low, -0.004], [0, 0.985, -0.004], [0, 1.065, 0.0], [0, 1.16, 0.002], [0, 1.27, 0.0], [0, 1.37, -0.006], [0, 1.445, -0.014], [0, 1.495, -0.018], [0, 1.530, -0.014]]) + up
-        s = np.array([(0.158, 0.118), (0.174, 0.128), (0.160, 0.120), (0.166, 0.124), (0.188, 0.136), (0.200, 0.134), (0.182, 0.114), (0.112, 0.086), (0.070, 0.074)])
+        s = np.array([(0.160, 0.122), (0.175, 0.130), (0.156, 0.118), (0.162, 0.124), (0.189, 0.139), (0.203, 0.138), (0.182, 0.114), (0.112, 0.086), (0.070, 0.074)])
         s[:7] *= [wide, deep]
         with self.of(TORSO):
-            self.skin(p, s, cloth, 16, [2.3, 2.3, 2.3, 2.4, 2.6, 2.7, 2.5, 2.1, 2.0], folds, far=(0, 2, 4, 5, 6, 8))
+            self.skin(p, s, cloth, 16, [2.3, 2.3, 2.3, 2.4, 2.6, 2.7, 2.5, 2.1, 2.0], folds, far=(0, 2, 4, 5, 6, 8), bends=((up + [0, 1.09, 0], 0.090, 0.026, 17, (0, 0, 1)), (up + [0, 1.36, 0], 0.090, 0.015, 13, (0.5, 0, 1))))
+            with self.of(HIPS):    # what closes the trousers between the legs
+                self.skin([up + [0, 0.965, 0], up + [0, 0.900, 0.002], up + [0, 0.845, 0.002]], [(0.120, 0.112), (0.082, 0.100), (0.040, 0.062)], cloth, 8, 2.2, folds, True, far=(0, 2))
             if collar:
                 self.skin([up + [0, 1.485, -0.016], up + [0, 1.530, -0.012], up + [0, 1.556, -0.010]], [(0.092, 0.090), (0.084, 0.086), (0.090, 0.094)], cloth, 12, folds=0.004, far=(0, 2))
 
@@ -206,7 +233,7 @@ class Man(kit.Forge):
             pts = [a + (a - e) * 0.13 + [-side * 0.030, 0.012, 0], at(0.0) + [0, 0.012, 0], at(0.30), at(0.72), at(1.0), at(1.25), at(1 + 0.62 * end), at(1 + 0.94 * end)]
             z = 0.075 * wide
             with self.of(chain):
-                self.skin(pts, [(0.066 * shoulder, 0.062 * shoulder), (0.086 * shoulder, 0.082 * shoulder), (z * 1.02, z), (z * 0.90, z * 0.90), (z * 0.90, z * 0.92), (z * 0.88, z * 0.88), (z * 0.80, z * 0.80), (0.052 * max(1, wide * 0.9), 0.052 * max(1, wide * 0.9))], cloth, 10, 2.1, folds, ends=True, far=(0, 1, 3, 4, 7))
+                self.skin(pts, [(0.066 * shoulder, 0.062 * shoulder), (0.086 * shoulder, 0.082 * shoulder), (z * 1.05, z * 1.04), (z * 0.93, z * 0.94), (z * 0.84, z * 0.90), (z * 0.96, z * 0.93), (z * 0.82, z * 0.80), (0.052 * max(1, wide * 0.9), 0.052 * max(1, wide * 0.9))], cloth, 10, 2.1, folds, ends=True, far=(0, 1, 3, 4, 7), bends=((at(1.0), 0.085, 0.032, 20, (0, 0, 1)), (at(1 + 0.78 * end), 0.060, 0.026, 24, (0, 0, 1)), (at(0.50), 0.090, 0.018, 13, (side, 0, 0.6)), (at(0.08), 0.060, 0.022, 18, (-side, 0, 0.3))))
                 if bare:
                     self.skin([at(1 + 0.86 * end), at(1.6), at(1.97)], [(0.050, 0.050), (0.046, 0.044), (0.036, 0.033)], "skin", 8, far=(0, 2))
                 if cuff:
@@ -214,7 +241,7 @@ class Man(kit.Forge):
                 if elbow:
                     self.plate(at(1.0) + [0, -0.01, -0.070 * wide], [0.050, 0.066, 0.026], elbow, (0, -0.2, -1.0))
                 if forearm:
-                    self.skin([at(1.22), at(1.45), at(1.86)], [(0.072, 0.072), (0.076, 0.076), (0.062, 0.062)], forearm, 8, 2.8, far=(0, 2), ends=False)
+                    self.skin([at(1.22), at(1.45), at(1.86)], [(0.072, 0.072), (0.076, 0.076), (0.062, 0.062)], forearm, 8, 2.8, far=(0, 2), ends="gap")
             if hands:
                 with self.of(bone):
                     self.fist(side, glove)
@@ -228,13 +255,21 @@ class Man(kit.Forge):
         inside = inside if inside[0] * side < 0 else -inside
         with self.of(self.part):
             at = lambda along, across, z: w + d * along * size + inside * across * size + np.array([0, 0, z * size])
-            self.skin([at(-0.02, 0, 0), at(0.02, -0.004, 0.0), at(0.060, -0.012, 0.002), at(0.098, -0.008, 0.002), at(0.120, 0.012, 0.0)],
-                      [(0.034, 0.030), (0.038, 0.036), (0.030, 0.052), (0.030, 0.052), (0.022, 0.044)], glove, 8, 2.6, 0.002, ends=True, far=(0, 2, 4))
-            self.skin([at(0.118, 0.014, 0.0), at(0.112, 0.044, 0.0), at(0.082, 0.052, 0.0), at(0.066, 0.040, 0)], [(0.018, 0.046), (0.017, 0.046), (0.016, 0.044), (0.012, 0.040)], glove, 8, 2.8, 0.0, ends=True, far=(0, 1, 3))
-            self.around([at(0.030, 0.012, 0.034), at(0.055, 0.034, 0.050), at(0.090, 0.050, 0.050)], [0.019, 0.018, 0.014], glove, 6, far=(0, 2))
-            with self.baked():
-                for z in (-0.0225, 0.0, 0.0225):
-                    self.hose([at(0.070, -0.044, z), at(0.108, -0.036, z), at(0.136, 0.010, z), at(0.126, 0.052, z)], 0.003, "gap", 6)
+            palm = [at(-0.058, 0.002, 0), at(-0.024, 0, 0), at(0.016, -0.004, 0.0), at(0.058, -0.012, 0.002), at(0.094, -0.010, 0.002)]
+            wide = [(0.033, 0.031), (0.034, 0.030), (0.037, 0.035), (0.028, 0.050), (0.024, 0.047)]
+            with self.only(0, 1):    # four fingers around it, each with its knuckles, and the thumb over them
+                self.skin(palm, wide, glove, 8, 2.6, 0.002, ends=True, far=(0, 3, 4))
+                for n, z in enumerate((0.0375, 0.0130, -0.0115, -0.0345)):
+                    long = (0.96, 1.05, 1.0, 0.86)[n]
+                    r = (0.0142, 0.0146, 0.0140, 0.0124)[n]
+                    self.around([at(0.082, -0.016, z), at(0.112 * long + 0.002, -0.010, z), at(0.126 * long, 0.016, z * 0.98), at(0.110 * long, 0.044, z * 0.95), at(0.082, 0.050, z * 0.95)], [r, r * 1.10, r * 1.02, r * 0.98, r * 0.80], glove, 6, far=(0, 2, 4))
+                self.around([at(0.018, 0.010, 0.026), at(0.044, 0.030, 0.046), at(0.074, 0.048, 0.050), at(0.098, 0.056, 0.040)], [0.0185, 0.0170, 0.0150, 0.0115], glove, 6, far=(0, 2))
+                with self.baked():
+                    for n, z in enumerate((0.0375, 0.0130, -0.0115, -0.0345)):
+                        self.ball(at(0.088, -0.026, z), 0.0075, glove, 8, 5)
+            with self.only(2, 3):
+                self.skin([*palm, at(0.120, 0.012, 0.0)], [*wide, (0.022, 0.044)], glove, 8, 2.6, 0.0, ends=True, far=(0, 3, 5))
+                self.skin([at(0.118, 0.014, 0.0), at(0.112, 0.044, 0.0), at(0.082, 0.052, 0.0), at(0.066, 0.040, 0)], [(0.018, 0.046), (0.017, 0.046), (0.016, 0.044), (0.012, 0.040)], glove, 8, 2.8, 0.0, ends=True, far=(0, 1, 3))
 
     def plate(self, at, size, material, out, square=2.7, up=UP, bevel=0.35, sides=10):
         """A curved plate of armour that looks to one side. size: half its width and height, and how thick it is."""
@@ -292,7 +327,7 @@ class Man(kit.Forge):
                 t = np.linspace(0, 2 * np.pi, 14, endpoint=False) + np.pi / 14
                 c, s = np.cos(t), np.sin(t)
                 rows.append(np.stack([w * np.sign(c) * abs(c) ** 0.88, np.full(14, y), (f + back) / 2 + (f - back) / 2 * np.sign(s) * abs(s) ** 0.92], 1)[::-1])
-            self.cloth(rows, skin, 0, True, True, 70, far=(0, 2, 5, 7, 8))
+            self.cloth(rows, skin, 0, True, True, 70, far=(0, 2, 5, 7, 8), form=None if mask else face_form)
             if not mask:
                 # Nose, lips, brows and eyes.
                 self.solid([[[-0.017, 0.100, 0.104], [0, 0.094, 0.137], [0, 0.156, 0.108]], [[0, 0.094, 0.137], [0.017, 0.100, 0.104], [0, 0.156, 0.108]], [[0.017, 0.100, 0.104], [0, 0.094, 0.137], [-0.017, 0.100, 0.104]]], skin)
@@ -303,8 +338,8 @@ class Man(kit.Forge):
                         self.ball([side * 0.034, 0.145, 0.092], [0.017, 0.0095, 0.014], "eye", 10, 6)
                         self.ball([side * 0.034, 0.145, 0.102], [0.0068, 0.0075, 0.0055], "pupil", 8, 5)
                         self.around([[side * 0.012, 0.166 - stern * 0.004, 0.107], [side * 0.036, 0.172, 0.103], [side * 0.058, 0.164, 0.084]], [0.0065, 0.0075, 0.005], brows, 6, toward=UP)
-                        self.around([[side * 0.016, 0.156, 0.103], [side * 0.036, 0.159, 0.101], [side * 0.054, 0.153, 0.086]], [0.006, 0.006, 0.005], skin, 6, toward=UP)
-                        self.ball([side * 0.043, 0.104, 0.070], [0.032, 0.030, 0.026], skin, 8, 6)
+                        self.around([[side * 0.015, 0.1545, 0.1035], [side * 0.036, 0.1575, 0.1035], [side * 0.055, 0.1510, 0.088]], [0.0048, 0.0050, 0.0040], skin, 6, toward=UP)
+                        self.around([[side * 0.018, 0.1360, 0.1000], [side * 0.036, 0.1335, 0.0995], [side * 0.053, 0.1370, 0.087]], [0.0040, 0.0044, 0.0036], skin, 6, toward=UP)
             if ears and not mask:
                 for side in (-1, 1):
                     self.ball([side * 0.092, 0.135, -0.012], [0.012, 0.032, 0.022], skin, 6, 4)
@@ -331,7 +366,7 @@ class Man(kit.Forge):
 
     def mask(self, material="scarf"):
         """A cloth over nose and mouth."""
-        rows = [[[w * np.sin(u), y, -0.006 + d * np.cos(u)] for u in np.linspace(0, 2 * np.pi, 12, endpoint=False)] for y, w, d in ((-0.030, 0.076, 0.082), (0.020, 0.074, 0.106), (0.070, 0.084, 0.126), (0.112, 0.092, 0.122), (0.128, 0.093, 0.114))]
+        rows = [[[w * np.sin(u), y, -0.006 + d * np.cos(u)] for u in np.linspace(0, 2 * np.pi, 12, endpoint=False)] for y, w, d in ((-0.030, 0.076, 0.086), (0.020, 0.076, 0.120), (0.068, 0.086, 0.139), (0.106, 0.093, 0.150), (0.130, 0.094, 0.126))]
         self.cloth(rows, material, 0.007, True, far=(0, 2, 4))
 
     def spectacles(self, frame="gunmetal"):
@@ -479,11 +514,56 @@ class Man(kit.Forge):
         for a in np.linspace(start, end, 8):
             y = low + (top - low) * np.cos(a) ** (1 if abs(a) < 1.5 else 1)
             z = middle - deep * np.sign(a) * abs(np.sin(a)) ** flat if flat != 1 else middle - deep * np.sin(a)
-            rows.append([[x, y, z] for x in (-wide, wide)][::-1])
+            rows.append([[x, y, z] for x in (-wide, wide)])    # from the front to the back, so that it looks out
         self.cloth(rows, material, 0, False, crease=80, far=(0, 2, 4, 5, 7), coarse=[0, 1])
 
 
-def wrinkle(grid, deep, closed, seed, long=0.0):
+def face_form(grid):
+    """Carves a face into the front of a head: a brow, sockets, cheekbones, the wings of the nose, lips and a chin. Places from the neck, in m."""
+    x, y, z = grid[..., 0], grid[..., 1], grid[..., 2]
+    front = np.clip((z - 0.030) / 0.050, 0, 1)
+    spot = lambda dx, dy, w, h: np.exp(-(dx / w) ** 2 - (dy / h) ** 2)
+    a = np.abs(x)
+    lift = 0.0085 * spot(a - 0.034, y - 0.176, 0.030, 0.012)       # the brow
+    lift -= 0.0125 * spot(a - 0.034, y - 0.146, 0.021, 0.014)      # the sockets
+    lift += 0.0085 * spot(a - 0.056, y - 0.116, 0.020, 0.015)      # cheekbones
+    lift -= 0.0075 * spot(a - 0.050, y - 0.074, 0.016, 0.022)      # hollow cheeks
+    lift += 0.0110 * spot(x, y - 0.140, 0.011, 0.034)              # the bridge of the nose
+    lift += 0.0070 * spot(a - 0.014, y - 0.103, 0.009, 0.009)      # its wings
+    lift -= 0.0050 * spot(a - 0.027, y - 0.090, 0.006, 0.017)      # from the nose to the corner of the mouth
+    lift += 0.0055 * spot(x, y - 0.077, 0.022, 0.0065)             # upper lip
+    lift -= 0.0050 * spot(x, y - 0.0685, 0.026, 0.0030)            # the mouth
+    lift += 0.0055 * spot(x, y - 0.0600, 0.018, 0.0060)            # lower lip
+    lift -= 0.0050 * spot(x, y - 0.0480, 0.022, 0.0055)
+    lift += 0.0075 * spot(x, y - 0.0300, 0.020, 0.0120)            # the chin
+    out = grid.copy()
+    out[..., 2] += lift * front
+    out[..., 0] += np.sign(x) * lift * front * 0.35
+    return out
+
+
+def pressed(grid, bends, axis, seed):
+    """Where a limb bends its cloth is pressed into rings, which lean and run into each other; elsewhere it lies smooth. bends: (place, how far to both sides, how deep, how many rings a m, the side that
+    is pressed hardest)."""
+    lift = np.zeros(grid.shape[:2])
+    for n, (at, reach, deep, rings, inner) in enumerate(bends):
+        middle = grid.mean(1)
+        core = middle[np.argmin(np.linalg.norm(middle - at, axis=1))]
+        off = (grid - at) @ axis
+        around = grid - middle[:, None]
+        around = around / np.maximum(np.linalg.norm(around, axis=2), 1e-9)[..., None]
+        side = around @ unit(inner)
+        cross = around @ unit(np.cross(axis, unit(inner)))
+        jitter = noise(grid + core, 0.10, seed + 31 * n, 2) - 0.5
+        calm = np.clip((noise(grid + core * 1.7, 0.13, seed + 57 * n, 1) - 0.30) / 0.28, 0.10, 1.25)    # in some places it is drawn tight and has none, or he is wrapped in rings
+        wave = off * rings + 0.42 * cross * np.sign(off + 1e-9) * (0.6 + 0.8 * noise(grid, 0.22, seed + 5 * n, 1)) + 1.7 * jitter    # each ring climbs from the inner side to the outer one
+        ridge = 1 - np.abs(((wave + 0.5) % 1) * 2 - 1)    # sharp in the valley, round on top
+        ridge = np.sin(ridge * np.pi / 2) ** 0.8 - 0.55
+        lift += deep * ridge * np.exp(-(off / reach) ** 2) * (0.62 + 0.38 * side) * calm
+    return lift
+
+
+def wrinkle(grid, deep, closed, seed, long=0.0, bends=()):
     """Folds of cloth: ridges that run around a limb where it bends, and hang down on a coat (long above 0)."""
     down = np.roll(grid, -1, 0) - grid
     down[-1] = down[-2]
@@ -511,4 +591,7 @@ def wrinkle(grid, deep, closed, seed, long=0.0):
     lift = 0.6 * ridge(a).clip(-0.4) + 0.55 * ridge(b).clip(-0.4) - 0.62
     ends = np.minimum(np.arange(len(grid)), np.arange(len(grid))[::-1]) / max(1, len(grid) - 1)
     lift = lift * np.clip(ends * 14, 0.15, 1)[:, None]
-    return grid + out * (deep * lift)[..., None]
+    lift = deep * lift
+    if len(bends):
+        lift = lift * 0.55 + pressed(grid, bends, axis, seed) * np.clip(ends * 14, 0.15, 1)[:, None]
+    return grid + out * lift[..., None]

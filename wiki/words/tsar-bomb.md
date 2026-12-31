@@ -1,15 +1,5 @@
-One old aircraft, one bomb. The widest circle there is.
+Russia's big weapon is a single bomb with the widest circle of all, 86 m from the middle to the edge. Units suffer as much as from a nuclear missile, buildings about half as much.
 
-## What it is
+It arrives by bomber. The plane flies in a straight line from the base to the target and takes {tsar-bomb.warning} seconds, so check that whole line for anti-air.
 
-A big bomber with a row of propellers waits here, and beside it lies something red. The circle of the bomb is wider than that of a silo, 86 m and not 64 m. It hurts units as much, and buildings about half as much. The aircraft is slow, and everybody sees it come.
-
-## How to use it
-
-- Break the anti-air on the way before it starts.
-- Let [[Comet|Comets]] fly in front.
-- Choose the middle of the base. It is large enough for the edges.
-
-## What beats it and what it beats
-
-Whole bases. Fighters and anti-air can shoot the bomber down on the way. It has a lot of strength, so one battery is not enough. If you are the target: two fighters are worth more now than ten tanks.
+It has 6,000 health, and a [[Skyguard Battery]] won't manage that alone. If you're being bombed, put your fighters on the line, since they only shoot at the plane when it passes within range. Then move everything out of the circle.

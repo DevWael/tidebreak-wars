@@ -1,15 +1,5 @@
-Four missiles at a time. Aircraft turn round when they see it.
+NATO's anti-air turret reaches {skyguard.range}, five metres further than the Soviet [[Flak Tower]], and does slightly more damage. It can't shoot down missiles, and it does nothing at all against the ground. You need a [[Barracks]] before you can build it.
 
-## What it is
+One by the power plants is enough against the first bombers. An [[Iron Zeppelin]] has {zeppelin.health} health, though, and can fly right over two batteries and bomb them. In test matches between computers it destroyed more Skyguards than anything else. Send [[Kestrel|Kestrels]] to meet it while the batteries are firing.
 
-Two boxes of tubes and a small dish. It fires four missiles at once, up to {skyguard.range} far. It needs power and shoots only at what flies.
-
-## How to use it
-
-- One beside the power plants, one beside the [[Radar Uplink]].
-- Two together against an [[Iron Zeppelin]].
-- Before the first jet comes, not after it.
-
-## What beats it and what it beats
-
-All aircraft. Everything that walks or drives beats it, so it stands behind the other turrets.
+Every battery near the target also has a small chance, 9 in 100, of stopping a nuclear missile.

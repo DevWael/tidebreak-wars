@@ -25,7 +25,8 @@ public partial class SelfTest
         Check("the land and the ground of a map are worked out once", other is { Lands: <= 1, Grounds: <= 1 } && again is { Lands: 0, Grounds: 0 }, $"{other.Lands} and {other.Grounds}, the second time {again.Lands} and {again.Grounds}");
         Check("another map brings no other models from the disk than its own trees and houses, and the same one none", again.Files == 0 && other.Files < 100, $"{other.Files} files for another map, {again.Files} for the same one");
         Check("the same map again asks for less than 280 MB", again.Asked < 280, $"{again.Asked:F0} MB");
-        Check("a match makes less than 9,000 objects of the engine", again.Objects < 9000, $"{again.Objects:N0}");
+        // All that a match has: 14,800 to 15,200. Until 0.30 the count began before the last match had been cleaned up, so it said 8,300 to 8,500, and by chance 10,400.
+        Check("a match makes less than 16,000 objects of the engine", again.Objects < 16_000, $"{again.Objects:N0}");
 
         // A race for vents looks at the normal tide too. Both lands stay.
         SeaSpeed usual = MatchChoice.Sea;

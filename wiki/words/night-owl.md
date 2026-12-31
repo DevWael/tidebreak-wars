@@ -1,26 +1,15 @@
-It switches the engine off. Then there is a bang.
+The Night Owl is a bomber that switches its engine off on the way in. From about 260 m before the target, ordinary units and turrets only notice it at {night-owl.glides} m, so most of the flak never gets a shot at it until the bombs are falling.
 
-## What it is
+Radar and scout drones aren't fooled. A [[Tech Works]] sees it from {tech-works.sight}, and everything in range then opens fire. Bomb that first, with four Owls, coming in from the side where there's least anti-air, and later flights will be much safer.
 
-Broad wings with soft edges like feathers, and two round eyes in front. High above the sea the pilot turns the key. From there it glides, and nobody hears it from further than {night-owl.glides} m.
+## Owl or Nightjar
 
-## How to use it
+Germany has the [[Nightjar]] too, for {nightjar.cost} against {night-owl.cost}. The Owl's two bombs are heavier, and three Owls take down a [[Flak Tower]] or a [[Fusion Plant]]. A [[Heat Plant]] or a [[Pillbox]] needs four. A Nightjar using Low Pass actually does about a fifth more damage per trip, but it's seen from far off and takes extra damage while it's at it. Against a base with no anti-air, save the money and build Nightjars.
 
-- Fly a long way round, so that the last part is over water.
-- Look for the radar first. When that is gone, all other nights are quiet.
-- Two at one building.
-- After the bombs it is an ordinary aircraft. Go home at once.
+## Flying it
 
-## What beats it and what it beats
+Before the last 260 m it's as visible as any other bomber. Take it round over the sea or empty ground, and give the attack order from there.
 
-Buildings and turrets. Radar sees it, scouts find it, fighters catch it.
+The glide ends with the first bomb. After that it has {night-owl.health} health and a long way home, so targets near the edge of a base are better than ones in the middle. Fighters waiting outside will catch it. If you've seen a [[Comet]] about, send a [[Kestrel]] along.
 
-## At low and at high water
-
-At high water its way over the sea is longest, and nobody lives there.
-
-## Good together with
-
-- [[Kestrel]] against scouts.
-- [[Panther]], which comes through the hole.
-- [[Hacker]] at the radar.
+It's useless against moving targets, and it needs {night-owl.rearm} seconds on the [[Airfield]] between trips.
