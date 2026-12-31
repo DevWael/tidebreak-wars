@@ -113,7 +113,7 @@ def finish(model, out, kept, ground, larger, took):
     print(f"{out.name}: triangles " + ", ".join(str(len(mesh[4]) // 3) for _, mesh in levels) + f", dense {kept['dense']}, {np.sqrt(area) * side:.0f} points a m, {size // 1024} KB, {took:.0f} s + {time.time() - began:.0f} s", flush=True)
 
 
-def nearer(s, longest=0.030, least=0.0016, rounds=2):
+def nearer(s, longest=0.036, least=0.0030, rounds=2):
     """The shape for the nearest twenty: its triangles are cut where the dense shape lies away from them, and every corner goes onto the dense shape. So folds, fingers and faces have a real outline there.
     Its light still comes from the smooth normals and the baked picture, so nothing changes in the way it is lit. What is new is cut along whole edges, or it would tear."""
     dense = getattr(s, "dense", None)
