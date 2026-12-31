@@ -179,9 +179,10 @@ internal static class Peaks
 
         void Put(int what)
         {
+            foreach (int middle in (int[])[home, world.Map.Home(world.StartOf(0), Mover.Ship)]) // a yard of submarines needs water
             for (int far = 10; far < 90; far += 3)
                 for (int way = 0; way < 16; way++)
-                    if (At(world.Map, home, far, way) is >= 0 and var cell && world.CanPlace(what, cell)) { world.Add(what, 0, cell); return; }
+                    if (At(world.Map, middle, far, way) is >= 0 and var cell && world.CanPlace(what, cell)) { world.Add(what, 0, cell); return; }
         }
     }
 
