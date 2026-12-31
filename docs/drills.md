@@ -135,7 +135,7 @@ Two equal computers on Hard, each seed from both sides, one side with the rule a
 | Storm Coast | from 9000, with everything of today | 23 : 12 | 5 |
 | Storm Coast | from 11000, with everything of today | 18 : 17 | 5 |
 
-As it is today 61 : 49, and with all before it 138 : 121. So whoever has the rule may win a little more often, which chance alone could do as well (about one time in four). In the game both sides have it. 280 matches would not show a small difference.
+As it is today 61 : 49, and with all before it 138 : 121. So whoever has the rule may win a little more often, which chance alone could do as well (about one time in three). In the game both sides have it. 280 matches would not show a small difference.
 
 **Time of a tick:** 1.1 % more, ± 0.9 %. Rich matches of six Admirals with 700 to 1300 units, minutes 3 to 5, six seeds. Two of the same match run in turns, tick by tick, and one of them forgets the habit (`ticks pair=Queues`). The same with nothing forgotten gives −0.3 % ± 0.5, so the count is fair. In the first round it was compared between two programs, one after the other, and "no cost" was found: that was noise. Counted like this it was near 4 % at first, and half of that was that every vehicle read the next 40 stops of its way again every two seconds.
 
