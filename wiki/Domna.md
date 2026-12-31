@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Casting-Pit">Casting Pit</a></td></tr>
 </table>
 
-**A walking furnace.**
+**A blast furnace that stands up. There is only one.**
 
 ## What it is
 
-A walking furnace. Its hammer breaks buildings, its slag burns the ground. One in a match.
+Six legs, three chimneys, a glowing door, a hammer on one arm and a ladle on the other. The workers of a steel town did not want to leave their furnace to the sea. So they took it along.
+
+The ladle throws burning slag up to 74 m. The hammer is for what is near, and nothing that it hits is a building afterwards. It is born in a [Casting Pit](Casting-Pit), costs 7,000 and has 17,000 strength.
 
 - Nobody can take it over
 - Walks through the sea
@@ -29,6 +31,8 @@ A walking furnace. Its hammer breaks buildings, its slag burns the ground. One i
 
 Lasts 5 s; ready again after 60 s; works 24 m around.
 
+With the Eruption burning rocks fall on the enemy for five seconds. Use it on a base or on a crowd that cannot run.
+
 <br clear="right">
 
 ## The plan
@@ -37,11 +41,18 @@ Lasts 5 s; ready again after 60 s; works 24 m around.
 
 ## How to use it
 
+- Walk straight to the base. It is slow, so choose the shortest way.
+- Bring [Sappers](Sappers). There is a lot to repair.
+- Let your tanks deal with artillery, which is what hurts it.
+- Do not stand in deep water for long.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Buildings, tanks, soldiers | Artillery, ships |
+
+Buildings, tanks, soldiers. Artillery and ships that keep away beat it slowly. Its parts can be shot off: the hammer, the ladle, the chimneys, a leg.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -49,4 +60,10 @@ Lasts 5 s; ready again after 60 s; works 24 m around.
 
 ## At low and at high water
 
-Walks everywhere. In deep water its fire goes out..
+It walks everywhere. In deep water its fire goes out, and without fire it is a tall building. It is better to go at low water.
+
+## Good together with
+
+- [Bulwark](Bulwark) and [Flak Tower](Flak-Tower) near its pit.
+- [Boar](Boar) and [Comet](Comet) against artillery and bombers.
+- [Icebreaker](Icebreaker) of Russia, so the tanks can follow it.

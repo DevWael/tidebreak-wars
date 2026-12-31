@@ -12,11 +12,13 @@
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
 </table>
 
-**A base that can drive.**
+**A fortress on four tracks. It moves when it wants to.**
 
 ## What it is
 
-A base that can drive. Unfold it anywhere on land, then you can build around it. You can fold it up and move again. No weapon.
+Brick, iron, a round tower with lit windows, chimneys, and a gate in front that is also a bumper. It drives slowly, it unfolds slowly, and then it stands as if it had been there for a hundred years.
+
+What it can do is what the [Command Bastion](Command-Bastion) can do: you can build around it.
 
 - Nobody can take it over
 
@@ -28,12 +30,25 @@ A base that can drive. Unfold it anywhere on land, then you can build around it.
 
 ## How to use it
 
+- Go to the second vent with it, when the first tanks are ready.
+- Unfold on high ground, behind a hill.
+- Build a [Pillbox](Pillbox) at once.
+- It takes more than the one of NATO, but it is slower. Give it time.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | All enemies |
 
+No weapon. Guard it.
+
 ## At low and at high water
 
-Drowns on low ground when the sea comes.
+Four tracks and no float. Start when the sea has just gone.
+
+## Good together with
+
+- [Bulwark](Bulwark) in front.
+- [Sappers](Sappers) behind.
+- [Oil Works](Oil-Works) for a place without a vent.

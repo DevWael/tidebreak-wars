@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Heat-Plant">Heat Plant</a></td></tr>
 </table>
 
-**Gun in a strong bunker.**
+**A gun in a lump of concrete. It needs no power.**
 
 ## What it is
 
-Gun in a strong bunker. It works without power.
+Low, grey, with small black windows. The gun reaches 62 m. When the power is gone and all the clever towers sleep, this one still shoots.
 
 <br clear="right">
 
@@ -27,11 +27,17 @@ Gun in a strong bunker. It works without power.
 
 ## How to use it
 
+- At the ramp, with [Conscripts](Conscripts) beside it.
+- At a lonely vent, where no power plant is near.
+- In front of a [Storm Coil](Storm-Coil).
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles, ships | Artillery |
+
+Tanks, vehicles, ships. Artillery beats it from far away, and soldiers with missiles do, too.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |

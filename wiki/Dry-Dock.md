@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Heat-Plant">Heat Plant</a></td></tr>
 </table>
 
-**Builds ships and hovercraft, and repairs them.**
+**A crane, a basin, and a small house on top where somebody drinks tea.**
 
 ## What it is
 
-Builds ships and hovercraft, and repairs them. Also finds hidden submarines within 45 m.
+It makes ships and hovercraft, repairs them and hears submarines within 45 m. It stands in the water at the shore.
 
 - Finds submarines up to 45 m away
 
@@ -30,8 +30,14 @@ Builds ships and hovercraft, and repairs them. Also finds hidden submarines with
 
 ## How to use it
 
+- Look for a bay that stays deep at low water.
+- [Splinter](Splinter) boats are ready from the first minute.
+- Put a [Bristler](Bristler) beside it when the enemy flies.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Tanks, submarines, bombers |
+
+Tanks at low water, submarines, bombers.

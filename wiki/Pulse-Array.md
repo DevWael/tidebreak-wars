@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Switches off vehicles, ships, drones and buildings for 4 seconds.**
+**It switches you off.**
 
 ## What it is
 
-Switches off vehicles, ships, drones and buildings for 4 seconds. It does little damage, so build guns beside it. Needs power.
+Six corners of blue metal, one in the other. The pulse goes out, and vehicles, ships, drones and buildings do nothing for four seconds. It hurts very little.
 
 <br clear="right">
 
@@ -28,11 +28,17 @@ Switches off vehicles, ships, drones and buildings for 4 seconds. It does little
 
 ## How to use it
 
+- Build guns beside it. Alone it only annoys.
+- Where tanks come in one group.
+- Four seconds are enough for two [Sentinels](Sentinel-Turret).
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles, ships | — |
+
+Everything with a cable in it. Soldiers walk past and are surprised.
 
 | Damage a second | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |

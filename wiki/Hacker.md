@@ -31,6 +31,8 @@ Lasts 10 s; ready again after 45 s.
 
 <br clear="right">
 
+![Hacker from near](images/near-hacker.webp)
+
 ## The plan
 
 ![Hacker from the side, the front and above](images/plan-hacker.webp)

@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Makes a lightning storm over a wide area.**
+**Two blue horns and a ball of lightning between them. It smells of rain.**
 
 ## What it is
 
-Makes a lightning storm over a wide area. The lightning can also hit your own units. Needs power, and time to get ready.
+A storm comes over a wide area, and for twenty seconds lightning falls out of it. Nobody knows where the next one hits, the owner neither.
 
 <br clear="right">
 
@@ -27,8 +27,14 @@ Makes a lightning storm over a wide area. The lightning can also hit your own un
 
 ## How to use it
 
+- Choose a place full of units: an army that gathers, a harbour.
+- Bring your own people out first. The storm does not know anybody.
+- Ships are good targets, because they stand in the open.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Groups of units, ships | — |
+
+Groups and ships. Whoever spreads out and leaves the circle is safe. Against single strong buildings other weapons are better.

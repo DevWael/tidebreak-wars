@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Fusion-Plant">Fusion Plant</a></td></tr>
 </table>
 
-**Builds tanks and vehicles.**
+**The door with the number two. Tanks come out of it.**
 
 ## What it is
 
-Builds tanks and vehicles. Also repairs vehicles that stand near it.
+A white hall with blue ribs, a crane at the door, black and yellow lines on the ground. It makes tanks and vehicles and repairs those that stand near it.
 
 <br clear="right">
 
@@ -27,8 +27,15 @@ Builds tanks and vehicles. Also repairs vehicles that stand near it.
 
 ## How to use it
 
+- Build it early, and look which way the door goes. Tanks need room.
+- Set the meeting point behind a turret, not in front.
+- Send hurt tanks home to its door.
+- A second one makes sense when money lies around.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Engineers, bombers, artillery |
+
+Engineers like it: whoever takes it builds the tanks of the other side. Bombers and artillery break it.

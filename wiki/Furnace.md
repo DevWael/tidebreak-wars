@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Fires 8 fire rockets at short range.**
+**Eight fire rockets on a tank. Whatever they hit was a building.**
 
 ## What it is
 
-Fires 8 fire rockets at short range. It must stop to shoot.
+A heavy box with eight glowing mouths, on the tracks of a tank. Other launchers stand far away. The Furnace drives up to 50 m and opens the box.
+
+Its armour is thick enough for that. It has to stop to shoot, and then a whole house or a whole trench burns.
 
 - Drives over enemy soldiers
 
@@ -30,11 +32,18 @@ Fires 8 fire rockets at short range. It must stop to shoot.
 
 ## How to use it
 
+- Behind the [Bulwarks](Bulwark), and forward when the front stands still.
+- Shoot at groups, at houses with soldiers inside, at turrets.
+- It can drive over soldiers, so nothing close is a disaster.
+- Turn away after the salvo. It needs time to load.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers, buildings | Artillery, missile soldiers |
+
+Soldiers and buildings, many at once. Artillery reaches further. Soldiers with missiles who stand apart from each other are hard to burn all at once.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -42,4 +51,10 @@ Fires 8 fire rockets at short range. It must stop to shoot.
 
 ## At low and at high water
 
-Drowns on low ground when the sea comes.
+It drowns on low ground. Fire on the wet flats burns as well as anywhere.
+
+## Good together with
+
+- [Bulwark](Bulwark) in front.
+- [Winter Tower](Winter-Tower) and [Frost Walker](Frost-Walker): who is slow stays in the fire.
+- [Sparrow Drone](Sparrow-Drone) to find the groups.

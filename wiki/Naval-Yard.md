@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Fusion-Plant">Fusion Plant</a></td></tr>
 </table>
 
-**Builds ships and hovercraft, and repairs them.**
+**Half on land, half in the water, with a crane over both.**
 
 ## What it is
 
-Builds ships and hovercraft, and repairs them. Also finds hidden submarines within 45 m.
+The yard makes ships and hovercraft and repairs them. It listens as well: submarines within 45 m are heard.
+
+It stands in the water at the shore, so it needs a place where the sea reaches the land and stays deep enough.
 
 - Finds submarines up to 45 m away
 
@@ -30,8 +32,14 @@ Builds ships and hovercraft, and repairs them. Also finds hidden submarines with
 
 ## How to use it
 
+- Look for a bay that has water at every tide. Else your ships wait inside for the next one.
+- One [Coxswain](Coxswain) and one [Harpoon Pier](Harpoon-Pier) keep it safe.
+- On a map with little water you can win without it.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Tanks, submarines, bombers |
+
+Tanks at low water, when suddenly there is a dry way to it. Submarines and bombers at any time.

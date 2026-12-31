@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-**Fires 16 small rockets at once, at the ground and into the sky.**
+**Sixteen rockets in all colours, and none of them is for the party.**
 
 ## What it is
 
-Fires 16 small rockets at once, at the ground and into the sky. Needs power.
+Red lanterns, a gold fan, rockets like pencils in a box. It shoots at the ground and into the sky, sixteen at once.
 
 <br clear="right">
 
@@ -28,11 +28,17 @@ Fires 16 small rockets at once, at the ground and into the sky. Needs power.
 
 ## How to use it
 
+- Where you do not know what will come. It takes soldiers as well as aircraft.
+- In the middle of the base.
+- Together with a [Pillbox](Pillbox) for the tanks.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Groups of soldiers, aircraft | Tanks, ships |
+
+Groups of soldiers, aircraft. Tanks and ships hardly notice a single rocket.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

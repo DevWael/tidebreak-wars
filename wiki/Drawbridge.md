@@ -12,11 +12,11 @@
 <tr><td><b>Made in</b></td><td><a href="Naval-Yard">Naval Yard</a></td></tr>
 </table>
 
-**Landing ship.**
+**A ship with a door in front. Behind the door is your army.**
 
 ## What it is
 
-Landing ship. It carries 8 squads of soldiers or 4 vehicles, and puts them on any beach. No weapon.
+Two white towers at the bow, and between them a blue bridge that falls onto the beach. It carries eight squads or four vehicles. It sails 15 m/s, and it has no weapon.
 
 - Nobody can take it over
 - Where the water leaves it, it stands on the ground and waits
@@ -30,12 +30,25 @@ Landing ship. It carries 8 squads of soldiers or 4 vehicles, and puts them on an
 
 ## How to use it
 
+- Load at the harbour, sail around the front, land where nobody is.
+- Take tanks and [Engineers](Engineers) together.
+- Shoot the turrets at the beach first. A full ship is a sad loss.
+- When the sea leaves it, it simply stands there until the next water.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Ships, turrets, aircraft |
 
+Ships, turrets and aircraft beat it, with everybody inside.
+
 ## At low and at high water
 
-Sits on the ground when the water is gone.
+High water brings it close to the houses. Low water leaves it on the sand, and it does not mind.
+
+## Good together with
+
+- [Seawall](Seawall) or [Lamplighter](Lamplighter) beside it.
+- [Halberd](Halberd) and [Riflemen](Riflemen) in it.
+- [Dovecote](Dovecote), which clears the beach.

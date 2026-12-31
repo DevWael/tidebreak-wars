@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Drops heavy metal rods from space along a line that you draw.**
+**A dish that talks to something above the clouds.**
 
 ## What it is
 
-Drops heavy metal rods from space along a line that you draw. Needs power, and time to get ready.
+Metal rods wait in space. They are heavy, they have no engine and no explosive. They only fall. You draw a line, and ten of them come down along it, one after the other.
 
 <br clear="right">
 
@@ -27,8 +27,14 @@ Drops heavy metal rods from space along a line that you draw. Needs power, and t
 
 ## How to use it
 
+- Look for a row: a street of buildings, a line of turrets, a dam.
+- Look from above and turn the line until it touches the most.
+- Let an [Arrow](Arrow) take a photo first.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Buildings in a row | — |
+
+Buildings in a row. Units can leave the line, because everybody sees it before. Bases that are built like a chess board suffer least.

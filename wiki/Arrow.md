@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-**The fastest plane.**
+**The fastest thing in the game. One bomb, one photo.**
 
 ## What it is
 
-The fastest plane. Every second shot misses it. It drops one very big bomb and shows you everything under its way for 12 seconds.
+Black, thin, hot at the edges. When you hear it, it is over the sea again. It flies 76 m/s, and half of all shots miss it.
+
+It shows everything under its way for twelve seconds and drops one very large bomb at the end. Then it needs 45 seconds on the ground.
 
 - Flies 36 m above the ground
 - A jet: it needs a free place on an airfield
@@ -34,12 +36,29 @@ The fastest plane. Every second shot misses it. It drops one very big bomb and s
 
 ## How to use it
 
+- Draw the way over the part of the base that you want to see.
+- Take a building as the target, never a unit that drives.
+- Send it first, everybody else ten seconds later.
+- Two of them kill nearly every building.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Buildings, turrets | Units that move, many anti-air turrets |
 
+Buildings and turrets. Units drive away from the bomb. Many anti-air turrets together do hit it.
+
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Arrow bomb | 760 | 570 | 380 | 570 | **1140** |
+
+## At low and at high water
+
+It does not look down.
+
+## Good together with
+
+- [Ghost Bomber](Ghost-Bomber), which uses the photo.
+- [Dovecote](Dovecote) and [Beeline](Beeline), which reach far and see little.
+- [Orbital Uplink](Orbital-Uplink): the photo shows where the line should go.

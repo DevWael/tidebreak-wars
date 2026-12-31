@@ -15,11 +15,13 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Warship with a long-range gun.**
+**The warship of NATO: a gun for the sea, missiles for the sky, ears for what is below.**
 
 ## What it is
 
-Warship with a long-range gun. It can also shoot at aircraft and find submarines.
+Grey and white, a high mast, warm light in all windows. It was a ship that looked after lighthouses. It still does, between two fights.
+
+The deck gun reaches 70 m, the missiles 80 m. It finds submarines, and with the ability it finds them from much further away.
 
 - Finds submarines up to 40 m away
 
@@ -37,11 +39,18 @@ Lasts 8 s; ready again after 35 s; works 60 m around.
 
 ## How to use it
 
+- Three together are a fleet.
+- Shoot at tanks near the shore. They cannot shoot back so far.
+- Press the key when a ship is hit and nobody is there.
+- Look at the clock: a ship on the sand cannot move.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Ships, tanks, aircraft | Missile soldiers, submarines |
+
+Ships, tanks, aircraft. Submarines hit it first, and soldiers with missiles on the shore are cheap and hard to see.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -50,4 +59,10 @@ Lasts 8 s; ready again after 35 s; works 60 m around.
 
 ## At low and at high water
 
-Cannot move when the water is gone.
+High water opens the bay for it. When the sea leaves, be in a deep channel, or stay where you are for a while.
+
+## Good together with
+
+- [Coxswain](Coxswain), against what is below.
+- [Moray](Moray).
+- [Gull Drone](Gull-Drone), because it reaches as far as it can see.

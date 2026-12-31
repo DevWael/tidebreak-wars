@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**A tank that looks like a tree, a rock or a wreck after it has stood still for four seconds.**
+**A tree. No, a tank.**
 
 ## What it is
 
-A tank that looks like a tree, a rock or a wreck after it has stood still for four seconds. Its first shot from there does much more damage.
+White plates like leaves, two round eyes that look in two directions, and a gun between them. When it stands still for four seconds it is a tree, a rock or an old wreck, whatever suits the place.
+
+Its first shot from there does 80% more. Then leaves fly off, and everybody knows.
 
 - Drives over enemy soldiers
 - Whoever stands still is seen only from 24 m
@@ -26,11 +28,18 @@ A tank that looks like a tree, a rock or a wreck after it has stood still for fo
 
 <br clear="right">
 
+![Chameleon from near](images/near-chameleon.webp)
+
 ## The plan
 
 ![Chameleon from the side, the front and above](images/plan-chameleon.webp)
 
 ## How to use it
+
+- Drive to a place where the enemy will pass, and wait.
+- Two or three at one road, all on the same side.
+- After the shot drive away, stand still somewhere else, be a rock.
+- Watch the land when you play against it: that tree was not there before.
 
 ## What beats it and what it beats
 
@@ -38,10 +47,18 @@ A tank that looks like a tree, a rock or a wreck after it has stood still for fo
 | --- | --- |
 | Tanks, vehicles | Soldiers, drones |
 
+Tanks and vehicles, most of all the first one. Soldiers who walk by find it, and so do drones.
+
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Hidden cannon | 12 | **48** | **48** | **48** | 36 |
 
 ## At low and at high water
 
-Drowns on low ground when the sea comes.
+At low water it can lie on the flats as a wreck. That is a good place until the siren.
+
+## Good together with
+
+- [Radar Uplink](Radar-Uplink): it sees who comes.
+- [Riflemen](Riflemen) in a house beside the road.
+- [Refractor](Refractor), which stands far behind and is glad about quiet.

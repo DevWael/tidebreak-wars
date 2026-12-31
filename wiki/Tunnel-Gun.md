@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-**Gun with a tunnel.**
+**A gun in a hill. The door leads to another hill.**
 
 ## What it is
 
-Gun with a tunnel. Build two: soldiers can walk into one and come out of the other.
+Grass on the roof, a round steel door, a gun above it. Build two of them, and your soldiers walk into one and come out of the other.
 
 - Soldiers who go in come out at another one of yours
 
@@ -29,11 +29,17 @@ Gun with a tunnel. Build two: soldiers can walk into one and come out of the oth
 
 ## How to use it
 
+- One in the base, one at the vent far away.
+- Bring soldiers to the place that needs them, in seconds.
+- It has a lot of strength, so put it in front.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles, ships | Engineers, artillery |
+
+Tanks, vehicles, ships. Engineers who take one of them have a door into your base. Artillery breaks it.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |

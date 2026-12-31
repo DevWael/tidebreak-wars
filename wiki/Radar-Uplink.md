@@ -13,11 +13,13 @@
 <tr><td><b>Needs</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 </table>
 
-**Unlocks stronger units and buildings: tanks, warships, the airfield and big weapons.**
+**A great dish. It sees far, and it opens the door to everything large.**
 
 ## What it is
 
-Unlocks stronger units and buildings: tanks, warships, the airfield and big weapons. Also sees far.
+Tanks, warships, the airfield, the big weapons: the best things of NATO need this building. When it is lost, what you have stays, but nothing new of that kind begins.
+
+It also sees 120 m around it.
 
 <br clear="right">
 
@@ -27,8 +29,15 @@ Unlocks stronger units and buildings: tanks, warships, the airfield and big weap
 
 ## How to use it
 
+- Build it as soon as the first [War Hangar](War-Hangar) stands.
+- Put it on high ground, but not at the edge.
+- When the enemy knows where it is, he will come. Put anti-air beside it.
+- A second one is cheap insurance.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Bombers, artillery |
+
+Bombers and artillery. A spy stops your small map here.

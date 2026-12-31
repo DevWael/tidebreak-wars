@@ -13,15 +13,19 @@
 <tr><td><b>Needs</b></td><td><a href="Gold-Refinery">Gold Refinery</a></td></tr>
 </table>
 
-**Truck that brings gold home by itself.**
+**It drives to the gold, it drives home, it does not ask.**
 
 ## What it is
 
-Truck that brings gold home by itself. Fast but weak. Drives home when enemies shoot at it. No weapon.
+A white truck with a shovel in front and a heap of gold on the back. It is quick and has thin walls. It takes 500 each time.
+
+It works by itself: it looks for the nearest field that is safe, leaves before the sea comes, and drives home when somebody shoots.
 
 - Carries 500 gold
 
 <br clear="right">
+
+![Gold Runner from near](images/near-gold-runner.webp)
 
 ## The plan
 
@@ -29,12 +33,24 @@ Truck that brings gold home by itself. Fast but weak. Drives home when enemies s
 
 ## How to use it
 
+- One comes with each [Gold Refinery](Gold-Refinery). Buy a second one, and mostly a third.
+- Build the refinery near the field. A short way is worth more than a third truck.
+- Put a turret beside the field, or keep two tanks there.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | All enemies |
 
+It has no weapon. Every fast vehicle hunts it, and what it carried lies in the wreck for whoever comes.
+
 ## At low and at high water
 
-Leaves low ground before the sea comes.
+Many fields lie on low ground. It knows the clock better than you do.
+
+## Good together with
+
+- [Gold Refinery](Gold-Refinery).
+- [Skiff Lancer](Skiff-Lancer) as a guard.
+- [Lightkeeper](Lightkeeper), where rockets fall.

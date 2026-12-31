@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Deep-Cradle">Deep Cradle</a></td></tr>
 </table>
 
-**A walking lighthouse.**
+**A lighthouse that went for a walk. There is only one.**
 
 ## What it is
 
-A walking lighthouse. Its ray burns everything on one line, its drones strike far away. One in a match.
+Sixty metres of white tower on four legs. Below are windows, a ring, a nest of drones, and on top the lamp. NATO built lighthouses where the sea was dangerous. Then the sea began to move further, and so did the lighthouse.
+
+Its ray burns everything on one line, up to 105 m away. Its drones strike further out. It is born in a [Deep Cradle](Deep-Cradle), costs 7,000, and everybody hears when it takes its first step.
 
 - Nobody can take it over
 - Walks through the sea
@@ -30,6 +32,8 @@ A walking lighthouse. Its ray burns everything on one line, its drones strike fa
 
 Lasts 8 s; ready again after 60 s; works 110 m around.
 
+The Great Light turns the lamp up. For eight seconds all enemies nearby shoot at nothing. Use it when many units have come close, because that is the one thing it does not like.
+
 <br clear="right">
 
 ## The plan
@@ -38,11 +42,18 @@ Lasts 8 s; ready again after 60 s; works 110 m around.
 
 ## How to use it
 
+- Walk where nothing else can walk: through the sea, along the coast.
+- Shoot at tanks and ships from far. Let nobody come under it.
+- Keep your army around its feet.
+- Go back into the sea when the shield is gone. Only there it comes back.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, ships | Many units at once |
+
+Tanks, ships, whole rows of them. Many small units at once are too many for one ray. Its parts can be shot off one by one: the lamp, the ring, the nest, a leg.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -50,4 +61,10 @@ Lasts 8 s; ready again after 60 s; works 110 m around.
 
 ## At low and at high water
 
-Walks everywhere. Only in the sea does its shield come back..
+It walks everywhere. The sea is its home, and high water brings its shield everywhere.
+
+## Good together with
+
+- [Lamplighter](Lamplighter) and [Coxswain](Coxswain) around it.
+- [Riflemen](Riflemen) and [Strider](Strider) against the small ones.
+- [Shield Dome](Shield-Dome) over the [Deep Cradle](Deep-Cradle), before it is born.

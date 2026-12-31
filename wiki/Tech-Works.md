@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Foundry">Foundry</a></td></tr>
 </table>
 
-**Unlocks stronger units and buildings: heavy tanks, submarines, the airship mast and big weapons.**
+**A gold gear, a coil on the roof, and light behind the high windows at night.**
 
 ## What it is
 
-Unlocks stronger units and buildings: heavy tanks, submarines, the airship mast and big weapons.
+Heavy tanks, submarines, the airship and the big weapons need this house. It sees 100 m around it, a little less than the dish of NATO.
 
 <br clear="right">
 
@@ -27,8 +27,14 @@ Unlocks stronger units and buildings: heavy tanks, submarines, the airship mast 
 
 ## How to use it
 
+- Right after the first [Foundry](Foundry).
+- Behind other buildings. It is worth more than it looks.
+- A second one, later, for bad days.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Bombers, artillery |
+
+Bombers and artillery. While it is gone, the large things wait.

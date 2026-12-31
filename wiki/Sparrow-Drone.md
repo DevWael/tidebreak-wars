@@ -12,11 +12,11 @@
 <tr><td><b>Made in</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-**Very cheap scout drone.**
+**The cheapest pair of eyes in the world. It works for a little while.**
 
 ## What it is
 
-Very cheap scout drone. It sees far, but it flies only for 100 seconds. No weapon.
+It looks like the [Gull Drone](Gull-Drone), because it was copied from one, and somebody left out the battery. It flies for 100 seconds. For 120 that is enough.
 
 - Flies 8 m above the ground
 - Works for 100 s
@@ -35,8 +35,25 @@ Lasts 8 s; ready again after 35 s; works 60 m around.
 
 ## How to use it
 
+- Build one just before you attack, not an hour before.
+- Send it to the target of your artillery.
+- Send three in three directions at the beginning of a match.
+- Do not bring it home. It is not worth the way.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Soldiers with rifles, anti-air, fighters |
+
+It sees. Everybody who can shoot upwards beats it.
+
+## At low and at high water
+
+It flies over any water and falls into any water.
+
+## Good together with
+
+- [Thunderhead](Thunderhead) and [Siege Mortar](Siege-Mortar), which reach further than they see.
+- [Carrier Hunter](Carrier-Hunter).
+- [Splinter](Splinter) boats, before they leave the harbour.

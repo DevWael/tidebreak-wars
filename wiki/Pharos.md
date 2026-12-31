@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Lighthouse with a burning beam.**
+**An old lighthouse, a new mirror. It looks at you until you burn.**
 
 ## What it is
 
-Lighthouse with a burning beam. The longer it stays on one enemy, the more damage it does. It also sees 170 m far. Needs power.
+Yellow stone, three floors, and a golden mirror on top. It sees 170 m. Its beam rests on one enemy, and the longer it does, the more it hurts.
 
 <br clear="right">
 
@@ -28,11 +28,17 @@ Lighthouse with a burning beam. The longer it stays on one enemy, the more damag
 
 ## How to use it
 
+- On the highest rock of your coast.
+- With a [Solar Ibis](Solar-Ibis) above it, which makes it stronger.
+- With something against crowds beside it.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, ships | Groups of small units |
+
+Tanks and ships. Many small units share the beam, and none of them gets hot.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |

@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-**Fast fighter jet.**
+**A fighter. The sky over your base belongs to it.**
 
 ## What it is
 
-Fast fighter jet. It shoots down aircraft and protects your base by itself.
+Two tails, two engines, a number on the wing. It stands on the [Airfield](Airfield) until something comes, and then it is the first who is there. For that it needs no order.
+
+It carries missiles for 6 attacks, flies home, loads and comes back.
 
 - Flies 16 m above the ground
 - A jet: it needs a free place on an airfield
@@ -32,11 +34,18 @@ Lasts 5 s; ready again after 30 s.
 
 <br clear="right">
 
+![Kestrel from near](images/near-kestrel.webp)
+
 ## The plan
 
 ![Kestrel from the side, the front and above](images/plan-kestrel.webp)
 
 ## How to use it
+
+- Two of them at home are the best answer to bombers.
+- Send them ahead of your own bombers.
+- Do not fly over [flak towers](Flak-Tower) and [warships](Bristler). They were built for this.
+- With the ability it is much faster for five seconds: to catch, or to get away.
 
 ## What beats it and what it beats
 
@@ -44,6 +53,18 @@ Lasts 5 s; ready again after 30 s.
 | --- | --- |
 | All aircraft | Anti-air turrets, warships |
 
+Everything that flies. It cannot shoot at the ground at all, and anti-air wins against it.
+
 | Damage a second | Aircraft |
 | --- | ---: |
 | Air missiles | **106** |
+
+## At low and at high water
+
+The tide does not matter in the air. Its airfield must stand on high ground, that is all.
+
+## Good together with
+
+- [Nightjar](Nightjar) and [Cloudbreaker](Cloudbreaker), which cannot defend themselves.
+- [Skyguard Battery](Skyguard-Battery) at home.
+- [Radar Uplink](Radar-Uplink) to see who comes.

@@ -107,6 +107,8 @@ def fact(name):
             return f"{unit['sight_m']} m"
         if what == "speed":
             return speed(unit)
+        if what == "income":
+            return f"{number(unit['income'])} a minute"
         if what == "time":
             return seconds(unit["build_ms"])
         if what in ("range", "range2") and unit["weapon" + what[5:]]:

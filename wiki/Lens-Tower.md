@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Laser tower.**
+**A tower of light. The next one passes it on.**
 
 ## What it is
 
-Laser tower. Its beam hits one enemy and jumps to 3 more. Build several close together to make them stronger. Needs power.
+A round glass on a tall foot. The beam hits one enemy and splits to three more beside it. When several towers stand close together, they give each other their light, and the one that shoots is much stronger.
 
 <br clear="right">
 
@@ -28,11 +28,17 @@ Laser tower. Its beam hits one enemy and jumps to 3 more. Build several close to
 
 ## How to use it
 
+- Build two or three within sight of each other. One alone is half a tower.
+- Behind the [Sentinel Turret](Sentinel-Turret).
+- Keep power to spare. All of them go dark together.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, ships, groups of units | Artillery |
+
+Tanks, ships and groups. Artillery reaches further. A [Mirror Tank](Mirror-Tank) sends the beam back.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |

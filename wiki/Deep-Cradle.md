@@ -13,11 +13,13 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Builds the Longlight in the open.**
+**Four white arms over a round pool. Something large is lying in it.**
 
 ## What it is
 
-Builds the Longlight in the open. Everybody hears it.
+Here the [Longlight](Longlight) is built, in the open, in front of everybody. All hear it, all see it, and all know how far it is.
+
+It needs dry ground or sea legs, and a player has only one.
 
 - One at a time
 
@@ -29,11 +31,17 @@ Builds the Longlight in the open. Everybody hears it.
 
 ## How to use it
 
+- Behind three rings of defence.
+- With a [Shield Dome](Shield-Dome) over it and anti-air beside it.
+- Begin when you are ahead, not when you are behind.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Bombers, artillery, tanks |
+
+Bombers, artillery, tanks. An enemy who does nothing now will meet the Longlight later.
 
 ## At low and at high water
 

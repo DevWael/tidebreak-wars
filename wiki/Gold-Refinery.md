@@ -13,11 +13,13 @@
 <tr><td><b>Needs</b></td><td><a href="Fusion-Plant">Fusion Plant</a></td></tr>
 </table>
 
-**Gold trucks bring their gold here.**
+**Gold comes in as rock and goes out as tanks.**
 
 ## What it is
 
-Gold trucks bring their gold here. One truck comes with it. Build it close to the gold.
+Heaps of gold, a hall with yellow windows, and a drum that turns. [Gold trucks](Gold-Runner) unload here. One truck comes with the building.
+
+Gold lies in fields on maps with more than two start places. It grows again, slowly.
 
 <br clear="right">
 
@@ -27,8 +29,14 @@ Gold trucks bring their gold here. One truck comes with it. Build it close to th
 
 ## How to use it
 
+- As close to the gold as you can. It may stand a little outside the circle of the base.
+- Two or three trucks for one refinery.
+- When the near fields get thin, build the next one at a large field.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Engineers, bombers, artillery |
+
+Engineers, bombers, artillery. Whoever cannot break it hunts the trucks.

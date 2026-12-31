@@ -12,11 +12,13 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-**Fast transport helicopter.**
+**A helicopter with bags on its sides. Four squads fit in.**
 
 ## What it is
 
-Fast transport helicopter. It carries 4 squads of soldiers or 2 vehicles. No weapon.
+Two rotors, brown bags, a rolled blanket on the roof. It carries four squads of soldiers or two vehicles and puts them down where there is room.
+
+It is quick and has no weapon.
 
 - Flies 13 m above the ground
 - Nobody can take it over
@@ -30,8 +32,25 @@ Fast transport helicopter. It carries 4 squads of soldiers or 2 vehicles. No wea
 
 ## How to use it
 
+- Take [Engineers](Engineers) and two squads of [Riflemen](Riflemen) to a building that is badly damaged.
+- Bring soldiers onto a rock or an island.
+- Fetch them again before the sea comes.
+- Fly around turrets. It is full of people.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Turrets against aircraft, fighters |
+
+Everything that shoots upwards beats it, and everybody inside is lost too.
+
+## At low and at high water
+
+At high water it is a bridge. At low water it saves those who have stayed too long.
+
+## Good together with
+
+- [Missile Team](Missile-Team) and [Sky Trooper](Sky-Trooper).
+- [Kestrel](Kestrel) beside it.
+- [Understudy](Understudy), who has to leave quickly.

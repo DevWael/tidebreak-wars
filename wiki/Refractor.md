@@ -14,13 +14,17 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Shoots a long beam that splits at the target and hits up to three more beside it.**
+**One beam arrives, four are hit.**
 
 ## What it is
 
-Shoots a long beam that splits at the target and hits up to three more beside it. It has to stand to shoot.
+A great glass between two rings on the back of a truck. The light goes in as one and breaks at the target: up to three enemies beside it are hit as well.
+
+It reaches 74 m, further than any tank of NATO. The truck under it is an ordinary truck.
 
 <br clear="right">
+
+![Refractor from near](images/near-refractor.webp)
 
 ## The plan
 
@@ -28,11 +32,17 @@ Shoots a long beam that splits at the target and hits up to three more beside it
 
 ## How to use it
 
+- Far behind the tanks, always. It has to stand to shoot.
+- Aim at the middle of a group, not at the first one.
+- Two of them against a crowd do more than four tanks.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Groups of vehicles, groups of tanks | Fast vehicles, artillery |
+
+Groups of tanks and vehicles. It is thin: fast vehicles that come around the side, and artillery, end it. A [Mirror Tank](Mirror-Tank) sends the light back.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -42,4 +52,10 @@ Shoots a long beam that splits at the target and hits up to three more beside it
 
 ## At low and at high water
 
-Drowns on low ground when the sea comes.
+It drowns. From a high shore it reaches ships in the bay.
+
+## Good together with
+
+- [Halberd](Halberd) and [Shield Bearer](Shield-Bearer), who hold the front.
+- [Lens Tower](Lens-Tower), its relative at home.
+- [Longshot](Longshot) beside it against soldiers.

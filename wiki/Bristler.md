@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-**Shoots down aircraft, drones and missiles near it.**
+**A ship full of barrels, and all of them point up.**
 
 ## What it is
 
-Shoots down aircraft, drones and missiles near it. It protects your other ships.
+It looks like a sea urchin that joined the navy. Forty barrels stand on a red ball in the middle and turn all the time.
+
+It shoots down aircraft and drones up to 95 m and stops missiles and rockets near it. About ships it can do nothing.
 
 - Stops missiles and rockets within 48 m
 
@@ -30,11 +32,17 @@ Shoots down aircraft, drones and missiles near it. It protects your other ships.
 
 ## How to use it
 
+- One in every fleet, in the middle.
+- Put it near the shore where your base is thin. It guards houses as well.
+- Do not let it sail in front.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Aircraft, drones, missiles | Ships, submarines |
+
+Everything in the air. Every ship and every submarine beats it.
 
 | Damage a second | Aircraft |
 | --- | ---: |
@@ -42,4 +50,10 @@ Shoots down aircraft, drones and missiles near it. It protects your other ships.
 
 ## At low and at high water
 
-Stops when the water is gone.
+It stops when the water is gone, but it still shoots. In a channel beside the base it is a good turret.
+
+## Good together with
+
+- [Groundswell](Groundswell) and [Pike](Pike).
+- [Oxcart](Oxcart) full of people.
+- [Flak Tower](Flak-Tower) on land.

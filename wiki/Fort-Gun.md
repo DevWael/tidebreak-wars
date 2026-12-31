@@ -9,11 +9,13 @@ Fort Gun
 <tr><td><b>Weapon</b></td><td>88 mm gun<br>reaches 62 m</td></tr>
 </table>
 
-**Shoots for whoever holds the fort.**
+**A gun on an old wall. It works for whoever holds the fort.**
 
 ## What it is
 
-Shoots for whoever holds the fort. When it is shot down it comes back after a while.
+Some coasts have a fort, some a fortress with four guns. They belong to nobody, until soldiers stand in the ring for twelve seconds.
+
+A fort sees far and repairs everybody of your side near it.
 
 - Repairs itself when nobody hits it
 
@@ -25,7 +27,13 @@ Shoots for whoever holds the fort. When it is shot down it comes back after a wh
 
 ## How to use it
 
+- Shoot the guns down first. That is how one gets in.
+- Then send soldiers with the tanks around them.
+- Missing guns come back by themselves after a while.
+
 ## What beats it and what it beats
+
+Tanks and vehicles are in danger, artillery and bombers are not. The fort itself cannot be destroyed.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |

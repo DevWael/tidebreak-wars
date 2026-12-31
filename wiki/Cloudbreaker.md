@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-**Big gunship.**
+**It flies in a circle, and what is in the circle has a bad day.**
 
 ## What it is
 
-Big gunship. It flies in a circle over one place and fires down all the time. Send it, and it stays there.
+Four propellers, a broad white belly, and all guns on one side. The pilot flies to the left, all the time. The gunners look out of the window and work.
+
+It needs no airfield to come back to. Where you send it, it stays.
 
 - Flies 26 m above the ground
 - A jet: it needs no field and circles over a place
@@ -30,11 +32,18 @@ Lasts 10 s; ready again after 45 s.
 
 <br clear="right">
 
+![Cloudbreaker from near](images/near-cloudbreaker.webp)
+
 ## The plan
 
 ![Cloudbreaker from the side, the front and above](images/plan-cloudbreaker.webp)
 
 ## How to use it
+
+- Send it over a place that you want to have: a vent, a ford, a road.
+- Break the anti-air there first.
+- Use it to defend, too. A circle over your own base is a strong roof.
+- The ability doubles the fire for ten seconds.
 
 ## What beats it and what it beats
 
@@ -42,10 +51,18 @@ Lasts 10 s; ready again after 45 s.
 | --- | --- |
 | Soldiers, vehicles, buildings | Fighters, anti-air |
 
+Soldiers, vehicles, buildings and ships. Fighters and anti-air win, because it does not run.
+
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Side guns | 200 | 150 | 100 | 150 | **300** |
 
 ## At low and at high water
 
-Good against ships too.
+A circle over the only dry way at low water stops an army.
+
+## Good together with
+
+- [Kestrel](Kestrel) beside it.
+- [Ghost Bomber](Ghost-Bomber) or [Nightjar](Nightjar) for the flak.
+- [Riflemen](Riflemen), who take the place afterwards.

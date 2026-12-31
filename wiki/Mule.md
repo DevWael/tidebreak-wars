@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a> or <a href="Dry-Dock">Dry Dock</a></td></tr>
 </table>
 
-**Vehicle with a machine cannon.**
+**Eight wheels, one machine cannon, and it swims.**
 
 ## What it is
 
-Vehicle with a machine cannon. Good for quick attacks and for taking vents. It can also shoot at drones.
+Brown, square, with two lamps like eyes and flat tubes at the back. Soldiers call it Mule because it goes everywhere and does not hurry when somebody shouts.
+
+It is tougher than the [Skiff Lancer](Skiff-Lancer) of the other side and a little slower. The cannon shoots at people, at vehicles and at drones.
 
 ## Its special ability
 
@@ -33,11 +35,18 @@ Lasts 4 s; ready again after 20 s.
 
 ## How to use it
 
+- Take vents with it, right at the beginning.
+- Two Mules beside a column of tanks keep soldiers and drones away.
+- Go over the water where the enemy has only looked at the bridge.
+- The ability is good for the last part of a chase.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers, vehicles | Tanks, turrets |
+
+Soldiers, vehicles, small drones. Tanks and turrets stop it.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -45,4 +54,10 @@ Lasts 4 s; ready again after 20 s.
 
 ## At low and at high water
 
-Drives on land and on water.
+It drives on land and on water. When the sea comes it is one of the few that stay.
+
+## Good together with
+
+- [Bulwark](Bulwark): it clears away the people who carry rockets.
+- [Splinter](Splinter), on the same water.
+- [Sappers](Sappers).

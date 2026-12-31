@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Fusion-Plant">Fusion Plant</a></td></tr>
 </table>
 
-**Turret that shoots at tanks, vehicles and ships.**
+**Two short guns with blue light. The usual answer to a tank.**
 
 ## What it is
 
-Turret that shoots at tanks, vehicles and ships. Needs power.
+A white dome turns, two guns look out. It reaches 70 m and shoots at tanks, vehicles and ships. It needs power.
 
 <br clear="right">
 
@@ -28,11 +28,18 @@ Turret that shoots at tanks, vehicles and ships. Needs power.
 
 ## How to use it
 
+- At the ramp where they come up, a little behind it.
+- Two that can help each other are worth three that cannot.
+- Put [Riflemen](Riflemen) beside it.
+- Look at the power. A dark turret is a stone.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles, ships | Groups of soldiers, artillery |
+
+Tanks, vehicles, ships. Groups of soldiers and artillery beat it, and everything that takes the power away.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |

@@ -14,14 +14,16 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Takes little damage while its shell is closed.**
+**Closed it is a rock. Open it is a stove.**
 
 ## What it is
 
-Takes little damage while its shell is closed. It opens to burn all enemies around it.
+A shell with spikes, four thick feet on tracks, and a head with small yellow eyes. While the shell is closed it takes only 30% of a hit.
+
+Then it opens, and flames come out on all sides. In that moment it is a tank like others.
 
 - Drives over enemy soldiers
-- Takes only 30% of a hit while it is down
+- Takes only 30% of a hit while it is closed
 - Swims at 60% of its speed
 
 <br clear="right">
@@ -32,11 +34,18 @@ Takes little damage while its shell is closed. It opens to burn all enemies arou
 
 ## How to use it
 
+- Drive into the middle of the enemy, closed, and open there.
+- Go through a gap in the turrets. They will shoot for a long time.
+- Swim across the bay. It is slow, and few expect it.
+- Do not let it burn your own soldiers' place: go in alone.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Groups of soldiers, groups of vehicles | Artillery, tanks |
+
+Groups of soldiers and vehicles. Whoever keeps more than 24 m away is safe from it: tanks, artillery.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -46,4 +55,10 @@ Takes little damage while its shell is closed. It opens to burn all enemies arou
 
 ## At low and at high water
 
-Drives on land and swims in the sea.
+It swims, at 60% of its speed. Water puts nothing out.
+
+## Good together with
+
+- [Sea Tigers](Sea-Tigers) and [Night Net](Night-Net).
+- [Mole](Mole), who comes while everybody looks at the shell.
+- [Grenadiers](Grenadiers) for the tanks.

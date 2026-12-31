@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Sends a giant wave over the low ground.**
+**A dam with two flowers of stone. Behind it is a wave.**
 
 ## What it is
 
-Sends a giant wave over the low ground. It destroys what stands there. Needs power, and time to get ready.
+Egypt sends water. A giant wave runs over the low ground in the direction that you choose, and what stands there is gone. On high ground one has a good view.
 
 <br clear="right">
 
@@ -27,8 +27,14 @@ Sends a giant wave over the low ground. It destroys what stands there. Needs pow
 
 ## How to use it
 
+- Wait until an army is on the flats.
+- Draw the way along the low ground, not across it.
+- Strike when the enemy has built on sea legs.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Everything on low ground | Units on high ground |
+
+Everything on low ground. Units on high ground do not even get wet. Whoever sees the arrows on the map should drive uphill, now.

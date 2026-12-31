@@ -13,11 +13,11 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-**Bomber with 2 heavy bombs.**
+**Two heavy bombs and a quick way home.**
 
 ## What it is
 
-Bomber with 2 heavy bombs. After the attack it flies home to reload.
+A white wing with small blue tails, made to fly fast and to stay for no longer than it takes. Each Nightjar has two bombs. After that it is an empty aircraft and wants to go home.
 
 - Flies 19 m above the ground
 - A jet: it needs a free place on an airfield
@@ -32,11 +32,18 @@ Lasts 6 s; ready again after 30 s.
 
 <br clear="right">
 
+![Nightjar from near](images/near-nightjar.webp)
+
 ## The plan
 
 ![Nightjar from the side, the front and above](images/plan-nightjar.webp)
 
 ## How to use it
+
+- Choose one building, and choose it well: power, radar, refinery, big weapon.
+- Send three together. One is a warning, three are the end of a building.
+- Use the ability for the attack: lower, slower, half as much damage again. Not over flak.
+- Ships that lie still are good targets too.
 
 ## What beats it and what it beats
 
@@ -44,6 +51,18 @@ Lasts 6 s; ready again after 30 s.
 | --- | --- |
 | Buildings, ships | Anti-air, fighters |
 
+Buildings and ships. Anti-air and fighters beat it. It is no good against units that drive away.
+
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Guided bombs | 378 | 283 | 189 | 283 | **567** |
+
+## At low and at high water
+
+At low water ships lie in narrow channels and cannot go anywhere. That is the time for bombs.
+
+## Good together with
+
+- [Kestrel](Kestrel) in front.
+- [Hacker](Hacker), who switches the flak off.
+- [Gull Drone](Gull-Drone), which looks first.

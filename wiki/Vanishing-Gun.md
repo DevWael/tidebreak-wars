@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 </table>
 
-**Strong gun that hides under the ground.**
+**There is nothing. There is a gun. There is nothing.**
 
 ## What it is
 
-Strong gun that hides under the ground. Enemies cannot see it until it shoots. Needs power.
+It lies under a round lid. When something comes near, it rises, shoots once and goes down again. Down there it takes less than half of a hit, and nobody sees it until it shoots.
 
 - Takes only 45% of a hit while it is down
 - Hidden: enemies see it only from 28 m, or when it shoots
@@ -31,11 +31,17 @@ Strong gun that hides under the ground. Enemies cannot see it until it shoots. N
 
 ## How to use it
 
+- Beside a road, not at its end.
+- With another gun in sight that everybody looks at.
+- On high ground: it reaches 84 m.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles, ships | Soldiers |
+
+Tanks, vehicles, ships. Soldiers beside it are too close for it. Scouts find the lid.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |

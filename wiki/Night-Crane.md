@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-**Two cheap old biplanes with small bombs.**
+**Two old biplanes. The radar thinks they are birds.**
 
 ## What it is
 
-Two cheap old biplanes with small bombs. They fly low, and hills hide them. Enemies see them only from 36 m away.
+Wood, cloth, wire, and an engine that sounds like a sewing machine. They fly so low that the grass moves. Hills hide them, and enemies see them only from 36 m.
+
+The bombs are thrown by hand.
 
 - One squad is 2 aircraft
 - Flies 8 m above the ground
@@ -35,12 +37,29 @@ Two cheap old biplanes with small bombs. They fly low, and hills hide them. Enem
 
 ## How to use it
 
+- Fly between the hills, never over them.
+- Hit trucks, extractors, power plants at the edge of the base.
+- Come often. They cost 750 and are ready again after 9 seconds.
+- Several pairs from several sides.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Vehicles, buildings | Soldiers with rifles, turrets |
 
+Vehicles and buildings. Every rifle that is close enough hits them, and so does every turret.
+
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Hand bombs | 271 | 204 | 136 | 204 | **407** |
+
+## At low and at high water
+
+At high water fly low over the sea. Nobody stands there with a rifle.
+
+## Good together with
+
+- [Mole](Mole) and [Sea Tigers](Sea-Tigers), who arrive at the same time from below and from the side.
+- [Codebreaker](Codebreaker) at a turret.
+- [Splinter](Splinter).

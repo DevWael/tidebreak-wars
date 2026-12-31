@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**The best tank in a one-to-one fight, but expensive.**
+**The best tank in a duel, and it has the price of one.**
 
 ## What it is
 
-The best tank in a one-to-one fight, but expensive. It shoots down one missile every 9 seconds.
+Green, brown and rust, straight plates, a long black gun, and small tubes on the turret that look like decoration. They are not: when a missile comes, one of them shoots it down. That works once every 9 seconds.
+
+Germany builds it instead of the [Halberd](Halberd). It is a little stronger, reaches a little further and costs a little more. All three can be felt.
 
 - Drives over enemy soldiers
 - Shoots down one missile every 9 s
@@ -37,11 +39,18 @@ Needs 2 s to begin; ready again after 2 s.
 
 ## How to use it
 
+- Look for fights of one against one, or three against three.
+- Drive home when it is hurt. In Germany vehicles repair themselves, and an old Panther is better than a new one.
+- With the ability it reaches further, but it stands still.
+- Keep something against soldiers beside it.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles, ships | Missile soldiers, large groups, bombers |
+
+Tanks, vehicles, ships. One missile is stopped, the second is not, so many cheap soldiers with rockets still win. So do bombers.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -49,4 +58,10 @@ Needs 2 s to begin; ready again after 2 s.
 
 ## At low and at high water
 
-Drowns on low ground when the sea comes.
+Low water is for the attack. It is a heavy tank and drowns on low ground like all others.
+
+## Good together with
+
+- [Workshop Walker](Workshop-Walker), which repairs it in the middle of the fight.
+- [Shield Bearer](Shield-Bearer) in front.
+- [Lightkeeper](Lightkeeper) for the second missile.

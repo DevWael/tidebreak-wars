@@ -12,11 +12,13 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-**Helper plane.**
+**It brings good things and lands on one leg, nearly.**
 
 ## What it is
 
-Helper plane. It lands beside your army and repairs everybody near it. Its crate of ammunition makes friends load faster. No weapon.
+White and blue, a long orange beak, floats like long feet, and a parcel. It lands beside your army, on sand, on grass, on water, and repairs everybody near it. The parcel is a crate of ammunition.
+
+It has no weapon at all. It is the most friendly aircraft of the war.
 
 - Flies 12 m above the ground
 - Can land anywhere. On the ground tanks hit it too
@@ -37,12 +39,25 @@ Lasts 1 s; ready again after 40 s; works 20 m around.
 
 ## How to use it
 
+- Follow the fast ones. The [Steppe Raider](Steppe-Raider) is never where a workshop is.
+- Land behind a hill, not in the middle.
+- Drop the crate just before the fight: friends near it load faster for 30 seconds.
+- Leave before the visitors come.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Everybody |
 
+Everybody beats it.
+
 ## At low and at high water
 
-Can land on water too.
+It lands on water too, so it can repair ships and tanks from the same place.
+
+## Good together with
+
+- [Steppe Raider](Steppe-Raider) and [Wind Rider](Wind-Rider).
+- [Hearthlight](Hearthlight) at sea.
+- [Wagon Fort](Wagon-Fort), as a place to land in.

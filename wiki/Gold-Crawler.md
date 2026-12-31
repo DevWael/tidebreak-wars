@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Gold-Smelter">Gold Smelter</a></td></tr>
 </table>
 
-**Truck that brings gold home by itself.**
+**Slow, thick, with a drum full of teeth. It bites gold off the ground.**
 
 ## What it is
 
-Truck that brings gold home by itself. Slow, but strong. Drives home when enemies shoot at it.
+A tank that became a miner. The drum in front tears the gold loose, the back carries 700. A small machine gun on the roof keeps curious people away.
+
+It drives by itself like the truck of the other side. It is slower and brings more each time.
 
 - Carries 700 gold
 
@@ -30,11 +32,17 @@ Truck that brings gold home by itself. Slow, but strong. Drives home when enemie
 
 ## How to use it
 
+- One comes with each [Gold Smelter](Gold-Smelter). A second one is worth its price.
+- The way is what costs time, so build close to the gold.
+- It holds out until help comes. Send help.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers | Tanks, missile soldiers, aircraft |
+
+Single soldiers. Tanks, missiles and aircraft are too much for it.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -42,4 +50,10 @@ Truck that brings gold home by itself. Slow, but strong. Drives home when enemie
 
 ## At low and at high water
 
-Leaves low ground before the sea comes.
+It leaves low ground before the sea comes, and it leaves early, because it knows its speed.
+
+## Good together with
+
+- [Gold Smelter](Gold-Smelter).
+- [Mule](Mule) as a guard.
+- [Pillbox](Pillbox) beside the field.

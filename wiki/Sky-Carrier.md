@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-**An airfield that flies.**
+**An airfield that comes along.**
 
 ## What it is
 
-An airfield that flies. Its 4 small jets attack by themselves, come back to load, and lost ones are built again. You can have only one.
+A runway in the sky with six great rotors, a small tower on one side and black and yellow lines at the end. Four small jets, the Wrens, live on it. They fly out by themselves, attack, come home and load. When one is lost, the workshop below builds a new one.
+
+A player has only one.
 
 - Flies 30 m above the ground
 - Nobody can take it over
@@ -33,12 +35,29 @@ An airfield that flies. Its 4 small jets attack by themselves, come back to load
 
 ## How to use it
 
+- Keep it behind the front. The jets fly 95 m, it does not have to.
+- Bring anti-air and fighters down before it comes close.
+- It has guns against aircraft, but not many.
+- Bring it home before it is in trouble. It is slow.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Aircraft, tanks, buildings | Many fighters, many anti-air turrets |
 
+Aircraft, tanks, buildings. Many fighters at once, or many turrets, are too much for it.
+
 | Damage a second | Aircraft |
 | --- | ---: |
 | Deck guns | **37** |
+
+## At low and at high water
+
+It is one of the few things that can stand over the sea at any water and wait.
+
+## Good together with
+
+- [Kestrel](Kestrel) around it.
+- [Beeline](Beeline) below it, against ships with flak.
+- [Illusionist](Illusionist): four Sky Carriers are better than one.

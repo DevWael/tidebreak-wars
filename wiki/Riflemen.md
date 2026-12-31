@@ -33,6 +33,8 @@ Needs 1.5 s to begin; ready again after 1.5 s.
 
 <br clear="right">
 
+![Riflemen from near](images/near-riflemen.webp)
+
 ## The plan
 
 ![Riflemen from the side, the front and above](images/plan-riflemen.webp)

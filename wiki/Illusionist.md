@@ -31,6 +31,8 @@ Lasts 25 s; ready again after 45 s; works 32 m around.
 
 <br clear="right">
 
+![Illusionist from near](images/near-illusionist.webp)
+
 ## The plan
 
 ![Illusionist from the side, the front and above](images/plan-illusionist.webp)

@@ -14,11 +14,11 @@
 <tr><td><b>Built by</b></td><td><a href="Command-Bastion">Command Bastion</a></td></tr>
 </table>
 
-**Earns money all the time.**
+**It stands on the vent, and it does not intend to leave.**
 
 ## What it is
 
-Earns money all the time. Build it on a vent that you hold. Stronger than the NATO one.
+A gold wheel turns under an iron frame, thick walls around it. It earns as much as the tower of NATO, 720 a minute, and has nearly twice the strength.
 
 <br clear="right">
 
@@ -28,8 +28,14 @@ Earns money all the time. Build it on a vent that you hold. Stronger than the NA
 
 ## How to use it
 
+- Follow a [Mule](Mule) to the free vents and build there at once.
+- It stands a raid for a while. Use the while.
+- On low ground it needs sea legs.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Fast vehicles, engineers |
+
+Engineers are worse than guns: they take it, walls and all. Fast vehicles come for it when it is alone.

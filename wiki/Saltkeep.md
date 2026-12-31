@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Slow fort.**
+**A castle that floats. At low water it sits down and is really one.**
 
 ## What it is
 
-Slow fort. At low water it sits on the ground, takes half damage and shoots faster.
+Stone walls, towers, a gate with bars, a gun on the roof, and rock salt that glows between the stones. Builders and sailors argued about it for years. Both were right.
+
+Where the water leaves it, it stands on the ground: it takes half the damage and shoots much faster.
 
 - Where the water leaves it, it stands and takes 50% less
 - There it loads in 60% of the time
@@ -31,11 +33,18 @@ Slow fort. At low water it sits on the ground, takes half damage and shoots fast
 
 ## How to use it
 
+- Bring it to the flats in front of the enemy base while the water is high.
+- Wait. When the sea is gone, there is a fort.
+- Leave with the next water, or stay.
+- Give it anti-air.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers, turrets, buildings | Bombers, submarines, artillery |
+
+Soldiers, turrets, buildings. Bombers, submarines and artillery beat it. It is the slowest of all ships.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -43,4 +52,10 @@ Slow fort. At low water it sits on the ground, takes half damage and shoots fast
 
 ## At low and at high water
 
-Let it lie on low ground at low water. It is strongest there.
+This is the ship that loves low water. Nobody else does.
+
+## Good together with
+
+- [Markhor](Markhor) beside it on the sand.
+- [Indus](Indus), which arrives at the same time.
+- [Crystal Spire](Crystal-Spire) and a base behind it.

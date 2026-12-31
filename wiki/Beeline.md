@@ -14,11 +14,11 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Heavy ship with a line gun.**
+**One gun, as long as the ship. One line, and everything on it.**
 
 ## What it is
 
-Heavy ship with a line gun. The shot goes through everything in its way. It must charge first.
+A white hull and on it a gun of blue coils that is pointed at the horizon. It charges, everybody sees the line, and then the shot goes through each ship and each wall in its way. It reaches 124 m.
 
 <br clear="right">
 
@@ -28,11 +28,18 @@ Heavy ship with a line gun. The shot goes through everything in its way. It must
 
 ## How to use it
 
+- Look for lines: a row of ships, a row of turrets, the long side of a base.
+- Shoot from deep water, from far away.
+- Turn early. It turns slowly.
+- Keep small boats around it.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, ships, turrets | Splinter, submarines, bombers |
+
+Tanks, ships, turrets. Whoever leaves the line is safe, so small quick boats beat it, and submarines and bombers.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -40,4 +47,10 @@ Heavy ship with a line gun. The shot goes through everything in its way. It must
 
 ## At low and at high water
 
-Stay in deep water. It can shoot from there at any time.
+It should stay in deep water. From there it shoots at any time.
+
+## Good together with
+
+- [Coxswain](Coxswain) as a guard.
+- [Arrow](Arrow), which shows what lies on the line.
+- [Sky Carrier](Sky-Carrier) above.

@@ -7,11 +7,11 @@ Field Hospital
 <tr><td><b>Strength</b></td><td>1,000</td></tr>
 </table>
 
-**Heals all your soldiers and those of your allies, wherever they are in peace.**
+**Tents with a red roof. Soldiers get well here, and those far away do as well.**
 
 ## What it is
 
-Heals all your soldiers and those of your allies, wherever they are in peace. Close to it they heal five times as fast.
+Whoever holds it has all soldiers of the side healed, slowly, wherever they are, when nobody shoots at them. Beside it they heal much faster.
 
 <br clear="right">
 
@@ -21,4 +21,9 @@ Heals all your soldiers and those of your allies, wherever they are in peace. Cl
 
 ## How to use it
 
+- Worth the way when you have many soldiers.
+- Send hurt squads there instead of home.
+
 ## What beats it and what it beats
+
+It cannot be destroyed.

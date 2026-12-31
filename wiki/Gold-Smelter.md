@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Heat-Plant">Heat Plant</a></td></tr>
 </table>
 
-**Gold trucks bring their gold here.**
+**A belt, an oven, and bars of gold in rows.**
 
 ## What it is
 
-Gold trucks bring their gold here. One truck comes with it. Build it close to the gold.
+The [crawlers](Gold-Crawler) bring the gold here. One comes with the building. It has more strength than the refinery of NATO and does the same work.
 
 <br clear="right">
 
@@ -27,8 +27,14 @@ Gold trucks bring their gold here. One truck comes with it. Build it close to th
 
 ## How to use it
 
+- Close to the field. A crawler is slow, so each metre costs.
+- Two crawlers, better three.
+- Beside the road to the front it is a wall that earns money.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | Engineers, bombers, artillery |
+
+Engineers, bombers, artillery.

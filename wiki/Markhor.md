@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Anti-air truck that protects your army.**
+**A truck that keeps the sky empty. Pakistan named it after a goat with great horns.**
 
 ## What it is
 
-Anti-air truck that protects your army. It shoots down aircraft, and it can stop missiles and rockets near it.
+Eight tubes at the back, a turning eye, and two twisted antennas in front that look like the horns of the animal. It lives on high rocks and is not afraid of anybody. The truck stays on the road and is not afraid of aircraft.
+
+It shoots down everything that flies, and every 4 seconds it also stops a missile or a rocket near it.
 
 - Shoots down one missile every 4 s
 - Stops missiles and rockets within 42 m
@@ -31,11 +33,18 @@ Anti-air truck that protects your army. It shoots down aircraft, and it can stop
 
 ## How to use it
 
+- One in every group, in the middle.
+- Two at home beside the power plants.
+- Before you attack a base with a [Dragon Battery](Dragon-Battery) or many rockets, take two.
+- It cannot shoot at the ground. Never send it alone.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | All aircraft, missiles | Tanks, vehicles, soldiers |
+
+All aircraft, drones, missiles. Every tank, every vehicle and every soldier beats it.
 
 | Damage a second | Aircraft |
 | --- | ---: |
@@ -43,4 +52,10 @@ Anti-air truck that protects your army. It shoots down aircraft, and it can stop
 
 ## At low and at high water
 
-Drowns on low ground when the sea comes.
+It has to be off the low ground when the sea comes. Aircraft do not wait for the tide, so think of a place on high ground for it.
+
+## Good together with
+
+- [Indus](Indus) and [Halberd](Halberd).
+- [Saltkeep](Saltkeep), which stands on the flats and fears aircraft.
+- [Crystal Spire](Crystal-Spire) against those who come on wheels.
