@@ -22,6 +22,8 @@ public partial class UnitModels
         public string? Does;
         public double Fired, Since;                                 // Since: when he began to aim, or to do nothing
         public bool There;
+        public float Row, Wet, Dirty, Slow; // Row: of the last picture. Wet and dirty from 0 to 1. Slow: how long he needs into what he does now, in s
+        public byte Dirt;
     }
 
     private readonly Man[] _men = new Man[Snapshot.Capacity * MostFigures];
@@ -50,6 +52,7 @@ public partial class UnitModels
     {
         if (_blasts.Count > 60) _blasts.RemoveAt(0);
         _blasts.Add((place, size, _clock));
+        Startle(place, size);
         Shake(place, size); // and what stands on wheels rocks: UnitModels.Weight.cs
     }
 
@@ -163,9 +166,13 @@ public partial class UnitModels
             if (other || !man.There || man.At.DistanceTo(post) > 9)
             {
                 bool first = other || !man.There;
-                man = new Man { At = post, Faces = heading + (type.Figures > 1 ? 0.5f * (Own(unit, n, 1) - 0.5f) : 0), Does = first && !_onRopes[unit] && _clock - _comesOut[unit] < 0.4 ? all.Has("drop") : null, Part = 0, Changed = 1, Fired = -10, Since = _clock, There = true };
+                man = new Man { Wet = man.There ? man.Wet : 0, Dirty = man.There ? man.Dirty : 0, Dirt = man.Dirt, At = post, Faces = heading + (type.Figures > 1 ? 0.5f * (Own(unit, n, 1) - 0.5f) : 0), Does = first && !_onRopes[unit] && _clock - _comesOut[unit] < 0.4 ? all.Has("drop") : null, Part = 0, Changed = 1, Fired = -10, Since = _clock, There = true };
             }
-            Step(ref man, unit, n, model, all, type, post, heading, aim, moves, deed, rise);
+            float was = man.Part;
+            string? did = man.Does;
+            Step(ref man, unit, n, model, all, type, !moves && Aids(unit, n, model.Scale) is { } beside ? beside : post, heading, aim, moves, deed, rise);
+            man.Row = RowOf(man, all);
+            if (seen) Lives(ref man, unit, n, all, model.Scale, did == man.Does ? was : man.Part, man.Speed > 0.35f && deed is Deed.None or Deed.LiesLow);
             if (!seen) continue;
             Vector3 at = man.At;
             at.Y = ground != null ? ground(at.X, at.Z) : place.Y;
@@ -180,9 +187,8 @@ public partial class UnitModels
             float twist = TwistOf(shown, unit, aim, moves);
             var body = new Basis(Vector3.Up, shown.Faces);
             if (model.Rides) body *= new Basis(Vector3.Back, -_lean[unit]);
-            float size = model.Scale * (0.965f + 0.07f * Own(unit, n, 2));
-            var custom = new Color(twist + 4 * (int)(Own(unit, n, 3) * 15.9f), RowOf(shown, all), shown.Before, 4 * (n % 3 + 1) + (burnt > 0.5f ? 2 : 0) + Math.Min(shown.Changed, 0.995f));
-            Put(m, new Transform3D(body * Basis.FromScale(Vector3.One * size), at), colour, custom);
+            var custom = new Color(twist + 4 * (int)(Own(unit, n, 3) * 15.9f), RowOf(shown, all), shown.Before, 4 * (n % 4 + 1) + (burnt > 0.5f ? 2 : 0) + Math.Min(shown.Changed, 0.995f));
+            Put(m, new Transform3D(body * Build(man, unit, n, model.Scale, model.Rides), at), colour, custom);
         }
     }
 
@@ -202,6 +208,8 @@ public partial class UnitModels
         float far = way.Length(), step = 0;
         if (type.Figures < 2) step = far;
         else if (moves || far > 0.45f || man.Speed > 0.3f && far > 0.08f) step = Math.Min(far, Math.Max(far * (1 - Mathf.Exp(-(2.6f + 1.8f * own) * _delta)), Math.Min(far, 0.9f * scale * _delta)));
+        bool down = man.Does is "knocked" && man.Part < 1 && !moves;
+        if (down) step = 0;
         if (far > 1e-4f) (man.At.X, man.At.Z) = (man.At.X + way.X / far * step, man.At.Z + way.Y / far * step);
         float speed = _delta > 0 ? step / _delta / scale : 0; // in m of his own size
         man.Speed = Mathf.Lerp(man.Speed, speed, 1 - Mathf.Exp(-12 * _delta));
@@ -217,6 +225,7 @@ public partial class UnitModels
             ahead = goes ? backwards ? ahead + Mathf.Pi : ahead + Math.Sign(off) * Math.Max(0, Math.Abs(off) - 0.9f) : target;
         }
         else if (!goes && _deeds[unit].Work is { } work) ahead = Mathf.Atan2(work.X - man.At.X, work.Z - man.At.Z);
+        else if (!goes && deed == Deed.None && Heeds(man, unit, n) is { } there) ahead = there;
         else if (!goes && deed == Deed.None && type.Figures > 1 && _clock - man.Since > 1 + 2 * own) ahead = heading + (Own(unit, n, 5) - 0.5f) * 2.3f;
         float turn = Mathf.AngleDifference(man.Faces, ahead), can = (goes ? 9 : aim != null ? 7 : 2.6f) * _delta;
         man.Faces = Mathf.Wrap(man.Faces + Mathf.Clamp(turn, -can, can), -Mathf.Pi, Mathf.Pi);
@@ -225,7 +234,7 @@ public partial class UnitModels
         double fired = _clock - man.Fired;
         if (aim == null && fired > 0.7 || goes) man.Since = Math.Max(man.Since, goes ? _clock : man.Since);
         string wants;
-        bool once = false, lands = false;
+        bool once = false, lands = false, hot = _clock - Math.Max(_shaken[unit], _struckBy[unit].When > 0 ? _struckBy[unit].When : -99) < Uneasy;
         if (OnRope(unit, n) != null) wants = all.Has("rope", "drop");
         else if (man.Does == "rope" || man.Does == "fly" && deed != Deed.Flies && !moves && all.Knows("drop")) (wants, once, lands) = ("drop", true, true); // his knees take it
         else if (man.Does == "drop" && man.Part < 1) (wants, once) = ("drop", true);
@@ -233,44 +242,41 @@ public partial class UnitModels
         else if (deed == Deed.Flies) wants = all.Has("fly", "run");
         else if (deed == Deed.Cheers) wants = "cheer";
         else if (deed == Deed.Salutes && !goes && man.Turning < 0.5f) wants = all.Has("salute");
-        else if (goes) wants = aim != null && !model.Rides && all.Knows("press") ? "press" : man.Speed > (man.Does == "run" ? 1.75f : 2.05f) && all.Knows("run") ? "run" : "walk";
+        else if (goes) wants = aim != null && !model.Rides && all.Knows("press") ? "press" : hot && all.Knows("dash") && man.Speed > 1.4f ? "dash" : man.Speed > (man.Does == "run" ? 1.75f : 2.05f) && all.Knows("run") ? "run" : "walk";
         else if (deed == Deed.Works && all.Knows("work")) wants = "work";
         else if (deed == Deed.Special && all.Knows("special")) wants = "special";
         else if (aim != null || fired < 0.7)
         {
-            bool high = rise > 0.35f, low = deed == Deed.LiesLow && all.Knows("lie") && !high, kneels = !high && !low && all.Knows("kneel") && (deed == Deed.LiesLow || own < 0.5f) && _clock - man.Since > 0.5 + own;
+            bool high = rise > 0.35f, low = (deed == Deed.LiesLow || hot && own > 0.6f && type.Figures > 1) && all.Knows("lie") && !high, kneels = !high && !low && all.Knows("kneel") && (deed == Deed.LiesLow || own < 0.5f || hot) && (hot || _clock - man.Since > 0.5 + own);
             string aims = low ? "lie" : kneels ? "kneel" : high ? all.Has("aim_up", "aim") : "aim";
-            once = fired < all["fire"].Seconds;
+            once = fired >= 0 && fired < all["fire"].Seconds;
             wants = once ? low ? "fire_lie" : kneels ? "fire_kneel" : high ? all.Has("fire_up", "fire") : "fire" : aims;
         }
         else if (deed == Deed.LiesLow && all.Knows("lie")) wants = "lie";
-        else if (man.Turning > 0.5f) wants = "walk";
-        else if (man.Does is "look" or "fiddle" or "idle") wants = man.Does;
-        else wants = "idle";
+        else if (man.Turning > 0.5f && man.Does is not ("sit" or "sit_down" or "get_up" or "knocked" or "help" or "duck")) wants = "walk";
+        else wants = Rests(man, unit, n, all);
 
         if (wants != man.Does || once && fired < _delta * 1.5)
         {
             if (man.Does != null && !(wants.StartsWith("fire", StringComparison.Ordinal) && man.Does!.StartsWith("fire", StringComparison.Ordinal))) (man.Before, man.Changed) = (RowOf(man, all), 0);
             // Two who walk do not walk in step, and from walking to running a foot stays where it is.
-            bool gait = wants is "walk" or "run" or "press";
-            man.Part = gait && man.Does is "walk" or "run" or "press" ? man.Part : once ? (float)Math.Clamp(fired / all[wants].Seconds, 0, 1) : own * 7 % 1;
+            bool gait = wants is "walk" or "run" or "press" or "dash";
+            man.Part = gait && man.Does is "walk" or "run" or "press" or "dash" ? man.Part : once ? (float)Math.Clamp(fired / all[wants].Seconds, 0, 1) : own * 7 % 1;
             if (wants == "drop") man.Part = lands ? TouchesDown : 0;
+            if (PlaysOnce(wants)) man.Part = 0;
+            // Down into cover and up from the ground takes longer than from one step to the next.
+            man.Slow = once ? 0.07f : man.Does is "sit" or "knocked" or "duck" || wants is "duck" or "watch" or "lie" or "gaze" or "wave" or "easy" or "smoke" ? 0.34f : Mixes;
             man.Does = wants;
         }
-        man.Changed = Math.Min(1, man.Changed + _delta / (once ? 0.07f : Mixes));
+        man.Changed = Math.Min(1, man.Changed + _delta / Math.Max(once ? 0.07f : 0.05f, once ? 0 : man.Slow));
         SoldierMoves.Move move = all[man.Does];
         if (move.Stride > 0) man.Part += goes ? step / scale / move.Stride * (backwards ? -1 : 1) : _delta * 0.85f; // his feet hold the ground
-        else man.Part += _delta / move.Seconds * (once ? 1 : 0.88f + 0.24f * own);
+        else man.Part += _delta / move.Seconds * (once || PlaysOnce(man.Does) ? 1 : 0.88f + 0.24f * own);
         if (move.Loops && man.Part is >= 1 or < 0)
         {
             man.Part = Mathf.PosMod(man.Part, 1);
-            // Now and then he looks around, or puts his helmet right.
-            if (man.Does is "idle" or "look" or "fiddle")
-            {
-                float chance = Random.Shared.NextSingle();
-                string next = chance < 0.30f ? all.Has("look") : chance < 0.45f ? all.Has("fiddle") : "idle";
-                if (next != man.Does) (man.Before, man.Changed, man.Does) = (all[man.Does].At(0.999f), 0, next);
-            }
+            // Now and then he looks around, puts his helmet right, smokes or sits down.
+            if (man.Does is "idle" or "look" or "fiddle" or "easy" or "smoke" or "sit" && Next(man, unit, n, all) is var next && next != man.Does) (man.Before, man.Changed, man.Slow, man.Does) = (all[man.Does].At(0.999f), 0, 0.34f, next);
         }
     }
 
@@ -313,7 +319,7 @@ public partial class UnitModels
         if (water) how = "drown";
         else if (how == "") how = Random.Shared.NextSingle() switch { < 0.40f => "back", < 0.72f => "front", _ => "side" };
         var body = new Basis(Vector3.Up, faces) * Basis.FromScale(Vector3.One * Models[m].Scale);
-        _dead.Add(new Dead(m, colour, new Transform3D(body, at), how, _clock, n % 3 + 1, (int)(Own(unit, n, 3) * 15.9f), burnt, water, flies, turns));
+        _dead.Add(new Dead(m, colour, new Transform3D(body, at), how, _clock, n % 4 + 1, (int)(Own(unit, n, 3) * 15.9f), burnt, water, flies, turns));
     }
 
     /// <summary>The fallen lie there for a while and then sink into the sand.</summary>
@@ -347,11 +353,34 @@ public partial class UnitModels
         for (int n = 1; n < count; n++) if (_men[unit * MostFigures + n].Fired < _men[unit * MostFigures + who].Fired) who = n;
         ref Man man = ref _men[unit * MostFigures + who];
         man.Fired = _clock;
+        Vector3 end = BarrelOf(unit, who, model, all, type, place, heading, way);
+        _barrels.Clear();
+        _barrels.Add((end, 0));
+        // With rifles the others follow at once, each a little later than the last. The rules know one shot, and it is that of the first.
+        if (count > 1 && type.Guns is [{ Flight: Flight.Instant, Damage: < 100 }, ..])
+            for (int n = 1; n < count; n++)
+            {
+                int next = (who + n) % count;
+                if (count > 2 && Random.Shared.NextSingle() < 0.4f) continue; // he aims, or loads
+                float wait = n * 0.11f + 0.09f * Random.Shared.NextSingle();
+                _men[unit * MostFigures + next].Fired = _clock + wait;
+                _barrels.Add((BarrelOf(unit, next, model, all, type, place, heading, way), wait));
+            }
+        return end;
+    }
+
+    /// <summary>The ends of all barrels of the last volley of men, and how long after the first each of them fires, in s.</summary>
+    public IReadOnlyList<(Vector3 Place, float Wait)> Barrels => _barrels;
+    private readonly List<(Vector3 Place, float Wait)> _barrels = [];
+
+    private Vector3 BarrelOf(int unit, int who, Model model, SoldierMoves all, UnitType type, Vector3 place, float heading, float way)
+    {
+        ref Man man = ref _men[unit * MostFigures + who];
         // Who was not drawn for a while, as in a house, is where his squad is now.
         Vector3 post = Post(unit, who, type.Figures, model.Apart, place, heading), at = man.There && new Vector2(man.At.X - post.X, man.At.Z - post.Z).Length() < 5 ? man.At : post;
         if (Math.Abs(at.Y - place.Y) > 2) at.Y = place.Y;
         (Deed deed, float rise, _) = _deeds[unit];
-        string does = man.There && man.Does is "press" && all.Knows("press") ? "press" : deed == Deed.LiesLow && all.Knows("lie") ? "lie" : man.There && man.Does is "kneel" or "fire_kneel" && all.Knows("kneel") ? "kneel" : rise > 0.35f ? all.Has("aim_up", "aim") : all.Has("aim");
+        string does = man.There && man.Does is "press" && all.Knows("press") ? "press" : (deed == Deed.LiesLow || man.There && man.Does is "lie" or "fire_lie") && all.Knows("lie") ? "lie" : man.There && man.Does is "kneel" or "fire_kneel" && all.Knows("kneel") ? "kneel" : rise > 0.35f ? all.Has("aim_up", "aim") : all.Has("aim");
         Transform3D weapon = all.Bone(all.MuzzleOn, all[does].At(0));
         return at + new Basis(Vector3.Up, way) * (weapon * all.Muzzle) * model.Scale;
     }

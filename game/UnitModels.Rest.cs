@@ -1,0 +1,171 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>What a squad with nothing to do knows of the world around it. The battle says it, for squads near the camera only.</summary>
+public enum Mood : byte { None, Danger, Aircraft, Friend }
+
+/// <summary>Small things that a man does or leaves behind: a step, a breath, smoke of a cigarette, its glow.</summary>
+public enum Trace : byte { Step, Breath, Smoke, Ember }
+
+/// <summary>
+/// Soldiers when nobody tells them anything: they stand easy, smoke, sit down after a while, watch on one knee when an enemy is near, look up at
+/// aircraft, wave at a tank of their own, duck when something bursts beside them, and help each other up. And what they carry away from
+/// where they were: water up to the knees, mud, sand and snow. For the eye only; the movements are made by tools/soldiers/rest.py. docs/soldiers.md
+/// </summary>
+public partial class UnitModels
+{
+    private const float Uneasy = 3.2f, Startled = 1.5f; // s after a hit in which nobody stands upright, and in which they duck
+    private readonly (Mood Mood, Vector3 About, double Until)[] _moods = new (Mood, Vector3, double)[Snapshot.Capacity];
+    private readonly double[] _shaken = [.. Enumerable.Repeat(-99.0, Snapshot.Capacity)];
+    /// <summary>In each squad: who fell, who helps him, and when it began. Helper -1: nobody.</summary>
+    private readonly (int Fell, int Helps, double When)[] _aid = [.. Enumerable.Repeat((-1, -1, -99.0), Snapshot.Capacity)];
+    private const float LiesFor = 1.9f, Bends = 1.0f; // s until he sits up, and how far before him his friend stands, in m of the model
+
+    /// <summary>Tells of steps and breaths, when somebody listens: where, which way he looks, what, and how large he is.</summary>
+    public Action<Vector3, float, Trace, float>? Traces { get; set; }
+    /// <summary>How deep the water is at a place, below 0 on dry land, and what lies on the ground there: 0 nothing that sticks, 1 mud, 2 sand, 3 snow.</summary>
+    public Func<Vector3, (float Deep, int Dirt)>? Underfoot { get; set; }
+    /// <summary>From nearer than this the small things are done, in m.</summary>
+    private const float SeesSmall = 130;
+
+    /// <summary>What a squad notices. It holds for some seconds.</summary>
+    public void Notice(int unit, Mood mood, Vector3 about, float lasts) => _moods[unit] = (mood, about, _clock + lasts);
+    /// <summary>Whether it already notices something.</summary>
+    public bool Notices(int unit) => _moods[unit].Until > _clock;
+
+    /// <summary>Something burst here: whoever stands beside it ducks, and who is very near is thrown off his feet and gets up again.</summary>
+    private void Startle(Vector3 place, float size)
+    {
+        float reach = 5 + 7 * size;
+        for (int unit = 0; unit < Parade; unit++)
+        {
+            Vector3 at = _pose[unit].Origin;
+            if (_figures[unit] == 0 || Math.Abs(at.X - place.X) > reach || Math.Abs(at.Z - place.Z) > reach) continue;
+            _shaken[unit] = _clock;
+            if (size < 0.5f || (at - _eye).Length() > SeesSmall || _aid[unit].When > _clock - 5) continue;
+            for (int n = 0; n < Math.Min(_figures[unit], MostFigures); n++)
+            {
+                ref Man man = ref _men[unit * MostFigures + n];
+                if (!man.There || man.Speed > 0.3f || man.Does is not ("idle" or "look" or "fiddle" or "easy" or "smoke" or "watch" or "duck" or "wave" or "gaze") || new Vector2(man.At.X - place.X, man.At.Z - place.Z).Length() > 2.5f + 3 * size || Own(unit, n, 9) < 0.45f) continue;
+                man.Faces = Mathf.Atan2(place.X - man.At.X, place.Z - man.At.Z);
+                (man.Before, man.Changed, man.Does, man.Part) = (man.Row, 0, "knocked", 0);
+                int helps = _figures[unit] > 1 ? (n + 1) % Math.Min(_figures[unit], MostFigures) : -1;
+                _aid[unit] = (n, helps, _clock);
+                break; // one of them is enough
+            }
+        }
+    }
+
+    /// <summary>He helps a friend now: where he has to stand for that. Null when he does not.</summary>
+    private Vector3? Aids(int unit, int n, float scale)
+    {
+        (int fell, int helps, double when) = _aid[unit];
+        if (helps != n || _clock - when > 6) return null;
+        Man friend = _men[unit * MostFigures + fell];
+        if (!friend.There || friend.Does != "knocked") return null;
+        return friend.At + new Vector3(Mathf.Sin(friend.Faces), 0, Mathf.Cos(friend.Faces)) * Bends * scale;
+    }
+
+    private static bool PlaysOnce(string does) => does is "sit_down" or "get_up" or "knocked" or "help";
+
+    /// <summary>What a man does who neither goes nor fights.</summary>
+    private string Rests(in Man man, int unit, int n, SoldierMoves all)
+    {
+        string does = man.Does ?? "idle";
+        if (!all.Knows("easy")) return does is "look" or "fiddle" or "idle" ? does : "idle";
+        if (PlaysOnce(does) && man.Part < 1) return does;
+        if (does == "sit_down") return "sit";
+        (int fell, int helps, double when) = _aid[unit];
+        if (helps == n && _clock - when is > LiesFor and < LiesFor + 0.6 && _men[unit * MostFigures + fell].Does == "knocked") return "help";
+        float own = Own(unit, n, 6);
+        if (_clock - _shaken[unit] < Startled + own) return "duck";
+        if (_clock - _shaken[unit] < Uneasy + 5 * own) return "watch";
+        (Mood mood, _, double until) = _moods[unit];
+        if (until > _clock)
+        {
+            string wants = mood switch
+            {
+                Mood.Danger => own < 0.75f ? "watch" : "look",
+                Mood.Aircraft when own < 0.8f => "gaze",
+                Mood.Friend when own < 0.55f => "wave",
+                _ => "",
+            };
+            if (wants != "") return does == "sit" ? "get_up" : wants;
+        }
+        return does is "idle" or "look" or "fiddle" or "easy" or "smoke" or "sit" ? does : "idle";
+    }
+
+    /// <summary>One round is over: what comes next, by chance. Only half of them ever sit, so that a squad never looks lost.</summary>
+    private string Next(in Man man, int unit, int n, SoldierMoves all)
+    {
+        float chance = Random.Shared.NextSingle();
+        double rests = _clock - man.Since;
+        if (!all.Knows("easy")) return chance < 0.30f ? all.Has("look") : chance < 0.45f ? all.Has("fiddle") : "idle";
+        if (man.Does == "sit") return chance < 0.25f ? "get_up" : "sit";
+        if (rests > 16 && Own(unit, n, 7) < 0.5f && chance < 0.30f) return "sit_down";
+        if (rests > 5 && all.Knows("smoke") && Own(unit, n, 8) < 0.45f && chance < 0.55f) return "smoke";
+        return chance switch { < 0.40f => "easy", < 0.62f => "look", < 0.74f => "fiddle", _ => "idle" };
+    }
+
+    /// <summary>Where he looks when he neither goes nor fights, or null as he likes.</summary>
+    private float? Heeds(in Man man, int unit, int n)
+    {
+        if (man.Does == "knocked") return man.Faces;
+        if (_aid[unit] is var aid && aid.Helps == n && _clock - aid.When < 5 && _men[unit * MostFigures + aid.Fell] is { There: true, Does: "knocked" } friend) return Mathf.Atan2(friend.At.X - man.At.X, friend.At.Z - man.At.Z);
+        if (_moods[unit] is not { Mood: not Mood.None } mood || mood.Until < _clock) return null;
+        float to = Mathf.Atan2(mood.About.X - man.At.X, mood.About.Z - man.At.Z);
+        return mood.Mood == Mood.Danger ? to + (Own(unit, n, 5) - 0.5f) * 1.5f : to; // they share the land between them
+    }
+
+    /// <summary>Steps, breath and smoke in the moment when they happen, and what he is dirty of.</summary>
+    /// <param name="was">How far he was in his movement before.</param>
+    private void Lives(ref Man man, int unit, int n, SoldierMoves all, float scale, float was, bool goes)
+    {
+        if (_delta <= 0 || Underfoot == null) return;
+        // Water runs off slowly, and mud dries and falls off.
+        man.Wet = Math.Max(0, man.Wet - _delta / 45);
+        man.Dirty = Math.Max(0, man.Dirty - _delta / (man.Dirt == 3 ? 25 : 80));
+        if ((man.At - _eye).LengthSquared() > SeesSmall * SeesSmall) return;
+        bool left = was < 0.05f && man.Part >= 0.05f || was > man.Part && man.Part >= 0.05f && was < 1, right = was < 0.55f && man.Part >= 0.55f;
+        if (goes && (left || right) && man.Does is "walk" or "run" or "press" or "dash")
+        {
+            Vector3 foot = man.At + new Vector3(Mathf.Cos(man.Faces), 0, -Mathf.Sin(man.Faces)) * (left ? 0.09f : -0.09f) * scale + new Vector3(Mathf.Sin(man.Faces), 0, Mathf.Cos(man.Faces)) * 0.2f * scale;
+            (float deep, int dirt) = Underfoot(foot);
+            if (deep > 0.04f)
+            {
+                man.Wet = Math.Max(man.Wet, Math.Min(1, (deep / scale + 0.12f) / 1.4f));
+                man.Dirty *= 0.8f;
+            }
+            else if (dirt > 0)
+            {
+                if (dirt != man.Dirt) (man.Dirt, man.Dirty) = ((byte)dirt, man.Dirty * 0.3f);
+                man.Dirty = Math.Min(1, man.Dirty + (dirt == 1 ? 0.14f : 0.09f));
+            }
+            Traces?.Invoke(foot, man.Faces, Trace.Step, man.Does is "run" or "dash" ? 1.3f : 0.8f);
+        }
+        if (Traces == null) return;
+        // He breathes out every 3.4 s, quicker after a run.
+        float breath = (float)((_clock + 3.4 * Own(unit, n, 3)) % 3.4);
+        if (breath < _delta) Traces(Mouth(man, all, scale), man.Faces, Trace.Breath, 1);
+        if (man.Does != "smoke" || man.Changed < 1) return;
+        if (man.Part is > 0.51f and < 0.68f && Random.Shared.NextSingle() < _delta * 7) Traces(Mouth(man, all, scale), man.Faces, Trace.Smoke, 1);
+        if (Random.Shared.NextSingle() < _delta * 20)
+        {
+            Transform3D hand = all.Bone(6, man.Row); // the left one
+            Traces(man.At + new Basis(Vector3.Up, man.Faces) * (hand * new Vector3(0.52f, 0.93f, 0.04f)) * scale, man.Faces, Trace.Ember, man.Part is > 0.18f and < 0.34f ? 1 : 0.4f);
+        }
+    }
+
+    private static Vector3 Mouth(in Man man, SoldierMoves all, float scale) => man.At + new Basis(Vector3.Up, man.Faces) * (all.Bone(3, man.Row) * new Vector3(0, 1.60f, 0.16f)) * scale;
+
+    /// <summary>His build, 3 % taller or smaller and 6 % broader or thinner. How dirty and wet he is stands in it too, too small to see: how much deeper than broad he is,
+    /// in 1/10,000, is a number that soldier.gdshader takes apart. So nothing more goes to the graphics card.</summary>
+    private static Basis Build(in Man man, int unit, int n, float scale, bool rides)
+    {
+        float tall = scale * (0.965f + 0.07f * Own(unit, n, 2)), broad = rides ? tall : tall * (0.95f + 0.13f * Own(unit, n, 10));
+        int code = (int)(man.Wet * 7 + 0.5f) + 8 * (man.Dirty > 0.03f ? man.Dirt : 0) + 32 * (int)(man.Dirty * 7 + 0.5f);
+        return Basis.FromScale(new Vector3(broad, tall, broad * (1 + code * 1e-4f)));
+    }
+}

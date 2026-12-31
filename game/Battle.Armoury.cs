@@ -90,7 +90,7 @@ public partial class Battle
             Span<Effects.Round> rounds = stackalloc Effects.Round[Math.Clamp(gun.Volley, 1, 16)];
             float flies = Math.Max(0.05f, gun.FlightTicks((int)(from.DistanceTo(to) * 1000)) * (float)TickLength);
             for (int n = 0; n < rounds.Length; n++) rounds[n] = new Effects.Round(to + new Vector3(3 * Mathf.Sin(n * 2.4f), 0, 3 * Mathf.Cos(n * 2.4f)), n * gun.Spacing * (float)TickLength, flies);
-            _effects.Squad = type.Figures > 1;
+            _effects.Barrels = type.Mover == Mover.Foot && !type.IsGiant ? _units.Barrels : null;
             _effects.Shot(gun, DressOf(type.Army), from, to, rounds);
         }
         _sounds.PlayAt(_sounds.ShotOf(gun), from);

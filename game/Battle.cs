@@ -104,6 +104,7 @@ public partial class Battle : Node3D
         _effects.Felt = _units.Feel;
         _units.ManLost = GoesDown;
         _units.Ground = HeightAt;
+        SetUpRest();
         _units.Walled = (x, z) => Map.HouseAt(CellOf(new Vector3(x, 0, z))) >= 0;
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
