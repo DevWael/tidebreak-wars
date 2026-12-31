@@ -29,7 +29,9 @@ public static partial class Pad
     private static readonly Dictionary<string, Regex> _made = [];
 
     /// <summary>What is made now is about the mouse and the keyboard, such as the list of all keys. There the words stay.</summary>
-    public static bool KeepMouse { get; set; }
+    public static bool KeepMouse { get => field || MousePage; set; }
+    /// <summary>The page for the mouse is open: its lists and its picture are written anew all the time.</summary>
+    internal static bool MousePage { get; set; }
 
     /// <summary>The same text with the signs of the buttons in the place of what the mouse does.</summary>
     public static string Words(string text)

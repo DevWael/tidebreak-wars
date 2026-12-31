@@ -380,6 +380,16 @@ public static class Look
         TurnedAgain(on);
     }
 
+    /// <summary>The same words on one line, or on two of about the same length when one is too long for the room.</summary>
+    public static string[] TwoLines(string text, float room, int size, Font font)
+    {
+        if (Wide(text, size, font) <= room || !text.Contains(' ')) return [text];
+        // Where a sentence ends, otherwise near the middle.
+        int cut = text.IndexOf(". ") + 1; // no text
+        if (cut <= 0) cut = Enumerable.Range(1, text.Length - 2).Where(n => text[n] == ' ').MinBy(n => Math.Abs(n - text.Length / 2));
+        return [text[..cut], text[(cut + 1)..]];
+    }
+
     /// <summary>A sign cut out of brass: with its shadow, and lighter where the light falls on it.</summary>
     public static void Relief(CanvasItem on, string name, Vector2 middle, float size, Color colour)
     {
