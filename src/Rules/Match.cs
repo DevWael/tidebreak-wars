@@ -59,7 +59,7 @@ public sealed partial class Match
         _firstStrikeAt = AfterHighWater(map.Clock);
         World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan)) { Sky = new WeatherClock(setup.Weather, setup.Seed, map.Plan.Id), Day = new DayClock(setup.Hour) };
         World.MoneyIsFree = UnlimitedMoney;
-        if (MissionPlan != null) Array.Fill(World.Wits, Wit.All & ~(Wit.Queues | Wit.Room | Wit.Musters | Wit.HelpsFar | Wit.Shelters | Wit.LeavesFire)); // missions are laid out by hand, and some became harder with it: docs/battle-look.md, docs/player.md, docs/veteran.md, docs/drills.md
+        if (MissionPlan != null) Array.Fill(World.Wits, Wit.All & ~(Wit.Room | Wit.Musters | Wit.HelpsFar | Wit.Shelters | Wit.LeavesFire)); // missions are laid out by hand, and some became harder with it: docs/battle-look.md, docs/player.md, docs/veteran.md
         for (int p = 0; p < Players.Length; p++) if (setup.Players[p].Computer != null) (World.Wits[p], Players[p].Purse) = (World.Wits[p] & ~Wit.Closes, Purse.Everybody); // both rules cost computers matches on Storm Coast: docs/arrive-together.md
         int vents = World.Map.Vents.Length;
         (Owner, Taker, Capture, Contested) = (new int[vents], new int[vents], new int[vents], new bool[vents]);

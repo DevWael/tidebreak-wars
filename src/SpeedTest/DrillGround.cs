@@ -44,7 +44,7 @@ internal static class DrillGround
         {
             if (x < 106) return y is >= 140 and <= 151 ? Deep : Up;                                             // river
             if (x < 206) return y is >= 143 and <= 148 && x is not (157 or 158) ? 14_000 : Up;                  // cliff with a gap of two cells
-            return y < ShoreFrom ? Up : y < FlatsFrom ? Up - 150 * (y - ShoreFrom) : y < SeaFrom ? 1800 - 110 * (y - FlatsFrom) : Deep; // shore
+            return y < ShoreFrom ? Up : y < FlatsFrom ? Up - 150 * (y - ShoreFrom) : y < SeaFrom ? 1800 - 110 * (y - FlatsFrom) : Math.Max(Deep, 480 - 1200 * (y + 1 - SeaFrom)); // shore, and a bottom without a step, which would stop a hovercraft
         }
         if (x < 191) return x is >= 97 and <= 100 && y is < 233 or > 246 ? Up : Deep;                           // open sea, and a strait of 14 cells
         bool basin = x is >= 212 and <= 250 && y is >= 222 and <= 258, entrance = x is > 250 and < 264 && y is >= 234 and <= 245;

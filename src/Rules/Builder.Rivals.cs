@@ -250,6 +250,7 @@ public sealed partial class Builder
         MendHurt();
         if (_rival < 0 || GuardsWithGifts) return;
         if (_presses) Storm(away);
+        SendWave();
 
         // A sea that stands still gives no sign to go. Then the usual tide is the rhythm, and land and sea still take turns.
         bool still = Map.Clock.Still;
