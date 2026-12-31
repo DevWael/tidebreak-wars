@@ -304,7 +304,7 @@ public partial class SelfTest
         // Her computer hangs, and all wait for her. What I draw meanwhile stays on the ground until the match has it.
         friend.Asleep = true;
         HideWorld(battle);
-        await SoonIs(() => false, 2); // after ten seconds in all a computer leads her army
+        for (int last = -1, n = 0; n < 8 && last != battle.Now.Tick; n++) { last = battle.Now.Tick; await SoonIs(() => false, 0.7f); } // until the last turns that came are played; after ten seconds in all a computer leads her army
         int stood = battle.Now.Tick;
         int[] mine = [battle.CellUnder(new Vector2(a.X, a.Z)), battle.CellUnder(new Vector2(b.X, b.Z + 60))];
         battle.LayPlan(PlanKind.Go, mine);
