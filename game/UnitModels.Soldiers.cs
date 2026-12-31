@@ -31,7 +31,16 @@ public partial class UnitModels
     private const int MostDead = 220;
     private const float Lies = 11, Mixes = 0.17f; // how long he lies there, and how long he needs from one movement to the next, in s
 
-    private readonly record struct Dead(int Model, Color Colour, Transform3D Place, string How, double Born, int Man, int Who, bool Burnt, bool Water);
+    private readonly record struct Dead(int Model, Color Colour, Transform3D Place, string How, double Born, int Man, int Who, bool Burnt, bool Water, Vector3 Way = default, float Turns = 0);
+    /// <summary>What hit a squad last: when, where it was going, how hard from 0 to 1, and whether it burns.</summary>
+    private readonly (double When, Vector3 Way, float Hard, bool Burns, bool Zaps)[] _struckBy = new (double, Vector3, float, bool, bool)[Snapshot.Capacity];
+    private const float Falls = 12; // m/s2: a little more than on earth, so that it is quick
+    /// <summary>A man is lost: where, how he flies, whether he burns, and whether lightning did it.</summary>
+    public Action<Vector3, Vector3, bool, bool>? ManLost { get; set; }
+
+    /// <summary>A shot has hit a squad. Whoever falls now falls to it.</summary>
+    public void Struck(int unit, Vector3 way, float hard, bool burns, bool zaps) => _struckBy[unit] = (_clock, way, hard, burns || zaps, zaps);
+
 
     /// <summary>What a squad does now, how steeply it aims, and where the thing is that it works on. It holds until it is said again.</summary>
     public void Say(int unit, Deed deed, float rise = 0, Vector3? work = null) => _deeds[unit] = (deed, rise, work);
@@ -289,10 +298,22 @@ public partial class UnitModels
             burnt = size > 0.9f && Own(unit, n, 8) < 0.5f;
             faces = far < 0.3f ? Random.Shared.NextSingle() * Mathf.Tau : Mathf.Atan2(from.X - at.X, from.Z - at.Z) + (Random.Shared.NextSingle() - 0.5f) * 0.9f; // he looks at it, and flies back
         }
+        // A shell throws him high and far, fire lets him hop, a bullet only pushes him.
+        (double when, Vector3 to, float hard, bool burns, bool zaps) = _struckBy[unit];
+        Vector3 flies = default;
+        float turns = 0;
+        if (!water && _clock - when < 0.6 && how == "" && (hard > 0.3f || burns)) { how = "blast"; burnt = burns || hard > 0.6f && Own(unit, n, 8) < 0.5f; faces = Mathf.Atan2(-to.X, -to.Z) + (Random.Shared.NextSingle() - 0.5f) * 0.9f; }
+        if (!water && how == "blast")
+        {
+            float strong = Math.Clamp(nearest < 99 ? 1 - nearest / 16 : burns ? 0.35f : hard, 0.35f, 1);
+            flies = new Vector3(-Mathf.Sin(faces), 0, -Mathf.Cos(faces)) * (1.5f + 4.5f * strong) * (0.7f + 0.6f * Random.Shared.NextSingle()) + Vector3.Up * (3.2f + 6.2f * strong) * (0.75f + 0.5f * Random.Shared.NextSingle());
+            turns = burns ? 0 : strong > 0.7f && Own(unit, n, 5) < 0.6f ? -2 : -1;
+        }
+        if (!water) ManLost?.Invoke(at, flies, burnt, zaps && _clock - when < 0.6);
         if (water) how = "drown";
         else if (how == "") how = Random.Shared.NextSingle() switch { < 0.40f => "back", < 0.72f => "front", _ => "side" };
         var body = new Basis(Vector3.Up, faces) * Basis.FromScale(Vector3.One * Models[m].Scale);
-        _dead.Add(new Dead(m, colour, new Transform3D(body, at), how, _clock, n % 3 + 1, (int)(Own(unit, n, 3) * 15.9f), burnt, water));
+        _dead.Add(new Dead(m, colour, new Transform3D(body, at), how, _clock, n % 3 + 1, (int)(Own(unit, n, 3) * 15.9f), burnt, water, flies, turns));
     }
 
     /// <summary>The fallen lie there for a while and then sink into the sand.</summary>
@@ -304,7 +325,17 @@ public partial class UnitModels
             SoldierMoves all = SoldierMoves.Of(Models[dead.Model].Style);
             SoldierMoves.Move move = all[all.Has(dead.How, "back")];
             float age = (float)(_clock - dead.Born), gone = dead.Water ? age * 1.1f : 0.75f * Mathf.SmoothStep(Lies - 2.5f, Lies, age);
-            Put(dead.Model, dead.Place with { Origin = dead.Place.Origin + Vector3.Down * gone }, dead.Colour, new Color(4 * dead.Who, move.At(age / move.Seconds), 0, 4 * dead.Man + (dead.Burnt ? 2 : 0) + 0.995f));
+            Transform3D lies = dead.Place with { Origin = dead.Place.Origin + Vector3.Down * gone };
+            if (dead.Way != default)
+            {
+                // He turns over in the air, and lands on his back.
+                float air = 2 * dead.Way.Y / Falls, t = Math.Min(age, air), part = t / air;
+                Vector3 middle = Vector3.Up * 0.9f * Mathf.Sin(part * Mathf.Pi);
+                var over = new Basis(dead.Place.Basis.X.Normalized(), dead.Turns * Mathf.Tau * part);
+                lies.Origin += dead.Way * t + Vector3.Down * 0.5f * Falls * t * t + middle - over * middle;
+                lies.Basis = over * dead.Place.Basis;
+            }
+            Put(dead.Model, lies, dead.Colour, new Color(4 * dead.Who, move.At(age / move.Seconds), 0, 4 * dead.Man + (dead.Burnt ? 2 : 0) + 0.995f));
         }
     }
 

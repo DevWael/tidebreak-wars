@@ -30,6 +30,7 @@ public partial class Screens(Main main, string folder) : Node
         await FirstBase();
         await Rebuild();
         await LargeBase();
+        await PowerStates();
         await Commander();
         await LateMatch();
         await ShortOfMoney();

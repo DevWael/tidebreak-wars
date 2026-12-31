@@ -29,9 +29,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (now.Exposed[i]) at.X += 29; // beside the eye
             if (at.X < -20 || at.Y < -20 || at.X > Size.X + 20 || at.Y > Size.Y + 20 || Near(at) || Hud.IsUnderPanel(new Rect2(at - Vector2.One * 15, Vector2.One * 30))) continue;
             _off.Add(at);
-            Disc(this, at, 15, Bad);
-            Disc(this, at, 13, new Color(Dark, 1));
-            Icon(this, "ability", at, 21, Bad);
+            PowerBar.Starved(this, at, 15);
         }
 
         bool Near(Vector2 at) { foreach (Vector2 other in _off) if (other.DistanceSquaredTo(at) < 26 * 26) return true; return false; }

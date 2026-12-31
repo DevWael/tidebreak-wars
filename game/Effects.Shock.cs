@@ -9,7 +9,7 @@ public partial class Effects
     /// <param name="up">From the root to the top.</param>
     public void Torch(Vector3 root, Vector3 up, float amount, float delta)
     {
-        if (_random.NextSingle() < delta * 13 * amount) Add(Kind.Fire, root + up * Any(0.25f, 0.95f) + Around(0.4f), Vector3.Up * Any(1.5f, 3.5f) + Wind * 0.4f, Any(0.7f, 1.3f) * (0.5f + 0.5f * amount), 0.5f, Any(0.4f, 0.75f), Colors.White);
+        if (_random.NextSingle() < delta * 6 * amount) Flame(root + up * Any(0.1f, 0.85f) + Around(0.3f), Any(1.1f, 2.1f) * (0.5f + 0.5f * amount), Any(0.8f, 1.3f));
         if (_random.NextSingle() < delta * 2.2f * amount) Add(Kind.Smoke, root + up * 0.95f, Vector3.Up * Any(2, 4), Any(0.8f, 1.2f), 1.7f, Any(2, 3.6f), Soot with { A = 0.6f });
         if (_random.NextSingle() < delta * 2 * amount) Add(Kind.Spark, root + up * 0.8f, Around(1.5f) + Vector3.Up * 6, 0.06f, 0, Any(0.5f, 1), Ember);
     }

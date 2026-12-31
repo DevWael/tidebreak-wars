@@ -2,6 +2,7 @@ shader_type spatial;
 #include "res://fog.gdshaderinc"
 #include "res://weather.gdshaderinc"
 #include "res://cloud_shade.gdshaderinc"
+#include "res://light_around.gdshaderinc"
 #include "res://paint.gdshaderinc"
 
 // Soldiers. Every point follows two bones, whose turns and places stand in a picture: one row for each moment of each movement
@@ -24,7 +25,9 @@ varying flat float stuff;
 varying flat float who;
 varying flat float sight;
 varying flat float mist;
-varying flat float under_cloud;
+varying flat vec2 two; // two numbers in one, because a shader has room for 32
+#define under_cloud two.x
+#define open_sky two.y // how much of the sky his place sees: light_around.gdshaderinc
 varying vec3 body;   // the place on the model, before anything moves
 varying vec3 facing; // and the direction it faces
 
@@ -50,6 +53,7 @@ void follow(float bone, float row, float twist, vec2 cell, vec3 p, vec3 n, vec3 
 }
 
 void vertex() {
+	two = vec2(0.0);
 	float first = mod(floor(UV2.x + 0.5), 32.0), second = floor(floor(UV2.x + 0.5) / 32.0);
 	float code = floor(UV2.y + 0.02), weight = clamp((UV2.y - code) / 0.9, 0.0, 1.0);
 	float has = floor(code / 8.0);
@@ -67,6 +71,7 @@ void vertex() {
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
 	mist = mist_worn(MODEL_MATRIX[3].xyz);
 	under_cloud = mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.6);
+	open_sky = light_around(MODEL_MATRIX[3].xz).a;
 	far = smoothstep(110.0, 330.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
 	vec2 cell = 1.0 / vec2(textureSize(moves, 0));
 	float hand = dot(cross(NORMAL, TANGENT), BINORMAL) < 0.0 ? -1.0 : 1.0;
@@ -133,6 +138,7 @@ void fragment() {
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt) * (1.0 - 0.45 * weather.x);
 	METALLIC = detail.a * 0.7 * (1.0 - burnt);
 	SPECULAR = 0.45 - 0.35 * burnt;
+	AO = open_sky;
 	EMISSION = colour.rgb * colour.a * 2.6 * (1.0 - burnt) + mist_colour.rgb * mist;
 	if (night.x > 0.0) {
 		// In the dark a man keeps a little light of his own, and his marks more, so that nobody has to look for him.

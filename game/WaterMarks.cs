@@ -41,7 +41,8 @@ public sealed partial class WaterMarks : Node3D
         terrain.Teach(_paint);
         _paint.Tell("waves", terrain.SeaPaint.GetShaderParameter(Telling.Name("waves")));
         _paint.Tell("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
-        foreach (ShaderMaterial paint in (ReadOnlySpan<ShaderMaterial>)[_paint, _fire]) paint.Tell("lumps_map", Effects.LumpsMap);
+        _paint.Tell("lumps_map", Effects.LumpsMap);
+        _fire.Tell("blaze_map", Effects.BlazeMap);
         _flat = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new PlaneMesh { Size = new Vector2(2, 2), SubdivideWidth = 5, SubdivideDepth = 5, Material = _paint }, InstanceCount = Flat, VisibleInstanceCount = 0 };
         _flames = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = _fire }, InstanceCount = Flames, VisibleInstanceCount = 0 };
         foreach (MultiMesh all in (ReadOnlySpan<MultiMesh>)[_flat, _flames]) AddChild(new MultiMeshInstance3D { Multimesh = all, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(terrain.Land, new Vector3(-80, -20, -80), new Vector3(800, 120, 800)) });
@@ -91,7 +92,7 @@ public sealed partial class WaterMarks : Node3D
         {
             // The first in the middle burns at once and longest; the fire runs outwards.
             float far = Mathf.Sqrt((n + 0.15f) / oil.Fires.Length) * 0.74f, angle = n * 2.4f + oil.Seed * 6.3f;
-            oil.Fires[n] = (Vector2.FromAngle(angle) * far * radius, far * 2.6f, oil.Lasts * Mathf.Lerp(0.88f, 0.34f, far) * Any(0.85f, 1.1f), Math.Clamp(radius * 0.14f, 1, 2.6f) * Any(0.55f, 1.3f), _random.NextSingle());
+            oil.Fires[n] = (Vector2.FromAngle(angle) * far * radius, far * 2.6f, oil.Lasts * Mathf.Lerp(0.88f, 0.34f, far) * Any(0.85f, 1.1f), Math.Clamp(radius * 0.17f, 1.1f, 3.2f) * (n == 0 ? 1.7f : n % 3 == 0 ? Any(1.0f, 1.3f) : Any(0.4f, 0.75f)), _random.NextSingle());
         }
     }
 
@@ -132,7 +133,7 @@ public sealed partial class WaterMarks : Node3D
                 if (!Wet(place)) continue;
                 place.Y = level;
                 float wide = size * (0.45f + 0.55f * strength);
-                _glows.Add((place, wide * 4.6f, strength));
+                _glows.Add((place, wide * 3.6f, strength * 0.55f)); // more, and the sea looks like burning land
                 for (int n = 0; n < 1 + Step; n++)
                 {
                     float angle = seed * 40 + n * 2.1f;

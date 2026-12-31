@@ -123,11 +123,30 @@ public partial class Battle
             if (shot.Gun == gun.Index && shot.Land <= Now.Tick + 1 && new Vector2(shot.To.X - place.X, shot.To.Z - place.Z).LengthSquared() is var far && far < nearest) (nearest, came) = (far, shot);
         Vector3 way = came is { } one ? (one.To - one.From).Normalized() : Vector3.Zero;
         Effects.Dress dress = came is { } other && _flying.TryGetValue((other.Gun, other.Start, other.From.X, other.From.Z), out Flying? flying) ? flying.Dress : DressOf(ArmyOf(gun));
+        _onSkin = false;
+        if (OnShield(slot, place, way) is { } skin) { _onSkin = true; _domes.Hit(skin.Slot); _effects.Land(gun, dress, Struck.Air, skin.At, way); return; }
         _effects.Land(gun, dress, on, spot, way);
         if (on == Struck.Stone && slot >= 0 && way != Vector3.Zero && IsNaval(gun)) _effects.Broadside(gun, spot, way);
         if (wet) GoesOff(gun, slot, spot);
         Shakes(gun, slot, way);
+        Marks(gun, slot, way);
         if (gun.Damage >= 400 && gun.Blast < 6000 && gun.Flight is Flight.Missile or Flight.Shell) Jolt(spot, 2.3f);
+    }
+
+    private bool _onSkin; // the last hit burst on a shield, and leaves nothing on the ground
+    /// <summary>A shot at a giant whose shield stands bursts on its skin, not at his feet. Null when none is in the way.</summary>
+    private (int Slot, Vector3 At)? OnShield(int slot, Vector3 place, Vector3 way)
+    {
+        if (way == Vector3.Zero) return null;
+        foreach (GiantView giant in Now.Giants)
+        {
+            if (giant.Shield <= 0.03f || slot >= 0 && slot != giant.Slot || !Now.Alive[giant.Slot]) continue;
+            Vector3 middle = Now.Place[giant.Slot];
+            if (new Vector2(place.X - middle.X, place.Z - middle.Z).Length() > 26) continue;
+            Vector3 back = -way with { Y = Math.Max(-way.Y, 0.1f) };
+            return (giant.Slot, middle + back / new Vector3(back.X / 27, back.Y / 67, back.Z / 27).Length());
+        }
+        return null;
     }
 
     private bool[]? _naval; // of each weapon: a ship carries it

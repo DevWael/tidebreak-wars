@@ -16,7 +16,7 @@ public partial class WallModels : Node3D
     private const float Hidden = 4.8f;              // m below its place: nothing of a new piece is seen
     private const float RiseTime = 0.8f, GateTime = 0.7f; // seconds
     private const int GateReach = 13, MostStones = 440, StonesOfPiece = 20, MostSmoke = 24;
-    private const float RubbleStays = 24, RubbleSinks = 3;
+    private const float RubbleStays = 60, RubbleSinks = 3;
 
     /// <summary>A piece that does not stand there yet, or light on one that does.</summary>
     /// <param name="Over">It lies around a piece that stands.</param>
@@ -156,7 +156,7 @@ public partial class WallModels : Node3D
                 moves = true;
             }
             // Badly hit pieces smoke a little. Not all of a long line at the same time.
-            if (piece.Up >= 1 && piece.View is { Rises: 0, Health: < 0.5f } && smokes < MostSmoke && now.Sees(piece.Place)) { smokes++; effects.Burn(piece.Place + new Vector3(0, Top - 0.6f, 0), 0.36f * (1 - piece.View.Health), delta * 0.45f); }
+            if (piece.Up >= 1 && piece.View is { Rises: 0, Health: < 0.5f } && smokes < MostSmoke && now.Sees(piece.Place)) { smokes++; effects.Burn(piece.Place + new Vector3(0, Top - 1.0f, 0), piece.View.Health < 0.25f ? 0.55f : 0.14f, delta * (piece.View.Health < 0.25f ? 0.8f : 0.45f)); }
         }
         if (moves || _changed) Write();
         _changed = false;

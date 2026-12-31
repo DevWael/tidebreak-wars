@@ -9,6 +9,8 @@ Everything here may be used in a game that is sold. Add a line for whatever you 
 | Ground materials `grass`, `snow`, `ice`, `paving`, `jungle` (Grass004, Snow010A, Ice003, PavingStones070, Ground068) | [ambientCG](https://ambientcg.com) | CC0 |
 | Fonts Barlow, Cairo (Arabic, Persian), Sofia Sans (Russian, Ukrainian) and Noto Sans SC, JP and KR (Chinese, Japanese, Korean) | See `game/fonts` | OFL |
 | Font PadSigns (signs for the buttons of controllers), drawn for this game with `tools/pad_signs.py` | The letters in the signs come from Barlow | OFL |
-| Sounds | See `game/sounds/credits.txt` | See there |
+| Gulls (`gulls.ogg`) and the launch of the great weapons (`launch_ID0.ogg`) | Our own scripts `tools/sounds/gulls.py` and `tools/sounds/launches.py`. Three launches have finished files of the game under them, which were made for it. No recording of others: [how that was proven](next/own-sounds.md) | Our own; for these three also the terms of OpenAI, as below |
+| All other effects, engines and the sea | Made for this game with OpenAI sound generation, or by the scripts in `tools/sounds` | Under the terms of OpenAI for the account that made them; our own |
+| Music and voices | See `game/sounds/credits.txt` and [the list for builders](developers.md#sounds) | See there |
 
 `tools/maps/fetch.py` downloads the free materials and `tools/maps/materials.py` packs them.

@@ -4,7 +4,7 @@ Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/
 Changed for the game: volume, tone of the battle tracks, trimmed ends, some tracks shortened or rearranged.
 
 Made for this game with OpenAI sound generation.
-Gulls and the launch of great weapons: Sonniss GDC Game Audio Bundles (sonniss.com).
+Gulls, the launch of great weapons and many others: made by scripts of our own.
 
 Computer-made with OpenAI sound generation.
 Chinese: Kokoro-82M-v1.1-zh by hexgrad (Apache License 2.0).
