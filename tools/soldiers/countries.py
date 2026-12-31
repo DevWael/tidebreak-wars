@@ -2,7 +2,7 @@
 pride. No signs, no saints, no jokes about a people: see Respect in docs/countries.md."""
 import numpy as np
 
-import gear
+import carried as gear    # tools/blender has a gear.py of its own, for vehicles
 from body import ARMS_L, ARMS_R, CLOAK, LEGS_L, LEGS_R, SKIRT, TORSO, Man
 from nato import basics, cape, helmet_new, pads, vest
 from rig import *  # noqa: F401,F403
