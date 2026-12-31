@@ -95,7 +95,7 @@ void fragment() {
 		// A white ray falls in on one side and leaves on the other as a fan of colours.
 		float along = dot(p, wide) / reach, high = dot(p, deep) / reach, open = 0.06 + 0.42 * clamp(along + 0.35, 0.0, 1.2), at = 0.5 + high / (2.0 * open);
 		vec3 fan = splits * rainbow(at) * step(0.0, at) * step(at, 1.0) * smoothstep(-0.35, 0.1, along) * 0.9;
-		in_ += ((core * 0.9 + leaf * 0.35 + 0.10 + 0.16 * night.x) * inner + fan) * first / 6.0;
+		in_ += ((core * 0.55 + leaf * 0.30 + 0.07 + 0.14 * night.x) * inner + fan * 1.15) * first / 6.0;
 	}
 	float pulse = 0.86 + 0.14 * sin(TIME * 2.3 + told.y * 3.0);
 	in_ *= told.x * pulse * mix(1.15, 1.5, night.x) / reach * 2.2;

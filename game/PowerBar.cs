@@ -24,7 +24,7 @@ public sealed partial class PowerBar(Hud hud) : HudPart(hud)
     private bool _begun;
 
     /// <summary>Whether there is a bar: in every match with bases that one plays.</summary>
-    public static bool In(Battle battle) => battle.Base != null && battle.Replay == null;
+    public static bool In(Battle battle) => battle.Base != null && battle.Replay == null && !battle.OnlyWatches;
 
     /// <summary>Where it stands: its glass is as high as the small map, its lamp is above it, beside the clock.</summary>
     public Rect2 Box

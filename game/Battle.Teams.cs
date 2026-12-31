@@ -16,6 +16,8 @@ public partial class Battle
     public event Action? SideFell;
     /// <summary>He watches the others now: he sees the whole map and gives no orders.</summary>
     public bool Watching { get; private set; }
+    /// <summary>He is out and watches alone: he has no base, no money and nothing to build any more. Friends look through the eyes of somebody who has.</summary>
+    public bool OnlyWatches => Watching && Together == null && Replay == null;
     private bool _fell, _sideFell;
 
     /// <summary>Where the nearest enemy who is still there has his base.</summary>
