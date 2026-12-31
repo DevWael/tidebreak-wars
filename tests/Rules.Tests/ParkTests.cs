@@ -124,10 +124,20 @@ public class ParkTests(ITestOutputHelper output)
         foreach (SeenResult one in now) output.WriteLine($"{one}, before {before.First(b => b.Drill == one.Drill).Bad:F1}");
         double Bad(List<SeenResult> all, string drill) => all.First(r => r.Drill == drill).Bad;
         Assert.All(now.Where(r => r.Drill.StartsWith("river") || r.Drill == "wet-feet"), r => Assert.Equal(0, r.Lost));
-        Assert.All(now.Where(r => r.Drill.StartsWith("river")), r => Assert.True(r.Bad < 0.6, r.ToString()));
+        Assert.All(now.Where(r => r.Drill.StartsWith("river") && r.Drill != "river-twice"), r => Assert.True(r.Bad < 0.6, r.ToString()));
         Assert.True(Bad(before, "river") > 2 && Bad(before, "wet-feet") > 10 && Bad(before, "fort-near") >= 4, "the drills are easier than they were");
         Assert.True(Bad(now, "wet-feet") < 3 && Bad(now, "fort") == 0 && Bad(now, "fort-near") == 0 && Bad(now, "door") == 0 && Bad(now, "yard-fight") <= 2 && Bad(now, "yard-chase") <= 1, string.Join("\n", now));
         Assert.True(Bad(before, "mouth") >= 6 && Bad(now, "mouth") <= 2 && Bad(before, "home") >= 6 && Bad(now, "home") <= 2 && Bad(before, "hides") >= 2 && Bad(now, "hides") == 0 && Bad(before, "bay") >= 8 && Bad(now, "bay") <= 4, string.Join("\n", now.Concat(before)));
+    }
+
+    /// <summary>They stop on the bank, and the player gives the same order again: he means it. Computers repeat their orders all the time, and do not have that.</summary>
+    [Fact]
+    public void Whoever_says_it_twice_means_it()
+    {
+        SeenResult now = SeenDrill.Run("river-twice"), before = SeenDrill.Run("river-twice", Wit.Insists);
+        Assert.True(now.Done >= before.Done + 10 && now.Lost == 0, $"{now}\n{before}");
+        var match = new Match(MatchSetup.Bases(1, null, BotLevel.Easy));
+        Assert.Equal((true, false), ((match.World.Wits[0] & Wit.Insists) != 0, (match.World.Wits[1] & Wit.Insists) != 0));
     }
 
     [Fact]

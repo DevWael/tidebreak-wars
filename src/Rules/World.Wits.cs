@@ -43,6 +43,8 @@ public enum Wit
     Parks = 262144,
     /// <summary>Ships lie at berths, in rows and with water between them: the same page.</summary>
     Berths = 524288,
+    /// <summary>They wait on the bank of a river bed, and get the same order again: then they go anyway. Not for computers, which repeat their orders all the time (Match.cs).</summary>
+    Insists = 1048576,
     All = ~0,
 }
 
