@@ -13,6 +13,7 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here.parent), str(here / "models")]
 import bake  # noqa: E402
+import furnish  # noqa: E402
 import kit  # noqa: E402
 import shapes  # noqa: E402
 from pack_models import OUT, write_import_settings  # noqa: E402
@@ -32,7 +33,11 @@ def main():
         spec.loader.exec_module(module)
         for name, (make, folder, *larger) in getattr(module, "MODELS", {}).items():    # some files only have paints
             if name in words or not words and not old:
-                how = (make(), out / folder / name, getattr(make, "ground", True) and folder != "powers", *larger)
+                model = make()
+                if name in furnish.PLAN and "--plain" not in sys.argv:
+                    model.told = model.stood = True
+                    furnish.furnish(model, *furnish.PLAN[name][:2], name, *furnish.PLAN[name][2:])
+                how = (model, out / folder / name, getattr(make, "ground", True) and folder != "powers", *larger)
                 if "--paint" in sys.argv:
                     bake.repaint(*how)
                 else:

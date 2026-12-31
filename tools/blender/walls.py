@@ -2,9 +2,10 @@
 """What all buildings share: a picture of what walls and roofs are made of from near. docs/building-skins.md. The grain of paint, steel, cloth and wood and the signs come from skins.py.
     python3 tools/blender/walls.py [--look=FOLDER]      writes game/assets/buildings/walls.webp
 
-4 x 2 squares of 4.8 m that repeat. R and G: how it slopes. B: how much of its second colour is there (mortar, rust, moss). A: light and dark, 0.5 is as painted
+4 x 3 squares of 4.8 m that repeat. R and G: how it slopes. B: how much of its second colour is there (mortar, rust, moss). A: light and dark, 0.5 is as painted
     boards  brick   cast   tiles        concrete poured between boards; bricks; smooth walls; tiles of a roof
     stone   slabs   felt   corrugated   rough stones; slabs of a yard; felt on a flat roof; corrugated iron
+    paint   metal   cloth  wood         those of the machines (skins.py) once more, so that a point of a building needs one look for whatever it is made of
 game/building_skin.gdshaderinc reads it."""
 import multiprocessing
 import sys
@@ -188,16 +189,21 @@ def _make(name):
 
 def main():
     rows = ((boards, brick, cast, tiles), (stone, slabs, felt, corrugated))
+    skin = np.asarray(skins.skin(), "u2").copy()
+    skin[..., 1] = 255 - skin[..., 1]    # here up is up
+    skin = ((skin[::2, ::2] + skin[1::2, ::2] + skin[::2, 1::2] + skin[1::2, 1::2] + 2) // 4).astype("u1")    # 2.4 m in half of a square
+    half = SIDE // 2
+    third = np.concatenate([np.tile(skin[y:y + half, x:x + half], (2, 2, 1)) for y, x in ((0, 0), (0, half), (half, 0), (half, half))], 1)
     with multiprocessing.Pool(4) as pool:    # one square takes some seconds
         made = pool.map(_make, [make.__name__ for row in rows for make in row], 1)
-    page = np.concatenate([np.concatenate(made[k:k + 4], 1) for k in (0, 4)], 0)
+    page = np.concatenate([np.concatenate(made[k:k + 4], 1) for k in (0, 4)] + [third], 0)
     page = Image.fromarray(page, "RGBA")
-    page.save(OUT / "walls.webp", quality=80, method=4, exact=True)
+    page.save(OUT / "walls.webp", quality=80, alpha_quality=85, method=4, exact=True)
     print(page.size, (OUT / "walls.webp").stat().st_size // 1024, "KB")
     for look in (Path(a[7:]) for a in sys.argv if a.startswith("--look=")):
         r, g, b, a = (np.asarray(p, float) / 255 for p in page.split())
         lit = np.clip(a + 0.9 * (r - 0.5) * -1 + 0.9 * (g - 0.5) * -1, 0, 1)
-        Image.fromarray((np.stack([lit, lit * (1 - 0.3 * b), lit * (1 - 0.6 * b)], 2) * 255).astype("u1")).resize((2048, 1024), Image.LANCZOS).save(look / "walls.jpg")
+        Image.fromarray((np.stack([lit, lit * (1 - 0.3 * b), lit * (1 - 0.6 * b)], 2) * 255).astype("u1")).resize((2048, 1536), Image.LANCZOS).save(look / "walls.jpg")
 
 
 if __name__ == "__main__":

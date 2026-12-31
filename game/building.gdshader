@@ -5,7 +5,6 @@ shader_type spatial;
 #include "res://cloud_shade.gdshaderinc"
 #include "res://paint.gdshaderinc"
 #include "res://hit_marks.gdshaderinc"
-#include "res://unit_skin.gdshaderinc"
 #include "res://building_skin.gdshaderinc"
 
 // Buildings. UV2.x: 0 what stands still, 1 the turret, door or gantry, 2 the barrel, 3 the dish. UV2.y: from 0.5 on team paint, and what it is made of: building_skin.gdshaderinc.
@@ -83,6 +82,8 @@ void put_together(float t, vec4 joint, vec4 way, inout vec3 at, inout vec3 norma
 	}
 }
 #endif
+
+#define BUMP 1.0
 
 void vertex() {
 	two = vec2(0.0);
@@ -196,18 +197,15 @@ void fragment() {
 	float shows = 0.0, chipped = 0.0;
 	if (near_ > 0.0) {
 		vec3 across, along;
-		if (made > 7 && !sign_here) {
-			// Where plaster has come off lies brick.
-			bool up;
-			if (made == 10 && house == 1 && wear > 0.5) made = 9;
-			fine_skin = wall_skin(body, facing, made, across, along, up);
+		bool up;
+		if (made == 10 && house == 1 && wear > 0.5) made = 9; // where plaster has come off lies brick
+		bool wall_ = made > 7 && !sign_here;
+		fine_skin = wall_skin(body, facing, sign_here ? 1 : made, across, along, up);
+		if (wall_) {
 			second = SECOND[made - 8 + (up ? 5 : 0)];
 			shows = fine_skin.b * near_;
-			NORMAL = bumped(NORMAL, body, VERTEX, (across * (fine_skin.r - 0.5) + along * (fine_skin.g - 0.5)) * -1.5 * near_);
-		} else {
-			fine_skin = skin_of(body, facing, sign_here ? 1 : made, 0.0, across, along);
-			NORMAL = bumped(NORMAL, body, VERTEX, (across * (fine_skin.r - 0.5) + along * (fine_skin.g - 0.5)) * -1.0 * near_);
 		}
+		NORMAL = bumped(NORMAL, body, VERTEX, (across * (fine_skin.r - 0.5) + along * (fine_skin.g - 0.5)) * BUMP * near_ * (wall_ ? 1.5 : 1.0));
 	}
 	if (country < 9.5) {
 		// Walls are only washed with the colours of the country, so that they still look like walls.
@@ -228,12 +226,11 @@ void fragment() {
 		}
 	}
 	float inside = 0.0;
-	// Soot, snow, puddles and hot seams come from the same two looks at the lumps of the paper.
-	vec4 lumps = textureLod(paper_map, (body.xz + MODEL_MATRIX[3].xz) * 0.043 + body.y * 0.03, 0.0);
+	// Soot, cracks, marks of shots, snow, puddles and hot seams come from one look at the lumps of the paper.
+	vec2 lumps = textureLod(paper_map, abs(facing.y) > 0.6 ? (body.xz + MODEL_MATRIX[3].xz) * 0.043 + body.y * 0.03 : vec2(body.y * 0.55, body.x + body.z) * 0.040 + floor(MODEL_MATRIX[3].zx) * 0.17, 0.0).rg;
 	if (hurt > 0.01 && hurt < 0.9) {
 		// Soot in broad patches with streaks that run up the walls, cracks, and at last windows behind which it burns. The paint between stays as it is.
-		vec2 wall_at = abs(facing.y) > 0.6 ? body.xz : vec2(body.x + body.z, body.y * 0.55);
-		float vein = textureLod(paper_map, wall_at * 0.031 + floor(MODEL_MATRIX[3].xz) * 0.13, 0.0).r, blot = textureLod(paper_map, wall_at.yx * 0.036 + floor(MODEL_MATRIX[3].zx) * 0.17, 0.0).r;
+		float blot = lumps.r, vein = 0.5 + 0.16 * (fract(lumps.r * 7.0 + lumps.g * 1.3) - 0.5);
 		float harm = sqrt(min(hurt / 0.62, 1.0)), near = smoothstep(0.70 - 0.30 * harm, 0.77 - 0.27 * harm, blot + 0.12 * (vein - 0.5));
 		float crack = smoothstep(0.022, 0.006, abs(vein - 0.5)) * near;
 		painted *= 1.0 - 0.90 * near;
@@ -241,7 +238,7 @@ void fragment() {
 		inside = smoothstep(0.20, 0.36, hurt) * step(0.35, fract(sin(dot(floor(body / 3.1), vec3(12.9, 78.2, 37.7)) + MODEL_MATRIX[3].x) * 4375.5)) * (0.75 + 0.25 * sin(TIME * 7.0 + floor(body.x / 3.1) * 2.0 + body.y));
 		glow *= 1.0 - 0.8 * smoothstep(0.05, 0.3, hurt) * (1.0 - inside);
 	}
-	vec3 fresh = marks_row > 0.5 ? marked(painted, int(marks_row + 0.5), body, facing) : vec3(0.0);
+	vec3 fresh = marks_row > 0.5 ? marked(painted, int(marks_row + 0.5), body, facing, lumps.r) : vec3(0.0);
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	if (ash_fall.w > 0.0) painted = mix(painted, ASH, 0.8 * ash_at((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * smoothstep(0.35, 0.85, facing.y) * (1.0 - 0.6 * trim) * (1.0 - burnt));
 	// Snow, dust and rain lie on roofs and ledges: what the land always has, and what the weather brings and takes away again.
