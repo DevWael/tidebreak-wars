@@ -221,6 +221,7 @@ Two against two, the usual match, 40 matches each, everybody with the same thoug
 | Hard, Storm Coast | 100 → 99 % | 40 → 9 | 99 → 77 % |
 | Hard, Great Delta | 100 → 99 % | 39 → 13 | 99 → 78 % |
 
+- **On Hard it costs nothing that could be measured:** a team with it won 47.9 % ± 2.2 of 240 matches against one without it (Storm Coast, Great Delta, Salt Coast). Admiral was not counted.
 - **It does not end a decided match sooner:** on Medium 8.4 minutes without and 8.7 with it, 120 matches each.
 - **The unions stay even:** NATO won 59 of 111 without and 65 of 114 with it, Medium, four large coasts.
 
