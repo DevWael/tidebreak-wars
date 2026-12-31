@@ -78,7 +78,6 @@ public sealed partial class AshStrike(Terrain terrain, Effects effects) : Strike
                 foot.Y = Math.Max(Terrain.Land.HeightAt(foot.X, foot.Z), at.Level);
                 Effects.Lightning(rim with { Y = ground + high * 0.95f }, foot + Vector3.Up * 0.5f, 1.5f, 3);
             }
-            if (heart.Y > at.Level + 0.3f) Marks.Burn(StrikeMarks.Kind.Rift, heart, 24, at.Now - 3, 90);
             if (heart.Y > at.Level + 0.3f) Plumes.Fire(heart, 2.2f, 30);
         }
         Dazzle = 0.35f * inside;

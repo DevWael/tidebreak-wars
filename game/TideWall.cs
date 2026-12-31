@@ -10,7 +10,7 @@ public sealed partial class TideWall : Node3D
 {
     /// <summary>Seconds that it needs from the deep to the shore, and the way that it comes, in m.</summary>
     public const float Runs = 12;
-    private const float Way = 125, Half = 135, High = 3.6f, Falls = 3.2f;
+    private const float Way = 125, Half = 200, High = 3.6f, Falls = 3.2f;
     private const int Columns = 56;
     private readonly Terrain _terrain;
     private readonly float[] _stops = new float[Columns];
@@ -52,6 +52,8 @@ public sealed partial class TideWall : Node3D
         _water.Tell("start", _from);
         _water.Tell("ahead", new Vector2(_ahead.X, _ahead.Z));
         _water.Tell("half_wide", Half);
+        _water.Tell("soft", 120f);
+        _water.Tell("bow", 55f);
         AddChild(new MeshInstance3D { Mesh = WaveStrike.Sheet, MaterialOverride = _water, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-100, -20, -100), new Vector3(terrain.Land.MapWide + 200, 60, terrain.Land.MapHigh + 200)) });
     }
 
@@ -70,13 +72,14 @@ public sealed partial class TideWall : Node3D
         for (_spray += delta * 75 * gone; _spray > 1; _spray--)
         {
             int c = GD.RandRange(3, Columns - 4);
-            if (run > _stops[c] + 3 || high < 1) continue;
-            Vector3 place = _from + _ahead * (run - 3) + _side * (((c + GD.Randf()) * 2 / Columns - 1) * Half);
+            float aside = (c * 2f / Columns - 1) * (c * 2f / Columns - 1), here = run - 55 * aside;
+            if (here > _stops[c] + 3 || high < 1 || GD.Randf() < aside) continue;
+            Vector3 place = _from + _ahead * (here - 3) + _side * (((c + GD.Randf()) * 2 / Columns - 1) * Half);
             if (world.Knows(place)) effects.Foaming(place with { Y = level + high * 1.35f }, _ahead * 9 + Vector3.Up * 5, 1.9f);
         }
         for (int c = 1; c < Columns - 1; c++)
         {
-            if (_broken[c] || run < _stops[c] - 1 || _stops[c] < 24) continue;
+            if (_broken[c] || run - 55 * (c * 2f / Columns - 1) * (c * 2f / Columns - 1) < _stops[c] - 1 || _stops[c] < 24) continue;
             _broken[c] = true;
             Vector3 place = (_from + _ahead * _stops[c] + _side * (((c + 0.5f) * 2 / Columns - 1) * Half)) with { Y = level };
             if (delta > 0 && world.Knows(place)) plumes.Surge(place, _ahead, 0.55f + 0.35f * GD.Randf());
