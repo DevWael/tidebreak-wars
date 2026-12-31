@@ -98,6 +98,7 @@ public partial class Battle
         if (BoardAdvice() != null) return (OrderKind.Enter, CellAt(Now.Place[HoverUnit]), later);
         if (Helpers(HoverUnit).Length > 0) return (OrderKind.Repair, CellAt(Now.Place[HoverUnit]), later);
         if (Lifters(HoverUnit).Length > 0) return (OrderKind.Repair, CellAt(Now.Place[HoverUnit]), later);
+        if (MouseWays.LeftGives && Now.Player[HoverUnit] == Player) return (OrderKind.None, -1, false); // this click chooses it
         if (Followed(HoverUnit)) return (OrderKind.Escort, CellAt(Now.Place[HoverUnit]), later);
         return !IsEnemy(HoverUnit) ? (OrderKind.None, -1, false) : (OrderKind.Attack, CellAt(Now.Place[HoverUnit]), later);
     }

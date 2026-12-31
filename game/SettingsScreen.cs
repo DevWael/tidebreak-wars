@@ -321,7 +321,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             () => Array.FindIndex(Settings.Zooms, z => z.Value == Settings.Zoom), n => Settings.SetZoom(Settings.Zooms[n].Value), Array.FindIndex(Settings.Zooms, z => z.Value == Battle.NormalZoom));
         Choice("Tilt", T("Angle"), "", // no text
             [.. Settings.Tilts.Select(t => Menu.Facts(Settings.NameOfTilt(t.Name), $"{t.Value:0}°"))], () => Array.FindIndex(Settings.Tilts, t => t.Value == Settings.Tilt), n => Settings.SetTilt(Settings.Tilts[n].Value), Array.FindIndex(Settings.Tilts, t => t.Value == Battle.NormalTilt));
-        Choice("Turn", T("Rotation"), Pad.InUse ? $"{Pad.Sign(PadKey.LastEvent)} {T("Turn the view")}." : MouseWays.Wheel == WheelUse.Turn ? T($"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}.") : T($"In a match press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}."), // no text
+        Choice("Turn", T("Rotation"), Pad.InUse ? $"{Keys.Name(Act.TurnLeft)} {T("Turn the view")}." : MouseWays.Wheel == WheelUse.Turn ? T($"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}.") : T($"In a match press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}."), // no text
             [.. Settings.Turns.Select(t => t.Name)], () => Array.FindIndex(Settings.Turns, t => t.Value == Settings.Turn), n => Settings.SetTurn(Settings.Turns[n].Value), Array.FindIndex(Settings.Turns, t => t.Value == 0));
     }
 

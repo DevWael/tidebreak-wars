@@ -284,6 +284,11 @@ public partial class SelfTest
         bool swaps = battle.Selected.SetEquals([other]);
         int given = battle.OrdersGiven;
         await Click(At(battle.GroundOf(free[2])), MouseButton.Right);
+        battle.SelectOnly(tanks[0]);
+        await Click(At(battle.GroundOf(free[1])), MouseButton.Right, ctrl: true);
+        Check("Ctrl and a click that a Mac sends as a right-click fires, and drops nobody", Last() == OrderKind.ForceFire && battle.Selected.Contains(tanks[0]), $"{battle.LastOrder}");
+        given = battle.OrdersGiven;
+        await Click(At(battle.GroundOf(free[2])), MouseButton.Right);
         Check("orders with the left button: it chooses and sends, and the right one lets go", taken && goes && swaps && battle.Selected.Count == 0 && battle.OrdersGiven == given, $"{taken} {goes} {swaps} {battle.Selected.Count}");
         await Click(Of(tanks[0]), MouseButton.Left);
         await Tap(Key.A);
@@ -353,6 +358,18 @@ public partial class SelfTest
         Settings.Reread();
         Check("the choices for the mouse are saved", !MouseWays.RightScrolls && MouseWays.Wheel == WheelUse.Nothing && MouseWays.WheelBack && MouseWays.Twice == TwiceUse.Nothing && MouseWays.Swipe == SwipeUse.Zoom && MouseWays.SwipePace == 2);
         MouseWays.Reset();
+
+        // The last thing in this match: an enemy, who may shoot.
+        World world = battle.Match.World;
+        int enemy = world.Add(world.Types.Find("halberd"), 1, free[4]);
+        await Tap(Key.P);
+        await Until(() => battle.Now.Count > enemy && battle.Now.Alive[enemy], 90);
+        await Tap(Key.P);
+        Look();
+        await Frames(6);
+        battle.SelectOnly(tanks.First(t => battle.Now.Alive[t]));
+        await Click(Of(enemy), MouseButton.Right);
+        Check("a right-click on an enemy attacks him", Last() == OrderKind.Attack && battle.LastOrder!.Target == enemy, $"{battle.LastOrder}");
     }
 
     /// <summary>The settings: sets of keys, a question before own keys go, and each page back by itself.</summary>
@@ -561,6 +578,30 @@ public partial class SelfTest
         bool stands = battle.Frozen;
         await PadWheelTo(false, "Pause and give orders");
         Check("what lost its button is on the wheel", stands && !battle.Frozen);
+        // A tap of his own on a group: held it still makes the group. And a held action that is let go under an open wheel does not begin later.
+        battle.SelectOnly(mine[0]);
+        Pad.Give(Act.AllUnits, new((int)PadKey.Group2, false));
+        await PadHold(JoyButton.DpadRight, 0.7);
+        bool made = battle.UnitsOf(2).Count == 1;
+        await PadTap(JoyButton.DpadRight, 3);
+        Check("a group keeps its making when its tap does something else, and its tab says so", made && battle.Selected.Contains(away) && Pad.OfGroup(2) == "2" && Pad.OfGroup(1) != "1", $"{made} {battle.Selected.Count} {Pad.OfGroup(2)}");
+        Pad.Give(Act.TurnLeft, new(PadSpot.Rare + 2, true));
+        float quiet = battle.Yaw;
+        PadButton(JoyButton.LeftShoulder, true);
+        await Frames(2);
+        PadButton(JoyButton.Paddle1, true);
+        await Frames(4);
+        PadButton(JoyButton.Paddle1, false);
+        await Frames(4);
+        PadButton(JoyButton.LeftShoulder, false);
+        await Frames(16);
+        Check("nothing begins by itself after a wheel", battle.Yaw == quiet && Pad.Holding.Count == 0, $"{quiet} {battle.Yaw}");
+        Vector3 stood = battle.Focus;
+        Pad.Give(Act.ScrollRight, new((int)PadKey.Orders, false));
+        await PadTap(JoyButton.LeftShoulder, 3);
+        Check("scrolling is one step where a button cannot be held for it", battle.Focus.X > stood.X + 2, $"{stood} {battle.Focus}");
+        Pad.Give(Act.Army, new((int)PadKey.Orders, false));
+        Check("a text that says press or hold gets a sign that fits", Keys.Name(Act.TidePreview) == Pad.SignOf((int)JoyButton.Back) && !Keys.Name(Act.Retreat).Contains(' '));
         Pad.Give(Act.TurnRight, new((int)PadKey.Group1, false));
         float yaw = battle.Yaw;
         PadButton(JoyButton.DpadUp, true);

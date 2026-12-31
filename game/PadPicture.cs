@@ -47,7 +47,7 @@ public static class PadPicture
         Rect2 Other(Rect2 box) => new(new Vector2(Room.X - box.End.X, box.Position.Y), box.Size);
         return button switch
         {
-            Pad.LeftTrigger => sony ? new(76, -20, 58, 40) : new(80, -22, 60, 40), Pad.RightTrigger => Other(BoxOf(Pad.LeftTrigger)),
+            Pad.LeftTrigger => sony ? new(76, -14, 58, 42) : new(80, -16, 60, 42), Pad.RightTrigger => Other(BoxOf(Pad.LeftTrigger)),
             Pad.Touch => sony ? new(158, 50, 124, 68) : default,
             Pad.Small => sony ? Wide(new(220, 186), 24, 9) : Pad.Kind == PadKind.Xbox ? Wide(new(220, 128), 24, 12) : Wide(new(194, 106), 17, 17),
             >= Pad.Paddle => default,
@@ -123,7 +123,7 @@ public static class PadPicture
             bool right = button is Pad.RightTrigger or (int)JoyButton.RightShoulder, trigger = button >= Pad.LeftTrigger;
             Rect2 box = Box(BoxOf(button));
             Slab(on, box, trigger ? new Color("2a343c") : new Color("38444d"), Rim, (trigger ? 14 : 9) * scale, right, scale);
-            Name(on, button, new Vector2(box.GetCenter().X, box.Position.Y + (trigger ? 21 : 14) * scale), (trigger ? 18 : 16) * scale, lit, fades);
+            Name(on, button, new Vector2(box.GetCenter().X, box.Position.Y + (trigger ? 20 : 15) * scale), (trigger ? 18 : 16) * scale, lit, fades);
         }
 
         Vector2[] edge = [.. Edge().Select(At)];
@@ -235,7 +235,7 @@ public static class PadPicture
                 float y = room.Position.Y + step * (n + 0.5f), edge = right ? from.X + (Room.X - 8) * scale : from.X + 8 * scale;
                 var way = new List<Vector2> { At(middle + new Vector2((right ? 1 : -1) * (groups ? 34 : Math.Min(box.Size.X / 2, 24)), 0)) };
                 // The two small ones and the inner one of the four go round what lies in their way.
-                if (seats[n] is (int)JoyButton.Back or (int)JoyButton.Start) way = [At(middle - new Vector2(0, box.Size.Y / 2)), At(new Vector2(right ? 284 : 156, 60))];
+                if (seats[n] is (int)JoyButton.Back or (int)JoyButton.Start) way = [At(middle - new Vector2(0, box.Size.Y / 2)), At(new Vector2(right ? 300 : 140, 61)), At(new Vector2(right ? 352 : 88, 62)), At(new Vector2(right ? 388 : 52, 86))]; // above the cross, the stick and the four
                 else if (seats[n] == (int)JoyButton.X) way = [At(middle + new Vector2(0, 15)), At(middle + new Vector2(8, 48))];
                 else if (seats[n] == (int)JoyButton.A) way = [At(middle + new Vector2(14, 5))];
                 way.Add(new Vector2(edge, y));

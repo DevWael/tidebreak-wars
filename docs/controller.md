@@ -45,7 +45,7 @@ This is what is there at first. That is for the match: in menus A always says ye
 
 - **Five things cannot be given away:** to choose, to order, to go back, the menu, and the two wheels. Without them nothing else could be reached.
 - **A button that means something of its own when it is held** does its usual thing when it is let go, and not when it goes down. So the ability comes a moment later than before.
-- **A button that loses its tap** keeps what it does when it is held, except for the groups. What it did is on the wheel.
+- **A button that loses its tap** keeps what it does when it is held. What it did is on the wheel; a group is taken with its tab on the screen.
 - **All on the map has no button on Xbox and Nintendo,** because they have no touch field. It is the second press of all on the screen, and it is on the wheel.
 
 - **The order stands on X, not on A.** With one button for both, a press beside a unit would send the army away.

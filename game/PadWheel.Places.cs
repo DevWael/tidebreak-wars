@@ -21,15 +21,15 @@ public sealed partial class PadWheel
     {
         [Act.AttackMove] = (N("Attack"), "o-attack"), [Act.Patrol] = (N("Patrol"), "o-patrol"), [Act.Scatter] = (N("Scatter"), "o-spread"), [Act.Escort] = (N("Escort"), "o-escort"),
         [Act.Retreat] = (N("Retreat"), "o-safe"), [Act.AwaitTide] = (N("Wait"), "o-wait"), [Act.Stop] = (N("Stop"), "o-stop"), [Act.ReverseMove] = (N("Reverse"), "o-back"),
-        [Act.Aggressive] = (N("Chase"), "s-chase"), [Act.Guard] = (N("Guard"), "s-guard"), [Act.HoldGround] = (N("Hold"), "s-hold"), [Act.HoldFire] = (N("Hold fire"), "s-quiet"),
-        [Act.GoHome] = (N("Automatic repairs"), "repair"), [Act.OwnAbility] = (N("Automatic abilities"), "ability"), [Act.Ability] = (N("Ability"), "ability"), [Act.ForceMove] = (N("Force move"), "move"), [Act.ForceFire] = ("", "attack"),
+        [Act.Aggressive] = (N("Aggressive"), "s-chase"), [Act.Guard] = (N("Guard"), "s-guard"), [Act.HoldGround] = (N("Hold"), "s-hold"), [Act.HoldFire] = (N("Hold fire"), "s-quiet"),
+        [Act.GoHome] = (N("Automatic repairs"), "repair"), [Act.OwnAbility] = (N("Automatic abilities"), "again"), [Act.Ability] = (N("Ability"), "ability"), [Act.ForceMove] = (N("Force move"), "move"), [Act.ForceFire] = ("", "attack"),
         [Act.Planning] = (N("Plan orders"), "flag"), [Act.LayMines] = (N("Mines"), "o-mine"), [Act.AskAllies] = ("", "call"),
         [Act.InView] = (N("All on the screen"), "eye"), [Act.AllUnits] = (N("All on the map"), "globe"), [Act.SameType] = (N("Same type on the screen"), "tank"), [Act.SameTypeAll] = (N("Same type on the map"), "copy"),
         [Act.NextType] = (N("Next type"), "right"), [Act.PreviousType] = (N("Previous type"), "left"), [Act.Army] = (N("The whole army"), "star"), [Act.NextHauler] = ("", "truck"),
         [Act.Faster] = ("", "faster"), [Act.Slower] = ("", "slower"), [Act.Freeze] = (N("Pause"), "pause"), [Act.Draw] = (N("Draw a plan"), "chalk"), [Act.NextWave] = ("", "warning"), [Act.QuickSave] = (N("Quick save"), "disk"),
         [Act.QuickLoad] = (N("Quick load"), "folder"), [Act.HealthBars] = (N("All health bars"), "heart"), [Act.HideScreen] = ("", "menu"), [Act.TidePreview] = (N("What floods next"), "wave"), [Act.Photo] = ("", "camera"), [Act.Picture] = ("", "p-look"),
         [Act.ZoomIn] = ("", "plus"), [Act.ZoomOut] = ("", "minus"), [Act.TurnLeft] = ("", "back"), [Act.TurnRight] = ("", "again"), [Act.ResetView] = ("", "eye"), [Act.Base] = (N("Go to the base"), "base"), [Act.LastEvent] = (N("Last event"), "clock"),
-        [Act.View1] = ("", "flag"), [Act.View2] = ("", "flag"), [Act.View3] = ("", "flag"), [Act.View4] = ("", "flag"),
+        [Act.View1] = ("", "1"), [Act.View2] = ("", "2"), [Act.View3] = ("", "3"), [Act.View4] = ("", "4"),
     };
 
     /// <summary>The name of an order without what belongs to its key: on the wheel nobody presses it twice or holds it.</summary>
@@ -40,6 +40,13 @@ public sealed partial class PadWheel
     public static string NameOf(Act act) => T(_looks.TryGetValue(act, out var look) && look.Short != "" ? look.Short : Keys.Of(act).Name);
     /// <summary>Its sign.</summary>
     public static string IconOf(Act act) => _looks.TryGetValue(act, out var look) ? look.Icon : "";
+
+    /// <summary>Paints the sign of an order: a picture, or a number.</summary>
+    public static void PaintSign(Godot.CanvasItem on, string icon, Godot.Vector2 at, float size, Godot.Color colour)
+    {
+        if (icon is [>= '0' and <= '9']) Look.Plain(on, at + new Godot.Vector2(0, size * 0.36f), icon, (int)size, colour, Godot.HorizontalAlignment.Center, Look.Title);
+        else Look.Relief(on, icon, at, size, colour);
+    }
 
     // ---- Which place ----
 
@@ -58,6 +65,8 @@ public sealed partial class PadWheel
 
     /// <summary>Where an order stands on the first page, clockwise from the top, or -1.</summary>
     public static int WayOf(Act act) => IndexOf(act) is >= 0 and var at && at < Sheets[0].Size ? at : -1;
+    /// <summary>The button of the wheel for what texts tell the player to press.</summary>
+    public static string WheelSign(Act act) => WayOf(act) is >= 0 and var way ? Pad.Sign(PadKey.Orders) + Pad.Arrow(way) : IsBuild(act) ? Pad.Sign(PadKey.Build) : act is Act.Army or Act.Ability ? Pad.Sign(PadKey.Orders) : "";
     public static bool IsOrder(Act act) => IndexOf(act) >= 0;
     public static bool IsStance(Act act) => IndexOf(act) >= Sheets[0].Size && NeedsUnits(act);
     private static bool NeedsUnits(Act act) => act is >= Act.AttackMove and <= Act.LayMines and not Act.Planning or >= Act.Aggressive and <= Act.GoHome or Act.NextType or Act.PreviousType or Act.SameType or Act.SameTypeAll;

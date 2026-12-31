@@ -97,7 +97,7 @@ def stick(l, moved):
     """Pressed: an arrow goes down on the stick. Moved: arrows to all four sides."""
     if not moved:
         r = 325
-        return disc(r, BOTTOM + r, r) - text(l, r, BOTTOM + r, 440, wide=1.15) + triangle(r, TOP - 85, 360, 170).turned(180, r, TOP - 85)
+        return disc(r, BOTTOM + r, r) - text(l, r, BOTTOM + r, 440 if len(l) == 1 else 370, wide=1.15 if len(l) == 1 else 1) + triangle(r, TOP - 85, 360, 170).turned(180, r, TOP - 85)
     one = triangle(C, TOP - 52, 300, 104)
     shape = disc(C, MIDDLE, 302) - text(l, C, MIDDLE, 430, wide=1.2)
     for turn in range(4): shape += one.turned(90 * turn, C, MIDDLE)
@@ -185,12 +185,12 @@ def signs():
     for base in faces:
         lb, rb, lt, rt = names[base]
         all_ |= {base + n: shape for n, shape in enumerate(faces[base])}
-        all_ |= {base + 4: small[base][0], base + 6: small[base][1], base + 7: stick("L", False), base + 8: stick("R", False), base + 9: shoulder(lb, False), base + 10: shoulder(rb, True)}
+        all_ |= {base + 4: small[base][0], base + 6: small[base][1], base + 7: stick("L3" if base == 0xE940 else "L", False), base + 8: stick("R3" if base == 0xE940 else "R", False), base + 9: shoulder(lb, False), base + 10: shoulder(rb, True)}
         all_ |= {base + 11: cross(0), base + 12: cross(2), base + 13: cross(1), base + 14: cross(3), base + 15: trigger(lt, False), base + 16: trigger(rt, True)}
         all_ |= {base + 17: stick("L", True), base + 18: stick("R", True), base + 19: cross()}
         all_ |= {base + 20: touch(), base + 21: middle(base)} | {base + 22 + n: paddle(n) for n in range(4)}
     # Arrows: up, up-right, right, down-right, down, down-left, left, up-left.
-    return all_ | {0xE9C0 + n: arrow(-45 * n) for n in range(8)}
+    return all_ | {0xE9C0 + n: arrow(-45 * n) for n in range(8)} | {0xE9D0 + n: arrow(-30 * n) for n in range(12)}
 
 
 def main():

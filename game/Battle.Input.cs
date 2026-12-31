@@ -84,7 +84,7 @@ public partial class Battle
             // Waiting for a place: A, D, G, Ctrl or Alt and then a click of either button.
             if (left && Selected.Count > 0 && (Pending != null || HoldsCtrl(button) || button.AltPressed)) { OrderTo(button.Position, HoldsCtrl(button), button.AltPressed || button.ShiftPressed); _swallow = true; return; }
             if (left) { _leftDown = button.Position; if (button.DoubleClick && MouseWays.Doubles is not TwiceUse.Nothing and var twice) _swallow = SelectKindAt(button.Position, twice == TwiceUse.OnMap); }
-            else { _rightDown = button.Position; if (MouseWays.LeftGives && Pending != null) { EndMode(); _swallow = true; } }
+            else { _rightDown = button.Position; if (MouseWays.LeftGives && Pending != null && !HoldsCtrl(button)) { EndMode(); _swallow = true; } }
             return;
         }
         if (_bothDown)
@@ -107,7 +107,7 @@ public partial class Battle
         {
             _rightDown = null;
             if (_dragging) { }
-            else if (MouseWays.LeftGives) SelectOnly(_ => false);
+            else if (MouseWays.LeftGives && !HoldsCtrl(button)) SelectOnly(_ => false); // on a Mac Ctrl and a click come as a right-click
             else OrderTo(button.Position, HoldsCtrl(button), button.AltPressed || button.ShiftPressed);
         }
         _dragging = false;
@@ -119,7 +119,7 @@ public partial class Battle
         if (Selected.Count == 0) return false;
         int own = UnitAt(button.Position, team => team == Side);
         bool later = button.AltPressed || button.ShiftPressed;
-        if (own >= 0 && Now.Player[own] == Player) return !button.ShiftPressed && Serve(button.Position, later);
+        if (own >= 0 && Now.Player[own] == Player) return !button.ShiftPressed && (Now.Within[own] >= 0 && OrderAtHouse(button.Position, -1, later) || Serve(button.Position, later)); // into the house where others are already
         // A building that sends nobody anywhere has no use for a place on the ground.
         if (!HasMovers && !Selected.Any(i => Match.World.Types[Now.Type[i]].Makes.Any(t => !Match.World.Types[t].IsBuilding))) return false;
         OrderTo(button.Position, false, later);
