@@ -75,8 +75,8 @@ public partial class KnownApart(Main main, string folder) : Node
         // The fight has begun: guns have turned, there is smoke, and hardly anybody is dead.
         Viewport view = GetViewport();
         view.Disable3D = true;
-        if (plan.Calm) battle.Paused = true;
         await Frames(plan.Calm ? 10 : 75);
+        if (plan.Calm) battle.Paused = true; // not before the first frames: the units would not stand anywhere yet
         view.Disable3D = false;
         await Frames(12);
         battle.Paused = true;
