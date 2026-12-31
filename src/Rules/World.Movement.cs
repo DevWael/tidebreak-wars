@@ -316,6 +316,7 @@ public sealed partial class World
     // Those of one bucket stand one behind the other, so that whoever looks for his neighbours does not have to go through all of the memory. Good for one Move.
     private Neighbour[] _crowd = [];
     private int _crowdReach; // the largest of them
+    private readonly List<int> _jets = [];   // those in the air that never stand still: see SlipsAside
     private readonly List<int> _flyers = []; // those that keep away from each other in the air: see Berths
     private readonly int[] _crowdFrom, _crowdTo;
     private int[] _bucketOf = [];
@@ -325,6 +326,8 @@ public sealed partial class World
         if (_crowd.Length < Count) _crowd = new Neighbour[X.Length];
         int at = _crowdReach = 0;
         _flyers.Clear();
+        _jets.Clear();
+        for (int i = 0; i < Count; i++) if (Kind[i] == Mover.Air && Alive[i] && Air[i] == AirState.Flying && TypeOf(i) is { Jet: true, Circles: 0 }) _jets.Add(i);
         for (int i = 0; i < Count; i++) if (Kind[i] == Mover.Air && Alive[i] && TypeOf(i) is var flyer && (flyer.Circles > 0 || IsAirborneShip(flyer))) _flyers.Add(i);
         for (int first = 0; first < Count; first++)
         {

@@ -182,4 +182,23 @@ public sealed partial class World
         var order = units.OrderByDescending(i => X[i] * dx + Y[i] * dy).ThenBy(IdOf).Chunk(row).SelectMany(r => r.OrderBy(i => Y[i] * dx - X[i] * dy).ThenBy(IdOf));
         return [.. order.Zip(places, (i, p) => (i, p.Cell))];
     }
+
+    private const int Abreast = 2000;               // mm between the wings of two jets of one side
+
+    /// <summary>How far a jet slips aside in this tick, in mm, so that a whole wing on one target flies beside each other and not inside each other. It never slows down for it.</summary>
+    private int SlipsAside(int i, int speed)
+    {
+        if (!Has(i, Wit.Queues)) return 0;
+        long aside = 0;
+        foreach (int other in _jets)
+        {
+            if (other == i || !Alive[other] || Team[other] != Team[i] || Air[other] != AirState.Flying) continue;
+            long dx = X[i] - X[other], dy = Y[i] - Y[other], room = TypeOf(i).Radius + TypeOf(other).Radius + Abreast;
+            if (Math.Abs(dx) >= room || Math.Abs(dy) >= room || dx * dx + dy * dy is var square && square >= room * room) continue;
+            long across = (FaceX[i] * dy - FaceY[i] * dx) / 1000; // on his right it goes further to the right
+            bool right = across == 0 ? i < other == !IsTurned(Math.Min(i, other)) : across > 0;
+            aside += (right ? 1 : -1) * (room - Numbers.Sqrt(square)) * speed / (room * 4);
+        }
+        return (int)Math.Clamp(aside, -speed / 4, speed / 4);
+    }
 }
