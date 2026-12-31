@@ -41,7 +41,7 @@ public static class PortraitFrames
         ["concord-skyguard"] = new(0.304f, 0.079f, 0.393f, 0.843f),
         ["conscripts"] = new(0.279f, 0.081f, 0.440f, 0.553f),
         ["coxswain"] = new(0.237f, 0.138f, 0.525f, 0.721f),
-        ["cracker"] = new(0.396f, 0.081f, 0.210f, 0.690f),
+        ["cracker"] = new(0.392f, 0.081f, 0.220f, 0.689f),
         ["crawling-bastion"] = new(0.236f, 0.157f, 0.529f, 0.688f),
         ["crossing-rig"] = new(0.237f, 0.160f, 0.526f, 0.681f),
         ["crystal-spire"] = new(0.376f, 0.079f, 0.248f, 0.840f),
