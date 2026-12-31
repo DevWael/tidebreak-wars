@@ -105,7 +105,7 @@ public partial class SelfTest
             while (door.Id > 1UL << 40) door = new HouseDoor(other); // the older number stays, whoever has it
             using HouseDoor open = door;
             TogetherScreen.Meets = true;
-            Check("who is alone at his table is asked to come to the other one", await Soon(() => { other.Look(); open.Look(); return Seen("Go") is { Disabled: false, Text: "JOIN" }; }) && Why("Lena has a match open too") && Fits());
+            Check("who is alone at his table is asked to come to the other one", await Soon(() => { other.Look(); open.Look(); return Seen("Go") is { Disabled: false, Text: "JOIN" }; }) && Says("Lena has a match open too") && Fits());
             Shoot("together-both");
             await Hit("Go");
             Check("one press, and he sits there", await Soon(() => { other.Look(); open.Look(); return Page().Session is { Stage: Phase.Table, IsHost: false } && Seen("Go") is { Text: "READY" }; }) && other.Table!.Chairs[1].Kind == ChairKind.Person);
