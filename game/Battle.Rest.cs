@@ -34,8 +34,17 @@ public partial class Battle
     /// <summary>What a special soldier has on his back lives while he waits: sparks, cold mist, smoke, lamps. Near the camera only.</summary>
     private void DrawOwnLife(int i, UnitType type, float delta)
     {
-        if (_zoom > 110 || delta <= 0 || Now.Swims[i] || Now.Within[i] >= 0 || !HasOwnLife.Contains(type.Id)) return;
+        if (_zoom > 260 || delta <= 0 || Now.Swims[i] || Now.Within[i] >= 0 || !HasOwnLife.Contains(type.Id)) return;
         bool Now_(float each) => Random.Shared.NextSingle() < delta / each; // on average once in so many seconds
+        // The pilot flame of the Stoker and the cold breath of the Frost Walker's gun: one knows them by it from the usual height too.
+        if (type.Id is "stoker" or "frost-walker" && Now_(type.Id == "stoker" ? 0.05f : 0.14f))
+            for (int n = 0; n < Now.Figures[i]; n++)
+                if (_units.EndOf(i, type, n) is { } end)
+                {
+                    float far = Mathf.SmoothStep(90, 200, _zoom);
+                    if (type.Id == "stoker") _effects.Blink(end, new Color(2.4f, 1.15f, 0.25f), 0.35f + 1.15f * far, 0.10f); else _effects.Mist(end, 1 + 1.4f * far);
+                }
+        if (_zoom > 110) return;
         float scale = UnitModels.ScaleOf(type);
         foreach (Transform3D chest in _units.PosesOf(i, type, Now.Figures[i], null))
         {

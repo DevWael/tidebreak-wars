@@ -163,7 +163,7 @@ public partial class UnitModels
         man.Dirty = Math.Max(0, man.Dirty - _delta / (man.Dirt == 3 ? 25 : 80));
         if ((man.At - _eye).LengthSquared() > SeesSmall * SeesSmall) return;
         bool left = was < 0.05f && man.Part >= 0.05f || was > man.Part && man.Part >= 0.05f && was < 1, right = was < 0.55f && man.Part >= 0.55f;
-        if (goes && (left || right) && man.Does is "walk" or "run" or "press" or "dash")
+        if (goes && (left || right) && Gait(man.Does))
         {
             Vector3 foot = man.At + new Vector3(Mathf.Cos(man.Faces), 0, -Mathf.Sin(man.Faces)) * (left ? 0.09f : -0.09f) * scale + new Vector3(Mathf.Sin(man.Faces), 0, Mathf.Cos(man.Faces)) * 0.2f * scale;
             (float deep, int dirt) = Underfoot(foot);
@@ -177,7 +177,7 @@ public partial class UnitModels
                 if (dirt != man.Dirt) (man.Dirt, man.Dirty) = ((byte)dirt, man.Dirty * 0.3f);
                 man.Dirty = Math.Min(1, man.Dirty + (dirt == 1 ? 0.14f : 0.09f));
             }
-            Traces?.Invoke(foot, man.Faces, Trace.Step, man.Does is "run" or "dash" ? 1.3f : 0.8f);
+            Traces?.Invoke(foot, man.Faces, Trace.Step, Runs(man.Does) || man.Does is "dash" or "dash_b" ? 1.3f : 0.8f);
         }
         if (Traces == null) return;
         // He breathes out every 3.4 s, quicker after a run.

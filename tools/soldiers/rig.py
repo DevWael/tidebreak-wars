@@ -225,12 +225,14 @@ class Pose:
             d = h.T @ self.r[thigh] @ np.array([0.0, -1, 0])
             ahead, out = np.arctan2(d[2], max(-d[1], 1e-6) if d[1] < 0 else 1e-6), np.arcsin(np.clip(d[0], -1, 1))
             most = max(most, -ahead)
-            ahead = 0.5 * (ahead + np.sqrt(ahead * ahead + 0.02)) - 0.03    # never behind him
-            self.r[panel], self.p[panel] = h @ pitch(-ahead * 0.94) @ roll(np.clip(out, -0.5, 0.5) * 0.8), self.p[thigh].copy()
+            ahead -= 0.17    # so far a leg goes before it touches the cloth
+            ahead = 0.5 * (ahead + np.sqrt(ahead * ahead + 0.03)) - 0.02    # never behind him
+            self.r[panel], self.p[panel] = h @ pitch(-ahead) @ roll(np.clip(out, -0.5, 0.5) * 0.8), self.p[thigh].copy()
         d = h.T @ self.r[TAIL] @ np.array([0.0, -1, 0])
         behind = np.arctan2(-d[2], -d[1])
-        if 0 < most * 0.75 - behind < 2 and behind > -0.6:
-            self.r[TAIL] = h @ pitch(most * 0.75 - behind) @ h.T @ self.r[TAIL]
+        push = max(most - 0.34, 0) * 0.9
+        if 0 < push - behind < 2 and behind > -0.6:
+            self.r[TAIL] = h @ pitch(push - behind) @ h.T @ self.r[TAIL]
         return self
 
     def rows(self):

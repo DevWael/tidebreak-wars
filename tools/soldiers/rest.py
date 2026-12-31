@@ -3,7 +3,7 @@ duck when shots fall beside them, wave, look up at aircraft, get up after a blow
 import numpy as np
 
 from rig import *  # noqa: F401,F403
-from rig import ARM_L, ARM_R, CHEST, FRONT, HEAD, HIPS, ITEM, TAIL, WEAPON, Pose, between, facing, pitch, roll, unit, yaw
+from rig import ARM_L, ARM_R, CHEST, FRONT, HEAD, HIPS, ITEM, PACK, TAIL, WEAPON, Pose, between, facing, pitch, roll, unit, yaw
 
 TAU = 2 * np.pi
 
@@ -337,6 +337,48 @@ def charges(s, u, t):
     return p
 
 
+def runs(s, u, t, how):
+    """Two more ways to run, so that no squad runs like one man. b: short steps, what he fires held upright before his shoulder. c: long steps, it swings in his right hand
+    beside him, and the left arm works."""
+    from moves import STRIDES, gait, swing, tails
+    p, m = gait(s, u, "run", STRIDES["run_" + how] * s.pace)
+    twist, beat = m["step"], m["beat"]
+    c_ = how == "c"
+    lean = 0.46 if c_ else 0.24
+    p.body([m["sway"] * (0.8 if c_ else 1.3), m["bob"] - (0.045 if c_ else 0.0), 0.02], m["hips"] @ pitch(0.05 if c_ else -0.04), yaw((0.30 if c_ else 0.11) * twist) @ pitch(lean + 0.04 * beat) @ roll(-0.03 * twist), yaw(0.05 * twist) @ pitch(0.02 if c_ else 0.12), (0.010 * beat, 0.03 + 0.010 * beat))
+    for side, foot, tilt in m["feet"]:
+        p.leg(side, foot, tilt, out=0.04 if c_ else 0.12)
+    c = p.r[CHEST]
+    if c_:
+        p.hold(WEAPON, s.place(p, [-0.300, 1.020 + 0.012 * beat, 0.080 - 0.140 * twist]), facing(c @ unit([0.06, 0.32 - 0.20 * twist, 1.0]), c @ unit([0.05, 1, 0.1])))
+        s.right(p, (-0.80, -0.20, -0.75))
+        swing(s, p, 1, twist, 0.75, True)
+    else:
+        p.hold(WEAPON, s.place(p, [-0.085 + 0.020 * twist, 1.135 + 0.014 * beat, 0.250]), facing(c @ unit([0.36, 0.86, 0.36]), c @ unit([-0.3, -0.35, 0.9])))
+        s.both(p, (-0.85, -0.55, -0.25), (0.75, -0.75, 0.0))
+    p.p[PACK] = p.p[PACK] + [0, -0.016 * beat, 0]
+    tails(p, 0.18 + 0.10 * np.cos(4 * np.pi * (u + 0.13)), 0.08 * np.sin(2 * np.pi * (u + 0.1)))
+    s.extra(p, u, t)
+    return p
+
+
+def dashes_covered(s, u, t):
+    """Under fire: one hand on his helmet, what he fires low beside him."""
+    from moves import STRIDES, gait, tails
+    p, m = gait(s, u, "run", STRIDES["dash_b"] * s.pace)
+    twist = m["step"]
+    p.body([m["sway"], m["bob"] - 0.115, -0.06], m["hips"] @ pitch(0.22), yaw(0.18 * twist) @ pitch(0.66 + 0.03 * m["beat"]), yaw(0.04 * twist) @ pitch(0.34), (0.05, 0.02))
+    for side, foot, tilt in m["feet"]:
+        p.leg(side, foot, tilt, out=0.10)
+    c, h = p.r[CHEST], p.r[HEAD]
+    p.hold(WEAPON, s.place(p, [-0.300, 1.040, 0.100 - 0.110 * twist]), facing(c @ unit([0.10, 0.42 - 0.16 * twist, 1.0]), c @ unit([0.05, 1, -0.4])))
+    s.right(p, (-0.80, -0.20, -0.75))
+    p.arm(1, p.p[HEAD] + h @ np.array([0.060, 0.285, 0.040]), h @ unit([-0.85, 0.25, 0.20]), h @ unit([0.1, -0.3, 0.95]), (0.95, 0.15, 0.25))
+    tails(p, 0.10 + 0.08 * np.cos(4 * np.pi * (u + 0.13)), 0.07 * np.sin(2 * np.pi * (u + 0.1)))
+    s.extra(p, u, t)
+    return p
+
+
 def all_of(s):
     """Name: (seconds, rows a second, does it go round, how he looks at each part)."""
     from moves import Clay, Exo, Lance, Launcher, Rider, Tool
@@ -363,6 +405,7 @@ def all_of(s):
     out |= dict(peer=(8.0, 6, True, lambda u, t: peers(s, u, t)), stamp=(3.6, 14, True, lambda u, t: stamps(s, u, t)))
     if not isinstance(s, (Tool, Launcher, Lance)):
         out |= dict(check=(7.0, 9, True, lambda u, t: checks(s, u, t)))
+        out |= dict(run_b=(0.74, 24, True, lambda u, t: runs(s, u, t, "b")), run_c=(0.84, 24, True, lambda u, t: runs(s, u, t, "c")), dash_b=(0.66, 24, True, lambda u, t: dashes_covered(s, u, t)))
     if not isinstance(s, (Tool, Lance)):    # through a mask nobody smokes
         out |= dict(smoke=(8.0, 6, True, lambda u, t: smokes(s, u, t)))
     return out

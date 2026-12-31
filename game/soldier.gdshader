@@ -16,7 +16,7 @@ uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; /
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
 uniform sampler2D moves : filter_linear, repeat_disable;
 uniform vec3 plain : source_color = vec3(0.56, 0.60, 0.65); // his cloth when he stands for no country
-uniform vec4 sign_ = vec4(0.30, 0.42, 0.0, 0.0); // how much larger is seen from afar: his head, what he holds, what stands on his back. 1 in the last: what turns belongs to what he holds
+uniform vec4 sign_ = vec4(0.30, 0.42, 0.0, 0.0); // how much larger is seen from afar: his head, what he holds, what stands on his back. The last: 1, what turns belongs to what he holds; 2, all that he carries on his back grows and not only what stands above it
 uniform float warm; // how much of that is left under the coat of a country
 
 varying flat vec3 team;
@@ -83,8 +83,12 @@ void vertex() {
 	// From the usual height (high is 1 there) his head and what he holds grow, so that one knows him by them. They were made around these places (tools/soldiers/rig.py).
 	float high = smoothstep(0.0, 0.30, far);
 	if (first > 2.5 && first < 3.5) VERTEX = vec3(0.0, 1.50, 0.0) + (VERTEX - vec3(0.0, 1.50, 0.0)) * (1.0 + sign_.x * high);
-	else if (first > 17.5 && first < 18.5 && VERTEX.y > 1.45) VERTEX = vec3(0.0, 1.45, -0.27) + (VERTEX - vec3(0.0, 1.45, -0.27)) * (1.0 + sign_.z * high);
-	else if (first > 20.5 && first < 21.5 && sign_.w > 0.5) VERTEX = vec3(0.0, 1.2, 3.0) + (VERTEX - vec3(0.0, 1.2, 3.0)) * (1.0 + sign_.y * high);
+	else if (first > 17.5 && first < 18.5 && sign_.z > 0.0) {
+		vec3 middle = vec3(0.0, sign_.w > 1.5 ? 1.25 : 1.45, sign_.w > 1.5 ? -0.18 : -0.27);
+		if (sign_.w > 1.5 || VERTEX.y > 1.45) VERTEX = middle + (VERTEX - middle) * (1.0 + sign_.z * high);
+		if (stuff < 0.5) stuff = -1.0; // it is what one knows him by, so it keeps its colour
+	}
+	else if (first > 20.5 && first < 21.5 && sign_.w > 0.5 && sign_.w < 1.5) VERTEX = vec3(0.0, 1.2, 3.0) + (VERTEX - vec3(0.0, 1.2, 3.0)) * (1.0 + sign_.y * high);
 	else if (first > 15.5 && first < 17.5) VERTEX = vec3(0.0, 1.2, first < 16.5 ? 3.0 : -3.0) + (VERTEX - vec3(0.0, 1.2, first < 16.5 ? 3.0 : -3.0)) * (1.0 + sign_.y * high) + NORMAL * 0.025 * high;
 	if (stuff < 0.5 && first > 15.5 && first < 17.5) stuff = -1.0; // held
 	// The skirts of a coat follow the leg down to the knee. What is below hangs, and lies on the ground when he sits: then it is no board.

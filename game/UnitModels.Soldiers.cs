@@ -33,7 +33,7 @@ public partial class UnitModels
     /// what he holds. All others have what stands in soldier.gdshader.</summary>
     private static readonly Dictionary<string, Vector4> Signs = new()
     {
-        ["hacker"] = new(0.3f, 0.6f, 1.2f, 0), ["cracker"] = new(0.3f, 0.6f, 0.9f, 0), ["volt-trooper"] = new(0.3f, 0.4f, 0.6f, 0), ["stoker"] = new(0.3f, 0.6f, 0.6f, 0), ["mole"] = new(0.3f, 0.6f, 0.4f, 1),
+        ["hacker"] = new(0.3f, 0.6f, 1.2f, 0), ["cracker"] = new(0.3f, 0.6f, 0.9f, 0), ["volt-trooper"] = new(0.3f, 0.4f, 0.6f, 0), ["stoker"] = new(0.3f, 0.6f, 0.75f, 2), ["frost-walker"] = new(0.3f, 0.7f, 0.85f, 2), ["sappers"] = new(0.5f, 0.5f, 0.8f, 2), ["mole"] = new(0.3f, 0.6f, 0.4f, 1),
         ["illusionist"] = new(0.6f, 0.45f, 0, 0), ["understudy"] = new(1.0f, 0.4f, 0, 0), ["mesmer"] = new(0.3f, 0.6f, 0, 1), ["sand-conjurer"] = new(0.3f, 0.5f, 0, 1), ["longshot"] = new(0.3f, 0.7f, 0, 0), ["blade-dancer"] = new(0.6f, 0.8f, 0, 0),
     };
 
@@ -210,7 +210,7 @@ public partial class UnitModels
         if (_delta <= 0) return man.Tips;
         if (man.Speed < 0.05f && Math.Abs(man.Tips) < 0.004f || (at - _eye).LengthSquared() > SeesSmall * SeesSmall) return man.Tips = 0;
         float wants = 0;
-        if (man.Speed > 0.05f && man.Does is "walk" or "run" or "dash" or "press" or "idle")
+        if (man.Speed > 0.05f && (Gait(man.Does) || man.Does == "idle"))
         {
             wants = Mathf.Clamp((man.Speed - went) / _delta * 0.075f, -0.20f, 0.24f);
             if (man.Speed > 0.35f && ground != null) wants += Mathf.Clamp((ground(at.X + 0.9f * Mathf.Sin(man.Faces), at.Z + 0.9f * Mathf.Cos(man.Faces)) - at.Y) * 0.32f, -0.07f, 0.17f);
@@ -270,7 +270,7 @@ public partial class UnitModels
         else if (deed == Deed.Flies) wants = all.Has("fly", "run");
         else if (deed == Deed.Cheers) wants = "cheer";
         else if (deed == Deed.Salutes && !goes && man.Turning < 0.5f) wants = all.Has("salute");
-        else if (goes) wants = aim != null && !model.Rides && all.Knows("press") ? "press" : hot && all.Knows("dash") && man.Speed > 1.4f ? "dash" : man.Speed > (man.Does == "run" ? 1.75f : 2.05f) && all.Knows("run") ? "run" : "walk";
+        else if (goes) wants = aim != null && !model.Rides && all.Knows("press") ? "press" : hot && all.Knows("dash") && man.Speed > 1.4f ? Own(unit, n, 11) < 0.4f ? all.Has("dash_b", "dash") : "dash" : man.Speed > (Runs(man.Does) ? 1.75f : 2.05f) && all.Knows("run") ? Own(unit, n, 11) switch { < 0.33f => all.Has("run_b", "run"), < 0.66f => all.Has("run_c", "run"), _ => "run" } : "walk";
         else if (deed == Deed.Works && all.Knows("work")) wants = "work";
         else if (deed == Deed.Special && all.Knows("special")) wants = "special";
         else if (aim != null || fired < 0.7)
@@ -290,8 +290,8 @@ public partial class UnitModels
         {
             if (man.Does != null && !(wants.StartsWith("fire", StringComparison.Ordinal) && man.Does!.StartsWith("fire", StringComparison.Ordinal))) (man.Before, man.Changed) = (RowOf(man, all), 0);
             // Two who walk do not walk in step, and from walking to running a foot stays where it is.
-            bool gait = wants is "walk" or "run" or "press" or "dash";
-            man.Part = gait && man.Does is "walk" or "run" or "press" or "dash" ? man.Part : once ? (float)Math.Clamp(fired / all[wants].Seconds, 0, 1) : own * 7 % 1;
+            bool gait = Gait(wants);
+            man.Part = gait && Gait(man.Does) ? man.Part : once ? (float)Math.Clamp(fired / all[wants].Seconds, 0, 1) : own * 7 % 1;
             if (wants == "drop") man.Part = lands ? TouchesDown : 0;
             if (PlaysOnce(wants)) man.Part = 0;
             // Down into cover and up from the ground takes longer than from one step to the next.
@@ -442,8 +442,19 @@ public partial class UnitModels
     // How he fires follows from how he was before: who watched on one knee fires from it. The flash and the man have to ask the same.
     private static bool FiresLying(in Man man, Deed deed, SoldierMoves all) => (deed == Deed.LiesLow || man.There && man.Does is "lie" or "fire_lie") && all.Knows("lie");
     private static bool OnKnee(in Man man, SoldierMoves all) => man.There && man.Does is "kneel" or "fire_kneel" or "watch" or "duck" && all.Knows("kneel");
+    /// <summary>He goes on his feet. There are three ways to run and two under fire, and each man keeps to his.</summary>
+    private static bool Gait(string? does) => does is "walk" or "press" or "dash" or "dash_b" || Runs(does);
+    private static bool Runs(string? does) => does is "run" or "run_b" or "run_c";
     private static bool Aims(in Man man) => man.Does is "aim" or "fire" or "kneel" or "fire_kneel" or "lie" or "fire_lie" or "aim_up" or "fire_up" or "press";
     private static bool Ready(in Man man) => man.There && man.Changed >= 0.6f && Aims(man);
+
+    /// <summary>The end of what a man holds, as he was drawn last. Null when he is not there.</summary>
+    public Vector3? EndOf(int unit, UnitType type, int n)
+    {
+        if (!_models.TryGetValue(type.Model, out int m) || Models[m].Style == "" || _men[unit * MostFigures + n] is not { There: true } man) return null;
+        SoldierMoves all = SoldierMoves.Of(Models[m].Style);
+        return man.At + new Basis(Vector3.Up, man.Faces) * (all.Bone(all.MuzzleOn, man.Row) * all.Muzzle) * Models[m].Scale;
+    }
 
     /// <summary>Where the tools of those are who work now, one after another.</summary>
     public Vector3? ToolOf(int unit, UnitType type)

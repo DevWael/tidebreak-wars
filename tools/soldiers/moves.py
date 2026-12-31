@@ -192,7 +192,7 @@ def fiddle(s, p, bow, lift):
 
 
 # How far he comes with one left and one right step, in m of his own size.
-STRIDES = dict(walk=1.42, run=2.30, press=1.50, dash=2.30)
+STRIDES = dict(walk=1.42, run=2.30, press=1.50, dash=2.30, run_b=2.10, run_c=2.45, dash_b=1.95)
 
 
 def gait(s, u, kind, long):
@@ -247,7 +247,7 @@ def goes(s, u, t, kind):
     else:
         s.stroll(p, twist, m["beat"], u) if hasattr(s, "stroll") else s.low(p, t, m["beat"])
     p.p[PACK] = p.p[PACK] + [0, -0.012 * m["beat"], 0]
-    tails(p, (0.42 if run else 0.16) + 0.10 * np.cos(2 * TAU * (u + 0.13)), 0.07 * np.sin(TAU * (u + 0.1)))
+    tails(p, (0.20 if run else 0.08) + 0.09 * np.cos(2 * TAU * (u + 0.13)), 0.07 * np.sin(TAU * (u + 0.1)))
     s.extra(p, u, t)
     return p
 

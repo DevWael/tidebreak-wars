@@ -227,8 +227,8 @@ public partial class Effects
     }
 
     /// <summary>Cold air runs down from a tank or a gun and creeps away over the ground.</summary>
-    public void Mist(Vector3 place) =>
-        Add(Kind.Smoke, place + Around(0.12f), Vector3.Down * Any(0.6f, 1.0f) + Around(0.25f), 0.14f, 0.34f, Any(1.3f, 2.0f), new Color(0.82f, 0.90f, 0.96f, 0.30f), 0, Bottom(place), 0.6f, 0.05f);
+    public void Mist(Vector3 place, float size = 1) =>
+        Add(Kind.Smoke, place + Around(0.12f), Vector3.Down * Any(0.6f, 1.0f) + Around(0.25f), 0.14f * size, 0.34f * size, Any(1.3f, 2.0f), new Color(0.82f, 0.90f, 0.96f, 0.30f), 0, Bottom(place), 0.6f, 0.05f);
 
     /// <summary>A small puff out of a chimney or a pipe. dark: 0 steam, 1 soot.</summary>
     public void Chimney(Vector3 place, float dark, float size) =>
