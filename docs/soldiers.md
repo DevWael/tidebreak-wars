@@ -87,3 +87,54 @@ A new way to hold something needs a class in `moves.py` and its name in `STYLES`
 `tools/strips.sh FOLDER SCENE` plays a scene in a real match, follows one squad and puts the pictures side by side: `leap`, `transport`, `ship`, `house`, `walk`, `aim`, `work`, `shots` (game/Stage.Strips.cs). `--who=grenadiers,sappers` takes other soldiers. A flash of a rifle lasts 0.05 s: take `FPS=60` and `--every=1` for it.
 
 The pictures: `design/shots/39-leap.jpg`, `39-transport.jpg`, `39-house.jpg`, `39-aim.jpg`, `39-work.jpg`, `39-shots.jpg`.
+
+# Men and shots (for 0.30)
+
+Everything here is for the eye only. Ranges, hits and times are those of the rules.
+
+![Before and after](long-run/men-first.jpg)
+
+## Men, not pieces
+
+- **Nobody in a squad has a twin.** One man is made of what all have and of what only he has: face, beard, glasses, cloth before the mouth, cap of fur, sleeves, packs, tools. `m.just(1)` to `m.just(7)` in `tools/soldiers` says whose it is; 6 is the first and the fourth, 7 the fourth. From far away (levels 2 and 3) all are alike, so nothing is lost for the eye and nothing is paid.
+- **While they are baked, the things of one man stand 8 m behind those of the next** (`aside` in `recruit.py`). Otherwise the cap of one throws its shade on the face of another.
+- **Cloth and plates are worn:** mud on hems and knees, splashes, pale ridges on folds, scratches (`soiled`, `shell` in `paint.py`). From near the game shows them darker than before, or white cloth would burn out and hide all of it.
+- **Bodies** are up to 3.5 % taller or smaller and up to 8 % broader or 5 % thinner.
+
+## What they do when nobody tells them anything
+
+`tools/soldiers/rest.py` makes the movements, `game/UnitModels.Rest.cs` chooses them, `game/Battle.Rest.cs` says what is around them.
+
+| When | What |
+| --- | --- |
+| At rest | They stand on one leg, look around, put the helmet right. After 5 s some smoke, after 16 s some sit down. Never more than half of a squad |
+| An enemy within 62 m, in sight | Most go down on one knee, and share the land between them |
+| Something bursts beside them | They duck with a hand on the helmet, then watch for some seconds |
+| Something bursts very near | The nearest man is thrown on his back. A friend goes to him, pulls him up and claps him on the shoulder |
+| They are shot at | Who fires kneels or lies down, who runs runs bent |
+| An aircraft of their own above | They look up, a hand over the eyes |
+| A tank of their own drives by | Some wave |
+
+Heroes and special soldiers keep what they hold as they always did; they stand easy, duck and look up in their own bearing.
+
+## What they carry away from the ground
+
+Water as high as they stood in it, mud, sand and snow. It dries in 45 to 80 s. **The graphics card gets no new number for it:** how much deeper than broad a man is, in 1/10,000, is a number that the shader takes apart (`Build`). Nobody can see the difference of at most 2.5 %.
+
+Near the camera boots leave prints in mud, sand and snow (`Steps.cs`), throw up a little dust, or splash. In the cold, in snow and at night one sees their breath.
+
+## Shots
+
+`game/Effects.Hands.cs` has all that a man holds.
+
+- **A flash is as long as an arm,** and it comes out of the barrel of the man who fires. With rifles the others of the squad follow at once, each from his own barrel. NATO fires three quick shots, the East one larger.
+- **A line is as thin as a thread,** and not every shot has one. From the usual height the shader never lets it get thinner than about three points of the screen.
+- Cases fly, small dust jumps where shots end, sparks on steel.
+- **A rocket** leaves with a short flame at the rear of the tube and a cone of smoke and dust. A bright point flies ahead of its smoke.
+- **What is thrown** (Wind Rider, Mole) has a fuse that glows and no muzzle flash.
+- **Light no longer ends in a straight line at the ground:** a flash knows how high the ground is and ends softly there (`shots.gdshader`).
+
+## To look at it
+
+`tools/strips.sh FOLDER SCENE` has five more: `rest` (`--after=SECONDS`), `knock`, `wade`, `home`, `fight` (`--who=riflemen,conscripts`). `look.py` shows the second man of a squad with `riflemen@2:rifle/smoke/0.6`.
+
