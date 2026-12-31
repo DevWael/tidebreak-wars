@@ -249,6 +249,7 @@ public partial class UnitModels
         else if (aim != null || fired < 0.7)
         {
             bool high = rise > 0.35f, low = (deed == Deed.LiesLow || hot && own > 0.6f && type.Figures > 1) && all.Knows("lie") && !high, kneels = !high && !low && all.Knows("kneel") && (deed == Deed.LiesLow || own < 0.5f || hot) && (hot || _clock - man.Since > 0.5 + own);
+            if (fired < 0 && man.Does is "aim" or "kneel" or "lie" && !high) (low, kneels) = (man.Does == "lie", man.Does == "kneel"); // he fires in a moment, and stays as he is
             string aims = low ? "lie" : kneels ? "kneel" : high ? all.Has("aim_up", "aim") : "aim";
             once = fired >= 0 && fired < all["fire"].Seconds;
             wants = once ? low ? "fire_lie" : kneels ? "fire_kneel" : high ? all.Has("fire_up", "fire") : "fire" : aims;
@@ -363,6 +364,7 @@ public partial class UnitModels
             {
                 int next = (who + n) % count;
                 if (count > 2 && Random.Shared.NextSingle() < 0.4f) continue; // he aims, or loads
+                if (_men[unit * MostFigures + next] is not { Changed: >= 0.6f, Does: "aim" or "kneel" or "lie" or "aim_up" or "press" or "fire" or "fire_kneel" or "fire_lie" or "fire_up" }) continue; // he still lifts his rifle, or goes down on his knee
                 float wait = n * 0.11f + 0.09f * Random.Shared.NextSingle();
                 _men[unit * MostFigures + next].Fired = _clock + wait;
                 _barrels.Add((BarrelOf(unit, next, model, all, type, place, heading, way), wait));
