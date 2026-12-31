@@ -30,7 +30,7 @@ vec2 fog_of(vec3 root) {
 
 // How far a thing has come up at a place that is known this much. The clouds lie on ground and sea alone (clouds.gdshaderinc: until 0.98),
 // so whatever stands there earlier stands on top of them: huts, towers and trees on the clouds.
-float risen(float found) { return smoothstep(0.78, 0.94, found); }
+float uncovered(float found) { return smoothstep(0.78, 0.94, found); }
 
 // For the ground and the sea, with round borders instead of steps: one look, or four in between the points where nobody has smoothed it before.
 vec2 fog_at(vec2 at) {

@@ -115,6 +115,8 @@ public sealed partial class Fog : Node
 
     /// <summary>How well a place is known as it is drawn, 0 to 1. For what appears together with its ground.</summary>
     public float FoundAt(Vector3 place) => _found[Cell(place)];
+    /// <summary>The clouds have left a place far enough for what stands there. Earlier it would stand or shine on top of them.</summary>
+    public bool Bares(Vector3 place) => FoundAt(place) > 0.9f;
     /// <summary>How much a place is in sight as it is drawn, 0 to 1.</summary>
     public float SightAt(Vector3 place) => _sight[Cell(place)];
     private int Cell(Vector3 place) => Math.Clamp((int)(place.Z / 4), 0, _high - 1) * _wide + Math.Clamp((int)(place.X / 4), 0, _wide - 1);
