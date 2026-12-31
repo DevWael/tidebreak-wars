@@ -230,7 +230,8 @@ The time before is the sum of two runs on the same machine: the first ended afte
 
 | What | Limit | Now | If it fails |
 | --- | --- | --- | --- |
-| Looks into pictures for one point of the ground, every branch taken | 45 | 45 | Put two pictures into the channels of one, or look only where it can be seen |
+| Looks into pictures for one point of the ground as a battle shows it ([ground.md](ground.md)), every branch taken | 26 | 23 |
+| The same worked out for each point: simple renderer, a camera under water | 46 | 46 | Put two pictures into the channels of one, or look only where it can be seen |
 | The same for the sea | 32 | 32 | |
 | Units and buildings | 9 | 8 | |
 | Any other shader | 12 | | |

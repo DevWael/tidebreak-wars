@@ -66,6 +66,7 @@ public sealed partial class GroundLight : Node
     /// <summary>For tests: how much of the sky a place sees now, 0 to 1.</summary>
     public float SkyAt(Vector3 place)
     {
+        Begin();
         int x = Math.Clamp((int)place.X, 0, _land.MapWide - 1), z = Math.Clamp((int)place.Z, 0, _land.MapHigh - 1);
         return _shown[z / Square * _across + x / Square][((z % Square + 1) * Side + x % Square + 1) * 4 + 3] / 255f;
     }
@@ -98,15 +99,40 @@ public sealed partial class GroundLight : Node
                     var laid = new Laid(stamp, new Vector2(thing.X, thing.Z), thing.Turn, thing.Size);
                     foreach (int square in Under(laid)) _houses[square].Add(laid);
                 }
-        Parallel.For(0, all, square => _shown[square] = Compose(square, _houses[square], []));
+        // How a match begins depends on the land alone, and nobody writes into these: each change makes new ones. So the next match on it has them already.
+        bool stands = scenery != null;
+        if (_kept is { } kept && ReferenceEquals(kept.Land, land) && kept.Stands == stands) _begins = Task.FromResult(kept.Shown);
+        // Beside everything else that the loading of a match does. The first picture takes it.
+        List<Laid>[] stand = [.. _houses.Select(h => new List<Laid>(h))];
+        _begins ??= Beside.Run(() =>
+        {
+            var made = new byte[all][];
+            Parallel.For(0, all, square => made[square] = Compose(square, stand[square], []));
+            _kept = new Kept(land, stands, made);
+            return made;
+        });
         _texture = new Texture2DArray();
+    }
+
+    private Task<byte[][]>? _begins;
+    private sealed record Kept(Landscape Land, bool Stands, byte[][] Shown);
+    private static volatile Kept? _kept;
+    [ThreadStatic] private static Vector4[]? _light; // working memory of Compose
+
+    /// <summary>What the loading has worked out goes to the graphics card.</summary>
+    private void Begin()
+    {
+        if (_begins == null) return;
+        _begins.Result.CopyTo(_shown, 0);
+        _begins = null;
         _texture.CreateFromImages([.. _shown.Select(s => Image.CreateFromData(Side, Side, false, Image.Format.Rgba8, s))]);
+        if (_newest == this) RenderingServer.GlobalShaderParameterSet(Telling.Name("around_map"), _texture);
     }
 
     public override void _EnterTree()
     {
         _newest = this;
-        RenderingServer.GlobalShaderParameterSet(Telling.Name("around_map"), _texture);
+        if (_begins == null) RenderingServer.GlobalShaderParameterSet(Telling.Name("around_map"), _texture);
         RenderingServer.GlobalShaderParameterSet(Telling.Name("around_size"), new Vector2(_land.MapWide, _land.MapHigh));
         Shine(default, 0);
     }
@@ -170,6 +196,7 @@ public sealed partial class GroundLight : Node
 
     public override void _Process(double delta)
     {
+        Begin();
         // Who was not drawn with the last picture is gone.
         foreach ((int slot, var built) in _built) if (built.Seen < _now) _gone.Add(slot);
         foreach (int slot in _gone) { _stale.UnionWith(Under(_built[slot].Laid)); _built.Remove(slot); }
@@ -224,7 +251,7 @@ public sealed partial class GroundLight : Node
     private byte[] Compose(int square, List<Laid> houses, List<Laid> built)
     {
         int left = square % _across * Square - 1, top = square / _across * Square - 1;
-        var light = new Vector4[Side * Side]; // x, y, z: what comes back, in parts of the sun; w: the sky
+        Vector4[] light = _light ??= new Vector4[Side * Side]; // x, y, z: what comes back, in parts of the sun; w: the sky
         for (int row = 0; row < Side; row++)
             for (int column = 0; column < Side; column++) light[row * Side + column] = Land(left + column + 0.5f, top + row + 0.5f);
         foreach (Laid laid in houses) Lay(laid);

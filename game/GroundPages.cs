@@ -99,6 +99,8 @@ public sealed partial class GroundPages : Node
     private readonly List<(float Order, Page Page)> _missing = [];
     private readonly byte[][] _lists = [.. Enumerable.Range(0, Levels).Select(_ => new byte[Window * Window * 4])];
     private readonly float[][] _low = new float[Levels][], _high = new float[Levels][]; // of the ground under each page of 32 m and more
+    private readonly uint[] _next = new uint[Levels * Window * Window];
+    private readonly HashSet<Page> _asked = [];
     private Rid _reads;
     private bool _first = true, _stale = true;
     private long _now;
@@ -195,9 +197,10 @@ public sealed partial class GroundPages : Node
     private Vector3 _eye, _ahead;
     private float _fit;
 
+    private (Transform3D Eye, float Lens, float Lines, float Coarser) _looked;
+
     private bool Watch(Camera3D eye)
     {
-        _now++;
         if (_owner != this)
         {
             _owner = this;
@@ -208,6 +211,11 @@ public sealed partial class GroundPages : Node
         Viewport view = GetViewport();
         float lines = Math.Min(2200, view.GetVisibleRect().Size.Y * view.GetScreenTransform().Scale.Y * view.Scaling3DScale);
         if (_lines > 0) lines = _lines;
+        // The same view as before, and all of it is painted: nothing to do.
+        var look = (eye.GlobalTransform, eye.Fov, lines, _coarser);
+        if (!_first && _missing.Count == 0 && look == _looked) return true;
+        _looked = look;
+        _now++;
         int room = Math.Max(_room, RoomFor(lines));
         if (room > _room || _free.Count + _there.Count != room)
         {
@@ -224,6 +232,7 @@ public sealed partial class GroundPages : Node
         _paint.Tell("page_lod", _fit);
 
         _missing.Clear();
+        _asked.Clear();
         Wanted = 0;
         int far = Levels - 1, many = (_most + (2 << far) - 1) / (2 << far);
         for (int z = 0; z < many; z++) for (int x = 0; x < many; x++) Ask(new Page(far, x, z), 0, 0);
@@ -263,7 +272,7 @@ public sealed partial class GroundPages : Node
         float steep = Mathf.Clamp(over / Math.Max(0.01f, Mathf.Sqrt(over * over + beside * beside)), 0.1f, 1);
         float want = Mathf.Log(depth / Mathf.Sqrt(steep)) / Mathf.Log(2) + _fit - early;
         if (_there.TryGetValue(page, out Lies? lies)) lies.Wanted = Math.Max(lies.Wanted, round == 0 ? _now : _now - 1);
-        else if (round == 0 || !_missing.Any(m => m.Page == page)) _missing.Add((round * 100 - page.Level, page));
+        else if (_asked.Add(page)) _missing.Add((round * 100 - page.Level, page));
         Wanted++;
         if (page.Level == 0 || want >= page.Level) return;
         for (int n = 0; n < 4; n++) Ask(new Page(page.Level - 1, page.X * 2 + (n & 1), page.Z * 2 + (n >> 1)), round, early);
@@ -303,26 +312,38 @@ public sealed partial class GroundPages : Node
     private byte[]?[] Lay()
     {
         var changed = new byte[]?[Levels];
+        Span<int> lefts = stackalloc int[Levels], tops = stackalloc int[Levels];
         for (int level = Levels - 1; level >= 0; level--)
         {
-            byte[] list = _lists[level];
-            int side = 2 << level, wide = (_land.Wide + side - 1) / side, high = (_land.High + side - 1) / side;
-            int left = Math.Max(0, (int)((_eye.X + Landscape.Beyond) / side) - Window / 2), top = Math.Max(0, (int)((_eye.Z + Landscape.Beyond) / side) - Window / 2);
-            bool other = false;
-            for (int z = top; z < Math.Min(high, top + Window); z++)
-                for (int x = left; x < Math.Min(wide, left + Window); x++)
-                {
-                    int at = ((z & (Window - 1)) * Window + (x & (Window - 1))) * 4;
-                    uint entry = 0;
-                    if (_there.TryGetValue(new Page(level, x, z), out Lies? lies)) entry = (uint)(lies.Layer | level << 16);
-                    else if (level < Levels - 1) entry = MemoryMarshal.Read<uint>(_lists[level + 1].AsSpan(((z / 2 & (Window - 1)) * Window + (x / 2 & (Window - 1))) * 4));
-                    if (MemoryMarshal.Read<uint>(list.AsSpan(at)) == entry) continue;
-                    MemoryMarshal.Write(list.AsSpan(at), entry);
-                    other = true;
-                }
-            if (other || _first) changed[level] = [.. list];
+            Span<uint> list = _next.AsSpan(level * Window * Window, Window * Window);
+            int side = 2 << level;
+            int left = lefts[level] = Math.Max(0, (int)((_eye.X + Landscape.Beyond) / side) - Window / 2), top = tops[level] = Math.Max(0, (int)((_eye.Z + Landscape.Beyond) / side) - Window / 2);
+            if (level == Levels - 1) { list.Clear(); continue; }
+            ReadOnlySpan<uint> coarser = _next.AsSpan((level + 1) * Window * Window, Window * Window);
+            // First everything as the coarser level has it, and then the pages that are there. From coarse to fine, so each finds what lies under it.
+            if (level < Levels - 1) Own(level + 1, lefts[level + 1], tops[level + 1]);
+            for (int z = top; z < top + Window; z++)
+            {
+                Span<uint> row = list.Slice((z & (Window - 1)) * Window, Window);
+                ReadOnlySpan<uint> under = coarser.Slice((z / 2 & (Window - 1)) * Window, Window);
+                for (int x = left; x < left + Window; x++) row[x & (Window - 1)] = under[x / 2 & (Window - 1)];
+            }
+        }
+        Own(0, lefts[0], tops[0]);
+        for (int level = 0; level < Levels; level++)
+        {
+            ReadOnlySpan<byte> now = MemoryMarshal.AsBytes(_next.AsSpan(level * Window * Window, Window * Window));
+            if (!_first && now.SequenceEqual(_lists[level])) continue;
+            changed[level] = _lists[level] = now.ToArray();
         }
         return changed;
+
+        void Own(int level, int left, int top)
+        {
+            foreach ((Page page, Lies lies) in _there)
+                if (page.Level == level && page.X >= left && page.X < left + Window && page.Z >= top && page.Z < top + Window)
+                    _next[level * Window * Window + (page.Z & (Window - 1)) * Window + (page.X & (Window - 1))] = (uint)(lies.Layer | level << 16);
+        }
     }
 
     /// <summary>What ground_paint.glsl must know to paint a page. The two sizes differ in 12 bytes: see Paint.</summary>
