@@ -6,7 +6,7 @@ uniform sampler2D hit_marks : filter_nearest, repeat_disable;
 vec3 marked(inout vec3 painted, int row, vec3 at, vec3 looks) {
 	vec3 glow = vec3(0.0);
 	vec3 bent = at * 0.17;
-	float coarse = textureLod(paper_map, bent.xz + bent.y * vec2(0.7, 0.4), 0.0).r, fine = textureLod(paper_map, bent.zx * 2.7 + bent.y * vec2(1.9, 2.3), 0.0).r;
+	float coarse = texture(paper_map, bent.xz * 0.5 + bent.y * vec2(0.35, 0.2)).r, fine = texture(paper_map, bent.zx * 1.3 + bent.y * vec2(0.9, 1.1)).r; // from afar it is even, or it would glitter
 	for (int n = 0; n < 8; n++) {
 		vec4 where = texelFetch(hit_marks, ivec2(n * 2, row), 0);
 		if (where.w <= 0.0) break;
@@ -41,10 +41,10 @@ vec3 marked(inout vec3 painted, int row, vec3 at, vec3 looks) {
 			glow += mix(vec3(1.8, 0.35, 0.03), vec3(3.0, 1.9, 1.0), hot * hot) * smoothstep(0.26, 0.05, line) * hot * 1.6;
 		} else if (what.x < 5.5) {
 			// Lightning runs over the wall and burns its branches into it.
-			float turn = atan(off.x + 0.5 * off.y, off.z + 0.7 * off.y) + (coarse - 0.5) * 3.2 * far;
-			float branch = abs(fract(turn * 1.115 + what.w) - 0.5) * 2.0 * far, twig = abs(fract(turn * 3.5 + what.w * 3.0 + fine) - 0.5) * 2.0 * far * 0.5;
+			float turn = atan(off.x + 0.5 * off.y, off.z + 0.7 * off.y) + (coarse - 0.5) * 1.5 * far;
+			float branch = abs(fract(turn * 1.115 + what.w) - 0.5) * 2.0 * far, twig = abs(fract(turn * 2.4 + what.w * 3.0 + 0.6 * far) - 0.5) * 2.0 * far * 0.6;
 			float ends = smoothstep(1.7, 0.9, far), black = max(smoothstep(0.17, 0.09, branch), smoothstep(0.42, 0.25, far)) * ends;
-			black = max(black, 0.8 * smoothstep(0.10, 0.05, twig) * step(0.4, far) * ends);
+			black = max(black, 0.7 * smoothstep(0.12, 0.05, twig) * step(0.4, far) * ends);
 			painted = mix(painted * mix(1.0, 0.55, ends), vec3(0.010, 0.010, 0.016), black);
 			glow += vec3(0.45, 0.95, 3.0) * black * hot * 1.4;
 		} else if (what.x < 6.5) {

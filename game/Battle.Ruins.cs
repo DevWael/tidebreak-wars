@@ -99,7 +99,7 @@ public partial class Battle
     {
         if (seen.Way is not { Open.Count: > 0 } way || seen.Tag is not Remains it) return;
         Transform3D moved = stands * it.Scene.Stands.AffineInverse(); // it may float
-        float size = Math.Clamp(type.Reach / 9000f, 0.45f, 1.5f);
+        float size = Math.Clamp(type.Reach / 9000f, 0.65f, 1.5f);
         int fires = harm switch { 1 => 0, 2 => 2, _ => 4 };
         for (int n = 0; n < Math.Min(way.Open.Count, Math.Max(1, fires)); n++)
             _effects.Burn(moved * way.Open[n], fires == 0 ? 0.32f * size : (n == 0 ? 1.7f : 1.1f) * size, delta);
