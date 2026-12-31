@@ -214,7 +214,7 @@ public sealed partial class Breakage : Node3D
         		ROUGHNESS = 1.0;
         		SPECULAR = 0.1;
         		EMISSION = mist_colour.rgb * mist;
-        		if (broken_house > 0.5 && broken_whole < 0.5 && broken_heat > 0.0) EMISSION += (inner + 0.03) * vec3(5.0, 1.7, 0.40) * broken_heat * (0.4 + 0.9 * broken_grain) * max(sight, 0.2);
+        		if (broken_house > 0.5 && broken_whole < 0.5 && broken_heat > 0.0) EMISSION += (inner + 0.03) * vec3(4.6, 1.3, 0.24) * broken_heat * (1.0 - 0.9 * broken_torn) * (SOOTLESS ? 0.35 : 1.0) * (0.4 + 0.9 * broken_grain) * max(sight, 0.2);
         		if (night.x > 0.0) EMISSION += inner * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
         	}
         	if (broken_house > 0.5 && broken_torn < 0.5 && (broken_whole < 0.5 || SOOTLESS)) {
@@ -223,12 +223,12 @@ public sealed partial class Breakage : Node3D
         		float broken_soot = 1.0 - broken_black + broken_black * smoothstep(0.42, 0.60, textureLod(paper_map, broken_body.xz * 0.039 + broken_body.y * vec2(0.05, 0.03), 0.0).r + 0.18 * (broken_grain - 0.5)), broken_up = smoothstep(0.35, 0.85, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
         		// Pale with dust, so that nobody takes a ruin for units of that side.
         		ALBEDO = mix(ALBEDO, mix(vec3(0.30, 0.275, 0.24), broken_stone, 0.25) * (0.45 + broken_grain), (0.16 + 0.36 * broken_up) * broken_black * broken_soot);
-        		ALBEDO *= mix(SOOTLESS ? 0.5 : 0.34, 1.2, broken_soot);
+        		ALBEDO *= mix(SOOTLESS ? 0.5 : 0.48, 1.35, broken_soot);
         		EMISSION *= mix(0.2, 1.0, broken_soot);
         		METALLIC *= broken_soot;
         		if (SOOTLESS && broken_whole < 0.5) {
         			// A house of the land has roofs of dark slate: under the dust of its own stones one still finds its ruin on dark ground.
-        			ALBEDO = mix(ALBEDO, mix(vec3(0.36, 0.33, 0.29), broken_stone, 0.3) * (0.4 + 1.1 * broken_grain), 0.62) * (1.0 - mist);
+        			ALBEDO = mix(ALBEDO, mix(vec3(0.36, 0.33, 0.29), broken_stone, 0.3) * (0.4 + 1.1 * broken_grain), 0.42) * (1.0 - mist);
         			EMISSION += ALBEDO * 0.20 * max(sight, 0.25);
         		}
         	}
@@ -248,7 +248,7 @@ public sealed partial class Breakage : Node3D
         		ROUGHNESS = mix(ROUGHNESS, 0.85, broken_rust);
         		EMISSION *= 1.0 - broken_rust;
         	}
-        	EMISSION += vec3(1.5, 0.27, 0.025) * max(broken_heat, 0.0) * (broken_torn > 1.5 ? 0.0 : broken_torn + 0.12 * (broken_open - broken_torn)) * smoothstep(0.57, 0.74, broken_grain) * mix(1.0, 0.45, broken_house) * max(sight, 0.2);
+        	EMISSION += vec3(1.5, 0.27, 0.025) * clamp(broken_heat, 0.0, 1.0) * (broken_torn > 1.5 ? 0.0 : broken_torn + 0.12 * (broken_open - broken_torn)) * smoothstep(0.57, 0.74, broken_grain) * mix(1.0, SOOTLESS ? 0.12 : 0.3, broken_house) * max(sight, 0.2);
 
         """;
 

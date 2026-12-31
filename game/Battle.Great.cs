@@ -232,7 +232,7 @@ public partial class Battle
         {
             Vector3 heart = foot + Vector3.Up * 4, ground = foot with { Y = Math.Max(foot.Y, WaterLevel) };
             _effects.Hammer(ground, 1.5f, wet);
-            Skirt(ground, wide * 1.5f, new Color(0.40f, 0.33f, 0.26f, 0.38f), 0, 34);
+            Skirt(ground, wide * 1.5f, new Color(0.44f, 0.38f, 0.31f, 0.26f), 0, 26);
             _plumes.Shards(Plumes.Form.Plate, heart, wide * 0.5f, 26, 14, new Color(0.13f, 0.11f, 0.10f), 1.9f, 1, 0, 60);
             _plumes.Shards(Plumes.Form.Beam, heart, wide * 0.5f, 24, 10, new Color(0.11f, 0.08f, 0.07f), 2.2f, 1, 0, 60);
             _plumes.Shards(Plumes.Form.Slab, heart, wide * 0.5f, 18, 14, new Color(0.34f, 0.29f, 0.25f), 1.8f, 0.3f, 0, 60);

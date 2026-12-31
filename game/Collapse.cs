@@ -142,7 +142,8 @@ public sealed partial class Collapse
         var masts = new Dictionary<int, (Vector3 Foot, Vector3 Axis, float[] Angle, float Start, float Drop)>();
         foreach (var group in _model.Pieces.Select((p, n) => (Cut: p, Number: n)).Where(p => p.Cut.Group >= 0).GroupBy(p => p.Cut.Group))
         {
-            Body[] own = [.. group.Select(g => _bodies[g.Number])];
+            Body[] own = [.. group.Select(g => _bodies[g.Number]).Where(b => !b.Stays)]; // the stump of a chimney may stand
+            if (own.Length == 0) continue;
             float low = own.Min(b => b.First.Y - b.Half.Y), top = own.Max(b => b.First.Y + b.Half.Y), length = top - low;
             Vector3 way = Lowest(length + 6);
             if (way == Vector3.Zero) way = Flat(own[0].First - _root + (_root - _scene.Hit).Normalized() * 3 + Around(2.5f));

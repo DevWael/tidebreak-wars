@@ -37,7 +37,7 @@ public partial class Battle
         if (Telling.Renderer == "gl_compatibility" || LookOf(type) is not { Cut: { } cut }) return;
         // Large enough to be seen from the usual height, and never larger than what a small building can bear.
         Scar kind = HitMarks.Of(gun);
-        float size = Effects.Might(gun) * (kind switch { Scar.Shell => 1.7f, Scar.Blast => 2.2f, Scar.Flame => 3.4f, Scar.Cut => 1.5f, Scar.Branch => 2.6f, Scar.Frost => 3.6f, _ => 1.7f });
+        float size = Effects.Might(gun) * (kind switch { Scar.Shell => 1.7f, Scar.Blast => 2.2f, Scar.Flame => 3.4f, Scar.Cut => 2.4f, Scar.Branch => 2.6f, Scar.Frost => 3.6f, _ => 1.7f });
         _buildings.Marks.Hit(slot, Now.Id[slot], Now.Health[slot], cut.Skin, _buildings.LastOf(slot).Where.Basis.Inverse() * way, kind, Math.Clamp(size, kind is Scar.Frost ? 5.5f : kind == Scar.Flame ? 2.6f : 0.9f, Math.Max(kind is Scar.Frost ? 5.5f : 2.6f, 0.30f * cut.Box.Size.Length())), _clock);
     }
 
@@ -157,6 +157,8 @@ public partial class Battle
             _plumes.Ball(inside, 0.9f + wide * 0.09f, after);
             _plumes.Fire(inside with { Y = foot.Y + 0.8f }, 1.6f + wide * 0.14f, end - after + 3, 0, after);
         }
+        // A large one has a last blast of its own while it is half way down.
+        if (type.Role != Role.Command && wide > 6) Soon(end - 0.75, () => { _effects.Explode(foot + Vector3.Up * size.Y * 0.3f, 1.2f + wide * 0.055f); _plumes.Ball(foot + from * wide * -0.4f + Vector3.Up * 2, 1.4f + wide * 0.10f, 0.1f); });
         if (type.Role == Role.Command) HeartFalls(foot, wide, size.Y, wet, end);
         for (int n = 0; n < (fuel ? 4 : 1 + (int)(wide / 7)); n++) _plumes.Ball(foot + new Vector3(_plumes.Any(-0.6f, 0.6f) * wide, 2.5f, _plumes.Any(-0.6f, 0.6f) * wide), fuel ? 2.4f + wide * 0.22f : 1.3f + wide * 0.09f, begin + n * (fuel ? 0.45f : 0.3f));
         if (wide > 5) Shock.Send(foot, 0.05f + wide * (fuel ? 0.014f : 0.008f));

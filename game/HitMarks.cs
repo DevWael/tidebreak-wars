@@ -65,7 +65,7 @@ public sealed class HitMarks
         // What burns or freezes in one place makes one large mark and not eight.
         bool stays = kind is Scar.Flame or Scar.Frost or Scar.Cut or Scar.Branch;
         for (int n = 0; stays && n < marks.Count; n++)
-            if (marks[n] is var before && before.Kind == kind && clock - before.Born < (kind is Scar.Flame or Scar.Frost ? 5 : 0.7)) { before.Born = clock; before.Heat = 1; before.Size = Math.Min(before.Size * (kind is Scar.Flame or Scar.Frost ? 1.03f : 1), size * 1.8f); marks[n] = before; return; }
+            if (marks[n] is var before && before.Kind == kind && clock - before.Born < (kind is Scar.Flame or Scar.Frost ? 5 : 0.7)) { before.Born = clock; before.Heat = 1; before.Size = Math.Min(before.Size * (kind is Scar.Flame or Scar.Frost ? 1.06f : 1), size * 2.2f); marks[n] = before; return; }
         // The first place on the way of the shot that looks towards it, or up: there one sees it too.
         float reach = 0;
         foreach ((Vector3 at, _) in skin) reach = Math.Max(reach, at.Length());
@@ -107,7 +107,7 @@ public sealed class HitMarks
             foreach (Mark mark in _rows[r].Marks)
             {
                 int at = ((r + 1) * Each * 2 + n++ * 2) * 4;
-                float age = (float)Math.Max(0, clock - mark.Born), heat = MathF.Exp(-age / (mark.Kind switch { Scar.Flame => 3.2f, Scar.Cut => 5, Scar.Frost => 40, Scar.Branch => 0.9f, _ => 1.6f }));
+                float age = (float)Math.Max(0, clock - mark.Born), heat = MathF.Exp(-age / (mark.Kind switch { Scar.Flame => 3.2f, Scar.Cut => 9, Scar.Frost => 40, Scar.Branch => 0.9f, _ => 1.6f }));
                 (_list[at], _list[at + 1], _list[at + 2], _list[at + 3]) = (mark.Place.X, mark.Place.Y, mark.Place.Z, mark.Size);
                 (_list[at + 4], _list[at + 5], _list[at + 6], _list[at + 7]) = ((float)mark.Kind, heat, mark.Angle, mark.Luck);
             }

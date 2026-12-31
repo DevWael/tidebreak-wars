@@ -79,7 +79,7 @@ public sealed partial class Collapse
             if (since <= 0) return new Transform3D(Basis.Identity, new Vector3(Mathf.Sin(time * 47 + sector), 0, Mathf.Sin(time * 39 + sector * 2)) * 0.09f * Math.Min(1, time / breath)); // it trembles
             // It leans towards what has gone before it.
             Vector3 foot = _root + blow * ((sector + 0.5f) / Sectors - 0.5f) * wide;
-            var turn = new Basis(axis, Math.Min(0.55f, (0.10f + 0.05f * sector) * since * since));
+            var turn = new Basis(axis, Math.Min(0.62f, (0.15f + 0.07f * sector) * since * since));
             return new Transform3D(turn, foot - turn * foot + Vector3.Down * Math.Min(high, 2.5f * since * since));
         };
         return burst ? 7 : 7 + begins[^1];
@@ -107,14 +107,28 @@ public sealed partial class Collapse
         var standing = walls.OrderByDescending(Stands).Take((int)MathF.Ceiling(walls.Length * share)).ToHashSet();
         // The plates that the building stands on lie there as before.
         foreach (int n in walls) if (_bodies[n].Half.Y < 0.55f) standing.Add(n);
+        // On the ones that stand best the next storey stands too, so that the ruin has gables and corners and one knows whose it was.
+        var upon = new Dictionary<int, int>();
+        foreach (int foot in walls.Where(standing.Contains).OrderByDescending(Stands).Take((int)MathF.Ceiling(walls.Length * share * 0.55f)))
+            foreach (int n in Enumerable.Range(0, _bodies.Length).Where(n => _model.Pieces[n].Kind == Piece.Wall && !Low(_bodies[n]) && !upon.ContainsKey(n)))
+            {
+                Body over = _bodies[n], under = _bodies[foot];
+                float gap = over.First.Y - over.Half.Y - under.First.Y - under.Half.Y;
+                if (Math.Abs(gap) > 0.12f * high || new Vector2(over.First.X - under.First.X, over.First.Z - under.First.Z).Length() > 0.8f * Math.Max(1, Math.Max(under.Half.X, under.Half.Z))) continue;
+                upon[n] = foot;
+                break;
+            }
+        // Chimneys of several pieces leave their stumps.
+        var stumps = Enumerable.Range(0, _bodies.Length).Where(n => _model.Pieces[n].Group >= 0).GroupBy(n => _model.Pieces[n].Group).Where(g => g.Count() > 1).Select(g => g.MinBy(n => _bodies[n].First.Y)).Where(n => Low(_bodies[n])).ToHashSet();
         for (int n = 0; n < _bodies.Length; n++)
         {
             Body body = _bodies[n];
             Piece kind = _model.Pieces[n].Kind;
+            if (upon.TryGetValue(n, out int stands)) { (body.Stays, body.Carrier) = (true, Standing + stands); continue; }
             if (kind == Piece.Rubble) { (body.Stays, body.Carrier, heap) = (true, Rising, 2 * body.Half.Y + 0.4f); continue; }
             bool frame = kind == Piece.Frame;
             if (frame) body.Crumbles = Math.Max(body.Crumbles, 1.5f * Math.Min(body.Half.X, Math.Min(body.Half.Y, body.Half.Z))); // columns and floors lie flat in the end
-            if (!(frame ? Low(body) && _dice.NextSingle() < 0.72f : standing.Contains(n))) continue;
+            if (!(frame ? Low(body) && _dice.NextSingle() < 0.72f : standing.Contains(n) || stumps.Contains(n))) continue;
             Vector3 flat = Flat(body.First - _root), to = (flat * (frame ? -0.6f : _dice.NextSingle() < 0.5f ? -1 : 1) - blow * 0.4f + Around(0.4f)) with { Y = 0 };
             if (to.LengthSquared() < 0.01f) to = Vector3.Right;
             (body.Stays, body.Carrier) = (true, Standing + n);
@@ -133,7 +147,7 @@ public sealed partial class Collapse
     }
 
     // How much of the upper walls and of the roof is gone in each of the three states.
-    private static readonly float[] Lost = [0, 0.11f, 0.36f, 0.64f];
+    private static readonly float[] Lost = [0, 0.16f, 0.38f, 0.64f];
 
     /// <summary>It still stands, but not all of it: a bite out of its roof and its walls that grows with each state, with the frame in it.</summary>
     private float Wound()
