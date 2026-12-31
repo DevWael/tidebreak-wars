@@ -4310,7 +4310,9 @@
   "READY#person": "HAZIRIM",
   "More money": "Daha çok para",
   "+{0}% money": "Para: +%{0}",
-  "{0} has a match open too": "Maç açan biri daha var: {0}"
+  "{0} has a match open too": "Maç açan biri daha var: {0}",
+  "Play alone": "Tek başına oyna",
+  "Friends": "Arkadaşlar"
  },
  "photo mode": {
   "Photo mode": "Fotoğraf modu",

@@ -4226,7 +4226,9 @@
   "READY#person": "准备",
   "More money": "额外资金",
   "+{0}% money": "资金+{0}%",
-  "{0} has a match open too": "{0}也创建了对局"
+  "{0} has a match open too": "{0}也创建了对局",
+  "Play alone": "单人游玩",
+  "Friends": "好友"
  },
  "photo mode": {
   "Photo mode": "拍照模式",
