@@ -167,7 +167,7 @@ public sealed partial class Dressing : Node3D
     // ---- Cut glass ----
 
     /// <summary>A body between planes: where each side looks, and how far it is from the middle.</summary>
-    internal sealed record Cut(Vector4[] Sides, Vector3 Size, Vector3 Axis, Vector3? Drinks = null, Color? Light = null);
+    internal sealed record Cut(Vector4[] Sides, Vector3 Size, Vector3 Axis, Vector3? Drinks = null, Color? Light = null, float Splits = 0);
 
     private static ShaderMaterial Glass(Cut cut)
     {
@@ -176,6 +176,7 @@ public sealed partial class Dressing : Node3D
         paint.SetShaderParameter("count", cut.Sides.Length);
         paint.SetShaderParameter("size", cut.Size);
         paint.SetShaderParameter("stands", cut.Axis);
+        paint.SetShaderParameter("splits", cut.Splits);
         if (cut.Drinks is { } drinks) paint.SetShaderParameter("drinks", drinks);
         return paint;
     }

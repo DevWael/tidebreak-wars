@@ -10,6 +10,7 @@ uniform vec4 sides[14];  // where each side looks, and how far it is from the mi
 uniform int count = 5;
 uniform vec3 size = vec3(1.0); // of the whole, for the light inside
 uniform vec3 drinks = vec3(0.42, 0.13, 0.08); // how much of each colour thick glass keeps for itself
+uniform float splits = 0.0; // how strongly the light inside comes apart into its colours
 uniform vec3 stands = vec3(0.0, 1.0, 0.0); // the line around which that light turns
 
 varying vec3 body;
@@ -41,6 +42,11 @@ vec3 around_(vec3 way) {
 	vec3 sky = mix(vec3(0.62, 0.74, 0.84), vec3(0.16, 0.36, 0.66), smoothstep(0.0, 0.8, up)), land = mix(vec3(0.20, 0.21, 0.13), vec3(0.075, 0.085, 0.055), smoothstep(0.0, -0.7, up));
 	vec3 seen = mix(land, sky, smoothstep(-0.06, 0.08, up)) + vec3(2.4, 2.1, 1.6) * pow(max(0.0, dot(w, normalize(vec3(0.45, 0.62, 0.64)))), 28.0);
 	return seen * mix(1.0, 0.035, night.x);
+}
+
+// The colours of the rainbow, red at 0 and violet at 1.
+vec3 rainbow(float at) {
+	return vec3(exp(-pow((at - 0.12) * 4.4, 2.0)) + 0.45 * exp(-pow((at - 1.0) * 5.5, 2.0)), exp(-pow((at - 0.42) * 4.6, 2.0)), exp(-pow((at - 0.76) * 4.0, 2.0)));
 }
 
 // Where a look that is inside leaves, and through which side.
@@ -86,10 +92,13 @@ void fragment() {
 		vec3 p = from + goes * first * (float(n) + 0.5) / 6.0;
 		vec3 off = p - axis * dot(p, axis);
 		float core = exp(-dot(off, off) * 34.0 / (reach * reach)), leaf = exp(-abs(dot(p, sheet)) * 20.0 / reach) * exp(-length(off) * 2.2 / reach);
-		in_ += (core * 0.9 + leaf * 0.35) * inner * first / 6.0;
+		// A white ray falls in on one side and leaves on the other as a fan of colours.
+		float along = dot(p, wide) / reach, high = dot(p, deep) / reach, open = 0.06 + 0.42 * clamp(along + 0.35, 0.0, 1.2), at = 0.5 + high / (2.0 * open);
+		vec3 fan = splits * rainbow(at) * step(0.0, at) * step(at, 1.0) * smoothstep(-0.35, 0.1, along) * 0.9;
+		in_ += ((core * 0.9 + leaf * 0.35 + 0.10 + 0.16 * night.x) * inner + fan) * first / 6.0;
 	}
 	float pulse = 0.86 + 0.14 * sin(TIME * 2.3 + told.y * 3.0);
-	in_ *= told.x * pulse * mix(0.9, 1.9, night.x) / reach * 2.2;
+	in_ *= told.x * pulse * mix(1.15, 1.5, night.x) / reach * 2.2;
 	// A thin bright line where two sides meet.
 	float rim = 1e3;
 	for (int n = 0; n < 14; n++) {
