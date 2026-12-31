@@ -100,6 +100,23 @@ public partial class SelfTest
         bool free = await Goes(() => !now().Lent[tank] && now().Alive[tank] && now().Player[tank] == 0, 20);
         Check("it comes back to its player and to its group", free && battle.GroupMembers(1) is { Length: 1 } back && back[0] == tank);
 
+        // Nobody is hurt: the key says "not now", and the ability is not used up.
+        int crew = await Put("engineers", 0, front + 14 * Map.Width);
+        world.Auto[crew] = false; // or they would be faster than the key
+        await Goes(() => false, 1);
+        Choose(crew);
+        await Frames(12);
+        await Tap(Key.F);
+        await Goes(() => false, 1);
+        Check("a repair for nobody only sounds the refusal, and stays ready", battle.Sounds.LastPlayed == "deny" && world.AbilityReady[crew] <= world.Tick, $"{battle.Sounds.LastPlayed} ready at {world.AbilityReady[crew]} of {world.Tick}");
+        int hurt = await Put("halberd", 0, front + 4 + 14 * Map.Width);
+        world.Health[hurt] = world.TypeOf(hurt).Health * 40;
+        await Goes(() => false, 1);
+        await Frames(12);
+        await Tap(Key.F);
+        bool mends = await Goes(() => world.AbilityReady[crew] > world.Tick, 2);
+        Check("with somebody hurt beside it the same key repairs", mends && battle.Sounds.LastPlayed != "deny", $"{battle.Sounds.LastPlayed} ready at {world.AbilityReady[crew]} of {world.Tick}");
+
         // Copies: only their own player knows.
         front = Field();
         int artist = await Put("illusionist", 0, front), model = await Put("halberd", 0, front + 5 + 3 * Map.Width), other = await Put("illusionist", 1, front + 30);
