@@ -906,7 +906,8 @@ public sealed partial class Builder
             }
         }
         if (intruder < 0) return;
-        int[] guards = [.. _mine.Where(i => _role[i] == Post.Army && !Rests(i) && _world.TypeOf(i).Damage > 0 && !_world.TypeOf(i).Jet && !_world.TypeOf(i).OnlySinks && _world.Aim[i] < 0 && _world.Tick - _sentAt[i] > 5 * Second && MayGo(i, intruder))];
+        // Submarines are led by Prowl, and against ships by RepelShips: from here they were sent out again each time they had just been called home.
+        int[] guards = [.. _mine.Where(i => _role[i] == Post.Army && !Rests(i) && _world.TypeOf(i) is { Damage: > 0, Dives: 0 } && !_world.TypeOf(i).Jet && !_world.TypeOf(i).OnlySinks && _world.Aim[i] < 0 && _world.Tick - _sentAt[i] > 5 * Second && MayGo(i, intruder))];
         if (guards.Length == 0) return;
         foreach (int i in guards) _sentAt[i] = _world.Tick;
         Give(OrderKind.AttackMove, intruder, guards, cautious: true);

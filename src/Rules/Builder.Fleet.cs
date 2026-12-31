@@ -149,7 +149,7 @@ public sealed partial class Builder
         if (idle.Length == 0) return;
         (int target, int danger) = Quarry(away, Strength(away));
         // Too few are left. They wait for the next at home.
-        if (target < 0 || Strength(away) * 10 < danger * 7) { foreach (int i in idle) (_role[i], _way[i]) = (Post.Army, -1); Give(OrderKind.Move, Map.Harbour(_start), idle, cautious: true); return; }
+        if (target < 0 || Strength(away) * 10 < danger * 7) { foreach (int i in idle) (_role[i], _way[i], _sentAt[i]) = (Post.Army, -1, _world.Tick); Give(OrderKind.Move, Map.Harbour(_start), idle, cautious: true); return; }
         // At their station they wait for a while for the light, or for a scout.
         int[] on = [.. idle.Where(i => _way[i] != StationFor(i, target) || _world.Tick - _sentAt[i] > 60 * Second)];
         if (on.Length > 0) Lead(on, target);
