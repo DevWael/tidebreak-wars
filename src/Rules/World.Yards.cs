@@ -18,6 +18,13 @@ public sealed partial class World
         if (Kind[i] is Mover.Land or Mover.Hover && !IsGiant(i) && Has(i, Wit.Parks)) _yard[i] = -IdOf(maker) - 1;
     }
 
+    /// <summary>Where a new unit goes when its factory has no gathering point: right before the door, and a ship towards the middle of the bay.</summary>
+    internal int FrontOf(int maker, int unit)
+    {
+        int front = Math.Clamp(CellOf(maker) + Map.South(StartOf(Player[maker])) * (TypeOf(maker).Deep / 2 + (IsGiant(unit) ? 14 : 6)) * Map.Width, 0, Map.Cells - 1);
+        return Kind[unit] is Mover.Ship or Mover.Hover && TypeOf(maker).OnWater && Has(unit, Wit.Berths) ? MiddleOfBay(front, IsTurned(unit)) : front;
+    }
+
     /// <summary>Gives a new vehicle that is on its way out its place in the rows. Where there is none it goes as everybody does.</summary>
     private void GatherInRows(int i, int goal)
     {
