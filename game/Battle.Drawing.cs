@@ -377,6 +377,7 @@ public partial class Battle
         DrawSeaPower(level, delta);
         DrawHouses(delta);
         DrawWrecks(level, delta);
+        DrawGreat(delta);
         DrawBreaking(level, delta);
         Spent.To(Spent.Part.Units);
         _domes.End();

@@ -39,6 +39,22 @@ public class UsualMatchTests
         Assert.All(UsualSeats.InTurn(MatchSetup.Teams(1, "Storm Coast", "1v1v1"), 3).Players, p => Assert.Null(p.Start));
     }
 
+    [Theory]
+    [InlineData("1v1")]
+    [InlineData("2v2")]
+    public void The_match_tool_plays_it_when_nobody_says_otherwise(string teams)
+    {
+        foreach (string map in UsualSeats.Pairs.Keys.Append("Wadden Sea"))
+            foreach (BotLevel level in Enum.GetValues<BotLevel>())
+                for (ulong seed = 1; seed < 9; seed++)
+                {
+                    MatchSetup asked = MatchSetup.Teams(seed, map, teams, level), wanted = UsualMatch.Counted(asked), got = Usual.Of(asked);
+                    Assert.Equal(UsualMatch.Said(wanted), UsualMatch.Said(got));
+                    Assert.Equal(wanted.Players, got.Players);
+                    Assert.StartsWith("The usual match", Usual.Say(map, level, teams));
+                }
+    }
+
     [Fact]
     public void Another_speed_of_the_sea_begins_at_low_water() => Assert.All(new[] { "Wadden Sea", "Storm Coast" }, map => Assert.Equal(0, UsualMatch.BeginsAt(SeaSpeed.Normal, MatchSetup.Teams(1, map, "1v1"))));
 }

@@ -519,7 +519,8 @@ public sealed partial class Session : IDisposable
                 _up!.Send(new Parcel(Word.Did).Num(_done));
                 _up.Send(new Parcel(Word.Loaded));
             }
-            _news.Enqueue(new News(NewsKind.NewHost, host));
+            if (!_saved) _news.Enqueue(new News(NewsKind.NewHost, host));
+            _saved = false;
         }
         else
         {

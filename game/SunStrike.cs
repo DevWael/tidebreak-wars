@@ -11,7 +11,7 @@ public sealed partial class SunStrike(Terrain terrain, Effects effects) : Strike
     private readonly Shaft _heart = new(new Color("fff0c0"), 0, 0.12f), _beam = new(new Color("ffae3c"), 0, 0.15f), _halo = new(new Color("ff7a1e"));
     private readonly OmniLight3D _light = new() { OmniRange = 90, OmniAttenuation = 0.9f, LightColor = new Color("ffb45c"), Visible = false };
     private Vector3? _here;
-    private Vector3 _burnt;
+    private Vector3 _burnt, _lit;
 
     public override void _Ready()
     {
@@ -24,7 +24,7 @@ public sealed partial class SunStrike(Terrain terrain, Effects effects) : Strike
 
     public override bool Draw(StrikeState strike, bool over, in Moment at)
     {
-        Flash = Shake = Hush = 0;
+        Flash = Shake = Hush = Dazzle = 0;
         Opens = !over;
         float age = at.Now - Seconds(strike.Start), warning = Seconds(strike.Power.Warning), since = age - warning, lasts = Seconds(strike.Power.Lasts);
         // The rules move it twenty times in a second; the eye wants it smooth.
@@ -53,10 +53,13 @@ public sealed partial class SunStrike(Terrain terrain, Effects effects) : Strike
         {
             Effects.Scorch(here, inner, wet, at.Delta);
             if (!wet && here.DistanceTo(_burnt) > 2.5f) { Terrain.Trails.Stain(here, inner * 0.9f, false, 240); Marks.Burn(StrikeMarks.Kind.Glass, here, inner * 1.15f, at.Now, 46); Terrain.Scenery?.Fell(here, inner * 1.5f, true, 0.2f); _burnt = here; }
+            if (!wet && here.DistanceTo(_lit) > 11) { Marks.Blast(here, inner * 2.3f, at.Now, 0.5f); Plumes.Fire(here + new Vector3(3 - GD.Randf() * 6, 0, 3 - GD.Randf() * 6), 2.4f, 30, wait: 0.8f); _lit = here; }
             float near = Nearness(here, at.Focus, 260);
             Shake = 0.35f * near * power;
             Flash = 0.10f * near * power + 0.4f * near * Mathf.Exp(-since / 0.15f);
         }
+        // Beside it the day looks dark: first a little, while the rays come together, and then as long as it burns.
+        Dazzle = Nearness(here, at.Focus, 260) * (since < 0 ? 0.35f * meet : 0.52f * power);
         Hum("sunbeam", here, power, 4, at);
         return !over || fade > 0;
     }

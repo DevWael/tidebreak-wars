@@ -23,6 +23,8 @@ public abstract partial class SidesScreen
         public (int? Now, bool Random, Func<int, (string Who, bool On)> Has, Action<int?> Take)? Colour { get; init; }
         public (int? Now, Func<int, (string Who, bool On, int? Colour)> Has, Action<int?> Take)? Place { get; init; }
         public Choice[] Sides { get; init; } = [];
+        /// <summary>More income for a person, so that friends of unequal skill have a fair match.</summary>
+        public Choice[] Extra { get; init; } = [];
         public (string Name, Action Do)? Away { get; init; }
     }
 
@@ -99,6 +101,7 @@ public abstract partial class SidesScreen
             say(place.Now, "");
         }
         if (about.Sides.Length > 0) AddChoices(body, T("Team"), about.Sides, about.Sides.Length > 4 ? 4 : about.Sides.Length == 3 ? 3 : 2, wide);
+        if (about.Extra.Length > 0) AddChoices(body, T("More money"), about.Extra, about.Extra.Length, wide);
         if (about.Away is { } away)
         {
             Button key = Menu.Key(body, away.Name, () => { away.Do(); }, 0, Kit.Low, Menu.Kind.Danger, Kit.Small, "lost");
