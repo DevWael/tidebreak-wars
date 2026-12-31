@@ -40,7 +40,7 @@ The battle of the speed test (`--speedtest --heavy --headless --fixed-fps 30`), 
 | Puffs that cover | 1,010 | 1,000 |
 | Puffs that shine | 569 | 570 |
 
-These differences are not larger than luck. Twelve large buildings that are hit in the same moment take at most 6.4 ms of a picture, and twelve that are lost at most 3.8 ms, the slowest of three runs (`PARTS=breaking tools/selftest.sh` says it). To cut a model takes 36 ms on average, beside the drawing.
+These differences are not larger than luck. Twelve large buildings that are hit in the same moment take at most 6.4 ms of a picture, and twelve that are lost at most 7.9 ms, the slowest of four runs (`PARTS=breaking tools/selftest.sh` says it). To cut a model takes 36 ms on average, beside the drawing.
 
 On Low (`--quality=Low`, two runs each) a picture takes 6.86 ms instead of 6.75, and there are 0.319 layers instead of 0.304: not larger than luck either. All three states are there. If more than ten buildings are hit, the worst ones have the holes and the others only burn.
 
