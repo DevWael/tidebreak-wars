@@ -75,6 +75,11 @@ public partial class Effects
             case "swell-guns" or "keep-guns" or "chain-guns" or "link-gun":
                 Broadside(gun, dress, from, way, side, rounds);
                 return true;
+            case "harpoons":
+                // Compressed air: a white breath to both sides, no fire.
+                for (int n = 0; n < Some(8); n++) Add(Kind.Smoke, from, side * (n % 2 * 2 - 1) * Any(3, 7) + way * Any(1, 6), 0.45f, 1.7f, Any(0.5f, 1.0f), new Color(0.86f, 0.90f, 0.93f, 0.5f), brake: 3.5f);
+                Add(Kind.Flash, from, way * 2.2f, 0.5f, 0, 0.07f, dress.Hot * 0.6f);
+                return true;
             case "snare-hold": return true;     // it only closes
             case "talon-charge":
                 // The young of the great bird spits three thin feathers of light, one after the other. Fly draws them on their way.
