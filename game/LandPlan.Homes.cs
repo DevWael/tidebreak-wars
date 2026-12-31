@@ -148,6 +148,18 @@ public sealed partial class LandPlan
                         if (!IsGreen(_kind[c]) || _road[c] < 4 || ToBase(at) < 20 || _plot[c] > 0 && Fields[_plot[c] - 1].Crop != Crop.Pasture) break;
                         if (_plot[c] == 0 ? Set(shape, at, Any(0, 6), room) : _edge[c] > room) { if (_plot[c] > 0) Add(shape, at, Any(0, 6)); set++; }
                         break;
+                    case LandSpot.Ditch: // boards from one bank to the other, where it is narrow
+                        for (int k = 0; k < 4; k++)
+                        {
+                            Vector2 way = Vector2.FromAngle(k * Mathf.Pi / 4);
+                            float a = _ground[At(at + way * 4)], b = _ground[At(at - way * 4)];
+                            if (_road[c] < 4 || a < 0.7f || b < 0.7f || Math.Abs(a - b) > 0.4f || high > Math.Min(a, b) - 0.45f || a > 4.5f) continue;
+                            Things.Add(new Put(shape, at.X, Math.Min(a, b) - 0.30f, at.Y, -Mathf.Atan2(way.Y, way.X), 1.45f, Any(0.9f, 1.1f), 0, false));
+                            Take(at, room);
+                            set++;
+                            break;
+                        }
+                        break;
                     default:
                         (float low, float top) = where == LandSpot.Water ? (-1.25f, -0.4f) : where == LandSpot.Flat ? (0.25f, 1.1f) : (0.7f, 2.2f);
                         if (high < low || high > top || where == LandSpot.Water && _ground[At(at.X + 26, at.Y)] < 0.4f && _ground[At(at.X - 26, at.Y)] < 0.4f && _ground[At(at.X, at.Y + 26)] < 0.4f && _ground[At(at.X, at.Y - 26)] < 0.4f) break;

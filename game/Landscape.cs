@@ -184,6 +184,7 @@ public sealed partial class Landscape
             Image picture = Picture();
             _mini ??= new MiniGround(this, picture);
             if (_colourPicture != null) { picture.Dispose(); return; }
+            if (Telling.Renderer == "gl_compatibility") _worked.Value.Result.PaintInto(picture);
             picture.GenerateMipmaps();
             _picture = picture;
         }
