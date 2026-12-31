@@ -90,6 +90,9 @@ public sealed partial class World
 
     private readonly bool[] _behind;                // it does so in this tick: written down when all have looked, or it would hang on their numbers
 
+    /// <summary>Whether it stands before water that is still too high for its way, or behind somebody who does.</summary>
+    public bool WaitsAtTheShore(int i) => Waits(i) || IsMoving(i) && Tick < _gate[i] && WaitingForTide(i);
+
     private bool Waits(int i) => Has(i, Wit.Room) && Kind[i] is not (Mover.Foot or Mover.Air) && IsMoving(i) && Map.NeverCloses(Kind[i], CellOf(i)) && (WaitingForTide(i) || HoldsBack(i) || _queues[i] >= Tick - 1 && Tick < _gate[i]);
 
     /// <summary>Where the sea bars its way within the next steps, looked up every two seconds.</summary>

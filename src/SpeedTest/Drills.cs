@@ -42,11 +42,14 @@ internal sealed class Drill
     public Action<World>? Watch;
 
     // Somebody who is looked at, and what he did.
+    private readonly bool _real;
+
     private sealed class One
     {
         public int Unit, Id, From, FaceX, FaceY, LastX, LastY, WayX, WayY, HeadX, HeadY, There = -1, Settled, Shot = -1000;
         public readonly List<int> Goals = [];
         public double Driven, Turned, Needed;
+        public bool Done;
         public int Swings, Stood, Silent, Wet, SwungAt = -100;
     }
 
@@ -56,6 +59,57 @@ internal sealed class Drill
         if (second > 0) map.Clock.Begin(second);
         World = new World(1, 200, WorldSettings.WithBases, map: map) { KeepEvents = true };
         (_name, _type) = (name, World.Types.Find(unit));
+    }
+
+    // A long way on a map that people play on.
+    private Drill(string map, string unit, ulong seed)
+    {
+        World = new World(seed, 400, WorldSettings.WithBases, map: new Map(map, seed)) { KeepEvents = true };
+        (_name, _type, _real) = (map, World.Types.Find(unit), true);
+    }
+
+    /// <summary>Three groups at once, each some 1.5 km through what is really there, with the sea coming and going. Their ways cross.</summary>
+    /// <param name="metres">How far, in a straight line.</param>
+    public static DrillResult? March(string map, string unit, int each, ulong seed, int metres = 1300, Wit without = Wit.None, Action<World>? watch = null)
+    {
+        var drill = new Drill(map, unit, seed) { Watch = watch };
+        for (int p = 0; p < drill.World.Wits.Length; p++) drill.World.Wits[p] &= ~without;
+        return drill.SetMarch(each, Math.Min(metres * 1000L, Math.Min(drill.Land.Wide, drill.Land.High) * 1300L), new Random64(seed * 7919 + 13)) ? drill.Play() : null;
+    }
+
+    private bool SetMarch(int each, long far, Random64 dice)
+    {
+        Map land = Land;
+        Mover mover = Unit.Mover;
+        World.OpenEyes(mapKnown: true, light: false);
+        _begins = 2;
+        int region = land.Region(mover, land.Home(0, mover));
+        int side = Numbers.Sqrt(each) * Math.Max(2, Unit.Reach * 2 / Map.CellSize) / 2 + 2;
+        // Room for a whole block, on ground that no sea reaches.
+        bool Room(int cell)
+        {
+            int free = 0, all = 0;
+            for (int y = -side; y <= side; y += 2) for (int x = -side; x <= side; x += 2, all++) if (land.InGrid(cell + y * land.Width + x) && cell % land.Width + x is var cx && cx >= 0 && cx < land.Wide && land.CanPark(mover, cell + y * land.Width + x) && land.NeverCloses(mover, cell + y * land.Width + x) && land.Region(mover, cell + y * land.Width + x) == region) free++;
+            return free * 10 >= all * 9;
+        }
+        int Pick(Func<int, bool> good) { for (int n = 0; n < 20_000; n++) if (dice.Next(land.Cells) is var c && land.Has(c) && good(c) && Room(c)) return c; return -1; }
+        var ways = new List<(int From, int To)>();
+        for (int n = 0; n < 3; n++)
+        {
+            // The others begin and end beside the first one, so that all of them want through the same places.
+            int from = Pick(c => ways.Count == 0 || land.Between(c, ways[0].From) is > 60_000L * 60_000 and < 200_000L * 200_000 && ways.All(w => land.Between(c, w.From) > 60_000L * 60_000));
+            if (from < 0) return false;
+            int to = Pick(c => ways.Count == 0 ? Math.Abs(Math.Sqrt(land.Between(c, from)) - far) < far / 12 : land.Between(c, ways[0].To) is > 60_000L * 60_000 and < 200_000L * 200_000 && ways.All(w => land.Between(c, w.To) > 60_000L * 60_000));
+            if (to < 0) return false;
+            if (ways.Count == 2) (from, to) = (to, from);   // the third comes the other way
+            ways.Add((from, to));
+            var us = new List<int>();
+            for (int k = 0; k < each; k++) us.Add(World.Add(_type, 0, from, quietly: true));
+            Look([.. us]);
+            World.Give(new Command(0, OrderKind.Move, to, -1, [.. us.Select(World.IdOf)]));
+            foreach (One one in _all) if (us.Contains(one.Unit)) one.Goals.Add(to);
+        }
+        return true;
     }
 
     private static int At(int x, int y) => DrillGround.At(x, y);
@@ -325,6 +379,7 @@ internal sealed class Drill
     {
         if (one.Goals.Count == 0) return true;
         if (Unit.Jet) return one.There >= 0;
+        if (one.Done) return true;
         double room = 6000 + 1.7 * Math.Max(Unit.Reach, 2500) * Math.Sqrt(_all.Count);
         return Math.Sqrt(Land.Between(one.Goals[^1], Land.CellAt(World.X[one.Unit], World.Y[one.Unit]))) < room;
     }
@@ -365,11 +420,13 @@ internal sealed class Drill
     private bool See(One one, int tick)
     {
         int i = one.Unit;
-        if (World.SlotOf(one.Id) < 0) return false;
+        if (World.SlotOf(one.Id) < 0 || one.Done) return false;
+        // On a real map the tide may drive it away again once it has arrived: that is no fault of its way.
+        if (_real && tick > _begins + 2 * Second && !World.IsMoving(i) && World.Order[i] == OrderKind.None && IsThere(one)) return !(one.Done = true);
         double dx = World.X[i] - one.LastX, dy = World.Y[i] - one.LastY, went = Math.Sqrt(dx * dx + dy * dy), speed = World.SpeedOf(i);
         double turned = Math.Acos(Math.Clamp(Along(one.HeadX, one.HeadY, World.FaceX[i], World.FaceY[i]), -1, 1));
         (one.LastX, one.LastY, one.HeadX, one.HeadY) = (World.X[i], World.Y[i], World.FaceX[i], World.FaceY[i]);
-        bool moves = World.IsMoving(i), waits = World.WaitsForTide(i) || _stays && moves && World.IsMoving(i) && _name == "tide-go";
+        bool moves = World.IsMoving(i), waits = World.WaitsForTide(i) || _real && World.WaitsAtTheShore(i) || _stays && moves && World.IsMoving(i) && _name == "tide-go";
         one.Driven += went / 1000;
         if (tick < _begins) return true;
         // A turn on the spot: it looks elsewhere and does not get on. What a new goal asks for is taken off once for each goal.
