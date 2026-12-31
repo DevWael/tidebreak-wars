@@ -18,7 +18,7 @@ public static class LandMapCheck
             GD.Print($"{one.Title}: {Stopwatch.GetElapsedTime(start).TotalMilliseconds:F0} ms, {plan.Fields.Count} fields, {plan.Homes.Count} homes, {plan.Wires.Count} wires, {plan.Things.Count} things: {string.Join(", ", plan.Things.GroupBy(t => t.Shape).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}"))}");
             GD.Print($"     {string.Join(", ", plan.Fields.GroupBy(f => f.Crop).Select(g => $"{g.Key} {g.Count()}"))}; homes {string.Join(", ", plan.Homes.GroupBy(h => h.Shape).Select(g => $"{g.Key} {g.Count()}"))}");
             foreach (var v in plan.Homes.GroupBy(h => h.Village).OrderByDescending(v => v.Count()).Take(5)) GD.Print($"     village of {v.Count()} at {v.Average(h => h.Place.X):F0}, {v.Average(h => h.Place.Y):F0}");
-            foreach (var known in LandStyle.Of(one.Id).Known) GD.Print($"     {known.Shape}: {string.Join("; ", plan.Things.Where(t => t.Shape == known.Shape && t.X > 0 && t.Z > 0 && t.X < land.MapWide && t.Z < land.MapHigh).Take(5).Select(t => $"{t.X:F0}, {t.Z:F0}"))}"); // no text
+            foreach (var known in LandStyle.Of(one.Id).Known) GD.Print($"     {known.Shape}: {string.Join("; ", plan.Things.Where(t => t.Shape == known.Shape && t.X > -65 && t.Z > -65 && t.X < land.MapWide + 65 && t.Z < land.MapHigh + 65).Take(6).Select(t => $"{t.X:F0}, {t.Z:F0}"))}"); // no text
             if (only != null) GD.Print($"     ground inside the map: {plan.Grounds()}"); // no text
             using Image picture = Image.CreateEmpty(land.MapWide, land.MapHigh, false, Image.Format.Rgb8);
             for (int y = 0; y < land.MapHigh; y++)
