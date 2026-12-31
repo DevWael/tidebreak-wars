@@ -5090,6 +5090,9 @@
   "Change all keys": "Tüm tuşları değiştir",
   "Reset this page": "Sayfayı sıfırla",
   "In a match press {0} and {1}.": "Maçta {0} ve {1} tuşlarına basın.",
-  "All actions": "Bütün eylemler"
+  "All actions": "Bütün eylemler",
+  "Twice: {0}": "İki kez: {0}",
+  "Wheel: {0}": "Tekerlek: {0}",
+  "Hold: {0}": "Basılı tut: {0}"
  }
 }

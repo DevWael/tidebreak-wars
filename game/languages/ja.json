@@ -4985,8 +4985,8 @@
   "Hold#a button": "長押し",
   "No button": "ボタンなし",
   "Groups 1 to 4": "部隊1～4",
-  "All on the screen": "画面内の全ユニット",
-  "All on the map": "マップ上の全ユニット",
+  "All on the screen": "画面内すべて",
+  "All on the map": "マップ上すべて",
   "Next type": "次の種類",
   "Previous type": "前の種類",
   "Plan orders": "命令を立案",
@@ -5005,6 +5005,9 @@
   "Change all keys": "すべて変更",
   "Reset this page": "このページを初期化",
   "In a match press {0} and {1}.": "対戦中に{0}と{1}を押します。",
-  "All actions": "全操作"
+  "All actions": "全操作",
+  "Twice: {0}": "2回：{0}",
+  "Wheel: {0}": "ホイール：{0}",
+  "Hold: {0}": "押したまま：{0}"
  }
 }

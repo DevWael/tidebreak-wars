@@ -37,10 +37,9 @@ public static class MousePicture
 
         // What each part does stands beside it.
         float outer = 26, line = Kit.Text + 5;
-        string held = T("Hold", "a button");
-        Side(body.Position.X - outer, seam - high * 0.22f, false, part is "orders" or "twice", leftGives ? T("Select, order", "mouse") : T("Select", "mouse"), MouseWays.Twice == TwiceUse.Nothing ? "" : $"{T("Twice")}: {T(MouseWays.Twices[(int)MouseWays.Twice].Name)}");
+        Side(body.Position.X - outer, seam - high * 0.22f, false, part is "orders" or "twice", leftGives ? T("Select, order", "mouse") : T("Select", "mouse"), MouseWays.Twice == TwiceUse.Nothing ? "" : T($"Twice: {T(MouseWays.Twices[(int)MouseWays.Twice].Name)}"));
         Side(body.End.X + outer, seam - high * 0.22f, true, part is "orders" or "scroll", leftGives ? T("Let go", "mouse") : T("Order", "mouse"), MouseWays.RightScrolls ? T("Hold: scroll") : "");
-        Side(body.End.X + outer, body.End.Y - high * 0.22f, true, turns, $"{T("Wheel")}: {T("Zoom")}", MouseWays.Wheel == WheelUse.Nothing ? "" : $"{held}: {T(MouseWays.Wheels[(int)MouseWays.Wheel].Name)}");
+        Side(body.End.X + outer, body.End.Y - high * 0.22f, true, turns, T($"Wheel: {T("Zoom")}"), MouseWays.Wheel == WheelUse.Nothing ? "" : T($"Hold: {T(MouseWays.Wheels[(int)MouseWays.Wheel].Name)}"));
 
         void Side(float x, float y, bool right, bool hot, string name, string more)
         {

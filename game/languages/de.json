@@ -5090,6 +5090,9 @@
   "Change all keys": "Alle ändern",
   "Reset this page": "Seite zurücksetzen",
   "In a match press {0} and {1}.": "Drück in der Partie {0} und {1}.",
-  "All actions": "Alle Aktionen"
+  "All actions": "Alle Aktionen",
+  "Twice: {0}": "Zweimal: {0}",
+  "Wheel: {0}": "Mausrad: {0}",
+  "Hold: {0}": "Halten: {0}"
  }
 }

@@ -5005,6 +5005,9 @@
   "Change all keys": "更换全部按键",
   "Reset this page": "重置本页",
   "In a match press {0} and {1}.": "对局中按{0}和{1}。",
-  "All actions": "所有操作"
+  "All actions": "所有操作",
+  "Twice: {0}": "按两次：{0}",
+  "Wheel: {0}": "滚轮：{0}",
+  "Hold: {0}": "按住：{0}"
  }
 }
