@@ -11,7 +11,7 @@ public sealed partial class Plumes : Node3D
 {
     private const int MostPuffs = 1800, MostChips = 700;
     private static readonly float[] Share = [0.4f, 0.75f, 1];
-    public enum Of { Fire = 1, Smoke = 2, Spray = 3 }
+    public enum Of { Fire = 1, Smoke = 2, Spray = 3, Blast = 8, Flame = 9 } // the numbers are those of effect.gdshader
 
     public static readonly Color Soot = new(0.028f, 0.025f, 0.023f, 0.9f), Dust = new(0.44f, 0.37f, 0.29f, 0.62f), Foam = new(0.80f, 0.88f, 0.90f, 0.9f);
 
@@ -149,18 +149,32 @@ public sealed partial class Plumes : Node3D
     }
 
     /// <summary>A place that burns for a while, with its smoke.</summary>
+    /// <param name="size">As high as this, or a little higher, and about as wide.</param>
+    /// <param name="smoke">How much of the smoke of such a fire: 0 none, 1 a thick black thread.</param>
     public void Fire(Vector3 place, float size, float seconds, float smoke = 1, float wait = 0)
     {
-        for (int n = 0; n < 3; n++) Puff(Of.Fire, place + Around(size * 0.5f) with { Y = 0.2f }, new Vector3(Any(-0.4f, 0.4f), Any(1.5f, 3.2f), Any(-0.4f, 0.4f)) * Mathf.Sqrt(size), size * Any(0.5f, 0.85f), size * 0.35f, Any(0.55f, 0.95f), Colors.White, 1, wait + Any(0, 0.6f), seconds * Any(0.7f, 1));
-        for (int n = 0; n < 3 * smoke; n++) Puff(Of.Smoke, place + Vector3.Up * size * 1.3f, new Vector3(Any(-0.5f, 0.5f), Any(2, 4), Any(-0.5f, 0.5f)), size * Any(0.6f, 0.9f), size * 0.55f, Any(3.2f, 5), Soot with { A = 0.75f }, 1.9f, wait + n * 1.3f + Any(0, 0.7f), seconds * 1.25f);
+        for (int n = 0; n < 2; n++) Puff(Of.Flame, place + (n == 0 ? Vector3.Zero : Around(size * 0.7f) with { Y = 0 }), Vector3.Zero, size * (n == 0 ? Any(1.5f, 1.9f) : Any(0.8f, 1.2f)), 0, seconds * (n == 0 ? 1 : Any(0.5f, 0.85f)), Colors.White, 0, wait + n * 0.2f);
+        if (smoke > 0) Pillar(place + Vector3.Up * size * 1.2f, size * 0.85f, seconds * 1.2f, Math.Min(1, 0.35f + 0.5f * smoke), wait + 0.2f, smoke < 0.6f ? 3 : 5);
         if (_fires.Count < 90) _fires.Add((place, size, _clock + wait, seconds));
     }
 
+    /// <summary>A column of smoke that stands over a place and leans with the wind. Its pieces come again and again until it ends, and it gets thin before.</summary>
+    /// <param name="size">Half its width at the foot, in m. At its top, ten times as high, it is three times as wide.</param>
+    /// <param name="dark">1 for the black smoke of oil, less for thinner smoke.</param>
+    public void Pillar(Vector3 place, float size, float seconds, float dark = 1, float wait = 0, int count = 9, Color? colour = null)
+    {
+        float life = 3.4f + 2.6f * Mathf.Sqrt(size);
+        for (int n = 0; n < count; n++)
+            Puff(Of.Smoke, place + Around(size * 0.25f), new Vector3(Any(-0.4f, 0.4f), Any(2.6f, 3.2f) * Mathf.Sqrt(size), Any(-0.4f, 0.4f)), size * Any(0.9f, 1.15f), size * Any(0.7f, 0.9f), life * Any(0.93f, 1.05f), (colour ?? Soot) with { A = 0.92f * dark }, 1.7f * Mathf.Sqrt(size), wait + n * life / count, seconds, brake: 0.45f);
+    }
+
     /// <summary>A ball of fire that turns into black smoke.</summary>
+    /// <param name="size">Half the width of the fire, in m.</param>
     public void Ball(Vector3 place, float size, float wait = 0)
     {
-        for (int n = 0; n < 9; n++) Puff(Of.Fire, place + Around(size * 0.35f), Around(size * 1.5f) + Vector3.Up * size * 1.1f, size * Any(0.35f, 0.6f), size * 0.75f, Any(0.55f, 1.15f), Colors.White, 1.5f, wait + Any(0, 0.12f), brake: 2.2f);
-        for (int n = 0; n < 8; n++) Puff(Of.Smoke, place + Around(size * 0.4f) + Vector3.Up * size * 0.5f, Around(size) + Vector3.Up * size * 1.3f, size * Any(0.4f, 0.65f), size * 0.5f, Any(2.6f, 5), Soot, 2.4f, wait + Any(0.25f, 0.8f), brake: 2);
+        Puff(Of.Blast, place, Vector3.Up * size * 0.4f, size * 2.2f, size * 0.2f, 1.5f + 0.45f * size, Soot with { A = 1 }, 1.0f, wait);
+        Puff(Of.Blast, place + Around(size * 0.7f) + Vector3.Up * size * 0.5f, Vector3.Up * size * 0.5f, size * Any(1.2f, 1.6f), size * 0.2f, 1.2f + 0.4f * size, Soot with { A = 1 }, 1.4f, wait + Any(0.08f, 0.22f));
+        for (int n = 0; n < 3; n++) Puff(Of.Smoke, place + Around(size * 0.4f) + Vector3.Up * size * 0.8f, Around(size * 0.6f) + Vector3.Up * size * 1.1f, size * Any(0.6f, 0.9f), size * 0.5f, Any(3, 5), Soot with { A = 0.7f }, 2.2f, wait + Any(0.5f, 1.1f), brake: 2);
     }
 
     /// <summary>Bricks, plaster, splinters: a handful of small pieces.</summary>

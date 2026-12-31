@@ -1,0 +1,62 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// What one sees of a unit that is hit, nearly gone or lost: docs/hits-units.md. Only for the eye.
+public partial class Battle
+{
+    private enum After : byte { None, Flames, Arcs, Heat, Cold }
+    private readonly (After What, double Until)[] _lingers = new (After, double)[Snapshot.Capacity];
+
+    /// <summary>How badly the hull of a unit looks: nothing above 92 percent, everything below 8.</summary>
+    private float HurtLook(int i) => Now.Kind[i] == Mover.Foot ? 0 : Mathf.Clamp((0.92f - Now.Health[i]) / 0.84f, 0, 1);
+
+    /// <summary>Each kind of weapon leaves something of its own on the hull for some seconds.</summary>
+    private void Marks(Weapon gun, int slot)
+    {
+        if (Now.Kind[slot] is Mover.Fixed or Mover.Foot) return;
+        After what = gun.DamageType == DamageType.Fire ? After.Flames : gun.Flight == Flight.Lightning ? After.Arcs : gun.Flight == Flight.Flame ? After.Cold : gun.DamageType == DamageType.Energy ? After.Heat : After.None;
+        if (what != After.None) _lingers[slot] = (what, _clock + (what == After.Flames ? 2.6 : what == After.Arcs ? 1.1 : 1.8));
+    }
+
+    /// <summary>
+    /// Three steps that one sees at once: thin grey smoke below 72 percent, black smoke and small flames below 46, and below 24 it burns from end to end.
+    /// Large ships burn in several places.
+    /// </summary>
+    private void DrawHurt(int i, UnitType type, Vector3 place, float level, float delta)
+    {
+        float health = Now.Health[i], reach = type.Reach / 1000f, wide = Math.Clamp(reach / 4.2f, 0.45f, 1.9f);
+        (After what, double until) = _lingers[i];
+        if (what != After.None && until > _clock && _units.TurnOf(i) is var turn)
+        {
+            Vector3 on = place + turn * new Vector3((Random.Shared.NextSingle() - 0.5f) * reach * 0.7f, 1 + 0.6f * wide, (Random.Shared.NextSingle() - 0.5f) * reach * 1.1f);
+            _effects.Lingers((int)what, on, wide, delta);
+        }
+        if (health >= 0.72f || Now.Depths[i] == Depth.Under) return;
+        float amount = health >= 0.46f ? 0.06f + 0.4f * (0.72f - health) : health >= 0.24f ? 0.30f + 0.7f * (0.46f - health) : 0.62f + 0.9f * (0.24f - health);
+        Vector3 spot = UnitModels.SmokeOf(type);
+        _effects.Burn(_units.PlaceOn(i, spot), amount, delta, wide);
+        // A long hull burns in more places the less is left of it.
+        int more = (health < 0.46f ? 1 : 0) + (health < 0.24f ? 1 : 0);
+        if (reach < 5.5f && health >= 0.24f) return;
+        for (int n = 0; n < (reach < 5.5f ? 1 : more); n++)
+            _effects.Burn(_units.PlaceOn(i, spot + new Vector3((n == 0 ? 0.25f : -0.2f) * wide, -0.3f, (n == 0 ? 1 : -1) * reach * 0.42f * (spot.Z > 0 ? -1 : 1))), amount * (reach < 5.5f ? 0.6f : 0.85f), delta, wide * 0.85f);
+    }
+
+    /// <summary>How large the blast is with which a vehicle goes. Small things stay small.</summary>
+    private static float LossSize(UnitType type) => Math.Clamp(type.Reach / 4300f, 0.62f, 1.45f);
+
+    /// <summary>A wreck burns from end to end, and a column of black smoke stands over it for a while. In a crowd it is shorter and thinner.</summary>
+    private void BurnOut(Vector3 heart, Vector3 along, float size, bool crowd)
+    {
+        float lasts = crowd ? 6 : 15 + 5 * _plumes.Any(0, 1);
+        _plumes.Fire(heart + Vector3.Up * 0.7f, 1.15f * size, lasts, 0, 0.3f);
+        _plumes.Fire(heart + along * 1.7f * size * _plumes.Any(0.7f, 1.2f) + Vector3.Up * 0.4f, 0.75f * size, lasts * 0.7f, 0, 0.5f);
+        if (!crowd) _plumes.Fire(heart - along * 1.8f * size * _plumes.Any(0.7f, 1.2f) + Vector3.Up * 0.4f, 0.65f * size, lasts * 0.5f, 0, 0.8f);
+        _plumes.Pillar(heart + Vector3.Up * 1.8f * size, 1.45f * size, lasts + (crowd ? 2 : 8), crowd ? 0.7f : 1, 0.5f, crowd ? 6 : 10);
+    }
+
+    /// <summary>For pictures.</summary>
+    internal bool? TreesAt(float x, float z) => _terrain.Scenery?.HasTrees(x, z);
+}

@@ -128,7 +128,7 @@ void fragment() {
 			rough = mix(rough, 0.15, water);
 		}
 	} else {
-		float small = fine.r, body = 1.05 - far + 1.5 * (small - 0.5) + 0.24 * (clods - 0.55) + 0.12 * sin(angle * 5.0 + scar.y * 60.0) * far;
+		float small = fine.r, body = 1.05 - far + 0.95 * (small - 0.5) + 0.24 * (clods - 0.55) + 0.12 * sin(angle * 5.0 + scar.y * 60.0) * far;
 		float black = smoothstep(0.0, 0.20, body);
 		colour = mix(earth * 0.35, vec3(0.010, 0.009, 0.009), smoothstep(0.05, 0.4, body)) * (0.7 + 0.6 * clods);
 		// Grey ash comes when it is cold, in the hollows of the lumps, and the wind takes it from the edge.
@@ -138,12 +138,14 @@ void fragment() {
 		float edge = smoothstep(0.0, 0.07, body) * smoothstep(0.24, 0.08, body), vein = pow(clamp(1.0 - 3.4 * abs(clods - 0.50 - 0.10 * (small - 0.5)), 0.0, 1.0), 3.0) * black;
 		float heat = edge * exp(-age / 3.2) + 0.85 * vein * exp(-max(0.0, age - 1.0 - 2.0 * body) / 3.0) + 0.5 * black * exp(-age / 0.8);
 		heat *= 0.86 + 0.14 * sin(now * 2.3 + clods * 17.0);
-		shine = mix(vec3(0.75, 0.05, 0.004), vec3(2.6, 0.80, 0.12), smoothstep(0.25, 0.95, heat)) * smoothstep(0.10, 0.75, heat) * 0.27;
+		shine = mix(vec3(0.75, 0.05, 0.004), vec3(2.6, 0.80, 0.12), smoothstep(0.25, 0.95, heat)) * smoothstep(0.30, 0.95, heat) * 0.16;
 		shine *= quiet; // from the usual height its veins are only crumbs, as fine and bright as who flies over them
 		// Snow has melted a little further than the fire went.
 		float melted = clamp(snowy, 0.0, 1.0) * smoothstep(-0.38, -0.20, body) * 0.8;
-		cover = max(0.93 * black, melted);
-		colour = mix(earth * 0.55, colour, black);
+		// Around it the ground is singed: brown, and dark with soot, and thin at its edge.
+		float singed = 0.72 * smoothstep(1.62, 0.55, far + 0.55 * (clods - 0.5) + 0.35 * (small - 0.5) + 0.14 * sin(angle * 7.0 + scar.y * 90.0));
+		cover = max(max(0.93 * black, melted), singed);
+		colour = mix(mix(vec3(0.050, 0.034, 0.020), vec3(0.022, 0.018, 0.015), smoothstep(1.5, 0.8, far)), colour, black);
 		lean = normalize(up + vec3(clods - clods_x, 0.0, clods - clods_y) * 2.2);
 		rough = mix(0.95, 0.6, max(weather.x, melted * (1.0 - black)));
 		colour *= mix(1.0, 0.6, weather.x);

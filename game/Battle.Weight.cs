@@ -13,6 +13,7 @@ public partial class Battle
     {
         if (slot < 0 || !Now.Alive[slot] || way == Vector3.Zero || !UnitModels.Weighs) return;
         UnitType type = Match.World.Types[Now.Type[slot]];
+        Marks(gun, slot);
         float strong = gun.Damage * (gun.Volley > 1 ? 1.4f : 1);
         switch (Now.Kind[slot])
         {
