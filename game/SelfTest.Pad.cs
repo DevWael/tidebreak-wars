@@ -696,7 +696,7 @@ public partial class SelfTest
             var wrong = new List<string>();
             foreach (string key in texts)
             {
-                if (key == "Both buttons") continue; // only on the page about the mouse
+                if (key is "Both buttons" or "Right button" or "Left button" or "Scroll: hold the right button") continue; // only on the pages about the mouse
                 IEnumerable<string> all = id == "en" ? [key] : !Language.Table.TryGetValue(key, out Language.Entry? entry) ? [] : entry.Text != null ? [entry.Text] : entry.Forms!.Values;
                 bool about = System.Text.RegularExpressions.Regex.IsMatch(key, @"click|\bmouse|Shift|\bwheel\b|edge of the screen|On a friendly unit", System.Text.RegularExpressions.RegexOptions.IgnoreCase); // no text
                 foreach (string text in all) if (Pad.Words(text) is var shown && (stays.IsMatch(shown) || !about && shown != text)) wrong.Add($"{text} = {shown}");
@@ -706,7 +706,7 @@ public partial class SelfTest
         Language.Use(english);
         main.Preview("fixed");
         await Seconds(0.2);
-        Check("only the page about the mouse keeps its words", Find<Label>(main).Any(l => l.Text == "Right-click"));
+        Check("only the page about the mouse keeps its words", Find<Label>(main).Any(l => l.Text == "Ctrl + click"));
 
         // In Arabic right is still what stands at the right.
         main.Preview("rules");
@@ -772,7 +772,7 @@ public partial class SelfTest
         // Whatever is changed, the menus can still be used.
         Pad.Set(PadKey.Choose, (int)JoyButton.DpadUp);
         Pad.Set(PadKey.Back, (int)JoyButton.LeftShoulder);
-        await PadToButton(b => b.Text == "RESET CONTROLS");
+        await PadToButton(b => b.Text == "RESET THIS PAGE");
         await PadTap(JoyButton.A, 4);
         Check("reset brings the buttons back", Pad.AllStandard);
 

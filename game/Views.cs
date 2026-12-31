@@ -25,12 +25,15 @@ public partial class Views(Main main, string folder, string wanted) : Node
         MatchSetup match = OS.GetCmdlineUserArgs().Contains("--bases") ? MatchSetup.Bases(3, BotLevel.Medium, BotLevel.Medium) : MatchSetup.Duel(3, BotLevel.Medium, BotLevel.Medium);
         if (Main.WantedMap is { } map) match = match with { Map = map };
         if (MatchChoice.SeaOption is { } sea) match = match with { Sea = sea };
+        if (OS.GetCmdlineUserArgs().Contains("--night")) match = match with { Hour = DayChoice.Night };
+        if (OS.GetCmdlineUserArgs().Contains("--dusk")) match = match with { Hour = DayChoice.Dusk };
         return countries == null ? match : match.With(countries);
     }
 
     public override void _Process(double delta)
     {
         if (_showTimes) GD.Print($"{Time.GetTicksMsec()} ms, frame {Engine.GetProcessFrames()}, triangles {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)}, calls {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}{(_battle?.Life is { } life ? $", life: {life.Crowd.Drawn} in {life.Crowd.Calls} calls with {life.Crowd.Triangles} triangles, {life.Cost:F2} ms{life.Told}" : "")}");
+        if (_showTimes && _battle?.GetChildren().OfType<Terrain>().FirstOrDefault()?.Pages is { } pages) GD.Print($"pages of the ground: {(pages.Works ? "read" : "not used")}, {pages.Wanted} wanted, {pages.Missing} missing, {pages.Painted} painted so far, {GroundPages.Memory:F0} MB, {pages.Cost:F2} ms of the processor");
         if (_warm > 0 && --_warm == 0) GetViewport().Disable3D = false;
         if (_wait-- > 0) return;
         if (_next < 0)

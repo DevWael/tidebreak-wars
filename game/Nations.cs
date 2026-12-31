@@ -19,14 +19,15 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
     /// <summary>A number below this is only there for the balance: nobody can feel it, so it is no advantage and is not shown.</summary>
     private const int Felt = 5;
 
-    /// <summary>What it does better, with the numbers that the rules have now, each with its sign. Two of them, and only what one can feel.</summary>
+    /// <summary>What it does better, with the numbers that the rules have now, each with its sign. Two of them, the largest, and only what one can feel.</summary>
     public IReadOnlyList<(string Icon, string Words)> Gifts
     {
         get
         {
             Bonus bonus = Country.Find(Id)!.Bonus;
             var gifts = new List<(string, string)>();
-            void Add(string icon, int percent, Func<int, string> words) { if (Math.Abs(percent - 100) >= Felt) gifts.Add((icon, words(Math.Abs(percent - 100)))); }
+            var sizes = new List<(int Percent, int At)>();
+            void Add(string icon, int percent, Func<int, string> words) { if (Math.Abs(percent - 100) is >= Felt and var size) { sizes.Add((size, gifts.Count)); gifts.Add((icon, words(size))); } }
             Add("plane", bonus.Aircraft, n => T($"Aircraft cost {n}% less")); // no text
             Add("eye", bonus.Sight, n => T($"Units see {n}% further")); // no text
             Add("gun", bonus.Reach, n => T($"Ships and turrets reach {n}% further")); // no text
@@ -47,6 +48,7 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
             Add("faster", bonus.LightPrice, n => T($"Light vehicles cost {n}% less")); // no text
             Add("person", bonus.Infantry, n => T($"Infantry costs {n}% less")); // no text
             Add("thousand-wings", bonus.Drones, n => T($"Drones cost {n}% less")); // no text
+            foreach ((_, int at) in sizes.OrderBy(s => s.Percent).Take(gifts.Count - 2).OrderByDescending(s => s.At).ToArray()) gifts.RemoveAt(at);
             // Who has only one of them has the other in its own unit.
             if (Own is { Guns: [var weapon, ..] } own && gifts.Count < 2)
                 gifts.Add(own.Guards > 0 ? ("shield", T($"{own.Name} stops missiles nearby")) : weapon.Volley > 1 && own.Role == Role.Drone ? (Sign, T($"{own.Name} sends {weapon.Volley} drones at once")) : ("gun", T($"{own.Name} shoots {weapon.Range * bonus.Reach / 100_000} m far"))); // no text

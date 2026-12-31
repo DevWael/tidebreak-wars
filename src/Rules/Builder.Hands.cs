@@ -3,6 +3,7 @@ namespace TidebreakWars.Rules;
 // With money without end the factories finish more buildings than one look at the base can place: PlaceReady puts down one at a time and
 // begins at the middle each time, so in a full base a battery waited for minutes while the bombs fell. This looks for all of them at once
 // and remembers which ground it has tried.
+// On a map with more than two starts it does so with money that has an end too: one building without ground held up all others for up to three minutes. docs/clever.md.
 public sealed partial class Builder
 {
     private const int Looks = 420;                  // pieces of ground that it looks at each time, for all buildings together

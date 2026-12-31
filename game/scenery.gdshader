@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://light_around.gdshaderinc"
 #include "res://fog.gdshaderinc"
 #include "res://weather.gdshaderinc"
 #include "res://cloud_shade.gdshaderinc"
@@ -32,6 +33,8 @@ float patches(vec2 at) {
 
 varying flat float under_cloud;
 
+varying vec4 around;
+
 void vertex() {
 	under_cloud = cloud_shadow(MODEL_MATRIX[3].xz);
 	shade = COLOR.r;
@@ -46,6 +49,8 @@ void vertex() {
 	VERTEX *= grown + 0.22 * sin(PI * grown) * grown;
 	sight = fog.y;
 	mist = mist_colour.a > 0.0 ? mist_over(MODEL_MATRIX[3].xz, MODEL_MATRIX[3].y, 0.42) * mix(0.85, 0.30, smoothstep(0.0, 9.0, VERTEX.y * length(MODEL_MATRIX[1].xyz))) : 0.0;
+	vec3 stands_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	around = light_at_wall(stands_at, normalize(mat3(MODEL_MATRIX) * NORMAL), stands_at.y - MODEL_MATRIX[3].y);
 }
 
 void fragment() {
@@ -75,7 +80,8 @@ void fragment() {
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = clamp(detail.b, 0.3, 1.0);
 	METALLIC = detail.a * 0.7;
-	EMISSION = colour.rgb * colour.a * glow * mix(0.3, 1.0, sight) * (1.0 - 0.5 * mist) + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
+	AO = around.a;
+	EMISSION = colour.rgb * colour.a * glow * mix(0.3, 1.0, sight) * (1.0 - 0.5 * mist) + mist_colour.rgb * mist * mix(0.62, 1.0, sight) + skin * around.rgb * under_cloud * max(sight, 0.25);
 	if (night.x > 0.0) {
 		vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		EMISSION += skin * lamps(at.xz) * mix(0.12, 0.85, sight);

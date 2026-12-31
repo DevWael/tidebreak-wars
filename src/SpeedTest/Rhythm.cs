@@ -4,7 +4,7 @@ using TidebreakWars.Saves;
 
 /// <summary>
 /// The longest single ticks of the owner's match, and whether they come in a rhythm: eight Admirals with money without end, on New Coast 1.81025.
-/// rhythm [from=5] [to=20] [seed=3] [most=10]. What a tick is made of comes from Steps. Nothing else may run beside it.
+/// rhythm [from=5] [to=20] [seed=3] [most=10] [poor: with ordinary money]. What a tick is made of comes from Steps. Nothing else may run beside it.
 /// </summary>
 internal static class Rhythm
 {
@@ -13,7 +13,7 @@ internal static class Rhythm
         string? Said(string name) => words.FirstOrDefault(w => w.StartsWith(name + "="))?[(name.Length + 1)..];
         int from = int.Parse(Said("from") ?? "5") * 1200, to = int.Parse(Said("to") ?? "20") * 1200, most = int.Parse(Said("most") ?? "10");
         MatchSetup setup = MatchSetup.Teams(ulong.Parse(Said("seed") ?? "3"), "New Coast 1.81025", Said("teams") ?? "4v4", BotLevel.Admiral);
-        var match = new Match(setup with { UnlimitedMoney = true, Sea = SeaSpeed.LowWater, MapKnown = true, Weapons = MassWeapons.None, Landmarks = true, Boons = true, Giants = true });
+        var match = new Match(setup with { UnlimitedMoney = !words.Contains("poor"), Sea = SeaSpeed.LowWater, MapKnown = true, Weapons = MassWeapons.None, Landmarks = true, Boons = true, Giants = true });
         MatchState state = MatchState.Begin(match);
         state.MakeReady();
         var saves = new List<string>(); // the world stands still for a save by itself, every three minutes
