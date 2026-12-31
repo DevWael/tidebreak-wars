@@ -2,7 +2,7 @@
 
 What walls, roofs and yards of buildings and defences are made of, what rain and work have done to them, and what stands at their feet. Only for the eye. The brief: [next/building-skins.md](next/building-skins.md). Vehicles: [next/vehicle-skins.md](next/vehicle-skins.md). How buildings rise, work and glow: [working-buildings.md](working-buildings.md). How they are hit and fall: [hits-buildings.md](hits-buildings.md).
 
-![Before and now](long-run/building-skins-first.jpg)
+![Six buildings before and now: from the front, from behind and from 205 m](long-run/building-skins.jpg)
 
 ## What one sees
 
