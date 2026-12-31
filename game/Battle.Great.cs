@@ -377,7 +377,7 @@ public partial class Battle
             Soon(0.9 + 0.95 * n, () =>
             {
                 if (!Lives()) return;
-                _plumes.Roll(At() + Vector3.Up, 15 + 2.5f * blow, steam, 0, 34);
+                _plumes.Roll(At() + Vector3.Up, 15 + 2.5f * blow, steam, 0, 25);
                 for (int k = 0; k < 6; k++) { float turn = k * Mathf.Tau / 6 + blow; _plumes.Puff(Plumes.Of.Smoke, At() + new Vector3(Mathf.Sin(turn) * 10, 3, Mathf.Cos(turn) * 10), new Vector3(Mathf.Sin(turn) * 3, 17, Mathf.Cos(turn) * 3), 2.4f, 2.3f, _plumes.Any(2.6f, 3.8f), steam, 2); }
                 // One of them stands in water, which runs out of the dock; in the other a furnace burns.
                 if (slender) for (int k = 0; k < 5; k++) { float turn = k * Mathf.Tau / 5 + blow * 0.6f; _plumes.Column(At() + new Vector3(Mathf.Sin(turn) * 15, 0, Mathf.Cos(turn) * 15), 2.6f + 0.5f * blow, 0.1f * k); }
@@ -390,7 +390,7 @@ public partial class Battle
         Soon(5.6, () =>
         {
             if (!Lives()) return;
-            _plumes.Roll(At(), 31, new Color(0.42f, 0.36f, 0.28f, 0.58f), 0, 46);
+            _plumes.Roll(At(), 29, new Color(0.42f, 0.36f, 0.28f, 0.58f), 0, 34);
             Scatters(0, 34);
             _terrain.Scenery?.Fell(At(), 44, !slender, 0.6f);
             // What was built over it flies apart.

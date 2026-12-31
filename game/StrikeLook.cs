@@ -89,15 +89,16 @@ public abstract partial class StrikeLook(Terrain terrain, Effects effects) : Nod
     protected void Fountain(Vector3 place, float reach, float tall = 1, bool fire = false)
     {
         var earth = new Color(0.13f, 0.095f, 0.06f, 0.95f);
-        for (int n = 0; n < 16; n++)
+        // With fire in it a few dark ones are enough: more would only hide it, and each of them is a layer over the picture.
+        for (int n = 0, all = fire ? 4 : 16; n < all; n++)
         {
-            float part = n / 15f, turn = n * 2.4f;
+            float part = n / (all - 1f), turn = n * 2.4f;
             Plumes.Puff(Plumes.Of.Smoke, place, new Vector3(Mathf.Sin(turn) * 5 * part, (20 + 46 * part) * tall, Mathf.Cos(turn) * 5 * part), 1.9f + 1.6f * part, 2.4f, 2.2f + 1.2f * part, earth.Lerp(new Color(0.30f, 0.23f, 0.15f, 0.8f), part), -9, 0.02f * n, brake: 1.5f);
         }
         if (fire)
         {
-            Plumes.Ball(place + Vector3.Up * 2, 6.5f);
-            for (int n = 0; n < 6; n++) Plumes.Puff(Plumes.Of.Blast, place + Vector3.Up * (5 + 6 * n) * tall, Vector3.Up * (9 + 5 * n) * tall, 8.5f - 0.8f * n, 1.2f, 2.4f + 0.2f * n, Plumes.Soot with { A = 1 }, 1, 0.05f + 0.05f * n);
+            Plumes.Puff(Plumes.Of.Blast, place + Vector3.Up * 2, Vector3.Up * 3, 11, 1, 2.2f, Plumes.Soot with { A = 1 }, 1);
+            for (int n = 0; n < 5; n++) Plumes.Puff(Plumes.Of.Blast, place + Vector3.Up * (5 + 7 * n) * tall, Vector3.Up * (9 + 5 * n) * tall, 7.6f - 0.8f * n, 0.8f, 1.8f + 0.15f * n, Plumes.Soot with { A = 1 }, 1, 0.05f + 0.05f * n);
             return;
         }
         Plumes.Roll(place, reach * 0.9f, new Color(0.36f, 0.29f, 0.21f, 0.5f), 0.06f, 26);
