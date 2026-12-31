@@ -12,7 +12,7 @@ public sealed partial class PowerBar(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.1;
     /// <summary>The steel for it, and by how much the panel is wider for it.</summary>
-    public const float Wide = 24, Wider = 10, Out = 6;
+    public const float Wide = 24, Wider = 10, Out = 6, Middle = 15.5f;
     private const int Plant = 60; // the largest plant always has room above
 
     // DRAFTS
@@ -80,7 +80,7 @@ public sealed partial class PowerBar(Hud hud) : HudPart(hud)
         if (_bar.Size != box.Size) _bar.Size = box.Size;
         _paint.Tell("size", box.Size); _paint.Tell("form", Form); _paint.Tell("fine", GetViewport().GetScreenTransform().Scale.X); _paint.Tell("turned", Language.Rtl ? 1f : 0f);
         _paint.Tell("made", _made / _scale); _paint.Tell("used", Math.Min(1, _used / _scale)); _paint.Tell("made_then", _madeThen / _scale); _paint.Tell("used_then", Math.Min(1, _usedThen / _scale)); _paint.Tell("gone", _gone / _scale);
-        _paint.Tell("pale", _pale); _paint.Tell("near", _near); _paint.Tell("low", _low); _paint.Tell("dark", _dark); _paint.Tell("beat", 0.5f + 0.5f * Mathf.Sin((float)Hud.Clock * 3.6f));
+        _paint.Tell("pale", _pale); _paint.Tell("near", _near); _paint.Tell("low", _low); _paint.Tell("dark", _dark); _paint.Tell("back", 1 - Math.Min(1, own.DarkFor / (float)Match.DarkTicks)); _paint.Tell("beat", 0.5f + 0.5f * Mathf.Sin((float)Hud.Clock * 3.6f));
         _paint.Tell("step_", (scale <= 200 ? 25 : scale <= 600 ? 50 : scale <= 1600 ? 200 : 800) / _scale);
 
         void Count(int type) { int power = Battle.Match.World.Types[type].Power; if (power > 0) more += power; else less -= power; }
@@ -100,6 +100,7 @@ public sealed partial class PowerBar(Hud hud) : HudPart(hud)
         if (!In(Battle)) return;
         Rect2 box = Box;
         Area(box);
+        if (Form != 2) Icon(this, "ability", new Vector2(Language.Rtl ? box.Position.X + Wide - Middle : box.Position.X + Middle, box.Position.Y + 6), 14, Battle.Base!.LowPower ? Bad : Quiet);
         Button(box, _ => { }, Hud.Part<ResourcePanel>().OfPower(Battle.Base!));
     }
 }
