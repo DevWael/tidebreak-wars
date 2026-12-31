@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 // Development only: --strip=SCENE plays what soldiers do in a real match and follows them from near, one picture after another:
-// leap, transport, ship, house, walk, aim, work, shots. --who=TYPE,TYPE says which soldiers. tools/strips.sh puts the pictures side by side.
+// leap, transport, ship, house, walk, aim, work, shots, rest (nobody tells them anything), knock (something bursts beside them), wade, fight (two squads). --who=TYPE,TYPE says which soldiers. tools/strips.sh puts the pictures side by side.
 public partial class Stage
 {
     private (Battle Battle, Func<Vector3> At, float Far, float Yaw, float Steep)? _follow;
@@ -14,6 +14,7 @@ public partial class Stage
         World world = battle.Match.World;
         Map map = world.Map;
         battle.HideHud();
+        UnitModels.Close = true; // as the photo mode has it
         string[] who = Option("who", "").Split(',', StringSplitOptions.RemoveEmptyEntries);
         float turn = Mathf.DegToRad(Option("turn", "0").ToFloat()), far = Option("far", "15").ToFloat();
         int every = Option("every", "3").ToInt(), count = Option("count", "10").ToInt();
@@ -82,6 +83,38 @@ public partial class Stage
             return;
         }
         int field = Field();
+        if (scene is "rest" or "knock" or "wade" or "fight" or "home") // home: a tank of their own comes by
+        {
+            string[] kinds = who.Length > 0 ? who : ["riflemen"];
+            int start = scene != "wade" ? field : Enumerable.Range(0, map.Cells).Where(c => map.Has(c) && map.Has(c + 24) && map.CanPark(Mover.Land, c) && !map.InBase(0, c, 12)).First(c => Enumerable.Range(0, 24).All(n => battle.WaterLevel * 1000 - map.Ground[c + n] is > 300 and < 900));
+            int one = Put(kinds[0], 0, start), two = scene == "fight" ? Put(kinds.ElementAtOrDefault(1) ?? "conscripts", 1, start + 9) : scene == "home" ? Put("halberd", 0, start + 26) : -1;
+            Calm(one);
+            await Frames(3);
+            GetViewport().Disable3D = true;
+            if (scene == "rest") await Frames(Option("after", "20").ToInt() * 15);
+            if (scene is "wade") { Give(one, OrderKind.Move, start + 22); await Frames(30); }
+            if (scene is "home") { Give(two, OrderKind.Move, start - 20 - 2 * map.Width); await Frames(20); }
+            if (scene is "fight")
+            {
+                Calm(two);
+                (world.Health[one], world.Health[two]) = (world.TypeOf(one).Health * 100, world.TypeOf(two).Health * 100);
+                Give(one, OrderKind.Attack, -1, world.IdOf(two)); Give(two, OrderKind.Attack, -1, world.IdOf(one));
+                await Frames(Option("after", "2").ToInt() * 15);
+            }
+            GetViewport().Disable3D = false;
+            if (scene == "knock") battle.Smoke.Explode(battle.PlaceOf(one) + new Vector3(3.5f, 0.3f, 1), 1.2f);
+            for (int n = 0; n < count; n++)
+            {
+                Vector3 middle = two >= 0 && scene == "fight" ? (battle.PlaceOf(one) + battle.PlaceOf(two)) / 2 : battle.PlaceOf(one);
+                Look(() => middle);
+                GetViewport().Disable3D = true;
+                await Frames(Math.Max(0, every - 2));
+                GetViewport().Disable3D = false;
+                await Frames(Math.Min(2, every));
+                GetViewport().GetTexture().GetImage().SavePng($"{folder}/{scene}-{kinds[0]}-{n:00}.png");
+            }
+            return;
+        }
         if (scene == "weight") { foreach (string type in who.Length > 0 ? who : ["halberd"]) await Weigh_(battle, type, field, far, turn, Mathf.DegToRad(Option("steep", "20").ToFloat())); return; } // Stage.Weight.cs
         if (scene is "transport" or "ship")
         {

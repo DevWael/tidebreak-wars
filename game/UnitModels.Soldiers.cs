@@ -107,7 +107,7 @@ public partial class UnitModels
     private static Vector3 Post(int unit, int n, int of, float apart, Vector3 place, float heading)
     {
         if (of < 2 || unit >= Parade) return place;
-        float angle = (Alone(unit) ? heading : unit * 2.4f) + n * Mathf.Tau / of + 0.5f * Mathf.Sin(unit * 1.3f + n * 2.9f), far = (1.35f + 0.3f * Mathf.Sin(unit * 3.1f + n * 1.7f) + (of > 4 ? 0.5f : 0)) * apart;
+        float angle = (Alone(unit) ? heading : unit * 2.4f) + n * Mathf.Tau / of + 0.5f * Mathf.Sin(unit * 1.3f + n * 2.9f), far = (1.35f + 0.3f * Mathf.Sin(unit * 3.1f + n * 1.7f) + (of > 4 ? 0.5f : of > 2 ? 0.2f : 0)) * apart;
         return new Vector3(place.X + Mathf.Sin(angle) * far, place.Y, place.Z + Mathf.Cos(angle) * far);
     }
 
