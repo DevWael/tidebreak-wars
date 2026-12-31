@@ -105,7 +105,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         {
             if (press.ButtonIndex == MouseButton.Right) Battle.Do(more ? Act.NextType : Act.SameType); else Battle.LookAtSelected();
         }, new Tip(type.Name, T("Click to look there."), more ? Act.NextType : Act.SameType, type.IsBuilding ? null : Profile(type)));
-        PictureBox = frame;
+        PictureBox = Seen(frame);
     }
 
     /// <summary>The name of a building beside its picture. It gets smaller before it is cut. At its end stands the flag, so it keeps free of that.</summary>
