@@ -226,7 +226,7 @@ public partial class SelfTest
     }
 
     /// <summary>What stands beside units and places moves with the view, over the edge of the screen too.</summary>
-    private static bool OnTheLand(CanvasItem on) => on is UnitBars or VentLabels or OrderLines or PlacementView or PlaceLabels;
+    private static bool OnTheLand(CanvasItem on) => on is UnitBars or VentLabels or OrderLines or PlacementView or PlacementWords or PlaceLabels;
 
     /// <summary>A match with bases: every page of the build menu, units and buildings selected, the tooltips, and keys on an Arabic keyboard.</summary>
     private async Task CheckLanguageInBattle(Language.Tongue tongue)

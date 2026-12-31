@@ -27,8 +27,8 @@ void vertex() {
 float outside(vec2 p, float wide, float half_) {
 	float t = clamp((half_ - p.y) / (2.0 * half_), 0.0, 1.0);
 	float shape = wide * sqrt(clamp(t / 0.40, 0.0, 1.0)) * mix(1.0, 0.80, smoothstep(0.7, 1.0, t));
-	float beside = abs(p.x) - shape, ahead = abs(p.y) - half_;
-	return ahead > 0.0 ? length(vec2(max(0.0, abs(p.x) - 0.5 * shape), ahead)) : beside * mix(0.72, 1.0, smoothstep(0.0, 0.3, t));
+	float beside = (abs(p.x) - shape) * mix(0.72, 1.0, smoothstep(0.0, 0.3, t)), ahead = abs(p.y) - half_;
+	return ahead > 0.0 ? length(vec2(max(0.0, beside), ahead)) : max(beside, ahead);
 }
 
 void fragment() {
@@ -42,9 +42,11 @@ void fragment() {
 	// Never as wide everywhere: it gathers in some places, at the bow and at the stern, and is quite gone in others.
 	float ends = smoothstep(0.55, 1.0, abs(at.y) / half_), gathers = smoothstep(0.30, 0.72, texture(sea_foam, vec2(at.y / 46.0 + luck, sign(at.x) * 0.21 + luck * 0.37 + TIME * 0.006)).b + 0.22 * ends);
 	float reach = (mix(0.35, 0.95, swell) * mix(1.0, 1.25, hull.w) + 0.5 * told.r) * mix(0.12, 1.55, gathers);
-	float band = smoothstep(reach, 0.0, off) * smoothstep(-1.5, -0.4, off);
+	// Its rim is never a line: the threads pull it in and out.
+	float torn = off + 1.5 * (0.5 - lace) + 1.3 * (0.5 - pattern.x);
+	float band = smoothstep(reach, 0.0, torn) * smoothstep(-1.5, -0.4, off) * smoothstep(3.4, 2.2, off);
 	// Thick right at the side, torn into threads and bubbles a little farther out.
-	float foam = smoothstep(1.06 - 0.86 * band, 1.62 - 0.80 * band, 0.55 * pattern.x + 0.50 * lace + 0.16 * swell) * smoothstep(0.0, 0.15, band);
+	float foam = smoothstep(1.06 - 0.86 * band, 1.62 - 0.80 * band, 0.55 * pattern.x + 0.50 * lace + 0.16 * swell) * smoothstep(0.0, 0.45, band);
 	// Thin rings go out from it.
 	float ring = smoothstep(0.75, 1.0, sin(off * 2.6 - TIME * 1.4 + luck + pattern.y * 2.0)) * smoothstep(3.4, 0.6, off) * smoothstep(0.1, 0.6, off) * 0.12 * smoothstep(0.25, 0.8, gathers) * smoothstep(0.35, 0.65, lace);
 	// Wet and dark beside the hull, and the body that lies below.

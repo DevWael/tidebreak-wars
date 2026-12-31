@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Takes the same places of every coast at noon, in the evening, at night and in its worst weather, and puts them on one sheet for each coast.
-  tools/inspect_coasts.py FOLDER [COAST ...] [--jobs=2] [--sheets]
-COAST is the name of a file in data/maps. Without a name: all that can be played. --sheets makes only the sheets again.
+  tools/inspect_coasts.py FOLDER [COAST ...] [--jobs=2] [--sheets] [--lacking]
+COAST is the name of a file in data/maps. Without a name: all that can be played. --sheets makes only the sheets again, --lacking takes only the pictures that are not there.
 The places come from the map: the first home and its harbour, the great place in the middle, a shore from near, and the coast from high up;
 the shore and the harbour once more at Flood. It needs the same as tools/look.sh, and Pillow.
 The questions for the judges are in docs/long-run/judge-coasts.md."""
-import concurrent.futures, json, os, pathlib, re, subprocess, sys, tempfile
+import concurrent.futures, json, os, pathlib, re, signal, subprocess, sys, tempfile, time
 from PIL import Image, ImageDraw, ImageFont
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -18,7 +18,7 @@ coasts = {f.stem: json.load(open(f)) for f in sorted((root / 'data/maps').glob('
 coasts = {n: c for n, c in coasts.items() if not c['practice'] and (len(words) == 1 or n in words[1:])}
 SNOW, SAND = ('fjords', 'white-sea', 'estuary'), ('salt-coast', 'nile-delta', 'sunken') # as in WeatherClock.ClimateOf
 TICKS = int(re.search(r'const int TicksPerSecond = (\d+)', ''.join(f.read_text() for f in (root / 'src/Rules').glob('*.cs'))).group(1))
-EBB, FLOOD = 60 * TICKS, 270 * TICKS
+EBB, FLOOD = 60 * TICKS, 242 * TICKS # soon after the sea is full: computers may win on points from 250 seconds on
 
 
 def places(coast):
@@ -39,9 +39,18 @@ def take(job):
     name, hour = job
     out = folder / name / hour
     out.mkdir(parents=True, exist_ok=True)
-    views = ';'.join(f"{tick},{at},{place.replace(' ', '-')},{turn}" for tick, at, turn, place in places(coasts[name]))
+    views = ';'.join(f"{tick},{at},{place.replace(' ', '-')},{turn}" for tick, at, turn, place in places(coasts[name]) if '--lacking' not in sys.argv or not (out / f"{place.replace(' ', '-')}.png").exists())
+    if not views:
+        return
     with tempfile.TemporaryDirectory() as home, open(out / 'log.txt', 'w') as told:
-        subprocess.run(['sh', str(root / 'tools/look.sh'), str(out), views, '1280x720', f"--map={coasts[name]['title']}", '--quality=High', *hours(name)[hour]], stdout=told, stderr=told, env={**os.environ, 'XDG_DATA_HOME': home, 'SMOOTH': '1', 'LIMIT': '1500'})
+        game = subprocess.Popen(['sh', str(root / 'tools/look.sh'), str(out), views, '1280x720', f"--map={coasts[name]['title']}", '--quality=High', *hours(name)[hour]], stdout=told, stderr=told, env={**os.environ, 'XDG_DATA_HOME': home, 'SMOOTH': '1', 'LIMIT': '1500'}, start_new_session=True)
+        wanted, late, began = [out / f"{v.split(',')[4]}.png" for v in views.split(';')], 0, time.time()
+        while game.poll() is None:
+            time.sleep(5)
+            late += 5 if all(f.exists() and f.stat().st_mtime > began for f in wanted) else 0
+            if late > 60: # a short run may wait for ever for its shaders at the end (see Beside.AwaitEngine), long after the last picture
+                os.killpg(game.pid, signal.SIGTERM)
+                game.wait()
     wrong = sorted({line.strip()[:160] for line in (out / 'log.txt').read_text(errors='replace').splitlines() if re.search(r'Exception|SCRIPT ERROR', line)})
     print(name, hour, len(list(out.glob('*.png'))), 'pictures', *wrong, flush=True)
 

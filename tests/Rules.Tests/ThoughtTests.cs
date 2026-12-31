@@ -193,6 +193,32 @@ public class ThoughtTests
         for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] != me && world.TypeOf(i).IsBuilding) world.Health[i] = world.TypeOf(i).Health * 100;
     }
 
+    /// <summary>The second gun took the place of the dome, and hardly anybody built one on a large coast any more.</summary>
+    [Fact]
+    public void A_dome_has_its_place_beside_two_guns()
+    {
+        int with = 0, without = 0;
+        Parallel.For(0, 8, new ParallelOptions { MaxDegreeOfParallelism = 4 }, n =>
+        {
+            bool had = HasDome((ulong)(n / 2 + 1), n % 2 == 0 ? Thought.All : Thought.All & ~Thought.Domes);
+            if (had && n % 2 == 0) Interlocked.Increment(ref with); else if (had) Interlocked.Increment(ref without);
+        });
+        Assert.True(with > without, $"{with} of 4 matches with a dome, {without} without the thought");
+
+        static bool HasDome(ulong seed, Thought thoughts)
+        {
+            var match = new Match(MatchSetup.Teams(seed, "Great Delta", "1v1", BotLevel.Admiral).With("germany", "russia") with { Sea = SeaSpeed.Slow });
+            World world = match.World;
+            for (int p = 0; p < 2; p++) Set(match.BuilderOf(p)!, "_thoughts", thoughts);
+            while (world.Tick < 18 * 60 * Tide.TicksPerSecond && match.Winner < 0)
+            {
+                match.Step();
+                if (world.Tick % 100 == 0 && Enumerable.Range(0, world.Count).Any(i => world.Alive[i] && world.TypeOf(i) is { Dome: > 0, IsBuilding: true })) return true;
+            }
+            return false;
+        }
+    }
+
     /// <summary>Different defences against the ground that one computer ever had, all matches added up.</summary>
     private static int Guns(Thought thoughts)
     {
