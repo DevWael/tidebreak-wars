@@ -121,7 +121,7 @@ void fragment() {
 	vec3 wade = vec3(0.045, 0.370, 0.360), sail = vec3(0.004, 0.150, 0.168), deep = vec3(0.003, 0.034, 0.080);
 	vec3 colour = mix(mix(wade, sail, smoothstep(0.6, 1.6, depth)), deep, 1.0 - exp(-0.27 * max(depth - 2.3 + 0.35 * uneven, 0.0))); // the floor of the sea is full of hills: a harder change would show them as spots
 	colour *= tint;
-	colour *= mix(vec3(1.0), vec3(0.55, 0.62, 0.62), weather_falls.z); // without the sun nothing glows in it
+	colour *= mix(vec3(1.0), vec3(0.20, 0.30, 0.34), weather_falls.z); // without the sun nothing glows in it
 	if (night.x > 0.0) colour = mix(colour, vec3(dot(colour, vec3(0.2, 0.5, 0.3))) * vec3(0.50, 0.78, 1.02), 0.72 * night.x);
 	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.5, 0.2))) * vec3(0.70, 1.12, 1.12) + 0.004, 0.30 * weather_falls.z); // the sea has the colour of the sky
 	// Light shines through a crest, most where it leans towards the eye, and the valley behind it is dark: so one sees the waves from far above, also under a grey sky.
@@ -187,7 +187,7 @@ void fragment() {
 	foam = clamp(foam, 0.0, 1.0);
 	// Water full of bubbles is pale: under foam, around it, and for a while where a ship went.
 	float churned = clamp(max(0.75 * much, trail_here.g), 0.0, 1.0) * smoothstep(0.25, 1.4, depth);
-	colour = mix(colour, (vec3(0.045, 0.27, 0.27) + 0.3 * colour) * mix(vec3(1.0), tint, 0.7) * (1.0 - 0.75 * night.x), 0.40 * churned * (0.6 + 0.4 * grain));
+	colour = mix(colour, (vec3(0.045, 0.27, 0.27) + 0.3 * colour) * mix(vec3(1.0), tint, 0.7) * (1.0 - 0.75 * night.x), 0.40 * churned * (0.6 + 0.4 * grain) * (1.0 - 0.8 * weather_falls.z));
 	// Thin at its edge and thick where there is much of it, with a side in the light and a grey one: so it lies on the water and is no paint.
 	float most = max(max(much, horses), trail_here.g), heap = smoothstep(0.0, 0.50, grain - 1.0 + most), thick = smoothstep(0.25, 1.0, foam) * mix(0.35, 1.0, heap);
 	float lump = clamp((threads_near.g - 0.5) * 0.5 + (bubbles - lace) * 0.35 + 1.2 * (lean.x + lean.y), -0.35, 0.30);
