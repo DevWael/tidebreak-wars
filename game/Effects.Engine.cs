@@ -188,7 +188,7 @@ public partial class Effects
         {
             Vector2 corner = (n switch { 0 => Vector2.Zero, 1 => Vector2.Right, 2 => Vector2.Down, 3 => Vector2.One, _ => new Vector2(0.5f, 0) }) * size;
             Vector3 from = camera.ProjectRayOrigin(corner), way = camera.ProjectRayNormal(corner);
-            float far = way.Y < -0.05f ? Math.Min(from.Y / -way.Y, 1200) : 1200;
+            float far = way.Y < -0.05f ? Math.Clamp(from.Y / -way.Y, 0, 1200) : 1200; // never behind a camera that is under the ground
             var at = new Vector2(from.X + way.X * far, from.Z + way.Z * far);
             (least, most) = (least.Min(at), most.Max(at));
             // And the air over it, as high as aircraft fly: they stand in front of ground that is much farther away.
