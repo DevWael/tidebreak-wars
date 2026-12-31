@@ -44,7 +44,19 @@ At Low: looks 13.7 to 10.9 in the base, 25 to 19.8 in the storm, and 376 to 263 
 
 **The same picture:** the calm base with and without the first three is 0.09 of 255 apart on average, all of it behind glass or in something that moves. Glow looked the same by day; a battle cannot be compared point by point, because its smoke falls by chance.
 
-**Dearer than in 0.28:** soft carpets of weed at the shore, 7 looks for each of their points, on a quarter of the battle. The wakes covered twice as much; that is gone.
+**After the living vehicles, the rich land and the new sea were joined** (the same evening, High):
+
+| Scene | Looks before them | With them | Now | See-through layers | Triangles | Drawings |
+| --- | --- | --- | --- | --- | --- | --- |
+| Calm base | 18.7 | 18.4 | 18.4 | 0.24 to 0.24 | 389,000 to 319,000 | 416 to 389 |
+| Battle of 300 | 31.3 | 32.2 | 31.1 | 1.48 to 1.67 | 848,000 to 830,000 | 337 to 303 |
+| Storm at night | 36.8 | 37.6 | 36.3 | 1.46 to 1.63 | 849,000 to 832,000 | 314 to 281 |
+| Village | 18.9 | 18.3 | 18.3 | 0.10 to 0.11 | 687,000 to 475,000 | 701 to 609 |
+
+- **What they cost in a battle:** mud and dust on the vehicles 0.55 looks, the wet line where a hull meets the sea 0.56, more marks on the sea 0.2, wider wakes 0.16. The village got cheaper, because small things of the land are no longer drawn from far away.
+- **What was saved again:** the wakes (1.57 to 0.82), the line at the hulls (0.56 to 0.29) and the craters (0.44 to 0.34) worked out light for points of which nothing is seen. Such a point ends now as soon as that is known. What is left out is less than 0.3 % opaque, below one step of the screen.
+- **Weed carpets** end in the same way, and under more than 3.3 m of water, where the sea hides them, they end before their first look. For each of their points in the village 5.1 looks and not 6.9; 4.8 in the battle, where they are 1.2 of 31.
+- What is still dear: the ground (12 to 16 looks for each point of the picture) and the water (8 to 11 in a battle at sea).
 
 ### Shade that is kept: not done
 
@@ -181,6 +193,8 @@ The fog and the tracks only work on what changes now. That helps small maps too:
 Until December 28 a match on a map for eight took 4 to 8 s to load. What it takes since then:
 
 ### From START to the first picture
+
+**Memory on the way to another map, December 31, 2026.** Great Delta after Salt Coast asked for 1,395 to 1,447 MB, and 1,250 is the limit. The plan of the richer land (189 MB) and the waves (107 MB) had made lists again and again. Each part of the loading says now how much it asks for (`LoadClock.cs`, `--loads`). The plan keeps one byte for each cell and shares its lists, and the waves write into the memory of the step before: 94 and 85 MB, 1,195 MB in all. The plans of all 13 maps are the same as before (`--landmap=FOLDER` prints a fingerprint of each). The objects of the engine were over their limit of 9,000 too (11,269), because each of some two thousand groups of fences and bales was a node. `LandView.cs` gives them to the renderer itself: 8,391. The time is the same within what two runs differ, 5.4 to 6.0 s for Great Delta on a machine of the cloud.
 
 December 28, 2026, in the cloud: four processors, no graphics card, an optimised build, both versions in turn on the same machine. "World" is from START to the moment when the world of the match stands, before the first picture. How it works and how to measure it: [quick.md](quick.md).
 
