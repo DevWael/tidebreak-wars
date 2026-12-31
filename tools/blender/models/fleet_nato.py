@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import details as d  # noqa: E402
 import naval as n  # noqa: E402
 import paints  # noqa: E402
+import wear  # noqa: E402
 import model_parts as parts  # noqa: E402
 from fleet_soviet import ship  # noqa: E402
 from make_models import UP, noise, smooth, unit  # noqa: E402
@@ -198,6 +199,7 @@ def body(form, square=1.0, count=16):
 def moray():
     """The hunter: an eel of dark rubber. A line of light runs along its flanks, gills open where the torpedoes wait, and a crest in the colour of the side runs down its back."""
     m = ship(1024, 32)
+    m.worn = wear.ship(rust=0.45, salt=0.8, tone=0.18)
     axis = 2.17
     form = [(-11.0, 0.62, 2.72, 1.62), (-9.6, 1.02, 3.10, 1.18), (-7.6, 1.55, 3.42, 0.62), (-5.0, 1.98, 3.66, 0.18), (-1.5, 2.16, 3.76, 0.0), (2.5, 2.18, 3.80, 0.0), (5.6, 2.02, 3.74, 0.10), (8.0, 1.64, 3.50, 0.42), (9.8, 1.14, 3.12, 0.92), (10.9, 0.62, 2.72, 1.42), (11.35, 0.22, 2.36, 1.86)]
     rings = body(form, 0.92)

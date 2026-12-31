@@ -99,12 +99,16 @@ void fragment() {
 	colour = mix(colour, (0.62 * dot(colour, vec3(0.3, 0.6, 0.1)) + 0.058) * vec3(1.12, 1.0, 0.82), 0.60 * yard);
 
 	// What the sea leaves when it goes: dark sand that shines like a mirror and dries in patches, rills that run after it, pools in the hollows.
-	float wet = smoothstep(wet_line + 0.05, wet_line - 0.04, height + 0.12 * uneven + 0.05 * specks), damp = wet, film = 0.0;
+	float wet = smoothstep(wet_line + 0.05, wet_line - 0.04, height + 0.12 * uneven + 0.05 * specks), damp = wet, film = 0.0, ripple = 0.0;
 	if (height < 3.7 && height > level - 0.4) {
-		vec2 stays = full ? texture(low_map, at).rg : vec2(0.0);
+		vec4 stays = full ? texture(low_map, at) : vec4(0.0, 0.0, 0.5, 0.5);
 		float gone = height - damp_line, even = smoothstep(0.88, 0.99, up.y);
 		damp = max(wet, 0.62 * smoothstep(0.35, -0.35, gone + 0.9 * uneven + 0.7 * specks + 9.0 * p.high - 0.5 * stays.r));
 		float rill = smoothstep(0.18, 0.70, stays.r) * smoothstep(1.3, 0.2, gone), pool = smoothstep(0.10, 0.34, stays.g - 0.45 * max(gone, 0.0)) * smoothstep(1.4, 0.6, gone) * even;
+		// The last water runs to the sea: small waves go down the channels. The map knows how far each place has to run (SeaField.cs), as a turn.
+		vec2 turn = stays.ba * 2.0 - 1.0;
+		float hurry = TIME * 2.4 + 6.0 * uneven;
+		ripple = dot(turn, vec2(cos(hurry), -sin(hurry))) * rill * (1.0 - pool) * smoothstep(level - 0.02, level + 0.08, height) * close;
 		film = max(max(rill * 0.8, pool), wet * even * 0.62 * smoothstep(0.05, -0.17, 1.5 * uneven + 0.45 * specks + 11.0 * p.high + 0.5 * (shade - 1.0) - 0.35 * stays.r)); // large calm sheets with a soft edge: with more specks it looks like camouflage
 		film *= 1.0 - smoothstep(0.006, 0.018, p.high); // stones stand out of the water, and it stays in ripples and cracks
 		damp = max(damp, max(rill, pool));
@@ -210,6 +214,7 @@ void fragment() {
 		vec3 way = normalize(place - CAMERA_POSITION_WORLD), lean = normalize(vec3(up.x + (detail.r - 0.5) * 0.10, up.y, up.z + (detail.g - 0.5) * 0.10));
 		float flat_look = 1.0 - clamp(dot(lean, -way), 0.0, 1.0), path = max(dot(lean, normalize(glitter.xyz - way)), 0.0);
 		vec3 light = sky_in(way, lean) * vec3(0.78, 0.98, 1.20) * (0.20 + 1.60 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * night.x) + vec3(1.0, 0.93, 0.78) * 0.16 * pow(path, 70.0) * glitter.w * sun * (1.0 - night.x);
+		light *= 1.0 + 0.38 * ripple * abs(ripple) + 0.10 * ripple; // short bright crests, long calm valleys
 		if (night.x > 0.0) light += 0.75 * lamps(place.xz + way.xz / max(length(way.xz), 0.1) * 6.0) + mix(MOON, EVENING, night.y) * night.z * 0.07 * pow(max(dot(lean, normalize(night_moon.xyz - way)), 0.0), 60.0);
 		EMISSION += light * film * mix(0.35, 1.0, fog.y) * (1.0 - mist) * (1.0 - covered);
 	}

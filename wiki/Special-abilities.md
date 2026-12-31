@@ -11,7 +11,7 @@ They work for some seconds and then need a rest.
 | Ability | Who has it | What it does | Again | By itself |
 | --- | --- | --- | --- | --- |
 | **Afterburner** | [Kestrel](Kestrel), [Swallow](Swallow), [Dragon Kite](Dragon-Kite) | 60% faster for 5 seconds | every 35 s | yes |
-| **Cover Tracks** | [Hacker](Hacker), [Codebreaker](Codebreaker) | Nobody finds the hacker for 10 seconds | every 55 s | yes |
+| **Cover Tracks** | [Hacker](Hacker), [Codebreaker](Codebreaker) | Only those close by find the hacker for 10 seconds | every 55 s | yes |
 | **Curtain Up** | [Illusionist](Illusionist) | Makes 3 copies of units nearby for 25 seconds | every 70 s | yes |
 | **Drop Crate** | [Stork](Stork) | Friends nearby load 30% faster for 30 seconds | every 41 s | yes |
 | **Eruption** | [Domna](Domna) | Burning rocks fall on the enemy for 5 seconds | every 65 s | yes |

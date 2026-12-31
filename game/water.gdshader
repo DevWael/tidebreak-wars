@@ -29,6 +29,7 @@ uniform vec3 held_from;         // where the light began, x and z, and how far i
 uniform float loose;            // 0: the ice carries tanks, 1: only drifting floes are left
 const float SHARP = -0.3; // the pictures are not filtered at an angle, which would cost twice as much: this keeps them as crisp
 uniform float rush;             // how hard the rising sea comes in, 0 to 1
+uniform float turned_tide;      // how plain the line of foam is that lies on the sea after the tide has turned, 0 to 1
 uniform float last_wave = -9.0; // over which depth its last great wave stands now, in m
 varying vec3 place;
 
@@ -108,7 +109,7 @@ void fragment() {
 			roller = max(roller, smoothstep(0.05, 0.4, rush) * vec3(smoothstep(-1.0, 0.6, past) * smoothstep(8.0, 3.0, past), smoothstep(2.0, 6.0, past) * exp(-max(past, 0.0) / 24.0), 1.5 * step(-1.5, past) * exp(-max(past, 0.0) / 9.0) - 1.1 * step(past, -1.5) * exp((past + 1.5) / 5.0)));
 		}
 		if (!full) roller.y *= 0.3; // the one picture of foam that Low looks at would show as a grid
-		lean += inland * roller.z * 0.60;
+		lean += inland * roller.z * 0.60 * smoothstep(0.36, 0.14, shape.g); // not at a cliff: it falls evenly within each metre of the map, and showed as blue blocks
 	}
 	vec3 ridge = vec3(0.0); // of the shock of a blast
 	if (shock_one_sea.z + shock_two_sea.z > 0.0) {
@@ -135,6 +136,13 @@ void fragment() {
 	float cover = mix(0.10, 0.60, smoothstep(0.0, 0.92, depth));
 	cover = mix(cover, 0.96, smoothstep(0.95, 1.55, depth)) + 0.04 * smoothstep(1.7, 3.1, depth) /* deeper than 3.3 m the ground is not worked out: see ground.gdshader */;
 
+	if (OUTPUT_IS_SRGB) colour = 1.7 * colour + vec3(0.001, 0.010, 0.017); // the simple renderer mixes light otherwise, and deep water came out black
+
+	// The tongue that runs up the beach is a thin film: one sees it by the sky in it. It runs back, and the wet sand below comes out.
+	float film = smoothstep(0.03, -0.03, low) * smoothstep(0.0, 0.035, depth);
+	cover = max(cover, 0.42 * film);
+	colour = mix(colour, vec3(0.030, 0.042, 0.045), film);
+
 	// Foam: lace along the shore that comes and goes, waves rolling in, whitecaps far out, and what ships leave behind.
 	// What the pattern lies on is pushed to and fro by the waves.
 	vec2 drifting = uv + slow_lean * 3.0 + runs * strong * 0.8 * sin(6.2832 * tongue.y);
@@ -144,12 +152,13 @@ void fragment() {
 	float aged = fract(tongue.y - 0.06 + 0.15 * (0.5 - patches) + 0.09 * (0.5 - bubbles)); // the age of this wave for its foam: ahead here, behind there, so that nothing ends in a straight line
 	// The edge itself: a white rim while a tongue runs up. When it slides back its foam stays behind, gets holes, is threads and is gone.
 	float fresh = smoothstep(0.40, 0.10, tongue.y), old = smoothstep(0.02, 0.2, aged) * (1.0 - aged), lively = smoothstep(0.0, 0.3, swell.y);
-	float much = smoothstep(0.9 + 0.9 * tongue.z * patches, 0.0, shore) * (0.45 + 0.65 * fresh);
+	float much = smoothstep(0.5 + 1.3 * tongue.z * patches, 0.0, shore) * (0.10 + 0.85 * fresh * (0.4 + 0.6 * lively) + 0.35 * patches);
 	much = max(much, smoothstep(3.6 + 2.6 * tongue.z, 0.4, beach) * (0.16 + 0.72 * old * (0.35 + 0.65 * lively)));
 	// Breakers: a crest falls over where the water is not much deeper than the wave is high. In front it is white, behind it leaves a field that breaks up.
 	float breaks = smoothstep(high * 2.6, high * 1.1, depth) * smoothstep(0.03, 0.22, low) * smoothstep(0.06, 0.28, strong);
 	if (breaks > 0.0) {
-		float parts = smoothstep(0.24, 0.60, tongue.w + 0.30 * strong); // no crest breaks everywhere at once
+		float whole = fract(sin(mod(floor(swell.x), 97.0) * 12.99) * 437.6); // waves come in sets: some crests are great, others hardly break, so the rows are not all alike
+		float parts = smoothstep(0.24, 0.60, tongue.w + 0.30 * strong + 0.42 * (whole - 0.55)) * mix(0.55, 1.0, whole); // and none breaks everywhere at once
 		float ragged = tongue.y - 0.06 + 0.15 * (0.5 - patches) + 0.09 * (0.5 - bubbles); // here it is ahead, there behind
 		float front = smoothstep(-0.02, 0.012, ragged) * smoothstep(0.17, 0.06, ragged), trail = smoothstep(0.02, 0.09, ragged) * exp(-2.3 * tongue.y);
 		much = max(much, breaks * parts * max(1.15 * front, 0.80 * trail));
@@ -162,6 +171,11 @@ void fragment() {
 	if (wall > 0.0) {
 		float reach = 2.5 + 8.0 * strong * (0.5 + patches);
 		much = max(much, wall * (0.40 + 0.62 * exp(-2.4 * aged) * smoothstep(0.0, 0.06, aged)) * pow(clamp(1.0 - max(beach, 0.0) / reach, 0.0, 1.0), 0.8));
+	}
+	// Where the tide turned, the water that goes and the water that comes meet: a long crooked line of foam off the shore, that gets gaps and goes.
+	if (turned_tide > 0.0 && full) {
+		float off_line = (low - 2.3 - 0.9 * uneven - 0.5 * (patches - 0.5)) / max(shape.g, 0.07); // m from it
+		much = max(much, turned_tide * (0.60 * exp(-off_line * off_line * 0.45) + 0.34 * exp(-abs(off_line + 3.0) * 0.35)) * smoothstep(0.20, 0.62, patches + 0.25 * uneven));
 	}
 	much = min(much, 0.90); // there are always holes
 	float foam = max(froth(much, grain), 0.42 * froth(1.40 * much, grain)) * smoothstep(0.0, 0.25, much); // and around it a thin film of bubbles
@@ -227,7 +241,7 @@ void fragment() {
 	// The sky lies on the water as in a mirror, most of it far away and where a wave leans back. Made here, because a real reflection turns
 	// calm water white. Clouds are in it too, and the sun, broken into sparks.
 	vec3 up = normalize(vec3(lean.x, 1.0, lean.y));
-	float flat_look = 1.0 - clamp(dot(up, -way), 0.0, 1.0), mirror = (0.022 + 0.42 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * weather_falls.x);
+	float flat_look = 1.0 - clamp(dot(up, -way), 0.0, 1.0), mirror = (0.022 + 0.30 * film + 0.42 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * weather_falls.x);
 	vec3 sky = sky_in(way, up);
 	float sun = cloud_shade.z > 0.0 ? 1.0 - 0.50 * cloud_shade.z * smoothstep(0.10, 0.95, textureLod(cloud_map, (uv + cloud_shade.xy) * cloud_shade.w, 4.5).g) : 1.0; // softer than on land: water is lit from inside, too
 	float above = 0.4;
@@ -239,7 +253,7 @@ void fragment() {
 	vec3 half_way = normalize(glitter.xyz - way);
 	float path = max(dot(normalize(vec3(lean.x * 0.75, 1.0, lean.y * 0.75)), half_way), 0.0);
 	float point_of = pow(path, 700.0); // with HDR the heart of a spark is as bright as the screen can be, and no spark gets larger
-	float spark = (0.050 * pow(path, 50.0) + 0.32 * point_of * smoothstep(0.35, 0.9, bubbles) * (1.0 + 12.0 * over_white * step(400.0, VIEWPORT_SIZE.x) * point_of * point_of)) * glitter.w * sun;
+	float spark = (0.034 * pow(path, 50.0) + 0.32 * point_of * smoothstep(0.35, 0.9, bubbles) * (1.0 + 12.0 * over_white * step(400.0, VIEWPORT_SIZE.x) * point_of * point_of)) * glitter.w * sun;
 
 	colour = mix(mix(colour, mix(vec3(0.40, 0.58, 0.60), vec3(0.76, 0.82, 0.83), thick) * (0.84 + lump), foam * mix(0.65, 1.0, thick)), ice, iced) * dim * sun;
 	foam = max(foam, iced);
@@ -281,4 +295,10 @@ void fragment() {
 	ROUGHNESS = mix(0.12, 0.8, foam);
 	SPECULAR = mix(0.4, 0.2, foam);
 	}
+}
+
+// Water is lit from inside too: the shadow of a rock or a ship on it is soft and never deep, and does not cut foam into blue pieces.
+void light() {
+	float lit = LIGHT_IS_DIRECTIONAL ? mix(0.50, 1.0, ATTENUATION) : ATTENUATION;
+	DIFFUSE_LIGHT += clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * lit * LIGHT_COLOR / PI;
 }

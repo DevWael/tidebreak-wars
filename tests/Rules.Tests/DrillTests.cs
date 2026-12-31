@@ -71,7 +71,8 @@ public class DrillTests(ITestOutputHelper output)
     [Fact]
     public void Jets_on_one_target_do_not_fly_inside_each_other()
     {
-        (DrillResult now, DrillResult before) = Both("flyer", "kestrel", 12);
+        // Afterburner, which crews use by themselves now, spreads them too: so before is without both.
+        DrillResult now = Drill.Run("flyer", "kestrel", 12)!, before = Drill.Run("flyer", "kestrel", 12, without: Wit.Queues | Wit.Obeys)!;
         Assert.True(now.Inside * 3 < before.Inside, $"{now.Inside:F1} s, before {before.Inside:F1}");
     }
 
