@@ -17,9 +17,12 @@ public sealed partial class NuclearBlast : Node3D
     private readonly OmniLight3D _light = new() { OmniRange = 420, OmniAttenuation = 0.45f, LightColor = new Color("ffb070"), ShadowEnabled = false, LightSpecular = 0.2f, ShadowBias = 0.15f, ShadowNormalBias = 1.5f, ShadowBlur = 0.4f };
     private readonly NuclearSky _sky;
     private readonly Spot _shock;
-    private readonly Vector3 _place;
-    private readonly float _size, _born;
-    private readonly bool _wet, _pale;
+    private Vector3 _place;
+    private readonly float _size;
+    private float _born;
+    private bool _wet;
+    private readonly bool _pale;
+    private readonly MultiMeshInstance3D _body;
     private readonly Effects _effects;
     private readonly Terrain _terrain;
     private float _torn, _flung;
@@ -37,10 +40,26 @@ public sealed partial class NuclearBlast : Node3D
         var random = new Random((int)(place.X * 31 + place.Z));
         for (int n = 0; n < All; n++) _puffs[n] = new Puff(random.NextSingle() * Mathf.Tau, random.NextSingle() * Mathf.Tau, Mathf.Sqrt(random.NextSingle()), 0.75f + 0.5f * random.NextSingle(), random.NextSingle());
         _cloud = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = Effects.PuffPaint() }, InstanceCount = All, VisibleInstanceCount = 0 };
-        AddChild(new MultiMeshInstance3D { Multimesh = _cloud, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(place - new Vector3(150, 20, 150), new Vector3(300, 220, 300)) });
+        AddChild(_body = new MultiMeshInstance3D { Multimesh = _cloud, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(place - new Vector3(150, 20, 150), new Vector3(300, 220, 300)) });
         AddChild(_shock = new Spot(terrain, Spot.Kind.Shock, new Color(pale ? "d5e8ff" : "ffe9cf")));
         AddChild(_light);
         AddChild(_sky = new NuclearSky(size, random.Next(1000)));
+    }
+
+    /// <summary>Making one takes long, so it is made while its missile still flies: unseen, and once drawn, so that nothing is new when it hits.</summary>
+    public static NuclearBlast Ahead(Terrain terrain, Effects effects, Vector3 place, float size, bool pale, float now)
+    {
+        var made = new NuclearBlast(terrain, effects, place, size, now, true, pale) { Visible = false, _sent = true };
+        made.Show(now + 0.3f, -100, place + new Vector3(0, 90, 60), 0);
+        made._sent = false;
+        return made;
+    }
+
+    /// <summary>It hits.</summary>
+    public void Strike(Vector3 place, float born, bool wet)
+    {
+        (_place, _born, _wet, Visible) = (place, born, wet, true);
+        _body.CustomAabb = new Aabb(place - new Vector3(150, 20, 150), new Vector3(300, 220, 300));
     }
 
     private static float Grow(float from, float to, float age, float time) => to + (from - to) * Mathf.Exp(-age / time);

@@ -46,13 +46,13 @@ public sealed partial class StrikeMarks : MultiMeshInstance3D
     /// <summary>Burnt and thrown earth around the place of a great blow. It stays.</summary>
     /// <param name="size">How far the last rays of it reach, in m.</param>
     /// <param name="hot">0 to 1: how much it glows at first.</param>
-    public void Blast(Vector3 place, float size, float now, float hot = 1)
+    public void Blast(Vector3 place, float size, float now, float hot = 1, float washed = Dry)
     {
         // A second one in the same place makes no new sheet, or the ground would get blacker each time and the older ones would be pushed out.
         int old = _blasts.FindIndex(b => b.Size >= size * 0.8f && new Vector2(b.Place.X - place.X, b.Place.Z - place.Z).Length() < b.Size * 0.3f);
-        if (old >= 0) { _blasts[old] = _blasts[old] with { Born = now, Washed = Dry }; return; }
+        if (old >= 0) { _blasts[old] = _blasts[old] with { Born = now, Washed = washed }; return; }
         if (_blasts.Count == MostBlasts) _blasts.RemoveAt(0); // the oldest
-        _blasts.Add(new Mark(Kind.Blast, place, size, now, ForEver, GD.Randf() * Mathf.Tau, hot));
+        _blasts.Add(new Mark(Kind.Blast, place, size, now, ForEver, GD.Randf() * Mathf.Tau, hot, washed));
     }
 
     /// <summary>All of it for a save and for who comes late, in mm, ticks and small parts.</summary>

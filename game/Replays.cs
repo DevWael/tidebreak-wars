@@ -55,6 +55,8 @@ public sealed class Showing : IDisposable
     public readonly Timeline Timeline;
     /// <summary>The ships that went down so far in the match that runs ahead.</summary>
     public readonly SunkList Sunken;
+    /// <summary>And where the ground was burnt so far.</summary>
+    public readonly BurntList Burnt;
     /// <summary>The team whose sight is shown, or -1 for everything.</summary>
     public int Eyes = -1;
     /// <summary>The place on the line where the player wants to go, while the way there is being made, or -1.</summary>
@@ -79,13 +81,14 @@ public sealed class Showing : IDisposable
     /// <param name="from">See <see cref="Timeline"/>.</param>
     public Showing(ReplayHead head, Tape tape, bool onlyOwn = false, Action<Match>? watch = null, byte[]? from = null, IEnumerable<Sunk>? before = null)
     {
+        BurntList burnt = Burnt = new();
         SunkList sunken = Sunken = new(before); // what had sunk before it begins
-        (Head, Tape, OnlyOwn, Timeline) = (head, tape, onlyOwn, new Timeline(tape, watch: match => { sunken.Note(match); watch?.Invoke(match); }, from: from));
+        (Head, Tape, OnlyOwn, Timeline) = (head, tape, onlyOwn, new Timeline(tape, watch: match => { sunken.Note(match); burnt.Note(match); watch?.Invoke(match); }, from: from));
         if (onlyOwn) Eyes = tape.Setup.Players[head.Me].Side;
     }
 
     /// <summary>The same match once more, with what another showing of it has already played.</summary>
-    public Showing(Showing other) => (Head, Tape, OnlyOwn, Timeline, Eyes, _lent, Sunken) = (other.Head, other.Tape, other.OnlyOwn, other.Timeline, other.Eyes, true, other.Sunken);
+    public Showing(Showing other) => (Head, Tape, OnlyOwn, Timeline, Eyes, _lent, Sunken, Burnt) = (other.Head, other.Tape, other.OnlyOwn, other.Timeline, other.Eyes, true, other.Sunken, other.Burnt);
     private readonly bool _lent;
 
     /// <summary>The player wants to see another moment.</summary>
