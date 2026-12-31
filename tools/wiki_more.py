@@ -25,7 +25,7 @@ def home():
     own = words("Home")
     borrow("menu/home.webp", "home.webp")
     out = ["# Tidebreak Wars", "", picture("home.webp", "The sea comes in: a tank on the last wet sand, and the warship that takes over"), "", own.get("", ""), ""]
-    start = [(t, note) for t, note in (("First match", "New to the game? Start here"), ("The sea", "How the tide works and what it does to your units"), ("Coasts", "The maps, seen from above at low and high water"), ("Ways to play", "Skirmishes, survival, missions and playing with friends"), ("Tips", "For when Easy has become easy"), ("Keys", "Keyboard, mouse and controller controls"), ("Questions", "The things people get stuck on")) if t in OTHERS]
+    start = [(t, note) for t, note in (("First match", "New to the game? Start here"), ("The sea", "How the tide works and what it does to your units"), ("Coasts", "The maps, seen from above at low and high water"), ("Ways to play", "Skirmishes, survival, missions and playing with friends"), ("Tips", "What to learn once you can beat Easy"), ("Keys", "Keyboard, mouse and controller controls"), ("Questions", "The things people get stuck on")) if t in OTHERS]
     if start:
         out += ["## Getting started", "", "| | |", "| --- | --- |", *(f"| **{to(t)}** | {note} |" for t, note in start), ""]
     out += ["## The ten countries", "", f"**{to('NATO')}:** " + ", ".join(to(COUNTRIES[c['id']]) for c in table("countries") if c["union"] == "nato") + ".", "",

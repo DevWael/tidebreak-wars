@@ -1,4 +1,4 @@
-Tidebreak Wars is a strategy game about fighting over a coast while the tide goes in and out. You build a base, earn money and send tanks, ships and aircraft at the other side, against the computer or with friends.
+Tidebreak Wars is a strategy game about fighting over a coast while the tide goes in and out. You build a base, earn money and send tanks, ships and aircraft at the enemy. You can play against the computer or with friends.
 
 At low water the sea bed is dry and tanks can drive straight across it. A few minutes later the same ground is under three metres of water and belongs to the ships, so a good part of any match is spent working out what you can still do before the tide turns.
 

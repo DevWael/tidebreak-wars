@@ -41,7 +41,7 @@ Most turrets need power. Check the number next to the lightning symbol. If that'
 It has run aground. It can still shoot, but you'll have to wait for the water.
 
 **Why did my tanks drown?**
-They'd been told to hold their ground, or were locked in place by an ability, or their way back had already flooded. [[The sea]] explains how to avoid it.
+Usually because they'd been told to hold their ground, or because their way back had already flooded. [[The sea]] explains how to avoid it.
 
 **I can't find the enemy.**
 Look at the start positions on the map before the match. Then send something fast, because everything stays hidden until you've been there.
@@ -50,7 +50,7 @@ Look at the start positions on the map before the match. Then send something fas
 You may have lost an extractor or a gold truck. Gold fields also get thinner as you mine them and only grow back slowly.
 
 **I've lost my main building. Is that it?**
-Not if you still have something that builds units, such as a factory, a barracks or a dock. You can order a new main building near what's left of your base, and you don't need anything else for it except the money.
+Not if you still have a factory, a barracks or a dock. You can order a new one near what's left of your base.
 
 **What's a base vehicle?**
 A main building on wheels: the [[Base Carrier]] or the [[Crawling Bastion]]. As long as someone has one, they aren't beaten.
@@ -64,7 +64,7 @@ Press **Alt + W** and click a straight piece of it. For 75 it becomes a gate, wh
 ## Playing with friends
 
 **How do we join the same match?**
-One person chooses PLAY TOGETHER and OPEN A MATCH, and the others choose PLAY TOGETHER and JOIN. This works as it is when you're all on the same network.
+One person chooses PLAY TOGETHER and OPEN A MATCH, and the others choose PLAY TOGETHER and JOIN. If you're all on the same network, that's all you need to do.
 
 **The match doesn't show up in the list.**
 Type in the address shown at the bottom of the host's screen. On a Mac, also check that the game is allowed to find devices on your local network.
@@ -81,4 +81,4 @@ They can watch after about half a minute of loading. If everybody agrees, they c
 The tables are made from the game's own data, for the version named at the bottom of the page.
 
 **I've found a mistake.**
-Please tell us. It's most likely in the text and not in the tables.
+Please tell us. It's more likely to be in the text than in the tables.
