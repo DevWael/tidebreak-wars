@@ -102,6 +102,40 @@ Only the Furnace and the Crawling Bastion reach the goal of 8 from near. What th
 
 On sand and snow the coats hold. The fire of the Gun Truck went back over its cab, because its guided shells fly like rockets; now it leaves the barrel forward.
 
+## New shapes
+
+After the coats, 14 vehicles got new shapes where the judge had found them crude. The ten with the lowest marks from near have one thing each that changes the outline.
+
+- **What was crude**: the horns of the Longhorn have rings, windings and points that glow, those of the Markhor are wound around a keel. The legs of the Strider and the Workshop Walker have joints, rams and feet. Six people sit in the Sea Tigers, with knees, vests and weapons. The Turtle has a skull of plates, lamps for eyes, a jaw on a hinge, and shoulders. The drums of the Icebreaker are ice behind iron, with valves.
+- **New in the outline**: Sun Chariot (long and short rays, a driver), Sea Tigers (an arch with the radar), Skiff Lancer (an arch over the cabin, fingers of rubber), Lightkeeper (doors around the light), Strider (guards over the knees, three toes), Markhor (higher horns), Magnet Crane (hook, chains, a hanging cable), Icebreaker (a mast with a crow's nest), Crossing Rig (two ramps), Indus (prows that curl up).
+- **Windows with depth**: `lit_house` sets the light back behind posts and puts people before it. For every lit pane the shader also follows the look on to a wall 75 cm behind it (`room_behind`), which costs no picture and no triangle.
+- `gear.py` has the parts for more: `horn`, `ram`, `joint`, `chain`, `commando`, `bust`.
+
+![Before and now: Longhorn, Sea Tigers, Icebreaker, Indus](long-run/skins-shapes.jpg)
+
+A third fresh judge saw them blind on the same ground. "Before" is the new coat on the old shape. The new shape was preferred 14 times out of 14: near from 5.2 to 6.5 on average, from above from 6.5 to 6.8. Each judge has a scale of its own, so these marks do not compare with the tables above.
+
+| | Near, before | Near, now | From 205 m, before | From 205 m, now |
+| --- | --- | --- | --- | --- |
+| Longhorn | 5 | 7 | 6 | 7 |
+| Markhor | 5 | 6 | 5 | 5 |
+| Strider | 5 | 6 | 7 | 7 |
+| Workshop Walker | 6 | 6 | 7 | 7 |
+| Sea Tigers | 3 | 6 | 6 | 6 |
+| Turtle | 6 | 7 | 8 | 8 |
+| Icebreaker | 4 | 7 | 7 | 7 |
+| Crossing Rig | 5 | 6 | 6 | 7 |
+| Drone Truck | 6 | 7 | 6 | 6 |
+| Sun Chariot | 5 | 6 | 7 | 7 |
+| Skiff Lancer | 6 | 7 | 7 | 7 |
+| Lightkeeper | 6 | 7 | 6 | 7 |
+| Magnet Crane | 6 | 7 | 7 | 7 |
+| Indus | 5 | 6 | 6 | 7 |
+
+**Changed after this judge, seen by no judge**: a hook on the crane of the Crossing Rig, rams under the drones, a driver for the Sun Chariot, round ends on the floats of the Indus, tighter plates at the legs of the Strider, dimmer rooms.
+
+**Open**: the amber panes of the Workshop Walker still look flat. The dark glass of the cabs (Markhor, Magnet Crane, Skiff Lancer) shows nobody. The horns of the Markhor are smooth blue. The goal of 8 from near is not reached by any of the 14.
+
 ## What it costs
 
 | | Before | Now |
