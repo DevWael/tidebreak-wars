@@ -101,10 +101,10 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
             Lights(power, type);
             Color light = ready && own ? Good : Hovers(half) ? Ink : Quiet, whose = Sides.Many ? Sides.Colour(power.Team) : IsFriends(power) ? Good : Bad;
             if (own && Battle.Aiming == type) Part(this, half.Grow(-3), Kit.Lit);
-            Icon(this, IconOf(type), new Vector2(half.Position.X + 15, half.GetCenter().Y), 20, own ? light : whose);
+            Icon(this, IconOf(type), new Vector2(half.Position.X + 14, half.GetCenter().Y), 19, own ? light : whose);
             string time = TimeOf(power);
-            Plain(this, new Vector2(half.Position.X + 28, half.GetCenter().Y + 6), time, Menu.Letters(time, Kit.Text, 34, Title, true), own && power.Held ? Bad : own ? light : Ink, font: Title);
-            if (!own) DrawRect(new Rect2(half.Position.X + 6, half.End.Y - 5, half.Size.X - 12, 2), whose);
+            Plain(this, new Vector2(half.Position.X + 26, half.GetCenter().Y + 6), time, Menu.Letters(time, Kit.Text, 31, Title, true), own && power.Held ? Bad : own ? light : Ink, font: Title);
+            if (!own) DrawRect(new Rect2(half.Position.X + 6, half.End.Y - 5, half.Size.X - 18, 2), whose);
             Tip tip = TipOf(power, type);
             if (n == 1 && Hud.Alarms.Weapons.Count > 2) tip = tip with { Text = tip.Text + "\n" + string.Join("\n", Hud.Alarms.Weapons.Skip(2).Select(w => $"{Owner(w.Power)}: {T(NameOf(w.Type))} {TimeOf(w.Power)}")) }; // no text
             Button(half, _ => Press(power, type), tip);
