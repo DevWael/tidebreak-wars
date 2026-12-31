@@ -16,13 +16,19 @@ public enum MassWeapons : byte { All, National, None }
 /// <param name="Colour">Which of the eight colours he has on the screen, from 0 on, or null when nobody chose one. The rules never ask for it. It stands here so that a save and a new start of the same match have it.</param>
 /// <param name="Aids">What he starts with besides the usual, one for each region of the coast that gives it: see Match.Aids.cs. Null in every match outside the conquest.</param>
 /// <param name="Memory">What this computer brings along from earlier matches against the player, or null: see Recall. Never in matches together.</param>
+/// <param name="Extra">So many percent more income: what friends of unequal skill give the weaker one at their table. 0 in every other match.</param>
 /// <param name="Country">The id of a country, or null for none. Without bases it only changes the looks: everybody gets the same units for nothing.</param>
-public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bonus = null, string? Country = null, Union? Army = null, int? Start = null, int? Colour = null, Aid[]? Aids = null, Recall? Memory = null)
+public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bonus = null, string? Country = null, Union? Army = null, int? Start = null, int? Colour = null, Aid[]? Aids = null, Recall? Memory = null, int Extra = 0)
 {
+    public const int MostExtra = 100;
     /// <summary>Whose army and buildings he has: those of the union of his country. Without a country he has those of NATO.</summary>
     public Union Union => Army ?? Rules.Country.Find(Country)?.Union ?? Union.Nato;
     /// <summary>What the player does better, in this kind of match.</summary>
-    public Bonus BonusIn(MatchMode mode) => (Bonus ?? (mode == MatchMode.Bases ? Rules.Country.Find(Country)?.Bonus : null) ?? Rules.Bonus.None).With(Computer);
+    public Bonus BonusIn(MatchMode mode)
+    {
+        Bonus all = (Bonus ?? (mode == MatchMode.Bases ? Rules.Country.Find(Country)?.Bonus : null) ?? Rules.Bonus.None).With(Computer);
+        return Extra == 0 ? all : all with { Income = all.Income * (100 + Extra) / 100 };
+    }
 }
 
 /// <summary>Everything that is decided before a match. With the orders it is all that is needed to play the match again.</summary>
