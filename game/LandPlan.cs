@@ -377,6 +377,14 @@ public sealed partial class LandPlan
         return Mathf.Lerp(Mathf.Lerp(One(c), One(c + 1), x), Mathf.Lerp(One(c + _wide), One(c + _wide + 1), x), z);
     }
 
+    /// <summary>Something that burns well grows or lies here.</summary>
+    public bool Burns(float x, float z)
+    {
+        if (_plot.Length == 0 || x < 0 || z < 0) return false;
+        int c = At(x, z);
+        return _plot[c] > 0 && _edge[c] > 0.5f && Fields[_plot[c] - 1].Crop is Crop.Wheat or Crop.Stubble or Crop.Hay or Crop.RiceGold;
+    }
+
     /// <summary>What stands on a field.</summary>
     private void Fill(Field field, int number)
     {
