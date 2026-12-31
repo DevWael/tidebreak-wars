@@ -87,6 +87,7 @@ void fragment() {
 			float past = (bent - last_wave) / even; // the great one is higher, whole, and drags a field of foam
 			roller = max(roller, smoothstep(0.05, 0.4, rush) * vec3(smoothstep(-1.0, 0.6, past) * smoothstep(8.0, 3.0, past), smoothstep(2.0, 6.0, past) * exp(-max(past, 0.0) / 24.0), 1.5 * step(-1.5, past) * exp(-max(past, 0.0) / 9.0) - 1.1 * step(past, -1.5) * exp((past + 1.5) / 5.0)));
 		}
+		if (!full) roller.y *= 0.3; // the one picture of foam that Low looks at would show as a grid
 		lean += inland * roller.z * 0.60;
 	}
 	vec3 ridge = vec3(0.0); // of the shock of a blast
