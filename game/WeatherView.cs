@@ -28,7 +28,7 @@ public sealed partial class WeatherView : Node3D
     };
 
     private const float Comes = 35, Goes = 30, Edge = 130; // seconds that the front needs over the map, before the weather counts and after it; Edge: how deep it is, in m
-    private const int Pieces = 4200;
+    private const int Pieces = 9000;
 
     private readonly Terrain _terrain;
     private readonly WeatherClock _clock;
@@ -219,9 +219,9 @@ public sealed partial class WeatherView : Node3D
         var wind = new Vector3(way.X, 0, way.Y);
         (Vector3 speed, float wide, float tall, float points, float flutter, Color colour, float part) = kind switch
         {
-            WeatherKind.Rain => (wind * 34 + Vector3.Down * 72, 0.05f, 6.5f, 2.3f, 0f, new Color(0.80f, 0.88f, 0.96f, 0.46f), 1f),
-            WeatherKind.Snow => (wind * 30 + Vector3.Down * 9, 0.26f, 2.6f, 2.3f, 1.2f, new Color(0.96f, 0.98f, 1, 0.85f), 1f),
-            _ => (wind * 48 + Vector3.Down * 1.5f, 0.08f, 6f, 2.0f, 0.8f, new Color(1, 0.86f, 0.62f, 0.16f), 0.7f),
+            WeatherKind.Rain => (wind * 38 + Vector3.Down * 72, 0.05f, 6.5f, 2.3f, 0f, new Color(0.80f, 0.88f, 0.96f, 0.46f), 1f),
+            WeatherKind.Snow => (wind * 30 + Vector3.Down * 9, 0.26f, 2.6f, 2.3f, 1.2f, new Color(0.96f, 0.98f, 1, 0.85f), 0.5f),
+            _ => (wind * 48 + Vector3.Down * 1.5f, 0.08f, 6f, 2.0f, 0.8f, new Color(1, 0.86f, 0.62f, 0.16f), 0.33f),
         };
         // The box grows in steps with the distance of the camera, so that the pieces do not swim while it moves.
         float wanted = zoom * 1.9f;

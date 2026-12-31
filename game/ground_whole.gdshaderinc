@@ -152,7 +152,7 @@ void fragment() {
 	if (weather.x > 0.0) {
 		// Water fills the hollows as the rain goes on: the edge of a puddle is sharp, and around it the ground is dark.
 		float dry_land = step(level, height), hollow = 1.45 * (lump - 0.5) + 0.75 * uneven - 0.12 * specks - 10.0 * p.high - 0.44 + 0.20 * weather.x - (p.paved > 0.25 ? 0.03 : 0.0);
-		puddle = weather.x * flat_here * smoothstep(0.0, 0.03, hollow) * dry_land;
+		puddle = weather.x * flat_here * smoothstep(0.0, mix(0.30, 0.03, close), hollow) * dry_land;
 		hollow_here = hollow;
 		float soaked = weather.x * dry_land * (1.0 - wet);
 		colour *= mix(1.0, mix(0.62, 0.48, smoothstep(-0.12, 0.0, hollow)), soaked) * mix(1.0, 0.45, puddle);
