@@ -21,7 +21,7 @@ varying flat vec2 light_way; // where the sun is, seen in the turned picture
 varying flat vec3 sky_way;   // where the sky is in it, and how high the puff is
 varying flat vec2 more;      // the last number of the instance, and its length in m
 
-varying float clear;           // what is left of smoke in front of the living
+varying float clear;           // what is left of smoke in front of the living; of light: how high over the ground this point is, so that it ends softly there
 
 bool is(float kind) { return abs(puff.x - kind) < 0.5; }
 
@@ -87,6 +87,10 @@ void vertex() {
 			light_way = vec2(dot(across, sun), 0.0);
 		}
 		at += along * VERTEX.y + vec3(across * VERTEX.x * size, 0.0);
+		if (is(FLASH)) {
+			at *= 1.0 - min(size, 0.3 * length(at)) / length(at);
+			clear = ((INV_VIEW_MATRIX * vec4(at, 1.0)).y - INSTANCE_CUSTOM.y) / (0.6 * size);
+		}
 		POSITION = PROJECTION_MATRIX * vec4(at, 1.0);
 	} else {
 		bool fire = is(FIRE);
@@ -94,7 +98,8 @@ void vertex() {
 		else middle += way * slow;
 		if (is(SPRAY)) middle.y -= 7.0 * age * age;
 		if (is(SMOKE)) middle += vec3(1.9, 2.1 * fly, 0.7) * age; // it drifts with the wind and rises
-		middle.y = max(middle.y, INSTANCE_CUSTOM.y + size * 0.3);
+		bool light = puff.x < 0.5 || is(STAR);
+		if (!light) middle.y = max(middle.y, INSTANCE_CUSTOM.y + size * 0.3);
 		float turn = fire ? 0.5 * sin(puff.w * 3.0) : puff.w, s = sin(turn), c = cos(turn); // flames lick upwards
 		if (is(STAR)) { s = sin(more.x); c = cos(more.x); }
 		if (is(BLAST)) { s = 0.35 * sin(seed * 91.0); c = sqrt(1.0 - s * s); middle += vec3(1.9, 1.2 * fly, 0.7) * age * 0.6; }
@@ -111,6 +116,7 @@ void vertex() {
 		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy; // the same sun as in Terrain
 		light_way = vec2(c * sun.x + s * sun.y, c * sun.y - s * sun.x);
 		sky_way.xy = vec2(s, c);
+		if (light) clear = ((INV_VIEW_MATRIX * vec4(at, 1.0)).y - INSTANCE_CUSTOM.y) / (0.4 * size);
 		if (is(SMOKE)) clear = clear_of(CAMERA_POSITION_WORLD, middle, (INV_VIEW_MATRIX * vec4(at, 1.0)).xyz, max(INSTANCE_CUSTOM.y, MODEL_MATRIX[3].y - 2.0));
 		POSITION = PROJECTION_MATRIX * vec4(at, 1.0);
 	}
@@ -232,6 +238,11 @@ void fragment() {
 		float now = is(TRACER) ? smoothstep(1.0, 0.8, age) : 1.0 - age * age, core = smoothstep(0.42, 0.12, abs(p.x)) * smoothstep(-0.2, 0.8, p.y);
 		ALBEDO = mix(paint.rgb * 1.15, vec3(2.4), core * 0.75) * line * now;
 		ALPHA = line * 0.85 * (is(TRACER) ? now : 1.0 - age);
+	}
+	if (puff.x < 0.5 || is(FLASH) || is(STAR)) {
+		float soft = smoothstep(0.0, 1.0, clear); // the ground does not cut it in a straight line
+		ALBEDO *= soft;
+		ALPHA *= soft;
 	}
 	ALBEDO = shining(ALBEDO);
 }

@@ -10,6 +10,8 @@ shader_type spatial;
 // 2 the coat of the country, 3 skin) + 8 x which man of a squad has it + 0.9 x how much the second bone counts.
 // INSTANCE_CUSTOM: x how far the body turns to its target, + 4 x who he is (0 to 15); y the row of what he does; z the row of what he
 // did before; w how far he has changed from that to this, + 2 when he is burnt, + 4 x which man of the squad he is.
+// How much deeper than broad he is, in 1/10,000: 0 to 7 how high the water stood at him + 8 x what he is dirty of (1 mud, 2 sand, 3 snow) + 32 x how much
+// of it, 0 to 7. UnitModels.Rest.cs, Build.
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
 uniform sampler2D moves : filter_linear, repeat_disable;
@@ -22,7 +24,7 @@ varying flat float country; // whose coat he wears; 10 is nobody
 varying flat float burnt;
 varying flat float far;
 varying flat float stuff;
-varying flat float who;
+varying flat float who;    // + 16 x what he is wet and dirty of
 varying flat float sight;
 varying flat float mist;
 varying flat vec2 two; // two numbers in one, because a shader has room for 32
@@ -65,6 +67,7 @@ void vertex() {
 	country = country_of(COLOR.a);
 	who = floor(INSTANCE_CUSTOM.x / 4.0 + 0.5);
 	float twist = INSTANCE_CUSTOM.x - 4.0 * who;
+	who += 16.0 * floor(clamp(length(MODEL_MATRIX[2].xyz) / length(MODEL_MATRIX[0].xyz) - 1.0, 0.0, 0.0255) * 1e4 + 0.5);
 	float man = floor(INSTANCE_CUSTOM.w / 4.0), rest = INSTANCE_CUSTOM.w - 4.0 * man;
 	burnt = step(2.0, rest);
 	float changed = rest - 2.0 * burnt;
@@ -93,8 +96,8 @@ void vertex() {
 		at = mix(was, at, changed);
 		normal = mix(normal_was, normal, changed);
 	}
-	// What another man of the squad carries shrinks to nothing: 4 is for all but the first, 5 for all but the second.
-	if (has > 0.5 && !(has < 3.5 ? abs(has - man) < 0.5 : has < 4.5 ? man > 1.5 : abs(man - 2.0) > 0.5)) at = vec3(0.0, -4.0, 0.0);
+	// What another man of the squad has shrinks to nothing: 4 is for all but the first, 5 for all but the second, 6 for the first and the fourth, 7 for the fourth.
+	if (has > 0.5 && !(has < 3.5 ? abs(has - man) < 0.5 : has < 4.5 ? man > 1.5 : has < 5.5 ? abs(man - 2.0) > 0.5 : has < 6.5 ? man < 1.5 || man > 3.5 : man > 3.5)) at = vec3(0.0, -4.0, 0.0);
 	NORMAL = normalize(normal);
 	VERTEX = at * (1.0 + 0.24 * far) + NORMAL * 0.055 * far; // from the normal height he is a little taller and stouter, or he would be a thin line
 	TANGENT = normalize(along);
@@ -114,12 +117,13 @@ void fragment() {
 	// An enemy who leaves sight dissolves, grain by grain. Own units are always in sight.
 	float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	if (enemy > 0.5 && sight < 0.55 && grain > sight * 1.8) discard;
+	float soiled = floor(who / 16.0), me = who - 16.0 * soiled;
 	vec4 colour = texture(colour_map, UV);
 	vec4 detail = texture(detail_map, UV);
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	vec3 painted = colour.rgb * 1.55;
 	float mark = 0.0;
-	if (stuff > 2.5) painted = skin_of(country, who) * bright * 2.1;
+	if (stuff > 2.5) painted = skin_of(country, me) * bright * 2.1;
 	else if (stuff > 1.5) {
 		vec3 coat = country < 9.5 ? mix(coat_of(country, body * 3.1, facing, 1.0, far), plain, warm) : plain;
 		// Cloth that is almost white or black is brought nearer to the middle, so that a small man stands out from sand and from mud.
@@ -132,10 +136,22 @@ void fragment() {
 	// And his colours are stronger there: each is only a few points on the screen.
 	painted = max(mix(vec3(dot(painted, vec3(0.3, 0.6, 0.1))), painted, 1.0 + 0.35 * far), 0.0) * (1.0 + 0.45 * far) + 0.012 * far;
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.10, 0.07, 0.05) * colour.rgb, burnt * 0.72);
+	float wet = 0.0;
+	if (soiled > 0.5) {
+		// Where he was: dark and shiny as high as the water stood, and mud, sand or snow on boots and knees. Its edge is torn by the folds.
+		float deep = mod(soiled, 8.0) * 0.20, what = mod(floor(soiled / 8.0), 4.0), much = floor(soiled / 32.0) / 7.0;
+		float torn = body.y + 0.16 * (bright - 0.3) + 0.05 * sin(body.x * 31.0 + me * 2.0) * sin(body.z * 23.0);
+		wet = deep > 0.0 ? smoothstep(deep + 0.05, deep - 0.07, torn) : 0.0;
+		painted *= 1.0 - 0.50 * wet;
+		if (what > 0.5) {
+			float lies = smoothstep(0.16 + 0.52 * much, 0.02 + 0.30 * much, torn) * smoothstep(0.0, 0.3, much);
+			painted = mix(painted, (what < 1.5 ? vec3(0.105, 0.072, 0.042) : what < 2.5 ? vec3(0.44, 0.33, 0.20) : SNOW * 1.15) * (0.65 + 0.9 * bright), lies * (what < 1.5 ? 0.88 : 0.72));
+		}
+	}
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * mark) * (1.0 - burnt) * 0.22);
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
-	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt) * (1.0 - 0.45 * weather.x);
+	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt) * (1.0 - 0.45 * max(weather.x, wet));
 	METALLIC = detail.a * 0.7 * (1.0 - burnt);
 	SPECULAR = 0.45 - 0.35 * burnt;
 	AO = open_sky;

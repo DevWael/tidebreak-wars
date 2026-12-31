@@ -81,20 +81,70 @@ def basics(m, bags=-1, forearm="armour", knee="armour", shin="armour", glove="gl
     pads(m)
 
 
+def head_of(m):
+    """What is made inside sits on his head, measured from his neck."""
+    return m.turned(m.bones.neck, np.eye(3))
+
+
+def fighters(m):
+    """Three men of NATO, no two alike: their faces, what they wear on them, and their sleeves. From far away they are one."""
+    m.face(brows="hair")
+    with m.of(HEAD), head_of(m), m.only(0, 1):
+        with m.just(6):    # the leader: clean, his glasses pushed up on the helmet
+            m.goggles("visor", y=0.238, high=0.026, frame="armour_dark", strap="gun_black")
+        with m.just(2):    # the one with the heavy bag: a beard and dark glasses, and the net with leaves
+            m.beard("hair")
+            m.goggles("visor", y=0.150, high=0.030)
+            m.leaves("leaf", 11, 5, 0.144, 0.166, 0.318)
+        with m.just(3):    # the one who looks after the others: a cloth before his mouth
+            m.mask("scarf")
+            m.goggles("visor_amber", y=0.150, high=0.030)
+        with m.just(7):
+            m.spectacles()
+
+
 def riflemen():
     """Three who fight together: the leader with his radio, one with a machine gun's belt pack, one with a bag for the wounded."""
     m = Man(91)
-    basics(m)
+    m.trousers("coat", "boots", knee="armour", shin="armour", bags=-1, folds=0.019)
+    m.torso("coat", folds=0.018)
+    with m.only(2, 3):
+        m.sleeves("coat", "glove", forearm="armour", elbow="armour_dark")
+    with m.only(0, 1):
+        with m.just(5):
+            m.sleeves("coat", "glove", forearm="armour", elbow="armour_dark", folds=0.017)
+        with m.just(2):    # his sleeves are rolled up
+            m.sleeves("coat", "glove", bare=0.86, folds=0.017, elbow="armour_dark")
+    vest(m, pouches=3)
+    m.belt()
+    helmet_new(m, glass=None)
+    fighters(m)
+    pads(m)
     gear.pack(m, (0.31, 0.36, 0.145), "armour_grey", (0, 1.30, -0.245), roll_of="team", pockets=True)
-    with m.just(1):
+    b = m.bones
+    with m.just(6):
         gear.aerial(m, (0.13, 1.46, -0.27), 0.62, flag="glow_blue")
         with m.of(PACK):
             m.box([0.0, 1.33, -0.350], [0.20, 0.24, 0.070], "gun_black", bottom=True, bevel=0.016)
-    with m.just(2), m.of(PACK):
-        m.box([-0.215, 1.235, -0.22], [0.115, 0.23, 0.16], "gunmetal", bottom=True, bevel=0.018)
-    with m.just(3), m.of(PACK):
-        m.box([0, 1.29, -0.350], [0.24, 0.20, 0.080], "armour", bottom=True, bevel=0.022)
-        m.box([0, 1.29, -0.392], [0.030, 0.100, 0.006], "glow_blue")
+        with m.of(CHEST), m.only(0, 1):    # the map on his chest, and the cord of his radio
+            m.bag([-0.092, 1.215, 0.196], (0.100, 0.130, 0.022), "canvas", yaw(-0.22))
+            m.hose([[0.10, 1.42, 0.17], [0.15, 1.47, 0.09], [0.14, 1.50, -0.05], [0.09, 1.44, -0.20]], 0.007, "gun_black", 5)
+    with m.just(2):
+        with m.of(PACK):
+            m.box([-0.215, 1.235, -0.22], [0.115, 0.23, 0.16], "gunmetal", bottom=True, bevel=0.018)
+            m.tube([0.185, 1.02, -0.300], [0.215, 1.66, -0.255], 0.020, "gun_black", 7)    # another barrel
+        with m.of(CHEST), m.only(0, 1):    # a belt of cartridges from the shoulder to the hip
+            for t in np.linspace(0, 1, 15):
+                x, y = 0.150 - 0.290 * t, 1.430 - 0.330 * t
+                m.tube([x - 0.016, y - 0.018, 0.186 - 1.2 * x * x + 0.012 * np.sin(np.pi * t)], [x + 0.020, y + 0.024, 0.186 - 1.2 * x * x + 0.012 * np.sin(np.pi * t)], 0.0105, "brass", 5)
+    with m.just(3):
+        with m.of(PACK):
+            m.box([0, 1.29, -0.350], [0.24, 0.20, 0.080], "armour", bottom=True, bevel=0.022)
+            m.box([0, 1.29, -0.392], [0.030, 0.100, 0.006], "glow_blue")
+        with m.of(HIPS), m.only(0, 1):
+            m.bag([-0.205, 0.955, -0.02], (0.150, 0.170, 0.085), "armour", yaw(-np.pi / 2))
+        with m.of(TORSO), m.only(0, 1):
+            m.skin([[0, 1.480, -0.018], [0, 1.525, -0.012], [0, 1.562, -0.008]], [(0.118, 0.108), (0.122, 0.116), (0.096, 0.098)], "scarf", 12, folds=0.014)
     gear.rifle_new(m)
     return m
 
