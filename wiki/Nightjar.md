@@ -4,67 +4,51 @@
 <tr><th colspan="2">Nightjar</th></tr>
 <tr><td colspan="2"><img src="images/card-nightjar.webp" width="310" alt="Nightjar"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>1,500</td></tr>
-<tr><td><b>Time</b></td><td>24 s</td></tr>
-<tr><td><b>Strength</b></td><td>620, aircraft</td></tr>
+<tr><td><b>Cost</b></td><td>1,500</td></tr>
+<tr><td><b>Build time</b></td><td>24 s</td></tr>
+<tr><td><b>Health</b></td><td>620, aircraft</td></tr>
 <tr><td><b>Speed</b></td><td>36 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>90 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Guided bombs<br>reaches 48 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Guided bombs<br>range 48 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-**Two heavy bombs and a quick way home.**
+The Nightjar drops two heavy bombs and then has to fly home to load again. Used well, that's enough to take one important building out of a base that your tanks can't reach.
 
-## What it is
+## Sending enough
 
-A white wing with small blue tails, made to fly fast and to stay for no longer than it takes. Each Nightjar has two bombs. After that it is an empty aircraft and wants to go home.
+Three with Low Pass will usually finish a [Fusion Plant](Fusion-Plant). A [Heat Plant](Heat-Plant) is tougher and takes four, and for a big weapon you'd want five. Going with fewer means the enemy repairs the damage and puts up anti-air before you come back, so save up and hit once.
 
-- Flies 19 m above the ground
-- A jet: it needs a free place on an airfield
-- Attacks 2 times, then flies home
-- Needs 14 s to load again at home
-
-## Its special ability
-
-**Low Pass** (key **F**). Next bombs +50% damage. Takes more damage.
-
-Lasts 6 s; ready again after 30 s.
+Low Pass makes the bombs half as strong again. The pilots use it on their own just before they drop. The aircraft is slower and takes 30% more damage while it lasts, which is fine over a power plant and very bad over a [Flak Tower](Flak-Tower).
 
 <br clear="right">
 
-![Nightjar from near](images/near-nightjar.webp)
+![Nightjar up close](images/near-nightjar.webp)
 
-## The plan
+## Choosing a target
 
-![Nightjar from the side, the front and above](images/plan-nightjar.webp)
+Power, radar and big weapons are the usual choices. Ships are good too, above all at low water, when they're stuck in a narrow channel. Anything that keeps driving is usually gone when the bomb arrives.
 
-## How to use it
+Look at the anti-air before you go. One [Skyguard Battery](Skyguard-Battery) needs under ten seconds to shoot down a Nightjar. A [Hacker](Hacker) can switch that turret off for 15 seconds, and [Kestrels](Kestrel) flying in front keep fighters busy.
 
-- Choose one building, and choose it well: power, radar, refinery, big weapon.
-- Send three together. One is a warning, three are the end of a building.
-- Use the ability for the attack: lower, slower, half as much damage again. Not over flak.
-- Ships that lie still are good targets too.
+The [United States](United-States) has the [Ghost Bomber](Ghost-Bomber) instead.
 
 ![Nightjar in battle](images/battle-nightjar.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Buildings, ships | Anti-air, fighters |
+**Low Pass** (key **F**): next bombs +50% damage. Takes more damage. Lasts 6 s; can be used again after 30 s.
 
-Buildings and ships. Anti-air and fighters beat it. It is no good against units that drive away.
+**Strong against:** buildings, ships  
+**Weak against:** anti-air, fighters
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Guided bombs | 378 | 283 | 189 | 283 | **567** |
+| Guided bombs | **378** | 283 | 189 | 283 | 283 |
 
-## At low and at high water
+- Flies 19 m above the ground
+- Needs a free place on an airfield
+- Has ammunition for 2 attacks, then flies home to reload
+- Takes 14 s to reload at home
 
-At low water ships lie in narrow channels and cannot go anywhere. That is the time for bombs.
-
-## Good together with
-
-- [Kestrel](Kestrel) in front.
-- [Hacker](Hacker), who switches the flak off.
-- [Gull Drone](Gull-Drone), which looks first.
+![Nightjar from the side, the front and above](images/plan-nightjar.webp)

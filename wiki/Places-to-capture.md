@@ -1,34 +1,34 @@
-**They belong to nobody at first. Whoever sends soldiers has them.**
+Oil rigs, a lighthouse, forts and a few other places on the map belong to nobody at the start. Walk a squad of soldiers over and they're yours. The closest oil rig is usually worth it in the first low water.
 
-![Left: free. Right: taken](images/shot-places-to-capture.jpg)
+![Free on the left, taken on the right](images/shot-places-to-capture.jpg)
 
-*Left: free. Right: taken*
+*Free on the left, taken on the right*
 
-| Place | How many | What it gives you |
+| Place | How many | What it does for you |
 | --- | --- | --- |
-| **[Oil Rig](Oil-Rig)** | Two for two players, one for each pair of neighbours with more | 300 a minute. Many stand on low ground: soldiers get there only at low water |
-| **[Lighthouse](Lighthouse)** | One | Sees 170 m far, over hills and walls |
-| **[Field Hospital](Field-Hospital)** | One | Heals all your soldiers slowly, wherever they are, and quickly near it |
-| **[Radio Mast](Radio-Mast)** | One | Every 60 seconds it shows the largest group of enemies that you do not see, for 10 seconds |
-| **Fort** | As many as the coast has | One or two [guns](Fort-Gun), a wide view, and it repairs who is near |
-| **Fortress** | One on most coasts | Four guns, and it repairs more |
+| **[Oil Rig](Oil-Rig)** | Two for two or four players, three for six, four for eight. With an odd number of players, one each | Pays 300 a minute |
+| **[Lighthouse](Lighthouse)** | One | Sees 170 m in every direction, over hills and walls |
+| **[Field Hospital](Field-Hospital)** | One | Slowly heals all your soldiers anywhere on the map, and those within 45 m five times as fast |
+| **[Radio Mast](Radio-Mast)** | One | Once a minute it shows the largest group of enemies you can't see, for 10 seconds |
+| **Fort** | Depends on the coast | One or two [guns](Fort-Gun), a view of 100 m, and repairs for everyone nearby |
+| **Fortress** | One on most coasts | Four guns, a view of 140 m, and faster repairs |
 
-## How to take one
+## Taking one
 
-1. Send soldiers. Tanks can guard them, but only people on foot take a place.
-2. Stand within 16 m for 12 seconds. Engineers need only 4.
-3. No enemy may stand there. A single tank of his stops it.
+Soldiers have to stand within 16 m for 12 seconds. Engineers do it in 4. Vehicles can't capture anything, but a single enemy tank in the ring is enough to stop you, so bring something that can chase it off.
 
-A place cannot be destroyed or sold. The guns of a fort can. They come back after 90 seconds if no enemy is near.
+The place then helps your whole team. It can't be sold or destroyed, only taken away again, and a squad left behind will at least keep a lone enemy squad from doing that quietly.
 
-It helps your whole side. If you are out, a friend gets it.
+Most oil rigs stand on low ground. You can walk to them at low water, and at high water they're surrounded by sea, which protects the side that got there first.
 
-## Forts and the sea
+## Forts
 
-Every fort has gates, and most have a gap in the wall. On most coasts the sea lies in front of the gap, so that way opens at low water only. The great fortress in the middle is the strongest place of a coast, and the sea cuts it off again and again. Take it when the water is out, and it is yours for a long time.
+A fort that nobody holds yet has no guns, so a squad can simply walk in. If an enemy has it, shoot the guns before you send people. They have a range of 62 m, so any artillery can do it safely. Guns that are still standing when you take the fort change sides with it, and the missing ones appear one at a time, 30 seconds apart. If you lose one later, it takes 90 seconds to come back. No enemy may be within 60 m in either case.
 
-![A fort at the water](images/rule-places.webp)
+![A fort on the shore](images/rule-places.webp)
 
-*A fort at the water*
+*A fort on the shore*
 
-In the rules of the match you can switch the places off. A match with vents only has none.
+Every fort has gates, and most also have a gap in the wall that opens only at low water. The great fortress has the most guns and is often cut off by the sea for minutes at a time. If you take it late in low water, your enemy may have to wait for the next one before tanks can come and take it back.
+
+You can switch the places off in the rules of the match. There are none in Vents only.

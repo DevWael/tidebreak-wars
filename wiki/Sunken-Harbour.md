@@ -1,38 +1,37 @@
 [Coasts](Coasts) › **Sunken Harbour**
 
-**A small coast for four. At low water a whole old town comes out of the sea.**
+Sunken Harbour is a small Egyptian coast for two to four players. There's one bay with a base in each corner, and at low water an old town rises out of it. It's a good place for a first match. Between neighbours, test matches took 18 to 20 minutes.
 
 | Low water | High water |
 | --- | --- |
 | ![Sunken Harbour at low water](images/coast-sunken-low.webp) | ![Sunken Harbour at high water](images/coast-sunken-high.webp) |
 
-*The numbers are the start places. White squares are forts, the largest one is the fortress. An orange dot is a place where a vent can be: each match takes some of them.*
+*Numbers mark the start positions and white squares the forts; the biggest square is the fortress. Orange dots are possible vents. Only some of them are used in any one match.*
 
-**1,600 × 1,280 m, 4 start places, 2 forts**
+**1,600 × 1,280 m, 4 start positions, 2 forts**
 
-## What decides here
+## The old town
 
-The bay between the two arms of land, and the town in it.
+At low water the bay is the way across, and most of the fighting happens in the old streets. Walls and columns stop tanks as well as ships, so an army gets strung out in there. Come through with your tanks close together, and have a squad or two look around the corners first.
 
-- **At low water** tanks drive through old streets, between walls and columns. They give cover, and they stop both tanks and ships.
-- **At high water** all of it is gone. Then only the coast road through the fishing village joins both sides, and it is narrow.
-- **The village** has houses. Soldiers in them hold the road against tanks. Fire gets them out.
-- **Two small forts** look at the bay, one from each arm. There is no great fortress.
+When the sea comes back the town is gone and the bay belongs to ships.
 
-## Who feels at home
+## The village road
 
-Everybody who likes a short match: the ways are short, and there are only four start places. It is a good coast to learn on.
+At high water one road still joins the two sides. It runs along the coast through the fishing village, and it's narrow. Soldiers in the houses can hold it against tanks for a long time. If you have to get through, bring something that burns.
+
+West Watch and East Watch, one fort on each arm of land, look out over the bay. There's no great fortress to fight over.
 
 ## The land
 
 |  |  |
 | --- | --- |
-| **The old town** | Dry in low water. Its stones stop tanks and ships. |
-| **The bay** | In low water everybody crosses it. In high water only ships do. |
+| **The old town** | Dry at low water. Its stones stop tanks and ships. |
+| **The bay** | At low water everybody crosses it. At high water only ships do. |
 | **Fishing village** | Soldiers go into the houses. The coast road stays dry. |
 | **Palm groves** | They hide units and slow them down. |
 | **Limestone** | Nobody climbs the edge of the tableland. |
 
 ## Forts
 
-West Watch, East Watch. What they do for you: [Places to capture](Places-to-capture).
+West Watch, East Watch. For what holding one gives you, see [Places to capture](Places-to-capture).

@@ -4,67 +4,45 @@
 <tr><th colspan="2">Blizzard</th></tr>
 <tr><td colspan="2"><img src="images/card-blizzard.webp" width="310" alt="Blizzard"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Russia">Russia</a></td></tr>
-<tr><td><b>Price</b></td><td>1,550</td></tr>
-<tr><td><b>Time</b></td><td>26 s</td></tr>
-<tr><td><b>Strength</b></td><td>800, aircraft</td></tr>
+<tr><td><b>Cost</b></td><td>1,550</td></tr>
+<tr><td><b>Build time</b></td><td>26 s</td></tr>
+<tr><td><b>Health</b></td><td>800, aircraft</td></tr>
 <tr><td><b>Speed</b></td><td>31 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>90 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Frost bombs<br>reaches 46 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Frost bombs<br>range 46 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-**A bomber whose bombs stay cold.**
+Each of the Blizzard's two bombs leaves a patch of ice for 18 seconds, 13 m in every direction. Enemies crossing it slow down and are frozen after six seconds, or three if both patches overlap. The bombs themselves hit nearly as hard as a [Nightjar](Nightjar)'s.
 
-## What it is
+It's most useful in front of a moving army. Drop the bombs on the road just ahead of it, or on a ford the enemy has to cross to get home before the sea returns. In the open they'll simply drive around the ice.
 
-Four engines, a golden nose, two glass balls with something blue inside. Two bombs, and where they fall there is a field of ice for 18 seconds. Who drives into it slides, gets slow and freezes.
+Your own troops aren't affected by the ice, so [Bulwarks](Bulwark) can drive straight in and shoot at frozen tanks, which take half as much damage again.
 
-- Flies 21 m above the ground
-- A jet: it needs a free place on an airfield
-- Attacks 2 times, then flies home
-- Needs 16 s to load again at home
+Buildings don't freeze. A turret takes the blast and carries on firing, so against a base it's an ordinary bomber. Low Pass adds half to the next bombs but makes the plane slower and easier to shoot down. Save that for targets without anti-air.
 
-## Its special ability
-
-**Low Pass** (key **F**). Next bombs +50% damage. Takes more damage.
-
-Lasts 6 s; ready again after 30 s.
+It carries 800 health, more than a Nightjar, and still falls quickly to a [Skyguard Battery](Skyguard-Battery) or a pair of [Kestrels](Kestrel). Fly around the first and take a [Comet](Comet) along for the second.
 
 <br clear="right">
 
-![Blizzard from near](images/near-blizzard.webp)
-
-## The plan
-
-![Blizzard from the side, the front and above](images/plan-blizzard.webp)
-
-## How to use it
-
-- Bomb the road in front of a column, not the column.
-- Bomb the turrets, then let the tanks come. Frozen turrets do not shoot well.
-- Cut off a retreat.
-- Three together make a winter.
+![Blizzard up close](images/near-blizzard.webp)
 
 ![Blizzard in battle](images/battle-blizzard.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Groups of units, turrets | Fighters, anti-air |
+**Low Pass** (key **F**): next bombs +50% damage. Takes more damage. Lasts 6 s; can be used again after 30 s.
 
-Groups and turrets. Fighters and anti-air beat it. A single fast vehicle drives around the ice.
+**Strong against:** groups of units, turrets  
+**Weak against:** fighters, anti-air
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Frost bombs | 344 | 258 | 172 | 258 | **517** |
+| Frost bombs | **344** | 258 | 172 | 258 | 258 |
 
-## At low and at high water
+- Flies 21 m above the ground
+- Needs a free place on an airfield
+- Has ammunition for 2 attacks, then flies home to reload
+- Takes 16 s to reload at home
 
-At low water a field of ice on the only way home keeps an army there until the sea comes.
-
-## Good together with
-
-- [Bulwark](Bulwark): a frozen enemy breaks easily.
-- [Comet](Comet) in front.
-- [Icebreaker](Icebreaker) and [Winter Tower](Winter-Tower). It is a cold family.
+![Blizzard from the side, the front and above](images/plan-blizzard.webp)

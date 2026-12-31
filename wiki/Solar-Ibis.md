@@ -4,58 +4,40 @@
 <tr><th colspan="2">Solar Ibis</th></tr>
 <tr><td colspan="2"><img src="images/card-solar-ibis.webp" width="310" alt="Solar Ibis"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Egypt">Egypt</a></td></tr>
-<tr><td><b>Price</b></td><td>1,100</td></tr>
-<tr><td><b>Time</b></td><td>20 s</td></tr>
-<tr><td><b>Strength</b></td><td>360, aircraft</td></tr>
+<tr><td><b>Cost</b></td><td>1,100</td></tr>
+<tr><td><b>Build time</b></td><td>20 s</td></tr>
+<tr><td><b>Health</b></td><td>360, aircraft</td></tr>
 <tr><td><b>Speed</b></td><td>14 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>185 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-**It has not landed for weeks. Nobody needs it to.**
+The Solar Ibis never has to land. It circles wherever you send it, 46 m up, and sees 185 m over hills and cliffs. No other unit sees as far.
 
-## What it is
+The best use for that is artillery. A [Thunderhead](Thunderhead) shoots further than it can see, and a [Siege Mortar](Siege-Mortar) three times as far. With an Ibis above the front, both can use their whole range.
 
-Two very long wings of dark blue glass and a thin body between them. It drinks sunlight and circles high above everything, at 46 m. It sees 185 m, further than anything else in the game.
+Enemies on the ground below it take 12% more damage from everyone. That reaches 62 m from the plane, so to help in a fight it has to be over the fight. And a [Pharos](Pharos) within 110 m shoots 22% further and a little harder. A second plane adds the same again.
 
-Its mirrors throw light down: enemies in it take more damage.
+## Losing it
 
-- Flies 46 m above the ground
-- A jet: it needs no field and circles over a place
-- Lights up enemies within 62 m: takes +12% damage
-- Nobody can take it over
+It has 360 health and no weapon. Rifles and light anti-air can't get that high, but a [Skyguard Battery](Skyguard-Battery) or a [Kestrel](Kestrel) brings it down in seconds. With that much sight it can stay over your own side of the line. When jets turn up, call it back over a [Flak Tower](Flak-Tower).
+
+You need an [Airship Mast](Airship-Mast), which comes late. If you're building one anyway, get an Ibis first and the [Iron Zeppelin](Iron-Zeppelin) after it.
 
 <br clear="right">
 
-![Solar Ibis from near](images/near-solar-ibis.webp)
-
-## The plan
-
-![Solar Ibis from the side, the front and above](images/plan-solar-ibis.webp)
-
-## How to use it
-
-- Send it over the place where the fight will be. It stays.
-- Leave one over your own coast as a watch.
-- Build a [Pharos](Pharos) below: it hits harder in this light.
-- Bring it away when fighters come.
+![Solar Ibis up close](images/near-solar-ibis.webp)
 
 ![Solar Ibis in battle](images/battle-solar-ibis.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Hidden units | Fighters, anti-air missiles |
+**Strong against:** hidden units  
+**Weak against:** fighters, anti-air missiles
 
-It has no weapon. It finds hidden units. Fighters and missiles against aircraft reach it, rifles do not.
+- Flies 46 m above the ground
+- Needs no airfield: it circles over the place you send it to
+- Lights up enemies within 62 m: takes +12% damage
+- Can't be taken over by the enemy
 
-## At low and at high water
-
-Over the open sea it sees every ship long before it arrives.
-
-## Good together with
-
-- [Pharos](Pharos) and [Noonday](Noonday): all of them work with mirrors.
-- [Thunderhead](Thunderhead), which needs eyes.
-- [Bulwark](Bulwark), which finally knows what is behind the hill.
+![Solar Ibis from the side, the front and above](images/plan-solar-ibis.webp)

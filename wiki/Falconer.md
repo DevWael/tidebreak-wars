@@ -4,60 +4,43 @@
 <tr><th colspan="2">Falconer</th></tr>
 <tr><td colspan="2"><img src="images/card-falconer.webp" width="310" alt="Falconer"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Iran">Iran</a></td></tr>
-<tr><td><b>Price</b></td><td>660</td></tr>
-<tr><td><b>Time</b></td><td>12 s</td></tr>
-<tr><td><b>Strength</b></td><td>280, soldier</td></tr>
+<tr><td><b>Cost</b></td><td>660</td></tr>
+<tr><td><b>Build time</b></td><td>12 s</td></tr>
+<tr><td><b>Health</b></td><td>280, soldier</td></tr>
 <tr><td><b>Speed</b></td><td>3.8 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>120 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Robot falcon<br>reaches 74 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Robot falcon<br>range 74 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**She has a falcon of steel on her glove, and it comes back.**
+The Falconer sends a mechanical falcon at targets up to 74 m away and gets it back a moment later. She also sees 120 m, further than any other soldier, so she's a good spotter for [Drone Trucks](Drone-Truck).
 
-## What it is
+Shoot soldiers and light vehicles with her from behind your own line. The bird needs five seconds between strikes. That isn't enough to stop a tank or a charging squad, and with 280 health she won't survive either.
 
-The bird is a machine. It has eyes, claws, a small charge, and it knows her whistle. It flies 74 m, strikes and returns to the glove.
+## Taking drones
 
-She also calls the birds of others. An enemy drone near her listens for three seconds and then belongs to her.
+If an enemy drone comes within 62 m, she calls it over in three seconds. It's yours for as long as she lives and it stays close, but she can only hold one at a time. A [Shrike](Shrike) costs NATO 650, so that's a nice thing to get for nothing. Being hit interrupts her, and the enemy can see where she is the whole time.
 
-- Takes over one enemy drone within 62 m
+It doesn't work on the drones a Drone Truck fires, nor on a [Hush](Hush).
+
+Mix two or three Falconers in with your [Conscripts](Conscripts). A house is a good spot for them, since soldiers inside see and shoot further and take much less damage.
 
 <br clear="right">
 
-![Falconer from near](images/near-falconer.webp)
-
-## The plan
-
-![Falconer from the side, the front and above](images/plan-falconer.webp)
-
-## How to use it
-
-- Stay far behind. The falcon reaches further than nearly every soldier.
-- Watch: she sees 120 m, so she is a scout as well.
-- When enemy drones come, bring her there. Each one that she takes counts twice.
+![Falconer up close](images/near-falconer.webp)
 
 ![Falconer in battle](images/battle-falconer.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Soldiers, vehicles, drones | Soldiers with rifles, tanks |
+**Strong against:** soldiers, vehicles, drones  
+**Weak against:** soldiers with rifles, tanks
 
-Soldiers, vehicles and drones. While the bird is away she can do nothing, and then rifles are enough. Tanks take one hit and arrive.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Robot falcon | 30 | 22 | 15 | 22 | 18 | **45** |
+| Robot falcon | **30** | 22 | 15 | 22 | 18 | 22 |
 
-## At low and at high water
+- Takes over one enemy drone within 62 m
 
-She swims, the bird does not. Send her over at low water.
-
-## Good together with
-
-- [Drone Truck](Drone-Truck), for even more in the air.
-- [Simurgh](Simurgh).
-- [Conscripts](Conscripts) who stand between her and the rifles.
+![Falconer from the side, the front and above](images/plan-falconer.webp)

@@ -1,14 +1,15 @@
-Islands in the snow. At low water the sea freezes and carries tanks. Then it breaks.
+The sea between the snowy islands of Northern Fjords freezes at low water, and tanks can then drive across what was deep water a minute ago. When the ice breaks, everything on it sinks.
 
-## What decides here
+## The ice
 
-The ice. It lies over **deep** water, so nobody wades home when it breaks. Whoever is on it sinks.
+On other coasts a tank that's late can still wade for a bit. Here it can't. The siren goes ten seconds before the tide turns, and in a usual match the ice breaks twenty seconds after, so you have half a minute in all. Start back early, and don't pick a fight in the middle of a sound during the last minute of low water.
 
-- **At low water** drive over the sounds between the islands. The way to the gap in the wall of the great fortress leads over the ice as well.
-- **When the sea comes** the ice breaks some seconds later: half a metre of water is enough. Be on land before the siren.
-- **The fjords and the outer sea** never freeze. Ships have a way there at every hour. In the middle they come only with the water.
-- **Deep snow** makes everybody slow. Heath is good ground. Nobody drives over the mountains, so there are few passes. Guard them.
+A ship caught in the ice is stuck until it breaks. The long fjords and the outer sea never freeze and never fall dry, so fleets can always move around the outside. They only get into the middle when the water is up.
 
-## Who feels at home
+Sound Fortress stands in the frozen sound at the centre. The gap in its wall can be reached over the ice, and nearly every army will be heading for it at the same time.
 
-Fleets on the outside, tanks in the middle. [[Russia]] has one more way: [[Black Ice]] freezes the water for others, and the [[Frost Walker]] walks over it.
+## On land
+
+Nobody drives over the mountains. All traffic goes through a few passes and valleys, and one well-placed turret covers a lot. Stay on the heath where possible, because deep snow slows tanks by about a third and wheels by half.
+
+[[Russia]] is at home here. Its [[Frost Walker]] walks over open water, and the [[Icebreaker]] makes a road for tanks across the shallow parts when there's no ice.

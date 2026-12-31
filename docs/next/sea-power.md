@@ -10,7 +10,7 @@ The game is named after the tide, and still a player who was asked to win at sea
 3. What stops a fleet? There must be an answer on land, in the air and at sea, and one must see it.
 4. Do the computers use ships like somebody who wants to win with them, and do they defend against them?
 
-**Then repair the largest one or two things,** with rules that are small and measured. Look at how the best games of this kind make ships matter, and take nothing from them but the lesson. Balance numbers only together with the thread balance (session_01NoBoLL47q8RCc6kVFmvzBC): on Hard each country wins 40 to 60 of 100, and that must stay.
+**Then repair the largest one or two things,** with rules that are small and measured. Look at how the best games of this kind make ships matter, and take nothing from them but the lesson. Balance numbers only together with the thread balance: on Hard each country wins 40 to 60 of 100, and that must stay.
 
 **One great moment:** a landing at high water with ships firing over the wall. Make a picture of it that one wants to show to a friend, from a real match.
 

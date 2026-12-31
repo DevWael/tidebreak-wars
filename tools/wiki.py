@@ -6,7 +6,7 @@
 
 Numbers come from the tables only. What a person wrote about a thing lies in wiki/words/ID.md, with its headings. There
 [[Halberd]] or [[Halberd|the tank]] is a link to a page, and {halberd.range} is a number of a unit: cost, health, speed, sight,
-time, range, range2, or a word of its traits: {sky-trooper.leaps}. The parts of the pages are in wiki_pages.py, the pictures come from tools/wiki_draw.py and
+time, range, range2, longrange with its ability on, or a word of its traits: {sky-trooper.leaps}. The parts of the pages are in wiki_pages.py, the pictures come from tools/wiki_draw.py and
 tools/wiki_photos.py, and tools/wiki.sh puts everything on the web.
 """
 import csv
@@ -23,7 +23,6 @@ COUNTRIES = {"usa": "United States", "france": "France", "germany": "Germany", "
 TABS = {"infantry": "Soldiers", "vehicles": "Vehicles", "aircraft": "Aircraft", "ships": "Ships", "structures": "Buildings", "defences": "Defences"}
 # These are parts of others, or the same machine on the ground: they have no page of their own.
 WITHOUT = {"boar-grounded", "stork-grounded", "ninelink-part", "snare", "lenj-boat", "wren", "fledgling"}
-SECTIONS = ["What it is", "How to use it", "What beats it and what it beats", "At low and at high water", "Good together with"]
 AIMS = {"infantry": "soldiers", "light": "light vehicles", "heavy": "tanks", "hull": "ships", "air": "aircraft", "structure": "buildings"}
 problems = []
 
@@ -113,6 +112,10 @@ def fact(name):
             return seconds(unit["build_ms"])
         if what in ("range", "range2") and unit["weapon" + what[5:]]:
             return WEAPONS[unit["weapon" + what[5:]]]["range_m"] + " m"
+        if what == "warning" and who in POWERS:
+            return f"{int(POWERS[who]['warning_ms']) // 1000}"
+        if what == "longrange" and unit["ability"]:
+            return f"{int(WEAPONS[unit['weapon']]['range_m']) * int(ABILITIES[unit['ability']]['range']) // 100} m"
         trait = re.search(rf"(?:^| ){re.escape(what)}=(?:[a-z-]+:)?(\d+)", unit["traits"])
         if trait:
             return trait[1]
@@ -195,6 +198,9 @@ def main():
     used = set(re.findall(r"images/([\w.-]+)", "\n".join(pages.values())))
     problems.extend(f"wiki/images/{name} is missing" for name in used if not (IMAGES / name).exists())
     problems.extend(f"wiki/images/{p.name} is used nowhere" for p in sorted(IMAGES.glob("*")) if p.name not in used and p.name != "first.jpg")
+    if looks:
+        import wiki_style
+        problems.extend(wiki_style.look(WORDS))
     found = list(dict.fromkeys(problems))
     print(f"wiki: {len(pages)} pages, {sum(p.stat().st_size for p in IMAGES.glob('*')) / 1e6:.0f} MB of pictures, {len(found)} problems")
     return found

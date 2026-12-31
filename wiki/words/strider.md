@@ -1,28 +1,11 @@
-Four long legs. The sea reaches to its knees.
+On its four long legs the Strider walks through the sea at any tide and climbs cliffs up to {strider.climbs} m across, so it can turn up on the side of a base where there's no road and probably no turret.
 
-## What it is
+Climbing is slow. It can't shoot on the way up and everybody can shoot at it, so do it where nobody is watching.
 
-A small cabin high above the ground, two guns under it, and legs with blue lights. It walks up a cliff, over a wall and through the sea, and always looks as if it were looking for something it had dropped.
+## What to shoot at
 
-The guns fire explosive shells and can also shoot at drones.
+Go for soldiers first. The two autocannons do twice as much damage to people as to tanks. They're good against light vehicles too, and a Strider wins against a [[Mule]]. Drones and low helicopters are within reach of the guns as well, a [[Hammerhead]] or a [[Boar]] for instance, but not the transports, which fly higher.
 
-## How to use it
+[[Missile Team|Missile Teams]] shoot ten metres further than it does. Walk straight at them if there are only one or two, because a team lasts about three seconds once you're in range. Leave a [[Halberd]] or a [[Bulwark]] alone. The Strider counts as a light vehicle and tank guns go through it fast.
 
-- Come from a side that has no road.
-- Stand on a cliff and shoot down.
-- Hunt soldiers and light vehicles. Leave tanks to others.
-- Walk through the sea at high water, when all guards look at ships.
-
-## What beats it and what it beats
-
-Soldiers, vehicles, drones. Heavy tanks and soldiers with missiles beat it: a tall thing is easy to see.
-
-## At low and at high water
-
-It walks at every water. In the sea it stands on the ground, it does not swim.
-
-## Good together with
-
-- [[Skiff Lancer]] and [[Longlight]], who also do not wait for the tide.
-- [[Sky Trooper]] on the same cliff.
-- [[Halberd]] at low water.
+A cliff above a vent is a good place for one. Enemy tanks have to drive all the way round to get at it.

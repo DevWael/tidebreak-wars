@@ -1,28 +1,13 @@
-Two gold wheels, one mirror, and a burning line in the sand.
+Nothing on the ground is faster than a Sun Chariot, and it's available as soon as you have a [[Foundry]]. In the first ten minutes that makes it Egypt's best way to bother somebody.
 
-## What it is
+It fires while driving and never stops for a fight. With an attack-move it carries on to where you sent it and burns whatever it passes, so pick a point beyond the target and turn round there. Trucks, [[Engineers]] and lone extractors are what you're after.
 
-Very light, very fast. The great sun on the back is a mirror, and the beam comes out of its middle. Where it touches the ground, the ground burns for a while.
+## How long it lasts
 
-It shoots while it drives, so it never has a reason to stop.
+The beam reaches {sun-chariot.range}. Every NATO tank and turret reaches further, and with {sun-chariot.health} health you won't cross that ground many times. The beam does hurt tanks more than you'd think, about 70 damage a second, so three Chariots can finish off a damaged [[Halberd]] that's driving home. Don't take on a healthy group.
 
-## How to use it
+The burning ground it leaves is mostly for show. It does about 20 damage a second for four seconds, and people walk out of it.
 
-- Drive past the enemy, not at him.
-- Draw a line of fire across the road, and he has to go around.
-- Hunt trucks and soldiers.
-- Stay away from turrets.
+In test matches between computers, Chariots destroyed about 80 for every 100 spent on them, which is average. Stop making them once you have [[Tech Works]] and the money for [[Bulwark|Bulwarks]], and keep the ones you have for hunting artillery.
 
-## What beats it and what it beats
-
-Soldiers and vehicles. A [[Sentinel Turret]] needs four hits, a [[Halberd]] six.
-
-## At low and at high water
-
-At low water the whole seabed is its race track. It cannot swim, but it is always the last one out.
-
-## Good together with
-
-- [[Sand Conjurer]]: out of the storm, and back into it.
-- [[Pharos]] at home.
-- [[Bulwark]], for what does not burn.
+It can't swim, but at this speed you can leave the flats later than anyone else.

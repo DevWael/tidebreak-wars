@@ -1,28 +1,13 @@
-A fighter. The sky over your base belongs to it.
+You need fighters once the enemy has bombers, and this is NATO's usual one. Left on the [[Airfield]] with no orders, a Kestrel takes off by itself when an enemy aircraft comes near, then lands and reloads.
 
-## What it is
+## How many
 
-Two tails, two engines, a number on the wing. It stands on the [[Airfield]] until something comes, and then it is the first who is there. For that it needs no order.
+A Kestrel carries {kestrel.ammo} missiles, and all of them together don't quite bring down an undamaged [[Nightjar]], so one is rarely enough. An [[Iron Zeppelin]] has {zeppelin.health} health, so even five Kestrels can't finish it before they have to reload. For that you need anti-air turrets as well.
 
-It carries missiles for {kestrel.ammo} attacks, flies home, loads and comes back.
+The Soviet [[Comet]] is tougher, hits harder and wins one against one. It also costs {comet.cost} to your {kestrel.cost}, so at equal money it comes out about even. You're faster, and Afterburner gets a damaged Kestrel home when a Comet couldn't make it.
 
-## How to use it
+## Going out
 
-- Two of them at home are the best answer to bombers.
-- Send them ahead of your own bombers.
-- Do not fly over [[Flak Tower|flak towers]] and [[Bristler|warships]]. They were built for this.
-- With the ability it is much faster for five seconds: to catch, or to get away.
+Send them a few seconds ahead of your bombers to clear the sky. They can't hit anything on the ground, so a [[Flak Tower]] or a [[Bristler]] on the way will just shoot them down. Go around, or let something else deal with the anti-air first.
 
-## What beats it and what it beats
-
-Everything that flies. It cannot shoot at the ground at all, and anti-air wins against it.
-
-## At low and at high water
-
-The tide does not matter in the air. Its airfield must stand on high ground, that is all.
-
-## Good together with
-
-- [[Nightjar]] and [[Cloudbreaker]], which cannot defend themselves.
-- [[Skyguard Battery]] at home.
-- [[Radar Uplink]] to see who comes.
+Jets that are standing on the airfield burn with it. If you have only one field, give it a [[Skyguard Battery]].

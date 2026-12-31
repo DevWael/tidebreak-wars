@@ -9,6 +9,10 @@ import collections, csv, pathlib, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 units = {u['id']: u for u in csv.DictReader(open(root / 'data/game/units.csv'))}
 small = ('Wadden', 'Nile')
+jobs, now = {}, None  # what the card in the game says
+for line in open(root / 'data/game/words.txt'):
+    if line.startswith('['): now = line.strip()[1:-1]
+    elif line.startswith('job:'): jobs[now] = line[4:].strip()
 could, built, number, spent, lost, worth, killed, lived = (collections.Counter() for _ in range(8))
 by = collections.defaultdict(collections.Counter)
 for f in sorted(pathlib.Path(sys.argv[1]).glob('*-*-*.csv')):
@@ -28,12 +32,12 @@ for id, u in units.items():
     if not could[id] or u['tab'] == 'none': continue
     rows.append((share(id) * min(100, pays(id)), id))
 army = {'nato': 'NATO', 'soviet': 'Soviet', 'all': 'both'}
-out = ['| Piece | Whose | Built, large coasts | Small coasts | How many | Destroys for 100 paid | Falls after | What beats it |', '| --- | --- | --- | --- | --- | --- | --- | --- |']
+out = ['| Piece | Whose | Job | Built, large coasts | Small coasts | How many | Destroys for 100 paid | Falls after | What beats it |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |']
 for _, id in sorted(rows):
     u = units[id]
     beats = ', '.join(units[b]['name'] for b, _ in by[id].most_common(3))
     fights = bool(u['weapon'])
-    out.append(f"| {u['name']} | {army.get(u['army'], u['army'].capitalize())} | {share((id, 'large')):.0f} % | {share((id, 'small')):.0f} % | {number[id] / max(1, built[id]):.1f} | {f'{pays(id):.0f}' if fights and spent[id] else '-'} | {f'{lived[id] / lost[id] / 60:.1f} min' if lost[id] else '-'} | {beats or '-'} |")
+    out.append(f"| {u['name']} | {army.get(u['army'], u['army'].capitalize())} | {jobs.get(id, '-')} | {share((id, 'large')):.0f} % | {share((id, 'small')):.0f} % | {number[id] / max(1, built[id]):.1f} | {f'{pays(id):.0f}' if fights and spent[id] else '-'} | {f'{lived[id] / lost[id] / 60:.1f} min' if lost[id] else '-'} | {beats or '-'} |")
 def mark(id):
     """0 to 10. Half for how often it is built where it can be, on the coasts where it is built most, half for what it destroys for its price. Of those who do not shoot only the first is known."""
     often = max(share((id, 'large')), share((id, 'small')))
