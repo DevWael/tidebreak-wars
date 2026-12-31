@@ -27,7 +27,8 @@ varying flat float hurt; // how much of its health is gone, above a quarter
 varying flat float asleep; // 1: the sea or a lack of power has stopped it, 2: a defence without power
 varying flat float unlit; // no light in its windows at night
 varying flat vec2 two; // there is room for few of these, so some share one
-#define enemy two.x
+#define enemy mod(two.x, 2.0)
+#define busy floor(two.x * 0.5) // it makes something
 #define power two.y // how strong its own light is: a great weapon charges, is ready, or strikes
 varying flat vec4 lies;
 #define under_cloud lies.x
@@ -36,11 +37,48 @@ varying flat vec4 lies;
 #define marks_row lies.w
 varying vec4 around;
 varying float paint;
+#ifdef RISES
+#define KICK 0.0
+varying vec3 rising; // how high this point is now, how hot its plate still is from being put on, 1 on the frame of steel
+#else
+#define KICK INSTANCE_CUSTOM.y
+#endif
 
 vec2 turned(vec2 v, float angle) {
 	float s = sin(angle), c = cos(angle);
 	return vec2(c * v.x + s * v.y, c * v.y - s * v.x);
 }
+
+#ifdef RISES
+// Where a part of a new building is while it is put together: see RiseModel.cs. t: how far the building is, from 0 to 1.
+void put_together(float t, vec4 joint, vec4 way, inout vec3 at, inout vec3 normal, inout vec3 tangent, inout vec3 binormal, out float hot) {
+	float kind = floor(way.x), part = clamp((t - joint.w) / max(way.w, 0.001), 0.0, 1.0), soft = 1.0 - pow(1.0 - part, 3.0);
+	vec3 outward = vec3(sin(way.y), 0.0, cos(way.y));
+	hot = 0.0;
+	if (kind == 0.0 || kind == 5.0) at.y -= way.z * (1.0 - soft); // out of the ground, or out of the roof
+	else if (kind == 3.0) at = joint.xyz + (at - joint.xyz) * (part <= 0.0 ? 0.0 : 1.0 + 2.7 * pow(part - 1.0, 3.0) + 1.7 * pow(part - 1.0, 2.0)); // it pops up and is a little too large for a moment
+	else if (kind == 4.0) at = joint.xyz + (at - joint.xyz) * vec3(mix(0.10, 1.0, soft), mix(0.6, 1.0, soft), mix(0.10, 1.0, soft));
+	else if (kind == 1.0) {
+		// It turns around its joint, and comes to rest with a small swing.
+		float open = way.z * (1.0 - smoothstep(0.0, 0.86, part)) - 0.05 * sin(clamp((part - 0.80) / 0.20, 0.0, 1.0) * PI), s = sin(open), c = cos(open);
+		mat3 lean = mat3(outward, vec3(0.0, 1.0, 0.0), cross(outward, vec3(0.0, 1.0, 0.0)));
+		mat3 turn = lean * mat3(vec3(c, -s, 0.0), vec3(s, c, 0.0), vec3(0.0, 0.0, 1.0)) * transpose(lean);
+		at = joint.xyz + turn * (at - joint.xyz) * smoothstep(0.0, 0.10, part);
+		normal = turn * normal; tangent = turn * tangent; binormal = turn * binormal;
+		hot = part >= 1.0 ? exp(-(t - joint.w - way.w) * 26.0) : 0.0;
+	} else {
+		// It is lifted from the ground beside the house, hangs for a moment, and is slammed on.
+		float up = smoothstep(0.0, 0.62, part), slam = pow(clamp((part - 0.70) / 0.30, 0.0, 1.0), 2.4), luck = fract(way.x);
+		float s = sin((1.0 - slam) * (0.9 * luck - 0.45)), c = cos((1.0 - slam) * (0.9 * luck - 0.45));
+		vec3 from = at - joint.xyz;
+		from.xz = vec2(c * from.x + s * from.z, c * from.z - s * from.x);
+		normal.xz = vec2(c * normal.x + s * normal.z, c * normal.z - s * normal.x);
+		tangent.xz = vec2(c * tangent.x + s * tangent.z, c * tangent.z - s * tangent.x);
+		at = joint.xyz + from * smoothstep(0.0, 0.12, part) + outward * (2.6 + 2.4 * luck) * (1.0 - slam) + vec3(0.0, 2.2 * (1.0 - slam) * up - (way.z + 0.4) * (1.0 - up), 0.0);
+		hot = part >= 1.0 ? exp(-(t - joint.w - way.w) * 22.0) : 0.0;
+	}
+}
+#endif
 
 void vertex() {
 	two = vec2(0.0);
@@ -49,16 +87,25 @@ void vertex() {
 	paint = UV2.y;
 	team = COLOR.rgb;
 	vec4 coat = COLOR;
-	enemy = enemy_of(mod(coat.a, 32.0));
+	two.x = enemy_of(mod(coat.a, 32.0)) + 2.0 * float(floor(INSTANCE_CUSTOM.a) == 7.0 || floor(INSTANCE_CUSTOM.a) == 5.0);
 	country = country_of(mod(coat.a, 32.0));
 	body = VERTEX;
 	facing = NORMAL;
-	float state = floor(INSTANCE_CUSTOM.a); // 1 asleep, 2 it works, but its lamps are out, 3 a great weapon that charges, 4 ready, 5 at work, 6 a defence without power
+	float state = floor(INSTANCE_CUSTOM.a); // 1 asleep, 2 it works, but its lamps are out, 3 a great weapon that charges, 4 ready, 5 at work, 6 a defence without power, 7 it makes something
 	asleep = state == 1.0 ? 1.0 : state == 6.0 ? 2.0 : 0.0;
 	unlit = asleep > 0.5 || state == 2.0 ? 1.0 : 0.0;
 	power = state < 2.5 || state > 5.5 ? 1.0 : state < 3.5 ? 0.50 : state < 4.5 ? 1.15 : 1.75 + 0.55 * sin(TIME * 11.0);
 	hurt = fract(INSTANCE_CUSTOM.a);
 	burnt = max(0.0, hurt - 0.3) / 1.4; // before it burns it cracks
+#ifdef RISES
+	// What kicks back in a whole building says here how far a new one is.
+	rising = vec3(0.0, 0.0, step(5.0, CUSTOM1.x));
+	put_together(INSTANCE_CUSTOM.y, CUSTOM0, CUSTOM1, VERTEX, NORMAL, TANGENT, BINORMAL, rising.y);
+	rising.x = mod(floor(CUSTOM1.x), 5.0) == 0.0 ? VERTEX.y : 1.0;
+	// Its lamps go on one after the other, each with a flicker.
+	float lit = (INSTANCE_CUSTOM.y - 0.80 - 0.17 * fract(CUSTOM1.x)) * 40.0;
+	power *= lit < 0.0 ? 0.0 : lit < 1.2 ? step(0.5, fract(lit * 2.6)) : 1.0 + 1.2 * exp(-lit);
+#endif
 	if (part == 3.0) {
 		VERTEX -= axle;
 		if (mill == 1) {
@@ -74,16 +121,16 @@ void vertex() {
 		else if (moves == 2) VERTEX.x += INSTANCE_CUSTOM.x;
 		else if (moves == 3) VERTEX.x += sign(VERTEX.x) * INSTANCE_CUSTOM.x;
 		else {
-			if (moves == 4) VERTEX.y -= 3.4 * (1.0 - INSTANCE_CUSTOM.y);
-			else if (INSTANCE_CUSTOM.y < 0.0) {
+			if (moves == 4) VERTEX.y -= 3.4 * (1.0 - KICK);
+			else if (KICK < 0.0) {
 				if (sags.w > 0.5 && part >= sags.w) {
-					float down = -INSTANCE_CUSTOM.y * sags.z;
+					float down = -KICK * sags.z;
 					VERTEX.zy = turned(VERTEX.zy - sags.yx, down) + sags.yx;
 					NORMAL.zy = turned(NORMAL.zy, down);
 					TANGENT.zy = turned(TANGENT.zy, down);
 					BINORMAL.zy = turned(BINORMAL.zy, down);
 				}
-			} else if (part == 2.0) VERTEX.z -= recoil * INSTANCE_CUSTOM.y;
+			} else if (part == 2.0) VERTEX.z -= recoil * KICK;
 			VERTEX -= ring;
 			VERTEX.xz = turned(VERTEX.xz, INSTANCE_CUSTOM.x);
 			VERTEX += ring;
@@ -96,8 +143,17 @@ void vertex() {
 }
 
 void fragment() {
+#ifdef RISES
+	if (rising.x < -0.03) discard; // still in the ground
+#endif
 	vec4 colour = texture(colour_map, UV);
 	float glow = colour.a * power;
+	// Fires breathe and flicker, each at its own pace, and higher while something is made. What is blue in the works of NATO beats slowly.
+	if (glow > 0.02) {
+		float own = floor(body.x * 0.45) * 1.7 + floor(body.z * 0.45) * 2.9 + MODEL_MATRIX[3].x;
+		if (colour.r > 2.2 * colour.g) glow *= mix(0.72, 1.30, busy) + 0.20 * sin(TIME * 6.1 + own) * sin(TIME * 2.7 + own * 1.9) + 0.14 * sin(TIME * 1.1 + own);
+		else if (colour.b > 1.4 * colour.r) glow *= 0.95 + 0.22 * sin(TIME * 1.6 + MODEL_MATRIX[3].x);
+	}
 	vec4 detail = texture(detail_map, UV);
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	float pale = smoothstep(mix(0.16, 0.045, fine), mix(0.34, 0.075, fine), min(min(colour.r, colour.g), colour.b)); // paint and concrete, not rubber, glass or steel
@@ -154,11 +210,26 @@ void fragment() {
 		float works = (1.0 - unlit) * (1.0 - step(0.3, burnt)) * sight, side = 1.0 - smoothstep(0.30, 0.50, abs(facing.y));
 		// The light of the sky on the walls goes with the day, and lamps take its place.
 		EMISSION -= remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) * 0.62 * night.x;
-		EMISSION += painted * (lamps(at.xz) * 0.42 + night.x * mix(vec3(0.05, 0.06, 0.08), vec3(0.30), trim)) * mix(0.15, 1.0, sight);
+		EMISSION += painted * (lamps(at.xz) * mix(1.05, 0.22, smoothstep(0.0, 9.0, body.y)) + night.x * mix(vec3(0.05, 0.06, 0.08), vec3(0.30), trim)) * mix(0.15, 1.0, sight);
 		EMISSION += colour.rgb * glow * 2.6 * night.x * works;
 		// Warm windows in rows, some of them dark. Fine models have windows of their own, which glow.
 		vec2 wall = vec2(dot(body.xz, normalize(vec2(-facing.z, facing.x) + 0.0001)), body.y), cell = floor(wall / vec2(1.7, 2.3)), pane = abs(fract(wall / vec2(1.7, 2.3)) - 0.5);
 		float window = smoothstep(0.32, 0.27, pane.x) * smoothstep(0.22, 0.17, pane.y) * step(0.34, night_luck(cell + floor(MODEL_MATRIX[3].xz))) * step(1.0, body.y) * pale * (1.0 - trim) * (1.0 - fine);
 		EMISSION += vec3(1.0, 0.50, 0.15) * window * side * night.x * works * (0.75 + 0.9 * night_luck(cell.yx)) * (1.0 + 1.7 * over_white); // enough to pass what holds paint back: PaperWhite.cs
 	}
+#ifdef RISES
+	if (rising.z > 0.5 || !FRONT_FACING) {
+		// Beams of steel with red lead, and the raw side of plates.
+		vec3 raw = rising.z > 0.5 ? mix(vec3(0.30, 0.070, 0.030), vec3(0.16, 0.075, 0.045), UV.y) * UV.x : painted * 0.55 + vec3(0.045, 0.043, 0.042);
+		ALBEDO = under_cloud * remembered(raw, max(sight, 0.25)) * (1.0 - mist);
+		NORMAL_MAP = vec3(0.5, 0.5, 1.0);
+		METALLIC = 0.2;
+		ROUGHNESS = 0.7;
+		EMISSION = raw * (0.25 + around.rgb) * max(sight, 0.25) * (1.0 - mist) + mist_colour.rgb * mist;
+		if (night.x > 0.0) EMISSION += raw * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * 0.5;
+	}
+	// Where a plate was put on, it is hot at first: orange for the welders of the Soviet Union, a cool shine where locks of NATO close.
+	float seam = textureLod(paper_map, body.xz * 0.19 + body.y * vec2(0.23, 0.11), 0.0).r;
+	EMISSION += (house == 1 ? vec3(1.7, 0.42, 0.06) * smoothstep(0.035, 0.0, abs(seam - 0.5)) + vec3(0.10, 0.028, 0.006) : vec3(0.05, 0.11, 0.17)) * rising.y * sight;
+#endif
 }

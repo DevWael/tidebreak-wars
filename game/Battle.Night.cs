@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 public partial class Battle
 {
     private NightView? _night;
+    private BuildingLamps? _lamps;
     /// <summary>The dark, or null in a match by day.</summary>
     public NightView? Night => _night;
     private readonly int[] _blinked = new int[Snapshot.Capacity]; // the last flash of the lamps at the wings, so that each comes once
@@ -23,6 +24,8 @@ public partial class Battle
         if (on) { SetUpNight(new NightView(_terrain, new DayClock(DayChoice.Night))); return; }
         _night?.Free();
         _night = null;
+        _lamps?.Free();
+        _lamps = null;
         _terrain.SetHour(0);
         _terrain.OwnLight = false;
         _weather.Night = Colors.White;
@@ -33,6 +36,7 @@ public partial class Battle
         _night = night;
         if (_night == null) return;
         AddChild(_night);
+        if (_lamps == null) AddChild(_lamps = new BuildingLamps(_terrain.Land));
         _homes = [.. _terrain.Land.Things.Where(t => Scenery.HasWindows(t.Name)).Select(t => (new Vector3(t.X, _terrain.Land.HeightAt(t.X, t.Z), t.Z), t.Name == "lighthouse" ? 1 : 9 + 5 * t.Size, t.Name == "lighthouse", Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000)))))];
         Array.Fill(_blinked, -1);
     }
@@ -41,6 +45,7 @@ public partial class Battle
     private void DrawNight(float level)
     {
         if (_night is not { } night) return;
+        _lamps!.Begin();
         if (night.Dark > 0.12f)
         {
             float now = (float)_clock;
@@ -80,14 +85,19 @@ public partial class Battle
             _plumes.Shine(night);
         }
         night.End();
+        _lamps.End();
     }
 
     private void LightBuilding(NightView night, int i, UnitType type, Vector3 place, float level, float now)
     {
-        if (Now.Unfolded[i] < 1 || Now.Asleep[i]) return;
+        if (_buildings.IsRising(i) || Now.Asleep[i]) return;
         float reach = type.Reach / 1000f;
         if (type.Id == "pharos") { Turn(night, place + Vector3.Up * 17, now * 0.55f, World.TowerReach / 1000f, level); night.Glow(place, 24, Warm * 0.5f); return; }
-        night.Glow(place, reach * 1.5f + 8, Warm * 0.46f);
+        // A little light over the whole yard, and pools below its windows, lamps and fires.
+        (Transform3D where, _) = _buildings.LastOf(i);
+        bool lit = BuildingLamps.Of(type.Model).Length > 0;
+        night.Glow(place, reach * 1.5f + 8, Warm * (lit ? 0.17f : 0.40f));
+        if (lit && night.Shows(place, reach + 14)) _lamps!.Light(night, type.Model, where, Now.Works[i], now, (int)((_zoom > 330 ? 5 : 12) * Math.Clamp(Now.Health[i] * 1.5f, 0.2f, 1)), _zoom < 420);
         if (type.Role is not (Role.Command or Role.Turret or Role.AntiAir or Role.Defence or Role.Tech or Role.Airfield)) return;
         // Its searchlight follows what it aims at, and looks around when there is nothing.
         int target = Now.Aim[i];

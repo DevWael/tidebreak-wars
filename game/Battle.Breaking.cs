@@ -31,7 +31,7 @@ public partial class Battle
         _breakage.Lands += Land;
         // Reading a model back stops the drawing until the graphics card has done everything before it. So it is done now for all who play, and not in the battle.
         HashSet<string> cast = Cast.Of(Match.Setup, Match.World.Types);
-        LoadClock.Of("models to break", () => { foreach (UnitType type in Match.World.Types.All.Where(t => cast.Contains(t.Model))) LookOf(type, read: true); });
+        LoadClock.Of("models to break", () => { foreach (UnitType type in Match.World.Types.All.Where(t => cast.Contains(t.Model))) { LookOf(type, read: true); if (type.IsBuilding && _buildings.Has(type)) _buildings.ReadParts(type); } });
     }
 
     private static bool Sails(UnitType type) => type.Mover == Mover.Ship;
