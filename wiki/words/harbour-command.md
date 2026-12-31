@@ -1,6 +1,6 @@
 NATO's main building, and where every other NATO building is ordered. Your first order from it should be a [[Fusion Plant]], which nearly everything else waits for. A [[Brine Extractor]] can go up straight away, as it needs only a vent.
 
-It sees {harbour-command.sight}, ten metres further than the Soviet [[Command Bastion]] and further than any other NATO building. In return it breaks sooner.
+It sees {harbour-command.sight}, ten metres further than the Soviet [[Command Bastion]] and further than any other NATO building. It breaks sooner than the Bastion, though, with {harbour-command.health} health against {bastion.health}.
 
 ## A second one
 

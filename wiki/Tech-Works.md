@@ -15,7 +15,7 @@
 
 You need it for the [Bulwark](Bulwark), and that alone is reason to order it the moment your first [Foundry](Foundry) is up. It also brings submarines, the [Airship Mast](Airship-Mast), the [Storm Coil](Storm-Coil) and the [Siege Mortar](Siege-Mortar), and it sells the upgrades.
 
-It has 2,400 health, a third more than NATO's [Radar Uplink](Radar-Uplink). Put a [Flak Tower](Flak-Tower) near it all the same. If the building goes, the Bulwarks in your queue stop where they are and the money you've put into them is stuck there until you rebuild or cancel.
+It has 2,400 health, a third more than NATO's [Radar Uplink](Radar-Uplink). Put a [Flak Tower](Flak-Tower) near it all the same. If the building goes, a Bulwark you've already begun is still finished, but the next ones in the queue wait until you have rebuilt it.
 
 <br clear="right">
 

@@ -13,7 +13,7 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-Every NATO aircraft except the [Gull Drone](Gull-Drone) is built here. The number that matters is 3, because that's how many jets have a place on it. [Kestrels](Kestrel) and [Nightjars](Nightjar) carry only a few shots and have to land here to reload, and a fourth jet won't be built until you have a second Airfield.
+Every NATO aircraft except the [Gull Drone](Gull-Drone) is built here. It has room for 3 jets. [Kestrels](Kestrel) and [Nightjars](Nightjar) carry only a few shots and have to land here to reload, and a fourth jet won't be built until you have a second Airfield.
 
 Helicopters and drones don't use up places. With a full Airfield you can go on building [Hammerheads](Hammerhead) or a [Haversack](Haversack).
 

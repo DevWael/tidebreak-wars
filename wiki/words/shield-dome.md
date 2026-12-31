@@ -1,4 +1,4 @@
-A Shield Dome swallows shells, rockets, missiles, bombs and attack drones that come in from outside its {shield-dome.dome} m. Build one if you're being shelled by [[Thunderhead|Thunderheads]] or bombed. Against tanks it does much less, since beams, lightning and a [[Halberd]]'s bolts go straight through, and an enemy who drives in under it can shoot freely.
+A Shield Dome swallows shells, rockets, missiles, bombs and attack drones that come in from outside its {shield-dome.dome} m. Build one if you're being shelled by [[Thunderhead|Thunderheads]] or bombed. It stops a [[Bulwark]]'s shells as well, but only until the tank has driven in under it. Beams, lightning and a [[Halberd]]'s bolts go straight through.
 
 It absorbs {shield-dome.store} damage, about four full salvos from a Thunderhead. After that it is gone for 50 seconds. A new dome needs the same 50 seconds before it covers anything, so it won't save you if you order it during the attack.
 

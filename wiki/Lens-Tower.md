@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-One Lens Tower on its own is a poor buy. It costs 1,100 and hits a single target with less than a [Sentinel Turret](Sentinel-Turret) does for 720.
+One Lens Tower on its own is a poor buy. It costs 1,100 and does less damage to a single target than a [Sentinel Turret](Sentinel-Turret) for 720.
 
 <br clear="right">
 

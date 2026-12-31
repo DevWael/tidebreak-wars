@@ -16,7 +16,7 @@
 
 You can have [Splinters](Splinter) at sea very early, because they need nothing but the Dry Dock. One costs 480 and hits from 74 m, a little outside the reach of a [Sentinel Turret](Sentinel-Turret).
 
-For anything larger than that and the [Bristler](Bristler) you need a [Tech Works](Tech-Works). Order [Pikes](Pike) before the water rises, at 18 s each, and a small fleet is ready when the sea arrives.
+The [Oxcart](Oxcart) needs nothing more either, and the [Bristler](Bristler) only a [Drill Hall](Drill-Hall). Submarines and the [Groundswell](Groundswell) have to wait for a [Tech Works](Tech-Works). Order [Pikes](Pike) before the water rises, at 18 s each, and a small fleet is ready when the sea arrives.
 
 The dock is also a second chance. If your [Command Bastion](Command-Bastion) falls while it's still there, you can order a new one from it.
 
