@@ -127,12 +127,23 @@ Near the camera boots leave prints in mud, sand and snow (`Steps.cs`), throw up 
 
 `game/Effects.Hands.cs` has all that a man holds.
 
-- **A flash is as long as an arm,** and it comes out of the barrel of the man who fires. With rifles the others of the squad follow at once, each from his own barrel. NATO fires three quick shots, the East one larger.
+- **A flash is as long as an arm,** white at the barrel, orange and torn outside, each time different, with a wisp of smoke after it, and it comes out of the barrel of the man who fires. With rifles the others of the squad follow at once, each from his own barrel. NATO fires three quick shots, the East one larger.
 - **A line is as thin as a thread,** and not every shot has one. From the usual height the shader never lets it get thinner than about three points of the screen.
 - Cases fly, small dust jumps where shots end, sparks on steel.
 - **A rocket** leaves with a short flame at the rear of the tube and a cone of smoke and dust. A bright point flies ahead of its smoke.
 - **What is thrown** (Wind Rider, Mole) has a fuse that glows and no muzzle flash.
 - **Light no longer ends in a straight line at the ground:** a flash knows how high the ground is and ends softly there (`shots.gdshader`).
+
+## What men and shots cost
+
+`--speedtest --heavy --headless --fixed-fps 30 --army=riflemen,conscripts,missile-team,riflemen,grenadiers`: 300 squads and nothing else, old and new in turns, eight times each, December 31, 2026.
+
+| | Before | Now |
+| --- | --- | --- |
+| A picture of the game, without the graphics card, the middle of all | 6.98 ms | 6.64 ms |
+| Layers of transparency over the picture | 0.106 | 0.076 (-28 %) |
+
+One run differs from the next by up to 15 %, so the first line says only that nothing can be seen, not that it became quicker. The first version cost 8 to 10 % more. All of that was in `DrawSquad`: each man looks up his movements by name, about 15 times in each picture. Now a name is found by the object and not by its letters (`SoldierMoves.Find`). **Not measured:** the time of a real graphics card.
 
 ## To look at it
 
