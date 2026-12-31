@@ -46,6 +46,9 @@ public partial class Scenery
         group.SetInstanceCustomData(n, new Color(shade, burnt, tree.Warm, tree.Bare));
     }
 
+    /// <summary>For pictures: whether trees stand in this square of the land.</summary>
+    internal bool HasTrees(float x, float z) => _trees.ContainsKey((Mathf.FloorToInt(x / Grove), Mathf.FloorToInt(z / Grove)));
+
     /// <summary>A vehicle rolls over the bushes in its way.</summary>
     public void DriveOver(Vector3 place, float reach)
     {
