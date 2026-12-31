@@ -240,7 +240,7 @@ Before is the same drill with `Wit.Obeys` taken away (`duties without=Obeys`, `a
 | 6 | In an attack of 40, one to four Riflemen stood behind the others and never shot, in 12 of 21 scenes | All chose the same nearest place in reach | Each takes a free place of its own (`OwnFiringPlace`). One or two still find none in 6 of 21 scenes |
 | 7 | Field Workshop with nobody hurt, and Curtain Up with nobody to copy, did nothing and were used up for 40 and 45 seconds | Nobody asked | They stay ready, and the button only makes the sound for "not possible now" |
 | 8 | Computers on Hard hardly dug in: 238 squads, 6 times | What it is worth was measured for a tank that locks down for reach | A squad that guards digs in when somebody shoots at it, if its crew may (Hard and Admiral; people have to allow it) |
-| 9 | Cover Tracks: "Nobody finds the hacker", and everybody near saw him | The card was wrong. The rule is meant so: guards beside him can stop him, and he is only not traced by the building | The card says what it does: "Only those close by find the hacker for 10 seconds", in all languages |
+| 9 | Cover Tracks: "Nobody finds the hacker", and everybody near saw him | The card was wrong. The rule is meant so: the link of a hacked building does not show him, but guards close by can see and stop him | The card says what it does: "Only those close by find the hacker for 10 seconds", in all languages |
 
 **Repaired with it, from the drills for moving:** the softer push between friends in a narrow place also worked between enemies. Two tanks that met head on slipped past each other and drove off half dead instead of fighting it out. An enemy blocks the way again.
 
