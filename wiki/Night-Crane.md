@@ -10,7 +10,7 @@
 <tr><td><b>Speed</b></td><td>19 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>80 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Hand bombs<br>reaches 24 m</td></tr>
-<tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
+<tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
 **Two cheap old biplanes with small bombs.**

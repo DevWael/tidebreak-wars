@@ -6,7 +6,7 @@
 
 Numbers come from the tables only. What a person wrote about a thing lies in wiki/words/ID.md, with its headings. There
 [[Halberd]] or [[Halberd|the tank]] is a link to a page, and {halberd.range} is a number of a unit: cost, health, speed, sight,
-time, range, range2, supply. The parts of the pages are in wiki_pages.py, the pictures come from tools/wiki_draw.py and
+time, range, range2, or a word of its traits: {sky-trooper.leaps}. The parts of the pages are in wiki_pages.py, the pictures come from tools/wiki_draw.py and
 tools/wiki_photos.py, and tools/wiki.sh puts everything on the web.
 """
 import csv
@@ -103,8 +103,6 @@ def fact(name):
         unit = UNITS[who]
         if what in ("cost", "health"):
             return number(unit[what])
-        if what in ("supply",):
-            return unit[what]
         if what == "sight":
             return f"{unit['sight_m']} m"
         if what == "speed":
@@ -113,12 +111,15 @@ def fact(name):
             return seconds(unit["build_ms"])
         if what in ("range", "range2") and unit["weapon" + what[5:]]:
             return WEAPONS[unit["weapon" + what[5:]]]["range_m"] + " m"
+        trait = re.search(rf"(?:^| ){re.escape(what)}=(?:[a-z-]+:)?(\d+)", unit["traits"])
+        if trait:
+            return trait[1]
     problems.append(f"{{{name}}} is no number of the tables")
     return "?"
 
 
 def polish(text):
-    text = re.sub(r"\{([a-z0-9-]+\.[a-z0-9]+)\}", lambda m: fact(m[1]), text)
+    text = re.sub(r"\{([a-z0-9-]+\.[a-z0-9_]+)\}", lambda m: fact(m[1]), text)
     return re.sub(r"\[\[([^\]|]+)(?:\|([^\]|]+))?\]\]", lambda m: to(m[1], m[2]), text)
 
 

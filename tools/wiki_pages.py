@@ -177,9 +177,17 @@ def box(title, image, rows):
     return "\n".join(lines + ["</table>"])
 
 
+def counterpart(unit, name):
+    """A Soviet country has the building of its own union for the same task, where the tables name that of NATO."""
+    one = UNITS[name]
+    if union_of(unit["army"]) == "soviet" and one["army"] == "nato":
+        return next((u for u in UNITS.values() if u["army"] == "soviet" and u["role"] == one["role"]), one)
+    return one
+
+
 def unit_box(unit):
     guns = [WEAPONS[unit[w]] for w in ("weapon", "weapon2") if unit[w]]
-    makers = [html(UNITS[m]["name"]) for m in unit["made_by"].split() if paged(UNITS[m])]
+    makers = list(dict.fromkeys(html(counterpart(unit, m)["name"]) for m in unit["made_by"].split()))
     income = int(unit["income"] or 0)
     power = int(unit["power"] or 0)
     capture = not makers and unit["army"] == "none"
@@ -194,7 +202,7 @@ def unit_box(unit):
              ("Earns", f"{income:,} a minute" if income else None),
              ("Stands", GROUNDS.get(unit["stands_on"])),
              ("Made in" if unit["mover"] != "fixed" else "Built by", " or ".join(makers)),
-             ("Needs", ", ".join(html(UNITS[n]["name"]) for n in unit["needs"].split()))]
+             ("Needs", ", ".join(dict.fromkeys(html(counterpart(unit, n)["name"]) for n in unit["needs"].split())))]
     return box(unit["name"], portrait(unit), rows)
 
 
@@ -238,7 +246,7 @@ def unit_page(unit):
     say, own = SAYS.get(unit["id"], {}), words(unit["id"], [s for s in SECTIONS if not (s in ("At low and at high water", "Good together with") and unit["mover"] == "fixed")])
     guns = [WEAPONS[unit[w]] for w in ("weapon", "weapon2") if unit[w]]
     out = [path_line(unit), "", unit_box(unit), "", f"**{own.get('') or say.get('job', '').split('. ')[0].rstrip('.') + '.'}**", ""]
-    out += [picture(f"near-{unit['id']}.webp", f"{unit['name']} from near"), "", "## What it is", "", own.get("What it is") or say.get("job", ""), ""]
+    out += ["## What it is", "", own.get("What it is") or say.get("job", ""), ""]
     rules = small_rules(unit)
     if rules:
         out += [*(f"- {r}" for r in rules), ""]
@@ -246,7 +254,7 @@ def unit_page(unit):
         out += ["## Its special ability", "", ability_text(unit), ""]
         if own.get("Its special ability"):
             out += [own["Its special ability"], ""]
-    out += ["<br clear=\"right\">", "", "## The plan", "", picture(f"plan-{unit['id']}.webp", f"{unit['name']} from the side, the front and above"), ""]
+    out += ["<br clear=\"right\">", "", picture(f"near-{unit['id']}.webp", f"{unit['name']} from near"), "", "## The plan", "", picture(f"plan-{unit['id']}.webp", f"{unit['name']} from the side, the front and above"), ""]
     out += ["## How to use it", "", own.get("How to use it", ""), "", picture(f"battle-{unit['id']}.webp", f"{unit['name']} in battle"), ""]
     out += ["## What beats it and what it beats", ""]
     if say.get("strong") or say.get("weak"):

@@ -9,8 +9,8 @@
 <tr><td><b>Strength</b></td><td>3,000</td></tr>
 <tr><td><b>Sight</b></td><td>60 m</td></tr>
 <tr><td><b>Power</b></td><td>needs 50</td></tr>
-<tr><td><b>Built by</b></td><td><a href="Harbour-Command">Harbour Command</a></td></tr>
-<tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
+<tr><td><b>Built by</b></td><td><a href="Command-Bastion">Command Bastion</a></td></tr>
+<tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
 **Sends a big bomber with the strongest bomb in the game.**

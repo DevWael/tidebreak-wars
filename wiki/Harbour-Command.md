@@ -28,6 +28,8 @@ It is a little weaker than the [Command Bastion](Command-Bastion) of the other s
 
 <br clear="right">
 
+![Harbour Command from near](images/near-harbour-command.webp)
+
 ## The plan
 
 ![Harbour Command from the side, the front and above](images/plan-harbour-command.webp)
@@ -38,6 +40,8 @@ It is a little weaker than the [Command Bastion](Command-Bastion) of the other s
 - New buildings have to stand near your other buildings. Build outwards, step by step, to where you want to be.
 - Do not build everything close together. A big weapon hits all of it at once.
 - With a [Base Carrier](Base-Carrier) you can open a second one somewhere else.
+
+![Harbour Command in battle](images/battle-harbour-command.webp)
 
 ## What beats it and what it beats
 

@@ -10,15 +10,17 @@
 <tr><td><b>Speed</b></td><td>3.8 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>65 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Gun of cold<br>reaches 32 m</td></tr>
-<tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
-<tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
+<tr><td><b>Made in</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
+<tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Soldier with a freezing gun.**
+**A fur hood, a white suit, and a gun that makes winter.**
 
 ## What it is
 
-Soldier with a freezing gun. Enemies get slower and then stop. He can walk over water.
+He was sent to the ice for one summer and stayed for nine years. The suit keeps the cold out. The gun lets it out.
+
+Whoever stands in the stream gets slower, and slower, and stops. A frozen tank breaks much more easily. The same cold goes into the ground, so he walks over water: it freezes under his boots, and behind him it melts again.
 
 - Walks over water
 
@@ -30,11 +32,17 @@ Soldier with a freezing gun. Enemies get slower and then stop. He can walk over 
 
 ## How to use it
 
+- Aim at one target and stay on it. Half cold is not cold.
+- Come over the water, where no guard looks.
+- Let others shoot at what is frozen.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles | Fire, snipers |
+
+Tanks and vehicles, one at a time. He reaches only 32 m. Snipers and fire are his end.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -44,4 +52,10 @@ Soldier with a freezing gun. Enemies get slower and then stop. He can walk over 
 
 ## At low and at high water
 
-Walks and shoots on the water too.
+High water is as good as low water. He walks and shoots on it. Nobody can follow him over his ice, except behind an [Icebreaker](Icebreaker).
+
+## Good together with
+
+- [Icebreaker](Icebreaker), which makes a road for the others.
+- [Bulwarks](Bulwark): a frozen target takes half as much damage again.
+- [Winter Tower](Winter-Tower) at home.

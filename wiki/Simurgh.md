@@ -10,7 +10,7 @@
 <tr><td><b>Speed</b></td><td>9.5 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>115 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Sharp feathers<br>reaches 44 m</td></tr>
-<tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
+<tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
 **Great robot bird with 5 young ones.**

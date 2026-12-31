@@ -13,11 +13,15 @@
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-**Cheap soldiers with rifles.**
+**Three soldiers with rifles: cheap, quick to train, and useful from the first minute to the last.**
 
 ## What it is
 
-Cheap soldiers with rifles. They can also shoot at drones.
+White armour, blue shoulders, a radio on one back. Riflemen are the first people out of the [Barracks](Barracks), and when nobody shoots an orange robot dog walks beside them. It belongs to nobody in particular.
+
+Their rifles fire without a pause. That is little against a tank and a lot against everybody who walks. They can look up, too: a drone that flies low is in reach.
+
+A squad is one unit. The fewer of the three are left, the less it does.
 
 - One squad is 3 soldiers
 
@@ -35,11 +39,18 @@ Needs 1.5 s to begin; ready again after 1.5 s.
 
 ## How to use it
 
+- Walk them beside your tanks, a little in front. They shoot the people who carry missiles.
+- Send one squad into a house. From the windows they see further, shoot further and take much less damage.
+- Hold a vent or a ford: press the key of the ability and they dig in.
+- A single squad at an empty corner of the map tells you what comes.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers, vehicles | Tanks, artillery |
+
+They win against everybody on foot at the same price and against small vehicles in numbers. Tanks drive over them, artillery finds them when they stand still, and a [Stoker](Stoker) burns them out of any house.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -47,4 +58,10 @@ Needs 1.5 s to begin; ready again after 1.5 s.
 
 ## At low and at high water
 
-Can swim, but slowly and without shooting.
+They can swim. It is slow, and nobody shoots with a rifle over his head. Do not send them over deep water when somebody waits on the other shore.
+
+## Good together with
+
+- [Halberd](Halberd): they keep each other's enemies away.
+- [Missile Team](Missile-Team): one shoots people, the other shoots tanks.
+- [Engineers](Engineers), who never go anywhere alone.

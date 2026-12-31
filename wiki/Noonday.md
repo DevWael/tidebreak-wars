@@ -10,8 +10,8 @@
 <tr><td><b>Speed</b></td><td>5.2 m/s, on water</td></tr>
 <tr><td><b>Sight</b></td><td>95 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Noon mirror<br>reaches 82 m</td></tr>
-<tr><td><b>Made in</b></td><td><a href="Naval-Yard">Naval Yard</a></td></tr>
-<tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
+<tr><td><b>Made in</b></td><td><a href="Dry-Dock">Dry Dock</a></td></tr>
+<tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
 **Burns one target with a mirror.**

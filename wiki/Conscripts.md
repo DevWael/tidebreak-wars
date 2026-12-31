@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-**Very cheap soldiers with rifles.**
+**Four soldiers for the price of a good dinner.**
 
 ## What it is
 
-Very cheap soldiers with rifles. They can also shoot at drones.
+Long coats, old rifles, very new helmets. Conscripts are the cheapest unit of the [Soviet Union](Soviet-Union), and there are four of them where the other side sends three.
+
+Nobody asked them, that is what the word means. They dig quickly, complain quietly and share everything, also the blame.
 
 - One squad is 4 soldiers
 
@@ -35,11 +37,18 @@ Needs 1.5 s to begin; ready again after 1.5 s.
 
 ## How to use it
 
+- Come with many. One squad is a scout, five squads are a problem.
+- Let them go first and find out what is there. [Bulwarks](Bulwark) follow.
+- Dig in at a vent and let the enemy walk.
+- Put them into houses when tanks are near.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers, vehicles | Tanks, artillery |
+
+They win by number against soldiers and light vehicles. Everything that hits many at once is bad for them: fire, large shells, lightning that jumps. Tanks drive over them.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -47,4 +56,10 @@ Needs 1.5 s to begin; ready again after 1.5 s.
 
 ## At low and at high water
 
-Can swim, but slowly and without shooting.
+They swim, slowly, and cannot shoot meanwhile. At low water they run straight across, and that is where a good commander sends them.
+
+## Good together with
+
+- [Grenadiers](Grenadiers) for the tanks.
+- [Thunder Drummer](Thunder-Drummer) of China, who makes the whole crowd faster.
+- [Fire Gate](Fire-Gate) behind them at a ramp.

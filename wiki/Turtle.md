@@ -10,8 +10,8 @@
 <tr><td><b>Speed</b></td><td>5 m/s, on land and water</td></tr>
 <tr><td><b>Sight</b></td><td>65 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Flames on all sides<br>reaches 24 m</td></tr>
-<tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a> or <a href="Naval-Yard">Naval Yard</a></td></tr>
-<tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
+<tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a> or <a href="Dry-Dock">Dry Dock</a></td></tr>
+<tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
 **Takes little damage while its shell is closed.**

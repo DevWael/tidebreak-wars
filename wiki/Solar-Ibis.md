@@ -9,7 +9,7 @@
 <tr><td><b>Strength</b></td><td>360, aircraft</td></tr>
 <tr><td><b>Speed</b></td><td>14 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>185 m</td></tr>
-<tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
+<tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
 **Flies very high in a circle and sees far.**

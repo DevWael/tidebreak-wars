@@ -9,15 +9,17 @@
 <tr><td><b>Strength</b></td><td>240, soldier</td></tr>
 <tr><td><b>Speed</b></td><td>3.8 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>75 m</td></tr>
-<tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
-<tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
+<tr><td><b>Made in</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
+<tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Makes a sandstorm for 18 seconds.**
+**A straw hat, a wind wheel on a stick, and suddenly nobody sees anything.**
 
 ## What it is
 
-Makes a sandstorm for 18 seconds. It hides your units and slows down enemies. No weapon.
+He says it is only air. He turns the wheel, the sand stands up, and for 18 seconds there is a storm around him.
+
+Your units inside are hidden from everybody who is not very near. Enemies inside are slow. When it is over the sand lies down, and your tanks are somewhere else.
 
 - Nobody can take it over
 
@@ -35,12 +37,24 @@ Lasts 18 s; ready again after 45 s; works 28 m around.
 
 ## How to use it
 
+- Start the storm just before the way over open ground.
+- Hide the attack, not the retreat.
+- Or put it onto the enemy: whoever is slow is easy to hit.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | All enemies |
 
+No weapon. Those who are already close see into the storm and hit him.
+
 ## At low and at high water
 
-The storm is only half as wide over water.
+Over water the storm is only half as wide. Low water is his time, with sand from one side to the other.
+
+## Good together with
+
+- [Sun Chariot](Sun-Chariot), which is quick enough for short storms.
+- [Bulwark](Bulwark), which is not.
+- [Crossing Rig](Crossing-Rig) with a tank on it.
