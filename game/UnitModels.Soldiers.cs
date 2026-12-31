@@ -24,6 +24,7 @@ public partial class UnitModels
         public bool There;
         public float Row, Wet, Dirty, Slow; // Row: of the last picture. Wet and dirty from 0 to 1. Slow: how long he needs into what he does now, in s
         public byte Dirt;
+        public bool Gets; // he knows how to get up again
     }
 
     private readonly Man[] _men = new Man[Snapshot.Capacity * MostFigures];
@@ -171,7 +172,7 @@ public partial class UnitModels
             float was = man.Part;
             string? did = man.Does;
             Step(ref man, unit, n, model, all, type, !moves && Aids(unit, n, model.Scale) is { } beside ? beside : post, heading, aim, moves, deed, rise);
-            man.Row = RowOf(man, all);
+            (man.Row, man.Gets) = (RowOf(man, all), all.Knows("knocked"));
             if (seen) Lives(ref man, unit, n, all, model.Scale, did == man.Does ? was : man.Part, man.Speed > 0.35f && deed is Deed.None or Deed.LiesLow);
             if (!seen) continue;
             Vector3 at = man.At;

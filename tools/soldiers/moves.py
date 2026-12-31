@@ -1388,7 +1388,7 @@ def moves_of(s):
     out |= s.more()
     if isinstance(s, (Rifle, Old, Long, Launcher, Rocket, Tool, Lance)):
         out |= dict(salute=(3.4, 5, True, lambda u, t: salutes(s, u, t)))    # after those above, so that all others keep their rows
-        out |= rest.all_of(s)
+    out |= rest.all_of(s)
     return out
 
 

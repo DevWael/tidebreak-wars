@@ -62,6 +62,7 @@ public partial class Effects
         {
             case Flight.Instant: Rifles(gun, dress, from, way, length); return;
             case Flight.Rocket when Thrown(gun): return;
+            case Flight.Missile or Flight.Rocket when Barrels != null: Tube(gun, dress, from, way, rounds.Length > 0 ? rounds[0].Wait : 0); return;
             case Flight.Missile or Flight.Rocket or Flight.Drone:
                 for (int n = 0; n < Math.Max(1, rounds.Length); n++) BackBlast(gun, dress, from + side * (n % 2 - 0.5f) * (gun.Volley > 1 ? 1.2f : 0), way, rounds.Length > n ? rounds[n].Wait : 0, n, low);
                 return;
@@ -220,6 +221,7 @@ public partial class Effects
             default:
                 Add(Kind.Flash, here - way * 0.4f, -way * Any(2.4f, 3.4f) * might, 0.55f * might, 0, blink, dress.Hot);
                 Add(Kind.Light, here - way * 0.9f, Vector3.Zero, 2.1f * might, 0, blink, dress.Hot * 0.6f);
+                Add(Kind.Light, here - way * 0.2f, Vector3.Zero, 0.55f * might, 0, blink, new Color(2.2f, 2.0f, 1.7f)); // the bright point that the eye follows
                 break;
         }
         // One long piece of smoke after another, longer ones when many fly or when one looks from far.

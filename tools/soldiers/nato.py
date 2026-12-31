@@ -152,7 +152,20 @@ def riflemen():
 def missile_team():
     """A guided missile in a fat white tube on the shoulder, and the next ones on the back."""
     m = Man(92)
-    basics(m, bags=1, pouches=2)
+    basics(m, bags=1, pouches=2, helmet=False, face=False)
+    helmet_new(m, glass=None)
+    m.face()
+    with m.of(HEAD), head_of(m), m.only(0, 1):
+        with m.just(1):    # he who aims sees with bare eyes, and chews on his beard
+            m.beard("hair_fair")
+            m.goggles("visor", y=0.238, high=0.026, frame="armour_dark", strap="gun_black")
+        with m.just(2):    # he who loads keeps the smoke out
+            m.mask("webbing_tan")
+            m.leaves("leaf", 9, 8, 0.144, 0.166, 0.318)
+    with m.just(2), m.of(HIPS), m.only(0, 1):
+        m.bag([-0.205, 0.955, -0.02], (0.150, 0.170, 0.085), "canvas", yaw(-np.pi / 2))
+    with m.just(1), m.of(TORSO), m.only(0, 1):
+        m.skin([[0, 1.480, -0.018], [0, 1.525, -0.012], [0, 1.562, -0.008]], [(0.118, 0.108), (0.122, 0.116), (0.096, 0.098)], "scarf", 12, folds=0.014)
     with m.of(PACK):
         m.box([0, 1.27, -0.215], [0.28, 0.36, 0.10], "armour_dark", bottom=True, bevel=0.022)
         for x, high in ((0.095, 0.0), (-0.055, -0.05)):
@@ -175,7 +188,13 @@ def engineers():
     m = Man(93)
     m.trousers("coat", "boots_brown", wide=1.10, knee="gun_black", folds=0.016, bags=1)
     m.torso("coat", 1.03)
-    m.sleeves("coat", "glove_brown", wide=1.06, cuff="canvas")
+    with m.only(2, 3):
+        m.sleeves("coat", "glove_brown", wide=1.06, cuff="canvas")
+    with m.only(0, 1):
+        with m.just(1):
+            m.sleeves("coat", "glove_brown", wide=1.06, cuff="canvas", folds=0.017)
+        with m.just(2):    # it is hot beside the flame
+            m.sleeves("coat", "glove_brown", wide=1.06, bare=0.86, folds=0.017)
     # The vest in the colour of the side, with two bright bands around it.
     with m.of(TORSO):
         m.skin([[0, 1.075, 0], [0, 1.17, 0.001], [0, 1.30, -0.001], [0, 1.41, -0.008], [0, 1.47, -0.015]], [(0.180, 0.140), (0.184, 0.143), (0.206, 0.153), (0.203, 0.146), (0.150, 0.105)], "team", 16, 2.7, folds=0.006, far=(0, 2, 3, 4))
@@ -195,6 +214,11 @@ def engineers():
     with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):
         m.helmet("team_plate", 0.136, 0.158, 0.312, 0.198, 0.165, 0.176, brim=0.030, flat=0.62, rim="armour")
         m.around([[0, 0.262, 0.135], [0, 0.318, 0.070], [0, 0.330, 0.0], [0, 0.318, -0.080], [0, 0.262, -0.140]], [(0.024, 0.008), (0.034, 0.012), (0.036, 0.014), (0.034, 0.012), (0.024, 0.008)], "team_plate", 6, toward=UP, far=(0, 2, 4))
+        with m.only(0, 1):
+            with m.just(1):
+                m.beard("hair_grey", 0.02)
+            with m.just(2):
+                m.moustache("hair_black")
         with m.just(1):    # the mask, pushed up
             m.plate([0, 0.300, 0.165], [0.098, 0.105, 0.070], "gun_black", (0, 0.72, 1), 3.0)
             m.box([0, 0.330, 0.205], [0.110, 0.050, 0.016], "visor_amber", bevel=0.004)

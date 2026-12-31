@@ -45,18 +45,30 @@ public partial class UnitModels
             if (_figures[unit] == 0 || Math.Abs(at.X - place.X) > reach || Math.Abs(at.Z - place.Z) > reach) continue;
             _shaken[unit] = _clock;
             if (size < 0.5f || (at - _eye).Length() > SeesSmall || _aid[unit].When > _clock - 5) continue;
-            for (int n = 0; n < Math.Min(_figures[unit], MostFigures); n++)
+            // The nearest of them falls, and the next one helps him. One of them is enough.
+            (int fell, float nearest, int all) = (-1, 2.5f + 3 * size, Math.Min(_figures[unit], MostFigures));
+            for (int n = 0; n < all; n++)
             {
-                ref Man man = ref _men[unit * MostFigures + n];
-                if (!man.There || man.Speed > 0.3f || man.Does is not ("idle" or "look" or "fiddle" or "easy" or "smoke" or "watch" or "duck" or "wave" or "gaze") || new Vector2(man.At.X - place.X, man.At.Z - place.Z).Length() > 2.5f + 3 * size || Own(unit, n, 9) < 0.45f) continue;
-                man.Faces = Mathf.Atan2(place.X - man.At.X, place.Z - man.At.Z);
-                (man.Before, man.Changed, man.Does, man.Part) = (man.Row, 0, "knocked", 0);
-                int helps = _figures[unit] > 1 ? (n + 1) % Math.Min(_figures[unit], MostFigures) : -1;
-                _aid[unit] = (n, helps, _clock);
-                break; // one of them is enough
+                Man one = _men[unit * MostFigures + n];
+                if (one.There && one.Gets && one.Speed < 0.3f && one.Does is "idle" or "look" or "fiddle" or "easy" or "smoke" or "watch" or "duck" or "wave" or "gaze" && new Vector2(one.At.X - place.X, one.At.Z - place.Z).Length() is var far && far < nearest) (fell, nearest) = (n, far);
             }
+            if (fell < 0 || Random.Shared.NextSingle() < 0.3f && !AlwaysFalls) continue;
+            ref Man man = ref _men[unit * MostFigures + fell];
+            // On his back, away from it, and to the side where nobody stands.
+            float towards = Mathf.Atan2(place.X - man.At.X, place.Z - man.At.Z), room = -1;
+            foreach (float aside in (ReadOnlySpan<float>)[0, 0.8f, -0.8f, 1.5f, -1.5f])
+            {
+                Vector3 lies = man.At - new Vector3(Mathf.Sin(towards + aside), 0, Mathf.Cos(towards + aside)) * 1.6f;
+                float free = 9;
+                for (int n = 0; n < all; n++) if (n != fell && _men[unit * MostFigures + n] is { There: true } one) free = Math.Min(free, new Vector2(one.At.X - lies.X, one.At.Z - lies.Z).Length());
+                if (Math.Min(free, 2) > room + 0.2f) (room, man.Faces) = (Math.Min(free, 2), towards + aside);
+            }
+            (man.Before, man.Changed, man.Does, man.Part) = (man.Row, 0, "knocked", 0);
+            _aid[unit] = (fell, all > 1 ? (fell + 1) % all : -1, _clock);
         }
     }
+    /// <summary>For pictures: no luck in it.</summary>
+    internal static bool AlwaysFalls;
 
     /// <summary>He helps a friend now: where he has to stand for that. Null when he does not.</summary>
     private Vector3? Aids(int unit, int n, float scale)
@@ -80,16 +92,16 @@ public partial class UnitModels
         (int fell, int helps, double when) = _aid[unit];
         if (helps == n && _clock - when is > LiesFor and < LiesFor + 0.6 && _men[unit * MostFigures + fell].Does == "knocked") return "help";
         float own = Own(unit, n, 6);
-        if (_clock - _shaken[unit] < Startled + own) return "duck";
-        if (_clock - _shaken[unit] < Uneasy + 5 * own) return "watch";
+        if (_clock - _shaken[unit] < Startled + own) return all.Has("duck", "look");
+        if (_clock - _shaken[unit] < Uneasy + 5 * own) return all.Has("watch", "look");
         (Mood mood, _, double until) = _moods[unit];
         if (until > _clock)
         {
             string wants = mood switch
             {
-                Mood.Danger => own < 0.75f ? "watch" : "look",
+                Mood.Danger => own < 0.75f ? all.Has("watch", "look") : "look",
                 Mood.Aircraft when own < 0.8f => "gaze",
-                Mood.Friend when own < 0.55f => "wave",
+                Mood.Friend when all.Knows("wave") && own < 0.55f => "wave",
                 _ => "",
             };
             if (wants != "") return does == "sit" ? "get_up" : wants;
@@ -104,7 +116,7 @@ public partial class UnitModels
         double rests = _clock - man.Since;
         if (!all.Knows("easy")) return chance < 0.30f ? all.Has("look") : chance < 0.45f ? all.Has("fiddle") : "idle";
         if (man.Does == "sit") return chance < 0.25f ? "get_up" : "sit";
-        if (rests > 16 && Own(unit, n, 7) < 0.5f && chance < 0.30f) return "sit_down";
+        if (rests > 16 && all.Knows("sit") && Own(unit, n, 7) < 0.5f && chance < 0.30f) return "sit_down";
         if (rests > 5 && all.Knows("smoke") && Own(unit, n, 8) < 0.45f && chance < 0.55f) return "smoke";
         return chance switch { < 0.40f => "easy", < 0.62f => "look", < 0.74f => "fiddle", _ => "idle" };
     }

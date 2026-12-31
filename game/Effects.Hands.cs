@@ -120,6 +120,25 @@ public partial class Effects
         return true;
     }
 
+    /// <summary>A rocket leaves the tube on a shoulder: a puff in front, and behind him a short flame that at once becomes a cone of smoke and dust.</summary>
+    private void Tube(Weapon gun, in Dress dress, Vector3 from, Vector3 way, float wait)
+    {
+        Vector3 rear = from - way * (gun.Flight == Flight.Rocket ? 3.1f : 2.3f), back = -way;
+        Color hot = Powder(dress);
+        float large = 1 + 0.6f * Height;
+        Add(Kind.Flash, rear, back * 1.7f * large, 0.34f * large, 0, 0.09f, hot, wait);
+        Add(Kind.Flash, rear, back * 0.9f * large, 0.24f * large, 0, 0.14f, new Color(2.2f, 1.9f, 1.4f), wait);
+        Glares(Glare.Petals, from + way * 0.1f, 0.5f * large, hot, wait, 0.07f);
+        Add(Kind.Light, rear, Vector3.Zero, 2.0f, 0, 0.15f, hot * 0.30f, wait);
+        for (int n = 0, all = Some(3); n < all; n++) Add(Kind.Fire, rear + back * n * 0.4f, back * (9 + 4 * n) + Around(0.8f), 0.16f + 0.05f * n, 1.1f, Any(0.12f, 0.22f), Colors.White, wait, brake: 6);
+        for (int n = 0, all = Some(8); n < all; n++) Add(Kind.Smoke, rear + back * n * 0.22f, back * (4 + 3.2f * n) + Around(0.5f + 0.22f * n), 0.20f + 0.03f * n, (1.1f + 0.12f * n) * (0.6f + 0.4f * dress.Heavy), Any(0.8f, 1.6f), dress.Smoke with { A = 0.62f }, wait + 0.03f, brake: 4.4f);
+        for (int n = 0; n < Some(2); n++) Add(Kind.Smoke, from, way * (2 + 3 * n), 0.15f, 0.8f, Any(0.4f, 0.8f), dress.Smoke with { A = 0.4f }, wait + 0.03f, brake: 4);
+        Vector3 ground = rear + back * 1.8f;
+        ground.Y = Bottom(ground);
+        if (Wet(ground) || rear.Y - ground.Y > 6) return;
+        for (int n = 0, all = Some(6); n < all; n++) Add(Kind.Smoke, ground + Around(0.6f) with { Y = 0.2f }, (back * Any(3, 8) + Around(2.5f)) with { Y = 0.4f }, 0.35f, 1.5f, Any(0.8f, 1.5f), DustOf(ground) with { A = 0.5f }, wait + 0.05f, ground.Y, 3, 0.25f);
+    }
+
     /// <summary>A charge that a man throws: it leaves his hand without fire, and its fuse glows.</summary>
     private static bool Thrown(Weapon gun) => gun.Id is "riding-charge" or "mole-charge";
 
