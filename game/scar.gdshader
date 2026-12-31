@@ -151,6 +151,8 @@ void fragment() {
 		rough = mix(0.95, 0.6, max(weather.x, melted * (1.0 - black)));
 		colour *= mix(1.0, 0.6, weather.x);
 	}
+	float alpha = clamp(cover * scar.w * (1.0 - seen.z) * smoothstep(0.70, 0.97, seen.x), 0.0, 1.0);
+	if (alpha < 0.003) discard; // less than the screen can show: no light and no shadow is worked out for it
 	float powder = weather.y * smoothstep(20.0, 70.0, age) * smoothstep(0.55, 0.95, lean.y) * (1.0 - water);
 	colour = mix(colour, SNOW, powder * 0.88);
 	shine *= 1.0 - powder;
@@ -160,5 +162,5 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(lean, 0.0)).xyz);
 	ROUGHNESS = rough;
 	SPECULAR = 0.25;
-	ALPHA = clamp(cover * scar.w * (1.0 - seen.z) * smoothstep(0.70, 0.97, seen.x), 0.0, 1.0);
+	ALPHA = alpha;
 }
