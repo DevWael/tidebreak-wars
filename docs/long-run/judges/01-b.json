@@ -1,0 +1,98 @@
+{
+ "gull": {
+  "near": 6,
+  "above": 6,
+  "idle": 3,
+  "move": 6,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "When idle it hangs almost still, with rotor blades that look frozen.",
+  "change": "Blur the spinning rotors and let the camera eye look around.",
+  "broken": "front, 15 m: rotor blades look still while it flies; at night: no lamp seen on the body, but a light beam from 205 m"
+ },
+ "conscripts": {
+  "near": 5,
+  "above": 4,
+  "idle": 5,
+  "move": 4,
+  "world": 5,
+  "shot": 5,
+  "card": 7,
+  "worst": "From above the squad is a tiny knot of white and red dots.",
+  "change": "Make the men larger and spread them out with different poses.",
+  "broken": "shot, 0.05 s and 0.13 s: fat drops of light float above and away from the rifle muzzles"
+ },
+ "bulwark": {
+  "near": 7,
+  "above": 7,
+  "idle": 3,
+  "move": 4,
+  "world": 5,
+  "shot": 8,
+  "card": 7,
+  "worst": "It drives without dust, tracks or lean, so it has no weight.",
+  "change": "Throw up dirt behind the tracks and leave deep marks in the ground.",
+  "broken": "in the menu: the right track is cut off at the edge of the picture"
+ },
+ "harbour-command": {
+  "near": 7,
+  "above": 8,
+  "idle": 7,
+  "move": 4,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "The whole finished building drops from the sky instead of being built.",
+  "change": "Build it up in parts with scaffold, crane and a big dust ring.",
+  "broken": "front, 15 m: the foot of the flag pole seems to end in the air behind the roof; is put up: the finished building floats over the ground"
+ },
+ "riflemen": {
+  "near": 6,
+  "above": 4,
+  "idle": 5,
+  "move": 4,
+  "world": 5,
+  "shot": 4,
+  "card": 8,
+  "worst": "Rifle shots look like big white drops, not like bullets.",
+  "change": "Make tracers thin and short, and put a small flash on each muzzle.",
+  "broken": "shot, 0.05 s and 0.13 s: huge white drops float above and away from the rifle muzzles"
+ },
+ "bastion": {
+  "near": 7,
+  "above": 8,
+  "idle": 4,
+  "move": 4,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "Only the flag moves; no guards, and the big chimneys give no smoke.",
+  "change": "Let thick smoke rise from both chimneys and put guards on the walls.",
+  "broken": "is put up: the finished building floats over the ground"
+ },
+ "halberd": {
+  "near": 6,
+  "above": 7,
+  "idle": 2,
+  "move": 4,
+  "world": 5,
+  "shot": 8,
+  "card": 8,
+  "worst": "Nothing moves when idle; both pictures look the same.",
+  "change": "Let the turret look around and put a commander in the hatch.",
+  "broken": ""
+ },
+ "skiff-lancer": {
+  "near": 6,
+  "above": 6,
+  "idle": 3,
+  "move": 6,
+  "world": 4,
+  "shot": 8,
+  "card": 8,
+  "worst": "The air cushion blows up no dust, grass or snow around the skirt.",
+  "change": "Blow a ring of dust, bent grass or snow out from the skirt.",
+  "broken": ""
+ }
+}
