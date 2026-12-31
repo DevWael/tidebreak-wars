@@ -185,12 +185,13 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		}
 	}
 	float grows = TUFTS[coast] * much;
-	clumps(n, ground, 2.7, grows * (0.10 + 0.75 * group), size, TUFT[coast], colour, 711);
-	clumps(n, ground + 1.7, 1.15, grows * (0.16 + 0.70 * group * (0.4 + patch_)), size, TUFT[coast] * 1.12, colour, 715);
+	clumps(n, ground, 2.7, grows * (0.02 + 0.95 * group * group), size, TUFT[coast], colour, 711);
+	clumps(n, ground + 1.7, 1.15, grows * (0.04 + 0.90 * group * (0.3 + patch_)), size, TUFT[coast] * 1.12, colour, 715);
 	float stony = ROCKS[coast] * much * smoothstep(0.15, 0.75, high + 0.9 * (small - 0.5) + 0.35);
+	float heap = smoothstep(0.50, 0.66, paper_at(mat2(-0.6, 0.8, -0.8, -0.6) * ground + 50.0, 43.0, size) + 0.25 * (fine - 0.5)); // stones lie where something has brought them
 	vec3 stone = coast == 2 ? vec3(0.035, 0.033, 0.034) : colour * 1.1;
-	stones(n, ground + 0.7, 2.3, stony * 0.50, size, stone, 721);
-	stones(n, ground + 5.1, 0.80, stony * 0.75, size, stone, 725);
+	stones(n, ground + 0.7, 2.3, stony * (0.06 + 0.70 * heap), size, stone, 721);
+	stones(n, ground + 5.1, 0.80, stony * (0.10 + 0.95 * heap), size, stone, 725);
 	if (coast == 2) n.own = mix(n.own, n.own * 0.45, n.cover * step(0.06, n.high)); // black rock
 	float loose = LITTER[coast] * much;
 	if (loose > 0.0) {
@@ -201,7 +202,7 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	}
 
 	// Water that stands in the hollows, and mud around it.
-	float pools = POOLS[coast] * much, deep = pools * smoothstep(0.02, -0.55, high + 0.55 * (small - 0.5) + 0.35 * (fine - 0.5) + 0.55), mud = smoothstep(0.10, 0.45, deep), water = max(smoothstep(0.42, 0.52, deep), 0.85 * paddy);
+	float pools = POOLS[coast] * much, deep = pools * smoothstep(0.02, -0.55, high + 0.55 * (small - 0.5) + 0.35 * (fine - 0.5) + 0.55), mud = smoothstep(0.02, 0.44, deep), water = max(smoothstep(0.38, 0.66, deep), 0.85 * paddy);
 
 	vec4 line = line_at(at, ground);
 	float strong = clamp(line.z, 0.0, 1.0) * smoothstep(flood - 0.1, flood + 0.3, form.x), side = 0.0;
@@ -240,7 +241,9 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	}
 	colour = mix(colour, n.own * (0.85 + 0.3 * grit), n.cover) * n.dark;
 	colour *= mix(vec3(1.0), vec3(0.66, 0.62, 0.56), mud);
-	colour = mix(colour, mix(vec3(0.110, 0.155, 0.180), vec3(0.230, 0.305, 0.350), smoothstep(0.35, 0.62, 0.6 * small + 0.4 * paper_at(ground.yx, 47.0, 0.5))), 0.90 * water);
+	// The sky lies in it, brighter here and there as the clouds are, and at its rim one sees the ground through it.
+	float cloud = smoothstep(0.36, 0.62, 0.35 * small + 0.65 * paper_at(ground.yx, 67.0, 0.8));
+	colour = mix(colour, mix(vec3(0.085, 0.150, 0.205), vec3(0.250, 0.345, 0.420), cloud), 0.92 * smoothstep(0.0, 0.85, water));
 	lean = mix(lean * (1.0 - 0.6 * n.cover) + vec2(-rise.x - n.lean.x, rise.y + n.lean.y) * mix(much, 1.0, n.cover), vec2(0.0), water);
 	rough = mix(mix(rough, 0.55, 0.7 * mud), 0.10, water);
 	stands = max(stands, n.high * n.cover);

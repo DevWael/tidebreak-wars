@@ -11,7 +11,7 @@ Everything here is for the eye. No rule knows of it, no map file has changed: he
 | Coast | Its own |
 | --- | --- |
 | Sunken Harbour | The old town goes on under the sand: walls of houses, floors and streets of slabs, cracked soil, fallen columns at the rim |
-| Wadden Sea | Ditches side by side, puddles, water in the ruts, reeds |
+| Wadden Sea | Ditches that wind and run together, puddles in the colour of the sky, water in the ruts, reeds |
 | Ember Island | Black lava in ropes, moss, cracks with fire that breathe a little steam and glow at night |
 | Great Delta | Paddies behind low dykes: stubble, new green, water |
 | Northern Fjords, Storm Coast | Heather in broad drifts, stones, boulders |
@@ -22,7 +22,7 @@ Everything here is for the eye. No rule knows of it, no map file has changed: he
 | Coral Isles | Sand between the grass, young palms |
 | Bay, Malacca | Long grass, bushes, trodden places, puddles on Malacca |
 
-On all of them: a net of wheel ways from place to place, to the harbour, to the front and to the road, another net in each base; soft rises that only the light shows; dry and moist places. The green plants in rows, which stood in every base with dark soil, are gone from the bases. Steep banks of earth have layers and crumbs instead of a stretched picture.
+On all of them: wheel ways that lead to the harbour, the front, the nearest vents, the neighbour and the road, with pieces of older ones between them; soft rises that only the light shows; dry and moist places. The green plants in rows, which stood in every base with dark soil, are gone from the bases. Steep banks of earth have layers and crumbs instead of a stretched picture.
 
 ## Where it is
 
