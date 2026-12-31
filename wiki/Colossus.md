@@ -4,65 +4,49 @@
 <tr><th colspan="2">Colossus</th></tr>
 <tr><td colspan="2"><img src="images/card-colossus.webp" width="310" alt="Colossus"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>5,600</td></tr>
-<tr><td><b>Time</b></td><td>50 s</td></tr>
-<tr><td><b>Strength</b></td><td>5,400, heavy</td></tr>
+<tr><td><b>Cost</b></td><td>5,600</td></tr>
+<tr><td><b>Build time</b></td><td>50 s</td></tr>
+<tr><td><b>Health</b></td><td>5,400, heavy</td></tr>
 <tr><td><b>Speed</b></td><td>3.6 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>100 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Three 180 mm guns<br>reaches 70 m</td></tr>
-<tr><td><b>Second weapon</b></td><td>Six flak guns<br>reaches 70 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Three 180 mm guns<br>range 70 m</td></tr>
+<tr><td><b>Second weapon</b></td><td>Six flak guns<br>range 70 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**A battleship that took the road.**
+The Colossus is a land battleship on four tracks, with three big guns for the ground and six small ones for the sky. You can only have one at a time and it costs 5,600, which is more than four [Bulwarks](Bulwark).
 
-## What it is
+For a plain exchange of fire you'd be better off with the four, which have more health between them and do about twice the damage. The reason to buy a Colossus is its reach. At 70 m it hits tanks and a [Pillbox](Pillbox) before they can answer, and unlike a Bulwark it can shoot at jets. It only fires at one target at a time, though.
 
-Four tracks, three great guns, six small ones, a bridge with windows, and a chimney. The engineers were asked for a ship for shallow water. They took the word shallow seriously.
+## Moving it
 
-It can shoot at tanks and at aircraft, but only at one target at a time. A player has only one, and it costs 5,600.
+At 3.6 m/s this is the slowest tank in the game. It drowns like any other, and no landing ship will take it. Keep it to high ground, or send it across in the first minute of low water and not later. Start its retreat long before everyone else's.
 
-- Drives over enemy soldiers
-- Nobody can take it over
-- One at a time
+A place it can hold for a long time suits it best, such as the ramp to your base.
 
 <br clear="right">
 
-![Colossus from near](images/near-colossus.webp)
+![Colossus up close](images/near-colossus.webp)
 
-## The plan
+## Keeping it in one piece
 
-![Colossus from the side, the front and above](images/plan-colossus.webp)
-
-## How to use it
-
-- Never alone. Everybody will shoot at it, so give it guards.
-- Keep [Sappers](Sappers) behind it all the time.
-- Drive it to one important place and let it stand there.
-- It is the slowest tank of the game. Begin the way home when others begin the attack.
+Two crews of [Sappers](Sappers) should follow it everywhere. Their Field Workshop gives back about a third of its health in eight seconds, even in the middle of a fight. Put a [Static](Static) next to it if the other side has [Missile Teams](Missile-Team), and [Conscripts](Conscripts) around it against [Grenadiers](Grenadiers). In counted matches no unit destroyed more of them than the [Hammerhead](Hammerhead), so keep a few [Comets](Comet) close by.
 
 ![Colossus in battle](images/battle-colossus.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Tanks, vehicles, aircraft | Bombers, missile soldiers |
+**Strong against:** tanks, vehicles, aircraft  
+**Weak against:** bombers, missile soldiers
 
-Nearly everything that stands in front of it. Bombers, many soldiers with missiles at once, and the sea beat it.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Three 180 mm guns | 34 | **136** | **136** | **136** | — | 102 |
 | Six flak guns | — | — | — | — | **77** | — |
 
-## At low and at high water
+- Can crush enemy soldiers
+- Can't be taken over by the enemy
+- You can only have one at a time
 
-At 3.6 m/s low water is short. Use it on high ground, or only when the sea has just left.
-
-## Good together with
-
-- [Static](Static), against missiles.
-- [Thunder Drummer](Thunder-Drummer) of China: a Colossus in a hurry.
-- [Grenadiers](Grenadiers) and [Conscripts](Conscripts) on both sides.
+![Colossus from the side, the front and above](images/plan-colossus.webp)

@@ -10,23 +10,19 @@
 <tr><td><b>Upgrade</b></td><td>Marker Shells<br><sub>Units hit by a vehicle take 25% more damage</sub></td></tr>
 </table>
 
-**It hits from far away and is somewhere else when you look.**
+France fights from a distance. Every gun that reaches 70 m or more shoots 5% further in French hands, ships and turrets included, and the [Gun Truck](Gun-Truck) and [Vanishing Gun](Vanishing-Gun) are built around that.
 
-France likes distance. Its long guns reach further than others, its truck shoots and leaves, and its gun at home lies under the ground until it is needed.
-
-When something does come close, there is the [Blade Dancer](Blade-Dancer), who has been waiting for exactly that. At sea the [Ricochet](Ricochet) never stops, and in the air one light jet does the work of two.
-
-Brown and green paint, a feather here and there, and a certain opinion about how a thing should look.
+It's good at close range as well. A [Blade Dancer](Blade-Dancer) cuts up tanks faster than any NATO tank can, and the [Cuirassier](Cuirassier) is a quick car with the punch of a [Halberd](Halberd).
 
 <br clear="right">
 
 ![The army of France](images/army-france.webp)
 
-## Only here
+## Only in France
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="Gun-Truck"><img src="images/card-gun-truck.webp" width="150" alt="Gun Truck"></a><br><a href="Gun-Truck">Gun Truck</a><br><sub>Its own vehicle</sub></td>
+<td align="center" width="25%"><a href="Gun-Truck"><img src="images/card-gun-truck.webp" width="150" alt="Gun Truck"></a><br><a href="Gun-Truck">Gun Truck</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Blade-Dancer"><img src="images/card-blade-dancer.webp" width="150" alt="Blade Dancer"></a><br><a href="Blade-Dancer">Blade Dancer</a><br><sub>Soldiers</sub></td>
 <td align="center" width="25%"><a href="Cuirassier"><img src="images/card-cuirassier.webp" width="150" alt="Cuirassier"></a><br><a href="Cuirassier">Cuirassier</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Swallow"><img src="images/card-swallow.webp" width="150" alt="Swallow"></a><br><a href="Swallow">Swallow</a><br><sub>Aircraft</sub></td>
@@ -38,33 +34,32 @@ Brown and green paint, a feather here and there, and a certain opinion about how
 </tr>
 </table>
 
-## The commander
+Everything else comes from the [NATO list](NATO).
+
+## Solène Courvallon
 
 <img align="left" src="images/commander-france.webp" width="220" alt="Solène Courvallon">
 
-### Solène Courvallon
+Solène Courvallon leans towards long guns and doesn't like risks. She goes for vents and outer buildings and wants an army twice the usual size before she'll try the middle of a base. Her units turn for home when they're down to 45% of their health, where most commanders wait until 30%.
 
-She has drawn every coast of this war herself, and the pencil is still behind her ear. One eyebrow stands higher than the other. She is polite, exact and never in a hurry.
-
-She keeps her distance and lets the long guns talk. She takes what lies in front, long before she tries the middle of a base, and she goes home early when it does not go well.
-
-*"Good evening, Commander. Shall we begin on time?"*
+*"Distance is a form of good manners."*
 
 <br clear="left">
 
-## How to play it
+## Playing France
 
-- Two or three [Gun Trucks](Gun-Truck) behind a hill, a [Gull Drone](Gull-Drone) in the air. That is the beginning of every plan.
-- Put [Blade Dancers](Blade-Dancer) beside the trucks, for visitors.
-- Give your turrets long guns: France reaches further with them.
-- [Cuirassiers](Cuirassier) go around the side when all look at the shells.
-- The [Submarine Pen](Submarine-Pen) takes three things at once.
+Artillery sees less far than it shoots. Fly a [Gull Drone](Gull-Drone) over the target or the guns won't fire at their full range.
 
-## How to play against it
+Two or three Gun Trucks are plenty at first. Put the rest into Cuirassiers, and add a pair of Blade Dancers to stand near the trucks, since fast raiders will come for them. All of these need a [Radar Uplink](Radar-Uplink), so get it early.
 
-- Come close, and come quickly. Long guns are helpless there.
-- Shoot her drones down. Without eyes her artillery is blind.
-- She gives way. Hold the outer places, and she has less each time.
-- Drones on a sweep find the [Vanishing Gun](Vanishing-Gun).
+The French one of the [Upgrades](Upgrades) is Marker Shells. Any soldier, vehicle or ship hit by one of your vehicles takes 25% more damage for six seconds.
 
-Everything else it shares with its union: [NATO](NATO).
+## Playing against France
+
+Get in close. A Gun Truck can't fire at anything nearer than 26 m, and it has 620 health. [Mules](Mule) coming round the side do more good than a line of [Bulwarks](Bulwark) crawling through the shells.
+
+If you've nothing fast, shoot down the drone that's spotting for the guns.
+
+Against Courvallon herself, defend your outer vents properly. She'll go for those long before she tries your base, and she breaks off early when it goes badly.
+
+Late in the match, look for the [Submarine Pen](Submarine-Pen) in deep water. Ships or submarines can sink it before it fires.

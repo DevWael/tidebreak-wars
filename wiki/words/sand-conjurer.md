@@ -1,27 +1,15 @@
-A straw hat, a wind wheel on a stick, and suddenly nobody sees anything.
+His sandstorm hides your army for 18 seconds. Anyone in it can only be seen from 9 m away or when they've just fired, and enemies who drive in are slowed to 60% of their speed.
 
-## What it is
+## Where to raise it
 
-He says it is only air. He turns the wheel, the sand stands up, and for 18 seconds there is a storm around him.
+The storm stays where he started it. It's 28 m to each side and doesn't follow him, so you can't walk an army across the map in one. It's good for a short stretch: the end of a ford that turrets look down on, or a ramp where a [[Gun Truck]] has you in range. Guns that shoot from far off lose their targets straight away.
 
-Your units inside are hidden from everybody who is not very near. Enemies inside are slow. When it is over the sand lies down, and your tanks are somewhere else.
+A tank that fires gives itself away, though the ones beside it stay hidden.
 
-## How to use it
+You can also use it on the enemy. Raise it on a road that a column is coming down and your [[Pillbox]] gets a good deal longer to shoot at it. He has to be standing there when he starts it.
 
-- Start the storm just before the way over open ground.
-- Hide the attack, not the retreat.
-- Or put it onto the enemy: whoever is slow is easy to hit.
+He uses it himself when he thinks the moment is right. If you're saving the storm for something, switch that off with **Ctrl + F**. He can raise one every 45 seconds.
 
-## What beats it and what it beats
+## Bringing him along
 
-No weapon. Those who are already close see into the storm and hit him.
-
-## At low and at high water
-
-Over water the storm is only half as wide. Low water is his time, with sand from one side to the other.
-
-## Good together with
-
-- [[Sun Chariot]], which is quick enough for short storms.
-- [[Bulwark]], which is not.
-- [[Crossing Rig]] with a tank on it.
+At {sand-conjurer.speed} he can't keep up with tanks, so send him ahead or put him in a [[Humpback]]. He has no weapon and {sand-conjurer.health} health. Raised over water, the storm is only half as wide.

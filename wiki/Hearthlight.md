@@ -4,52 +4,36 @@
 <tr><th colspan="2">Hearthlight</th></tr>
 <tr><td colspan="2"><img src="images/card-hearthlight.webp" width="310" alt="Hearthlight"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Ukraine">Ukraine</a></td></tr>
-<tr><td><b>Price</b></td><td>1,150</td></tr>
-<tr><td><b>Time</b></td><td>20 s</td></tr>
-<tr><td><b>Strength</b></td><td>1,500, ship</td></tr>
+<tr><td><b>Cost</b></td><td>1,150</td></tr>
+<tr><td><b>Build time</b></td><td>20 s</td></tr>
+<tr><td><b>Health</b></td><td>1,500, ship</td></tr>
 <tr><td><b>Speed</b></td><td>6.8 m/s, on water</td></tr>
 <tr><td><b>Sight</b></td><td>110 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Naval-Yard">Naval Yard</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**A workshop with a kitchen and a lighthouse. Ships come back from it whole.**
+Keep the Hearthlight two ship lengths behind the fleet and it repairs everything within 36 m at 1.5% a second, even while it's moving and even under fire. A [Lamplighter](Lamplighter) that pulls back to it at half health is whole again in a little over half a minute, and you save the trip to the [Naval Yard](Naval-Yard).
 
-## What it is
+It works on more than ships. Vehicles on the beach and buildings near the shore are repaired too, and for buildings that saves money.
 
-Two chimneys, two cranes, warm windows, a smell of soup. It repairs all ships near it. When it lies close to your base, a cable goes over, and the base has more power.
+## As a power plant
 
-- Repairs friends within 36 m
-- Gives 45 power when it lies within 110 m of your base
+Lying still within 110 m of your main building, a factory or a yard, it feeds 45 power into the base. That's nearly a [Fusion Plant](Fusion-Plant). It isn't a reason to build one, since a plant costs 665 and this costs 1,150, but it helps while the fleet is at home. If your turrets depend on it, they go dark when it sails.
+
+It has no gun. An [Iron Zeppelin](Iron-Zeppelin) is the usual end of it, so leave a Lamplighter close by. If the water leaves it stranded near the base, it carries on repairing and giving power.
 
 <br clear="right">
 
-![Hearthlight from near](images/near-hearthlight.webp)
-
-## The plan
-
-![Hearthlight from the side, the front and above](images/plan-hearthlight.webp)
-
-## How to use it
-
-- Keep it behind the fleet and bring the hurt ones to it.
-- At the beginning let it lie at home. It saves a power plant.
-- Move it early. It is slow and has no weapon.
+![Hearthlight up close](images/near-hearthlight.webp)
 
 ![Hearthlight in battle](images/battle-hearthlight.webp)
 
-## What beats it and what it beats
+## Numbers
 
-**Weak against:** All ships, submarines, bombers
+**Weak against:** all ships, submarines, bombers
 
-Everybody beats it. It wins by what others do afterwards.
+- Repairs friends within 36 m
+- Gives 45 power when it is within 110 m of your base
 
-## At low and at high water
-
-It stops when the water is gone. In the channel beside the base it still repairs and still gives power.
-
-## Good together with
-
-- [Lamplighter](Lamplighter) and [Coxswain](Coxswain).
-- [Windmill Coil](Windmill-Coil): together they feed half a base.
-- [Stork](Stork), for those on land.
+![Hearthlight from the side, the front and above](images/plan-hearthlight.webp)
