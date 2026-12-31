@@ -9,6 +9,7 @@ public sealed partial class World
     private const int WaterAhead = 4000, WaterAbeam = 2500; // mm between two hulls
     private const int BerthReach = 120_000;              // mm from the goal: further away it looks for no berth
     private const int SameBow = 70_000;              // mm: so near to the goal others show it which way to look
+    private const int Drifts = 14_000, DriftPace = 90; // mm, and mm a tick: so near to its berth it does not turn and sail for it
     private const int NarrowWater = 10;              // cells from the middle to the shore, on both sides
 
     private readonly int[] _berth;                   // which way it looks where it lies: 1 to 8, or 0
@@ -61,8 +62,8 @@ public sealed partial class World
             way = WayTo(gx - hx, gy - hy);
         }
         bool calm = Map.NeverCloses(Mover.Ship, goal), careful = !IsNarrowWater(own, way, region, turned);
-        int cell = NearestBerth(i, gx, gy, way, region, turned, calm, careful);
-        if (cell < 0 && careful) cell = NearestBerth(i, gx, gy, way, region, turned, calm, false);
+        int cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], careful);
+        if (cell < 0 && careful) cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], false);
         if (cell < 0) return -1;
         (_berth[i], _berthAt[i]) = (OwnWay(way, turned) + 1, cell);
         _nudges[i] = 0;
@@ -70,7 +71,7 @@ public sealed partial class World
     }
 
     /// <summary>Goes along each row from the middle outwards, until the first free berth on either side.</summary>
-    private int NearestBerth(int i, long gx, long gy, int way, int region, bool turned, bool calm, bool careful)
+    private int NearestBerth(int i, long gx, long gy, int way, int region, bool turned, bool calm, int floor, bool careful)
     {
         (int ax, int ay) = _ways[way];
         // The rows are counted from the middle of the map, which is the same place for both sides.
@@ -90,7 +91,7 @@ public sealed partial class World
                     int x = (int)(gx + (a * ax - b * ay) / 1000), y = (int)(gy + (a * ay + b * ax) / 1000);
                     if (x < 0 || y < 0 || x >= Map.Width * Map.CellSize || y >= Map.Height * Map.CellSize) break;
                     int cell = Map.CellAt(x, y);
-                    if (!IsFreeBerth(i, Map.CentreX(cell), Map.CentreY(cell), ax, ay) || !IsWaterFor(i, cell, ax, ay, region, turned, calm) || careful && IsNarrowWater(cell, way, region, turned)) continue;
+                    if (!IsFreeBerth(i, Map.CentreX(cell), Map.CentreY(cell), ax, ay) || !IsWaterFor(i, cell, ax, ay, region, turned, calm, floor) || careful && IsNarrowWater(cell, way, region, turned)) continue;
                     (least, best) = (far, cell);
                     break;
                 }
@@ -120,8 +121,8 @@ public sealed partial class World
         return true;
     }
 
-    /// <summary>Whether there is water for it from the bow to the stern, and at both sides.</summary>
-    private bool IsWaterFor(int i, int cell, int ax, int ay, int region, bool turned, bool calm)
+    /// <summary>Whether there is water for it from the bow to the stern, and at both sides, that does not fall dry earlier than where it was sent.</summary>
+    private bool IsWaterFor(int i, int cell, int ax, int ay, int region, bool turned, bool calm, int floor)
     {
         int reach = TypeOf(i).Reach, broad = TypeOf(i).Radius, x = Map.CentreX(cell), y = Map.CentreY(cell);
         for (int n = -2; n <= 2; n++) if (!IsWater(x + ax * (reach * n / 2) / 1000, y + ay * (reach * n / 2) / 1000)) return false;
@@ -131,7 +132,7 @@ public sealed partial class World
         {
             if (px < 0 || py < 0 || px >= Map.Width * Map.CellSize || py >= Map.Height * Map.CellSize) return false;
             int at = OwnCell(Map.CellAt(px, py), turned);
-            return Map.Has(at) && Map.Region(Mover.Ship, at) == region && Map.CanPark(Mover.Ship, at) && (!calm || Map.NeverCloses(Mover.Ship, at));
+            return Map.Has(at) && Map.Region(Mover.Ship, at) == region && Map.CanPark(Mover.Ship, at) && (Map.NeverCloses(Mover.Ship, at) || !calm && Map.Floor[at] <= floor);
         }
     }
 
@@ -160,17 +161,22 @@ public sealed partial class World
     {
         if (!IsAtAnchor(i) || Aim[i] >= 0 || Locked[i] || Near(i, _berthAt[i], 2000)) return false;
         int tries = ++_nudges[i];
-        if (tries > 24) { _berthAt[i] = CellOf(i); return false; } // so be it
-        if (tries % 4 == 0) { BerthFor(i, CellOf(i)); _nudges[i] = tries; } // somebody lies there: the next free one
+        if (Near(i, _berthAt[i], Drifts) && tries % 8 != 0) return false; // it drifts there
+        if (tries > 48) { _berthAt[i] = CellOf(i); return false; } // so be it
+        if (tries % 8 == 0) { BerthFor(i, CellOf(i)); _nudges[i] = tries; } // somebody lies there: the next free one
         Step(i, _berthAt[i]);
         return true;
     }
 
-    /// <summary>A ship that lies at its berth turns its bow the way of the others.</summary>
-    private void LieInRow(int i)
+    /// <summary>A ship at its berth turns its bow the way of the others, and drifts the last metres to its place without turning for them.</summary>
+    private void LieInRow(int i, ref int moveX, ref int moveY)
     {
-        if (_berth[i] == 0 || Kind[i] != Mover.Ship || Order[i] != OrderKind.None || !Near(i, _berthAt[i], 6000)) return;
+        if (!IsAtAnchor(i) || !Near(i, _berthAt[i], Drifts)) return;
         (int x, int y) = _ways[_berth[i] - 1];
         FaceTowards(i, x, y);
+        int dx = Map.CentreX(_berthAt[i]) - X[i], dy = Map.CentreY(_berthAt[i]) - Y[i], far = Numbers.Sqrt((long)dx * dx + (long)dy * dy);
+        if (far < 300 || !Map.NeverCloses(Mover.Ship, _berthAt[i]) && (Map.NeverCloses(Mover.Ship, CellOf(i)) || Map.UntilClosed(Mover.Ship, _berthAt[i], Tick) < Map.UntilClosed(Mover.Ship, CellOf(i), Tick))) return; // not to where the water goes earlier
+        int step = Math.Min(far, DriftPace);
+        (moveX, moveY) = ((int)((long)dx * step / far), (int)((long)dy * step / far));
     }
 }

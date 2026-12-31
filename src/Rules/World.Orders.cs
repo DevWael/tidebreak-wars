@@ -337,7 +337,7 @@ public sealed partial class World
         Release(i);
         Order[i] = order;
         _step[i] = _march[i] = _guard[i] = -1;
-        _pace[i] = 0;
+        _pace[i] = _berth[i] = 0;
         // A submarine is safe where it can hide, and not where it lies in the shallows for everybody to see.
         _goal[i] = TypeOf(i).Dives > 0 && DeepPlace(i) is >= 0 and var deep ? deep : PathFinder.Safety;
         Request(i);
