@@ -14,6 +14,15 @@ public partial class Battle
 
     private void BeginAlive(float level, float delta) => _alive.Begin(Camera.GlobalPosition, _clock, level, delta, _weather.Falls.Rain, _weather.Falls.Snow);
 
+    /// <summary>Whether an enemy that one sees is nearly within the reach of its guns: then nobody looks out any more.</summary>
+    private bool FoeNear(int i, UnitType type, Vector3 place)
+    {
+        float reach = type.Guns.Length > 0 ? Math.Clamp(type.Guns[0].Range / 1000f + 12, 40, 110) : 55;
+        for (int other = 0; other < Now.Count; other++)
+            if (Now.Alive[other] && Now.Team[other] != Now.Team[i] && Now.Team[other] >= 0 && Now.Place[other].DistanceSquaredTo(place) < reach * reach) return true;
+        return false;
+    }
+
     /// <summary>For each vehicle that drives, once it is drawn: then one knows where its hatch is.</summary>
     private void DrawAlive(int i, UnitType type, Vector3 place, Basis turn)
     {
@@ -21,6 +30,7 @@ public partial class Battle
         bool digs = type.Role == Role.GoldTruck && (Now.Hauls[i] == TruckJob.Digging || i < _before.Count && _before.Alive[i] && Now.Load[i] > _before.Load[i]);
         int country = (int)Paint.Of(Now.Team[i], Now.Player[i]).A / 2;
         bool soviet = type.Army == "soviet" || country is >= 5 and < 10;
+        if (_alive.Asks(i, place) && FoeNear(i, type, place)) _alive.Alarm(i);
         _alive.One(i, type, place, _terrain.Land.HeightAt(place.X, place.Z), turn, new Doing(Now.Id[i], Now.Moving[i], Now.Aim[i] >= 0, digs, Now.Afloat[i], Now.Health[i], soviet, Overalls[Math.Clamp(country, 0, 10)]));
     }
 }
