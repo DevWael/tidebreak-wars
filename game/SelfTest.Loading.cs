@@ -52,12 +52,24 @@ public partial class SelfTest
         {
             main.ShowHome();
             await Done(() => Ahead.IsIdle); // what the menu makes ready, and the first save, which has a small land of its own
-            GC.Collect();
+            await CleanedUp();
             (int lands, int grounds, int files, long asked, double objects) = (Map.LandsMade, Landscape.Made, Ahead.FromDisk, GC.GetTotalAllocatedBytes(true), Performance.GetMonitor(Performance.Monitor.ObjectCount));
             await main.TimeLoading(map);
-            var all = new Loaded(Map.LandsMade - lands, Landscape.Made - grounds, Ahead.FromDisk - files, (GC.GetTotalAllocatedBytes(true) - asked) / 1048576.0, Performance.GetMonitor(Performance.Monitor.ObjectCount) - objects);
+            long took = GC.GetTotalAllocatedBytes(true);
+            await CleanedUp(); // what waits for the clean-up of C# still counts as an object, and how much waits is chance
+            var all = new Loaded(Map.LandsMade - lands, Landscape.Made - grounds, Ahead.FromDisk - files, (took - asked) / 1048576.0, Performance.GetMonitor(Performance.Monitor.ObjectCount) - objects);
             GD.Print($"      {map}: {all}");
             return all;
+        }
+
+        async Task CleanedUp()
+        {
+            for (int n = 0; n < 2; n++)
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                await Frames(2);
+            }
         }
     }
 }
