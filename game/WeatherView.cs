@@ -22,7 +22,7 @@ public sealed partial class WeatherView : Node3D
     private static readonly Dictionary<WeatherKind, Look> Looks = new()
     {
         [WeatherKind.Fog] = new(new Color(0.50f, 0.56f, 0.60f), 0.60f, 0.55f, 0.45f, new Color("dfe9ee"), 0.12f, 5, 0.22f, 0.80f),
-        [WeatherKind.Rain] = new(new Color(0.24f, 0.30f, 0.35f), 0.17f, 2, 0.50f, new Color("bcd0e4"), 0.75f, 17, 0.10f, 0.96f),
+        [WeatherKind.Rain] = new(new Color(0.24f, 0.30f, 0.35f), 0.11f, 2, 0.50f, new Color("bcd0e4"), 0.75f, 17, 0.10f, 0.96f),
         [WeatherKind.Snow] = new(new Color(0.62f, 0.70f, 0.80f), 0.50f, 4, 0.36f, new Color("d9e6f5"), 0.85f, 22, 0.10f, 0.96f),
         [WeatherKind.Sand] = new(new Color(0.52f, 0.345f, 0.18f), 0.70f, 3, 0.34f, new Color("ffd09a"), 1, 30, 0.12f, 1),
     };
@@ -219,7 +219,7 @@ public sealed partial class WeatherView : Node3D
         var wind = new Vector3(way.X, 0, way.Y);
         (Vector3 speed, float wide, float tall, float points, float flutter, Color colour, float part) = kind switch
         {
-            WeatherKind.Rain => (wind * 34 + Vector3.Down * 72, 0.05f, 5.5f, 1.0f, 0f, new Color(0.80f, 0.88f, 0.96f, 0.62f), 1f),
+            WeatherKind.Rain => (wind * 34 + Vector3.Down * 72, 0.05f, 6.5f, 1.35f, 0f, new Color(0.80f, 0.88f, 0.96f, 0.72f), 1f),
             WeatherKind.Snow => (wind * 30 + Vector3.Down * 9, 0.26f, 2.6f, 1.9f, 1.2f, new Color(0.96f, 0.98f, 1, 0.85f), 1f),
             _ => (wind * 48 + Vector3.Down * 1.5f, 0.08f, 6f, 0.9f, 0.8f, new Color(1, 0.86f, 0.62f, 0.34f), 0.7f),
         };

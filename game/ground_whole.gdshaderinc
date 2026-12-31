@@ -151,7 +151,7 @@ void fragment() {
 	float shine = 0.0, puddle = 0.0, rings = 0.0;
 	if (weather.x > 0.0) {
 		// Water fills the hollows as the rain goes on: the edge of a puddle is sharp, and around it the ground is dark.
-		float dry_land = step(level, height), hollow = 1.25 * (lump - 0.5) + 0.75 * uneven - 0.55 * specks - 10.0 * p.high - 0.47 + 0.20 * weather.x - (p.paved > 0.25 ? 0.03 : 0.0);
+		float dry_land = step(level, height), hollow = 1.45 * (lump - 0.5) + 0.75 * uneven - 0.12 * specks - 10.0 * p.high - 0.42 + 0.20 * weather.x - (p.paved > 0.25 ? 0.03 : 0.0);
 		puddle = weather.x * flat_here * smoothstep(0.0, 0.03, hollow) * dry_land;
 		float soaked = weather.x * dry_land * (1.0 - wet);
 		colour *= mix(1.0, mix(0.62, 0.48, smoothstep(-0.12, 0.0, hollow)), soaked) * mix(1.0, 0.45, puddle);
@@ -208,7 +208,7 @@ void fragment() {
 	vec4 air = sheet;
 	if (mist_colour.a > 0.0) {
 		if (blows) air = driven(place.xz);
-		mist = mist_over(place.xz, max(height, level), air.a) * (blows ? mix(0.42, 1.0, smoothstep(0.0, 0.8, height - level)) : 1.0); // as thin at the shore as over the sea
+		mist = mist_over(place.xz, max(height, level), air.a) * (blows ? mix(0.34, 1.0, smoothstep(0.0, 0.8, height - level)) : 1.0); // as thin at the shore as over the sea
 	}
 	colour = under_clouds(colour, fog.x);
 	colour = remembered(colour, fog.y) * (1.0 - mist);
@@ -221,7 +221,7 @@ void fragment() {
 		// The sky lies in the puddles, with its clouds, and each drop breaks it.
 		vec3 way = normalize(place - CAMERA_POSITION_WORLD);
 		float cloud = textureLod(cloud_map, (place.xz + cloud_shade.xy + (place.xz - CAMERA_POSITION_WORLD.xz) * 0.8) / 170.0, 3.0).g;
-		vec3 above_it = vec3(dot(sky_far, vec3(0.33))) * vec3(0.88, 1.0, 1.12) * mix(0.10, 0.34, smoothstep(0.15, 0.75, cloud)) * (0.45 + 1.5 * (1.0 + way.y));
+		vec3 above_it = vec3(dot(sky_far, vec3(0.33))) * vec3(0.88, 1.0, 1.12) * mix(0.06, 0.30, smoothstep(0.10, 0.85, cloud)) * (0.30 + 1.7 * (1.0 + way.y));
 		EMISSION += (above_it * puddle * (1.0 + 2.4 * rings) + vec3(0.030, 0.036, 0.042) * rings) * (1.0 - 0.80 * night.x) * (1.0 - mist) * mix(0.35, 1.0, fog.y) * (1.0 - covered);
 	}
 	if (film > 0.0) {
