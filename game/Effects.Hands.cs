@@ -19,8 +19,8 @@ public partial class Effects
     private void Spit(Vector3 end, Vector3 way, Color hot, float size, float wait)
     {
         size *= 1 + 0.7f * Height;
-        Add(Kind.Flash, end - way * 0.05f, way * Any(0.75f, 1.25f) * size, 0.17f * size, 0, 0.05f, hot, wait);
-        if (_far < 130) Glares(Glare.Petals, end + way * 0.10f, Any(0.24f, 0.36f) * size, hot, wait, 0.045f);
+        Add(Kind.Flash, end - way * 0.05f, way * Any(0.75f, 1.25f) * size, 0.19f * size, 0, 0.075f, hot, wait);
+        if (_far < 130) Glares(Glare.Petals, end + way * 0.10f, Any(0.24f, 0.36f) * size, hot, wait, 0.065f);
     }
 
     /// <summary>The colour of burning powder: nearly white, with a little of the manner of the union.</summary>

@@ -73,7 +73,7 @@ public partial class UnitModels
     /// <summary>What a man does who neither goes nor fights.</summary>
     private string Rests(in Man man, int unit, int n, SoldierMoves all)
     {
-        string does = man.Does ?? "idle";
+        string does = man.Does ?? (!all.Knows("easy") || Own(unit, n, 6) < 0.3f ? "idle" : Own(unit, n, 6) < 0.7f ? "easy" : "look");
         if (!all.Knows("easy")) return does is "look" or "fiddle" or "idle" ? does : "idle";
         if (PlaysOnce(does) && man.Part < 1) return does;
         if (does == "sit_down") return "sit";
