@@ -19,14 +19,14 @@ public partial class Battle
             float ahead = face.At - 20 - new Vector2(_focus.X, _focus.Z).Dot(face.Way), wide = Math.Min(190, 40 + 1.3f * _zoom);
             if (Math.Abs(ahead) < wide)
             {
-                for (_gusts = Math.Min(4, _gusts + delta * 46); _gusts > 1; _gusts--)
+                for (_gusts = Math.Min(14, _gusts + delta * 170); _gusts > 1; _gusts--)
                 {
                     float across = _plumes.Any(-wide, wide);
                     Vector3 at = _focus + way * (ahead + 9 * Mathf.Sin(across * 0.045f) + 5 * Mathf.Sin(across * 0.13f + 1) + _plumes.Any(-5, 5)) + new Vector3(-way.Z, 0, way.X) * across;
                     if (at.X < 0 || at.Z < 0 || at.X > _terrain.Land.MapWide || at.Z > _terrain.Land.MapHigh) continue;
                     float bed = BedAt(at.X, at.Z);
                     if (bed > WaterLevel - 0.2f) _effects.Front(at with { Y = bed }, way, 1.5f, 0.8f);
-                    else if (_plumes.Any(0, 1) < 0.5f) _effects.Tear(at with { Y = WaterLevel }, way, true);
+                    else if (_plumes.Any(0, 1) < 0.3f) _effects.Tear(at with { Y = WaterLevel }, way, true);
                 }
                 if (ahead > -40 && _clock > _fled + 60) { _fled = _clock; _seaLife.Scare(_focus + way * (ahead + 30), 80); }
             }
