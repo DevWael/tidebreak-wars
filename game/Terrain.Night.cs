@@ -12,7 +12,7 @@ public partial class Terrain
     private HourLight? _hour;
     private HourLight Hour => _hour ?? new HourLight(Land.Air.SunEnergy, new Color(Land.Air.SunColour), 1, 1, true);
 
-    private static readonly Color Evening = new(1f, 0.76f, 0.44f), Moon = new(0.66f, 0.79f, 1f), EveningSky = new(0.47f, 0.54f, 0.74f), NightSky = new(0.30f, 0.41f, 0.64f);
+    private static readonly Color Evening = new(1f, 0.76f, 0.44f), Moon = new(0.54f, 0.71f, 1f), EveningSky = new(0.47f, 0.54f, 0.74f), NightSky = new(0.30f, 0.41f, 0.64f);
 
     /// <summary>
     /// Turns the light to an hour. The sun goes down and becomes red. When it has nearly no strength left the same lamp goes to
