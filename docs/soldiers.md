@@ -196,10 +196,14 @@ Another judge, who also did not know which was which, got rows of pictures inste
 | Conscripts set off | 5.5 | 6.5 | now |
 | 16 kinds from 205 m | 5 | 6 | now |
 
+![At rest now: Volt Trooper, Frost Walker, Riflemen, Stoker](long-run/men-at-rest.jpg)
+
 - **Each man of a squad has something of his own to do** after 1 to 5 s (`Task` in `UnitModels.Rest.cs`): one looks out over the land, one sees to his weapon, one sits down, one smokes. On a coast with snow some stamp their feet.
 - **Specialists live too** (`DrawOwnLife` in `Battle.Rest.cs`): sparks between coils, cold mist, smoke of a chimney, lamps that blink.
 - **They set off one after another,** need half a second until they are at full speed, and lean into the start, the stop and a slope (`Tips`).
 - **From afar the sign of a man grows:** the dish of the Hacker, the hat of the Understudy, the disc of the Mesmer (`Signs` in `UnitModels.Soldiers.cs`).
+
+What it costs, measured as above against 0.30, seven times each: 7.17 → 7.06 ms, layers 0.078 → 0.078. No cost can be seen.
 
 Repaired after that judge, and judged by nobody yet: seated men hovered up to 14 cm above the ground, the Stoker smoked through his mask, the Volt Trooper did nothing.
 
