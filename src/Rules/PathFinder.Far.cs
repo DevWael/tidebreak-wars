@@ -286,15 +286,15 @@ public sealed partial class PathFinder
             Opened += known.Rows.Length * Rough;
             return;
         }
+        (_far, _levels, _moments) = (_far ?? new long[1024], _levels ?? new int[4], _moments ?? new int[4]);
         for (int n = 0; n < _levels.Length; n++) (_moments[n], _levels[n]) = (tick + n * span, map.Clock.Level(tick + n * span));
-        if (_far.Length == 0) _far = new long[1024];
         _field[to] = (0, goal, 0);
         _measured.Add(to);
         _far[_farSize++] = (uint)to;
         if (Unhurried && !same)
         {
             // Somebody may build while it measures, and it goes by what stood there when it began.
-            if (_plan.Length != _blocks.Length) _plan = new Blocks.Block[_blocks.Length];
+            if (_plan?.Length != _blocks.Length) _plan = new Blocks.Block[_blocks.Length];
             Array.Copy(_blocks, _plan, _plan.Length);
             Opened += all * Rough; // as much as all of it, so that everything else happens in the same tick as if it had measured all
             map.Measuring.Add(this);
@@ -307,15 +307,16 @@ public sealed partial class PathFinder
 
     /// <summary>It measures the way to the goal only as far as its search asks. Only for searches in the rules, which hear of it when something changes.</summary>
     internal bool Unhurried { get; init; }
-    private long[] _far = [];                       // a heap of (distance, part): those that it has reached and whose turn has not come
+    // After loading a finder has none of these lists, see LeftOut.cs, so Measure makes them.
+    private long[]? _far;                           // a heap of (distance, part): those that it has reached and whose turn has not come
     private int _farSize;
-    private readonly int[] _levels = new int[4], _moments = new int[4]; // the sea when it began, and later while it is on its way
-    private Blocks.Block[] _plan = [];
+    private int[]? _levels, _moments;               // the sea when it began, and later while it is on its way
+    private Blocks.Block[]? _plan;
 
     /// <summary>Measures the rest: something is about to change, or somebody wants to save.</summary>
     public void EndMeasuring()
     {
-        if (_farSize > 0) Settle(-1, _plan);
+        if (_farSize > 0) Settle(-1, _plan!);
         map.Measuring.Remove(this);
     }
 
@@ -336,7 +337,7 @@ public sealed partial class PathFinder
         var paces = new Map.Paces(map, _task.Tread, speed, _wades, _paces ??= new int[Map.Paces.Size]);
         ref var field = ref MemoryMarshal.GetArrayDataReference(_field);
         // The heap of the search itself waits meanwhile.
-        (_heap, _far, int waiting, _heapSize) = (_far, _heap, _heapSize, _farSize);
+        (_heap, _far, int waiting, _heapSize) = (_far!, _heap, _heapSize, _farSize);
         while (_heapSize > 0)
         {
             int cost = (int)(_heap[0] >> 32), part = Pop(false);
@@ -366,10 +367,10 @@ public sealed partial class PathFinder
             int pace = 1;
             bool two = of.Longest != of.Cell;
             int most = two ? Math.Max(paces.Most(of.One), paces.Most(of.Two)) : paces.Most(of.One);
-            for (int n = 0; n < _levels.Length && pace < most; n++) // most ground is dry at once, and then it does not get better
+            for (int n = 0; n < _levels!.Length && pace < most; n++) // most ground is dry at once, and then it does not get better
             {
-                pace = Math.Max(pace, paces.Speed(of.One, of.Cell, _moments[n], _levels[n]));
-                if (two) pace = Math.Max(pace, paces.Speed(of.Two, of.Longest, _moments[n], _levels[n]));
+                pace = Math.Max(pace, paces.Speed(of.One, of.Cell, _moments![n], _levels[n]));
+                if (two) pace = Math.Max(pace, paces.Speed(of.Two, of.Longest, _moments![n], _levels[n]));
             }
             return (int)(((long)Sub << 20) / (pace + pace / 16));
         }
@@ -393,9 +394,9 @@ public sealed partial class PathFinder
     /// <summary>The distance of a part, measured now if it is not known yet.</summary>
     private (int Left, int Last, int Slow) Known(int part)
     {
-        if (_farSize > 0 && _field[part].Slow == 0 && part % Blocks.Most < _plan[part / Blocks.Most].Parts.Length)
+        if (_farSize > 0 && _field[part].Slow == 0 && part % Blocks.Most < _plan![part / Blocks.Most].Parts.Length)
         {
-            Settle(part, _plan);
+            Settle(part, _plan!);
             if (_farSize == 0) map.Measuring.Remove(this);
         }
         return _field[part];
