@@ -235,7 +235,7 @@ void fragment() {
 		float coarse = kind == 2 ? 2.2 : 1.0, far_out = mix(1.0, 0.62, far);
 		vec2 spot = (abs(facing.y) > 0.6 ? body.xz : vec2(body.x + body.z, body.y * 1.6)) * size / coarse * far_out + hurt.y * vec2(3.7, 8.1);
 		float large = textureLod(paper_map, spot * 0.043, 1.0).r, fine_ = textureLod(paper_map, spot * 0.16 + 0.37, 0.0).r, there = 0.72 * large + 0.28 * fine_;
-		float edge_ = mix(0.60, 0.465, hurt.x) - 0.03 * far * (1.0 - hurt.x), soot = smoothstep(edge_ - 0.05, edge_ + 0.04, there), torn = smoothstep(edge_ + 0.10, edge_ + 0.12, there) * smoothstep(0.25, 0.5, hurt.x);
+		float edge_ = mix(0.60, 0.465, hurt.x) - 0.055 * far * (1.0 - hurt.x), soot = smoothstep(edge_ - 0.05, edge_ + 0.04, there), torn = smoothstep(edge_ + 0.10, edge_ + 0.12, there) * smoothstep(0.25, 0.5, hurt.x);
 		float bare = smoothstep(edge_ - 0.05, edge_ - 0.03, there) * (1.0 - soot) * smoothstep(0.60, 0.50, fine_) * (1.0 - far);
 		painted *= 1.0 - 0.22 * hurt.x;
 		painted = mix(painted, vec3(0.30, 0.29, 0.27), 0.5 * bare);
@@ -251,7 +251,7 @@ void fragment() {
 		vec3 dead = (vec3(0.026, 0.022, 0.019) + 0.10 * bright) * grain_;
 		dead = mix(dead, vec3(0.165, 0.066, 0.026) * grain_, 0.75 * smoothstep(0.50, 0.62, large));
 		dead = mix(dead, vec3(0.200, 0.190, 0.175) * grain_ * (0.75 + 0.9 * bright), up * smoothstep(0.62, 0.42, large) * 0.85);
-		dead = mix(dead, team * 0.30 + 0.03, trim * 0.42 * smoothstep(0.36, 0.52, fine_)); // one still sees whose it was
+		dead = mix(dead, team * 0.30 + 0.03, trim * mix(0.42, 0.24, far) * smoothstep(0.36, 0.52, fine_)); // one still sees whose it was
 		painted = mix(painted, dead * mix(1.0, 1.35, far), burnt);
 	}
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * 0.42);

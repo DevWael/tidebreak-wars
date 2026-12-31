@@ -37,6 +37,7 @@ public partial class Battle
         float amount = health >= 0.46f ? 0.12f + 0.5f * (0.72f - health) : health >= 0.24f ? 0.30f + 0.7f * (0.46f - health) : 0.62f + 0.9f * (0.24f - health);
         Vector3 spot = UnitModels.SmokeOf(type), going = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i] ? (Now.Place[i] - _before.Place[i]) * Tide.TicksPerSecond : default;
         if (going.Length() > 60) going = default;
+        wide *= 1 + 0.45f * Mathf.SmoothStep(110, 230, _zoom); // from the usual height one has to see it too
         _effects.Burn(_units.PlaceOn(i, spot), amount, delta, wide, going, i + 1);
         // A long hull burns in more places the less is left of it.
         int more = (health < 0.46f ? 1 : 0) + (health < 0.24f ? 1 : 0);
@@ -74,7 +75,7 @@ public partial class Battle
     {
         if (!OnScreen(place)) return;
         _effects.ManDown(place, way != default, burnt);
-        if (way != default) _plumes.Shards(Plumes.Form.Lump, place + Vector3.Up * 1.7f, 0.1f, 5, 1, side * 0.7f, 0.55f, stays: 14);
+        if (way != default) _plumes.Shards(Plumes.Form.Lump, place + Vector3.Up * 1.7f, 0.1f, 5, 1, new Color(0.17f, 0.18f, 0.14f), 0.5f, stays: 9); // steel, never the red of a side: that would look like blood
         if (burnt) { _terrain.Trails.Stain(place, 2.6f, false, 255); Scars.Burn(place, 1.9f, 25); }
     }
 

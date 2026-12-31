@@ -89,7 +89,7 @@ public partial class Effects
         {
             case Struck.Steel or Struck.Air:
                 // White hot for a moment. Sparks fly back to where it came from, and the plate glows.
-                Glares(Glare.Splinters, place, 5.4f * might, WhiteHot, life: 0.10f);
+                Glares(Glare.Splinters, place, 6.2f * might, WhiteHot, life: 0.10f);
                 Blow(place, 4.0f * Mathf.Pow(might, 1.35f) + 0.7f, 1.05f, 0.6f, 0, (-way * 3 + Vector3.Up * 3.5f) * might);
                 // The ground jumps under it: pale dust all around its tracks.
                 if (on == Struck.Steel && might > 0.6f && place.Y - Bottom(place) < 4)
@@ -97,7 +97,7 @@ public partial class Effects
                     {
                         float angle = (n + _random.NextSingle()) * Mathf.Tau / all;
                         var side = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
-                        Add(Kind.Smoke, place with { Y = Bottom(place) + 0.4f } + side * 2.0f, side * Any(7, 11) * might, 0.9f * might, 1.9f * might, Any(0.8f, 1.4f), DustOf(place).Lerp(Colors.White, 0.12f) with { A = 0.55f }, brake: 3, fly: 0.2f);
+                        Add(Kind.Smoke, place with { Y = Bottom(place) + 0.4f } + side * 2.0f, side * Any(7, 11) * might, 0.9f * might, 1.9f * might, Any(0.8f, 1.4f), DustOf(place).Lerp(Colors.White, 0.30f) with { A = 0.8f }, brake: 3, fly: 0.2f);
                     }
                 Lights(place, 7 * might, 0.3f, Warm * 0.55f);
                 for (int n = 0, all = Some((int)(11 * might)); n < all; n++) Add(Kind.Spark, place, -way * Any(5, 20) * might + Around(7 * might) + Vector3.Up * Any(3, 10), 0.13f + 0.03f * might, 0, Any(0.25f, 0.65f), n % 3 == 0 ? WhiteHot : Ember);

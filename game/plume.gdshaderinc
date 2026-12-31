@@ -27,7 +27,7 @@ void vertex() {
 	if (flame) {
 		// It stands on its foot and moves with nothing. At its end it gets small.
 		middle = MODEL_MATRIX[3].xyz + way * age;
-		size = size_of.x * smoothstep(0.0, 0.5, age) * mix(0.30, 1.0, smoothstep(life, life * 0.55, age)) * (1.0 + 0.10 * sin(age * 2.1 + seed * 30.0));
+		size = size_of.x * smoothstep(0.0, 0.5, age) * mix(0.45, 1.0, smoothstep(life, life * 0.80, age)) * (1.0 + 0.10 * sin(age * 2.1 + seed * 30.0));
 		puff.w = plume_clock * 22.0 + seed * 640.0;
 	} else middle.y = max(middle.y, INSTANCE_CUSTOM.w + size * 0.30);
 	lit_by = vec3(0.0);

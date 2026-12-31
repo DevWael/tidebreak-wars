@@ -290,7 +290,7 @@ public partial class Battle
             it.Banged = true;
             float size = Math.Clamp(it.Type.Reach / 5000f, 0.6f, 1.6f);
             if (way.Bang > 0.2f) _effects.CookOff(heart, size); // the ammunition goes: a jet of fire straight up, and the turret flies on it
-            if (!wet) Scars.Burn(heart, 5.6f * size, 80);
+            if (!wet) Scars.Burn(heart, 7.0f * size, 80);
             if (!wet) BurnOut(way.PlaceOf(way.Heart, 99), it.Scene.Stands.Basis.Z.Normalized(), size, IsThronged(heart));
         }
         if (wet && age < 14) _effects.Bubble(heart with { Y = level }, 2.5f, delta);
