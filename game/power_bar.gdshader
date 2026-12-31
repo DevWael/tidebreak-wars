@@ -36,7 +36,8 @@ void over(inout vec4 on, vec3 paint, float share) {
 float bolt(vec2 at) {
 	const vec2 corner[6] = vec2[](vec2(1.6, 10.5), vec2(-7.5, -1.6), vec2(-1.5, -1.6), vec2(-3.0, -10.5), vec2(7.0, 2.5), vec2(0.6, 2.5));
 	float far = 1000.0, side = 1.0;
-	for (int n = 0, last = 5; n < 6; last = n, n++) {
+	for (int n = 0; n < 6; n++) {
+		int last = (n + 5) % 6;
 		vec2 along = corner[last] - corner[n], off = at - corner[n], miss = off - along * clamp(dot(off, along) / dot(along, along), 0.0, 1.0);
 		far = min(far, dot(miss, miss));
 		bvec3 cross_ = bvec3(at.y >= corner[n].y, at.y < corner[last].y, along.x * off.y > along.y * off.x);
