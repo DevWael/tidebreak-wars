@@ -10,6 +10,9 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
     private const float Swells = 4.5f, Drains = 3.5f, Lies = 14;  // seconds before the first hit and after the last
 
     private static readonly ArrayMesh _sheet = MakeSheet();
+    private static readonly (Shader Shader, Texture2D Foam, CompressedTexture2DArray Waves) _look = (GD.Load<Shader>("res://wave.gdshader"), GD.Load<Texture2D>("res://assets/terrain/foam.webp"), GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
+    /// <summary>What all waves share, made while the match loads.</summary>
+    public static void Warm() => _ = _sheet.GetSurfaceCount() + (_look.Waves == null ? 1 : 0);
     private readonly float[] _stops = new float[Columns];
     private readonly bool[] _broken = new bool[Columns];
     private ShaderMaterial? _water;
@@ -91,11 +94,11 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
             _stops[c] = stop;
             picture.SetPixel(c, 0, new Color(stop, 0, 0));
         }
-        _water = new ShaderMaterial { Shader = GD.Load<Shader>("res://wave.gdshader"), RenderPriority = 1 };
+        _water = new ShaderMaterial { Shader = _look.Shader, RenderPriority = 1 };
         Terrain.Teach(_water);
         _water.Tell("stops", Handed.Texture(picture));
-        _water.Tell("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
-        _water.Tell("waves", GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
+        _water.Tell("foam_map", _look.Foam);
+        _water.Tell("waves", _look.Waves);
         _water.Tell("start", from);
         _water.Tell("ahead", new Vector2(way.X, way.Z));
         _water.Tell("half_wide", power.Outer / 1000f);
