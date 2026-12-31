@@ -38,7 +38,9 @@ void fragment() {
 	float lace = texture(sea_foam, on_map.yx / 3.7 - drift * 2.0).r;
 	// The sea breathes along the side: it is higher at the bow, then at the stern.
 	float swell = 0.5 + 0.5 * sin(TIME * 1.1 + luck + at.y * 0.22 + 1.5 * pattern.y);
-	float reach = mix(0.45, 1.05, swell) * mix(1.0, 1.35, hull.w) + 0.5 * told.r;
+	// Never as wide everywhere: it gathers in some places, at the bow and at the stern, and is quite gone in others.
+	float ends = smoothstep(0.55, 1.0, abs(at.y) / half_), gathers = smoothstep(0.30, 0.72, texture(sea_foam, vec2(at.y / 46.0 + luck, sign(at.x) * 0.21 + luck * 0.37 + TIME * 0.006)).b + 0.22 * ends);
+	float reach = (mix(0.35, 0.95, swell) * mix(1.0, 1.25, hull.w) + 0.5 * told.r) * mix(0.12, 1.55, gathers);
 	float band = smoothstep(reach, 0.0, off) * smoothstep(-1.5, -0.4, off);
 	// Thick right at the side, torn into threads and bubbles a little farther out.
 	float foam = smoothstep(1.06 - 0.86 * band, 1.62 - 0.80 * band, 0.55 * pattern.x + 0.50 * lace + 0.16 * swell) * smoothstep(0.0, 0.15, band);
