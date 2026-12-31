@@ -315,7 +315,7 @@ With against without, Hard on both sides:
 | Nile Delta | 22 | 18 | 0 |
 | Storm Coast | 17 | 19 | 4 |
 
-- **Matches:** no side is stronger. Earlier states of these rules played 160 more, 86 won with and 71 without: also within luck, with a small lean to those who have them.
+- **Matches:** no side is stronger. Earlier states of these rules played 200 more: 106 won with, 86 without, 8 open. That is also within luck, with a small lean to those who have them.
 - **Movement drills:** 3,494 points, 3,498 before.
 - **A tick** costs 1.2 % more on average (± 0.5), mostly from three of 24 measurements in which the computers did something else in one of the two copies. The others are at 0 to 1 %.
 - **Missions:** all are won as often as before, within luck, on Easy, Hard and Admiral.
