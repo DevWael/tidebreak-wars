@@ -1,0 +1,222 @@
+{
+ "allies-click": {
+  "clear": 6,
+  "lean": 6,
+  "fits": 7,
+  "right": 6,
+  "picture": 7,
+  "worst": "Eight locked grey tiles fill the panel and drown the one wanted building.",
+  "change": "Show only buildings that can be built now; fold the locked ones away.",
+  "broken": "Arabic, both sizes: the wanted power plant tile has no orange frame, English has it."
+ },
+ "coast-fallen": {
+  "clear": 6,
+  "lean": 8,
+  "fits": 6,
+  "right": 8,
+  "picture": 8,
+  "worst": "The news card covers a harbour, its name and the fallen land itself.",
+  "change": "Move the news card off the map, into the empty bottom bar.",
+  "broken": "All four pictures: the card lies over Sealhaven and cuts its name; the land below it is hidden."
+ },
+ "commander-teams": {
+  "clear": 6,
+  "lean": 6,
+  "fits": 6,
+  "right": 7,
+  "picture": 5,
+  "worst": "The score table is tiny, full of zeros, and its win heading is unclear.",
+  "change": "Cut the table to team and points, with larger letters.",
+  "broken": "Arabic, both sizes: the heading of the win column is far smaller than the others, almost unreadable."
+ },
+ "fixed": {
+  "clear": 6,
+  "lean": 5,
+  "fits": 7,
+  "right": 8,
+  "picture": 5,
+  "worst": "A huge keyboard fills the page only to light up ten number keys.",
+  "change": "Remove the keyboard here and give the seven shortcuts the whole space.",
+  "broken": ""
+ },
+ "home": {
+  "clear": 9,
+  "lean": 7,
+  "fits": 7,
+  "right": 8,
+  "picture": 9,
+  "worst": "Tiny grey version, credits and links crowd the top corner.",
+  "change": "Move version and credits into settings; keep only language and quit on top.",
+  "broken": "Arabic, 1280 x 720: the line under quick match is cut off with dots."
+ },
+ "late-army": {
+  "clear": 7,
+  "lean": 7,
+  "fits": 7,
+  "right": 7,
+  "picture": 7,
+  "worst": "Twelve small vehicle pictures look alike; names and prices do all the work.",
+  "change": "Enlarge the vehicle pictures and shrink the empty space between name and price.",
+  "broken": "Arabic, both sizes: the group tab (1, tank, x21) still runs from left to right."
+ },
+ "loading-teams": {
+  "clear": 8,
+  "lean": 6,
+  "fits": 7,
+  "right": 9,
+  "picture": 7,
+  "worst": "The first card says You twice and leaves half its box empty.",
+  "change": "Replace the team boxes with one row of larger portraits, each named once.",
+  "broken": ""
+ },
+ "missions-won": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 7,
+  "right": 8,
+  "picture": 7,
+  "worst": "The mission list is more than half empty, with dull locked rows.",
+  "change": "Give the mission rows small pictures so the list fills its panel.",
+  "broken": ""
+ },
+ "own-empty": {
+  "clear": 6,
+  "lean": 6,
+  "fits": 7,
+  "right": 7,
+  "picture": 5,
+  "worst": "The five small mirror signs at the lower left are a riddle.",
+  "change": "Make the map larger and draw it with real land and coast.",
+  "broken": "Arabic, both sizes: the undo arrow still points left as in English."
+ },
+ "pad-place": {
+  "clear": 6,
+  "lean": 6,
+  "fits": 5,
+  "right": 6,
+  "picture": 6,
+  "worst": "The words in the wheel are tiny and press against its lines.",
+  "change": "Enlarge the wheel to the full panel height and drop its loose side space.",
+  "broken": "1280 x 720, both languages: words in the wheel touch or cross the circle lines (same type on the map/screen). Arabic: next type points right and previous points left."
+ },
+ "plan-loading": {
+  "clear": 6,
+  "lean": 5,
+  "fits": 5,
+  "right": 8,
+  "picture": 4,
+  "worst": "Two huge team boxes stand two thirds empty and hide the tanks.",
+  "change": "Shrink the team boxes to their content and give the map that space.",
+  "broken": "1280 x 720, both languages: an empty dark strip under the map; slices of the tank show between the boxes."
+ },
+ "power-6-dark": {
+  "clear": 6,
+  "lean": 7,
+  "fits": 7,
+  "right": 8,
+  "picture": 8,
+  "worst": "The power failure is only a small red number among many equal things.",
+  "change": "Make the missing power the loudest thing: a large red power field.",
+  "broken": ""
+ },
+ "replays-empty": {
+  "clear": 5,
+  "lean": 5,
+  "fits": 3,
+  "right": 8,
+  "picture": 2,
+  "worst": "One huge empty dark box with three small words and nothing to do.",
+  "change": "Drop the box; show a fine battle picture with one gold play button.",
+  "broken": "English, both sizes: it says no matches, though the tab is Replays; Arabic says no recordings."
+ },
+ "rules": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 8,
+  "right": 9,
+  "picture": 7,
+  "worst": "Two dead grey rows show rules that cannot be used here.",
+  "change": "Leave out the rules that do not work on this map.",
+  "broken": ""
+ },
+ "shared-down": {
+  "clear": 4,
+  "lean": 4,
+  "fits": 5,
+  "right": 7,
+  "picture": 5,
+  "worst": "The wave panel is a puzzle of tiny faces, ships, flags and numbers.",
+  "change": "Cut each attack to one line: target, direction, one strength number.",
+  "broken": "1280 x 720, both languages: the top bar covers the start of the red path and touches the arrow tip."
+ },
+ "sharp": {
+  "clear": 9,
+  "lean": 7,
+  "fits": 8,
+  "right": 9,
+  "picture": 7,
+  "worst": "The main picture is flat: small far vehicles on empty grey ground.",
+  "change": "Take a new battle picture with the eight guns close and dramatic.",
+  "broken": ""
+ },
+ "start-eight": {
+  "clear": 8,
+  "lean": 8,
+  "fits": 8,
+  "right": 8,
+  "picture": 9,
+  "worst": "Number badges and coloured rings on the map need decoding to find sides.",
+  "change": "Colour the start places by side only: green for friends, red for enemies.",
+  "broken": ""
+ },
+ "start-teams": {
+  "clear": 7,
+  "lean": 8,
+  "fits": 8,
+  "right": 8,
+  "picture": 9,
+  "worst": "Team 2 and team 3 share one red, so three sides look like two.",
+  "change": "Give team 3 its own colour in its heading, edge and map rings.",
+  "broken": ""
+ },
+ "together-evening-eight": {
+  "clear": 7,
+  "lean": 6,
+  "fits": 8,
+  "right": 8,
+  "picture": 8,
+  "worst": "Every small line packs badge, person sign, state, cup and number together.",
+  "change": "Drop the person sign and cups; mark only the player who is not ready.",
+  "broken": ""
+ },
+ "together-guest": {
+  "clear": 6,
+  "lean": 7,
+  "fits": 8,
+  "right": 8,
+  "picture": 8,
+  "worst": "Wait for me is a strange button; one cannot tell I am ready.",
+  "change": "Show a large green ready state on the button, pressed again to undo.",
+  "broken": ""
+ },
+ "together": {
+  "clear": 8,
+  "lean": 7,
+  "fits": 7,
+  "right": 8,
+  "picture": 8,
+  "worst": "The address box and a pale second join crowd the bottom bar.",
+  "change": "Move joining by address into the match list as its last row.",
+  "broken": ""
+ },
+ "video": {
+  "clear": 8,
+  "lean": 6,
+  "fits": 6,
+  "right": 8,
+  "picture": 6,
+  "worst": "The preview sits in a frame in a frame in a frame.",
+  "change": "Drop the drawn monitor and boxes; let the picture fill the right side.",
+  "broken": "All four pictures: an uneven empty strip under the inner frame of the preview."
+ }
+}
