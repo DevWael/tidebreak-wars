@@ -47,7 +47,7 @@ public partial class Effects
         if (gun.Puts?.Look == ConditionLook.Mark) Add(Kind.Beam, from, way * length, 0.02f, 0, 0.22f, dress.Shot * 0.8f); // a thin line of light tells what is marked
         ReadOnlySpan<(Vector3 Place, float Wait)> one = [(from, 0)];
         int men = Barrels is { Count: > 0 } ? Barrels.Count : 1, burst = Barrels != null && dress.Brass ? 1 : 3; // the long rifle of the East fires once, and larger
-        float size = burst == 1 ? 1.25f : Barrels == null ? 1.3f : 1;
+        float size = burst == 1 ? 1.45f : Barrels == null ? 1.3f : 1;
         for (int m = 0; m < men; m++)
         {
             (Vector3 end, float wait) = Barrels is { Count: > 0 } ? Barrels[m] : one[0];
@@ -130,8 +130,8 @@ public partial class Effects
         Add(Kind.Flash, rear, back * 0.9f * large, 0.24f * large, 0, 0.14f, new Color(2.2f, 1.9f, 1.4f), wait, more: 1);
         Glares(Glare.Petals, from + way * 0.1f, 0.5f * large, hot, wait, 0.07f);
         Add(Kind.Light, rear, Vector3.Zero, 2.0f, 0, 0.15f, hot * 0.30f, wait);
-        for (int n = 0, all = Some(3); n < all; n++) Add(Kind.Fire, rear + back * n * 0.4f, back * (9 + 4 * n) + Around(0.8f), 0.16f + 0.05f * n, 1.1f, Any(0.12f, 0.22f), Colors.White, wait, brake: 6);
-        for (int n = 0, all = Some(8); n < all; n++) Add(Kind.Smoke, rear + back * n * 0.22f, back * (4 + 3.2f * n) + Around(0.5f + 0.22f * n), 0.20f + 0.03f * n, (1.1f + 0.12f * n) * (0.6f + 0.4f * dress.Heavy), Any(0.8f, 1.6f), dress.Smoke with { A = 0.62f }, wait + 0.03f, brake: 4.4f);
+        for (int n = 0; n < 3; n++) Add(Kind.Flash, rear + back * 0.2f, (back + Around(0.16f)) * Any(1.4f, 2.6f) * large, Any(0.4f, 0.6f) * large, 0, 0.08f + 0.03f * n, hot, wait + 0.02f * n, more: 1);
+        for (int n = 0, all = Some(10); n < all; n++) Add(Kind.Smoke, rear + back * n * 0.26f, back * (4 + 3.4f * n) + Around(0.6f + 0.26f * n), 0.26f + 0.05f * n, (1.4f + 0.20f * n) * (0.6f + 0.4f * dress.Heavy), Any(0.8f, 1.6f), dress.Smoke with { A = 0.62f }, wait + 0.03f, brake: 4.4f);
         for (int n = 0; n < Some(2); n++) Add(Kind.Smoke, from, way * (2 + 3 * n), 0.15f, 0.8f, Any(0.4f, 0.8f), dress.Smoke with { A = 0.4f }, wait + 0.03f, brake: 4);
         Vector3 ground = rear + back * 1.8f;
         ground.Y = Bottom(ground);

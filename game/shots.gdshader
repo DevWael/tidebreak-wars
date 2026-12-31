@@ -183,7 +183,7 @@ void fragment() {
 			// Of a weapon in a hand: a torn tongue with some points beside it, white at the barrel, orange outside, and no two alike.
 			vec2 rough_ = texture(lumps_map, vec2(puff.z * 7.0 + p.x * 0.22, puff.z * 3.0 + along * 0.30)).rg;
 			float side_ = p.x + 0.35 * (rough_.r - 0.5) * along, points = abs(fract(puff.z * 5.0 + side_ * 2.4 + 0.3 * along) - 0.5) * 2.0;
-			float reach = (0.40 + 0.60 * points * fract(puff.z * 31.0 + floor(side_ * 2.4 + puff.z * 5.0) * 0.37 + 0.5)) * (1.0 - 0.55 * abs(side_));
+			float reach = (0.58 + 0.42 * points * fract(puff.z * 31.0 + floor(side_ * 2.4 + puff.z * 5.0) * 0.37 + 0.5)) * (1.0 - 0.55 * abs(side_));
 			float body = smoothstep(reach, reach * 0.55, along + 0.25 * (rough_.g - 0.5)) * smoothstep(0.05 + 0.80 * sqrt(along), 0.02 + 0.42 * sqrt(along), abs(side_));
 			float heat = clamp(1.0 - along / max(reach, 0.05) - 0.5 * abs(side_), 0.0, 1.0);
 			ALBEDO = mix(vec3(1.7, 0.50, 0.10), mix(paint.rgb, vec3(2.6, 2.4, 2.0), 0.7), smoothstep(0.10, 0.62, heat)) * body * (1.0 - 0.5 * age);
