@@ -118,9 +118,10 @@ void fragment() {
 	lean /= 1.0 + 1.3 * length(lean); // a wave that leans further would take its light from below the horizon
 	NORMAL_MAP = vec3(0.5 + lean * 0.85, 1.0);
 
-	vec3 wade = vec3(0.050, 0.330, 0.330), sail = vec3(0.006, 0.112, 0.138), deep = vec3(0.003, 0.034, 0.080);
-	vec3 colour = mix(mix(wade, sail, smoothstep(0.6, 1.6, depth)), deep, 1.0 - exp(-0.24 * max(depth - 1.5 + 0.35 * uneven, 0.0))); // the floor of the sea is full of hills: a harder change would show them as spots
+	vec3 wade = vec3(0.045, 0.370, 0.360), sail = vec3(0.004, 0.150, 0.168), deep = vec3(0.003, 0.034, 0.080);
+	vec3 colour = mix(mix(wade, sail, smoothstep(0.6, 1.6, depth)), deep, 1.0 - exp(-0.27 * max(depth - 2.3 + 0.35 * uneven, 0.0))); // the floor of the sea is full of hills: a harder change would show them as spots
 	colour *= tint;
+	colour *= mix(vec3(1.0), vec3(0.55, 0.62, 0.62), weather_falls.z); // without the sun nothing glows in it
 	if (night.x > 0.0) colour = mix(colour, vec3(dot(colour, vec3(0.2, 0.5, 0.3))) * vec3(0.50, 0.78, 1.02), 0.72 * night.x);
 	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.5, 0.2))) * vec3(0.70, 1.12, 1.12) + 0.004, 0.30 * weather_falls.z); // the sea has the colour of the sky
 	// Light shines through a crest, most where it leans towards the eye, and the valley behind it is dark: so one sees the waves from far above, also under a grey sky.
@@ -147,28 +148,32 @@ void fragment() {
 	float breaks = smoothstep(high * 2.6, high * 1.1, depth) * smoothstep(0.03, 0.22, low) * smoothstep(0.06, 0.28, strong);
 	if (breaks > 0.0) {
 		float parts = smoothstep(0.24, 0.60, tongue.w + 0.30 * strong); // no crest breaks everywhere at once
-		float ragged = tongue.y + 0.07 * (0.5 - patches) + 0.05 * (0.5 - bubbles);
+		float ragged = tongue.y - 0.06 + 0.15 * (0.5 - patches) + 0.09 * (0.5 - bubbles); // here it is ahead, there behind
 		float front = smoothstep(-0.02, 0.012, ragged) * smoothstep(0.17, 0.06, ragged), trail = smoothstep(0.02, 0.09, ragged) * exp(-2.3 * tongue.y);
 		much = max(much, breaks * parts * max(1.15 * front, 0.80 * trail));
 	}
 	// What the last waves left there comes in with the next one, in lines along the shore.
 	float line = smoothstep(0.55, 0.0, tongue.y) * smoothstep(0.0, 0.03, tongue.y);
 	much = max(much, (0.16 + 0.62 * line) * lively * smoothstep(5.0 + 22.0 * strong, 1.0, beach) * smoothstep(0.02, 0.15, low) * (0.45 + 0.75 * patches));
+	// Against a cliff or a wall the sea stands up and falls back: white at the rock, and further out only threads of it.
+	float wall = smoothstep(0.35, 0.8, shape.g) * smoothstep(0.03, 0.35, strong);
+	if (wall > 0.0) {
+		float reach = 2.5 + 8.0 * strong * (0.5 + patches);
+		much = max(much, wall * (0.40 + 0.62 * exp(-2.4 * tongue.y)) * pow(clamp(1.0 - max(beach, 0.0) / reach, 0.0, 1.0), 0.8));
+	}
+	much = min(much, 0.90); // there are always holes
 	float foam = max(froth(much, grain), 0.30 * froth(1.45 * much, grain)) * smoothstep(0.0, 0.25, much); // and around it a thin film of bubbles
 	if (rush > 0.01) {
 		foam += roller.x * (0.55 + 0.75 * threads) + froth(0.85 * roller.y, grain) * smoothstep(0.0, 0.2, roller.y);
 		foam += 0.75 * rush * smoothstep(5.5, 0.0, beach) * smoothstep(0.30, 0.75, threads + 0.12); // the edge of the water is white as long as it moves
 	}
-	// Against a cliff or a wall the sea stands up and falls back.
-	float wall = smoothstep(0.35, 0.8, shape.g) * smoothstep(0.03, 0.35, strong);
-	if (wall > 0.0) foam += wall * smoothstep(1.5 + 5.0 * strong * (1.0 - tongue.y), 0.0, beach) * smoothstep(0.85 * tongue.y, 0.5 + 0.85 * tongue.y, threads + 0.35);
 	// The wind makes white horses where its waves fold over. None in a lagoon.
 	float horses = smoothstep(0.02, 0.5, folded * (0.7 + 0.6 * patches)) * open * smoothstep(1.6, 4.0, depth) * (0.42 + 0.55 * weather.w);
 	if (weather.w > 0.3 && depth > 0.8) {
 		// In a storm the crests break far out too: rows of white with gaps, steep in front, threads behind them, and streaks that the wind draws.
 		vec2 gale = mist_front.xy, drawn = vec2(dot(uv, vec2(-gale.y, gale.x)), dot(uv, gale));
 		float streak = texture(sea_foam, drawn.yx / 47.0 - vec2(flow * 0.05, 0.0), SHARP).g, wild = smoothstep(0.3, 0.55, weather.w) * smoothstep(0.08, 0.45, swell.y);
-		float row = smoothstep(0.34, 0.56, tongue.w + 0.22 * uneven), behind = tongue.y + 0.09 * (0.5 - patches) + 0.05 * (0.5 - bubbles);
+		float row = smoothstep(0.34, 0.56, tongue.w + 0.22 * uneven), behind = tongue.y - 0.05 + 0.13 * (0.5 - patches) + 0.08 * (0.5 - bubbles);
 		float lip = smoothstep(-0.02, 0.012, behind) * smoothstep(0.15, 0.05, behind), back = smoothstep(0.03, 0.10, behind) * exp(-3.0 * tongue.y);
 		horses = max(horses, wild * row * max(1.1 * lip, 0.75 * back));
 		foam += wild * 0.40 * froth(0.12 + 0.26 * smoothstep(0.7, 0.1, tongue.y), streak);
@@ -183,7 +188,9 @@ void fragment() {
 	// Water full of bubbles is pale: under foam, around it, and for a while where a ship went.
 	float churned = clamp(max(0.75 * much, trail_here.g), 0.0, 1.0) * smoothstep(0.25, 1.4, depth);
 	colour = mix(colour, (vec3(0.045, 0.27, 0.27) + 0.3 * colour) * mix(vec3(1.0), tint, 0.7) * (1.0 - 0.75 * night.x), 0.40 * churned * (0.6 + 0.4 * grain));
-	float thick = smoothstep(0.25, 1.0, foam); // thin foam lets the water through
+	// Thin at its edge and thick where there is much of it, with a side in the light and a grey one: so it lies on the water and is no paint.
+	float most = max(max(much, horses), trail_here.g), heap = smoothstep(0.0, 0.50, grain - 1.0 + most), thick = smoothstep(0.25, 1.0, foam) * mix(0.35, 1.0, heap);
+	float lump = clamp((threads_near.g - 0.5) * 0.5 + (bubbles - lace) * 0.35 + 1.2 * (lean.x + lean.y), -0.35, 0.30);
 
 	// Water that turns back into land at Ebb.
 	float stripe = smoothstep(0.55, 0.60, fract((place.x + place.z) / 7.0)) * preview * step(-1.2, shape.r) * inside;
@@ -232,7 +239,7 @@ void fragment() {
 	float point_of = pow(path, 1400.0); // with HDR the heart of a spark is as bright as the screen can be, and no spark gets larger
 	float spark = (0.050 * pow(path, 50.0) + 0.45 * point_of * smoothstep(0.35, 0.9, bubbles) * (1.0 + 12.0 * over_white * step(400.0, VIEWPORT_SIZE.x) * point_of * point_of)) * glitter.w * sun;
 
-	colour = mix(mix(colour, mix(vec3(0.42, 0.60, 0.60), vec3(0.84, 0.88, 0.88), thick) * clamp(0.78 + 0.22 * bubbles + 0.9 * (lean.x + lean.y), 0.6, 1.1), foam * mix(0.65, 1.0, thick)), ice, iced) * dim * sun;
+	colour = mix(mix(colour, mix(vec3(0.40, 0.58, 0.60), vec3(0.86, 0.90, 0.90), thick) * (0.84 + lump), foam * mix(0.65, 1.0, thick)), ice, iced) * dim * sun;
 	foam = max(foam, iced);
 	NORMAL_MAP = mix(NORMAL_MAP, vec3(0.5, 0.5, 1.0), iced * 0.85);
 	if (weather_falls.x > 0.0) colour += vec3(0.10, 0.12, 0.13) * drop_rings(uv) * weather_falls.x * (1.0 - iced) * smoothstep(330.0, 60.0, -VERTEX.z);
@@ -251,11 +258,12 @@ void fragment() {
 		// The moon, or the evening sun, lies on the waves as a road of light.
 		// Narrow across the view and long along it, and broken where a wave leans away.
 		vec3 half_moon = normalize(night_moon.xyz - way), right = vec3(-away.y, 0.0, away.x);
+		float wide = night.y; // the evening sun is large, and its road is broad
 		float side = dot(half_moon.xz, right.xz) - 0.50 * dot(lean, right.xz), far_off = dot(half_moon.xz, away) - 0.40 * dot(lean, away);
 		// In the middle it is nearly whole, to the sides only the waves that lean the right way still catch it.
-		float catches = abs(dot(lean, away) + 0.05 * (bubbles - 0.5)) * (0.55 + 0.6 * bubbles), long_ = exp(-far_off * far_off * 14.0), core = exp(-side * side * 260.0), wing = exp(-side * side * 42.0);
+		float catches = abs(dot(lean, away) + 0.05 * (bubbles - 0.5)) * (0.55 + 0.6 * bubbles), long_ = exp(-far_off * far_off * mix(14.0, 6.0, wide)), core = exp(-side * side * mix(260.0, 90.0, wide)), wing = exp(-side * side * mix(42.0, 14.0, wide));
 		float sheen = 0.7 * core * long_, glints = long_ * (0.75 * core * smoothstep(0.03, 0.14, catches) + wing * smoothstep(0.10 + 0.13 * (1.0 - wing), 0.17 + 0.13 * (1.0 - wing), catches));
-		EMISSION += mix(MOON, EVENING, night.y) * night.z * (0.12 * sheen + 0.85 * glints * (1.0 + over_white)) * calm * (1.0 - foam) * (1.0 - mist) * mix(0.25, 1.0, fog.y) * dim * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
+		EMISSION += mix(MOON, EVENING, night.y) * night.z * (mix(0.12, 0.30, wide) * sheen + mix(0.85, 1.25, wide) * glints * (1.0 + over_white)) * calm * (1.0 - foam) * (1.0 - mist) * mix(0.25, 1.0, fog.y) * dim * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
 		EMISSION += colour * night.x * 0.35 * stripe * (1.0 - covered);
 	}
 	if (held > 0.0) {
