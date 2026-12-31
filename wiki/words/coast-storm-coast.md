@@ -1,14 +1,15 @@
-Cliffs, small fields, and a bay that turns from a road into a sea.
+Storm Coast is an Atlantic shore of cliffs, small fields and beaches, with a wide bay in the middle of all eight bases. It has nine forts, more than any other coast, so soldiers and engineers are worth having from the start.
 
-## What decides here
+## The bay
 
-The bay in the middle. At low water it is the fast way to everybody, and to [[Places to capture|Tempest Fort]]. At high water it is gone, and whoever still stands in it, too.
+At low water the bay is the quickest way to almost everyone, with Tempest Fort in the middle of it. The ways to all three gates of the fort are under water at high water. Its broken wall can be reached only at low water, across a rock platform that's slow to drive on. If you're inside when the sea comes back, tanks will leave you alone for a good while.
 
-- **At low water** tanks reach the three islands over fords and sands. The broken wall of the fort opens, over a rock platform that is slow to drive on.
-- **At high water** the islands belong to ships and hovercraft. Gun Rock keeps its way: it lies at the end of a bar that no water covers.
-- **The two bridges.** The bridge over the long river keeps ships out of it. The sluice keeps them out of the low fields. Both can be shot down, and then ships sail far into the land.
-- **Hedges** stop wheels and hide soldiers. Look into the fields before you drive past them.
+Tanks also get to the three islands at low water, over fords and sands. Afterwards they belong to ships and hovercraft. Gun Rock is different, because it sits at the end of a shingle bar that never floods.
 
-## Who feels at home
+## Bridges and hedges
 
-Nine forts lie here, more than anywhere else, so soldiers and engineers are worth their money. Armies with ships and tanks both have their hours.
+There are two bridges, and both keep ships out of somewhere. Narrows Bridge closes the long river, and the Sluice protects the low fields behind the dyke. If you live behind one of them, defend it. If you have a fleet, shoot it down and sail in.
+
+The fields inland are full of hedges, which stop wheeled vehicles and hovercraft, slow tanks and hide soldiers. Send a squad through first when your tanks have to pass them.
+
+The open sea is in the west. Bases on that side get their ships into a fight much sooner than the ones up the river.

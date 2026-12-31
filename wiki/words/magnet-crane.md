@@ -1,28 +1,15 @@
-It lifts your best tank off the road and holds it for everybody to see.
+The Magnet Crane picks out one enemy vehicle or ship, drags it across to your side and holds it there for eight seconds. The victim can still shoot. It can't drive away, and everything you have does 25% more damage to it.
 
-## What it is
+The crane itself does next to no harm, so it's only as good as what is standing around it. Three [[Bulwark|Bulwarks]] waiting beside it will finish most tanks before the eight seconds are over.
 
-The crane comes from a scrap yard, the tracks from a tank. The great disc hums. Then something of the enemy begins to slide, over sand, over water, over a cliff, and hangs in front of the crane for eight seconds.
+## Choosing a victim
 
-Meanwhile all your units do more damage to it.
+Go for something expensive: a [[Panther]], a [[Refractor]], an artillery truck that has crept too far forward. It reaches {magnet-crane.range} and needs a second and a half to take hold.
 
-## How to use it
+Cliffs and water in between don't matter, but the victim is only set down where it could drive or sail by itself. A ship stays in the water, so put the crane right on the shore if you want it within reach of your tanks.
 
-- Pull the most expensive thing that you can see: a [[Longhorn]], a warship, an artillery truck.
-- Have three tanks waiting where it arrives.
-- Pull ships onto the beach. They do not like it.
-- Keep it behind. While it holds something, everybody sees it.
+Soldiers, aircraft and buildings are out of the question. So are the giants and the [[Colossus]], which are too heavy.
 
-## What beats it and what it beats
+## Protecting it
 
-Single strong enemies. It can do nothing about soldiers and nothing about artillery that shoots from far away. Giants and other single machines are too heavy.
-
-## At low and at high water
-
-At high water it stands on the shore and fishes. On low ground it drowns.
-
-## Good together with
-
-- [[Bulwark]] and [[Furnace]], who wait.
-- [[Mesmer]], who talks to the guest.
-- [[Conscripts]] against soldiers.
+If the crane is destroyed, the victim is free again. Keep it behind your front line, and mind [[Longhorn|Longhorns]] and [[Refractor|Refractors]], which both hit it from further away than it can pull. It has no answer to soldiers either.

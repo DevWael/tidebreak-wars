@@ -4,67 +4,47 @@
 <tr><th colspan="2">Cloudbreaker</th></tr>
 <tr><td colspan="2"><img src="images/card-cloudbreaker.webp" width="310" alt="Cloudbreaker"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>3,000</td></tr>
-<tr><td><b>Time</b></td><td>30 s</td></tr>
-<tr><td><b>Strength</b></td><td>1,200, aircraft</td></tr>
+<tr><td><b>Cost</b></td><td>3,000</td></tr>
+<tr><td><b>Build time</b></td><td>30 s</td></tr>
+<tr><td><b>Health</b></td><td>1,200, aircraft</td></tr>
 <tr><td><b>Speed</b></td><td>16 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>110 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Side guns<br>reaches 50 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Side guns<br>range 50 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-**It flies in a circle, and what is in the circle has a bad day.**
+For 3,000 you get a gunship that circles over one spot and doesn't stop firing until it's shot down or you call it away. It never has to reload, so over a few minutes it does far more damage than a pair of bombers would.
 
-## What it is
+## When to buy one
 
-Four propellers, a broad white belly, and all guns on one side. The pilot flies to the left, all the time. The gunners look out of the window and work.
+Wait until you know what the enemy has against aircraft. In a test against a small base with no anti-air, one Cloudbreaker destroyed about 6,850 worth of buildings in 90 seconds. Two [Skyguards](Skyguard-Battery) brought that down to 800, and it was usually lost. It flies at 16 m/s, so it won't escape once they start.
 
-It needs no airfield to come back to. Where you send it, it stays.
-
-- Flies 26 m above the ground
-- A jet: it needs no field and circles over a place
-
-## Its special ability
-
-**Rapid Salvo** (key **F**). Loads twice as fast for 10 seconds.
-
-Lasts 10 s; ready again after 45 s.
+Clear the anti-air with artillery or [Nightjars](Nightjar), and only then send it in. Its guns reach 50 m, and a Skyguard 95 m.
 
 <br clear="right">
 
-![Cloudbreaker from near](images/near-cloudbreaker.webp)
+![Cloudbreaker up close](images/near-cloudbreaker.webp)
 
-## The plan
+## Other uses
 
-![Cloudbreaker from the side, the front and above](images/plan-cloudbreaker.webp)
+Park it over a ford at low water and the whole attack has to pass underneath. Over your own base it will take apart anything that gets through on the ground. It can't fire at other aircraft, though. Keep a couple of [Kestrels](Kestrel) close if the enemy has fighters.
 
-## How to use it
-
-- Send it over a place that you want to have: a vent, a ford, a road.
-- Break the anti-air there first.
-- Use it to defend, too. A circle over your own base is a strong roof.
-- The ability doubles the fire for ten seconds.
+With no orders and about a third of its health left it flies home to the [Airfield](Airfield) for repairs. It won't do that while it's carrying out an attack order, so keep an eye on it.
 
 ![Cloudbreaker in battle](images/battle-cloudbreaker.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Soldiers, vehicles, buildings | Fighters, anti-air |
+**Rapid Salvo** (key **F**): loads twice as fast for 10 seconds. Lasts 10 s; can be used again after 45 s.
 
-Soldiers, vehicles, buildings and ships. Fighters and anti-air win, because it does not run.
+**Strong against:** soldiers, vehicles, buildings  
+**Weak against:** fighters, anti-air
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Side guns | 200 | 150 | 100 | 150 | **300** |
+| Side guns | **200** | 150 | 100 | 150 | 150 |
 
-## At low and at high water
+- Flies 26 m above the ground
+- Needs no airfield: it circles over the place you send it to
 
-A circle over the only dry way at low water stops an army.
-
-## Good together with
-
-- [Kestrel](Kestrel) beside it.
-- [Ghost Bomber](Ghost-Bomber) or [Nightjar](Nightjar) for the flak.
-- [Riflemen](Riflemen), who take the place afterwards.
+![Cloudbreaker from the side, the front and above](images/plan-cloudbreaker.webp)

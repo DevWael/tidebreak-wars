@@ -4,38 +4,29 @@
 <tr><th colspan="2">War Hangar</th></tr>
 <tr><td colspan="2"><img src="images/card-war-hangar.webp" width="310" alt="War Hangar"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>1,750</td></tr>
-<tr><td><b>Time</b></td><td>30 s</td></tr>
-<tr><td><b>Strength</b></td><td>3,000</td></tr>
+<tr><td><b>Cost</b></td><td>1,750</td></tr>
+<tr><td><b>Build time</b></td><td>30 s</td></tr>
+<tr><td><b>Health</b></td><td>3,000</td></tr>
 <tr><td><b>Sight</b></td><td>60 m</td></tr>
 <tr><td><b>Power</b></td><td>needs 15</td></tr>
 <tr><td><b>Built by</b></td><td><a href="Harbour-Command">Harbour Command</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Fusion-Plant">Fusion Plant</a></td></tr>
 </table>
 
-**The door with the number two. Tanks come out of it.**
+Tanks and vehicles come from here. With only the War Hangar you get [Skiff Lancers](Skiff-Lancer) and little else, and the [Halberd](Halberd) has to wait for a [Radar Uplink](Radar-Uplink), so order that as soon as the hangar stands.
 
-## What it is
+Vehicles parked within 28 m are repaired for free once nobody has hit them for five seconds. Leave some open ground in front of the door for that, or damaged tanks and new ones will get in each other's way. If the ground outside is under water, finished tanks stay inside until it dries.
 
-A white hall with blue ribs, a crane at the door, black and yellow lines on the ground. It makes tanks and vehicles and repairs those that stand near it.
+A second hangar is worth its 1,750 when money piles up although the first one never stops.
+
+[Sappers](Sappers) who capture it can't build Halberds, but you've still lost your factory. [Engineers](Engineers) from another NATO country can use it as if it were theirs.
 
 <br clear="right">
 
-![War Hangar from near](images/near-war-hangar.webp)
+![War Hangar up close](images/near-war-hangar.webp)
 
-## The plan
+## Numbers
+
+**Weak against:** engineers, bombers, artillery
 
 ![War Hangar from the side, the front and above](images/plan-war-hangar.webp)
-
-## How to use it
-
-- Build it early, and look which way the door goes. Tanks need room.
-- Set the meeting point behind a turret, not in front.
-- Send hurt tanks home to its door.
-- A second one makes sense when money lies around.
-
-## What beats it and what it beats
-
-**Weak against:** Engineers, bombers, artillery
-
-Engineers like it: whoever takes it builds the tanks of the other side. Bombers and artillery break it.

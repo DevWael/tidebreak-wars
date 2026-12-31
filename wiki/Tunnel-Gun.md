@@ -4,47 +4,36 @@
 <tr><th colspan="2">Tunnel Gun</th></tr>
 <tr><td colspan="2"><img src="images/card-tunnel-gun.webp" width="310" alt="Tunnel Gun"></td></tr>
 <tr><td><b>Army</b></td><td><a href="North-Korea">North Korea</a></td></tr>
-<tr><td><b>Price</b></td><td>1,000</td></tr>
-<tr><td><b>Time</b></td><td>17 s</td></tr>
-<tr><td><b>Strength</b></td><td>2,600</td></tr>
+<tr><td><b>Cost</b></td><td>1,000</td></tr>
+<tr><td><b>Build time</b></td><td>17 s</td></tr>
+<tr><td><b>Health</b></td><td>2,600</td></tr>
 <tr><td><b>Sight</b></td><td>70 m</td></tr>
-<tr><td><b>Weapon</b></td><td>105 mm gun<br>reaches 64 m</td></tr>
+<tr><td><b>Weapon</b></td><td>105 mm gun<br>range 64 m</td></tr>
 <tr><td><b>Built by</b></td><td><a href="Command-Bastion">Command Bastion</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-**A gun in a hill. The door leads to another hill.**
+The Tunnel Gun is a turret dug into its own little hill. It has more health than a [Pillbox](Pillbox), shoots slightly further, costs 1,000 and doesn't need power either. It's worth having even if you never use the tunnel.
 
-## What it is
+Build a second and soldiers ordered to one walk out of the other at once, however far apart they are. Like any turret, though, it has to stand near a main building. The tunnel therefore pays off when you've unfolded a [Crawling Bastion](Crawling-Bastion) somewhere else and want one garrison for both bases.
 
-Grass on the roof, a round steel door, a gun above it. Build two of them, and your soldiers walk into one and come out of the other.
-
-- Soldiers who go in come out at another one of yours
+If enemy engineers capture one, they get no way into your base. The tunnel only joins buildings of the same owner.
 
 <br clear="right">
 
-![Tunnel Gun from near](images/near-tunnel-gun.webp)
-
-## The plan
-
-![Tunnel Gun from the side, the front and above](images/plan-tunnel-gun.webp)
-
-## How to use it
-
-- One in the base, one at the vent far away.
-- Bring soldiers to the place that needs them, in seconds.
-- It has a lot of strength, so put it in front.
+![Tunnel Gun up close](images/near-tunnel-gun.webp)
 
 ![Tunnel Gun in battle](images/battle-tunnel-gun.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Tanks, vehicles, ships | Engineers, artillery |
+**Strong against:** tanks, vehicles, ships  
+**Weak against:** engineers, artillery
 
-Tanks, vehicles, ships. Engineers who take one of them have a door into your base. Artillery breaks it.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 105 mm gun | 16 | **65** | **65** | **65** | 49 |
+
+- Soldiers who go in can come out of any other one you own
+
+![Tunnel Gun from the side, the front and above](images/plan-tunnel-gun.webp)

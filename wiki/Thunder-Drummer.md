@@ -4,54 +4,36 @@
 <tr><th colspan="2">Thunder Drummer</th></tr>
 <tr><td colspan="2"><img src="images/card-thunder-drummer.webp" width="310" alt="Thunder Drummer"></td></tr>
 <tr><td><b>Army</b></td><td><a href="China">China</a></td></tr>
-<tr><td><b>Price</b></td><td>450</td></tr>
-<tr><td><b>Time</b></td><td>12 s</td></tr>
-<tr><td><b>Strength</b></td><td>360, soldier</td></tr>
+<tr><td><b>Cost</b></td><td>450</td></tr>
+<tr><td><b>Build time</b></td><td>12 s</td></tr>
+<tr><td><b>Health</b></td><td>360, soldier</td></tr>
 <tr><td><b>Speed</b></td><td>3.8 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>60 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Three drums, two sticks, and an army that walks faster.**
+Everyone within 26 m of the Thunder Drummer walks and shoots 25% faster. That includes tanks and hovercraft, but not ships or aircraft. For 450 he's the cheapest way to make a large Chinese army better, and close to useless with a small one.
 
-## What it is
+He's unarmed, has 360 health and should be somewhere in the middle, behind the [Clay Guard](Clay-Guard). A [Longshot](Longshot) can pick him off from 105 m, so send something fast after snipers when you see one.
 
-Two drums over the shoulders and a great one in front. He has no weapon. He has a rhythm, and everybody within 26 m has it too.
+## One drummer or two
 
-Friends near him move and shoot 25% faster, soldiers as well as vehicles. Nobody knows why it works on tanks.
+A second drummer adds nothing for the troops around him. What he does do is speed up the first, who can't hear his own drums. A lone drummer walks at 3.8 m/s while the [Conscripts](Conscripts) beside him hurry ahead at 5 m/s. Use an attack-move, which keeps the group together, or bring a pair and let them carry each other along. With two you also keep the bonus when one of them is killed.
 
-- Nobody can take it over
-- Friends within 26 m: walks and shoots faster near the drums
+The drums stop while he's swimming. If the army crosses deep water, get him over first.
 
 <br clear="right">
 
-![Thunder Drummer from near](images/near-thunder-drummer.webp)
-
-## The plan
-
-![Thunder Drummer from the side, the front and above](images/plan-thunder-drummer.webp)
-
-## How to use it
-
-- Keep him in the middle of the group, not in front.
-- One is enough. Two drummers do not help twice.
-- Move him with the army: the effect ends when he is left behind.
+![Thunder Drummer up close](images/near-thunder-drummer.webp)
 
 ![Thunder Drummer in battle](images/battle-thunder-drummer.webp)
 
-## What beats it and what it beats
+## Numbers
 
-**Weak against:** All enemies
+**Weak against:** all enemies
 
-No weapon, little strength. A sniper or a bomb looks for him first.
+- Can't be taken over by the enemy
+- Friends within 26 m: walks and shoots faster near the drums
 
-## At low and at high water
-
-He swims, and it is quiet for a while.
-
-## Good together with
-
-- [Conscripts](Conscripts) in numbers. It is the cheapest strong army of the game.
-- [Clay Guard](Clay-Guard), which does not hear anything and walks faster all the same.
-- [Bulwark](Bulwark).
+![Thunder Drummer from the side, the front and above](images/plan-thunder-drummer.webp)

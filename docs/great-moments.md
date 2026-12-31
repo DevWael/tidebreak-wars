@@ -2,6 +2,90 @@
 
 A match has moments that one shows to a friend. They were made one after the other; here they are looked at as one row, always from the usual height, in the middle of a real match between two computers (`tools/great.sh`). What was asked: [next/great-moments.md](next/great-moments.md).
 
+## The third round
+
+What was asked: [next/great-third.md](next/great-third.md). Before above, now below: the tide and the Longlight, then a main building and the Hammer at night.
+
+![The tide and the Longlight, before and now](long-run/great-third-1.jpg)
+![A main building and the Hammer from Orbit at night, before and now](long-run/great-third-2.jpg)
+
+### What a player sees now
+
+- **The tide.** 24 seconds before it is full the sea draws back and the flats lie bare and wet. Then a crescent of white water comes out of the deep and falls down in the second in which the sea is full.
+- **The world feels a great blow.** A front runs out from it with dust: soldiers duck, vehicles rock, ships roll, birds fly up, corn catches fire, villages lose their light for a while, ash comes down, and the largest tear the clouds open.
+- **Giants.** Domna throws a tree of fire and slag when it wakes, and the ground around it breaks; the Longlight sends its lightning to earth and turns its light once around. Both leave footprints, let off steam with each step, and below half health bleed slag or lightning. One furnace bursts when it falls, one lamp breaks.
+- **Weapons.** Hammer: threads of light before, pillars of fire, rods that stand for a while, a furrow that glows. Thunder Gun: lightning crawls away over the ground and goes on glowing. Thousand Wings: drones one can see, each with a flame behind it. Sunflower: flames beside its way and a glowing cut. Ash Storm: its own lightning. Monsoon: a first great bolt.
+- **A main building** goes up as a tower of fire, and a black column stands over the base for more than a minute.
+- **Bad weather** comes with a face: a dark roll of cloud with wind in front of it. Its lightning goes down somewhere in the view, never beside a unit.
+
+### What the judges said
+
+Two fresh judges, one after the other. Neither knew which row was the old one; the order was random. Six still pictures for each row, five marks, sum of 50. After the first one the faults that it named were worked on; the second one saw the result.
+
+| Moment | First judge | Second judge |
+| --- | --- | --- |
+| The sea comes over the land | 19 → 33 | 18 → 35 |
+| A main building falls | 19 → 30 | 21 → 28 |
+| Longlight wakes | 25 → 32 | 27 → 33 |
+| Thunder Gun | 30 → 36 | 31 → 35 |
+| Hammer from Orbit | 37 → 38 | 32 → 37 |
+| Hammer, at night | 37 → 39 | 33 → 40 |
+| Thousand Wings | 30 → 32 | 26 → 31 |
+| Thousand Wings, at night | 28 → 30 | 26 → 33 |
+| Domna falls | 27 → 28 | 23 → 28 |
+| Longlight falls | 27 → 29 | 29 → 32 |
+| An airship falls | 23 → 26 | 22 → 26 |
+| Domna wakes | 26 → 31 | **29 → 27** |
+| Domna wakes, at night | 28 → 33 | **33 → 29** |
+| Dragon Rain | **37 → 30** | 35 → 37 |
+| Ash Storm | 37 → 39 | 35 → 35 |
+| Monsoon | 32 → 34 | 34 → 34 |
+| Sunflower | 33 → 34 | 36 → 37 |
+| Tsar Bomb | 41 → 39 | 40 → 39 |
+| Nuclear missile | 35 → 34 | 33 → 34 |
+| Missiles of the submarine | 30 → 29 | 27 → 27 |
+| Volcano | 38 → 38 | not shown |
+
+**The aim was 38 or more for each and more than 42 for the best. It is not reached**: by the second judge only the Hammer at night and the Tsar Bomb have 38 or more, and none has 42. The two judges do not agree about Domna: the second found its cracks "louder, but less believable". They are broken up and less bright since, and nobody but the maker has looked at that.
+
+### Decisions
+
+- **The sea is drawn lower than the rules have it** while it draws back, by up to 1.7 m. It follows from the tick alone (`Battle.SeaAt`), so ships, docks, saves and replays agree about it. For the rules the flats are under water all that time: nobody can drive there.
+- **Cracks belong to the giants.** For one day they were under bombs, rockets, storms and airships too. The first judge said that they made all moments alike and spoiled the Dragon Rain, so they are gone there, and the bombs and the submarine look as before.
+- **The High Dam looks as before.** More spray only hid the units in it. The land around feels it now.
+- **"No more layers than now" is read as the worst moment of the whole game.** That is the Monsoon, and it has become cheaper; some small moments have become a little dearer.
+- The test of the nuclear missile has another seed, because with the old one the missile is shot down in both versions. That of the High Dam has another map, because on the old one the opponent has lost before.
+
+### Measured
+
+- The parts powers, giants, saves, breaking, sea, weather, night, replays, land, nature, wild and life pass. `tools/check.py` has 0 problems. The full test was not run.
+- `tools/shaders.sh`: no shader comes late, on the preset Highest and on Low.
+- **Layers** (`tools/great_costs.py`), the worst picture of each moment, before → now. "Before" is the state this round began from, so the work of others since then is in the numbers too:
+
+| Moment | Layers | Moment | Layers |
+|---|---|---|---|
+| Monsoon | 9.40 → 5.38 | Thunder Gun | 4.14 → 4.91 |
+| Ash Storm | 5.03 → 5.16 | Dragon Rain | 2.89 → 3.22 |
+| Longlight wakes | 2.84 → 3.11 | Airship falls | 1.89 → 2.32 |
+| Domna wakes | 2.69 → 2.26 | Sunflower | 2.07 → 2.21 |
+| Hammer | 1.71 → 1.92 | Thousand Wings | 1.39 → 1.72 |
+| The great tide | 1.31 → 1.67 | A main building | 0.75 → 1.47 |
+
+- **Long pictures** (`--cost=1`, six moments, before and now by turns). Both versions have single pictures of 10 to 110 ms that come at another time in each run, on a machine that did other work too. When a strike begins, .NET translates its code for the first time: 14 to 32 ms, before as now. A picture of 79 to 157 ms came about a second after the start of the test, in most runs of the Thousand Wings now and in none before; where it was measured, 75 to 82 ms of it were .NET tidying its memory. So the limit of 10 ms for each picture is not proven, neither before nor now.
+
+### Not reached, not proven
+
+- The aim of the judges, see above. Weakest now: the airship, Domna, the missiles of the submarine, a main building.
+- No hatches that open, no crews on deck, no pieces that hang from a hurt giant. Pieces still fall off, as before.
+- The ghost ship, the wall of sand, the whirlwind and the victory were not photographed again.
+- The lightning of the weather and the lightning of a hurt Longlight are built, but no picture has caught them clearly.
+- Nobody has looked at the pictures of the preset Low; only its shaders were checked.
+- No graphics card has drawn any of this: all times and pictures come from a computer without one.
+
+### Where it is
+
+`Battle.Felt.cs` (what the world feels), `Battle.Wakers.cs` (giants), `Battle.Storms.cs` (the face of the weather), `TideWall.cs` (the great wave), `Effects.Great.cs`, new kinds of marks in `StrikeMarks.cs`. `tools/great_costs.py` counts the layers of a moment before and now. For tests: `--hurt=25` in `tools/great.txt` options shows a giant that is nearly lost, `--weather=Rain:60 --goes=20` lets rain begin after 20 seconds.
+
 ## Before and now
 
 ![Six of the ten pictures of each moment, before above and now below](../design/shots/great-now.jpg)

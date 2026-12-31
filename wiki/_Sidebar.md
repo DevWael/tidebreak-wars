@@ -1,6 +1,6 @@
 **[Tidebreak Wars](Home)**
 
-**Begin**
+**Getting started**
 
 - [First match](First-match)
 - [The sea](The-sea)

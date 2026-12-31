@@ -179,7 +179,18 @@ void fragment() {
 	} else if (is(FLASH)) {
 		// A tongue of fire out of the barrel, widest near the muzzle.
 		float along = 0.5 + 0.5 * p.y;
-		if (more.x > 0.5) {
+		if (more.x > 1.5) {
+			// Out of the engine of a jet: dark at the nozzle, then blue, then orange, and it trembles. More: 2 with little power, 3 with all of it.
+			float power = more.x - 2.0, shiver = texture(lumps_map, vec2(puff.z * 5.0 + p.x * 0.10, along * 0.35 - clock * 5.0)).r - 0.5, across = abs(p.x);
+			float wide = mix(0.62, 0.10, along) + 0.10 * sin(clamp(along * 3.5, 0.0, 3.14)), end = 0.80 + 0.35 * shiver;
+			float body = smoothstep(wide, wide * 0.35, across + 0.12 * abs(shiver)) * smoothstep(end, end * 0.35, along) * smoothstep(0.0, 0.03, along);
+			float dark = smoothstep(0.20, 0.02, along) * smoothstep(0.50, 0.10, across);
+			vec3 colour = mix(vec3(0.10, 0.28, 1.05), vec3(1.25, 0.40, 0.06), smoothstep(0.16, 0.52, along + 0.25 * across));
+			colour += vec3(0.30, 0.32, 0.45) * smoothstep(0.25, 0.0, across) * smoothstep(0.10, 0.26, along) * smoothstep(0.60, 0.30, along) * (0.5 + power); // the hot middle
+			colour = mix(colour, vec3(0.02, 0.03, 0.07), dark);
+			ALBEDO = colour * body * mix(0.70, 1.15, power);
+			ALPHA = body * mix(0.55, 0.75, power);
+		} else if (more.x > 0.5) {
 			// Of a weapon in a hand: a torn tongue with some points beside it, white at the barrel, orange outside, and no two alike.
 			vec2 rough_ = texture(lumps_map, vec2(puff.z * 7.0 + p.x * 0.22, puff.z * 3.0 + along * 0.30)).rg;
 			float side_ = p.x + 0.35 * (rough_.r - 0.5) * along, points = abs(fract(puff.z * 5.0 + side_ * 2.4 + 0.3 * along) - 0.5) * 2.0;

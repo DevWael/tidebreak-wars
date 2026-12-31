@@ -7,13 +7,13 @@ public static class PortraitFrames
 {
     private static readonly Dictionary<string, Rect2> All = new()
     {
-        ["arrow"] = new(0.237f, 0.145f, 0.526f, 0.707f),
+        ["arrow"] = new(0.236f, 0.143f, 0.527f, 0.712f),
         ["ash-mast"] = new(0.340f, 0.079f, 0.319f, 0.840f),
         ["base-carrier"] = new(0.237f, 0.164f, 0.527f, 0.671f),
         ["beeline"] = new(0.237f, 0.179f, 0.526f, 0.643f),
         ["black-ice"] = new(0.237f, 0.193f, 0.527f, 0.617f),
         ["blade-dancer"] = new(0.335f, 0.081f, 0.382f, 0.689f),
-        ["blizzard"] = new(0.236f, 0.202f, 0.529f, 0.595f),
+        ["blizzard"] = new(0.236f, 0.205f, 0.527f, 0.593f),
         ["boar"] = new(0.236f, 0.114f, 0.529f, 0.771f),
         ["bomber-base"] = new(0.236f, 0.176f, 0.527f, 0.648f),
         ["bristler"] = new(0.237f, 0.169f, 0.526f, 0.662f),
@@ -22,7 +22,7 @@ public static class PortraitFrames
         ["casting-pit"] = new(0.275f, 0.079f, 0.450f, 0.843f),
         ["chameleon"] = new(0.236f, 0.200f, 0.527f, 0.600f),
         ["clay-guard"] = new(0.237f, 0.162f, 0.527f, 0.446f),
-        ["cloudbreaker"] = new(0.236f, 0.200f, 0.527f, 0.602f),
+        ["cloudbreaker"] = new(0.236f, 0.229f, 0.527f, 0.543f),
         ["coil-crawler"] = new(0.236f, 0.088f, 0.530f, 0.824f),
         ["colossus"] = new(0.236f, 0.133f, 0.529f, 0.793f),
         ["comet"] = new(0.246f, 0.079f, 0.507f, 0.840f),
@@ -81,8 +81,8 @@ public static class PortraitFrames
         ["hearthlight"] = new(0.236f, 0.202f, 0.529f, 0.595f),
         ["high-dam"] = new(0.269f, 0.081f, 0.461f, 0.838f),
         ["hornets"] = new(0.237f, 0.271f, 0.525f, 0.457f),
-        ["humpback"] = new(0.236f, 0.162f, 0.529f, 0.676f),
-        ["hush"] = new(0.236f, 0.117f, 0.527f, 0.767f),
+        ["humpback"] = new(0.236f, 0.160f, 0.529f, 0.681f),
+        ["hush"] = new(0.236f, 0.190f, 0.527f, 0.621f),
         ["icebreaker"] = new(0.257f, 0.079f, 0.485f, 0.840f),
         ["illusionist"] = new(0.390f, 0.076f, 0.231f, 0.693f),
         ["indus"] = new(0.236f, 0.183f, 0.529f, 0.633f),
@@ -158,7 +158,7 @@ public static class PortraitFrames
         ["static"] = new(0.254f, 0.079f, 0.493f, 0.843f),
         ["steppe-raider"] = new(0.236f, 0.093f, 0.529f, 0.814f),
         ["stoker"] = new(0.306f, 0.079f, 0.389f, 0.556f),
-        ["stork"] = new(0.236f, 0.167f, 0.546f, 0.669f),
+        ["stork"] = new(0.236f, 0.176f, 0.529f, 0.650f),
         ["storm-coil"] = new(0.370f, 0.081f, 0.258f, 0.838f),
         ["storm-glider"] = new(0.237f, 0.245f, 0.527f, 0.510f),
         ["strider"] = new(0.251f, 0.131f, 0.499f, 0.843f),
@@ -179,7 +179,7 @@ public static class PortraitFrames
         ["windmill-coil"] = new(0.392f, 0.064f, 0.217f, 0.857f),
         ["winter-tower"] = new(0.355f, 0.081f, 0.290f, 0.840f),
         ["workshop-walker"] = new(0.271f, 0.079f, 0.456f, 0.840f),
-        ["wren"] = new(0.236f, 0.095f, 0.529f, 0.810f),
+        ["wren"] = new(0.160f, 0.095f, 0.583f, 0.810f),
         ["zeppelin"] = new(0.236f, 0.157f, 0.527f, 0.686f),
     };
 

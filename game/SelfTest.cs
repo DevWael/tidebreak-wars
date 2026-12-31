@@ -1910,7 +1910,7 @@ public partial class SelfTest(Main main) : Node
             await Until(() => main.HasScreen, 60);
             await Frames(3);
         }
-        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
+        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && Read(l.Text) == text);
         Node? News() => Find<HBoxContainer>(main).FirstOrDefault(p => p.Name == "News");
         Node? Medals() => Find<HBoxContainer>(main).FirstOrDefault(p => p.Name == "Medals");
         // Godot numbers equal names, so the cards are known by their picture.
@@ -2082,16 +2082,28 @@ public partial class SelfTest(Main main) : Node
                 await Frames(4);
                 Shoot("mac-help" + name);
                 Rect2 screen = GetViewport().GetVisibleRect();
-                HBoxContainer[] lines = [.. Find<HBoxContainer>(main).Where(l => l.Name.ToString().StartsWith("KeyOf"))];
-                string[] wrong = [.. lines.Where(l => !screen.Encloses(l.GetGlobalRect()) || !l.GetGlobalRect().Grow(1).Encloses(l.GetChild<Control>(0).GetGlobalRect()) || l.GetChild<Control>(1).Size.X < 60).Select(l => $"{l.Name} {l.GetGlobalRect()}")];
-                Check($"How to play has room for {(longest ? "the longest keys" : "the names of a Mac")}, size {size}", lines.Length > 30 && wrong.Length == 0 && Fits(), string.Join("; ", wrong));
+                HashSet<string> seen = [], wrong = [];
+                bool fits = true;
+                for (int group = 0; group < HelpScreen.Groups; group++)
+                {
+                    Find<HelpScreen>(main).Single().ShowGroup(group);
+                    await Frames(3);
+                    foreach (HBoxContainer l in Find<HBoxContainer>(main).Where(l => l.Name.ToString().StartsWith("KeyOf")))
+                    {
+                        seen.Add(l.Name);
+                        if (!screen.Encloses(l.GetGlobalRect()) || !l.GetGlobalRect().Grow(1).Encloses(l.GetChild<Control>(0).GetGlobalRect()) || l.GetChild<Control>(1).Size.X < 60) wrong.Add($"{group}: {l.Name} {l.GetGlobalRect()}");
+                    }
+                    fits &= Fits();
+                }
+                Find<HelpScreen>(main).Single().ShowGroup(2);
+                Check($"How to play has room for {(longest ? "the longest keys" : "the names of a Mac")}, size {size}", seen.Count > 30 && wrong.Count == 0 && fits, $"{seen.Count} {string.Join("; ", wrong)}");
                 main.Preview("orders");
                 Find<SettingsScreen>(main).Single().OpenKeys(Act.Aggressive);
                 await Frames(4);
                 Shoot("mac-settings" + name);
                 Button[] keys = [.. Find<Button>(main).Where(b => b.IsVisibleInTree() && Enum.GetNames<Act>().Any(a => b.Name == a + "0"))];
                 wrong = [.. keys.Where(b => Look.Wide(b.Text, b.GetThemeFontSize("font_size"), Look.Strong) > b.Size.X - 8 || b.Size.X > 147).Select(b => $"{b.Text} {b.Size}")];
-                Check($"and so has Settings, size {size}", keys.Length == 5 && wrong.Length == 0 && Fits(), string.Join("; ", wrong));
+                Check($"and so has Settings, size {size}", keys.Length == 5 && wrong.Count == 0 && Fits(), string.Join("; ", wrong));
             }
         }
         Keys.Reset();
@@ -2194,6 +2206,13 @@ public partial class SelfTest(Main main) : Node
         {
             await Click(FindButton(main, tab.ToString())!.GetGlobalRect().GetCenter(), MouseButton.Left);
             await Frames(3);
+            if (tab == SettingsScreen.Tab.Graphics)
+            {
+                Check("only the four qualities stand there at first", !Find<Button>(main).Any(b => b.Name == $"{Setting.Smoothing}"));
+                await Click(Find<Button>(main).Single(b => b.Name == "Details").GetGlobalRect().GetCenter(), MouseButton.Left);
+                await Frames(3);
+                Check("and a press shows the rest", Fits() && Find<Button>(main).Any(b => b.Name == $"{Setting.Smoothing}"));
+            }
             Shoot($"settings-{tab}");
             foreach (Setting setting in Enum.GetValues<Setting>())
             {
@@ -2387,6 +2406,9 @@ public partial class SelfTest(Main main) : Node
     }
 
     private bool Close(int a, int b) => Math.Abs(a % Map.Width - b % Map.Width) < 14 && Math.Abs(a / Map.Width - b / Map.Width) < 14;
+
+    /// <summary>A text as it is read: the space that holds the last two words of a longer one together is a space (Look.Together).</summary>
+    private static string Read(string text) => text.Replace('\u00A0', ' ');
 
     private void Check(string what, bool good, string detail = "")
     {

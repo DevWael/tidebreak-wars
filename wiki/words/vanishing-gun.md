@@ -1,15 +1,7 @@
-There is nothing. There is a gun. There is nothing.
+This turret lies under a lid in the ground until something comes into range. Nobody sees it from further than {vanishing-gun.stealth} m before it fires, and while it's down it takes less than half damage.
 
-## What it is
+With the French bonus the gun hits at 88 m, further than any tank, even a locked-down [[Halberd]]. Its damage is low for {vanishing-gun.cost}: a [[Sentinel Turret]] does nearly three times as much to a tank and costs {sentinel-turret.cost}. So build Sentinels first and put one of these behind them, on high ground if you have it.
 
-It lies under a round lid. When something comes near, it rises, shoots once and goes down again. Down there it takes less than half of a hit, and nobody sees it until it shoots.
+It only sees {vanishing-gun.sight}, so something else has to spot for the last few metres. The gun stays up as long as it has a target. Against artillery it does well, because with nothing in range it stays underground while the shells fall.
 
-## How to use it
-
-- Beside a road, not at its end.
-- With another gun in sight that everybody looks at.
-- On high ground: it reaches {vanishing-gun.range}.
-
-## What beats it and what it beats
-
-Tanks, vehicles, ships. Soldiers beside it are too close for it. Scouts find the lid.
+It can't hit anything closer than 14 m and is nearly useless against soldiers.

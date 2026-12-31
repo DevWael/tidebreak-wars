@@ -1,32 +1,32 @@
-**Once or twice in a match the land itself does something great.**
+On most coasts the land itself gets involved once or twice in a match: a volcano erupts, a mountainside comes down, a forest burns. You'll be warned in time to move, and afterwards there's usually new gold on the ground and sometimes a new road.
 
-<<shot wild-volcano-2-wakes|The volcano of Ember Island wakes>>
+<<shot wild-volcano-2-wakes|The volcano of Ember Island wakes up>>
 
-## How it goes
+## When and where
 
-- The first time is between minute 8 and minute 12. A second one can follow, at least five minutes later.
-- Everybody is told 75 seconds before. A sign beside the clock of the sea says what comes. Click it to look there. The small map shows the danger in red.
-- Units without an order step aside and come back afterwards. Who has an order keeps it.
-- It hits everybody in the same way.
-- It leaves something: new ground, a new way, and mostly gold. Be there first.
+The first one comes between minute 8 and minute 12. There may be a second at least five minutes later, and none after minute 20. All players get 75 seconds of warning. A sign next to the tide clock says what's coming, clicking it takes you there, and the danger area is red on the small map.
 
-It never comes to a start place, a vent or a house. In the rules of the match there is a switch for it. Survival, missions, the daily challenge and Conquest do not have it.
+Units without orders move out of the way and come back later. Units with orders carry on into the lava, so check what you've got in the red area.
+
+It never happens in anybody's base or on top of a vent. The places are chosen to be about equally far from both sides, which means that somebody else will be coming for the gold too. It's loose, and a gold truck fills up there in a third of the usual time.
 
 ## Coast by coast
 
-| Coast | What happens | What it leaves | What to do |
+| Coast | What happens | What it leaves behind | What to do |
 | --- | --- | --- | --- |
-| **[[Ember Island]]** | A volcano wakes. Fire, glowing rocks, and lava that runs into the sea | Black ground that no water covers, with gold on it | Stay away from the ridge. Then build on the new ground |
-| **[[Northern Fjords]]** | The side of a mountain falls into the sound and makes a wave | A way over the sound that stays when the ice breaks | Take ships and low units away. Then guard the new way |
-| **[[Coral Isles]]** | A whirlwind walks between the islands for a minute and a half | Gold from the bottom, on the reef | Get out of its way. Aircraft too |
-| **[[Salt Coast]]** | A wall of sand goes over the whole land. It harms nobody | A little old gold | Whoever is in it sees less than half as far, and aircraft hit little. Attack in it |
-| **[[Storm Coast]]** | A ghost ship comes out of the fog and runs up the shore | The wreck. Nobody gets through it. Gold in front of it | Take ships out of its way |
-| **[[Amber Estuary]]** | A wood burns, from tree to tree | Open ground where the wood was. Gold | Take soldiers out of the trees |
-| **[[Great Delta]]** | A whirlwind walks up the river | Gold on the bank | As on the Coral Isles |
-| **New coast** | What fits its land | As above | |
+| **[[Ember Island]]** | A volcano erupts. Glowing rocks fall, and lava runs down a ridge into the sea | Black ground that never floods, a way round the ridge, gold | Keep off the shore below the ridge. When it has cooled you can drive and build there |
+| **[[Northern Fjords]]** | A mountainside falls into the sound and sends out a wave | A causeway that stays when the ice breaks, with gold on it. Ships can't get through there any more | Move ships and anything on low ground away. Hold the causeway afterwards |
+| **[[Coral Isles]]** | A whirlwind wanders between the islands for a minute and a half | Gold on the reef, which trucks reach at low water | Stay out of its path, with aircraft too |
+| **[[Salt Coast]]** | A wall of sand crosses the whole map. Nobody is hurt | A little gold | For half a minute you see less than half as far, and aircraft do about a third of their damage. Cross the salt while it lasts |
+| **[[Storm Coast]]** | A ghost ship comes out of the fog and runs aground | A wreck that blocks the way for good, with gold in front | Clear your ships out of its path |
+| **[[Amber Estuary]]** | A wood burns down | Open ground where nobody can hide and hovercraft get through, gold | Get soldiers out of the trees |
+| **[[Great Delta]]** | A whirlwind walks up the river | Gold on the bank | The same as on Coral Isles |
+| **New coast** | Whatever suits its land, most often a whirlwind | As above | |
 
 [[Sunken Harbour]] stays quiet.
 
 <<shot wild-ghost-ship|The ghost ship on Storm Coast>>
 
-<<shot wild-rockfall-after|The new way through the sound of the Northern Fjords>>
+<<shot wild-rockfall-after|The new causeway on the Northern Fjords>>
+
+You can turn all this off in the rules of the match. Survival, missions, Conquest and the daily challenge don't have it anyway.

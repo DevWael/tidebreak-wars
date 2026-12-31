@@ -1,28 +1,15 @@
-One person with a dish on the back, and a whole base stands still.
+Fifteen seconds without a turret is long enough to get a dozen tanks past it, and that's what you're paying {hacker.cost} for. The Hacker stands up to {hacker.hacks} m away, needs four seconds to break in, and then the building does nothing at all until the time is up. Nobody can hack it again for another 25 seconds.
 
-## What it is
+## What to switch off
 
-Grey overall, headphones, a white dish and a computer with one sticker on it. The Hacker does not shoot. The Hacker opens the door from {hacker.hacks} m away, and the door is a power plant.
+Usually you'll want the turret in your way. If the enemy is short of power, a power plant may be better, since most turrets need it, but a [[Pillbox]] or a [[Siege Mortar]] will keep firing. A hacked extractor pays its income to you. A big weapon stops counting down.
 
-It takes four seconds to break in. Then the building does nothing for 15 seconds: no power, no shot, no work. What an extractor earns in that time goes to you. After that the other side has new passwords, and for 25 seconds nobody gets in again.
+Have the attack ready before you start. The tanks should already be driving when the link goes up.
 
-## How to use it
+## Staying alive
 
-- Take a turret out just before your tanks arrive.
-- A power plant is better still. Without power every turret of the base stops.
-- Sit still. Whoever walks loses the line, and every hit ends it.
-- The other side sees where you sit while the line is open. The ability hides you for ten seconds.
+Walking breaks the link, and so does any hit. The other side can also see where the Hacker is standing while it lasts. Cover Tracks hides that for ten seconds.
 
-## What beats it and what it beats
+A [[Sentinel Turret]] can't reach that far. A [[Falcon Loft]], a [[Firework Battery]] or a [[Vanishing Gun]] can, so leave those alone unless something else is keeping them busy.
 
-One soldier with a rifle is enough. Turrets do not reach that far, people do. A [[Static]] beside the building keeps every hacker out.
-
-## At low and at high water
-
-Nobody can work in the water. Walk to dry ground first.
-
-## Good together with
-
-- Any attack that is ready to go. Fifteen seconds are short.
-- [[Illusionist]], who gives the guards something else to look at.
-- [[Nightjar]] bombers, while the [[Flak Tower]] sleeps.
+A building near a [[Static]] or a [[Hush]] can't be hacked. If this is being done to you, one of those beside your power plants puts an end to it.

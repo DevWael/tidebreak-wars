@@ -4,65 +4,45 @@
 <tr><th colspan="2">Thunderhead</th></tr>
 <tr><td colspan="2"><img src="images/card-thunderhead.webp" width="310" alt="Thunderhead"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>1,300</td></tr>
-<tr><td><b>Time</b></td><td>19 s</td></tr>
-<tr><td><b>Strength</b></td><td>700, light</td></tr>
+<tr><td><b>Cost</b></td><td>1,300</td></tr>
+<tr><td><b>Build time</b></td><td>19 s</td></tr>
+<tr><td><b>Health</b></td><td>700, light</td></tr>
 <tr><td><b>Speed</b></td><td>7 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>75 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Rocket battery<br>reaches 38 to 115 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Rocket battery<br>range 38 to 115 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**A truck full of rockets. It shoots over the hill, and the hill is not the problem.**
+If a turret is in your way, this is what you build. The truck fires twelve rockets at a time over 115 m, which is further than any NATO turret.
 
-## What it is
+It can't see that far itself, though. Its own sight ends at 75 m, so something else has to keep the target in view. A [Sparrow Drone](Sparrow-Drone) costs 120 and does the job.
 
-Blue or red cabin, yellow bumper, six thick tubes. When it fires, the truck jumps a little.
+## Where to put it
 
-The rockets reach 115 m and fall in a wide circle. It has to stop, and somebody has to see the target.
+Park it on high ground behind your tanks, since it can't fire on the move. The rockets come down in a wide circle around the place they were aimed at. A building gets the full load, while a moving tank has often left. Three trucks on one target with Rapid Salvo running should be enough for most turrets.
 
-## Its special ability
-
-**Rapid Salvo** (key **F**). Loads twice as fast for 10 seconds.
-
-Lasts 10 s; ready again after 45 s.
+Inside 38 metres it can't fire at all, and with 700 health it won't survive a visit from a couple of [Skiff Lancers](Skiff-Lancer). Leave a [Mule](Mule) or two squads with it.
 
 <br clear="right">
 
-![Thunderhead from near](images/near-thunderhead.webp)
+![Thunderhead up close](images/near-thunderhead.webp)
 
-## The plan
+## When it doesn't work
 
-![Thunderhead from the side, the front and above](images/plan-thunderhead.webp)
-
-## How to use it
-
-- Keep it far behind the tanks, with two soldiers beside it.
-- Let a [Sparrow Drone](Sparrow-Drone) hang over the target.
-- Shoot at bases, at groups that stand, at soldiers in a line.
-- The ability loads twice as fast. Three trucks with it break a whole corner of a base.
+A [Lightkeeper](Lightkeeper) burns some of each salvo out of the air, and a [Shield Dome](Shield-Dome) swallows all of it until the dome is used up. Among other artillery the [Gun Truck](Gun-Truck) has to come closer than you do, but the [Siege Mortar](Siege-Mortar) and the [Carrier Hunter](Carrier-Hunter) both outrange you, and you'll have to move after every few salvos when one of them is about.
 
 ![Thunderhead in battle](images/battle-thunderhead.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Soldiers, buildings | Fast vehicles, lasers |
+**Rapid Salvo** (key **F**): loads twice as fast for 10 seconds. Lasts 10 s; can be used again after 45 s.
 
-Soldiers and buildings. What is quick has left when the rockets arrive. A laser takes some of them out of the air, and at less than 38 m it can do nothing.
+**Strong against:** soldiers, buildings  
+**Weak against:** fast vehicles, lasers
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Rocket battery | 74 | 56 | 37 | 56 | **112** |
+| Rocket battery | **74** | 56 | 37 | 56 | 56 |
 
-## At low and at high water
-
-Place it on high ground at the shore. From there it reaches into the bay at any water.
-
-## Good together with
-
-- [Bulwark](Bulwark) and [Conscripts](Conscripts) in front.
-- [Siege Mortar](Siege-Mortar), when the war stands still.
-- [Codebreaker](Codebreaker) for the turret that shoots at the drone.
+![Thunderhead from the side, the front and above](images/plan-thunderhead.webp)

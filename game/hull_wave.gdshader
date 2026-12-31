@@ -57,7 +57,7 @@ void fragment() {
 	float inside = smoothstep(0.0, -3.0, out_by) * smoothstep(1.0, 1.25, t) * last, long_turn = (s + 0.022 * side * side) * 6.2832 / (0.26 * length_) - TIME * 0.8 + wander;
 	float boil = hump(x, wide * (0.62 + 0.55 * behind / length_)) * smoothstep(-0.5, 0.8, hull.w + 0.6 - at.y) * smoothstep(1.1, 0.0, behind / length_);
 	float near = clamp(max(max(curl * mix(pace, own, 0.5) * 1.15, arm * own * 1.1), boil * pace * 0.85), 0.0, 1.0);
-	float foam = smoothstep(0.96 - near, 1.26 - near, pattern.x) * smoothstep(0.0, 0.2, near);
+	float lace = texture(sea_foam, on_map.yx / 3.3).r, foam = smoothstep(0.98 - near, 1.42 - near, 0.62 * pattern.x + 0.45 * lace) * smoothstep(0.0, 0.4, near);
 	// Waves without foam show by the light: the side towards the sky is bright, the other one dark.
 	float tilt = (cos(turn) * body * 0.75 + cos(long_turn) * inside * 0.30) * own * broken, lit = step(0.0, tilt);
 	float wave_seen = abs(tilt) * mix(0.42, 0.24, lit) * (1.0 - foam);

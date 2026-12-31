@@ -96,7 +96,7 @@ public class DrillTests(ITestOutputHelper output)
     [InlineData(5UL)]
     public void Whoever_has_to_run_from_the_sea_goes_on_with_his_order(ulong seed)
     {
-        DrillResult now = Drill.March("Storm Coast", "gun-truck", 20, seed)!, before = Drill.March("Storm Coast", "gun-truck", 20, seed, without: Wit.Queues)!;
+        DrillResult now = Drill.March("Storm Coast", "gun-truck", 20, seed)!, before = Drill.March("Storm Coast", "gun-truck", 20, seed, without: Wit.Queues | Wit.Parks)!; // waiting on the bank (Parks) alone saves them too
         Assert.True(now.Missing + now.Drowned == 0, now.ToString());
         Assert.True(before.Missing + before.Drowned > 1, before.ToString());
     }

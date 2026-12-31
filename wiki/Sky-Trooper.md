@@ -4,61 +4,43 @@
 <tr><th colspan="2">Sky Trooper</th></tr>
 <tr><td colspan="2"><img src="images/card-sky-trooper.webp" width="310" alt="Sky Trooper"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>500</td></tr>
-<tr><td><b>Time</b></td><td>11 s</td></tr>
-<tr><td><b>Strength</b></td><td>420, soldier</td></tr>
+<tr><td><b>Cost</b></td><td>500</td></tr>
+<tr><td><b>Build time</b></td><td>11 s</td></tr>
+<tr><td><b>Health</b></td><td>420, soldier</td></tr>
 <tr><td><b>Speed</b></td><td>4.2 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>80 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Lance carbines<br>reaches 42 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Lance carbines<br>range 42 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-**Two soldiers with jet packs, for whom a cliff is a step.**
+Sky Troopers need only the [Barracks](Barracks), and against tanks they do twice the damage of a [Missile Team](Missile-Team). They have to come much closer for it, 42 m, and that's where the jet packs help. They jump up to 42 m over a cliff, a building or a strip of water.
 
-## What it is
+You don't order the jump. Send them somewhere, and they'll do it on their own when it saves enough walking. After landing they need eight seconds before the next one.
 
-Small wings, two blue tanks on the back, and a short gun that shoots light. They jump up to 42 m far, and what lies between does not matter: a cliff, a wall, a river, the kitchen of the enemy.
+## Early raids
 
-They are ready early, from the [Barracks](Barracks) alone. The training is short. The first part is a jump, the second part is a landing, and most people do both.
+In the first minutes, look for an extractor without a turret. Three squads burn down a [Brine Extractor](Brine-Extractor) in about ten seconds. Leave by the shortest way over a cliff, because whatever comes to help will have to drive around it.
 
-- One squad is 2 soldiers
-- Jumps 42 m where the way round is long
+Later on, use them against tanks that stand below a rock or are busy with your own. Two to four squads is what the computer usually takes along, and it builds them in practically every NATO army.
+
+Keep them away from rifles, which hurt them as much as any other soldier, even during a jump. Tank guns can't hit them in the air, but anti-air can, so a [Skyguard Battery](Skyguard-Battery) near the landing spot is a good reason to choose another.
 
 <br clear="right">
 
-![Sky Trooper from near](images/near-sky-trooper.webp)
-
-## The plan
-
-![Sky Trooper from the side, the front and above](images/plan-sky-trooper.webp)
-
-## How to use it
-
-- Just send them. They jump by themselves where the way round is long.
-- Go for lonely extractors and refineries early in the match.
-- Jump onto a rock above a road and shoot down.
-- Jump home again before the answer arrives.
+![Sky Trooper up close](images/near-sky-trooper.webp)
 
 ![Sky Trooper in battle](images/battle-sky-trooper.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Vehicles, tanks | Soldiers with rifles, anti-air |
+**Strong against:** vehicles, tanks  
+**Weak against:** soldiers with rifles, anti-air
 
-Their guns melt armour, so vehicles and tanks have a problem. Rifles have none with them, and while they are in the air, anti-air shoots at them.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Lance carbines | 37 | 49 | **61** | 49 | 37 | 49 |
+| Lance carbines | 37 | 49 | **61** | 49 | 37 | **61** |
 
-## At low and at high water
+- 2 to a squad
+- Jumps up to 42 m when the way round is long
 
-Narrow water is only another jump. Wide water they have to swim.
-
-## Good together with
-
-- [Skiff Lancer](Skiff-Lancer): both come from where nobody expects anybody.
-- [Engineers](Engineers) in a [Haversack](Haversack), for the building that they shot.
-- [Radar Uplink](Radar-Uplink), so you know where there is no turret.
+![Sky Trooper from the side, the front and above](images/plan-sky-trooper.webp)

@@ -1,31 +1,19 @@
-The main tank of NATO: strong in most fights, and the one you will build most.
+This is NATO's main tank, and every NATO country has it except [[Germany]], which builds the [[Panther]] instead. It does best against tanks and is nearly as good against vehicles and ships. You can recognise it by the blue rings of light around its long gun.
 
-## What it is
+## Halberd or Bulwark
 
-The Halberd is a heavy tank with six road wheels on each side, a low turret and one long gun with blue rings of light around it. The rings belong to the lance cannon: it does not throw a shell, it throws a bolt of light, and the bolt is at the target almost at once.
+One against one, up close, the [[Bulwark]] wins. It has {bulwark.health} health to your {halberd.health}, does slightly more damage, and costs {bulwark.cost} to your {halberd.cost}. Your three metres of extra range don't change that, but Lock Down does.
 
-The crews like to say that no two old Halberds look the same, and they paint numbers on theirs to prove it.
+## Ability
 
-The first Halberds were built for dry hills. The sea was nobody's plan. The crews still tell each other how long an engine runs with water in it, and the answer is always the same: not long enough.
+Lock Down fixes the tank in place and takes its range from {halberd.range} to {halberd.longrange}. Bulwarks have to drive through more than 20 metres of fire before they can shoot back.
 
-## How to use it
+It also outranges a [[Pillbox]] or a [[Sentinel Turret]], so a few locked Halberds can take those apart for free. Don't try it on a [[Siege Mortar]], a [[Pharos]] or a [[Firework Battery]], which all reach further.
 
-- Keep three or more together. One tank alone is a gift for soldiers with missiles.
-- Shoot from as far as you can. It reaches {halberd.range}, a little further than the [[Bulwark]] of the other side.
-- Standing still in a good place? Press the key of the ability. It reaches much further then, but it needs a moment to begin and a moment to leave.
-- Drive over soldiers. It needs no shot for that.
+Locking takes two seconds, and so does getting moving again. A locked tank won't leave when the sea comes in. If you've parked on low ground, unlock before the water arrives or you'll lose it.
 
-## What beats it and what it beats
+## What to watch out for
 
-Soldiers with missiles are its real enemy: a [[Grenadiers|squad with rockets]] costs {grenadiers.cost}, a Halberd {halberd.cost}. Its own gun is poor against people, so take [[Riflemen]] along, or drive over them. Bombers and mines are the other two ways to lose it. Against tanks, vehicles and ships it is good from any side.
+A squad of rocket soldiers such as the [[Grenadiers]] costs only {grenadiers.cost}, and the lance cannon isn't much good against people. Bring two or three squads of [[Riflemen]], or run the rocket squads over if they're in the open. With a [[Lightkeeper]] in the group, most rockets are shot down before they land.
 
-## At low and at high water
-
-Low water is its time. The short ways over the low ground are open, and tanks drive straight across. When the sea comes, it drowns on low ground, so look at the clock before you send it. On high ground it stays useful all the time and shoots at ships from the shore.
-
-## Good together with
-
-- [[Riflemen]] keep soldiers with missiles away.
-- [[Lightkeeper]] shoots down the missiles that still come.
-- [[Engineers]] repair it between two fights, and so does the [[War Hangar]].
-- [[Gull Drone]] sees the target first. The gun reaches further than the crew likes to drive.
+Pull damaged tanks out early. The [[War Hangar]] repairs any vehicle parked next to it for nothing.

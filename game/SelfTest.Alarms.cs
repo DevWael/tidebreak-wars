@@ -90,7 +90,7 @@ public partial class SelfTest
         await Until(() => battle.Alerts.Clock - struck.Born > Alarms.Fresh + 0.2, 400);
         battle.Alerts.Own(struck, Type("war-hangar"), hangar);
         await Frames(4);
-        Check("beside a weapon the picture of what is hit and the sign of the sea do not cover its time", alarms.Weapon != null && clock.Hit is { } picture && picture.End.X <= clock.TimeFrom && clock.SeaSign is { } sign && sign.End.X <= clock.TimeFrom, $"{clock.Hit} {clock.TimeFrom}");
+        Check("beside a weapon the picture of what is hit and the sign of the sea do not cover its time", alarms.Weapon != null && clock.Hit is { } picture && picture.Position.Y >= clock.Main.End.Y && clock.SeaSign is { } sign && sign.End.X <= clock.TimeFrom, $"{clock.Hit} {clock.TimeFrom}");
         Shoot("alarms-weapon-hit");
         // A base that is overrun: one building after the other falls for longer than an attack is news, and then the main building is hit.
         Alert fallen = battle.Alerts.Add(AlertKind.BuildingLost, hangar, type: Type("war-hangar"));

@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// Development only: the great moments of a match as one row (docs/great-moments.md, tools/great.sh). Each one happens in a match between two computers
 /// that has gone on for some minutes, and is seen from the usual height. --great=FOLDER --moment=KIND[:ID] with KIND strike, giant, felled, main, airship, wild, sea or
 /// victory, --ages=SECONDS,... around the blow, --minute=N when it begins, --map=NAME, --seed=N, --countries=ID,ID, --zoom=M, --aside=X,Z how far the view looks beside it.
-/// Use it with --fixed-fps 15. --preset=0 is Low. --cost=1 says how long our own work for one picture took at most, --hear=1 (headless, without --fixed-fps) how loud it is.
+/// --hurt=25: a giant has only 25 % of its health before it falls. Use it with --fixed-fps 15. --preset=0 is Low. --cost=1 says how long our own work for one picture took at most, --hear=1 (headless, without --fixed-fps) how loud it is.
 /// </summary>
 public sealed partial class GreatRow(Main main, string folder) : Node
 {
@@ -103,7 +103,7 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                     int unit = kind == "airship" ? World.Add(Type("zeppelin"), 1 - 1, CellAt(middle + new Vector2(-10, 6))) : Put(id, 0, middle + new Vector2(-45, 25), 6);
                     if (kind == "felled") typeof(Giant).GetProperty("WakesAt")!.SetValue(World.GiantOf(unit), 0); // no text
                     if (kind == "airship") World.Give(new Command(0, OrderKind.AttackMove, CellAt(middle), -1, [World.IdOf(unit)]));
-                    act = () => { if (kind == "airship" && World.Tick < blow) (World.X[unit], World.Y[unit]) = ((int)(open.X * 1000), (int)(open.Y * 1000)); if (World.Tick < blow) World.Health[unit] = World.TypeOf(unit).Health * 40; else if (World.Alive[unit] && World.Tick == blow) _battle.Wreck(unit); };
+                    act = () => { if (kind == "airship" && World.Tick < blow) (World.X[unit], World.Y[unit]) = ((int)(open.X * 1000), (int)(open.Y * 1000)); if (World.Tick < blow) World.Health[unit] = Option("hurt") is { } share ? World.TypeOf(unit).Health * share.ToInt() : World.TypeOf(unit).Health * 40; else if (World.Alive[unit] && World.Tick == blow) _battle.Wreck(unit); };
                     if (kind == "felled") middle = Of(unit);
                     break;
                 case "main":
@@ -150,9 +150,9 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                 else
                 {
                     double translated = counts ? System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds : 0; // .NET makes each piece of the program when it is needed first
-                    if (counts) Spent.Take(parts);
+                    double paused = System.GC.GetTotalPauseDuration().TotalMilliseconds; if (counts) Spent.Take(parts);
                     _battle.RunTo(_battle.TickNow + (counts ? 0.5 : 1)); // many times quicker than whole frames of the engine
-                    if (counts) { Spent.Rest(); Spent.Take(parts); costs.Add((parts[(int)Spent.Part.Effects] + parts[(int)Spent.Part.Buildings] + parts[(int)Spent.Part.Land], (World.Tick - blow) / 20f, $"{System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - translated:F1} of it translating; " + string.Join(", ", parts.Select((ms, k) => (ms, k)).Where(p => p.ms > 1).Select(p => $"{Spent.Names[p.k]} {p.ms:F1}")))); } // no text
+                    if (counts) { Spent.Rest(); Spent.Take(parts); costs.Add((parts[(int)Spent.Part.Effects] + parts[(int)Spent.Part.Buildings] + parts[(int)Spent.Part.Land], (World.Tick - blow) / 20f, $"{System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - translated:F1} of it translating, {System.GC.GetTotalPauseDuration().TotalMilliseconds - paused:F1} of it tidying memory; " + string.Join(", ", parts.Select((ms, k) => (ms, k)).Where(p => p.ms > 1).Select(p => $"{Spent.Names[p.k]} {p.ms:F1}")))); } // no text
                 }
                 act?.Invoke();
                 if (++frames % 40 == 0 && Option("tell") != null) GD.Print($"{n}: tick {World.Tick} of {blow}, winner {_battle.Match.Winner}, ended {_battle.EndedFor:F1}, {watch.Elapsed.TotalSeconds:F1} s"); // no text
@@ -161,6 +161,12 @@ public sealed partial class GreatRow(Main main, string folder) : Node
             if (DisplayServer.GetName() == "headless") continue; // only for --cost
             RenderingServer.RenderLoopEnabled = true;
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (OS.GetEnvironment("LOOKS_FOLDER") is { Length: > 0 } looks) // tools/great_costs.py: the next picture is counted
+            {
+                System.IO.File.WriteAllText($"{looks}/ask.new", $"{n:00}"); // no text
+                System.IO.File.Move($"{looks}/ask.new", $"{looks}/ask", true); // no text
+                for (int k = 0; k < 20 && !System.IO.File.Exists($"{looks}/{n:00}.txt"); k++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); // no text
+            }
             if (Option("tell") != null) GD.Print($"picture {n}, {watch.Elapsed.TotalSeconds:F1} s"); // no text
             GetViewport().GetTexture().GetImage().SavePng($"{folder}/{n:00}.png");
             RenderingServer.RenderLoopEnabled = false;

@@ -1,14 +1,5 @@
-A dragon of blue scales with sixty rockets on its back.
+The Dragon Battery is China's big weapon. Sixty rockets come down over twelve seconds inside a circle reaching about 85 m from where you aimed.
 
-## What it is
+No single rocket is terrible: up to 640 damage to a unit and 560 to a building. Most soldiers die to one, while a power plant takes several. Aim at the crowded part of a base, or at an army waiting for the tide.
 
-Sixty rockets go up together and come down over a wide area, one here, one there. It is loud and it takes twelve seconds.
-
-## How to use it
-
-- Aim at a crowd or at a part of a base with many small buildings.
-- Attack at the same time from the other side. Nobody knows where to look.
-
-## What beats it and what it beats
-
-Groups and buildings. Each rocket alone is weak, so strong buildings stand it. Units that leave the circle at once lose little.
+Your own units aren't spared, so keep them out until the last rocket is down. If you're underneath, drive out during the {dragon-rain.warning} seconds of warning. Anti-air near the target can stop a few of the rockets.

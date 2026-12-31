@@ -1,28 +1,11 @@
-A fast hovercraft with two guns. It is where the enemy is not looking.
+You can build this hovercraft as soon as you have a [[War Hangar]] or a [[Naval Yard]], long before the first [[Halberd]]. At {skiff-lancer.speed} it gets to a free vent well ahead of anything on tracks, and one Skiff parked there will hold the vent until your extractor is up.
 
-## What it is
+## Raiding
 
-A rubber skirt, a great blue fan at the back, and two short guns that shoot bolts of light. The Skiff Lancer drives over sand, over water and over the edge between them without noticing.
+Send two or three together. They can chase down a [[Gold Runner]] or take on a tank that has wandered off alone. Their guns do less than half their usual damage to buildings. Three of them need over half a minute for an [[Extractor Bunker]], which is only worth it when nobody is coming to defend it.
 
-It needs neither radar nor patience. It is the first real vehicle of a NATO army and stays useful to the end.
+Be choosy, because the Skiff has only {skiff-lancer.health} health. One [[Mule]] beats one Skiff if they simply stop and shoot at each other, and so do three squads of [[Riflemen]], who are cheaper. You're faster than either. Surge Boost adds to that for four seconds, and it's worth more on the way out than on the way in.
 
-## How to use it
+## Over the water
 
-- Send two or three at once to the free vents. Whoever is there first builds first.
-- Hunt gold trucks and lonely extractors.
-- The ability makes it much faster for four seconds. Use it to leave, not to arrive.
-- Do not stop. A moving Skiff is hard to hit, a standing one is thin.
-
-## What beats it and what it beats
-
-It beats vehicles, single tanks and ships that are alone. Turrets, groups of tanks and squads with rifles are too much for its thin skin.
-
-## At low and at high water
-
-The sea does not matter to it, and that is its whole secret. While the tanks of the other side drive home from the rising water, it drives on.
-
-## Good together with
-
-- [[Coxswain]] at high water.
-- [[Gull Drone]], which finds the empty corner of the enemy.
-- [[Sky Trooper]], for a vent on the other side of a cliff.
+High water is a good time to raid, since enemy tanks can't follow you across the bay. Torpedoes and sea mines can't hurt a hovercraft either. Enemy gunboats can, so look where the ships are before you set off.

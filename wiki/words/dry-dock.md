@@ -1,15 +1,5 @@
-A crane, a basin, and a small house on top where somebody drinks tea.
+You can have [[Splinter|Splinters]] at sea very early, because they need nothing but the Dry Dock. One costs {splinter.cost} and hits from {splinter.range}, a little outside the reach of a [[Sentinel Turret]].
 
-## What it is
+The [[Oxcart]] needs nothing more either, and the [[Bristler]] only a [[Drill Hall]]. Submarines and the [[Groundswell]] have to wait for a [[Tech Works]]. Order [[Pike|Pikes]] before the water rises, at {pike.time} each, and a small fleet is ready when the sea arrives.
 
-It makes ships and hovercraft, repairs them and hears submarines within {dry-dock.sonar} m. It stands in the water at the shore.
-
-## How to use it
-
-- Look for a bay that stays deep at low water.
-- [[Splinter]] boats are ready from the first minute.
-- Put a [[Bristler]] beside it when the enemy flies.
-
-## What beats it and what it beats
-
-Tanks at low water, submarines, bombers.
+The dock is also a second chance. If your [[Command Bastion]] falls while it's still there, you can order a new one from it.

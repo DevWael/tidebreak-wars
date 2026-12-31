@@ -1,28 +1,17 @@
-A gun with two horns. The shot goes through everything in a line.
+The Longhorn's shot goes through everything in a line out to {longhorn.range}. Against one tank it does no more damage over time than a [[Halberd]], which costs {halberd.cost} to its {longhorn.cost}. Against three in a row it does three times as much, so the whole business with this vehicle is finding the row.
 
-## What it is
+## Finding the line
 
-Two blue rails stand out in front like the horns of a bull. For two seconds they get brighter, and then the shot is already at the horizon. What stood in between has a hole.
+Roads, bridges and ramps are the obvious places, since tanks have to queue there. At low water the fords do the same. Park it where it looks along the road and not across it. In open country, move it out to one side of the battle, from where the enemy's front rank lines up nicely.
 
-It reaches {longhorn.range}. It has to stand still while it charges, and everybody sees a red line that gets thicker.
+Your own units aren't hurt by the shot, so it can fire straight through your front line. That's the best place for it: behind the Halberds, with somebody else taking the hits.
 
-## How to use it
+Buildings in a street work too, though they take a quarter less damage.
 
-- Look for lines: a column on a road, tanks one behind the other, a ramp.
-- Shoot along the front, not across it.
-- Stay far away. After the shot it needs time.
-- When you see the red line yourself, drive to the side. There is time.
+## Charging
 
-## What beats it and what it beats
+It has to stand still for two seconds before each shot, and the enemy sees a red line that shows where it's coming from. If you keep moving it about, it never fires.
 
-Tanks, vehicles, ships, many at once. Fast vehicles are gone before the shot. Soldiers stand too far apart, and close to it they win.
+With {longhorn.health} health it's weaker than a Halberd, and the rail gun is a waste on soldiers. A squad of rocket soldiers that reaches it wins. Keep [[Riflemen]] or [[Exo Ranger|Exo Rangers]] near.
 
-## At low and at high water
-
-It drowns on low ground. On a high shore it looks over the whole bay, and ships love to sail in lines.
-
-## Good together with
-
-- [[Exo Ranger]] against soldiers.
-- [[Lightkeeper]].
-- [[Gull Drone]], to find the line.
+When the red line points at you, it follows the unit it's aimed at, and only getting out of range or out of sight helps that one. The others should drive out from in front of it and behind it.

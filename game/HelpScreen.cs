@@ -29,6 +29,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
     {
         _shown = page;
         foreach (Node old in _page.GetChildren()) { _page.RemoveChild(old); old.QueueFree(); }
+        _page.GetParent<Control>().SizeFlagsVertical = page == 2 ? SizeFlags.ShrinkBegin : SizeFlags.ExpandFill; // a group of keys ends where its last line ends
         Pad.KeepMouse = page == 2; // it is about the mouse and the keyboard
         try { if (page == 2) AddKeys(); else if (page == 1) AddPad(); else AddWar(); }
         finally { Pad.KeepMouse = false; }
@@ -209,39 +210,41 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
             if (act != null) line.Name = $"KeyOf{act}";
         }
 
-        HBoxContainer columns = Menu.Row(_page, Menu.Tight ? 16 : 26);
+        // Below it one group at a time, in letters as large as those above. A press on its name brings another one.
+        Menu.Choice(Menu.Row(_page, 8), [T("Mouse"), .. Keys.Parts.Select(p => p.Name)], _group, group => { _group = group; Callable.From(() => Show(2)).CallDeferred(); }, 0, Kit.Low, Kit.Text);
+        HBoxContainer columns = Menu.Row(_page, 24);
         columns.SizeFlagsVertical = SizeFlags.ExpandFill;
-        VBoxContainer[] column = [.. Enumerable.Range(0, 4).Select(_ => Menu.Column(columns, Menu.Tight ? 0 : 2, true))];
-        foreach (VBoxContainer one in column) one.CustomMinimumSize = new Vector2(330, 0);
-        Heading(column[0], T("Mouse"));
-        foreach ((string keys, string text) in MouseKeys) if (!MouseWays.LeftGives || keys != "Right-click") AddLine(column[0], [(keys, keys)], text, false);
-        Heading(column[0], T("Groups"));
-        foreach ((string keys, string text) in GroupKeys) AddLine(column[0], [(keys, keys)], text, false);
-        Act[] known = [.. First.Where(f => f.Act != null).Select(f => f.Act!.Value)];
-        int[] place = [3, 1, 0, 2, 2, 3];
-        for (int part2 = 0; part2 < Keys.Parts.Length; part2++)
+        VBoxContainer[] column = [.. Enumerable.Range(0, 3).Select(_ => Menu.Column(columns, Menu.Tight ? 2 : 6, true))];
+        List<Action<VBoxContainer>> lines = [];
+        if (_group == 0)
         {
-            (string name, Act from) = Keys.Parts[part2];
-            int end = part2 + 1 < Keys.Parts.Length ? (int)Keys.Parts[part2 + 1].First : Enum.GetValues<Act>().Length;
-            VBoxContainer into = column[place[part2]];
-            Heading(into, name);
-            for (int act = (int)from; act < end; act++)
+            foreach ((string keys, string text) in MouseKeys) if (!MouseWays.LeftGives || keys != "Right-click") lines.Add(into => AddLine(into, [(keys, keys)], text, true));
+            foreach ((string keys, string text) in GroupKeys) lines.Add(into => AddLine(into, [(keys, keys)], text, true));
+        }
+        else
+        {
+            Act[] known = [.. First.Where(f => f.Act != null).Select(f => f.Act!.Value)];
+            int end = _group < Keys.Parts.Length ? (int)Keys.Parts[_group].First : Enum.GetValues<Act>().Length;
+            for (int n = (int)Keys.Parts[_group - 1].First; n < end; n++)
             {
-                (string Name, Act[] Acts) many = Together.FirstOrDefault(t => t.Acts.Contains((Act)act));
-                if (many.Acts != null && many.Acts[0] != (Act)act || known.Contains((Act)act)) continue;
-                if (many.Acts == null && Keys.Usual((Act)act, 0) == default && Keys.Get((Act)act, 0) == default && Keys.Get((Act)act, 1) == default) continue; // it has a key only when the player gives it one
-                AddLine(into, [.. (many.Acts ?? [(Act)act]).Select(Both)], many.Name ?? Short.GetValueOrDefault((Act)act, Keys.Of((Act)act).Name), false).Name = $"KeyOf{(Act)act}";
+                var act = (Act)n;
+                (string Name, Act[] Acts) many = Together.FirstOrDefault(t => t.Acts.Contains(act));
+                if (many.Acts != null && many.Acts[0] != act || known.Contains(act)) continue;
+                if (many.Acts == null && Keys.Usual(act, 0) == default && Keys.Get(act, 0) == default && Keys.Get(act, 1) == default) continue; // it has a key only when the player gives it one
+                lines.Add(into => AddLine(into, [.. (many.Acts ?? [act]).Select(Both)], many.Name ?? Short.GetValueOrDefault(act, Keys.Of(act).Name), true).Name = $"KeyOf{act}");
             }
         }
+        // One column is read to its end before the next one.
+        int each = (lines.Count + 2) / 3;
+        for (int n = 0; n < lines.Count; n++) lines[n](column[n / each]);
 
         static (string, string) Both(Act act) => (Keys.Typed(act), Keys.TypedShort(act));
-
-        static void Heading(VBoxContainer into, string name)
-        {
-            Label label = Menu.Heading(into, name, Kit.Text);
-            (label.CustomMinimumSize, label.VerticalAlignment) = (new Vector2(0, Menu.Tight ? 32 : Language.IsEnglish ? 44 : 36), VerticalAlignment.Bottom);
-        }
     }
+
+    /// <summary>The group of keys that is open: the mouse, then those of the settings. The orders at first.</summary>
+    private static int _group = 2;
+    internal static int Groups => Keys.Parts.Length + 1;
+    internal void ShowGroup(int group) { _group = group; Show(2); }
 
     private const float CapsWide = 190; // more than this would leave no room for the words
 

@@ -4,47 +4,38 @@
 <tr><th colspan="2">Harbour Command</th></tr>
 <tr><td colspan="2"><img src="images/card-harbour-command.webp" width="310" alt="Harbour Command"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>3,500</td></tr>
-<tr><td><b>Time</b></td><td>60 s</td></tr>
-<tr><td><b>Strength</b></td><td>5,000</td></tr>
+<tr><td><b>Cost</b></td><td>3,500</td></tr>
+<tr><td><b>Build time</b></td><td>60 s</td></tr>
+<tr><td><b>Health</b></td><td>5,000</td></tr>
 <tr><td><b>Sight</b></td><td>150 m</td></tr>
-<tr><td><b>Power</b></td><td>gives 20</td></tr>
-<tr><td><b>Earns</b></td><td>150 a minute</td></tr>
+<tr><td><b>Power</b></td><td>+20</td></tr>
+<tr><td><b>Income</b></td><td>150 a minute</td></tr>
 <tr><td><b>Built by</b></td><td><a href="Harbour-Command">Harbour Command</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 </table>
 
-**The main building of NATO. All that you build begins here.**
+NATO's main building, and where every other NATO building is ordered. Your first order from it should be a [Fusion Plant](Fusion-Plant), which nearly everything else waits for. A [Brine Extractor](Brine-Extractor) can go up straight away, as it needs only a vent.
 
-## What it is
+It sees 150 m, ten metres further than the Soviet [Command Bastion](Command-Bastion) and further than any other NATO building. It breaks sooner than the Bastion, though, with 5,000 health against 6,000.
 
-A blue dome on a white house, with a tower beside it and a radar that turns all day. There is a landing place for helicopters in front of the door, and usually somebody with a paper cup in the yard.
+## A second one
 
-The dome is the room of the harbour master. The tower looks after the sea. From here all other buildings are ordered, and some money comes in, so you can always begin again.
-
-It is a little weaker than the [Command Bastion](Command-Bastion) of the other side, but it sees further: 150 m.
-
-- You can build within 120 m of it
+You can order another beside the first once you have a [War Hangar](War-Hangar), but it would have to stand in the same circle of 120 m. A [Base Carrier](Base-Carrier) costs the same 3,500 and takes your base to new vents. Build a [Sentinel Turret](Sentinel-Turret) there early, because the new base starts with nothing around it.
 
 <br clear="right">
 
-![Harbour Command from near](images/near-harbour-command.webp)
+![Harbour Command up close](images/near-harbour-command.webp)
 
-## The plan
+## If somebody takes it
 
-![Harbour Command from the side, the front and above](images/plan-harbour-command.webp)
-
-## How to use it
-
-- Begin with a [Fusion Plant](Fusion-Plant), then earn money: a [Brine Extractor](Brine-Extractor) on a vent, or a [Gold Refinery](Gold-Refinery).
-- New buildings must stand within 120 m of a main building, yours or that of a friend. Other buildings do not make this circle larger. To build further away, send a [Base Carrier](Base-Carrier).
-- Do not build everything close together. A big weapon hits all of it at once.
-- With a [Base Carrier](Base-Carrier) you can open a second one somewhere else.
+Enemy engineers can walk in when the building is down to its last quarter. If they come from another NATO country, they can order their own buildings from it. A Soviet player can't build anything of NATO's there, though losing yours is just as bad for you. Press **C** to start repairs as soon as it's been hit, and keep [Riflemen](Riflemen) at home to shoot at the engineers.
 
 ![Harbour Command in battle](images/battle-harbour-command.webp)
 
-## What beats it and what it beats
+## Numbers
 
-**Weak against:** Engineers, bombers, artillery
+**Weak against:** engineers, bombers, artillery
 
-It cannot defend itself. [Turrets](Sentinel-Turret) in front and a [Skyguard Battery](Skyguard-Battery) behind do that. The worst guests are enemy engineers: when the building has lost three quarters of its strength, they can take it with everything that it can build. Bombers and artillery bring it down from far away.
+- You can build within 120 m of it
+
+![Harbour Command from the side, the front and above](images/plan-harbour-command.webp)

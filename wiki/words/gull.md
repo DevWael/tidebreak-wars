@@ -1,26 +1,11 @@
-A small drone with four rotors. It looks, and everybody else hits.
+Get one early. For {gull.cost} and six seconds in the [[Barracks]] you find out what the enemy is building, which is worth more than another squad of soldiers. Unlike the Soviet [[Sparrow Drone]], which costs half as much and drops out of the sky after {sparrow.lasts} seconds, a Gull stays up until somebody shoots it down.
 
-## What it is
+It sees {gull.sight}, so you can fly past a base at a distance and still get a good look. Going straight over the middle usually costs you the drone. It has {gull.health} health, and one squad with rifles needs about five seconds.
 
-White, blue rings, a black eye in front. It carries no weapon, no crew and no opinion. It sees {gull.sight}, further than nearly everything on the ground, and it goes over cliffs and water without asking.
+Park one behind your front. Artillery like the [[Gun Truck]] shoots further than it can see and needs somebody to spot for it.
 
-## How to use it
+Full Sweep finds everything hidden within 60 m for eight seconds: submarines, a [[Chameleon]] pretending to be a rock, the copies an [[Illusionist]] makes. Spies are found without it if the drone passes within 35 m.
 
-- Build one early. What you know is worth more than one more squad.
-- Fly it round the enemy base, not over it.
-- Leave one over the low ground in front of your army.
-- Press the key where you think that somebody hides: hidden units show themselves for eight seconds.
+A Gull that hovers nearby also clears mines, one a second. It's safer than sending [[Engineers]] over the same ground.
 
-## What beats it and what it beats
-
-It finds hidden boats, submarines, copies and spies. A squad with rifles shoots it down in a moment.
-
-## At low and at high water
-
-The sea does not matter to it. At high water let it fly along the coast and look for ships.
-
-## Good together with
-
-- [[Gun Truck]], which reaches further than it sees, and [[Lamplighter]].
-- [[Kestrel]] against drones of the other side.
-- Every commander.
+Don't fly it anywhere near a [[Static]] or a [[Hush]]. It slows to a crawl and falls down in about a quarter of a minute.

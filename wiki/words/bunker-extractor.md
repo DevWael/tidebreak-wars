@@ -1,15 +1,5 @@
-It stands on the vent, and it does not intend to leave.
+This is what the Soviet Union builds on a vent. It earns the same as NATO's [[Brine Extractor]] but has {bunker-extractor.health} health, so a [[Skiff Lancer]] has to shoot at it for close to two minutes.
 
-## What it is
+The thick walls cost you {bunker-extractor.cost}, which is 250 more than NATO pays, and on the ready-made coasts it takes more than two and a half minutes to earn its price back.
 
-A gold wheel turns under an iron frame, thick walls around it. It earns as much as the tower of NATO, {bunker-extractor.income}, and has nearly twice the strength.
-
-## How to use it
-
-- Follow a [[Mule]] to the free vents and build there at once.
-- It stands a raid for a while. Use the while.
-- On low ground it needs sea legs.
-
-## What beats it and what it beats
-
-Engineers are worse than guns: they take it, walls and all. Fast vehicles come for it when it is alone.
+Engineers are the bigger worry on a distant vent. They can take the bunker once it has lost half its health, and then it earns for them. A squad of [[Conscripts]] for {conscripts.cost} is enough to stop a crew that comes alone.

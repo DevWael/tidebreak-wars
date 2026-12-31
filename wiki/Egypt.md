@@ -7,24 +7,22 @@
 <tr><td><b>Commander</b></td><td>Hatem Elgisrawy</td></tr>
 <tr><td><b>Advantages</b></td><td>Tanks wade through shallow water at full speed<br>Sea legs cost 50% less</td></tr>
 <tr><td><b>Big weapon</b></td><td><a href="High-Dam-Sluice">High Dam Sluice</a></td></tr>
-<tr><td><b>Upgrade</b></td><td>Sun Dishes<br><sub>Who is hit by a vehicle shoots 40% slower</sub></td></tr>
+<tr><td><b>Upgrade</b></td><td>Sun Dishes<br><sub>Units hit by a vehicle shoot 40% slower</sub></td></tr>
 </table>
 
-**No water has stopped its engineers yet.**
+Egypt is the Soviet country that minds the sea least. Its tanks drive through shallow water at full speed where everyone else's slow down, and sea legs cost an eighth of a building's price where others pay a quarter. It's also a safe choice: in our counts of test matches between computers it won slightly more than half everywhere, on small and big maps, on Medium and Hard.
 
-Egypt has lived with a rising and falling river for some thousand years, so the tide is nothing new. Its tanks wade through shallow water at full speed, sea legs cost half, and the [Crossing Rig](Crossing-Rig) holds tanks above the sea.
-
-The rest is sun and sand: a chariot with a burning beam, a barge with a mirror, a lighthouse that looks back, and a man who makes a storm.
+The [Pharos](Pharos) and the [Noonday](Noonday) are mirrors that burn hotter the longer they stay on one target. They're built for big tanks and ships, and a crowd of small units gets past them.
 
 <br clear="right">
 
 ![The army of Egypt](images/army-egypt.webp)
 
-## Only here
+## Only in Egypt
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="Crossing-Rig"><img src="images/card-crossing-rig.webp" width="150" alt="Crossing Rig"></a><br><a href="Crossing-Rig">Crossing Rig</a><br><sub>Its own vehicle</sub></td>
+<td align="center" width="25%"><a href="Crossing-Rig"><img src="images/card-crossing-rig.webp" width="150" alt="Crossing Rig"></a><br><a href="Crossing-Rig">Crossing Rig</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Sand-Conjurer"><img src="images/card-sand-conjurer.webp" width="150" alt="Sand Conjurer"></a><br><a href="Sand-Conjurer">Sand Conjurer</a><br><sub>Soldiers</sub></td>
 <td align="center" width="25%"><a href="Sun-Chariot"><img src="images/card-sun-chariot.webp" width="150" alt="Sun Chariot"></a><br><a href="Sun-Chariot">Sun Chariot</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Solar-Ibis"><img src="images/card-solar-ibis.webp" width="150" alt="Solar Ibis"></a><br><a href="Solar-Ibis">Solar Ibis</a><br><sub>Aircraft</sub></td>
@@ -36,33 +34,30 @@ The rest is sun and sand: a chariot with a burning beam, a barge with a mirror, 
 </tr>
 </table>
 
-## The commander
+Everything else comes from the [Soviet Union list](Soviet-Union).
+
+## Hatem Elgisrawy
 
 <img align="left" src="images/commander-egypt.webp" width="220" alt="Hatem Elgisrawy">
 
-### Hatem Elgisrawy
-
-A yellow hard hat with wet paint on it, paint on his cheek as well, a great moustache. He is loud and glad about everybody. He builds bridges, and between two bridges he leads an army.
-
-He moves when the water moves. His tanks set off while the sea still leaves, his ships already while it comes.
+Hatem Elgisrawy builds bridges when he isn't leading an army. His tanks set off while the water is still going out, his ships while it's coming in. Once low water has properly begun, he sends no new tanks until the next turn.
 
 *"Commander! Come in, come in! Mind the wet paint!"*
 
 <br clear="left">
 
-## How to play it
+## Playing Egypt
 
-- Start early. Your tanks are half way across when others wait for dry ground.
-- A [Crossing Rig](Crossing-Rig) with the army: when the sea comes, you stay.
-- Build on low ground. Sea legs are cheap for you.
-- [Solar Ibis](Solar-Ibis) over a [Pharos](Pharos) closes a whole bay.
-- Keep the [High Dam Sluice](High-Dam-Sluice) for the moment when an army is on low ground.
+Send your army before the clock says low water. You don't lose any pace in the last shallow stretch, so you're across while the enemy is still lining up.
 
-## How to play against it
+[Sun Chariots](Sun-Chariot) and the [Crossing Rig](Crossing-Rig) need nothing but a [Foundry](Foundry). Use Chariots to hunt trucks and soldiers early on. Keep the Rig for a bigger attack: tanks parked around it stay alive through high water.
 
-- When the sea stands low, no new tanks of his set off. That is your time.
-- Keep your army on high ground when his dam is ready.
-- Many small targets against mirrors.
-- Look for the rig in the middle of his tanks. When it falls, the sea does the rest.
+After [Tech Works](Tech-Works), a Noonday is worth building on any map with a real harbour. The Pharos is expensive on its own and gets much better with a [Solar Ibis](Solar-Ibis) circling above.
 
-Everything else it shares with its union: [Soviet Union](Soviet-Union).
+## Playing against Egypt
+
+Have some tanks at the ford before the sea is fully out. Against the computer, no more of them set off until the water moves again, which gives you time to hit back.
+
+When there's a Crossing Rig in his column, shoot it first. It has 800 health, and if it goes at high water the tanks around it start to drown.
+
+The [High Dam Sluice](High-Dam-Sluice) sends a wave across the low ground that destroys whatever stands there. Once he has one, wait for his tanks on the high ground behind the ford instead.

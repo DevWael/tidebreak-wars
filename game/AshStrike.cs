@@ -49,7 +49,7 @@ public sealed partial class AshStrike(Terrain terrain, Effects effects) : Strike
             for (; _strewn < run; _strewn += 2.6f)
             {
                 Vector3 place = from + way * _strewn + new Vector3(-way.Z, 0, way.X) * wide * 0.82f * (2 * GD.Randf() - 1);
-                if (Terrain.Land.HeightAt(place.X, place.Z) > at.Level - 0.2f) Marks.Burn(StrikeMarks.Kind.Ash, place, 9 + 7 * GD.Randf(), at.Now, 75);
+                if (Terrain.Land.HeightAt(place.X, place.Z) > at.Level - 0.2f) Marks.Burn(StrikeMarks.Kind.Ash, place, 14 + 8 * GD.Randf(), at.Now, 110);
             }
         // Ash runs over the ground in front of it.
         if (thick > 0.3f)
@@ -68,8 +68,16 @@ public sealed partial class AshStrike(Terrain terrain, Effects effects) : Strike
             Vector3 heart = middle + new Vector3(GD.Randf() - 0.5f, 0, GD.Randf() - 0.5f) * wide * 0.7f;
             heart.Y = Math.Max(Terrain.Land.HeightAt(heart.X, heart.Z), at.Level);
             Effects.Glow(heart + Vector3.Up * 14, 46, new Color(1.8f, 0.42f, 0.08f), 0.55f);
-            Effects.Hammer(heart, 0.7f, heart.Y <= at.Level + 0.01f);
-            Shock.Send(heart, 0.05f);
+            Effects.Hammer(heart, 1.0f, heart.Y <= at.Level + 0.01f);
+            Shock.Send(heart, burst == 0 ? 0.30f : 0.10f);
+            // Its own lightning: from the rim of the funnel down to where it burst, and out over the land.
+            for (int k = 0; k < 4; k++)
+            {
+                float turn = GD.Randf() * Mathf.Tau;
+                Vector3 rim = middle + new Vector3(Mathf.Cos(turn) * wide, 0, Mathf.Sin(turn) * wide), foot = middle + new Vector3(Mathf.Cos(turn), 0, Mathf.Sin(turn)) * wide * (1.15f + 0.4f * GD.Randf());
+                foot.Y = Math.Max(Terrain.Land.HeightAt(foot.X, foot.Z), at.Level);
+                Effects.Lightning(rim with { Y = ground + high * 0.95f }, foot + Vector3.Up * 0.5f, 1.5f, 3);
+            }
             if (heart.Y > at.Level + 0.3f) Plumes.Fire(heart, 2.2f, 30);
         }
         Dazzle = 0.35f * inside;

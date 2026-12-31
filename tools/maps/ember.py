@@ -464,10 +464,10 @@ WEAK = ["The wall fell towards the floor of the crater in the south. At Ebb it i
 
 
 def plan(w, r, h, kind):
-    out = {"title": "Ember Island", "about": "An island around a crater. In low water a black beach runs all the way round.",
+    out = {"title": "Ember Island", "about": "An island around a crater. At low water a black beach runs all the way round.",
            "wet": True, "starts": [{k: s[k] for k in ("land", "sea", "harbour", "front")} | {"landReach": 42, "seaReach": 24} for s in STARTS], "vents": [], "salvage": [], "bridges": [],
            "forts": [{k: v for k, v in f.items() if k != "breaches"} | {"breaches": f["breaches"], "weak": {"place": f["breaches"][0], "opens": "Ebb", "how": how}} for f, how in zip(r["forts"], WEAK)],
-           "lands": [["Black beach", "A road around the island in low water. The sea covers it in high water."], ["Crater floor", "Tanks cross it in low water. Ships come through the gorge in high water."], ["Crater ledge", "Dry at every tide. It joins the four passes."], ["Lava ridges", "Nobody gets up there."], ["Woods", "They hide units. Slow, and no hovercraft."], ["Fortresses", "Each has a gap in its wall that opens in low water."]]}
+           "lands": [["Black beach", "A road around the island at low water. The sea covers it at high water."], ["Crater floor", "Tanks cross it at low water. Ships come through the gorge at high water."], ["Crater ledge", "Dry at every tide. It joins the four passes."], ["Lava ridges", "Nobody can climb them."], ["Woods", "They hide units. Slow, and no hovercraft."], ["Fortresses", "Each has a gap in its wall that opens at low water."]]}
     find = Finder(w, r, h, kind, out, STARTS, soft=("forest",))
     # The first hovercraft goes on from the home vent to what it sees there. So that lies on the side of the own beach on every start, else some find their salvage two minutes late.
     beach = [(275, 815), (759, 253), (1069, 347), (1657, 903), (1707, 1209), (1177, 1711), (867, 1647), (303, 1143)]

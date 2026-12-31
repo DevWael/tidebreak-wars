@@ -1,27 +1,13 @@
-Winter with a chimney. Ships near it stop.
+Black Ice has {black-ice.health} health, more than any other ship, for only {black-ice.cost}. It's one of the best buys in the game: in matches between computers it destroyed well over twice what it costs.
 
-## What it is
+Enemy ships within 42 m of it ice up. They get slower, and after about seven seconds they're stuck for three and a half. They can still shoot while they're stuck, so the ice won't protect your other ships.
 
-Blue ice grows out of its deck, taller than the bridge. It grows on others, too: every enemy ship near it gets slower and then stands fast. It can still shoot, but it goes nowhere.
+## Getting close
 
-It has {black-ice.health} strength, more than any other ship of its size.
+At {black-ice.speed} it won't catch anything that doesn't want to be caught. Use it where the enemy has to come to you, or sail into a harbour mouth and sit there. Its ice lance is strong against ships at {black-ice.range} and quite good against tanks on the shore as well.
 
-## How to use it
+Boats like the [[Coxswain]] and the [[Splinter]] suffer most, since they live by staying on the move. Hovercraft don't freeze.
 
-- Sail into the middle of the enemy fleet and stay there.
-- Let others shoot at what stands.
-- Close the mouth of a harbour with it.
+## What hurts it
 
-## What beats it and what it beats
-
-Small boats and hovercraft, whose only armour is their speed. Long guns that keep away, bombers and tanks on the shore beat it.
-
-## At low and at high water
-
-It stops when the water is gone. A narrow channel at low water is a good place: nobody can keep his distance.
-
-## Good together with
-
-- [[Groundswell]], which hits what cannot move.
-- [[Pike]].
-- [[Icebreaker]] for the shallow part.
+It has most to fear from submarines and aircraft. [[Moray|Morays]] fire from {moray.range}, just outside its own range except at high water, and it can't find them when they're submerged. [[Hammerhead|Hammerheads]] can hover over it for as long as they like. Take a [[Pike]] to listen for the first and a [[Bristler]] for the second.

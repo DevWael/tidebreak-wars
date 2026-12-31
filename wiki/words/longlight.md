@@ -1,32 +1,19 @@
-A lighthouse that went for a walk. There is only one.
+NATO's giant is a lighthouse sixty metres tall that walks. It takes a [[Deep Cradle]] for {deep-cradle.cost} and then {longlight.cost} for the Longlight itself, you only ever get one, and everybody on the map hears you start. It doesn't win the match by itself: in test matches between computers on Wadden Sea, the owner of a Longlight won a bit more than half the time.
 
-## What it is
+## The shield
 
-Sixty metres of white tower on four legs. Below are windows, a ring, a nest of drones, and on top the lamp. NATO built lighthouses where the sea was dangerous. Then the sea began to move further, and so did the lighthouse.
+It wakes with a full shield, which soaks up 3,200 damage before its {longlight.health} health is touched. In deep water the shield refills once nobody has hit it for five seconds. On dry ground it fades away completely within 30 seconds, whether anyone shoots or not.
 
-Its ray burns everything on one line, up to {longlight.range} away. Its drones strike further out. It is born in a [[Deep Cradle]], costs {longlight.cost}, and everybody hears when it takes its first step.
+That decides where you build the cradle and how you fight. Put the cradle close to deep water. Walk through the sea, shell what you can reach from there, and step back into it when the shield is gone. At high water the low ground counts as sea too.
 
-## Its special ability
+## Fighting with it
 
-The Great Light turns the lamp up. For eight seconds all enemies nearby shoot at nothing. Use it when many units have come close, because that is the one thing it does not like.
+The ray burns everything along a line of {longlight.range}, so it does best against tanks or ships coming straight at you. The drones on its back pick their own targets up to 95 m away. Turrets such as the [[Pillbox]] never get to fire if you keep your distance, and neither does the Soviet [[Domna]], whose slag flies {domna.range}.
 
-## How to use it
+Crowds are harder. A ray every three seconds can't deal with twenty squads of soldiers, so keep [[Riflemen]] on the shore and a few [[Strider|Striders]] around its feet, since those can follow it into the water. Its steps don't hurt your own units.
 
-- Walk where nothing else can walk: through the sea, along the coast.
-- Shoot at tanks and ships from far. Let nobody come under it.
-- Keep your army around its feet.
-- Go back into the sea when the shield is gone. Only there it comes back.
+Great Light is for when the crowd gets there anyway. For eight seconds nothing within 110 m can aim at you except another giant. That includes turrets, and you see every armed enemy in the circle. Use the time to kill the ones that matter or to walk away.
 
-## What beats it and what it beats
+## What falls off
 
-Tanks, ships, whole rows of them. Many small units at once are too many for one ray. Its parts can be shot off one by one: the lamp, the ring, the nest, a leg.
-
-## At low and at high water
-
-It walks everywhere. The sea is its home, and high water brings its shield everywhere.
-
-## Good together with
-
-- [[Lamplighter]] and [[Coxswain]] around it.
-- [[Riflemen]] and [[Strider]] against the small ones.
-- [[Shield Dome]] over the [[Deep Cradle]], before it is born.
+Different units shoot at different parts. Soldiers and ships go for a leg, and with one gone it limps at about half speed. Long guns aim at the lamp, aircraft at the drones, and tanks at the ring that makes the shield. Pull it back before the ring breaks, because no shield comes back without it.
