@@ -18,18 +18,17 @@ public partial class BuildingWork : Node3D
     private static readonly Dictionary<string, Thing[]> Things = new()
     {
         ["concord-hq"] = [new(What.Crane, new(10.5f, 1.7f, 8.5f), 2.4f, 0.8f), new(What.Fan, new(-6.9f, 6.2f, -1), Size: 1.1f), new(What.Fan, new(-6.9f, 6.2f, 2), Size: 1.1f), new(What.Beacon, new(9, 13.2f, -9))],
-        ["concord-hangar"] = [new(What.Crane, new(8.0f, 4.2f, 6.6f), 0.3f, 0.85f), new(What.Beacon, new(-2, 7.2f, 9))],
+        ["concord-hangar"] = [new(What.Crane, new(3.6f, 0.4f, -10.8f), 2.0f, 0.85f), new(What.Beacon, new(-2, 7.2f, 9))],
         ["concord-barracks"] = [new(What.Laundry, new(3, 5.1f, 2.3f)), new(What.Fan, new(2.2f, 5, -1.2f)), new(What.Fan, new(4.4f, 5, -1.2f))],
-        ["concord-power"] = [new(What.Beacon, new(3, 8.4f, -0.6f)), new(What.Beacon, new(-3, 8.4f, -0.6f))],
         ["concord-navalyard"] = [new(What.Crane, new(10, 2.6f, -4.5f), 3.4f, 1.15f), new(What.Crane, new(-9, 2.6f, 9), 0.6f, 0.85f), new(What.Beacon, new(-13, 15.4f, 0)), new(What.Beacon, new(13, 15.4f, 0))],
         ["concord-goldworks"] = [new(What.Crane, new(9, 2.9f, -1.2f), 0.4f, 0.8f), new(What.Beacon, new(-9.7f, 13.7f, -7.7f))],
         ["concord-oilworks"] = [new(What.Beacon, new(-6, 14.9f, -5))],
         ["concord-radar"] = [new(What.Beacon, new(0, 13.0f, 0))],
         ["concord-airfield"] = [new(What.Laundry, new(-17, 0.6f, 9), 1.57f, 0.8f)],
-        ["ironward-bastion"] = [new(What.Crane, new(9.2f, 10.9f, 8.4f), 0.7f, 0.95f), new(What.Laundry, new(-9, 10.9f, 8.6f), 0, 0.7f)],
+        ["ironward-bastion"] = [new(What.Crane, new(9, 0.6f, 12.6f), 0.9f, 1), new(What.Laundry, new(-9, 10.9f, 8.6f), 0, 0.7f)],
         ["ironward-furnace"] = [new(What.Fan, new(-3, 6.9f, 0.6f), Size: 1.2f), new(What.Fan, new(3, 6.9f, 0.6f), Size: 1.2f)],
         ["ironward-hall"] = [new(What.Laundry, new(-6.6f, 4.9f, 1.6f)), new(What.Laundry, new(6.8f, 5.4f, 3), 0, 0.8f)],
-        ["ironward-foundry"] = [new(What.Crane, new(12.8f, 7.9f, -8.6f), 2.2f, 1.25f)],
+        ["ironward-foundry"] = [new(What.Crane, new(12.6f, 0.6f, 9.2f), 0.9f, 1)],
         ["ironward-drydock"] = [new(What.Crane, new(9.2f, 3.0f, -5), 3.4f, 1.2f), new(What.Crane, new(9.2f, 3.0f, 9), 0.6f, 0.85f), new(What.Beacon, new(-13, 14.8f, 0)), new(What.Beacon, new(13, 14.8f, 0))],
         ["ironward-goldworks"] = [new(What.Crane, new(-10.4f, 0.5f, -1.4f), 0.4f, 0.95f)],
         ["ironward-oilworks"] = [new(What.Fan, new(-3, 7.0f, -4.6f), Size: 1.2f)],
@@ -119,7 +118,7 @@ public partial class BuildingWork : Node3D
             case What.Fan:
                 for (int n = 0; n < 4; n++) Box(new Basis(Vector3.Up, n * Mathf.Pi / 2) * new Vector3(0, 0.25f, 1.05f), new(2.1f, 0.5f, 0.12f), steel, 0, new Basis(Vector3.Up, n * Mathf.Pi / 2));
                 Box(new(0, 0.06f, 0), new(2, 0.1f, 2), black);
-                for (int n = 0; n < 4; n++) { var turn = new Basis(Vector3.Up, n * Mathf.Pi / 2); Box(turn * new Vector3(0, 0.36f, 0.5f), new(0.42f, 0.05f, 0.84f), cloth, 5, turn * new Basis(Vector3.Back, 0.35f)); }
+                for (int n = 0; n < 4; n++) { var turn = new Basis(Vector3.Up, n * Mathf.Pi / 2); Box(turn * new Vector3(0, 0.36f, 0.5f), new(0.42f, 0.05f, 0.84f), steel, 5, turn * new Basis(Vector3.Back, 0.35f)); }
                 Box(new(0, 0.38f, 0), new(0.3f, 0.14f, 0.3f), side, 5);
                 break;
             case What.Laundry:
@@ -134,7 +133,8 @@ public partial class BuildingWork : Node3D
                 break;
             case What.Beacon:
                 Box(new(0, 0.5f, 0), new(0.10f, 1, 0.10f), steel);
-                Box(new(0, 1.1f, 0), new(0.34f, 0.34f, 0.34f), black, 6);
+                foreach (float turn in (ReadOnlySpan<float>)[0, Mathf.Pi / 4]) Box(new(0, 1.08f, 0), new(0.20f, 0.26f, 0.20f), black, 6, new Basis(Vector3.Up, turn));
+                Box(new(0, 1.24f, 0), new(0.30f, 0.05f, 0.30f), steel);
                 break;
         }
         var data = new Godot.Collections.Array();

@@ -15,6 +15,7 @@ void vertex() {
 	int part = int(UV2.x + 0.5), stuff = int(UV.x + 0.5);
 	state = vec2(fog_of(MODEL_MATRIX[3].xyz).y, 0.0);
 	skin = stuff == 1 ? COLOR.rgb : STUFF[min(stuff, 5)];
+	if (part == 6) skin = vec3(0.22, 0.015, 0.010);
 	float angle = part == 5 ? INSTANCE_CUSTOM.z : INSTANCE_CUSTOM.x;
 	if (part == 2) VERTEX.y -= INSTANCE_CUSTOM.y;
 	else if (part == 3) VERTEX.y -= UV2.y * INSTANCE_CUSTOM.y;

@@ -158,7 +158,7 @@ public sealed class RiseModel
         if (face == 0)
         {
             if (IsBase(plate.Least, size, Box, wide)) { Set(plate, Rises.Spread, 0, 0.20f, middle with { Y = Box.Position.Y }, 0, 0.12f); return; }
-            if (IsHigh(size, tall)) { Set(plate, Rises.Push, 0.52f + 0.14f * luck, 0.24f, new Vector3(at.X, plate.Least.Y, at.Z), 0, size.Y + 0.4f); return; }
+            if (IsHigh(size, tall)) { Set(plate, Rises.Push, 0.28f + 0.16f * luck, 0.24f, new Vector3(at.X, plate.Least.Y, at.Z), 0, size.Y + 0.4f); return; }
             Set(plate, Rises.Grow, 0.22f + 0.56f * up + 0.12f * luck, 0.12f, at with { Y = plate.Least.Y }, 0, 0);
             return;
         }
