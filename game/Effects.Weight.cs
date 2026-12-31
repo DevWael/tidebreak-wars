@@ -8,7 +8,8 @@ public partial class Effects
     /// <summary>A cloud behind a wheel, in the colour of the ground there. On snow it is snow, out of mud fly clods, and in shallow water it is spray.</summary>
     /// <param name="going">How the vehicle drives, in m/s.</param>
     /// <param name="much">From 0 to 1.</param>
-    public void WheelDust(Vector3 place, Vector3 going, float size, float much, bool wet)
+    /// <param name="aside">Which way it is pressed out from under the hull, or nothing for what stays behind.</param>
+    public void WheelDust(Vector3 place, Vector3 going, float size, float much, bool wet, Vector3 aside = default)
     {
         if (!InView(place) || _random.NextSingle() > Calm) return;
         if (wet)
@@ -30,6 +31,6 @@ public partial class Effects
         // What hangs in the air is paler than the ground it comes from, or nobody would see it over that ground.
         dust = heavy ? dust : dust.Lerp(snow ? new Color(0.86f, 0.90f, 0.95f) : new Color(0.66f, 0.58f, 0.46f), snow ? 0.4f : near ? 0.38f : 0.22f);
         float thick = near ? 1.45f : 1;
-        Add(Kind.Smoke, place, going * 0.14f + Vector3.Up * Any(0.3f, 1.0f) + Around(0.7f), 0.5f * size, (0.9f + 0.9f * much) * size, Any(1.2f, 2.1f) + 0.8f * much, dust with { A = (0.15f + 0.20f * much) * thick }, brake: 1.3f, fly: 0.42f);
+        Add(Kind.Smoke, place, going * 0.14f + aside * Any(1.2f, 2.8f) + Vector3.Up * Any(0.2f, 0.8f) + Around(0.7f), 0.5f * size, (0.9f + 0.9f * much) * size, Any(1.2f, 2.1f) + 0.8f * much, dust with { A = (0.15f + 0.20f * much) * thick }, brake: 1.3f, fly: near ? 0.22f : 0.42f);
     }
 }

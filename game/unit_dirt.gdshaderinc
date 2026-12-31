@@ -27,7 +27,7 @@ vec3 dirtied(vec3 skin, vec3 at, vec3 way, vec4 dirt, float wet, float luck, flo
 	skin = mix(skin, mud_paint * mix(1.45, 0.90, wet) * (0.80 + 0.40 * grit), 0.90 * thick);
 	// Snow: lies on what looks up, with a soft edge, and packs between the wheels.
 	float cold = dirt.z * max(up * smoothstep(0.18, 0.50, dirt.z * 0.75 + 0.35 * rough - 0.06), 0.9 * smoothstep(0.30 + 0.7 * dirt.z, 0.05 + 0.5 * dirt.z, at.y + 0.6 * (rough - 0.5)));
-	cold = clamp(cold * 1.5, 0.0, 0.95) * (1.0 - 0.45 * mark);
+	cold = clamp(cold * 1.5, 0.0, 0.95) * (1.0 - 0.45 * mark) * mix(0.35, 1.0, smoothstep(0.004, 0.05, dot(skin, vec3(0.33)))); // the driver keeps his glass clear
 	skin = mix(skin, vec3(0.62, 0.68, 0.75) * (0.86 + 0.2 * fine_), cold);
 	// Water: dark and shining up to where it stood, and it runs down in streaks.
 	float run_down = down * 0.5 * smoothstep(0.55, 0.8, textureLod(paper_map, vec2(spot.x * 0.42, at.y * 0.03 + luck), 0.0).r + 0.12);
