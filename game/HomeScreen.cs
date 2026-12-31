@@ -100,7 +100,7 @@ public sealed partial class HomeScreen : Control
         left.Alignment = BoxContainer.AlignmentMode.Center;
         // Whoever has begun a match most likely wants to go on with it.
         War? war = Conquests.Current;
-        SaveEntry? newest = Game.Saves.Shelf.List().FirstOrDefault(s => s.Trouble == SaveTrouble.None && !s.Ended && s.Head!.Players.Count(p => p.Computer == null) < 2); // one with friends would go on without them. It is among the saved matches
+        SaveEntry? newest = Game.Saves.Shelf.List().FirstOrDefault(s => s.Trouble == SaveTrouble.None && !s.Ended && s.Head!.Friends == null); // one with friends would go on without them. It is among the saved matches
         if (newest is { Head: { } head })
         {
             GoesOnAt = head.Map;
