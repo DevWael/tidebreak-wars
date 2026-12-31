@@ -272,29 +272,34 @@ Four things from a played match: thirty ships in a bay looked like one heap, new
 
 Points for a hundred units: 100 for each hull inside another one and for each unit lost, 40 for less than a metre of air, in a fleet a little for bows that look everywhere, in a yard a little for mixed kinds and for everybody who cannot drive off.
 
-### Before
+![Before and now: a bay, a dock and the yard of a factory](../design/shots/drills-standing.jpg)
 
-| Drill | Units | Points | Inside | Tight | Air, m | Same way, % | Beside own kind, % | Gets out, % | Lost |
-|---|---|---|---|---|---|---|---|---|---|
-| Shoal when the sea comes | 30 | 74.0 | 0 | 3 | 1.3 | 8 | 33 | 0 | 21 |
-| Shoal when the sea comes | 12 | 50.0 | 0 | 0 | 2.6 | 11 | 50 | 0 | 6 |
-| New ships from a dock | 30 | 48.4 | 0 | 28 | 0.2 | 45 | 23 | 97 | 0 |
-| Fleet into a bay | 30 | 47.6 | 4 | 20 | 1.0 | 35 | 20 | 100 | 0 |
-| Fleet on the open sea | 30 | 45.2 | 0 | 26 | 0.5 | 47 | 30 | 100 | 0 |
-| New ships from a dock | 12 | 43.0 | 0 | 10 | 0.9 | 52 | 25 | 100 | 0 |
-| Ships one after the other | 12 | 42.4 | 0 | 11 | 2.2 | 71 | 25 | 92 | 0 |
-| Ships one after the other | 30 | 40.4 | 0 | 21 | 1.4 | 38 | 23 | 100 | 0 |
-| Fleet into a bay | 12 | 36.1 | 0 | 8 | 1.6 | 53 | 17 | 100 | 0 |
-| Yard of a factory | 30 | 33.0 | 0 | 0 | 1.9 | 23 | 20 | 70 | 0 |
-| Fleet on the open sea | 12 | 32.0 | 0 | 8 | 2.5 | 73 | 17 | 100 | 0 |
-| Gathering point | 30 | 29.0 | 0 | 0 | 1.7 | 79 | 37 | 67 | 0 |
-| Yard of a factory | 12 | 22.5 | 0 | 0 | 1.7 | 35 | 33 | 92 | 0 |
-| Gathering point | 12 | 20.0 | 0 | 0 | 2.1 | 88 | 33 | 100 | 0 |
-| Mixed vehicles to one place | 12, 30 | 0.0 | 0 | 0 | 1.7 | 31 to 55 | 37 to 50 | 87 to 100 | 0 |
+*Drawn from the drills. One colour is one kind, the point is the bow.*
 
-- **The shoal is worse than it looked.** A few vehicles take all level places with the room around them. The others find no free place, stand still beside dry ground, and drown.
-- **Ships** keep no room at all: places are dealt out by one size, and nothing pushes them apart once they lie.
-- **A yard** has air between hulls, but the kinds are mixed and a third cannot drive off.
+| Drill | Units | Points before | Now | What was wrong | How it is now |
+|---|---|---|---|---|---|
+| Shoal when the sea comes | 45 | 207 | 131 | 30 drowned | 7 drown. The dry top is full |
+| Shoal when the sea comes | 30 | 214 | 100 | 21 drowned | All live, hull against hull |
+| Shoal when the sea comes | 20 | 207 | 40 | 13 drowned | All live, no hull inside another one |
+| Shoal when the sea comes | 12 | 150 | 0 | 6 drowned | All live, 1.7 m of air |
+| New ships from a dock | 30 | 48.4 | 0 | 28 with less than 1 m of water between them | 4 m, all bows the same way |
+| Fleet into a bay | 30 | 47.6 | 0 | 4 inside another hull, 20 too close | Half lie in the bay in rows, half outside, and the mouth is free |
+| Fleet on the open sea | 30 | 45.2 | 0 | 26 too close | Rows, 4 m |
+| Ships one after the other | 30 | 40.4 | 0 | 21 too close | Rows, 4 m |
+| Yard of a factory | 30 | 33.0 | 0 | Kinds mixed, 30 % could not drive off | Rows by kind that look outward, everybody gets out |
+| Gathering point | 30 | 29.0 | 0 | The same | The same |
+| Mixed vehicles to one place, by an order | 30 | 0 | 0 | Nothing | Unchanged: an order means what it says |
+
+A unit that is lost counts for 300 points here, and a hull inside another one for 100. The first table that was sent around counted 100 for both.
+
+**What it does now** (`Wit.Parks`, `parks without=Parks` shows the old way):
+
+- **Berths** (`World.Berths.cs`). A ship gets a rectangle by its own length and width, with 4 m of water before the bow and 2.5 m beside it. Its bow looks the way of those who lie there already, or the way it came. The rows belong to the map, so ships from different orders share them.
+- **A full bay.** The next free berth is outside. Nobody anchors in water narrower than 40 m, nor 24 m before and behind it, or the others would be locked in. Only who is sent into a narrow water himself stays there.
+- **Whoever is pushed off his berth** drifts back without turning round. If somebody lies there, he takes the next free one.
+- **Transports** that go near a shore get no berth: they are sent there to land or fetch somebody.
+- **Rows in the yard** (`World.Yards.cs`). What comes out of a factory stands in rows of one kind, eight in a row, with a lane of 7 m straight out of the door. With a gathering point the rows begin there. Soldiers and aircraft do as before.
+- **When the sea comes** a unit looks for a free level place, as before. If there is none, it takes any dry place with some room, on a slope too, and in the end a tighter one. Before, it found nothing, stood still and drowned a few metres from dry ground.
 
 ## The drills
 
