@@ -86,12 +86,16 @@ public partial class SelfTest
         int[] guns = Put("halberd", Battle.Player, 3, 34);
         await Skip(0.5);
         Choose(guns);
+        Vector3 wall = new(house.X / 1000f, 0, house.Y / 1000f);
+        float dark = battle.Ground.Around.SkyAt(wall);
         await Click(Roof(), MouseButton.Right, ctrl: true);
         for (int n = 0; n < 80 && !world.IsRuin(house.Index); n++) await Skip(0.5);
         await Frames(6);
         Check("Ctrl and a click: tanks bring it down", world.IsRuin(house.Index) && battle.Now.Houses[house.Index].Ruin, $"{world.Houses[house.Index]}");
         Shoot("houses-falls");
         await Skip(6);
+        for (int n = 0; n < 200 && !battle.Ground.Around.Rests; n++) await Frames(1); // it is put together beside the drawing
+        Check("where it stood the ground sees the sky again", dark < 0.8f && battle.Ground.Around.SkyAt(wall) > dark + 0.15f, $"{dark:F2}, then {battle.Ground.Around.SkyAt(wall):F2}");
         foreach (int i in Enumerable.Range(0, world.Count)) if (world.Alive[i] && world.Kind[i] == Mover.Foot && world.Team[i] == 0) Away(i);
         int[] late = Put("riflemen", Battle.Player, 1, 18);
         await Skip(0.3);
