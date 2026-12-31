@@ -249,6 +249,7 @@ public sealed partial class Builder
     /// <summary>Looks for a place around the middle of the base, a few each time, and goes on further out the next time.</summary>
     private void PlaceReady()
     {
+        NoteVents();
         if (PlacesMany) { PlaceAll(); return; }
         // A new command structure comes before everything else that waits.
         foreach (Job job in Me.Queue.Where(j => j.Ready).OrderBy(j => j.Type == _command ? 0 : 1).ToArray())
@@ -359,7 +360,6 @@ public sealed partial class Builder
             return;
         }
         CountSkies();
-        NoteVents();
         if (_world.Tick < _restUntil) return;
         int maker = _match.MakerFor(_player, _plant);
         if (maker < 0) return;

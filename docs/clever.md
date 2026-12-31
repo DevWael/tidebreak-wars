@@ -14,6 +14,7 @@ What was wanted stands in [next/clever.md](next/clever.md). First we looked at w
 | It sees that it has won, and then it does not wait any more ([middle-game.md](middle-game.md)) | 0.27 | a decided match ends sooner |
 | Two friends of Easy and Medium take an enemy each; from Hard on they strike together ([below](#against-a-team-028)) | 0.28 | two against two is not lost by one alone |
 | It places everything that is ready, with ordinary money too | 0.29 | strength on maps with more than two starts |
+| It leaves a place alone for a while where an extractor fell before it had paid for itself | 0.30 | strength |
 
 Each one can be left out by itself (`Thought` in `src/Rules/Builder.Thoughts.cs`), and that is how it was measured: the same matches with and without.
 
@@ -36,13 +37,13 @@ From 50 matches of Admiral against Admiral on Wadden Sea (22), Nile Delta (18), 
 | 11 | Raided extractors, refineries and trucks only, never power | reading the code | Tried, and went out again: no result changed |
 | 12 | Let engineers stand in the fire: helpers at home are 1 to 8 % of all losses | Nile Delta 22, minute 10: 7 Sappers | Tried, and went out again: it lost |
 | 13 | Never drew the enemy away before it came | reading the code | Back in 0.23 (Feints) |
-| 14 | Lost extractors far out: 4 to 10 % of all losses | Nile Delta 61, minute 15: 4 at once | Open |
+| 14 | Lost extractors far out: 4 to 10 % of all losses | Nile Delta 61, minute 15: 4 at once | Half of it repaired in 0.30 (Shuns) |
 | 15 | Two Colossi alone among enemies, for 11,200 | Wadden Sea 9, minute 20 | Open |
 | 16 | 44 Fledglings and 5 Simurghs for 1,500 | Storm Coast 6, minute 37 | Open |
 | 17 | 16 Wrens lost at one place within a minute | Wadden Sea 9, minute 18 | Open |
 | 18 | Five Groundswells lost in the harbour for nothing | Storm Coast 5, minute 36 | Open |
 | 19 | 7,000 lying idle on average through the whole match | Storm Coast 4 | Repaired in 0.29 where a finished building blocked the others (Places) |
-| 20 | Five trucks lost at one base | Great Delta 2, minute 53 | Open |
+| 20 | Five trucks lost at one base | Great Delta 2, minute 53 | Looked at again: all trucks are 0.5 to 0.6 % of all losses on the large coasts. Left as it is |
 
 ## It builds against what it has seen
 
@@ -236,6 +237,19 @@ Hard and Admiral, on maps with more than two starts (`Places` 512). A computer p
 - **Why it waited so long:** in 0.27 four to ten times as many matches stayed open with it. That was counted with two players on opposite places, 1,250 to 1,600 m apart. The game puts them on neighbouring ones, 480 to 610 m apart, and there it does not happen.
 - **It costs no time:** eight Admirals with ordinary money, 25 minutes: 99 % of all ticks under 5.6 ms with it and 6.6 ms without, and no new long ones.
 - **Not counted:** maps with many players and teams, and how the ten countries stand with it.
+
+## Extractors that never pay for themselves (0.30)
+
+Hard and Admiral (`Shuns` 1024, `Builder.Vents.cs`). An extractor pays for itself in two minutes. Of the 90 that fall in a match of two Admirals on Storm Coast or Great Delta, 47 to 51 fell sooner, nearly all of them where one had fallen less than three minutes before: whoever shot the first one still stood there. Besides, one was ordered because some free place was safe, and then it was put on the nearest one, safe or not.
+
+Now a place where one did not pay for itself is left alone for two minutes, and no place is taken where it knows of enemies. Whoever has no extractor at all takes what there is.
+
+| | Storm Coast | Great Delta |
+| --- | --- | --- |
+| Fell before it had paid, a match (10 matches each, Admiral) | 47 before, 26 now | 51 before, 19 now |
+| With it against without it, 120 new matches each | Admiral 57.5 % ± 2.6 | Hard 56.2 % ± 3.4 |
+
+Whether as many matches end with it is being counted.
 
 ## Tried, and out again
 
