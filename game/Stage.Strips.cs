@@ -46,6 +46,8 @@ public partial class Stage
         // Flat dry ground with room, not in a base.
         int Field()
         {
+            string on = Option("on", ""); // the ground he has to stand on, with less room then: --on=snow, --on=sand
+            if (on != "") return Enumerable.Range(map.Width * 14, map.Cells - map.Width * 28).First(c => c % map.Width > 24 && c % map.Width < map.Wide - 45 && !map.InBase(0, c, 12) && Enumerable.Range(-2, 24).All(n => GroundKind.All[map.Kind[c + n]].Id == on && map.CanPark(Mover.Foot, c + n) && map.Ground[c + n] > 2000 && !map.Hides(c + n)));
             for (int cell = map.Width * 14; cell < map.Cells - map.Width * 14; cell += 3)
             {
                 if (cell % map.Width < 24 || cell % map.Width > map.Wide - 45 || map.InBase(0, cell, 12) || map.InBase(1, cell, 12)) continue;
@@ -99,7 +101,7 @@ public partial class Stage
             GetViewport().Disable3D = true;
             if (scene == "rest") await Frames(Option("after", "20").ToInt() * 15);
             if (scene is "wade") { Give(one, OrderKind.Move, start + 22); await Frames(30); }
-            if (scene is "home") { Give(two, OrderKind.Move, start - 20 - 5 * map.Width); await Frames(20); }
+            if (scene is "home") { Give(two, OrderKind.Move, start - 20 - 5 * map.Width); for (int n = 0; n < 150 && !Enumerable.Range(0, battle.Now.Figures[one]).Any(m => battle.DoesNow(one, m) == "wave"); n++) await Frames(1); }
             if (scene is "fight")
             {
                 Calm(two);

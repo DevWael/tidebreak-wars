@@ -136,7 +136,7 @@ public partial class UnitModels
         double rests = _clock - man.Since;
         if (!all.Knows("easy")) return chance < 0.30f ? all.Has("look") : chance < 0.45f ? all.Has("fiddle") : "idle";
         if (man.Does == "sit") return chance < 0.25f ? "get_up" : "sit";
-        if (Cold && all.Knows("stamp") && chance < 0.35f) return "stamp";
+        if (Cold && all.Knows("stamp") && chance < 0.5f) return "stamp";
         chance = Random.Shared.NextSingle();
         if (rests > 10 && all.Knows("sit") && Own(unit, n, 7) < 0.5f && chance < 0.22f) return "sit_down";
         if (all.Knows("smoke") && Own(unit, n, 8) < 0.45f && chance < 0.45f) return "smoke";
