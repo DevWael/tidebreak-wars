@@ -124,7 +124,7 @@ public partial class Battle
                 BreakHouse(number, at);
                 for (int n = 0; n < 8; n++) _effects.Whirl(at + new Vector3(Random.Shared.NextSingle() * 14 - 7, -4 * Random.Shared.NextSingle(), Random.Shared.NextSingle() * 14 - 7));
                 _effects.Explode(at - Vector3.Up * 3, 1.8f);
-                _terrain.Trails.Stain(at, 9, false, 230);
+                _terrain.Trails.Stain(at, 8, false, 110);
                 _sounds.PlayAt("explode", at);
                 _sounds.PlayAt("fall", at);
                 _sounds.Excite(0.2f);

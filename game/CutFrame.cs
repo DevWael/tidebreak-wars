@@ -25,21 +25,27 @@ internal sealed class CutFrame
     private readonly Random _dice;
     private Vector3 _least, _most;
     private int _piece;
-    private float _stuff;
+    private float _stuff, _coarse;
 
     private float Any(float from, float to) => from + (to - from) * _dice.NextSingle();
 
     /// <param name="shell">The triangles of walls and roofs, without masts and moving parts.</param>
     /// <param name="first">The number of the first piece that is made here.</param>
-    public CutFrame(Aabb box, List<(Vector3 A, Vector3 B, Vector3 C)> shell, int first)
+    /// <param name="room">So many triangles it may have at most. If they are not enough, there are fewer columns and larger stones.</param>
+    public CutFrame(Aabb box, List<(Vector3 A, Vector3 B, Vector3 C)> shell, int first, int room)
     {
         (_box, _dice) = (box, new Random(shell.Count));
         _grid = Math.Max(0.4f, Math.Max(box.Size.X, box.Size.Z) / 64);
         (_wide, _deep) = ((int)(box.Size.X / _grid) + 2, (int)(box.Size.Z / _grid) + 2);
         _high = new float[_wide * _deep];
         foreach ((Vector3 a, Vector3 b, Vector3 c) in shell) Cover(a - box.Position, b - box.Position, c - box.Position);
-        MakeFrame(first);
-        MakeHeap();
+        for (_coarse = 1; ; _coarse *= 1.2f)
+        {
+            MakeFrame(first);
+            MakeHeap();
+            if (Corners.Count / 3 <= room || _coarse > 2.4f) return;
+            foreach (System.Collections.IList list in (System.Collections.IList[])[Points, Normals, Shade, Pieces, Corners, Cuts]) list.Clear();
+        }
     }
 
     /// <summary>A triangle, seen from above.</summary>
@@ -78,7 +84,7 @@ internal sealed class CutFrame
     private void MakeFrame(int first)
     {
         float tall = _box.Size.Y, inset = Math.Min(0.9f, 0.08f * Math.Min(_box.Size.X, _box.Size.Z));
-        int across = Math.Clamp((int)MathF.Round(_box.Size.X / 4.4f), 2, 6), along = Math.Clamp((int)MathF.Round(_box.Size.Z / 4.4f), 2, 6);
+        int across = Math.Clamp((int)MathF.Round(_box.Size.X / 4.4f / _coarse), 2, 6), along = Math.Clamp((int)MathF.Round(_box.Size.Z / 4.4f / _coarse), 2, 6);
         float X(int n) => inset + (_box.Size.X - 2 * inset) * n / across;
         float Z(int n) => inset + (_box.Size.Z - 2 * inset) * n / along;
         var high = new float[across + 1, along + 1];
@@ -156,7 +162,7 @@ internal sealed class CutFrame
     {
         Begin();
         _stuff = Heap;
-        float wide = Math.Max(_box.Size.X, _box.Size.Z), tall = _box.Size.Y, hill = Math.Clamp(0.11f * tall + 0.35f, 0.6f, 2.6f), step = Math.Clamp(wide / 15, 0.7f, 2.1f), over = step * 0.9f;
+        float wide = Math.Max(_box.Size.X, _box.Size.Z), tall = _box.Size.Y, hill = Math.Clamp(0.11f * tall + 0.35f, 0.6f, 2.6f), step = Math.Clamp(wide / 15, 0.7f, 2.1f) * _coarse, over = step * 0.9f;
         int across = (int)((_box.Size.X + 2 * over) / step) + 2, along = (int)((_box.Size.Z + 2 * over) / step) + 2;
         var ground = new Vector3[across, along];
         for (int x = 0; x < across; x++)

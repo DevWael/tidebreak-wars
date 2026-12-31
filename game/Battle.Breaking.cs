@@ -302,7 +302,7 @@ public partial class Battle
             Transform3D where = StandsOf(thing);
             Breakage.Look look = LookOf(thing);
             var scene = new Collapse.Scene(look.Cut is { } cut && cut.Box.Size.Y > 1.4f * Math.Min(cut.Box.Size.X, cut.Box.Size.Z) && cut.Box.Size.Y * thing.Size > 7 ? Ruin.Topple : Ruin.Fold, where, default, (_, at) => at, _terrain.Land.HeightAt, WaterLevel, middle + _plumes.Around(20), house * 31 + (int)thing.X);
-            _breakage.Break(look, scene, new Color(0.85f, 0, 0), RuinStays, 2, tag: _bricks);
+            _breakage.Break(look, scene, new Color(0.112f, 0, 0), RuinStays, 2, tag: _bricks);
         }
         float high = 5;
         _plumes.Scatter(middle, 4, 9, 26, new Color(0.42f, 0.30f, 0.23f), 0.42f);
@@ -315,7 +315,7 @@ public partial class Battle
         Skirt(foot, 8, dust, 1.3f, 14);
         _plumes.Pillar(foot + Vector3.Up * 2, 1.7f, 40, 0.7f, 1.4f, 7);
         for (int n = 0; n < 4; n++) _plumes.Fire(foot + new Vector3(Mathf.Sin(n * 2.4f) * 4.5f, 0.8f, Mathf.Cos(n * 2.4f) * 4.5f), _plumes.Any(1.4f, 2.6f), _plumes.Any(24, 50), 0, 1.6f + n * 0.3f);
-        Scars.Burn(foot, 12, 170);
+        Scars.Burn(foot, 10, 85);
     }
     private Remains _bricks => _ofHouses ??= new Remains(Match.World.Types[Match.World.Types.Find("barracks")], new Collapse.Scene(Ruin.Fold, Transform3D.Identity, default, (_, at) => at, _terrain.Land.HeightAt, 0, default, 0), false);
     private Remains? _ofHouses;
