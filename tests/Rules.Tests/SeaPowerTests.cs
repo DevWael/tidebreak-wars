@@ -88,7 +88,7 @@ public class SeaPowerTests
                 (int tick, Command order) = (match.Log[seen].Tick, match.Log[seen].Command);
                 foreach (int id in order.Units)
                 {
-                    if (match.World.SlotOf(id) is not (>= 0 and var i) || match.World.Kind[i] != Mover.Ship || match.World.TypeOf(i).Dives > 0) continue; // a submarine hunts alone: it goes out when it hears somebody and home when it lost him
+                    if (match.World.SlotOf(id) is not (>= 0 and var i) || match.World.Kind[i] != Mover.Ship) continue;
                     if (order.Kind is OrderKind.Move or OrderKind.Retreat) home[id] = tick;
                     else if (order.Kind == OrderKind.AttackMove) { sent++; if (home.Remove(id, out int called) && tick - called < 30 * Tide.TicksPerSecond) { turns[id] = turns.GetValueOrDefault(id) + 1; when += $" {id}: {called / 20.0:F0} and {tick / 20.0:F0} s,"; } }
                 }
