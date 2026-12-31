@@ -25,6 +25,7 @@ internal static class ParkDrill
     public static readonly (string Name, string What)[] All =
     [
         ("open", "A fleet to one place on the open sea, in one order"),
+        ("attack", "The same fleet with an attack-move: it arrives close together, and finds room when all is quiet"),
         ("trickle", "The same fleet, each ship by its own order to the same place, as when they come from a dock"),
         ("bay", "Into a bay of 78 by 74 m, each by its own order"),
         ("dock", "Twelve new ships from a dock in the bay, one every eight seconds, all to one gathering point"),
@@ -45,17 +46,17 @@ internal static class ParkDrill
 
     public static ParkResult Run(string name, int count, Wit without = Wit.None, Action<World>? watch = null)
     {
-        bool sea = name is "open" or "trickle" or "bay" or "dock", shoal = name == "shoal";
+        bool sea = name is "open" or "attack" or "trickle" or "bay" or "dock", shoal = name == "shoal";
         var world = new World(3, 200, WorldSettings.WithBases, map: DrillGround.New(shoal ? SeaSpeed.Normal : SeaSpeed.LowWater));
         world.OpenEyes(mapKnown: true, light: true);
         for (int p = 0; p < world.Wits.Length; p++) world.Wits[p] &= ~without;
         string[] kinds = sea ? _fleet : shoal ? _wet : _made;
         var units = new List<int>();
         int factory = -1;
-        (int X, int Y) goal = name switch { "open" or "trickle" => (60, 240), "bay" or "dock" => (231, 240), "field" => (90, 48), "yard-point" => (75, 60), "shoal" => (DrillGround.ShoalX, DrillGround.ShoalY), _ => (45, 42) };
+        (int X, int Y) goal = name switch { "open" or "attack" or "trickle" => (60, 240), "bay" or "dock" => (231, 240), "field" => (90, 48), "yard-point" => (75, 60), "shoal" => (DrillGround.ShoalX, DrillGround.ShoalY), _ => (45, 42) };
         void Run_(int ticks) { for (int n = 0; n < ticks; n++) { world.Step(); watch?.Invoke(world); } }
         int Add(int n, int x, int y) { int i = world.Add(world.Types.Find(kinds[n % kinds.Length]), 0, DrillGround.At(x, y), quietly: true); units.Add(i); return i; }
-        void Send(params int[] who) => world.Give(new Command(0, OrderKind.Move, DrillGround.At(goal.X, goal.Y), -1, [.. who.Select(world.IdOf)]));
+        void Send(params int[] who) => world.Give(new Command(0, name == "attack" ? OrderKind.AttackMove : OrderKind.Move, DrillGround.At(goal.X, goal.Y), -1, [.. who.Select(world.IdOf)]));
         if (name is "yard" or "yard-point" or "dock")
         {
             string house = name == "dock" ? "naval-yard" : "war-hangar";
@@ -84,7 +85,7 @@ internal static class ParkDrill
         {
             for (int n = 0; n < count; n++) Add(n, name == "bay" ? 290 + n % 4 * 7 : 22 + n % 3 * 8, sea ? 215 + n / 4 * 6 : 20 + n * 2);
             Run_(5 * Second);
-            if (name == "open") Send([.. units]); else foreach (int i in units) { Send(i); Run_(Second); }
+            if (name is "open" or "attack") Send([.. units]); else foreach (int i in units) { Send(i); Run_(Second); }
         }
         Run_((shoal ? 40 : 90) * Second);
         return Measure(world, name, units, goal, factory);
@@ -109,7 +110,7 @@ internal static class ParkDrill
             wide = Math.Max(wide, Math.Sqrt(Math.Pow(world.X[i] - goal.X * Map.CellSize, 2) + Math.Pow(world.Y[i] - goal.Y * Map.CellSize, 2)) / 1000);
         }
         double n = Math.Max(1, here.Length);
-        return new ParkResult(name, name is "open" or "trickle" or "bay" or "dock" ? "fleet" : "vehicles", all.Count, inside, tight, air / n, 100 * Math.Sqrt(cos * cos + sin * sin) / n, 100 * same / n, Reached(world, here, goal, factory), all.Count - here.Length, wide);
+        return new ParkResult(name, name is "open" or "attack" or "trickle" or "bay" or "dock" ? "fleet" : "vehicles", all.Count, inside, tight, air / n, 100 * Math.Sqrt(cos * cos + sin * sin) / n, 100 * same / n, Reached(world, here, goal, factory), all.Count - here.Length, wide);
     }
 
     /// <summary>Millimetres between two hulls, below zero when one is inside the other.</summary>

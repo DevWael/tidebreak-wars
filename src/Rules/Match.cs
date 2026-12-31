@@ -60,7 +60,7 @@ public sealed partial class Match
         World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan)) { Sky = new WeatherClock(setup.Weather, setup.Seed, map.Plan.Id), Day = new DayClock(setup.Hour) };
         World.MoneyIsFree = UnlimitedMoney;
         if (MissionPlan != null) Array.Fill(World.Wits, Wit.All & ~(Wit.Room | Wit.Musters | Wit.HelpsFar | Wit.Shelters | Wit.LeavesFire | (MissionPlan.IsSharp ? Wit.Queues : 0))); // missions are laid out by hand, and some became harder with it: docs/battle-look.md, docs/player.md, docs/veteran.md
-        if (MissionPlan is { } laid) for (int p = 1; p < Players.Length; p++) if (p != laid.Friend) World.Wits[p] &= ~Wit.Parks; // whom the story moves goes right to where the story says: eight boats and the last one lie at one quay in The Last One Home
+        if (MissionPlan is { } laid) for (int p = laid.IsSharp ? 0 : 1; p < Players.Length; p++) if (p != laid.Friend || laid.IsSharp) World.Wits[p] &= ~Wit.Parks; // whom the story moves goes right to where the story says: eight boats and the last one lie at one quay in The Last One Home
         for (int p = 0; p < Players.Length; p++) if (setup.Players[p].Computer != null) (World.Wits[p], Players[p].Purse) = (World.Wits[p] & ~Wit.Closes, Purse.Everybody); // both rules cost computers matches on Storm Coast: docs/arrive-together.md
         int vents = World.Map.Vents.Length;
         (Owner, Taker, Capture, Contested) = (new int[vents], new int[vents], new int[vents], new bool[vents]);
