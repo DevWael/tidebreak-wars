@@ -104,11 +104,13 @@ public partial class Battle
         int target = Now.Aim[i];
         (float high, float outward) = _buildings.LampOf(type);
         bool aims = target >= 0 && target < Now.Count && Now.Alive[target];
+        (Vector3 At, float Way)? own = type.Role is Role.Turret or Role.AntiAir or Role.Defence ? _buildings.LightOn(i, type) : null;
         for (int n = 0; n < (type.Role == Role.Command && !aims ? 2 : 1); n++)
         {
-            float heading = aims ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : i * 2.4f + n * Mathf.Pi + 1.1f * Mathf.Sin(now * 0.33f + i * 1.7f + n), far = aims ? Math.Min(90, place.DistanceTo(Now.Place[target]) + 14) : 46 + 6 * Mathf.Sin(now * 0.21f + i);
+            float heading = aims ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : own is { } mounted ? mounted.Way + 0.12f * Mathf.Sin(now * 0.4f + i) : i * 2.4f + n * Mathf.Pi + 1.1f * Mathf.Sin(now * 0.33f + i * 1.7f + n), far = aims ? Math.Min(90, place.DistanceTo(Now.Place[target]) + 14) : 46 + 6 * Mathf.Sin(now * 0.21f + i);
             var way = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
             Vector3 foot = place + way * reach * 0.6f, lamp = place + way * reach * outward + Vector3.Up * (Math.Max(place.Y, level) - place.Y + high), end = foot + way * far * 0.75f;
+            if (own is { } carried) lamp = carried.At;
             night.Cone(foot, heading, far, far * 0.42f, White * 1.0f);
             if (aims && Now.Kind[target] == Mover.Air) end = Now.Place[target];
             else end.Y = Math.Max(_terrain.Land.HeightAt(end.X, end.Z), level);
