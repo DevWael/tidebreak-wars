@@ -24,6 +24,7 @@ public partial class Battle
         Shock.Fresh.Clear();
         for (int n = _blows.Count - 1; n >= 0; n--) if (!Runs(_blows[n], delta)) _blows.RemoveAt(n);
         GoesDark();
+        DrawStorm(delta);
         CloseClouds();
         if (_ashfalls.Count > 0 && delta > 0) AshFalls(delta);
     }

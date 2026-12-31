@@ -71,6 +71,20 @@ public partial class Battle
     // ---- The sea ----
 
     /// <summary>
+    /// How high the sea is drawn, in m. It is the sea of the rules, except in the last seconds before it is full: then it draws back from the shores first, the
+    /// flats lie bare and wet, and it comes back with the great wave. Only for the eye, and by the tick alone, so ships, docks and every replay agree about it.
+    /// </summary>
+    internal static float SeaAt(SeaClock tides, int tick) => tides.Level(tick) / 1000f - DrawnBack(tides, tick);
+
+    private static float DrawnBack(SeaClock tides, int tick)
+    {
+        const float most = 1.7f;
+        if (tides.Still || tides.Phase(tick) != TidePhase.Rising) return 0;
+        float left = tides.TicksUntil(TidePhase.Flood, tick) / (float)Tide.TicksPerSecond;
+        return left > 24 ? 0 : most * Mathf.SmoothStep(24, 13, left) * Mathf.SmoothStep(0.2f, 7, left);
+    }
+
+    /// <summary>
     /// The sea does not only get deeper: rollers run in over the flats as long as it rises, and with the last of them it breaks on every shore at once,
     /// in the moment in which it is full.
     /// </summary>
@@ -93,6 +107,7 @@ public partial class Battle
             {
                 float left = Tides.TicksUntil(TidePhase.Flood, Now.Tick) / (float)Tide.TicksPerSecond, high = Mathf.Clamp(WaterLevel / 0.5f, 0, 1);
                 rush = Mathf.Max(0.48f * high, Mathf.SmoothStep(28, 9, left));
+                rush *= 1 - 0.45f * DrawnBack(Tides, Now.Tick) * Mathf.SmoothStep(8, 13, left); // the breath before it: no roller comes in
                 if (left < runs) wave = 3.3f * left / runs;
                 if (left < TideWall.Runs && left > 4 && !_great.Walled) { _great.Walled = true; BuildWall(left); }
                 if (left < 1.4f && !_great.Broke) { _great.Broke = true; WaveStrikes(left); if (NearestShore() is { } shore) _sounds.PlayAt("wave", shore, softer: 2, rest: 20); }
@@ -107,6 +122,7 @@ public partial class Battle
         float Surge(float from, float part) => up < from ? 0 : part * Mathf.SmoothStep(-0.3f, 2.2f, up - from) * Mathf.SmoothStep(8.5f, 2.4f, up - from);
         _terrain.RunUp = Highest * Math.Max(Surge(0, 1), Math.Max(Surge(9, 0.55f), Surge(17, 0.35f)));
         (_terrain.Swept, _terrain.Fresh) = up < 0 ? (0, 0) : (Highest * Mathf.SmoothStep(-0.3f, 2.2f, up), Mathf.SmoothStep(85, 45, up));
+        if (up < 0 && DrawnBack(Tides, Now.Tick) is > 0 and var bare) (_terrain.Swept, _terrain.Fresh) = (bare, 1); // what it leaves is wet
         _terrain.Rush = rush;
         _terrain.LastWave = wave;
         const float fastest = 0.045f; // m in a second
@@ -119,19 +135,20 @@ public partial class Battle
     /// <summary>The great wave comes to the shore next to the view, straight from where the sea is deepest. There is none where the player sees no shore.</summary>
     private void BuildWall(float left)
     {
-        if (NearestShore() is not { } shore) return;
+        float full = Tides.Level(Now.Tick + (int)(left * Tide.TicksPerSecond) - 1) / 1000f; // the sea has drawn back now
+        if (NearestShore(full) is not { } shore) return;
         var inland = Vector3.Zero;
         for (int n = 0; n < 24; n++)
         {
             var way = new Vector3(Mathf.Sin(n * Mathf.Tau / 24), 0, Mathf.Cos(n * Mathf.Tau / 24));
-            foreach (float far in (ReadOnlySpan<float>)[25, 50, 80, 110]) inland += way * Math.Clamp(BedAt(shore.X + way.X * far, shore.Z + way.Z * far) - WaterLevel, -4, 1.5f);
+            foreach (float far in (ReadOnlySpan<float>)[25, 50, 80, 110]) inland += way * Math.Clamp(BedAt(shore.X + way.X * far, shore.Z + way.Z * far) - full, -4, 1.5f);
         }
         if (inland.Length() < 6) return; // water or land on all sides
         inland = inland.Normalized();
         Vector3 deep = shore - inland * 70;
-        if (BedAt(deep.X, deep.Z) > WaterLevel - 1) return;
+        if (BedAt(deep.X, deep.Z) > full - 1) return;
         _great.Wall?.QueueFree();
-        AddChild(_great.Wall = new TideWall(_terrain, shore, inland, _clock + left, WaterLevel));
+        AddChild(_great.Wall = new TideWall(_terrain, shore, inland, _clock + left, Tides.Level(Now.Tick + (int)(left * Tide.TicksPerSecond) - 1) / 1000f));
     }
 
     /// <summary>The last wave strikes: the sea stands up along the shores around the view, throws earth and driftwood on land, and what it has reached stays wet and brown.</summary>
@@ -167,13 +184,13 @@ public partial class Battle
     }
 
     /// <summary>The edge of the water that is next to the middle of the view, or null when the player looks at dry land or the open sea.</summary>
-    private Vector3? NearestShore()
+    private Vector3? NearestShore(float? level = null)
     {
         for (float far = 0; far <= 90; far += 15)
             for (int n = 0; n < 8; n++)
             {
                 Vector3 at = _focus + new Vector3(Mathf.Sin(n * Mathf.Pi / 4), 0, Mathf.Cos(n * Mathf.Pi / 4)) * far;
-                if (Math.Abs(BedAt(at.X, at.Z) - WaterLevel) < 1) return at with { Y = WaterLevel };
+                if (Math.Abs(BedAt(at.X, at.Z) - (level ?? WaterLevel)) < 1) return at with { Y = level ?? WaterLevel };
             }
         return null;
     }
