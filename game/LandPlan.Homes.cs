@@ -70,11 +70,13 @@ public sealed partial class LandPlan
             if (Chance(0.72f))
                 foreach (Vector2 at in (ReadOnlySpan<Vector2>)[home.Place - front * 8.4f, home.Place + side * (wide + 4), home.Place - side * (wide + 4)])
                     if (Garden(at, home.Turn)) break;
-            for (int n = 0, set = 0; n < 9 && set < 3; n++)
+            bool paved = Paved(home.Place, 9);
+            for (int n = 0, set = 0; n < (paved ? 16 : 9) && set < (paved ? 4 : 3); n++)
             {
-                Vector2 at = home.Place + front * Any(-9, 7) + side * (wide + Any(0, 4)) * (Chance(0.5f) ? 1 : -1);
+                // In a paved town things stand close to the walls, and the streets stay free.
+                Vector2 at = home.Place + front * Any(-9, 7) + side * (wide + Any(0, paved ? 1.6f : 4)) * (Chance(0.5f) ? 1 : -1);
                 string what = One(_style.Yard);
-                if (Set(what, at, home.Turn + (Chance(0.7f) ? 0 : Mathf.Pi / 2) + Any(-0.25f, 0.25f), what is "washing" or "cart" or "logs" ? 2.2f : 1.3f, onRoad: false)) set++;
+                if (Set(what, at, home.Turn + (Chance(0.7f) ? 0 : Mathf.Pi / 2) + Any(-0.25f, 0.25f), what is "washing" or "cart" or "logs" ? 2.2f : 1.3f, onRoad: paved)) set++;
             }
         }
 
@@ -89,6 +91,14 @@ public sealed partial class LandPlan
         }
     }
 
+    /// <summary>All around it is street: a town, and no village beside a road.</summary>
+    private bool Paved(Vector2 at, float far)
+    {
+        int street = 0;
+        for (int n = 0; n < 12; n++) if (_road[At(at + Vector2.FromAngle(n * Mathf.Tau / 12) * far)] < 2) street++;
+        return street >= 8 || InTown(at);
+    }
+
     /// <summary>The market and what stands in the middle of a village.</summary>
     private void Settle()
     {
@@ -96,13 +106,25 @@ public sealed partial class LandPlan
         {
             if (homes.Length < 4) continue;
             // The well as near to the middle as there is room.
-            for (int n = 0; n < 40; n++) if (Set("well", middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * (2 + n * 0.45f), Any(0, 6), 1.8f, 1.15f)) break;
-            for (int n = 0, set = 0; n < 60 && set < Math.Min(8, 2 + homes.Length / 3); n++)
+            bool paved = homes.Count(h => Paved(Homes[h].Place, 9)) * 2 > homes.Length;
+            for (int n = 0; n < 40; n++) if (Set("well", middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * (2 + n * 0.45f), Any(0, 6), 1.8f, 1.15f, onRoad: paved)) break;
+            for (int n = 0, set = 0; n < 60 && set < Math.Min(paved ? 14 : 8, 2 + homes.Length / 3); n++)
             {
                 Vector2 at = middle + new Vector2(Any(-1, 1), Any(-1, 1)) * Math.Min(24, reach);
-                string what = set < 3 ? (set % 2 == 0 ? "stall" : "stall-blue") : One((string[])["crates", "bench", "cart", "crates", "trough", "bench"]);
+                string what = set < (paved ? 8 : 3) ? (set % 2 == 0 ? "stall" : "stall-blue") : One((string[])["crates", "bench", "cart", "crates", "trough", "bench"]);
                 Vector2 to = middle - at;
-                if (Set(what, at, Mathf.Atan2(to.X, to.Y), what == "bench" ? 1 : 2.0f)) set++;
+                if (Set(what, at, Mathf.Atan2(to.X, to.Y), what == "bench" ? 1 : 2.0f, onRoad: paved)) set++;
+            }
+            // A town has more than one market: stalls in a row before some of its houses, with what is carried there.
+            for (int n = 0, rows = 0; paved && n < homes.Length * 3 && rows < homes.Length / 5; n++)
+            {
+                Home by = Homes[homes[_dice.Next(homes.Length)]];
+                Vector2 front = Vector2.FromAngle(-by.Turn + Mathf.Pi / 2 * _dice.Next(4)), side = new(-front.Y, front.X), from = by.Place + front * Any(10.5f, 12.5f);
+                int set = 0;
+                for (int k = -2; k <= 2; k++) if (Set(k % 2 == 0 ? "stall" : "stall-blue", from + side * k * 3.7f + front * Any(-0.3f, 0.3f), Mathf.Atan2(front.X, front.Y) + Any(-0.08f, 0.08f), 1.7f, 1.1f, onRoad: true)) set++;
+                if (set == 0) continue;
+                rows++;
+                for (int k = 0; k < 5; k++) Set(One((string[])["crates", "jars", "cart", "crates", "bench"]), from + side * Any(-9, 9) + front * (Chance(0.5f) ? 3.4f : -3.2f), Any(0, 6), 1.3f, onRoad: true);
             }
             // Loose fences and trees' stumps at its edge.
             for (int n = 0, set = 0; n < 30 && set < 3; n++)
