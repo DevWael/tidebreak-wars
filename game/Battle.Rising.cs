@@ -89,6 +89,8 @@ public partial class Battle
 
     private void DrawLeaving(float delta)
     {
+        // What the player has ordered is cut while it is made: so it is there at once when he puts it down.
+        if (Base != null) foreach (JobView job in Base.Jobs) if (Match.World.Types[job.Type] is { IsBuilding: true } ordered) _buildings.RisingOf(ordered);
         for (int n = _leaving.Count - 1; n >= 0; n--)
         {
             Leaving one = _leaving[n];

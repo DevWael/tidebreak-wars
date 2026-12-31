@@ -175,7 +175,7 @@ void fragment() {
 	if (country < 9.5) {
 		// Walls are only washed with the colours of the country, so that they still look like walls.
 		vec3 coat = coat_of(country, body, facing, 2.4, 0.3) * mix(0.25 + 1.25 * min(bright, 0.8), 0.06 + 1.38 * min(bright, 1.0), fine);
-		vec3 wall = mix(colour.rgb * vec3(0.66, 0.67, 0.68), coat, max(pale * mix(0.34, 0.78, smoothstep(0.4, 0.7, facing.y)), 0.42 * step(0.6, facing.y) * smoothstep(0.02, 0.06, bright)));
+		vec3 wall = mix(colour.rgb * vec3(0.66, 0.67, 0.68), coat, max(pale * mix(0.12, 0.62, smoothstep(0.4, 0.7, facing.y)), 0.42 * step(0.6, facing.y) * smoothstep(0.02, 0.06, bright)) * mix(0.25, 1.0, smoothstep(1.2, 2.6, body.y)));
 		painted = mix(wall, side_mark(team, enemy, body, 2.2, 0.0) * worn + 0.02, trim);
 	}
 	float inside = 0.0;

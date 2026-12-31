@@ -17,8 +17,8 @@ public partial class BuildingLamps : Node3D
     /// <param name="Fire">It is a fire and flickers.</param>
     public readonly record struct Lamp(Vector3 Place, Vector3 Facing, Color Colour, float Area, bool Fire)
     {
-        public float Reach => 3.6f + 0.42f * Math.Min(Place.Y, 12) + 1.5f * Mathf.Sqrt(Math.Min(Area, 9));
-        public float Strength => Math.Min(0.95f, 0.30f + 0.24f * Mathf.Sqrt(Area));
+        public float Reach => 4.6f + 0.50f * Math.Min(Place.Y, 12) + 1.5f * Mathf.Sqrt(Math.Min(Area, 9));
+        public float Strength => Math.Min(1.25f, 0.55f + 0.30f * Mathf.Sqrt(Area));
     }
 
     private static readonly Dictionary<string, Lamp[]> All = Read();
@@ -61,7 +61,7 @@ public partial class BuildingLamps : Node3D
             else if (lamp.Area < 0.6f && Mathf.Sin(now * 0.05f + own * 5) > 0.72f) continue;
             Vector3 at = where * (lamp.Place + lamp.Facing * Math.Min(1.0f + 0.30f * lamp.Place.Y, 3.6f));
             night.Glow(at, lamp.Reach, lamp.Colour * (lamp.Strength * bright));
-            if (halos) _halos.Put(new Transform3D(Basis.FromScale(Vector3.One * (0.7f + 0.55f * Mathf.Sqrt(lamp.Area))), where * (lamp.Place + lamp.Facing * 0.25f)), lamp.Colour with { A = 0.24f * bright });
+            if (halos && lamp.Area < 3.5f) _halos.Put(new Transform3D(Basis.FromScale(Vector3.One * (0.9f + 0.5f * Mathf.Sqrt(lamp.Area))), where * (lamp.Place + lamp.Facing * 0.25f)), lamp.Colour with { A = 0.34f * bright });
         }
     }
 }

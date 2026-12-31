@@ -16,5 +16,5 @@ void vertex() {
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float far = max(0.0, 1.0 - dot(p, p));
-	ALBEDO = light.rgb * light.a * far * far * far;
+	ALBEDO = light.rgb * light.a * far * far * (0.16 / (0.10 + dot(p, p)) - 0.10); // bright in the middle, and hardly anything at its rim
 }
