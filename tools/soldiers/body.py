@@ -64,6 +64,14 @@ class Man(kit.Forge):
         yield self
         self.way, self.at = way, was
 
+    def hoop(self, c, r, thick, material, sides=8, across=(1, 0, 0), up=UP):
+        """A ring for the far shapes. Coarser.cs makes a box of every piece with more than 12 triangles, and a ring as one piece would become a board: so it is made of straight ones."""
+        c, a, b = np.asarray(c, float), unit(across), unit(up)
+        at = [c + r * (a * np.cos(t) + b * np.sin(t)) for t in np.linspace(0, 2 * np.pi, sides + 1)]
+        with self.only(2, 3):
+            for p, q in zip(at, at[1:]):
+                self.tube(p, q, thick, material, 4)
+
     # ---- Skins ----
 
     def skin(self, points, sizes, material, sides=12, square=2.0, folds=0.0, ends=False, crease=60, far=None, toward=(0, 0, 1.0), shift=None, long=0.0, coarse=None, bends=()):
@@ -233,7 +241,7 @@ class Man(kit.Forge):
                 if elbow:
                     self.plate(at(1.0) + [0, -0.01, -0.070 * wide], [0.050, 0.066, 0.026], elbow, (0, -0.2, -1.0))
                 if forearm:
-                    self.skin([at(1.22), at(1.45), at(1.86)], [(0.072, 0.072), (0.076, 0.076), (0.062, 0.062)], forearm, 8, 2.8, far=(0, 2), ends=False)
+                    self.skin([at(1.22), at(1.45), at(1.86)], [(0.072, 0.072), (0.076, 0.076), (0.062, 0.062)], forearm, 8, 2.8, far=(0, 2), ends="gap")
             if hands:
                 with self.of(bone):
                     self.fist(side, glove)
@@ -247,10 +255,10 @@ class Man(kit.Forge):
         inside = inside if inside[0] * side < 0 else -inside
         with self.of(self.part):
             at = lambda along, across, z: w + d * along * size + inside * across * size + np.array([0, 0, z * size])
-            palm = [at(-0.024, 0, 0), at(0.016, -0.004, 0.0), at(0.058, -0.012, 0.002), at(0.094, -0.010, 0.002)]
-            wide = [(0.034, 0.030), (0.037, 0.035), (0.028, 0.050), (0.024, 0.047)]
+            palm = [at(-0.058, 0.002, 0), at(-0.024, 0, 0), at(0.016, -0.004, 0.0), at(0.058, -0.012, 0.002), at(0.094, -0.010, 0.002)]
+            wide = [(0.033, 0.031), (0.034, 0.030), (0.037, 0.035), (0.028, 0.050), (0.024, 0.047)]
             with self.only(0, 1):    # four fingers around it, each with its knuckles, and the thumb over them
-                self.skin(palm, wide, glove, 8, 2.6, 0.002, ends=True, far=(0, 2, 3))
+                self.skin(palm, wide, glove, 8, 2.6, 0.002, ends=True, far=(0, 3, 4))
                 for n, z in enumerate((0.0375, 0.0130, -0.0115, -0.0345)):
                     long = (0.96, 1.05, 1.0, 0.86)[n]
                     r = (0.0142, 0.0146, 0.0140, 0.0124)[n]
@@ -260,7 +268,7 @@ class Man(kit.Forge):
                     for n, z in enumerate((0.0375, 0.0130, -0.0115, -0.0345)):
                         self.ball(at(0.088, -0.026, z), 0.0075, glove, 8, 5)
             with self.only(2, 3):
-                self.skin([*palm, at(0.120, 0.012, 0.0)], [*wide, (0.022, 0.044)], glove, 8, 2.6, 0.0, ends=True, far=(0, 2, 4))
+                self.skin([*palm, at(0.120, 0.012, 0.0)], [*wide, (0.022, 0.044)], glove, 8, 2.6, 0.0, ends=True, far=(0, 3, 5))
                 self.skin([at(0.118, 0.014, 0.0), at(0.112, 0.044, 0.0), at(0.082, 0.052, 0.0), at(0.066, 0.040, 0)], [(0.018, 0.046), (0.017, 0.046), (0.016, 0.044), (0.012, 0.040)], glove, 8, 2.8, 0.0, ends=True, far=(0, 1, 3))
 
     def plate(self, at, size, material, out, square=2.7, up=UP, bevel=0.35, sides=10):
@@ -547,10 +555,11 @@ def pressed(grid, bends, axis, seed):
         side = around @ unit(inner)
         cross = around @ unit(np.cross(axis, unit(inner)))
         jitter = noise(grid + core, 0.10, seed + 31 * n, 2) - 0.5
-        wave = off * rings + 0.42 * cross * np.sign(off + 1e-9) + 0.9 * jitter    # each ring climbs from the inner side to the outer one
+        calm = np.clip((noise(grid + core * 1.7, 0.13, seed + 57 * n, 1) - 0.30) / 0.28, 0.10, 1.25)    # in some places it is drawn tight and has none, or he is wrapped in rings
+        wave = off * rings + 0.42 * cross * np.sign(off + 1e-9) * (0.6 + 0.8 * noise(grid, 0.22, seed + 5 * n, 1)) + 1.7 * jitter    # each ring climbs from the inner side to the outer one
         ridge = 1 - np.abs(((wave + 0.5) % 1) * 2 - 1)    # sharp in the valley, round on top
         ridge = np.sin(ridge * np.pi / 2) ** 0.8 - 0.55
-        lift += deep * ridge * np.exp(-(off / reach) ** 2) * (0.62 + 0.38 * side) * (0.7 + 0.6 * noise(grid, 0.16, seed + 7 + n, 1))
+        lift += deep * ridge * np.exp(-(off / reach) ** 2) * (0.62 + 0.38 * side) * calm
     return lift
 
 

@@ -314,8 +314,10 @@ def cracker():
         m.tube([0, 1.44, -0.255], [0, 2.300, -0.275], 0.016, "timber", 6)
         m.tube(c - [0.310, 0, 0], c + [0.310, 0, 0], 0.013, "timber", 6)
         t = np.linspace(0, 2 * np.pi, 17)
-        for r, z in ((0.310, -0.018), (0.310, 0.018)):
-            m.hose([c + [r * np.cos(a), r * np.sin(a), z] for a in t], 0.012, "brass", 5)
+        with m.only(0, 1):
+            for r, z in ((0.310, -0.018), (0.310, 0.018)):
+                m.hose([c + [r * np.cos(a), r * np.sin(a), z] for a in t], 0.012, "brass", 5)
+        m.hoop(c, 0.310, 0.034, "brass")
         for a in (0, np.pi / 2, np.pi, 3 * np.pi / 2):
             m.ball(c + [0.310 * np.cos(a), 0.310 * np.sin(a), 0], 0.024, "leather_dark", 6, 4)
         m.solid([[c + [-0.002, 0.040, 0], c + [0.190, -0.055, 0], c + [-0.002, -0.140, 0]], [c + [-0.002, 0.040, -0.002], c + [-0.002, -0.140, -0.002], c + [0.190, -0.055, -0.002]]], "team")
@@ -484,7 +486,17 @@ def mesmer():
 
 def spiral(m, c, r):
     """Black and white, wound up twice. It turns with the bone of the wheels."""
-    with m.of(WHEEL), m.whole():
+    with m.of(WHEEL), m.whole(), m.only(2, 3):    # from above: black and white wedges, and a rim of the side
+        for z, back in ((0.016, False), (-0.016, True)):
+            at = lambda a, k, dz=0.0: c + [k * r * np.cos(a), k * r * np.sin(a), z + dz]
+            ring = [at(a, 1.0) for a in np.linspace(0, 2 * np.pi, 10, endpoint=False)]
+            m.solid([ring[::-1] if back else ring], "gun_black")
+            for k in range(3):
+                a = k * 2 * np.pi / 3
+                wedge = [at(a, 0.05, -0.010 if back else 0.010), at(a - 0.5, 0.96, -0.010 if back else 0.010), at(a + 0.5, 0.96, -0.010 if back else 0.010)]
+                m.solid([wedge[::-1] if back else wedge], "eye_clear")
+        m.hoop(c, r, 0.030, "team_plate")
+    with m.of(WHEEL), m.whole(), m.only(0, 1):
         t = np.linspace(0, 2 * np.pi, 24, endpoint=False)
         for z, back in ((0.014, False), (-0.014, True)):
             m.disc(c + [0, 0, z], [0, 0, -1 if back else 1], r * 0.97, "bone", 24)

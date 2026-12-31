@@ -325,7 +325,7 @@ def longshot():
     m = Man(95)
     m.trousers("coat", "boots", folds=0.017, wide=1.05)
     m.torso("coat", 1.02)
-    m.sleeves("coat", "glove", wide=1.05)
+    m.sleeves("webbing_green", "glove", wide=1.05)    # nothing pale on somebody who hides
     m.belt()
     m.face(mask="cloth")
     rng = np.random.default_rng(3)

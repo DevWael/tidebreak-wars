@@ -450,7 +450,9 @@ def sand_conjurer():
         m.tube([0, -0.09, 0], [0, 0.09, 0], 0.025, "leather", 8)
         t = np.linspace(0, 2 * np.pi, 17)
         c = np.array([0, 1.240, 0.050])
-        m.hose([c + [0.275 * np.cos(a), 0.275 * np.sin(a), 0] for a in t], 0.016, "brass", 6)
+        with m.only(0, 1):
+            m.hose([c + [0.275 * np.cos(a), 0.275 * np.sin(a), 0] for a in t], 0.016, "brass", 6)
+        m.hoop(c, 0.275, 0.034, "brass")
         m.tube(c - [0, 0, 0.07], c + [0, 0, 0.03], 0.034, "brass", 10, bevel=0.007)
         with m.of(WHEEL), m.whole():
             for k in range(6):
@@ -565,6 +567,11 @@ def falconer():
         rows = [[[0.020 + w * s, y, z] for s in (-1, 0, 1)] for y, z, w in ((1.535, -0.110, 0.070), (1.380, -0.165, 0.092), (1.180, -0.185, 0.100), (0.980, -0.200, 0.092))]
         m.ribbon(rows, "team", 0.010, far=(0, 1, 3), long=1)
     with m.held(ITEM):    # the falcon: it looks ahead, y is up
+        with m.only(2, 3), m.whole():    # from above its two white wings are what one knows him by
+            for side in (-1, 1):
+                wing = [np.array(p) for p in ([0.03 * side, 0.27, 0.10], [0.62 * side, 0.36, 0.02], [0.50 * side, 0.34, -0.24], [0.03 * side, 0.25, -0.12])][::side]
+                m.solid([wing], "eye_clear")
+                m.solid([[p - [0, 0.012, 0] for p in wing[::-1]]], "armour_grey")
         m.skin([[0, 0.060, -0.110], [0, 0.105, -0.080], [0, 0.185, -0.010], [0, 0.255, 0.050], [0, 0.300, 0.080]], [(0.028, 0.022), (0.056, 0.050), (0.074, 0.070), (0.056, 0.056), (0.034, 0.036)], "armour", 10, ends=True, far=(0, 1, 2, 3, 4))
         m.ball([0, 0.330, 0.100], [0.046, 0.046, 0.056], "armour_grey", 10, 6)
         m.tube([0, 0.326, 0.145], [0, 0.300, 0.192], 0.019, "brass", 6, thin=0.003)
