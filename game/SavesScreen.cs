@@ -153,7 +153,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
 
     private void AddList(VBoxContainer into)
     {
-        (_scroll, VBoxContainer list) = RecordScreen.Scroll(into, 5);
+        (_scroll, VBoxContainer list) = RecordScreen.Scroll(into, 5, true);
         var group = new ButtonGroup();
         foreach (SaveEntry save in _saves)
         {
