@@ -292,6 +292,7 @@ public partial class Battle
         _terrain.Trails.Send(_focus, _zoom * 2.5f + 60);
         Fog?.Fade(delta);
         Spent.To(Spent.Part.Units);
+        (_units.Chosen, _units.Pointed) = (Selected, HoverUnit);
         _units.Begin(Camera, delta);
         DrawRest(delta);
         BeginAlive(level, delta);
@@ -368,7 +369,7 @@ public partial class Battle
             }
             else DrawHurt(i, type, place, level, delta);
             if (kind == Mover.Air && !Now.Landed[i])
-                foreach (Vector3 jet in UnitModels.JetsOf(type)) _effects.Jet(_units.PlaceOn(i, jet), new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)), Now.Active[i], _zoom, delta);
+                foreach (Vector3 jet in UnitModels.JetsOf(type)) _effects.Jet(_units.PlaceOn(i, jet), (_units.On(i, Vector3.Back) - _units.On(i, Vector3.Zero)).Normalized(), Now.Active[i], _zoom, delta);
             if (kind == Mover.Air) DrawFlyer(i, type, place, heading, level, delta);
             DrawAilments(i, type, place, heading, delta);
             if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, again: true); }

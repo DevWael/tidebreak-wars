@@ -1,41 +1,41 @@
-**One for each union. It takes long to build, everybody knows about it, and then it walks through your wall.**
+Each union has a giant of its own, a walking machine more than 50 metres tall that steps over walls and cliffs. With its dock it costs as much as seven or eight tanks. In test matches between computers the side that built one won a little more often than it would have otherwise.
 
 <<own giant-longlight|Longlight gets up out of its dock>>
 
 | | [[Longlight]] | [[Domna]] |
 | --- | --- | --- |
-| **Whose** | [[NATO]] | [[Soviet Union]] |
-| **What it is** | A walking lighthouse on four thin legs, 60 m high | A walking furnace on six thick legs, 51 m high |
-| **Built in** | [[Deep Cradle]] | [[Casting Pit]] |
-| **Price** | {longlight.cost}, and {deep-cradle.cost} for the dock | {domna.cost}, and {casting-pit.cost} for the dock |
-| **Strength** | {longlight.health} | {domna.health} |
-| **Strong** | In deep water: the sea fills its shield | On dry ground: the furnace is hot |
-| **Weak** | On dry ground: the shield fades and does not come back | In deep water: the fire goes out, and every hit does more |
+| **Built by** | [[NATO]] | [[Soviet Union]] |
+| **What it is** | A walking lighthouse on four thin legs, 60 m high | A walking blast furnace on six thick legs, 51 m high |
+| **Dock** | [[Deep Cradle]], {deep-cradle.cost} | [[Casting Pit]], {casting-pit.cost} |
+| **Price of the giant** | {longlight.cost} | {domna.cost} |
+| **Health** | {longlight.health} | {domna.health} |
+| **At its best** | In deep water, which refills its shield | On dry ground, with its furnace hot |
+| **At its worst** | On dry ground, where the shield fades within 30 seconds | In deep water, where the fire goes out: it slows down and takes a quarter more damage |
 
-<<own giant-domna|Domna wakes>>
+<<own giant-domna|Domna wakes up>>
 
-## How to build one
+## Building it
 
-1. Build the dock. It needs a lot of room, 30 by 30 m.
-2. The giant begins by itself. Everybody hears it and sees the dock on the map until it is done. With full power it takes about 3 minutes and 40 seconds.
-3. It wakes for nine seconds. In this time it cannot fight.
+The dock needs a flat space of 30 by 30 metres. Work on the giant starts by itself as soon as you've placed the dock and takes {longlight.time} with full power. Everybody hears it begin, and until it's done everybody can see the dock, so have your defences ready first.
 
-You can have one in a match. When it falls, you do not get a second one. If the dock breaks before the giant is done, the work is lost.
+If the dock is destroyed while the work goes on, the money is gone, but you may try again. After waking up, which takes another nine seconds, the giant is yours to command. You only ever get one per match.
 
-## How it walks
+## Walking
 
-Its feet are real. Where one comes down, soldiers, tanks, walls and houses are gone. Your own units are safe. It goes straight on: over cliffs, through the sea, through walls.
+A giant goes in a straight line, through the sea and through walls. Wherever a foot comes down, enemy soldiers under it are crushed, vehicles lose 700 health, and houses break. Your own units are spared. When it falls, though, it crushes whatever is underneath, your own tanks included.
 
-## How to beat one
+## Bringing one down
 
-- **Break the dock.** It is the cheapest moment, and you know where it stands.
-- **Choose the water.** Fight Longlight when it stands on dry ground, and Domna when it stands in the sea.
-- **Shoot off its parts.** Each kind of unit aims at another part: soldiers and ships at a leg, aircraft at its back, guns from far away at its large weapon, all others at its side. A part that falls works no more. Without one leg it walks at about half its speed.
-- **Come with everybody at once.** It repairs itself slowly, so what you have done stays.
-- **Do not stand where it falls.** It takes ten seconds, and it falls away from whoever felled it.
+The best moment is before it can walk. The dock has {deep-cradle.health} to {casting-pit.health} health, a fraction of what comes out of it, and you know where it is. Send bombers, or everything you have.
 
-Then it lies there for the rest of the match. Soldiers behind it are safer, and beside it lies money.
+Once it walks, pick your ground. Fight Longlight while it stands on dry land and Domna while it stands in the sea. Both only repair slowly, so damage you do now still counts two minutes later.
 
-Nobody can freeze, carry or take over a giant. A big weapon takes at most about a third of its strength.
+You can't choose which part to shoot at, but each kind of unit has its own habit. Soldiers and ships aim for a leg, aircraft for the drones or chimneys on its back, and guns with a range of 80 m or more for the big weapon. The rest hit its side, where Longlight carries the shield and Domna the hammer. A lost part stops working. With a leg gone the giant limps at about half speed, which makes a few squads of rocket soldiers well worth sending.
 
-In the rules of the match there is a switch for giants. In survival wave 20 brings one, if giants are on. With friends one comes already in wave 15. The largest enemy of all is another one: the walking island, in [[Ways to play]].
+The fall takes ten seconds and goes away from the unit that fired the last shot. The wreck then stays for the rest of the match, with money lying along it and good cover for soldiers behind it.
+
+Freezing, lifting and taking over don't work on a giant, and a [[Big weapons|big weapon]] takes off a third of its health at most.
+
+## Where else you meet them
+
+Giants can be switched off in the rules of the match. If they're on, wave 20 of [[Ways to play|Survival]] brings one, and with friends wave 15 already does.

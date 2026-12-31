@@ -76,7 +76,7 @@ public sealed partial class FilmStrip(Main main) : Node
             GetViewport().Disable3D = false;
             while (!_over && film.Now < at) await Frame();
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            using Image picture = GetViewport().GetTexture().GetImage();
+            using Image picture = Hdr.Plain(GetViewport().GetTexture().GetImage());
             picture.SaveWebp($"{folder}/{name}.webp", true, 0.9f);
             GetViewport().Disable3D = true;
             GD.Print($"{name} after {clock.Elapsed.TotalSeconds:F1} s, putting up the scene took {film.Times[^1].Battle:F2} and {film.Times[^1].All - film.Times[^1].Battle:F2} s");

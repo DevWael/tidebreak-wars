@@ -1,32 +1,23 @@
-Fast, light, and gone before you turn round.
+Light vehicles are faster here than in any other country, and two of the country's own units come early. A [[Steppe Raider]] needs only a [[War Hangar]] and a [[Wind Rider]] only [[Barracks]], so you can be at somebody's vents in the third minute.
 
-## The country
-
-The steppe is wide, and whoever lives there has wheels. Light vehicles are faster here than anywhere else, and units see further.
-
-The two fast units of the army are ready without a [[Radar Uplink]]: the [[Steppe Raider]] and the [[Wind Rider]]. So it is strong early. The [[Wagon Fort]] waits for the radar, and then it stands long.
-
-At home a mill turns and makes lightning. In the bay lies a ship with a kitchen.
+Later you get the [[Wagon Fort]] and two helpers without a gun: the [[Stork]] repairs on land and the [[Hearthlight]] at sea.
 
 ## The commander
 
-Under thirty, goggles in his hair, a yellow scarf. The radio in his pocket he repaired himself, and he will tell you how. He likes a fast fight and says so.
-
-He raids often, and on Medium he waits for a larger army and keeps more of it at home. After 40 seconds he is gone again, unless he is winning.
+Nazar Stepovenko can't sit still. He raids whenever he can, sometimes in two places at once, and leaves after 40 seconds unless he's winning. On Medium he is more careful: he gathers a bigger army first and pulls damaged vehicles out early.
 
 *"Stepovenko here! Are you awake? Good, it is no fun otherwise!"*
 
-## How to play it
+## Playing Ukraine
 
-- Raid from the third minute on. Trucks, vents, what stands alone.
-- Never fight for a place that you do not need.
-- A [[Stork]] behind the raiders keeps them going.
-- Hold a vent with four [[Wagon Fort|wagons]] and soldiers between them.
-- The [[Sunflower Array]] follows your hand. Practise once.
+Use the early minutes. Raiders outrange every vehicle the Soviet Union has at that stage, so keep them moving and never park them to hold a vent. Holding is a job for the [[Wagon Fort]] once you have a [[Radar Uplink]]. Build four and stand them close together.
 
-## How to play against it
+Speed doesn't win the match by itself. In test matches between Hard computers on the big maps, Ukraine was ahead after six minutes and then lost to the enemy's artillery. Turn the early lead into vents and a second factory, and have [[Halberd|Halberds]] or aircraft ready by the time the first [[Thunderhead]] shows up.
 
-- He does not stay. Hold out for 40 seconds.
-- Or hit his base while he is away.
-- A turret at each vent and soldiers with rifles stop most of it.
-- In a long fight of heavy tanks he has nothing to put in front.
+The [[Sunflower Array]] has to be steered by hand while it fires. Try it once against an easy opponent before you need it.
+
+## Playing against Ukraine
+
+A squad or two of rifles at each vent stop most raids, with a turret beside them where your base reaches that far. You don't have to chase, since he'll be gone in 40 seconds anyway and his cars are faster than yours. Go for his base while they're out.
+
+If you're still level once your artillery is out, time is on your side. Keep [[Conscripts]] around the guns and push along one road. The wagons hold well against tanks, but rockets and shells from above ignore their joined armour.

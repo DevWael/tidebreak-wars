@@ -1,27 +1,15 @@
-Two soldiers in walking armour, with a cannon on the shoulder.
+Exo Rangers are two soldiers in powered suits, each with a cannon on the shoulder. They have {exo-ranger.health} health, which is a lot for people on foot, and tanks can't run them over.
 
-## What it is
+You buy them for the jump. They clear up to {exo-ranger.leaps} m of cliff, wall or narrow water in one go, without you having to do anything: give a move order and they'll jump if it saves them enough of a walk. After a jump they need eight seconds before the next one.
 
-Long legs of white metal, blue knees, and a person in the middle who only moves the fingers. The legs do the rest: they run, they jump over a cliff, and no tank can drive over them.
+## Where to send them
 
-The cannon throws explosive shells. That is good against people and light vehicles. Against thick armour it makes a dent.
+Look for a vent or a corner of a base with a cliff behind it. The usual turret there faces the road. Two squads land, knock out a [[Heat Plant]] in about 25 seconds, and leave the way they came.
 
-## How to use it
+They're also good at clearing soldiers off a hill. At {exo-ranger.range} they outrange [[Conscripts]] and [[Grenadiers]], so stop and shoot from there instead of walking in.
 
-- Jump over a cliff and be where the soldiers of the enemy are.
-- Go around the tanks, not through them.
-- Two or three units together clear a whole vent.
+## What stops them
 
-## What beats it and what it beats
+Send them away from tanks. The cannon fires explosive shells that lose half their damage against heavy armour. If a [[Bulwark]] shows up, jump back over the cliff, where it can't follow.
 
-Soldiers, vehicles and buildings. Tanks beat them, and so does lightning, because the suit is a very good wire.
-
-## At low and at high water
-
-They jump over narrow water, up to {exo-ranger.leaps} m. In wide water they swim, slowly.
-
-## Good together with
-
-- [[Longhorn]] for the tanks.
-- [[Gull Drone]], to see the landing place.
-- [[Ghost Bomber]], which takes the turret away first.
+Flames are worse than anything else for them. A [[Stoker]] has to get within {stoker.range}, though, so shoot first.

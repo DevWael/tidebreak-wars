@@ -4,67 +4,47 @@
 <tr><th colspan="2">Night Net</th></tr>
 <tr><td colspan="2"><img src="images/card-night-net.webp" width="310" alt="Night Net"></td></tr>
 <tr><td><b>Army</b></td><td><a href="North-Korea">North Korea</a></td></tr>
-<tr><td><b>Price</b></td><td>1,000</td></tr>
-<tr><td><b>Time</b></td><td>17 s</td></tr>
-<tr><td><b>Strength</b></td><td>1,000, ship</td></tr>
+<tr><td><b>Cost</b></td><td>1,000</td></tr>
+<tr><td><b>Build time</b></td><td>17 s</td></tr>
+<tr><td><b>Health</b></td><td>1,000, ship</td></tr>
 <tr><td><b>Speed</b></td><td>8.4 m/s, on water</td></tr>
 <tr><td><b>Sight</b></td><td>95 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Night torpedoes<br>reaches 58 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Night torpedoes<br>range 58 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Dry-Dock">Dry Dock</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**A dark boat that leaves something behind.**
+The Night Net leaves snares in the water behind it. The next enemy ship to touch one is stuck for six seconds, long enough for the torpedoes of two or three of your ships to arrive. It's hidden itself until something comes within 34 m.
 
-## What it is
+## Where to put the snares
 
-Black, flat, small green lights, orange floats along the side. Enemies see it only from 34 m. Its snares lie in the water and hold the next enemy ship for six seconds. It is a long time in front of torpedoes.
+Lay them where ships have no choice, such as a harbour mouth, a gap between reefs or one of the narrow channels at low water. They have to be at least 14 m apart, a new one is ready every 22 seconds, and each lasts a little under three minutes. Lay two or three and wait off to the side.
 
-- Hidden: enemies see it only from 34 m, or when it shoots
-- Can put up a Snare
-- At high water its weapons reach 25% further
+A held ship can still shoot. Don't sail up to a big one, use your 58 m of torpedo range.
 
-## Its special ability
+The snares can be seen and shot from up close, and hovercraft pass over them. A [Coxswain](Coxswain) sailing ahead of the fleet will spring the trap for only 500. If you see one coming, sink it first.
 
-**Lay Snare** (key **F**). Leaves a snare behind that holds the next enemy ship.
-
-Ready again after 22 s; works 8 m around.
+The Night Net's torpedoes hit nothing on land, although a [Naval Yard](Naval-Yard) or [Harpoon Pier](Harpoon-Pier) floats and counts as a target. Against tanks on the shore or aircraft it's helpless. For a ship that can fight back, get a [Pike](Pike). One Night Net is enough to hold targets for several of them.
 
 <br clear="right">
 
-![Night Net from near](images/near-night-net.webp)
-
-## The plan
-
-![Night Net from the side, the front and above](images/plan-night-net.webp)
-
-## How to use it
-
-- Lay snares in the lanes where ships have to pass, then wait at the side.
-- Shoot when somebody is caught.
-- Look for the largest ship.
-- When you see a snare of the other side, shoot at it. From near everybody can see them.
+![Night Net up close](images/near-night-net.webp)
 
 ![Night Net in battle](images/battle-night-net.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Big ships | Coxswain, tanks, drones |
+**Lay Snare** (key **F**): leaves a snare behind that holds the next enemy ship. Can be used again after 22 s; reaches 8 m around the unit.
 
-Large ships. A [Coxswain](Coxswain) that sails in front, drones on a sweep and tanks at the shore beat it.
+**Strong against:** big ships  
+**Weak against:** coxswain, tanks, drones
 
-| Damage a second | Ships | Buildings |
-| --- | ---: | ---: |
-| Night torpedoes | **46** | 34 |
+| Damage per second | Ships |
+| --- | ---: |
+| Night torpedoes | **46** |
 
-## At low and at high water
+- Hidden until it shoots or an enemy comes within 34 m
+- Can put up a Snare
+- At high water its weapons have 25% more range
 
-At low water the lanes are narrow, and one snare closes a whole channel.
-
-## Good together with
-
-- [Pike](Pike) at the other end of the lane.
-- [Sea Tigers](Sea-Tigers).
-- [Splinter](Splinter), for what is caught.
+![Night Net from the side, the front and above](images/plan-night-net.webp)

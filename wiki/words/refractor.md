@@ -1,27 +1,11 @@
-One beam arrives, four are hit.
+The Refractor is for enemy armies that arrive in a tight bunch. Its beam hits one target, then splits and does half damage to up to three more within 14 m of it.
 
-## What it is
+It reaches {refractor.range}, which beats a [[Bulwark]] by more than 20 metres and is enough to pick off a [[Pillbox]] or a [[Sentinel Turret]] without being hit back. A [[Halberd]] with Lock Down on reaches three metres further, but hits one target at a time.
 
-A great glass between two rings on the back of a truck. The light goes in as one and breaks at the target: up to three enemies beside it are hit as well.
+## Where to put it
 
-It reaches {refractor.range}, further than a [[Halberd]] or a [[Panther]]. The truck under it is an ordinary truck.
+The Refractor has to stand still to fire, and with {refractor.health} health it won't survive much attention. Park it well behind your tanks and leave a couple of units next to it, because a pair of [[Mule|Mules]] coming round the side will kill it in seconds. Shoot at somebody in the middle of the crowd. The beam finds more neighbours there than at the edge.
 
-## How to use it
+A [[Mirror Tank]] throws most of the beam back at you, and against a single tank you're paying {refractor.cost} for roughly the damage of a Halberd.
 
-- Far behind the tanks, always. It has to stand to shoot.
-- Aim at the middle of a group, not at the first one.
-- Two of them against a crowd do more than four tanks.
-
-## What beats it and what it beats
-
-Groups of tanks and vehicles. It is thin: fast vehicles that come around the side, and artillery, end it. A [[Mirror Tank]] sends the light back.
-
-## At low and at high water
-
-It drowns. From a high shore it reaches ships in the bay.
-
-## Good together with
-
-- [[Halberd]] and [[Shield Bearer]], who hold the front.
-- [[Lens Tower]], its relative at home.
-- [[Longshot]] beside it against soldiers.
+It can't shoot upwards at all, so a group of Refractors without anti-air is easy prey for helicopters and airships. In one test match the computer lost 23 of them that way.

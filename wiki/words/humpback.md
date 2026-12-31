@@ -1,27 +1,9 @@
-A flying whale with room for six squads.
+The Humpback is a transport helicopter for six squads or three vehicles. NATO's [[Haversack]] takes four squads and is faster.
 
-## What it is
+Select what you want to move and right-click the helicopter to load it. **X** lets everyone out. Gold trucks, base vehicles and a few one-of-a-kind units don't fit.
 
-Riveted steel, a broad mouth in front that opens, a row of round windows. It is larger, tougher and slower than the one of NATO, and it carries six squads or three vehicles.
+Use it to put soldiers where nobody is looking. Six squads of [[Volt Trooper|Volt Troopers]] behind a base are hard to get rid of, and on foot they'd need half of low water to get there. [[Sappers]] are good if you're after buildings. Tanks work as well, but three [[Bulwark|Bulwarks]] don't do much on their own.
 
-## How to use it
+Land short of the target, out of reach of the turrets. A [[Skyguard Battery]] does 67 damage a second against aircraft and the Humpback has {humpback.health} health, so it lasts about 12 seconds in range of one. When it's shot down over land, about half of the passengers get out, badly hurt, but over the sea everyone on board is lost. A [[Comet]] or two alongside will keep fighters off.
 
-- Right-click it with others selected: they get in. **X** lets everybody out.
-- Bring [[Volt Trooper|volt troopers]] and [[Stoker|stokers]] behind the lines. They are too slow to walk.
-- Land where no turret looks, then walk the last part.
-- Two of them bring an army.
-- Fly home at once. Nobody waits with an open mouth.
-
-## What beats it and what it beats
-
-Turrets against aircraft and fighters. It has no weapon.
-
-## At low and at high water
-
-At high water it lands on every beach that is still there.
-
-## Good together with
-
-- [[Grenadiers]] and [[Sappers]].
-- [[Comet]] on the way.
-- [[Codebreaker]], as a passenger with a purpose.
+You can land at high water too, when enemy tanks can't come across to help. Leave the Humpback somewhere safe nearby if you want your soldiers back, since they'd have to swim home.
