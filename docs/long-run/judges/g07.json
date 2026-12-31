@@ -1,0 +1,98 @@
+{
+ "boar": {
+  "near": 6,
+  "above": 6,
+  "idle": 3,
+  "move": 3,
+  "world": 5,
+  "shot": 7,
+  "card": 8,
+  "worst": "It hangs stiff in the air; start and curve look the same.",
+  "change": "Tilt the body hard when it starts and banks, and blow the grass.",
+  "broken": "front, 15 m: shows the tail side, not the front; jagged striped shade on fins and wings. shot, 0.05 s to 1 s: flame shows under the tail while the rockets' smoke starts above the rotor, not at the pods."
+ },
+ "coil-crawler": {
+  "near": 6,
+  "above": 7,
+  "idle": 2,
+  "move": 3,
+  "world": 4,
+  "shot": 7,
+  "card": 8,
+  "worst": "Nothing lives: the glowing balls look like plain plastic and never flicker.",
+  "change": "Let small sparks crawl over the coils and make the balls pulse.",
+  "broken": "at night: the bright blue balls throw no blue light on hull or grass; the ground glows red instead."
+ },
+ "noonday": {
+  "near": 7,
+  "above": 8,
+  "idle": 4,
+  "move": 6,
+  "world": 5,
+  "shot": 4,
+  "card": 8,
+  "worst": "The sun beam is a thin pale line with no burn where it hits.",
+  "change": "Make the beam thick and golden, with steam and fire on the target.",
+  "broken": "at night, from 205 m: the calm dark sea turns into harsh white noise. front, 15 m: no foam or wet line where the hull meets the water. shot, 0.05 s: the beam passes through the stern ornament."
+ },
+ "snare": {
+  "near": 4,
+  "above": 3,
+  "idle": 4,
+  "move": 2,
+  "world": 3,
+  "shot": 2,
+  "card": 5,
+  "worst": "The net sinks under the waves, so only loose floats remain to be seen.",
+  "change": "Let every float ride the waves, so net and beams stay in sight.",
+  "broken": "front and behind, 15 m: beams and net vanish under water, horns stand apart from their floats. shot, all five: the thing sits inside the submarine's screw, and no shot is seen. on sand, on snow: whole net hovers over the water. at night, from 205 m: the sea is white noise."
+ },
+ "crossing-rig": {
+  "near": 6,
+  "above": 6,
+  "idle": 3,
+  "move": 4,
+  "world": 4,
+  "shot": null,
+  "card": 8,
+  "worst": "The cab windows are flat cream paint, like cartoon teeth, with no crew behind.",
+  "change": "Give the cab dark real glass with a driver one can see.",
+  "broken": "starts: a front wheel seems to stand away from the hull at a wrong angle. falls, 0.1 s: the flash ends in a hard straight line at the bottom. at night: the ground under it glows red with no source."
+ },
+ "understudy": {
+  "near": 7,
+  "above": 2,
+  "idle": 3,
+  "move": 4,
+  "world": 4,
+  "shot": null,
+  "card": 8,
+  "worst": "From above he is a tiny red and white speckle nobody can name.",
+  "change": "Show a clear blue man with a big pale hat from above.",
+  "broken": "from 205 m and at night, from 205 m: he is red and white pixel noise, while near he is blue and dark. falls, 0.9 s to 3.5 s: the body stays bent with its middle up, not flat on the ground."
+ },
+ "groundswell": {
+  "near": 8,
+  "above": 8,
+  "idle": 5,
+  "move": 6,
+  "world": 5,
+  "shot": 8,
+  "card": 8,
+  "worst": "The hull sits on the water like a toy, with no foam around it.",
+  "change": "Put foam and a dark wet band along the hull at the water.",
+  "broken": "at night, from 205 m: the dark sea turns into harsh white noise. front, 15 m, on sand and on snow: the ram and the bow's underside hang clear of the water. curve: the foam is hard white crumbs in thin lines."
+ },
+ "oil-refinery": {
+  "near": 5,
+  "above": 8,
+  "idle": 4,
+  "move": 4,
+  "world": 4,
+  "shot": null,
+  "card": 8,
+  "worst": "The flare is a hard solid orange drop, not a fire.",
+  "change": "Make the flare a real moving flame with smoke, lighting the plant at night.",
+  "broken": "is put up: the whole finished building hangs in the air and drops down. falls, 0.1 s to 0.9 s: flash and fire have hard straight lower edges. at night: lamps and window stay dark. on snow: no snow lies on it."
+ }
+}

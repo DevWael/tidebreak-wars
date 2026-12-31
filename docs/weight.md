@@ -38,7 +38,7 @@ Seen in strips of single moments, from near and from the usual height, most ofte
 
 **No new numbers for the graphics card.** Each unit has eight numbers for its colour and its moving parts. One or two whole numbers lie, twice, over five of them, and 32 times over the one that says whose paint it is: how far each side has rolled, how the body leans, how an aerial bends, how the ground bends under it, how the wheels steer. The older renderer (`gl_compatibility`) keeps too few digits for that; there the wheels lean with the body and do not turn.
 
-**No model was made again.** `rolls.py` looks at the finished shape: what is round and stands on the ground is a wheel, what goes around several wheels is a belt, what is thin and high is an aerial. It writes that into the second UV of the file. After a vehicle is made anew, run `python3 tools/blender/rolls.py NAME` and import the project.
+**No model was made again.** `rolls.py` looks at the finished shape: what is round and stands on the ground is a wheel, what goes around several wheels is a belt, what is thin and high is an aerial. It writes that into the second UV of the file. After a vehicle is made anew, run `python3 tools/blender/rolls.py NAME`, then `limbs.py NAME` ([alive.md](alive.md)), and import the project.
 
 **The row of wheels follows the ground:** over a crest the first and the last one hang down. In a hollow they come up only 9 cm, because of the mudguards over them. A ditch narrower than the tank is bridged.
 
@@ -80,6 +80,6 @@ PARTS=weight tools/selftest.sh                                           # do al
 
 ## Not reached
 
-- Landing legs and hatches do not move: they are no parts of their own in the models.
+- Landing legs do not move: they are no parts of their own in the models. Hatches do since [alive.md](alive.md), which also made starts, brakes and curves stronger.
 - Belts have links that run around, but no slack.
 - Nobody has seen it on a real graphics card yet: all pictures come from a renderer without one, and as single moments, not as a film.

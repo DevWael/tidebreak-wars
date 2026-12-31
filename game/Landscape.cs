@@ -64,7 +64,7 @@ public sealed partial class Landscape
             _made.Clear();
             _latest = null;
             Made++;
-            return _made[title] = new Landscape(MapFile.Plan(title).Id);
+            return _made[title] = new Landscape(MapFile.Plan(title).Id, title);
         }
     }
 
@@ -86,12 +86,24 @@ public sealed partial class Landscape
     /// <summary>What grows on the floor of the sea, in the same way.</summary>
     public readonly Lazy<Task<SeaFloor>> Floor;
 
+    /// <summary>Fields, hedges, gardens and boats: what people have made of the land. The work begins when somebody asks for the first time.</summary>
+    public LandPlan Worked => _worked.Value.GetAwaiter().GetResult();
+    private readonly Lazy<Task<LandPlan>> _worked;
+    /// <summary>The materials, as long as the graphics card has not taken them.</summary>
+    internal byte[][]? Shares => _share;
+    /// <summary>The height of one point of the painted world.</summary>
+    internal float PointHeight(int column, int row) => _height[row * Wide + column];
+    private Texture2D? _fieldPicture;
+    /// <summary>The fields for the shader: see LandPlan.Paint.</summary>
+    public Texture2D FieldPicture() => _fieldPicture ??= Handed.Texture(Image.CreateFromData(Worked.PaintWide, Worked.PaintHigh, false, Image.Format.Rgba8, Worked.Paint));
+
     /// <summary>The name of its files.</summary>
     public readonly string Id;
 
-    private Landscape(string id)
+    private Landscape(string id, string title)
     {
         Id = id;
+        _worked = new(() => Beside.Run(() => new LandPlan(this, title)));
         Swell = new(() => Beside.Run(() => new SeaField(this)));
         Floor = new(() => { byte[][]? share = _share; return Beside.Run(() => new SeaFloor(this, share)); }); // the materials are gone when the graphics card has them
         if (NewCoast.Coast.Knows(id))
@@ -154,6 +166,7 @@ public sealed partial class Landscape
     /// <summary>Does all of it that needs no graphics card, beside the drawing. Whoever asks for something that is not ready does it then.</summary>
     public void Prepare()
     {
+        _ = _worked.Value;
         Planting.Of(this);
         _ = Swell.Value; // beside the ground, so that a match that was prepared in the menu does not wait for it
         _ = Floor.Value;
@@ -213,6 +226,7 @@ public sealed partial class Landscape
     /// <summary>The materials for the shader, four in each of the two pictures. Made once, like the form.</summary>
     public Texture2D[] SharePictures()
     {
+        _ = Worked; // it reads them
         _sharePictures ??= [.. _share!.Select(s => Handed.Texture(Image.CreateFromData(Wide, High, false, Image.Format.Rgba8, s)))];
         _share = null;
         return _sharePictures;
