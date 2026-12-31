@@ -5,7 +5,7 @@
 // A row that is thinner than two points of the page is only its mean.
 float row_of(float at, float wide, float size) { return sin(at * 6.28318 / wide) * smoothstep(1.6, 4.5, wide / size); }
 
-vec3 fields(vec3 colour, inout vec2 lean, inout float rough, vec2 ground, vec2 at, vec4 form, float size, float flood) {
+vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, vec2 ground, vec2 at, vec4 form, float size, float flood) {
 	ivec2 whole = textureSize(field_map, 0);
 	vec2 bent = (textureLod(paper_map, ground / 13.0, 0.0).rg - 0.5) * 1.1; // no edge is drawn with a ruler
 	vec4 smooth_ = textureLod(field_map, at + bent / (vec2(whole) * 2.0), 0.0);
@@ -39,15 +39,15 @@ vec3 fields(vec3 colour, inout vec2 lean, inout float rough, vec2 ground, vec2 a
 		way = 0.42 * smoothstep(1.6, 4.5, 1.1 / size) * cos(mix(v, u, head) * 6.28318 / 1.1);
 	} else if (crop == 2) { // ripe corn, laid down by the wind here and there
 		float laid = smoothstep(0.60, 0.70, middle + 0.25 * (small - 0.5));
-		own = mix(vec3(0.345, 0.275, 0.130), vec3(0.42, 0.340, 0.170), tufts) * (0.90 + 0.22 * small) * (1.0 - 0.14 * laid) * (1.0 + 0.05 * row_of(v, 0.5, size));
+		own = mix(vec3(0.315, 0.245, 0.108), vec3(0.385, 0.305, 0.140), tufts) * (0.90 + 0.22 * small) * (1.0 - 0.14 * laid) * (1.0 + 0.05 * row_of(v, 0.5, size));
 		own = mix(own, vec3(0.24, 0.19, 0.095), 0.75 * wheels * (1.0 - head));
 		own = mix(own, vec3(0.30, 0.30, 0.12), 0.5 * smoothstep(0.45, 0.62, 1.0 - middle));
 	} else if (crop == 3) { // stubble
-		own = mix(vec3(0.31, 0.262, 0.155), vec3(0.37, 0.318, 0.192), odd) * (0.86 + 0.24 * small) * (1.0 + 0.10 * row_of(v, 0.7, size));
+		own = mix(vec3(0.285, 0.236, 0.134), vec3(0.340, 0.286, 0.166), odd) * (0.86 + 0.24 * small) * (1.0 + 0.10 * row_of(v, 0.7, size));
 		own = mix(own, vec3(0.19, 0.215, 0.085), 0.40 * smoothstep(0.50, 0.70, middle + 0.2 * (tufts - 0.5)));
 	} else if (crop == 4) { // mown grass, one pass this way and one that way
-		own = mix(vec3(0.158, 0.205, 0.070), vec3(0.235, 0.265, 0.105), odd * 0.8 + 0.2 * smoothstep(0.75, 1.0, lane)) * (0.88 + 0.24 * small);
-		own = mix(own, vec3(0.36, 0.33, 0.165), 0.45 * smoothstep(0.12, 0.03, abs(lane - 0.5)) * smoothstep(0.35, 0.6, tufts + 0.2)); // hay in rows
+		own = mix(vec3(0.162, 0.205, 0.074), vec3(0.205, 0.243, 0.092), odd * 0.8 + 0.2 * smoothstep(0.75, 1.0, lane)) * (0.84 + 0.32 * small) * (0.86 + 0.28 * tufts);
+		own = mix(own, vec3(0.36, 0.33, 0.165), 0.55 * smoothstep(0.13, 0.03, abs(lane - 0.5) + 0.12 * (tufts - 0.5)) * smoothstep(0.42, 0.60, tufts)); // hay in rows
 	} else if (crop == 5) { // young corn in rows
 		float row = row_of(v, 0.9, size);
 		own = mix(vec3(0.150, 0.112, 0.068), vec3(0.125, 0.205, 0.062), clamp(0.62 + 0.42 * row + 0.5 * (middle - 0.5), 0.0, 1.0)) * (0.90 + 0.2 * small);
@@ -88,6 +88,7 @@ vec3 fields(vec3 colour, inout vec2 lean, inout float rough, vec2 ground, vec2 a
 		own = colour * mix(vec3(1.10, 1.08, 0.92), vec3(0.74, 0.86, 0.74), smoothstep(0.56, 0.66, tufts));
 		hides = 0.9;
 	}
+	own *= mix(vec3(1.0), clamp(grain, 0.5, 1.7), crop == 12 ? 0.0 : 0.55); // the small things of the ground go on in it
 	hides *= inside;
 	colour = mix(colour, own * mix(1.0, form.w, 0.6), hides);
 	lean = mix(lean, lean * 0.35 + across * way, hides);

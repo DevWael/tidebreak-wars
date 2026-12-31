@@ -53,7 +53,7 @@ void main() {
 	lean = lean * (1.0 - 0.7 * n.cover) + vec2(-n.lean.x, n.lean.y);
 	p.detail.b = mix(p.detail.b, 0.72, n.cover);
 	if (given.bare < 0.5 && p.kinds.x >= 0) p.colour = from_afar(p.colour, ground, at, 1.0 / given.world.zw, form, p.kinds, p.weight, given.size, 3.0);
-	if (given.bare < 0.5 && p.kinds.x >= 0) p.colour = fields(p.colour, lean, p.detail.b, ground, at, form, given.size, 3.0);
+	if (given.bare < 0.5 && p.kinds.x >= 0) p.colour = fields(p.colour, p.bright, lean, p.detail.b, ground, at, form, given.size, 3.0);
 	// A breath of noise hides the steps of 8 bits.
 	float noise = (fract(52.9829189 * fract(dot(vec2(point), vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
 	imageStore(page_colour, ivec3(point, given.page), vec4(sqrt(clamp(p.colour * 0.5, 0.0, 1.0)) + noise, clamp(p.specks * 0.5 + 0.5, 0.0, 1.0)));

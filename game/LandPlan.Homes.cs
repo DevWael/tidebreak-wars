@@ -14,7 +14,7 @@ public sealed partial class LandPlan
     private readonly List<(Vector2 Middle, float Reach, int[] Homes)> _villages = [];
 
     /// <summary>A thing of the map as it is drawn here.</summary>
-    public Landscape.Thing Dress(Landscape.Thing thing) => Dressed.TryGetValue((thing.X, thing.Z), out string? shape) && IsHome(thing.Name) ? thing with { Name = LandShapes.Mark + shape, Turn = thing.Turn, Size = 1, Sink = 0 } : thing;
+    public Landscape.Thing Dress(Landscape.Thing thing) => Dressed.TryGetValue((thing.X, thing.Z), out string? shape) && IsHome(thing.Name) ? thing with { Name = LandShapes.Mark + shape, Turn = thing.Turn, Size = Math.Min(thing.Size, 1.05f), Sink = Math.Min(thing.Sink, 0.3f) } : thing;
 
     private static bool IsHome(string name) => name is "farmhouse" or "fishing-hut" or "house-a" or "house-b" or "house-c" or "norman-a" or "norman-b" or "delta-house";
 
@@ -236,9 +236,9 @@ public sealed partial class LandPlan
             Vector2 down = Down(at);
             float turn = Mathf.Atan2(down.X, down.Y);
             if (high is > 2.0f and < 2.9f && Chance(0.5f)) Low("drift", turn + Any(-0.4f, 0.4f), Any(0.7f, 1.2f), 1.6f);
-            else if (high < 1.5f && Chance(0.10f)) for (int k = 0; k < 4; k++) { Add("stakes", at + down * (k * 6.2f), turn + Mathf.Pi / 2, 1.05f); Take(at + down * (k * 6.2f), 3); }
+            else if (high < 1.5f && Chance(0.05f)) for (int k = 0; k < 4; k++) { Add("stakes", at + down * (k * 6.2f), turn + Mathf.Pi / 2, 1.05f); Take(at + down * (k * 6.2f), 3); }
             else if (hulls < 5 && high is > 0.7f and < 1.7f && Chance(0.10f) && Homes.All(h => (h.Place - at).Length() > 60)) { Low("ribs", Any(0, 6), 1.2f, 4); hulls++; }
-            else if (Chance(0.35f)) Low("stones", Any(0, 6), Any(0.6f, 1.2f), 1.4f);
+            else if (Chance(0.13f)) Low("stones", Any(0, 6), Any(0.6f, 1.2f), 1.4f);
 
             void Low(string what, float t, float size, float room) { Add(what, at, t, size); Take(at, room); }
         }
