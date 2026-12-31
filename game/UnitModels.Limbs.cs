@@ -24,7 +24,7 @@ public partial class UnitModels
         ["longhorn"] = new([new(new(0.46f, 2.61f, -1.59f), new(1, 0, 0), -1.815f, 0)], new(0.46f, 2.6f, -1.3f), []),
         ["markhor"] = new([], new(0.78f, 3.57f, -2.42f), []),
         ["mirror-tank"] = new([], null, [new(new(-1.44f, 2.48f, -3.62f), new(0, 1, -0.15f)), new(new(1.44f, 2.48f, -3.62f), new(0, 1, -0.15f))]),
-        ["mule"] = new([new(new(-0.66f, 2.75f, 0.41f), new(1, 0, 0), -1.815f, 0)], new(-0.66f, 2.74f, 0.72f), [new(new(-0.8f, 3.64f, -3.38f), new(0, 1, -0.15f)), new(new(0.8f, 3.64f, -3.38f), new(0, 1, -0.15f))]),
+        ["mule"] = new([new(new(-0.66f, 2.75f, 0.41f), new(1, 0, 0), -1.815f, 0)], new(-0.53f, 2.74f, 0.72f), [new(new(-0.8f, 3.64f, -3.38f), new(0, 1, -0.15f)), new(new(0.8f, 3.64f, -3.38f), new(0, 1, -0.15f))]),
         ["panther"] = new([new(new(-0.6f, 2.55f, -1.2f), new(1, 0, 0), -1.815f, 0)], new(-0.6f, 2.54f, -0.9f), [new(new(-0.76f, 1.35f, -3.82f), new(0, 0.25f, -1)), new(new(0.76f, 1.35f, -3.82f), new(0, 0.25f, -1))]),
         ["refractor"] = new([new(new(0.36f, 2.41f, 1.81f), new(1, 0, 0), -1.815f, 0)], new(0.36f, 2.4f, 2.1f), []),
         ["skiff-lancer"] = new([new(new(0, 1.79f, -0.69f), new(1, 0, 0), -1.815f, 0)], new(0, 1.78f, -0.42f), []),

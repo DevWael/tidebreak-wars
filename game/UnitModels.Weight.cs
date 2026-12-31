@@ -309,7 +309,7 @@ public partial class UnitModels
         float most = Math.Min(0.2f, 0.095f * seen); // farther, and the belts would come through the fenders. From far away nobody sees that
         (_drawn.Pitch, _drawn.Roll, _drawn.Heave) = (Math.Clamp(it.Pitch * seen, -most, most), Math.Clamp(it.Roll * seen, -1.35f * most, 1.35f * most), Math.Clamp(it.Heave * seen, -0.10f, 0.12f));
         // No corner rises farther than its wheel can hang down. A long one leans less for that, and from far away nobody sees the gap.
-        if (away < 190 && SpringsOf(type, model) is { Glides: false } holds)
+        if (away < 190 && (_drawn.Pitch != 0 || _drawn.Roll != 0) && _springs[it.Model] is { Glides: false } holds)
         {
             float rises = Math.Abs(_drawn.Pitch) * holds.Half + Math.Abs(_drawn.Roll) * holds.Wide, gives = holds.Gives * Mathf.Lerp(1, 2, Mathf.SmoothStep(60, 190, away));
             if (rises > gives) (_drawn.Pitch, _drawn.Roll) = (_drawn.Pitch * gives / rises, _drawn.Roll * gives / rises);

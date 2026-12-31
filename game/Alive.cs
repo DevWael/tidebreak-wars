@@ -28,7 +28,7 @@ public sealed partial class Alive : Node3D
         public int Id;                   // 1 more, so that 0 is nobody
         public Dirt Dirt;
         public Vector3 Place;
-        public float Stood, Health, Load, Pace;
+        public float Ground, Stood, Health, Load, Pace;
         public float Look, Tool, Spins, Runs;
         public float Hatch, Man, Sees, Turns; // how far the lid is open and he is up; where he looks, and where he will
         public double NextLook, Opens, Shuts, NextTurn, Alarm, Digs, Tries;
@@ -116,17 +116,19 @@ public sealed partial class Alive : Node3D
     private float Any(float from, float to) => from + (to - from) * _luck.NextSingle();
 
     /// <summary>Call it for each vehicle in every picture, once it is drawn.</summary>
-    /// <param name="ground">The height of the ground under it.</param>
+    /// <param name="land">For the height of the ground under it. Without one it stands on it.</param>
     /// <param name="turn">How the ground lets it stand.</param>
-    public void One(int unit, UnitType type, Vector3 place, float ground, Basis turn, in Doing now)
+    public void One(int unit, UnitType type, Vector3 place, Landscape? land, Basis turn, in Doing now)
     {
         if (!On) return;
         ref Habit it = ref _all[unit];
         float away = place.DistanceTo(_eye);
+        bool same = it.Id == now.Id + 1 && it.Place == place; // most of an army stands
+        float ground = same ? it.Ground : land?.HeightAt(place.X, place.Z) ?? place.Y;
         if (it.Id != now.Id + 1) Born(ref it, unit, now, place, ground);
         float way = new Vector2(place.X - it.Place.X, place.Z - it.Place.Z).Length();
         if (way > 12) way = 0; // it was carried
-        it.Place = place;
+        (it.Place, it.Ground) = (place, ground);
         it.Stood = way > 0.002f || now.Moving ? 0 : it.Stood + _delta;
         if (now.Health < it.Health - 0.001f) Alarm(unit);
         it.Health = now.Health;

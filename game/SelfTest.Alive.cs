@@ -35,7 +35,7 @@ public partial class SelfTest
                 units.Begin(camera, dt);
                 alive.Begin(camera.GlobalPosition, clock, level, dt, 0, 0);
                 units.Draw(5, type, 0, 0, at, Basis.Identity, 0, aims ? 1f : null, 0, 0);
-                alive.One(5, type, at, at.Y, Basis.Identity, new Doing(9, speed != 0, aims, false, false, health, false, Colors.White));
+                alive.One(5, type, at, null, Basis.Identity, new Doing(9, speed != 0, aims, false, false, health, false, Colors.White));
                 alive.End();
                 units.End();
             }
