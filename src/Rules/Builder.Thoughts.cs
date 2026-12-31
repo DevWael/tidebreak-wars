@@ -31,6 +31,10 @@ internal enum Thought
     Breaks = 2048,
     /// <summary>Goes early for the extractors of somebody who has many of them and few troops: Builder.Greed.cs.</summary>
     Punishes = 4096,
+    /// <summary>For the enemy in a measurement: builds nothing that shoots before minute 8, and puts everything into its income.</summary>
+    Greeds = 8192,
+    /// <summary>With Greeds: turrets it builds as usual.</summary>
+    GreedsWithTurrets = 16384,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.
