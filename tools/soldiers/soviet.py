@@ -14,7 +14,7 @@ def skirt(m, rows, material, folds=0.020, open=0.10, sides=17, lining=None, edge
     for k, (y, w, d, z) in enumerate(rows):
         gap = open * (1 - k / max(1, len(rows) - 1)) + (0.02 if open else 0)
         u = np.linspace(gap, 2 * np.pi - gap, sides)
-        r = 1 + waves * (1 - k / max(1, len(rows) - 1)) * np.sin(u * 7)
+        r = 1 + waves * (1 - k / max(1, len(rows) - 1)) * np.sin(u * 7 + 0.8 * np.sin(u * 3))
         grid.append(np.stack([-w * r * np.sin(u), np.full(sides, y + up), z + d * r * np.cos(u)], 1))
     with m.of(SKIRT):
         with m.whole():
@@ -81,7 +81,7 @@ def coat(m, cloth="coat", wide=1.05, long=0.40, collar="fur", belt="leather", op
     """A long coat with a belt and a high collar."""
     m.torso(cloth, wide, 1.06, folds * 0.85, collar=False)
     w = wide
-    skirt(m, [(long, 0.290 * w, 0.262, -0.020), (long + 0.16, 0.258 * w, 0.232, -0.014), (long + 0.33, 0.224 * w, 0.194, -0.008), (0.90, 0.196 * w, 0.158, -0.004), (1.02, 0.184 * w, 0.142, 0.0)], cloth, folds * 1.25, open, lining=lining)
+    skirt(m, [(long, 0.290 * w, 0.262, -0.020), (long + 0.16, 0.258 * w, 0.232, -0.014), (long + 0.33, 0.236 * w, 0.204, -0.008), (0.90, 0.214 * w, 0.172, -0.004), (1.02, 0.186 * w, 0.144, 0.0)], cloth, folds * 1.9, open, lining=lining, sides=29, waves=0.055)
     m.belt(belt, wide * 1.03, 1.015, "brass", 1.10, 0.030)
     if collar:
         with m.of(TORSO):
@@ -96,7 +96,7 @@ def coat(m, cloth="coat", wide=1.05, long=0.40, collar="fur", belt="leather", op
 def conscripts():
     """Four in long coats: round helmets, rolled blankets, and a rifle of wood with a drum."""
     m = Man(191)
-    m.trousers("coat_dark", "boots_black", tucked=0.40, folds=0.014)
+    m.trousers("coat_dark", "boots_black", tucked=0.40, folds=0.014, thigh=0.86)
     coat(m, "coat", collar=None)
     m.sleeves("coat", "glove_brown", wide=1.10, cuff="coat_dark", folds=0.013)
     m.heads({6: "old", 2: "broad", 3: "lean"}, stern=0.6)
@@ -155,7 +155,7 @@ def conscripts():
 
 def basics(m, wide=1.05, collar=None, long=0.40, scarf="scarf", star=True, lining="leather_dark", trousers="coat_dark"):
     """A coat, boots and a round helmet: most of them wear these."""
-    m.trousers(trousers, "boots_black", tucked=0.40, folds=0.014)
+    m.trousers(trousers, "boots_black", tucked=0.40, folds=0.014, thigh=0.86)
     coat(m, "coat", wide, long, collar=collar, lining=lining)
     m.sleeves("coat", "glove_brown", wide=1.10, cuff="coat_dark", folds=0.013)
     if scarf:
@@ -238,7 +238,7 @@ def sappers():
                 m.beard("hair_grey", 0.05)
             with m.just(2):
                 m.moustache("hair_black")
-    helmet_old(m, "team_plate", star=False)
+    helmet_old(m, "safety", star=False, brim=0.028, rim="leather_dark")
     with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):    # round glasses, one of them has them down
         for one, y, z, tilt in ((1, 0.262, 0.150, 0.75), (2, 0.150, 0.118, 0.0)):
             with m.just(one):
@@ -401,7 +401,7 @@ def volt_trooper():
 def stoker():
     """A mask with round eyes, two tanks with a small chimney between them, and a long lance with a flame."""
     m = Man(196)
-    m.trousers("coat_dark", "boots_black", wide=1.06, tucked=0.36, folds=0.014)
+    m.trousers("coat_dark", "boots_black", wide=1.06, tucked=0.36, folds=0.014, thigh=0.86)
     coat(m, "leather", 1.10, 0.46, collar=None, belt="leather_dark", folds=0.012)
     m.sleeves("leather", "leather_dark", wide=1.16, cuff="leather_dark", folds=0.012)
     m.face(mask="metal")
@@ -446,7 +446,7 @@ def stoker():
 def mesmer():
     """A slim man in a long red coat with a very high collar, and before him the great disc that turns."""
     m = Man(197)
-    m.trousers("black_cloth", "boots_black", wide=0.94, tucked=0.34, folds=0.010)
+    m.trousers("black_cloth", "boots_black", wide=0.94, tucked=0.34, folds=0.010, thigh=0.86)
     m.torso("wine", 0.96, 1.0, 0.009)
     skirt(m, [(0.17, 0.315, 0.300, -0.030), (0.45, 0.265, 0.245, -0.020), (0.72, 0.218, 0.196, -0.012), (0.90, 0.188, 0.156, -0.004), (1.02, 0.180, 0.141, 0.0)], "wine", 0.016, 0.24, sides=19, lining="team", edge="brass", waves=0.03)
     m.sleeves("wine", "glove", wide=0.96, cuff="team", folds=0.010)
@@ -500,7 +500,7 @@ def spiral(m, c, r):
 def rusalka():
     """A woman who comes out of the sea: a dark suit of rubber, brass on her chest, swim fins on her back, and a fur cap with a snorkel standing up through it."""
     m = Man(198)
-    m.trousers("wet_rubber", "boots_black", wide=0.90, tucked=0.20, folds=0.005)
+    m.trousers("wet_rubber", "boots_black", wide=0.90, tucked=0.20, folds=0.005, thigh=0.86)
     up = [[0, 0.93, -0.004], [0, 0.985, -0.006], [0, 1.075, 0.0], [0, 1.16, 0.004], [0, 1.27, 0.008], [0, 1.37, 0.0], [0, 1.445, -0.014], [0, 1.495, -0.018], [0, 1.540, -0.014]]
     with m.of(TORSO):
         m.skin(up, [(0.170, 0.124), (0.182, 0.134), (0.142, 0.110), (0.146, 0.114), (0.172, 0.140), (0.182, 0.132), (0.168, 0.110), (0.108, 0.086), (0.074, 0.076)], "wet_rubber", 16, [2.2, 2.2, 2.2, 2.2, 2.3, 2.5, 2.4, 2.1, 2.0], 0.004, far=(0, 2, 4, 6, 8))

@@ -189,12 +189,12 @@ def engineers():
     m.trousers("coat", "boots_brown", wide=1.10, knee="gun_black", folds=0.016, bags=1)
     m.torso("coat", 1.03)
     with m.only(2, 3):
-        m.sleeves("coat", "glove_brown", wide=1.06, cuff="canvas")
+        m.sleeves("coat", "glove_brown", wide=1.06, cuff="canvas", shoulder=0.92)
     with m.only(0, 1):
         with m.just(1):
-            m.sleeves("coat", "glove_brown", wide=1.06, cuff="canvas", folds=0.017)
+            m.sleeves("coat", "glove_brown", wide=1.06, cuff="canvas", folds=0.017, shoulder=0.92)
         with m.just(2):    # it is hot beside the flame
-            m.sleeves("coat", "glove_brown", wide=1.06, bare=0.86, folds=0.017)
+            m.sleeves("coat", "glove_brown", wide=1.06, bare=0.86, folds=0.017, shoulder=0.92)
     # The vest in the colour of the side, with two bright bands around it.
     with m.of(TORSO):
         m.skin([[0, 1.075, 0], [0, 1.17, 0.001], [0, 1.30, -0.001], [0, 1.41, -0.008], [0, 1.47, -0.015]], [(0.180, 0.140), (0.184, 0.143), (0.206, 0.153), (0.203, 0.146), (0.150, 0.105)], "team", 16, 2.7, folds=0.006, far=(0, 2, 3, 4))
@@ -212,7 +212,7 @@ def engineers():
             m.box([0.215, 1.07, -0.060], [0.036, 0.044, 0.130], "gunmetal", bottom=True, bevel=0.008)
     m.face()
     with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):
-        m.helmet("team_plate", 0.136, 0.158, 0.312, 0.198, 0.165, 0.176, brim=0.030, flat=0.62, rim="armour")
+        m.helmet("safety", 0.140, 0.162, 0.318, 0.198, 0.165, 0.176, brim=0.036, flat=0.62, rim="safety")
         m.around([[0, 0.262, 0.135], [0, 0.318, 0.070], [0, 0.330, 0.0], [0, 0.318, -0.080], [0, 0.262, -0.140]], [(0.024, 0.008), (0.034, 0.012), (0.036, 0.014), (0.034, 0.012), (0.024, 0.008)], "team_plate", 6, toward=UP, far=(0, 2, 4))
         with m.only(0, 1):
             with m.just(1):
@@ -226,7 +226,7 @@ def engineers():
             m.goggles("visor_amber", y=0.205, high=0.026)
             for side in (-1, 1):
                 m.tube([side * 0.090, 0.140, -0.006], [side * 0.142, 0.140, -0.006], 0.044, "gun_black", 8, bevel=0.012)
-    pads(m, "armour", 0.86)
+    pads(m, "armour", 0.96)
     # On the back two bottles of gas, and an arm that holds a lamp.
     with m.of(PACK):
         m.box([0, 1.26, -0.205], [0.30, 0.34, 0.075], "armour_dark", bottom=True, bevel=0.018)

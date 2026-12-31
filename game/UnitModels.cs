@@ -51,7 +51,7 @@ public partial class UnitModels : Node3D
 
     /// <param name="style">How he holds what he has: see tools/soldiers/moves.py, which also knows where his shots leave.</param>
     private static Model Soldier(string file, string style, int house = 0) =>
-        new(file, 3, 1.9f * ManScale, 2 * ManScale) { Style = style, Walks = true, Scale = ManScale, House = house, FinerAbove = [120, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.4f };
+        new(file, 3, 1.9f * ManScale, 2 * ManScale) { Style = style, Walks = true, Scale = ManScale, House = house, FinerAbove = [170, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.4f };
 
     /// <param name="scale">Those who come alone are drawn a little larger than a squad.</param>
     /// <param name="high">Up to the top of what he carries, in m of the file.</param>
@@ -253,7 +253,8 @@ public partial class UnitModels : Node3D
         paint.SetShaderParameter("strides", model.Strides ? 1f : 0f);
         paint.SetShaderParameter("lifts", model.Lifts);
         paint.SetShaderParameter("flaps", model.Flaps);
-        if (model.Style == "") { TellRolls(model.File, model.Scale, paint); TellLimbs(model.File, paint); TellGrounds(paint); TellSkin(paint); }
+        if (model.Style == "") { TellRolls(model.File, model.Scale, paint); TellLimbs(model.File, paint); TellGrounds(paint); }
+        TellSkin(paint);
         paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
         (_skins[m], _paints[m]) = (meshes, paint);
         LoadSigns(m, paint);
@@ -411,6 +412,7 @@ public partial class UnitModels : Node3D
         float size = model.Long * _points / (where.Origin - _eye).Length() * (Close ? Closer : Detail[Video.Get(Setting.UnitDetail)]);
         int level = 0;
         while (level < Levels - 1 && size < model.FinerAbove[level]) level++;
+        if (level == 0 && model.Style != "" && !Nearest(size, model.FinerAbove[0])) level = 1;
         if (level == 0 && !Close && Video.Get(Setting.UnitDetail) < 2) level = 1;
         _groups[m * Levels + level]!.Put(where, colour, pose);
         if (level < 2) _signs[m]?.Put(where, colour, pose);
@@ -423,6 +425,7 @@ public partial class UnitModels : Node3D
 
     public void End()
     {
+        CountNearest();
         DrawDead();
         Dress();
         _dress.End();
