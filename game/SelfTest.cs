@@ -1115,7 +1115,7 @@ public partial class SelfTest(Main main) : Node
         await Until(() => !battle.Sounds.AlarmPlaying, 60);
         Check($"{world.Types[type].Name}: its launch is heard, and the alarm goes on until it hits", heard && alarm && !battle.Sounds.AlarmPlaying, $"{heard} {alarm} {battle.Sounds.AlarmPlaying}");
         int after = Enumerable.Range(0, world.Count).Where(i => world.Player[i] == 1 && world.Alive[i]).Sum(i => world.Health[i]);
-        battle.SkipTo(start + power.Warning + power.Lasts + 60 * Tide.TicksPerSecond);
+        battle.SkipTo(start + power.Warning + power.Lasts + 170 * Tide.TicksPerSecond); // the rods of the Orbital Hammer stand in the ground for 150 s
         await Until(() => battle.Now.Strikes.Count == 0, 60);
         await Frames(4);
         Check($"{world.Types[type].Name}: it does harm, and then nothing is left of it", after < before && battle.Now.Strikes.Count == 0 && battle.Strikes.GetChildCount() == 0, $"{before} {after} {battle.Now.Strikes.Count} {battle.Strikes.GetChildCount()}");
