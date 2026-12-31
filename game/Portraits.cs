@@ -115,7 +115,7 @@ public partial class Portraits(string folder) : Node3D
             // The middle of the body, unless something thin would then be cut off.
             float reach = 0.475f * fits;
             Vector2 middle = body.GetCenter();
-            middle = new Vector2(Math.Clamp(middle.X, all.End.X - reach, all.Position.X + reach), Math.Clamp(middle.Y, all.End.Y - reach, all.Position.Y + reach));
+            middle = new Vector2(Math.Max(all.End.X - reach, Math.Min(middle.X, all.Position.X + reach)), Math.Max(all.End.Y - reach, Math.Min(middle.Y, all.Position.Y + reach))); // no Clamp: when it just fits, rounding can turn the two round
             float high = 2 * far * Mathf.Tan(Mathf.DegToRad(camera.Fov / 2)), wide = high * Size.X / Size.Y;
             looks += camera.Basis.X * (middle.X - 0.5f) * wide - camera.Basis.Y * (middle.Y - 0.5f) * high;
             far *= fits;
@@ -174,6 +174,11 @@ public partial class Portraits(string folder) : Node3D
     private static bool Wants(string model) => Wanted == null || Wanted.Contains(model);
 
     public override async void _Ready()
+    {
+        try { await Take(); } catch (Exception wrong) { GD.PrintErr(wrong); Beside.Quit(GetTree(), 1); } // or it would never end
+    }
+
+    private async Task Take()
     {
         var picture = new SubViewport { Size = Size, OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Always, Msaa3D = Viewport.Msaa.Msaa4X };
         AddChild(picture);
