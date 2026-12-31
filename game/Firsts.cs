@@ -43,6 +43,7 @@ public partial class Firsts(Main main, string parts) : Node
         GetTree().ProcessFrame += Begin;
         // Without a renderer nobody says that a picture is drawn. Then it is over when the last one in the tree has done its work and
         // everything is painted: that waits until then, so the end has to wait behind it.
+        if (parts.Contains("whole")) Spent.Weighs = true; // no text
         bool drawn = DisplayServer.GetName() != "headless"; // no text
         if (drawn) RenderingServer.FramePostDraw += End; else GetTree().Root.CallDeferred(Node.MethodName.AddChild, new Last { Over = () => Callable.From(End).CallDeferred(), ProcessPriority = int.MaxValue, ProcessMode = ProcessModeEnum.Always });
         if (menu) await InTheMenu();
@@ -162,7 +163,7 @@ public partial class Firsts(Main main, string parts) : Node
             case "hdr": await Switch(); break;
             case "steps": await Steps(); break;
             case "owner": await Owner(); break;
-            case "memory": await Memory(); break; // no text
+            case "memory" or "whole": await Memory(); break; // no text
             case "pipelines": await Pipelines(); break; // no text
             case "hand": await Hand(); break; // no text
             case "end":
@@ -409,7 +410,8 @@ public partial class Firsts(Main main, string parts) : Node
         Spent.TakeLongest();
         Spent.EachPanel = [];
         long asked = GC.GetTotalAllocatedBytes(), began = Stopwatch.GetTimestamp();
-        double minutes = Option("minutes", "20").ToFloat(), told = 1; // no text
+        double minutes = Option("minutes", "20").ToFloat(), told = 1, grown = 0; // no text
+        bool grows = _part == "whole", heap = OS.GetCmdlineUserArgs().Contains("--heap"); // no text
         _counts = true;
         while (Stopwatch.GetElapsedTime(began).TotalMinutes < minutes && _battle.Match.Winner < 0)
         {
@@ -430,10 +432,23 @@ public partial class Firsts(Main main, string parts) : Node
             if (took > 33.4) { over33++; if (took - paused <= 33.4) by33++; }
             if (pictures % 10_800 == 5400) _ = Save(); // every three minutes, as a match is saved by itself
             if (pictures % 600 == 0) _battle.LookFrom(Thickest(), 330, 0);
+            if (grows && Stopwatch.GetElapsedTime(began).TotalMinutes >= grown) { Grow(); grown += 5; }
             if (Stopwatch.GetElapsedTime(began).TotalMinutes >= told) { Tell($"after {told} min"); told += told < 4 ? 1 : 4; } // no text
         }
         _counts = false;
+        if (grows) Grow();
         Tell("END"); // no text
+
+        // What only ever gets more. The first line is the measure for the others.
+        void Grow()
+        {
+            _sets = true; // this picture is ours
+            GC.Collect(2, GCCollectionMode.Forced, true);
+            GD.Print($"GROWS minute {_battle.Now.Tick / 1200.0:F1}: C# {GC.GetTotalMemory(false) >> 20} MB alive, engine {OS.GetStaticMemoryUsage() >> 20} MB, program {System.Environment.WorkingSet >> 20} MB, {Performance.GetMonitor(Performance.Monitor.ObjectCount)} objects, "
+                + $"{Performance.GetMonitor(Performance.Monitor.ObjectResourceCount)} resources, {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)} nodes, {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount)} without a place; {_battle.Match.World.Count} slots, {Enumerable.Range(0, _battle.Now.Alive.Length).Count(i => _battle.Now.Alive[i])} alive"); // no text
+            GD.Print("   parts of the pictures ask for MB a minute: " + string.Join(", ", Spent.Names.Select((name, n) => (name, MB: Spent.Asked[n] / 1048576.0 / Math.Max(0.1, Stopwatch.GetElapsedTime(began).TotalMinutes))).OrderByDescending(p => p.MB).Select(p => $"{p.name} {p.MB:F1}"))); // no text
+            if (heap) Heaps.Tell(GetTree(), $"minute {_battle.Now.Tick / 1200}"); // no text
+        }
 
         async Task Save()
         {
