@@ -132,11 +132,14 @@ public sealed partial class SteelConsole(Hud hud) : HudPart(hud)
 
     protected override void Paint(Snapshot now)
     {
-        float left = Size.X - Wide, right = Size.X + 8, foot = Hud.MapFrame.End.Y, cut = Slab.Cut;
+        float left = Hud.MapFrame.Position.X, right = Size.X + 8, foot = Hud.MapFrame.End.Y, cut = Slab.Cut;
         if (Battle.Base == null || Battle.Replay != null) { Slab.Paint(this, [new(left, -8), new(right, -8), new(right, foot), new(left + cut, foot), new(left, foot - cut)]); return; }
         Rect2 money = Hud.Part<ResourcePanel>().Frame;
         foot = Math.Max(Hud.Part<BuildMenu>().Foot, money.End.Y + 80); // the menu is painted later than the first steel
-        Slab.Paint(this, [new(left, -8), new(right, -8), new(right, foot), new(left + cut, foot), new(left, foot - cut)]);
-        foreach (float y in (ReadOnlySpan<float>)[money.Position.Y, money.End.Y]) Slab.Line(this, new Vector2(left + 8, y), new Vector2(Size.X - 8, y));
+        // A wide map with the bar of the power may need a little more than the cards: then the steel steps back below it.
+        float step = money.Position.X - left, under = left + step;
+        Slab.Paint(this, step < 1 ? [new(left, -8), new(right, -8), new(right, foot), new(left + cut, foot), new(left, foot - cut)]
+            : [new(left, -8), new(right, -8), new(right, foot), new(under + cut, foot), new(under, foot - cut), new(under, money.Position.Y + step), new(left, money.Position.Y)]);
+        foreach (float y in (ReadOnlySpan<float>)[money.Position.Y, money.End.Y]) Slab.Line(this, new Vector2(money.Position.X + 8, y), new Vector2(money.End.X - 8, y));
     }
 }
