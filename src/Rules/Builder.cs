@@ -76,6 +76,8 @@ public sealed partial class Builder
         _gentle = IsGentle(match.Setup, player);
         if (_gentle) _habits = _habits with { Attack = FirstParty, Most = SmallArmy, Idle = Slowly };
         _habits = _habits with { Attack = _habits.Attack * _character.Army / 100, Guards = Math.Max(1, _habits.Guards * _character.Guards / 100), Extractors = _habits.Extractors + _character.Vents };
+        (_pumpsSince, _shuns) = (new int[_world.Map.Vents.Length], new int[_world.Map.Vents.Length]);
+        Array.Fill(_pumpsSince, -1);
         (_thoughts, _restsUntil, _bare, _groundless) = (Of(match, player, level), new int[_world.X.Length], new long[_world.Types.Count], new int[_world.Types.Count]);
         _start = _world.StartOf(player);
         _turned = _world.Map.IsTurned(_start);
@@ -330,7 +332,7 @@ public sealed partial class Builder
     {
         int best = -1;
         for (int v = 0; v < _world.Map.Vents.Length; v++)
-            if ((_many ? MayPump(v) : _match.Owner[v] == _side && _match.Extractors[v] < 0) && (best < 0 || Far(Base, _world.Map.Vents[v].Cell) < Far(Base, _world.Map.Vents[best].Cell))) best = v;
+            if ((_many ? MayPump(v) : _match.Owner[v] == _side && _match.Extractors[v] < 0) && IsWorthIt(v) && (best < 0 || Far(Base, _world.Map.Vents[v].Cell) < Far(Base, _world.Map.Vents[best].Cell))) best = v;
         return best;
     }
 
@@ -339,7 +341,7 @@ public sealed partial class Builder
     {
         if (_many) return WantsExtractor();
         int free = 0;
-        for (int v = 0; v < _world.Map.Vents.Length; v++) if (_match.Owner[v] == _side && _match.Extractors[v] < 0) free++;
+        for (int v = 0; v < _world.Map.Vents.Length; v++) if (_match.Owner[v] == _side && _match.Extractors[v] < 0 && IsWorthIt(v)) free++;
         for (int p = 0; p < _match.Players.Length; p++) if (_match.Setup.Players[p].Side == _side) free -= _match.Players[p].Queue.Count(j => j.Type == _extractor);
         return free > 0;
     }
@@ -357,6 +359,7 @@ public sealed partial class Builder
             return;
         }
         CountSkies();
+        NoteVents();
         if (_world.Tick < _restUntil) return;
         int maker = _match.MakerFor(_player, _plant);
         if (maker < 0) return;

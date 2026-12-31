@@ -26,6 +26,9 @@ internal enum Thought
     /// <summary>As Hands, with money that has an end, on a map with more than two starts: Builder.Hands.cs.</summary>
     Places = 512,
     All = 255 + Places + Shares,
+    // On trial: only the match tool gives it to anybody.
+    /// <summary>Does not build an extractor again at once where one fell before it had paid for itself: Builder.Vents.cs.</summary>
+    Shuns = 1024,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.
