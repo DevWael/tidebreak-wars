@@ -71,7 +71,7 @@ One look at each, no comparison: 6.3 in the middle (near 7.0, above 6.4, idle 5.
 - **A grey wedge, metres long,** on Hush, Stork, Arrow, Cloudbreaker and Humpback. The glass of a canopy had sides and no ends, so on a body that does not get thinner it went on and on. It has ends now, and `tools/canopies.py` measures how far the glass reaches and stops if that is too far.
 - **Red and green lamps in the air beside the wings.** An older pair of lamps did not lean with the aircraft. Whoever has lamps of his own no longer gets it.
 - **Bombs that slid back over the wing,** all of them plain white. See above.
-- **Engine flames like white sticks:** they are thinner in light and point where the engine points.
+- **Engine flames like white sticks:** they are shorter and point where the engine points, but they are still too white.
 
 All of this was looked at in the game, but no judge has given new marks.
 
