@@ -295,7 +295,8 @@ A unit that is lost counts for 300 points here, and a hull inside another one fo
 **What it does now** (`Wit.Parks`, `parks without=Parks` shows the old way):
 
 - **Berths** (`World.Berths.cs`). A ship gets a rectangle by its own length and width, with 4 m of water before the bow and 2.5 m beside it. Its bow looks the way of those who lie there already, or the way it came. The rows belong to the map, so ships from different orders share them.
-- **A full bay.** The next free berth is outside. Nobody anchors in water narrower than 40 m, nor 24 m before and behind it, or the others would be locked in. Only who is sent into a narrow water himself stays there.
+- **A full bay.** The next free berth is outside. Nobody anchors in water narrower than 40 m, nor 24 m before and behind it, or the others would be locked in. Within 30 m of where it was sent a ship may lie in a narrow water, and it never goes more than 50 m further for the sake of the others: a river is narrow everywhere.
+- **In missions** only people have this habit. Whom the story moves goes right to where the story says. In The Last One Home eight boats and the last one have to lie at one quay, and with berths nobody could win it any more.
 - **Whoever is pushed off his berth** drifts back without turning round. If somebody lies there, he takes the next free one.
 - **Transports** that go near a shore get no berth: they are sent there to land or fetch somebody.
 - **Rows in the yard** (`World.Yards.cs`). What comes out of a factory stands in rows of one kind, eight in a row, with a lane of 7 m straight out of the door. With a gathering point the rows begin there. Soldiers and aircraft do as before.
