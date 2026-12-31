@@ -1,17 +1,5 @@
-Pipes, balls, a flame. It earns money without going anywhere.
+Oil is for when the vents are taken and the gold is contested. The refinery earns {oil-refinery.income} from inside your base and pays for itself in about three minutes. You can only build it on coasts with more than two start positions.
 
-## What it is
+The second in the same base brings in 315 and the third 231. If you have a [[Base Carrier]] out, put the next one at the new base, where the count starts again.
 
-It needs no vent and no gold, only a place in the base. It pays {oil-refinery.income}. A second one in the same base pays less, a third still less.
-
-When it falls it burns everything near it.
-
-## How to use it
-
-- When all vents are taken.
-- One in each base, not four in one.
-- With empty ground around it.
-
-## What beats it and what it beats
-
-Engineers, bombers, artillery. Beside a power plant it can set fire to its neighbours.
+It has just {oil-refinery.health} health and burns for nine seconds after it falls. A [[Fusion Plant]] within 13 m loses more than half its health to that.

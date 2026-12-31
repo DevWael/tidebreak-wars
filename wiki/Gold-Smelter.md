@@ -4,37 +4,25 @@
 <tr><th colspan="2">Gold Smelter</th></tr>
 <tr><td colspan="2"><img src="images/card-gold-smelter.webp" width="310" alt="Gold Smelter"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>1,500</td></tr>
-<tr><td><b>Time</b></td><td>24 s</td></tr>
-<tr><td><b>Strength</b></td><td>2,800</td></tr>
+<tr><td><b>Cost</b></td><td>1,500</td></tr>
+<tr><td><b>Build time</b></td><td>24 s</td></tr>
+<tr><td><b>Health</b></td><td>2,800</td></tr>
 <tr><td><b>Sight</b></td><td>60 m</td></tr>
 <tr><td><b>Power</b></td><td>needs 10</td></tr>
 <tr><td><b>Built by</b></td><td><a href="Command-Bastion">Command Bastion</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Heat-Plant">Heat Plant</a></td></tr>
 </table>
 
-**A belt, an oven, and bars of gold in rows.**
+The Soviet gold refinery costs 1,500, the same as NATO's, and stands up to more. It comes with a [Gold Crawler](Gold-Crawler).
 
-## What it is
-
-The [crawlers](Gold-Crawler) bring the gold here. One comes with the building. It has more strength than the refinery of NATO and does the same work.
+Crawlers are slow but carry 700 at a time where the [Gold Runner](Gold-Runner) takes 500, and over normal distances the two bring in about the same. They also have a small gun, enough to bother a lone squad. Anything stronger will catch them, so a smelter beside an exposed field wants a [Pillbox](Pillbox) or some [Conscripts](Conscripts) on the road the crawlers use.
 
 <br clear="right">
 
-![Gold Smelter from near](images/near-gold-smelter.webp)
+![Gold Smelter up close](images/near-gold-smelter.webp)
 
-## The plan
+## Numbers
+
+**Weak against:** engineers, bombers, artillery
 
 ![Gold Smelter from the side, the front and above](images/plan-gold-smelter.webp)
-
-## How to use it
-
-- Close to the field. A crawler is slow, so each metre costs.
-- Two crawlers, better three.
-- Beside the road to the front it is a wall that earns money.
-
-## What beats it and what it beats
-
-**Weak against:** Engineers, bombers, artillery
-
-Engineers, bombers, artillery.

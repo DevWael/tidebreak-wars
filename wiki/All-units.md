@@ -1,8 +1,8 @@
-Every unit and building with its numbers. **Strength** is how much it can take, **reach** is how far its weapon goes. The best number of a column says nothing alone: a unit is good when it is at the right place while the water is right.
+Every unit and building you can buy, with its numbers. Where a unit has two weapons, both ranges are given. For what does best against what, see [What beats what](What-beats-what).
 
 ## Soldiers
 
-| | Army | Price | Time | Strength | Speed | Sight | Reach |
+| | Army | Cost | Build time | Health | Speed | Sight | Range |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | **[Riflemen](Riflemen)** | [NATO](NATO) | 200 | 7 s | 400 | 4 m/s | 70 m | 45 m |
 | **[Missile Team](Missile-Team)** | [NATO](NATO) | 350 | 10 s | 250 | 3.6 m/s | 70 m | 60 m |
@@ -33,7 +33,7 @@ Every unit and building with its numbers. **Strength** is how much it can take, 
 
 ## Vehicles
 
-| | Army | Price | Time | Strength | Speed | Sight | Reach |
+| | Army | Cost | Build time | Health | Speed | Sight | Range |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | **[Halberd](Halberd)** | [NATO](NATO) | 1,100 | 16 s | 1,200 | 6.5 m/s | 85 m | 55 m |
 | **[Skiff Lancer](Skiff-Lancer)** | [NATO](NATO) | 750 | 10 s | 420 | 13 m/s | 100 m | 50 m |
@@ -76,7 +76,7 @@ Every unit and building with its numbers. **Strength** is how much it can take, 
 
 ## Aircraft
 
-| | Army | Price | Time | Strength | Speed | Sight | Reach |
+| | Army | Cost | Build time | Health | Speed | Sight | Range |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | **[Gull Drone](Gull-Drone)** | [NATO](NATO) | 250 | 6 s | 120 | 20 m/s | 130 m | — |
 | **[Kestrel](Kestrel)** | [NATO](NATO) | 1,200 | 20 s | 600 | 40 m/s | 100 m | 75 m |
@@ -108,7 +108,7 @@ Every unit and building with its numbers. **Strength** is how much it can take, 
 
 ## Ships
 
-| | Army | Price | Time | Strength | Speed | Sight | Reach |
+| | Army | Cost | Build time | Health | Speed | Sight | Range |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | **[Lamplighter](Lamplighter)** | [NATO](NATO) | 1,450 | 19 s | 1,500 | 8 m/s | 105 m | 70 m / 80 m |
 | **[Pike](Pike)** | [Soviet Union](Soviet-Union) | 1,100 | 18 s | 1,400 | 7.6 m/s | 95 m | 62 m / 64 m |
@@ -133,7 +133,7 @@ Every unit and building with its numbers. **Strength** is how much it can take, 
 
 ## Buildings
 
-| | Army | Price | Time | Strength | Speed | Sight | Reach |
+| | Army | Cost | Build time | Health | Speed | Sight | Range |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | **[Harbour Command](Harbour-Command)** | [NATO](NATO) | 3,500 | 60 s | 5,000 | — | 150 m | — |
 | **[Fusion Plant](Fusion-Plant)** | [NATO](NATO) | 665 | 15 s | 1,600 | — | 60 m | — |
@@ -160,7 +160,7 @@ Every unit and building with its numbers. **Strength** is how much it can take, 
 
 ## Defences
 
-| | Army | Price | Time | Strength | Speed | Sight | Reach |
+| | Army | Cost | Build time | Health | Speed | Sight | Range |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | **[Sentinel Turret](Sentinel-Turret)** | [NATO](NATO) | 720 | 15 s | 1,600 | — | 80 m | 70 m |
 | **[Skyguard Battery](Skyguard-Battery)** | [NATO](NATO) | 900 | 15 s | 1,400 | — | 110 m | 95 m |

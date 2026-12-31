@@ -4,66 +4,48 @@
 <tr><th colspan="2">Conscripts</th></tr>
 <tr><td colspan="2"><img src="images/card-conscripts.webp" width="310" alt="Conscripts"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>150</td></tr>
-<tr><td><b>Time</b></td><td>6 s</td></tr>
-<tr><td><b>Strength</b></td><td>300, soldier</td></tr>
+<tr><td><b>Cost</b></td><td>150</td></tr>
+<tr><td><b>Build time</b></td><td>6 s</td></tr>
+<tr><td><b>Health</b></td><td>300, soldier</td></tr>
 <tr><td><b>Speed</b></td><td>4 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>65 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Assault rifles<br>reaches 42 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Assault rifles<br>range 42 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-**Four soldiers for the price of a good dinner.**
+A squad of Conscripts is four soldiers with old rifles, and at 150 it's the cheapest thing in the game that can fight.
 
-## What it is
+Squad against squad they lose to [Riflemen](Riflemen), who cost 200. For the same money they come out about even, and you have more bodies to spread around. That matters most in the first minutes, when each squad can walk to a different vent or oil rig.
 
-Long coats, old rifles, very new helmets. Conscripts are the cheapest unit of the [Soviet Union](Soviet-Union), and there are four of them where the other side sends three.
+## What to do with them
 
-Nobody asked them, that is what the word means. They dig quickly, complain quietly and share everything, also the blame.
+Put a few squads in front of your [Bulwarks](Bulwark). They shoot the rocket soldiers the tanks can't deal with, and rockets fired at a squad for 150 aren't being fired at a tank.
 
-- One squad is 4 soldiers
+A squad in a house takes a quarter of the damage and shoots a fifth further, which is a cheap way to hold a crossing. Where there's no house, Dig In halves the damage as long as they stay put. Neither helps against a [Stoker](Stoker), whose flames get in everywhere.
 
-## Its special ability
-
-**Dig In** (key **F**). Half damage. Cannot move. It stays on until you press the key again.
-
-Needs 1.5 s to begin; ready again after 1.5 s.
+Rifles also reach drones, so a squad beside your artillery will bring down a [Gull Drone](Gull-Drone) that has come to look.
 
 <br clear="right">
 
-![Conscripts from near](images/near-conscripts.webp)
+![Conscripts up close](images/near-conscripts.webp)
 
-## The plan
+## When to stop
 
-![Conscripts from the side, the front and above](images/plan-conscripts.webp)
-
-## How to use it
-
-- Come with many. One squad is a scout, five squads are a problem.
-- Let them go first and find out what is there. [Bulwarks](Bulwark) follow.
-- Dig in at a vent and let the enemy walk.
-- Put them into houses when tanks are near.
+Later on, tanks drive over them and artillery catches whole groups. A few squads per army are plenty by then, and the rest of the money is better spent on [Grenadiers](Grenadiers) or armour. If you play China, a [Thunder Drummer](Thunder-Drummer) makes a large crowd of them walk and shoot a quarter faster.
 
 ![Conscripts in battle](images/battle-conscripts.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Soldiers, vehicles | Tanks, artillery |
+**Dig In** (key **F**): half damage. Cannot move. It stays on until you press the key again. Takes 1.5 s to set up; can be used again after 1.5 s.
 
-They win by number against soldiers and light vehicles. Everything that hits many at once is bad for them: fire, large shells, lightning that jumps. Tanks drive over them.
+**Strong against:** soldiers, vehicles  
+**Weak against:** tanks, artillery
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Assault rifles | **20** | 12 | 5 | 5 | **20** | 5 |
+| Assault rifles | **20** | 12 | 5 | 5 | **20** | 1 |
 
-## At low and at high water
+- 4 to a squad
 
-They swim, slowly, and cannot shoot meanwhile. At low water they run straight across, and that is where a good commander sends them.
-
-## Good together with
-
-- [Grenadiers](Grenadiers) for the tanks.
-- [Thunder Drummer](Thunder-Drummer) of China, who makes the whole crowd faster.
-- [Fire Gate](Fire-Gate) behind them at a ramp.
+![Conscripts from the side, the front and above](images/plan-conscripts.webp)

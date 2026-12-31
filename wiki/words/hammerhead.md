@@ -1,26 +1,11 @@
-A helicopter that hides behind a cliff better than you do.
+Give this helicopter a target and it looks for a cliff to hide behind. It comes up, fires four missiles, stays in view for about a second and drops down again. Tanks and ordinary turrets can't shoot at aircraft in any case, so what the cliff protects it from is anti-air.
 
-## What it is
+You'll get the most out of it along the edge between high and low ground. At low water, when enemy tanks have to cross the flats, a pair of Hammerheads behind the shore can pick at them the whole way. Over open sand there's nothing to hide behind, and it hovers in plain sight like any other helicopter.
 
-The wide head is full of eyes, four missiles hang beside it. It flies low, finds a cliff by itself, comes up, shoots four times, and there is only the cliff again.
+## Against a base
 
-## How to use it
+Bases without anti-air suffer badly. In one test, four Hammerheads attacked a small base for a minute and a half and destroyed about 6,100 worth of it. With two [[Skyguard Battery|Skyguards]] in place it was about 540. Look before you commit, then, and use Rapid Salvo while nobody is shooting back.
 
-- Give it a target and a cliff. It does the rest.
-- Good places are the edges between high and low ground.
-- The ability loads twice as fast for ten seconds.
-- Do not send it over open sand. There is nothing to hide behind.
+Fighters see it wherever it hides. It's also low enough for rifles, so check that there are no [[Conscripts]] on the same cliff.
 
-## What beats it and what it beats
-
-Tanks, vehicles, turrets. Fighters see it from above, and soldiers with rifles who stand on the same cliff do too.
-
-## At low and at high water
-
-At low water it hunts the tanks on low ground from the edge of the high ground.
-
-## Good together with
-
-- [[Halberd]] below.
-- [[Kestrel]] above.
-- [[Longshot]], who lies on the same cliff and keeps rifles away.
+It needs an [[Airfield]] but doesn't take up one of its places.

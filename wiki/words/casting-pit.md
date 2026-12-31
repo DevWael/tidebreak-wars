@@ -1,17 +1,5 @@
-Two iron towers, rails, and heat that one can see.
+The [[Domna]] is built here, in full view of everybody. The pit costs {casting-pit.cost} and the giant {domna.cost} on top, so don't start until you can pay for both without stopping your tanks. While the pit waits for money the work stands still, and everybody can see where it is.
 
-## What it is
+It has {casting-pit.health} health, a little more than NATO's [[Deep Cradle]] and less than a quarter of what the Domna will have. Expect an attack during the 3 minutes and 40 seconds that the work takes. Have two [[Flak Tower|Flak Towers]] standing before you start. A crew of [[Sappers]] can keep repairing the pit while the work goes on.
 
-Here the [[Domna]] is cast, piece by piece. The cranes set one part on the other, and the whole coast hears it.
-
-A player has only one pit and one Domna.
-
-## How to use it
-
-- In the middle of the base, with [[Flak Tower|flak towers]] on two sides.
-- [[Sappers]] can repair it while the work goes on.
-- Keep money ready. A pit that waits is only a hole.
-
-## What beats it and what it beats
-
-Bombers, artillery, tanks. Attack it early: it has less strength than what comes out of it.
+Think about the way out before you choose the spot. Domna's fire goes out in deep water, so build on the side of the base that faces the enemy by land.
