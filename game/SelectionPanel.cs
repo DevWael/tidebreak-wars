@@ -458,7 +458,12 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             Plain(this, sign + new Vector2(0, 10), Minutes(soonest + Tide.TicksPerSecond - 1), Kit.Title, Ink, HorizontalAlignment.Center, Title);
             Bar(this, new Rect2(key.Position.X + 6, key.End.Y - 3, key.Size.X - 12, 3), 1 - soonest / (float)Math.Max(1, type.Ability.Rest), Quiet);
         }
-        else if (!on && ready < same.Length) Plain(this, key.Position + new Vector2(6, 17), $"{ready}/{same.Length}", Kit.Small, Quiet, font: Title); // no text
+        else if (!on && ready < same.Length)
+        {
+            string few = $"{ready}/{same.Length}"; // no text
+            if (Wide(few, Kit.Small, Title) > key.Size.X / 2 - 22) few = $"{ready}"; // with two large numbers it would lie over the sign, and how many there are stands above
+            Plain(this, key.Position + new Vector2(6, 17), few, Kit.Small, Quiet, font: Title);
+        }
         if (ShowsKeys) KeyName(this, Act.Ability, key, new Vector2(key.End.X - 4, key.Position.Y + 14), key.Size.X / 2 - 18, KeyInk(key), HorizontalAlignment.Right, Kit.Small);
         Tip tip = folds ? new Tip(T("Unfold"), T("Click a place. It drives there and becomes a base."), Act.Ability)
             : new Tip(on ? EndOf(type) : type.Ability.Name, $"{T(type.Ability.Text)}.\n{T("Right-click")}: {T("Automatic")} ({(same.All(Battle.AutoOf) ? T("On") : T("Off"))})", Act.Ability); // no text

@@ -98,7 +98,7 @@ All that calls has a rank in one place, `game/Alarms.cs`. **Only the first has c
 | 11 | No money, work stands still | the number and the words | as 10 |
 | 12 | Bad weather in ten seconds | the sign beside the clock | It costs nothing |
 
-- **An attack is news for 7 seconds.** When it goes on, its ring stays on the small map, grey, and the next alarm has its turn. Else a long fight would hide the sea.
+- **An attack is news for 7 seconds.** When it goes on, its ring stays on the small map, grey, and the next alarm has its turn. Else a long fight would hide the sea. Two things stay an alarm for as long as they last: somebody shoots at the main building, and one building falls after the other.
 - **At most three things call:** the clock with its alarm, what is chosen, and what is ready. The self-test holds the match and looks which panels still move: only the clock may.
 - **A state is no alarm.** Too little power is a red number that stands still while something graver has the colour.
 - What is no alarm does not move either: a building that is ready, a choice of powers, a vent that is fought for.
