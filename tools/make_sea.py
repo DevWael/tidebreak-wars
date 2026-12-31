@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Makes the pictures of the sea: game/assets/terrain/sea_waves.webp, sea_crests.webp and sea_foam.webp.
+"""Makes the pictures of the sea: game/assets/terrain/sea_waves.webp, sea_crests.webp, sea_foam.webp and sea_light.webp.
 
     pip install numpy pillow scipy
-    python3 tools/make_sea.py [waves] [foam]
+    python3 tools/make_sea.py [waves] [foam] [light]
 
 Waves: a square of open sea in 64 moments that begin again without a jump, worked out from many hundred waves of all lengths between 1/3 and 1/60 of
 the square. They are pushed together at their crests, as real ones are, so crests are sharp and valleys wide. The shader lays the same square over
@@ -130,5 +130,23 @@ def foam():
     print("sea_foam.webp", (HERE / "sea_foam.webp").stat().st_size)
 
 
-for part in sys.argv[1:] or ["waves", "foam"]:
-    {"waves": waves, "foam": foam}[part]()
+def light():
+    """What the sun paints on the floor: rays bent by small waves, counted where they land. Bright lines, and wide calm fields between them."""
+    side, rays = 512, 2048
+    f = np.fft.fftfreq(side) * side
+    kz, kx = np.meshgrid(f, f, indexing="ij")
+    far = np.hypot(kx, kz)
+    w = np.fft.fft2(random.standard_normal((side, side))) * np.exp(-((far - 7) / 5.0) ** 2) * (far > 1.5)
+    lean = np.stack([np.fft.ifft2(1j * k * w).real for k in (kz, kx)])
+    lean /= lean.std()
+    at = (np.stack(np.mgrid[0:rays, 0:rays]) + random.random((2, rays, rays))) * side / rays
+    land = at + 7.5 * np.stack([map_coordinates(one, at, order=1, mode="grid-wrap") for one in lean])
+    count = np.histogram2d(np.mod(land[0], side).ravel(), np.mod(land[1], side).ravel(), bins=side, range=((0, side), (0, side)))[0] / (rays / side) ** 2
+    count = 0.65 * gaussian_filter(count, 0.7, mode="wrap") + 0.35 * gaussian_filter(count, 5.0, mode="wrap")
+    grey = np.clip((count - 0.45) / 2.6, 0, 1) ** 0.75
+    print("light: mean", grey.mean())
+    Image.fromarray((np.repeat(grey[..., None], 3, 2) * 255).round().astype(np.uint8)).save(HERE / "sea_light.webp", quality=88, method=6)
+
+
+for part in sys.argv[1:] or ["waves", "foam", "light"]:
+    {"waves": waves, "foam": foam, "light": light}[part]()

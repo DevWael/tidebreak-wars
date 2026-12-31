@@ -233,7 +233,6 @@ public partial class Terrain : Node3D
     {
         int wide = Land.Wide, high = Land.High;
         Texture2D shapes = _shapes = Land.ShapePicture();
-        var foam = Ahead.Load<Texture2D>("res://assets/terrain/foam.webp");
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
         {
             part.Tell("shape_map", shapes);
@@ -242,7 +241,7 @@ public partial class Terrain : Node3D
             part.Tell("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, wide, high));
             part.Tell("map_size", new Vector2(Land.MapWide, Land.MapHigh));
         }
-        _ground.Tell("foam_map", foam);
+        _ground.Tell("foam_map", Ahead.Load<Texture2D>("res://assets/terrain/sea_light.webp")); // the light on the floor of the sea is all that it takes from there
         _ground.Tell("land_colour", Land.ColourPicture());
         _ground.Tell("form_map", Land.FormPicture());
         for (int n = 0; n < 2; n++) _ground.Tell($"share_{n}", Land.SharePictures()[n]);
