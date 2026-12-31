@@ -35,7 +35,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Weak against: All enemies.
   - Sea: Can swim, but slowly.
 - **Hacker.** Switches off an enemy building for 15 seconds, from 75 m away. Turrets stop shooting. No weapon.
-  - F, Cover Tracks: Nobody finds the hacker for 10 seconds.
+  - F, Cover Tracks: A hacked building cannot trace the hacker for 10 seconds.
   - Strong against: Turrets, power plants, extractors.
   - Weak against: All enemies.
   - Sea: Can swim, but cannot hack in the water.
@@ -309,7 +309,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Weak against: All enemies.
   - Sea: Can swim, but slowly.
 - **Codebreaker.** Switches off an enemy building for 15 seconds, from 75 m away. Turrets stop shooting. No weapon.
-  - F, Cover Tracks: Nobody finds the hacker for 10 seconds.
+  - F, Cover Tracks: A hacked building cannot trace the hacker for 10 seconds.
   - Strong against: Turrets, power plants, extractors.
   - Weak against: All enemies.
   - Sea: Can swim, but cannot hack in the water.

@@ -1,0 +1,98 @@
+{
+ "radar-uplink": {
+  "near": 5,
+  "above": 7,
+  "idle": 4,
+  "move": 2,
+  "world": 4,
+  "shot": null,
+  "card": 8,
+  "worst": "It stands complete at once; no building work is seen.",
+  "change": "Show it rising in stages with scaffold, crane, workers and dust.",
+  "broken": "is put up: tower is already complete, no construction visible; at night: no window or lamp gives light"
+ },
+ "crawling-bastion": {
+  "near": 7,
+  "above": 7,
+  "idle": 2,
+  "move": 2,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "Huge steam fortress moves and idles without smoke, dust or any motion.",
+  "change": "Make the chimneys smoke, the gear turn and the tracks throw dust.",
+  "broken": "falls, 0.1 s: glow is cut off in a hard straight line at the ground; half broken: no damage visible; in the menu: right track touches the picture edge"
+ },
+ "volt-trooper": {
+  "near": 6,
+  "above": 4,
+  "idle": 2,
+  "move": 3,
+  "world": 4,
+  "shot": 6,
+  "card": 8,
+  "worst": "Stands like a statue; no sparks run between the coils.",
+  "change": "Let small sparks jump between coils and hands while he waits.",
+  "broken": "shot, 0.13 s: bolt has loose straight ends that stop in empty air; half broken: no damage visible"
+ },
+ "oil-works": {
+  "near": 6,
+  "above": 7,
+  "idle": 2,
+  "move": 4,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "The flame is a hard yellow solid and the chimney gives no smoke.",
+  "change": "Give the torch a real flickering flame and let the chimney smoke.",
+  "broken": "falls, 0.1 s and 0.4 s: fire is cut by hard straight lines at the ground; is put up: finished building hangs in the air; in the menu: chimney cut off at the edge"
+ },
+ "turtle": {
+  "near": 7,
+  "above": 8,
+  "idle": 4,
+  "move": 3,
+  "world": 4,
+  "shot": 7,
+  "card": 7,
+  "worst": "It drives without dust, tracks or lean, like a sliding toy.",
+  "change": "Throw up dust and leave deep track marks when it drives.",
+  "broken": "shot, 1 s: grass is not burnt at all after the huge fire; in the menu: right claw is cut off at the edge"
+ },
+ "fledgling": {
+  "near": 6,
+  "above": 3,
+  "idle": 6,
+  "move": 7,
+  "world": 4,
+  "shot": 3,
+  "card": 8,
+  "worst": "The shot is a giant white blob that explains no weapon.",
+  "change": "Fire thin turquoise bolts from the beak, with a clear hit.",
+  "broken": "shot, 0.05 s and 0.13 s: huge white cones appear beside and behind the bird, not at beak or wing, and no target is seen"
+ },
+ "windmill-coil": {
+  "near": 6,
+  "above": 7,
+  "idle": 4,
+  "move": 4,
+  "world": 5,
+  "shot": 6,
+  "card": 9,
+  "worst": "The finished mill just drops from the sky instead of being built.",
+  "change": "Build it in stages: stone foot, wooden body, sails, then the coil.",
+  "broken": "is put up: complete mill hangs in the air above its place"
+ },
+ "splinter": {
+  "near": 7,
+  "above": 7,
+  "idle": 3,
+  "move": 6,
+  "world": 4,
+  "shot": 8,
+  "card": 8,
+  "worst": "The hull lies on the water like a sticker, without foam or reflection.",
+  "change": "Put foam, a wet dark line and a reflection where hull meets water.",
+  "broken": "front, half broken, on sand, on snow: whole keel is visible, ship seems to float above the water without a waterline"
+ }
+}

@@ -4,13 +4,13 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// What explosions and sinking ships leave on the sea: rings of waves, boiling white water, and oil that drifts and burns. Only for the
-/// eye. Everything flat is one drawing (water_mark.gdshader) and all flames are another (oil_fire.gdshader). It lies on the sea as high
+/// eye. And whirls behind whatever stands in the tide. Everything flat is one drawing (water_mark.gdshader) and all flames are another (oil_fire.gdshader). It lies on the sea as high
 /// as that stands now, and never on dry land. There are never more than the limits below; when one more comes, the oldest goes.
 /// </summary>
 public sealed partial class WaterMarks : Node3D
 {
-    private const int Rings = 64, Foams = 36, Oils = 14, Islands = 12, Cards = 3, Numbers = 20; // Islands of fire on each oil, Cards: flames on each island
-    private const int Flat = Oils + Foams + Rings + Oils * Islands, Flames = Oils * Islands * Cards;
+    private const int Rings = 64, Foams = 36, Oils = 14, Islands = 12, Cards = 3, Whirls = 40, Numbers = 20; // Islands of fire on each oil, Cards: flames on each island
+    private const int Flat = Oils * 2 + Foams + Rings + Oils * Islands + Whirls, Flames = Oils * Islands * Cards;
     private static readonly float[] Share = [0.4f, 0.7f, 1]; // of the limits, for each step of the setting Effects
     private static readonly Vector3 Wind = new(0.938f, 0, 0.346f);
     private static readonly Color Fire = new(1f, 0.42f, 0.12f);
@@ -39,7 +39,7 @@ public sealed partial class WaterMarks : Node3D
     {
         (_terrain, _effects) = (terrain, effects);
         terrain.Teach(_paint);
-        _paint.Tell("waves", terrain.SeaPaint.GetShaderParameter(Telling.Name("waves")));
+        _paint.Tell("waves", GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
         _paint.Tell("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
         _paint.Tell("lumps_map", Effects.LumpsMap);
         _fire.Tell("blaze_map", Effects.BlazeMap);
@@ -96,6 +96,80 @@ public sealed partial class WaterMarks : Node3D
         }
     }
 
+    private readonly List<(Vector2 Place, Vector2 Way, float Height, float Size, float Luck)> _rocks = []; // places behind a rock, for a tide that runs this way at this height of the sea
+    private readonly List<(Vector2 Place, float Half, float Luck)> _stand = [];
+    private bool _knowsRocks;
+    private const float WhirlLasts = 11; // s
+    internal int WhirlsShown { get; private set; }
+
+    /// <summary>Something stands in the sea now, half as wide as this, in m: the tide makes whirls behind it. Call it before every Draw.</summary>
+    public void Whirl(Vector3 place, float half, float luck) { if (Wet(place)) _stand.Add((new(place.X, place.Z), half, luck)); }
+
+    private void FindRocks(SeaField sea)
+    {
+        _knowsRocks = true;
+        const int apart = 24; // m
+        var taken = new HashSet<(int, int, int)>();
+        foreach (SeaField.Shore shore in sea.Steep)
+        {
+            if (!taken.Add(((int)shore.X / apart, (int)shore.Z / apart, (int)MathF.Round(shore.Height)))) continue;
+            // Only what the tide can go around: the way through it, from the side of the waves, is short.
+            Vector2 at = new(shore.X, shore.Z), way = sea.WayAt(shore.X, shore.Z, Math.Clamp(shore.Height, 0, 3));
+            if (way.LengthSquared() < 0.25f) continue;
+            way = way.Normalized();
+            float Edge(float step, float until)
+            {
+                bool land = step < 0;
+                for (float far = 0; Math.Abs(far) < until; far += step)
+                {
+                    float bed = _terrain.Land.HeightAt(at.X + way.X * far, at.Y + way.Y * far) - shore.Height;
+                    if (bed > 0.3f) land = true; else if (land && bed < -0.9f) return far;
+                }
+                return float.NaN;
+            }
+            float behind = Edge(1, 48), front = Edge(-1, 14);
+            float size = 3.8f + 3 * shore.Luck;
+            if (!float.IsNaN(behind)) _rocks.Add((at + way * (behind + size), way, shore.Height, size, shore.Luck));
+            if (!float.IsNaN(behind) && !float.IsNaN(front)) _rocks.Add((at + way * (front - size), -way, shore.Height, size, shore.Luck));
+        }
+    }
+
+    // Each comes up close behind what stands there, is carried away by the tide, and goes; then comes the next, on the other side.
+    private int DrawWhirls(int shown, Vector2 focus, float reach, float level)
+    {
+        WhirlsShown = 0;
+        float race = _terrain.Race, strong = Mathf.SmoothStep(0.05f, 0.6f, Math.Abs(race));
+        if (_terrain.Swell is { } sea && strong > 0)
+        {
+            if (!_knowsRocks) FindRocks(sea);
+            int most = (int)(Whirls * Share[Step]);
+            foreach ((Vector2 place, float half, float luck) in _stand)
+            {
+                if (place.DistanceSquaredTo(focus) > reach * reach) continue;
+                Vector2 way = sea.WayAt(place.X, place.Y, level) * Math.Sign(race);
+                bool left = (int)MathF.Floor(_now / WhirlLasts + luck) % 2 == 0;
+                One(place + way * half * 0.9f, way, new Vector2(-way.Y, way.X) * (left ? 1 : -1) * half * 0.35f, 2.6f + half * 0.3f, luck, left);
+            }
+            foreach ((Vector2 place, Vector2 way, float height, float size, float luck) in _rocks)
+            {
+                if (WhirlsShown >= most) break;
+                if (place.DistanceSquaredTo(focus) > reach * reach) continue;
+                if (Math.Abs(height - level) < 0.55f && way.Dot(sea.WayAt(place.X, place.Y, level)) * race > 0) One(place, way, Vector2.Zero, size, luck, luck > 0.5f);
+            }
+
+            void One(Vector2 from, Vector2 way, Vector2 side, float size, float luck, bool left)
+            {
+                float turns = _now / WhirlLasts + luck, age = turns - MathF.Floor(turns);
+                Vector2 at = from + side + way * age * 6;
+                if (WhirlsShown >= most || level - _terrain.Land.HeightAt(at.X, at.Y) < 0.8f) return;
+                WhirlsShown++;
+                Put(shown++, new Vector3(at.X, 0, at.Y), size * 1.3f, new Color(4, Mathf.PosMod(luck * 7 + MathF.Floor(turns) * 0.37f, 1), size * (0.55f + 0.45f * age), strong * MathF.Sin(age * MathF.PI)), new Color(age * WhirlLasts, left ? 1 : -1, 1, 0));
+            }
+        }
+        _stand.Clear();
+        return shown;
+    }
+
     /// <summary>Call it every frame.</summary>
     /// <param name="delta">0 while the match stands still.</param>
     public void Draw(float level, Vector3 focus, float zoom, NightView? night, float delta)
@@ -125,6 +199,8 @@ public sealed partial class WaterMarks : Node3D
             // It spreads quickly at first and is drawn out along the wind.
             float spread = 1 - 0.70f * Mathf.Exp(-oil.Age / 3.2f), burnt = oil.Age / oil.Lasts, slim = 1 + 0.35f * Math.Min(1, oil.Age / 25);
             Put(shown++, oil.Place, oil.Size * spread * 2.2f, new Color(0, oil.Seed, oil.Size * spread, Math.Min(1, oil.Age * 1.5f) * Mathf.SmoothStep(1, 0.88f, burnt)), new Color(oil.Age, burnt, slim, 0));
+            // What was made of wood swims up after it, and stays while the oil is there.
+            Put(shown++, oil.Place, oil.Size * 2.2f, new Color(5, oil.Seed, oil.Size * (0.7f + 0.8f * spread), Mathf.SmoothStep(1.5f, 5, oil.Age) * Mathf.SmoothStep(1, 0.9f, burnt)), new Color(oil.Age, 0, 1, 0));
             foreach ((Vector2 off, float from, float until, float size, float seed) in oil.Fires)
             {
                 float strength = Mathf.SmoothStep(from, from + 1.2f, oil.Age) * Mathf.SmoothStep(until, until - oil.Lasts * 0.16f, oil.Age);
@@ -142,6 +218,7 @@ public sealed partial class WaterMarks : Node3D
                 if (_random.NextSingle() < delta * 1.7f * strength) _effects.OilSmoke(place, wide * 0.8f);
             }
         }
+        shown = DrawWhirls(shown, new Vector2(focus.X, focus.Z), reach, level);
         foreach (Patch foam in _foams)
         {
             if (!Near(foam)) continue;

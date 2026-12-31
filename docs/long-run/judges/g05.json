@@ -1,0 +1,110 @@
+{
+ "dovecote": {
+  "near": 7,
+  "above": 6,
+  "idle": 3,
+  "move": 6,
+  "world": 5,
+  "shot": 6,
+  "card": 8,
+  "worst": "Nothing lives on deck: no crew, only the radar turns.",
+  "change": "Put crew on deck and let drones fly in and out of the holes.",
+  "broken": ""
+ },
+ "sentinel-turret": {
+  "near": 5,
+  "above": 5,
+  "idle": 1,
+  "move": 1,
+  "world": 4,
+  "shot": 7,
+  "card": 7,
+  "worst": "It stands dead still and clean, like a plastic toy on grass.",
+  "change": "Let the dome turn and look around when it does nothing.",
+  "broken": "is put up / 1 s later: already whole in both, no building seen. at night: the light beam points away from the guns."
+ },
+ "workshop-walker": {
+  "near": 6,
+  "above": 5,
+  "idle": 1,
+  "move": 4,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "Arm, chimney and house are frozen when it does nothing.",
+  "change": "Make the crane arm work, with welding sparks and chimney smoke.",
+  "broken": "falls, 1.8 s and 3.5 s: a torn leg stands upright on the grass. half broken: no damage to be seen."
+ },
+ "coxswain": {
+  "near": 7,
+  "above": 6,
+  "idle": 3,
+  "move": 6,
+  "world": 5,
+  "shot": 3,
+  "card": 8,
+  "worst": "The shot is a thin pale dash with no hit on the target.",
+  "change": "Give the bow gun a bright flash, smoke and a splash at the target.",
+  "broken": "shot, 0.27 s to 1 s: nothing to be seen, no hit, no smoke."
+ },
+ "airfield": {
+  "near": 7,
+  "above": 8,
+  "idle": 2,
+  "move": 2,
+  "world": 4,
+  "shot": null,
+  "card": 8,
+  "worst": "At night the pads and floodlights stay dark, and nothing moves.",
+  "change": "Light the pad lamps and floodlights at night, with pools of light.",
+  "broken": "is put up: the building is already whole, only a car, crates and a man appear 1 s later. at night: floodlights give no light. on snow: the slab edge stands off the ground."
+ },
+ "codebreaker": {
+  "near": 7,
+  "above": 3,
+  "idle": 2,
+  "move": 4,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "From above it is a tiny speck that nobody can name.",
+  "change": "Make the loop antenna bigger, brighter and slowly turning.",
+  "broken": ""
+ },
+ "harpoon-pier": {
+  "near": 5,
+  "above": 6,
+  "idle": 1,
+  "move": 4,
+  "world": 3,
+  "shot": 4,
+  "card": 6,
+  "worst": "The harpoon stays on the bow while only white smoke flies out.",
+  "change": "Let the harpoon itself fly out on a rope and snap the bow.",
+  "broken": "shot, 0.05 s to 0.5 s: the trail starts at the bow tip and corner lamp, the harpoon never leaves. at night: a light beam hangs in the air with no lamp. is put up: the pier hangs in the air above the water."
+ },
+ "vanishing-gun": {
+  "near": 7,
+  "above": 4,
+  "idle": 1,
+  "move": 5,
+  "world": 4,
+  "shot": 3,
+  "card": 6,
+  "worst": "The shot goes off in the air before the gun has come up.",
+  "change": "Raise the gun first, then fire from its muzzle.",
+  "broken": "shot, 0.05 s and 0.13 s: flash and shot come from empty air while the gun is still down. is put up: the gun hangs under the floating base. at night, from 205 m: a light beam with no lamp."
+ },
+ "indus": {
+  "near": 5,
+  "above": 5,
+  "idle": 1,
+  "move": 3,
+  "world": 3,
+  "shot": 7,
+  "card": 7,
+  "worst": "Big smooth blocks without dirt or detail look like a plastic toy.",
+  "change": "Put mud, scratches, bolts and stowed gear on hull and floats.",
+  "broken": "half broken: hardly any damage to be seen."
+ }
+}

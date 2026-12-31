@@ -33,6 +33,9 @@ public sealed partial class Builder
         return gain;
     }
 
+    /// <summary>What a gun destroys with those who are likely to stand beside its target.</summary>
+    private static long Blasted(Weapon? gun, long harm, int crowd) => gun is { Blast: > 0 } ? harm * (100 + Math.Clamp(crowd / 4, 0, 4) * gun.Blast / 300) / 100 : harm;
+
     /// <summary>What no duel on open ground shows, in percent: whoever crosses cliffs or water, is not seen, or covers others is worth more than his gun. What only its country has it knows best.</summary>
     private static int Trick(UnitType unit) => 100 + (unit.Crosses != Crossing.None ? 8 : 0) + (unit.Skates ? 8 : 0) + (unit.Rides ? 8 : 0) + (unit.Still > 0 ? 8 : 0) + (unit.Range >= FromBehind && unit.Mover is Mover.Land or Mover.Foot ? 12 : 0) + (unit.Screen > 0 ? 15 : 0) + (unit.Role is Role.Warrior or Role.Vehicle or Role.Vessel && unit.Army is not ("nato" or "soviet") ? 10 : 0)
         + (unit.Paves ? 10 : 0) + (unit.Joins > 0 ? 8 : 0) + (unit.Swims > 0 || unit.Stilts ? 6 : 0)
