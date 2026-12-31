@@ -247,7 +247,7 @@ public sealed class CutModel
         int[] outer = [.. Enumerable.Range(0, piece.Length).Where(n => Pieces[piece[n]].Kind is Piece.Wall or Piece.Roof or Piece.Tower or Piece.Turret && FacingOf(triangles[n]).Length() > 0.05f && MiddleOf(triangles[n]).Y > box.Position.Y + 0.8f)];
         int each = outer.Length / 400 + 1;
         Skin = [.. outer.Where((_, n) => n % each == 0).Select(n => (MiddleOf(triangles[n]), FacingOf(triangles[n]).Normalized()))];
-        var frame = new CutFrame(box, [.. Enumerable.Range(0, piece.Length).Where(n => Pieces[piece[n]].Kind is Piece.Wall or Piece.Roof).Select(n => (points[triangles[n].A], points[triangles[n].B], points[triangles[n].C]))], Pieces.Length);
+        var frame = new CutFrame(box, [.. Enumerable.Range(0, piece.Length).Where(n => Pieces[piece[n]].Kind is Piece.Wall or Piece.Roof).Select(n => (points[triangles[n].A], points[triangles[n].B], points[triangles[n].C]))], Pieces.Length, Math.Max(1500, 15_500 - _corners.Length / 3));
         Pieces = [.. Pieces, .. frame.Cuts];
         int from = _points.Length;
         (_points, _normals, _uv, _uv2, _piece) = ([.. _points, .. frame.Points], [.. _normals, .. frame.Normals], [.. _uv, .. frame.Shade], [.. _uv2, .. new Vector2[frame.Points.Count]], [.. _piece, .. frame.Pieces]);
