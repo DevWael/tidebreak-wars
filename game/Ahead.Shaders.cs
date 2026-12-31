@@ -24,20 +24,23 @@ public static partial class Ahead
     private static ulong Made(RenderingServer.RenderingInfo how) => RenderingServer.GetRenderingInfo(how);
 
     private const string Edges = "rendering/anti_aliasing/quality/msaa_3d"; // no text
-    private static long _edges = -1;
+    private const string Light = "rendering/viewport/hdr_2d"; // no text
+    private static (long Edges, bool Light) _ready = (-1, false);
 
     /// <summary>
     /// The engine makes shaders ready ahead for one anti-aliasing only: that which stands in the project. With any other, each thing needed one or two more in the moment
     /// in which it was seen for the first time, however long it had been prepared, and the picture waited for them. So the project says what the player has chosen. When
-    /// that changes, the engine makes those of all things that are there again, beside the drawing. Asked with each picture: it only looks at a number.
+    /// that changes, the engine makes those of all things that are there again, beside the drawing. When all is drawn in one round the same holds for how finely light is
+    /// written down: 51 came too late in a battle with High. Asked with each picture: it only looks at two values.
     /// </summary>
     public static void SameEdges(Viewport view)
     {
-        long now = (long)view.Msaa3D;
-        if (now == _edges) return;
-        bool first = _edges < 0;
-        _edges = now;
-        if ((long)ProjectSettings.GetSetting(Edges) != now) ProjectSettings.SetSetting(Edges, now);
+        (long Edges, bool Light) now = ((long)view.Msaa3D, Graphics.InOneRound && view.UseHdr2D);
+        if (now == _ready) return;
+        bool first = _ready.Edges < 0;
+        _ready = now;
+        if ((long)ProjectSettings.GetSetting(Edges) != now.Edges) ProjectSettings.SetSetting(Edges, now.Edges);
+        if (Graphics.InOneRound && (bool)ProjectSettings.GetSetting(Light) != now.Light) ProjectSettings.SetSetting(Light, now.Light);
         if (first) return;
         Leave();
         (_things, _warm) = (null, false); // the little picture had made those of before
