@@ -166,6 +166,8 @@ internal static class Clever
         int[] wasTaken = new int[world.X.Length];
         int[] wasAboard = new int[world.X.Length], wasCarried = new int[world.X.Length];
         bool[] caught = new bool[world.X.Length], lived = new bool[world.X.Length];
+        int[] since = new int[world.X.Length];
+        var fell = new Dictionary<(int, int), int>(); // where an extractor stood, and when it fell
         var text = new System.Text.StringBuilder();
         // Attacks: from when a group is away from home until it is gone or back. What it was, what it lost, what fell to it.
         var waves = new (int Begun, long Most, long Lost, long Won, int Cores)[players];
@@ -200,6 +202,7 @@ internal static class Clever
             for (int i = 0; i < world.Count; i++)
             {
                 if (world.Alive[i] && !lived[i] && world.TypeOf(i) is { IsBuilding: true, IsOfPlace: false } && world.Tick > 10) placed[world.Player[i]]++;
+                if (world.Alive[i] && !lived[i]) since[i] = world.Tick;
                 lived[i] = world.Alive[i];
                 if (!lived[i]) continue;
                 (type[i], x[i], y[i], player[i], order[i], caught[i]) = (world.Type[i], world.X[i], world.Y[i], world.Player[i], world.Order[i], world.Kind[i] == Mover.Land && !world.IsAboard(i) && world.IsCaught(i));
@@ -287,7 +290,13 @@ internal static class Clever
             if (wasCarried[i] > world.Tick - 20 * Second && wasCarried[i] > 0 && (caught[i] || how == EventKind.Drowned)) return "lost with the rig that carried it over the water";
             if (how == EventKind.Drowned) return $"drowned, order {order[i]}, {(atHome ? "at home" : "away")}";
             if (what.Role == Role.GoldTruck) return "truck";
-            if (what.IsBuilding) return what.OnVent ? "extractor" : idlers > 3000 ? "building, with an idle army near" : "building";
+            if (what.OnVent)
+            {
+                bool again = fell.TryGetValue((x[i], y[i]), out int before) && before > since[i] - 3 * 60 * Second;
+                fell[(x[i], y[i])] = world.Tick;
+                return world.Tick - since[i] > 2 * 60 * Second ? "extractor" : again ? "extractor, not paid back, where one fell before" : "extractor, not paid back"; // one pays for itself in two minutes
+            }
+            if (what.IsBuilding) return idlers > 3000 ? "building, with an idle army near" : "building";
             if (what.Role == Role.Scout) return "scout";
             if (what.Jet) return "aircraft";
             if (what.Mover == Mover.Ship) return odds < 60 ? "ship, outnumbered" : "ship";
