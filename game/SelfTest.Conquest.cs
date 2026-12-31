@@ -76,7 +76,7 @@ public partial class SelfTest
         Check("where to begin is open already", Coastal().Chosen is { } offered && war.FightFor(offered) != null && Has("Fight"));
         await Tap(Key.Escape);
         await Frames(4);
-        Check("Escape leads back, and the first screen tells how far it is", Find<HomeScreen>(main).Any() && Find<Label>(main).Any(l => l.Text.Contains($"{war.Holds(0)} of {Coast.Regions.Length} regions")));
+        Check("Escape leads back, and the first screen tells how far it is", Find<HomeScreen>(main).Any() && Find<Label>(main).Any(l => Plain(l).Contains($"{war.Holds(0)} of {Coast.Regions.Length} regions")));
         Conquests.Forget();
         await Press("CONQUEST");
         await Frames(40);
@@ -234,7 +234,7 @@ public partial class SelfTest
         Coastal().Hurry();
         if (Coastal().Plays) Coastal().Hurry();
         await Frames(10);
-        Check("the end tells the story of the war", Conquests.Current!.Over && Has("New") && Find<Label>(main).Any(l => war.Powers.Length > 0 && Conquests.Current.Powers.Skip(1).Any(p => l.Text == T(TidebreakWars.Commanders.Commander.Of(p.Country)!.Name).Caps())) && Fits() && Inside());
+        Check("the end tells the story of the war", Conquests.Current!.Over && Has("New") && Find<Label>(main).Any(l => war.Powers.Length > 0 && Conquests.Current.Powers.Skip(1).Any(p => Plain(l) == T(TidebreakWars.Commanders.Commander.Of(p.Country)!.Name).Caps())) && Fits() && Inside());
         Shoot("conquest-end");
         await Hit("New");
         Check("and a new one can begin", Conquests.Current == null && Has("Begin"));

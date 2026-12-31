@@ -585,7 +585,7 @@ public partial class SelfTest(Main main) : Node
         await Until(() => main.HasScreen, Graphics.InOneRound ? 1800 : 60); // its picture waits in one line with the shaders, and without a graphics card they take long
         Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Play again") != null && Fits(), $"{battle.Now.Winner} {main.HasScreen} {FindButton(main, "Play again") != null} {Fits()} after {Time.GetTicksMsec() - ended} ms");
         await Press("Send feedback");
-        Check("the notes have the whole report", FindButton(main, "Copy") != null && Find<Label>(main).Any(l => l.Text.Contains($"Version {Main.Version}. Wadden Sea, ") && l.Text.Contains("frames a second")));
+        Check("the notes have the whole report", FindButton(main, "Copy") != null && Find<Label>(main).Any(l => Plain(l).Contains($"Version {Main.Version}. Wadden Sea, ") && Plain(l).Contains("frames a second")));
         Check("the ending has its own music", main.Music.Now is Music.Mood.Won or Music.Mood.Lost && main.Music.Playing);
         await Click(FindButton(main, "5 great")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Copy")!.GetGlobalRect().GetCenter(), MouseButton.Left);
@@ -1562,7 +1562,7 @@ public partial class SelfTest(Main main) : Node
         Find<Button>(main).Single(b => b.Name == "Sea").GetParent().GetParent<Control>().EmitSignal(Control.SignalName.MouseEntered);
         await Frames(2);
         Shoot("settings-sea-in-match");
-        Check("the settings change the sea of the next match and say so", MatchChoice.Sea == SeaSpeed.LowWater && old.Tides.Speed == SeaSpeed.Normal && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "Speed of the sea, next match"));
+        Check("the settings change the sea of the next match and say so", MatchChoice.Sea == SeaSpeed.LowWater && old.Tides.Speed == SeaSpeed.Normal && Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l) == "Speed of the sea, next match"));
         await Press("Back");
         await Leave();
         await Press("PLAY");
@@ -1793,7 +1793,7 @@ public partial class SelfTest(Main main) : Node
             await Tap(Key.Delete);
             await Frames(2);
             Shoot($"record-delete-{name}");
-            Check($"the question fits at the {name} size", FindButton(main, "Keep it") != null && Find<Label>(main).Any(l => l.Text.StartsWith("1,000 matches, ")) && Fits() && Inside());
+            Check($"the question fits at the {name} size", FindButton(main, "Keep it") != null && Find<Label>(main).Any(l => Plain(l).StartsWith("1,000 matches, ")) && Fits() && Inside());
             await Tap(Key.Escape);
             await Frames(2);
             Check("Esc closes only the question", FindButton(main, "Keep it") == null && Find<RecordScreen>(main).Any() && Again().Matches.Count == 1000);
@@ -1896,7 +1896,7 @@ public partial class SelfTest(Main main) : Node
         await Turn("RecordMore");
         await Frames(3);
         Shoot("settings-record-large");
-        Check("the settings switch it on again, and the page fits at the largest text", Settings.Recording == Recording.On && Find<Label>(main).Any(l => l.Text.StartsWith("Off: no new matches")) && Fits() && Inside());
+        Check("the settings switch it on again, and the page fits at the largest text", Settings.Recording == Recording.On && Find<Label>(main).Any(l => Plain(l).StartsWith("Off: no new matches")) && Fits() && Inside());
         await Press("Back");
         Video.Set(Setting.InterfaceSize, 2);
 
@@ -1937,7 +1937,7 @@ public partial class SelfTest(Main main) : Node
                     bool tells = true, fits = true;
                     foreach (Medal medal in Medal.All)
                     {
-                        Vector2 place = Window(cards.First(c => Find<Label>(c.GetParent()).Any(l => l.Text == medal.Name)).GetGlobalRect().GetCenter());
+                        Vector2 place = Window(cards.First(c => Find<Label>(c.GetParent()).Any(l => Plain(l) == medal.Name)).GetGlobalRect().GetCenter());
                         Input.ParseInputEvent(new InputEventMouseMotion { Position = place, GlobalPosition = place });
                         await Frames(2);
                         tells &= Says(medal.About);
@@ -1956,7 +1956,7 @@ public partial class SelfTest(Main main) : Node
             await Frames(3);
             Check("behind the question nobody gets to the medals: the click only closes it", FindButton(main, "Keep it") == null && Cards().Length == 0);
             await Press("Delete the record");
-            Check("the question says that the medals go too", Find<Label>(main).Any(l => l.Text.Contains($", {Medal.All.Count} medals and all best times")) && Inside());
+            Check("the question says that the medals go too", Find<Label>(main).Any(l => Plain(l).Contains($", {Medal.All.Count} medals and all best times")) && Inside());
             await Tap(Key.Escape);
             await Press("Medals");
             Video.Set(Setting.InterfaceSize, 4);
@@ -2113,6 +2113,9 @@ public partial class SelfTest(Main main) : Node
         await Frames(3);
     }
 
+    /// <summary>The words of a label with common spaces. <see cref="Look.Together"/> holds the last two words of a longer text with a space that does not break.</summary>
+    private static string Plain(Label label) => label.Text.Replace('\u00A0', ' '); // no text
+
     /// <summary>All buttons of the menu are inside the picture.</summary>
     private bool Fits()
     {
@@ -2158,7 +2161,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Escape);
         await Click(FindButton(main, "How to play")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "All keys")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        Check("the list of keys says what they do now", Find<HBoxContainer>(main).Any(row => row.Name == "KeyOfStop" && Find<Label>(row).Any(l => l.Text == "K") && !Find<Label>(row).Any(l => l.Text == "S")));
+        Check("the list of keys says what they do now", Find<HBoxContainer>(main).Any(row => row.Name == "KeyOfStop" && Find<Label>(row).Any(l => Plain(l) == "K") && !Find<Label>(row).Any(l => Plain(l) == "S")));
         await Tap(Key.Escape);
         await Tap(Key.Escape);
         battle.SelectAll(Mover.Land);

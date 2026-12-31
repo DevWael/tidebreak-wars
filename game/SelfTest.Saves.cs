@@ -184,7 +184,7 @@ public partial class SelfTest
         Page().Choose(Array.FindIndex(Saves.Shelf.List(), s => s.Head?.Name == "Old days"));
         await Frames(2);
         Shoot("saves-other");
-        Check("one of another version is grey and says why", FindButton(main, "Load") is { Disabled: true } && Find<Label>(main).Any(l => l.Name == "Wrong" && l.Text.StartsWith("This save is from version 0.14")) && Fits() && Inside());
+        Check("one of another version is grey and says why", FindButton(main, "Load") is { Disabled: true } && Find<Label>(main).Any(l => l.Name == "Wrong" && Plain(l).StartsWith("This save is from version 0.14")) && Fits() && Inside());
         await Tap(Key.Delete);
         await Frames(2);
         Shoot("saves-delete");
@@ -308,7 +308,7 @@ public partial class SelfTest
         bool lost = Lost();
         await Frames(3);
         // Over the battle while it runs, over the menu otherwise.
-        int lines = said.Count(s => s.StartsWith("Saving failed. Settings")) + Find<Label>(main).Count(l => l.IsVisibleInTree() && l.Text.StartsWith("Saving failed. Settings"));
+        int lines = said.Count(s => s.StartsWith("Saving failed. Settings")) + Find<Label>(main).Count(l => l.IsVisibleInTree() && Plain(l).StartsWith("Saving failed. Settings"));
         Shoot("saves-file-lost");
         lost &= Lost() && Lost();
         bool again = KeptFile.ToTell;

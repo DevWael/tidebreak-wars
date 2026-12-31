@@ -195,7 +195,7 @@ public partial class SelfTest
         Check("a loaded match goes on in the same way", back && battle.Match.World.Tick == later && battle.Match.Fingerprint() == print, $"{battle.Match.World.Tick}");
         await Tap(Key.Escape);
         await Frames(3);
-        Check("the pause screen has its name", Says(CoastName.Of(34)) && !Find<Label>(main).Any(l => l.Text.Contains("New Coast", StringComparison.OrdinalIgnoreCase)));
+        Check("the pause screen has its name", Says(CoastName.Of(34)) && !Find<Label>(main).Any(l => Plain(l).Contains("New Coast", StringComparison.OrdinalIgnoreCase)));
         await Press("Load");
         await Frames(4);
         SavesScreen page = Find<SavesScreen>(main).Single();
@@ -233,7 +233,7 @@ public partial class SelfTest
         await Frames(3);
         await Press("Coasts");
         await Frames(4);
-        Check("its page says so", Says("New coast") && !Find<Label>(main).Any(l => l.Text.Contains("New Coast 1")));
+        Check("its page says so", Says("New coast") && !Find<Label>(main).Any(l => Plain(l).Contains("New Coast 1")));
         Shoot("coast-record");
 
         // ---- A day on a coast ----
