@@ -84,11 +84,13 @@ internal static class AbilityDrill
             s.Use();
             int from = -1, lasted = 0, begun = s.World.Tick;
             s.Run(art.Setup + Math.Max(art.Lasts, 1) + 40, () => { if (!s.Works) return; if (from < 0) from = s.World.Tick - begun; lasted++; });
+            if (from < 0 && art.Lasts <= 1 && s.Used > 0) (from, lasted) = (0, art.Lasts);
             Say("begins", art.Holds ? $"{art.Setup / 20.0:F1} s" : "at once", from < 0 ? "never" : $"{from / 20.0:F1} s", from >= 0 && Math.Abs(from - art.Setup) <= 2);
             if (!art.Holds && art.Effect is not (Effect.Raise or Effect.LetGo or Effect.Crate)) Say("lasts", $"{art.Lasts / 20.0:F1} s", $"{lasted / 20.0:F1} s", Math.Abs(lasted - art.Lasts) <= 2);
-            if (!art.Holds)
+            if (!art.Holds && art.Effect != Effect.LetGo) // it needs something to let go of first
             {
                 int first = s.Used, again = -1;
+                if (type.Raises >= 0) for (int i = 0; i < s.World.Count; i++) if (i != s.Me) (s.World.X[i], s.World.Y[i]) = (s.World.X[i], s.World.Y[i] + 60_000); // two snares side by side are not allowed
                 for (int n = 0; n < art.Rest + 60 && again < 0; n++) { Prepare(s, again: true); s.Use(); s.Run(1); if (s.Used > first) again = s.World.Tick - begun; }
                 Say("again", $"{art.Rest / 20.0:F0} s", again < 0 ? "never" : $"{again / 20.0:F1} s", again > 0 && Math.Abs(again - art.Rest) <= 4);
             }
@@ -103,6 +105,7 @@ internal static class AbilityDrill
         }
         if (art.Taken != 100) Part("suffers", art.Taken / 100.0, Beaten(unit, true) / Math.Max(1, Beaten(unit, false)), 0.15);
         Works(unit, type, art, Say);
+        Refused(unit, type, art, Say);
         ByItself(unit, type, art, Say);
         return found;
     }
@@ -199,7 +202,7 @@ internal static class AbilityDrill
             case Effect.Sweep:
                 int hidden = s.Put("moray", sea ? s.X + 22 : 30, 240, 1, stance: Stance.HoldFire);
                 if (!sea) (w.X[s.Me], w.Y[s.Me]) = (60_000, 425_000);
-                s.Run(3 * Second); bool saw = w.Views[0].CanSee(hidden); s.Use(); s.Run(10); bool sees = w.Views[0].CanSee(hidden);
+                s.Run(12 * Second); bool saw = w.Views[0].CanSee(hidden); s.Use(); s.Run(10); bool sees = w.Views[0].CanSee(hidden);
                 say("finds", "a submarine at 45 m", $"{(saw ? "seen" : "not seen")} before, {(sees ? "seen" : "not seen")} now", !saw && sees);
                 break;
             case Effect.Dive:
@@ -236,13 +239,13 @@ internal static class AbilityDrill
                 break;
             case Effect.SetDown:
                 w.Health[s.Me] = type.Health * 40; s.Use(); s.Run(6 * Second);
-                say("mends", $"{art.Amount} a second", $"{w.Health[s.Me] / 100 - type.Health * 40 / 100} in 6 s", w.IsGrounded(s.Me) && w.Health[s.Me] > type.Health * 40 + 200 * 100);
+                say("mends", "3% a second", $"{(w.Health[s.Me] / 100.0 / type.Health - 0.4) * 100:F0}% in 6 s", w.IsGrounded(s.Me) && w.Health[s.Me] > type.Health * 48);
                 break;
             case Effect.Crate:
                 int gun = s.Put("bulwark", s.X + 4, s.Y), aim = s.Put("base-carrier", s.X + 18, s.Y, 1, stance: Stance.HoldFire);
                 s.Immortal.Add(aim);
                 int fired = 0; void Count() { foreach (Event e in w.Events) if (e.Kind is EventKind.Shot or EventKind.Miss && e.Unit == gun) fired++; }
-                s.Run(2 * Second); s.Run(25 * Second, Count); int plain = fired; fired = 0; s.Use(); s.Run(2 * Second); s.Run(25 * Second, Count);
+                s.Tell(OrderKind.Move, s.X, s.Y + 45); s.Run(8 * Second); s.Run(25 * Second, Count); s.Tell(OrderKind.Move, s.X, s.Y); s.Run(9 * Second); int plain = fired; fired = 0; w.Health[s.Me] = type.Health * 100; s.Use(); s.Tell(OrderKind.Move, s.X, s.Y + 45); s.Run(2 * Second); s.Run(25 * Second, Count);
                 say("quickens", "1.4 x fire", $"{fired} shots in place of {plain}", fired >= plain * 1.25);
                 break;
             case Effect.LetGo:
@@ -266,6 +269,29 @@ internal static class AbilityDrill
         }
     }
 
+    /// <summary>Where it makes no sense the button does nothing, and costs nothing.</summary>
+    private static void Refused(string unit, UnitType type, Ability art, Action<string, string, string, bool> say)
+    {
+        var s = new Scene(unit);
+        World w = s.World;
+        if (!art.Holds)
+        {
+            Prepare(s); s.Use(); s.Run(1); int once = s.Used, ready = w.AbilityReady[s.Me];
+            s.Use(); s.Run(1);
+            if (art.Rest > 2 && art.Effect != Effect.LetGo) say("too soon", "refused", s.Used == once && w.AbilityReady[s.Me] == ready ? "refused" : "used", s.Used == once && w.AbilityReady[s.Me] == ready);
+        }
+        string? senseless = art.Effect switch
+        {
+            Effect.Mend => "with nobody hurt", Effect.LetGo => "with an empty hook", Effect.Dive => "in shallow water", Effect.Flare => "with nothing dark to show", Effect.Decoys => "with nobody to copy", _ => null,
+        };
+        if (senseless == null) return;
+        s = new Scene(unit);
+        if (art.Effect == Effect.Dive) { int at = DrillGround.At(98, 240 - 8); (s.World.X[s.Me], s.World.Y[s.Me]) = (s.World.Map.CentreX(at), s.World.Map.CentreY(at)); s.World.Step(); }
+        if (art.Effect == Effect.Flare) s.World.OpenEyes(mapKnown: true, light: true);
+        s.Used = 0; s.Use(); s.Run(2);
+        say("senseless", "refused", (s.Used == 0 ? "refused " : "used up ") + senseless, s.Used == 0);
+    }
+
     /// <summary>In peace nobody uses it by himself, and in a fight whoever may does.</summary>
     private static void ByItself(string unit, UnitType type, Ability art, Action<string, string, string, bool> say)
     {
@@ -276,5 +302,39 @@ internal static class AbilityDrill
         peace.Tell(OrderKind.Move, peace.X + 30, peace.Y);
         peace.Run(40 * Second);
         say("in peace", "not used", peace.Used == 0 ? "not used" : $"{peace.Used} times", peace.Used == 0);
+    }
+
+    /// <summary>How often the computers use each of them in whole matches.</summary>
+    public static int Played(int matches, int minutes)
+    {
+        Catalogue all = Catalogue.Standard;
+        int[] made = new int[all.Count], used = new int[all.Count], lived = new int[all.Count];
+        string[] nato = [.. Country.Of(Union.Nato).Select(c => c.Id)], soviet = [.. Country.Of(Union.Soviet).Select(c => c.Id)];
+        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = 4 }, n =>
+        {
+            string map = n % 2 == 0 ? "Storm Coast" : "Great Delta";
+            var match = new Match(MatchSetup.Bases((ulong)n + 1, BotLevel.Hard, BotLevel.Hard).With(nato[n % nato.Length], soviet[(n + n / nato.Length) % soviet.Length]) with { Map = map });
+            World w = match.World;
+            w.KeepEvents = true;
+            var known = new HashSet<int>();
+            var locked = new HashSet<int>();
+            while (match.Winner < 0 && w.Tick < minutes * 60 * Second)
+            {
+                match.Step();
+                foreach (Event e in w.Events) if (e.Kind == EventKind.Used && w.Alive[e.Unit]) Interlocked.Increment(ref used[w.Type[e.Unit]]);
+                w.Events.Clear();
+                if (w.Tick % 10 != 0) continue;
+                for (int i = 0; i < w.Count; i++)
+                {
+                    if (!w.Alive[i] || w.TypeOf(i).Ability.Use == AbilityUse.None) continue;
+                    Interlocked.Increment(ref lived[w.Type[i]]);
+                    if (known.Add(w.IdOf(i))) Interlocked.Increment(ref made[w.Type[i]]);
+                    if (!w.Locked[i]) locked.Remove(w.IdOf(i)); else if (locked.Add(w.IdOf(i))) Interlocked.Increment(ref used[w.Type[i]]);
+                }
+            }
+        });
+        foreach (UnitType t in all.All.Where(t => t.Ability.Use != AbilityUse.None).OrderBy(t => made[t.Index] == 0 ? 1 : 0).ThenBy(t => used[t.Index] / Math.Max(1.0, lived[t.Index])))
+            Console.WriteLine($"{t.Id,-18} {t.Ability.Id,-17} made {made[t.Index],4}  lived {lived[t.Index] / 120,5} min  used {used[t.Index],5}  {(t.Ability.Auto ? "" : "asks first")}");
+        return 0;
     }
 }

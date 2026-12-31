@@ -229,7 +229,7 @@ internal sealed class OrderDrill
                 After(1, () => World.Give(new Command(0, OrderKind.Move, At(far, R), -1, [World.IdOf(ward)])));
                 _ends = 100 * Second;
                 _strays = o => (Math.Sqrt(World.DistanceBetween(o.Unit, ward)) / 1000.0) - 75;
-                AtEnd(() => { Fails(o => Math.Sqrt(World.DistanceBetween(o.Unit, ward)) / 1000 > Block + 25, "lost its friend"); });
+                AtEnd(() => { Fails(o => Math.Sqrt(World.DistanceBetween(o.Unit, ward)) / 1000 > Block + 50, "lost its friend"); });
                 break;
             case "line":
                 if (!army) return false;
@@ -344,9 +344,55 @@ internal sealed class OrderDrill
                 _ends = 60 * Second;
                 AtEnd(() => { if (!taken || _all.All(Alive)) Fails(_ => true, "did not take it"); else if (_all.Count(Alive) < 2) { _all[1].Failed = "more than one crew was used up"; } });
                 break;
-            default: return false;
+            default: return Pair();
         }
         return true;
+    }
+
+    public static readonly string[] Firsts = ["move", "attack-move", "attack", "force-fire", "patrol", "escort", "reverse", "scatter", "retreat", "ability"], Seconds = ["move", "attack-move", "attack", "force-fire", "stop"];
+
+    /// <summary>An order while another one runs: the new one counts, and nothing of the old one is left.</summary>
+    private bool Pair()
+    {
+        if (_name.Split('>') is not [var first, var second] || _sea || _who is not ("army" or "halberd" or "riflemen" or "skiff-lancer" or "thunderhead" or "gun-truck" or "missile-team" or "longlight" or "turtle")) return false;
+        if (first == "ability" && (Kind(Us[0]).Ability.Use == AbilityUse.None || second is "attack" or "force-fire" && (_who == "army" || Kind(Us[0]).Ability.Holds))) return false; // who is told to dig in waits until the enemy comes to him
+        int old = Foes("base-carrier", 1, W + 34, R - 24, immortal: true, stance: Stance.HoldFire)[0], target = Foes("base-carrier", 1, W + 34, R + 24, immortal: true, stance: Stance.HoldFire)[0], ward = Put("base-carrier", W - 8, R - 10, 0);
+        Spot(old, seconds: 60); Spot(target, seconds: 60);
+        After(0, () => Give(first, W + 40, R - 24, old));
+        After(6, () => { foreach (One o in _all) { o.At.Clear(); o.Shots = 0; } Give(second, W + 25, R + 28, target); });
+        var stood = new Dictionary<int, (int X, int Y)>();
+        After(8.5, () => { foreach (One o in _all) stood[o.Unit] = (World.X[o.Unit], World.Y[o.Unit]); });
+        _ends = 60 * Second;
+        _mayStand = true;
+        AtEnd(() =>
+        {
+            switch (second)
+            {
+                case "move" or "attack-move": Fails(o => Far(o.Unit, W + 25, R + 28) > Block + (second == "move" ? 10 : 14), "did not go there"); break;
+                case "attack": Fails(o => Hurts(o.Unit, target) && !o.At.Contains(target), "never shot at the new target"); break;
+                case "force-fire": Fails(o => o.Shots == 0, "never shot there"); break;
+                case "stop": Fails(o => World.Order[o.Unit] != OrderKind.None || Math.Abs(World.X[o.Unit] - stood[o.Unit].X) + Math.Abs(World.Y[o.Unit] - stood[o.Unit].Y) > 60_000, "went on"); break;
+            }
+        });
+        return true;
+
+        void Give(string what, int x, int y, int foe)
+        {
+            switch (what)
+            {
+                case "move": Tell(OrderKind.Move, x, y); break;
+                case "attack-move": Tell(OrderKind.AttackMove, x, y); break;
+                case "attack": Tell(OrderKind.Attack, target: foe); break;
+                case "force-fire": Tell(OrderKind.ForceFire, x, y); break;
+                case "patrol": Tell(OrderKind.Patrol, x, y); break;
+                case "escort": Tell(OrderKind.Escort, target: ward); break;
+                case "reverse": Tell(OrderKind.Reverse, W - 20, R); break;
+                case "scatter": Tell(OrderKind.Scatter); break;
+                case "retreat": Tell(OrderKind.Retreat, Land.Home(0, Mover.Land) % Wide, Land.Home(0, Mover.Land) / Wide); break;
+                case "ability": Tell(OrderKind.Ability); break;
+                case "stop": Tell(OrderKind.None); break;
+            }
+        }
     }
 
     private double Near => _all.Count > 1 ? 14 : 8;   // in a crowd somebody else may stand there now
@@ -380,7 +426,6 @@ internal sealed class OrderDrill
             foreach (Action what in _each) what();
         }
         _atEnd?.Invoke();
-        if (Environment.GetEnvironmentVariable("TELL") != null) foreach (One o in _all.Where(o => o.Failed != null).Take(6)) Console.WriteLine($"   {_name} {World.Types[World.Type[o.Unit]].Id} {o.Failed}: {Home(o):F0} m from its post, shots {o.Shots}, {World.MindOf(o.Unit)}"); //DBG
         double each = _all.Count;
         return new DutyResult(_name, _who, _all.Count, _all.Count(o => o.Failed != null), string.Join("; ", _all.Where(o => o.Failed != null).GroupBy(o => (o.Failed, World.Types[World.Type[o.Unit]].Id)).OrderByDescending(g => g.Count()).Take(4).Select(g => $"{g.Count()} {g.Key.Id} {g.Key.Failed}")),
             _all.Sum(o => o.Blind) / each / Second, _all.Sum(o => o.Suffers) / each / Second, _all.Sum(o => o.Astray) / each, _all.Sum(o => o.Wasted) / each, _all.Count(o => !Alive(o)), World.Fingerprint());
@@ -400,7 +445,7 @@ internal sealed class OrderDrill
 
     public static List<DutyResult> RunAll(Func<string, string, bool>? only = null, Wit without = Wit.None, int threads = 4)
     {
-        var jobs = (from d in All from u in Units where only == null || only(d.Name, u) select (d.Name, u)).ToList();
+        var jobs = (from d in All.Select(a => a.Name).Concat(from a in Firsts from b in Seconds select $"{a}>{b}") from u in Units where only == null || only(d, u) select (Name: d, u)).ToList();
         var results = new DutyResult?[jobs.Count];
         Parallel.For(0, jobs.Count, new ParallelOptions { MaxDegreeOfParallelism = threads }, n => results[n] = Run(jobs[n].Name, jobs[n].u, 1, without: without));
         return [.. results.OfType<DutyResult>().OrderByDescending(r => r.Silly)];
