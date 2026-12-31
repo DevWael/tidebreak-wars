@@ -33,8 +33,9 @@ public partial class Battle
         (float speed, float jerks, float turns) = _units.DrivesHow(i);
         if (speed < 0.6f && (jerks < 0.15f || Math.Abs(turns) < 0.25f)) return; // who only settles down throws up nothing
         // From high above there are fewer and larger clouds.
-        float quick = Math.Clamp(speed / 9, 0, 1.4f), high = Mathf.SmoothStep(60, 200, _zoom), many = (1.2f + 4.2f * quick + 22 * jerks) * Mathf.Lerp(1.5f, 0.55f, high);
-        many *= Mathf.Lerp(2.6f, 1, Mathf.SmoothStep(35, 120, _alive.Eye.DistanceTo(place))); // from near one looks for the single puffs
+        float quick = Math.Clamp(speed / 9, 0, 1.4f), high = Mathf.SmoothStep(60, 200, _zoom), near = 1 - Mathf.SmoothStep(35, 120, _alive.Eye.DistanceTo(place));
+        float many = (1.2f + 4.2f * quick + Mathf.Lerp(13, 22, near) * jerks) * Mathf.Lerp(1.5f, 0.55f, high);
+        many *= Mathf.Lerp(1, 2.6f, near); // from near one looks for the single puffs
         if (Random.Shared.NextSingle() >= delta * many) return;
         Mount mount = UnitModels.MountOf(type);
         float bulk = Math.Clamp((mount.Front - mount.Rear) / 9 - 0.6f, 0, 1); // a base on tracks is slow, and moves more earth than any scout

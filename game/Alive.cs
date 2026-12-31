@@ -139,7 +139,7 @@ public sealed partial class Alive : Node3D
         Kind kind = Of(type);
         bool seen = _units.Sees(place, kind.Long);
         if (seen) Under(kind, place, ground, turn, away);
-        Turns(ref it, unit, type, kind, now, seen ? away : 999, way);
+        if (seen && away < NearLife || (unit + _picture) % 4 == 0) Turns(ref it, unit, type, kind, now, seen ? away : 999, way);
         if (seen && away < NearMen && kind.Looks) Hatch(ref it, unit, type, kind, now);
         else if (it.Hatch > 0) (it.Hatch, it.Man) = (0, 0);
         if (away < NearLife && (kind.Looks || kind.Turning || kind.Tool)) _units.Moves(unit, it.Hatch, it.Spins, it.Tool);
