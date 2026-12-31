@@ -278,6 +278,7 @@ public partial class Battle
                     Scars.Burn(hit, 9, 90);
                 }
                 Lies(Now.Place[unit], fell.Fall, length);
+                Ends(Match.World.Types[Now.Type[unit]].Army == "nato", Now.Place[unit], fell.Fall, length);
                 break;
         }
     }

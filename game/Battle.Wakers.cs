@@ -32,6 +32,46 @@ public partial class Battle
         LetAshFall(foot, 85, 3, 46, 1);
     }
 
+    /// <summary>The last thing that a giant does. The furnace bursts: what was molten in it runs out over the ground, and a tower of fire stands on its back.
+    /// The great lamp breaks: one white flash, lightning that crawls away from it, and glass over everything.</summary>
+    private void Ends(bool slender, Vector3 from, Vector3 way, float length)
+    {
+        Vector3 heart = On(from + way * length * (slender ? 0.86f : 0.5f));
+        bool dry = BedAt(heart.X, heart.Z) > WaterLevel - 0.5f;
+        float now = Now.Tick / (float)Tide.TicksPerSecond;
+        if (slender)
+        {
+            Soon(0.35, () =>
+            {
+                _effects.GreatLight(heart + Vector3.Up * 5, heart, 62, 0.45f);
+                for (int n = 0; n < 9; n++)
+                {
+                    float turn = n * 0.7f + from.X;
+                    _effects.Lightning(heart + Vector3.Up * 4, On(heart + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * (15 + 6 * (n % 3))) + Vector3.Up * 0.8f, 1, 3);
+                }
+                _plumes.Glass(heart + Vector3.Up * 6, 6, 24, 40);
+                Quake(heart, 1);
+            });
+            if (dry) Strikes.Marks.Burn(StrikeMarks.Kind.Frost, heart, 40, now, 80);
+            return;
+        }
+        Soon(0.55, () =>
+        {
+            for (int n = 0; n < 8; n++) _plumes.Puff(Plumes.Of.Blast, heart + new Vector3(4 * Mathf.Sin(n * 2.4f), 4 + 5 * n, 4 * Mathf.Cos(n * 2.4f)), Vector3.Up * (9 + 4.5f * n), 11 - 0.5f * n, 2, 2.7f + 0.3f * n, Plumes.Soot with { A = 1 }, 2, 0.06f * n);
+            _effects.Glow(heart + Vector3.Up * 6, 40, new Color(1.2f, 0.52f, 0.16f), 0.7f);
+            for (int n = 0; n < 9; n++)
+            {
+                float turn = n * 2.4f + from.X, far = 24 + 4 * n;
+                _slag.Add((heart + Vector3.Up * 8, On(heart + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * far), _clock + 0.06 * n, 1.7f + 0.06f * n));
+            }
+            _sounds.PlayAt("giant_erupts", heart, softer: 2);
+            Shock.Send(heart, 0.6f);
+            Quake(heart, 1.8f);
+        });
+        if (dry) Strikes.Marks.Burn(StrikeMarks.Kind.Rift, heart, 46, now, 170);
+        LetAshFall(heart, 80, 4, 45, 1);
+    }
+
     private void DrawWakers(float delta)
     {
         for (int n = _slag.Count - 1; n >= 0; n--)
