@@ -171,7 +171,7 @@ void fragment() {
 		painted *= 1.0 - 0.80 * dark_below * smoothstep(0.0, 0.30, far) * smoothstep(1.02, 0.94, body.y);
 	} else if (stuff > 0.5) {
 		mark = 1.0;
-		painted = side_mark(team, enemy, body, 0.34, far) * (0.10 + 1.35 * bright) * 1.55 + team * 0.10 * far;
+		painted = side_mark(mix(mix(vec3(dot(team, vec3(0.3, 0.6, 0.1))), team, 0.80), team, far), enemy, body, 0.34, far) * (0.06 + 1.40 * bright) * mix(1.20, 1.55, far) + team * 0.10 * far; // from near it is dyed cloth and worn paint, and does not glow
 	}
 	else if (stuff > -0.5 && body.y < 0.97 && body.y > 0.12) painted = max(painted, plain * 0.10 * smoothstep(0.1, 0.5, -dot(facing.xz, normalize(body.xz + vec2(0.0, 0.0001)))));
 	// From the usual height one sees his back, his shoulders and his helmet. What is pale or grey there takes the colour of his side, so that one knows at once whose

@@ -45,7 +45,7 @@ def follow(bones, part, p):
         d = bones.down * [side, 1, 1]
         x = (p - bones.arm * [side, 1, 1]) @ d
         elbow, wrist = np.linalg.norm(bones.elbow - bones.arm), np.linalg.norm(bones.wrist - bones.arm)
-        bend(x, [(CHEST, bone[0], -0.012, 0.055), (bone[0], bone[1], elbow, 0.055), (bone[1], bone[2], wrist, 0.030)])
+        bend(x, [(CHEST, bone[0], -0.012, 0.055), (bone[0], bone[1], elbow, 0.055), (bone[1], bone[2], wrist - 0.012, 0.048)])
     elif chain in (body.LEGS_L, body.LEGS_R):
         side, bone = (1, (THIGH_L, SHIN_L, FOOT_L)) if chain == body.LEGS_L else (-1, (THIGH_R, SHIN_R, FOOT_R))
         bend(-p[:, 1], [(HIPS, bone[0], -bones.hip[1] - 0.005, 0.075), (bone[0], bone[1], -bones.knee[1], 0.060), (bone[1], bone[2], -bones.ankle[1] - 0.012, 0.035)])
