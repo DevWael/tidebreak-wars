@@ -149,6 +149,23 @@ The new rows, berths and columns ([drills](drills.md#how-units-stand)), played b
 ![New ships at about 8:00, and the same fleet after a click into the bay](../design/shots/evening33-bay.jpg)
 ![Waiting in the riverbed, and the four behind the wall](../design/shots/evening33-fort.jpg)
 
+### The computer, a gathering point, two columns
+
+Two Hard computers against each other (China and the United States, Storm Coast and Amber Estuary, pictures without fog), one match by hand against Hard (Amber Estuary, unlimited money, lost at 4:57), and the match of before went on from 11:55.
+
+| | When | What I saw |
+| --- | --- | --- |
+| 1 | 15:30, 16:00 | **The fleet of the computer is still a heap.** Five to seven ships around the dock, bows in all directions, one bow in the side of another ship, one ship against the dock |
+| 2 | 19:00 | Its army waits beside a vent as one tight ball, ten vehicles and soldiers with four aircraft right above them. At 9:00 another one stood loosely in a fort and looked good |
+| 3 | 8:00, 11:00 | The yards of the computers are empty, because everybody leaves at once. So their rows are never seen |
+| 4 | 4:15 | A gathering point: seven Skiff Lancers in one row on both sides of the flag, the lane free. All with the same gap and the same bow: this one does look like a parade |
+| 5 | 11:55 to 12:22 | Two columns against each other in the gap of a fort, about ten vehicles each way: a knot for ten seconds, then all were through. Good |
+| 6 | 12:22 to 12:42 | Of those who went out two got a place where the sea was coming, and one still stood there in danger 20 seconds later |
+
+![The computer: an army that waits, and its fleet at the dock](../design/shots/evening34-computer.jpg)
+![A gathering point](../design/shots/evening34-gathering.jpg)
+![Two columns in one gap](../design/shots/evening34-two-columns.jpg)
+
 ## Not reached
 
 Nobody has seen any of it move: pictures of this machine take up to half a minute with 1,000 units. Survival went to minute 44, not to the hour, because I lost. Units on the shoal were not looked at again: the thread `drills` counts them.
