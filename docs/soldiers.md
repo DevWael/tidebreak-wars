@@ -105,7 +105,7 @@ A first judge preferred the new one in only 4 of 7 rows: the coat was a tube wit
 
 **The goal of 7 is still not reached.** Marks of different judges cannot be compared with each other, only before with now.
 
-What it costs is being measured.
+What the second and the third round cost together, against the shared branch without them, seven times each: the median goes from 6.87 to 6.98 ms (+1.6 %), the mean from 6.96 to 7.13 ms (+2.4 %), layers 0.075 → 0.074. That is below the 3 % allowed, but single runs differ by more than that. **Not measured:** a real graphics card.
 
 Still open, the worst first: the Frost Walker hardly shows his side from 120 m, and red Sappers look like others there; the flame of the Stoker looks like a loose ball of light; a coat is still a little stiff and has no folds that move; what they carry hardly swings when they run; prints have no real depth; the lamp on a helmet does not light the ground.
 
