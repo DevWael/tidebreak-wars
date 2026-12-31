@@ -62,9 +62,6 @@ public partial class Battle
 
     public void MakeGroup(int number, bool add) { if (!Watching) Group(number, save: true, add, jump: false); }
 
-    /// <summary>Fire at a place, whatever is there: the same as Ctrl and a click.</summary>
-    public void AwaitFire() => Await(OrderKind.ForceFire);
-
     /// <summary>Lets go of everything that waits for a click, for the menu.</summary>
     public void EndModes() { for (int n = 0; n < 4 && AwaitsClick && EndMode(); n++) { } }
 
@@ -75,4 +72,7 @@ public partial class Battle
     public bool HasMovers => Selected.Any(i => Now.Kind[i] != Mover.Fixed);
 
     public void TurnView(float angle) => _yaw += angle;
+
+    /// <summary>One step of the view, for a button that cannot be held because holding it means something else.</summary>
+    public void StepView(Vector2 way) => Pan(way * 160);
 }

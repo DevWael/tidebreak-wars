@@ -25,7 +25,10 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     private readonly Vector2[] _hexagon = new Vector2[7]; // the last one closes the line
 
     /// <summary>What the panel has for a map.</summary>
-    public Rect2 Room => new(Size.X - MapWidth - 8, Battle.Replay == null ? MatchControls.High : 8, MapWidth, MapHeight);
+    public Rect2 Room => new(Size.X - RoomWidth - (Language.Rtl && PowerBar.In(Battle) ? PowerBar.Room : 8), Battle.Replay == null ? MatchControls.High : 8, RoomWidth, MapHeight);
+    // The bar of the power stands in the same frame. Most maps leave it enough room at their side. For a wide one the frame grows, so that no map gets smaller for it.
+    private float RoomWidth => !PowerBar.In(Battle) ? MapWidth : Math.Clamp(_size.Y > 0 ? Mathf.Ceil(_size.X / _size.Y * MapHeight) : 0, SteelConsole.Wide - 8 - PowerBar.Room, MapWidth);
+    private float Across => PowerBar.In(Battle) ? RoomWidth + 8 + PowerBar.Room : SteelConsole.Wide;
 
     /// <summary>The map itself: in its own proportions in the middle of the room. The maps of 640 x 576 m fill the room.</summary>
     public Rect2 MapBox
@@ -39,7 +42,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     }
 
     /// <summary>The frame around the map and the buttons above it. The build menu goes below it.</summary>
-    public Rect2 Frame => new(Size.X - SteelConsole.Wide, 0, SteelConsole.Wide, Room.End.Y + 6);
+    public Rect2 Frame => new(Size.X - Across, 0, Across, Room.End.Y + 6);
 
     public override void _Ready()
     {

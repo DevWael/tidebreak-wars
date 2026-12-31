@@ -330,9 +330,10 @@ public partial class UnitModels : Node3D
     /// <param name="aim">Direction the turret should point, in the world. Without a target it points ahead.</param>
     /// <param name="speed">0 at rest, 1 at full speed.</param>
     /// <param name="burnt">0 for a healthy unit, 1 for a wreck.</param>
+    /// <param name="hurt">Of one that lives: 0 whole, 1 nearly gone.</param>
     /// <param name="figures">How many of a squad are left.</param>
     /// <param name="ground">For a squad: the height under each of its figures.</param>
-    public void Draw(int unit, UnitType type, int team, int player, Vector3 place, Basis turn, float heading, float? aim, float speed, float burnt, int figures = 1, Func<float, float, float>? ground = null)
+    public void Draw(int unit, UnitType type, int team, int player, Vector3 place, Basis turn, float heading, float? aim, float speed, float burnt, int figures = 1, Func<float, float, float>? ground = null, float hurt = 0)
     {
         if (!_models.TryGetValue(type.Model, out int m)) return;
         Model model = Models[m];
@@ -359,6 +360,8 @@ public partial class UnitModels : Node3D
         else _spin[unit] = (_spin[unit] + _delta * (model.SpinForward ? 9 + 16 * speed : model.Spin) * (1 - burnt) * Awake(unit)) % Mathf.Tau;
         if (!_edges.See(place, model.Long + 6)) return;
 
+        _lists[unit] = hurt > 0.8f && burnt == 0 && type.Mover == Mover.Tank ? (unit % 2 == 0 ? 0.045f : -0.045f) : 0;
+        if (hurt > 0 && burnt == 0) burnt = MarksOf(unit, hurt); // see the head of unit.gdshader
         if (type.Chain) { PutChain(unit, m, place, turn, heading, colour, figures, speed, burnt); return; }
         if (type.Figures == 1)
         {
@@ -375,6 +378,9 @@ public partial class UnitModels : Node3D
             Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), flies), colour, new Color(0, 0, _spin[unit] + n, burnt));
         }
     }
+
+    /// <summary>How the marks of its hits lie: seven steps, and one of four ways. It lies between 1 and 2 where a wreck has 0 to 1.</summary>
+    private static float MarksOf(int unit, float hurt) => 1 + (4 * Math.Clamp((int)Math.Ceiling(hurt * 7), 1, 7) + (unit * 7 + unit / 5) % 4) / 32f + 1 / 64f;
 
     /// <summary>Where one of a squad stands: a loose group around the middle, everybody at the same place all the time.</summary>
     private static Vector3 PlaceInSquad(int unit, int n, int of, float apart, Vector3 place, float heading, Func<float, float, float>? ground)

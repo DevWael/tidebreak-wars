@@ -245,7 +245,7 @@ public sealed partial class PhotoMode : Control
         if (button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
         {
             if (!button.Pressed) return;
-            int way = button.ButtonIndex == MouseButton.WheelUp ? 1 : -1;
+            int way = (button.ButtonIndex == MouseButton.WheelUp ? 1 : -1) * MouseWays.WheelWay;
             if (SignAt(button.Position) is { } sign) { Touch(); Change(sign, way); } else Nearer(way, button.Position, button.Factor > 0 ? button.Factor : 1);
             return;
         }

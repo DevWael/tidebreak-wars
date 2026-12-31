@@ -95,7 +95,7 @@ public partial class Effects
     private void Muzzle(in Dress dress, Vector3 end, Vector3 way, Vector3 side, float might, float wait, bool low)
     {
         float fat = dress.Heavy;
-        Add(Kind.Flash, end, way * (7.4f + 0.8f * fat) * might, 1.35f * might * fat, 0, 0.12f, dress.Hot, wait);
+        Add(Kind.Flash, end, way * (5.6f + 0.6f * fat) * might, 1.1f * might * fat, 0, 0.12f, dress.Hot, wait);
         Add(Kind.Light, end + way * might, Vector3.Zero, 6.5f * might, 0, 0.16f, dress.Hot * 0.42f, wait);
         // Out of the brake at the end of the barrel, to both sides.
         foreach (int to in (ReadOnlySpan<int>)[-1, 1]) Add(Kind.Flash, end - way * 0.2f, (side * to * 2.5f + way * (dress.Brass ? -0.2f : 1.1f)) * might, 0.6f * might * fat, 0, 0.08f, dress.Hot, wait);
@@ -159,7 +159,7 @@ public partial class Effects
             Add(Kind.Tracer, from + man, way * length - man + (n == 0 ? Vector3.Zero : Around(1.4f)), 0.17f, 0, 0.14f, dress.Shot, n * gap, fly: n == 0 ? 0.05f : 0.11f, more: 12);
             Add(Kind.Flash, from + man, way * Any(2.4f, 3.4f), 0.55f, 0, 0.07f, dress.Hot, n * gap);
         }
-        Glares(Glare.Petals, from + way * 0.2f, 1.5f, dress.Hot, life: 0.07f);
+        Glares(Glare.Petals, from + way * 0.2f, 0.95f, dress.Hot, life: 0.07f);
         Add(Kind.Light, from + way * 0.5f, Vector3.Zero, 2.6f, 0, 0.2f, dress.Hot * 0.28f);
     }
 
