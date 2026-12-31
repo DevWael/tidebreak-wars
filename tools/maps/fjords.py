@@ -573,7 +573,7 @@ def plan(w, r, h, kind):
     out = {"title": "Northern Fjords", "about": "A sea map: islands and long fjords of the far north at the end of winter. At Ebb the sounds between the islands freeze and carry tanks up to the great fortress in the middle; at Flood ships sail there. The fjords never freeze.",
            "wet": True, "starts": [{k: s[k] for k in ("land", "sea", "harbour", "front")} | {"landReach": 42, "seaReach": 24} for s in STARTS], "vents": [], "salvage": [], "bridges": [],
            "forts": [{k: v for k, v in f.items() if k != "breaches"} | {"breaches": f["breaches"], "weak": {"place": f["breaches"][0], "opens": "Ebb", "how": how}} for f, how in zip(r["forts"], WEAK)],
-           "lands": [["Sea ice", "At Ebb it carries tanks over deep water. When the sea rises it breaks, and who is on it sinks."], ["Fjords and outer sea", "They never freeze and never fall dry: ships sail here at every tide."], ["Mountains", "Nobody drives over them. Tanks need the passes and the valleys."],
+           "lands": [["Sea ice", "At low water it carries tanks over deep water. When the sea rises it breaks, and everybody on it sinks."], ["Fjords and outer sea", "They never freeze and never dry out: ships sail here at every tide."], ["Mountains", "Nobody drives over them. Tanks need the passes and the valleys."],
                      ["Heath and snow", "Heath is good ground. Deep snow makes everybody slow."], ["Woods", "Pine and birch in the valleys. Nobody sees far into them, and tanks are slow."], ["Fortresses", "The walls have one gap: the frozen sea leads up to it at Ebb."]]}
     land_ = check_big.Land(h, kind, out)
     tank = [land_.drive(check_big.TANK, 0, s["land"]).reshape(h.shape) for s in STARTS]

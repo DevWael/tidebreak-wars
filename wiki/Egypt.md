@@ -7,7 +7,7 @@
 <tr><td><b>Commander</b></td><td>Hatem Elgisrawy</td></tr>
 <tr><td><b>Advantages</b></td><td>Tanks wade through shallow water at full speed<br>Sea legs cost 50% less</td></tr>
 <tr><td><b>Big weapon</b></td><td><a href="High-Dam-Sluice">High Dam Sluice</a></td></tr>
-<tr><td><b>Upgrade</b></td><td>Sun Dishes<br><sub>Who is hit by a vehicle shoots 40% slower</sub></td></tr>
+<tr><td><b>Upgrade</b></td><td>Sun Dishes<br><sub>Units hit by a vehicle shoot 40% slower</sub></td></tr>
 </table>
 
 Egypt is the Soviet country that minds the sea least. Its tanks drive through shallow water at full speed where everyone else's slow down, and sea legs cost an eighth of a building's price where others pay a quarter. It's also a safe choice: in our counts of test matches between computers it won slightly more than half everywhere, on small and big maps, on Medium and Hard.

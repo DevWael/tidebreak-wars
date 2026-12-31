@@ -13,7 +13,7 @@ packed,Trodden snow,95,80,90,100,100,0,0,100,0,
 ice,Sea ice,85,80,85,100,100,0,0,100,0,Ice: breaks when the sea comes
 gravel,Gravel,90,75,90,90,100,0,0,100,0,
 forest,Forest,80,40,50,0,100,7,0,100,0,Forest: slow. Hides units. No hovercraft
-reef,Reef,70,45,65,100,100,0,0,100,0,Reef: slow. Ships only in high water
+reef,Reef,70,45,65,100,100,0,0,100,0,Reef: slow. Ships only at high water
 mangrove,Mangrove,75,40,0,60,0,4,0,100,0,Mangrove: hides units. No tanks or ships
 jungle,Jungle,80,30,40,0,100,9,0,100,0,Jungle: very slow. Hides units. No hovercraft
 block,Buildings and trees,0,0,0,0,100,7,0,100,0,

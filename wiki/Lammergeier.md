@@ -42,7 +42,7 @@ While carrying it flies at 70% speed. Keep it away from a [Flak Tower](Flak-Towe
 **Let Go** (key **F**): drops the vehicle here. Can be used again after 1 s.
 
 **Strong against:** aircraft, light vehicles  
-**Weak against:** anti-air turrets, soldiers with rifles
+**Weak against:** anti-air turrets, fighters
 
 | Damage per second | Aircraft |
 | --- | ---: |

@@ -396,10 +396,10 @@ BAY = [(400, 560), (1200, 560), (1215, 860), (430, 890)]           # where each 
 
 
 def plan(w, r, h, kind):
-    out = {"title": "Sunken Harbour", "about": "Egypt. In low water an old town comes out of the sea, and tanks drive through it.",
+    out = {"title": "Sunken Harbour", "about": "Egypt. At low water an old town comes out of the sea, and tanks drive through it.",
            "starts": [{k: s[k] for k in ("land", "sea", "harbour", "front")} | {"landReach": 42, "seaReach": 24} for s in STARTS], "vents": [], "salvage": [], "bridges": [],
            "forts": [{k: v for k, v in f.items() if k != "breaches"} | {"breaches": f["breaches"]} for f in r["forts"]],
-           "lands": [["The old town", "Dry in low water. Its stones stop tanks and ships."], ["The bay", "In low water everybody crosses it. In high water only ships do."], ["Fishing village", "Soldiers go into the houses. The coast road stays dry."], ["Palm groves", "They hide units and slow them down."], ["Limestone", "Nobody climbs the edge of the tableland."]]}
+           "lands": [["The old town", "Dry at low water. Its stones stop tanks and ships."], ["The bay", "At low water everybody crosses it. At high water only ships do."], ["Fishing village", "Soldiers go into the houses. The coast road stays dry."], ["Palm groves", "They hide units and slow them down."], ["Limestone", "Nobody climbs the edge of the tableland."]]}
     find = Finder(w, r, h, kind, out, STARTS)
     find.vents("home", "Home", 9, 36, by=(BAY, 0, 165))          # on the side of the bay: the first hovercraft goes on from there, and has to see its own salvage
     find.vents("sea", "Sea", 16, 50, choices=2, lead=0.80)

@@ -34,7 +34,7 @@ For a planned attack, land it with the army before you go, let it top everyone u
 
 **Drop Crate** (key **F**): friends nearby load 30% faster for 30 seconds. Lasts 1 s; can be used again after 40 s; reaches 20 m around the unit.
 
-**Weak against:** anything that shoots
+**Weak against:** all enemies
 
 - Flies 12 m above the ground
 - Can land anywhere, but tanks can hit it on the ground

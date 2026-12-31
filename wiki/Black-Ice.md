@@ -36,7 +36,7 @@ It has most to fear from submarines and aircraft. [Morays](Moray) fire from 66 m
 
 ## Numbers
 
-**Strong against:** splinters, Coxswains, other ships  
+**Strong against:** splinter, Coxswain, other ships  
 **Weak against:** groundswell, bombers, tanks
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |

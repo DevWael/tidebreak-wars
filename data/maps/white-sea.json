@@ -19,7 +19,7 @@
     [[[497000, 139000], [143000, 433000]], [[373000, 99000], [269000, 471000]]]
   ],
   "lands": [
-    ["Sea ice", "At Ebb it carries tanks over deep water and holds ships fast. When the sea rises it breaks, and who is on it sinks."],
+    ["Sea ice", "At low water it carries tanks over deep water and holds ships fast. When the sea rises it breaks, and everybody on it sinks."],
     ["Deep snow", "Everybody is slow. The cleared roads are fast."],
     ["Pine forest", "Nobody sees far into it. Slow for tanks, closed to hovercraft."],
     ["Fjords and leads", "They never freeze: ships sail here at every tide."],
