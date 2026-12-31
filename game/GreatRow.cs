@@ -114,7 +114,6 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                     break;
                 case "victory":
                     // The army of the winner stands in what is left of the base.
-                    foreach (int i in Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == 0 && World.Kind[i] is Mover.Tank or Mover.Foot).Take(40)) World.Alive[i] = World.Alive[i];
                     string[] army = ["halberd", "halberd", "riflemen", "thunderhead", "riflemen", "halberd", "riflemen", "bulwark"];
                     for (int n = 0; n < 26; n++) Put(army[n % army.Length], 0, middle + new Vector2(-34 + n % 7 * 9, 34 + n / 7 * 9));
                     int last = MainOf(1);
@@ -125,21 +124,23 @@ public sealed partial class GreatRow(Main main, string folder) : Node
         if (Option("aside")?.Split(',') is { Length: 2 } aside) middle += new Vector2(aside[0].ToFloat(), aside[1].ToFloat());
         GD.Print($"{Option("moment")}: at {middle}, {watch.Elapsed.TotalSeconds:F0} s to get there"); // no text
         if (blow >= 0) _battle.SkipTo(Math.Max(World.Tick, blow + (int)(ages[0] * 20) - 100));
+        _battle.ReadForShow();
         _battle.HideHud();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         float zoom = Option("zoom")?.ToFloat() ?? Battle.NormalZoom;
         _battle.LookFrom(middle, zoom, 0);
         bool ends = kind == "victory";
+        if (ends) Main.Curtains = true;
         for (int n = 0; n < ages.Length; n++)
         {
             act?.Invoke();
             int frames = 0;
             while (blow < 0 || (ends && World.Tick >= blow ? blow / 20.0 + _battle.EndedFor : World.Tick / 20.0) < blow / 20.0 + ages[n])
             {
-                if (ends && World.Tick >= blow - 2) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                if (ends && World.Tick >= blow - 2) await _battle.PlayForTest(1 / 30.0);
                 else _battle.RunTo(_battle.TickNow + 1); // many times quicker than whole frames of the engine
                 act?.Invoke();
-                if (++frames % 40 == 0 && Option("tell") != null) GD.Print($"{n}: tick {World.Tick} of {blow}, {watch.Elapsed.TotalSeconds:F1} s"); // no text
+                if (++frames % 40 == 0 && Option("tell") != null) GD.Print($"{n}: tick {World.Tick} of {blow}, winner {_battle.Match.Winner}, ended {_battle.EndedFor:F1}, {watch.Elapsed.TotalSeconds:F1} s"); // no text
                 if (watch.Elapsed.TotalSeconds > 900) { GD.Print("too long"); return; } // no text
             }
             RenderingServer.RenderLoopEnabled = true;
