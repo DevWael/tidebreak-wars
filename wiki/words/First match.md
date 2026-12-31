@@ -19,13 +19,13 @@ You start with a main building, a turret, three vehicles and 6,000 in the bank. 
 5. [[Radar Uplink]] ([[Tech Works]]). You can't build proper tanks without it.
 6. More vents, as many as you can hold. If there's gold near you, a [[Gold Refinery]] ([[Gold Smelter]]) beside it comes with a truck that does the collecting.
 
-It's fine to be short of money while you do this. {halberd.cost} for a tank every {halberd.time} is more than two vents can pay for, so extra vents come before extra factories.
+One factory building tanks without a break spends as much as five or six vents bring in, so take more vents before you add a second factory.
 
 ## Getting ready to fight
 
 Put a couple of turrets on the side the enemy will come from ([[Sentinel Turret]] or [[Pillbox]]) and one [[Skyguard Battery]] or [[Flak Tower]] for aircraft. Everything else goes into [[Halberd|Halberds]] or [[Bulwark|Bulwarks]], with a few rifle squads to walk beside them.
 
-The clock at the top of the screen shows what the sea is doing. In a usual match the low ground is dry from about minute 6 to minute 11, and then not again until minute 22. Hold **V** to see which ground will flood. You probably won't be ready to attack in the first low water. That's all right against Easy. Hold your base, take vents, and go in the second one with everything you've got.
+The clock at the top of the screen shows what the sea is doing. In a usual match the low ground is dry from about minute 6 to minute 11, and then not again until minute 22. Hold **V** to see which ground will flood. You probably won't be ready to attack in the first low water. Against Easy you can hold your base, take vents, and go in the second one with everything you've got.
 
 ## Your first attack
 

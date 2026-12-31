@@ -197,7 +197,7 @@ def coast(name, plan):
            rest, "", "## The land", "", rows(["", ""], [(f"**{water(a)}**", water(b)) for a, b in plan["lands"]]), "", "## Forts", "",
            ", ".join(f"**{f['name']}** (the fortress)" if f.get("great") else f["name"] for f in plan["forts"]) + f". For what holding one gives you, see {to('Places to capture')}.", ""]
     if COASTS[name]:
-        out += [shot(COASTS[name], HAZARDS[COASTS[name]]), "", f"What happens and when is explained under {to('Wild land')}.", ""]
+        out += [shot(COASTS[name], HAZARDS[COASTS[name]]), "", f"When it comes and what to do is explained under {to('Wild land')}.", ""]
     PAGES[title] = tidy(out)
 
 
