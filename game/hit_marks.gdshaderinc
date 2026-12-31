@@ -35,7 +35,7 @@ vec3 marked(inout vec3 painted, int row, vec3 at, vec3 looks) {
 			// A beam draws a line: white hot, then a black groove with a brown edge.
 			vec3 along = normalize(vec3(cos(what.z), 0.35 * sin(what.z * 3.0), sin(what.z)));
 			vec3 beside = off - along * clamp(dot(off, along), -size * 1.8, size * 1.8);
-			float line = length(beside) / size + (fine - 0.5) * 0.10;
+			float line = length(beside) / size * 0.75 + (fine - 0.5) * 0.10;
 			painted *= mix(1.0, 0.25, smoothstep(0.62, 0.15, line));
 			painted = mix(painted, vec3(0.006), smoothstep(0.24, 0.15, line));
 			glow += mix(vec3(1.8, 0.35, 0.03), vec3(3.0, 1.9, 1.0), hot * hot) * smoothstep(0.26, 0.05, line) * hot * 1.6;

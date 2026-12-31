@@ -110,18 +110,20 @@ public sealed partial class HitsRow(Main main, string folder) : Node
             case "ships": // four states in front, three that are lost behind
                 at = Open(Mover.Ship, near ? 34 : 52, near ? 26 : 40, middle);
                 string hull = "pike"; // no text
+                if (near) zoom = 105;
                 if (!near) for (int n = 0; n < 4; n++) Add(n % 2 == 0 ? hull : "lamplighter", n % 2, at + new Vector2(-45 + 30 * n, 24), -1.3f + 0.2f * n, new[] { 100, 66, 42, 16 }[n]);
                 else for (int n = 0; n < 3; n++) Add("lamplighter", 0, at + new Vector2(-28 + 28 * n, 17), -0.4f + 0.2f * n, new[] { 66, 42, 16 }[n]);
                 int first = _set.Count;
-                foreach ((string who, float x) in new[] { ("lamplighter", -1f), ("hammerhead", 0f), ("saltkeep", 1f) }) Add(who, 1, at + new Vector2(x * (near ? 32 : 40), -15), 0.3f + x, 20);
+                foreach ((string who, float x) in new[] { ("lamplighter", -1f), ("pike", 0f), ("saltkeep", 1f) }) Add(who, 1, at + new Vector2(x * (near ? 32 : 40), -15), 0.3f + x, 20);
                 act = age => { for (int n = first; n < _set.Count; n++) { int unit = n; Once(n, 0.4f * (n - first), age, () => _battle.Wreck(_set[unit])); } };
                 normal = "-0.2,0.15,0.6,1.3,2.5,5,9,16";
                 break;
             case "air":
                 at = Open(Mover.Tank, 44, 26, middle);
-                string[] flyers = ["kestrel", "hornets", "kestrel", "nightjar"];
-                for (int n = 0; n < 4; n++) Add(flyers[n], n % 2, at + new Vector2((near ? -20 : -36) + (near ? 13 : 24) * n, near ? 9 : 16), -1.5f, new[] { 100, 66, 42, 16 }[n]);
-                foreach ((string who, float x) in new[] { ("kestrel", -1f), ("hornets", 0f), ("zeppelin", 1f) }) Add(who, 1, at + new Vector2(x * (near ? 18 : 34), near ? -8 : -14), 0.3f + x, 20);
+                if (near) zoom = 95;
+                string[] flyers = ["hammerhead", "hammerhead", "wren", "hammerhead"];
+                for (int n = 0; n < 4; n++) Add(flyers[n], n % 2, at + new Vector2((near ? -26 : -36) + (near ? 17 : 24) * n, near ? 23 : 24), -1.5f, new[] { 100, 66, 42, 16 }[n]);
+                foreach ((string who, float x) in new[] { ("hammerhead", -1f), ("kestrel", 0f), ("zeppelin", 1f) }) Add(who, 1, at + new Vector2(x * (near ? 18 : 34), near ? 4 : -4), 0.3f + x, 20);
                 act = age => { for (int n = 4; n < 7; n++) { int unit = n; Once(n, 0.3f * (n - 4), age, () => _battle.Wreck(_set[unit])); } };
                 normal = "-0.2,0.2,0.6,1.1,1.7,2.4,4,10";
                 break;

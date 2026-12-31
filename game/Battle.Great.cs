@@ -204,16 +204,17 @@ public partial class Battle
 
     // ---- A main building ----
 
-    /// <summary>The heart of a base goes: first it burns out from inside, one floor after the other, and then all of it goes up at once.</summary>
-    private void HeartFalls(Vector3 foot, float wide, float high, bool wet)
+    /// <summary>The heart of a base goes: first it burns out from inside, one floor after the other, while its storeys sink into each other, and what is left of it goes up at once.</summary>
+    private void HeartFalls(Vector3 foot, float wide, float high, bool wet, double last)
     {
-        const double last = 1.0;
-        Darken(foot, 0, last, 0.55f);
-        for (int n = 0; n < 6; n++)
+        Darken(foot, last - 0.8, 0.8, 0.45f);
+        for (int k = 0; k < 6; k++)
         {
+            int n = k;
             float turn = n * 2.4f, off = wide * (0.25f + 0.45f * (n % 3) / 2);
             Vector3 at = foot + new Vector3(Mathf.Sin(turn) * off, high * (0.15f + 0.11f * n), Mathf.Cos(turn) * off);
-            Soon(0.05 + 0.14 * n, () => { _effects.Explode(at, 1.25f); _plumes.Ball(at, 2.4f); _plumes.Scatter(at, 2, 15, 8, new Color(0.10f, 0.09f, 0.08f), 0.5f, hot: 1); });
+            // Small, or their smoke would hide how it falls.
+            Soon(last * (0.03 + 0.12 * n), () => { _effects.Burst(at); _plumes.Ball(at, 1.5f); _plumes.Shards(n % 2 == 0 ? Plumes.Form.Plate : Plumes.Form.Beam, at, 2, 14, 5, new Color(0.13f, 0.11f, 0.10f), 1.5f, 1); });
         }
         Soon(last, () =>
         {
@@ -224,13 +225,15 @@ public partial class Battle
             // Few, or their smoke would hide the walls that fall now.
             for (int n = 0; n < 3; n++) _plumes.Ball(heart + new Vector3(Mathf.Sin(n * 2.1f) * wide * 0.8f, 1, Mathf.Cos(n * 2.1f) * wide * 0.8f), 2.4f, 0.06f + 0.07f * n);
             Skirt(ground, wide * 1.5f, new Color(0.40f, 0.33f, 0.26f, 0.38f), 0, 34);
-            _plumes.Scatter(heart, wide * 0.5f, 26, 34, new Color(0.13f, 0.11f, 0.10f), 0.8f, hot: 1);
+            _plumes.Shards(Plumes.Form.Plate, heart, wide * 0.5f, 26, 14, new Color(0.13f, 0.11f, 0.10f), 1.9f, 1, 0, 60);
+            _plumes.Shards(Plumes.Form.Beam, heart, wide * 0.5f, 24, 10, new Color(0.11f, 0.08f, 0.07f), 2.2f, 1, 0, 60);
+            _plumes.Shards(Plumes.Form.Slab, heart, wide * 0.5f, 18, 14, new Color(0.34f, 0.29f, 0.25f), 1.8f, 0.3f, 0, 60);
             for (int n = 0; n < 10; n++) _effects.Fling(heart, 44);
             _sounds.PlayAt("giant_down", foot, softer: -1);
             Quake(foot, 1.5f);
             Shock.Send(ground, 0.34f);
             _terrain.Scenery?.Fell(foot, wide * 3.4f, true, 0.5f);
-            BurnGround(foot, wide * 3.4f, 0.4f);
+            BurnGround(foot, wide * 2.9f, 0.12f);
             if (wet) return;
             // A black column that everybody sees for a minute.
             _plumes.Pillar(foot + new Vector3(2, 4, -wide * 0.4f), 3.6f, 55, 0.95f, 2.4f, 10);
@@ -309,7 +312,7 @@ public partial class Battle
         Quake(ground, 1.1f);
         Shock.Send(ground, 0.20f);
         _terrain.Scenery?.Fell(ground, half * 2, true, 0.5f);
-        BurnGround(ground, half * 3.5f);
+        BurnGround(ground, half * 3.2f, 0.15f);
         if (!wet) for (int n = 0; n < 7; n++) _plumes.Puff(Plumes.Of.Smoke, ground + ahead * half * _plumes.Any(-0.6f, 0.6f) + Vector3.Up * 3, new Vector3(_plumes.Any(-1, 1), 6, _plumes.Any(-1, 1)), 2.6f, 1.9f, _plumes.Any(6, 8), Plumes.Soot with { A = 0.7f }, 3, 0.4f + n * 0.9f, burns: 26);
     }
 
@@ -383,7 +386,7 @@ public partial class Battle
         _plumes.Scatter(middle + Vector3.Up * 4, length * 0.35f, 24, 44, new Color(0.13f, 0.12f, 0.11f), 0.85f, hot: 1);
         _effects.Glow(middle + Vector3.Up * 5, 34, new Color(0.7f, 0.42f, 0.2f), 0.28f);
         Shock.Send(middle, 0.5f);
-        if (dry) for (int n = 0; n < 2; n++) BurnGround(from + way * length * (0.25f + 0.5f * n), length * (0.8f + 0.02f * n), 0.9f);
+        if (dry) for (int n = 0; n < 2; n++) BurnGround(from + way * length * (0.25f + 0.5f * n), length * (0.8f + 0.02f * n), 0.35f);
         _plumes.Roll(middle, length * 0.62f, new Color(0.42f, 0.35f, 0.28f, 0.5f), 0.25f, 46); // the bank of dust that runs out over everything around it
         _terrain.Scenery?.Fell(middle, length * 1.1f, true, 0.4f);
     }

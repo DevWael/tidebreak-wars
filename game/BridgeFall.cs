@@ -162,7 +162,7 @@ public sealed partial class BridgeFall : Node3D
                     piece.Place = piece.Home + piece.Heart + Vector3.Down * sag * (1 - off * off);
                     piece.Turned = new Vector3(0, 0, 2 * sag * off / _half);
                     if (_age < piece.Breaks) break;
-                    effects.Snap(InWorld(piece.Place), 0.9f);
+                    effects.Crumbles(InWorld(piece.Place), 1);
                     piece.State = piece.Stays ? State.Lies : State.Loose;
                     piece.Way = new Vector3(-off * 1.2f, 1.2f, Math.Sign(piece.Heart.Z) * 0.8f);
                     break;
@@ -175,7 +175,7 @@ public sealed partial class BridgeFall : Node3D
                     {
                         piece.State = State.Sinks;
                         Vector3 splash = InWorld(piece.Place with { Y = sea });
-                        effects.Plunge(splash, piece.Leans ? 1.0f : 1.45f);
+                        effects.Plunge(splash, piece.Leans ? 1.5f : 2.2f);
                         if (piece.Heart.Z > 0) Shock.Send(splash, piece.Leans ? 0.02f : 0.03f);
                     }
                     else if (piece.Place.Y < bed) { piece.State = State.Sinks; for (int n = 0; n < 3; n++) effects.Snap(InWorld(piece.Place), 1.8f); }
@@ -191,7 +191,7 @@ public sealed partial class BridgeFall : Node3D
                     break;
             }
         }
-        foreach ((_, float breaks, float side) in _ends) if (before < breaks && _age >= breaks) for (int n = -1; n <= 1; n++) effects.Snap(InWorld(new Vector3(_middle - side * (_half - 4), -1, n * 5)), 1.1f);
+        foreach ((_, float breaks, float side) in _ends) if (before < breaks && _age >= breaks) for (int n = -1; n <= 1; n++) effects.Crumbles(InWorld(new Vector3(_middle - side * (_half - 4), -1, n * 5)), 1.2f);
         foreach (Pier pier in _piers) if (before < pier.Tips + 0.8f && _age >= pier.Tips + 0.8f && sea > PierFoot + 2) effects.Plunge(InWorld(new Vector3(pier.Along + pier.Side * 3, sea, 0)), 1.0f);
         Place(level);
     }

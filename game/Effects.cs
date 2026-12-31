@@ -159,7 +159,7 @@ public partial class Effects : Node3D
     /// <summary>A small fire where people sit, with few sparks.</summary>
     public void Campfire(Vector3 place, float amount, float delta)
     {
-        if (_random.NextSingle() < delta * 9 * amount) Add(Kind.Fire, place + Around(0.18f), Vector3.Up * Any(0.8f, 1.5f), Any(0.32f, 0.5f), 0.2f, Any(0.35f, 0.6f), Colors.White);
+        if (_random.NextSingle() < delta * 4 * amount) Flame(place + Around(0.15f) with { Y = 0 }, Any(0.42f, 0.62f), Any(0.6f, 1.1f));
         if (_random.NextSingle() < delta * 1.2f * amount) Add(Kind.Smoke, place + Vector3.Up * 0.9f, Vector3.Up * Any(1.2f, 1.8f) + Wind * 0.2f, 0.35f, 0.9f, Any(2, 3.2f), Steam with { A = 0.22f });
         if (_random.NextSingle() < delta * 2 * amount) Add(Kind.Spark, place + Vector3.Up * 0.4f, Around(0.5f) + Vector3.Up * 2.6f, 0.035f, 0, Any(0.6f, 1.1f), Ember);
     }
@@ -181,14 +181,15 @@ public partial class Effects : Node3D
 
     /// <summary>Smoke from something damaged: the worse it is, the darker. From 0.25 on it burns, and a wreck (1) burns high. Call it every frame.</summary>
     /// <param name="wide">1 for a tank.</param>
-    public void Burn(Vector3 place, float amount, float delta, float wide = 1)
+    /// <param name="going">How fast it moves, in m/s: the flames go with it and the smoke stays behind.</param>
+    public void Burn(Vector3 place, float amount, float delta, float wide = 1, Vector3 going = default)
     {
         float black = Mathf.Clamp((amount - 0.05f) * 2.4f, 0, 1);
         if (_random.NextSingle() < delta * (2.6f + 1.6f * amount))
-            Add(Kind.Smoke, place + Around(0.3f) + Vector3.Up * (0.4f + amount), Vector3.Up * Any(2.2f, 3.4f) + Around(0.3f), (0.75f + 0.75f * amount) * wide, (0.55f + 0.45f * amount) * wide, Any(2.4f, 3.2f) + 1.6f * amount, new Color(0.20f, 0.195f, 0.19f, 0.62f).Lerp(Soot with { A = 0.92f }, black), brake: 0.6f, fly: 1.1f);
+            Add(Kind.Smoke, place + Around(0.3f) + Vector3.Up * (0.4f + amount), Vector3.Up * Any(2.2f, 3.4f) + Around(0.3f), (0.75f + 0.75f * amount) * wide, (0.55f + 0.45f * amount) * wide, Any(3.0f, 4.0f) + 2.4f * amount, new Color(0.17f, 0.165f, 0.16f, 0.72f).Lerp(Soot with { A = 0.92f }, black), brake: 0.6f, fly: 1.1f);
         if (amount < 0.25f) return;
         // Each flame lives long enough to be seen as one, and there are always two or three.
-        if (_random.NextSingle() < delta * 2.6f) Flame(place + new Vector3(Any(-0.8f, 0.8f), -0.3f, Any(-0.8f, 0.8f)) * wide, (0.7f + 1.5f * amount) * wide * Any(0.8f, 1.15f), Any(0.9f, 1.5f));
+        if (_random.NextSingle() < delta * 2.6f) Flame(place + new Vector3(Any(-0.8f, 0.8f), -0.3f, Any(-0.8f, 0.8f)) * wide, (0.7f + 1.5f * amount) * wide * Any(0.8f, 1.15f), Any(0.9f, 1.5f), way: going);
         if (_random.NextSingle() < delta * 3 * amount) Add(Kind.Spark, place, Around(1) + Vector3.Up * Any(4, 7), 0.05f, 0, Any(0.7f, 1.2f), Ember);
         if (amount > 0.4f && _random.NextSingle() < delta * 3) Lights(place, 6 * wide, 0.6f, Warm * 0.22f * amount);
     }
