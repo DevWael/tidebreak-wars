@@ -74,3 +74,17 @@ A fourth judge looked at 39 defences, forts and places. He prefers the new look 
 - **Small things are only in the nearest shape** (level 0). In level 1 they would double the file.
 - **Bricks are browner than the red of the Soviet Union,** and no country paints over them any more. Before, the white of Russia turned brick into plaster.
 - **The marks of shots share a look** with soot, snow and puddles. Their large lumps lie a little differently than before.
+
+## What it costs
+
+| | | Limit |
+| --- | --- | --- |
+| Download | 32.6 MB more for all buildings; 16.9 of them are the picture of the walls | 40 MB |
+| Memory of the card | about 30 MB more if every building of the game stood on one map (worked out from the files, not measured on a card) | 60 MB |
+| Looks of `building.gdshader` | 26 | 26 |
+
+## Open
+
+- **Dark upright stripes on round walls,** where light turns to shade. They were there before this work. They do not come from the shadow (`ShadowNormalBias` 5 in place of 1.5 changes nothing), not from the shape (on plain white they are gone) and not from the slope of the bricks. What is left is the baked picture of slopes (`_detail`) of the round parts; nobody has proved it.
+- **Sun on the green roofs** of the Command Bastion nearly turns one of them white from behind.
+- **No judge has seen** the last repairs: glass that mirrors the sky, bricks on slanted walls and calmer paint on Harbour Command, Command Bastion and the first 17 buildings. For the forts he saw them.
