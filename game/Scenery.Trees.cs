@@ -34,6 +34,18 @@ public partial class Scenery
     private const float Torn = 1.45f; // so many times as far as trees fall, a blast takes leaves
     private readonly List<(Vector3 Place, float Size, Vector3 Way)> _leaves = [];
 
+    /// <summary>Something fell or burned down: the place, and how far around it. For the light on the ground, see GroundLight.</summary>
+    internal event Action<Vector3, float>? Thinned;
+
+    /// <summary>All trees that stand in a part of the map: where, and how high. It may be asked beside the drawing: the table stays as it is after loading.</summary>
+    internal void EachTree(Rect2 part, Action<Vector2, float> told)
+    {
+        for (int z = Mathf.FloorToInt(part.Position.Y / Grove); z <= Mathf.FloorToInt(part.End.Y / Grove); z++)
+            for (int x = Mathf.FloorToInt(part.Position.X / Grove); x <= Mathf.FloorToInt(part.End.X / Grove); x++)
+                if (_trees.TryGetValue((x, z), out var list))
+                    foreach (Tree tree in list) if (!tree.Down && tree.High > 1.6f) told(new Vector2(tree.Where.Origin.X, tree.Where.Origin.Z), tree.High);
+    }
+
     private void Root(Tree tree)
     {
         var key = (Mathf.FloorToInt(tree.Where.Origin.X / Grove), Mathf.FloorToInt(tree.Where.Origin.Z / Grove));
@@ -68,7 +80,7 @@ public partial class Scenery
     public void Fell(Vector3 place, float radius, bool burn, float slow = 0.8f)
     {
         float wide = radius * Torn;
-        int bursts = 0;
+        int bursts = 0, fallen = 0;
         for (int z = Mathf.FloorToInt((place.Z - wide) / Grove); z <= Mathf.FloorToInt((place.Z + wide) / Grove); z++)
             for (int x = Mathf.FloorToInt((place.X - wide) / Grove); x <= Mathf.FloorToInt((place.X + wide) / Grove); x++)
             {
@@ -90,6 +102,7 @@ public partial class Scenery
                         Put(tree, tree.Char);
                         continue;
                     }
+                    fallen++;
                     tree.Down = true;
                     way = far > 0.3f ? way / far : Vector3.Right;
                     tree.Way = way.Rotated(Vector3.Up, 0.5f * (_luck.NextSingle() - 0.5f));
@@ -102,6 +115,7 @@ public partial class Scenery
                     _waiting.Add(tree);
                 }
             }
+        if (fallen > 0) Thinned?.Invoke(place, radius);
     }
 
     /// <summary>These trees burnt down long ago: they lie there, black, and nothing moves.</summary>
@@ -117,6 +131,7 @@ public partial class Scenery
                     tree.Turned = tree.Angle = Mathf.Pi / 2 - 0.07f;
                     Put(tree, tree.Char);
                 }
+        Thinned?.Invoke(place, radius);
     }
 
     /// <summary>Something presses down all trees in a strip across its way, below a height.</summary>

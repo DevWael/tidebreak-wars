@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://light_around.gdshaderinc"
 #include "res://fog.gdshaderinc"
 #include "res://weather.gdshaderinc"
 #include "res://shock.gdshaderinc"
@@ -34,6 +35,8 @@ global uniform float snow_cover;
 varying vec3 tone;
 varying float sight;
 varying float mist;
+
+varying float open_sky;
 
 void vertex() {
 	vec2 home = MODEL_MATRIX[3].xz, root = home + side * round((centre - home) / side), at = (root - world.xy) / world.zw;
@@ -91,6 +94,7 @@ void vertex() {
 	tone *= 1.0 - 0.28 * weather.x;
 	float white = max(snow_cover, weather.y) * smoothstep(0.3, 1.0, COLOR.r);
 	tone = mix(tone, vec3(2.6, 2.8, 3.0), white * 0.6);
+	open_sky = mix(light_around(root).a, 1.0, smoothstep(0.5, 7.0, 0.0));
 }
 
 void fragment() {
@@ -104,6 +108,7 @@ void fragment() {
 	BACKLIGHT = clamp(colour * vec3(0.8, 0.8, 0.3) * 0.5 * mix(0.3, 1.0, sight), 0.0, 1.0);
 	ROUGHNESS = mix(0.85, 0.4, weather.x);
 	SPECULAR = 0.2;
+	AO = open_sky;
 	EMISSION = mist_colour.rgb * mist * mix(0.62, 1.0, sight);
 	if (night.x > 0.0) EMISSION += colour * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * mix(0.12, 0.85, sight);
 }

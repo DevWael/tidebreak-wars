@@ -3,6 +3,7 @@
 #include "res://trails.gdshaderinc"
 #include "res://sea.gdshaderinc"
 #include "res://one_hand.gdshaderinc"
+#include "res://light_around.gdshaderinc"
 
 // The map says which colour every metre of ground has, as from an aeroplane, and which materials lie there. The
 // materials add what the eye sees from near: grains, blades, bumps. The water level makes the ground dark and shiny.
@@ -200,6 +201,8 @@ void fragment() {
 	colour = under_clouds(colour, fog.x);
 	colour = remembered(colour, fog.y) * (1.0 - mist);
 
+	vec4 around = light_around(place.xz);
+	colour *= mix(1.0, around.a, 0.24); // in truth only the light of the sky is weaker beside a wall. A little less of the sun lets things stand on the ground
 	ALBEDO = colour * (1.0 - covered);
 	EMISSION = (mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) + vec3(0.040, 0.054, 0.068) * (1.0 - 0.80 * night.x) * shine * (1.0 - mist) * fog.y) * (1.0 - covered) + sheet.rgb * covered;
 	if (film > 0.0) {
@@ -219,7 +222,8 @@ void fragment() {
 	NORMAL_MAP_DEPTH = 1.1 * bumps;
 	ROUGHNESS = clamp(rough, 0.3, 1.0);
 	SPECULAR = mix(0.2, 0.4, wet) * (1.0 - covered);
-	AO = mix(1.0, min(shade, 1.0), 0.6);
+	AO = mix(1.0, min(shade, 1.0), 0.6) * around.a;
+	EMISSION += colour * around.rgb * sun * (1.0 - covered);
 	}
 	}
 }
