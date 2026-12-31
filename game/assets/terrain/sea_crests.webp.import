@@ -3,21 +3,19 @@
 importer="2d_array_texture"
 type="CompressedTexture2DArray"
 uid="uid://b2av3anbptudq"
-path.bptc="res://.godot/imported/sea_crests.webp-68ba5e9a2d8c8ce982aeeb07c39c06eb.bptc.ctexarray"
-path.astc="res://.godot/imported/sea_crests.webp-68ba5e9a2d8c8ce982aeeb07c39c06eb.astc.ctexarray"
+path="res://.godot/imported/sea_crests.webp-68ba5e9a2d8c8ce982aeeb07c39c06eb.ctexarray"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/terrain/sea_crests.webp"
-dest_files=["res://.godot/imported/sea_crests.webp-68ba5e9a2d8c8ce982aeeb07c39c06eb.bptc.ctexarray", "res://.godot/imported/sea_crests.webp-68ba5e9a2d8c8ce982aeeb07c39c06eb.astc.ctexarray"]
+dest_files=["res://.godot/imported/sea_crests.webp-68ba5e9a2d8c8ce982aeeb07c39c06eb.ctexarray"]
 
 [params]
 
-compress/mode=2
+compress/mode=3
 compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

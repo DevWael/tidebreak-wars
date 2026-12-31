@@ -18,11 +18,11 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import gaussian_filter, map_coordinates, zoom
 from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent.parent / "game/assets/terrain"
-SIDE, ROWS = 256, 8
+SIDE, ROWS = 192, 8
 FRAMES = ROWS * ROWS
 random = np.random.default_rng(2035)
 
@@ -34,11 +34,11 @@ def waves():
     k[0, 0] = 1
     along = kx / k  # they run to the east: the shader turns the picture into the wind
     spread = np.where(along > 0, along, 0) ** 3 + 0.05 + 0.10 * along ** 2
-    band = 1 / (1 + (2.6 / k) ** 10) / (1 + (k / 58) ** 8)
+    band = 1 / (1 + (2.6 / k) ** 10) / (1 + (k / 46) ** 8)
     size = k ** -2.05 * np.sqrt(spread) * band
     size[0, 0] = 0
     start = size * (random.standard_normal(k.shape) + 1j * random.standard_normal(k.shape))
-    turns = np.clip(np.round(2.0 * np.sqrt(k / 3)), 1, 10)  # how often a wave of this length passes until it all begins again
+    turns = np.clip(np.round(2.0 * np.sqrt(k / 3)), 1, 5)  # how often a wave of this length passes until it all begins again. The shortest ones are slower than real ones, or they would flicker
     points = np.stack(np.meshgrid(np.arange(SIDE), np.arange(SIDE), indexing="ij")).astype(float)
     high, lean, fold = [], [], []
     push = None
@@ -72,19 +72,25 @@ def waves():
     foam = np.array(foam)
     print("foam: a tenth of the sea has more than", np.quantile(foam, 0.9))
 
-    def pack(fields, name):
-        sheet = np.zeros((SIDE * ROWS, SIDE * ROWS, 4), np.uint8)
+    def pack(fields, name, side):
+        sheet = np.zeros((side * ROWS, side * ROWS, 4), np.uint8)
         for n in range(FRAMES):
-            row, column = n // ROWS * SIDE, n % ROWS * SIDE
+            row, column = n // ROWS * side, n % ROWS * side
             for c, (field, later) in enumerate(fields):
-                sheet[row:row + SIDE, column:column + SIDE, c] = np.clip(np.round(field[(n + later) % FRAMES] * 255), 0, 255)
-        Image.fromarray(sheet).save(HERE / name, quality=88, exact=True, method=6, alpha_quality=88)
+                here = field[(n + later) % FRAMES]
+                if side < SIDE:
+                    here = zoom(here, side / SIDE, order=1, mode="grid-wrap", grid_mode=True)
+                sheet[row:row + side, column:column + side, c] = np.clip(np.round(here * 255), 0, 255)
+        # Without loss, and Godot must not compress them either (compress/mode=3 in the .import): both damage this moment and the next one in different
+        # ways, so they no longer fit each other, and the sea trembles ten times a second. tools/sea.sh with NAME*7@ shows it.
+        sheet = (sheet.astype(int) + 2) // 4 * 4  # 64 steps are enough, and the file is half as large
+        Image.fromarray(np.clip(sheet, 0, 255).astype(np.uint8)).save(HERE / name, lossless=True, exact=True, method=6, quality=100)
         print(name, (HERE / name).stat().st_size)
 
     x, z = np.clip(0.5 + lean / 8, 0, 1)
     h = np.clip(0.5 + high / 7, 0, 1)
-    pack([(x, 0), (z, 0), (x, 1), (z, 1)], "sea_waves.webp")
-    pack([(h, 0), (h, 1), (foam, 0), (foam, 1)], "sea_crests.webp")
+    pack([(x, 0), (z, 0), (x, 1), (z, 1)], "sea_waves.webp", SIDE)
+    pack([(h, 0), (h, 1), (foam, 0), (foam, 1)], "sea_crests.webp", 128)
 
 
 def even(field):
