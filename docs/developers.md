@@ -94,7 +94,7 @@ Download the newest build from the [releases page](https://github.com/DevWael/ti
 
 Every country has its own paint, and its flag flies over its base. Marks on hulls and roofs have the colour that each player has chosen. Yours are plain; those of an enemy have dark bars, and are diamonds on the small map. A switch in the settings shows you blue, allies green and enemies red.
 
-![Sand-coloured tanks of Egypt against dark French ones](../design/shots/countries.jpg)
+![Dark tanks of Egypt against French ones in camouflage](../design/shots/countries.jpg)
 
 **Big weapons.** With a Radar Uplink you can build a missile silo. Everybody sees where it stands and how long it still needs: five minutes for the first strike, six for each later one. Press O when it is ready and choose a target. Everybody sees the red area and has 15 seconds to leave it. Fallout stays for a minute on high ground, and until the sea comes on low ground. The match set-up can forbid all of it.
 
@@ -121,7 +121,7 @@ There are two kinds of match:
 
 **Your first base.** Power first, then an extractor on the vent beside your base: stand on a vent for 6 seconds to take it. An extractor pays 720 a minute and has paid for itself after 100 seconds; one War Hangar uses up what six of them earn. While the seabed is dry, let hovercraft or tanks stand on the salvage in the golden rings. Wrecks are money too, also a ship that sank at high water. The Radar Uplink opens the Halberd tank and the Lamplighter frigate. A match takes 20 to 25 minutes.
 
-![A base with the build menu, and a Foundry making a Thunderhead](../design/shots/base.jpg)
+![A base with the build menu, and a Foundry making a Mule](../design/shots/base.jpg)
 
 The first match with a base shows hints from the first power plant to the first tank. They switch themselves off after it, and come back in Settings, View.
 
