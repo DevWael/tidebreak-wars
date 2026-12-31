@@ -80,28 +80,28 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 `plain` lets each country play against its own union without a country. `why` also says how much of its army is its special unit. Few percent decide a lot: buildings for 8% less moved Egypt from 43% to 81%, because the beginning of a match is all buildings.
 
-**Where they stand.** Version 0.27, measured on December 30, 2026 in the usual match of the game, between computers, one against one: slow sea, weather, places, powers, giants and wild land as a player gets them who changes nothing. Each country met all five of the other union, from both sides. Small maps are Wadden Sea, Nile Delta and White Sea, big ones Northern Fjords, Storm Coast, Great Delta and Salt Coast. In brackets: the matches behind each number.
+**Where they stand.** Version 0.27, measured on December 30 and 31, 2026 in the usual match of the game, between computers, one against one: slow sea, weather, places, powers, giants and wild land as a player gets them who changes nothing. Each country met all five of the other union, from both sides. Small maps are Wadden Sea, Nile Delta and White Sea, big ones Northern Fjords, Storm Coast, Great Delta and Salt Coast. In brackets: the matches behind each number.
 
-| Country | Hard, big maps (80) | Hard, small maps (60) | Medium, big maps (40) | Medium, small maps (60) |
+| Country | Hard, big maps (40) | Hard, small maps (60) | Medium, big maps (40) | Medium, small maps (60) |
 | --- | --- | --- | --- | --- |
-| United States | 45% | 48% | 48% | 47% |
-| France | 47% | 50% | 55% | 57% |
-| Germany | 41% | 57% | 35% | 60% |
-| Pakistan | 49% | 33% | 39% | 32% |
-| Ukraine | 44% | **85%** | **71%** | **72%** |
-| Russia | 47% | 60% | 38% | 58% |
-| China | **73%** | 52% | **70%** | 37% |
-| Egypt | 51% | 58% | 54% | 52% |
-| North Korea | 60% | **25%** | 54% | 50% |
-| Iran | 45% | **32%** | 38% | 35% |
+| United States | 42% | 48% | 45% | 47% |
+| France | 35% | 50% | 56% | 57% |
+| Germany | 48% | 57% | 50% | 60% |
+| Pakistan | 46% | 33% | 51% | 32% |
+| Ukraine | 51% | **85%** | **78%** | **72%** |
+| Russia | 59% | 60% | 55% | 58% |
+| China | 62% | 52% | 45% | 37% |
+| Egypt | 52% | 58% | 59% | 52% |
+| North Korea | 61% | **25%** | **31%** | 50% |
+| Iran | 42% | **32%** | **30%** | 35% |
 
-**The two columns of the big maps are not the usual match yet.** The game puts two players on neighbouring places from a list of even pairs (`src/Rules/UsualSeats.cs`), and four in a row. These matches had them as far apart as possible, because the match tool did that. The small maps have only two places and are right. In `armies` this is repaired since December 31, 2026 (`apart` brings it back), and the count comes again. The same goes for what is said below about teams and about Storm Coast.
+**The big maps were counted again on December 31, 2026.** The game puts two players on neighbouring places from a list of pairs (`src/Rules/UsualSeats.cs`), and four in a row. The first counts had them as far apart as possible, because the match tool did that. Now both take the same list, and the unions change places between the two matches of each pair. The self-test (`starts`) holds the usual match of the menu against the one of the tool, field by field. The word `apart` brings the old places back.
 
-By chance alone a number can be 5.5 points off with 80 matches, 6.5 with 60 and 8 with 40, and twice that is possible. On the big maps 63 of 400 matches on Hard and 29 of 200 on Medium had no end after an hour. They count for the side that was clearly ahead, and half for each when nobody was. The numbers come from several states of that day; the tables of units and countries were the same in all of them.
+By chance alone a number can be 6.5 points off with 60 matches and 8 with 40, and twice that is possible. On the big maps 15 of 200 matches on Hard and 6 of 200 on Medium had no end after an hour. They count for the side that was clearly ahead, and half for each when nobody was.
 
-**The unions.** One against one they are even: NATO won 45% on Hard on the big maps (153 of 337 with an end) and 55% on the small ones (164 of 300), on Medium 49% (84 of 171) and 54% (160 of 299). Two against two on the big maps NATO wins too often: 67 of 110 on Medium (61%).
+**The unions.** One against one NATO won 45% on Hard on the big maps (83 of 185 with an end) and 55% on the small ones (164 of 300), on Medium 57% (110 of 194) and 54% (160 of 299). Two against two on the big maps it won 57% on Medium (64 of 113) and 54% on Hard (62 of 114).
 
-**Not as wished.** The wish is 47% to 57% for each country. China wins too much on the big maps, on both levels. Ukraine wins far too much on the small maps, and on Medium on the big ones too; the Wind Rider, the Wagon Fort and the Steppe Raider do it together. Pakistan and Iran win too little on the small maps, and North Korea there on Hard. On Hard NATO won only 28 of 82 on Storm Coast, on Medium 20 of 40. Not counted in the usual match: Easy and Admiral for each country, and teams of four.
+**Not as wished.** The wish is 47% to 57% for each country. Ukraine wins far too much on the small maps, and on Medium on the big ones too; the Wind Rider, the Wagon Fort and the Steppe Raider do it together. Pakistan wins too little on the small maps, Iran there and on Medium on the big ones, and North Korea on the small maps on Hard and on the big ones on Medium. On Hard on the big maps China and North Korea are a little too strong and France is too weak. Not counted in the usual match: Easy and Admiral for each country, and teams of four.
 
 **The numbers of 0.25 and 0.26 were another match.** They were counted with the normal sea from low water, without weather, places and wild land, because the match tool did that when nobody said otherwise. "All between 40% and 60% on Hard" was true there and is not true in the match that people play. Since then the usual match stands in one place (`src/Rules/UsualMatch.cs`), and `armies`, `countries` and `characters` of the match tool play it by themselves; `armies` and `countries` say so in their first line.
 

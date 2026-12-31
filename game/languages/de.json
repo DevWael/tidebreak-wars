@@ -4098,7 +4098,8 @@
   "{0} buildings left": {
    "one": "Noch {0} Gebäude",
    "other": "Noch {0} Gebäude"
-  }
+  },
+  "This battle ends for all and counts as lost": "Diese Schlacht endet für alle und gilt als verloren"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "EROBERUNG",
@@ -4278,7 +4279,7 @@
   "Copied": "Kopiert",
   "Nobody else is here": "Noch ist sonst niemand da",
   "All are in one team": "Alle sind in einem Team",
-  "NOT READY": "NOCH NICHT",
+  "WAIT FOR ME": "NOCH NICHT",
   "{0} has another coast": "{0} hat eine andere Küste",
   "The coast is being drawn": "Die Küste wird gezeichnet",
   "{0} is still drawing the coast": "{0} zeichnet die Küste noch",
@@ -4306,7 +4307,10 @@
   "No answer": "Keine Antwort",
   "The host has left": "Der Gastgeber ist gegangen",
   "Ready#person": "Bereit",
-  "READY#person": "BEREIT"
+  "READY#person": "BEREIT",
+  "More money": "Mehr Geld",
+  "+{0}% money": "+{0}% Geld",
+  "{0} has a match open too": "{0} hat auch eine Partie eröffnet"
  },
  "photo mode": {
   "Photo mode": "Fotomodus",

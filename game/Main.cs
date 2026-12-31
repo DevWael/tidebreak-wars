@@ -80,6 +80,7 @@ public partial class Main : Node
         else if (arguments.Any(a => a.StartsWith("--photos="))) AddChild(new PhotoStrip(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--twelve=")) is { } twelve) AddChild(new Twelve(this, twelve[9..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--under=")) is { } under) AddChild(new UnderLook(this, under[8..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--great=")) is { } great) AddChild(new GreatRow(this, great[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--parade=")) is { } parade) AddChild(new Parade(parade[9..]));
@@ -183,17 +184,6 @@ public partial class Main : Node
         if (_rateTime < 0.5) return;
         _rate.Text = T($"{_rateFrames / _rateTime:F0} fps");
         _rateTime = _rateFrames = 0;
-    }
-
-    // Development only: tools/hand.py writes how many seconds the match shall play ahead without a picture.
-    private static readonly string Jumps = OS.IsDebugBuild() ? OS.GetEnvironment("TIDE_JUMPS") : "";
-
-    private void Jump()
-    {
-        if (Jumps.Length == 0 || _battle is not { Paused: false } battle || !System.IO.File.Exists(Jumps)) return;
-        float seconds = System.IO.File.ReadAllText(Jumps).ToFloat();
-        battle.SkipTo(battle.Match.World.Tick + (int)(seconds * Tide.TicksPerSecond));
-        System.IO.File.Delete(Jumps);
     }
 
     public override void _Process(double delta)
@@ -414,7 +404,7 @@ public partial class Main : Node
         long ticks = LoadClock.Mark;
         while (!practised.IsCompleted) if (!await Frame()) return;
         LoadClock.Since("waits for the first ticks", ticks); // no text
-        if (together != null && chronicle == null && HasCurtains)
+        if (together != null && chronicle == null && saved == null && HasCurtains)
         {
             // The others hear at once that this world stands. The way in is flown only when some of them still load.
             TidyUp();
@@ -423,7 +413,7 @@ public partial class Main : Node
             for (ulong since = Time.GetTicksMsec(); together.Waiting == 0 && (!start.IsCompleted || Time.GetTicksMsec() - since < 500);) if (!await Frame()) return;
             if (together.Waiting > 0) { battle.DropOverture(); start = Task.FromResult(false); }
         }
-        if (together == null || chronicle != null || !HasCurtains) LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
+        if (together == null || chronicle != null || saved != null || !HasCurtains) LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
         _ = Beside.Run(Saves.WarmUp); // when the menu had no time for it
         LoadClock.Of("the sizes for the last scene", () => FilmSet.Measure(Landscape.Of(battle.Match.World.Map))); // no text; or it holds up the moment of victory
         _loading = false;

@@ -45,23 +45,25 @@ public sealed partial class TogetherScreen
                 foreach (int n in shown) if (group.Teams.Contains(chairs[n].Team)) AddChair(group.Own, n, chairs[n]);
             }
             _nobody = false;
+            if (!_shown.Frame.Isle) AddTeams(chairs);
             if (_shown.Waves is { } waves) AddWaves(waves);
             else if (begins) Heading(false, T("Enemies"), true); // all are on one side
-            if (_shown.Waves == null) AddTeams(chairs);
         }
         AddAway();
         if (!IsHost || Array.FindIndex(chairs, c => c.Kind == ChairKind.Closed) is not (>= 0 and var free)) return;
         (string, string, Action) person = ("AddPerson", T("One more person"), () => _session!.SetChair(free, new Chair(ChairKind.Open, TeamFor(chairs)))); // no text
         if (_shown.Race != null) AddMore(person); // a computer would only look on at a race
-        else AddMore(person, ("AddComputer", T("One more computer"), () => _session!.SetChair(free, new Chair(ChairKind.Computer, TeamFor(chairs), Level: LevelNow(chairs))))); // no text
+        else AddMore(person, ("AddComputer", T("One more computer"), () => _session!.SetChair(free, new Chair(ChairKind.Computer, TeamFor(chairs, true), Level: LevelNow(chairs))))); // no text
     }
 
     private bool _nobody; // of the computers is known
 
     // A new one goes to the team with the fewest, but to a team of his own while nobody shares one.
-    private int TeamFor(Chair[] chairs)
+    /// <param name="computer">Beside two who fight each other it goes to the friend, on whose side of the page the key stands: a third enemy for both is what nobody meant.</param>
+    private int TeamFor(Chair[] chairs, bool computer = false)
     {
         int teams = MapFile.PlacesOf(_shown!.Frame.Map);
+        if (computer && _shown.Race == null && chairs.Where(c => c.Plays).ToArray() is [{ Kind: ChairKind.Person }, { Kind: ChairKind.Person }] two && two[0].Team != two[1].Team) return two[0] == Mine ? two[1].Team : two[0].Team;
         int[] sizes = [.. Enumerable.Range(0, teams).Select(t => chairs.Count(c => c.Kind != ChairKind.Closed && c.Team == t))];
         bool shares = sizes.Any(s => s > 1);
         return Enumerable.Range(0, teams).Where(t => !shares || sizes[t] > 0).MinBy(t => sizes[t]);
@@ -76,14 +78,16 @@ public sealed partial class TogetherScreen
         int sides = all.Distinct().Count();
         bool computers = chairs.Any(c => c.Kind == ChairKind.Computer);
         var forms = new List<(string Id, string Name, bool Chosen, Action Press)>();
-        Form("UsualApart", T("Against each other"), people.Length > 1 && sides == all.Length, () => Arrange(n => n, 0));
-        Form("UsualSide", T("Together against computers"), computers && teams.Distinct().Count() == 1 && chairs.All(c => c.Kind != ChairKind.Computer || c.Team != teams[0]), () => Arrange(_ => 0, Math.Min(people.Length, chairs.Length - people.Length)));
+        Form("UsualApart", T("Against each other"), _shown!.Waves == null && people.Length > 1 && sides == all.Length, () => Arrange(n => n, 0));
+        Form("UsualSide", T("Together against computers"), _shown.Waves == null && computers && teams.Distinct().Count() == 1 && chairs.All(c => c.Kind != ChairKind.Computer || c.Team != teams[0]), () => Arrange(_ => 0, Math.Min(people.Length, chairs.Length - people.Length)));
+        if (_shown.Waves != null || people.Length <= Table.MostDefenders && _shown.Running == null) Form("UsualSurvival", T("Survival"), _shown.Waves != null, () => TakeSurvival(people.Length));
         if (people.Length > 3) Form("UsualHalves", T("Two teams"), sides == 2 && teams.Distinct().Count() == 2, () => Arrange(n => n % 2, 0));
         if (_session!.Evening is { IsEmpty: false } && sides > 1 && chairs.Count(c => c.Kind == ChairKind.Person) > 2) Form("NextTeams", T("Mix the teams"), false, MixTeams);
         // Other teams than the usual ones are said by their sizes, as on the set-up.
         string now = forms.FirstOrDefault(f => f.Chosen).Name ?? (sides == 1 ? T("All are in one team") : all.GroupBy(t => t).OrderBy(t => t.Key != Mine.Team).Select(t => $"{t.Count()}").Aggregate((some, team) => T($"{some} against {team}")));
         SetField("TeamForm", "", now, under => OpenList(under, T("Who plays"), 1, // no text
             [.. forms.Select(f => (f.Id, f.Name, "", true, f.Chosen, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); if (!f.Chosen) f.Press(); })))]), IsHost);
+        if (_shown.Waves != null) return; // its level stands beside it: AddWaves
         if (CanChangeSides) AddNextSides();
         else if (chairs.Count(c => c.Kind == ChairKind.Computer) > 1) // that of a single one stands in his band
         {
@@ -147,7 +151,8 @@ public sealed partial class TogetherScreen
         var says = new List<(string, Color)>();
         if (me) says.Add((T("You"), Kit.Chosen));
         if (person) says.Add(at == 0 ? (T("Host"), Kit.Quiet) : chair.Ready ? (T("Ready", "person"), Kit.Ally) : (T("Not ready"), Kit.Rest));
-        else if (!open) says.Add((T(MatchChoice.NameOf(chair.Level)), Kit.Rest));
+        if (person && chair.Extra > 0 && _shown.Story == null && _shown.Race == null && _shown.Running == null && _shown.Frame.Mode == MatchMode.Bases && !_shown.Frame.UnlimitedMoney) says.Add((T($"+{chair.Extra}% money"), Kit.Chosen));
+        else if (!person && !open) says.Add((T(MatchChoice.NameOf(chair.Level)), Kit.Rest));
         AddBand(own, new Band
         {
             Name = id, Nation = Nation.Find(chair.Country), Called = person ? chair.Name : open ? T("Waiting") : Nation.Find(chair.Country) is { } nation ? Shown(nation.Name) : _nobody ? "" : T("Surprise"), Says = [.. says], Part = _shown.Story is { } story ? T(story.Plan.Parts![story.PlayerOf(at) == 0 ? 0 : 1]) : "", Which = at, Mine = me, Awaits = open,
@@ -170,10 +175,11 @@ public sealed partial class TogetherScreen
         {
             Country = dress ? (chair.Country, !me, id => { Put(at, Now(at) with { Country = id }); if (me) MatchChoice.SetCountry(id); }) : null, Facts = me, Has = person ? null : IsPersons,
             Levels = !IsHost || person || race ? [] : [new Choice("Person", T("Person"), open, () => Put(at, new Chair(ChairKind.Open, Now(at).Team))), .. LevelsOf(open ? null : chair.Level, l => Put(at, Now(at) with { Kind = ChairKind.Computer, Level = l }))], // no text
-            Colour = dress && !race ? (chair.Colour < 0 ? null : chair.Colour, !me, c => Holder(o => o.Colour == c) is >= 0 and var has && has != at ? (NameOf(all, has), false) : ("", true), c => Put(at, Now(at) with { Colour = c ?? -1 })) : null,
+            Colour = dress && !race ? (chair.Colour < 0 ? null : chair.Colour, !me, c => Holder(o => o.Colour == c) is >= 0 and var has && has != at ? (NameOf(all, has), false) : ("", true), c => { if (me) _dealt = false; Put(at, Now(at) with { Colour = c ?? -1 }); }) : null,
             Place = dress && !race && CanPlace ? (chair.Start < 0 ? null : chair.Start, p => Holder(o => o.Start == p) is >= 0 and var has && has != at ? (NameOf(all, has), all[has].Kind == ChairKind.Computer, all[has].Colour is >= 0 and var shade ? shade : null) : ("", true, null), p => Put(at, Now(at) with { Start = p ?? -1 })) : null,
             // Against waves all are on one side, and in a tournament or a race there are none.
             Sides = race || table.Waves != null || table.Running != null ? [] : SidesOf(chair.Team, Mine.Team, [.. all.Where(c => c.Kind != ChairKind.Closed).Select(c => c.Team)], MapFile.PlacesOf(table.Frame.Map), t => Put(at, Now(at) with { Team = t })),
+            Extra = !IsHost || !person || race || table.Running != null || table.Frame.Mode != MatchMode.Bases || table.Frame.UnlimitedMoney ? [] : [.. ((int[])[0, 25, 50, 100]).Select(e => new Choice($"Extra{e}", e == 0 ? "0%" : $"+{e}%", chair.Extra == e, () => _session.SetChair(at, _session.Table!.Chairs[at] with { Extra = e })))], // no text
             Away = !IsHost || at == 0 ? null : (T("Send away"), () => { if (person) AskToSendAway(at, chair.Name); else _session.SetChair(at, new Chair(ChairKind.Closed, chair.Team)); }),
         };
 
