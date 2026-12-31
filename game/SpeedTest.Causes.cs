@@ -135,6 +135,7 @@ public partial class SpeedTest
         Viewport view = GetViewport();
         float scale = view.Scaling3DScale;
         int shadows = Video.Get(Setting.Shadows), edges = Video.Get(Setting.Smoothing);
+        Vector2 here = _place, away = here + new Vector2(here.X > _battle!.Map.Wide ? -420 : 420, 0); // the map is twice as wide in m as in cells
         (string Name, Action Do, Action Back)[] steps =
         [
             ("nothing", () => { }, () => { }),
@@ -142,6 +143,7 @@ public partial class SpeedTest
             ("5% fewer lines", () => view.Scaling3DScale = scale * 0.95f, () => view.Scaling3DScale = scale),
             ("less smoke and fewer plants", () => { Video.Set(Setting.Effects, 1, save: false); Video.Set(Setting.Scenery, 1, save: false); }, () => Video.Load()),
             ("another step of shadows", () => Video.Set(Setting.Shadows, shadows > 1 ? shadows - 1 : 2, save: false), () => Video.Load()),
+            ("a jump of the camera: new ground is painted", () => _place = away, () => _place = here),
             ("another anti-aliasing", () => Video.Set(Setting.Smoothing, edges == 1 ? 2 : 1, save: false), () => Video.Load()),
         ]; // no text
         var told = new List<string>();

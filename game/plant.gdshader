@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
+#include "res://light_around.gdshaderinc"
 #include "res://fog.gdshaderinc"
 #include "res://weather.gdshaderinc"
 #include "res://shock.gdshaderinc"
@@ -20,6 +21,8 @@ varying float wet;         // from the sea
 varying vec3 tone;         // what the leaf is multiplied with
 varying flat vec2 state;   // in sight, burnt
 varying vec4 thing;         // 1 leaf 0 wood, mist, how much light comes through, how much snow it holds
+
+varying float open_sky;
 
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
@@ -76,6 +79,7 @@ void vertex() {
 	tone *= mix(1.0, 0.52, wet);
 	thing.z = leaf * sky * (1.0 - burnt);
 	thing.w = smoothstep(0.15, 0.72, sky) * mix(0.35, 1.0, smoothstep(0.35, 0.75, luck)) * (1.0 - 0.6 * burnt); // in cushions, on what the sky sees
+	open_sky = mix(light_around(root.xz).a, 1.0, smoothstep(0.5, 7.0, up));
 }
 
 void fragment() {
@@ -94,6 +98,7 @@ void fragment() {
 	BACKLIGHT = clamp(colour * vec3(1.05, 1.0, 0.35) * thing.z * 0.9 * (1.0 - snow) * mix(0.3, 1.0, state.x), 0.0, 1.0);
 	ROUGHNESS = mix(mix(0.92, mix(0.68, 0.50, weather.x), leaf), 0.38, wet);
 	SPECULAR = 0.35;
+	AO = open_sky;
 	METALLIC = 0.0;
 	EMISSION = mist_colour.rgb * thing.y * mix(0.62, 1.0, state.x);
 	if (night.x > 0.0) EMISSION += colour * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * mix(0.12, 0.85, state.x);
