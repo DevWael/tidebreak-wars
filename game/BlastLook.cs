@@ -50,16 +50,16 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
         for (int ring = 1; ring <= 5; ring++)
         {
             float far = 15 * ring * size, wait = 0.30f + 0.24f * ring;
-            int many = (int)(far * Mathf.Tau / 8.5f);
+            int many = (int)(far * Mathf.Tau / 6);
             for (int n = 0; n < many; n++)
             {
                 // Uneven, or it looks like a string of lamps.
                 float turn = (n + GD.Randf()) * Mathf.Tau / many, tall = GD.Randf();
                 var way = new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn));
-                Vector3 at = middle + way * (far + 9 * GD.Randf() - 5);
+                Vector3 at = middle + way * (far + 15 * GD.Randf() - 9);
                 at.Y = Math.Max(Terrain.Land.HeightAt(at.X, at.Z), level) + 1;
-                Plumes.Puff(Plumes.Of.Fire, at, way * (11 + 9 * GD.Randf()) + Vector3.Up * (4 + 13 * tall), 4.2f + 2.4f * tall, 7.5f, 0.75f + 0.4f * tall, Colors.White, 2, wait + 0.16f * GD.Randf(), brake: 1.4f);
-                if (n % 2 == 0) Plumes.Puff(Plumes.Of.Smoke, at, way * 9 + Vector3.Up * 7, 3.5f, 4, 2.4f, Plumes.Soot with { A = 0.6f }, 2, wait + 0.45f, brake: 1.4f);
+                Plumes.Puff(Plumes.Of.Fire, at, way * (11 + 9 * GD.Randf()) + Vector3.Up * (4 + 13 * tall), 4.6f + 4.4f * tall * tall, 9, 0.75f + 0.4f * tall, Colors.White, 2, wait + 0.3f * GD.Randf(), brake: 1.4f);
+                if (n % 3 == 0) Plumes.Puff(Plumes.Of.Smoke, at, way * 9 + Vector3.Up * 7, 3.5f, 4, 2.4f, Plumes.Soot with { A = 0.6f }, 2, wait + 0.45f, brake: 1.4f);
                 if (ring == 5 && n % 7 == 0 && at.Y > level + 1.2f) Plumes.Fire(at, 2.6f, 26, 0.7f, wait);
             }
         }

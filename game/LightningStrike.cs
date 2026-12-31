@@ -12,7 +12,7 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
     private readonly Bolt _bolt = new(terrain.Land);
     private readonly ShaderMaterial _drops = new() { Shader = GD.Load<Shader>("res://rain.gdshader"), RenderPriority = 3 };
     private MultiMeshInstance3D? _rain;
-    private int _landed;
+    private int _landed, _soaked;
 
     public override bool Draw(StrikeState strike, bool over, in Moment at)
     {
@@ -50,6 +50,14 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
             if (at.Level > ground + 0.3f) Plumes.Column(place, 3.4f); else { Effects.Explode(place, 1.3f); if (_landed % 2 == 0) Plumes.Fire(place, 1.7f, 26); }
             if (at.Level <= ground) { Terrain.Trails.Stain(place, 3.5f, false, 230); Marks.Burn(StrikeMarks.Kind.Star, place, 13, Seconds(hit.Tick), 80); Terrain.Scenery?.Fell(place, 9, true, 0.15f); }
         }
+        // The rain stays: the ground under it is mud and puddles.
+        if (since > 1 && !over)
+            for (; _soaked < Math.Min(26, since * 2.2f); _soaked++)
+            {
+                float turn = _soaked * 2.4f, reach = wide * 0.9f * Mathf.Sqrt((_soaked + 0.5f) / 26);
+                Vector3 wet = middle + new Vector3(Mathf.Sin(turn) * reach, 0, Mathf.Cos(turn) * reach);
+                if (Terrain.Land.HeightAt(wet.X, wet.Z) > at.Level) Marks.Burn(StrikeMarks.Kind.Mud, wet, 11 + 5 * GD.Randf(), at.Now, 100);
+            }
         float now = last < 0.6f ? Mathf.Exp(-last / 0.17f) : 0;
         _bolt.Show(last);
         (_light.Visible, _light.LightEnergy, _light.Position) = (now > 0.05f, 16 * now, struck with { Y = 26 });

@@ -85,7 +85,7 @@ void fragment() {
 		roller = here * vec3(smoothstep(0.0, 0.7, after) * smoothstep(3.4, 1.2, after), smoothstep(1.0, 3.0, after) * exp(-after / 6.0), exp(-after / 2.5) - 0.5 * exp(-after / 7.0));
 		if (last_wave > -5.0) {
 			float past = (bent - last_wave) / even; // the great one is higher, whole, and drags a field of foam
-			roller = max(roller, smoothstep(0.05, 0.4, rush) * vec3(smoothstep(-1.0, 0.6, past) * smoothstep(6.5, 2.5, past), smoothstep(2.0, 6.0, past) * exp(-max(past, 0.0) / 15.0), step(-1.5, past) * exp(-max(past, 0.0) / 6.0)));
+			roller = max(roller, smoothstep(0.05, 0.4, rush) * vec3(smoothstep(-1.0, 0.6, past) * smoothstep(8.0, 3.0, past), smoothstep(2.0, 6.0, past) * exp(-max(past, 0.0) / 24.0), 1.5 * step(-1.5, past) * exp(-max(past, 0.0) / 9.0) - 1.1 * step(past, -1.5) * exp((past + 1.5) / 5.0)));
 		}
 		lean += inland * roller.z * 0.60;
 	}
@@ -127,7 +127,7 @@ void fragment() {
 	}
 	if (rush > 0.01) {
 		foam += roller.x * (0.55 + 0.75 * threads) + smoothstep(0.0, 0.2, roller.y) * smoothstep(1.05 - 0.75 * roller.y, 1.50 - 0.75 * roller.y, threads + 0.36);
-		foam += rush * smoothstep(5.5, 0.0, beach) * smoothstep(0.30, 0.75, threads + 0.12); // the edge of the water is white as long as it moves
+		foam += 0.75 * rush * smoothstep(5.5, 0.0, beach) * smoothstep(0.30, 0.75, threads + 0.12); // the edge of the water is white as long as it moves
 	}
 	// Against a cliff or a wall the sea stands up and falls back.
 	float wall = smoothstep(0.35, 0.8, shape.g) * smoothstep(0.03, 0.35, strong);
