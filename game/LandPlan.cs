@@ -258,7 +258,7 @@ public sealed partial class LandPlan
         foreach ((long of, (int cells, Vector2 sum, float deep)) in pieces.OrderBy(p => p.Key))
         {
             float area = cells * Cell * Cell;
-            if (area < _style.Least * _style.Least || area > 30 * deep * deep && !_style.Nile) continue; // too small, or what is left between other things and has no shape
+            if (area < _style.Least * _style.Least || area > 17 * deep * deep && !_style.Nile) continue; // too small, or what is left between other things and has no shape
             Vector2 middle = sum / cells;
             float home = Homes.Count == 0 ? 300 : Homes.Min(h => (h.Place - middle).Length()), high = _land.HeightAt(middle.X, middle.Y);
             if (_style.Dry && home > 70 && _kind[At(middle)] is "desert" or "dune") continue; // green is only where somebody brings water
@@ -305,7 +305,7 @@ public sealed partial class LandPlan
             if (number == 0 || Math.Abs(_edge[c]) > 1.2f) continue;
             Field field = Fields[number - 1];
             bool wild = Landscape.Noise(field.Middle.X, field.Middle.Y, 260, 77) > 0.05f;
-            if (_style.BorderOf(field.Crop, field.Luck, wild) is not { } with || ToBase(field.Middle) < Calm) continue;
+            if (_style.BorderOf(field.Crop, field.Luck, wild) is not { } with || ToBase(field.Middle) < Calm || field.Area < 420 && with != "palms") continue; // a hedge around a corner of land is no field
             if (Onto(Middle(c), number) is not { } start || Crowded(start.At, part * 0.93f)) continue;
             var chain = new List<Action>();
             bool tied = false; // it meets another one
