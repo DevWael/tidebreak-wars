@@ -14,6 +14,8 @@ public partial class Battle
         public TidePhase Phase = TidePhase.Ebb;
         public double Turned = -1000;                                           // when the sea was full, by the same clock
         public readonly List<(Vector3 Place, double From, double Until, float Deep)> Dusks = [];
+        public float Drift;                                                     // how far the wall of sand was when it last let sand fall
+        public Vector2 Torn;                                                    // and where the whirlwind last tore the ground
         public bool Knows, Broke, Scared;
     }
 
@@ -38,6 +40,7 @@ public partial class Battle
             if (age > 0 && place.Y > WaterLevel - 0.5f) _effects.Burn(place, Mathf.SmoothStep(lasts, lasts * 0.5f, age), delta * size);
         }
         RaiseSea();
+        LeaveTracks();
         float dusk = 0;
         for (int n = _great.Dusks.Count - 1; n >= 0; n--)
         {
@@ -103,6 +106,37 @@ public partial class Battle
                 if (Math.Abs(BedAt(at.X, at.Z) - WaterLevel) < 1) return at with { Y = WaterLevel };
             }
         return null;
+    }
+
+    // ---- Storms ----
+
+    /// <summary>A wall of sand leaves drifts on everything it has gone over, and a whirlwind a torn, wet track.</summary>
+    private void LeaveTracks()
+    {
+        if (_wild == null) return;
+        float now = Now.Tick / (float)Tide.TicksPerSecond;
+        if (_wild.WallAt(Now.Tick) is var (goes, front, _) && Math.Abs(front - _great.Drift) > 24)
+        {
+            bool goesOn = front > _great.Drift && front - _great.Drift < 60;
+            _great.Drift = front;
+            Vector2 side = goes.Orthogonal(), focus = new(_focus.X, _focus.Z);
+            if (goesOn && Math.Abs(front - 34 - focus.Dot(goes)) < 230)
+                for (float off = -200; off <= 200; off += 36)
+                {
+                    Vector2 at = goes * (front - 34 + GD.Randf() * 16) + side * (focus.Dot(side) + off + GD.Randf() * 24);
+                    if (BedAt(at.X, at.Y) > WaterLevel) Strikes.Marks.Burn(StrikeMarks.Kind.Sand, new Vector3(at.X, 0, at.Y), 15 + 9 * GD.Randf(), now, 110);
+                }
+        }
+        if (Upheaval is not { Kind: WildKind.Whirl } whirl || Now.Tick < whirl.From || Now.Tick > whirl.Until) return;
+        (int x, int y) = whirl.At(Now.Tick);
+        var foot = new Vector2(x / 1000f, y / 1000f);
+        if (foot.DistanceTo(_great.Torn) < 8) return;
+        _great.Torn = foot;
+        var place = new Vector3(foot.X, WaterLevel, foot.Y);
+        if (BedAt(foot.X, foot.Y) > WaterLevel - 0.2f) Strikes.Marks.Burn(StrikeMarks.Kind.Mud, place, 15 + 5 * GD.Randf(), now, 100);
+        else WaterMarks.Foam(place, 15, 34);
+        // What it carried falls out of it, and floats or lies there.
+        _plumes.Scatter(On(place) + Vector3.Up * 24, 12, 9, 5, new Color(0.20f, 0.14f, 0.08f), 0.9f);
     }
 
     // ---- A main building ----

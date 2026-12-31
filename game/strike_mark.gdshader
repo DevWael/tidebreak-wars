@@ -3,7 +3,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 #include "res://fog.gdshaderinc"
 #include "res://night.gdshaderinc"
 
-// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash, 4 burnt for ever, 5 mud), age in seconds, age from 0 to 1 (4: how hot it was), a number of its own.
+// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash, 4 burnt for ever, 5 mud, 6 sand), age in seconds, age from 0 to 1 (4: how hot it was), a number of its own.
 uniform sampler2D shape_map : filter_linear, repeat_disable; // height of the ground, see Terrain
 uniform vec4 world;
 varying vec2 at;
@@ -56,6 +56,11 @@ void fragment() {
 		float heat = exp(-age / 3.2) * body;
 		colour = vec3(0.022, 0.020, 0.022) + hot(heat) + vec3(0.35, 0.75, 1.9) * body * exp(-age / 0.7);
 		cover = body * 0.95;
+	} else if (mark.x > 5.5) {
+		// Sand that a storm has left: long drifts across its way, with the ground between them.
+		float ripple = 0.5 + 0.5 * sin(place.x * 0.55 + place.z * 0.42 + 9.0 * lumps.x), drift = smoothstep(0.35, 0.75, 0.55 * lumps.y + 0.25 * fine.x + 0.25 * ripple);
+		colour = mix(vec3(0.33, 0.22, 0.115), vec3(0.56, 0.40, 0.23), drift * (0.6 + 0.4 * ripple)) * mix(vec3(1.0), LEFT, night.x);
+		cover = smoothstep(1.0, 0.3, far + 0.6 * (lumps.x - 0.5)) * mix(0.30, 0.88, drift) * smoothstep(0.0, 5.0, age);
 	} else if (mark.x > 4.5) {
 		// What a flood leaves: brown mud with puddles that shine, and it dries up from its edge.
 		float edge = smoothstep(1.0, 0.45, far + 0.7 * (lumps.x - 0.5) + 0.3 * (fine.x - 0.5) + 0.35 * mark.z), puddle = smoothstep(0.52, 0.60, 0.6 * lumps.y + 0.4 * fine.y) * smoothstep(0.8, 0.2, mark.z);
