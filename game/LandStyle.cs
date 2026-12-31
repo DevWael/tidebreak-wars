@@ -78,7 +78,7 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
     public string? BorderOf(Crop crop, float luck, bool wild)
     {
         if (Homes.ContainsKey("delta-house")) // the south and the sun: only what goats and buffaloes would eat has a fence
-            return crop is Crop.Greens or Crop.Pasture or Crop.Orchard ? luck < 0.6f ? Dry ? "mudwall" : "bamboo" : null : Dry && crop is not (Crop.Salt or Crop.Rice or Crop.Paddy) && luck < 0.12f ? "mudwall" : null;
+            return Dry ? crop == Crop.Orchard ? "mudwall" : null : crop is Crop.Greens or Crop.Pasture or Crop.Orchard && luck < 0.6f ? "bamboo" : null;
         return crop switch
         {
             Crop.Pasture => luck < 0.6f ? "fence" : wild ? Wall : Hedge,
