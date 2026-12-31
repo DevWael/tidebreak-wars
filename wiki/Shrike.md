@@ -17,17 +17,15 @@ Most tanks can't shoot upwards, and the Shrike lives off that. It hovers ten met
 
 Four of them destroy that Bulwark in about 12 seconds. A single one takes nearly a minute, by which time help has come. Since one Shrike costs 650 and does no more damage than a [Missile Team](Missile-Team), you're paying for the freedom to attack from anywhere: over a cliff, or across the bay at high water.
 
-<br clear="right">
-
-![Shrike up close](images/near-shrike.webp)
-
-## Keeping them alive
-
-They have 160 health each. One squad of [Conscripts](Conscripts) will shoot one down in about eight seconds, and a [Mule](Mule) is quicker. Pick tanks that have run ahead of their escort and leave when soldiers arrive. Jink halves the damage for five seconds and makes them faster, so use it on the way out.
+They have 160 health each. One squad of [Conscripts](Conscripts) will shoot one down in about eight seconds, and a [Mule](Mule) is quicker. Pick tanks that have run ahead of their escort, and use Jink to get out when soldiers arrive.
 
 Stay clear of a [Static](Static). Within 44 m your drones stop firing, slow down and lose 7% of their health every second.
 
 They need an [Airfield](Airfield) to be built but no parking place on it, so you can have as many as you can pay for.
+
+<br clear="right">
+
+![Shrike up close](images/near-shrike.webp)
 
 ![Shrike in battle](images/battle-shrike.webp)
 

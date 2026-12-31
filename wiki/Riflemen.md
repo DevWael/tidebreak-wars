@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-Three soldiers for 200, and the first thing you can train in the [Barracks](Barracks). You want them for one job in particular, which is shooting the rocket soldiers who would otherwise kill your tanks. A squad does four times as much damage to people as to a tank.
+You can train these three as soon as the [Barracks](Barracks) is up, for 200 a squad. Their main job is shooting the rocket soldiers who would otherwise kill your tanks. A squad does four times as much damage to people as to a tank.
 
 They have to stop to fire. Send them ahead of the tanks with an attack-move, so that they're already shooting when the [Halberds](Halberd) come up behind them.
 

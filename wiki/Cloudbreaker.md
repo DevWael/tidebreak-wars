@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-For 3,000 you get a gunship that circles over one spot and doesn't stop firing until it's shot down or you call it away. It never has to reload, and no other NATO aircraft does anything like as much damage to soldiers and buildings.
+For 3,000 you get a gunship that circles over one spot and doesn't stop firing until it's shot down or you call it away. It never has to reload, so over a few minutes it does far more damage than a pair of bombers would.
 
 <br clear="right">
 

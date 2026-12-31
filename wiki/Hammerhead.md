@@ -27,7 +27,7 @@ Bases without anti-air suffer badly. In one test, four Hammerheads attacked a sm
 
 Fighters see it wherever it hides. It's also low enough for rifles, so check that there are no [Conscripts](Conscripts) on the same cliff.
 
-It needs an [Airfield](Airfield) but doesn't take up one of its places. At 1,180 it costs a little more than a [Halberd](Halberd).
+It needs an [Airfield](Airfield) but doesn't take up one of its places.
 
 ![Hammerhead in battle](images/battle-hammerhead.webp)
 

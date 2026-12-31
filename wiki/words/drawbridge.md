@@ -1,6 +1,6 @@
 Your tanks don't have to wait for low water. The Drawbridge takes eight squads or four vehicles across the bay at {drawbridge.speed}, faster than any other ship NATO shares, and puts them on whatever beach you like.
 
-Right-click it with the units selected to load, and press **X** at the other end. The ship can land people on ground up to three metres above the water, so most beaches will do. Look for one without turrets. Four [[Halberd|Halberds]] with their ship are worth more than 5,000, and if it goes down at sea you lose all of them. Close to land, every second passenger gets out with half his health at best.
+Right-click it with the units selected to load, and press **X** at the other end. The ship can land people on ground up to three metres above the water, so most beaches will do. Look for one without turrets. If the ship goes down at sea you lose everything inside. Close to land, every second passenger gets out with half his health at best.
 
 ## A good landing
 
