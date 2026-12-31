@@ -79,6 +79,7 @@ internal static class Armies
         bool unlifted = args.Contains("nolift"); // without the sea rules of docs/sea-power.md
         if (unlifted) Builder.Tideless = Builder.Adrift = Builder.Yardless = (_, _) => true;
         if (half is not (null or "mines" or "walls" or "houses" or "spies")) throw new ArgumentException($"half={half} is none of mines, walls, houses, spies");
+        // What everybody has at the start was not paid for, so what it destroys does not count.
         // beats=FILE writes for each type what took how much of it, in money. What a carrier lets out counts for the carrier.
         var beats = new System.Collections.Concurrent.ConcurrentDictionary<(int Victim, int By), long>();
         World.Harmed = (world, by, victim, harm) =>
@@ -86,7 +87,7 @@ internal static class Armies
             if (world.IsYoung(victim)) return;
             if (world.MotherOf(by) is >= 0 and var mother) by = mother;
             if (Said("beats") != null) beats.AddOrUpdate((world.Type[victim], world.Type[by]), harm, (_, old) => old + harm);
-            if (tallies.TryGetValue(world, out Tally[,]? tally)) tally[world.Player[by], world.Type[by]].Destroyed += (long)world.TypeOf(victim).Cost * harm / (world.TypeOf(victim).Health * 100);
+            if (world.Born[by] > 0 && tallies.TryGetValue(world, out Tally[,]? tally)) tally[world.Player[by], world.Type[by]].Destroyed += (long)world.TypeOf(victim).Cost * harm / (world.TypeOf(victim).Health * 100);
             if (world.TypeOf(victim).Role == Role.Extractor && hits.TryGetValue(world, out var hit)) hit[(victim, world.Type[by])] = hit.GetValueOrDefault((victim, world.Type[by])) + harm;
         };
         Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads") ?? "4") }, n => rows[n] = Play(seeds[n]));
