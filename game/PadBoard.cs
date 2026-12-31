@@ -176,7 +176,7 @@ public sealed partial class PadBoard(Act act, Action done) : HBoxContainer
             bool mine = there == act, hot = n == _slot;
             if (mine || hot) Sector(n * step - Mathf.Pi / 2, step, hot ? new Color("24506f") : new Color(Menu.Gold, 0.22f), hot ? Kit.Chosen : Menu.Gold);
             Vector2 at = middle + Vector2.Up.Rotated(n * step) * (outer + inner) / 2;
-            Look.Relief(_wheel, PadWheel.IconOf(there), at - new Vector2(0, 16), outer * 0.14f, mine ? Menu.Gold : Look.Brass.Lightened(0.3f));
+            PadWheel.PaintSign(_wheel, PadWheel.IconOf(there), at - new Vector2(0, 16), outer * 0.14f, mine ? Menu.Gold : Look.Brass.Lightened(0.3f));
             string name = PadWheel.NameOf(there);
             float room = outer * (Slots > 8 ? 0.33f : 0.42f);
             string[] lines = Look.TwoLines(name, room, 17, Look.Title);

@@ -12,13 +12,14 @@ public sealed partial class PadHand
     private bool _shows; // what the sea floods next, switched on with the wheel
 
     /// <summary>These work as long as something is held.</summary>
-    private static bool Lasts(Act act) => act is >= Act.ScrollLeft and <= Act.ZoomOut or Act.TidePreview or Act.Signs;
+    internal static bool Lasts(Act act) => act is >= Act.ScrollLeft and <= Act.ZoomOut or Act.TidePreview or Act.Signs;
 
     /// <summary>Does what a key does. Twice soon after each other means the same as with the key.</summary>
     internal static void Do(Battle battle, Act act, bool later = false)
     {
         PadHand hand = Own;
         if (act == Act.TidePreview) { hand._shows = !hand._shows; return; }
+        if (act is >= Act.ScrollLeft and <= Act.ScrollDown) { battle.StepView(act switch { Act.ScrollLeft => Godot.Vector2.Left, Act.ScrollRight => Godot.Vector2.Right, Act.ScrollUp => Godot.Vector2.Up, _ => Godot.Vector2.Down }); return; }
         bool again = hand._didAct == act && hand._clock - hand._didAt < (act is Act.InView or Act.SameType ? 1.2 : 0.5);
         (hand._didAct, hand._didAt) = (act, hand._clock);
         battle.Do(act, later, again);
@@ -32,7 +33,7 @@ public sealed partial class PadHand
     {
         Act? tap = Pad.Given(new(place, false)), held = Pad.Given(new(place, true));
         // These ask by themselves what a tap does, because holding them means something of their own.
-        if (tap == null && held == null || held == null && place < PadSpot.Rare && (PadKey)place is PadKey.Orders or PadKey.Pause or PadKey.LastEvent) return place >= PadSpot.Rare;
+        if (tap == null && held == null || held == null && place < PadSpot.Rare && ((PadKey)place is PadKey.Orders or PadKey.Pause or PadKey.LastEvent || place >= (int)PadKey.Group1 && !Lasts(tap!.Value))) return place >= PadSpot.Rare;
         if (down)
         {
             if (held != null) _deedAt[place] = _clock; else Begin(battle, place, tap!.Value);
@@ -57,6 +58,7 @@ public sealed partial class PadHand
 
     private void EndDeed(int place)
     {
+        _deedAt[place] = -1;
         if (_runs[place] is not { } act) return;
         _runs[place] = null;
         if (!_runs.Contains(act)) Pad.Holding.Remove(act);

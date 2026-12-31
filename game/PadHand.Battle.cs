@@ -62,7 +62,8 @@ public sealed partial class PadHand
             case PadKey.Orders or PadKey.Build: Shoulder(battle, key, down); break;
             case >= PadKey.Group1 when down: (_group, _groupAt, _later) = (key - PadKey.Group1 + 1, _clock, Adds()); break;
             case >= PadKey.Group1 when _group == key - PadKey.Group1 + 1:
-                battle.PressGroup(_group, _later, _lastGroup == _group && _clock - _groupTapAt < Soon);
+                if (Pad.Given(new((int)key, false)) is { } own) Do(battle, own, _later);
+                else battle.PressGroup(_group, _later, _lastGroup == _group && _clock - _groupTapAt < Soon);
                 (_lastGroup, _groupTapAt, _group) = (_group, _clock, -1);
                 break;
         }

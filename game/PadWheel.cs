@@ -238,7 +238,7 @@ public sealed partial class PadWheel(Battle battle, bool builds)
             on.DrawRect(picture, hot || item.Good ? Gold : BoonArt.ColourOf(boon), false, hot ? 3 : 1.6f);
             return;
         }
-        Relief(on, item.Icon, at - new Vector2(0, 11), 42, item.Lit ? Gold : new Color(Brass.Lightened(0.3f), light));
+        PaintSign(on, item.Icon, at - new Vector2(0, 11), 42, item.Lit ? Gold : new Color(Brass.Lightened(0.3f), light));
         // On one line if it can be read there, otherwise on two.
         string brief = Shown(item.Short);
         string[] lines = Wide(brief, 16, Title) <= 104 ? [brief] : TwoLines(brief, 104, 17, Title);

@@ -244,9 +244,10 @@ public static partial class Keys
 
     public static void Read(ConfigFile file)
     {
-        if (!file.HasSection("keys")) return;
+        Chosen = default;
         if (Enum.TryParse(file.GetValue("keys", SetName, "").AsString(), out KeySet set) && Enum.IsDefined(set)) Chosen = set;
         foreach (Act act in _info.Keys) (_set[act][0], _set[act][1]) = (Usual(act, 0), Usual(act, 1));
+        if (!file.HasSection("keys")) return;
         foreach (Act act in _info.Keys)
         {
             string[] saved = file.GetValue("keys", act.ToString(), "").AsString().Split(' ');

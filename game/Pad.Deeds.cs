@@ -37,7 +37,7 @@ public static partial class Pad
     {
         (PadKey.Choose or PadKey.Build, _) or (PadKey.Order or PadKey.Back or PadKey.Menu, false) or (PadKey.Orders, true) => false,
         (PadKey.Nearer or PadKey.Farther, true) => false, // they go near and far as long as they are pulled
-        (>= PadKey.Group1, true) => _own.ContainsKey(spot with { Held = false }), // held it makes the group, and nothing else does
+        (>= PadKey.Group1, true) => false, // held it makes the group, and nothing else does. The tab of the group takes it
         _ => true,
     };
 
@@ -50,6 +50,9 @@ public static partial class Pad
                 if (new PadSpot(place, held) is var spot && Natural(spot) == act && !_own.ContainsKey(spot)) return spot;
         return null;
     }
+
+    /// <summary>One of twelve ways, as on a clock.</summary>
+    private static string Hour(int way) => ((char)(Arrows + 0x10 + way)).ToString();
 
     /// <summary>The sign of the button of a place.</summary>
     public static string SignOf(PadSpot spot) => SignOf(ButtonOf(spot.Place));
@@ -71,11 +74,15 @@ public static partial class Pad
     {
         if (SpotOf(act) != null || !PadWheel.IsOrder(act)) return act is >= Act.ScrollLeft and <= Act.ScrollDown && SpotOf(act) == null ? SwapSticks ? LeftStick : RightStick : PlaceOf(act);
         (int page, int slot) = PadWheel.Find(PadWheel.IndexOf(act));
-        return $"{Sign(PadKey.Orders)} {page + 1} {Arrow(Mathf.PosMod(Mathf.RoundToInt(slot * 8f / ((PadWheel.Sheets[page].Size + 3) / 4 * 4)), 8))}";
+        return $"{Sign(PadKey.Orders)} {page + 1} {(PadWheel.Sheets[page].Size > 8 ? Hour(slot) : Arrow(slot))}";
     }
 
+    /// <summary>What a button does held when the player has put nothing there. One of the groups makes its group, also when a tap on it does something else.</summary>
+    private static string HeldNow(PadKey key) => key >= PadKey.Group1 ? Given(new((int)key, false)) is { } tap && !PadHand.Lasts(tap) ? TapOf(key) : "" : HeldOf(key);
+
     /// <summary>What a place does now, in words. Empty: nothing.</summary>
-    public static string UseOf(PadSpot spot) => (Given(spot) ?? Natural(spot)) is { } act ? PadWheel.NameOf(act) : spot.Place >= PadSpot.Rare ? "" : spot.Held ? HeldOf((PadKey)spot.Place) : TapOf((PadKey)spot.Place);
+    public static string UseOf(PadSpot spot) => !spot.Held || Given(spot) != null ? UsedAs(spot) : spot.Place >= PadSpot.Rare ? "" : HeldNow((PadKey)spot.Place);
+    private static string UsedAs(PadSpot spot) => (Given(spot) ?? Natural(spot)) is { } act ? PadWheel.NameOf(act) : spot.Place >= PadSpot.Rare ? "" : spot.Held ? HeldOf((PadKey)spot.Place) : TapOf((PadKey)spot.Place);
 
     /// <summary>Gives an action this button. It leaves the one that it had. Returns the action that stood there and has to go, if there was one.</summary>
     public static Act? Give(Act act, PadSpot spot)

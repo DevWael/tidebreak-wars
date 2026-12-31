@@ -62,7 +62,7 @@ public static partial class Pad
     public static string NameOf(PadKey key)
     {
         if (_info[(int)key].Both is { Length: > 0 } both && Given(new((int)key, false)) == null && Given(new((int)key, true)) == null) return T(both);
-        string tap = Given(new((int)key, false)) is { } own ? PadWheel.NameOf(own) : TapOf(key), held = Given(new((int)key, true)) is { } other ? PadWheel.NameOf(other) : HeldOf(key);
+        string tap = Given(new((int)key, false)) is { } own ? PadWheel.NameOf(own) : TapOf(key), held = Given(new((int)key, true)) is { } other ? PadWheel.NameOf(other) : HeldNow(key);
         return held == "" ? tap : T($"{tap}. Hold: {held}");
     }
 
@@ -126,14 +126,16 @@ public static partial class Pad
     public static string? SignOf(Act act) => !InUse ? null
         : act is >= Act.ScrollLeft and <= Act.ScrollDown && SpotOf(act) == null ? SwapSticks ? LeftStick : RightStick
         : act == Act.SameType && SpotOf(act) == null ? Sign(PadKey.Choose) + Sign(PadKey.Choose)
-        : act == Act.AttackMove && SpotOf(act) is not { Held: false } && PadWheel.WayOf(act) >= 0 ? Sign(PadKey.Orders) + Arrow(PadWheel.WayOf(act)) // the wheel says it better than a button that has to be held
+        : act is Act.TurnLeft or Act.TurnRight && SpotOf(act) == null && Given(new((int)PadKey.LastEvent, true)) == null ? Sign(PadKey.LastEvent)
+        : SpotOf(act) is { Held: true } spot && act == Act.TidePreview ? SignOf(spot) // whoever names it says that it is held
+        : SpotOf(act) is { Held: true } && PadWheel.WheelSign(act) is { Length: > 0 } wheel ? wheel // "Press ..." stands before many of them, and the wheel says it better than a button that has to be held
         : PlaceOf(act);
 
     /// <summary>The same on a small button. Where ten of them stand beside each other, ten times the same sign would say nothing.</summary>
     public static string? ShortOf(Act act) => !InUse ? null : SpotOf(act) is { Held: false } spot ? SignOf(spot) : PadWheel.WayOf(act) < 0 && (PadWheel.IsStance(act) || PadWheel.IsBuild(act)) ? "" : SignOf(act);
 
     /// <summary>What stands on the tab of a group.</summary>
-    public static string OfGroup(int number) => InUse && number is >= 1 and <= 4 ? Sign(PadKey.Group1 + number - 1) : $"{number}";
+    public static string OfGroup(int number) => InUse && number is >= 1 and <= 4 && Given(new((int)PadKey.Group1 + number - 1, false)) == null ? Sign(PadKey.Group1 + number - 1) : $"{number}";
 
     /// <summary>The kind by the name and the number of its maker that the computer gives.</summary>
     internal static PadKind KindOf(string name, int maker)
@@ -172,7 +174,7 @@ public static partial class Pad
     public static void ResetButtons()
     {
         foreach ((PadKey key, _, _, _, int first) in _info) _set[(int)key] = first;
-        ResetDeeds();
+        Settings.Save();
     }
 
     private const string Part = "controller"; // no text

@@ -27,8 +27,11 @@ public sealed partial class HelpScreen
         Line(right, choose + choose, T("Same type. Three times: all"));
         Line(right, $"{orders} {choose}", T("Add a unit, or drop it"));
         Line(right, $"{orders} {order}", T("Queue the order"));
-        Line(right, Pad.Cross, T("Groups. Twice: go there. Hold: make one"));
-        Line(right, $"{Pad.Sign(PadKey.Farther)} {Pad.Sign(PadKey.Nearer)}", T("Zoom"));
+        // Only the buttons that still do it.
+        bool Free(PadKey key) => Pad.Given(new((int)key, false)) == null;
+        PadKey[] groups = [PadKey.Group1, PadKey.Group2, PadKey.Group3, PadKey.Group4], left4 = [.. groups.Where(Free)], zooms = [.. new[] { PadKey.Farther, PadKey.Nearer }.Where(Free)];
+        if (left4.Length > 0) Line(right, left4.Length == 4 && groups.All(g => Pad.Get(g) is >= (int)JoyButton.DpadUp and <= (int)JoyButton.DpadRight) ? Pad.Cross : string.Concat(left4.Select(Pad.Sign)), T("Groups. Twice: go there. Hold: make one"));
+        if (zooms.Length > 0) Line(right, string.Join(' ', zooms.Select(Pad.Sign)), T("Zoom"));
         foreach (PadKey key in (ReadOnlySpan<PadKey>)[PadKey.Base, PadKey.LastEvent, PadKey.Pause, PadKey.Menu]) Line(right, Pad.Sign(key), Pad.NameOf(key), PadPicture.ColourOf(Pad.Get(key)));
 
         static VBoxContainer Side(HBoxContainer into)

@@ -75,4 +75,7 @@ public partial class Battle
     public bool HasMovers => Selected.Any(i => Now.Kind[i] != Mover.Fixed);
 
     public void TurnView(float angle) => _yaw += angle;
+
+    /// <summary>One step of the view, for a button that cannot be held because holding it means something else.</summary>
+    public void StepView(Vector2 way) => Pan(way * 160);
 }
