@@ -216,6 +216,7 @@ public partial class Inspect(Main main, string folder) : Node
             await Remove(one);
             return;
         }
+        if (OS.GetCmdlineUserArgs().Contains("--few")) { await Remove(one); return; } // near and from above, for a comparison: tools/skins_sheet.py
         See(side, 14); await Frame(); await Shot("rest-1");
         await Wait(4); await Shot("rest-2");
 
