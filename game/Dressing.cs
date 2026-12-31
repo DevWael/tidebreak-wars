@@ -60,6 +60,7 @@ public sealed partial class Dressing : Node3D
         _blurs = Add(new PlaneMesh { Size = Vector2.One * 2 }, new ShaderMaterial { Shader = GD.Load<Shader>("res://rotor.gdshader") }, false);
         _lamps = Add(new QuadMesh { Size = Vector2.One * 2 }, new ShaderMaterial { Shader = GD.Load<Shader>("res://night_dot.gdshader") }, false);
         foreach (string shape in Cuts.Keys) _gems[shape] = Add(ShapeOf(Cuts[shape]), Glass(Cuts[shape]), false);
+        foreach ((string model, (_, Cut glass)) in Canopies) _gems[model] = Add(ShapeOf(glass), Glass(glass), false);
     }
 
     private Throng Add(Mesh mesh, Material paint, bool shadow) => Throng.Under(this, mesh, paint, Landscape.Field(_land, new Vector3(-50, -20, -50), _wide ? new Vector3(900, 200, 700) : new Vector3(600, 120, 600)), shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off);
@@ -72,12 +73,16 @@ public sealed partial class Dressing : Node3D
         (_eye, _points, _clock) = (eye, points, clock);
     }
 
+    /// <summary>The lamp of a searchlight.</summary>
+    public void Shine(Vector3 at, float size) => _lamps.Put(new Transform3D(Basis.FromScale(Vector3.One * size), at), new Color(1.5f, 1.45f, 1.3f), new Color(0, 0, 0));
+
     public void End() { foreach (Throng one in All) one.End(); }
 
     /// <summary>How many hands stand on decks now: for the self-test.</summary>
     internal int Hands => _crews.Sum(c => c.Count);
 
     public static bool Has(string model) => Outfits.ContainsKey(model);
+    public static bool HasLamps(string model) => Outfits.TryGetValue(model, out Outfit? one) && one.Lamps != null;
 
     /// <summary>Puts on what a model wears. Call it for each that is drawn.</summary>
     /// <param name="who">Its number, so that no two crews do the same at the same time.</param>
@@ -87,8 +92,9 @@ public sealed partial class Dressing : Node3D
     /// <param name="spins">How fast its blades turn, 0 to 1.</param>
     /// <param name="burnt">0 for a whole one, 1 for a wreck.</param>
     /// <param name="lit">Whether its lamps burn.</param>
+    /// <param name="since">How long ago it fired, in s: men duck.</param>
     /// <param name="larger">How much larger than life it is drawn, as on the coast of the conquest.</param>
-    public void Wear(string model, int who, in Transform3D where, Color colour, Vector3 ring, float turret, float spins, float burnt, bool lit = true, float larger = 1)
+    public void Wear(string model, int who, in Transform3D where, Color colour, Vector3 ring, float turret, float spins, float burnt, bool lit = true, float larger = 1, float since = 10)
     {
         if (!Shows || !Outfits.TryGetValue(model, out Outfit? outfit)) return;
         float seen = _points / Math.Max(1, (where.Origin - _eye).Length()); // points of the picture for a metre
@@ -100,6 +106,7 @@ public sealed partial class Dressing : Node3D
                 Transform3D stands = (gem.Part > 0 ? turned : where) * new Transform3D(new Basis(Vector3.Up, gem.Turn) * new Basis(Vector3.Right, gem.Tilt) * Basis.FromScale(Vector3.One * gem.Size), new Vector3(gem.X, gem.Y, gem.Z));
                 _gems[gem.Shape].Put(stands, Cuts[gem.Shape].Light is { } own ? own.Lerp((colour with { A = 1 }) * 2, 0.2f) : Inside(colour), new Color(lit ? gem.Light : 0.12f, who * 0.71f % 6, burnt, 0));
             }
+        if (Canopies.TryGetValue(model, out var canopy) && seen > 4) _gems[model].Put(where * new Transform3D(Basis.Identity, canopy.Place), Inside(colour), new Color(lit ? 1 : 0.2f, who * 0.71f % 6, burnt, 0));
         if (burnt > 0) return;
         if (outfit.Blurs != null && spins > 0.05f && seen > 2)
             for (int n = 0; n < outfit.Blurs.Length; n++)
@@ -117,12 +124,12 @@ public sealed partial class Dressing : Node3D
         int list = (int)outfit.Kind * 2 + (seen * Tall > 60 ? 0 : 1);
         Color dye = (colour with { A = 1 }).LinearToSrgb();
         dye = dye.Lerp(Colors.White, 0.24f);
-        for (int n = 0; n < outfit.Crew.Length; n++) Post(_crews[list], outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, dye, grows);
+        for (int n = 0; n < outfit.Crew.Length; n++) Post(_crews[list], outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, dye, grows, since);
     }
 
     private static float Luck(int seed) { float s = Mathf.Sin(seed * 12.9898f) * 43758.547f; return s - MathF.Floor(s); }
 
-    private void Post(Throng crew, in Hand hand, int n, int who, in Transform3D on, Color dye, float grows)
+    private void Post(Throng crew, in Hand hand, int n, int who, in Transform3D on, Color dye, float grows, float since)
     {
         int own = who * 13 + n * 7;
         double now = _clock + Luck(own) * 40;
@@ -153,6 +160,12 @@ public sealed partial class Dressing : Node3D
                 at = back ? to.Lerp(at, share) : at.Lerp(to, share);
                 break;
         }
+        if (hand.Duty is Duty.Stands or Duty.Looks && since < 1.6f)
+        {
+            // The gun beside him goes off: he ducks away from it, and straightens up again.
+            float ducks = Mathf.SmoothStep(0, 0.12f, since) * Mathf.SmoothStep(1.6f, 0.7f, since) * (0.75f + 0.25f * Luck(own));
+            (bend, lift, turn) = (Mathf.Lerp(bend, 0.55f, ducks), Mathf.Lerp(lift, 1.7f, ducks), turn + 0.35f * ducks * (n % 2 == 0 ? 1 : -1));
+        }
         crew.Put(new Transform3D(on.Basis.Orthonormalized() * new Basis(Vector3.Up, turn) * Basis.FromScale(Vector3.One * grows), on * at), dye with { A = bend }, new Color(phase, stride, lift, work));
     }
 
@@ -167,7 +180,11 @@ public sealed partial class Dressing : Node3D
     // ---- Cut glass ----
 
     /// <summary>A body between planes: where each side looks, and how far it is from the middle.</summary>
-    internal sealed record Cut(Vector4[] Sides, Vector3 Size, Vector3 Axis, Vector3? Drinks = null, Color? Light = null, float Splits = 0);
+    internal sealed record Cut(Vector4[] Sides, Vector3 Size, Vector3 Axis, Vector3? Drinks = null, Color? Light = null, float Splits = 0, float Edge = 1)
+    {
+        /// <summary>Of a canopy: the heads of its crew, and how large they are.</summary>
+        public Vector4[] Heads { get; init; } = [];
+    }
 
     private static ShaderMaterial Glass(Cut cut)
     {
@@ -177,6 +194,9 @@ public sealed partial class Dressing : Node3D
         paint.SetShaderParameter("size", cut.Size);
         paint.SetShaderParameter("stands", cut.Axis);
         paint.SetShaderParameter("splits", cut.Splits);
+        paint.SetShaderParameter("edge", cut.Edge);
+        paint.SetShaderParameter("heads", (Vector4[])[.. cut.Heads, .. new Vector4[2 - cut.Heads.Length]]);
+        paint.SetShaderParameter("crew", cut.Heads.Length);
         if (cut.Drinks is { } drinks) paint.SetShaderParameter("drinks", drinks);
         return paint;
     }

@@ -273,6 +273,33 @@ public class StateTests
         foreach (Match copy in copies) Same(match, copy, $"after {id}");
     }
 
+    /// <summary>The eyes are not saved. The fresh match into which a save is loaded has some of its own, also for places that somebody else has by now, and those went on seeing.</summary>
+    [Fact]
+    public void Nobody_sees_with_the_eyes_of_those_who_had_his_place_at_the_start()
+    {
+        var match = new Match(Today.Duel(4));
+        MatchState state = MatchState.Begin(match);
+        World world = match.World;
+        int[] first = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i])], had = [.. first.Select(i => (int)world.Player[i])];
+        int[] home = [Today.Home(0, Mover.Tank), Today.Home(1, Mover.Tank)];
+        for (int t = 0; t < 10; t++) match.Step();
+        // All change sides of the map, so that nobody looks at the place where his side began.
+        for (int player = 0; player < 2; player++) world.Add(Today.Unit(Mover.Tank).Index, (byte)player, home[1 - player]);
+        foreach (int i in first) world.Remove(i, EventKind.Destroyed);
+        for (int t = 0; t < World.SlotFree + 100; t++) match.Step();
+        var taken = new HashSet<int>();
+        for (int n = 0; n < first.Length; n++) taken.Add(world.Add(Today.Unit(Mover.Tank).Index, (byte)(1 - had[n]), home[had[n]]));
+        Assert.Contains(first.Zip(had), f => taken.Contains(f.First) && world.Player[f.First] != f.Second);
+        for (int t = 0; t < 5; t++) match.Step();
+        Match loaded = MatchState.Load(state.Save()).Match;
+        for (int t = 0; t < 100; t++)
+        {
+            match.Step();
+            loaded.Step();
+            Same(match, loaded, $"{t + 1} ticks after loading");
+        }
+    }
+
     /// <summary>What a replay needs: a state without orders and without computers, and the orders of the whole match.</summary>
     [Fact]
     public void A_state_can_be_watched_with_the_orders_of_the_match()

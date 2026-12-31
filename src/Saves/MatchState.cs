@@ -28,6 +28,7 @@ public sealed class MatchState
     /// <exception cref="NotSupportedException">Somebody has added something that cannot be saved. The tests find it first.</exception>
     public byte[] Save(bool orders = true) { using Held held = Hold(orders); return held.ToArray(); }
 
+    private static int _objects; // how many the last save has met: for the next one
     private static byte[]? _room; // what the last save was written into, for the next one, also in the next match
 
     /// <summary>
@@ -42,11 +43,16 @@ public sealed class MatchState
         Form<MatchSetup>.The.Write(pen, ref setup);
         pen.Byte(_replay ? (byte)1 : (byte)0);
         pen.Long((long)_origin.Total);
-        pen.Long((long)Match.Fingerprint());
+        int at = pen.Written.Length;
+        pen.Long(0);
         pen.Int(Match.Log.Count);
-        var body = new Pen(_origin, pen.Room(), pen.Written.Length) { Hollow = orders ? null : Match.Log };
         Match match = Match;
-        Form<Match>.The.Write(body, ref match);
+        Task<ulong> print = Task.Run(match.Fingerprint); // both only read
+        var body = new Pen(_origin, pen.Room(), pen.Written.Length, _objects) { Hollow = orders ? null : Match.Log };
+        try { Form<Match>.The.Write(body, ref match); }
+        finally { print.Wait(); } // the match may not go on before that
+        body.PutLong(at, (long)print.Result);
+        _objects = body.Met.Count * 9 / 8;
         return new Held(body.Room(), body.Written.Length);
     }
 

@@ -1,27 +1,13 @@
-The repair crew of the Soviet Union, with leather aprons and a lamp on a stick.
+Sappers are the Soviet engineers. They repair vehicles, ships and buildings for nothing, capture enemy buildings, and lay and clear mines. If you own a tank army and no Sappers, you're sending damaged tanks all the way home to the [[Foundry]] for something that could be done on the spot.
 
-## What it is
+Keep one crew at home and two behind the army. They look after anything damaged within 28 metres without being told. Field Workshop repairs everything around them at once, by about a third of its health over eight seconds, and it works under fire. Save it for when several tanks are hurt.
 
-They came from the shipyards. Each has a hammer that belonged to somebody before, and they repair a [[Bulwark]] the way one repairs a stove: hit it, listen, hit it again.
+## Capturing
 
-Like the [[Engineers]] of the other side they repair buildings, vehicles and ships, and they take over an enemy building that is badly damaged.
+A building below half its health is yours after five seconds of work, a main building below a quarter. Any hit on the crew makes them start again, and they stay inside afterwards, so each capture costs you {sappers.cost}.
 
-## How to use it
+## The Storm Coil
 
-- One crew behind the tanks, one at home.
-- When you attack a base, keep a crew ready. A building below half of its strength can be taken in a few seconds. A main building has to be below a quarter.
-- Put two crews beside a [[Storm Coil]]. They charge it by hand, it reaches further, and it works without power.
+Two crews next to a [[Storm Coil]] raise its range by 30%, and it keeps working when your power is out. [[Volt Trooper|Volt Troopers]] do this too and add damage on top, but they can't repair it.
 
-## What beats it and what it beats
-
-No weapon. Everybody beats them.
-
-## At low and at high water
-
-Slow swimmers. Keep them on high ground when the sea comes.
-
-## Good together with
-
-- [[Storm Coil]].
-- [[Bulwark]] and [[Colossus]], which are worth a repair.
-- [[Humpback]], which carries them.
+Sappers are slow, unarmed and have {sappers.health} health.

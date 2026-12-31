@@ -69,7 +69,7 @@ void fragment() {
 	float covered = fog.x < 0.97 ? cloud_cover(fog.x, sheet.a) : 0.0;
 	if (covered >= 1.0) {
 		ALBEDO = vec3(0.0);
-		EMISSION = sheet.rgb;
+		EMISSION = unknown(sheet.rgb, place.xz);
 	} else {
 	vec2 uv = place.xz;
 	float calm = smoothstep(0.0, 1.6, depth); // small waves in the shallows
@@ -276,7 +276,7 @@ void fragment() {
 	colour = under_clouds(colour, fog.x);
 	ALBEDO = remembered(colour, fog.y) * (1.0 - covered) * (1.0 - mist);
 	ALPHA = mix(clamp(mix(cover, 0.95, foam) * smoothstep(0.0, 0.05, depth), 0.75 * stripe, 1.0), 1.0, max(max(covered, iced), mist * smoothstep(0.0, 0.05, depth)));
-	EMISSION = (sky * mirror * mix(0.45, 1.0, fog.y) * (1.0 - night.x * 0.6) + vec3(1.0, 0.93, 0.78) * spark * smoothstep(0.0, 0.5, depth) * fog.y * (1.0 - weather_falls.z) * (1.0 - night.x)) * (1.0 - foam) * (1.0 - iced) * (1.0 - mist) * dim * (1.0 - covered) + mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) * (1.0 - covered) + sheet.rgb * covered;
+	EMISSION = (sky * mirror * mix(0.45, 1.0, fog.y) * (1.0 - night.x * 0.6) + vec3(1.0, 0.93, 0.78) * spark * smoothstep(0.0, 0.5, depth) * fog.y * (1.0 - weather_falls.z) * (1.0 - night.x)) * (1.0 - foam) * (1.0 - iced) * (1.0 - mist) * dim * (1.0 - covered) + mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) * (1.0 - covered) + unknown(sheet.rgb, place.xz) * covered;
 	if (night.x > 0.0) {
 		vec2 away = way.xz / max(length(way.xz), 0.1);
 		vec3 lit = lamps(place.xz + lean * 9.0) + 2.4 * lamps(place.xz + away * (5.0 + 9.0 * lean.y) + lean * vec2(5.0, 16.0)); // and what stands there, drawn out on the water

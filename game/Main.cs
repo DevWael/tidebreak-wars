@@ -103,6 +103,7 @@ public partial class Main : Node
             Beside.Quit(GetTree());
         }
         else if (arguments.FirstOrDefault(a => a.StartsWith("--goodbye=")) is { } goodbye) AddChild(new Goodbye(this, goodbye[10..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--apart=")) is { } apart) AddChild(new KnownApart(this, apart[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--weigh=")) is { } weigh) AddChild(new Weigh(this, weigh[8..]));
         else if (arguments.Contains("--budget"))
         {
@@ -182,7 +183,7 @@ public partial class Main : Node
 
     private void ShowRate(double delta)
     {
-        _rate.Visible = Video.Has(Setting.ShowRate) && _battle != null;
+        _rate.Visible = Video.Has(Setting.ShowRate) && _battle is { Now.Winner: < 0 }; // the page of the end has its own words in that corner
         _rateTime += delta;
         _rateFrames++;
         if (_rateTime < 0.5) return;

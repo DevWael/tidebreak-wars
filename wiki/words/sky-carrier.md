@@ -1,28 +1,15 @@
-An airfield that comes along.
+For {sky-carrier.cost} you get a flying airfield with four small jets, the Wrens. They take off when an enemy comes within {sky-carrier.launches} m of the carrier, fire two missiles each, land on it and load again in six seconds. A lost Wren is replaced after eleven seconds for nothing. You can only have one carrier.
 
-## What it is
+## Where to keep it
 
-A runway in the sky with six great rotors, a small tower on one side and black and yellow lines at the end. Four small jets, the Wrens, live on it. They fly out by themselves, attack, come home and load. When one is lost, the workshop below builds a new one.
+The jets do the work, so hold the carrier well behind your tanks. Left alone it tries to keep that distance by itself and backs away from what can shoot it. At {sky-carrier.speed} it can't get away from fighters.
 
-A player has only one.
+It has {sky-carrier.health} health, as much as a [[War Hangar]], but several fighters together get through that quickly. Its own guns only reach {sky-carrier.range} and don't do much. Keep two [[Kestrel|Kestrels]] close by. If the carrier falls, the Wrens go with it.
 
-## How to use it
+## What it's for
 
-- Keep it behind the front. The jets fly {sky-carrier.launches} m, it does not have to.
-- Bring anti-air and fighters down before it comes close.
-- It has guns against aircraft, but not many.
-- Bring it home before it is in trouble. It is slow.
+It wears an army down. Wrens hit tanks, ships and aircraft about equally well, and since they come back every few seconds, an enemy who sits still under them loses. Attack a tank with the carrier selected and all four go for that one.
 
-## What beats it and what it beats
+Bases with proper anti-air are the wrong target. A [[Flak Tower]] reaches {flak-tower.range}, nearly as far as the jets fly, and in test matches the carrier took almost nothing from a base that had two of them. Break those with [[Arrow|Arrows]] first.
 
-Aircraft, tanks, buildings. Many fighters at once, or many turrets, are too much for it.
-
-## At low and at high water
-
-It is one of the few things that can stand over the sea at any water and wait.
-
-## Good together with
-
-- [[Kestrel]] around it.
-- [[Beeline]] below it, against ships with flak.
-- [[Illusionist]]: four Sky Carriers are better than one.
+It can also wait over open sea, where the only things that can come after it are aircraft and ships.

@@ -22,9 +22,9 @@ public partial class UnitModels
         return Luck(who * 31 + turn) < 0.25f ? 0 : (Luck(who * 17 + turn) * 2 - 1) * wide;
     }
 
-    /// <summary>Where the gun of a ship points when it has nobody to shoot at.</summary>
+    /// <summary>Where the gun of a ship points when it has nobody to shoot at. Behind a high bow it can only look ahead, or its barrel would go through the planks.</summary>
     private float LooksFor(int unit, UnitType type, Model model) =>
-        Dressing.Shows && type.Mover == Mover.Ship && model.Turns && !type.IsSnare ? Watches(unit, _clock, model.Long > 26 ? 0.35f : 0.75f) : 0;
+        Dressing.Shows && type.Mover == Mover.Ship && model.Turns && !type.IsSnare ? Watches(unit, _clock, model.Long > 26 ? 0.35f : model.File is "lamplighter" or "coxswain" ? 0.16f : 0.75f) : 0;
 
     /// <summary>Crew, blades, lamps and glass of what is put into the picture now.</summary>
     private void Dress(Model model, in Transform3D where, Color colour, Color pose)
@@ -33,6 +33,6 @@ public partial class UnitModels
         // What the shader is told of springs lies over these numbers: see Told.
         static float Own(float value) => value >= 2 ? value % 2 : value;
         float burnt = Own(pose.A);
-        _dress.Wear(model.File, _who, where, new Color(Own(colour.R), Own(colour.G), Own(colour.B)), model.Ring, model.Turns ? _turret[_who] : 0, _blows, burnt > 1 ? 0 : burnt, larger: where.Basis.X.Length() / model.Scale);
+        _dress.Wear(model.File, _who, where, new Color(Own(colour.R), Own(colour.G), Own(colour.B)), model.Ring, model.Turns ? _turret[_who] : 0, _blows, burnt > 1 ? 0 : burnt, larger: where.Basis.X.Length() / model.Scale, since: (float)(_clock - _fired[_who]));
     }
 }

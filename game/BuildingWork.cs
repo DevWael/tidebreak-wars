@@ -17,22 +17,20 @@ public partial class BuildingWork : Node3D
 
     private static readonly Dictionary<string, Thing[]> Things = new()
     {
-        ["concord-hq"] = [new(What.Crane, new(10.5f, 1.7f, 8.5f), 2.4f, 0.8f), new(What.Fan, new(-6.9f, 6.2f, -1), Size: 1.1f), new(What.Fan, new(-6.9f, 6.2f, 2), Size: 1.1f), new(What.Beacon, new(9, 13.2f, -9))],
-        ["concord-hangar"] = [new(What.Crane, new(3.6f, 0.4f, -10.8f), 2.0f, 0.85f), new(What.Beacon, new(-2, 7.2f, 9))],
-        ["concord-barracks"] = [new(What.Laundry, new(3, 5.1f, 2.3f)), new(What.Fan, new(2.2f, 5, -1.2f)), new(What.Fan, new(4.4f, 5, -1.2f))],
-        ["concord-navalyard"] = [new(What.Crane, new(10, 2.6f, -4.5f), 3.4f, 1.15f), new(What.Crane, new(-9, 2.6f, 9), 0.6f, 0.85f), new(What.Beacon, new(-13, 15.4f, 0)), new(What.Beacon, new(13, 15.4f, 0))],
-        ["concord-goldworks"] = [new(What.Crane, new(9, 2.9f, -1.2f), 0.4f, 0.8f), new(What.Beacon, new(-9.7f, 13.7f, -7.7f))],
-        ["concord-oilworks"] = [new(What.Beacon, new(-6, 14.9f, -5))],
-        ["concord-radar"] = [new(What.Beacon, new(0, 13.0f, 0))],
-        ["concord-airfield"] = [new(What.Laundry, new(-17, 0.6f, 9), 1.57f, 0.8f)],
-        ["ironward-bastion"] = [new(What.Crane, new(9, 0.6f, 12.6f), 0.9f, 1), new(What.Laundry, new(-9, 10.9f, 8.6f), 0, 0.7f)],
-        ["ironward-furnace"] = [new(What.Fan, new(-3, 6.9f, 0.6f), Size: 1.2f), new(What.Fan, new(3, 6.9f, 0.6f), Size: 1.2f)],
-        ["ironward-hall"] = [new(What.Laundry, new(-6.6f, 4.9f, 1.6f)), new(What.Laundry, new(6.8f, 5.4f, 3), 0, 0.8f)],
+        ["concord-hq"] = [new(What.Crane, new(10, 0.6f, 9), 2.4f, 0.8f), new(What.Fan, new(-6.9f, 5, -1.5f), Size: 1.1f), new(What.Fan, new(-6.9f, 4.8f, 2), Size: 1.1f)],
+        ["concord-hangar"] = [new(What.Beacon, new(-2, 7.2f, 8.5f))],
+        ["concord-barracks"] = [new(What.Fan, new(1.2f, 4.6f, -1.2f)), new(What.Fan, new(4.9f, 4.6f, -1.2f))],
+        ["concord-navalyard"] = [new(What.Crane, new(9.5f, 2.6f, -4.5f), 3.4f, 1.15f), new(What.Crane, new(-9, 2.6f, 9), 0.6f, 0.85f), new(What.Beacon, new(-12.5f, 15.3f, 0)), new(What.Beacon, new(12.5f, 15.3f, 0))],
+        ["concord-goldworks"] = [new(What.Crane, new(9.5f, 3, -2.2f), 0.4f, 0.8f), new(What.Beacon, new(-9.7f, 13.7f, -7.7f))],
+        ["concord-oilworks"] = [new(What.Beacon, new(-6, 14.7f, -4.5f))],
+        ["concord-airfield"] = [new(What.Laundry, new(-16, 0.6f, 4.5f), 1.57f, 0.8f)],
+        ["ironward-bastion"] = [new(What.Crane, new(9, 0.6f, 12.6f), 0.9f, 1)],
+        ["ironward-hall"] = [new(What.Laundry, new(6.3f, 6.3f, 3.5f), 0, 0.8f)],
         ["ironward-foundry"] = [new(What.Crane, new(12.6f, 0.6f, 9.2f), 0.9f, 1)],
         ["ironward-drydock"] = [new(What.Crane, new(9.2f, 3.0f, -5), 3.4f, 1.2f), new(What.Crane, new(9.2f, 3.0f, 9), 0.6f, 0.85f), new(What.Beacon, new(-13, 14.8f, 0)), new(What.Beacon, new(13, 14.8f, 0))],
         ["ironward-goldworks"] = [new(What.Crane, new(-10.4f, 0.5f, -1.4f), 0.4f, 0.95f)],
-        ["ironward-oilworks"] = [new(What.Fan, new(-3, 7.0f, -4.6f), Size: 1.2f)],
-        ["ironward-techworks"] = [new(What.Crane, new(-7.6f, 7.3f, 1.4f), 0.5f, 0.75f), new(What.Fan, new(7.2f, 7.3f, 3), Size: 1.1f)],
+        ["ironward-oilworks"] = [new(What.Fan, new(-3, 0.5f, -4.6f), Size: 1.2f)],
+        ["ironward-techworks"] = [new(What.Crane, new(-6.1f, 7.3f, 1.4f), 0.5f, 0.75f), new(What.Fan, new(7.2f, 0.5f, 3), Size: 1.1f)],
     };
 
     private readonly Throng[] _lists;
@@ -100,15 +98,30 @@ public partial class BuildingWork : Node3D
                 Face(At(-1, 1), At(1, 1), At(1, -1), At(-1, -1), of, part, 0, 0);
             }
         }
+        void Beam(Vector3 from, Vector3 to, float thick, int of, int part = 0)
+        {
+            Vector3 along = (to - from).Normalized(), aside = along.Cross(Math.Abs(along.Y) > 0.9f ? Vector3.Right : Vector3.Up).Normalized();
+            Box((from + to) / 2, new(thick, thick, from.DistanceTo(to)), of, part, new Basis(aside, along.Cross(aside), along));
+        }
         switch (what)
         {
             case What.Crane:
                 // A foot, a mast in the colour of the side, a long arm with a weight behind, a rope and a crate.
                 Box(new(0, 0.2f, 0), new(1.5f, 0.4f, 1.5f), steel);
-                Box(new(0, 1.9f, 0), new(0.55f, 3.4f, 0.55f), side);
+                foreach ((float x, float z) in (ReadOnlySpan<(float, float)>)[(-0.32f, -0.32f), (0.32f, -0.32f), (0.32f, 0.32f), (-0.32f, 0.32f)]) Beam(new(x, 0.4f, z), new(x, 3.5f, z), 0.10f, steel);
+                for (int n = 0; n < 4; n++)
+                {
+                    var turned = new Basis(Vector3.Up, n * Mathf.Pi / 2);
+                    for (int k = 0; k < 3; k++) Beam(turned * new Vector3(k % 2 == 0 ? -0.32f : 0.32f, 0.4f + k * 1.03f, 0.32f), turned * new Vector3(k % 2 == 0 ? 0.32f : -0.32f, 1.43f + k * 1.03f, 0.32f), 0.06f, steel);
+                }
                 Box(new(0, 3.9f, 0), new(1.1f, 0.9f, 1.2f), side, 1);
                 Box(new(0, 4.0f, 0.62f), new(0.8f, 0.5f, 0.06f), black, 1);
-                Box(new(0, 4.5f, 2.3f), new(0.34f, 0.34f, 6.4f), side, 1, new Basis(Vector3.Right, -0.10f));
+                // The arm: three bars and what holds them together, thinner to its end, and two ropes from the top of the mast.
+                Vector3 On(int bar, float at) => new((bar - 1) * Mathf.Lerp(0.30f, 0.12f, at), Mathf.Lerp(4.25f, 4.72f, at) + (bar == 1 ? Mathf.Lerp(0.50f, 0.18f, at) : 0), Mathf.Lerp(0.5f, 5.35f, at));
+                for (int bar = 0; bar < 3; bar++) Beam(On(bar, 0), On(bar, 1), 0.09f, bar == 1 ? side : steel, 1);
+                for (int n = 0; n < 6; n++) foreach (int bar in (ReadOnlySpan<int>)[0, 2]) { Beam(On(bar, n / 6f), On(1, (n + 0.5f) / 6), 0.05f, steel, 1); Beam(On(1, (n + 0.5f) / 6), On(bar, (n + 1) / 6f), 0.05f, steel, 1); }
+                Beam(new(0, 6.2f, 0.4f), On(1, 0.92f), 0.04f, black, 1);
+                Beam(new(0, 6.2f, 0.4f), new(0, 4.5f, -1.7f), 0.04f, black, 1);
                 Box(new(0, 4.1f, -1.5f), new(1.0f, 0.8f, 0.9f), steel, 1);
                 Box(new(0, 5.3f, 0.4f), new(0.14f, 1.9f, 0.14f), steel, 1);
                 foreach (float x in (ReadOnlySpan<float>)[-0.05f, 0.05f]) Face(new(x - 0.05f, 4.7f, 5.1f), new(x + 0.05f, 4.7f, 5.1f), new(x + 0.05f, 4.7f, 5.1f), new(x - 0.05f, 4.7f, 5.1f), black, 3, 0, 1);

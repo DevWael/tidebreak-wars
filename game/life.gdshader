@@ -66,7 +66,7 @@ void vertex() {
 	if (part == 1 || part == 2 || part == 3 || part == 7 || part == 8) turn(at, lean, vec2(0.95, 0.0), COLOR.a);
 	vec2 fog = fog_of(MODEL_MATRIX[3].xyz);
 	sight = stays > 0.5 ? fog.y : 1.0;
-	at *= stays > 0.5 ? smoothstep(0.30, 0.65, fog.x) : smoothstep(0.35, 0.75, fog.y);
+	at *= stays > 0.5 ? uncovered(fog.x) : min(uncovered(fog.x), smoothstep(0.35, 0.75, fog.y));
 	VERTEX = at;
 	NORMAL = lean;
 	mist = mist_colour.a > 0.0 ? mist_over(MODEL_MATRIX[3].xz, MODEL_MATRIX[3].y, 0.42) * 0.8 : 0.0;

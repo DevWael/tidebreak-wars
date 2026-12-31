@@ -1,0 +1,260 @@
+{
+ "bay": {
+  "land": 6,
+  "sea": 7,
+  "light": 7,
+  "storm": 5,
+  "own": 6,
+  "clear": 6,
+  "worst": "The home meadow is a big flat green carpet with almost no detail.",
+  "change": "Break up the meadow with tall grass, bushes, stones, tracks and small slopes.",
+  "places": [
+   {
+    "where": "home, storm",
+    "mark": 4,
+    "worst": "Grey haze takes all contrast; it looks like fog, not a storm.",
+    "change": "Darken the sky light, add wet shine, puddles and strong rain."
+   },
+   {
+    "where": "from high up, storm",
+    "mark": 4,
+    "worst": "A flat grey veil hides fields, roads and villages alike.",
+    "change": "Thin the haze and let dark cloud shadows cross the land."
+   },
+   {
+    "where": "home, evening",
+    "mark": 4,
+    "worst": "Brown murky ground without long shadows or warm bright spots.",
+    "change": "Raise the low sun and throw long, clear shadows over the grass."
+   },
+   {
+    "where": "shore at Flood, noon",
+    "mark": 5,
+    "worst": "The pale shallow patch ends in a straight, square edge.",
+    "change": "Blend shallow water into deep water along a soft, uneven line."
+   },
+   {
+    "where": "middle from near, noon",
+    "mark": 5,
+    "worst": "The bridge is clean, but banks and fields around it are blurry and bare.",
+    "change": "Add reeds, stones and sharp grass along the river banks."
+   }
+  ],
+  "broken": "shore at Flood (all hours): pale shallow water beside the sand spit ends in hard straight edges. harbour at Flood, noon and night: the same square edge near the sand plot. home and harbour, all hours: sand-coloured plots with straight edges lie on the grass."
+ },
+ "coral": {
+  "land": 6,
+  "sea": 7,
+  "light": 7,
+  "storm": 5,
+  "own": 8,
+  "clear": 7,
+  "worst": "The home plain is one huge bare brown disc, blurry and empty.",
+  "change": "Cover the home plain with palms, grass tufts, sand patches and tracks.",
+  "places": [
+   {
+    "where": "home, evening",
+    "mark": 4,
+    "worst": "A giant smooth brown field without any relief or plants.",
+    "change": "Mix sand, dry grass, shells and wheel tracks into the ground."
+   },
+   {
+    "where": "home, night",
+    "mark": 4,
+    "worst": "The ground is a dull dark grey sheet with no moonlight on it.",
+    "change": "Let cool moonlight pick out bumps, grass and tree shadows."
+   },
+   {
+    "where": "middle from near, storm",
+    "mark": 4,
+    "worst": "Rain is hardly seen; the scene is only grey and flat.",
+    "change": "Bend the palms, wet the ground and make the rain stronger."
+   },
+   {
+    "where": "from high up, storm",
+    "mark": 4,
+    "worst": "Reef, sand and shallow water melt into one grey-green mass.",
+    "change": "Keep the turquoise of the shallows and darken the wet sand."
+   },
+   {
+    "where": "middle from near, noon",
+    "mark": 5,
+    "worst": "The fort yard is blank sand with few small things scattered about.",
+    "change": "Lay paved paths, market stalls and worn tracks between the houses."
+   }
+  ],
+  "broken": "harbour at Flood, all hours: a wood stands in water at the lower left; perhaps meant as mangroves."
+ },
+ "ember": {
+  "land": 5,
+  "sea": 7,
+  "light": 6,
+  "storm": 5,
+  "own": 6,
+  "clear": 6,
+  "worst": "Huge bare brown plains; nothing tells of fire or a volcano here.",
+  "change": "Add black lava rock, steam, glowing cracks and ash to the ground.",
+  "places": [
+   {
+    "where": "home, storm",
+    "mark": 3,
+    "worst": "One flat grey plain under grey haze, no storm to feel.",
+    "change": "Add wet shine, puddles, strong rain and darker cloud shadows."
+   },
+   {
+    "where": "home, night",
+    "mark": 3,
+    "worst": "Ground is almost one dark blue-grey tone; land edges get lost.",
+    "change": "Strengthen moonlight on slopes and edges so shapes stay readable."
+   },
+   {
+    "where": "middle from near, noon",
+    "mark": 4,
+    "worst": "Empty brown yard with tiny trees spread like toys.",
+    "change": "Pave the yard, group the trees and add worn paths."
+   },
+   {
+    "where": "home, evening",
+    "mark": 4,
+    "worst": "Dark red-brown plain without detail or warm light on it.",
+    "change": "Add low rocks and grass that catch the evening sun."
+   },
+   {
+    "where": "shore from near, night",
+    "mark": 4,
+    "worst": "The banks sink into black; one cannot tell slope from flat ground.",
+    "change": "Lift the darkest shades on the banks with soft blue light."
+   }
+  ],
+  "broken": "shore from near, evening: strange blurred bright spots on the sand tips and over the water. home and harbour, storm: small dark dashes over the ground look like dirt, not rain."
+ },
+ "estuary": {
+  "land": 6,
+  "sea": 7,
+  "light": 6,
+  "storm": 7,
+  "own": 7,
+  "clear": 6,
+  "worst": "The home plain is a wide, blurry brown sheet with no life in it.",
+  "change": "Fill the home plain with autumn grass, leaves, reeds, stones and cart tracks.",
+  "places": [
+   {
+    "where": "home, evening",
+    "mark": 4,
+    "worst": "Dull red-brown ground everywhere; no long shadows, no golden light.",
+    "change": "Make the low sun golden and let grass and bumps cast shadows."
+   },
+   {
+    "where": "home, storm",
+    "mark": 5,
+    "worst": "White on white: slopes, edges and paths almost vanish under snow.",
+    "change": "Give snow blue shadows, drifts and darker rock on slopes."
+   },
+   {
+    "where": "from high up, night",
+    "mark": 4,
+    "worst": "Mud, fort and channels sink together into dark grey.",
+    "change": "Raise moonlight and put warm lamps on the fort walls."
+   },
+   {
+    "where": "middle from near, noon",
+    "mark": 5,
+    "worst": "The yard is a bare smeared floor with a few logs.",
+    "change": "Add cobbles, timber stacks, ropes and workers around the ship."
+   },
+   {
+    "where": "middle, night",
+    "mark": 4,
+    "worst": "The great fort has almost no lamps and looks dead.",
+    "change": "Light torches along the walls and at the gate."
+   }
+  ],
+  "broken": "harbour, noon, evening and night: flat white patches with hard edges at the left border of the sea. shore from near, evening: a glaring white-gold spot on dry land, as if the ground were water."
+ },
+ "fjords": {
+  "land": 6,
+  "sea": 7,
+  "light": 6,
+  "storm": 7,
+  "own": 8,
+  "clear": 7,
+  "worst": "Fort walls and tower glow in broken yellow patches at evening and night.",
+  "change": "Repair the glow so only windows and lamps shine, not the stone.",
+  "places": [
+   {
+    "where": "middle from near, night",
+    "mark": 2,
+    "worst": "Yellow blotches cover tower, walls and roof like torn paint.",
+    "change": "Limit the glow to window panes and put soft light around them."
+   },
+   {
+    "where": "middle from near, evening",
+    "mark": 2,
+    "worst": "The tower foot burns in jagged yellow spots.",
+    "change": "Remove glow from the stone and keep warm windows only."
+   },
+   {
+    "where": "home, evening",
+    "mark": 4,
+    "worst": "A huge dark brown plain, muddy and without detail.",
+    "change": "Add heather, boulders and long golden light over the plain."
+   },
+   {
+    "where": "from high up, noon",
+    "mark": 5,
+    "worst": "The ice is a flat white sheet with a repeating blotch pattern.",
+    "change": "Vary the ice with cracks, blue thin spots and snow drifts."
+   },
+   {
+    "where": "home, storm",
+    "mark": 5,
+    "worst": "All ground is one white tone; relief and edges are hard to see.",
+    "change": "Add blue shade, wind drifts and bare rock to the snow."
+   }
+  ],
+  "broken": "middle and middle from near, evening and night: jagged glowing yellow patches on stone walls, tower and roofs. middle from near, noon and storm: roof of the near house has light, jagged patches as if two surfaces fight. from high up, all hours: the ice shows a repeating pattern."
+ },
+ "great-delta": {
+  "land": 7,
+  "sea": 7,
+  "light": 7,
+  "storm": 5,
+  "own": 9,
+  "clear": 7,
+  "worst": "The storm is only a grey veil that kills colour and shade.",
+  "change": "Make the storm wet and dark: puddles, shine, bent palms, thick rain.",
+  "places": [
+   {
+    "where": "middle, storm",
+    "mark": 4,
+    "worst": "The whole city turns flat grey; roofs and streets blend together.",
+    "change": "Keep roof colours, light the lamps and make the streets shine wet."
+   },
+   {
+    "where": "home, storm",
+    "mark": 4,
+    "worst": "Fields and roads fade out under haze; rain is not visible.",
+    "change": "Cut the haze, add rain streaks and water in the fields."
+   },
+   {
+    "where": "home, evening",
+    "mark": 4,
+    "worst": "The round build plain is dark, brown and empty.",
+    "change": "Add golden low light and rice stubble with long shadows."
+   },
+   {
+    "where": "middle from near, noon",
+    "mark": 5,
+    "worst": "The city square is one large blank sheet of pale dirt.",
+    "change": "Add paving, carts, puddles and worn tracks between the market stalls."
+   },
+   {
+    "where": "shore from near, noon",
+    "mark": 5,
+    "worst": "The right bank is bare, blurry and glares almost white.",
+    "change": "Lower the glare and plant reeds and palms along the bank."
+   }
+  ],
+  "broken": "shore from near and shore at Flood, noon and evening: glaring white or gold spots on dry banks. shore from near, all hours: a field patch with a hard, jagged edge lies on the grass at the upper right. home, noon and evening: the sand patch by the harbour has an angular cut edge."
+ }
+}

@@ -11,6 +11,7 @@ public static class Hdr
     /// <summary>Development only: --hdr draws the picture as for such a screen, also where there is none. --hdr=raw leaves out the curve, to measure what the world itself has. --hdr=can only says that the screen could, and the setting decides.</summary>
     private static readonly string? Forced = OS.GetCmdlineUserArgs().FirstOrDefault(a => a == "--hdr" || a.StartsWith("--hdr="));
     private static Window? _window;
+    private static bool _asked; // the screen is asked for light above white
 
     /// <summary>Something of what Dress sets is another now: the screen, how bright it is, or the setting.</summary>
     public static event Action? Changed;
@@ -39,14 +40,19 @@ public static class Hdr
             _window = window;
             window.OutputMaxLinearValueChanged += Measure;
         }
-        bool on = Forced is "--hdr" or "--hdr=raw" || Video.Has(Setting.Hdr) && (Forced != null || Graphics.OwnsWindow && Could); // tools and tests write files for plain screens
-        if (on == On) return;
-        On = on;
-        window.UseHdr2D = on;
-        if (Forced == null) window.HdrOutputRequested = on;
-        Room = on ? Math.Max(1, window.GetOutputMaxLinearValue()) : 1;
+        bool shines = Forced is "--hdr" or "--hdr=raw" || Video.Has(Setting.Hdr) && (Forced != null || Graphics.OwnsWindow && Could); // tools and tests write files for plain screens
+        // The renderer that draws everything in one round has only 10 bits for light up to 2.0 without this: fire would be cut and the night would get steps.
+        bool on = shines || Graphics.InOneRound;
+        if (Forced == null && window.HdrOutputRequested != shines) window.HdrOutputRequested = shines;
+        // Asked and not remembered: on Macs with an M chip the window begins with it, since the engine makes shaders ready for one round only as the project says at the start.
+        // Without that line 51 of a battle came too late (tools/shaders.sh), and to say it later does not help.
+        if (window.UseHdr2D != on) window.UseHdr2D = on;
+        if (on == On && shines == _asked) return;
+        bool other = on != On;
+        (On, _asked) = (on, shines);
+        Room = shines ? Math.Max(1, window.GetOutputMaxLinearValue()) : 1;
         Shine();
-        Panels(window);
+        if (other) Panels(window);
         Changed?.Invoke();
     }
 
@@ -107,7 +113,7 @@ public static class Hdr
 
     private static void Measure(double most)
     {
-        float room = On ? Math.Max(1, (float)most) : 1;
+        float room = _asked ? Math.Max(1, (float)most) : 1;
         if (Math.Abs(room - Room) < 0.02f) return; // while somebody turns the brightness it comes with every picture
         Room = room;
         Shine();

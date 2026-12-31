@@ -71,7 +71,7 @@ void vertex() {
 	if (patches > 0.0) grows *= smoothstep(0.62, 0.74, textureLod(paper_map, root / 83.0 + 0.2, 0.0).r);
 	float size = smoothstep(luck, luck + 0.18, grows) * amount * smoothstep(0.5, 0.40, max(abs(root.x - centre.x), abs(root.y - centre.y)) / side) * step(sea_line.x + 0.05, high) * (1.0 - 0.9 * smoothstep(0.1, 0.6, weather.y));
 	vec2 fog = fog_of(vec3(root.x, high, root.y));
-	size *= smoothstep(0.45, 0.65, fog.x);
+	size *= uncovered(fog.x);
 	vec2 press = vec2(0.0);
 	if (size > 0.0) {
 		vec2 inside = step(vec2(0.0), root) * step(root, map_size);

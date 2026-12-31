@@ -27,6 +27,8 @@ public sealed class SoldierMoves
     public readonly Vector3 Muzzle; // where the shots leave, on the model as it was made
     public readonly int MuzzleOn;   // and the bone that moves it
     private readonly Dictionary<string, Move> _moves = [];
+    /// <summary>He lies when nobody tells him anything.</summary>
+    public readonly bool Waits;
     private readonly Vector4[] _points;
     private readonly int _wide, _rows;
 
@@ -38,6 +40,7 @@ public sealed class SoldierMoves
 
     private SoldierMoves(string style)
     {
+        Waits = style == "long"; // no text
         byte[] file = Godot.FileAccess.GetFileAsBytes($"res://assets/units/moves/{style}.bin");
         int head = BitConverter.ToInt32(file, 4);
         using JsonDocument about = JsonDocument.Parse(file.AsMemory(8, head));

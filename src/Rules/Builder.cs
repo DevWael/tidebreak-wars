@@ -216,6 +216,7 @@ public sealed partial class Builder
         Land();
         FightIsle();
         Steps.To("computers: the attack"); // no text
+        SendStings();
         BreakOff();
         MindDecoys();
         if (_match.IsSiege) MendHurt(); // waves have no base to go to: it stays at home
@@ -967,7 +968,7 @@ public sealed partial class Builder
     }
 
     /// <summary>Those at home who do not mind the sea and have nothing to do.</summary>
-    private int[] ReadyToRaid() => [.. _mine.Where(i => _role[i] == Post.Army && !Rests(i) && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 } or { Skates: true, Damage: > 0 } || _world.TypeOf(i).Damage > 0 && _world.Kind[i] == Mover.Foot && _world.Floats(i) || _world.TypeOf(i) is { Role: Role.Vehicle, Mover: Mover.Hover, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
+    private int[] ReadyToRaid() => [.. _mine.Where(i => _role[i] == Post.Army && !Rests(i) && !Stings(_world.TypeOf(i)) && (_world.Type[i] == _skiff || _world.Kind[i] == Mover.Hover && _world.TypeOf(i).Role == Role.Raider || _world.TypeOf(i) is { IsDrone: true, Damage: > 0 } or { Skates: true, Damage: > 0 } || _world.TypeOf(i).Damage > 0 && _world.Kind[i] == Mover.Foot && _world.Floats(i) || _world.TypeOf(i) is { Role: Role.Vehicle, Mover: Mover.Hover, Damage: > 0 }) && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70)];
 
     private bool _hunting;                          // the raiders are after trucks
 
@@ -1032,7 +1033,7 @@ public sealed partial class Builder
             if (tide > 0) _army = Math.Max(_habits.Attack, _army * 85 / 100);
         }
         if (!land && !sea) return;
-        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && !Rests(i) && CrossesOver(_world.Kind[i]) && _world.TypeOf(i).Damage > 0 && !_world.TypeOf(i).Jet && !_world.TypeOf(i).OnlySinks && _world.Health[i] > _world.TypeOf(i).Health * 60 && (GoesBySea(i) && sea ? !IsOfFleet(i) : land && _world.Kind[i] != Mover.Ship))];
+        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && !Rests(i) && !Stings(_world.TypeOf(i)) && CrossesOver(_world.Kind[i]) && _world.TypeOf(i).Damage > 0 && !_world.TypeOf(i).Jet && !_world.TypeOf(i).OnlySinks && _world.Health[i] > _world.TypeOf(i).Health * 60 && (GoesBySea(i) && sea ? !IsOfFleet(i) : land && _world.Kind[i] != Mover.Ship))];
         // Those who are out there already count too: whoever comes after them does not come alone. And against an enemy
         // who is known to be weak fewer will do, so whoever is ahead does not let him recover.
         // A very large army goes in any case.

@@ -10,7 +10,7 @@ A real-time strategy game where the sea floods and drains the map every eight mi
 
 | The game today, at low water | The same place at high water |
 | --- | --- |
-| ![Wadden Sea at low water: dry seabed with creeks between two bases](../design/shots/ebb.jpg) | ![The same coast at high water: the low ground is open sea](../design/shots/flood.jpg) |
+| ![Storm Coast at low water: tanks on the dry sand before the old sea fort](../design/shots/ebb.jpg) | ![The same place at high water: warships where the tanks were](../design/shots/flood.jpg) |
 
 You build a base and your own army. Naval yards stand in the harbour, and sea legs lift a building above the water:
 
@@ -20,9 +20,9 @@ You build a base and your own army. Naval yards stand in the harbour, and sea le
 
 Clouds lie over the map at first. They pull back where your units go:
 
-![Fifteen seconds into a match: the own shore, and clouds over everything else](../design/shots/hidden.jpg)
+![The first seconds of a match: the own shore, a place for the first plant, and clouds over everything else](../design/shots/hidden.jpg)
 
-**Status:** version 0.28. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
+**Status:** version 0.31. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](roadmap.md).
 
@@ -94,7 +94,7 @@ Download the newest build from the [releases page](https://github.com/DevWael/ti
 
 Every country has its own paint, and its flag flies over its base. Marks on hulls and roofs have the colour that each player has chosen. Yours are plain; those of an enemy have dark bars, and are diamonds on the small map. A switch in the settings shows you blue, allies green and enemies red.
 
-![Sand-coloured tanks of Egypt against dark French ones](../design/shots/countries.jpg)
+![Dark tanks of Egypt against French ones in camouflage](../design/shots/countries.jpg)
 
 **Big weapons.** With a Radar Uplink you can build a missile silo. Everybody sees where it stands and how long it still needs: five minutes for the first strike, six for each later one. Press O when it is ready and choose a target. Everybody sees the red area and has 15 seconds to leave it. Fallout stays for a minute on high ground, and until the sea comes on low ground. The match set-up can forbid all of it.
 
@@ -102,9 +102,11 @@ Every country also has a weapon of its own: rods from orbit, three missiles from
 
 ![The ten national weapons at work](../design/shots/weapons.jpg)
 
-| The launch | Three seconds after the hit |
+Above: the United States, France, Germany, Pakistan and Ukraine. Below: Russia, China, Egypt, North Korea and Iran.
+
+| The launch | One second after the hit |
 | --- | --- |
-| ![A missile leaves its silo](../design/shots/launch.jpg) | ![A dark cloud with fire in it over the enemy's base](../design/shots/nuclear.jpg) |
+| ![A missile leaves its silo](../design/shots/launch.jpg) | ![The fireball and the shock wave over the enemy's base](../design/shots/nuclear.jpg) |
 
 There are two kinds of match:
 
@@ -119,7 +121,7 @@ There are two kinds of match:
 
 **Your first base.** Power first, then an extractor on the vent beside your base: stand on a vent for 6 seconds to take it. An extractor pays 720 a minute and has paid for itself after 100 seconds; one War Hangar uses up what six of them earn. While the seabed is dry, let hovercraft or tanks stand on the salvage in the golden rings. Wrecks are money too, also a ship that sank at high water. The Radar Uplink opens the Halberd tank and the Lamplighter frigate. A match takes 20 to 25 minutes.
 
-![A base with the build menu, and a Foundry making a Thunderhead](../design/shots/base.jpg)
+![A base with the build menu, and a Foundry making a Mule](../design/shots/base.jpg)
 
 The first match with a base shows hints from the first power plant to the first tank. They switch themselves off after it, and come back in Settings, View.
 

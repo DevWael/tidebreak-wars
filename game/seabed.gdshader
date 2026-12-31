@@ -20,7 +20,7 @@ varying vec3 body;
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
 	fog = fog_of(root);
-	float grown = smoothstep(0.30, 0.65, fog.x), luck = INSTANCE_CUSTOM.x, size = INSTANCE_CUSTOM.y;
+	float grown = uncovered(fog.x), luck = INSTANCE_CUSTOM.x, size = INSTANCE_CUSTOM.y;
 	mat3 turn = mat3(MODEL_MATRIX);
 	vec3 rel = turn * VERTEX;
 	stuff = UV.y;

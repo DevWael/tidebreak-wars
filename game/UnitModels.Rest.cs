@@ -50,7 +50,7 @@ public partial class UnitModels
             for (int n = 0; n < all; n++)
             {
                 Man one = _men[unit * MostFigures + n];
-                if (one.There && one.Gets && one.Speed < 0.3f && one.Does is "idle" or "look" or "fiddle" or "easy" or "smoke" or "watch" or "duck" or "wave" or "gaze" && new Vector2(one.At.X - place.X, one.At.Z - place.Z).Length() is var far && far < nearest) (fell, nearest) = (n, far);
+                if (one.There && one.Gets && one.Speed < 0.3f && one.Does is "idle" or "look" or "fiddle" or "easy" or "smoke" or "peer" or "check" or "stamp" or "watch" or "duck" or "wave" or "gaze" && new Vector2(one.At.X - place.X, one.At.Z - place.Z).Length() is var far && far < nearest) (fell, nearest) = (n, far);
             }
             if (fell < 0 || Random.Shared.NextSingle() < 0.3f && !AlwaysFalls) continue;
             ref Man man = ref _men[unit * MostFigures + fell];
@@ -67,6 +67,16 @@ public partial class UnitModels
             _aid[unit] = (fell, all > 1 ? (fell + 1) % all : -1, _clock);
         }
     }
+    /// <summary>The front of a great blast passes one unit: soldiers duck, and what stands on wheels rocks away from it.</summary>
+    /// <param name="hard">0 to 1.</param>
+    public void Passes(int unit, Vector3 from, float hard)
+    {
+        if (hard < 0.02f) return;
+        if (_figures[unit] > 0) { _shaken[unit] = _clock; return; }
+        Vector3 way = (_heft[unit].Place - from) with { Y = 0 };
+        if (_clock - _heft[unit].Seen < Lately && _heft[unit].Model >= 0 && way.LengthSquared() > 0.2f) Push(unit, _heft[unit].Model, way, Math.Min(0.075f, 0.16f * hard) * Math.Clamp(9 / Models[_heft[unit].Model].Long, 0.4f, 1.3f));
+    }
+
     /// <summary>For pictures: no luck in it.</summary>
     internal static bool AlwaysFalls;
 
@@ -83,9 +93,11 @@ public partial class UnitModels
     private static bool PlaysOnce(string does) => does is "sit_down" or "get_up" or "knocked" or "help";
 
     /// <summary>What a man does who neither goes nor fights.</summary>
-    private string Rests(in Man man, int unit, int n, SoldierMoves all)
+    private string Rests(ref Man man, int unit, int n, SoldierMoves all)
     {
         string does = man.Does ?? (!all.Knows("easy") || Own(unit, n, 6) < 0.3f ? "idle" : Own(unit, n, 6) < 0.7f ? "easy" : "look");
+        // Who waits with the long rifle lies down behind it: so one knows him from high above. Not in water.
+        if (all.Waits && _clock - man.Since > 1.1 && (Underfoot?.Invoke(man.At).Deep ?? 0) < 0.05f) return "lie";
         if (!all.Knows("easy")) return does is "look" or "fiddle" or "idle" ? does : "idle";
         if (PlaysOnce(does) && man.Part < 1) return does;
         if (does == "sit_down") return "sit";
@@ -106,8 +118,28 @@ public partial class UnitModels
             };
             if (wants != "") return does == "sit" ? "get_up" : wants;
         }
-        return does is "idle" or "look" or "fiddle" or "easy" or "smoke" or "sit" ? does : "idle";
+        // Soon each man of a squad finds something of his own to do.
+        double rests = _clock - man.Since, begins = 1.2 + 1.1 * ((n * 3 + unit) % 4) + own;
+        if (rests > begins && man.Began < man.Since && does is "idle" or "look" or "fiddle" or "easy")
+        {
+            man.Began = _clock;
+            if (Task(unit, n, all) is { } task) return task;
+        }
+        return does is "idle" or "look" or "fiddle" or "easy" or "smoke" or "sit" or "peer" or "check" or "stamp" ? does : "idle";
     }
+
+    /// <summary>What is his own among his squad, so that never two begin with the same: one sits, one looks out, one sees to his weapon, one smokes. In the cold some stamp their feet instead.</summary>
+    private string? Task(int unit, int n, SoldierMoves all)
+    {
+        if (Cold && all.Knows("stamp") && (n + unit) % 2 == 0) return "stamp";
+        for (int k = 0; k < 4; k++)
+            if (((n + unit * 7 + k) % 4) switch { 0 => "peer", 1 => "check", 2 => "sit_down", _ => "smoke" } is var task && all.Knows(task)) return task;
+        return null;
+    }
+    /// <summary>What a man does now, by its name in tools/soldiers.</summary>
+    public string? DoesNow(int unit, int n = 0) => _men[unit * MostFigures + n] is { There: true } man ? man.Does : null;
+    /// <summary>Whether they freeze: on a coast with snow, or while snow falls.</summary>
+    public bool Cold { get; set; }
 
     /// <summary>One round is over: what comes next, by chance. Only half of them ever sit, so that a squad never looks lost.</summary>
     private string Next(in Man man, int unit, int n, SoldierMoves all)
@@ -116,9 +148,11 @@ public partial class UnitModels
         double rests = _clock - man.Since;
         if (!all.Knows("easy")) return chance < 0.30f ? all.Has("look") : chance < 0.45f ? all.Has("fiddle") : "idle";
         if (man.Does == "sit") return chance < 0.25f ? "get_up" : "sit";
-        if (rests > 10 && all.Knows("sit") && Own(unit, n, 7) < 0.5f && chance < 0.30f) return "sit_down";
-        if (rests > 3 && all.Knows("smoke") && Own(unit, n, 8) < 0.45f && chance < 0.55f) return "smoke";
-        return chance switch { < 0.40f => "easy", < 0.62f => "look", < 0.74f => "fiddle", _ => "idle" };
+        if (Cold && all.Knows("stamp") && chance < 0.5f) return "stamp";
+        chance = Random.Shared.NextSingle();
+        if (rests > 10 && all.Knows("sit") && Own(unit, n, 7) < 0.5f && chance < 0.22f) return "sit_down";
+        if (all.Knows("smoke") && Own(unit, n, 8) < 0.45f && chance < 0.45f) return "smoke";
+        return chance switch { < 0.55f => all.Has("peer", "easy"), < 0.66f => all.Has("check", "easy"), < 0.80f => "easy", < 0.88f => "look", < 0.94f => "fiddle", _ => "idle" };
     }
 
     /// <summary>Where he looks when he neither goes nor fights, or null as he likes.</summary>
@@ -141,7 +175,7 @@ public partial class UnitModels
         man.Dirty = Math.Max(0, man.Dirty - _delta / (man.Dirt == 3 ? 25 : 80));
         if ((man.At - _eye).LengthSquared() > SeesSmall * SeesSmall) return;
         bool left = was < 0.05f && man.Part >= 0.05f || was > man.Part && man.Part >= 0.05f && was < 1, right = was < 0.55f && man.Part >= 0.55f;
-        if (goes && (left || right) && man.Does is "walk" or "run" or "press" or "dash")
+        if (goes && (left || right) && Gait(man.Does))
         {
             Vector3 foot = man.At + new Vector3(Mathf.Cos(man.Faces), 0, -Mathf.Sin(man.Faces)) * (left ? 0.09f : -0.09f) * scale + new Vector3(Mathf.Sin(man.Faces), 0, Mathf.Cos(man.Faces)) * 0.2f * scale;
             (float deep, int dirt) = Underfoot(foot);
@@ -155,7 +189,7 @@ public partial class UnitModels
                 if (dirt != man.Dirt) (man.Dirt, man.Dirty) = ((byte)dirt, man.Dirty * 0.3f);
                 man.Dirty = Math.Min(1, man.Dirty + (dirt == 1 ? 0.14f : 0.09f));
             }
-            Traces?.Invoke(foot, man.Faces, Trace.Step, man.Does is "run" or "dash" ? 1.3f : 0.8f);
+            Traces?.Invoke(foot, man.Faces, Trace.Step, Runs(man.Does) || man.Does is "dash" or "dash_b" ? 1.3f : 0.8f);
         }
         if (Traces == null) return;
         // He breathes out every 3.4 s, quicker after a run.

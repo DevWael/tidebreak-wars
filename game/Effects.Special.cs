@@ -82,20 +82,21 @@ public partial class Effects
                 return true;
             case "snare-hold":
                 // It closes: ropes with green light tighten around the hull, and the water boils between the floats.
-                Vector3 hull = from + way * length, sea = hull with { Y = Bottom(hull) + 0.3f };
+                Vector3 hull = from + way * Math.Min(length, 6), sea = @from with { Y = Bottom(from) + 0.3f };
                 Color green = new(0.35f, 1.6f, 0.6f);
                 for (int n = 0; n < 8; n++)
                 {
-                    Vector3 float_ = sea + new Vector3(Mathf.Sin(n * Mathf.Tau / 8), 0, Mathf.Cos(n * Mathf.Tau / 8)) * 4.2f;
+                    Vector3 float_ = sea + new Vector3(Mathf.Sin(n * Mathf.Tau / 8), 0, Mathf.Cos(n * Mathf.Tau / 8)) * 3.4f;
                     Add(Kind.Beam, float_ + Vector3.Up * 0.8f, hull - float_ + Vector3.Up * 0.6f, 0.13f, 0, 0.7f, green * 0.8f, n * 0.03f);
-                    Add(Kind.Spray, float_, (sea - float_) * 0.8f + Vector3.Up * Any(3, 6), 0.7f, 1.4f, Any(0.5f, 0.9f), Foam, n * 0.03f);
+                    Add(Kind.Spray, float_, (hull - float_) * 0.5f + Vector3.Up * Any(3, 6), 0.7f, 1.4f, Any(0.5f, 0.9f), Foam, n * 0.03f);
                 }
                 Add(Kind.Ring, sea, Vector3.Zero, 1, 8, 0.6f, Foam with { A = 0.7f }, more: 0.4f);
-                Add(Kind.Light, sea + Vector3.Up, Vector3.Zero, 7, 0, 0.7f, green * 0.35f);
+                Add(Kind.Light, sea + Vector3.Up, Vector3.Zero, 4, 0, 0.6f, green * 0.22f);
                 Glares(Glare.Cross, from + Vector3.Up, 2.2f, green, life: 0.3f);
                 return true;
             case "talon-charge":
                 // The young of the great bird spits three thin feathers of light, one after the other. Fly draws them on their way.
+                if (rounds.Length > 0 && rounds[0].From is { } beak) from = beak;
                 for (int n = 0; n < 3; n++) Add(Kind.Flash, from, way * (1.9f + 0.4f * n), 0.30f, 0, 0.07f, Turquoise, n * 0.05f);
                 Glares(Glare.Cross, from + way * 0.2f, 1.1f, Turquoise);
                 Add(Kind.Light, from, Vector3.Zero, 2.4f, 0, 0.16f, Turquoise * 0.35f);

@@ -132,7 +132,7 @@ internal sealed class StructForm<T> : Form<T> where T : struct
 /// </summary>
 internal sealed class LinkForm<T> : Form<T> where T : class?
 {
-    private enum Link : byte { None, Before, Origin, Table, New, NewNamed, Value }
+    private enum Link : byte { None, Before, Origin, Table, New, NewNamed, Value, Fixed }
 
     private static readonly bool _isValue = Fields.IsValueRecord(typeof(T));
     private Body? _usual;
@@ -143,6 +143,7 @@ internal sealed class LinkForm<T> : Form<T> where T : class?
         object? thing = value;
         if (thing == null) { pen.Byte((byte)Link.None); return; }
         if (pen.Origin?.Tables.TryGetValue(thing, out int number) == true) { pen.Byte((byte)Link.Table); pen.Int(number); return; }
+        if (_isValue && pen.Origin?.Fixed.TryGetValue(thing, out number) == true) { pen.Byte((byte)Link.Fixed); pen.Int(number); return; }
         if (_isValue) { pen.Byte((byte)Link.Value); Usual.Write(pen, thing); return; }
         if (pen.Met.TryGetValue(thing, out number)) { pen.Byte((byte)Link.Before); pen.Int(number); return; }
         pen.Met.Add(thing, pen.Met.Count);
@@ -189,6 +190,7 @@ internal sealed class LinkForm<T> : Form<T> where T : class?
         {
             case Link.None: value = null!; return;
             case Link.Table: value = Fitting(from.Origin?.TableAt(from.Int())); return;
+            case Link.Fixed: value = Fitting(from.Origin?.FixedAt(from.Int())); return;
             case Link.Before: value = Fitting(from.Int() is var before && (uint)before < (uint)from.Met.Count ? from.Met[before] : null); return;
             case Link.Value:
                 if (!_isValue) throw new BrokenSaveException($"A {typeof(T).Name} is no record");
@@ -233,7 +235,9 @@ internal sealed class LinkForm<T> : Form<T> where T : class?
 
     public override void Visit(Origin origin, ref T value)
     {
-        if (value == null || _isValue || !origin.Meet(value)) return;
+        if (value == null) return;
+        if (_isValue) { origin.Keep(value); return; }
+        if (!origin.Meet(value)) return;
         Body.Of(value.GetType()).Visit(origin, value);
     }
 }

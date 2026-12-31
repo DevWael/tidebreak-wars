@@ -2,6 +2,7 @@
 """Runs the game for tools/inspect.sh, several at once, and puts the pictures of each piece on one sheet.
 
   tools/inspect_sheets.py FOLDER [NAME ...] [--jobs=2] [--only=grass,sand,snow] [--missing] [--sheets]
+     --still: only from the front, from behind, from 205 m and twice from very near, and no sheets: a minute for four buildings
      --missing: only what has no pictures yet, to go on after a stop. --sheets: only the sheets, from pictures that are there
 """
 import csv, os, pathlib, subprocess, sys, time
@@ -20,13 +21,13 @@ pictures = folder / 'pictures'
 pictures.mkdir(parents=True, exist_ok=True)
 
 
-KINDS = ['front', 'behind', 'high', 'rest-1', 'rest-2', 'go-1', 'go-2', 'broken', 'night', 'night-high'] + [f'{k}-{n}' for k in ('shot', 'fall') for n in range(1, 6)]
+KINDS = ['front', 'behind', 'high', 'close-1', 'close-2', 'rest-1', 'rest-2', 'go-1', 'go-2', 'broken', 'night', 'night-high'] + [f'{k}-{n}' for k in ('shot', 'fall') for n in range(1, 6)]
 LAST = {'grass': 'broken', 'sand': 'sand', 'snow': 'snow'}
 
 
 def done(ground, name):
     """Whether everything of this piece is there. The last picture of a flight of pictures tells it."""
-    last = 'fall-5' if ground == 'grass' and units[name]['weapon'] == '' else 'go-2' if ground == 'grass' and units[name]['mover'] != 'fixed' else LAST[ground]
+    last = 'close-2' if ground == 'grass' and 'still' in options else 'fall-5' if ground == 'grass' and units[name]['weapon'] == '' else 'go-2' if ground == 'grass' and units[name]['mover'] != 'fixed' else LAST[ground]
     return (pictures / f'{name}-{last}.png').exists()
 
 
@@ -52,7 +53,7 @@ def run():
                 running = [r for r in running if r.poll() is None]
             running.append(subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 960x540x24', 'timeout', '-k', '5', os.environ.get('LIMIT', str(200 + 150 * len(who))), os.environ['GODOT'], '--path', str(root / 'game'),
                 '--audio-driver', 'Dummy', '--fixed-fps', '30', '--rendering-method', 'forward_plus', '--windowed', '--resolution', '960x540', '--',
-                f'--inspect={pictures}', '--rough', '--plain', '--quality=High', f'--ground={ground}', '--who=' + ','.join(who)], stdout=open(folder / f'log-{ground}-{number}.txt', 'w'), stderr=subprocess.STDOUT))
+                f'--inspect={pictures}', '--rough', '--plain', '--quality=High', f'--ground={ground}', '--who=' + ','.join(who), *(['--still=yes'] if 'still' in options else [])], stdout=open(folder / f'log-{ground}-{number}.txt', 'w'), stderr=subprocess.STDOUT))
         for one in running: one.wait()
 
 
@@ -97,5 +98,6 @@ def sheet(name):
 
 began = time.time()
 if 'sheets' not in options: run()
-for name in ids: sheet(name)
+if 'still' not in options:
+    for name in ids: sheet(name)
 print(f'{len(ids)} pieces in {time.time() - began:.0f} s')

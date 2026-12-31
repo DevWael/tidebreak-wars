@@ -47,7 +47,9 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         lit = low && Hud.Alarms.Lights(AlarmKind.Power);
         int spare = own.PowerMade - own.PowerUsed;
         string rest = $"{(spare < 0 ? "−" : "+")}{Math.Abs(spare)}"; // no text
-        Part(power, army - power, "ability", rest, Kit.Text, lit ? alarm : low ? Bad : Ink, "", Quiet, OfPower(own));
+        // Half the base stands still for it, so the whole field is red and not only a small number.
+        if (low) DrawRect(new Rect2(box.Position + new Vector2(power + 3, 5), new Vector2(army - power - 5, High - 10)), new Color(Kit.Alarm, lit ? 0.72f + 0.28f * Hud.Alarms.Beat : 0.72f));
+        Part(power, army - power, "ability", rest, low ? Kit.Title : Kit.Text, low ? Kit.Rest : Ink, "", Quiet, OfPower(own));
         Part(army, box.Size.X - army, "tank", $"{own.Supply:N0}", Kit.Text, Ink, "", Quiet, new Tip(T("Army"), T("Size of your army. There is no limit.")));
 
         void Part(float left, float wide, string icon, string value, int size, Color ink, string about, Color quiet, Tip tip, float line = 26)

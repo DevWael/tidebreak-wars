@@ -105,6 +105,7 @@ public partial class SelfTest
         await Frames(4);
         Check("too little power: the defences and the work have its sign", own.DefenceOut && menu.Slowed == 2, $"{own.DefenceOut} {menu.Slowed}");
         Shoot("power-low");
+        Check("and where the bar is nearly full the light ends with the glass", PowerBar.Least(1, 0.99f, 180) == 1 && PowerBar.Least(1, 0.5f, 280) is > 0.59f and < 0.61f && PowerBar.Least(0, 1, 180) == 0);
         battle.HideHud();
         await Frames(3);
         Check("it goes with the other panels", !bar.IsSeen);

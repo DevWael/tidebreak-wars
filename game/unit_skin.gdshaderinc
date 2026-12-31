@@ -30,3 +30,20 @@ vec3 bumped(vec3 normal, vec3 at, vec3 seen_at, vec3 slope) {
 	float all = dot(px, rx);
 	return normalize(abs(all) * normal - sign(all) * (hx * rx + hy * ry));
 }
+
+// Behind lit glass there is a room: how bright it is where one looks in. The look goes on behind the pane, as long as the room is deep, to a wall with
+// cupboards and pipes, so that all of it shifts when the camera moves. Only from how the place on the model and that in view change from point to point.
+float room_behind(vec3 at, vec3 way, vec3 seen_at, vec3 normal) {
+	vec3 px = dFdx(seen_at), py = dFdy(seen_at), look = normalize(seen_at);
+	float inwards = -dot(look, normal);
+	vec3 aside = look + inwards * normal;
+	float a = dot(px, px), b = dot(px, py), c = dot(py, py), p = dot(aside, px), q = dot(aside, py), all = max(a * c - b * b, 1e-12);
+	vec3 there = (dFdx(at) * (p * c - q * b) + dFdy(at) * (q * a - p * b)) / all / max(inwards, 0.25); // how far the look has moved aside when it is 1 m behind the pane
+	vec3 wall = at + there * 0.75, middle_ = at + there * 0.34;
+	float across = abs(way.x) > abs(way.z) ? wall.z : wall.x, post_ = abs(way.x) > abs(way.z) ? middle_.z : middle_.x;
+	float cell = floor(across / 0.42), luck = fract(sin(cell * 12.99) * 437.5), edge = abs(fract(across / 0.42) - 0.5) * 2.0;
+	float light = mix(0.20, 0.80, luck * luck) * mix(1.0, 0.45, smoothstep(0.80, 0.92, edge)); // cupboards, with gaps between them
+	light *= 1.0 - 0.5 * smoothstep(0.32, 0.38, fract(wall.y / 0.31 + luck)) * step(luck, 0.6); // shelves
+	light *= 1.0 - 0.65 * smoothstep(0.93, 0.97, abs(fract(post_ / 0.66 + 0.2) - 0.5) * 2.0); // posts half way in
+	return light * 0.6; // or it is brighter than the screen can show, and flat
+}

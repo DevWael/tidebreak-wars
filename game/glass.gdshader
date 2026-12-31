@@ -10,7 +10,10 @@ uniform vec4 sides[14];  // where each side looks, and how far it is from the mi
 uniform int count = 5;
 uniform vec3 size = vec3(1.0); // of the whole, for the light inside
 uniform vec3 drinks = vec3(0.42, 0.13, 0.08); // how much of each colour thick glass keeps for itself
+uniform float edge = 1.0; // how wide and bright the line is where two sides meet
 uniform float splits = 0.0; // how strongly the light inside comes apart into its colours
+uniform vec4 heads[2]; // of a canopy: where the heads of its crew are, and how large
+uniform int crew = 0; // 0: a solid piece of glass. Else a thin shell with so many people in it
 uniform vec3 stands = vec3(0.0, 1.0, 0.0); // the line around which that light turns
 
 varying vec3 body;
@@ -63,6 +66,41 @@ float leaves(vec3 from, vec3 way, out vec3 side) {
 	return min(best, 20.0);
 }
 
+// How far a look goes until it meets a ball, or -1.
+float ball(vec3 from, vec3 way, vec3 at, float large) {
+	vec3 to = at - from;
+	float near = dot(to, way), off = dot(to, to) - near * near;
+	return near < 0.0 || off > large * large ? -1.0 : near - sqrt(large * large - off);
+}
+
+// Who sits behind a thin shell: a helmet with a dark visor, shoulders in olive with the paint of the side, the seat, and light from the instruments.
+vec3 inside(vec3 from, vec3 way, out bool met) {
+	vec3 lamp = normalize(vec3(0.45, 0.62, 0.64) * turn), side;
+	float best = leaves(from, way, side), day = mix(1.0, 0.10, night.x);
+	vec3 there = from + way * best, seen = vec3(0.0);
+	met = there.y < -size.y * 0.72 || side.y < -0.5;
+	if (met) seen = vec3(0.030, 0.034, 0.038) * day + inner * 0.10 * smoothstep(-0.2, 1.0, there.z / size.z) * mix(0.5, 1.3, night.x);
+	for (int n = 0; n < 2; n++) {
+		if (n >= crew) break;
+		vec3 head = heads[n].xyz;
+		float r = heads[n].w, t = ball(from, way, head - vec3(0.0, r * 2.35, r * 0.4), r * 1.75);
+		if (t > 0.0 && t < best) {
+			vec3 p = from + way * t, w = normalize(p - head + vec3(0.0, r * 2.35, r * 0.4));
+			best = t; met = true;
+			seen = mix(vec3(0.10, 0.115, 0.075), inner * 0.35, step(0.55, abs(w.x))) * (0.35 + 0.85 * max(0.0, dot(w, lamp))) * day;
+		}
+		t = ball(from, way, head, r);
+		if (t > 0.0 && t < best) {
+			vec3 w = normalize(from + way * t - head);
+			best = t; met = true;
+			float visor = smoothstep(0.42, 0.50, w.z) * smoothstep(0.62, 0.50, w.y) * smoothstep(-0.55, -0.45, w.y);
+			vec3 paint = mix(vec3(0.62, 0.63, 0.60), inner * 0.6, step(abs(w.x), 0.16) * step(0.2, w.y));
+			seen = mix(paint, vec3(0.02, 0.025, 0.035), visor) * (0.32 + 0.85 * max(0.0, dot(w, lamp))) * day + visor * vec3(0.7, 0.62, 0.45) * pow(max(0.0, dot(reflect(way, w), lamp)), 30.0) * day;
+		}
+	}
+	return seen;
+}
+
 void fragment() {
 	vec3 way = normalize(body - eye), side = normalize(facing);
 	if (dot(way, side) > 0.0) side = -side;
@@ -83,6 +121,12 @@ void fragment() {
 	if (dot(blue, blue) < 0.01) blue = mix(plain, -end, 0.3);
 	through = vec3(around_(red).r, around_(plain).g, around_(blue).b);
 	through *= exp(-(first + (kept ? second : 0.0)) * drinks); // thick glass has a colour
+	if (crew > 0) {
+		bool met;
+		vec3 seen = inside(from, way, met);
+		through = (met ? seen : around_(way)) * exp(-0.45 * drinks);
+		mirror = 0.04 + 0.70 * pow(1.0 - straight, 4.0);
+	}
 	// The light inside: a core, and a sheet that turns around it.
 	vec3 axis = normalize(stands), wide = normalize(cross(axis, axis.y > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0))), deep = cross(axis, wide);
 	float round_ = TIME * 0.55 + told.y;
@@ -98,7 +142,7 @@ void fragment() {
 		in_ += ((core * 0.55 + leaf * 0.30 + 0.07 + 0.14 * night.x) * inner + fan * 1.15) * first / 6.0;
 	}
 	float pulse = 0.86 + 0.14 * sin(TIME * 2.3 + told.y * 3.0);
-	in_ *= told.x * pulse * mix(1.15, 1.5, night.x) / reach * 2.2;
+	in_ *= (crew > 0 ? 0.03 : 1.0) * told.x * pulse * mix(1.15, 1.5, night.x) / reach * 2.2;
 	// A thin bright line where two sides meet.
 	float rim = 1e3;
 	for (int n = 0; n < 14; n++) {
@@ -106,8 +150,9 @@ void fragment() {
 		float d = sides[n].w - dot(sides[n].xyz, body);
 		if (dot(sides[n].xyz, normalize(facing)) < 0.999) rim = min(rim, d);
 	}
-	float line = smoothstep(0.045 + fwidth(rim), 0.012, rim);
-	vec3 whole_ = mix(through, skin, mirror) + in_ + line * (vec3(0.42, 0.52, 0.58) * mix(1.0, 0.1, night.x) + inner * 0.35 * told.x);
+	float line = smoothstep(0.045 * edge + fwidth(rim), 0.012 * edge, rim) * min(1.0, edge * 1.6);
+	vec3 whole_ = mix(through, skin, mirror) + in_ + line * (crew > 0 ? 0.0 : 1.0) * (vec3(0.42, 0.52, 0.58) * mix(1.0, 0.1, night.x) + inner * 0.35 * told.x);
+	if (crew > 0) whole_ = mix(whole_, vec3(0.045, 0.048, 0.052) * mix(1.0, 0.12, night.x), smoothstep(0.034, 0.020, rim)); // its frame
 	whole_ = mix(whole_ * under_cloud, vec3(0.012), told.z * 0.85);
 	ALBEDO = vec3(0.0);
 	SPECULAR = 0.55;

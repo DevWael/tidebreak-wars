@@ -140,6 +140,8 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 
 **A picture that is loaded again and again.** `SwapGCHandleForType: Handle is not initialized` came twice in one run of `kinds`, from the small pictures in the window of the rules. Each time it opened they were loaded, and nobody in C# held them. The engine still had the picture and handed it out again, most likely in the moment in which the clean-up was letting go of the C# side. `Handed.Picture` keeps them now: small ones for good, and the last 6 large ones. The pages ask only there. It could not be made to happen on purpose: 2,443 openings of the rules with `--sweep` and one whole run of `kinds --sweep` showed nothing before the change either. So the cause is read from the stack and not proven. `--only=cleanup --again=rules,help --seconds=80` opens the same pages again and again.
 
+**A picture that is let go beside the drawing.** `FreeGCHandle: Handle is not initialized` came once, in `languages2` on the last page of a war together. The picture of the victory was unpacked beside the drawing, handed over there and let go there at once. A picture from another thread goes into a queue of the engine first (surely in the test's drawing with OpenGL), and the main thread lets go of it later: both at the same moment. `Handed.Leave` lets go of it on the main thread. It was the only place of this kind. The cause is read from the stack and the code; it did not happen again on purpose.
+
 **The library of the engine is shipped with two repairs.** The first: GodotSharp 4.8 passes the address of a field inside a C# object when it gives back a list, a table, a name or a path, and does not hold the object in its place. The clean-up may move it at that moment. The engine then gives back what belongs to somebody else, and the program dies there or later: once in the sound thread, on a name that was damaged. It can happen everywhere, very rarely. `src/Holder/Library.cs` changes these five methods in the `GodotSharp.dll` of an export, so that the value lies in a local variable first. `tools/publish_check.sh` looks for it. 
 
 The five methods are `Dispose` of `godot_array`, `godot_dictionary`, `godot_node_path`, `godot_string_name` and `godot_variant` in `Godot.NativeInterop`. For a list, and in the same way for the others:
@@ -182,6 +184,18 @@ One run with both repairs died all the same, the first time that it opened a rep
     $GODOT --headless --path game -- --selftest --only=cleanup --seconds=50 --lists    # dies soon without the repair
 
 On a Mac this was not tried. No exported game was started.
+
+**"Disposable not registered", signal 6 or 11** (part `cleanup`, twice on December 31, 2026) is this same fault and none of the game. Both times the test ran on Godot as it comes. A list is given back while the clean-up moves it. The engine then reads and changes what lies at the old address by now. What was hit differs each time, most likely: when it is the register of the lists, the next list is not found in it and the program ends with these words; otherwise it dies without any. `tools/library_test.sh` shows both in an empty project:
+
+| 30 runs of 20 s each, in turns | Died |
+| --- | --- |
+| Godot 4.8 as it comes | 12: 3 by signal 6, 9 by signal 11 |
+| With the repair that players get | 0 |
+
+- **Players have the repair** in every export, and `tools/publish_check.sh` refuses one without it.
+- **The tests had not.** `tools/parts.py`, and with it `tools/test_all.sh`, now makes a repaired copy of Godot once (217 MB in `~/.cache/tidebreak`) and uses that. `AS_IT_COMES=1` takes Godot as it is. `tools/selftest.sh` alone, all tools for pictures and everything on a Mac still do.
+- **A game started from the checkout on a Mac can still die of it.** The copy above is the remedy, once somebody has tried it there.
+- **After an update of Godot:** `tools/library_test.sh 30`. When none dies, the repair can go.
 
 **"The caller thread can't call propagate_notification() on /root"** in a report means that the program was dying already: the engine tells the whole tree of it from the thread that failed. Look for the cause elsewhere.
 

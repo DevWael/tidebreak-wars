@@ -260,6 +260,7 @@ void fragment() {
 	// Only the paint of a sign is there. Soot and oil thin out in grains as large as those of the skin.
 	if (sign_.a < 0.5 + 1.7 * (fine_skin.b - 0.42)) discard;
 #endif
+	if (near_ > 0.0 && made == 7 && known && colour.a > 0.2 && colour.r > 1.25 * colour.b) colour.rgb *= mix(1.0, room_behind(body * size, facing, VERTEX, normalize(NORMAL)) * min(0.30 / (colour.a * colour.a), 1.0), near_); // lit windows have a room
 	float links = 1.0;
 	if (ran > -0.5) {
 		// The links run around: where one is on its way follows from the direction in which the belt looks there.
@@ -307,14 +308,17 @@ void fragment() {
 		painted = mix(coat, mark, trim) * mix(1.15, (1.42 + 0.16 * trim) * mix(1.40, 1.0, smoothstep(0.05, 0.22, dot(team, vec3(0.3, 0.6, 0.1)))), far); // dark paint is lifted from afar, or it sinks into burnt ground
 	}
 	painted *= links * mix(1.0, mix(0.70, 1.14, smoothstep(-0.1, 0.8, facing.y)) * mix(0.42, 1.0, smoothstep(0.1, 1.7, body.y)), far); // light on what the sky sees and shade on the sides: so one hull ends where the next begins
+	// From near rubber is black, and bare iron cool and a little lighter than the brown of the dirt, so that tyre, rim, deck and gun part from each other.
+	if (known && !sign_here && made == 5) painted = mix(painted, vec3(0.80, 0.86, 0.94) * dot(painted, vec3(0.3, 0.6, 0.1)), 1.0 - far);
+	if (known && !sign_here && made == 2) painted = mix(painted, mix(painted, vec3(0.94, 1.0, 1.10) * dot(painted, vec3(0.3, 0.6, 0.1)), 0.5) * 1.22 + vec3(0.010, 0.011, 0.013), 1.0 - far);
 	float glows = 0.0, chipped = 0.0;
 	if (near_ > 0.0 || wear > 0.0 || sign_here) {
 		float tone = (fine_skin.a - 0.5) * near_;
 		painted *= 1.0 + tone * (made == 1 || sign_here ? 1.5 : made == 6 ? 0.7 : 2.0);
 		// The crew's paint is thinner than that of the works, and goes with it.
 		if (sign_here) painted = sign_.rgb * 0.80 * (1.0 + 1.5 * tone);
-		// Edges, steps and where hands go lose their paint: first down to the primer, then to the steel.
-		float from = mix(0.80, 0.24, wear), soft = 0.02 + 0.10 * (1.0 - near_);
+		// Edges, steps and where hands go lose their paint, and the middle of a plate hardly any: first down to the primer, then to the steel.
+		float from = mix(0.84, 0.20, smoothstep(0.08, 0.85, wear)), soft = 0.02 + 0.10 * (1.0 - near_);
 		chipped = paint_here ? mix(wear * wear * 0.40 * (1.0 - 0.9 * smoothstep(0.04, 0.38, far)), smoothstep(from - soft, from + soft, fine_skin.b), near_) : 0.0;
 		float primer = paint_here ? smoothstep(from - 0.10, from - 0.06, fine_skin.b) * near_ * smoothstep(0.05, 0.3, wear + trim * 0.0) : 0.0;
 		painted = mix(painted, vec3(0.082, 0.042, 0.029), 0.75 * primer);
@@ -353,7 +357,7 @@ void fragment() {
 		painted = mix(painted, dead * mix(1.0, 1.05, far), burnt);
 	}
 	vec2 coated = vec2(0.0); // how much the dirt takes the shine away, and how much the water gives
-	if (burnt < 0.99 && dot(dirt, vec4(1.0)) > 0.0) painted = dirtied(painted, body * size, facing, dirt, soaked, one_of, max(trim, min(4.0 * colour.a, 1.0)), far, body.z / max(half_way, 1.0), ran > -0.5, 1.0 - burnt, coated);
+	if (burnt < 0.99 && dot(dirt, vec4(1.0)) > 0.0) painted = dirtied(painted, body * size, facing, dirt * vec4(vec3(known && made == 5 ? 1.0 - 0.92 * smoothstep(0.55, 0.9, abs(facing.x)) * (1.0 - far) : 1.0), 1.0), soaked, one_of, max(trim, min(4.0 * colour.a, 1.0)), far, body.z / max(half_way, 1.0), ran > -0.5, 1.0 - burnt, coated); // the wall of a tyre wipes clean, its tread does not
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * 0.42);
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);

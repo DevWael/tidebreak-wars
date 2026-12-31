@@ -40,6 +40,7 @@ def lamps(name):
         place = u * a + v * b + w * c
         lit = (colour[:, 3] > 0.06) & (area > 0.004)
         if more is not None: lit &= np.round(more[faces[:, 0], 0]) == 0   # what turns has no fixed place
+        if more is not None: lit &= np.round((more[faces[:, 0], 1] % 0.5) * 32) < 13   # a sign has its place in another picture
         found.append(np.column_stack([place, normal, (colour[:, :3] ** 2.2) * colour[:, 3:4], area * colour[:, 3] / 4])[lit])
     found = np.concatenate(found)
     if not len(found): return []

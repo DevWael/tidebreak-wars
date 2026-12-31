@@ -177,6 +177,7 @@ public sealed partial class RouteForecast(World world, int player = -1)
         if (last < 0) return;
         RouteLeg leg = legs[last];
         if (leg.Kind == OrderKind.Patrol || leg.Blind || legs[^1].Kind is OrderKind.Patrol or OrderKind.Escort) return; // it does not stay there
+        if (type.Mover == Mover.Foot) return; // soldiers swim
         var points = leg.Points.ToArray();
         for (int n = points.Length - 1; n >= 0 && world.IsTrap(team, type.Index, points[n].Cell, leg.Arrive); n--)
             if (points[n].Risk == Risk.None) points[n] = points[n] with { Risk = Risk.NoWayBack };

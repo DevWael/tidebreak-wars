@@ -1,15 +1,5 @@
-A gate with two ovens. It is not meant for passing through.
+For {fire-gate.cost} you get flames that kill a squad of [[Riflemen]] in about three seconds. The flames reach only {fire-gate.range}, so everything depends on where you put it. A ramp, a gap between rocks or the space just behind a corner is right, because soldiers have to come close there before they can see it.
 
-## What it is
+On open ground a [[Missile Team]] simply shoots it from {missile-team.range}. Tanks do the same, and even up close the fire does little to them. In test matches between computers, which build it in about seven matches out of ten, it destroyed only a fifth of its price.
 
-Cheap and short: flames up to {fire-gate.range}. For soldiers it is the end of the way.
-
-## How to use it
-
-- On a ramp, in a street, between two rocks.
-- Behind a corner, so nobody shoots at it from far away.
-- Two beside each other close a road.
-
-## What beats it and what it beats
-
-Soldiers. Tanks and artillery shoot at it from where it is only warm.
+It needs no power and pairs well with a [[Pillbox]], which has the opposite problem with soldiers.

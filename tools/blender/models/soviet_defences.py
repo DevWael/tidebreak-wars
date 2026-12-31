@@ -258,7 +258,7 @@ def storm_coil():
         with m.only(0, 2), m.same("rib"):
             m.box([0, 1.85, -0.08], [0.62, 2.75, 0.75], "rawcast", taper=(0.85, 0.75), shift=(0, -0.1), bevel=0.06)
         t = k * TURN / 8
-        m.place(2.93 * np.sin(t), 0, 2.93 * np.cos(t), t, -0.08)
+        m.place(3.06 * np.sin(t), 0, 3.06 * np.cos(t), t, -0.08)
         so.window(m, 0, 1.3, 0.95, 1.5, "stormpane")
     m.place()
     # The coil. Its turns are so thick that one can count them from far above.
@@ -440,6 +440,7 @@ def winter_tower():
             m.tube([1.90, 9.0, -0.05], [2.08, 9.0, -0.05], 0.34, "brassy", 10)
     m.place(0, 9.02, 0, 0, TURN / 4 - 0.12)
     spun(m, [0, 0, 0], [(0.45, -2.35), (1.10, -2.15), (1.46, -1.55), (1.50, -1.3), (1.50, 0.75), (1.50, 0.95), (1.60, 1.25), (1.92, 2.45), (1.92, 2.70), (1.72, 2.70)], ["ironplate", "team", "team", "team", "ironplate", "ironplate", "team", "team", "snowfield"], 18, (0, 2, 4, 5, 7, 9), 12)
+    m.lathe([0, 0, 0], [(0.02, -2.52), (0.26, -2.48), (0.47, -2.33)], "ironplate", 18)    # it is closed behind
     m.lathe([0, 0, 0], [(1.72, 2.70), (1.15, 1.75), (0.62, 1.2)], "coldlight", 18)
     m.lathe([0, 0, 0], [(0.62, 1.2), (0.5, 1.75), (0.02, 2.25)], "ironplate", 10)
     with m.only(0, 2):

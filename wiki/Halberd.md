@@ -4,70 +4,53 @@
 <tr><th colspan="2">Halberd</th></tr>
 <tr><td colspan="2"><img src="images/card-halberd.webp" width="310" alt="Halberd"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>1,100</td></tr>
-<tr><td><b>Time</b></td><td>16 s</td></tr>
-<tr><td><b>Strength</b></td><td>1,200, heavy</td></tr>
+<tr><td><b>Cost</b></td><td>1,100</td></tr>
+<tr><td><b>Build time</b></td><td>16 s</td></tr>
+<tr><td><b>Health</b></td><td>1,200, heavy</td></tr>
 <tr><td><b>Speed</b></td><td>6.5 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>85 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Lance cannon<br>reaches 55 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Lance cannon<br>range 55 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**The main tank of NATO: strong in most fights, and the one you will build most.**
+This is NATO's main tank, and every NATO country has it except [Germany](Germany), which builds the [Panther](Panther) instead. It does best against tanks and is nearly as good against vehicles and ships. You can recognise it by the blue rings of light around its long gun.
 
-## What it is
+## Halberd or Bulwark
 
-The Halberd is a heavy tank with six road wheels on each side, a low turret and one long gun with blue rings of light around it. The rings belong to the lance cannon: it does not throw a shell, it throws a bolt of light, and the bolt is at the target almost at once.
+One against one, up close, the [Bulwark](Bulwark) wins. It has 1,850 health to your 1,200, does slightly more damage, and costs 1,250 to your 1,100. Your three metres of extra range don't change that, but Lock Down does.
 
-The crews like to say that no two old Halberds look the same, and they paint numbers on theirs to prove it.
+## Ability
 
-The first Halberds were built for dry hills. The sea was nobody's plan. The crews still tell each other how long an engine runs with water in it, and the answer is always the same: not long enough.
+Lock Down fixes the tank in place and takes its range from 55 m to 77 m. Bulwarks have to drive through more than 20 metres of fire before they can shoot back.
 
-- Drives over enemy soldiers
+It also outranges a [Pillbox](Pillbox) or a [Sentinel Turret](Sentinel-Turret), so a few locked Halberds can take those apart for free. Don't try it on a [Siege Mortar](Siege-Mortar), a [Pharos](Pharos) or a [Firework Battery](Firework-Battery), which all reach further.
 
-## Its special ability
-
-**Lock Down** (key **F**). +40% range but cannot move. It stays on until you press the key again.
-
-Needs 2 s to begin; ready again after 2 s.
+Locking takes two seconds, and so does getting moving again. A locked tank won't leave when the sea comes in. If you've parked on low ground, unlock before the water arrives or you'll lose it.
 
 <br clear="right">
 
-![Halberd from near](images/near-halberd.webp)
+![Halberd up close](images/near-halberd.webp)
 
-## The plan
+## What to watch out for
 
-![Halberd from the side, the front and above](images/plan-halberd.webp)
+A squad of rocket soldiers such as the [Grenadiers](Grenadiers) costs only 300, and the lance cannon isn't much good against people. Bring two or three squads of [Riflemen](Riflemen), or run the rocket squads over if they're in the open. With a [Lightkeeper](Lightkeeper) in the group, most rockets are shot down before they land.
 
-## How to use it
-
-- Keep three or more together. One tank alone is a gift for soldiers with missiles.
-- Shoot from as far as you can. It reaches 55 m, a little further than the [Bulwark](Bulwark) of the other side.
-- Standing still in a good place? Press the key of the ability. It reaches much further then, but it needs a moment to begin and a moment to leave.
-- Drive over soldiers. It needs no shot for that.
+Pull damaged tanks out early. The [War Hangar](War-Hangar) repairs any vehicle parked next to it for nothing.
 
 ![Halberd in battle](images/battle-halberd.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Tanks, vehicles, ships | Missile soldiers |
+**Lock Down** (key **F**): +40% range but cannot move. It stays on until you press the key again. Takes 2 s to set up; can be used again after 2 s.
 
-Soldiers with missiles are its real enemy: a [squad with rockets](Grenadiers) costs 300, a Halberd 1,100. Its own gun is poor against people, so take [Riflemen](Riflemen) along, or drive over them. Bombers and mines are the other two ways to lose it. Against tanks, vehicles and ships it is good from any side.
+**Strong against:** tanks, vehicles, ships  
+**Weak against:** missile soldiers
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Lance cannon | 36 | 48 | **60** | 48 | 48 |
+| Lance cannon | 36 | 48 | **60** | 48 | **60** |
 
-## At low and at high water
+- Can crush enemy soldiers
 
-Low water is its time. The short ways over the low ground are open, and tanks drive straight across. When the sea comes, it drowns on low ground, so look at the clock before you send it. On high ground it stays useful all the time and shoots at ships from the shore.
-
-## Good together with
-
-- [Riflemen](Riflemen) keep soldiers with missiles away.
-- [Lightkeeper](Lightkeeper) shoots down the missiles that still come.
-- [Engineers](Engineers) repair it between two fights, and so does the [War Hangar](War-Hangar).
-- [Gull Drone](Gull-Drone) sees the target first. The gun reaches further than the crew likes to drive.
+![Halberd from the side, the front and above](images/plan-halberd.webp)

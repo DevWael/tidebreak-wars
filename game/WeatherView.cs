@@ -21,7 +21,7 @@ public sealed partial class WeatherView : Node3D
 
     private static readonly Dictionary<WeatherKind, Look> Looks = new()
     {
-        [WeatherKind.Fog] = new(new Color(0.50f, 0.56f, 0.60f), 0.66f, 1, 0.45f, new Color("dfe9ee"), 0.12f, 5, 0.22f, 0.80f),
+        [WeatherKind.Fog] = new(new Color(0.50f, 0.56f, 0.60f), 0.60f, 0.55f, 0.45f, new Color("dfe9ee"), 0.12f, 5, 0.22f, 0.80f),
         [WeatherKind.Rain] = new(new Color(0.20f, 0.25f, 0.29f), 0.20f, 0.8f, 0.55f, new Color("b9cbdc"), 0.55f, 13, 0.20f, 0.84f),
         [WeatherKind.Snow] = new(new Color(0.58f, 0.64f, 0.71f), 0.26f, 0.85f, 0.48f, new Color("d3e2f2"), 0.75f, 17, 0.20f, 0.80f),
         [WeatherKind.Sand] = new(new Color(0.46f, 0.255f, 0.105f), 0.74f, 1.5f, 0.60f, new Color("ffb066"), 1, 26, 0.26f, 0.92f),
@@ -48,6 +48,10 @@ public sealed partial class WeatherView : Node3D
     /// </summary>
     public static readonly (WeatherKind Kind, int Seconds, bool Before)[] Wanted = [.. (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--weather="))?[10..] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(':')).Select(w => (Enum.Parse<WeatherKind>(w[0]), w[1].ToInt(), w.Length > 2))];
     public static int Shows { get; set; }
+    /// <summary>Development only: with --goes=20 it does not stand still, but begins 20 seconds after the first picture.</summary>
+    private static readonly int ComesIn = Wanted.Length > 0 && OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--goes=")) is { } goes ? goes[7..].ToInt() : 0;
+    private int _goes = -1;
+
     private static (WeatherKind Kind, int Seconds, bool Before)? Held => Forced ?? (Wanted.Length > 0 ? Wanted[Shows] : null);
     /// <summary>For the speed test: this weather, whatever the match has.</summary>
     public static (WeatherKind Kind, int Seconds, bool Before)? Forced { get; set; }
@@ -135,6 +139,7 @@ public sealed partial class WeatherView : Node3D
     public void Show(float tick, Vector3 focus, float zoom, float level, float delta)
     {
         Thunders = false;
+        (Face, Strikes) = (null, -1);
         Falls = default;
         if (!Any) { if (_shown) { (_shown, _pieces.Visible, Now) = (false, false, default); Clear(); _terrain.Darken(0, Colors.White, 1, 0); } return; }
         if (!_shown) { _shown = true; RenderingServer.GlobalShaderParameterSet(Telling.Name("cloud_map"), GD.Load<Texture2D>("res://assets/terrain/clouds.webp")); } // a mission can call it in the middle
@@ -144,7 +149,8 @@ public sealed partial class WeatherView : Node3D
         int next = _clock.NextAt((int)tick);
         if (next < 0) next = _clock.Spells.Length;
         Spell spell = next < _clock.Spells.Length ? _clock.Spells[next] : default, old = next > 0 ? _clock.Spells[next - 1] : default;
-        if (Held is { } held)
+        if (ComesIn > 0) (spell, old) = (new Spell(Wanted[0].Kind, _goes < 0 ? _goes = (int)tick + ComesIn * (int)second : _goes, int.MaxValue / 2), default);
+        else if (Held is { } held)
             (spell, old) = (held.Seconds >= 0 ? new Spell(held.Kind, (int)tick - held.Seconds * (held.Before ? -1 : 1) * (int)second, int.MaxValue / 2) : new Spell(held.Kind, (int)tick + (held.Seconds - 150) * (int)second, (int)tick + held.Seconds * (int)second), default);
         else if (spell.Kind == WeatherKind.Clear || spell.From - tick > (Comes + 5) * second) (spell, old) = (old, default);
         if (Wall != null) (spell, old) = (new Spell(WeatherKind.Sand, (int)(tick - 60 * second), int.MaxValue / 2), default);
@@ -164,6 +170,7 @@ public sealed partial class WeatherView : Node3D
         float front = Mathf.Lerp(from, to, Mathf.Clamp((since + Comes) / (Comes + 4), 0, 1)), back = Mathf.Lerp(from, to, Mathf.Clamp((gone + 4) / Goes, 0, 1));
         if (since < -Comes || spell.Kind == WeatherKind.Clear) front = from - 1000;
         if (Wall is { } wall) (way, front, back) = (wall.Way, wall.Front + 70, wall.Back); // the haze reaches up to the clouds of its face
+        else if (spell.Kind is WeatherKind.Rain or WeatherKind.Snow or WeatherKind.Sand && since > -Comes && since < 4) Face = (way, front);
         float along = new Vector2(focus.X, focus.Z).Dot(way), here = Smooth(front, front - 1.6f * Edge, along) * Smooth(back - 1.6f * Edge, back, along);
         if (Wall != null) sand = 0.75f * Smooth(front - 40, front - 260, along) * Smooth(back - 700, back - 200, along);
         bool calm = Video.Get(Setting.Weather) == 0;
@@ -205,9 +212,15 @@ public sealed partial class WeatherView : Node3D
         float at = spell.From / (float)Tide.TicksPerSecond + n * every + 2 + _luck.When * 10, age = now - at, late = 0.8f + 2.5f * _luck.Late;
         if (_luck.Any < 0.25f) return;
         if (age is >= 0 and < 0.7f) Flash = strength * (Settings.Has(Habit.BrightFlashes) ? 1 : 0.25f) * (Mathf.Exp(-age / 0.09f) + 0.6f * Mathf.Exp(-Math.Abs(age - 0.24f) / 0.05f));
+        if (age is >= 0 and < 0.7f && _struck != (spell.From, n)) (_struck, Strikes) = ((spell.From, n), spell.From + n * 977);
         if (age >= late && age < late + 1 && _heard != (spell.From, n)) (_heard, Thunders) = ((spell.From, n), true);
     }
 
+    /// <summary>The face of rain, snow or sand while it goes over the map: its way, and how far along that way it is, in m.</summary>
+    internal (Vector2 Way, float At)? Face { get; private set; }
+    /// <summary>A lightning of the weather has begun: a number that says where it goes down, else -1.</summary>
+    internal int Strikes { get; private set; } = -1;
+    private (int, int) _struck;
     private (int, int) _heard, _rolled = (-1, -1);
     private (float When, float Late, float Any) _luck;
 

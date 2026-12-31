@@ -27,18 +27,18 @@ def soiled(s, colour, much=1.0):
     y = s.P[..., 1] / 1.65    # in m of the model
     blot, fine = noise(s.P, 0.13, 19), noise(s.P, 0.035, 20, 2)
     foot = smooth(0.74, 0.12, y + 0.34 * (blot - 0.5) + 0.05 * (fine - 0.5)) # it climbs unevenly, and its edge is soft
-    knee = np.exp(-((y - 0.50) / 0.085) ** 2) * smooth(-0.2, 0.7, s.N[2]) * smooth(0.25, 0.60, blot)
-    mud = np.clip(0.80 * foot + 0.60 * knee, 0, 0.85) * much
+    knee = np.exp(-((y - 0.50) / 0.085) ** 2) * smooth(-0.2, 0.7, s.N[2]) * smooth(0.20, 0.50, blot)
+    mud = np.clip(0.90 * foot + 0.88 * knee, 0, 0.90) * much
     dust = smooth(0.52, 0.74, noise(s.P, 0.24, 21)) * 0.20 * much
     colour = colour * (1 - dust[..., None]) + DUST * colour.mean(-1, keepdims=True) * 1.5 * dust[..., None]
     return colour * (1 - mud[..., None]) + (MUD * (0.8 + 0.5 * fine)[..., None]) * mud[..., None], mud
 
 
-def cloth(s, base, weave=0.13, fold=0.24):
+def cloth(s, base, weave=0.13, fold=0.36):
     big = noise(s.P * [1, 0.6, 1], 0.20, 33) - 0.5
     fine = noise(s.P, 0.018, 34, 1) - 0.5
     worn = smooth(0.12, 0.50, s.rim) * smooth(0.3, 0.6, noise(s.P, 0.08, 35))    # ridges of folds are rubbed pale, hollows stay dark
-    colour = np.array(base) * (1 + fold * big + weave * fine + 0.20 * worn - 0.16 * smooth(0.10, 0.55, s.deep))[..., None]
+    colour = np.array(base) * (1 + fold * big + weave * fine + 0.30 * worn - 0.58 * smooth(0.06, 0.42, s.deep))[..., None]
     colour, _ = soiled(s, colour)
     return colour, 0.93, 0.0, 0, 0.0030 * fine
 
@@ -134,6 +134,7 @@ WORN = dict(
     glove=(leather, (0.17, 0.165, 0.165)), glove_brown=(leather, (0.29, 0.165, 0.085)), boots=(leather, (0.20, 0.175, 0.155)), boots_black=(leather, (0.088, 0.078, 0.074)), boots_brown=(leather, (0.27, 0.155, 0.080)),
     leather=(leather, (0.36, 0.195, 0.090)), leather_dark=(leather, (0.17, 0.095, 0.055)), wet_leather=(leather, (0.235, 0.215, 0.135)), leather_red=(leather, (0.36, 0.085, 0.060)),
     gunmetal=(metal, (0.185, 0.195, 0.215), 0.40, 0.6), gun_black=(metal, (0.085, 0.09, 0.10), 0.45, 0.45), steel=(metal, (0.52, 0.53, 0.54), 0.36), warm_steel=(metal, (0.37, 0.335, 0.30), 0.42), brass=(metal, (0.80, 0.55, 0.20), 0.30), copper=(metal, (0.72, 0.36, 0.18), 0.34),
+    safety=(shell, (0.98, 0.70, 0.06), 0.42),
     olive=(hard, (0.275, 0.29, 0.165), 0.60), warhead=(hard, (0.62, 0.17, 0.08), 0.5), bone=(hard, (0.84, 0.78, 0.64), 0.6), plastic=(hard, (0.70, 0.73, 0.76), 0.5),
     fur=(fur, (0.42, 0.33, 0.235)), fur_pale=(fur, (0.80, 0.76, 0.70)), fur_fox=(fur, (0.60, 0.40, 0.22)), hair_gold=(fur, (0.74, 0.52, 0.24)), fur_dark=(fur, (0.20, 0.14, 0.095)), leaf=(fur, (0.23, 0.255, 0.115)), leaf_dry=(fur, (0.43, 0.36, 0.18)), rope_tan=(fur, (0.56, 0.44, 0.27)),
     timber=(grain, (0.44, 0.245, 0.105)), timber_red=(grain, (0.46, 0.13, 0.065)), timber_pale=(grain, (0.62, 0.45, 0.25)),

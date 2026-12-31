@@ -208,7 +208,8 @@ public sealed class Vision(Sightlines land)
     private (int Since, bool Rests)[] _calm = []; // for each eye: the tick in which it last saw something else, and whether its view is in _rest
     private readonly List<(int Top, int Rows, int Left, int Span)> _holes = []; // where one of them has looked away since the last Combine
 
-    private readonly List<Eye> _eyes = [];
+    private readonly List<Eye> _eyes = []; // not saved: whoever stands somewhere looks again in the next tick, and a large match has some ten thousand of them
+    private readonly List<(int Number, Eye Eye)> _lamps = []; // those of them that shine where nobody stands, and look only once
     private readonly ulong[] _seen = new ulong[land.High * land.Words], _found = new ulong[land.High * land.Words];
     private readonly int[] _left = new int[land.Cells];
     private bool _changed = true;           // an eye has moved, opened or closed since the last Combine
@@ -239,11 +240,13 @@ public sealed class Vision(Sightlines land)
     /// <summary>Opens an eye, or moves it.</summary>
     /// <param name="eye">Any small number; the same one moves the same eye.</param>
     /// <param name="height">Height of the eye itself, in mm.</param>
-    public void Look(int eye, int x, int y, int height, int reach)
+    /// <param name="lamp">Nobody moves it again: it goes into a save as it is.</param>
+    public void Look(int eye, int x, int y, int height, int reach, bool lamp = false)
     {
         while (_eyes.Count <= eye) _eyes.Add(new Eye());
         if (_calm.Length <= eye) Array.Resize(ref _calm, eye * 2 + 16);
         Eye e = _eyes[eye];
+        if (lamp && !_lamps.Exists(l => l.Number == eye)) _lamps.Add((eye, e));
         int cell = land.CellAt(x, y), limit = Sightlines.HalfMetres(Math.Min(height, 1_000_000) + Sightlines.SeesUp);
         if (e.Cell == cell && e.Reach == reach && e.Version != land.Version && land.IsAsBefore(e.Version, cell, Math.Min(reach / Sightlines.CellSize, Sightlines.Border))) e.Version = land.Version;
         if (e.Open && e.Cell == cell && e.Limit == limit && e.Reach == reach && e.Version == land.Version) return;
@@ -262,6 +265,29 @@ public sealed class Vision(Sightlines land)
         Wake(eye);
         _eyes[eye].Open = false;
         _changed = true;
+    }
+
+    private int _turns, _ownTurns; // how often all were put together, once saved and once not: they differ after loading
+
+    /// <summary>After loading, the eyes are those of the fresh match into which it was loaded, and the lamps are not in their places. Call it before anything else in a tick.</summary>
+    internal void FindLamps()
+    {
+        if (_turns != _ownTurns)
+        {
+            _ownTurns = _turns;
+            _eyes.Clear();
+            _holes.Clear();
+            Array.Clear(_calm);
+            Array.Clear(_rest);
+            _changed = true;
+        }
+        foreach ((int number, Eye eye) in _lamps)
+        {
+            if (number < _eyes.Count && _eyes[number] == eye) continue;
+            while (_eyes.Count <= number) _eyes.Add(new Eye());
+            _eyes[number] = eye;
+            _changed = true;
+        }
     }
 
     private void Wake(int eye)
@@ -385,6 +411,8 @@ public sealed class Vision(Sightlines land)
     [SkipLocalsInit] // the list on the stack is filled once and not twice: 128 kB on a large map, for each team
     public void Combine(int tick)
     {
+        _turns++;
+        _ownTurns++;
         if (!_changed) return;
         _changed = false;
         if (_calm.Length < _eyes.Count) Array.Resize(ref _calm, _eyes.Count);

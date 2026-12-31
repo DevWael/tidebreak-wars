@@ -371,13 +371,22 @@ def frames(b, zs=(), angles=(), a0=0.0, a1=180.0, z0=None, z1=None, wide=0.035, 
 def pane(b, z0, z1, a0, a1, paint="canopy", zs=(), angles=(), wide=0.035, frame_paint="gun", out=0.02):
     """Glass that lies in the skin of a body, with its frame."""
     b.skin(paint, z0, z1, a0, a1, out)
+    if paint in ("canopy", "amberglass", "smokeglass") and a0 < 90 < a1:
+        seated(b, z0, z1, a0, a1)
     frames(b, (z0, z1, *zs), (a0, a1, *angles), a0, a1, z0, z1, wide, frame_paint, max(out, 0.05 * min(1, b.rows[:, 2].max())) + 0.005)
+
+
+def seated(b, z0, z1, a0=0, a1=180):
+    """Remembers a canopy for tools/canopies.py, which turns it into real glass with somebody behind it."""
+    if z1 - z0 > 0.9:
+        b.m.canopies = [*getattr(b.m, "canopies", []), (b, z0, z1, a0, a1)]
 
 
 def bubble(m, rows, paint="canopy", zs=(), angles=(90,), around=18, wide=0.035, frame_paint="gun", x=0.0, last=3, rim=True):
     """A canopy that stands on a back: the upper half of a body, with its frame."""
     b = Body(m, rows, around, x)
     b.skin(paint, a0=-10, a1=190, last=last)
+    seated(b, b.z[0], b.z[-1])
     frames(b, zs, angles, 0, 180, b.z[0] + 0.02, b.z[-1] - 0.02, wide, frame_paint)
     if rim:
         for v in (2, 178):

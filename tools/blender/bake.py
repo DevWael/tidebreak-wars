@@ -16,8 +16,9 @@ import make_models
 import paints
 import shapes
 import wear
+import weathered
 
-make_models.noise = shapes.noise = paints.noise = wear.noise = fast.noise
+make_models.noise = shapes.noise = paints.noise = wear.noise = weathered.noise = fast.noise
 
 
 KEPT = Path(tempfile.gettempdir()) / "tidebreak-bakes"
@@ -111,7 +112,7 @@ def build(model, out, ground=True, larger=1.0, quick=False, below=None):
                 unique.append((made, n))
                 starts.append(starts[-1] + int(m[1].shown.sum()))
                 names = [model.paints[p].removeprefix("edge:") for p in np.unique(m[1].patch)]
-                weights.append(fine * (0.55 if all(name in DULL for name in names) else 1.0))
+                weights.append(fine * (0.55 if all(name in DULL for name in names) else 1.0) * max(model.sharper.get(name, 1.0) for name in names))
     laid = unwrap(np.concatenate([made[n][1].places[made[n][1].shown] for made, n in unique]), np.array(starts), np.array(weights), side)
     for (made, n), a, b in zip(unique, starts[:-1], starts[1:]):
         soup = made[n][1]

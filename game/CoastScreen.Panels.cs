@@ -141,18 +141,27 @@ public sealed partial class CoastScreen
         Menu.Words(about, T(Words.Of(enemy.Country, _war.MemoryOf(fight.Enemy))), 22, Menu.Ink, wrap: 356);
         Menu.Line(body);
 
-        // Where: the map, the hour, the sea and the weather.
-        HBoxContainer where = Menu.Row(body, 16);
+        // Where: a wide picture of the land. On its foot stands only what is not as always; the hour stands beside the round at the top.
         string land = _friends != null ? place.Map : _war.GroundOf(region);
-        where.AddChild(new MapPicture(land, CoastWork.Page.Day, 1.2f) { CustomMinimumSize = Menu.Tight ? new Vector2(116, 84) : new Vector2(150, 108), StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, SizeFlagsVertical = SizeFlags.ShrinkCenter, Name = "Land" }); // no text
+        var where = new MapPicture(land, CoastWork.Page.Day, 1.2f) { CustomMinimumSize = new Vector2(0, Menu.Tight ? 84 : 116), StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, Name = "Land" }; // no text
+        body.AddChild(where);
         if (_friends == null) Ahead.Want(land, place.Sea);
-        VBoxContainer facts = Menu.Column(where, 5, true);
-        facts.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        if (land == place.Map) Menu.Words(facts, T(place.Map), 24, font: Look.Strong); // land of its own has the name of the region
-        Fact(War.HourOf(_war.Round) switch { DayChoice.Dusk => "dusk", DayChoice.Night => "moon", _ => "sun" }, War.HourOf(_war.Round) switch { DayChoice.Dusk => T("Dusk"), DayChoice.Night => T("Night"), _ => T("Day") });
-        Fact("wave", place.Sea == SeaSpeed.Normal ? T("Normal sea") : T("Slow sea"));
+        var plate = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
+        plate.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color("05090c", 0.8f), ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 2, ContentMarginBottom = 2 }); // no text
+        var facts = new HFlowContainer { MouseFilter = MouseFilterEnum.Ignore }; // long words take a second row
+        facts.AddThemeConstantOverride("h_separation", 18); // no text
+        facts.AddThemeConstantOverride("v_separation", 0); // no text
+        plate.AddChild(facts);
+        if (land == place.Map) Menu.Words(facts, T(place.Map), 22, font: Look.Strong); // land of its own has the name of the region
+        if (place.Sea != SeaSpeed.Normal) Fact("wave", T("Slow sea"));
         if (_war.InStorm(region)) Fact(place.Land switch { "snow" => "w-snow", "desert" => "w-sand", _ => "w-rain" }, T("Bad weather"), new Color("ffcf8a"));
-        Menu.Line(body);
+        if (facts.GetChildCount() > 0)
+        {
+            where.AddChild(plate);
+            plate.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide, LayoutPresetMode.Minsize);
+            plate.GrowVertical = GrowDirection.Begin;
+        }
+        else plate.QueueFree();
 
         // What both bring: a column for each kind, so that the numbers stand under each other.
         Aid[] mine = _war.AidsOf(War.Player, region), theirs = _war.EnemyAids(fight);

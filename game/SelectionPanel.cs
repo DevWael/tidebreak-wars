@@ -10,7 +10,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 {
-    private const int WideCard = 750, Orderly = 500, KeyWide = 98, High = 140, Pad = 10, Between = 12, PictureWide = 168, WorkWide = 330, BuildingWide = 340, AboutWide = 198;
+    private const int WideCard = 750, Orderly = 500, KeyWide = 98, High = 140, Pad = 10, Between = 12, PictureWide = 168, WorkWide = 330, BuildingWide = 300, AboutWide = 198;
     /// <summary>Whether what an ability does fits into its two lines, in the smallest letters that they may have.</summary>
     public static bool FitsAbility(string about) => Tall(about, AboutWide, Least) <= Letters.GetHeight(Least) * 2.5f;
     private const int HelpTicks = 150 * Tide.TicksPerSecond;
@@ -77,7 +77,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         float side = works && HasWork(type) ? WorkWide : 0;
         var middle = new Rect2(card.Position.X + Pad + PictureWide + Between, card.Position.Y + Pad, card.Size.X - PictureWide - Pad * 2 - Between - (side > 0 ? side + Between : 0), High - Pad * 2);
         var right = new Rect2(card.End.X - Pad - side, middle.Position.Y, side, middle.Size.Y);
-        PaintTitle(now, middle, type, same);
+        PaintTitle(middle, type, same);
         if (works) { PaintBuilding(now, Battle.Base!, middle, type, same); if (side > 0) PaintWork(Battle.Base!, right, type, same); return; }
         if (Battle.Selected.Count == 1) PaintNumbers(now, middle, type, same[0]); else PaintTiles(now, middle);
         PaintOrders(now, middle, type, same);
@@ -105,26 +105,29 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         {
             if (press.ButtonIndex == MouseButton.Right) Battle.Do(more ? Act.NextType : Act.SameType); else Battle.LookAtSelected();
         }, new Tip(type.Name, T("Click to look there."), more ? Act.NextType : Act.SameType, type.IsBuilding ? null : Profile(type)));
-        PictureBox = frame;
+        PictureBox = Seen(frame);
     }
 
-    private void PaintTitle(Snapshot now, Rect2 box, UnitType type, int[] same)
+    /// <summary>The name of a building beside its picture. It gets smaller before it is cut. At its end stands the flag, so it keeps free of that.</summary>
+    private void PaintTitle(Rect2 box, UnitType type, int[] same)
     {
-        if (Battle.Selected.Count > 1 && !(HasTitle(type) && same.Length == Battle.Selected.Count)) return; // the tiles say it
+        if (!HasTitle(type) || same.Length != Battle.Selected.Count) return; // the tiles say it
         string title = Big(type, same[0]) + (same.Length > 1 ? $"  ×{same.Length}" : "");
-        if (HasTitle(type)) { Plain(this, box.Position + new Vector2(0, 21), title, Kit.Title, Ink, font: Title); return; }
-        // What most of them are doing.
-        (Does does, string text, bool tide) = same.Select(i => (DoesNow(now, i), Doing(now, i), now.WaitsForTide[i])).GroupBy(d => d).MaxBy(g => g.Count())!.Key;
-        // The number of its health goes up to there. A long name of a friend gets smaller, or is left out.
-        float room = box.Size.X - HealthWide - 24 - Wide($"{type.Health} / {type.Health}", Kit.Small, Strong);
-        (text, int size) = does == Does.Escorts ? Fit(room, Kit.Small, text, T("Escorting")) : (text, Shrunk(text, Kit.Small, room, Strong));
-        if (does != Does.Nothing) Plain(this, box.Position + new Vector2(box.Size.X, 15), text, size, tide ? Sea : does == Does.Found ? Bad : Soft, HorizontalAlignment.Right, Strong);
+        float room = box.Size.X - (HasFlag(type) ? 46 : 12);
+        Plain(this, box.Position + new Vector2(0, 21), title, Menu.Letters(title, Kit.Title, room, Title, true), Ink, font: Title);
+    }
+
+    /// <summary>What leads on every card: how much it still stands. The bar takes all the room that the number leaves.</summary>
+    private void PaintHealth(Rect2 line, float health, int most)
+    {
+        string points = $"{Math.Ceiling(health * most)}";
+        float number = Wide($"{most}", Kit.Text, Title);
+        Bar(this, line with { Size = new Vector2(line.Size.X - number - 12, line.Size.Y) }, health, OfHealth(health));
+        Plain(this, new Vector2(line.End.X - number, line.GetCenter().Y + 8), points, Kit.Text, Ink, font: Title);
     }
 
     /// <summary>A building of a base has its name beside the picture. A gun that somebody holds in a battle without bases has the card of a unit: its name is on the picture, and its health stands where the title would be.</summary>
     private bool HasTitle(UnitType type) => type.IsBuilding && Battle.Base != null;
-
-    private const float HealthWide = 170;
 
     /// <summary>An order that goes on. It says more than what the unit does for it at this moment.</summary>
     private string? Standing(Snapshot now, int i)
@@ -260,43 +263,48 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         return [(P(bill.Mines, $"{bill.Mines} mines", $"{bill.Mines} mines"), Ink), (T($"{bill.Price} money"), Battle.Base is { } own && own.Money < bill.Price ? Bad : Gold)];
     }
 
-    /// <summary>One unit alone shows its numbers.</summary>
+    /// <summary>One unit alone: its health, and below it what it does and what changes while it fights. All that never changes is in the card of its picture.</summary>
     private void PaintNumbers(Snapshot now, Rect2 box, UnitType type, int unit)
     {
-        float x = box.Position.X, y = box.Position.Y - 3, health = now.Health[unit], after = x;
-        Bar(this, new Rect2(after, y + 4, HealthWide, 14), health, OfHealth(health));
-        Plain(this, new Vector2(after + HealthWide + 10, y + 18), $"{Math.Ceiling(health * type.Health)} / {type.Health}", Kit.Small, Ink, font: Strong);
-        var facts = new List<(string Name, string Value)>();
-        // What changes while it fights comes first.
-        if (type.Seats > 0) facts.Add((T("Inside"), T($"{now.Cargo[unit]} of {type.Seats}")));
-        if (type.Holds > 0 && !Battle.Baseless) facts.Add((T("Gold on board"), T($"{Mathf.RoundToInt(now.Load[unit] * type.Holds)} of {type.Holds}")));
-        if (type.Ammo > 0) facts.Add((T("Shots"), T($"{now.Ammo[unit]} of {type.Ammo}")));
-        if (type.Dives > 0) facts.Add(now.Depths[unit] switch { Depth.Under => (T("Under water"), now.Exposed[unit] ? T("The enemy has found it") : T($"Found within {Battle.Match.World.FoundNow(type.Dives) / 1000} m")), Depth.Up => (T("On the surface"), T("Dives when it stops firing")), _ => (T("Too shallow"), T($"Hides in {World.DiveDepth / 1000f:0.#} m of water")) });
-        if (type.Damage > 0)
+        const float gap = 22, between = 7;
+        PaintHealth(new Rect2(box.Position + new Vector2(0, 1), box.Size.X * 0.52f, 20), now.Health[unit], type.Health);
+        List<(string Name, string Value)> facts = [.. Moments(now, type, unit)];
+        Does does = DoesNow(now, unit);
+        string text = does == Does.Nothing ? "" : Doing(now, unit);
+        float x = box.Position.X, y = box.Position.Y + 47;
+        while (facts.Count > 1 && facts.Sum(Room) - gap > box.Size.X) facts.RemoveAt(facts.Count - 1);
+        if (text != "")
         {
-            facts.Add((T("Damage"), T($"{type.Damage * Tide.TicksPerSecond / Math.Max(1, type.Reload)} a second")));
-            facts.Add((T("Range"), T($"{(Battle.Tides.Phase(now.Tick) == TidePhase.Flood ? Battle.Match.World.RangeAtHighWater(now.Player[unit], type.Index) : Battle.Match.World.RangeOf(now.Player[unit], type.Index)) / 1000} m")));
-            facts.Add((T("Strong against"), Best(type)));
+            float room = box.Size.X * 0.48f - 34; // the corner of the steel is cut
+            // A long name of a friend gets smaller, or is left out.
+            (text, int size) = does == Does.Escorts ? Fit(room, Kit.Small, text, T("Escorting")) : (text, Shrunk(text, Kit.Small, room, Strong));
+            Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 18), text, size, now.WaitsForTide[unit] ? Sea : does == Does.Found ? Bad : Quiet, HorizontalAlignment.Right, Strong);
         }
-        if (type.Hacks > 0) { facts.Add((T("Hacks up to"), T($"{type.Hacks / 1000} m"))); facts.Add((T("One hit"), T("Cuts the link"))); }
-        facts.AddRange(TalentsOf(type, now.CrossRest[unit], now, unit).Concat(TalentsOfFlyer(type)));
-        if (Battle.Match.World.SpeedOf(now.Player[unit], type.Index) > 0) facts.Add((T("Speed"), T($"{Battle.Match.World.SpeedOf(now.Player[unit], type.Index) * Tide.TicksPerSecond / 1000f:0.#} m/s")));
-        if (type.Damage == 0 && type.Hacks == 0 && !type.Helps) facts.Add((T("Sight"), T($"{Battle.Match.World.SightNow(now.Player[unit], type.Index) / 1000} m")));
-        if (type.Dives == 0 && type.Sonar > 0) facts.Add((T("Hears submarines"), T($"Within {type.Sonar / 1000} m")));
-        else if (type.Dives == 0 && !Battle.Tides.Still && AtSea(type, now.Upgrades[unit]) is { Length: > 0 } sea) facts.Add((T("Sea"), sea));
-        // As many as have room in letters that can be read. The rest is in the card under the mouse.
-        const int small = Kit.Small, large = Kit.Small;
-        while (facts.Count > 1 && facts.Sum(f => Room(f)) + 14 * (facts.Count - 1) > box.Size.X) facts.RemoveAt(facts.Count - 1);
-        float room = facts.Sum(f => Room(f)), gap = Math.Min(34, (box.Size.X - room) / Math.Max(1, facts.Count - 1));
         foreach ((string Name, string Value) fact in facts)
         {
-            Plain(this, new Vector2(x, y + 39), fact.Name.Caps(), small, Quiet, font: Title);
-            Plain(this, new Vector2(x, y + 58), fact.Value, large, Ink, font: Strong);
-            x += Room(fact) + gap;
+            Plain(this, new Vector2(x, y), fact.Name, Kit.Small, Quiet);
+            Plain(this, new Vector2(x + Wide(fact.Name, Kit.Small) + between, y), fact.Value, Kit.Small, Ink, font: Strong);
+            x += Room(fact);
         }
         PaintCrew(new Rect2(box.Position.X - Between - PictureWide, box.Position.Y, PictureWide, 30), now.Rank[unit], now.Learned[unit]);
 
-        float Room((string Name, string Value) f) => Math.Max(Wide(f.Name.Caps(), small, Title), Wide(f.Value, large, Strong));
+        static float Room((string Name, string Value) f) => gap + Wide(f.Name, Kit.Small) + between + Wide(f.Value, Kit.Small, Strong);
+    }
+
+    /// <summary>Whether this type has a line of its own for that. Without it the orders are larger. It goes by the type, so that no key moves in a fight.</summary>
+    private bool HasMoments(UnitType type) => type.Seats > 0 || type.Holds > 0 && !Battle.Baseless || type.Ammo > 0 || type.Dives > 0 || type.Crosses is Crossing.Leap or Crossing.Dig || type.Mover == Mover.Ship && (type.Dome > 0 || type.Plugs > 0);
+
+    /// <summary>What one looks at again and again while it fights.</summary>
+    private IEnumerable<(string Name, string Value)> Moments(Snapshot now, UnitType type, int unit)
+    {
+        if (type.Seats > 0) yield return (T("Inside"), T($"{now.Cargo[unit]} of {type.Seats}"));
+        if (type.Holds > 0 && !Battle.Baseless) yield return (T("Gold on board"), T($"{Mathf.RoundToInt(now.Load[unit] * type.Holds)} of {type.Holds}"));
+        if (type.Ammo > 0) yield return (T("Shots"), T($"{now.Ammo[unit]} of {type.Ammo}"));
+        if (type.Dives > 0) yield return now.Depths[unit] switch { Depth.Under => (T("Under water"), now.Exposed[unit] ? T("The enemy has found it") : T($"Found within {Battle.Match.World.FoundNow(type.Dives) / 1000} m")), Depth.Up => (T("On the surface"), T("Dives when it stops firing")), _ => (T("Too shallow"), T($"Hides in {World.DiveDepth / 1000f:0.#} m of water")) };
+        // A leap or a tunnel that rests, a dome, a plug: only these talents have another word from one moment to the next.
+        if (now.CrossRest[unit] <= 0 && (type.Mover != Mover.Ship || type.Dome <= 0 && type.Plugs <= 0)) yield break;
+        (string Name, string Value)[] always = [.. TalentsOf(type)];
+        foreach ((string Name, string Value) talent in TalentsOf(type, now.CrossRest[unit], now, unit)) if (!always.Contains(talent)) yield return talent;
     }
 
     /// <summary>On the picture of a single unit: what its crew has learned, and how far it is on the way to the next level.</summary>
@@ -342,6 +350,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Strong != "") lines.Add((T("Strong against"), type.Strong, Good));
         if (type.Weak != "") lines.Add((T("Weak against"), type.Weak, Bad));
         if (CannotAttack(type) is { Length: > 0 } never) lines.Add((T("Cannot attack"), never, Quiet));
+        if (type.Damage > 0) lines.Add((T("Damage"), T($"{type.Damage * Tide.TicksPerSecond / Math.Max(1, type.Reload)} a second"), Quiet));
+        if (type.Hacks > 0) { lines.Add((T("Hacks up to"), T($"{type.Hacks / 1000} m"), Quiet)); lines.Add((T("One hit"), T("Cuts the link"), Bad)); }
         lines.Add(type.Damage > 0 ? (T("Range"), World.IsAfloat(type) && Battle.Tides.Speed != SeaSpeed.LowWater ? T($"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m, {Battle.Match.World.RangeAtHighWater(Battle.Player, type.Index) / 1000} m at high water") : T($"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m"), Quiet) : (T("Sight"), T($"{Battle.Match.World.SightNow(Battle.Player, type.Index) / 1000} m"), Quiet));
         lines.Add((T("Speed"), T($"{Battle.Match.World.SpeedOf(Battle.Player, type.Index) * Tide.TicksPerSecond / 1000f:0.#} m/s"), Quiet));
         lines.AddRange(TalentsOf(type).Concat(TalentsOfFlyer(type)).Select(t => (t.Name, t.Value, Good)));
@@ -371,7 +381,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 
     private void PaintOrders(Snapshot now, Rect2 box, UnitType type, int[] same)
     {
-        const float high = 60, last = 40;
+        const float last = 40;
+        // Of a single unit without numbers the orders are the largest thing after its health.
+        float high = Battle.Selected.Count == 1 && !HasMoments(type) ? 88 : 60, grow = high > 60 ? 1.3f : 1, lower = high > 60 ? 13 : 0;
         bool all = Settings.AllOrders, mines = Battle.CanLayMines, able = HasAbility(type);
         float ability = able ? AbilityWide(type) + 4 : 0;
         Stance stance = Battle.StanceOf(same[0]);
@@ -390,6 +402,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Button(more, _ => Settings.SetAllOrders(!all), new Tip(all ? T("Fewer orders") : T("All orders"), ""));
         if (!all) return;
 
+        (high, grow, lower) = (60, 1, 0);
         // All others open right above that key, where the mouse is: the orders, and below them the stances, of which one is on, and the repairs.
         side = 62;
         bool selves = type.Ability.Name != "" && !type.IsBuilding;
@@ -417,9 +430,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             }
             else
             {
-                Relief(this, icon, new Vector2(key.GetCenter().X, y + 20), 34, ink);
+                Relief(this, icon, new Vector2(key.GetCenter().X, y + 20 + lower), 34 * grow, ink);
                 string name = Keys.Of(act).Name;
-                Plain(this, new Vector2(key.GetCenter().X, y + 54), name, Menu.Letters(name, Kit.Small, side - 4, Strong, true), Ink, HorizontalAlignment.Center, Strong);
+                Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 6 - lower / 2), name, Menu.Letters(name, Kit.Small, side - 4, Strong, true), Ink, HorizontalAlignment.Center, Strong);
                 if (does == null && ShowsKeys) KeyName(this, act, key, new Vector2(key.End.X - 4, y + 14), side / 2 - 18, KeyInk(key), HorizontalAlignment.Right, Kit.Small);
             }
             Button(key, press => Battle.Do(does ?? act, press.ShiftPressed), act == Act.Scatter && Battle.AnyoneInside ? new Tip(T("Everybody out"), "", act) : new Tip(Keys.Of(act).Name, Keys.Of(act).Note, act));
@@ -436,15 +449,21 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         bool on = folds ? Battle.Unfolding >= 0 : same.All(i => now.Locked[i]), can = on || ready > 0;
         if (on || hot) KeyBox(this, key, hot, on, can);
         string name = folds ? T("Unfold") : on ? EndOf(type) : T(type.Ability.Name);
-        var sign = new Vector2(key.GetCenter().X, key.Position.Y + 20);
-        if (can) Relief(this, folds ? "base" : "ability", sign, 34, Ink);
-        Plain(this, new Vector2(key.GetCenter().X, key.Position.Y + 54), name, Menu.Letters(name, Kit.Small, key.Size.X - 4, Strong, true), can ? Ink : Quiet, HorizontalAlignment.Center, Strong);
+        bool large = key.Size.Y > 60;
+        var sign = new Vector2(key.GetCenter().X, key.Position.Y + (large ? 33 : 20));
+        if (can) Relief(this, folds ? "base" : "ability", sign, large ? 44 : 34, Ink);
+        Plain(this, new Vector2(key.GetCenter().X, key.End.Y - (large ? 12.5f : 6)), name, Menu.Letters(name, Kit.Small, key.Size.X - 4, Strong, true), can ? Ink : Quiet, HorizontalAlignment.Center, Strong);
         if (!can)
         {
             Plain(this, sign + new Vector2(0, 10), Minutes(soonest + Tide.TicksPerSecond - 1), Kit.Title, Ink, HorizontalAlignment.Center, Title);
             Bar(this, new Rect2(key.Position.X + 6, key.End.Y - 3, key.Size.X - 12, 3), 1 - soonest / (float)Math.Max(1, type.Ability.Rest), Quiet);
         }
-        else if (!on && ready < same.Length) Plain(this, key.Position + new Vector2(6, 17), $"{ready}/{same.Length}", Kit.Small, Quiet, font: Title); // no text
+        else if (!on && ready < same.Length)
+        {
+            string few = $"{ready}/{same.Length}"; // no text
+            if (Wide(few, Kit.Small, Title) > key.Size.X / 2 - 22) few = $"{ready}"; // with two large numbers it would lie over the sign, and how many there are stands above
+            Plain(this, key.Position + new Vector2(6, 17), few, Kit.Small, Quiet, font: Title);
+        }
         if (ShowsKeys) KeyName(this, Act.Ability, key, new Vector2(key.End.X - 4, key.Position.Y + 14), key.Size.X / 2 - 18, KeyInk(key), HorizontalAlignment.Right, Kit.Small);
         Tip tip = folds ? new Tip(T("Unfold"), T("Click a place. It drives there and becomes a base."), Act.Ability)
             : new Tip(on ? EndOf(type) : type.Ability.Name, $"{T(type.Ability.Text)}.\n{T("Right-click")}: {T("Automatic")} ({(same.All(Battle.AutoOf) ? T("On") : T("Off"))})", Act.Ability); // no text
@@ -463,7 +482,6 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         _shown[Act.OwnAbility] = Seen(self);
     }
 
-    /// <summary>A building: its health, what it earns or shoots, and what stops it. Repair and sell are in the build menu.</summary>
     /// <summary>What a defence with something of its own does now, or nothing when the usual line says enough.</summary>
     private (string, Color)? Special(Snapshot now, UnitType type, int i)
     {
@@ -482,24 +500,20 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private void PaintBuilding(Snapshot now, BaseView own, Rect2 box, UnitType type, int[] same)
     {
         int first = same[0];
-        float health = same.Average(i => now.Health[i]), y = box.Position.Y + 2, after = box.Position.X + Wide(Big(type, first) + (same.Length > 1 ? $"  ×{same.Length}" : ""), Kit.Title, Title) + 16;
-        // A long name leaves less room: then the bar is shorter, and at last only the number stands there.
-        string points = $"{Math.Ceiling(health * type.Health)} / {type.Health}";
-        float bar = Math.Min(90, box.End.X - after - 10 - Wide(points, Kit.Small, Strong));
-        if (bar < 24) (points, bar) = ($"{Math.Ceiling(health * type.Health)}", Math.Clamp(box.End.X - after - 10 - Wide($"{type.Health}", Kit.Small, Strong), 0, 90));
-        if (bar >= 12) Bar(this, new Rect2(after, y + 6, bar, 11), health, OfHealth(health));
-        float number = bar >= 12 ? after + bar + 10 : after;
-        Plain(this, new Vector2(number, y + 18), points, Kit.Small, Ink, font: Strong);
-        TitleRoom = box.End.X - number - Wide(points, Kit.Small, Strong);
+        PaintHealth(new Rect2(box.Position + new Vector2(0, 30), box.Size.X, 18), same.Average(i => now.Health[i]), type.Health);
+        TitleRoom = box.Size.X - (HasFlag(type) ? 46 : 12) - Wide(Big(type, first) + (same.Length > 1 ? $"  ×{same.Length}" : ""), Kit.Small, Title);
         (string state, Color colour) = now.Unfolded[first] < 1 ? (now.FoldsUp[first] ? T("Folds up.") : T("Unfolds."), Sea) : own.Hacked[first] > 0 ? (T($"Hacked: {own.Hacked[first] / Tide.TicksPerSecond + 1} s. Shoot the hacker."), Bad) : own.Offline[first] ? (T("Stopped by the sea."), Sea) : now.Suffers(first, ConditionLook.Sparks) ? (T("Switched off for a moment."), Bad) : own.NoPower[first] ? (type.Dome > 0 ? T("No power: the dome is off.") : T("No power: it does not fire."), Bad)
             : own.Repairing[first] ? (T("Being repaired."), Good) : own.LowPower && type.Makes.Length > 0 ? (T("Too little power: half speed."), Bad) : own.Legs[first] ? (T("On sea legs: weaker."), Soft)
             : Special(now, type, first) ?? (type.Power > 0 ? T($"Makes {type.Power} power.") : type.Role == Role.OilRefinery ? OilText(now, type, first) : type.Income > 0 ? T($"Earns {Battle.Match.IncomeOf(Battle.Player, type.Index)} a minute.") : type.Damage > 0 ? T($"{type.Damage} damage every {type.Reload / (float)Tide.TicksPerSecond:0.#} s, up to {Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m.") + (type.IsOfPlace ? " " + T("Comes back when destroyed.") : "") : "", Soft);
-        if (state != "") Lines(this, new Vector2(box.Position.X, y + 42), state, box.Size.X, Kit.Small, colour, 2);
+        if (state != "") Lines(this, new Vector2(box.Position.X, box.Position.Y + 66), state, box.Size.X, Kit.Small, colour, 2);
         if (type.Role == Role.Command && now.Player[first] == Battle.Player) PaintFoldUp(now, box, first);
-        if (!type.Makes.Any(t => !Battle.Match.World.Types[t].IsBuilding)) return;
-        Icon(this, "flag", new Vector2(box.Position.X + 10, box.End.Y - 12), 20, own.Rally[first] >= 0 ? Good : Quiet);
-        Button(new Rect2(box.Position.X, box.End.Y - 24, 24, 24), _ => { }, new Tip(Game.Pad.InUse ? $"{Game.Pad.Sign(PadKey.Order)} {T("Set the flag")}" : MouseWays.LeftGives ? T("Click: set the flag") : own.Rally[first] >= 0 ? T("Right-click moves the flag") : T("Right-click: set the flag"), ""));
+        if (!HasFlag(type)) return;
+        Icon(this, "flag", new Vector2(box.End.X - 24, box.Position.Y + 12), 24, own.Rally[first] >= 0 ? Good : Quiet);
+        Button(new Rect2(box.End.X - 40, box.Position.Y - 4, 32, 32), _ => { }, new Tip(Game.Pad.InUse ? $"{Game.Pad.Sign(PadKey.Order)} {T("Set the flag")}" : MouseWays.LeftGives ? T("Click: set the flag") : own.Rally[first] >= 0 ? T("Right-click moves the flag") : T("Right-click: set the flag"), ""));
     }
+
+    /// <summary>Where the units go that it makes.</summary>
+    private bool HasFlag(UnitType type) => type.Makes.Any(t => !Battle.Match.World.Types[t].IsBuilding);
 
     private string OilText(Snapshot now, UnitType type, int unit)
     {

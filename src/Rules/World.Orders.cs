@@ -272,7 +272,8 @@ public sealed partial class World
     private void Go(int i, OrderKind order, int cell)
     {
         if (IsGiant(i)) cell = InsideMap(cell); // it never stands at the very edge
-        int place = Kind[i] == Mover.Air || IsGiant(i) ? cell : FreePlace(i, Player[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
+        _berth[i] = 0;
+        int place = Kind[i] == Mover.Air || IsGiant(i) ? cell : Kind[i] == Mover.Ship && order is OrderKind.Move or OrderKind.Retreat && _plan[i].Count == 0 && Has(i, Wit.Berths) && BerthFor(i, cell) is >= 0 and var berth ? berth : FreePlace(i, Player[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
         if (place < 0) return;
         if (_load[i] != 0) _delivers[i] = Carries(i);
         Unlock(i);
@@ -281,6 +282,7 @@ public sealed partial class World
         _goal[i] = place;
         _step[i] = -1;
         _march[i] = order == OrderKind.AttackMove ? place : -1;
+        if (_yard[i] < 0 && order == OrderKind.Move) GatherInRows(i, cell); else _yard[i] = 0;
         Request(i);
     }
 
@@ -301,12 +303,12 @@ public sealed partial class World
         // On an attack the first ones do not drive on past the goal to make room: there they would meet the enemy alone.
         if (end < 0 && order != OrderKind.AttackMove && FarthestFirst(units, target) is { } places)
         {
-            for (int n = 0; n < units.Length; n++) Go(places[n].Unit, order, places[n].Cell);
+            for (int n = 0; n < units.Length; n++) Go(places[n].Unit, order, OnThisSide(places[n].Unit, places[n].Cell, target));
             return;
         }
         for (int n = 0; n < units.Length; n++)
         {
-            Go(units[n], order, end >= 0 ? OnLine(units.Length, n, target, end) : Slot(units, n, target));
+            Go(units[n], order, end >= 0 ? OnLine(units.Length, n, target, end) : OnThisSide(units[n], Slot(units, n, target), target));
         }
     }
 
@@ -336,11 +338,14 @@ public sealed partial class World
         Release(i);
         Order[i] = order;
         _step[i] = _march[i] = _guard[i] = -1;
-        _pace[i] = 0;
+        _pace[i] = _berth[i] = 0;
         // A submarine is safe where it can hide, and not where it lies in the shallows for everybody to see.
         _goal[i] = TypeOf(i).Dives > 0 && DeepPlace(i) is >= 0 and var deep ? deep : PathFinder.Safety;
         Request(i);
     }
+
+    /// <summary>Whether the sea leaves it alone here, for one who flees from it.</summary>
+    private bool IsHaven(int i, int cell) => Map.IsSafe(Team[i], Kind[i], cell) || _goal[i] <= PathFinder.Refuge && Map.NeverCloses(Map.Shore(Kind[i]), cell);
 
     /// <summary>Heads for a place from which the attack target is in range.</summary>
     private void Follow(int i)
@@ -471,7 +476,7 @@ public sealed partial class World
             // Aircraft fly straight, and need nobody to look for a way. Safe for them is home.
             _path[unit].Clear();
             _next[unit] = 0;
-            _path[unit].Add(new PathFinder.Stop(_goal[unit] == PathFinder.Safety ? HomeOf(unit) : _goal[unit], 0));
+            _path[unit].Add(new PathFinder.Stop(_goal[unit] <= PathFinder.Safety ? HomeOf(unit) : _goal[unit], 0));
             return;
         }
         if (_waits[unit] > 0 && _waits[unit] != _goal[unit] + 3) StopWaiting(unit); // it wants to go somewhere else now
@@ -554,7 +559,7 @@ public sealed partial class World
     /// </summary>
     private void LookAgain(int side, int left)
     {
-        PathFinder finder = _patient[side] ??= new PathFinder(Map) { Margin = Settings.Margin, ReservedUntil = _finder.ReservedUntil };
+        PathFinder finder = _patient[side] ??= new PathFinder(Map) { Margin = Settings.Margin, ReservedUntil = _finder.ReservedUntil, ReservedBy = _reservedBy, Spots = _spot };
         while (left > 0)
         {
             ref var now = ref _secondNow[side];
@@ -691,10 +696,11 @@ public sealed partial class World
             return;
         }
         if (!found && Order[i] == OrderKind.Retreat && _goal[i] >= 0 && _step[i] < 0) { _goal[i] = PathFinder.Safety; Request(i); return; } // it does not get to deep water in time
-        if (_goal[i] == PathFinder.Safety)
+        if (_goal[i] <= PathFinder.Safety)
         {
             if (found && path.Count > 0) Reserve(i, path[^1].Cell, 60 * Tide.TicksPerSecond);
             else if (found) Arrive(i); // it stands there already
+            else if (_goal[i] > PathFinder.LastRefuge && Has(i, Wit.Parks)) { _goal[i]--; Request(i); } // all level places are taken: better on a slope and close together than in the sea
             return;
         }
         if (_step[i] >= 0)

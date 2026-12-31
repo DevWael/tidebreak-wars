@@ -3,7 +3,7 @@ cold,Cold,Slower with every moment in the cold,infantry light heavy hull air,400
 frozen,Frozen,Stands still and breaks easily,infantry light heavy hull air,3000,5000,0,,0,100,150,1,0,ice
 off,Switched off,Does nothing until it starts again,light heavy hull air structure,4000,8000,0,,0,100,100,1,30,sparks
 held,Held,A harpoon holds it: it can shoot but not move,hull,2500,4000,0,,0,100,100,0,0,cable
-salt,Salt,Rock salt slows everybody near it,infantry light heavy hull,1000,0,0,,60,100,100,0,0,dust
+salt,Salt,Rock salt slows enemies near it,infantry light heavy hull,1000,0,0,,60,100,100,0,0,dust
 jolted,Jolted,Stands still for a moment,light heavy,1000,5000,0,,0,100,100,1,0,sparks
 marked,Marked,Takes +25% damage,infantry light heavy hull,6000,0,0,,100,100,125,0,0,mark
 drums,Drums,Walks and shoots faster near the drums,infantry light heavy,1000,0,0,,125,80,100,0,0,drums
@@ -13,7 +13,7 @@ sheltered,Behind the wagons,Direct shots do 45% less damage,infantry,1000,0,0,,1
 supplied,Supplied,Loads 30% faster near the crate,infantry light heavy hull,1000,0,0,,100,70,100,0,0,supply
 lit,Lit up,Takes +12% damage,infantry light heavy hull,1000,0,0,,100,100,112,0,0,light
 rime,Rime,Ice grows on its hull,hull,2000,0,14,icebound,45,100,100,0,0,frost
-icebound,Icebound,Stands fast in the ice but can shoot,hull,3500,7000,0,,0,100,100,0,0,ice
+icebound,Icebound,Stuck in the ice but can shoot,hull,3500,7000,0,,0,100,100,0,0,ice
 snared,In a snare,A snare holds it: shoot or wait,hull,6000,9000,0,,0,100,100,0,0,cable
 mined,Hit a mine,Slow for a moment,light heavy hull,3000,0,0,,35,100,100,0,0,mine
 rush,Full speed,Drives and shoots faster,infantry light heavy hull,15000,0,0,,140,50,100,0,0,drums

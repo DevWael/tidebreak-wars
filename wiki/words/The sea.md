@@ -1,64 +1,66 @@
-**The same place is a road for tanks now, and deep water in five minutes. Whoever knows the clock wins twice.**
+Most of the ground between two bases is sea bed. Some of the time tanks can drive across it, and the rest of the time it's under three metres of water. The clock at the top of the screen shows which it is and how long it will last.
 
-<<menu tide-ebb|Low water: the ground of the sea lies open>>
+<<menu tide-ebb|Low water>>
 
-<<menu tide-flood|High water: the same coast, and ships where the tanks were>>
+<<menu tide-flood|The same coast at high water>>
 
-## The clock
+## The tide clock
 
-The clock at the top of the screen shows four parts, one after the other, again and again.
-
-| | Usual match | Fast sea | What it means |
+| | Usual match | Fast sea | What happens |
 | --- | ---: | ---: | --- |
-| **Low water** | 5:00 | 2:30 | Low ground is dry. Tanks and soldiers drive where the sea was. Ships lie in the deep parts |
-| **Sea comes** | 3:00 | 1:30 | The water rises to 3 m. Leave the low ground |
-| **High water** | 5:00 | 2:30 | Ships sail over the low ground. Tanks need roads, bridges, or a boat |
-| **Sea leaves** | 3:00 | 1:30 | The water falls. Ships leave the low ground |
+| **Low water** | 5:00 | 2:30 | Low ground is dry and tanks can cross it. Ships are stuck in the deep parts |
+| **Sea comes** | 3:00 | 1:30 | The water rises to 3 m |
+| **High water** | 5:00 | 2:30 | Ships can sail over the low ground. Tanks need a road, a bridge or a ship to carry them |
+| **Sea leaves** | 3:00 | 1:30 | The water drops again |
 
-The whole round takes 16 minutes in a usual match. In the rules of the match you can choose a fast sea of 8 minutes, a very slow one of 32, or one that never moves: low water for a match of tanks, high water for a match of ships.
+A full cycle takes 16 minutes. A usual match begins partway through high water. The sea starts to leave at minute 3, and the low ground is open from minute 6 to minute 11 and then from minute 22 to minute 27. If you draw a coast of your own with only two start positions, everything happens four minutes sooner, except against Easy.
 
-A usual match begins with high water. The sea leaves from minute 3, and from minute 6 to minute 11 the low ground is open.
+The speed is one of the match settings. There's a fast sea of 8 minutes, a very slow one of 32, and two where the water never moves: one for a pure tank match, one for ships.
 
-## See it before it comes
+## Not getting caught
 
-- **Hold V.** The ground that floods next turns blue, and you see how soon.
-- **The siren** comes ten seconds before the sea turns.
-- **The clock turns red** when your units will be lost. It says how many, and which key saves them.
-- **B is that key.** It sends the selected units back to safe ground.
+Hold **V** to see the ground that will flood shown in blue. A siren goes ten seconds before the tide turns.
 
-Units are not stupid. Units without an order leave the low ground in time. Units that hold ground (Alt + D) stay, whatever comes.
+Tanks have longer than ten seconds, though. They can wade through 1.2 m, and the water takes about 70 seconds to get that deep on the lowest ground. After that a tank loses 3% of its health every second and is gone in about half a minute.
 
-## Who can go where
+When the clock turns red, it's counting the units you are about to lose. Click it to bring all of them back, or select some yourself and press **B**.
+
+Units without orders move out of the way on their own. The ones that drown were usually told to hold their ground (**Alt + D**), or had an ability switched on that pins them in place, like the [[Halberd]]'s Lock Down. Or the way home had flooded before they got there.
+
+## What each kind of unit can do
 
 | | Low water | High water |
 | --- | --- | --- |
-| **Soldiers** | Walk everywhere on low ground | Swim, slowly, and most of them cannot shoot there |
-| **Tanks and vehicles** | Drive on low ground. Wade through water of up to 1.2 m | Drown in deeper water |
-| **Hovercraft** | Go everywhere | Go everywhere |
-| **Ships** | Only where it stays deep. On dry ground they lie still, and everybody can shoot at them | Go everywhere where it is wet |
-| **Submarines** | As ships | Dive where it is deep enough |
-| **Aircraft** | Do not care | Do not care |
-| **Buildings on low ground** | Work | Stop, unless they stand on sea legs |
+| **Soldiers** | Walk anywhere on low ground | Swim slowly. Most can't shoot while they do |
+| **Tanks and vehicles** | Drive on low ground and wade through up to 1.2 m | Drown in anything deeper |
+| **Hovercraft** | Not affected | Not affected |
+| **Ships** | Confined to deep water. A stranded ship can still shoot, but it can't get away | Can sail wherever there's at least 1.1 m of water |
+| **Submarines** | Can still dive in the deepest channels | Can dive where it's deep enough |
+| **Aircraft** | Not affected | Not affected |
+| **Buildings on low ground** | Work normally | Stop working unless they have sea legs |
 
-A few break these rules: [[Rusalka]] and [[Sea Tigers]] like the water, [[Frost Walker]] walks over it, [[Drawbridge]] and [[Crossing Rig]] carry others, and [[Black Ice]] freezes it.
+NATO's [[Drawbridge]] and the Soviet [[Oxcart]] carry tanks and soldiers across. Some countries have their own way of dealing with the water: [[Sea Tigers]], [[Rusalka]], the [[Frost Walker]], which walks over it, the [[Icebreaker]] that freezes a road, and Egypt's [[Crossing Rig]], which keeps the tanks around it from drowning.
 
-## Sea legs
+## Building on low ground
 
-A building on low ground needs sea legs, or it stops when the water comes. Press the key for the ability while you place it, and it stands on legs. It costs 25% more, and the building takes a third more damage. On high ground you do not need them.
+Press **F** while you're placing a building on low ground and it goes up on stilts, which the game calls sea legs. Without them it stops working when the water reaches it. Legs add 25% to the price and the building takes a third more damage.
 
-## Guns over the shore
+## Ships at high water
 
-At high water the sea lifts the ships, and they look over the land. **All ships and the [[Harpoon Pier]] reach 25% further then.** Submarines do not. A base at the shore that was safe a minute ago is not safe any more.
+Every surface ship gets 25% more range at high water, and so does the [[Harpoon Pier]]. Buildings near the shore that were safe at low water can suddenly be shelled, and tanks parked there to shoot at ships may find themselves outranged.
 
-## What the sea leaves behind
+## What's left when the water goes
 
-- **Wrecks.** There are fields of wrecks on the low ground. Every eight minutes each field gets 1,000 more. A vehicle that stands there collects it. Go there with the first low water, before the others do.
-- **Mines are gone.** High water clears the mines on low ground.
-- **Mud.** On some coasts the ground is soft for a while. Tanks are slower there.
-- **Ice.** In the north the sea freezes at low water and carries tanks. When the water rises it breaks. Whoever stands on it sinks, even over deep water.
+There are fields of wrecks on the low ground. Soldiers and vehicles standing in one collect money from it, and the sea adds another 1,000 to each field every eight minutes, so it pays to have something fast there as soon as it's dry.
 
-## Three plans that use it
+High water clears any mines on low ground. On some coasts it also leaves mud, which slows tanks down for a while.
 
-1. **The door closes.** Attack over the low ground early, and take the turrets at the shore. When the sea comes, your enemy has no way to bring help.
-2. **Two armies.** Tanks at low water, ships at high water. Have the ships ready *before* the water is there, not after.
-3. **Let them come.** When an enemy army stands on the low ground late, do not shoot at it. Block its way back.
+Up north, much of the remaining water freezes at low water, and the ice is thick enough for tanks. It breaks up about 20 seconds after the sea starts to come in, and any vehicle still on it goes down.
+
+## Using it
+
+Attack as soon as the ground is dry. You have five minutes to get across, break the turrets along the shore and find high ground on the far side. Arriving late is how most armies get lost, because then the sea comes in behind them and enemy ships come with it.
+
+If you want ships for high water, order them while it's still dry. Four [[Groundswell|Groundswells]] from one dock take more than two minutes, and high water only lasts five.
+
+And if an enemy army is still out on the flats when the tide turns, block the way back. You don't have to beat it.

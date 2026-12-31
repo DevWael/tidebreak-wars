@@ -53,26 +53,31 @@ public sealed partial class Map
         return false;
     }
 
-    private void FindRetreatTimes() => Parallel.ForEach(_movers, FindRetreatTimes);
+    private void FindRetreatTimes() => Parallel.ForEach(_movers, mover => FindRetreatTimes(mover));
 
-    private void FindRetreatTimes(Mover mover)
+    /// <param name="ring">After a change: the cells whose ground changed, and all around them. Nothing: the first time, everything is measured.</param>
+    private void FindRetreatTimes(Mover mover, List<int>? ring = null)
     {
         if (Plan.Starts.Length == 2)
         {
-            for (int team = 0; team < 2; team++) FindRetreatTimes(team, mover);
+            for (int team = 0; team < 2; team++) FindRetreatTimes(team, mover, ring);
             return;
         }
-        const int near = 14;
         int[] open = _open[Lane(mover)] ??= new int[Cells];
-        for (int cell = 0; cell < Cells; cell++) open[cell] = IsSafeGround(mover, cell) ? 0 : int.MaxValue;
-        if (mover == Mover.Foot) { Spread(mover, open); return; } // soldiers in trouble are asked about like tanks, see Shore, and this is only for those who swim where no tank gets
-        int[] own = new int[Cells];
-        for (int start = 0; start < _sideAt.Length; start++) foreach (int cell in Around(start)) open[cell] = int.MaxValue;
-        Spread(mover, open);
-        Array.Fill(own, int.MaxValue);
+        bool[] safe = System.Buffers.ArrayPool<bool>.Shared.Rent(Cells);
+        for (int cell = 0; cell < Cells; cell++) safe[cell] = IsSafeGround(mover, cell);
+        if (mover != Mover.Foot) for (int start = 0; start < _sideAt.Length; start++) foreach (int cell in Around(start)) safe[cell] = false;
+        List<int>? changed = ring == null ? null : [];
+        Measure(mover, open, safe, ring, changed);
+        System.Buffers.ArrayPool<bool>.Shared.Return(safe);
+        if (mover == Mover.Foot) return; // soldiers in trouble are asked about like tanks, see Shore, and this is only for those who swim where no tank gets
+        int[]? own = null;
         List<int> touched = []; // cells that got a time while a base was measured
         for (int start = 0; start < _sideAt.Length; start++)
         {
+            ref Box? now = ref _own[start * Lanes + Lane(mover)];
+            if (changed != null && !_basesAreOld && !Concerns(changed, now, start)) continue;
+            if (own == null) Array.Fill(own = System.Buffers.ArrayPool<int>.Shared.Rent(Cells), int.MaxValue);
             touched.Clear();
             foreach (int cell in Around(start)) if (IsSafeGround(mover, cell)) { own[cell] = 0; touched.Add(cell); }
             Spread(mover, own, open, touched);
@@ -82,13 +87,24 @@ public sealed partial class Map
                 (left, right) = (Math.Min(left, cell % Width), Math.Max(right, cell % Width));
                 (top, bottom) = (Math.Min(top, cell / Width), Math.Max(bottom, cell / Width));
             }
-            _own[start * Lanes + Lane(mover)] = null;
+            now = null;
             if (right < 0) continue;
             var box = new Box(left, top, right - left + 1, bottom - top + 1, new int[(right - left + 1) * (bottom - top + 1)]);
             for (int y = 0; y < box.High; y++) Array.Copy(own, (top + y) * Width + left, box.Times, y * box.Wide, box.Wide);
-            _own[start * Lanes + Lane(mover)] = box;
+            now = box;
             foreach (int cell in touched) own[cell] = int.MaxValue;
         }
+        if (own != null) System.Buffers.ArrayPool<int>.Shared.Return(own);
+
+        // Whether something changed on the ground from which this base is near, or beside it, or a place in the base itself is safe now or not any more.
+        bool Concerns(List<int> changed, Box? box, int start)
+        {
+            foreach (int cell in Around(start)) if (IsSafeGround(mover, cell) != (TimeIn(box, cell) == 0)) return true;
+            if (box != null) foreach (int cell in changed) if ((uint)(cell % Width - box.Left + 1) < (uint)box.Wide + 2 && (uint)(cell / Width - box.Top + 1) < (uint)box.High + 2) return true;
+            return false;
+        }
+
+        int TimeIn(Box? box, int cell) => box != null && (uint)(cell % Width - box.Left) < (uint)box.Wide && (uint)(cell / Width - box.Top) < (uint)box.High ? box.Times[(cell / Width - box.Top) * box.Wide + cell % Width - box.Left] : int.MaxValue;
 
         // All cells that belong to a start place.
         IEnumerable<int> Around(int start)
@@ -96,6 +112,7 @@ public sealed partial class Map
             StartPlace place = Plan.Starts[start];
             for (int part = 0; part < 2; part++)
             {
+                const int near = 14;
                 int middle = _home[start * 2 + part], reach = (part == 0 ? place.LandReach : place.SeaReach) + near + 1;
                 for (int y = Math.Max(0, middle / Width - reach); y <= Math.Min(Height - 1, middle / Width + reach); y++)
                     for (int x = Math.Max(0, middle % Width - reach); x <= Math.Min(Width - 1, middle % Width + reach); x++)

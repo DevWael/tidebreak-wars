@@ -85,7 +85,9 @@ public partial class Effects : Node3D
     /// <summary>The engine of a jet: a short flame, and a thin trail when it is seen from far away. Call it every frame.</summary>
     public void Jet(Vector3 place, Vector3 way, bool burns, float zoom, float delta)
     {
-        Add(Kind.Flash, place, -way * (burns ? 5.5f : 2.2f), burns ? 0.6f : 0.34f, 0, 0.05f, burns ? new Color(1.3f, 0.7f, 0.35f) : new Color(0.6f, 0.75f, 1.2f));
+        if (delta <= 0) return;
+        // One for each picture: more of them over each other would be white.
+        Add(Kind.Flash, place, -way * (burns ? 6.2f : 3.0f), burns ? 0.62f : 0.42f, 0, delta * 1.4f, Colors.White, more: burns ? 3 : 2);
         if (_random.NextSingle() < delta * (burns ? 30 : 12)) Add(Kind.Smoke, place - way * 2, Vector3.Zero, 0.4f, 0.8f, Any(0.8f, 1.4f), Steam with { A = burns ? 0.32f : 0.16f });
     }
 
@@ -155,8 +157,8 @@ public partial class Effects : Node3D
     public void Chimney(Vector3 place, bool busy, float delta, bool coal = false)
     {
         if (_haze.Alive > MostHaze / 3) return; // in a battle the puffs belong to the weapons
-        if (_random.NextSingle() < delta * (busy ? 6.5f : 3.2f))
-            Add(Kind.Smoke, place + Around(0.2f), Vector3.Up * Any(1.6f, 3.0f) + Wind * Any(0.0f, 0.35f), Any(0.45f, busy ? 1.05f : 0.7f), busy ? 1.9f : 1.3f, Any(2.6f, 4.4f), (coal && busy ? Haze.Lerp(Soot, 0.45f) : Haze) with { A = (busy ? 0.46f : 0.24f) * Any(0.6f, 1) });
+        if (_random.NextSingle() < delta * (busy ? 7.5f : 4.6f))
+            Add(Kind.Smoke, place + Around(0.2f), Vector3.Up * Any(1.6f, 3.0f) + Wind * Any(0.0f, 0.35f), Any(0.5f, busy ? 1.15f : 0.9f), busy ? 2.2f : 1.7f, Any(2.8f, 4.8f), (coal && busy ? Haze.Lerp(Soot, 0.62f) : Haze) with { A = (busy ? 0.46f : 0.24f) * Any(0.6f, 1) });
     }
 
     /// <summary>The thin smoke of a stove where people live. It gives way to everything else.</summary>

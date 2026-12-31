@@ -1,28 +1,11 @@
-Eight wheels, one machine cannon, and it swims.
+For most of the match the low ground is under water, and the Mule is one of the few Soviet vehicles that can cross it. It drives into the sea on one side and out on the other, so it can take vents while the tanks on both sides are waiting. Both the [[Foundry]] and the [[Dry Dock]] make it.
 
-## What it is
+NATO's version is the [[Skiff Lancer]], which is faster and reaches four metres further but has {skiff-lancer.health} health to your {mule.health}.
 
-Brown, square, with two lamps like eyes and flat tubes at the back. Soldiers call it Mule because it goes everywhere and does not hurry when somebody shouts.
+## Raiding
 
-It is tougher than the [[Skiff Lancer]] of the other side and a little slower. The cannon shoots at people, at vehicles and at drones.
+Three Mules destroy a [[Brine Extractor]] in a little over 20 seconds and can swim away before the tanks arrive. Stay clear of turrets while you do it, because a [[Pillbox]] or a [[Sentinel Turret]] hits from well outside {mule.range}. Surge Boost is for the way out, or for catching a gold truck.
 
-## How to use it
+## With the main army
 
-- Take vents with it, right at the beginning.
-- Two Mules beside a column of tanks keep soldiers and drones away.
-- Go over the water where the enemy has only looked at the bridge.
-- The ability is good for the last part of a chase.
-
-## What beats it and what it beats
-
-Soldiers, vehicles, small drones. Tanks and turrets stop it.
-
-## At low and at high water
-
-It drives on land and on water. When the sea comes it is one of the few that stay.
-
-## Good together with
-
-- [[Bulwark]]: it clears away the people who carry rockets.
-- [[Splinter]], on the same water.
-- [[Sappers]].
+Two Mules beside a column of [[Bulwark|Bulwarks]] cover what Bulwarks are bad at. They shoot rocket soldiers, and they can hit drones and low helicopters such as the [[Hammerhead]] when it pops up. Jets and airships fly too high for them. Against a real tank a Mule loses badly, so let it hang back once those turn up.

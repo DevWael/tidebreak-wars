@@ -343,7 +343,7 @@ public sealed partial class World
         List<PathFinder.Stop> path = _path[i];
         path.Clear();
         _next[i] = 0;
-        int goal = _goal[i] == PathFinder.Safety ? HomeOf(i) : _goal[i];
+        int goal = _goal[i] <= PathFinder.Safety ? HomeOf(i) : _goal[i];
         if (goal < 0) return;
         int wide = (Map.Wide + Coarse - 1) / Coarse, high = (Map.High + Coarse - 1) / Coarse, start = Square_(CellOf(i)), end = Square_(goal);
         bool[]? roofs = Roofs(i, wide, high);

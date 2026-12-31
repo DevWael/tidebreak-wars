@@ -1,27 +1,9 @@
-A ship with a door in front. Behind the door is your army.
+Your tanks don't have to wait for low water. The Drawbridge takes eight squads or four vehicles across the bay at {drawbridge.speed}, faster than any other ship NATO shares, and puts them on whatever beach you like.
 
-## What it is
+Right-click it with the units selected to load, and press **X** at the other end. The ship can land people on ground up to three metres above the water, so most beaches will do. Look for one without turrets. If the ship goes down at sea you lose everything inside. Close to land, every second passenger gets out with half his health at best.
 
-Two white towers at the bow, and between them a blue bridge that falls onto the beach. It carries eight squads or four vehicles. It sails {drawbridge.speed}, and it has no weapon.
+## A good landing
 
-## How to use it
+Load shortly before high water, sail around the front rather than through it, and unload near something that earns money. Bring [[Engineers]] too: tanks knock a building down to half its health and the engineers take it. A [[Lamplighter]] or two in front will keep small boats away, as the Drawbridge has no gun.
 
-- Right-click it with others selected: they get in. **X** lets everybody out.
-- Load at the harbour, sail around the front, land where nobody is.
-- Take tanks and [[Engineers]] together.
-- Shoot the turrets at the beach first. A full ship is a sad loss.
-- When the sea leaves it, it simply stands there until the next water.
-
-## What beats it and what it beats
-
-Ships, turrets and aircraft beat it. At the shore every second one inside gets out, hurt. At sea all are lost.
-
-## At low and at high water
-
-High water brings it close to the houses. Low water leaves it on the sand, and it does not mind.
-
-## Good together with
-
-- [[Seawall]] or [[Lamplighter]] beside it.
-- [[Halberd]] and [[Riflemen]] in it.
-- [[Dovecote]], which clears the beach.
+You needn't hurry back. When the sea leaves, the ship settles on the sand undamaged and floats off again with the next tide. It can still be shot at there.

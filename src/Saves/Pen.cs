@@ -13,17 +13,24 @@ public sealed class Pen
 {
     private byte[] _bytes;
     private int _length;
-    internal readonly Dictionary<object, int> Met = new(ReferenceEqualityComparer.Instance);
+    internal readonly Dictionary<object, int> Met;
     internal readonly Origin? Origin;
     /// <summary>A list that is written as if it were empty.</summary>
     internal object? Hollow;
 
-    internal Pen(Origin? origin = null, byte[]? into = null, int from = 0) => (Origin, _bytes, _length) = (origin, into ?? new byte[1 << 20], from);
+    /// <param name="objects">How many objects it will meet, about. Without it the list of them grows many times.</param>
+    internal Pen(Origin? origin = null, byte[]? into = null, int from = 0, int objects = 0) => (Origin, _bytes, _length, Met) = (origin, into ?? new byte[1 << 20], from, new(objects, ReferenceEqualityComparer.Instance));
 
     /// <summary>What it writes into. It is another one after it had to grow.</summary>
     internal byte[] Room() => _bytes;
 
     public ReadOnlySpan<byte> Written => _bytes.AsSpan(0, _length);
+
+    /// <summary>So many bytes, for somebody who fills them himself.</summary>
+    internal Memory<byte> Take(int count) { Room(count); return _bytes.AsMemory(_length - count, count); }
+
+    /// <summary>Puts a number where another one stood.</summary>
+    internal void PutLong(int at, long value) => BinaryPrimitives.WriteInt64LittleEndian(_bytes.AsSpan(at, 8), value);
 
     private Span<byte> Room(int count)
     {

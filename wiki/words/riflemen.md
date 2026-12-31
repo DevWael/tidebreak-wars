@@ -1,30 +1,15 @@
-Three soldiers with rifles: cheap, quick to train, and useful from the first minute to the last.
+You can train Riflemen as soon as the [[Barracks]] is up, for {riflemen.cost} a squad. Their main job is shooting the rocket soldiers who would otherwise kill your tanks. A squad does four times as much damage to people as to a tank.
 
-## What it is
+They have to stop to fire. Send them ahead of the tanks with an attack-move, so that they're already shooting when the [[Halberd|Halberds]] come up behind them.
 
-White armour, blue shoulders, a radio on one back. Riflemen are the first people out of the [[Barracks]], and when nobody shoots an orange robot dog walks beside them. It belongs to nobody in particular.
+## Houses
 
-Their rifles fire without a pause. That is little against a tank and a lot against everybody who walks. They can look up, too: a drone that flies low is in reach.
+Put a squad in a house beside a ford or a vent and it becomes a real nuisance. Inside, soldiers take 75% less damage and shoot 20% further. In the open, Dig In halves the damage for as long as they stay put. Neither helps for long against a [[Stoker]], whose flames go straight into a house.
 
-A squad is one unit. The fewer of the three are left, the less it does.
+## What they won't do
 
-## How to use it
+In test matches between computers, Riflemen destroyed about a third of what they cost. [[Conscripts]] did about twice as well for their price, although squad against squad the Riflemen win. Artillery and anything on tracks go through them quickly.
 
-- Walk them beside your tanks, a little in front. They shoot the people who carry missiles.
-- Send one squad into a house. From the windows they see further, shoot further and take much less damage.
-- Hold a vent or a ford: press the key of the ability and they dig in.
-- A single squad at an empty corner of the map tells you what comes.
+They can hit scout and attack drones, and a helicopter that hangs as low as the [[Hammerhead]]. Transports and jets are too high for a rifle.
 
-## What beats it and what it beats
-
-They are good against most soldiers with rockets and special jobs, and in numbers against small vehicles. [[Conscripts]] for the same money are as strong. Tanks drive over them, artillery finds them when they stand still, and a [[Stoker]] burns them out of any house.
-
-## At low and at high water
-
-They can swim. It is slow, and nobody shoots with a rifle over his head. Do not send them over deep water when somebody waits on the other shore.
-
-## Good together with
-
-- [[Halberd]]: they keep each other's enemies away.
-- [[Missile Team]]: one shoots people, the other shoots tanks.
-- [[Engineers]], who never go anywhere alone.
+If you play the [[United States]], an orange robot dog trots along with some of the squads, just for show.

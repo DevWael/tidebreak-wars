@@ -27,6 +27,9 @@ vec4 clouds(vec2 at) {
 	return vec4(colour * vec3(0.78, 0.80, 0.83) * (1.0 - 0.45 * weather_falls.z), max(low.y * 0.8, high.y * over));
 }
 
+// In thick fog the known land lies in white, too. There the clouds of the unknown are much darker, so that one look tells them apart.
+vec3 unknown(vec3 sheet, vec2 place) { return mist_colour.a > 0.35 ? sheet * (1.0 - 0.50 * smoothstep(0.35, 0.60, mist_colour.a) * weather_here(place, 0.0)) : sheet; }
+
 // How much of the clouds covers a place that is known this much: they pull back in round heads. All of it where nothing is known.
 float cloud_cover(float found, float high) { return smoothstep(0.0, 0.34, (1.0 - found / 0.98) * 1.9 - 0.50 * (1.0 - smoothstep(0.12, 0.62, high))); }
 

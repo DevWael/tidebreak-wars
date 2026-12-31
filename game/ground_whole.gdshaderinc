@@ -58,7 +58,7 @@ void fragment() {
 	float covered = fog.x < 0.97 && !wet_lens ? cloud_cover(fog.x, sheet.a) : 0.0;
 	if (covered >= 1.0) {
 		ALBEDO = vec3(0.0);
-		EMISSION = sheet.rgb;
+		EMISSION = unknown(sheet.rgb, place.xz);
 		ROUGHNESS = 1.0;
 		SPECULAR = 0.0;
 	} else {
@@ -209,7 +209,7 @@ void fragment() {
 	vec4 around = light_around(place.xz);
 	colour *= mix(1.0, around.a, 0.24); // in truth only the light of the sky is weaker beside a wall. A little less of the sun lets things stand on the ground
 	ALBEDO = colour * (1.0 - covered);
-	EMISSION = (mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) + vec3(0.040, 0.054, 0.068) * (1.0 - 0.80 * night.x) * shine * (1.0 - mist) * fog.y) * (1.0 - covered) + sheet.rgb * covered;
+	EMISSION = (mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) + vec3(0.040, 0.054, 0.068) * (1.0 - 0.80 * night.x) * shine * (1.0 - mist) * fog.y) * (1.0 - covered) + unknown(sheet.rgb, place.xz) * covered;
 	if (film > 0.0) {
 		vec3 way = normalize(place - CAMERA_POSITION_WORLD), lean = normalize(vec3(up.x + (detail.r - 0.5) * 0.10, up.y, up.z + (detail.g - 0.5) * 0.10));
 		float flat_look = 1.0 - clamp(dot(lean, -way), 0.0, 1.0), path = max(dot(lean, normalize(glitter.xyz - way)), 0.0);

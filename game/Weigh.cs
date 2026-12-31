@@ -16,7 +16,7 @@ public partial class Weigh(Main main, string parts) : Node
     public static float Lines { get; } = OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--weigh") || a == "--strip=weight") ? 1440 : 0;
 
     private static string Option(string name, string normal) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..] ?? normal; // no text
-    private static readonly string[] Kinds = ["halberd", "riflemen", "skiff-lancer", "halberd", "lamplighter", "panther", "missile-team", "skiff-lancer", "steppe-raider", "riflemen"];
+    private static readonly string[] Kinds = Option("kinds", "halberd,riflemen,skiff-lancer,halberd,lamplighter,panther,missile-team,skiff-lancer,steppe-raider,riflemen").Split(','); // no text; for example vehicles only
     private readonly string _map = Main.WantedMap ?? Map.WaddenSea;
     private Battle _battle = null!;
     private double _began, _scripts;
@@ -98,6 +98,7 @@ public partial class Weigh(Main main, string parts) : Node
         foreach (Quality level in Option("levels", "High").Split(',').Select(Enum.Parse<Quality>)) // no text
         {
             Graphics.Set(level, Option("scale", "1").ToFloat()); // no text
+            Graphics.Also(Option("set", "")); // no text
             // Plants and people come or go, and each shader gets its own program: before that the engine takes a slower one that can do everything.
             ulong made = 0;
             for (int n = 0, calm = 0; n < 120 && (n < 12 || calm < 8); n++)

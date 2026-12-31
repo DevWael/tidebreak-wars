@@ -1,42 +1,40 @@
-**All of them can be changed under Settings, Controls. The letters here are those of a new game.**
+You can play a whole match with the mouse and about a dozen keys. Everything can be changed under Settings, Controls, where each action has room for two keys. This page shows what a new game starts with.
 
-They follow the manual of Red Alert 3, with three differences: **T** takes the same type, **W** opens the soldiers, **O** takes all units on the screen. The settings also have a ready-made set with the original keys. Each action can have two keys.
+On a Mac, Alt is called Option, and Command works as Ctrl. On a MacBook two fingers move the map, a pinch zooms, and a click with two fingers gives orders.
 
-On a Mac, Alt is Option. On a MacBook two fingers move the map, a pinch zooms, and a click with two fingers gives the order.
-
-## Twelve that are enough
+## The ones to learn first
 
 | | |
 | --- | --- |
 | **Click, or drag a box** | Select |
-| **Right-click** | Move, attack, or get in |
-| **Wheel** | Near and far. Hold it to turn |
-| **Q** | The whole army |
+| **Right-click** | Move, attack or get in |
+| **Mouse wheel** | Zoom. Hold it down and move to turn the view |
+| **Q** | Select the whole army |
 | **A**, then click | Go there and fight on the way |
-| **B** | Back to safe ground |
-| **F** | The ability of the unit |
-| **V**, held | What floods next |
-| **H** | To your base |
-| **Space** | To the last event |
-| **P** | Stop the time and give orders |
-| **1 to 0**, with Ctrl | Make a group. Without Ctrl: select it |
+| **B** | Pull back to safe ground |
+| **F** | Use the unit's ability |
+| **V**, held | Show what floods next |
+| **H** | Jump to your base |
+| **Space** | Jump to the latest event |
+| **P** | Pause. You can still give orders |
+| **Ctrl + 1 to 0** | Make a group. The number alone selects it, twice takes you there |
 
 ## Mouse
 
 | | |
 | --- | --- |
-| **Shift + click** | Add a unit, or drop it |
-| **Shift + order** | One order after the other |
-| **Ctrl + click** | Fire at that place |
-| **Right-click on a friend** | Protect it |
-| **Alt held, and clicks** | One place after the other |
-| **D held, and clicks** | Drive backwards, over as many places as you like |
-| **Right button held, and move** | Move the view fast |
-| **Wheel held, and move** | Turn the view |
-| **Both buttons, and drag** | They stand along the line |
-| **Double click** | All of this kind on the screen |
+| **Shift + click** | Add a unit to the selection, or take it out |
+| **Shift + order** | Do this after the last order |
+| **Ctrl + click** | Fire at that spot |
+| **Right-click on a friendly unit** | Follow and protect it |
+| **Alt held, then clicks** | Set several waypoints |
+| **D held, then clicks** | Drive backwards, through as many points as you like |
+| **Right button held, and move** | Scroll quickly |
+| **Both buttons held, and drag** | Line up along the line you draw |
+| **Double click** | Select all of this kind on the screen |
+| **Double click with the wheel** | Back to the normal view |
 
-You can also give orders with the left button, as in older games. The settings have it on the page Mouse.
+If you're used to giving orders with the left button, switch that on in the settings on the page Mouse. The controls also have a second ready-made set of keys, where **T** opens the soldiers and **W** selects units of the same type.
 
 ## Select
 
@@ -44,9 +42,9 @@ You can also give orders with the left button, as in older games. The settings h
 | --- | --- |
 | **Q** | The whole army |
 | **O** | All units on the screen, twice: all |
-| none at first | All units on the map |
+| not set | All units on the map |
 | **T** | Same type on the screen, twice: all |
-| none at first | Same type on the map |
+| not set | Same type on the map |
 | **Tab** | Next unit type |
 | **Shift + Tab** | Previous unit type |
 
@@ -57,7 +55,7 @@ You can also give orders with the left button, as in older games. The settings h
 | **A** | Attack-move | Click a place. They fight on the way |
 | **D** | Reverse | Click a place. They drive backwards |
 | **G** | Move, never attack | Click a place. They do not attack |
-| none at first | Fire at that place |  |
+| not set | Fire at that place |  |
 | **M** | Patrol | Click a place. Shift: more places |
 | **/** | Escort | Click a friendly unit. They protect it |
 | **S** | Stop |  |
@@ -74,7 +72,7 @@ You can also give orders with the left button, as in older games. The settings h
 
 ## Stances
 
-What units do when nobody gives an order.
+A stance says what units do while they have no orders. New ones are on guard, and that is fine most of the time. Be careful with holding ground, because then they won't leave for the tide either.
 
 | Key | What it does |  |
 | --- | --- | --- |
@@ -122,6 +120,8 @@ What units do when nobody gives an order.
 
 ## Base
 
+The six letters open the pages of the build menu.
+
 | Key | What it does |  |
 | --- | --- | --- |
 | **E** | Base |  |
@@ -139,22 +139,23 @@ What units do when nobody gives an order.
 
 ## Controller
 
-The whole game works with a controller. Press any button on it and the signs on the screen change. Move the mouse, and it is the mouse again. The table is for a controller of Xbox. There is a layout for PlayStation too, with its own signs, and every button can be changed. No real one has been tried yet, so tell us how it feels.
+Everything works with a controller too. Press any button on it and the symbols on the screen change to match; move the mouse and you're back. The names here are those of an Xbox controller. PlayStation and Nintendo have layouts of their own, and nearly every button can be changed. We haven't been able to try this with a real controller yet, so tell us if something feels wrong.
 
-| Button | One press | Held |
+| Button | Press | Hold |
 | --- | --- | --- |
-| **Left stick** | The pointer | Pressed: to the base |
-| **Right stick** | The view | Pressed: to the last event. Pressed and moved: turn, near and far |
-| **A** | Select. Twice: all of the kind | A circle grows and takes everybody in it |
-| **X** | The order of a right-click | Go there and fight on the way |
-| **Y** | The ability. While you place a building: sea legs | All units on the screen. Again: all on the map |
-| **Touch field** (PlayStation) | All units on the map | |
+| **Left stick** | Moves the pointer. Pressed: to your base | |
+| **Right stick** | Moves the view. Pressed: to the latest event | Pressed and moved: turn and zoom |
+| **A** | Select. Twice: all of this kind | A circle grows and selects everyone in it |
+| **X** | The same as a right-click | Go there and fight on the way |
+| **Y** | Ability. While placing a building: sea legs | All units on the screen. Again: all on the map |
 | **B** | One step back | |
 | **LB** | The whole army | The wheel of orders |
-| **RB** | Takes the building that is ready | The wheel for building |
-| **LT, RT** | Far, near | |
-| **Cross** | Group 1 to 4. Twice: go there | Make the group |
-| **View** | Stop the time and give orders | What floods next |
-| **Menu** | The menu | |
+| **LB with A or X** | Add a unit, or queue an order | |
+| **RB** | Pick up the building that's ready | The build wheel |
+| **LT, RT** | Zoom out, zoom in | |
+| **Cross** | Groups 1 to 4. Twice: go there | Make the group |
+| **View** | Pause. You can still give orders | Show what floods next |
+| **Menu** | Open the menu | |
+| **Touch field** (PlayStation) | All units on the map | |
 
-A wheel: hold the button, point with a stick, let go. The cross turns its pages.
+To use a wheel, hold its button, point with a stick and let go. The cross turns its pages.

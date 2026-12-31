@@ -2,7 +2,8 @@
 shoulders, helmet and pack."""
 import numpy as np
 
-import gear
+import caps
+import carried as gear    # tools/blender has a gear.py of its own, for vehicles
 from body import ARMS_L, ARMS_R, CLOAK, SKIRT, TORSO, Man
 from kit import Forge
 from rig import *  # noqa: F401,F403
@@ -53,7 +54,7 @@ def helmet_new(m, shell="armour", mark="team_plate", glass="visor", ears=True, l
     b = m.bones
     with m.of(HEAD), m.turned(b.neck, np.eye(3)):
         m.helmet(shell, wide, 0.160, 0.312, 0.190, 0.098, 0.112, flat=0.66, back_out=0.05)
-        m.band(mark, 0.036, 0.318, 0.164, flat=0.66, low=0.150)
+        m.band(mark, 0.036, 0.325, 0.172, flat=0.66, low=0.150)
         if ears:
             for side in (-1, 1):
                 with m.same("ear"):
@@ -95,6 +96,7 @@ def fighters(m):
         with m.just(2):    # the one with the heavy bag: a beard and dark glasses, and the net with leaves
             m.beard("hair")
             m.goggles("visor", y=0.150, high=0.030)
+        with m.just(caps.HELMET_OF_NATO):
             m.leaves("leaf", 11, 5, 0.144, 0.166, 0.318)
         with m.just(3):    # the one who looks after the others: a cloth before his mouth
             m.mask("scarf")
@@ -117,7 +119,13 @@ def riflemen():
             m.sleeves("coat", "glove", bare=0.86, folds=0.017, elbow="armour_dark")
     vest(m, pouches=3)
     m.belt()
-    helmet_new(m, glass=None)
+    with m.only(2, 3):
+        helmet_new(m, glass=None)
+    with m.only(0, 1):
+        for who in (5, caps.HELMET_OF_NATO):
+            with m.just(who):
+                helmet_new(m, glass=None)
+    caps.of_nato(m)
     fighters(m)
     pads(m)
     gear.pack(m, (0.31, 0.36, 0.145), "armour_grey", (0, 1.30, -0.245), roll_of="team", pockets=True)
@@ -189,12 +197,12 @@ def engineers():
     m.trousers("coat", "boots_brown", wide=1.10, knee="gun_black", folds=0.016, bags=1)
     m.torso("coat", 1.03)
     with m.only(2, 3):
-        m.sleeves("coat", "glove_brown", wide=1.06, cuff="canvas")
+        m.sleeves("coat", "glove_brown", wide=1.06, cuff="canvas", shoulder=0.92)
     with m.only(0, 1):
         with m.just(1):
-            m.sleeves("coat", "glove_brown", wide=1.06, cuff="canvas", folds=0.017)
+            m.sleeves("coat", "glove_brown", wide=1.06, cuff="canvas", folds=0.017, shoulder=0.92)
         with m.just(2):    # it is hot beside the flame
-            m.sleeves("coat", "glove_brown", wide=1.06, bare=0.86, folds=0.017)
+            m.sleeves("coat", "glove_brown", wide=1.06, bare=0.86, folds=0.017, shoulder=0.92)
     # The vest in the colour of the side, with two bright bands around it.
     with m.of(TORSO):
         m.skin([[0, 1.075, 0], [0, 1.17, 0.001], [0, 1.30, -0.001], [0, 1.41, -0.008], [0, 1.47, -0.015]], [(0.180, 0.140), (0.184, 0.143), (0.206, 0.153), (0.203, 0.146), (0.150, 0.105)], "team", 16, 2.7, folds=0.006, far=(0, 2, 3, 4))
@@ -212,7 +220,7 @@ def engineers():
             m.box([0.215, 1.07, -0.060], [0.036, 0.044, 0.130], "gunmetal", bottom=True, bevel=0.008)
     m.face()
     with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):
-        m.helmet("team_plate", 0.136, 0.158, 0.312, 0.198, 0.165, 0.176, brim=0.030, flat=0.62, rim="armour")
+        m.helmet("safety", 0.140, 0.162, 0.318, 0.198, 0.165, 0.176, brim=0.036, flat=0.62, rim="safety")
         m.around([[0, 0.262, 0.135], [0, 0.318, 0.070], [0, 0.330, 0.0], [0, 0.318, -0.080], [0, 0.262, -0.140]], [(0.024, 0.008), (0.034, 0.012), (0.036, 0.014), (0.034, 0.012), (0.024, 0.008)], "team_plate", 6, toward=UP, far=(0, 2, 4))
         with m.only(0, 1):
             with m.just(1):
@@ -226,7 +234,7 @@ def engineers():
             m.goggles("visor_amber", y=0.205, high=0.026)
             for side in (-1, 1):
                 m.tube([side * 0.090, 0.140, -0.006], [side * 0.142, 0.140, -0.006], 0.044, "gun_black", 8, bevel=0.012)
-    pads(m, "armour", 0.86)
+    pads(m, "armour", 0.96)
     # On the back two bottles of gas, and an arm that holds a lamp.
     with m.of(PACK):
         m.box([0, 1.26, -0.205], [0.30, 0.34, 0.075], "armour_dark", bottom=True, bevel=0.018)
@@ -317,7 +325,7 @@ def longshot():
     m = Man(95)
     m.trousers("coat", "boots", folds=0.017, wide=1.05)
     m.torso("coat", 1.02)
-    m.sleeves("coat", "glove", wide=1.05)
+    m.sleeves("webbing_green", "glove", wide=1.05)    # nothing pale on somebody who hides
     m.belt()
     m.face(mask="cloth")
     rng = np.random.default_rng(3)
@@ -408,7 +416,7 @@ def illusionist():
     """A magician of the stage: a tall hat, a wide cape with a bright lining, and a staff with three lights."""
     m = Man(97)
     m.trousers("black_cloth", "boots_black", wide=0.92, tucked=0.13, folds=0.010)
-    m.torso("black_cloth", 0.98)
+    m.torso("black_cloth", 0.92, 0.93, folds=0.006)
     m.sleeves("black_cloth", "cream", wide=0.95, cuff="cream")
     with m.of(TORSO):    # a white shirt, a waistcoat in the colour of the side
         m.skin([[0, 0.985, 0.004], [0, 1.08, 0.006], [0, 1.22, 0.008], [0, 1.36, 0.002]], [(0.166, 0.132), (0.160, 0.128), (0.182, 0.140), (0.186, 0.138)], "team", 14, 2.5, 0.004, far=(0, 2, 3))

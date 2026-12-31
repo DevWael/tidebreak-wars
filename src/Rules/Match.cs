@@ -60,6 +60,19 @@ public sealed partial class Match
         World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan)) { Sky = new WeatherClock(setup.Weather, setup.Seed, map.Plan.Id), Day = new DayClock(setup.Hour) };
         World.MoneyIsFree = UnlimitedMoney;
         if (MissionPlan != null) Array.Fill(World.Wits, Wit.All & ~(Wit.Room | Wit.Musters | Wit.HelpsFar | Wit.Shelters | Wit.LeavesFire | (MissionPlan.IsSharp ? Wit.Queues : 0))); // missions are laid out by hand, and some became harder with it: docs/battle-look.md, docs/player.md, docs/veteran.md
+        if (MissionPlan is { } laid)
+        {
+            // Whom the story moves goes right to where the story says, and so does everybody in a sharp battle. Where something has to be brought to a
+            // place, ships of people do not spread out either: The Last One Home counts the boats within 38 m of its quay. In The Stove for two
+            // (Tight) faultless pilots lost 4 of 24 plays on Medium when vehicles found themselves room, and none before. docs/drills.md
+            bool brings = laid.Goals.Any(g => g.Need != null || g.Carry != null);
+            for (int p = 0; p < Players.Length; p++)
+            {
+                bool person = !laid.IsSharp && (p == 0 || p == laid.Friend);
+                if (!person || brings) World.Wits[p] &= ~Wit.Berths;
+                if (!person || laid.Tight) World.Wits[p] &= ~Wit.Parks;
+            }
+        }
         for (int p = 0; p < Players.Length; p++) if (setup.Players[p].Computer != null) (World.Wits[p], Players[p].Purse) = (World.Wits[p] & ~Wit.Closes, Purse.Everybody); // both rules cost computers matches on Storm Coast: docs/arrive-together.md
         int vents = World.Map.Vents.Length;
         (Owner, Taker, Capture, Contested) = (new int[vents], new int[vents], new int[vents], new bool[vents]);

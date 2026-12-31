@@ -38,6 +38,8 @@ public partial class Effects
 
     /// <summary>Whether the next shot comes from an aircraft: what it fires goes straight ahead, not up.</summary>
     public bool Aloft { get; set; }
+    /// <summary>And where its nose points: the fire of a rocket goes back along the wing, also when the target lies right below.</summary>
+    public Vector3 Nose { get; set; }
 
     /// <summary>How strong a weapon looks: 1 is the gun of a tank.</summary>
     public static float Might(Weapon gun) => Math.Clamp(Mathf.Sqrt(gun.Damage / 120f) * (gun.Blast > 3000 ? 1 + gun.Blast / 40000f : 1), 0.4f, 2.3f);
@@ -70,6 +72,9 @@ public partial class Effects
             case Flight.Instant: Rifles(gun, dress, from, way, length); return;
             case Flight.Rocket when Thrown(gun): Strike(dress, from, way); return;
             case Flight.Missile or Flight.Rocket when Barrels != null: Tube(gun, dress, from, way, rounds.Length > 0 ? rounds[0].Wait : 0); return;
+            case Flight.Rocket when gun.Id == "guided-shells": // they fly like rockets, but leave a gun: its fire goes forward, not back over the cab
+                foreach (Round round in rounds) Muzzle(dress, round.From ?? from, (way + Vector3.Up * 0.6f).Normalized(), side, might, round.Wait, low);
+                return;
             case Flight.Missile or Flight.Rocket or Flight.Drone:
                 for (int n = 0; n < Math.Max(1, rounds.Length); n++) BackBlast(gun, dress, rounds.Length > n && rounds[n].From is { } tube ? tube : from + side * (n % 2 - 0.5f) * (gun.Volley > 1 ? 1.2f : 0), way, rounds.Length > n ? rounds[n].Wait : 0, n, low);
                 return;
@@ -85,8 +90,8 @@ public partial class Effects
             if (Rattles(gun))
             {
                 // Three small rounds; the first of them is the one that counts.
-                for (int r = 0; r < 3; r++) Add(Kind.Tracer, barrel, there + (r == 0 ? Vector3.Zero : Around(0.9f)), 0.24f + 0.08f * might, 0, flies + 0.03f, dress.Shot, wait + r * 0.045f, fly: flies, more: 6);
-                Rattle(dress, barrel, way, side, might, wait, low);
+                for (int r = 0; r < 3; r++) Add(Kind.Tracer, barrel, there + (r == 0 ? Vector3.Zero : Around(0.9f)), (0.24f + 0.08f * might) * (Naval ? 1.7f : 1), 0, flies + 0.03f, dress.Shot, wait + r * 0.045f, fly: flies, more: 6);
+                Rattle(dress, barrel, way, side, Naval ? Math.Max(1.25f, might * 1.8f) : might, wait, low);
             }
             else if (gun.DamageType == DamageType.Energy) Lance(dress, barrel, there, way, might, wait, flies);
             else
@@ -97,8 +102,22 @@ public partial class Effects
                 // The line of hot air behind the shell of a great gun shows where it went.
                 if (great) Add(Kind.Ribbon, barrel, there, (Naval ? 0.24f : 0.14f) * might, 0.7f, Naval ? 1.1f : 0.75f, new Color(0.86f, 0.88f, 0.9f, Naval ? 0.5f : 0.34f), wait + flies * 0.6f, brake: _random.NextSingle(), more: 0);
                 Muzzle(dress, barrel, way, side, might, wait, low);
+                if (Naval) Salvo(dress, barrel, way, side, might, wait, n);
             }
         }
+    }
+
+    /// <summary>What a gun at sea does besides: its light runs over the deck and the water, the water under the barrel is pressed flat, and a bank of smoke stands beside the ship until the wind has it.</summary>
+    private void Salvo(in Dress dress, Vector3 end, Vector3 way, Vector3 side, float might, float wait, int number)
+    {
+        might = Math.Clamp(might, 0.7f, 1.8f);
+        Add(Kind.Light, end - way * 3.5f * might, Vector3.Zero, 8.5f * might, 0, 0.24f, dress.Hot * 0.30f, wait);
+        if (number % 2 != 0) return; // two barrels share their smoke
+        Vector3 sea = (end + way * 4 * might) with { Y = _level + 0.2f };
+        Add(Kind.Glow, sea, Vector3.Zero, 15 * might, 0, 0.30f, dress.Hot * 0.30f, wait);
+        Add(Kind.Ring, sea, Vector3.Zero, 1, 11 * might, 0.8f, Foam with { A = 0.30f }, wait + 0.03f, more: 0.5f, brake: 2.4f);
+        for (int n = 0, all = Some(5); n < all; n++) Add(Kind.Spray, sea + side * Any(-2, 2) * might, way * Any(5, 11) + Vector3.Up * Any(1, 2.6f) + Around(2), 0.35f * might, 1.2f * might, Any(0.45f, 0.8f), Foam with { A = 0.5f }, wait + 0.04f);
+        for (int n = 0, all = Some(5); n < all; n++) Add(Kind.Smoke, end + way * (1 + n) * might, way * (9 - 1.3f * n) * might + Around(1.6f), 1.0f * might, (3.2f + 0.4f * n) * might, Any(2.2f, 3.6f), dress.Smoke with { A = 0.42f }, wait + 0.06f, brake: 2.6f);
     }
 
     /// <summary>The fire, smoke and dust in front of a gun.</summary>
@@ -137,7 +156,7 @@ public partial class Effects
 
     private void Rattle(in Dress dress, Vector3 end, Vector3 way, Vector3 side, float might, float wait, bool low)
     {
-        for (int n = 0; n < 2; n++) Add(Kind.Flash, end, way * Any(3.2f, 4.4f) * (0.6f + might), 0.64f * (0.6f + 0.6f * might), 0, 0.055f, dress.Hot, wait + n * 0.09f);
+        for (int n = 0; n < 2; n++) Add(Kind.Flash, end, way * Any(3.2f, 4.4f) * (0.6f + might), 0.64f * (0.6f + 0.6f * might), 0, Naval ? 0.12f : 0.055f, dress.Hot, wait + n * 0.09f);
         Add(Kind.Light, end + way * 0.6f, Vector3.Zero, 3 * (0.5f + might), 0, 0.17f, dress.Hot * 0.33f, wait);
         if (_random.NextSingle() < 0.6f * Calm) Add(Kind.Smoke, end + way, way * 5 + Vector3.Up, 0.35f, 1.1f, Any(0.5f, 0.9f), dress.Smoke with { A = 0.34f }, wait + 0.05f, brake: 3);
         if (low && dress.Brass && _far < 170) Case(end - way * 1.8f, side, 0.13f, wait + 0.05f);
@@ -160,7 +179,7 @@ public partial class Effects
     {
         float might = Math.Clamp(Mathf.Sqrt(gun.Damage / 90f), 0.6f, 2.2f);
         bool drone = gun.Flight == Flight.Drone;
-        Vector3 up = Aloft ? (way with { Y = way.Y * 0.3f }).Normalized() : gun.Flight == Flight.Rocket || drone ? (way + Vector3.Up * 0.9f).Normalized() : (way + Vector3.Up * 0.3f).Normalized();
+        Vector3 up = Aloft ? (Nose + way * 0.3f).Normalized() : gun.Flight == Flight.Rocket || drone ? (way + Vector3.Up * 0.9f).Normalized() : (way + Vector3.Up * 0.3f).Normalized();
         Add(Kind.Light, from, Vector3.Zero, (Aloft ? 3.2f : 5.5f) * might, 0, 0.2f, dress.Hot * (Aloft ? 0.32f : 0.5f), wait);
         if (drone)
         {
@@ -168,7 +187,7 @@ public partial class Effects
             for (int n = 0; n < Some(4); n++) Add(Kind.Smoke, from, Around(3) - up * 3, 0.5f, 1.6f, Any(0.5f, 0.9f), dress.Smoke with { A = 0.35f }, wait, brake: 3);
             return;
         }
-        Add(Kind.Flash, from, -up * (Aloft ? 3.4f : 5) * might, (Aloft ? 0.6f : 1.1f) * might, 0, 0.16f, dress.Hot, wait);
+        Add(Kind.Flash, from, -up * (Aloft ? 4.2f * Math.Min(might, 0.9f) : 5 * might), (Aloft ? 0.8f * Math.Min(might, 0.9f) : 1.1f * might), 0, 0.18f, dress.Hot, wait);
         int clouds = !low ? 1 : Some(number == 0 ? 6 : 3);
         for (int n = 0; n < clouds; n++) Add(Kind.Smoke, from - up * (0.4f + n * 0.4f), -up * (5 + 5 * n) * might + Around(1), (0.5f + 0.1f * n) * might, 2.0f * might * dress.Heavy, Any(0.9f, 1.8f), dress.Smoke with { A = 0.55f }, wait, brake: 3.4f);
         if (!low || number > 0 || might < 0.8f) return;

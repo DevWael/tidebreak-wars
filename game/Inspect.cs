@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 /// Development only: the same pictures of every unit and building, from the same places, with the same light. tools/inspect.sh puts them on sheets.
 /// --inspect=FOLDER --who=ID,ID,... --ground=grass|sand|snow. On grass each piece is taken from the front, from behind, from 205 m, at rest and 4 seconds
 /// later, on its way, while it fires, half broken and at night; on sand and on snow once. What does not fire is seen falling in place of the shot,
-/// and what does not move while it is put up. See docs/long-run/inspection.md.
+/// and what does not move while it is put up. --still=yes: only how it stands there, and two looks from very near. See docs/long-run/inspection.md.
 /// </summary>
 public partial class Inspect(Main main, string folder) : Node
 {
@@ -208,6 +208,15 @@ public partial class Inspect(Main main, string folder) : Node
         Above();
         for (int n = 0; n < 3; n++) await Frame();
         await Shot("high");
+        if (Option("still", "") != "")
+        {
+            // Only how it stands there, with two looks from so near as nobody plays: for whoever builds it.
+            Look(() => At() + Vector3.Up * tall * 0.16f + ahead_ * size * 0.16f, size * 0.24f + 9, front + 12, 14, 42); await Frame(); await Shot("close-1");
+            Look(() => At() + Vector3.Up * tall * 0.16f - ahead_ * size * 0.16f, size * 0.24f + 9, behind - 10, 18, 42); await Frame(); await Shot("close-2");
+            await Remove(one);
+            return;
+        }
+        if (OS.GetCmdlineUserArgs().Contains("--few")) { await Remove(one); return; } // near and from above, for a comparison: tools/skins_sheet.py
         See(side, 14); await Frame(); await Shot("rest-1");
         await Wait(4); await Shot("rest-2");
 

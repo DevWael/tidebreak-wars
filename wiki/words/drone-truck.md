@@ -1,27 +1,13 @@
-Four drones leave the box, and none of them needs a road.
+Drone Trucks are Iran's artillery. Each sends four drones at a target up to {drone-truck.range} away, and they fly over cliffs, houses and walls to get there. You need sight of the target, but a [[Sparrow Drone]] or a [[Falconer]] can take care of that.
 
-## What it is
+They cost Iran about 720, not the full {drone-truck.cost} in the box. Three or four make a useful battery. It outranges the ordinary turrets, so start with those. The drones follow a moving vehicle and usually hit it, as long as the trucks themselves are standing still.
 
-An old truck with a round yellow nose and a wooden box full of small wings. They rise together, fly over cliffs and houses, and fall on one target.
+## Lasers
 
-It reaches {drone-truck.range} and does not have to see over the hill, as long as somebody does.
+One [[Lightkeeper]] can burn all four drones from a single truck. Twelve at once are too many for it, so stop the battery, let everyone load, and give them all the same target. Near a [[Hush]] or a [[Static]] half the drones miss whatever you do, and it's quicker to kill the jammer.
 
-## How to use it
+## Where to park
 
-- Stay behind a cliff. The drones do not mind.
-- Shoot at buildings, at trucks, at turrets without company.
-- Use several trucks at one target: a laser stops some drones, not twelve.
+Park the trucks behind something tanks can't climb. Each one has {drone-truck.health} health and can't hit anything closer than 14 m. It can fire while driving, but then misses moving targets about half the time. If you're on open ground, keep [[Mirror Tank|Mirror Tanks]] in front and pull back early, since at {drone-truck.speed} the trucks are quicker than any main tank.
 
-## What beats it and what it beats
-
-Buildings and vehicles. Fast vehicles escape. A [[Lightkeeper]] burns the drones, a [[Hush]] makes them fall.
-
-## At low and at high water
-
-It drowns on low ground, its drones do not. At high water it shoots from the shore over the bay.
-
-## Good together with
-
-- [[Falconer]] and [[Simurgh]]. More wings than anybody can count.
-- [[Mirror Tank]] in front.
-- [[Static]] against the drones of others.
+[[Hammerhead|Hammerheads]] will still find them, so have something nearby that shoots upwards.

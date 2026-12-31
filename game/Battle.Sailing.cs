@@ -24,19 +24,27 @@ public partial class Battle
     }
 
     /// <summary>A net on floats is never under a wave: each crest lifts it. In m over the still sea.</summary>
-    private float Buoyed(Vector3 place, float level)
+    private float Buoyed(int i, Vector3 place, float level)
     {
-        if (_terrain.Swell is not { } field) return 0.55f;
+        if (_terrain.Swell is not { } field) return 0.55f - Pulled(i);
         (float strong, float late) = field.At(place.X, place.Z, level);
-        return 0.55f + 0.30f * strong * Mathf.Cos((float)(_terrain.Flow - late) / SeaField.Surge * Mathf.Tau);
+        return 0.55f + 0.30f * strong * Mathf.Cos((float)(_terrain.Flow - late) / SeaField.Surge * Mathf.Tau) - Pulled(i);
     }
+
+    /// <summary>What it has caught pulls the net under for a moment. Then it comes up again, too far at first, and rocks. In m.</summary>
+    private float Pulled(int i)
+    {
+        float since = (float)(_clock - _caught.GetValueOrDefault(i, -100));
+        return since is < 0 or > 4 ? 0 : 1.5f * Mathf.Exp(-1.3f * since) * Mathf.Sin(since * 4.2f);
+    }
+    private readonly Dictionary<int, double> _caught = [];
 
     /// <summary>A salvo pushes the ship to the other side. One that lies on the ground stands fast.</summary>
     private void Recoils(int unit, UnitType type, Vector3 to)
     {
-        if (type.Mover != Mover.Ship || Now.Place[unit].Y > WaterLevel - 0.8f || type.Guns.FirstOrDefault() is not { } gun || gun.Flight is not (Flight.Shell or Flight.Lob or Flight.Bolt)) return;
+        if (type.Mover != Mover.Ship || Now.Place[unit].Y > WaterLevel - 0.8f || type.Guns.FirstOrDefault() is not { } gun || gun.Flight is not (Flight.Shell or Flight.Lob or Flight.Bolt or Flight.Missile or Flight.Rocket)) return;
         Vector3 way = to - Now.Place[unit];
-        _sailing.Shot(unit, type, Mathf.AngleDifference(Now.Heading[unit], Mathf.Atan2(way.X, way.Z)), Math.Min(0.30f, gun.Damage * gun.Volley / 2600f));
+        _sailing.Shot(unit, type, Mathf.AngleDifference(Now.Heading[unit], Mathf.Atan2(way.X, way.Z)), Math.Min(0.52f, gun.Damage * gun.Volley / (gun.Flight is Flight.Missile or Flight.Rocket ? 4200f : 1500f)));
     }
 
     /// <summary>Red light to port, green to starboard, white behind: they lie on the water beside the ship.</summary>

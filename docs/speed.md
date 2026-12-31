@@ -58,6 +58,49 @@ At Low: looks 13.7 to 10.9 in the base, 25 to 19.8 in the storm, and 376 to 263 
 - **Weed carpets** end in the same way, and under more than 3.3 m of water, where the sea hides them, they end before their first look. For each of their points in the village 5.1 looks and not 6.9; 4.8 in the battle, where they are 1.2 of 31.
 - What is still dear: the ground (12 to 16 looks for each point of the picture) and the water (8 to 11 in a battle at sea).
 
+### A smaller picture, for the version after 0.30
+
+**What one picture moves between the card and its memory** on a screen of 3840 x 2160 with HDR, 1440 lines, calm base at High (`tools/costs.py FOLDER --scenes=base --screen --more="--hdr"`). An M1 Pro has one memory for everything, so this is what binds it first.
+
+| Way | MB for each picture | Points worked out | Likeness to the full picture, camera still / moving |
+| --- | --- | --- | --- |
+| Now: 4 points at each edge, then enlarged | 844 (781 without HDR) | 100 % | 0.890 / 0.891 |
+| 2 points at each edge | about 650, worked out and not counted | 100 % | cannot be seen here |
+| Fast: edges smoothed afterwards | 451 | 100 % | 0.882 / not looked at |
+| Gathered over several pictures, 1440 lines | 690 | 100 % | 0.925 / 0.923 |
+| Gathered, 1080 lines | about 555, worked out | 56 % | 0.897 / not looked at |
+| **Everything in one round** (below), 4 points at each edge | **418** | 100 % | 0.998 before it is enlarged |
+
+- **The likeness is a weak judge of enlarging.** It likes what is soft: one picture enlarged softly got 0.944 where Fsr got 0.904, and the soft one is plainly worse to look at. So look at the pictures too.
+- **Where it goes:** 562 of the 844 MB only because the solid things and the see-through ones are two rounds, and between them all four points of each place are written and read again. HDR costs 63.
+- What the enlarging itself moves is not in it, and it is dearest with the gathering way. The likeness is of Fsr2 and one moment on land (`tools/twelve.sh`, two thirds and half of the lines of a small window); Apple's own way may look different.
+- The software renderer knows 4 points at an edge or 1. When it is asked for 2 it takes 1, so nothing about 2 can be judged from its pictures.
+- **After the way in one round, the most to win** has the gathering one with 1080 lines: about half of the work, and as near to the full picture as now. Rotors do not fall into dots any more, since they are soft rings ([light.md](light.md)), and vehicles on the move are whole. What is still worse than now: the rim of a rotor is jagged, and turning wheels are crumbly. So it stays off until the Mac has shown it.
+- **The safe step** is 2 points at each edge in High: nothing can smear, and about a quarter less to move. The owner can try it today in the settings, Anti-aliasing 2x. What he would see: thin edges, such as masts and fences, a little rougher.
+
+### Everything in one round
+
+The usual renderer of the engine (Forward+) draws solid things in one round and see-through ones in the next. Nothing in it can put the two together, or go on with one point after the first. The engine has a second renderer, Mobile, that does both in one round. An Apple card then keeps the four points in its own small memory and writes only the finished picture: 28 MB and not 562. In all 418 MB and not 844, the same in the base and in a battle of 300, and each point has the same looks as before.
+
+- **The same picture:** four moments (night with lamps, a base, the sea, the snow) with a clock that stands still: 0.3 to 0.5 of 255 apart on average, and 0.1 to 0.4 % of the points by more than 8. Only gold and one platform glow a little differently. Clouds seemed to differ at first, because they drift with the clock of the program (`TIME`); two starts of the usual renderer differ in the same way. For such a comparison set `rendering/limits/time/time_rollover_secs=0.001` in a copy of the game.
+- **Light above 2.0:** without HDR this renderer has 10 bits for each colour and cuts what is brighter. So with it the window always keeps the full range (`Hdr.Apply`), as with HDR on a plain screen: the curve and the colours stay the old ones, and only a screen that was asked for it shines brighter than white. That costs 63 MB, and they are in the 418.
+- **What it does not have:** contact shading (off at High). Fsr is refused, so on Windows and Linux it enlarges softly and is no use there. Apple's enlarging is not among what it refuses, but only the Mac can show that.
+- **Shaders:** all are ready before a battle, at Low and High (`METHOD=mobile tools/shaders.sh`). At first 51 came too late at High: the engine makes them ready for the light that stands in the project when it starts, and to change that later does not help. So `game/project.godot` says `viewport/hdr_2d.arm64=true`, for the build of the M chips only.
+- **What was broken there and is repaired:** a camera under water got no picture of the depths (one shader asked for what only the usual renderer writes down), photos and films had no soft background, the program never ended when a battle was running, and behind the menu the glow of the little picture was drawn into nothing, hundreds of times.
+- **What was looked at:** the parts photo, film, under, weather, ends, evening, land and cleanup of the self-test, drawn in one round with `METHOD=mobile PARTS=photo tools/selftest.sh 480x270`. They are well. Under water the pictures are 2 to 6 of 255 apart, the small picture of a save 3. Some checks of other parts fail with both renderers, because they were written for the simple one, in which the whole self-test runs. `tools/parts.py` always takes the simple one and says nothing about this way.
+- **Memory of the program:** pictures and shapes are 1,199 MB, and 1,231 in the usual way (night, High). But here the program takes 1 to 4 GB more in all, and the part wrecks of the self-test does not fit into 15 GB. The numbers of the engine do not show where; most likely the software driver keeps more for each shader. On the Mac look at it once in the Activity Monitor, both ways, after ten minutes of a match.
+- **The speed test** comes to its tables in one round, without an error of the engine. Its table by parts is left out there, because the stopwatch between the parts would cut the round.
+- **Only the Mac can tell** how many ms the 426 MB are. It is the first thing to try: nothing in it can smear.
+
+**To try both ways on the Mac:** `tools/mac_speed.sh --ways` measures as now, in one round, and gathered with three quarters of the lines (`--gather`), and says which was the fastest. It takes about ten minutes, fifteen at most. `tools/mac_speed.sh --play=round`, `--play=gather` and `--play=now` start the game to look at it. No player gets either by himself.
+
+**A proposal: how the game chooses it by itself.** Not built. It waits until the Mac has said how much it wins, and the owner has seen it.
+
+1. **Only the Macs with an M chip.** One line in `game/project.godot`: `renderer/rendering_method.arm64="mobile"`. The engine reads it before it opens the window, and of our four builds only the one for M chips is `arm64`. Tried in an empty project, with the name of the chip here: the line counts on that chip and on no other. Intel Macs, Windows and Linux stay as they are, because their cards win little and lose the sharp enlarging.
+2. **The way back in one word.** A setting on the page of the picture, seen only on such a Mac: "Drawing: Quick / Usual", from the next start on. The game writes it as `renderer/rendering_method.arm64="forward_plus"` into `user://window.cfg`, which the engine already reads first. The key must have the name of the chip in it: without it the line of the project wins. In a terminal `--rendering-method forward_plus` wins over both.
+3. **Contact shading** does not exist there. With "Quick" that setting has to be grey and say why, and Ultra goes without it.
+4. **When:** if `tools/mac_speed.sh --ways` says at least 3 ms less at High with 1440 lines, and the owner sees nothing worse in a battle, at night and at sea.
+
 ### Shade that is kept: not done
 
 What stands still could throw its shade into a picture that stays. Then ground, sea, units and houses would have to look into two pictures of the shade and not one, for every point. It would save triangles, which are cheap, and none of the 96 MB that the picture of the shade moves. So it would most likely be slower on an Apple card. If the row "shadows" of the speed test says more than 3 ms on the Mac, look again.

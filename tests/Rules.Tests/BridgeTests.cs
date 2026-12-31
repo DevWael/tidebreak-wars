@@ -23,6 +23,36 @@ public class BridgeTests
 
     private void Break(int bridge) => _world.HurtBridges(Grid.CentreX(Middle(Land.Bridges[bridge])), Grid.CentreY(Middle(Land.Bridges[bridge])), 1, World.BridgeHealth * 100);
 
+    /// <summary>A bridge that falls mends the times to safe ground only where they change. Between the bridges people build, a wood burns down, and new ground rises.</summary>
+    [Theory]
+    [InlineData("Nile Delta")]
+    [InlineData("Great Delta")]
+    public void The_times_to_safety_are_the_same_as_if_everything_were_measured_anew(string name)
+    {
+        var map = new Map(name);
+        var dice = new Random64(7);
+        UnitType[] buildings = [.. Catalogue.Standard.All.Where(t => t is { IsBuilding: true, OnVent: false })];
+        int[] fields = [.. Enumerable.Range(0, map.Cells).Where(c => c % map.Width > 40 && c % map.Width < map.Wide - 40 && c / map.Width > 40 && c / map.Width < map.High - 40 && map.EverOpen(Mover.Hover, c) && map.BridgeAt(c) < 0)];
+        Assert.True(map.Bridges.Length > 0);
+        for (int round = 0; round < 14; round++)
+        {
+            for (int n = 0; n < 12; n++)
+            {
+                UnitType type = buildings[dice.Next(buildings.Length)];
+                int cell = n < 6 ? map.Home(dice.Next(map.Plan.Starts.Length), Mover.Land) + (dice.Next(60) - 30) * map.Width + dice.Next(60) - 30 : fields[dice.Next(fields.Length)];
+                if (map.SiteFor(type, cell, false, 0) == Site.Fine) map.Block(type, cell, true);
+            }
+            int[] patch = Patch(fields[dice.Next(fields.Length)], 6);
+            if (round % 3 == 1) map.Scorch(patch);
+            if (round % 5 == 3) map.Harden(patch, [.. patch.Select(c => 5000)]);
+            int bridge = dice.Next(map.Bridges.Length);
+            map.SetBridge(bridge, !map.Bridges[bridge].Stands);
+            Assert.Null(map.WrongTime());
+        }
+
+        int[] Patch(int middle, int reach) => [.. from y in Enumerable.Range(-reach, 2 * reach) from x in Enumerable.Range(-reach, 2 * reach) select middle + y * map.Width + x];
+    }
+
     [Fact]
     public void Bridges_carry_tanks_at_every_tide_and_stop_ships()
     {

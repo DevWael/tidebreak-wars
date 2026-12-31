@@ -814,11 +814,26 @@ def magnet_crane():
                 m.gap([[x + r * np.sin(q), y + h + 0.004, z + r * np.cos(q)] for r, h in ((1.31, 0.647), (1.10, 0.80), (0.62, 0.92))], UP + np.array([np.sin(q), 0, np.cos(q)]) * 0.5, 0.036)
     for t in np.arange(24) * TURN / 24:
         m.bolts([[x + 1.59 * np.sin(t), y + 0.49, z + 1.59 * np.cos(t)]], [np.sin(t), 0, np.cos(t)], 0.035, "forged")
+    # It hangs on three chains from a block with a hook, and the block on ropes from the wheel at the head.
+    block = np.array([x, 4.62, z])
+    with m.only(0, 2):
+        for side in (-1, 1):
+            m.tube(head + [side * 0.10, -0.30, 0.42], block + [side * 0.10, 0.40, 0.02], 0.030, "iron", 5, ends=False)
+        m.box(block + [0, 0.12, 0], [0.42, 0.62, 0.50], "craneyellow", bottom=True, bevel=0.06, taper=(0.8, 0.7))
+        m.tube(block + [-0.26, 0.16, 0], block + [0.26, 0.16, 0], 0.17, "iron", 12)
+        m.sign("bar", block + [0, 0.06, 0.262], [0, 0.1, 1], 0.14)
+        m.hose([block + p for p in ([0, -0.18, 0], [0, -0.32, 0.02], [0, -0.44, 0.13], [0, -0.58, 0.08], [0, -0.60, -0.06], [0, -0.50, -0.14])], 0.065, "gilt", 7)
+        m.lathe([x, y + 1.20, z], [(0.08, 0), (0.16, 0.02), (0.16, 0.08), (0.08, 0.10)], "iron", 12, cap="iron")
     for t in np.arange(3) * TURN / 3 + np.pi / 3:
-        with m.only(0, 2):
-            m.tube(head + [0.12 * np.sin(t), -0.40, 0.12 * np.cos(t) + 0.12], [x + 1.02 * np.sin(t), y + 0.78, z + 1.02 * np.cos(t)], 0.075, "iron", 6, ends=False)
+        foot_ = np.array([x + 1.06 * np.sin(t), y + 0.86, z + 1.06 * np.cos(t)])
+        g.chain(m, foot_, block + [0.05 * np.sin(t), -0.56, 0.05 * np.cos(t)], 0.30, 0.044, "iron")
+        g.eye(m, foot_ - [0, 0.06, 0], UP, unit([np.cos(t), 0, -np.sin(t)]), 0.12, 0.045, "iron")
+    # The cable that feeds it hangs in a wide bow from the boom, and ends in a plug as large as a head.
+    with m.only(0, 2):
+        m.hose(g.curve([at(0.30, 0.9, 0), at(0.50, 1.5, -1.4), [x + 1.30, 3.45, 3.75], [x + 0.95, 3.42, 4.70], [x + 0.42, y + 1.10, z - 0.1]], 19), 0.062, "black", 7)
+        m.lathe([x + 0.42, y + 0.86, z - 0.1], [(0.17, 0), (0.17, 0.16), (0.10, 0.28)], "gilt", 10, cap="iron")
     with m.only(3):
-        m.tube(head - [0, 0.4, 0], [x, y + 1.1, z], 0.10, "iron", 6, ends=False)
+        m.tube(head - [0, 0.4, 0], [x, y + 1.1, z], 0.12, "iron", 6, ends=False), m.box(block, [0.42, 0.7, 0.5], "craneyellow", bottom=True)
     m.part = 0
     tracked_gear(m, 1.66, 0.84, (3.80, 0.84), 1.36, 1.58, -4.46, 4.55, "crane log")
     m.part = 1
@@ -884,6 +899,7 @@ def dome(m, x, y, z, radius, guns, long, turn, tilt, name, paint="lowsteel", top
 def colossus():
     """The land battleship: a hull with the bow of a ship hangs between four huge tracks under roofs in the colour of the side. Three guns in front, a bridge in steps, two funnels with fire, small turrets on every corner and flak at the stern."""
     m = Forge(1024, 105)
+    m.told = True
     m.lighter = True
     for _ in m.both("tracks"):
         for z in (5.0, -5.0):
@@ -1070,12 +1086,85 @@ def colossus():
     m.part = 0
     for side in (-1, 1):
         so.number(m, "1", [side * 2.05, 3.95, -1.6], [side, 0.05, 0], [0, 1, 0], 1.0, colour=(0.62, 0.55, 0.40))
+    colossus_gear(m)
     return m
+
+
+def colossus_gear(m):
+    """A town of steel. Its people have a rowing boat, although there has never been water, a samovar with a bench, a chess board, and a cat."""
+    for s in (1, -1):
+        out = [s, 0, 0]
+        for z in (5.0, -5.0):
+            for q, name, high in ((-1.0, "number", 0.52), (1.0, "habit" if z * s > 0 else "joke", 0.54), (3.0, "tally", 0.40), (-3.0, "chalk", 0.40)):
+                m.sign(name, [s * 4.322, 2.08 if abs(q) < 2 else 2.0, z + q], out, high)
+            for q in (-2.05, 0.0, 2.05):
+                m.sign("drips", [s * 4.266, 2.20, z + q], out, 0.50), g.grab(m, [s * 4.262, 2.50, z + q - 0.16], [s * 4.262, 2.50, z + q + 0.16], 0.08, 0.02, out), g.rung(m, [s * 4.262, 1.78, z + q], out, wide=0.40, out=0.16)
+                m.tread([s * 4.26, 1.7, z + q], 0.7, 0.5)
+            for q in (-3.4, 2.4):
+                g.eye(m, [s * 3.95, 2.722, z + q], UP, (0, 0, 1), 0.13, 0.044)
+            m.tread([s * 3.4, 2.72, z + 1.3], 0.9, 0.6), m.tread([s * 3.4, 2.72, z - 1.3], 0.9, 0.6)
+            with m.only(0, 1), m.thin():    # rails on the roofs of the tracks
+                for q0, q1 in ((-3.4, -1.7), (1.7, 3.4)):
+                    m.hose([[s * 4.12, 2.70, z + q0], [s * 4.12, 3.30, z + q0], [s * 4.12, 3.30, z + q1], [s * 4.12, 2.70, z + q1]], 0.026, "gun", 5), m.tube([s * 4.12, 3.0, z + q0], [s * 4.12, 3.0, z + q1], 0.018, "gun", 5)
+        # The side of the house below the bridge carries the great sign of its country, and the turret its number.
+        m.sign("habit", [s * 2.052, 3.92, -1.58], unit([s, 0.07, 0]), 1.05)
+        m.sign("bar", [s * 2.09, 3.42, -1.58], unit([s, 0.07, 0]), 0.28)
+        for z in (0.55, -2.25):
+            m.sign("drips", [s * 2.055, 4.10, z], unit([s, 0.07, 0]), 0.62)
+        m.part = 1
+        m.sign("number", [s * 2.405, 4.18, 4.95], unit([s, 0.08, 0]), 0.86), m.sign("tally", [s * 2.33, 4.20, 3.98], unit([s, 0.08, -0.22]), 0.62), m.sign("chalk", [s * 2.33, 4.10, 5.92], unit([s, 0.08, 0.22]), 0.50)
+        m.tread([s * 1.1, 5.0, 4.0], 0.6, 0.6), m.tread([s * 1.5, 5.0, 5.4], 0.6, 0.45)
+        m.part = 0
+        m.tread([s * 2.2, 3.2, 1.5], 0.8, 0.6), m.tread([s * 2.3, 3.2, -4.6], 0.8, 0.6), m.tread([s * 1.6, 3.34, 7.2], 0.9, 0.55), m.tread([s * 1.6, 4.84, -3.6], 0.8, 0.5)
+        g.rope(m, [[s * 2.44, 3.50, 5.9], [s * 2.50, 3.30, 5.2], [s * 2.52, 3.50, 4.5], [s * 2.54, 3.30, 3.8], [s * 2.56, 3.50, 3.1]], 0.034)
+        for z in (6.05, -6.05):
+            g.eye(m, [s * 2.2, 3.345 if z > 0 else 3.325, z + (0.3 if z > 0 else -0.6)], UP, (0, 0, 1), 0.12, 0.04)
+        m.sign("oil", [s * 1.25, 3.206, -5.0], UP, 0.62, (0, 0, 1)), m.sign("hot", [s * 1.72, 4.847, -4.35], UP, 0.44, (0, 0, 1), on="team"), m.sign("bare", [s * 1.45, 4.847, -2.5], UP, 0.70, (0, 0, 1), on="team")
+    # On the roofs of the tracks: trunks and links on the right, the boat and cans on the left.
+    g.beam(m, [3.20, 2.92, 3.30], [3.20, 2.92, 1.10], 0.20, 3, "colossus log"), g.beam(m, [3.62, 2.92, 3.20], [3.62, 2.92, 1.00], 0.19, 3, "colossus log 2")
+    for x in (2.86, 3.24, 3.62):
+        g.net(m, x, 2.72, -2.10, 1.5, 0.40, 0.30, np.pi / 2, f"colossus net {x}", int(x * 10))
+    for k in range(6):
+        g.jerry(m, -2.72, 2.72, 8.65 - 0.21 * k, 0, "iron" if k % 3 else "bone"), g.jerry(m, 2.72, 2.72, -6.25 - 0.21 * k, 0, "iron" if k % 3 != 1 else "bone")
+    g.spare_wheel(m, [3.30, 2.73, 7.55], UP, 0.58, 0.24, "forged", "colossus spare", 16), g.spare_wheel(m, [3.30, 2.98, 7.55], UP, 0.58, 0.24, "forged", "colossus spare", 16)
+    g.sandbags(m, [-4.0, 2.72, -6.9], [-4.0, 2.72, -8.7], 4, 0.20, "colossus bag", 2)
+    m.place(-3.35, 2.80, 2.15)
+    with m.only(0, 2):    # the boat
+        form = [(z, w, h) for z, w, h in ((-1.05, 0.26, 0.40), (-0.6, 0.38, 0.38), (0.1, 0.42, 0.38), (0.7, 0.30, 0.42), (1.15, 0.03, 0.50))]
+        m.sheet([[(-w, h, z), (-w * 0.72, 0.10, z), (0, 0.02, z), (w * 0.72, 0.10, z), (w, h, z)][::-1] for z, w, h in form], "bone", crease=50)
+        m.sheet([[(-w * 0.93, h, z), (-w * 0.66, 0.13, z), (0, 0.06, z), (w * 0.66, 0.13, z), (w * 0.93, h, z)] for z, w, h in form], "wood", crease=50)
+    with m.only(0, 1):
+        for z in (-0.55, 0.15):
+            m.box([0, 0.28, z], [0.70, 0.035, 0.18], "wood", bottom=True)
+        for x in (-0.16, 0.16):
+            m.tube([x, 0.42, -0.95], [x * 0.6, 0.44, 0.85], 0.022, "wood", 5), m.box([x * 1.05, 0.42, -1.05], [0.11, 0.02, 0.30], "wood", bottom=True)
+        for z in (-0.7, 0.6):
+            m.box([0, 0.02, z], [0.80, 0.10, 0.12], "wood", bottom=True)
+    m.place()
+    # The stern: a bench, a samovar on a crate, glasses. On the lid of a hatch a cat sleeps, on another a game waits.
+    g.bench(m, [-0.65, 3.32, -9.30], [0.65, 3.32, -9.30], 0.36, 0.40, 3), d.crate(m, 1.20, 3.32, -9.20, (0.44, 0.40, 0.40), "bone", "samovar box")
+    with g.near(m):
+        m.lathe([1.20, 3.72, -9.20], [(0.09, 0), (0.07, 0.04), (0.15, 0.14), (0.16, 0.30), (0.09, 0.38), (0.10, 0.42), (0.05, 0.46), (0.05, 0.54)], "gilt", 12, cap="iron")
+        m.box([1.20, 3.86, -9.38], [0.03, 0.03, 0.08], "gilt")
+        m.lathe([-1.35, 3.34, -9.1], [(0.13, 0), (0.17, 0.05), (0.14, 0.12), (0.04, 0.15)], "bone", 8, cap="bone"), m.lathe([-1.22, 3.36, -8.98], [(0.05, 0), (0.07, 0.05), (0.02, 0.11)], "bone", 7), m.box([-1.18, 3.47, -8.96], [0.02, 0.03, 0.02], "bone"), m.box([-1.25, 3.47, -8.94], [0.02, 0.03, 0.02], "bone")
+    m.part = 1
+    with g.near(m):
+        m.box([1.12, 5.145, 3.72], [0.36, 0.02, 0.36], "wood", bottom=True)
+        for a in range(4):
+            for b in range(4):
+                if (a + b) % 2:
+                    m.box([1.12 - 0.135 + 0.09 * a, 5.158, 3.72 - 0.135 + 0.09 * b], [0.088, 0.008, 0.088], "black")
+        for k, (a, b) in enumerate(((0, 1), (2, 0), (3, 3), (1, 2), (2, 3))):
+            m.lathe([1.12 - 0.135 + 0.09 * a, 5.16, 3.72 - 0.135 + 0.09 * b], [(0.028, 0), (0.014, 0.03), (0.022, 0.07), (0.001, 0.09)], "bone" if k % 2 else "red", 6)
+    m.part = 0
+    stern = [[1.78, 2.10, -9.93], [-1.78, 2.10, -9.93], [-2.02, 3.08, -10.045], [2.02, 3.08, -10.045]]
+    m.sign("number", d.on(stern, 0.20, 0.76, 0.006), unit([0, 0.1, -1]), 0.44), m.sign("tow", d.on(stern, 0.80, 0.76, 0.006), unit([0, 0.1, -1]), 0.36)
 
 
 def crawling_bastion():
     """The base on tracks: a round fort of brick in front, folded walls with battlements on both sides of a great brass gear that turns over a furnace, and a boiler between two chimneys behind."""
     m = Forge(1024, 152)
+    m.told = True
     m.lighter = True
     for _ in m.both("tracks"):
         for z in (4.75, -4.75):
@@ -1223,7 +1312,75 @@ def crawling_bastion():
             m.lathe([x, 0, zz], [(0.60, 4.20), (0.62, 6.42)], "brick", 8)
             so.fire(m, x, 6.40, zz, 0.60, 8)
     parts.aerial(m, 1.35, 5.1, 2.5, 1.2)
+    bastion_gear(m)
     return m
+
+
+def bastion_gear(m):
+    """A castle that travels: flowers in its windows, a cock of brass that shows the wind, wood for the furnace, washing between the chimneys."""
+    fort = 3.62
+    for s in (1, -1):
+        out = [s, 0, 0]
+        for z in (4.75, -4.75):
+            m.sign("number", [s * 3.660, 2.12, z], out, 0.58), m.sign("tally" if z > 0 else "chalk", [s * 3.660, 1.96, z + 1.42], out, 0.38), m.sign("joke" if z * s > 0 else "hands", [s * 3.660, 1.96, z - 1.42], out, 0.40)
+            for q in (-0.78, 0.78):
+                g.rung(m, [s * 3.602, 1.80, z + q], out, wide=0.24, out=0.15), m.sign("drips", [s * 3.605, 2.36, z + q], out, 0.36)
+            m.tread([s * 3.6, 1.7, z], 0.9, 0.55), m.tread([s * 2.75, 2.86, z + 0.7], 0.7, 0.6), m.tread([s * 2.75, 2.86, z - 0.7], 0.7, 0.6)
+            for q in (-1.5, 1.5):
+                g.eye(m, [s * 3.38, 2.862, z + q], UP, (0, 0, 1), 0.12, 0.04)
+        # The great sign of the country beside the portholes, the number on the folded wall.
+        for z, name in ((2.05, "habit"), (-2.05, "habit"), (0.68, "patch")):
+            m.sign(name, [s * 2.957, 2.80, z], out, 0.56 if name == "habit" else 0.40)
+        m.sign("bar", [s * 2.957, 2.28, 0.0], out, 0.26)
+        for z in (1.35, 0.0, -1.35):
+            m.sign("drips", [s * 2.957, 2.56, z], out, 0.36)
+        m.place(s * 2.62, 3.30, 0)
+        c, k = np.cos(0.16), np.sin(0.16) * s
+        m.way = m.way @ np.array([[c, -k, 0], [k, c, 0], [0, 0, 1]])
+        m.sign("number", [s * 0.183, 0.74, -1.82], out, 0.90, on="team"), m.sign("joke" if s > 0 else "tally", [s * 0.183, 0.74, -0.48], out, 0.80, on="team"), m.tread([s * 0.18, 1.3, -1.2], 0.8, 0.4)
+        m.place()
+        # Boxes of flowers below two windows, a lantern on a hook.
+        for n in (0, 1, 2):
+            t = (n + 0.5) * TURN / 8 * s
+            m.place(0, 0, fort, t)
+            with g.near(m):
+                m.box([0, 3.90, 2.17], [0.62, 0.13, 0.17], "wood", bottom=True, bevel=0.012)
+                for k in range(6):
+                    m.lathe([-0.25 + 0.10 * k, 3.97 + 0.02 * (k % 2), 2.17 + 0.025 * (-1) ** k], [(0.02, 0), (0.055, 0.03), (0.03, 0.08)], ("green", "red", "green", "hazard", "green", "red")[k], 6, cap="red" if k % 2 else "green")
+            m.place()
+        # Along the edge of the deck behind: a rail, with loops of rope.
+        with m.only(0, 1), m.thin():
+            m.hose([[s * 2.72, 3.30, -3.9], [s * 2.72, 3.92, -3.9], [s * 2.46, 3.92, -6.4], [s * 2.46, 3.30, -6.4]], 0.028, "gun", 5), m.tube([s * 2.72, 3.62, -3.9], [s * 2.46, 3.62, -6.4], 0.018, "gun", 5)
+        m.tread([s * 1.9, 3.3, -4.6], 0.7, 0.6), m.tread([s * 2.4, 3.3, 2.2], 0.6, 0.6)
+    # On the roofs of the tracks: firewood in stacks, coal in a box, cans, a spare wheel, a net.
+    for r in range(3):
+        for k in range(4 - r):
+            g.beam(m, [2.36 + 0.29 * k + 0.145 * r, 3.0 + 0.25 * r, -3.20], [2.36 + 0.29 * k + 0.145 * r, 3.0 + 0.25 * r, -4.32], 0.14, 0, "firewood")
+    with m.only(0, 2):
+        m.box([-2.80, 3.02, -3.78], [1.10, 0.32, 1.00], "iron", bevel=0.03)
+    with g.near(m):
+        rng = np.random.default_rng(5)
+        for k in range(26):
+            m.box([-2.80 + rng.uniform(-0.45, 0.45), 3.20 + rng.uniform(0, 0.09), -3.78 + rng.uniform(-0.42, 0.42)], [0.18, 0.15, 0.17], "black", bevel=0.03)
+    g.shovel(m, [-2.10, 2.865, -4.30], [-2.10, 2.865, -3.10], UP), g.shovel(m, [-3.46, 2.865, -4.30], [-3.46, 2.865, -3.20], UP, "bar")
+    for k in range(5):
+        g.jerry(m, 2.35 + 0.21 * k, 2.862, 5.95, np.pi / 2, "iron" if k % 2 else "bone")
+    g.spare_wheel(m, [-2.75, 2.87, 5.60], UP, 0.48, 0.24, "forged", "bastion spare", 14), g.net(m, 2.78, 2.862, 3.60, 1.3, 0.50, 0.30, 0, "bastion net", 17), g.net(m, -2.78, 2.862, 3.55, 1.1, 0.46, 0.28, 0, "bastion net 2", 18)
+    # The cock on the top of the fort, and washing between the chimneys.
+    with m.only(0, 1):
+        m.tube([0, 6.28, fort], [0, 6.80, fort], 0.028, "gilt", 6), m.lathe([0, 6.52, fort], [(0.03, 0), (0.09, 0.07), (0.03, 0.14)], "gilt", 8)    # no arms on the pole: with them it is a cross
+        bird = [[-0.03, 6.78, fort + 0.16], [-0.03, 6.80, fort - 0.20], [-0.03, 7.24, fort - 0.52], [-0.03, 7.06, fort - 0.17], [-0.03, 7.10, fort + 0.13], [-0.03, 7.42, fort + 0.27], [-0.03, 7.20, fort + 0.46], [-0.03, 6.98, fort + 0.34]]
+        other = [[0.03, y, z] for _, y, z in bird]
+        m.solid([bird, other[::-1]] + [[bird[(k + 1) % 8], bird[k], other[k], other[(k + 1) % 8]] for k in range(8)], "gilt")
+    with m.only(0, 0):
+        m.hose([[-0.62, 5.52, -6.15], [0.0, 5.40, -6.15], [0.62, 5.52, -6.15]], 0.010, "rope", 4)
+    with g.near(m):
+        for x, wide, high, stuff in ((-0.38, 0.30, 0.36, "bone"), (0.0, 0.26, 0.46, "team"), (0.36, 0.28, 0.30, "canvas")):
+            q = [[x - wide / 2, 5.42 - high, -6.16], [x + wide / 2, 5.42 - high, -6.16], [x + wide / 2, 5.42, -6.16], [x - wide / 2, 5.42, -6.16]]
+            g.cloth(m, q, stuff)
+    stern = [[1.92, 2.12, -7.2], [-1.92, 2.12, -7.2], [-1.92, 3.22, -7.2], [1.92, 3.22, -7.2]]
+    m.sign("number", d.on(stern, 0.20, 0.68, 0.006), [0, 0, -1], 0.56), m.sign("tow", d.on(stern, 0.80, 0.68, 0.006), [0, 0, -1], 0.42)
+    m.sign("oil", [1.5, 3.305, 0.6], UP, 0.56, (0, 0, 1))
 
 
 MODELS = {name.replace("_", "-"): (make, "units") for name, make in dict(gold_crawler=gold_crawler, static=static, coil_crawler=coil_crawler, colossus=colossus, magnet_crane=magnet_crane, crawling_bastion=crawling_bastion).items()}

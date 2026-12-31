@@ -1,28 +1,9 @@
-A fighter that flies straight at you.
+How many Comets you need depends on what the enemy flies. They're the Soviet fighters, and they can't touch anything on the ground.
 
-## What it is
+One against one it beats the [[Kestrel]]. Four hits bring a Kestrel down, while a Kestrel can fire off everything it carries and a healthy Comet will still be flying. The Kestrel is faster and {kestrel.cost} is cheaper than {comet.cost}.
 
-A tube of steel with an open mouth and a red glow behind. It is heavier than the [[Kestrel]], a little slower, and it takes more hits.
+Each one needs a free landing place, and an [[Airship Mast]] has two. A pair standing there takes off by itself when enemy aircraft come close, which is enough to discourage single bombers. Against a [[Cloudbreaker]] or several bombers at once you'll want a second mast.
 
-It carries {comet.ammo} heavy missiles and guards your base by itself.
+Away from home they're escorts for an [[Iron Zeppelin]] or a [[Humpback]]. After {comet.ammo} attacks they have to go back and reload, so don't send them so far ahead that they leave just when the enemy fighters arrive. Head-On is best used in the first pass, when both sides are shooting: they take 40% less damage and fire faster for five seconds.
 
-## How to use it
-
-- Two at home keep bombers away.
-- Meet the enemy head-on: with the ability it takes less damage and loads faster for five seconds.
-- Fly with the [[Iron Zeppelin]].
-- Keep away from turrets against aircraft.
-
-## What beats it and what it beats
-
-Everything that flies. It cannot shoot at the ground.
-
-## At low and at high water
-
-It flies at every water.
-
-## Good together with
-
-- [[Airship Mast]], where it lives.
-- [[Flak Tower]]: chase the enemy over it.
-- [[Blizzard]] of Russia and other bombers.
+Leave [[Skyguard Battery|Skyguards]] and [[Lamplighter|Lamplighters]] alone. Both reach further than {comet.range}, and a Comet has no way to hurt them.

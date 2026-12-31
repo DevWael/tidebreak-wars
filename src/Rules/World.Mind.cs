@@ -286,7 +286,7 @@ public sealed partial class World
     public long DistanceTo(int a, int b) => Map.Between(a, b);
 
     /// <summary>Free, level, and not about to be cut off by the sea.</summary>
-    private bool CanStand(int i, int cell, int travel) => Kind[i] == Mover.Air ||
+    private bool CanStand(int i, int cell, int travel) => Kind[i] == Mover.Air ? !IsTakenInAir(i, Map.CentreX(cell), Map.CentreY(cell)) :
         Map.CanPark(Kind[i], cell) && Map.EverOpen(Kind[i], cell) && (_finder.ReservedUntil[Team[i]][cell] <= Tick || _reservedBy[Team[i]][cell] == i) &&
         !Map.IsClosed(Kind[i], cell, Tick + travel) && !IsTrapFor(i, cell, Tick + travel);
 
@@ -345,6 +345,7 @@ public sealed partial class World
         if (Has(i, Wit.HelpsFar) && _onSally[i] && _step[i] >= 0 && Tick >= _sally[i] && Tick - _lastHit[i] >= Recent && Calls(i).Enemy < 0) StopStep(i);
         int post = _guard[i];
         if (post < 0 || IsMoving(i) || _queued[i] || Tick < _sally[i] || Tick - _lastSeen[i] < (Stances[i] == Stance.Aggressive ? 5 : 3) * Tide.TicksPerSecond) return;
+        if (_berth[i] != 0 && Near(i, _berthAt[i], HomeWithin)) { _guard[i] = -1; _nudges[i] = 0; if (!Near(i, _berthAt[i], 2000)) Step(i, _berthAt[i]); return; } // back into the row
         if (Near(i, post, 4000)) { _guard[i] = -1; return; }
         if (CanStand(i, post, Numbers.Sqrt(Distance(i, post)) / SpeedOf(i))) Step(i, post);
         else if (Near(i, post, 12_000)) _guard[i] = -1; // somebody else stands there now

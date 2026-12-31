@@ -236,7 +236,8 @@ public sealed partial class Match
         if (World.Types[type].IsGiant) _raised[World.Player[maker]] = true;
         if (GoesToThief(maker, unit)) return true;
         int goal = World.Rally[maker];
-        if (goal < 0) goal = World.CellOf(maker) + (World.IsTurned(maker) ? -1 : 1) * (World.TypeOf(maker).Deep / 2 + (World.Types[type].IsGiant ? 14 : 6)) * Map.Width;
+        if (goal < 0) goal = World.CellOf(maker) + Map.South(World.StartOf(World.Player[maker])) * (World.TypeOf(maker).Deep / 2 + (World.Types[type].IsGiant ? 14 : 6)) * Map.Width;
+        World.ComesOutOf(unit, maker);
         World.Give(new Command(World.Player[maker], OrderKind.Move, Math.Clamp(goal, 0, Map.Cells - 1), -1, [World.IdOf(unit)]));
         return true;
     }

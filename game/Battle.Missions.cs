@@ -74,7 +74,7 @@ public partial class Battle
             if (thing.Type == MissionThing.Chair) { DrawChair(n, owner, foot, delta); continue; }
             if (thing.Type == MissionThing.Door) { DrawDoor(n, owner != 0, foot, delta); continue; }
             UnitType type = Match.World.Types[Match.World.Types.Find(thing.Type)];
-            if (!_buildings.Has(type) || Fog != null && _clock != 0 && Fog.FoundAt(foot) <= 0.6f) continue;
+            if (!_buildings.Has(type) || Fog != null && _clock != 0 && !Fog.Bares(foot)) continue;
             (float ground, float low) = Snapshot.BedOf(Map, type, (int)(foot.X * 1000), (int)(foot.Z * 1000));
             _buildings.Draw(Snapshot.Capacity - 1 - _places.Length - n, type, Match.Setup.Players[owner].Side, owner, foot with { Y = ground }, 0, ground, false, false, asleep: owner == 0, footing: ground - low);
         }

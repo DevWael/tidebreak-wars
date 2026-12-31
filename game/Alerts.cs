@@ -81,14 +81,23 @@ public sealed class Alerts(Battle battle)
         {
             Alert? found = null;
             foreach (Alert alert in Newest)
-                if (!alert.Good && alert.Kind is AlertKind.BaseAttacked or AlertKind.BuildingLost or AlertKind.Capturing && Clock - alert.OwnAt < HitLasts && (found == null || IsGrave(alert) && !IsGrave(found))) found = alert;
+                if (!alert.Good && alert.Kind is AlertKind.BaseAttacked or AlertKind.BuildingLost or AlertKind.Capturing && Clock - alert.OwnAt < HitLasts && (found == null || Weight(alert) > Weight(found))) found = alert;
             return found;
         }
     }
     private const double HitLasts = 5;
 
-    /// <summary>It is an own building.</summary>
-    public void Own(Alert alert, int type, Vector3 place) => (alert.OwnAt, alert.OwnType, alert.OwnPlace) = (Clock, type, place);
+    /// <summary>It is an own building. As long as the main building is hit, no other one beside it takes its picture.</summary>
+    public void Own(Alert alert, int type, Vector3 place)
+    {
+        bool main = battle.Base is { } own && type == own.Command;
+        if (main) _mainHit = Clock;
+        alert.OwnAt = Clock;
+        if (main || Weight(alert) < 2 || Clock - _mainHit > HitLasts) (alert.OwnType, alert.OwnPlace) = (type, place);
+    }
+    private double _mainHit = double.NegativeInfinity;
+
+    private int Weight(Alert hit) => hit.Kind == AlertKind.BaseAttacked && battle.Base is { } own && hit.OwnType == own.Command ? 2 : IsGrave(hit) ? 1 : 0;
 
     /// <summary>What costs most: the main building is hit, or a building is lost.</summary>
     public bool IsGrave(Alert hit) => hit.Kind == AlertKind.BuildingLost || battle.Base is { } own && hit.OwnType == own.Command;

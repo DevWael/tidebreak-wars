@@ -7,6 +7,7 @@ import numpy as np
 
 HIPS, BELLY, CHEST, HEAD, ARM_L, FORE_L, HAND_L, ARM_R, FORE_R, HAND_R, THIGH_L, SHIN_L, FOOT_L, THIGH_R, SHIN_R, FOOT_R = range(16)
 WEAPON, ITEM, PACK, TAIL, FRONT, WHEEL, WHEEL2, CAPE = range(16, 24)
+PANEL_L, PANEL_R = 24, 25    # the front halves of a coat: see Pose.cloth
 BONES = 32    # room for so many in the file
 UP = np.array([0.0, 1, 0])
 AWAY = np.array([0.0, 1.2, 3.0])    # the weapon is made here, around its grip, and what the other hand holds behind him: far from the body, so that they throw no shade on each other
@@ -39,7 +40,7 @@ class Bones:
         self.at = np.zeros((BONES, 3))
         flip = np.array([-1.0, 1, 1])
         for bone, place in ((HIPS, self.hips), (BELLY, self.belly), (CHEST, self.chest), (HEAD, self.neck), (PACK, self.chest), (TAIL, self.hips + [0, 0.02, -0.12]), (FRONT, self.hips + [0, 0.02, 0.12]),
-                            (CAPE, self.arm * [0, 1, 1] + [0, 0.05, -0.10]), (WEAPON, AWAY), (ITEM, BEHIND)):
+                            (CAPE, self.arm * [0, 1, 1] + [0, 0.05, -0.10]), (WEAPON, AWAY), (ITEM, BEHIND), (PANEL_L, self.hip), (PANEL_R, self.hip * [-1, 1, 1])):
             self.at[bone] = place
         for l, r, place in ((ARM_L, ARM_R, self.arm), (FORE_L, FORE_R, self.elbow), (HAND_L, HAND_R, self.wrist), (THIGH_L, THIGH_R, self.hip), (SHIN_L, SHIN_R, self.knee), (FOOT_L, FOOT_R, self.ankle)):
             self.at[l], self.at[r] = place, place * flip
@@ -217,6 +218,24 @@ class Pose:
         self.r = np.einsum("ij,njk->nik", r, self.r)
         return self
 
+    def cloth(self):
+        """A coat before a leg goes ahead with it, but not back; the leg behind pushes the back of the coat out. Below the knee it hangs: that is done by soldier.gdshader."""
+        h, most = self.r[HIPS], 0.0
+        for panel, thigh, side in ((PANEL_L, THIGH_L, 1), (PANEL_R, THIGH_R, -1)):
+            d = h.T @ self.r[thigh] @ np.array([0.0, -1, 0])
+            ahead, out = np.arctan2(d[2], max(-d[1], 1e-6) if d[1] < 0 else 1e-6), np.arcsin(np.clip(d[0], -1, 1))
+            most = max(most, -ahead)
+            ahead -= 0.11    # so far a leg goes before it touches the cloth
+            ahead = 0.5 * (ahead + np.sqrt(ahead * ahead + 0.03)) - 0.02    # never behind him
+            self.r[panel], self.p[panel] = h @ pitch(-ahead) @ roll(np.clip(out, -0.5, 0.5) * 0.8), self.p[thigh].copy()
+        d = h.T @ self.r[TAIL] @ np.array([0.0, -1, 0])
+        behind = np.arctan2(-d[2], -d[1])
+        push = max(most - 0.28, 0) * 0.95
+        if 0 < push - behind < 2 and behind > -0.6:
+            self.r[TAIL] = h @ pitch(push - behind) @ h.T @ self.r[TAIL]
+        return self
+
     def rows(self):
         """For the file: the turn as four numbers, and where a point at the origin comes to."""
+        self.cloth()
         return np.array([[*quat(r), *(p - r @ still), 1] for r, p, still in zip(self.r, self.p, self.bones.at)])

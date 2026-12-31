@@ -23,11 +23,11 @@ public partial class UnitBars
         if (!hold.Ours && hold.By >= 0) Banner(Battle.PlaceOf(hold.By) + Vector3.Up * 12, "attack", hold.By == Battle.HoverUnit ? TypeOf(now, hold.By).Name : "", Danger, false, 0);
     }
 
-    /// <summary>Only for whoever is aimed at. Who aims sees his line.</summary>
+    /// <summary>Only for whoever is aimed at. Who aims sees his line. A building cannot move aside: there it only says who aims.</summary>
     private void PaintCharge(Snapshot now, ChargeView charge)
     {
         if (charge.Ours || charge.At < 0) return;
-        SaidOfVehicle = charge.Pulls ? T($"{TypeOf(now, charge.By).Name} pulls: drive away") : T($"{TypeOf(now, charge.By).Name} aims: move aside");
+        SaidOfVehicle = TypeOf(now, charge.At).IsBuilding ? T(TypeOf(now, charge.By).Name) : charge.Pulls ? T($"{TypeOf(now, charge.By).Name} pulls: drive away") : T($"{TypeOf(now, charge.By).Name} aims: move aside");
         Banner(Battle.PlaceOf(charge.At) + Vector3.Up * (UnitModels.HeightOf(TypeOf(now, charge.At)) + 5), "attack", SaidOfVehicle, Danger, false, charge.Part);
     }
 }

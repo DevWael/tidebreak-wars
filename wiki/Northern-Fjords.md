@@ -1,34 +1,35 @@
 [Coasts](Coasts) › **Northern Fjords**
 
-**Islands in the snow. At low water the sea freezes and carries tanks. Then it breaks.**
+The sea between the snowy islands of Northern Fjords freezes at low water, and tanks can then drive across what was deep water a minute ago. When the ice breaks, everything on it sinks.
 
 | Low water | High water |
 | --- | --- |
 | ![Northern Fjords at low water](images/coast-fjords-low.webp) | ![Northern Fjords at high water](images/coast-fjords-high.webp) |
 
-*The numbers are the start places. White squares are forts, the largest one is the fortress. An orange dot is a place where a vent can be: each match takes some of them.*
+*Numbers mark the start positions and white squares the forts; the biggest square is the fortress. Orange dots are possible vents. Only some of them are used in any one match.*
 
-**1,920 × 1,760 m, 8 start places, 5 forts**
+**1,920 × 1,760 m, 8 start positions, 5 forts**
 
-## What decides here
+## The ice
 
-The ice. It lies over **deep** water, so nobody wades home when it breaks. Whoever is on it sinks.
+On other coasts a tank that's late can still wade for a bit. Here it can't. The siren goes ten seconds before the tide turns, and in a usual match the ice breaks twenty seconds after, so you have half a minute in all. Start back early, and don't pick a fight in the middle of a sound during the last minute of low water.
 
-- **At low water** drive over the sounds between the islands. The way to the gap in the wall of the great fortress leads over the ice as well.
-- **When the sea comes** the ice breaks some seconds later: half a metre of water is enough. Be on land before the siren.
-- **The fjords and the outer sea** never freeze. Ships have a way there at every hour. In the middle they come only with the water.
-- **Deep snow** makes everybody slow. Heath is good ground. Nobody drives over the mountains, so there are few passes. Guard them.
+A ship caught in the ice is stuck until it breaks. The long fjords and the outer sea never freeze and never fall dry, so fleets can always move around the outside. They only get into the middle when the water is up.
 
-## Who feels at home
+Sound Fortress stands in the frozen sound at the centre. The gap in its wall can be reached over the ice, and nearly every army will be heading for it at the same time.
 
-Fleets on the outside, tanks in the middle. [Russia](Russia) has one more way: [Black Ice](Black-Ice) freezes the water for others, and the [Frost Walker](Frost-Walker) walks over it.
+## On land
+
+Nobody drives over the mountains. All traffic goes through a few passes and valleys, and one well-placed turret covers a lot. Stay on the heath where possible, because deep snow slows tanks by about a third and wheels by half.
+
+[Russia](Russia) is at home here. Its [Frost Walker](Frost-Walker) walks over open water, and the [Icebreaker](Icebreaker) makes a road for tanks across the shallow parts when there's no ice.
 
 ## The land
 
 |  |  |
 | --- | --- |
-| **Sea ice** | At low water it carries tanks over deep water. When the sea rises it breaks, and who is on it sinks. |
-| **Fjords and outer sea** | They never freeze and never fall dry: ships sail here at every tide. |
+| **Sea ice** | At low water it carries tanks over deep water. When the sea rises it breaks, and everybody on it sinks. |
+| **Fjords and outer sea** | They never freeze and never dry out: ships sail here at every tide. |
 | **Mountains** | Nobody drives over them. Tanks need the passes and the valleys. |
 | **Heath and snow** | Heath is good ground. Deep snow makes everybody slow. |
 | **Woods** | Pine and birch in the valleys. Nobody sees far into them, and tanks are slow. |
@@ -36,10 +37,10 @@ Fleets on the outside, tanks in the middle. [Russia](Russia) has one more way: [
 
 ## Forts
 
-**Sound Fortress** (the fortress), Frozen Sound Battery, Narrows Tower, Pass Fort, Kelp Ruin. What they do for you: [Places to capture](Places-to-capture).
+**Sound Fortress** (the fortress), Frozen Sound Battery, Narrows Tower, Pass Fort, Kelp Ruin. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![The wild land of this coast](images/shot-wild-rockfall.jpg)
+![A rockfall](images/shot-wild-rockfall.jpg)
 
-*The wild land of this coast*
+*A rockfall*
 
-More about it: [Wild land](Wild-land).
+When it comes and what to do is explained under [Wild land](Wild-land).

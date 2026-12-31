@@ -102,7 +102,7 @@ public partial class SelfTest
         Check("but not sold", battle.Now.Alive[guns[0]]);
         await Tap(Key.Escape);
 
-        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
+        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && Read(l.Text) == text);
 
         async Task Over(Vector2 to)
         {

@@ -1,9 +1,5 @@
-Two armies, one coast, and a sea that comes and goes.
+Tidebreak Wars is a strategy game about fighting over a coast while the tide goes in and out. You build a base, earn money and send tanks, ships and aircraft at the enemy. You can play against the computer or with friends.
 
-## The game
+At low water the sea bed is dry and tanks can drive straight across it. A few minutes later the same ground is under three metres of water and belongs to the ships, so a good part of any match is spent working out what you can still do before the tide turns.
 
-Tidebreak Wars is a strategy game for one player against computers, or for friends in the same house. You build a base, earn money and send tanks, ships and aircraft.
-
-The sea is the third player. At low water tanks drive over the ground of the sea. At high water ships sail over the same place.
-
-The year is 2035. The Soviet Union never fell, and it faces NATO on every coast that the tide reaches. There are ten countries to choose from, and each has things that nobody else can build.
+It is set in 2035, in a world where the Soviet Union never fell and is still facing NATO. There are ten countries to play. They share most of their army with the rest of their union, and each has a few units, a defence and a big weapon of its own.

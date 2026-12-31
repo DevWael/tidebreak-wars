@@ -162,6 +162,20 @@ def lightkeeper():
         drum(m, 0, y, at((-0.10, 0.80), (0.42, 0.90), (0.64, 0.90), (1.04, 0.94), (1.04, 0.82)), ["enamel", "gun", "team", "gun"], 16)
         drum(m, 0, y, at((1.04, 0.82), (0.50, 0.58)), "dark", 16)
         m.disc([0, y, middle + 0.5], [0, 0, 1], 0.60, "blue_glow", 16)
+    # Doors around the light, as on a lamp of the stage: they keep it off the crew, and one knows it by them from afar.
+    for k, (t, wide, long) in enumerate(((np.pi / 2, 0.62, 0.86), (0.06, 0.52, 0.74), (np.pi - 0.06, 0.52, 0.74))):
+        out, along = np.array([np.cos(t), np.sin(t), 0]), np.array([-np.sin(t), np.cos(t), 0])
+        root = np.array([0, y, middle + 1.02]) + out * 0.98
+        way = unit(out * 0.62 + np.array([0, 0, 0.78]))
+        thick = np.cross(along, way) * 0.03
+        q = [root - along * wide, root + along * wide, root + way * long + along * wide * 1.22, root + way * long - along * wide * 1.22]
+        a, b = [p + thick for p in q], [p - thick for p in q]
+        inside = float(thick @ out) < 0
+        m.solid([a, b[::-1]] + [[b[n], b[(n + 1) % 4], a[(n + 1) % 4], a[n]] for n in range(4)], ["gun" if inside else "team", "team" if inside else "gun"] + ["gun"] * 4, 0.012)
+        with m.only(0, 1):
+            m.tube(root - along * wide * 0.9, root + along * wide * 0.9, 0.045, "gun", 8)
+            for e in (-0.6, 0.6):
+                m.beam(root + along * wide * e - out * 0.02 + [0, 0, -0.16], root + along * wide * e + way * long * 0.62 + (thick if not inside else -thick) * 1.6, 0.05, "gun")
     for z in (-0.74, -0.61, -0.48, -0.35, -0.22):
         with m.only(0, 1), m.same("cooling fin"):
             drum(m, 0, y, at((z, 0.60), (z, 0.80), (z + 0.045, 0.80), (z + 0.045, 0.60)), "steel", 24)
@@ -257,11 +271,25 @@ def skiff_lancer():
     m = Forge(1024, 43)
     m.told = True
     m.lighter = True
+    m.dusty = False    # it hangs over the ground and blows the dust away
     half = [(0.62, 3.58), (1.40, 2.86), (1.90, 1.62), (1.92, -2.92), (1.48, -3.48)]
     outline = [*half, *[(-x, z) for x, z in half[::-1]]]
     ring = lambda inside, y: [[x * (1 - inside / 1.92), y, z * (1 - inside / 3.5)] for x, z in outline]
     # The cushion: it bulges, and has a fold between every two of its pockets.
-    m.sheet([ring(0.20, 0.02), ring(0.02, 0.16), ring(0.0, 0.34), ring(0.10, 0.52), ring(0.26, 0.62)], "rubber", True, 60, coarse=([0, 2, 4], range(11)))
+    with m.only(2, 3):
+        m.sheet([ring(0.20, 0.02), ring(0.02, 0.16), ring(0.0, 0.34), ring(0.10, 0.52), ring(0.26, 0.62)], "rubber", True, 60, coarse=([0, 2, 4], range(11)))
+    # From near it is what it is: a bag above, and below it fingers of rubber side by side, each blown up on its own.
+    corners = np.array(outline)
+    steps, places = np.linalg.norm(np.roll(corners, -1, 0) - corners, axis=1), []
+    for a, b, long in zip(corners, np.roll(corners, -1, 0), steps):
+        count = max(2, int(round(long / 0.36)))
+        places += [(a + (b - a) * (n + q) / count, unit(np.array([(b - a)[1], -(b - a)[0]])), h) for n in range(count) for q, h in ((0.0, 0.0), (0.25, 0.75), (0.5, 1.0), (0.75, 0.75))]
+    way_out = 1 if places[0][1] @ places[0][0] > 0 else -1
+    row = lambda y, back, blown: [[p[0] + n[0] * way_out * (blown * h - back), y, p[1] + n[1] * way_out * (blown * h - back)] for p, n, h in places]
+    with m.only(0, 1):
+        m.sheet([row(0.0, 0.16, 0.10), row(0.13, 0.08, 0.15), row(0.28, 0.05, 0.13), row(0.40, 0.09, 0.05)], "rubber", True, 50)
+        m.sheet([row(0.38, 0.05, 0.0), row(0.42, 0.0, 0.0), row(0.54, 0.02, 0.0), row(0.62, 0.20, 0.0)], "rubber", True, 40)
+        m.hose(row(0.40, 0.0, 0.0)[::2] + row(0.40, 0.0, 0.0)[:1], 0.026, "gun", 5)
     with m.baked():
         low, wide, high = (np.array(ring(*r)) for r in ((0.16, 0.0), (-0.05, 0.27), (0.14, 0.60)))
         for k in range(len(outline)):
@@ -310,6 +338,16 @@ def skiff_lancer():
                  [[0.38, 1.12, -3.06], [0.46, 1.12, -3.06], [0.46, 2.86, -3.16], [0.38, 2.86, -3.16]], [[0.46, 1.12, -3.44], [0.38, 1.12, -3.44], [0.38, 2.86, -3.44], [0.46, 2.86, -3.44]],
                  [[0.38, 2.86, -3.16], [0.46, 2.86, -3.16], [0.46, 2.86, -3.44], [0.38, 2.86, -3.44]]], "enamel", 0.015)
         parts.aerial(m, 0.40, 1.66, -0.95, 1.1, (0.05, -0.2))
+    # An arch over the cabin with the radar, four lamps and a wing.
+    for side in (-1, 1):
+        with m.only(0, 2):
+            m.beam([side * 0.70, 0.95, -0.78], [side * 0.60, 2.52, -1.16], 0.10, "enamel"), m.beam([side * 0.70, 0.95, -1.30], [side * 0.62, 2.10, -1.12], 0.06, "gun")
+        with m.only(0, 1):
+            for x in (0.22, 0.46):
+                m.tube([side * x, 2.70, -1.24], [side * x, 2.70, -1.02], 0.085, "gun", 9), m.disc([side * x, 2.70, -1.015], [0, 0, 1], 0.07, "white_lamp", 9)
+    m.box([0, 2.56, -1.18], [1.62, 0.10, 0.46], "team", bottom=True, bevel=0.03)
+    with m.only(0, 2):
+        m.tube([0, 2.6, -1.22], [0, 2.86, -1.22], 0.07, "gun", 8), m.box([0, 2.92, -1.22], [0.98, 0.13, 0.15], "enamel", bottom=True, bevel=0.03)
     m.gap([[-0.50, 1.735, 0.10], [0.50, 1.735, 0.10]], [0, 1, 0], 0.03)
     d.hatch(m, 0, 1.70, -0.42, 0.25, scopes=0)
     # The engine behind the cabin, and its shaft.

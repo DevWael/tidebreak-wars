@@ -1,4 +1,4 @@
-<p align="center"><img src="design/shots/trailer-still.jpg" alt="Tidebreak Wars: a walking fortress on the beach in the evening light" width="100%"></p>
+<p align="center"><img src="design/shots/cover.jpg" alt="Tidebreak Wars: a warship and hovercraft run into a bay, and a walking giant waits on the beach" width="100%"></p>
 
 # Tidebreak Wars
 
@@ -8,7 +8,7 @@ At low water the seabed is dry and your tanks drive across it. Some minutes late
 
 | Low water | High water, the same place |
 | --- | --- |
-| ![Dry seabed between two shores](design/shots/ebb.jpg) | ![The same coast under water](design/shots/flood.jpg) |
+| ![Tanks on the dry sand before an old sea fort](design/shots/ebb.jpg) | ![Warships at the same place](design/shots/flood.jpg) |
 
 It plays like the great base-building games of the 2000s: build a base, earn money, raise an army, and take the coast from your enemy.
 
@@ -32,10 +32,12 @@ Download the newest version from the [releases page](https://github.com/DevWael/
 
 | Computer | File | First start |
 | --- | --- | --- |
-| Mac with M1 or newer | `mac-apple` | Right-click the app, then Open |
-| Older Mac | `mac-intel` | Right-click the app, then Open |
+| Mac with M1 or newer | `mac-apple` | See below |
+| Older Mac | `mac-intel` | See below |
 | Windows | `windows` | Start `TidebreakWars.exe` |
 | Linux | `linux` | Start `TidebreakWars.x86_64` |
+
+**First start on a Mac:** the game is not signed by Apple, so the Mac refuses it at first. Open the app once, close the message, then go to *System Settings → Privacy & Security* and press *Open Anyway*. Before macOS 15 a right-click on the app and *Open* is enough. After that it starts like any other app.
 
 **Your first match:** press PLAY, choose a country and Easy, then START. Build a power plant, take the vent beside your base, and make your first tanks. The game shows you the way.
 
@@ -63,6 +65,60 @@ tools/play.sh
 
 The first start takes some minutes, because the pictures are prepared. If Godot is not in `~/Godot48`, tell the script where it is: `GODOT=/path/to/godot tools/play.sh`.
 
+## Build the game files
+
+This makes the files you can give to somebody else: a zip for each kind of Mac, one for Windows and one for Linux. Any of the three systems can build for all of them.
+
+**Once, before the first build:** install [Godot 4.8, .NET version](https://godotengine.org/download) and the [.NET 10 SDK](https://dotnet.microsoft.com/download). Then open Godot and choose *Editor → Manage Export Templates → Download and Install*.
+
+### All four at once, on a Mac or on Linux
+
+```sh
+tools/release.sh --build
+```
+
+The zips are then in `build/release-VERSION`. The script also needs `python3` and `zip`. If it does not find Godot, tell it where it is: `GODOT=/path/to/godot tools/release.sh --build`.
+
+### One system by hand
+
+In the folder of the game, with `godot` as the path to your Godot program. On a Mac that is usually `/Applications/Godot_mono.app/Contents/MacOS/Godot`. These two lines come first:
+
+```sh
+dotnet build game/TidebreakWars.csproj
+godot --headless --path game --import
+```
+
+Then the one you want:
+
+**Mac**
+
+```sh
+mkdir -p build
+godot --headless --path game --export-release "macOS Apple" ../build/TidebreakWars-mac.zip
+```
+
+For a Mac with an Intel processor write `"macOS Intel"`.
+
+**Windows**
+
+```sh
+mkdir -p build/windows
+godot --headless --path game --export-release "Windows" ../build/windows/TidebreakWars.exe
+```
+
+**Linux**
+
+```sh
+mkdir -p build/linux
+godot --headless --path game --export-release "Linux" ../build/linux/TidebreakWars.x86_64
+```
+
+A game built by hand is about 1.5 GB large, and the zip for the Mac 1.1 GB. The script packs the pictures tighter, so its zips are smaller.
+
+**If you build on Windows,** use PowerShell and leave out the `-p` after `mkdir`. Take the Godot program that ends in `_console.exe`, so that you see what it does.
+
+The game for the Mac is not signed by Apple. What to do at the first start on another Mac stands under [Play](#play).
+
 ## The project
 
 The game is made with Godot and C#. The rules are a library of their own without graphics, so that thousands of matches between computers can be played to test them.
@@ -79,7 +135,7 @@ The game is made with Godot and C#. The rules are a library of their own without
 
 ## State
 
-A hobby project, made for fun and not for sale. Version 0.30. The game is played and tested every day, and it changes quickly. Saved matches and replays only open in the version that made them.
+A hobby project, made for fun and not for sale. Version 0.31. The game is played and tested every day, and it changes quickly. Saved matches and replays only open in the version that made them.
 
 ## Made by
 

@@ -1,28 +1,13 @@
-The fastest thing in the game. One bomb, one photo.
+Nothing in the game is faster. The Arrow crosses a base at {arrow.speed}, drops a single very large bomb and is gone, and half the shots fired at it miss anyway.
 
-## What it is
+Use Arrows on anti-air. It takes three to destroy a [[Flak Tower]], and a [[Pillbox]] needs five. Send three at the same turret with your bombers some ten seconds behind, and they'll fly through the gap.
 
-Black, thin, hot at the edges. When you hear it, it is over the sea again. It flies {arrow.speed}, and half of all shots miss it.
+It's wasted on tanks. They take a third less from the bomb than a building does, and they can drive out of the blast.
 
-It shows everything under its way for twelve seconds and drops one very large bomb at the end. Then it needs {arrow.rearm} seconds on the ground.
+## The photo
 
-## How to use it
+Everything within {arrow.photo} m of its flight path stays visible to you for twelve seconds. Pick the approach with that in mind: a line right across the middle of the base shows you far more than the shortest way in. Artillery and the [[Beeline]] can use those twelve seconds, as both shoot further than they see.
 
-- Draw the way over the part of the base that you want to see.
-- Take a building as the target, never a unit that drives.
-- Send it first, everybody else ten seconds later.
-- Two of them break a radar, a power plant or most turrets. A factory needs three or four.
+## The price
 
-## What beats it and what it beats
-
-Buildings and turrets. Units drive away from the bomb. Many anti-air turrets together do hit it.
-
-## At low and at high water
-
-It does not look down.
-
-## Good together with
-
-- [[Ghost Bomber]], which uses the photo.
-- [[Dovecote]] and [[Beeline]], which reach far and see little.
-- [[Orbital Uplink]]: the photo shows where the line should go.
+It costs {arrow.cost}, has {arrow.health} health and spends {arrow.rearm} seconds on the ground after each bomb, taking up a place on the [[Airfield]] that a bomber could use. A [[Ghost Bomber]] is a little over half the price and with Low Pass it does more damage per trip. Buy Arrows when the other side has plenty of turrets, and leave them if it hasn't.

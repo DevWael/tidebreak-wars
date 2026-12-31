@@ -584,7 +584,26 @@ def strider():
         # The foot: a dark ankle and a broad plate that does not sink in.
         m.tube(ankle - [0, 0.30, 0], ankle + [0, 0.16, 0], 0.21, "gun", 10)
         foot = way(3.36, 0, 3.36)
-        m.lathe(foot, [(0.60, 0.0), (0.60, 0.12), (0.26, 0.36)], ["gun", "enamel"], 8, cap="gun", smooth=False)
+        out, to = unit(np.array([x, 0, z])), ankle - knee
+        with m.only(0, 2):
+            m.lathe(foot, [(0.34, 0.06), (0.36, 0.20), (0.24, 0.42)], ["gun", "enamel"], 9, cap="gun", smooth=False)
+            for t in (0.0, 2 * np.pi / 3, -2 * np.pi / 3):    # three toes, each with a pad and a claw
+                c = out * np.cos(t) + side * np.sin(t)
+                beam(m, foot + c * 0.16 + [0, 0.27, 0], foot + c * 0.74 + [0, 0.13, 0], (0.34, 0.26), (0.30, 0.16), "enamel", bevel=0.03)
+                beam(m, foot + c * 0.52 + [0, 0.05, 0], foot + c * 1.02 + [0, 0.045, 0], (0.42, 0.10), (0.24, 0.07), "gun", bevel=0.02)
+        with m.only(3):
+            m.lathe(foot, [(0.80, 0.0), (0.74, 0.12), (0.26, 0.36)], ["gun", "enamel"], 6, cap="gun", smooth=False)
+        for s in (1, -1):    # what holds the plates of the calf
+            m.bolts([knee + to * t + side * s * 0.352 + out * q for t in (0.13, 0.22, 0.31) for q in (-0.10, 0.10)], side * s, 0.026)
+        g.joint(m, ankle + [0, 0.02, 0], side, 0.23, 0.50, "enamel")
+        for s in (1, -1):
+            g.ram(m, knee + to * 0.76 + side * s * 0.20, foot + side * s * 0.36 + out * 0.30 + [0, 0.20, 0], 0.05, 0.55)
+        # The guard over the knee rises to a point, and the calf is broad.
+        beam(m, knee + out * 0.24 + [0, -0.62, 0], knee + out * 0.40 + [0, 0.10, 0], (0.34, 0.60), (0.12, 0.16), "team", bevel=0.03)
+        beam(m, knee + out * 0.40 + [0, 0.07, 0], knee + out * 0.34 + [0, 0.56, 0], (0.60, 0.13), (0.42, 0.09), "team", bevel=0.03)
+        with m.only(0, 2):
+            for s in (1, -1):
+                beam(m, knee + to * 0.09 + side * s * 0.305, knee + to * 0.40 + side * s * 0.275, (0.08, 0.40), (0.06, 0.20), "enamel", bevel=0.025)
     m.part = 0
     # The cabin: flat and angular, wide in the middle.
     y = 5.32
@@ -650,10 +669,6 @@ def strider_gear(m, y, belt, roof):
             m.tread(shin(t) + front * 0.25, 0.45, 0.6 if t > 0.4 else 0.35)
         m.sign("drips", shin(0.10) + front * 0.29, front, 0.30)
         foot = way(3.36, 0, 3.36)
-        for t in np.arange(4) * np.pi / 2 + 0.4:
-            c = np.array([np.cos(t), 0, np.sin(t)])
-            with m.only(0, 1):    # claws that hold in soft ground
-                m.solid([[foot + c * 0.52 + np.cross(UP, c) * 0.11 + [0, 0.10, 0], foot + c * 0.52 - np.cross(UP, c) * 0.11 + [0, 0.10, 0], foot + c * 0.80 + [0, 0.02, 0]][::k] for k in (1, -1)], "rusty")
         m.tread(foot + [0, 0.12, 0], 0.7, 0.8)
         if n == 0:
             for t in np.linspace(0.12, 0.90, 9):
@@ -688,6 +703,7 @@ def base_carrier():
     """A headquarters on two broad tracks. In front the bridge, a room of glass under a wide roof. Behind it stand the folded walls, and between them the dome,
     closed like a bud. At the stern lie the engines with their fans, a dish and a yellow crane."""
     m = Forge(1536, 151)
+    m.told = True
     m.lighter = True
     for _ in m.both("side"):
         running_gear(m, 2.55, [4.65, 3.10, 1.55, 0.0, -1.55, -3.10, -4.65], 0.56, 1.36, (5.85, 1.06), (-5.85, 1.02), 0.52)
@@ -821,7 +837,84 @@ def base_carrier():
         for x in (-1.12, 1.12):
             with m.same("exhaust"):
                 m.lathe([x, 2.40, -6.28], [(0.17, 0), (0.17, 1.50), (0.23, 1.52), (0.23, 1.75), (0.13, 1.75)], ["steel", "steel", "gun", "black"], 10, cap="black")
+    base_carrier_gear(m, foot, waist, brow)
     return m
+
+
+def base_carrier_gear(m, foot, waist, brow):
+    """Forty people live here: a deck chair under a parasol on the roof, washing on a line, a flower in a pot, and tools for everything."""
+    V = lambda p, y, s=1: np.array([p[0] * s, y, p[1]])
+    for s in (1, -1):
+        out, face = [s, 0, 0], s * 3.382
+        for n, (z, name, high) in enumerate(((5.05, "tally", 0.52), (2.72, "habit" if s > 0 else "joke", 0.70), (0.36, "number", 0.80), (-2.0, "joke" if s > 0 else "habit", 0.70), (-4.45, "chalk", 0.50))):
+            team = n in (1, 3)
+            m.sign(name, [face, 1.46, z], out, high, on="team" if team else "plain")
+            for q in (-0.62, 0.62):
+                g.hinge(m, [s * 3.37, 1.93, z + q], [0, 0, 1], [s, 0.4, 0], 0.24, 0.03)
+                g.grab(m, [face, 1.72, z + q - 0.12], [face, 1.72, z + q + 0.12], 0.06, 0.016, out)
+            m.tread([face, 1.0, z], 0.7, 0.55), m.tread([s * 3.1, 2.36, z], 0.5, 0.5)
+        m.sign("patch", [face, 1.36, -3.80], out, 0.44, turned=0.05), m.sign("arrows", [face, 1.42, 5.72], out, 0.26), m.sign("weight", [face, 1.50, -5.15], out, 0.34)
+        for z in (1.54, -0.82):
+            g.rung(m, [s * 3.36, 1.10, z], out, wide=0.36), g.rung(m, [s * 3.36, 1.52, z], out, wide=0.36)
+        # A rail along the deck and around the bow, rope in the corners.
+        for z0, z1 in ((5.35, 2.70), (-3.10, -5.45)):
+            with m.only(0, 1), m.thin():
+                m.hose([[s * 3.10, 2.38, z0], [s * 3.10, 3.06, z0], [s * 3.10, 3.06, z1], [s * 3.10, 2.38, z1]], 0.026, "gun", 5)
+                m.tube([s * 3.10, 2.72, z0], [s * 3.10, 2.72, z1], 0.018, "gun", 5)
+        g.coil(m, s * 2.55, 2.37, 5.95, 0.17, 3, 0.03, "carrier coil"), g.eye(m, [s * 1.9, 1.24, 6.60], unit([0, -0.6, 0.8]), (1, 0, 0), 0.13, 0.045), g.eye(m, [s * 1.9, 1.24, -6.60], unit([0, -0.6, -0.8]), (1, 0, 0), 0.13, 0.045)
+        # The bridge: a ladder to its roof, wipers, a number on its shoulder.
+        side = [V(foot[1], 2.34, s), V(foot[2], 2.34, s), V(waist[2], 3.42, s), V(waist[1], 3.42, s)]
+        side = side if s > 0 else [side[1], side[0], side[3], side[2]]
+        way, a = unit(np.cross(np.subtract(side[1], side[0]), np.subtract(side[3], side[0]))), (lambda t: t) if s > 0 else (lambda t: 1 - t)
+        m.sign("number", d.on(side, a(0.34), 0.52, 0.074), way, 0.62, on="team")
+        g.ladder(m, d.on(side, a(0.80), 0.02, 0.05), d.on(side, a(0.80), 1.0, 0.05), way, 0.40, 5, 0.12)
+        with m.only(0, 1), m.thin():
+            m.hose([[s * 2.76, 4.70, 2.95], [s * 2.92, 4.86, 2.95], [s * 2.92, 5.30, 2.95], [s * 2.70, 5.36, 2.95]], 0.022, "gun", 5), m.hose([[s * 2.76, 4.70, 3.35], [s * 2.92, 4.86, 3.35], [s * 2.92, 5.30, 3.35], [s * 2.70, 5.36, 3.35]], 0.022, "gun", 5)
+        # The outer wall: rings, tie-downs, what must not be forgotten.
+        for z in (1.2, -1.9):
+            g.eye(m, [s * 2.42, 4.205, z], UP, (0, 0, 1), 0.11, 0.036)
+        for z in (-0.35, -1.45, 0.75):
+            m.sign("drips", [s * 3.024, 3.10, z], out, 0.50)
+        m.sign("hands", [s * 3.024, 2.70, 1.52], out, 0.36), m.sign("lift", [s * 3.024, 2.70, -2.28], out, 0.36)
+    # The bow: spare links across it, and a number that one reads from ahead.
+    bow = [[-1.8, 0.75, 6.2], [1.8, 0.75, 6.2], [3.0, 1.72, 6.95], [-3.0, 1.72, 6.95]]
+    ahead = unit(np.cross(np.subtract(bow[1], bow[0]), np.subtract(bow[3], bow[0])))
+    g.spare_links(m, d.on(bow, 0.26, 0.20, 0.01), d.on(bow, 0.74, 0.20, 0.01), ahead, 0.46, 7)
+    m.sign("number", [0.0, 2.04, 6.915], unit([0, 0.35, 1]), 0.44), m.sign("bar", [1.4, 2.04, 6.915], unit([0, 0.35, 1]), 0.26), m.sign("bar", [-1.4, 2.04, 6.915], unit([0, 0.35, 1]), 0.26)
+    aft = [[1.8, 0.75, -6.2], [-1.8, 0.75, -6.2], [-2.95, 1.72, -6.95], [2.95, 1.72, -6.95]]
+    m.sign("number", d.on(aft, 0.24, 0.58, 0.004), unit([0, -0.6, -0.8]), 0.60), m.sign("tow", d.on(aft, 0.76, 0.58, 0.004), unit([0, -0.6, -0.8]), 0.40)
+    # The roof of the bridge: who has no watch lies in the sun.
+    m.place(-0.10, 4.97, 3.40, 2.6)
+    with m.only(0, 1):
+        for x in (-0.27, 0.27):
+            m.hose([[x, 0.0, -0.42], [x, 0.30, 0.30], [x, 0.72, 0.62]], 0.022, "wood", 5), m.tube([x, 0.0, 0.46], [x, 0.34, -0.36], 0.022, "wood", 5)
+        cloth = [[-0.25, 0.32, -0.40], [0.25, 0.32, -0.40], [0.25, 0.22, 0.10], [-0.25, 0.22, 0.10]], [[-0.25, 0.22, 0.10], [0.25, 0.22, 0.10], [0.25, 0.72, 0.62], [-0.25, 0.72, 0.62]]
+        for q in cloth:
+            m.solid([q[::-1], q], "team")
+    m.place(0.55, 4.97, 3.95)
+    with m.only(0, 1):
+        m.tube([0, 0, 0], [0, 1.42, 0], 0.024, "wood", 6)
+        m.lathe([0, 1.10, 0], [(0.78, 0), (0.42, 0.24), (0.001, 0.36)], ["canvas", "team"], 10)
+        m.lathe([0, 1.07, 0], [(0.001, 0.36), (0.42, 0.24), (0.78, 0)], "canvas", 10)
+    m.place()
+    with g.near(m):
+        m.lathe([-1.95, 4.97, 3.30], [(0.09, 0), (0.13, 0.20), (0.15, 0.22), (0.12, 0.20)], "clay", 9, cap="dark"), m.tube([-1.95, 5.15, 3.30], [-1.93, 5.52, 3.31], 0.013, "green", 4), m.lathe([-1.93, 5.50, 3.31], [(0.02, 0), (0.09, 0.03), (0.03, 0.05)], "hazard", 8, cap="brass")
+    with m.only(0, 0):    # washing between the bridge and the dome
+        m.hose([[-0.9, 5.42, 2.80], [-0.9, 5.30, 1.9], [-0.7, 5.62, 0.35]], 0.010, "rope", 4), m.tube([-0.9, 4.95, 2.80], [-0.9, 5.44, 2.80], 0.022, "wood", 5)
+    with g.near(m):
+        for z, wide, high, stuff in ((2.42, 0.36, 0.42, "bone"), (1.98, 0.26, 0.52, "team"), (1.52, 0.40, 0.34, "canvas")):
+            y = np.interp(z, [0.35, 1.9, 2.8], [5.62, 5.30, 5.42]) - 0.02
+            q = [[-0.88, y - high, z + wide / 2], [-0.88, y - high, z - wide / 2], [-0.88, y, z - wide / 2], [-0.88, y, z + wide / 2]]
+            g.cloth(m, q, stuff)
+    m.sign("bare", [0.0, 4.976, 5.05], UP, 0.60, (0, 0, -1), on="team")
+    # Behind: cans, a net, a crate, shovels, fire bottles by the engine; the crane has its load written on it.
+    for k in range(4):
+        g.jerry(m, -2.82, 2.42, -3.40 - 0.20 * k, np.pi / 2 * 0, "pale" if k % 2 else "plain")
+    g.net(m, -2.78, 2.42, -5.25, 1.1, 0.52, 0.30, np.pi / 2, "carrier net", 21), d.crate(m, 2.70, 2.42, -3.42, (0.46, 0.34, 0.40), "canvas", "carrier box")
+    for z in (-3.62, -3.90):
+        g.flask(m, [1.06, 2.46, z], [1.06, 3.00, z], 0.09, "red")
+    m.sign("hot", [0.94, 3.10, -5.0], unit([1, 0.1, 0]), 0.40), m.sign("oil", [0.55, 2.426, -3.05], UP, 0.50, (0, 0, 1))
+    m.sign("weight", [2.372, 4.34, -4.80], unit([1, 0.13, 0]), 0.56), m.sign("tally", [2.39, 4.22, -5.30], unit([1, 0.13, 0]), 0.36), m.sign("bar", [2.186, 5.04, 1.16], [1, 0, 0], 0.20), m.sign("bar", [1.614, 5.04, 1.16], [-1, 0, 0], 0.20)
 
 
 # The post truck is the gold truck with other goods. The game only needs its two pictures, so its .glb is deleted again.

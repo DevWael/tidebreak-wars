@@ -10,7 +10,7 @@ public sealed partial class Dressing
         ["pike"] = new([new(Duty.Looks, 0, 6.40f, 1.35f), new(Duty.Stands, 0.45f, 6.24f, -1.0f, 2.6f), new(Duty.Serves, 0.52f, 3.92f, 4.6f, 0.2f)], Kind: CrewKind.Matros, Lamps: [new(0, 9.05f, -0.86f, Glow.White, 2, 0.45f)]),
         ["moray"] = new([new(Duty.Looks, 0, 6.42f, 3.6f), new(Duty.Stands, 0.05f, 6.42f, -0.1f, 3.0f)], Lamps: [new(0, 7.85f, 1.05f, Glow.White, 2, 0.45f)]),
         // Ships, aircraft and guns.
-        ["lamplighter"] = new([new(Duty.Walks, 3, 2.55f, -4.6f, 0, 0, 3, 1.6f), new(Duty.Walks, -3, 2.62f, -1, 0, 0, -3, 3.2f), new(Duty.Stands, 1.6f, 2.48f, -8, 2.8f), new(Duty.Scrubs, -1.4f, 2.48f, -10.9f, 1.2f), new(Duty.Looks, 2.85f, 4.68f, 1.2f, 0.7f), new(Duty.Looks, -0.6f, 3.52f, 10, -0.2f)], Lamps: [new(0, 12.8f, -0.83f, Glow.White, 2, 0.55f)]),
+        ["lamplighter"] = new([new(Duty.Walks, 3, 2.55f, -4.6f, 0, 0, 3, 1.6f), new(Duty.Walks, -3, 2.62f, -1, 0, 0, -3, 3.2f), new(Duty.Stands, 1.6f, 2.48f, -8, 2.8f), new(Duty.Scrubs, -2.9f, 2.50f, -7, 1.2f), new(Duty.Looks, 2.85f, 4.68f, 1.2f, 0.7f), new(Duty.Looks, -0.6f, 3.52f, 10, -0.2f)], Lamps: [new(0, 12.8f, -0.83f, Glow.White, 2, 0.55f)]),
         ["coxswain"] = new([new(Duty.Looks, 0.5f, 4.62f, 1, 0.2f), new(Duty.Stands, -0.6f, 2, -2.6f, 2.9f), new(Duty.Scrubs, 0.4f, 2, -4.3f, 1.8f), new(Duty.Serves, 0, 2.85f, 2.25f, 0, 1)], Lamps: [new(0, 7.85f, -1.3f, Glow.White, 2, 0.55f)]),
         ["dovecote"] = new([new(Duty.Walks, 2, 3.12f, -8.4f, 0, 0, -2, -8.4f), new(Duty.Stands, 1.4f, 3.12f, -11.4f, 0.4f), new(Duty.Scrubs, -1.3f, 3.12f, -12.2f, 2.2f), new(Duty.Looks, 0.7f, 4, 10.9f, 0.2f), new(Duty.Looks, 1.4f, 6.42f, 6, 0.3f), new(Duty.Walks, -3.5f, 3.2f, 5, 0, 0, -3.5f, 1.2f)], Lamps: [new(0, 10.5f, 4.1f, Glow.White, 2, 0.55f)]),
         ["splinter"] = new([new(Duty.Looks, 0, 3.82f, 0.4f), new(Duty.Stands, 0.4f, 2.62f, -5.8f, 2.7f), new(Duty.Stands, -2, 2.2f, -0.6f, -1.4f)], Lamps: [new(0.62f, 5.4f, -0.99f, Glow.White, 2, 0.55f)], Kind: CrewKind.Matros),
@@ -55,19 +55,20 @@ public sealed partial class Dressing
         ["blizzard"] = new(Lamps: [new(7.5f, 0.7f, -0.95f, Glow.Red, 1, 0.5f), new(-7.5f, 0.7f, -0.95f, Glow.Green, 1, 0.5f), new(0, 3.1f, -6.9f, Glow.White, 2, 0.6f)]),
         ["wren"] = new(Lamps: [new(1.57f, 0.08f, 0.3f, Glow.Red, 1, 0.35f), new(-1.57f, 0.08f, 0.3f, Glow.Green, 1, 0.35f), new(0.45f, 0.98f, -1.68f, Glow.White, 2, 0.42f)]),
         ["night-owl"] = new(Lamps: [new(7, 0.5f, 1.4f, Glow.Red, 1, 0.5f), new(-7, 0.5f, 1.4f, Glow.Green, 1, 0.5f), new(0.23f, 0.2f, -3.6f, Glow.White, 2, 0.6f)]),
+        ["snare"] = new(Lamps: [new(0, 3.32f, 0, Glow.Green, 1, 0.8f)], Gems: [new("float", 0.00f, 1.42f, 3.35f, 0.35f, 0, 1, 0, 0.0f), new("float", 2.51f, 1.42f, 2.51f, 0.35f, 0, 1, 0, 0.7f), new("float", 3.25f, 1.42f, 0.00f, 0.35f, 0, 1, 0, 1.4f), new("float", 2.44f, 1.42f, -2.44f, 0.35f, 0, 1, 0, 2.1f), new("float", 0.00f, 1.42f, -3.30f, 0.35f, 0, 1, 0, 2.8f), new("float", -2.55f, 1.42f, -2.55f, 0.35f, 0, 1, 0, 3.5f), new("float", -3.20f, 1.42f, 0f, 0.35f, 0, 1, 0, 4.2f), new("float", -2.47f, 1.42f, 2.47f, 0.35f, 0, 1, 0, 4.9f)]),
         ["shield-dome"] = new([new(Duty.Stands, 1.8f, 0.42f, 1.6f, 2.4f), new(Duty.Serves, -0.9f, 0.42f, -2.2f, 0.4f)], Lamps: [new(3.1f, 0.6f, 0, Glow.Side, 0, 0.4f), new(-3.1f, 0.6f, 0, Glow.Side, 0, 0.4f), new(0, 0.6f, 3.1f, Glow.Side, 0, 0.4f), new(0, 0.6f, -3.1f, Glow.Side, 0, 0.4f)]),
         ["fire-gate"] = new([new(Duty.Looks, 3, 2.14f, 0, 0.5f), new(Duty.Stands, -3, 2.14f, 0, -0.6f)], Lamps: [new(3.2f, 3.7f, 1.2f, Glow.Amber, 0, 0.45f), new(-3.2f, 3.7f, 1.2f, Glow.Amber, 0, 0.45f)], Kind: CrewKind.Kanonier),
         ["windmill-coil"] = new([new(Duty.Stands, 1.6f, 0.32f, 2.9f, 0.4f), new(Duty.Walks, -3, 0.32f, 1.6f, 0, 0, -3, -1.6f)], Lamps: [new(0, 14, 0, Glow.Red, 1, 0.5f)], Kind: CrewKind.Old),
         ["dragon-kite"] = new(Lamps: [new(2.7f, 0.7f, -2, Glow.Amber, 0, 0.5f), new(-2.7f, 0.7f, -2, Glow.Amber, 0, 0.5f)]),
-        ["concord-sentinel"] = new([new(Duty.Stands, 2.15f, 2.38f, -0.7f, 0.8f), new(Duty.Looks, -2.15f, 2.38f, 0.5f, -0.4f)], Lamps: [new(0f, 5.3f, 0f, Glow.White, 2, 0.5f, 1), new(2f, 2.5f, 1.6f, Glow.Side, 0, 0.4f), new(-2f, 2.5f, 1.6f, Glow.Side, 0, 0.4f)]),
+        ["concord-sentinel"] = new([new(Duty.Stands, 1.95f, 2.38f, -1.15f, 0.8f, 1), new(Duty.Looks, -1.95f, 2.38f, -1.15f, -0.5f, 1)], Lamps: [new(0f, 5.3f, 0f, Glow.White, 2, 0.5f, 1), new(2f, 2.5f, 1.6f, Glow.Side, 0, 0.4f), new(-2f, 2.5f, 1.6f, Glow.Side, 0, 0.4f)]),
         ["concord-skyguard"] = new([new(Duty.Serves, -0.75f, 2.02f, -2.05f, 0.1f), new(Duty.Looks, 0.95f, 2.02f, -2.05f, 0.8f)], Lamps: [new(1.6f, 2.2f, 1.6f, Glow.Side, 0, 0.4f), new(-1.6f, 2.2f, 1.6f, Glow.Side, 0, 0.4f)], Kind: CrewKind.Gunner),
-        ["ironward-pillbox"] = new([new(Duty.Stands, 3, 2.62f, 0.4f, 0.9f), new(Duty.Looks, -3, 2.62f, -0.5f, -0.5f), new(Duty.Stands, -0.3f, 2.52f, -3, 2.8f)], Lamps: [new(1f, 4.5f, 0f, Glow.Red, 1, 0.45f, 1), new(3.4f, 2.75f, 0f, Glow.Amber, 0, 0.4f), new(-3.4f, 2.75f, 0f, Glow.Amber, 0, 0.4f)], Kind: CrewKind.Kanonier),
+        ["ironward-pillbox"] = new([new(Duty.Stands, 2.35f, 2.60f, -1.9f, 0.5f, 1), new(Duty.Looks, -2.45f, 2.60f, -1.75f, -0.4f, 1)], Lamps: [new(1f, 4.5f, 0f, Glow.Red, 1, 0.45f, 1), new(3.4f, 2.75f, 0f, Glow.Amber, 0, 0.4f), new(-3.4f, 2.75f, 0f, Glow.Amber, 0, 0.4f)], Kind: CrewKind.Kanonier),
         ["ironward-flak"] = new([new(Duty.Serves, 1.75f, 7.32f, -0.7f, -0.5f, 1), new(Duty.Stands, -1.85f, 7.32f, 0.3f, 0.3f, 1), new(Duty.Serves, 0.2f, 7.32f, -2, 0.1f, 1)], Lamps: [new(2.6f, 8.2f, 2f, Glow.Amber, 0, 0.4f), new(-2.6f, 8.2f, 2f, Glow.Amber, 0, 0.4f), new(0f, 8.3f, -2.9f, Glow.Red, 1, 0.45f)], Kind: CrewKind.Kanonier),
-        ["crystal-spire"] = new([new(Duty.Stands, 2.2f, 1.55f, 1.9f, 0.6f)], Gems: [new("salt", -0.62f, 1.75f, -0.18f, 1.2f, 0, 1.02f, 0.2f, 1.3f)], Kind: CrewKind.Gunner),
+        ["crystal-spire"] = new([new(Duty.Stands, 2.2f, 1.55f, 1.9f, 0.6f)], Kind: CrewKind.Gunner),
         ["lens-tower"] = new([new(Duty.Looks, 1.75f, 6.82f, -1.05f, 1.2f), new(Duty.Stands, -1.2f, 6.82f, -1.65f, 3)], Gems: [new("lens", 0, 9.3f, 0.15f, 1.2f, 1, 1.06f, -0.55f)], Lamps: [new(1.9f, 6.3f, 1.9f, Glow.Side, 0, 0.5f), new(-1.9f, 6.3f, 1.9f, Glow.Side, 0, 0.5f), new(1.9f, 6.3f, -1.9f, Glow.Side, 0, 0.5f), new(-1.9f, 6.3f, -1.9f, Glow.Side, 0, 0.5f)]),
         ["harpoon-pier"] = new([new(Duty.Serves, 1.75f, 1.72f, -1.9f, -0.3f, 1), new(Duty.Walks, 2.4f, 1.62f, -3.3f, 0, 0, -2.4f, -3.3f), new(Duty.Looks, 1.8f, 1.62f, 4.1f, 0.4f), new(Duty.Scrubs, -3.6f, 1.62f, 1.2f, -1.2f)], Lamps: [new(4.1f, 2.5f, 3.6f, Glow.Green, 0, 0.45f), new(-4.1f, 2.5f, 3.6f, Glow.Red, 0, 0.45f), new(0f, 3.8f, -3f, Glow.White, 2, 0.45f, 1)]),
         ["siege-mortar"] = new([new(Duty.Walks, 4.1f, 1.52f, -1.7f, 0, 0, 4.1f, 1.7f), new(Duty.Stands, -4.1f, 1.52f, -1.6f, 1.2f), new(Duty.Serves, 0, 0.92f, -3, 0, 1)], Kind: CrewKind.Kanonier),
-        ["vanishing-gun"] = new([new(Duty.Walks, -4, 0.92f, 1.6f, 0, 0, -4, -1.6f), new(Duty.Stands, 0.3f, 0.92f, -3.9f, 0.2f), new(Duty.Looks, 3.9f, 0.92f, -1, 0.6f)], Kind: CrewKind.Gunner),
+        ["vanishing-gun"] = new([new(Duty.Walks, -4, 0.92f, 1.6f, 0, 0, -4, -1.6f), new(Duty.Stands, 0.3f, 0.92f, -3.9f, 0.2f), new(Duty.Looks, 3.9f, 0.92f, -1, 0.6f)], Lamps: [new(4.3f, 1.5f, 1.8f, Glow.Amber, 0, 0.5f), new(-4.3f, 1.5f, 1.8f, Glow.Amber, 0, 0.5f), new(4.3f, 1.5f, -1.8f, Glow.Amber, 0, 0.5f), new(-4.3f, 1.5f, -1.8f, Glow.Amber, 0, 0.5f)], Kind: CrewKind.Gunner),
         ["iron-watch"] = new([new(Duty.Looks, 0.2f, 2.12f, 3, 0.1f), new(Duty.Stands, -0.4f, 2.12f, -3, 3)], Lamps: [new(0f, 8.1f, 0f, Glow.White, 2, 0.5f, 1), new(2.9f, 4.5f, 1f, Glow.Red, 0, 0.35f, 1), new(-2.9f, 4.5f, 1f, Glow.Green, 0, 0.35f, 1)], Kind: CrewKind.Gunner),
         ["storm-coil"] = new([new(Duty.Stands, 0.2f, 3.72f, 3, 0.2f)], Kind: CrewKind.Matros),
         ["pulse-array"] = new([new(Duty.Stands, 0.9f, 0.52f, -3, 2.8f), new(Duty.Looks, -0.8f, 0.52f, 3, -0.2f)], Lamps: [new(2.4f, 7.7f, 1f, Glow.Side, 0, 0.7f, 1), new(-2.4f, 7.7f, 1f, Glow.Side, 0, 0.7f, 1), new(0f, 8.0f, 1f, Glow.White, 2, 0.5f, 1), new(2f, 0.95f, -3f, Glow.Amber, 0, 0.4f), new(-2f, 0.95f, -3f, Glow.Amber, 0, 0.4f)], Kind: CrewKind.Gunner),
@@ -87,7 +88,7 @@ public sealed partial class Dressing
     {
         ["prism"] = Prism(1.02f, 1.02f, 1.22f, 0.61f),
         ["lens"] = Lens(1.92f, 0.80f, 0.34f),
-        ["salt"] = Salt(),
+        ["float"] = Ball(0.48f),
     };
 
     /// <summary>A round lens, cut like a diamond: two flat faces and six slanted ones on each side.</summary>
@@ -103,18 +104,16 @@ public sealed partial class Dressing
         return new([.. sides], new(reach, reach, flat), Vector3.Back, Splits: 0.3f);
     }
 
-    /// <summary>The great crystal of rock salt: six sides, wider at the top, and a point. Rosy, with a warm heart.</summary>
-    private static Cut Salt()
+    /// <summary>A ball of green glass, blown by hand: fourteen flat faces are round enough for something so small.</summary>
+    private static Cut Ball(float reach)
     {
-        List<Vector4> sides = [new(0, -1, 0, -1.3f)];
-        for (int n = 0; n < 6; n++)
+        List<Vector4> sides = [new(0, 1, 0, reach), new(0, -1, 0, reach)];
+        for (int n = 0; n < 12; n++)
         {
-            float turn = n * Mathf.Tau / 6 + 0.5f;
-            Vector3 out_ = new(Mathf.Sin(turn), 0, Mathf.Cos(turn)), wall = (out_ - Vector3.Up * 0.12f).Normalized(), top = (out_ * 2.9f + Vector3.Up * (1.75f + 0.35f * (n % 2))).Normalized();
-            sides.Add(new(wall.X, wall.Y, wall.Z, wall.Dot(out_ * 1.92f + Vector3.Up * 4.9f)));
-            sides.Add(new(top.X, top.Y, top.Z, top.Dot(out_ * 1.92f + Vector3.Up * 4.95f)));
+            float turn = (n % 6 + (n < 6 ? 0 : 0.5f)) * Mathf.Tau / 6, up = n < 6 ? 0.42f : -0.42f, wide = Mathf.Sqrt(1 - up * up);
+            sides.Add(new(Mathf.Sin(turn) * wide, up, Mathf.Cos(turn) * wide, reach));
         }
-        return new([.. sides], new(2, 3.2f, 2), Vector3.Up, new(0.05f, 0.30f, 0.26f), new Color(1.5f, 0.42f, 0.30f));
+        return new([.. sides], Vector3.One * reach, Vector3.Up, new(5.5f, 1.3f, 2.6f), new Color(0.05f, 0.42f, 0.22f), Edge: 0.25f);
     }
 
     /// <summary>Three long sides, one edge up. half: half its length, wide: half its foot, up and down: how far the edge and the foot are from its middle.</summary>

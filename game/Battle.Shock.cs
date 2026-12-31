@@ -9,6 +9,7 @@ public partial class Battle
     private void DrawShock(float delta)
     {
         DrawNature();
+        DrawFelt(delta);
         Shock.Show(delta);
         _terrain.Scenery?.Show(delta, Camera.GlobalPosition, _effects);
     }

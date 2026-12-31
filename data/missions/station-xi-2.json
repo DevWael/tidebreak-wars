@@ -2,7 +2,7 @@
   "id": "xi2", "campaign": "xi", "number": 2,
   "title": "The Stove",
   "map": "Ember Island",
-  "minutes": 20, "sea": "Normal", "seed": 62, "forbidden": ["dry-dock"], "money": [16000, 13000, 12000, 12000],
+  "minutes": 20, "sea": "Normal", "seed": 63, "forbidden": ["dry-dock"], "money": [16000, 13000, 12000, 12000],
   "briefing": [
     {"who": "ten", "text": "Eleven sits in the volcano now. It glows there. It thinks that is a friend!", "mood": "finds that completely reasonable"},
     {"who": "north-korea", "text": "I bring my stove. It is large, and it walks.", "mood": "as one says it about a kitchen"},

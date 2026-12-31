@@ -36,7 +36,7 @@ void vertex() {
 	if (size != 1.0) VERTEX = size > 0.0 ? mix(CUSTOM0.xyz, VERTEX, size) : vec3(0.0);
 	// It rises out of the clouds when somebody first sees its place, a little too far and back again.
 	vec2 fog = fog_of(root);
-	float grown = smoothstep(0.30, 0.65, fog.x);
+	float grown = uncovered(fog.x);
 	VERTEX *= grown + 0.22 * sin(PI * grown) * grown;
 	state = vec2(fog.y, burnt);
 	float up = max(VERTEX.y, 0.0) * big, gust = 0.0;

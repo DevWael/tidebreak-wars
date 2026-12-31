@@ -39,8 +39,8 @@
     {"id": "cover", "text": "Shell the west gate", "at": "hill"},
     {"id": "east", "text": "Fly to the east gate", "at": "east-gate", "by": "bird", "dock": "east-bank"},
     {"id": "keep", "text": "Hold the west gate", "at": "west-gate"},
-    {"id": "south", "text": "Be the night shift", "at": "south-post", "seconds": 225},
-    {"id": "shift", "text": "Be the night shift", "at": "east-street", "seconds": 225},
+    {"id": "south", "text": "Be the night shift", "at": "south-post", "seconds": 240},
+    {"id": "shift", "text": "Be the night shift", "at": "east-street", "seconds": 240},
     {"id": "pier", "text": "Destroy the harpoons", "at": "harpoon"},
     {"id": "quay", "text": "Hold the quay", "at": "shore"}
   ],
@@ -97,7 +97,7 @@
     {"id": "more-east", "when": [{"after": "duty"}, {"near": "east-street", "who": "second", "most": 9}], "every": [36, 34, 32, 28], "times": 40, "until": "ends", "do": [
       {"send": {"type": "cuirassier", "player": 1, "count": [2, 2, 2, 3], "at": "east-street"}}, {"send": {"type": "missile-team", "player": 1, "count": [2, 2, 2, 3], "at": "east-street"}}]},
 
-    {"id": "ends", "when": [{"after": "duty", "seconds": 225}], "do": [
+    {"id": "ends", "when": [{"after": "duty", "seconds": 240}], "do": [
       {"done": "south"}, {"done": "shift"},
       {"say": "nine", "text": "Your shift is over. The door opens for both commanders.", "mood": "satisfied"},
       {"send": {"type": "harpoon-pier", "player": 4, "at": "harpoons", "tag": "harpoon", "name": "Harpoons"}},

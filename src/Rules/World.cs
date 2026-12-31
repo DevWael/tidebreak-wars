@@ -236,7 +236,8 @@ public sealed partial class World
         Legs = Each<bool>(); Offline = Each<bool>(); NoPower = Each<bool>(); Repairing = Each<bool>(); Born = Each<int>();
         _guard = Each<int>(); _busyUntil = Each<int>(); _boostUntil = Each<int>(); _pace = Each<int>(); _fireAt = Each<int>();
         _next = Each<int>(); _goal = Each<int>(); _later = Each<int>(); _pushX = Each<int>(); _pushY = Each<int>(); _gate = Each<int>(); _gateAt = Each<int>(); _queues = Each<int>(); _behind = new bool[X.Length]; _yields = Each<int>(); _mouth = Each<int>(); (_headX, _headY, _rank) = (Each<int>(), Each<int>(), Each<int>()); _crosses = Each<int>(); _neckSeen = Each<int>(); (_neckFrom, _neckTo, _queuesUp) = (Each<int>(), Each<int>(), Each<bool>()); _roomX = new int[X.Length]; _roomY = new int[X.Length];
-        _slow = Each<int>(); _checkX = Each<int>(); _checkY = Each<int>(); _idle = Each<int>(); _spot = Each<int>();
+        _slow = Each<int>(); _checkX = Each<int>(); _checkY = Each<int>(); _idle = Each<int>(); _spot = Each<int>(); _berth = Each<int>(); _berthAt = Each<int>(); _nudges = Each<int>(); _yard = Each<int>(); _banks = Each<int>();
+        foreach (PathFinder finder in _finders) (finder.ReservedBy, finder.Spots) = (_reservedBy, _spot);
         _bucketNext = Each<int>(); _reload = Each<int>(); _lastHit = Each<int>(); _target = Each<int>();
         _cautious = Each<bool>(); _moved = Each<bool>();
         _wayX = Fights<int>(); _wayY = Fights<int>(); _work = Fights<int>(); _dodged = Fights<int>(); _beat = Fights<int>(); _stood = Fights<int>();
@@ -322,6 +323,7 @@ public sealed partial class World
         byte team = _sides[player];
         if (!unit.IsBuilding && kind != Mover.Air && !unit.IsGiant && !unit.IsOfIsle) cell = FreePlace(i, player, kind, cell, Map.Region(kind, cell));
         (Type[i], Kind[i], Player[i], Team[i], Alive[i]) = (type, kind, player, team, true);
+        _hoverersAt = -1;
         Health[i] = unit.Health * 100;
         Legs[i] = legs;
         Born[i] = Tick;

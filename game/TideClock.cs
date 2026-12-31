@@ -99,11 +99,11 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         SeaSign = null;
         bool lit = danger > 0 && Hud.Alarms.Lights(AlarmKind.Sea), turns = TurnsSoon(now) && Hud.Alarms.Lights(AlarmKind.Turn);
         string name = NameOf(phase).Caps();
-        Plain(this, box.Position + new Vector2(18, 36), name, Kit.Page, PhaseColour[(int)phase], font: Title);
+        Plain(this, box.Position + new Vector2(18, Language.Rtl ? 33 : 36), name, Language.Rtl ? 31 : Kit.Page, PhaseColour[(int)phase], font: Title); // Arabic letters go further down
         string next = phase switch { TidePhase.Ebb => T("Sea returns in"), TidePhase.Rising => T("High water in"), TidePhase.Flood => T("Sea leaves in"), _ => T("Low water in") }, time = Minutes(left);
         // In another language both can be longer: then they share what the name and the time leave.
         float free = 500 - Wide(name, Kit.Page, Title) - Wide(time, Kit.Page, Title), from = box.Position.X + 32 + Wide(name, Kit.Page, Title);
-        if (PaintCall(from, free, out float taken, danger > 0 ? Wide($"{danger}", Kit.Title, Strong) + 66 : 0)) { from += taken + 8; free -= taken + 14; }
+        if (PaintCall(from, free, out float taken)) { from += taken + 8; free -= taken + 14; }
         if (danger > 0)
         {
             // Who is in danger, with a sign, and with words while this is the first of all alarms. The words about the next phase give way to it.
@@ -131,7 +131,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         Plain(this, box.Position + new Vector2(542, 36), time, Kit.Page, colour, HorizontalAlignment.Right, Title);
         TimeFrom = box.Position.X + 542 - Wide(time, Kit.Page, Title);
         int soft = Menu.Letters(next, Kit.Text, free, Letters, true);
-        if (Hit != null ? soft >= Kit.Small : soft >= Kit.Small || danger == 0 && Hud.Alarms.Weapon == null) Plain(this, box.Position + new Vector2(530 - Wide(time, Kit.Page, Title), 35), next, soft, turns ? Gold : Quiet, HorizontalAlignment.Right);
+        if (soft >= Kit.Small || danger == 0 && Hud.Alarms.Weapon == null) Plain(this, box.Position + new Vector2(530 - Wide(time, Kit.Page, Title), 35), next, soft, turns ? Gold : Quiet, HorizontalAlignment.Right);
 
         PaintCurve(now, box, phase, held > 0 ? Kit.Chosen : Colors.White, held / (float)Boon.Of(BoonKind.Hold).Lasts);
         PaintHit();
@@ -144,54 +144,37 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     public float TimeFrom { get; private set; }
     public Rect2? SeaSign { get; private set; }
 
-    /// <summary>What calls now beside the sea has its place in the clock: the weapon of an enemy, and what is hit in the own base while the player looks elsewhere.</summary>
-    private bool PaintCall(float from, float free, out float taken, float sea = 0)
-    {
-        Hit = null;
-        bool shows = Battle.Alerts.BaseHit is { } last && !Battle.OnScreen(last.OwnPlace);
-        // The picture needs its own room, and so does the sign of those whom the sea will take, or they would hide the time.
-        bool weapon = PaintWeapon(from, shows ? free - 106 - sea : free, out taken);
-        if (Battle.Alerts.BaseHit is not { } hit || !shows) return weapon;
-        if (weapon) { from += taken + 8; free -= taken + 8; }
-        PlaceHit(hit, from, free - sea, out float more);
-        taken = weapon ? taken + 8 + more : more;
-        return true;
-    }
+    /// <summary>What calls now beside the sea has its place in the clock: the weapon of an enemy. What is hit in the own base hangs below it.</summary>
+    private bool PaintCall(float from, float free, out float taken) => PaintWeapon(from, free, out taken);
 
-    /// <summary>The picture of the building, as high as the clock, and what happens to it. It comes together with the voice; a press or Space goes there. The main building and what is lost beat, the others stand still.</summary>
-    private void PlaceHit(Alert hit, float from, float free, out float taken)
-    {
-        bool lit = Hud.Alarms.Lights(AlarmKind.Base);
-        var picture = new Rect2(from, Main.Position.Y + 5, 86, 86);
-        int type = hit.OwnType;
-        // Without room for the sentence the name is enough: the red and the picture say the rest.
-        string says = hit.Text;
-        int size = Menu.Letters(says, Kit.Text, free - picture.Size.X - 22, Strong, true);
-        if (size < Kit.Small && type >= 0) size = Menu.Letters(says = T(Battle.Match.World.Types[type].Name), Kit.Text, free - picture.Size.X - 22, Strong, true);
-        if (!lit || size < Kit.Small) says = "";
-        Hit = Seen(picture);
-        _hit = (hit, says, size, type, lit, picture);
-        taken = picture.Size.X + (says == "" ? 0 : Wide(says, size, Strong) + 20);
-    }
+    private const float HitHigh = 78;
+    /// <summary>How much room it takes below the clock, so that the news begins under it.</summary>
+    public float HitTakes => Hit == null ? 0 : HitHigh + 6;
 
-    private (Alert Alert, string Says, int Size, int Type, bool Lit, Rect2 Picture)? _hit;
-
-    // Painted last: the curve of the sea runs behind it.
+    /// <summary>
+    /// The own building that is hit while the player looks elsewhere: its picture and what happens to it, below the clock and never over the sea. It comes together
+    /// with the voice; a press or Space goes there. The main building and what is lost beat, the others stand still.
+    /// </summary>
     private void PaintHit()
     {
-        if (Hit == null || _hit is not var (hit, says, size, type, lit, picture)) return;
+        Hit = null;
+        if (Battle.Alerts.BaseHit is not { } hit || Battle.OnScreen(hit.OwnPlace)) return;
+        bool lit = Hud.Alarms.Lights(AlarmKind.Base);
+        int type = hit.OwnType, size = Menu.Letters(hit.Text, Kit.Title, 480, Title, true);
+        string says = lit ? hit.Text : "";
+        float wide = 118 + (says == "" ? 0 : Wide(says, size, Title) + 34);
+        // A strike on its way is graver and hangs first.
+        var plate = new Rect2(Size.X / 2 - wide / 2, Hud.Part<HarbourPanel>().Bottom + 8 + 60 * Battle.Now.Strikes.Count(s => s.Done == 0), wide, HitHigh);
         Color red = Kit.Alarm.Lightened(lit && Battle.Alerts.IsGrave(hit) ? 0.3f * Hud.Alarms.Beat : 0);
-        var tip = new Tip(hit.Text, "", Act.LastEvent);
-        if (says != "")
-        {
-            var plate = new Rect2(picture.End.X - 2, Main.Position.Y + 7, Wide(says, size, Strong) + 20, 33);
-            Look.Part(this, plate, red);
-            Plain(this, new Vector2(plate.Position.X + 10, plate.GetCenter().Y + size * 0.36f), says, size, Colors.White, font: Strong);
-            Button(plate, _ => LookAtHit(hit), tip);
-        }
-        Look.Part(this, picture, lit ? red : Kit.Steel, lit ? red : Quiet, 3);
-        if (type >= 0) Photo(this, Battle.Match.World.Types[type], picture.Grow(lit ? -5 : -3), lit ? Colors.White : new Color(0.7f, 0.7f, 0.7f)); else Icon(this, "attack", picture.GetCenter(), 44, lit ? Colors.White : Quiet);
-        Button(picture, _ => LookAtHit(hit), tip);
+        Turn(this, plate);
+        Look.Part(this, plate, lit ? new Color(red, 0.94f) : Kit.Steel, lit ? red.Lightened(0.25f) : Quiet, 2);
+        var picture = new Rect2(plate.Position + new Vector2(4, 4), new Vector2(110, HitHigh - 8));
+        if (type >= 0) Photo(this, Battle.Match.World.Types[type], picture, lit ? Colors.White : new Color(0.7f, 0.7f, 0.7f)); else Icon(this, "attack", picture.GetCenter(), 44, lit ? Colors.White : Quiet);
+        if (says != "") Plain(this, new Vector2(picture.End.X + 16, plate.GetCenter().Y + size * 0.36f), says, size, Colors.White, font: Title);
+        Button(plate, _ => LookAtHit(hit), new Tip(hit.Text, "", Act.LastEvent));
+        Area(plate);
+        Hit = Seen(plate);
+        Straight(this);
     }
 
     private void LookAtHit(Alert hit) => Battle.LookAt(new Vector2(hit.OwnPlace.X, hit.OwnPlace.Z));
@@ -228,7 +211,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     {
         var light = Kit.Chosen;
         float share = held / (float)Boon.Of(BoonKind.Hold).Lasts;
-        Plain(this, box.Position + new Vector2(18, 36), name, Kit.Page, PhaseColour[(int)phase], font: Title);
+        Plain(this, box.Position + new Vector2(18, Language.Rtl ? 33 : 36), name, Language.Rtl ? 31 : Kit.Page, PhaseColour[(int)phase], font: Title);
         // In some missions nobody knows how long, and then no number stands there.
         bool open = held > Open;
         if (open) share = 1;
@@ -274,7 +257,8 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         PaintArrival(now, X, line);
         // The marker: a disc on the water, on a line through the whole height.
         float marker = bar.Position.X + bar.Size.X * at, part = (marker - line[p].X) / Math.Max(1, line[p + 1].X - line[p].X), water = Mathf.Lerp(line[p].Y, line[p + 1].Y, Mathf.Clamp(part, 0, 1));
-        DrawRect(new Rect2(marker - 1.5f, bar.Position.Y, 3, bar.Size.Y), mark);
+        float over = Language.Rtl ? 6 : 0; // below the letters of the name
+        DrawRect(new Rect2(marker - 1.5f, bar.Position.Y + over, 3, bar.Size.Y - over), mark);
         DrawCircle(new Vector2(marker, water), 9, mark, true, -1, true);
         DrawCircle(new Vector2(marker, water), 5.5f, Kit.Ground, true, -1, true);
         if (held <= 0) return;

@@ -59,6 +59,9 @@ public sealed partial class PowerBar(Hud hud) : HudPart(hud)
         Move(delta);
     }
 
+    /// <summary>Where the light ends at least when there is too little: clearly above the mark of what is made, and never above the glass. It once was, and then every picture ended in an error as long as the power was low.</summary>
+    internal static float Least(float low, float made, float glass) => Math.Min(1, low * (made + 28 / glass));
+
     /// <summary>For the self-test.</summary>
     internal bool IsSeen => _bar.IsVisibleInTree();
 
@@ -89,7 +92,7 @@ public sealed partial class PowerBar(Hud hud) : HudPart(hud)
         if (_bar.Position != box.Position) _bar.Position = box.Position;
         if (_bar.Size != box.Size) _bar.Size = box.Size;
         // However little is missing, one sees it: the light stands clearly above the mark. And however small a building is, one sees what it takes.
-        float glass = box.Size.Y - Lamp - 9, least = _low * (_made / _scale + 28 / glass), used = Math.Clamp(_used / _scale, least, 1), then = Math.Clamp(_usedThen / _scale, least, 1);
+        float glass = box.Size.Y - Lamp - 9, least = Least(_low, _made / _scale, glass), used = Math.Clamp(_used / _scale, least, 1), then = Math.Clamp(_usedThen / _scale, least, 1);
         if (_usedThen > _used + 0.5f) then = Math.Min(1, Math.Max(then, used + 5 / glass));
         Tell("size", box.Size); Tell("fine", GetViewport().GetScreenTransform().Scale.X); Tell("turned", Language.Rtl ? 1f : 0f);
         Share("made", _made); Share("made_work", _madeWork); Share("made_then", _madeThen); Share("gone", _gone);

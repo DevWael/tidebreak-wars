@@ -130,6 +130,9 @@ for _paint in (visor, scorched, concrete, sack, green, panes, roofing, deck, ora
     setattr(Paint, _paint.__name__, staticmethod(_paint))
 
 
+import weathered  # noqa: E402  (it adds paints to those above)
+
+
 def cover(model, data, far, larger, density):
     """Colour and detail for every point of the picture. density: points a m."""
     known = data["local"][..., 2] > 0
@@ -149,7 +152,9 @@ def cover(model, data, far, larger, density):
         s.P, s.N, s.a, s.b, s.wide, s.high = places[mine], normals[mine].T, local[mine, 0] * larger, local[mine, 1] * larger, wide, high
         s.edge = np.minimum(np.minimum(wide / 2 - np.abs(s.a), s.b), high - s.b).clip(0)
         s.rim, s.deep = rim[mine], deep[mine]
-        rgb, rough, metal, glow, lift = getattr(Paint, name)(s)
+        house = model.told and MADE.get(name, 0) in weathered.CODES
+        distant = bool(away[mine[0]])    # a piece is either for near or for far
+        rgb, rough, metal, glow, lift = (weathered.NEAR[name] if model.told and name in weathered.NEAR else getattr(Paint, name))(s)
         rgb = np.array(np.broadcast_to(np.asarray(rgb, float), (len(mine), 3)))
         rough, metal = (np.array(np.broadcast_to(np.asarray(v, float), len(mine))) for v in (rough, metal))
         glow = np.broadcast_to(np.asarray(glow, float), len(mine))
@@ -182,7 +187,7 @@ def cover(model, data, far, larger, density):
         dirt = corner * (0.55 + 0.45 * noise(s.P, 0.3, 29)) * ~lit
         rgb = rgb * (1 - (np.where(away[mine], 0.66, 0.56) * dirt)[:, None]) + np.array([0.30, 0.25, 0.18]) * (0.07 * dirt)[:, None]
         rough = np.minimum(1, rough + 0.2 * dirt)
-        soft = np.where(away[mine], 0.34, 0.26) + np.where(away[mine], 0.74, 0.82) * np.clip(shade[mine], 0, 1) ** 1.15
+        soft = np.where(away[mine], 0.34, 0.26) + np.where(away[mine], 0.74, 0.82) * np.clip(shade[mine], 0, 1) ** np.where(away[mine], 1.15, getattr(model, "shady", 1.15))    # shady: a man shows more shade under helmet, belt and arms
         rgb = rgb * np.where(lit, 1.0, soft)[:, None]
         if name in PAINTED:    # the shader knows paint by its brightness
             rgb = np.maximum(rgb, 0.33) if name != "gap" else rgb
@@ -190,19 +195,23 @@ def cover(model, data, far, larger, density):
             # Rust runs down from what is screwed on and from the upper edge, soot and oil gather in corners.
             below = smooth(1.1, 0.0, s.high - s.b) * 0.8 + 0.2
             more = getattr(model, "weary", 1.0)
+            cloud = 0.3 if getattr(model, "stood", False) else 1.0    # on the large walls of a house broad noise looks like fog
             streak = smooth(0.60 - 0.05 * (more - 1), 0.74, noise(s.P * [1, 0.05, 1], 0.075, 171)) * smooth(0.45, 0.62, noise(s.P * [1, 0.4, 1], 0.7, 172)) * wall * below * ~lit
             seep = smooth(0.30, 0.80, s.deep) * smooth(0.46, 0.66, noise(s.P, 0.22, 173)) * ~lit
             # Grey water runs over all of it, and what lies flat keeps rings where puddles dried.
-            grey = 0.24 * more * smooth(0.48, 0.70, noise(s.P * [1, 0.07, 1], 0.13, 177)) * wall * (0.35 + 0.65 * below) + 0.17 * smooth(0.50, 0.72, noise(s.P, 0.9, 178)) + 0.16 * smooth(0.05, 0.0, np.abs(noise(s.P, 0.7, 179) - 0.52)) * (1 - wall)
+            grey = 0.24 * more * smooth(0.48, 0.70, noise(s.P * [1, 0.07, 1], 0.13, 177)) * wall * (0.35 + 0.65 * below) + cloud * 0.17 * smooth(0.50, 0.72, noise(s.P, 0.9, 178)) + cloud * 0.16 * smooth(0.05, 0.0, np.abs(noise(s.P, 0.7, 179) - 0.52)) * (1 - wall)
             rgb = rgb * (1 - grey * ~lit * (0.6 if name == "team" else 1.0))[:, None] * (1 - grey[:, None] * np.array([0.0, 0.05, 0.12]))
             rgb = rgb * (1 - 0.52 * streak)[:, None] + np.array([0.30, 0.170, 0.085]) * (0.52 * streak)[:, None]
             rgb = rgb * (1 - 0.55 * seep)[:, None] + np.array([0.21, 0.120, 0.062]) * (0.55 * seep)[:, None]
             weary = getattr(model, "weary", 1.0)    # large clean plates ask for more
-            worn = weary * 0.95 * smooth(0.05 / weary, 0.42 / weary, s.rim) * (0.40 + 0.60 * smooth(0.38, 0.62, noise(s.P, 0.24, 174))) + 0.26 * weary * smooth(0.50 - 0.06 * (weary - 1), 0.70, noise(s.P, 0.8, 175)) + 0.55 * (weary - 1) * smooth(0.60, 0.72, noise(s.P * [6, 6, 0.5], 0.5, 180))
+            worn = weary * 0.95 * smooth(0.05 / weary, 0.42 / weary, s.rim) * (0.40 + 0.60 * smooth(0.38, 0.62, noise(s.P, 0.24, 174))) + cloud * 0.26 * weary * smooth(0.50 - 0.06 * (weary - 1), 0.70, noise(s.P, 0.8, 175)) + 0.55 * (weary - 1) * smooth(0.60, 0.72, noise(s.P * [6, 6, 0.5], 0.5, 180))
             for spot, radius, much in model.trodden:
                 worn = worn + much * smooth(1.0, 0.25, np.linalg.norm(s.P / larger - spot, axis=1) / radius + 0.5 * (noise(s.P, 0.16, 176) - 0.5))
-            metal = np.clip(worn, 0, 1)
-        elif getattr(model, "worn", None):    # wear.py: only for models that ask for it
+            metal = np.clip(worn, 0, 1) * (0.55 if getattr(model, "stood", False) else 1.0)    # nobody climbs over a house all day
+        if model.told and (house or painted) and getattr(model, "stood", False):
+            rgb, off = weathered.weather(model, s, rgb, metal, lit, larger, distant, name.endswith("team"))
+            if house: metal = off
+        if getattr(model, "worn", None) and not painted:    # wear.py: only for models that ask for it
             rgb, rough, metal = wear.put_on(model, s, name, rgb, rough, metal, lit, name in SOFT)
         colour[mine] = rgb
         rest[mine], bump[mine] = np.stack([rough, metal, glow], 1), lift

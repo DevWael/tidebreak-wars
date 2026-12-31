@@ -4,28 +4,19 @@ Radio Mast
 <tr><th colspan="2">Radio Mast</th></tr>
 <tr><td colspan="2"><img src="images/card-radio-mast.webp" width="310" alt="Radio Mast"></td></tr>
 <tr><td><b>Army</b></td><td>Nobody</td></tr>
-<tr><td><b>Strength</b></td><td>1,000</td></tr>
+<tr><td><b>Health</b></td><td>1,000</td></tr>
 </table>
 
-**Every minute it says where the enemy is.**
+Once a minute the Radio Mast finds the most valuable group of enemies that you can't see and shows it to you for ten seconds. The first report comes 15 seconds after you've taken it.
 
-## What it is
+It tells you where the main army is, so you know which side of your base to reinforce. Aircraft, buildings and submarines under water aren't reported.
 
-Once in 60 seconds it shows the largest group of enemies that you do not see, for ten seconds.
+If an enemy holds it, a surprise attack is best started just after those ten seconds are up. You can also split your army, because the mast shows only one group.
 
 <br clear="right">
 
-![Radio Mast from near](images/near-radio-mast.webp)
+![Radio Mast up close](images/near-radio-mast.webp)
 
-## The plan
+## Numbers
 
 ![Radio Mast from the side, the front and above](images/plan-radio-mast.webp)
-
-## How to use it
-
-- Take it, and look at the small map once a minute.
-- Hide your own army in several small groups when the enemy has it.
-
-## What beats it and what it beats
-
-It cannot be destroyed.

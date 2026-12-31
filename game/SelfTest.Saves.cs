@@ -184,7 +184,7 @@ public partial class SelfTest
         Page().Choose(Array.FindIndex(Saves.Shelf.List(), s => s.Head?.Name == "Old days"));
         await Frames(2);
         Shoot("saves-other");
-        Check("one of another version is grey and says why", FindButton(main, "Load") is { Disabled: true } && Find<Label>(main).Any(l => l.Name == "Wrong" && l.Text.StartsWith("This save is from version 0.14")) && Fits() && Inside());
+        Check("one of another version is grey and says why", FindButton(main, "Load") is { Disabled: true } && Find<Label>(main).Any(l => l.Name == "Wrong" && Plain(l).StartsWith("This save is from version 0.14")) && Fits() && Inside());
         await Tap(Key.Delete);
         await Frames(2);
         Shoot("saves-delete");
@@ -308,7 +308,7 @@ public partial class SelfTest
         bool lost = Lost();
         await Frames(3);
         // Over the battle while it runs, over the menu otherwise.
-        int lines = said.Count(s => s.StartsWith("Saving failed. Settings")) + Find<Label>(main).Count(l => l.IsVisibleInTree() && l.Text.StartsWith("Saving failed. Settings"));
+        int lines = said.Count(s => s.StartsWith("Saving failed. Settings")) + Find<Label>(main).Count(l => l.IsVisibleInTree() && Plain(l).StartsWith("Saving failed. Settings"));
         Shoot("saves-file-lost");
         lost &= Lost() && Lost();
         bool again = KeptFile.ToTell;
@@ -491,7 +491,7 @@ public partial class SelfTest
         SavesScreen Page() => Find<SavesScreen>(main).Single();
         LineEdit Field() => Find<LineEdit>(main).Single();
         SaveEntry[] Autos() => [.. Saves.Shelf.List().Where(s => s.Head is { Kind: SaveKind.Auto })];
-        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
+        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && Read(l.Text) == text);
         // Of a list that scrolls the buttons may lie below the edge, all others not.
         bool Listed() => Find<Button>(main).Where(b => b.IsVisibleInTree() && b.GetParent().GetParent() is not ScrollContainer).All(b => GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
         // ---- Once more from the beginning ----
@@ -710,6 +710,15 @@ public partial class SelfTest
         await Tap(Key.P);
         await Until(() => !battle.Frozen && battle.Now.Tick > old.Now.Tick + 3, 100);
         Check("also when the match goes on", built.All(b => battle.Now.Remembered[b]) && after.Select(Still).SequenceEqual(built.Select(Look).Select(Still)));
+        // As if nobody had ever known anything of the land but these buildings.
+        var little = new Snapshot(battle.Match);
+        little.Read(battle.Match);
+        Array.Clear(little.Known);
+        Array.Clear(little.InSight);
+        var clouds = new Fog(battle.Map, types);
+        clouds.ShowNow(little);
+        Check("a building that was seen brings the ground under it out of the clouds, and no more", built.All(b => little.Remembered[b] && clouds.Bares(little.Place[b]) && !clouds.Bares(little.Place[b] + Vector3.Right * 60 * (little.Place[b].X > battle.Map.Wide ? -1 : 1))), string.Join(" ", built.Select(b => $"{little.Remembered[b]} {clouds.Bares(little.Place[b])}")));
+        clouds.Free();
 
         // Its place goes up and down with the sea when it floats, and that is no difference.
         string Look(int i) { Snapshot now = battle.Now; return $"{types[now.Type[i]].Id} {now.Player[i]} {now.Id[i]} x {now.Place[i].X} z {now.Place[i].Z} turned {now.Heading[i]} legs {now.Legs[i]} floats {now.Floats[i]} health {now.Health[i]} asleep {now.Asleep[i]} works {now.Works[i]} born {now.Born[i]} aims {now.Aim[i]} high {now.Place[i].Y}"; }

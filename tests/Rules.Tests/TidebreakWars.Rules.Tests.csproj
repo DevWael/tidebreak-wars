@@ -12,6 +12,6 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
   <ItemGroup><ProjectReference Include="../../src/Rules/TidebreakWars.Rules.csproj" /><ProjectReference Include="../../src/Record/TidebreakWars.Record.csproj" /><ProjectReference Include="../../src/Saves/TidebreakWars.Saves.csproj" /><ProjectReference Include="../../src/Film/TidebreakWars.Film.csproj" /><ProjectReference Include="../../src/Conquest/TidebreakWars.Conquest.csproj" /><ProjectReference Include="../../src/Commanders/TidebreakWars.Commanders.csproj" /><ProjectReference Include="../../src/Together/TidebreakWars.Together.csproj" /><ProjectReference Include="../../src/TogetherTest/TidebreakWars.TogetherTest.csproj" /></ItemGroup>
-  <ItemGroup><Compile Include="../../src/SpeedTest/OwnSamples.cs;../../src/SpeedTest/Usual.cs;../../src/SpeedTest/DrillGround.cs;../../src/SpeedTest/Drills.cs;../../src/SpeedTest/OrderDrill.cs;../../src/SpeedTest/AbilityDrill.cs" LinkBase="SpeedTest" /></ItemGroup>
+  <ItemGroup><Compile Include="../../src/SpeedTest/OwnSamples.cs;../../src/SpeedTest/Usual.cs;../../src/SpeedTest/DrillGround.cs;../../src/SpeedTest/Drills.cs;../../src/SpeedTest/OrderDrill.cs;../../src/SpeedTest/ParkDrill.cs;../../src/SpeedTest/SeenDrill.cs;../../src/SpeedTest/AbilityDrill.cs" LinkBase="SpeedTest" /></ItemGroup>
   <ItemGroup><Compile Include="../../game/CoastName.cs;../../game/CoastStarts.cs" LinkBase="Game" /></ItemGroup> <!-- of the game, and without anything of Godot -->
 </Project>

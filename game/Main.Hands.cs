@@ -24,7 +24,11 @@ public partial class Main
     {
         if (Jumps.Length == 0) return;
         if (!System.IO.File.Exists(Jumps + ".look")) _lit = 0;
-        else if (++_lit == 3) System.IO.File.Delete(Jumps + ".look"); // two whole pictures: the second shows what the first has changed
+        else if (++_lit == 3) // two whole pictures: the second shows what the first has changed
+        {
+            System.IO.File.Delete(Jumps + ".look");
+            _lit = 0; // or a wish that comes before the next picture would wait for ever
+        }
         if (System.IO.File.Exists(Jumps + ".dark")) GetViewport().Disable3D = !(RenderingServer.RenderLoopEnabled = _lit is 1 or 2); // the loop alone does not hold it back: some pages draw all the same
         if (_battle is not { Paused: false } battle || !System.IO.File.Exists(Jumps))
         {

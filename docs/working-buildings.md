@@ -27,7 +27,7 @@ Before, and a first state of it:
 1. **`RiseModel.cs`** cuts a model into the parts it is put together from, beside the drawing: what is small stays whole, walls and roofs are cut along straight lines into plates, what is high and thin pushes up. A new model needs no line there. Each part carries its joint, when it begins and how long it takes. The frame of the Soviet Union is the one of [hits-buildings.md](hits-buildings.md) (`CutFrame.cs`).
 2. **`building.gdshader`** moves all parts from one number, how far the building is. These lines stand between `#ifdef RISES`, so a finished building does not pay for them. `BuildingModels.Rising.cs` makes that second shader and its lists.
 3. **`Battle.Rising.cs`** has dust, sparks and sounds, and the sold buildings on their way back. How far a building is follows from the tick in which it was placed: so nothing is saved, and a loaded match goes on in the middle.
-4. **`BuildingWork.cs`** and `busy.gdshader`: cranes, fans, laundry and lamps on masts. A table says what stands where. **`LifeView.Decks.cs`** has the people who work on a building itself.
+4. **`tools/stands.py`** says whether every crane, fan and worker stands on something and can be seen. **Run it after a change to a model**, `--find` names a better place. **`BuildingWork.cs`** and `busy.gdshader`: cranes, fans, laundry and lamps on masts. A table says what stands where. **`LifeView.Decks.cs`** has the people who work on a building itself, and those who walk along its walls when the camera is near.
 5. **`BuildingLamps.cs`**: `tools/building_lamps.py` finds what shines in each model and writes `game/assets/buildings/places.lamps`. **After a change to a model, run it again.** The lamps go into the picture of all lights ([night in `NightView.cs`](speed.md)), so no shader has more to do.
 6. **Snow, dust and rain** on roofs are some lines in `building.gdshader`. `dust_cover` says how much dust a coast always has: `Terrain.cs`.
 
@@ -41,28 +41,39 @@ Before, and a first state of it:
 - **The coat of a country is thin on walls** and strong on roofs. The splinters of Russia looked like broken shading on stone.
 - **The inspection** ([long-run.md](long-run.md)) took the night right after it had shot away half of the building, so most of its lamps were out. It now takes the night first, and waits until a new building stands.
 
-## The judge
+## The judges
 
-A fresh judge saw ten buildings, before and now, without being told which was which. It preferred the new ones in **9 of 10**. The tenth was the Harbour Command: dust lay over it.
+Two fresh judges saw ten buildings, before and now, without being told which was which. The first preferred the new ones in 9 of 10, the second, after the repairs, in **10 of 10**.
 
-| Mean of ten | Before | Now |
-| --- | --- | --- |
-| From near | 5.6 | 6.7 |
-| From above | 7.1 | 6.2 |
-| At rest | 3.8 | 6.0 |
-| Is put up | 1.0 | 7.5 |
-| In the world | 3.8 | 7.4 |
-| Card | 7.5 | 8.0 |
+| Mean of ten | First judge: before | Now | Second judge: before | Now |
+| --- | --- | --- | --- | --- |
+| From near | 5.6 | 6.7 | 6.0 | 6.8 |
+| From above | 7.1 | 6.2 | 7.4 | 7.4 |
+| At rest | 3.8 | 6.0 | 4.7 | 6.2 |
+| Is put up | 1.0 | 7.5 | 3.2 | 7.5 |
+| In the world | 3.8 | 7.4 | 4.3 | 7.5 |
+| Card | 7.5 | 8.0 | 7.4 | 6.3 |
 
-"Is put up" was 1.0 because the old building stood there at once. After this the dust became one short breath, and cranes, workers, fans and lamps that stood wrong were moved. **Nobody has judged that again**, so "from above" may still be below its old mark.
+- **From above** the first judge disliked dust and misplaced things. Without them nothing is lost any more, but of the ten the second one still found five calmer before, three now, and two the same. For that reason the washing on the Barracks and the Bastion, the fans of the Heat Plant and the crane of the War Hangar are gone, and cranes are of bare, worn steel instead of a plain colour. **Nobody has judged that again.**
+- **The card** lost because the pictures of the menu still show the old paint. They have to be drawn again when the models are finished.
 
 ## What it costs
 
-COST
+60 buildings in view, old and new way switched to and fro inside one program (software graphics, all processors counted):
+
+| | Old way | New way | |
+| --- | --- | --- | --- |
+| Drawing, by night | 1608 and 1485 ms | 1645 and 1501 ms | +2.3 and +1.1 % |
+| Drawing, by day | 1417 ms | 1410 ms | none |
+| Without a picture, by night | 2.82 and 2.69 ms | 2.63 and 2.78 ms | none |
+
+The limit was 3 %. The cranes and fans were there both times in the first two rows, so they are only in the last one. **Two runs of the program cannot be compared:** on the same computer they differ by 15 %, and a first measure said +8 to 14 % for that reason.
+
+Twenty buildings put down at once: 0.7 ms of a picture on average, 5.4 ms at most. Each point of a building looks into 26 pictures at most, as before (`--budget`).
 
 ## Not reached, not proven
 
-- **At rest** has 6.0, and the goal is 7.
+- **At rest** has 6.2, and the goal is 7.
 - All times come from a computer without a graphics card. Nothing was measured on a real one, on a Mac or on a phone.
 - The sounds were made and tested by the program, but nobody has listened to them.
 - Ten buildings were looked at closely. For the others only the self-test says that they are cut and put together.

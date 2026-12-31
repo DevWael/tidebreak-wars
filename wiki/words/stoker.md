@@ -1,28 +1,9 @@
-Two soldiers with flame throwers, for people who do not want to come out.
+Somebody has put three squads into the houses by the ford, and your rifles are getting nowhere. Send Stokers. Their flames ignore cover completely, whether it's a wood, a trench or a building, and a house that catches fire empties itself: everyone runs out into the street, burning.
 
-## What it is
+They have to get within {stoker.range}. Two men with {stoker.health} health can walk up to a single squad of [[Riflemen]] and win. Against three squads, a turret or a tank they won't arrive. Come round the back of the house, or send [[Bulwark|Bulwarks]] ahead so that the enemy has something else to shoot at. The flame doesn't hurt your own side, so others can fight right beside them.
 
-Leather coats, gas masks, a little chimney on the helmet. They fed the boilers of the old ships, and they still say that a fire has to breathe.
+After the fire, move [[Conscripts]] in. The house can be used again as soon as it stops burning.
 
-The flame reaches only {stoker.range}, but it goes everywhere: into houses, into woods, into trenches. Whoever has dug in has dug in for nothing.
+Once the turrets are gone they can burn down buildings too. Two crews do about as much damage to a building as one Bulwark, for less money. If you've landed soldiers behind a base with an [[Oxcart]] or a [[Humpback]], take a couple along.
 
-## How to use it
-
-- Come round a corner. In the open they never arrive.
-- Clear a town, house by house.
-- Clear the wood beside your vent, before somebody else sits in it.
-- Let something large walk in front.
-
-## What beats it and what it beats
-
-Everybody on foot who is close. Everybody else keeps away and wins: snipers, tanks, turrets.
-
-## At low and at high water
-
-They swim, and the fire is out until they are dry again.
-
-## Good together with
-
-- [[Bulwark]] in front as a wall.
-- [[Conscripts]] who take the house afterwards.
-- [[Humpback]], which puts them down behind the lines.
+A [[Longshot]] is the worst thing to meet, as it starts shooting at {longshot.range}.

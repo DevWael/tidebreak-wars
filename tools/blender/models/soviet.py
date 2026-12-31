@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 import details as d
 import paints
+import yard as y_
 from kit import Forge
 from houses import bags
 from make_models import UP, lattice, lines, noise, smooth, unit
@@ -105,12 +106,25 @@ def gilt(s):
     return np.array([0.86, 0.71, 0.20]) * (0.85 + 0.25 * noise(s.P, 0.6, 93))[..., None], 0.35, 0.45, 0, 0
 
 
+def greencopper(s):
+    """A roof of copper that has seen a hundred winters: green, brown where the rain does not wash it, with standing seams."""
+    brown = smooth(0.56, 0.74, noise(s.P * [1, 0.35, 1], 0.7, 172))[..., None] * 0.6
+    colour = np.array([0.42, 0.66, 0.54]) * (0.86 + 0.28 * noise(s.P, 0.5, 173))[..., None]
+    return (colour * (1 - brown) + np.array([0.44, 0.34, 0.20]) * brown) * (1 - 0.35 * lines(s.a, 0.55, 0.06))[..., None], 0.55, 0.3, 0, 0
+
+
+def oldbrass(s):
+    """Brass that nobody polishes: brown where it is old, bright where something rubs."""
+    old = smooth(0.35, 0.68, noise(s.P, 0.8, 171))[..., None]
+    return np.array([0.95, 0.72, 0.28]) * (1 - 0.30 * old), 0.40 + 0.25 * old[..., 0], 0.5, 0, 0
+
+
 def caution(s):
     bar = smooth(0.44, 0.54, np.abs(((s.P[..., 0] + s.P[..., 1] + s.P[..., 2]) / 1.3) % 1 - 0.5) * 2)
     return np.array([0.78, 0.63, 0.12]) * bar[..., None] + 0.06 * (1 - bar[..., None]), 0.7, 0.0, 0, 0
 
 
-for _paint in (brick, steelwork, greyplate, sootblack, blackwork, tin, sheetteam, rawcast, granite, ember, warmglass, gilt, caution):
+for _paint in (brick, steelwork, greyplate, sootblack, blackwork, tin, sheetteam, rawcast, granite, ember, warmglass, gilt, oldbrass, greencopper, caution):
     setattr(paints.Paint, _paint.__name__, staticmethod(_paint))
 paints.PAINTED |= {"rawcast", "sheetteam"}
 paints.SOFT |= {"ember", "warmglass", "sootblack"}
@@ -157,11 +171,17 @@ def arch(wide, high, bend=5):
 
 
 def window(m, x, y, wide, high, paint="warmglass", frame="blackwork"):
-    """A tall window with a round top, on the wall that lies at z = 0 of the place."""
+    """A tall window with a round top, on the wall that lies at z = 0 of the place. Its glass lies deep in a frame of iron, with stones around it that throw a shade."""
+    ring = lambda grow, z: [[x + a, y - grow * 0.4 + b, z] for a, b in arch(wide + grow, high + grow * 0.9)]
     with m.only(0, 1), m.same(f"window {wide} {high} {paint}"):
-        prism(m, [(x + a, y - 0.12 + b) for a, b in arch(wide + 0.44, high + 0.34)], -0.05, 0.12, frame, bevel=0.03)
-        m.face([[x + a, y + b, 0.135] for a, b in arch(wide, high)], paint)
-        m.box([x, y - 0.16, 0.10], [wide + 0.8, 0.22, 0.34], "rawcast", bevel=0.03)
+        out, inner, deep = 0.34, 0.24, 0.03
+        for big_, small_, z0, z1, made in ((0.95, 0.36, -0.05, out, "ashlar"), (0.36, 0.0, -0.05, inner, frame)):
+            a, b, c, e = ring(big_, z0), ring(big_, z1), ring(small_, z1), ring(small_, deep)
+            n = len(a)
+            m.solid([q for k in range(n) for q in ([a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]], [b[k], b[(k + 1) % n], c[(k + 1) % n], c[k]], [c[k], c[(k + 1) % n], e[(k + 1) % n], e[k]])], made, 0.025 if made == "ashlar" else 0.0)
+        m.face([[x + a, y + b, deep + 0.01] for a, b in arch(wide, high)], paint)
+        m.box([x, y - 0.26, 0.26], [wide + 1.15, 0.24, 0.62], "ashlar", bevel=0.03, bottom=True)
+    m.stain("water", [x - wide * 0.55, y - 0.36, 0.1], 1.6, 0.4), m.stain("water", [x + wide * 0.55, y - 0.36, 0.1], 1.6, 0.4)
 
 
 def gear(m, x, y, z, inner, outer, tooth, count, thick, material="steelwork", spokes=0, wide=None):
@@ -256,6 +276,7 @@ def pipe(m, points, radius, material="steelwork", sides=8, last=2):
 def bastion():
     """The Command Bastion: a fortress in three steps with a gatehouse, two gun towers and two chimneys. A great gear turns under its dome."""
     m = Forge(2048, 201)
+    m.told, m.stood, m.foot = True, True, 1.15
     side = lambda a, k, y=0.0, tilt=0.0: m.place(a * np.sin(k * TURN / 8), y, a * np.cos(k * TURN / 8), k * TURN / 8, tilt)
     # The ground it stands on, in two steps, and the way in.
     m.slab(block(14.95, 14.95, 6.4), 0, 0.55, "rawcast", "granite", inset=0.012, bevel=0.06)
@@ -308,7 +329,7 @@ def bastion():
     # The great gear, and the drum with its lights inside of it.
     m.part = 3
     with m.only(0, 2):
-        gear(m, 0, 14.15, 0, 4.35, 5.55, 0.75, 16, 0.62, "gilt")
+        gear(m, 0, 14.9, 0, 5.2, 6.45, 0.8, 18, 0.62, "oldbrass", 6)
     m.part = 0
     m.lathe([0, 13.9, 0], [(3.95, 0.6), (3.95, 2.75), (4.95, 2.95)], ["warmglass", "steelwork"], 24)
     with m.only(0, 1):
@@ -362,13 +383,15 @@ def bastion():
             with m.same("cross bar"):
                 m.box([0, y, 13.44], [4.3 if y < 5 else 4.3, 0.24, 0.10], "steel", bevel=0.02)
         m.face([[-2.3, 1.2, 13.52], [2.3, 1.2, 13.52], [2.3, 1.75, 13.52], [-2.3, 1.75, 13.52]], "caution")
-    wheel_sign(m, 0, 7.75, 13.2, 1.45)
+    wheel_sign(m, 0, 8.72, 13.2, 1.40, 12)
     # Two round towers with guns under painted domes, at the corners in front.
     for k in (1, 7):
         t = k * TURN / 8
         m.place(11.5 * np.sin(t), 0, 11.5 * np.cos(t), t)
         with m.same("tower"):
             m.lathe([0, 1.1, 0], [(2.75, 0), (2.5, 1.0), (2.3, 7.3), (2.75, 7.6), (2.75, 8.6)], ["steelwork", "brick", "rawcast", "rawcast"], 15, cap="tin")
+            for h, r, tall in ((1.0, 2.62, 0.55), (3.55, 2.53, 0.34), (5.85, 2.45, 0.34)):
+                with m.only(0, 2): m.lathe([0, 1.1 + h, 0], [(r - 0.2, 0), (r, 0.03), (r - 0.01, tall), (r - 0.2, tall + 0.05)], "ashlar", 15)
             with m.only(0, 2):
                 m.lathe([0, 8.6, 0], [(2.1, 0), (2.1, 1.2), (1.35, 2.3)], ["steelwork", "team"], 6, cap="steelwork", smooth=False, bevel=0.05)
             for s in (-0.55, 0.55):
@@ -398,7 +421,122 @@ def bastion():
             for x in (-0.75, 0.75):
                 m.lathe([x, 8.6, 0], [(0.56, 0), (0.56, 0.16), (0.44, 0.16)], "blackwork", 12, cap="black")
     m.place()
+    _grown(m)
+    _garrison(m)
     return m
+
+
+def _garrison(m):
+    """What soldiers and years have done to the Command Bastion."""
+    g, low = 1.15, 0.55
+    face = lambda a, k: (np.array([np.sin(k * TURN / 8), 0, np.cos(k * TURN / 8)]) * a, np.array([np.sin(k * TURN / 8), 0, np.cos(k * TURN / 8)]))
+    beside = lambda k: np.array([np.cos(k * TURN / 8), 0, -np.sin(k * TURN / 8)])
+    # ---- Shape that the eye finds at once.
+    for k in range(8):
+        n, side_ = face(1, k)[1], beside(k)
+        lean = lambda y: 11.75 - 0.55 * (y - 2.2) / 4.8
+        if k:
+            # A course of stone in the brick, stones below the parapet, and the irons that hold the beams.
+            for y in (4.45,) if k not in (2, 4, 6) else (): 
+                p = n * lean(y)
+                m.place(*(p + [0, y, 0]), k * TURN / 8)
+                with m.only(0, 2), m.same("course"): m.box([0, 0, 0.0], [7.9, 0.36, 0.34], "ashlar", bevel=0.03, bottom=True)
+                m.place()
+            q = n * 11.18
+            y_.corbels(m, (q + side_ * -3.9)[[0, 2]], (q + side_ * 3.9)[[0, 2]], (n[0], n[2]), 7.12, 1.05, (0.44, 0.78, 0.62))
+            for x in ((-3.35, 3.35) if k in (2, 6) else (-3.5, 3.5) if k == 4 else (-1.9, 1.9)): y_.anchor(m, n * (lean(5.75) + 0.02) + side_ * x + [0, 5.75, 0], n, 0.95)
+        # Caps of stone on the ribs, lighter than all around.
+        t = (k + 0.5) * TURN / 8
+        m.place(12.45 * np.sin(t), 0, 12.45 * np.cos(t), t)
+        with m.only(0, 2), m.same("rib foot"): m.box([0, 1.75, 0.10], [2.25, 1.25, 2.55], "ashlar", taper=(0.94, 0.94), bevel=0.07)
+        with m.only(0, 2), m.same("rib belt"): m.box([0, 6.2, -0.27], [1.90, 0.36, 1.98], "ashlar", bevel=0.05, bottom=True)
+        m.place()
+        q = n * 8.0
+        y_.corbels(m, (q + side_ * -2.9)[[0, 2]], (q + side_ * 2.9)[[0, 2]], (n[0], n[2]), 13.35, 1.16, (0.36, 0.62, 0.50))
+    # The balcony of the commander over the gate, with a door behind it.
+    with m.only(0, 2):
+        m.box([0, 6.42, 14.15], [5.2, 0.34, 2.0], "ashlar", bevel=0.05, bottom=True)
+        for x in (-1.9, 0, 1.9):
+            with m.same("bracket"): m.solid(y_.outwards([[[x + 0.22, 6.25, 13.2], [x + 0.22, 6.25, 14.85], [x + 0.22, 5.95, 14.85], [x + 0.22, 5.0, 13.2]][::-1], [[x - 0.22, 6.25, 13.2], [x - 0.22, 6.25, 14.85], [x - 0.22, 5.95, 14.85], [x - 0.22, 5.0, 13.2]], [[x - 0.22, 5.0, 13.2], [x + 0.22, 5.0, 13.2], [x + 0.22, 5.95, 14.85], [x - 0.22, 5.95, 14.85]][::-1], [[x - 0.22, 5.95, 14.85], [x + 0.22, 5.95, 14.85], [x + 0.22, 6.25, 14.85], [x - 0.22, 6.25, 14.85]]]), "ashlar", 0.03)
+    y_.railing(m, [[-2.5, 6.59, 13.3], [-2.5, 6.59, 15.05], [2.5, 6.59, 15.05], [2.5, 6.59, 13.3]], 1.0, "gilt", 0.42, 2)
+    y_.pots(m, -2.1, 6.59, 14.8, (1, 0, 0), 2), y_.seat(m, 1.4, 6.59, 13.75, 0.0, 1.3)
+    # Two chains hold the ramp.
+    for s_ in (-1, 1):
+        y_.chain(m, [s_ * 2.75, 5.35, 13.5], [s_ * 2.65, 0.95, 14.9], 0.46, 0.065, 0.35)
+        with m.only(0, 1): m.box([s_ * 2.75, 5.45, 13.45], [0.5, 0.5, 0.4], "gun", bevel=0.04)
+    # Steam goes around the house in a pipe as thick as a man.
+    for s_ in (-1, 1):
+        x = lambda out: s_ * (11.75 + out)
+        y_.main_pipe(m, [[x(-0.6), 9.35, -4.15], [x(0.35), 9.45, -4.15], [x(0.72), 9.0, -4.15], [x(0.95), 2.75, -4.05], [x(0.98), 2.15, -3.6], [x(0.98), 2.05, -2.9], [x(0.98), 2.05, 2.9], [x(0.98), 1.9, 3.6], [x(0.98), 1.1, 3.85]], 0.40, "steelwork")
+        for z in (-1.8, 0.2, 2.2):
+            with m.only(0, 1), m.same("pipe foot"): m.box([x(0.98), 1.4, z], [0.95, 0.55, 0.36], "ashlar", bevel=0.03)
+        m.stain("wet", [x(1.3), g, 3.9], 1.0)
+    # Rain: from the walk, from each sill, over the painted edge of the second step.
+    for k in range(8):
+        p, n = face(11.7, k)
+        for x in (-3.9, -1.3, 1.6, 3.7) if k else (): m.stain("water", p + beside(k) * x + [0, 7.1, 0], 4.6, 0.9)
+        p, n = face(8.3, k)
+        for x in (-2.6, 2.4): m.stain("water", p + beside(k) * x + [0, 13.6, 0], 5.6, 0.9)
+        m.stain("rust", face(8.6, k)[0] + beside(k) * -1.95 + [0, 9.0, 0], 1.8, 0.6), m.stain("rust", face(11.9, k)[0] + beside(k) * 2.9 + [0, 2.0, 0], 1.2, 1.8)
+    # Pipes from the walk to the ground, on the slanting sides.
+    for k, x in ((1, 3.4), (7, -3.4), (3, -2.9), (5, 2.9)):
+        p, n = face(11.62, k)
+        p = p + beside(k) * x
+        y_.downpipe(m, (p[0], p[2]), (n[0], n[2]), g, 6.9, 0.10, "blackwork")
+        y_.drain(m, p[0] + n[0] * 1.15, g, p[2] + n[2] * 1.15, 0.5, 0.5, k * TURN / 8)
+    # Two sides have a yard: fuel for the furnaces, cable, a door for the crew, a bench in the sun.
+    p, n = face(12.0, 4)
+    y_.steps(m, 1.25, g, g + 0.01, -12.0, 1.5, 1, 0.3, np.pi), y_.door(m, [1.25, g, -12.06], [0, 0, -1], 1.05, 2.15, "team", "steelwork")
+    y_.fuse_box(m, [-1.25, 2.85, -11.72], [0, 0, -1], 0.7, 0.9), y_.cooler(m, [2.7, 2.8, -11.75], [0, 0, -1])
+    y_.barrels(m, -4.0, low, -14.2, "drum_green", 0.1, 4), y_.drum(m, -1.9, low, -14.2, 0.6, 0.6, 0.6), y_.seat(m, 3.1, low, -14.1, np.pi, 1.8), y_.bicycle(m, -2.4, g, -12.35, np.pi), y_.kennel(m, 5.4, low, -14.1, np.pi - 0.3)
+    for s, k in ((1, 2), (-1, 6)):
+        x = s * 14.15
+        y_.crate(m, x, low, -3.4, (1.1, 0.8, 0.85), 0.15), y_.crate(m, x, low, -2.1, (0.9, 0.7, 0.8), -0.2), y_.crate(m, x, low + 0.8, -3.2, (0.8, 0.55, 0.6), 0.4)
+        y_.barrels(m, x, low, 3.9, "drum_ochre" if s > 0 else "drum_green", 0.3 * s, 4)
+        y_.drum(m, x, low, 1.7, 0.55, 0.55, 0.3)
+    # The way in: chains of tanks, a sentry box, what the garrison painted.
+    m.stain("tyres", [0.2, g, 15.0], [0.0, g, 12.8], 2.6), m.stain("tyres", [-0.5, low, 15.2], [-0.2, g, 12.9], 2.4), m.stain("oil", [1.4, low, 14.4], 0.8)
+    for s in (-1, 1):
+        m.stain("water", [s * 3.75, 10.6, 13.5], 5.0, 1.2), m.stain("rust", [s * 1.9, 5.9, 13.3], 2.4, 0.9), m.stain("rust", [s * 3.75, 8.4, 13.6], 1.8, 0.5)
+    y_.poster(m, "habit", [3.75, 3.6, 13.70], [0, 0, 1], 1.05), y_.poster(m, "number", [-3.75, 3.6, 13.70], [0, 0, 1], 0.95)
+    # Fire: the chimneys and the furnaces below them.
+    for k in (3, 5):
+        p, n = face(12.0, k)
+        m.stain("soot", p + n * 1.9 + [0, 4.0, 0], 2.6), m.stain("soot", p + [0, 17.6, 0], 4.2), m.stain("soot", p * 0.86 + [0, 9.0, 0], 2.2), m.stain("oil", p + n * 2.8 + [0, low, 0], 1.3)
+        for x in (-1.1, 0.9): m.stain("rust", p + n * 1.5 + beside(k) * x + [0, 16.6, 0], 2.8, 0.5)
+    # The walk behind the parapet: aerials, a bench, a tub with flowers.
+    y_.aerial(m, 7.4, 7.3, -6.8, 3.0, 5, 0.8), y_.aerial(m, -6.9, 7.3, -7.3, 2.4, 4, -0.5), y_.dish(m, 2.6, 7.3, -9.9, 0.5, 2.8), y_.seat(m, -7.0, 7.3, 6.6, np.pi * 1.25, 1.5), y_.pots(m, 6.3, 7.3, 7.6, (1, 0, -1), 3)
+    for t in np.arange(10) * TURN / 10: m.stain("rust", [3.3 * np.sin(t), 19.4, 3.3 * np.cos(t)], 1.6, 0.6), m.stain("water", [2.4 * np.sin(t + 0.3), 21.0, 2.4 * np.cos(t + 0.3)], 1.0, 0.5)
+
+
+def _grown(m):
+    """Parts between a wall and a bolt, which change the outline of the Command Bastion."""
+    for k in (3, 5):    # chimneys stand in groups of three
+        t = k * TURN / 8
+        m.place(12.0 * np.sin(t), 0, 12.0 * np.cos(t), t)
+        for s_, top in ((-1, 14.6), (1, 16.2)):
+            with m.same("pier"):
+                m.box([s_ * 2.75, 4.7, -0.3], [1.35, 8.4, 1.6], "brick", taper=(0.90, 0.90), bevel=0.06)
+                with m.only(0, 2): m.box([s_ * 2.70, 8.95, -0.3], [1.45, 0.36, 1.65], "ashlar", bevel=0.05)
+            stack(m, s_ * 2.70, -0.3, 9.0, top, 0.55, sides=10, bands=3, name=f"small stack {s_}")
+    for k in (2, 4, 6):    # rooms of the staff that stand out of the second step, under roofs of copper
+        m.place(8.35 * np.sin(k * TURN / 8), 0, 8.35 * np.cos(k * TURN / 8), k * TURN / 8)
+        with m.same("bay"):
+            m.box([0, 10.65, 0.35], [3.3, 3.3, 2.2], "ashlar", bevel=0.06, bottom=True)
+            with m.only(0, 1):
+                for x in (-1.0, 0, 1.0): m.face([[x - 0.38, 9.75, 1.47], [x + 0.38, 9.75, 1.47], [x + 0.38, 11.75, 1.47], [x - 0.38, 11.75, 1.47]], "warmglass")
+                for x in (-1.5, -0.5, 0.5, 1.5): m.box([x, 10.75, 1.50], [0.20, 2.2, 0.16], "blackwork", bevel=0.02)
+                for y in (9.70, 11.85): m.box([0, y, 1.50], [3.2, 0.16, 0.18], "blackwork", bottom=True)
+            m.box([0, 12.75, 0.45], [3.7, 0.95, 2.6], "greencopper", taper=(0.55, 0.30), shift=(0, -0.7), bevel=0.04, bottom=True)
+            with m.only(0, 2):
+                for x in (-1.2, 0, 1.2): m.solid(y_.outwards([[[x + d_, 9.0, 0.2], [x + d_, 9.0, 1.35], [x + d_, 8.75, 1.35], [x + d_, 7.75, 0.2]] for d_ in (-0.2, 0.2)] + [[[x - 0.2, 9.0, 1.35], [x + 0.2, 9.0, 1.35], [x + 0.2, 8.75, 1.35], [x - 0.2, 8.75, 1.35]], [[x - 0.2, 8.75, 1.35], [x + 0.2, 8.75, 1.35], [x + 0.2, 7.75, 0.2], [x - 0.2, 7.75, 0.2]]]), "ashlar", 0.03)
+    for k in range(8):    # hoods of copper on the posts of the second parapet
+        t = (k + 0.5) * TURN / 8
+        m.place(8.45 * np.sin(t), 0, 8.45 * np.cos(t), t)
+        with m.same("hood"): m.box([0, 15.85, 0], [1.6, 1.0, 1.4], "greencopper", taper=(0.12, 0.12), bevel=0.03, bottom=True)
+    m.place()
+    for s_ in (-1, 1):    # and on the two pylons of the gate
+        with m.same("pylon hood"): m.box([s_ * 3.75, 13.0, 12.15], [1.7, 1.3, 2.05], "greencopper", taper=(0.10, 0.10), bevel=0.04, bottom=True)
 
 
 def fan(m, x, y, z, radius, blades=6, material="steel"):
@@ -543,6 +681,7 @@ def foundry():
 def pillbox():
     """The gun turret: a low fort of concrete under plates of armour, and a heavy gun in a turret with edges."""
     m = Forge(1024, 203)
+    m.clean, m.gain = 0.5, 1.14    # mostly dark steel: with all the dirt it was darker than before
     m.slab(block(4.95, 4.35, 1.9), 0, 0.4, "rawcast", "granite", inset=0.02, bevel=0.05)
     m.slab(block(4.5, 3.95, 1.7), 0.35, 1.75, "rawcast", inset=0, bevel=0.07, high=block(4.1, 3.55, 1.55))
     m.slab(block(4.45, 3.9, 1.7), 1.6, 2.05, "steelwork", "blackwork", bevel=0.05, bottom=True)
@@ -606,6 +745,7 @@ def pillbox():
 def flak():
     """The tower against aircraft: brick between leaning ribs of steel, a broad platform, and two long guns between plates of armour."""
     m = Forge(1024, 204)
+    m.told, m.stood, m.foot = True, True, 0.5
     around(m, [(3.25, 0), (3.2, 0.5)], "rawcast", "granite", bevel=0.05)
     around(m, [(2.75, 0.45), (2.7, 1.1), (2.55, 1.15)], "rawcast")
     around(m, [(2.5, 1.1), (2.05, 6.4)], "brick")
@@ -655,7 +795,20 @@ def flak():
             m.tube([s, 9.1, 2.6], [s, 9.1, 4.5], 0.15, "blackwork", 7)
             m.tube([s, 9.1, 4.3], [s, 9.1, 4.88], 0.19, "steelwork", 8, thin=0.29)
     m.part = 0
+    _climbed(m)
     return m
+
+
+def _climbed(m):
+    """The Flak Tower: rain from its platform, soot from its guns, empty cases at its foot."""
+    g = 0.5
+    for t in np.arange(8) * TURN / 8: m.stain("water", [2.35 * np.sin(t), 6.3, 2.35 * np.cos(t)], 4.5, 1.1), m.stain("rust", [2.45 * np.sin(t + 0.12), 2.6, 2.45 * np.cos(t + 0.12)], 1.3, 0.8)
+    m.stain("soot", [0, 7.7, 2.7], 1.5), m.stain("rust", [0, 1.0, 2.95], 1.0, 0.6)
+    y_.crate(m, 2.55, g, 1.3, (0.6, 0.42, 0.42), 1.1), y_.barrel(m, -2.6, g, 1.25, "drum_green")
+    y_.poster(m, "number", [0.0, 3.35, 2.33], [0, 0.09, 1], 0.72)
+    with m.only(0, 0):
+        for k in range(9): m.tube([0.95 + 0.2 * (k % 3), g + 0.05, 2.72 + 0.12 * (k // 3)], [1.15 + 0.2 * (k % 3), g + 0.05, 2.80 + 0.12 * (k // 3)], 0.035, "brass", 6)
+    t = 3 * TURN / 16
 
 
 def target(m, x, y, z, radius):
@@ -765,6 +918,7 @@ def hall():
 def furnace():
     """The Heat Plant: three boilers with fire behind their doors, three chimneys with painted bands, and a flywheel in the roof."""
     m = Forge(1024, 206)
+    m.told, m.stood, m.foot = True, True, 0.5
     m.slab(block(7.95, 5.95, 1.3), 0, 0.5, "rawcast", "granite", inset=0.01, bevel=0.05)
     x, z0, z1, top = 7.1, -5.4, 1.0, 5.9
     m.box([0, (0.5 + top) / 2, (z0 + z1) / 2], [2 * x, top - 0.5, z1 - z0], "brick", "tin")
@@ -825,7 +979,29 @@ def furnace():
         for z in (2.2, 3.7):
             with m.same("insulator"):
                 m.lathe([7.05, 0.5, z], [(0.5, 0), (0.5, 0.7), (0.25, 0.75), (0.42, 1.1), (0.22, 1.3), (0.40, 1.65), (0.20, 1.85), (0.36, 2.2), (0.12, 2.5)], ["steelwork", "steelwork"] + ["blackwork"] * 6, 9, cap="gilt")
+    _stoked(m)
     return m
+
+
+def _stoked(m):
+    """The Heat Plant burns day and night."""
+    g = 0.5
+    for n in (-4.7, 0, 4.7):
+        m.stain("soot", [n, 13.6, -3.45], 3.4), m.stain("soot", [n, 3.6, 5.3], 1.7), m.stain("oil", [n, g, 5.4], 1.0), m.stain("water", [n + 1.2, 6.9, -2.6], 1.3, 1.0)
+        for z in (1.7, 3.2, 4.6): m.stain("rust", [n - 1.35, 3.2, z], 1.6, 0.5), m.stain("rust", [n + 1.35, 3.2, z], 1.6, 0.5)
+        m.stain("rust", [n + 0.5, 12.6, -2.35], 3.0, 0.5)
+    for x in (-5.9, -3.3, -1.6, 1.7, 3.3, 6.2): m.stain("water", [x, 5.6, 1.05], 4.2, 0.9), m.stain("water", [x, 5.6, -5.45], 4.4, 0.9)
+    for s in (-1, 1):
+        for z in (-4.6, -2.2, 0.2): m.stain("water", [s * 7.1, 5.6, z], 4.4, 0.9)
+        y_.downpipe(m, (s * 3.35, -5.42), (0, -1), g, 5.7, 0.09, "blackwork")
+    y_.door(m, [2.35, g, 1.03], [0, 0, 1], 0.95, 2.0, "team", "steelwork"), y_.fuse_box(m, [-2.35, 2.0, 1.02], [0, 0, 1], 0.6, 0.8)
+    y_.barrels(m, 2.35, g, 4.6, "drum_green", 0.2, 4), y_.crate(m, -2.35, g, 3.4, (0.7, 0.5, 0.9), 0.15), y_.seat(m, -2.3, g, 1.75, 0.0, 1.3, False)
+    m.stain("oil", [-6.6, g, 3.6], 1.5), m.stain("soot", [-7.0, g, 3.4], 1.4)
+    with m.only(0, 1):
+        for k, (x, z, r) in enumerate(((-6.05, 4.3, 0.24), (-6.5, 4.75, 0.17), (-5.95, 3.7, 0.13), (-7.2, 4.5, 0.15))): m.lathe([x, g, z], [(r, 0), (r * 0.8, r * 0.7), (r * 0.2, r)], "blackwork", 6, cap="blackwork")
+    y_.vent_box(m, [6.0, 4.3, 1.02], [0, 0, 1], 0.8, 0.5), y_.poster(m, "habit", [-6.05, 3.3, 1.03], [0, 0, 1], 0.9)
+    y_.ladder(m, (0.0, -5.42), (0, 0, -1), g, 6.8, 0.5, True), y_.aerial(m, 6.3, 5.95, -0.2, 2.2, 4)
+    for s in (-1, 1): m.stain("rust", [s * 1.55, 6.4, -0.55], 0.9, 0.9)
 
 
 def drydock():
@@ -1537,6 +1713,7 @@ def oilworks():
 def extractor():
     """The Extractor Bunker: an armoured fort over a vent. A great gear turns the drill in its glowing throat, a painted portal holds it, and a boiler gives the steam."""
     m = Forge(1024, 216)
+    m.told, m.stood, m.foot = True, True, 0.5
     around(m, [(5.88, 0), (5.8, 0.5)], "rawcast", "granite", bevel=0.05)
     around(m, [(4.05, 0.5), (4.0, 1.2), (3.85, 1.3)], "steelwork")
     around(m, [(3.8, 1.2), (3.6, 3.3)], "brick")
@@ -1607,7 +1784,26 @@ def extractor():
         tank(m, s * 4.15, 3.55, 0.5, 1.22, high, "greyplate", 1, 12, name=f"tank {high}")
         pipe(m, [[s * 4.1, high + 1.1, 3.4], [s * 4.0, high + 1.7, 3.2], [s * 3.3, high + 1.75, 2.6], [s * 2.9, 4.3, 2.3]], 0.24, "gilt", 7)
         pipe(m, [[s * 3.4, 2.1, -1.6], [s * 4.5, 2.1, -2.1], [s * 5.0, 1.7, -2.3], [s * 5.0, 0.4, -2.3]], 0.5, "steelwork", 10)
+    _dug(m)
     return m
+
+
+def _dug(m):
+    """The Extractor Bunker: rust below each plate, soot from its boiler, black ground."""
+    g = 0.5
+    for k in range(8):
+        t = k * TURN / 8
+        n = np.array([np.sin(t), 0, np.cos(t)])
+        side = np.array([n[2], 0, -n[0]])
+        m.stain("rust", n * 4.15 + [0, 4.15, 0], 1.0, 1.3), m.stain("water", n * 3.7 + side * 0.8 + [0, 3.3, 0], 2.2, 0.7), m.stain("water", n * 3.7 - side * 0.9 + [0, 3.3, 0], 2.0, 0.6), m.stain("rust", n * 3.4 + side * 0.4 + [0, 4.9, 0], 1.0, 0.5)
+        m.stain("water", n * 4.5 + [0, 3.9, 0], 3.2, 0.5)
+    for s in (-1, 1):
+        m.stain("rust", [s * 3.7, 8.4, 0], 3.4, 0.7), m.stain("rust", [s * 4.6, 2.9, 3.9], 2.3, 0.7), m.stain("water", [s * 4.1, 3.0, 4.75], 2.3, 0.8), m.stain("oil", [s * 5.0, g, -2.3], 0.8)
+    for x in (-3.0, 0.9): m.stain("rust", [x, 9.2, 0.65], 0.9, 0.8)
+    m.stain("soot", [2.05, 9.0, -4.75], 3.0), m.stain("soot", [2.0, 5.2, -3.6], 1.6), m.stain("rust", [-1.0, 2.2, -5.85], 1.3, 0.9), m.stain("oil", [0, g, 5.2], 0.9), m.stain("soot", [0, 5.6, 0], 2.8)
+    y_.barrel(m, 1.9, g, 5.05, "drum_green"), y_.barrel(m, 2.45, g, 5.1, "rusty"), y_.crate(m, -1.95, g, 5.0, (0.7, 0.5, 0.5), 0.1)
+    y_.crate(m, 5.15, g, 0.6, (0.5, 0.45, 0.8), 0.0), y_.drum(m, -5.1, g, 0.5, 0.42, 0.4, 0.1)
+    y_.ladder(m, (3.0, -2.35), (0.7, 0, -0.7), g, 4.3, 0.44), y_.poster(m, "number", [0, 2.95, 4.70], [0, 0, 1], 0.42, False)
 
 
 def silo():

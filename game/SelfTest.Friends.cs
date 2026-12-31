@@ -217,7 +217,7 @@ public partial class SelfTest
         await Soon(() => Find<HomeScreen>(main).Any(h => !h.IsQueuedForDeletion()), 60);
         friend.Session.Dispose();
 
-        bool Says_(string words) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Contains(words)); // no text
+        bool Says_(string words) => Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l).Contains(words)); // no text
     }
 
     /// <summary>A person without a picture: he takes every turn when it is there.</summary>

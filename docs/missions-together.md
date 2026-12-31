@@ -39,6 +39,7 @@ A mission for two is a small file in `data/missions/together`. It is laid over t
 - `"of"`: the id of the mission for one. `"id"`: its own id, which is that one and `two`.
 - `"friend"`: the number of the player whom the second person leads. He has to be on the side of the first.
 - `"parts"`: two texts of a few words, what each does. They stand at the table.
+- `"tight"`: true where vehicles have to stand exactly where they are sent, and do not find themselves room ([drills.md](drills.md), how units stand).
 - `"lasts"`: the minutes that two need on each level, measured with two pilots. The table shows that of the chosen level.
 - `"goals"` and `"events"`: one with an id that is there already takes its place, any other is added. `"without"` takes some away by their ids.
 - `"places"`: added one by one. **Everything else** (units, briefing, players, things…) replaces all that was there.

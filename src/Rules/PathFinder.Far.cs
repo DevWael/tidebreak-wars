@@ -130,7 +130,7 @@ public sealed partial class PathFinder
         _best = _late = _limit = int.MaxValue;
         Unsure = _cut = false;
         ClearStrip();
-        if (_task.Goal == Safety) Open(Look.Safety);
+        if (_task.Goal <= Safety) Open(Look.Safety);
         else if (Everywhere) Open(Look.Plain);
         else
         {
@@ -494,7 +494,7 @@ public sealed partial class PathFinder
     private bool? GoFar(int cells, List<Stop> path)
     {
         (int team, Tread tread, Mover mover, int speed, int start, int goal, int tick, int margin, bool crawl) = _task;
-        int all = map.Cells, width = map.Width, goalX = goal == Safety ? 0 : goal % width, goalY = goal == Safety ? 0 : goal / width;
+        int all = map.Cells, width = map.Width, goalX = goal <= Safety ? 0 : goal % width, goalY = goal <= Safety ? 0 : goal / width;
         Blocks blocks = map.Blocks!;
         ushort[]? mines = map.MineCost(team, mover);
         var shore = new Map.Shores(map, mover);
@@ -516,7 +516,7 @@ public sealed partial class PathFinder
                 Opened++;
                 _limit--;
                 int cell = CellOf(state, all), time = here.Time, now = time / Sub, moment = shore.Moment(tick + now);
-                if (goal == Safety ? map.IsSafe(team, mover, cell) && ReservedUntil[team][cell] <= tick : cell == goal)
+                if (goal <= Safety ? IsHaven(team, mover, cell, goal, tick) : cell == goal)
                 {
                     Trace(state, path);
                     Duration = now;

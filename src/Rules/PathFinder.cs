@@ -14,6 +14,8 @@ public sealed partial class PathFinder(Map map)
     public readonly record struct Stop(int Cell, int NotBefore);
 
     public const int Safety = -2;           // goal: the nearest free place that is safe all cycle
+    /// <summary>Goal: any place that the sea never takes, a slope too, with nobody right there. For those who find no free level place.</summary>
+    public const int Refuge = -3, LastRefuge = -4; // the last one: closer still
     private const int Sub = 16;             // search time is in 1/16 ticks
     private const int Windows = 3;
     private readonly int _cycle = map.Clock.Cycle, _longest = 2 * map.Clock.Cycle - 1; // ticks
@@ -38,6 +40,23 @@ public sealed partial class PathFinder(Map map)
 
     /// <summary>For each side and cell, the tick until which a unit has reserved it as a place to stand.</summary>
     public int[][] ReservedUntil { get; init; } = [new int[map.Cells], new int[map.Cells]];
+
+    /// <summary>For each side and cell who has reserved it, and for each unit the middle of what it has.</summary>
+    public int[][] ReservedBy { get; set; } = [];
+    public int[] Spots { get; set; } = [];
+
+    private bool IsHaven(int team, Mover mover, int cell, int goal, int tick)
+    {
+        bool free = ReservedUntil[team][cell] <= tick;
+        if (goal == Safety) return free && map.IsSafe(team, mover, cell);
+        if (!map.NeverCloses(Map.Shore(mover), cell) || map.InEnemyBase(team, cell, 14)) return false;
+        if (free) return true;
+        int there = Spots[ReservedBy[team][cell]];
+        if (there < 0) return true;
+        int x = cell % map.Width - there % map.Width, y = cell / map.Width - there / map.Width;
+        return x * x + y * y >= (goal == Refuge ? Elbow : Squeezed);
+    }
+    private const int Elbow = 10, Squeezed = 4; // square cells: hull beside hull, and as they stand when it is that or drown
 
     /// <summary>Cells opened by the last search. The world uses it as a time budget that every computer agrees on.</summary>
     public int Opened { get; private set; }
@@ -69,12 +88,12 @@ public sealed partial class PathFinder(Map map)
         Opened = 0;
         Unsure = false;
         // Another ground, or a ship that sits aground: it goes nowhere before the water is back, so nobody has to measure the map for it.
-        _hopeless = goal != Safety && (map.Region(mover, start) != map.Region(mover, goal) || mover == Mover.Ship && start != goal && map.IsClosed(mover, start, tick));
+        _hopeless = goal > Safety && (map.Region(mover, start) != map.Region(mover, goal) || mover == Mover.Ship && start != goal && map.IsClosed(mover, start, tick));
         if (_hopeless) return;
         _mirror = turned ?? team == 1;
         // A tank that is late or already caught crawls on through the water. A beached ship cannot move.
-        bool crawl = mover == Mover.Land && (goal == Safety || map.IsClosed(mover, start, tick));
-        _task = (team, tread, mover, speed, start, goal, tick, goal == Safety ? 0 : Margin, crawl);
+        bool crawl = mover == Mover.Land && (goal <= Safety || map.IsClosed(mover, start, tick));
+        _task = (team, tread, mover, speed, start, goal, tick, goal <= Safety ? 0 : Margin, crawl);
         if (map.Blocks != null) { BeginFar(known); return; }
         _search++;
         _heapSize = 0;
@@ -98,7 +117,7 @@ public sealed partial class PathFinder(Map map)
         ushort[]? mines = map.MineCost(team, mover);
         var shore = new Map.Shores(map, mover);
         var paces = new Map.Paces(map, tread, speed, _wades, _paces ??= new int[Map.Paces.Size]);
-        int all = map.Cells, width = map.Width, goalX = goal == Safety ? 0 : goal % width, goalY = goal == Safety ? 0 : goal / width, begins = shore.Moment(tick);
+        int all = map.Cells, width = map.Width, goalX = goal <= Safety ? 0 : goal % width, goalY = goal <= Safety ? 0 : goal / width, begins = shore.Moment(tick);
         bool walls = map.HasWalls;
         int[] near = _near;
         while (_heapSize > 0)
@@ -110,7 +129,7 @@ public sealed partial class PathFinder(Map map)
             Unsafe.Add(ref here, Over) = _search;
             Opened++;
             int cell = CellOf(state, all), time = here, now = time / Sub, moment = shore.Moment(tick + now);
-            if (goal == Safety ? map.IsSafe(team, mover, cell) && ReservedUntil[team][cell] <= tick : cell == goal)
+            if (goal <= Safety ? IsHaven(team, mover, cell, goal, tick) : cell == goal)
             {
                 Duration = now;
                 path.Clear();
@@ -133,7 +152,7 @@ public sealed partial class PathFinder(Map map)
                 int arrive = time + paces.Step(next, IsAcross(way), tick + now, level);
                 if (walls) { int wall = WallTime(team, mover, cell, next, arrive - time); if (wall < 0) continue; arrive += wall; }
                 if (mines != null) arrive += mines[next] * Sub;
-                int rest = goal == Safety ? 0 : Way(x + _across[way] - goalX, y + _down[way] - goalY) * Sub / speed;
+                int rest = goal <= Safety ? 0 : Way(x + _across[way] - goalX, y + _down[way] - goalY) * Sub / speed;
                 if (always) { Reach(state, next, arrive, 0, rest); continue; }
                 int at = tick + arrive / Sub, then = shore.Moment(at), opens = shore.UntilOpen(next, tick, begins);
                 if (opens == 0) opens = _cycle;
@@ -221,7 +240,7 @@ public sealed partial class PathFinder(Map map)
 
     private int Guess(int cell, int goal, int speed)
     {
-        if (goal == Safety) return 0;
+        if (goal <= Safety) return 0;
         int dx = Math.Abs(cell % map.Width - goal % map.Width), dy = Math.Abs(cell / map.Width - goal / map.Width);
         return (Math.Max(dx, dy) * 2000 + Math.Min(dx, dy) * 828) * Sub / speed;
     }

@@ -3,7 +3,7 @@ using TidebreakWars.Rules;
 
 /// <summary>
 /// The heaviest match we know, half minute by half minute: six rich Admirals, everybody for himself, on the map for eight. A tick has 50 ms, and
-/// the pictures need some of them. ticks [minutes=15] [seed=5] [teams=1v1v1v1v1v1] [over=40] [nospies] [usual] [both]. usual: with the usual money.
+/// the pictures need some of them. ticks [minutes=15] [seed=5] [teams=1v1v1v1v1v1] [over=40] [nospies] [coast=NAME] [whole] [countries=...] [usual] [both]. usual: with the usual money.
 /// both: computers too have the march that closes up and the money by turns, which only people have in the game (docs/arrive-together.md). Nothing else may run beside it.
 /// pair=HABIT [minutes=6] [seed=5]: two of the same match in turns, tick by tick. From that minute on one of them is without the habit of the crews, and the next 300 ticks are compared: what it costs, whatever else the computer does.
 /// Ticks of more than so many ms are named one by one, with their parts, what the collector of memory and the translator took, and the kinds of units that had just come.
@@ -52,7 +52,10 @@ internal static class Ticks
         }
         string? Said(string name) => words.FirstOrDefault(w => w.StartsWith(name + "="))?[(name.Length + 1)..];
         int until = int.Parse(Said("minutes") ?? "15") * 60 * Tide.TicksPerSecond;
-        var match = new Match(MatchSetup.Teams(ulong.Parse(Said("seed") ?? "5"), Map.PracticeEight, Said("teams") ?? "1v1v1v1v1v1", BotLevel.Admiral) with { UnlimitedMoney = !words.Contains("usual") });
+        var match = new Match(MatchSetup.Teams(ulong.Parse(Said("seed") ?? "5"), Said("coast") ?? Map.PracticeEight, Said("teams") ?? "1v1v1v1v1v1", BotLevel.Admiral) with { UnlimitedMoney = !words.Contains("usual") });
+        // whole: with all that a map has, as --firsts=whole of the game plays it. With countries=NAME,NAME,... in the order of the players it is the same match, tick for tick.
+        if (words.Contains("whole")) match = new Match(match.Setup with { PointsToWin = 1_000_000, Landmarks = true, Boons = true, Giants = true });
+        if (Said("countries")?.Split(',') is { } countries) match = new Match(match.Setup.With([.. match.Setup.Players.Select((_, n) => countries[n % countries.Length])]));
         if (Said("pair") is { } habit) return Pair(match, new Match(match.Setup), habit, until);
         if (words.Contains("nospies")) Builder.WithoutSpies = (_, _) => true;
         var thefts = new HashSet<(int, int)>();
@@ -64,6 +67,7 @@ internal static class Ticks
         // The game has translated the program beside its menu (Rehearsal.cs). Without this the first tick and the first thought of the computers take 150 and 300 ms.
         var first = new Match(match.Setup with { Seed = 1 });
         while (first.World.Tick < 61) { first.Step(); first.World.Events.Clear(); }
+        if (words.Contains("whole")) Console.WriteLine($"PRINT {match.Setup} PLAYERS {string.Join("; ", match.Setup.Players)}; 0 {match.Fingerprint():X16}");
         long searches = 0, cells = 0;
         const int half = 30 * Tide.TicksPerSecond;
         var took = new double[half];
@@ -94,6 +98,7 @@ internal static class Ticks
                 slow.Add($"  {ms,6:F1} ms at tick {match.World.Tick - 1} ({(match.World.Tick - 1) / 1200}:{(match.World.Tick - 1) / 20 % 60:00}): collector {GC.GetTotalPauseDuration().TotalMilliseconds - paused:F1}, translator {System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - translated:F1}, {(GC.GetAllocatedBytesForCurrentThread() - asked) >> 10} KB, {match.World.Searches} searches, {match.World.CellsSearched} cells; "
                     + string.Join(", ", parts.Where(p => p.Value > 2).OrderByDescending(p => p.Value).Select(p => $"{p.Key} {p.Value:F1}")) + (fresh == "" ? "" : $"; new: {fresh}"));
             }
+            if (words.Contains("whole") && match.World.Tick is 1 or 20 or 60) Console.WriteLine($"PRINT {match.World.Tick} {match.Fingerprint():X16}");
             match.World.Events.Clear();
             foreach (Theft theft in match.Thefts) thefts.Add((theft.Building, theft.Since));
             if (match.World.Tick % 200 == 0) spies = Math.Max(spies, Enumerable.Range(0, match.World.Count).Count(i => match.World.Alive[i] && match.World.TypeOf(i).Robs));

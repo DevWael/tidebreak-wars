@@ -41,7 +41,7 @@ void fragment() {
 	skin = mix(skin * vec3(1.0, 0.92, 0.80), skin * vec3(0.85, 1.12, 0.95), under);
 	if (weather.y > 0.0) skin = mix(skin, SNOW, weather.y * 0.7 * (1.0 - wet) * (1.0 - under));
 	ALBEDO = remembered(skin, fog.y) * sun;
-	ALPHA = cover * 0.66 * smoothstep(0.30, 0.65, fog.x);
+	ALPHA = cover * 0.66 * uncovered(fog.x);
 	ROUGHNESS = mix(0.9, 0.42, wet * (1.0 - under));
 	SPECULAR = mix(0.15, 0.45, wet * (1.0 - under));
 	if (night.x > 0.0) EMISSION = skin * lamps(place.xz) * mix(0.12, 0.85, fog.y);

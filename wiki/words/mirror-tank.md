@@ -1,27 +1,13 @@
-Shoot at it with light, and you shoot at yourself.
+Build Mirror Tanks when the enemy is NATO. They send {mirror-tank.mirrors}% of every beam, energy bolt or lightning strike straight back to the shooter, and that covers the [[Halberd]], the [[Skiff Lancer]], the [[Sentinel Turret]], the [[Lens Tower]] and the [[Refractor]].
 
-## What it is
+A Halberd shooting at one does more harm to itself than to the mirror. It makes no difference how far away it is, so Lock Down doesn't help it either.
 
-A dome of small green mirrors, set by hand, with a gold edge. A beam or lightning that hits it goes back to where it came from, {mirror-tank.mirrors} of every 100 points of it.
+## What still gets through
 
-The gun in front shoots normal shells. Another Mirror Tank cannot throw them back.
+Shells, rockets, missiles and bombs all work normally. Germany's [[Panther]] fires a plain cannon and beats a Mirror Tank comfortably, and [[Missile Team|Missile Teams]] are cheap. Bring [[Conscripts]] for those. Artillery is the other thing to look out for.
 
-## How to use it
+Against another Soviet country you'll mostly meet guns and rockets, and then a [[Bulwark]] is better value: {bulwark.cost} for {bulwark.health} health, where this one costs {mirror-tank.cost} and has {mirror-tank.health}. The main exceptions are the [[Storm Coil]] and the [[Coil Crawler]].
 
-- Put it in front against NATO. Half of what they have is light.
-- Drive it at a [[Lens Tower]] or a [[Refractor]] and wait.
-- Do not send it at old guns. A shell is a shell.
+## Using it
 
-## What beats it and what it beats
-
-Lasers, lightning, tanks. Soldiers with missiles and artillery do not notice the mirrors.
-
-## At low and at high water
-
-It drowns on low ground. On a sunny day everybody sees it from far away.
-
-## Good together with
-
-- [[Drone Truck]] behind it.
-- [[Static]] against missiles.
-- [[Falconer]], who looks after the soldiers.
+Lead with it and let the lasers open fire. Its own gun is weaker than a Bulwark's, so much of the damage it does is reflected. In matches between computers it earned back its price almost exactly.

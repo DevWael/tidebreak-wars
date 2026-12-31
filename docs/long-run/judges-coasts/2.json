@@ -1,0 +1,303 @@
+{
+ "malacca": {
+  "land": 6,
+  "sea": 7,
+  "light": 7,
+  "storm": 6,
+  "own": 7,
+  "clear": 6,
+  "worst": "The home meadow is a flat, empty carpet with evenly spread dark dots.",
+  "change": "Break up the meadow with tall grass, small rises, mud and wheel tracks.",
+  "places": [
+   {
+    "where": "home, storm",
+    "mark": 4,
+    "worst": "Grey haze flattens everything; no rain, puddles or wet ground can be seen.",
+    "change": "Add visible rain, puddles and dark wet soil in the wide view."
+   },
+   {
+    "where": "shore from near, noon",
+    "mark": 4,
+    "worst": "Pale milky cloud mirror hides the depth and the water looks like cloth.",
+    "change": "Weaken the cloud mirror and show clear turquoise depth with foam at shore."
+   },
+   {
+    "where": "middle, night",
+    "mark": 5,
+    "worst": "Rock pillars turn into black holes and the shallow flat is murky.",
+    "change": "Give rocks a moonlit rim and lift the light on the flat."
+   },
+   {
+    "where": "home, noon",
+    "mark": 5,
+    "worst": "Large bare lawn with small dots in a regular grid and blurred paths.",
+    "change": "Scatter grass clumps and stones unevenly and give the paths ruts."
+   },
+   {
+    "where": "shore from near, storm",
+    "mark": 5,
+    "worst": "The shore has no breaking waves although a storm is blowing.",
+    "change": "Let waves break with foam and spray on beach and rock."
+   }
+  ],
+  "broken": "shore from near, noon to night: the brown bank at the right is a smeared, stretched texture; home, noon: the dark dots on the grass stand in a visible grid; middle from near, noon: ships and tanks stick into each other."
+ },
+ "nile-delta": {
+  "land": 6,
+  "sea": 7,
+  "light": 7,
+  "storm": 3,
+  "own": 8,
+  "clear": 6,
+  "worst": "The sandstorm paints water and land the same orange, so the shore disappears.",
+  "change": "Thin the sand cloud over water and keep the shore line readable.",
+  "places": [
+   {
+    "where": "from high up, storm",
+    "mark": 2,
+    "worst": "River, island and fields drown in one orange soup; nothing can be read.",
+    "change": "Halve the dust and let it pass in moving bands with clear gaps."
+   },
+   {
+    "where": "shore from near, storm",
+    "mark": 2,
+    "worst": "Water looks like brown smoke with loose white scraps lying on it.",
+    "change": "Keep the water surface visible and blow the dust above it."
+   },
+   {
+    "where": "middle from near, storm",
+    "mark": 3,
+    "worst": "The river next to the bridge looks like sand one could drive on.",
+    "change": "Keep a dark water colour and a clear bank under the dust."
+   },
+   {
+    "where": "home, noon",
+    "mark": 4,
+    "worst": "A huge blank beige plate, overlit, without dunes, tracks or stones.",
+    "change": "Add wind ripples, soft dunes, stones, scrub and tracks to the home sand."
+   },
+   {
+    "where": "home, night",
+    "mark": 4,
+    "worst": "The sand turns into flat grey concrete without relief or moon shade.",
+    "change": "Give the sand low moonlight with ripples and long soft shadows."
+   }
+  ],
+  "broken": "shore from near, all hours: a smooth blurred ramp of cliff beside a rough cliff, with a hard seam; shore at Flood, noon to night: a straight hard edge of white water behind the sail boat; from high up, noon: a dark mesh patch at the left edge; all storm pictures: dust covers the water as if it were land; home, night: straight-edged lighter and darker areas in the sand."
+ },
+ "salt-coast": {
+  "land": 7,
+  "sea": 6,
+  "light": 7,
+  "storm": 3,
+  "own": 8,
+  "clear": 6,
+  "worst": "The sandstorm lies on the sea as brown cotton clouds and hides the water.",
+  "change": "Remove dust puffs from the sea and drive thin sand sheets across land.",
+  "places": [
+   {
+    "where": "shore at Flood, storm",
+    "mark": 2,
+    "worst": "Only brown smudges and scratch lines; no water and no shore to see.",
+    "change": "Show dark rough water with foam beneath a light, moving dust veil."
+   },
+   {
+    "where": "harbour, storm",
+    "mark": 3,
+    "worst": "Hard dust puffs cover the water and hide where the harbour ends.",
+    "change": "Keep the shore line and shallow water clear in the sandstorm."
+   },
+   {
+    "where": "home, storm",
+    "mark": 3,
+    "worst": "The whole home is one orange blur without shade or wind direction.",
+    "change": "Show wind by streaming sand ribbons and keep shadows under units."
+   },
+   {
+    "where": "home, night",
+    "mark": 4,
+    "worst": "The ground is grey and dull like old asphalt, with no salt.",
+    "change": "Let salt crust sparkle in moonlight and give the ground relief."
+   },
+   {
+    "where": "shore from near, noon",
+    "mark": 5,
+    "worst": "The shore has no foam and no waves; sand meets water like paint.",
+    "change": "Add thin breaking waves, wet sand and salt crust along the edge."
+   }
+  ],
+  "broken": "harbour at Flood, evening and night: the lighthouse beam has a hard cut edge and lies on the water like a strip; harbour, evening and night: beams end in hard smeared streaks; harbour, noon: palms stand in clear planted rows; all storm pictures: dust clouds lie only on the water in hard puffs."
+ },
+ "storm-coast": {
+  "land": 6,
+  "sea": 7,
+  "light": 7,
+  "storm": 5,
+  "own": 7,
+  "clear": 6,
+  "worst": "The storm on land is only a flat grey veil without force.",
+  "change": "Give the storm dark clouds, slanting rain, bent trees and shining puddles.",
+  "places": [
+   {
+    "where": "middle, storm",
+    "mark": 3,
+    "worst": "Castle, rock and mud melt into one grey tone without shade.",
+    "change": "Raise contrast, light the windows and make wet stone darker and shiny."
+   },
+   {
+    "where": "home, storm",
+    "mark": 4,
+    "worst": "Puddles are flat grey stains, like mould on a carpet.",
+    "change": "Make puddles mirror the sky, with sharp edges and rain rings."
+   },
+   {
+    "where": "home, noon",
+    "mark": 4,
+    "worst": "A big smooth green lawn without tufts, stones, flowers or height.",
+    "change": "Add tufts, heather, stones and small rises around the building ground."
+   },
+   {
+    "where": "shore from near, noon",
+    "mark": 5,
+    "worst": "The cliff is a low blurred smear with stretched texture.",
+    "change": "Use real rock shapes with ledges, fallen stones and foam at the foot."
+   },
+   {
+    "where": "middle from near, noon",
+    "mark": 5,
+    "worst": "The castle yard is bare dirt with tiny trees like toys.",
+    "change": "Add paving, walls, carts and full-grown trees to the yard."
+   }
+  ],
+  "broken": "shore from near and shore at Flood, evening: a burnt-out white light spot on the grass; the same place in storm: a white haze spot on the grass; harbour, noon and evening: the ploughed field shows a dotted moire pattern and its edge is a hard zigzag; harbour, evening and night: the lighthouse beam is a hard cone lying on the ground."
+ },
+ "sunken": {
+  "land": 4,
+  "sea": 7,
+  "light": 6,
+  "storm": 3,
+  "own": 5,
+  "clear": 6,
+  "worst": "The land is one wide empty tan surface with nothing to look at.",
+  "change": "Spread sunken ruins, columns, dunes and scrub over the land and the shallows.",
+  "places": [
+   {
+    "where": "harbour, storm",
+    "mark": 2,
+    "worst": "The sea looks like a field of brown clouds with ships in it.",
+    "change": "Take the dust puffs off the sea and show dark waves."
+   },
+   {
+    "where": "from high up, storm",
+    "mark": 2,
+    "worst": "Sea and land are one orange picture; the fort almost disappears.",
+    "change": "Lower the dust and keep sea dark and land pale."
+   },
+   {
+    "where": "home, noon",
+    "mark": 3,
+    "worst": "An empty blurred plain with smooth, soft bumps instead of ground detail.",
+    "change": "Add ruins, cracked soil, stones and dry grass around the home."
+   },
+   {
+    "where": "middle, night",
+    "mark": 4,
+    "worst": "Grey land without lights; the fort lies dark and dead.",
+    "change": "Put torches and lit windows in the fort and moon shade on land."
+   },
+   {
+    "where": "harbour, noon",
+    "mark": 5,
+    "worst": "Grey cloud mirrors lie on the sea like dirty smoke.",
+    "change": "Make the cloud mirror fainter and more blue."
+   }
+  ],
+  "broken": "all storm pictures: hard brown dust puffs cover the sea like land; home, noon and evening: dark smeared strips on the slopes with stretched texture; harbour, evening and night: the ships' light makes one milky block on the water; from high up, all hours: palm grove is a dark clump with straight rows."
+ },
+ "wadden-sea": {
+  "land": 5,
+  "sea": 7,
+  "light": 6,
+  "storm": 6,
+  "own": 6,
+  "clear": 5,
+  "worst": "The mud flat is a brown muddle; wet, dry and shallow look alike.",
+  "change": "Make the flat shine wet with ripples, clear tidal creeks and mirrored sky.",
+  "places": [
+   {
+    "where": "middle, night",
+    "mark": 3,
+    "worst": "The flat turns into a black blotchy hole between grass and water.",
+    "change": "Let wet mud mirror the moon so the flat reads as ground."
+   },
+   {
+    "where": "middle, storm",
+    "mark": 4,
+    "worst": "Grey veil makes mud, grass and road one tone.",
+    "change": "Darken the wet mud, keep the grass green and show rain sheets."
+   },
+   {
+    "where": "shore from near, noon",
+    "mark": 4,
+    "worst": "The water is a dull grey sheet and its shore has no foam.",
+    "change": "Reduce the grey mirror and add small waves running onto the mud."
+   },
+   {
+    "where": "home, noon",
+    "mark": 4,
+    "worst": "Plain lawn with round brown stains and a few tiny trees.",
+    "change": "Add ditches, reeds, fences, sheep and farm buildings to the marsh."
+   },
+   {
+    "where": "middle from near, evening",
+    "mark": 5,
+    "worst": "Brown mud looks dry and smeared, like a worn carpet.",
+    "change": "Add sand ripples, puddles and low sun glints to the mud."
+   }
+  ],
+  "broken": "shore from near, evening: the mud at the right is burnt out in white and yellow; harbour at Flood, evening and night: brown glowing spots under water without a source; home, noon: the ploughed field shows a line moire and brown patches have hard round edges; harbour, evening: ships stick into each other; shore from near, night: ships stick into each other."
+ },
+ "white-sea": {
+  "land": 7,
+  "sea": 6,
+  "light": 8,
+  "storm": 5,
+  "own": 8,
+  "clear": 7,
+  "worst": "The snowstorm bleaches everything; ice, snow and teams lose their colours.",
+  "change": "Keep team colours and shade in snow, and drive the flakes with wind.",
+  "places": [
+   {
+    "where": "from high up, storm",
+    "mark": 3,
+    "worst": "White on white; units and the edge of the ice almost vanish.",
+    "change": "Tint the ice blue and keep dark shore lines and unit colours."
+   },
+   {
+    "where": "harbour, storm",
+    "mark": 3,
+    "worst": "The water looks like grey smoke in a hole.",
+    "change": "Remove the cloud puffs from the water and show cold dark waves."
+   },
+   {
+    "where": "middle, noon",
+    "mark": 5,
+    "worst": "Ice is a flat matt sheet with a sharp cut edge to the sea.",
+    "change": "Break the ice edge into floes with thickness, slush and blue depth."
+   },
+   {
+    "where": "shore at Flood, storm",
+    "mark": 4,
+    "worst": "Flakes are round white dots that hang still, without wind.",
+    "change": "Draw flakes as slanting streaks of many sizes with drifting gusts."
+   },
+   {
+    "where": "home, noon",
+    "mark": 5,
+    "worst": "Brown roads start and end suddenly on smooth white snow.",
+    "change": "Fade the road ends into tracks and add drifts and wind ripples."
+   }
+  ],
+  "broken": "home, all hours but storm: the roads end abruptly with a blunt round end in the snow; from high up, noon to night: the ice shows a small repeating tile pattern; middle and from high up, evening and night: the lighthouse beam is a hard white streak on the ice, cut off at the island; all storm pictures from above: hard grey cloud puffs lie on the water; shore from near, storm: the red ship turns grey."
+ }
+}

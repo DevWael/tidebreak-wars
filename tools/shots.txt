@@ -1,0 +1,293 @@
+# The pictures of the pages, for tools/shots.py. One line for each file, or a pattern for many:
+#   FILE | LOOKS | SHAPE | COMMAND        FILE | stays | WHY
+# LOOKS: what of the game it shows, see "look" below; {model}, {name} and {id} there are those of the picture. When one of these files changes, the picture is old.
+# SHAPE: which raw pictures of the command, and how they are put together: see compose() in tools/shots.py. "own": the command writes the file itself.
+# COMMAND: {to} is the folder for the raw pictures, {name} the file without its ending, {id} the same without its first word. <word> is a "word" below.
+# "by hand: ..." instead of a command says how a person takes it. A group begins with its name in [brackets]. A single file goes before a pattern.
+
+look menus = game/*Screen*.cs game/Kit.cs game/Menu*.cs game/assets/menu/* game/assets/commanders/*
+look panels = game/Hud*.cs game/BuildMenu*.cs game/SelectionPanel*.cs game/PowerBar.cs game/power_bar.gdshader game/ResourcePanel*.cs game/TideClock*.cs game/Kit.cs game/assets/portraits/*
+look land = game/ground*.gdshader game/scenery.gdshader game/plant.gdshader game/undergrowth.gdshader game/Terrain*.cs game/Scenery*.cs game/Undergrowth*.cs game/assets/scenery/* game/assets/nature/* game/assets/terrain/*
+look sea = game/water.gdshader game/surf.gdshader game/wave.gdshader game/hull_wave.gdshader game/SeaField*.cs
+look units = game/assets/units/* game/assets/buildings/* game/UnitModels*.cs game/BuildingModels*.cs game/unit.gdshader game/building.gdshader game/soldier.gdshader
+look fire = game/effect.gdshader game/shots.gdshader game/oil_fire.gdshader game/Effects*.cs game/*Strike.cs game/NuclearBlast*.cs game/Plumes*.cs
+look armoury = game/Armoury*.cs game/armoury*.gdshader game/assets/armoury/*
+look coast = game/Coast*.cs game/coast*.gdshader
+look isle = game/IsleModel*.cs game/isle*.gdshader
+look film = game/Film*.cs game/CutFrame*.cs
+look models = game/assets/units/* game/assets/buildings/*
+look maps = game/maps/*
+look menuart = game/assets/menu/*
+look faces = game/assets/commanders/*
+look wikipage = wiki/words/* wiki/images/near-halberd.webp wiki/images/coast-great-delta-*.webp
+look one = game/assets/units/{model}.* game/assets/units/{model}_* game/assets/buildings/{model}.* game/assets/buildings/{model}_* game/unit.gdshader game/building.gdshader game/soldier.gdshader
+look form = game/assets/units/{model}.glb game/assets/buildings/{model}.glb
+look card = game/assets/portraits/{model}.webp
+look art = game/assets/menu/{name}.webp
+look shot = design/shots/{id}.jpg
+look coastmap = game/maps/*.card
+
+word day = --sun=32,62,fff0d8,3.2,2c5f92,cfe0e6
+word stage = tools/stage.sh {to}
+word look = tools/look.sh {to}
+word sea = tools/sea.sh {to}
+word row = xvfb-run -a -s "-screen 0 1600x900x24" timeout -k 5 900 $GODOT --path game --audio-driver Dummy --fixed-fps 15 --rendering-method forward_plus --windowed --resolution 1600x900 -- --great={to} --quality=High
+word film = xvfb-run -a -s "-screen 0 1280x720x24" timeout -k 5 900 $GODOT --path game --audio-driver Dummy --fixed-fps 15 --rendering-method forward_plus --windowed --resolution 1280x720 -- --film={to} --quality=High
+word screens = tools/screens.sh {to} 1600x900 --quality=High
+
+[README]
+design/shots/cover.jpg | stays | the cover: the coordinating thread takes it with tools/cover.sh
+design/shots/trailer-still.jpg | stays | the title picture of the trailer, for whoever shows it somewhere
+design/shots/ebb.jpg | land sea units | ebb | <stage> "halberd,0,868,826,1,100,0,60;halberd,0,884,812,1,100,0,60;halberd,0,850,812,1,100,0,60;halberd,0,900,838,1,100,0,60;mule,0,848,836,1,100,0,60;mule,0,886,848,1,100,0,60;thunderhead,0,836,800,1,100,0,60;thunderhead,0,866,798,1,100,0,60;halberd,0,912,822,1,100,0,60" "3,890,862,135,ebb,-2.5,16,46" 1600x900 --calm --countries=usa,russia "--map=Storm Coast" --quality=High --tide=40 --sun=38,-100,fff0d8,3.0,2c5f92,cfe0e6
+design/shots/flood.jpg | land sea units | flood | <stage> "lamplighter,0,876,836,1,100,0,40;lamplighter,0,912,840,1,100,0,40;coxswain,0,888,868,1,100,0,40;coxswain,0,862,850,1,100,0,40;skiff-lancer,0,898,822,1,100,0,40;skiff-lancer,0,858,826,1,100,0,40" "3,890,862,135,flood,-2.5,16,46" 1600x900 --calm --countries=usa,russia "--map=Storm Coast" --quality=High --tide=285 --sun=38,-100,fff0d8,3.0,2c5f92,cfe0e6
+design/shots/fleet-day.jpg | land sea units | fleet-day | <stage> "lamplighter,0,980,416,1,300,2,90;black-ice,0,959,402,1,300,1,90;noonday,0,1003,400,1,300,1,90;saltkeep,0,981,388,1,300,1,90;seawall,0,936,386,1,300,1,90;hearthlight,0,1028,384,1,300,1,90;beeline,0,957,368,1,300,1,90;groundswell,0,1004,364,1,300,1,90" "4.6,982,420,86,fleet-day,-0.3,16,46" 1600x900 --calm "--go=980,520;959,506;1003,504;981,492;936,490;1028,488;957,472;1004,468" --countries=usa,russia "--map=Storm Coast" --quality=High --level=3 --aim=4 --tide=285 --sun=34,-60,fff0d8,3.2,2c5f92,cfe0e6
+design/shots/camera-airship.jpg | land units fire | camera-airship | <stage> "zeppelin,0,896,866,1,400,1,230;hornets,0,892,860,1,400,1,230;hornets,0,880,870,1,400,1,230;boar,0,892,842,1,400,1,280;boar,0,887,850,1,400,1,280;boar,0,896,834,1,400,1,280;halberd,1,868,858,1,400,0,100;halberd,1,863,866,1,400,0,100;skyguard,1,860,856,1,400,0,100;thunderhead,1,866,872,1,400,0,100" "4,886,858,58,camera-airship,-2.5,-6,48" 1600x900 --countries=russia,usa "--map=Storm Coast" --aim=20 --quality=High --level=0 --tide=40 --sun=17,-110,ffd2a0,3.4,1d4a74,e9b98c
+design/shots/isle-rises.jpg | isle sea | isle-rises | <stage> "" "165,@isle,0,270,isle-rises,0.5,9,46" 1600x900 --isle --quality=High --aim=26 --tide=200 --sun=32,40,fff0d8,3.2,2c5f92,cfe0e6
+design/shots/rivals-page.jpg | menus | rivals | PARTS=rivals <screens>
+
+[For those who build the game]
+design/art/battle-rising-tide.jpg | stays | a sketch that set the look, no picture of the game
+design/art/battle-flood.jpg | stays | a sketch that set the look, no picture of the game
+design/icon/*.png | stays | the icon
+design/shots/base-ebb.jpg | land sea units | base-ebb | <stage> "harbour-command,0,206,336;fusion-plant,0,184,322;fusion-plant,0,180,338;war-hangar,0,206,364;barracks,0,230,346;airfield,0,178,360;brine-extractor,0,250,290;naval-yard,0,196,262;halberd,0,232,322,3;mule,0,240,330,2;gold-runner,0,220,318" "3,212,318,205,base-ebb" 1600x900 --calm --quality=High --level=0 --tide=40
+design/shots/base-flood.jpg | land sea units | base-flood | <stage> "harbour-command,0,206,336;fusion-plant,0,184,322;fusion-plant,0,180,338;war-hangar,0,206,364;barracks,0,230,346;airfield,0,178,360;brine-extractor,0,250,290;naval-yard,0,196,262;halberd,0,232,322,3;mule,0,240,330,2;gold-runner,0,220,318;lamplighter,0,220,240,2" "3,212,318,205,base-flood" 1600x900 --calm --quality=High --level=3 --tide=285
+design/shots/hidden.jpg | panels land units | place | PARTS=place <screens>
+design/shots/start.jpg | menus | start | PARTS=start <screens>
+design/shots/countries.jpg | units land | countries | <stage> "halberd,1,276,262,1,100,0,200;panther,1,286,274,1,100,0,200;mule,0,240,246,1,100,0,20;bulwark,0,248,238,1,100,0,20;bulwark,0,236,258,1,100,0,20;halberd,1,292,262,1,100,0,200" "2.2,262,256,85,countries" 1600x900 --countries=egypt,france --quality=High --level=0 --tide=40
+design/shots/launch.jpg | units fire | strike-00.5 | xvfb-run -a -s "-screen 0 1600x900x24" timeout -k 5 900 $GODOT --path game --audio-driver Dummy --fixed-fps 15 --rendering-method forward_plus --windowed --resolution 1600x900 -- --showcase={to} --only=strike --ages=0.5 --source --zoom=85 --quality=High
+design/shots/nuclear.jpg | units fire | 01 | <row> --moment=strike:missile-silo --seed=4 --ages=0.5,1.2,3
+design/shots/weapons.jpg | units fire | strike-orbital-hammer:0.3+strike-strike-submarine:0.3+strike-thunder-gun:0.3+strike-monsoon:0.3+strike-sunflower:0.3/strike-tsar-bomb:0.3+strike-dragon-rain:0.3+strike-high-dam:0.3+strike-ash-storm:0.3+strike-thousand-wings:0.3 | cp wiki/images/strike-*.webp {to}
+design/shots/base.jpg | panels units land | base | PARTS=base <screens>
+design/shots/record-page.jpg | menus | record | PARTS=record <screens>
+design/shots/medals-page.jpg | menus | medals | PARTS=medals <screens>
+
+[The armoury]
+design/shots/ARMOURY-hall.jpg | armoury models | hall | FPS=5 tools/armoury.sh {to} "wait=3;shot=hall" 1600x900 --quality=High
+design/shots/ARMOURY-near.jpg | armoury models | near | FPS=5 tools/armoury.sh {to} "piece=halberd;wait=4;shot=near" 1600x900 --quality=High
+design/shots/ARMOURY-range.jpg | armoury models | range | FPS=5 tools/armoury.sh {to} "piece=bulwark;wait=1;try;wait=4;shot=range" 1600x900 --quality=High
+
+[The camera]
+design/shots/camera-giant.jpg | units land sea | camera-giant | <stage> "domna,0,262,262,1,100,1,200;halberd,1,236,252,1,300,0,20;halberd,1,240,266,1,300,0,20;kestrel,1,250,250,2,300,0,20" "16,@0,0,85,camera-giant,2.35,5,46" 1600x900 --quality=High --stand --aim=24 --level=0 --tide=40 --sun=9,-60,ffc890,4.2,1d4a84,f0b08c
+design/shots/camera-army.jpg | units land | camera-army | <stage> "volt-trooper,0,262,262,7,100,0,20;conscripts,0,270,268,8,100,0,20;grenadiers,0,256,270,6,100,0,20" "1,264,266,20,camera-army,1.4,6,44" 1600x900 --calm --quality=High --aim=+1.6 --level=0 --tide=40 --sun=14,-40,ffd2a0,3.6,1d4a74,e9b98c
+design/shots/camera-rain.jpg | units land | camera-rain | <stage> "domna,0,262,262,1,100,1,200;riflemen,1,244,254,4,300,0,20" "16,@0,0,88,camera-rain,2.0,7,46" 1600x900 --quality=High --stand --aim=22 --level=0 --tide=40 --weather=Rain:60
+design/shots/camera-night.jpg | units land | camera-night | <stage> "bastion,0,200,330;heat-plant,0,224,322;foundry,0,180,316;storm-coil,0,214,346;bulwark,0,232,340,2" "3,204,334,75,camera-night,0.6,10,46" 1600x900 --calm --quality=High --aim=+7 --day=Night --level=0 --tide=40
+design/shots/camera-snow.jpg | units land | camera-snow | <stage> "volt-trooper,0,262,262,3,100,0,20;conscripts,0,268,268,4,100,0,20" "1,264,264,13,camera-snow,1.4,6,44" 1600x900 --calm --quality=High --aim=+1.6 --level=0 --tide=40 --weather=Snow:60
+design/shots/camera-row.jpg | units land panels | row | echo "row tick=14700 at=1620,1220 from=200 far=60 high=9 up=8 lens=40 look=1 signs open=Look" > {to}/list; tools/photo.sh "$(tools/tape.sh storm)" {to}/list {to} 1600x900 --quality=High
+
+[Powers, plans and allies]
+design/shots/POINT-15-choose.jpg | panels units land | choose | <stage> "halberd,0,276,268,1,70,0,200;halberd,0,284,276,1,60,0,200;halberd,0,268,276,1,80,0,200;halberd,0,276,286,1,50,0,200;missile-team,0,266,266,1,100,0,200;bulwark,1,234,246,1,100,0,20;bulwark,1,230,258,1,100,0,20;mule,1,240,238,1,100,0,20" "4,262,264,110,choose" 1600x900 --stand --panels --powers --open --earned=14 --quality=High --level=0 --tide=40
+design/shots/POINT-15-fight.jpg | panels units land fire | fight | <stage> "halberd,0,276,268,1,70,0,200;halberd,0,284,276,1,60,0,200;halberd,0,268,276,1,80,0,200;halberd,0,276,286,1,50,0,200;missile-team,0,266,266,1,100,0,200;bulwark,1,234,246,1,100,0,20;bulwark,1,230,258,1,100,0,20;mule,1,240,238,1,100,0,20" "7,258,262,120,fight" 1600x900 --stand --panels --powers --open --earned=40 "--uses=Repair,0,276,274,3;Smoke,0,248,254,2;Dark,0,232,248,3" --quality=High --level=0 --tide=40
+design/shots/POINT-15-held.jpg | panels units land sea | held | <stage> "halberd,0,262,262,3,100,0,200;mule,0,256,274,2,100,0,200;lamplighter,1,190,246,1,100,0,20" "5,236,258,150,held" 1600x900 --calm --panels --powers --open --earned=120 "--uses=Hold,0,236,258,2" --quality=High --tide=200
+design/shots/POINT-33-asks.jpg | panels units land | allies-asks | PARTS=allies <screens>
+design/shots/POINT-33-coming.jpg | panels units land | allies-coming | PARTS=allies <screens>
+design/shots/POINT-33-there.jpg | panels units land | allies-there | PARTS=allies <screens>
+design/shots/plan-arrow.jpg | panels units land | plan-arrow | PARTS="plan plan-loading plan-snow" <screens>
+design/shots/plan-moment.jpg | panels units land | plan-moment | PARTS="plan plan-loading plan-snow" <screens>
+design/shots/plan-ring.jpg | panels units land | plan-ring | PARTS="plan plan-loading plan-snow" <screens>
+design/shots/plan-snow.jpg | panels units land | plan-snow | PARTS="plan plan-loading plan-snow" <screens>
+design/shots/plan-loading.jpg | menus | plan-loading | PARTS="plan plan-loading plan-snow" <screens>
+design/shots/place-and-colour-setup.jpg | menus | start-all | PARTS=start-all <screens>
+design/shots/place-and-colour-battle.jpg | panels units land | colours-usual | PARTS=colours <screens>
+design/shots/place-and-colour-switch.jpg | panels units land | colours-usual-plain | PARTS=colours <screens>
+
+[Menus]
+design/shots/rivals-loading.jpg | menus | loading-rival | PARTS=loading-rival <screens>
+design/shots/rivals-page-arabic.jpg | menus | rivals-revenge | PARTS=rivals-revenge <screens> --language=ar
+design/shots/rivals-result.jpg | menus | rival-won | PARTS=rival-won <screens>
+design/shots/evenings-rivals.jpg | menus | rivals | PARTS=rivals <screens>
+design/shots/ten-countries-rivals.jpg | menus | rivals-new | PARTS=rivals-new <screens>
+design/shots/ten-countries-now.jpg | menus | start-country | PARTS=start-country <screens>
+design/shots/ten-countries-armies.jpg | menuart | army-usa:0.62+army-france:0.62/army-germany:0.62+army-pakistan:0.62/army-ukraine:0.62+army-russia:0.62/army-china:0.62+army-egypt:0.62/army-north-korea:0.62+army-iran:0.62 | cp game/assets/menu/army-*.webp {to}
+design/shots/evenings-war.jpg | coast menus | coast-attack | PARTS=coast-attack <screens>
+design/shots/whole-war-last.jpg | coast menus | coast-last | PARTS=coast-last <screens>
+design/shots/whole-war-won.jpg | coast menus | coast-end | PARTS=coast-end <screens>
+design/shots/tidy-last-page.jpg | coast menus | coast-end | PARTS=coast-end <screens>
+design/shots/sharp-new.jpg | menus | sharp-new | PARTS=sharp-new <screens>
+design/shots/sharp-battle.jpg | panels units sea | sharp-begin | PARTS=sharp-battle,sharp-won <screens> --battle=reef
+design/shots/sharp-won.jpg | menus | sharp-won | PARTS=sharp-battle,sharp-won <screens> --battle=reef
+design/shots/survival-together-table.jpg | menus | together-survival | PARTS=together-survival <screens>
+design/shots/own-coast-page.jpg | menus maps | own | PARTS=own <screens>
+docs/controls/arabic.jpg | menus | pad | PARTS=pad <screens> --language=ar
+docs/controls/settings.jpg | menus | pad:0.6+pad-buttons:0.6/pad-actions:0.6+mouse:0.6 | PARTS=pad,pad-buttons,pad-actions,mouse <screens>
+docs/faces/commanders.jpg | faces | faces | PARTS=faces <screens>
+design/shots/station-twelve-covers.jpg | menuart | mission-xii1:0.48+mission-xii2:0.48+mission-xii3:0.48/mission-xii4:0.48+mission-xii5:0.48+campaign-xii:0.48 | cp game/assets/menu/*xii*.webp {to}
+design/shots/station-twelve-faces.jpg | stays | the faces of the story have not changed since
+
+[Survival and the walking island]
+design/shots/survival-break.jpg | panels units land | break | <stage> "" "100,0,0,170,break" 1600x900 --survival --panels --quality=High
+design/shots/survival-great-wave.jpg | stays | a moment of a match of the tenth wave: a new one needs such a match
+design/shots/survival-together-break.jpg | panels units land | shared-break | PARTS=shared <screens>
+design/shots/survival-together-side.jpg | panels units land | shared-ground | PARTS=shared <screens>
+design/shots/survival-together-host.jpg | panels units land | host-400 | AT=400 tools/together.sh {to} 1600x900 --waves=Medium --plan --quality=High
+design/shots/survival-together-guest.jpg | panels units land | join-400 | AT=400 tools/together.sh {to} 1600x900 --waves=Medium --plan --quality=High
+design/shots/evenings-wave.jpg | stays | the words of a beaten wave, from an evening that was played
+design/shots/isle-kneels.jpg | isle panels sea | isle-kneels | PARTS=isle <screens>
+design/shots/isle-film.jpg | isle sea film | sheet | tools/film.sh "$(tools/tape.sh isle 1v1 Medium isle from=8 minutes=30)" {to}
+design/shots/island-idea-*.jpg | stays | the three sketches that were compared before it was made
+
+[The power bar]
+design/shots/power-bar-states.jpg | panels units | power-1-enough@0.78,0,0.22,1+power-2-takes@0.78,0,0.22,1+power-3-gives@0.78,0,0.22,1+power-4-near@0.78,0,0.22,1+power-5-low@0.78,0,0.22,1+power-6-dark@0.78,0,0.22,1 | PARTS=power <screens>
+design/shots/power-bar-arabic.jpg | panels units | power-4-near-night@0,0,0.28,1 | PARTS=power-night tools/screens.sh {to} 1280x720 --quality=High --language=ar --set=InterfaceSize:4
+design/shots/power-bar-drafts.jpg | stays | the three designs that were compared
+
+[Things break]
+design/shots/destruction-buildings.jpg | units fire land | a:0.5+b:0.5+c:0.5/d:0.5+e:0.5+f:0.5 | <stage> "bastion,1,176,318;heat-plant,1,200,316;foundry,1,226,318;harbour-command,0,206,352" "1.4,203,330,105,a;2.2,203,330,105,b;3.2,203,330,105,c;5,203,330,105,d;8,203,330,105,e;12,203,330,105,f" 1280x720 --calm --quality=High --level=0 --tide=40 "--wreck=1,0;1,1;1,2"
+design/shots/destruction-wounds.jpg | units fire land | a:0.5+b:0.5+c:0.5/d:0.5+e:0.5+f:0.5 | <stage> "bastion,1,190,320;foundry,1,220,320;harbour-command,0,206,352" "2,205,332,90,a;5,205,332,90,b;7,205,332,90,c;8.4,205,332,90,d;9.5,205,332,90,e;13,205,332,90,f" 1280x720 --calm --quality=High --level=0 --tide=40 "--wreck=1,0,40;1,1,40;4,0,40;4,1,40;8,0;8,1"
+design/shots/destruction-vehicles.jpg | units fire land | a:0.5+b:0.5+c:0.5/d:0.5+e:0.5+f:0.5 | <stage> "bulwark,1,186,330;furnace,1,196,322;gold-crawler,1,206,330;mule,1,216,322;boar,1,198,342;hornets,1,214,342;halberd,0,226,336" "1.3,204,334,75,a;1.8,204,334,75,b;2.6,204,334,75,c;4,204,334,75,d;7,204,334,75,e;12,204,334,75,f" 1280x720 --calm --quality=High --level=0 --tide=40 "--wreck=1,0;1,1;1,2;1,3;1,4;1,5"
+design/shots/destruction-ships.jpg | units fire land | a:0.5+b:0.5+c:0.5/d:0.5+e:0.5+f:0.5 | <stage> "pike,1,160,240;splinter,1,176,226;groundswell,1,192,244;oxcart,1,172,254;bristler,1,196,226" "1.3,178,240,95,a;2,178,240,95,b;3.5,178,240,95,c;6,178,240,95,d;9,178,240,95,e;14,178,240,95,f" 1280x720 --calm --quality=High --level=3 --tide=285 "--wreck=1,0;1,1;1,2;1,3;1,4"
+design/shots/destruction-new-models.jpg | units fire land | a:0.5+b:0.5+c:0.5/d:0.5+e:0.5+f:0.5 | <stage> "noonday,1,160,240;black-ice,1,176,226;lenj,1,192,244;saltkeep,1,172,254;ninelink,1,196,226" "1.3,178,240,95,a;2,178,240,95,b;3.5,178,240,95,c;6,178,240,95,d;9,178,240,95,e;14,178,240,95,f" 1280x720 --calm --quality=High --level=3 --tide=285 "--wreck=1,0;1,1;1,2;1,3;1,4"
+design/shots/destruction-docks.jpg | units fire land | a:0.5+b:0.5+c:0.5/d:0.5+e:0.5+f:0.5 | <stage> "deep-cradle,0,185,325;casting-pit,1,225,325" "0.8,205,330,110,a;1.5,205,330,110,b;3,205,330,110,c;5,205,330,110,d;8,205,330,110,e;13,205,330,110,f" 1280x720 --calm --quality=High --level=0 --tide=40 --giants --grown=60 "--wreck=1,0;1,1"
+design/shots/destruction-battle.jpg | units fire land | a | <stage> "bulwark,1,300,300,5;mule,1,306,290,4;conscripts,1,296,308,5;halberd,0,262,276,5;thunderhead,0,254,268,3;riflemen,0,258,286,5" "5,280,288,150,a" 1600x900 --quality=High --level=0 --tide=40
+design/shots/destruction-nuclear.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <film> --weapon=missile-silo "--map=Storm Coast" --ages=0.3,1.2,3,6,12,25 --day=Night
+design/shots/destruction-beam.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <film> --weapon=orbital-hammer "--map=Storm Coast" --ages=0.3,1.5,3,5,8,14
+design/shots/destruction-wave.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <film> --weapon=high-dam "--map=Storm Coast" --ages=1,2.5,4,6,9,14
+design/shots/destruction-bridge.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <film> --bridge=0 "--map=Storm Coast" --ages=0.2,1,2,4,7,12
+design/shots/destruction-houses.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <film> --houses=8 "--map=Storm Coast" --ages=0.3,1.5,3,5,8,14
+design/shots/destruction-splash.jpg | units fire sea | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <row> --moment=felled:longlight --ages=-1,3,7,8.1,9.5,13
+design/shots/destruction-*.jpg | units fire land | {name} | by hand
+
+[Wild land, ground and sea]
+design/shots/wild-volcano-1-smoke.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,30,110
+design/shots/wild-volcano-2-wakes.jpg | land sea fire | 01 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,30,110
+design/shots/wild-volcano-3-sea.jpg | land sea fire | 02 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,30,110
+design/shots/wild-volcano-4-new-ground.jpg | land sea fire | 03 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,30,110
+design/shots/wild-rockfall.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Northern Fjords" --minute=10 --ages=3,60
+design/shots/wild-rockfall-after.jpg | land sea fire | 01 | <row> --moment=wild:0 "--map=Northern Fjords" --minute=10 --ages=3,60
+design/shots/wild-whirlwind.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Coral Isles" --minute=10 --blow=20 --ages=0
+design/shots/wild-sand.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Salt Coast" --minute=10 --blow=40 --ages=0
+design/shots/wild-ghost-ship.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Storm Coast" --minute=10 --blow=86 --ages=-20,12
+design/shots/wild-ghost-ship-ashore.jpg | land sea fire | 01 | <row> --moment=wild:0 "--map=Storm Coast" --minute=10 --blow=86 --ages=-20,12
+design/shots/wild-forest-fire.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Amber Estuary" --minute=10 --ages=25
+design/shots/wild-great-delta.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Great Delta" --minute=10 --blow=20 --ages=0
+design/shots/wild-new-coast.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=New Coast 1.7" --minute=10 --ages=6
+design/shots/wild-*.jpg | land sea fire | {name} | by hand
+design/shots/nature-usual.jpg | land units | nature-usual | <look> "9000,1390,475,150,nature-usual" 1600x900 "--map=Great Delta" --teams=1v1 --meet --quality=High
+design/shots/nature-small.jpg | land | wood:0.6+rocks:0.6 | <look> "40,1215,475,38,wood" 1600x900 "--map=Great Delta" --quality=High; <look> "40,1100,130,38,rocks" 1600x900 "--map=Storm Coast" --quality=High
+design/shots/nature-weather.jpg | land units | white:0.6+fjord:0.6 | <look> "1500,250,220,150,white" 1600x900 "--map=White Sea" --quality=High; <look> "1500,565,1391,150,fjord" 1600x900 "--map=Northern Fjords" --quality=High
+design/shots/under-sea-attack.jpg | sea units | attack | by hand: tools/under.sh with --units and --wreck, see under-sea.md
+design/shots/under-sea-floor.jpg | sea units | floor | by hand: tools/under.sh, see under-sea.md
+design/shots/under-sea-*.jpg | sea units | {name} | by hand
+design/shots/places-to-capture.jpg | land units | a:0.6+b:0.6/c:0.6+d:0.6/e:0.6+f:0.6 | by hand: tools/look.sh with --places; --home=yes of tools/stage.sh says where they are
+design/shots/places-fortress.jpg | panels units land | fortress | by hand: tools/look.sh --places --hud
+design/shots/station-twelve-low-water.jpg | land sea | low | <sea> "20,620,560,205,low" 1600x900 "--map=Sunken Harbour" --quality=High
+design/shots/station-twelve-rising.jpg | land sea | rising | <sea> "215,620,560,205,rising" 1600x900 "--map=Sunken Harbour" --quality=High
+
+[Coasts]
+design/shots/bay-of-the-mount.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6/low2:0.6+high2:0.6 | <sea> "20,330,250,205,low0;20,330,474,205,low1;20,109,322,205,low2;320,330,250,205,high0;320,330,474,205,high1;320,109,322,205,high2" 1600x900 "--map=Bay of the Mount" --quality=High
+design/shots/big-maps-coral.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6/low2:0.6+high2:0.6 | <sea> "20,1009,913,205,low0;20,1411,1221,205,low1;20,900,1180,205,low2;320,1009,913,205,high0;320,1411,1221,205,high1;320,900,1180,205,high2" 1600x900 "--map=Coral Isles" --quality=High
+design/shots/big-maps-ember.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6/low2:0.6+high2:0.6 | <sea> "20,1003,991,205,low0;20,1285,739,205,low1;20,560,420,205,low2;320,1003,991,205,high0;320,1285,739,205,high1;320,560,420,205,high2" 1600x900 "--map=Ember Island" --quality=High
+design/shots/big-maps-estuary.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6/low2:0.6+high2:0.6 | <sea> "20,983,963,205,low0;20,549,1047,205,low1;20,1499,890,205,low2;320,983,963,205,high0;320,549,1047,205,high1;320,1499,890,205,high2" 1600x900 "--map=Amber Estuary" --quality=High
+design/shots/big-maps-fjords.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6/low2:0.6+high2:0.6 | <sea> "20,947,857,205,low0;20,303,695,205,low1;20,1701,929,205,low2;320,947,857,205,high0;320,303,695,205,high1;320,1701,929,205,high2" 1600x900 "--map=Northern Fjords" --quality=High
+design/shots/big-maps-great-delta.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6/low2:0.6+high2:0.6 | <sea> "20,989,801,205,low0;20,393,335,205,low1;20,660,1106,205,low2;320,989,801,205,high0;320,393,335,205,high1;320,660,1106,205,high2" 1600x900 "--map=Great Delta" --quality=High
+design/shots/big-maps-salt-coast.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6/low2:0.6+high2:0.6 | <sea> "20,981,937,205,low0;20,715,431,205,low1;20,1235,1529,205,low2;320,981,937,205,high0;320,715,431,205,high1;320,1235,1529,205,high2" 1600x900 "--map=Salt Coast" --quality=High
+design/shots/big-maps-storm-coast.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6/low2:0.6+high2:0.6 | <sea> "20,943,973,205,low0;20,827,553,205,low1;20,1090,1350,205,low2;320,943,973,205,high0;320,827,553,205,high1;320,1090,1350,205,high2" 1600x900 "--map=Storm Coast" --quality=High
+design/shots/big-maps-ember-night.jpg | land | crater:0.6+pearl:0.6 | <sea> "20,1003,991,205,crater" 1600x900 "--map=Ember Island" --night --quality=High; <sea> "20,1009,913,205,pearl" 1600x900 "--map=Coral Isles" --night --quality=High
+design/shots/big-maps-estuary-night.jpg | land | yard:0.6+ice:0.6 | <sea> "20,983,963,205,yard;22,549,1047,205,ice" 1600x900 "--map=Amber Estuary" --night --quality=High
+design/shots/big-maps-*.jpg | land sea | {name} | by hand
+design/shots/nile-delta.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6/low2:0.6+high2:0.6 | <sea> "20,238,334,205,low0;20,326,524,205,low1;20,400,342,205,low2;320,238,334,205,high0;320,326,524,205,high1;320,400,342,205,high2" 1600x900 "--map=Nile Delta" --quality=High
+design/shots/malacca.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6 | <sea> "20,320,280,205,low0;20,136,330,205,low1;320,320,280,205,high0;320,136,330,205,high1" 1600x900 "--map=Strait of Malacca" --quality=High
+design/shots/white-sea.jpg | land sea | ebb:0.6+cracks:0.6/breaks:0.6+flood:0.6 | <sea> "20,320,290,205,ebb;160,320,290,205,cracks;190,320,290,205,breaks;320,320,290,205,flood" 1600x900 "--map=White Sea" --quality=High
+design/shots/fair-starts-fjords.jpg | land sea | low0:0.6+high0:0.6 | <sea> "20,823,277,205,low0;320,823,277,205,high0" 1600x900 "--map=Northern Fjords" --quality=High
+design/shots/POINT-32-storm-near.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6/low2:0.6+high2:0.6 | <sea> "20,1427,475,205,low0;20,1315,811,205,low1;20,1631,937,205,low2;320,1427,475,205,high0;320,1315,811,205,high1;320,1631,937,205,high2" 1600x900 "--map=Storm Coast" --quality=High
+design/shots/new-coast-isles.jpg | land sea | isles | <sea> "20,700,600,330,isles" 1600x900 "--map=New Coast 1.24" --quality=High
+design/shots/new-coast-plans.jpg | stays | the coasts as the tool for new land paints them, and that paints them the same today
+design/shots/own-coast-first.jpg | stays | strokes on paper and the plan of the coast: painted the same today
+design/shots/own-coast-repair.jpg | stays | two plans of a coast: painted the same today
+design/shots/own-coast-3-battle.jpg | land units | battle | by hand: tools/look.sh with --map= and the code of an own coast
+
+[Soldiers at work]
+design/shots/39-battle.jpg | stays | a pull request links it by the name of a branch
+design/shots/39-*.jpg | units land | {id} | SIZE=400x400 tools/strips.sh {to} {id} --count=8 --quality=High
+
+[Ships and fleets]
+design/shots/fleet-night.jpg | sea units | fleet-night | <stage> "saltkeep,0,196,246,1,300,0,200;hearthlight,0,170,232,1,300,0,200;black-ice,0,214,226,1,300,0,200;noonday,0,184,214,1,300,0,200;lamplighter,0,160,256,1,300,0,200;splinter,1,76,196,1,300,0,20;splinter,1,84,216,1,300,0,20" "7,150,226,115,fleet-night" 1600x900 --quality=High --day=Night --level=3 --tide=285
+design/shots/sea-power-hand.jpg | stays | the diary of a match that was played by hand
+design/shots/sea-power-landing.jpg | stays | the diary of one match, with its seed
+design/shots/sea-power-reach.jpg | stays | the diary of a match that was played by hand
+design/shots/sea-power-arrival.jpg | panels | arrival | by hand: choose warships and point at water far away, then cut the clock out
+design/shots/sea-power-hits.jpg | units fire sea | a:0.4+b:0.4+c:0.4/d:0.4+e:0.4+f:0.4 | <stage> "foundry,1,216,300,1,60;lamplighter,0,176,262,1,100,0,40;lamplighter,0,190,248,1,100,0,40" "2,206,288,70,a;2.6,206,288,70,b;3.2,206,288,70,c;4,206,288,70,d;5,206,288,70,e;7,206,288,70,f" 1600x900 --quality=High --level=3 --tide=285
+design/shots/sea-power-*.jpg | units sea land fire | {name} | by hand
+
+[Shots, stories and other pages]
+design/shots/firepower-families.jpg | fire units | families | by hand: tools/range.py, and four of its sheets one below the other
+design/shots/spies-models.jpg | units | a+b | <stage> "understudy,0,250,240,1,100,0,55;codebreaker,1,262,262,1,100,0,55" "1,@0,0,10,a,-0.75,7,40;1.2,@1,0,10,b,-0.75,7,40" 960x900 --calm --aim=1.5 --quality=High --level=0 --tide=40 <day>
+design/shots/spies-power.jpg | units | power | by hand: a match with a spy at the door of a building
+design/shots/spies-slip.jpg | units | slip | by hand: a match with a spy at the door of a building
+design/shots/spies-watched.jpg | units | watched | by hand: a match with a spy at the door of a building
+design/shots/spies-*.jpg | units | {name} | by hand
+design/shots/mission-pace-arms.jpg | panels units land | arms | <look> "3000,820,790,150,arms" 1600x900 --mission=nine4 --hud --fog --quality=High
+design/shots/mission-pace-mount.jpg | panels units land | mount | <look> "5000,300,280,205,mount" 1600x900 --mission=nine1 --hud --fog --quality=High
+design/shots/mission-pace-parcel.jpg | panels units land | parcel | <look> "60,1173,690,150,parcel" 1600x900 --mission=ten1 --hud --fog --quality=High
+design/shots/mission-pace-shift.jpg | panels units land | shift | <look> "5200,1004,905,205,shift" 1600x900 --mission=nine5 --hud --fog --quality=High
+design/shots/mission-pace-*.jpg | panels units land | {name} | by hand
+design/shots/story-lost.jpg | menus maps | page-turn | tools/story.sh {to} "--tape=$(tools/tape.sh lost 1v1 Admiral from=11 "map=Amber Estuary" minutes=30 countries=egypt,russia first=Easy)" --story-at=turn
+design/shots/story-run.jpg | menus maps | story-0003:0.4+story-0006:0.4+story-0010:0.4/story-0013:0.4+story-0016:0.4+story-0019:0.4 | tools/story.sh {to} "--tape=$(tools/tape.sh lost 1v1 Admiral from=11 "map=Amber Estuary" minutes=30 countries=egypt,russia first=Easy)" --alone --story-at=3,6,10,13,16,19
+design/shots/story-sides.jpg | menus maps | page-turn | tools/story.sh {to} "--tape=$(tools/tape.sh sides 1v1v1 Hard from=5 "map=Storm Coast" minutes=35 countries=germany,russia,usa)" --story-at=turn
+design/shots/story-*.jpg | menus | {name} | by hand
+design/shots/35-film-giant.jpg | film units | sheet | tools/film.sh "$(tools/tape.sh storm)" {to}
+design/shots/arabic-together.jpg | panels units land | host-400:0.6+join-400:0.6 | AT=400 tools/together.sh {to} 1600x900 --teams=1v1 --robots --language=ar --quality=High
+design/shots/whole-war-battle.jpg | stays | the diary of a war that was played
+design/shots/whole-war-yours.jpg | stays | the diary of a war that was played
+design/shots/tidy-downfall.jpg | stays | the end of a war that a tool prepared for 0.27
+design/shots/wiki-page.jpg | wikipage | page | python3 tools/wiki_page.py Halberd {to}/page.png 1900
+design/shots/wiki-coast.jpg | wikipage | page | python3 tools/wiki_page.py Great-Delta {to}/page.png 1100
+design/shots/wiki-*.jpg | shots | {name} | by hand
+
+[Comparisons, judges' sheets and faults: they stay]
+design/shots/arabic-*.jpg | stays | before and after, of the day when it was changed
+design/shots/alive-*.jpg | stays | before and now, of December 31, 2026
+design/shots/arrive-*.jpg | stays | before and after a repair
+design/shots/clever-*.jpg | stays | moments of matches that were measured on that day
+design/shots/close-ups-*.jpg | stays | before and after the ten worst from near
+design/shots/drills-*.jpg | stays | plans out of a measurement, before and now
+design/shots/evening3*.jpg | stays | what was found in evenings that were played: faults and their repair
+design/shots/first-hour-*.jpg | stays | what a stranger saw in the first hour, then and after the repair
+design/shots/second-stranger-*.jpg | stays | what a stranger saw on that day
+design/shots/third-stranger-*.jpg | stays | what a stranger saw on that day
+design/shots/fourth-stranger-*.jpg | stays | what two strangers saw on that day
+design/shots/great-*.jpg | stays | the sheets of the judge, before and after
+design/shots/hits-*.jpg | stays | the rounds of the judge
+design/shots/look-*.jpg | stays | the rounds of the judge, and before and after
+design/shots/light-*.jpg | stays | a comparison of ways to draw
+design/shots/firepower-*.jpg | stays | before and after
+design/shots/fleet-before-after.jpg | stays | before and after
+design/shots/interface-*.jpg | stays | before and after
+design/shots/middle-*.jpg | stays | before, and what the repair looked like
+design/shots/drafts-0.22.jpg | stays | two versions between which a judge chose
+design/shots/round-*.jpg | stays | the rounds of the judge
+design/shots/ways-to-play-0.24.jpg | stays | the way of the first screen in 0.24
+design/shots/nature-before-after.jpg | stays | before and after
+design/shots/player-base-*.jpg | stays | a fault and its repair
+design/shots/set-up-short-en.jpg | stays | before and after
+design/shots/ten-countries-before.jpg | stays | before
+design/shots/ten-countries-companies.jpg | stays | before and after
+design/shots/tidy-*.jpg | stays | see tidy.md
+design/shots/veteran-*.jpg | stays | what a player who knows such games saw, before and after
+design/shots/weight-*.jpg | stays | before and after
+design/shots/POINT-27-weapons.jpg | stays | before and after
+design/shots/battle-music-line.jpg | stays | a drawing of a measurement
+design/shots/own-sounds.jpg | stays | sounds as pictures
+design/shots/download/* | stays | measurements, before and now
+design/shots/trailer-sheet.jpg | stays | the trailer as it is: a new one gets a new sheet
+docs/long-run/* | stays | before and now, of the thread that changed it, and the sheets of its judge
+docs/ui-review/* | stays | before and after the first review of the screens: the page links the folder
+
+[The wiki]
+wiki/images/card-*.webp | card | own | python3 tools/wiki.py
+wiki/images/army-*.webp | art | own | python3 tools/wiki.py
+wiki/images/mission-*.webp | art | own | python3 tools/wiki.py
+wiki/images/rule-*.webp | art | own | python3 tools/wiki.py
+wiki/images/tide-*.webp | art | own | python3 tools/wiki.py
+wiki/images/home.webp | art | own | python3 tools/wiki.py
+wiki/images/defeat.webp | art | own | python3 tools/wiki.py
+wiki/images/commander-*.webp | faces | own | python3 tools/wiki.py
+wiki/images/shot-*.jpg | shot | own | python3 tools/wiki.py
+wiki/images/flag-*.webp | stays | a flag
+wiki/images/first.jpg | stays | the first drafts of the wiki, for whoever works on it
+wiki/images/plan-*.webp | form | own | python3 tools/wiki_draw.py {id}
+wiki/images/near-*.webp | one | own | python3 tools/wiki_photos.py {id} --near
+wiki/images/battle-*.webp | one fire | own | python3 tools/wiki_photos.py {id} --battle
+wiki/images/coast-*.webp | coastmap | own | python3 tools/wiki_maps.py
+wiki/images/strike-*.webp | fire units | own | python3 tools/wiki_moments.py {name} --jobs=1
+wiki/images/giant-*.webp | fire units | own | python3 tools/wiki_moments.py {name} --jobs=1
+wiki/images/scene-*.webp | fire units | own | python3 tools/wiki_moments.py {name} --jobs=1

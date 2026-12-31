@@ -61,8 +61,8 @@ public partial class Battle
             LightIsle(night, level);
             foreach ((Vector3 place, float reach, bool beacon, int house) in _homes)
             {
-                if (house >= 0 && house < _houseFell.Length && _houseFell[house] || !beacon && (_life?.IsDarkAt(place) == true || Sleeps(place))) continue;
-                if (!night.Shows(place, beacon ? 130 : reach) || Fog != null && Fog.FoundAt(place) < 0.6f) continue;
+                if (house >= 0 && house < _houseFell.Length && _houseFell[house] || !beacon && (_life?.IsDarkAt(place) == true || Sleeps(place) || _blackouts.Count > 0 && IsOut(place))) continue;
+                if (!night.Shows(place, beacon ? 130 : reach) || Fog != null && !Fog.Bares(place)) continue;
                 if (beacon) Turn(night, place + Vector3.Up * 19, now * 0.55f + place.X, 120, level); else night.Glow(place, reach, Warm * 0.40f);
             }
             foreach (LampModel lamp in _lampPosts.Values)
@@ -77,12 +77,13 @@ public partial class Battle
             // The harbour lies in the colour of its holder. Everybody knows where it is, so no fog hides it.
             foreach (HarbourMark mark in _harbours)
                 if (mark.Shines is { } colour && night.Shows(mark.Position, 60)) { night.Glow(mark.Position, 55, colour * 0.42f); night.Glow(mark.Position, 18, colour * 0.5f); }
-            for (int v = 0; v < _vents.Length; v++) if (Fog == null || Fog.FoundAt(VentPlace(v)) > 0.6f) night.Glow(VentPlace(v), 15, Steam * 0.55f);
+            for (int v = 0; v < _vents.Length; v++) if (Fog == null || Fog.Bares(VentPlace(v))) night.Glow(VentPlace(v), 15, Steam * 0.55f);
             foreach ((_, Vector3 place, double born, float burns, float radius, _) in _flares)
                 if (_clock - born is var age && age > FlareRises && age < burns) night.Glow(place, radius * 1.7f, new Color(1f, 0.90f, 0.70f) * (1.1f * Math.Min(1, (burns - (float)age) / 1.5f)));
             foreach ((UnitType type, Vector3 place, double born) in _ruins) night.Glow(place, 14 + type.Wide * 2, Steam * (0.8f * (1 - (float)(_clock - born) / 18) * (0.85f + 0.15f * Mathf.Sin(now * 13 + place.X))));
             _effects.Shine(night);
             _plumes.Shine(night);
+            LightEmbers(night);
         }
         night.End();
         _lamps.End();
@@ -104,11 +105,13 @@ public partial class Battle
         int target = Now.Aim[i];
         (float high, float outward) = _buildings.LampOf(type);
         bool aims = target >= 0 && target < Now.Count && Now.Alive[target];
+        (Vector3 At, float Way)? own = type.Role is Role.Turret or Role.AntiAir or Role.Defence ? _buildings.LightOn(i, type) : null;
         for (int n = 0; n < (type.Role == Role.Command && !aims ? 2 : 1); n++)
         {
-            float heading = aims ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : i * 2.4f + n * Mathf.Pi + 1.1f * Mathf.Sin(now * 0.33f + i * 1.7f + n), far = aims ? Math.Min(90, place.DistanceTo(Now.Place[target]) + 14) : 46 + 6 * Mathf.Sin(now * 0.21f + i);
+            float heading = aims ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : own is { } mounted ? mounted.Way + 0.12f * Mathf.Sin(now * 0.4f + i) : i * 2.4f + n * Mathf.Pi + 1.1f * Mathf.Sin(now * 0.33f + i * 1.7f + n), far = aims ? Math.Min(90, place.DistanceTo(Now.Place[target]) + 14) : 46 + 6 * Mathf.Sin(now * 0.21f + i);
             var way = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
             Vector3 foot = place + way * reach * 0.6f, lamp = place + way * reach * outward + Vector3.Up * (Math.Max(place.Y, level) - place.Y + high), end = foot + way * far * 0.75f;
+            if (own is { } carried) lamp = carried.At;
             night.Cone(foot, heading, far, far * 0.42f, White * 1.0f);
             if (aims && Now.Kind[target] == Mover.Air) end = Now.Place[target];
             else end.Y = Math.Max(_terrain.Land.HeightAt(end.X, end.Z), level);
@@ -150,9 +153,9 @@ public partial class Battle
                 if (Now.Landed[i]) break;
                 bool jet = type.Jet;
                 if (!jet) night.Cone(place + way * 2, heading + 0.3f * Mathf.Sin(now * 0.7f + i), 20, 13, Cool * 0.62f);
-                // The lamps at the wings blink, red on the left and green on the right.
+                // The lamps at the wings blink, red on the left and green on the right. Most models have their own, which lean with them (Dressing.Places.cs).
                 float beat = now * 0.9f + i * 0.37f;
-                if (_zoom < 260 && (int)beat != _blinked[i]) { _blinked[i] = (int)beat;  var side = new Vector3(way.Z, 0, -way.X) * half * 0.7f; _effects.Blink(place + side + Vector3.Up, new Color(1.6f, 0.12f, 0.08f)); _effects.Blink(place - side + Vector3.Up, new Color(0.10f, 1.4f, 0.35f)); }
+                if (_zoom < 260 && !(Dressing.Shows && Dressing.HasLamps(type.Model)) && (int)beat != _blinked[i]) { _blinked[i] = (int)beat;  var side = new Vector3(way.Z, 0, -way.X) * half * 0.7f; _effects.Blink(place + side + Vector3.Up, new Color(1.6f, 0.12f, 0.08f)); _effects.Blink(place - side + Vector3.Up, new Color(0.10f, 1.4f, 0.35f)); }
                 break;
             default:
                 // Dimmed while it stands.

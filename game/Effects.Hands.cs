@@ -213,6 +213,30 @@ public partial class Effects
     public void Breath(Vector3 place, Vector3 ahead, float size) =>
         Add(Kind.Smoke, place, ahead * Any(0.7f, 1.1f) + Vector3.Up * Any(0.05f, 0.25f), 0.06f * size, 0.30f * size, Any(0.8f, 1.3f), new Color(0.80f, 0.83f, 0.87f, 0.34f), 0, Nowhere, 2.2f, 0.12f);
 
+    /// <summary>Between the two coils on a back a thread of lightning jumps, thin and gone at once.</summary>
+    public void Coils(Vector3 from, Vector3 to)
+    {
+        Vector3 last = from, way = to - from;
+        for (int n = 1; n <= 3; n++)
+        {
+            Vector3 next = n == 3 ? to : from + way * (n / 3f) + Around(0.30f * way.Length()) + Vector3.Up * Any(0.1f, 0.6f) * way.Length();
+            Add(Kind.Bolt, last, (next - last) * 1.05f, 0.17f, 0, 0.14f, Azure);
+            last = next;
+        }
+        Add(Kind.Light, from + way / 2, Vector3.Zero, 1.3f, 0, 0.14f, Azure * 0.45f);
+    }
+
+    /// <summary>Cold air runs down from a tank or a gun and creeps away over the ground.</summary>
+    public void Mist(Vector3 place, float size = 1) =>
+        Add(Kind.Smoke, place + Around(0.12f), Vector3.Down * Any(0.6f, 1.0f) + Around(0.25f), 0.14f * size, 0.34f * size, Any(1.3f, 2.0f), new Color(0.82f, 0.90f, 0.96f, 0.30f), 0, Bottom(place), 0.6f, 0.05f);
+
+    /// <summary>A small puff out of a chimney or a pipe. dark: 0 steam, 1 soot.</summary>
+    public void Chimney(Vector3 place, float dark, float size) =>
+        Add(Kind.Smoke, place, Vector3.Up * Any(0.8f, 1.3f) + Around(0.12f), 0.09f * size, 0.42f * size, Any(1.0f, 1.7f), new Color(0.72f, 0.73f, 0.75f, 0.30f).Lerp(new Color(0.09f, 0.085f, 0.08f, 0.42f), dark), 0, Nowhere, 0.9f, 0.18f);
+
+    /// <summary>Something blinks: a valve, a lamp, a screen.</summary>
+    public void Blink(Vector3 place, Color colour, float size, float lasts) => Add(Kind.Light, place, Vector3.Zero, size, 0, lasts, colour);
+
     /// <summary>The end of a cigarette glows.</summary>
     public void Glows(Vector3 place, float size) => Add(Kind.Light, place, Vector3.Zero, 0.05f + 0.06f * size, 0, 0.09f, new Color(1.7f, 0.5f, 0.12f) * (0.6f + 0.6f * size));
 }

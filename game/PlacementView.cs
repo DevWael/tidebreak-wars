@@ -15,9 +15,12 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
     /// <summary>The last lines at the mouse, for the self-test.</summary>
     public string Said { get; private set; } = "";
 
+    internal IReadOnlyList<(Vector2 At, string Text, int Size, Color Colour)> Lines => _lines;
+    private List<(Vector2 At, string Text, int Size, Color Colour)> _lines = [];
+
     protected override void Paint(Snapshot now)
     {
-        Said = "";
+        (Said, _lines) = ("", []);
         if (Battle.Base is not { } own) return;
         PaintRally(now, own);
         Battle.Floats.RemoveAll(f => Battle.MatchClock - f.Born > 2);
@@ -186,7 +189,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         // Left of the mouse when the build menu would cover it.
         float left = Math.Min(at.X, Hud.MapFrame.Position.X - 16 - Wide(text, size, Strong));
         if (left < at.X) left = Math.Min(left, GetViewport().GetMousePosition().X - 24 - Wide(text, size, Strong));
-        Plate(this, at with { X = left }, text, size, colour);
+        _lines.Add((at with { X = left }, text, size, colour));
         Said += text + "\n";
         at.Y += size + 9;
     }
@@ -244,4 +247,10 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
             Icon(this, "flag", to, 19, Good);
         }
     }
+}
+
+/// <summary>The words at the mouse while a place is looked for. They lie above the names and signs of the units there, which would cover them.</summary>
+public sealed partial class PlacementWords(Hud hud) : HudPart(hud)
+{
+    protected override void Paint(Snapshot now) { foreach (var line in Hud.Part<PlacementView>().Lines) Plate(this, line.At, line.Text, line.Size, line.Colour); }
 }

@@ -48,7 +48,7 @@ public partial class Battle
 
     private void ShowGold(float level, float delta)
     {
-        _gold?.Show(Now.Gold, Now.Knows);
+        _gold?.Show(Now.Gold, place => Now.Knows(place) && Fog?.Bares(place) != false);
         _oilFires.RemoveAll(f => _clock > f.Until);
         foreach ((Vector3 place, float reach, double until) in _oilFires)
             for (int n = 0; n < 5; n++)

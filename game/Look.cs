@@ -146,11 +146,14 @@ public static class Look
         return cap.Size.X;
     }
 
+    /// <summary>What is behind the picture of a unit.</summary>
+    public static readonly Color PhotoGround = new("123243");
+
     /// <summary>The middle of a photo of a unit, cut to the shape of a box.</summary>
     /// <param name="grey">How much of its colours is gone: this cannot be had now.</param>
-    public static void Photo(CanvasItem on, UnitType type, Rect2 box, Color tint, float closer = 1, float grey = 0)
+    public static void Photo(CanvasItem on, UnitType type, Rect2 box, Color tint, float closer = 1, float grey = 0, bool ground = true)
     {
-        on.DrawRect(box, new Color("123243"));
+        if (ground) on.DrawRect(box, PhotoGround);
         if (Portrait(type) is not { } photo) { if (on is Control control) Icon(control, Icons.Of(type), box.GetCenter(), Math.Min(box.Size.X, box.Size.Y) * 0.6f, new Color(tint, 0.7f)); return; }
         Vector2 size = photo.GetSize();
         Rect2 part = PartOf(type, size, box.Size, closer);
@@ -180,7 +183,7 @@ public static class Look
         if (Language.Watches && text != "") Paragraphs.Add(text);
         if (Language.Watches && most > 0 && Tall(text, room, size) > (most + 0.5f) * Letters.GetHeight(size)) Language.Cut.Add(text);
         if (IsTurned(on)) { float axis = _turned!.Value.Axis; place.X = axis - place.X - room; on.DrawSetTransformMatrix(Transform2D.Identity); }
-        on.DrawMultilineString(font ?? Letters, place, text, Language.Rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left, room, size, most, colour);
+        on.DrawMultilineString(font ?? Letters, place, Together(text), Language.Rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left, room, size, most, colour);
         TurnedAgain(on);
     }
 
@@ -195,7 +198,17 @@ public static class Look
     }
 
     /// <summary>How high a text is in lines of this length.</summary>
-    public static float Tall(string text, float room, int size) => Letters.GetMultilineStringSize(Shown(text), HorizontalAlignment.Left, room, size).Y;
+    public static float Tall(string text, float room, int size) => Letters.GetMultilineStringSize(Together(Shown(text)), HorizontalAlignment.Left, room, size).Y;
+
+    /// <summary>The last two words of a longer text stay on one line, so that no last line has a single word. A space that does not break holds them.</summary>
+    public static string Together(string text)
+    {
+        int last = text.LastIndexOf(' ');
+        if (last <= 0 || text.Length - last > 14 || text.LastIndexOf('\n') > last) return text;
+        int before = text.LastIndexOf(' ', last - 1);
+        // Two long words in a narrow place would only leave a hole in the line before.
+        return before <= 0 || last - before > 14 || text.LastIndexOf(' ', before - 1) < 0 ? text : $"{text[..last]}\u00A0{text[(last + 1)..]}"; // no text
+    }
 
     // ---- From right to left ----
 

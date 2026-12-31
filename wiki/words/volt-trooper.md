@@ -1,27 +1,13 @@
-A diver's helmet, two coils on the back, and gloves that stop a tank.
+Enemy tanks can drive over nearly any soldier you have, but not over this one. The Volt Trooper stands in the way in a heavy diving suit and throws lightning that does its worst to tanks and jumps to one more target. A vehicle he hits stops dead for a second, though only once every six seconds.
 
-## What it is
+Two of them at a ramp or on a bridge hold up a column nicely, and whatever you've put behind them gets to shoot at tanks that aren't moving. [[Grenadiers]] gain the most from that.
 
-The suit was made for work under water. Then somebody connected it to the wrong cable, and the diver came up smiling.
+## Reach
 
-The gloves throw lightning over a short way. It jumps to one more target, and a vehicle that is hit stands still for a moment. The suit is so heavy that no tank can drive over it.
+{volt-trooper.range} is short. In the open he's shot by tanks, turrets and [[Riflemen]] long before he can do anything, and at {volt-trooper.speed} he is the slowest soldier around. Use corners, houses and narrow streets, or fly him in with a [[Humpback]].
 
-## How to use it
+In counted matches Volt Troopers destroyed only about half of what they cost, which is a poor return. Two or three in the right spot are fine, but they make a poor core for an army.
 
-- Walk in front of your tanks. He takes a lot and stops what comes.
-- Stand two at a narrow place. Vehicles do not get past.
-- He is slow, so let a [[Humpback]] or an [[Oxcart]] carry him.
+## At a Storm Coil
 
-## What beats it and what it beats
-
-Tanks and vehicles. He reaches only {volt-trooper.range}, so soldiers with rifles, and most of all a [[Longshot]], beat him from far away.
-
-## At low and at high water
-
-He swims. Nobody asks how.
-
-## Good together with
-
-- [[Grenadiers]]: his lightning holds the tank, their rockets hit it.
-- [[Storm Coil]], which speaks the same language.
-- [[Conscripts]] against rifles.
+They're useful at home too. Each Volt Trooper standing next to a [[Storm Coil]], up to two, gives it 15% more damage and 15% more range, and the coil then works without power.

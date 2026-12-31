@@ -559,11 +559,13 @@ public sealed partial class Map
         Parallel.ForEach(_movers, mover => { foreach (int cell in all) FindSteps(mover, cell); });
     }
 
-    private void FindRetreatTimes(int team, Mover mover)
+    private void FindRetreatTimes(int team, Mover mover, List<int>? ring)
     {
         int[] time = _retreat[team * Lanes + Lane(mover)] ??= new int[Cells];
-        for (int cell = 0; cell < Cells; cell++) time[cell] = IsSafe(team, mover, cell) ? 0 : int.MaxValue;
-        Spread(mover, time);
+        bool[] safe = System.Buffers.ArrayPool<bool>.Shared.Rent(Cells);
+        for (int cell = 0; cell < Cells; cell++) safe[cell] = IsSafe(team, mover, cell);
+        Measure(mover, time, safe, ring);
+        System.Buffers.ArrayPool<bool>.Shared.Return(safe);
     }
 
     /// <summary>Works out the time to the nearest cell that has the time 0, for all cells.</summary>
@@ -571,12 +573,8 @@ public sealed partial class Map
     /// <param name="touched">Begins with the cells that have the time 0, and gets all that got a time.</param>
     private void Spread(Mover mover, int[] time, int[]? unless = null, List<int>? touched = null)
     {
-        Tread tread = mover switch { Mover.Land => Tread.Tracks, Mover.Hover => Tread.Hover, Mover.Ship => Tread.Keel, _ => Tread.Foot };
-        // One list for each time. No step takes longer than there are lists, so they can be used in turn.
-        int slowest = Pace[Sea(mover)];
-        foreach (int percent in _speed[(int)tread]) slowest = Math.Min(slowest, Pace[Sea(mover)] * percent / 100);
-        var lists = new List<int>[2828 / Math.Max(1, slowest) + 2];
-        for (int n = 0; n < lists.Length; n++) lists[n] = [];
+        List<int>[] lists = ListsFor(mover, TreadOf(mover));
+        Tread tread = TreadOf(mover);
         if (touched != null) lists[0].AddRange(touched);
         else
             for (int cell = 0; cell < Cells; cell++)

@@ -1,6 +1,6 @@
 id,name,damage_type,damage,volley,spacing_ms,reload_ms,range_m,least_m,hit_percent,moving,flight,speed_mm_s,blast_mm,scatter_mm,prefer_infantry,prefer_light,prefer_heavy,prefer_hull,prefer_air,ceiling_m,effect,traits
 lance-cannon,Lance cannon,energy,120,1,0,2500,55,0,88,0,bolt,400000,0,0,60,100,150,120,0,0,,
-lance-guns,Twin lance guns,energy,64,1,0,1200,50,0,80,0,bolt,300000,0,0,80,120,150,100,0,0,,
+lance-guns,Twin lance guns,energy,64,1,0,1200,50,0,80,0,bolt,300000,0,0,80,120,150,100,0,0,,razes=45
 deck-gun,76 mm deck gun,ap,140,1,0,2000,70,0,85,0,shell,440000,0,0,80,100,120,150,0,0,,
 twin-lance,Twin lance,energy,180,1,0,2000,70,0,90,0,bolt,400000,0,0,60,100,150,120,0,0,,
 rifle,Assault rifles,bullet,14,1,0,600,45,0,85,100,instant,0,0,0,150,120,40,20,70,12,,
@@ -10,7 +10,7 @@ guided-bombs,Guided bombs,he,340,1,0,900,48,0,85,0,bomb,40000,7000,3000,90,110,1
 skyguard-missiles,Skyguard missiles,ap,50,4,300,3000,95,0,90,0,missile,160000,0,0,0,0,0,0,150,100,,
 sea-missiles,Sea missiles,ap,53,2,200,2500,80,0,85,0,missile,160000,0,0,0,0,0,0,150,100,,
 panther-cannon,130 mm cannon,ap,168,1,0,2600,58,0,90,0,shell,480000,0,0,50,100,150,120,0,0,,
-raider-missiles,Guided missiles,ap,141,1,0,3500,58,0,85,0,missile,120000,0,0,20,120,150,120,0,0,,
+raider-missiles,Guided missiles,ap,141,1,0,3500,58,0,85,0,missile,120000,0,0,20,120,150,120,0,0,,razes=70
 guided-shells,155 mm guided shells,he,200,3,400,8500,100,26,65,100,rocket,95000,6000,4500,130,110,90,100,0,0,,
 shield-missiles,Shield missiles,ap,62,4,300,3000,65,0,90,30,missile,170000,0,0,0,0,0,0,150,100,,
 tiger-guns,Boarding guns and charges,he,81,1,0,1200,46,0,82,0,shell,300000,0,0,120,110,80,150,0,0,,
@@ -22,7 +22,7 @@ defence-laser,Defence laser,energy,22,1,0,250,50,0,96,0,beam,0,0,0,0,0,0,0,150,1
 bolt-rifle,Assault rifles,bullet,12,1,0,600,42,0,80,100,instant,0,0,0,150,120,40,20,70,12,,
 rpg,Rocket grenades,ap,130,1,0,3400,50,0,72,100,rocket,90000,1800,2500,30,120,150,110,0,0,,
 twin-cannon,Twin 125 mm guns,ap,104,2,200,3200,52,0,80,0,shell,420000,0,0,60,100,150,110,0,0,,
-autocannon,30 mm autocannon,he,37,1,0,500,46,0,78,0,bolt,360000,0,0,140,120,60,60,60,12,,
+autocannon,30 mm autocannon,he,37,1,0,500,46,0,78,0,bolt,360000,0,0,140,120,60,60,60,12,,razes=50
 rocket-rack,Rocket battery,he,62,12,150,10000,115,38,100,100,rocket,90000,5000,7000,110,110,90,90,0,0,,
 torpedoes,Torpedoes,ap,260,2,500,8000,62,0,90,0,torpedo,40000,0,0,0,0,0,150,0,0,,
 sub-gun,Deck gun,ap,72,1,0,1500,64,0,82,0,shell,440000,0,0,70,110,120,120,0,0,,

@@ -312,3 +312,142 @@ def cable_run(m, points, clamps=4, radius=0.012):
     points = np.asarray(points, float)
     with m.only(0, 0), m.thin():
         m.hose(points, radius, "black", 4)
+
+
+def cloth(m, corners, material="canvas", thick=0.016):
+    """Something flat with two sides: washing, a kite, a leaf. A face without thickness is taken for one that nobody can see."""
+    a = np.asarray(corners, float)
+    n = unit(np.cross(a[1] - a[0], a[-1] - a[0])) * thick / 2
+    top, low = a + n, a - n
+    with near(m):
+        m.solid([top, low[::-1]] + [[low[k], low[(k + 1) % len(a)], top[(k + 1) % len(a)], top[k]] for k in range(len(a))], material)
+
+
+# ---- Shapes that a machine is known by: horns, joints, chains, people, rooms behind glass ----
+
+paints.WORN["drill"] = (paints.cloth, (0.54, 0.51, 0.36))
+paints.Paint.drill = staticmethod(lambda s: paints.cloth(s, (0.54, 0.51, 0.36)))
+paints.SOFT |= {"drill"}
+
+
+def curve(points, count):
+    """A smooth way through points."""
+    p = np.asarray(points, float)
+    p = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
+    out = []
+    for t in np.linspace(0, len(p) - 3, count):
+        n = min(int(t), len(p) - 4)
+        u, a, b, c, e = t - n, *p[n:n + 4]
+        out.append(0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - e) * u * u + (3 * b - a - 3 * c + e) * u ** 3))
+    return np.array(out)
+
+
+def horn(m, points, radii, material, rings=9, deep=0.13, sides=12, flat=1.0, wound=0.0, keel=0.0, first=0.0, last=1.0):
+    """A horn that has grown: rings as on that of a ram (rings, deep), or wound like a corkscrew with a sharp keel (wound: in turns, keel, flat). first, last: only a piece of it."""
+    if rings:
+        rows = [(k + a) / rings * 1.0 for k in range(rings) for a in (0.0, 0.72, 0.93)] + [1.0]
+        swell = [1 + deep * a for _ in range(rings) for a in (0.0, 1.0, 1.0)] + [1.0]
+    else:
+        rows, swell = list(np.linspace(0, 1, 37 if wound else 13)), None
+        swell = [1.0] * len(rows)
+    way, sections = curve(points, 121), []
+    radii = np.asarray(radii, float)
+    side = None
+    for t, k in zip(rows, swell):
+        t = first + (last - first) * t
+        at = lambda q: np.array([np.interp(q * 120, np.arange(121), way[:, i]) for i in range(3)])
+        along = unit(at(min(t + 0.01, 1)) - at(max(t - 0.01, 0)))
+        side = unit(np.cross(UP, along)) if side is None else unit(side - along * (side @ along))
+        up = np.cross(along, side)
+        r = np.interp(t, np.linspace(0, 1, len(radii)), radii) * k
+        turn = wound * TURN * t
+        a_, b_ = side * np.cos(turn) + up * np.sin(turn), up * np.cos(turn) - side * np.sin(turn)
+        sections.append([at(t) + r * (1 + keel * max(np.cos(q), 0) ** 6) * (a_ * np.cos(q) + b_ * np.sin(q) * flat) for q in np.arange(sides) * TURN / sides])
+    n = len(sections)
+    m.loft(sections, material, crease=38 if rings else 50, coarse=(sorted({0, n - 1, *range(0, n, 3 if n < 30 else 4)}), range(0, sides, 2)))
+
+
+def ram(m, a, b, thick=0.09, share=0.55, last=1, body="gun"):
+    """A cylinder with its rod, and an eye at each end."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    along, middle = unit(b - a), a + (b - a) * share
+    with m.only(0, last):
+        m.tube(a, middle, thick, body, 9), m.tube(middle, b, thick * 0.55, "steel", 7)
+    with m.only(0, min(last, 1)):
+        m.tube(middle - along * thick * 0.9, middle + along * thick * 0.15, thick * 1.22, "gun", 9)
+        across = unit(np.cross(along, UP if abs(along[1]) < 0.9 else [1.0, 0, 0]))
+        for p in (a, b):
+            m.tube(p - across * thick * 1.2, p + across * thick * 1.2, thick * 0.95, "gun", 8)
+
+
+def joint(m, at, axis, radius, wide, caps="steel", last=2):
+    """A hinge as thick as an arm, with a cap and its bolts at each end."""
+    at, axis = np.asarray(at, float), unit(axis)
+    with m.only(0, last):
+        m.tube(at - axis * wide / 2, at + axis * wide / 2, radius, "gun", 14, bevel=0.02)
+    with m.only(0, min(last, 1)):
+        for s in (1, -1):
+            m.tube(at + axis * s * wide / 2, at + axis * s * (wide / 2 + 0.05), radius * 0.70, caps, 12)
+            a = unit(np.cross(axis, UP if abs(axis[1]) < 0.9 else [1.0, 0, 0]))
+            b = np.cross(axis, a)
+            m.bolts([at + axis * s * (wide / 2 + 0.05) + (a * np.cos(t) + b * np.sin(t)) * radius * 0.48 for t in np.arange(6) * TURN / 6], axis * s, radius * 0.10)
+
+
+def chain(m, a, b, link=0.24, thick=0.034, material="gun", slack=0.0):
+    """A chain of real links from near, a rod from afar."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    count = max(3, int(round(np.linalg.norm(b - a) / (link * 0.74))))
+    at = lambda t: a + (b - a) * t - UP * slack * 4 * t * (1 - t)
+    for k in range(count):
+        p, q = at(k / count), at((k + 1) / count)
+        along, c = unit(q - p), (p + q) / 2
+        side = unit(np.cross(along, UP if abs(along[1]) < 0.95 else [1.0, 0, 0]))
+        side = side if k % 2 else np.cross(along, side)
+        with near(m):
+            m.hose([c + along * link * 0.5 * np.cos(t) + side * link * 0.27 * np.sin(t) for t in np.linspace(0, TURN, 9)], thick, material, 5)
+    with m.only(2, 3):
+        m.tube(a, b, thick * 1.7, material, 5, ends=False)
+
+
+def bust(m, x, y, z, turned=0.0, cap="black", big=1.0):
+    """Somebody at a window: a head with a cap and shoulders, dark before the light."""
+    m.place(x, y, z, turned)
+    k = big
+    with near(m), m.same(f"bust {cap} {big}"):
+        m.loft([[[w * k * np.cos(t), h * k, -e * k * np.sin(t)] for t in np.arange(8) * TURN / 8] for h, w, e in ((0, 0.20, 0.11), (0.17, 0.215, 0.11), (0.23, 0.13, 0.08), (0.27, 0.05, 0.05))], "drill", crease=60)
+        m.lathe([0, 0.26 * k, 0.01], [(0.05 * k, 0), (0.088 * k, 0.05 * k), (0.092 * k, 0.12 * k)], "skin", 8)
+        m.lathe([0, 0.37 * k, 0.01], [(0.105 * k, 0), (0.098 * k, 0.06 * k), (0.05 * k, 0.11 * k)], cap, 8, cap=cap)
+    m.place()
+
+
+def commando(m, x, y, z, turned=0.0, holds=True):
+    """Somebody who sits astride in a boat: boots, knees, a vest with pouches, arms, a weapon across the chest, goggles below the helmet. A little larger than life, so that one can count them from above."""
+    m.place(x, y, z, turned)
+    o = lambda h, w, e, c: [[w * np.cos(t), h, c - e * np.sin(t)] for t in np.arange(10) * TURN / 10]
+    with m.same(f"commando {holds}"):
+        with m.only(0, 1):
+            m.box([0, 0.26, -0.10], [0.34, 0.52, 0.66], "iron", bevel=0.03, taper=(0.8, 0.95)), m.box([0, 0.55, -0.10], [0.32, 0.09, 0.62], "black", bevel=0.03)
+            for s in (1, -1):
+                m.tube([s * 0.11, 0.62, -0.08], [s * 0.29, 0.58, 0.32], 0.105, "drill", 8, thin=0.088), m.tube([s * 0.29, 0.60, 0.33], [s * 0.31, 0.16, 0.24], 0.084, "drill", 8, thin=0.066)
+                m.box([s * 0.31, 0.09, 0.30], [0.14, 0.18, 0.32], "boots", bevel=0.03, taper=(0.9, 0.7))
+                m.box([s * 0.293, 0.585, 0.375], [0.13, 0.15, 0.08], "black", bevel=0.02)    # a guard on the knee
+            m.loft([o(0.60, 0.20, 0.15, -0.09), o(0.78, 0.185, 0.13, -0.04), o(1.00, 0.255, 0.155, 0.02), o(1.10, 0.23, 0.12, 0.03), o(1.17, 0.08, 0.08, 0.04)], "drill", crease=60)
+            m.loft([o(0.76, 0.205, 0.155, -0.045), o(1.00, 0.262, 0.185, 0.018), o(1.09, 0.17, 0.155, 0.03)], "strap", crease=50)
+            for a in (-0.12, 0.0, 0.12):
+                m.box([a, 0.83, 0.155], [0.095, 0.15, 0.07], "sack", bevel=0.012)
+            m.box([0, 0.97, -0.20], [0.27, 0.32, 0.13], "drill", bevel=0.03)
+            for s in (1, -1):
+                hand = np.array([s * 0.15, 0.80 + (0.06 * s if holds else 0), 0.36]) if holds else np.array([s * 0.30, 0.72, 0.36])
+                elbow = np.array([s * 0.37, 0.80, 0.12])
+                m.tube([s * 0.25, 1.05, 0.02], elbow, 0.082, "drill", 7, thin=0.066), m.tube(elbow, hand, 0.064, "drill", 7, thin=0.050)
+                m.box(hand, [0.08, 0.09, 0.09], "black", bevel=0.02)
+            if holds:
+                m.tube([-0.26, 0.75, 0.385], [0.42, 0.965, 0.385], 0.022, "gunmetal", 6), m.box([0.02, 0.84, 0.385], [0.34, 0.085, 0.055], "gunmetal", bevel=0.012), m.box([-0.24, 0.755, 0.385], [0.22, 0.11, 0.045], "wood", bevel=0.012), m.box([0.03, 0.74, 0.385], [0.06, 0.17, 0.04], "gunmetal", bevel=0.01)
+            m.lathe([0, 1.15, 0.05], [(0.062, 0), (0.105, 0.06), (0.118, 0.14), (0.112, 0.20)], "skin", 10)
+            m.box([0, 1.305, 0.145], [0.19, 0.065, 0.06], "visor", bevel=0.015), m.box([0, 1.305, 0.05], [0.245, 0.04, 0.20], "strap")
+            m.lathe([0, 1.32, 0.04], [(0.158, 0), (0.152, 0.03), (0.140, 0.09), (0.095, 0.15), (0.03, 0.17)], "team", 12, cap="team")
+        with m.only(2):
+            m.box([0, 0.34, -0.02], [0.62, 0.62, 0.66], "drill", taper=(0.6, 0.6)), m.lathe([0, 0.62, 0], [(0.22, 0), (0.30, 0.38), (0.10, 0.56)], "drill", 7), m.lathe([0, 1.16, 0.04], [(0.12, 0), (0.17, 0.15), (0.10, 0.30)], "team", 7, cap="team")
+        with m.only(3):
+            m.box([0, 0.75, 0], [0.5, 1.3, 0.5], "drill", "team", taper=(0.7, 0.7))
+    m.place()

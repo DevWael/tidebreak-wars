@@ -12,7 +12,7 @@ void vertex() {
 	faint = 0.75 * min(1.0, 0.030 / wide + 0.10);
 	at += normalize(cross(NORMAL, to_eye)) * UV.x * wide;
 	vec2 fog = fog_of(at);
-	faint *= smoothstep(0.5, 0.7, fog.x);
+	faint *= uncovered(fog.x);
 	sight = fog.y;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(at, 1.0)).xyz;
 }

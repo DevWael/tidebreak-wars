@@ -18,7 +18,7 @@ public sealed partial class Builder
     {
         if (_world.Tick < _nextWave || !WaitsForGround) return;
         _nextWave = _world.Tick + 4 * Second;
-        int[] ready = [.. _mine.Where(i => MindsNoSea(_world.TypeOf(i)) && (_role[i] == Post.Army && !Rests(i) || _role[i] == Post.Attacker && _wing[i] != Wave && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0) && _world.Health[i] > _world.TypeOf(i).Health * 60)];
+        int[] ready = [.. _mine.Where(i => MindsNoSea(_world.TypeOf(i)) && !Stings(_world.TypeOf(i)) && (_role[i] == Post.Army && !Rests(i) || _role[i] == Post.Attacker && _wing[i] != Wave && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0) && _world.Health[i] > _world.TypeOf(i).Health * 60)];
         if (ready.Length == 0) return;
         int fresh = Strength(ready), all = fresh + Strength(_mine.Where(i => _role[i] == Post.Attacker && _wing[i] == Wave));
         if (fresh < LeastWave || all < FearedThere() || Goal(Base, false, true) is not (>= 0 and var goal)) return;

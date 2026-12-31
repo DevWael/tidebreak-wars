@@ -37,8 +37,14 @@ public sealed partial class Map
         _lava.Clear();
         FindStepsAround(cells);
         foreach (int cell in cells) for (int n = 0; n < 9; n++) { int near = cell + (n / 3 - 1) * Width + n % 3 - 1; _ramp[near] = _deck[near] > 0 || IsSlope(near); }
-        Parallel.ForEach(_movers, FindRegions);
-        if (Plan.Starts.Length == 2) FindRetreatTimes(); else Parallel.ForEach(_movers, mover => NearerSafety(mover, cells));
+        if (Plan.Starts.Length == 2) MeasureAround(cells);
+        else
+        {
+            Parallel.ForEach(_movers, FindRegions);
+            Parallel.ForEach(_movers, mover => NearerSafety(mover, cells));
+            _unmeasured.AddRange(cells);
+            _basesAreOld = true;
+        }
         RenewBlocks(cells);
     }
 
@@ -51,6 +57,7 @@ public sealed partial class Map
             Kind[cell] = open;
             for (int lane = 0; lane < Lanes; lane++) _barred[lane][cell] = false;
         }
+        _unmeasured.AddRange(cells);
         Parallel.ForEach(_movers, FindRegions);
         Renew(cells);
     }

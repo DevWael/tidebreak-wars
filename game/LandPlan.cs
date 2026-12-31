@@ -480,7 +480,7 @@ public sealed partial class LandPlan
     /// <param name="along">It is long and follows the ground this way.</param>
     private void Add(string shape, Vector2 at, float turn, float size = 1, bool floats = false, Vector2? along = null)
     {
-        if (_kept[At(at)]) return;
+        if (_kept[At(at)] || along == null && !floats && !Stands(shape, at)) return;
         float high = _land.HeightAt(at.X, at.Y), tilt = 0;
         if (along is { } way)
         {
@@ -489,6 +489,18 @@ public sealed partial class LandPlan
             (high, tilt) = ((a + b + high) / 3, Mathf.Atan2(a - b, 4));
         }
         Things.Add(new Put(shape, at.X, high, at.Y, turn, size, Any(0.88f, 1.10f), tilt, floats));
+    }
+
+    /// <summary>Whether the ground carries it. On a cliff or the edge of the shore its foot would hang in the air, and a haystack sticks to no rock. What grows holds on to steeper ground.</summary>
+    private bool Stands(string shape, Vector2 at)
+    {
+        float around = shape == "pillbox" ? 3.2f : 1.8f, falls = shape is "ferns" or "caps" or "stones" or "stump" or "bamboo" ? 2.6f : 1, high = _land.HeightAt(at.X, at.Y);
+        for (int way = 0; way < 8; way++)
+        {
+            Vector2 off = at + Vector2.FromAngle(way * Mathf.Tau / 8) * around;
+            if (Mathf.Abs(_land.HeightAt(off.X, off.Y) - high) > falls) return false;
+        }
+        return true;
     }
 
     /// <summary>Puts it where nothing is yet.</summary>
@@ -500,6 +512,7 @@ public sealed partial class LandPlan
                 int c = At(at.X + x, at.Y + z);
                 if (_taken[c] || !floats && _ground[c] < Dry + 0.1f || !onRoad && _road[c] < 2 || _kind[c] is "house" or "wall" or "block" or "ruin" or "hedge" or "jungle" or "forest") return false;
             }
+        if (!floats && !Stands(shape, at)) return false;
         Add(shape, at, turn, size, floats);
         Take(at, room);
         return true;

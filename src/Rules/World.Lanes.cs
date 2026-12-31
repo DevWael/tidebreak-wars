@@ -45,7 +45,7 @@ public sealed partial class World
         if (KeepsRight(i, out x, out y)) return true;
         if (_idle[i] > 0) _lane[i] = 0; // it got stuck: from here on it keeps to the way like everybody before
         x = y = 0;
-        if (_lane[i] == 0 || _step[i] >= 0 || Order[i] is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Retreat) || _goal[i] == PathFinder.Safety) return false;
+        if (_lane[i] == 0 || _step[i] >= 0 || Order[i] is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Retreat) || _goal[i] <= PathFinder.Safety) return false;
         if ((Tick + i & 3) == 0) _laneAt[i] = FindLane(i, out x, out y) ? Map.CellAt(x, y) + 1 : 0; // the ground beside the way is a long look, and four ticks are half a metre
         if (_laneAt[i] == 0) return false;
         (x, y) = (Map.CentreX(_laneAt[i] - 1), Map.CentreY(_laneAt[i] - 1));

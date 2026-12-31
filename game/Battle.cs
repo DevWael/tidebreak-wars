@@ -90,7 +90,7 @@ public partial class Battle : Node3D
         Witness = saved?.Memory.Witness ?? new Record.Witness(Player);
         Paint.Choose(setup);
         _held = [.. Match.Owner];
-        if (!open) Fog = new Fog(Map);
+        if (!open) Fog = new Fog(Map, Match.World.Types);
         (Now, _before, _spare, Book) = (new Snapshot(Match), new Snapshot(Match), new Snapshot(Match), new OrderBook(Map) { Kept = saved?.Memory.Book ?? [] });
         Landscape land = Landscape.Of(Map);
         Look.Post = Match.MissionPlan?.HasPost == true;

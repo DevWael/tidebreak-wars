@@ -51,7 +51,7 @@ public partial class UnitModels : Node3D
 
     /// <param name="style">How he holds what he has: see tools/soldiers/moves.py, which also knows where his shots leave.</param>
     private static Model Soldier(string file, string style, int house = 0) =>
-        new(file, 3, 1.9f * ManScale, 2 * ManScale) { Style = style, Walks = true, Scale = ManScale, House = house, FinerAbove = [120, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.4f };
+        new(file, 3, 1.9f * ManScale, 2 * ManScale) { Style = style, Walks = true, Scale = ManScale, House = house, FinerAbove = [170, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.4f };
 
     /// <param name="scale">Those who come alone are drawn a little larger than a squad.</param>
     /// <param name="high">Up to the top of what he carries, in m of the file.</param>
@@ -67,7 +67,7 @@ public partial class UnitModels : Node3D
         new("halberd", 3, 10.2f, 3.8f) { Ring = new(0, 1.7f, -0.3f), Muzzle = new(0, 0.4f, 6.1f), Recoil = 0.55f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -3), Circle = 6.4f },
         new("skiff-lancer", 3, 7.1f, 3.4f) { Axle = new(0, 2.1f, -2.4f), Muzzle = new(0.9f, 1.5f, 3), SpinForward = true, Turns = false, Spin = 9, FinerAbove = [450, 200, 24], CoarseShadow = 40, Smoke = new(0, 2.4f, -1.6f), Circle = 4.8f },
         new("lamplighter", 3, 25.1f, 10) { Ring = new(0, 3.3f, 7), Axle = new(0, 10.6f, -0.9f), Muzzle = new(0.3f, 0.65f, 3.9f), Recoil = 0.4f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 7, -3), Circle = 13.5f },
-        Soldier("riflemen", "rifle"), Soldier("missile-team", "launcher"), Soldier("engineers", "tool"), Soldier("sappers", "tool", 1) with { Warm = 0.5f },
+        Soldier("riflemen", "rifle") with { Apart = 1.2f }, Soldier("missile-team", "launcher") with { Apart = 1.15f }, Soldier("engineers", "tool") with { Apart = 1.15f }, Soldier("sappers", "tool", 1) with { Warm = 0.5f, Apart = 1.15f },
         Soldier("hacker", "pad") with { High = 4.4f }, Soldier("cracker", "pad", 1) with { Warm = 0.5f, High = 4.4f },
         // Drones are drawn larger than life too.
         new("gull", 3, 2.3f * 2.1f, 1.5f) { Joints = [new(0.8f, 0.1f, -0.7f), new(-0.8f, 0.1f, -0.7f), new(0.8f, 0.1f, 0.7f), new(-0.8f, 0.1f, 0.7f)], Scale = 2.1f, Spin = 31, Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.2f },
@@ -78,7 +78,7 @@ public partial class UnitModels : Node3D
         new("hush", 3, 7.4f, 3) { Joints = [new(-2.35f, 0.9f, 0.1f), new(2.35f, 0.9f, 0.1f)], Axle = new(0, 1.7f, -0.55f), Spin = 14, Turns = false, FinerAbove = [330, 170, 92], CoarseShadow = 260, Smoke = new(0, 0.9f, -2.4f), Circle = 5.4f },
         new("lightkeeper", 3, 7.6f, 4.3f) { Ring = new(0, 3.18f, -1.78f), Axle = new(0, 3.1f, 1.32f), Muzzle = new(0, 0, 1.05f), FinerAbove = [450, 200, 95], CoarseShadow = 260, Smoke = new(0, 2.4f, 0.3f), Circle = 5.4f },
         // The Soviet Union. Its red paint takes the colour of the side.
-        Soldier("conscripts", "old", 1) with { Warm = 0.5f }, Soldier("grenadiers", "rocket", 1) with { Warm = 0.5f },
+        Soldier("conscripts", "old", 1) with { Warm = 0.5f, Apart = 1.2f }, Soldier("grenadiers", "rocket", 1) with { Warm = 0.5f, Apart = 1.25f },
         new("mule", 3, 8.3f, 4.3f) { House = 1, Ring = new(0.6f, 3, -0.2f), Muzzle = new(0, 0.2f, 2.15f), Recoil = 0.15f, FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.6f, -2.6f), Circle = 5 },
         new("bulwark", 3, 11.7f, 4.4f) { House = 1, Ring = new(0, 2.05f, -0.4f), Muzzle = new(0.5f, 0.63f, 7.1f), Recoil = 0.5f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -4), Circle = 7.2f },
         new("thunderhead", 3, 8.6f, 4.7f) { House = 1, Ring = new(0, 1.6f, -1.4f), Muzzle = new(0, 3.55f, 0.9f), Recoil = 0.3f, FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.4f, 1.4f), Circle = 5.4f },
@@ -240,7 +240,10 @@ public partial class UnitModels : Node3D
         paint.SetShaderParameter("colour_map", Standins.Paint($"res://assets/units/{skin}_colour.webp"));
         paint.SetShaderParameter("detail_map", Standins.Paint($"res://assets/units/{skin}_detail.webp"));
         if (model.Style != "") paint.SetShaderParameter("moves", SoldierMoves.Of(model.Style).Picture);
+        if (Signs.TryGetValue(model.File, out Vector4 sign)) paint.SetShaderParameter("sign_", sign);
         if (model.House == 1) paint.SetShaderParameter("plain", new Color("9c8a66"));
+        if (model.File is "conscripts" or "grenadiers" or "sappers" or "cracker") paint.SetShaderParameter("dark_below", 1f); // no text
+        if (model.File is "riflemen" or "engineers" or "sappers" or "illusionist") paint.SetShaderParameter("own_head", 1f); // no text
         if (model.Warm > 0) paint.SetShaderParameter("warm", model.Warm);
         paint.SetShaderParameter("kind", model.Paint);
         paint.SetShaderParameter("house", model.House);
@@ -252,7 +255,8 @@ public partial class UnitModels : Node3D
         paint.SetShaderParameter("strides", model.Strides ? 1f : 0f);
         paint.SetShaderParameter("lifts", model.Lifts);
         paint.SetShaderParameter("flaps", model.Flaps);
-        if (model.Style == "") { TellRolls(model.File, model.Scale, paint); TellLimbs(model.File, paint); TellGrounds(paint); TellSkin(paint); }
+        if (model.Style == "") { TellRolls(model.File, model.Scale, paint); TellLimbs(model.File, paint); TellGrounds(paint); }
+        TellSkin(paint);
         paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
         (_skins[m], _paints[m]) = (meshes, paint);
         LoadSigns(m, paint);
@@ -323,6 +327,7 @@ public partial class UnitModels : Node3D
         foreach (Throng? group in _groups) group?.Begin();
         foreach (Throng? signs in _signs) signs?.Begin();
         foreach (Throng? shadow in _shadows) shadow?.Begin();
+        BeginBeneath();
         if (_close != Close) { _close = Close; for (int n = 0; n < _groups.Length; n++) if (n % Levels < 2) _groups[n]?.Casts(Close); }
         _edges.Look(camera);
         _eye = camera.GlobalPosition;
@@ -346,6 +351,7 @@ public partial class UnitModels : Node3D
     {
         if (!_models.TryGetValue(type.Model, out int m)) return;
         Model model = Models[m];
+        _whom = burnt > 0 ? -1 : unit;
         float since = (float)(_clock - _fired[unit]);
         if (since < 1) aim = _shotWay[unit]; // stay on the target for a moment, even if it is gone
         float wanted = aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : type.Mover == Mover.Ship ? LooksFor(unit, type, model) : _looks[unit];
@@ -407,9 +413,11 @@ public partial class UnitModels : Node3D
         Load(m);
         Model model = Models[m];
         Dress(model, where, colour, pose);
+        Beneath(m, where, colour, pose);
         float size = model.Long * _points / (where.Origin - _eye).Length() * (Close ? Closer : Detail[Video.Get(Setting.UnitDetail)]);
         int level = 0;
         while (level < Levels - 1 && size < model.FinerAbove[level]) level++;
+        if (level == 0 && model.Style != "" && !Nearest(size, model.FinerAbove[0])) level = 1;
         if (level == 0 && !Close && Video.Get(Setting.UnitDetail) < 2) level = 1;
         _groups[m * Levels + level]!.Put(where, colour, pose);
         if (level < 2) _signs[m]?.Put(where, colour, pose);
@@ -422,6 +430,8 @@ public partial class UnitModels : Node3D
 
     public void End()
     {
+        _whom = -1;
+        CountNearest();
         DrawDead();
         Dress();
         _dress.End();
@@ -429,6 +439,7 @@ public partial class UnitModels : Node3D
         foreach (Throng? signs in _signs) signs?.End();
         foreach (Throng? group in _groups) group?.End(); // some may be left out: see the constructor
         foreach (Throng? shadow in _shadows) shadow?.End();
+        EndBeneath();
     }
 
     /// <summary>A squad is gone at once: under a tank, or by a large blast.</summary>

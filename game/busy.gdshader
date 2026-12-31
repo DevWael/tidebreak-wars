@@ -10,8 +10,10 @@ const vec3 STUFF[6] = { vec3(0.17, 0.18, 0.19), vec3(0.0), vec3(0.33, 0.21, 0.10
 varying flat vec3 skin;
 varying flat vec2 state; // how well the player sees it, how bright its lamp is
 varying float up;
+varying vec3 body;
 
 void vertex() {
+	body = VERTEX;
 	int part = int(UV2.x + 0.5), stuff = int(UV.x + 0.5);
 	state = vec2(fog_of(MODEL_MATRIX[3].xyz).y, 0.0);
 	skin = stuff == 1 ? COLOR.rgb : STUFF[min(stuff, 5)];
@@ -33,7 +35,9 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 painted = skin;
+	// Paint wears off in spots, and what is below it rusts.
+	float worn = sin(body.x * 5.3 + body.y * 3.1 + MODEL_MATRIX[3].x) * sin(body.y * 4.7 - body.z * 3.9) + 0.5 * sin(body.z * 11.0 + body.x * 7.0 + body.y * 9.0);
+	vec3 painted = mix(skin * (0.86 + 0.14 * worn), vec3(0.16, 0.075, 0.035), 0.75 * smoothstep(0.55, 0.95, worn) * step(skin.r + skin.g + skin.b, 1.7));
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, up, 0.5);
 	ALBEDO = remembered(painted, max(state.x, 0.25));
 	ROUGHNESS = 0.75 - 0.3 * weather.x;

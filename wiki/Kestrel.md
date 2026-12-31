@@ -4,69 +4,49 @@
 <tr><th colspan="2">Kestrel</th></tr>
 <tr><td colspan="2"><img src="images/card-kestrel.webp" width="310" alt="Kestrel"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>1,200</td></tr>
-<tr><td><b>Time</b></td><td>20 s</td></tr>
-<tr><td><b>Strength</b></td><td>600, aircraft</td></tr>
+<tr><td><b>Cost</b></td><td>1,200</td></tr>
+<tr><td><b>Build time</b></td><td>20 s</td></tr>
+<tr><td><b>Health</b></td><td>600, aircraft</td></tr>
 <tr><td><b>Speed</b></td><td>40 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>100 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Air missiles<br>reaches 75 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Air missiles<br>range 75 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-**A fighter. The sky over your base belongs to it.**
+You need fighters once the enemy has bombers, and this is NATO's usual one. Left on the [Airfield](Airfield) with no orders, a Kestrel takes off by itself when an enemy aircraft comes near, then lands and reloads.
 
-## What it is
+## How many
 
-Two tails, two engines, a number on the wing. It stands on the [Airfield](Airfield) until something comes, and then it is the first who is there. For that it needs no order.
+A Kestrel carries 6 missiles, and all of them together don't quite bring down an undamaged [Nightjar](Nightjar), so one is rarely enough. An [Iron Zeppelin](Iron-Zeppelin) has 2,900 health, so even five Kestrels can't finish it before they have to reload. For that you need anti-air turrets as well.
 
-It carries missiles for 6 attacks, flies home, loads and comes back.
-
-- Flies 16 m above the ground
-- A jet: it needs a free place on an airfield
-- Attacks 6 times, then flies home
-- Needs 12 s to load again at home
-
-## Its special ability
-
-**Afterburner** (key **F**). 60% faster for 5 seconds.
-
-Lasts 5 s; ready again after 30 s.
+The Soviet [Comet](Comet) is tougher, hits harder and wins one against one. It also costs 1,500 to your 1,200, so at equal money it comes out about even. You're faster, and Afterburner gets a damaged Kestrel home when a Comet couldn't make it.
 
 <br clear="right">
 
-![Kestrel from near](images/near-kestrel.webp)
+![Kestrel up close](images/near-kestrel.webp)
 
-## The plan
+## Going out
 
-![Kestrel from the side, the front and above](images/plan-kestrel.webp)
+Send them a few seconds ahead of your bombers to clear the sky. They can't hit anything on the ground, so a [Flak Tower](Flak-Tower) or a [Bristler](Bristler) on the way will just shoot them down. Go around, or let something else deal with the anti-air first.
 
-## How to use it
-
-- Two of them at home are the best answer to bombers.
-- Send them ahead of your own bombers.
-- Do not fly over [flak towers](Flak-Tower) and [warships](Bristler). They were built for this.
-- With the ability it is much faster for five seconds: to catch, or to get away.
+Jets that are standing on the airfield burn with it. If you have only one field, give it a [Skyguard Battery](Skyguard-Battery).
 
 ![Kestrel in battle](images/battle-kestrel.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| All aircraft | Anti-air turrets, warships |
+**Afterburner** (key **F**): 60% faster for 5 seconds. Lasts 5 s; can be used again after 30 s.
 
-Everything that flies. It cannot shoot at the ground at all, and anti-air wins against it.
+**Strong against:** all aircraft  
+**Weak against:** anti-air turrets, warships
 
-| Damage a second | Aircraft |
+| Damage per second | Aircraft |
 | --- | ---: |
 | Air missiles | **106** |
 
-## At low and at high water
+- Flies 16 m above the ground
+- Needs a free place on an airfield
+- Has ammunition for 6 attacks, then flies home to reload
+- Takes 12 s to reload at home
 
-The tide does not matter in the air. Its airfield must stand on high ground, that is all.
-
-## Good together with
-
-- [Nightjar](Nightjar) and [Cloudbreaker](Cloudbreaker), which cannot defend themselves.
-- [Skyguard Battery](Skyguard-Battery) at home.
-- [Radar Uplink](Radar-Uplink) to see who comes.
+![Kestrel from the side, the front and above](images/plan-kestrel.webp)

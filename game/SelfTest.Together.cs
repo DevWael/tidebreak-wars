@@ -13,8 +13,8 @@ public partial class SelfTest
     {
         Button? Seen(string name) => Find<Button>(main).LastOrDefault(b => b.Name == name && b.IsVisibleInTree() && !b.IsQueuedForDeletion());
         async Task Hit(string name) { await Click(Seen(name)!.GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(4); }
-        bool Why(string words) => Seen("Go") is { Disabled: true } go && Find<Label>(go).Any(l => l.Text.Contains(words));
-        bool Says(string words) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Contains(words));
+        bool Why(string words) => Seen("Go") is { Disabled: true } go && Find<Label>(go).Any(l => Plain(l).Contains(words));
+        bool Says(string words) => Find<Label>(main).Any(l => l.IsVisibleInTree() && Read(l.Text).Contains(words));
         TogetherScreen Page() => Find<TogetherScreen>(main).Single(p => !p.IsQueuedForDeletion());
         Session? friend = null;
         async Task<bool> Soon(Func<bool> done)

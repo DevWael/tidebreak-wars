@@ -1,26 +1,9 @@
-A bomber whose bombs stay cold.
+Each of the Blizzard's two bombs leaves a patch of ice for 18 seconds, 13 m in every direction. Enemies crossing it slow down and are frozen after six seconds, or three if both patches overlap. The bombs themselves hit nearly as hard as a [[Nightjar]]'s.
 
-## What it is
+It's most useful in front of a moving army. Drop the bombs on the road just ahead of it, or on a ford the enemy has to cross to get home before the sea returns. In the open they'll simply drive around the ice.
 
-Four engines, a golden nose, two glass balls with something blue inside. Two bombs, and where they fall there is a field of ice for 18 seconds. Who drives into it slides, gets slow and freezes.
+Your own troops aren't affected by the ice, so [[Bulwark|Bulwarks]] can drive straight in and shoot at frozen tanks, which take half as much damage again.
 
-## How to use it
+Buildings don't freeze. A turret takes the blast and carries on firing, so against a base it's an ordinary bomber. Low Pass adds half to the next bombs but makes the plane slower and easier to shoot down. Save that for targets without anti-air.
 
-- Bomb the road in front of a column, not the column.
-- Bomb the turrets, then let the tanks come. Frozen turrets do not shoot well.
-- Cut off a retreat.
-- Three together make a winter.
-
-## What beats it and what it beats
-
-Groups and turrets. Fighters and anti-air beat it. A single fast vehicle drives around the ice.
-
-## At low and at high water
-
-At low water a field of ice on the only way home keeps an army there until the sea comes.
-
-## Good together with
-
-- [[Bulwark]]: a frozen enemy breaks easily.
-- [[Comet]] in front.
-- [[Icebreaker]] and [[Winter Tower]]. It is a cold family.
+It carries {blizzard.health} health, more than a Nightjar, and still falls quickly to a [[Skyguard Battery]] or a pair of [[Kestrel|Kestrels]]. Fly around the first and take a [[Comet]] along for the second.

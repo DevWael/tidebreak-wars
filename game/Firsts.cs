@@ -16,14 +16,15 @@ public partial class Firsts(Main main, string parts) : Node
     private static string Option(string name, string normal) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..] ?? normal; // no text
     private readonly double _over = Option("over", "8").ToFloat(); // no text
 
-    private readonly record struct Slow(string Part, string What, double At, double Took, double Translated, double Collected, int Pieces, ulong Shaders, long Asked, string Spent);
+    private readonly record struct Slow(string Part, string What, double At, double Took, double Worked, double Translated, double Collected, int Pieces, ulong Shaders, long Asked, string Spent);
     private readonly List<Slow> _slow = [];
-    private readonly List<double> _all = [];
+    private readonly List<double> _all = [], _works = [];
     private Battle _battle = null!;
     private string _part = "", _what = "";
     private bool _counts, _sets;
     private long _from;
     private double _translated, _collected;
+    private WorkClock _clock;
     private int _pieces;
     private ulong _shaders;
     private long _asked;
@@ -43,6 +44,7 @@ public partial class Firsts(Main main, string parts) : Node
         GetTree().ProcessFrame += Begin;
         // Without a renderer nobody says that a picture is drawn. Then it is over when the last one in the tree has done its work and
         // everything is painted: that waits until then, so the end has to wait behind it.
+        if (parts.Contains("whole")) Spent.Weighs = true; // no text
         bool drawn = DisplayServer.GetName() != "headless"; // no text
         if (drawn) RenderingServer.FramePostDraw += End; else GetTree().Root.CallDeferred(Node.MethodName.AddChild, new Last { Over = () => Callable.From(End).CallDeferred(), ProcessPriority = int.MaxValue, ProcessMode = ProcessModeEnum.Always });
         if (menu) await InTheMenu();
@@ -65,17 +67,19 @@ public partial class Firsts(Main main, string parts) : Node
         (_from, _translated, _collected) = (Stopwatch.GetTimestamp(), System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds, GC.GetTotalPauseDuration().TotalMilliseconds);
         (_pieces, _shaders, _asked) = ((int)System.Runtime.JitInfo.GetCompiledMethodCount(true), Ahead.Shaders, GC.GetAllocatedBytesForCurrentThread());
         Spent.Take(_spent);
+        _clock = WorkClock.Start(); // what takes longer than it works was waiting: only so can one tell a slow piece of the game from a busy machine
     }
 
     private readonly double[] _spent = new double[Spent.Names.Length];
 
     private void End()
     {
-        double took = Stopwatch.GetElapsedTime(_from).TotalMilliseconds;
+        double took = Stopwatch.GetElapsedTime(_from).TotalMilliseconds, worked = _clock.Work;
         Spent.Rest();
         if (_sets) { _sets = false; if (!_drawn) return; } // the work of this test itself
         if (!_counts || _from == 0) return;
         _all.Add(took);
+        _works.Add(worked);
         ulong shaders = Ahead.Shaders - _shaders;
         string news = Names ? New() : "";
         if (news.Length > 0) GD.Print($"SHADERS {_part} {(_battle == null ? 0 : _battle.Now.Tick / (double)Tide.TicksPerSecond):F1} s, {What()}: {news}"); // no text
@@ -83,7 +87,7 @@ public partial class Firsts(Main main, string parts) : Node
         Spent.To(Spent.Part.Rest);
         Spent.Take(_spent);
         double? menuTime = _battle == null ? Time.GetTicksMsec() / 1000.0 : null;
-        _slow.Add(new Slow(_part, What(), menuTime ?? _battle.Now.Tick / (double)Tide.TicksPerSecond, took, System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - _translated, GC.GetTotalPauseDuration().TotalMilliseconds - _collected,
+        _slow.Add(new Slow(_part, What(), menuTime ?? _battle.Now.Tick / (double)Tide.TicksPerSecond, took, worked, System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - _translated, GC.GetTotalPauseDuration().TotalMilliseconds - _collected,
             (int)System.Runtime.JitInfo.GetCompiledMethodCount(true) - _pieces, shaders, GC.GetAllocatedBytesForCurrentThread() - _asked,
             string.Join(", ", _spent.Select((ms, n) => (ms, n)).Where(s => s.ms >= 1.5).OrderByDescending(s => s.ms).Select(s => $"{Spent.Names[s.n]} {s.ms:F1}"))));
     }
@@ -118,9 +122,10 @@ public partial class Firsts(Main main, string parts) : Node
     {
         _slow.Clear();
         _all.Clear();
+        _works.Clear();
         _ticks.Clear();
         int tick = 0;
-        Spent.EachTick = (took, translated, cleaned, of) => { if (_battle != null) lock (_ticks) _ticks.Add((took, $"{took,6:F1} ms at tick {_battle.Match.World.Tick - 1}, number {++tick}: {_what}, translated {translated:F1}, tidied up {cleaned:F1}; {of}")); }; // no text
+        Spent.EachTick = (took, worked, translated, cleaned, of) => { if (_battle != null) lock (_ticks) _ticks.Add((took, worked, $"{took,6:F1} ms, worked {worked,5:F1}, at tick {_battle.Match.World.Tick - 1}, number {++tick}: {_what}, translated {translated:F1}, tidied up {cleaned:F1}; {of}")); }; // no text
         string map = Main.WantedMap ?? MatchChoice.FirstMap;
         MatchSetup setup = (Main.WantedTeams(ulong.Parse(Option("seed", "3")), false) ?? MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia")) with { Map = map, PointsToWin = 1_000_000, Landmarks = true, Boons = true, Giants = true }; // no text
         if (part == "powers") setup = setup with { Players = [.. setup.Players.Select(p => p with { Computer = null })] }; // a computer would strike as soon as it can // no text
@@ -140,6 +145,7 @@ public partial class Firsts(Main main, string parts) : Node
         }
         if (part == "steps") Graphics.Adapts = true; // no text
         if (part == "start") Main.Curtains = true; // no text
+        if (OS.GetCmdlineUserArgs().Contains("--setup")) GD.Print($"SETUP {setup} PLAYERS {string.Join("; ", setup.Players)}"); // to play the same match in the speed test of the rules // no text
         await main.TimeLoading(map, setup);
         _battle = main.Running!;
         _counts = true;
@@ -162,7 +168,7 @@ public partial class Firsts(Main main, string parts) : Node
             case "hdr": await Switch(); break;
             case "steps": await Steps(); break;
             case "owner": await Owner(); break;
-            case "memory": await Memory(); break; // no text
+            case "memory" or "whole": await Memory(); break; // no text
             case "pipelines": await Pipelines(); break; // no text
             case "hand": await Hand(); break; // no text
             case "end":
@@ -178,8 +184,9 @@ public partial class Firsts(Main main, string parts) : Node
         double[] order = [.. _all.Order()];
         if (order.Length == 0) { TellTicks(part); GD.Print($"FIRSTS {part}: no pictures"); return; }
         GD.Print($"FIRSTS {map}, {part}: {order.Length} pictures, {_slow.Sum(s => (long)s.Shaders)} shaders made, middle {order[order.Length / 2]:F1} ms, 99% {order[order.Length * 99 / 100]:F1}, over 16 ms {order.Count(t => t > 16)}, over 33 ms {order.Count(t => t > 33)}, most {order[^1]:F0}");
-        foreach (Slow s in _slow.OrderByDescending(s => OS.GetCmdlineUserArgs().Contains("--shaders") ? s.Shaders : 0).ThenByDescending(s => s.Took).Take(Option("lines", "40").ToInt())) // no text
-            GD.Print($"  {s.Took,6:F1} ms at {s.At,6:F1} s: {s.What}{(s.Translated > 0.5 ? $", translated {s.Pieces} in {s.Translated:F1}" : "")}{(s.Collected > 0.5 ? $", tidied up {s.Collected:F1}" : "")}{(s.Shaders > 0 ? $", {s.Shaders} shaders" : "")}, {s.Asked >> 10} KB; {s.Spent}");
+        if (_works.Max() > 0) GD.Print($"FIRSTS {part}, only what they worked: middle {_works.Order().ElementAt(_works.Count / 2):F1} ms, over 16 ms {_works.Count(t => t > 16)}, over 33 ms {_works.Count(t => t > 33)}, over 100 ms {_works.Count(t => t > 100)}, most {_works.Max():F0}"); // no text
+        foreach (Slow s in _slow.OrderByDescending(s => OS.GetCmdlineUserArgs().Contains("--shaders") ? s.Shaders : 0).ThenByDescending(s => s.Worked).ThenByDescending(s => s.Took).Take(Option("lines", "40").ToInt())) // no text
+            GD.Print($"  {s.Took,6:F1} ms, worked {s.Worked,5:F1}, at {s.At,6:F1} s: {s.What}{(s.Translated > 0.5 ? $", translated {s.Pieces} in {s.Translated:F1}" : "")}{(s.Collected > 0.5 ? $", tidied up {s.Collected:F1}" : "")}{(s.Shaders > 0 ? $", {s.Shaders} shaders" : "")}, {s.Asked >> 10} KB; {s.Spent}");
         TellTicks(part);
         if (Option("most", "") is not "" and var most) Judge(part, most.ToInt()); // no text
         main.ShowHome();
@@ -189,7 +196,7 @@ public partial class Firsts(Main main, string parts) : Node
     // Close enough that everything is drawn as for a player who looks at it.
     private void Look(Vector2 at) => _battle.LookFrom(at, 120, 0);
 
-    private readonly List<(double Took, string Tell)> _ticks = [];
+    private readonly List<(double Took, double Worked, string Tell)> _ticks = [];
 
     // The rules run beside the pictures. In a tick of more than 50 ms all units stand still for a moment.
     private void TellTicks(string part)
@@ -199,7 +206,8 @@ public partial class Firsts(Main main, string parts) : Node
         {
             if (_ticks.Count == 0) return;
             GD.Print($"TICKS {part}: {_ticks.Count}, middle {_ticks.Select(t => t.Took).Order().ElementAt(_ticks.Count / 2):F1} ms, over 16 ms {_ticks.Count(t => t.Took > 16)}, over 33 ms {_ticks.Count(t => t.Took > 33)}, over 50 ms {_ticks.Count(t => t.Took > 50)}"); // no text
-            foreach ((_, string tell) in _ticks.OrderByDescending(t => t.Took).Take(12)) GD.Print($"  {tell}");
+            if (_ticks[0].Worked > 0) GD.Print($"TICKS {part}, only what they worked: over 16 ms {_ticks.Count(t => t.Worked > 16)}, over 33 ms {_ticks.Count(t => t.Worked > 33)}, over 50 ms {_ticks.Count(t => t.Worked > 50)}"); // no text
+            foreach ((_, _, string tell) in _ticks.OrderByDescending(t => t.Worked).ThenByDescending(t => t.Took).Take(Option("lines", "12").ToInt())) GD.Print($"  {tell}"); // no text
         }
     }
 
@@ -396,6 +404,7 @@ public partial class Firsts(Main main, string parts) : Node
     {
         _counts = false;
         _battle.State.MakeReady(); // as while a match loads
+        if (OS.GetCmdlineUserArgs().Contains("--setup")) foreach (int tick in (int[])[0, 1, 20, 60]) { _battle.SkipTo(tick); GD.Print($"PRINT {_battle.Match.World.Tick} {_battle.Match.Fingerprint():X16}"); } // no text
         _battle.SkipTo((int)(Option("from", "10").ToFloat() * 60 * Tide.TicksPerSecond)); // no text
         if (Option("latency", "") is not "" and var latency) System.Runtime.GCSettings.LatencyMode = Enum.Parse<System.Runtime.GCLatencyMode>(latency); // no text
         Engine.MaxFps = 60;
@@ -409,7 +418,8 @@ public partial class Firsts(Main main, string parts) : Node
         Spent.TakeLongest();
         Spent.EachPanel = [];
         long asked = GC.GetTotalAllocatedBytes(), began = Stopwatch.GetTimestamp();
-        double minutes = Option("minutes", "20").ToFloat(), told = 1; // no text
+        double minutes = Option("minutes", "20").ToFloat(), told = 1, grown = 0; // no text
+        bool grows = _part == "whole", heap = OS.GetCmdlineUserArgs().Contains("--heap"); // no text
         _counts = true;
         while (Stopwatch.GetElapsedTime(began).TotalMinutes < minutes && _battle.Match.Winner < 0)
         {
@@ -430,10 +440,23 @@ public partial class Firsts(Main main, string parts) : Node
             if (took > 33.4) { over33++; if (took - paused <= 33.4) by33++; }
             if (pictures % 10_800 == 5400) _ = Save(); // every three minutes, as a match is saved by itself
             if (pictures % 600 == 0) _battle.LookFrom(Thickest(), 330, 0);
+            if (grows && Stopwatch.GetElapsedTime(began).TotalMinutes >= grown) { Grow(); grown += 5; }
             if (Stopwatch.GetElapsedTime(began).TotalMinutes >= told) { Tell($"after {told} min"); told += told < 4 ? 1 : 4; } // no text
         }
         _counts = false;
+        if (grows) Grow();
         Tell("END"); // no text
+
+        // What only ever gets more. The first line is the measure for the others.
+        void Grow()
+        {
+            _sets = true; // this picture is ours
+            GC.Collect(2, GCCollectionMode.Forced, true);
+            GD.Print($"GROWS minute {_battle.Now.Tick / 1200.0:F1}: C# {GC.GetTotalMemory(false) >> 20} MB alive, engine {OS.GetStaticMemoryUsage() >> 20} MB, program {System.Environment.WorkingSet >> 20} MB, {Performance.GetMonitor(Performance.Monitor.ObjectCount)} objects, "
+                + $"{Performance.GetMonitor(Performance.Monitor.ObjectResourceCount)} resources, {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)} nodes, {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount)} without a place; {_battle.Match.World.Count} slots, {Enumerable.Range(0, _battle.Now.Alive.Length).Count(i => _battle.Now.Alive[i])} alive"); // no text
+            GD.Print("   parts of the pictures ask for MB a minute: " + string.Join(", ", Spent.Names.Select((name, n) => (name, MB: Spent.Asked[n] / 1048576.0 / Math.Max(0.1, Stopwatch.GetElapsedTime(began).TotalMinutes))).OrderByDescending(p => p.MB).Select(p => $"{p.name} {p.MB:F1}"))); // no text
+            if (heap) Heaps.Tell(GetTree(), $"minute {_battle.Now.Tick / 1200}"); // no text
+        }
 
         async Task Save()
         {

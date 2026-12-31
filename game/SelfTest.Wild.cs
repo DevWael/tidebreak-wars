@@ -30,7 +30,7 @@ public partial class SelfTest
         Check("the switch is kept", !MatchChoice.Wild && !MatchChoice.Setup(1).Wild);
         await Press("Done");
         await Frames(3);
-        Check("what is not as usual stands on the set-up screen", Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Contains("Wild land: Off")) && Fits());
+        Check("what is not as usual stands on the set-up screen", Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l).Contains("Wild land: Off")) && Fits());
         Shoot("wild-off");
         MatchChoice.SetWild(true);
 

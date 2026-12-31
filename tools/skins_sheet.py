@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Before and after of vehicles, from two folders of tools/inspect.sh: near in front, near behind, and from 205 m as large as on the screen.
+"""Before and after of vehicles and buildings, from two folders of tools/inspect.sh: near in front, near behind, and from 205 m as large as on the screen.
     python3 tools/skins_sheet.py OUT.jpg BEFORE NOW NAME,NAME... [--blind=KEY.txt]     --blind: A and B in a mixed order, for a judge; the key says which is new"""
 import random
 import sys
