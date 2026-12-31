@@ -312,9 +312,10 @@ void fragment() {
 		float from = mix(0.80, 0.24, wear), soft = 0.02 + 0.10 * (1.0 - near_);
 		chipped = paint_here ? mix(wear * wear * 0.40, smoothstep(from - soft, from + soft, fine_skin.b), near_) : 0.0;
 		float primer = paint_here ? smoothstep(from - 0.10, from - 0.06, fine_skin.b) * near_ * smoothstep(0.05, 0.3, wear + trim * 0.0) : 0.0;
-		painted = mix(painted, vec3(0.120, 0.046, 0.028), 0.80 * primer);
+		painted = mix(painted, vec3(0.082, 0.042, 0.029), 0.75 * primer);
 		painted = mix(painted, vec3(0.270, 0.258, 0.240) * (1.0 + 2.0 * tone), chipped);
 	}
+	if (known && made == 6) painted = vec3(1.0, 0.60, 0.17) * (0.10 + 1.25 * bright) * (1.0 + 0.7 * (fine_skin.a - 0.5) * near_); // gold and brass: their colour is that of what they mirror
 	// The marks of an old wound and of a fire come from the same two looks.
 	vec2 lumps = vec2(0.5), lumps_fine = vec2(0.5);
 	if (hurt.x > 0.0 || burnt > 0.0) {
@@ -361,7 +362,7 @@ void fragment() {
 			METALLIC = max(METALLIC, 0.72 * chipped);
 		} else if (known) {
 			if (made == 2) { METALLIC = 0.62; ROUGHNESS = clamp(ROUGHNESS - 0.9 * worn_ - 0.5 * tone, 0.22, 1.0); }
-			else if (made == 6) { METALLIC = 1.0; ROUGHNESS = clamp(0.30 - 0.8 * worn_ - 0.8 * tone, 0.12, 0.7); }
+			else if (made == 6) { METALLIC = 0.9; ROUGHNESS = clamp(mix(0.27, 0.5, far) - 0.8 * worn_ - 0.8 * tone, 0.12, 0.7); }
 			else if (made == 7) { METALLIC = 0.0; ROUGHNESS = 0.07; SPECULAR = 0.85; }
 			else METALLIC = 0.0;
 		}

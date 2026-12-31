@@ -82,6 +82,7 @@ def gun(m, y, start, end, thick, lights, x=0.0, sides=12):
 def longhorn():
     """United States: two rails with blue light between them, which open like the horns of a bull, as wide as the tank itself."""
     m = Forge(1024, 111)
+    m.told = True
     m.lighter = True
     for _ in m.both("side"):
         tracks(m, 1.64, [2.95, 1.77, 0.59, -0.59, -1.77, -2.95], 0.40, 0.74, (3.86, 0.76), (-3.84, 0.74), 0.38)
@@ -153,12 +154,67 @@ def longhorn():
     m.box([0, y + 0.04, 3.45], [0.44, 0.36, 3.2], "blue_glow", bottom=True)
     m.box([0, y, 5.12], [0.34, 0.34, 0.36], "crystal", bottom=True, taper=(0.8, 0.8))
     m.part = 0
+    longhorn_gear(m, waist, roof)
     return m
+
+
+def longhorn_gear(m, waist, roof):
+    """Boys from cattle country: a rope for catching, a saddle on the engine, a cooler, a hat on the hatch."""
+    V = lambda p, y, s=1: np.array([p[0] * s, y, p[1]])
+    for s in (1, -1):
+        m.sign("step", [s * 1.60, 1.523, 2.66], UP, 0.28, (0, 0, 1)), m.sign("number", [s * 2.072, 1.10, 0.0], [s, 0, 0], 0.42), m.sign("arrows", [s * 2.072, 1.10, 1.25], [s, 0, 0], 0.20), m.sign("chalk" if s > 0 else "hands", [s * 2.072, 1.10, -1.26], [s, 0, 0], 0.38), m.sign("patch", [s * 2.072, 1.10, 2.30 * s], [s, 0, 0], 0.36, turned=0.05)
+        for z in (2.36, 1.20, 0.05, -1.20, -2.45):
+            g.grab(m, [s * 2.073, 1.26, z - 0.14], [s * 2.073, 1.26, z + 0.14], 0.05, 0.014, [s, 0, 0])
+            m.tread([s * 2.07, 0.86, z], 0.5, 0.55)
+        m.tread([s * 1.6, 1.52, 2.5], 0.7, 0.65), m.tread([s * 1.7, 1.60, 0.6], 0.7, 0.5), m.tread([s * 1.6, 1.52, -3.1], 0.5, 0.5)
+        for z in (3.10, 1.60, -2.20, -3.30):
+            g.eye(m, [s * 1.86, 1.52 if abs(z) > 2.6 else 1.60, z], UP, (0, 0, 1), 0.065, 0.022)
+        if s > 0:
+            g.shovel(m, [1.92, 1.605, 1.30], [1.92, 1.605, 0.10], UP), g.shovel(m, [1.78, 1.605, 0.05], [1.78, 1.605, 1.25], UP, "axe"), d.crate(m, 1.56, 1.52, -3.02, (0.60, 0.36, 0.44), "pale", "cooler"), m.sign("water", [1.56, 1.883, -3.02], UP, 0.28, (0, 0, 1))
+        else:
+            g.coil(m, -1.76, 1.602, 0.55, 0.26, 4, 0.022, "lasso"), g.jerry(m, -1.40, 1.52, -2.86, 0, "pale"), g.jerry(m, -1.40, 1.52, -3.08, 0, "plain"), g.jerry(m, -1.40, 1.52, -3.30, 0, "pale")
+            g.net(m, -1.72, 1.60, -1.60, 1.00, 0.46, 0.22, np.pi / 2, "longhorn net", 17)
+        g.eye(m, [s * 0.66, 0.90, 4.42], [0, 0, 1], (1, 0, 0), 0.095, 0.032)
+    nose = [[-1.02, 1.17, 3.85], [1.02, 1.17, 3.85], [1.08, 1.545, 2.20], [-1.08, 1.545, 2.20]]
+    ahead = unit(np.cross(np.subtract(nose[1], nose[0]), np.subtract(nose[3], nose[0])))
+    for a in ((0.06, 0.31), (0.69, 0.94)):
+        g.flap(m, [d.on(nose, x, y, 0.082) for x, y in ((a[0], 0.50), (a[1], 0.50), (a[1], 0.88), (a[0], 0.88))], material="plain", thick=0.04, hinges="b1")
+    g.spare_links(m, d.on(nose, 0.05, 0.08, 0.08), d.on(nose, 0.32, 0.08, 0.08), ahead, 0.36, 4), m.sign("number", d.on(nose, 0.815, 0.26, 0.082), ahead, 0.46), m.sign("weight", d.on(nose, 0.50, 0.24, 0.004), ahead, 0.30)
+    m.tread(d.on(nose, 0.5, 0.9), 0.7, 0.6)
+    # The saddle on the engine deck, of leather, with a horn and a blanket.
+    with g.near(m):
+        m.box([0, 1.60, -2.36], [0.56, 0.05, 0.40], "strap", bottom=True)
+        m.loft([[[x, 1.62 + h, -2.36 + z] for z, h in ((-0.12, 0.0), (-0.12, 0.12 + q), (0.0, 0.07 + q), (0.12, 0.16 + q), (0.12, 0.0))][::-1] for x, q in ((-0.26, -0.04), (0.0, 0.04), (0.26, -0.04))], "wood", crease=50)
+    m.part = 1
+    for s in (1, -1):
+        side = [V(waist[1], 1.92, s), V(waist[2], 1.92, s), V(roof[2], 2.44, s), V(roof[1], 2.44, s)]
+        side = side if s > 0 else [side[1], side[0], side[3], side[2]]
+        way, a = unit(np.cross(np.subtract(side[1], side[0]), np.subtract(side[3], side[0]))), (lambda t: t) if s > 0 else (lambda t: 1 - t)
+        d.plate(m, side, (0.05, 0.95), (0.06, 0.90), 0.05, "enamel", 0.02, 0.22)
+        m.sign("number" if s > 0 else "habit", d.on(side, a(0.30), 0.48, 0.051), way, 0.50), m.sign("tally" if s > 0 else "joke", d.on(side, a(0.72), 0.48, 0.051), way, 0.44)
+        rear = [V(waist[2], 1.92, s), V(waist[3], 1.92, s), V(roof[3], 2.44, s), V(roof[2], 2.44, s)]
+        rear = rear if s > 0 else [rear[1], rear[0], rear[3], rear[2]]
+        away, b = unit(np.cross(np.subtract(rear[1], rear[0]), np.subtract(rear[3], rear[0]))), (lambda t: t) if s > 0 else (lambda t: 1 - t)
+        m.sign("number", d.on(rear, b(0.74), 0.50), away, 0.44)
+        g.eye(m, d.on(rear, b(0.92), 0.90), away, (0, 0, 1), 0.06, 0.02)
+        m.tread([s * 0.8, 2.5, -0.9], 0.5, 0.5)
+        with g.near(m):
+            m.box([s * 0.36, 2.56, 0.34], [0.24, 0.15, 0.20], "gun", bevel=0.02), m.face([[s * 0.36 + x, y, 0.442] for x, y in ((-0.09, 2.51), (0.09, 2.51), (0.09, 2.61), (-0.09, 2.61))], "lens")
+    g.flap(m, [[-0.80, 2.522, -0.86], [-0.24, 2.522, -0.86], [-0.24, 2.522, -1.60], [-0.80, 2.522, -1.60]], material="team", thick=0.04, hinges="a0")
+    with g.near(m), m.same("hat"):    # somebody has left it here
+        m.lathe([0.02, 2.52, -1.72], [(0.24, 0.03), (0.23, 0.02), (0.12, 0.02), (0.11, 0.12), (0.07, 0.15)], "strap", 12, cap="strap")
+    d.roll(m, [-0.9, 2.42, -2.42], [0.9, 2.42, -2.42], 0.13, "longhorn roll", 4)
+    m.sign("nostep", [0.0, 2.523, -0.62], UP, 0.24, (0, 0, 1), on="team")
+    m.part = 2
+    for s in (1, -1):
+        m.sign("tally", [s * 0.512, 2.05, 2.95], [s, 0, 0], 0.40), m.sign("bar", [s * 0.512, 2.05, 4.32], [s, 0, 0], 0.26), m.sign("power", [s * 0.512, 2.06, 4.00], [s, 0, 0], 0.24)
+    m.part = 0
 
 
 def gun_truck():
     """France: a thick howitzer on six wheels. A shield like two wings in the colour of the side, large shells standing ready, and a spade over the whole width."""
     m = Forge(1024, 23)
+    m.told = True
     m.lighter = True
     rows = (3.02, -1.20, -2.65)
     m.box([0, 0.98, -0.1], [1.3, 0.44, 8.4], "dark", bottom=True)
@@ -243,12 +299,79 @@ def gun_truck():
     m.disc([0, 0.02, 7.306], [0, 0, 1], 0.17, "black", 10)
     m.place()
     m.part = 0
+    howitzer_gear(m, rows)
     return m
+
+
+def howitzer_gear(m, rows):
+    """Six people serve this gun: a rammer, a seat, a table for the map, wine, and what they write on the shells."""
+    for s in (1, -1):
+        # The doors and the guards of the cab.
+        m.sign("number", [s * 1.392, 1.34, 2.16], [s, 0, 0], 0.34), m.sign("arrows", [s * 1.385, 1.24, 4.10], [s, 0, 0], 0.18)
+        cab = [[1.02, 1.62, 4.22], [1.08, 1.62, 1.96], [0.86, 2.80, 2.02], [0.82, 2.80, 3.10]]
+        cab = cab if s > 0 else [[-x, y, z] for x, y, z in (cab[1], cab[0], cab[3], cab[2])]
+        way, a = unit(np.cross(np.subtract(cab[1], cab[0]), np.subtract(cab[3], cab[0]))), (lambda t: t) if s > 0 else (lambda t: 1 - t)
+        g.grab(m, d.on(cab, a(0.94), 0.28), d.on(cab, a(0.94), 0.72), 0.06, 0.015, way)
+        for h in (0.10, 0.94):
+            g.hinge(m, d.on(cab, a(0.27), h), [0, 1, 0], way, 0.10)
+        m.tread([s * 1.2, 1.70, 2.6], 0.5, 0.6), m.tread([s * 1.3, 1.6, 2.0], 0.3, 0.6)
+        g.jerry(m, s * 1.20, 1.70, 2.16, np.pi / 2, "pale") if s > 0 else g.coil(m, -1.18, 1.70, 2.30, 0.16, 3, 0.022, "howitzer coil")
+        m.sign("bare", [s * 1.18, 1.704, 3.3], UP, 0.34, (0, 0, 1), on="team")
+        # The rack: signs on its wall, writing on the shells, straps, a net over the edge.
+        m.sign("habit" if s < 0 else "joke", [s * 1.422, 1.76, 1.10], [s, 0, 0], 0.60, on="team"), m.sign("number", [s * 1.422, 1.76, 0.36], [s, 0, 0], 0.60, on="team"), m.sign("tally", [s * 1.422, 1.72, -0.28], [s, 0, 0], 0.44, on="team")
+        for z in (-0.28, 0.29, 0.86, 1.43):
+            m.sign("chalk", [s * 0.81 + s * 0.246, 1.92, z], [s, 0, 0], 0.26)
+        for z in (0.0, 0.57, 1.14):
+            m.gap([[s * 1.424, 1.42, z], [s * 1.424, 2.12, z]], [s, 0, 0], 0.02)
+        with m.only(0, 1):
+            m.hose([[s * 0.56, 2.08, -0.40], [s * 0.54, 2.10, 0.57], [s * 0.56, 2.08, 1.60]], 0.018, "strap", 4), m.hose([[s * 1.06, 2.08, -0.40], [s * 1.08, 2.10, 0.57], [s * 1.06, 2.08, 1.60]], 0.018, "strap", 4)
+        # Lockers under the bed: lids; flaps behind the wheels; a step.
+        low = [[s * 1.384, 0.78, 1.36], [s * 1.384, 0.78, -0.12], [s * 1.384, 1.28, -0.12], [s * 1.384, 1.28, 1.36]]
+        low = low if s > 0 else [low[1], low[0], low[3], low[2]]
+        g.flap(m, low, (0.05, 0.46), (0.08, 0.92), "plain", 0.03, "b1"), g.flap(m, low, (0.54, 0.95), (0.08, 0.92), "plain", 0.03, "b1")
+        m.sign("wrench", d.on(low, 0.25, 0.30, 0.031), [s, 0, 0], 0.24), m.sign("fuel", d.on(low, 0.75, 0.30, 0.031), [s, 0, 0], 0.24)
+        g.mudflap(m, s * 1.12, 0.40, 1.10, 2.02, 0.50), g.mudflap(m, s * 1.12, 0.40, 1.36, -3.40, 0.50)
+        m.tread([s * 1.2, 1.56, -1.6], 0.6, 0.6), m.tread([s * 1.2, 1.56, -3.0], 0.5, 0.5)
+        m.sign("step", [s * 1.18, 1.563, -1.05], UP, 0.24, (0, 0, 1), on="team")
+    # Between the racks the rammer and its brush; on the cab a map in its tube and a roll.
+    with m.only(0, 1):
+        m.tube([0.0, 1.50, -0.50], [0.0, 1.50, 1.62], 0.030, "wood", 6), m.tube([0.0, 1.50, 1.44], [0.0, 1.50, 1.72], 0.085, "rope", 8)
+    g.bucket(m, 0.0, 1.44, -0.72, 0.13, 0.24), d.roll(m, [-0.48, 2.98, 2.42], [0.48, 2.98, 2.42], 0.11, "howitzer roll", 2)
+    m.tread([0, 0.3, -4.9], 1.4, 0.7)
+    for x in (-0.9, 0.9):
+        g.eye(m, [x, 0.74, 4.61], [0, 0, 1], (1, 0, 0), 0.08, 0.026)
+    g.rope(m, [[-0.9, 0.80, 4.70], [-0.4, 0.58, 4.72], [0.4, 0.58, 4.72], [0.9, 0.80, 4.70]], 0.026)
+    m.part = 1
+    for s in (1, -1):
+        a, b, c, e = (np.array(q) * [s, 1, 1] for q in ([0.38, 1.80, -1.20], [1.40, 1.80, -1.86], [1.30, 3.06, -2.78], [0.38, 3.36, -2.18]))
+        wing = [a, b, c, e] if s > 0 else [b, a, e, c]
+        way = unit(np.cross(np.subtract(wing[1], wing[0]), np.subtract(wing[3], wing[0])))
+        way = way if way[1] + way[2] > 0 else -way
+        m.sign("number" if s > 0 else "habit", d.on(wing, 0.5, 0.62) + way * 0.004, way, 0.70, on="team"), m.sign("bar", d.on(wing, 0.5, 0.10) + way * 0.004, way, 0.24, on="team")
+        with g.near(m):    # a small window with a lid in each wing
+            p = d.on(wing, 0.5, 0.34) + way * 0.02
+            m.box(p, [0.30, 0.10, 0.12], "gun")
+        # A seat for the one who aims, and a wheel to turn.
+        with m.only(0, 1):
+            m.box([s * 1.02, 1.86, -3.86], [0.36, 0.07, 0.32], "strap", bottom=True), m.beam([s * 0.70, 1.80, -3.40], [s * 1.02, 1.82, -3.86], 0.06, "gun")
+            m.hose([[s * 0.80, 2.24 + 0.15 * np.cos(t), -3.40 + 0.15 * np.sin(t)] for t in np.linspace(0, 2 * np.pi, 10)], 0.016, "gun", 4), m.tube([s * 0.70, 2.24, -3.40], [s * 0.82, 2.24, -3.40], 0.03, "gun", 6)
+        m.sign("tally" if s > 0 else "chalk", [s * 0.722, 2.30, -2.9], [s, 0, 0], 0.40)
+        g.eye(m, [s * 0.58, 3.10, -2.72], UP, (0, 0, 1), 0.07, 0.024)
+    m.place(0, 2.76, -2.70, 0, -0.17)
+    m.part = 2
+    for s in (1, -1):    # the barrel tells what it did
+        m.sign("tally", [s * 0.342, 0.02, 1.30], [s, 0, 0], 0.36), m.sign("tally", [s * 0.342, 0.02, 1.85], [s, 0, 0], 0.36)
+        m.sign("soot", [s * 0.462, 0.02, 6.52], [s, 0, 0], 0.36), m.sign("soot", [s * 0.462, 0.02, 7.12], [s, 0, 0], 0.36)
+    m.part = 1
+    d.roll(m, [0.0, 0.62, 0.20], [0.0, 0.62, 1.00], 0.12, "gun cover", 2)
+    m.place()
+    m.part = 0
 
 
 def cuirassier():
     """France: six high wheels, each under a guard of its own, a sharp prow, a long gun, a drum of shells and the high plume of a helmet."""
     m = Forge(1024, 112)
+    m.told = True
     m.lighter = True
     rows = (2.66, 0.12, -2.42)
     for _ in m.both("side"):
@@ -293,7 +416,83 @@ def cuirassier():
     drum(m, 0, 2.30, [(1.50, 0.27), (2.30, 0.25), (2.36, 0.18)], "enamel", 12)
     gun(m, 2.30, 2.30, 6.64, 0.165, (3.40, 4.60))
     m.part = 0
+    cuirassier_gear(m, belt, deck, waist, roof)
     return m
+
+
+def cuirassier_gear(m, belt, deck, waist, roof):
+    """An armoured car of people who like to eat well: a basket with loaves, a pot, wine, and all the tools for a wheel."""
+    V = lambda p, y, s=1: np.array([p[0] * s, y, p[1]])
+    turn_ = lambda q, s: q if s > 0 else [q[1], q[0], q[3], q[2]]
+    normal = lambda q: unit(np.cross(np.subtract(q[1], q[0]), np.subtract(q[3], q[0])))
+    for s in (1, -1):
+        # The prow: a thick plate on each side of the edge, links and lids, lamps behind bars.
+        prow = turn_([V(belt[0], 1.24, s), V(belt[1], 1.24, s), V(deck[1], 1.92, s), V(deck[0], 1.92, s)], s)
+        way, a = normal(prow), (lambda t: t) if s > 0 else (lambda t: 1 - t)
+        two = lambda p, q: (min(a(p), a(q)), max(a(p), a(q)))
+        d.plate(m, prow, two(0.10, 0.96), (0.06, 0.94), 0.055, "enamel", 0.02, 0.24)
+        g.flap(m, prow, two(0.55, 0.90), (0.44, 0.88), "plain", 0.095, "b1")
+        g.spare_links(m, d.on(prow, min(a(0.16), a(0.48)), 0.14, 0.055), d.on(prow, max(a(0.16), a(0.48)), 0.14, 0.055), way, 0.32, 4)
+        m.sign("number", d.on(prow, a(0.33), 0.68, 0.056), way, 0.44), m.sign("chalk" if s > 0 else "weight", d.on(prow, a(0.80), 0.24, 0.056), way, 0.28)
+        g.eye(m, d.on(prow, a(0.13), 0.30, 0.05), way, (0, 1, 0), 0.075, 0.026)
+        m.tread(d.on(prow, a(0.5), 0.9), 0.7, 0.4)
+        # On the guards: a rope, a jack, a lid, steps between the wheels.
+        for z in (2.66, 0.12, -2.42):
+            m.tread([s * 1.4, 1.74, z], 0.45, 0.5)
+            for e in (-0.55, 0.55):
+                g.hinge(m, [s * 1.30, 1.745, z + e], [1, 0, 0], UP, 0.30, 0.020)
+            g.mudflap(m, s * 1.33, 0.62, 1.24, z - 1.06, 0.52)
+        if s > 0:
+            g.rope(m, [[1.20, 1.77, 0.55], [1.44, 1.77, 0.40], [1.22, 1.77, 0.12], [1.46, 1.77, -0.10], [1.22, 1.77, -0.36]], 0.026)
+        else:
+            g.shovel(m, [-1.26, 1.745, -0.40], [-1.26, 1.745, 0.62], UP), g.shovel(m, [-1.46, 1.745, 0.60], [-1.46, 1.745, -0.38], UP, "axe")
+        m.sign("step", [s * 1.40, 1.744, 2.94], UP, 0.24, (0, 0, 1), on="team")
+        d.crate(m, s * 1.30, 0.86, 1.40, (0.40, 0.36, 0.60), "pale", "cuirassier box"), d.crate(m, s * 1.30, 0.86, -1.15, (0.40, 0.36, 0.60), "pale", "cuirassier box")
+        g.rung(m, [s * 1.50, 0.80, 1.40], [s, 0, 0]), g.rung(m, [s * 1.50, 0.80, -1.15], [s, 0, 0])
+        for z in (1.40, -1.15):
+            with m.only(0, 1):
+                m.box([s * 1.20, 0.84, z], [0.62, 0.05, 0.70], "gun", bottom=True)
+    # Behind: a wheel, a bottle of air, a ladder.
+    rear = [[0.78, 1.24, -3.78], [-0.78, 1.24, -3.78], [-0.70, 1.92, -3.56], [0.70, 1.92, -3.56]]
+    way = normal(rear)
+    g.spare_wheel(m, d.on(rear, 0.74, 0.42), way, 0.42, 0.22, "pale", "cuirassier spare", 14)
+    m.sign("number", d.on(rear, 0.28, 0.66), way, 0.50), g.flask(m, d.on(rear, 0.10, 0.20, 0.08), d.on(rear, 0.46, 0.20, 0.08), 0.07)
+    for x in (-0.5, 0.5):
+        g.eye(m, [x, 1.08, -3.62], [0, 0, -1], (1, 0, 0), 0.08, 0.028)
+
+    m.part = 1
+    for s in (1, -1):
+        side = turn_([V(waist[1], 2.20, s), V(waist[2], 2.20, s), V(roof[2], 2.74, s), V(roof[1], 2.74, s)], s)
+        way, a = normal(side), (lambda t: t) if s > 0 else (lambda t: 1 - t)
+        two = lambda p, q: (min(a(p), a(q)), max(a(p), a(q)))
+        d.plate(m, side, two(0.04, 0.44), (0.06, 0.92), 0.06, "enamel", 0.02, 0.22), d.plate(m, side, two(0.50, 0.96), (0.06, 0.92), 0.06, "enamel", 0.02, 0.22)
+        m.sign("habit" if s < 0 else "number", d.on(side, a(0.24), 0.50, 0.061), way, 0.52), m.sign("tally" if s > 0 else "joke", d.on(side, a(0.72), 0.52, 0.061), way, 0.46)
+        plate = turn_([V(waist[0], 2.20, s), V(waist[1], 2.20, s), V(roof[1], 2.74, s), V(roof[0], 2.74, s)], s)
+        m.tread(d.on(plate, 0.5, 0.95), 0.4, 0.5)
+        # The roof: a round lid on one side, a long one on the other, eyes of glass in front.
+        for z in (0.05, -1.36):
+            g.eye(m, [s * 0.70, 2.745, z], UP, (0, 0, 1), 0.055, 0.018)
+        with g.near(m):
+            m.box([s * 0.40, 2.80, 0.42], [0.22, 0.14, 0.18], "gun", bevel=0.02)
+            m.face([[s * 0.40 + x, y, 0.512] for x, y in ((-0.08, 2.76), (0.08, 2.76), (0.08, 2.85), (-0.08, 2.85))], "lens")
+    d.hatch(m, 0.46, 2.74, -0.34, 0.24, scopes=0)
+    g.flap(m, [[-0.72, 2.742, 0.06], [-0.24, 2.742, 0.06], [-0.24, 2.742, -0.72], [-0.72, 2.742, -0.72]], material="plain", thick=0.045, hinges="a0")
+    m.sign("nostep", [0.46, 2.744, -1.10], UP, 0.26, (0, 0, 1))
+    # On the drum of shells: straps, and a basket with two loaves, a pot and bottles.
+    for s in (-1, 1):
+        m.sign("bar", [s * 0.42, 2.44, -2.783], [0, 0, -1], 0.24)
+    for x in (0.44, 0.70):
+        with m.only(0, 0):
+            m.tube([x - 0.02, 2.44, -2.18], [x + 0.02, 2.44, -2.18], 0.612, "strap", 16)
+    m.place(-0.52, 3.00, -2.18)
+    with m.only(0, 1):
+        m.slab([(-0.26, 0.20), (0.26, 0.20), (0.26, -0.20), (-0.26, -0.20)], 0.0, 0.20, "rope", top="dark", inset=-0.12, bevel=0.01)
+        for z, y in ((-0.06, 0.25), (0.08, 0.27)):
+            m.tube([-0.30, y, z], [0.32, y + 0.05, z + 0.03], 0.055, "wood", 8)
+        m.lathe([0.12, 0.14, -0.13], [(0.045, 0), (0.045, 0.16), (0.018, 0.22), (0.018, 0.29)], "green", 8, cap="wood")
+    m.place()
+    d.roll(m, [0.30, 3.13, -2.18], [0.96, 3.13, -2.18], 0.12, "cuirassier roll", 2)
+    m.part = 0
 
 
 def cog(m, y, z, low, high, inner, outer, teeth, material, top=None):
@@ -410,6 +609,7 @@ def workshop_walker():
 def markhor():
     """Pakistan: eight wheels, a cab with two wound horns like the goat it is named after, a radar that turns, and one large box with eight missiles that looks up."""
     m = Forge(1024, 24)
+    m.told = True
     m.lighter = True
     rows = (3.45, 1.98, -1.75, -3.20)
     m.box([0, 0.94, -0.1], [1.4, 0.44, 8.8], "dark", bottom=True)
@@ -515,12 +715,60 @@ def markhor():
             m.box([x, 3.88, -2.42], [0.14, 0.58, 0.44], "enamel", bottom=True, bevel=0.03, taper=(1, 0.6))
     drum(m, 0, 3.94, [(-2.80, 0.18), (-2.70, 0.28), (-2.06, 0.28), (-2.04, 0.22)], "enamel", 12, "crystal", "gun")
     m.part = 0
+    markhor_gear(m)
     return m
+
+
+def markhor_gear(m):
+    """The pride of its drivers: flowers on the doors, chains with bells along the bumper, tassels at the mirrors, and a teapot that never gets cold."""
+    for s in (1, -1):
+        cab = [[1.24, 1.60, 4.60], [1.26, 1.60, 2.70], [1.02, 2.90, 2.76], [0.98, 2.90, 4.02]]
+        cab = cab if s > 0 else [[-x, y, z] for x, y, z in (cab[1], cab[0], cab[3], cab[2])]
+        way, a = unit(np.cross(np.subtract(cab[1], cab[0]), np.subtract(cab[3], cab[0]))), (lambda t: t) if s > 0 else (lambda t: 1 - t)
+        g.grab(m, d.on(cab, a(0.93), 0.25), d.on(cab, a(0.93), 0.72), 0.06, 0.016, way)
+        m.sign("habit", [s * 1.425, 1.30, 2.72], [s, 0, 0], 0.50), m.sign("number", [s * 1.425, 1.36, 1.38], [s, 0, 0], 0.30)
+        # A chain with bells under the bumper, and a fringe over the glass.
+        for k, x in enumerate(np.linspace(0.12, 1.22, 7)):
+            with m.only(0, 1), m.same("bell"):
+                m.lathe([s * x, 0.60, 4.86], [(0.045, 0), (0.035, 0.05), (0.01, 0.08)], "brass", 6, cap="brass")
+            with m.only(0, 0):
+                m.tube([s * x, 0.67, 4.86], [s * x, 0.78, 4.86], 0.008, "gun", 4, ends=False)
+        for k, x in enumerate(np.linspace(0.07, 0.94, 7)):
+            with m.only(0, 1):
+                m.solid([[[s * x - 0.06, 2.92, 4.06], [s * x + 0.06, 2.92, 4.06], [s * x, 2.79, 4.12]][::q] for q in (1, -1)], ("red", "yellow", "plain")[k % 3])
+        # The guard, the locker with its lids, the shoulders.
+        m.tread([s * 1.45, 1.70, 2.6], 0.5, 0.6), m.tread([s * 1.4, 1.60, -0.6], 0.6, 0.5), m.tread([s * 1.4, 1.60, -3.6], 0.6, 0.45), m.tread([s * 1.3, 0.4, -4.36], 0.4, 0.7)
+        low = [[s * 1.414, 0.80, 0.90], [s * 1.414, 0.80, -0.70], [s * 1.414, 1.30, -0.70], [s * 1.414, 1.30, 0.90]]
+        low = low if s > 0 else [low[1], low[0], low[3], low[2]]
+        g.flap(m, low, (0.04, 0.47), (0.08, 0.92), "plain", 0.03, "b1"), g.flap(m, low, (0.53, 0.96), (0.08, 0.92), "plain", 0.03, "b1")
+        m.sign("joke", d.on(low, 0.25, 0.42, 0.031), [s, 0, 0], 0.34), m.sign("number", d.on(low, 0.75, 0.42, 0.031), [s, 0, 0], 0.38)
+        g.mudflap(m, s * 1.18, 0.36, 1.06, 1.24, 0.48), g.mudflap(m, s * 1.18, 0.36, 1.20, -3.92, 0.48)
+        for z in (0.80, -0.90, -3.90):
+            g.eye(m, [s * 1.34, 1.60, z], UP, (0, 0, 1), 0.065, 0.022)
+        m.sign("bar", [s * 1.512, 1.26, -4.36], [s, 0, 0], 0.18), m.sign("hot", [s * 0.52, 2.573, 2.26], UP, 0.26, (0, 0, 1), on="team")
+        if s > 0:
+            g.shovel(m, [1.30, 1.60, 0.60], [1.30, 1.60, -0.60], UP), g.rope(m, [[1.36, 1.63, -1.2], [1.26, 1.63, -1.6], [1.38, 1.63, -2.1], [1.28, 1.63, -2.7]], 0.024)
+        else:
+            g.jerry(m, -1.24, 1.60, 0.50, 0, "plain"), g.jerry(m, -1.24, 1.60, 0.28, 0, "pale"), g.shovel(m, [-1.30, 1.60, -1.70], [-1.30, 1.60, -0.60], UP, "pick")
+    m.sign("number", [0.0, 1.02, 4.905], [0, 0, 1], 0.24), m.sign("habit", [0.0, 2.972, 3.36], UP, 0.60, (0, 0, 1))
+    g.bucket(m, 0.44, 1.46, -4.30, 0.14, 0.24)
+    m.part = 1
+    for s in (1, -1):
+        side = [[s * 1.24, 1.95, -1.05], [s * 1.24, 1.95, -3.10], [s * 1.24, 3.30, -3.05], [s * 1.24, 3.30, -1.80]]
+        side = side if s > 0 else [side[1], side[0], side[3], side[2]]
+        a = (lambda t: t) if s > 0 else (lambda t: 1 - t)
+        m.sign("habit", d.on(side, a(0.58), 0.62, 0.052), [s, 0, 0], 0.80, on="team"), m.sign("number", d.on(side, a(0.36), 0.28, 0.052), [s, 0, 0], 0.56, on="team"), m.sign("tally", d.on(side, a(0.72), 0.24, 0.052), [s, 0, 0], 0.40, on="team")
+        with m.only(0, 1):
+            m.hose([[s * 1.25, 2.0, -3.20], [s * 1.42, 2.2, -3.24], [s * 1.42, 3.2, -3.04], [s * 1.25, 3.4, -3.0]], 0.020, "gun", 5)
+        m.sign("soot", [s * 1.244, 2.2, -1.30], [s, 0, 0], 0.60)
+        g.eye(m, [s * 1.10, 3.56, -2.90], UP, (0, 0, 1), 0.07, 0.024), g.eye(m, [s * 1.10, 3.56, -1.95], UP, (0, 0, 1), 0.07, 0.024)
+    m.part = 0
 
 
 def indus():
     """Pakistan: a tank in the hull of a boat between two long floats, joined by arms, with a high sharp bow and two screws."""
     m = Forge(1024, 114)
+    m.told = True
     m.lighter = True
     for _ in m.both("side"):
         tracks(m, 1.40, [2.40, 1.44, 0.48, -0.48, -1.44, -2.40], 0.36, 0.62, (3.18, 0.76), (-3.24, 0.70), 0.34)
@@ -579,12 +827,71 @@ def indus():
     drum(m, 0, 2.52, [(1.10, 0.26), (2.10, 0.25), (2.16, 0.18)], "enamel", 12)
     gun(m, 2.52, 2.10, 5.64, 0.165, (2.80, 3.70))
     m.part = 0
+    indus_gear(m)
     return m
+
+
+def indus_gear(m):
+    """Painted like the boats of the river: garlands along the floats, an eye at the bow, bells, ropes and a pole."""
+    for s in (1, -1):
+        # The floats: garlands, numbers, ropes, tyres as fenders, cleats.
+        for k, z in enumerate((-3.35, -1.95, -0.62, 0.72, 2.05)):
+            m.sign("habit" if k % 2 == 0 else "number", [s * 2.545, 1.46, z], unit([s, 0.36, 0]), 0.46, on="team")
+        m.sign("joke" if s > 0 else "tally", [s * 2.46, 1.62, 3.0], unit([s, 0.3, 0.16]), 0.34)
+        line = [[s * 2.50, 1.62 - 0.08 * (k % 2), z] for k, z in enumerate(np.linspace(-3.7, 2.4, 15))]
+        g.rope(m, line, 0.018)
+        for z in (-2.65, 1.40):
+            with g.near(m):
+                m.hose([np.array([s * 2.66, 1.20, z]) + np.array([0, np.cos(t), np.sin(t)]) * 0.20 for t in np.linspace(0, 2 * np.pi, 11)], 0.07, "tread", 6)
+            with m.only(0, 0):
+                m.hose([[s * 2.66, 1.40, z], [s * 2.46, 1.76, z]], 0.014, "rope", 4)
+        for z in (-3.6, 0.0, 2.3):
+            g.eye(m, [s * 2.20, 1.742, z], UP, (0, 0, 1), 0.06, 0.02)
+        m.tread([s * 2.2, 1.74, 1.0], 0.6, 0.6), m.tread([s * 2.2, 1.74, -2.0], 0.6, 0.45), m.tread([s * 1.8, 1.82, 1.8], 0.4, 0.7), m.tread([s * 2.3, 1.0, 3.4], 0.6, 0.5)
+        for z in (-2.60, -0.40, 1.80):
+            m.bolts([[s * x, 1.822, z + q] for x in (1.36, 2.06) for q in (-0.14, 0.14)], UP, 0.026)
+        # Between hull and float: a pole, nets, cans on the arms.
+        if s > 0:
+            with m.only(0, 1):
+                m.tube([1.62, 1.86, -2.8], [1.62, 1.86, 2.3], 0.032, "wood", 6)
+        else:
+            g.net(m, -1.72, 1.82, -0.40, 0.80, 0.40, 0.26, np.pi / 2, "indus net", 15), g.jerry(m, -1.66, 1.82, 1.70, 0, "plain"), g.jerry(m, -1.66, 1.82, 1.92, 0, "pale")
+        # The hull: a painted eye at the bow, the height of the water, chalk.
+        n = unit([s, -0.1, 0.42])
+        m.sign("hands" if s > 0 else "chalk", [s * 0.60, 1.82, 4.36], n, 0.30), m.sign("water", [s * 1.375, 1.36, 2.4], [s, 0.05, 0], 0.30)
+        with g.near(m):
+            m.disc(np.array([s * 0.44, 2.02, 4.62]) + n * 0.03, n, 0.15, "plain", 12), m.disc(np.array([s * 0.44, 2.02, 4.62]) + n * 0.036, n, 0.07, "black", 10)
+        m.tread([s * 0.7, 2.05, 2.6], 0.6, 0.6)
+        g.flap(m, [[s * 1.00 - 0.18, 2.182, -2.62], [s * 1.00 + 0.18, 2.182, -2.62], [s * 1.00 + 0.18, 2.182, -3.80], [s * 1.00 - 0.18, 2.182, -3.80]], material="gun", thick=0.02, hinges="b0") if s < 0 else None
+    with m.only(0, 1):    # small bells on the board at the bow
+        for t in np.linspace(-0.85, 0.85, 7):
+            m.lathe([t, 2.06 + 0.10 * (1 - abs(t)), 3.42 + 1.12 * (1 - abs(t))], [(0.045, 0), (0.035, 0.05), (0.012, 0.075)], "brass", 6, cap="brass")
+    g.coil(m, 0.0, 2.14, 3.55, 0.17, 3, 0.024, "indus coil"), g.eye(m, [0, 2.46, 5.10], UP, (0, 0, 1), 0.08, 0.026)
+    m.sign("nostep", [0.0, 1.985, -2.62], UP, 0.26, (0, 0, 1)), m.sign("oil", [0.62, 1.98, -4.05], UP, 0.30, (0, 0, 1)), m.sign("number", [0.0, 1.50, -4.41], [0, 0, -1], 0.52)
+    for y in (3.0, 3.5):
+        with m.only(0, 1):
+            m.lathe([1.0, y, -2.60], [(0.165, 0), (0.185, 0.02), (0.185, 0.07), (0.165, 0.09)], "rusty", 10)
+    m.sign("bar", [1.215, 4.32, -2.54], [1, 0, 0], 0.20, on="team"), m.sign("bar", [0.785, 4.32, -2.54], [-1, 0, 0], 0.20, on="team")
+    m.part = 1
+    V = lambda p, y, s=1: np.array([p[0] * s, y, p[1]])
+    for s in (1, -1):
+        side = [V((1.34, 0.20), 2.32, s), V((1.40, -1.00), 2.32, s), V((0.98, -0.98), 2.86, s), V((0.92, -0.06), 2.86, s)]
+        side = side if s > 0 else [side[1], side[0], side[3], side[2]]
+        way, a = unit(np.cross(np.subtract(side[1], side[0]), np.subtract(side[3], side[0]))), (lambda t: t) if s > 0 else (lambda t: 1 - t)
+        d.plate(m, side, (0.05, 0.95), (0.06, 0.90), 0.05, "enamel", 0.02, 0.22)
+        m.sign("number" if s > 0 else "habit", d.on(side, a(0.34), 0.48, 0.051), way, 0.50), m.sign("tally" if s > 0 else "number", d.on(side, a(0.74), 0.48, 0.051), way, 0.44)
+        m.tread([s * 0.8, 2.92, -0.4], 0.5, 0.5)
+        with g.near(m):
+            m.box([s * 0.42, 2.98, 0.10], [0.22, 0.14, 0.18], "gun", bevel=0.02), m.face([[s * 0.42 + x, y, 0.192] for x, y in ((-0.08, 2.94), (0.08, 2.94), (0.08, 3.03), (-0.08, 3.03))], "lens")
+    d.roll(m, [-0.70, 2.52, -2.02], [0.70, 2.52, -2.02], 0.13, "indus roll")
+    g.flap(m, [[-0.62, 2.932, -0.50], [-0.10, 2.932, -0.50], [-0.10, 2.932, -1.20], [-0.62, 2.932, -1.20]], material="team", thick=0.04, hinges="a0")
+    m.part = 0
 
 
 def steppe_raider():
     """Ukraine: a fast pickup with wide wheels. Two thick missiles lie on a turntable in its bed, and a small drone sits on the roof."""
     m = Forge(1024, 22)
+    m.told = True
     m.lighter = True
     front, back = 1.66, -1.62
     m.box([0, 0.66, -0.05], [1.30, 0.34, 5.0], "dark", bottom=True)
@@ -668,7 +975,52 @@ def steppe_raider():
                         m.at, m.way = before
             m.place()
     m.part = 0
+    raider_gear(m)
     return m
+
+
+def raider_gear(m):
+    """Four friends, a car from the village and two rockets: melons in a crate, a football, tape on the door, a tyre too many."""
+    for s in (1, -1):
+        m.sign("number", [s * 0.984, 0.88, 0.56], [s, 0, 0], 0.44), m.sign("habit" if s < 0 else "joke", [s * 0.984, 0.88, -0.16], [s, 0, 0], 0.46), m.sign("patch", [s * 0.984, 0.92, -0.71], [s, 0, 0], 0.26, turned=0.12)
+        m.sign("tally" if s > 0 else "chalk", [s * 0.924, 1.03, -1.62], [s, 0, 0], 0.34)
+        for z in (0.10, -0.60):
+            g.grab(m, [s * 0.985, 1.10, z], [s * 0.985, 1.10, z - 0.12], 0.04, 0.011, [s, 0, 0])
+        for z in (0.80, -2.50, -0.72):
+            m.row([s * (0.984 if z > 0 or z > -0.8 else 0.924), 0.64, z], [s * (0.984 if z > 0 or z > -0.8 else 0.924), 1.14, z], [s, 0, 0], 0.12, 0.014)
+        g.mudflap(m, s * 0.93, 0.28, 0.78, -2.42, 0.40), g.mudflap(m, s * 0.93, 0.28, 0.72, 0.90, 0.36)
+        m.tread([s * 0.98, 0.62, 0.1], 0.6, 0.55), m.tread([s * 0.9, 1.26, 1.7], 0.5, 0.45), m.tread([s * 0.85, 1.30, -1.6], 0.7, 0.45)
+        m.sign("bare", [s * 0.91, 1.166, 1.62], UP, 0.30, (0, 0, 1), on="team")
+        g.eye(m, [s * 0.62, 0.62, 2.84], [0, 0, 1], (1, 0, 0), 0.06, 0.020)
+        for z in (-0.86, -1.60, -2.34):    # stakes along the bed with a rope
+            with m.only(0, 1):
+                m.box([s * 0.85, 1.36, z], [0.05, 0.16, 0.05], "gun")
+        g.rope(m, [[s * 0.88, 1.42, -0.84], [s * 0.88, 1.36, -1.2], [s * 0.88, 1.42, -1.6], [s * 0.88, 1.36, -2.0], [s * 0.88, 1.42, -2.36]], 0.012)
+    # The bonnet: clips of leather, a net half over it; on the roof a spade; at the bars in front a winch and a number.
+    for x in (-0.55, 0.55):
+        with m.only(0, 1):
+            m.box([x, 1.150, 2.30], [0.05, 0.03, 0.18], "strap")
+    g.net(m, -0.50, 1.195, 1.30, 0.62, 0.42, 0.12, np.pi / 2, "raider net", 13), g.coil(m, 0.56, 1.225, 1.40, 0.13, 3, 0.017, "raider coil")
+    with g.near(m):
+        m.tube([-0.20, 0.80, 2.80], [0.20, 0.80, 2.80], 0.07, "rope", 10), m.box([0.24, 0.80, 2.80], [0.06, 0.18, 0.16], "gun"), m.box([-0.24, 0.80, 2.80], [0.06, 0.18, 0.16], "gun")
+    m.sign("number", [0.0, 0.63, 2.843], [0, 0, 1], 0.22)
+    g.shovel(m, [0.62, 1.905, -0.44], [0.62, 1.905, 0.22], UP)
+    # In the bed: melons, a football, cans, a tyre on the tailgate.
+    d.crate(m, 0.46, 0.78, -2.32, (0.50, 0.26, 0.36), "wood", "melons")
+    with g.near(m):
+        for k, (x, z) in enumerate(((0.34, -2.36), (0.56, -2.28), (0.46, -2.42))):
+            m.lathe([x, 1.02, z], [(0.03, 0), (0.09, 0.03), (0.105, 0.09), (0.08, 0.16), (0.02, 0.19)], "green", 8, cap="green")
+        m.lathe([-0.56, 0.78, -0.92], [(0.03, 0), (0.09, 0.03), (0.105, 0.10), (0.08, 0.17), (0.02, 0.20)], "plain", 8, cap="black")
+    g.jerry(m, -0.62, 0.78, -2.10, np.pi / 2, "pale"), g.jerry(m, -0.62, 0.78, -2.32, np.pi / 2, "plain")
+    g.spare_wheel(m, [-0.42, 1.02, -2.675], [0, 0, -1], 0.36, 0.18, "pale", "raider spare", 12), m.sign("number", [0.42, 1.06, -2.675], [0, 0, -1], 0.46), m.sign("bar", [0.42, 0.80, -2.675], [0, 0, -1], 0.13)
+    m.part = 1
+    for x in (-0.444, 0.444):    # greetings on the rockets
+        s = np.sign(x)
+        m.sign("chalk", [x + s * 0.333, 2.378, -1.62], [s, 0, 0], 0.24), m.sign("joke", [x + s * 0.333, 2.378, -2.05], [s, 0, 0], 0.24), m.sign("arrows", [x, 2.712, -1.50], UP, 0.16, (s, 0, 0))
+    with m.only(0, 1):    # a seat and a wheel for whoever aims
+        m.box([0.0, 1.30, -2.18], [0.36, 0.06, 0.32], "strap", bottom=True), m.tube([0.0, 0.95, -2.10], [0.0, 1.30, -2.18], 0.03, "gun", 6)
+        m.hose([[0.0 + 0.12 * np.cos(t), 1.78 + 0.12 * np.sin(t), -1.99] for t in np.linspace(0, 2 * np.pi, 9)], 0.013, "gun", 4), m.tube([0.0, 1.78, -1.99], [0.0, 1.78, -1.60], 0.022, "gun", 5), m.tube([-0.12, 1.78, -1.99], [0.12, 1.78, -1.99], 0.012, "gun", 4)
+    m.part = 0
 
 
 def spoked(m, x, z, radius, wide=0.26, spokes=8):
@@ -679,6 +1031,7 @@ def spoked(m, x, z, radius, wide=0.26, spokes=8):
         with m.only(3):
             m.face(d.round_z(x, c, [(h, radius)], 10)[0], "team")
         with m.only(0, 2):
+            m.sheet(d.round_z(x, c, [(-h * 1.01, radius * 0.80), (-h * 1.01, radius * 0.99)], 20), "team", True, 34)
             m.sheet(d.round_z(x, c, [(h, radius), (h * 1.1, radius * 0.97), (h * 1.1, radius * 0.80), (-h, radius * 0.80)], 20), "team", True, 34, coarse=((0, 2, 3), range(0, 20, 2)))
         with m.only(0, 2):
             for t in np.linspace(0, 2 * np.pi, spokes, endpoint=False):
