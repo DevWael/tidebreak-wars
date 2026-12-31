@@ -2,7 +2,9 @@
 
 What came after [sea-sky.md](sea-sky.md), for 0.30. All of it is for the eye: where the water stands, who may drive and who drowns is as before.
 
-![Before and after](long-run/sea-first.jpg)
+![Before and after: day, shore, ships, low water, lagoon, night, dusk](long-run/sea-pairs.jpg)
+
+![The sea rises over a lagoon of Coral Isles](long-run/sea-rising.jpg)
 
 ## What one sees
 
@@ -33,3 +35,39 @@ What came after [sea-sky.md](sea-sky.md), for 0.30. All of it is for the eye: wh
 - **The colour changes at the depth of the rules,** not at the depth with the waves on it. The first version was more beautiful but hid the edge, and a blind judge told the depth better in the old sea.
 - **The waves do not lift the surface.** That stays as in sea-sky.md.
 - **The old pictures of waves and foam stay,** because the great wave, the marks on the water and the view from below use them.
+
+## Marks
+
+Two judges who did not know which side was new saw ten pairs each, mixed: Storm Coast by day, in a storm, with ships, at low water and at night, Coral Isles, Northern Fjords at dusk.
+
+| | Before | First judge | Second judge |
+| --- | --- | --- | --- |
+| The new sea is preferred | | 10 of 10 | 10 of 10 |
+| Mark on average | 4.6 and 4.8 | 6.6 | 6.85 |
+| Shallow and deep are easier to tell apart, of six pairs | | 1 new, 5 old | 6 new |
+
+After the second judge the edges of foam became softer, the green lanes behind ships went, and the rollers of the rising sea became foam. No blind judge has seen that.
+
+## What it costs
+
+December 31, 2026, no graphics card, four processors, 960 x 540, Storm Coast, old and new in turns, the middle of 16 pictures (of 8 with simple water). The times only say how the two versions relate.
+
+| A whole picture | Before | After |
+| --- | --- | --- |
+| Nearly only sea | 750 ms | 606 ms (-19%) |
+| Shore from 205 m | 656 ms | 566 ms (-14%) |
+| Flats at 120 m | 994 ms | 844 ms (-15%) |
+| Shore in a storm | 735 ms | 628 ms (-15%) |
+| The same four with Water on Simple | 460, 392, 586, 473 ms | 305, 305, 444, 381 ms (-20 to -34%) |
+| Looks of the sea for a point, every branch taken | 32 | 31 |
+| Working out the swell of Coral Isles, beside the loading | 222 ms | 241 ms |
+
+The new pictures take 5.5 MB in the download and about 13 MB on the graphics card. The sheet of waves behind a ship covers about twice the area of before. The rules are the same, so the time of a tick is too. No new program is made in a battle: all shaders have the names that they had.
+
+## Not reached, not proven
+
+- **8 is not reached.** The best picture has 7.5. What the last judge still dislikes: foam that looks torn, a pale edge at cliffs, breakers at even distances over flats, corals that stand in a block of turquoise.
+- **Nothing was seen on a real graphics card,** and nobody has seen the sea move: all was judged by single pictures. Whether something flickers must be looked at on a Mac.
+- **Many ships at once** were not measured, nor the time for the rocking of hulls.
+- **Sea ice, the frozen sea, the great wave, and the simple renderer** were not looked at with the new sea. Of the coasts only Storm Coast, Coral Isles and Northern Fjords were.
+- **Not done:** lines where the tide turned, whirls at rocks and piles, oil and pieces after a loss, a better wet edge and streams at low water. What sea-sky.md and under-sea.md made of these is as before.
