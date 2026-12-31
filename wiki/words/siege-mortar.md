@@ -8,4 +8,4 @@ The shells are in the air for a few seconds and moving tanks have usually left b
 
 ## Protecting it
 
-Nothing closer than 50 m can be hit, and with {siege-mortar.health} health it won't last once a few [[Skiff Lancer|Skiff Lancers]] get there. It belongs at the back with a [[Pillbox]] beside it. {siege-mortar.cost} is a lot to lose to one raid.
+Nothing closer than 50 m can be hit, and with {siege-mortar.health} health it won't last once a few [[Skiff Lancer|Skiff Lancers]] get there. It belongs at the back with a [[Pillbox]] beside it.

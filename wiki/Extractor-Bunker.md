@@ -14,7 +14,7 @@
 <tr><td><b>Built by</b></td><td><a href="Command-Bastion">Command Bastion</a></td></tr>
 </table>
 
-This is what the Soviet Union builds on a vent. It earns 720 a minute like NATO's [Brine Extractor](Brine-Extractor) but has 3,200 health, so a [Skiff Lancer](Skiff-Lancer) has to shoot at it for the better part of a minute. That's usually long enough to send somebody.
+This is what the Soviet Union builds on a vent. It earns 720 a minute like NATO's [Brine Extractor](Brine-Extractor) but has 3,200 health, so a [Skiff Lancer](Skiff-Lancer) has to shoot at it for the better part of a minute.
 
 The thick walls cost you 1,450, which is 250 more than NATO pays, and where gold and oil pay as well, it takes more than two and a half minutes to earn its price back.
 

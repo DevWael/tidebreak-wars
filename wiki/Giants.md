@@ -1,4 +1,4 @@
-Each union can build one giant, a walking machine more than 50 metres tall that steps over walls and cliffs. With its dock it costs as much as eight tanks. In test matches between computers the side that built one won a little more often than it would have otherwise, so expect a strong unit and no certain victory.
+Each union can build one giant, a walking machine more than 50 metres tall that steps over walls and cliffs. With its dock it costs as much as eight tanks. In test matches between computers the side that built one won a little more often than it would have otherwise.
 
 ![Longlight gets up out of its dock](images/giant-longlight.webp)
 

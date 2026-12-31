@@ -40,7 +40,7 @@ Everything else comes from the [Soviet Union list](Soviet-Union).
 
 <img align="left" src="images/commander-egypt.webp" width="220" alt="Hatem Elgisrawy">
 
-Hatem Elgisrawy builds bridges when he isn't leading an army, and there's wet paint on his hard hat. His tanks set off while the water is still going out, his ships while it's coming in. Once low water has properly begun, he sends no new tanks until the next turn.
+Hatem Elgisrawy builds bridges when he isn't leading an army. His tanks set off while the water is still going out, his ships while it's coming in. Once low water has properly begun, he sends no new tanks until the next turn.
 
 *"Commander! Come in, come in! Mind the wet paint!"*
 
