@@ -47,6 +47,8 @@ Lasts 5 s; ready again after 30 s.
 - Do not fly over [flak towers](Flak-Tower) and [warships](Bristler). They were built for this.
 - With the ability it is much faster for five seconds: to catch, or to get away.
 
+![Kestrel in battle](images/battle-kestrel.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

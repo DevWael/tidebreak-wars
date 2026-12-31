@@ -10,6 +10,16 @@ The sea is the third player. At low water tanks drive over the ground of the sea
 
 The year is 2035. The Soviet Union never fell, and it faces NATO on every coast that the tide reaches. There are ten countries to choose from, and each has things that nobody else can build.
 
+## Begin here
+
+| | |
+| --- | --- |
+| **[First match](First-match)** | Somebody who has never played begins here |
+| **[The sea](The-sea)** | When it comes, when it goes, and who drowns |
+| **[Tips](Tips)** | For later |
+| **[Keys](Keys)** | Keyboard, mouse and controller |
+| **[Questions](Questions)** | Short answers |
+
 ## The ten countries
 
 **[NATO](NATO):** [United States](United-States), [France](France), [Germany](Germany), [Pakistan](Pakistan), [Ukraine](Ukraine).
@@ -51,3 +61,21 @@ The year is 2035. The Soviet Union never fell, and it faces NATO on every coast 
 | **Soviet Union, ships** | [Pike](Pike) · [Splinter](Splinter) · [Bristler](Bristler) · [Groundswell](Groundswell) · [Oxcart](Oxcart) |
 | **Soviet Union, buildings** | [Command Bastion](Command-Bastion) · [Heat Plant](Heat-Plant) · [Extractor Bunker](Extractor-Bunker) · [Drill Hall](Drill-Hall) · [Foundry](Foundry) · [Dry Dock](Dry-Dock) · [Tech Works](Tech-Works) · [Airship Mast](Airship-Mast) · [Gold Smelter](Gold-Smelter) · [Oil Works](Oil-Works) · [Casting Pit](Casting-Pit) |
 | **Soviet Union, defences** | [Pillbox](Pillbox) · [Flak Tower](Flak-Tower) · [Storm Coil](Storm-Coil) · [Siege Mortar](Siege-Mortar) · [Fire Gate](Fire-Gate) |
+
+## Everything else
+
+| | |
+| --- | --- |
+| **[Big weapons](Big-weapons)** | Eleven ways to end a match |
+| **[Giants](Giants)** | Two that are larger than houses |
+| **[Powers](Powers)** | What the commander can do himself |
+| **[Special abilities](Special-abilities)** | One for each unit, on one key |
+| **[Weapons](Weapons)** | Every gun with its numbers |
+| **[Upgrades](Upgrades)** | Bought once, for all |
+| **[What beats what](What-beats-what)** | Who should shoot at whom |
+| **[Coasts](Coasts)** | Every place to fight |
+| **[Wild land](Wild-land)** | The land itself joins in |
+| **[Places to capture](Places-to-capture)** | Oil, light and guns that belong to nobody |
+| **[Weather](Weather)** | Fog, rain, snow, sand and the night |
+| **[Ways to play](Ways-to-play)** | Matches, survival, the war for the coast, together |
+| **[Missions](Missions)** | Four stories, twenty missions |

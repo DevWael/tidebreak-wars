@@ -26,6 +26,8 @@ He walks to a door, needs three seconds, and takes something: money from a refin
 
 <br clear="right">
 
+![Understudy from near](images/near-understudy.webp)
+
 ## The plan
 
 ![Understudy from the side, the front and above](images/plan-understudy.webp)

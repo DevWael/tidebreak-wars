@@ -37,6 +37,8 @@ Drive it to a good place and unfold it. Now you can build around it. Fold it up 
 - Unfold on high ground, never on the flats.
 - When a base is lost, it is the best way to begin again.
 
+![Base Carrier in battle](images/battle-base-carrier.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

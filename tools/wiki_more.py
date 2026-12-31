@@ -3,7 +3,9 @@ import wiki
 from wiki import COUNTRIES, OTHERS, PAGES, TABS, TITLES as NAMES, UNIONS, UNITS, WEAPONS, borrow, html, number, paged, picture, portrait, slug, speed, table, to, words
 from wiki_pages import army_link, bonuses, per_second, reach, seconds, tidy, tiles, price, union_of, small_rules
 
-TITLES = ["All units"]
+import wiki_rest
+
+TITLES = ["All units", *wiki_rest.TITLES]
 
 
 def flags(columns=5):
@@ -36,7 +38,7 @@ def home():
                 rows.append(f"| **{title}, {name.lower()}** | " + " · ".join(to(u["name"]) for u in some) + " |")
     out += ["## Units and buildings", "", f"{to('All units')} side by side, with all numbers.", "", "| | |", "| --- | --- |", *rows, ""]
     more = [(t, note) for t, note in (("Big weapons", "Eleven ways to end a match"), ("Giants", "Two that are larger than houses"), ("Powers", "What the commander can do himself"), ("Special abilities", "One for each unit, on one key"), ("Weapons", "Every gun with its numbers"),
-                                      ("Upgrades", "Bought once, for all"), ("What beats what", "Who should shoot at whom"), ("Coasts", "Every place to fight"), ("Wild land", "The land itself joins in"), ("Places to capture", "Oil, light and guns that belong to nobody"), ("Ways to play", "Matches, missions, the war for the coast, survival, together")) if t in OTHERS]
+                                      ("Upgrades", "Bought once, for all"), ("What beats what", "Who should shoot at whom"), ("Coasts", "Every place to fight"), ("Wild land", "The land itself joins in"), ("Places to capture", "Oil, light and guns that belong to nobody"), ("Weather", "Fog, rain, snow, sand and the night"), ("Ways to play", "Matches, survival, the war for the coast, together"), ("Missions", "Four stories, twenty missions")) if t in OTHERS]
     if more:
         out += ["## Everything else", "", "| | |", "| --- | --- |", *(f"| **{to(t)}** | {note} |" for t, note in more), ""]
     PAGES["Home"] = tidy(out)
@@ -79,7 +81,7 @@ def around():
         lines += [f"**{to(title)}**", "", *(f"- {to(COUNTRIES[c['id']])}" for c in table("countries") if c["union"] == name), ""]
     rest = [t for t in ("All units", "What beats what", "Weapons", "Special abilities", "Upgrades", "Big weapons", "Giants", "Powers") if t in OTHERS]
     lines += ["**Units and weapons**", "", *(f"- {to(t)}" for t in rest), ""]
-    rest = [t for t in ("Ways to play", "Coasts", "Places to capture", "Wild land") if t in OTHERS]
+    rest = [t for t in ("Ways to play", "Missions", "Coasts", "Places to capture", "Wild land", "Weather") if t in OTHERS]
     if rest:
         lines += ["**The world**", "", *(f"- {to(t)}" for t in rest), ""]
     PAGES["_Sidebar"] = tidy(lines)
@@ -93,4 +95,5 @@ def make():
     for name in UNIONS:
         union(name)
     all_units()
+    wiki_rest.make()
     around()

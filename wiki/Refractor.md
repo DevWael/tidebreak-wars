@@ -36,6 +36,8 @@ It reaches 74 m, further than any tank of NATO. The truck under it is an ordinar
 - Aim at the middle of a group, not at the first one.
 - Two of them against a crowd do more than four tanks.
 
+![Refractor in battle](images/battle-refractor.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

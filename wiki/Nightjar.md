@@ -45,6 +45,8 @@ Lasts 6 s; ready again after 30 s.
 - Use the ability for the attack: lower, slower, half as much damage again. Not over flak.
 - Ships that lie still are good targets too.
 
+![Nightjar in battle](images/battle-nightjar.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
