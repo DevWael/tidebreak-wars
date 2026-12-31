@@ -33,8 +33,8 @@ def jump(seconds):
     for h in HANDS.values():
         open(h.dir + "/jump.new", "w").write(seconds)
         os.rename(h.dir + "/jump.new", h.dir + "/jump")
-    began, end = time.time(), time.time() + 110
-    while time.time() < end and any(os.path.exists(h.dir + "/jump") for h in HANDS.values()):
+    began, end = time.time(), time.time() + 45
+    while time.time() < end and all(os.path.exists(h.dir + "/jump") for h in HANDS.values()):
         time.sleep(.1)
     for h in HANDS.values():
         if os.path.exists(h.dir + "/jump"):
