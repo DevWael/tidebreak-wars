@@ -203,9 +203,11 @@ void fragment() {
 	}
 	colour *= mix(1.0, 0.60, damp) * mix(1.0, 0.76, smoothstep(level + 0.34, level + 0.10, height + 0.08 * uneven)); // darkest where waves still reach
 	if (run_up > 0.01 && height > level) {
-		// The great wave runs up the shore and back again. Its foam stays behind for some seconds, in threads.
-		float edge = height + 0.10 * uneven + 0.05 * specks - level - run_up, thread = smoothstep(-0.25, 0.30, specks + 0.4 * uneven + 0.5 * smoothstep(-0.30, -0.02, edge));
-		colour = mix(colour, vec3(0.80, 0.86, 0.87), 0.88 * smoothstep(0.03, -0.03, edge) * thread * smoothstep(0.0, 0.25, run_up));
+		// The great wave runs up the shore and back again, in tongues: foam at its edge, and behind it thin water in which threads of foam drift.
+		float edge = height + 0.34 * uneven + 0.10 * specks - level - run_up, under = smoothstep(0.03, -0.05, edge) * smoothstep(0.0, 0.25, run_up);
+		float rim = smoothstep(-0.16, -0.02, edge), thread = smoothstep(0.10, 0.34, specks + 0.3 * uneven + 0.42 * rim);
+		colour = mix(colour, 0.55 * colour + vec3(0.012, 0.045, 0.050), 0.75 * under);
+		colour = mix(colour, vec3(0.62, 0.70, 0.71), (0.42 + 0.40 * rim) * thread * under);
 	}
 	float rough = mix(detail.b, 0.40, damp);
 
