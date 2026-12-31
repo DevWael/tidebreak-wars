@@ -68,6 +68,13 @@ def start(folder, game, scenes, levels, land):
     return asks, subprocess.Popen(call, env=env, stdout=open(f'{folder}/{name}.log', 'w'), stderr=subprocess.STDOUT)
 
 
+def single(lines):
+    """The mobile renderer draws the solid and the see-through things in one round without a name: it is the one with most shaders. '' for the usual renderer."""
+    rounds = [l.split('\t')[2] for l in lines if l.startswith('S')]
+    if any('Opaque' in r for r in rounds): return ''
+    return max({r for r in rounds if 'hadow' not in r}, key=rounds.count)
+
+
 def kind(shader, where, colours):
     """Which part of the picture a shader belongs to."""
     if colours < 0: return 'after'
@@ -82,6 +89,7 @@ def read(path, said, names):
     points = size[0] * size[1]
     shaders, one = {}, dict.fromkeys(COLUMNS, 0.0)
     lines = open(path).read().splitlines()
+    if whole := single(lines): lines = [l.replace(whole, 'Render Opaque Pass' + whole.replace('Command Graph', '')) for l in lines]
     turn = lambda where: int((re.findall(r'\(L(\d+)\)', where) or ['99'])[0])
     opaque = max(turn(l.split('\t')[2]) for l in lines if l.startswith('S') and 'Opaque' in l.split('\t')[2])
     for line in lines:
@@ -116,7 +124,9 @@ def screen(path, wide, high):
     """What each part of the picture moves between the card and its memory, for a window of 3840 x 2160."""
     # Parts before the picture have a size of their own; all others grow with the window.
     rows, turn = {}, lambda where: int((re.findall(r'\(L(\d+)\)', where) or ['99'])[0])
-    parts = [l.rstrip('\n').split('\t') for l in open(path) if l.startswith('T')]
+    lines = open(path).read().splitlines()
+    if whole := single(lines): lines = [l.replace(whole, 'Render Opaque Pass, all in one' + whole.replace('Command Graph', '')) for l in lines]
+    parts = [l.split('\t') for l in lines if l.startswith('T')]
     first = min(turn(p[1]) for p in parts if 'Opaque' in p[1])
     for p in parts:
         if 'Pre-Pass' in p[1]: continue
