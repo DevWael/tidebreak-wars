@@ -11,6 +11,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))    # tools/models has a file ships.py too
 import details as d  # noqa: E402
+import gear as g  # noqa: E402
 import paints
 import model_parts as parts
 import soviet as so
@@ -350,6 +351,7 @@ def body(m, sections, material, roof=None, bevel=0.05):
 def mule():
     """The carrier: a narrow dark hull on eight wheels that stand free, a ram on its sloped nose, a turret like a great pot, two fat exhausts, and roof and rear deck in the colour of the side."""
     m = Forge(1024, 52)
+    m.told = True
     m.lighter = True
     for _ in m.both("side"):
         for z in (2.80, 0.98, -1.06, -2.90):
@@ -414,9 +416,111 @@ def mule():
             drum(m, 0, 3.20, [(1.74, 0.12), (1.78, 0.175), (2.14, 0.175), (2.17, 0.15)], "iron", 10, front="black", back="iron")
     m.place()
     m.part = 0
-    for side in (-1, 1):
-        so.number(m, "31", [side * 1.21, 2.10, -0.62], [side, 0.25, 0], [0, 1, 0], 0.44, colour=(0.62, 0.55, 0.40))
+    mule_gear(m, slope, back)
     return m
+
+
+def mule_gear(m, slope, back):
+    """What eight people need on the way: water, a trunk for the mud, links of a tank that they found, and what the cook could not leave behind."""
+    left = [[1.32, 1.62, 1.2], [1.32, 1.62, -3.7], [1.09, 2.54, -3.7], [1.09, 2.54, 1.2]]
+    right = [[-1.32, 1.62, -3.7], [-1.32, 1.62, 1.2], [-1.09, 2.54, 1.2], [-1.09, 2.54, -3.7]]
+    out = lambda s: np.array([s * 0.970, 0.243, 0])
+    # Left: the trunk on its brackets, over it a spade, a pick and an axe, and a rope on hooks.
+    for z in (-1.35, -2.35, -3.25):
+        with m.only(0, 1):
+            m.solid([[[1.30, 1.70, z + w], [1.66, 1.62, z + w], [1.66, 1.67, z + w], [1.28, 1.82, z + w]][::1 if w > 0 else -1] for w in (-0.03, 0.03)] + [[[1.28, 1.82, z + 0.03], [1.66, 1.67, z + 0.03], [1.66, 1.67, z - 0.03], [1.28, 1.82, z - 0.03]]], "gun")
+    g.beam(m, [1.50, 1.86, -3.62], [1.50, 1.86, -0.92], 0.145, 3)
+    g.shovel(m, d.on(left, 0.42, 0.90), d.on(left, 0.68, 0.90), out(1))
+    g.shovel(m, d.on(left, 0.97, 0.90), d.on(left, 0.74, 0.90), out(1), "pick")
+    g.shovel(m, d.on(left, 0.555, 0.52), d.on(left, 0.445, 0.72), out(1), "axe")
+    g.rope(m, [d.on(left, a, b, 0.05) for a, b in ((0.03, 0.90), (0.05, 0.40), (0.10, 0.14), (0.16, 0.22), (0.20, 0.62), (0.22, 0.90))], 0.030)
+    # Right: cans on a shelf, links of a track, a flask, boxes for tools with lids.
+    m.box([-1.42, 1.65, -2.86], [0.34, 0.05, 1.42], "gun", bottom=True, bevel=0.01)
+    for z in (-2.40, -2.80, -3.20):
+        g.jerry(m, -1.44, 1.675, z, np.pi / 2, "plain" if z != -2.80 else "bone")
+    g.rope(m, [[-1.24, 2.02, -2.12], [-1.54, 1.98, -2.20], [-1.55, 1.97, -3.42], [-1.22, 2.02, -3.52]], 0.013)
+    g.spare_links(m, d.on(right, 0.42, 0.06), d.on(right, 0.70, 0.06), out(-1), 0.36, 6)
+    d.crate(m, -1.40, 1.66, 0.34, (0.30, 0.34, 0.92), "bone", "mule box")
+    with m.only(0, 0):
+        m.box([-1.40, 1.80, 0.34], [0.312, 0.035, 0.05], "gun")
+    g.flask(m, d.on(right, 0.97, 0.52, 0.09), d.on(right, 0.90, 0.52, 0.09))
+    for wall, s in ((left, 1), (right, -1)):
+        for a in (0.30, 0.52, 0.74) if s < 0 else (0.30,):
+            g.eye(m, d.on(wall, a, 0.93), out(s))
+        g.grab(m, d.on(wall, 0.02 if s < 0 else 0.985, 0.35), d.on(wall, 0.02 if s < 0 else 0.985, 0.75), 0.07, 0.016, out(s))
+        g.weld_ring(m, [d.on(wall, a, b, 0.004) for a, b in ((0.0, 0.005), (1.0, 0.005), (1.0, 0.99), (0.0, 0.99))])
+        g.rung(m, [s * 1.30, 1.44, 2.02], [s, 0, 0])
+    # The slope: links of a track as armour, a flap for the driver with his window, a rope between its hooks.
+    g.spare_links(m, d.on(slope, 0.10, 0.10, 0.07), d.on(slope, 0.62, 0.10, 0.07), unit(np.cross(np.subtract(slope[1], slope[0]), np.subtract(slope[3], slope[0]))), 0.42, 7)
+    lid = g.flap(m, slope, (0.10, 0.40), (0.60, 0.92), "team", 0.10, "b1")
+    m.gap([lid[0] * 0.8 + lid[3] * 0.2, lid[1] * 0.8 + lid[2] * 0.2], unit(np.cross(lid[1] - lid[0], lid[3] - lid[0])), 0.03)
+    with g.near(m):
+        for x in (0.30, 0.62):
+            p = d.on(slope, x, 0.70, 0.06)
+            m.box(p + [0, 0.06, 0], [0.26, 0.16, 0.20], "gun", bevel=0.02)
+            m.face([p + [a, b, 0.103] for a, b in ((-0.10, 0.02), (0.10, 0.02), (0.10, 0.11), (-0.10, 0.11))], "lens")
+    for s in (-1, 1):
+        g.eye(m, d.on(slope, 0.5 + s * 0.44, 0.50, 0.06), (0, 0.9, 0.4), (1, 0, 0), 0.075)
+        with m.only(0, 0), m.thin():    # bars around the lamps
+            for b in (1.98, 2.10, 2.22):
+                m.hose([[s * 0.74 - 0.22, b, 3.02], [s * 0.74 - 0.20, b, 3.20], [s * 0.74 + 0.20, b, 3.20], [s * 0.74 + 0.22, b, 3.02]], 0.013, "gun", 4)
+    # The roof: a spare wheel over the engine, a bundle of nets, rolled canvas, a pot for soup and a helmet that dries.
+    g.spare_wheel(m, [0.0, 2.665, -3.30], UP, 0.42, 0.26, "bone")
+    d.roll(m, [-0.80, 2.80, 0.24], [-0.80, 2.80, -1.16], 0.135, "bedroll")
+    g.net(m, 0.42, 2.66, -1.72, 1.15, 0.42, 0.24)
+    g.bucket(m, -0.42, 2.665, -1.42, 0.14, 0.22)
+    g.helmet(m, -0.44, 2.665, -0.98, 0.4)
+    g.flap(m, [[-0.98, 2.662, -2.02], [-0.70, 2.662, -2.02], [-0.70, 2.662, -2.76], [-0.98, 2.662, -2.76]], material="team", thick=0.03, hinges="a0")
+    g.flap(m, [[0.70, 2.662, -2.02], [0.98, 2.662, -2.02], [0.98, 2.662, -2.76], [0.70, 2.662, -2.76]], material="team", thick=0.03, hinges="a1")
+    for x, z in ((-0.95, 1.12), (0.95, 1.12), (-0.95, -3.62), (0.95, -3.62)):
+        g.eye(m, [x, 2.662, z])
+    m.tread([-0.60, 2.66, 0.25], 0.55, 0.65), m.tread([-0.1, 2.66, -1.4], 0.5, 0.45), m.tread([0, 2.66, 1.1], 0.6, 0.4)
+    # The back: two doors with hinges and handles, steps, a box, and a flap of rubber behind each wheel.
+    rear = unit(np.cross(np.subtract(back[1], back[0]), np.subtract(back[3], back[0])))
+    for a, b in ((0.10, 0.06), (0.90, 0.94)):
+        for h in (0.22, 0.72):
+            g.hinge(m, d.on(back, a, h, 0.05), np.subtract(back[3], back[0]), rear, 0.18, 0.03)
+    g.grab(m, d.on(back, 0.44, 0.36, 0.07), d.on(back, 0.44, 0.62, 0.07), 0.06, 0.016, rear), g.grab(m, d.on(back, 0.56, 0.36, 0.07), d.on(back, 0.56, 0.62, 0.07), 0.06, 0.016, rear)
+    m.tread(d.on(back, 0.5, 0.45), 0.42, 0.55)
+    for x in (-0.55, 0.55):
+        g.rung(m, [x, 1.30, -4.02], [0, 0, -1], (1, 0, 0), 0.44, 0.16)
+        g.eye(m, [x * 1.7, 1.16, -3.98], [0, 0, -1], (1, 0, 0), 0.085, 0.028)
+        g.mudflap(m, x * 2.95, 0.42, 1.16, -3.74, 0.56)
+    # Signs.
+    m.sign("number", d.on(left, 0.285, 0.66), out(1), 0.60), m.sign("number", d.on(right, 0.50, 0.70), out(-1), 0.60)
+    m.sign("habit", d.on(right, 0.72, 0.68), out(-1), 0.56)
+    m.sign("chalk", d.on(left, 0.94, 0.66), out(1), 0.40)
+    m.sign("number", d.on(back, 0.27, 0.66, 0.071), rear, 0.66, on="team")
+    m.sign("hands", d.on(back, 0.70, 0.52, 0.071), rear, 0.34, on="team")
+    m.sign("weight", d.on(slope, 0.80, 0.22, 0.07), unit(np.cross(np.subtract(slope[1], slope[0]), np.subtract(slope[3], slope[0]))), 0.36)
+    m.sign("fuel", [-0.84, 2.693, -2.38], UP, 0.17, (0, 0, -1), on="team"), m.sign("oil", [0.84, 2.693, -2.42], UP, 0.24, (0, 0, -1), on="team")
+    m.sign("step", [0.22, 2.662, 0.98], UP, 0.24, (0, 0, -1), on="team")
+    m.sign("hot", [0.36, 2.662, -2.88], UP, 0.20, (0, 0, -1), on="team"), m.sign("nostep", [-0.38, 2.662, -2.88], UP, 0.20, (0, 0, -1), on="team")
+    a, b = np.array([0, 0.62, 4.34]), np.array([1.42, 0.62, 3.72])
+    for s in (-1, 1):    # the ram: scraped bare, and somebody counts on it
+        n = unit([s * 0.40, 0, 0.917])
+        p = (a + b) / 2 * [s, 1, 1]
+        m.sign("bar", p + [0, 0.16, 0], n, 0.34)
+        with m.only(0, 1):    # teeth below, and two ribs that hold it
+            for t in np.linspace(0.08, 0.92, 6):
+                q, side = (a + (b - a) * t) * [s, 1, 1], unit(np.array([n[2], 0, -n[0]])) * 0.085
+                m.solid([[q - side + n * 0.045 + [0, 0.05, 0], q + side + n * 0.045 + [0, 0.05, 0], q + side + n * 0.045 + [0, 0.26, 0], q - side + n * 0.045 + [0, 0.26, 0]], [q - side + [0, -0.12, 0], q + side + [0, -0.12, 0], q + side + n * 0.045 + [0, 0.05, 0], q - side + n * 0.045 + [0, 0.05, 0]],
+                         [q - side + [0, -0.12, 0], q - side + n * 0.045 + [0, 0.05, 0], q - side + n * 0.045 + [0, 0.26, 0], q - side + [0, 0.26, 0]], [q + side + [0, 0.26, 0], q + side + n * 0.045 + [0, 0.26, 0], q + side + n * 0.045 + [0, 0.05, 0], q + side + [0, -0.12, 0]]], "rusty")
+        with m.baked():
+            for h in (0.34, 0.74):
+                m.tube((a + (b - a) * 0.02) * [s, 1, 1] + [0, h, 0], (a + (b - a) * 0.98) * [s, 1, 1] + [0, h, 0], 0.028, "iron", 8)
+        m.tread(p + [0, 0.1, 0], 0.9, 0.5)
+        m.bolts([(a + (b - a) * t) * [s, 1, 1] + [0, 0.80, 0] for t in (0.12, 0.37, 0.62, 0.88)], n, 0.035)
+    m.sign("tally", (a + (b - a) * 0.45) * [-1, 1, 1] + [0, 0.62, 0], unit([-0.40, 0, 0.917]), 0.34)
+    m.part = 1
+    for t in (2.2, 3.5, 4.8):
+        c, s = np.cos(t), np.sin(t)
+        g.eye(m, [0.60 + 0.99 * s, 3.18, -0.20 + 0.99 * c], [s, 0.4, c], [c, 0, -s], 0.06)
+    g.coil(m, 0.98, 3.545, -0.52, 0.19, 3, 0.022)
+    m.sign("joke", [0.60 - 1.015, 2.93, -0.20], [-1, 0.1, 0], 0.27)
+    m.sign("number", [0.60 + 1.015, 2.93, -0.20], [1, 0.1, 0], 0.26)
+    m.tread([0.44, 3.54, -0.38], 0.5, 0.5)
+    m.part = 0
 
 
 def rubber(m, quad, wide=0.05, material="gun"):
@@ -532,6 +636,7 @@ def bed_edge(m, x, y, z0, z1, high=0.16, wide=1.0):
 def thunderhead():
     """The rocket truck: six pipes as thick as barrels on its back, held by a saddle in the colour of the side, and a truck with a long bonnet."""
     m = Forge(1024, 53)
+    m.told = True
     m.lighter = True
     for _ in m.both("side"):
         for z in (2.80, -1.10, -2.62):
@@ -613,27 +718,24 @@ def thunderhead():
     m.part = 1
     # The turning ring, a plate on it, and two cheeks outside of the box that carry it on pins. Inside of the box they would leave a stain on its paint.
     c = -1.40
-    m.lathe([0, 1.47, c], [(1.12, 0), (1.12, 0.12), (0.92, 0.18)], "iron", 18, cap="iron")
+    m.lathe([0, 1.42, c], [(1.12, 0), (1.12, 0.17), (0.92, 0.23)], "iron", 18, cap="iron")
     with m.only(0, 1):
-        m.box([0, 1.575, c - 0.05], [2.98, 0.07, 1.50], "lowsteel", bottom=True)
+        m.box([0, 1.600, c - 0.58], [2.98, 0.07, 2.62], "lowsteel", bottom=True)
     for _ in m.both("cheek"):
-        m.solid([[[1.50, 1.56, c + 0.66], [1.50, 1.56, c - 0.72], [1.50, 2.26, c - 0.24], [1.50, 2.26, c + 0.20]],
-                 [[1.375, 1.56, c + 0.66], [1.50, 1.56, c + 0.66], [1.50, 2.26, c + 0.20], [1.375, 2.26, c + 0.20]],
-                 [[1.50, 1.56, c - 0.72], [1.375, 1.56, c - 0.72], [1.375, 2.26, c - 0.24], [1.50, 2.26, c - 0.24]]], "lowsteel", 0.03)
+        # It turns up around a pin behind, and two pistons push it: tools/blender/limbs.py.
+        z = -3.05
+        m.solid([[[1.54, 1.56, z + 0.42], [1.54, 1.56, z - 0.24], [1.54, 1.90, z - 0.12], [1.54, 1.90, z + 0.12]], [[1.425, 1.56, z + 0.42], [1.54, 1.56, z + 0.42], [1.54, 1.90, z + 0.12], [1.425, 1.90, z + 0.12]],
+                 [[1.54, 1.56, z - 0.24], [1.425, 1.56, z - 0.24], [1.425, 1.90, z - 0.12], [1.54, 1.90, z - 0.12]], [[1.425, 1.90, z + 0.12], [1.54, 1.90, z + 0.12], [1.54, 1.90, z - 0.12], [1.425, 1.90, z - 0.12]]], "lowsteel", 0.02)
+        m.tube([1.44, 1.74, z], [1.60, 1.74, z], 0.10, "gilt", 10)
         with m.only(0, 1):
-            m.solid([[[1.375, 2.26, c + 0.20], [1.50, 2.26, c + 0.20], [1.50, 2.26, c - 0.24], [1.375, 2.26, c - 0.24]]], "lowsteel")
-            m.tube([1.44, 2.06, c - 0.02], [1.56, 2.06, c - 0.02], 0.15, "gilt", 10)
-            # The piston that lifts it.
-            m.tube([1.52, 1.64, c - 0.98], [1.47, 1.96, c + 0.36], 0.080, "iron", 8)
-            m.tube([1.47, 1.96, c + 0.36], [1.44, 2.13, c + 1.08], 0.045, "steel", 6)
-            m.box([1.41, 2.15, c + 1.12], [0.16, 0.20, 0.20], "iron", bottom=True)
-            m.box([1.50, 1.60, c - 1.00], [0.20, 0.20, 0.20], "iron", bottom=True)
-        rivets(m, [[1.50, 1.56, c + 0.66], [1.50, 1.56, c - 0.72], [1.50, 2.26, c - 0.24], [1.50, 2.26, c + 0.20]], [1, 0, 0], 0.22, 0.03, 0.12, "forged")
+            m.tube([1.49, 1.66, -1.90], [1.49, 1.90, -0.85], 0.085, "iron", 8)
+            m.tube([1.49, 1.90, -0.85], [1.49, 2.10, 0.02], 0.045, "steel", 6)
+            m.box([1.53, 1.66, -1.98], [0.22, 0.22, 0.20], "iron", bottom=True)
     # The pipes look up a little. Their mouths are wide and dark, with the head of a rocket deep inside.
     for y in (-0.42, 0.42):
         for x in (-0.84, 0.0, 0.84):
             with m.same("pipe"):
-                m.place(0, 2.52, c + 0.45, 0, -0.12)
+                m.place(0, 2.62, c + 0.45, 0, -0.12)
                 with m.only(0, 2):
                     drum(m, x, y, [(-1.98, 0.375), (1.62, 0.375)], "bone", 14)
                     drum(m, x, y, [(1.62, 0.41), (2.02, 0.41), (2.02, 0.33)], "iron", 14)
@@ -643,7 +745,7 @@ def thunderhead():
                 with m.only(3):
                     drum(m, x, y, [(-1.98, 0.38), (1.62, 0.38)], "bone", 6, back="sootblack")
                     drum(m, x, y, [(1.62, 0.41), (2.02, 0.41)], "iron", 6, front="sootblack")
-    m.place(0, 2.52, c + 0.45, 0, -0.12)
+    m.place(0, 2.62, c + 0.45, 0, -0.12)
     m.box([0, 0, -0.05], [2.68, 1.76, 2.10], "team", bottom=True, bevel=0.08)
     rivets(m, [[-1.25, 0.88, 0.95], [1.25, 0.88, 0.95], [1.25, 0.88, -1.05], [-1.25, 0.88, -1.05]], UP, 0.28, 0.034)
     m.gap([[-1.26, 0.882, 0], [1.26, 0.882, 0]], UP, 0.04)
@@ -678,7 +780,7 @@ def thunderhead():
     for y in (-0.42, 0.42):
         for x in (-0.84, 0.0, 0.84):
             with m.same("fuse"):
-                m.place(0, 2.52, c + 0.45, 0, -0.12)
+                m.place(0, 2.62, c + 0.45, 0, -0.12)
                 with m.only(0, 0 if y > 0 else -1):
                     m.hose([[x, y, -2.01], [x + 0.05, y + 0.06, -2.14], [x + 0.15, y + 0.30, -2.10], [x + 0.17, y + 0.37, -1.86], [x + 0.17, y + 0.39, -1.05]], 0.030, "gun", 4)
                 with m.baked():
@@ -687,15 +789,72 @@ def thunderhead():
     with m.baked():
         for y in (-0.42, 0.42):
             for x in (-0.84, 0.0, 0.84):
-                m.place(0, 2.52, c + 0.45, 0, -0.12)
+                m.place(0, 2.62, c + 0.45, 0, -0.12)
                 for z in (-1.45, 1.38):
                     drum(m, x, y, [(z - 0.05, 0.37), (z - 0.045, 0.395), (z + 0.045, 0.395), (z + 0.05, 0.37)], "iron", 28)
     m.place()
     m.part = 0
     parts.aerial(m, -0.90, 2.88, 1.52, 1.75, (-0.05, -0.12))
-    for side in (-1, 1):
-        so.number(m, "24", [side * 1.19, 1.47, 2.18], [side, -0.1, 0], [0, 1, 0], 0.34)
+    thunder_gear(m, c)
     return m
+
+
+def thunder_gear(m, c):
+    """Two drivers who live in their cab, and six pipes on which everybody writes something."""
+    door = lambda s: ([s * 1.196, 1.45, 2.20], unit([s, -0.13, 0]))
+    m.sign("number", *door(1), 0.56, on="team"), m.sign("habit", *door(-1), 0.52, on="team")
+    # On the roof: a roll, a can, a flask; on the bonnet a rope and a bird of brass that somebody cast himself.
+    d.roll(m, [0.12, 3.02, 1.56], [0.92, 3.02, 1.56], 0.115, "thunder roll", 2)
+    g.jerry(m, 0.62, 2.905, 1.86, 0.1, "bone")
+    for x in (-1.0, 1.0):
+        for z in (1.46, 2.46):
+            g.eye(m, [x, 2.905, z], UP, (0, 0, 1), 0.06, 0.02)
+    g.rope(m, [[-0.55, 1.96, 3.92], [-0.30, 2.05, 3.60], [0.0, 2.08, 3.72], [0.26, 2.04, 3.90], [0.06, 2.01, 4.00], [-0.2, 2.02, 3.88], [-0.05, 2.08, 3.30], [-0.46, 2.08, 2.95]], 0.024)
+    with m.only(0, 1):
+        m.lathe([0, 1.93, 4.12], [(0.05, 0), (0.03, 0.03), (0.03, 0.06)], "gilt", 8, cap="gilt")
+        m.tube([0, 2.02, 4.02], [0, 2.06, 4.22], 0.045, "gilt", 8, thin=0.02)
+        for s in (-1, 1):
+            m.solid([[[s * 0.02, 2.05, 4.16], [s * 0.20, 2.16, 4.02], [s * 0.02, 2.04, 4.04]][::s], [[s * 0.02, 2.05, 4.16], [s * 0.20, 2.16, 4.02], [s * 0.02, 2.04, 4.04]][::-s]], "gilt")
+    # In front: hooks with a chain, a winch between the bars, a shovel on the guard.
+    g.rope(m, [[-0.86, 1.02, 4.53], [-0.5, 0.80, 4.58], [0, 0.72, 4.60], [0.5, 0.80, 4.58], [0.86, 1.02, 4.53]], 0.030)
+    for s in (-1, 1):
+        g.mudflap(m, s * 1.38, 0.34, 1.02, 1.96, 0.62), g.mudflap(m, s * 1.38, 0.34, 1.30, -3.42, 0.62)
+        arch = unit([s * 0.0, 1, 0.12])
+        g.shovel(m, [s * 1.46, 1.468, 3.06], [s * 1.46, 1.468, 2.42], arch, "axe" if s > 0 else "pick")
+        m.tread([s * 1.36, 0.92, 1.6], 0.45, 0.6), m.tread([s * 1.22, 1.62, 1.75], 0.28, 0.6)
+        g.grab(m, [s * 0.985, 1.36, 3.30], [s * 0.965, 1.36, 3.56], 0.05, 0.013, [s, 0, 0])
+    # At the edge of the deck: a shelf with cans, a box, ropes, and a ladder behind.
+    m.box([-1.40, 0.90, -0.20], [0.46, 0.05, 0.42], "gun", bottom=True)
+    for z in (-0.09, -0.30):
+        g.jerry(m, -1.40, 0.92, z, 0, "plain")
+    d.crate(m, 1.42, 0.88, -0.18, (0.44, 0.40, 0.44), "bone", "thunder tools")
+    d.crate(m, 0.98, 1.48, -3.74, (0.86, 0.34, 0.34), "bone", "thunder box")
+    for x in (-1.32, -1.08, -0.84):
+        g.jerry(m, x, 1.48, -3.74, np.pi / 2, "plain" if x != -1.08 else "bone")
+    g.coil(m, 0.08, 1.482, -3.70, 0.17, 4, 0.024, "thunder coil")
+    g.ladder(m, [0.0, 0.62, -3.95], [0.0, 1.44, -3.99], [0, 0, -1], 0.44, 4, 0.08)
+    m.sign("bar", [0.86, 1.02, -3.905], [0, 0, -1], 0.24), m.sign("bar", [-0.86, 1.02, -3.905], [0, 0, -1], 0.24)
+    for s in (-1, 1):    # rails along the deck
+        with m.only(0, 1), m.thin():
+            m.tube([s * 1.60, 1.70, 0.60], [s * 1.60, 1.70, -0.40], 0.018, "gun", 5)
+            for z in (0.60, 0.10, -0.40):
+                m.tube([s * 1.60, 1.48, z], [s * 1.60, 1.70, z], 0.016, "gun", 5)
+    # On the launcher, in the place of its box.
+    m.part = 1
+    for s in (-1, 1):
+        m.place(0, 2.62, c + 0.45, 0, -0.12)
+        m.sign("number" if s > 0 else "tally", [s * 1.342, -0.38, 0.40], [s, 0, 0], 0.60, on="team")
+        m.sign("joke" if s > 0 else "hands", [s * 1.342, -0.40, -0.50], [s, 0, 0], 0.52, on="team")
+        m.sign("hot", [s * 0.78, 0.884, -0.32], UP, 0.24, (0, 0, 1), on="team")
+        for x, y in ((0.84, 0.42), (0.84, -0.42)):
+            m.sign("soot", [s * (x + 0.376), y, 1.36], [s, 0, 0], 0.52), m.sign("chalk", [s * (x + 0.377), y, -1.52], [s, 0, 0], 0.30)
+        m.sign("soot", [s * 0.84, 0.42 + 0.377, 1.34], UP, 0.52, (0, 0, 1)), m.sign("bare", [s * 0.42, 0.884, 0.70], UP, 0.34, (0, 0, 1), on="team")
+        with m.only(0, 1), m.thin():    # a rail that one holds while loading
+            m.hose([[s * 1.10, 0.86, 0.60], [s * 1.10, 1.02, 0.56], [s * 1.10, 1.02, -0.50], [s * 1.10, 0.86, -0.54]], 0.020, "gun", 5)
+    m.sign("soot", [0, 0.42 + 0.377, 1.34], UP, 0.52, (0, 0, 1)), m.sign("chalk", [0, 0.42 + 0.378, -1.45], UP, 0.34, (0, 0, -1))
+    m.tread([0, 0.88, 0.4], 0.8, 0.4)
+    m.place()
+    m.part = 0
 
 
 # ---- At sea and in the air ----

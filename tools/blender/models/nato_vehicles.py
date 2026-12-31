@@ -5,10 +5,11 @@ from pathlib import Path
 import numpy as np
 
 import details as d
+import gear as g
 import paints
 import model_parts as parts
 from kit import Forge
-from make_models import lattice, noise, smooth
+from make_models import UP, lattice, noise, smooth, unit
 from models.economy import letters, parcel    # what the gold truck carries in the missions
 from tanks import running_gear
 from wheels import lance, window    # brings the paint sky_glass with it
@@ -194,6 +195,7 @@ def scale(m, outline, height, thick, material, bevel=0.03):
 def chameleon():
     """NATO: a low tank under scales, with a high crest of screens on its turret, two eyes on cones, and a tail that lies curled up behind."""
     m = Forge(1024, 101)
+    m.told = True
     m.lighter = True
     for _ in m.both("side"):
         running_gear(m, 1.72, [2.62, 1.57, 0.52, -0.52, -1.57, -2.62], 0.38, 0.80, (3.60, 0.76), (-3.52, 0.74), 0.38)
@@ -202,9 +204,24 @@ def chameleon():
             slope = lambda x, y_: 1.60 - 0.36 * (x - 1.2) + 0.10 * (y_ - z)
             top = scale(m, [(1.18, z + 0.98), (1.86, z + 0.98), (2.36, z + 0.36), (2.36, z - 0.40), (1.94, z - 0.98), (1.18, z - 0.98)], slope, 0.13, paint)
             m.outline(top, 0.11, 0.30, 0.026)
-        with m.only(0, 2):
+        with m.only(2):
             m.box([1.98, 1.00, -0.1], [0.10, 0.40, 5.6], "gun", bottom=True, bevel=0.02)
+        for n, z in enumerate((2.14, 1.02, -0.10, -1.22, -2.34)):    # five skirts, each on two hinges
+            wall = [[2.03, 0.78, z + 0.54], [2.03, 0.78, z - 0.54], [2.03, 1.22, z - 0.54], [2.03, 1.22, z + 0.54]]
+            with m.only(0, 1), m.same("skirt"):
+                m.box([1.99, 1.00, z], [0.06, 0.44, 1.08], "shadow", bottom=True, bevel=0.015)
+            m.outline(wall, 0.05, 0.26, 0.012, 0.016)
+            for t in (0.2, 0.8):
+                g.hinge(m, d.on(wall, t, 0.78), [0, 0, 1], [1, 0, 0], 0.15)
+            m.tread(d.on(wall, 0.5, 0.05), 0.45, 0.45)
+            if n % 2 == 0:
+                g.grab(m, d.on(wall, 0.38, 0.45), d.on(wall, 0.62, 0.45), 0.05, 0.013, [1, 0, 0])
         d.lamp(m, 1.02, 1.10, 3.86, 0.30, 0.12)
+        with m.only(0, 0), m.thin():    # bars around the lamps
+            for a in (-0.16, 0.0, 0.16):
+                m.hose([[1.02 + a, 1.20, 3.88], [1.02 + a, 1.18, 4.05], [1.02 + a, 1.02, 4.05], [1.02 + a, 1.00, 3.88]], 0.012, "gun", 4)
+        g.eye(m, [0.62, 0.84, 4.02], [0, -0.1, 1], (1, 0, 0), 0.085, 0.028)
+        g.eye(m, [0.62, 1.00, -3.82], [0, 0, -1], (1, 0, 0), 0.085, 0.028)
         m.box([0.80, 1.18, -3.82], [0.62, 0.30, 0.16], "gun", bottom=True, bevel=0.03)
         parts.lamp(m, 1.22, 1.20, -3.80, 0.07, "tail", -1, "red")
     m.box([0, 0.74, 0], [2.5, 0.66, 6.9], "dark", bottom=True)
@@ -252,7 +269,85 @@ def chameleon():
     drum(m, 0, 1.90, [(1.70, 0.22), (2.90, 0.21), (2.96, 0.16)], "enamel", 12)
     lance(m, 0, 1.90, 2.9, 5.93, 0.15, (3.55, 4.45))
     m.part = 0
+    chameleon_gear(m, nose)
     return m
+
+
+def chameleon_gear(m, nose):
+    """A crew that hides for days: nets, food, water, a chair for whoever has the watch."""
+    ahead = unit(np.cross(np.subtract(nose[1], nose[0]), np.subtract(nose[3], nose[0])))
+    lift = 0.085
+    for a in ((0.07, 0.33), (0.67, 0.93)):    # the lids of the driver and his mate, each with two eyes of glass
+        g.flap(m, [d.on(nose, x, y, lift) for x, y in ((a[0], 0.52), (a[1], 0.52), (a[1], 0.88), (a[0], 0.88))], material="plain", thick=0.045, hinges="b1")
+        with g.near(m):
+            for t in (0.28, 0.72):
+                p = d.on(nose, a[0] + (a[1] - a[0]) * t, 0.42, lift)
+                m.box(p + [0, 0.045, 0], [0.20, 0.12, 0.15], "gun", bevel=0.016)
+                m.face([p + [x, y, 0.078] for x, y in ((-0.08, 0.02), (0.08, 0.02), (0.08, 0.09), (-0.08, 0.09))], "lens")
+    g.spare_links(m, d.on(nose, 0.06, 0.07, lift), d.on(nose, 0.34, 0.07, lift), ahead, 0.36, 4)
+    g.rope(m, [d.on(nose, a, b, lift + 0.03) for a, b in ((0.66, 0.06), (0.74, 0.20), (0.86, 0.24), (0.95, 0.10), (0.93, 0.34))], 0.028)
+    m.sign("weight", d.on(nose, 0.50, 0.80, 0.004), ahead, 0.28)
+    # On the scales over the tracks: cans, a box, tools, canvas, a wheel to turn the sprocket.
+    high = lambda x, z, middle: 1.60 - 0.36 * (x - 1.2) + 0.10 * (z - middle)
+    lean = unit([0.36, 1.0, -0.10])
+    left, right = lean, lean * [-1, 1, 1]
+    for z in (-1.92, -2.14, -2.36):
+        g.jerry(m, 1.50, high(1.50, z, -2.30) - 0.03, z, 0, "plain" if z != -2.14 else "pale")
+    g.rope(m, [[1.30, 1.98, -1.80], [1.30, 1.99, -2.50], [1.70, 1.97, -2.50], [1.70, 1.97, -1.80], [1.30, 1.98, -1.80]], 0.012)
+    d.crate(m, -1.52, high(1.52, -2.2, -2.30) - 0.05, -2.18, (0.46, 0.34, 0.80), "pale", "chameleon box")
+    with m.only(0, 0):
+        for z in (-1.95, -2.42):
+            m.box([-1.52, 1.655, z], [0.475, 0.345, 0.04], "strap")
+    g.shovel(m, [1.52, high(1.52, 1.45, 0.80) + 0.01, 1.45], [1.60, high(1.60, 0.25, 0.80) + 0.01, 0.25], left)
+    g.shovel(m, [1.84, high(1.84, 0.25, 0.80) + 0.01, 0.25], [1.84, high(1.84, 1.35, 0.80) + 0.01, 1.35], left, "pick")
+    g.shovel(m, [-1.62, high(1.62, 0.30, 0.80) + 0.01, 0.30], [-1.62, high(1.62, 1.20, 0.80) + 0.01, 1.20], right, "axe")
+    g.net(m, -1.62, high(1.62, -0.75, -0.75) - 0.06, -0.78, 1.25, 0.50, 0.30, np.pi / 2, "net side", 5)
+    d.roll(m, [1.52, high(1.52, -0.75, -0.75) + 0.13, -0.15], [1.52, high(1.52, -0.75, -0.75) + 0.10, -1.40], 0.145, "tarp")
+    for s, way in ((1, left), (-1, right)):
+        for z, middle in ((2.95, 2.35), (1.20, 0.80), (-0.35, -0.75), (-1.95, -2.30)):
+            g.eye(m, [s * 2.16, high(2.16, z, middle), z], way, (0, 0, 1), 0.055, 0.018)
+        m.tread([s * 1.75, high(1.75, 2.4, 2.35), 2.4], 0.6, 0.55), m.tread([s * 2.1, 1.3, -0.1], 0.5, 0.35)
+        m.sign("step", [s * 1.62, high(1.62, 2.62, 2.35), 2.62], way, 0.26, (s, 0, 0))
+    m.sign("chalk", [-2.031, 1.00, -1.22], [-1, 0, 0], 0.36), m.sign("arrows", [-2.031, 1.00, 1.02], [-1, 0, 0], 0.22), m.sign("arrows", [2.031, 1.02, -1.22], [1, 0, 0], 0.22)
+    m.sign("joke", [2.031, 1.00, 1.02], [1, 0, 0], 0.37), m.sign("patch", [2.031, 1.02, -2.34], [1, 0, 0], 0.34, turned=0.06)
+    # Behind: a flask, a box with a lid, coolers one can lift.
+    for x in (-0.55, 0.55):
+        g.grab(m, [x - 0.12, 1.60, -2.62], [x + 0.12, 1.60, -2.62], 0.06, 0.013)
+    g.bucket(m, 0.0, 1.565, -2.62, 0.13, 0.22, "steel")
+    m.sign("hot", [0.0, 1.564, -3.14], UP, 0.22, (0, 0, 1)), m.sign("oil", [-1.02, 1.564, -3.2], UP, 0.26, (0, 0, 1))
+    g.flask(m, [-0.38, 1.36, -3.96], [0.28, 1.36, -3.96], 0.075)
+    m.part = 1
+    rear = [[1.06, 1.80, -2.36], [-1.06, 1.80, -2.36], [-0.74, 2.20, -2.10], [0.74, 2.20, -2.10]]
+    away = unit(np.cross(np.subtract(rear[1], rear[0]), np.subtract(rear[3], rear[0])))
+    for a, edge in (((0.10, 0.46), "a0"), ((0.54, 0.90), "a1")):
+        g.flap(m, rear, a, (0.12, 0.90), "plain", 0.04, edge)
+    m.sign("number", d.on(rear, 0.29, 0.52, 0.042), away, 0.44), m.sign("hands", d.on(rear, 0.72, 0.52, 0.042), away, 0.32)
+    for s in (-1, 1):
+        cheek = [[1.28, 1.80, 0.86], [1.42, 1.80, -0.70], [1.00, 2.20, -0.70], [0.92, 2.20, 0.54]]
+        cheek = cheek if s > 0 else [[-x, y, z] for x, y, z in (cheek[1], cheek[0], cheek[3], cheek[2])]
+        way = unit(np.cross(np.subtract(cheek[1], cheek[0]), np.subtract(cheek[3], cheek[0])))
+        m.outline(cheek, 0.045, 0.28, 0.02)
+        with g.near(m):
+            d.plate(m, cheek, (0.03, 0.97) if s > 0 else (0.03, 0.97), (0.04, 0.14), 0.035, "shadow", 0.01, 0.2)
+        m.sign("number", d.on(cheek, 0.44 if s > 0 else 0.72, 0.50), way, 0.36)
+        if s < 0:
+            m.sign("habit", d.on(cheek, 0.36, 0.50), way, 0.42)
+        else:
+            m.sign("tally", d.on(cheek, 0.80, 0.42), way, 0.36)
+        tail = [[1.42, 1.80, -0.70], [1.06, 1.80, -2.36], [0.74, 2.20, -2.10], [1.00, 2.20, -0.70]]
+        tail = tail if s > 0 else [[-x, y, z] for x, y, z in (tail[1], tail[0], tail[3], tail[2])]
+        away = unit(np.cross(np.subtract(tail[1], tail[0]), np.subtract(tail[3], tail[0])))
+        # A basket of bars behind the turret, full of rolled things.
+        with m.only(0, 1), m.thin():
+            for y in (1.86, 2.10):
+                m.tube(d.on(tail, 0.30 if s > 0 else 0.04, 0, 0.34) + [0, y - 1.80, 0], d.on(tail, 0.96 if s > 0 else 0.70, 0, 0.34) + [0, y - 1.80, 0], 0.018, "gun", 5)
+            for t in (0.0, 0.33, 0.66, 1.0):
+                a = (0.30 if s > 0 else 0.04) + 0.66 * t
+                m.hose([d.on(tail, a, 0.05), d.on(tail, a, 0, 0.34) + [0, 0.05, 0], d.on(tail, a, 0, 0.34) + [0, 0.31, 0]], 0.016, "gun", 4)
+        a, b = (d.on(tail, t if s > 0 else 1 - t, 0, 0.17) + [0, 0.20, 0] for t in (0.36, 0.90))
+        d.roll(m, a, b, 0.125, f"bed {s}") if s > 0 else g.net(m, *((a + b) / 2 - [0, 0.14, 0]), 0.95, 0.30, 0.30, np.arctan2(*(b - a)[[0, 2]]) - np.pi / 2, "net turret", 8)
+        g.eye(m, d.on(cheek, 0.90 if s > 0 else 0.10, 0.90), way, (0, 0, 1), 0.06)
+    m.part = 0
 
 
 def refractor():
