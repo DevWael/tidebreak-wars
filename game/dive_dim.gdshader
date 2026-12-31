@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded, blend_mul, depth_test_disabled, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 #include "res://dive.gdshaderinc"
 
-#if CURRENT_RENDERER != RENDERER_COMPATIBILITY
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS // the only one that writes down how each point leans
 uniform sampler2D normal_texture : hint_normal_roughness_texture, filter_nearest, repeat_disable;
 #endif
 
@@ -29,7 +29,7 @@ void fragment() {
 	vec3 left = exp(-takes * (far + max(below, 0.0) * 0.4));
 	left *= smoothstep(160.0, 80.0, far);
 	if (below > 0.0 && far < 90.0 && sun_light.g > 0.01) {
-#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+#if CURRENT_RENDERER != RENDERER_FORWARD_PLUS
 		vec3 lean = normalize(cross(dFdx(there), dFdy(there)));
 		lean *= sign(dot(lean, eye - there));
 #else

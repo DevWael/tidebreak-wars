@@ -68,6 +68,7 @@ public partial class Effects
     {
         if (on == Struck.Water) { Column(place, 1.15f * might); return; }
         Add(Kind.Light, place, Vector3.Zero, 6 * might, 0, 0.14f, Warm * 0.45f);
+        if (on == Struck.Steel && place.Y < _level + 9 && Wet(place)) Column(place - (way with { Y = 0 }) * 3.2f, 0.75f * might); // a hull at sea: the water beside it goes up too
         switch (on)
         {
             case Struck.Steel or Struck.Air:
@@ -123,6 +124,10 @@ public partial class Effects
             float angle = n * Mathf.Tau / all + Any(-0.3f, 0.3f);
             Add(Kind.Spray, sea, new Vector3(Mathf.Cos(angle) * 4.2f, Any(4, 7), Mathf.Sin(angle) * 4.2f) * Mathf.Sqrt(size), 0.55f * size, 0.9f * size, Any(0.6f, 1), Foam);
         }
+        // A veil of drops that the wind takes, and a ring that runs out.
+        if (size < 0.7f) return;
+        for (int n = 0, all = Some(3); n < all; n++) Add(Kind.Smoke, sea + Vector3.Up * (2.5f + 2 * n) * size, Vector3.Up * 1.5f + Around(0.8f), 1.3f * size, 2.8f * size, Any(1.3f, 2.1f), Foam with { A = 0.22f }, 0.25f + 0.08f * n, brake: 1.5f);
+        Add(Kind.Ring, sea + Vector3.Up * 0.1f, Vector3.Zero, 1, 9 * size, 1.1f, Foam with { A = 0.34f }, 0.1f, more: 0.5f, brake: 2.0f);
     }
 
     /// <summary>A small spout.</summary>

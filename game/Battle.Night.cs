@@ -152,9 +152,9 @@ public partial class Battle
                 if (Now.Landed[i]) break;
                 bool jet = type.Jet;
                 if (!jet) night.Cone(place + way * 2, heading + 0.3f * Mathf.Sin(now * 0.7f + i), 20, 13, Cool * 0.62f);
-                // The lamps at the wings blink, red on the left and green on the right.
+                // The lamps at the wings blink, red on the left and green on the right. Most models have their own, which lean with them (Dressing.Places.cs).
                 float beat = now * 0.9f + i * 0.37f;
-                if (_zoom < 260 && (int)beat != _blinked[i]) { _blinked[i] = (int)beat;  var side = new Vector3(way.Z, 0, -way.X) * half * 0.7f; _effects.Blink(place + side + Vector3.Up, new Color(1.6f, 0.12f, 0.08f)); _effects.Blink(place - side + Vector3.Up, new Color(0.10f, 1.4f, 0.35f)); }
+                if (_zoom < 260 && !(Dressing.Shows && Dressing.HasLamps(type.Model)) && (int)beat != _blinked[i]) { _blinked[i] = (int)beat;  var side = new Vector3(way.Z, 0, -way.X) * half * 0.7f; _effects.Blink(place + side + Vector3.Up, new Color(1.6f, 0.12f, 0.08f)); _effects.Blink(place - side + Vector3.Up, new Color(0.10f, 1.4f, 0.35f)); }
                 break;
             default:
                 // Dimmed while it stands.

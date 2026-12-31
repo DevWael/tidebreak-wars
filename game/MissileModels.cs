@@ -15,13 +15,16 @@ public partial class MissileModels : Node3D
         shape.Begin(Mesh.PrimitiveType.Triangles);
         // A round body with a pointed nose, 1 m long along Z, and four fins.
         const int sides = 8;
-        (float Z, float Wide)[] rings = [(-0.5f, 0.09f), (0.28f, 0.10f), (0.42f, 0.06f), (0.5f, 0)];
+        // The colour of its side is at the nose and on the fins, the body is darker, with a ring of yellow paint.
+        (float Z, float Wide, string Paint)[] rings = [(-0.5f, 0.075f, "2c2e2e"), (-0.42f, 0.09f, "7d8480"), (0.12f, 0.10f, "7d8480"), (0.12f, 0.103f, "d9a63a"), (0.19f, 0.103f, "d9a63a"), (0.19f, 0.10f, "7d8480"), (0.30f, 0.098f, "ffffff"), (0.42f, 0.06f, "ffffff"), (0.5f, 0, "ffffff")];
         for (int r = 0; r < rings.Length - 1; r++)
             for (int n = 0; n < sides; n++)
             {
+                shape.SetColor(new Color(rings[r].Paint).SrgbToLinear());
                 Vector3 At(int ring, int side) => new(Mathf.Cos(side * Mathf.Tau / sides) * rings[ring].Wide, Mathf.Sin(side * Mathf.Tau / sides) * rings[ring].Wide, rings[ring].Z);
                 foreach (Vector3 point in (Vector3[])[At(r, n), At(r + 1, n), At(r + 1, n + 1), At(r, n), At(r + 1, n + 1), At(r, n + 1)]) { shape.SetNormal(new Vector3(point.X, point.Y, 0.02f).Normalized()); shape.AddVertex(point); }
             }
+        shape.SetColor(Colors.White);
         for (int n = 0; n < 4; n++)
         {
             Vector3 way = new(Mathf.Cos(n * Mathf.Pi / 2), Mathf.Sin(n * Mathf.Pi / 2), 0), flat = new(-way.Y, way.X, 0);
@@ -62,6 +65,15 @@ public partial class MissileModels : Node3D
         return muzzle.Lerp(to + Vector3.Up * 1.4f, part) + (Vector3.Up * arc * high + side * wide) * bend;
     }
 
+    /// <summary>How a shot of an aircraft leaves its line: at first it keeps the way of the aircraft, so a bomb falls away under it and is not left behind above the wing.</summary>
+    /// <param name="far">How far the aircraft flies while the shot is in the air.</param>
+    public static Vector3 Carry(Weapon gun, Vector3 muzzle, Vector3 to, Vector3 far)
+    {
+        if (far == Vector3.Zero) return far;
+        if (gun.Flight == Flight.Bomb) far -= to - muzzle; // it has no engine
+        return (far with { Y = 0 }).LimitLength(1.6f * muzzle.DistanceTo(to));
+    }
+
     public void Begin() => _next = 0;
 
     public void Draw(Weapon gun, Vector3 place, Vector3 way, bool own)
@@ -74,7 +86,7 @@ public partial class MissileModels : Node3D
         if (thrown) turn *= new Basis(Vector3.Right, (place.X + place.Z) * 1.3f); // it turns over and over
         Crowds.MakeRoom(_bodies, _next);
         _bodies.SetInstanceTransform(_next, new Transform3D(turn * Basis.FromScale(new Vector3(size, size, size)), place));
-        Color paint = (thrown ? new Color("4a4038") : own ? new Color("e8eef2") : new Color("5a2a20")).SrgbToLinear();
+        Color paint = (thrown ? new Color("4a4038") : own ? new Color("e8eef2") : new Color("8c3a28")).SrgbToLinear();
         _bodies.SetInstanceColor(_next++, paint);
         if (gun.Flight != Flight.Drone) return;
         // A drone has wings.
