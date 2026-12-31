@@ -76,6 +76,7 @@ public partial class SelfTest
         long before = Stopwatch.GetTimestamp();
         for (int n = 0; n < 2000; n++) bar.Move(0.016);
         double took = Stopwatch.GetElapsedTime(before).TotalMilliseconds / 2000;
+        GD.Print($"the power bar takes {took:F4} ms"); // no text
         Check("a picture costs under 0.05 ms", took < 0.05, $"{took:F4} ms");
 
         // A spy: all is out, the bar knows it and says for how long.
