@@ -10,7 +10,7 @@ public class DrillTests(ITestOutputHelper output)
     // Silly points for one unit on average, some room above what they are today. Before the first repair: bridge 102, gap-both 63, gap 49, gate 41, harbour 32.
     private static readonly Dictionary<string, double> _limits = new()
     {
-        ["start"] = 1, ["crowd"] = 9, ["slope"] = 5, ["over"] = 3, ["bridge"] = 55, ["gate"] = 33, ["gap"] = 34, ["gap-both"] = 32, ["through"] = 12, ["built"] = 8, ["built-on"] = 16, ["harbour"] = 12,
+        ["start"] = 1, ["crowd"] = 9, ["slope"] = 5, ["over"] = 3, ["bridge"] = 55, ["bridge-one"] = 35, ["gate"] = 33, ["gap"] = 34, ["gap-both"] = 32, ["through"] = 12, ["built"] = 8, ["built-on"] = 16, ["harbour"] = 12,
         ["tide"] = 2, ["tide-go"] = 20, ["edge"] = 2, ["beyond"] = 5, ["wall"] = 5, ["behind"] = 12, ["flyer"] = 8, ["diver"] = 9, ["hurry"] = 6, ["changes"] = 9,
     };
 

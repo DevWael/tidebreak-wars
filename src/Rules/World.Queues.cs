@@ -42,11 +42,23 @@ public sealed partial class World
         (_neckFrom[i], _neckTo[i]) = (0, 0);
         if (Kind[i] is Mover.Air or Mover.Fixed || !Has(i, Wit.Queues)) return;
         List<PathFinder.Stop> path = _path[i];
+        _crosses[i] = 0;
         for (int n = Math.Max(1, _next[i] - NeckBeyond), last = Math.Min(path.Count - 1, _next[i] + NeckAhead); n < last; n++)
         {
+            if (_crosses[i] == 0 && Map.IsDeck(path[n].Cell)) _crosses[i] = (Map.BridgeAt(path[n].Cell) + 1) * (GoesForth(path, n) ? 1 : -1);
             if (IsNarrow(i, path[n - 1].Cell, path[n].Cell, path[n + 1].Cell)) { if (_neckFrom[i] == 0) _neckFrom[i] = n + 1; _neckTo[i] = n + 1; }
             else if (_neckFrom[i] > 0 && n + 1 > _neckTo[i] + 3) return;
         }
+    }
+
+    private readonly int[] _crosses;                // the bridge on its way, plus one, and below zero when it goes over it from its end to its beginning
+    private int[] _flows = [];                      // for each side and bridge: 1 when somebody goes forth over it, 2 back, 3 both
+
+    private bool GoesForth(List<PathFinder.Stop> path, int n)
+    {
+        BridgePlan plan = Map.Bridges[Map.BridgeAt(path[n].Cell)].Plan;
+        int one = path[Math.Max(0, n - 2)].Cell, two = path[Math.Min(path.Count - 1, n + 2)].Cell;
+        return (long)(two % Map.Width - one % Map.Width) * (plan.To[0] - plan.From[0]) + (long)(two / Map.Width - one / Map.Width) * (plan.To[1] - plan.From[1]) >= 0;
     }
 
     private bool IsNarrow(int i, int before, int cell, int after)
@@ -76,6 +88,12 @@ public sealed partial class World
 
     private void FindHeads()
     {
+        if (Map.Bridges.Length > 0)
+        {
+            if (_flows.Length == 0) _flows = new int[Sides * Map.Bridges.Length];
+            Array.Clear(_flows);
+            for (int i = 0; i < Count; i++) if (_crosses[i] != 0 && Alive[i] && IsMoving(i)) _flows[Team[i] * Map.Bridges.Length + Math.Abs(_crosses[i]) - 1] |= _crosses[i] > 0 ? 1 : 2;
+        }
         for (int i = 0; i < Count; i++)
         {
             _queuesUp[i] = false;
@@ -107,27 +125,29 @@ public sealed partial class World
     private const int BridgeAhead = 12;             // stops before a bridge from which on it goes to its half of the road
     private const int BridgeBeyond = 14_000;        // mm behind the bridge until which it stays on its half, so that those who wait there leave room
 
-    /// <summary>On a bridge everybody keeps to the right half of the road, so that two columns pass each other. False where the road is too narrow for two of them.</summary>
+    /// <summary>On a bridge everybody keeps to the right half of the road when friends come the other way, so that two columns pass each other. Else they go two abreast. False where the road is too narrow for two of them.</summary>
     private bool KeepsRight(int i, out int x, out int y)
     {
         x = y = 0;
-        if (Map.Bridges.Length == 0 || _neckFrom[i] == 0 || !Has(i, Wit.Queues) || _step[i] >= 0 || Kind[i] is not (Mover.Land or Mover.Hover or Mover.Foot)) return false;
+        if (_crosses[i] == 0 || !Has(i, Wit.Queues) || _step[i] >= 0 || Kind[i] is not (Mover.Land or Mover.Hover or Mover.Foot)) return false;
         List<PathFinder.Stop> path = _path[i];
-        int next = _next[i], from = Math.Max(0, next - 7), last = Math.Min(path.Count, next + BridgeAhead), number = -1, on = -1;
-        for (int n = from; n < last && number < 0; n++) if (Map.IsDeck(path[n].Cell)) (number, on) = (Map.BridgeAt(path[n].Cell), n);
+        int next = _next[i], number = Math.Abs(_crosses[i]) - 1, near = next;
         if (number < 0) return false;
+        for (int last = Math.Min(path.Count, next + BridgeAhead); near < last && !Map.IsDeck(path[near].Cell); near++) { }
+        if (near == Math.Min(path.Count, next + BridgeAhead) && _neckTo[i] > next + 1) return false; // it is still far away
         BridgePlan plan = Map.Bridges[number].Plan;
         if (plan.Wide < TypeOf(i).Radius * 4 + 2000) return false;
-        int one = path[Math.Max(0, on - 2)].Cell, two = path[Math.Min(path.Count - 1, on + 2)].Cell;
         // Along the bridge as this one goes over it.
         long alongX = plan.To[0] - plan.From[0], alongY = plan.To[1] - plan.From[1], length = Math.Max(1, Numbers.Sqrt(alongX * alongX + alongY * alongY));
-        if ((two % Map.Width - one % Map.Width) * alongX + (two / Map.Width - one / Map.Width) * alongY < 0) (alongX, alongY) = (-alongX, -alongY);
+        if (_crosses[i] < 0) (alongX, alongY) = (-alongX, -alongY);
         long middleX = (plan.From[0] + plan.To[0]) / 2, middleY = (plan.From[1] + plan.To[1]) / 2;
         long at = ((X[i] - middleX) * alongX + (Y[i] - middleY) * alongY) / length;
         if (at > length / 2 + BridgeBeyond || at > length / 2 && path.Count - next < 8) return false;
         long to = Math.Max(at + 7000, -length / 2), half = plan.Wide / 4, across = ((Y[i] - middleY) * alongX - (X[i] - middleX) * alongY) / length;
         // Whoever comes from the other side goes behind the others, and leaves the way free for those who come out.
-        if (at < -length / 2 && across < TypeOf(i).Radius / 2) to = Math.Min(to, -length / 2 - Merges);
+        bool alone = _flows[Team[i] * Map.Bridges.Length + number] != 3;
+        if (alone && across < 0) half = -half; // the whole road is theirs: two abreast
+        if (!alone && at < -length / 2 && across < TypeOf(i).Radius / 2) to = Math.Min(to, -length / 2 - Merges);
         x = (int)(middleX + (alongX * to - alongY * half) / length);
         y = (int)(middleY + (alongY * to + alongX * half) / length);
         return IsClear(i, X[i], Y[i], x, y);
@@ -136,7 +156,7 @@ public sealed partial class World
     /// <summary>A ship under way where the water is about to run off goes to deep water first and on from there. In a crowd it came too late, and lay on the mud until the next tide.</summary>
     private bool LeavesTheShallows(int i, int cell)
     {
-        if (Kind[i] != Mover.Ship || _goal[i] < 0 || _step[i] >= 0 || Order[i] is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Patrol) || !Has(i, Wit.Queues) || Map.NeverCloses(Mover.Ship, cell) || Map.IsClosed(Mover.Ship, cell, Tick) || !IsTrap(Team[i], Type[i], cell, Tick + 10 * Tide.TicksPerSecond)) return false;
+        if (Kind[i] != Mover.Ship || _goal[i] < 0 || _step[i] >= 0 || Order[i] is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Patrol) || !Has(i, Wit.Queues) || Map.NeverCloses(Mover.Ship, cell) || Map.IsClosed(Mover.Ship, cell, Tick) || !IsTrap(Team[i], Type[i], cell, Tick + 30 * Tide.TicksPerSecond)) return false;
         (_later[i], _laterOrder[i]) = (_goal[i], Order[i]);
         _goal[i] = PathFinder.Safety;
         Request(i);

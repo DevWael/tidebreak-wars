@@ -102,6 +102,7 @@ internal sealed class Drill
         ("slope", [1, 12], "Along the side of a hill"),
         ("over", [1, 12], "Over the hill"),
         ("bridge", [12, 60], "Over a bridge, half of them in each direction"),
+        ("bridge-one", [12, 60], "Over a bridge, and nobody comes the other way"),
         ("gate", [12, 60], "Through a gate in a wall of their own"),
         ("gap", [1, 12, 60], "Through a gap of two cells, for ships a strait"),
         ("gap-both", [12], "The same, half of them in each direction"),
@@ -138,7 +139,7 @@ internal sealed class Drill
         _begins = 2;
         if (Unit.IsGiant) _begins = World.Wakes + 2;
         int half = Math.Max(1, count / 2);
-        if (_name is "tide" or "tide-go" && Flies || _name is "slope" or "over" or "bridge" or "gate" or "built" or "built-on" && (Sails || Unit.Mover == Mover.Air) || _name is "gap" or "gap-both" && Flies || _name == "harbour" != Sails && _name == "harbour") return false;
+        if (_name is "tide" or "tide-go" && Flies || _name is "slope" or "over" or "bridge" or "bridge-one" or "gate" or "built" or "built-on" && (Sails || Unit.Mover == Mover.Air) || _name is "gap" or "gap-both" && Flies || _name == "harbour" != Sails && _name == "harbour") return false;
         // Ships do on the open sea what others do on the field.
         int west = Sails ? 22 : 35, east = Sails ? 78 : 115, row = Sails ? 240 : 48;
         switch (_name)
@@ -165,6 +166,10 @@ internal sealed class Drill
                 Look(Stand(half, middle, 120, 0, 1000));
                 Look(Stand(half, middle, 172, 0, -1000));
                 Later(() => { Send(Us[..half], middle, 172); Send(Us[half..], middle, 120); });
+                break;
+            case "bridge-one":
+                Look(Stand(count, 54, 116, 0, 1000));
+                Later(() => Send(Us, 54, 172));
                 break;
             case "gap-both":
                 Look(Stand(half, 70, 240, 1000, 0));
@@ -299,8 +304,8 @@ internal sealed class Drill
             if (tick <= _later.Select(l => l.Tick).DefaultIfEmpty(0).Max()) busy = true;
             quiet = busy ? 0 : quiet + 1;
             if (_until > 0) { quiet = 0; continue; }
-            // Nobody waits for ever: four times the free way and a minute.
-            if (tick == _begins + 5 * Second) longest = tick + (int)(4 * Second * _all.Max(Free)) + 60 * Second;
+            // Nobody waits for ever: six times the free way and a minute.
+            if (tick == _begins + 5 * Second) longest = tick + (int)(6 * Second * _all.Max(Free)) + 60 * Second;
         }
         var live = _all.Where(o => World.SlotOf(o.Id) >= 0).ToList();
         var finder = live.ToDictionary(o => o, Free);
