@@ -220,7 +220,7 @@ public sealed partial class Breakage : Node3D
             code = code.Replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;");
             (int from, int to) = Body(code, "void vertex()"); // no text
             string vertex = code[from..to].Replace("INSTANCE_CUSTOM", "broken_was").Replace("COLOR.a", "mod(COLOR.a, 32.0)"); // no text
-            string end = Last + (code.Contains("varying flat float burnt;") ? "\tif (!broken_lives) burnt = broken_burnt;\n" : "") + (code.Contains("varying flat float hurt;") ? "\tif (!broken_lives) hurt = 1.0;\n" : "") + (code.Contains("varying flat float unlit;") ? "\tif (!broken_lives) { asleep = 1.0; unlit = 1.0; }\n" : ""); // no text
+            string end = Last + (code.Contains("varying flat float burnt;") ? "\tif (!broken_lives) burnt = broken_burnt;\n" : "") + (code.Contains("varying flat float hurt;") ? "\tif (!broken_lives) hurt = 1.0;\n" : "") + (code.Contains("varying flat vec2 hurt;") ? "\tif (!broken_lives) hurt = vec2(0.6, 1.0);\n" : "") + (code.Contains("varying flat float unlit;") ? "\tif (!broken_lives) { asleep = 1.0; unlit = 1.0; }\n" : ""); // no text
             code = code[..from] + First + vertex + end + code[to..];
             (_, to) = Body(code, "void fragment()"); // no text
             code = code[..to] + Seen.Replace("BURNT", code.Contains("varying flat float burnt;") ? "burnt" : "0.3").Replace("FACING_Y", code.Contains("varying vec3 facing;") ? "facing.y" : "0.0") + code[to..]; // no text
