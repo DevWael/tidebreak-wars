@@ -11,6 +11,12 @@ const vec3 SECOND[10] = { // what lies between, or below. The first five on wall
 	vec3(0.150, 0.062, 0.022), vec3(0.070, 0.082, 0.026), vec3(0.130, 0.120, 0.105), vec3(0.075, 0.070, 0.045), vec3(0.052, 0.070, 0.022)
 };
 
+// How they shine: how rough what is painted is, how rough what lies between, and how much of it is metal. In the same order.
+const vec3 SHINE[10] = {
+	vec3(0.92, 0.97, 0.0), vec3(0.98, 0.88, 0.0), vec3(0.58, 0.90, 0.0), vec3(0.40, 0.95, 0.55), vec3(0.86, 0.97, 0.0),
+	vec3(0.88, 0.97, 0.0), vec3(0.36, 0.95, 0.0), vec3(0.62, 0.90, 0.0), vec3(0.98, 0.98, 0.0), vec3(0.60, 0.97, 0.0)
+};
+
 // The point in the picture, and which way that is on the model. A wall may look into eight directions without being drawn out.
 vec4 wall_skin(vec3 at, vec3 way, int made, out vec3 across, out vec3 along, out bool up) {
 	up = abs(way.y) > 0.62;
