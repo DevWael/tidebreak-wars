@@ -26,6 +26,7 @@ class Man(kit.Forge):
         super().__init__(size, seed)
         self.bones, self.seed, self.dusty = bones or Bones(), seed, True
         self.part = CHEST
+        self.shady = 1.75
         self.sharper = {"skin": 1.9, "hair": 1.3, "hair_grey": 1.3, "hair_fair": 1.3}
 
     @contextmanager

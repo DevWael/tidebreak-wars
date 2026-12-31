@@ -242,6 +242,7 @@ public partial class UnitModels : Node3D
         if (model.Style != "") paint.SetShaderParameter("moves", SoldierMoves.Of(model.Style).Picture);
         if (Signs.TryGetValue(model.File, out Vector4 sign)) paint.SetShaderParameter("sign_", sign);
         if (model.House == 1) paint.SetShaderParameter("plain", new Color("9c8a66"));
+        if (model.File is "conscripts" or "grenadiers" or "sappers" or "cracker") paint.SetShaderParameter("dark_below", 1f); // no text
         if (model.Warm > 0) paint.SetShaderParameter("warm", model.Warm);
         paint.SetShaderParameter("kind", model.Paint);
         paint.SetShaderParameter("house", model.House);
