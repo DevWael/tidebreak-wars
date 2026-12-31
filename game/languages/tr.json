@@ -2842,7 +2842,6 @@
   "Second key": "İkinci tuş",
   "Press a key": "Bir tuşa basın",
   "Press the new key. Esc leaves it as it is.": "Yeni tuşa basın. Esc: olduğu gibi kalır.",
-  "Add": "Ekle",
   "Semicolon": "Noktalı virgül",
   "The numbers are for groups. Press another key, or Esc.": "Rakamlar gruplar için. Başka bir tuşa ya da Esc'ye basın.",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "Yeni tuş: {0}. Önceden \"{1}\" içindi, onun artık tuşu yok.",

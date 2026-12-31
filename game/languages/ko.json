@@ -2797,7 +2797,6 @@
   "Second key": "보조 키",
   "Press a key": "키를 누르십시오",
   "Press the new key. Esc leaves it as it is.": "새 키를 누르십시오. Esc를 누르면 그대로 둡니다.",
-  "Add": "추가",
   "Semicolon": "세미콜론",
   "The numbers are for groups. Press another key, or Esc.": "숫자는 부대용입니다. 다른 키나 Esc를 누르십시오.",
   "The key is {0} now. Before it was \"{1}\", which has no key now.": "새 키: {0}. 원래 \"{1}\" 키였으며, 그 명령에는 이제 키가 없습니다.",
