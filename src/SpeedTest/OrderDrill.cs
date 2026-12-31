@@ -429,12 +429,10 @@ internal sealed class OrderDrill
                 if (!Hurts(who.Unit, e.Other)) who.Wasted++;
             }
             if (tick < _begins + Second) continue;
-            if (Environment.GetEnvironmentVariable("TRACE") is { } tr && tick % 20 == 0) foreach (int u in tr.Split(',').Select(int.Parse)) if (World.Alive[u]) Console.WriteLine($"TR {_who} {tick/20} #{u} {World.Types[World.Type[u]].Id} hp {World.Health[u]/100} ammo {World.Ammo[u]} {World.Air[u]} {World.MindOf(u)}"); //DBG
             foreach (One o in _all) if (Alive(o)) See(o);
             foreach (Action what in _each) what();
         }
         _atEnd?.Invoke();
-        if (Environment.GetEnvironmentVariable("TELL") != null) foreach (One o in _all.Where(o => o.Failed != null).Take(6)) Console.WriteLine($"   {_name} {World.Types[World.Type[o.Unit]].Id} {o.Failed}: {Home(o):F0} m from its post, shots {o.Shots}, {World.MindOf(o.Unit)}"); //DBG
         double each = _all.Count;
         return new DutyResult(_name, _who, _all.Count, _all.Count(o => o.Failed != null), string.Join("; ", _all.Where(o => o.Failed != null).GroupBy(o => (o.Failed, World.Types[World.Type[o.Unit]].Id)).OrderByDescending(g => g.Count()).Take(4).Select(g => $"{g.Count()} {g.Key.Id} {g.Key.Failed}")),
             _all.Sum(o => o.Blind) / each / Second, _all.Sum(o => o.Suffers) / each / Second, _all.Sum(o => o.Astray) / each, _all.Sum(o => o.Wasted) / each, _all.Count(o => !Alive(o)), World.Fingerprint());
