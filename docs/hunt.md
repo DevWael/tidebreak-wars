@@ -185,6 +185,18 @@ One run with both repairs died all the same, the first time that it opened a rep
 
 On a Mac this was not tried. No exported game was started.
 
+**"Disposable not registered", signal 6 or 11** (part `cleanup`, twice on December 31, 2026) is this same fault and none of the game. Both times the test ran on Godot as it comes. A list is given back while the clean-up moves it. The engine then reads and changes what lies at the old address by now. What was hit differs each time, most likely: when it is the register of the lists, the next list is not found in it and the program ends with these words; otherwise it dies without any. `tools/library_test.sh` shows both in an empty project:
+
+| 30 runs of 20 s each, in turns | Died |
+| --- | --- |
+| Godot 4.8 as it comes | 12: 3 by signal 6, 9 by signal 11 |
+| With the repair that players get | 0 |
+
+- **Players have the repair** in every export, and `tools/publish_check.sh` refuses one without it.
+- **The tests had not.** `tools/parts.py`, and with it `tools/test_all.sh`, now makes a repaired copy of Godot once (217 MB in `~/.cache/tidebreak`) and uses that. `AS_IT_COMES=1` takes Godot as it is. `tools/selftest.sh` alone, all tools for pictures and everything on a Mac still do.
+- **A game started from the checkout on a Mac can still die of it.** The copy above is the remedy, once somebody has tried it there.
+- **After an update of Godot:** `tools/library_test.sh 30`. When none dies, the repair can go.
+
 **"The caller thread can't call propagate_notification() on /root"** in a report means that the program was dying already: the engine tells the whole tree of it from the thread that failed. Look for the cause elsewhere.
 
 Surfaces go in through `Handed.Surface`, which holds its lists by hand. The build for players goes through the same step: `tools/publish_check.sh` builds the code for a Mac, Windows and Linux as the export does and looks for the mark of the step in it. No exported game was started.
