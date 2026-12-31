@@ -128,15 +128,17 @@ public sealed class Alarms(Hud hud)
 public sealed partial class SteelConsole(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.1;
-    public const float Wide = 344;
+    /// <summary>What the small map and the cards have, and with the bar of the power beside them.</summary>
+    public const float Inner = 344, Wide = Inner + PowerBar.Wider;
+    public static float Of(Battle battle) => PowerBar.In(battle) ? Wide : Inner;
 
     protected override void Paint(Snapshot now)
     {
-        float left = Size.X - Wide, right = Size.X + 8, foot = Hud.MapFrame.End.Y, cut = Slab.Cut;
+        float left = Size.X - Of(Battle), right = Size.X + 8, foot = Hud.MapFrame.End.Y, cut = Slab.Cut;
         if (Battle.Base == null || Battle.Replay != null) { Slab.Paint(this, [new(left, -8), new(right, -8), new(right, foot), new(left + cut, foot), new(left, foot - cut)]); return; }
         Rect2 money = Hud.Part<ResourcePanel>().Frame;
-        foot = Math.Max(Hud.Part<BuildMenu>().Foot, money.End.Y + 80); // the menu is painted later than the first steel
+        foot = Math.Max(Hud.Part<BuildMenu>().Foot, Math.Max(money.End.Y + 80, Hud.Part<PowerBar>().Foot)); // the menu is painted later than the first steel
         Slab.Paint(this, [new(left, -8), new(right, -8), new(right, foot), new(left + cut, foot), new(left, foot - cut)]);
-        foreach (float y in (ReadOnlySpan<float>)[money.Position.Y, money.End.Y]) Slab.Line(this, new Vector2(left + 8, y), new Vector2(Size.X - 8, y));
+        foreach (float y in (ReadOnlySpan<float>)[money.Position.Y, money.End.Y]) Slab.Line(this, new Vector2(money.Position.X + 8, y), new Vector2(money.End.X - 8, y));
     }
 }
