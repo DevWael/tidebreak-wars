@@ -109,7 +109,7 @@ public partial class SettingsScreen
         static void Sign(Button button, string sign, Color colour)
         {
             button.Text = sign;
-            button.AddThemeFontSizeOverride("font_size", Menu.Letters(sign, sign.All(c => c >= 0xE000) ? 32 : Kit.Title - 2, button.CustomMinimumSize.X - 18, Look.Strong));
+            button.AddThemeFontSizeOverride("font_size", Menu.Letters(sign, Kit.Title, button.CustomMinimumSize.X - 18, Look.Strong));
             foreach (string state in (ReadOnlySpan<string>)["font_color", "font_hover_color", "font_pressed_color"]) button.AddThemeColorOverride(state, colour);
             button.SetPressedNoSignal(false);
         }

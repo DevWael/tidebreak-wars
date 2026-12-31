@@ -317,6 +317,11 @@ public sealed partial class Demo : Control
                     }
                     // The letters of the player's own keyboard.
                     string says = key is Key.Space or Key.End or Key.Enter || name.Length == 1 && key is not (Key.Quoteleft or Key.Backslash) ? new Combo(key).ToString() : AsIs(key == Key.Alt ? Game.Keys.AltName : key == Key.Backspace ? "Back" : key == Key.Ctrl ? Game.Keys.CtrlName : name); // no text
+                    if (key == Key.Pause && Look.Wide(says, 14, Look.Strong) > box.Size.X - 4)
+                    {
+                        foreach (int side in (ReadOnlySpan<int>)[-1, 1]) DrawRect(new Rect2(box.GetCenter() + new Vector2(side * unit * 0.12f - unit * 0.05f, -unit * 0.18f), new Vector2(unit * 0.1f, unit * 0.36f)), ink);
+                        continue;
+                    }
                     int size = unit < 40 ? 14 : name.Length > 3 && wide < 1.5f ? 14 : Kit.Small;
                     if (says == "Option") (says, size) = Look.Fit(box.Size.X - 6, size, says, "Opt"); // no text
                     string own = Language.Now.Id == "ar" ? Cairo.GetValueOrDefault(key, "") : ""; // no text
