@@ -52,7 +52,7 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
             _bolt.Strike(place, High, hit.Tick);
             Effects.Strike(place, at.Level > ground + 0.3f);
             Effects.Glow(place + Vector3.Up * 3, 34, new Color(0.75f, 1.0f, 1.8f), 0.22f);
-            Shock.Send(place, _landed == 0 ? 0.30f : 0.045f, at.Level <= ground);
+            Shock.Send(place, _landed == 0 ? 0.36f : 0.09f, at.Level <= ground);
             // The first one is as thick as a tower: it splits, and runs over the ground on all sides.
             if (_landed == 0)
                 for (int n = 0; n < 6; n++)
@@ -64,7 +64,7 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
                     Effects.Lightning((place + (end - place) * 1.3f) with { Y = High }, place + Vector3.Up * 6, 1.2f, 2);
                 }
             if (at.Level > ground + 0.3f) Plumes.Column(place, 3.4f); else { Effects.Explode(place, 1.3f); if (_landed % 2 == 0) Plumes.Fire(place, 1.7f, 26); }
-            if (at.Level <= ground) { Terrain.Trails.Stain(place, 3.5f, false, 230); Marks.Burn(StrikeMarks.Kind.Star, place, 13, Seconds(hit.Tick), 80); Terrain.Scenery?.Fell(place, 9, true, 0.15f); }
+            if (at.Level <= ground) { Terrain.Trails.Stain(place, 3.5f, false, 230); Marks.Burn(StrikeMarks.Kind.Star, place, 20, Seconds(hit.Tick), 80); Terrain.Scenery?.Fell(place, 9, true, 0.15f); }
         }
         // The rain stays: the ground under it is mud and puddles.
         if (since > 1 && !over)

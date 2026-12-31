@@ -52,7 +52,15 @@ public sealed partial class SunStrike(Terrain terrain, Effects effects) : Strike
         if (power > 0.05f)
         {
             Effects.Scorch(here, inner, wet, at.Delta);
-            if (!wet && here.DistanceTo(_burnt) > 2.5f) { Terrain.Trails.Stain(here, inner * 0.9f, false, 240); Marks.Burn(StrikeMarks.Kind.Glass, here, inner * 1.15f, at.Now, 170); Terrain.Scenery?.Fell(here, inner * 1.5f, true, 0.2f); _burnt = here; }
+            if (!wet && here.DistanceTo(_burnt) > 2.5f) { Terrain.Trails.Stain(here, inner * 0.9f, false, 240); Marks.Burn(StrikeMarks.Kind.Glass, here, inner * 1.75f, at.Now, 170); Terrain.Scenery?.Fell(here, inner * 1.5f, true, 0.2f); _burnt = here; }
+            if (here.DistanceTo(_lit) > BurntList.Between)
+            {
+                // It goes through the land like a blade: a wall of flame stands up on both sides of its way, and falls behind it.
+                Vector3 way = ((here - _lit) with { Y = 0 }).Normalized(), side = new Vector3(-way.Z, 0, way.X);
+                for (int n = 0; n < 8; n++) Plumes.Puff(wet ? Plumes.Of.Spray : Plumes.Of.Fire, here + side * (n < 4 ? 1 : -1) * inner * 0.8f + way * (n % 4 - 1.5f) * 3, side * (n < 4 ? 1 : -1) * (7 + 3 * GD.Randf()) + Vector3.Up * (11 + 12 * GD.Randf()), 5.5f, 6, 1.3f + 0.5f * GD.Randf(), Colors.White, 3, 0.06f * n, brake: 1.4f);
+                Shock.Send(here, 0.10f);
+                if (wet) _lit = here;
+            }
             if (!wet && here.DistanceTo(_lit) > BurntList.Between) { BurnFor(strike, here, at.Now); Plumes.Fire(here + new Vector3(3 - GD.Randf() * 6, 0, 3 - GD.Randf() * 6), 2.4f, 30, wait: 0.8f); _lit = here; }
             float near = Nearness(here, at.Focus, 260);
             Shake = 0.35f * near * power;

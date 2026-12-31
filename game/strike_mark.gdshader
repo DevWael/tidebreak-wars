@@ -96,7 +96,7 @@ void fragment() {
 		line = max(line, 0.85 * smoothstep(thin, thin * 0.3, abs(fract(twig * 20.0 + mark.w) - 0.5) * TAU / 20.0 * metres) * smoothstep(0.85 * ends * runs, 0.8 * ends * runs - 0.06, far) * smoothstep(0.20, 0.34, far));
 		float shade = smoothstep(1.0, 0.25, far / max(runs, 0.05)) * (0.35 + 0.45 * cracks + 0.3 * (0.5 - lumps.y)); // the earth between them is lifted and dark
 		float beat = 0.82 + 0.18 * sin(age * 5.0 - far * 9.0), heat = line * (0.62 * exp(-age / 45.0) + 0.42 * exp(-age / 9.0)) * mix(beat, 1.0, smoothstep(8.0, 14.0, age));
-		colour = vec3(0.030, 0.024, 0.019) + mix(hot(clamp(heat, 0.0, 1.0)), vec3(0.22, 0.75, 1.55) * line * exp(-age / 8.0) * beat, cold);
+		colour = vec3(0.030, 0.024, 0.019) + mix(hot(clamp(heat, 0.0, 1.0)), vec3(0.22, 0.75, 1.55) * line * (1.1 * exp(-age / 9.0) + 0.5 * exp(-age / 40.0)) * beat, cold);
 		cover = max(line * 0.96, clamp(shade, 0.0, 0.7)) * smoothstep(1.0, 0.92, far);
 	} else if (mark.x > 5.5) {
 		// Sand that a storm has left: long drifts across its way, with the ground between them.

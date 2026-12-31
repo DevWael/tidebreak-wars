@@ -21,7 +21,7 @@ public sealed partial class StrikeMarks : MultiMeshInstance3D
     private const float ForEver = 1e6f;
     private readonly List<Mark> _blasts = [];
     // Wide ones that go again: they lie on the finer sheet too, or a hill would cut them into pieces.
-    private const int MostLarge = 10;
+    private const int MostLarge = 18;
     private const float Large = 22;
     private readonly List<Mark> _large = [];
     private readonly MultiMesh _wide;
