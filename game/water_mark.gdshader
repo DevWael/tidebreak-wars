@@ -74,7 +74,7 @@ void fragment() {
 		float r = 0.80 * length(vec2(along / state.z, across * mix(1.0, state.z, 0.6))) / size;
 		// Ragged tongues: thick lakes in the middle, a thin film outside, and holes that grow while it burns.
 		float body = 1.0 - r + 1.9 * (c.r - 0.5) + 0.42 * (a.r - 0.55) + 0.16 * (b.r - 0.55) - 0.85 * state.y * state.y;
-		float film = smoothstep(0.0, 0.06, body), thick = smoothstep(0.05, 0.42, body);
+		float film = smoothstep(-0.04, 0.30, body), thick = smoothstep(0.05, 0.42, body);
 		// Thin film: the colours follow its thickness, the waves and the look, in broad bands. Thick oil is nearly black.
 		float order = 0.35 + 2.3 * body + 0.35 * a.r + 0.9 * (lean.x + lean.y) + 0.5 * look.y;
 		vec3 bow = 0.5 + 0.5 * cos(TAU * (order + vec3(0.0, 0.33, 0.62)));

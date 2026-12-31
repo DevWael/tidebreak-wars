@@ -107,7 +107,7 @@ public partial class Effects
             float angle = Any(0, Mathf.Tau), far = reach * Mathf.Sqrt(_random.NextSingle());
             Vector3 at = place + new Vector3(Mathf.Cos(angle) * far, 0.6f, Mathf.Sin(angle) * far);
             if (wet) { Add(Kind.Smoke, at, Vector3.Up * Any(6, 14) + Around(3), Any(1.6f, 3), 3.4f, Any(1.6f, 3), new Color(0.82f, 0.85f, 0.87f, 0.75f)); continue; }
-            Add(Kind.Fire, at, Vector3.Up * Any(3, 9), Any(0.9f, 1.8f), 1.2f, Any(0.35f, 0.7f), Colors.White);
+            Flame(at, Any(1.4f, 2.8f), Any(0.6f, 1.1f), 0, Vector3.Up * Any(1, 3));
             if (_random.NextSingle() < 0.45f) Add(Kind.Smoke, at, Vector3.Up * Any(5, 11) + Around(2), Any(1.4f, 2.4f), 3, Any(2.2f, 4.5f), Soot);
             if (_random.NextSingle() < 0.5f) Sparks(at, 1, 13, Ember * 1.5f);
         }

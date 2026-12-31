@@ -2,18 +2,21 @@ shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
 // All shots, fire, smoke and spray in one drawing. INSTANCE_CUSTOM: kind, age 0 to 1, seed, turn.
+// 8 a whole blast and 9 a flame that stands and burns: see shots.gdshader.
 // A piece of lightning (7) lies like a streak and is as bright at both ends: white in the middle, with a wide glow.
 // Puffs (0 light, 1 fire, 2 smoke, 3 spray) face the camera. Streaks (4 muzzle flash, 5 spark, 6 tracer) lie along
 // the third axis of their place and are as wide as the first; they never get thinner than a point of the screen.
 #include "res://night.gdshaderinc"
 #include "res://living.gdshaderinc"
 uniform bool clears = false; // smoke is thin before whoever lives and is seen
+#include "res://blaze.gdshaderinc"
 uniform sampler2D lumps_map : filter_linear_mipmap, repeat_enable; // round lumps, fine noise
 
 varying flat vec4 puff;
 varying flat vec4 paint;
 varying flat vec3 lit_by; // at night: the light of fires and lamps on smoke
 varying flat vec2 light_way; // where the sun is, seen in the turned picture
+varying flat vec3 sky_way; // where the sky is in it, and how high the puff is
 
 void vertex() {
 	puff = INSTANCE_CUSTOM;
@@ -25,7 +28,8 @@ void vertex() {
 		lit_by = lamps(MODEL_MATRIX[3].xz) * vec3(0.10, 0.095, 0.09);
 	} else lit_by = vec3(0.0);
 	light_way = vec2(0.0);
-	if (puff.x > 3.5) {
+	sky_way = vec3(0.0, 1.0, MODEL_MATRIX[3].y);
+	if (puff.x > 3.5 && puff.x < 7.5) {
 		vec3 along = (VIEW_MATRIX * vec4(MODEL_MATRIX[2].xyz, 0.0)).xyz;
 		vec2 across = normalize(vec2(-along.y, along.x) + vec2(0.0001, 0.0));
 		float point = -middle.z * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
@@ -34,9 +38,11 @@ void vertex() {
 		bool fire = puff.x > 0.5 && puff.x < 1.5;
 		float turn = fire ? 0.5 * sin(puff.w * 3.0) : puff.w, s = sin(turn), c = cos(turn); // flames lick upwards
 		middle.xy += vec2(c * VERTEX.x - s * VERTEX.y, s * VERTEX.x + c * VERTEX.y) * size;
-		middle.z += size * 0.5; // so that the ground does not cut it in half
+		// Nearer to the eye by its own size, middle the same point of the screen, or the ground would cut it in half.
+		middle *= 1.0 - min(size * 1.05, 0.6 * length(middle)) / length(middle);
 		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy; // the same sun as in Terrain
 		light_way = vec2(c * sun.x + s * sun.y, c * sun.y - s * sun.x);
+		sky_way.xy = vec2(s, c);
 		if (clears && puff.x > 1.5 && puff.x < 2.5) paint.a *= clear_of(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz, MODEL_MATRIX[3].xyz, MODEL_MATRIX[3].y - 4.0);
 	}
 	POSITION = PROJECTION_MATRIX * vec4(middle, 1.0);
@@ -48,34 +54,42 @@ void fragment() {
 	if (puff.x < 0.5) {
 		ALBEDO = paint.rgb * pow(max(0.0, 1.0 - far), 2.2) * paint.a * (1.0 - age * age);
 		ALPHA = 0.0;
+	} else if (puff.x < 1.5) {
+		float side = fract(puff.z * 9.0) < 0.5 ? 1.0 : -1.0;
+		vec4 gas = film_at(puff.z < 0.5 ? BALL : BURST, vec2(p.x * side, p.y + 0.10) * 0.80, 5.0 + 32.0 * age);
+		float cover = inside(p) * smoothstep(0.02, 0.5, gas.g) * smoothstep(1.0, 0.72, age);
+		ALBEDO = (burning(heat_of(gas) * (1.0 - 0.25 * age)) + vec3(0.030, 0.026, 0.024) * lit_from(gas, light_way)) * cover * paint.rgb;
+		ALPHA = cover * mix(0.72, 0.95, age);
+	} else if (puff.x < 2.5) {
+		float side = fract(puff.z * 7.0) < 0.5 ? 1.0 : -1.0;
+		float dust = dusty(paint.rgb);
+		vec4 gas = film_at(FUMES, vec2(p.x * side, p.y) * mix(0.56, 0.84, age), 14.0 + 49.0 * age);
+		float cover = inside(p) * mix(smoothstep(0.0, 0.8, gas.g), 0.85 * gas.g * gas.g, dust) * paint.a * smoothstep(1.0, 0.50, age) * smoothstep(0.0, 0.14, age), lit = mix(lit_from(gas, light_way * vec2(side, 1.0)), 0.95, 0.55 * dust);
+		ALBEDO = (thinned(paint.rgb, age, dust) * lit * mix(1.0, 0.5, night.x * (1.0 - dust)) + lit_by * lamp_from(gas, sky_way.xy * vec2(side, 1.0), sky_way.z)) * cover;
+		ALPHA = cover;
 	} else if (puff.x < 3.5) {
 		vec2 at = p * 0.21 + vec2(puff.z, puff.z * 7.3);
-		vec2 lumps = texture(lumps_map, at + (puff.x < 1.5 ? vec2(0.0, -age * 0.10) : vec2(0.0, -age * 0.03))).rg;
-		if (puff.x < 1.5) far = length(vec2(p.x * (1.25 + 0.45 * p.y), p.y));
+		vec2 lumps = texture(lumps_map, at + vec2(0.0, -age * 0.03)).rg;
 		float body = 1.0 - far + 0.85 * (lumps.r - 0.55) + 0.25 * (lumps.g - 0.5);
-		if (puff.x < 1.5) {
-			// It starts white hot, turns orange and ends as soot.
-			float heat = clamp(body * 1.5, 0.0, 1.0) * (1.0 - 0.85 * age) * mix(0.42, 1.15, smoothstep(0.34, 0.66, lumps.g)); // darker folds, or many of them together are one flat colour
-			vec3 fire = mix(vec3(0.55, 0.035, 0.002), vec3(1.7, 0.42, 0.04), smoothstep(0.12, 0.45, heat));
-			fire = mix(fire, vec3(3.0, 1.9, 0.75), smoothstep(0.50, 0.95, heat));
-			float cover = smoothstep(0.02 + 0.45 * age, 0.46 + 0.45 * age, body) * smoothstep(1.0, 0.7, age);
-			ALBEDO = mix(vec3(0.018, 0.015, 0.013), fire, smoothstep(0.03, 0.16, heat)) * cover * paint.rgb;
-			ALPHA = cover * mix(0.55, 0.9, age);
-		} else if (puff.x < 2.5) {
-			// The lumps are lit from the side of the sun, which gives the smoke its volume.
-			float cover = smoothstep(0.05 + 0.25 * age, 0.55 + 0.25 * age, body) * paint.a * smoothstep(1.0, 0.45, age) * smoothstep(0.0, 0.08, age);
-			float lit = 0.75 + 0.8 * dot(p, light_way) + 1.5 * (lumps.r - 0.5);
-			ALBEDO = (paint.rgb * clamp(lit, 0.25, 1.9) + lit_by * clamp(1.6 - lit * 0.5, 0.4, 1.5)) * cover;
-			ALPHA = cover;
-		} else {
-			// Drops: fine grains that fly apart.
-			float grain = texture(lumps_map, at * 4.0).g;
-			float cover = smoothstep(0.0, 0.5, body) * smoothstep(0.20 + 0.45 * age, 0.45 + 0.45 * age, grain + 0.35 * body) * paint.a * smoothstep(1.0, 0.5, age);
-			// White where the sun meets it, and the colour of the sea in its own shade below.
-			float lit = clamp(0.50 + 0.72 * dot(p, light_way) + 1.8 * (lumps.r - 0.5), 0.0, 1.0);
-			ALBEDO = (paint.rgb * mix(vec3(0.26, 0.45, 0.55), vec3(1.06), lit) + lit_by * 2.0) * cover;
-			ALPHA = cover;
-		}
+		// Drops: fine grains that fly apart.
+		float grain = texture(lumps_map, at * 4.0).g;
+		float cover = smoothstep(-0.05, 0.85, body) * smoothstep(0.10 + 0.45 * age, 0.60 + 0.45 * age, grain + 0.35 * body) * paint.a * smoothstep(1.0, 0.5, age);
+		// White where the sun meets it, and the colour of the sea in its own shade below.
+		float lit = clamp(0.50 + 0.72 * dot(p, light_way) + 1.8 * (lumps.r - 0.5), 0.0, 1.0);
+		ALBEDO = (paint.rgb * mix(vec3(0.26, 0.45, 0.55), vec3(1.06), lit) + lit_by * 2.0) * cover;
+		ALPHA = cover;
+	} else if (puff.x > 7.5 && puff.x < 8.5) {
+		float side = fract(puff.z * 7.0) < 0.5 ? 1.0 : -1.0;
+		vec4 gas = film_at(puff.z < 0.5 ? BALL : BURST, vec2(p.x * side, p.y) * 0.84, 2.0 + 61.0 * pow(age, 0.78));
+		float cover = inside(p) * smoothstep(0.0, 0.7, gas.g) * smoothstep(1.0, 0.42, age);
+		ALBEDO = (burning(heat_of(gas)) + paint.rgb * lit_from(gas, light_way * vec2(side, 1.0)) + lit_by * lamp_from(gas, sky_way.xy * vec2(side, 1.0), sky_way.z)) * cover;
+		ALPHA = cover;
+	} else if (puff.x > 8.5) {
+		float side = fract(puff.z * 7.0) < 0.5 ? 1.0 : -1.0;
+		vec4 gas = film_at(FLAMES, vec2(p.x * side, p.y), mod(puff.w, 64.0));
+		float cover = smoothstep(0.02, 0.75, gas.g) * paint.a;
+		ALBEDO = (burning(gas.r * mix(1.30, 0.95, smoothstep(-0.7, 0.8, p.y))) * paint.rgb + vec3(0.02)) * cover;
+		ALPHA = cover * 0.80;
 	} else if (puff.x < 4.5) {
 		// A tongue of fire out of the barrel, widest near the muzzle.
 		float along = 0.5 + 0.5 * p.y;

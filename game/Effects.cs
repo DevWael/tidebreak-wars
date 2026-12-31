@@ -21,8 +21,13 @@ public partial class Effects : Node3D
     {
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://effect.gdshader"), RenderPriority = 3 };
         paint.Tell("lumps_map", LumpsMap);
+        paint.Tell("blaze_map", BlazeMap);
         return paint;
     }
+
+    private static Texture2D? _blaze;
+    /// <summary>The films of fire and smoke: see blaze.gdshaderinc.</summary>
+    public static Texture2D BlazeMap => _blaze ??= GD.Load<Texture2D>("res://assets/fire/fire.webp");
 
     private static ImageTexture? _lumps;
     /// <summary>Also for what lies on ground and water.</summary>
@@ -113,17 +118,36 @@ public partial class Effects : Node3D
     public void Explode(Vector3 place, float size)
     {
         Felt?.Invoke(place, size);
-        Add(Kind.Light, place + Vector3.Up * 2, Vector3.Zero, 11 * size, 0, 0.45f, Warm);
-        Add(Kind.Light, place + Vector3.Up * 2, Vector3.Zero, 6 * size, 0, 0.15f, new Color(1.6f, 1.1f, 0.6f));
-        for (int n = 0; n < 11; n++) Add(Kind.Fire, place + Around(1.3f * size) + Vector3.Up, Around(4.5f * size) + Vector3.Up * 4, Any(1.1f, 2.1f) * size, 2.4f * size, Any(0.5f, 1.1f), Colors.White, Any(0, 0.16f));
-        Sparks(place + Vector3.Up * 1.5f, 16, 17 * size, Ember);
-        for (int n = 0; n < 12; n++) Add(Kind.Smoke, place + Around(1.6f * size) + Vector3.Up * 2, Around(2.6f * size) + Vector3.Up * 3.5f, Any(1.3f, 2.2f) * size, 1.9f * size, Any(1.8f, 3.8f), Soot, Any(0.12f, 0.7f));
-        // A ring of dust runs over the ground.
-        for (int n = 0; n < 10; n++)
+        // The pressure runs over the ground, and dust after it.
+        Add(Kind.Ring, place + Vector3.Up * 0.4f, Vector3.Zero, 1.2f * size, 30 * size, 0.24f, new Color(0.8f, 0.5f, 0.26f, 0.10f), more: 0.6f, brake: 2);
+        for (int n = 0, all = Some(9); n < all; n++)
         {
-            float angle = n * Mathf.Tau / 10 + Any(-0.2f, 0.2f);
-            Add(Kind.Smoke, place + Vector3.Up * 0.6f, new Vector3(Mathf.Cos(angle), 0.08f, Mathf.Sin(angle)) * Any(10, 14) * size, 1.1f * size, 2.2f, Any(0.7f, 1.2f), Dust);
+            float angle = n * Mathf.Tau / all + Any(-0.2f, 0.2f);
+            Add(Kind.Smoke, place + Vector3.Up * 0.6f, new Vector3(Mathf.Cos(angle), 0.05f, Mathf.Sin(angle)) * Any(12, 17) * size, 1.0f * size, 1.9f * size, Any(0.8f, 1.4f), DustOf(place) with { A = 0.5f }, brake: 2.8f, fly: 0.25f);
         }
+        // A white heart for a tenth of a second, then fire that folds and goes out black, and the ground around is lit.
+        float mild = 1 / Math.Max(1, size); // a great one is large, not blinding
+        Glares(Glare.Ball, place + Vector3.Up * 1.5f, 5.5f * Mathf.Sqrt(size), WhiteHot * mild, life: 0.11f);
+        Lights(place, 13 * size, 0.55f, new Color(1.0f, 0.42f, 0.10f) * 0.75f * mild);
+        // No two are alike: most rise, some roll away over the ground to one side, some shoot up in a jet that leans. The size and the pace differ too.
+        float left = Mathf.Lerp(1, 0.45f, Mathf.SmoothStep(MostHaze * 0.12f, MostHaze * 0.45f, _haze.Alive)); // in a great battle less smoke is left of each
+        float luck = _random.NextSingle(), wide = size * Any(0.84f, 1.22f) * (0.5f + 0.5f * left), slow = Any(0.85f, 1.3f), round = Any(0, Mathf.Tau);
+        var side = new Vector3(Mathf.Cos(round), 0, Mathf.Sin(round));
+        Blow(place + Vector3.Up * 0.8f, 7.0f * wide, (1.7f + 0.4f * size) * slow, 0.45f * left, 0, Vector3.Up * 2.5f * wide);
+        if (luck < 0.24f)
+        {
+            Blow(place + side * 2.4f * wide + Vector3.Up * 1.4f, 5.6f * wide, (1.9f + 0.4f * size) * slow, 0.7f * left, Any(0.05f, 0.14f), side * 9 * wide + Vector3.Up * 4);
+            Blow(place - side * 2.0f * wide + Vector3.Up * 2.0f, 4.2f * wide, (1.7f + 0.4f * size) * slow, 0.7f * left, Any(0.16f, 0.45f), side * -6 * wide + Vector3.Up * 6);
+        }
+        else
+        {
+            float jet = luck < 0.46f ? 1 : 0;
+            Vector3 up = (Vector3.Up + side * (0.12f + 0.38f * jet)) * wide;
+            Blow(place + up * 3.0f, (5.4f - 1.1f * jet) * wide, (2.1f + 0.4f * size) * slow, 0.75f * left, 0.09f, up * (9 + 4 * jet));
+            Blow(place + up * (5.5f + jet), (4.4f - 1.0f * jet) * wide, (2.2f + 0.4f * size) * slow, 0.7f * left, Any(0.15f, 0.28f), up * (13 + 7 * jet));
+        }
+        Sparks(place + Vector3.Up * 1.5f, 16, 17 * size, Ember);
+        Comets(place + Vector3.Up, 5, 15 * Mathf.Sqrt(size), Mathf.Sqrt(size));
     }
 
     /// <summary>Thin smoke out of a chimney, more of it while the building makes something.</summary>
@@ -151,7 +175,7 @@ public partial class Effects : Node3D
     /// <summary>A small fire where people sit, with few sparks.</summary>
     public void Campfire(Vector3 place, float amount, float delta)
     {
-        if (_random.NextSingle() < delta * 9 * amount) Add(Kind.Fire, place + Around(0.18f), Vector3.Up * Any(0.8f, 1.5f), Any(0.32f, 0.5f), 0.2f, Any(0.35f, 0.6f), Colors.White);
+        if (_random.NextSingle() < delta * 4 * amount) Flame(place + Around(0.15f) with { Y = 0 }, Any(0.42f, 0.62f), Any(0.6f, 1.1f));
         if (_random.NextSingle() < delta * 1.2f * amount) Add(Kind.Smoke, place + Vector3.Up * 0.9f, Vector3.Up * Any(1.2f, 1.8f) + Wind * 0.2f, 0.35f, 0.9f, Any(2, 3.2f), Steam with { A = 0.22f });
         if (_random.NextSingle() < delta * 2 * amount) Add(Kind.Spark, place + Vector3.Up * 0.4f, Around(0.5f) + Vector3.Up * 2.6f, 0.035f, 0, Any(0.6f, 1.1f), Ember);
     }
@@ -171,13 +195,20 @@ public partial class Effects : Node3D
         if (_random.NextSingle() < delta * 9) Add(Kind.Light, place, Vector3.Zero, Any(0.7f, 1.3f), 0, 0.09f, new Color(0.75f, 0.85f, 1f));
     }
 
-    /// <summary>Smoke from a damaged unit: the worse it is, the darker. A wreck (1) also burns. Call it every frame.</summary>
-    public void Burn(Vector3 place, float amount, float delta)
+    /// <summary>Smoke from something damaged: the worse it is, the darker. From 0.25 on it burns, and a wreck (1) burns high. Call it every frame.</summary>
+    /// <param name="wide">1 for a tank.</param>
+    /// <param name="who">A number of its own for each who burns for long: its smoke is even then.</param>
+    /// <param name="going">How fast it moves, in m/s: the flames go with it and the smoke stays behind.</param>
+    public void Burn(Vector3 place, float amount, float delta, float wide = 1, Vector3 going = default, int who = 0)
     {
-        if (_random.NextSingle() < delta * (3 + 6 * amount))
-            Add(Kind.Smoke, place + Around(0.5f), Vector3.Up * Any(0.5f, 2) + Around(0.5f), 0.5f + 0.6f * amount, 0.9f + 0.7f * amount, Any(1.6f, 2.4f) + 2.2f * amount, Haze.Lerp(Soot, Mathf.Clamp(amount * 1.8f, 0, 1)));
-        if (amount > 0.4f && _random.NextSingle() < delta * 22 * amount) Add(Kind.Fire, place + Around(1.1f * amount), Vector3.Up * Any(1.5f, 4) + Wind * 0.5f, Any(0.3f, 0.6f) + 0.45f * amount, 0.3f, Any(0.35f, 0.7f), Colors.White);
-        if (amount > 0.75f && _random.NextSingle() < delta * 4) Add(Kind.Light, place, Vector3.Zero, Any(5, 7), 0, 0.5f, Warm * 0.5f);
+        float black = Mathf.Clamp((amount - 0.05f) * 2.4f, 0, 1);
+        if (Due(3.0f + 1.8f * amount, who, delta))
+            Add(Kind.Smoke, place + Around(0.3f) + Vector3.Up * (0.4f + amount), Vector3.Up * Any(2.2f, 3.4f) + Around(0.3f), (0.95f + 0.75f * amount) * wide, (0.62f + 0.50f * amount) * wide, Any(3.0f, 4.0f) + 2.4f * amount, new Color(0.115f, 0.110f, 0.105f, 0.88f).Lerp(Soot with { A = 0.92f }, black), brake: 0.6f, fly: 1.1f);
+        if (amount < 0.25f) return;
+        // Each flame lives long enough to be seen as one, and there are always two or three.
+        if (_random.NextSingle() < delta * 2.6f) Flame(place + new Vector3(Any(-0.8f, 0.8f), -0.3f, Any(-0.8f, 0.8f)) * wide, (0.5f + 1.7f * amount) * wide * Any(0.5f, 1.3f), Any(0.9f, 1.5f), way: going);
+        if (_random.NextSingle() < delta * 3 * amount) Add(Kind.Spark, place, Around(1) + Vector3.Up * Any(4, 7), 0.05f, 0, Any(0.7f, 1.2f), Ember);
+        if (amount > 0.6f && _random.NextSingle() < delta * 1.4f) Lights(place, 5 * wide, 0.9f, Warm * 0.24f * amount);
     }
 
     /// <summary>Air that escapes from something that sinks. Call it every frame.</summary>

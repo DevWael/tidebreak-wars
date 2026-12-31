@@ -88,10 +88,20 @@ public partial class Battle
         if (_ambushes.Count > 0) TellAmbushes();
         foreach (PoseView pose in Now.Poses) _vehicles.Prop(pose.Place, pose.Heading, pose.Look, IsWet(pose.Place));
         foreach ((Vector3 place, float left) in Now.Roads) _vehicles.Road(place with { Y = level }, left, (float)_clock * 1.1f);
-        foreach (EmberView fire in Now.Fires) _effects.Embers(fire.Place, World.EmberReach / 1000f, fire.Left, delta);
+        if (Now.Fires.Count == 0) _singed.Clear();
+        // Where several lie on each other they burn as one.
+        for (int n = 0; n < Now.Fires.Count; n++)
+        {
+            int others = 1;
+            for (int k = 0; k < Now.Fires.Count; k++) if (k != n && Now.Fires[k].Place.DistanceSquaredTo(Now.Fires[n].Place) < 25) others++;
+            if (_singed.Add(((int)(Now.Fires[n].Place.X / 3), (int)(Now.Fires[n].Place.Z / 3))) && BedAt(Now.Fires[n].Place.X, Now.Fires[n].Place.Z) > WaterLevel) Scars.Burn(Now.Fires[n].Place, World.EmberReach / 1000f * 1.1f, 40);
+            _effects.Embers(Now.Fires[n].Place, World.EmberReach / 1000f, Now.Fires[n].Left, delta / others);
+        }
         foreach (ChargeView charge in Now.Charges) DrawCharge(charge, delta);
         foreach (HoldView hold in Now.Holds) DrawHold(hold, level, delta);
     }
+
+    private readonly HashSet<(int, int)> _singed = []; // where the ground under a fire is black already
 
     /// <summary>A shot that charges: a thin line that gets thicker, all the way that the shot will go.</summary>
     private void DrawCharge(ChargeView charge, float delta)
