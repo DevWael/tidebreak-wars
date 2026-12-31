@@ -28,9 +28,9 @@ What does not change while one plays is the colour of the map, the grains of up 
 
 | What | Before | Now |
 | --- | --- | --- |
-| Looks into pictures for one point, every branch taken (`--budget`) | 45 | 22, limit 26 |
-| Dry ground in sight, one material | 17 | 12 |
-| The border of three materials between two patches | 27 | 12 |
+| Looks into pictures for one point, every branch taken (`--budget`) | 45 | 23, limit 26, with [the light from around](ground-light.md) |
+| Dry ground in sight, one material | 17 | 13 |
+| The border of three materials between two patches | 27 | 13 |
 | Memory of the graphics card: up to 1100 lines, 1440, 2160 | | 165 MB, 227 MB, 330 MB |
 | Pages that a view needs, Storm Coast with 1440 lines: 205 m, 55 m, 330 m | | 202, 262, 260 of 352 |
 | The same with 2160 lines: 205 m, 55 m | | 374, 444 of 512 |
@@ -38,7 +38,11 @@ What does not change while one plays is the colour of the map, the grains of up 
 
 **The same picture:** before anything was added, four places of Storm Coast (205, 60 and 12 m, and a shore) were 1.0 to 1.5 of 255 apart on average.
 
-The brief hoped for about 6 looks. 4 of the 12 that are left are the soft edge of the fog, and one each goes to the form of the ground, the list, two pages, two large swells, tracks, and the shadow of clouds.
+The brief hoped for about 6 looks. 4 of the 12 that were left are the soft edge of the fog, and one each goes to the form of the ground, the list, two pages, two large swells, tracks, and the shadow of clouds.
+
+The processor needs 0.4 to 0.8 ms for a picture in which pages are painted, with 2160 lines on the machine of the cloud, and nothing while the camera stands still and all is there. The first picture of a match took 46 ms, behind the loading screen. A match loads as quickly as before.
+
+**Seen on** Storm Coast, Northern Fjords, White Sea and Nile Delta, near and from the usual height. `tools/shaders.sh 2` finds no shader made in a battle at High.
 
 ### Only the Mac can tell
 

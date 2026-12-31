@@ -20,6 +20,7 @@ Two things for each place of a map: **how much of the sky it sees**, and **what 
 - **Enemies who are hidden stay hidden:** only a building that is drawn has a stamp.
 - **Trees** have no stamp from Blender: a simple rule darkens the ground under each, until it falls.
 - **The sun moves.** The stamps know it from four sides and take those that fit the map. In the morning and evening what comes back gets weaker, and by moonlight there is none; the sky stays.
+- **It is a quiet effect.** One sees it most in yards and between houses. To be seen from above at all, what comes back is 1.8 times stronger than in truth, and the sun a little weaker beside a wall.
 - **Work:** only squares of 160 m in which something changes are put together again, beside the drawing.
 
 ## What it costs
