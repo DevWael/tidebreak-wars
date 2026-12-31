@@ -1,0 +1,145 @@
+namespace TidebreakWars.Rules;
+
+// Where it is narrow, one goes after the other. Of two friends who are both on their way, the one with less of his way left goes first: the other
+// makes room and slows down before he touches him. Since that is an order among all of them, somebody can always go on, and nobody
+// is pushed back and forth. Before, both pushed with the same force, and in front of a bridge a whole army shook on the spot. docs/drills.md
+public sealed partial class World
+{
+    private const int Behind = 1500;                // mm: from this gap on it slows down for the one in front
+    private const int NoCloser = 250;               // mm: and here it stands
+
+    private const int Grazes = 250;                 // of 1000: who is less in its way than this does not slow it down
+    private const int GivesWay = 50, HoldsLine = 12; // percent of an overlap that the one who waits is pushed, and the one who goes first
+    private const int Merges = 24_000;              // mm before a bridge at which those from the wrong side join the column
+
+    private readonly int[] _yields;                 // the last tick in which it stood because somebody else goes first
+
+    private bool Queues(int i) => _yields[i] >= Tick - 2 && _yields[i] > 0 && Has(i, Wit.Queues);
+
+    /// <summary>Soldiers slip past each other, and nobody queues who runs from the sea or stands where it comes soon.</summary>
+    private bool IsPolite(int i) => _queuesUp[i];
+    private readonly bool[] _queuesUp;              // worked out with _headX
+
+    /// <summary>They come towards each other: then nobody waits, and each goes a little to his right, as in Push.</summary>
+    private bool Meets(int i, int other) => _headX[i] * _headX[other] + _headY[i] * _headY[other] < 100_000L && !(MouthOf(i) is >= 0 and var mine && MouthOf(other) is >= 0 and var theirs && Map.Between(mine, theirs) < 12_000L * 12_000);
+
+    /// <summary>The first cell of the narrow place that it is on its way to, or -1. Who goes into the same one from two sides does not meet but queues.</summary>
+    private int MouthOf(int i) => _neckFrom[i] is > 0 and var from && from > _next[i] && from <= _path[i].Count ? _path[i][from - 1].Cell : -1;
+
+    private int StopsLeft(int i) => _path[i].Count - _next[i];
+
+    /// <summary>Which of two friends goes first: who has the lower number, and else who was made earlier. An order among all, so that somebody can always go on.</summary>
+    private bool GoesFirst(int i, int other) => _rank[i] < _rank[other] || _rank[i] == _rank[other] && i < other;
+
+    private const int NeckAhead = 40, NeckBeyond = 8; // stops: so far ahead it knows a narrow place, and so far behind it the place counts as still in front of the others
+    private const int Leaving = 1_000_000;
+    private readonly int[] _rank;                   // the lower, the earlier it goes: worked out in each tick
+    private readonly int[] _neckFrom, _neckTo;      // the first and the last stop of the next narrow place on its way, plus one, or 0
+
+    /// <summary>The next place on its way where two of them do not fit side by side. Asked with a new way and then every two seconds.</summary>
+    private void FindNeck(int i)
+    {
+        (_neckFrom[i], _neckTo[i]) = (0, 0);
+        if (Kind[i] is Mover.Air or Mover.Fixed || !Has(i, Wit.Queues)) return;
+        List<PathFinder.Stop> path = _path[i];
+        for (int n = Math.Max(1, _next[i] - NeckBeyond), last = Math.Min(path.Count - 1, _next[i] + NeckAhead); n < last; n++)
+        {
+            if (IsNarrow(i, path[n - 1].Cell, path[n].Cell, path[n + 1].Cell)) { if (_neckFrom[i] == 0) _neckFrom[i] = n + 1; _neckTo[i] = n + 1; }
+            else if (_neckFrom[i] > 0 && n + 1 > _neckTo[i] + 3) return;
+        }
+    }
+
+    private bool IsNarrow(int i, int before, int cell, int after)
+    {
+        if (Map.IsDeck(cell)) return true;
+        int width = Map.Width, wx = after % width - before % width, wy = after / width - before / width; // two steps, so up to 2 long
+        int sides = 0, reach = TypeOf(i).Radius * 2 / Map.CellSize + 1, x = cell % width, y = cell / width;
+        for (int side = -1; side <= 1; side += 2)
+            for (int far = 1; far <= reach; far++)
+            {
+                int px = x - Math.Sign(wy) * side * far, py = y + Math.Sign(wx) * side * far;
+                if ((uint)px < Map.Wide && (uint)py < Map.High && py * width + px is var place && Map.StepsFrom(Kind[i], place) != 0 && Map.EverOpen(Kind[i], place) && Math.Abs(Map.Floor[place] - Map.Floor[cell]) < far * Map.MaxStep && !(Map.HasWalls && Map.IsWalled(Team[i], place))) continue;
+                sides++;
+                break;
+            }
+        return sides == 2;
+    }
+
+    private int RankOfWay(int i)
+    {
+        int next = _next[i] + 1, left = StopsLeft(i);
+        if (_neckFrom[i] == 0 || next > _neckTo[i] + NeckBeyond) return left;
+        return next < _neckFrom[i] ? _neckFrom[i] - next : _neckTo[i] + NeckBeyond - next - Leaving;
+    }
+
+    private readonly int[] _headX, _headY;          // where to each one wants to drive in this tick, 1000 long: worked out before all look at each other
+
+    private void FindHeads()
+    {
+        for (int i = 0; i < Count; i++)
+        {
+            _queuesUp[i] = false;
+            if (!Alive[i] || Kind[i] is Mover.Air or Mover.Fixed or Mover.Foot || !IsMoving(i) || _goal[i] == PathFinder.Safety || !Has(i, Wit.Queues) || Hurries(i)) continue;
+            (_headX[i], _headY[i]) = WayOf(i);
+            _queuesUp[i] = true;
+            _rank[i] = RankOfWay(i);
+        }
+    }
+
+    /// <summary>The direction to the next stop of its way, 1000 long.</summary>
+    private (int X, int Y) WayOf(int i)
+    {
+        int cell = _path[i][_next[i]].Cell;
+        long dx = Map.CentreX(cell) - X[i], dy = Map.CentreY(cell) - Y[i], far = Numbers.Sqrt(dx * dx + dy * dy);
+        return far < 200 ? (FaceX[i], FaceY[i]) : ((int)(dx * 1000 / far), (int)(dy * 1000 / far));
+    }
+
+    /// <summary>Slows down for one who goes first and is in the way.</summary>
+    /// <param name="nearX">From the nearest point of his hull to that of this one, so many mm long.</param>
+    private void LetPass(int i, int other, long wayX, long wayY, long nearX, long nearY, int near, int radii)
+    {
+        if (near == 0 || -(wayX * nearX + wayY * nearY) / near is var towards && towards < Grazes) return; // he is beside it or behind it
+        int slow = (int)Math.Clamp((near - radii - NoCloser) * 1000L * 1000 / ((Behind - NoCloser) * towards), 0, 1000);
+        if (slow < 100) _yields[i] = Tick;
+        _slow[i] = Math.Min(_slow[i], slow);
+    }
+
+    private const int BridgeAhead = 12;             // stops before a bridge from which on it goes to its half of the road
+    private const int BridgeBeyond = 14_000;        // mm behind the bridge until which it stays on its half, so that those who wait there leave room
+
+    /// <summary>On a bridge everybody keeps to the right half of the road, so that two columns pass each other. False where the road is too narrow for two of them.</summary>
+    private bool KeepsRight(int i, out int x, out int y)
+    {
+        x = y = 0;
+        if (Map.Bridges.Length == 0 || _neckFrom[i] == 0 || !Has(i, Wit.Queues) || _step[i] >= 0 || Kind[i] is not (Mover.Land or Mover.Hover or Mover.Foot)) return false;
+        List<PathFinder.Stop> path = _path[i];
+        int next = _next[i], from = Math.Max(0, next - 7), last = Math.Min(path.Count, next + BridgeAhead), number = -1, on = -1;
+        for (int n = from; n < last && number < 0; n++) if (Map.IsDeck(path[n].Cell)) (number, on) = (Map.BridgeAt(path[n].Cell), n);
+        if (number < 0) return false;
+        BridgePlan plan = Map.Bridges[number].Plan;
+        if (plan.Wide < TypeOf(i).Radius * 4 + 2000) return false;
+        int one = path[Math.Max(0, on - 2)].Cell, two = path[Math.Min(path.Count - 1, on + 2)].Cell;
+        // Along the bridge as this one goes over it.
+        long alongX = plan.To[0] - plan.From[0], alongY = plan.To[1] - plan.From[1], length = Math.Max(1, Numbers.Sqrt(alongX * alongX + alongY * alongY));
+        if ((two % Map.Width - one % Map.Width) * alongX + (two / Map.Width - one / Map.Width) * alongY < 0) (alongX, alongY) = (-alongX, -alongY);
+        long middleX = (plan.From[0] + plan.To[0]) / 2, middleY = (plan.From[1] + plan.To[1]) / 2;
+        long at = ((X[i] - middleX) * alongX + (Y[i] - middleY) * alongY) / length;
+        if (at > length / 2 + BridgeBeyond || at > length / 2 && path.Count - next < 8) return false;
+        long to = Math.Max(at + 7000, -length / 2), half = plan.Wide / 4, across = ((Y[i] - middleY) * alongX - (X[i] - middleX) * alongY) / length;
+        // Whoever comes from the other side goes behind the others, and leaves the way free for those who come out.
+        if (at < -length / 2 && across < TypeOf(i).Radius / 2) to = Math.Min(to, -length / 2 - Merges);
+        x = (int)(middleX + (alongX * to - alongY * half) / length);
+        y = (int)(middleY + (alongY * to + alongX * half) / length);
+        return IsClear(i, X[i], Y[i], x, y);
+    }
+
+    /// <summary>A ship under way where the water is about to run off goes to deep water first and on from there. In a crowd it came too late, and lay on the mud until the next tide.</summary>
+    private bool LeavesTheShallows(int i, int cell)
+    {
+        if (Kind[i] != Mover.Ship || _goal[i] < 0 || _step[i] >= 0 || Order[i] is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Patrol) || !Has(i, Wit.Queues) || Map.NeverCloses(Mover.Ship, cell) || Map.IsClosed(Mover.Ship, cell, Tick) || !IsTrap(Team[i], Type[i], cell, Tick + 10 * Tide.TicksPerSecond)) return false;
+        (_later[i], _laterOrder[i]) = (_goal[i], Order[i]);
+        _goal[i] = PathFinder.Safety;
+        Request(i);
+        return true;
+    }
+}

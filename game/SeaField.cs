@@ -18,6 +18,8 @@ public sealed class SeaField
     private const int Cell = 4;
     /// <summary>The longest way of a crest that the picture can hold, in seconds. The same number is in sea.gdshaderinc.</summary>
     private const float Longest = 1000;
+    /// <summary>Seconds from one crest to the next. The same number is in sea.gdshaderinc.</summary>
+    public const float Surge = 6;
     private const int Heights = 4; // the sea at 0, 1, 2 and 3 m
 
     private readonly int _wide, _high, _landWide, _landHigh, _fine;
@@ -28,7 +30,8 @@ public sealed class SeaField
     /// <param name="Away">From the land to the sea.</param>
     public readonly record struct Shore(float X, float Z, float Height, Vector2 Away, float Hit, float Luck);
     public readonly Shore[] Steep;
-    private Texture2D[]? _wavePictures;
+    private Texture2D[]? _wavePictures, _wayPictures;
+    private readonly byte[][] _ways = new byte[Heights - 1][];
     private Texture2D? _lowPicture;
     /// <summary>How strong the swell is, for each height of the sea, one point for each 4 m.</summary>
     private readonly float[][] _strong = new float[Heights][];
@@ -59,10 +62,37 @@ public sealed class SeaField
             for (int n = 0; n < _wide * _high; n++)
                 (picture[n * 4], picture[n * 4 + 1], picture[n * 4 + 2], picture[n * 4 + 3]) = (Pack(_late[height][n] / Longest), Pack(_strong[height][n]), Pack(_late[height + 1][n] / Longest), Pack(_strong[height + 1][n]));
         });
+        var ways = new Vector2[Heights][];
+        Parallel.For(0, Heights, height => ways[height] = Ways(_late[height]));
+        for (int height = 0; height < Heights - 1; height++)
+        {
+            var picture = _ways[height] = new byte[_wide * _high * 4];
+            for (int n = 0; n < _wide * _high; n++)
+                (picture[n * 4], picture[n * 4 + 1], picture[n * 4 + 2], picture[n * 4 + 3]) = (Side(ways[height][n].X), Side(ways[height][n].Y), Side(ways[height + 1][n].X), Side(ways[height + 1][n].Y));
+        }
         _low = Drain(land);
         Steep = FindSteep(land);
 
+        static byte Side(float way) => (byte)Math.Clamp(MathF.Round(way * 127 + 128), 0, 255);
         static ushort Pack(float part) => (ushort)(Math.Clamp(part, 0, 1) * 65535);
+    }
+
+    /// <summary>Which way the swell runs at each place. Shorter than 1 where two waves meet behind an island, and 0 where they run against each other.</summary>
+    private Vector2[] Ways(float[] late)
+    {
+        const int far = 2;
+        var ways = new Vector2[late.Length];
+        for (int row = 0; row < _high; row++)
+            for (int column = 0; column < _wide; column++)
+            {
+                int west = Math.Max(column - far, 0), east = Math.Min(column + far, _wide - 1), north = Math.Max(row - far, 0), south = Math.Min(row + far, _high - 1), n = row * _wide + column;
+                float here = late[n];
+                // Each side alone, so that a line where two waves meet stays narrow.
+                Vector2 one = new(here - late[row * _wide + west], here - late[north * _wide + column]), two = new(late[row * _wide + east] - here, late[south * _wide + column] - here);
+                Vector2 both = one.Normalized() + two.Normalized();
+                ways[n] = both / 2;
+            }
+        return ways;
     }
 
     /// <summary>When a crest of the swell reaches each place, in seconds.</summary>
@@ -326,6 +356,13 @@ public sealed class SeaField
         return _wavePictures[Math.Clamp(height, 0, Heights - 2)];
     }
 
+    /// <summary>Which way the swell runs, for the sea at a height and one metre above it.</summary>
+    public Texture2D WaysAt(int height)
+    {
+        _wayPictures ??= [.. _ways.Select(w => Handed.Texture(Image.CreateFromData(_wide, _high, false, Image.Format.Rgba8, w)))];
+        return _wayPictures[Math.Clamp(height, 0, Heights - 2)];
+    }
+
     /// <summary>Rills and pools of the low ground.</summary>
     public Texture2D Low => _lowPicture ??= Handed.Texture(Image.CreateFromData(_landWide / _fine, _landHigh / _fine, false, Image.Format.Rg8, _low));
 
@@ -335,6 +372,14 @@ public sealed class SeaField
         int n = Math.Clamp((int)(z + Landscape.Beyond) / Cell, 0, _high - 1) * _wide + Math.Clamp((int)(x + Landscape.Beyond) / Cell, 0, _wide - 1), low = Math.Clamp((int)level, 0, Heights - 2);
         float part = Math.Clamp(level - low, 0, 1);
         return (Mathf.Lerp(_strong[low][n], _strong[low + 1][n], part), Mathf.Lerp(_late[low][n], _late[low + 1][n], part));
+    }
+
+    /// <summary>Which way the swell runs at a place, see <see cref="Ways"/>.</summary>
+    public Vector2 WayAt(float x, float z, float level)
+    {
+        int n = Math.Clamp((int)(z + Landscape.Beyond) / Cell, 0, _high - 1) * _wide + Math.Clamp((int)(x + Landscape.Beyond) / Cell, 0, _wide - 1);
+        byte[] ways = _ways[Math.Clamp((int)level, 0, Heights - 2)];
+        return new Vector2(ways[n * 4] - 128, ways[n * 4 + 1] - 128) / 127;
     }
 
     /// <summary>For the self-test: how many pools lie on ground above a height, where the sea never comes.</summary>
