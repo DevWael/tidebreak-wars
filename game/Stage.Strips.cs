@@ -82,7 +82,11 @@ public partial class Stage
             await Film(() => battle.PlaceOf(men[0]), scene);
             return;
         }
-        int field = Field();
+        // With --hill it is the longest way up that soldiers can go.
+        int Hill() => Enumerable.Range(map.Width * 14, map.Cells - map.Width * 28).Where(c => c % map.Width is var x && x > 24 && x < map.Wide - 45 && Enumerable.Range(0, 16).All(n => map.CanPark(Mover.Foot, c + n * 2) && !map.Hides(c + n * 2)))
+            .MaxBy(c => Enumerable.Range(0, 15).Min(n => map.Ground[c + n * 2 + 2] - map.Ground[c + n * 2]) + (map.Ground[c + 30] - map.Ground[c]) / 15);
+        int field = OS.GetCmdlineUserArgs().Contains("--hill") ? Hill() : Field();
+        if (OS.GetCmdlineUserArgs().Contains("--hill")) GD.Print($"{scene}: up {map.Ground[field + 30] - map.Ground[field]} mm over 30 cells");
         UnitModels.AlwaysFalls = true;
         if (scene is "rest" or "knock" or "wade" or "fight" or "home") // home: a tank of their own comes by
         {
@@ -91,10 +95,11 @@ public partial class Stage
             int one = Put(kinds[0], 0, start), two = scene == "fight" ? Put(kinds.ElementAtOrDefault(1) ?? "conscripts", 1, start + 9) : scene == "home" ? Put("halberd", 0, start + 26) : -1;
             Calm(one);
             await Frames(3);
+            Look(() => battle.PlaceOf(one)); // men whom nobody sees do nothing
             GetViewport().Disable3D = true;
             if (scene == "rest") await Frames(Option("after", "20").ToInt() * 15);
             if (scene is "wade") { Give(one, OrderKind.Move, start + 22); await Frames(30); }
-            if (scene is "home") { Give(two, OrderKind.Move, start - 20 - 2 * map.Width); await Frames(20); }
+            if (scene is "home") { Give(two, OrderKind.Move, start - 20 - 5 * map.Width); await Frames(20); }
             if (scene is "fight")
             {
                 Calm(two);
@@ -114,6 +119,7 @@ public partial class Stage
                 GetViewport().Disable3D = false;
                 await Frames(Math.Min(2, every));
                 GetViewport().GetTexture().GetImage().SavePng($"{folder}/{scene}-{kinds[0]}-{n:00}.png");
+                if (OS.GetCmdlineUserArgs().Contains("--tell")) GD.Print($"{scene}: {n} {string.Join(" ", Enumerable.Range(0, battle.Now.Figures[one]).Select(m => battle.DoesNow(one, m)))}");
             }
             return;
         }
