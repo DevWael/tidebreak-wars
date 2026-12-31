@@ -1,4 +1,4 @@
-"""Rebuilds the sea, machine and interface sounds from ~/sound-sources/dl.
+"""How the sea, machine and interface sounds were made until December 26, 2026, from ~/sound-sources/dl. Nothing in the game comes from here any more: docs/next/own-sounds.md.
 Usage: sea.py [name or group ...]   no names = everything. Groups: loops sinks drowns ui
 Each builder layers real recordings; numbers are line numbers in index/orig.tsv (fetch with tools/get.py)."""
 import glob, os, sys
@@ -340,17 +340,6 @@ def rush(i, name):
     pan = np.stack([slow((2, 0), .35), slow((2, np.pi), .35)], 1)
     b = rms(dam) * 1.0 * slow((3, 1), .18)[:, None] + rms(tor) * .9 * pan + rms(comp(sea, -20, 1.6)) * 1.15 + rms(comp(sea2, -20, 1.6)) * 1.1
     b = sat(b / np.abs(b).max() * 1.0, 1.5); b = bell(b, 90, 2.5, .8); b = bell(b, 480, 2, .7); b = shelf(b, 4500, -5); b = steady(b, 6, .25); save(name, loopify(b, xf), lufs=-23, loop=True)
-@sound('gulls', group='loops')
-def gulls(i, name):
-    # chosen gull calls from three harbours, thinned out, pushed far away and spread along the shore, with real gaps
-    T, xf = 50.0, 2.0; b = bed(T + 12, True)
-    for n, a, d, at, g, p in ((2885, 91.8, 4.8, 1.5, 0, -.3), (4119, 85.5, 5.0, 9.5, -9, .6), (2885, 72.5, 7.4, 17, 0, .4), (4045, 142.2, 6.0, 28.5, -4, -.6), (2885, 98.3, 8.0, 36, -2, .1), (4119, 28, 3.5, 45.5, -11, -.5)):
-        x = src(n, a, d, 1.0, True); x = hp(x, 900, 5); x = gate(x, -26, 3.2); x = lp(x, 5500); x = shelf(x, 3000, -4); x = comp(norm(x), -14, 2.5, .01, .2)
-        x = fades(norm(x), .8, 1.2); m = x.mean(1); put(b, widen(x, .5) * .5 + np.stack([m * np.cos((p + 1) * np.pi / 4), m * np.sin((p + 1) * np.pi / 4)], 1) * .7, at, g)
-    quiet = loopify(hp(src(4045, 60, T + xf, 1.0, True), 350), xf); b[:n_(T)] += rms(lp(quiet, 5000)) * db(-19)                            # the pier itself, so the gaps are air and not dead silence
-    y = space(b[:n_(T)], 2.0, 2600, -7, [(.24, -14, -.7), (.41, -16, .8), (.7, -19, 0)], 9); k = len(y) - n_(T); y[:k] += y[n_(T):]; y = y[:n_(T)]   # tails wrap round, so the join is exact
-    save(name, y, lufs=-23, loop=True)
-
 # ==================== tank swallowed by the sea ====================
 def warp(x, pts):
     """Plays x at a speed that follows (second, speed) points: an engine losing its revs."""

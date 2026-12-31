@@ -87,4 +87,4 @@ A hobby project, made for fun and not for sale. Version 0.28. The game is played
 
 ## Thanks
 
-Music by Kevin MacLeod (CC BY 4.0). Flags from [country-flags](https://github.com/hampusborgos/country-flags). Some sounds from the Sonniss GDC bundles. The voices are made by a computer. The [whole list](docs/developers.md#sounds).
+Music by Kevin MacLeod (CC BY 4.0). Flags from [country-flags](https://github.com/hampusborgos/country-flags). Sounds made for this game. The voices are made by a computer. The [whole list](docs/developers.md#sounds).
