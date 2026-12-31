@@ -29,7 +29,29 @@ public sealed partial class Match
     public int ChargeNeeded(int player) => Players[player].Strikes == 0 ? Power.FirstCharge : Power.NextCharge;
 
     /// <summary>Ticks until a player can strike, or -1 when he has nothing to strike with.</summary>
-    public int Countdown(int player) => PowersOf(player).Any() ? ChargeNeeded(player) - Players[player].Charge : -1;
+    public int Countdown(int player) => PowersOf(player).Any() ? Math.Max(ChargeNeeded(player) - Players[player].Charge, Players[player].Strikes == 0 ? FirstStrikeAt - World.Tick : 0) : -1;
+
+    /// <summary>
+    /// The tick before which nobody strikes for the first time, or 0. A usual match begins at or after a high water; at the next one the fleets come. The first strikes fell half a minute before it
+    /// and decided the match, so they wait until that high water is over: docs/sea-power.md.
+    /// </summary>
+    public int FirstStrikeAt => AtOnce || Setup.SeaFrom == 0 || !string.IsNullOrEmpty(Setup.Mission) || World.Map.Clock.Still ? 0 : _firstStrikeAt;
+    private readonly int _firstStrikeAt;
+    /// <summary>For the match tool: the first strike comes as soon as it is loaded.</summary>
+    internal static bool AtOnce;
+
+    private static int AfterHighWater(SeaClock sea)
+    {
+        bool low = false, high = false;
+        for (int t = 0; t < 2 * sea.Cycle; t += Tide.TicksPerSecond)
+        {
+            TidePhase phase = sea.Phase(t);
+            low |= phase == TidePhase.Ebb;
+            high |= low && phase == TidePhase.Flood;
+            if (high && phase != TidePhase.Flood) return t;
+        }
+        return 0;
+    }
 
     /// <summary>The countdown stands still: too little power, or the sea has stopped the building.</summary>
     public bool IsHeld(int player) => Players[player].LowPower || PowersOf(player).All(i => World.IsStopped(i));
@@ -223,6 +245,7 @@ public sealed partial class Match
         }
         if (count == 0) { player.Charge = 0; return; }
         if (player.Charge >= ChargeNeeded(p) || IsHeld(p)) return;
+        if (player.Charge == ChargeNeeded(p) - 1 && player.Strikes == 0 && World.Tick < FirstStrikeAt) return;
         if (++player.Charge == ChargeNeeded(p)) Tell(EventKind.PowerReady, p, World.Type[PowersOf(p).First()]);
     }
 
