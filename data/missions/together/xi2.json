@@ -1,5 +1,5 @@
 {
-  "of": "xi2", "id": "xi2two", "friend": 5,
+  "of": "xi2", "id": "xi2two", "friend": 5, "tight": true,
   "lasts": [17, 17, 17, 17],
   "parts": ["Builds and stops the stove", "Guards the coast and the light"],
   "players": [
