@@ -10,7 +10,7 @@ A match can be saved at any moment and goes on later exactly as if nothing had h
 | Quick load | Ctrl + O, on a Mac Command + O, or F9. The moment you leave is saved by itself first, so a wrong key loses nothing |
 | With a name | Esc, Save. The same name asks before it replaces the old one |
 | By itself | Every three minutes of play, when you leave a match, load another one or close the game. The last five are kept, in turn, and the newest one of a match that you left stays as long as it can |
-| Go on | CONTINUE on the first screen: the newest save whose match is not over. One of a match with friends is not offered there, because it is played on alone: it waits in Your matches |
+| Go on | CONTINUE on the first screen: the newest save whose match is not over. One of a match with friends is not offered there, because it is played on alone: it waits in Your matches, also after it was gone on with alone |
 | See, load, delete | YOUR MATCHES on the first screen, Saved matches, or Esc, Load |
 
 - A loaded match goes on at once, also when it was saved in a pause: units that drove drive on, and what was being built is built on.

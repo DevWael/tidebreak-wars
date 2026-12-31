@@ -115,6 +115,12 @@ public partial class SelfTest
             TogetherScreen.Meets = false;
         }
         await Soon(() => Seen("OpenMatch") != null);
+        await Hit("OpenMatch");
+        await Soon(() => Page().Session is { Stage: Phase.Table, IsHost: true } && Seen("Go") != null);
+        await Hit("AddComputer");
+        Check("with a computer beside him START still waits for the friend", await Soon(() => Page().Session!.Table!.Chairs.Any(c => c.Kind == ChairKind.Computer) && Seen("Go")!.Disabled) && Why("Nobody else is here"));
+        await Tap(Key.Escape);
+        await Soon(() => Seen("OpenMatch") != null);
 
         // Friends who were side by side find their table so again.
         TableKept.Path = "user://together-table-test.cfg"; // no text

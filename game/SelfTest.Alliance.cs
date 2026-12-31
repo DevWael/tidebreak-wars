@@ -112,6 +112,8 @@ public partial class SelfTest
         Battle battle = main.BattleTogether!;
         HideWorld(battle);
         Check("who stops in the first battle finds the war again", Wars.Newest is { War: { Round: 1, Fight: null } } kept && kept.Id == host.War!.Id);
+        Wars.Drop(host.War!.Id);
+        Check("and one that is dropped is gone", Wars.Newest == null);
         MatchSetup setup = battle.Match.Setup;
         Check("two against two, with the gifts of our regions", setup.Map == Coast.Regions[goal].Map && setup.Players.Length == 4 && setup.Players[0] is { Country: "germany", Colour: 7 } && setup.Players[1].Country == "france" && setup.Players.Take(2).Sum(p => p.Aids!.Length) >= war.Holds(0) && setup.Players.All(p => p.Start != null));
         await Tap(Key.Escape);
