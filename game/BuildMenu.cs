@@ -162,7 +162,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     internal static void ReadyDot(CanvasItem on, Rect2 key) => Disc(on, key.Position + new Vector2(9, 9), 5, Good);
 
     /// <summary>The light of what can be had. The pictures were taken in the evening, and on a small card that is too dark.</summary>
-    private static readonly Color Bright = new(1.28f, 1.26f, 1.22f);
+    private static readonly Color Bright = new(1.18f, 1.17f, 1.14f);
 
     /// <summary>The height of the bar of a work, at the lower edge of what it belongs to.</summary>
     private const float Thin = 5;
