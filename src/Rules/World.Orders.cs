@@ -559,7 +559,7 @@ public sealed partial class World
     /// </summary>
     private void LookAgain(int side, int left)
     {
-        PathFinder finder = _patient[side] ??= new PathFinder(Map) { Margin = Settings.Margin, ReservedUntil = _finder.ReservedUntil, ReservedBy = _reservedBy, Spots = _spot };
+        PathFinder finder = _patient[side] ??= new PathFinder(Map) { Unhurried = true, Margin = Settings.Margin, ReservedUntil = _finder.ReservedUntil, ReservedBy = _reservedBy, Spots = _spot };
         while (left > 0)
         {
             ref var now = ref _secondNow[side];

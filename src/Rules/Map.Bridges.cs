@@ -63,6 +63,7 @@ public sealed partial class Map
     {
         Bridge bridge = Bridges[number];
         if (bridge.Stands == stands) return;
+        EndMeasuring();
         bridge.Stands = stands;
         _changed = true;
         foreach (int cell in bridge.Cells)

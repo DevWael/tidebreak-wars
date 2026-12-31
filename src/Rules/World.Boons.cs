@@ -36,12 +36,13 @@ public sealed partial class World
     /// <summary>The sea stands still for some ticks, or with 0 goes on at once. Whoever goes over ground that it covers or leaves looks for his way anew: he has more time, or has to wait longer.</summary>
     internal void HoldSea(int ticks)
     {
+        Map.EndMeasuring();
         if (ticks > 0) Map.Clock.Hold(Tick, ticks); else Map.Clock.Release(Tick);
         LookAtSeaAgain();
     }
 
     /// <summary>The high or low water that is now ends so many ticks earlier.</summary>
-    internal void SkipSea(int ticks) { Map.Clock.Skip(Tick, ticks); LookAtSeaAgain(); }
+    internal void SkipSea(int ticks) { Map.EndMeasuring(); Map.Clock.Skip(Tick, ticks); LookAtSeaAgain(); }
 
     private void LookAtSeaAgain()
     {

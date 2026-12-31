@@ -135,6 +135,14 @@ public sealed partial class Map
             return PathFinder.SpeedOn(_map, _tread, _speed, cell, tick, _wades);
         }
 
+        /// <summary>Nobody gets on faster than this on such ground, whatever the sea does.</summary>
+        public int Most(Footground ground)
+        {
+            if (_roads || ground.Kind < 0) return int.MaxValue;
+            int dry = _speed * _map._speed[(int)_tread][ground.Kind] / 100;
+            return Math.Max(Math.Max(dry, _speeds[ground.Kind * 3]), Math.Max(_speeds[ground.Kind * 3 + 1], _speeds[ground.Kind * 3 + 2]));
+        }
+
         /// <param name="level">The height of the sea at that tick.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int Step(int cell, bool across, int tick, int level)

@@ -25,6 +25,7 @@ public sealed partial class Map
     /// <param name="tops">How high each cell is now, in mm.</param>
     internal void Harden(int[] cells, int[] tops)
     {
+        EndMeasuring();
         byte rock = (byte)Array.FindIndex(GroundKind.All, g => g.Id == "gravel");
         for (int n = 0; n < cells.Length; n++)
         {
@@ -51,6 +52,7 @@ public sealed partial class Map
     /// <summary>A wood has burnt down: open ground, on which nobody hides and hovercraft drive too.</summary>
     internal void Scorch(int[] cells)
     {
+        EndMeasuring();
         byte open = (byte)Array.FindIndex(GroundKind.All, g => g.Id == "plain");
         foreach (int cell in cells)
         {

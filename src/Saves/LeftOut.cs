@@ -45,6 +45,8 @@ internal static class LeftOut
         [(typeof(World), "_knownGuns")] = "only for those who look for a way in the same tick, and empty after that",
         [(typeof(World), "_bucketOf")] = Neighbours, [(typeof(World), "_crowd")] = Neighbours, [(typeof(World), "_crowdReach")] = Neighbours, [(typeof(World), "_crowdFrom")] = Neighbours, [(typeof(World), "_crowdTo")] = Neighbours,
         [(typeof(Map), "_known")] = "what follows from the untouched land, for all matches on it: worked out again when it is not there", [(typeof(Map), "_knownAtEverySpeed")] = "the same",
+        [(typeof(PathFinder), "_far")] = "what is not measured yet. It is measured to its end before a save, see SearchPart", [(typeof(PathFinder), "_farSize")] = "the same", [(typeof(PathFinder), "_plan")] = "the same", [(typeof(PathFinder), "_levels")] = "the same", [(typeof(PathFinder), "_moments")] = "the same", [(typeof(Map), "Measuring")] = "the same",
+        [(typeof(Map).Assembly.GetType("TidebreakWars.Rules.Blocks")!, "_sketches")] = "made again when somebody asks",
         [(typeof(PathFinder), "_measured")] = "only says which rows of _field have to be wiped. Without it all of them are",
         [(typeof(Map).Assembly.GetType("TidebreakWars.Rules.Blocks")!, "_joined")] = "follows from the blocks, and is found again when somebody asks",
         [(typeof(Map).Assembly.GetType("TidebreakWars.Rules.Blocks")!, "_measured")] = "the same",
@@ -91,6 +93,7 @@ internal sealed class SearchPart : Part
     public override void Write(Pen pen, object owner)
     {
         var finder = (PathFinder)owner;
+        finder.EndMeasuring();
         Span<byte> far = Plain.Bytes(FarOf(finder));
         pen.Int(far.Length);
         pen.Bytes(far);
@@ -146,6 +149,8 @@ internal sealed class SearchPart : Part
     public override string? Differs(object one, object other)
     {
         (var a, var b) = ((PathFinder)one, (PathFinder)other);
+        a.EndMeasuring();
+        b.EndMeasuring();
         int search = _search(ref a);
         if (!FarOf(a).SequenceEqual(FarOf(b))) // number by number: there are holes between them, see Plain.HasHoles
             return "_field";
