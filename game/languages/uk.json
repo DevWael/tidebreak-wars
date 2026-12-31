@@ -4262,7 +4262,8 @@
    "few": "Лишилося {0} будівлі",
    "many": "Лишилося {0} будівель",
    "other": "Лишилося {0} будівлі"
-  }
+  },
+  "This battle ends for all and counts as lost": "Ця битва закінчиться для всіх, її буде зараховано як поразку"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "ЗАВОЮВАННЯ",
@@ -4444,7 +4445,7 @@
   "Copied": "Скопійовано",
   "Nobody else is here": "Поки більше нікого немає",
   "All are in one team": "Усі в одній команді",
-  "NOT READY": "ЩЕ НІ",
+  "WAIT FOR ME": "ЩЕ НІ",
   "{0} has another coast": "У {0} інший берег",
   "The coast is being drawn": "Берег малюється",
   "{0} is still drawing the coast": "{0} ще малює берег",
@@ -4474,7 +4475,12 @@
   "No answer": "Немає відповіді",
   "The host has left": "Господар пішов",
   "Ready#person": "Готово",
-  "READY#person": "ГОТОВО"
+  "READY#person": "ГОТОВО",
+  "More money": "Більше грошей",
+  "+{0}% money": "+{0}% грошей",
+  "{0} has a match open too": "{0}: теж відкрито матч",
+  "Play alone": "Грати соло",
+  "Friends": "Друзі"
  },
  "photo mode": {
   "Photo mode": "Фоторежим",

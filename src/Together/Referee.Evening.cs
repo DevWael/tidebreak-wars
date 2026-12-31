@@ -94,7 +94,7 @@ internal sealed partial class Referee
     {
         if (_places.Remove(member.Print, out Chair? old))
         {
-            Table.Chairs[member.Chair] = Table.Chairs[member.Chair] with { Country = old.Country, Colour = old.Colour, Start = old.Start, Team = old.Team, Ready = member.Chair == 0 || old.Ready };
+            Table.Chairs[member.Chair] = Table.Chairs[member.Chair] with { Country = old.Country, Colour = old.Colour, Start = old.Start, Team = old.Team, Extra = old.Extra, Ready = member.Chair == 0 || old.Ready };
             member.Stays = true;
         }
         _peersChanged = true;

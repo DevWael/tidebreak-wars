@@ -28,7 +28,7 @@ public sealed partial class RodStrike(Terrain terrain, Effects effects) : Strike
 
     public override bool Draw(StrikeState strike, bool over, in Moment at)
     {
-        Flash = Shake = Hush = 0;
+        Flash = Shake = Hush = Dazzle = 0;
         float age = at.Now - Seconds(strike.Start), warning = Seconds(strike.Power.Warning), hits = Seconds(strike.Start + strike.Power.Warning);
         Opens = !over;
         // The pointer runs up and down the line, faster and faster, and stops at its beginning.
@@ -82,11 +82,12 @@ public sealed partial class RodStrike(Terrain terrain, Effects effects) : Strike
             return;
         }
         float reach = power.Outer / 1000f, near = Nearness(rod.Place, at.Focus, 300);
+        Dazzle = Math.Max(Dazzle, 0.55f * near * Mathf.Exp(-since / 0.45f));
         if (!rod.Landed)
         {
             rod.Landed = true;
             if (since < 1) { Effects.Hammer(rod.Place, 0.75f * reach / 16, rod.Wet); Effects.Crown(rod.Place, reach / 16, rod.Wet); Shock.Send(rod.Place, 0.05f); }
-            if (!rod.Wet) { Terrain.Trails.Stain(rod.Place, power.Inner / 1000f * 1.5f, false, 245); Marks.Burn(StrikeMarks.Kind.Heat, rod.Place, reach * 0.27f, at.Now - since, 26); Terrain.Scenery?.Fell(rod.Place, reach * 1.15f, false, 0.25f); }
+            if (!rod.Wet) { Terrain.Trails.Stain(rod.Place, power.Inner / 1000f * 1.5f, false, 245); Marks.Burn(StrikeMarks.Kind.Heat, rod.Place, reach * 0.27f, at.Now - since, 26); if (BurntList.Of(power) is var (wide, hot)) Marks.Blast(rod.Place, wide, at.Now - since, hot); Terrain.Scenery?.Fell(rod.Place, reach * 1.15f, false, 0.25f); if (since < 1) Plumes.Fire(rod.Place + new Vector3(reach * 0.4f, 0, reach * 0.2f), 2.4f, 36); }
         }
         // It sticks in the ground, a third of it to be seen, and cools down. In the sea it is gone.
         rod.Body.Visible = !rod.Wet;

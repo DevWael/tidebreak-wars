@@ -126,7 +126,7 @@ internal static class SeaPower
 
         Row Play(string map, SeaSpeed sea, ulong seed)
         {
-            MatchSetup plain = MatchSetup.Teams(seed, map, teams, level);
+            MatchSetup plain = UsualSeats.InTurn(MatchSetup.Teams(seed, map, teams, level), seed / 4); // the start places of the game
             Country[] nato = [.. Country.All.Where(c => c.Union == Union.Nato)], soviet = [.. Country.All.Where(c => c.Union == Union.Soviet)];
             PlayerSetup Dressed(PlayerSetup p, int at)
             {

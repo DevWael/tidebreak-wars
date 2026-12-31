@@ -58,6 +58,7 @@ public partial class Mixer(Node3D ear) : Node3D
     private readonly List<Voice> _voices = [];
     private readonly List<Wish> _wishes = [];
     private readonly Dictionary<string, int> _picked = [];
+    private static readonly StringName _blows = Sounds.Blows, _effects = "Effects";
     private double _clock;
     private int _playing;
 
@@ -234,6 +235,8 @@ public partial class Mixer(Node3D ear) : Node3D
         (free.Name, free.Place, free.Base, free.Weight, free.Loud, free.Count, free.Goes, free.Began) = (wish.Name, wish.Place, wish.Base, wish.Weight, wish.Loud, wish.Count, -1, _clock);
         free.Level = wish.Level + (float)GD.RandRange(-0.5, 0.5);
         player.Stream = wish.Clips[pick];
+        StringName bus = Sounds.IsBlow(wish.Name, wish.Base) ? _blows : _effects;
+        if (player.Bus != bus) player.Bus = bus;
         player.Position = wish.Place;
         player.PitchScale = (float)GD.RandRange(0.96, 1.04);
         free.Over = HeardFor(wish.Clips[pick]) / player.PitchScale;
@@ -251,7 +254,7 @@ public partial class Mixer(Node3D ear) : Node3D
     private static void Tune(Voice voice)
     {
         float boost = Boost(voice.Count);
-        voice.Player.MaxDb = 3 + boost;
+        voice.Player.MaxDb = (Sounds.IsBlow(voice.Name, voice.Base) ? 7 : 3) + boost; // a blow near the view may be louder than anything else there
         voice.Player.VolumeDb = voice.Level + boost + (voice.Goes < 0 ? 0 : Mathf.LinearToDb(Math.Max(0.0001f, 1 - voice.Goes / Fade)));
     }
 }

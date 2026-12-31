@@ -10,6 +10,9 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
     private const float Swells = 4.5f, Drains = 3.5f, Lies = 14;  // seconds before the first hit and after the last
 
     private static readonly ArrayMesh _sheet = MakeSheet();
+    private static readonly (Shader Shader, Texture2D Foam, CompressedTexture2DArray Waves) _look = (GD.Load<Shader>("res://wave.gdshader"), GD.Load<Texture2D>("res://assets/terrain/foam.webp"), GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
+    /// <summary>What all waves share, made while the match loads.</summary>
+    public static void Warm() => _ = _sheet.GetSurfaceCount() + (_look.Waves == null ? 1 : 0);
     private readonly float[] _stops = new float[Columns];
     private readonly bool[] _broken = new bool[Columns];
     private ShaderMaterial? _water;
@@ -62,6 +65,7 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         _water.Tell("thin", Mathf.SmoothStep(lasts + Drains * 0.4f, lasts + Drains, since));
         if (since > -1.5f && since < lasts) Break(from, way, side, power.Outer / 1000f, run, high, at);
         Vector3 front = from + way * run;
+        if (since > 0 && !over) Soak(from, way, side, power.Outer / 1000f, run, at);
         Vector3 off = at.Focus - front;
         float near = Math.Max(0, 1 - new Vector2(Math.Max(0, Math.Abs(off.Dot(side)) - power.Outer / 1000f), off.Dot(way)).Length() / 130);
         if (since > 0 && since < lasts) Shake = 0.55f * near;
@@ -90,11 +94,11 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
             _stops[c] = stop;
             picture.SetPixel(c, 0, new Color(stop, 0, 0));
         }
-        _water = new ShaderMaterial { Shader = GD.Load<Shader>("res://wave.gdshader"), RenderPriority = 1 };
+        _water = new ShaderMaterial { Shader = _look.Shader, RenderPriority = 1 };
         Terrain.Teach(_water);
         _water.Tell("stops", Handed.Texture(picture));
-        _water.Tell("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
-        _water.Tell("waves", GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
+        _water.Tell("foam_map", _look.Foam);
+        _water.Tell("waves", _look.Waves);
         _water.Tell("start", from);
         _water.Tell("ahead", new Vector2(way.X, way.Z));
         _water.Tell("half_wide", power.Outer / 1000f);
@@ -105,7 +109,7 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
     /// <summary>Spray along the crest and at the foot, and fountains where it runs against a cliff.</summary>
     private void Break(Vector3 from, Vector3 way, Vector3 side, float half, float run, float high, in Moment at)
     {
-        for (_spray += at.Delta * 150; _spray > 1; _spray--)
+        for (_spray += at.Delta * 170; _spray > 1; _spray--)
         {
             int c = GD.RandRange(2, Columns - 3);
             float across = ((c + GD.Randf()) * 2 / Columns - 1) * half;
@@ -113,8 +117,8 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
             Vector3 place = from + way * (run - 3) + side * across;
             float ground = Terrain.Land.HeightAt(place.X, place.Z);
             if (!at.World.Knows(place)) continue;
-            if (GD.Randf() < 0.5f) Effects.Foaming(place with { Y = Math.Max(at.Level + high * 0.95f, ground + 3) }, way * 8 + Vector3.Up * 5, 1.5f);
-            else Effects.Foaming((place + way * 4) with { Y = Math.Max(ground, at.Level) + 0.6f }, way * 9 + Vector3.Up * 7, 1.7f);
+            if (GD.Randf() < 0.5f) Effects.Foaming(place with { Y = Math.Max(at.Level + high * 1.35f, ground + 4) }, way * 11 + Vector3.Up * 6, 2.3f);
+            else Effects.Foaming((place + way * 4) with { Y = Math.Max(ground, at.Level) + 0.6f }, way * 10 + Vector3.Up * 8, 2.3f);
         }
         for (int c = 1; c < Columns - 1; c++)
         {
@@ -125,6 +129,24 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         }
     }
 
+    /// <summary>Mist stands over the front, and all land that it runs over stays wet and brown for a long while.</summary>
+    private void Soak(Vector3 from, Vector3 way, Vector3 side, float half, float run, in Moment at)
+    {
+        for (; _soaked < run - 4; _soaked += 11)
+            for (float across = -half + 9; across < half; across += 15)
+            {
+                int c = Math.Clamp((int)((across / half + 1) / 2 * Columns), 0, Columns - 1);
+                if (_soaked > _stops[c]) continue;
+                Vector3 place = from + way * (_soaked + 6 * GD.Randf()) + side * (across + 9 * GD.Randf() - 5);
+                float ground = Terrain.Land.HeightAt(place.X, place.Z);
+                if (at.World.Knows(place)) Plumes.Puff(Plumes.Of.Spray, place with { Y = Math.Max(ground, at.Level) + 7 }, way * 9 + Vector3.Up * 5, 4.5f, 2.6f, 2.6f, Plumes.Foam with { A = 0.34f });
+                // At its sides it reaches a little further here and there, or it would look like a carpet.
+                bool rim = Math.Abs(across) > half - 16;
+                if (rim && GD.Randf() < 0.4f) continue;
+                if (ground > at.Level - 0.3f) Marks.Burn(StrikeMarks.Kind.Mud, rim ? place - side * Math.Sign(across) * 4 : place, rim ? 7 + 9 * GD.Randf() : 12 + 4 * GD.Randf(), at.Now, 95);
+            }
+    }
+
     /// <summary>Water shoots out under the gates of the dam.</summary>
     private void Pour(Vector3 dam, float heading, float delta)
     {
@@ -133,5 +155,5 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
             Effects.Foaming(dam + turn * new Vector3((GD.RandRange(0, 3) - 1.5f) * 5.2f + GD.Randf() * 2 - 1, 2.2f, 2.6f), turn * new Vector3(0, 1.5f, 11), 1.1f);
     }
 
-    private float _pour;
+    private float _pour, _soaked;
 }

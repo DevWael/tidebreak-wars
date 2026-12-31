@@ -44,6 +44,27 @@ public class PowerTests
     }
 
     [Fact]
+    public void In_the_usual_match_the_first_strike_waits_until_the_high_water_is_over()
+    {
+        var match = new Match(MatchSetup.Bases(1) with { Map = Map.PracticeBases, Sea = SeaSpeed.Slow, SeaFrom = UsualMatch.SeaAtFirst });
+        for (int n = 0; n < 2; n++) match.World.Add(Plant, 0, Home - 20 + (n * 14 - 7) * Grid.Width);
+        match.World.Add(Silo, 0, Home + 24 * Grid.Width - 4);
+        int first = match.FirstStrikeAt;
+        Assert.Equal(19 * 60 * Tide.TicksPerSecond, first); // the high water that begins at minute 14
+        Assert.Equal(first, match.Countdown(0)); // the clock on the screen tells the truth from the start
+        Run(match, first - 1);
+        Assert.Equal(1, match.Countdown(0));
+        Fire(match, Theirs);
+        Run(match, 1);
+        Assert.Empty(match.Strikes);
+        Assert.True(match.CanStrike(0, Silo));
+        Fire(match, Theirs);
+        Run(match, 1);
+        Assert.Single(match.Strikes);
+        Assert.Equal(Power.NextCharge, match.Countdown(0) + 1); // the next one as always
+    }
+
+    [Fact]
     public void Too_little_power_holds_the_countdown()
     {
         (Match match, _) = Armed();
