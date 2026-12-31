@@ -280,7 +280,7 @@ public partial class Battle
     private void HullBurns(UnitType type, Vector3 heart, Vector3 ahead, float delta)
     {
         float half = UnitModels.LengthOf(type) * 0.42f;
-        for (int n = -2; n <= 2; n++) _effects.Burn(heart + ahead * half * n / 2f + Vector3.Up * 2, 1, delta * 5);
+        for (int n = -2; n <= 2; n++) _effects.Burn(heart + ahead * half * n / 2f + Vector3.Up * 2, 1, delta * 5, who: 53 + n);
         if (_plumes.Any(0, 1) < delta * 16) _plumes.Ball(heart + ahead * half * _plumes.Any(-1, 1) + Vector3.Up * 2, 2.9f);
     }
 
