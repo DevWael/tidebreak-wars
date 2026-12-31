@@ -17,28 +17,53 @@ def kind_of(name):
     return TEAM if name.startswith("team") else COAT if name.startswith("coat") else SKIN if name.startswith("skin") else 0
 
 
-def cloth(s, base, weave=0.10, fold=0.16):
+MUD, DUST = np.array([0.235, 0.185, 0.125]), np.array([0.47, 0.40, 0.30])
+
+
+def soiled(s, colour, much=1.0):
+    """What a man in the field has on him: mud on boots and hems, splashes above, dark knees and elbows, dust where he lay."""
+    if not paints.GROUND[0]:
+        return colour, 0
+    y = s.P[..., 1] / 1.65    # in m of the model
+    blot, fine = noise(s.P, 0.13, 19), noise(s.P, 0.035, 20, 2)
+    foot = smooth(0.74, 0.12, y + 0.34 * (blot - 0.5) + 0.05 * (fine - 0.5)) # it climbs unevenly, and its edge is soft
+    knee = np.exp(-((y - 0.50) / 0.085) ** 2) * smooth(-0.2, 0.7, s.N[2]) * smooth(0.25, 0.60, blot)
+    mud = np.clip(0.80 * foot + 0.60 * knee, 0, 0.85) * much
+    dust = smooth(0.52, 0.74, noise(s.P, 0.24, 21)) * 0.20 * much
+    colour = colour * (1 - dust[..., None]) + DUST * colour.mean(-1, keepdims=True) * 1.5 * dust[..., None]
+    return colour * (1 - mud[..., None]) + (MUD * (0.8 + 0.5 * fine)[..., None]) * mud[..., None], mud
+
+
+def cloth(s, base, weave=0.13, fold=0.24):
     big = noise(s.P * [1, 0.6, 1], 0.20, 33) - 0.5
     fine = noise(s.P, 0.018, 34, 1) - 0.5
-    colour = np.array(base) * (1 + fold * big + weave * fine)[..., None]
-    foot = smooth(0.85, 0.12, s.P[..., 1]) * 0.42 * smooth(0.28, 0.7, noise(s.P, 0.2, 19))
-    if paints.GROUND[0]:
-        colour = colour * (1 - foot[..., None]) + np.array([0.47, 0.40, 0.30]) * foot[..., None]
-    return colour, 0.93, 0.0, 0, 0.0022 * fine
+    worn = smooth(0.12, 0.50, s.rim) * smooth(0.3, 0.6, noise(s.P, 0.08, 35))    # ridges of folds are rubbed pale, hollows stay dark
+    colour = np.array(base) * (1 + fold * big + weave * fine + 0.20 * worn - 0.16 * smooth(0.10, 0.55, s.deep))[..., None]
+    colour, _ = soiled(s, colour)
+    return colour, 0.93, 0.0, 0, 0.0030 * fine
 
 
 def leather(s, base):
     big, crack = noise(s.P, 0.22, 3) - 0.5, noise(s.P, 0.035, 4, 2) - 0.5
     shine = smooth(0.45, 0.75, noise(s.P, 0.13, 8))
     foot = smooth(0.40, 0.05, s.P[..., 1]) * 0.40 * smooth(0.3, 0.7, noise(s.P, 0.15, 19))
-    colour = np.array(base) * (1 + 0.30 * big + 0.22 * crack + 0.20 * shine)[..., None]
+    colour = np.array(base) * (1 + 0.30 * big + 0.22 * crack + 0.20 * shine + 0.55 * smooth(0.12, 0.45, s.rim))[..., None]
     if paints.GROUND[0]:
-        colour = colour * (1 - foot[..., None]) + np.array([0.46, 0.38, 0.28]) * foot[..., None]
+        colour = colour * (1 - foot[..., None]) + np.array([0.36, 0.29, 0.20]) * foot[..., None]
     return colour, 0.62 - 0.18 * shine, 0.0, 0, 0.002 * crack
 
 
 def hard(s, base, rough=0.48, metal=0.0):
     return np.array(base) * (0.94 + 0.12 * noise(s.P, 0.3, 3))[..., None], rough + 0.1 * noise(s.P, 0.1, 7), metal, 0, 0
+
+
+def shell(s, base, rough=0.50):
+    """A plate that somebody has worn for months: scratches, rubbed places, streaks of dirt under every edge."""
+    streak = smooth(0.52, 0.80, noise(s.P * [1, 0.16, 1], 0.06, 9)) * (1 - np.abs(s.N[1]))
+    line = smooth(0.70, 0.78, noise(s.P * [1, 0.25, 1.6], 0.022, 41, 2)) * smooth(0.45, 0.62, noise(s.P, 0.11, 42))
+    colour = np.array(base) * (0.93 + 0.14 * noise(s.P, 0.22, 3) - 0.17 * streak - 0.30 * line)[..., None]
+    colour, mud = soiled(s, colour, 0.75)
+    return colour, np.minimum(1, rough + 0.18 * streak + 0.3 * mud + 0.1 * noise(s.P, 0.1, 7)), 0.0, 0, -0.0010 * line
 
 
 def metal(s, base, rough=0.42, shine=0.75):
@@ -95,13 +120,13 @@ def stone(s, base):
 
 
 WORN = dict(
-    team=(cloth, (0.84, 0.84, 0.84), 0.06, 0.12), team_plate=(hard, (0.86, 0.86, 0.86)),
-    coat=(cloth, (0.72, 0.72, 0.72)), coat_dark=(cloth, (0.50, 0.50, 0.50)), coat_pale=(cloth, (0.88, 0.88, 0.88)), coat_plate=(hard, (0.80, 0.80, 0.80)), coat_quilt=(cloth, (0.74, 0.74, 0.74), 0.05, 0.10),
+    team=(cloth, (0.84, 0.84, 0.84), 0.06, 0.12), team_plate=(shell, (0.86, 0.86, 0.86)),
+    coat=(cloth, (0.72, 0.72, 0.72)), coat_dark=(cloth, (0.50, 0.50, 0.50)), coat_pale=(cloth, (0.88, 0.88, 0.88)), coat_plate=(shell, (0.80, 0.80, 0.80)), coat_quilt=(cloth, (0.74, 0.74, 0.74), 0.05, 0.10),
     face_actor=(lively, (0.775, 0.555, 0.430), (0.76, 0.335, 0.245), 0.60), face_diver=(lively, (0.830, 0.620, 0.510), (0.80, 0.335, 0.285), 0.70),
     eye_clear=(bright,), rouge=(hard, (0.70, 0.15, 0.13), 0.35), lip_warm=(hard, (0.72, 0.36, 0.29), 0.5), mouth=(hard, (0.27, 0.07, 0.06), 0.6), brow_gold=(hard, (0.45, 0.255, 0.085), 0.8), brow_black=(hard, (0.050, 0.040, 0.040), 0.8),
     skin=(flesh,), lip=(hard, (0.50, 0.27, 0.23), 0.6), eye=(hard, (0.86, 0.85, 0.82), 0.3), pupil=(hard, (0.07, 0.05, 0.04), 0.2),
     hair=(fur, (0.13, 0.095, 0.07)), hair_grey=(fur, (0.46, 0.45, 0.43)), hair_fair=(fur, (0.42, 0.29, 0.15)), hair_black=(fur, (0.055, 0.05, 0.052)),
-    armour=(hard, (0.88, 0.90, 0.92)), armour_grey=(hard, (0.46, 0.50, 0.55)), armour_dark=(hard, (0.19, 0.215, 0.245)),
+    armour=(shell, (0.88, 0.90, 0.92)), armour_grey=(shell, (0.46, 0.50, 0.55)), armour_dark=(shell, (0.19, 0.215, 0.245)),
     webbing=(cloth, (0.215, 0.235, 0.26)), webbing_tan=(cloth, (0.45, 0.375, 0.26)), webbing_green=(cloth, (0.24, 0.255, 0.16)), canvas=(cloth, (0.56, 0.475, 0.33)), blanket=(cloth, (0.36, 0.32, 0.27)),
     navy=(cloth, (0.115, 0.165, 0.265)), slate=(cloth, (0.27, 0.32, 0.39)), black_cloth=(cloth, (0.075, 0.078, 0.088)), khaki=(cloth, (0.43, 0.365, 0.235)), wine=(cloth, (0.30, 0.055, 0.075)), cream=(cloth, (0.80, 0.755, 0.655)), scarf=(cloth, (0.55, 0.52, 0.46)),
     plum=(cloth, (0.205, 0.135, 0.215)), felt=(cloth, (0.80, 0.78, 0.74), 0.05, 0.10), wet_rubber=(hard, (0.085, 0.098, 0.105), 0.34),
