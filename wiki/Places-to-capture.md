@@ -31,4 +31,4 @@ Every fort has gates, and most have a gap in the wall. On most coasts the sea li
 
 *A fort at the water*
 
-In the rules of the match you can switch the places off. A race for vents has none.
+In the rules of the match you can switch the places off. A match with vents only has none.

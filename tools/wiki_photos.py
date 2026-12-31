@@ -207,6 +207,8 @@ def main():
         if names and unit["id"] not in names:
             continue
         for kind in kinds:
+            if kind == "battle" and unit["mover"] == "fixed" and not unit["weapon"] and not names:
+                continue
             if "--missing" in options and (OUT / f"{kind}-{unit['id']}.webp").exists():
                 continue
             key = (kind, sort(unit), country(unit)) + ((unit["id"],) if (unit["id"], kind) in own else ())

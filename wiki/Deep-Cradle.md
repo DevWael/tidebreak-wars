@@ -25,6 +25,8 @@ It needs dry ground or sea legs, and a player has only one.
 
 <br clear="right">
 
+![Deep Cradle from near](images/near-deep-cradle.webp)
+
 ## The plan
 
 ![Deep Cradle from the side, the front and above](images/plan-deep-cradle.webp)

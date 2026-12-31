@@ -32,7 +32,7 @@ What a person has written is in `wiki/words/`: `halberd.md` for a unit, `russia.
 
 1. Its row in `data/game/units.csv` is there: the page makes itself.
 2. A text `wiki/words/ID.md` with the sections **What it is**, **How to use it**, **What beats it and what it beats**. Two more can follow: **At low and at high water**, **Good together with**.
-3. `python3 tools/wiki_draw.py ID` for the drawing, `python3 tools/wiki_photos.py ID` for the two photos.
+3. `python3 tools/wiki_draw.py ID` for the drawing, `python3 tools/wiki_photos.py ID` for the two photos. A building without a weapon needs only the one from near.
 4. `python3 tools/wiki.py`
 
 When a number changes in the tables, step 4 alone is enough.

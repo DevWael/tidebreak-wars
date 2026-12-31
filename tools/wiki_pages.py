@@ -244,6 +244,11 @@ def names_in(text):
     return text
 
 
+def fights(unit):
+    """A building without a weapon needs no picture of a battle."""
+    return unit["mover"] != "fixed" or bool(unit["weapon"])
+
+
 def unit_page(unit):
     say, own = SAYS.get(unit["id"], {}), words(unit["id"], [s for s in SECTIONS if not (s in ("At low and at high water", "Good together with") and unit["mover"] == "fixed")])
     guns = [WEAPONS[unit[w]] for w in ("weapon", "weapon2") if unit[w]]
@@ -257,7 +262,7 @@ def unit_page(unit):
         if own.get("Its special ability"):
             out += [own["Its special ability"], ""]
     out += ["<br clear=\"right\">", "", picture(f"near-{unit['id']}.webp", f"{unit['name']} from near"), "", "## The plan", "", picture(f"plan-{unit['id']}.webp", f"{unit['name']} from the side, the front and above"), ""]
-    out += ["## How to use it", "", own.get("How to use it", ""), "", picture(f"battle-{unit['id']}.webp", f"{unit['name']} in battle"), ""]
+    out += ["## How to use it", "", own.get("How to use it", ""), "", picture(f"strike-{unit['id']}.webp", f"{unit['name']} at work") if unit["id"] in POWERS else picture(f"battle-{unit['id']}.webp", f"{unit['name']} in battle", fights(unit)), ""]
     out += ["## What beats it and what it beats", ""]
     if say.get("strong") or say.get("weak"):
         out += ["| Strong against | Weak against |", "| --- | --- |", f"| {say.get('strong', '—')} | {say.get('weak', '—')} |", ""]

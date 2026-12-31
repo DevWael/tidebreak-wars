@@ -10,7 +10,7 @@
 - It hits everybody in the same way.
 - It leaves something: new ground, a new way, and mostly gold. Be there first.
 
-It never comes to a start place, a vent or a house. In the rules of the match there is a switch for it. Survival, missions, the daily challenge and the war for the coast do not have it.
+It never comes to a start place, a vent or a house. In the rules of the match there is a switch for it. Survival, missions, the daily challenge and Conquest do not have it.
 
 ## Coast by coast
 
