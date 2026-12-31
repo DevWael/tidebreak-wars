@@ -147,6 +147,8 @@ public sealed class HouseDoor(Session session, int port = HouseCall.Port) : IDis
     private long _triedAt = -100_000, _second;
     private int _answers;
     public bool IsOpen => _socket != null;
+    /// <summary>What stands as <see cref="Invitation.Id"/> in its answers.</summary>
+    public ulong Id => _id;
 
     /// <summary>To be called in every frame.</summary>
     public void Look(long? clock = null)

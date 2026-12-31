@@ -39,7 +39,8 @@ public enum LandState : byte { Same, Waits, Other }
 /// <param name="Country">Its id, or <see cref="Table.Any"/>.</param>
 /// <param name="Colour">From 0 on, or -1 for chance.</param>
 /// <param name="Start">The start place from 0 on, or -1 for chance.</param>
-public sealed record Chair(ChairKind Kind, int Team, string Country = Table.Any, int Colour = -1, int Start = -1, BotLevel Level = BotLevel.Medium, string Name = "", bool Ready = false, LandState Land = LandState.Same)
+/// <param name="Extra">Of a person: as in <see cref="PlayerSetup"/>. Only the host gives it.</param>
+public sealed record Chair(ChairKind Kind, int Team, string Country = Table.Any, int Colour = -1, int Start = -1, BotLevel Level = BotLevel.Medium, string Name = "", bool Ready = false, LandState Land = LandState.Same, int Extra = 0)
 {
     public bool Plays => Kind is ChairKind.Person or ChairKind.Computer;
 }
@@ -116,7 +117,7 @@ public sealed partial record Table(MatchSetup Frame, Chair[] Chairs, WaveSide? W
             }
             int colour = chair.Colour;
             if (colour < 0) { colour = colours[0]; colours.RemoveAt(0); }
-            all[n] = new PlayerSetup((byte)Array.IndexOf(teams, chair.Team), chair.Kind == ChairKind.Computer ? chair.Level : null, Country: country, Start: chair.Start < 0 ? null : chair.Start, Colour: colour);
+            all[n] = new PlayerSetup((byte)Array.IndexOf(teams, chair.Team), chair.Kind == ChairKind.Computer ? chair.Level : null, Country: country, Start: chair.Start < 0 ? null : chair.Start, Colour: colour, Extra: chair.Kind == ChairKind.Person && Frame.Mode == MatchMode.Bases ? chair.Extra : 0);
         }
         if (Waves == null) return Frame with { Seed = seed, Players = all };
         if (Frame.Isle)
@@ -215,7 +216,7 @@ public static partial class Post
         if (setup.Mission != null) return to.Byte((byte)(setup.Players.FirstOrDefault(p => p.Side != 0)?.Computer ?? BotLevel.Medium));
         to.Long(setup.Seed).Text(NewCoast.OwnCoast.Card(setup.Map)).Byte((byte)setup.Mode).Num(setup.PointsToWin).Num(setup.StartMoney).Yes(setup.MapKnown).Byte((byte)setup.Weapons).Yes(setup.UnlimitedMoney).Byte((byte)setup.Sea).Yes(setup.Landmarks)
             .Byte((byte)setup.Weather).Yes(setup.Boons).Yes(setup.Harbour).Byte((byte)setup.Hour).Yes(setup.Giants).Yes(setup.Wild).Yes(setup.Survival).Yes(setup.Isle).Yes(setup.Shared).Num(setup.Leader).Num(setup.SeaFrom).Num(setup.Players.Length);
-        foreach (PlayerSetup player in setup.Players) to.Byte(player.Side).Num(player.Computer is { } level ? (int)level : -1).Text(player.Country ?? "").Num(player.Start ?? -1).Num(player.Colour ?? -1);
+        foreach (PlayerSetup player in setup.Players) to.Byte(player.Side).Num(player.Computer is { } level ? (int)level : -1).Text(player.Country ?? "").Num(player.Start ?? -1).Num(player.Colour ?? -1).Num(player.Extra);
         return to.PutWar(setup);
     }
 
@@ -253,7 +254,7 @@ public static partial class Post
         var hour = from.One<DayChoice>();
         bool giants = from.Yes(), wild = from.Yes(), survival = from.Yes(), isle = from.Yes(), shared = from.Yes();
         int leader = from.Num(-1, World.MostPlayers - 1), begins = from.Num(0, Tide.Cycle / Tide.TicksPerSecond - 1);
-        if (survival && (harbour || mode != MatchMode.Bases) || shared && !survival || isle && (survival || harbour || mode != MatchMode.Bases || title != NewCoast.SkerryBay.Title)) throw new BadParcelException("Such a match does not exist");
+        if (survival && (harbour || mode != MatchMode.Bases) || shared && (isle || mode != MatchMode.Bases) || isle && (survival || harbour || mode != MatchMode.Bases || title != NewCoast.SkerryBay.Title)) throw new BadParcelException("Such a match does not exist");
         int room = starts == 2 ? 4 : starts;
         var all = new PlayerSetup[from.Num(players ? 2 : 0, players ? room : 0)];
         for (int n = 0; n < all.Length; n++)
@@ -262,8 +263,9 @@ public static partial class Post
             int level = from.Num(-1, (int)BotLevel.Admiral);
             string country = CountryOf(from.Text(20));
             int start = from.Num(-1, starts - 1), colour = from.Num(-1, Table.Colours - 1);
+            int extra = from.Num(0, level < 0 ? PlayerSetup.MostExtra : 0);
             if (start >= 0 && all.Take(n).Any(p => p.Start == start)) throw new BadParcelException("Two have the same place");
-            all[n] = new PlayerSetup(side, level < 0 ? null : (BotLevel)level, Country: country == Table.Any ? throw new BadParcelException("A country is missing") : country, Start: start < 0 ? null : start, Colour: colour < 0 ? null : colour);
+            all[n] = new PlayerSetup(side, level < 0 ? null : (BotLevel)level, Country: country == Table.Any ? throw new BadParcelException("A country is missing") : country, Start: start < 0 ? null : start, Colour: colour < 0 ? null : colour, Extra: extra);
         }
         // Sides are numbered in the order in which they come, without a gap.
         if (players) for (int n = 0, most = -1; n < all.Length; n++) { if (all[n].Side > most + 1) throw new BadParcelException("A side is missing"); most = Math.Max(most, all[n].Side); if (n == all.Length - 1 && most < 1) throw new BadParcelException("Nobody is against them"); }
@@ -278,10 +280,10 @@ public static partial class Post
     private static string CountryOf(string id) => id == Table.Any || Country.Find(id) != null ? id : throw new BadParcelException("There is no such country");
 
     public static Parcel Put(this Parcel to, Chair chair) =>
-        to.Byte((byte)chair.Kind).Num(chair.Team).Text(chair.Country).Num(chair.Colour).Num(chair.Start).Byte((byte)chair.Level).Text(chair.Name).Yes(chair.Ready).Byte((byte)chair.Land);
+        to.Byte((byte)chair.Kind).Num(chair.Team).Text(chair.Country).Num(chair.Colour).Num(chair.Start).Byte((byte)chair.Level).Text(chair.Name).Yes(chair.Ready).Byte((byte)chair.Land).Num(chair.Extra);
 
     public static Chair ReadChair(ref Unpacking from) =>
-        new(from.One<ChairKind>(), from.Num(0, World.MostPlayers - 1), CountryOf(from.Text(20)), from.Num(-1, Table.Colours - 1), from.Num(-1, World.MostPlayers - 1), from.One<BotLevel>(), from.Text(MostName), from.Yes(), from.One<LandState>());
+        new(from.One<ChairKind>(), from.Num(0, World.MostPlayers - 1), CountryOf(from.Text(20)), from.Num(-1, Table.Colours - 1), from.Num(-1, World.MostPlayers - 1), from.One<BotLevel>(), from.Text(MostName), from.Yes(), from.One<LandState>(), from.Num(0, PlayerSetup.MostExtra));
 
     public static Parcel Put(this Parcel to, Table table)
     {
@@ -363,6 +365,8 @@ public static partial class Post
         foreach (int fell in past.FellAt) to.Num(fell);
         to.Num(past.Course.Length);
         foreach (int[] moment in past.Course) foreach (int one in moment) to.Num(one);
+        to.Num(past.Burnt.Length);
+        foreach (int[] place in past.Burnt) foreach (int one in place) to.Num(one);
         return to;
     }
 
@@ -379,6 +383,12 @@ public static partial class Post
             course[m] = new int[wide];
             for (int n = 0; n < wide; n++) course[m][n] = from.Num();
         }
-        return new Past(sunken, course, fell);
+        var burnt = new int[from.Num(0, Past.MostBurnt)][];
+        for (int m = 0; m < burnt.Length; m++)
+        {
+            burnt[m] = new int[Past.OfBurnt];
+            for (int n = 0; n < Past.OfBurnt; n++) burnt[m][n] = from.Num();
+        }
+        return new Past(sunken, course, fell) { Burnt = burnt };
     }
 }

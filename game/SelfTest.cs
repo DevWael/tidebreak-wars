@@ -31,6 +31,8 @@ public partial class SelfTest(Main main) : Node
     public override async void _Ready()
     {
         Started = true;
+        TogetherScreen.Meets = false;
+        TableKept.Path = "";
         OS.AddLogger(_errors);
         // Most computers that run this have no graphics card. A tiny 3D picture is enough to check the game.
         Graphics.Smooth = false;
