@@ -53,10 +53,10 @@ def follow(bones, part, p):
     elif chain == body.SKIRT:
         around = np.degrees(np.arctan2(np.abs(p[:, 0]), p[:, 2]))
         behind, low = step(88, 142, around), p[:, 1] - up < 0.90
-        leg = np.where(p[:, 0] > 0, THIGH_L, THIGH_R)
+        leg = np.where(p[:, 0] > 0, PANEL_L, PANEL_R)
         first[:], second[:], w[:] = leg, TAIL, behind
         middle = (around < 60) & (np.abs(p[:, 0]) < 0.10) & (behind == 0)
-        first[middle], second[middle], w[middle] = THIGH_R, THIGH_L, step(-0.10, 0.10, p[middle, 0])
+        first[middle], second[middle], w[middle] = PANEL_R, PANEL_L, step(-0.10, 0.10, p[middle, 0])
         first[~low], second[~low], w[~low] = HIPS, HIPS, 0
     elif chain == body.CLOAK:
         first[:], second[:], w[:] = CHEST, CAPE, step(1.46, 1.30, p[:, 1] - up)
