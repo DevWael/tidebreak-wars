@@ -181,7 +181,29 @@ What the judge still finds poor, the worst first:
 - Two men of a squad lie or stand in each other (Engineers, Sappers, Exo-Ranger).
 - From 205 m one knows the side now, but not always who it is.
 
-Not seen in a picture yet: men who wave at a tank (in the scene `home` it pushed them aside before), and prints in snow and sand. The lamp on a helmet does not light the ground.
+### The second round (for the version after 0.30)
+
+Another judge, who also did not know which was which, got rows of pictures instead of single ones, or he could not see what men do between two of them. Before is 0.30.
+
+| | Before | Now | Better |
+| --- | --- | --- | --- |
+| Riflemen at rest | 5.5 | 6.5 | now |
+| Conscripts at rest | 5.5 | 7 | now |
+| Stoker at rest | 4.5 | 6.5 | now |
+| Frost Walker at rest | 4.5 | 5.5 | now |
+| Volt Trooper at rest | 4 | 4 | the same |
+| Riflemen set off | 5.5 | 6.5 | now |
+| Conscripts set off | 5.5 | 6.5 | now |
+| 16 kinds from 205 m | 5 | 6 | now |
+
+- **Each man of a squad has something of his own to do** after 1 to 5 s (`Task` in `UnitModels.Rest.cs`): one looks out over the land, one sees to his weapon, one sits down, one smokes. On a coast with snow some stamp their feet.
+- **Specialists live too** (`DrawOwnLife` in `Battle.Rest.cs`): sparks between coils, cold mist, smoke of a chimney, lamps that blink.
+- **They set off one after another,** need half a second until they are at full speed, and lean into the start, the stop and a slope (`Tips`).
+- **From afar the sign of a man grows:** the dish of the Hacker, the hat of the Understudy, the disc of the Mesmer (`Signs` in `UnitModels.Soldiers.cs`).
+
+Repaired after that judge, and judged by nobody yet: seated men hovered up to 14 cm above the ground, the Stoker smoked through his mask, the Volt Trooper did nothing.
+
+Still open: coats stand out like stiff cones when their men run or get up; after one second all run in the same pose; Sappers, Stoker and Frost Walker are small red blots from afar; men who wave at a tank and prints in snow and sand were not seen in a picture; the lamp on a helmet does not light the ground.
 
 ![Before and now](long-run/men-and-shots.jpg)
 
