@@ -244,7 +244,7 @@ internal sealed partial class Referee
     {
         if (Setup != null || Table.Missing != null || !HasBoth) return false;
         if (Table.Race != null) return StartRace(seed, now);
-        Setup = Seated(Deal(seed, out int[] players));
+        Setup = Seated(Deal(seed, out int[] players)).ForFriends();
         SeatWatchers(players);
         foreach (Member member in _members) (member.Player, member.Presence, member.AwaySince) = (players[member.Chair], Presence.Loading, now);
         foreach (Member member in _members) Begin(member, false);

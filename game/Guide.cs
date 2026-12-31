@@ -41,6 +41,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         (Bottom, Rebuild, Sign) = (0, null, null);
         if (now.Wave?.Shared != null) { _hint = null; if (now.Wave.Shared.Down[Battle.Player]) return; if (Battle.Base is { LacksCommand: false }) return; } // friends who play together know the game
         if (now.Isle is { Homeless.Length: > 1 } isle && isle.Homeless[Battle.Player]) { _hint = null; return; } // nothing of his can build it: only a friend can help
+        if (now.FriendOf(Battle.Player) is { Down: true }) { _hint = null; return; } // the same
         if (Battle.Base is { LacksCommand: true } lost && now.Winner < 0) { _hint = null; PaintRebuild(lost); return; }
         if (Battle.Mission != null || now.Isle != null || Battle.Base is not { } own || !Settings.Has(Habit.Hints) && Clock > _byeUntil) { _hint = null; return; }
         if (Clock - _asked > 0.25) { _asked = Clock; _hint = Think(now, own); }
