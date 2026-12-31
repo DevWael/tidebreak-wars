@@ -139,7 +139,7 @@ public partial class Battle
                 {
                     float way = (lamp + 0.5f) / lamps * (2 * wide + 2 * deep); // half of the way around
                     Vector3 at = way < wide ? new(way, 0, -deep) : way < wide + 2 * deep ? new(wide, 0, -deep + way - wide) : new(wide - (way - wide - 2 * deep), 0, deep);
-                    _effects.Glow(place + turn * new Vector3(at.X * side, 0.7f, at.Z), 1.05f, LockOf * 1.5f, 1.7f - age);
+                    _effects.Glow(place + turn * new Vector3(at.X * side, 0.6f, at.Z), Math.Clamp(_zoom / 200, 0.4f, 1.1f), LockOf * 1.5f, 1.7f - age);
                 }
         }
     }

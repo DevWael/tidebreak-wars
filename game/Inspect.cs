@@ -185,6 +185,8 @@ public partial class Inspect(Main main, string folder) : Node
             _battle.Cameraman = far == 0 ? null : Hold;
             if (far == 0) _battle.LookFrom(new Vector2(at().X, at().Z), High, 0);
         }
+        // So old it is in the time of the rules: on a slow computer they lag behind the pictures.
+        async Task Old(float seconds) { while (World.Tick - World.Born[one] < seconds * Tide.TicksPerSecond) await Frame(); }
         async Task Shot(string name) => await Take($"{type.Id}-{name}");
 
         // The camera stands beside the sun, and its front points past the camera. So the light falls on what one sees, and behind it lies in the shade of the evening.
@@ -193,10 +195,11 @@ public partial class Inspect(Main main, string folder) : Node
         await Frame();
         if (still && ground == "grass")
         {
-            await Wait(BuildingModels.SpanOf(type) * 0.36f); await Shot("go-1");
-            await Wait(BuildingModels.SpanOf(type) * 0.30f); await Shot("go-2");
+            await Old(BuildingModels.SpanOf(type) * 0.36f); await Shot("go-1");
+            await Old(BuildingModels.SpanOf(type) * 0.66f); await Shot("go-2");
         }
-        await Wait(still ? 3 : type.Dives > 0 ? 5 : 1.2f); // a submarine first goes down to where it lies
+        if (still) await Old(7.5f); // it stands and its dust is gone
+        else await Wait(type.Dives > 0 ? 5 : 1.2f); // a submarine first goes down to where it lies
         if (ground != "grass") { await Shot(ground); await Remove(one); return; }
         await Shot("front");
         See(behind, 24); await Frame(); await Shot("behind");
