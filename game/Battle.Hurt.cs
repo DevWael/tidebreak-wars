@@ -35,13 +35,14 @@ public partial class Battle
         }
         if (health >= 0.72f || Now.Depths[i] == Depth.Under) return;
         float amount = health >= 0.46f ? 0.06f + 0.4f * (0.72f - health) : health >= 0.24f ? 0.30f + 0.7f * (0.46f - health) : 0.62f + 0.9f * (0.24f - health);
-        Vector3 spot = UnitModels.SmokeOf(type);
-        _effects.Burn(_units.PlaceOn(i, spot), amount, delta, wide);
+        Vector3 spot = UnitModels.SmokeOf(type), going = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i] ? (Now.Place[i] - _before.Place[i]) * Tide.TicksPerSecond : default;
+        if (going.Length() > 60) going = default;
+        _effects.Burn(_units.PlaceOn(i, spot), amount, delta, wide, going);
         // A long hull burns in more places the less is left of it.
         int more = (health < 0.46f ? 1 : 0) + (health < 0.24f ? 1 : 0);
         if (reach < 5.5f && health >= 0.24f) return;
         for (int n = 0; n < (reach < 5.5f ? 1 : more); n++)
-            _effects.Burn(_units.PlaceOn(i, spot + new Vector3((n == 0 ? 0.25f : -0.2f) * wide, -0.3f, (n == 0 ? 1 : -1) * reach * 0.42f * (spot.Z > 0 ? -1 : 1))), amount * (reach < 5.5f ? 0.6f : 0.85f), delta, wide * 0.85f);
+            _effects.Burn(_units.PlaceOn(i, spot + new Vector3((n == 0 ? 0.25f : -0.2f) * wide, -0.3f, (n == 0 ? 1 : -1) * reach * 0.42f * (spot.Z > 0 ? -1 : 1))), amount * (reach < 5.5f ? 0.6f : 0.85f), delta, wide * 0.85f, going);
     }
 
     /// <summary>How large the blast is with which a vehicle goes. Small things stay small.</summary>

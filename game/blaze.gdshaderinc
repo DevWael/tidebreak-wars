@@ -20,11 +20,17 @@ float inside(vec2 p) { vec2 rim = smoothstep(1.0, 0.72, abs(p)); return rim.x * 
 
 // White heart, yellow, orange, and a rim of deep red that goes out in black.
 vec3 burning(float heat) {
-	vec3 light = vec3(0.62, 0.034, 0.002) * smoothstep(0.07, 0.24, heat);
-	light = mix(light, vec3(1.75, 0.36, 0.022), smoothstep(0.17, 0.36, heat));
+	vec3 light = vec3(0.30, 0.020, 0.002) * smoothstep(0.08, 0.22, heat);
+	light = mix(light, vec3(1.60, 0.37, 0.024), smoothstep(0.17, 0.34, heat));
 	light = mix(light, vec3(2.5, 1.12, 0.17), smoothstep(0.33, 0.56, heat));
 	return mix(light, vec3(3.3, 2.5, 1.35), smoothstep(0.58, 0.90, heat));
 }
+
+// How hot one point of a blast looks: what lies in the folds goes out first, so there is dark smoke between the last fire.
+float heat_of(vec4 gas) { return gas.r * mix(0.62 + 0.55 * gas.r, 1.38, smoothstep(0.25, 0.85, 0.5 * gas.a + 0.5 * gas.b)); }
+
+// Pale smoke is dust: it has soft edges and little shade, or it would look like balls of cotton. 0 for soot, 1 for dust.
+float dusty(vec3 colour) { return smoothstep(0.07, 0.30, dot(colour, vec3(0.3, 0.6, 0.1))); }
 
 // How much light falls on smoke. Way is where the sun is, seen in the picture.
 float lit_from(vec4 gas, vec2 way) {

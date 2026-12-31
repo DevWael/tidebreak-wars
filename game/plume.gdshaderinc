@@ -54,7 +54,7 @@ void vertex() {
 			if (fast > 0.5) { s = -flies.x / fast; c = flies.y / fast; }
 		}
 		vec2 corner = (VERTEX.xy + vec2(0.0, flame ? 0.86 : blast ? 0.30 : 0.0)) * stretch;
-		at.xy += vec2(c * corner.x - s * corner.y, s * corner.x + c * corner.y) * size;
+		at.xy += vec2(c * corner.x - s * corner.y, s * corner.x + c * corner.y) * size * (puff.x > 1.5 && puff.x < 2.5 ? mix(vec2(1.0), vec2(1.45, 0.85), dusty(paint.rgb)) : vec2(1.0)); // dust lies wide and flat
 		// Nearer to the eye by its own size, at the same point of the screen, or the ground would cut it in half.
 		at *= 1.0 - min(size * 1.05, 0.6 * length(at)) / length(at);
 		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy;
