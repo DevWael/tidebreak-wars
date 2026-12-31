@@ -79,7 +79,8 @@ internal sealed partial class SavePicture(int wide, int high, int mostBytes) : S
     public static Texture2D? Read(byte[] packed, int wide = Wide, int high = High)
     {
         if (packed.Length < 30 || !packed.AsSpan(8, 8).SequenceEqual("WEBPVP8 "u8) || (BitConverter.ToUInt16(packed, 26), BitConverter.ToUInt16(packed, 28)) != (wide, high)) return null;
-        using var image = new Image();
-        return image.LoadWebpFromBuffer(packed) == Error.Ok ? Handed.Texture(image) : null;
+        var image = new Image();
+        try { return image.LoadWebpFromBuffer(packed) == Error.Ok ? Handed.Texture(image) : null; }
+        finally { Handed.Leave(image); } // the picture of a victory is opened beside the drawing
     }
 }
