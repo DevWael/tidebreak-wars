@@ -245,7 +245,7 @@ public sealed partial class Match
         }
         if (count == 0) { player.Charge = 0; return; }
         if (player.Charge >= ChargeNeeded(p) || IsHeld(p)) return;
-        if (player.Charge == ChargeNeeded(p) - 1 && player.Strikes == 0 && World.Tick < FirstStrikeAt) return;
+        if (player.Charge == ChargeNeeded(p) - 1 && player.Strikes == 0 && World.Tick + 1 < FirstStrikeAt) return;
         if (++player.Charge == ChargeNeeded(p)) Tell(EventKind.PowerReady, p, World.Type[PowersOf(p).First()]);
     }
 
