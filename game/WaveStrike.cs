@@ -20,7 +20,7 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
     private ShaderMaterial? _water;
     private MeshInstance3D? _wave;
     private WaveDrift? _drift;
-    private float _spray;
+    private float _spray, _thrown = -1;
 
     /// <summary>Fine at the front and coarse behind it. x is along the way, z from -1 to 1 across.</summary>
     private static ArrayMesh MakeSheet()
@@ -65,6 +65,20 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         _water.Tell("level", at.Level);
         _water.Tell("height", high);
         _water.Tell("thin", Mathf.SmoothStep(lasts + Drains * 0.4f, lasts + Drains, since));
+        // As long as it has force it throws itself up along all of its front, as high as a tower, every few metres anew.
+        if (since > 0 && since < lasts && !over && run > _thrown + 7)
+        {
+            if (_thrown < 0) Shock.Send(from, 0.4f, hot: false);
+            _thrown = run;
+            float half = power.Outer / 1000f;
+            for (int n = 0; n < 6; n++)
+            {
+                float across = half * ((n + 0.15f + 0.7f * GD.Randf()) / 3 - 1);
+                if (run > _stops[Math.Clamp((int)((across / half + 1) / 2 * Columns), 0, Columns - 1)]) continue;
+                Vector3 place = from + way * (run + 2) + side * across;
+                Plumes.Column(place with { Y = Math.Max(Terrain.Land.HeightAt(place.X, place.Z), at.Level) + high * 0.6f }, 3.4f + 2.6f * GD.Randf(), 0.25f * GD.Randf());
+            }
+        }
         if (since > -1.5f && since < lasts) Break(from, way, side, power.Outer / 1000f, run, high, at);
         Vector3 front = from + way * run;
         if (since > 0 && !over) Soak(from, way, side, power.Outer / 1000f, run, at);
