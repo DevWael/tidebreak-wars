@@ -19,6 +19,7 @@ uniform sampler2D moves : filter_linear, repeat_disable;
 uniform vec3 plain : source_color = vec3(0.56, 0.60, 0.65); // his cloth when he stands for no country
 uniform vec4 sign_ = vec4(0.30, 0.42, 0.0, 0.0); // how much larger is seen from afar: his head, what he holds, what stands on his back. The last: 1, what turns belongs to what he holds; 2, all that he carries on his back grows and not only what stands above it
 uniform float dark_below; // from the usual height the coat of the Soviet Union is one broad dark block below the belt, and legs of NATO stay pale
+uniform float own_head; // 1: from the usual height his head keeps its own colour, because it tells what he is: a white helmet, a yellow one, a tall black hat. A judge found the others easier to know in the colour of the side
 uniform float warm; // how much of that is left under the coat of a country
 
 varying flat vec3 team;
@@ -35,7 +36,7 @@ varying flat vec2 two; // two numbers in one, because a shader has room for 32
 #define open_sky two.y // how much of the sky his place sees: light_around.gdshaderinc
 varying vec3 body;   // the place on the model, before anything moves
 varying vec3 facing; // and the direction it faces
-varying flat float head; // 1 on his head: from the usual height it keeps its own colour, so that a white helmet, a yellow one and a hood of leaves are three kinds of men
+varying flat float head; // 1 on a head that keeps its own colour: own_head
 varying flat float close; // 1 so near that one sees of what his cloth is woven
 
 vec3 rotated(vec3 v, vec4 q) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
@@ -65,7 +66,7 @@ void vertex() {
 	float code = floor(UV2.y + 0.02), weight = clamp((UV2.y - code) / 0.9, 0.0, 1.0);
 	float has = floor(code / 8.0);
 	stuff = code - 8.0 * has;
-	head = first > 2.5 && first < 3.5 ? 1.0 : 0.0;
+	head = first > 2.5 && first < 3.5 ? own_head : 0.0;
 	body = VERTEX;
 	facing = NORMAL;
 	team = COLOR.rgb;
@@ -136,7 +137,7 @@ void vertex() {
 	if (has > 7.5) { if (abs(man - 2.0) > 0.5 || !(has < 17.5 ? abs(country - (has - 8.0)) < 0.5 : has < 18.5 ? country > 4.5 : country < 5.5 || country > 9.5)) at = vec3(0.0, -4.0, 0.0); }
 	else if (has > 0.5 && !(has < 3.5 ? abs(has - man) < 0.5 : has < 4.5 ? man > 1.5 : has < 5.5 ? abs(man - 2.0) > 0.5 : has < 6.5 ? man < 1.5 || man > 3.5 : man > 3.5)) at = vec3(0.0, -4.0, 0.0);
 	NORMAL = normalize(normal);
-	VERTEX = at * (1.0 + 0.25 * high + 0.14 * far) + NORMAL * (0.026 * high + 0.045 * far); // from the normal height he is a little taller and stouter, or he would be a thin line
+	VERTEX = at * (1.0 + 0.15 * high + 0.14 * far) + NORMAL * (0.022 * high + 0.045 * far); // from the normal height he is a little taller and stouter, or he would be a thin line
 	if (IN_SHADOW_PASS) VERTEX -= NORMAL * 0.030; // what throws his shade is slimmer than he is, or it would lie in dots on his face
 	TANGENT = normalize(along);
 	BINORMAL = normalize(cross(NORMAL, TANGENT)) * hand;
