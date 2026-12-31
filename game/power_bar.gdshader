@@ -1,6 +1,6 @@
 shader_type canvas_item;
 #include "res://flat_light.gdshaderinc"
-// The upright bar of the power at the edge of the build menu: a glass tube in a housing of steel, docs/power-bar.md. All shares count from the foot of the glass, 1 is its upper end.
+// The upright bar of the power at the side of the small map: a glass tube in a housing of steel, docs/power-bar.md. All shares count from the foot of the glass, 1 is its upper end.
 uniform vec2 size = vec2(29.0, 440.0);
 uniform float made = 0.5;      // what the plants give
 uniform float used = 0.3;      // what the buildings take
@@ -102,7 +102,7 @@ void fragment() {
 
 	// The glass is broken: two jagged lines, and the spark between them.
 	if (dark > 0.0) {
-		float wave = abs(fract(at.x / 6.0 + 0.2) - 0.5) * 9.0 + (at.x - MIDDLE) * 0.45, middle = min(y_mark + 44.0, FOOT + long_ - 24.0);
+		float wave = abs(fract(at.x / 6.0 + 0.2) - 0.5) * 9.0 + (at.x - MIDDLE) * 0.45, middle = min(y_mark + 36.0, FOOT + long_ - 16.0);
 		float one = y - middle - wave, two = y - middle + 13.0 - wave * 0.6 + (at.x - MIDDLE) * 0.8;
 		float broken = in_(abs(one) * 0.6 - 0.7) + in_(abs(two) * 0.6 - 0.5), hole = step(one, 0.0) * step(0.0, two);
 		glass = mix(glass, vec3(0.0, 0.004, 0.008), dark * hole * 0.9);
