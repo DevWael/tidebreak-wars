@@ -82,6 +82,7 @@ public sealed partial class Dressing : Node3D
     internal int Hands => _crews.Sum(c => c.Count);
 
     public static bool Has(string model) => Outfits.ContainsKey(model);
+    public static bool HasLamps(string model) => Outfits.TryGetValue(model, out Outfit? one) && one.Lamps != null;
 
     /// <summary>Puts on what a model wears. Call it for each that is drawn.</summary>
     /// <param name="who">Its number, so that no two crews do the same at the same time.</param>
