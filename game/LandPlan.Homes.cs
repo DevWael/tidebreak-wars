@@ -271,7 +271,7 @@ public sealed partial class LandPlan
             Vector2 down = Down(at);
             float turn = Mathf.Atan2(down.X, down.Y);
             if (high is > 2.0f and < 2.9f && Chance(0.5f)) Low("drift", turn + Any(-0.4f, 0.4f), Any(0.7f, 1.2f), 1.6f);
-            else if (high < 1.5f && Chance(0.05f)) for (int k = 0; k < 4; k++) { Add("stakes", at + down * (k * 6.2f), turn + Mathf.Pi / 2, 1.05f); Take(at + down * (k * 6.2f), 3); }
+            else if (high < 1.5f && Chance(0.03f)) for (int k = 0; k < 4; k++) { Add("stakes", at + down * (k * 6.2f), turn + Mathf.Pi / 2, 1.05f); Take(at + down * (k * 6.2f), 3); }
             else if (hulls < 5 && high is > 0.7f and < 1.7f && Chance(0.10f) && Homes.All(h => (h.Place - at).Length() > 60)) { Low("ribs", Any(0, 6), 1.2f, 4); hulls++; }
             else if (Chance(0.13f)) Low("stones", Any(0, 6), Any(0.6f, 1.2f), 1.4f);
 
@@ -305,14 +305,14 @@ public sealed partial class LandPlan
     private void OldWar()
     {
         int pillboxes = 0, guns = 0, rows = 0;
-        for (int n = 0; n < 6000 && (pillboxes < 4 || guns < 4 || rows < 5); n++)
+        for (int n = 0; n < 6000 && (pillboxes < 4 || guns < 4 || rows < 3); n++)
         {
             Vector2 at = new(Any(10, _land.MapWide - 10), Any(10, _land.MapHigh - 10));
             int c = At(at);
             if (_taken[c] || Homes.Any(h => (h.Place - at).Length() < 30)) continue;
             if (pillboxes < 4 && _ground[c] > Dry + 0.5f && _sea[c] is > 2 and < 9 && Set("pillbox", at, Any(0, 6), 3.4f)) pillboxes++;
             else if (guns < 4 && _ground[c] > Dry + 0.5f && _free[c] && _road[c] > 5 && Set("oldgun", at, Any(0, 6), 2.4f, 1.15f)) guns++;
-            else if (rows < 5 && _ground[c] is > 0.9f and < 2.2f && _kind[c] == "sand")
+            else if (rows < 3 && _ground[c] is > 0.9f and < 2.2f && _kind[c] == "sand")
             {
                 rows++;
                 Vector2 way = Vector2.FromAngle(Any(0, Mathf.Tau));
