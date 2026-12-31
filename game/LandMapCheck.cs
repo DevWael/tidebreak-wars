@@ -18,6 +18,7 @@ public static class LandMapCheck
             GD.Print($"{one.Title}: {Stopwatch.GetElapsedTime(start).TotalMilliseconds:F0} ms, {plan.Fields.Count} fields, {plan.Homes.Count} homes, {plan.Wires.Count} wires, {plan.Things.Count} things: {string.Join(", ", plan.Things.GroupBy(t => t.Shape).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}"))}");
             GD.Print($"     {string.Join(", ", plan.Fields.GroupBy(f => f.Crop).Select(g => $"{g.Key} {g.Count()}"))}; homes {string.Join(", ", plan.Homes.GroupBy(h => h.Shape).Select(g => $"{g.Key} {g.Count()}"))}");
             foreach (var v in plan.Homes.GroupBy(h => h.Village).OrderByDescending(v => v.Count()).Take(5)) GD.Print($"     village of {v.Count()} at {v.Average(h => h.Place.X):F0}, {v.Average(h => h.Place.Y):F0}");
+            if (only != null) GD.Print($"     ground inside the map: {plan.Grounds()}"); // no text
             using Image picture = Image.CreateEmpty(land.MapWide, land.MapHigh, false, Image.Format.Rgb8);
             for (int y = 0; y < land.MapHigh; y++)
                 for (int x = 0; x < land.MapWide; x++)

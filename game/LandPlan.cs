@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>What lies on a field. The numbers are those of ground_fields.gdshaderinc.</summary>
-public enum Crop : byte { None, Ploughed, Wheat, Stubble, Hay, Young, Greens, Paddy, Rice, RiceGold, Salt, Rape, Pasture, Orchard }
+public enum Crop : byte { None, Ploughed, Wheat, Stubble, Hay, Young, Greens, Paddy, Rice, RiceGold, Salt, Rape, Pasture, Orchard, Clover, Cane }
 
 /// <summary>
 /// The land that people have made: fields and what stands between them, gardens and yards, poles along the ways, boats on the beach, what lies under
@@ -63,6 +63,7 @@ public sealed partial class LandPlan
         Sow();
         Border();
         Settle();
+        Bank();
         Line();
         Cross();
         Shore();
@@ -112,14 +113,16 @@ public sealed partial class LandPlan
             {
                 int c = z * _wide + x;
                 float high = _ground[c];
-                if (high < Dry + 0.45f || !IsGreen(_kind[c]) || _road[c] < 2 || thick[c] < 2) continue;
+                // Black earth is farmed although the river comes over it: that is why it is black.
+                bool farm = _kind[c] == "farm" || _style.Nile && _kind[c] == "grove"; // clover grows under date palms too
+                if (high < (farm ? 0.5f : Dry + 0.45f) || !farm && !IsGreen(_kind[c]) || _style.Nile && _kind[c] is not ("farm" or "grove" or "grass" or "field" or "meadow") || _road[c] < 2 || thick[c] < 2 && !(farm && _style.Nile)) continue;
                 if (Math.Abs(_ground[c + 2] - _ground[c - 2]) + Math.Abs(_ground[c + 2 * _wide] - _ground[c - 2 * _wide]) > 2.3f) continue;
                 // On dunes only the hollows are tilled: the crest is dry.
                 if (_style.Dry && high > 0.35f + (_ground[Math.Max(c - 7, 0)] + _ground[Math.Min(c + 7, _ground.Length - 1)] + _ground[Math.Max(c - 7 * _wide, 0)] + _ground[Math.Min(c + 7 * _wide, _ground.Length - 1)]) / 4) continue;
                 // What the picture shows bare is no field, whatever the rules call it.
                 int point = (z * Cell * _land.Wide + x * Cell) * 4, green = 0;
                 for (int n = 0; n < 8; n++) if (_land.Palette[n] is 1 or 7 or 6 or 8 or 12 or 15) green += share[n / 4][point + n % 4];
-                _free[c] = green > 120;
+                _free[c] = farm || green > 120;
             }
         });
         foreach (StartPlace start in _plan.Starts) Clear(start.Land, BaseOf(start));
@@ -140,6 +143,10 @@ public sealed partial class LandPlan
                 for (float x = -reach; x <= reach; x += Cell) if (x * x + z * z < reach * reach) _taken[At(middle.X + x, middle.Y + z)] = _kept[At(middle.X + x, middle.Y + z)] = true;
         }
     }
+
+    /// <summary>Development only: how much of each ground there is, by its height.</summary>
+    internal string Grounds() => string.Join(", ", Enumerable.Range(0, _kind.Length).Where(c => Middle(c) is var at && at.X > 0 && at.Y > 0 && at.X < _land.MapWide && at.Y < _land.MapHigh && _ground[c] > 0.2f)
+        .GroupBy(c => (_kind[c], Height: MathF.Floor(_ground[c] * 2) / 2)).Where(g => g.Count() > 60).OrderBy(g => g.Key).Select(g => $"{g.Key.Item1} {g.Key.Height}: {g.Count()}"));
 
     private readonly List<(Vector2 Middle, float Reach)> _towns = []; // behind walls: streets and houses, no fields
     private bool InTown(Vector2 at) => _towns.Exists(t => (t.Middle - at).LengthSquared() < t.Reach * t.Reach);
@@ -241,7 +248,7 @@ public sealed partial class LandPlan
                     near = Math.Min(near, Math.Abs(t - at));
                 }
                 _edge[c] = Math.Min(Math.Min(near * tall, (second - first) / 2), shut[c] * Cell - 1.2f) - _style.Strip / 2;
-                key[c] = ((((long)best * 4096 + j + 2048) * 4096 + (int)i + 2048) * 8 + k) * 2 + (lies ? 1 : 0);
+                key[c] = ((((long)best * 4096 + j + 2048) * 4096 + (int)i + 2048) * 32 + k) * 2 + (lies ? 1 : 0);
             }
         });
         // Which of them are large enough, and what grows there.
@@ -251,12 +258,13 @@ public sealed partial class LandPlan
         foreach ((long of, (int cells, Vector2 sum, float deep)) in pieces.OrderBy(p => p.Key))
         {
             float area = cells * Cell * Cell;
-            if (area < _style.Least * _style.Least || area > 30 * deep * deep) continue; // too small, or what is left between other things and has no shape
+            if (area < _style.Least * _style.Least || area > 30 * deep * deep && !_style.Nile) continue; // too small, or what is left between other things and has no shape
             Vector2 middle = sum / cells;
             float home = Homes.Count == 0 ? 300 : Homes.Min(h => (h.Place - middle).Length()), high = _land.HeightAt(middle.X, middle.Y);
+            if (_style.Dry && home > 70 && _kind[At(middle)] is "desert" or "dune") continue; // green is only where somebody brings water
             // Far from every house, high up and on the capes it stays open.
             if (_dice.NextSingle() > _style.Tilled + (home < 110 ? 0.25f : 0) - 0.0011f * Math.Max(0, home - 160) - 0.035f * Math.Max(0, high - 9)) continue;
-            (Vector2 _, Vector2 along, _) = sites[(int)(of / 2 / 8 / 4096 / 4096)];
+            (Vector2 _, Vector2 along, _) = sites[(int)(of / 2 / 32 / 4096 / 4096)];
             float turn = Mathf.PosMod(Mathf.Atan2(along.Y, along.X) + ((of & 1) == 1 ? 0 : Mathf.Pi / 2), Mathf.Pi);
             Fields.Add(new Field(_style.Choose(_dice.NextSingle(), home, area, ToBase(middle) < Calm), middle, turn, area, _dice.NextSingle()));
             numbers[of] = (short)Fields.Count;
@@ -316,6 +324,12 @@ public sealed partial class LandPlan
                     int x = Mathf.FloorToInt(at.X / 6), z = Mathf.FloorToInt(at.Y / 6);
                     if (!_borders.TryGetValue((x, z), out var list)) _borders[(x, z)] = list = [];
                     list.Add(at);
+                    if (with == "palms")
+                    {
+                        // Date palms along the water, on one side of a field.
+                        if (side == 1 && n < 14 && n % 2 == 0 && _road[cell] > 2 && _ground[cell] > 0.5f && new Landscape.Thing("palm", at.X + Any(-0.7f, 0.7f), at.Y + Any(-0.7f, 0.7f), Any(0.75f, 1.1f), Any(0, 6), 0.2f) is var palm) chain.Add(() => Trees.Add(palm));
+                        continue;
+                    }
                     if (!_free[cell] && _road[cell] < 2 || _ground[cell] < Dry + 0.1f) continue;
                     bool gate = !gates[number] && n > 1 && _road[cell] < 9;
                     if (gate) gates[number] = true;
