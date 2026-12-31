@@ -82,6 +82,31 @@ public class ThoughtTests
         Assert.True(with >= 6 && with >= without * 2, $"{with} batteries with it and {without} without");
     }
 
+    /// <summary>On a large coast nothing that is finished waits long for its ground, with ordinary money too.</summary>
+    [Fact]
+    public void Finished_buildings_do_not_wait_for_each_other()
+    {
+        int with = Waits(Thought.All), without = Waits(Thought.All & ~Thought.Places);
+        Assert.True(with * 2 < without, $"{with} seconds with it and {without} without");
+    }
+
+    /// <summary>Seconds that finished buildings waited for their ground in twelve minutes, all together.</summary>
+    private static int Waits(Thought thoughts)
+    {
+        int waited = 0;
+        for (ulong seed = 5; seed < 8; seed++)
+        {
+            var match = new Match(MatchSetup.Bases(seed, BotLevel.Admiral).With("germany", "russia") with { Map = "Storm Coast", Sea = SeaSpeed.Slow });
+            for (int p = 0; p < 2; p++) if (match.BuilderOf(p) is { } builder) Set(builder, "_thoughts", thoughts);
+            while (match.World.Tick < 12 * 60 * Tide.TicksPerSecond && match.Winner < 0)
+            {
+                match.Step();
+                if (match.World.Tick % Tide.TicksPerSecond == 0) waited += match.Players.Sum(p => p.Queue.Count(j => j.Ready));
+            }
+        }
+        return waited;
+    }
+
     private static int Batteries(Thought thoughts)
     {
         var match = new Match(MatchSetup.Bases(5, BotLevel.Admiral).With("germany", "russia") with { Map = Map.PracticeBases, MapKnown = true, UnlimitedMoney = true });
