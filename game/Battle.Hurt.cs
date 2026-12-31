@@ -63,7 +63,7 @@ public partial class Battle
     private void BurnOut(Vector3 heart, Vector3 along, float size, bool crowd)
     {
         // Some burn high, and some only smoulder.
-        float luck = _plumes.Any(0, 1), lasts = crowd ? 6 : 14 + 9 * _plumes.Any(0, 1), high = luck < 0.3f ? 0.62f : _plumes.Any(0.85f, 1.25f);
+        float luck = _plumes.Any(0, 1), lasts = crowd ? 5 : 14 + 9 * _plumes.Any(0, 1), high = luck < 0.3f ? 0.62f : _plumes.Any(0.85f, 1.25f);
         _plumes.Fire(heart + Vector3.Up * 0.7f, 1.6f * size * high, lasts, 0, 0.3f);
         _plumes.Fire(heart + along * 1.7f * size * _plumes.Any(0.5f, 1.2f) + Vector3.Up * 0.4f, _plumes.Any(0.6f, 0.95f) * size, lasts * 0.7f, 0, 0.5f);
         if (!crowd) _plumes.Fire(heart - along * 1.8f * size * _plumes.Any(0.4f, 1.2f) + Vector3.Up * 0.4f, _plumes.Any(0.35f, 0.7f) * size, lasts * 0.5f, 0, 0.8f);
@@ -71,12 +71,26 @@ public partial class Battle
     }
 
     /// <summary>A soldier is lost: a puff of dust where he stood, his helmet flies on its own, and who burnt leaves a black spot.</summary>
-    private void GoesDown(Vector3 place, Vector3 way, Color side, bool burnt)
+    private void GoesDown(Vector3 place, Vector3 way, bool burnt, bool zapped)
     {
         if (!OnScreen(place)) return;
-        _effects.ManDown(place, way != default, burnt);
+        _effects.ManDown(place, way != default, burnt, zapped);
         if (way != default) _plumes.Shards(Plumes.Form.Lump, place + Vector3.Up * 1.7f, 0.1f, 5, 1, new Color(0.17f, 0.18f, 0.14f), 0.5f, stays: 9); // steel, never the red of a side: that would look like blood
         if (burnt) { _terrain.Trails.Stain(place, 2.6f, false, 255); Scars.Burn(place, 1.9f, 25); }
+    }
+
+    private readonly float[] _shieldWas = new float[Snapshot.Capacity];
+
+    /// <summary>The shield of a giant is used up: its skin falls down in pieces of light.</summary>
+    private void ShieldBreaks(Vector3 place)
+    {
+        if (_sounds.Voices.Rehearses) return;
+        _effects.Glow(place + Vector3.Up * 20, 40, new Color(0.35f, 0.65f, 1f), 0.4f);
+        for (int n = 0; n < 26; n++)
+        {
+            float round = n * 2.4f, high = _plumes.Any(0.05f, 0.95f), wide = 26 * Mathf.Sqrt(1 - high * high);
+            _plumes.Shards(Plumes.Form.Plate, place + new Vector3(Mathf.Sin(round) * wide, high * 60, Mathf.Cos(round) * wide), 1.5f, 5, 1, new Color(0.35f, 0.62f, 0.85f), 2.6f, stays: 1.5f);
+        }
     }
 
     /// <summary>For pictures.</summary>

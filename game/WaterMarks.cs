@@ -133,7 +133,7 @@ public sealed partial class WaterMarks : Node3D
                 if (!Wet(place)) continue;
                 place.Y = level;
                 float wide = size * (0.45f + 0.55f * strength);
-                _glows.Add((place, wide * 4.6f, strength));
+                _glows.Add((place, wide * 3.6f, strength * 0.55f)); // more, and the sea looks like burning land
                 for (int n = 0; n < 1 + Step; n++)
                 {
                     float angle = seed * 40 + n * 2.1f;
