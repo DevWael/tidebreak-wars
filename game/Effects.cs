@@ -129,9 +129,22 @@ public partial class Effects : Node3D
         float mild = 1 / Math.Max(1, size); // a great one is large, not blinding
         Glares(Glare.Ball, place + Vector3.Up * 1.5f, 5.5f * Mathf.Sqrt(size), WhiteHot * mild, life: 0.11f);
         Lights(place, 13 * size, 0.55f, new Color(1.0f, 0.42f, 0.10f) * 0.75f * mild);
-        Blow(place + Vector3.Up * 0.8f, 7.0f * size, 1.7f + 0.4f * size, 0.45f, 0, Vector3.Up * 2.5f * size);
-        Blow(place + Around(1.0f * size) + Vector3.Up * 3.0f * size, 5.4f * size, 2.1f + 0.4f * size, 0.75f, 0.09f, Vector3.Up * 9 * size);
-        Blow(place + Around(0.6f * size) + Vector3.Up * 5.5f * size, 4.4f * size, 2.2f + 0.4f * size, 0.7f, 0.20f, Vector3.Up * 13 * size);
+        // No two are alike: most rise, some roll away over the ground to one side, some shoot up in a jet that leans. The size and the pace differ too.
+        float luck = _random.NextSingle(), wide = size * Any(0.84f, 1.22f), slow = Any(0.85f, 1.3f), round = Any(0, Mathf.Tau);
+        var side = new Vector3(Mathf.Cos(round), 0, Mathf.Sin(round));
+        Blow(place + Vector3.Up * 0.8f, 7.0f * wide, (1.7f + 0.4f * size) * slow, 0.45f, 0, Vector3.Up * 2.5f * wide);
+        if (luck < 0.24f)
+        {
+            Blow(place + side * 2.4f * wide + Vector3.Up * 1.4f, 5.6f * wide, (1.9f + 0.4f * size) * slow, 0.7f, Any(0.05f, 0.14f), side * 9 * wide + Vector3.Up * 4);
+            Blow(place - side * 2.0f * wide + Vector3.Up * 2.0f, 4.2f * wide, (1.7f + 0.4f * size) * slow, 0.7f, Any(0.16f, 0.45f), side * -6 * wide + Vector3.Up * 6);
+        }
+        else
+        {
+            float jet = luck < 0.46f ? 1 : 0;
+            Vector3 up = (Vector3.Up + side * (0.12f + 0.38f * jet)) * wide;
+            Blow(place + up * 3.0f, (5.4f - 1.1f * jet) * wide, (2.1f + 0.4f * size) * slow, 0.75f, 0.09f, up * (9 + 4 * jet));
+            Blow(place + up * (5.5f + jet), (4.4f - 1.0f * jet) * wide, (2.2f + 0.4f * size) * slow, 0.7f, Any(0.15f, 0.28f), up * (13 + 7 * jet));
+        }
         Sparks(place + Vector3.Up * 1.5f, 16, 17 * size, Ember);
         Comets(place + Vector3.Up, 5, 15 * Mathf.Sqrt(size), Mathf.Sqrt(size));
     }
