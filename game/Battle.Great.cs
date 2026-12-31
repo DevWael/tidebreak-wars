@@ -252,7 +252,7 @@ public partial class Battle
     private void HeartFalls(Vector3 foot, float wide, float high, bool wet, double last)
     {
         double blast = Math.Max(0.3, last - 0.95);
-        Darken(foot, blast - 0.8, 0.8, 0.45f);
+        Darken(foot, blast - 0.9, 1.0, 0.62f);
         for (int k = 0; k < 6; k++)
         {
             int n = k;
@@ -268,16 +268,20 @@ public partial class Battle
             _effects.Explode(heart, 2.9f);
             _effects.Glow(heart + Vector3.Up * 4, 40, new Color(0.45f, 0.26f, 0.11f), 0.25f);
             for (int n = 0; n < 5; n++) _plumes.Ball(heart + new Vector3(Mathf.Sin(n * 1.26f) * wide * 0.42f, n % 2 * high * 0.12f, Mathf.Cos(n * 1.26f) * wide * 0.42f), 3.4f, 0.05f + 0.09f * n);
-            _plumes.Ball(heart + Vector3.Up * high * 0.35f, 4.4f, 0.12f);
+            _plumes.Ball(heart + Vector3.Up * high * 0.35f, 6.5f, 0.12f);
+            // The ground under the whole base breaks, and a wall of dust runs out between the houses.
+            Vector3 low = foot with { Y = Math.Max(foot.Y, WaterLevel) };
+            if (!wet) Strikes.Marks.Burn(StrikeMarks.Kind.Rift, foot, wide * 3.6f, Now.Tick / (float)Tide.TicksPerSecond - 3, 130);
+            Skirt(low, wide * 2.6f, new Color(0.47f, 0.40f, 0.32f, 0.42f), 0.05f, 40);
             for (int n = 0; n < 8; n++) _effects.Fling(heart, 40);
             // It stands over the whole base as a tower of fire, and throws burning beams over the roofs.
-            for (int n = 0; n < 7; n++) _plumes.Puff(Plumes.Of.Blast, heart + new Vector3(3 * Mathf.Sin(n * 2.4f), 5 * n, 3 * Mathf.Cos(n * 2.4f)), Vector3.Up * (9 + 4.5f * n), 10.5f - 0.5f * n, 2, 2.5f + 0.3f * n, Plumes.Soot with { A = 1 }, 2, 0.06f * n);
-            for (int n = 0; n < 7; n++)
+            for (int n = 0; n < 7; n++) _plumes.Puff(Plumes.Of.Blast, heart + new Vector3(3 * Mathf.Sin(n * 2.4f), 5 * n, 3 * Mathf.Cos(n * 2.4f)), Vector3.Up * (11 + 6.5f * n), 15f - 0.9f * n, 3, 2.8f + 0.3f * n, Plumes.Soot with { A = 1 }, 2, 0.06f * n);
+            for (int n = 0; n < 12; n++)
             {
-                float turn = n * 2.4f + foot.X, far = wide * 1.5f + 4.5f * n;
+                float turn = n * 2.4f + foot.X, far = wide * 1.4f + 5.5f * n;
                 _slag.Add((heart, On(foot + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * far), _clock + 0.05 * n, 1.7f + 0.07f * n));
             }
-            Shock.Send(foot with { Y = Math.Max(foot.Y, WaterLevel) }, 0.55f, !wet);
+            Shock.Send(foot with { Y = Math.Max(foot.Y, WaterLevel) }, 0.8f, !wet);
             Quake(foot, 1.3f);
         });
         Soon(last, () =>
@@ -295,7 +299,7 @@ public partial class Battle
             BurnGround(foot, wide * 2.9f, 0.12f);
             if (wet) return;
             // A black column that everybody sees for a minute.
-            _plumes.Pillar(foot + new Vector3(2, 4, -wide * 0.4f), 5.2f, 55, 0.95f, 2.4f, 10);
+            _plumes.Pillar(foot + new Vector3(2, 4, -wide * 0.4f), 8.5f, 75, 0.95f, 1.6f, 12);
             for (int n = 0; n < 7; n++) _plumes.Fire(foot + new Vector3(Mathf.Sin(n * 2.4f) * wide * (0.2f + 0.10f * n), 1.6f, Mathf.Cos(n * 2.4f) * wide * (0.2f + 0.10f * n)), 1.4f + 0.35f * (n % 4), 34 + 5 * n, 1, 0.4f);
         });
     }
@@ -369,7 +373,17 @@ public partial class Battle
         _plumes.Scatter(ground + Vector3.Up * 2, half * 0.5f, 21, 30, new Color(0.13f, 0.11f, 0.10f), 0.7f, hot: 1);
         _sounds.PlayAt("breaks", ground, Weight.Big);
         Quake(ground, 1.1f);
-        Shock.Send(ground, 0.20f);
+        Shock.Send(ground, 0.45f);
+        // The gas that is left runs burning over the ground on both sides, and stands up as one sheet of fire.
+        Vector3 beside = Vector3.Up.Cross(ahead);
+        for (int n = 0; n < 14; n++)
+        {
+            float along = (n % 7 - 3) / 3f, side = n < 7 ? 1 : -1;
+            _plumes.Puff(Plumes.Of.Fire, ground + ahead * half * along + Vector3.Up * 1.5f, beside * side * _plumes.Any(13, 22) + Vector3.Up * _plumes.Any(2, 7), 6.5f, 9, _plumes.Any(0.9f, 1.4f), Colors.White, 2, 0.05f + 0.10f * (1 + along), brake: 1.4f);
+        }
+        for (int n = 0; n < 6; n++) _plumes.Puff(Plumes.Of.Blast, ground + ahead * half * (n / 2.5f - 1) + Vector3.Up * 4, Vector3.Up * (14 + 5 * (n % 3)), 11, 2, 2.6f, Plumes.Soot with { A = 1 }, 2, 0.12f + 0.05f * n);
+        for (int n = 0; n < 9; n++) { float turn = n * 2.4f + at.X; _slag.Add((ground + Vector3.Up * 6, On(ground + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * (20 + 4.5f * n)), _clock + 0.05 * n, 1.5f + 0.07f * n)); }
+        if (!wet) Strikes.Marks.Burn(StrikeMarks.Kind.Rift, ground, half * 2.6f, Now.Tick / (float)Tide.TicksPerSecond - 3, 70);
         _terrain.Scenery?.Fell(ground, half * 2, true, 0.5f);
         BurnGround(ground, half * 3.2f, 0.15f);
         if (!wet) for (int n = 0; n < 7; n++) _plumes.Puff(Plumes.Of.Smoke, ground + ahead * half * _plumes.Any(-0.6f, 0.6f) + Vector3.Up * 3, new Vector3(_plumes.Any(-1, 1), 6, _plumes.Any(-1, 1)), 2.6f, 1.9f, _plumes.Any(6, 8), Plumes.Soot with { A = 0.7f }, 3, 0.4f + n * 0.9f, burns: 26);
@@ -385,7 +399,7 @@ public partial class Battle
         bool Lives() => unit < Now.Count && Now.Alive[unit] && Now.Kind[unit] != Mover.Fixed;
         Color steam = slender ? new Color(0.80f, 0.86f, 0.90f, 0.62f) : new Color(0.52f, 0.46f, 0.42f, 0.62f);
         // The ground cracks before it moves. Around a furnace light comes out of the cracks.
-        Strikes.Marks.Burn(slender ? StrikeMarks.Kind.Frost : StrikeMarks.Kind.Rift, At(), 58, Now.Tick / (float)Tide.TicksPerSecond, slender ? 60 : 160);
+        Strikes.Marks.Burn(slender ? StrikeMarks.Kind.Frost : StrikeMarks.Kind.Rift, At(), slender ? 74 : 62, Now.Tick / (float)Tide.TicksPerSecond, slender ? 110 : 170);
         Glimmers(At(), 66, slender ? Cool * 0.7f : Steam * 1.2f, slender ? 20 : 80);
         Darken(At(), 0.2, slender ? 5.2 : 8.6, slender ? 0.6f : 0.85f);
         Scatters(0.4, 9);
@@ -425,7 +439,14 @@ public partial class Battle
         Soon(8.6, () =>
         {
             if (!Lives() || GiantOf(unit) is null) return;
-            if (slender) { _effects.GreatLight(Giants.MuzzleOf(unit), At(), 100, 0.55f); Sweeps(unit); }
+            if (slender)
+            {
+                _effects.GreatLight(Giants.MuzzleOf(unit), At(), 130, 0.6f);
+                Sweeps(unit);
+                // What it has gathered goes to earth around it, in long blue arcs.
+                for (int k = 0; k < 11; k++) { float turn = k * 2.4f; _effects.Lightning(Giants.MuzzleOf(unit), On(At() + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * (26 + 3.5f * k)) + Vector3.Up * 0.8f, 1.5f, 3); }
+                Shock.Send(At(), 0.5f, hot: false);
+            }
             else { Vector3 top = Giants.PlaceOn(unit, new Vector3(0, 34, -7)); _effects.Erupt(top); _effects.Glow(top, 38, new Color(1.2f, 0.52f, 0.16f), 0.8f); Shock.Send(At(), 0.5f); Throws(top, At()); }
             Quake(At(), slender ? 0.6f : 1.1f);
         });

@@ -35,7 +35,7 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
             if (_made.TryDequeue(out NuclearBlast? ball)) ball.Strike(place, Seconds(hit.Tick), wet);
             else AddChild(ball = new NuclearBlast(Terrain, Effects, place, size, Seconds(hit.Tick), wet, pale: strike.Power.Shots > 1));
             _bursts.Add(new Burst(ball, place, size, Seconds(hit.Tick)));
-            if (!wet) { Terrain.Trails.Stain(place, strike.Power.Inner / 1000f * 1.5f, false, 235); BurnFor(strike, place, Seconds(hit.Tick)); }
+            if (!wet) { Terrain.Trails.Stain(place, strike.Power.Inner / 1000f * 1.5f, false, 235); BurnFor(strike, place, Seconds(hit.Tick)); Changes(strike, place, size, Seconds(hit.Tick)); }
             if (strike.Power.Health > 0 && at.Now - Seconds(hit.Tick) < 1) FireRuns(place with { Y = Math.Max(place.Y, at.Level) }, size, at.Level);
         }
         for (int n = _bursts.Count - 1; n >= 0; n--)
@@ -51,6 +51,19 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
             Hush = Math.Max(Hush, gone < 0 ? 0 : gone < 7 ? 1 : Math.Max(0, 1 - (gone - 7) / 5));
         }
         return _bursts.Count > 0;
+    }
+
+    /// <summary>Nothing is there afterwards as it was: the sand in the middle is molten to glass, and around it the ground is broken as far as the fire reached.</summary>
+    private void Changes(StrikeState strike, Vector3 place, float size, float now)
+    {
+        bool small = strike.Power.Shots > 1;
+        Marks.Burn(StrikeMarks.Kind.Rift, place, Math.Max(26, (small ? 74 : 66) * size), now - 2, small ? 90 : 170);
+        for (int n = 0; n < (small ? 3 : 7); n++)
+        {
+            float turn = n * 2.4f, far = 17 * size * Mathf.Sqrt(n);
+            Marks.Burn(StrikeMarks.Kind.Glass, place + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * far, Math.Min(21, 17 * size + 3), now, small ? 80 : 170);
+        }
+        if (small) Fountain(place, 26 * size, 1.5f);
     }
 
     /// <summary>Only the greatest bomb of all: a wall of fire runs outwards over the ground in five rings, and where it stops it burns on for a while.</summary>
