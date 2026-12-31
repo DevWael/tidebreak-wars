@@ -63,7 +63,7 @@ cd tidebreak-wars
 tools/play.sh
 ```
 
-The first start takes some minutes, because the pictures are prepared. If Godot is not in `~/Godot48`, tell the script where it is: `GODOT=/path/to/godot tools/play.sh`. It makes a copy of Godot once, with a small repair, in `~/.cache/tidebreak`; your Godot stays as it is.
+The first start takes some minutes, because the pictures are prepared. If Godot is not in `~/Godot48`, tell the script where it is: `GODOT=/path/to/godot tools/play.sh`. Godot can close by itself, very rarely, so the script starts a copy of it with a small repair, in `~/.cache/tidebreak` (220 MB); your Godot stays as it is. On a Mac it asks before it makes the copy, because the copy loses its internet mark and is signed on your computer. Without a yes, or with `AS_IT_COMES=1 tools/play.sh`, your Godot is started as it is.
 
 ## Build the game files
 

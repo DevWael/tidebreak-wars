@@ -181,11 +181,12 @@ One run with both repairs died all the same, the first time that it opened a rep
 
 - **Before it is used** the new copy has to say its version and to open the menu of the game without a window. At every later start it has to say its version.
 - **The way back:** when the copy cannot be made, signed or started, or does not answer in time, one line says so and Godot is started as it is. A copy that did not start is not tried again until its folder is deleted. `AS_IT_COMES=1 tools/play.sh` never takes the copy.
-- **On a Mac** the copy loses the mark "came from the internet" and gets a signature of this computer, because a changed app has no valid one any more. Its rights to run are those of any program that was built there.
+- **On a Mac it asks first**, once, before anything is copied: why, what is done and where, and "Make it? [y/n]". The answer is kept in `~/.cache/tidebreak/answer`. With "n", without an answer or without a terminal Godot is started as it is; only "n" is remembered. To change one's mind: `ASK=1 tools/play.sh`. `tools/parts.py` asks in the same way.
+- **Why it asks:** the copy loses the mark "came from the internet" and gets a signature of this computer, because a changed app has no valid one any more. Its rights to run are those of any program that was built there.
 - **Tried on Linux** (December 31, 2026): a fresh copy, the second start (0.1 s more), a changed repair, a link and a space in the path, no .NET, a folder that cannot be written, a copy that is broken, hangs or breaks later, a game that does not open, three starts at once, and an app laid out as on a Mac with stand-ins for `codesign` and `xattr`. The originals and the files of the player stayed as they were.
 - **Only a Mac can show:** whether it starts the app with its new signature, whether it asks something at the first start (the firewall for matches with friends, or the right to change apps for the terminal), and whether the first start is slower because the graphics card gets its programs anew.
 
-**To try it on the Mac:** `tools/play.sh`. The first start after the change is fetched still runs the old script, the second one says "A repaired copy of Godot is made" and then "It is made". When it says "Godot is used as it is", the line tells why.
+**To try it on the Mac:** `tools/play.sh`. The first start after the change is fetched still runs the old script, the second one asks. After "y" it says "A repaired copy of Godot is made" and then "It is made". When it says "Godot is used as it is", the line tells why.
 
 By hand, for a copy somewhere else:
 
