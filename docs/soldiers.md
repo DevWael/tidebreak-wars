@@ -123,6 +123,10 @@ Water as high as they stood in it, mud, sand and snow. It dries in 45 to 80 s. *
 
 Near the camera boots leave prints in mud, sand and snow (`Steps.cs`), throw up a little dust, or splash. In the cold, in snow and at night one sees their breath.
 
+## From the usual height
+
+From 205 m a man is some 15 points high. There pale and grey cloth and armour on his helmet, shoulders and back takes the colour of his side, and his head and what he holds grow by a third (`soldier.gdshader`, `high`). It begins at 110 m and is complete at about 190; near, nothing changes. What has a strong colour of its own keeps it: brass, lamps, a red cape.
+
 ## Shots
 
 `game/Effects.Hands.cs` has all that a man holds.
