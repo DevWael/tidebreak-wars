@@ -19,7 +19,7 @@ look models = game/assets/units/* game/assets/buildings/*
 look maps = game/maps/*
 look menuart = game/assets/menu/*
 look faces = game/assets/commanders/*
-look shots = design/shots/*
+look wikipage = wiki/words/* wiki/images/near-halberd.webp wiki/images/coast-great-delta-*.webp
 look one = game/assets/units/{model}.* game/assets/units/{model}_* game/assets/buildings/{model}.* game/assets/buildings/{model}_* game/unit.gdshader game/building.gdshader game/soldier.gdshader
 look form = game/assets/units/{model}.glb game/assets/buildings/{model}.glb
 look card = game/assets/portraits/{model}.webp
@@ -228,8 +228,8 @@ design/shots/arabic-together.jpg | panels units land | host-400:0.6+join-400:0.6
 design/shots/whole-war-battle.jpg | stays | the diary of a war that was played
 design/shots/whole-war-yours.jpg | stays | the diary of a war that was played
 design/shots/tidy-downfall.jpg | stays | the end of a war that a tool prepared for 0.27
-design/shots/wiki-page.jpg | shots | own | by hand: the page Halberd on GitHub
-design/shots/wiki-coast.jpg | shots | own | by hand: the page Great Delta on GitHub
+design/shots/wiki-page.jpg | wikipage | page | python3 tools/wiki_page.py Halberd {to}/page.png 1900
+design/shots/wiki-coast.jpg | wikipage | page | python3 tools/wiki_page.py Great-Delta {to}/page.png 1100
 design/shots/wiki-*.jpg | shots | {name} | by hand
 
 [Comparisons, judges' sheets and faults: they stay]
