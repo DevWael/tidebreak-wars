@@ -219,7 +219,7 @@ public static partial class Menu
 
     public static Label Words(Node into, string text, int size, Color? colour = null, Font? font = null, float wrap = 0)
     {
-        var label = new Label { Text = Shown(text), VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var label = new Label { Text = wrap > 0 ? Look.Together(Shown(text)) : Shown(text), VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
         label.AddThemeFontSizeOverride("font_size", Kit.Letters(size));
         label.AddThemeColorOverride("font_color", colour ?? Ink);
         label.AddThemeConstantOverride("line_spacing", 3);

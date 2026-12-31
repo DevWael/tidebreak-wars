@@ -279,6 +279,7 @@ public partial class Main
         var saves = new SavesScreen(battle, naming);
         saves.Closed += back;
         saves.Page += ShowKept;
+        saves.Play += ShowStart;
         if (battle == null) _kept = Kept.Saves;
         saves.Load += file => LoadSaved(file, sentence => { if (IsInstanceValid(saves)) saves.Refused(file, sentence); });
         saves.Together += file => LoadSaved(file, sentence => { if (IsInstanceValid(saves)) saves.Refused(file, sentence); }, true);
