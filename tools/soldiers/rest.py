@@ -6,10 +6,16 @@ from rig import *  # noqa: F401,F403
 from rig import ARM_L, ARM_R, CHEST, FRONT, HEAD, HIPS, ITEM, TAIL, WEAPON, Pose, between, facing, pitch, roll, unit, yaw
 
 
+def armed(s):
+    """Whether he holds something that he can let hang from one hand. The others keep it as they always do."""
+    from moves import Launcher, Old, Lance, Long, Rifle, Tool
+    return isinstance(s, (Rifle, Old, Long, Launcher, Tool, Lance))
+
+
 def easy_hands(s, p, sway=0.0):
     """The weapon hangs from the right hand beside his leg, and the left arm is free."""
     from moves import Launcher, Tool, swing
-    if isinstance(s, (Launcher, Tool)):
+    if isinstance(s, (Launcher, Tool)) or not armed(s):
         s.low(p, 0, sway)
         return
     c = p.r[CHEST]
@@ -140,7 +146,7 @@ def ducks(s, u, t):
     p.leg(1, [0.150 + s.wide, 0, 0.20], 0.10, out=0.22, pole=[0.45, 0.2, 1])
     p.leg(-1, [-0.150 - s.wide, 0.0, -0.10], 0.55, out=0.28, pole=[-0.45, -0.1, 1])
     h, c = p.r[HEAD], p.r[CHEST]
-    if isinstance(s, Tool):
+    if isinstance(s, Tool) or not armed(s):
         s.low(p)
     else:
         p.hold(WEAPON, s.place(p, [-0.150, 1.10, 0.30]), facing(unit([0.80, 0.12, 0.45]), [0, 1, 0]))
@@ -179,7 +185,7 @@ def gazes(s, u, t):
     p.leg(-1, [-0.145 - s.wide, 0, -0.06], out=0.45)
     easy_hands(s, p, 0.2 * wave(u))
     h = p.r[HEAD]
-    if ITEM not in s.lets_go:
+    if ITEM not in s.lets_go and armed(s):
         p.arm(1, p.p[HEAD] + h @ np.array([0.075, 0.215, 0.175]), h @ [-0.92, 0.18, 0.18], h @ [0.1, -0.35, 0.95], (0.95, -0.35, 0.25))
     tails(p, 0.02)
     s.extra(p, u, t)
@@ -246,7 +252,12 @@ def dashes(s, u, t):
 
 def all_of(s):
     """Name: (seconds, rows a second, does it go round, how he looks at each part)."""
-    from moves import Tool
+    from moves import Clay, Exo, Rider, Tool
+    if isinstance(s, (Clay, Rider)):
+        return {}
+    if not armed(s):    # heroes and special soldiers: calm, and each in his own bearing
+        out = dict(easy=(9.0, 5, True, lambda u, t: easy(s, u, t)), gaze=(5.0, 5, True, lambda u, t: gazes(s, u, t)))
+        return out if isinstance(s, Exo) else out | dict(duck=(1.8, 8, True, lambda u, t: ducks(s, u, t)))
     out = dict(
         dash=(0.72, 24, True, lambda u, t: dashes(s, u, t)),
         easy=(9.0, 5, True, lambda u, t: easy(s, u, t)),

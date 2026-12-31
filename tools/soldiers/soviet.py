@@ -168,9 +168,24 @@ def grenadiers():
     """A thin launcher with a wooden guard and a fat pointed rocket, and more rockets that stand in a bag."""
     m = Man(192)
     basics(m)
-    m.face(stern=0.8, beard=None)
-    helmet_old(m, star=True)
-    with m.just(2), m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):
+    m.face(stern=0.8)
+    with m.only(2, 3):
+        helmet_old(m, star=True)
+    with m.only(0, 1):
+        with m.just(5):
+            helmet_old(m, star=True)
+        with m.just(2):
+            hat_of_fur(m)
+        with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):
+            with m.just(1):
+                m.beard("hair", 0.02)
+            with m.just(2):
+                m.moustache("hair_fair")
+            with m.just(3):
+                m.mask("wine")
+        with m.just(3), m.of(TORSO):
+            m.bag([-0.205, 0.985, 0.02], (0.050, 0.17, 0.17), "canvas", yaw(-np.pi / 2))
+    with m.just(3), m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):
         m.goggles("visor_amber", y=0.148, high=0.026, frame="brass", strap="leather_dark")
     with m.of(TORSO):
         m.bag([0.105, 1.075, 0.148], (0.110, 0.120, 0.066), "leather", yaw(0.3))
@@ -214,7 +229,15 @@ def sappers():
             m.tube([0.225, 0.86, -0.055], [0.225, 1.08, -0.055], 0.016, "warm_steel", 6)
             m.box([0.225, 1.100, -0.055], [0.026, 0.070, 0.074], "warm_steel", bottom=True, bevel=0.008)
     m.straps("leather_dark", x=0.110, deep=1.10)
-    m.face(stern=0.4, hair="hair_grey", beard="hair_grey")
+    m.face(stern=0.4, hair="hair_grey")
+    with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):
+        with m.only(2, 3):
+            m.beard("hair_grey")
+        with m.only(0, 1):
+            with m.just(1):    # the master, and his boy
+                m.beard("hair_grey", 0.05)
+            with m.just(2):
+                m.moustache("hair_black")
     helmet_old(m, "team_plate", star=False)
     with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):    # round glasses, one of them has them down
         for one, y, z, tilt in ((1, 0.262, 0.150, 0.75), (2, 0.150, 0.118, 0.0)):

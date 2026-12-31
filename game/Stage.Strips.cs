@@ -83,10 +83,11 @@ public partial class Stage
             return;
         }
         int field = Field();
+        UnitModels.AlwaysFalls = true;
         if (scene is "rest" or "knock" or "wade" or "fight" or "home") // home: a tank of their own comes by
         {
             string[] kinds = who.Length > 0 ? who : ["riflemen"];
-            int start = scene != "wade" ? field : Enumerable.Range(0, map.Cells).Where(c => map.Has(c) && map.Has(c + 24) && map.CanPark(Mover.Land, c) && !map.InBase(0, c, 12)).First(c => Enumerable.Range(0, 24).All(n => battle.WaterLevel * 1000 - map.Ground[c + n] is > 300 and < 900));
+            int start = scene != "wade" ? field : Enumerable.Range(0, map.Cells - 24).Where(c => map.Has(c) && !map.InBase(0, c, 12)).MinBy(c => Enumerable.Range(0, 12).Sum(n => Math.Abs(battle.WaterLevel * 1000 - map.Ground[c + n * 2] - 550) + (map.CanPark(Mover.Foot, c + n * 2) ? 0 : 5000)));
             int one = Put(kinds[0], 0, start), two = scene == "fight" ? Put(kinds.ElementAtOrDefault(1) ?? "conscripts", 1, start + 9) : scene == "home" ? Put("halberd", 0, start + 26) : -1;
             Calm(one);
             await Frames(3);
@@ -102,6 +103,7 @@ public partial class Stage
                 await Frames(Option("after", "2").ToInt() * 15);
             }
             GetViewport().Disable3D = false;
+            if (scene == "knock") { Look(() => battle.PlaceOf(one)); await Frames(2); }
             if (scene == "knock") battle.Smoke.Explode(battle.PlaceOf(one) + new Vector3(3.5f, 0.3f, 1), 1.2f);
             for (int n = 0; n < count; n++)
             {
