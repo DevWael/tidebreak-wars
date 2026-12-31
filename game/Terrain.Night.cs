@@ -27,7 +27,7 @@ public partial class Terrain
         bool moon = dark > swap;
         float pitch = look.Sun?[0] ?? -44, yaw = look.Sun?[1] ?? -92;
         _sun.RotationDegrees = moon ? new Vector3(-34, yaw + 128, 0) : new Vector3(Mathf.Lerp(pitch, -19, set), yaw + 14 * set, 0);
-        float strength = look.SunEnergy * (moon ? Mathf.Lerp(0.05f, 0.80f, risen) : Mathf.Lerp(Mathf.Lerp(1, 2.35f, set), 0.05f, gone));
+        float strength = look.SunEnergy * (moon ? Mathf.Lerp(0.05f, 0.56f, risen) : Mathf.Lerp(Mathf.Lerp(1, 2.35f, set), 0.05f, gone));
         Color colour = moon ? Moon : new Color(look.SunColour).Lerp(Evening, set);
         _hour = new HourLight(strength, colour, Mathf.Lerp(Mathf.Lerp(1, 0.92f, set), 0.72f, night), Mathf.Lerp(1, 0.92f, night), dark <= 0);
         _air.AmbientLightSkyContribution = Mathf.Lerp(Mathf.Lerp(1, 0.45f, set), 0.10f, night);
