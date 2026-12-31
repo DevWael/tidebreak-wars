@@ -50,7 +50,7 @@ public partial class UnitModels
             for (int n = 0; n < all; n++)
             {
                 Man one = _men[unit * MostFigures + n];
-                if (one.There && one.Gets && one.Speed < 0.3f && one.Does is "idle" or "look" or "fiddle" or "easy" or "smoke" or "watch" or "duck" or "wave" or "gaze" && new Vector2(one.At.X - place.X, one.At.Z - place.Z).Length() is var far && far < nearest) (fell, nearest) = (n, far);
+                if (one.There && one.Gets && one.Speed < 0.3f && one.Does is "idle" or "look" or "fiddle" or "easy" or "smoke" or "peer" or "check" or "stamp" or "watch" or "duck" or "wave" or "gaze" && new Vector2(one.At.X - place.X, one.At.Z - place.Z).Length() is var far && far < nearest) (fell, nearest) = (n, far);
             }
             if (fell < 0 || Random.Shared.NextSingle() < 0.3f && !AlwaysFalls) continue;
             ref Man man = ref _men[unit * MostFigures + fell];
@@ -106,8 +106,22 @@ public partial class UnitModels
             };
             if (wants != "") return does == "sit" ? "get_up" : wants;
         }
-        return does is "idle" or "look" or "fiddle" or "easy" or "smoke" or "sit" ? does : "idle";
+        // Soon each man of a squad finds something of his own to do.
+        double rests = _clock - man.Since, begins = 1.2 + 1.1 * ((n * 3 + unit) % 4) + own;
+        if (rests > begins && rests < begins + 0.25 && does is "idle" or "look" or "fiddle" or "easy" && Task(unit, n, all) is { } task) return task;
+        return does is "idle" or "look" or "fiddle" or "easy" or "smoke" or "sit" or "peer" or "check" or "stamp" ? does : "idle";
     }
+
+    /// <summary>What is his own among his squad, so that never two begin with the same: one sits, one looks out, one sees to his weapon, one smokes. In the cold some stamp their feet instead.</summary>
+    private string? Task(int unit, int n, SoldierMoves all)
+    {
+        if (Cold && all.Knows("stamp") && (n + unit) % 2 == 0) return "stamp";
+        for (int k = 0; k < 4; k++)
+            if (((n + unit * 7 + k) % 4) switch { 0 => "peer", 1 => "check", 2 => "sit_down", _ => "smoke" } is var task && all.Knows(task)) return task;
+        return null;
+    }
+    /// <summary>Whether they freeze: on a coast with snow, or while snow falls.</summary>
+    public bool Cold { get; set; }
 
     /// <summary>One round is over: what comes next, by chance. Only half of them ever sit, so that a squad never looks lost.</summary>
     private string Next(in Man man, int unit, int n, SoldierMoves all)
@@ -116,9 +130,11 @@ public partial class UnitModels
         double rests = _clock - man.Since;
         if (!all.Knows("easy")) return chance < 0.30f ? all.Has("look") : chance < 0.45f ? all.Has("fiddle") : "idle";
         if (man.Does == "sit") return chance < 0.25f ? "get_up" : "sit";
-        if (rests > 10 && all.Knows("sit") && Own(unit, n, 7) < 0.5f && chance < 0.30f) return "sit_down";
-        if (rests > 3 && all.Knows("smoke") && Own(unit, n, 8) < 0.45f && chance < 0.55f) return "smoke";
-        return chance switch { < 0.40f => "easy", < 0.62f => "look", < 0.74f => "fiddle", _ => "idle" };
+        if (Cold && all.Knows("stamp") && chance < 0.35f) return "stamp";
+        chance = Random.Shared.NextSingle();
+        if (rests > 10 && all.Knows("sit") && Own(unit, n, 7) < 0.5f && chance < 0.22f) return "sit_down";
+        if (all.Knows("smoke") && Own(unit, n, 8) < 0.45f && chance < 0.45f) return "smoke";
+        return chance switch { < 0.55f => all.Has("peer", "easy"), < 0.66f => all.Has("check", "easy"), < 0.80f => "easy", < 0.88f => "look", < 0.94f => "fiddle", _ => "idle" };
     }
 
     /// <summary>Where he looks when he neither goes nor fights, or null as he likes.</summary>
