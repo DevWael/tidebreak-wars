@@ -36,6 +36,8 @@ It shoots at everything that flies, up to 90 m, and it also hits missiles and ro
 - Two together stop three bombers.
 - Near the front it protects turrets from missiles.
 
+![Flak Tower in battle](images/battle-flak-tower.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

@@ -41,10 +41,16 @@ public partial class SelfTest
                 byte[] picture = way.ToPicture();
                 (fall, slowestFall, done) = (fall + clock.Elapsed.TotalMilliseconds, Math.Max(slowestFall, clock.Elapsed.TotalMilliseconds), done + 1);
                 foreach (Half value in System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(picture)) if (!Half.IsFinite(value)) { wrong.Add($"{type.Model} breaks into nothing ({how})"); break; }
-                // Everything that has come off lies on the ground at the end.
+                // Everything that has come off lies on the ground at the end; the posts of a pier are below it from the beginning.
                 if (how is Ruin.Fold or Ruin.Topple or Ruin.Burst or Ruin.Crash)
                     for (int p = 0; p < model.Pieces.Length; p++)
-                        if (way.PlaceOf(p, 99) is var at && (at.Y > model.Pieces[p].Half.Length() + 2.6f || at.Y < -model.Pieces[p].Half.Length() - 1)) { wrong.Add($"a piece of {type.Model} ends {at.Y:F1} m high ({how})"); break; }
+                    {
+                        Vector3 at = way.PlaceOf(p, 99);
+                        float half = model.Pieces[p].Half.Length();
+                        // In a ruin an upper piece of a wall may stand on a lower one that stands.
+                        bool carried = way.Stands(p) && Enumerable.Range(0, model.Pieces.Length).Any(q => q != p && way.Stands(q) && way.PlaceOf(q, 99) is var under && under.Y < at.Y && under.Y + model.Pieces[q].Half.Y > at.Y - model.Pieces[p].Half.Y - 0.12f * model.Box.Size.Y - 0.6f && new Vector2(under.X - at.X, under.Z - at.Z).Length() < model.Pieces[q].Half.Length() + 1);
+                        if (at.Y > half + 2.6f && !carried || at.Y < Math.Min(0, model.Pieces[p].Middle.Y) - half - 1) { wrong.Add($"a piece of {type.Model} ends {at.Y:F1} m high ({how})"); break; }
+                    }
             }
         }
         GD.Print($"     {models} models cut in {cut / models:F1} ms each, the slowest in {slowest:F0}, up to {most} triangles; {done} falls worked out in {fall / done:F1} ms each, the slowest in {slowestFall:F0}");
@@ -93,6 +99,17 @@ public partial class SelfTest
             worst = Math.Max(worst, battle.BreakingCost);
         }
         GD.Print($"     240 tanks lost at once: {all} of them in pieces, at most {worst:F1} ms of a picture for that");
+
+        // Twelve buildings are badly hit in one moment, and then lost in one.
+        string[] built = ["foundry", "war-hangar", "drill-hall", "bastion"];
+        int[] town = [.. Enumerable.Range(0, 12).Select(n => world.Add(world.Types.Find(built[n % built.Length]), 0, home + (52 + n / 4 * 14) * Map.Width + n % 4 * 16 - 30))];
+        await Until(() => battle.Now.Count > town[^1] && built.All(k => battle.ReadyToBreak(world.Types[world.Types.Find(k)])), 600);
+        double hit = 0, fell = 0;
+        foreach (int one in town) world.Health[one] = world.TypeOf(one).Health * 20;
+        for (int n = 0; n < 60; n++) { await Frames(1); hit = Math.Max(hit, battle.BreakingCost); }
+        foreach (int one in town) battle.Wreck(one);
+        for (int n = 0; n < 200; n++) { await Frames(1); fell = Math.Max(fell, battle.BreakingCost); }
+        GD.Print($"     12 buildings hit at once: at most {hit:F1} ms of a picture; lost at once: at most {fell:F1} ms");
         Check("there is a limit for what lies in pieces", all is > 10 and <= Breakage.Slots && battle.GetChildren().Count == before, $"{all}");
         Check("many losses at once hold up no picture", worst < 60, $"{worst:F1} ms");
     }

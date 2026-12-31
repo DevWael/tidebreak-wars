@@ -20,7 +20,7 @@
 
 The Halberd is a heavy tank with six road wheels on each side, a low turret and one long gun with blue rings of light around it. The rings belong to the lance cannon: it does not throw a shell, it throws a bolt of light, and the bolt is at the target almost at once.
 
-Its armour is made of plates that a crew can change in the field. That is why no two old Halberds look the same, and why the crews paint numbers on them.
+The crews like to say that no two old Halberds look the same, and they paint numbers on theirs to prove it.
 
 The first Halberds were built for dry hills. The sea was nobody's plan. The crews still tell each other how long an engine runs with water in it, and the answer is always the same: not long enough.
 

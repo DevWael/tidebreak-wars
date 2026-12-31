@@ -42,6 +42,8 @@ Beams, lightning, flames and torpedoes pass.
 - When the dome is gone, go back and wait. It comes again.
 - Boats that sail in under the dome must be stopped by others.
 
+![Seawall in battle](images/battle-seawall.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

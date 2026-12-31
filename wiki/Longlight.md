@@ -49,6 +49,8 @@ The Great Light turns the lamp up. For eight seconds all enemies nearby shoot at
 - Keep your army around its feet.
 - Go back into the sea when the shield is gone. Only there it comes back.
 
+![Longlight in battle](images/battle-longlight.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

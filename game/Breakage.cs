@@ -118,8 +118,16 @@ public sealed partial class Breakage : Node3D
         uniform float broken_ribs = 0.0; // a ship: frames and stringers inside, and holes where it is torn
         uniform float broken_bends = 0.0; // a vehicle: the fire bends its plates and opens its roof
         uniform vec3 broken_inside = vec3(0.17, 0.155, 0.14);
-        varying float broken_torn;
-        varying flat float broken_heat;
+        uniform vec3 broken_stone = vec3(0.30, 0.285, 0.26); // what its walls are made of, where they are broken: see CutFrame
+        uniform float broken_house = 0.0; // 1: a building
+        // There is room for 32 of these in all, so some share one.
+        varying vec3 broken_face;
+        varying flat vec3 broken_burns;
+        #define broken_torn broken_face.x
+        #define broken_shade broken_face.yz
+        #define broken_heat broken_burns.x
+        #define broken_black broken_burns.y
+        #define broken_whole broken_burns.z
         varying vec3 broken_body;
         vec3 broken_turned(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 
@@ -156,7 +164,12 @@ public sealed partial class Breakage : Node3D
         	NORMAL = broken_turned(broken_q, NORMAL);
         	TANGENT = broken_turned(broken_q, TANGENT);
         	BINORMAL = broken_turned(broken_q, BINORMAL);
+        	// What stands keeps its paint, and what comes down gets the soot: so the walls of a ruin stand out of its heap.
+        	float broken_moved = smoothstep(0.5, 1.6, distance(broken_b.xyz, texelFetch(broken_poses, ivec3(broken_piece + 2, ROWS, broken_layer), 0).xyz));
         	broken_torn = CUSTOM0.y;
+        	broken_shade = UV;
+        	broken_whole = broken_lives ? 1.0 : 0.0;
+        	broken_black = broken_lives ? smoothstep(0.0, 0.5, broken_burnt) : smoothstep(0.07, 0.16, broken_burnt) * (broken_house > 0.5 ? mix(0.45, 1.0, broken_moved) : 1.0);
         	broken_heat = broken_lives ? 0.35 * smoothstep(0.1, 0.4, broken_burnt) : INSTANCE_CUSTOM.y; // below 0: how much grows on a wreck
 
         """;
@@ -174,8 +187,29 @@ public sealed partial class Breakage : Node3D
         		float broken_hole = textureLod(paper_map, broken_body.xz * 0.085 + 0.21, 0.0).r * 0.6 + 0.4 * textureLod(paper_map, broken_body.xz * 0.33, 0.0).r;
         		if (broken_hole > mix(0.62, 0.535, smoothstep(0.3, 0.8, BURNT))) discard;
         	}
-        	if (broken_open > 0.5) {
+        	if (broken_torn > 1.5) {
+        		// Columns, floors and the heap have no pictures: they are steel, concrete and broken stone.
+        		vec3 broken_place = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+        		float broken_top = smoothstep(0.2, 0.8, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y), broken_soot = textureLod(paper_map, broken_place.xz * 0.043 + broken_place.y * vec2(0.03, 0.05), 0.0).r;
+        		vec3 inner = broken_torn < 2.5 ? mix(vec3(0.115, 0.058, 0.032), vec3(0.060, 0.056, 0.055), broken_shade.y) * (0.6 + 0.9 * broken_grain)
+        			: broken_torn < 3.5 ? mix(vec3(0.30, 0.285, 0.255), broken_stone, 0.35) * (0.55 + 0.8 * broken_grain)
+        			: mix(mix(broken_stone, vec3(0.33, 0.30, 0.26), 0.35), mix(vec3(0.38, 0.355, 0.315), broken_stone * 0.7, step(0.7, broken_shade.y)), 0.8 * step(0.3, broken_shade.y)) * (0.35 + 1.0 * broken_grain) * mix(0.75, 1.25, broken_top);
+        		if (!SOOTLESS) inner = mix(inner, vec3(0.19, 0.165, 0.145) * (0.5 + 0.6 * broken_grain), broken_torn > 3.5 ? 0.6 : 0.0) * 0.85; // calm, so that what stands is seen before it
+        		else if (broken_torn < 2.5) inner *= vec3(0.55, 0.75, 0.9); // beams of old wood
+        		inner *= broken_shade.x * mix(1.0, mix(0.45, 1.3, smoothstep(0.34, 0.54, broken_soot)), broken_black);
+        		ALBEDO = remembered(inner, max(sight, 0.25)) * (1.0 - mist);
+        		NORMAL_MAP = vec3(0.5, 0.5, 1.0);
+        		METALLIC = 0.0;
+        		ROUGHNESS = 0.95;
+        		SPECULAR = 0.15;
+        		EMISSION = inner * 0.22 + mist_colour.rgb * mist;
+        		// It is lit by what burns below, and deep between the stones it glows.
+        		float broken_glow = smoothstep(0.58, 0.40, broken_soot) * max(broken_heat, 0.0) * max(sight, 0.2);
+        		EMISSION += (inner * vec3(3.4, 1.15, 0.28) + vec3(0.9, 0.16, 0.012) * smoothstep(0.62, 0.40, broken_shade.x)) * broken_glow;
+        		if (night.x > 0.0) EMISSION += inner * lamps(broken_place.xz);
+        	} else if (broken_open > 0.5) {
         		vec3 inner = mix(broken_inside, vec3(0.018, 0.015, 0.013), BURNT) * (0.35 + 1.3 * broken_grain);
+        		if (broken_house > 0.5 && broken_whole > 0.5) inner = mix(inner, broken_stone * (0.9 + 0.8 * broken_grain), broken_torn); // the edge of a hole is pale
         		if (broken_ribs > 0.0) {
         			float broken_frame = smoothstep(0.30, 0.42, abs(fract(broken_body.z / 0.95) - 0.5)), broken_long = smoothstep(0.36, 0.45, abs(fract(broken_body.y / 0.8) - 0.5));
         			inner *= mix(0.45, 1.9, max(broken_frame, 0.7 * broken_long));
@@ -186,7 +220,23 @@ public sealed partial class Breakage : Node3D
         		ROUGHNESS = 1.0;
         		SPECULAR = 0.1;
         		EMISSION = mist_colour.rgb * mist;
+        		if (broken_house > 0.5 && broken_whole < 0.5 && broken_heat > 0.0) EMISSION += (inner + 0.03) * vec3(4.6, 1.3, 0.24) * broken_heat * (1.0 - 0.9 * broken_torn) * (SOOTLESS ? 0.35 : 1.0) * (0.4 + 0.9 * broken_grain) * max(sight, 0.2);
         		if (night.x > 0.0) EMISSION += inner * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
+        	}
+        	if (broken_house > 0.5 && broken_torn < 0.5 && (broken_whole < 0.5 || SOOTLESS)) {
+        		// The walls and roofs of a ruin are black in places, and where they are not they keep their paint under dust.
+        		vec3 broken_place = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+        		float broken_soot = 1.0 - broken_black + broken_black * smoothstep(0.42, 0.60, textureLod(paper_map, broken_body.xz * 0.039 + broken_body.y * vec2(0.05, 0.03), 0.0).r + 0.18 * (broken_grain - 0.5)), broken_up = smoothstep(0.35, 0.85, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
+        		// Pale with dust, so that nobody takes a ruin for units of that side.
+        		ALBEDO = mix(ALBEDO, mix(vec3(0.30, 0.275, 0.24), broken_stone, 0.25) * (0.45 + broken_grain), (0.16 + 0.36 * broken_up) * broken_black * broken_soot);
+        		ALBEDO *= mix(SOOTLESS ? 0.5 : 0.48, 1.35, broken_soot);
+        		EMISSION *= mix(0.2, 1.0, broken_soot);
+        		METALLIC *= broken_soot;
+        		if (SOOTLESS && broken_whole < 0.5) {
+        			// A house of the land has roofs of dark slate: under the dust of its own stones one still finds its ruin on dark ground.
+        			ALBEDO = mix(ALBEDO, mix(vec3(0.36, 0.33, 0.29), broken_stone, 0.3) * (0.4 + 1.1 * broken_grain), mix(0.10, 0.42, smoothstep(0.15, 0.40, broken_black))) * (1.0 - mist);
+        			EMISSION += ALBEDO * 0.20 * max(sight, 0.25);
+        		}
         	}
         	float broken_weed = max(-broken_heat, 0.0);
         	if (broken_weed > 0.0) {
@@ -204,9 +254,16 @@ public sealed partial class Breakage : Node3D
         		ROUGHNESS = mix(ROUGHNESS, 0.85, broken_rust);
         		EMISSION *= 1.0 - broken_rust;
         	}
-        	EMISSION += vec3(1.5, 0.27, 0.025) * max(broken_heat, 0.0) * (broken_torn + 0.12 * (broken_open - broken_torn)) * smoothstep(0.57, 0.74, broken_grain) * max(sight, 0.2);
+        	EMISSION += vec3(1.5, 0.27, 0.025) * clamp(broken_heat, 0.0, 1.0) * (broken_torn > 1.5 ? 0.0 : broken_torn + 0.12 * (broken_open - broken_torn)) * smoothstep(0.57, 0.74, broken_grain) * mix(1.0, SOOTLESS ? 0.12 : 0.3, broken_house) * max(sight, 0.2);
 
         """;
+
+    /// <summary>What burns in a building shines on its inner sides as long as it falls.</summary>
+    private static float Blazes(Broken broken, float age)
+    {
+        if (broken.Way is not { Falls: { To: > 0 } falls } || age > falls.To + 3) return 0;
+        return 1.5f * Mathf.SmoothStep(falls.From * 0.5f, falls.From + 0.5f, age) * (1 - Mathf.SmoothStep(falls.To, falls.To + 3, age)) * (0.8f + 0.2f * Mathf.Sin(age * 23) * Mathf.Sin(age * 9));
+    }
 
     /// <summary>
     /// The same paint for a model in pieces. It is the shader of the whole model with a few lines more at its beginning and
@@ -220,11 +277,11 @@ public sealed partial class Breakage : Node3D
             code = Regex.Replace(code, @"render_mode[^;]*;", "");
             code = code.Replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;");
             (int from, int to) = Body(code, "void vertex()"); // no text
-            string vertex = code[from..to].Replace("INSTANCE_CUSTOM", "broken_was").Replace("COLOR.a", "mod(COLOR.a, 32.0)"); // no text
+            string vertex = code[from..to].Replace("INSTANCE_CUSTOM", "broken_was").Replace("floor(COLOR.a / 1024.0", "floor(COLOR.r_ / 1024.0").Replace("COLOR.a", "mod(COLOR.a, 32.0)").Replace("COLOR.r_", "COLOR.a"); // no text
             string end = Last + (Knows("float", "burnt") ? "\tif (!broken_lives) burnt = broken_burnt;\n" : "") + (Knows("float", "hurt") ? "\tif (!broken_lives) hurt = 1.0;\n" : "") + (Knows("vec2", "hurt") ? "\tif (!broken_lives) hurt = vec2(0.6, 1.0);\n" : "") + (Knows("float", "unlit") ? "\tif (!broken_lives) { asleep = 1.0; unlit = 1.0; }\n" : ""); // no text
             code = code[..from] + First + vertex + end + code[to..];
             (_, to) = Body(code, "void fragment()"); // no text
-            code = code[..to] + Seen.Replace("BURNT", Knows("float", "burnt") ? "burnt" : "0.3").Replace("FACING_Y", Knows("vec3", "facing") ? "facing.y" : "0.0") + code[to..]; // no text
+            code = code[..to] + Seen.Replace("BURNT", Knows("float", "burnt") ? "burnt" : "0.3").Replace("SOOTLESS", Knows("float", "hurt") ? "false" : "true").Replace("FACING_Y", Knows("vec3", "facing") ? "facing.y" : "0.0") + code[to..]; // no text
             code = code.Insert(code.IndexOf("void vertex()", StringComparison.Ordinal), Above).Replace("ROWS", $"{Collapse.Rows - 1}").Replace("KEYS", $"{Collapse.Keys - 1}.0"); // no text
             Torn[whole] = torn = new Shader { Code = code };
         }
@@ -252,6 +309,13 @@ public sealed partial class Breakage : Node3D
         if (manner.Whole) paint.Tell("broken_bends", 1.0f);
         if (manner.Along > 0) paint.Tell("broken_ribs", 1.0f);
         if (manner.Whole || manner.Along > 0) paint.Tell("broken_inside", new Vector3(0.10f, 0.085f, 0.075f));
+        else
+        {
+            // Brick for the Soviet Union and for houses, concrete for NATO.
+            bool brick = whole.GetShaderParameter("house") is { VariantType: Variant.Type.Int } house ? house.AsInt32() == 1 : true;
+            paint.Tell("broken_house", 1.0f);
+            paint.Tell("broken_stone", brick ? new Vector3(0.25f, 0.115f, 0.070f) : new Vector3(0.36f, 0.345f, 0.32f));
+        }
         return paint;
     }
 
@@ -359,7 +423,7 @@ public sealed partial class Breakage : Node3D
                 colour.A += 32 * Mathf.Floor(Mathf.Clamp(broken.Pose.B, 0, 0.96f) * 32);
                 pose = new Color(broken.Pose.R, broken.Pose.G + 10 * broken.Pose.A, part, broken.Slot);
             }
-            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } => 0.45f, _ => 0.42f }, 0.18f + age * (broken.Look.Manner.Whole ? 0.5f : 0.13f)), broken.Keeps && LiesFor(broken) > 12 ? -Overgrown(LiesFor(broken)) : Mathf.Exp(-age / 5.5f) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)), part, broken.Slot);
+            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } => 0.45f, _ => 0.16f }, (broken.Look.Manner is { Whole: false, Along: 0 } ? 0.03f : 0.18f) + age * (broken.Look.Manner is { Whole: true } ? 0.5f : broken.Look.Manner.Along > 0 ? 0.13f : 0.06f)), broken.Keeps && LiesFor(broken) > 12 ? -Overgrown(LiesFor(broken)) : Mathf.Exp(-age / (broken.Look.Manner is { Whole: false, Along: 0 } ? 3.5f : 5.5f)) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)) + Blazes(broken, age), part, broken.Slot);
             broken.Look.Group!.SetInstanceTransform(broken.Look.Next, where);
             broken.Look.Group.SetInstanceColor(broken.Look.Next, colour);
             broken.Look.Group.SetInstanceCustomData(broken.Look.Next++, pose);

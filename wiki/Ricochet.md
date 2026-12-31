@@ -40,6 +40,8 @@ When it stops, it sits down and is a boat like others.
 - Make the submarines angry.
 - Do not send it at turrets.
 
+![Ricochet in battle](images/battle-ricochet.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

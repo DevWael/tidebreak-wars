@@ -12,7 +12,7 @@
 
 - **Mix it.** Tanks in front, soldiers with rockets behind them, one or two vehicles against aircraft, something that repairs.
 - **Do not send them one by one.** Set the meeting point of the factory behind a turret and go when ten are there.
-- **Shift** makes a list: go here, then there, then attack.
+- Hold **Shift** while you give orders and they become a list: go here, then there, then attack.
 - **Hold both mouse buttons and drag** a line: they stand along it.
 - **D** drives backwards. The thick armour stays in front.
 - Go for the turrets with artillery, for the artillery with something fast.

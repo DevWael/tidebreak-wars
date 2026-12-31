@@ -33,6 +33,8 @@ A big bomber with a row of propellers waits here, and beside it lies something r
 - Let [Comets](Comet) fly in front.
 - Choose the middle of the base. It is large enough for the edges.
 
+![Bomber Base at work](images/strike-tsar-bomb.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
