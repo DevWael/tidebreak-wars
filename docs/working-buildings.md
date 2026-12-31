@@ -2,7 +2,11 @@
 
 How a new building is put together, what moves on it, and how it lies in the night, in snow, dust and rain. Only for the eye: when a building counts as there, what it blocks and when it can be hit is a matter of the rules. The brief: [next/working-buildings.md](next/working-buildings.md). How buildings are hit and fall: [hits-buildings.md](hits-buildings.md).
 
-![Before and now](long-run/buildings-first.jpg)
+![New buildings at six moments, then at night and in snow](long-run/buildings-now.jpg)
+
+Before, and a first state of it:
+
+![Before and a first state](long-run/buildings-first.jpg)
 
 ## What one sees
 
@@ -11,6 +15,8 @@ How a new building is put together, what moves on it, and how it lies in the nig
 | **NATO rises** | A flat packet slides open. The walls fold up out of it, storey by storey, and the roof closes over them. Masts, dishes and chimneys push up, small things pop out, and the lamps go on one after the other, each with a flicker |
 | **The Soviet Union rises** | A frame of steel pushes out of the ground. Plates are lifted beside it and slammed on, with sparks and hot seams, from below to above. Chimneys come through the roof and let off steam |
 | **How long** | 1.5 s for a small defence, 4.2 s for the largest building, 5 s for the main building. A base that unfolds from its vehicle rises in the same way in the ten seconds of the rules. Walls came up quickly before and still do |
+| **When it is done** | One short proud moment: the lamps of NATO go through once, the Soviet Union lets off steam and a star of sparks |
+| **Sound** | Servos and latches for NATO, hammers and steam for the Soviet Union (`tools/sounds/site.py`). Quieter when many are built at once |
 | **Selling** | The same way back, in about two thirds of the time |
 | **Work** | Cranes that swing a crate over, fans, laundry, crews on decks, roofs and walls, smoke from the chimneys, furnaces that flicker. Quick while something is made, slow while it waits, still without power |
 | **Night** | Each window, lamp and furnace throws its own light on the ground and on the foot of its wall, in its own colour |
@@ -34,3 +40,29 @@ How a new building is put together, what moves on it, and how it lies in the nig
 - **Sold is sold:** for the rules the building is gone at once. What sinks away blocks nothing and cannot be hit.
 - **The coat of a country is thin on walls** and strong on roofs. The splinters of Russia looked like broken shading on stone.
 - **The inspection** ([long-run.md](long-run.md)) took the night right after it had shot away half of the building, so most of its lamps were out. It now takes the night first, and waits until a new building stands.
+
+## The judge
+
+A fresh judge saw ten buildings, before and now, without being told which was which. It preferred the new ones in **9 of 10**. The tenth was the Harbour Command: dust lay over it.
+
+| Mean of ten | Before | Now |
+| --- | --- | --- |
+| From near | 5.6 | 6.7 |
+| From above | 7.1 | 6.2 |
+| At rest | 3.8 | 6.0 |
+| Is put up | 1.0 | 7.5 |
+| In the world | 3.8 | 7.4 |
+| Card | 7.5 | 8.0 |
+
+"Is put up" was 1.0 because the old building stood there at once. After this the dust became one short breath, and cranes, workers, fans and lamps that stood wrong were moved. **Nobody has judged that again**, so "from above" may still be below its old mark.
+
+## What it costs
+
+COST
+
+## Not reached, not proven
+
+- **At rest** has 6.0, and the goal is 7.
+- All times come from a computer without a graphics card. Nothing was measured on a real one, on a Mac or on a phone.
+- The sounds were made and tested by the program, but nobody has listened to them.
+- Ten buildings were looked at closely. For the others only the self-test says that they are cut and put together.
