@@ -2,7 +2,7 @@
 shoulders, helmet and pack."""
 import numpy as np
 
-import gear
+import carried as gear    # tools/blender has a gear.py of its own, for vehicles
 from body import ARMS_L, ARMS_R, CLOAK, SKIRT, TORSO, Man
 from kit import Forge
 from rig import *  # noqa: F401,F403
