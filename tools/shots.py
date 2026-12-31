@@ -16,6 +16,7 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -148,6 +149,26 @@ def compose(shape, raw, out, name):
     sheet.save(target, quality=85, **({'method': 6} if name.endswith('.webp') else {'optimize': True, 'progressive': True}))
 
 
+def ran(command, log):
+    """Runs a command. Godot 4.8 sometimes never ends after the game has closed; the pictures are there by then, so it is ended here."""
+    run = subprocess.Popen(['bash', '-c', command], cwd=ROOT, stdout=log, stderr=log, start_new_session=True, env={**os.environ, 'SMOOTH': '1', 'ROUGH': '', 'LIMIT': os.environ.get('LIMIT', '900')})
+    closed, since = 0, 0.0
+    while run.poll() is None:
+        time.sleep(1)
+        now = Path(log.name).read_text(errors='replace').count('closed after ')
+        if now > closed: closed, since = now, time.time()
+        if since and time.time() - since > 20:
+            for pid in leftovers(run.pid): os.kill(pid, signal.SIGKILL)
+            since = 0.0
+    return run.returncode
+
+
+def leftovers(session):
+    """The Godot programs of this session that have been there for longer than the 20 seconds."""
+    lines = subprocess.run(['ps', '-o', 'pid=,etimes=,comm=', '--sid', str(session)], capture_output=True, text=True).stdout.split('\n')
+    return [int(pid) for pid, age, name in (line.split(None, 2) for line in lines if line.strip()) if name.startswith('Godot') and int(age) >= 20]
+
+
 def take(names, rows, options):
     trial, keep = options.get('try'), options.get('keep')
     out = Path(trial).resolve() if trial else ROOT
@@ -165,8 +186,10 @@ def take(names, rows, options):
         number, (command, some) = item
         folder = Path(keep).resolve() / Path(some[0][0]).stem if keep else Path(tempfile.mkdtemp(prefix='shots-'))
         folder.mkdir(parents=True, exist_ok=True)
+        for left in folder.glob('*'): # a run that fails must not pass with the pictures of the one before
+            if left.is_file() and left.suffix in ENDS: left.unlink()
         with open(folder / 'log.txt', 'w') as log:
-            code = subprocess.run(['bash', '-c', command.replace('{to}', shlex.quote(str(folder)))], cwd=ROOT, stdout=log, stderr=log, env={**os.environ, 'SMOOTH': '1', 'ROUGH': '', 'LIMIT': os.environ.get('LIMIT', '900')}).returncode
+            code = ran(command.replace('{to}', shlex.quote(str(folder))), log)
         said, good = [], True
         for name, row in some:
             try:
