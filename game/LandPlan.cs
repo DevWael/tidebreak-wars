@@ -122,7 +122,14 @@ public sealed partial class LandPlan
         });
         foreach (StartPlace start in _plan.Starts) Clear(start.Land, BaseOf(start));
         foreach (int[] place in _plan.Vents.SelectMany(v => v.Places).SelectMany(p => p).Concat(_plan.Salvage.SelectMany(s => s).SelectMany(s => s))) Clear(place, 13);
-        foreach (FortPlace fort in _plan.Forts ?? []) Clear(fort.Place, fort.Reach * 2 + 6);
+        foreach (FortPlace fort in _plan.Forts ?? [])
+        {
+            // A fortress as large as a town has people in its streets: there only its middle and its gates stay free.
+            Clear(fort.Place, fort.Reach > 80 ? 30 : fort.Reach * 2 + 6);
+            if (fort.Reach <= 80) continue;
+            foreach (int[] gate in fort.Gates ?? []) Clear(gate, 16);
+            _towns.Add((new Vector2(fort.Place[0], fort.Place[1]) / 1000, fort.Reach * 2 + 6));
+        }
 
         void Clear(int[] place, float reach)
         {
@@ -131,6 +138,9 @@ public sealed partial class LandPlan
                 for (float x = -reach; x <= reach; x += Cell) if (x * x + z * z < reach * reach) _taken[At(middle.X + x, middle.Y + z)] = _kept[At(middle.X + x, middle.Y + z)] = true;
         }
     }
+
+    private readonly List<(Vector2 Middle, float Reach)> _towns = []; // behind walls: streets and houses, no fields
+    private bool InTown(Vector2 at) => _towns.Exists(t => (t.Middle - at).LengthSquared() < t.Reach * t.Reach);
 
     /// <summary>How far around a start place nothing stands, in m.</summary>
     private static float BaseOf(StartPlace start) => Math.Max(46, start.LandReach * 2 + 8);
@@ -187,7 +197,7 @@ public sealed partial class LandPlan
             sites[n] = (at, Vector2.FromAngle(turn), _dice.NextSingle());
         }
         var shut = new short[_wide * _high];
-        Spread(shut, c => !_free[c] || _taken[c], null);
+        Spread(shut, c => !_free[c] || _taken[c] || InTown(Middle(c)), null);
         (_plot, _edge) = (new short[_wide * _high], new float[_wide * _high]);
         var key = new long[_wide * _high];
         float tall = _style.Long, wide = _style.Wide;
