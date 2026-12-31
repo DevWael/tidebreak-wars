@@ -61,6 +61,7 @@ public sealed partial class World
         _checkY[i] = Y[i];
         if (still && !WaitingForTide(i) && !Waits(i) && !HoldsBack(i) && _breach[i] == 0)
         {
+            if (Queues(i)) return; // somebody goes first, and he gets on
             _idle[i]++;
             if (GivesUpLeg(i) || GivesUpAtWall(i)) return;
             if (_idle[i] >= 2 && Has(i, Wit.Slips)) _slip[i] = Tick + SlipsFor;
@@ -350,6 +351,9 @@ public sealed partial class World
         bool moving = Drives(i);
         bool slips = moving && Tick < _slip[i], drifts = IsAirborneShip(me);
         bool roomy = KeepsRoom(i) && _idle[i] == 0 && !slips && !drifts;
+        bool polite = moving && !up && !slips && Kind[i] != Mover.Air && Has(i, Wit.Queues);
+        int rest = polite ? StopsLeft(i) : 0;
+        (long wayX, long wayY) = polite ? WayOf(i) : (0, 0);
         _slow[i] = 1000;
         _behind[i] = false;
         for (int cy = top; cy <= bottom; cy++)
@@ -376,7 +380,8 @@ public sealed partial class World
                     if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && you.Crushes) continue;
                     if (_idle[i] > 0 && _ward[other] == IdOf(i) + 1) continue; // who escorts him must not hold him up: like infantry it gives way
                     bool otherMoving = Drives(other);
-                    if (moving && otherMoving && square > 0 && !slips && !drifts)
+                    bool orderly = polite && otherMoving && Team[other] == Team[i], first = orderly && GoesFirst(i, rest, other);
+                    if (moving && otherMoving && square > 0 && !slips && !drifts && !orderly)
                     {
                         // Queue behind a unit that goes the same way, instead of driving into it.
                         long ahead = -(FaceX[i] * dx + FaceY[i] * dy) / Numbers.Sqrt(square);
@@ -404,7 +409,7 @@ public sealed partial class World
                             int distance = Math.Max(1, Numbers.Sqrt(gap)), overlap = radii - distance;
                             Overlap += overlap;
                             // Parked units step aside for moving ones.
-                            int share = moving == otherMoving ? overlap / 2 : moving ? overlap / 5 : overlap * 4 / 5;
+                            int share = orderly ? first ? overlap / 8 : overlap * 3 / 4 : moving == otherMoving ? overlap / 2 : moving ? overlap / 5 : overlap * 4 / 5;
                             if (slips && Team[other] == Team[i]) share = _idle[i] < Wedged ? share / 6 : 0;
                             pushX += ox * share / distance;
                             pushY += oy * share / distance;
@@ -413,6 +418,7 @@ public sealed partial class World
                             pushX -= oy * share / distance / 2;
                             pushY += ox * share / distance / 2;
                         }
+                    if (orderly && !first && nearest < Square(radii + Lane)) LetPass(i, other, wayX, wayY, nearX, nearY, Numbers.Sqrt(nearest), radii);
                     if (friends && nearest < (long)(radii + Lane) * (radii + Lane)) MakeRoom(i, other, moving, nearX, nearY, Numbers.Sqrt(nearest), radii + Lane, ref roomX, ref roomY);
                 }
             }
