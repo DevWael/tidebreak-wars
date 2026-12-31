@@ -177,7 +177,7 @@ What the judge still finds poor, the worst first:
 
 - At rest single men stand like statues: no sparks between the coils of the Volt Trooper, no cold mist at the Frost Walker. Two stills show little of what is done in between.
 - They walk without dust, and nobody sees their prints.
-- The drill of the Mole floats loose beside its handle. It did before, too.
+- The drill of the Mole floated loose beside its handle, and so did the fan and the disc of others a little. Repaired after him: what turns by itself turns once in each movement (`moves.py`), because the game mixes two rows number by number.
 - Two men of a squad lie or stand in each other (Engineers, Sappers, Exo-Ranger).
 - From 205 m one knows the side now, but not always who it is.
 

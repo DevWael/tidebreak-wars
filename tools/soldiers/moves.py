@@ -690,12 +690,14 @@ class Pad(Style):
         p.hold(WEAPON, self.place(p, [-0.10, 1.20, -0.36]), p.r[CHEST])
 
 
+# What turns by itself turns once in each movement. The game mixes two rows number by number, and the place around which a bone turns lies more than
+# 1 m from it: with 80 degrees between two rows a drill flew half a metre beside its handle.
+
 class Staff(Style):
     """A staff that is planted beside him, and a free hand that speaks. spin: what turns at its top."""
     kneels, runs, bursts = False, True, 1
     muzzle = (0, 1.05, 0.06)
     spin = None    # the place on the staff around which it turns
-    speed = 0.7
 
     def __init__(self):
         if self.spin:
@@ -753,8 +755,7 @@ class Staff(Style):
 
     def extra(self, p, u, t):
         if self.spin:
-            turns = max(1, round(t * self.speed))
-            p.hold(WHEEL, p.on(WEAPON, self.spin), p.r[WEAPON] @ roll(TAU * turns * u))
+            p.hold(WHEEL, p.on(WEAPON, self.spin), p.r[WEAPON] @ roll(TAU * u))
 
     def cheer(self, p, hop):
         p.hold(WEAPON, p.p[ARM_R] + [-0.18, 0.30 + 0.10 * hop, 0.12], roll(0.15))
@@ -764,11 +765,11 @@ class Staff(Style):
 
 class Disc(Staff):
     """The great disc that turns before his face."""
-    spin, muzzle, speed = (0, 0.86, 0.075), (0, 0.86, 0.10), 0.45
+    spin, muzzle = (0, 0.86, 0.075), (0, 0.86, 0.10)
 
 
 class Fan(Staff):
-    spin, muzzle, speed = (0, 1.24, 0.05), (0, 1.24, 0.12), 0.6
+    spin, muzzle = (0, 1.24, 0.05), (0, 1.24, 0.12)
 
 
 class Gloves(Style):
@@ -979,8 +980,7 @@ class Drill(Lance):
         self.bones.at[WHEEL] = self.bones.at[WEAPON] + self.axis
 
     def extra(self, p, u, t):
-        turns = max(1, round(t * 1.1))
-        p.hold(WHEEL, p.on(WEAPON, self.axis), p.r[WEAPON] @ roll(TAU * turns * u))
+        p.hold(WHEEL, p.on(WEAPON, self.axis), p.r[WEAPON] @ roll(TAU * u))
 
 
 class Exo(Style):
