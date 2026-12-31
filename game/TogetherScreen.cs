@@ -151,7 +151,7 @@ public sealed partial class TogetherScreen : SidesScreen
     private void Join(IPEndPoint at, string host)
     {
         (_said, _sat, _hostName) = ("", false, host);
-        try { TakeSession(Session.Join(new UdpCarrier(), at, Identity.Passport, version: Main.Version)); }
+        try { TakeSession(Session.Join(new UdpCarrier(), at, Identity.Passport, clock: Main.HandClock, version: Main.Version)); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); }
         ShowFoot();
         ShowHouses(Houses);
@@ -170,7 +170,7 @@ public sealed partial class TogetherScreen : SidesScreen
     {
         if (_session != null || _finds) return;
         (_said, _sat) = ("", true);
-        try { TakeSession(Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, FirstTable(), version: Main.Version)); _session!.Count(Evenings.Now, Evenings.All.FirstOrDefault()); }
+        try { TakeSession(Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, FirstTable(), clock: Main.HandClock, version: Main.Version)); _session!.Count(Evenings.Now, Evenings.All.FirstOrDefault()); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); ShowFoot(); return; }
         Callable.From(Rebuild).CallDeferred();
     }

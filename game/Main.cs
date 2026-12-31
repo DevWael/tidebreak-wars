@@ -188,6 +188,16 @@ public partial class Main : Node
     // Development only: tools/hand.py writes how many seconds the match shall play ahead without a picture.
     private static readonly string Jumps = OS.IsDebugBuild() ? OS.GetEnvironment("TIDE_JUMPS") : "";
 
+    /// <summary>Development only: the clock of a match with friends when tools/two.py lets both programs stand still between two looks. That time does not count, or each would take the other for gone.</summary>
+    internal static readonly Func<long>? HandClock = Jumps.Length == 0 ? null : AwakeClock();
+
+    private static Func<long> AwakeClock()
+    {
+        object door = new();
+        long last = System.Environment.TickCount64, awake = last;
+        return () => { lock (door) { long now = System.Environment.TickCount64; awake += Math.Min(now - last, 1000); last = now; return awake; } };
+    }
+
     private void Jump()
     {
         if (Jumps.Length == 0 || _battle is not { Paused: false } battle || !System.IO.File.Exists(Jumps)) return;
