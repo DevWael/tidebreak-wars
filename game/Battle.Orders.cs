@@ -240,7 +240,7 @@ public partial class Battle
         _orderTime = _time;
         _lastOrder = Now.Tick * TickLength;
         OrdersGiven++;
-        int[] ready = order.Kind == OrderKind.Ability && !order.Queue ? [.. order.Units.Where(i => Now.AbilityReady[i] <= Now.Tick)] : [];
+        int[] ready = order.Kind == OrderKind.Ability && !order.Queue ? [.. order.Units.Where(i => Now.AbilityReady[i] <= Now.Tick && !Now.AbilityWasted[i])] : [];
         if (order.Kind == OrderKind.Ability && !order.Queue && ready.Length == 0) { if (!Planning) _sounds.Play("deny"); return; }
         _sounds.Play(order.Kind is OrderKind.Attack or OrderKind.AttackMove or OrderKind.ForceFire ? "attack" : "order");
         string? answer = order.Kind switch
