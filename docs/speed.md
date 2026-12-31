@@ -14,6 +14,53 @@ Version 0.13, December 24, 2026, Apple M1 Pro, 300 units on Wadden Sea:
 
 600 units cost no more than 300. The time goes with the number of points: about 9.5 ms for each million at High, 7 at Medium and 4 at Low, and 6 to 7 ms always. `Easing` works with these numbers to find a picture that a slow computer can draw. When a part gets cheaper, measure again and change them.
 
+## What a picture asks of the graphics card
+
+December 31, 2026. `tools/costs.py FOLDER` counts it, without a graphics card. A small layer below the software renderer (`tools/looks/looks.c`) teaches every shader to count its own points and looks, with the branches that were really taken. So it counts what runs and not what stands in the file, and it can count old versions too. The four scenes at High take five to six minutes on a machine of the cloud, one scene one to two (`--scenes=base`). The first time is slower. The minute that was wanted is not reached: the software renderer has to make some hundred programs. `--shaders` names each shader. The numbers of 0.28 are in [long-run/costs.json](long-run/costs.json), and each run is compared with them.
+
+High on Storm Coast, usual height, for each point of the picture. "Before" is the shared branch of the same morning, with the new ground, sea and plants.
+
+| Scene | | 0.28 | Before | Now |
+| --- | --- | --- | --- | --- |
+| Calm base | looks into pictures | 31 | 24 | 18.7 |
+| Battle of 300 | looks | 43 | 39 | 31 |
+| | see-through layers | 1.74 | 2.24 | 1.48 |
+| | points of paint that throws some away, hidden ones too | 0.96 | 0.95 | 0.10 |
+| Storm at night | looks | 50 | 46 | 37 |
+| | see-through layers | 1.74 | 2.24 | 1.46 |
+| Village | looks | 30 | not counted | 18.9 |
+| All four | looks after the 3D picture, mostly glow | 16 to 20 | 16 to 20 | 7 to 11 |
+| | MB between the card and its memory for one picture with 1440 lines | 1,180 | 1,180 | 730 |
+
+At Low: looks 13.7 to 10.9 in the base, 25 to 19.8 in the storm, and 376 to 263 MB. Triangles 307,000 (0.28) and 389,000 (now) in the base, 759,000 and 848,000 in the battle. Drawings 360 and 416, 287 and 337. Memory for pictures and lists 737 and 1,018 MB in the base: most of what came is the painted ground.
+
+**What was found, and left out:**
+
+- **The sky was a round of its own.** For it an Apple card writes the whole picture with four points for each and their depth into the memory and reads it back: 450 MB of the 1,180. Whoever looks down on a battle sees no sky, so then it is not drawn (`Terrain.Horizon.cs`). Light and mirrors of the sky stay.
+- **The world was worked out behind the panels.** The steel at the right edge alone covers a sixth of the picture, and it is 97 % opaque. A flat piece in the shape of the panels lies right before the camera now and hides what is behind it (`BehindPanels.cs`). In the glass the picture differs by 2 to 3 of 255.
+- **Tanks and soldiers could throw points away,** only because an enemy who leaves sight dissolves. A card then cannot sort out what is hidden. Now they have a paint without that, and a kind wears the other one only while one of it is leaving (`UnitModels.Solid.cs`).
+- **Glow** took 12 looks for each point to enlarge three small soft pictures, now 3 (`environment/glow/upscale_mode` in the project).
+- **The water behind a ship** was a wide piece of which more than half was thrown away again. Now it is as narrow as what one sees.
+
+**The same picture:** the calm base with and without the first three is 0.09 of 255 apart on average, all of it behind glass or in something that moves. Glow looked the same by day; a battle cannot be compared point by point, because its smoke falls by chance.
+
+**Dearer than in 0.28:** soft carpets of weed at the shore, 7 looks for each of their points, on a quarter of the battle. The wakes covered twice as much; that is gone.
+
+### Shade that is kept: not done
+
+What stands still could throw its shade into a picture that stays. Then ground, sea, units and houses would have to look into two pictures of the shade and not one, for every point. It would save triangles, which are cheap, and none of the 96 MB that the picture of the shade moves. So it would most likely be slower on an Apple card. If the row "shadows" of the speed test says more than 3 ms on the Mac, look again.
+
+### Hidden things, and far ones
+
+Far shapes and pictures of trees would save triangles only. The base has 389,000 of them with all shadows, so nothing was done there. Plants throw no points away: their leaves are cut out as triangles.
+
+### Only the Mac can tell
+
+- How many ms all of this brings. Everything here is counted.
+- Whether the piece before the camera hides things with Metal as it does with Vulkan.
+
+**One command, less than five minutes:** `tools/mac_speed.sh`. It says in three lines what a picture takes at High with 1440 lines and whether that is below 17 ms, what costs most, and what the sky, the world behind the panels and the dissolving paint would cost if they were still there. `-- --always-sky`, `--panels-hide-nothing` and `--grain` bring each of them back in a match.
+
 ## The speed test
 
 "Speed test" in Settings, Graphics, when no match is running. It takes about two minutes and copies its report. On a Mac the game ends and begins again by itself twice in the middle. PASS means 40 pictures a second, the slowest 1% not below 30. Nothing waits for the screen while it measures. A clock gives each part its share of the minute. A slow computer leaves out what is least important, and the report says what that was.
@@ -131,21 +178,7 @@ Measured on December 25, 2026 without a graphics card, on four processors, with 
 
 The fog and the tracks only work on what changes now. That helps small maps too: at 16 times the usual speed this computer plays about four times as many ticks in the same time as before. The start of a match on 2 km was measured again on the same day, with four teams and before the first picture: 11.6 s in a Debug build, of which 7.3 s are the rules (`new Match`: the map works out where everybody can drive) and 2.3 s the land, and 8.2 s with an optimised one, as players get it. The first two pictures then take some 10 s more without a graphics card, because the shaders are made then.
 
-**Loading a match on the big maps** (December 26, 2026, one against one, in the cloud: four processors, no graphics card, an optimised build). With bases, from START to the moment before the first picture, and the memory of the whole program after the first pictures. Without a graphics card the pictures lie in that memory too.
-
-| Map | With bases | Of that the rules | Memory of the program | A race for vents, only the rules: before | Now |
-| --- | --- | --- | --- | --- | --- |
-| Wadden Sea | 2.1 s | 0.3 s | 1.6 GB | 1.0 s | 0.6 s |
-| Storm Coast (still the smaller land) | 3.7 s | 1.3 s | 2.0 GB | 5.0 s | 1.7 s |
-| Salt Coast | 4.3 s | 1.5 s | 2.1 GB | 15.8 s | 3.2 s |
-| Great Delta | 5.4 s | 2.6 s | 2.2 GB | 16.2 s | 4.1 s |
-| Northern Fjords | 4.6 s | 1.6 s | 2.1 GB | 14.9 s | 3.1 s |
-
-Coral Isles loads like the others. On December 27, 2026, on another cloud machine and with everything that came in since, four of the maps were measured with bases, each in a new program: Coral Isles 6.1 to 6.4 s (4 times), Salt Coast 6.1 to 6.2 s (3 times, and 6.9 s in the very first program of the row), Northern Fjords 6.1 s and Great Delta 7.3 s (once each). Of that the rules take 2.0 to 2.1 s, on Great Delta 3.2 s. All are slower than in the table; whether that is the machine or the game was not looked at. With the first pictures it is 19 to 20 s for each, because there is no graphics card.
-
-Ember Island took 5.7 to 6.1 s on December 28, 2026 (3 times), beside Coral Isles 6.2 s and Amber Estuary 6.3 s on the same machine. With eight computers a tick takes 0.81 ms on average, 4.5 ms at 99%, 118 ms at worst.
-
-**What a day of new things cost** (December 27, 2026, without a picture, both versions on one machine, in turns, three times each): Salt Coast took 5.9 s with the version of December 26 and 7.3 s with that of the evening after, Great Delta 7.0 to 7.6 s and 8.6 to 8.9 s. The rest of the difference to the table is the machine. The 1.4 s are spread over the rules, the battle and what is drawn; no single part stands out.
+Until December 28 a match on a map for eight took 4 to 8 s to load. What it takes since then:
 
 ### From START to the first picture
 
@@ -252,28 +285,12 @@ Smoke of chimneys only comes while fewer than a third of the 1,400 puffs are in 
 
 ## The sea and the sky
 
-Counted and measured on December 28, 2026, before and after the work of [sea-sky.md](sea-sky.md). There was no graphics card: the times are those of a software renderer (four processors, 960 x 540, Wadden Sea with bases). They only say how the two versions relate, and nobody has measured this on a Mac yet.
+What they cost now stands in the first table. From the work of December 28 ([sea-sky.md](sea-sky.md)):
 
-| What | Before | Now |
-| --- | --- | --- |
-| Looks for a point of the ground, every branch taken | 41 | 44 |
-| Looks for a point of the sea, every branch taken | 24 | 30 |
-| A picture at high water, 205 m, much sea | 2.56 s | 2.59 s (+1%) |
-| A picture at high water, 150 m, nearly only sea | 1.87 s | 1.85 s (-1%) |
-| A picture at low water, 205 m, much wet ground | 2.00 s | 2.01 s (0%) |
-| Storm Coast in calm weather, 180 m, half sea | 2.20 s | 2.20 s (0%) |
-| The same in a storm | 2.31 s | 2.34 and 2.44 s (+2% and +6%) |
-| Triangles in those three pictures | 756,000, 445,000, 846,000 | 788,000, 480,000, 829,000 |
-| Drawings in them | 1,599, 1,510, 1,611 | 1,618, 1,525, 1,620 |
-| Working out the swell of a map, beside the loading | | about 0.8 s on Coral Isles and Great Delta, in a Debug build |
-
-"Before" is the version from which this work began, "now" also has what other work brought in on the same day. Each number is the middle of 8 pictures, so 1% more or less says nothing; those of the storm are the middle of 20 and still differ by 4% from run to run. A storm costs 7 to 11% more than calm weather, before it was 5%: the sea looks once more, for the shreds of foam.
-
-- **Saved for it:** the ground under more than 3.3 m of water is not worked out any more. One look finds that out instead of up to 44. The sea is opaque there.
-- **Cheap at a distance:** the small waves end 520 m from the camera. Rills are only looked up at the edge of the sea, torn foam only in a storm. Gulls are only moved near the view.
-- **Layers over each other:** the spray and the rings of those who wade are small pieces, each group one drawing (the spray one for each 256 m). Pieces of spray whose crest is not there have no size.
-- **The setting Water on Simple** leaves out the rills, the lace, the clouds in the water and all their shadows. The setting Effects thins out the spray.
-- The rules did not change, so the time of a tick is the same.
+- The ground under more than 3.3 m of water is not worked out: the sea is opaque there. One look finds that out.
+- The small waves end 520 m from the camera. Rills are only looked up at the edge of the sea, torn foam only in a storm. Gulls are only moved near the view.
+- Pieces of spray whose crest is not there have no size.
+- Water on Simple leaves out the rills, the lace, the clouds in the water and all their shadows. The setting Effects thins out the spray.
 
 ## Shots and hits
 
@@ -295,32 +312,7 @@ December 28, 2026: the battle of the speed test, 300 units on Wadden Sea, 24 sec
 
 ## Trees, bushes and grass
 
-Counted on December 28, 2026, before and after the work of [nature.md](nature.md), both with everything else that was new on that day. Pictures of 640 x 360 at High, shadows counted too. "Before" is the version without it.
-
-| View | Triangles before | Now | Drawings before | Now |
-| --- | --- | --- | --- | --- |
-| Great Delta, usual height (205), three places | 628,000, 639,000, 327,000 | 791,000, 760,000, 350,000 | 1,734, 1,711, 1,685 | 1,847, 1,796, 1,710 |
-| Great Delta, near (60) | 711,000 | 1,367,000 | 1,503 | 1,557 |
-| Great Delta, far (330) | 802,000 | 855,000 | 2,362 | 2,413 |
-| Storm Coast, usual height, three places | 665,000, 403,000, 336,000 | 839,000, 429,000, 349,000 | 1,903, 1,789, 1,895 | 1,994, 1,830, 1,949 |
-| Storm Coast, near | 648,000 | 1,540,000 | 1,483 | 1,566 |
-| Storm Coast, far | 745,000 | 702,000 | 2,551 | 2,665 |
-
-From near it is more, because crowns have single leaves and the ground has grass. How long a frame takes on a real graphics card was not measured. A leaf covers few points and is never see-through, and the 3D picture costs by the point: see "Measured" above.
-
-Loading, from START to the first picture, three times each and both versions in turn, without a picture, on four processors with two versions of the same day:
-
-| What | Before | Now |
-| --- | --- | --- |
-| The first match of the program, Storm Coast | 5.7 to 6.1 s | 5.3 to 6.0 s |
-| After it Great Delta | 3.9 to 4.1 s | 3.8 to 4.0 s |
-| The same again | 1.1 to 1.3 s | 1.2 to 1.3 s |
-| Back to Storm Coast | 2.3 to 2.6 s | 2.3 to 2.6 s |
-| Most memory of the program | 3.29 to 3.30 GB | 3.23 to 3.26 GB |
-
-- **Why it is not slower:** plants are put together in the menu with their map. The files are read straight into the lists for the graphics card. `Landscape.Unpack` copied heights and materials a second time and does not any more, so another map asked for 990 MB on the way instead of 1,046, before life on the maps came in.
-- **Looks for a point:** 2 of 12 for a plant, 3 of 3 for rocks and houses (`--budget`).
-- **Download:** the models of plants and scenery take 39.1 MB instead of 34.9 in the repository.
+From near a view has up to twice the triangles that it had before the work of December 28 ([nature.md](nature.md)), about 1.4 to 1.5 million, because crowns have single leaves and the ground has grass. From the usual height it is a quarter more at most. A leaf covers few points and is never see-through. Loading takes as long as before and the most memory is the same: plants are put together in the menu with their map, and the files are read straight into the lists for the graphics card.
 
 ## Large armies
 
