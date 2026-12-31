@@ -13,6 +13,7 @@ public partial class UnitModels
         ["boar"] = Twins((1.83f, -0.56f, 1.42f), (3.37f, -0.56f, 1.42f), (2.27f, -0.56f, 1.42f), (2.93f, -0.56f, 1.42f)),
         ["thunderhead"] = [new(-0.84f, 3.77f, 0.66f), new(0.84f, 3.77f, 0.66f), new(0, 3.77f, 0.66f), new(-0.84f, 3.17f, 1.25f), new(0.84f, 3.17f, 1.25f), new(0, 3.17f, 1.25f)], // with its launcher up: tools/blender/limbs.py
         ["wren"] = Twins((0.8f, -0.1f, 1.5f)),
+        ["fledgling"] = [new(0, -0.15f, 2.4f)], // under the breast; it is gone a little farther when the light is seen
         ["pike/torpedoes!"] = Twins((1.05f, 2.62f, 10.2f)),
         ["moray/hunter-torpedoes!"] = Twins((1.5f, 1.8f, 9.4f)),
         ["splinter"] = Twins((1.08f, 4.44f, 2.27f), (0.52f, 4.44f, 2.27f)),

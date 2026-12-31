@@ -16,6 +16,7 @@ uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; /
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
 uniform sampler2D moves : filter_linear, repeat_disable;
 uniform vec3 plain : source_color = vec3(0.56, 0.60, 0.65); // his cloth when he stands for no country
+uniform vec4 sign_ = vec4(0.30, 0.42, 0.0, 0.0); // how much larger is seen from afar: his head, what he holds, what stands on his back. The last: 1, what turns belongs to what he holds; 2, all that he carries on his back grows and not only what stands above it
 uniform float warm; // how much of that is left under the coat of a country
 
 varying flat vec3 team;
@@ -37,7 +38,7 @@ vec3 rotated(vec3 v, vec4 q) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q
 
 // How much of the turn to a target each bone takes part in: belly, chest, head, arms and what is in the hands.
 float turns_with(float bone) {
-	if (bone < 0.5 || (bone > 9.5 && bone < 15.5) || (bone > 18.5 && bone < 20.5)) return 0.0;
+	if (bone < 0.5 || (bone > 9.5 && bone < 15.5) || (bone > 18.5 && bone < 20.5) || bone > 23.5) return 0.0;
 	return bone < 1.5 ? 0.5 : 1.0;
 }
 
@@ -81,9 +82,22 @@ void vertex() {
 	vec3 at, normal, along, at2, normal2, along2;
 	// From the usual height (high is 1 there) his head and what he holds grow, so that one knows him by them. They were made around these places (tools/soldiers/rig.py).
 	float high = smoothstep(0.0, 0.30, far);
-	if (first > 2.5 && first < 3.5) VERTEX = vec3(0.0, 1.50, 0.0) + (VERTEX - vec3(0.0, 1.50, 0.0)) * (1.0 + 0.30 * high);
-	else if (first > 15.5 && first < 17.5) VERTEX = vec3(0.0, 1.2, first < 16.5 ? 3.0 : -3.0) + (VERTEX - vec3(0.0, 1.2, first < 16.5 ? 3.0 : -3.0)) * (1.0 + 0.42 * high) + NORMAL * 0.025 * high;
+	if (first > 2.5 && first < 3.5) VERTEX = vec3(0.0, 1.50, 0.0) + (VERTEX - vec3(0.0, 1.50, 0.0)) * (1.0 + sign_.x * high);
+	else if (first > 17.5 && first < 18.5 && sign_.z > 0.0) { // 1.5: what is on his back grows from its middle; 2.5: and takes the colour of his side
+		vec3 middle = vec3(0.0, sign_.w > 1.5 ? 1.25 : 1.45, sign_.w > 1.5 ? -0.18 : -0.27);
+		if (sign_.w > 1.5 || VERTEX.y > 1.45) VERTEX = middle + (VERTEX - middle) * (1.0 + sign_.z * high);
+		if (stuff < 0.5 && sign_.w < 2.5) stuff = -1.0; // it is what one knows him by, so it keeps its colour
+	}
+	else if (first > 20.5 && first < 21.5 && sign_.w > 0.5 && sign_.w < 1.5) VERTEX = vec3(0.0, 1.2, 3.0) + (VERTEX - vec3(0.0, 1.2, 3.0)) * (1.0 + sign_.y * high);
+	else if (first > 15.5 && first < 17.5) VERTEX = vec3(0.0, 1.2, first < 16.5 ? 3.0 : -3.0) + (VERTEX - vec3(0.0, 1.2, first < 16.5 ? 3.0 : -3.0)) * (1.0 + sign_.y * high) + NORMAL * 0.025 * high;
 	if (stuff < 0.5 && first > 15.5 && first < 17.5) stuff = -1.0; // held
+	// The skirts of a coat follow the leg down to the knee. What is below hangs, and lies on the ground when he sits: then it is no board.
+	float hem = 0.0;
+	if ((first > 18.5 && first < 19.5) || first > 23.5) {
+		hem = max(0.62 - VERTEX.y, 0.0);
+		VERTEX.xz *= 1.0 - 0.11 * smoothstep(0.90, 0.35, VERTEX.y); // cut slimmer than it was made, or he runs in a bell
+		VERTEX.y += hem;
+	}
 	follow(first, INSTANCE_CUSTOM.y, twist, cell, VERTEX, NORMAL, TANGENT, at, normal, along);
 	if (weight > 0.01) {
 		follow(second, INSTANCE_CUSTOM.y, twist, cell, VERTEX, NORMAL, TANGENT, at2, normal2, along2);
@@ -100,6 +114,16 @@ void vertex() {
 		}
 		at = mix(was, at, changed);
 		normal = mix(normal_was, normal, changed);
+	}
+	if (hem > 0.0) {
+		// The edge swings a little, each man in his own time.
+		float swings = 0.11 * sin(INSTANCE_CUSTOM.y * 0.9 + who + body.x * 5.0 - hem * 4.0);
+		// Where a leg pushes it out it falls in again below the knee, but not over the knees of one who sits.
+		float pushed = at.z - VERTEX.z, back = clamp(pushed * 1.7, -0.40, 0.45) * (1.0 - smoothstep(0.26, 0.40, pushed));
+		vec3 falls = normalize(vec3(normal.x * 0.05, -1.0, swings - back));
+		at += falls * hem;
+		at.y = max(at.y, 0.015 + 0.02 * abs(facing.z));
+		normal = normalize(mix(normal, facing, clamp(hem * 3.0, 0.0, 0.7)));
 	}
 	// What another man of the squad has shrinks to nothing: 4 is for all but the first, 5 for all but the second, 6 for the first and the fourth, 7 for the fourth.
 	if (has > 0.5 && !(has < 3.5 ? abs(has - man) < 0.5 : has < 4.5 ? man > 1.5 : has < 5.5 ? abs(man - 2.0) > 0.5 : has < 6.5 ? man < 1.5 || man > 3.5 : man > 3.5)) at = vec3(0.0, -4.0, 0.0);
@@ -134,11 +158,13 @@ void fragment() {
 		vec3 coat = country < 9.5 ? mix(coat_of(country, body * mix(5.2, 3.1, far), facing, 1.0, 0.4 + 0.6 * far), plain, warm) : plain;
 		// Cloth that is almost white or black is brought nearer to the middle, so that a small man stands out from sand and from mud.
 		coat = mix(coat, vec3(dot(coat, vec3(0.3, 0.6, 0.1))), 0.05) * 1.25 + 0.018;
-		painted = coat * bright * mix(1.62, 2.35, far);
+		// The inside of a coat, and his legs under it, were painted in the dark: where it opens there would be a black hole.
+		painted = coat * (body.y < 0.97 ? max(bright, 0.10) : bright) * mix(1.62, 2.35, far);
 	} else if (stuff > 0.5) {
 		mark = 1.0;
 		painted = side_mark(team, enemy, body, 0.34, far) * (0.10 + 1.35 * bright) * 1.55 + team * 0.10 * far;
 	}
+	else if (stuff > -0.5 && body.y < 0.97 && body.y > 0.12) painted = max(painted, plain * 0.10 * smoothstep(0.1, 0.5, -dot(facing.xz, normalize(body.xz + vec2(0.0, 0.0001)))));
 	// From the usual height one sees his back, his shoulders and his helmet. What is pale or grey there takes the colour of his side, so that one knows at once whose
 	// he is. What has a strong colour of its own (brass, lamps, a red cape) keeps it, and so does what he holds.
 	float high = smoothstep(0.0, 0.30, far);
