@@ -34,21 +34,58 @@ public class ParkTests(ITestOutputHelper output)
         Assert.True(before.Silly > 25, before.ToString());
     }
 
-    [Fact]
-    public void Both_sides_get_mirrored_berths()
+    /// <summary>A ground that is exactly the same from both sides, with a bay and a field for each: turned round, or with left and right exchanged.</summary>
+    private static Map Mirrored(bool facing)
     {
-        var map = new Map("Storm Coast");
-        var world = new World(5, 100, WorldSettings.WithBases, map: map);
-        string[] kinds = ["lamplighter", "groundswell", "coxswain", "moray", "oxcart", "splinter"];
-        int home = map.Home(0, Mover.Ship);
+        const int Wide = 320, High = 288, Land = 4500, Sea = -8000;
+        string title = $"Mirrored ground {(facing ? "with left and right exchanged" : "turned round")}";
+        var ground = new short[Wide * High];
+        var kind = new byte[Wide * High];
+        Array.Fill(kind, (byte)Array.FindIndex(GroundKind.All, g => g.Id == "grass"));
+        for (int y = 0; y < High; y++)
+            for (int x = 0; x < Wide; x++)
+            {
+                (int ox, int oy) = facing ? (Math.Min(x, Wide - 1 - x), y) : y < High / 2 ? (x, y) : (Wide - 1 - x, High - 1 - y);
+                bool field = ox is >= 4 and < 130 && oy is >= 4 and < 60, coast = ox is >= 20 and < 84 && oy is >= 70 and < 130, bay = ox is >= 32 and < 70 && oy is >= 82 and < 118, mouth = ox is >= 70 and < 84 && oy is >= 94 and < 106;
+                ground[y * Wide + x] = (short)(field || coast && !bay && !mouth ? Land : Sea);
+            }
+        int[] Mm(int x, int y, int side) => side == 0 ? [x * Map.CellSize + 1000, y * Map.CellSize + 1000] : [(Wide - 1 - x) * Map.CellSize + 1000, (facing ? y : High - 1 - y) * Map.CellSize + 1000];
+        StartPlace Start(int side) => new(Mm(12, 12, side), Mm(100, 100, side), Mm(100, 100, side), Mm(13, 13, side), 4, 4);
+        MapFile.Lay(new MapPlan(title, "", true, true, [Start(0), Start(1)], [], [], Facing: facing), Wide, High, ground, kind);
+        return new Map(title);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Both_sides_get_mirrored_places(bool facing)
+    {
+        Map map = Mirrored(facing);
+        var world = new World(5, 200, WorldSettings.WithBases, map: map);
+        string[] ships = ["lamplighter", "groundswell", "coxswain", "moray", "oxcart", "splinter"], made = ["halberd", "gun-truck", "mule"];
         var units = new List<int>[2] { [], [] };
+        int Own(int side, int x, int y) => y * map.Width + x is var cell && side == 0 ? cell : map.Opposite(cell);
+        int Add(string id, int side, int cell) { int i = world.Add(world.Types.Find(id), (byte)side, cell, quietly: true); units[side].Add(i); return i; }
+        void Send(int side, int cell, params int[] who) => world.Give(new Command((byte)side, OrderKind.Move, cell, -1, [.. who.Select(world.IdOf)]));
+        int[] factory = [.. Enumerable.Range(0, 2).Select(side => world.Add(world.Types.Find("foundry"), (byte)side, Own(side, 60, 15), quietly: true))];
+        world.Step();
+        for (int n = 0; n < 24; n++) for (int side = 0; side < 2; side++) Add(ships[n % ships.Length], side, Own(side, 100 + n % 4 * 12, 80 + n / 4 * 8));
+        // Six into the bay in one order, and the others there one after the other: there is no room for all.
+        for (int side = 0; side < 2; side++) { Send(side, Own(side, 50, 100), [.. units[side].Take(6)]); foreach (int i in units[side].Skip(6)) Send(side, Own(side, 50, 100), i); }
         for (int n = 0; n < 12; n++)
             for (int side = 0; side < 2; side++)
-                units[side].Add(world.Add(world.Types.Find(kinds[n % kinds.Length]), (byte)side, side == 0 ? home + n * 4 : map.Opposite(home + n * 4), quietly: true));
-        int goal = Enumerable.Range(20, 60).Select(n => home + n * map.Width).Concat(Enumerable.Range(20, 60).Select(n => home + n)).First(c => map.InGrid(c) && map.NeverCloses(Mover.Ship, c) && map.Region(Mover.Ship, c) == map.Region(Mover.Ship, home));
-        for (int side = 0; side < 2; side++) world.Give(new Command((byte)side, OrderKind.Move, side == 0 ? goal : map.Opposite(goal), -1, [.. units[side].Select(world.IdOf)]));
+            {
+                int i = world.AddInside(world.Types.Find(made[n % made.Length]), factory[side]);
+                units[side].Add(i);
+                world.ComesOutOf(i, factory[side]);
+                Send(side, world.CellOf(factory[side]) + map.South(side) * 14 * map.Width, i);
+            }
         for (int tick = 0; tick < 3; tick++) world.Step();
-        for (int n = 0; n < 12; n++) Assert.Equal(map.Opposite(world.GoalOf(units[0][n])), world.GoalOf(units[1][n]));
+        string[] Places(int side) => [.. units[side].Select(i => $"{world.TypeOf(i).Id} {(side == 0 ? world.GoalOf(i) : map.Opposite(world.GoalOf(i)))}")];
+        Assert.Equal(Places(0), Places(1));
+        Assert.Equal(36, Places(0).Distinct().Count());
+        Assert.All(units[0], i => Assert.True(world.GoalOf(i) >= 0));
+        Assert.Contains(units[0].Take(24), i => world.GoalOf(i) % map.Width > 84); // some wait outside
     }
 
     [Fact]
