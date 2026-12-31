@@ -319,7 +319,7 @@ With against without, Hard on both sides:
 - **Movement drills:** 3,494 points, 3,498 before.
 - **A tick** costs 1.2 % more on average (± 0.5), mostly from three of 24 measurements in which the computers did something else in one of the two copies. The others are at 0 to 1 %.
 - **Missions:** all are won as often as before, within luck, on Easy, Hard and Admiral.
-- **Not reached:** two fleets of large ships that pass each other in the mouth of a harbour take longer than before. On a shoal with 45 vehicles 7 still drown. In a bay without a way out the ships that find no berth lie close together, as before.
+- **Not reached:** two fleets that pass each other in the mouth of a harbour take longer than before: four of the largest ships each way 51 s and not 41, middle ones 26 and not 23, small ones 14 and not 12. Nobody anchors in the mouth, so that is not the reason. Two cheap repairs were tried, and both made the drills worse as a whole (3,552 points and not 3,494): not to count the ships that still lie there when the order comes, and less water between the berths. Not tried: the smaller fleet waits until the other one is through. On a shoal with 45 vehicles 7 still drown. In a bay without a way out the ships that find no berth lie close together, as before.
 
 ## The drills
 
