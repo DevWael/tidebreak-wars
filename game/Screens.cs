@@ -164,6 +164,11 @@ public partial class Screens(Main main, string folder) : Node
         await Mouse(key.GetCenter().X, key.GetCenter().Y);
         for (int n = 0; n < 10; n++) await Frames(2);
         await Save("unit");
+        // The card of its picture: what never changes.
+        Rect2 face = main.Hud!.Part<SelectionPanel>().PictureBox;
+        await Mouse(face.GetCenter().X, face.GetCenter().Y);
+        for (int n = 0; n < 10; n++) await Frames(2);
+        await Save("unit-card");
     }
 
     /// <summary>What one looks at for hours: a late match by day and at night, with a large base, an army, powers, upgrades and a giant.</summary>
