@@ -104,7 +104,7 @@ public sealed partial class GroundPages : Node
     /// <summary>Development only, --page-lines=1440: as many pages as for a picture with so many lines, to count them with a small window.</summary>
     private static readonly float _lines = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--page-lines=")) is { } wish ? wish[13..].ToFloat() : 0;
     // A tool that takes one picture after a jump cannot wait for the pages.
-    private static readonly bool _atOnce = OS.GetCmdlineUserArgs() is { Length: > 0 } words && !words.Contains("--speedtest");
+    private static readonly bool _atOnce = OS.GetCmdlineUserArgs() is { Length: > 0 } words && !words.Contains("--speedtest") && !words.Contains("--bit-by-bit"); // --bit-by-bit: as for a player
 
     public GroundPages(Terrain terrain, ShaderMaterial paint)
     {
