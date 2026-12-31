@@ -21,7 +21,7 @@ public partial class BuildingModels
         float way = _pose[slot].Basis.GetEuler().Y + _turret[slot];
         if (model.Moves == 4) return (_pose[slot] * new Vector3(0, 1.7f, 4.4f), _pose[slot].Basis.GetEuler().Y);
         if (model.Moves != 0 || model.Ring.Y <= 0 || model.Muzzle == default) return null;
-        return (_pose[slot] * (model.Ring + new Basis(Vector3.Up, _turret[slot]) * new Vector3(model.Muzzle.X + 0.55f, model.Muzzle.Y + 0.35f, model.Muzzle.Z * 0.45f)), way);
+        return (_pose[slot] * (model.Ring + new Basis(Vector3.Up, _turret[slot]) * new Vector3(model.Muzzle.X + 0.55f, model.Muzzle.Y + 0.35f, model.Muzzle.Z * 0.3f)), way);
     }
 
     private void Dress(int slot, UnitType type, Model model, in Transform3D where, Color colour, Color pose, float burnt, bool lit)

@@ -139,7 +139,7 @@ public partial class Effects
 
     private void Rattle(in Dress dress, Vector3 end, Vector3 way, Vector3 side, float might, float wait, bool low)
     {
-        for (int n = 0; n < 2; n++) Add(Kind.Flash, end, way * Any(3.2f, 4.4f) * (0.6f + might), 0.64f * (0.6f + 0.6f * might), 0, 0.055f, dress.Hot, wait + n * 0.09f);
+        for (int n = 0; n < 2; n++) Add(Kind.Flash, end, way * Any(3.2f, 4.4f) * (0.6f + might), 0.64f * (0.6f + 0.6f * might), 0, Naval ? 0.12f : 0.055f, dress.Hot, wait + n * 0.09f);
         Add(Kind.Light, end + way * 0.6f, Vector3.Zero, 3 * (0.5f + might), 0, 0.17f, dress.Hot * 0.33f, wait);
         if (_random.NextSingle() < 0.6f * Calm) Add(Kind.Smoke, end + way, way * 5 + Vector3.Up, 0.35f, 1.1f, Any(0.5f, 0.9f), dress.Smoke with { A = 0.34f }, wait + 0.05f, brake: 3);
         if (low && dress.Brass && _far < 170) Case(end - way * 1.8f, side, 0.13f, wait + 0.05f);
