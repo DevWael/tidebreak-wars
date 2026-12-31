@@ -148,6 +148,23 @@ public sealed partial class LandPlan
                         if (!IsGreen(_kind[c]) || _road[c] < 4 || ToBase(at) < 20 || _plot[c] > 0 && Fields[_plot[c] - 1].Crop != Crop.Pasture) break;
                         if (_plot[c] == 0 ? Set(shape, at, Any(0, 6), room) : _edge[c] > room) { if (_plot[c] > 0) Add(shape, at, Any(0, 6)); set++; }
                         break;
+                    case LandSpot.Outside or LandSpot.Landing: // beyond the edge of the map one sees it, and nobody drives there
+                        float away = Math.Max(Math.Max(-at.X, at.X - _land.MapWide), Math.Max(-at.Y, at.Y - _land.MapHigh));
+                        if (away is < 9 or > 62 || _taken[c]) break;
+                        if (where == LandSpot.Outside)
+                        {
+                            if (IsGreen(_kind[c]) && high > Dry + 0.3f && Set(shape, at, Any(-0.7f, 0.7f), room, 1.15f)) set++;
+                            break;
+                        }
+                        Vector2 deep = new(_ground[At(at.X - 6, at.Y)] - _ground[At(at.X + 6, at.Y)], _ground[At(at.X, at.Y - 6)] - _ground[At(at.X, at.Y + 6)]);
+                        if (high is < -0.4f or > 0.6f || deep.Length() < 0.5f) break;
+                        deep = deep.Normalized();
+                        Things.Add(new Put(shape, at.X, 1.7f, at.Y, Mathf.Atan2(deep.X, deep.Y), 1.1f, 1, 0, false)); // over the highest water
+                        for (int k = 0; k < 4; k++) Add(k % 2 == 0 ? "boat" : "boat-blue", at + deep * (k * 3.2f - 2) + new Vector2(deep.Y, -deep.X) * (k % 2 == 0 ? 4.2f : -4.0f), Mathf.Atan2(deep.X, deep.Y) + Any(-0.2f, 0.2f), 1.12f, true);
+                        for (int k = 0; k < 3; k++) Set(k == 0 ? "netrack" : k == 1 ? "crates" : "nets", at - deep * (11 + k * 2.4f) + new Vector2(deep.Y, -deep.X) * Any(-5, 5), Any(0, 6), 1.4f);
+                        Take(at, room);
+                        set++;
+                        break;
                     case LandSpot.Ditch: // boards from one field to the other, where it is narrow
                         for (int k = 0; k < 4; k++)
                         {
