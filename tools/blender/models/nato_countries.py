@@ -2,10 +2,11 @@
 import numpy as np
 
 import details as d
+import gear as g
 import paints
 import model_parts as parts
 from kit import Forge
-from make_models import UP
+from make_models import UP, unit
 from tanks import running_gear
 from wheels import lance, window
 from nato_vehicles import at, beam, half, rings, standing    # brings the paints amber and crystal with it
@@ -689,6 +690,7 @@ def spoked(m, x, z, radius, wide=0.26, spokes=8):
 def wagon_fort():
     """Ukraine: a covered wagon of armour on four high wheels. Its round cover is made of broad plates like the back of an armadillo, open at both ends like the hood of a wagon."""
     m = Forge(1024, 115)
+    m.told = True
     m.lighter = True
     m.box([0, 1.10, 0], [1.5, 0.44, 7.3], "dark", bottom=True)
     for _ in m.both("side"):
@@ -700,7 +702,7 @@ def wagon_fort():
             for a in (0.14, 0.38, 0.62, 0.86):
                 with m.same("loophole"):
                     d.plate(m, wall, (a - 0.075, a + 0.075), (0.26, 0.78), 0.05, "gun", 0.015)
-                    m.face([d.on(wall, a + p * 0.055, 0.52 + q * 0.13, 0.056) for p, q in ((-1, -1), (1, -1), (1, 1), (-1, 1))], "amber")
+                    m.face([d.on(wall, a + p * 0.055, 0.52 + q * 0.13, 0.056) for p, q in ((-0.86, -0.55), (0.86, -0.55), (0.86, 0.55), (-0.86, 0.55))], "amber")
         for z in (3.96, -3.96):    # what joins it to the next one
             m.box([1.36, 1.86, z], [0.34, 1.10, 0.24], "gun", bottom=True, bevel=0.03)
         with m.only(0):    # springs over the axles
@@ -739,7 +741,7 @@ def wagon_fort():
         ring_ = hoop(z, 1.50, 1.18, way * 0.36)
         m.face(ring_ if way > 0 else ring_[::-1], "dark")
         with m.only(0, 2):
-            m.box([0, 3.10, z + way * 0.22], [1.50, 0.20, 0.10], "amber", bottom=True)
+            m.box([0, 3.10, z + way * 0.22], [1.30, 0.11, 0.10], "amber", bottom=True)
     m.part = 1
     waist = [(0.83 * np.sin(t), 0.40 + 0.83 * np.cos(t)) for t in np.linspace(0, 2 * np.pi, 8, endpoint=False) + np.pi / 8]
     with m.only(0, 2):
@@ -752,6 +754,117 @@ def wagon_fort():
     for x in (-0.24, 0.24):
         with m.same("gun"):
             gun(m, 4.25, 1.0, 3.13, 0.10, (1.90,), x, 10)
+    m.part = 0
+    wagon_gear(m, hoop)
+    return m
+
+
+def wagon_gear(m, hoop):
+    """People live in it for weeks: planks where the armour ran out, a stove with its pipe, a ladder, a bench, pots, a net and a trunk for the mud."""
+    for s in (1, -1):
+        out = lambda p: [[s * x, y, z] for x, y, z in (p if s > 0 else (p[1], p[0], p[3], p[2]))]
+        way = lambda q: unit(np.cross(np.subtract(q[1], q[0]), np.subtract(q[3], q[0])))
+        wall = out([[1.42, 1.98, 3.90], [1.42, 1.98, -3.90], [1.66, 2.74, -4.06], [1.66, 2.74, 4.06]])
+        low = out([[1.18, 1.20, 1.36], [1.18, 1.20, -1.36], [1.30, 1.98, -1.36], [1.30, 1.98, 1.36]])
+        face, under = way(wall), way(low)
+        # Planks on the low wall, each with its nails, one of them newer than the others.
+        for k in range(5):
+            with m.only(0, 1):
+                d.plate(m, low, (0.02 + 0.015 * (k % 2), 0.98 - 0.02 * (k % 3)), (0.02 + 0.195 * k, 0.195 * (k + 1)), 0.05, "wood", 0.008)
+            m.row(d.on(low, 0.06, 0.02 + 0.195 * k + 0.09, 0.052), d.on(low, 0.94, 0.02 + 0.195 * k + 0.09, 0.052), under, 0.60, 0.018, "gun")
+        for a in (0.10, 0.90):
+            with m.only(0, 1):
+                d.plate(m, low, (a - 0.03, a + 0.03), (0.0, 0.99), 0.075, "rusty", 0.008)
+        # The high wall: a lip above, ribs, and a plate from another machine.
+        with m.only(0, 1):
+            d.plate(m, wall, (0.0, 1.0), (0.90, 0.985), 0.045, "pale", 0.012)
+        m.row(d.on(wall, 0.02, 0.05), d.on(wall, 0.98, 0.05), face, 0.24, 0.022)
+        m.row(d.on(wall, 0.02, 0.94, 0.045), d.on(wall, 0.98, 0.94, 0.045), face, 0.24, 0.022)
+        for a in (0.26, 0.50, 0.74):
+            m.gap([d.on(wall, a - 0.035, 0.08), d.on(wall, a - 0.035, 0.90)], face, 0.03), m.gap([d.on(wall, a + 0.035, 0.08), d.on(wall, a + 0.035, 0.90)], face, 0.03)
+        for a in (0.035, 0.965):
+            g.eye(m, d.on(wall, a, 0.80), face, (0, 0, 1), 0.075, 0.024)
+        with m.only(0, 1):    # a lid of steel over each loophole, held up by a rod
+            for a in (0.14, 0.38, 0.62, 0.86):
+                p, q = d.on(wall, a - 0.075, 0.80, 0.04), d.on(wall, a + 0.075, 0.80, 0.04)
+                tip = face * 0.22 + [0, -0.02, 0]
+                m.solid([[p + tip, q + tip, q + [0, 0.02, 0], p + [0, 0.02, 0]], [p + tip - [0, 0.03, 0], p - [0, 0.01, 0], q - [0, 0.01, 0], q + tip - [0, 0.03, 0]], [p + tip - [0, 0.03, 0], q + tip - [0, 0.03, 0], q + tip, p + tip]], "plain")
+        for a in (0.14, 0.38, 0.62, 0.86):
+            g.hinge(m, d.on(wall, a, 0.83, 0.045), [0, 0, 1], face, 0.34, 0.020)
+        # A step along the foot of it, with what hangs there.
+        if s > 0:
+            g.ladder(m, [1.36, 1.24, 0], [1.72, 2.80, 0], unit([1, -0.22, 0]), 0.44, 6, 0.10)
+            g.shovel(m, d.on(low, 0.14, 0.62, 0.06), d.on(low, 0.42, 0.62, 0.06), under), g.shovel(m, d.on(low, 0.14, 0.36, 0.06), d.on(low, 0.42, 0.36, 0.06), under, "pick"), g.shovel(m, d.on(low, 0.88, 0.70, 0.06), d.on(low, 0.62, 0.70, 0.06), under, "axe")
+            g.bucket(m, 1.42, 1.02, -0.62, 0.16, 0.28), g.bucket(m, 1.44, 1.10, -1.02, 0.11, 0.18, "gilt")
+            for z in (-0.62, -1.02):
+                with m.only(0, 0):
+                    m.hose([[1.24, 1.52, z], [1.46, 1.54, z], [1.45, 1.30, z]], 0.012, "gun", 4)
+            m.sign("number", d.on(wall, 0.26, 0.48), face, 0.60), m.sign("tally", d.on(wall, 0.74, 0.46), face, 0.52), m.sign("chalk", d.on(low, 0.76, 0.28, 0.056), under, 0.40)
+        else:
+            g.beam(m, [-1.66, 1.86, 1.30], [-1.66, 1.86, -1.30], 0.13, 2, "trunk")
+            for z in (0.9, -0.9):
+                with m.only(0, 0):
+                    m.hose([[-1.28, 1.60, z], [-1.72, 1.66, z], [-1.84, 1.80, z], [-1.80, 1.94, z]], 0.024, "gun", 5)
+            m.box([-1.44, 1.13, 0.0], [0.46, 0.05, 2.3], "gun", bottom=True, bevel=0.01)
+            for z in (0.86, 0.60, 0.34):
+                g.jerry(m, -1.44, 1.15, z, np.pi / 2, "plain" if z != 0.60 else "pale")
+            d.crate(m, -1.44, 1.155, -0.36, (0.38, 0.36, 0.72), "wood", "wagon box"), g.net(m, -1.44, 1.15, -0.96, 0.55, 0.36, 0.26, np.pi / 2, "wagon net", 7)
+            m.sign("number", d.on(wall, 0.74, 0.48), face, 0.60), m.sign("habit", d.on(wall, 0.50, 0.47), face, 0.62), m.sign("joke", d.on(wall, 0.26, 0.47), face, 0.52)
+        m.sign("drips", d.on(wall, 0.50 if s > 0 else 0.97, 0.18), face, 0.30), m.sign("patch", d.on(wall, 0.50, 0.44) if s > 0 else d.on(wall, 0.045, 0.40), face, 0.42, turned=0.05 * s)
+        m.tread(d.on(wall, 0.5, 0.9), 0.5, 0.6 if s > 0 else 0.2)
+        # The roof plates: handles, eyes, and straps that hold them down.
+        for z in (1.84, -1.84):
+            for t in (0.22, 0.78):
+                p = np.array([1.49 * np.cos(np.pi * t), 2.72 + 1.19 * np.sin(np.pi * t) ** 0.85, z])
+                if p[0] * s > 0:
+                    g.eye(m, p * [0.985, 0.985, 1], unit([p[0], p[1] - 2.72, 0]), (0, 0, 1), 0.075, 0.024)
+        for z in (3.52, -3.52):    # a lantern hangs from each corner of the hoods
+            k = np.sign(z)
+            with m.only(0, 1), m.same("wagon lantern"):
+                m.lathe([s * 1.10, 3.02, z + k * 0.62], [(0.07, 0), (0.07, 0.03), (0.055, 0.05), (0.055, 0.16), (0.075, 0.18), (0.02, 0.23)], ["gun", "gun", "amber", "gun", "gun"], 8, cap="gun")
+            with m.only(0, 0):
+                m.hose([[s * 1.10, 3.24, z + k * 0.62], [s * 1.12, 3.40, z + k * 0.55], [s * 1.20, 3.46, z + k * 0.24]], 0.010, "gun", 4)
+    # Two lids in the roof, the pipe of the stove, a roll of canvas, a spare wheel, and a net over the back hood.
+    for z in (1.84, -1.84):
+        lid = [[-0.29, 3.880, z + 0.46], [0.29, 3.880, z + 0.46], [0.29, 3.880, z - 0.46], [-0.29, 3.880, z - 0.46]]
+        g.flap(m, lid, material="team", thick=0.055, hinges="a0")
+        m.sign("nostep" if z > 0 else "step", [0.02, 3.938, z - 0.24], UP, 0.22, (0, 0, 1), on="team")
+    with m.only(0, 1):
+        m.lathe([0.98, 3.42, -1.30], [(0.13, 0), (0.09, 0.05), (0.075, 0.08), (0.075, 0.74), (0.12, 0.76), (0.16, 0.80), (0.02, 0.90)], "rusty", 10)
+    m.sign("soot", [0.86, 3.70, -1.30], unit([0.7, 0.72, 0]), 0.42, (0, 1, 0))
+    rows = []
+    for k, z in enumerate(np.linspace(-2.72, -3.55, 5)):
+        line = np.array(hoop(z, 1.60 + 0.12 * max(0, k - 1) / 3 + 0.08 + 0.03 * np.sin(k * 2.1), (1.60 + 0.12 * max(0, k - 1) / 3) * 0.80 + 0.08 + 0.03 * np.cos(k * 1.7), -0.14 * max(0, k - 2)))
+        t = np.linspace(0.6, 4.6 + 0.5 * np.sin(k * 1.3), 9)
+        rows.append([[np.interp(v, range(8), line[:, c]) for c in range(3)] for v in t])
+    with m.only(0, 1):
+        m.sheet(np.array(rows)[::-1], "net", crease=60)
+    d.roll(m, [-1.16, 3.52, 1.10], [-1.16, 3.52, 2.60], 0.13, "wagon roll")
+    g.rope(m, [[1.08, 3.52, 1.2], [1.16, 3.44, 1.5], [1.06, 3.58, 1.9], [1.18, 3.42, 2.3], [1.06, 3.56, 2.6]], 0.026)
+    for z, k in ((3.96, 1), (-3.96, -1)):    # at both ends: a bench, a chain between the couplings, a wheel or a box
+        g.rope(m, [[1.36 * k, 1.74, z + k * 0.13], [0.8 * k, 1.42, z + k * 0.16], [0, 1.32, z + k * 0.16], [-0.8 * k, 1.42, z + k * 0.16], [-1.36 * k, 1.74, z + k * 0.13]], 0.026)
+        end = [[-1.30 * k, 2.02, z + k * 0.0], [1.30 * k, 2.02, z + k * 0.0], [1.52 * k, 2.66, z + k * 0.09], [-1.52 * k, 2.66, z + k * 0.09]]
+        n = unit([0, -0.12, k])
+        for a, b in ((0.06, 0.36), (0.64, 0.94)):
+            g.flap(m, end, (a, b), (0.10, 0.90), "plain", 0.045, "a0" if a < 0.5 else "a1", 0.22)
+        m.sign("bar", d.on(end, 0.5, 0.86), n, 0.26)
+        if k > 0:
+            m.sign("number", d.on(end, 0.5, 0.42), n, 0.60), m.sign("weight", d.on(end, 0.22, 0.45, 0.046), n, 0.32), m.sign("lift", d.on(end, 0.80, 0.42, 0.046), n, 0.28)
+        else:
+            g.spare_wheel(m, d.on(end, 0.5, 0.40), n, 0.46, 0.22, "pale", "wagon spare", 14)
+            m.sign("hands", d.on(end, 0.22, 0.45, 0.046), n, 0.36), m.sign("fuel", d.on(end, 0.84, 0.45, 0.046), n, 0.26)
+    m.part = 1
+    with m.only(0, 1):
+        m.lathe([0.16, 4.655, 0.20], [(0.23, 0), (0.23, 0.05), (0.19, 0.08)], "plain", 14, cap="plain")
+    g.hinge(m, [0.16, 4.69, -0.02], [1, 0, 0], UP, 0.16, 0.024), g.grab(m, [0.08, 4.735, 0.30], [0.24, 4.735, 0.30], 0.05, 0.012)
+    with g.near(m):
+        m.box([-0.22, 4.74, 0.56], [0.24, 0.16, 0.18], "gun", bevel=0.02)
+        m.face([[-0.32, 4.69, 0.652], [-0.12, 4.69, 0.652], [-0.12, 4.79, 0.652], [-0.32, 4.79, 0.652]], "lens")
+    for t in np.linspace(0, 2 * np.pi, 8, endpoint=False):
+        side = np.array([np.sin(t), 0, np.cos(t)])
+        m.row(side * 0.772 + np.array([0, 4.05, 0.40]) + np.cross(UP, side) * 0.24, side * 0.772 + np.array([0, 4.05, 0.40]) - np.cross(UP, side) * 0.24, side, 0.16, 0.022)
+    m.sign("number", [0.775, 4.12, 0.40], [1, 0, 0], 0.30), m.sign("number", [-0.775, 4.12, 0.40], [-1, 0, 0], 0.30)
+    parts.aerial(m, -0.30, 4.64, 0.02, 1.5)
     m.part = 0
     return m
 

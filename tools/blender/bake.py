@@ -9,7 +9,7 @@ import numpy as np
 from mathutils.bvhtree import BVHTree
 from PIL import Image
 
-from kit import DENSE, FAR, FARTHER, NEAR, Oven, Soup, _object, save, seen_faces, soup_of, unwrap, write_glb
+from kit import DENSE, FAR, FARTHER, MADE, NEAR, Oven, Soup, _object, save, seen_faces, soup_of, unwrap, write_glb
 from make_models import Spot, noise, smooth
 import fast
 import make_models
@@ -223,8 +223,14 @@ def finish(model, out, kept, ground, larger, took):
         for (first, last), part, s in kept["meshes"][level // 2]:
             if first <= level <= last and not (level == 1 and id(s) in left_out):
                 team = np.array([model.paints[p].endswith("team") for p in s.patch], float)
+                if model.told:
+                    team = team * 0.5 + np.array([MADE.get(model.paints[p].removeprefix("edge:"), 1) for p in s.patch]) / 32
                 extra = np.stack([np.full(len(team), float(part)), team], 1)[:, None].repeat(3, 1)
                 rows.append(np.concatenate([s.places, s.normals, s.uv * [1, -1] + [0, 1], extra], 2)[s.shown])
+        for corners, normal, spots, code, team, part, (first, last) in model.signs:
+            if first <= level <= last:
+                quad = np.concatenate([corners, np.repeat(normal[None], 4, 0), spots, np.repeat([[float(part), 0.5 * team + code / 32]], 4, 0)], 1)
+                rows.append(quad[[0, 1, 2, 0, 2, 3]].reshape(2, 3, 10))
         if not rows:
             continue
         rows = np.concatenate(rows).reshape(-1, 10).astype("<f4")
