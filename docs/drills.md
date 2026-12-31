@@ -6,7 +6,13 @@ What was wanted: [next/drills.md](next/drills.md). Short scenes without pictures
 
 ## Before and now
 
-All drills together: **7220 points before, 3522 now**. Nobody drowned before or now. Two units never came before, and none now.
+All drills together: **7220 points before, 3522 now**. Nobody drowned before or now. One unit never came before, and none now.
+
+In the game itself, sixty tanks over the bridge of the Mount, thirty from each side:
+
+![Before a knot, now two columns](long-run/drills.jpg)
+
+The same from above, as the drills see it:
 
 ![Thirty tanks over a bridge in each direction](../design/shots/drills-bridge.jpg)
 
@@ -77,12 +83,26 @@ All of it is in `src/Rules/World.Queues.cs` and `Push` in `World.Movement.cs`, a
 | What one saw | Why | Now |
 | --- | --- | --- |
 | A knot in front of every bridge, gap and gate | Two who touched pushed each other with the same force, and nobody ever went first | One goes first: the nearest to the narrow place, and before him who comes out of it. The other slows down and stands before he touches him |
-| Two columns meet on a bridge and mix | Both had the same way in the middle | Everybody keeps to the right half, and who comes from the wrong side joins the column 24 m before |
+| Two columns meet on a bridge and mix | Both had the same way in the middle | When friends come the other way every vehicle keeps to the right half, and who comes from the wrong side joins the column 24 m before. When nobody comes, they use the whole width two abreast |
+| Sixty tanks take two minutes through a gap, and the way behind it is full | The first ones through took the nearest places and stood there, and all others had to push past them | Who is in front gets a place at the far end, so the block fills from behind (`FarthestFirst`): 126 s, now 102 s |
+| Trucks sent over the flats stay on the shore for ever | The sea closed the way while they were on it, no way was found, and with it the order was gone | They save themselves, wait, and go on with the order, as ships did before |
+| Trucks drown in the middle of the flats | The water was there already, and they crawled on towards a goal 300 m away | Whoever is caught, or waits in line where the sea comes soon, goes to dry ground first, unless that is near on his way anyway |
+| Twelve fighters look like one | All fly at the same point, and aircraft have no body for each other | Jets of one side slip aside from each other, never slower for it: 8.5 s one in the other, now 1.4 s |
 | Ships and tanks side by side tremble | A hull is made of two to four circles, and each of them pushed: together more than it takes | They share the push |
 | Who shoots is shoved away by those behind him | Whoever stands made room for whoever drives | Who stands and shoots stays |
 | Ships jam in the shallows and lie on the mud until the next tide | They went on with their order until the water was gone | They go to deep water first and on from there |
 
-**Tried and left out:** the one in front goes first, whoever that is (in a circle everybody waits for the next: up to 73 never came); soldiers in the queue as well (twice as slow through a gap); waiting before a gap until those who come out are through (20.4 instead of 22.5 points in that drill, too little for its code).
+**Tried and left out:** the one in front goes first, whoever that is (in a circle everybody waits for the next: up to 73 never came); soldiers in the queue as well (twice as slow through a gap); soldiers who keep to the right on a bridge (on the Nile Delta they went back and forth, and without it they are quicker); waiting before a gap until those who come out are through (20.4 instead of 22.5 points in that drill, too little for its code). **Not tried:** a way around when the gap is full. The sixty stand there for some 80 seconds, a way around on a real map is mostly longer than that, and each of them would have to search again, on a large map over the whole of it. The gap itself lets one tank through every 2.1 s, and a perfect column would do it in 1.85 s, so there is little left to win at the gap.
+
+## Long ways over real maps
+
+Three groups of twenty at once, two of them the same way and one against them, each at most 1.3 km in a straight line or two thirds of the map, with the sea coming and going (`drills maps=...`). Six beginnings for each map and unit; where a map has no room for a block of that size there are fewer.
+
+MARCHES
+
+Whoever waits on the shore for the ebb does not count as standing. That is why tanks on Storm Coast take so much longer than their free way: they start again together when the way opens, and then they all are there at once.
+
+Fields and hedges of the branch `rich-land` stop nobody, so nothing here changes with them. It has not been run together with them.
 
 ## Does it change matches?
 
