@@ -180,6 +180,9 @@ void fragment() {
 	foam += froth(1.05 * trail_here.g, grain) * smoothstep(0.02, 0.22, trail_here.g);
 	if (ridge.z > 0.0) foam += smoothstep(0.30, 0.95, ridge.z * (0.55 + 0.9 * max(bubbles, lace)));
 	foam = clamp(foam, 0.0, 1.0);
+	// Water full of bubbles is pale: under foam, around it, and for a while where a ship went.
+	float churned = clamp(max(0.75 * much, trail_here.g), 0.0, 1.0) * smoothstep(0.25, 1.4, depth);
+	colour = mix(colour, (vec3(0.045, 0.27, 0.27) + 0.3 * colour) * mix(vec3(1.0), tint, 0.7) * (1.0 - 0.75 * night.x), 0.40 * churned * (0.6 + 0.4 * grain));
 	float thick = smoothstep(0.25, 1.0, foam); // thin foam lets the water through
 
 	// Water that turns back into land at Ebb.
@@ -220,9 +223,9 @@ void fragment() {
 	float sun = cloud_shade.z > 0.0 ? 1.0 - 0.50 * cloud_shade.z * smoothstep(0.10, 0.95, textureLod(cloud_map, (uv + cloud_shade.xy) * cloud_shade.w, 4.5).g) : 1.0; // softer than on land: water is lit from inside, too
 	float above = 0.4;
 	if (full && cloud_shade.w > 0.0) {
-		vec3 back = reflect(way, normalize(vec3(lean.x * 0.06, 1.0, lean.y * 0.06)));
+		vec3 back = reflect(way, normalize(vec3(lean.x * 0.025, 1.0, lean.y * 0.025)));
 		above = textureLod(cloud_map, (uv + cloud_shade.xy + back.xz / max(back.y, 0.25) * 260.0) * cloud_shade.w, 4.0).g;
-		sky = mix(sky, vec3(dot(sky_far, vec3(0.4))) * vec3(0.96, 1.0, 1.06), 0.6 * smoothstep(0.30, 0.85, above) * step(0.001, cloud_shade.z));
+		sky = mix(sky, vec3(dot(sky_far, vec3(0.4))) * vec3(0.96, 1.0, 1.06), 0.6 * smoothstep(0.15, 0.95, above) * step(0.001, cloud_shade.z));
 	}
 	vec3 half_way = normalize(glitter.xyz - way);
 	float path = max(dot(normalize(vec3(lean.x * 0.75, 1.0, lean.y * 0.75)), half_way), 0.0);

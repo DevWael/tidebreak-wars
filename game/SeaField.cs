@@ -18,6 +18,8 @@ public sealed class SeaField
     private const int Cell = 4;
     /// <summary>The longest way of a crest that the picture can hold, in seconds. The same number is in sea.gdshaderinc.</summary>
     private const float Longest = 1000;
+    /// <summary>Seconds from one crest to the next. The same number is in sea.gdshaderinc.</summary>
+    public const float Surge = 6;
     private const int Heights = 4; // the sea at 0, 1, 2 and 3 m
 
     private readonly int _wide, _high, _landWide, _landHigh, _fine;
@@ -370,6 +372,14 @@ public sealed class SeaField
         int n = Math.Clamp((int)(z + Landscape.Beyond) / Cell, 0, _high - 1) * _wide + Math.Clamp((int)(x + Landscape.Beyond) / Cell, 0, _wide - 1), low = Math.Clamp((int)level, 0, Heights - 2);
         float part = Math.Clamp(level - low, 0, 1);
         return (Mathf.Lerp(_strong[low][n], _strong[low + 1][n], part), Mathf.Lerp(_late[low][n], _late[low + 1][n], part));
+    }
+
+    /// <summary>Which way the swell runs at a place, see <see cref="Ways"/>.</summary>
+    public Vector2 WayAt(float x, float z, float level)
+    {
+        int n = Math.Clamp((int)(z + Landscape.Beyond) / Cell, 0, _high - 1) * _wide + Math.Clamp((int)(x + Landscape.Beyond) / Cell, 0, _wide - 1);
+        byte[] ways = _ways[Math.Clamp((int)level, 0, Heights - 2)];
+        return new Vector2(ways[n * 4] - 128, ways[n * 4 + 1] - 128) / 127;
     }
 
     /// <summary>For the self-test: how many pools lie on ground above a height, where the sea never comes.</summary>
