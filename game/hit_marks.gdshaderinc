@@ -2,12 +2,12 @@
 // where it is on the model and how large; what it is, how hot it still is, which way it lies and a number of its own.
 uniform sampler2D hit_marks : filter_nearest, repeat_disable;
 
-// Changes the paint at a place of the model. Returns what glows there.
-vec3 marked(inout vec3 painted, int row, vec3 at, vec3 looks) {
+// Changes the paint at a place of the model. coarse: a large lump of the paper there, which the shader has looked at already. Returns what glows there.
+vec3 marked(inout vec3 painted, int row, vec3 at, vec3 looks, float coarse) {
 	vec3 glow = vec3(0.0);
 	vec3 bent = at * 0.17;
-	float coarse = texture(paper_map, bent.xz * 0.5 + bent.y * vec2(0.35, 0.2)).r, fine = texture(paper_map, bent.zx * 1.3 + bent.y * vec2(0.9, 1.1)).r; // from afar it is even, or it would glitter
-	float ember = texture(paper_map, bent.xz * 5.0 + bent.y * vec2(3.1, 4.3)).g; // once for all eight
+	vec2 grain_ = texture(paper_map, bent.zx * 1.3 + bent.y * vec2(0.9, 1.1)).rg; // from afar it is even, or it would glitter
+	float fine = grain_.r, ember = grain_.g; // once for all eight
 	for (int n = 0; n < 8; n++) {
 		vec4 where = texelFetch(hit_marks, ivec2(n * 2, row), 0);
 		if (where.w <= 0.0) break;

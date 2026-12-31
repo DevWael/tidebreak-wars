@@ -37,7 +37,7 @@ from skins import SIGNS  # noqa: E402
 
 DENSE, NEAR, FAR = 0, 1, 2
 # What a face is made of, for game/unit_skin.gdshaderinc. What is not named here is paint.
-MADE = {name: code for code, names in {2: "gun iron steel darksteel dark blade track grille mesh rusty chain", 3: "clay canvas rope sack uniform strap net", 4: "wood", 5: "rubber tread black boots",
+MADE = {name: code for code, names in {2: "gun iron steel darksteel dark blade track grille mesh rusty chain", 3: "clay canvas rope sack uniform strap net drill", 4: "wood", 5: "rubber tread black boots",
                                        6: "gilt brass ingot nuggets goldheap goldglass goldshade", 7: "glass lens sky_glass pane panes amber white_lamp lantern blue_glow visor sight crystal mirror_a mirror_b mirror_c mirror_d"}.items() for name in names.split()}
 FARTHER = 100.0    # added to what is baked, because light is never below 0
 
@@ -59,6 +59,7 @@ class Forge(shapes.Fine):
         self.dusty = True    # False: a ship, which has no ground under it
         self.sizes, self.paints = [], []    # of each flat piece or skin
         self.signs, self.trodden = [], []
+        self.recast = False    # True: large faces of enamel are walls
         self.told = False    # True: the shader is told what each face is made of, and the wear of its paint lies in place of its metal
 
     # ---- How it is kept ----
@@ -397,6 +398,7 @@ def _mesh(model, faces, name, shared):
     mesh = bmesh.new()
     piece, local = mesh.faces.layers.int.new("patch"), mesh.loops.layers.uv.new("local")
     for points, material, spots, size in faces:
+        if model.recast and material == "enamel" and min(size) > 0.9 and size[0] * size[1] > 4: material = "cast"    # what is as large as a wall is a wall
         key = (id(size), material)
         if key not in shared:
             shared[key] = len(model.paints)

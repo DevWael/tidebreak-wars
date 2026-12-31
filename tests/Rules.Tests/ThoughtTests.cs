@@ -33,6 +33,25 @@ public class ThoughtTests
         Assert.True(better ? with > without : with < without, $"{with} with it and {without} without");
     }
 
+    /// <summary>What hits several at once is worth more against many. Before, only its defences were judged like that, and the Furnace was never built.</summary>
+    [Fact]
+    public void A_blast_counts_for_more_against_a_crowd()
+    {
+        int with = Furnace(Thought.All), without = Furnace(Thought.All & ~Thought.Blasts);
+        Assert.True(with > without, $"{with} with it and {without} without");
+
+        static int Furnace(Thought thoughts)
+        {
+            var match = new Match(MatchSetup.Bases(5, BotLevel.Admiral).With("russia", "germany") with { Map = Map.PracticeBases, MapKnown = true });
+            World world = match.World;
+            Builder builder = match.BuilderOf(0)!;
+            Set(builder, "_thoughts", thoughts);
+            Put(world, world.Types.Find("riflemen"), 1, world.Map.Home(0, Mover.Land), 40);
+            for (int t = 0; t < 2 * Tide.TicksPerSecond; t++) match.Step();
+            return builder.WorthNow(world.Types[world.Types.Find("furnace")]) * 100 / builder.WorthNow(world.Types[world.Types.Find("halberd")]);
+        }
+    }
+
     /// <summary>What a Lightkeeper is worth to it for each 100 that a Halberd is, after it has seen an army of one kind.</summary>
     private static int AntiAir(string foes, Thought thoughts)
     {
@@ -172,6 +191,32 @@ public class ThoughtTests
     private static void Mend(World world, int me)
     {
         for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] != me && world.TypeOf(i).IsBuilding) world.Health[i] = world.TypeOf(i).Health * 100;
+    }
+
+    /// <summary>The second gun took the place of the dome, and hardly anybody built one on a large coast any more.</summary>
+    [Fact]
+    public void A_dome_has_its_place_beside_two_guns()
+    {
+        int with = 0, without = 0;
+        Parallel.For(0, 8, new ParallelOptions { MaxDegreeOfParallelism = 4 }, n =>
+        {
+            bool had = HasDome((ulong)(n / 2 + 1), n % 2 == 0 ? Thought.All : Thought.All & ~Thought.Domes);
+            if (had && n % 2 == 0) Interlocked.Increment(ref with); else if (had) Interlocked.Increment(ref without);
+        });
+        Assert.True(with > without, $"{with} of 4 matches with a dome, {without} without the thought");
+
+        static bool HasDome(ulong seed, Thought thoughts)
+        {
+            var match = new Match(MatchSetup.Teams(seed, "Great Delta", "1v1", BotLevel.Admiral).With("germany", "russia") with { Sea = SeaSpeed.Slow });
+            World world = match.World;
+            for (int p = 0; p < 2; p++) Set(match.BuilderOf(p)!, "_thoughts", thoughts);
+            while (world.Tick < 18 * 60 * Tide.TicksPerSecond && match.Winner < 0)
+            {
+                match.Step();
+                if (world.Tick % 100 == 0 && Enumerable.Range(0, world.Count).Any(i => world.Alive[i] && world.TypeOf(i) is { Dome: > 0, IsBuilding: true })) return true;
+            }
+            return false;
+        }
     }
 
     /// <summary>Different defences against the ground that one computer ever had, all matches added up.</summary>
