@@ -56,7 +56,7 @@ void main() {
 	lean = lean * (1.0 - 0.7 * n.cover) + vec2(-n.lean.x, n.lean.y);
 	p.detail.b = mix(p.detail.b, 0.72, n.cover);
 	if (given.bare < 0.5 && p.kinds.x >= 0) p.colour = from_afar(p.colour, ground, at, 1.0 / given.world.zw, form, p.kinds, p.weight, given.size, 3.0);
-	if (given.bare < 0.5 && given.coast >= 0) p.colour = home(p.colour, lean, p.detail.b, n.high, ground, at, form, up, given.size, given.coast, 3.0);
+	if (given.bare < 0.5 && given.coast >= 0) p.colour = home(p.colour, dot(p.weight, vec3(is_bare(p.kinds.x), is_bare(p.kinds.y), is_bare(p.kinds.z))), lean, p.detail.b, n.high, ground, at, form, up, given.size, given.coast, 3.0);
 	if (given.bare < 0.5 && p.kinds.x >= 0) p.colour = fields(p.colour, p.bright, lean, p.detail.b, n.high, ground, at, form, given.size, 3.0);
 	// A breath of noise hides the steps of 8 bits.
 	float noise = (fract(52.9829189 * fract(dot(vec2(point), vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;

@@ -26,7 +26,7 @@ public sealed partial class LandPlan
     private void Homely()
     {
         if (_bareHome) return;
-        _luck = new Random(_plan.Starts.Length * 977 + _land.Wide);
+        _luck = new Random(_land.Id.Aggregate(53, (sum, letter) => unchecked(sum * 31 + letter)));
         HomeStyle style = HomeStyle.Of(_land.Id);
         BaseGround = new byte[_wide * _high * 4];
         Parallel.For(0, _high, z =>
@@ -35,7 +35,8 @@ public sealed partial class LandPlan
             {
                 // Everywhere a breath of it, or the base would be a disc.
                 float into = -ToBase(Middle(c)), much = 0.42f + 0.58f * Mathf.SmoothStep(-26, 8, into);
-                if (_kind[c] is "road" && !(into > -20 && Broad(c)) || _kind[c] is "wall" or "block" or "house" or "ruin") much = 0;
+                if (_kind[c] is "road" && !(into > -20 && Broad(c))) much = Mathf.SmoothStep(4, 30, into + 7 * Landscape.Noise(Middle(c).X, Middle(c).Y, 13, 85)); // a road loses itself among the wheel ways
+                else if (_kind[c] is "wall" or "block" or "house" or "ruin") much = 0;
                 BaseGround[c * 4] = (byte)(much * 255);
                 if (Paint[c * 4] < 16) Paint[c * 4 + 1] = (byte)(255 * Mathf.SmoothStep(-4, 6, into)); // for Undergrowth: nobody sows in a base
             }
@@ -70,14 +71,15 @@ public sealed partial class LandPlan
         Vector2 middle = new Vector2(start.Land[0], start.Land[1]) / 1000;
         float reach = BaseOf(start), first = Some(0, Mathf.Tau);
         const int many = 6;
+        int gap = _luck.Next(many);
         var spots = new Vector2[many];
-        for (int n = 0; n < many; n++) spots[n] = middle + Vector2.FromAngle(first + (n + Some(-0.22f, 0.22f)) * Mathf.Tau / many) * reach * Some(0.34f, 0.60f);
+        for (int n = 0; n < many; n++) spots[n] = middle + Vector2.FromAngle(first + (n + Some(-0.22f, 0.22f)) * Mathf.Tau / many) * reach * Some(0.26f, 0.72f);
         for (int n = 0; n < many; n++)
         {
             Vector2 a = spots[(n + many - 1) % many], b = spots[n], c = spots[(n + 1) % many], d = spots[(n + 2) % many];
-            if (n != 2) Curve(a, b, c, d, HomeLine.Wheels, n % 3 == 0 ? 0.65f : 1);
+            if (n != gap && n != gap - 3) Curve(a, b, c, d, HomeLine.Wheels, n % 3 == 0 ? 0.65f : 1);
         }
-        for (int n = 0; n < many; n += 2) Curve(middle, middle + Vector2.FromAngle(first + n * Mathf.Tau / many) * 9, spots[n], spots[(n + 1) % many], HomeLine.Wheels, 0.8f);
+        for (int n = _luck.Next(2); n < many; n += 2 + _luck.Next(2)) Curve(middle, middle + Vector2.FromAngle(first + n * Mathf.Tau / many) * 9, spots[n], spots[(n + 1) % many], HomeLine.Wheels, 0.8f);
         foreach (int[] to in (int[][])[start.Harbour, start.Front])
         {
             Vector2 end = new Vector2(to[0], to[1]) / 1000, from = spots.MinBy(s => (s - end).LengthSquared());
