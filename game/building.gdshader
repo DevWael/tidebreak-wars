@@ -191,7 +191,7 @@ void fragment() {
 	vec3 red = mix(mix(colour.rgb * vec3(0.60, 0.48, 0.43), team * worn * 0.85 + 0.012, pale * 0.55), team * worn + 0.02, trim);
 	vec3 painted = mix(blue, red, enemy);
 	// From near: bricks, boards, sheets and the grain of paint, which no picture of a whole building has room for. From the usual height nothing of it is left, so nothing crawls.
-	float wide_ = length(fwidth(body)), near_ = known && made != 7 && colour.a < 0.1 ? (made == 9 || made == 12 ? 1.0 - smoothstep(0.075, 0.135, wide_) : 1.0 - smoothstep(0.03, 0.10, wide_)) * (1.0 - burnt) : 0.0, wear = known && (made == 1 || made > 7) ? detail.a : 0.0;
+	float wide_ = 1.41 * sqrt(length(cross(dFdx(body), dFdy(body)))), near_ = known && made != 7 && colour.a < 0.1 ? (made == 9 || made == 12 ? 1.0 - smoothstep(0.075, 0.135, wide_) : 1.0 - smoothstep(0.03, 0.10, wide_)) * (1.0 - burnt) : 0.0, wear = known && (made == 1 || made > 7) ? detail.a : 0.0;
 	vec4 fine_skin = vec4(0.5, 0.5, 0.0, 0.5);
 	vec3 second = vec3(0.0);
 	float shows = 0.0, chipped = 0.0;
@@ -279,6 +279,12 @@ void fragment() {
 	// The sky lights the walls too: without it every wall that faces the player is black.
 	float wall_light = 0.42 * around.a * (1.0 - smoothstep(0.35, 0.65, facing.y)) * smoothstep(-0.6, -0.1, facing.y);
 	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + shining(mix(colour.rgb, vec3(1.0, 0.30, 0.03) * (0.4 + bright), inside) * glow * 2.2) * (1.0 - burnt) * (1.0 - min(0.94 * asleep, 1.0)) * sight + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
+	if (made == 7 && known && burnt < 0.5) { // glass mirrors the sky above and the land below, each pane a little differently
+		vec3 pane = floor(body / vec3(0.9, 1.2, 0.9)), away = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;
+		float high = away.y + 0.22 * (night_luck(pane.xz + pane.y * 3.7) - 0.5), front = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+		vec3 mirrored = mix(vec3(0.045, 0.050, 0.028), mix(vec3(0.62, 0.70, 0.78), vec3(0.13, 0.27, 0.52), clamp(high * 1.4, 0.0, 1.0)), smoothstep(-0.03, 0.03, high));
+		EMISSION = mix(EMISSION, mirrored * under_cloud, (0.10 + 0.65 * pow(1.0 - front, 3.0)) * (1.0 - night.x) * (1.0 - mist) * sight * mix(0.35, 1.0, 1.0 - smoothstep(0.10, 0.25, wide_)));
+	}
 	EMISSION += fresh * sight + painted * around.rgb * under_cloud * max(sight, 0.25) * (1.0 - mist);
 	ROUGHNESS *= 1.0 - weather.x * mix(0.40, 0.80, roof * smoothstep(0.42, 0.56, drift));
 	vec3 lamp_light = vec3(0.0);
