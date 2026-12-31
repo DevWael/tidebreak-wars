@@ -5,6 +5,7 @@ One tool takes the same pictures of every unit and building, and judges who have
 - **Marks:** [pieces.md](pieces.md). **The worst thing of each piece, and what would help most:** [found.md](found.md). **The worst fifty, in the order of the work:** [worst.md](worst.md).
 - **What a sheet looks like:** [first.jpg](first.jpg).
 - **Pages and panels:** [pages.md](pages.md), with the worst fifty first. See below.
+- **Coasts:** [coasts.md](coasts.md), all marks and the worst fifty places. See below.
 
 ## How to take a sheet
 
@@ -90,7 +91,7 @@ One repair here helps more than ten single pieces.
 
 ## The pages and panels
 
-`tools/inspect_pages.py FOLDER [NAME ...]` takes every page and about 70 moments of the battle: English and Arabic at 1920 x 1080, and both at 1280 x 720 with the largest letters, on one sheet. All of them take about two hours. Eight judges with a clean head had about 22 sheets each and the questions in [judge-pages.md](judge-pages.md). What they wrote is in `docs/long-run/judges-pages`, and `tools/inspect_page_marks.py` makes [pages.md](pages.md) of it.
+`tools/inspect_pages.py FOLDER [NAME ...]` takes every page and about 70 moments of the battle: English and Arabic at 1920 x 1080, and both at 1280 x 720 with the largest letters, on one sheet. All of them take about two hours. Eight judges with a clean head had about 22 sheets each, a ninth the nine sheets of army, fleet, patrols and replay that were taken later; all had the questions in [judge-pages.md](judge-pages.md). What they wrote is in `docs/long-run/judges-pages`, and `tools/inspect_page_marks.py` makes [pages.md](pages.md) of it.
 
 ![One sheet: a building is placed while the pointer rests on another one](page-sheet.jpg)
 
@@ -110,6 +111,10 @@ One repair here helps more than ten single pieces.
 | **"Wait for me" when one is ready** | All pages of a guest | Six of eight judges stumbled over it: it reads like "you are not ready". A button that says what one is would do |
 | **One lonely word on the last line** | About 30 pages, most of them what a general says | One rule in the text box could end it: never one word alone |
 | **Tiny words** | Under Quick Match, version and links on the home page, sides in the wave box | The line under Quick Match is cut in Arabic with the largest letters |
+| **In Arabic the needle of the tide touches the word for low water** | patrol-circle, patrol-escort, patrol-planned, patrol-there-and-back | Seen again by me |
+| **In Arabic the number of buildings one has seen is tiny** | replay-team | The word beside it takes the room |
+| **In Arabic the tabs of the groups run from left to right** | army | The cards below them run from right to left |
+| **The mark at the end of a replay hides under the handle** | replay, replay-mark, replay-team | |
 | **On the conquest map nothing says whose turn it is** | coast, coast-stand, coast-news, coast-fallen | The panel also covers the land it speaks of |
 
 **What the marks do not say**
@@ -119,6 +124,37 @@ One repair here helps more than ten single pieces.
 - "Hook Island" in Arabic is no fault: it is the name a player gave to a coast of his own. "Your first victory" beside "12 wins in a row" comes from the made up numbers of the pictures.
 - Not on sheets: the armoury of the countries, the photo mode, the films, the last page of an evening, and small windows that ask before something is lost.
 - The four pictures of allies from far away have no marks: they show the same panels as those from near.
+
+## The coasts
+
+`tools/inspect_coasts.py FOLDER [COAST ...]` takes eight places of each of the 13 coasts at noon, in the evening, at night and in the worst weather it has: 416 pictures in about two hours and three quarters. The places come from the map file, so they are the same every time: home, harbour, the great place in the middle (also from near), a shore from near, all from high up, and harbour and shore once more at Flood. `--lacking` takes only what is not there. Two judges with a clean head had six and seven coasts and the questions in [judge-coasts.md](judge-coasts.md). What they wrote is in `docs/long-run/judges-coasts`, and `tools/inspect_page_marks.py` makes [coasts.md](coasts.md) of it.
+
+Means of the marks: own 7.2, sea 6.8, light 6.7, clear 6.2, land 5.9, storm **5.0**.
+
+![The two mistakes, the two things that come back most, and the best coast](coast-sheet.jpg)
+
+| What comes back | Where | What is known |
+| --- | --- | --- |
+| **Dust and mist lie on the sea as solid clouds** | sunken, salt-coast, nile-delta (brown), white-sea (grey) | A mistake, seen again by me. One sees neither water nor shore, and ships seem to stand in a field of clouds. Seven of the worst seventeen places |
+| **The light in the windows is torn into yellow patches** | fjords: fort, tower and houses, evening and night | A mistake, seen again by me. It lies over stone, planks and roofs. At noon the roof of the near house has pale patches at the same places |
+| **A storm of rain is only a grey veil** | bay, coral, ember, great-delta, storm-coast, malacca, wadden-sea | It takes colour and shade away and gives nothing back. Wanted: a darker sky, wet shine, puddles that mirror, rain one sees from above |
+| **The ground of the home is one wide, empty, blurred plain** | All 13, worst on ember, sunken, coral, estuary | It is what a player sees longest. Tufts, stones, tracks and small rises, without taking room to build |
+| **The evening is brown and not golden** | home of bay, coral, ember, estuary, fjords, great-delta | No long shade on the plain, because nothing stands there |
+| **At night the ground is one dark tone** | home of ember, coral, nile-delta, salt-coast; middle of wadden-sea and estuary | Moonlight that shows slopes and edges |
+| **Forts are dark at night** | sunken, estuary | A few lamps at the gate and on the walls |
+| **The yard in a fort is empty** | coral, ember, estuary, great-delta | Paths, stalls, stacks of wood |
+| **Hard edges** | bay (shallow water ends in a square), great-delta (sand and field), nile-delta (cliff and ramp, white water), wadden-sea and storm-coast (ploughed field shimmers) | Look at them one by one |
+| **White spots on dry land in the evening** | estuary, great-delta, storm-coast, wadden-sea, ember | The low sun shines on the ground as if it were wet |
+| **The beam of the lighthouse is hard** | salt-coast, storm-coast, white-sea | It ends as if cut, and lies on the ground like a strip |
+| **The ice repeats** | fjords, white-sea | Seen from high up |
+
+**What the marks do not say**
+
+- Stills: wind, waves, rain and the rising water move in the game. A storm is a little better than its mark.
+- The pictures show the coasts as they were before the last joining with the shared branch on 31 December.
+- Each coast was seen by one judge only, so one point more or less between two coasts means nothing. What several coasts share does.
+- The pictures come from a renderer without a graphics card, at the quality High.
+- On coral, ember and estuary seven pictures of the shore at Flood were missing for the judge, because the match had been won just before. The tool takes them earlier now; they are taken again, without marks.
 
 ## Repaired on the way
 
