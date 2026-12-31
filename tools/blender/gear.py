@@ -312,3 +312,12 @@ def cable_run(m, points, clamps=4, radius=0.012):
     points = np.asarray(points, float)
     with m.only(0, 0), m.thin():
         m.hose(points, radius, "black", 4)
+
+
+def cloth(m, corners, material="canvas", thick=0.016):
+    """Something flat with two sides: washing, a kite, a leaf. A face without thickness is taken for one that nobody can see."""
+    a = np.asarray(corners, float)
+    n = unit(np.cross(a[1] - a[0], a[-1] - a[0])) * thick / 2
+    top, low = a + n, a - n
+    with near(m):
+        m.solid([top, low[::-1]] + [[low[k], low[(k + 1) % len(a)], top[(k + 1) % len(a)], top[k]] for k in range(len(a))], material)

@@ -890,7 +890,7 @@ def base_carrier_gear(m, foot, waist, brow):
         for z, wide, high, stuff in ((2.42, 0.36, 0.42, "bone"), (1.98, 0.26, 0.52, "team"), (1.52, 0.40, 0.34, "canvas")):
             y = np.interp(z, [0.35, 1.9, 2.8], [5.62, 5.30, 5.42]) - 0.02
             q = [[-0.88, y - high, z + wide / 2], [-0.88, y - high, z - wide / 2], [-0.88, y, z - wide / 2], [-0.88, y, z + wide / 2]]
-            m.solid([q, q[::-1]], stuff)
+            g.cloth(m, q, stuff)
     m.sign("bare", [0.0, 4.976, 5.05], UP, 0.60, (0, 0, -1), on="team")
     # Behind: cans, a net, a crate, shovels, fire bottles by the engine; the crane has its load written on it.
     for k in range(4):
