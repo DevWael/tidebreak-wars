@@ -103,8 +103,9 @@ public sealed partial class World
         if (friend < 0 || !IsMendable(i, friend)) { ServesBridge(i); return; }
         if (IsAtWork(i, friend)) { if (!IsMoving(i)) Repair(i, friend); return; }
         if ((Tick + _beat[i]) % 20 != 0 || _queued[i] || _step[i] >= 0 || _seenCount > 0 && Tick - _lastSeen[i] < 20) return;
-        int place = WorksAtWalls(i, friend) ? WorkPlace(i, friend) : Has(i, Wit.Obeys) && Kind[i] != Mover.Air && !IsGiant(i) ? MendPlace(i, friend) : FiringPlace(i, CellOf(friend), reach: TypeOf(friend).Reach + 3500);
-        if (place < 0 || !CanStand(i, place, Numbers.Sqrt(Distance(i, place)) / SpeedOf(i))) return;
+        bool beside = !WorksAtWalls(i, friend) && Has(i, Wit.Obeys) && Kind[i] != Mover.Air && !IsGiant(i);
+        int place = beside ? MendPlace(i, friend) : WorksAtWalls(i, friend) ? WorkPlace(i, friend) : FiringPlace(i, CellOf(friend), reach: TypeOf(friend).Reach + 3500);
+        if (place < 0 || !beside && !CanStand(i, place, Numbers.Sqrt(Distance(i, place)) / SpeedOf(i))) return;
         if (_guard[i] < 0) _guard[i] = CellOf(i);
         _lastSeen[i] = Tick; // it goes back to its post when nothing has needed it for a while
         Step(i, place);
