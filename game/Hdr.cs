@@ -44,10 +44,12 @@ public static class Hdr
         // The renderer that draws everything in one round has only 10 bits for light up to 2.0 without this: fire would be cut and the night would get steps.
         bool on = shines || Graphics.InOneRound;
         if (Forced == null && window.HdrOutputRequested != shines) window.HdrOutputRequested = shines;
+        // Asked and not remembered: on Macs with an M chip the window begins with it, since the engine makes shaders ready for one round only as the project says at the start.
+        // Without that line 51 of a battle came too late (tools/shaders.sh), and to say it later does not help.
+        if (window.UseHdr2D != on) window.UseHdr2D = on;
         if (on == On && shines == _asked) return;
         bool other = on != On;
         (On, _asked) = (on, shines);
-        if (other) window.UseHdr2D = on;
         Room = shines ? Math.Max(1, window.GetOutputMaxLinearValue()) : 1;
         Shine();
         if (other) Panels(window);

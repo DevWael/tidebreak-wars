@@ -42,7 +42,8 @@ internal sealed partial class SavePicture(int wide, int high, int mostBytes) : S
         (_camera.GlobalTransform, _camera.Fov, _camera.KeepAspect, _camera.Near, _camera.Far, _camera.Current) = (from.GlobalTransform, from.Fov, from.KeepAspect, from.Near, from.Far, true);
         (_camera.Environment, _camera.Compositor) = (Hdr.PlainOf(from), _bare);
         // With the edges of the large picture, so that nothing has to be made ready for this one alone.
-        (Msaa3D, ScreenSpaceAA) = (GetTree().Root.Msaa3D, GetTree().Root.ScreenSpaceAA);
+        // Where all is drawn in one round that goes for its light too, and Pack turns it into numbers.
+        (Msaa3D, ScreenSpaceAA, UseHdr2D) = (GetTree().Root.Msaa3D, GetTree().Root.ScreenSpaceAA, Graphics.InOneRound);
         RenderTargetUpdateMode = UpdateMode.Once;
         for (int n = 0; n < 2; n++) if (!await Frame()) return [];
         Image? image = RenderingServer.GetRenderingDevice() is { } device ? await Fetch(device) : GetTexture().GetImage();
@@ -55,7 +56,8 @@ internal sealed partial class SavePicture(int wide, int high, int mostBytes) : S
         Rid picture = RenderingServer.TextureGetRdTexture(GetTexture().GetRid());
         if (!picture.IsValid || device.TextureGetDataAsync(picture, 0, Callable.From<byte[]>(bytes => ready.TrySetResult(bytes))) != Error.Ok) return null;
         for (int n = 0; n < MostFrames && !ready.Task.IsCompleted; n++) if (!await Frame()) return null;
-        return ready.Task is { IsCompleted: true, Result: { } bytes } && bytes.Length == wide * high * 4 ? Image.CreateFromData(wide, high, false, Image.Format.Rgba8, bytes) : null;
+        (int each, Image.Format how) = UseHdr2D ? (8, Image.Format.Rgbah) : (4, Image.Format.Rgba8);
+        return ready.Task is { IsCompleted: true, Result: { } bytes } && bytes.Length == wide * high * each ? Image.CreateFromData(wide, high, false, how, bytes) : null;
     }
 
     private async Task<bool> Frame()
@@ -67,7 +69,7 @@ internal sealed partial class SavePicture(int wide, int high, int mostBytes) : S
 
     private byte[] Pack(Image image)
     {
-        using (image)
+        using (image = Hdr.Plain(image))
         {
             image.Convert(Image.Format.Rgb8);
             byte[] packed = image.SaveWebpToBuffer(true, 0.75f);

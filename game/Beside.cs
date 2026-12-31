@@ -68,6 +68,13 @@ public static class Beside
             Vanish(tree);
         }
         while (Busy > 0 && Time.GetTicksMsec() - began < LongestWait * 1000);
+        // The pictures drawn meanwhile may have asked for more shaders, behind the place that was taken. So once more, without a picture.
+        // When all is drawn in one round a battle that is taken down asks for some too, and at the very end nobody makes them any more: the program never ended. So it goes first.
+        RenderingServer.RenderLoopEnabled = false;
+        if (Graphics.InOneRound) tree.CurrentScene?.QueueFree();
+        if (WorkerThreadPool.IsTaskCompleted(last)) WorkerThreadPool.WaitForTaskCompletion(last);
+        last = AwaitEngine();
+        while (Busy > 0 && Time.GetTicksMsec() - began < LongestWait * 1000) await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         GD.Print($"closed after {Time.GetTicksMsec() - began} ms"); // no text
         if (Busy > 0) GD.PushWarning($"{Busy} pieces of work still went on at the end: {Names}");
         if (WorkerThreadPool.IsTaskCompleted(last)) WorkerThreadPool.WaitForTaskCompletion(last);

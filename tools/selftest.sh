@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs the self-test of the game: it plays with mouse and keys and checks that the game reacts. Its parts run side by side,
 # each with its own settings, which takes about 40 seconds instead of 80.
-# PARTS="units guide" runs only these.
+# PARTS="units guide" runs only these. METHOD=mobile draws everything in one round, as docs/speed.md tells: slow without a graphics card, so one part at a time and with a longer LIMIT.
 #   tools/selftest.sh [WIDTHxHEIGHT] [--shots=FOLDER]
 # It needs xvfb, and GODOT with the path of the program. Build the game first.
 size=${1:-960x540}
@@ -11,7 +11,7 @@ trap 'rm -rf "$work"' EXIT
 for part in ${PARTS:-orders controls pad padmenus news menus,settings bases rebuild fast gameplay record saves loading replays film photo armoury scenes story size forts places houses transports teams allies plans planstogether players wishes coast own own-match together friends duo race signs survival shared missions firsthour eleven twelve sharp conquest alliance evening ends rivals harbour isle isle2 daily breaking rising weight nature land firepower units arsenal upgrades warriors ships vehicle gold alarms newplayer boons giants mines vehicles flyers guide kit languages languages2 languages3 languages4 commanders narrator powers patrol life walls powerbar spies weather wild sea under wrecks night weapons-nato weapons-soviet hands cleanup hurry kinds mixed starts ways wander homeways last-battle alive}; do
     mkdir -p "$work/$part"
     { XDG_DATA_HOME="$work/$part" xvfb-run -a -s "-screen 0 ${size}x24" timeout -k 5 "${LIMIT:-240}" "${GODOT:?set GODOT to the path of the Godot program}" --path "$(dirname "$0")/../game" \
-        --fixed-fps 20 --audio-driver Dummy --rendering-method gl_compatibility --windowed --resolution "$size" -- --selftest "--only=$part" "$@" > "$work/$part.txt" 2>&1; echo $? > "$work/$part.code"; } &
+        --fixed-fps 20 --audio-driver Dummy --rendering-method "${METHOD:-gl_compatibility}" --windowed --resolution "$size" -- --selftest "--only=$part" "$@" > "$work/$part.txt" 2>&1; echo $? > "$work/$part.code"; } &
 done
 [ -n "$PARTS" ] || timeout -k 5 "${LIMIT:-240}" "$GODOT" --headless --path "$(dirname "$0")/../game" -- --budget > "$work/budget.txt" 2>&1 & # what the graphics card may be asked for: docs/speed.md
 wait

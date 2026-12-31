@@ -87,12 +87,17 @@ public sealed partial class Twelve(Main main, string folder) : Node
         {
             var stamp = new SavePicture();
             AddChild(stamp);
+            ulong shaders = Ahead.Shaders;
             File.WriteAllBytes($"{folder}/{shot[0]}-save.webp", await stamp.Take(battle.Camera));
+            GD.Print($"{shot[0]}: the small picture needed {Ahead.Shaders - shaders} more shaders");
             stamp.QueueFree();
         }
         ulong Info(RenderingServer.RenderingInfo one) => RenderingServer.GetRenderingInfo(one);
         string line = $"{shot[0]}: {Info(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)} triangles, {Info(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} calls, water {battle.WaterLevel:F1} m";
         File.WriteAllText($"{folder}/{shot[0]}.txt", line + "\n");
+        // Development only: what this way of drawing holds, to compare two of them. The rest of the memory of the program belongs to the driver.
+        GD.Print($"memory: {OS.GetStaticMemoryUsage() >> 20} MB of the engine, {GC.GetTotalMemory(false) >> 20} MB of C#, {Info(RenderingServer.RenderingInfo.TextureMemUsed) >> 20} MB of pictures, {Info(RenderingServer.RenderingInfo.BufferMemUsed) >> 20} MB of shapes, {System.Environment.WorkingSet >> 20} MB in all; "
+            + $"shaders: mesh {Info(RenderingServer.RenderingInfo.PipelineCompilationsMesh)}, surface {Info(RenderingServer.RenderingInfo.PipelineCompilationsSurface)}, draw {Info(RenderingServer.RenderingInfo.PipelineCompilationsDraw)}, faster {Info(RenderingServer.RenderingInfo.PipelineCompilationsSpecialization)}, canvas {Info(RenderingServer.RenderingInfo.PipelineCompilationsCanvas)}");
         GD.Print($"{line}, {clock.Elapsed.TotalSeconds:F0} s");
         RenderingServer.RenderLoopEnabled = false;
         main.EndForPhotos();

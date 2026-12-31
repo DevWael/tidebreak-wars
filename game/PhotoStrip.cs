@@ -79,7 +79,7 @@ public sealed partial class PhotoStrip(Main main) : Node
                 if (Of("open") is { } open) photo.Do(Enum.Parse<PhotoMode.Sign>(open));
                 for (int n = 0; n < 8; n++) { photo.Stir(); await Frame(); }
                 await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-                GetViewport().GetTexture().GetImage().SavePng($"{folder}/{shot[0]}.png");
+                Hdr.Plain(GetViewport().GetTexture().GetImage()).SavePng($"{folder}/{shot[0]}.png");
             }
             else
             {
