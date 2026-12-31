@@ -856,7 +856,7 @@ def indus():
         # The float: a slim boat of its own, with a white nose.
         def ring_(z, w, y0, y1, x=2.20):
             return [[x + w * 0.45, y0, z], [x + w, (y0 + y1) / 2, z], [x + w * 0.62, y1, z], [x - w * 0.62, y1, z], [x - w, (y0 + y1) / 2, z], [x - w * 0.45, y0, z]]
-        m.loft([ring_(z, w, a, b) for z, w, a, b in ((-4.42, 0.28, 1.02, 1.62), (-3.90, 0.42, 0.86, 1.74), (2.50, 0.42, 0.86, 1.74))], "team", crease=15)
+        m.loft([ring_(z, w, a, b) for z, w, a, b in ((-4.68, 0.06, 1.22, 1.40), (-4.60, 0.17, 1.10, 1.52), (-4.42, 0.28, 1.02, 1.62), (-3.90, 0.42, 0.86, 1.74), (2.50, 0.42, 0.86, 1.74))], "team", crease=15)
         m.loft([ring_(z, w, a, b) for z, w, a, b in ((2.50, 0.42, 0.86, 1.74), (3.40, 0.34, 1.00, 1.84), (4.30, 0.05, 1.62, 2.02))], "enamel", crease=15)
         for z in (-3.86, -2.65, -1.29, 0.05, 1.40, 2.48):
             with m.only(0, 2), m.same("band"):

@@ -603,7 +603,8 @@ def sun_chariot():
     m.sheet([[foot(t, 1.14, high(t)) for t in turns], [foot(t, 0.98, high(t) + 0.04) for t in turns]], "gilt", crease=60, coarse=keep)
     m.sheet([[foot(t, 0.98, high(t) + 0.04) for t in turns], [foot(t, 0.88, 1.70) for t in turns]], "iron", crease=60, coarse=keep)
     m.slab([foot(t, 0.96, 0)[::2] for t in np.arange(12) * TURN / 12][::1], 1.60, 1.74, "forged")
-    # What drives it: a round seat of steel with a lit slit looks over the shield.
+    # Who drives it looks out of a round seat of steel, over a lit slit and the shield.
+    g.bust(m, 0, 2.40, 0.10, 0.0, "team", 1.45)
     cast(m, 0.10, [(1.70, 0.46, 0.46, 0.46), (2.30, 0.44, 0.44, 0.44), (2.50, 0.28, 0.28, 0.28)], "forged", 12, cap="forged", square=2)
     with m.only(0, 2):
         m.box([0, 2.20, 0.50], [0.52, 0.16, 0.14], "lantern", bottom=True)
@@ -801,8 +802,11 @@ def crossing_rig():
     with m.only(0, 2):
         m.tube(b - [0.26, 0, 0], b + [0.26, 0, 0], 0.26, "iron", 10)
         m.tube(e - [0.18, 0, 0], e + [0.18, 0, 0], 0.24, "iron", 10)
-        m.tube(e, e - [0, 0.62, 0], 0.06, "iron", 5)
-        m.box(e - [0, 0.66, 0], [0.22, 0.24, 0.22], "gilt", bottom=True)
+        for q in (-0.09, 0.09):
+            m.tube(e + [q, 0, -0.16], e + [q, -0.52, -0.16], 0.024, "iron", 5, ends=False)
+        m.box(e + [0, -0.58, -0.16], [0.34, 0.30, 0.24], "craneyellow", bottom=True, bevel=0.04)
+        m.hose([e + p for p in ([0, -0.72, -0.16], [0, -0.84, -0.14], [0, -0.94, -0.04], [0, -1.06, -0.10], [0, -1.07, -0.22], [0, -0.98, -0.29])], 0.052, "gilt", 7)
+        g.ram(m, a * 0.62 + b * 0.38 + [0, 0.24, 0], b * 0.78 + e * 0.22 + [0, 0.22, 0], 0.085, 0.6)
         m.tube([x, 2.75, z - 0.35], a * 0.62 + b * 0.38, 0.11, "iron", 8)
     for side in (-1, 1):
         parts.aerial(m, side * 1.05, 3.28, 2.42, 1.6)
@@ -1242,6 +1246,10 @@ def drone_truck():
     for side in (-1, 1):
         with m.only(0, 2), m.same("ram"):
             m.tube([side * 0.80, 1.30, 0.20], [side * 0.80, 2.30, 0.42], 0.13, "gilt", 8)
+    for side in (-1, 1):    # what lifts the stair: a hinge at the stern, long rams, and a prop
+        g.ram(m, [side * 1.10, 1.32, -1.95], [side * 1.10, 2.10, -0.95], 0.10, 0.55)
+        with m.only(0, 2):
+            m.beam([side * 1.12, 1.30, -0.10], [side * 1.12, 2.02, -1.20], 0.10, "iron"), m.tube([side * 1.24, 1.34, -3.66], [side * 0.80, 1.34, -3.66], 0.15, "gilt", 10)
     # The stair leans back: two steps, each with two dark cells and two drones that lie in front of them.
     m.place(0, 1.36, -3.72, 0, -0.27)
     half, step, rise = 1.28, 2.25, 0.94

@@ -42,8 +42,8 @@ float room_behind(vec3 at, vec3 way, vec3 seen_at, vec3 normal) {
 	vec3 wall = at + there * 0.75, middle_ = at + there * 0.34;
 	float across = abs(way.x) > abs(way.z) ? wall.z : wall.x, post_ = abs(way.x) > abs(way.z) ? middle_.z : middle_.x;
 	float cell = floor(across / 0.42), luck = fract(sin(cell * 12.99) * 437.5), edge = abs(fract(across / 0.42) - 0.5) * 2.0;
-	float light = mix(0.42, 1.0, luck) * mix(1.0, 0.45, smoothstep(0.80, 0.92, edge)); // cupboards, with gaps between them
+	float light = mix(0.20, 0.80, luck * luck) * mix(1.0, 0.45, smoothstep(0.80, 0.92, edge)); // cupboards, with gaps between them
 	light *= 1.0 - 0.5 * smoothstep(0.32, 0.38, fract(wall.y / 0.31 + luck)) * step(luck, 0.6); // shelves
 	light *= 1.0 - 0.65 * smoothstep(0.93, 0.97, abs(fract(post_ / 0.66 + 0.2) - 0.5) * 2.0); // posts half way in
-	return light * 1.25;
+	return light;
 }
