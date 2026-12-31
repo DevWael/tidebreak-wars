@@ -44,6 +44,13 @@ A number below 5% is only there for the balance and is not shown, neither here n
 
 So most countries have one number and not two or three. More needs new numbers together with the thread `balance`. Worth a try there: France 5% more reach, Pakistan 5% more from extractors, Iran 5% cheaper hovercraft, each with something taken away elsewhere.
 
+**Tried for 0.27 and put off to 0.28.** The rules know five more advantages (`Bonus` in `src/Rules/Country.cs`: `defences`, `defence_taken`, `light_price`, `infantry`, `drones`), the cards can say them in all languages, and no country has one yet. A set for all ten was counted in the usual match on Hard, old against new numbers on fresh seeds:
+
+- **Small maps, 60 matches for each country:** no fairer. The mean distance from 50% was 10.2 with the old numbers and 10.1 with the new ones. Only Pakistan came up, 40 to 50 (33 to 40 on other seeds), with defences for 10% less and buildings for 3% less.
+- **Ukraine wins 72 to 87% there, and not by her bonus:** with none in speed or price she still won 80% of 30. Wind Rider, Wagon Fort and Steppe Raider carry her together, all without technology. Two of them dearer by a fifth, or one front instead of two for her computer: no effect. Without all three 60% of 10. That is for `units.csv`.
+- **Counts of before 21:00 UTC on December 30 say nothing about the usual match:** they had the normal sea or began at low water. The first line of `armies` must say "The usual match".
+- **40 matches for each country decide nothing.** China stood at 42% in one count and at 70% in another, with other seeds and another start.
+
 ## Nobody fights himself
 
 - **The usual match and survival:** the own country cannot be chosen for a computer, enemy or friend. Who takes the country of a computer gives it the one he leaves, so nothing has to be chosen again. An old choice that says otherwise counts as chance (`game/MatchChoice.Self.cs`).
@@ -76,4 +83,27 @@ What a friend at the table would notice. The minutes are measured: six matches f
 
 **And the computer leaves the units that the choice shows largest.** In the first 12 minutes of these matches nobody had a Gun Truck, a Furnace, a Carrier Hunter or a Ghost Bomber, and in one of six there was a Drone Truck.
 
-**Nothing was built for this.** What helps is one own unit without the Radar Uplink for each of the five, and that moves the opening, which decides Wadden Sea. It belongs to the thread `balance`. The idea for each: Exo Ranger, Blade Dancer, Frost Walker, Thunder Drummer and Falconer from the barracks at once, a little weaker until the Radar Uplink stands.
+**Built for 0.27: an own look for these five.** No number of the rules changes. Something goes with the units that everybody has, from the first squad on, so that one sees whose army it is before one sees what it builds:
+
+| Country | What goes with its army | With whom |
+| --- | --- | --- |
+| United States | A robot dog, orange, that trots beside them | One of about four squads |
+| France | A blue and golden balloon on a line | One of about four vehicles and ships |
+| Russia | Snow that lies on them and sprays low behind them while they drive, in the desert too | Every vehicle and ship |
+| China | A paper dragon on a line, red and golden | One of about four squads and ships |
+| Iran | A falcon of bronze that circles above them | One of about four vehicles and ships |
+
+![Before and after, from the normal height](../design/shots/ten-countries-companies.jpg)
+
+- They are only a look: they can not be hit, see nothing, are not in the way and are in no save and no replay. Who does not see a unit does not see what goes with it either.
+- Own units of the country go without: they say it by themselves. So do units under water and everything that flies.
+- One for about four units, and not two close together: 22 m for balloons, 18 for dragons, 9 for the others. With the effects on Low one for eight. Who has it keeps it, and with the dead it goes.
+- **In a real battle they all go.** When more than ten units of an army fight, its dogs, balloons, dragons, falcons and snow are gone within a second, and they come back when it was quiet for five. A fresh reader looked at battles of 200 units by day, by night and in rain, with them and without: the sides stayed clear, but he took the snow for smoke, and the balloons over the tanks distracted him most. He found the damaged ones more easily without. Another fresh reader saw the final state at night and in rain: sides 9 and 8 of 10, and nothing of all this was in the way. What is left to disturb was there before: explosions that look like burning tanks, beams and trails, and soldiers whose side one only knows by their place.
+- A unit below 60% of its health goes alone and without snow, so that its smoke is seen.
+- In an army of more than 16 vehicles less snow lies on each, so that the colour of the side stays free.
+- Bars and signs are drawn over everything, so nothing hides them.
+- Dogs and falcons grow a little when one looks from high above. The rest has its size.
+- With 300 units in six armies it takes 0.1 ms of a picture on this computer without a graphics card.
+- `game/Companions.cs` has the shapes, all made in code like the animals of the land, and `game/Battle.Companions.cs` says who gets one. The self-test is in the part `menus`.
+
+**Decided:** the other five get none. They have something of their own by minute five, and ten looks at once would be a circus.

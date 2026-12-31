@@ -80,28 +80,30 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 `plain` lets each country play against its own union without a country. `why` also says how much of its army is its special unit. Few percent decide a lot: buildings for 8% less moved Egypt from 43% to 81%, because the beginning of a match is all buildings.
 
-**Where they stand.** Measured on December 30, 2026, one against one, each country against all five of the other union and from both sides, with the characters of the commanders, commander powers and giants. Small maps are Wadden Sea, Nile Delta and White Sea, 120 matches for each country. Big maps are Northern Fjords, Storm Coast, Great Delta and Salt Coast, 80 matches for each. One number can be about 5 points off, and twice that is possible.
+**Where they stand.** Version 0.27, measured on December 30, 2026 in the usual match of the game, between computers, one against one: slow sea, weather, places, powers, giants and wild land as a player gets them who changes nothing. Each country met all five of the other union, from both sides. Small maps are Wadden Sea, Nile Delta and White Sea, big ones Northern Fjords, Storm Coast, Great Delta and Salt Coast. In brackets: the matches behind each number.
 
-| Country | Hard, big maps | Hard, small maps | Medium, small maps | Admiral, small maps | Easy, small maps |
-| --- | --- | --- | --- | --- | --- |
-| United States | 59% | 48% | 45% | 43% | 49% |
-| France | 51% | 60% | 53% | 58% | 68% |
-| Germany | 41% | 52% | 39% | 44% | 54% |
-| Pakistan | 52% | 55% | 39% | 42% | 47% |
-| Ukraine | 49% | 58% | 61% | 53% | 51% |
-| Russia | 54% | 49% | 54% | 49% | 45% |
-| China | 48% | 48% | 56% | 48% | 34% |
-| Egypt | 54% | 49% | 62% | 49% | 54% |
-| North Korea | 48% | 42% | 43% | 46% | 35% |
-| Iran | 44% | 40% | 50% | 54% | 32% |
+| Country | Hard, big maps (80) | Hard, small maps (60) | Medium, big maps (40) | Medium, small maps (60) |
+| --- | --- | --- | --- | --- |
+| United States | 45% | 48% | 48% | 47% |
+| France | 47% | 50% | 55% | 57% |
+| Germany | 41% | 57% | 35% | 60% |
+| Pakistan | 49% | 33% | 39% | 32% |
+| Ukraine | 44% | **85%** | **71%** | **72%** |
+| Russia | 47% | 60% | 38% | 58% |
+| China | **73%** | 52% | **70%** | 37% |
+| Egypt | 51% | 58% | 54% | 52% |
+| North Korea | 60% | **25%** | 54% | 50% |
+| Iran | 45% | **32%** | 38% | 35% |
 
-79 of the 400 big matches had no end after an hour. They count for the side that was clearly ahead, and half for each when nobody was. Ukraine on Easy and Admiral was counted again, 150 matches each, after both rows were changed; the others there still met the stronger Ukraine.
+By chance alone a number can be 5.5 points off with 80 matches, 6.5 with 60 and 8 with 40, and twice that is possible. On the big maps 63 of 400 matches on Hard and 29 of 200 on Medium had no end after an hour. They count for the side that was clearly ahead, and half for each when nobody was. The numbers come from several states of that day; the tables of units and countries were the same in all of them.
 
-**The unions.** NATO won 51% on Hard on the big maps (of 321 with an end) and 54% on the small ones, 47% on Medium and 51% on Admiral. On Easy it was 60%, before Ukraine became weaker there.
+**The unions.** One against one they are even: NATO won 45% on Hard on the big maps (153 of 337 with an end) and 55% on the small ones (164 of 300), on Medium 49% (84 of 171) and 54% (160 of 299). Two against two on the big maps NATO wins too often: 67 of 110 on Medium (61%).
 
-**Not as wished.** The wish is 47% to 57% for each country. On Hard all lie between 40% and 60%. On Medium Germany and Pakistan win too little, Egypt and Ukraine too much. On Easy Iran, China and North Korea win too little and France too much. Not counted this time: Medium and Admiral on the big maps, and teams of two and four.
+**Not as wished.** The wish is 47% to 57% for each country. China wins too much on the big maps, on both levels. Ukraine wins far too much on the small maps, and on Medium on the big ones too; the Wind Rider, the Wagon Fort and the Steppe Raider do it together. Pakistan and Iran win too little on the small maps, and North Korea there on Hard. On Hard NATO won only 28 of 82 on Storm Coast, on Medium 20 of 40. Not counted in the usual match: Easy and Admiral for each country, and teams of four.
 
-**What moved them on December 30.** Most of it on the big maps was no number: since a Hard computer gathers its army before it attacks a single enemy, Germany, Iran and the unions came near the middle by themselves. Pakistan won 73% there because it waited long and then came with a very large army. Ukraine won 35% because the Wagon Fort and the Wind Rider lost more than they destroyed; her habits made no difference there, but on the small maps they did. What moved nothing that one could measure: the size of the first army of Iran, weaker missiles for the Lammergeier, more aircraft for Germany.
+**The numbers of 0.25 and 0.26 were another match.** They were counted with the normal sea from low water, without weather, places and wild land, because the match tool did that when nobody said otherwise. "All between 40% and 60% on Hard" was true there and is not true in the match that people play. Since then the usual match stands in one place (`src/Rules/UsualMatch.cs`), and `armies`, `countries` and `characters` of the match tool play it by themselves; `armies` and `countries` say so in their first line.
+
+**What moved them on December 30,** in the match with the normal sea. Most of it on the big maps was no number: since a Hard computer gathers its army before it attacks a single enemy, Germany, Iran and the unions came near the middle by themselves. Pakistan won 73% there because it waited long and then came with a very large army. Ukraine won 35% because the Wagon Fort and the Wind Rider lost more than they destroyed; her habits made no difference there, but on the small maps they did. What moved nothing that one could measure: the size of the first army of Iran, weaker missiles for the Lammergeier, more aircraft for Germany.
 
 **What moved them on December 29.** Egypt won 18% on the big maps (of about 60 matches), and its computers put a tenth of their money into the Sun Chariot, which destroyed 58 for each 100 that it lost; now it is about 88. The Wind Rider of Ukraine went from 33 to about 65. Dearer or weaker late units did not bring the United States down on the big maps, only on Wadden Sea. There the habits count: with one more drone at the start the United States win 41%, without it 52%. Iran wins 59% without her character and 72% with it, and no single habit is the reason.
 

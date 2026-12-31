@@ -685,7 +685,13 @@
   "Soviet Union and allies": "СССР и союзники",
   "{0} stops missiles nearby": "{0}: сбивает ракеты рядом",
   "{0} sends {1} drones at once": "{0}: дронов за раз: {1}",
-  "{0} shoots {1} m far": "{0}: дальность {1} м"
+  "{0} shoots {1} m far": "{0}: дальность {1} м",
+  "Repairs go {0}% faster": "Ремонт быстрее на {0}%",
+  "Defences cost {0}% less": "Оборона дешевле на {0}%",
+  "Defences take {0}% less damage": "Оборона: урон по ней -{0}%",
+  "Light vehicles cost {0}% less": "Лёгкая техника дешевле на {0}%",
+  "Infantry costs {0}% less": "Пехота дешевле на {0}%",
+  "Drones cost {0}% less": "Дроны дешевле на {0}%"
  },
  "commanders": {
   "Loretta Tarbrook": "Лоретта Тарбрук",
@@ -2274,7 +2280,8 @@
   "Unused money": "Деньги без дела",
   "Unit of the match": "Юнит матча",
   "BUILT": "ГОТОВО",
-  "Enough money in {0}": "Денег хватит через {0}"
+  "Enough money in {0}": "Денег хватит через {0}",
+  "{0} m, {1} m at high water": "{0} м, в прилив {1} м"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "Вмёрзнет в лёд через {1}: {0}",
@@ -2620,7 +2627,8 @@
   "{0} from the {1}, against {2}": "{0} с {1}, цель: {2}",
   "Take this side": "Беру эту сторону",
   "Great wave": "Большая волна",
-  "AT HIGH WATER": "В ПРИЛИВ"
+  "AT HIGH WATER": "В ПРИЛИВ",
+  "Your ally is in danger": "Ваш союзник под ударом"
  },
  "powers of a commander": {
   "Smoke": "Дым",
@@ -3610,7 +3618,8 @@
   "Coast": "Берег",
   "Wins in a row": "Побед подряд",
   "With praise": "С похвалой",
-  "No praise": "Без похвалы"
+  "No praise": "Без похвалы",
+  "Beat this one: all give up": "Разбейте его: сдадутся все"
  },
  "upgrades": {
   "Arc Rounds": "Разряд",
@@ -4051,7 +4060,11 @@
   "The sea did not come, and the guests have gone home.": "Море не пришло, и гости разошлись по домам.",
   "Bring the parcel into the fortress": "Доставьте посылку в крепость",
   "Hold it until the sea leaves": "Удержите её, пока вода не уйдёт",
-  "Hold on until the sea comes": "Продержитесь, пока не придёт вода",
+  "Hold the lever until water comes": "Оставайтесь у рычага, пока не придёт вода",
+  "Hold the lever until water falls": "Оставайтесь у рычага, пока вода не уйдёт",
+  "Stay here, the sea stops them": "Оставайтесь на Горе. Остальное сделает море",
+  "Destroy the guns, guard the lever": "Уничтожьте пушки. Кто-то остаётся у рычага",
+  "Destroy the guns": "Уничтожьте пушки",
   "Station Eleven": "Одиннадцатая станция",
   "The Wrong Light": "Не тот свет",
   "I know every lighthouse on this coast. That one is not on my map.": "Я знаю на этом берегу каждый маяк. Этого на моей карте нет.",
@@ -4241,7 +4254,15 @@
   "If we win": "Если победим",
   "The last battle": "Последний бой",
   "At your side": "Рядом с вами",
-  "The whole coast": "Весь берег"
+  "The whole coast": "Весь берег",
+  "This match ends": "Этот матч закончится",
+  "Main building destroyed": "Штаб разрушен",
+  "{0} buildings left": {
+   "one": "Осталось {0} здание",
+   "few": "Осталось {0} здания",
+   "many": "Осталось {0} зданий",
+   "other": "Осталось {0} здания"
+  }
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "ЗАВОЕВАНИЕ",
@@ -4256,7 +4277,7 @@
  },
  "game/MatchScreens.cs": {
   "To the map": "К карте",
-  "Destroy the base of {0}": "Уничтожьте базу: {0}"
+  "Destroy the base of {0}: then all give up": "Уничтожьте базу, и сдадутся все: {0}"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "Одну вы у меня забрали. Радуйтесь, пока она ваша.",
@@ -4338,7 +4359,17 @@
   "Tonight my boats are quiet for you.": "Этой ночью мои катера молчат ради вас.",
   "No nest is empty by accident. Look up, all around.": "Гнёзда пусты не случайно. Посмотрите вверх, вокруг.",
   "The sky is quiet now. Listen. It is yours.": "Небо теперь тихое. Послушайте. Оно ваше.",
-  "My wings know your colour now. They like it.": "Мои крылья теперь знают ваш цвет. Он им нравится."
+  "My wings know your colour now. They like it.": "Мои крылья теперь знают ваш цвет. Он им нравится.",
+  "Next time I fly on your wing.": "В следующий раз я лечу с вами рядом.",
+  "The guns sleep. I go back to my piano.": "Орудия спят. Я возвращаюсь к роялю.",
+  "I leave my wrench here. Something always breaks.": "Оставляю вам свой гаечный ключ. Что-нибудь всегда ломается.",
+  "The kettle is on. The door is open.": "Чайник на огне. Дверь открыта.",
+  "A race tomorrow? Without guns this time!": "Завтра гонка? На этот раз без пушек!",
+  "Now I go fishing. Bring bread.": "Теперь на рыбалку. Хлеб захватите.",
+  "Set up the board. We play again.": "Расставляйте фигуры. Сыграем ещё раз.",
+  "My mother cooks for everyone. Come hungry!": "Мама готовит на всех. Приходите голодными!",
+  "Leave one light on for my boats.": "Оставьте один огонь для моих катеров.",
+  "My birds build nests in your guns now.": "Мои птицы теперь вьют гнёзда в ваших пушках."
  },
  "data/conquest/coast.json": {
   "White Cape": "Белый мыс",
@@ -5171,6 +5202,7 @@
   "Swims fast, and nobody sees her in deep water": "Быстро плавает, и на глубине её никто не видит",
   "A spy in your base": "Шпион на вашей базе",
   "Watched! Go away": "Замечен! Уходите",
-  "Goes to rob": "Идёт грабить"
+  "Goes to rob": "Идёт грабить",
+  "If you leave, this battle waits on the map": "Если выйдете, этот бой подождёт вас на карте"
  }
 }

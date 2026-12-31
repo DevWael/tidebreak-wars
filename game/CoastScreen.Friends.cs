@@ -88,6 +88,13 @@ public sealed partial class CoastScreen
     /// <summary>How far to the right of a town its name reaches: flags stand behind it.</summary>
     internal float Behind(int region, Vector2 foot, float least) => Math.Max(least, _signs.Names[region].End.X - foot.X + 4);
 
+    /// <summary>Where small flags begin that stay: behind the name, and before it where a panel would hide them.</summary>
+    internal float StayAt(int region, Vector2 foot, int flags)
+    {
+        float behind = Behind(region, foot, 30), wide = flags * 33;
+        return Covers(new Rect2(foot + new Vector2(behind, -40), wide, 44)) ? Math.Min(-30, _signs.Names[region].Position.X - foot.X) - wide - 4 : behind;
+    }
+
     internal bool CoversName(Rect2 what) => _signs.Names.Any(n => n.Intersects(what));
 
     /// <summary>In every picture, from the page around the map.</summary>
@@ -318,7 +325,7 @@ internal sealed partial class FriendMarks(CoastScreen screen, CoastFriends frien
         foreach ((int region, Friend[] who, double since) in _recalls)
             if (On(screen.View.PlaceOf(region)) is { } foot)
                 for (int n = 0; n < who.Length; n++)
-                    if (_stays) Flag(foot + new Vector2(screen.Behind(region, foot, 30) + n * 33, 4), Sides.Shade(who[n].Colour), who[n].Country, n, 1, 1, 0.58f);
+                    if (_stays) Flag(foot + new Vector2(screen.StayAt(region, foot, who.Length) + n * 33, 4), Sides.Shade(who[n].Colour), who[n].Country, n, 1, 1, 0.58f);
                     else Flag(foot + new Vector2(screen.Behind(region, foot, 56) + n * 56, 6), Sides.Shade(who[n].Colour), who[n].Country, n, (float)Math.Min(1, (_clock - since) / 0.2), (float)Math.Clamp((since + RecallLasts - _clock) / 0.5, 0, 1));
         if (screen.Plays) return;
         CoastView view = screen.View;

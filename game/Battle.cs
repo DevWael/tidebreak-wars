@@ -141,6 +141,7 @@ public partial class Battle : Node3D
         AddChild(_seaLife = new SeaLife(_terrain));
         AddChild(_vehicles);
         AddChild(_upgrades);
+        AddChild(_companions = new Companions(_terrain.Land));
         AddChild(_flags);
         AddChild(_effects);
         AddChild(_ringDraw = new MultiMeshInstance3D
@@ -229,9 +230,10 @@ public partial class Battle : Node3D
         TakeUpWhatComes();
         if (_takesUp >= 0 && !BuildMenu.IsHeld(OpenTab)) { StartPlacing(_takesUp); _takesUp = -1; }
         PassJoy(delta);
+        PassDownfall(delta);
         FollowTogether();
         bool settles = !Paused && Frozen && _settles > 0;
-        double played = settles ? delta : Together != null ? PlayedTogether(delta) : Paused || Frozen ? 0 : delta * Speed;
+        double played = settles ? delta : Together != null ? PlayedTogether(delta) : Paused || Frozen ? 0 : delta * Speed * PaceOfDownfall;
         if (settles) _settles -= delta;
         if (_waits && OrdersGiven > 0) (Frozen, _waits) = (false, false);
         else if (_waits && !Frozen && Now.Tick >= ToldBy)

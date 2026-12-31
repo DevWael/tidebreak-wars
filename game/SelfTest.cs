@@ -165,7 +165,7 @@ public partial class SelfTest(Main main) : Node
     {
         Battle.DivesForTest = true;
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); await CheckLastStand(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); await CheckLastStand(); await CheckCollapse(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=firsthour")) { await CheckFirstHour(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=pad")) { await CheckPad(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=rivals")) { await CheckRivals(); CheckErrors(); return; }
@@ -294,6 +294,7 @@ public partial class SelfTest(Main main) : Node
         main.ShowStart();
         await Frames(3);
         await CheckHall();
+        await CheckCompanies();
     }
 
     private void CheckErrors()
@@ -1127,7 +1128,8 @@ public partial class SelfTest(Main main) : Node
 
         battle.SelectAll(null);
         Settings.SetAllOrders(true); // the few have no key for each stance
-        await CheckKeyNames("base", battle, new[] { Act.Structures, Act.Support, Act.Infantry, Act.Vehicles, Act.Aircraft, Act.Ships, Act.Sell, Act.Repair, Act.Wall }.Select(a => $"BuildMenu {a}").Concat(new[] { Act.Aggressive, Act.Guard, Act.HoldGround, Act.HoldFire }.Select(a => $"SelectionPanel {a}")));
+        // The three tools have a word on them: a long key would lie over it, so only their cards name it. Where it stands it stays on the button like all others.
+        await CheckKeyNames("base", battle, new[] { Act.Structures, Act.Support, Act.Infantry, Act.Vehicles, Act.Aircraft, Act.Ships }.Select(a => $"BuildMenu {a}").Concat(new[] { Act.Aggressive, Act.Guard, Act.HoldGround, Act.HoldFire }.Select(a => $"SelectionPanel {a}")));
         Settings.SetAllOrders(false);
         battle.Selected.Clear();
 
@@ -1247,6 +1249,13 @@ public partial class SelfTest(Main main) : Node
         await Until(() => Mine(plant).Length == 0, 60);
         await Frames(4);
         Check("a building is sold, and then there is too little power", Mine(plant).Length == 0 && battle.Tool == Tool.None && own.LowPower == own.PowerUsed > own.PowerMade, $"{sells} {Mine(plant).Length}");
+
+        // A new main building is chosen by itself: who presses SELL then means another one.
+        battle.SelectOnly(Mine(Type("harbour-command"))[0]);
+        await Tap(Key.Z);
+        await Frames(4);
+        Check("the main building is not sold by the press alone", battle.Tool == Tool.Sell && Mine(Type("harbour-command")).Length == 1, $"{battle.Tool}");
+        await Tap(Key.Escape);
 
         // Without anything that makes units or buildings the match is lost.
         battle.SelectOnly(Mine(hangar)[0]);

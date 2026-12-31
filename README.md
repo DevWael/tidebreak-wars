@@ -20,7 +20,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
-**Status:** version 0.26. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
+**Status:** version 0.27. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -63,6 +63,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [The walking island](docs/walking-island.md) | An island that stands up and walks to your shore: its acts, its parts, how it is made, and what was measured |
 | [Powers of the commander](docs/powers.md) | Points from battle, two choices in a match, what each power does, how it is measured |
 | [A plan together](docs/war-plan.md) | Arrows, rings and crosses that friends draw on the ground, and what allied computers do about them |
+| [From minute five to minute fifteen](docs/middle-game.md) | The middle of a match: when the sea opens the way, and how a match that is decided ends |
 | [Teams on the screen](docs/teams.md) | The choice of up to eight players, the colours and signs of the teams, and what happens when one falls |
 | [How the screens are judged](docs/ui-review.md) | What good menus and a good battle screen are, and how they scored |
 | `data/` | The reference's tables as CSV files, for people. `data/game/` holds the numbers the game loads |
@@ -281,13 +282,13 @@ tools/release.sh            # builds for Mac, Windows and Linux, packs, asks, an
 tools/release.sh --build    # builds and packs only, into build/release-VERSION
 ```
 
-It needs the export templates of Godot, and `gh` for the last step. The version stands in `game/project.godot` and `game/export_presets.cfg`; the text of the release is `docs/releases/VERSION.md`, its first line is the title. One system alone: `godot --headless --path game --export-release macOS ../build/TidebreakWars-mac.zip`.
+It needs the export templates of Godot, and `gh` for the last step. The version stands in `game/project.godot` and `game/export_presets.cfg`; the text of the release is `docs/releases/VERSION.md`, its first line is the title. One system alone: `godot --headless --path game --export-release "macOS Apple" ../build/TidebreakWars-mac-apple.zip`.
 
 **The icon.** `design/icon/icon.png` is the picture, `icon-small.png` a version with fewer details for 16 and 32 pixels. `python3 tools/app_icon.py` makes the Mac icon with its round corners and the small picture for windows from them; the Windows icon `game/icon/icon.ico` comes ready from the artist. `project.godot` names all three.
 
 The build also makes the pictures smaller for the download and says when a package has grown by more than 5 %: [docs/download.md](docs/download.md). The first time this takes about six minutes more on four processors; it was not measured on a Mac.
 
-The Mac program works on Apple and Intel processors. It holds BPTC textures only, which both kinds of Mac can read; Godot adds ASTC textures only to a program for Apple processors alone.
+There are two Mac packages, one for Apple processors (M1 and newer) and one for Intel. Both hold BPTC textures only, which every Mac with macOS 13 can read. For Apple processors alone Godot would take ASTC, and `game/addons/tight` puts BPTC there: [why](docs/download.md#two-packages-for-the-mac).
 
 ## How the computer thinks
 

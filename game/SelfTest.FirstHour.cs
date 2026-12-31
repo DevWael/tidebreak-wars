@@ -115,7 +115,7 @@ public partial class SelfTest
         main.ShowHome();
         await Frames(4);
         Check("only against Easy", new[] { BotLevel.Medium, BotLevel.Hard }.All(level => !Newcomer.IsEased(Newcomer.Ease(usual with { Players = [usual.Players[0], usual.Players[1] with { Computer = level }] }))));
-        Check("a table with other people has none of it", TogetherScreen.FrameNow() is { SeaFrom: 0, MapKnown: false } frame && frame.Weapons == usual.Weapons && frame.Boons == usual.Boons && frame.Giants == usual.Giants);
+        Check("a table with other people has none of it", TogetherScreen.FrameNow() is { MapKnown: false } frame && frame.SeaFrom == usual.SeaFrom && usual.SeaFrom is (0 or UsualMatch.SeaAtFirst or UsualMatch.SeaAtFirstForTwo) && frame.Weapons == usual.Weapons && frame.Boons == usual.Boons && frame.Giants == usual.Giants);
         MatchState state = MatchState.Begin(new Match(eased));
         for (int i = 0; i < 400; i++) state.Match.Step();
         Match copy = MatchState.Load(state.Save()).Match;

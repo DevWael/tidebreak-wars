@@ -134,7 +134,7 @@ public class CharacterTests
         static double Late(string country)
         {
             int late = 0, sent = 0;
-            Parallel.For(0, 24, n =>
+            Parallel.For(0, 48, n => // 24 were too few: in 72 matches it is 1.0 s against 3.3 s, in the first 24 of them 1.9 s against 3.1 s
             {
                 Match match = Between(country, Country.Find(country)!.Union == Union.Nato ? "russia" : "germany", BotLevel.Medium, (ulong)n / 2 + 1, n % 2 == 0 ? Map.WaddenSea : "Nile Delta");
                 World world = match.World;
@@ -171,7 +171,7 @@ public class CharacterTests
     private static (double Most, double Seconds) PlacesAtOnce(string country)
     {
         int sum = 0, seconds = 0;
-        Parallel.For(1, 13, n =>
+        Parallel.For(1, 25, n => // 12 were too few: in 60 matches it is 53 s against 15 s, in the first 12 of them 54 s against 22 s
         {
             Match match = Between(country, Country.Find(country)!.Union == Union.Nato ? "russia" : "germany", BotLevel.Medium, (ulong)n);
             World world = match.World;
@@ -191,7 +191,7 @@ public class CharacterTests
 
             bool Near(int a, int b, int times = 1) => Math.Abs(world.X[a] - world.X[b]) + Math.Abs(world.Y[a] - world.Y[b]) < 50_000 * times;
         });
-        return (sum / 12.0, seconds / 12.0);
+        return (sum / 24.0, seconds / 24.0);
     }
 
     [Fact]

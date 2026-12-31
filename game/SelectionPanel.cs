@@ -270,7 +270,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Damage > 0)
         {
             facts.Add((T("Damage"), T($"{type.Damage * Tide.TicksPerSecond / Math.Max(1, type.Reload)} a second")));
-            facts.Add((T("Range"), T($"{Battle.Match.World.RangeOf(now.Player[unit], type.Index) / 1000} m")));
+            facts.Add((T("Range"), T($"{(Battle.Tides.Phase(now.Tick) == TidePhase.Flood ? Battle.Match.World.RangeAtHighWater(now.Player[unit], type.Index) : Battle.Match.World.RangeOf(now.Player[unit], type.Index)) / 1000} m")));
             facts.Add((T("Strong against"), Best(type)));
         }
         if (type.Hacks > 0) { facts.Add((T("Hacks up to"), T($"{type.Hacks / 1000} m"))); facts.Add((T("One hit"), T("Cuts the link"))); }
@@ -337,7 +337,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Strong != "") lines.Add((T("Strong against"), type.Strong, Good));
         if (type.Weak != "") lines.Add((T("Weak against"), type.Weak, Bad));
         if (CannotAttack(type) is { Length: > 0 } never) lines.Add((T("Cannot attack"), never, Quiet));
-        lines.Add(type.Damage > 0 ? (T("Range"), T($"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m"), Quiet) : (T("Sight"), T($"{Battle.Match.World.SightNow(Battle.Player, type.Index) / 1000} m"), Quiet));
+        lines.Add(type.Damage > 0 ? (T("Range"), World.IsAfloat(type) && Battle.Tides.Speed != SeaSpeed.LowWater ? T($"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m, {Battle.Match.World.RangeAtHighWater(Battle.Player, type.Index) / 1000} m at high water") : T($"{Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m"), Quiet) : (T("Sight"), T($"{Battle.Match.World.SightNow(Battle.Player, type.Index) / 1000} m"), Quiet));
         lines.Add((T("Speed"), T($"{Battle.Match.World.SpeedOf(Battle.Player, type.Index) * Tide.TicksPerSecond / 1000f:0.#} m/s"), Quiet));
         lines.AddRange(TalentsOf(type).Concat(TalentsOfFlyer(type)).Select(t => (t.Name, t.Value, Good)));
         if (!Battle.Tides.Still && AtSea(type) is { Length: > 0 } sea) lines.Add((T("Sea"), sea, Sea));
@@ -370,13 +370,14 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         bool all = Settings.AllOrders, mines = Battle.CanLayMines, able = HasAbility(type);
         float ability = able ? AbilityWide(type) + 4 : 0;
         Stance stance = Battle.StanceOf(same[0]);
-        int count = First.Length + 1 + (mines ? 1 : 0);
+        Act[] first = Battle.Selected.All(i => Battle.Match.World.Types[now.Type[i]].Robs) ? [Act.Stop, Act.Retreat] : First; // who cannot fight is not offered it
+        int count = first.Length + (first == First ? 1 : 0) + (mines ? 1 : 0);
         float side = (box.Size.X - last - ability - count * 4) / count, x = box.Position.X, y = box.End.Y - high;
-        foreach ((Act act, string icon, OrderKind waits) in Orders) if (First.Contains(act)) Key(act, icon, waits != OrderKind.None && Battle.Pending == waits);
+        foreach ((Act act, string icon, OrderKind waits) in Orders) if (first.Contains(act)) Key(act, icon, waits != OrderKind.None && Battle.Pending == waits);
         if (mines) Key(Act.LayMines, "o-mine", Battle.Pending == OrderKind.LayMines);
         // One key for the stance: it says which one it is, and a press takes the next.
         int at = Array.FindIndex(Stances, s => s.Stance == stance);
-        Key(Stances[at].Act, Stances[at].Icon, false, Stances[(at + 1) % Stances.Length].Act);
+        if (first == First) Key(Stances[at].Act, Stances[at].Icon, false, Stances[(at + 1) % Stances.Length].Act);
         if (able) PaintAbility(now, new Rect2(x, y, ability - 4, high), type, same);
         var more = MoreOrders = new Rect2(box.End.X - last, y, last, high);
         if (all || Hovers(more)) KeyBox(this, more, Hovers(more), all);
@@ -394,7 +395,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         (x, y) = (rest.Position.X + 8, rest.Position.Y + 6);
         foreach ((Act act, string icon, OrderKind waits) in Orders) if (!First.Contains(act)) Key(act, icon, waits != OrderKind.None && Battle.Pending == waits);
         (x, y) = (rest.Position.X + 8, y + high + 4);
-        foreach ((Act act, string icon, Stance which) in Stances) Key(act, icon, which == stance);
+        if (first == First) foreach ((Act act, string icon, Stance which) in Stances) Key(act, icon, which == stance);
         Key(Act.GoHome, "repair", same.All(Battle.CaresOf));
         if (selves) PaintSelf(new Rect2(rest.Position.X + 8, y + high + 4, rest.Size.X - 16, SwitchHigh - 4), same.All(Battle.AutoOf));
 

@@ -2,14 +2,14 @@
   "minutes": 15,
   "sea": "Slow",
   "of": "nine1", "id": "nine1two", "friend": 1,
-  "lasts": [15, 15, 16, 17],
+  "lasts": [13, 13, 14, 15],
   "seaFrom": 0, "look": null,
   "parts": ["Soldiers and the Mount", "The road, then the ships"],
   "places": {
     "south-camp": [264, 392, 14], "road-block": [438, 296, 30], "east": [560, 285, 28], "road": [470, 290, 18],
     "mast": [245, 122, 26], "deep": [268, 142, 18], "hatch": [310, 134, 20],
     "far-north": [330, 22, 16], "narrows": [382, 160, 26], "sound": [354, 118, 20], "fleet-post": [360, 112, 20],
-    "coil-1": [262, 150, 8], "coil-2": [272, 100, 8], "east-deep": [560, 60, 20]
+    "coil-1": [262, 150, 8], "east-deep": [560, 60, 20]
   },
   "units": [
     {"type": "halberd", "player": 0, "count": [2, 2, 3, 3], "at": "camp"},
@@ -54,6 +54,8 @@
 
     {"id": "taken", "when": [{"vent": "square", "side": 0}], "do": [
       {"done": "take"}, {"goal": "hold", "for": 0}, {"say": "usa", "text": "You have it! Now keep it dry.", "mood": "delighted"}]},
+    {"id": "sooner", "when": [{"after": "taken", "seconds": 5}, {"tide": "Ebb"}], "do": [{"skip": [60, 90, 40, 1]}]},
+    {"id": "short", "when": [{"after": "fog", "seconds": 1}, {"tide": "Flood"}], "do": [{"skip": 60}]},
     {"id": "road-first", "when": [{"after": "start", "seconds": 50}], "do": [{"order": "counter", "to": "square"}]},
     {"id": "counter1", "when": [{"after": "taken", "seconds": 25}, {"not": "year"}], "do": [
       {"order": "hatem", "to": "square"}, {"say": "egypt", "text": "That is my chair you are sitting on.", "mood": "mock outrage"}]},

@@ -685,7 +685,13 @@
   "Soviet Union and allies": "Радянський Союз і союзники",
   "{0} stops missiles nearby": "{0}: збиває ракети поблизу",
   "{0} sends {1} drones at once": "{0}: дронів за раз: {1}",
-  "{0} shoots {1} m far": "{0}: дальність {1} м"
+  "{0} shoots {1} m far": "{0}: дальність {1} м",
+  "Repairs go {0}% faster": "Ремонт швидший на {0}%",
+  "Defences cost {0}% less": "Оборона дешевша на {0}%",
+  "Defences take {0}% less damage": "Оборона: шкода їй -{0}%",
+  "Light vehicles cost {0}% less": "Легка техніка дешевша на {0}%",
+  "Infantry costs {0}% less": "Солдати дешевші на {0}%",
+  "Drones cost {0}% less": "Дрони дешевші на {0}%"
  },
  "commanders": {
   "Loretta Tarbrook": "Лоретта Тарбрук",
@@ -2274,7 +2280,8 @@
   "Unused money": "Гроші без діла",
   "Unit of the match": "Юніт матчу",
   "BUILT": "ГОТОВО",
-  "Enough money in {0}": "Грошей вистачить за {0}"
+  "Enough money in {0}": "Грошей вистачить за {0}",
+  "{0} m, {1} m at high water": "{0} м, на високій воді {1} м"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "Скує кригою за {1}: {0}",
@@ -2620,7 +2627,8 @@
   "{0} from the {1}, against {2}": "{0} {1}, ціль: {2}",
   "Take this side": "Беру цю сторону",
   "Great wave": "Велика хвиля",
-  "AT HIGH WATER": "ЗА ВИСОКОЇ ВОДИ"
+  "AT HIGH WATER": "ЗА ВИСОКОЇ ВОДИ",
+  "Your ally is in danger": "Ваш союзник у небезпеці"
  },
  "powers of a commander": {
   "Smoke": "Дим",
@@ -3610,7 +3618,8 @@
   "Coast": "Берег",
   "Wins in a row": "Перемог поспіль",
   "With praise": "З похвалою",
-  "No praise": "Без похвали"
+  "No praise": "Без похвали",
+  "Beat this one: all give up": "Здолайте цього: здадуться всі"
  },
  "upgrades": {
   "Arc Rounds": "Розряд",
@@ -4051,7 +4060,11 @@
   "The sea did not come, and the guests have gone home.": "Море не прийшло, і гості розійшлися по домівках.",
   "Bring the parcel into the fortress": "Доставте посилку до фортеці",
   "Hold it until the sea leaves": "Утримайте її, доки відійде море",
-  "Hold on until the sea comes": "Протримайтеся, доки прийде море",
+  "Hold the lever until water comes": "Залишайтеся біля важеля, доки прийде море",
+  "Hold the lever until water falls": "Залишайтеся біля важеля, доки відійде море",
+  "Stay here, the sea stops them": "Залишайтеся на Горі. Решту зробить море",
+  "Destroy the guns, guard the lever": "Знищіть гармати й бережіть важіль",
+  "Destroy the guns": "Знищіть гармати",
   "Station Eleven": "Одинадцята станція",
   "The Wrong Light": "Не те світло",
   "I know every lighthouse on this coast. That one is not on my map.": "Я знаю на цьому березі кожен маяк. Цього на моїй мапі немає.",
@@ -4241,7 +4254,15 @@
   "If we win": "Якщо переможемо",
   "The last battle": "Останній бій",
   "At your side": "Поруч із вами",
-  "The whole coast": "Увесь берег"
+  "The whole coast": "Увесь берег",
+  "This match ends": "Цей матч закінчиться",
+  "Main building destroyed": "Штаб знищено",
+  "{0} buildings left": {
+   "one": "Лишилася {0} будівля",
+   "few": "Лишилося {0} будівлі",
+   "many": "Лишилося {0} будівель",
+   "other": "Лишилося {0} будівлі"
+  }
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "ЗАВОЮВАННЯ",
@@ -4256,7 +4277,7 @@
  },
  "game/MatchScreens.cs": {
   "To the map": "До мапи",
-  "Destroy the base of {0}": "Знищте базу: {0}"
+  "Destroy the base of {0}: then all give up": "Знищте базу, і здадуться всі: {0}"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "Одну ви в мене забрали. Тіштеся, поки вона ваша.",
@@ -4338,7 +4359,17 @@
   "Tonight my boats are quiet for you.": "Цієї ночі мої катери мовчать заради вас.",
   "No nest is empty by accident. Look up, all around.": "Гнізда порожні не випадково. Гляньте вгору, довкола.",
   "The sky is quiet now. Listen. It is yours.": "Небо тепер тихе. Послухайте. Воно ваше.",
-  "My wings know your colour now. They like it.": "Мої крила тепер знають ваш колір. Він їм подобається."
+  "My wings know your colour now. They like it.": "Мої крила тепер знають ваш колір. Він їм подобається.",
+  "Next time I fly on your wing.": "Наступного разу я лечу поруч із вами.",
+  "The guns sleep. I go back to my piano.": "Гармати сплять. Я повертаюся до рояля.",
+  "I leave my wrench here. Something always breaks.": "Лишаю вам свій гайковий ключ. Щось завжди ламається.",
+  "The kettle is on. The door is open.": "Чайник на вогні. Двері відчинені.",
+  "A race tomorrow? Without guns this time!": "Завтра перегони? Цього разу без гармат!",
+  "Now I go fishing. Bring bread.": "Тепер на риболовлю. Хліба візьміть.",
+  "Set up the board. We play again.": "Розставляйте фігури. Зіграємо ще раз.",
+  "My mother cooks for everyone. Come hungry!": "Мама готує на всіх. Приходьте голодними!",
+  "Leave one light on for my boats.": "Залиште один вогник для моїх катерів.",
+  "My birds build nests in your guns now.": "Мої птахи тепер в’ють гнізда у ваших гарматах."
  },
  "data/conquest/coast.json": {
   "White Cape": "Білий мис",
@@ -5171,6 +5202,7 @@
   "Swims fast, and nobody sees her in deep water": "Швидко плаває, і на глибині її ніхто не бачить",
   "A spy in your base": "Шпигун на вашій базі",
   "Watched! Go away": "Помічено! Тікайте",
-  "Goes to rob": "Іде грабувати"
+  "Goes to rob": "Іде грабувати",
+  "If you leave, this battle waits on the map": "Якщо вийдете, цей бій чекатиме вас на мапі"
  }
 }

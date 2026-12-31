@@ -1,7 +1,7 @@
 using TidebreakWars.Rules;
 
 
-/// <summary>Plays missions with the pilot of the tests and tells what happens: missions [id] [level] [skill=50] [friend=50] [story] [trace] [file=PLAN.json]. file: a plan that is not built in yet. luck=N: with that file, other dice. two: all missions for two. friend: how much of his army the second person uses, as skill for the first. trace: where everybody is, every ten seconds.</summary>
+/// <summary>Plays missions with the pilot of the tests and tells what happens: missions [id] [level] [skill=50] [friend=50] [story] [trace] [file=PLAN.json]. file: a plan that is not built in yet. luck=N: with that file, other dice. two: all missions for two. count: see below. nolift: ships reach no further at high water. friend: how much of his army the second person uses, as skill for the first. trace: where everybody is, every ten seconds.</summary>
 internal static class Missions
 {
     public static void Run(string[] words)
@@ -10,8 +10,37 @@ internal static class Missions
         int friend = words.FirstOrDefault(w => w.StartsWith("friend="))?[7..] is { } part ? int.Parse(part) : skill;
         BotLevel[] levels = words.Select(w => Enum.TryParse(w, true, out BotLevel level) && !int.TryParse(w, out _) ? level : (BotLevel?)null).OfType<BotLevel>().ToArray() is { Length: > 0 } some ? some : Enum.GetValues<BotLevel>();
         string[] files = [.. words.Where(w => w.StartsWith("file=")).Select(w => w[5..])];
+        if (words.Contains("count")) { Count([.. files.Select(Trial), .. files.Length > 0 ? [] : MissionPlan.All.Concat(MissionPlan.Two).Where(m => words.Contains(m.Id) || !words.Any(w => MissionPlan.Find(w) != null))], levels); return; }
         foreach (MissionPlan plan in files.Length > 0 ? files.Select(f => Trial(f) is var trial && words.FirstOrDefault(w => w.StartsWith("luck="))?[5..] is { } luck ? Lucky(trial, int.Parse(luck)) : trial) : words.Contains("two") ? MissionPlan.Two : MissionPlan.All.Concat(MissionPlan.Two.Where(m => words.Contains(m.Id))).Where(m => words.Contains(m.Id) || !words.Any(w => MissionPlan.Find(w) != null)))
             foreach (BotLevel level in levels) Play(plan, level, skill, friend, words.Contains("story"), words.Contains("trace"));
+    }
+
+    // count: thirty plays of each mission and level (skill 100, 90 and 80, ten dice), with the sea rules of docs/sea-power.md and without them. What comes out the same in the first plays is left out.
+    private static void Count(MissionPlan[] plans, BotLevel[] levels)
+    {
+        var old = new System.Runtime.CompilerServices.ConditionalWeakTable<Match, Match>();
+        Builder.Tideless = Builder.Adrift = (match, player) => old.TryGetValue(match, out _);
+        (bool Won, ulong Print, int Tick) One(MissionPlan plan, BotLevel level, int n, bool without)
+        {
+            MatchSetup setup = plan.Setup(level, plan.Players[0].Base ? level : null);
+            var match = new Match(setup with { Seed = setup.Seed + (ulong)(n / 3) });
+            if (without) { old.Add(match, match); match.World.Unlifted = ~0; }
+            int skill = 100 - n % 3 * 10;
+            MissionPilot[] pilots = plan.IsTwo ? [new(match, skill), new(match, skill, (byte)plan.Friend)] : [new(match, skill)];
+            while (match.Winner < 0 && match.World.Tick < 60 * 1200) { foreach (MissionPilot pilot in pilots) pilot.Think(); match.Step(); match.World.Events.Clear(); }
+            return (match.Winner == 0, match.Fingerprint(), match.World.Tick);
+        }
+        var wide = new ParallelOptions { MaxDegreeOfParallelism = 4 };
+        foreach (MissionPlan plan in plans)
+            foreach (BotLevel level in levels)
+            {
+                var plays = new (bool Won, ulong Print, int Tick)[2, 30];
+                Parallel.For(0, 4, wide, n => plays[n % 2, n / 2] = One(plan, level, n / 2, n % 2 == 1));
+                if (plays[0, 0].Print == plays[1, 0].Print && plays[0, 1].Print == plays[1, 1].Print) { Console.WriteLine($"{plan.Id + (plan.IsTwo ? " two" : ""),-12} {level,-8} the same"); continue; }
+                Parallel.For(4, 60, wide, n => plays[n % 2, n / 2] = One(plan, level, n / 2, n % 2 == 1));
+                int Wins(int side) => Enumerable.Range(0, 30).Count(n => plays[side, n].Won);
+                Console.WriteLine($"{plan.Id + (plan.IsTwo ? " two" : ""),-12} {level,-8} without {Wins(1),2}, with {Wins(0),2} of 30 {(Math.Abs(Wins(0) - Wins(1)) > 6 ? "  <<<" : "")}   minutes {Enumerable.Range(0, 30).Average(n => plays[1, n].Tick) / 1200:F1} {Enumerable.Range(0, 30).Average(n => plays[0, n].Tick) / 1200:F1}");
+            }
     }
 
     // luck=N: other dice than the file wants. Pilots of 96 to 99% often lead the same army, and then six of them are one.
@@ -38,6 +67,7 @@ internal static class Missions
         var match = new Match(plan.Setup(level, plan.Players[0].Base && skill > 0 ? level : null));
         MissionPilot[] pilots = plan.IsTwo ? [new(match, skill), new(match, friend, (byte)plan.Friend)] : [new(match, skill)];
         World world = match.World;
+        if (Environment.GetCommandLineArgs().Contains("nolift")) world.Unlifted = ~0; // as if high water did nothing for the guns of ships
         world.KeepEvents = true;
         string Now() => $"{world.Tick / 1200}:{world.Tick / 20 % 60:00} {world.Map.Clock.Phase(world.Tick)}";
         string Armies() => string.Join("  ", Enumerable.Range(0, match.Players.Length).Select(p => $"{p}: {match.ArmySize(p)}"));

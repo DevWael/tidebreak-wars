@@ -291,7 +291,7 @@ public partial class Main : Node
         setup = setup.With([.. setup.Players.Select((_, n) => countries[n % countries.Length])]);
         if (arguments.FirstOrDefault(a => a.StartsWith("--colours="))?[10..].Split(',') is { } colours)
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Colour = n < colours.Length && int.TryParse(colours[n], out int colour) ? colour : null })] };
-        return setup with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers"), Giants = OS.GetCmdlineUserArgs().Contains("--giants"), Harbour = OS.GetCmdlineUserArgs().Contains("--harbour") };
+        return setup with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, SeaFrom = UsualMatch.BeginsAt(MatchChoice.SeaOption ?? SeaSpeed.Normal, setup), Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers"), Giants = OS.GetCmdlineUserArgs().Contains("--giants"), Harbour = OS.GetCmdlineUserArgs().Contains("--harbour") };
     }
 
     private static ulong NewSeed() => SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem();
@@ -552,7 +552,7 @@ public partial class Main : Node
         if (MatchChoice.SeaOption is { } sea) MatchChoice.SetSea(sea);
         switch (name)
         {
-            case "coast-new" or "coast" or "coast-attack" or "coast-left" or "coast-defend" or "coast-continue" or "coast-news" or "coast-night" or "coast-fallen" or "coast-end" or "coast-last" or "coast-stand": PreviewCoast(name); break;
+            case "coast-new" or "coast" or "coast-attack" or "coast-left" or "coast-defend" or "coast-continue" or "coast-news" or "coast-night" or "coast-fallen" or "coast-end" or "coast-won" or "coast-last" or "coast-stand": PreviewCoast(name); break;
             case "rivals" or "rivals-new" or "rivals-revenge" or "home-rivals" or "loading-rival" or "loading-rivals": PreviewRivals(name); break;
             case "help" or "keys": ShowHelp(name == "keys", ShowHome); break;
             case "together" or "together-empty" or "together-host" or "together-guest" or "together-list" or "together-coast" or "together-survival" or "together-guest-survival" or "together-guest-coast" or "together-mission" or "together-guest-mission" or "together-evening" or "together-guest-evening" or "together-evening-eight" or "together-plan" or "together-goodbye" or "together-sharp" or "together-isle" or "together-guest-isle": PreviewTogether(name); break;
@@ -679,7 +679,7 @@ public partial class Main : Node
         pause.Resume += Resume;
         pause.Options += () => ShowSettings(ShowPause);
         pause.Finish += () => { Resume(); _battle?.EndSurvival(); };
-        pause.Restart += () => { if (_battle.CanRetry) Retry(); else LoadMatch(_battle.Match.Setup); };
+        pause.Restart += () => EndQuestion.Before(pause, _battle, T("This match ends"), _battle.Mission != null ? T("Restart mission") : T("Restart match"), () => { if (_battle.CanRetry) Retry(); else LoadMatch(_battle.Match.Setup); }, _battle.CanRetry ? T("This match is not saved") : pause.Ends.Says);
         pause.Help += () => ShowHelp(false, ShowPause);
         pause.Save += () => ShowSaves(true);
         pause.Load += () => ShowSaves();

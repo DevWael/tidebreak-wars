@@ -93,7 +93,7 @@
     {"id": "stay", "when": [{"after": "arrives", "seconds": 4}], "do": [{"goal": "hold"}]},
     {"id": "stood", "when": [{"after": "arrives", "seconds": 7}, {"after": "who", "seconds": 6}], "do": [{"say": "russia", "text": "You called the sea. We were standing in it.", "mood": "dry, although nothing else is"}]},
     {"id": "thanks", "when": [{"after": "stood", "seconds": 6}], "do": [{"say": "ten", "text": "Thank you!", "mood": "takes it for praise, very happy"}]},
-    {"id": "missed", "when": [{"tide": "Falling"}, {"not": "arrives"}], "do": [{"end": "lost", "text": "Henning has fished the parcel out of the lake."}]},
+    {"id": "missed", "when": [{"tide": "Falling"}, {"not": "arrives"}], "wait": 30, "do": [{"end": "lost", "text": "Henning has fished the parcel out of the lake."}]},
     {"id": "crane", "when": [{"after": "start", "seconds": [720, 600, 540, 540]}, {"not": "awake"}], "do": [{"say": "germany", "text": "My crane is on its way. It will collect the crates.", "mood": "satisfied, everything runs to plan"}]},
     {"id": "slow", "when": [{"after": "start", "seconds": [900, 780, 720, 720]}, {"not": "awake"}], "do": [{"end": "lost", "text": "Henning has collected all three crates."}]},
 

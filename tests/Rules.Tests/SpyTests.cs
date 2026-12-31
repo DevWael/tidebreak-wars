@@ -263,4 +263,19 @@ public class SpyTests
         double far = Math.Sqrt(Math.Pow(World.X[spy] - x, 2) + Math.Pow(World.Y[spy] - y, 2)) / 1000;
         Assert.True(far < 2.5, $"he went {far:F1} m"); // a hull may push him a little
     }
+
+    /// <summary>A building in the sea has no dry ground at its walls. Whoever swims works on its door from the water.</summary>
+    [Theory]
+    [InlineData("rusalka")]
+    [InlineData("understudy")]
+    public void A_building_in_deep_water_can_be_robbed_too(string id)
+    {
+        int type = World.Types.Find("strike-submarine"), width = World.Map.Width, home = World.Map.Region(Mover.Foot, _home);
+        int cell = Enumerable.Range(0, width * World.Map.Height).Where(c => _match.CheckPlace(1, type, c, false) is Site.Fine or Site.TooFar && Wet(c, 14)).OrderBy(c => World.Map.Between(c, _home)).First();
+        int pen = World.Add(type, 1, cell);
+        int spy = Put(id, 0, Enumerable.Range(0, width * World.Map.Height).Where(c => World.Map.CanPark(Mover.Foot, c) && World.Map.Region(Mover.Foot, c) == home && !World.Map.IsClosed(Mover.Land, c, World.Tick)).OrderBy(c => World.Map.Between(c, cell)).First());
+        Rob(spy, pen);
+        Assert.True(Until(() => World.LocksLeft(pen) > 0, 90 * Second) < 90 * Second, $"{World.Order[spy]}, {World.Alive[spy]}, {Math.Sqrt(World.Map.Between(World.CellOf(spy), cell)) / 1000:F0} m away");
+        bool Wet(int c, int far) => Enumerable.Range(-far, far * 2 + 1).All(d => World.Map.Has(c + d) && World.Map.Has(c + d * width) && World.Map.IsClosed(Mover.Land, c + d, World.Tick) && World.Map.IsClosed(Mover.Land, c + d * width, World.Tick));
+    }
 }

@@ -151,8 +151,8 @@ public class TogetherTests
     public void A_field_of_the_set_up_that_does_not_travel_is_known()
     {
         // Whoever adds a rule to the set-up has to send it along, or say here that no match together can have it.
-        string[] never = ["Forbidden", "First", "Day", "War", "SeaFrom"];
-        string[] sent = ["Seed", "Players", "PointsToWin", "StartMoney", "MapKnown", "Map", "Mode", "Weapons", "UnlimitedMoney", "Sea", "Landmarks", "Weather", "Boons", "Harbour", "Hour", "Giants", "Wild", "Survival", "Isle", "Shared", "Leader", "Mission"]; // the mission travels as its name: MissionTwoTests
+        string[] never = ["Forbidden", "First", "Day", "War"];
+        string[] sent = ["Seed", "Players", "PointsToWin", "StartMoney", "MapKnown", "Map", "Mode", "Weapons", "UnlimitedMoney", "Sea", "SeaFrom", "Landmarks", "Weather", "Boons", "Harbour", "Hour", "Giants", "Wild", "Survival", "Isle", "Shared", "Leader", "Mission"]; // the mission travels as its name: MissionTwoTests
         Assert.Equal([.. never.Concat(sent).Order()], typeof(MatchSetup).GetProperties().Where(p => p.CanWrite).Select(p => p.Name).Order());
     }
 
@@ -291,13 +291,13 @@ public class TogetherTests
     public void Who_comes_back_knows_what_has_sunk_and_tells_it_on()
     {
         // The second one comes back, then the host is gone, and what he knew is known all the same.
-        // Not in each match does a ship sink before that: one of these has to have it.
+        // Not in each match does a ship sink before that: one of these has to have it. After 13 minutes it is about every second one.
         bool sank = false;
-        for (int seed = 5; seed < 11 && !sank; seed++)
+        foreach (int seed in (int[])[1, 3, 6, 2, 4, 5])
         {
-            string told = Villages.Play(2, 2, 9500, seed, "Coral Isles", new Weather(25, 20, 30, 20), 4, "6500:crash=1;7200:back=1;8700:crash=0");
+            string told = Villages.Play(2, 2, 16_000, seed, "Coral Isles", new Weather(25, 20, 30, 20), 4, "11500:crash=1;12500:back=1;15200:crash=0");
             Assert.StartsWith("ok", told);
-            sank = !told.Contains(" 0 ships sank");
+            if (sank = !told.Contains(" 0 ships sank")) break;
         }
         Assert.True(sank, "no ship sank in six matches");
     }

@@ -51,6 +51,12 @@ public sealed class PlayerState(int money, Bonus? bonus = null)
     /// <summary>Everything that is ordered, the oldest first, but see Match.Enqueue. Each maker works on the first jobs that have its id, as many as <see cref="AtOnce"/> says, and on as many defences beside them.</summary>
     public readonly List<Job> Queue = [];
 
+    /// <summary>Who gets the money when it is short. Only the match tool changes it.</summary>
+    internal Purse Purse;
+    /// <summary>What gets the money while it is short: a type and the id of its maker. Null while there is enough for all.</summary>
+    public (int Type, int Maker)? Turn { get; internal set; }
+    internal readonly List<(int Line, int Money)> Had = []; // what each line of work has had since money got short: Match.Purse.cs
+
     private readonly int[] _earned = new int[30]; // in each of the last seconds
     internal int Owed;                      // parts of a brine-fire that extractors and salvage have brought, in 1/120000
     internal bool WasShort, WasPoor;        // so that an alert comes once
@@ -418,6 +424,7 @@ public sealed partial class Match
         for (int job = old.Queue.Count - 1; job >= 0; job--) if (old.Queue[job].Maker == World.IdOf(building) && !old.Queue[job].Ready && !IsRebuilt(World.Player[building], old.Queue[job].Type)) GiveUp(old, job);
         (int type, int cell, int health, int born, bool legs) = (World.Type[building], World.CellOf(building), World.Health[building], World.Born[building], World.Legs[building]);
         int folds = World.FoldState(building);
+        if (World.TypeOf(building).Role == Role.Command) SpareBase(World.Player[building]);
         World.Remove(building, EventKind.Captured, player);
         int now = World.Add(type, player, cell, legs, quietly: true);
         if (now < 0) return;

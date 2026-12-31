@@ -80,7 +80,7 @@ public sealed partial class Builder
         _start = _world.StartOf(player);
         _turned = _world.Map.IsTurned(_start);
         _many = _world.Sides > 2 || _world.Map.Plan.Starts.Length > 2;
-        _presses = _many && (match.Players.Length > 2 || match.UnlimitedMoney || level == BotLevel.Hard && Has(Thought.Gathers) && match.Isle is null) && level > BotLevel.Easy && Plainly?.Invoke(match, player) != true;
+        _pressing = _many && (match.Players.Length > 2 || match.UnlimitedMoney || (level is BotLevel.Medium or BotLevel.Hard) && Has(Thought.Gathers) && match.Isle is null) && level > BotLevel.Easy && Plainly?.Invoke(match, player) != true;
         LookCell = Map.Width > 320 ? 24 : 12;
         Catalogue types = _world.Types;
         _level = level;
@@ -115,7 +115,7 @@ public sealed partial class Builder
         PlanAhead();
         if (!_many) return;
         for (int p = 0; p < match.Players.Length; p++) _fancy[p] = _dice.Next(200);
-        _ = (match.Camps, match.Basins, _presses ? match.Road(0, 0) : 0); // measured before the match begins
+        _ = (match.Camps, match.Basins, _pressing || Has(Thought.Ends) ? match.Road(0, 0) : 0); // measured before the match begins
     }
 
     private PlayerState Me => _match.Players[_player];
@@ -165,7 +165,7 @@ public sealed partial class Builder
         TakeNotes();
         Survey();
         if (_many && _world.Tick >= _measured + Minute) { _measured = _world.Tick; _water.Clear(); _reached.Clear(); } // a bridge may have fallen
-        if (_many) { FindSeats(); PickRival(); Recover(); }
+        if (_many) { FindSeats(); SeeEnd(); PickRival(); Recover(); }
         if (!Saves) SpendMore();
         Steps.To("computers: base"); // no text
         PlaceReady();
@@ -247,7 +247,7 @@ public sealed partial class Builder
     /// <summary>Looks for a place around the middle of the base, a few each time, and goes on further out the next time.</summary>
     private void PlaceReady()
     {
-        if (HasManyHands) { PlaceAll(); return; }
+        if (PlacesMany) { PlaceAll(); return; }
         // A new command structure comes before everything else that waits.
         foreach (Job job in Me.Queue.Where(j => j.Ready).OrderBy(j => j.Type == _command ? 0 : 1).ToArray())
         {
@@ -371,7 +371,7 @@ public sealed partial class Builder
         _growing = busy || _plan.Distinct().Any(t => !(_landlocked && t == _yard) && !IsForLater(t) && Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
         if (!busy && FirstRefinery() is >= 0 and var first) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[first].Power < 0 ? _plant : first); return; }
         if (_many && !busy && Count(_plant) > 0 && !FactoryComesFirst && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
-        if (_grows && Luxury() is >= 0 and var luxury && !_plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) + Queued(t) == 0 && t != _extractor && !(HasManyHands && HasNoPlace(t)) && _match.WhyNot(_player, t) == Lack.None)) { Order(luxury); return; }
+        if (_grows && Luxury() is >= 0 and var luxury && !_plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) + Queued(t) == 0 && t != _extractor && !(PlacesMany && HasNoPlace(t)) && _match.WhyNot(_player, t) == Lack.None)) { Order(luxury); return; }
         if (!busy && !guarding && Me.Money > 1500 && NextForBranch() is >= 0 and var outfit && !HasNoPlace(outfit)) { Order(outfit); return; }
         if (!busy && NextEarner() is >= 0 and var earner && !HasNoPlace(earner)) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[earner].Power < 0 ? _plant : earner); return; }
         // An army for what it has to guard comes before more to guard.
@@ -435,7 +435,7 @@ public sealed partial class Builder
         }
         if (_many && Ruined && Me.Queue.Any(j => j.Type == _extractor && !j.Ready)) return; // everything goes into the first vent
         if (EarnsAgain()) return;
-        if (saving || SavesForGiant() || Strength(_mine) >= MostStrength || _match.HasEnough(_player)) return;
+        if (saving || SavesForGiant() || Strength(_mine) >= Math.Min(MostStrength, MostOfLeader) || _match.HasEnough(_player)) return;
         // The only answer to something that it knows of comes before more of everything: nobody else spends while it waits for money.
         if (Me.Money < 1500 && Me.Queue.Any(j => j.State == JobState.NoMoney && _world.Types[j.Type].OnlySinks)) return;
         Consider();
@@ -539,7 +539,7 @@ public sealed partial class Builder
             // Who can never get to the enemy only helps to guard the base.
             if (!CrossesOver(unit.Mover)) score /= 4;
             // Ships rule the harbour and the shore, but only land units finish a base on high ground.
-            if (unit.Mover == Mover.Ship && _mine.Where(i => _world.Kind[i] == Mover.Ship && !_world.TypeOf(i).OnlySinks).Sum(i => _world.TypeOf(i).Cost) * 10 > army * FleetShare) continue;
+            if (unit.Mover == Mover.Ship && (_mine.Where(i => _world.Kind[i] == Mover.Ship && !_world.TypeOf(i).OnlySinks).Sum(i => _world.TypeOf(i).Cost) * 10 > army * FleetShare || IsFleetFull(unit))) continue;
             // Somebody has to hear the submarines that it knows of.
             if (hunts && !hears && unit.Sonar > 0) score = score * 2;
             // A little taste of its own, that only changes when it has made one more: a quick thinker must not change its mind more often.

@@ -14,9 +14,9 @@
     {"side": 1, "army": "Soviet", "colour": 2}
   ],
   "places": {
-    "fleet-yard": [790, 1290, 22], "south-sea": [975, 1290, 45], "south-shore": [822, 1254, 30], "beach": [800, 1222, 14],
+    "fleet-yard": [790, 1290, 22], "south-sea": [975, 1290, 45], "beach": [800, 1222, 14],
     "south-east": [1215, 1290, 30], "east-pool": [1318, 912, 36], "heart-sea": [1190, 956, 24],
-    "ships-south": [1000, 1250, 14], "ships-east": [1430, 780, 20], "ships-north": [1230, 700, 20], "home-water": [540, 1290, 20]
+    "ships-south": [1000, 1250, 14], "ships-east": [1430, 780, 20]
   },
   "units": [
     {"type": "halberd", "player": 0, "count": [6, 5, 4, 4], "at": "home"},

@@ -17,10 +17,10 @@ internal static class Beginner
 
     /// <param name="First">How many units he waits for before he attacks.</param>
     /// <param name="Handful">How many later ones he sends at once.</param>
-    private sealed record Style(string Name, int First, int Handful);
+    internal sealed record Style(string Name, int First, int Handful);
 
     /// <summary>What one match has shown.</summary>
-    private sealed class Tale
+    internal sealed class Tale
     {
         public string Name = "", Enemy = "", Coast = "";
         public double Won, Minutes, FirstAttack = -1, FirstThere = -1, LastThere = -1, OwnMoney;
@@ -101,8 +101,16 @@ internal static class Beginner
         if (seed / 16 % 2 == 1) (a, b) = (b, a);
         var players = new PlayerSetup[2];
         (players[own], players[foe]) = (new(own, null, Country: a), new(foe, level, Country: b));
-        var setup = new MatchSetup((ulong)seed, players, Map: coast, Mode: MatchMode.Bases) with { Sea = sea, UnlimitedMoney = rich, Boons = true, Giants = true, Landmarks = true, Weather = WeatherChoice.Sometimes };
+        var setup = new MatchSetup((ulong)seed, players, Map: coast, Mode: MatchMode.Bases) with { Sea = sea, SeaFrom = Middle.Begins, UnlimitedMoney = rich, Boons = true, Giants = true, Landmarks = true, Weather = WeatherChoice.Sometimes };
         var match = new Match(setup);
+        // before: the rules of 0.25. before=march or before=money: only that one as it was. of=me or of=him: only for the person or only for the computers.
+        string old = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("before")) ?? "", of = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("of="))?[3..] ?? "all";
+        for (int p = 0; p < match.Players.Length && old != ""; p++)
+        {
+            if (of == "me" && match.Setup.Players[p].Computer != null || of == "him" && match.Setup.Players[p].Computer == null) continue;
+            if (old != "before=money") match.World.Wits[p] = Wit.All & ~Wit.Closes;
+            if (old != "before=march") match.Players[p].Purse = Purse.Everybody;
+        }
         World world = match.World;
         var tale = new Tale { Name = style.Name, Coast = coast, Enemy = b, LastHit = new int[world.X.Length + 1] };
         Array.Fill(tale.LastHit, -1);
@@ -122,7 +130,7 @@ internal static class Beginner
         return tale;
     }
 
-    private sealed class Pilot
+    internal sealed class Pilot
     {
         private readonly Match _match;
         private readonly World _world;
@@ -147,6 +155,7 @@ internal static class Beginner
             _plan = [Role.Power, Role.Extractor, Role.Barracks, Role.GoldRefinery, Role.Factory, Role.Extractor, Role.Turret, Role.Tech, Role.Power, Role.Extractor, Role.Turret, Role.Airfield, Role.Factory, Role.Power, Role.Extractor];
         }
 
+        private static readonly bool _byMoney = Environment.GetCommandLineArgs().Contains("looks=money");
         private Map Map => _world.Map;
         private PlayerState Me => _match.Players[_own];
         private TeamView View => _world.Views[_own];
@@ -163,7 +172,9 @@ internal static class Beginner
             _next = _world.Tick + (3 + _dice.Next(4)) * Second;
             int[] mine = [.. Of(_own)];
             if (PlaceBuilding() || Attack(mine) || TakeVent(mine) || OrderBuilding(mine)) return;
-            if (Me.Queue.Any(j => j.State == JobState.NoMoney || j.Ready)) return; // what he has ordered does not move: he orders no more
+            // What he has ordered does not move: he orders no more. looks=money: he goes by the number of his money and not by the state of each job, which means
+            // something else since only one at a time is paid for (docs/arrive-together.md).
+            if (_byMoney ? Me.Money < 100 || Me.Queue.Any(j => j.Ready) : Me.Queue.Any(j => j.State == JobState.NoMoney || j.Ready)) return;
             OrderUnit(mine);
         }
 
