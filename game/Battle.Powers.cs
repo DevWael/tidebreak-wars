@@ -130,7 +130,7 @@ public partial class Battle
         if (Strikes.Turned.FirstOrDefault(t => t.Value.Fired) is { Value.Fired: true } gun) _sounds.PlayAt("rail", Now.Place[gun.Key]);
         _flash.Color = _flash.Color with { A = Strikes.Flash * most };
         _flash.Visible = Strikes.Flash > 0.004f;
-        _sounds.Hush(Strikes.Hush);
+        _sounds.Hush(Strikes.Hush, Strikes.Held);
         _sounds.Alarm(!_done && Now.Strikes.Any(s => s.Done == 0 && Now.Tick < s.Start + s.Power.Warning), Paused || Frozen, (float)GetProcessDeltaTime());
     }
 
@@ -182,6 +182,7 @@ public partial class Battle
         // The largest have no place: they are heard everywhere.
         bool blast = power.Works == Works.Hits && power.Aim != Aim.Line && power.Spread == 0;
         if (blast || power.Works == Works.Wave) _sounds.Play(sound); else _sounds.PlayAt(sound, place, Weight.Big);
+        if (power.Works == Works.Shells) _sounds.PlayAt("giant_down", place, Weight.Big); // a deep body under the crack
         if (blast) _sounds.Excite(-1); // the music falls silent
     }
 
