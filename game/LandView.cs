@@ -10,8 +10,9 @@ public partial class LandView : Node3D
 {
     private const int Piece = 128; // m
     private static readonly float[] Share = [0.35f, 0.7f, 1];
-    private readonly List<MultiMesh> _groups = [];
-    private readonly List<MultiMeshInstance3D> _small = []; // on Low nobody draws them: each is one more order to the graphics card
+    // A large map has some two thousand of these drawings. They are given to the renderer itself: as nodes each would be two objects of the engine more, and a match has enough of them.
+    private readonly List<(Rid Group, Rid Drawn, int Count, bool Loose, bool Small)> _groups = []; // the small ones nobody draws on Low: each is one more order to the graphics card
+    private readonly List<Resource> _held = []; // what they are drawn with
 
     /// <summary>These throw a shadow; the others are too small for it to be missed.</summary>
     private static bool IsHigh(string shape) => shape is "hedge" or "hedge-b" or "bales" or "bale" or "haystack" or "haycock" or "cart" or "pole" or "pillbox" or "chapel" or "boat" or "boat-blue" or "boat-over" or "ribs" or "coop" or "outhouse" or "stall" or "stall-blue" or "well" or "glasshouse" or "logs" or "netrack" or "wall" or "crates" or "beans" or "hayrack" or "fishrack" or "tent" or "long-boat" or "wheel" or "shade" or "pigeons" or "shelter" or "mudwall" or "kelong" or "mill" or "jetty" or "smokehouse" or "sakia" or "dove" or "felucca" or "camels" or "horses";
@@ -31,7 +32,7 @@ public partial class LandView : Node3D
         foreach (var group in plan.Things.GroupBy(t => (t.Shape, X: Mathf.FloorToInt(t.X / Piece), Z: Mathf.FloorToInt(t.Z / Piece))).OrderBy(g => g.Key.Shape).ThenBy(g => g.Key.X).ThenBy(g => g.Key.Z))
         {
             string file = LandShapes.FileOf(group.Key.Shape);
-            if (!paints.TryGetValue(file, out ShaderMaterial? paint)) paints[file] = paint = PaintOf(terrain, file);
+            if (!paints.TryGetValue(file, out ShaderMaterial? paint)) _held.Add(paints[file] = paint = PaintOf(terrain, file));
             Draw(group.Key.Shape, [.. group], paint);
         }
         Hang(plan, terrain);
@@ -74,11 +75,18 @@ public partial class LandView : Node3D
 
         void Part(Mesh mesh, float from, float to)
         {
-            var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = things.Length, Buffer = list };
-            if (IsLoose(shape)) _groups.Add(group);
-            var seen = new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, Position = middle, CustomAabb = box, VisibilityRangeBegin = from, VisibilityRangeEnd = to, CastShadow = IsHigh(shape) ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off };
-            if (ends < 300 && shape is not ("fence" or "bamboo")) _small.Add(seen);
-            AddChild(seen);
+            Rid group = RenderingServer.MultimeshCreate(), drawn = RenderingServer.InstanceCreate();
+            RenderingServer.MultimeshAllocateData(group, things.Length, RenderingServer.MultimeshTransformFormat.Transform3D, true, true);
+            RenderingServer.MultimeshSetMesh(group, mesh.GetRid());
+            RenderingServer.MultimeshSetBuffer(group, list);
+            RenderingServer.InstanceSetBase(drawn, group);
+            RenderingServer.InstanceGeometrySetMaterialOverride(drawn, paint.GetRid());
+            RenderingServer.InstanceSetTransform(drawn, new Transform3D(Basis.Identity, middle));
+            RenderingServer.InstanceSetCustomAabb(drawn, box);
+            RenderingServer.InstanceGeometrySetVisibilityRange(drawn, from, to, 0, 0, RenderingServer.VisibilityRangeFadeMode.Disabled);
+            RenderingServer.InstanceGeometrySetCastShadowsSetting(drawn, IsHigh(shape) ? RenderingServer.ShadowCastingSetting.On : RenderingServer.ShadowCastingSetting.Off);
+            _groups.Add((group, drawn, things.Length, IsLoose(shape), ends < 300 && shape is not ("fence" or "bamboo")));
+            if (!_held.Contains(mesh)) _held.Add(mesh);
         }
     }
 
@@ -125,14 +133,35 @@ public partial class LandView : Node3D
     {
         Video.Changed += Thin;
         Easing.Thinned += Thin;
+        VisibilityChanged += ShowAll;
+        foreach (var one in _groups) RenderingServer.InstanceSetScenario(one.Drawn, GetWorld3D().Scenario);
         Thin();
     }
 
-    public override void _ExitTree() { Video.Changed -= Thin; Easing.Thinned -= Thin; }
+    private void ShowAll()
+    {
+        bool seen = IsVisibleInTree(), small = seen && Easing.Scenery(Share) > 0.5f;
+        foreach (var one in _groups) RenderingServer.InstanceSetVisible(one.Drawn, one.Small ? small : seen);
+    }
+
+    public override void _ExitTree()
+    {
+        Video.Changed -= Thin;
+        Easing.Thinned -= Thin;
+        VisibilityChanged -= ShowAll;
+        foreach (var one in _groups) RenderingServer.InstanceSetScenario(one.Drawn, default);
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what != NotificationPredelete) return;
+        foreach (var one in _groups) { RenderingServer.FreeRid(one.Drawn); RenderingServer.FreeRid(one.Group); }
+        _groups.Clear();
+    }
 
     private void Thin()
     {
-        foreach (MultiMeshInstance3D one in _small) one.Visible = Easing.Scenery(Share) > 0.5f;
-        foreach (MultiMesh group in _groups) group.VisibleInstanceCount = Mathf.CeilToInt(group.InstanceCount * Easing.Scenery(Share));
+        ShowAll();
+        foreach (var one in _groups) if (one.Loose) RenderingServer.MultimeshSetVisibleInstances(one.Group, Mathf.CeilToInt(one.Count * Easing.Scenery(Share)));
     }
 }
