@@ -31,6 +31,9 @@ DAY = "--sun=30,62,fff0d8,3.2,2c5f92,cfe0e6"
 FLATS, FIGHTS = [(250, 240), (262, 262), (290, 292)], [(268, 256)]
 GRASS, SEA, SEA_FIGHTS = [(206, 336)], [(200, 250), (160, 232), (178, 282)], [(196, 246)]
 
+# The same meadow at the other base, for the buildings of the red side: beside the blue base its turret shoots at them.
+RED_GRASS, RED_DAY = (434, 240), "--sun=30,242,fff0d8,3.2,2c5f92,cfe0e6"
+
 
 def table(name):
     with open(ROOT / f"data/game/{name}.csv", encoding="utf8") as f:
@@ -97,6 +100,8 @@ def near(unit, place):
     else:
         far, turn, steep, aim = max(long * 1.45, high * 2.4) + 3, 1.0, 8, high * 0.42
     face = 90 if unit["mover"] == "fixed" else 55
+    if place == RED_GRASS:
+        turn, face = round(turn + math.pi, 3), 270
     if unit["mover"] == "ship":
         aim, far = high * 0.30, far * 0.92
     if unit["id"] in GIANTS:
@@ -164,6 +169,9 @@ def shoot(work, options):
     own = scenes()
     places = {"near": {"flats": FLATS, "open": FLATS[1:2], "grass": GRASS, "sea": SEA}, "battle": {"flats": FIGHTS, "open": FIGHTS, "grass": GRASS, "sea": SEA_FIGHTS}}[kind][land]
     units, views, aims, more = [], [], [], []
+    red = kind == "near" and land == "grass" and side(some[0]) == 1
+    if red:
+        places = [RED_GRASS]
     count = 0
     for unit, place in zip(some, places):
         mine = own.get((unit["id"], kind))
@@ -178,7 +186,7 @@ def shoot(work, options):
     folder = Path(tempfile.mkdtemp(prefix="wiki-"))
     level = 3 if land == "sea" else 0
     command = [str(HERE / "stage.sh"), str(folder), ";".join(units), ";".join(views), "640x360" if draft else "1600x900", f"--aims={';'.join(aims)}",
-               "--calm" if kind == "near" else "--stand", "--countries=" + ",".join((name, PARTNER[name])[::-1 if side(some[0]) else 1]), "--quality=" + ("Medium" if draft else "High"), DAY, f"--level={level}", f"--tide={285 if land == 'sea' else 40}", *more]
+               "--calm" if kind == "near" else "--stand", "--countries=" + ",".join((name, PARTNER[name])[::-1 if side(some[0]) else 1]), "--quality=" + ("Medium" if draft else "High"), RED_DAY if red else DAY, f"--level={level}", f"--tide={285 if land == 'sea' else 40}", *more]
     env = {**os.environ, "ROUGH": "", "LIMIT": "400"}
     with open(folder / "log.txt", "w") as log:
         subprocess.run(command, env=env, stdout=log, stderr=log)
