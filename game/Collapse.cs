@@ -526,6 +526,9 @@ public sealed partial class Collapse
     /// <summary>Where the middle of a piece is after a time, in the world.</summary>
     public Vector3 PlaceOf(int body, float time) => _places[body][Math.Clamp((int)(time / Step), 0, _steps - 1)];
 
+    /// <summary>A piece of a ruin that did not fall.</summary>
+    public bool Stands(int body) => _bodies[body].Stays;
+
     /// <summary>The body of a wreck, or its largest piece: smoke comes from there.</summary>
     public int Heart => _heart ??= _model.Pieces.Select((p, n) => (p, n)).MaxBy(p => p.p.Area + (p.p.Kind == Piece.Hull ? 1000 : 0)).n;
     private int? _heart;
