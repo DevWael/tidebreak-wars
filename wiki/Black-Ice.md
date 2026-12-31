@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-Black Ice has 3,400 health, more than any other ship, for only 1,500. It's one of the best buys in the game: in matches between computers it destroyed more than three times what it cost.
+Black Ice has 3,400 health, more than any other ship, for only 1,500. It's one of the best buys in the game: in matches between computers it destroyed well over twice what it costs.
 
 Enemy ships within 42 m of it ice up. They get slower, and after about seven seconds they're stuck for three and a half. They can still shoot while they're stuck, so the ice won't protect your other ships.
 
