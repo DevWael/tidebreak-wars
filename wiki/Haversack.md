@@ -26,6 +26,8 @@ It is quick and has no weapon.
 
 <br clear="right">
 
+![Haversack from near](images/near-haversack.webp)
+
 ## The plan
 
 ![Haversack from the side, the front and above](images/plan-haversack.webp)

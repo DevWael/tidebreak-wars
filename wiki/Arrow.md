@@ -30,6 +30,8 @@ It shows everything under its way for twelve seconds and drops one very large bo
 
 <br clear="right">
 
+![Arrow from near](images/near-arrow.webp)
+
 ## The plan
 
 ![Arrow from the side, the front and above](images/plan-arrow.webp)

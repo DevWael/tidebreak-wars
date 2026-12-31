@@ -29,6 +29,8 @@ A player has only one.
 
 <br clear="right">
 
+![Sky Carrier from near](images/near-sky-carrier.webp)
+
 ## The plan
 
 ![Sky Carrier from the side, the front and above](images/plan-sky-carrier.webp)
