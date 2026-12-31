@@ -112,6 +112,7 @@ public sealed partial class Demo : Control
         public override void _Draw()
         {
             if (demo._what.StartsWith("key") || demo._what == "fixed") Board();
+            else if (demo._what.StartsWith("pad@")) PadPicture.Paint(this, new Rect2(Vector2.Zero, Size).Grow(-6), Enum.TryParse(demo._what[4..], out PadKey named) ? Pad.Get(named) : -1); // no text. The names stand beside it
             else if (demo._what.StartsWith("pad")) { Ground(); PadPicture.PaintNamed(this, new Rect2(Vector2.Zero, Size).Grow(-18), demo._what is ['p', 'a', 'd', '#', ..] ? demo._what[4..].ToInt() : Enum.TryParse(demo._what[3..], out PadKey pad) ? Pad.Get(pad) : -1); }
             else if (demo._what.StartsWith("mouse")) { Ground(); MousePicture.Paint(this, new Rect2(Vector2.Zero, Size).Grow(-20), demo._what[5..], demo._clock); }
             else if (demo._what.StartsWith("sound")) Loudness();

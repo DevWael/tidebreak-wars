@@ -83,8 +83,8 @@ public partial class SettingsScreen(bool overBattle) : Control
         (_demo, _facts, _rate, _title, _note, _help) = (null, null, null, null, null, null);
         // The panels end below the last line. Only the controls have a picture that takes the rest of the page.
         _all.SizeFlagsVertical = tab == Tab.Controls ? SizeFlags.ExpandFill : SizeFlags.ShrinkBegin;
-        bool beside = tab is Tab.Graphics or Tab.Video or Tab.Sound;
-        _rows = _page = Menu.Panel(_all, Menu.Tight ? 4 : 8, tab is Tab.Gameplay or Tab.View ? Menu.Tight ? 0 : 1240 : !beside ? 0 : tab == Tab.Graphics ? Menu.Tight ? 1000 : 1140 : Menu.Tight ? 840 : 700, !beside && (Menu.Tight || tab is not (Tab.Gameplay or Tab.View)), 24, Menu.Tight ? 12 : 20);
+        bool beside = tab is Tab.Graphics or Tab.Video;
+        _rows = _page = Menu.Panel(_all, Menu.Tight ? 4 : 8, tab is Tab.Gameplay or Tab.View or Tab.Sound ? Menu.Tight ? 0 : 1240 : !beside ? 0 : tab == Tab.Graphics ? Menu.Tight ? 1000 : 1140 : Menu.Tight ? 840 : 700, !beside && (Menu.Tight || tab is not (Tab.Gameplay or Tab.View)), 24, Menu.Tight ? 12 : 20);
         _values.Clear();
         _switches.Clear();
         _keys.Clear();
@@ -119,7 +119,6 @@ public partial class SettingsScreen(bool overBattle) : Control
         about.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 170) });
         _title = Menu.Heading(about, "", Kit.Title);
         _note = Menu.Words(about, "", Kit.Text, Kit.Quiet, wrap: 380);
-        if (tab == Tab.Sound) return;
         about.AddChild(_facts = new Facts { CustomMinimumSize = new Vector2(0, 104) });
         if (tab != Tab.Graphics) return;
         // How fast it runs now, and a button that helps.
@@ -137,7 +136,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         if (tab == Tab.Language) return;
         _foot.Small(tab switch { Tab.Graphics => T("Reset graphics"), Tab.Video => T("Reset video"), Tab.Sound => T("Reset sound"), Tab.Gameplay => T("Reset gameplay"), Tab.View => T("Back to normal", "camera"), _ => T("Reset this page") }, "again", Reset);
         // Where nothing stands beside the lines, what there is to say about the one under the mouse stands here.
-        if (tab is Tab.Gameplay or Tab.View or Tab.Controls) (_note = RecordScreen.Cut(Menu.Words(_foot.Keys, "", Kit.Text, Kit.Quiet))).HorizontalAlignment = HorizontalAlignment.Right;
+        if (tab is Tab.Gameplay or Tab.View or Tab.Sound or Tab.Controls) (_note = RecordScreen.Cut(Menu.Words(_foot.Keys, "", Kit.Text, Kit.Quiet))).HorizontalAlignment = HorizontalAlignment.Right;
         if (tab != Tab.Graphics || overBattle) return; // measuring would end the match
         Menu.Gap(_foot.Keys);
         _foot.Small(T("Speed test"), "clock", () => Measure?.Invoke(false));
@@ -172,17 +171,28 @@ public partial class SettingsScreen(bool overBattle) : Control
         return columns;
     }
 
+    /// <summary>Whether all settings of the graphics are seen, or only the four qualities.</summary>
+    private static bool _details;
+
+    /// <summary>Opens or closes what stands below the four qualities.</summary>
+    internal void ShowDetails(bool all) { _details = all; if (Current == Tab.Graphics) Open(Tab.Graphics); }
+
     private void AddGraphics()
     {
-        HBoxContainer row = Menu.Row(_page, 8);
-        Menu.Heading(row, T("Quality"), Kit.Title).CustomMinimumSize = new Vector2(120, 0);
+        HBoxContainer row = Menu.Row(_page, 12);
         for (int level = 0; level < Video.Presets.Length; level++)
         {
             int which = level;
-            _presets.Add(Menu.Key(row, Video.NameOf(Video.Presets[level]), () => { Video.SetPreset(which); Refresh(); ShowPreset(); }, 140, Kit.Low, size: Kit.Text, option: true));
+            Button key = Menu.Key(row, Video.NameOf(Video.Presets[level]), () => { Video.SetPreset(which); Refresh(); ShowPreset(); }, 0, _details ? Kit.High : Kit.Tall, size: _details ? Kit.Text : Kit.Title, option: true);
+            key.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            _presets.Add(key);
         }
-        _own = Menu.Words(row, "", Kit.Text, Kit.Chosen, Look.Strong);
-        _page.AddChild(new Control { CustomMinimumSize = new Vector2(0, Menu.Tight ? 4 : 16), MouseFilter = MouseFilterEnum.Ignore });
+        HBoxContainer below = Menu.Row(_page, 12);
+        below.CustomMinimumSize = new Vector2(0, Kit.Low);
+        _own = Menu.Words(below, "", Kit.Text, Kit.Chosen, Look.Strong);
+        Menu.Gap(below);
+        Menu.Key(below, T("Detail"), () => Callable.From(() => ShowDetails(!_details)).CallDeferred(), 0, Kit.Low, size: Kit.Text, icon: _details ? "minus" : "plus").Name = "Details"; // no text
+        if (!_details) return;
         VBoxContainer[] columns = Columns(_page);
         Head(T("Sharpness"));
         AddList(Setting.Resolution, Setting.Smoothing);
@@ -215,7 +225,7 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private void AddSound()
     {
-        _rows = Menu.Column(_page, 0);
+        VBoxContainer[] columns = Columns(_page);
         Head(T("Volume"));
         for (int i = 0; i < Settings.Volumes.Length; i++)
         {
@@ -223,6 +233,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             HBoxContainer row = Row(Settings.Volumes[i].Name, VolumeNotes[i], "sound" + i, () => Settings.Volume(which) != Settings.Volumes[which].First);
             Slider(row, 0, 1, 0.05, Settings.Volume(i), value => { Settings.SetVolume(which, (float)value); Sample?.Invoke(Settings.Volumes[which].Bus); return Share(which); }, Share(which), Settings.Volumes[i].First);
         }
+        _rows = columns[1];
         Head(T("Who speaks, and when"));
         for (int i = 0; i < Settings.Switches.Length; i++)
         {
@@ -276,7 +287,6 @@ public partial class SettingsScreen(bool overBattle) : Control
     private void ShowPreset()
     {
         ShowPicture("all"); // no text
-        _facts?.Show(-1, Video.Of(Setting.Resolution), Video.Get(Setting.Resolution), true);
         _demo?.Show("all", Setting.Resolution);
     }
 
@@ -373,13 +383,17 @@ public partial class SettingsScreen(bool overBattle) : Control
         VBoxContainer right = Menu.Column(both, 16, true);
         if (_part >= FirstKeys && _part < FixedPart) AddSets(right);
         else if (_part == PadPart + 2) AddPadParts(right);
+        if (_part == PadPart + 1) { AddPadKeys(right); return; }
         VBoxContainer[] columns = Columns(right);
-        // Below the lines what the one under the mouse does: a keyboard is wide and low.
-        right.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill });
+        // Below the lines what the one under the mouse does: a keyboard is wide and low. Where the lines leave no room for one that can be read there is none.
+        if (_part != FixedPart && (_part < FirstKeys || _part > FixedPart || LinesOf(_part - FirstKeys) <= 6)) right.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill });
         Pad.KeepMouse = _part is 0 or MousePart || _part == FixedPart; // these pages are about the mouse itself
-        try { if (_part == 0) AddView(columns); else if (_part == MousePart) AddMouse(columns); else if (_part < FixedPart) AddKeys(_part - FirstKeys, columns); else if (_part == FixedPart) AddFixed(columns); else if (_part == PadPart) AddPad(columns); else if (_part == PadPart + 1) AddPadKeys(columns); else AddPadDeeds(columns); }
+        try { if (_part == 0) AddView(columns); else if (_part == MousePart) AddMouse(columns); else if (_part < FixedPart) AddKeys(_part - FirstKeys, columns); else if (_part == FixedPart) AddFixed(columns); else if (_part == PadPart) AddPad(columns); else AddPadDeeds(columns); }
         finally { Pad.KeepMouse = false; }
     }
+
+    /// <summary>How many lines a group of keys has in each of the two columns.</summary>
+    private static int LinesOf(int part) => ((part + 1 < Keys.Parts.Length ? (int)Keys.Parts[part + 1].First : Enum.GetValues<Act>().Length) - (int)Keys.Parts[part].First + 1) / 2;
 
     /// <summary>What the mouse and the numbers do. It cannot be changed, and says so.</summary>
     private void AddFixed(VBoxContainer[] columns)
@@ -642,14 +656,13 @@ public partial class SettingsScreen(bool overBattle) : Control
         private SettingInfo? _info;
 
         public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
-        public void Show(int cost, SettingInfo? info, int now, bool all = false) { (_cost, _info, _now) = (cost, info, now); Visible = cost >= 0 || all; QueueRedraw(); }
+        public void Show(int cost, SettingInfo? info, int now) { (_cost, _info, _now) = (cost, info, now); Visible = cost >= 0; QueueRedraw(); }
 
         public override void _Draw()
         {
             Look.Turn(this);
             if (_info is not { Levels: { } levels } info) return;
-            if (_cost < 0) Look.Plain(this, new Vector2(0, 24), T("RESOLUTION AT EACH QUALITY"), Kit.Small, Kit.Rest, font: Look.Title);
-            else Look.Plain(this, new Vector2(0, 22), T("SPEED"), Kit.Small, Kit.Rest, font: Look.Title);
+            Look.Plain(this, new Vector2(0, 22), T("SPEED"), Kit.Small, Kit.Rest, font: Look.Title);
             Color colour = _cost switch { 0 => Kit.Ally, 1 => Kit.Ally, 2 => Kit.Changed, _ => Kit.Enemy };
             float bars = Look.Wide(T("SPEED"), Kit.Small, Look.Title) + 19;
             for (int n = 0; n < 3 && _cost >= 0; n++) DrawRect(new Rect2(bars + n * 30, 9, 26, 13), n < Math.Max(_cost, 0) ? colour : new Color(1, 1, 1, 0.13f));
