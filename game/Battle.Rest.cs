@@ -65,6 +65,8 @@ public partial class Battle
             }
         }
     }
+    /// <summary>What one man does now, for the pictures of tools/strips.sh.</summary>
+    internal string DoesNow(int i, int man) => _units.DoesNow(i, man) ?? "-";
     private static readonly HashSet<string> HasOwnLife = ["volt-trooper", "frost-walker", "stoker", "mole", "hacker", "codebreaker"];
 
     /// <summary>The most important thing around one squad: an enemy, something in the air, or a tank of its own that comes by.</summary>
