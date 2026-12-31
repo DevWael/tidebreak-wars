@@ -7,7 +7,7 @@ shots-PART; those of the others are thrown away, because all of them take 4 GB. 
 When the disk is full a part says so: it could not write its report, and that is no fault of the game.
 AT_ONCE=3 runs no more than three. The times and the memory in tools/parts.txt only decide who begins: a part that is not there is
 taken for a middling one. Copy the numbers of times.txt into it now and then."""
-import hashlib, os, re, shutil, signal, subprocess, sys, tempfile, time
+import os, re, shutil, signal, subprocess, sys, tempfile, time
 
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 words = [a for a in sys.argv[1:] if a != '--pictures']
@@ -21,37 +21,8 @@ at_once = int(os.environ.get('AT_ONCE', cores + 1))
 SPARE = 1500  # MB that stay free for everything else
 ALONE = {'rising', 'sound'}  # they measure milliseconds and parts of them, and another program beside them takes those away. These come first, one after the other
 godot = os.environ.get('GODOT') or sys.exit('set GODOT to the path of the Godot program')
-
-
-def repaired(program):
-    """A copy of Godot whose C# library has the repair that players get: docs/hunt.md. Without it a test dies now and then of a fault that no player has.
-    It is made once and stays in ~/.cache/tidebreak. AS_IT_COMES=1 takes Godot as it is; so does a Mac, where the copy was never tried."""
-    folder = os.path.dirname(os.path.realpath(program))
-    library = f'{folder}/GodotSharp/Api/Debug/GodotSharp.dll'
-    if os.environ.get('AS_IT_COMES') or not sys.platform.startswith('linux') or not os.path.exists(library):
-        return program
-    found = open(library, 'rb').read()
-    if b'GivenBackFromItsPlace' in found:
-        return program
-    mark = hashlib.sha256(found + open(f'{here}/src/Holder/Library.cs', 'rb').read()).hexdigest()[:12]
-    copy = os.path.expanduser(f'~/.cache/tidebreak/godot-{mark}')
-    if not os.path.isdir(copy):
-        os.makedirs(os.path.dirname(copy), exist_ok=True)
-        making = f'{copy}-{os.getpid()}'
-        made = subprocess.run([f'{here}/tools/repaired_engine.sh', folder, making], capture_output=True, text=True)
-        try:
-            if made.returncode:
-                raise OSError((made.stdout + made.stderr).strip()[-300:])
-            os.rename(making, copy)
-        except OSError as problem:
-            shutil.rmtree(making, ignore_errors=True)
-            if not os.path.isdir(copy):  # nobody else has made it meanwhile either
-                print(f'The tests run with Godot as it comes, and may die of its own fault (docs/hunt.md): {problem}', flush=True)
-                return program
-    return f'{copy}/{os.path.basename(os.path.realpath(program))}'
-
-
-godot = os.environ['GODOT'] = repaired(godot)
+# With the repair of its C# library that players get. Without it a test dies now and then of a fault that no player has. AS_IT_COMES=1 takes Godot as it is.
+godot = os.environ['GODOT'] = subprocess.run([f'{here}/tools/engine.sh', godot], stdout=subprocess.PIPE, text=True).stdout.strip() or godot
 
 listed = re.search(r'^for part in \$\{PARTS:-(.*)\}; do$', open(f'{here}/tools/selftest.sh').read(), re.M).group(1).split()
 known = {}

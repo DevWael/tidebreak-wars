@@ -15,6 +15,7 @@ cp -R "$from" "$to"
 for kind in Debug Release; do
     dotnet "$work/TidebreakWars.Holder.dll" --library "$api/$kind/GodotSharp.dll" "$to${api#"$from"}/$kind/GodotSharp.dll" || { rm -rf "$to"; exit 1; }
 done
-# A Mac starts no app whose files have changed since it was signed: the copy gets a signature of this computer.
-case $to in *.app|*.app/) command -v codesign > /dev/null && codesign --force --deep --sign - "$to";; esac
+# A Mac starts no app whose files have changed since it was signed: the copy gets a signature of this computer. The mark "came from the internet" goes too, or
+# the Mac would ask who made the copy and find nobody. The original was opened before, and only this copy is touched.
+case $to in *.app|*.app/) xattr -dr com.apple.quarantine "$to" 2> /dev/null || true; codesign --force --deep --sign - "$to" || { rm -rf "$to"; echo "the Mac did not sign it"; exit 1; };; esac
 echo "The copy is in $to"
