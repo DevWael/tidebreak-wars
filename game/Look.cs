@@ -146,11 +146,14 @@ public static class Look
         return cap.Size.X;
     }
 
+    /// <summary>What is behind the picture of a unit.</summary>
+    public static readonly Color PhotoGround = new("123243");
+
     /// <summary>The middle of a photo of a unit, cut to the shape of a box.</summary>
     /// <param name="grey">How much of its colours is gone: this cannot be had now.</param>
-    public static void Photo(CanvasItem on, UnitType type, Rect2 box, Color tint, float closer = 1, float grey = 0)
+    public static void Photo(CanvasItem on, UnitType type, Rect2 box, Color tint, float closer = 1, float grey = 0, bool ground = true)
     {
-        on.DrawRect(box, new Color("123243"));
+        if (ground) on.DrawRect(box, PhotoGround);
         if (Portrait(type) is not { } photo) { if (on is Control control) Icon(control, Icons.Of(type), box.GetCenter(), Math.Min(box.Size.X, box.Size.Y) * 0.6f, new Color(tint, 0.7f)); return; }
         Vector2 size = photo.GetSize();
         Rect2 part = PartOf(type, size, box.Size, closer);
