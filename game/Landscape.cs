@@ -136,6 +136,7 @@ public sealed partial class Landscape
         Things = ReadThings(drawn.Things);
         Air = drawn.Look.Length > 0 ? System.Text.Json.JsonSerializer.Deserialize<Air>(drawn.Look, Air.Names)! : new Air();
         Parallel.For(0, High, row => { for (int n = row * Wide; n < (row + 1) * Wide; n++) _height[n] = drawn.Heights[n] / 100f; });
+        Things = [.. Things.Where(t => !IsStranded(t))];
         LeanAll();
     }
 
@@ -270,6 +271,17 @@ public sealed partial class Landscape
         var things = new Thing[reader.ReadInt32()];
         for (int n = 0; n < things.Length; n++) things[n] = new Thing(names[reader.ReadByte()], reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
         return things;
+    }
+
+    /// <summary>What belongs to the sea and lies in a meadow: no high water comes near it. Some map files have a few, from before their land was moved.</summary>
+    private bool IsStranded(Thing thing)
+    {
+        if (thing.Name is not ("pier" or "shipwreck" or "trawler" or "felucca")) return false;
+        for (int way = 0; way < 16; way++)
+            for (int far = 0; far <= 24; far += 6)
+                if (HeightAt(thing.X + far * Mathf.Cos(way * Mathf.Pi / 8), thing.Z + far * Mathf.Sin(way * Mathf.Pi / 8)) < FloodLine - 0.2f) return false;
+        if (OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--landmap="))) GD.Print($"     stranded: {thing.Name} at {thing.X:F0}, {thing.Z:F0}, {HeightAt(thing.X, thing.Z):F1} m high");
+        return true;
     }
 
     /// <summary>Height of the ground at a place, in m.</summary>
