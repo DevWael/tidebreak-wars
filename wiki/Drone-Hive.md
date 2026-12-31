@@ -33,6 +33,8 @@ Forty-four small drones fly to a place and hunt whatever they find there. They l
 - Break flak first with something else.
 - An army on the way is a better target than a base.
 
+![Drone Hive at work](images/strike-thousand-wings.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

@@ -201,6 +201,8 @@ public partial class Battle
                 Vector3 from = FireOf(happened.Unit, to);
                 Launch(gun, happened.Unit, other, from, to, Now.Team[happened.Unit], Now.Heat[happened.Unit]);
                 TingeShot(happened.Unit, gun, from, to);
+                // What burns or goes through everything in a line has no place where it lands.
+                if (happened.Kind == EventKind.Shot && (gun.Flight == Flight.Flame || gun.Pierces)) Marks(gun, other, to - from);
                 if ((from - _focus).Length() < 170) _sounds.Excite(0.02f);
                 break;
             case EventKind.Intercepted:
