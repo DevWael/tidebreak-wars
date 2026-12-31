@@ -21,7 +21,7 @@ public partial class Battle
     private int _sites, _sitesNow;                                      // buildings on their way in the last picture, and in this one
     private float Hushed => Math.Min(12, 1.7f * Math.Max(0, _sites - 1)); // in dB: ten at once are not ten times as loud
 
-    private static readonly Color SiteDust = new(0.44f, 0.37f, 0.28f, 0.42f), SparkOf = new(1f, 0.62f, 0.24f), LockOf = new(0.62f, 0.84f, 1f);
+    private static readonly Color SparkOf = new(1f, 0.62f, 0.24f), LockOf = new(0.62f, 0.84f, 1f);
 
     /// <summary>What happens around a building that is not finished yet. Call it after it was drawn.</summary>
     private void Raises(int i, UnitType type, Vector3 place, float age, float delta)
@@ -59,7 +59,8 @@ public partial class Battle
         if (brick) _sounds.PlayAt("site_steam", place, softer: Hushed);
         if (_proud.Count < 12) _proud.Add((i, Now.Id[i], type, place, turn, _clock));
         if (wet) { _effects.Splash(place, 1 + size * 0.1f); return; }
-        _plumes.Roll(place, size * 0.62f, SiteDust with { A = brick ? 0.40f : 0.30f }, count: (int)(9 + size));
+        // One short breath of dust to all sides. It must not lie over the new building.
+        for (int n = 0; n < 8 + size; n++) Foot(place, turn, wide + 0.8f, deep + 0.8f);
     }
 
     /// <summary>A plate has been put on: sparks fly, and dust falls out of the joint.</summary>
@@ -111,7 +112,7 @@ public partial class Battle
         void End(Leaving one)
         {
             _sounds.PlayAt("site_latch", one.Where.Origin);
-            if (!one.Type.OnWater) _plumes.Roll(one.Where.Origin, Math.Max(one.Type.Wide, one.Type.Deep) * 0.45f, SiteDust with { A = 0.26f }, count: 10);
+            if (!one.Type.OnWater) for (int n = 0; n < 12; n++) Foot(one.Where.Origin, one.Where.Basis, one.Type.Wide * 0.6f, one.Type.Deep * 0.6f);
         }
     }
 
