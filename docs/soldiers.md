@@ -87,3 +87,105 @@ A new way to hold something needs a class in `moves.py` and its name in `STYLES`
 `tools/strips.sh FOLDER SCENE` plays a scene in a real match, follows one squad and puts the pictures side by side: `leap`, `transport`, `ship`, `house`, `walk`, `aim`, `work`, `shots` (game/Stage.Strips.cs). `--who=grenadiers,sappers` takes other soldiers. A flash of a rifle lasts 0.05 s: take `FPS=60` and `--every=1` for it.
 
 The pictures: `design/shots/39-leap.jpg`, `39-transport.jpg`, `39-house.jpg`, `39-aim.jpg`, `39-work.jpg`, `39-shots.jpg`.
+
+# Men and shots (for 0.30)
+
+Everything here is for the eye only. Ranges, hits and times are those of the rules.
+
+![Before and after](long-run/men-first.jpg)
+
+## Men, not pieces
+
+- **Nobody in a squad has a twin.** One man is made of what all have and of what only he has: face, beard, glasses, cloth before the mouth, cap of fur, sleeves, packs, tools. `m.just(1)` to `m.just(7)` in `tools/soldiers` says whose it is; 6 is the first and the fourth, 7 the fourth. From far away (levels 2 and 3) all are alike, so nothing is lost for the eye and nothing is paid.
+- **While they are baked, the things of one man stand 8 m behind those of the next** (`aside` in `recruit.py`). Otherwise the cap of one throws its shade on the face of another.
+- **Cloth and plates are worn:** mud on hems and knees, splashes, pale ridges on folds, scratches (`soiled`, `shell` in `paint.py`). From near the game shows them darker than before, or white cloth would burn out and hide all of it.
+- **Bodies** are up to 3.5 % taller or smaller and up to 8 % broader or 5 % thinner.
+
+## What they do when nobody tells them anything
+
+`tools/soldiers/rest.py` makes the movements, `game/UnitModels.Rest.cs` chooses them, `game/Battle.Rest.cs` says what is around them.
+
+| When | What |
+| --- | --- |
+| At rest | They stand on one leg, look around, put the helmet right. After 3 s some smoke, after 10 s some sit down. Never more than half of a squad |
+| An enemy within 62 m, in sight | Most go down on one knee, and share the land between them |
+| Something bursts beside them | They duck with a hand on the helmet, then watch for some seconds |
+| Something bursts very near | The nearest man is thrown on his back. A friend goes to him, pulls him up and claps him on the shoulder |
+| They are shot at | Who fires kneels or lies down, who runs runs bent |
+| An aircraft of their own above | They look up, a hand over the eyes |
+| A tank of their own drives by | Some wave |
+
+Heroes and special soldiers keep what they hold as they always did; they stand easy, duck and look up in their own bearing.
+
+## What they carry away from the ground
+
+Water as high as they stood in it, mud, sand and snow. It dries in 45 to 80 s. **The graphics card gets no new number for it:** how much deeper than broad a man is, in 1/10,000, is a number that the shader takes apart (`Build`). Nobody can see the difference of at most 2.5 %.
+
+Near the camera boots leave prints in mud, sand and snow (`Steps.cs`), throw up a little dust, or splash. In the cold, in snow and at night one sees their breath.
+
+## From the usual height
+
+From 205 m a man is some 15 points high. There pale and grey cloth and armour on his helmet, shoulders and back takes the colour of his side, and his head and what he holds grow by a third (`soldier.gdshader`, `high`). It begins at 110 m and is complete at about 190; near, nothing changes. What has a strong colour of its own keeps it: brass, lamps, a red cape.
+
+## Shots
+
+`game/Effects.Hands.cs` has all that a man holds.
+
+- **A flash is as long as an arm,** white at the barrel, orange and torn outside, each time different, with a wisp of smoke after it, and it comes out of the barrel of the man who fires. With rifles the others of the squad follow at once, each from his own barrel. NATO fires three quick shots, the East one larger.
+- **A line is as thin as a thread,** and not every shot has one. From the usual height the shader never lets it get thinner than about three points of the screen.
+- Cases fly, small dust jumps where shots end, sparks on steel.
+- **A rocket** leaves with a short flame at the rear of the tube and a cone of smoke and dust. A bright point flies ahead of its smoke.
+- **What is thrown** (Wind Rider, Mole) has a fuse that glows and no muzzle flash.
+- **Light no longer ends in a straight line at the ground:** a flash knows how high the ground is and ends softly there (`shots.gdshader`).
+
+## What men and shots cost
+
+`--speedtest --heavy --headless --fixed-fps 30 --army=riflemen,conscripts,missile-team,riflemen,grenadiers`: 300 squads and nothing else, old and new in turns, eight times each, December 31, 2026.
+
+| | Before | Now |
+| --- | --- | --- |
+| A picture of the game, without the graphics card, the middle of all | 5.49 ms | 5.22 ms |
+| Layers of transparency over the picture | 0.112 | 0.078 (-30 %) |
+
+"Before" is the shared branch without this work. One run differs from the next by about 5 %, so the first line says only that no cost can be seen, not that it became quicker. The first version cost 8 to 10 % more. All of that was in `DrawSquad`: each man looks up his movements by name, about 15 times in each picture. Now a name is found by the object and not by its letters (`SoldierMoves.Find`). **Not measured:** the time of a real graphics card.
+
+## Marks
+
+December 31, 2026. A judge who had not seen the game before got two sheets of each, in an order by chance, and was not told which was which. Before → now, from 0 to 10.
+
+| | Near | From 205 m | At rest | Moves | In the world | Shot | Better |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Riflemen | 5 → 6 | 4 → 5 | 5 → 5 | 4 → 4 | 5 → 5 | 2.5 → 4.5 | now |
+| Conscripts | 5 → 6.5 | 4.5 → 5 | 5 → 4 | 4.5 → 4.5 | 5 → 5 | 2.5 → 4 | now |
+| Missile Team | 5 → 5.5 | 4.5 → 6 | 4 → 4.5 | 4 → 4 | 5 → 5 | 4 → 6 | now |
+| Grenadiers | 5.5 → 6 | 4.5 → 5 | 3.5 → 5 | 4.5 → 4.5 | 5 → 5 | 3 → 5.5 | now |
+| Engineers | 5.5 → 6 | 5 → 5 | 5.5 → 4.5 | 4 → 4 | 5 → 5 | – → – | now |
+| Sappers | 6 → 6.5 | 4.5 → 5 | 5.5 → 4.5 | 4.5 → 4 | 5 → 5 | – → – | now |
+| Volt Trooper | 6.5 → 6.5 | 5.5 → 5.5 | 3.5 → 3.5 | 4 → 4 | 5 → 5 | 7.5 → 7.5 | the same |
+| Stoker | 6 → 6 | 4 → 4.5 | 5.5 → 4.5 | 4.5 → 4.5 | 5 → 5 | 8 → 8 | the same |
+| Frost Walker | 6 → 6.5 | 4.5 → 6 | 3 → 3 | 4 → 4 | 5 → 5 | 6.5 → 6.5 | now |
+| Shield Bearer | 6.5 → 6.5 | 4 → 5.5 | 4.5 → 4.5 | 4.5 → 4.5 | 5 → 5 | 2.5 → 5.5 | now |
+| Exo Ranger | 5.5 → 6 | 5 → 6 | 5.5 → 4.5 | 6.5 → 6.5 | 5 → 5 | 4.5 → 6.5 | now |
+| Mole | 6 → 6.5 | 4 → 5 | 5 → 5 | 5 → 5 | 5 → 5 | 3 → 4.5 | now |
+| Wind Rider | 6 → 6.5 | 5 → 5.5 | 5.5 → 6 | 4.5 → 4.5 | 5 → 5 | 2.5 → 4.5 | now |
+| Summit Guard | 6 → 6.5 | 5 → 5.5 | 4 → 4 | 4.5 → 4.5 | 5 → 5 | 2.5 → 4.5 | now |
+| **All** | **5.8 → 6.2** | **4.6 → 5.3** | **4.6 → 4.5** | **4.5 → 4.5** | **5.0 → 5.0** | **4.1 → 5.6** | **now 12, the same 2** |
+
+**The goal of 7 is not reached,** except for lightning and flame, which were good before. The marks for the shot are older than the last repair: the judge found that flashes hang in the air above the barrel. That was so for everybody who watched on one knee when he had to fire. Since then he fires from his knee, and flash, back flame and line begin at the weapon. Nobody has judged that yet.
+
+What the judge still finds poor, the worst first:
+
+- At rest single men stand like statues: no sparks between the coils of the Volt Trooper, no cold mist at the Frost Walker. Two stills show little of what is done in between.
+- They walk without dust, and nobody sees their prints.
+- The drill of the Mole floated loose beside its handle, and so did the fan and the disc of others a little. Repaired after him: what turns by itself turns once in each movement (`moves.py`), because the game mixes two rows number by number.
+- Two men of a squad lie or stand in each other (Engineers, Sappers, Exo-Ranger).
+- From 205 m one knows the side now, but not always who it is.
+
+Not seen in a picture yet: men who wave at a tank (in the scene `home` it pushed them aside before), and prints in snow and sand. The lamp on a helmet does not light the ground.
+
+![Before and now](long-run/men-and-shots.jpg)
+
+## To look at it
+
+`tools/strips.sh FOLDER SCENE` has five more: `rest` (`--after=SECONDS`), `knock`, `wade`, `home`, `fight` (`--who=riflemen,conscripts`). `look.py` shows the second man of a squad with `riflemen@2:rifle/smoke/0.6`.
+

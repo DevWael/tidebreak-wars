@@ -19,7 +19,7 @@ def skirt(m, rows, material, folds=0.020, open=0.10, sides=17, lining=None, edge
     with m.of(SKIRT):
         with m.whole():
             m.cloth([row[::-1] for row in grid], material, folds, False, crease=80, far=(0, len(rows) - 2, len(rows) - 1) if len(rows) > 3 else None, long=1.0)
-            m.cloth([[p * [0.95, 1, 0.95] + [0, 0.004, 0] for p in row][::-1] for row in grid[::-1]], lining or material, 0, False, crease=80, far=(0, len(rows) - 1))
+            m.cloth([[p * [0.89, 1, 0.89] + [0, 0.006, 0] for p in row][::-1] for row in grid[::-1]], lining or material, 0, False, crease=80, far=(0, len(rows) - 1))
         if edge:
             with m.baked():
                 m.hose([p + [0, 0.006, 0] for p in grid[0]], 0.011, edge, 6)
@@ -55,6 +55,18 @@ def helmet_old(m, material="team_plate", rim="brass", brim=0.020, star=True, wid
             badge(m, [0, 0.232, 0.166], (0, 0.35, 1), 0.030)
 
 
+def hat_of_fur(m, crown="team", fur="fur"):
+    """A cap of fur with its ears tied up, the crown in the colour of the side."""
+    with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):
+        t = np.linspace(0, 2 * np.pi, 14, endpoint=False)
+        ring = lambda y, w, d, z=-0.010, front=0.0: [[w * np.sin(u), y + front * max(0, np.cos(u)), z + d * np.cos(u)] for u in t]
+        m.cloth([ring(0.225, 0.112, 0.132), ring(0.275, 0.118, 0.138), ring(0.318, 0.100, 0.118), ring(0.330, 0.050, 0.060), ring(0.332, 0.004, 0.005)], crown, 0.005, True)
+        m.cloth([ring(0.150, 0.108, 0.126, front=0.036), ring(0.160, 0.132, 0.152, front=0.036), ring(0.225, 0.140, 0.160, front=0.028), ring(0.262, 0.132, 0.152, front=0.022), ring(0.262, 0.108, 0.128, front=0.022)], fur, 0.010, True)
+        for side in (-1, 1):
+            m.around([[side * 0.112, 0.105, -0.012], [side * 0.126, 0.150, -0.014], [side * 0.130, 0.215, -0.014], [side * 0.118, 0.255, -0.014]], [(0.014, 0.030), (0.022, 0.050), (0.022, 0.052), (0.014, 0.036)], fur, 8, folds=0.008)
+        badge(m, [0, 0.255, 0.152], (0, 0.1, 1), 0.028)
+
+
 def badge(m, at, out, size, material="brass"):
     """A star of brass."""
     r = facing(out)
@@ -87,10 +99,24 @@ def conscripts():
     m.trousers("coat_dark", "boots_black", tucked=0.40, folds=0.014)
     coat(m, "coat", collar=None)
     m.sleeves("coat", "glove_brown", wide=1.10, cuff="coat_dark", folds=0.013)
-    m.face(stern=0.6)
+    m.heads({6: "old", 2: "broad", 3: "lean"}, stern=0.6)
+    with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)), m.only(0, 1):
+        with m.just(6):    # an old one who has seen much
+            m.moustache("hair_grey")
+        with m.just(3):
+            m.beard("hair_fair", 0.035)
+        with m.just(7):    # and one who came from school
+            m.spectacles("brass")
+            m.leaves("leaf_dry", 9, 3, 0.150, 0.172, 0.322)
     with m.of(TORSO):
         m.skin([[0, 1.470, -0.020], [0, 1.520, -0.012], [0, 1.560, -0.010], [0, 1.575, -0.010]], [(0.128, 0.112), (0.126, 0.120), (0.112, 0.114), (0.090, 0.092)], "scarf", 12, folds=0.012, far=(0, 1, 3))
-    helmet_old(m)
+    with m.only(2, 3):
+        helmet_old(m)
+    with m.only(0, 1):
+        with m.just(5):
+            helmet_old(m)
+        with m.just(2):
+            hat_of_fur(m)
     shoulders(m)
     # A bag for bread, magazines in leather, and over it a rolled blanket from shoulder to hip.
     with m.of(TORSO):
@@ -107,8 +133,19 @@ def conscripts():
             for x in (-0.09, 0.09):
                 m.box([x, 1.285, -0.293], [0.028, 0.29, 0.012], "leather_dark")
                 m.box([x, 1.33, -0.300], [0.038, 0.032, 0.012], "brass")
+    with m.just(4), m.of(PACK):
         m.tube([0.0, 1.27, -0.285], [0.0, 1.27, -0.325], 0.095, "warm_steel", 12, bevel=0.010)    # a pan
-    with m.just(1):
+    with m.just(2), m.of(PACK), m.only(0, 1):    # a mat rolled on top
+        m.skin([[-0.20, 1.475, -0.215], [-0.185, 1.475, -0.215], [0.185, 1.475, -0.215], [0.20, 1.475, -0.215]], [0.045, 0.062, 0.062, 0.045], "canvas", 9, toward=UP, ends=True, folds=0.006)
+    with m.just(3), m.only(0, 1):    # a spade, and grenades at his belt
+        with m.of(PACK):
+            m.tube([0.185, 1.02, -0.225], [0.185, 1.42, -0.225], 0.013, "timber", 6)
+            m.around([[0.185, 1.40, -0.232], [0.185, 1.44, -0.232], [0.185, 1.54, -0.232], [0.185, 1.61, -0.232]], [(0.030, 0.008), (0.062, 0.008), (0.062, 0.007), (0.012, 0.004)], "warm_steel", 8, 3.0)
+        with m.of(HIPS):
+            for x in (0.178, 0.212):
+                m.tube([x, 0.86, 0.075 - x * 0.2], [x, 0.98, 0.080 - x * 0.2], 0.010, "timber", 5)
+                m.tube([x, 0.98, 0.080 - x * 0.2], [x, 1.045, 0.083 - x * 0.2], 0.025, "olive", 7)
+    with m.just(6):
         gear.aerial(m, (0.12, 1.42, -0.23), 0.60, material="brass", flag="glow_red")
         with m.of(PACK):
             m.box([0, 1.27, -0.335], [0.24, 0.24, 0.09], "olive", bottom=True, bevel=0.014)
@@ -131,9 +168,24 @@ def grenadiers():
     """A thin launcher with a wooden guard and a fat pointed rocket, and more rockets that stand in a bag."""
     m = Man(192)
     basics(m)
-    m.face(stern=0.8, beard=None)
-    helmet_old(m, star=True)
-    with m.just(2), m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):
+    m.heads({1: "broad", 2: "lean", 3: "old"}, stern=0.8)
+    with m.only(2, 3):
+        helmet_old(m, star=True)
+    with m.only(0, 1):
+        with m.just(5):
+            helmet_old(m, star=True)
+        with m.just(2):
+            hat_of_fur(m)
+        with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):
+            with m.just(1):
+                m.beard("hair", 0.02)
+            with m.just(2):
+                m.moustache("hair_fair")
+            with m.just(3):
+                m.mask("wine")
+        with m.just(3), m.of(TORSO):
+            m.bag([-0.205, 0.985, 0.02], (0.050, 0.17, 0.17), "canvas", yaw(-np.pi / 2))
+    with m.just(3), m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):
         m.goggles("visor_amber", y=0.148, high=0.026, frame="brass", strap="leather_dark")
     with m.of(TORSO):
         m.bag([0.105, 1.075, 0.148], (0.110, 0.120, 0.066), "leather", yaw(0.3))
@@ -177,7 +229,15 @@ def sappers():
             m.tube([0.225, 0.86, -0.055], [0.225, 1.08, -0.055], 0.016, "warm_steel", 6)
             m.box([0.225, 1.100, -0.055], [0.026, 0.070, 0.074], "warm_steel", bottom=True, bevel=0.008)
     m.straps("leather_dark", x=0.110, deep=1.10)
-    m.face(stern=0.4, hair="hair_grey", beard="hair_grey")
+    m.face(stern=0.4, hair="hair_grey")
+    with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):
+        with m.only(2, 3):
+            m.beard("hair_grey")
+        with m.only(0, 1):
+            with m.just(1):    # the master, and his boy
+                m.beard("hair_grey", 0.05)
+            with m.just(2):
+                m.moustache("hair_black")
     helmet_old(m, "team_plate", star=False)
     with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):    # round glasses, one of them has them down
         for one, y, z, tilt in ((1, 0.262, 0.150, 0.75), (2, 0.150, 0.118, 0.0)):
