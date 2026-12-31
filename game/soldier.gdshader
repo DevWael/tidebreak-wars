@@ -83,10 +83,10 @@ void vertex() {
 	// From the usual height (high is 1 there) his head and what he holds grow, so that one knows him by them. They were made around these places (tools/soldiers/rig.py).
 	float high = smoothstep(0.0, 0.30, far);
 	if (first > 2.5 && first < 3.5) VERTEX = vec3(0.0, 1.50, 0.0) + (VERTEX - vec3(0.0, 1.50, 0.0)) * (1.0 + sign_.x * high);
-	else if (first > 17.5 && first < 18.5 && sign_.z > 0.0) {
+	else if (first > 17.5 && first < 18.5 && sign_.z > 0.0) { // 1.5: what is on his back grows from its middle; 2.5: and takes the colour of his side
 		vec3 middle = vec3(0.0, sign_.w > 1.5 ? 1.25 : 1.45, sign_.w > 1.5 ? -0.18 : -0.27);
 		if (sign_.w > 1.5 || VERTEX.y > 1.45) VERTEX = middle + (VERTEX - middle) * (1.0 + sign_.z * high);
-		if (stuff < 0.5) stuff = -1.0; // it is what one knows him by, so it keeps its colour
+		if (stuff < 0.5 && sign_.w < 2.5) stuff = -1.0; // it is what one knows him by, so it keeps its colour
 	}
 	else if (first > 20.5 && first < 21.5 && sign_.w > 0.5 && sign_.w < 1.5) VERTEX = vec3(0.0, 1.2, 3.0) + (VERTEX - vec3(0.0, 1.2, 3.0)) * (1.0 + sign_.y * high);
 	else if (first > 15.5 && first < 17.5) VERTEX = vec3(0.0, 1.2, first < 16.5 ? 3.0 : -3.0) + (VERTEX - vec3(0.0, 1.2, first < 16.5 ? 3.0 : -3.0)) * (1.0 + sign_.y * high) + NORMAL * 0.025 * high;
@@ -95,7 +95,7 @@ void vertex() {
 	float hem = 0.0;
 	if ((first > 18.5 && first < 19.5) || first > 23.5) {
 		hem = max(0.62 - VERTEX.y, 0.0);
-		VERTEX.xz *= 1.0 - 0.20 * smoothstep(0.90, 0.35, VERTEX.y); // cut slimmer than it was made, or he runs in a bell
+		VERTEX.xz *= 1.0 - 0.11 * smoothstep(0.90, 0.35, VERTEX.y); // cut slimmer than it was made, or he runs in a bell
 		VERTEX.y += hem;
 	}
 	follow(first, INSTANCE_CUSTOM.y, twist, cell, VERTEX, NORMAL, TANGENT, at, normal, along);
@@ -117,7 +117,7 @@ void vertex() {
 	}
 	if (hem > 0.0) {
 		// The edge swings a little, each man in his own time.
-		float swings = 0.07 * sin(INSTANCE_CUSTOM.y * 0.9 + who + body.x * 5.0);
+		float swings = 0.11 * sin(INSTANCE_CUSTOM.y * 0.9 + who + body.x * 5.0 - hem * 4.0);
 		// Where a leg pushes it out it falls in again below the knee, but not over the knees of one who sits.
 		float pushed = at.z - VERTEX.z, back = clamp(pushed * 1.7, -0.40, 0.45) * (1.0 - smoothstep(0.26, 0.40, pushed));
 		vec3 falls = normalize(vec3(normal.x * 0.05, -1.0, swings - back));
@@ -162,6 +162,11 @@ void fragment() {
 	} else if (stuff > 0.5) {
 		mark = 1.0;
 		painted = side_mark(team, enemy, body, 0.34, far) * (0.10 + 1.35 * bright) * 1.55 + team * 0.10 * far;
+	}
+	if (stuff > -0.5 && stuff < 2.5 && body.y < 0.97 && body.y > 0.12) {
+		// The inside of a coat was painted in the dark: where it opens it would be a black hole.
+		float lined = smoothstep(0.1, 0.5, -dot(facing.xz, normalize(body.xz + vec2(0.0, 0.0001))));
+		painted = mix(painted, max(painted, plain * 0.20), lined);
 	}
 	// From the usual height one sees his back, his shoulders and his helmet. What is pale or grey there takes the colour of his side, so that one knows at once whose
 	// he is. What has a strong colour of its own (brass, lamps, a red cape) keeps it, and so does what he holds.

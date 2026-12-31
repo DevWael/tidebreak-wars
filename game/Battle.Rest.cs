@@ -42,7 +42,7 @@ public partial class Battle
                 if (_units.EndOf(i, type, n) is { } end)
                 {
                     float far = Mathf.SmoothStep(90, 200, _zoom);
-                    if (type.Id == "stoker") _effects.Blink(end, new Color(2.4f, 1.15f, 0.25f), 0.35f + 1.15f * far, 0.10f); else _effects.Mist(end, 1 + 1.4f * far);
+                    if (type.Id == "stoker") _effects.Blink(end, new Color(2.4f, 1.15f, 0.25f), 0.32f + 0.45f * far, 0.10f); else _effects.Mist(end, 1 + 0.9f * far);
                 }
         if (_zoom > 110) return;
         float scale = UnitModels.ScaleOf(type);
