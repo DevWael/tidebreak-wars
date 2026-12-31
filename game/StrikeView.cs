@@ -90,11 +90,22 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects, Plumes 
     }
 
     private StrikeMarks? _marks;
+    /// <summary>Digs a hole of so many m: the holes belong to the battle.</summary>
+    public Action<Vector3, float> Digs { get; set; } = (_, _) => { };
 
     private StrikeLook Marked(StrikeLook look)
     {
-        (look.Marks, look.Plumes) = (Marks, plumes);
+        (look.Marks, look.Plumes, look.Dig) = (Marks, plumes, Digs);
         return look;
+    }
+
+    /// <summary>Behind the loading screen: the first blow of a match must not be the moment in which its shapes, its materials and its part of the program are made.</summary>
+    public void Rehearse()
+    {
+        NuclearBlast blast = NuclearBlast.Ahead(terrain, effects, new Vector3(0, -90, 0), 1, false, 0);
+        AddChild(blast);
+        blast.QueueFree();
+        WaveStrike.Warm();
     }
 
     /// <summary>What great blows leave on the ground.</summary>
