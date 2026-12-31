@@ -21,10 +21,11 @@ What walls, roofs and yards of buildings and defences are made of, what rain and
 
 1. **One picture for all buildings:** `game/assets/buildings/walls.webp`, made by `tools/blender/walls.py` in 20 seconds. 4 x 3 squares of 4.8 m that repeat: eight for walls, roofs and yards, and the four of the machines once more. So a point of a building needs one look, whatever it is made of.
 2. **`UV2.y` says what a face is made of,** as on vehicles. 8 to 12 are walls and roofs: `HOUSE` in `tools/blender/weathered.py`. What looks up takes another square than what stands: brick becomes tiles, corrugated iron becomes felt, stone becomes slabs. `game/building_skin.gdshaderinc` reads it.
-3. **It fades with distance:** a point wider than 3 cm shows less of it, one wider than 10 cm nothing. Brick and rough stone stay until 7 to 13 cm, because their courses are large.
-4. **`weathered.py`** paints what years have done. `m.stain("rust", at, long, wide)` puts something at one place; the rest follows from the shape: rain below edges, damp at the foot, green in the north.
-5. **`yard.py`** has the things, each with its hooks, feet and stains, and the larger shapes: buttress stones, anchors, chains, thick pipes, a lattice mast, a stair.
-6. **`furnish.py`** finds places for them by itself: free ground beside a wall, and free wall. It keeps away from gates, pads, moving parts, and from where the game has cranes and people. `PLAN` says how many things a building gets. Eight buildings were furnished by hand.
+3. **Every material shines in its own way:** `SHINE` in the same file. Slate is wet, brick is dull, sheet iron is metal. It costs no look.
+4. **It fades with distance:** a point wider than 3 cm shows less of it, one wider than 10 cm nothing. Brick and rough stone stay until 7 to 13 cm, because their courses are large.
+5. **`weathered.py`** paints what years have done. `m.stain("rust", at, long, wide)` puts something at one place; the rest follows from the shape: rain below edges, damp at the foot, green in the north.
+6. **`yard.py`** has the things, each with its hooks, feet and stains, and the larger shapes: buttress stones, anchors, chains, thick pipes, a lattice mast, a stair.
+7. **`furnish.py`** finds places for them by itself: free ground beside a wall, and free wall. It keeps away from gates, pads, moving parts, and from where the game has cranes and people. `PLAN` says how many things a building gets. Eight buildings were furnished by hand.
 
 **A new building:** `m.told = m.stood = True` in its model, or a line in `PLAN`. Then `make.py NAME`, `tools/building_lamps.py NAME`, a new portrait. A paint with a name of its own that is not paint needs its place in the list at the top of `weathered.py`, or it wears off like paint.
 
@@ -57,7 +58,9 @@ Two judges, each one who had not seen the game before, and did not know which wa
 | Naval Yard | 6 → 6.5 | 7 → 7 | the new one, slightly |
 | Mast | 6 → 5 | 7.5 → 5 | **the old one, clearly**: its landing pads had turned pink. It keeps its old look |
 
-The goal of 8 near is not reached: "materials still look painted rather than real". What they took for mistakes (also signs, pipes and ladders over windows) was mended after that and not judged again: smeared bricks on the chimneys, a canopy with a crooked edge, a gear like a toy, a dome without plates, a pipe between two windows. The picture of walls was made smaller after that too (3072 x 2304).
+A third judge compared the two main buildings once more, after they had got larger parts (lift, white balls, chimneys in threes, bays, metal roofs), with the ones above. He is stricter, so his marks count only beside each other: Harbour Command 5 → 6 near and 6.5 → 7 from above, clearly the new one; Command Bastion 5.5 → 6 and 6.5 → 6.5, slightly the new one.
+
+**The goal is about 7 near, not 8.** He says that 8 is not within reach with models of this kind, and that more things on them would not help: what counts are the surfaces. So only the two main buildings got larger parts, and all buildings got better surfaces instead: brick that does not smear on slanted walls, glass that mirrors the sky, paint without fog. No judge has seen those yet. What the judges took for mistakes was mended after them: smeared bricks, a crooked canopy, a dome without plates, and signs, pipes and ladders over windows.
 
 ## Decided
 
