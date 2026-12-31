@@ -42,8 +42,11 @@ public partial class Battle
         // The outer side has the longer way and throws up more.
         Mount mount = UnitModels.MountOf(type);
         float side = (Random.Shared.NextSingle() < 0.5f - 0.42f * Math.Clamp(turns * 1.3f, -1, 1) ? 1 : -1) * mount.Half * 0.78f;
-        Vector3 foot = _units.PlaceOn(i, new Vector3(side, 0, mount.Rear * 0.9f));
+        // It comes from under the whole length when wheels and links slip, and else from behind the last one.
+        float along = Random.Shared.NextSingle() < 0.75f * jerks ? Mathf.Lerp(mount.Rear, mount.Front * 0.7f, Random.Shared.NextSingle()) : mount.Rear * 0.9f;
+        bool beside = along > mount.Rear * 0.8f;
+        Vector3 foot = _units.PlaceOn(i, new Vector3(beside ? Mathf.Sign(side) * mount.Half * 1.02f : side, 0, along));
         foot.Y = Math.Max(ground, level) + 0.25f;
-        _effects.WheelDust(foot, new Vector3(Mathf.Sin(Now.Heading[i]), 0, Mathf.Cos(Now.Heading[i])) * speed, size * Mathf.Lerp(1, 1.5f, high), Math.Clamp(0.55f * quick + 0.9f * jerks, 0.2f, 1), wet);
+        _effects.WheelDust(foot, new Vector3(Mathf.Sin(Now.Heading[i]), 0, Mathf.Cos(Now.Heading[i])) * speed, size * Mathf.Lerp(1, 1.5f, high), Math.Clamp(0.55f * quick + 0.9f * jerks, 0.2f, 1), wet, beside ? _units.TurnOf(i).X * Mathf.Sign(side) : default);
     }
 }
