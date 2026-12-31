@@ -71,6 +71,11 @@ public static class SoundTable
         new("magnet_off", Weight.Near, 300, -3, "ping", Afar.Nothing),
         new("mirror", Weight.Near, 250, -4, "ping", Afar.Nothing),
         new("raise", Weight.Near, 300, -3, "capture", Afar.Nothing),
+        // A new building: servo and latch of NATO, hammer and steam of the Soviet Union (tools/sounds/site.py)
+        new("site_servo", Weight.Small, 700, -7, "raise", Afar.Nothing),
+        new("site_latch", Weight.Small, 130, -11, "lock", Afar.Nothing),
+        new("site_slam", Weight.Small, 120, -8, "hit", Afar.Nothing),
+        new("site_steam", Weight.Small, 500, -9, "freeze", Afar.Nothing),
         new("ambush", Weight.Near, 300, -3, "copy", Afar.Nothing),
         new("flare", Weight.Near, 300, -1, "missile", Afar.Rumble),
         new("breaks", Weight.Near, 300, 0, "blast", Afar.Rumble),

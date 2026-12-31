@@ -112,9 +112,9 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         float left = (strike.Start + strike.Power.Warning - now.Tick) / (float)Tide.TicksPerSecond;
         int inside = Inside(now, strike.Power, [.. strike.Places.Select(p => ((int)(p.X * 1000), (int)(p.Z * 1000)))], strike.Start + strike.Power.Warning, true, Battle.Replay == null);
         int friends = inside > 0 || Battle.Replay != null ? 0 : Inside(now, strike.Power, [.. strike.Places.Select(p => ((int)(p.X * 1000), (int)(p.Z * 1000)))], strike.Start + strike.Power.Warning, true);
-        string text = T($"IMPACT IN {Math.Max(0, left):0}"), more = inside > 0 ? P(inside, $"{inside} of yours in danger!", $"{inside} of yours in danger!") : friends > 0 ? T("Your ally is in danger") : T("None of yours in danger");
+        string text = T($"IMPACT IN {Math.Max(0, left):0}"), more = inside > 0 ? P(inside, $"{inside} of yours in danger!", $"{inside} of yours in danger!") : friends > 0 ? T("Your ally is in danger") : Battle.OnlyWatches ? "" : T("None of yours in danger");
         float wide = Math.Max(Wide(text, Kit.Page, Title), Wide(more, Kit.Small, Strong)) + 60;
-        var box = new Rect2(Size.X / 2 - wide / 2, y, wide, 54);
+        var box = new Rect2(Size.X / 2 - wide / 2, y, wide, more == "" ? 44 : 54);
         bool lit = Hud.Alarms.Lights(AlarmKind.Strike);
         Part(this, box, lit ? new Color(0.20f, 0.02f, 0.01f, 0.86f) : new Color(Dark, 0.86f), lit ? new Color(Danger, 0.6f + 0.4f * Mathf.Sin((float)Clock * 9)) : Quiet, 2);
         Plain(this, new Vector2(Size.X / 2, y + 31), text, Kit.Page, lit ? Danger.Lightened(0.15f) : Ink, HorizontalAlignment.Center, Title);

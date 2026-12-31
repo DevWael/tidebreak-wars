@@ -103,7 +103,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         string next = phase switch { TidePhase.Ebb => T("Sea returns in"), TidePhase.Rising => T("High water in"), TidePhase.Flood => T("Sea leaves in"), _ => T("Low water in") }, time = Minutes(left);
         // In another language both can be longer: then they share what the name and the time leave.
         float free = 500 - Wide(name, Kit.Page, Title) - Wide(time, Kit.Page, Title), from = box.Position.X + 32 + Wide(name, Kit.Page, Title);
-        if (PaintCall(from, free, out float taken, danger > 0)) { from += taken + 8; free -= taken + 14; }
+        if (PaintCall(from, free, out float taken, danger > 0 ? Wide($"{danger}", Kit.Title, Strong) + 66 : 0)) { from += taken + 8; free -= taken + 14; }
         if (danger > 0)
         {
             // Who is in danger, with a sign, and with words while this is the first of all alarms. The words about the next phase give way to it.
@@ -145,15 +145,15 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     public Rect2? SeaSign { get; private set; }
 
     /// <summary>What calls now beside the sea has its place in the clock: the weapon of an enemy, and what is hit in the own base while the player looks elsewhere.</summary>
-    private bool PaintCall(float from, float free, out float taken, bool sea = false)
+    private bool PaintCall(float from, float free, out float taken, float sea = 0)
     {
         Hit = null;
         bool shows = Battle.Alerts.BaseHit is { } last && !Battle.OnScreen(last.OwnPlace);
         // The picture needs its own room, and so does the sign of those whom the sea will take, or they would hide the time.
-        bool weapon = PaintWeapon(from, shows ? free - 106 - (sea ? 86 : 0) : free, out taken);
+        bool weapon = PaintWeapon(from, shows ? free - 106 - sea : free, out taken);
         if (Battle.Alerts.BaseHit is not { } hit || !shows) return weapon;
         if (weapon) { from += taken + 8; free -= taken + 8; }
-        PlaceHit(hit, from, free, out float more);
+        PlaceHit(hit, from, free - sea, out float more);
         taken = weapon ? taken + 8 + more : more;
         return true;
     }

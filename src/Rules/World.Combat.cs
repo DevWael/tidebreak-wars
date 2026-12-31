@@ -242,6 +242,8 @@ public sealed partial class World
             return;
         }
         if (cell < 0 || !Near(i, cell, RangeOf(i))) return;
+        // Right at the edge the next friend would push it out again before it can fire: so it goes a little further in.
+        if (IsMoving(i) && _firing[i] == 0 && Has(i, Wit.Obeys) && !Near(i, cell, RangeOf(i) - 2000)) return;
         if (IsMoving(i)) { _path[i].Clear(); _next[i] = 0; _goal[i] = -1; }
         Aim[i] = -1;
         FaceTowards(i, Map.CentreX(cell) - X[i], Map.CentreY(cell) - Y[i]);

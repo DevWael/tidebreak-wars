@@ -42,12 +42,14 @@ public sealed partial class LifeView
             Vector3 place = now.Place[i];
             bool hides = _hides[i] || _fights.Quiet(place, _time) < 14 || now.Health[i] < 0.25f;
             _ease[i] = Mathf.MoveToward(_ease[i], hides ? 0 : 1, delta * (hides ? 0.4f : 0.12f));
-            if (_ease[i] <= 0.02f || now.Floats[i] || now.Legs[i] || type.OnWater || !_crowd.Sees(place, 16)) continue;
+            if (_ease[i] <= 0.02f || !_crowd.Sees(place, 16) || _battle.Buildings.IsRising(i)) continue;
             _site = (i, place, new Basis(Vector3.Up, now.Heading[i]), _ease[i], delta);
             float wide = type.Wide * Map.CellSize / 2000f, deep = type.Deep * Map.CellSize / 2000f, age = now.Born[i] == 0 ? 1000 : (now.Tick - now.Born[i]) / (float)Tide.TicksPerSecond; // half of its ground, in m
 
             bool works = now.Works[i] && !now.Asleep[i];
-            if (age is > 1.5f and < Builds || now.Health[i] < 0.85f) Weld(wide, deep, age < Builds ? 3 : 2);
+            Deck(type, works); // LifeView.Decks.cs
+            if (now.Floats[i] || now.Legs[i] || type.OnWater) continue; // no ground beside it
+            if (age < Builds || now.Health[i] < 0.85f) Weld(wide, deep, age < Builds ? 3 : 2);
             else Work(type, wide, deep, works, now.Asleep[i]);
         }
         ShowCrews(delta);
