@@ -20,7 +20,7 @@ public sealed partial class World
         }
         if (!IsMoving(i) || fighting)
         {
-            if (!fighting) Reserve(i, cell, 60);
+            if (!fighting) Reserve(i, IsAtAnchor(i) ? _berthAt[i] : cell, 60);
             if (_within[i] != 0 && Order[i] == OrderKind.None && _later[i] < 0) { _idle[i] = 0; return; } // a house stands above every sea
             if (!fighting && _later[i] >= 0)
             {
@@ -46,7 +46,8 @@ public sealed partial class World
             if (!caught && (!IsTrapFor(i, cell, Tick) || IsCarried(i)))
             {
                 int aside = inTheWay ? FreePlace(i, Player[i], kind, cell, Map.Region(kind, cell)) : -1;
-                if (aside >= 0) Step(i, aside); else StayDeep(i);
+                if (aside >= 0 && Has(i, Wit.Parks) && _finder.ReservedUntil[Team[i]][aside] > Tick && _reservedBy[Team[i]][aside] != i) aside = -1; // all are taken: it stays on the slope
+                if (aside >= 0) Step(i, aside); else if (fighting || !GoesBackToBerth(i)) StayDeep(i);
                 return;
             }
             Unlock(i);
@@ -69,7 +70,7 @@ public sealed partial class World
             if (_idle[i] >= 2) Request(i);
             // Close enough and blocked by friends: call it done.
             if (_idle[i] >= 3 && Near(i, _path[i][^1].Cell, 20_000) &&
-                (_goal[i] != PathFinder.Safety || Map.IsSafe(Team[i], kind, cell))) Arrive(i);
+                (_goal[i] > PathFinder.Safety || IsHaven(i, cell))) Arrive(i);
             return;
         }
         _idle[i] = 0;
@@ -133,7 +134,7 @@ public sealed partial class World
                 if (Map.IsClosed(Kind[i], previous, at) || Map.UntilClosed(Kind[i], previous, at) < wait) return false;
                 time += (long)wait << 4;
             }
-            else if (_goal[i] != PathFinder.Safety && Map.UntilClosed(Kind[i], cell, at) < Settings.Margin / 2) return false; // too little time left
+            else if (_goal[i] > PathFinder.Safety && Map.UntilClosed(Kind[i], cell, at) < Settings.Margin / 2) return false; // too little time left
             previous = cell;
         }
         return true;
@@ -142,7 +143,7 @@ public sealed partial class World
     private void Arrive(int i)
     {
         if (_step[i] >= 0) { StopStep(i); _idle[i] = 0; return; } // a step of its own ends no order
-        if (_later[i] >= 0 && _goal[i] == PathFinder.Safety)
+        if (_later[i] >= 0 && _goal[i] <= PathFinder.Safety)
         {
             // It only waits here. The order goes on when the tide allows.
             StopStep(i);
@@ -201,14 +202,14 @@ public sealed partial class World
             else if (IsMoving(i) && !Locked[i] && Tick >= _busyUntil[i] && _sits[i] == 0)
             {
                 int target = path[_next[i]].Cell;
-                if (_next[i] == path.Count - 1 && Near(i, target, 1500) && (cell == target || _within[i] == 0 && Map.HouseAt(target) < 0 && !Map.IsBlocked(cell) && !Map.IsWalled(Team[i], cell)) && (_goal[i] != PathFinder.Safety || Map.IsSafe(Team[i], kind, cell))) Arrive(i);
+                if (_next[i] == path.Count - 1 && Near(i, target, 1500) && (cell == target || _within[i] == 0 && Map.HouseAt(target) < 0 && !Map.IsBlocked(cell) && !Map.IsWalled(Team[i], cell)) && (_goal[i] > PathFinder.Safety || IsHaven(i, cell))) Arrive(i);
                 else if (_drag[i] < 100 && TakesShortcut(i, target)) { if (_landsAt[i] != 0) Cross(i); }
                 else if (path[_next[i]].NotBefore > Tick)
                 {
                     // Pushed off the waiting place: go back to it.
                     if (!Map.IsSafe(Team[i], kind, cell) && _next[i] > 0) Drive(i, path[_next[i] - 1].Cell, SpeedOf(i) / 2, out moveX, out moveY);
                 }
-                else if (!Map.IsClosed(kind, target, Tick) || kind == Mover.Land && (_goal[i] == PathFinder.Safety || Map.IsClosed(kind, cell, Tick)))
+                else if (!Map.IsClosed(kind, target, Tick) || kind == Mover.Land && (_goal[i] <= PathFinder.Safety || Map.IsClosed(kind, cell, Tick)))
                 {
                     int speed = PathFinder.SpeedOn(Map, TypeOf(i).Tread, SpeedOf(i), cell, Tick, Wades(i)) * _slow[i] / 1000;
                     if (_pace[i] > 0 && _step[i] < 0) speed = Math.Min(speed, _pace[i]);
@@ -228,6 +229,7 @@ public sealed partial class World
             }
             else if (Aim[i] >= 0) FaceTowards(i, X[Aim[i]] - X[i], Y[Aim[i]] - Y[i]);
             else if (_watch[i] != 0 && SlotOf(_watch[i] - 1) is >= 0 and var foe) FaceTowards(i, X[foe] - X[i], Y[foe] - Y[i]);
+            else if (_berth[i] != 0) LieInRow(i, ref moveX, ref moveY);
             moveX += _pushX[i];
             moveY += _pushY[i];
             if (kind == Mover.Ship && Map.IsClosed(kind, cell, Tick)) moveX = moveY = 0; // beached
@@ -446,7 +448,7 @@ public sealed partial class World
     }
 
     /// <summary>Tanks on their way to safety may drive through water; it is that or drown.</summary>
-    private bool MayWade(int i) => Kind[i] == Mover.Land && _goal[i] == PathFinder.Safety && IsMoving(i);
+    private bool MayWade(int i) => Kind[i] == Mover.Land && _goal[i] <= PathFinder.Safety && IsMoving(i);
 
     private bool TryMove(int i, int from, int dx, int dy)
     {
