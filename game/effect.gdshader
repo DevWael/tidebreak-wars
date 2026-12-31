@@ -36,7 +36,8 @@ void vertex() {
 		bool fire = puff.x > 0.5 && puff.x < 1.5;
 		float turn = fire ? 0.5 * sin(puff.w * 3.0) : puff.w, s = sin(turn), c = cos(turn); // flames lick upwards
 		middle.xy += vec2(c * VERTEX.x - s * VERTEX.y, s * VERTEX.x + c * VERTEX.y) * size;
-		middle.z += size * 0.5; // so that the ground does not cut it in half
+		// Nearer to the eye by its own size, middle the same point of the screen, or the ground would cut it in half.
+		middle *= 1.0 - min(size * 1.05, 0.6 * length(middle)) / length(middle);
 		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy; // the same sun as in Terrain
 		light_way = vec2(c * sun.x + s * sun.y, c * sun.y - s * sun.x);
 		if (clears && puff.x > 1.5 && puff.x < 2.5) paint.a *= clear_of(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz, MODEL_MATRIX[3].xyz, MODEL_MATRIX[3].y - 4.0);

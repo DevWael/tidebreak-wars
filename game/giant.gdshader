@@ -15,7 +15,9 @@ varying flat vec3 team;
 varying flat float enemy;
 varying flat float sight;
 varying flat vec4 state;
+varying flat float hurt; // of one that lives: how badly. It comes as a number below 0 in the place of how burnt
 varying float paint;
+varying vec3 body;
 varying vec3 at;
 
 varying flat float under_cloud;
@@ -23,9 +25,12 @@ varying flat float under_cloud;
 void vertex() {
 	under_cloud = mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.6);
 	paint = UV2.y;
+	body = VERTEX;
 	team = COLOR.rgb;
 	enemy = enemy_of(COLOR.a);
 	state = INSTANCE_CUSTOM;
+	hurt = max(-state.a, 0.0);
+	state.a = max(state.a, 0.0);
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
 }
@@ -45,6 +50,14 @@ void fragment() {
 	float wet = state.z * (0.65 + 0.35 * sin(at.x * 3.1 + at.z * 2.3) * sin(at.y * 0.9 + TIME * 5.0));
 	painted *= 1.0 - 0.45 * clamp(wet, 0.0, 1.0);
 	painted = mix(painted, vec3(0.020, 0.017, 0.015) + 0.16 * colour.rgb, state.a);
+	float glows = 0.0;
+	if (hurt > 0.0) {
+		// Soot around the holes, and what burns inside of them.
+		float large = textureLod(paper_map, body.xz * 0.019 + body.y * vec2(0.021, 0.013), 0.0).r, fine_ = textureLod(paper_map, body.zy * 0.071 + body.x * 0.05, 0.0).r, there = 0.68 * large + 0.32 * fine_;
+		float edge_ = mix(0.62, 0.47, hurt), torn = smoothstep(edge_ + 0.09, edge_ + 0.11, there);
+		painted = mix(painted * (1.0 - 0.2 * hurt), vec3(0.018, 0.016, 0.015), smoothstep(edge_ - 0.05, edge_ + 0.05, there) * mix(0.90, 0.6, trim));
+		glows = torn * smoothstep(0.52, 0.72, fine_) * smoothstep(0.3, 0.8, hurt);
+	}
 	if (house == 0) painted *= 1.0 - 0.5 * night.x; // at night its own light is the star, not its white coat
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, 0.42 * (1.0 - state.a));
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25));
@@ -52,7 +65,7 @@ void fragment() {
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.9, state.a) * (1.0 - 0.6 * clamp(wet, 0.0, 1.0)) * (1.0 - 0.45 * weather.x);
 	METALLIC = detail.a * 0.75 * (1.0 - 0.6 * state.a);
 	SPECULAR = 0.5;
-	EMISSION = shining(colour.rgb * colour.a * 2.6) * state.x * max(sight, 0.3) + heat * 3.0 * smoothstep(1.3, 0.0, edge) * (1.0 - smoothstep(0.0, 0.6, state.a)); // the edge of one that lies in its broken dock grows cold
+	EMISSION = shining(colour.rgb * colour.a * 2.6) * state.x * max(sight, 0.3) * (1.0 - 0.4 * hurt) + vec3(0.42, 0.065, 0.004) * glows * max(sight, 0.3) + heat * 3.0 * smoothstep(1.3, 0.0, edge) * (1.0 - smoothstep(0.0, 0.6, state.a)); // the edge of one that lies in its broken dock grows cold
 	if (night.x > 0.0) {
 		vec3 lit = lamps(at.xz);
 		EMISSION += painted * (lit * mix(1.0, 0.45, smoothstep(0.0, 45.0, at.y)) + night.x * mix(vec3(0.15, 0.165, 0.20), vec3(0.42), trim)) * (1.0 - 0.6 * state.a);

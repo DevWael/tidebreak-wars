@@ -114,6 +114,7 @@ public partial class Battle
         }
         if (keeps) { broken.Sank = Now.Tick; Remember(unit, type, spot, scene.Seed); }
         if (slow && UnitModels.LengthOf(type) > 14) HullBursts(type, spot, heading);
+        if (how == Ruin.Vehicle && !wet) FliesOff(type, spot, Now.Player[unit]);
         if (type.IsBuilding) FallDown(type, look, where, wet); else if (Sails(type)) { broken.Sinks = 7; _effects.Explode(spot + Vector3.Up * 2.5f, 1.5f); }
         return true;
     }

@@ -104,7 +104,8 @@ void vertex() {
 		at = (VIEW_MATRIX * vec4(middle, 1.0)).xyz;
 		vec2 corner = VERTEX.xy + vec2(0.0, is(FLAME) ? 0.86 : is(BLAST) ? 0.30 : 0.0);
 		at.xy += vec2(c * corner.x - s * corner.y, s * corner.x + c * corner.y) * size;
-		at.z += size * 0.5; // so that the ground does not cut it in half
+		// Nearer to the eye by its own size, at the same point of the screen, or the ground would cut it in half.
+		at *= 1.0 - min(size * 1.05, 0.6 * length(at)) / length(at);
 		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy; // the same sun as in Terrain
 		light_way = vec2(c * sun.x + s * sun.y, c * sun.y - s * sun.x);
 		if (is(SMOKE)) clear = clear_of(CAMERA_POSITION_WORLD, middle, (INV_VIEW_MATRIX * vec4(at, 1.0)).xyz, max(INSTANCE_CUSTOM.y, MODEL_MATRIX[3].y - 2.0));

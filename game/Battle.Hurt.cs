@@ -47,6 +47,16 @@ public partial class Battle
     /// <summary>How large the blast is with which a vehicle goes. Small things stay small.</summary>
     private static float LossSize(UnitType type) => Math.Clamp(type.Reach / 4300f, 0.62f, 1.45f);
 
+    /// <summary>Plates in the colour of its side, bare ones, and a bar or two: so one sees that it was a machine.</summary>
+    private void FliesOff(UnitType type, Vector3 spot, int player)
+    {
+        float size = LossSize(type);
+        Vector3 middle = spot + Vector3.Up * 1.3f;
+        _plumes.Shards(Plumes.Form.Plate, middle, 0.8f * size, 11, 3, Sides.ColourOf(player).SrgbToLinear() * 0.40f, 1.5f * size, 0.12f);
+        _plumes.Shards(Plumes.Form.Plate, middle, 0.8f * size, 12, 3, new Color(0.075f, 0.072f, 0.070f), 1.2f * size, 0.45f);
+        _plumes.Shards(Plumes.Form.Beam, middle, 0.6f * size, 10, 2, new Color(0.06f, 0.055f, 0.05f), 0.9f * size, 0.7f);
+    }
+
     /// <summary>A wreck burns from end to end, and a column of black smoke stands over it for a while. In a crowd it is shorter and thinner.</summary>
     private void BurnOut(Vector3 heart, Vector3 along, float size, bool crowd)
     {
