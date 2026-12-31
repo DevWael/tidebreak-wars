@@ -6,7 +6,7 @@
 folder=$1 here=$(cd "$(dirname "$0")" && pwd); shift
 all=riflemen,missile-team,engineers,hacker,longshot,sky-trooper,illusionist,exo-ranger,blade-dancer,shield-bearer,summit-guard,wind-rider,understudy,conscripts,grenadiers,sappers,codebreaker,volt-trooper,stoker,mesmer,frost-walker,thunder-drummer,sand-conjurer,mole,falconer,rusalka
 mkdir -p "$folder"; rm -f "$folder"/*.png
-"$here/stage.sh" "$folder" "" "" "${SIZE:-1600x900}" --strip=lineup --who=$all "$@" > "$folder/lineup.txt" 2>&1
+"$here/stage.sh" "$folder" "" "" "${SIZE:-1600x900}" --strip=lineup $(case "$*" in *--who=*) ;; *) echo "--who=$all";; esac) "$@" > "$folder/lineup.txt" 2>&1
 grep -E "ERROR|xception|   at Tide" "$folder/lineup.txt" | head
 python3 - "$folder" <<'P'
 import sys

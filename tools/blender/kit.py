@@ -54,6 +54,7 @@ class Forge(shapes.Fine):
         super().__init__(size, seed)
         self.shapes, self._baked, self._thin, self._carving = [], False, False, None
         self._whole = False
+        self.sharper = {}    # paints that get more points of the picture than others, and how much more: faces
         self.lighter = False    # True: level 1 leaves out small parts. Without it levels 0 and 1 are the same
         self.kept = range(4)    # which levels are written
         self.dusty = True    # False: a ship, which has no ground under it

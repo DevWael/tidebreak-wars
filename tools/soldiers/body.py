@@ -26,6 +26,7 @@ class Man(kit.Forge):
         super().__init__(size, seed)
         self.bones, self.seed, self.dusty = bones or Bones(), seed, True
         self.part = CHEST
+        self.sharper = {"skin": 1.9, "hair": 1.3, "hair_grey": 1.3, "hair_fair": 1.3}
 
     @contextmanager
     def of(self, bone, only=0):
@@ -40,6 +41,10 @@ class Man(kit.Forge):
         before, self.part = self.part, self.part % 100 + 100 * which
         yield self
         self.part = before
+
+    def worn_in(self, country):
+        """Only the second of a squad has it, and only when it is one of this country (0 to 9, in the order of countries.csv). See caps.py."""
+        return self.just(8 + country)
 
     @contextmanager
     def held(self, bone=WEAPON):
@@ -79,7 +84,7 @@ class Man(kit.Forge):
             rows.append(p - x * (sizes[n][0] * c)[:, None] + y * (sizes[n][1] * s)[:, None])
         self.cloth(rows, material, folds, True, ends, crease, far, long, coarse, bends=bends)
 
-    def cloth(self, rows, material, folds=0.0, closed=True, ends=False, crease=60, far=None, long=0.0, coarse=None, inside=False, bends=()):
+    def cloth(self, rows, material, folds=0.0, closed=True, ends=False, crease=60, far=None, long=0.0, coarse=None, inside=False, bends=(), form=None):
         """A skin through rows of points. Its folds are only in the dense shape and are baked."""
         rows = np.asarray(rows, float)
         if closed:    # so nobody has to think about which way round the points go
@@ -94,6 +99,8 @@ class Man(kit.Forge):
             grid = rows
             if q == DENSE:
                 grid = finer(finer(grid, 1, closed, crease), 0, False, crease)
+                if form:    # what is carved into it: only the dense shape and the nearest one have it
+                    grid = form(finer(finer(grid, 1, closed, 180, 2), 0, False, 180, 3))
                 if folds:
                     grid = finer(finer(grid, 1, closed, 180, 2), 0, False, 180, 3)
                     grid = wrinkle(grid, folds, closed, seed, long, bends)
@@ -311,7 +318,7 @@ class Man(kit.Forge):
                 t = np.linspace(0, 2 * np.pi, 14, endpoint=False) + np.pi / 14
                 c, s = np.cos(t), np.sin(t)
                 rows.append(np.stack([w * np.sign(c) * abs(c) ** 0.88, np.full(14, y), (f + back) / 2 + (f - back) / 2 * np.sign(s) * abs(s) ** 0.92], 1)[::-1])
-            self.cloth(rows, skin, 0, True, True, 70, far=(0, 2, 5, 7, 8))
+            self.cloth(rows, skin, 0, True, True, 70, far=(0, 2, 5, 7, 8), form=None if mask else face_form)
             if not mask:
                 # Nose, lips, brows and eyes.
                 self.solid([[[-0.017, 0.100, 0.104], [0, 0.094, 0.137], [0, 0.156, 0.108]], [[0, 0.094, 0.137], [0.017, 0.100, 0.104], [0, 0.156, 0.108]], [[0.017, 0.100, 0.104], [0, 0.094, 0.137], [-0.017, 0.100, 0.104]]], skin)
@@ -322,8 +329,8 @@ class Man(kit.Forge):
                         self.ball([side * 0.034, 0.145, 0.092], [0.017, 0.0095, 0.014], "eye", 10, 6)
                         self.ball([side * 0.034, 0.145, 0.102], [0.0068, 0.0075, 0.0055], "pupil", 8, 5)
                         self.around([[side * 0.012, 0.166 - stern * 0.004, 0.107], [side * 0.036, 0.172, 0.103], [side * 0.058, 0.164, 0.084]], [0.0065, 0.0075, 0.005], brows, 6, toward=UP)
-                        self.around([[side * 0.016, 0.156, 0.103], [side * 0.036, 0.159, 0.101], [side * 0.054, 0.153, 0.086]], [0.006, 0.006, 0.005], skin, 6, toward=UP)
-                        self.ball([side * 0.043, 0.104, 0.070], [0.032, 0.030, 0.026], skin, 8, 6)
+                        self.around([[side * 0.015, 0.1545, 0.1035], [side * 0.036, 0.1575, 0.1035], [side * 0.055, 0.1510, 0.088]], [0.0048, 0.0050, 0.0040], skin, 6, toward=UP)
+                        self.around([[side * 0.018, 0.1360, 0.1000], [side * 0.036, 0.1335, 0.0995], [side * 0.053, 0.1370, 0.087]], [0.0040, 0.0044, 0.0036], skin, 6, toward=UP)
             if ears and not mask:
                 for side in (-1, 1):
                     self.ball([side * 0.092, 0.135, -0.012], [0.012, 0.032, 0.022], skin, 6, 4)
@@ -350,7 +357,7 @@ class Man(kit.Forge):
 
     def mask(self, material="scarf"):
         """A cloth over nose and mouth."""
-        rows = [[[w * np.sin(u), y, -0.006 + d * np.cos(u)] for u in np.linspace(0, 2 * np.pi, 12, endpoint=False)] for y, w, d in ((-0.030, 0.076, 0.082), (0.020, 0.074, 0.106), (0.070, 0.084, 0.126), (0.112, 0.092, 0.122), (0.128, 0.093, 0.114))]
+        rows = [[[w * np.sin(u), y, -0.006 + d * np.cos(u)] for u in np.linspace(0, 2 * np.pi, 12, endpoint=False)] for y, w, d in ((-0.030, 0.076, 0.086), (0.020, 0.076, 0.120), (0.068, 0.086, 0.139), (0.106, 0.093, 0.150), (0.130, 0.094, 0.126))]
         self.cloth(rows, material, 0.007, True, far=(0, 2, 4))
 
     def spectacles(self, frame="gunmetal"):
@@ -500,6 +507,30 @@ class Man(kit.Forge):
             z = middle - deep * np.sign(a) * abs(np.sin(a)) ** flat if flat != 1 else middle - deep * np.sin(a)
             rows.append([[x, y, z] for x in (-wide, wide)][::-1])
         self.cloth(rows, material, 0, False, crease=80, far=(0, 2, 4, 5, 7), coarse=[0, 1])
+
+
+def face_form(grid):
+    """Carves a face into the front of a head: a brow, sockets, cheekbones, the wings of the nose, lips and a chin. Places from the neck, in m."""
+    x, y, z = grid[..., 0], grid[..., 1], grid[..., 2]
+    front = np.clip((z - 0.030) / 0.050, 0, 1)
+    spot = lambda dx, dy, w, h: np.exp(-(dx / w) ** 2 - (dy / h) ** 2)
+    a = np.abs(x)
+    lift = 0.0085 * spot(a - 0.034, y - 0.176, 0.030, 0.012)       # the brow
+    lift -= 0.0125 * spot(a - 0.034, y - 0.146, 0.021, 0.014)      # the sockets
+    lift += 0.0085 * spot(a - 0.056, y - 0.116, 0.020, 0.015)      # cheekbones
+    lift -= 0.0075 * spot(a - 0.050, y - 0.074, 0.016, 0.022)      # hollow cheeks
+    lift += 0.0110 * spot(x, y - 0.140, 0.011, 0.034)              # the bridge of the nose
+    lift += 0.0070 * spot(a - 0.014, y - 0.103, 0.009, 0.009)      # its wings
+    lift -= 0.0050 * spot(a - 0.027, y - 0.090, 0.006, 0.017)      # from the nose to the corner of the mouth
+    lift += 0.0055 * spot(x, y - 0.077, 0.022, 0.0065)             # upper lip
+    lift -= 0.0050 * spot(x, y - 0.0685, 0.026, 0.0030)            # the mouth
+    lift += 0.0055 * spot(x, y - 0.0600, 0.018, 0.0060)            # lower lip
+    lift -= 0.0050 * spot(x, y - 0.0480, 0.022, 0.0055)
+    lift += 0.0075 * spot(x, y - 0.0300, 0.020, 0.0120)            # the chin
+    out = grid.copy()
+    out[..., 2] += lift * front
+    out[..., 0] += np.sign(x) * lift * front * 0.35
+    return out
 
 
 def pressed(grid, bends, axis, seed):

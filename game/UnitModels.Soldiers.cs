@@ -33,8 +33,9 @@ public partial class UnitModels
     /// what he holds. All others have what stands in soldier.gdshader.</summary>
     private static readonly Dictionary<string, Vector4> Signs = new()
     {
-        ["hacker"] = new(0.3f, 0.6f, 1.2f, 0), ["cracker"] = new(0.3f, 0.6f, 0.9f, 0), ["volt-trooper"] = new(0.3f, 0.4f, 0.6f, 0), ["stoker"] = new(0.3f, 0.6f, 0.75f, 2), ["frost-walker"] = new(0.3f, 0.5f, 0.35f, 3), ["sappers"] = new(0.4f, 0.5f, 0.5f, 2), ["mole"] = new(0.3f, 0.6f, 0.4f, 1),
-        ["illusionist"] = new(0.6f, 0.45f, 0, 0), ["understudy"] = new(1.0f, 0.4f, 0, 0), ["mesmer"] = new(0.3f, 0.6f, 0, 1), ["sand-conjurer"] = new(0.3f, 0.5f, 0, 1), ["longshot"] = new(0.3f, 0.7f, 0, 0), ["blade-dancer"] = new(0.6f, 0.8f, 0, 0),
+        ["engineers"] = new(0.45f, 1.0f, 0.45f, 0), ["riflemen"] = new(0.38f, 0.6f, 0, 0), ["conscripts"] = new(0.38f, 0.6f, 0, 0), ["sky-trooper"] = new(0.3f, 0.4f, 0.55f, 2), ["falconer"] = new(0.3f, 0.9f, 0, 1), ["summit-guard"] = new(0.4f, 0.8f, 0, 0),
+        ["hacker"] = new(0.3f, 0.6f, 1.2f, 0), ["cracker"] = new(0.3f, 0.6f, 0.9f, 0), ["volt-trooper"] = new(0.3f, 0.4f, 0.6f, 0), ["stoker"] = new(0.3f, 0.6f, 0.75f, 2), ["frost-walker"] = new(0.3f, 0.5f, 0.35f, 3), ["sappers"] = new(0.45f, 1.0f, 0.5f, 2), ["mole"] = new(0.3f, 0.6f, 0.4f, 1),
+        ["illusionist"] = new(0.6f, 0.45f, 0, 0), ["understudy"] = new(1.0f, 0.4f, 0, 0), ["mesmer"] = new(0.3f, 0.6f, 0, 1), ["sand-conjurer"] = new(0.3f, 0.5f, 0, 1), ["longshot"] = new(0.35f, 0.75f, 0, 0), ["blade-dancer"] = new(0.6f, 0.8f, 0, 0),
     };
 
     private readonly Man[] _men = new Man[Snapshot.Capacity * MostFigures];
