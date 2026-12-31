@@ -4,6 +4,7 @@ shader_type spatial;
 #include "res://cloud_shade.gdshaderinc"
 #include "res://light_around.gdshaderinc"
 #include "res://paint.gdshaderinc"
+#include "res://unit_skin.gdshaderinc"
 
 // Soldiers. Every point follows two bones, whose turns and places stand in a picture: one row for each moment of each movement
 // (tools/soldiers/moves.py). UV2.x: the first bone + 32 x the second. UV2.y: what the face is made of (0 as painted, 1 the side,
@@ -33,6 +34,7 @@ varying flat vec2 two; // two numbers in one, because a shader has room for 32
 #define open_sky two.y // how much of the sky his place sees: light_around.gdshaderinc
 varying vec3 body;   // the place on the model, before anything moves
 varying vec3 facing; // and the direction it faces
+varying flat float close; // 1 so near that one sees of what his cloth is woven
 
 vec3 rotated(vec3 v, vec4 q) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 
@@ -77,6 +79,7 @@ void vertex() {
 	under_cloud = mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.6);
 	open_sky = light_around(MODEL_MATRIX[3].xz).a;
 	far = smoothstep(110.0, 330.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
+	close = smoothstep(30.0, 18.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
 	vec2 cell = 1.0 / vec2(textureSize(moves, 0));
 	float hand = dot(cross(NORMAL, TANGENT), BINORMAL) < 0.0 ? -1.0 : 1.0;
 	vec3 at, normal, along, at2, normal2, along2;
@@ -137,7 +140,7 @@ void vertex() {
 // People of all kinds serve everywhere; the first number is what is most common in a country, the second how much they differ.
 const vec2 TONES[11] = { vec2(0.42, 0.42), vec2(0.36, 0.38), vec2(0.18, 0.24), vec2(0.52, 0.18), vec2(0.14, 0.12), vec2(0.16, 0.14), vec2(0.28, 0.14), vec2(0.58, 0.20), vec2(0.30, 0.12), vec2(0.38, 0.18), vec2(0.34, 0.34) };
 
-vec3 skin_of(float land, float man) {
+vec3 flesh_of(float land, float man) {
 	vec2 tone = TONES[int(land + 0.5)];
 	float dark = clamp(tone.x + tone.y * (fract(man * 0.618 + 0.13) * 2.0 - 1.0), 0.0, 1.0);
 	return dark < 0.5 ? mix(vec3(0.86, 0.56, 0.42), vec3(0.58, 0.32, 0.19), dark * 2.0) : mix(vec3(0.58, 0.32, 0.19), vec3(0.17, 0.080, 0.045), dark * 2.0 - 1.0);
@@ -153,7 +156,7 @@ void fragment() {
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	vec3 painted = colour.rgb * mix(1.05, 1.55, far); // from near a white plate must not burn out, or nobody sees what is on it
 	float mark = 0.0;
-	if (stuff > 2.5) painted = skin_of(country, me) * bright * 2.1;
+	if (stuff > 2.5) painted = flesh_of(country, me) * bright * 2.1;
 	else if (stuff > 1.5) {
 		vec3 coat = country < 9.5 ? mix(coat_of(country, body * mix(5.2, 3.1, far), facing, 1.0, 0.4 + 0.6 * far), plain, warm) : plain;
 		// Cloth that is almost white or black is brought nearer to the middle, so that a small man stands out from sand and from mud.
@@ -177,6 +180,14 @@ void fragment() {
 	}
 	// And his colours are stronger there: each is only a few points on the screen.
 	painted = max(mix(vec3(dot(painted, vec3(0.3, 0.6, 0.1))), painted, 1.0 + 0.35 * far), 0.0) * (1.0 + 0.45 * far) + 0.012 * far;
+	// What cloth is woven of, and the scratches of leather and steel: the picture that all machines share. What is dull is cloth.
+	if (close > 0.0 && stuff < 2.5) {
+		vec3 across, along;
+		bool woven = detail.b > 0.78;
+		vec4 grain_ = skin_of(body * (woven ? 2.2 : 1.2), facing, woven ? 3 : 2, me * 0.13, across, along);
+		painted *= mix(1.0, 0.55 + 0.9 * grain_.a, close * (woven ? 0.75 : 0.35));
+		NORMAL = bumped(NORMAL, body * (woven ? 2.2 : 1.2), VERTEX, (across * (grain_.r - 0.5) + along * (grain_.g - 0.5)) * -1.25 * close * (woven ? 0.7 : 0.4));
+	}
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.10, 0.07, 0.05) * colour.rgb, burnt * 0.72);
 	float wet = 0.0;
 	if (soiled > 0.5) {
