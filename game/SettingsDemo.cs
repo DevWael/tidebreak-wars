@@ -326,8 +326,8 @@ public sealed partial class Demo : Control
                     if (says == "Option") (says, size) = Look.Fit(box.Size.X - 6, size, says, "Opt"); // no text
                     string own = Language.Now.Id == "ar" ? Cairo.GetValueOrDefault(key, "") : ""; // no text
                     // Two letters share a key as they do on the real one: the Latin one at the upper left, the own one at the lower right.
-                    Look.Plain(this, box.GetCenter() + (own == "" ? new Vector2(0, size * 0.38f) : new Vector2(-box.Size.X * 0.2f, size * 0.38f - box.Size.Y * 0.16f)), says, size, ink, HorizontalAlignment.Center, Look.Strong);
-                    if (own != "") Look.Plain(this, box.End - box.Size * new Vector2(0.24f, 0.2f), own, unit < 40 ? 12 : 16, lit ? Kit.Ground : new Color(blue ? Kit.Rest : Kit.Quiet, 0.8f), HorizontalAlignment.Center, Look.Letters);
+                    Look.Plain(this, box.GetCenter() + (own == "" ? new Vector2(0, size * 0.38f) : new Vector2(-box.Size.X * (unit < 40 ? 0.25f : 0.2f), size * 0.38f - box.Size.Y * (unit < 40 ? 0.21f : 0.16f))), says, size, ink, HorizontalAlignment.Center, Look.Strong);
+                    if (own != "") Look.Plain(this, box.End - box.Size * (unit < 40 ? new Vector2(0.2f, 0.16f) : new Vector2(0.24f, 0.2f)), own, unit < 40 ? 12 : 16, lit ? Kit.Ground : new Color(blue ? Kit.Rest : Kit.Quiet, 0.8f), HorizontalAlignment.Center, Look.Letters);
                 }
             }
 
