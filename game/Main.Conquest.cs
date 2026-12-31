@@ -38,7 +38,7 @@ public partial class Main
         if (name is not ("coast-news" or "coast-stand" or "coast-won")) war.News.Clear();
         if (name == "coast-continue") war.Choose(CoastSample.Best(war));
         Conquests.Set(war);
-        if (war.Over && Image.LoadFromFile(ProjectSettings.GlobalizePath("res://../design/shots/tidy-triumph.jpg")) is { } sample) WarPicture.Keep(war.Seed, sample.SaveWebpToBuffer(true, 0.75f)); // no text
+        if (war.Over && Image.LoadFromFile(ProjectSettings.GlobalizePath("res://../design/shots/fleet-day.jpg")) is { } sample) WarPicture.Keep(war.Seed, sample.SaveWebpToBuffer(true, 0.75f)); // no text
         CoastScreen screen = ShowCoast();
         if (name == "coast-attack") screen.Choose(CoastSample.Best(war));
         if (name == "coast-left") screen.Choose(Coast.Regions.First(r => war.Undefended(r.Number) != null).Number);
