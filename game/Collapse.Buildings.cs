@@ -113,7 +113,7 @@ public sealed partial class Collapse
             Piece kind = _model.Pieces[n].Kind;
             if (kind == Piece.Rubble) { (body.Stays, body.Carrier, heap) = (true, Rising, 2 * body.Half.Y + 0.4f); continue; }
             bool frame = kind == Piece.Frame;
-            if (frame) body.Crumbles = Math.Max(body.Crumbles, 2 * body.Half.Y - 1.2f); // columns and floors lie flat in the end
+            if (frame) body.Crumbles = Math.Max(body.Crumbles, 1.5f * Math.Min(body.Half.X, Math.Min(body.Half.Y, body.Half.Z))); // columns and floors lie flat in the end
             if (!(frame ? Low(body) && _dice.NextSingle() < 0.72f : standing.Contains(n))) continue;
             Vector3 flat = Flat(body.First - _root), to = (flat * (frame ? -0.6f : _dice.NextSingle() < 0.5f ? -1 : 1) - blow * 0.4f + Around(0.4f)) with { Y = 0 };
             if (to.LengthSquared() < 0.01f) to = Vector3.Right;
