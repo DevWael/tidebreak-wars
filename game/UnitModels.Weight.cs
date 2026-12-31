@@ -33,7 +33,7 @@ public partial class UnitModels
     }
 
     /// <summary>What does not change of a model: how fast it rocks, how soft it is, how much of that dies away, and what it rolls on. Large is less than 1 for a long one, which leans less.</summary>
-    private sealed record Springs(float Beat, float Soft, float Damp, bool Glides, bool Hangs, float Large, float Half, Rolls? Rolls);
+    private sealed record Springs(float Beat, float Soft, float Damp, bool Glides, bool Hangs, float Large, float Half, float Wide, float Gives, Rolls? Rolls);
 
     private readonly Springs?[] _springs = new Springs?[Models.Length];
     private const int Many = 260;           // vehicles: with more of them each is worked out in every second picture, except from near
@@ -50,8 +50,9 @@ public partial class UnitModels
         Rolls? rolls = _rolls.GetValueOrDefault(type.Model);
         bool glides = type.Mover == Mover.Hover && rolls is not { Wheels.Length: > 0 } && !model.Strides;
         // Whoever is high and short is soft, a flat tank is stiff.
-        float beat = Beat(model) * (glides ? 0.7f : 1);
-        return _springs[m] = new Springs(beat, Math.Clamp(2.2f * model.High / model.Long, 0.75f, 1.5f), 2 * beat * (glides ? 0.45f : rolls is { Belts: true } ? 0.30f : 0.24f), glides, model.File == "magnet-crane", Math.Clamp(9.5f / model.Long, 0.42f, 1.1f), HalfOf(rolls) * model.Scale, rolls); // no text
+        // And what is heavy is slow in all of it, a scout is quick.
+        float beat = Beat(model) * (glides ? 0.7f : Math.Clamp(1.22f - type.Health / 5200f, 0.74f, 1.16f));
+        return _springs[m] = new Springs(beat, Math.Clamp(2.2f * model.High / model.Long, 0.75f, 1.5f), 2 * beat * (glides ? 0.45f : rolls is { Belts: true } ? 0.25f : 0.21f), glides, model.File == "magnet-crane", Math.Clamp(9.5f / model.Long, 0.42f, 1.1f), HalfOf(rolls) * model.Scale, (rolls?.Wide ?? 1) * model.Scale, rolls is not { Belts: false, Wheels.Length: > 0 } ? 0.40f : Math.Clamp(0.55f * rolls.Wheels.Max(w => w.Radius) * model.Scale, 0.2f, 0.4f), rolls); // no text
     }
 
     /// <summary>How far the last wheel is from the middle.</summary>
@@ -59,7 +60,7 @@ public partial class UnitModels
 
     private const float Round = 32;         // m: after this way every wheel stands as at the beginning, so that a few numbers are enough to tell it
     private const float WeightEnds = 420;   // m from the eye: farther away nobody sees a body lean
-    private const float Pivot = -1.6f;      // m: the body leans around a line under the ground, so its roof goes a little ahead and back too
+    private const float Pivot = 0.5f;       // m: the body leans around a line at the axles. Under the ground, and the fenders go aside from their wheels
     private readonly Heft[] _heft = new Heft[Snapshot.Capacity];
     private readonly float[] _turretPace = new float[Snapshot.Capacity];
     private readonly double[] _hurries = new double[Snapshot.Capacity];
@@ -67,8 +68,8 @@ public partial class UnitModels
     /// <summary>Off for pictures of how it was before.</summary>
     public static bool Weighs { get; set; } = !OS.GetCmdlineUserArgs().Contains("--stiff");
 
-    /// <summary>Which moving part a corner belongs to for whoever breaks a model: wheels and belts to the hull, an aerial to what it stands on. The numbers are those of tools/blender/rolls.py.</summary>
-    public static int PartOf(float told) => told < 19.5f ? Mathf.FloorToInt(told + 0.5f) : told < 79.5f ? 0 : 1;
+    /// <summary>Which moving part a corner belongs to for whoever breaks a model: wheels and belts to the hull, an aerial to what it stands on. The numbers are those of tools/blender/rolls.py and limbs.py.</summary>
+    public static int PartOf(float told) => told < 19.5f ? Mathf.FloorToInt(told + 0.5f) : told < 79.5f || told is > 109.5f and < 119.5f ? 0 : 1;
 
     /// <summary>Who was not drawn for longer than this, in s of the match, begins anew. A picture is longer when the match runs faster.</summary>
     private float Lately => Math.Max(0.3f, _delta * 2.5f);
@@ -108,7 +109,8 @@ public partial class UnitModels
             _turret[unit] = Mathf.Wrap(Mathf.LerpAngle(_turret[unit], wanted, 1 - Mathf.Exp(-22 * _delta)), -Mathf.Pi, Mathf.Pi);
             return;
         }
-        float most = aims ? 3.5f : 1.2f, push = (aims ? 11f : 3) * Math.Clamp(9 / model.Long, 0.5f, 1.4f);
+        bool looks = !aims && _looks[unit] != 0;
+        float most = aims ? 3.5f : looks ? 0.45f : 1.2f, push = (aims ? 11f : looks ? 0.8f : 3) * Math.Clamp(9 / model.Long, 0.5f, 1.4f);
         Swing(ref _turret[unit], ref _turretPace[unit], wanted, most, push, _delta);
     }
 
@@ -254,7 +256,8 @@ public partial class UnitModels
                 it.Steer = Mathf.Lerp(it.Steer, Math.Clamp(curve, -0.6f, 0.6f), _steers);
             }
             float full = Math.Max(3, type.Speed * Tide.TicksPerSecond / 1000f), pushed = (it.Speed - it.Slow) / full, leans = Math.Clamp(it.Turn * it.Speed / 7, -1.3f, 1.3f);
-            float pitch = -(glides ? 0.24f : rolls is { Belts: true } ? 0.21f : 0.17f) * soft * own.Large * pushed - (glides ? 0.035f * Math.Clamp(it.Speed / full, 0, 1) : 0), roll = (glides ? -0.17f : 0.13f * soft * own.Large) * leans;
+            float pitch = -(glides ? 0.24f : rolls is { Belts: true } ? 0.38f : 0.31f) * soft * own.Large * pushed - (glides ? 0.035f * Math.Clamp(it.Speed / full, 0, 1) : 0), roll = (glides ? -0.17f : 0.30f * soft * own.Large) * leans;
+            float sinks = glides ? 0 : 0.11f * Math.Min(1, Math.Abs(pushed)); // it digs in when it pulls away, and when it brakes
             // On rough ground it is never quite still while it drives.
             float runs = Math.Clamp(Math.Abs(it.Speed) / 6, 0, 1), way = it.Left * Mathf.Tau * 4 / Round;
             if (!glides && runs > 0.02f && away < 140)
@@ -281,7 +284,7 @@ public partial class UnitModels
                 it.Pitch += it.PitchPace * step;
                 it.RollPace -= ((it.Roll - roll - _lists[unit]) * beat * beat + it.RollPace * damp) * step;
                 it.Roll += it.RollPace * step;
-                it.HeavePace -= (it.Heave * beat * beat * 1.6f + it.HeavePace * damp * 1.2f) * step;
+                it.HeavePace -= ((it.Heave + sinks) * beat * beat * 1.6f + it.HeavePace * damp * 1.2f) * step;
                 it.Heave += it.HeavePace * step;
                 it.ShovePace -= (it.Shove * 95 + it.ShovePace * 13) * step;
                 it.Shove += it.ShovePace * step;
@@ -303,8 +306,16 @@ public partial class UnitModels
         // From the usual height it is drawn stronger, or nobody would see it, and at the end it fades out.
         float seen = Mathf.SmoothStep(WeightEnds, WeightEnds * 0.75f, away) * (1 + 1.1f * Mathf.SmoothStep(40, 190, away));
         if (seen <= 0) { it.Pitch = it.Roll = it.Heave = 0; _drawn = default; _bend = 0; it.Drawn = default; return new Transform3D(turn, place); }
-        (_drawn.Pitch, _drawn.Roll, _drawn.Heave) = (Math.Clamp(it.Pitch * seen, -0.2f, 0.2f), Math.Clamp(it.Roll * seen, -0.2f, 0.2f), Math.Clamp(it.Heave * seen, -0.10f, 0.12f));
+        float most = Math.Min(0.2f, 0.095f * seen); // farther, and the belts would come through the fenders. From far away nobody sees that
+        (_drawn.Pitch, _drawn.Roll, _drawn.Heave) = (Math.Clamp(it.Pitch * seen, -most, most), Math.Clamp(it.Roll * seen, -1.35f * most, 1.35f * most), Math.Clamp(it.Heave * seen, -0.10f, 0.12f));
+        // No corner rises farther than its wheel can hang down. A long one leans less for that, and from far away nobody sees the gap.
+        if (away < 190 && (_drawn.Pitch != 0 || _drawn.Roll != 0) && _springs[it.Model] is { Glides: false } holds)
+        {
+            float rises = Math.Abs(_drawn.Pitch) * holds.Half + Math.Abs(_drawn.Roll) * holds.Wide, gives = holds.Gives * Mathf.Lerp(1, 2, Mathf.SmoothStep(60, 190, away));
+            if (rises > gives) (_drawn.Pitch, _drawn.Roll) = (_drawn.Pitch * gives / rises, _drawn.Roll * gives / rises);
+        }
         _bend = it.Bend;
+        Trembles(unit);
         float push = Math.Min(seen, 1.5f);
         it.Drawn = (_drawn.Pitch, _drawn.Roll, _drawn.Heave, it.Shove.X * push, it.Shove.Y * push);
         return Leaning(turn, place, it.Drawn.Side, it.Drawn.Ahead);
@@ -331,7 +342,9 @@ public partial class UnitModels
         colour.R += 2 * In(it.Left, Round / 4096, 4096);
         colour.G += 2 * In(it.Right, Round / 4096, 4096);
         colour.B += 2 * (Signed(it.Whip.X, 0.0156f, 32) + 64 * Signed(it.Whip.Y, 0.0078f, 64));
-        colour.A += 32 * (Signed(_drawn.Heave, 0.001f, 128) + 256 * Signed(it.Steer, 0.0125f, 64));
+        int slot = unit + 1; // which one it is, for what it remembers: UnitModels.Alive.cs
+        colour.A += 32 * (Signed(_drawn.Heave, 0.001f, 128) + 256 * Signed(it.Steer, 0.0125f, 64) + 32768 * (slot % 16));
+        pose.R += 8 * (slot / 16);
         pose.G += 2 * Signed(_drawn.Roll, 0.0004f, 512);
         pose.A += 2 * (Signed(_drawn.Pitch, 0.0004f, 512) + 1024 * Signed(_bend, 0.03f, 16));
         return (colour, pose);

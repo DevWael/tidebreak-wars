@@ -113,6 +113,7 @@ public partial class Battle
         UnitType type = Match.World.Types[Now.Type[unit]];
         if (IsGiant(type)) return Giants.Fire(unit, to);
         Recoils(unit, type, to);
+        if (!type.IsBuilding) _alive.Alarm(unit);
         return type.IsBuilding ? _buildings.Fire(unit, type, to, Now.Tick % 2 == 0) : _units.Fire(unit, type, Now.Place[unit], Now.Heading[unit], to, Now.Tick % 2 == 0);
     }
 
