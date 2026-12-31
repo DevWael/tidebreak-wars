@@ -89,7 +89,7 @@ public sealed partial class Builder
         points += Company(_presses && _world.Tick > 10 * Minute && !together ? _pressed[player] - 1 : _pressed[player], _failed[player], together);
         if (_presses) points += Finishing(player, own) + Dying(player);
         for (int ally = 0; ally < _match.Players.Length; ally++) if (IsAlly(ally) && AimOf(ally) == player) { points += Joining(ally, player, own); break; }
-        points += HarbourAppeal(player);
+        points += HarbourAppeal(player) + Mood(player);
         if (player == _rival) points += _world.Tick - _chosenAt < Loyal || Decides ? 250 : 100;
         return points;
     }
