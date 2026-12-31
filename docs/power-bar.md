@@ -22,7 +22,7 @@ The number stays in the row with the money. The card at the mouse has made and u
 
 **What stands still because of it** has one sign, a small red ring with a flash: over each defence without power, on the page of the defences, and beside the time of everything that is made at half speed.
 
-![In Arabic, at night, 3840 x 2160](../design/shots/power-bar-arabic.jpg)
+![In Arabic, at night, 1280 x 720 with the largest letters](../design/shots/power-bar-arabic.jpg)
 
 ## How it is made
 
