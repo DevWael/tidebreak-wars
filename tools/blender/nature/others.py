@@ -221,7 +221,7 @@ def meadow(seed, level, green, dry, count, high, spread, wide, bow=0.75, dead=0.
         foot = np.array([np.cos(a), 0, np.sin(a)]) * spread * rim
         b = a + (r[1] - .5) * 2.2
         out = np.array([np.cos(b), 0, np.sin(b)])
-        bent(plant, foot, out, high * (1.12 - .55 * rim) * (.8 + .4 * r[2]), wide * (.75 + .5 * r[3]), bow * (.45 + .75 * rim) * (.7 + .6 * r[4]), dry if r[5] < dead else green, level, (n + r[5]) / count, (.12, 1.0))
+        bent(plant, foot, out, high * (1.15 - .68 * rim) * (.8 + .4 * r[2]), wide * (.75 + .5 * r[3]), bow * (.45 + .75 * rim) * (.7 + .6 * r[4]), dry if r[5] < dead else green, level, (n + r[5]) / count, (.12, 1.0))
     return plant
 
 
