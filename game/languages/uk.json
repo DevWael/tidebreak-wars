@@ -4478,7 +4478,9 @@
   "READY#person": "ГОТОВО",
   "More money": "Більше грошей",
   "+{0}% money": "+{0}% грошей",
-  "{0} has a match open too": "{0}: теж відкрито матч"
+  "{0} has a match open too": "{0}: теж відкрито матч",
+  "Play alone": "Грати соло",
+  "Friends": "Друзі"
  },
  "photo mode": {
   "Photo mode": "Фоторежим",
