@@ -26,7 +26,7 @@ static const char *folder;
 // ---- small tables from a handle to what is known about it
 typedef struct Item { uint64_t key; void *value; struct Item *next; } Item;
 typedef struct { Item *at[4096]; } Table;
-static Table modules, layouts, passes, images, views, frames, pipelines, buffers;
+static Table modules, passes, images, views, frames, pipelines, buffers;
 static void *find(Table *t, uint64_t key) { for (Item *i = t->at[(key * 0x9E3779B97F4A7C15ull) >> 52]; i; i = i->next) if (i->key == key) return i->value; return NULL; }
 static void keep(Table *t, uint64_t key, void *value) {
     Item **at = &t->at[(key * 0x9E3779B97F4A7C15ull) >> 52];
@@ -128,10 +128,12 @@ static uint32_t *teach(const Module *m, uint32_t slot, int early, const char *en
 
 static int throws_away(const Module *m) { for (size_t i = 5; i < m->words; i += m->code[i] >> 16) { uint32_t op = m->code[i] & 0xffff; if (op == SpvOpKill || op == SpvOpDemoteToHelperInvocation || op == SpvOpTerminateInvocation) return 1; } return 0; }
 
-static uint32_t slot_of(const Module *m, const char *salt, int more) {
+/// tools/costs.py writes a number of its own into each shader of the game, so that one knows it again here.
+static uint32_t number_in(const Module *m) { for (size_t i = 5; i < m->words; i += m->code[i] >> 16) if ((m->code[i] & 0xffff) == SpvOpConstant && (m->code[i] >> 16) == 4 && m->code[i + 3] >= 2003000000u && m->code[i + 3] < 2003010000u) return m->code[i + 3] - 2003000000u; return 0; }
+
+static uint32_t slot_of(const Module *m, int more) {
     uint64_t h = 1469598103934665603ull ^ (more * 7919);
     for (uint32_t i = 0; i < m->words; i++) h = (h ^ m->code[i]) * 1099511628211ull;
-    for (; *salt; salt++) h = (h ^ *salt) * 1099511628211ull;
     h ^= h >> 31;
     return (uint32_t)(h % (SLOTS - 1)) + 1; // the same in each run, so that the store of finished shaders helps
 }
@@ -142,13 +144,13 @@ static VKAPI_ATTR VkResult VKAPI_CALL L_vkCreateShaderModule(VkDevice v, const V
     if (r == VK_SUCCESS) { Module *m = malloc(sizeof *m + c->codeSize); m->words = c->codeSize / 4; memcpy(m->code, c->pCode, c->codeSize); LOCK; keep(&modules, (uint64_t)*out, m); FREE; }
     return r;
 }
-static VkShaderModule taught(VkDevice v, VkPipelineShaderStageCreateInfo *s, const char *name, int kind, int early, int colours, int samples, uint32_t *slot) {
+static VkShaderModule taught(VkDevice v, VkPipelineShaderStageCreateInfo *s, int kind, int early, int colours, int samples, uint32_t *slot) {
     Module *m = NULL;
     LOCK; if (s->module) m = find(&modules, (uint64_t)s->module); FREE;
     Module *own = NULL;
     if (!m) for (const VkBaseInStructure *p = s->pNext; p; p = p->pNext) if (p->sType == VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO) { const VkShaderModuleCreateInfo *c = (const void *)p; own = m = malloc(sizeof *m + c->codeSize); m->words = c->codeSize / 4; memcpy(m->code, c->pCode, c->codeSize); }
     if (!m) return VK_NULL_HANDLE;
-    *slot = slot_of(m, name, kind);
+    *slot = slot_of(m, kind);
     if (s->stage == VK_SHADER_STAGE_FRAGMENT_BIT && !early && !throws_away(m)) early = 1;
     size_t size; uint32_t *code = teach(m, *slot, early, s->pName, &size);
     VkShaderModule made = VK_NULL_HANDLE;
@@ -158,7 +160,7 @@ static VkShaderModule taught(VkDevice v, VkPipelineShaderStageCreateInfo *s, con
         if (go(v, &(VkShaderModuleCreateInfo){VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO, NULL, 0, size, code}, NULL, &made) != VK_SUCCESS) made = VK_NULL_HANDLE;
         free(code);
         About *b = &about[*slot];
-        if (!b->used) { snprintf(b->name, sizeof b->name, "%s%s", name, throws_away(m) ? " !" : ""); b->colours = colours; b->samples = samples; b->used = 1; }
+        if (!b->used) { snprintf(b->name, sizeof b->name, "%u%s", number_in(m), throws_away(m) ? " !" : ""); b->colours = colours; b->samples = samples; b->used = 1; }
     }
     free(own);
     return made;
@@ -167,13 +169,13 @@ static VKAPI_ATTR VkResult VKAPI_CALL L_vkCreateGraphicsPipelines(VkDevice v, Vk
     NEXT(vkCreateGraphicsPipelines); VkResult last = VK_SUCCESS;
     for (uint32_t k = 0; k < n; k++) {
         VkGraphicsPipelineCreateInfo one = c[k]; VkPipelineShaderStageCreateInfo stages[8]; VkShaderModule made[8] = {0}; uint32_t *slot = calloc(4, 4);
-        LOCK; const char *name = find(&layouts, (uint64_t)one.layout); Pass *p = find(&passes, (uint64_t)one.renderPass); FREE;
+        LOCK; Pass *p = find(&passes, (uint64_t)one.renderPass); FREE;
         int colours = one.pColorBlendState ? one.pColorBlendState->attachmentCount : 0, samples = one.pMultisampleState ? one.pMultisampleState->rasterizationSamples : 1;
         int writes = one.pDepthStencilState && one.pDepthStencilState->depthWriteEnable, sees = 0;
         for (int i = 0; i < colours; i++) sees |= one.pColorBlendState->pAttachments[i].blendEnable;
         for (uint32_t i = 0; i < one.stageCount && i < 8; i++) {
             stages[i] = one.pStages[i]; uint32_t s = 0;
-            made[i] = taught(v, &stages[i], name ? name : "?", colours * 100 + samples + sees * 1000 + (p ? p->count * 10000 : 0), colours > 0 || !writes, colours, samples, &s);
+            made[i] = taught(v, &stages[i], colours * 100 + samples + sees * 1000 + (p ? p->count * 10000 : 0), colours > 0 || !writes, colours, samples, &s);
             if (made[i]) { stages[i].module = made[i]; stages[i].pNext = NULL; slot[i < 4 ? i : 3] = s; }
         }
         one.pStages = stages; one.flags &= ~VK_PIPELINE_CREATE_FAIL_ON_PIPELINE_COMPILE_REQUIRED_BIT;
@@ -187,18 +189,14 @@ static VKAPI_ATTR VkResult VKAPI_CALL L_vkCreateComputePipelines(VkDevice v, VkP
     NEXT(vkCreateComputePipelines); VkResult last = VK_SUCCESS;
     for (uint32_t k = 0; k < n; k++) {
         VkComputePipelineCreateInfo one = c[k]; uint32_t *slot = calloc(4, 4);
-        LOCK; const char *name = find(&layouts, (uint64_t)one.layout); FREE;
-        VkShaderModule made = taught(v, &one.stage, name ? name : "?", 7, 0, -1, 1, &slot[0]);
+
+        VkShaderModule made = taught(v, &one.stage, 7, 0, -1, 1, &slot[0]);
         if (made) { one.stage.module = made; one.stage.pNext = NULL; }
         VkResult r = go(v, cache, 1, &one, a, &out[k]); if (r != VK_SUCCESS) last = r;
         if (made) ((PFN_vkDestroyShaderModule)next_device(device, "vkDestroyShaderModule"))(v, made, NULL);
         LOCK; keep(&pipelines, (uint64_t)out[k], slot); FREE;
     }
     return last;
-}
-static VKAPI_ATTR VkResult VKAPI_CALL L_vkSetDebugUtilsObjectNameEXT(VkDevice v, const VkDebugUtilsObjectNameInfoEXT *i) {
-    if (i->pObjectName && (i->objectType == VK_OBJECT_TYPE_PIPELINE_LAYOUT || getenv("LOOKS_NAMES"))) { if (getenv("LOOKS_NAMES")) fprintf(stderr, "NAME %d %s\n", i->objectType, i->pObjectName); if (i->objectType == VK_OBJECT_TYPE_PIPELINE_LAYOUT) { LOCK; keep(&layouts, i->objectHandle, strndup(i->pObjectName, 90)); FREE; } }
-    PFN_vkSetDebugUtilsObjectNameEXT go = (PFN_vkSetDebugUtilsObjectNameEXT)next_device(device, "vkSetDebugUtilsObjectNameEXT"); return go ? go(v, i) : VK_SUCCESS;
 }
 static VKAPI_ATTR VkResult VKAPI_CALL L_vkCreateImage(VkDevice v, const VkImageCreateInfo *c, const VkAllocationCallbacks *a, VkImage *out) {
     NEXT(vkCreateImage); VkResult r = go(v, c, a, out);
@@ -288,7 +286,7 @@ static VKAPI_ATTR VkResult VKAPI_CALL L_vkCreateDevice(VkPhysicalDevice p, const
     VkResult r = ((PFN_vkCreateDevice)inst(dummy, "vkCreateDevice"))(p, c, a, out); device = *out; return r;
 }
 
-#define HOOKS X(vkCreateShaderModule) X(vkCreateGraphicsPipelines) X(vkCreateComputePipelines) X(vkSetDebugUtilsObjectNameEXT) X(vkCreateImage) X(vkCreateImageView) X(vkCreateFramebuffer) X(vkCreateRenderPass) X(vkCreateRenderPass2KHR) \
+#define HOOKS X(vkCreateShaderModule) X(vkCreateGraphicsPipelines) X(vkCreateComputePipelines) X(vkCreateImage) X(vkCreateImageView) X(vkCreateFramebuffer) X(vkCreateRenderPass) X(vkCreateRenderPass2KHR) \
     X(vkBeginCommandBuffer) X(vkCmdBeginDebugUtilsLabelEXT) X(vkCmdEndDebugUtilsLabelEXT) X(vkCmdBeginRenderPass) X(vkCmdBeginRenderPass2KHR) X(vkCmdBindPipeline) X(vkQueuePresentKHR)
 static PFN_vkVoidFunction hook(const char *n) {
 #define X(f) if (!strcmp(n, #f)) return (PFN_vkVoidFunction)L_##f;
@@ -305,7 +303,7 @@ EXPORT VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL looks_instance(VkInstance v, con
     if (!strcmp(n, "vkGetDeviceProcAddr")) return (PFN_vkVoidFunction)looks_device;
     if (!strcmp(n, "vkCreateInstance")) return (PFN_vkVoidFunction)L_vkCreateInstance;
     if (!strcmp(n, "vkCreateDevice")) return (PFN_vkVoidFunction)L_vkCreateDevice;
-    // The names of things (debug utils) are asked of the instance.
+    // The names of the passes (debug utils) are asked of the instance.
     PFN_vkVoidFunction h = hook(n); if (h) return h;
     return next_instance ? next_instance(v, n) : NULL;
 }

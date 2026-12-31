@@ -105,7 +105,7 @@ public partial class Weigh(Main main, string parts) : Node
             System.IO.File.WriteAllText($"{folder}/ask.new", name); // no text
             System.IO.File.Move($"{folder}/ask.new", $"{folder}/ask", true); // no text
             for (int n = 0; n < 20 && !System.IO.File.Exists(answer); n++) await Frames(1);
-            Vector2I size = GetViewport().GetTexture().GetSize() is var s ? new((int)s.X, (int)s.Y) : default;
+            Vector2I size = GetWindow().Size;
             GD.Print($"COSTS {name} {size.X} {size.Y} {string.Join(' ', all)} {Used(RenderingServer.RenderingInfo.TextureMemUsed)} {Used(RenderingServer.RenderingInfo.BufferMemUsed)} {time:F0}"); // no text
             if (Option("shot", "") is { Length: > 0 } shots) GetViewport().GetTexture().GetImage().SavePng($"{shots}/{name}.png"); // no text
         }
