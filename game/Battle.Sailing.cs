@@ -24,12 +24,20 @@ public partial class Battle
     }
 
     /// <summary>A net on floats is never under a wave: each crest lifts it. In m over the still sea.</summary>
-    private float Buoyed(Vector3 place, float level)
+    private float Buoyed(int i, Vector3 place, float level)
     {
-        if (_terrain.Swell is not { } field) return 0.55f;
+        if (_terrain.Swell is not { } field) return 0.55f - Pulled(i);
         (float strong, float late) = field.At(place.X, place.Z, level);
-        return 0.55f + 0.30f * strong * Mathf.Cos((float)(_terrain.Flow - late) / SeaField.Surge * Mathf.Tau);
+        return 0.55f + 0.30f * strong * Mathf.Cos((float)(_terrain.Flow - late) / SeaField.Surge * Mathf.Tau) - Pulled(i);
     }
+
+    /// <summary>What it has caught pulls the net under for a moment. Then it comes up again, too far at first, and rocks. In m.</summary>
+    private float Pulled(int i)
+    {
+        float since = (float)(_clock - _caught.GetValueOrDefault(i, -100));
+        return since is < 0 or > 4 ? 0 : 1.5f * Mathf.Exp(-1.3f * since) * Mathf.Sin(since * 4.2f);
+    }
+    private readonly Dictionary<int, double> _caught = [];
 
     /// <summary>A salvo pushes the ship to the other side. One that lies on the ground stands fast.</summary>
     private void Recoils(int unit, UnitType type, Vector3 to)
