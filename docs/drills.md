@@ -98,7 +98,22 @@ All of it is in `src/Rules/World.Queues.cs` and `Push` in `World.Movement.cs`, a
 
 Three groups of twenty at once, two of them the same way and one against them, each at most 1.3 km in a straight line or two thirds of the map, with the sea coming and going (`drills maps=...`). Six beginnings for each map and unit; where a map has no room for a block of that size there are fewer.
 
-MARCHES
+| Map | Unit | Marches | Silly before | Now | Back and forth before | Now | Free way, s | Took before, s | Now | Lost or never there before | Now |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Storm Coast | halberd | 6 | 113 | **71** | 16.2 | 6.4 | 304 | 396 | 383 | 2 | 0 |
+| Storm Coast | gun-truck | 6 | 102 | **60** | 10.4 | 3.2 | 181 | 283 | 267 | 9 | 2 |
+| Storm Coast | skiff-lancer | 6 | 27 | **14** | 4.6 | 2.5 | 94 | 106 | 102 | 0 | 0 |
+| Storm Coast | riflemen | 6 | 20 | **20** | 0.8 | 0.8 | 364 | 422 | 423 | 0 | 0 |
+| Nile Delta | halberd | 2 | 252 | **85** | 44.7 | 8.1 | 84 | 186 | 152 | 1 | 0 |
+| Nile Delta | gun-truck | 4 | 176 | **84** | 29.3 | 7.9 | 54 | 115 | 100 | 0 | 0 |
+| Nile Delta | skiff-lancer | 6 | 12 | **5** | 2.2 | 0.7 | 30 | 36 | 34 | 0 | 0 |
+| Nile Delta | riflemen | 6 | 16 | **15** | 0.6 | 0.6 | 114 | 154 | 153 | 0 | 0 |
+| Strait of Malacca | halberd | 4 | 42 | **33** | 4.9 | 2.6 | 96 | 135 | 133 | 1 | 0 |
+| Strait of Malacca | gun-truck | 5 | 97 | **59** | 11.1 | 2.2 | 77 | 129 | 124 | 4 | 1 |
+| Strait of Malacca | skiff-lancer | 6 | 34 | **14** | 5.8 | 2.1 | 28 | 38 | 34 | 0 | 0 |
+| Strait of Malacca | riflemen | 6 | 13 | **13** | 0.5 | 0.5 | 114 | 142 | 141 | 0 | 0 |
+
+Together 3891 points before and 2206 now. Of 3780 units 17 drowned or never came before, and 3 now.
 
 Whoever waits on the shore for the ebb does not count as standing. That is why tanks on Storm Coast take so much longer than their free way: they start again together when the way opens, and then they all are there at once.
 
@@ -123,13 +138,13 @@ Together 77 : 72. So no side is stronger for it that one could see; 160 matches 
 
 ## Not reached, not proven
 
-- **Missions move as before.** They are laid out by hand, and with the new rule one for two (`nine4two`) was won in 8 minutes where 9 are the least. So `Match.cs` leaves the rule out there, as it does with other new habits, and in a mission there still is a knot before a bridge. Whoever wants it there has to look at the missions one by one.
 - Sixty tanks still need about twice as long through a gap as they would in one perfect column: who comes from the side has to turn first.
 - Two groups that meet in a gap for one, and large ships in a harbour, still slide through each other for a moment.
 - Twelve large ships that are sent along the flats while the water falls: some of them still lie dry.
-- The jet and the giant are in the drills, but hardly anything was wrong with them and nothing was changed. The jet is only asked whether it comes.
-- The films are seen from above and drawn by a tool. Nobody has looked at it in the game yet, nor on a Mac.
-- The ground is as small as the first maps. On a large map ways are searched in another way (`PathFinder.Far.cs`), and the drills do not see that.
+- Giants touch no friend and nobody touches them: a giant walks through its own army. That is as it was made, and nothing was changed. Two giants of friends can stand one in the other.
+- A hovercraft or a soldier counts a step in the bottom of the sea as a cliff, also deep under water, and drives around it. On the real maps that cuts off nothing (at most 1.2 % of the sea, Strait of Malacca), so it was left.
+- Three of 3780 units still drown on long ways: the sea was quicker than the way back.
+GAMELOOK
 - The silly points are our own measure. Nobody asked players for the weights.
 
 ## The drills
@@ -141,6 +156,7 @@ Together 77 : 72. So no side is stronger for it that one could see; 160 matches 
 | `slope` | 1, 12 | Along the side of a hill |
 | `over` | 1, 12 | Over the hill |
 | `bridge` | 12, 60 | Over a bridge, half of them in each direction |
+| `bridge-one` | 12, 60 | Over a bridge, and nobody comes the other way |
 | `gate` | 12, 60 | Through a gate in a wall of their own |
 | `gap` | 1, 12, 60 | Through a gap of two cells, for ships a strait |
 | `gap-both` | 12 | The same, half of them in each direction |
@@ -149,6 +165,9 @@ Together 77 : 72. So no side is stronger for it that one could see; 160 matches 
 | `built-on` | 12 | Somebody builds where they stand, then they go to the other side of it |
 | `harbour` | 2, 8 | Half of them out of the harbour and half into it |
 | `tide` | 1, 12 | Stands on the flats while the water rises, or a ship while it falls |
+| `ashore` | 1, 12, 60 | From the field into the sea, and on to another place on land. For hovercraft |
+| `ferry` | 4, 12 | Into landing craft, along the shore, out again and up to the field |
+| `sortie` | 1, 12 | From their airfields to one target and back. For jets |
 | `tide-go` | 1, 12 | Is sent along the flats just before the water comes |
 | `edge` | 1, 12 | An enemy who stands just within the range |
 | `beyond` | 1, 12 | Is told to attack one who stands a little out of range |
@@ -164,6 +183,8 @@ Units: a tank, a very large one, a gun truck, a fast one on wheels, a hovercraft
 ```
 dotnet run -c Release --project src/SpeedTest -- drills [drill=gap,bridge] [unit=halberd] [n=12] [top=20] [without=Queues]
 dotnet run -c Release --project src/SpeedTest -- drills drill=bridge unit=halberd n=60 track=/tmp/a.txt
+dotnet run -c Release --project src/SpeedTest -- drills maps="Storm Coast,Nile Delta" [unit=gun-truck] [n=20] [seeds=3] [from=1] [without=Queues]
+dotnet run -c Release --project src/SpeedTest -- ticks pair=Queues minutes=5 seed=7
 tools/drill_film.py /tmp/a.txt film.webp [with=/tmp/b.txt]
 dotnet run -c Release --project src/SpeedTest -- whole 40 Hard new=-32769 old=-98305 from=7000 map="Storm Coast"
 ```

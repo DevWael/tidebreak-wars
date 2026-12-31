@@ -5,10 +5,30 @@ using TidebreakWars.Rules;
 /// The heaviest match we know, half minute by half minute: six rich Admirals, everybody for himself, on the map for eight. A tick has 50 ms, and
 /// the pictures need some of them. ticks [minutes=15] [seed=5] [teams=1v1v1v1v1v1] [over=40] [nospies] [usual] [both]. usual: with the usual money.
 /// both: computers too have the march that closes up and the money by turns, which only people have in the game (docs/arrive-together.md). Nothing else may run beside it.
+/// pair=HABIT [minutes=6] [seed=5]: two of the same match in turns, tick by tick. From that minute on one of them is without the habit of the crews, and the next 300 ticks are compared: what it costs, whatever else the computer does.
 /// Ticks of more than so many ms are named one by one, with their parts, what the collector of memory and the translator took, and the kinds of units that had just come.
 /// </summary>
 internal static class Ticks
 {
+    private static int Pair(Match with, Match without, string habit, int from)
+    {
+        long Time(Match match) { long start = Stopwatch.GetTimestamp(); match.Step(); long took = Stopwatch.GetTimestamp() - start; match.World.Events.Clear(); return took; }
+        while (with.World.Tick < from) { Time(with); Time(without); }
+        without.World.Unlearn(habit);
+        var ms = new List<(double With, double Without)>();
+        for (int n = 0; n < 300; n++)
+        {
+            long a = n % 2 == 0 ? Time(with) : 0, b = Time(without);
+            if (n % 2 == 1) a = Time(with);
+            ms.Add((a * 1000.0 / Stopwatch.Frequency, b * 1000.0 / Stopwatch.Frequency));
+        }
+        // A tick in which the collector of memory or another program came between says nothing.
+        var calm = ms.OrderBy(m => Math.Abs(m.With - m.Without)).Take(270).ToList();
+        double one = calm.Average(m => m.With), two = calm.Average(m => m.Without);
+        Console.WriteLine($"minute {from / 1200.0:F1}, {Enumerable.Range(0, with.World.Count).Count(i => with.World.Alive[i])} and {Enumerable.Range(0, without.World.Count).Count(i => without.World.Alive[i])} units: with {habit} {one:F3} ms, without {two:F3} ms, {(one / two - 1) * 100:+0.0;-0.0} %");
+        return 0;
+    }
+
     public static int Show(string[] words)
     {
         // The game tidies up its memory in small pieces (its project says so). A program can only be told when it begins, and the other tests, with many matches side by side, would be slow with it.
@@ -25,6 +45,7 @@ internal static class Ticks
         string? Said(string name) => words.FirstOrDefault(w => w.StartsWith(name + "="))?[(name.Length + 1)..];
         int until = int.Parse(Said("minutes") ?? "15") * 60 * Tide.TicksPerSecond;
         var match = new Match(MatchSetup.Teams(ulong.Parse(Said("seed") ?? "5"), Map.PracticeEight, Said("teams") ?? "1v1v1v1v1v1", BotLevel.Admiral) with { UnlimitedMoney = !words.Contains("usual") });
+        if (Said("pair") is { } habit) return Pair(match, new Match(match.Setup), habit, until);
         if (words.Contains("nospies")) Builder.WithoutSpies = (_, _) => true;
         var thefts = new HashSet<(int, int)>();
         int spies = 0;
