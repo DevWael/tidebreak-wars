@@ -131,7 +131,7 @@ public partial class Effects : Node3D
         Lights(place, 13 * size, 0.55f, new Color(1.0f, 0.42f, 0.10f) * 0.75f * mild);
         // No two are alike: most rise, some roll away over the ground to one side, some shoot up in a jet that leans. The size and the pace differ too.
         float left = Mathf.Lerp(1, 0.45f, Mathf.SmoothStep(MostHaze * 0.12f, MostHaze * 0.45f, _haze.Alive)); // in a great battle less smoke is left of each
-        float luck = _random.NextSingle(), wide = size * Any(0.84f, 1.22f), slow = Any(0.85f, 1.3f), round = Any(0, Mathf.Tau);
+        float luck = _random.NextSingle(), wide = size * Any(0.84f, 1.22f) * (0.5f + 0.5f * left), slow = Any(0.85f, 1.3f), round = Any(0, Mathf.Tau);
         var side = new Vector3(Mathf.Cos(round), 0, Mathf.Sin(round));
         Blow(place + Vector3.Up * 0.8f, 7.0f * wide, (1.7f + 0.4f * size) * slow, 0.45f * left, 0, Vector3.Up * 2.5f * wide);
         if (luck < 0.24f)

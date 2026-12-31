@@ -152,6 +152,8 @@ public partial class Battle
             else foreach (Vector3 top in (ReadOnlySpan<Vector3>)[new(0, 36, -8.2f), new(-2.75f, 32.2f, -6.2f), new(2.75f, 29.2f, -6.2f)]) _effects.Stack(Giants.PlaceOn(i, top), 1.1f, delta);
         if (giant.Cold) _effects.Vent(new Vector3(place.X, level + 3, place.Z), Vector3.Up * 5, 3.4f, 9, delta);
         if (giant.Shield > 0.03f && Now.Tick - giant.ShieldHit < 16 && Now.Tick > giant.ShieldHit) _domes.Dome(i, new Vector3(place.X, Math.Max(level, place.Y) - 2, place.Z), 27, 0.2f + 0.8f * giant.Shield, true, IsEnemy(i) ? Foreign : Shielded, 2.5f);
+        if (_shieldWas[i] > 0.03f && giant.Shield <= 0.03f && i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i]) ShieldBreaks(place);
+        _shieldWas[i] = giant.Shield;
         // The worse it is, the more places burn.
         Giants.Hurts[i] = HurtLook(i);
         for (int n = 0; n < (int)((1 - Now.Health[i]) * 7); n++) _effects.Burn(Giants.PlaceOn(i, new Vector3(4.5f * Mathf.Sin(n * 2.4f + 1), 1 + 3.6f * n, 4.5f * Mathf.Cos(n * 2.4f + 1))), 0.42f + 0.09f * n, delta, 3.0f + 0.35f * n, who: 900 + 9 * i + n);

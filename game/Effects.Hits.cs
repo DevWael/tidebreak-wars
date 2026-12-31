@@ -93,7 +93,7 @@ public partial class Effects
                 Blow(place, 4.0f * Mathf.Pow(might, 1.35f) + 0.7f, 1.05f, 0.6f, 0, (-way * 3 + Vector3.Up * 3.5f) * might);
                 // The ground jumps under it: pale dust all around its tracks.
                 if (on == Struck.Steel && might > 0.6f && place.Y - Bottom(place) < 4)
-                    for (int n = 0, all = Some((int)(4 + 3 * might)); n < all; n++)
+                    for (int n = 0, all = Some((int)(3 + 2 * might)); n < all; n++)
                     {
                         float angle = (n + _random.NextSingle()) * Mathf.Tau / all;
                         var side = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
@@ -103,7 +103,7 @@ public partial class Effects
                 for (int n = 0, all = Some((int)(11 * might)); n < all; n++) Add(Kind.Spark, place, -way * Any(5, 20) * might + Around(7 * might) + Vector3.Up * Any(3, 10), 0.13f + 0.03f * might, 0, Any(0.25f, 0.65f), n % 3 == 0 ? WhiteHot : Ember);
                 for (int n = 0; n < Some(2); n++) Add(Kind.Chip, place, -way * Any(2, 6) + Around(4) + Vector3.Up * Any(6, 10), 0.26f * might, 0, 1.7f, Iron, 0, Bottom(place) + 0.1f, 0.4f, more: 1.6f);
                 Add(Kind.Light, place, Vector3.Zero, 1.7f * might, 0, 2.0f, new Color(1.5f, 0.42f, 0.06f), 0.1f);
-                for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, place + Around(0.5f), Around(1.8f) + Vector3.Up * 3, 0.75f * might, 2.1f * might, Any(1, 1.9f), Soot with { A = 0.68f }, 0.1f, brake: 2.4f);
+                for (int n = 0; n < Some(2); n++) Add(Kind.Smoke, place + Around(0.5f), Around(1.8f) + Vector3.Up * 3, 0.75f * might, 2.1f * might, Any(1, 1.9f), Soot with { A = 0.68f }, 0.1f, brake: 2.4f);
                 break;
             case Struck.Stone:
                 Glares(Glare.Petals, place, 2.8f * might, Warm * 1.4f);

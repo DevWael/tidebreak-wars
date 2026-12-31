@@ -333,7 +333,7 @@ public partial class Battle
         bool great = it.Scene.Slow && UnitModels.LengthOf(it.Type) > 14;
         Vector3 ahead = it.Scene.Stands.Basis.Z with { Y = 0 };
         if (great && age < way.Bang) { HullBurns(it.Type, heart, ahead.Normalized(), delta); return; }
-        if (age < way.Bang) { _effects.Burn(heart, 0.9f, delta * 3, it.Type.Reach < 2700 ? 0.4f : 0.9f, (way.PlaceOf(way.Heart, age + 0.1f) - heart) * 10); return; }
+        if (age < way.Bang) { _effects.Burn(heart, 0.9f, delta * 3, it.Type.Reach < 2700 ? 0.4f : 0.9f, (way.PlaceOf(way.Heart, age + 0.1f) - heart) * 10, 1 + it.Scene.Seed % 997); return; }
         if (it.Banged) return;
         it.Banged = true;
         bool wet = _terrain.Land.HeightAt(heart.X, heart.Z) < level - 0.3f, tiny = it.Type.Reach < 2700 && !it.Scene.Slow; // a drone, not much larger than a man
