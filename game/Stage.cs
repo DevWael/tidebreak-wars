@@ -137,6 +137,18 @@ public partial class Stage(Main main, string folder) : Node
         // --uses="KIND,PLAYER,X,Z,SECONDS;..." with --powers: powers of commanders that somebody uses, in the order of time.
         var uses = new Queue<string[]>(Option("uses", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(u => u.Split(',')));
         if (Option("earned", "") is { Length: > 0 } earned) battle.Match.GiveBoons(0, earned.ToInt());
+        // --clock=X,Z,ZOOM: no pictures, only how long one takes there, once everything stands. Without a window it is the time of the processor alone.
+        if (Option("clock", "").Split(',') is { Length: 3 } clock)
+        {
+            battle.LookFrom(new Vector2(clock[0].ToFloat(), clock[1].ToFloat()), clock[2].ToFloat(), 0);
+            for (int n = 0; n < 15 * 8; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            var took = new List<double>();
+            int count = DisplayServer.GetName() == "headless" ? 900 : 24;
+            for (int n = 0; n < count; n++) { long from = System.Diagnostics.Stopwatch.GetTimestamp(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); took.Add(System.Diagnostics.Stopwatch.GetElapsedTime(from).TotalMilliseconds); }
+            took.Sort();
+            GD.Print($"CLOCK {took[count / 2]:F2} ms in the middle, {took.Average():F2} on average, {took[count * 9 / 10]:F2} for one in ten");
+            return;
+        }
         foreach (string[] view in Option("at", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(v => v.Split(',')))
         {
             Aims(); // or they choose somebody else
