@@ -754,8 +754,9 @@ def skyguard():
     m.place()
     # The dish between them.
     with m.only(0, 2):
-        m.tube([0, 3.5, -0.45], [0, 4.4, -0.55], 0.20, "gun", 8)
-    m.place(0, 4.50, -0.45, 0, 0.75)
+        m.tube([0, 3.5, 0], [0, 4.5, 0], 0.20, "gun", 8)
+    m.part = 3    # it looks for aircraft all the time, around the middle of the turret
+    m.place(0, 4.50, 0, 0, 0.75)
     bowl = [(1.02, 0.34), (0.98, 0.30), (0.62, 0.10), (0.02, 0.0)]
     ring = lambda r_, h, n: [[r_ * np.cos(t), h, -r_ * np.sin(t)] for t in np.linspace(0, 2 * np.pi, n, endpoint=False)]
     m.sheet([ring(r_, h, 18) for r_, h in bowl], "enamel", True, 60)

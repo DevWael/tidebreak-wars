@@ -1,0 +1,147 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Things that work on buildings: a crane that lifts something, fans, laundry on a line, a lamp on a mast. They move quickly while the building makes
+/// something, now and then while it waits, and stand still without power. Where they stand is in the list below. See docs/working-buildings.md.
+/// </summary>
+public partial class BuildingWork : Node3D
+{
+    private enum What { Crane, Fan, Laundry, Beacon }
+
+    /// <param name="Place">On the model, in m.</param>
+    /// <param name="Turn">Where it looks at rest, in radians.</param>
+    private sealed record Thing(What What, Vector3 Place, float Turn = 0, float Size = 1);
+
+    private static readonly Dictionary<string, Thing[]> Things = new()
+    {
+        ["concord-hq"] = [new(What.Crane, new(10.5f, 1.7f, 8.5f), 2.4f, 0.8f), new(What.Fan, new(-6.9f, 6.2f, -1), Size: 1.1f), new(What.Fan, new(-6.9f, 6.2f, 2), Size: 1.1f), new(What.Beacon, new(9, 13.2f, -9))],
+        ["concord-hangar"] = [new(What.Crane, new(3.6f, 0.4f, -10.8f), 2.0f, 0.85f), new(What.Beacon, new(-2, 7.2f, 9))],
+        ["concord-barracks"] = [new(What.Laundry, new(3, 5.1f, 2.3f)), new(What.Fan, new(2.2f, 5, -1.2f)), new(What.Fan, new(4.4f, 5, -1.2f))],
+        ["concord-navalyard"] = [new(What.Crane, new(10, 2.6f, -4.5f), 3.4f, 1.15f), new(What.Crane, new(-9, 2.6f, 9), 0.6f, 0.85f), new(What.Beacon, new(-13, 15.4f, 0)), new(What.Beacon, new(13, 15.4f, 0))],
+        ["concord-goldworks"] = [new(What.Crane, new(9, 2.9f, -1.2f), 0.4f, 0.8f), new(What.Beacon, new(-9.7f, 13.7f, -7.7f))],
+        ["concord-oilworks"] = [new(What.Beacon, new(-6, 14.9f, -5))],
+        ["concord-radar"] = [new(What.Beacon, new(0, 13.0f, 0))],
+        ["concord-airfield"] = [new(What.Laundry, new(-17, 0.6f, 9), 1.57f, 0.8f)],
+        ["ironward-bastion"] = [new(What.Crane, new(9, 0.6f, 12.6f), 0.9f, 1), new(What.Laundry, new(-9, 10.9f, 8.6f), 0, 0.7f)],
+        ["ironward-furnace"] = [new(What.Fan, new(-3, 6.9f, 0.6f), Size: 1.2f), new(What.Fan, new(3, 6.9f, 0.6f), Size: 1.2f)],
+        ["ironward-hall"] = [new(What.Laundry, new(-6.6f, 4.9f, 1.6f)), new(What.Laundry, new(6.8f, 5.4f, 3), 0, 0.8f)],
+        ["ironward-foundry"] = [new(What.Crane, new(12.6f, 0.6f, 9.2f), 0.9f, 1)],
+        ["ironward-drydock"] = [new(What.Crane, new(9.2f, 3.0f, -5), 3.4f, 1.2f), new(What.Crane, new(9.2f, 3.0f, 9), 0.6f, 0.85f), new(What.Beacon, new(-13, 14.8f, 0)), new(What.Beacon, new(13, 14.8f, 0))],
+        ["ironward-goldworks"] = [new(What.Crane, new(-10.4f, 0.5f, -1.4f), 0.4f, 0.95f)],
+        ["ironward-oilworks"] = [new(What.Fan, new(-3, 7.0f, -4.6f), Size: 1.2f)],
+        ["ironward-techworks"] = [new(What.Crane, new(-7.6f, 7.3f, 1.4f), 0.5f, 0.75f), new(What.Fan, new(7.2f, 7.3f, 3), Size: 1.1f)],
+    };
+
+    private readonly Throng[] _lists;
+    private readonly float[] _pace = new float[Snapshot.Capacity], _done = new float[Snapshot.Capacity]; // of each building: how busy it is, and how much its things have moved
+
+    public BuildingWork(Landscape land)
+    {
+        var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://busy.gdshader") };
+        Aabb field = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600));
+        _lists = [.. Enum.GetValues<What>().Select(w => Throng.Under(this, Shape(w), paint, field, w == What.Beacon ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On))];
+    }
+
+    public void Begin() { foreach (Throng list in _lists) list.Begin(); }
+    public void End() { foreach (Throng list in _lists) list.End(); }
+
+    /// <summary>All things of one building.</summary>
+    /// <param name="where">Where its model stands.</param>
+    /// <param name="colour">Of its side.</param>
+    /// <param name="busy">It makes something.</param>
+    public void Draw(int slot, string model, in Transform3D where, Color colour, bool busy, bool asleep, float delta)
+    {
+        if (!Things.TryGetValue(model, out Thing[]? things)) return;
+        _pace[slot] = Mathf.MoveToward(_pace[slot], asleep ? 0 : busy ? 1 : 0.28f, delta * 0.5f);
+        float done = _done[slot] = (_done[slot] + _pace[slot] * delta) % 7200;
+        for (int n = 0; n < things.Length; n++)
+        {
+            Thing thing = things[n];
+            var at = new Transform3D(where.Basis * new Basis(Vector3.Up, thing.Turn) * Basis.FromScale(Vector3.One * thing.Size), where * thing.Place);
+            Color pose = new(0, 0, 0, asleep ? 0 : 1);
+            if (thing.What == What.Crane) (pose.R, pose.G) = Lift(done / 13 + slot * 0.37f + n * 0.43f);
+            else if (thing.What == What.Fan) pose.B = (done * 5.5f + n) % Mathf.Tau;
+            _lists[(int)thing.What].Put(at, colour, pose);
+        }
+    }
+
+    /// <summary>One round of a crane: down for the load, up, over, down, and back.</summary>
+    /// <returns>Its angle, and how deep the hook hangs in m.</returns>
+    private static (float Angle, float Deep) Lift(float round)
+    {
+        float at = round - Mathf.Floor(round);
+        float over = Mathf.SmoothStep(0.22f, 0.46f, at) - Mathf.SmoothStep(0.72f, 0.96f, at);
+        float deep = Mathf.SmoothStep(0.0f, 0.10f, at) - Mathf.SmoothStep(0.12f, 0.24f, at) + Mathf.SmoothStep(0.46f, 0.57f, at) - Mathf.SmoothStep(0.60f, 0.72f, at);
+        return (over * 1.9f - 0.95f, 0.6f + 2.6f * deep);
+    }
+
+    // ---- Shapes ----
+
+    private static ArrayMesh Shape(What what)
+    {
+        List<Vector3> points = [], normals = [];
+        List<Vector2> stuff = [], parts = [];
+        const int steel = 0, side = 1, wood = 2, cloth = 3, sand = 4, black = 5;
+        void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 d, int of, int part, float top, float low)
+        {
+            Vector3 normal = (c - a).Cross(b - a).Normalized();
+            foreach ((Vector3 at, float hangs) in (ReadOnlySpan<(Vector3, float)>)[(a, top), (b, top), (c, low), (a, top), (c, low), (d, low)]) { points.Add(at); normals.Add(normal); stuff.Add(new Vector2(of, 0)); parts.Add(new Vector2(part, hangs)); }
+        }
+        void Box(Vector3 middle, Vector3 size, int of, int part = 0, Basis? turn = null)
+        {
+            Basis t = turn ?? Basis.Identity;
+            foreach ((Vector3 n, Vector3 u, Vector3 v) in (ReadOnlySpan<(Vector3, Vector3, Vector3)>)[(Vector3.Up, Vector3.Right, Vector3.Forward), (Vector3.Right, Vector3.Forward, Vector3.Up), (Vector3.Left, Vector3.Back, Vector3.Up), (Vector3.Back, Vector3.Right, Vector3.Up), (Vector3.Forward, Vector3.Left, Vector3.Up), (Vector3.Down, Vector3.Right, Vector3.Back)])
+            {
+                Vector3 h = size / 2;
+                Vector3 At(int x, int y) => middle + t * ((n + u * x + v * y) * h);
+                Face(At(-1, 1), At(1, 1), At(1, -1), At(-1, -1), of, part, 0, 0);
+            }
+        }
+        switch (what)
+        {
+            case What.Crane:
+                // A foot, a mast in the colour of the side, a long arm with a weight behind, a rope and a crate.
+                Box(new(0, 0.2f, 0), new(1.5f, 0.4f, 1.5f), steel);
+                Box(new(0, 1.9f, 0), new(0.55f, 3.4f, 0.55f), side);
+                Box(new(0, 3.9f, 0), new(1.1f, 0.9f, 1.2f), side, 1);
+                Box(new(0, 4.0f, 0.62f), new(0.8f, 0.5f, 0.06f), black, 1);
+                Box(new(0, 4.5f, 2.3f), new(0.34f, 0.34f, 6.4f), side, 1, new Basis(Vector3.Right, -0.10f));
+                Box(new(0, 4.1f, -1.5f), new(1.0f, 0.8f, 0.9f), steel, 1);
+                Box(new(0, 5.3f, 0.4f), new(0.14f, 1.9f, 0.14f), steel, 1);
+                foreach (float x in (ReadOnlySpan<float>)[-0.05f, 0.05f]) Face(new(x - 0.05f, 4.7f, 5.1f), new(x + 0.05f, 4.7f, 5.1f), new(x + 0.05f, 4.7f, 5.1f), new(x - 0.05f, 4.7f, 5.1f), black, 3, 0, 1);
+                Box(new(0, 4.15f, 5.1f), new(1.35f, 1.0f, 1.35f), wood, 2);
+                Box(new(0, 4.15f, 5.1f), new(1.42f, 0.16f, 1.42f), steel, 2);
+                break;
+            case What.Fan:
+                for (int n = 0; n < 4; n++) Box(new Basis(Vector3.Up, n * Mathf.Pi / 2) * new Vector3(0, 0.25f, 1.05f), new(2.1f, 0.5f, 0.12f), steel, 0, new Basis(Vector3.Up, n * Mathf.Pi / 2));
+                Box(new(0, 0.06f, 0), new(2, 0.1f, 2), black);
+                for (int n = 0; n < 4; n++) { var turn = new Basis(Vector3.Up, n * Mathf.Pi / 2); Box(turn * new Vector3(0, 0.36f, 0.5f), new(0.42f, 0.05f, 0.84f), steel, 5, turn * new Basis(Vector3.Back, 0.35f)); }
+                Box(new(0, 0.38f, 0), new(0.3f, 0.14f, 0.3f), side, 5);
+                break;
+            case What.Laundry:
+                foreach (float x in (ReadOnlySpan<float>)[-2.9f, 2.9f]) Box(new(x, 1.1f, 0), new(0.12f, 2.2f, 0.12f), wood);
+                Box(new(0, 2.1f, 0), new(5.8f, 0.04f, 0.04f), black);
+                for (int n = 0; n < 6; n++)
+                {
+                    float x = -2.3f + n * 0.92f, wide = n % 3 == 1 ? 0.72f : 0.5f, long_ = n % 3 == 1 ? 1.5f : n % 3 == 0 ? 0.9f : 1.15f;
+                    int of = n == 2 ? side : n % 2 == 0 ? cloth : sand;
+                    for (int s = 0; s < 3; s++) Face(new(x - wide / 2, 2.1f - long_ * s / 3, 0), new(x + wide / 2, 2.1f - long_ * s / 3, 0), new(x + wide / 2, 2.1f - long_ * (s + 1) / 3, 0), new(x - wide / 2, 2.1f - long_ * (s + 1) / 3, 0), of, 4, s / 3f, (s + 1) / 3f);
+                }
+                break;
+            case What.Beacon:
+                Box(new(0, 0.5f, 0), new(0.10f, 1, 0.10f), steel);
+                foreach (float turn in (ReadOnlySpan<float>)[0, Mathf.Pi / 4]) Box(new(0, 1.08f, 0), new(0.20f, 0.26f, 0.20f), black, 6, new Basis(Vector3.Up, turn));
+                Box(new(0, 1.24f, 0), new(0.30f, 0.05f, 0.30f), steel);
+                break;
+        }
+        var data = new Godot.Collections.Array();
+        data.Resize((int)Mesh.ArrayType.Max);
+        (data[(int)Mesh.ArrayType.Vertex], data[(int)Mesh.ArrayType.Normal], data[(int)Mesh.ArrayType.TexUV], data[(int)Mesh.ArrayType.TexUV2]) = (points.ToArray(), normals.ToArray(), stuff.ToArray(), parts.ToArray());
+        var mesh = new ArrayMesh();
+        Handed.Surface(mesh, data);
+        return mesh;
+    }
+}
