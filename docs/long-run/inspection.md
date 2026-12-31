@@ -4,13 +4,14 @@ One tool takes the same pictures of every unit and building, and judges who have
 
 - **Marks:** [pieces.md](pieces.md). **The worst thing of each piece, and what would help most:** [found.md](found.md). **The worst fifty, in the order of the work:** [worst.md](worst.md).
 - **What a sheet looks like:** [first.jpg](first.jpg).
+- **Pages and panels:** [pages.md](pages.md), with the worst fifty first. See below.
 
 ## How to take a sheet
 
 ```sh
 . /opt/tidebreak/env.sh
 tools/inspect.sh FOLDER halberd bastion       # names as in data/game/units.csv
-tools/inspect.sh FOLDER                       # everything: 177 pieces
+tools/inspect.sh FOLDER                       # everything: 175 pieces, about 75 minutes
 tools/inspect.sh FOLDER --missing             # goes on after a stop
 QUIET=1 tools/inspect.sh FOLDER halberd --only=grass     # no build and no import, and only the pictures on grass
 ```
@@ -27,14 +28,106 @@ FOLDER gets one sheet for each piece, and the single pictures in FOLDER/pictures
 | Starts, curve | 0.35 s after it begins to move, and 1.3 s later. Buildings: how they are put up | 4 |
 | At night, night from 205 m, on sand, on snow | Storm Coast, Salt Coast, White Sea. Ships lie in deep water there | 5 |
 | Shot, five moments | 0.05, 0.13, 0.27, 0.5 and 1 s after the first shot, from behind it, with the target. What has no weapon is seen falling instead: 0.1, 0.4, 0.9, 1.8 and 3.5 s | 6, 7 |
-| Half broken | 42% of its health, after 2.5 s | 7 |
+| Half broken | 42% of its health, after 2.5 s. | 7 |
 | In the menu | The picture of its card | 10 |
 
 ## Decided
 
 - **Always the same place and the same light.** The tool looks for the most even open place far from trees, houses and glowing salvage, and it always finds the same one. The camera stands 30 degrees beside the sun. After each piece, craters, tracks and wrecks are taken away.
 - **The coat of its own country,** and the USA and Russia for what everybody has. The companions of a country (dogs, balloons, snow) stay away.
-- **The parts of the walking island are left out** (6): they only stand on the island.
-- **Two programs at once,** not four: each takes 4.3 GB, and with three the computer stopped one of them. What is lost is taken again by itself.
+- **Left out:** the 6 parts of the walking island, which only stand on the island, and the Boar and the Stork on the ground, which are bodies for the rules that nobody sees. A line in [pieces.md](pieces.md) is a question that does not fit, an empty place is not marked yet.
+- **Enough power:** each side has four power plants more, or the big buildings would stand there with their lights off.
+- **A submarine is photographed when it has gone down** to where it lies in a match: only tower and gun are seen. That is what a player sees, so it is what counts.
+- **Two programs at once,** not four: each takes up to 4.3 GB, and with three the computer stopped one of them. What is lost is taken again by itself.
 - **The clock stands still for each picture,** so a slow computer gets the same pictures as a quick one.
 - Aircraft that cannot stand still are photographed in flight; the camera turns with them.
+
+- **A small wreck can stay beside the next piece.** Seen once after the last merge (Sun Chariot after Halberd). It does not belong to the piece.
+
+## The marks
+
+20 judges, each with a clean head, had nine to thirteen sheets, mixed from all kinds. They knew only the questions in [judge.md](judge.md). Each of the first twenty pieces had two judges, all others one.
+
+What the judges wrote is in `docs/long-run/judges`. With a new file there, `tools/inspect_marks.py` writes the three lists again; marks for sound, use, hits and falls stay as they are.
+
+**How often a player sees a piece** is counted: 16 matches of 2 against 2 with computers (Hard, Great Delta, 30 minutes), 64 players. [built.csv](built.csv) has how many one player builds. It is what computers build, on one coast, so ships and heavy tanks may be too low. The six pieces of the brief count full for that reason.
+
+| Question | Mean of 175 | Two judges apart by |
+| --- | --- | --- |
+| 1 From near | 5.9 | 0.6 |
+| 2 From above | 6.1 | 0.5 |
+| 3 Doing nothing | **3.2** | 0.5 |
+| 4 Movement, or being put up | 4.4 | 0.4 |
+| 5 In the world | 4.4 | 0.3 |
+| 6 Shot | 5.6 | 0.8 |
+| 10 In the menu | 7.3 | 0.5 |
+
+Two judges were never more than 2 apart. A difference under 1 therefore says nothing about a single piece.
+
+**What the marks do not say**
+
+- Hits and falls (7), sound (8) and use (9) are not marked. The pictures of falls and of the half broken piece are on the sheets.
+- Movement is judged from two still pictures, so it is only a first mark.
+- The pictures for the marks were taken before the new daylight, grass and ground came in. The marks for "in the world" are the first to look at again.
+- 13 of the 16 counted matches were not finished after 30 minutes, so what is built late counts too little.
+
+## What comes back in many pieces
+
+One repair here helps more than ten single pieces.
+
+| What | Where | What is known |
+| --- | --- | --- |
+| **Nothing moves at rest** | Nearly all, the weakest question by far | The two pictures 4 s apart are the same. Crew in the hatch, a turret that looks around, lamps, fans, aerials |
+| **Buildings come down from the sky, finished** | All buildings, named for about 50 | `BuildingModels.Draw`: 22 m above, in the first moments |
+| **Light at night does not reach what is near** | About 60 | Windows, fires and glowing balls shine, but not on ground and wall |
+| **No snow on roofs, no dust in the desert** | All; named for about 25 | The same picture on grass, sand and snow |
+| **Shots of rifles are drops as big as a man** | Riflemen, Conscripts, Summit Guard, Sky Trooper | Checked in a real fight: the same. A thrown charge of the Wind Rider makes the flash of a rocket |
+| **A flash ends in a straight line at the ground** | About 20, most of them buildings that fall, 0.1 s | The sheet of light is cut by the ground. It needs a soft edge where it meets something |
+| **The body leans, the wheels stay** | 11 with wheels, at the start: Mule, Steppe Raider, Markhor, Cuirassier, Sun Chariot, Gold Runner, Wagon Fort, Lightkeeper, Refractor, Gun Truck, Crossing Rig | `UnitModels.Weight.cs`: up to 11 degrees around a line 1.6 m under the ground. On wheels about half would do |
+| **No line where the hull meets the water** | 17 ships and boats | No foam, no wet edge, and little wake at the start |
+| **The sea at night is white from above** | 8 ships | The road of the moon in `water.gdshader`: right in the middle of the screen, where one looks |
+| **The lamp shines from the air** | About 15 | The cone on the ground begins beside aircraft, and the searchlight of small towers has no lamp |
+
+## The pages and panels
+
+`tools/inspect_pages.py FOLDER [NAME ...]` takes every page and about 70 moments of the battle: English and Arabic at 1920 x 1080, and both at 1280 x 720 with the largest letters, on one sheet. All of them take about two hours. Eight judges with a clean head had about 22 sheets each and the questions in [judge-pages.md](judge-pages.md). What they wrote is in `docs/long-run/judges-pages`, and `tools/inspect_page_marks.py` makes [pages.md](pages.md) of it.
+
+![One sheet: a building is placed while the pointer rests on another one](page-sheet.jpg)
+
+| What comes back | Where | What is known |
+| --- | --- | --- |
+| **The gold light of the guide is missing in Arabic** | All moments with a hint: base, unit, structures, short, allies | Neither the wanted picture, nor the tab, nor the vent on the small map is lit, and the arrow on the land stands beside the vent. In English all four are right. `Guide.Light` seems to draw at the places from before the page is turned round. **Repaired** |
+| **The card of a building lies over the line that says how to place** | place-locked | All four pictures. Seen again by me. **Repaired** |
+| **Words beside the controller are cut** | pad-actions, controls, pad-place | English, largest letters: "Hold: All on th", "Hold: attack-". In Arabic the line at Y is shrunk until nobody can read it. **Repaired** |
+| **The last row of a list is cut through its words** | saves, saves-other, saves-damaged, saves-name, replays, replays-other | Largest letters. Whole rows only, or a soft edge. **Repaired** |
+| **With the largest letters the countdown of a strike becomes "+1"** | late-base-night, late-army-night, shared | The 15 seconds until the bomb are what one must see. **Repaired** |
+| **The top bar lies over the giant and the walking island** | isle-kneels, isle-walks, isle-wakes, late-giant | Largest letters. The camera could look a little higher |
+| **The alarm picture lies over the line of the tide** | late-base-night, isle-heart | It squeezes the word for low water |
+| **Arrows that point the wrong way in Arabic** | home, defeat, rival-lost (play); options, graphics, start-country, record (double arrow); own (undo) | The play sign beside words should point where one reads. Undo and redo are a matter of taste |
+| **The same thing said twice** | rebuild, rebuild-place, rebuild-work, loading-teams and -eight ("You" twice), pad-buttons, sound (chart and sliders), rivals (flags three times), start-survival, start-isle | The weakest question of all |
+| **Large boxes with little in them** | saves-empty, replays-empty, own-all, plan-loading, missions, base (one flag), language | |
+| **The best moment is small** | victory-medal, victory-medals, victory-best | New medals are a tiny row among lines of text |
+| **"Wait for me" when one is ready** | All pages of a guest | Six of eight judges stumbled over it: it reads like "you are not ready". A button that says what one is would do |
+| **One lonely word on the last line** | About 30 pages, most of them what a general says | One rule in the text box could end it: never one word alone |
+| **Tiny words** | Under Quick Match, version and links on the home page, sides in the wave box | The line under Quick Match is cut in Arabic with the largest letters |
+| **On the conquest map nothing says whose turn it is** | coast, coast-stand, coast-news, coast-fallen | The panel also covers the land it speaks of |
+
+**What the marks do not say**
+
+- Movement, sound and the way with keyboard or controller: stills cannot show it.
+- A judge sees a page without having come to it. "What do I do here" is therefore a little too low on pages one reaches with a purpose.
+- "Hook Island" in Arabic is no fault: it is the name a player gave to a coast of his own. "Your first victory" beside "12 wins in a row" comes from the made up numbers of the pictures.
+- Not on sheets: the armoury of the countries, the photo mode, the films, the last page of an evening, and small windows that ask before something is lost.
+- The four pictures of allies from far away have no marks: they show the same panels as those from near.
+
+## Repaired on the way
+
+- **Units, buildings, walls and shots were gone along the eastern 90 m of a large coast** when one looked along the ground, and in a strip in the south. The box in which the engine looks for them ended before the map did (`Landscape.Field`). Found because an extractor was missing in its own picture.
+- **In Arabic the gold light of the guide** lay beside what it meant. The card of the hint is turned round for Arabic, and the light was painted on the canvas that was still turned. The picture, the tab, the vent on the small map and the arrow on the land are right now, and the part `guide` looks at it in Arabic.
+- **The card of a building** no longer covers the line that says how to place: it stands above it.
+- **Words beside the controller** go in two lines where one is too narrow, in every language, and never get smaller than one can read.
+- **Saved matches and replays** end below a whole row at every size of the letters.
+- **The countdown of a strike** keeps its time where there is room for one weapon only: two weapons share the place, the own one above, the first of the enemy below with a red line.
+- **The pictures in the menus** were cut off or too small, because the distance of the camera was chosen for each by hand, and the build menu then cut another third off, above and below. `tools/portraits.sh` now measures the outline of each piece and moves the camera until all of it is in the picture. The pictures are twice as wide as high, `game/PortraitFrames.cs` (written by the tool) knows where the piece stands, and every tile takes the part that shows it whole. A new model needs no numbers. All 191 are taken anew in the coat that is worn on the field. Together they are as large as before, 6.4 MB. The lava of the Casting Pit glows, and the two giants stand before the same evening as all others. After `tools/portraits.sh` the game has to be built once.
+
+![Before and now, as the build menu shows them](menu-pictures.jpg)

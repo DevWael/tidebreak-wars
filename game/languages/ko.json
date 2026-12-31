@@ -577,7 +577,7 @@
   "Twice as fast for 6 seconds": "6초 동안 2배 빨라짐",
   "Hard to find for 10 seconds. Slow and cannot shoot": "10초 동안 잘 들키지 않음. 느리고 공격 불가",
   "Finds hidden submarines and boats within 60 m for 8 seconds": "8초 동안 60m 안의 은폐한 잠수함과 보트를 탐지",
-  "Nobody finds the hacker for 10 seconds": "10초 동안 아무도 해커를 찾지 못함",
+  "Only those close by find the hacker for 10 seconds": "10초 동안 가까이 있는 적만 해커를 발견함",
   "Takes 40% less damage and loads faster for 5 seconds": "5초 동안 받는 피해 -40%, 재장전 빨라짐",
   "Makes 3 copies of units nearby for 25 seconds": "25초 동안 주변 유닛의 분신 3개 생성",
   "Hides all units nearby for 18 seconds": "18초 동안 주변 아군을 모두 숨김",

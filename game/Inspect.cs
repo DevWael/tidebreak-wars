@@ -40,6 +40,15 @@ public partial class Inspect(Main main, string folder) : Node
         _battle.Camera.LookAtFromPosition(from, at);
     }
 
+    /// <summary>From 205 m: what flies stands in the middle too, and not above it.</summary>
+    public override void _Process(double delta)
+    {
+        if (_eye is not { Far: 0 } eye) return;
+        Vector3 at = eye.At(), way = -_battle.Camera.GlobalBasis.Z;
+        if (way.Y < -0.2f) at += way * (at.Y / -way.Y);
+        _battle.LookFrom(new Vector2(at.X, at.Z), High, 0);
+    }
+
     private async Task Frame() => await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     private async Task Wait(float seconds) { for (int n = 0; n < seconds * Fps; n++) await Frame(); }
 
@@ -120,8 +129,12 @@ public partial class Inspect(Main main, string folder) : Node
         string ground = Option("ground", "grass");
         _battle = main.StartMatch(MatchSetup.Bases(3).With("usa", "russia") with { Map = Coasts[ground] }, open: true);
         _battle.HideHud();
+        _battle.SkipTo(20); // what is placed in the very first tick has always been there
         foreach (VentModel vent in _battle.GetChildren().OfType<VentModel>()) vent.Visible = false; // their rings are for players
         GetViewport().Disable3D = true;
+        // Enough power for whatever is shown, or its lamps would be out. Behind the base, where nobody sees them.
+        foreach (byte player in (byte[])[0, 1])
+            for (int n = 0; n < 4; n++) World.Add(World.Types.Find(player == 0 ? "fusion-plant" : "heat-plant"), player, World.Map.Home(player, Mover.Land) + (n % 2 * 20 - 10) + (n / 2 * 20 - 10) * World.Map.Width);
         Vector2 land = Open(ground), sea = Range.Place(World.Map, true, 90, 60);
         GD.Print($"inspect: {ground}, land {land}, sea {sea}, the sun {Mathf.RadToDeg(_battle.Ground.Sun.GlobalRotation.Y):F0} round and {-Mathf.RadToDeg(_battle.Ground.Sun.GlobalRotation.X):F0} up, {Time.GetTicksMsec() / 1000} s");
         foreach (string id in Option("who", "").Split(',', StringSplitOptions.RemoveEmptyEntries))
@@ -154,7 +167,7 @@ public partial class Inspect(Main main, string folder) : Node
         (World.FaceX[one], World.FaceY[one]) = ((int)(ahead_.X * 1000), (int)(ahead_.Z * 1000));
         void See(float yaw, float steep, float wider = 1, float more = 0, float ahead = 0)
         {
-            float far = size / 2 + Near + more, fov = Mathf.RadToDeg(2 * Mathf.Atan(Math.Max(size * 0.62f * 9 / 16, tall * 0.72f) * wider * (still && size > 14 || type.IsGiant ? 1.25f : 1) / far));
+            float far = size / 2 + Near + more, fov = Mathf.RadToDeg(2 * Mathf.Atan(Math.Max(size * 0.62f * 9 / 16, tall * 0.72f) * wider * (type.IsGiant ? 1.5f : still && size > 14 ? 1.25f : 1) / far));
             if (flies)
             {
                 // It goes its own way, so the camera goes with it.
@@ -172,6 +185,8 @@ public partial class Inspect(Main main, string folder) : Node
             _battle.Cameraman = far == 0 ? null : Hold;
             if (far == 0) _battle.LookFrom(new Vector2(at().X, at().Z), High, 0);
         }
+        // So old it is in the time of the rules: on a slow computer they lag behind the pictures.
+        async Task Old(float seconds) { while (World.Tick - World.Born[one] < seconds * Tide.TicksPerSecond) await Frame(); }
         async Task Shot(string name) => await Take($"{type.Id}-{name}");
 
         // The camera stands beside the sun, and its front points past the camera. So the light falls on what one sees, and behind it lies in the shade of the evening.
@@ -180,10 +195,11 @@ public partial class Inspect(Main main, string folder) : Node
         await Frame();
         if (still && ground == "grass")
         {
-            await Wait(0.7f); await Shot("go-1");
-            await Wait(0.9f); await Shot("go-2");
+            await Old(BuildingModels.SpanOf(type) * 0.36f); await Shot("go-1");
+            await Old(BuildingModels.SpanOf(type) * 0.66f); await Shot("go-2");
         }
-        await Wait(still ? 3 : 1.2f);
+        if (still) await Old(7.5f); // it stands and its dust is gone
+        else await Wait(type.Dives > 0 ? 5 : 1.2f); // a submarine first goes down to where it lies
         if (ground != "grass") { await Shot(ground); await Remove(one); return; }
         await Shot("front");
         See(behind, 24); await Frame(); await Shot("behind");
@@ -215,14 +231,16 @@ public partial class Inspect(Main main, string folder) : Node
             }
             await Remove(foe);
         }
-        World.Health[one] = type.Health * 42;
-        See(front, 12); await Wait(2.5f); await Shot("broken");
         Above();
         World.Health[one] = type.Health * 100;
+        Clean(); // the men who fell do not lie beside those who are whole again
         _battle.ForceNight(true);
-        await Wait(0.5f); await Shot("night-high");
+        await Wait(1.5f); await Shot("night-high");
         See(front, 12); await Wait(0.5f); await Shot("night");
         _battle.ForceNight(false);
+        World.Health[one] = type.Health * 42;
+        See(front, 12); await Wait(2.5f); await Shot("broken");
+        World.Health[one] = type.Health * 100;
         if (!still)
         {
             World.Give(new Command(player, OrderKind.Move, CellBy(ahead_ * 26 + aside * 14), -1, [World.IdOf(one)]));

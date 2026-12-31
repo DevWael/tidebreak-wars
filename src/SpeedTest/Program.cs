@@ -11,6 +11,7 @@ using TidebreakWars.Rules;
 //                       all wits of World.Wits.cs against crews without them, each place both ways round. hold: the new ones stand and are attacked. attack: the other way round, fort: they attack turrets
 //   dotnet run -c Release --project src/SpeedTest -- march [units=50] [trips=12] [move] [new=Wit] map="Wadden Sea,Salt Coast"     how an army arrives after a long way: when, how far apart, who is in front, and who is stuck
 //   dotnet run -c Release --project src/SpeedTest -- arrive [units=25] [marches=120] [without=Wit] [old=Wit] [new=Wit] [foe=80] [apart=90] [far=600] [from=1] [threads=4] [sea=LowWater] map="Storm Coast,Great Delta"     an army that is sent far with one order against one that stands there: how far apart it arrives, and whether it wins
+//   dotnet run -c Release --project src/SpeedTest -- drills [drill=gap,bridge] [unit=halberd] [n=12] [top=20] [without=Wit] [track=FILE]     short scenes for every way of moving, the silliest first: docs/drills.md
 //   dotnet run -c Release --project src/SpeedTest -- short     much is ordered and little money comes: when each thing is ready, by who gets the money first
 //   dotnet run -c Release --project src/SpeedTest -- home [matches=6] [level=Easy] [minutes=6] [new=Wit] [story]     what a computer does to a player who gives no orders at all
 //   dotnet run -c Release --project src/SpeedTest -- whole [matches=20] [level] [new=Wit] [old=Wit] [from=1000]     whole matches of two equal computers, the crews of one with all wits, the other's without
@@ -122,6 +123,12 @@ if (mode == "story") return StoryCheck.Run(args[1], parallel, args.Contains("bac
 if (mode == "trailer") return TrailerCheck.Run(args.Length > 1 ? args[1] : "1v1", named ?? "Storm Coast", int.Parse(args.FirstOrDefault(a => a.StartsWith("minutes="))?[8..] ?? "30"), Level(2), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), sea, args);
 if (mode == "music") return MusicCheck.Run(args.Length > 1 ? args[1] : "1v1", named ?? "Storm Coast", int.Parse(args.FirstOrDefault(a => a.StartsWith("minutes="))?[8..] ?? "45"), Level(2), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), sea, day, args);
 if (mode == "harbours") return HarbourCheck.Show(named, Number(1, 6), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), Environment.GetCommandLineArgs().Any(a => a.StartsWith("sea=")) ? sea : null);
+if (mode == "parks") { List<ParkResult> parks = ParkDrill.RunAll(args.FirstOrDefault(a => a.StartsWith("drill="))?[6..].Split(',') is { } some ? d => some.Contains(d) : null, WitsOf("without", Wit.None)); Console.WriteLine(ParkResult.Head); foreach (ParkResult one in parks) Console.WriteLine(one); return 0; }
+if (mode == "duties") { List<DutyResult> duties = OrderDrill.RunAll((d, u) => (args.FirstOrDefault(a => a.StartsWith("order="))?[6..].Split(',').Contains(d) ?? true) && (args.FirstOrDefault(a => a.StartsWith("unit="))?[5..].Split(',').Contains(u) ?? true), WitsOf("without", Wit.None)); Console.WriteLine(DutyResult.Head); foreach (DutyResult one in duties) Console.WriteLine(one); Console.WriteLine($"{duties.Count} orders, silly points {duties.Sum(d => d.Silly):F0}, failed {duties.Sum(d => d.Failed)}, print {duties.OrderBy(r => (r.Order, r.Who)).Aggregate(0UL, (sum, r) => sum * 1099511628211UL ^ r.Print):X16}"); return 0; }
+AbilityDrill.Without = mode == "abilities" ? WitsOf("without", Wit.None) : Wit.None;
+if (mode == "abilities" && args.Contains("played")) return AbilityDrill.Played(Number(2, 10), Number(3, 25));
+if (mode == "abilities") { List<Promise> all = AbilityDrill.RunAll(args.FirstOrDefault(a => a.StartsWith("only="))?[5..]); foreach (Promise one in all) Console.WriteLine(one); Console.WriteLine($"{all.Count} promises, {all.Count(p => !p.Holds)} not kept"); return 0; }
+if (mode == "drills") return DrillShow.Show(args[1..]);
 if (mode == "prints") return Prints.Show(args[1..]);
 if (mode == "ticks") return Ticks.Show(args[1..]);
 if (mode == "rhythm") return Rhythm.Show(args[1..]);

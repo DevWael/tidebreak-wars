@@ -233,7 +233,7 @@ public sealed partial class World
         int cell = _fireAt[i];
         bool stands = cell >= 0 && _firing[i] == 0 && !IsMoving(i) && _goal[i] < 0 && _later[i] < 0 && !_queued[i] && !Near(i, cell, RangeOf(i));
         // The sea lies on every place from which it could shoot. When it leaves one, the unit goes there.
-        if (stands && (Tick + _beat[i]) % 20 == 0 && FiringPlace(i, cell) is >= 0 and var place) { _goal[i] = place; Request(i); return; }
+        if (stands && (Tick + _beat[i]) % 20 == 0 && OwnFiringPlace(i, cell) is >= 0 and var place) { _goal[i] = place; Request(i); return; }
         // With more to do it goes on after a while, or at once when it can never get there.
         if (_plan[i].Count > 0 && (_firing[i] > 0 ? Tick - _firing[i] >= RouteForecast.ForceFireTicks : cell < 0 || stands && (Tick + _beat[i]) % 20 == 0 && FiringPlace(i, cell, ever: true) < 0))
         {
@@ -242,6 +242,8 @@ public sealed partial class World
             return;
         }
         if (cell < 0 || !Near(i, cell, RangeOf(i))) return;
+        // Right at the edge the next friend would push it out again before it can fire: so it goes a little further in.
+        if (IsMoving(i) && _firing[i] == 0 && Has(i, Wit.Obeys) && !Near(i, cell, RangeOf(i) - 2000)) return;
         if (IsMoving(i)) { _path[i].Clear(); _next[i] = 0; _goal[i] = -1; }
         Aim[i] = -1;
         FaceTowards(i, Map.CentreX(cell) - X[i], Map.CentreY(cell) - Y[i]);

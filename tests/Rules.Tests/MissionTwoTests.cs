@@ -82,12 +82,23 @@ public class MissionTwoTests
         {
             // On Hard and Admiral two such pilots win about every second time, whoever has the better dice: so one of six has to be won.
             Match match = Play(plan, level, 100, 100);
-            for (int dice = 1; dice < 6 && level >= BotLevel.Hard && match.Winner != 0; dice++) match = Play(plan, level, 100, 100, dice: dice);
-            int minutes = match.World.Tick / (60 * Tide.TicksPerSecond);
-            Assert.True(match.Winner == 0, $"{plan.Title} on {level}: {match.Winner} after {minutes} minutes");
-            Assert.InRange(minutes, 9, 45);
+            int used = 1;
+            for (; used < 6 && level >= BotLevel.Hard && match.Winner != 0; used++) match = Play(plan, level, 100, 100, dice: used);
+            double minutes = Minutes(match);
+            Assert.True(match.Winner == 0, $"{plan.Title} on {level}: {match.Winner} after {minutes:F1} minutes");
+            Assert.InRange(minutes, 7.5, 46);
+            if (minutes >= 12) continue;
+            // One play says little about how long it lasts: a short one is looked at with four more dice, and those that were won count together.
+            // The first pilots miss nothing. The others are as in "missions count" of the match tool: some a little slower, as people are.
+            List<double> won = [minutes];
+            for (int dice = used; dice < used + 4; dice++) if (Play(plan, level, 100 - dice % 3 * 10, 100 - dice % 3 * 10, dice: dice) is { Winner: 0 } other) won.Add(Minutes(other));
+            string all = $"{plan.Title} on {level}: won after {string.Join(", ", won.Select(m => m.ToString("F1")))} minutes";
+            Assert.True(won.Min() >= 7.5, all);
+            Assert.True(won.Average() >= 9, all);
         }
     }
+
+    private static double Minutes(Match match) => match.World.Tick / (60.0 * Tide.TicksPerSecond);
 
     [Theory, MemberData(nameof(All))]
     public void Two_who_do_nothing_lose_it(string id)

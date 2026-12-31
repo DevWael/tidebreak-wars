@@ -71,6 +71,7 @@ public partial class Effects
     private bool _dark;                  // it is night, so somebody asks for the lights
     private ShaderMaterial _hazePaint = null!, _glowPaint = null!;
     private Landscape _land = null!;
+    private const float AirHigh = 45;     // m over the sea
     private Rect2 _view = new(-10000, -10000, 20000, 20000); // the ground in view, with a rim
     private float _far = 200;            // how far away the camera is
     private float _level;                // of the sea
@@ -155,6 +156,7 @@ public partial class Effects
         else if (kind == Kind.Fire && life < 1.3f) (size, grow) = (size * (near + 1) / 2, grow * (near + 1) / 2);
         // Over the living and in a great battle smoke goes sooner. Where something died it stays.
         if (kind == Kind.Smoke) life *= (1 - 0.35f * Living.At(place)) * Mathf.Lerp(1, 0.7f, Mathf.SmoothStep(MostHaze * 0.15f, MostHaze * 0.6f, _haze.Alive));
+        if (low == Nowhere && kind is (Kind.Light or Kind.Star or Kind.Flash)) low = Bottom(place) - 0.05f; // where it ends softly
         float seed = kind == Kind.Ribbon ? brake : _random.NextSingle();
         (covers ? _haze : _glow).Put(new Transform3D(way, new Vector3(size, grow, life), new Vector3((float)(_clock + wait), (int)kind, fly), place), colour, new Color(seed, low, brake, more), _clock, wait + life);
         if (_dark && _shining.Count < 700 && (kind is Kind.Fire or Kind.Beam or Kind.Bolt or Kind.Star or Kind.Blast or Kind.Flame || kind == Kind.Light && size >= 1.4f && way == Vector3.Zero)) _shining.Add(new Shining(kind, place, way, size, colour, _clock + wait, life));
@@ -186,9 +188,13 @@ public partial class Effects
         {
             Vector2 corner = (n switch { 0 => Vector2.Zero, 1 => Vector2.Right, 2 => Vector2.Down, 3 => Vector2.One, _ => new Vector2(0.5f, 0) }) * size;
             Vector3 from = camera.ProjectRayOrigin(corner), way = camera.ProjectRayNormal(corner);
-            float far = way.Y < -0.05f ? Math.Min(from.Y / -way.Y, 1200) : 1200;
+            float far = way.Y < -0.05f ? Math.Clamp(from.Y / -way.Y, 0, 1200) : 1200; // never behind a camera that is under the ground
             var at = new Vector2(from.X + way.X * far, from.Z + way.Z * far);
             (least, most) = (least.Min(at), most.Max(at));
+            // And the air over it, as high as aircraft fly: they stand in front of ground that is much farther away.
+            float near = way.Y < -0.05f ? Math.Min(Math.Max(0, (from.Y - AirHigh) / -way.Y), far) : 0; // far is less than 0 for a camera under the water
+            var air = new Vector2(from.X + way.X * near, from.Z + way.Z * near);
+            (least, most) = (least.Min(air), most.Max(air));
         }
         const float rim = 45;
         _view = new Rect2(least - Vector2.One * rim, most - least + Vector2.One * 2 * rim);

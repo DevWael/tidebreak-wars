@@ -14,6 +14,9 @@ What was wanted stands in [next/clever.md](next/clever.md). First we looked at w
 | It sees that it has won, and then it does not wait any more ([middle-game.md](middle-game.md)) | 0.27 | a decided match ends sooner |
 | Two friends of Easy and Medium take an enemy each; from Hard on they strike together ([below](#against-a-team-028)) | 0.28 | two against two is not lost by one alone |
 | It places everything that is ready, with ordinary money too | 0.29 | strength on maps with more than two starts |
+| It leaves a place alone for a while where an extractor fell before it had paid for itself | 0.30 | strength |
+| Whoever has clearly won comes over the water too, and does not wait for dry ground ([jobs.md](jobs.md)) | 0.30 | matches end 2.5 minutes sooner |
+| On a large coast a second gun later, of a type that it does not have ([jobs.md](jobs.md)) | 0.30 | one sees more of them; as strong as before |
 
 Each one can be left out by itself (`Thought` in `src/Rules/Builder.Thoughts.cs`), and that is how it was measured: the same matches with and without.
 
@@ -36,13 +39,13 @@ From 50 matches of Admiral against Admiral on Wadden Sea (22), Nile Delta (18), 
 | 11 | Raided extractors, refineries and trucks only, never power | reading the code | Tried, and went out again: no result changed |
 | 12 | Let engineers stand in the fire: helpers at home are 1 to 8 % of all losses | Nile Delta 22, minute 10: 7 Sappers | Tried, and went out again: it lost |
 | 13 | Never drew the enemy away before it came | reading the code | Back in 0.23 (Feints) |
-| 14 | Lost extractors far out: 4 to 10 % of all losses | Nile Delta 61, minute 15: 4 at once | Open |
-| 15 | Two Colossi alone among enemies, for 11,200 | Wadden Sea 9, minute 20 | Open |
-| 16 | 44 Fledglings and 5 Simurghs for 1,500 | Storm Coast 6, minute 37 | Open |
-| 17 | 16 Wrens lost at one place within a minute | Wadden Sea 9, minute 18 | Open |
-| 18 | Five Groundswells lost in the harbour for nothing | Storm Coast 5, minute 36 | Open |
+| 14 | Lost extractors far out: 4 to 10 % of all losses | Nile Delta 61, minute 15: 4 at once | Half of it repaired in 0.30 (Shuns) |
+| 15 | Two Colossi alone among enemies, for 11,200 | Wadden Sea 9, minute 20 | Looked at again: who falls alone among enemies is 8 to 9 % of all losses. Two ways against it were counted before and brought nothing (nobody follows an army alone, do not attack what is stronger). Left as it is |
+| 16 | 44 Fledglings and 5 Simurghs for 1,500 | Storm Coast 6, minute 37 | Mostly a mistake of the tool: Fledglings cost nothing, the Simurgh hatches new ones. It no longer counts them |
+| 17 | 16 Wrens lost at one place within a minute | Wadden Sea 9, minute 18 | The same: Wrens belong to a carrier and cost nothing |
+| 18 | Five Groundswells lost in the harbour for nothing | Storm Coast 5, minute 36 | A losing fleet that goes home together was tried in 0.30, and went out again. Ships that turned back settle in the harbour first now, and a submarine has one leader |
 | 19 | 7,000 lying idle on average through the whole match | Storm Coast 4 | Repaired in 0.29 where a finished building blocked the others (Places) |
-| 20 | Five trucks lost at one base | Great Delta 2, minute 53 | Open |
+| 20 | Five trucks lost at one base | Great Delta 2, minute 53 | Looked at again: all trucks are 0.5 to 0.6 % of all losses on the large coasts. Left as it is |
 
 ## It builds against what it has seen
 
@@ -237,6 +240,19 @@ Hard and Admiral, on maps with more than two starts (`Places` 512). A computer p
 - **It costs no time:** eight Admirals with ordinary money, 25 minutes: 99 % of all ticks under 5.6 ms with it and 6.6 ms without, and no new long ones.
 - **Not counted:** maps with many players and teams, and how the ten countries stand with it.
 
+## Extractors that never pay for themselves (0.30)
+
+Hard and Admiral (`Shuns` 1024, `Builder.Vents.cs`). An extractor pays for itself in two minutes. Of the 90 that fall in a match of two Admirals on Storm Coast or Great Delta, 47 to 51 fell sooner, nearly all of them where one had fallen less than three minutes before: whoever shot the first one still stood there. Besides, one was ordered because some free place was safe, and then it was put on the nearest one, safe or not.
+
+Now a place where one did not pay for itself is left alone for two minutes, and no place is taken where it knows of enemies. Whoever has no extractor at all takes what there is.
+
+| | Storm Coast | Great Delta |
+| --- | --- | --- |
+| Fell before it had paid, a match (10 matches each, Admiral) | 47 before, 26 now | 51 before, 19 now |
+| With it against without it, 120 new matches each | Admiral 57.5 % ± 2.6 | Hard 56.2 % ± 3.4 |
+
+**What it costs:** Admiral against Admiral, both with it, 9 of 120 matches were still open after 60 minutes, and 2 of the same 120 without it (Storm Coast 6 of 80 and 2 of 80, Great Delta 3 of 40 and 0 of 40). They last one to three and a half minutes longer. The weaker side throws less away too, and holds out longer.
+
 ## Tried, and out again
 
 120 matches or more for each number, on Wadden Sea and Nile Delta, Admiral, if nothing else is said.
@@ -257,6 +273,7 @@ Hard and Admiral, on maps with more than two starts (`Places` 512). A computer p
 | **Cover:** who can hit aircraft comes to units under aircraft that they cannot hit (0.27). 25 to 28 % of what an Admiral loses on large coasts falls that way, mostly with nobody near who could help | 100 matches each: Storm Coast 54.5 % and in new matches 44.0 %, Great Delta 51.0 % |
 | The same, and those under aircraft go to meet him | 100 matches each: Storm Coast 46.0 %, Great Delta 58.0 %. Not measured again |
 | Do not come back at once after a lost attack | 47.5 % and 50.0 % |
+| **Hauls:** a fleet that is losing goes back to its harbour together, as groups on land do (0.30) | 120 new matches each: Admiral, Storm Coast 50.0 % ± 2.0; Hard, Great Delta 50.4 % ± 2.4. It saved no ships: 50.1 and 50.3 % of all losses |
 | **Early visits to somebody greedy:** until minute 12 a few quick ones go for the extractors of whoever has many of them and few troops | not needed: see below |
 | Goes against a base with a quarter more than it has seen there; gathers as an Admiral too | were meant to end matches that stayed open with the far start places. With the right ones they end |
 

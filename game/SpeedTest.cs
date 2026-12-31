@@ -250,7 +250,8 @@ public partial class SpeedTest : Node3D
     // ---- The battle ----
 
     // More tanks and soldiers than ships, all in view, around the vent in the middle of the map.
-    private static readonly string[] Kinds = ["halberd", "riflemen", "skiff-lancer", "halberd", "lamplighter", "panther", "missile-team", "skiff-lancer", "steppe-raider", "riflemen"];
+    // --army=ID,ID,...: development only, an army of these.
+    private static readonly string[] Kinds = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--army="))?[7..].Split(',') ?? ["halberd", "riflemen", "skiff-lancer", "halberd", "lamplighter", "panther", "missile-team", "skiff-lancer", "steppe-raider", "riflemen"];
     private const int Houses = 12; // buildings on each side
 
     private readonly int[] _giants = [-1, -1];

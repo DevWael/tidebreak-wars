@@ -55,12 +55,14 @@ public sealed partial class World
             GoToSafety(i, OrderKind.Retreat);
             return;
         }
+        if (LeavesTheShallows(i, cell)) return;
         long dx = X[i] - _checkX[i], dy = Y[i] - _checkY[i];
         bool still = dx * dx + dy * dy < 1000L * 1000;
         _checkX[i] = X[i];
         _checkY[i] = Y[i];
         if (still && !WaitingForTide(i) && !Waits(i) && !HoldsBack(i) && _breach[i] == 0)
         {
+            if (Queues(i)) return; // somebody goes first, and he gets on
             _idle[i]++;
             if (GivesUpLeg(i) || GivesUpAtWall(i)) return;
             if (_idle[i] >= 2 && Has(i, Wit.Slips)) _slip[i] = Tick + SlipsFor;
@@ -73,6 +75,7 @@ public sealed partial class World
         _idle[i] = 0;
         if (Order[i] == OrderKind.Attack || !RouteStillWorks(i)) Request(i);
         FindGate(i);
+        FindNeck(i);
         if (WantsOut(i)) Request(i);
     }
 
@@ -86,6 +89,9 @@ public sealed partial class World
     private readonly int[] _queues;                 // the last tick in which it stood behind somebody who waits for the same water
 
     private readonly bool[] _behind;                // it does so in this tick: written down when all have looked, or it would hang on their numbers
+
+    /// <summary>Whether it stands before water that is still too high for its way, or behind somebody who does.</summary>
+    public bool WaitsAtTheShore(int i) => Waits(i) || IsMoving(i) && Tick < _gate[i] && WaitingForTide(i);
 
     private bool Waits(int i) => Has(i, Wit.Room) && Kind[i] is not (Mover.Foot or Mover.Air) && IsMoving(i) && Map.NeverCloses(Kind[i], CellOf(i)) && (WaitingForTide(i) || HoldsBack(i) || _queues[i] >= Tick - 1 && Tick < _gate[i]);
 
@@ -173,6 +179,7 @@ public sealed partial class World
     {
         // First every unit works out how its neighbours push it, using the positions from the start of the tick.
         FillCrowd();
+        FindHeads();
         for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed && !TypeOf(i).Jet && !TypeOf(i).IsGiant && !OfIsle(i) && _landsAt[i] == 0) { if (_within[i] == 0) Push(i); else (_roomX[i], _roomY[i], _pushX[i], _pushY[i], _slow[i]) = (0, 0, 0, 0, 1000); }
         for (int i = 0; i < Count; i++) if (_behind[i]) { _queues[i] = Tick; _behind[i] = false; }
         for (int i = 0; i < Count; i++)
@@ -309,6 +316,7 @@ public sealed partial class World
     // Those of one bucket stand one behind the other, so that whoever looks for his neighbours does not have to go through all of the memory. Good for one Move.
     private Neighbour[] _crowd = [];
     private int _crowdReach; // the largest of them
+    private readonly List<int> _jets = [];   // those in the air that never stand still: see SlipsAside
     private readonly List<int> _flyers = []; // those that keep away from each other in the air: see Berths
     private readonly int[] _crowdFrom, _crowdTo;
     private int[] _bucketOf = [];
@@ -318,7 +326,13 @@ public sealed partial class World
         if (_crowd.Length < Count) _crowd = new Neighbour[X.Length];
         int at = _crowdReach = 0;
         _flyers.Clear();
-        for (int i = 0; i < Count; i++) if (Kind[i] == Mover.Air && Alive[i] && TypeOf(i) is var flyer && (flyer.Circles > 0 || IsAirborneShip(flyer))) _flyers.Add(i);
+        _jets.Clear();
+        for (int i = 0; i < Count; i++)
+        {
+            if (Kind[i] != Mover.Air || !Alive[i]) continue;
+            UnitType flyer = TypeOf(i);
+            if (flyer.Circles > 0 || IsAirborneShip(flyer)) _flyers.Add(i); else if (flyer.Jet && Air[i] == AirState.Flying) _jets.Add(i);
+        }
         for (int first = 0; first < Count; first++)
         {
             int bucket = _bucketOf[first];
@@ -350,8 +364,11 @@ public sealed partial class World
         bool moving = Drives(i);
         bool slips = moving && Tick < _slip[i], drifts = IsAirborneShip(me);
         bool roomy = KeepsRoom(i) && _idle[i] == 0 && !slips && !drifts;
+        bool polite = moving && !slips && IsPolite(i);
+        (long wayX, long wayY) = polite ? (_headX[i], _headY[i]) : (0, 0);
         _slow[i] = 1000;
         _behind[i] = false;
+        bool queues = Has(i, Wit.Queues), blocked = false;
         for (int cy = top; cy <= bottom; cy++)
             for (int cx = left; cx <= right; cx++)
             {
@@ -376,7 +393,8 @@ public sealed partial class World
                     if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && you.Crushes) continue;
                     if (_idle[i] > 0 && _ward[other] == IdOf(i) + 1) continue; // who escorts him must not hold him up: like infantry it gives way
                     bool otherMoving = Drives(other);
-                    if (moving && otherMoving && square > 0 && !slips && !drifts)
+                    bool orderly = polite && otherMoving && Team[other] == Team[i] && IsPolite(other) && !Meets(i, other), first = orderly && GoesFirst(i, other);
+                    if (moving && otherMoving && square > 0 && !slips && !drifts && !orderly)
                     {
                         // Queue behind a unit that goes the same way, instead of driving into it.
                         long ahead = -(FaceX[i] * dx + FaceY[i] * dy) / Numbers.Sqrt(square);
@@ -393,6 +411,8 @@ public sealed partial class World
                     // Behind one who waits for the same water it waits too: else all of them press onto the one place at the front.
                     if (Tick < _gate[i] && !otherMoving && Team[other] == Team[i] && !up && Waits(other) && Distance(other, _gateAt[i]) < Distance(i, _gateAt[i]) && square < Square(me.Reach + you.Reach + Lane)) _behind[i] = true;
                     long nearest = (long)(radii + Lane) * (radii + Lane), nearX = 0, nearY = 0;
+                    bool settled = queues && Team[other] == Team[i]; // who stands and shoots stays where he is, and the other finds his way around him
+                    int shares = settled ? Math.Min(me.Hull.Length, you.Hull.Length) : 1; // of two friends: side by side all circles of a hull touch, and together they must not push further than it takes: else both bounce
                     foreach (int mine in me.Hull)
                         foreach (int theirs in you.Hull)
                         {
@@ -404,8 +424,10 @@ public sealed partial class World
                             int distance = Math.Max(1, Numbers.Sqrt(gap)), overlap = radii - distance;
                             Overlap += overlap;
                             // Parked units step aside for moving ones.
-                            int share = moving == otherMoving ? overlap / 2 : moving ? overlap / 5 : overlap * 4 / 5;
+                            int share = orderly ? overlap * (first ? HoldsLine : GivesWay) / 100 : moving == otherMoving ? overlap / 2 : settled && Aim[moving ? other : i] >= 0 ? overlap * (moving ? 4 : 1) / 5 : moving ? overlap / 5 : overlap * 4 / 5;
+                            if (shares > 1) share /= shares;
                             if (slips && Team[other] == Team[i]) share = _idle[i] < Wedged ? share / 6 : 0;
+                            blocked |= Team[other] != Team[i];
                             pushX += ox * share / distance;
                             pushY += oy * share / distance;
                             // Step to the right of a unit coming the other way, so two columns can pass.
@@ -413,11 +435,12 @@ public sealed partial class World
                             pushX -= oy * share / distance / 2;
                             pushY += ox * share / distance / 2;
                         }
+                    if (orderly && !first && nearest < (long)(radii + Behind) * (radii + Behind)) LetPass(i, other, wayX, wayY, nearX, nearY, Numbers.Sqrt(nearest), radii);
                     if (friends && nearest < (long)(radii + Lane) * (radii + Lane)) MakeRoom(i, other, moving, nearX, nearY, Numbers.Sqrt(nearest), radii + Lane, ref roomX, ref roomY);
                 }
             }
         TakeRoom(i, moving, roomX, roomY);
-        int limit = drifts ? SpeedOf(i) : SpeedOf(i) * 3 / 2;
+        int limit = drifts ? SpeedOf(i) : SpeedOf(i) * (polite && !blocked ? 60 : 150) / 100; // friends let each other through, an enemy does not
         _pushX[i] = (int)Math.Clamp(pushX, -limit, limit);
         _pushY[i] = (int)Math.Clamp(pushY, -limit, limit);
     }

@@ -52,7 +52,7 @@ public partial class Terrain : Node3D
             Compositor = new Compositor { CompositorEffects = [_paper] },
             Environment = _air = new Godot.Environment
             {
-                BackgroundMode = Godot.Environment.BGMode.Sky,
+                BackgroundMode = Godot.Environment.BGMode.Sky, BackgroundColor = new Color(look.SkyHorizon),
                 Sky = new Sky
                 {
                     RadianceSize = Sky.RadianceSizeEnum.Size128, ProcessMode = Sky.ProcessModeEnum.Quality,
@@ -75,6 +75,7 @@ public partial class Terrain : Node3D
         // The sea reaches further than the ground, to beyond what the camera can see.
         AddChild(_surface = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(Land.MapWide + 2360, Land.MapHigh + 2424), Material = _water }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         if (!Telling.Began("--bare")) AddChild(Scenery = LoadClock.Of("trees, rocks and houses", () => new Scenery(Land, LifeView.Lives(map))));
+        if (Scenery != null) AddChild(LoadClock.Of("fields and small things", () => new LandView(this)));
         AddChild(Pages = new GroundPages(this, _ground));
         AddChild(Around = LoadClock.Of("light from around", () => new GroundLight(Land, Scenery, Mathf.DegToRad(look.Sun?[1] ?? -92))));
         if (Scenery != null)
@@ -92,6 +93,7 @@ public partial class Terrain : Node3D
         Hdr.Changed += SetTone;
         SetTone();
         SetQuality();
+        RenderingServer.FramePreDraw += LeaveOutSky;
     }
 
     private static Terrain? _newest;    // after a jump in a replay the new battle comes before the old one goes
@@ -100,6 +102,7 @@ public partial class Terrain : Node3D
 
     public override void _ExitTree()
     {
+        RenderingServer.FramePreDraw -= LeaveOutSky;
         Video.Changed -= SetQuality;
         Hdr.Changed -= SetTone;
         Hdr.Calm(false);
@@ -233,16 +236,15 @@ public partial class Terrain : Node3D
     {
         int wide = Land.Wide, high = Land.High;
         Texture2D shapes = _shapes = Land.ShapePicture();
-        var foam = Ahead.Load<Texture2D>("res://assets/terrain/foam.webp");
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
         {
             part.Tell("shape_map", shapes);
             part.Tell("trails", Trails.Texture);
             part.Tell("trails_across", Trails.Across);
-            part.Tell("foam_map", foam);
             part.Tell("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, wide, high));
             part.Tell("map_size", new Vector2(Land.MapWide, Land.MapHigh));
         }
+        _ground.Tell("foam_map", Ahead.Load<Texture2D>("res://assets/terrain/sea_light.webp")); // the light on the floor of the sea is all that it takes from there
         _ground.Tell("land_colour", Land.ColourPicture());
         _ground.Tell("form_map", Land.FormPicture());
         for (int n = 0; n < 2; n++) _ground.Tell($"share_{n}", Land.SharePictures()[n]);
@@ -252,13 +254,14 @@ public partial class Terrain : Node3D
         float[] tint = Land.Air.Water ?? [1, 1, 1];
         _water.Tell("tint", new Vector3(tint[0], tint[1], tint[2]));
         RenderingServer.GlobalShaderParameterSet(Telling.Name("snow_cover"), Land.Air.Snow);
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("dust_cover"), Land.Id switch { "salt-coast" => 0.60f, "nile-delta" => 0.42f, _ => 0f }); // the dust of the desert on roofs
         if (Land.Ice != null)
         {
             _water.Tell("freezes", true);
             _water.Tell("ice_map", Handed.Texture(Image.CreateFromData(wide, high, false, Image.Format.R8, Land.Ice)));
             _water.Tell("floes", Ahead.Load<Texture2D>("res://assets/terrain/floes.webp"));
         }
-        _water.Tell("waves", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
+        TeachWaves(_water);
     }
 
     private void AddGround()

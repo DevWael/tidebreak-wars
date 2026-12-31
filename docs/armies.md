@@ -35,7 +35,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Weak against: All enemies.
   - Sea: Can swim, but slowly.
 - **Hacker.** Switches off an enemy building for 15 seconds, from 75 m away. Turrets stop shooting. No weapon.
-  - F, Cover Tracks: Nobody finds the hacker for 10 seconds.
+  - F, Cover Tracks: Only those close by find the hacker for 10 seconds.
   - Strong against: Turrets, power plants, extractors.
   - Weak against: All enemies.
   - Sea: Can swim, but cannot hack in the water.
@@ -309,7 +309,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Weak against: All enemies.
   - Sea: Can swim, but slowly.
 - **Codebreaker.** Switches off an enemy building for 15 seconds, from 75 m away. Turrets stop shooting. No weapon.
-  - F, Cover Tracks: Nobody finds the hacker for 10 seconds.
+  - F, Cover Tracks: Only those close by find the hacker for 10 seconds.
   - Strong against: Turrets, power plants, extractors.
   - Weak against: All enemies.
   - Sea: Can swim, but cannot hack in the water.
@@ -761,8 +761,8 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Steppe Raider** | 640 | 9 s | 385 light | 14.5 m/s | 105 m | War Hangar | — |
 | **Windmill Coil** | 900 | 17 s | 1,200 heavy | — | 110 m | Harbour Command | Barracks |
-| **Wind Rider** | 380 | 10 s | 500 infantry | 9.5 m/s | 90 m | Barracks | — |
-| **Wagon Fort** | 700 | 12 s | 950 light | 7.6 m/s | 80 m | War Hangar | — |
+| **Wind Rider** | 380 | 10 s | 620 infantry | 9.5 m/s | 90 m | Barracks | — |
+| **Wagon Fort** | 650 | 12 s | 1,200 light | 7.6 m/s | 80 m | War Hangar | Radar Uplink |
 | **Stork** | 750 | 13 s | 420 air | 13 m/s | 90 m | Airfield | — |
 | **Hearthlight** | 1,150 | 20 s | 1,500 hull | 6.8 m/s | 110 m | Naval Yard | Radar Uplink |
 

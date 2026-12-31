@@ -47,23 +47,6 @@ public partial class Effects
     /// <summary>An aircraft is hit for the last time.</summary>
     public void Downed(Vector3 place) => Boom(Dress.Soviet, Struck.Air, place, Vector3.Zero, 0.9f, false);
 
-    /// <summary>A bullet.</summary>
-    private void Pock(Struck on, Vector3 place, Vector3 way, in Dress dress)
-    {
-        Vector3 at = place + Around(on is Struck.Ground or Struck.Water or Struck.WetSand ? 1 : 0.8f);
-        switch (on)
-        {
-            case Struck.Steel or Struck.Air:
-                Glares(Glare.Splinters, at, 1.0f, Ember, life: 0.07f);
-                for (int n = 0; n < Some(3); n++) Add(Kind.Spark, at, -way * Any(2, 6) + Around(4) + Vector3.Up * 2, 0.06f, 0, Any(0.15f, 0.35f), Ember);
-                break;
-            case Struck.Water: Add(Kind.Spray, at with { Y = _level }, Vector3.Up * Any(3, 4.5f), 0.32f, 0.5f, 0.5f, Foam); break;
-            case Struck.Stone: Add(Kind.Smoke, at, -way * 2 + Vector3.Up, 0.3f, 1, 0.5f, Plaster with { A = 0.6f }); break;
-            // People: only dust. No blood in this game.
-            default: Add(Kind.Smoke, at, Vector3.Up * 3 - way, 0.9f, 2.6f, 0.9f, DustOf(at).Lerp(Colors.White, 0.35f) with { A = 0.8f }); Add(Kind.Chip, at, Around(2) + Vector3.Up * 4, 0.10f, 0, 0.8f, Clod, 0, Bottom(at) + 0.05f, 0.3f, more: 1.2f); break;
-        }
-    }
-
     /// <summary>A small shell: a spark of fire and a puff, and nothing that stays.</summary>
     private void Pop(Struck on, Vector3 place, Vector3 way, in Dress dress, float might)
     {

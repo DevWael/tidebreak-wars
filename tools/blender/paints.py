@@ -3,6 +3,8 @@ corners and shade of the dense shape, and wear off where a hand or a boot would 
 import numpy as np
 
 import shapes
+import wear
+from kit import MADE
 from make_models import Spot, lines, noise, smooth
 
 BARE = dict(gun=0.5, bolt=0.6, steel=0.5, dark=0.4, brass=0.4, blade=0.2)    # how much brighter an edge gets
@@ -163,14 +165,18 @@ def cover(model, data, far, larger, density):
                 strong = (mark["picture"][i, j] * inside * mark["strong"] * (1 if mark.get("whole") else smooth(0.25, 0.40, noise(s.P, 0.12, 8))))[:, None]
                 rgb = rgb * (1 - strong) + mark["colour"] * strong
         lit = glow > 0.1
+        painted = model.told and name not in MADE
+        if painted:
+            wall = 1 - np.abs(s.N[1])
+            rgb = rgb * (1 + 0.07 * (np.random.default_rng(int(patch[mine[0]]) * 7 + 1).random() - 0.5))    # no two plates come from the same pot
         # Edges catch the light and lose their paint first; corners keep the dirt.
         edge, corner = smooth(0.10, 0.50, s.rim), smooth(0.12, 0.62, s.deep)
         if name not in SOFT:
             grain = noise(s.P, 0.14, 5)
             touched = edge * (0.45 + 0.55 * smooth(0.36, 0.60, grain))
-            light = BARE.get(name, 0.22) * np.where(away[mine], 1.35, 1.0)
+            light = (0.10 if painted else BARE.get(name, 0.22)) * np.where(away[mine], 1.35, 1.0)
             rgb = rgb * (1 + light * touched)[:, None]
-            chips = smooth(0.35, 0.75, s.rim) * smooth(0.60, 0.68, noise(s.P, 0.09, 15)) * (0.5 if name in BARE else 0.75) * ~away[mine]
+            chips = ~painted * smooth(0.35, 0.75, s.rim) * smooth(0.60, 0.68, noise(s.P, 0.09, 15)) * (0.5 if name in BARE else 0.75) * ~away[mine]
             rgb = rgb * (1 - chips[:, None]) + np.array([0.42, 0.43, 0.44]) * chips[:, None]
             metal, rough = np.maximum(metal, 0.6 * chips), rough - 0.12 * touched
         dirt = corner * (0.55 + 0.45 * noise(s.P, 0.3, 29)) * ~lit
@@ -180,6 +186,24 @@ def cover(model, data, far, larger, density):
         rgb = rgb * np.where(lit, 1.0, soft)[:, None]
         if name in PAINTED:    # the shader knows paint by its brightness
             rgb = np.maximum(rgb, 0.33) if name != "gap" else rgb
+        if painted:
+            # Rust runs down from what is screwed on and from the upper edge, soot and oil gather in corners.
+            below = smooth(1.1, 0.0, s.high - s.b) * 0.8 + 0.2
+            more = getattr(model, "weary", 1.0)
+            streak = smooth(0.60 - 0.05 * (more - 1), 0.74, noise(s.P * [1, 0.05, 1], 0.075, 171)) * smooth(0.45, 0.62, noise(s.P * [1, 0.4, 1], 0.7, 172)) * wall * below * ~lit
+            seep = smooth(0.30, 0.80, s.deep) * smooth(0.46, 0.66, noise(s.P, 0.22, 173)) * ~lit
+            # Grey water runs over all of it, and what lies flat keeps rings where puddles dried.
+            grey = 0.24 * more * smooth(0.48, 0.70, noise(s.P * [1, 0.07, 1], 0.13, 177)) * wall * (0.35 + 0.65 * below) + 0.17 * smooth(0.50, 0.72, noise(s.P, 0.9, 178)) + 0.16 * smooth(0.05, 0.0, np.abs(noise(s.P, 0.7, 179) - 0.52)) * (1 - wall)
+            rgb = rgb * (1 - grey * ~lit * (0.6 if name == "team" else 1.0))[:, None] * (1 - grey[:, None] * np.array([0.0, 0.05, 0.12]))
+            rgb = rgb * (1 - 0.52 * streak)[:, None] + np.array([0.30, 0.170, 0.085]) * (0.52 * streak)[:, None]
+            rgb = rgb * (1 - 0.55 * seep)[:, None] + np.array([0.21, 0.120, 0.062]) * (0.55 * seep)[:, None]
+            weary = getattr(model, "weary", 1.0)    # large clean plates ask for more
+            worn = weary * 0.95 * smooth(0.05 / weary, 0.42 / weary, s.rim) * (0.40 + 0.60 * smooth(0.38, 0.62, noise(s.P, 0.24, 174))) + 0.26 * weary * smooth(0.50 - 0.06 * (weary - 1), 0.70, noise(s.P, 0.8, 175)) + 0.55 * (weary - 1) * smooth(0.60, 0.72, noise(s.P * [6, 6, 0.5], 0.5, 180))
+            for spot, radius, much in model.trodden:
+                worn = worn + much * smooth(1.0, 0.25, np.linalg.norm(s.P / larger - spot, axis=1) / radius + 0.5 * (noise(s.P, 0.16, 176) - 0.5))
+            metal = np.clip(worn, 0, 1)
+        elif getattr(model, "worn", None):    # wear.py: only for models that ask for it
+            rgb, rough, metal = wear.put_on(model, s, name, rgb, rough, metal, lit, name in SOFT)
         colour[mine] = rgb
         rest[mine], bump[mine] = np.stack([rough, metal, glow], 1), lift
     side = len(known)

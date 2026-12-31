@@ -36,7 +36,8 @@ public sealed partial class World
             int[] idle = [.. units.Where(i => Order[i] == OrderKind.None && _plan[i].Count == 0 && !HasStanding(i) && !IsAwaited(i))];
             int pace = command.CellEnd < 0 ? 0 : units.Min(SpeedOf);
             foreach (int i in units) _mendFrom[i] = 0;
-            foreach (IGrouping<int, int> group in units.GroupBy(i => command.CellEnd < 0 ? 0 : Type[i]))
+            if (command.CellEnd >= 0) units = AlongTheLine(units, command.Cell, command.CellEnd);
+            foreach (IGrouping<int, int> group in units.GroupBy(i => command.CellEnd < 0 || Has(i, Wit.Obeys) ? 0 : Type[i]))
             {
                 int[] all = [.. group];
                 for (int n = 0; n < all.Length; n++)
@@ -87,7 +88,8 @@ public sealed partial class World
                 foreach (int i in units) { Halt(i); Order[i] = OrderKind.AwaitTide; _until[i] = command.Cell; }
                 break;
             default:
-                foreach (IGrouping<int, int> group in units.GroupBy(i => Type[i])) Send([.. group], command.Kind, command.CellEnd < 0 && command.Kind == OrderKind.AttackMove ? PlaceOfRank(units, group.First(), command.Cell) : command.Cell, command.CellEnd);
+                if (command.CellEnd >= 0) units = AlongTheLine(units, command.Cell, command.CellEnd);
+                foreach (IGrouping<int, int> group in units.GroupBy(i => command.CellEnd >= 0 && Has(i, Wit.Obeys) ? 0 : Type[i])) Send([.. group], command.Kind, command.CellEnd < 0 && command.Kind == OrderKind.AttackMove ? PlaceOfRank(units, group.First(), command.Cell) : command.Cell, command.CellEnd);
                 if (command.Kind == OrderKind.AttackMove) Band(units, command.Cell);
                 if (command.Kind is OrderKind.Move or OrderKind.AttackMove) Spread(units, command.Cell);
                 if (command.CellEnd < 0) break;
@@ -145,7 +147,7 @@ public sealed partial class World
         if (Near(i, cell, RangeOf(i))) return;
         if (_ownLock[i]) Unlock(i);
         if (TypeOf(i).Jet) { Become(i, Air[i] == AirState.Landed ? AirState.Landed : AirState.Flying); return; }
-        int place = FiringPlace(i, cell);
+        int place = OwnFiringPlace(i, cell);
         if (place < 0) return;
         _goal[i] = place;
         Request(i);
@@ -173,6 +175,7 @@ public sealed partial class World
         {
             if (IsGiant(i) && !HasMight(i)) return;
             if (IsSwimming(i) || _landsAt[i] != 0 || IsCopy(i) || ability.Effect == Effect.Dive && !IsDeep(CellOf(i), Tick)) return;
+            if (IsWasted(i)) return;
             if (ability.Effect == Effect.Raise && !RaiseBuilding(i)) return; // no ground for it here
             if (ability.Effect == Effect.LetGo) { if (!Carries(i)) return; Drop(i); }
             if (ability.Effect == Effect.Crate) DropCrate(i, ability);
@@ -251,6 +254,14 @@ public sealed partial class World
         NextWaypoint(i);
     }
 
+    /// <summary>In the order in which they stand along a line already, so that nobody crosses the way of another. All kinds share one line.</summary>
+    private int[] AlongTheLine(int[] units, int start, int end)
+    {
+        if (!Has(units[0], Wit.Obeys)) return units;
+        long dx = Map.CentreX(end) - Map.CentreX(start), dy = Map.CentreY(end) - Map.CentreY(start);
+        return [.. units.OrderBy(i => X[i] * dx + Y[i] * dy).ThenBy(IdOf)];
+    }
+
     /// <summary>The place of one unit on a line between two places.</summary>
     private int OnLine(int count, int n, int start, int end)
     {
@@ -287,6 +298,12 @@ public sealed partial class World
     private void Send(int[] units, OrderKind order, int target, int end)
     {
         if (target < 0) return;
+        // On an attack the first ones do not drive on past the goal to make room: there they would meet the enemy alone.
+        if (end < 0 && order != OrderKind.AttackMove && FarthestFirst(units, target) is { } places)
+        {
+            for (int n = 0; n < units.Length; n++) Go(places[n].Unit, order, places[n].Cell);
+            return;
+        }
         for (int n = 0; n < units.Length; n++)
         {
             Go(units[n], order, end >= 0 ? OnLine(units.Length, n, target, end) : Slot(units, n, target));
@@ -309,7 +326,7 @@ public sealed partial class World
     {
         Unlock(i);
         Order[i] = OrderKind.None;
-        if (home >= 0 && Kind[i] is (Mover.Land or Mover.Foot or Mover.Ship) && Map.NeverCloses(Map.Shore(Kind[i]), CellOf(i))) Go(i, OrderKind.Retreat, home);
+        if (home >= 0 && (Kind[i] is Mover.Land or Mover.Foot or Mover.Ship || Kind[i] == Mover.Hover && Has(i, Wit.Obeys)) && Map.NeverCloses(Map.Shore(Kind[i]), CellOf(i))) Go(i, OrderKind.Retreat, home);
         if (Order[i] == OrderKind.None) GoToSafety(i, OrderKind.Retreat);
     }
 
@@ -333,11 +350,30 @@ public sealed partial class World
         Unlock(i);
         bool seen = Shows(i, _target[i]);
         if (!seen && WaitsForLight(i)) { _path[i].Clear(); (_next[i], _goal[i]) = (0, -1); return; }
-        int there = KnownPlace(i, _target[i]), place = seen ? WorksAtWalls(i, _target[i]) ? WorkPlace(i, _target[i]) : FiringPlace(i, there, reach: ReachAt(i, _target[i])) : FreePlace(i, Player[i], Kind[i], there, Map.Region(Kind[i], CellOf(i)));
+        int there = KnownPlace(i, _target[i]), place = seen ? WorksAtWalls(i, _target[i]) ? WorkPlace(i, _target[i]) : PlaceInReach(i, there) : FreePlace(i, Player[i], Kind[i], there, Map.Region(Kind[i], CellOf(i)));
         // Out of sight it goes to where the target was last seen. When it is as near as it can get, it gives up.
         if (place < 0 || !seen && Near(i, place, 4000)) { _target[i] = -1; return; }
         _goal[i] = place;
         Request(i);
+    }
+
+    /// <summary>From where it reaches its target. In a crowd each takes a place of its own, or the last ones would stand behind the others and never shoot.</summary>
+    private int PlaceInReach(int i, int there)
+    {
+        int reach = ReachAt(i, _target[i]);
+        if (TypeOf(i).Repairs && Kind[i] != Mover.Air && Has(i, Wit.Obeys) && Team[_target[i]] == Team[i] && MendPlace(i, _target[i]) is >= 0 and var beside) return beside;
+        return OwnFiringPlace(i, there, reach);
+    }
+
+    /// <summary>A place from where it reaches another one, and where nobody of its side stands or is going to stand. Without such a place the nearest one.</summary>
+    private int OwnFiringPlace(int i, int cell, int reach = 0)
+    {
+        if (Kind[i] == Mover.Air || IsGiant(i) || !Has(i, Wit.Obeys)) return FiringPlace(i, cell, reach: reach);
+        int own = FiringPlace(i, cell, reach: reach, free: true);
+        if (own < 0) return FiringPlace(i, cell, reach: reach);
+        Release(i);
+        Reserve(i, own, 20 * Tide.TicksPerSecond);
+        return own;
     }
 
     /// <summary>How near a unit has to be to what it was sent to, in mm.</summary>
@@ -360,9 +396,12 @@ public sealed partial class World
         int best = -1;
         reach = Math.Max(2, (reach > 0 ? reach : RangeOf(i) * 8 / 10) / Map.CellSize);
         long nearest = long.MaxValue;
-        for (int y = Math.Max(0, cy - reach); y <= Math.Min(Map.Height - 1, cy + reach); y += 2)
-            for (int x = Math.Max(0, cx - reach); x <= Math.Min(Map.Width - 1, cx + reach); x += 2)
+        int turn = IsTurned(i) && Has(i, Wit.Obeys) ? -1 : 1; // of two places that are equally near each side takes the mirrored one
+        for (int down = -reach; down <= reach; down += 2)
+            for (int across = -reach; across <= reach; across += 2)
             {
+                (int x, int y) = (cx + turn * across, cy + turn * down);
+                if ((uint)x >= Map.Width || (uint)y >= Map.Height) continue;
                 int cell = y * Map.Width + x;
                 if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > reach * reach || Map.Region(kind, cell) != region) continue;
                 if ((ever ? !Map.EverOpen(kind, cell) : Map.IsClosed(Map.Shore(kind), cell, Tick)) || !Map.CanPark(kind, cell) || Distance(i, cell) >= nearest) continue;
@@ -642,7 +681,7 @@ public sealed partial class World
         int start = CellOf(i), team = Team[i];
         Mover kind = Kind[i];
         List<PathFinder.Stop> path = _path[i];
-        _next[i] = 0;
+        _next[i] = _neckSeen[i] = 0;
         if (!found && kind == Mover.Ship && Map.IsClosed(kind, start, Tick) && _step[i] < 0 && _goal[i] >= 0)
         {
             // Aground: the order waits for the water.
@@ -665,6 +704,7 @@ public sealed partial class World
             return;
         }
         if (Refuses(i, found, finder)) return;
+        if (!found && KeepsOrder(i, start)) { path.Clear(); WaitsInSafety(i); return; }
         if (found && _cautious[i] && IsTrap(team, Type[i], _goal[i], Tick + finder.Duration)) { found = false; path.Clear(); }
         if (found && finder.WaitsInTheOpen && !Map.IsSafe(team, kind, start))
         {
@@ -684,6 +724,7 @@ public sealed partial class World
             if (Has(i, Wit.Shelters)) WaitInShelter(team, Type[i], TravelSpeed(i), start, Tick, path);
             if (Has(i, Wit.LeavesFire)) LeaveFire(i, path);
             Shorten(i);
+            FindNeck(i);
         }
     }
 }

@@ -98,7 +98,7 @@ exo-ranger,Exo Ranger,usa,warrior,foot,infantry,,exo-ranger,shoulder-cannon,,fig
 blade-dancer,Blade Dancer,france,warrior,foot,infantry,lunge,blade-dancer,light-blade,,,500,760,5400,314,75,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
 shield-bearer,Shield Bearer,germany,warrior,foot,infantry,,shield-bearer,riot-gun,,figures=2 screen=13 screens=65 stout,440,620,3600,314,65,1500,0,1900,0,0,0,infantry,11000,1,barracks,,0,0,none
 summit-guard,Summit Guard,pakistan,warrior,foot,infantry,,summit-guard,marking-rifle,,figures=2 climbs=40,400,320,4000,314,85,1400,0,1800,0,0,0,infantry,10000,1,barracks,,0,0,none
-wind-rider,Wind Rider,ukraine,warrior,foot,infantry,,wind-rider,riding-charge,,figures=2 rides,380,500,9500,314,90,1600,0,2200,0,0,0,infantry,10000,1,barracks,,0,0,none
+wind-rider,Wind Rider,ukraine,warrior,foot,infantry,,wind-rider,riding-charge,,figures=2 rides,380,620,9500,314,90,1600,0,2200,0,0,0,infantry,10000,1,barracks,,0,0,none
 frost-walker,Frost Walker,russia,warrior,foot,infantry,,frost-walker,cold-gun,,skates,500,720,3800,314,65,1500,0,1900,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
 thunder-drummer,Thunder Drummer,china,warrior,foot,infantry,,thunder-drummer,,,cheers=drums:26 loyal,450,360,3800,314,60,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
 sand-conjurer,Sand Conjurer,egypt,warrior,foot,infantry,sandstorm,sand-conjurer,,,loyal,500,240,3800,314,75,1400,0,1800,0,0,0,infantry,12000,1,barracks,radar-uplink,0,0,none
@@ -115,7 +115,7 @@ cuirassier,Cuirassier,france,vehicle,land,light,second-magazine,cuirassier,cuira
 workshop-walker,Workshop Walker,germany,vehicle,land,light,field-turret,workshop-walker,,,tends=24 tending=150 raises=field-turret loyal,1000,850,6000,100,75,3000,-1200 1200,4200,0,0,0,vehicles,17000,2,war-hangar,radar-uplink,0,0,none
 field-turret,Field Turret,germany,turret,fixed,light,,field-turret,field-gun,,lasts=50,250,420,0,0,70,1800,0,2000,4,4,0,none,0,0,,,0,0,ground
 indus,Indus,pakistan,vehicle,hover,heavy,,indus,indus-cannon,,crushes swims=60,1400,1250,6200,50,85,3000,-2500 2500,5600,0,0,0,vehicles,20000,3,war-hangar naval-yard,radar-uplink,0,0,none
-wagon-fort,Wagon Fort,ukraine,vehicle,land,light,,wagon-fort,wagon-guns,,joins=15 joint=14 cheers=sheltered:13,700,950,7600,80,80,2600,-2200 2200,4900,0,0,0,vehicles,12000,1,war-hangar,,0,0,none
+wagon-fort,Wagon Fort,ukraine,vehicle,land,light,,wagon-fort,wagon-guns,,joins=15 joint=14 cheers=sheltered:13,650,1200,7600,80,80,2600,-2200 2200,4900,0,0,0,vehicles,12000,1,war-hangar,radar-uplink,0,0,none
 icebreaker,Icebreaker,russia,vehicle,hover,heavy,,icebreaker,frost-cannon,,crushes paves,1250,1650,5600,45,80,3300,-2800 2800,6300,0,0,0,vehicles,20000,3,war-hangar,radar-uplink,0,0,none
 clay-guard,Clay Guard,china,vehicle,foot,light,,clay-guard,clay-crossbow,,figures=3 loyal stout,1100,1500,4600,314,75,2400,0,3200,0,0,0,vehicles,16000,2,war-hangar,radar-uplink,0,0,none
 sun-chariot,Sun Chariot,egypt,vehicle,land,light,,sun-chariot,chariot-beam,,rides,750,660,16000,140,100,2000,-1000 1000,3300,0,0,0,vehicles,12000,1,war-hangar,,0,0,none

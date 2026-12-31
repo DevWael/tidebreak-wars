@@ -58,12 +58,22 @@ public sealed class SoldierMoves
     /// <summary>A movement, or the first of the others that this style has.</summary>
     public string Has(params ReadOnlySpan<string> names)
     {
-        foreach (string name in names) if (_moves.ContainsKey(name)) return name;
+        foreach (string name in names) if (Knows(name)) return name;
         return "idle";
     }
 
-    public bool Knows(string name) => _moves.ContainsKey(name);
-    public Move this[string name] => _moves[name];
+    public bool Knows(string name) => Find(name) != null;
+    public Move this[string name] => Find(name) is { } move ? move.Is : throw new KeyNotFoundException(name);
+
+    // Each man asks several times in each picture. The names stand in the code, so the same name is the same object, and nobody has to read it again.
+    private sealed record Known(Move Is);
+    private readonly Dictionary<string, Known?> _asked = new(ReferenceEqualityComparer.Instance);
+
+    private Known? Find(string name)
+    {
+        if (_asked.TryGetValue(name, out Known? known)) return known;
+        return _asked[name] = _moves.TryGetValue(name, out Move move) ? new Known(move) : null;
+    }
 
     /// <summary>Where a bone is: it takes a place on the model, as it was made, to where it is now. In m of the model.</summary>
     public Transform3D Bone(int bone, float row)

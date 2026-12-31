@@ -104,6 +104,8 @@ public partial class Battle : Node3D
         _effects.Felt = _units.Feel;
         _units.ManLost = GoesDown;
         _units.Ground = HeightAt;
+        SetUpRest();
+        if (Fog != null) _units.Sight = place => Fog.IsOn ? Fog.SightAt(place) : 1;
         _units.Walled = (x, z) => Map.HouseAt(CellOf(new Vector3(x, 0, z))) >= 0;
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
@@ -134,6 +136,8 @@ public partial class Battle : Node3D
         if (Fog != null) AddChild(Fog);
         AddChild(Camera);
         AddChild(_units);
+        AddChild(new BehindPanels());
+        SetUpAlive();
         AddChild(_buildings);
         AddChild(_walls = new WallModels(this, _terrain.Land));
         AddChild(_pontoons);

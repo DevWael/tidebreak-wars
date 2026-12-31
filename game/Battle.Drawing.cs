@@ -25,9 +25,15 @@ public partial class Battle
 
     private void LeaveTrails()
     {
-        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] is not (Mover.Fixed or Mover.Foot or Mover.Air)) _terrain.Trails.Follow(i, Now.Kind[i], Match.World.Types[Now.Type[i]].Speed, Now.Place[i], Now.Heading[i], WaterLevel, Match.World.Types[Now.Type[i]].Reach / 1000f, Now.Depths[i] == Depth.Under, Now.Kind[i] == Mover.Ship ? _sailing.HullOf(Match.World.Types[Now.Type[i]]) : default);
         for (int i = 0; i < Now.Count; i++)
-            if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && Match.World.Types[Now.Type[i]] is { Wide: > 3 } built && Now.Place[i].Y > WaterLevel) _terrain.Trails.Wear(i, Now.Place[i], built.Wide * 2, built.Deep * 2);
+        {
+            if (!Now.Alive[i] || Now.Kind[i] is Mover.Fixed or Mover.Foot or Mover.Air) continue;
+            UnitType type = Match.World.Types[Now.Type[i]];
+            (float wide, float broad, bool rolls) = UnitModels.TracksOf(type);
+            _terrain.Trails.Follow(i, Now.Kind[i], type.Speed, Now.Place[i], Now.Heading[i], WaterLevel, type.Reach / 1000f, Now.Depths[i] == Depth.Under, Now.Kind[i] == Mover.Ship ? _sailing.HullOf(type) : default, wide, broad, rolls);
+        }
+        for (int i = 0; i < Now.Count; i++)
+            if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && Match.World.Types[Now.Type[i]] is { Wide: > 3 } built && Now.Place[i].Y > WaterLevel && _terrain.Trails.Wear(i, Now.Place[i], built.Wide * 2, built.Deep * 2)) _terrain.Scenery?.MakeRoom(Now.Place[i], built.Wide, built.Deep);
         // The water boils over what just sank.
         foreach ((_, UnitType type, _, _, Vector3 place, _, double born, bool drowned) in _wrecks)
             if (drowned || place.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(place, (type.Mover == Mover.Ship ? 11 : 6) * (1 - 0.6f * (float)(_clock - born) / Stays(type.Mover, drowned)), true, 210);
@@ -53,7 +59,7 @@ public partial class Battle
         bool same = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i];
         if (ship) turn *= _soaring.Lists(i, Match.World.Types[Now.Type[i]], !floats && UnitModels.Weighs, !same, delta);
         if (!ship || !floats) { float swell = (float)_clock * 1.1f + i * 1.7f; return floats ? turn * Basis.FromEuler(new Vector3(0.018f * Mathf.Sin(swell), 0, 0.03f * Mathf.Sin(swell * 0.8f))) : turn; }
-        return turn * _sailing.Rock(i, Match.World.Types[Now.Type[i]], same ? new Vector2(Now.Place[i].X - _before.Place[i].X, Now.Place[i].Z - _before.Place[i].Z).Length() : 0, same ? Mathf.AngleDifference(_before.Heading[i], Now.Heading[i]) : 0, !same);
+        return turn * _sailing.Rock(i, Match.World.Types[Now.Type[i]], same ? new Vector2(Now.Place[i].X - _before.Place[i].X, Now.Place[i].Z - _before.Place[i].Z).Length() : 0, same ? Mathf.AngleDifference(_before.Heading[i], Now.Heading[i]) : 0, !same, Now.Place[i], heading, new Sailing.Sea(_terrain.Swell, _terrain.Flow, WaterLevel, Weather.Now.Kind == WeatherKind.Rain ? Weather.Now.Strength : 0));
     }
 
     private static Basis Upright(Vector3 up, float heading)
@@ -157,14 +163,14 @@ public partial class Battle
         Wound(i, type, delta);
         _costs += System.Diagnostics.Stopwatch.GetElapsedTime(wounded).TotalMilliseconds;
         _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i] || Now.Robbed[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: HasStrike(i), unpowered: Now.Unpowered[i], marks: _buildings.Marks.CodeOf(i, Now.Id[i]));
-        if (Flags.FliesOn(type) && age > 2 && Now.Unfolded[i] >= 1)
+        if (Flags.FliesOn(type) && !_buildings.IsRising(i))
         {
             if (Now.Health[i] > 0.25f) { _flagged.Add(i); _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1, HoistOf(i)); }
             else if (_flagged.Remove(i)) LowerFlag(i, type, place);
         }
         bool busy = Now.Works[i] || Strikes.Open.Contains(i);
-        if ((busy || type.Role == Role.Power) && !Now.Asleep[i] && Now.Alive[i] && age > 2 && Now.Unfolded[i] >= 1)
-            foreach (Vector3 chimney in _buildings.ChimneysOf(type)) _effects.Chimney(place + new Basis(Vector3.Up, Now.Heading[i]) * chimney, busy, delta);
+        if (!Now.Asleep[i] && Now.Alive[i] && !_buildings.IsRising(i))
+            foreach (Vector3 chimney in _buildings.ChimneysOf(type)) _effects.Chimney(place + new Basis(Vector3.Up, Now.Heading[i]) * chimney, busy, delta, BuildingModels.IsBrick(type));
         if (Now.Health[i] < 0.5f && Now.Alive[i] && !_buildings.InPieces.Contains(i))
         {
             // The worse it is, the more places burn.
@@ -172,7 +178,9 @@ public partial class Battle
             for (int n = 0; n < (Now.Health[i] < 0.25f ? 3 : 1); n++)
                 _effects.Burn(place + new Vector3(wide * Mathf.Sin(i + n * 2.4f), 3.5f, deep * Mathf.Cos(i * 1.7f + n * 2.1f)), 0.75f - Now.Health[i], delta);
         }
-        if (age is > 1.3f and < 1.9f && Random.Shared.NextSingle() < delta * 40) _effects.Whirl(place + new Vector3((Random.Shared.NextSingle() - 0.5f) * type.Wide * 2.2f, 0.3f, (Random.Shared.NextSingle() - 0.5f) * type.Deep * 2.2f));
+        Raises(i, type, place, age, delta); // Battle.Rising.cs
+        if (_zoom < 520 && Now.Alive[i] && !Now.Remembered[i] && Now.Health[i] > 0.5f && !_buildings.IsRising(i) && _buildings.Sees(place, type.Reach / 1000f + 6))
+            _work.Draw(i, type.Model, _buildings.LastOf(i).Where, Paint.Of(Now.Team[i], Now.Player[i]), busy, Now.Asleep[i], delta);
         if (Now.Alive[i]) { DrawAilments(i, type, place, Now.Heading[i], delta); DrawReach(i, type, place, level); }
         if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 0.6f, place.Z), Vector3.Up, type.Reach / 1000f, 0.2f, new Color(0.62f, 1f, 0.60f, 0.8f));
     }
@@ -202,7 +210,7 @@ public partial class Battle
 
     // ---- Under water ----
 
-    private const float HiddenDepth = 3.0f, SilentDepth = 5.6f;     // m: only the tower looks out, or only its tip
+    private const float HiddenDepth = 2.0f, SilentDepth = 5.6f;     // m: the back just breaks the water, or only the tip of the tower looks out
     private readonly float[] _sunk = new float[Snapshot.Capacity];
     private readonly int[] _sunkId = new int[Snapshot.Capacity];
     private readonly double[] _swept = new double[Snapshot.Capacity];
@@ -285,8 +293,12 @@ public partial class Battle
         Fog?.Fade(delta);
         Spent.To(Spent.Part.Units);
         _units.Begin(Camera, delta);
+        DrawRest(delta);
+        BeginAlive(level, delta);
         _buildings.Begin(Camera, delta);
+        _work.Begin();
         _flags.Begin(Camera, delta);
+        _ensigns = 0;
         _domes.Begin(delta);
         _sailing.Begin(delta);
         _seaLife.Begin(delta);
@@ -310,6 +322,7 @@ public partial class Battle
             if (IsGiant(Match.World.Types[Now.Type[i]])) continue; // DrawGiants
             if (IsOfIsle(Match.World.Types[Now.Type[i]])) { if (Selected.Contains(i)) Ring(place, Vector3.Up, 15, 0.4f, new Color(1f, 0.5f, 0.3f, 0.95f)); continue; } // DrawIsle
             if (Now.Depths[i] != Depth.None) place.Y -= Sink(i, place, level, delta);
+            if (Dressing.Shows && Match.World.Types[Now.Type[i]].IsSnare) place.Y += Buoyed(place, level);
             // What swims and drives stands still on the ground.
             bool stands = kind == Mover.Hover && (Match.World.Types[Now.Type[i]] is { Stilts: true } || !Now.Afloat[i] && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Paves: true } && place.Y > level - 0.5f);
             if (kind is not (Mover.Tank or Mover.Foot or Mover.Air) && !stands) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
@@ -324,7 +337,7 @@ public partial class Battle
             if (DrawPose(i, type, place, heading))
             {
                 DrawVehicle(i, type, place, level, delta);
-                if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), ChosenLine, new Color(0.55f, 1f, 0.45f, 1f));
+                if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), ChosenLine, new Color(0.55f, 1f, 0.45f, ChosenLight));
                 continue;
             }
             if (kind == Mover.Foot) SayDeed(i, type, place, target);
@@ -342,8 +355,9 @@ public partial class Battle
             }
             _units.Rests(i, kind == Mover.Air && Now.Sits[i] >= 0.97f);
             _units.Draw(i, type, Now.Team[i], Now.Player[i], place, turn, heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? _footAt ??= FootAt : _footBeside ??= FootBeside : null, HurtLook(i));
+            if (kind is Mover.Tank or Mover.Hover) DrawAlive(i, type, place, turn);
             if (kind == Mover.Foot) { DrawWarrior(i, type, place, heading, level, delta); DrawWork(i, type, delta); DrawSpy(i, place, heading); }
-            if (kind == Mover.Ship) { DrawVessel(i, type, place, heading, level, delta); DrawWave(i, type, place, heading, level, delta); }
+            if (kind == Mover.Ship) { DrawVessel(i, type, place, heading, level, delta); DrawWave(i, type, place, heading, level, delta); DrawEnsign(i, type, place); }
             if (type.Role == Role.Vehicle) DrawVehicle(i, type, place, level, delta);
             DrawUpgrades(i, type, place, heading, level, delta);
             DrawCompany(i, type, place, heading, level, delta);
@@ -367,6 +381,7 @@ public partial class Battle
             if ((HoverUnit == i || Selected.Contains(i) && Selected.Count <= 8) && Math.Max(type.Guards, Now.Active[i] ? type.Jams * type.Ability.Range / 100 : type.Jams) is > 0 and var covers) Ring(new Vector3(place.X, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level) + 1, place.Z), Vector3.Up, covers / 1000f, 0.25f, new Color(0.45f, 0.85f, 1f, 0.5f));
             if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level) - (kind == Mover.Air ? 1.5f : 0), place.Z), _up[i], UnitModels.CircleOf(type), heading, kind == Mover.Ship ? 0.46f : kind == Mover.Tank ? 0.86f : 1);
         }
+        DrawLeaving(delta);
         DrawCarrier(delta);
         DrawHonour(delta);
         DrawFinale(delta);
@@ -381,17 +396,19 @@ public partial class Battle
         DrawSeaPower(level, delta);
         DrawHouses(delta);
         DrawWrecks(level, delta);
+        DrawFieldFire(delta);
         long great = System.Diagnostics.Stopwatch.GetTimestamp();
         DrawGreat(delta);
         _costs += System.Diagnostics.Stopwatch.GetElapsedTime(great).TotalMilliseconds;
         DrawBreaking(level, delta);
         Spent.To(Spent.Part.Units);
-        _domes.End();
         _sailing.End();
         EndSea(level);
         DrawsMore?.Invoke(level, delta);
+        _alive.End();
         _units.End();
         _buildings.End();
+        _work.End();
         _pontoons.Begin();
         for (int i = 0; i < Now.Count; i++)
         {
@@ -442,6 +459,7 @@ public partial class Battle
         _effects.Level = WaterLevel;
         _effects.Living.Show(Now, Match.World.Types, _effects.View, Camera.GlobalPosition, WaterLevel);
         DrawShots(tick, delta);
+        _domes.End(); // a harpoon on its way pulls a rope
         DrawStrikes(tick, level, delta);
         DrawWild(tick, level, delta);
         DrawGround(level, delta);
@@ -461,7 +479,7 @@ public partial class Battle
                 float x = radius * Mathf.Sin(n * Mathf.Tau / 12), z = radius * Mathf.Cos(n * Mathf.Tau / 12);
                 bump = Math.Max(bump, HeightAt(place.X + x, place.Z + z) - (place.Y - (up.X * x + up.Z * z) / up.Y));
             }
-            Ring(place + Vector3.Up * (0.35f + Math.Min(bump, 2.4f)), up, radius, ChosenLine, new Color(0.55f, 1f, 0.45f, 1f), heading, slim);
+            Ring(place + Vector3.Up * (0.35f + Math.Min(bump, 2.4f)), up, radius, ChosenLine, new Color(0.55f, 1f, 0.45f, ChosenLight), heading, slim);
         }
 
         void Mark(Vector3 place, float radius, Color colour) => Ring(place + Vector3.Up * 0.6f, Vector3.Up, radius, 0.45f, colour);
@@ -491,6 +509,8 @@ public partial class Battle
         _missiles.End();
     }
 
+    /// <summary>How strong these rings are: with the whole army chosen they would hide it, so they step back from 40 units on.</summary>
+    private float ChosenLight => Mathf.Lerp(1f, 0.4f, Math.Clamp((Selected.Count - 40) / 160f, 0, 1));
     /// <summary>How wide the ring of who is chosen is, in m: as clear from far away as from near.</summary>
     private float ChosenLine => Math.Max(0.35f, _zoom * 0.0036f);
 

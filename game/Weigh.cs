@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Development only: says what a picture of the game consists of. --weigh=PART,PART,... on --map=NAME puts up the same scenes in every
-/// version of the game: base, town (40 buildings), fight (300 units), war (800), late (eight players, --minutes=20), night, storm, giant.
+/// version of the game: base, town (40 buildings), fight (300 units), war (800), late (eight players, --minutes=20), night, storm, stormnight, giant, village.
 /// It counts drawings, triangles and memory, and times the work of the processor. --pieces hides one thing after the other and says what
 /// each is worth, --textures lists the largest pictures. --headless times only, without the noise of a renderer that works on the same processors. --shot=FOLDER keeps a picture of each. See docs/smooth.md.
 /// </summary>
@@ -39,7 +39,7 @@ public partial class Weigh(Main main, string parts) : Node
     private async Task Scene(string part)
     {
         (WeatherView.Forced, bool drawn) = (null, DisplayServer.GetName() != "headless");
-        bool late = part is "late" or "latenight" or "latestorm", dark = part.EndsWith("night"), storm = part.EndsWith("storm"); // no text
+        bool late = part is "late" or "latenight" or "latestorm", dark = part.EndsWith("night"), storm = part.EndsWith("storm") || part == "stormnight"; // no text
         MatchSetup setup = late ? MatchSetup.Teams(3, _map, "1v1v1v1v1v1v1v1") : MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia") with { Map = _map, PointsToWin = 1_000_000 };
         _battle = main.StartMatch(setup, open: true);
         World world = _battle.Match.World;
@@ -48,7 +48,8 @@ public partial class Weigh(Main main, string parts) : Node
         Vector2 at = new(_battle.StartView.X, _battle.StartView.Z);
         if (part == "town") at = Build(40);
         else if (late) at = Busiest();
-        else if (part != "base") at = Armies(part is "war" ? 400 : 150, part == "giant");
+        else if (part == "village") at = Village();
+        else if (!part.StartsWith("base")) at = Armies(part is "war" ? 400 : 150, part == "giant");
         float zoom = Option("zoom", "205").ToFloat();
         _battle.LookFrom(at, zoom, 0);
         if (dark) _battle.ForceNight(true);
@@ -79,12 +80,56 @@ public partial class Weigh(Main main, string parts) : Node
             GD.Print($"  picture: {all[0]:N0} calls and {all[1]:N0} triangles, shadows {all[2]:N0} calls and {all[3]:N0}, panels {all[4]:N0} calls; {time:F0} ms");
             if (Option("shot", "") is { Length: > 0 } folder) view.GetTexture().GetImage().SavePng($"{folder}/{_map.Replace(' ', '-')}-{part}.png"); // no text
             if (OS.GetCmdlineUserArgs().Contains("--pieces")) await Pieces(all, time);
+            if (OS.GetEnvironment("LOOKS_FOLDER") is { Length: > 0 } looks) await Ask(looks, part, at, zoom); // no text
             if (OS.GetCmdlineUserArgs().Contains("--textures")) Textures();
         }
         GD.Print($"  memory: program {Resident()} MB, C# {GC.GetTotalMemory(false) >> 20} MB, engine {OS.GetStaticMemoryUsage() >> 20} MB, pictures {Used(RenderingServer.RenderingInfo.TextureMemUsed)} MB, buffers {Used(RenderingServer.RenderingInfo.BufferMemUsed)} MB");
         if (drawn) return;
         double[] ticks = [.. Enumerable.Range(0, 600).Select(_ => { long from = Stopwatch.GetTimestamp(); _battle.Match.World.Events.Clear(); _battle.Match.Step(); return Stopwatch.GetElapsedTime(from).TotalMilliseconds; }).Order()];
         GD.Print($"  tick: average {ticks.Average():F2} ms, 99% {ticks[594]:F1}, most {ticks[^1]:F1}");
+    }
+
+    /// <summary>
+    /// For tools/costs.py: a layer below the renderer counts one picture for each preset. It counts the picture after the one that finds the question.
+    /// The numbers of the game itself stand in the same line.
+    /// </summary>
+    private async Task Ask(string folder, string part, Vector2 at, float zoom)
+    {
+        foreach (Quality level in Option("levels", "High").Split(',').Select(Enum.Parse<Quality>)) // no text
+        {
+            Graphics.Set(level, Option("scale", "1").ToFloat()); // no text
+            // Plants and people come or go, and each shader gets its own program: before that the engine takes a slower one that can do everything.
+            ulong made = 0;
+            for (int n = 0, calm = 0; n < 120 && (n < 12 || calm < 8); n++)
+            {
+                _battle.LookFrom(at, zoom, 0);
+                await Frames(1);
+                calm = Graphics.Compiled() == made ? calm + 1 : 0;
+                made = Graphics.Compiled();
+            }
+            (long[] all, double time) = await Count(1);
+            string name = $"{part}-{level}", answer = $"{folder}/{name}.txt"; // no text
+            System.IO.File.Delete(answer);
+            System.IO.File.WriteAllText($"{folder}/ask.new", name); // no text
+            System.IO.File.Move($"{folder}/ask.new", $"{folder}/ask", true); // no text
+            for (int n = 0; n < 20 && !System.IO.File.Exists(answer); n++) await Frames(1);
+            Vector2I size = GetWindow().Size;
+            GD.Print($"COSTS {name} {size.X} {size.Y} {string.Join(' ', all)} {Used(RenderingServer.RenderingInfo.TextureMemUsed)} {Used(RenderingServer.RenderingInfo.BufferMemUsed)} {time:F0}"); // no text
+            if (Option("shot", "") is { Length: > 0 } shots) GetViewport().GetTexture().GetImage().SavePng($"{shots}/{name}.png"); // no text
+        }
+    }
+
+    /// <summary>The village at --village=X,Y, with some of one's own men in it, so that it is in sight.</summary>
+    private Vector2 Village()
+    {
+        World world = _battle.Match.World;
+        float[] place = [.. Option("village", "0,0").Split(',').Select(v => v.ToFloat())]; // no text
+        Vector2 at = new(place[0], place[1]);
+        int man = world.Types.Find("riflemen"); // no text
+        foreach (int cell in Enumerable.Range(0, world.Map.Cells).Where(c => world.Map.CanPark(world.Types[man].Mover, c)).OrderBy(c => new Vector2(world.Map.CentreX(c) / 1000f, world.Map.CentreY(c) / 1000f).DistanceSquaredTo(at)).Where((_, n) => n % 40 == 0).Take(8).ToArray())
+            world.Add(man, 0, cell, quietly: true);
+        _battle.SkipTo(world.Tick + 3);
+        return at;
     }
 
     /// <summary>The largest pictures in the memory of the graphics card, and all of a folder together.</summary>

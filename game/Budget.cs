@@ -12,7 +12,7 @@ namespace TidebreakWars.Game;
 public static class Budget
 {
     /// <summary>How often one point may look into a picture at most, with every branch taken. What is not named here may do it 12 times.</summary>
-    private static readonly Dictionary<string, int> Looks = new() { ["ground"] = 47 /* worked out for each point: the simple renderer, and a camera under water. One of them stands beside the four of the fog and is taken in place of them, never as well: a point has 43, or 46 with the simple renderer */, ["ground_pages"] = 26, ["water"] = 33 /* the same: 29 or 32 for a point */, ["dive_light"] = 17 /* only while a camera is in the water: 14 steps through the shafts of light */, ["wave"] = 18, ["unit"] = 10 /* 5 of them only on what is hit or burnt out */, ["building"] = 26 /* 19 of them only on one that is hit, and 16 of those read a row of its table of marks and no picture */, ["scenery"] = 3, ["effect"] = 4, ["own_paper"] = 50 /* a page of the menu, with no battle behind it */ };
+    private static readonly Dictionary<string, int> Looks = new() { ["ground"] = 47 /* worked out for each point: the simple renderer, and a camera under water. One of them stands beside the four of the fog and is taken in place of them, never as well: a point has 43, or 46 with the simple renderer */, ["ground_pages"] = 26, ["water"] = 33 /* the same: 29 or 32 for a point */, ["dive_light"] = 17 /* only while a camera is in the water: 14 steps through the shafts of light */, ["wave"] = 18, ["unit"] = 14 /* 5 of them only on what is hit or burnt out, and 4 only on what is dirty, 3 of these only from near. What is burnt out has no dirt: 12 at most for a point, and 6 to 9 of a sound machine */, ["building"] = 26 /* 19 of them only on one that is hit, and 16 of those read a row of its table of marks and no picture */, ["scenery"] = 3, ["effect"] = 4, ["own_paper"] = 50 /* a page of the menu, with no battle behind it */ };
     /// <summary>Triangles of the ground of a whole map, and of all plants, rocks and houses in the fullest view from the normal height.</summary>
     public const int Ground = 330_000, GroundShadow = 120_000, Scenery = 650_000;
     /// <summary>Triangles of one unit, squad member or building from near, and seen from far, when hundreds are on the screen.</summary>
@@ -38,6 +38,8 @@ public static class Budget
             if (Regex.IsMatch(code, @"^\s+(?!const |uniform |return )[A-Za-z]\w*(\[\w+\]\s+\w+|\s+\w+\[\w+\])\s*[;=,]", RegexOptions.Multiline)) wrong.Add($"{file} keeps a list in memory for each point, which slows all points down");
             if (code.Contains("textureGrad")) wrong.Add($"{file} uses textureGrad, which is several times slower than textureLod");
         }
+        foreach (string file in (string[])["unit", "soldier"]) // no text
+            if (UnitModels.WithoutGrain(Whole(Godot.FileAccess.GetFileAsString($"res://{file}.gdshader"))).Contains("discard")) wrong.Add($"{file}.gdshader throws points away in another line than the one that UnitModels.Solid.cs leaves out: an Apple card then draws all that is hidden too");
         foreach (MapPlan plan in MapFile.All.Where(m => !m.Practice || m.Starts.Length > 2)) // and the plain map of 2 km, as long as no other is as large
         {
             Landscape land = Landscape.Of(plan.Title);
@@ -100,6 +102,7 @@ public static class Budget
     {
         code = Regex.Replace(code, "#include \"(.+?)\"", m => Whole(Godot.FileAccess.GetFileAsString(m.Groups[1].Value), false));
         code = Regex.Replace(code, @"#ifdef WITHOUT_.*?#endif", "", RegexOptions.Singleline); // only for the speed test
+        if (whole) { bool signs = code.Contains("#define SIGNS"); code = Regex.Replace(code, @"#ifdef SIGNS(.*?)(?:#else(.*?))?#endif", m => m.Groups[signs ? 1 : 2].Value, RegexOptions.Singleline); } // UnitModels.Skin.cs
         // The ground has two ways: the pages, or all of it for each point.
         if (whole)
         {

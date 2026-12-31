@@ -113,6 +113,7 @@ public partial class Battle
         UnitType type = Match.World.Types[Now.Type[unit]];
         if (IsGiant(type)) return Giants.Fire(unit, to);
         Recoils(unit, type, to);
+        if (!type.IsBuilding) _alive.Alarm(unit);
         return type.IsBuilding ? _buildings.Fire(unit, type, to, Now.Tick % 2 == 0) : _units.Fire(unit, type, Now.Place[unit], Now.Heading[unit], to, Now.Tick % 2 == 0);
     }
 
@@ -236,6 +237,7 @@ public partial class Battle
                     if (landed.DamageType == DamageType.Fire && !wet) _sounds.PlayAt("flame", spot2); // burning fuel, once for a few rockets
                 }
                 if (landed.Blast > 3000 && !wet) _terrain.Trails.Stain(spot2, landed.Blast / 1000f * 0.55f, false, 200);
+                if (landed.Blast > 1500 && !wet || landed.DamageType == DamageType.Fire && !wet) LightField(spot2);
                 if (landed.Blast >= 5000) FeelBlast(landed, spot2, wet);
                 if (!struck || landed.Id == "airship-wreck") break;
                 if (IsEnemy(happened.Other) || Watching) break;
@@ -342,6 +344,7 @@ public partial class Battle
                 Alerts.Add(mine ? AlertKind.Captured : AlertKind.BuildingLost, place, type: Now.Type[happened.Unit]);
                 Hear(mine ? "captured" : "building_lost", mine ? "taken" : "lost");
                 break;
+            case EventKind.Sold: TakeApart(happened.Unit); break;
             case EventKind.Used when Match.World.Types[Now.Type[happened.Unit]].Ability is { Effect: Effect.Mend }: _sounds.PlayAt("weld", Now.Place[happened.Unit]); break;
             case EventKind.Ready when happened.Unit == Player:
                 Alerts.Add(AlertKind.Ready, HomePlace, type: happened.Other);

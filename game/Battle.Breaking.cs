@@ -19,6 +19,7 @@ public partial class Battle
 
     private Breakage _breakage = null!;
     private Plumes _plumes = null!;
+    private BuildingWork _work = null!;
     private readonly HashSet<int> _known = [];                                      // types that are cut, or have nothing to cut
     private readonly Dictionary<int, Hole> _wounds = [];                            // buildings that stand with holes, by slot
     /// <summary>For tests and measurements.</summary>
@@ -26,12 +27,13 @@ public partial class Battle
 
     private void SetUpBreaking()
     {
+        AddChild(_work = new BuildingWork(_terrain.Land));
         AddChild(_breakage = new Breakage(_terrain.Land));
         AddChild(_plumes = new Plumes(_terrain.Land));
         _breakage.Lands += Land;
         // Reading a model back stops the drawing until the graphics card has done everything before it. So it is done now for all who play, and not in the battle.
         HashSet<string> cast = Cast.Of(Match.Setup, Match.World.Types);
-        LoadClock.Of("models to break", () => { foreach (UnitType type in Match.World.Types.All.Where(t => cast.Contains(t.Model))) LookOf(type, read: true); });
+        LoadClock.Of("models to break", () => { foreach (UnitType type in Match.World.Types.All.Where(t => cast.Contains(t.Model))) { LookOf(type, read: true); if (type.IsBuilding && _buildings.Has(type)) _buildings.ReadParts(type); } });
     }
 
     private static bool Sails(UnitType type) => type.Mover == Mover.Ship;
@@ -275,6 +277,7 @@ public partial class Battle
         if (great) HullStrikes(it.Type, at, ahead.Normalized(), wet);
         if (wet) { _plumes.Column(at, 2.4f * size); WaterMarks.Ring(at, 3 * size); WaterMarks.Foam(at, 4 * size, 5); if (size > 1) WaterMarks.Oil(at, 4.5f * size, 25); return; }
         Scars.Burn(at, 3.6f * size, 90);
+        LightField(at);
         if (size > 1) Scars.Crater(at, 2.2f * size);
         _terrain.Trails.Stain(at, 5 * size, false, 255);
         _plumes.Scatter(at + Vector3.Up, 1.5f, 13, 8, Plumes.Dust with { A = 1 }, 0.4f);
@@ -288,14 +291,15 @@ public partial class Battle
 
     private IEnumerable<Landscape.Thing> ThingsOf(int house)
     {
-        Landscape.Thing[] all = [.. _terrain.Land.Things.Where(t => t.Size >= 0.45f && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) == house).OrderByDescending(t => t.Size).Take(MostOfHouse)];
+        LandPlan plan = _terrain.Land.Worked; // it is drawn in the shape that it has here
+        Landscape.Thing[] all = [.. _terrain.Land.Things.Where(t => t.Size >= 0.45f && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) == house).OrderByDescending(t => t.Size).Take(MostOfHouse).Select(plan.Dress)];
         if (all.Length > 0) return all;
         // The middle of a round tower is a court and belongs to nobody: then it is the one that stands there.
         (float x, float z) = (Map.Houses[house].X / 1000f, Map.Houses[house].Y / 1000f);
-        return [.. _terrain.Land.Things.Where(t => t.Size >= 0.45f && Math.Abs(t.X - x) + Math.Abs(t.Z - z) < 3 && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) < 0).OrderBy(t => Math.Abs(t.X - x) + Math.Abs(t.Z - z)).Take(1)];
+        return [.. _terrain.Land.Things.Where(t => t.Size >= 0.45f && Math.Abs(t.X - x) + Math.Abs(t.Z - z) < 3 && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) < 0).OrderBy(t => Math.Abs(t.X - x) + Math.Abs(t.Z - z)).Take(1).Select(plan.Dress)];
     }
 
-    private Breakage.Look LookOf(Landscape.Thing thing) => _breakage.Prepare("scenery/" + thing.Name, () => (UnitModels.LoadLevels($"res://assets/scenery/{thing.Name}.glb"), Scenery.Paint(thing.Name)), new CutModel.Manner(2.2f, 22, 0.4f), 1300);
+    private Breakage.Look LookOf(Landscape.Thing thing) => _breakage.Prepare("scenery/" + thing.Name, () => (LandShapes.Levels(thing.Name), Scenery.Paint(thing.Name)), new CutModel.Manner(2.2f, 22, 0.4f), 1300);
 
     /// <summary>Somebody shoots at a house: its models are cut, before it falls.</summary>
     internal void PrepareHouse(int house) { foreach (Landscape.Thing thing in ThingsOf(house).ToArray()) LookOf(thing); }

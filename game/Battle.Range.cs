@@ -11,6 +11,7 @@ public partial class Battle
     {
         SkipTo(Match.World.Tick); // waits for the rules
         World world = Match.World;
+        _alive.Raise(unit);
         Vector3 to = Now.Place[target] + Vector3.Up * 1.8f, from = FireOf(unit, to);
         long dx = world.X[target] - world.X[unit], dy = world.Y[target] - world.Y[unit];
         int time = gun.FlightTicks((int)Math.Sqrt(dx * dx + dy * dy)), begins = Now.Tick - 1; // as in a match: the picture shows the tick before

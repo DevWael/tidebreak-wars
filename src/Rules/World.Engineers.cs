@@ -43,6 +43,28 @@ public sealed partial class World
         return best >= 0 ? best : wet;
     }
 
+    /// <summary>The nearest free place beside the hull of a vehicle or a ship from which a crew reaches it, or -1.</summary>
+    private int MendPlace(int i, int friend)
+    {
+        const int Near = 5000; // as beside a building: IsAtWork asks for less than 7000
+        int region = Map.Region(Kind[i], CellOf(i)), middle = CellOf(friend), cx = middle % Map.Width, cy = middle / Map.Width, best = -1, wide = (TypeOf(friend).Reach + Near) / Map.CellSize + 1, speed = SpeedOf(i);
+        long nearest = long.MaxValue;
+        int turn = IsTurned(i) ? -1 : 1; // of two places that are equally near each side takes the mirrored one
+        for (int down = -wide; down <= wide; down++)
+            for (int across = -wide; across <= wide; across++)
+            {
+                (int x, int y) = (cx + turn * across, cy + turn * down);
+                if ((uint)x >= Map.Width || (uint)y >= Map.Height) continue;
+                int cell = y * Map.Width + x;
+                if (Map.Region(Kind[i], cell) != region || Distance(i, cell) >= nearest || FarFrom(friend, Map.CentreX(cell), Map.CentreY(cell), Near + 1000) is var far && (far > Near || far < TypeOf(i).Reach + 500)) continue;
+                // The room around him is kept free for him, but not from those who repair him.
+                int travel = Numbers.Sqrt(Distance(i, cell)) / speed;
+                bool his = _finder.ReservedUntil[Team[i]][cell] > Tick && _reservedBy[Team[i]][cell] == friend && Map.CanPark(Kind[i], cell) && !Map.IsClosed(Kind[i], cell, Tick + travel) && !IsTrapFor(i, cell, Tick + travel);
+                if (his || CanStand(i, cell, travel)) (nearest, best) = (Distance(i, cell), cell);
+            }
+        return best;
+    }
+
     /// <summary>What a crew has its hands on now: it repairs it, or takes it over. -1: nothing. Only for the eye.</summary>
     public int HandsOn(int i)
     {
@@ -84,8 +106,9 @@ public sealed partial class World
         if (friend < 0 || !IsMendable(i, friend)) { ServesBridge(i); return; }
         if (IsAtWork(i, friend)) { if (!IsMoving(i)) Repair(i, friend); return; }
         if ((Tick + _beat[i]) % 20 != 0 || _queued[i] || _step[i] >= 0 || _seenCount > 0 && Tick - _lastSeen[i] < 20) return;
-        int place = WorksAtWalls(i, friend) ? WorkPlace(i, friend) : FiringPlace(i, CellOf(friend), reach: TypeOf(friend).Reach + 3500);
-        if (place < 0 || !CanStand(i, place, Numbers.Sqrt(Distance(i, place)) / SpeedOf(i))) return;
+        bool beside = !WorksAtWalls(i, friend) && Has(i, Wit.Obeys) && Kind[i] != Mover.Air && !IsGiant(i);
+        int place = beside ? MendPlace(i, friend) : WorksAtWalls(i, friend) ? WorkPlace(i, friend) : FiringPlace(i, CellOf(friend), reach: TypeOf(friend).Reach + 3500);
+        if (place < 0 || !beside && !CanStand(i, place, Numbers.Sqrt(Distance(i, place)) / SpeedOf(i))) return;
         if (_guard[i] < 0) _guard[i] = CellOf(i);
         _lastSeen[i] = Tick; // it goes back to its post when nothing has needed it for a while
         Step(i, place);

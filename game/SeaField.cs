@@ -18,6 +18,8 @@ public sealed class SeaField
     private const int Cell = 4;
     /// <summary>The longest way of a crest that the picture can hold, in seconds. The same number is in sea.gdshaderinc.</summary>
     private const float Longest = 1000;
+    /// <summary>Seconds from one crest to the next. The same number is in sea.gdshaderinc.</summary>
+    public const float Surge = 6;
     private const int Heights = 4; // the sea at 0, 1, 2 and 3 m
 
     private readonly int _wide, _high, _landWide, _landHigh, _fine;
@@ -28,8 +30,10 @@ public sealed class SeaField
     /// <param name="Away">From the land to the sea.</param>
     public readonly record struct Shore(float X, float Z, float Height, Vector2 Away, float Hit, float Luck);
     public readonly Shore[] Steep;
-    private Texture2D[]? _wavePictures;
-    private Texture2D? _lowPicture;
+    private Texture2D[]? _wavePictures, _wayPictures;
+    private readonly byte[][] _ways = new byte[Heights - 1][];
+    private Texture2D? _lowPicture, _shelfPicture;
+    private readonly Half[] _shelf;
     /// <summary>How strong the swell is, for each height of the sea, one point for each 4 m.</summary>
     private readonly float[][] _strong = new float[Heights][];
     private readonly float[][] _late = new float[Heights][];
@@ -59,10 +63,35 @@ public sealed class SeaField
             for (int n = 0; n < _wide * _high; n++)
                 (picture[n * 4], picture[n * 4 + 1], picture[n * 4 + 2], picture[n * 4 + 3]) = (Pack(_late[height][n] / Longest), Pack(_strong[height][n]), Pack(_late[height + 1][n] / Longest), Pack(_strong[height + 1][n]));
         });
+        for (int height = 0; height < Heights - 1; height++) _ways[height] = new byte[_wide * _high * 4];
+        Parallel.For(0, Heights, height => Ways(_late[height], height));
         _low = Drain(land);
         Steep = FindSteep(land);
+        _shelf = Shelves(land);
 
         static ushort Pack(float part) => (ushort)(Math.Clamp(part, 0, 1) * 65535);
+    }
+
+    private static byte Side(float way) => (byte)Math.Clamp(MathF.Round(way * 127 + 128), 0, 255);
+
+    /// <summary>Which way the swell runs at each place. Shorter than 1 where two waves meet behind an island, and 0 where they run against each other.</summary>
+    private void Ways(float[] late, int height)
+    {
+        const int far = 2;
+        // Each picture has two heights in it, and each height is in the picture above and the one below.
+        byte[]? first = height < Heights - 1 ? _ways[height] : null, second = height > 0 ? _ways[height - 1] : null;
+        for (int row = 0; row < _high; row++)
+            for (int column = 0; column < _wide; column++)
+            {
+                int west = Math.Max(column - far, 0), east = Math.Min(column + far, _wide - 1), north = Math.Max(row - far, 0), south = Math.Min(row + far, _high - 1), n = row * _wide + column;
+                float here = late[n];
+                // Each side alone, so that a line where two waves meet stays narrow.
+                Vector2 one = new(here - late[row * _wide + west], here - late[north * _wide + column]), two = new(late[row * _wide + east] - here, late[south * _wide + column] - here);
+                Vector2 both = one.Normalized() + two.Normalized();
+                (byte x, byte y) = (Side(both.X / 2), Side(both.Y / 2));
+                if (first != null) (first[n * 4], first[n * 4 + 1]) = (x, y);
+                if (second != null) (second[n * 4 + 2], second[n * 4 + 3]) = (x, y);
+            }
     }
 
     /// <summary>When a crest of the swell reaches each place, in seconds.</summary>
@@ -99,7 +128,7 @@ public sealed class SeaField
         }
         // A map without open sea at its border: the waves of the wind.
         for (int n = 0; n < late.Length; n++) if (late[n] >= none) late[n] = ((n % wide * way.X + n / wide * way.Y) * Cell / deep) - first;
-        return Soften(late, 1);
+        return Soften(late, 1, slow);
 
         void Begin(int column, int row)
         {
@@ -127,7 +156,7 @@ public sealed class SeaField
             float[] wide = Wide(gap, 9);
             var late = new float[gap.Length];
             for (int n = 0; n < gap.Length; n++) late[n] = Math.Max(0, _late[from][n] + most * MathF.Tanh((gap[n] - wide[n]) / most));
-            _late[height] = Soften(late, 2);
+            _late[height] = Soften(late, 2, gap);
         }
     }
 
@@ -188,23 +217,23 @@ public sealed class SeaField
             }
         }
         for (int n = 0; n < sum.Length; n++) sum[n] = Mathf.SmoothStep(0.08f, 0.90f, sum[n] / all);
-        return Soften(sum, 2);
+        return Soften(sum, 2, left);
     }
 
     // Each point takes a part of its neighbours.
-    private float[] Soften(float[] from, int times)
+    /// <param name="to">Another list that nobody needs any more: the two are filled in turn.</param>
+    private float[] Soften(float[] from, int times, float[] to)
     {
         int wide = _wide, high = _high;
         for (; times > 0; times--)
         {
-            var to = new float[from.Length];
             for (int row = 0; row < high; row++)
                 for (int column = 0; column < wide; column++)
                 {
                     int n = row * wide + column, west = column > 0 ? -1 : 0, east = column < wide - 1 ? 1 : 0, north = row > 0 ? -wide : 0, south = row < high - 1 ? wide : 0;
                     to[n] = (4 * from[n] + 2 * (from[n + west] + from[n + east] + from[n + north] + from[n + south]) + from[n + north + west] + from[n + north + east] + from[n + south + west] + from[n + south + east]) / 16;
                 }
-            from = to;
+            (from, to) = (to, from);
         }
         return from;
     }
@@ -241,7 +270,7 @@ public sealed class SeaField
     }
 
     /// <summary>
-    /// Red: rills, green: how deep a pool is that stays. The sea rises over the ground in thought, one centimetre after the other: every
+    /// Red: rills, green: how deep a pool is that stays, blue and alpha: how far its water runs to the sea, as the cosine and sine of a turn for each 9 m. The sea rises over the ground in thought, one centimetre after the other: every
     /// place drains to the neighbour from which the water reached it, and what it had to fill first is a pool.
     /// </summary>
     private byte[] Drain(Landscape land)
@@ -249,7 +278,7 @@ public sealed class SeaField
         const float lowest = -0.4f, highest = 3.4f;
         const int bins = 420;
         int fine = _fine, wide = _landWide / fine, high = _landHigh / fine, all = wide * high;
-        var picture = new byte[all * 2];
+        var picture = new byte[all * 4];
         var height = new short[all]; // in cm above the lowest; -1 sea, short.MaxValue dry land
         Parallel.For(0, high, row =>
         {
@@ -287,23 +316,30 @@ public sealed class SeaField
                 foreach (int beside in besides) if (height[n + beside] is >= 0 and < bins && from[n + beside] == -1) Reach(n + beside, n, bin);
             }
         // The water of all places runs down, from the highest to the lowest.
-        var water = new float[all];
+        Array.Clear(next); // nobody waits any more: the same room is for the water
+        Span<float> flows = System.Runtime.InteropServices.MemoryMarshal.Cast<int, float>(next.AsSpan());
         for (int k = count - 1; k >= 0; k--)
         {
             int n = order[k];
-            water[n] += fine * fine;
-            if (from[n] >= 0) water[from[n]] += water[n];
+            flows[n] += fine * fine;
+            if (from[n] >= 0) flows[from[n]] += flows[n];
         }
+        var runs = new float[all]; // m to the sea, along the channel
+        for (int k = 0; k < count; k++) if (from[order[k]] is >= 0 and var to) runs[order[k]] = runs[to] + fine * (order[k] % wide != to % wide && order[k] / wide != to / wide ? 1.414f : 1);
         Parallel.For(1, high - 1, row =>
         {
+            ReadOnlySpan<float> water = System.Runtime.InteropServices.MemoryMarshal.Cast<int, float>(next.AsSpan());
             for (int column = 1; column < wide - 1; column++)
             {
                 int n = row * wide + column;
+                (picture[n * 4 + 2], picture[n * 4 + 3]) = (128, 128);
                 if (height[n] is < 0 or >= bins) continue;
+                (float sine, float cosine) = MathF.SinCos(runs[n] / 9 * MathF.Tau);
+                (picture[n * 4 + 2], picture[n * 4 + 3]) = ((byte)(128 + 127 * cosine), (byte)(128 + 127 * sine));
                 float here = Strong(water[n]), around = Strong(water[n - 1]) + Strong(water[n + 1]) + Strong(water[n - wide]) + Strong(water[n + wide]), corner = Strong(water[n - wide - 1]) + Strong(water[n - wide + 1]) + Strong(water[n + wide - 1]) + Strong(water[n + wide + 1]);
                 // A low field is no pool, or it would look like a lake while tanks can drive there: only what is as shallow as a puddle keeps its water.
                 float rill = Math.Min(1, 0.55f * here + 0.20f * around + 0.09f * corner), deep = from[n] == -1 ? 0 : (filled[n] - height[n]) / 100f;
-                (picture[n * 2], picture[n * 2 + 1]) = ((byte)(255 * rill), (byte)(255 * Math.Clamp(deep / 0.25f, 0, 1) * Mathf.SmoothStep(0.40f, 0.24f, deep)));
+                (picture[n * 4], picture[n * 4 + 1]) = ((byte)(255 * rill), (byte)(255 * Math.Clamp(deep / 0.25f, 0, 1) * Mathf.SmoothStep(0.40f, 0.24f, deep)));
             }
         });
         return picture;
@@ -326,8 +362,93 @@ public sealed class SeaField
         return _wavePictures[Math.Clamp(height, 0, Heights - 2)];
     }
 
+    /// <summary>Which way the swell runs, for the sea at a height and one metre above it.</summary>
+    public Texture2D WaysAt(int height)
+    {
+        _wayPictures ??= [.. _ways.Select(w => Handed.Texture(Image.CreateFromData(_wide, _high, false, Image.Format.Rgba8, w)))];
+        return _wayPictures[Math.Clamp(height, 0, Heights - 2)];
+    }
+
     /// <summary>Rills and pools of the low ground.</summary>
-    public Texture2D Low => _lowPicture ??= Handed.Texture(Image.CreateFromData(_landWide / _fine, _landHigh / _fine, false, Image.Format.Rg8, _low));
+    public Texture2D Low => _lowPicture ??= Handed.Texture(Image.CreateFromData(_landWide / _fine, _landHigh / _fine, false, Image.Format.Rgba8, _low));
+
+    /// <summary>For the colour of the water: how high the ground looks, with shelves that wind, and how high the highest ground within a few metres is.</summary>
+    public Texture2D Shelf => _shelfPicture ??= Handed.Texture(Image.CreateFromData(_landWide / 2, _landHigh / 2, false, Image.Format.Rgh, System.Runtime.InteropServices.MemoryMarshal.AsBytes(_shelf.AsSpan())));
+
+    /// <summary>For the self-test: cells that look too deep for a tank at some height of the sea, although it can go there and in all cells around; and cells whose colour differs from the ground.</summary>
+    internal (int Wrong, int Wound) ShelvesWrong()
+    {
+        int wide = _landWide / 2, high = _landHigh / 2, wrong = 0, wound = 0;
+        const float tank = TidebreakWars.Rules.Map.WadeDepth / 1000f;
+        float Mean(int column, int row) => (_ground(column * 2, row * 2) + _ground(column * 2 + 1, row * 2) + _ground(column * 2, row * 2 + 1) + _ground(column * 2 + 1, row * 2 + 1)) / 4;
+        for (int row = 1; row < high - 1; row++)
+            for (int column = 1; column < wide - 1; column++)
+            {
+                float seen = (float)_shelf[(row * wide + column) * 2], own = Mean(column, row);
+                if (own < -9 || own > 5) continue;
+                if (Math.Abs(seen - own) > 0.2f) wound++;
+                float least = own;
+                for (int n = 0; n < 9; n++) least = Math.Min(least, Mean(column + n % 3 - 1, row + n / 3 - 1));
+                for (int level = 0; level < Heights; level++) if (least > level - tank && seen < level - tank - 0.02f) { wrong++; break; }
+            }
+        return (wrong, wound);
+    }
+
+    // The ground of a map is cut in cells of 2 m, and where the bottom falls like a wall, the edge of the shallows ran straight, in small steps. The rules
+    // stay as they are; only the colour follows a softer edge. It winds up to 2.5 m out over the deep, where no tank can go, but never more than 1 m,
+    // half a cell, over ground that carries one. Corners get round, and the colour changes over some metres.
+    private Half[] Shelves(Landscape land)
+    {
+        const float over = 2.5f, back = 0.6f, fall = 9; // fall: how fast ground counts less that lies further away than that, m for each m
+        int wide = _landWide / 2, high = _landHigh / 2;
+        var wound = new float[wide * high];
+        var top = new float[wide * high];
+        var plain = new float[wide * high];
+        Parallel.For(0, high, row =>
+        {
+            for (int column = 0; column < wide; column++)
+            {
+                int x = column * 2, y = row * 2, n = row * wide + column;
+                float here = Math.Max(Math.Max(_ground(x, y), _ground(x + 1, y)), Math.Max(_ground(x, y + 1), _ground(x + 1, y + 1))), mean = (_ground(x, y) + _ground(x + 1, y) + _ground(x, y + 1) + _ground(x + 1, y + 1)) / 4;
+                (top[n], wound[n], plain[n]) = (here, mean, mean);
+                if ((float)land.Shape[(y * land.Wide + x) * 2 + 1] < 0.08f && (float)land.Shape[(Math.Min(y + 3, land.High - 1) * land.Wide + Math.Min(x + 3, land.Wide - 1)) * 2 + 1] < 0.08f && (float)land.Shape[(Math.Max(y - 3, 0) * land.Wide + Math.Max(x - 3, 0)) * 2 + 1] < 0.08f) continue; // even ground
+                if (mean is < -9 or > 5) continue;
+                float bend = Math.Clamp(0.5f + 0.75f * Landscape.Noise(x, y, 15, 11) + 0.30f * Landscape.Noise(x, y, 6, 12), 0, 1), way = Mathf.Lerp(-back, over, bend);
+                float highest = -99;
+                for (int k = 0; k < 9; k++) highest = Math.Max(highest, _ground(Math.Clamp(x + (k % 3 - 1) * 4, 0, land.Wide - 1), Math.Clamp(y + (k / 3 - 1) * 4, 0, land.High - 1)));
+                if (highest > 3.4f && mean < highest - 4) way = Math.Min(way, 0); // a cliff that stands dry has no shelf: it would get a bright rim
+                float found = way > 0 ? -99 : 99;
+                for (int dy = -3; dy <= 4; dy++)
+                    for (int dx = -3; dx <= 4; dx++)
+                    {
+                        int px = x + dx, py = y + dy;
+                        if ((uint)px >= land.Wide || (uint)py >= land.High) continue;
+                        float beyond = fall * Math.Max(0, MathF.Sqrt((dx - 0.5f) * (dx - 0.5f) + (dy - 0.5f) * (dy - 0.5f)) - 0.71f - Math.Abs(way)), ground = _ground(px, py);
+                        found = way > 0 ? Math.Max(found, ground - beyond) : Math.Min(found, ground + beyond);
+                    }
+                wound[n] = found;
+            }
+        });
+        var picture = new Half[wide * high * 2];
+        Parallel.For(0, high, row =>
+        {
+            for (int column = 0; column < wide; column++)
+            {
+                float sum = 0, most = -99, least = 99;
+                for (int dy = -2; dy <= 2; dy++)
+                    for (int dx = -2; dx <= 2; dx++)
+                    {
+                        int n = Math.Clamp(row + dy, 0, high - 1) * wide + Math.Clamp(column + dx, 0, wide - 1);
+                        most = Math.Max(most, top[n]);
+                        if (Math.Abs(dx) == 2 || Math.Abs(dy) == 2) continue;
+                        least = Math.Min(least, plain[n]); // where a tank can go in all cells around, the colour says so
+                        sum += Math.Max(wound[n], -8) * (2 - Math.Abs(dx)) * (2 - Math.Abs(dy)) / 16;
+                    }
+                (picture[(row * wide + column) * 2], picture[(row * wide + column) * 2 + 1]) = ((Half)Math.Max(sum, Math.Max(least, -8)), (Half)most);
+            }
+        });
+        return picture;
+    }
 
     /// <summary>How strong the swell is at a place, and when its crest comes there, in s.</summary>
     public (float Strong, float Late) At(float x, float z, float level)
@@ -337,11 +458,19 @@ public sealed class SeaField
         return (Mathf.Lerp(_strong[low][n], _strong[low + 1][n], part), Mathf.Lerp(_late[low][n], _late[low + 1][n], part));
     }
 
+    /// <summary>Which way the swell runs at a place, see <see cref="Ways"/>.</summary>
+    public Vector2 WayAt(float x, float z, float level)
+    {
+        int n = Math.Clamp((int)(z + Landscape.Beyond) / Cell, 0, _high - 1) * _wide + Math.Clamp((int)(x + Landscape.Beyond) / Cell, 0, _wide - 1);
+        byte[] ways = _ways[Math.Clamp((int)level, 0, Heights - 2)];
+        return new Vector2(ways[n * 4] - 128, ways[n * 4 + 1] - 128) / 127;
+    }
+
     /// <summary>For the self-test: how many pools lie on ground above a height, where the sea never comes.</summary>
     internal int PoolsAbove(float height)
     {
         int wide = _landWide / _fine, count = 0;
-        for (int n = 0; n < _low.Length / 2; n++) if (_low[n * 2 + 1] > 0 && _ground(n % wide * _fine, n / wide * _fine) > height) count++;
+        for (int n = 0; n < _low.Length / 4; n++) if (_low[n * 4 + 1] > 0 && _ground(n % wide * _fine, n / wide * _fine) > height) count++;
         return count;
     }
 
@@ -357,7 +486,7 @@ public sealed class SeaField
             picture.SavePng($"{folder}/waves{height}.png");
         }
         GD.Print($"steep places: {Steep.Length}, hit hard {Steep.Count(s => s.Hit > 0.6f)}, for each height {string.Join(" ", Steep.GroupBy(s => (int)MathF.Round(s.Height)).OrderBy(g => g.Key).Select(g => $"{g.Key}:{g.Count()}"))}");
-        using Image low = Image.CreateFromData(_landWide / _fine, _landHigh / _fine, false, Image.Format.Rg8, _low);
+        using Image low = Image.CreateFromData(_landWide / _fine, _landHigh / _fine, false, Image.Format.Rgba8, _low);
         low.Convert(Image.Format.Rgb8);
         low.SavePng($"{folder}/low.png");
     }

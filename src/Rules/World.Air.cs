@@ -99,6 +99,7 @@ public sealed partial class World
         bool busy = Order[i] is OrderKind.Attack or OrderKind.AttackMove or OrderKind.ForceFire or OrderKind.Move or OrderKind.Scatter or OrderKind.Reverse || IsAloft(i);
         // A crew whose ability helps in a fight uses it by itself when one more hit is not enough.
         if (Auto[i] && Air[i] == AirState.Flying && type.Ability is { Use: AbilityUse.Burst, Reload: < 100 } && Aim[i] >= 0 && Health[Aim[i]] > Blow(i, Aim[i])) UseAbility(i);
+        else if (Auto[i] && Air[i] == AirState.Flying && Tick >= AbilityReady[i] && Has(i, Wit.Obeys)) ConsiderHurry(i);
         switch (Air[i])
         {
             case AirState.Landed:
@@ -125,6 +126,17 @@ public sealed partial class World
                 }
                 break;
         }
+    }
+
+    /// <summary>What helps a jet on its way: more speed after another aircraft that is still far, or out of the fire when it is hurt; and a low pass just before its bombs fall.</summary>
+    private void ConsiderHurry(int i)
+    {
+        Ability ability = TypeOf(i).Ability;
+        if (ability is not { Use: AbilityUse.Burst, Effect: Effect.None, Reload: 100, Taken: >= 100 }) return;
+        int prey = Order[i] == OrderKind.Attack ? _target[i] : _work[i] - 1;
+        long far = prey >= 0 && Shows(i, prey) ? Numbers.Sqrt(DistanceBetween(i, prey)) : -1;
+        if (ability.Speed > 100 && (far >= 0 && Ammo[i] > 0 && Kind[prey] == Mover.Air && far > ReachOf(i, prey) + 20_000 || Tick - _lastHit[i] < 20 && Health[i] < TypeOf(i).Health * 50)) UseAbility(i);
+        else if (ability.Damage > 100 && far >= 0 && Ammo[i] > 0 && far < ReachOf(i, prey) + 2L * Tide.TicksPerSecond * SpeedOf(i) && Health[prey] > Blow(i, prey) / 2) UseAbility(i);
     }
 
     /// <summary>How long an aircraft needs on the ground until it has loaded everything again.</summary>
@@ -206,8 +218,9 @@ public sealed partial class World
         // After an attack it flies on before it turns, or it would circle around its target for ever.
         bool passed = straight && dx * FaceX[i] + dy * FaceY[i] < 0 && square < (long)Overshoot * Overshoot;
         if (!passed) Bank(i, (int)dx, (int)dy, TypeOf(i).Turn * turn / 1000);
-        X[i] = Math.Clamp(X[i] + FaceX[i] * speed / 1000, 0, Map.Wide * Map.CellSize - 1);
-        Y[i] = Math.Clamp(Y[i] + FaceY[i] * speed / 1000, 0, Map.High * Map.CellSize - 1);
+        int aside = Air[i] == AirState.Flying && _jets.Count > 1 ? SlipsAside(i, speed) : 0;
+        X[i] = Math.Clamp(X[i] + (FaceX[i] * speed - FaceY[i] * aside) / 1000, 0, Map.Wide * Map.CellSize - 1);
+        Y[i] = Math.Clamp(Y[i] + (FaceY[i] * speed + FaceX[i] * aside) / 1000, 0, Map.High * Map.CellSize - 1);
         // At the edge of the map it has to turn.
         if (passed && (X[i] == 0 || Y[i] == 0 || X[i] == Map.Wide * Map.CellSize - 1 || Y[i] == Map.High * Map.CellSize - 1)) Bank(i, (int)dx, (int)dy, TypeOf(i).Turn * 2);
         (_wayX[i], _wayY[i], _moved[i]) = (X[i] - oldX, Y[i] - oldY, true);
