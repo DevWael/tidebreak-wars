@@ -103,7 +103,7 @@ void vertex() {
 		}
 		at = (VIEW_MATRIX * vec4(middle, 1.0)).xyz;
 		vec2 corner = VERTEX.xy + vec2(0.0, is(FLAME) ? 0.86 : is(BLAST) ? 0.30 : 0.0);
-		at.xy += vec2(c * corner.x - s * corner.y, s * corner.x + c * corner.y) * size;
+		at.xy += vec2(c * corner.x - s * corner.y, s * corner.x + c * corner.y) * size * (is(SMOKE) ? mix(vec2(1.0), vec2(1.45, 0.85), dusty(paint.rgb)) : vec2(1.0)); // dust lies wide and flat
 		// Nearer to the eye by its own size, at the same point of the screen, or the ground would cut it in half.
 		at *= 1.0 - min(size * 1.05, 0.6 * length(at)) / length(at);
 		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy; // the same sun as in Terrain
@@ -124,14 +124,15 @@ void fragment() {
 		float film = puff.z < 0.5 ? BALL : BURST;
 		vec4 gas = film_at(film, vec2(fract(puff.z * 9.0) < 0.5 ? p.x : -p.x, p.y + 0.10) * 0.80, 5.0 + 32.0 * age);
 		float cover = inside(p) * smoothstep(0.02, 0.5, gas.g) * smoothstep(1.0, 0.72, age);
-		ALBEDO = (burning(gas.r * (1.0 - 0.25 * age)) + vec3(0.030, 0.026, 0.024) * lit_from(gas, light_way)) * cover * paint.rgb;
+		ALBEDO = (burning(heat_of(gas) * (1.0 - 0.25 * age)) + vec3(0.030, 0.026, 0.024) * lit_from(gas, light_way)) * cover * paint.rgb;
 		ALPHA = cover * mix(0.72, 0.95, age);
 	} else if (is(SMOKE)) {
 		// Each is turned and mirrored by its own luck, and the light comes from the sun all the same.
 		float side = fract(puff.z * 7.0) < 0.5 ? 1.0 : -1.0;
+		float dust = dusty(paint.rgb);
 		vec4 gas = film_at(FUMES, vec2(p.x * side, p.y) * mix(0.56, 0.84, age), 14.0 + 49.0 * age);
-		float cover = inside(p) * smoothstep(0.0, 0.8, gas.g) * paint.a * clear * smoothstep(1.0, 0.50, age) * smoothstep(0.0, 0.14, age);
-		float lit = lit_from(gas, light_way * vec2(side, 1.0));
+		float cover = inside(p) * mix(smoothstep(0.0, 0.8, gas.g), 0.85 * gas.g * gas.g, dust) * paint.a * clear * smoothstep(1.0, 0.50, age) * smoothstep(0.0, 0.14, age);
+		float lit = mix(lit_from(gas, light_way * vec2(side, 1.0)), 0.95, 0.55 * dust);
 		ALBEDO = (paint.rgb * lit + lit_by * clamp(1.6 - lit * 0.5, 0.4, 1.5)) * cover;
 		ALPHA = cover;
 	} else if (is(SPRAY)) {
@@ -149,7 +150,7 @@ void fragment() {
 		vec4 gas = film_at(puff.z < 0.5 ? BALL : BURST, vec2(p.x * side, p.y) * 0.84, n);
 		float cover = inside(p) * smoothstep(0.0, 0.7, gas.g) * smoothstep(1.0, 0.42, age), soot = mix(1.0, more.x, smoothstep(0.35, 0.10, gas.r));
 		float lit = lit_from(gas, light_way * vec2(side, 1.0));
-		ALBEDO = (burning(gas.r * 1.12) + (paint.rgb * lit + lit_by) * soot) * cover;
+		ALBEDO = (burning(heat_of(gas)) + (paint.rgb * lit + lit_by) * soot) * cover;
 		ALPHA = cover * soot;
 	} else if (is(FLAME)) {
 		float side = fract(puff.z * 7.0) < 0.5 ? 1.0 : -1.0;

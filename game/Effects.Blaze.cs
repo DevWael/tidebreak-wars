@@ -13,7 +13,7 @@ public partial class Effects
 
     /// <summary>A flame that stands on a place and burns. As high as its size, or a little higher.</summary>
     private void Flame(Vector3 place, float size, float life, float wait = 0, Vector3 way = default, float bright = 1) =>
-        Add(Kind.Flame, place, way, size, 0, life, new Color(bright, bright, bright), wait, brake: 0.4f);
+        Add(Kind.Flame, place, way, size, 0, life, new Color(bright, bright, bright), wait, brake: 0.05f);
 
     /// <summary>The ground around a fire is lit for a moment.</summary>
     private void Lights(Vector3 place, float reach, float life, Color colour, float wait = 0) =>

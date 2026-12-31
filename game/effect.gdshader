@@ -55,12 +55,13 @@ void fragment() {
 		float side = fract(puff.z * 9.0) < 0.5 ? 1.0 : -1.0;
 		vec4 gas = film_at(puff.z < 0.5 ? BALL : BURST, vec2(p.x * side, p.y + 0.10) * 0.80, 5.0 + 32.0 * age);
 		float cover = inside(p) * smoothstep(0.02, 0.5, gas.g) * smoothstep(1.0, 0.72, age);
-		ALBEDO = (burning(gas.r * (1.0 - 0.25 * age)) + vec3(0.030, 0.026, 0.024) * lit_from(gas, light_way)) * cover * paint.rgb;
+		ALBEDO = (burning(heat_of(gas) * (1.0 - 0.25 * age)) + vec3(0.030, 0.026, 0.024) * lit_from(gas, light_way)) * cover * paint.rgb;
 		ALPHA = cover * mix(0.72, 0.95, age);
 	} else if (puff.x < 2.5) {
 		float side = fract(puff.z * 7.0) < 0.5 ? 1.0 : -1.0;
+		float dust = dusty(paint.rgb);
 		vec4 gas = film_at(FUMES, vec2(p.x * side, p.y) * mix(0.56, 0.84, age), 14.0 + 49.0 * age);
-		float cover = inside(p) * smoothstep(0.0, 0.8, gas.g) * paint.a * smoothstep(1.0, 0.50, age) * smoothstep(0.0, 0.14, age), lit = lit_from(gas, light_way * vec2(side, 1.0));
+		float cover = inside(p) * mix(smoothstep(0.0, 0.8, gas.g), 0.85 * gas.g * gas.g, dust) * paint.a * smoothstep(1.0, 0.50, age) * smoothstep(0.0, 0.14, age), lit = mix(lit_from(gas, light_way * vec2(side, 1.0)), 0.95, 0.55 * dust);
 		ALBEDO = (paint.rgb * lit + lit_by * clamp(1.6 - lit * 0.5, 0.4, 1.5)) * cover;
 		ALPHA = cover;
 	} else if (puff.x < 3.5) {
@@ -78,7 +79,7 @@ void fragment() {
 		float side = fract(puff.z * 7.0) < 0.5 ? 1.0 : -1.0;
 		vec4 gas = film_at(puff.z < 0.5 ? BALL : BURST, vec2(p.x * side, p.y) * 0.84, 2.0 + 61.0 * pow(age, 0.62));
 		float cover = inside(p) * smoothstep(0.0, 0.7, gas.g) * smoothstep(1.0, 0.42, age);
-		ALBEDO = (burning(gas.r * 1.12) + paint.rgb * lit_from(gas, light_way * vec2(side, 1.0)) + lit_by) * cover;
+		ALBEDO = (burning(heat_of(gas)) + paint.rgb * lit_from(gas, light_way * vec2(side, 1.0)) + lit_by) * cover;
 		ALPHA = cover;
 	} else if (puff.x > 8.5) {
 		float side = fract(puff.z * 7.0) < 0.5 ? 1.0 : -1.0;

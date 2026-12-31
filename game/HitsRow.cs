@@ -120,9 +120,10 @@ public sealed partial class HitsRow(Main main, string folder) : Node
                 break;
             case "air":
                 at = Open(Mover.Tank, 44, 26, middle);
-                string[] flyers = ["kestrel", "hornets", "kestrel", "nightjar"];
-                for (int n = 0; n < 4; n++) Add(flyers[n], n % 2, at + new Vector2((near ? -20 : -36) + (near ? 13 : 24) * n, near ? 9 : 16), -1.5f, new[] { 100, 66, 42, 16 }[n]);
-                foreach ((string who, float x) in new[] { ("hammerhead", -1f), ("kestrel", 0f), ("zeppelin", 1f) }) Add(who, 1, at + new Vector2(x * (near ? 18 : 34), near ? 6 : -4), 0.3f + x, 20);
+                if (near) zoom = 95;
+                string[] flyers = ["hammerhead", "hammerhead", "wren", "hammerhead"];
+                for (int n = 0; n < 4; n++) Add(flyers[n], n % 2, at + new Vector2((near ? -26 : -36) + (near ? 17 : 24) * n, near ? 23 : 24), -1.5f, new[] { 100, 66, 42, 16 }[n]);
+                foreach ((string who, float x) in new[] { ("hammerhead", -1f), ("kestrel", 0f), ("zeppelin", 1f) }) Add(who, 1, at + new Vector2(x * (near ? 18 : 34), near ? 4 : -4), 0.3f + x, 20);
                 act = age => { for (int n = 4; n < 7; n++) { int unit = n; Once(n, 0.3f * (n - 4), age, () => _battle.Wreck(_set[unit])); } };
                 normal = "-0.2,0.2,0.6,1.1,1.7,2.4,4,10";
                 break;
