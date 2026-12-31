@@ -34,6 +34,8 @@ A stream of cold goes out, up to 48 m. Enemies in it get slower and slower, then
 - At a narrow place.
 - With [Grenadiers](Grenadiers) behind a wall. Nobody runs away from their rockets now.
 
+![Winter Tower in battle](images/battle-winter-tower.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

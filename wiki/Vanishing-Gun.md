@@ -37,6 +37,8 @@ It lies under a round lid. When something comes near, it rises, shoots once and 
 - With another gun in sight that everybody looks at.
 - On high ground: it reaches 84 m.
 
+![Vanishing Gun in battle](images/battle-vanishing-gun.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

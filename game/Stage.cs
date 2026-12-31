@@ -119,7 +119,15 @@ public partial class Stage(Main main, string folder) : Node
                     string[] places = list.Split(';'), place = places[n % places.Length].Split(',');
                     battle.Match.Give(new Command(0, kind == "go" ? OrderKind.Move : OrderKind.ForceFire, world.Map.CellAt((int)(place[0].ToFloat() * 1000), (int)(place[1].ToFloat() * 1000)), -1, [world.IdOf(unit)]));
                 }
+        // --aimed="N,M;...": the unit with the number N in --units shoots at the one with the number M.
+        void Aims()
+        {
+            foreach (string[] aim in Option("aimed", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(a => a.Split(',')))
+                if ((units[aim[0].ToInt()], units[aim[1].ToInt()]) is var (who, at) && world.Alive[who] && world.Alive[at]) battle.Match.Give(new Command(world.Player[who], OrderKind.Attack, world.CellOf(at), world.IdOf(at), [world.IdOf(who)]));
+        }
+        Aims();
         if (Option("home", "") != "") GD.Print($"homes {world.Map.CentreX(world.Map.Home(0, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(0, Mover.Land)) / 1000} and {world.Map.CentreX(world.Map.Home(1, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(1, Mover.Land)) / 1000}");
+        if (Option("home", "") != "") GD.Print($"houses {string.Join(' ', world.Map.Houses.Where(h => !h.IsWall).Select(h => $"{h.X / 1000},{h.Y / 1000}"))}");
         if (Option("home", "") != "") foreach (Landmark place in battle.Match.Landmarks) GD.Print($"place {place.Kind} {world.Map.CentreX(place.Cell) / 1000},{world.Map.CentreY(place.Cell) / 1000}{string.Concat(place.Posts.Select(c => $" gun {world.Map.CentreX(c) / 1000},{world.Map.CentreY(c) / 1000}"))}");
         if (Option("level", "") is { Length: > 0 } level) battle.FindChildren("*", "", true, false).OfType<Terrain>().First().HeldLevel = level.ToFloat();
         // --dark: the lamp of the lighthouse is out, as in the last mission.
@@ -131,6 +139,7 @@ public partial class Stage(Main main, string folder) : Node
         if (Option("earned", "") is { Length: > 0 } earned) battle.Match.GiveBoons(0, earned.ToInt());
         foreach (string[] view in Option("at", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(v => v.Split(',')))
         {
+            Aims(); // or they choose somebody else
             // The last two seconds are played in real time without the 3D picture, so that smoke and wrecks are there.
             GetViewport().Disable3D = true;
             int tick = start + (int)(view[0].ToFloat() * Tide.TicksPerSecond);
@@ -177,6 +186,11 @@ public partial class Stage(Main main, string folder) : Node
 
     private readonly Queue<string[]> _lost = new(Option("wreck", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(',')).OrderBy(w => w[0].ToFloat()));
 
+    private int[]? _whole; // the houses before the first of them was hit
+
+    /// <summary>--hurt="SECONDS,X,Z,PERCENT;..." takes so much from the house at a place, or else from the nearest bridge.</summary>
+    private readonly Queue<string[]> _hurt = new(Option("hurt", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(',')).OrderBy(w => w[0].ToFloat()));
+
     /// <summary>--wreck="SECONDS,NUMBER;..." destroys the units of --units, by their number in that list, and with a third number they only lose so much of their health in percent.</summary>
     private void Wreck(Battle battle, List<int> units, int start)
     {
@@ -185,6 +199,16 @@ public partial class Stage(Main main, string folder) : Node
             int unit = units[_lost.Peek()[1].ToInt()];
             if (_lost.Peek().Length > 2) battle.Match.World.Health[unit] = battle.Match.World.TypeOf(unit).Health * (100 - _lost.Peek()[2].ToInt());
             else if (battle.Match.World.Alive[unit]) battle.Wreck(unit);
+        }
+        World world = battle.Match.World;
+        for (; _hurt.Count > 0 && world.Tick >= start + _hurt.Peek()[0].ToFloat() * Tide.TicksPerSecond; _hurt.Dequeue())
+        {
+            (int x, int y, long percent) = ((int)(_hurt.Peek()[1].ToFloat() * 1000), (int)(_hurt.Peek()[2].ToFloat() * 1000), _hurt.Peek()[3].ToInt());
+            if (Array.FindIndex(world.Map.Houses, h => !h.IsWall && Math.Abs(h.X - x) + Math.Abs(h.Y - y) < 5000) is >= 0 and var house) world.HurtHouse(house, (_whole ??= [.. world.Houses])[house] * percent / 100);
+            // The nearest piece of a wall within 5 m. No text in here.
+            else if (Enumerable.Range(0, world.Walls.Count).Where(n => !world.Walls[n].Gone && world.Map.Between(world.Walls[n].Cell, world.Map.CellAt(x, y)) < 5000L * 5000).OrderBy(n => world.Map.Between(world.Walls[n].Cell, world.Map.CellAt(x, y))).FirstOrDefault(-1) is >= 0 and var wall)
+                typeof(World).GetMethod("HurtWall", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(world, [wall, world.Walls[wall].Health * percent / 100]); // no text
+            else if (world.Bridges.Length > 0) world.HurtBridge(Enumerable.Range(0, world.Bridges.Length).MinBy(n => world.Map.Bridges[n].FarFrom(x, y)), World.BridgeHealth * percent);
         }
     }
 

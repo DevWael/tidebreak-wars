@@ -44,6 +44,8 @@ Lasts 4 s; ready again after 20 s.
 - Use the ability to come close and once more to leave.
 - Keep moving. It is thin.
 
+![Splinter in battle](images/battle-splinter.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
