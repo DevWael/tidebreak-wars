@@ -142,4 +142,24 @@ public sealed partial class World
         Request(i);
         return true;
     }
+
+    /// <summary>
+    /// The places of a block, dealt out so that nobody has to push through those who are there already: who is in front gets a place at the far
+    /// end, and in each row who is on the left gets one on the left. Nothing for a few, or when they stand around the place already.
+    /// </summary>
+    private (int Unit, int Cell)[]? FarthestFirst(int[] units, int target)
+    {
+        if (units.Length < Front || !Has(units[0], Wit.Queues) || Kind[units[0]] is Mover.Air or Mover.Fixed) return null;
+        long x = 0, y = 0;
+        foreach (int i in units) { x += X[i]; y += Y[i]; }
+        long dx = Map.CentreX(target) - x / units.Length, dy = Map.CentreY(target) - y / units.Length, far = Numbers.Sqrt(dx * dx + dy * dy);
+        if (far < 15_000) return null;
+        (dx, dy) = (dx * 1000 / far, dy * 1000 / far);
+        int row = Math.Max(1, Numbers.Sqrt(units.Length));
+        int[] cells = [.. Enumerable.Range(0, units.Length).Select(n => Slot(units, n, target))];
+        // In rows across the way, and each row from left to right.
+        var places = cells.Select((c, n) => (Cell: c, N: n)).OrderByDescending(c => Map.CentreX(c.Cell) * dx + Map.CentreY(c.Cell) * dy).ThenBy(c => c.N).Chunk(row).SelectMany(r => r.OrderBy(c => Map.CentreY(c.Cell) * dx - Map.CentreX(c.Cell) * dy).ThenBy(c => c.N));
+        var order = units.OrderByDescending(i => X[i] * dx + Y[i] * dy).ThenBy(IdOf).Chunk(row).SelectMany(r => r.OrderBy(i => Y[i] * dx - X[i] * dy).ThenBy(IdOf));
+        return [.. order.Zip(places, (i, p) => (i, p.Cell))];
+    }
 }

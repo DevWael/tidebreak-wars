@@ -287,6 +287,11 @@ public sealed partial class World
     private void Send(int[] units, OrderKind order, int target, int end)
     {
         if (target < 0) return;
+        if (end < 0 && FarthestFirst(units, target) is { } places)
+        {
+            for (int n = 0; n < units.Length; n++) Go(places[n].Unit, order, places[n].Cell);
+            return;
+        }
         for (int n = 0; n < units.Length; n++)
         {
             Go(units[n], order, end >= 0 ? OnLine(units.Length, n, target, end) : Slot(units, n, target));
