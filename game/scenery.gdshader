@@ -45,7 +45,7 @@ void vertex() {
 	if (ruin > 0.0) VERTEX *= vec3(1.0, 0.15 + 1.1 * patches(VERTEX.xz * 0.45 + MODEL_MATRIX[3].xz), 1.0); // the roof lies in its walls, higher here and lower there
 	// It rises out of the clouds when somebody first sees its place, a little too far and back again.
 	vec2 fog = fog_of(MODEL_MATRIX[3].xyz);
-	float grown = smoothstep(0.30, 0.65, fog.x);
+	float grown = uncovered(fog.x);
 	VERTEX *= grown + 0.22 * sin(PI * grown) * grown;
 	sight = fog.y;
 	mist = mist_colour.a > 0.0 ? mist_over(MODEL_MATRIX[3].xz, MODEL_MATRIX[3].y, 0.42) * mix(0.85, 0.30, smoothstep(0.0, 9.0, VERTEX.y * length(MODEL_MATRIX[1].xyz))) : 0.0;

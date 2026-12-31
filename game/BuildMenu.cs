@@ -328,8 +328,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         };
     }
 
-    /// <summary>When there will be enough money for it, or nothing.</summary>
-    private static string MoneyIn(BaseView own, int type) => own.Money < own.Price[type] && own.Income > 0 ? T($"Enough money in {Minutes((int)((own.Price[type] - own.Money) * 60L / own.Income + 1) * Tide.TicksPerSecond)}") : "";
+    /// <summary>When there will be enough money for it, or nothing. Nothing also for what is built already or is ready: that has its money.</summary>
+    private static string MoneyIn(BaseView own, int type) => own.Money < own.Price[type] && own.Income > 0 && own.Jobs.All(j => j.Type != type) ? T($"Enough money in {Minutes((int)((own.Price[type] - own.Money) * 60L / own.Income + 1) * Tide.TicksPerSecond)}") : "";
 
     private TipCard Describe(BaseView own, Upgrade upgrade)
     {

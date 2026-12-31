@@ -90,6 +90,7 @@ public partial class Stage
         int field = OS.GetCmdlineUserArgs().Contains("--hill") ? Hill() : Field();
         if (OS.GetCmdlineUserArgs().Contains("--hill")) GD.Print($"{scene}: up {map.Ground[field + 30] - map.Ground[field]} mm over 30 cells");
         UnitModels.AlwaysFalls = true;
+        if (scene == "lineup") { await Lineup(battle, field, who, Frames); return; } // Stage.Lineup.cs
         if (scene is "rest" or "knock" or "wade" or "fight" or "home") // home: a tank of their own comes by
         {
             string[] kinds = who.Length > 0 ? who : ["riflemen"];

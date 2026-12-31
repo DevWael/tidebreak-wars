@@ -258,7 +258,7 @@ def storm_coil():
         with m.only(0, 2), m.same("rib"):
             m.box([0, 1.85, -0.08], [0.62, 2.75, 0.75], "rawcast", taper=(0.85, 0.75), shift=(0, -0.1), bevel=0.06)
         t = k * TURN / 8
-        m.place(2.93 * np.sin(t), 0, 2.93 * np.cos(t), t, -0.08)
+        m.place(3.06 * np.sin(t), 0, 3.06 * np.cos(t), t, -0.08)
         so.window(m, 0, 1.3, 0.95, 1.5, "stormpane")
     m.place()
     # The coil. Its turns are so thick that one can count them from far above.

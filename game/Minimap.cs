@@ -345,13 +345,13 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             Vector3 vent = Battle.VentPlace(v);
             Vector2 at = box.Position + new Vector2(vent.X, vent.Z) * scale;
             // A dark plate with six corners, in the colour of its owner: nothing else has this shape. Rings are only for news.
-            // Who holds it hardly ever changes, so it is small and lies under the armies. Only a free one has its flame.
+            // Who holds it hardly ever changes, so it is small and lies under the armies. Each has its flame: without it a small one is a dot, as soldiers are.
             // While an extractor hangs on the mouse, the own vents that wait for one are as large as a free one.
             bool wants = Battle.WantsExtractor(v), free = now.Owner[v] < 0 || wants;
             Color side = wants ? Sides.Light(now.Owner[v]) : free ? Kit.Quiet.Darkened(0.2f) : Sides.Colour(now.Owner[v]).Darkened(0.3f);
-            Hexagon(at, free ? 7 : 4.2f, Kit.Ground);
-            if (free) DrawPolyline(_hexagon, side, 1.3f, true); else if (!Sides.Many) Hexagon(at, 2.9f, side);
-            if (free) Icon(this, "vent", at, 10, side); else if (Sides.Many) Sides.Draw(this, at, 3, Sides.SignOf(now.Owner[v]), side, Kit.Ground);
+            Hexagon(at, free ? 7 : Sides.Many ? 4.2f : 5.6f, Kit.Ground);
+            if (free) DrawPolyline(_hexagon, side, 1.3f, true);
+            if (free) Icon(this, "vent", at, 10, side); else if (!Sides.Many) Icon(this, "vent", at, 9.5f, side.Lightened(0.45f)); else Sides.Draw(this, at, 3, Sides.SignOf(now.Owner[v]), side, Kit.Ground);
         }
         for (int n = 0; n < now.Places.Length; n++)
         {
