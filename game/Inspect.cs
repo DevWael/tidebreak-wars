@@ -184,7 +184,7 @@ public partial class Inspect(Main main, string folder) : Node
             await Wait(0.9f); await Shot("go-2");
         }
         await Wait(still ? 3 : 1.2f);
-        if (ground != "grass") { await Shot(ground); Remove(one); await Wait(0.3f); return; }
+        if (ground != "grass") { await Shot(ground); await Remove(one); return; }
         await Shot("front");
         See(behind, 24); await Frame(); await Shot("behind");
         // As many points for each metre as on a screen with 1440 lines: the middle of it.
@@ -213,9 +213,7 @@ public partial class Inspect(Main main, string folder) : Node
                 _fresh = part == 0;
                 await Shot($"shot-{++part}");
             }
-            World.Shots.Clear();
-            Remove(foe);
-            await Wait(1);
+            await Remove(foe);
         }
         World.Health[one] = type.Health * 42;
         See(front, 12); await Wait(2.5f); await Shot("broken");
@@ -249,10 +247,7 @@ public partial class Inspect(Main main, string folder) : Node
                 await Shot($"fall-{++part}");
             }
         }
-        Remove(one);
-        Clean();
-        await Wait(1);
-        Clean();
+        await Remove(one);
     }
 
     private int Put(UnitType type, byte player, int cell)
@@ -264,21 +259,35 @@ public partial class Inspect(Main main, string folder) : Node
         return unit;
     }
 
-    /// <summary>It goes without a wreck.</summary>
-    private void Remove(int unit)
+    /// <summary>It is destroyed, so that its place is free again for the rules, and nothing of it stays to be seen.</summary>
+    private async Task Remove(int unit)
     {
-        if (World.Alive[unit]) World.Health[unit] = 0;
-        _battle.SkipTo(World.Tick);
-        World.Alive[unit] = false;
+        _eye = null;
+        _battle.Cameraman = null;
+        if (World.Alive[unit]) _battle.Wreck(unit);
+        for (int n = 0; n < 6; n++) { await Wait(0.4f); Clean(); } // an aircraft needs its time to come down
     }
 
-    /// <summary>The next one finds the place as this one did: no craters, no tracks, no wrecks.</summary>
+    /// <summary>The next one finds the place as this one did: no wrecks, no fire, no craters, no tracks.</summary>
     private void Clean()
     {
         const BindingFlags inside = BindingFlags.Instance | BindingFlags.NonPublic; // no text
+        static object Part(object of, string name) => of.GetType().GetField(name, inside)?.GetValue(of) ?? throw new MissingFieldException(of.GetType().Name, name);
+        World.Shots.Clear();
         _battle.Ground.Trails.Clear();
-        ((System.Collections.IList)typeof(Battle).GetField("_wrecks", inside)!.GetValue(_battle)!).Clear();
-        foreach (Scars scars in _battle.FindChildren("*", "", true, false).OfType<Scars>())
-            foreach (string list in new[] { "_craters", "_burns" }) ((System.Collections.IList)typeof(Scars).GetField(list, inside)!.GetValue(scars)!).Clear();
+        foreach (string list in new[] { "_wrecks", "_ruins", "_homing", "_lowered" }) ((System.Collections.IList)Part(_battle, list)).Clear();
+        ((System.Collections.IList)Part(Part(_battle, "_units"), "_dead")).Clear();
+        foreach (Breakage.Broken broken in _battle.Breaking.All.ToArray()) _battle.Breaking.Free(broken);
+        object plumes = Part(_battle, "_plumes");
+        ((Plumes)plumes).Forget();
+        // The small chips too, which lie longer than smoke.
+        foreach (FieldInfo list in typeof(Plumes).GetFields(inside).Where(f => f.FieldType == typeof(MultiMesh)))
+            if (list.GetValue(plumes) is MultiMesh all) for (int n = 0; n < all.InstanceCount; n++) all.SetInstanceTransform(n, new Transform3D(Basis.FromScale(Vector3.One * 0.001f), Vector3.Down * 999));
+        foreach (string ring in new[] { "_haze", "_glow" })
+        {
+            object puffs = Part(_battle.Smoke, ring);
+            puffs.GetType().GetField("_lastEnds", inside)!.SetValue(puffs, -1.0); // it empties itself then
+        }
+        foreach (string list in new[] { "_craters", "_burns" }) ((System.Collections.IList)Part(_battle.Scars, list)).Clear();
     }
 }
