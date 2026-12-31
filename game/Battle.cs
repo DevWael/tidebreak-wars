@@ -120,6 +120,7 @@ public partial class Battle : Node3D
     public override void _Ready()
     {
         AddChild(_terrain = Replay?.TakeGround() ?? LoadClock.Of("the terrain", () => new Terrain(Match.World.Map)));
+        _buildings.Around = _terrain.Around;
         AddChild(_weather = new WeatherView(_terrain, Match.World.Sky));
         SetUpNight(NightView.For(_terrain, Match.World.Day));
         AddChild(_bridges = new BridgeView(this, _terrain.Land));
