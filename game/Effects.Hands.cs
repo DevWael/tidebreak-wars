@@ -142,6 +142,13 @@ public partial class Effects
     /// <summary>A charge that a man throws: it leaves his hand without fire, and its fuse glows.</summary>
     internal static bool Thrown(Weapon gun) => gun.Id is "riding-charge" or "mole-charge";
 
+    /// <summary>He strikes the fuse: a spark in his hand and a wisp of smoke, no flash of a gun.</summary>
+    private void Strike(in Dress dress, Vector3 hand, Vector3 way)
+    {
+        Add(Kind.Light, hand, Vector3.Zero, 0.30f, 0, 0.12f, new Color(2.4f, 1.5f, 0.6f));
+        Add(Kind.Smoke, hand, way * 0.8f + Vector3.Up * 0.5f, 0.10f, 0.5f, 0.6f, dress.Smoke with { A = 0.4f }, 0.02f, brake: 2);
+    }
+
     /// <summary>A thrown charge on its way: a spark, and a thread of smoke behind it.</summary>
     private Vector3 Fuse(Vector3 last, Vector3 here, Vector3 way, float gone, float seed, float blink)
     {
