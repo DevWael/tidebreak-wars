@@ -30,7 +30,14 @@ public partial class Effects
     }
 
     /// <summary>One shot of a volley: where it lands, when it leaves and how long it flies, in s. The rules have worked that out.</summary>
-    public readonly record struct Round(Vector3 To, float Wait, float Flies);
+    public readonly record struct Round(Vector3 To, float Wait, float Flies)
+    {
+        /// <summary>Its own tube, when not all leave from one place.</summary>
+        public Vector3? From { get; init; }
+    }
+
+    /// <summary>Whether the next shot comes from an aircraft: what it fires goes straight ahead, not up.</summary>
+    public bool Aloft { get; set; }
 
     /// <summary>How strong a weapon looks: 1 is the gun of a tank.</summary>
     public static float Might(Weapon gun) => Math.Clamp(Mathf.Sqrt(gun.Damage / 120f) * (gun.Blast > 3000 ? 1 + gun.Blast / 40000f : 1), 0.4f, 2.3f);
@@ -64,7 +71,7 @@ public partial class Effects
             case Flight.Rocket when Thrown(gun): Strike(dress, from, way); return;
             case Flight.Missile or Flight.Rocket when Barrels != null: Tube(gun, dress, from, way, rounds.Length > 0 ? rounds[0].Wait : 0); return;
             case Flight.Missile or Flight.Rocket or Flight.Drone:
-                for (int n = 0; n < Math.Max(1, rounds.Length); n++) BackBlast(gun, dress, from + side * (n % 2 - 0.5f) * (gun.Volley > 1 ? 1.2f : 0), way, rounds.Length > n ? rounds[n].Wait : 0, n, low);
+                for (int n = 0; n < Math.Max(1, rounds.Length); n++) BackBlast(gun, dress, rounds.Length > n && rounds[n].From is { } tube ? tube : from + side * (n % 2 - 0.5f) * (gun.Volley > 1 ? 1.2f : 0), way, rounds.Length > n ? rounds[n].Wait : 0, n, low);
                 return;
             case Flight.Torpedo: Dive(dress, from, way); return;
             case Flight.Bomb: return; // it only falls
@@ -73,7 +80,7 @@ public partial class Effects
         {
             (Vector3 aim, float wait, float flies) = rounds[n];
             if (HandShot(gun, dress, from, aim, way, wait, flies)) continue;
-            Vector3 barrel = from + side * (gun.Volley == 1 ? 0 : (n % 2 - 0.5f) * 0.9f * (gun.Volley > 2 ? 1.5f : 1));
+            Vector3 barrel = rounds[n].From is { } mouth ? mouth : from + side * (gun.Volley == 1 ? 0 : (n % 2 - 0.5f) * 0.9f * (gun.Volley > 2 ? 1.5f : 1));
             Vector3 there = aim - barrel;
             if (Rattles(gun))
             {
@@ -153,7 +160,7 @@ public partial class Effects
     {
         float might = Math.Clamp(Mathf.Sqrt(gun.Damage / 90f), 0.6f, 2.2f);
         bool drone = gun.Flight == Flight.Drone;
-        Vector3 up = gun.Flight == Flight.Rocket || drone ? (way + Vector3.Up * 0.9f).Normalized() : (way + Vector3.Up * 0.3f).Normalized();
+        Vector3 up = Aloft ? way : gun.Flight == Flight.Rocket || drone ? (way + Vector3.Up * 0.9f).Normalized() : (way + Vector3.Up * 0.3f).Normalized();
         Add(Kind.Light, from, Vector3.Zero, 5.5f * might, 0, 0.2f, dress.Hot * 0.5f, wait);
         if (drone)
         {
@@ -197,6 +204,18 @@ public partial class Effects
         switch (gun.Flight)
         {
             case Flight.Torpedo when gun.Id == "snare-hold": return here; // a net closes under water
+            case Flight.Rocket when gun.Id == "talon-charge":
+                // Three feathers of light close together, and a thin trace that fades at once.
+                for (int n = 0; n < 3; n++)
+                {
+                    float turn = gone * 0.5f + n * Mathf.Tau / 3;
+                    Vector3 beside = new Vector3(way.Z, 0, -way.X).Normalized() * Mathf.Cos(turn) * 0.32f + Vector3.Up * Mathf.Sin(turn) * 0.32f;
+                    Add(Kind.Flash, here + beside, -way * 2.6f, 0.26f, 0, blink, Turquoise);
+                }
+                Add(Kind.Light, here, Vector3.Zero, 1.3f, 0, blink, Turquoise * 0.7f);
+                if (last.DistanceTo(here) < 2) return last;
+                Add(Kind.Beam, last, here - last, 0.10f, 0, 0.22f, Turquoise * 0.5f);
+                return here;
             case Flight.Torpedo:
                 // A pale light under the water, and air that comes up behind it.
                 Add(Kind.Light, here with { Y = here.Y + 0.2f }, Vector3.Zero, 2.6f, 0, blink, (dress.Brass ? new Color(0.9f, 0.55f, 0.2f) : new Color(0.25f, 0.8f, 1.1f)) * 0.4f);

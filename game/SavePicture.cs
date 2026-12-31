@@ -19,6 +19,7 @@ internal sealed partial class SavePicture(int wide, int high, int mostBytes) : S
     public override void _Ready()
     {
         (Size, RenderTargetUpdateMode, GuiDisableInput) = (new Vector2I(wide, high), UpdateMode.Disabled, true);
+        _camera.CullMask &= ~BehindPanels.Layer;
         AddChild(_camera);
     }
 
