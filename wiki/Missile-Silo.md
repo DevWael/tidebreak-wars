@@ -36,6 +36,8 @@ The first missile is ready after five minutes, the next ones after six. It needs
 - Send your army in afterwards, but not into the circle. The ground there stays dangerous until the sea has washed it.
 - When you see the red area on your own side, drive out. There is time.
 
+![Missile Silo at work](images/strike-missile-silo.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

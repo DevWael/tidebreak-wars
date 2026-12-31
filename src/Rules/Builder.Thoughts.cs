@@ -23,10 +23,9 @@ internal enum Thought
     Ends = 128,
     /// <summary>Against a team Easy and Medium take an enemy each, and from Hard on one chooses and the others follow him: Builder.Shares.cs. The only one that every level has.</summary>
     Shares = 32768,
-    All = 255 + Shares,
-    // Trials: only the match tool gives them to anybody.
-    /// <summary>As Hands, with money that has an end, on a large map.</summary>
+    /// <summary>As Hands, with money that has an end, on a map with more than two starts: Builder.Hands.cs.</summary>
     Places = 512,
+    All = 255 + Places + Shares,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.

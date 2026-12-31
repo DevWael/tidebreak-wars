@@ -39,6 +39,8 @@ The gun in front shoots normal shells. Another Mirror Tank cannot throw them bac
 - Drive it at a [Lens Tower](Lens-Tower) or a [Refractor](Refractor) and wait.
 - Do not send it at old guns. A shell is a shell.
 
+![Mirror Tank in battle](images/battle-mirror-tank.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

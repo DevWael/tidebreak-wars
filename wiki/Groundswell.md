@@ -45,6 +45,8 @@ Lasts 12 s; ready again after 28 s; works 30 m around.
 - Break the turrets, then the power, then the rest.
 - Never without guards.
 
+![Groundswell in battle](images/battle-groundswell.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
