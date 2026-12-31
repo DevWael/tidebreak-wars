@@ -49,9 +49,12 @@ public sealed partial class World
         const int Near = 5000; // as beside a building: IsAtWork asks for less than 7000
         int region = Map.Region(Kind[i], CellOf(i)), middle = CellOf(friend), cx = middle % Map.Width, cy = middle / Map.Width, best = -1, wide = (TypeOf(friend).Reach + Near) / Map.CellSize + 1, speed = SpeedOf(i);
         long nearest = long.MaxValue;
-        for (int y = Math.Max(0, cy - wide); y <= Math.Min(Map.Height - 1, cy + wide); y++)
-            for (int x = Math.Max(0, cx - wide); x <= Math.Min(Map.Width - 1, cx + wide); x++)
+        int turn = IsTurned(i) ? -1 : 1; // of two places that are equally near each side takes the mirrored one
+        for (int down = -wide; down <= wide; down++)
+            for (int across = -wide; across <= wide; across++)
             {
+                (int x, int y) = (cx + turn * across, cy + turn * down);
+                if ((uint)x >= Map.Width || (uint)y >= Map.Height) continue;
                 int cell = y * Map.Width + x;
                 if (Map.Region(Kind[i], cell) != region || Distance(i, cell) >= nearest || FarFrom(friend, Map.CentreX(cell), Map.CentreY(cell), Near + 1000) is var far && (far > Near || far < TypeOf(i).Reach + 500)) continue;
                 // The room around him is kept free for him, but not from those who repair him.
