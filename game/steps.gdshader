@@ -1,8 +1,7 @@
 shader_type spatial;
-render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+render_mode unshaded, blend_mul, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
 // The print of a boot: see Steps.cs. INSTANCE_CUSTOM: when it was made, how long it stays, its own number, how deep it is.
-#include "res://night.gdshaderinc"
 uniform float clock;
 varying flat vec2 life;
 
@@ -21,6 +20,7 @@ void fragment() {
 	float tread = 0.78 + 0.22 * step(0.45, fract(p.y * 4.5));
 	float inside_ = smoothstep(1.0, 0.78, form) * tread, rim = smoothstep(1.35, 1.05, form) * smoothstep(0.85, 1.05, form) * max(0.0, p.x);
 	float left = (1.0 - life.x) * life.y;
-	ALBEDO = shining(mix(COLOR.rgb * 0.36, COLOR.rgb * 1.35, clamp(rim * 1.4 - inside_, 0.0, 1.0)) * (1.0 - 0.8 * night.x));
-	ALPHA = max(inside_ * 0.62, rim * 0.40) * left;
+	// It darkens what lies there, so it is right in the sun, in the shade and at night. Snow turns blue in it.
+	float white = smoothstep(0.45, 0.75, dot(COLOR.rgb, vec3(0.3, 0.6, 0.1)));
+	ALBEDO = mix(vec3(1.0), mix(vec3(0.42, 0.40, 0.38), vec3(0.50, 0.60, 0.78), white), inside_ * left) * (1.0 + 0.30 * rim * (1.0 - inside_) * left);
 }
