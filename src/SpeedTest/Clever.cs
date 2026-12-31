@@ -23,6 +23,7 @@ internal static class Clever
         var parallel = new ParallelOptions { MaxDegreeOfParallelism = threads };
         if (args.Contains("shore")) return ShoreCheck.Run(map, int.Parse(Said("tanks") ?? "24"), matches, Said("gun") ?? "thunderhead", threads);
         if (args.Contains("stands")) return Stands.Run(map, matches, from, level, teams, int.Parse(Said("with") ?? "-1", CultureInfo.InvariantCulture), parallel);
+        if (args.Contains("targets")) return Targets.Run(map, matches, from, level, int.Parse(Said("with") ?? "-1", CultureInfo.InvariantCulture), parallel);
         return args.Contains("finish") ? Finish() : args.Contains("walls") ? Walls() : args.Contains("duel") ? Duel() : Watch();
 
         // The same matches as "armies MAP teams 1 LEVEL powers giants from=SEED": what the stronger one does while he does not finish.
