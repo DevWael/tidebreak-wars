@@ -20,6 +20,17 @@ The ninth question of [long-run.md](long-run.md): is there a reason for each but
 - **The Furnace** was not built once. The computer rates it last but one of what a Foundry makes. One reason: for its units it does not know that a blast hits several at once. That is not the whole reason: when it knows it, the Furnace comes in one or two of ten matches.
 - **The best answers to everything:** Iron Zeppelin (311 for 100), Black Ice (301), Noonday (285). The Sky Carrier (441) and the bombers from an airfield (Cloudbreaker 332, Ghost Bomber 307) stay few, because they need room. Hammerheads are not that good for their price (143), but they are the first of what beats 29 other pieces.
 
+## Round one (0.30)
+
+| What | Before | Now | Strength, with it against without |
+| --- | --- | --- | --- |
+| **A second gun, another one** (`Varies`): from minute 8 on, on maps with more than two starts, one more gun of a type that it does not have, and two while the base is being hit | Of ten matches of Russia on Storm Coast: Storm Coil in 0, Winter Tower in 2, Lens Tower of the enemy in 0 | 5, 5 and 9 | 50.6 % ± 1.9 of 240: Admiral, Storm Coast 52.9 % ± 2.5; Hard, Great Delta 48.3 % ± 2.8 |
+| **Over the water** (`Waves`): whoever has clearly won sends what floats and flies while his tanks wait for dry ground, and makes more of it | 4 of 120 matches of Admirals open after 60 minutes, 29.3 minutes on average | 3 of 120, 26.7 minutes | 51.2 % ± 1.2 of 160 |
+
+- **Undecided matches:** in 4 of 9 that stood open nobody was far ahead. In the other 5 the leader had two to seven times the army and waited eight minutes and more for the next low water, while the other one built again.
+- **Prices that look wrong** went to the balance of the countries: Black Ice, Noonday and Iron Zeppelin too cheap; Refractor, Hornets, Markhor and Indus too dear or without a job.
+- **Still to do:** the Furnace, and those that destroy little: Pulse Array, Winter Tower, Magnet Crane.
+
 ## The list
 
 <!-- table -->
