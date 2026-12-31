@@ -70,6 +70,9 @@ public partial class Effects
             case Flight.Instant: Rifles(gun, dress, from, way, length); return;
             case Flight.Rocket when Thrown(gun): Strike(dress, from, way); return;
             case Flight.Missile or Flight.Rocket when Barrels != null: Tube(gun, dress, from, way, rounds.Length > 0 ? rounds[0].Wait : 0); return;
+            case Flight.Rocket when gun.Id == "guided-shells": // they fly like rockets, but leave a gun: its fire goes forward, not back over the cab
+                foreach (Round round in rounds) Muzzle(dress, round.From ?? from, (way + Vector3.Up * 0.6f).Normalized(), side, might, round.Wait, low);
+                return;
             case Flight.Missile or Flight.Rocket or Flight.Drone:
                 for (int n = 0; n < Math.Max(1, rounds.Length); n++) BackBlast(gun, dress, rounds.Length > n && rounds[n].From is { } tube ? tube : from + side * (n % 2 - 0.5f) * (gun.Volley > 1 ? 1.2f : 0), way, rounds.Length > n ? rounds[n].Wait : 0, n, low);
                 return;
