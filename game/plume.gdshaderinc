@@ -55,7 +55,8 @@ void vertex() {
 		}
 		vec2 corner = (VERTEX.xy + vec2(0.0, flame ? 0.86 : blast ? 0.30 : 0.0)) * stretch;
 		at.xy += vec2(c * corner.x - s * corner.y, s * corner.x + c * corner.y) * size;
-		at.z += size * 0.5;
+		// Nearer to the eye by its own size, at the same point of the screen, or the ground would cut it in half.
+		at *= 1.0 - min(size * 1.05, 0.6 * length(at)) / length(at);
 		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy;
 		light_way = vec2(c * sun.x + s * sun.y, c * sun.y - s * sun.x);
 		// The four corners share it by themselves, so the colour alone carries it to every point.

@@ -115,7 +115,7 @@ public partial class Effects
         // What it has burnt glows for a while, and small flames stand on it.
         Vector3 burnt = to + Vector3.Up * 1.3f, seam = new Vector3(from.Z - to.Z, 0, to.X - from.X).Normalized() * 1.7f;
         Add(Kind.Beam, burnt - seam, seam * 2, 0.34f, 0, 1.7f, new Color(2.0f, 0.62f, 0.10f), 0.2f);
-        for (int n = 0; n < Some(4); n++) Add(Kind.Fire, burnt + seam * Any(-0.8f, 0.8f), Vector3.Up * Any(1.5f, 3), 0.75f, 1.0f, Any(0.7f, 1.2f), Colors.White, 0.25f + n * 0.14f);
+        for (int n = 0; n < Some(4); n++) Flame(burnt + seam * Any(-0.8f, 0.8f), Any(1.0f, 1.5f), Any(1.0f, 1.7f), 0.25f + n * 0.14f);
     }
 
     /// <summary>A laser: a straight line that is there at once, white hot inside, with light that runs along it, and a glow where it burns.</summary>
@@ -242,7 +242,7 @@ public partial class Effects
                 for (int n = 0; n < Some(9); n++)
                 {
                     Vector3 at = place + Around(gun.Blast / 1000f * 0.6f) with { Y = 0.4f };
-                    Add(Kind.Fire, at, Vector3.Up * Any(2, 5) + Around(0.6f), Any(0.8f, 1.7f), 0.8f, Any(0.5f, 1), Colors.White, Any(0, 0.4f));
+                    Flame(at, Any(1.2f, 2.4f), Any(0.8f, 1.5f), Any(0, 0.4f));
                     if (n % 2 == 0) Add(Kind.Smoke, at + Vector3.Up * 2, Vector3.Up * Any(4, 8) + Around(1), Any(1.2f, 2.2f), 2, Any(1.8f, 3.2f), Soot, Any(0, 0.4f));
                 }
                 Add(Kind.Light, place + Vector3.Up * 2, Vector3.Zero, 16, 0, 0.6f, Warm * 0.6f);

@@ -157,7 +157,7 @@ public partial class Effects
         if (kind == Kind.Smoke) life *= (1 - 0.35f * Living.At(place)) * Mathf.Lerp(1, 0.7f, Mathf.SmoothStep(MostHaze * 0.15f, MostHaze * 0.6f, _haze.Alive));
         float seed = kind == Kind.Ribbon ? brake : _random.NextSingle();
         (covers ? _haze : _glow).Put(new Transform3D(way, new Vector3(size, grow, life), new Vector3((float)(_clock + wait), (int)kind, fly), place), colour, new Color(seed, low, brake, more), _clock, wait + life);
-        if (_dark && _shining.Count < 700 && (kind is Kind.Fire or Kind.Beam or Kind.Bolt or Kind.Star || kind == Kind.Light && size >= 1.4f && way == Vector3.Zero)) _shining.Add(new Shining(kind, place, way, size, colour, _clock + wait, life));
+        if (_dark && _shining.Count < 700 && (kind is Kind.Fire or Kind.Beam or Kind.Bolt or Kind.Star or Kind.Blast or Kind.Flame || kind == Kind.Light && size >= 1.4f && way == Vector3.Zero)) _shining.Add(new Shining(kind, place, way, size, colour, _clock + wait, life));
     }
 
     /// <summary>The light of a first moment. It is gone after a tenth of a second, so it never hides who was hit.</summary>
@@ -213,6 +213,13 @@ public partial class Effects
                     break;
                 case Kind.Fire:
                     night.Glow(puff.Place, 5 + puff.Size * 5, new Color(1f, 0.44f, 0.13f) * (0.2f * (1 - part)));
+                    break;
+                case Kind.Flame:
+                    night.Glow(puff.Place, 4 + puff.Size * 5, new Color(1f, 0.44f, 0.13f) * (0.22f * Mathf.Sin(Mathf.Pi * part)));
+                    break;
+                case Kind.Blast:
+                    // Its fire is out after a third of its time.
+                    night.Glow(puff.Place, Math.Min(80, 8 + puff.Size * 3), new Color(1f, 0.50f, 0.17f) * (0.95f * Math.Max(0, 1 - part * 2.4f)));
                     break;
                 case Kind.Bolt or Kind.Beam when puff.Size > 0.15f:
                     // A laser lights the ground all along.

@@ -10,6 +10,8 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class GiantModels : Node3D
 {
+    /// <summary>How badly each looks, 0 to 1, by slot: Battle.Giants.cs says it.</summary>
+    public readonly float[] Hurts = new float[Snapshot.Capacity];
     /// <param name="Plane">How high the hips are over the feet.</param>
     /// <param name="Top">The highest point over the feet, in m.</param>
     /// <param name="Thick">Half of its body, for when it lies there.</param>
@@ -184,7 +186,7 @@ public partial class GiantModels : Node3D
         int left = 0;
         for (int n = 0; n < 4; n++) if (giant.Parts[n] > 0) left |= 1 << n;
         float struck = (tick - giant.Struck) / Tide.TicksPerSecond;
-        Assemble(kit, pose, body, pose.Feet, left, giant.LostLeg, colour, new Color(glow, 1000, pose.Wet, giant.FellAt > 0 ? 0.35f : 0), level, giant.FellAt == 0 && struck < 2.2f ? (struck, giant.At) : null);
+        Assemble(kit, pose, body, pose.Feet, left, giant.LostLeg, colour, new Color(glow, 1000, pose.Wet, giant.FellAt > 0 ? 0.35f : -Hurts[giant.Slot]), level, giant.FellAt == 0 && struck < 2.2f ? (struck, giant.At) : null);
         for (int n = 0; n < 4; n++)
         {
             if (giant.Parts[n] <= 0 && pose.Had[n] && pose.Seen) Drop(kit, pose, n, giant.LostLeg, colour);
