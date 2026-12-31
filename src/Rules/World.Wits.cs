@@ -35,6 +35,10 @@ public enum Wit
     LeavesFire = 16384,
     /// <summary>On the last part of the way whoever is far ahead of his group goes slower than the slowest of it, so that the last ones really come up. Not for the computers (Match.cs).</summary>
     Closes = 32768,
+    /// <summary>Where it is narrow one goes after the other, and nobody pushes back who is in front of him.</summary>
+    Queues = 65536,
+    /// <summary>It does what it was told or what its card says, also where a rule once forgot it: docs/drills.md, orders and abilities.</summary>
+    Obeys = 131072,
     All = ~0,
 }
 
@@ -42,6 +46,9 @@ public sealed partial class World
 {
     /// <summary>What the crews of each player do by themselves. In the game people have all of it, and Match.cs says what computers do not have. Else only the match tool changes this.</summary>
     internal readonly Wit[] Wits = [.. Enumerable.Repeat(Wit.All, MostPlayers)];
+
+    /// <summary>For pictures of before and now: nobody in this match has that habit any more.</summary>
+    public void Unlearn(string habit) { for (int p = 0; p < Wits.Length; p++) Wits[p] &= ~Enum.Parse<Wit>(habit); }
 
     private bool Has(int i, Wit habit) => (Wits[Player[i]] & habit) != 0;
 }

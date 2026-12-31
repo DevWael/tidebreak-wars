@@ -1,0 +1,110 @@
+{
+ "iron-watch": {
+  "near": 4,
+  "above": 7,
+  "idle": 1,
+  "move": 5,
+  "world": 4,
+  "shot": 4,
+  "card": 8,
+  "worst": "Smooth plastic ball and boxes with no bolts, hatches, dirt or bare metal.",
+  "change": "Give the eye light and slow turning, and put panels on the ball.",
+  "broken": "shot 0.05 s to 0.5 s: white flash floats in the air, away from the gun ends"
+ },
+ "longhorn": {
+  "near": 5,
+  "above": 7,
+  "idle": 1,
+  "move": 3,
+  "world": 5,
+  "shot": 8,
+  "card": 6,
+  "worst": "Clean toy surfaces, and nothing on it moves when it stands still.",
+  "change": "Put mud, scratches and bare metal on the hull, tracks and horns.",
+  "broken": "shot 0.05 s and 0.13 s: blue glow is cut off in a straight line at its lower edge; in the menu: horn is cut off by the picture edge"
+ },
+ "skyguard": {
+  "near": 5,
+  "above": 7,
+  "idle": 1,
+  "move": 1,
+  "world": 5,
+  "shot": 7,
+  "card": 7,
+  "worst": "It stands there finished and dead: no building, no turning dish, no crew.",
+  "change": "Turn the radar dish all the time and show how it is built.",
+  "broken": "is put up and 1 s later: both pictures are the same finished building, no building is seen"
+ },
+ "oxcart": {
+  "near": 6,
+  "above": 8,
+  "idle": 3,
+  "move": 5,
+  "world": 6,
+  "shot": null,
+  "card": 8,
+  "worst": "No crew, no funnel smoke; the ship looks empty and only bobs a little.",
+  "change": "Put sailors on the deck and let smoke come out of the funnels.",
+  "broken": "behind, 15 m: green side lamp is a plain bright cube; at night, from 205 m: water is hard white noise, far brighter than the night"
+ },
+ "lightkeeper": {
+  "near": 7,
+  "above": 6,
+  "idle": 2,
+  "move": 4,
+  "world": 5,
+  "shot": 4,
+  "card": 8,
+  "worst": "The beam is thin and gone at once; the big lamp promises far more.",
+  "change": "Make the beam thick and bright, with glow on the lens and grass.",
+  "broken": "starts: body leans so far that the left wheels stand outside it, loose from the hull"
+ },
+ "gold-runner": {
+  "near": 5,
+  "above": 8,
+  "idle": 1,
+  "move": 4,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "Gold looks like yellow cheese blocks, not like metal.",
+  "change": "Give the gold real metal shine, and put mud on shovel and wheels.",
+  "broken": "starts: body leans so far that the left wheel stands loose outside it; falls, 3.5 s: a flame floats in the air above the wreck"
+ },
+ "carrier-hunter": {
+  "near": 6,
+  "above": 8,
+  "idle": 1,
+  "move": 4,
+  "world": 5,
+  "shot": 6,
+  "card": 8,
+  "worst": "Both rockets still sit in their tubes after the shot.",
+  "change": "Let the rocket really leave its tube, then show the tube empty.",
+  "broken": "shot, 0.05 s and 0.13 s: white blast lies under the tubes and over the truck, glow is cut off in a straight line below; shot, 0.27 s to 1 s: no rocket is missing"
+ },
+ "pulse-array": {
+  "near": 5,
+  "above": 6,
+  "idle": 3,
+  "move": 5,
+  "world": 3,
+  "shot": 6,
+  "card": 8,
+  "worst": "An electric weapon with no light at all, dark and dead at night.",
+  "change": "Let coils, windows and the ball glow and spark, most of all at night.",
+  "broken": "shot, 0.05 s: flash sits at the back of the dish and shines through it, not at the ball in front"
+ },
+ "siege-mortar": {
+  "near": 5,
+  "above": 8,
+  "idle": 1,
+  "move": 5,
+  "world": 5,
+  "shot": 8,
+  "card": 8,
+  "worst": "Nothing lives at rest: no gunners, no smoke, a toy with giant shells.",
+  "change": "Give the mortar gunners who carry shells and look around.",
+  "broken": "is put up: finished mortar hangs in the sky and drops down; at night, from 205 m: light beam has no lamp to be seen"
+ }
+}

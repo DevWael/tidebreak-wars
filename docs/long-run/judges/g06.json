@@ -1,0 +1,110 @@
+{
+ "thunder-drummer": {
+  "near": 6,
+  "above": 6,
+  "idle": 5,
+  "move": 4,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "Clean, plain body with no dirt, folds or wear on cloth and boots.",
+  "change": "Put worn cloth, folds and mud on the coat, boots and drum wood.",
+  "broken": ""
+ },
+ "hacker": {
+  "near": 6,
+  "above": 3,
+  "idle": 3,
+  "move": 4,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "From above only a tiny white stick; nobody knows it is a hacker.",
+  "change": "Make the dish and glowing screen bigger so they read from above.",
+  "broken": "falls, 0.1 s: the laptop hangs in the air at the belly while both hands are away from it"
+ },
+ "sand-conjurer": {
+  "near": 5,
+  "above": 4,
+  "idle": 2,
+  "move": 3,
+  "world": 5,
+  "shot": null,
+  "card": 6,
+  "worst": "Stands like a doll; no sand, no magic, nothing moves when idle.",
+  "change": "Let sand swirl round the staff and feet, and make the robe sway.",
+  "broken": "front, 15 m and behind, 15 m: the wheel on the staff has no blades, but other pictures show them"
+ },
+ "ninelink": {
+  "near": 7,
+  "above": 8,
+  "idle": 4,
+  "move": 6,
+  "world": 5,
+  "shot": 6,
+  "card": 7,
+  "worst": "The hulls lie on the water like toys, with no foam or wet edge.",
+  "change": "Put foam, a wet line and a dark reflection where hulls meet water.",
+  "broken": "shot, 0.5 s: the middle gun fires right into the back of its own dragon head; front, 15 m: hull seems to float on top of the water"
+ },
+ "hearthlight": {
+  "near": 7,
+  "above": 7,
+  "idle": 4,
+  "move": 6,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "Two huge chimneys give no smoke while the fire below burns.",
+  "change": "Let thick smoke and sparks rise from both chimneys all the time.",
+  "broken": "front, 15 m: the hull seems to lie on top of the water, with no waterline or foam"
+ },
+ "naval-yard": {
+  "near": 6,
+  "above": 7,
+  "idle": 2,
+  "move": null,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "A dead yard: no crew, and nothing seems to move in four seconds.",
+  "change": "Give the yard workers, a crane that travels, and welding sparks.",
+  "broken": "is put up and is put up, 1 s later: both show the finished yard, so building cannot be judged; at night: almost no lamps shine"
+ },
+ "brine-extractor": {
+  "near": 6,
+  "above": 7,
+  "idle": 5,
+  "move": null,
+  "world": 6,
+  "shot": null,
+  "card": 6,
+  "worst": "The pale light column washes out the drill and the blue paint.",
+  "change": "Make the light column thinner and weaker so the drill stays clear.",
+  "broken": "is put up and is put up, 1 s later: both show the finished tower, so building cannot be judged; falls, 0.1 s: the glow on the ground ends in a hard straight line"
+ },
+ "seawall": {
+  "near": 7,
+  "above": 8,
+  "idle": 4,
+  "move": 6,
+  "world": 5,
+  "shot": 3,
+  "card": 7,
+  "worst": "The shot is a thin white line with no flash, smoke or hit.",
+  "change": "Give the gun a big flash, smoke, recoil and a splash at the target.",
+  "broken": "front, 15 m: the hull seems to lie on top of the water, with no waterline or foam"
+ },
+ "frost-walker": {
+  "near": 6,
+  "above": 4,
+  "idle": 2,
+  "move": 3,
+  "world": 4,
+  "shot": 7,
+  "card": 7,
+  "worst": "Stands frozen when idle; the cold tank gives no mist at all.",
+  "change": "Let cold mist drip from the tank and nozzle, and make him breathe.",
+  "broken": "shot, 0.13 s and 0.27 s: a gap lies between the nozzle and the frost cloud"
+ }
+}

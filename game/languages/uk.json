@@ -577,7 +577,7 @@
   "Twice as fast for 6 seconds": "6 секунд удвічі швидше",
   "Hard to find for 10 seconds. Slow and cannot shoot": "10 секунд його важко знайти. Повільний і не стріляє",
   "Finds hidden submarines and boats within 60 m for 8 seconds": "8 секунд бачить приховані субмарини й катери за 60 м",
-  "Nobody finds the hacker for 10 seconds": "10 секунд хакера ніхто не знайде",
+  "A hacked building cannot trace the hacker for 10 seconds": "10 секунд зламана будівля не вистежить хакера",
   "Takes 40% less damage and loads faster for 5 seconds": "5 секунд на 40% менше шкоди й швидше заряджання",
   "Makes 3 copies of units nearby for 25 seconds": "Створює 3 копії сусідів на 25 секунд",
   "Hides all units nearby for 18 seconds": "Ховає всіх своїх поруч на 18 секунд",

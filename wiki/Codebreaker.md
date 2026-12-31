@@ -25,7 +25,7 @@ A Codebreaker stops an enemy building from 75 m away for 15 seconds. It takes fo
 
 ## Its special ability
 
-**Cover Tracks** (key **F**). Nobody finds the hacker for 10 seconds.
+**Cover Tracks** (key **F**). A hacked building cannot trace the hacker for 10 seconds.
 
 Lasts 10 s; ready again after 45 s.
 
