@@ -4,60 +4,60 @@ Written by `tools/inspect_page_marks.py` from what fresh judges said about the s
 
 ## The worst fifty
 
-The order: what is missing to 10, times how often a player sees the page (1 in every match, 0.5 seldom; decided by hand in the tool).
+The order: what is missing to 10, times how often a player sees the page (1 in every match, 0.5 seldom; decided by hand in the tool). The sheets for our own work (parts, parts-battle, faces, faces-cards, medal-art) are marked below, but no player sees them, so they are not in this list.
 
 | | Page | All in all | Weakest | Seen | The worst | What would help most |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | unit | 5.2 | lean 4, clear 5 | 1.0 | The unit panel packs values, orders and keys into two tight rows | Keep only health and orders in the panel; hide the values |
 | 2 | power-2-takes | 5.4 | lean 4, fits 5 | 1.0 | The Foundry tip is a long wall of tiny unit names | Replace the list of units with a row of small unit pictures |
-| 3 | parts-battle | 3.2 | clear 2, lean 2 | 0.65 | Loose samples lie around a half empty panel with no purpose to see | Remove this page from what players see, or group samples in a full grid |
-| 4 | late-base-night | 5.6 | fits 4, clear 5 | 1.0 | With large letters the bomb warning shrinks to a tiny "+1" | Show the bomb countdown first, large and red, at every size |
-| 5 | late-giant | 6.0 | lean 5, clear 6 | 1.0 | The unit panel squeezes five tiny facts above five orders | Show only health and orders; drop the row of tiny facts |
-| 6 | short | 6.1 | lean 5, right 5 | 1.0 | In Arabic the gold arrow points at empty grass, not at the vent | Hold the gold arrow exactly over the glowing vent in both languages |
-| 7 | commander | 6.2 | clear 5, lean 5 | 1.0 | Tip, tide, speech, stopped work and queue all call at once | Show the money shortage once, and hide the tip while a commander speaks |
-| 8 | loading-rivals | 6.0 | lean 5, fits 5 | 0.95 | Your panel is almost empty and "You" stands there twice | Replace the two boxes with large portraits facing each other |
-| 9 | power-3-gives | 6.4 | lean 5, fits 6 | 1.0 | The card explains in small grey lines what its numbers already show | Cut the card to name, price, time, power and weakness |
-| 10 | faces-cards | 2.9 | fits 2, right 2 | 0.5 | Seven cards repeat the same sentence, and the last row is cut off | Give each face its own words and fit all cards on the page |
-| 11 | parts | 4.6 | clear 3, lean 3 | 0.65 | A pile of loose buttons and samples with no purpose for a player | Group the samples by kind and fill the empty lower half |
-| 12 | pad-actions | 4.7 | fits 3, lean 4 | 0.65 | Words beside the controller are cut off at the right edge in large letters | Show only the short press beside each button and drop the "Hold" part |
-| 13 | controls | 4.7 | fits 3, lean 4 | 0.65 | Labels at the right of the controller are cut off with large letters | Wrap every controller label inside the frame at one letter size |
-| 14 | late-army-night | 6.6 | clear 6, lean 6 | 1.0 | Too many tiny unit pictures and numbers; nothing says the base is burning | Make the nuclear strike countdown large and red, above everything else |
-| 15 | base | 6.6 | lean 6, fits 6 | 1.0 | The selection panel is a large, nearly empty box with one tiny flag | Shrink the foundry panel to its picture, name and health |
-| 16 | medal-art | 3.3 | fits 2, right 2 | 0.5 | With large letters the last row and last column fall off the screen | Fit all 24 medals on the page and show each only once |
-| 17 | power-1-enough | 6.7 | clear 6, fits 6 | 1.0 | The talk box leaves one lonely word on its second line | Widen the talk box so the sentence fits on one line |
-| 18 | shared-down | 4.9 | clear 4, lean 4 | 0.65 | The wave panel is a puzzle of tiny faces, ships, flags and numbers | Cut each attack to one line: target, direction, one strength number |
-| 19 | shared-ground | 4.9 | clear 4, lean 4 | 0.65 | The wave table is a grid of tiny faces, units and flags | Show only the attack that is yours; fold the other rows |
-| 20 | power-5-low | 6.8 | clear 6, lean 7 | 1.0 | Missing power shows only as thin red bar and small -15 | Make the power number pulse large in red and light up the power plant |
-| 21 | shared-break | 5.2 | clear 4, lean 4 | 0.65 | The wave box is a dense table of tiny grey pictures and flags | Show one large picture row per attack and hide waves 4 and 5 |
-| 22 | keys | 5.2 | lean 4, picture 4 | 0.65 | A wall of over fifty tiny key lines, like a printed manual | Show one group at a time and give the first-match keys the whole page |
-| 23 | start-country | 6.8 | lean 6, fits 6 | 0.95 | The window lies over the page and cuts words behind it | Darken or hide everything behind the window of countries |
-| 24 | pad-buttons | 5.2 | lean 3, clear 5 | 0.65 | Every button is said twice: once in the list, once at the controller | Drop the list and let people change buttons on a large controller picture |
-| 25 | late-army | 7.0 | clear 7, lean 7 | 1.0 | Twelve small vehicle pictures look alike; names and prices do all the work | Enlarge the vehicle pictures and shrink the empty space between name and price |
-| 26 | structures | 7.0 | clear 7, lean 7 | 1.0 | Building pictures are small and dark, and look nearly the same | Make the building pictures larger and brighter, each filling its tile |
-| 27 | orders | 5.4 | lean 4, picture 4 | 0.65 | The keyboard is tiny in a wide empty box; its letters cannot be read | Remove the small keyboard and give its room to the list |
-| 28 | start-coasts | 6.9 | fits 6, clear 7 | 0.95 | The chosen coast is not marked in the grid; one tile sits alone | Put the chosen coast into the grid with a bright frame |
-| 29 | isle-heart | 5.5 | clear 5, fits 5 | 0.65 | The alarm picture covers the tide line and squeezes its title | Move the attack alarm below the tide panel |
-| 30 | power-6-dark | 7.1 | clear 6, lean 7 | 1.0 | The power failure is only a small red number among many equal things | Make the missing power the loudest thing: a large red power field |
-| 31 | rebuild | 7.1 | lean 5, fits 7 | 1.0 | The same order to build stands twice, plus a long bar of keys | Hide the key bar while the loss warning is shown |
-| 32 | place-locked | 4.2 | fits 2, lean 3 | 0.5 | The tall Foundry card lies over the placing line and cuts its words | Show only name, need and cost on a locked card, above the placing line |
-| 33 | victory-medals | 6.4 | lean 5, fits 6 | 0.8 | The new medals are tiny and drowned in small lines of text | Show the three medals large with names only, without their conditions |
-| 34 | home-continue | 7.0 | fits 6, right 6 | 0.95 | The sub-lines and the top right links are far too small | Translate and shorten the quick match line and make it bigger |
-| 35 | power-4-near | 7.2 | clear 7, fits 7 | 1.0 | The pictures on the build cards are small strips; the buildings look alike | Make the building pictures twice as high and lay the names over them |
-| 36 | late-chosen | 7.2 | clear 7, lean 7 | 1.0 | The orders, unit groups and shop all ask for the eye equally | Make the chosen group and its main order clearly stronger than the rest |
-| 37 | sharp-battle | 5.7 | clear 5, fits 5 | 0.65 | The task "The sea comes" does not say what one must do | Replace the task line with one short order |
-| 38 | loading | 7.1 | right 5, lean 7 | 0.95 | The map's name stays in English on the Arabic page | Translate the map name, and set each strength on one short line |
-| 39 | pad-place | 5.8 | fits 5, clear 6 | 0.65 | The words in the wheel are tiny and press against its lines | Enlarge the wheel to the full panel height and drop its loose side space |
-| 40 | place | 7.2 | lean 7, fits 7 | 1.0 | The rival's greeting takes a large card while one places a building | Hide the rival's card while a building is being placed |
-| 41 | replays-empty | 4.5 | picture 2, fits 3 | 0.5 | One huge empty dark box with three small words and nothing to do | Drop the box; show a fine battle picture with one gold play button |
-| 42 | victory-medals-all | 6.6 | lean 5, fits 6 | 0.8 | 24 new medals, the great moment, are shown as a tiny row | Remove the graph and show the medals big across the panel |
-| 43 | options | 6.7 | lean 5, picture 6 | 0.8 | The small resolution table repeats what the quality buttons and list already say | Remove the resolution table and let the preview picture fill its panel |
-| 44 | graphics | 6.8 | lean 5, picture 6 | 0.8 | A dozen equal dropdowns look like a form, and nothing leads | Put the four quality levels large on top and fold away the details |
-| 45 | coast-continue | 6.8 | lean 5, fits 6 | 0.8 | The side panel packs five small tables together and nothing in it leads | Cut the panel to enemy, strength and prize; drop the weather and side attack |
-| 46 | saves-empty | 4.8 | fits 3, picture 3 | 0.5 | A huge empty box with three small words in the middle | Replace the empty box with a large picture and one button to play |
-| 47 | late-base | 7.4 | clear 7, lean 7 | 1.0 | Twelve small dark vehicle cards look alike and take long to tell apart | Enlarge the vehicle pictures and make those that can be bought brighter |
-| 48 | strike | 7.4 | lean 7, fits 7 | 1.0 | The count of enemies hit is tiny and lost in the bottom box | Show the number of enemies hit large beside the aiming circle |
-| 49 | sharp-begin | 6.1 | fits 4, picture 6 | 0.65 | In the small pictures a gold arrow lies on top of the goals | Keep the gold direction arrows clear of every panel |
-| 50 | start-all | 7.3 | clear 7, lean 7 | 0.95 | The warning strip lies across the middle of the map and hides land | Move the near-start warning off the map, under the map name |
+| 3 | late-base-night | 5.6 | fits 4, clear 5 | 1.0 | With large letters the bomb warning shrinks to a tiny "+1" | Show the bomb countdown first, large and red, at every size |
+| 4 | late-giant | 6.0 | lean 5, clear 6 | 1.0 | The unit panel squeezes five tiny facts above five orders | Show only health and orders; drop the row of tiny facts |
+| 5 | short | 6.1 | lean 5, right 5 | 1.0 | In Arabic the gold arrow points at empty grass, not at the vent | Hold the gold arrow exactly over the glowing vent in both languages |
+| 6 | commander | 6.2 | clear 5, lean 5 | 1.0 | Tip, tide, speech, stopped work and queue all call at once | Show the money shortage once, and hide the tip while a commander speaks |
+| 7 | loading-rivals | 6.0 | lean 5, fits 5 | 0.95 | Your panel is almost empty and "You" stands there twice | Replace the two boxes with large portraits facing each other |
+| 8 | power-3-gives | 6.4 | lean 5, fits 6 | 1.0 | The card explains in small grey lines what its numbers already show | Cut the card to name, price, time, power and weakness |
+| 9 | pad-actions | 4.7 | fits 3, lean 4 | 0.65 | Words beside the controller are cut off at the right edge in large letters | Show only the short press beside each button and drop the "Hold" part |
+| 10 | controls | 4.7 | fits 3, lean 4 | 0.65 | Labels at the right of the controller are cut off with large letters | Wrap every controller label inside the frame at one letter size |
+| 11 | late-army-night | 6.6 | clear 6, lean 6 | 1.0 | Too many tiny unit pictures and numbers; nothing says the base is burning | Make the nuclear strike countdown large and red, above everything else |
+| 12 | base | 6.6 | lean 6, fits 6 | 1.0 | The selection panel is a large, nearly empty box with one tiny flag | Shrink the foundry panel to its picture, name and health |
+| 13 | power-1-enough | 6.7 | clear 6, fits 6 | 1.0 | The talk box leaves one lonely word on its second line | Widen the talk box so the sentence fits on one line |
+| 14 | shared-down | 4.9 | clear 4, lean 4 | 0.65 | The wave panel is a puzzle of tiny faces, ships, flags and numbers | Cut each attack to one line: target, direction, one strength number |
+| 15 | shared-ground | 4.9 | clear 4, lean 4 | 0.65 | The wave table is a grid of tiny faces, units and flags | Show only the attack that is yours; fold the other rows |
+| 16 | power-5-low | 6.8 | clear 6, lean 7 | 1.0 | Missing power shows only as thin red bar and small -15 | Make the power number pulse large in red and light up the power plant |
+| 17 | shared-break | 5.2 | clear 4, lean 4 | 0.65 | The wave box is a dense table of tiny grey pictures and flags | Show one large picture row per attack and hide waves 4 and 5 |
+| 18 | keys | 5.2 | lean 4, picture 4 | 0.65 | A wall of over fifty tiny key lines, like a printed manual | Show one group at a time and give the first-match keys the whole page |
+| 19 | start-country | 6.8 | lean 6, fits 6 | 0.95 | The window lies over the page and cuts words behind it | Darken or hide everything behind the window of countries |
+| 20 | pad-buttons | 5.2 | lean 3, clear 5 | 0.65 | Every button is said twice: once in the list, once at the controller | Drop the list and let people change buttons on a large controller picture |
+| 21 | late-army | 7.0 | clear 7, lean 7 | 1.0 | Twelve small vehicle pictures look alike; names and prices do all the work | Enlarge the vehicle pictures and shrink the empty space between name and price |
+| 22 | structures | 7.0 | clear 7, lean 7 | 1.0 | Building pictures are small and dark, and look nearly the same | Make the building pictures larger and brighter, each filling its tile |
+| 23 | orders | 5.4 | lean 4, picture 4 | 0.65 | The keyboard is tiny in a wide empty box; its letters cannot be read | Remove the small keyboard and give its room to the list |
+| 24 | start-coasts | 6.9 | fits 6, clear 7 | 0.95 | The chosen coast is not marked in the grid; one tile sits alone | Put the chosen coast into the grid with a bright frame |
+| 25 | isle-heart | 5.5 | clear 5, fits 5 | 0.65 | The alarm picture covers the tide line and squeezes its title | Move the attack alarm below the tide panel |
+| 26 | power-6-dark | 7.1 | clear 6, lean 7 | 1.0 | The power failure is only a small red number among many equal things | Make the missing power the loudest thing: a large red power field |
+| 27 | rebuild | 7.1 | lean 5, fits 7 | 1.0 | The same order to build stands twice, plus a long bar of keys | Hide the key bar while the loss warning is shown |
+| 28 | place-locked | 4.2 | fits 2, lean 3 | 0.5 | The tall Foundry card lies over the placing line and cuts its words | Show only name, need and cost on a locked card, above the placing line |
+| 29 | victory-medals | 6.4 | lean 5, fits 6 | 0.8 | The new medals are tiny and drowned in small lines of text | Show the three medals large with names only, without their conditions |
+| 30 | home-continue | 7.0 | fits 6, right 6 | 0.95 | The sub-lines and the top right links are far too small | Translate and shorten the quick match line and make it bigger |
+| 31 | power-4-near | 7.2 | clear 7, fits 7 | 1.0 | The pictures on the build cards are small strips; the buildings look alike | Make the building pictures twice as high and lay the names over them |
+| 32 | late-chosen | 7.2 | clear 7, lean 7 | 1.0 | The orders, unit groups and shop all ask for the eye equally | Make the chosen group and its main order clearly stronger than the rest |
+| 33 | sharp-battle | 5.7 | clear 5, fits 5 | 0.65 | The task "The sea comes" does not say what one must do | Replace the task line with one short order |
+| 34 | loading | 7.1 | right 5, lean 7 | 0.95 | The map's name stays in English on the Arabic page | Translate the map name, and set each strength on one short line |
+| 35 | pad-place | 5.8 | fits 5, clear 6 | 0.65 | The words in the wheel are tiny and press against its lines | Enlarge the wheel to the full panel height and drop its loose side space |
+| 36 | place | 7.2 | lean 7, fits 7 | 1.0 | The rival's greeting takes a large card while one places a building | Hide the rival's card while a building is being placed |
+| 37 | replays-empty | 4.5 | picture 2, fits 3 | 0.5 | One huge empty dark box with three small words and nothing to do | Drop the box; show a fine battle picture with one gold play button |
+| 38 | victory-medals-all | 6.6 | lean 5, fits 6 | 0.8 | 24 new medals, the great moment, are shown as a tiny row | Remove the graph and show the medals big across the panel |
+| 39 | options | 6.7 | lean 5, picture 6 | 0.8 | The small resolution table repeats what the quality buttons and list already say | Remove the resolution table and let the preview picture fill its panel |
+| 40 | graphics | 6.8 | lean 5, picture 6 | 0.8 | A dozen equal dropdowns look like a form, and nothing leads | Put the four quality levels large on top and fold away the details |
+| 41 | coast-continue | 6.8 | lean 5, fits 6 | 0.8 | The side panel packs five small tables together and nothing in it leads | Cut the panel to enemy, strength and prize; drop the weather and side attack |
+| 42 | saves-empty | 4.8 | fits 3, picture 3 | 0.5 | A huge empty box with three small words in the middle | Replace the empty box with a large picture and one button to play |
+| 43 | late-base | 7.4 | clear 7, lean 7 | 1.0 | Twelve small dark vehicle cards look alike and take long to tell apart | Enlarge the vehicle pictures and make those that can be bought brighter |
+| 44 | strike | 7.4 | lean 7, fits 7 | 1.0 | The count of enemies hit is tiny and lost in the bottom box | Show the number of enemies hit large beside the aiming circle |
+| 45 | sharp-begin | 6.1 | fits 4, picture 6 | 0.65 | In the small pictures a gold arrow lies on top of the goals | Keep the gold direction arrows clear of every panel |
+| 46 | start-all | 7.3 | clear 7, lean 7 | 0.95 | The warning strip lies across the middle of the map and hides land | Move the near-start warning off the map, under the map name |
+| 47 | victory-medals-five | 6.8 | lean 5, fits 6 | 0.8 | Medals, records, chart and quote are packed small into one panel | Show the five medals large and drop the chart from this moment |
+| 48 | allies-asks | 6.2 | clear 5, lean 6 | 0.65 | The ally's request is only a small mark; one cannot tell what he wants | Show the ally's face with his request and one answer button |
+| 49 | coast-end | 6.2 | fits 5, lean 6 | 0.65 | The panel hides a third of the won map and crams five speakers | Shrink the talk to faces only and show the whole map in your colour |
+| 50 | together-list | 6.2 | lean 5, clear 6 | 0.65 | The country window is crammed with six rows and hides the map | Put all five levels in one row and drop the taken colours |
 
 ## All marks
 
