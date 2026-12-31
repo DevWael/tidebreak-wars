@@ -33,6 +33,8 @@ It throws very heavy shells, up to 185 m, further than anything else that shoots
 - Give it a [Sparrow Drone](Sparrow-Drone).
 - It reaches the next vent, and sometimes the next base.
 
+![Siege Mortar in battle](images/battle-siege-mortar.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

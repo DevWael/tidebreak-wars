@@ -48,6 +48,8 @@ With the Eruption burning rocks fall on the enemy for five seconds. Use it on a 
 - Let your tanks deal with artillery, which is what hurts it.
 - Do not stand in deep water for long.
 
+![Domna in battle](images/battle-domna.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
