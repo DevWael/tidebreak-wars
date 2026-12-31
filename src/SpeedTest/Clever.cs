@@ -95,7 +95,7 @@ internal static class Clever
             long sum = all.Sum(l => l.Sum(o => (long)o.Cost));
             Console.WriteLine($"\n{matches} matches of {level} against {other}, {map}: lost for {sum / 1000}k in all");
             foreach (var why in all.SelectMany(l => l).GroupBy(o => o.Why).OrderByDescending(g => g.Sum(o => (long)o.Cost)))
-                Console.WriteLine($"  {why.Key,-34} {why.Sum(o => (long)o.Cost) * 100.0 / sum,5:F1} % {why.Sum(o => (long)o.Cost) / matches / 1000,5}k a match, {why.Count() / matches,4} things; most: {string.Join(", ", why.GroupBy(o => o.What).OrderByDescending(g => g.Sum(o => (long)o.Cost)).Take(5).Select(g => g.Key))}{(why.Key.StartsWith("helpless") || why.Key.StartsWith("fair") || why.Key.StartsWith("alone") ? "; by: " + string.Join(", ", why.GroupBy(o => o.By).OrderByDescending(g => g.Sum(o => (long)o.Cost)).Take(8).Select(g => $"{g.Key} {g.Sum(o => (long)o.Cost) * 100 / why.Sum(o => (long)o.Cost)}%")) : "")}");
+                Console.WriteLine($"  {why.Key,-34} {why.Sum(o => (long)o.Cost) * 100.0 / sum,5:F1} % {why.Sum(o => (long)o.Cost) / matches / 1000,5}k a match, {why.Count() / matches,4} things; most: {string.Join(", ", why.GroupBy(o => o.What).OrderByDescending(g => g.Sum(o => (long)o.Cost)).Take(5).Select(g => g.Key))}{(why.Key.StartsWith("helpless") || why.Key.StartsWith("fair") || why.Key.StartsWith("alone") || why.Key.StartsWith("ship") ? "; by: " + string.Join(", ", why.GroupBy(o => o.By).OrderByDescending(g => g.Sum(o => (long)o.Cost)).Take(8).Select(g => $"{g.Key} {g.Sum(o => (long)o.Cost) * 100 / why.Sum(o => (long)o.Cost)}%")) : "")}");
             return 0;
         }
 
