@@ -188,7 +188,7 @@ public sealed partial class TogetherScreen : SidesScreen
     {
         _session?.Dispose();
         _door?.Dispose();
-        (_session, _door, _said, _shown, _handed) = (null, null, said, null, false);
+        (_session, _door, _said, _shown, _handed, _other) = (null, null, said, null, false, null);
         Callable.From(Rebuild).CallDeferred();
     }
 
@@ -220,7 +220,7 @@ public sealed partial class TogetherScreen : SidesScreen
                     return;
                 case Phase.Table:
                     if (FollowRace(session)) return;
-                    if (session.IsHost) (_door ??= new HouseDoor(session)).Look();
+                    if (session.IsHost) { (_door ??= new HouseDoor(session)).Look(); LookBeside(session); }
                     if (!ReferenceEquals(session.Table, _shown)) TableChanged();
                     _sat = true;
                     break;
