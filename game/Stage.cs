@@ -141,7 +141,7 @@ public partial class Stage(Main main, string folder) : Node
         if (Option("clock", "").Split(',') is { Length: 3 } clock)
         {
             battle.LookFrom(new Vector2(clock[0].ToFloat(), clock[1].ToFloat()), clock[2].ToFloat(), 0);
-            for (int n = 0; n < 15 * 8; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            for (int n = 0; n < 15 * (DisplayServer.GetName() == "headless" ? 8 : 5); n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             var took = new List<double>();
             int count = DisplayServer.GetName() == "headless" ? 900 : 24;
             for (int n = 0; n < count; n++) { long from = System.Diagnostics.Stopwatch.GetTimestamp(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); took.Add(System.Diagnostics.Stopwatch.GetElapsedTime(from).TotalMilliseconds); }
