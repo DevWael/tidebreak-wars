@@ -265,6 +265,7 @@ def chameleon():
     """NATO: a low tank under scales, with a high crest of screens on its turret, two eyes on cones, and a tail that lies curled up behind."""
     m = Forge(1024, 101)
     m.told = True
+    m.weary = 1.7
     m.lighter = True
     for _ in m.both("side"):
         running_gear(m, 1.72, [2.62, 1.57, 0.52, -0.52, -1.57, -2.62], 0.38, 0.80, (3.60, 0.76), (-3.52, 0.74), 0.38)
