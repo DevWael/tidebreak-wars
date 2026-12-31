@@ -85,14 +85,14 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                     _battle.Match.Give(new Command(0, OrderKind.Strike, power.Aim == Aim.Way ? side : to, -1, power.Aim == Aim.Places ? [to, to - 24, side] : [], CellEnd: power.Aim == Aim.Way ? to : side, Type: Type(id)));
                     _battle.SkipTo(World.Tick + 2);
                     if (_battle.Match.Strikes.Count == before) GD.Print("it did not start"); // no text
-                    if (power.Aim == Aim.Steered) act = () => { if (World.Tick > blow + 40 && World.Tick % 10 == 0) _battle.Match.Give(new Command(0, OrderKind.Steer, CellAt(middle + new Vector2(45, 20)), -1, [])); };
+                    if (power.Aim == Aim.Steered) act = () => { while (!_battle.CanHandOn) System.Threading.Thread.Yield(); if (World.Tick > blow + 40 && World.Tick % 10 == 0) _battle.Match.Give(new Command(0, OrderKind.Steer, CellAt(middle + new Vector2(45, 20)), -1, [])); };
                     break;
                 case "giant": // it gets up out of its dock
                     int dock = Put(id == "domna" ? "casting-pit" : "deep-cradle", 0, Of(MainOf(0)), 16);
                     World.Charge(dock);
                     UnitType giant = World.Types.All.First(t => t.Id == id);
                     _battle.Match.Players[0].Money += 9000;
-                    _battle.Match.Players[0].Queue.Insert(0, new Job(giant.Index, World.IdOf(dock)) { Work = giant.BuildTicks * 98L is var work ? (int)work : 0, Paid = giant.Cost });
+                    _battle.Match.Players[0].Queue.Insert(0, new Job(giant.Index, World.IdOf(dock)) { Work = giant.BuildTicks * 97L is var work ? (int)work : 0, Paid = giant.Cost });
                     middle = Of(dock);
                     blow = -1;
                     act = () => { if (blow < 0 && Enumerable.Range(0, World.Count).Any(i => World.Alive[i] && World.Type[i] == giant.Index)) blow = World.Tick; };
@@ -138,6 +138,7 @@ public sealed partial class GreatRow(Main main, string folder) : Node
         var parts = new double[Spent.Names.Length];
         List<(double Took, float At, string Of)> costs = [];
         if (counts) Spent.Switch(true);
+        if (kind == "giant") for (int n = 0; n < 24; n++) _battle.RunTo(_battle.TickNow + 1); // what its dock does before it
         for (int n = 0; n < ages.Length; n++)
         {
             act?.Invoke();
@@ -147,9 +148,10 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                 if (ends && World.Tick >= blow - 2) await _battle.PlayForTest(1 / 30.0);
                 else
                 {
+                    double translated = counts ? System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds : 0; // .NET makes each piece of the program when it is needed first
                     if (counts) Spent.Take(parts);
                     _battle.RunTo(_battle.TickNow + (counts ? 0.5 : 1)); // many times quicker than whole frames of the engine
-                    if (counts) { Spent.Rest(); Spent.Take(parts); costs.Add((parts[(int)Spent.Part.Effects] + parts[(int)Spent.Part.Buildings] + parts[(int)Spent.Part.Land], (World.Tick - blow) / 20f, string.Join(", ", parts.Select((ms, k) => (ms, k)).Where(p => p.ms > 1).Select(p => $"{Spent.Names[p.k]} {p.ms:F1}")))); } // no text
+                    if (counts) { Spent.Rest(); Spent.Take(parts); costs.Add((parts[(int)Spent.Part.Effects] + parts[(int)Spent.Part.Buildings] + parts[(int)Spent.Part.Land], (World.Tick - blow) / 20f, $"{System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - translated:F1} of it translating; " + string.Join(", ", parts.Select((ms, k) => (ms, k)).Where(p => p.ms > 1).Select(p => $"{Spent.Names[p.k]} {p.ms:F1}")))); } // no text
                 }
                 act?.Invoke();
                 if (++frames % 40 == 0 && Option("tell") != null) GD.Print($"{n}: tick {World.Tick} of {blow}, winner {_battle.Match.Winner}, ended {_battle.EndedFor:F1}, {watch.Elapsed.TotalSeconds:F1} s"); // no text

@@ -1030,6 +1030,8 @@ public partial class SelfTest(Main main) : Node
         await Frames(6);
         Check("it hits, and a healthy command building outlives it", world.Alive[command] && world.Health[command] < world.TypeOf(command).Health * 30 && battle.Now.Strikes[0].Done == 1);
         StrikeState fell = battle.Now.Strikes[0];
+        int[][] burnt = battle.Strikes.Marks.Kept;
+        Check("the ground stays burnt there, as a replay and a save know it", burnt.Any(b => Math.Abs(b[0] - fell.Landed[0].X) < 5 && Math.Abs(b[1] - fell.Landed[0].Y) < 5 && Math.Abs(b[2] - BurntList.Of(fell.Power)!.Value.Size * 1000) < 5) && StrikeMarks.Fit(burnt), $"{burnt.Length} places");
         Check("only a missile of which nothing arrives was shot down", Battle.StoppedText(fell, battle.Now.Tick) == null && Battle.StoppedText(fell with { Landed = [], Coming = [], Stopped = fell.Landed }, battle.Now.Tick) != null, $"{fell.Landed.Length} hits");
         battle.SkipTo(battle.Now.Tick + 70 * Tide.TicksPerSecond);
         await Until(() => battle.Now.Strikes.Count == 0, 60);

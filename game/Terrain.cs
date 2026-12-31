@@ -126,7 +126,10 @@ public partial class Terrain : Node3D
         double passed = GetProcessDeltaTime(); // not the clock of the computer: a film that is written picture by picture needs longer than it lasts
         _flow = (_flow + passed * (1 - _held)) % 3600;
         ShowSea(level, tick, Math.Min(passed, 1));
-        _ground.Tell("wet_line", level + 0.12f + damp);
+        _ground.Tell("wet_line", level + 0.12f + damp + Swept * Fresh);
+        _ground.Tell("swept", Swept);
+        _ground.Tell("fresh", Fresh);
+        _ground.Tell("run_up", RunUp);
         // Colour and pools last longer than the wet of the rules, for the eye.
         const float most = 2.65f, rest = 0.55f; // nothing is left when the sea turns, so nothing jumps
         float slowly = Tides.Still ? 0.25f : cycle < Tide.RisingAt ? Math.Max(0, (most + rest) * Mathf.Exp(-cycle / (85f * Tide.TicksPerSecond)) - rest) : cycle > Tide.FallingAt ? most * (cycle - Tide.FallingAt) / falling : 0;

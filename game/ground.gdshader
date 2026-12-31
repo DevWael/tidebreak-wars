@@ -18,6 +18,9 @@ uniform sampler2D foam_map : filter_linear_mipmap, repeat_enable;
 uniform vec4 world;      // corner and size of the painted world
 uniform vec2 map_size;
 uniform float level;     // height of the water in m
+uniform float swept;     // how high above the sea its last great wave has run up the shore, in m, and how fresh that is, 0 to 1
+uniform float fresh;
+uniform float run_up;    // and how high its foam stands there now
 uniform float wet_line;  // the sand is still wet up to here
 uniform float damp_line; // up to here it is not dry yet, and in rills and pools there is still water
 uniform float high_water = 3.0; // where the last high water left its line of weed and shells
@@ -186,8 +189,8 @@ void fragment() {
 		film *= smoothstep(level - 0.06, level + 0.03, height); // under the sea it is no mirror
 		colour = mix(colour, colour * vec3(0.72, 0.90, 0.92), pool); // water stands on it
 		// The highest place that the sea reached: weed, wood and shells, in a line that breaks off and begins again.
-		float off = (height - high_water - 0.07) / max(0.03, sqrt(1.0 - up.y * up.y)) + 2.4 * uneven + 1.6 * specks;
-		float weed = smoothstep(0.75, 0.15, abs(off)) * smoothstep(-0.16, 0.10, specks + 0.5 * uneven) * even * (kinds.x == 11 ? 0.0 : 1.0);
+		float off = (height - max(high_water + 0.07, level + 0.8 * swept * fresh)) / max(0.03, sqrt(1.0 - up.y * up.y)) + 2.4 * uneven + 1.6 * specks;
+		float weed = smoothstep(0.75 + 1.3 * fresh, 0.15 + 0.5 * fresh, abs(off)) * smoothstep(-0.16, 0.10, specks + 0.5 * uneven) * even * (kinds.x == 11 ? 0.0 : 1.0);
 		if (weed > 0.0) {
 			// Shells and splinters: at most one in each field of 25 cm, longer than wide, turned and moved by chance. From far away they melt together.
 			vec2 many = place.xz * 4.0, field = floor(many);
@@ -199,6 +202,11 @@ void fragment() {
 		}
 	}
 	colour *= mix(1.0, 0.60, damp) * mix(1.0, 0.76, smoothstep(level + 0.34, level + 0.10, height + 0.08 * uneven)); // darkest where waves still reach
+	if (run_up > 0.01 && height > level) {
+		// The great wave runs up the shore and back again. Its foam stays behind for some seconds, in threads.
+		float edge = height + 0.10 * uneven + 0.05 * specks - level - run_up, thread = smoothstep(-0.25, 0.30, specks + 0.4 * uneven + 0.5 * smoothstep(-0.30, -0.02, edge));
+		colour = mix(colour, vec3(0.80, 0.86, 0.87), 0.88 * smoothstep(0.03, -0.03, edge) * thread * smoothstep(0.0, 0.25, run_up));
+	}
 	float rough = mix(detail.b, 0.40, damp);
 
 	// Weather: puddles where it is flat, and snow or sand that lies until it melts or blows away. Tracks go through both, and roads are swept.

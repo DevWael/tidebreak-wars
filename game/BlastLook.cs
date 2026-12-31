@@ -8,7 +8,8 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
 {
     private sealed record Burst(NuclearBlast Ball, Vector3 Place, float Size, float Struck);
     private readonly List<Burst> _bursts = [];
-    private int _seen;
+    private readonly Queue<NuclearBlast> _made = [];
+    private int _seen, _begun;
 
     /// <summary>How many hits have been drawn so far.</summary>
     protected int Seen => _seen;
@@ -18,15 +19,23 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
     {
         Flash = Shake = Hush = Dazzle = 0;
         float size = strike.Power.Outer / 64_000f;
+        // One with each picture, as long as they are on their way.
+        if (_begun < strike.Power.Shots && strike.Places.Length > 0 && strike.Landed.Length == 0 && at.Now - Seconds(strike.Start) > 0.5f)
+        {
+            NuclearBlast next = NuclearBlast.Ahead(Terrain, Effects, strike.Places[Math.Min(_begun++, strike.Places.Length - 1)], size, strike.Power.Shots > 1, at.Now);
+            AddChild(next);
+            _made.Enqueue(next);
+        }
         for (; _seen < strike.Landed.Length; _seen++)
         {
             Hit hit = strike.Landed[_seen];
             var place = new Vector3(hit.X / 1000f, Terrain.Land.HeightAt(hit.X / 1000f, hit.Y / 1000f), hit.Y / 1000f);
             bool wet = at.Level > place.Y + 0.4f;
-            var ball = new NuclearBlast(Terrain, Effects, place, size, Seconds(hit.Tick), wet, pale: strike.Power.Shots > 1);
-            AddChild(ball);
+            // After a jump in a replay there may be none.
+            if (_made.TryDequeue(out NuclearBlast? ball)) ball.Strike(place, Seconds(hit.Tick), wet);
+            else AddChild(ball = new NuclearBlast(Terrain, Effects, place, size, Seconds(hit.Tick), wet, pale: strike.Power.Shots > 1));
             _bursts.Add(new Burst(ball, place, size, Seconds(hit.Tick)));
-            if (!wet) { Terrain.Trails.Stain(place, strike.Power.Inner / 1000f * 1.5f, false, 235); Marks.Blast(place, strike.Power.Outer / 1000f * 1.12f, Seconds(hit.Tick)); }
+            if (!wet) { Terrain.Trails.Stain(place, strike.Power.Inner / 1000f * 1.5f, false, 235); BurnFor(strike, place, Seconds(hit.Tick)); }
             if (strike.Power.Health > 0 && at.Now - Seconds(hit.Tick) < 1) FireRuns(place with { Y = Math.Max(place.Y, at.Level) }, size, at.Level);
         }
         for (int n = _bursts.Count - 1; n >= 0; n--)
