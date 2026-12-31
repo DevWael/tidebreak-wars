@@ -30,7 +30,7 @@ public partial class Effects
         if (small) return;
         for (int n = 0, all = Some(6); n < all; n++) Add(Kind.Spark, hole, back * Any(5, 14) + Around(7) + Vector3.Up * Any(4, 10), 0.11f, 0, Any(0.4f, 0.9f), n % 3 == 0 ? WhiteHot : Ember);
         // The place burns on, and black smoke stands over it.
-        for (int n = 0, all = Some(5); n < all; n++) Add(Kind.Fire, hole + Around(0.9f), Vector3.Up * Any(2, 4), Any(0.8f, 1.2f) * might, 0.5f, Any(0.5f, 0.9f), Colors.White, 0.25f + n * 0.35f, low);
+        for (int n = 0, all = Some(5); n < all; n++) Flame(hole + Around(0.9f), Any(1.2f, 1.9f) * might, Any(0.9f, 1.5f), 0.25f + n * 0.3f);
         for (int n = 0, all = Some(7); n < all; n++) Add(Kind.Smoke, hole + Around(0.7f) + Vector3.Up, Vector3.Up * Any(5, 9) + Around(1.2f), 1.1f * might, 2.6f * might, Any(1.8f, 3.0f), Soot with { A = 0.82f }, 0.12f + n * 0.28f, low, 1.2f);
     }
 }

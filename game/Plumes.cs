@@ -58,21 +58,60 @@ public sealed partial class Plumes : Node3D
         return list;
     }
 
-    /// <summary>A box with uneven corners.</summary>
+    /// <summary>What a small piece is: a lump, a torn plate that is bent, a beam, a piece of a wall or a floor, a pipe or a wheel. Its size goes along its length, its thickness and its width.</summary>
+    public enum Form { Lump, Plate, Beam, Slab, Pipe }
+
+    /// <summary>All forms in one mesh; chip.gdshader shows the one that an instance asks for. The number of a form lies in the UV.</summary>
     private static ArrayMesh Splinter()
     {
-        Vector3[] points = [new(-0.5f, -0.45f, -0.4f), new(0.42f, -0.5f, -0.5f), new(0.5f, -0.4f, 0.45f), new(-0.4f, -0.5f, 0.5f), new(-0.42f, 0.35f, -0.5f), new(0.5f, 0.5f, -0.32f), new(0.34f, 0.42f, 0.5f), new(-0.5f, 0.5f, 0.30f)];
-        int[] sides = [0, 1, 2, 3, 7, 6, 5, 4, 0, 4, 5, 1, 1, 5, 6, 2, 2, 6, 7, 3, 3, 7, 4, 0];
         var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.Triangles);
-        for (int n = 0; n < sides.Length; n += 4)
-            foreach (int[] three in (ReadOnlySpan<int[]>)[[0, 1, 2], [0, 2, 3]])
-            {
-                Vector3 a = points[sides[n + three[0]]], b = points[sides[n + three[1]]], c = points[sides[n + three[2]]], flat = (c - a).Cross(b - a).Normalized();
-                if (flat.Dot(a + b + c) < 0) (b, c, flat) = (c, b, -flat);
-                foreach (Vector3 point in (ReadOnlySpan<Vector3>)[a, b, c]) { tool.SetNormal(flat); tool.AddVertex(point); }
-            }
+        Box(Form.Lump, [new(-0.5f, -0.45f, -0.4f), new(0.42f, -0.5f, -0.5f), new(0.5f, -0.4f, 0.45f), new(-0.4f, -0.5f, 0.5f), new(-0.42f, 0.35f, -0.5f), new(0.5f, 0.5f, -0.32f), new(0.34f, 0.42f, 0.5f), new(-0.5f, 0.5f, 0.30f)]);
+        // A plate is bent in two places and torn at both ends.
+        Vector2[] bends = [new(-0.5f, 1.6f), new(-0.16f, 0), new(0.2f, 0.2f), new(0.5f, 2.6f)];
+        float[] left = [-0.30f, -0.5f, -0.44f, -0.5f], right = [0.5f, 0.42f, 0.5f, 0.16f];
+        for (int n = 0; n < 3; n++)
+        {
+            (Vector2 a, Vector2 b) = (bends[n], bends[n + 1]);
+            Box(Form.Plate, [new(a.X, a.Y - 0.5f, left[n]), new(b.X, b.Y - 0.5f, left[n + 1]), new(b.X, b.Y - 0.5f, right[n + 1]), new(a.X, a.Y - 0.5f, right[n]), new(a.X, a.Y + 0.5f, left[n]), new(b.X, b.Y + 0.5f, left[n + 1]), new(b.X, b.Y + 0.5f, right[n + 1]), new(a.X, a.Y + 0.5f, right[n])]);
+        }
+        Block(Form.Beam, new(-0.5f, 0.32f, -0.5f), new(0.5f, 0.5f, 0.5f));
+        Block(Form.Beam, new(-0.5f, -0.5f, -0.5f), new(0.46f, -0.32f, 0.5f));
+        Block(Form.Beam, new(-0.48f, -0.32f, -0.11f), new(0.49f, 0.32f, 0.11f));
+        // A slab has five corners and one that is broken off, and iron looks out of its edge.
+        Prism(Form.Slab, [new(-0.5f, -0.5f), new(0.28f, -0.5f), new(0.5f, -0.12f), new(0.36f, 0.5f), new(-0.12f, 0.36f), new(-0.5f, 0.44f)]);
+        Block(Form.Slab, new(0.40f, -0.08f, -0.02f), new(0.78f, 0.08f, 0.04f));
+        Block(Form.Slab, new(0.30f, -0.08f, 0.26f), new(0.62f, 0.08f, 0.32f));
+        Prism(Form.Pipe, [.. Enumerable.Range(0, 9).Select(n => new Vector2(0.5f * Mathf.Cos(n * Mathf.Tau / 9), 0.5f * Mathf.Sin(n * Mathf.Tau / 9)))]);
         return tool.Commit();
+
+        void Block(Form form, Vector3 a, Vector3 b) => Box(form, [new(a.X, a.Y, a.Z), new(b.X, a.Y, a.Z), new(b.X, a.Y, b.Z), new(a.X, a.Y, b.Z), new(a.X, b.Y, a.Z), new(b.X, b.Y, a.Z), new(b.X, b.Y, b.Z), new(a.X, b.Y, b.Z)]);
+
+        void Box(Form form, Vector3[] points)
+        {
+            int[] sides = [0, 1, 2, 3, 7, 6, 5, 4, 0, 4, 5, 1, 1, 5, 6, 2, 2, 6, 7, 3, 3, 7, 4, 0];
+            Vector3 middle = points.Aggregate(Vector3.Zero, (sum, p) => sum + p) / 8;
+            for (int n = 0; n < sides.Length; n += 4) { Three(form, middle, points[sides[n]], points[sides[n + 1]], points[sides[n + 2]]); Three(form, middle, points[sides[n]], points[sides[n + 2]], points[sides[n + 3]]); }
+        }
+
+        void Prism(Form form, Vector2[] round)
+        {
+            Vector3 At(int n, float high) => new(round[n % round.Length].X, high, round[n % round.Length].Y);
+            for (int n = 0; n < round.Length; n++)
+            {
+                Three(form, Vector3.Zero, new Vector3(0, 0.5f, 0), At(n, 0.5f), At(n + 1, 0.5f));
+                Three(form, Vector3.Zero, new Vector3(0, -0.5f, 0), At(n, -0.5f), At(n + 1, -0.5f));
+                Three(form, Vector3.Zero, At(n, -0.5f), At(n + 1, -0.5f), At(n + 1, 0.5f));
+                Three(form, Vector3.Zero, At(n, -0.5f), At(n + 1, 0.5f), At(n, 0.5f));
+            }
+        }
+
+        void Three(Form form, Vector3 middle, Vector3 a, Vector3 b, Vector3 c)
+        {
+            Vector3 flat = (c - a).Cross(b - a).Normalized();
+            if (flat.Dot(a + b + c - 3 * middle) < 0) (b, c, flat) = (c, b, -flat);
+            foreach (Vector3 point in (ReadOnlySpan<Vector3>)[a, b, c]) { tool.SetNormal(flat); tool.SetUV(new Vector2((int)form, 0)); tool.AddVertex(point); }
+        }
     }
 
     public float Any(float from, float to) => from + (to - from) * _dice.NextSingle();
@@ -106,7 +145,7 @@ public sealed partial class Plumes : Node3D
     /// <param name="hot">1 for one that glows.</param>
     /// <param name="shines">1 for glass.</param>
     /// <param name="stays">How long it lies there, in s. Drop: it is gone when it lands.</param>
-    public void Chip(Vector3 place, Vector3 way, Vector3 size, Color colour, float stays, float hot = 0, float shines = 0, float wait = 0)
+    public void Chip(Vector3 place, Vector3 way, Vector3 size, Color colour, float stays, float hot = 0, float shines = 0, float wait = 0, Form form = Form.Lump)
     {
         if (Skips) return;
         // When it lands: where the ground is there, and once more from there.
@@ -120,7 +159,7 @@ public sealed partial class Plumes : Node3D
         bool sinks = low < _level - 0.3f;
         _chips.SetInstanceTransform(_nextChip, new Transform3D(way, size, new Vector3((float)_clock + wait, flies, sinks && stays > 0 ? 0.1f : stays), place));
         _chips.SetInstanceColor(_nextChip, colour);
-        _chips.SetInstanceCustomData(_nextChip, new Color(_dice.NextSingle(), low + size.Y * 0.3f, hot, shines));
+        _chips.SetInstanceCustomData(_nextChip, new Color(_dice.NextSingle(), low + size.Y * 0.3f, hot, shines + 2 * (int)form));
         _nextChip = (_nextChip + 1) % MostChips;
         if (_chips.VisibleInstanceCount < MostChips) _chips.VisibleInstanceCount = Math.Max(_chips.VisibleInstanceCount, _nextChip == 0 ? MostChips : _nextChip);
     }
@@ -184,6 +223,19 @@ public sealed partial class Plumes : Node3D
         {
             Vector3 way = new Vector3(Any(-1, 1), Any(0.5f, 1.8f), Any(-1, 1)) * speed * Any(0.4f, 1);
             Chip(place + Around(reach) with { Y = Any(0, reach * 0.6f) }, way, new Vector3(Any(0.4f, 1.5f), Any(0.3f, 0.8f), Any(0.4f, 1)) * size, colour * Any(0.6f, 1.25f), Any(9, 20), _dice.NextSingle() < 0.4f ? hot : 0, 0, wait + Any(0, 0.1f));
+        }
+    }
+
+    /// <summary>Pieces that one can tell: plates of a hull, beams, pieces of a wall, pipes and wheels. Some glow at first.</summary>
+    /// <param name="size">The length of a piece in m.</param>
+    public void Shards(Form form, Vector3 place, float reach, float speed, int count, Color colour, float size, float hot = 0, float wait = 0, float stays = 14)
+    {
+        for (int n = 0; n < count; n++)
+        {
+            float round = (n + _dice.NextSingle()) * Mathf.Tau / count, large = size * Any(0.6f, 1.25f);
+            Vector3 way = new Vector3(Mathf.Cos(round), Any(0.7f, 1.9f), Mathf.Sin(round)) * speed * Any(0.45f, 1);
+            Vector3 shape = form switch { Form.Plate => new(1, 0.09f, Any(0.5f, 0.9f)), Form.Beam => new(1.5f, 0.22f, 0.20f), Form.Slab => new(1, 0.20f, Any(0.6f, 1)), Form.Pipe => new(0.5f, Any(0.25f, 1.6f), 0.5f), _ => new(0.7f, 0.5f, 0.6f) };
+            Chip(place + Around(reach) with { Y = Any(0, reach * 0.6f) }, way, shape * large, colour * Any(0.7f, 1.2f), stays * Any(0.7f, 1.3f), hot * Any(0.3f, 1), 0, wait + Any(0, 0.08f), form);
         }
     }
 

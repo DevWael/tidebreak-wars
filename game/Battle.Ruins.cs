@@ -84,7 +84,8 @@ public partial class Battle
         Vector3 size = look.Cut!.Box.Size, at = stands.Origin + Towards(hit, stands.Origin) * 0.32f * Math.Max(size.X, size.Z) + Vector3.Up * size.Y * 0.8f;
         float wide = Math.Max(size.X, size.Z) / 2;
         _plumes.Ball(at, 0.8f + wide * 0.10f + harm * 0.35f);
-        _plumes.Scatter(at, wide * 0.4f, 7 + harm, 6 + harm * 4, StoneOf(type), 0.35f, 0.7f);
+        _plumes.Shards(Plumes.Form.Slab, at, wide * 0.4f, 7 + harm, 3 + harm * 2, StoneOf(type), 0.7f + wide * 0.05f, 0.3f, 0, 30);
+        _plumes.Shards(Plumes.Form.Plate, at, wide * 0.4f, 8 + harm, 1 + harm * 2, new Color(0.14f, 0.13f, 0.12f), 0.7f + wide * 0.05f, 0.7f, 0, 30);
         _plumes.Glass(stands.Origin + Vector3.Up * size.Y * 0.3f, wide, 8, 5 + harm * 3);
         _buildings.Push(i, type, stands.Origin - hit, 0.8f + 0.5f * harm);
     }
@@ -105,7 +106,7 @@ public partial class Battle
     private void BurnAt(List<Vector3> open, Transform3D moved, int harm, float size, float delta)
     {
         for (int n = 0; n < Math.Min(open.Count, harm switch { 1 => 1, 2 => 2, _ => 4 }); n++)
-            _effects.Burn(moved * open[n], harm switch { 1 => 0.15f, 2 => n == 0 ? 0.75f : 0.5f, _ => n == 0 ? 1.15f : 0.8f }, delta, size * (harm == 1 ? 1.5f : 1.25f + 0.25f * harm));
+            _effects.Burn(moved * open[n], harm switch { 1 => 0.15f, 2 => n == 0 ? 0.50f : 0.36f, _ => n == 0 ? 1.15f : 0.8f }, delta, size * (harm == 1 ? 1.5f : 1.25f + 0.25f * harm));
     }
 
     // ---- The fall ----
@@ -122,7 +123,8 @@ public partial class Battle
 
         // The blow, and light that runs from window to window while it holds its breath.
         _effects.Explode(struck, 0.8f + wide * 0.045f);
-        _plumes.Scatter(struck, wide * 0.4f, 7 + wide * 0.45f, 8 + (int)(wide * 1.5f), stone, 0.35f + wide * 0.025f);
+        _plumes.Shards(Plumes.Form.Slab, struck, wide * 0.4f, 7 + wide * 0.45f, 5 + (int)(wide * 0.7f), stone, 0.8f + wide * 0.07f, 0.2f, 0, 45);
+        _plumes.Shards(Plumes.Form.Plate, struck, wide * 0.4f, 8 + wide * 0.5f, 3 + (int)(wide * 0.4f), new Color(0.14f, 0.13f, 0.12f), 0.8f + wide * 0.07f, 0.8f, 0, 45);
         int runs = Math.Clamp((int)(wide / 1.8f), 2, 8);
         for (int n = 0; n < runs; n++)
         {
@@ -137,10 +139,11 @@ public partial class Battle
         Soon(end, () =>
         {
             Skirt(ground, wide * 1.15f, dust with { A = dust.A * 1.15f }, 0, Math.Clamp((int)(8 + wide * 1.6f), 9, 30));
-            _plumes.Scatter(foot + Vector3.Up, wide * 0.7f, 5 + wide * 0.2f, 6 + (int)wide, stone, 0.4f + wide * 0.02f);
+            _plumes.Shards(Plumes.Form.Beam, foot + Vector3.Up, wide * 0.7f, 6 + wide * 0.3f, 3 + (int)(wide * 0.6f), new Color(0.12f, 0.08f, 0.06f), 1 + wide * 0.08f, 0.6f, 0, 60);
+            _plumes.Shards(Plumes.Form.Slab, foot + Vector3.Up, wide * 0.8f, 5 + wide * 0.25f, 4 + (int)(wide * 0.8f), stone, 0.7f + wide * 0.05f, 0, 0, 60);
             Jolt(foot, 1.3f + wide * 0.22f);
         });
-        if (type.Role == Role.Command) HeartFalls(foot, wide, size.Y, wet);
+        if (type.Role == Role.Command) HeartFalls(foot, wide, size.Y, wet, end);
         for (int n = 0; n < (fuel ? 4 : 1 + (int)(wide / 7)); n++) _plumes.Ball(foot + new Vector3(_plumes.Any(-0.6f, 0.6f) * wide, 2.5f, _plumes.Any(-0.6f, 0.6f) * wide), fuel ? 2.4f + wide * 0.22f : 1.3f + wide * 0.09f, begin + n * (fuel ? 0.45f : 0.3f));
         if (wide > 5) Shock.Send(foot, 0.05f + wide * (fuel ? 0.014f : 0.008f));
         _terrain.Scenery?.Fell(foot, wide * 1.35f, true);

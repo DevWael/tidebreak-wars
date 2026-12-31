@@ -27,7 +27,7 @@ public sealed partial class Collapse
         float breath = burst ? 0.12f : 0.22f + 0.32f * size, each = burst ? 0 : 0.46f * size;
         float[] begins = [.. Enumerable.Range(0, Sectors).Select(n => breath + n * each + Any(0, 0.12f))];
         float Along(Vector3 at) => Math.Clamp(0.5f + (at - _root).Dot(blow) / wide, 0, 0.999f);
-        Falls = (breath, begins[^1] + 0.9f);
+        Falls = (breath, begins[^1] + 1.2f);
         Func<int, float, Transform3D> stays = Remain(blow, at => begins[(int)(Along(at) * Sectors)], Falls.To + 0.7f, burst ? 0.25f : 0.42f);
 
         for (int n = 0; n < _bodies.Length; n++)
@@ -48,7 +48,7 @@ public sealed partial class Collapse
             if (cut.Kind is Piece.Tower or Piece.Mast) continue; // below
             // The upper storeys sink as a whole into those that give way under them, and break up on the way.
             body.Carrier = Sinking + sector;
-            body.Release = start + (low < 0.3f ? Any(0, 0.25f) : 0.25f + 0.75f * low + Any(0, 0.45f));
+            body.Release = start + (low < 0.3f ? Any(0, 0.25f) : 0.35f + 0.95f * low + Any(0, 0.5f));
             if (looks == Vector3.Zero) looks = flat;
             switch (cut.Kind)
             {
@@ -80,7 +80,7 @@ public sealed partial class Collapse
             // It leans towards what has gone before it.
             Vector3 foot = _root + blow * ((sector + 0.5f) / Sectors - 0.5f) * wide;
             var turn = new Basis(axis, Math.Min(0.55f, (0.10f + 0.05f * sector) * since * since));
-            return new Transform3D(turn, foot - turn * foot + Vector3.Down * Math.Min(high, 3.6f * since * since));
+            return new Transform3D(turn, foot - turn * foot + Vector3.Down * Math.Min(high, 2.5f * since * since));
         };
         return burst ? 7 : 7 + begins[^1];
     }

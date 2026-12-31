@@ -5,7 +5,8 @@ render_mode skip_vertex_transform;
 
 // Small pieces that fly: bricks, splinters, glass, clods. Their whole way is known when they are thrown, so nobody moves them.
 // The first axis of an instance is how fast it is thrown, the second one its size on each side, the third one when it was
-// thrown, how long it flies and how long it stays. INSTANCE_CUSTOM: seed, how high it lands, how hot it is, how much it shines.
+// thrown, how long it flies and how long it stays. INSTANCE_CUSTOM: seed, how high it lands, how hot it is, how much it shines plus twice the number of its form.
+// UV.x: the form that a corner belongs to. The others are not drawn: see Plumes.Form.
 uniform float chip_clock;
 varying flat vec3 paint;
 varying flat float hot;
@@ -29,7 +30,9 @@ void vertex() {
 	float there = step(0.0, age) * step(lies, when.z + 3.0) * step(0.1, sight);
 	paint = COLOR.rgb;
 	hot = INSTANCE_CUSTOM.z * exp(-age * 0.7);
-	shines = INSTANCE_CUSTOM.w;
+	float form = floor(INSTANCE_CUSTOM.w * 0.5 + 0.01);
+	shines = INSTANCE_CUSTOM.w - 2.0 * form;
+	there *= step(abs(UV.x - form), 0.5);
 	NORMAL = normalize((VIEW_MATRIX * vec4(around(NORMAL, axis, turn), 0.0)).xyz);
 	VERTEX = (VIEW_MATRIX * vec4(place + around(VERTEX * size, axis, turn) * there, 1.0)).xyz;
 	POSITION = PROJECTION_MATRIX * vec4(VERTEX, 1.0);

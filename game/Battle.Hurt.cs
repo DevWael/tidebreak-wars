@@ -35,17 +35,28 @@ public partial class Battle
         }
         if (health >= 0.72f || Now.Depths[i] == Depth.Under) return;
         float amount = health >= 0.46f ? 0.06f + 0.4f * (0.72f - health) : health >= 0.24f ? 0.30f + 0.7f * (0.46f - health) : 0.62f + 0.9f * (0.24f - health);
-        Vector3 spot = UnitModels.SmokeOf(type);
-        _effects.Burn(_units.PlaceOn(i, spot), amount, delta, wide);
+        Vector3 spot = UnitModels.SmokeOf(type), going = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i] ? (Now.Place[i] - _before.Place[i]) * Tide.TicksPerSecond : default;
+        if (going.Length() > 60) going = default;
+        _effects.Burn(_units.PlaceOn(i, spot), amount, delta, wide, going);
         // A long hull burns in more places the less is left of it.
         int more = (health < 0.46f ? 1 : 0) + (health < 0.24f ? 1 : 0);
         if (reach < 5.5f && health >= 0.24f) return;
         for (int n = 0; n < (reach < 5.5f ? 1 : more); n++)
-            _effects.Burn(_units.PlaceOn(i, spot + new Vector3((n == 0 ? 0.25f : -0.2f) * wide, -0.3f, (n == 0 ? 1 : -1) * reach * 0.42f * (spot.Z > 0 ? -1 : 1))), amount * (reach < 5.5f ? 0.6f : 0.85f), delta, wide * 0.85f);
+            _effects.Burn(_units.PlaceOn(i, spot + new Vector3((n == 0 ? 0.25f : -0.2f) * wide, -0.3f, (n == 0 ? 1 : -1) * reach * 0.42f * (spot.Z > 0 ? -1 : 1))), amount * (reach < 5.5f ? 0.6f : 0.85f), delta, wide * 0.85f, going);
     }
 
     /// <summary>How large the blast is with which a vehicle goes. Small things stay small.</summary>
     private static float LossSize(UnitType type) => Math.Clamp(type.Reach / 4300f, 0.62f, 1.45f);
+
+    /// <summary>Plates in the colour of its side, bare ones, and a bar or two: so one sees that it was a machine.</summary>
+    private void FliesOff(UnitType type, Vector3 spot, int player)
+    {
+        float size = LossSize(type);
+        Vector3 middle = spot + Vector3.Up * 1.3f;
+        _plumes.Shards(Plumes.Form.Plate, middle, 0.8f * size, 11, 3, Sides.ColourOf(player).SrgbToLinear() * 0.40f, 1.5f * size, 0.12f);
+        _plumes.Shards(Plumes.Form.Plate, middle, 0.8f * size, 12, 3, new Color(0.075f, 0.072f, 0.070f), 1.2f * size, 0.45f);
+        _plumes.Shards(Plumes.Form.Beam, middle, 0.6f * size, 10, 2, new Color(0.06f, 0.055f, 0.05f), 0.9f * size, 0.7f);
+    }
 
     /// <summary>A wreck burns from end to end, and a column of black smoke stands over it for a while. In a crowd it is shorter and thinner.</summary>
     private void BurnOut(Vector3 heart, Vector3 along, float size, bool crowd)

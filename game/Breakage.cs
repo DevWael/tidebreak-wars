@@ -190,7 +190,7 @@ public sealed partial class Breakage : Node3D
         		float broken_top = smoothstep(0.2, 0.8, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y), broken_soot = textureLod(paper_map, broken_place.xz * 0.043 + broken_place.y * vec2(0.03, 0.05), 0.0).r;
         		vec3 inner = broken_torn < 2.5 ? mix(vec3(0.115, 0.058, 0.032), vec3(0.060, 0.056, 0.055), broken_shade.y) * (0.6 + 0.9 * broken_grain)
         			: broken_torn < 3.5 ? mix(vec3(0.30, 0.285, 0.255), broken_stone, 0.35) * (0.55 + 0.8 * broken_grain)
-        			: mix(broken_stone, mix(vec3(0.34, 0.32, 0.285), broken_stone * 0.55, step(0.6, broken_shade.y)), 0.75 * step(0.35, broken_shade.y)) * (0.35 + 1.0 * broken_grain) * mix(0.75, 1.25, broken_top);
+        			: mix(mix(broken_stone, vec3(0.33, 0.30, 0.26), 0.35), mix(vec3(0.38, 0.355, 0.315), broken_stone * 0.7, step(0.7, broken_shade.y)), 0.8 * step(0.3, broken_shade.y)) * (0.35 + 1.0 * broken_grain) * mix(0.75, 1.25, broken_top);
         		inner *= broken_shade.x * mix(1.0, mix(0.34, 1.2, smoothstep(0.34, 0.56, broken_soot)), broken_black);
         		ALBEDO = remembered(inner, max(sight, 0.25)) * (1.0 - mist);
         		NORMAL_MAP = vec3(0.5, 0.5, 1.0);
@@ -220,7 +220,8 @@ public sealed partial class Breakage : Node3D
         		// The walls and roofs of a ruin are black in places, and where they are not they keep their paint under dust.
         		vec3 broken_place = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
         		float broken_soot = 1.0 - broken_black + broken_black * smoothstep(0.42, 0.60, textureLod(paper_map, broken_body.xz * 0.039 + broken_body.y * vec2(0.05, 0.03), 0.0).r + 0.18 * (broken_grain - 0.5)), broken_up = smoothstep(0.35, 0.85, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
-        		ALBEDO = mix(ALBEDO, mix(vec3(dot(ALBEDO, vec3(0.3, 0.6, 0.1))), broken_stone, 0.5) * 0.8, 0.30 * broken_up * broken_soot);
+        		// Pale with dust, so that nobody takes a ruin for units of that side.
+        		ALBEDO = mix(ALBEDO, mix(vec3(0.30, 0.275, 0.24), broken_stone, 0.25) * (0.45 + broken_grain), (0.28 + 0.42 * broken_up) * broken_black * broken_soot);
         		ALBEDO *= mix(SOOTLESS ? 0.42 : 0.24, 1.15, broken_soot);
         		EMISSION *= mix(0.2, 1.0, broken_soot);
         		METALLIC *= broken_soot;
@@ -400,7 +401,7 @@ public sealed partial class Breakage : Node3D
                 colour.A += 32 * Mathf.Floor(Mathf.Clamp(broken.Pose.B, 0, 0.96f) * 32);
                 pose = new Color(broken.Pose.R, broken.Pose.G + 10 * broken.Pose.A, part, broken.Slot);
             }
-            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } => 0.45f, _ => 0.16f }, (broken.Look.Manner is { Whole: false, Along: 0 } ? 0.03f : 0.18f) + age * (broken.Look.Manner is { Whole: true } ? 0.5f : broken.Look.Manner.Along > 0 ? 0.13f : 0.06f)), broken.Keeps && LiesFor(broken) > 12 ? -Overgrown(LiesFor(broken)) : Mathf.Exp(-age / 5.5f) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)), part, broken.Slot);
+            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } => 0.45f, _ => 0.16f }, (broken.Look.Manner is { Whole: false, Along: 0 } ? 0.03f : 0.18f) + age * (broken.Look.Manner is { Whole: true } ? 0.5f : broken.Look.Manner.Along > 0 ? 0.13f : 0.06f)), broken.Keeps && LiesFor(broken) > 12 ? -Overgrown(LiesFor(broken)) : Mathf.Exp(-age / (broken.Look.Manner is { Whole: false, Along: 0 } ? 3.5f : 5.5f)) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)), part, broken.Slot);
             broken.Look.Group!.SetInstanceTransform(broken.Look.Next, where);
             broken.Look.Group.SetInstanceColor(broken.Look.Next, colour);
             broken.Look.Group.SetInstanceCustomData(broken.Look.Next++, pose);

@@ -107,7 +107,7 @@ public sealed class HitMarks
             foreach (Mark mark in _rows[r].Marks)
             {
                 int at = ((r + 1) * Each * 2 + n++ * 2) * 4;
-                float age = (float)Math.Max(0, clock - mark.Born), heat = MathF.Exp(-age / (mark.Kind switch { Scar.Flame => 3.2f, Scar.Cut => 2.2f, Scar.Frost => 40, Scar.Branch => 0.9f, _ => 1.6f }));
+                float age = (float)Math.Max(0, clock - mark.Born), heat = MathF.Exp(-age / (mark.Kind switch { Scar.Flame => 3.2f, Scar.Cut => 5, Scar.Frost => 40, Scar.Branch => 0.9f, _ => 1.6f }));
                 (_list[at], _list[at + 1], _list[at + 2], _list[at + 3]) = (mark.Place.X, mark.Place.Y, mark.Place.Z, mark.Size);
                 (_list[at + 4], _list[at + 5], _list[at + 6], _list[at + 7]) = ((float)mark.Kind, heat, mark.Angle, mark.Luck);
             }

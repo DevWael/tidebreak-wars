@@ -32,9 +32,10 @@ void vertex() {
 	} else middle.y = max(middle.y, INSTANCE_CUSTOM.w + size * 0.30);
 	lit_by = vec3(0.0);
 	light_way = vec2(0.0);
+	sky_way = vec3(0.0, 1.0, middle.y);
 	if (night.x + night.y > 0.0 && puff.x > 1.5) {
 		paint.rgb = dusked(paint.rgb);
-		lit_by = min(lamps(middle.xz), vec3(1.2)) * vec3(0.045, 0.043, 0.04);
+		lit_by = min(lamps(middle.xz), vec3(1.2)) * vec3(0.075, 0.066, 0.056);
 	}
 	float sees = fog_on < 0.5 ? 1.0 : textureLod(fog_map, middle.xz / fog_size, 0.0).g;
 	if (age < 0.0 || age > life || sees < 0.05) POSITION = vec4(0.0, 0.0, -2.0, 1.0);
@@ -54,10 +55,12 @@ void vertex() {
 			if (fast > 0.5) { s = -flies.x / fast; c = flies.y / fast; }
 		}
 		vec2 corner = (VERTEX.xy + vec2(0.0, flame ? 0.86 : blast ? 0.30 : 0.0)) * stretch;
-		at.xy += vec2(c * corner.x - s * corner.y, s * corner.x + c * corner.y) * size;
-		at.z += size * 0.5;
+		at.xy += vec2(c * corner.x - s * corner.y, s * corner.x + c * corner.y) * size * (puff.x > 1.5 && puff.x < 2.5 ? mix(vec2(1.0), vec2(1.45, 0.85), dusty(paint.rgb)) : vec2(1.0)); // dust lies wide and flat
+		// Nearer to the eye by its own size, at the same point of the screen, or the ground would cut it in half.
+		at *= 1.0 - min(size * 1.05, 0.6 * length(at)) / length(at);
 		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy;
 		light_way = vec2(c * sun.x + s * sun.y, c * sun.y - s * sun.x);
+		sky_way.xy = vec2(s, c);
 		// The four corners share it by themselves, so the colour alone carries it to every point.
 		if (puff.x > 1.5 && puff.x < 2.5) paint.a *= clear_of(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz, middle, MODEL_MATRIX[3].y - 2.0);
 		POSITION = PROJECTION_MATRIX * vec4(at, 1.0);

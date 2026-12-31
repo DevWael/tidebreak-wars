@@ -112,6 +112,7 @@ public partial class Battle
         }
         if (keeps) { broken.Sank = Now.Tick; Remember(unit, type, spot, scene.Seed); }
         if (slow && UnitModels.LengthOf(type) > 14) HullBursts(type, spot, heading);
+        if (how == Ruin.Vehicle && !wet) FliesOff(type, spot, Now.Player[unit]);
         if (Sails(type)) { broken.Sinks = 7; _effects.Explode(spot + Vector3.Up * 2.5f, 1.5f); }
         return true;
     }
@@ -263,7 +264,7 @@ public partial class Battle
         bool great = it.Scene.Slow && UnitModels.LengthOf(it.Type) > 14;
         Vector3 ahead = it.Scene.Stands.Basis.Z with { Y = 0 };
         if (great && age < way.Bang) { HullBurns(it.Type, heart, ahead.Normalized(), delta); return; }
-        if (age < way.Bang) { _effects.Burn(heart, 0.9f, delta * 3); return; }
+        if (age < way.Bang) { _effects.Burn(heart, 0.9f, delta * 3, it.Type.Reach < 2700 ? 0.4f : 0.9f, (way.PlaceOf(way.Heart, age + 0.1f) - heart) * 10); return; }
         if (it.Banged) return;
         it.Banged = true;
         bool wet = _terrain.Land.HeightAt(heart.X, heart.Z) < level - 0.3f, tiny = it.Type.Reach < 2700 && !it.Scene.Slow; // a drone, not much larger than a man
@@ -308,6 +309,8 @@ public partial class Battle
         _plumes.Glass(middle + Vector3.Down * 3, 5, 9, 22);
         Vector3 foot = middle with { Y = middle.Y - high };
         Color dust = new(0.50f, 0.40f, 0.31f, 0.34f);
+        _plumes.Shards(Plumes.Form.Beam, middle, 4, 9, 7, new Color(0.13f, 0.08f, 0.05f), 1.8f, 0.4f, 0.2f, 60);
+        _plumes.Shards(Plumes.Form.Slab, middle, 4, 7, 8, new Color(0.45f, 0.36f, 0.28f), 1.3f, 0, 0.3f, 60);
         Skirt(foot, 6, dust, 0.5f, 10);
         Skirt(foot, 8, dust, 1.3f, 14);
         _plumes.Pillar(foot + Vector3.Up * 2, 1.7f, 40, 0.7f, 1.4f, 7);
