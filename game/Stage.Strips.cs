@@ -136,7 +136,7 @@ public partial class Stage
         {
             int man = Put(type, 0, field), other = -1;
             await Frames(3);
-            if (scene == "walk") { Calm(man); Give(man, OrderKind.Move, field + 30); await Frames(20); }
+            if (scene == "walk") { Calm(man); if (Option("after", "20").ToInt() < 1) await Frames(60); Give(man, OrderKind.Move, field + 30); await Frames(Option("after", "20").ToInt()); }
             else if (scene == "work")
             {
                 other = Put("halberd", 0, field + 4);

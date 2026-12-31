@@ -212,7 +212,7 @@ public partial class UnitModels
         float wants = 0;
         if (man.Speed > 0.05f && man.Does is "walk" or "run" or "dash" or "press" or "idle")
         {
-            wants = Mathf.Clamp((man.Speed - went) / _delta * 0.035f, -0.15f, 0.13f);
+            wants = Mathf.Clamp((man.Speed - went) / _delta * 0.075f, -0.20f, 0.24f);
             if (man.Speed > 0.35f && ground != null) wants += Mathf.Clamp((ground(at.X + 0.9f * Mathf.Sin(man.Faces), at.Z + 0.9f * Mathf.Cos(man.Faces)) - at.Y) * 0.32f, -0.07f, 0.17f);
         }
         return man.Tips += (wants - man.Tips) * (1 - Mathf.Exp(-9 * _delta));
@@ -236,6 +236,8 @@ public partial class UnitModels
         else if (moves || far > 0.45f || man.Speed > 0.3f && far > 0.08f) step = Math.Min(far, Math.Max(far * (1 - Mathf.Exp(-(2.6f + 1.8f * own) * _delta)), Math.Min(far, 0.9f * scale * _delta)));
         bool down = man.Does is "knocked" && man.Part < 1 && !moves;
         if (down) step = 0;
+        // Nobody is at full speed at once, and they do not all set off in the same moment: some look up first.
+        if (type.Figures > 1 && _delta > 0 && step > 0 && (man.At - _eye).LengthSquared() < SeesSmall * SeesSmall) step = Math.Min(step, (man.Speed + (man.Speed < 0.2f ? 0.10f + 0.30f * own : 0.42f)) * scale * _delta);
         if (far > 1e-4f) (man.At.X, man.At.Z) = (man.At.X + way.X / far * step, man.At.Z + way.Y / far * step);
         float speed = _delta > 0 ? step / _delta / scale : 0; // in m of his own size
         man.Speed = Mathf.Lerp(man.Speed, speed, 1 - Mathf.Exp(-12 * _delta));
