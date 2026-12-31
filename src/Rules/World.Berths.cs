@@ -40,6 +40,7 @@ public sealed partial class World
     /// <summary>The berth for a ship that is nearest to a cell, or -1.</summary>
     private int BerthFor(int i, int goal, bool again = false)
     {
+        if (!Map.InGrid(goal)) return -1;
         if (TypeOf(i).Seats > 0 && IsNearShore(goal, Map.Region(Mover.Ship, CellOf(i)))) return -1; // it goes there to land somebody or to fetch him
         bool turned = IsTurned(i);
         int region = Map.Region(Mover.Ship, CellOf(i)), own = OwnCell(goal, turned);
@@ -216,15 +217,34 @@ public sealed partial class World
 
     private bool IsAtAnchor(int i) => _berth[i] != 0 && Order[i] == OrderKind.None && _guard[i] < 0 && Near(i, _berthAt[i], 40_000);
 
+    /// <summary>After an attack or a patrol, when it is quiet: a friend lies so near that a player could not tell them apart.</summary>
+    private bool LiesTooTight(int i)
+    {
+        if (!Has(i, Wit.Parks) || Order[i] != OrderKind.None || _guard[i] >= 0 || Aim[i] >= 0 || Locked[i] || Stances[i] == Stance.HoldGround || Quiet(i) < 5 * Tide.TicksPerSecond || !Map.NeverCloses(Mover.Ship, CellOf(i))) return false;
+        for (int o = 0; o < Count; o++)
+        {
+            if (o == i || !Alive[o] || Kind[o] != Mover.Ship || Team[o] != Team[i] || Order[o] != OrderKind.None) continue;
+            long dx = X[o] - X[i], dy = Y[o] - Y[i], reach = TypeOf(i).Reach + TypeOf(o).Reach + TooTight;
+            if (dx * dx + dy * dy >= reach * reach) continue;
+            int radii = TypeOf(i).Radius + TypeOf(o).Radius + TooTight;
+            foreach (int mine in TypeOf(i).Hull)
+                foreach (int theirs in TypeOf(o).Hull)
+                    if (Square(dx + (FaceX[o] * theirs - FaceX[i] * mine) / 1000) + Square(dy + (FaceY[o] * theirs - FaceY[i] * mine) / 1000) < (long)radii * radii) return true;
+        }
+        return false;
+    }
+    private const int TooTight = 1200; // mm between two hulls
+
     /// <summary>Whoever comes in last pushes a little. When it is quiet again a ship goes back to its berth, a few times.</summary>
     private bool GoesBackToBerth(int i)
     {
+        if (Kind[i] == Mover.Ship && _berth[i] == 0 && LiesTooTight(i) && BerthFor(i, CellOf(i), again: true) >= 0) { Step(i, _berthAt[i]); return true; }
         if (!IsAtAnchor(i) || Aim[i] >= 0 || Locked[i] || Near(i, _berthAt[i], 2000)) return false;
         int tries = ++_nudges[i];
-        if (Kind[i] == Mover.Ship && Near(i, _berthAt[i], Drifts) && tries % 8 != 0) return false; // it drifts there
-        if (tries > 48) { _berthAt[i] = CellOf(i); return false; } // so be it
+        if (Kind[i] == Mover.Ship && Near(i, _berthAt[i], Drifts) && tries % 5 != 0) return false; // it drifts there
+        if (tries > 60) { _berthAt[i] = CellOf(i); return false; } // so be it
         if (Kind[i] != Mover.Ship && tries > 6) { _berthAt[i] = CellOf(i); return false; }
-        if (Kind[i] == Mover.Ship && tries % 8 == 0) { BerthFor(i, CellOf(i), again: true); _nudges[i] = tries; } // somebody lies there: the next free one
+        if (Kind[i] == Mover.Ship && tries % 5 == 0) { BerthFor(i, CellOf(i), again: true); _nudges[i] = tries; } // somebody lies there: the next free one
         Step(i, _berthAt[i]);
         return true;
     }
