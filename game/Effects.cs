@@ -126,8 +126,9 @@ public partial class Effects : Node3D
             Add(Kind.Smoke, place + Vector3.Up * 0.6f, new Vector3(Mathf.Cos(angle), 0.05f, Mathf.Sin(angle)) * Any(12, 17) * size, 1.0f * size, 1.9f * size, Any(0.8f, 1.4f), DustOf(place) with { A = 0.5f }, brake: 2.8f, fly: 0.25f);
         }
         // A white heart for a tenth of a second, then fire that folds and goes out black, and the ground around is lit.
-        Glares(Glare.Ball, place + Vector3.Up * 1.5f, 5.5f * size, WhiteHot, life: 0.11f);
-        Lights(place, 13 * size, 0.55f, new Color(1.0f, 0.42f, 0.10f) * 0.75f);
+        float mild = 1 / Math.Max(1, size); // a great one is large, not blinding
+        Glares(Glare.Ball, place + Vector3.Up * 1.5f, 5.5f * Mathf.Sqrt(size), WhiteHot * mild, life: 0.11f);
+        Lights(place, 13 * size, 0.55f, new Color(1.0f, 0.42f, 0.10f) * 0.75f * mild);
         Blow(place + Vector3.Up * 0.8f, 7.0f * size, 1.7f + 0.4f * size, 0.45f, 0, Vector3.Up * 2.5f * size);
         Blow(place + Around(1.0f * size) + Vector3.Up * 3.0f * size, 5.4f * size, 2.1f + 0.4f * size, 0.75f, 0.09f, Vector3.Up * 9 * size);
         Blow(place + Around(0.6f * size) + Vector3.Up * 5.5f * size, 4.4f * size, 2.2f + 0.4f * size, 0.7f, 0.20f, Vector3.Up * 13 * size);

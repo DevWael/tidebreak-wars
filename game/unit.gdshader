@@ -226,7 +226,7 @@ void fragment() {
 		coat = mix(coat, (0.10 + 1.7 * dot(coat, vec3(0.3, 0.6, 0.1))) * mix(vec3(dot(team, vec3(0.3, 0.6, 0.1))), team, 0.85) + 0.02, mix(0.54, 0.22, smoothstep(0.25, 0.60, dot(team, vec3(0.3, 0.6, 0.1)))) * far * pale) + 0.030 * far * pale; // from the usual height the whole hull has a breath of its side
 		if (kind == 2) coat *= mix(1.5, 1.0, pale);
 		vec3 mark = side_mark(team, enemy, body, coarse, far) * mix(0.46 + 1.25 * min(bright * bright, 0.55), 0.06 + 1.10 * min(bright, 1.0), fine) + 0.02;
-		painted = mix(coat, mark, trim) * mix(1.15, 1.42 + 0.16 * trim, far);
+		painted = mix(coat, mark, trim) * mix(1.15, (1.42 + 0.16 * trim) * mix(1.40, 1.0, smoothstep(0.05, 0.22, dot(team, vec3(0.3, 0.6, 0.1)))), far); // dark paint is lifted from afar, or it sinks into burnt ground
 	}
 	painted *= links * mix(1.0, mix(0.70, 1.14, smoothstep(-0.1, 0.8, facing.y)) * mix(0.42, 1.0, smoothstep(0.1, 1.7, body.y)), far); // light on what the sky sees and shade on the sides: so one hull ends where the next begins
 	float glows = 0.0;

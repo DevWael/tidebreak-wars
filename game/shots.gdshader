@@ -144,8 +144,9 @@ void fragment() {
 		float body = 1.0 - far + 0.85 * (lumps.r - 0.55) + 0.25 * (lumps.g - 0.5);
 		// Drops: fine grains that fly apart.
 		float grain = texture(lumps_map, at * 4.0).g;
-		float cover = smoothstep(0.0, 0.5, body) * smoothstep(0.20 + 0.45 * age, 0.45 + 0.45 * age, grain + 0.35 * body) * paint.a * smoothstep(1.0, 0.5, age);
-		ALBEDO = (paint.rgb + lit_by * 2.0) * cover;
+		float cover = smoothstep(-0.05, 0.85, body) * smoothstep(0.10 + 0.45 * age, 0.60 + 0.45 * age, grain + 0.35 * body) * paint.a * smoothstep(1.0, 0.4, age);
+		float lit = clamp(0.55 + 0.65 * dot(p, light_way) + 1.6 * (lumps.r - 0.5), 0.0, 1.0); // the colour of the sea in its own shade
+		ALBEDO = (paint.rgb * mix(vec3(0.34, 0.54, 0.62), vec3(1.04), lit) + lit_by * 2.0) * cover;
 		ALPHA = cover;
 	} else if (is(BLAST)) {
 		// A whole blast in one picture: it throws itself apart, folds, and goes out as black smoke. More: how much of that smoke is left.

@@ -201,7 +201,7 @@ public partial class Effects
             }
             Comets(place + Vector3.Up, 5, 15 * Mathf.Sqrt(size), size);
         }
-        if (burns) for (int n = 0; n < Some(5); n++) Flame(place + Around(2.8f * size) with { Y = 0.1f }, Any(1.0f, 1.9f), Any(1.4f, 2.8f), Any(0.3f, 0.9f));
+        if (burns) for (int n = 0; n < Some(3); n++) Flame(place + Around(2.8f * size) with { Y = 0.1f }, (n == 0 ? Any(2.0f, 2.8f) : Any(0.9f, 1.7f)) * Mathf.Sqrt(size), Any(1.4f, 2.8f), Any(0.3f, 0.9f));
     }
 
     /// <summary>A shell for aircraft bursts in the air: a spark, and a black flower that hangs there.</summary>
