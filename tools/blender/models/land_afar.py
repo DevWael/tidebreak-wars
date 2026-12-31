@@ -331,9 +331,18 @@ def s8(m):
     m.box([1.6, 0.05, 4.4], [3.2, 0.16, 2.0], "mat"), m.box([1.6, 0.16, 4.4], [2.6, 0.12, 1.5], "hay")
 
 
+def s9(m):
+    """Green boards under a green roof, with a kitchen on posts of its own."""
+    stilts(m, 5.4, 4.6, 1.4, "wood_green", "tin_green", 2.7, 4.5, 0.6, "plank_white")
+    with m.moved(-0.2, -3.0, y=1.5):
+        l.hull(m, 3.0, 2.0, 1.9, 2.8, "mat", low=0), l.roof(m, 3.0, 2.0, 1.9, 2.8, "palm", 0.4, 0.2, rim="palm", cap=None)
+    for x in (-1.5, 1.1):
+        m.tube([x, -1.2, -3.8], [x, 1.5, -3.8], 0.13, "timber", 5)
+
+
 def south():
     m = Land(2048, 412)
-    for name, how in (("s1", s1), ("s2", s2), ("s3", s3), ("s4", s4), ("s5", s5), ("s6", s6), ("s7", s7), ("s8", s8)):
+    for name, how in (("s1", s1), ("s2", s2), ("s3", s3), ("s4", s4), ("s5", s5), ("s6", s6), ("s7", s7), ("s8", s8), ("s9", s9)):
         m.next(name), how(m)
     return m
 
