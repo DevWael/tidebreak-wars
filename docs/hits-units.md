@@ -32,3 +32,34 @@ How vehicles, soldiers, ships, aircraft and giants look when they are hit, and t
 5. **`Breakage.cs`** bends the plates of a lost vehicle and opens its roof. **`UnitModels.Soldiers.cs`** (`Struck`) knows what hit a man, and so how he flies.
 
 **To look at it:** `tools/hits.sh FOLDER [SCENE,SCENE]`, 15 scenes with eight pictures each (`game/HitsRow.cs`). `tools/hits_sheet.py OUT.jpg BEFORE,NOW` puts two of them on one sheet.
+
+## What it costs
+
+The battle of the speed test (`--speedtest --heavy --headless --fixed-fps 30`), 300 units, old and new in turns, three times each, December 31, 2026:
+
+| | Before | Now |
+| --- | --- | --- |
+| A picture of the game, without the graphics card | 4.94 ms | 4.98 ms (+0.8 %) |
+| Layers of transparency over the picture | 0.302 | 0.309 (+2.4 %) |
+| Puffs that cover | 1,005 | 1,011 |
+| Puffs that shine | 501 | 568 (+13 %) |
+
+One run differs from the next by up to 15 % in layers, so these differences are not larger than luck. The film of fire takes about 21 MB on the graphics card. Packed it took 5, but then every flame showed squares. **Not measured:** the time of a real graphics card, and the picture of the renderer for old computers.
+
+## Marks
+
+Before each round somebody who knows the best games of the kind looked at all pictures, each time somebody new, who was not told what had changed. From 1 to 10; half a mark is no difference.
+
+| | Before | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Do I see who is hit? | 6 | 6 | 6 | 6 | 6 | 6 |
+| Do I feel how hard? | 5 | 5 | 5.5 | 5.5 | 6 | 5.5 |
+| Do I see how much is left? | 4 | 6 | 6.5 | 5.5 | 7 | 7 |
+| Is fire fire, and smoke smoke? | 6 | 6 | 7 | 6.5 | 7 | 6.5 |
+| Is the loss a moment? | 6 | 7 | 7.5 | 7.5 | 7 | 7 |
+| What stays? | 5 | 6 | 6.5 | 6.5 | 7 | 7 |
+| Can I find my units? | 7 | 6 | 6.5 | 6.5 | 6 | 6.5 |
+
+After the fifth round two mistakes were put right that no judge has seen since: an airship that was burnt fell clean, and its smoke hung in the air in dots.
+
+**Not reached:** no question got the 8 that was the aim. The marks say that hits themselves and finding one's units are no better than before. The pictures of the rounds mostly miss the moment of a hit, which is over in a third of a second. Still open: a heavy tank rocks only a little, soldiers stay small, single units melt together in a crowd, and the hulls of sinking ships are plain boxes from below. No picture shows how a giant is lost.
