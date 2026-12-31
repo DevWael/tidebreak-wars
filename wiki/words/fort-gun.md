@@ -1,17 +1,11 @@
-A gun on an old wall. It works for whoever holds the fort.
+These are the guns of the forts that stand on coasts with more than two start positions. A small fort has one or two and a fortress has four. Each is the same gun as in a [[Pillbox]], with a reach of {fort-gun.range} and trouble hitting soldiers.
 
-## What it is
+## Taking a fort
 
-Some coasts have a fort, some a fortress with four guns. They belong to nobody, until soldiers stand in the ring for twelve seconds.
+A fort that belongs to nobody has no guns yet. Walk a squad in and stand there for 12 seconds. The first gun appears after half a minute and the others follow every 30 seconds, each at half health, so stay with your squad until they're up.
 
-A fort sees far and repairs everybody of your side near it.
+If an enemy holds it, bring artillery or bombers and break the guns before your soldiers go in. A destroyed gun is back after 90 seconds unless enemy units are within 60 m, so leave some tanks there until the fort is yours. Any guns still standing when you take the fort change sides with it.
 
-## How to use it
+## What you get
 
-- Shoot the guns down first. That is how one gets in.
-- Then send soldiers with the tanks around them.
-- Missing guns come back by themselves after a while.
-
-## What beats it and what it beats
-
-Tanks and vehicles are in danger, artillery and bombers are not. The fort itself cannot be destroyed.
+Apart from the guns, a fort repairs everything your side parks within 45 m, tanks and soldiers alike. That saves your army the long drive home. A fortress reaches further and works twice as fast as a factory.

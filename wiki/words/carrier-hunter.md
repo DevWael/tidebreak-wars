@@ -1,27 +1,13 @@
-One missile, very long, very fast. It is meant for a ship, and a tank does not like it either.
+A Carrier Hunter fires one enormous missile {carrier-hunter.range} and then spends twelve seconds loading the next. Two hits sink a [[Lamplighter]] or finish a [[Halberd]]. It's China's best answer to expensive ships, and it does nearly as well against heavy tanks.
 
-## What it is
+The truck itself sees only {carrier-hunter.sight}. Without a [[Sparrow Drone]], a ship or some forward soldiers to spot for it, most of that range is wasted.
 
-A truck with ten wheels, a cabin on each side, and a yellow and blue missile that is longer than most boats. It flies {carrier-hunter.range}, faster than its own sound.
+## Picking targets
 
-Then the crew loads the next one, and that takes twelve seconds. In that time they are a truck.
+Give the order yourself when something valuable shows up, or it may spend the shot on a truck. It can't aim at soldiers or aircraft at all.
 
-## How to use it
+Missiles can be shot down. One [[Lightkeeper]] or [[Bristler]] with its laser or guns ready stops one, so fire three or four trucks at the same ship and accept that the first missile won't arrive.
 
-- Keep it far behind and give it eyes: a drone, a radar, a ship.
-- Choose the target yourself. It is a pity to shoot such a missile at a small vehicle.
-- Three trucks together sink most ships with one salvo, but not the largest.
+## Keeping it alive
 
-## What beats it and what it beats
-
-Ships and heavy tanks. It is too slow against anything fast, and what is closer than 35 m is too near for it.
-
-## At low and at high water
-
-High water brings the targets, and it waits for them on high ground. At low water ships lie still in the channels, and that is even better.
-
-## Good together with
-
-- [[Sparrow Drone]] as its eyes.
-- [[Ninelink]], which holds the ships in place.
-- [[Clay Guard]], who has no fear and stands in front.
+With {carrier-hunter.health} health it dies to anything that gets close, and below 35 m it can't shoot back. Raiders are the usual problem on land. Aircraft are worse, as [[Hammerhead|Hammerheads]] and [[Cloudbreaker|Cloudbreakers]] killed more of them than anything else in test matches. Park the trucks near a [[Flak Tower]] or [[Firework Battery]] if the coast lets you reach the shipping lanes from there.

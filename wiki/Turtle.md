@@ -4,65 +4,48 @@
 <tr><th colspan="2">Turtle</th></tr>
 <tr><td colspan="2"><img src="images/card-turtle.webp" width="310" alt="Turtle"></td></tr>
 <tr><td><b>Army</b></td><td><a href="North-Korea">North Korea</a></td></tr>
-<tr><td><b>Price</b></td><td>1,400</td></tr>
-<tr><td><b>Time</b></td><td>19 s</td></tr>
-<tr><td><b>Strength</b></td><td>1,900, heavy</td></tr>
+<tr><td><b>Cost</b></td><td>1,400</td></tr>
+<tr><td><b>Build time</b></td><td>19 s</td></tr>
+<tr><td><b>Health</b></td><td>1,900, heavy</td></tr>
 <tr><td><b>Speed</b></td><td>5 m/s, on land and water</td></tr>
 <tr><td><b>Sight</b></td><td>65 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Flames on all sides<br>reaches 24 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Flames on all sides<br>range 24 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a> or <a href="Dry-Dock">Dry Dock</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Closed it is a rock. Open it is a stove.**
+The Turtle's shell is closed until an enemy on the ground comes within 24 m. While it's closed, hits do only 30% of their damage, which makes its 1,900 health worth more than three times as much. Then it opens, flames come out on every side, and it takes full damage like any other tank.
 
-## What it is
+It wants to be in the middle of soldiers and light vehicles. Heavy tanks barely mind the fire, and since they shoot from twice as far away they'll wear it down while it's crawling after them.
 
-A shell with spikes, four thick feet on tracks, and a head with small yellow eyes. While the shell is closed it takes only 30% of a hit.
+## Getting past the front
 
-Then it opens, and flames come out on all sides. In that moment it is a tank like others.
-
-- Drives over enemy soldiers
-- Takes only 30% of a hit while it is closed
-- Swims at 60% of its speed
+Because it opens for the first squad it meets, a Turtle sent at the power plants often stops being safe much too early. Set it to Hold Fire on the way in. It then stays shut whatever it drives past, and can still run soldiers over. Let it fire again once it's among the buildings.
 
 <br clear="right">
 
-![Turtle from near](images/near-turtle.webp)
+![Turtle up close](images/near-turtle.webp)
 
-## The plan
+## Across the water
 
-![Turtle from the side, the front and above](images/plan-turtle.webp)
+It swims at 60% of its speed and takes a quarter more damage there. It's a slow crossing, best made where there are no turrets on the shore.
 
-## How to use it
-
-- Drive into the middle of the enemy, closed, and open there.
-- Go through a gap in the turrets. They will shoot for a long time.
-- Swim across the bay. It is slow, and few expect it.
-- Keep your own soldiers away from it. It is best alone.
+[Hammerheads](Hammerhead) kill more of them than anything else. It can't shoot at aircraft, but [Conscripts](Conscripts) following at a distance can.
 
 ![Turtle in battle](images/battle-turtle.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Groups of soldiers, groups of vehicles | Artillery, tanks |
+**Strong against:** groups of soldiers, groups of vehicles  
+**Weak against:** artillery, tanks
 
-Groups of soldiers and vehicles. Whoever keeps more than 24 m away is safe from it: tanks, artillery.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Flames on all sides | **156** | 78 | 36 | 42 | 130 |
+| Flames on all sides | **156** | 78 | 36 | 42 | 46 |
 
-- **Flames on all sides:** woods, houses and digging in do not help against it.
+- Flames on all sides: ignores the protection of woods, houses and digging in
+- Can crush enemy soldiers
+- Takes only 30% of a hit while it is closed
+- Swims at 60% of its speed
 
-## At low and at high water
-
-It swims, at 60% of its speed. Water puts nothing out.
-
-## Good together with
-
-- [Sea Tigers](Sea-Tigers) and [Night Net](Night-Net).
-- [Mole](Mole), who comes while everybody looks at the shell.
-- [Grenadiers](Grenadiers) for the tanks.
+![Turtle from the side, the front and above](images/plan-turtle.webp)

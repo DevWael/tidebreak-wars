@@ -1,20 +1,11 @@
-The main building of NATO. All that you build begins here.
+NATO's main building, and where every other NATO building is ordered. Your first order from it should be a [[Fusion Plant]], which nearly everything else waits for. A [[Brine Extractor]] can go up straight away, as it needs only a vent.
 
-## What it is
+It sees {harbour-command.sight}, ten metres further than the Soviet [[Command Bastion]] and further than any other NATO building. It breaks sooner than the Bastion, though, with {harbour-command.health} health against {bastion.health}.
 
-A blue dome on a white house, with a tower beside it and a radar that turns all day. There is a landing place for helicopters in front of the door, and usually somebody with a paper cup in the yard.
+## A second one
 
-The dome is the room of the harbour master. The tower looks after the sea. From here all other buildings are ordered, and some money comes in, so you can always begin again.
+You can order another beside the first once you have a [[War Hangar]], but it would have to stand in the same circle of 120 m. A [[Base Carrier]] costs the same {base-carrier.cost} and takes your base to new vents. Build a [[Sentinel Turret]] there early, because the new base starts with nothing around it.
 
-It is a little weaker than the [[Command Bastion]] of the other side, but it sees further: {harbour-command.sight}.
+## If somebody takes it
 
-## How to use it
-
-- Begin with a [[Fusion Plant]], then earn money: a [[Brine Extractor]] on a vent, or a [[Gold Refinery]].
-- New buildings must stand within 120 m of a main building, yours or that of a friend. Other buildings do not make this circle larger. To build further away, send a [[Base Carrier]].
-- Do not build everything close together. A big weapon hits all of it at once.
-- With a [[Base Carrier]] you can open a second one somewhere else.
-
-## What beats it and what it beats
-
-It cannot defend itself. [[Sentinel Turret|Turrets]] in front and a [[Skyguard Battery]] behind do that. The worst guests are enemy engineers: when the building has lost three quarters of its strength, they can take it with everything that it can build. Bombers and artillery bring it down from far away.
+Enemy engineers can walk in when the building is down to its last quarter. If they come from another NATO country, they can order their own buildings from it. A Soviet player can't build anything of NATO's there, though losing yours is just as bad for you. Press **C** to start repairs as soon as it's been hit, and keep [[Riflemen]] at home to shoot at the engineers.

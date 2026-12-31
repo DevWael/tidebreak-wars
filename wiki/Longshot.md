@@ -4,61 +4,45 @@
 <tr><th colspan="2">Longshot</th></tr>
 <tr><td colspan="2"><img src="images/card-longshot.webp" width="310" alt="Longshot"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>450</td></tr>
-<tr><td><b>Time</b></td><td>11 s</td></tr>
-<tr><td><b>Strength</b></td><td>130, soldier</td></tr>
+<tr><td><b>Cost</b></td><td>450</td></tr>
+<tr><td><b>Build time</b></td><td>11 s</td></tr>
+<tr><td><b>Health</b></td><td>130, soldier</td></tr>
 <tr><td><b>Speed</b></td><td>4.7 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>105 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Long rifle<br>reaches 105 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Long rifle<br>range 105 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**A sniper. Few shots, few soldiers left, from very far away.**
+The Longshot is a sniper whose rifle reaches 105 m. Lying still for two seconds makes him invisible to anyone further than 20 m away, although each shot gives him away for a moment.
 
-## What it is
+## Good targets
 
-Under the leaves is a grey suit, and under that a person who has been lying here since the morning. The rifle is wrapped in cloth, so it does not shine.
+Look for the expensive people who come alone. A [Codebreaker](Codebreaker) or a squad of [Engineers](Engineers) dies from a single bullet, a [Mesmer](Mesmer) or a squad of [Sappers](Sappers) from two. A squad of [Conscripts](Conscripts) takes two and [Riflemen](Riflemen) take three, with three seconds between shots, so he won't hold off a crowd. He's also surprisingly good at shooting down scout drones.
 
-Whoever does not move is hard to see. A Longshot who lies still for two seconds is found only from very near. The rifle reaches 105 m, further than nearly everything on the ground.
-
-- Whoever stands still is seen only from 20 m
+He can't shoot at tanks or ships at all. Trucks and other light vehicles he can hurt, but slowly.
 
 <br clear="right">
 
-![Longshot from near](images/near-longshot.webp)
+![Longshot up close](images/near-longshot.webp)
 
-## The plan
+## Where he goes
 
-![Longshot from the side, the front and above](images/plan-longshot.webp)
+Put him on high ground with a cliff in front of him, so that vehicles have to find the way round. He sees as far as he shoots by day, but at night his sight shrinks by almost a third and he'll want a [Gull Drone](Gull-Drone) to help.
 
-## How to use it
-
-- Find a good place on high ground, lie down and wait.
-- Shoot the people who matter: a [Mesmer](Mesmer), a [Codebreaker](Codebreaker), a crew of [Sappers](Sappers).
-- Keep one or two, not ten. Against vehicles they are nothing.
-- Never move while somebody looks.
+One or two are plenty. A scout drone that sweeps the hill will find him, so move him once his shots have drawn attention.
 
 ![Longshot in battle](images/battle-longshot.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Soldiers | Vehicles, scout drones |
+**Strong against:** soldiers  
+**Weak against:** vehicles, scout drones
 
-Every soldier alone or in pairs. [Conscripts](Conscripts) need two shots, [Riflemen](Riflemen) three. Vehicles simply drive there, and a scout drone finds the place.
+| Damage per second | Soldiers | Light vehicles | Aircraft |
+| --- | ---: | ---: | ---: |
+| Long rifle | **57** | 34 | **57** |
 
-| Damage a second | Soldiers | Light vehicles | Aircraft | Buildings |
-| --- | ---: | ---: | ---: | ---: |
-| Long rifle | **57** | 34 | **57** | 14 |
+- Standing still, it is only seen from within 20 m
 
-## At low and at high water
-
-They swim like other soldiers, and nobody can shoot from the water.
-
-## Good together with
-
-- [Gull Drone](Gull-Drone) to see so far.
-- [Halberd](Halberd) for everything with wheels.
-- [Refractor](Refractor), which also likes to stand far behind.
+![Longshot from the side, the front and above](images/plan-longshot.webp)

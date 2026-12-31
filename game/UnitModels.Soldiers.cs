@@ -170,6 +170,8 @@ public partial class UnitModels
         _pose[unit] = new Transform3D(new Basis(Vector3.Up, heading), place);
         Vector3 middle = type.Figures > 1 ? OffWalls(place) : place;
         bool seen = _edges.See(place, model.Long + 6);
+        // From high above men are drawn larger (soldier.gdshader), so they stand farther apart, or they would run into each other.
+        float wider = type.Figures > 1 ? 0.15f * Mathf.SmoothStep(110, 190, (place - _eye).Length()) : 0;
         for (int n = 0; n < Math.Min(figures, MostFigures); n++)
         {
             ref Man man = ref _men[unit * MostFigures + n];
@@ -194,6 +196,7 @@ public partial class UnitModels
                 at = end.Lerp(RopeTo(unit, end), (1 - down) * (1 - 0.35f * down)); // he brakes a little before the ground
             }
             man.At.Y = at.Y;
+            at += new Vector3(at.X - middle.X, 0, at.Z - middle.Z) * wider; // for the eye only: he stays where he is
             Man shown = Posed(unit, n, all, man);
             float twist = TwistOf(shown, unit, aim, moves);
             var body = new Basis(Vector3.Up, shown.Faces);

@@ -1,27 +1,9 @@
-Three warriors of fired clay. They do not blink.
+Clay Guards are three walking statues with crossbows, bought as one vehicle for {clay-guard.cost}. They walk slightly faster than soldiers, shoot {clay-guard.range} and are good against both people and light vehicles. Use them as the front rank of a Chinese army, with [[Conscripts]] behind.
 
-## What it is
+Tanks can't drive over them, which is the usual way a [[Halberd]] deals with people. A [[Mesmer]] can't take them over and a [[Magnet Crane]] can't pull them.
 
-Each of them has another face. They stood under the ground for a long time, and somebody thought that this was a waste. Now there is a motor in the chest and a crossbow in the hands.
+Their armour counts as light, though, and rockets hurt them as much as they'd hurt a truck. Their crossbows don't do much to heavy tanks either, so keep some [[Grenadiers]] close. In test matches it was mostly [[Chameleon|Chameleons]] and [[Hammerhead|Hammerheads]] that destroyed them.
 
-They have no crew, so nobody can talk them over. No tank drives over them.
+They can swim, slowly and without shooting. Although they walk, they don't fit into houses, and repairs happen at the [[Foundry]] and not the [[Drill Hall]].
 
-## How to use it
-
-- Put them in front. They take more than they look.
-- Use them where the enemy has a [[Mesmer]] or a [[Magnet Crane]].
-- Let them hold a road while others go around.
-
-## What beats it and what it beats
-
-Vehicles and soldiers. Large shells hit all three at once, and that is their weak point. Clay breaks.
-
-## At low and at high water
-
-They swim slowly and cannot shoot in deep water. Better to wait on the shore. They can wait.
-
-## Good together with
-
-- [[Thunder Drummer]].
-- [[Carrier Hunter]] behind them.
-- [[Conscripts]], who are happy that somebody else is in front.
+Computers get back only about half their price in kills. Two or three groups ahead of a big push are plenty.

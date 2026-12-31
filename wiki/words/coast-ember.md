@@ -1,14 +1,15 @@
-One young volcano, black sand around it, and a fortress in its crater.
+All the bases on Ember Island lie around one young volcano, with a fortress in its crater. Ridges of lava run down between the bases, and nothing on the ground gets over them, so everything depends on which ways round are open.
 
-## What decides here
+## Low water
 
-Which way is open. Ridges of lava stand between the bases, and nobody crosses them.
+A black beach falls dry around the whole island, and the floor of the crater carries tanks. You can reach any neighbour along the shore and the far side through the middle. So can everybody else, and in those five minutes an attack may come from three directions.
 
-- **At low water** a black beach runs all the way round the island, and the floor of the crater carries tanks. You can come from everywhere.
-- **At high water** both are under water. Then four passes and a ledge inside the crater are all that is left, and each pass has a small fort. Ships come through the gorge in the west, right up to the great fortress.
-- **Take the fort at your pass** early. It is the door of your house.
-- **Hot basins** lie in front of the gaps in the small forts.
+## High water
 
-## Who feels at home
+The beach and the crater floor disappear. What stays open are four passes and a ledge inside the crater wall that connects them, with a small fort at each pass. If there's one near you and you hold its fort, hardly any tanks will reach you until the sea goes out again, and its guns and repairs cost you nothing.
 
-Whoever likes narrow places: turrets, artillery, [[Pakistan]]. Harbours lie on the open sea, so fleets meet outside. And the volcano is not asleep: [[Wild land]].
+Ships can now sail through a gorge in the west right up to Crater Fortress. Bases near the gorge get their ships into the crater much sooner than those on the far side. All harbours lie on the open sea.
+
+## Who does well here
+
+Narrow passes suit turrets and artillery. [[Pakistan]] pays less for its defences, which helps. The volcano can also erupt during the match and leave a new way around one of the ridges, so a side that was safe may need a turret after all. See [[Wild land]].
