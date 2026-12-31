@@ -1,15 +1,5 @@
-A gun in a lump of concrete. It needs no power.
+A Pillbox needs no power, which sets it apart from NATO's [[Sentinel Turret]]. You can put one up while you're short of it, and a raid on your [[Heat Plant|Heat Plants]] won't silence it.
 
-## What it is
+It's the tougher of the two with {pillbox.health} health, but the gun is weaker and reaches only {pillbox.range}. A [[Halberd]] with Lock Down on can shoot at it from outside that. Keep a few tanks nearby to chase those off.
 
-Low, grey, with small black windows. The gun reaches {pillbox.range}. When the power is gone and all the clever towers sleep, this one still shoots.
-
-## How to use it
-
-- At the ramp, with [[Conscripts]] beside it.
-- At a lonely vent, where no power plant is near.
-- In front of a [[Storm Coil]].
-
-## What beats it and what it beats
-
-Tanks, vehicles, ships. Artillery beats it from far away, and soldiers with missiles do, too.
+Against soldiers the gun is poor. It needs almost half a minute for one squad of [[Riflemen]], and a [[Missile Team]] can hurt it from {missile-team.range}. A [[Fire Gate]] or a squad of [[Conscripts]] in front takes care of them.

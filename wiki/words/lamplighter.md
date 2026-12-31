@@ -1,28 +1,15 @@
-The warship of NATO: a gun for the sea, missiles for the sky, ears for what is below.
+One Lamplighter does a bit of everything at sea. Its deck gun reaches {lamplighter.range}, its missiles hit aircraft at {lamplighter.range2}, and it has sonar against submarines. If you're only going to build one kind of large ship, build this one.
 
-## What it is
+## Against the shore
 
-Grey and white, a high mast, warm light in all windows. It was a ship that looked after lighthouses. It still does, between two fights.
+An ordinary tank can't shoot back at 70 metres. At high water the gun carries to about 87, and that's far enough to hit buildings well behind the beach. Come in with the tide, three or more together, and take the turrets one after another. Watch the clock while you're at it: a Lamplighter on dry sand still shoots, but it can't leave.
 
-The deck gun reaches {lamplighter.range}, the missiles {lamplighter.range2}. It finds submarines, and with the ability it finds them from much further away.
+Soldiers are a poor target. The gun fires armour-piercing shells, so a few [[Grenadiers]] in a house on the shore can hold you up for ages. Stay out of their reach or bring a [[Coxswain]], whose small gun is made for them.
 
-## How to use it
+## Submarines
 
-- Three together are a fleet.
-- Shoot at tanks near the shore. They cannot shoot back so far.
-- Press the key when a ship is hit and nobody is there.
-- Look at the clock: a ship on the sand cannot move.
+A [[Pike]] fires from {pike.range} and you only hear it at {lamplighter.sonar}, so it gets the first shot. Hit Sonar Ping when a ship is struck and there's nothing in sight. It searches 60 m around the ship for eight seconds. A Pike at full range is just outside that, so turn towards where the torpedoes came from and use the ping as you close in. Once the submarine is found, every gun in the group can fire at it.
 
-## What beats it and what it beats
+## Aircraft
 
-Ships, tanks, aircraft. Submarines hit it first, and soldiers with missiles on the shore are cheap and hard to see.
-
-## At low and at high water
-
-High water opens the bay for it. When the sea leaves, be in a deep channel, or stay where you are for a while.
-
-## Good together with
-
-- [[Coxswain]], against what is below.
-- [[Moray]].
-- [[Gull Drone]], which finds the target first.
+A Lamplighter's missiles do less damage than one [[Skyguard Battery]]. Two or three ships together will see off a bomber, but don't sail a single one under an airship.

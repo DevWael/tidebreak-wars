@@ -1,27 +1,13 @@
-A fur hood, a white suit, and a gun that makes winter.
+Water freezes under a Frost Walker's boots, so he crosses the sea on foot at his normal speed and shoots while he's out there. Nobody can follow him, because it melts again behind him.
 
-## What it is
+His gun slows a target down until it freezes solid. That takes six seconds with one, three with two of them, and only within {frost-walker.range}. Anything frozen stands helpless for three seconds and takes half as much damage again.
 
-He was sent to the ice for one summer and stayed for nine years. The suit keeps the cold out. The gun lets it out.
+## In groups
 
-Whoever stands in the stream gets slower, and slower, and stops. A frozen tank breaks much more easily. The same cold goes into the ground, so he walks over water: it freezes under his boots, and behind him it melts again.
+One alone rarely lives long enough to freeze a tank. Take three or four, give them all the same target, and have [[Grenadiers]] or [[Bulwark|Bulwarks]] ready to shoot it. When it thaws you'll have to wait about five seconds before the cold works on it again, so switch to the next one.
 
-## How to use it
+They can be run over like other soldiers. Don't walk them straight at tanks across open sand.
 
-- Aim at one target and stay on it. Half cold is not cold.
-- Come over the water, where no guard looks.
-- Let others shoot at what is frozen.
+## Over the water
 
-## What beats it and what it beats
-
-Tanks and vehicles, one at a time. He reaches only {frost-walker.range}. Snipers and fire are his end.
-
-## At low and at high water
-
-High water is as good as low water. He walks and shoots on it. Nobody can follow him over his ice, except behind an [[Icebreaker]].
-
-## Good together with
-
-- [[Icebreaker]], which makes a road for the others.
-- [[Bulwark|Bulwarks]]: a frozen target takes half as much damage again.
-- [[Winter Tower]] at home.
+High water is when they're most useful. Swimming soldiers can't hold a vent and most tanks are stuck on high ground, but Frost Walkers can stand on a flooded vent and keep it, or walk up behind a base on a side with no guards. There's no cover on the sea, though, and [[Skiff Lancer|Skiff Lancers]], which are much faster, kill more of them than anything else.

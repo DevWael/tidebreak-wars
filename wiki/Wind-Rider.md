@@ -4,61 +4,47 @@
 <tr><th colspan="2">Wind Rider</th></tr>
 <tr><td colspan="2"><img src="images/card-wind-rider.webp" width="310" alt="Wind Rider"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Ukraine">Ukraine</a></td></tr>
-<tr><td><b>Price</b></td><td>380</td></tr>
-<tr><td><b>Time</b></td><td>10 s</td></tr>
-<tr><td><b>Strength</b></td><td>620, soldier</td></tr>
+<tr><td><b>Cost</b></td><td>380</td></tr>
+<tr><td><b>Build time</b></td><td>10 s</td></tr>
+<tr><td><b>Health</b></td><td>620, soldier</td></tr>
 <tr><td><b>Speed</b></td><td>9.5 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>90 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Thrown charge<br>reaches 26 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Thrown charge<br>range 26 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-**Two soldiers on electric bikes. They throw something and are gone.**
+Wind Riders fight on the move. They throw their charges while riding past and keep going, so you use them by drawing a route.
 
-## What it is
+Press **A** and click on a spot behind the target. They'll throw at whatever they pass and come out the other side. Then send them back through from another direction. If you send them to a point in the middle of an army, they stop there and get shot.
 
-No engine noise, only wind and gravel. One bike, one rider, one arm in the air. In the bags are charges, bread, and a letter for somebody in the next village.
+## Good targets
 
-They never stop to fight. They shoot while they drive past, turn round and come back from another side.
+Charges have a small blast and do most to soldiers. Light vehicles and buildings take three quarters of that. An undefended extractor or a gold truck on the road is ideal for a group of six squads. Tanks take half.
 
-- One squad is 2 soldiers
-- Shoots while it drives past
+You have to get within 26 m, so go around turrets, which get to shoot first.
 
 <br clear="right">
 
-![Wind Rider from near](images/near-wind-rider.webp)
+![Wind Rider up close](images/near-wind-rider.webp)
 
-## The plan
+## Looking after them
 
-![Wind Rider from the side, the front and above](images/plan-wind-rider.webp)
+At 620 health for 380 they're much tougher than other soldiers at that price. The [Barracks](Barracks) heals them for free. A [Stork](Stork) does it closer to the front.
 
-## How to use it
-
-- Give an attack order to a place behind the enemy. They throw on the way.
-- Hunt gold trucks and lonely extractors.
-- Go with four or more. One charge does little, eight destroy a target.
-- Do not send them at turrets.
+They count as soldiers, so they swim and don't drown. They're very slow at it, though, and can't throw anything until they're out. They can't go into houses either, because of the bikes.
 
 ![Wind Rider in battle](images/battle-wind-rider.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Soldiers, vehicles | Turrets, tanks |
+**Strong against:** soldiers, vehicles  
+**Weak against:** turrets, tanks
 
-Soldiers and vehicles that are slower than they are, so nearly all. Turrets hit them on the way in, tanks stand it. In a wood they are slow.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Thrown charge | 65 | 49 | 33 | 49 | **98** |
+| Thrown charge | **65** | 49 | 33 | 49 | 49 |
 
-## At low and at high water
+- 2 to a squad
+- Can shoot on the move
 
-Very slow in the water. They belong on dry sand, and at low water that is everywhere.
-
-## Good together with
-
-- [Steppe Raider](Steppe-Raider): it hits what they frighten.
-- [Stork](Stork), which repairs them out there.
-- [Wagon Fort](Wagon-Fort) to come home to.
+![Wind Rider from the side, the front and above](images/plan-wind-rider.webp)

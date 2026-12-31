@@ -4,59 +4,41 @@
 <tr><th colspan="2">Sappers</th></tr>
 <tr><td colspan="2"><img src="images/card-sappers.webp" width="310" alt="Sappers"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>450</td></tr>
-<tr><td><b>Time</b></td><td>10 s</td></tr>
-<tr><td><b>Strength</b></td><td>180, soldier</td></tr>
+<tr><td><b>Cost</b></td><td>450</td></tr>
+<tr><td><b>Build time</b></td><td>10 s</td></tr>
+<tr><td><b>Health</b></td><td>180, soldier</td></tr>
 <tr><td><b>Speed</b></td><td>3.6 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>40 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-**The repair crew of the Soviet Union, with leather aprons and a lamp on a stick.**
+Sappers are the Soviet engineers. They repair vehicles, ships and buildings for nothing, capture enemy buildings, and lay and clear mines. If you own a tank army and no Sappers, you're sending damaged tanks all the way home to the [Foundry](Foundry) for something that could be done on the spot.
 
-## What it is
+Keep one crew at home and two behind the army. They look after anything damaged within 28 metres without being told. Field Workshop repairs everything around them at once, by about a third of its health over eight seconds, and it works under fire. Save it for when several tanks are hurt.
 
-They came from the shipyards. Each has a hammer that belonged to somebody before, and they repair a [Bulwark](Bulwark) the way one repairs a stove: hit it, listen, hit it again.
+## Capturing
 
-Like the [Engineers](Engineers) of the other side they repair buildings, vehicles and ships, and they take over an enemy building that is badly damaged.
-
-- One squad is 2 soldiers
-- Repairs buildings, vehicles and ships, and takes enemy buildings
-
-## Its special ability
-
-**Field Workshop** (key **F**). Repairs all nearby for 8 seconds.
-
-Lasts 8 s; ready again after 40 s; works 18 m around.
+A building below half its health is yours after five seconds of work, a main building below a quarter. Any hit on the crew makes them start again, and they stay inside afterwards, so each capture costs you 450.
 
 <br clear="right">
 
-![Sappers from near](images/near-sappers.webp)
+![Sappers up close](images/near-sappers.webp)
 
-## The plan
+## The Storm Coil
 
-![Sappers from the side, the front and above](images/plan-sappers.webp)
+Two crews next to a [Storm Coil](Storm-Coil) raise its range by 30%, and it keeps working when your power is out. [Volt Troopers](Volt-Trooper) do this too and add damage on top, but they can't repair it.
 
-## How to use it
-
-- One crew behind the tanks, one at home.
-- When you attack a base, keep a crew ready. A building below half of its strength can be taken in a few seconds. A main building has to be below a quarter.
-- Put two crews beside a [Storm Coil](Storm-Coil). They charge it by hand, it reaches further, and it works without power.
+Sappers are slow, unarmed and have 180 health.
 
 ![Sappers in battle](images/battle-sappers.webp)
 
-## What beats it and what it beats
+## Numbers
 
-**Weak against:** All enemies
+**Field Workshop** (key **F**): repairs all nearby for 8 seconds. Lasts 8 s; can be used again after 40 s; reaches 18 m around the unit.
 
-No weapon. Everybody beats them.
+**Weak against:** all enemies
 
-## At low and at high water
+- 2 to a squad
+- Repairs buildings, vehicles and ships, and captures enemy buildings
 
-Slow swimmers. Keep them on high ground when the sea comes.
-
-## Good together with
-
-- [Storm Coil](Storm-Coil).
-- [Bulwark](Bulwark) and [Colossus](Colossus), which are worth a repair.
-- [Humpback](Humpback), which carries them.
+![Sappers from the side, the front and above](images/plan-sappers.webp)
