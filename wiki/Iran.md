@@ -20,7 +20,7 @@ How many birds do you see? Look again.
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="Drone-Truck"><img src="images/card-drone-truck.webp" width="150" alt="Drone Truck"></a><br><a href="Drone-Truck">Drone Truck</a><br><sub>Its own vehicle</sub></td>
+<td align="center" width="25%"><a href="Drone-Truck"><img src="images/card-drone-truck.webp" width="150" alt="Drone Truck"></a><br><a href="Drone-Truck">Drone Truck</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Falconer"><img src="images/card-falconer.webp" width="150" alt="Falconer"></a><br><a href="Falconer">Falconer</a><br><sub>Soldiers</sub></td>
 <td align="center" width="25%"><a href="Mirror-Tank"><img src="images/card-mirror-tank.webp" width="150" alt="Mirror Tank"></a><br><a href="Mirror-Tank">Mirror Tank</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Simurgh"><img src="images/card-simurgh.webp" width="150" alt="Simurgh"></a><br><a href="Simurgh">Simurgh</a><br><sub>Aircraft</sub></td>

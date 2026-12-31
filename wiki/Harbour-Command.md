@@ -8,7 +8,7 @@
 <tr><td><b>Build time</b></td><td>60 s</td></tr>
 <tr><td><b>Health</b></td><td>5,000</td></tr>
 <tr><td><b>Sight</b></td><td>150 m</td></tr>
-<tr><td><b>Power</b></td><td>gives 20</td></tr>
+<tr><td><b>Power</b></td><td>+20</td></tr>
 <tr><td><b>Income</b></td><td>150 a minute</td></tr>
 <tr><td><b>Built by</b></td><td><a href="Harbour-Command">Harbour Command</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>

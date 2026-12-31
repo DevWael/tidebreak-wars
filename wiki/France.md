@@ -20,7 +20,7 @@ It hits from far away and is somewhere else when you look.
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="Gun-Truck"><img src="images/card-gun-truck.webp" width="150" alt="Gun Truck"></a><br><a href="Gun-Truck">Gun Truck</a><br><sub>Its own vehicle</sub></td>
+<td align="center" width="25%"><a href="Gun-Truck"><img src="images/card-gun-truck.webp" width="150" alt="Gun Truck"></a><br><a href="Gun-Truck">Gun Truck</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Blade-Dancer"><img src="images/card-blade-dancer.webp" width="150" alt="Blade Dancer"></a><br><a href="Blade-Dancer">Blade Dancer</a><br><sub>Soldiers</sub></td>
 <td align="center" width="25%"><a href="Cuirassier"><img src="images/card-cuirassier.webp" width="150" alt="Cuirassier"></a><br><a href="Cuirassier">Cuirassier</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Swallow"><img src="images/card-swallow.webp" width="150" alt="Swallow"></a><br><a href="Swallow">Swallow</a><br><sub>Aircraft</sub></td>

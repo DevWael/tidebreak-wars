@@ -1,6 +1,6 @@
 [Coasts](Coasts) › **Coral Isles**
 
-Coral Isles is a ring of green islands around a shallow sea full of reefs. It's the wettest of the eight coasts, and if you only build tanks here you'll spend half the match waiting.
+Coral Isles is a ring of green islands around a shallow sea full of reefs. It has more water than most coasts. If you only build tanks here, you'll spend about two thirds of the match waiting for the tide.
 
 | Low water | High water |
 | --- | --- |
@@ -12,31 +12,31 @@ Coral Isles is a ring of green islands around a shallow sea full of reefs. It's 
 
 ## How it plays
 
-At low water the reefs dry out and join the islands together. Tanks can cross, but slowly, and there's no cover on the way. At high water every island is on its own, and only ships, hovercraft and aircraft can reach you.
+At low water the reefs are exposed and join the islands together. Tanks can cross, slowly, and there's nowhere to hide on the way. For the rest of the time you're on an island, and you'll be fighting with ships, hovercraft and aircraft. Build a [Naval Yard](Naval-Yard) or [Dry Dock](Dry-Dock) early.
 
-Get a [Naval Yard](Naval-Yard) or [Dry Dock](Dry-Dock) up early. Then watch the deep blue pools between the reefs when the sea goes out. They never dry up, so ships that leave it too late are trapped there until the water returns, and tanks on the reef can shoot at them. Try to do that to the enemy and not to yourself.
+The deep blue pools between the reefs keep their water. Ships that don't get out in time are trapped there until the sea returns, and tanks on the reef can shoot at them. It's one of the best chances you'll get at a big enemy ship, and just as easy to lose your own that way.
 
-Soldiers can hide in the mangrove and the jungle. Tanks can't enter mangrove at all and take forever to get through jungle, so it's worth walking a few squads along the edge before you drive past.
+Mangrove and jungle hide soldiers. Tanks can't enter mangrove at all and are very slow in jungle.
 
-[North Korea](North-Korea) and [Iran](Iran) suit this map because of their small boats, but anyone with a decent fleet will do well.
+[Iran](Iran) with its small boats and [North Korea](North-Korea) with the [Sea Tigers](Sea-Tigers) and faster ships both suit this map.
 
 ## The land
 
 |  |  |
 | --- | --- |
-| **Coral reef** | Dry in low water, slow for tanks. Ships only in high water. |
+| **Coral reef** | Dry at low water, slow for tanks. Ships only at high water. |
 | **Deep pools** | They never fall dry. Ships in them wait for high water. |
 | **Mangrove** | Hides units. No tanks and no ships. |
 | **Jungle** | Hides units. Very slow, and no hovercraft. |
 | **Hills and limestone** | Nobody gets up there. |
-| **Fortresses** | Each has a gap in its wall that opens in low water. |
+| **Fortresses** | Each has a gap in its wall that opens at low water. |
 
 ## Forts
 
 **Pearl Fortress** (the fortress), Heron Battery, Lantern Tower, Clove Fort, Old Spice Fort. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![This coast's natural hazard](images/shot-wild-whirlwind.jpg)
+![A whirlwind](images/shot-wild-whirlwind.jpg)
 
-*This coast's natural hazard*
+*A whirlwind*
 
-How it works is explained under [Wild land](Wild-land).
+What happens and when is explained under [Wild land](Wild-land).

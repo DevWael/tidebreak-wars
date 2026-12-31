@@ -1,17 +1,17 @@
-The Command Bastion is the Soviet main building. You begin the match with one, and every other building is ordered from it. It also brings in a small income of {bastion.income}, so you can never run completely dry while it stands.
-
-It is tougher than NATO's [[Harbour Command]], with {bastion.health} health against {harbour-command.health}, but it doesn't see quite as far. You'll recognise it by the double ring of walls, the red roof and the big gear above the gate.
+This is the Soviet main building. You begin with one, everything else is ordered from it, and it brings in {bastion.income} on its own. NATO's version is the [[Harbour Command]], which sees a little further but has {harbour-command.health} health to the Bastion's {bastion.health}.
 
 ## Where you can build
 
-New buildings have to stand within 120 m of the Bastion, and other buildings don't extend that circle. On a crowded start position that fills up sooner than you would think, so try not to waste the space nearest the front on power plants.
+You can only build within 120 m of a main building, and putting up other buildings doesn't extend that. There are two exceptions: an [[Extractor Bunker]] goes on any vent you hold, and a [[Gold Smelter]] may stand a bit outside if it's next to gold. If you're playing in a team, you can also build around your allies' main buildings.
 
-If you want a second base, send a [[Crawling Bastion]]. It costs as much as a new Bastion and can unfold anywhere on land.
+Space runs out sooner than you'd expect on a cramped start position. Keep the side facing the enemy for turrets and put power plants at the back.
+
+For a second base, send a [[Crawling Bastion]]. It costs {crawling-bastion.cost}, the same as a new Bastion, and unfolds anywhere on land.
 
 ## Keeping it alive
 
-It has no gun. A [[Pillbox]] and a [[Flak Tower]] on the side the enemy comes from will do more for it than a ring of turrets all the way round, most of which would never fire.
+It has no gun. Put a [[Pillbox]] and a [[Flak Tower]] on the side attacks come from. A Pillbox reaches {pillbox.range}, though, and most artillery shoots from further away than that, so you'll need a few tanks or aircraft to go out and deal with it.
 
-Bombers and artillery are the usual way to bring one down. The thing people forget is engineers. Below a quarter of its health, an enemy crew can walk in and take the whole building in five seconds, and then it builds for them. If it's been hit hard, repair it before you do anything else, and keep a squad near the gate. Any hit on the crew makes them start again.
+Watch out for engineers when it's badly damaged. Below a quarter of its health they can walk in and capture it in five seconds. If it is burning and you see a crew coming, shoot at them: any hit makes them start again.
 
-Losing it isn't the end of the match. As long as you have a factory, a barracks or a yard, you can order a new one, though it costs {bastion.cost} and needs a [[Foundry]].
+If you do lose it, any factory, barracks, dock or airship mast you have left lets you order a new one near the rest of your base for {bastion.cost}. Hold on to that much money when things look bad.

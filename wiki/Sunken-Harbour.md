@@ -27,8 +27,8 @@ Everybody who likes a short match: the ways are short, and there are only four s
 
 |  |  |
 | --- | --- |
-| **The old town** | Dry in low water. Its stones stop tanks and ships. |
-| **The bay** | In low water everybody crosses it. In high water only ships do. |
+| **The old town** | Dry at low water. Its stones stop tanks and ships. |
+| **The bay** | At low water everybody crosses it. At high water only ships do. |
 | **Fishing village** | Soldiers go into the houses. The coast road stays dry. |
 | **Palm groves** | They hide units and slow them down. |
 | **Limestone** | Nobody climbs the edge of the tableland. |

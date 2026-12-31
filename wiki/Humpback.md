@@ -12,15 +12,15 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-The Humpback is the Soviet transport helicopter. It holds six squads or three vehicles, which is two squads more than NATO's [Haversack](Haversack) can take, and it's tougher but slower.
+The Humpback is a transport helicopter for six squads or three vehicles. NATO's [Haversack](Haversack) takes four squads and is faster.
 
-Select the units you want to move and right-click the helicopter to load them. **X** lets everyone out again.
+Select what you want to move and right-click the helicopter to load it. **X** lets everyone out. Gold trucks, base vehicles and a few one-of-a-kind units don't fit.
 
-It earns its place with the soldiers who are too slow to walk anywhere. [Volt Troopers](Volt-Trooper) and [Stokers](Stoker) are strong once they arrive, and on foot that can take most of a low water. [Sappers](Sappers) are a good load too if you are after buildings.
+Use it to put soldiers where nobody is looking. Six squads of [Volt Troopers](Volt-Trooper) behind a base are hard to get rid of, and they walk so slowly that they'd need half of low water to get there on foot. [Sappers](Sappers) are good if you're after buildings. Tanks work as well, but three [Bulwarks](Bulwark) don't do much on their own.
 
-Set down a little short of the target, out of sight of the turrets, and let them walk the rest. With 820 health the Humpback won't last long over a [Skyguard Battery](Skyguard-Battery), and if it's shot down full you lose everybody inside. Send a [Comet](Comet) or two with it if the enemy has fighters, then bring it straight home, since it has no weapon and is no use once it is empty.
+Land short of the target, out of reach of the turrets. A [Skyguard Battery](Skyguard-Battery) does 67 damage a second against aircraft and the Humpback has 820 health, so it lasts about 12 seconds in range of one. When it's shot down over land, about half of the passengers get out, badly hurt. Over the sea they're gone. A [Comet](Comet) or two alongside will keep fighters off.
 
-High water is a good time for a landing. The enemy's tanks can't cross the low ground to get to you, and you don't need it.
+You can land at high water too, when enemy tanks can't come across to help. Your soldiers can't walk home either, so leave the Humpback somewhere safe nearby if you want them back.
 
 <br clear="right">
 

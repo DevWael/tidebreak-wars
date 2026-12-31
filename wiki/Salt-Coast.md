@@ -38,8 +38,8 @@ Fast vehicles and hovercraft. Ships get over the reef only at high water, so a f
 
 **Fortress of the Salt** (the fortress), Customs Rock, Cistern Tower, Canyon Watch, Fort of the Wells. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![This coast's natural hazard](images/shot-wild-sand.jpg)
+![A sandstorm](images/shot-wild-sand.jpg)
 
-*This coast's natural hazard*
+*A sandstorm*
 
-How it works is explained under [Wild land](Wild-land).
+What happens and when is explained under [Wild land](Wild-land).

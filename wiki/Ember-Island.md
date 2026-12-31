@@ -27,19 +27,19 @@ Whoever likes narrow places: turrets, artillery, [Pakistan](Pakistan). Harbours 
 
 |  |  |
 | --- | --- |
-| **Black beach** | A road around the island in low water. The sea covers it in high water. |
-| **Crater floor** | Tanks cross it in low water. Ships come through the gorge in high water. |
+| **Black beach** | A road around the island at low water. The sea covers it at high water. |
+| **Crater floor** | Tanks cross it at low water. Ships come through the gorge at high water. |
 | **Crater ledge** | Dry at every tide. It joins the four passes. |
 | **Lava ridges** | Nobody gets up there. |
 | **Woods** | They hide units. Slow, and no hovercraft. |
-| **Fortresses** | Each has a gap in its wall that opens in low water. |
+| **Fortresses** | Each has a gap in its wall that opens at low water. |
 
 ## Forts
 
 **Crater Fortress** (the fortress), Sulphur Battery, Obsidian Tower, Cinder Fort, Bathhouse Ruin. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![This coast's natural hazard](images/shot-wild-volcano-2-wakes.jpg)
+![The volcano wakes up](images/shot-wild-volcano-2-wakes.jpg)
 
-*This coast's natural hazard*
+*The volcano wakes up*
 
-How it works is explained under [Wild land](Wild-land).
+What happens and when is explained under [Wild land](Wild-land).

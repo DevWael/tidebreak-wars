@@ -20,7 +20,7 @@ Fast, light, and gone before you turn round.
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="Steppe-Raider"><img src="images/card-steppe-raider.webp" width="150" alt="Steppe Raider"></a><br><a href="Steppe-Raider">Steppe Raider</a><br><sub>Its own raider</sub></td>
+<td align="center" width="25%"><a href="Steppe-Raider"><img src="images/card-steppe-raider.webp" width="150" alt="Steppe Raider"></a><br><a href="Steppe-Raider">Steppe Raider</a><br><sub>Raider</sub></td>
 <td align="center" width="25%"><a href="Wind-Rider"><img src="images/card-wind-rider.webp" width="150" alt="Wind Rider"></a><br><a href="Wind-Rider">Wind Rider</a><br><sub>Soldiers</sub></td>
 <td align="center" width="25%"><a href="Wagon-Fort"><img src="images/card-wagon-fort.webp" width="150" alt="Wagon Fort"></a><br><a href="Wagon-Fort">Wagon Fort</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Stork"><img src="images/card-stork.webp" width="150" alt="Stork"></a><br><a href="Stork">Stork</a><br><sub>Aircraft</sub></td>

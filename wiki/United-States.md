@@ -20,7 +20,7 @@ It looks first and strikes from the air.
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="Ghost-Bomber"><img src="images/card-ghost.webp" width="150" alt="Ghost Bomber"></a><br><a href="Ghost-Bomber">Ghost Bomber</a><br><sub>Its own bomber</sub></td>
+<td align="center" width="25%"><a href="Ghost-Bomber"><img src="images/card-ghost.webp" width="150" alt="Ghost Bomber"></a><br><a href="Ghost-Bomber">Ghost Bomber</a><br><sub>Bomber</sub></td>
 <td align="center" width="25%"><a href="Exo-Ranger"><img src="images/card-exo-ranger.webp" width="150" alt="Exo Ranger"></a><br><a href="Exo-Ranger">Exo Ranger</a><br><sub>Soldiers</sub></td>
 <td align="center" width="25%"><a href="Longhorn"><img src="images/card-longhorn.webp" width="150" alt="Longhorn"></a><br><a href="Longhorn">Longhorn</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Sky-Carrier"><img src="images/card-sky-carrier.webp" width="150" alt="Sky Carrier"></a><br><a href="Sky-Carrier">Sky Carrier</a><br><sub>Aircraft</sub></td>

@@ -112,6 +112,8 @@ def fact(name):
             return seconds(unit["build_ms"])
         if what in ("range", "range2") and unit["weapon" + what[5:]]:
             return WEAPONS[unit["weapon" + what[5:]]]["range_m"] + " m"
+        if what == "warning" and who in POWERS:
+            return f"{int(POWERS[who]['warning_ms']) // 1000}"
         if what == "longrange" and unit["ability"]:
             return f"{int(WEAPONS[unit['weapon']]['range_m']) * int(ABILITIES[unit['ability']]['range']) // 100} m"
         trait = re.search(rf"(?:^| ){re.escape(what)}=(?:[a-z-]+:)?(\d+)", unit["traits"])

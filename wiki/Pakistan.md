@@ -20,7 +20,7 @@ Nothing uninvited stays in the sky, and the money comes in.
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="Markhor"><img src="images/card-markhor.webp" width="150" alt="Markhor"></a><br><a href="Markhor">Markhor</a><br><sub>Its own vehicle</sub></td>
+<td align="center" width="25%"><a href="Markhor"><img src="images/card-markhor.webp" width="150" alt="Markhor"></a><br><a href="Markhor">Markhor</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Summit-Guard"><img src="images/card-summit-guard.webp" width="150" alt="Summit Guard"></a><br><a href="Summit-Guard">Summit Guard</a><br><sub>Soldiers</sub></td>
 <td align="center" width="25%"><a href="Indus"><img src="images/card-indus.webp" width="150" alt="Indus"></a><br><a href="Indus">Indus</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Lammergeier"><img src="images/card-lammergeier.webp" width="150" alt="Lammergeier"></a><br><a href="Lammergeier">Lammergeier</a><br><sub>Aircraft</sub></td>

@@ -9,6 +9,7 @@ from wiki_pages import KINDS, army_link, damage_table, per_second, reach, tidy, 
 
 PLAIN = ["First match", "The sea", "Tips", "Keys", "Questions", "Big weapons", "Giants", "Powers", "Special abilities", "Weapons", "Upgrades", "What beats what", "Coasts", "Wild land", "Places to capture", "Ways to play", "Missions", "Weather"]
 COASTS = {"storm-coast": "wild-ghost-ship", "salt-coast": "wild-sand", "great-delta": "wild-great-delta", "fjords": "wild-rockfall", "coral": "wild-whirlwind", "estuary": "wild-forest-fire", "ember": "wild-volcano-2-wakes", "sunken": ""}
+HAZARDS = {"wild-ghost-ship": "A ghost ship", "wild-sand": "A sandstorm", "wild-great-delta": "A whirlwind", "wild-rockfall": "A rockfall", "wild-whirlwind": "A whirlwind", "wild-forest-fire": "A forest fire", "wild-volcano-2-wakes": "The volcano wakes up"}
 PLANS = {name: json.loads((ROOT / f"data/maps/{name}.json").read_text(encoding="utf8")) for name in COASTS}
 TITLES = PLAIN + [p["title"] for p in PLANS.values()]
 
@@ -160,6 +161,7 @@ def water(text):
     """The words of the map cards, with the names that all other pages have."""
     text = re.sub(r"\bThe Flood\b", "High water", text)
     text = re.sub(r"\bthe Flood\b", "high water", text)
+    text = re.sub(r"\b([Ii])n (low|high) water\b", lambda m: ("A" if m[1] == "I" else "a") + "t " + m[2] + " water", text)
     return re.sub(r"\b([Aa])t (Ebb|Flood)\b", lambda m: f"{m[1]}t {'low' if m[2] == 'Ebb' else 'high'} water", text)
 
 
@@ -167,7 +169,7 @@ def coasts(_, __):
     lines = []
     for name, plan in PLANS.items():
         wide, high = size(name)
-        lines.append((f"[<img src=\"images/coast-{name}-low.webp\" width=\"220\" alt=\"{plan['title']} at low water\">]({plan['title'].replace(' ', '-')})", f"**{to(plan['title'])}**<br>{plan['about']}", len(plan["starts"]), f"{wide:,} × {high:,} m", len(plan["forts"]), len(plan.get("bridges", [])) or "—"))
+        lines.append((f"[<img src=\"images/coast-{name}-low.webp\" width=\"220\" alt=\"{plan['title']} at low water\">]({plan['title'].replace(' ', '-')})", f"**{to(plan['title'])}**<br>{water(plan['about'])}", len(plan["starts"]), f"{wide:,} × {high:,} m", len(plan["forts"]), len(plan.get("bridges", [])) or "—"))
     return rows(["", "Coast", "Start positions>", "Size>", "Forts>", "Bridges>"], lines)
 
 
@@ -195,7 +197,7 @@ def coast(name, plan):
            rest, "", "## The land", "", rows(["", ""], [(f"**{water(a)}**", water(b)) for a, b in plan["lands"]]), "", "## Forts", "",
            ", ".join(f"**{f['name']}** (the fortress)" if f.get("great") else f["name"] for f in plan["forts"]) + f". For what holding one gives you, see {to('Places to capture')}.", ""]
     if COASTS[name]:
-        out += [shot(COASTS[name], "This coast's natural hazard"), "", f"How it works is explained under {to('Wild land')}.", ""]
+        out += [shot(COASTS[name], HAZARDS[COASTS[name]]), "", f"What happens and when is explained under {to('Wild land')}.", ""]
     PAGES[title] = tidy(out)
 
 

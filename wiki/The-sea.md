@@ -1,4 +1,4 @@
-Most of the ground between two bases is sea bed. For part of the match it's dry and tanks can use it, and for part of it there are three metres of water on top. The clock at the top of the screen tells you which it is and how long it will last.
+Most of the ground between two bases is sea bed. Some of the time tanks can drive across it, and the rest of the time it's under three metres of water. The clock at the top of the screen shows which it is and how long it will last.
 
 ![Low water](images/tide-ebb.webp)
 
@@ -14,20 +14,22 @@ Most of the ground between two bases is sea bed. For part of the match it's dry 
 | --- | ---: | ---: | --- |
 | **Low water** | 5:00 | 2:30 | Low ground is dry and tanks can cross it. Ships are stuck in the deep parts |
 | **Sea comes** | 3:00 | 1:30 | The water rises to 3 m |
-| **High water** | 5:00 | 2:30 | Ships can sail over the low ground. Tanks need a road, a bridge or a lift |
+| **High water** | 5:00 | 2:30 | Ships can sail over the low ground. Tanks need a road, a bridge or a ship to carry them |
 | **Sea leaves** | 3:00 | 1:30 | The water drops again |
 
-That makes 16 minutes for a full round. Most matches begin at high water. The sea starts to leave at minute 3, and the low ground is open from minute 6 to minute 11. On a coast for two players it all comes three to four minutes sooner unless you play against Easy, so the first attack can reach you much earlier there.
+A full cycle takes 16 minutes. A usual match begins at high water, so the low ground is open from minute 6 to minute 11 and then from minute 22 to minute 27. If you draw a coast of your own with only two start positions, everything happens four minutes sooner.
 
-You can change the speed before the match. There's a fast sea of 8 minutes, a very slow one of 32, and two settings where the water never moves, one for a pure tank match and one for ships.
+The speed is one of the match settings. There's a fast sea of 8 minutes, a very slow one of 32, and two where the water never moves: one for a pure tank match, one for ships.
 
 ## Not getting caught
 
-Hold **V** and the ground that floods next turns blue, with the time that is left. A siren also sounds ten seconds before the sea turns, but by then a slow tank in the middle of the flats has very little time to do anything about it.
+Hold **V** to see the ground that will flood shown in blue. A siren goes ten seconds before the tide turns.
 
-If the clock turns red, some of your units are going to drown. It shows how many. Press **B** and the selected ones head for safe ground.
+You have a little longer than that sounds. Tanks can wade through 1.2 m, and the water takes about 70 seconds to get that deep on the lowest ground. After that a tank loses 3% of its health every second and is gone in about half a minute.
 
-Units with no orders get out of the way by themselves. The ones you lose are usually those you told to hold their ground (**Alt + D**), because they stay put even when the water comes, or an army whose way home was already cut off.
+When the clock turns red, it's counting the units you are about to lose. Click it to bring all of them back, or select some yourself and press **B**.
+
+Units without orders move out of the way on their own. The ones that drown were usually told to hold their ground (**Alt + D**), or had an ability switched on that pins them in place, like the [Halberd](Halberd)'s Lock Down. Or the way home had flooded before they got there.
 
 ## What each kind of unit can do
 
@@ -35,34 +37,34 @@ Units with no orders get out of the way by themselves. The ones you lose are usu
 | --- | --- | --- |
 | **Soldiers** | Walk anywhere on low ground | Swim slowly. Most can't shoot while they do |
 | **Tanks and vehicles** | Drive on low ground and wade through up to 1.2 m | Drown in anything deeper |
-| **Hovercraft** | Go anywhere | Go anywhere |
-| **Ships** | Confined to deep water. A stranded ship can still shoot, but it can't get away | Go wherever it is wet |
-| **Submarines** | As ships | Can dive where it's deep enough |
+| **Hovercraft** | Not affected | Not affected |
+| **Ships** | Confined to deep water. A stranded ship can still shoot, but it can't get away | Can sail wherever there's at least 1.1 m of water |
+| **Submarines** | Can still dive in the deepest channels | Can dive where it's deep enough |
 | **Aircraft** | Not affected | Not affected |
 | **Buildings on low ground** | Work normally | Stop working unless they have sea legs |
 
-There are exceptions. [Rusalka](Rusalka) and [Sea Tigers](Sea-Tigers) are at home in the water, and a [Frost Walker](Frost-Walker) walks over the top of it. NATO's [Drawbridge](Drawbridge) and the [Crossing Rig](Crossing-Rig) carry other units across, and [Black Ice](Black-Ice) freezes the sea around it.
+NATO's [Drawbridge](Drawbridge) and the Soviet [Oxcart](Oxcart) carry tanks and soldiers across. Some countries have their own way of dealing with the water: [Sea Tigers](Sea-Tigers), [Rusalka](Rusalka), the [Frost Walker](Frost-Walker) who walks over it, the [Icebreaker](Icebreaker) that freezes a road, and Egypt's [Crossing Rig](Crossing-Rig), which keeps the tanks around it from drowning.
 
 ## Building on low ground
 
-A building on low ground stops when the water reaches it. To avoid that, press **F** while you are placing it and it goes up on sea legs. That adds 25% to the price, and a building on legs takes a third more damage, so don't bother with them on high ground.
+Press **F** while you're placing a building on low ground and it goes up on stilts, which the game calls sea legs. Without them it stops working when the water reaches it. Legs add 25% to the price and the building takes a third more damage.
 
 ## Ships at high water
 
-High water lifts the ships until they can see over the shore. While it lasts, every surface ship has 25% more range, and so does the [Harpoon Pier](Harpoon-Pier). If you have buildings close to the coast, this is when they get shelled, including ones that no ship could reach a few minutes earlier.
+Every surface ship gets 25% more range at high water, and so does the [Harpoon Pier](Harpoon-Pier). Buildings near the shore that were safe at low water can suddenly be shelled, and tanks parked there to shoot at ships may find themselves outranged.
 
 ## What's left when the water goes
 
-There are fields of wrecks on the low ground, and any vehicle standing in one collects money from it. The sea adds another 1,000 to each field every eight minutes. Fast vehicles should head there as soon as it's dry.
+There are fields of wrecks on the low ground. Soldiers and vehicles standing in one collect money from it, and the sea adds another 1,000 to each field every eight minutes, so it pays to have something fast there as soon as it's dry.
 
-High water also clears any mines on low ground, so a minefield there has to be laid again each time. On some coasts the sea leaves mud behind, which slows tanks down for a while.
+High water clears any mines on low ground. On some coasts it also leaves mud, which slows tanks down for a while.
 
-Up north, the shallow sea freezes at low water and will carry tanks. When the water rises again the ice breaks up, and anything still on it sinks.
+Up north, the shallow sea freezes at low water and carries tanks. The ice breaks up when the water rises again, and any vehicle still on it goes down with it.
 
 ## Using it
 
-The simplest trick is to attack early in low water, clear the turrets along the shore, and still be there when the sea comes back. The enemy's tanks can't cross to help until the next low water.
+Attack as soon as the ground is dry. You have five minutes to get across, break the turrets along the shore and find high ground on the far side. Arriving late is how most armies get lost, because then the sea comes in behind them and enemy ships come with it.
 
-If you have both tanks and ships, use them in turn. Order the ships while it is still dry, because a warship takes a while to build and high water only lasts five minutes.
+If you want ships for high water, order them while it's still dry. A [Groundswell](Groundswell) takes 32 s to build and high water only lasts five minutes.
 
-And if an enemy army is still out on the flats when the water turns, there's no need to beat it. Block the way back and most of it will drown.
+And if an enemy army is still out on the flats when the tide turns, block the way back. You don't have to beat it.
