@@ -38,19 +38,23 @@ public sealed partial class World
     private readonly int[] _rank;                   // the lower, the earlier it goes: worked out in each tick
     private readonly int[] _neckFrom, _neckTo;      // the first and the last stop of the next narrow place on its way, plus one, or 0
 
-    /// <summary>The next place on its way where two of them do not fit side by side. Asked with a new way and then every two seconds.</summary>
+    private readonly int[] _neckSeen;               // the stop up to which it has looked, or 0 with a new way
+
+    /// <summary>The next place on its way where two of them do not fit side by side. Asked with a new way and then every two seconds, and then only for the stops that have come nearer.</summary>
     private void FindNeck(int i)
     {
-        (_neckFrom[i], _neckTo[i]) = (0, 0);
-        if (Kind[i] is Mover.Air or Mover.Fixed || !Has(i, Wit.Queues)) return;
+        if (Kind[i] is Mover.Air or Mover.Fixed || !Has(i, Wit.Queues)) { (_neckFrom[i], _neckTo[i]) = (0, 0); return; }
         List<PathFinder.Stop> path = _path[i];
-        _crosses[i] = 0;
-        for (int n = Math.Max(1, _next[i] - NeckBeyond), last = Math.Min(path.Count - 1, _next[i] + NeckAhead); n < last; n++)
+        int from = Math.Max(1, _next[i] - NeckBeyond);
+        if (_neckSeen[i] == 0 || _neckTo[i] > 0 && _neckTo[i] - 1 < from) (_neckFrom[i], _neckTo[i], _crosses[i]) = (0, 0, 0);
+        int n = Math.Max(from, _neckSeen[i]);
+        for (int last = Math.Min(path.Count - 1, _next[i] + NeckAhead); n < last; n++)
         {
+            if (_neckFrom[i] > 0 && n + 1 > _neckTo[i] + 4) break;
             if (_crosses[i] == 0 && Map.IsDeck(path[n].Cell)) _crosses[i] = (Map.BridgeAt(path[n].Cell) + 1) * (GoesForth(path, n) ? 1 : -1);
             if (IsNarrow(i, path[n - 1].Cell, path[n].Cell, path[n + 1].Cell)) { if (_neckFrom[i] == 0) _neckFrom[i] = n + 1; _neckTo[i] = n + 1; }
-            else if (_neckFrom[i] > 0 && n + 1 > _neckTo[i] + 3) return;
         }
+        _neckSeen[i] = n;
     }
 
     private readonly int[] _crosses;                // the bridge on its way, plus one, and below zero when it goes over it from its end to its beginning

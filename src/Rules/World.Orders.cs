@@ -647,7 +647,7 @@ public sealed partial class World
         int start = CellOf(i), team = Team[i];
         Mover kind = Kind[i];
         List<PathFinder.Stop> path = _path[i];
-        _next[i] = 0;
+        _next[i] = _neckSeen[i] = 0;
         if (!found && kind == Mover.Ship && Map.IsClosed(kind, start, Tick) && _step[i] < 0 && _goal[i] >= 0)
         {
             // Aground: the order waits for the water.
