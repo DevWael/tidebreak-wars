@@ -416,7 +416,7 @@ def illusionist():
     """A magician of the stage: a tall hat, a wide cape with a bright lining, and a staff with three lights."""
     m = Man(97)
     m.trousers("black_cloth", "boots_black", wide=0.92, tucked=0.13, folds=0.010)
-    m.torso("black_cloth", 0.98)
+    m.torso("black_cloth", 0.92, 0.93, folds=0.006)
     m.sleeves("black_cloth", "cream", wide=0.95, cuff="cream")
     with m.of(TORSO):    # a white shirt, a waistcoat in the colour of the side
         m.skin([[0, 0.985, 0.004], [0, 1.08, 0.006], [0, 1.22, 0.008], [0, 1.36, 0.002]], [(0.166, 0.132), (0.160, 0.128), (0.182, 0.140), (0.186, 0.138)], "team", 14, 2.5, 0.004, far=(0, 2, 3))

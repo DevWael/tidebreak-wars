@@ -13,6 +13,8 @@ def skirt(m, rows, material, folds=0.020, open=0.10, sides=17, lining=None, edge
     up = m.bones.stilts
     grid = []
     for k, (y, w, d, z) in enumerate(rows):
+        if 0.70 < y < 0.97:    # wide enough for the thighs under it
+            w, d = max(w, 0.226), max(d, 0.180)
         gap = open * (1 - k / max(1, len(rows) - 1)) + (0.02 if open else 0)
         u = np.linspace(gap, 2 * np.pi - gap, sides)
         r = 1 + waves * (1 - k / max(1, len(rows) - 1)) * np.sin(u * 7 + 0.8 * np.sin(u * 3))
