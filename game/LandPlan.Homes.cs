@@ -91,6 +91,112 @@ public sealed partial class LandPlan
         }
     }
 
+    /// <summary>Along the Nile: doves above the villages, donkeys on their way to the field, water lifted from the canals, and sails at the bank.</summary>
+    private void Bank()
+    {
+        if (!_style.Nile) return;
+        foreach ((Vector2 middle, float reach, int[] homes) in _villages)
+        {
+            for (int n = 0, set = 0; n < 60 && set < 1 + homes.Length / 5; n++) if (Set("dove", middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * Any(8, reach + 9), Any(0, 6), 3.2f)) set++;
+            for (int n = 0, set = 0; n < 60 && set < 1 + homes.Length / 9; n++) if (Set("donkey", middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * Any(6, reach + 14), Any(0, 6), 2.2f, onRoad: Paved(middle, 9))) set++;
+        }
+        int wheels = 0, beams = 0, sails = 0;
+        List<Vector2> lifts = [], boats = [];
+        for (int n = 0; n < 60000 && (wheels < 9 || beams < 14 || sails < 12); n++)
+        {
+            Vector2 at = new(Any(-60, _land.MapWide + 60), Any(-60, _land.MapHigh + 60));
+            int c = At(at);
+            if (_kept[c]) continue;
+            Vector2 down = Low(at);
+            if (sails < 12 && _ground[c] is > -1.6f and < -0.9f && _sea[c] == 0 && _ground[At(at + down * -7)] > 0.4f && boats.TrueForAll(b => (b - at).Length() > 45))
+            {
+                Add("felucca", at, Mathf.Atan2(-down.Y, down.X), 1, true); // along the bank
+                boats.Add(at);
+                sails++;
+            }
+            // Where a field ends at a ditch.
+            else if ((wheels < 9 || beams < 14) && _plot[c] > 0 && Math.Abs(_edge[c]) < 1.2f && _ground[c] > 0.6f && _ground[At(at + down * 6)] < _ground[c] - 0.35f && _road[c] > 3)
+            {
+                bool wheel = wheels < 9 && Chance(0.4f);
+                if (!lifts.TrueForAll(b => (b - at).Length() > 34)) continue;
+                lifts.Add(at);
+                // The wheel, on the left of the sakia, and the bucket, before the shaduf, hang over the water.
+                Add(wheel ? "sakia" : "shaduf", at, wheel ? Mathf.Atan2(down.Y, -down.X) : Mathf.Atan2(down.X, down.Y));
+                if (wheel) wheels++; else beams++;
+            }
+        }
+
+        Vector2 Low(Vector2 at) => new Vector2(_ground[At(at.X - 5, at.Y)] - _ground[At(at.X + 5, at.Y)], _ground[At(at.X, at.Y - 5)] - _ground[At(at.X, at.Y + 5)]) is var way && way.Length() > 0.01f ? way.Normalized() : Vector2.Right;
+    }
+
+    private bool Sandy(int c) => _kind[c] is "sand" or "dune" or "gravel" or "mud" or "plain";
+
+    /// <summary>What a coast is known for: LandStyle.Known.</summary>
+    private void Known()
+    {
+        foreach ((string shape, int many, LandSpot where, float room) in _style.Known)
+        {
+            // A small map has less of it.
+            var mine = new List<Vector2>(); // not all things of the land: there are thousands of them
+            float apart = where == LandSpot.Village ? 25 : where == LandSpot.Meadow ? 48 : 30;
+            int set = 0, wanted = Math.Max((many + 1) / 2, (int)(many * Math.Min(1, _land.MapWide * _land.MapHigh / 2.2e6f)));
+            for (int n = 0; n < 20000 && set < wanted; n++)
+            {
+                Vector2 at = where == LandSpot.Village && _villages.Count > 0 ? _villages[_dice.Next(_villages.Count)] is var v ? v.Middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * Any(6, v.Reach + 12) : default : new(Any(-90, _land.MapWide + 90), Any(-90, _land.MapHigh + 90));
+                int c = At(at);
+                float high = _ground[c];
+                if (_kept[c] || mine.Exists(t => (t - at).LengthSquared() < apart * apart)) continue;
+                int before = set;
+                switch (where)
+                {
+                    case LandSpot.Village: if (Set(shape, at, Any(0, 6), room)) set++; break;
+                    case LandSpot.Meadow: // on grass, or in a pasture
+                        if (!IsGreen(_kind[c]) || _road[c] < 4 || ToBase(at) < 20 || _plot[c] > 0 && Fields[_plot[c] - 1].Crop != Crop.Pasture) break;
+                        if (_plot[c] == 0 ? Set(shape, at, Any(0, 6), room) : _edge[c] > room) { if (_plot[c] > 0) Add(shape, at, Any(0, 6)); set++; }
+                        break;
+                    case LandSpot.Outside or LandSpot.Landing: // beyond the edge of the map one sees it, and nobody drives there
+                        float away = Math.Max(Math.Max(-at.X, at.X - _land.MapWide), Math.Max(-at.Y, at.Y - _land.MapHigh));
+                        if (away is < 9 or > 62 || _taken[c]) break;
+                        if (where == LandSpot.Outside)
+                        {
+                            if (IsGreen(_kind[c]) && high > Dry + 0.3f && Set(shape, at, Any(-0.7f, 0.7f), room, 1.15f)) set++;
+                            break;
+                        }
+                        Vector2 deep = new(_ground[At(at.X - 6, at.Y)] - _ground[At(at.X + 6, at.Y)], _ground[At(at.X, at.Y - 6)] - _ground[At(at.X, at.Y + 6)]);
+                        if (high is < -0.4f or > 0.6f || deep.Length() < 0.5f) break;
+                        deep = deep.Normalized();
+                        Things.Add(new Put(shape, at.X, 1.7f, at.Y, Mathf.Atan2(deep.X, deep.Y), 1.1f, 1, 0, false)); // over the highest water
+                        for (int k = 0; k < 4; k++) Add(k % 2 == 0 ? "boat" : "boat-blue", at + deep * (k * 3.2f - 2) + new Vector2(deep.Y, -deep.X) * (k % 2 == 0 ? 4.2f : -4.0f), Mathf.Atan2(deep.X, deep.Y) + Any(-0.2f, 0.2f), 1.12f, true);
+                        for (int k = 0; k < 3; k++) Set(k == 0 ? "netrack" : k == 1 ? "crates" : "nets", at - deep * (11 + k * 2.4f) + new Vector2(deep.Y, -deep.X) * Any(-5, 5), Any(0, 6), 1.4f);
+                        Take(at, room);
+                        set++;
+                        break;
+                    case LandSpot.Ditch: // boards from one field to the other, where it is narrow
+                        for (int k = 0; k < 4; k++)
+                        {
+                            Vector2 way = Vector2.FromAngle(k * Mathf.Pi / 4);
+                            float a = _ground[At(at + way * 4)], b = _ground[At(at - way * 4)];
+                            if (_plot[At(at + way * 6)] == 0 || _plot[At(at - way * 6)] == 0 || _road[c] < 4 || a < 0.7f || b < 0.7f || Math.Abs(a - b) > 0.4f || high > Math.Min(a, b) - 0.45f || a > 4.5f) continue;
+                            Things.Add(new Put(shape, at.X, Math.Min(a, b) - 0.30f, at.Y, -Mathf.Atan2(way.Y, way.X), 1.45f, Any(0.9f, 1.1f), 0, false));
+                            Take(at, room);
+                            set++;
+                            break;
+                        }
+                        break;
+                    default:
+                        (float low, float top) = where == LandSpot.Water ? (-1.25f, -0.4f) : where == LandSpot.Flat ? (0.25f, 1.1f) : (0.7f, 2.2f);
+                        if (high < low || high > top || where == LandSpot.Water && _ground[At(at.X + 26, at.Y)] < 0.4f && _ground[At(at.X - 26, at.Y)] < 0.4f && _ground[At(at.X, at.Y + 26)] < 0.4f && _ground[At(at.X, at.Y - 26)] < 0.4f) break;
+                        if (where != LandSpot.Water && (_taken[c] || !Sandy(c))) break;
+                        if (where == LandSpot.Water) Things.Add(new Put(shape, at.X, 2.1f, at.Y, Any(0, 6), 1, Any(0.9f, 1.1f), 0, false)); else Add(shape, at, Any(0, 6), 1, where == LandSpot.Beach);
+                        Take(at, room);
+                        set++;
+                        break;
+                }
+                if (set > before) mine.Add(at);
+            }
+        }
+    }
+
     /// <summary>All around it is street: a town, and no village beside a road.</summary>
     private bool Paved(Vector2 at, float far)
     {
@@ -243,7 +349,6 @@ public sealed partial class LandPlan
 
     private void Shore()
     {
-        bool Sandy(int c) => _kind[c] is "sand" or "dune" or "gravel" or "mud" or "plain";
         // Before a village: boats, nets, pots.
         foreach ((Vector2 middle, float reach, int[] homes) in _villages)
         {

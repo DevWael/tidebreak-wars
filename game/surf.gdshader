@@ -20,8 +20,8 @@ varying flat float tall; // of the sheet now, in m
 varying flat float wide;
 
 void vertex() {
-	vec3 root = MODEL_MATRIX[3].xyz;
 	vec2 away = COLOR.ba * 2.0 - 1.0;
+	vec3 root = MODEL_MATRIX[3].xyz + vec3(away.x, 0.0, away.y) * 2.2; // a little before the rock, or it looks stuck to it
 	luck = COLOR.g;
 	float uneven = textureLod(paper_map, root.xz / 190.0, 5.0).r * 2.0 - 1.0;
 	vec2 swell = swell_at((root.xz + away * 5.0 - world.xy) / world.zw, uneven);
@@ -38,7 +38,7 @@ void vertex() {
 	if (strong < 0.05 || age < 0.0 || age > 1.7) POSITION = vec4(2.0, 2.0, 2.0, 1.0);
 	else {
 		// A sheet of water that stands on the shore: it shoots up, tears into drops, leans with the wind and falls back.
-		float up = (4.0 + 5.5 * strong) * (0.60 + 0.65 * other);
+		float up = (3.4 + 4.6 * strong) * (0.60 + 0.65 * other);
 		tall = max(0.35, up * age - 4.6 * age * age + 0.5 * smoothstep(0.0, 0.3, age));
 		wide = (1.7 + 2.2 * strong) * (0.8 + 0.5 * age) * (0.8 + 0.5 * other);
 		vec3 along = normalize(vec3(-away.y, 0.0, away.x) + 0.7 * vec3(INV_VIEW_MATRIX[0].x, 0.0, INV_VIEW_MATRIX[0].z) * (dot(vec2(-away.y, away.x), INV_VIEW_MATRIX[0].xz) < 0.0 ? -1.0 : 1.0));

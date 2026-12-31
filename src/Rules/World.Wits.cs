@@ -37,6 +37,8 @@ public enum Wit
     Closes = 32768,
     /// <summary>Where it is narrow one goes after the other, and nobody pushes back who is in front of him.</summary>
     Queues = 65536,
+    /// <summary>It does what it was told or what its card says, also where a rule once forgot it: docs/drills.md, orders and abilities.</summary>
+    Obeys = 131072,
     All = ~0,
 }
 
