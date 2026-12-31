@@ -62,7 +62,7 @@ public sealed partial class GunStrike(Terrain terrain, Effects effects) : Strike
                 float ground = Terrain.Land.HeightAt(hit.X / 1000f, hit.Y / 1000f);
                 bool wet = at.Level > ground + 0.4f;
                 shot.Place = new Vector3(hit.X / 1000f, Math.Max(ground, at.Level), hit.Y / 1000f);
-                if (since < 1) { Effects.Hammer(shot.Place, reach / 12, wet); Effects.Crown(shot.Place, reach / 14, wet); if (!wet) { Effects.Explode(shot.Place, 2.6f); Plumes.Ball(shot.Place + Vector3.Up * 3, 5.5f); Plumes.Scatter(shot.Place, 4, 22, 16, new Color(0.16f, 0.12f, 0.08f), 0.7f, hot: 1); } }
+                if (since < 1) { Effects.Hammer(shot.Place, reach / 13, wet); Effects.Crown(shot.Place, reach / 14, wet); if (!wet) { Effects.Explode(shot.Place, 2.6f); Plumes.Ball(shot.Place + Vector3.Up * 3, 5.5f); Plumes.Scatter(shot.Place, 4, 26, 26, new Color(0.16f, 0.12f, 0.08f), 0.7f, hot: 1); } }
                 if (since < 1) Shock.Send(shot.Place, 0.09f);
                 if (!wet) { Terrain.Trails.Stain(shot.Place, strike.Power.Inner / 1000f, false, 245); Marks.Burn(StrikeMarks.Kind.Heat, shot.Place, reach * 0.22f, at.Now - since, 26); Marks.Blast(shot.Place, reach * 1.2f, at.Now - since, 0.8f); Terrain.Scenery?.Fell(shot.Place, reach, true, 0.3f); if (since < 1) Plumes.Fire(shot.Place, 2.6f, 32); }
             }
