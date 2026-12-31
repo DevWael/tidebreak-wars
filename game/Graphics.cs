@@ -44,6 +44,9 @@ public partial class Graphics : Node
     private Strain? _strain;
     private static Viewport.Scaling3DModeEnum? _enlarges; // for tests
     private ulong _compiled;
+    /// <summary>A trial, off for everybody: --gather draws three quarters of the lines and gathers the rest from the pictures before. docs/speed.md</summary>
+    private static readonly bool Gathers = OS.GetCmdlineUserArgs().Contains("--gather"); // no text
+    private const float Fewer = 0.75f;
     private double _time, _waited, _rest = LoadingTime;
     private const double LoadingTime = 3; // the first seconds of a match are loading, not playing
 
@@ -102,8 +105,16 @@ public partial class Graphics : Node
         view.Msaa3D = edges switch { 2 => Viewport.Msaa.Msaa2X, 3 => Viewport.Msaa.Msaa4X, 4 => Viewport.Msaa.Msaa8X, _ => Viewport.Msaa.Disabled };
         view.ScreenSpaceAA = edges == 1 && modern ? Viewport.ScreenSpaceAAEnum.Fxaa : Viewport.ScreenSpaceAAEnum.Disabled;
         // Both enlarge a smaller picture with sharp edges. Apple's own way only works on a Mac.
-        view.Scaling3DMode = !modern || !Video.Has(Setting.Upscaling) ? Viewport.Scaling3DModeEnum.Bilinear
-            : RenderingServer.GetCurrentRenderingDriverName() == "metal" ? Viewport.Scaling3DModeEnum.MetalfxSpatial : Viewport.Scaling3DModeEnum.Fsr;
+        // The renderer that draws everything in one round knows only Apple's.
+        bool apple = RenderingServer.GetCurrentRenderingDriverName() == "metal"; // no text
+        view.Scaling3DMode = !Video.Has(Setting.Upscaling) ? Viewport.Scaling3DModeEnum.Bilinear
+            : apple ? Viewport.Scaling3DModeEnum.MetalfxSpatial : modern ? Viewport.Scaling3DModeEnum.Fsr : Viewport.Scaling3DModeEnum.Bilinear;
+        if (Gathers && modern)
+        {
+            // It smooths the edges itself, over the last pictures.
+            (view.Msaa3D, view.ScreenSpaceAA) = (Viewport.Msaa.Disabled, Viewport.ScreenSpaceAAEnum.Disabled);
+            view.Scaling3DMode = apple ? Viewport.Scaling3DModeEnum.MetalfxTemporal : Viewport.Scaling3DModeEnum.Fsr2;
+        }
         if (_enlarges is { } way) view.Scaling3DMode = way;
         Hdr.Apply(GetWindow());
         FitScreen();
@@ -172,6 +183,7 @@ public partial class Graphics : Node
         float window = LinesOf(GetWindow().Size), shown = OS.GetName() == "macOS" ? DisplayServer.ScreenGetScale() / DisplayServer.ScreenGetMaxScale() : 1;
         Video.Room = Math.Min(window * shown, Video.Lines[^1]);
         Scale = Mathf.Clamp(_fixed is { } part ? Math.Min(part * shown, Video.Room / window) : Video.DrawnLines / window, 0.1f, 1);
+        if (Gathers) Scale = Mathf.Max(0.1f, Scale * Fewer);
         Viewport view = GetViewport();
         if (!Mathf.IsEqualApprox(view.Scaling3DScale, Scale)) view.Scaling3DScale = Scale;
     }

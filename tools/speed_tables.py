@@ -2,6 +2,7 @@
 """Lays the tables of several speed test reports side by side: what each part of the picture costs in each version.
   tools/speed_tables.py REPORT.txt [REPORT.txt ...]      a report is what the speed test copies (user://speed-test.txt)
   tools/speed_tables.py --short REPORT.txt                 what it found, in three lines
+  tools/speed_tables.py --ways NOW.txt ROUND.txt GATHER.txt  which way to draw was the fastest
 It says so when two tables were not measured at the same picture: then their numbers cannot be compared."""
 import re
 import sys
@@ -36,6 +37,19 @@ if sys.argv[1] == "--short":
     kept = [f"{name} {rows[name]:.1f} ms" for name in saved if name in rows]
     battle = re.search(r"^(PASS|CLOSE|FAIL).*?average (\d+) fps.*?slowest 1% (\d+) fps", text, re.M)
     print("3. Left out now, and what it would cost: " + (", ".join(kept) or "not measured") + (f". A battle at the best picture: {battle[2]} fps, slowest 1% {battle[3]}" if battle else ""))
+    sys.exit()
+if sys.argv[1] == "--ways":
+    names, took = ("as now", "everything in one round", "gathered over several pictures"), {}
+    for name, path in zip(names, sys.argv[2:]):
+        try: one = table(path)
+        except SystemExit: print(f"{name}: no table in {path}, so it does not count"); continue
+        if "the whole picture" not in one["rows"]: print(f"{name}: not measured"); continue
+        took[name] = one["rows"]["the whole picture"], one["unit"]
+        print(f"{name}: {took[name][0]:.1f} {one['unit']}, {one['picture']}")
+    if "as now" not in took or len(took) < 2: sys.exit("NOTHING TO COMPARE.")
+    if len({unit for _, unit in took.values()}) > 1: sys.exit("NOT MEASURED IN THE SAME WAY: do not compare these numbers.")
+    now, best = took["as now"][0], min(took, key=lambda n: took[n][0])
+    print("FASTEST: as now." if best == "as now" else f"FASTEST: {best}, {now - took[best][0]:.1f} ms less for each picture than now ({100 * (1 - took[best][0] / now):.0f} %).")
     sys.exit()
 all_of = [table(path) for path in sys.argv[1:]]
 for one in all_of:
