@@ -20,7 +20,7 @@
 
 A dome of small green mirrors, set by hand, with a gold edge. A beam or lightning that hits it goes back to where it came from, 75 of every 100 points of it.
 
-The lance in front shoots light as well. It has nobody to throw it back.
+The gun in front shoots normal shells. Another Mirror Tank cannot throw them back.
 
 - Drives over enemy soldiers
 - Gives 75% of a beam or lightning back

@@ -22,6 +22,8 @@ Heavy, slow, yellow lines, a tower with a chimney and a crane at the back. The g
 
 Its star shell hangs over the nearest enemy building for twelve seconds and shows where to shoot.
 
+- At high water its weapons reach 25% further
+
 ## Its special ability
 
 **Star Shell** (key **F**). Lights up the nearest enemy building for 12 seconds.

@@ -37,7 +37,7 @@ It is a little weaker than the [Command Bastion](Command-Bastion) of the other s
 ## How to use it
 
 - Begin with a [Fusion Plant](Fusion-Plant), then earn money: a [Brine Extractor](Brine-Extractor) on a vent, or a [Gold Refinery](Gold-Refinery).
-- New buildings have to stand near your other buildings. Build outwards, step by step, to where you want to be.
+- New buildings must stand within 120 m of a main building, yours or that of a friend. Other buildings do not make this circle larger. To build further away, send a [Base Carrier](Base-Carrier).
 - Do not build everything close together. A big weapon hits all of it at once.
 - With a [Base Carrier](Base-Carrier) you can open a second one somewhere else.
 

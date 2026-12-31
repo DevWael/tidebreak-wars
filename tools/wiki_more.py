@@ -37,8 +37,8 @@ def home():
             if some:
                 rows.append(f"| **{title}, {name.lower()}** | " + " · ".join(to(u["name"]) for u in some) + " |")
     out += ["## Units and buildings", "", f"{to('All units')} side by side, with all numbers.", "", "| | |", "| --- | --- |", *rows, ""]
-    more = [(t, note) for t, note in (("Big weapons", "Eleven ways to end a match"), ("Giants", "Two that are larger than houses"), ("Powers", "What the commander can do himself"), ("Special abilities", "One for each unit, on one key"), ("Weapons", "Every gun with its numbers"),
-                                      ("Upgrades", "Bought once, for all"), ("What beats what", "Who should shoot at whom"), ("Coasts", "Every place to fight"), ("Wild land", "The land itself joins in"), ("Places to capture", "Oil, light and guns that belong to nobody"), ("Weather", "Fog, rain, snow, sand and the night"), ("Ways to play", "Matches, survival, the war for the coast, together"), ("Missions", "Four stories, twenty missions")) if t in OTHERS]
+    more = [(t, note) for t, note in (("Big weapons", "Everybody hears them before they come"), ("Giants", "Two that are larger than houses"), ("Powers", "What the commander can do himself"), ("Special abilities", "One for each unit, on one key"), ("Weapons", "Every gun with its numbers"),
+                                      ("Upgrades", "Bought once, for all"), ("What beats what", "Who should shoot at whom"), ("Coasts", "Every place to fight"), ("Wild land", "The land itself joins in"), ("Places to capture", "Oil, light and guns that belong to nobody"), ("Weather", "Fog, rain, snow, sand and the night"), ("Ways to play", "Matches, survival, conquest, together"), ("Missions", "Four stories, twenty missions")) if t in OTHERS]
     if more:
         out += ["## Everything else", "", "| | |", "| --- | --- |", *(f"| **{to(t)}** | {note} |" for t, note in more), ""]
     PAGES["Home"] = tidy(out)

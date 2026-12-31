@@ -24,6 +24,8 @@ When it falls it burns everything near it.
 
 <br clear="right">
 
+![Oil Refinery from near](images/near-oil-refinery.webp)
+
 ## The plan
 
 ![Oil Refinery from the side, the front and above](images/plan-oil-refinery.webp)
@@ -40,4 +42,4 @@ When it falls it burns everything near it.
 | --- | --- |
 | — | Engineers, bombers, artillery |
 
-Engineers, bombers, artillery. Beside a power plant it is a match beside straw.
+Engineers, bombers, artillery. Beside a power plant it can set fire to its neighbours.

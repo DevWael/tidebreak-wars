@@ -15,6 +15,8 @@ Whoever holds it has all soldiers of the side healed, slowly, wherever they are,
 
 <br clear="right">
 
+![Field Hospital from near](images/near-field-hospital.webp)
+
 ## The plan
 
 ![Field Hospital from the side, the front and above](images/plan-field-hospital.webp)

@@ -13,7 +13,7 @@ Thin wings like a bow, a red throat, small tails. It turns more quickly than oth
 
 ## What beats it and what it beats
 
-Aircraft, tanks, vehicles. Two fighters at once are more than its decoys can take, and the guns of ships do not fire missiles.
+Aircraft, tanks, vehicles. Two fighters at once are more than its decoys can take, and the many barrels of a [[Bristler]] do not care about decoys.
 
 ## At low and at high water
 

@@ -21,6 +21,8 @@ A fort sees far and repairs everybody of your side near it.
 
 <br clear="right">
 
+![Fort Gun from near](images/near-fort-gun.webp)
+
 ## The plan
 
 ![Fort Gun from the side, the front and above](images/plan-fort-gun.webp)

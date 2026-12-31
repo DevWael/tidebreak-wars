@@ -4,7 +4,7 @@ Shoot at it with light, and you shoot at yourself.
 
 A dome of small green mirrors, set by hand, with a gold edge. A beam or lightning that hits it goes back to where it came from, {mirror-tank.mirrors} of every 100 points of it.
 
-The lance in front shoots light as well. It has nobody to throw it back.
+The gun in front shoots normal shells. Another Mirror Tank cannot throw them back.
 
 ## How to use it
 

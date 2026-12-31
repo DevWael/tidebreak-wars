@@ -27,7 +27,7 @@ Egypt sends water. A giant wave runs over the low ground in the direction that y
 
 ## How to use it
 
-- Wait until an army is on the flats.
+- Wait until an army is on low ground.
 - Draw the way along the low ground, not across it.
 - Strike when the enemy has built on sea legs.
 

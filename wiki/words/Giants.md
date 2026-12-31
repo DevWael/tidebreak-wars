@@ -20,7 +20,7 @@
 2. The giant begins by itself. Everybody hears it and sees the dock on the map until it is done. With full power it takes about 3 minutes and 40 seconds.
 3. It wakes for nine seconds. In this time it cannot fight.
 
-You can have one at a time. If the dock breaks before the giant is done, the work is lost.
+You can have one in a match. When it falls, you do not get a second one. If the dock breaks before the giant is done, the work is lost.
 
 ## How it walks
 
@@ -38,4 +38,4 @@ Then it lies there for the rest of the match. Soldiers behind it are safer, and 
 
 Nobody can freeze, carry or take over a giant. A big weapon takes at most about a third of its strength.
 
-In the rules of the match there is a switch for giants. In survival the last wave brings one in any case. The largest enemy of all is another one: the walking island, in [[Ways to play]].
+In the rules of the match there is a switch for giants. In survival wave 20 brings one, if giants are on. With friends one comes already in wave 15. The largest enemy of all is another one: the walking island, in [[Ways to play]].

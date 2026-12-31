@@ -15,6 +15,8 @@ Once in 60 seconds it shows the largest group of enemies that you do not see, fo
 
 <br clear="right">
 
+![Radio Mast from near](images/near-radio-mast.webp)
+
 ## The plan
 
 ![Radio Mast from the side, the front and above](images/plan-radio-mast.webp)

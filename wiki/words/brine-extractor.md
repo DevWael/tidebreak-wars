@@ -1,4 +1,4 @@
-A tower on a hot spring in the ground. It earns money day and night.
+A tower on a vent. It earns money day and night.
 
 ## What it is
 

@@ -16,6 +16,8 @@ Red and white, with a lamp that still turns. Whoever holds it sees 170 m around 
 
 <br clear="right">
 
+![Lighthouse from near](images/near-lighthouse.webp)
+
 ## The plan
 
 ![Lighthouse from the side, the front and above](images/plan-lighthouse.webp)

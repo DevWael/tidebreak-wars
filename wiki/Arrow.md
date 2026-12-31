@@ -39,7 +39,7 @@ It shows everything under its way for twelve seconds and drops one very large bo
 - Draw the way over the part of the base that you want to see.
 - Take a building as the target, never a unit that drives.
 - Send it first, everybody else ten seconds later.
-- Two of them kill nearly every building.
+- Two of them break a radar, a power plant or most turrets. A factory needs three or four.
 
 ## What beats it and what it beats
 

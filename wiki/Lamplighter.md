@@ -24,6 +24,7 @@ Grey and white, a high mast, warm light in all windows. It was a ship that looke
 The deck gun reaches 70 m, the missiles 80 m. It finds submarines, and with the ability it finds them from much further away.
 
 - Finds submarines up to 40 m away
+- At high water its weapons reach 25% further
 
 ## Its special ability
 
@@ -32,6 +33,8 @@ The deck gun reaches 70 m, the missiles 80 m. It finds submarines, and with the 
 Lasts 8 s; ready again after 35 s; works 60 m around.
 
 <br clear="right">
+
+![Lamplighter from near](images/near-lamplighter.webp)
 
 ## The plan
 
@@ -65,4 +68,4 @@ High water opens the bay for it. When the sea leaves, be in a deep channel, or s
 
 - [Coxswain](Coxswain), against what is below.
 - [Moray](Moray).
-- [Gull Drone](Gull-Drone), because it reaches as far as it can see.
+- [Gull Drone](Gull-Drone), which finds the target first.

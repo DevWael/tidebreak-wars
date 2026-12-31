@@ -25,6 +25,7 @@ Beams, lightning, flames and torpedoes pass.
 - A dome 30 m to each side stops shells, rockets, missiles and bombs
 - The dome holds 2,200 damage
 - It fills by 45 a second: an empty dome needs 49 s to come back
+- At high water its weapons reach 25% further
 
 <br clear="right">
 

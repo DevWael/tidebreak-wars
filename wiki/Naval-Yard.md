@@ -26,6 +26,8 @@ It stands in the water at the shore, so it needs a place where the sea reaches t
 
 <br clear="right">
 
+![Naval Yard from near](images/near-naval-yard.webp)
+
 ## The plan
 
 ![Naval Yard from the side, the front and above](images/plan-naval-yard.webp)

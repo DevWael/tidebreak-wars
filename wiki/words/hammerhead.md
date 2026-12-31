@@ -17,7 +17,7 @@ Tanks, vehicles, turrets. Fighters see it from above, and soldiers with rifles w
 
 ## At low and at high water
 
-At low water it hunts the tanks on the flats from the edge of the high ground.
+At low water it hunts the tanks on low ground from the edge of the high ground.
 
 ## Good together with
 

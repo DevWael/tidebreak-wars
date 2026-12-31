@@ -55,6 +55,6 @@ The sea does not matter to it. At high water let it fly along the coast and look
 
 ## Good together with
 
-- [Halberd](Halberd), [Gun Truck](Gun-Truck) and [Lamplighter](Lamplighter), which reach further than they see.
+- [Gun Truck](Gun-Truck), which reaches further than it sees, and [Lamplighter](Lamplighter).
 - [Kestrel](Kestrel) against drones of the other side.
 - Every commander.

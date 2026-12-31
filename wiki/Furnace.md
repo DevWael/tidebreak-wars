@@ -51,7 +51,7 @@ Soldiers and buildings, many at once. Artillery reaches further. Soldiers with m
 
 ## At low and at high water
 
-It drowns on low ground. Fire on the wet flats burns as well as anywhere.
+It drowns on low ground. Fire on wet ground burns as well as anywhere.
 
 ## Good together with
 

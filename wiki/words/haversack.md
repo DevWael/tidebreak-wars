@@ -8,6 +8,7 @@ It is quick and has no weapon.
 
 ## How to use it
 
+- Right-click it with others selected: they get in. **X** lets everybody out.
 - Take [[Engineers]] and two squads of [[Riflemen]] to a building that is badly damaged.
 - Bring soldiers onto a rock or an island.
 - Fetch them again before the sea comes.
@@ -15,7 +16,7 @@ It is quick and has no weapon.
 
 ## What beats it and what it beats
 
-Everything that shoots upwards beats it, and everybody inside is lost too.
+Everything that shoots upwards beats it, with those inside. Over land every second one gets out, hurt. Over the sea all are lost.
 
 ## At low and at high water
 

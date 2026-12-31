@@ -20,7 +20,7 @@ So much of a shot arrives:
 | **Fire** | **150%** | 75% | 35% | 40% | 25% | 125% |
 | **Energy** | 75% | 100% | **125%** | 100% | 75% | 100% |
 
-Armour-piercing shells do little to soldiers, so a tank alone does not stop them. Energy is even against all, and best against tanks. Fire and explosions break houses and turrets.
+Armour-piercing shells do little to soldiers, so a tank alone does not stop them. Energy is best against tanks and weaker against soldiers and aircraft. Fire and explosions break houses and turrets.
 
 ## The best for the money
 
@@ -118,6 +118,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 
 ## The ground counts as well
 
-- Soldiers in houses and woods take much less. Fire gets them out.
+- Soldiers in houses take 75% less damage. Fire gets them out. A wood does not protect them, but it hides them.
 - High ground sees further.
+- At high water ships reach 25% further.
 - Ships on dry ground stand still. Tanks in deep water are gone. The best weapon against either of them is often the [sea](The-sea).

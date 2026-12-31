@@ -22,6 +22,8 @@ Six corners of blue metal, one in the other. The pulse goes out, and vehicles, s
 
 <br clear="right">
 
+![Pulse Array from near](images/near-pulse-array.webp)
+
 ## The plan
 
 ![Pulse Array from the side, the front and above](images/plan-pulse-array.webp)

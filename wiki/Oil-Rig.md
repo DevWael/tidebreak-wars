@@ -18,6 +18,8 @@ Most rigs stand on low ground, so people on foot reach them at low water.
 
 <br clear="right">
 
+![Oil Rig from near](images/near-oil-rig.webp)
+
 ## The plan
 
 ![Oil Rig from the side, the front and above](images/plan-oil-rig.webp)

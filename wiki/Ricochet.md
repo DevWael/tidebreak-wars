@@ -23,6 +23,7 @@ Two thin wings, a great fan, a sharp nose in brown and green. At full speed the 
 When it stops, it sits down and is a boat like others.
 
 - At full speed torpedoes, harpoons and snares pass below it
+- At high water its weapons reach 25% further
 
 <br clear="right">
 

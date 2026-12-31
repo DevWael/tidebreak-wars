@@ -23,6 +23,8 @@ The first missile is ready after five minutes, the next ones after six. It needs
 
 <br clear="right">
 
+![Missile Silo from near](images/near-missile-silo.webp)
+
 ## The plan
 
 ![Missile Silo from the side, the front and above](images/plan-missile-silo.webp)

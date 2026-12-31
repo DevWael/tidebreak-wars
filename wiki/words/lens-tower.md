@@ -6,7 +6,7 @@ A round glass on a tall foot. The beam hits one enemy and splits to three more b
 
 ## How to use it
 
-- Build two or three within sight of each other. One alone is half a tower.
+- Build two or three within 45 m of each other. One alone is half a tower.
 - Behind the [[Sentinel Turret]].
 - Keep power to spare. All of them go dark together.
 

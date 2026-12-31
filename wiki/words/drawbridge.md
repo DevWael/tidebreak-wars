@@ -6,6 +6,7 @@ Two white towers at the bow, and between them a blue bridge that falls onto the 
 
 ## How to use it
 
+- Right-click it with others selected: they get in. **X** lets everybody out.
 - Load at the harbour, sail around the front, land where nobody is.
 - Take tanks and [[Engineers]] together.
 - Shoot the turrets at the beach first. A full ship is a sad loss.
@@ -13,7 +14,7 @@ Two white towers at the bow, and between them a blue bridge that falls onto the 
 
 ## What beats it and what it beats
 
-Ships, turrets and aircraft beat it, with everybody inside.
+Ships, turrets and aircraft beat it. At the shore every second one inside gets out, hurt. At sea all are lost.
 
 ## At low and at high water
 

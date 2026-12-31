@@ -23,6 +23,8 @@ Jets and drones are made here. There is room for 3 jets: they land, load, are re
 
 <br clear="right">
 
+![Airfield from near](images/near-airfield.webp)
+
 ## The plan
 
 ![Airfield from the side, the front and above](images/plan-airfield.webp)

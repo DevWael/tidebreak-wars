@@ -17,7 +17,7 @@
 
 ## What it is
 
-Wool, rope, a warm hat and a rolled blanket. They walk up a wall of rock as others go to the shop, and they look down before they look around.
+They climb cliffs. Wool, rope, a warm hat: they walk up a wall of rock as others go to the shop, and they look down before they look around.
 
 Their shots do not hurt much. They mark: whoever is hit takes 25% more damage from everybody for some seconds.
 

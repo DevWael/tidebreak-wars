@@ -21,6 +21,8 @@ A white hall with blue ribs, a crane at the door, black and yellow lines on the 
 
 <br clear="right">
 
+![War Hangar from near](images/near-war-hangar.webp)
+
 ## The plan
 
 ![War Hangar from the side, the front and above](images/plan-war-hangar.webp)

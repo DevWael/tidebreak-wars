@@ -34,7 +34,7 @@ They never stop to fight. They shoot while they drive past, turn round and come 
 
 - Give an attack order to a place behind the enemy. They throw on the way.
 - Hunt gold trucks and lonely extractors.
-- Go with four or more. One charge is a surprise, eight are a loss.
+- Go with four or more. One charge does little, eight destroy a target.
 - Do not send them at turrets.
 
 ## What beats it and what it beats

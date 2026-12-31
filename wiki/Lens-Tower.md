@@ -22,13 +22,15 @@ A round glass on a tall foot. The beam hits one enemy and splits to three more b
 
 <br clear="right">
 
+![Lens Tower from near](images/near-lens-tower.webp)
+
 ## The plan
 
 ![Lens Tower from the side, the front and above](images/plan-lens-tower.webp)
 
 ## How to use it
 
-- Build two or three within sight of each other. One alone is half a tower.
+- Build two or three within 45 m of each other. One alone is half a tower.
 - Behind the [Sentinel Turret](Sentinel-Turret).
 - Keep power to spare. All of them go dark together.
 

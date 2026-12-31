@@ -13,11 +13,11 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**One old aircraft, one bomb. The strongest there is.**
+**One old aircraft, one bomb. The widest circle there is.**
 
 ## What it is
 
-A big bomber with a row of propellers waits here, and beside it lies something red. The bomb is stronger than the missile of a silo. The aircraft is slow, and everybody sees it come.
+A big bomber with a row of propellers waits here, and beside it lies something red. The circle of the bomb is wider than that of a silo, 86 m and not 64 m. It hurts units as much, and buildings about half as much. The aircraft is slow, and everybody sees it come.
 
 <br clear="right">
 

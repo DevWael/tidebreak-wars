@@ -20,7 +20,7 @@ He moves when the water moves. His tanks set off while the sea still leaves, his
 - A [[Crossing Rig]] with the army: when the sea comes, you stay.
 - Build on low ground. Sea legs are cheap for you.
 - [[Solar Ibis]] over a [[Pharos]] closes a whole bay.
-- Keep the [[High Dam Sluice]] for the moment when an army is on the flats.
+- Keep the [[High Dam Sluice]] for the moment when an army is on low ground.
 
 ## How to play against it
 

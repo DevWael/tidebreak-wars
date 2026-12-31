@@ -48,7 +48,7 @@ Lasts 5 s; ready again after 25 s.
 | --- | --- |
 | Tanks, vehicles, ships | Soldiers with rifles, lasers, jammers |
 
-Tanks, vehicles, ships. A [Lightkeeper](Lightkeeper) burns them, a [Hush](Hush) confuses them, and rifles hit them.
+Tanks, vehicles, ships. A [Lightkeeper](Lightkeeper) burns them, a [Hush](Hush) makes them crash, and rifles hit them.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |

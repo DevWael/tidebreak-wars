@@ -21,6 +21,7 @@
 Carved wood, a high bow, patched sails, and between them barrels with rockets. On deck they build small boats, and as soon as one is ready it is in the water. Up to four sail beside her. When one is lost, she builds another.
 
 - Makes up to 4 small boats, one in 14 s
+- At high water its weapons reach 25% further
 
 <br clear="right">
 

@@ -10,7 +10,7 @@ It has more strength than the [[Harbour Command]] of NATO: {bastion.health} agai
 
 ## How to use it
 
-- Build near it. New buildings need one of yours close by.
+- Build within 120 m of it. Other buildings do not make this circle larger.
 - Begin with a [[Heat Plant]]. Without power nothing works at full speed.
 - Put a [[Pillbox]] and a [[Flak Tower]] where the enemy will come, not in a ring around it.
 - A second one is slow to build and expensive. A [[Crawling Bastion]] brings one to another shore.

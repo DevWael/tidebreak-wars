@@ -21,6 +21,8 @@ Metal rods wait in space. They are heavy, they have no engine and no explosive. 
 
 <br clear="right">
 
+![Orbital Uplink from near](images/near-orbital-hammer.webp)
+
 ## The plan
 
 ![Orbital Uplink from the side, the front and above](images/plan-orbital-hammer.webp)

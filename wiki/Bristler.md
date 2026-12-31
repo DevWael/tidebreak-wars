@@ -23,6 +23,7 @@ It looks like a sea urchin that joined the navy. Forty barrels stand on a red ba
 It shoots down aircraft and drones up to 95 m and stops missiles and rockets near it. About ships it can do nothing.
 
 - Stops missiles and rockets within 48 m
+- At high water its weapons reach 25% further
 
 <br clear="right">
 

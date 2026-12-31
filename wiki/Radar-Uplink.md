@@ -23,6 +23,8 @@ It also sees 120 m around it.
 
 <br clear="right">
 
+![Radar Uplink from near](images/near-radar-uplink.webp)
+
 ## The plan
 
 ![Radar Uplink from the side, the front and above](images/plan-radar-uplink.webp)

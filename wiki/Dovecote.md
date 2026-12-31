@@ -22,6 +22,8 @@ A large round house of blue windows stands on the deck, and in each window sits 
 
 The lead drone shows the nearest enemy building for twelve seconds.
 
+- At high water its weapons reach 25% further
+
 ## Its special ability
 
 **Lead Drone** (key **F**). Shows the nearest enemy building for 12 seconds.
@@ -29,6 +31,8 @@ The lead drone shows the nearest enemy building for twelve seconds.
 Lasts 12 s; ready again after 28 s; works 30 m around.
 
 <br clear="right">
+
+![Dovecote from near](images/near-dovecote.webp)
 
 ## The plan
 

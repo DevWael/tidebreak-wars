@@ -4,7 +4,7 @@
 
 - Your main building earns 150 a minute by itself. A vent earns 720 a minute, or three quarters of it when there is gold on the map.
 - An [Oil Refinery](Oil-Refinery) is safe inside the base, but each further one earns less: the second three quarters, the third about half.
-- Gold is the most money and the most trouble. Put a turret at the field, and look after the truck: [Gold Runner](Gold-Runner), [Gold Crawler](Gold-Crawler).
+- Gold lies on coasts with more than two start places. It is the most money and the most trouble. Put a turret at the field, and look after the truck: [Gold Runner](Gold-Runner), [Gold Crawler](Gold-Crawler).
 - When you have more than 2,000 and nothing to buy, you need another factory.
 - Selling a building pays half of its price. A turret that is far behind the front is money.
 

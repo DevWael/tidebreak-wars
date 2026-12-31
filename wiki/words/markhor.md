@@ -24,5 +24,5 @@ It has to be off the low ground when the sea comes. Aircraft do not wait for the
 ## Good together with
 
 - [[Indus]] and [[Halberd]].
-- [[Saltkeep]], which stands on the flats and fears aircraft.
+- [[Saltkeep]], which stands on low ground and fears aircraft.
 - [[Crystal Spire]] against those who come on wheels.

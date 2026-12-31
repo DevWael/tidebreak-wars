@@ -22,8 +22,11 @@
 Four legs, four lamps, and a bow that is pulled by a motor. The harpoon hits ships and submarines and holds them for a moment. It hears submarines within 50 m. It needs power.
 
 - Finds submarines up to 50 m away
+- At high water its weapons reach 25% further
 
 <br clear="right">
+
+![Harpoon Pier from near](images/near-harpoon-pier.webp)
 
 ## The plan
 

@@ -18,7 +18,7 @@ Soldiers, vehicles, aircraft. Flak and everything that hits many at once shorten
 
 ## At low and at high water
 
-It flies at any water. Over the flats, where nothing hides, it is at its best.
+It flies at any water. Over low ground, where nothing hides, it is at its best.
 
 ## Good together with
 

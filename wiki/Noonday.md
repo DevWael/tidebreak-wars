@@ -20,6 +20,8 @@
 
 Reeds, gold, a sail like a fan. The great mirror finds one target and stays on it. The longer it burns the same one, the more it hurts.
 
+- At high water its weapons reach 25% further
+
 <br clear="right">
 
 ## The plan

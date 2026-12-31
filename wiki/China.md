@@ -12,7 +12,7 @@
 
 **There is always one more, and it walks to music.**
 
-China makes things faster and cheaper than anybody else. Whatever you break is already being built again.
+China makes units faster than anybody else, and each of them costs 5% less. Whatever you break is already being built again.
 
 The heart of the army are people in great numbers, and drums that make them run. Beside them stand warriors of fired clay who are not afraid of anything, and far behind waits a missile for ships.
 

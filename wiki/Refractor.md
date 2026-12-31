@@ -20,7 +20,7 @@
 
 A great glass between two rings on the back of a truck. The light goes in as one and breaks at the target: up to three enemies beside it are hit as well.
 
-It reaches 74 m, further than any tank of NATO. The truck under it is an ordinary truck.
+It reaches 74 m, further than a [Halberd](Halberd) or a [Panther](Panther). The truck under it is an ordinary truck.
 
 <br clear="right">
 

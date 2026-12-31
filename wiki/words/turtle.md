@@ -11,7 +11,7 @@ Then it opens, and flames come out on all sides. In that moment it is a tank lik
 - Drive into the middle of the enemy, closed, and open there.
 - Go through a gap in the turrets. They will shoot for a long time.
 - Swim across the bay. It is slow, and few expect it.
-- Do not let it burn your own soldiers' place: go in alone.
+- Keep your own soldiers away from it. It is best alone.
 
 ## What beats it and what it beats
 

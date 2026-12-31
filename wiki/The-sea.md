@@ -30,7 +30,7 @@ A usual match begins with high water. The sea leaves from minute 3, and from min
 - **The clock turns red** when your units will be lost. It says how many, and which key saves them.
 - **B is that key.** It sends the selected units back to safe ground.
 
-Units are not stupid. Who has no order leaves the low ground in time by himself. Who holds ground does not: he stays, whatever comes.
+Units are not stupid. Units without an order leave the low ground in time. Units that hold ground (Alt + D) stay, whatever comes.
 
 ## Who can go where
 
@@ -48,11 +48,15 @@ A few break these rules: [Rusalka](Rusalka) and [Sea Tigers](Sea-Tigers) like th
 
 ## Sea legs
 
-A building on low ground needs sea legs, or it stops when the water comes. Press the key for the ability while you place it, and it stands on legs. It costs more. On high ground you do not need them.
+A building on low ground needs sea legs, or it stops when the water comes. Press the key for the ability while you place it, and it stands on legs. It costs 25% more, and the building takes a third more damage. On high ground you do not need them.
+
+## Guns over the shore
+
+At high water the sea lifts the ships, and they look over the land. **All ships and the [Harpoon Pier](Harpoon-Pier) reach 25% further then.** Submarines do not. A base at the shore that was safe a minute ago is not safe any more.
 
 ## What the sea leaves behind
 
-- **Wrecks.** There are fields of wrecks on the low ground, and each high water brings 1,000 more to every one of them. A vehicle that stands there collects it. Go there with the first low water, before the others do.
+- **Wrecks.** There are fields of wrecks on the low ground. Every eight minutes each field gets 1,000 more. A vehicle that stands there collects it. Go there with the first low water, before the others do.
 - **Mines are gone.** High water clears the mines on low ground.
 - **Mud.** On some coasts the ground is soft for a while. Tanks are slower there.
 - **Ice.** In the north the sea freezes at low water and carries tanks. When the water rises it breaks. Whoever stands on it sinks, even over deep water.

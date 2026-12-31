@@ -31,8 +31,8 @@ Then the crew loads the next one, and that takes twelve seconds. In that time th
 ## How to use it
 
 - Keep it far behind and give it eyes: a drone, a radar, a ship.
-- Choose the target yourself. It is a pity to shoot such a missile at a jeep.
-- Three trucks together sink nearly every ship with one salvo.
+- Choose the target yourself. It is a pity to shoot such a missile at a small vehicle.
+- Three trucks together sink most ships with one salvo, but not the largest.
 
 ## What beats it and what it beats
 
@@ -40,7 +40,7 @@ Then the crew loads the next one, and that takes twelve seconds. In that time th
 | --- | --- |
 | Ships, tanks | Fast vehicles |
 
-Ships and heavy tanks. It misses its time against anything fast, and what is closer than 35 m is too near for it.
+Ships and heavy tanks. It is too slow against anything fast, and what is closer than 35 m is too near for it.
 
 | Damage a second | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: |

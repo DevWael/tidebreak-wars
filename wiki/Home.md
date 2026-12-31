@@ -66,7 +66,7 @@ The year is 2035. The Soviet Union never fell, and it faces NATO on every coast 
 
 | | |
 | --- | --- |
-| **[Big weapons](Big-weapons)** | Eleven ways to end a match |
+| **[Big weapons](Big-weapons)** | Everybody hears them before they come |
 | **[Giants](Giants)** | Two that are larger than houses |
 | **[Powers](Powers)** | What the commander can do himself |
 | **[Special abilities](Special-abilities)** | One for each unit, on one key |
@@ -77,5 +77,5 @@ The year is 2035. The Soviet Union never fell, and it faces NATO on every coast 
 | **[Wild land](Wild-land)** | The land itself joins in |
 | **[Places to capture](Places-to-capture)** | Oil, light and guns that belong to nobody |
 | **[Weather](Weather)** | Fog, rain, snow, sand and the night |
-| **[Ways to play](Ways-to-play)** | Matches, survival, the war for the coast, together |
+| **[Ways to play](Ways-to-play)** | Matches, survival, conquest, together |
 | **[Missions](Missions)** | Four stories, twenty missions |
