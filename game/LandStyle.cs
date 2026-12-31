@@ -23,12 +23,12 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
 
     private static readonly LandStyle _wooden = new(0.66f, 88, 42, 16, 2.6f, "hayrack", 0.08f,
         [(Crop.Hay, 3.4f, 1.2f), (Crop.Pasture, 2.6f, 1), (Crop.Young, 1.2f, 1), (Crop.Greens, 0.8f, 3), (Crop.Ploughed, 0.7f, 0.8f), (Crop.Stubble, 0.6f, 0.7f)],
-        new() { ["fishing-hut"] = ["n1", "n2", "n3", "n4", "n5"], ["farmhouse"] = ["n6", "n7"], ["norman-a"] = ["n1", "n2", "n4"], ["norman-b"] = ["n6"], ["house-a"] = ["n1", "n2", "n4"], ["house-b"] = ["n6"], ["house-c"] = ["n6", "n2"] }, [("farmhouse", "n8"), ("norman-b", "n8")],
+        new() { ["fishing-hut"] = ["n1", "n2", "n3", "n4", "n5"], ["farmhouse"] = ["n6", "n7"], ["norman-a"] = ["n1", "n2", "n4"], ["norman-b"] = ["n6", "n7"], ["house-a"] = ["n1", "n2", "n4"], ["house-b"] = ["n6", "n7"], ["house-c"] = ["n6", "n2"] }, [("farmhouse", "n8"), ("norman-b", "n8")],
         ["logs", "logs", "outhouse", "coop", "washing", "crates", "sledge", "hives", "cart", "stones"], ["garden", "beans", "garden"], ["boat", "boat-blue", "boat-over", "fishrack", "fishrack", "nets", "crates", "boat"]);
 
     private static readonly LandStyle _rice = new(0.94f, 72, 25, 11, 0.4f, "stook", 0.10f,
         [(Crop.Rice, 3.6f, 1), (Crop.Paddy, 2.2f, 1), (Crop.RiceGold, 1.6f, 1), (Crop.Greens, 0.8f, 3), (Crop.Orchard, 0.9f, 2.4f), (Crop.Pasture, 0.4f, 1), (Crop.Stubble, 0.4f, 1)],
-        new() { ["fishing-hut"] = ["s1", "s2", "s3"], ["farmhouse"] = ["s8"], ["house-a"] = ["s4", "s2", "s3"], ["house-b"] = ["s5"], ["house-c"] = ["s6", "s4"], ["delta-house"] = ["s4", "s1", "s2", "s3"] }, [("house-b", "s7"), ("farmhouse", "s7"), ("house-c", "s7")],
+        new() { ["fishing-hut"] = ["s1", "s2", "s3"], ["farmhouse"] = ["s8", "s5"], ["house-a"] = ["s4", "s2", "s3"], ["house-b"] = ["s5", "s8"], ["house-c"] = ["s6", "s4"], ["delta-house"] = ["s4", "s1", "s2", "s3"] }, [("house-b", "s7"), ("farmhouse", "s7"), ("house-c", "s7")],
         ["jars", "jars", "drying", "coop", "washing", "crates", "bench", "shelter", "cart"], ["garden", "beans", "garden", "beans"], ["long-boat", "boat", "long-boat", "nets", "drying", "netrack", "pots", "boat-over"]);
 
     private static readonly LandStyle _palms = new(0.40f, 66, 27, 12, 1.4f, "stook", 0.14f,

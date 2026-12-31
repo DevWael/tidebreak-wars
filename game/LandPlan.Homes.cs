@@ -45,7 +45,7 @@ public sealed partial class LandPlan
                 string shape = n == church.Thing ? church.Shape : "";
                 if (shape == "" && _style.Homes.TryGetValue(what.Name, out string[]? choice))
                     // Not the one that a neighbour has, and else the rarest one.
-                    shape = choice.OrderBy(s => Homes.Count(h => h.Shape == s && (h.Place - place).Length() is var far && far < 60) * 40 + Homes.Skip(first).Count(h => h.Shape == s) * 4 + Flora.Luck(what.X, what.Z, 31 + s[^1])).First();
+                    shape = choice.OrderBy(s => Homes.Where(h => h.Shape == s).Sum(h => Math.Max(0, 1 - (h.Place - place).Length() / 60) is var near ? near * near * near * 900 : 0) + Homes.Skip(first).Count(h => h.Shape == s) * 4 + Flora.Luck(what.X, what.Z, 31 + s[^1])).First();
                 Homes.Add(new Home(all[n].Thing, place, what.Turn, what.Name, shape, _villages.Count));
                 if (shape != "") Dressed[(what.X, what.Z)] = shape;
                 Take(place, what.Name is "farmhouse" ? 9 : 7);

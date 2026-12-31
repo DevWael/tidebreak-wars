@@ -79,7 +79,7 @@ public partial class Undergrowth : Node3D
         }
     }
 
-    /// <summary>A clump of eleven stalks over a good metre. The colours say what those of the plants say: how bright, whose luck, how high up, and that it is a leaf.</summary>
+    /// <summary>A clump of eight stalks over a good metre. The colours say what those of the plants say: how bright, whose luck, how high up, and that it is a leaf.</summary>
     private static ArrayMesh Stalks()
     {
         var dice = new Random(7);
@@ -87,10 +87,10 @@ public partial class Undergrowth : Node3D
         var ways = new List<Vector3>();
         var spots = new List<Vector2>();
         var colours = new List<Color>();
-        for (int n = 0; n < 11; n++)
+        for (int n = 0; n < 8; n++)
         {
             float x = (dice.NextSingle() - 0.5f) * 1.35f, z = (dice.NextSingle() - 0.5f) * 1.35f, turn = dice.NextSingle() * Mathf.Tau, high = 0.78f + 0.3f * dice.NextSingle(), luck = dice.NextSingle();
-            Vector3 side = new Vector3(Mathf.Cos(turn), 0, Mathf.Sin(turn)) * 0.13f, top = new((dice.NextSingle() - 0.5f) * 0.36f, high, (dice.NextSingle() - 0.5f) * 0.36f), foot = new(x, 0, z);
+            Vector3 side = new Vector3(Mathf.Cos(turn), 0, Mathf.Sin(turn)) * 0.17f, top = new((dice.NextSingle() - 0.5f) * 0.36f, high, (dice.NextSingle() - 0.5f) * 0.36f), foot = new(x, 0, z);
             foreach ((Vector3 at, float up) in (ReadOnlySpan<(Vector3, float)>)[(foot - side * 0.7f, 0), (foot + side * 0.7f, 0), (foot + top * 0.72f + side, 0.72f), (foot - side * 0.7f, 0), (foot + top * 0.72f + side, 0.72f), (foot + top - side * 0.4f, 1)])
             {
                 places.Add(at);
@@ -138,7 +138,7 @@ public partial class Undergrowth : Node3D
     }
 
     public static void MakeReady() { foreach ((int across, int along, float loose) in Sizes) ListOf(across, along, loose); }
-    private static readonly (int Across, int Along, float Loose)[] Sizes = [(76, 76, 1), (52, 52, 1), (24, 24, 1), (40, 40, 1), (30, 30, 1), (56, 100, 0.12f), (112, 112, 0.8f)];
+    private static readonly (int Across, int Along, float Loose)[] Sizes = [(76, 76, 1), (52, 52, 1), (24, 24, 1), (40, 40, 1), (30, 30, 1), (56, 100, 0.12f), (100, 100, 0.8f)];
 
     /// <summary>Before the things of a picture are named.</summary>
     /// <param name="focus">Where the player looks.</param>
