@@ -20,7 +20,7 @@ The brief is [next/men-near.md](next/men-near.md). What soldiers do and how they
 - **Conscripts, Grenadiers and Sappers have dark trousers and boots, Riflemen light ones** (`dark_below`), so they are told apart when both are on the same side.
 - **At 205 m a man is drawn about 1.2 times as tall as he is** (before: 1.15), and the men of a squad stand up to 15 % farther apart there. Both grow slowly from 110 m on. Clicks, hits and rules know nothing of it.
 - **The Falconer's bird has short white wings** from above. The Longshot has green sleeves and a pale rifle, and lies down after 1.1 s at rest, not in water.
-- **What a man holds is left out last** when `Coarser.cs` makes his shape for far away. Hands of more pieces had pushed the rifles and the crossbows out of it.
+- **What a man holds is left out last** when `Coarser.cs` makes his shape for far away. Hands of more pieces had pushed the rifles and the crossbows out of it. Head, shins and feet count as much, or he hovers; the test part `warriors` looks after that.
 
 `tools/lineup.sh FOLDER` puts all kinds beside each other at 205 m and cuts them out with numbers. `--near=8` takes each from near.
 
@@ -38,9 +38,11 @@ Judges saw the pictures without knowing which was new.
 | Named from 205 m in battles | Before | Now | Marks for telling apart / looks |
 |---|---|---|---|
 | Second judge, large signs, growth of 1.35 | 43 of 47 | 40 of 47 | one mark: before 7, now 6 |
-| The same judge, other battles, as it is today | 46 of 48 | 47 of 48 | before 7 / 8, now 8 / 7 |
+| The same judge, other battles, without the large signs | 46 of 48 | 47 of 48 | before 7 / 8, now 8 / 7 |
 
 **The large signs lost and are gone:** wide white wings, a white umbrella, white hats and a growth to 1.35 were taken for each other, glared and hid the men. From above only the four heads, the dark trousers and the bird are left of them.
+
+After that count only `Coarser.cs` changed: crossbows, wings and feet that were missing from above are back. No judge has seen that, but it is what the old look had.
 
 The last count proves no gain in naming: one more of 48 is chance, and by then the judge knew the kinds. The preference is narrow.
 
@@ -64,4 +66,5 @@ The last count proves no gain in naming: one more of 48 is chance, and by then t
 - The faces of the Illusionist and the Sand Conjurer are very dark in the shade of their hats.
 - From above Understudy, Hacker and Mesmer are still mixed up now and then: all three show a disc.
 - No judge has compared the Clay Guard from near, and none has seen how the men move.
+- How they look beside doors, vehicles and walls while one zooms was not looked at by itself. They are drawn only 5 % taller from above than before.
 - The graphics card was not measured: there is none here.
