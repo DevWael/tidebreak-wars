@@ -84,7 +84,7 @@ A new way to hold something needs a class in `moves.py` and its name in `STYLES`
 
 ### The third round (for the version after 0.30)
 
-- **Coats swing.** Each half of a coat has a bone of its own (`PANEL_L`, `PANEL_R` in `rig.py`): it goes ahead with the leg, but not back with it, and the leg behind pushes the back of the coat out. Below the knee `soldier.gdshader` lets it hang, fall in and swing a little. All 13 soldiers with a coat were baked again.
+- **Coats swing.** Each half of a coat has a bone of its own (`PANEL_L`, `PANEL_R` in `rig.py`): it goes ahead with the leg, but not back with it, and the leg behind pushes the back of the coat out. Below the knee `soldier.gdshader` lets it hang, fall in and swing a little. All 14 kinds with a coat or an apron were baked again.
 - **Three ways to run,** each man of three another one: what he fires before him, upright before his shoulder, or pointing to the ground. Under fire every second man holds his helmet. This is for all who carry a rifle, an old rifle or a long one; the others still have one way.
 - **Signs from afar:** the pilot flame of the Stoker, the cold breath at the Frost Walker's gun, the charges on the backs of Sappers.
 - **Seen in the game for the first time:** men wave at a tank that comes by, stamp their feet on the White Sea, and leave prints. That they lean into a slope is there, but so little that one hardly sees it. The hand on the helmet under fire was seen only outside the game (`look.py`). In sand nobody could see a print, and in a shadow it was lighter than the ground: now it darkens what lies there, and it appears when the boot has left it.
