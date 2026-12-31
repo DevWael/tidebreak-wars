@@ -82,8 +82,8 @@ public partial class SettingsScreen(bool overBattle) : Control
         foreach (Node old in _all.GetChildren()) { _all.RemoveChild(old); old.QueueFree(); }
         (_demo, _facts, _rate, _title, _note, _help) = (null, null, null, null, null, null);
         // The panels end below the last line. Only the controls have a picture that takes the rest of the page.
-        _all.SizeFlagsVertical = tab == Tab.Controls ? SizeFlags.ExpandFill : SizeFlags.ShrinkBegin;
-        bool beside = tab is Tab.Graphics or Tab.Video;
+        _all.SizeFlagsVertical = tab == Tab.Graphics && !_details || tab == Tab.Controls && HasPicture ? SizeFlags.ExpandFill : SizeFlags.ShrinkBegin;
+        bool wide = tab == Tab.Graphics && !_details, beside = !wide && (tab is Tab.Graphics or Tab.Video);
         _rows = _page = Menu.Panel(_all, Menu.Tight ? 4 : 8, tab is Tab.Gameplay or Tab.View or Tab.Sound ? Menu.Tight ? 0 : 1240 : !beside ? 0 : tab == Tab.Graphics ? Menu.Tight ? 1000 : 1140 : Menu.Tight ? 840 : 700, !beside && (Menu.Tight || tab is not (Tab.Gameplay or Tab.View)), 24, Menu.Tight ? 12 : 20);
         _values.Clear();
         _switches.Clear();
@@ -121,13 +121,20 @@ public partial class SettingsScreen(bool overBattle) : Control
         _note = Menu.Words(about, "", Kit.Text, Kit.Quiet, wrap: 380);
         about.AddChild(_facts = new Facts { CustomMinimumSize = new Vector2(0, 104) });
         if (tab != Tab.Graphics) return;
-        // How fast it runs now, and a button that helps.
-        HBoxContainer speed = Menu.Row(about, 12);
+        AddSpeed(about);
+    }
+
+    /// <summary>How fast it runs now, a button that helps, and the one that opens or folds the details.</summary>
+    private void AddSpeed(VBoxContainer into)
+    {
+        HBoxContainer speed = Menu.Row(into, 12);
         speed.CustomMinimumSize = new Vector2(0, Kit.Low);
         _rate = Menu.Heading(speed, "", Kit.Text);
+        _own = Menu.Words(speed, "", Kit.Text, Kit.Chosen, Look.Strong);
         Menu.Gap(speed);
         _help = Menu.Key(speed, T("Use Medium"), Lower, 0, Kit.Low, size: Kit.Text, icon: "faster");
         _help.Visible = false;
+        Menu.Key(speed, T("Detail"), () => Callable.From(() => ShowDetails(!_details)).CallDeferred(), 0, Kit.Low, size: Kit.Text, icon: _details ? "minus" : "plus").Name = "Details"; // no text
     }
 
     private void AddFoot(Tab tab)
@@ -183,16 +190,17 @@ public partial class SettingsScreen(bool overBattle) : Control
         for (int level = 0; level < Video.Presets.Length; level++)
         {
             int which = level;
-            Button key = Menu.Key(row, Video.NameOf(Video.Presets[level]), () => { Video.SetPreset(which); Refresh(); ShowPreset(); }, 0, _details ? Kit.High : Kit.Tall, size: _details ? Kit.Text : Kit.Title, option: true);
+            Button key = Menu.Key(row, Video.NameOf(Video.Presets[level]), () => { Video.SetPreset(which); Refresh(); ShowPreset(); }, 0, _details ? Kit.High : Kit.Tall + 12, size: _details ? Kit.Text : Kit.Page, option: true);
             key.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             _presets.Add(key);
         }
-        HBoxContainer below = Menu.Row(_page, 12);
-        below.CustomMinimumSize = new Vector2(0, Kit.Low);
-        _own = Menu.Words(below, "", Kit.Text, Kit.Chosen, Look.Strong);
-        Menu.Gap(below);
-        Menu.Key(below, T("Detail"), () => Callable.From(() => ShowDetails(!_details)).CallDeferred(), 0, Kit.Low, size: Kit.Text, icon: _details ? "minus" : "plus").Name = "Details"; // no text
-        if (!_details) return;
+        if (!_details)
+        {
+            // Four large choices and what they look like. All else is one press away.
+            _page.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 170) });
+            AddSpeed(_page);
+            return;
+        }
         VBoxContainer[] columns = Columns(_page);
         Head(T("Sharpness"));
         AddList(Setting.Resolution, Setting.Smoothing);
@@ -386,11 +394,14 @@ public partial class SettingsScreen(bool overBattle) : Control
         if (_part == PadPart + 1) { AddPadKeys(right); return; }
         VBoxContainer[] columns = Columns(right);
         // Below the lines what the one under the mouse does: a keyboard is wide and low. Where the lines leave no room for one that can be read there is none.
-        if (_part != FixedPart && (_part < FirstKeys || _part > FixedPart || LinesOf(_part - FirstKeys) <= 6)) right.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill });
+        if (HasPicture) right.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill });
         Pad.KeepMouse = _part is 0 or MousePart || _part == FixedPart; // these pages are about the mouse itself
         try { if (_part == 0) AddView(columns); else if (_part == MousePart) AddMouse(columns); else if (_part < FixedPart) AddKeys(_part - FirstKeys, columns); else if (_part == FixedPart) AddFixed(columns); else if (_part == PadPart) AddPad(columns); else AddPadDeeds(columns); }
         finally { Pad.KeepMouse = false; }
     }
+
+    /// <summary>Whether the open page of the controls has a picture below its lines. Without one the panel ends below the last of them.</summary>
+    private static bool HasPicture => _part != FixedPart && _part != PadPart + 1 && (_part < FirstKeys || _part > FixedPart || LinesOf(_part - FirstKeys) <= 6);
 
     /// <summary>How many lines a group of keys has in each of the two columns.</summary>
     private static int LinesOf(int part) => ((part + 1 < Keys.Parts.Length ? (int)Keys.Parts[part + 1].First : Enum.GetValues<Act>().Length) - (int)Keys.Parts[part].First + 1) / 2;

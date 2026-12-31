@@ -146,9 +146,10 @@ public sealed partial class ResultScreen
         AddChampion(panel);
         AddDays(panel);
         HBoxContainer both = Menu.Row(panel, 30);
+        float line = medals.Length > 0 ? tight ? 76 : 96 : tight ? 132 : 172; // new medals need the room more
         if (Sides.Many) Ranks(Menu.Column(both, tight ? 4 : 8), now, tight);
-        both.AddChild(new StoryLine(battle, Story, Told, Saga, Replayed) { CustomMinimumSize = new Vector2(360, tight ? 132 : 172), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill });
-        AddMap(both, tight);
+        both.AddChild(new StoryLine(battle, Story, Told, Saga, Replayed) { CustomMinimumSize = new Vector2(360, line), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill });
+        AddMap(both, line);
         return both;
     }
 
@@ -160,10 +161,10 @@ public sealed partial class ResultScreen
     public event Action<double>? Opened;
 
     /// <summary>The whole match runs by once on the coast, small. A press opens it: StoryPage.cs.</summary>
-    private void AddMap(HBoxContainer into, bool tight)
+    private void AddMap(HBoxContainer into, float high)
     {
         if (Story == null || Saga == null || Opened == null) return;
-        var key = new Button { Name = "Story", CustomMinimumSize = new Vector2(tight ? 160 : 208, tight ? 132 : 172), SizeFlagsVertical = SizeFlags.ExpandFill, FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand, Visible = false }; // no text
+        var key = new Button { Name = "Story", CustomMinimumSize = new Vector2(high * 1.2f, high), SizeFlagsVertical = SizeFlags.ExpandFill, FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand, Visible = false }; // no text
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) key.AddThemeStyleboxOverride(state, new StyleBoxEmpty()); // no text
         into.AddChild(key);
         Shows();

@@ -29,6 +29,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
     {
         _shown = page;
         foreach (Node old in _page.GetChildren()) { _page.RemoveChild(old); old.QueueFree(); }
+        _page.GetParent<Control>().SizeFlagsVertical = page == 2 ? SizeFlags.ShrinkBegin : SizeFlags.ExpandFill; // a group of keys ends where its last line ends
         Pad.KeepMouse = page == 2; // it is about the mouse and the keyboard
         try { if (page == 2) AddKeys(); else if (page == 1) AddPad(); else AddWar(); }
         finally { Pad.KeepMouse = false; }
@@ -241,7 +242,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
     }
 
     /// <summary>The group of keys that is open: the mouse, then those of the settings. The orders at first.</summary>
-    private static int _group = 1;
+    private static int _group = 2;
 
     private const float CapsWide = 190; // more than this would leave no room for the words
 

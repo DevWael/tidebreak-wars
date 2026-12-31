@@ -110,9 +110,10 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
         {
             VBoxContainer card = Menu.Panel(grid, 8, fills: true, sides: 18, above: 14);
             int[] players = [.. Enumerable.Range(0, setup.Players.Length).Where(p => setup.Players[p].Side == side)];
+            card.GetParent<Control>().SizeFlagsVertical = SizeFlags.ShrinkEnd; // no taller than who stands in it
             // Who plays for himself needs no name of a team above his own: his sign stands before his face.
             bool single = players.Length == 1;
-            float face = single && Sides.Count <= 4 ? 108 : 58;
+            float face = single && Sides.Count <= 4 ? 88 : 58;
             HBoxContainer? head = single ? null : Menu.Row(card, 10);
             head?.AddChild(new SignMark(side, 10));
             if (head != null) Menu.Tag(head, side == Sides.Own ? players.Length == 1 ? Mine(players[0]) : LooksOn ? T($"Team {SignNames[(int)Sides.SignOf(side)]}") : T("Your team") : T($"Team {SignNames[(int)Sides.SignOf(side)]}"), Sides.Ink(Sides.Colour(side)), Kit.Text);
@@ -128,6 +129,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
                 if (!narrow && Sides.NationOf(p) is { } nation) line.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(48, 31) });
                 line.AddChild(new ColorRect { Color = Sides.ColourOf(p), CustomMinimumSize = new Vector2(6, 31), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
                 VBoxContainer words = Menu.Column(line, -4, true);
+                words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
                 Menu.Words(words, Sides.NationOf(p)?.Name ?? T($"Player {p + 1}"), Kit.Text, Kit.Rest, Look.Strong);
                 // Every enemy has his commander.
                 Commander? leads = (side != Sides.Own || IsLast && p != Battle.Player && setup.Players[p].Country != setup.Players[Battle.Player].Country) && Settings.CommanderTalk != CommanderTalk.Off ? Commander.Of(setup.Players[p].Country) : null;
@@ -182,7 +184,8 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
     {
         VBoxContainer panel = Menu.Panel(row, 0, fills: true, sides: 20, above: 18);
         HBoxContainer inside = Menu.Row(panel, 24);
-        VBoxContainer words = Menu.Column(inside, 8, true);
+        VBoxContainer words = Menu.Column(inside, 12, true);
+        words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         if (Settings.CommanderTalk != CommanderTalk.Off && Commander.Of(nation.Id) is { } leads && CommanderFace.Portrait(nation) != null)
         {
             const float high = 300; // the two who meet are all that is there to see
@@ -190,10 +193,10 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
             inside.AddChild(face);
             if (!enemy) inside.MoveChild(face, 0);
         }
-        Menu.Tag(words, who, colour, Kit.Text);
+        Menu.Tag(words, who, colour, Kit.Title);
         HBoxContainer country = Menu.Row(words, 16);
-        country.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(84, 54) });
-        Menu.Fitted(Menu.Heading(country, nation.Name, Kit.Great), Kit.Great, Look.Title);
+        country.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(120, 78) });
+        Menu.Fitted(Menu.Heading(country, nation.Name, Kit.Vast), Kit.Vast, Look.Title);
     }
 
     /// <param name="share">How much is done when this step is over, 0 to 1.</param>
