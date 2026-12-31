@@ -46,6 +46,8 @@ public sealed class Weapon
     public readonly bool Edge;
     /// <summary>What it does to whoever can dive, in percent: a charge that goes off beside the hull deep down.</summary>
     public readonly int Hunts = 100;
+    /// <summary>What it does to buildings, turrets too, in percent of what it would do without this.</summary>
+    public readonly int Razes = 100;
     /// <summary>Its drones fly home when they have struck. Only for the eye.</summary>
     public readonly bool ComesBack;
 
@@ -124,6 +126,7 @@ public sealed class Weapon
                 case "embers": Embers = amount * Tide.TicksPerSecond; break;
                 case "burns": Burns = amount; break;
                 case "hunts": Hunts = amount; break;
+                case "razes": Razes = amount; break;
                 default: throw row.Wrong("traits", $"there is no trait '{parts[0]}'");
             }
         }
