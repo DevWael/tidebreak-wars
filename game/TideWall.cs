@@ -41,8 +41,8 @@ public sealed partial class TideWall : Node3D
         // Beside an island and at both of its ends it dies away in a slant, or it would end like a block that somebody has cut.
         for (int c = 0; c < Columns; c++)
         {
-            float ends = 74 + 12 * Math.Min(c, Columns - 1 - c);
-            for (int k = 0; k < Columns; k++) ends = Math.Min(ends, _stops[k] + 24 * Math.Abs(k - c));
+            float ends = 66 + 9 * Math.Min(c, Columns - 1 - c);
+            for (int k = 0; k < Columns; k++) ends = Math.Min(ends, _stops[k] + 12 * Math.Abs(k - c));
             picture.SetPixel(c, 0, new Color(ends, 0, 0));
         }
         terrain.Teach(_water);
