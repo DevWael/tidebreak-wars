@@ -1,4 +1,4 @@
-In our last count of test matches between computers, a Noonday destroyed more than two and a half times what it cost. Few units did better, so if there's enough sea on your map, build a [[Dry Dock]] and make several.
+In our last count of test matches between computers, a Noonday destroyed more than twice what it costs. Few units did better, so if there's enough sea on your map, build a [[Dry Dock]] and make several.
 
 ## Keeping the beam on
 
