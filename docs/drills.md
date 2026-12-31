@@ -139,6 +139,71 @@ As it is today 61 : 49, and with all before it 138 : 121. So whoever has the rul
 
 **Time of a tick:** 1.1 % more, ± 0.9 %. Rich matches of six Admirals with 700 to 1300 units, minutes 3 to 5, six seeds. Two of the same match run in turns, tick by tick, and one of them forgets the habit (`ticks pair=Queues`). The same with nothing forgotten gives −0.3 % ± 0.5, so the count is fair. In the first round it was compared between two programs, one after the other, and "no cost" was found: that was noise. Counted like this it was near 4 % at first, and half of that was that every vehicle read the next 40 stops of its way again every two seconds.
 
+## Missions
+
+The rule holds in missions too. No mission had to be changed for it: none became too short or too easy. `nine4two`, which was won in 8 minutes with the first version of the rule, takes 9.5 minutes on Easy as before (30 plays), and its test asks for 9 at least. The first five missions were counted with twelve plays, the others with six on Easy and Hard, with the pilot of the tests. `nine3` on Hard looks a little harder: 9 of 12 and 22 of 30 won, without the rule 12 of 12 and 26 of 30. Of the missions for two only those of the first campaign were counted; the others passed their tests. `ten2` on Easy took 24 minutes instead of 20; why was not looked into.
+
+| Mission | Level | Plays | Won without | Won with | Minutes without | With |
+| --- | --- | --- | --- | --- | --- | --- |
+| nine1 | Easy | 12 | 12 | 12 | 5.8 | 5.8 |
+| nine1 | Medium | 12 | 11 | 12 | 6.0 | 6.3 |
+| nine1 | Hard | 12 | 12 | 11 | 7.5 | 7.1 |
+| nine1 | Admiral | 12 | 10 | 8 | 6.5 | 6.2 |
+| nine2 | Easy | 12 | 12 | 12 | 19.9 | 21.1 |
+| nine2 | Medium | 12 | 12 | 12 | 18.5 | 18.5 |
+| nine2 | Hard | 12 | 12 | 12 | 18.3 | 18.7 |
+| nine2 | Admiral | 12 | 12 | 12 | 19.1 | 18.7 |
+| nine3 | Easy | 12 | 12 | 12 | 12.9 | 12.7 |
+| nine3 | Medium | 12 | 12 | 12 | 14.1 | 13.7 |
+| nine3 | Hard | 12 | 12 | 9 | 16.0 | 13.9 |
+| nine3 | Admiral | 12 | 8 | 9 | 14.3 | 14.9 |
+| nine4 | Easy | 12 | 12 | 12 | 9.4 | 9.7 |
+| nine4 | Medium | 12 | 11 | 12 | 13.6 | 13.5 |
+| nine4 | Hard | 12 | 12 | 12 | 19.9 | 16.2 |
+| nine4 | Admiral | 12 | 10 | 12 | 13.4 | 13.4 |
+| nine5 | Easy | 12 | 12 | 12 | 25.7 | 25.2 |
+| nine5 | Medium | 12 | 12 | 12 | 25.2 | 23.5 |
+| nine5 | Hard | 12 | 12 | 12 | 30.0 | 29.3 |
+| nine4two | Easy | 30 | 30 | 30 | 9.5 | 9.5 |
+| nine4two | Medium | 30 | 30 | 30 | 12.6 | 13.6 |
+| nine3 | Hard | 30 | 26 | 22 | 15.9 | 14.3 |
+| ten1 | Easy | 6 | 6 | 6 | 7.9 | 7.8 |
+| ten1 | Hard | 6 | 6 | 6 | 8.1 | 8.0 |
+| ten2 | Easy | 6 | 6 | 6 | 20.0 | 24.3 |
+| ten2 | Hard | 6 | 6 | 6 | 18.8 | 19.6 |
+| ten3 | Easy | 6 | 6 | 6 | 12.9 | 13.0 |
+| ten3 | Hard | 6 | 6 | 6 | 13.3 | 13.3 |
+| ten4 | Easy | 6 | 6 | 6 | 16.1 | 15.9 |
+| ten4 | Hard | 6 | 3 | 5 | 15.2 | 17.9 |
+| ten5 | Easy | 6 | 6 | 6 | 9.8 | 9.8 |
+| ten5 | Hard | 6 | 5 | 6 | 9.7 | 9.8 |
+| xi1 | Easy | 6 | 6 | 6 | 11.5 | 11.5 |
+| xi1 | Hard | 6 | 6 | 6 | 13.0 | 13.4 |
+| xi2 | Easy | 6 | 6 | 6 | 16.5 | 16.5 |
+| xi2 | Hard | 6 | 6 | 6 | 16.5 | 16.5 |
+| xi3 | Easy | 6 | 6 | 6 | 13.6 | 13.5 |
+| xi3 | Hard | 6 | 6 | 6 | 14.2 | 14.2 |
+| xi4 | Easy | 6 | 6 | 6 | 12.4 | 12.7 |
+| xi4 | Hard | 6 | 6 | 6 | 14.4 | 14.7 |
+| xi5 | Easy | 6 | 6 | 6 | 15.1 | 16.1 |
+| xi5 | Hard | 6 | 6 | 6 | 15.3 | 14.7 |
+| xii1 | Easy | 6 | 6 | 5 | 10.6 | 11.1 |
+| xii1 | Hard | 6 | 6 | 6 | 12.4 | 12.0 |
+| xii2 | Easy | 6 | 6 | 6 | 12.4 | 12.4 |
+| xii2 | Hard | 6 | 6 | 6 | 13.5 | 14.6 |
+| xii3 | Easy | 6 | 6 | 6 | 22.8 | 23.3 |
+| xii3 | Hard | 6 | 6 | 6 | 26.1 | 24.2 |
+| xii4 | Easy | 6 | 6 | 6 | 21.9 | 21.9 |
+| xii4 | Hard | 6 | 5 | 6 | 22.7 | 21.6 |
+| xii5 | Easy | 6 | 6 | 6 | 10.4 | 10.6 |
+| xii5 | Hard | 6 | 5 | 5 | 10.9 | 10.8 |
+| nine1two | Easy | 6 | 6 | 6 | 12.8 | 12.8 |
+| nine1two | Hard | 6 | 2 | 3 | 9.9 | 11.3 |
+| nine3two | Easy | 6 | 6 | 6 | 12.3 | 12.6 |
+| nine3two | Hard | 6 | 5 | 6 | 13.4 | 14.8 |
+| nine5two | Easy | 6 | 6 | 6 | 16.6 | 16.1 |
+| nine5two | Hard | 6 | 5 | 6 | 28.2 | 25.1 |
+
 ## Not reached, not proven
 
 - Sixty tanks still need about twice as long through a gap as they would in one perfect column: who comes from the side has to turn first.
