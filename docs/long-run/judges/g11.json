@@ -1,0 +1,86 @@
+{
+ "dry-dock": {
+  "near": 6,
+  "above": 7,
+  "idle": 2,
+  "move": 4,
+  "world": 4,
+  "shot": null,
+  "card": 8,
+  "worst": "Nothing lives on it: no crew, no chimney smoke, the crane stands still.",
+  "change": "Give the dock workers, chimney smoke and a crane that moves its hook.",
+  "broken": "is put up: the whole dock hangs above the water like one solid block; at night: windows give hardly any light on deck or water"
+ },
+ "stoker": {
+  "near": 7,
+  "above": 3,
+  "idle": 4,
+  "move": 4,
+  "world": 5,
+  "shot": 8,
+  "card": 8,
+  "worst": "From above they are a tiny dark smear, lost on brown ground.",
+  "change": "Make helmets and tanks brighter and bigger so they read from above.",
+  "broken": "starts; at night: a dead body lies inside the legs of the living men"
+ },
+ "ricochet": {
+  "near": 6,
+  "above": 7,
+  "idle": 2,
+  "move": 6,
+  "world": 5,
+  "shot": 4,
+  "card": 8,
+  "worst": "At rest it floats above the water like a frozen toy, without contact.",
+  "change": "Set the hull into the water with foam, ripples and slow rocking.",
+  "broken": "front, does nothing, on sand, on snow: hull hangs above the water at rest, with no waterline and hardly any shade; curve: spray is loose white balls, not joined to the foils"
+ },
+ "tunnel-gun": {
+  "near": 5,
+  "above": 6,
+  "idle": 2,
+  "move": 4,
+  "world": 5,
+  "shot": 6,
+  "card": 8,
+  "worst": "Smooth clay hill with toy trees; it looks like a cake, not rock.",
+  "change": "Give the hill real rock, rubble and grass that blends into the ground.",
+  "broken": "is put up: the whole hill with its trees drops from the sky; front: the tunnel is a flat glowing disc without depth; on snow: green hill and trees carry no snow"
+ },
+ "field-turret": {
+  "near": 5,
+  "above": 5,
+  "idle": 5,
+  "move": 5,
+  "world": 5,
+  "shot": 4,
+  "card": 7,
+  "worst": "It looks like a plastic toy: fat barrel, plain drums, few real parts.",
+  "change": "Give the drums visible cartridges, bolts and scratched metal, and thin the barrel.",
+  "broken": "4 s later: the workers stand in the gun barrel; shot, 0.05 s: tracers are thick white sticks; at night, from 205 m: the lamp beam starts away from the turret; on sand: a wreck lies inside its foot"
+ },
+ "gold-smelter": {
+  "near": 6,
+  "above": 7,
+  "idle": 2,
+  "move": 4,
+  "world": 4,
+  "shot": null,
+  "card": 8,
+  "worst": "A smelter without life: no smoke, no sparks, no workers, no glowing heat.",
+  "change": "Pour molten gold with sparks, smoke the chimney and light the yard.",
+  "broken": "at night: molten gold and windows throw no light on the yard; is put up: the whole works hangs in the air as one block; on snow: no snow on the roofs"
+ },
+ "strider": {
+  "near": 6,
+  "above": 8,
+  "idle": 2,
+  "move": 5,
+  "world": 6,
+  "shot": 5,
+  "card": 7,
+  "worst": "Legs are clean, smooth sticks without pistons, cables, dirt or weight.",
+  "change": "Give the legs pistons, cables and muddy feet that press into the ground.",
+  "broken": "in the menu: the front foot is cut off at the bottom edge; shot, 0.05 s: the bolt is a loose white stick, hardly joined to the gun"
+ }
+}
