@@ -36,7 +36,7 @@ public sealed partial class Alive : Node3D
     }
 
     /// <summary>What does not change of a type. It is looked up once: by name for each vehicle in every picture it cost a third of a millisecond in a battle of 300.</summary>
-    private sealed record Kind(float Half, float Middle, float HalfLong, float Wide, float Size, float Long, float Speed, bool Belts, Wheel[] Wheels, bool Looks, bool Turning, bool Tool, bool Gun, Pipe[] Pipes);
+    private sealed record Kind(float Half, float Middle, float HalfLong, float Wide, float Size, float Long, float Speed, float BeltLong, float BeltMiddle, Wheel[] Wheels, bool Looks, bool Turning, bool Tool, bool Gun, Pipe[] Pipes);
 
     private readonly Kind?[] _kinds;
     private Kind Of(UnitType type)
@@ -46,7 +46,8 @@ public sealed partial class Alive : Node3D
         Rolls? rolls = UnitModels.RollsOf(type);
         float size = UnitModels.SizeOf(type);
         bool belts = rolls is { Belts: true };
-        return _kinds[type.Index] = new Kind(mount.Half * 0.94f, (mount.Front + mount.Rear) / 2, (mount.Front - mount.Rear) / 2, belts ? rolls!.Wide * size : -1, size, UnitModels.LengthOf(type), type.Speed * Tide.TicksPerSecond / 1000f, belts, belts || rolls == null ? [] : rolls.Wheels,
+        (float first, float last) = belts ? (rolls!.Wheels.Min(w => w.Z - w.Radius), rolls.Wheels.Max(w => w.Z + w.Radius)) : (0, 0);
+        return _kinds[type.Index] = new Kind(mount.Half * 0.94f, (mount.Front + mount.Rear) / 2, (mount.Front - mount.Rear) / 2, belts ? rolls!.Wide * size : -1, size, UnitModels.LengthOf(type), type.Speed * Tide.TicksPerSecond / 1000f, (last - first) / 2 * size, ((last + first) / 2 * size) - (mount.Front + mount.Rear) / 2, belts || rolls == null ? [] : rolls.Wheels,
             UnitModels.LooksOf(type) != null, UnitModels.Turning(type), UnitModels.HasTool(type), UnitModels.TurnsItsGun(type), UnitModels.PipesOf(type));
     }
 
@@ -197,7 +198,7 @@ public sealed partial class Alive : Node3D
         float size = kind.Size, off = place.Y - ground, dark = Math.Clamp(1 - off * 0.35f, 0, 1) * Mathf.SmoothStep(420, 330, away), soft = 0.55f + 0.4f * Math.Max(0, off);
         if (dark <= 0) return;
         Vector3 middle = place + turn * new Vector3(0, 0.02f - off, kind.Middle);
-        _under.Put(new Transform3D(turn, middle), new Color(kind.Half, kind.HalfLong, kind.Wide, 0.42f * size), new Color(dark, soft, 0, 0));
+        _under.Put(new Transform3D(turn, middle), new Color(kind.Half, kind.HalfLong, kind.Wide, 0.42f * size), new Color(dark, soft, kind.BeltLong, kind.BeltMiddle));
         if (away > 150) return;
         foreach (Wheel wheel in kind.Wheels)
             for (int side = -1; side <= 1; side += 2)

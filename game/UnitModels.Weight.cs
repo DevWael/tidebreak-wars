@@ -306,7 +306,8 @@ public partial class UnitModels
         // From the usual height it is drawn stronger, or nobody would see it, and at the end it fades out.
         float seen = Mathf.SmoothStep(WeightEnds, WeightEnds * 0.75f, away) * (1 + 1.1f * Mathf.SmoothStep(40, 190, away));
         if (seen <= 0) { it.Pitch = it.Roll = it.Heave = 0; _drawn = default; _bend = 0; it.Drawn = default; return new Transform3D(turn, place); }
-        (_drawn.Pitch, _drawn.Roll, _drawn.Heave) = (Math.Clamp(it.Pitch * seen, -0.2f, 0.2f), Math.Clamp(it.Roll * seen, -0.2f, 0.2f), Math.Clamp(it.Heave * seen, -0.10f, 0.12f));
+        float most = Math.Min(0.2f, 0.095f * seen); // farther, and the belts would come through the fenders. From far away nobody sees that
+        (_drawn.Pitch, _drawn.Roll, _drawn.Heave) = (Math.Clamp(it.Pitch * seen, -most, most), Math.Clamp(it.Roll * seen, -most, most), Math.Clamp(it.Heave * seen, -0.10f, 0.12f));
         _bend = it.Bend;
         Trembles(unit);
         float push = Math.Min(seen, 1.5f);
