@@ -81,6 +81,7 @@ public partial class Main : Node
         else if (arguments.Any(a => a.StartsWith("--photos="))) AddChild(new PhotoStrip(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--twelve=")) is { } twelve) AddChild(new Twelve(this, twelve[9..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--under=")) is { } under) AddChild(new UnderLook(this, under[8..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--sea-look=")) is { } seaLook) AddChild(new SeaLook(this, seaLook[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--great=")) is { } great) AddChild(new GreatRow(this, great[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--hits=")) is { } hits) AddChild(new HitsRow(this, hits[7..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
@@ -113,6 +114,7 @@ public partial class Main : Node
             Beside.Quit(GetTree(), wrong.Count);
         }
         else if (arguments.FirstOrDefault(a => a.StartsWith("--lifemap=")) is { } life) Beside.Quit(GetTree(), LifeMapCheck.Run(life[10..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--landmap=")) is { } sown) Beside.Quit(GetTree(), LandMapCheck.Run(sown[10..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--daily=")) is { } days) Beside.Quit(GetTree(), DailyCheck.Run(days[8..]));
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));

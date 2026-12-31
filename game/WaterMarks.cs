@@ -39,7 +39,7 @@ public sealed partial class WaterMarks : Node3D
     {
         (_terrain, _effects) = (terrain, effects);
         terrain.Teach(_paint);
-        _paint.Tell("waves", terrain.SeaPaint.GetShaderParameter(Telling.Name("waves")));
+        _paint.Tell("waves", GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
         _paint.Tell("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
         _paint.Tell("lumps_map", Effects.LumpsMap);
         _fire.Tell("blaze_map", Effects.BlazeMap);
