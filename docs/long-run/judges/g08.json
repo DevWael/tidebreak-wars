@@ -1,0 +1,122 @@
+{
+ "simurgh": {
+  "near": 7,
+  "above": 8,
+  "idle": 7,
+  "move": 6,
+  "world": 5,
+  "shot": 5,
+  "card": 7,
+  "worst": "The black box on its back looks like a plain stuck-on block.",
+  "change": "Shape the back box into the body with panels, rivets and worn gold.",
+  "broken": "front, 15 m: small birds cut through the big wings; shot, 0.05 s: small bird sits inside the target tank"
+ },
+ "fort-gun": {
+  "near": 3,
+  "above": 5,
+  "idle": 0,
+  "move": 3,
+  "world": 3,
+  "shot": 6,
+  "card": 7,
+  "worst": "It looks like a plastic toy: thick, flat colours and nothing moves.",
+  "change": "Add a crew and give the carriage real wood, iron bands and dirt.",
+  "broken": "is put up: only a loose shade on the grass, no gun; front, 15 m: wheels are crude lumps with few corners"
+ },
+ "grenadiers": {
+  "near": 5,
+  "above": 3,
+  "idle": 3,
+  "move": 4,
+  "world": 4,
+  "shot": 7,
+  "card": 7,
+  "worst": "From above they are a tiny pale clump; no rocket tube can be read.",
+  "change": "Make men and tubes bigger, and spread the three men further apart.",
+  "broken": "behind, 15 m: the raised arm ends in an open white sleeve with a loose grey piece; front, 15 m: rocket covers the face"
+ },
+ "icebreaker": {
+  "near": 5,
+  "above": 7,
+  "idle": 1,
+  "move": 3,
+  "world": 4,
+  "shot": 7,
+  "card": 8,
+  "worst": "It stands dead: no crew, no funnel smoke, no change after four seconds.",
+  "change": "Let the funnel smoke, the tanks steam and a sailor walk the deck.",
+  "broken": "front, 15 m: pipe from the tank ends in the air above the deck; shot, 0.13 s: gun sits low behind the bow and fires through it"
+ },
+ "hornets": {
+  "near": 5,
+  "above": 6,
+  "idle": 3,
+  "move": 7,
+  "world": 4,
+  "shot": 7,
+  "card": 6,
+  "worst": "Smooth plastic bodies with hardly any panels, bolts, glass or worn metal.",
+  "change": "Cut panels, rivets and vents into the bodies and make wings blur.",
+  "broken": "shot, 0.05 s: the missile is nearly as big as the hornet and leaves from its back, not from a visible launcher"
+ },
+ "humpback": {
+  "near": 7,
+  "above": 8,
+  "idle": 4,
+  "move": 5,
+  "world": 4,
+  "shot": null,
+  "card": 8,
+  "worst": "It hangs over grass, sand and snow and stirs up nothing.",
+  "change": "Blow dust, grass and snow outward under the rotor when it hovers low.",
+  "broken": "front, 15 m: main wheels seem to hang under the hull with no clear struts"
+ },
+ "refractor": {
+  "near": 5,
+  "above": 6,
+  "idle": 1,
+  "move": 4,
+  "world": 4,
+  "shot": 7,
+  "card": 7,
+  "worst": "The prism is flat cyan with painted stripes, not glass, and never moves.",
+  "change": "Make the prism real glass with inner light that turns and glows at night.",
+  "broken": "starts: the body tips up and the wheels stand loose below it; in the menu: the nose is cut off at the right edge"
+ },
+ "night-net": {
+  "near": 5,
+  "above": 7,
+  "idle": 2,
+  "move": 6,
+  "world": 3,
+  "shot": 3,
+  "card": 7,
+  "worst": "The hull lies on the water like a cutout, without foam or reflection.",
+  "change": "Put foam, a wet line and a mirror image where hull meets water.",
+  "broken": "front, 15 m: the bow edge seems to hover on the water with no waterline; shot, 0.05 s to 0.27 s: nothing is seen leaving the ship"
+ },
+ "blizzard": {
+  "near": 7,
+  "above": 6,
+  "idle": 6,
+  "move": 7,
+  "world": 4,
+  "shot": 3,
+  "card": 8,
+  "worst": "The attack is one plain red bomb; no frost and no hit are seen.",
+  "change": "Drop icy bombs from open bay doors with a trail of frost and mist.",
+  "broken": "shot, 0.05 s: the bomb appears over the top of the wing, not from the belly; front, 15 m: wing tips are cut off by the picture"
+ },
+ "hammerhead": {
+  "near": 6,
+  "above": 7,
+  "idle": 5,
+  "move": 6,
+  "world": 6,
+  "shot": 5,
+  "card": 7,
+  "worst": "Rockets rise from behind the rotor, not from the pods with yellow tips.",
+  "change": "Fire the rockets from the hammer pods, with flash and smoke there.",
+  "broken": "shot, 0.05 s: the rocket trail starts at the rotor and body, not at the pods; in the menu: right pod is cut off at the edge"
+ }
+}

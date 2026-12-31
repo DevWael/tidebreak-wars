@@ -1,0 +1,122 @@
+{
+ "lenj": {
+  "near": 7,
+  "above": 7,
+  "idle": 3,
+  "move": 5,
+  "world": 5,
+  "shot": 6,
+  "card": 7,
+  "worst": "No crew on deck; the ship looks empty and the sails hang stiff.",
+  "change": "Put a moving crew on deck and let the sails fill and flap.",
+  "broken": "front, 15 m / on sand: hull sits on the water with no foam or waterline; half broken: no damage to see"
+ },
+ "blade-dancer": {
+  "near": 6,
+  "above": 3,
+  "idle": 2,
+  "move": 4,
+  "world": 4,
+  "shot": 5,
+  "card": 7,
+  "worst": "From above only a few white pixels; nobody knows who it is.",
+  "change": "Make the cape and plume bigger so blue shows from above.",
+  "broken": "shot, 0.05 s to 0.5 s: glowing bar and sparks float over the tank roof, far from the sword; from 205 m: figure breaks into loose white pixels"
+ },
+ "sappers": {
+  "near": 7,
+  "above": 3,
+  "idle": 3,
+  "move": 4,
+  "world": 4,
+  "shot": null,
+  "card": 8,
+  "worst": "From above they are two tiny dark dots without shape or role.",
+  "change": "Make helmets and brass tanks bigger and brighter so they read from above.",
+  "broken": "falls, 0.4 s: front man sinks into the ground, his legs are gone; at night: standing men have hardly any shade"
+ },
+ "comet": {
+  "near": 7,
+  "above": 7,
+  "idle": 6,
+  "move": 7,
+  "world": 6,
+  "shot": 4,
+  "card": 8,
+  "worst": "The missile leaves sideways and is gone at once; the shot tells nothing.",
+  "change": "Fire the missile forward from the wing with a long smoke trail.",
+  "broken": "at night: green lamp glow floats in the air away from the wing tip; shot, 0.05 s: missile flies sideways from the body, not from the wing racks"
+ },
+ "field-hospital": {
+  "near": 4,
+  "above": 6,
+  "idle": 1,
+  "move": 5,
+  "world": 3,
+  "shot": null,
+  "card": 6,
+  "worst": "Bare toy dome; no red cross, no people, nothing says hospital up close.",
+  "change": "Add a big red cross, stretchers, nurses and a waving flag at the door.",
+  "broken": "is put up: whole finished building hangs in the sky; behind, 15 m: square dark blocks on roof and wall; on snow: no snow on the roof; at night: lamps throw no light on the ground"
+ },
+ "falcon-loft": {
+  "near": 6,
+  "above": 6,
+  "idle": 3,
+  "move": 5,
+  "world": 5,
+  "shot": 5,
+  "card": 8,
+  "worst": "The big bird is stiff and blocky; it never moves in rest.",
+  "change": "Let the falcon turn its head, beat its wings and land.",
+  "broken": "is put up: whole finished tower hangs in the sky; on snow: no snow on tower or bird; at night: the light beam starts at the wall without a lamp"
+ },
+ "engineers": {
+  "near": 6,
+  "above": 3,
+  "idle": 4,
+  "move": 4,
+  "world": 4,
+  "shot": null,
+  "card": 8,
+  "worst": "From above only two tiny blue specks; clothes are far too clean.",
+  "change": "Make helmets and tool boxes bigger and brighter so they read from above.",
+  "broken": "at night: lamps on the poles glow but light neither the men nor the ground"
+ },
+ "storm-coil": {
+  "near": 6,
+  "above": 8,
+  "idle": 5,
+  "move": 5,
+  "world": 5,
+  "shot": 7,
+  "card": 7,
+  "worst": "Yellow coil is smooth plastic without copper, wear or burn marks.",
+  "change": "Make the coil worn copper with burn marks, cables and insulators.",
+  "broken": "is put up: whole finished tower hangs in the sky; in the menu: claw tips touch the top edge; on snow: no snow on the roof; at night: orb throws no violet light around"
+ },
+ "oil-rig": {
+  "near": 5,
+  "above": 8,
+  "idle": 2,
+  "move": 5,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "The flame is a solid yellow cone, like a plastic bulb.",
+  "change": "Replace the flame cone with real flickering fire and black smoke.",
+  "broken": "front, 15 m: flame is a hard solid cone; is put up: whole finished rig hangs in the air with its flame lit; at night: flame barely lights deck or ground; front, behind, does nothing: tower top cut off"
+ },
+ "sea-tigers": {
+  "near": 4,
+  "above": 5,
+  "idle": 3,
+  "move": 3,
+  "world": 3,
+  "shot": 7,
+  "card": 7,
+  "worst": "The soldiers are faceless dark pegs without arms, legs or guns.",
+  "change": "Replace the peg soldiers with real men who hold rifles and look around.",
+  "broken": "front and behind, 15 m: soldiers are pegs; starts, curve, on sand: boat glides on land without skirt, wheels or dust; at night: windows and engines light nothing around"
+ }
+}

@@ -140,11 +140,13 @@ public sealed class Trails
 
     /// <summary>The ground around a building is trodden bare. It is painted once and stays, so it costs nothing afterwards. Call it for each building after a tick.</summary>
     /// <param name="wide">In m, as it stands.</param>
-    public void Wear(int unit, Vector3 place, float wide, float deep)
+    /// <returns>Whether it was not there before.</returns>
+    public bool Wear(int unit, Vector3 place, float wide, float deep)
     {
-        if (_built[unit] == place) return;
+        if (_built[unit] == place) return false;
         _built[unit] = place;
         _said.Add(new Work(What.Wear, new(place.X, place.Z), new(wide / 2, deep / 2), 7 + 0.28f * Math.Min(wide, deep), 0, 255));
+        return true;
     }
 
     private void PaintWear(Vector2 place, Vector2 half, float reach, int strength)
@@ -162,7 +164,9 @@ public sealed class Trails
     /// <summary>Call for each living unit after a tick, then Fade once.</summary>
     /// <param name="speed">Of this type of unit, in mm for each tick.</param>
     /// <param name="reach">Half its length, in m: a small boat draws a small wake.</param>
-    public void Follow(int unit, Mover kind, int speed, Vector3 place, float heading, float level, float reach = 11.5f, bool under = false, Sailing.Hull hull = default)
+    /// <param name="apart">How far its wheels or belts are from its middle, in m, and how broad the track of each is: half of it.</param>
+    /// <param name="rolls">It drives where there is no water, although it swims.</param>
+    public void Follow(int unit, Mover kind, int speed, Vector3 place, float heading, float level, float reach = 11.5f, bool under = false, Sailing.Hull hull = default, float apart = 2.1f, float broad = 0.8f, bool rolls = false)
     {
         Vector3 before = _last[unit];
         _last[unit] = place;
@@ -174,17 +178,17 @@ public sealed class Trails
         // A ship that only turns on the spot makes little foam; at full speed the streaks are thick and stay long.
         float pace = Math.Clamp(way / (speed * 0.0008f), 0, 1);
         bool floats = kind != Mover.Tank && place.Y <= level + 0.3f && place.Y >= level - 1.6f;
-        if (kind == Mover.Tank)
+        if (kind == Mover.Tank || rolls && !floats)
         {
             bool wades = place.Y < level - 0.05f;
-            foreach (float edge in (ReadOnlySpan<float>)[-2.1f, 2.1f]) Line(from + side * edge, to + side * edge, wades ? 0.9f : 0.8f, wades ? 1 : 0, wades ? 150 : 255);
+            foreach (float edge in (ReadOnlySpan<float>)[-apart, apart]) Line(from + side * edge, to + side * edge, wades ? 0.9f : broad, wades ? 1 : 0, wades ? 150 : 255);
         }
         else if (under) Line(from, to, 0.6f, 1, (int)(130 * pace)); // only its tower cuts the water
         else if (floats && kind == Mover.Ship)
         {
             // Boiling water behind the stern, as wide as this hull. The bow wave moves with the ship: Sailing.cs.
             float wide = hull.Wide > 0 ? hull.Wide : reach * 0.27f, stern = hull.Wide > 0 ? -hull.Stern : reach, size = Math.Clamp(wide / 3.4f, 0.45f, 1.3f);
-            foreach (float edge in (ReadOnlySpan<float>)[-0.62f, 0, 0.62f]) Line(from + side * edge * wide + back * stern, to + side * edge * wide + back * stern, (edge == 0 ? 1.4f : 1.1f) * size, 1, (int)((edge == 0 ? 215 : 165) * pace));
+            foreach (float edge in (ReadOnlySpan<float>)[-0.62f, 0, 0.62f]) Line(from + side * edge * wide + back * stern, to + side * edge * wide + back * stern, (edge == 0 ? 2.4f : 1.9f) * size, 1, (int)((edge == 0 ? 215 : 165) * pace));
         }
         else if (floats) foreach (float edge in (ReadOnlySpan<float>)[-1.6f, 0, 1.6f]) Line(from + side * edge + back * 3, to + side * edge + back * 3, 0.8f, 1, (int)(235 * pace));
         else Line(from, to, 1.5f, 0, 55); // a hovercraft only ruffles the sand
@@ -253,7 +257,7 @@ public sealed class Trails
             {
                 int track = marks[at * 2], foam = marks[at * 2 + 1], rest = worn?[at] ?? 0;
                 if (track > rest) marks[at * 2] = (byte)Math.Max(rest, track - (depth[at] < water ? 14 : 1));
-                if (foam > 0) marks[at * 2 + 1] = (byte)Math.Max(0, foam - 2 - foam / 22);
+                if (foam > 0) marks[at * 2 + 1] = (byte)Math.Max(0, foam - 1 - foam / 34);
                 left |= marks[at * 2] > rest || marks[at * 2 + 1] > 0;
             }
             _alive[square] = left;
