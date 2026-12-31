@@ -26,7 +26,7 @@ public partial class Battle
         if (high && _wasHigh == false) (_swell, _moment) = (0, Moment);
         _wasHigh = high;
         _swell = Math.Min(1, _swell + delta / 1.2f);
-        if (_moment > 0)
+        if (_moment > 0 && _ringDraw.Visible) // not in a picture without rings
         {
             // The moment itself: one line grows around all own warships, as far as they reach from now on, and fades.
             _moment -= delta;
