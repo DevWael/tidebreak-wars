@@ -68,6 +68,7 @@ public static partial class Ahead
             main.AddChild(_view = View(main.GetViewport()));
             _view.AddChild(_hidden = new Node3D { Visible = false });
             GroundPages.Prepare();
+            GroundLight.Prepare();
         }
         if (++_pause % Between != 0) return true;
         if (_things.TryDequeue(out Func<Node>? thing))

@@ -171,7 +171,17 @@ public sealed partial class GroundPages : Node
 
     private int _least, _most;
 
+    /// <summary>ms of the processor for the last picture, without the painting itself.</summary>
+    public double Cost { get; private set; }
+
     private void Look()
+    {
+        long from = System.Diagnostics.Stopwatch.GetTimestamp();
+        Choose();
+        Cost = System.Diagnostics.Stopwatch.GetElapsedTime(from).TotalMilliseconds;
+    }
+
+    private void Choose()
     {
         bool can = _card != null && !_never && !_terrain.Dived && GetViewport().GetCamera3D() is { } eye && Watch(eye);
         if (can == Works) return;
