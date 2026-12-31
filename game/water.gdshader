@@ -41,8 +41,8 @@ const vec2 LEFT_OF = vec2(0.906, 0.423), RIGHT_OF = vec2(0.940, -0.342);
 vec2 turned(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
 
 // How the water leans in a square of this size. frame: which moment of the 64. One look has this moment and the next one.
-vec2 leans(vec2 at, vec2 way, float size, float frame) {
-	vec4 both = (texture(sea_waves, vec3(vec2(dot(at, way), dot(at, vec2(-way.y, way.x))) / size, mod(floor(frame), 64.0)), SHARP) - 0.5) * 8.0;
+vec2 leans(vec2 at, vec2 way, float size, float frame, float soft) {
+	vec4 both = (texture(sea_waves, vec3(vec2(dot(at, way), dot(at, vec2(-way.y, way.x))) / size, mod(floor(frame), 64.0)), soft) - 0.5) * 8.0;
 	return turned(mix(both.rg, both.ba, fract(frame)), way);
 }
 
@@ -75,7 +75,7 @@ void fragment() {
 	vec3 threads_far = full ? texture(sea_foam, uv.yx / 71.0 + vec2(0.31, flow * 0.0012), SHARP).rgb : vec3(0.5);
 	float patches = threads_far.b;
 	float strong = swell.y * (1.0 + 0.6 * weather.w), high = (0.30 + 1.15 * strong) * (0.75 + 0.5 * uneven), steep = smoothstep(4.5, 0.8, depth);
-	float slope = mix(-sin(tongue.y * 6.2832), 1.05 * exp(-11.0 * (1.0 - tongue.y)) - 0.40 * exp(-3.0 * tongue.y) * smoothstep(0.0, 0.06, tongue.y), steep);
+	float slope = mix(-sin(tongue.y * 6.2832), 1.05 * exp(-11.0 * (1.0 - tongue.y)) * smoothstep(1.0, 0.95, tongue.y) - 0.40 * exp(-3.0 * tongue.y) * smoothstep(0.0, 0.06, tongue.y), steep);
 
 	float open = smoothstep(0.02, 0.45, swell.y), wind = 0.55 + 0.45 * open + 0.75 * weather.w;
 	vec2 across_way = vec2(-run_way.y, run_way.x), in_big = vec2(dot(uv, run_way), dot(uv, across_way)) / BIG;
@@ -83,11 +83,11 @@ void fragment() {
 	vec4 tops = texture(sea_crests, vec3(in_big, mod(floor(frame), 64.0)), SHARP);
 	float top = (mix(tops.r, tops.g, fract(frame)) - 0.5) * 7.0, folded = mix(tops.b, tops.a, fract(frame)); // how high the waves of the wind stand here, about -2 to 3, and where they fold over
 	float large = smoothstep(0.6, 3.5, depth) * open;
-	vec2 lean = leans(uv, run_way, BIG, frame) * (0.055 + 0.055 * weather.w) * large * wind;
+	vec2 lean = leans(uv, run_way, BIG, frame, 0.0) * (0.055 + 0.055 * weather.w) * large * wind, slow_lean = lean; // foam follows only the large waves: the small ones would make it tremble
 	if (full) {
-		float near = smoothstep(-460.0, -90.0, VERTEX.z);
-		lean += leans(uv + 17.0, turned(run_way, LEFT_OF), MIDDLE, flow * 10.8) * mix(0.020, 0.075, calm) * wind;
-		lean += leans(uv + 5.0, turned(run_way, RIGHT_OF), SMALL, flow * 25.0) * mix(0.035, 0.095, calm) * (0.25 + 0.75 * near) * wind;
+		float near = smoothstep(-300.0, -70.0, VERTEX.z);
+		lean += leans(uv + 17.0, turned(run_way, LEFT_OF), MIDDLE, flow * 8.5, mix(0.9, -0.2, near)) * mix(0.020, 0.075, calm) * wind;
+		lean += leans(uv + 5.0, turned(run_way, RIGHT_OF), SMALL, flow * 15.0, mix(1.2, -0.2, near)) * mix(0.035, 0.095, calm) * (0.25 + 0.75 * near) * wind;
 	}
 	lean += runs * slope * strong * mix(0.16, 0.38, steep) * smoothstep(0.05, 0.6, depth);
 	// While the sea rises, rollers run in over the flats. Each follows a line of equal depth, so it bends around every bank and into every
@@ -137,7 +137,7 @@ void fragment() {
 
 	// Foam: lace along the shore that comes and goes, waves rolling in, whitecaps far out, and what ships leave behind.
 	// What the pattern lies on is pushed to and fro by the waves.
-	vec2 drifting = uv + lean * 1.3 + runs * strong * 0.8 * sin(6.2832 * tongue.y);
+	vec2 drifting = uv + slow_lean * 3.0 + runs * strong * 0.8 * sin(6.2832 * tongue.y);
 	vec3 threads_near = texture(sea_foam, drifting / 17.0, SHARP).rgb;
 	float bubbles = threads_near.r, lace = full ? threads_far.r : bubbles, grain = 0.60 * bubbles + 0.40 * lace, threads = grain;
 	float shore = depth / max(shape.g, 0.012), beach = low / max(shape.g, 0.012); // distance to the edge of the water in m, now and on average
@@ -192,7 +192,7 @@ void fragment() {
 	colour = mix(colour, (vec3(0.045, 0.27, 0.27) + 0.3 * colour) * mix(vec3(1.0), tint, 0.7) * (1.0 - 0.75 * night.x), 0.40 * churned * (0.6 + 0.4 * grain) * (1.0 - 0.8 * weather_falls.z));
 	// Thin at its edge and thick where there is much of it, with a side in the light and a grey one: so it lies on the water and is no paint.
 	float most = max(max(much, horses), trail_here.g), heap = smoothstep(0.0, 0.50, grain - 1.0 + most), thick = smoothstep(0.25, 1.0, foam) * mix(0.35, 1.0, heap);
-	float lump = clamp((threads_near.g - 0.5) * 0.5 + (bubbles - lace) * 0.35 + 1.2 * (lean.x + lean.y), -0.35, 0.30);
+	float lump = clamp((threads_near.g - 0.5) * 0.5 + (bubbles - lace) * 0.35 + 1.2 * (slow_lean.x + slow_lean.y), -0.35, 0.30);
 
 	// Water that turns back into land at Ebb.
 	float stripe = smoothstep(0.55, 0.60, fract((place.x + place.z) / 7.0)) * preview * step(-1.2, shape.r) * inside;
@@ -238,8 +238,8 @@ void fragment() {
 	}
 	vec3 half_way = normalize(glitter.xyz - way);
 	float path = max(dot(normalize(vec3(lean.x * 0.75, 1.0, lean.y * 0.75)), half_way), 0.0);
-	float point_of = pow(path, 1400.0); // with HDR the heart of a spark is as bright as the screen can be, and no spark gets larger
-	float spark = (0.050 * pow(path, 50.0) + 0.45 * point_of * smoothstep(0.35, 0.9, bubbles) * (1.0 + 12.0 * over_white * step(400.0, VIEWPORT_SIZE.x) * point_of * point_of)) * glitter.w * sun;
+	float point_of = pow(path, 700.0); // with HDR the heart of a spark is as bright as the screen can be, and no spark gets larger
+	float spark = (0.050 * pow(path, 50.0) + 0.32 * point_of * smoothstep(0.35, 0.9, bubbles) * (1.0 + 12.0 * over_white * step(400.0, VIEWPORT_SIZE.x) * point_of * point_of)) * glitter.w * sun;
 
 	colour = mix(mix(colour, mix(vec3(0.40, 0.58, 0.60), vec3(0.76, 0.82, 0.83), thick) * (0.84 + lump), foam * mix(0.65, 1.0, thick)), ice, iced) * dim * sun;
 	foam = max(foam, iced);
