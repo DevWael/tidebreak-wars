@@ -11,34 +11,37 @@ namespace TidebreakWars.Game;
 public sealed partial class PowerBar(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.1;
-    /// <summary>The steel for it, and by how much the panel is wider for it.</summary>
-    public const float Wide = 24, Wider = 10, Out = 6, Middle = 15.5f;
+    /// <summary>The housing, the point outside of it, and all of it: as in power_bar.gdshader.</summary>
+    private const float House = 21, Point = 7, Whole = Point + House + 1;
+    /// <summary>By how much the panel is wider for it. The housing stands out over its edge a little; at the edge of the screen it cannot.</summary>
+    public static float Wider => Language.Rtl ? Most : 10;
+    public const float Most = 14;
     private const int Plant = 60; // the largest plant always has room above
-
-    // DRAFTS
-    public static int Form = int.TryParse(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--power-form="))?[13..], out int form) ? form : 1; // no text
 
     private readonly ShaderMaterial _paint = new() { Shader = GD.Load<Shader>("res://power_bar.gdshader") };
     private readonly ColorRect _bar = new() { MouseFilter = MouseFilterEnum.Ignore };
-    private float _made, _used, _madeThen, _usedThen, _gone, _pale, _near, _low, _dark, _scale = 100;
+    private float _made, _used, _madeThen, _usedThen, _gone, _madeWork, _usedWork, _near, _low, _dark, _scale = 100;
     private bool _begun;
 
     /// <summary>Whether there is a bar: in every match with bases that one plays.</summary>
     public static bool In(Battle battle) => battle.Base != null && battle.Replay == null;
 
-    /// <summary>Where it stands. It has one length on every page, so that the eye learns it.</summary>
+    /// <summary>Where it stands: from the money down to the second row of cards. It has one length on every page, so that the eye learns it.</summary>
     public Rect2 Box
     {
         get
         {
-            Rect2 frame = Hud.MapFrame, money = Hud.Part<ResourcePanel>().Frame;
-            float x = Language.Rtl ? frame.End.X + Out - Wide : frame.Position.X - Out, top = Form == 1 ? money.Position.Y + 6 : 8, foot = Form == 2 ? frame.End.Y - 4 : Foot - 10;
-            return new Rect2(x, top, Wide, foot - top);
+            Rect2 cards = Hud.Part<ResourcePanel>().Frame;
+            float top = cards.Position.Y + 2;
+            return new Rect2(Language.Rtl ? cards.End.X - 7 : cards.Position.X + 7 - House, top, House, Foot - 6 - top);
         }
     }
 
-    /// <summary>The steel goes at least so far: down to the second row of cards.</summary>
-    public float Foot => Form == 2 ? 0 : Math.Min(Size.Y, Hud.Part<ResourcePanel>().Frame.End.Y + 380);
+    /// <summary>The same with the point outside of it.</summary>
+    public Rect2 Reach => Box is var box ? new Rect2(box.Position.X - (Language.Rtl ? 1 : Point), box.Position.Y, Whole, box.Size.Y) : default;
+
+    /// <summary>The steel goes at least so far.</summary>
+    public float Foot => Math.Min(Size.Y, Hud.Part<ResourcePanel>().Frame.End.Y + 380);
 
     public override void _Ready()
     {
@@ -57,6 +60,15 @@ public sealed partial class PowerBar(Hud hud) : HudPart(hud)
         base._Process(delta);
         using Spent.Block _ = Spent.Of(Spent.Part.Panels);
         using Spent.Panel longest = Spent.OfPanel(this);
+        Move(delta);
+    }
+
+    /// <summary>For the self-test.</summary>
+    internal bool IsSeen => _bar.IsVisibleInTree();
+
+    /// <summary>One picture further.</summary>
+    internal void Move(double delta)
+    {
         bool there = In(Battle) && !Battle.HudHidden;
         if (_bar.Visible != there) _bar.Visible = there;
         if (!there) return;
@@ -65,6 +77,8 @@ public sealed partial class PowerBar(Hud hud) : HudPart(hud)
         if (at < 0) at = Battle.Placing;
         bool counted = false;
         foreach (JobView job in own.Jobs) { Count(job.Type); counted |= job.Type == at; }
+        int madeWork = own.PowerMade + more, usedWork = own.PowerUsed + less;
+        if (counted) (madeWork, usedWork) = (own.PowerMade, own.PowerUsed); // the mouse shows it already
         if (at >= 0 && !counted) Count(at);
         Shown = (own.PowerMade, own.PowerUsed, own.PowerMade + more, own.PowerUsed + less);
 
@@ -74,15 +88,21 @@ public sealed partial class PowerBar(Hud hud) : HudPart(hud)
         _begun = true;
         To(ref _scale, scale);
         To(ref _made, own.PowerMade); To(ref _used, own.PowerUsed); To(ref _madeThen, Shown.MadeThen); To(ref _usedThen, Shown.UsedThen); To(ref _gone, own.PowerGone);
-        To(ref _pale, at >= 0 ? 0.95f : 0.5f, 0.01f); To(ref _near, near ? 1 : 0, 0.01f); To(ref _low, low ? 1 : 0, 0.01f); To(ref _dark, own.DarkFor > 0 ? 1 : 0, 0.01f);
-        Rect2 box = Box;
+        To(ref _madeWork, madeWork); To(ref _usedWork, usedWork); To(ref _near, near ? 1 : 0, 0.01f); To(ref _low, low ? 1 : 0, 0.01f); To(ref _dark, own.DarkFor > 0 ? 1 : 0, 0.01f);
+        Rect2 box = Reach;
         if (_bar.Position != box.Position) _bar.Position = box.Position;
         if (_bar.Size != box.Size) _bar.Size = box.Size;
-        _paint.Tell("size", box.Size); _paint.Tell("form", Form); _paint.Tell("fine", GetViewport().GetScreenTransform().Scale.X); _paint.Tell("turned", Language.Rtl ? 1f : 0f);
-        _paint.Tell("made", _made / _scale); _paint.Tell("used", Math.Min(1, _used / _scale)); _paint.Tell("made_then", _madeThen / _scale); _paint.Tell("used_then", Math.Min(1, _usedThen / _scale)); _paint.Tell("gone", _gone / _scale);
-        _paint.Tell("pale", _pale); _paint.Tell("near", _near); _paint.Tell("low", _low); _paint.Tell("dark", _dark); _paint.Tell("back", 1 - Math.Min(1, own.DarkFor / (float)Match.DarkTicks)); _paint.Tell("beat", 0.5f + 0.5f * Mathf.Sin((float)Hud.Clock * 3.6f));
-        _paint.Tell("step_", (scale <= 200 ? 25 : scale <= 600 ? 50 : scale <= 1600 ? 200 : 800) / _scale);
+        // However little is missing, one sees it: the light stands clearly above the mark.
+        float least = _low * (_made / _scale + 32 / box.Size.Y);
+        Tell("size", box.Size); Tell("fine", GetViewport().GetScreenTransform().Scale.X); Tell("turned", Language.Rtl ? 1f : 0f);
+        Share("made", _made); Share("made_work", _madeWork); Share("made_then", _madeThen); Share("gone", _gone);
+        Tell("used", Math.Clamp(_used / _scale, least, 1)); Tell("used_work", Math.Clamp(_usedWork / _scale, least, 1)); Tell("used_then", Math.Clamp(_usedThen / _scale, least, 1));
+        Tell("near", _near); Tell("low", _low); Tell("dark", _dark); Tell("back", 1 - Math.Min(1, own.DarkFor / (float)Match.DarkTicks));
+        Tell("beat", 0.5f + 0.5f * Mathf.Sin((float)Hud.Clock * 3.6f));
+        Tell("step_", (scale <= 200 ? 25 : scale <= 600 ? 50 : scale <= 1600 ? 200 : 800) / _scale);
 
+        void Share(string what, float power) => Tell(what, Math.Min(1, power / _scale));
+        void Tell(string what, Variant value) => _paint.Tell(what, value);
         void Count(int type) { int power = Battle.Match.World.Types[type].Power; if (power > 0) more += power; else less -= power; }
         void To(ref float now, float goal, float close = 0.05f) => now = Math.Abs(goal - now) < close ? goal : Mathf.Lerp(now, goal, go);
     }
@@ -100,7 +120,6 @@ public sealed partial class PowerBar(Hud hud) : HudPart(hud)
         if (!In(Battle)) return;
         Rect2 box = Box;
         Area(box);
-        if (Form != 2) Icon(this, "ability", new Vector2(Language.Rtl ? box.Position.X + Wide - Middle : box.Position.X + Middle, box.Position.Y + 6), 14, Battle.Base!.LowPower ? Bad : Quiet);
         Button(box, _ => { }, Hud.Part<ResourcePanel>().OfPower(Battle.Base!));
     }
 }

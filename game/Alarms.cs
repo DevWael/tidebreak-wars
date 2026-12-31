@@ -129,8 +129,8 @@ public sealed partial class SteelConsole(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.1;
     /// <summary>What the small map and the cards have, and with the bar of the power beside them.</summary>
-    public const float Inner = 344, Wide = Inner + PowerBar.Wider;
-    public static float Of(Battle battle) => PowerBar.In(battle) ? Wide : Inner;
+    public const float Inner = 340, Wide = Inner + PowerBar.Most;
+    public static float Of(Battle battle) => PowerBar.In(battle) ? Inner + PowerBar.Wider : Inner;
 
     protected override void Paint(Snapshot now)
     {
