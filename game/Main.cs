@@ -183,7 +183,7 @@ public partial class Main : Node
 
     private void ShowRate(double delta)
     {
-        _rate.Visible = Video.Has(Setting.ShowRate) && _battle != null;
+        _rate.Visible = Video.Has(Setting.ShowRate) && _battle is { Now.Winner: < 0 }; // the page of the end has its own words in that corner
         _rateTime += delta;
         _rateFrames++;
         if (_rateTime < 0.5) return;
