@@ -286,7 +286,7 @@ public sealed partial class World
     public long DistanceTo(int a, int b) => Map.Between(a, b);
 
     /// <summary>Free, level, and not about to be cut off by the sea.</summary>
-    private bool CanStand(int i, int cell, int travel) => Kind[i] == Mover.Air ||
+    private bool CanStand(int i, int cell, int travel) => Kind[i] == Mover.Air ? !IsTakenInAir(i, Map.CentreX(cell), Map.CentreY(cell)) :
         Map.CanPark(Kind[i], cell) && Map.EverOpen(Kind[i], cell) && (_finder.ReservedUntil[Team[i]][cell] <= Tick || _reservedBy[Team[i]][cell] == i) &&
         !Map.IsClosed(Kind[i], cell, Tick + travel) && !IsTrapFor(i, cell, Tick + travel);
 
@@ -308,6 +308,7 @@ public sealed partial class World
     private void Step(int i, int place)
     {
         _onSally[i] = false;
+        if (place != _berthAt[i]) _berth[i] = 0; // it has a reason to be elsewhere, such as deeper water
         Release(i);
         Reserve(i, place, 10 * Tide.TicksPerSecond);
         _step[i] = _goal[i] = place;

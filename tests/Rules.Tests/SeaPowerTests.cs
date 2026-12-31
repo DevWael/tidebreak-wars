@@ -101,7 +101,7 @@ public class SeaPowerTests
     /// <summary>A submarine was called home while its prey was out of sight, and sent at somebody on land in the same minute, over and over. Now one part of the computer leads it.</summary>
     [Theory]
     [InlineData(2)]
-    [InlineData(3)]
+    [InlineData(9)]
     [InlineData(5)]
     [InlineData(8)]
     public void A_submarine_has_one_leader(int seed)
