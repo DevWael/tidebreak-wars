@@ -36,6 +36,16 @@ public static class Handed
     private static readonly Dictionary<string, Texture2D> _small = [];
     private static readonly List<(string Name, Texture2D Picture)> _large = [];
 
+    /// <summary>
+    /// Lets go of a picture that was handed over, on whatever thread. The engine puts a picture that comes from another thread in a queue and lets go of it on the main thread later.
+    /// Who lets go of it beside that at the same moment gets "Handle is not initialized". So here both happen on the main thread, one after the other. docs/hunt.md
+    /// </summary>
+    public static void Leave(Image picture)
+    {
+        if (OS.GetThreadCallerId() == OS.GetMainThreadId()) picture.Dispose();
+        else Callable.From(picture.Dispose).CallDeferred();
+    }
+
     /// <summary>Shows another picture, which is let go afterwards.</summary>
     public static void Over(ImageTexture old, Image picture)
     {
