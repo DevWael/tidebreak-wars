@@ -22,7 +22,7 @@ Karim has played Red Alert 3 for years. Mona plays such a game twice a year. Bot
 | | What | Now |
 | --- | --- | --- |
 | 1 | A friend falls, and nobody can help. Then there is only watching | **Repaired.** Money, units and a base vehicle can be given, as in survival. Whoever has lost the last base plays on while a friend stands |
-| 2 | After a new start CONTINUE put each of them alone into a copy of the battle | **Repaired.** CONTINUE never offers a match with friends. It waits in Your matches, to be played on alone. Going on with it *together* is still not possible |
+| 2 | After a new start CONTINUE put each of them alone into a copy of the battle | **Repaired.** CONTINUE never offers a match with friends. In Your matches it goes on together, each with his own army, or alone |
 | 3 | Both press OPEN A MATCH and wait for each other | **Repaired.** One of them gets JOIN |
 | 4 | A war begun together was gone when they stopped in its first battle | **Repaired.** It is written down when the battle begins |
 | 5 | Nothing helps the weaker one in a match between friends | **Repaired.** The host presses on the friend: more money, 25, 50 or 100 percent. All see it at the table |
@@ -32,12 +32,16 @@ Karim has played Red Alert 3 for years. Mona plays such a game twice a year. Bot
 | 9 | One gives up a round, and it is over for both | **Half.** The question says that it ends for all. The friend is still not asked |
 | 10 | After READY the key said NOT READY | **Repaired:** WAIT FOR ME |
 | 11 | The friend was red, like an enemy | **Repaired:** mint or green |
-| 12 | Survival for two hides in RULES | Open |
-| 13 | On a large coast nothing leads to the enemy | Open |
+| 12 | Survival for two hides in RULES | **Repaired:** it stands in the list of who plays, and the way back too |
+| 13 | On a large coast nothing leads to the enemy | **Repaired on Easy:** after six minutes the sign of the first match leads to the nearest enemy base, all friends to the same one, until somebody has seen it |
 
 ![Both have opened a match. Mona, in Arabic, gets the key that leads to Karim](../design/shots/fourth-stranger-both.jpg)
 
 ![Mona has no base any more. Both are told what helps, and she plays on](../design/shots/fourth-stranger-fallen.jpg)
+
+![A saved match with friends: together, or alone](../design/shots/fourth-stranger-saved.jpg)
+
+![Mona is back in it. It stands still until somebody presses play](../design/shots/fourth-stranger-again.jpg)
 
 ![More money for the weaker friend](../design/shots/fourth-stranger-money.jpg)
 
@@ -48,10 +52,14 @@ Karim has played Red Alert 3 for years. Mona plays such a game twice a year. Bot
 - **Which matches are different from before:** those with two persons on one side, and only from the moment when somebody falls or gives. Until then they are the same to the last number (`FriendsTests`). All others are untouched.
 - **START rests while the first one waits for a friend,** also with computers at the table, because the next table comes with them. Whoever wants no friend closes the chair.
 - **The time of a tick** with six and with eight computers is the same as before, and so is the match.
+- **A saved match stands still until somebody presses play.** Loading takes one computer longer than the other, and nobody should come back to a burning base.
+- **The sign to the enemy** (`Guide.Hidden.cs`) only comes when all enemies are Easy computers and the coast has more than two start places. Against persons and from Medium on, finding him is part of the game.
 - **Both computers go for the same friend.** That is for the thread about computers ([clever.md](clever.md)).
 
 ## Not reached
 
+- Two who open their saves within the same 1.5 seconds each get their own match. One has to go back.
+- Nobody has measured how much sooner an Easy enemy is found with the sign.
 - No region of the war was won, survival was not played to its end, and the match between the two has no winner.
 - A fallen friend was brought back by hand only in survival. In a usual match it is proven by the rules tests; by hand it was seen as far as the card NO BASE.
 - Whether 25, 50 or 100 percent is right for a certain pair of friends: nobody has measured it.

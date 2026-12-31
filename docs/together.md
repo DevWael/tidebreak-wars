@@ -76,13 +76,25 @@ None of this has been tried on real computers yet: the words of the Mac are from
 | Somebody comes while the match runs | He watches, through the eyes of one side, and can ask for the army of a computer: [evening.md](evening.md). The match never waits for him |
 | Nobody else can be found | He plays on alone, with computers in place of the others, at once and without another wait |
 | After a long break the others can be reached again | The host of each half asks every 1.5 s where the lost ones were. The half with fewer persons sees IS BACK with a key that leads to the others (`Session.Reunion.cs`) |
-| He wants to save | He can, but he cannot load an old match from there: it would take him away from all others |
+| He wants to save | He can. In the middle of the match no other one can be loaded: it would take him away from all others |
 | Two persons have the same name | The second becomes "Player 2". A key, not the name, says who somebody is |
 | Two computers do not agree | Both keep their state of the same tick. The one of the host counts. The other loads it, everybody waits for him, and `together-report.txt` in the user data folder says in which field they differed |
 
 While others still load, the short way in over the coast is flown, and it is cut when all are there. After the last tick everybody sees the end of the match, then his result: docs/first-last.md.
 
-After the match "To the table" brings all who are still there back, and they are ready for the next one: [evening.md](evening.md). The match counts in no record and wins no medal. Only the most waves survived together are kept, in a file of their own. Everybody has the replay, the film and his own saves. A save is played on alone: computers lead the armies of the others.
+After the match "To the table" brings all who are still there back, and they are ready for the next one: [evening.md](evening.md). The match counts in no record and wins no medal. Only the most waves survived together are kept, in a file of their own. Everybody has the replay, the film and his own saves. A save can be gone on with together, or alone: then computers lead the armies of the others.
+
+## Going on with a saved match together
+
+In Your matches the large key of such a save is **PLAY TOGETHER**, and beside it stands Play alone. The names of the friends are there.
+
+- **Whoever opens it is the host,** also when he was a guest. The match stands still at the moment of the save, and no computer touches the army of a friend meanwhile (`Referee.Rests`). Any friend finds it under PLAY TOGETHER with COME BACK, takes his old army, and gets the state as everybody does who was away. Somebody presses play, and it goes on.
+- **A friend is missing:** press play all the same. A computer leads his army until he comes.
+- **Both have a save and both press:** the second one looks for 1.5 seconds and goes to the first, whose moment counts. When they press within the same 1.5 seconds each opens his own. Then one of them goes back and presses again.
+- **Somebody else** can watch, and may ask for the army that nobody leads, as in every match. Who is who is known by the print of the key of his computer, never by the name.
+- **Another version:** the save cannot be opened, as every other save. A friend with another version is not let in, and it says so.
+- **A battle of the war together** is not gone on with. The war is, and this round is played again from the map: [war-together.md](war-together.md). Its save can be played alone and counts for nothing.
+- **How it is made** (`Session.Saved.cs`): as if the host had been lost and this computer had become the new one. Everything behind that was there already. The persons stand in the head of the save (`SaveHead.Friends`).
 
 **Two in one house who have both opened a match** would wait for each other for ever. Whoever is alone at his table looks for others too, and when somebody has a match open his large key becomes JOIN. When both are alone only one of them gets it (`TogetherScreen.LookBeside`). As long as the first one waits for somebody START rests, also with computers at the table. Whoever wants no friend closes the chair.
 

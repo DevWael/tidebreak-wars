@@ -24,12 +24,13 @@ public class SavedTogetherTests
         public Session Host => All[0].Session;
 
         /// <param name="me">Who of the two has kept it.</param>
-        public House(int me, bool survival)
+        public House(int me, bool survival, string mission = "")
         {
             MatchSetup setup = survival
                 ? MatchSetup.SurviveTogether(5, "Storm Coast", BotLevel.Easy, null, null)
                 : new MatchSetup(5, [new(0), new(0), new(1, BotLevel.Easy), new(1, BotLevel.Easy)], Map: "Storm Coast", Mode: MatchMode.Bases).ForFriends();
-            setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = (string[])["egypt", "germany", "russia", "iran"] is var all ? all[n] : null, Colour = n })] };
+            if (mission != "") setup = new StorySide(mission).Plan.Setup(BotLevel.Easy);
+            else setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = (string[])["egypt", "germany", "russia", "iran"] is var all ? all[n] : null, Colour = n })] };
             MatchState state = MatchState.Begin(new Match(setup));
             for (int n = 0; n < SavedAt; n++) { state.Match.Step(); state.Match.World.Events.Clear(); }
             ICarrier first = Village.House();
@@ -79,6 +80,19 @@ public class SavedTogetherTests
         house.Lives(40);
         Assert.True(house.All[0].Match!.World.Tick > SavedAt + 600);
         Assert.True(friend.Given > 0 && friend.Heard > 0); // it is he who gives the orders, and no computer
+        house.SameMatch();
+    }
+
+    [Fact]
+    public void A_mission_for_two_goes_on_too()
+    {
+        var house = new House(0, false, "nine4two");
+        Participant friend = house.Comes(house.Host.Persons.Single(p => p.Player != 0).Player);
+        house.Lives(8);
+        Assert.Equal(Presence.Here, house.Host.PersonOf(friend.Session.Player)!.Presence);
+        house.Host.SetPace(100, false);
+        house.Lives(20);
+        Assert.True(house.All[0].Match!.World.Tick > SavedAt + 250);
         house.SameMatch();
     }
 
