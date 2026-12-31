@@ -36,12 +36,15 @@ Everything here is for the eye. No rule knows of it, no map file has changed, an
 - **Colours of the land stay dull,** so that red and blue belong to the sides.
 - **The land around a base is calm:** within 60 m of it there are no borders, no bright crops and nothing in rows.
 - **From high above** a field has soft edges, bright crops stay small, and small things are a little nearer to the colour of the ground.
+- **Under snow** only the lines of the work show.
 - **Dunes** are tilled only in their hollows, and on dry coasts only orchards have a wall.
 - **The walled city of Great Delta** is a fortress and a town: markets and yards stand in its streets, its middle and its gates stay free.
 
 ![Four coasts before and now](long-run/land-now.jpg)
 
 ![Tanks and a barracks in the fields, and the village at night](long-run/land-tanks.jpg)
+
+![Amber Estuary, Ember Island, Coral Isles and Bay of the Mount](long-run/land-coasts.jpg)
 
 ## Judged
 
@@ -73,5 +76,5 @@ A judge who did not know which picture was which saw eight pairs, marks 0 to 10.
 - No ditches, no canals beside the fields, no small bridges (`footbridge` is modelled and stands nowhere), no signs in the language of a coast.
 - Houses stand where the map files put them, so they do not line up along lanes. That is a matter of the maps.
 - Some short pieces of hedge are left where fields meet ways.
-- Bay, Wadden Sea, White Sea, Ember, Estuary, Malacca, Coral, Salt Coast and Sunken Harbour passed the self-test and the budget, but nobody has looked at pictures of them.
+- The other nine coasts were looked at in one picture each and not judged. The picture of the Wadden Sea shows its salt meadows, not a village. Ember has the most loose pieces of wall.
 - Low was looked at on Storm Coast only, and so were night and the simple renderer.
