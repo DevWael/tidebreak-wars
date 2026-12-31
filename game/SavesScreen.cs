@@ -13,6 +13,8 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
     public event Action<Kept>? Page;
     /// <summary>The name of a file.</summary>
     public event Action<string>? Load;
+    /// <summary>The name of a file: it goes on with the friends who were in it.</summary>
+    public event Action<string>? Together;
     /// <summary>The name that the player gives.</summary>
     public event Action<string>? Save;
 
@@ -96,7 +98,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         _foot = RecordScreen.Cut(Menu.Words(foot, "", Kit.Small));
         // What he came for is the golden key. The other one stands small beside what it belongs to.
         if (naming) _save = steel.Begin(T("Save"), AskToSave);
-        else if (_saves.Length > 0) _load = steel.Begin(T("Load"), LoadChosen);
+        else if (_saves.Length > 0) _load = steel.Begin(T("Load"), GoldenChosen);
         if (_save != null) _save.Disabled = SaveShelf.Clean(_name) == "";
         ShowChosen();
         ShowFoot();
@@ -158,7 +160,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
             Button key = _rows[save.File] = Menu.Key(list, "", () => Choose(save.File), 0, _tight ? 62 : 70, option: true);
             (key.ButtonGroup, key.ClipContents) = (group, true);
             key.SetPressedNoSignal(save.File == _chosen);
-            key.GuiInput += input => { if (input is InputEventMouseButton { DoubleClick: true, Pressed: true, ButtonIndex: MouseButton.Left }) Callable.From(LoadChosen).CallDeferred(); };
+            key.GuiInput += input => { if (input is InputEventMouseButton { DoubleClick: true, Pressed: true, ButtonIndex: MouseButton.Left }) Callable.From(GoldenChosen).CallDeferred(); };
             Fill(key, save);
         }
         Callable.From(ShowRow).CallDeferred();
@@ -250,17 +252,27 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         picture.AddChild(edge);
         if (Chosen is not { } save) return;
         if (save.Head is { } head) KeptPages.Facts(into, head, WrongWith(save) != "");
-        else KeptPages.Fact(into, "folder", T("File"), save.File); // no text
+        if (save.Head is { IsForFriends: true } ours) KeptPages.Fact(into, "person", T("Friends"), Menu.Facts([.. ours.Friends!.Where(f => f.Player != ours.Me).Select(f => f.Name)])); // no text
+        if (save.Head == null) KeptPages.Fact(into, "folder", T("File"), save.File); // no text
         Menu.Gap(into);
         HBoxContainer keys = Menu.Row(into, 14);
         if (naming && !WithFriends) _load = Menu.Key(keys, T("Load"), LoadChosen, 190, Kit.High, size: Kit.Text);
         if (_load != null) _load.Disabled = WrongWith(save) != "";
+        if (_load != null && battle == null)
+        {
+            // With friends it goes on with them, and beside that alone.
+            _load.Text = Shown(ForFriends ? T("PLAY TOGETHER") : T("Load")).Caps();
+            _load.AddThemeFontSizeOverride("font_size", Menu.Letters(_load.Text, Kit.Vast, SlabFoot.Wide - 72, Look.Title, true)); // no text
+            if (ForFriends) { Button alone = Menu.Key(keys, T("Play alone"), LoadChosen, 210, Kit.High, size: Kit.Text); (alone.Name, alone.Disabled) = ("Alone", _load.Disabled); } // no text
+        }
         Menu.Gap(keys);
         Menu.Key(keys, T("Delete"), AskToDelete, 190, Kit.High, Menu.Kind.Danger, Kit.Text);
     }
 
     // Another match would take him out of the one with his friends, and a click on a row would be enough.
     private bool WithFriends => battle is { Together: not null };
+    private bool ForFriends => battle == null && Chosen is { Head.IsForFriends: true };
+    private void GoldenChosen() { if (!ForFriends) LoadChosen(); else if (_question == null && Chosen is { } save && WrongWith(save) == "") Together?.Invoke(save.File); }
     private void LoadChosen() { if (_question == null && !WithFriends && Chosen is { } save && WrongWith(save) == "") Load?.Invoke(save.File); }
 
     // ---- Questions ----
@@ -319,7 +331,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
             case Key.Escape: Closed?.Invoke(); break;
             case Key.Delete when !writing: AskToDelete(); break;
             // Not when it is still held down, or pressed once more, from writing the name.
-            case Key.Enter or Key.KpEnter when !writing && _question == null: if (!key.Echo && _said == "") LoadChosen(); break;
+            case Key.Enter or Key.KpEnter when !writing && _question == null: if (!key.Echo && _said == "") GoldenChosen(); break;
             case Key.Up or Key.Down when !writing && _question == null: Choose(Math.Clamp(Array.FindIndex(_saves, s => s.File == _chosen) + (key.PhysicalKeycode == Key.Up ? -1 : 1), 0, Math.Max(0, _saves.Length - 1))); break;
             default: return;
         }

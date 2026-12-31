@@ -91,7 +91,7 @@ public sealed partial class TogetherScreen
     /// <summary>A match that runs can be watched. A round of the war has no room for guests.</summary>
     private static bool CanWatch(Invitation match) => match.Runs && !match.Map.StartsWith(HouseCall.Coast);
 
-    private bool CanChangeSides => IsHost && _shown is { Running: null, Waves: null, Story: null, Race: null } && _session!.IsRevenge && _shown.Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count() > 1 && MapFile.PlacesOf(_shown.Frame.Map) > 2;
+    private bool CanChangeSides => IsHost && _shown is { Running: null, Waves: null, Story: null, Race: null } && _session!.IsRevenge && _shown.Chairs.Where(c => c.Kind == ChairKind.Person).Select(c => c.Team).Distinct().Count() > 1 && MapFile.PlacesOf(_shown.Frame.Map) > 2;
 
     private void AddNextSides()
     {

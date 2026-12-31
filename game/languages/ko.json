@@ -4016,7 +4016,8 @@
   "Main building destroyed": "본부 파괴",
   "{0} buildings left": {
    "other": "남은 건물: {0}"
-  }
+  },
+  "This battle ends for all and counts as lost": "모두의 전투가 끝나고 패배로 기록됩니다"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "정복",
@@ -4195,7 +4196,7 @@
   "Copied": "복사됨",
   "Nobody else is here": "아직 아무도 없습니다",
   "All are in one team": "모두 같은 팀입니다",
-  "NOT READY": "준비 취소",
+  "WAIT FOR ME": "준비 취소",
   "{0} has another coast": "{0}의 해안이 다릅니다",
   "The coast is being drawn": "해안을 그리는 중",
   "{0} is still drawing the coast": "{0} 해안을 그리는 중",
@@ -4222,7 +4223,12 @@
   "No answer": "응답 없음",
   "The host has left": "방장이 나갔습니다",
   "Ready#person": "준비 완료",
-  "READY#person": "준비"
+  "READY#person": "준비",
+  "More money": "자금 더 받기",
+  "+{0}% money": "자금 +{0}%",
+  "{0} has a match open too": "{0}님도 방을 만들었습니다",
+  "Play alone": "혼자 하기",
+  "Friends": "친구"
  },
  "photo mode": {
   "Photo mode": "포토 모드",

@@ -342,7 +342,7 @@ public class TogetherTests
     [Fact]
     public void What_the_screens_know_of_the_past_goes_over_the_network()
     {
-        var past = new Past([new Sunk(3, 1, 2, 4_000_000, -5, -700, 714, int.MinValue, 77, 1234, -1), new Sunk(4, 0, 0, 1, 2, 3, 4, 5, 6, 7, 1)], [[100, 5, 6, 1, 0], [200, 7, 8, 0, 1]], [-1, 150]);
+        var past = new Past([new Sunk(3, 1, 2, 4_000_000, -5, -700, 714, int.MinValue, 77, 1234, -1), new Sunk(4, 0, 0, 1, 2, 3, 4, 5, 6, 7, 1)], [[100, 5, 6, 1, 0], [200, 7, 8, 0, 1]], [-1, 150]) { Burnt = [[640_000, -3, 70_000, 1234, 100, 6283, -100_000]] };
         byte[] letter = new Parcel().Put(past).ToArray();
         var from = new Unpacking(letter);
         Past same = Post.ReadPast(ref from);
@@ -350,6 +350,7 @@ public class TogetherTests
         Assert.Equal(past.Sunken, same.Sunken);
         Assert.Equal(past.FellAt, same.FellAt);
         Assert.Equal(past.Course, same.Course);
+        Assert.Equal(past.Burnt, same.Burnt);
         for (int cut = 0; cut < letter.Length; cut++) Assert.Throws<BadParcelException>(() => { var part = new Unpacking(letter.AsSpan(0, cut)); Post.ReadPast(ref part); part.End(); });
     }
 

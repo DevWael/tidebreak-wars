@@ -167,7 +167,7 @@ public partial class Battle : Node3D
         SetUpBoons();
         SetUpWild();
         ReadFirst();
-        if (Replay != null) Fog?.ShowNow(Now); else Fog?.Read(Now);
+        if (Replay != null || Match.World.Tick > 0) Fog?.ShowNow(Now); else Fog?.Read(Now); // whoever comes into a match that stands still sees his base at once
         if (Filmed) DressForFilm();
         _focus = StartView;
         if (Mission?.Look is { } first) (_focus, _zoom, _wantedZoom) = (new Vector3(first[0], 0, first[1]), first[2], first[2]);
@@ -398,6 +398,7 @@ public partial class Battle : Node3D
         if (Replay == null) HearCommanders();
         if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Won ? "victory" : "defeat"); DropCapture(); Finished?.Invoke(); return false; }
         NoteTheFallen();
+        WatchFriends();
         NoteTheGoal();
         if (Watching) _orders.Clear();
         Greet();

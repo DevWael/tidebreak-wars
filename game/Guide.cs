@@ -41,8 +41,9 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         (Bottom, Rebuild, Sign) = (0, null, null);
         if (now.Wave?.Shared != null) { _hint = null; if (now.Wave.Shared.Down[Battle.Player]) return; if (Battle.Base is { LacksCommand: false }) return; } // friends who play together know the game
         if (now.Isle is { Homeless.Length: > 1 } isle && isle.Homeless[Battle.Player]) { _hint = null; return; } // nothing of his can build it: only a friend can help
+        if (now.FriendOf(Battle.Player) is { Down: true }) { _hint = null; return; } // the same
         if (Battle.Base is { LacksCommand: true } lost && now.Winner < 0) { _hint = null; PaintRebuild(lost); return; }
-        if (Battle.Mission != null || now.Isle != null || Battle.Base is not { } own || !Settings.Has(Habit.Hints) && Clock > _byeUntil) { _hint = null; return; }
+        if (Battle.Mission != null || now.Isle != null || Battle.Base is not { } own || !Settings.Has(Habit.Hints) && Clock > _byeUntil) { _hint = null; if (Hidden(now) is { } hidden) Light(hidden); return; }
         if (Clock - _asked > 0.25) { _asked = Clock; _hint = Think(now, own); }
         if (_hint is not { } hint || Battle.Aiming >= 0) return; // one thing at a time
         if (_sent && hint.Place is { } goal) { Light(goal); return; } // he is on his way: the sign is enough
@@ -232,7 +233,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     private void Signpost(Vector3 place, Vector2 at, bool behind)
     {
         Vector2 middle = Size / 2, way = (behind ? middle - at : at - middle).Normalized();
-        bool enemy = place == EnemyBase;
+        bool enemy = place == EnemyBase || place == _hides;
         string called = enemy ? T("Destroy the enemy base") : T(VentAt(place)), name = called.Caps();
         var half = new Vector2(Wide(name, Kit.Text, Title) / 2 + 28, 21);
         float reach = Math.Min((middle.X - half.X - 40) / Math.Max(0.001f, Math.Abs(way.X)), (middle.Y - half.Y - 40) / Math.Max(0.001f, Math.Abs(way.Y)));
