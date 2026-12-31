@@ -33,8 +33,12 @@ import make_models as old  # noqa: E402
 import shapes  # noqa: E402
 from make_models import UP, noise, smooth, unit  # noqa: E402
 from pack_models import save, write_glb  # noqa: E402
+from skins import SIGNS  # noqa: E402
 
 DENSE, NEAR, FAR = 0, 1, 2
+# What a face is made of, for game/unit_skin.gdshaderinc. What is not named here is paint.
+MADE = {name: code for code, names in {2: "gun iron steel darksteel dark blade track grille mesh rusty chain", 3: "clay canvas rope sack uniform strap net", 4: "wood", 5: "rubber tread black boots",
+                                       6: "gilt brass ingot nuggets goldheap goldglass goldshade", 7: "glass lens sky_glass pane panes amber white_lamp lantern blue_glow visor sight crystal mirror_a mirror_b mirror_c mirror_d"}.items() for name in names.split()}
 FARTHER = 100.0    # added to what is baked, because light is never below 0
 
 
@@ -54,6 +58,8 @@ class Forge(shapes.Fine):
         self.kept = range(4)    # which levels are written
         self.dusty = True    # False: a ship, which has no ground under it
         self.sizes, self.paints = [], []    # of each flat piece or skin
+        self.signs, self.trodden = [], []
+        self.told = False    # True: the shader is told what each face is made of, and the wear of its paint lies in place of its metal
 
     # ---- How it is kept ----
 
@@ -271,6 +277,28 @@ class Forge(shapes.Fine):
             return self._grid(rows, material, True, 70, (range(len(rows)), range(count + 1)), NEAR)
         self._keep(make, 0, 70)
 
+    # ---- What the crew paints, and where it goes ----
+
+    def sign(self, name, at, normal, high=0.4, up=None, turned=0.0, on="plain", first=0, last=1):
+        """A sign from the picture of all signs (skins.py), just above a flat place. on="team": it lies on the colour of the side."""
+        n = unit(normal)
+        up = unit(np.asarray(up, float)) if up is not None else np.array([0, 0, 1.0]) if abs(n[1]) > 0.995 else UP
+        right = unit(np.cross(up, n))
+        up = np.cross(n, right)
+        c, s = np.cos(turned), np.sin(turned)
+        right, up = right * c + up * s, up * c - right * s
+        x, y, wide, tall = SIGNS[name]
+        half, rise = right * high * wide / tall / 2, up * high / 2
+        at = np.asarray(at, float) + n * 0.007
+        corners = np.array([at - half - rise, at + half - rise, at + half + rise, at - half + rise]) @ self.way.T + self.at
+        spots = np.array([[x, y + tall], [x + wide, y + tall], [x + wide, y], [x, y]], float)
+        spots = spots + (spots.mean(0) - spots) * 0.02    # a little air, or the neighbour shows
+        self.signs.append((corners, self.way @ n, spots / 8, 14 if name in ("number", "joke", "tally", "chalk") else 15 if name == "habit" else 13, on == "team", self.part, (first, last)))
+
+    def tread(self, at, radius=0.35, much=0.6):
+        """Boots and hands come here: the paint has gone."""
+        self.trodden.append((self.way @ np.asarray(at, float) + self.at, radius, much))
+
     # ---- What only the dense shape has ----
 
     def bolts(self, points, normal, radius=0.022, material="bolt", high=0.6):
@@ -487,6 +515,10 @@ def _object(name, places, normals, extra=None, uv=None):
     """An object out of triangles. Corners at the same place are one point."""
     flat = places.reshape(-1, 3)
     _, first, same = np.unique(np.round(flat, 5), axis=0, return_index=True, return_inverse=True)
+    same = same.reshape(-1, 3)
+    thin = np.flatnonzero((same[:, 0] == same[:, 1]) | (same[:, 1] == same[:, 2]) | (same[:, 0] == same[:, 2]))    # a triangle with one point twice brings Blender down: it gets points of its own
+    same[thin] = len(first) + np.arange(len(thin) * 3).reshape(-1, 3)
+    first = np.concatenate([first, (thin[:, None] * 3 + np.arange(3)).reshape(-1)])
     data = bpy.data.meshes.new(name)
     data.vertices.add(len(first))
     data.vertices.foreach_set("co", flat[first].astype("f4").reshape(-1))

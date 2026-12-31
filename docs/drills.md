@@ -266,6 +266,36 @@ What is right already: guard, being lured away, all four stances, being shot at 
 
 Not drilled again, because tests ask for all of it already: houses (`HouseTests`), loading, unloading and drops from the air (`TransportTests`), rally points (`EconomyTests`), and the big weapons with their warning, their harm, their countdown and the computers that use them (`PowerTests`, `NationalWeaponTests`, `PowerMindTests`).
 
+## How units stand
+
+Four things from a played match: thirty ships in a bay looked like one heap, new tanks filled the yard in front of a factory, no lane stayed free, and vehicles on a shoal stood on each other when the sea came. `parks` measures it, with 12 and with 30 units.
+
+Points for a hundred units: 100 for each hull inside another one and for each unit lost, 40 for less than a metre of air, in a fleet a little for bows that look everywhere, in a yard a little for mixed kinds and for everybody who cannot drive off.
+
+### Before
+
+| Drill | Units | Points | Inside | Tight | Air, m | Same way, % | Beside own kind, % | Gets out, % | Lost |
+|---|---|---|---|---|---|---|---|---|---|
+| Shoal when the sea comes | 30 | 74.0 | 0 | 3 | 1.3 | 8 | 33 | 0 | 21 |
+| Shoal when the sea comes | 12 | 50.0 | 0 | 0 | 2.6 | 11 | 50 | 0 | 6 |
+| New ships from a dock | 30 | 48.4 | 0 | 28 | 0.2 | 45 | 23 | 97 | 0 |
+| Fleet into a bay | 30 | 47.6 | 4 | 20 | 1.0 | 35 | 20 | 100 | 0 |
+| Fleet on the open sea | 30 | 45.2 | 0 | 26 | 0.5 | 47 | 30 | 100 | 0 |
+| New ships from a dock | 12 | 43.0 | 0 | 10 | 0.9 | 52 | 25 | 100 | 0 |
+| Ships one after the other | 12 | 42.4 | 0 | 11 | 2.2 | 71 | 25 | 92 | 0 |
+| Ships one after the other | 30 | 40.4 | 0 | 21 | 1.4 | 38 | 23 | 100 | 0 |
+| Fleet into a bay | 12 | 36.1 | 0 | 8 | 1.6 | 53 | 17 | 100 | 0 |
+| Yard of a factory | 30 | 33.0 | 0 | 0 | 1.9 | 23 | 20 | 70 | 0 |
+| Fleet on the open sea | 12 | 32.0 | 0 | 8 | 2.5 | 73 | 17 | 100 | 0 |
+| Gathering point | 30 | 29.0 | 0 | 0 | 1.7 | 79 | 37 | 67 | 0 |
+| Yard of a factory | 12 | 22.5 | 0 | 0 | 1.7 | 35 | 33 | 92 | 0 |
+| Gathering point | 12 | 20.0 | 0 | 0 | 2.1 | 88 | 33 | 100 | 0 |
+| Mixed vehicles to one place | 12, 30 | 0.0 | 0 | 0 | 1.7 | 31 to 55 | 37 to 50 | 87 to 100 | 0 |
+
+- **The shoal is worse than it looked.** A few vehicles take all level places with the room around them. The others find no free place, stand still beside dry ground, and drown.
+- **Ships** keep no room at all: places are dealt out by one size, and nothing pushes them apart once they lie.
+- **A yard** has air between hulls, but the kinds are mixed and a third cannot drive off.
+
 ## The drills
 
 | Drill | How many | What happens |

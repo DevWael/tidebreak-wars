@@ -102,6 +102,7 @@ public static class Budget
     {
         code = Regex.Replace(code, "#include \"(.+?)\"", m => Whole(Godot.FileAccess.GetFileAsString(m.Groups[1].Value), false));
         code = Regex.Replace(code, @"#ifdef WITHOUT_.*?#endif", "", RegexOptions.Singleline); // only for the speed test
+        if (whole) { bool signs = code.Contains("#define SIGNS"); code = Regex.Replace(code, @"#ifdef SIGNS(.*?)(?:#else(.*?))?#endif", m => m.Groups[signs ? 1 : 2].Value, RegexOptions.Singleline); } // UnitModels.Skin.cs
         // The ground has two ways: the pages, or all of it for each point.
         if (whole)
         {
