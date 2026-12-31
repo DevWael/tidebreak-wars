@@ -3,7 +3,7 @@ using Godot;
 namespace TidebreakWars.Game;
 
 /// <summary>What a piece of a broken model is. It tells how the piece comes off: see Collapse.</summary>
-public enum Piece : byte { Wall, Roof, Tower, Turret, Spinner, Hull, Panel, Mast }
+public enum Piece : byte { Wall, Roof, Tower, Turret, Spinner, Hull, Panel, Mast, Frame, Rubble }
 
 /// <summary>
 /// A model that has been cut into the pieces it breaks into. The pieces come from the model itself, so a new model needs no
@@ -13,7 +13,8 @@ public enum Piece : byte { Wall, Roof, Tower, Turret, Spinner, Hull, Panel, Mast
 /// </summary>
 public sealed class CutModel
 {
-    public const int Most = 48; // pieces
+    public const int Most = 64; // pieces
+    private const int Inside = 9; // of these, at most, are what is inside of a building: see CutFrame
 
     /// <param name="Middle">Where it is on the whole model.</param>
     /// <param name="Half">Half of its box.</param>
@@ -188,7 +189,7 @@ public sealed class CutModel
             // Seeds as far apart as possible, and every triangle goes to the nearest one, with some luck at the border.
             Vector3[] spots = [.. loose.Select(n => MiddleOf(triangles[n]))];
             float area = loose.Sum(n => FacingOf(triangles[n]).Length());
-            int count = Math.Clamp((int)(area / 11), 6, Math.Min(manner.Seeds, Most - kinds.Count)), first = kinds.Count;
+            int count = Math.Clamp((int)(area / 11), 6, Math.Min(manner.Seeds, Most - Inside - kinds.Count)), first = kinds.Count;
             var seeds = new List<Vector3> { spots.MinBy(s => s.Y * 2 + s.X + s.Z) };
             float[] far = [.. spots.Select(s => Far(s, seeds[0]))];
             while (seeds.Count < count)
@@ -240,6 +241,15 @@ public sealed class CutModel
         }
 
         Lay(points, normals, tangents, uv, uv2, triangles, piece, manner.Thick);
+        if (manner.Whole || manner.Along > 0) return;
+        var frame = new CutFrame(box, [.. Enumerable.Range(0, piece.Length).Where(n => Pieces[piece[n]].Kind is Piece.Wall or Piece.Roof).Select(n => (points[triangles[n].A], points[triangles[n].B], points[triangles[n].C]))], Pieces.Length);
+        Pieces = [.. Pieces, .. frame.Cuts];
+        int from = _points.Length;
+        (_points, _normals, _uv, _uv2, _piece) = ([.. _points, .. frame.Points], [.. _normals, .. frame.Normals], [.. _uv, .. frame.Shade], [.. _uv2, .. new Vector2[frame.Points.Count]], [.. _piece, .. frame.Pieces]);
+        _corners = [.. _corners, .. frame.Corners.Select(c => c + from)];
+        var flat = new float[frame.Points.Count * 4];
+        for (int n = 0; n < frame.Points.Count; n++) (flat[n * 4], flat[n * 4 + 3]) = (1, 1);
+        _tangents = [.. _tangents, .. flat];
 
         static float Far(Vector3 a, Vector3 b) { Vector3 d = a - b; return Mathf.Sqrt(d.X * d.X + 3.2f * d.Y * d.Y + d.Z * d.Z); }
     }

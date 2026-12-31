@@ -153,7 +153,7 @@ public partial class Battle
             aim = Mathf.Atan2(turned.Target.X - place.X, turned.Target.Z - place.Z);
             if (turned.Fired) _buildings.Kick(i, aim.Value);
         }
-        Wound(i, type);
+        Wound(i, type, delta);
         _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i] || Now.Robbed[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: HasStrike(i), unpowered: Now.Unpowered[i]);
         if (Flags.FliesOn(type) && age > 2 && Now.Unfolded[i] >= 1)
         {
@@ -163,7 +163,7 @@ public partial class Battle
         bool busy = Now.Works[i] || Strikes.Open.Contains(i);
         if ((busy || type.Role == Role.Power) && !Now.Asleep[i] && Now.Alive[i] && age > 2 && Now.Unfolded[i] >= 1)
             foreach (Vector3 chimney in _buildings.ChimneysOf(type)) _effects.Chimney(place + new Basis(Vector3.Up, Now.Heading[i]) * chimney, busy, delta);
-        if (Now.Health[i] < 0.5f && Now.Alive[i])
+        if (Now.Health[i] < 0.5f && Now.Alive[i] && !_buildings.InPieces.Contains(i))
         {
             // The worse it is, the more places burn.
             float wide = type.Wide * 0.55f, deep = type.Deep * 0.55f;

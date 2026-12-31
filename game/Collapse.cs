@@ -19,7 +19,7 @@ public enum Ruin : byte
 /// box that falls, turns, hits the ground and comes to rest; until it comes off it goes with what carries it. The result is
 /// a picture with a column for each moment, which the graphics card plays: see Breakage.
 /// </summary>
-public sealed class Collapse
+public sealed partial class Collapse
 {
     public const int Keys = 96, Rows = CutModel.Most * 2 + 1;
     private const float Step = 1 / 60f;
@@ -29,7 +29,7 @@ public sealed class Collapse
     /// <param name="Turned">Where a point of a moving part is then, on the model.</param>
     /// <param name="Hit">Where the last blow came from, on the ground.</param>
     /// <param name="Speed">Of an aircraft, in m for each second.</param>
-    /// <param name="Harm">Of a wound: 1 or 2.</param>
+    /// <param name="Harm">Of a wound: 1 to 3.</param>
     /// <param name="End">Of a ship in deep water: 0 it breaks in two, 1 it rolls over, 2 it stands on end as a whole.</param>
     public sealed record Scene(Ruin How, Transform3D Stands, Color Pose, Func<int, Vector3, Vector3> Turned, Func<float, float, float> Ground, float Level, Vector3 Hit, int Seed, Vector3 Speed = default, int Harm = 0, bool Slow = false, bool Quiet = false, int End = 0);
 
@@ -45,6 +45,7 @@ public sealed class Collapse
         public int Carrier = -1;
         public Vector3 Kick, KickSpin;
         public bool Free, Still, Landed, Wet;
+        public bool Stays;                                  // a wall or a beam that stands to the end: it only leans
         public float Crumbles, Into;                        // how much of its height goes to dust when it lies, and how far it has
     }
 
@@ -102,55 +103,6 @@ public sealed class Collapse
     }
 
     // ---- Buildings ----
-
-    private float Fold()
-    {
-        bool burst = _scene.How == Ruin.Burst;
-        float high = _size.Y, wide = Math.Max(_size.X, _size.Z);
-        (_pile, _reach) = (Math.Clamp(0.13f * high, 0.3f, 1.7f), wide * 0.55f);
-        if (high > 9) _pull = 8.2f;
-        // Walls do not lie on the ground whole: what is thick crumbles, or a ruin would be as high as the house.
-        foreach (Body body in _bodies) body.Crumbles = Math.Clamp((Math.Min(body.Half.X, Math.Min(body.Half.Y, body.Half.Z)) - 0.35f) * 1.35f, 0, 0.30f * high);
-        Vector3 blow = Flat(_root - _scene.Hit), middle = _root + Vector3.Up * high * 0.25f;
-        for (int n = 0; n < _bodies.Length; n++)
-        {
-            Body body = _bodies[n];
-            CutModel.Cut cut = _model.Pieces[n];
-            Vector3 way = body.First - middle, flat = Flat(way), looks = Flat(body.Frame * cut.Out);
-            // The side that was hit goes first, and the rest follows it.
-            float start = 0.05f + 0.75f * Math.Clamp(0.5f + way.Dot(blow) / wide, 0, 1) * Math.Clamp(wide / 22, 0.3f, 1), low = (body.First.Y - _root.Y) / Math.Max(high, 1);
-            body.Release = start + Any(0, 0.28f);
-            if (burst)
-            {
-                body.Release = Any(0, 0.12f);
-                body.Kick = (flat * Any(4, 11) + Vector3.Up * Any(4, 13) * (0.4f + low)) * Light(body);
-                body.KickSpin = Around(5) * Light(body);
-                continue;
-            }
-            switch (cut.Kind)
-            {
-                case Piece.Roof:
-                    body.Kick = -flat * Any(0, 1.2f) + Vector3.Down * Any(0, 1.5f);
-                    body.KickSpin = Vector3.Up.Cross(-flat) * Any(0.1f, 0.7f) + Around(0.25f);
-                    break;
-                case Piece.Tower or Piece.Mast: break; // below
-                case Piece.Turret or Piece.Spinner when body.Half.Length() < 4.5f: // a gate or a crane is as heavy as a wall
-                    body.Kick = Vector3.Up * Any(3, 8) + flat * Any(1, 4) + Around(1.5f);
-                    body.KickSpin = Around(2.6f);
-                    break;
-                default:
-                    // A wall tips over its foot. What stands high also gets a push.
-                    if (looks == Vector3.Zero) looks = flat;
-                    body.Kick = looks * Any(1.2f, 3.4f) * (0.6f + low) + Around(0.6f);
-                    body.KickSpin = Vector3.Up.Cross(looks) * Any(0.8f, 1.9f) + Around(0.4f);
-                    if (_dice.NextSingle() < 0.22f) { body.Kick = body.Kick * 2 + Vector3.Up * Any(3, 9) * Light(body) + flat * Any(2, 6) * Light(body); body.KickSpin += Around(3); }
-                    break;
-            }
-        }
-        // Chimneys and masts topple, and the crane of a dock falls into the harbour.
-        _carry = Masts(1, 0.35f);
-        return 7;
-    }
 
     /// <summary>Small pieces fly further.</summary>
     private static float Light(Body body) => Math.Clamp(2.2f / (0.6f + body.Half.Length()), 0.35f, 1.6f);
@@ -221,9 +173,11 @@ public sealed class Collapse
         if (way == Vector3.Zero) way = Vector3.Forward;
         Vector3 axis = Vector3.Up.Cross(way), foot = _root + way * wide * 0.28f + Vector3.Up * 0.16f * high;
         float[] angle = Falling(high, 1.7f, 1.15f);
+        Func<int, float, Transform3D> stays = Remain(-way, _ => 0.35f, 1.9f, 0.45f);
         for (int n = 0; n < _bodies.Length; n++)
         {
             Body body = _bodies[n];
+            if (body.Stays) continue;
             float up = (body.First.Y - _root.Y) / high;
             Vector3 flat = Flat(body.First - _root);
             if (up < 0.24f)
@@ -238,36 +192,15 @@ public sealed class Collapse
             if (_dice.NextSingle() < 0.35f) body.Release = Array.FindIndex(angle, a => a > Any(0.35f, 1.2f)) * Step + 0.25f;
             (body.Kick, body.KickSpin) = (Around(0.7f), Around(0.5f));
         }
-        _carry = (_, time) =>
+        _carry = (carrier, time) =>
         {
+            if (carrier >= Standing) return stays(carrier, time);
             float since = time - 0.25f;
             if (since <= 0) return Transform3D.Identity;
             var turn = new Basis(axis, angle[Math.Min((int)(since / Step), angle.Length - 1)]);
             return new Transform3D(turn, foot - turn * foot + Vector3.Down * Math.Min(0.14f * high, 1.6f * since * since));
         };
         return 8.5f;
-    }
-
-    /// <summary>It still stands, but not all of it.</summary>
-    private float Wound()
-    {
-        float high = _size.Y;
-        _pile = 0;
-        int most = _scene.Harm > 1 ? 7 : 3;
-        // High and small pieces go first, the same ones each time, so a second wound takes more of the same building.
-        int[] order = [.. Enumerable.Range(0, _bodies.Length).Where(n => _model.Pieces[n].Kind is Piece.Wall or Piece.Roof && _bodies[n].First.Y - _root.Y > 0.3f * high)
-            .OrderBy(n => _model.Pieces[n].Area * (0.6f + ((n * 7919 + _scene.Seed) % 100) / 90f))];
-        most = Math.Min(most, order.Length / 3);
-        for (int n = 0; n < most; n++)
-        {
-            Body body = _bodies[order[n]];
-            Vector3 flat = Flat(body.First - _root);
-            if (_scene.Harm > 1 && n < 3) { _gone.Add(order[n]); continue; } // these fell the first time
-            body.Release = Any(0.02f, 0.5f);
-            (body.Kick, body.KickSpin) = (flat * Any(2.5f, 5.5f) + Vector3.Up * Any(1, 4), Vector3.Up.Cross(flat) * Any(1, 3) + Around(1));
-        }
-        if (_scene.Harm > 1) _carry = Masts(0.20f, 0.1f);
-        return 4;
     }
 
     // ---- Vehicles ----
@@ -495,8 +428,8 @@ public sealed class Collapse
                         if (_steps > 0) (body.Speed, body.Spin) = ((place - body.Place) / Step, TurnOf(body.Turn, turn) / Step);
                         (body.Place, body.Turn) = (place, turn);
                         // A chimney or a tower breaks where it hits the ground.
-                        if (_scene.How is Ruin.Fold or Ruin.Topple or Ruin.Burst && time > 0.5f && body.Release > time && (Lowest(body) < GroundUnder(body.Place.X, body.Place.Z) && (_scene.How != Ruin.Fold || body.Turn.GetAngle() > 0.75f) || time > most * 0.55f)) body.Release = time;
-                        if (_scene.How is not (Ruin.Wound or Ruin.Vehicle)) all = false;
+                        if (_scene.How is Ruin.Fold or Ruin.Topple or Ruin.Burst && !body.Stays && time > 0.5f && body.Release > time && (Lowest(body) < GroundUnder(body.Place.X, body.Place.Z) && (_scene.How != Ruin.Fold || body.Turn.GetAngle() > 0.75f) || time > most * 0.55f)) body.Release = time;
+                        if (body.Stays ? time < _settled : _scene.How is not (Ruin.Wound or Ruin.Vehicle)) all = false;
                     }
                     if (time >= body.Release)
                     {
