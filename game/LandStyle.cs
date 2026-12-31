@@ -16,22 +16,22 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
 {
     private static readonly Dictionary<string, string[]> _west = new() { ["norman-a"] = ["a1", "a2", "a3", "a4"], ["norman-b"] = ["b1", "b2", "b3"], ["farmhouse"] = ["f1", "f2"], ["fishing-hut"] = ["h1", "h2", "h3"], ["house-a"] = ["a1", "a2", "a3", "a4"], ["house-b"] = ["b1", "b2", "b3"], ["house-c"] = ["b2", "b3", "a3"] };
 
-    private static readonly LandStyle _granite = new(0.80f, 96, 46, 17, 2.4f, "bale", 0.05f,
+    private static readonly LandStyle _granite = new(0.80f, 96, 46, 17, 2.4f, "bale", 0.01f,
         [(Crop.Hay, 2.2f, 1), (Crop.Wheat, 2.0f, 0.8f), (Crop.Pasture, 2.2f, 1), (Crop.Ploughed, 1.1f, 0.8f), (Crop.Young, 1.5f, 1), (Crop.Stubble, 1.2f, 0.7f), (Crop.Greens, 0.8f, 3), (Crop.Rape, 0.5f, 0.3f), (Crop.Orchard, 0.8f, 2.2f)],
         _west, [("norman-b", "church"), ("farmhouse", "church")],
         ["outhouse", "coop", "washing", "crates", "cart", "bench", "logs", "hives", "trough", "stones"], ["garden", "beans", "garden", "glasshouse"], ["boat", "boat-blue", "boat-over", "nets", "pots", "netrack", "crates", "boat"]);
 
-    private static readonly LandStyle _wooden = new(0.66f, 88, 42, 16, 2.6f, "hayrack", 0.08f,
+    private static readonly LandStyle _wooden = new(0.66f, 88, 42, 16, 2.6f, "hayrack", 0.02f,
         [(Crop.Hay, 3.4f, 1.2f), (Crop.Pasture, 2.6f, 1), (Crop.Young, 1.2f, 1), (Crop.Greens, 0.8f, 3), (Crop.Ploughed, 0.7f, 0.8f), (Crop.Stubble, 0.6f, 0.7f)],
         new() { ["fishing-hut"] = ["n1", "n2", "n3", "n4", "n5"], ["farmhouse"] = ["n6", "n7"], ["norman-a"] = ["n1", "n2", "n4"], ["norman-b"] = ["n6", "n7"], ["house-a"] = ["n1", "n2", "n4"], ["house-b"] = ["n6", "n7"], ["house-c"] = ["n6", "n2"] }, [("farmhouse", "n8"), ("norman-b", "n8")],
         ["logs", "logs", "outhouse", "coop", "washing", "crates", "sledge", "hives", "cart", "stones"], ["garden", "beans", "garden"], ["boat", "boat-blue", "boat-over", "fishrack", "fishrack", "nets", "crates", "boat"]);
 
-    private static readonly LandStyle _rice = new(0.94f, 72, 25, 11, 0.4f, "stook", 0.10f,
+    private static readonly LandStyle _rice = new(0.94f, 72, 25, 11, 0.4f, "stook", 0.03f,
         [(Crop.Rice, 3.6f, 1), (Crop.Paddy, 2.2f, 1), (Crop.RiceGold, 1.6f, 1), (Crop.Greens, 0.8f, 3), (Crop.Orchard, 0.9f, 2.4f), (Crop.Pasture, 0.4f, 1), (Crop.Stubble, 0.4f, 1)],
         new() { ["fishing-hut"] = ["s1", "s2", "s3", "s9"], ["farmhouse"] = ["s8", "s5"], ["house-a"] = ["s4", "s2", "s3"], ["house-b"] = ["s5", "s8"], ["house-c"] = ["s6", "s4"], ["delta-house"] = ["s4", "s1", "s2", "s3", "s9"] }, [("house-b", "s7"), ("farmhouse", "s7"), ("house-c", "s7")],
         ["jars", "jars", "drying", "coop", "washing", "crates", "bench", "shelter", "cart"], ["garden", "beans", "garden", "beans"], ["long-boat", "boat", "long-boat", "nets", "drying", "netrack", "pots", "boat-over"]);
 
-    private static readonly LandStyle _palms = new(0.40f, 66, 27, 12, 1.4f, "stook", 0.14f,
+    private static readonly LandStyle _palms = new(0.40f, 66, 27, 12, 1.4f, "stook", 0.03f,
         [(Crop.Young, 2.2f, 1), (Crop.Greens, 1.6f, 2.2f), (Crop.Wheat, 1.8f, 1), (Crop.Orchard, 1.8f, 2.2f), (Crop.Hay, 1.0f, 1), (Crop.Ploughed, 1.0f, 1), (Crop.Pasture, 0.7f, 0.8f)],
         new() { ["house-a"] = ["d1", "d2", "d3"], ["house-b"] = ["d4", "d5"], ["house-c"] = ["d5", "d2", "d1"], ["delta-house"] = ["d1", "d2", "d3", "d5"], ["farmhouse"] = ["d5", "d3"], ["fishing-hut"] = ["d1", "d3"] }, [("house-c", "d6"), ("house-b", "d6"), ("delta-house", "d6")],
         ["jars", "jars", "shelter", "bench", "crates", "washing", "cart", "coop"], ["garden", "beans", "shelter"], ["long-boat", "boat", "boat-blue", "nets", "drying", "netrack", "crates"]);
@@ -78,7 +78,7 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
     public string? BorderOf(Crop crop, float luck, bool wild)
     {
         if (Homes.ContainsKey("delta-house")) // the south and the sun: only what goats and buffaloes would eat has a fence
-            return crop is Crop.Greens or Crop.Pasture or Crop.Orchard ? luck < 0.75f ? Dry ? "mudwall" : "bamboo" : null : Dry && crop is not (Crop.Salt or Crop.Rice or Crop.Paddy) && luck < 0.35f ? "mudwall" : null;
+            return crop is Crop.Greens or Crop.Pasture or Crop.Orchard ? luck < 0.6f ? Dry ? "mudwall" : "bamboo" : null : Dry && crop is not (Crop.Salt or Crop.Rice or Crop.Paddy) && luck < 0.12f ? "mudwall" : null;
         return crop switch
         {
             Crop.Pasture => luck < 0.6f ? "fence" : wild ? Wall : Hedge,
@@ -90,5 +90,5 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
     }
 
     /// <summary>A coast where it hardly rains.</summary>
-    private bool Dry => Homes.TryGetValue("house-a", out string[]? homes) && homes[0] == "d1";
+    public bool Dry => Homes.TryGetValue("house-a", out string[]? homes) && homes[0] == "d1";
 }

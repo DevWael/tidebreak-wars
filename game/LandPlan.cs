@@ -114,6 +114,8 @@ public sealed partial class LandPlan
                 float high = _ground[c];
                 if (high < Dry + 0.45f || !IsGreen(_kind[c]) || _road[c] < 2 || thick[c] < 2) continue;
                 if (Math.Abs(_ground[c + 2] - _ground[c - 2]) + Math.Abs(_ground[c + 2 * _wide] - _ground[c - 2 * _wide]) > 2.3f) continue;
+                // On dunes only the hollows are tilled: the crest is dry.
+                if (_style.Dry && high > 0.35f + (_ground[Math.Max(c - 7, 0)] + _ground[Math.Min(c + 7, _ground.Length - 1)] + _ground[Math.Max(c - 7 * _wide, 0)] + _ground[Math.Min(c + 7 * _wide, _ground.Length - 1)]) / 4) continue;
                 // What the picture shows bare is no field, whatever the rules call it.
                 int point = (z * Cell * _land.Wide + x * Cell) * 4, green = 0;
                 for (int n = 0; n < 8; n++) if (_land.Palette[n] is 1 or 7 or 6 or 8 or 12 or 15) green += share[n / 4][point + n % 4];
@@ -243,13 +245,13 @@ public sealed partial class LandPlan
             }
         });
         // Which of them are large enough, and what grows there.
-        var pieces = new Dictionary<long, (int Cells, Vector2 Sum)>();
-        for (int c = 0; c < key.Length; c++) if (key[c] != 0 && _edge[c] > 0) { var one = pieces.GetValueOrDefault(key[c]); pieces[key[c]] = (one.Cells + 1, one.Sum + Middle(c)); }
+        var pieces = new Dictionary<long, (int Cells, Vector2 Sum, float Deep)>();
+        for (int c = 0; c < key.Length; c++) if (key[c] != 0 && _edge[c] > 0) { var one = pieces.GetValueOrDefault(key[c]); pieces[key[c]] = (one.Cells + 1, one.Sum + Middle(c), Math.Max(one.Deep, _edge[c])); }
         var numbers = new Dictionary<long, short>();
-        foreach ((long of, (int cells, Vector2 sum)) in pieces.OrderBy(p => p.Key))
+        foreach ((long of, (int cells, Vector2 sum, float deep)) in pieces.OrderBy(p => p.Key))
         {
             float area = cells * Cell * Cell;
-            if (area < _style.Least * _style.Least) continue;
+            if (area < _style.Least * _style.Least || area > 30 * deep * deep) continue; // too small, or what is left between other things and has no shape
             Vector2 middle = sum / cells;
             float home = Homes.Count == 0 ? 300 : Homes.Min(h => (h.Place - middle).Length()), high = _land.HeightAt(middle.X, middle.Y);
             // Far from every house, high up and on the capes it stays open.
@@ -297,13 +299,16 @@ public sealed partial class LandPlan
             bool wild = Landscape.Noise(field.Middle.X, field.Middle.Y, 260, 77) > 0.05f;
             if (_style.BorderOf(field.Crop, field.Luck, wild) is not { } with || ToBase(field.Middle) < Calm) continue;
             if (Onto(Middle(c), number) is not { } start || Crowded(start.At, part * 0.93f)) continue;
+            var chain = new List<Action>();
+            bool tied = false; // it meets another one
             foreach (int side in (ReadOnlySpan<int>)[1, -1])
             {
                 Vector2 at = start.At, ahead = new Vector2(-start.Out.Y, start.Out.X) * side;
                 for (int n = 0; n < 60; n++)
                 {
                     // The next one begins where this one ends.
-                    if (Onto(at + ahead * part * (n == 0 && side == 1 ? 0 : 1), number) is not { } next || Crowded(next.At, part * 0.80f)) break;
+                    if (Onto(at + ahead * part * (n == 0 && side == 1 ? 0 : 1), number) is not { } next) break;
+                    if (Crowded(next.At, part * 0.80f)) { tied = true; break; }
                     Vector2 way = new Vector2(-next.Out.Y, next.Out.X) * side;
                     if (n > 0 && way.Dot(ahead) < 0.2f) way = ahead;
                     int cell = At(next.At);
@@ -315,10 +320,17 @@ public sealed partial class LandPlan
                     bool gate = !gates[number] && n > 1 && _road[cell] < 9;
                     if (gate) gates[number] = true;
                     else if (Chance(_style.Gaps)) continue;
-                    if (with == "hedge" && !gate && Chance(0.7f)) Trees.Add(new Landscape.Thing(Chance(0.035f) ? "lone" : "hedgerow", at.X + Any(-0.6f, 0.6f), at.Y + Any(-0.6f, 0.6f), Any(0.62f, 0.95f), Any(0, 6), 0.25f));
-                    Add(gate ? "gate" : with == "hedge" && Chance(0.5f) ? "hedge-b" : with, at, -Mathf.Atan2(way.Y, way.X) + (Chance(0.5f) ? Mathf.Pi : 0), with == "hedge" ? Any(0.86f, 1.0f) : 1.07f, along: way);
+                    if (with == "hedge" && !gate && Chance(0.5f))
+                    {
+                        var tree = new Landscape.Thing(Chance(0.035f) ? "lone" : "hedgerow", at.X + Any(-0.6f, 0.6f), at.Y + Any(-0.6f, 0.6f), Any(0.62f, 0.95f), Any(0, 6), 0.25f);
+                        chain.Add(() => Trees.Add(tree));
+                    }
+                    (string shape, Vector2 place, float turn, float size) = (gate ? "gate" : with == "hedge" && Chance(0.5f) ? "hedge-b" : with, at, -Mathf.Atan2(way.Y, way.X) + (Chance(0.5f) ? Mathf.Pi : 0), with == "hedge" ? Any(0.86f, 1.0f) : 1.07f);
+                    chain.Add(() => Add(shape, place, turn, size, along: way));
                 }
             }
+            // A few m of hedge that lead from nowhere to nowhere are only in the way of the eye.
+            if (tied || chain.Count > 6) foreach (Action one in chain) one();
         }
         foreach ((Field field, int number) in Fields.Select((f, n) => (f, n + 1)).ToArray()) Fill(field, number);
 
@@ -381,7 +393,7 @@ public sealed partial class LandPlan
             case Crop.Pasture:
                 Spot("trough", 0.7f, 2.5f, 1.1f);
                 Spot(bales ? "bales" : hay, 0.4f, 4, 1);
-                for (int n = 0; n < 2; n++) if (Chance(0.35f) && Free(6) is { } at) Trees.Add(new Landscape.Thing("lone", at.X, at.Y, Any(0.8f, 1.15f), Any(0, 6), 0.3f));
+                for (int n = 0; n < 2; n++) if (Chance(0.18f) && Free(6) is { } at) Trees.Add(new Landscape.Thing("lone", at.X, at.Y, Any(0.8f, 1.15f), Any(0, 6), 0.3f));
                 break;
         }
 

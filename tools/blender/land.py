@@ -211,7 +211,7 @@ def teach(**all_):
         paints.SOFT.add(name)    # nothing here has chips of steel
 
 
-teach(lime_white=lime((0.90, 0.88, 0.82), 0.5), lime_cream=lime((0.88, 0.80, 0.64)), lime_pink=lime((0.84, 0.69, 0.61)), lime_blue=lime((0.68, 0.75, 0.77)), lime_ochre=lime((0.80, 0.63, 0.36), 0.3), lime_green=lime((0.66, 0.74, 0.62)),
+teach(lime_white=lime((0.79, 0.765, 0.70), 0.5), lime_cream=lime((0.88, 0.80, 0.64)), lime_pink=lime((0.84, 0.69, 0.61)), lime_blue=lime((0.68, 0.75, 0.77)), lime_ochre=lime((0.80, 0.63, 0.36), 0.3), lime_green=lime((0.66, 0.74, 0.62)),
       granite=rubble((0.60, 0.56, 0.50)), granite_warm=rubble((0.66, 0.56, 0.44)), drywall=rubble((0.60, 0.60, 0.56), (0.42, 0.22), 0.4), brick=rubble((0.55, 0.42, 0.34), (0.30, 0.12), 0.1), quoin=even((0.74, 0.70, 0.62)),
       slate=slates((0.40, 0.41, 0.43)), slate_warm=slates((0.44, 0.42, 0.40), warm=0.4), slate_dark=slates((0.31, 0.32, 0.345), lichen=0.2), shingle=slates((0.46, 0.41, 0.35), (0.22, 0.34), 0.25, 0.3), tile_red=pantiles((0.57, 0.42, 0.32)), reed=thatch((0.56, 0.50, 0.38), 0.4), reed_new=thatch((0.66, 0.58, 0.42), 0.1),
       tar=boards((0.17, 0.165, 0.16), worn=0.25), plank=boards((0.50, 0.42, 0.32)), plank_red=boards((0.44, 0.30, 0.24)), plank_blue=boards((0.30, 0.44, 0.52)), plank_green=boards((0.30, 0.42, 0.34)), plank_white=boards((0.84, 0.83, 0.78)), plank_ochre=boards((0.76, 0.58, 0.28)), clap_white=boards((0.86, 0.85, 0.80), 0.2, False, 0.2), clap_red=boards((0.46, 0.28, 0.22), 0.2, False, 0.2), clap_ochre=boards((0.80, 0.62, 0.30), 0.2, False, 0.2),
