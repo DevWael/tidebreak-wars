@@ -5,8 +5,10 @@ from pathlib import Path
 import numpy as np
 
 import details as d
+import gear as g
 import model_parts as parts
 from kit import Forge
+from make_models import UP, unit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "models"))
 from trucks import drum, prism  # noqa: E402
@@ -34,6 +36,7 @@ def running_gear(m, x, wheels, radius, wide, front, back, ends, name="track", re
 def panther():
     """Germany's tank: low and angular, blocks of armour over everything, a long 130 mm gun, and launchers that shoot down missiles."""
     m = Forge(1024, 21)
+    m.told = True
     m.lighter = True
     for _ in m.both("side"):
         running_gear(m, 1.50, [2.55, 1.70, 0.85, 0.0, -0.85, -1.70, -2.55], 0.36, 0.58, (3.36, 0.70), (-3.42, 0.66), 0.33)
@@ -191,15 +194,71 @@ def panther():
         for z in (6.72, 6.86, 7.0):
             m.tube([-0.21, 2.05, z], [0.21, 2.05, z], 0.045, "black", 10)
     m.part = 0
-    for side in (-1, 1):
-        m.write("214", [side * 1.55, 2.2, -1.75], [side, 0.5, 0], [0, 1, 0], 0.36)
+    panther_gear(m, waist, roof, front, deck)
     return m
+
+
+def panther_gear(m, waist, roof, front, deck):
+    """Everything has its place and its strap on this one; only the rubber duck does not belong to the list."""
+    V = lambda p, y, s=1: np.array([p[0] * s, y, p[1]])
+    turn_ = lambda q, s: q if s > 0 else [q[1], q[0], q[3], q[2]]
+    normal = lambda q: unit(np.cross(np.subtract(q[1], q[0]), np.subtract(q[3], q[0])))
+    for s in (1, -1):
+        a = (lambda t: t) if s > 0 else (lambda t: 1 - t)
+        side = turn_([V(waist[1], 1.90, s), V(waist[2], 1.90, s), V(roof[2], 2.46, s), V(roof[1], 2.46, s)], s)
+        rear = turn_([V(waist[2], 1.90, s), V(waist[3], 1.90, s), V(roof[3], 2.46, s), V(roof[2], 2.46, s)], s)
+        m.part = 1
+        # Written on the side of the tower, one picture for each side, so that no number is ever seen in a mirror.
+        m.sign("number", d.on(side, a(0.50), 0.50, 0.103), normal(side), 0.44), m.sign("habit" if s > 0 else "joke", d.on(side, a(0.83), 0.50, 0.103), normal(side), 0.40), m.sign("tally", d.on(side, a(0.17), 0.50, 0.103), normal(side), 0.34)
+        m.sign("hands", d.on(rear, a(0.80), 0.36, 0.055), normal(rear), 0.24)
+        for t in (0.17, 0.50, 0.83):
+            g.eye(m, d.on(side, a(t), 0.96, 0.06), unit(normal(side) + UP), unit(np.subtract(side[1], side[0])), 0.05, 0.016)
+        with m.only(0, 1), m.thin():
+            m.tube(d.on(rear, a(0.12), 0.82, 0.12), d.on(rear, a(0.90), 0.82, 0.12), 0.016, "gun", 5)
+        g.shovel(m, d.on(rear, a(0.92), 0.62, 0.05), d.on(rear, a(0.20), 0.62, 0.05), normal(rear), "axe" if s > 0 else "bar")
+        m.tread([s * 0.6, 2.46, -0.8], 0.5, 0.6), m.tread(d.on(side, 0.5, 0.98), 0.5, 0.4), m.tread([s * 1.0, 2.54, -1.4], 0.4, 0.35)
+        m.part = 0
+        # Guards and skirts.
+        for z, x in ((2.64, 1.972), (1.66, 1.972), (0.48, 1.872), (-0.68, 1.872), (-1.82, 1.872), (-2.78, 1.872)):
+            g.grab(m, [s * x, 1.16, z - 0.13], [s * x, 1.16, z + 0.13], 0.045, 0.013, [s, 0, 0]), m.tread([s * x, 0.80, z], 0.5, 0.5)
+            for t in (-0.30, 0.30):
+                g.hinge(m, [s * (x - 0.01), 1.375, z + t], [0, 0, 1], [s, 0.4, 0], 0.14)
+        m.sign("number", [s * 1.973, 0.98, 1.66], [s, 0, 0], 0.40), m.sign("arrows", [s * 1.872, 1.02, -0.68], [s, 0, 0], 0.18), m.sign("patch", [s * 1.872, 1.04, 0.48 if s > 0 else -1.82], [s, 0, 0], 0.32, turned=0.06), m.sign("chalk", [s * 1.872, 1.02, -2.78], [s, 0, 0], 0.26)
+        for z in (-1.40, 1.05):
+            g.rung(m, [s * 1.87, 0.74, z], [s, 0, 0], out=0.12)
+        m.tread([s * 1.62, 1.65, 1.5], 0.6, 0.5), m.tread([s * 1.62, 1.65, -1.2], 0.5, 0.4)
+        if s > 0:
+            g.shovel(m, [1.50, 1.655, 1.75], [1.50, 1.655, 0.62], UP), g.shovel(m, [1.70, 1.655, -0.10], [1.70, 1.655, -1.30], UP, "pick")
+            g.jerry(m, 1.62, 1.77, -2.22, 0, "pale"), g.jerry(m, 1.62, 1.77, -2.42, 0, "plain"), g.net(m, 1.62, 1.77, -2.84, 0.72, 0.40, 0.20, np.pi / 2, "panther net", 8)
+        else:
+            g.shovel(m, [-1.50, 1.655, 0.45], [-1.50, 1.655, 1.60], UP, "bar"), g.beam(m, [-1.62, 1.90, -1.96], [-1.62, 1.90, -3.16], 0.13, 3)
+            g.coil(m, -1.62, 1.655, -0.75, 0.17, 3, 0.022, "panther coil")
+        g.eye(m, [s * 0.62, 0.92, -3.73], [0, 0, -1], (1, 0, 0), 0.09, 0.03)
+    # The nose: links across the lower plate, a rope, a number that reads from ahead.
+    nose = [[-1.06, 0.46, 3.48], [1.06, 0.46, 3.48], [1.18, 1.02, 3.98], [-1.18, 1.02, 3.98]]
+    ahead = normal(nose)
+    g.spare_links(m, d.on(nose, 0.24, 0.30, 0.01), d.on(nose, 0.76, 0.30, 0.01), ahead, 0.30, 6)
+    m.sign("number", d.on(front, 0.14, 0.24, 0.078), normal(front), 0.34), m.sign("weight", d.on(front, 0.86, 0.24, 0.078), normal(front), 0.26)
+    g.rope(m, [d.on(front, x, y, 0.105) for x, y in ((0.06, 0.52), (0.10, 0.80), (0.30, 0.94))], 0.026)
+    # The engine deck.
+    m.sign("oil", d.on(deck, 0.10, 0.30, 0.004), UP, 0.34, (0, 0, 1)), m.sign("hot", d.on(deck, 0.50, 0.86, 0.004), UP, 0.22, (0, 0, 1)), m.tread(d.on(deck, 0.5, 0.2), 0.5, 0.5)
+    m.part = 1
+    m.sign("bare", [-0.62, 2.544, -1.84], UP, 0.40, (0, 0, 1), on="team"), m.sign("nostep", [0.70, 2.544, -1.80], UP, 0.26, (0, 0, 1), on="team")
+    g.flask(m, [1.02, 2.54, -0.16], [1.02, 2.54, -0.52], 0.06, "green"), g.helmet(m, -1.02, 2.46, -0.55, 0.8), g.bucket(m, 0.0, 2.02, -2.92, 0.12, 0.22)
+    with g.near(m):    # the duck of the crew, on the gunner's box
+        m.lathe([0.78, 2.75, 0.36], [(0.03, 0), (0.075, 0.02), (0.080, 0.05), (0.045, 0.085), (0.052, 0.12), (0.045, 0.155), (0.001, 0.175)], "hazard", 8), m.box([0.78, 2.875, 0.42], [0.035, 0.018, 0.05], "red")
+    m.part = 2
+    for s in (1, -1):
+        m.sign("tally", [s * 0.252, 2.05, 4.80], [s, 0, 0], 0.28)
+    m.sign("soot", [0, 2.246, 6.95], UP, 0.34, (0, 0, 1))
+    m.part = 0
 
 
 def halberd():
     """NATO's main tank: a white wedge between two broad tracks that stand free at all four corners, a wide flat turret with armour hung on it,
     and the Lance: a dark, thick gun with glowing rings."""
     m = Forge(1024, 41)
+    m.told = True
     m.lighter = True
     for _ in m.both("side"):
         running_gear(m, 2.10, [2.60, 1.56, 0.52, -0.52, -1.56, -2.60], 0.40, 0.92, (3.62, 0.80), (-3.74, 0.78), 0.41)
@@ -320,9 +379,71 @@ def halberd():
     for z in (1.9, 2.7):
         m.gap([[0.271 * np.cos(t), y + 0.271 * np.sin(t), z + 0.4] for t in np.linspace(0, np.pi, 9)], [0, 1, 0], 0.03)
     m.part = 0
-    for side in (-1, 1):
-        m.write("08", [side * 1.72, 2.3, -0.02], [side, 0.5, 0], [0, 1, 0], 0.40)
+    halberd_gear(m, waist, roof, slope)
     return m
+
+
+def halberd_gear(m, waist, roof, slope):
+    """The tank one meets most: tidy, but its crew has been on the road for a month."""
+    V = lambda p, y, s=1: np.array([p[0] * s, y, p[1]])
+    turn_ = lambda q, s: q if s > 0 else [q[1], q[0], q[3], q[2]]
+    normal = lambda q: unit(np.cross(np.subtract(q[1], q[0]), np.subtract(q[3], q[0])))
+    ahead = normal(slope)
+    for s in (1, -1):
+        a = (lambda t: t) if s > 0 else (lambda t: 1 - t)
+        cheek = turn_([V(waist[0], 2.0, s), V(waist[1], 2.0, s), V(roof[1], 2.60, s), V(roof[0], 2.60, s)], s)
+        flank = turn_([V(waist[1], 2.0, s), V(waist[2], 2.0, s), V(roof[2], 2.60, s), V(roof[1], 2.60, s)], s)
+        rear = turn_([V(waist[2], 2.0, s), V(waist[3], 2.0, s), V(roof[3], 2.60, s), V(roof[2], 2.60, s)], s)
+        m.part = 1
+        m.sign("number", d.on(flank, a(0.32), 0.40, 0.132), normal(flank), 0.54), m.sign("habit" if s < 0 else "tally", d.on(flank, a(0.74), 0.42, 0.132), normal(flank), 0.50)
+        m.sign("chalk" if s > 0 else "joke", d.on(cheek, a(0.62), 0.38, 0.242), normal(cheek), 0.42)
+        for t in (0.20, 0.80):
+            g.eye(m, d.on(cheek, a(t), 0.93, 0.22), (0, 1, 0), unit(np.subtract(cheek[1], cheek[0])), 0.06, 0.02)
+        with m.only(0, 1), m.thin():    # a rail with a rolled net on the rear flank
+            for h in (0.30, 0.72):
+                m.tube(d.on(rear, a(0.10), h, 0.24), d.on(rear, a(0.60), h, 0.24), 0.016, "gun", 5)
+            for t in (0.10, 0.35, 0.60):
+                m.hose([d.on(rear, a(t), 0.24, 0.10), d.on(rear, a(t), 0.24, 0.24), d.on(rear, a(t), 0.78, 0.24)], 0.014, "gun", 4)
+        m.tread([s * 1.1, 2.6, -0.4], 0.4, 0.5), m.tread(d.on(flank, 0.5, 0.95), 0.4, 0.4)
+        m.part = 0
+        # Skirts and guards: handles, steps, tools, a can, lids of lockers.
+        for z in (2.11, 0.81, -0.49, -1.60, -2.60):
+            x = 2.72 if z > 2 else 2.68
+            g.grab(m, [s * (x + 0.002), 1.16, z - 0.16], [s * (x + 0.002), 1.16, z + 0.16], 0.05, 0.014, [s, 0, 0])
+            m.tread([s * x, 0.75, z], 0.5, 0.55)
+        for z in (0.81, -0.49):
+            for t in (-0.4, 0.4):
+                g.hinge(m, [s * 2.67, 1.36, z + t], [0, 0, 1], [s, 0.3, 0], 0.18)
+        g.rung(m, [s * 2.68, 0.86, 0.16], [s, 0, 0], out=0.12)
+        m.sign("arrows", [s * 2.682, 0.98, 0.60], [s, 0, 0], 0.22), m.sign("patch", [s * 2.682, 1.0, -0.86], [s, 0, 0], 0.40, turned=0.05 * s) if s < 0 else m.sign("hands", [2.682, 1.0, -0.80], [1, 0, 0], 0.34)
+        m.sign("number", [s * 2.682, 1.02, -2.62], [s, 0, 0], 0.48)
+        g.flap(m, [[s * 2.2 - 0.38, 1.784, -2.14], [s * 2.2 + 0.38, 1.784, -2.14], [s * 2.2 + 0.38, 1.784, -2.64], [s * 2.2 - 0.38, 1.784, -2.64]], material="plain", thick=0.035, hinges="b1")
+        m.sign("step", [s * 2.2, 1.523, 2.70], UP, 0.28, (0, 0, 1)), m.tread([s * 2.2, 1.52, 2.4], 0.6, 0.65), m.tread([s * 2.1, 1.55, 0.6], 0.8, 0.5)
+        if s > 0:
+            g.shovel(m, [2.30, 1.555, 1.20], [2.30, 1.555, 0.10], UP), g.shovel(m, [2.48, 1.555, 0.05], [2.48, 1.555, 1.15], UP, "pick"), g.jerry(m, 2.12, 1.78, -2.94, 0, "pale"), g.jerry(m, 2.12, 1.78, -3.14, 0, "plain")
+        else:
+            g.shovel(m, [-2.34, 1.555, 0.10], [-2.34, 1.555, 1.10], UP, "axe"), g.beam(m, [-2.26, 1.92, -2.72], [-2.26, 1.92, -3.36], 0.12, 1, "block")
+            g.net(m, -2.24, 1.55, -1.20, 1.10, 0.52, 0.24, np.pi / 2, "halberd net", 4)
+        g.eye(m, [s * 1.12, 0.92, 4.20], unit([0, -0.1, 1]), (1, 0, 0), 0.10, 0.034), g.eye(m, [s * 0.70, 0.90, -4.12], [0, 0, -1], (1, 0, 0), 0.10, 0.034)
+    # The front plates: links as armour on one, a plate from another tank on the other.
+    g.spare_links(m, d.on(slope, 0.06, 0.14, 0.09), d.on(slope, 0.37, 0.14, 0.09), ahead, 0.40, 5)
+    m.sign("patch", d.on(slope, 0.78, 0.36, 0.091), ahead, 0.62, turned=-0.04), m.sign("weight", d.on(slope, 0.92, 0.74, 0.091), ahead, 0.26), m.sign("number", d.on(slope, 0.20, 0.66, 0.091), ahead, 0.50)
+    m.tread(d.on(slope, 0.5, 0.95), 0.7, 0.6)
+    g.rope(m, [d.on(slope, x, y, 0.12) for x, y in ((0.64, 0.10), (0.70, 0.06), (0.94, 0.06), (0.94, 0.16), (0.70, 0.14))], 0.028)
+    # The engine deck: a can for oil, stains, lids one can lift.
+    for x in (-0.66, 0.66):
+        g.grab(m, [x - 0.16, 1.745, -2.80], [x + 0.16, 1.745, -2.80], 0.06, 0.014)
+    m.sign("oil", [-1.34, 1.692, -3.1], UP, 0.34, (0, 0, 1)), m.sign("hot", [1.32, 1.692, -3.3], UP, 0.24, (0, 0, 1)), m.sign("nostep", [0, 1.692, -3.55], UP, 0.24, (0, 0, 1))
+    m.part = 1
+    m.sign("bare", [0.50, 2.683, -1.40], UP, 0.44, (0, 0, 1), on="team"), m.sign("hands", [-0.60, 2.683, -1.36], UP, 0.34, (0, 0, 1), on="team")
+    g.helmet(m, 1.02, 2.60, -0.70, 0.5), g.bucket(m, -1.02, 2.60, 0.10, 0.10, 0.17)
+    g.flask(m, [1.0, 2.68, 0.14], [1.0, 2.68, -0.26], 0.07, "green")
+    # A tally on the gun, and rings for each island they have crossed.
+    m.part = 2
+    for s in (1, -1):
+        m.sign("tally", [s * 0.271, 2.10, 2.62], [s, 0, 0], 0.30)
+    m.sign("soot", [0, 2.331, 5.55], UP, 0.44, (0, 0, 1))
+    m.part = 0
 
 
 MODELS = {"halberd": (halberd, "units"), "panther": (panther, "units")}
