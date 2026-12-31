@@ -54,7 +54,7 @@ shoulder-cannon,Shoulder cannon,he,100,1,0,1900,54,0,86,30,shell,420000,0,0,120,
 light-blade,Blade of light,energy,172,1,0,900,5,0,100,0,instant,0,0,0,110,130,150,60,0,0,,edge
 riot-gun,Riot gun,he,54,1,0,1300,32,0,88,20,bolt,260000,0,0,140,120,40,30,0,0,,
 marking-rifle,Marking rifles,bullet,44,1,0,1600,64,0,88,100,instant,0,0,0,140,120,90,60,60,12,marked,
-riding-charge,Thrown charge,he,195,1,0,2600,26,0,92,0,rocket,30000,3500,800,110,130,120,60,0,0,,
+riding-charge,Thrown charge,he,170,1,0,2600,26,0,92,0,rocket,30000,3500,800,110,130,120,60,0,0,,
 cold-gun,Gun of cold,energy,24,1,0,500,32,0,100,0,flame,0,3500,0,120,130,140,90,0,0,cold,
 mole-charge,Digging charge,he,140,1,0,2000,24,0,92,30,rocket,30000,3000,500,100,120,90,50,0,0,,
 falcon-strike,Robot falcon,he,150,1,0,5000,74,0,94,0,drone,30000,0,0,120,130,110,50,80,15,,returns
@@ -70,7 +70,7 @@ rail-gun,Rail gun,ap,300,1,0,5000,82,0,96,100,beam,0,4000,0,60,110,150,130,0,0,,
 cuirassier-gun,105 mm gun,ap,134,1,0,2200,58,0,88,20,shell,480000,0,0,60,110,150,110,0,0,,
 field-gun,Field gun,he,34,1,0,700,52,0,86,0,bolt,360000,0,0,130,120,90,60,60,12,,
 indus-cannon,125 mm cannon,ap,140,1,0,2500,55,0,88,0,shell,470000,0,0,60,100,150,120,0,0,,
-wagon-guns,Wagon guns,he,70,1,0,900,46,0,84,20,bolt,340000,0,0,120,120,80,60,60,12,,
+wagon-guns,Wagon guns,he,50,1,0,900,46,0,84,20,bolt,340000,0,0,120,120,80,60,60,12,,
 frost-cannon,Frost cannon,energy,125,1,0,2400,50,0,92,0,bolt,260000,0,0,90,120,150,110,0,0,cold,
 clay-crossbow,Clay crossbows,he,126,1,0,2200,52,0,86,20,bolt,240000,0,0,110,120,110,80,0,0,,
 chariot-beam,Beam of the sun,energy,35,1,0,600,40,0,92,0,beam,0,0,0,130,120,110,80,0,0,,embers=4 burns=60
