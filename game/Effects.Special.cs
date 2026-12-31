@@ -96,6 +96,7 @@ public partial class Effects
                 return true;
             case "talon-charge":
                 // The young of the great bird spits three thin feathers of light, one after the other. Fly draws them on their way.
+                if (rounds.Length > 0 && rounds[0].From is { } beak) from = beak;
                 for (int n = 0; n < 3; n++) Add(Kind.Flash, from, way * (1.9f + 0.4f * n), 0.30f, 0, 0.07f, Turquoise, n * 0.05f);
                 Glares(Glare.Cross, from + way * 0.2f, 1.1f, Turquoise);
                 Add(Kind.Light, from, Vector3.Zero, 2.4f, 0, 0.16f, Turquoise * 0.35f);

@@ -170,7 +170,7 @@ public partial class Effects
             for (int n = 0; n < Some(4); n++) Add(Kind.Smoke, from, Around(3) - up * 3, 0.5f, 1.6f, Any(0.5f, 0.9f), dress.Smoke with { A = 0.35f }, wait, brake: 3);
             return;
         }
-        Add(Kind.Flash, from, -up * (Aloft ? 4.2f : 5) * might, (Aloft ? 0.85f : 1.1f) * might, 0, 0.18f, dress.Hot, wait);
+        Add(Kind.Flash, from, -up * (Aloft ? 4.2f * Math.Min(might, 0.9f) : 5 * might), (Aloft ? 0.8f * Math.Min(might, 0.9f) : 1.1f * might), 0, 0.18f, dress.Hot, wait);
         int clouds = !low ? 1 : Some(number == 0 ? 6 : 3);
         for (int n = 0; n < clouds; n++) Add(Kind.Smoke, from - up * (0.4f + n * 0.4f), -up * (5 + 5 * n) * might + Around(1), (0.5f + 0.1f * n) * might, 2.0f * might * dress.Heavy, Any(0.9f, 1.8f), dress.Smoke with { A = 0.55f }, wait, brake: 3.4f);
         if (!low || number > 0 || might < 0.8f) return;
