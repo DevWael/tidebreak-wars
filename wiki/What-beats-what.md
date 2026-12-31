@@ -31,7 +31,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 |  |  | Damage a second for 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (287), [Wind Rider](Wind-Rider) (172), [Longshot](Longshot) (126) |
-| **NATO** | Vehicles | [Wagon Fort](Wagon-Fort) (79), [Strider](Strider) (76), [Gun Truck](Gun-Truck) (64) |
+| **NATO** | Vehicles | [Wagon Fort](Wagon-Fort) (85), [Strider](Strider) (76), [Gun Truck](Gun-Truck) (64) |
 | **NATO** | Aircraft | [Cloudbreaker](Cloudbreaker) (67), [Shrike](Shrike) (12), [Hammerhead](Hammerhead) (10) |
 | **NATO** | Ships | [Coxswain](Coxswain) (144), [Ricochet](Ricochet) (101), [Seawall](Seawall) (39) |
 | **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (94), [Windmill Coil](Windmill-Coil) (48), [Lens Tower](Lens-Tower) (43) |
@@ -46,7 +46,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 |  |  | Damage a second for 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (382), [Wind Rider](Wind-Rider) (129), [Sky Trooper](Sky-Trooper) (98) |
-| **NATO** | Vehicles | [Skiff Lancer](Skiff-Lancer) (71), [Cuirassier](Cuirassier) (64), [Steppe Raider](Steppe-Raider) (63) |
+| **NATO** | Vehicles | [Skiff Lancer](Skiff-Lancer) (71), [Cuirassier](Cuirassier) (64), [Wagon Fort](Wagon-Fort) (64) |
 | **NATO** | Aircraft | [Shrike](Shrike) (50), [Cloudbreaker](Cloudbreaker) (50), [Hammerhead](Hammerhead) (40) |
 | **NATO** | Ships | [Coxswain](Coxswain) (108), [Ricochet](Ricochet) (76), [Lamplighter](Lamplighter) (48) |
 | **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (125), [Windmill Coil](Windmill-Coil) (64), [Lens Tower](Lens-Tower) (57) |
@@ -76,7 +76,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 |  |  | Damage a second for 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (382), [Wind Rider](Wind-Rider) (129), [Sky Trooper](Sky-Trooper) (98) |
-| **NATO** | Vehicles | [Skiff Lancer](Skiff-Lancer) (71), [Cuirassier](Cuirassier) (64), [Steppe Raider](Steppe-Raider) (63) |
+| **NATO** | Vehicles | [Skiff Lancer](Skiff-Lancer) (71), [Cuirassier](Cuirassier) (64), [Wagon Fort](Wagon-Fort) (64) |
 | **NATO** | Aircraft | [Shrike](Shrike) (50), [Cloudbreaker](Cloudbreaker) (50), [Hammerhead](Hammerhead) (40) |
 | **NATO** | Ships | [Coxswain](Coxswain) (173), [Ricochet](Ricochet) (76), [Moray](Moray) (58) |
 | **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (125), [Harpoon Pier](Harpoon-Pier) (65), [Windmill Coil](Windmill-Coil) (64) |
@@ -91,7 +91,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 |  |  | Damage a second for 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Longshot](Longshot) (126), [Riflemen](Riflemen) (117), [Sky Trooper](Sky-Trooper) (73) |
-| **NATO** | Vehicles | [Lightkeeper](Lightkeeper) (88), [Markhor](Markhor) (66), [Wagon Fort](Wagon-Fort) (48) |
+| **NATO** | Vehicles | [Lightkeeper](Lightkeeper) (88), [Markhor](Markhor) (66), [Wagon Fort](Wagon-Fort) (51) |
 | **NATO** | Aircraft | [Lammergeier](Lammergeier) (50), [Sky Carrier](Sky-Carrier) (9) |
 | **NATO** | Ships | [Coxswain](Coxswain) (86), [Ricochet](Ricochet) (61), [Lamplighter](Lamplighter) (29) |
 | **NATO** | Defences | [Skyguard Battery](Skyguard-Battery) (74), [Pulse Array](Pulse-Array) (10) |
@@ -106,7 +106,7 @@ How much damage a second 1,000 money buys. The three best of each kind stand her
 |  |  | Damage a second for 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (382), [Wind Rider](Wind-Rider) (258), [Shield Bearer](Shield-Bearer) (142) |
-| **NATO** | Vehicles | [Wagon Fort](Wagon-Fort) (119), [Strider](Strider) (114), [Gun Truck](Gun-Truck) (96) |
+| **NATO** | Vehicles | [Wagon Fort](Wagon-Fort) (128), [Strider](Strider) (114), [Gun Truck](Gun-Truck) (96) |
 | **NATO** | Aircraft | [Cloudbreaker](Cloudbreaker) (100), [Shrike](Shrike) (38), [Hammerhead](Hammerhead) (30) |
 | **NATO** | Ships | [Coxswain](Coxswain) (265), [Ricochet](Ricochet) (152), [Seawall](Seawall) (58) |
 | **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (125), [Windmill Coil](Windmill-Coil) (64), [Lens Tower](Lens-Tower) (57) |
