@@ -52,7 +52,7 @@ public partial class SelfTest
 
         // Ruins find these names in the paint of what is whole: see Breakage.Broke.
         string Code(string name) => battle.SkinShader(world.Types[world.Types.Find(name)]);
-        Check("the paint of ruins knows the paint of units and buildings", Code("halberd").Contains("varying flat float burnt;") && new[] { "burnt", "hurt", "unlit" }.All(w => Code("barracks").Contains($"varying flat float {w};")));
+        Check("the paint of ruins knows the paint of units and buildings", Code("halberd").Contains("#define burnt ") && new[] { "burnt", "hurt", "unlit" }.All(w => Code("barracks").Contains($"varying flat float {w};")));
 
         // A building that is hit loses pieces, and is whole again when it was repaired.
         battle.Paused = true;

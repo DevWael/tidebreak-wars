@@ -92,6 +92,9 @@ public sealed partial class Alive : Node3D
     /// <summary>It is hit, or something goes up beside it: whoever looks out goes in.</summary>
     public void Alarm(int unit) => _all[unit].Alarm = _clock + 6 + 4 * _luck.NextDouble();
 
+    /// <summary>A few times in a second for who is near enough to be seen with an open hatch.</summary>
+    public bool Asks(int unit, Vector3 place) => (unit + _picture) % 8 == 0 && place.DistanceSquaredTo(_eye) < NearMen * NearMen;
+
     private float Any(float from, float to) => from + (to - from) * _luck.NextSingle();
 
     /// <summary>Call it for each vehicle in every picture, once it is drawn.</summary>
