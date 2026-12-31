@@ -197,7 +197,8 @@ def main():
     with multiprocessing.Pool(4) as pool:    # one square takes some seconds
         made = pool.map(_make, [make.__name__ for row in rows for make in row], 1)
     page = np.concatenate([np.concatenate(made[k:k + 4], 1) for k in (0, 4)] + [third], 0)
-    page = Image.fromarray(page, "RGBA")
+    # 768 points for each square: 4096 looked the same and made the download 13 MB larger. Each channel alone, because A is no transparency.
+    page = Image.merge("RGBA", [Image.fromarray(page[..., k]).resize((3072, 2304), Image.BOX) for k in range(4)])
     page.save(OUT / "walls.webp", quality=80, alpha_quality=85, method=4, exact=True)
     print(page.size, (OUT / "walls.webp").stat().st_size // 1024, "KB")
     for look in (Path(a[7:]) for a in sys.argv if a.startswith("--look=")):

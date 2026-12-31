@@ -20,7 +20,7 @@ vec4 wall_skin(vec3 at, vec3 way, int made, out vec3 across, out vec3 along, out
 	vec2 spot = vec2(dot(at, across), -dot(at, along)) / WALLS_WIDE;
 	if (made == 4 && !up) spot = spot.yx; // planks lie along
 	vec2 cell = made < 8 ? vec2(made == 2 || made > 4 ? 1.0 : made == 3 ? 2.0 : made == 4 ? 3.0 : 0.0, 2.0) : made == 9 ? (up ? vec2(3.0, 0.0) : vec2(1.0, 0.0)) : made == 10 ? vec2(2.0, 0.0) : made == 11 ? (up ? vec2(2.0, 1.0) : vec2(3.0, 1.0)) : made == 12 ? (up ? vec2(1.0, 1.0) : vec2(0.0, 1.0)) : vec2(0.0);
-	float level = clamp(log2(max(length(dFdx(spot)), length(dFdy(spot))) * 1024.0) - 0.4, 0.0, 6.0), air = exp2(level) * 0.0006;
+	float level = clamp(log2(max(length(dFdx(spot)), length(dFdy(spot))) * 768.0) - 0.4, 0.0, 6.0), air = exp2(level) * 0.0008;
 	return textureLod(walls_map, (clamp(fract(spot), air, 1.0 - air) + cell) * vec2(0.25, 1.0 / 3.0), level);
 }
 

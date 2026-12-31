@@ -32,14 +32,32 @@ What walls, roofs and yards of buildings and defences are made of, what rain and
 
 ## What a judge said
 
-Each time one who had not seen the game before, and did not know which was new. Marks from 0 to 10, before and now.
+Two judges, each one who had not seen the game before, and did not know which was new. Marks from 0 to 10, before and now.
 
 | | near | from 205 m | he prefers |
 | --- | --- | --- | --- |
 | Harbour Command | 5 → 6.5 | 7 → 7 | the new one, clearly |
 | Command Bastion | 4.5 → 6.5 | 6.5 → 7 | the new one, clearly |
+| Heat Plant | 5 → 6.5 | 7 → 7.5 | the new one, clearly |
+| Bunker Extractor | 5 → 6.5 | 6 → 6 | the new one, clearly |
+| Barracks | 6 → 7 | 6.5 → 6.5 | the new one, clearly |
+| Drill Hall | 5 → 6.5 | 7 → 7 | the new one, clearly |
+| Foundry | 5.5 → 6.5 | 7 → 7.5 | the new one, clearly |
+| Flak Tower | 5 → 6 | 6 → 6 | the new one, clearly |
+| Pillbox | 5 → 6.5 | 6 → 6.5 | the new one, clearly |
+| Dry Dock | 5.5 → 6.5 | 6.5 → 7 | the new one, clearly |
+| Fusion Plant | 5 → 6 | 7 → 7 | the new one, slightly |
+| Brine Extractor | 5 → 5.5 | 6 → 6 | the new one, slightly |
+| War Hangar | 5.5 → 6 | 7 → 7.5 | the new one, slightly |
+| Skyguard | 5 → 6 | 5 → 5 | the new one, slightly |
+| Sentinel Turret | 5 → 6 | 5.5 → 5.5 | the new one, slightly |
+| Radar Uplink | 5 → 6 | 7 → 7 | the new one, slightly |
+| Tech Works | 5.5 → 6 | 7 → 7 | the new one, slightly |
+| Airfield | 6 → 6.5 | 8 → 8 | the new one, slightly |
+| Naval Yard | 6 → 6.5 | 7 → 7 | the new one, slightly |
+| Mast | 6 → 5 | 7.5 → 5 | **the old one, clearly**: its landing pads had turned pink. It keeps its old look |
 
-The goal of 8 near is not reached: "materials still look painted rather than real". What he took for mistakes was mended after that and not judged again: smeared bricks on the chimneys, a canopy with a crooked edge, a gear like a toy, a dome without plates, a pipe between two windows.
+The goal of 8 near is not reached: "materials still look painted rather than real". What they took for mistakes (also signs, pipes and ladders over windows) was mended after that and not judged again: smeared bricks on the chimneys, a canopy with a crooked edge, a gear like a toy, a dome without plates, a pipe between two windows. The picture of walls was made smaller after that too (3072 x 2304).
 
 ## Decided
 
