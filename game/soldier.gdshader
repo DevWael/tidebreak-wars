@@ -164,9 +164,9 @@ void fragment() {
 		painted = side_mark(team, enemy, body, 0.34, far) * (0.10 + 1.35 * bright) * 1.55 + team * 0.10 * far;
 	}
 	if (stuff > -0.5 && stuff < 2.5 && body.y < 0.97 && body.y > 0.12) {
-		// The inside of a coat was painted in the dark: where it opens it would be a black hole.
-		float lined = smoothstep(0.1, 0.5, -dot(facing.xz, normalize(body.xz + vec2(0.0, 0.0001))));
-		painted = mix(painted, max(painted, plain * 0.20), lined);
+		// The inside of a coat, and his legs under it, were painted in the dark: where it opens there would be a black hole.
+		float lined = stuff > 1.5 ? 1.0 : smoothstep(0.1, 0.5, -dot(facing.xz, normalize(body.xz + vec2(0.0, 0.0001))));
+		painted = mix(painted, max(painted, plain * (stuff > 1.5 ? 0.34 : 0.22)), lined);
 	}
 	// From the usual height one sees his back, his shoulders and his helmet. What is pale or grey there takes the colour of his side, so that one knows at once whose
 	// he is. What has a strong colour of its own (brass, lamps, a red cape) keeps it, and so does what he holds.
