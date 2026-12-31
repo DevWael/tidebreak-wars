@@ -52,7 +52,14 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
         ["great-delta"] = _rice,
         ["malacca"] = _rice with { Tilled = 0.8f },
         ["coral"] = _rice with { Tilled = 0.55f, Crops = [(Crop.Orchard, 3.0f, 1.5f), (Crop.Greens, 2.0f, 2), (Crop.Rice, 1.2f, 1), (Crop.Paddy, 0.8f, 1), (Crop.Pasture, 0.8f, 1)] },
-        ["nile-delta"] = _palms with { Tilled = 0.92f, Crops = [(Crop.Rice, 1.4f, 1), (Crop.Paddy, 0.7f, 1), .. _palms.Crops], Yard = ["jars", "jars", "shelter", "pigeons", "crates", "washing", "cart", "coop"] },
+        // Long narrow strips between the canals, each with its own crop: clover, cotton, cane, wheat, maize.
+        ["nile-delta"] = _palms with
+        {
+            Nile = true, Tilled = 1, Long = 84, Wide = 11, Least = 6.5f, Strip = 0.2f,
+            Crops = [(Crop.Clover, 6.5f, 1), (Crop.Cane, 2.0f, 0.8f), (Crop.Young, 1.2f, 1), (Crop.Rice, 1.2f, 1), (Crop.Greens, 0.7f, 2), (Crop.Wheat, 0.6f, 1), (Crop.Ploughed, 0.4f, 1), (Crop.Orchard, 0.4f, 1.5f)],
+            Yard = ["jars", "jars", "shelter", "crates", "washing", "coop", "bench"],
+            Homes = new(_palms.Homes) { ["house-b"] = ["d4", "d5", "cafe"] },
+        },
         ["sunken"] = _palms with { Tilled = 0.30f, Yard = ["jars", "jars", "shade", "bench", "crates", "washing", "cart"] },
         ["salt-coast"] = _palms with { Tilled = 0.34f, Crops = [(Crop.Salt, 2.6f, 0.8f), .. _palms.Crops], Yard = ["jars", "shade", "bench", "crates", "shade", "cart", "jars"] },
     };
@@ -78,7 +85,7 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
     public string? BorderOf(Crop crop, float luck, bool wild)
     {
         if (Homes.ContainsKey("delta-house")) // the south and the sun: only what goats and buffaloes would eat has a fence
-            return Dry ? crop == Crop.Orchard ? "mudwall" : null : crop is Crop.Greens or Crop.Pasture or Crop.Orchard && luck < 0.6f ? "bamboo" : null;
+            return Nile ? luck < 0.24f ? "palms" : null : Dry ? crop == Crop.Orchard ? "mudwall" : null : crop is Crop.Greens or Crop.Pasture or Crop.Orchard && luck < 0.6f ? "bamboo" : null;
         return crop switch
         {
             Crop.Pasture => luck < 0.6f ? "fence" : wild ? Wall : Hedge,
@@ -88,6 +95,9 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
             _ => luck < 0.22f ? null : wild ? Wall : Hedge,
         };
     }
+
+    /// <summary>All green lies on the black earth between the canals, and the desert begins where it ends.</summary>
+    public bool Nile { get; init; }
 
     /// <summary>A coast where it hardly rains.</summary>
     public bool Dry => Homes.TryGetValue("house-a", out string[]? homes) && homes[0] == "d1";

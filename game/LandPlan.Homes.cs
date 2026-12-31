@@ -91,6 +91,41 @@ public sealed partial class LandPlan
         }
     }
 
+    /// <summary>Along the Nile: doves above the villages, donkeys on their way to the field, water lifted from the canals, and sails at the bank.</summary>
+    private void Bank()
+    {
+        if (!_style.Nile) return;
+        foreach ((Vector2 middle, float reach, int[] homes) in _villages)
+        {
+            for (int n = 0, set = 0; n < 60 && set < 1 + homes.Length / 5; n++) if (Set("dove", middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * Any(8, reach + 9), Any(0, 6), 3.2f)) set++;
+            for (int n = 0, set = 0; n < 60 && set < 1 + homes.Length / 4; n++) if (Set("donkey", middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * Any(6, reach + 14), Any(0, 6), 2.2f, onRoad: Paved(middle, 9))) set++;
+        }
+        int wheels = 0, beams = 0, sails = 0;
+        for (int n = 0; n < 60000 && (wheels < 9 || beams < 14 || sails < 12); n++)
+        {
+            Vector2 at = new(Any(-60, _land.MapWide + 60), Any(-60, _land.MapHigh + 60));
+            int c = At(at);
+            if (_kept[c]) continue;
+            Vector2 down = Low(at);
+            if (sails < 12 && _ground[c] is > -1.6f and < -0.9f && _sea[c] == 0 && _ground[At(at + down * -7)] > 0.4f && Things.All(t => t.Shape != "felucca" || new Vector2(t.X - at.X, t.Z - at.Y).Length() > 45))
+            {
+                Add("felucca", at, Mathf.Atan2(-down.Y, down.X), 1, true); // along the bank
+                sails++;
+            }
+            // Where a field ends at a ditch.
+            else if ((wheels < 9 || beams < 14) && _plot[c] > 0 && Math.Abs(_edge[c]) < 1.2f && _ground[c] > 0.6f && _ground[At(at + down * 6)] < _ground[c] - 0.35f && _road[c] > 3)
+            {
+                bool wheel = wheels < 9 && Chance(0.4f);
+                if (!Things.All(t => t.Shape is not ("sakia" or "shaduf") || new Vector2(t.X - at.X, t.Z - at.Y).Length() > 34)) continue;
+                // The wheel, on the left of the sakia, and the bucket, before the shaduf, hang over the water.
+                Add(wheel ? "sakia" : "shaduf", at, wheel ? Mathf.Atan2(down.Y, -down.X) : Mathf.Atan2(down.X, down.Y));
+                if (wheel) wheels++; else beams++;
+            }
+        }
+
+        Vector2 Low(Vector2 at) => new Vector2(_ground[At(at.X - 5, at.Y)] - _ground[At(at.X + 5, at.Y)], _ground[At(at.X, at.Y - 5)] - _ground[At(at.X, at.Y + 5)]) is var way && way.Length() > 0.01f ? way.Normalized() : Vector2.Right;
+    }
+
     /// <summary>All around it is street: a town, and no village beside a road.</summary>
     private bool Paved(Vector2 at, float far)
     {

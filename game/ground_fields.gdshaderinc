@@ -5,7 +5,7 @@
 // A row that is thinner than two points of the page is only its mean, or it would come back as broad stripes that nobody has ploughed.
 float row_of(float at, float wide, float size) { return sin(at * 6.28318 / wide) * smoothstep(2.6, 5.2, wide / size); }
 
-vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, vec2 ground, vec2 at, vec4 form, float size, float flood) {
+vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout float stands, vec2 ground, vec2 at, vec4 form, float size, float flood) {
 	ivec2 whole = textureSize(field_map, 0);
 	vec2 bent = (textureLod(paper_map, ground / 13.0, 0.0).rg - 0.5) * 1.1; // no edge is drawn with a ruler
 	vec4 smooth_ = textureLod(field_map, at + bent / (vec2(whole) * 2.0), 0.0);
@@ -22,10 +22,11 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, vec2 gr
 	if (crop == 0) return colour;
 	float luck = float(both % 16) / 15.0, turn = told.g * 255.0 / 255.99 * 3.14159265, edge = (smooth_.b * 255.0 - 128.0) / 8.0;
 	// From high above its edge is soft and ragged, and the passes of the machine are a breath: a field may never catch the eye before a tank does.
-	float high_up = smoothstep(0.045, 0.13, size);
-	float inside = smoothstep(-0.4 - 0.9 * high_up, 0.5 + 1.5 * high_up, edge + 2.6 * high_up * (tufts - 0.5) + 1.4 * high_up * (small - 0.5)) * dry;
+	// On black earth between canals each strip ends where the water begins.
+	float high_up = smoothstep(0.045, 0.13, size) * mix(0.22, 1.0, dry);
+	float inside = smoothstep(-0.4 - 0.9 * high_up, 0.5 + 1.5 * high_up, edge + 2.6 * high_up * (tufts - 0.5) + 1.4 * high_up * (small - 0.5)) * smoothstep(0.30, 0.50, form.x); // black earth is sown although it floods
 	// The strip around it: longer grass, a little darker, and a trodden line just outside of it.
-	colour *= 1.0 - 0.16 * smoothstep(-2.6, -0.6, edge) * (1.0 - inside) * dry;
+	colour *= 1.0 - 0.16 * smoothstep(-2.6, -0.6, edge) * (1.0 - inside);
 	if (inside <= 0.0) return colour;
 	vec2 along = vec2(cos(turn), sin(turn)), across = vec2(-along.y, along.x);
 	float u = dot(ground, along), v = dot(ground, across) + 0.5 * (small - 0.5);
@@ -84,6 +85,15 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, vec2 gr
 		own = mix(vec3(0.44, 0.39, 0.075), vec3(0.54, 0.48, 0.115), tufts) * (0.86 + 0.26 * small);
 		own = mix(own, vec3(0.20, 0.235, 0.070), 0.45 * smoothstep(0.52, 0.68, middle));
 		own = mix(own, vec3(0.22, 0.20, 0.075), 0.7 * wheels * (1.0 - head));
+	} else if (crop == 14 && luck > 0.66) { // cotton: dark leaves in rows, and white where it is open
+		float row = row_of(v, 1.0, size);
+		own = mix(vec3(0.120, 0.090, 0.055), vec3(0.078, 0.135, 0.042), clamp(0.72 + 0.32 * row, 0.0, 1.0)) * (0.88 + 0.24 * small);
+		own = mix(own, vec3(0.42, 0.41, 0.36), 0.30 * smoothstep(0.56, 0.74, tufts) * (0.6 + 0.4 * row));
+	} else if (crop == 14) { // clover, the greenest thing in Egypt, cut strip by strip
+		own = mix(vec3(0.070, 0.165, 0.026), vec3(0.105, 0.215, 0.040), small) * (0.86 + 0.28 * tufts);
+		own = mix(own, vec3(0.120, 0.160, 0.050), 0.55 * step(0.5, fract(u / 26.0 + luck * 5.0)));
+	} else if (crop == 15) { // sugar cane: high, grey green, with lanes
+		own = mix(vec3(0.098, 0.150, 0.048), vec3(0.175, 0.225, 0.085), tufts) * (0.84 + 0.30 * small) * (1.0 - 0.28 * smoothstep(0.90, 0.98, lane));
 	} else if (crop == 13) { // under fruit trees
 		own = mix(vec3(0.150, 0.190, 0.068), vec3(0.205, 0.225, 0.092), odd * 0.6 + 0.4 * small) * (0.88 + 0.24 * tufts);
 	} else { // pasture: short, with darker tufts that no cow wants, and a bare corner at the trough
@@ -96,6 +106,7 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, vec2 gr
 	// Under snow only the lines of the work show. Snow is blue where sand is not.
 	float snowed = smoothstep(0.26, 0.40, colour.b);
 	hides *= inside * (1.0 - 0.86 * snowed);
+	if (crop != 7) stands = max(stands, (crop == 1 ? 0.03 : 0.08) * smoothstep(0.2, 0.7, inside)); // the ground shader sees no wet mud through what grows here
 	colour = mix(colour, own * mix(1.0, form.w, 0.6), hides);
 	lean = mix(lean, lean * 0.35 + across * way, hides);
 	rough = mix(rough, mix(0.95, 0.16, shine), hides);
