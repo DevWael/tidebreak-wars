@@ -8,6 +8,8 @@ public sealed partial class World
     private const int RowOfShips = 12_000;           // mm from the middle of a ship to the middle of the one beside it. A broader one takes a second row
     private const int WaterAhead = 4000, WaterAbeam = 2500; // mm between two hulls
     private const int BerthReach = 120_000;              // mm from the goal, and twice as far when all are taken
+    private const int RightThere = 30_000;           // mm from the goal
+    private const int Detour = 50_000;               // mm: so much further it goes so as not to lie in a narrow water
     private const int SameBow = 70_000;              // mm: so near to the goal others show it which way to look
     private const int Drifts = 14_000, DriftPace = 90; // mm, and mm a tick: so near to its berth it does not turn and sail for it
     private const int Fairway = 24_000;              // mm before and behind a narrow water that stay free
@@ -63,13 +65,17 @@ public sealed partial class World
             way = WayTo(gx - hx, gy - hy);
         }
         bool calm = Map.NeverCloses(Mover.Ship, goal), careful = again || !IsNarrowWater(own, region, turned);
-        int cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], careful, BerthReach);
+        int cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], again, RightThere); // close to where it was sent it may lie in a narrow water
+        if (cell < 0) cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], careful, BerthReach);
         if (cell < 0) cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], careful, 2 * BerthReach);
-        if (cell < 0 && careful) cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], false, BerthReach);
+        // In a river all water is narrow. Then it lies where it was sent, and not far away for the sake of the others.
+        if (careful && (cell < 0 || Apart(cell) > Detour) && NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], false, BerthReach) is >= 0 and var close && (cell < 0 || Apart(cell) - Apart(close) > Detour)) cell = close;
         if (cell < 0) return -1;
         (_berth[i], _berthAt[i]) = (OwnWay(way, turned) + 1, cell);
         _nudges[i] = 0;
         return cell;
+
+        int Apart(int berth) => Numbers.Sqrt(Map.Between(berth, goal));
     }
 
     /// <summary>Goes along each row from the middle outwards, until the first free berth on either side.</summary>
