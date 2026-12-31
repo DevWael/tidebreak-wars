@@ -224,7 +224,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (named && (says != "" || sign != ""))
         {
             float tag = (says == "" ? 0 : Wide(says, size, Title) + 10) + (sign == "" ? 0 : says == "" ? 26 : 20);
-            DrawRect(new Rect2(box.End.X - tag, line.Position.Y, tag, 23), new Color(Dark, 0.80f));
+            DrawRect(new Rect2(box.End.X - tag, line.Position.Y, tag, 23), new Color(Dark, 0.88f));
         }
         if (says != "") Plain(this, new Vector2(right, line.End.Y - (!Language.Rtl || named && !says.Any(char.IsLetter) ? 7 : says.Any(char.IsLetter) ? named ? 8 : 11 : 6)), says, size, ink, HorizontalAlignment.Right, Title);
         float signAt = says == "" ? right - 8 : named ? right - Wide(says, size, Title) - 12 : left + 8;
