@@ -4262,7 +4262,8 @@
    "few": "Лишилося {0} будівлі",
    "many": "Лишилося {0} будівель",
    "other": "Лишилося {0} будівлі"
-  }
+  },
+  "This battle ends for all and counts as lost": "Ця битва закінчиться для всіх, її буде зараховано як поразку"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "ЗАВОЮВАННЯ",
@@ -4474,7 +4475,10 @@
   "No answer": "Немає відповіді",
   "The host has left": "Господар пішов",
   "Ready#person": "Готово",
-  "READY#person": "ГОТОВО"
+  "READY#person": "ГОТОВО",
+  "More money": "Більше грошей",
+  "+{0}% money": "+{0}% грошей",
+  "{0} has a match open too": "{0}: теж відкрито матч"
  },
  "photo mode": {
   "Photo mode": "Фоторежим",

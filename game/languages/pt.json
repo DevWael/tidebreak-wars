@@ -4098,7 +4098,8 @@
   "{0} buildings left": {
    "one": "Resta {0} prédio",
    "other": "Restam {0} prédios"
-  }
+  },
+  "This battle ends for all and counts as lost": "Esta batalha acaba para todos e conta como derrota"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "CONQUISTA",
@@ -4306,7 +4307,10 @@
   "No answer": "Sem resposta",
   "The host has left": "O anfitrião saiu",
   "Ready#person": "Pronto",
-  "READY#person": "PRONTO"
+  "READY#person": "PRONTO",
+  "More money": "Mais dinheiro",
+  "+{0}% money": "+{0}% de dinheiro",
+  "{0} has a match open too": "{0} também abriu uma partida"
  },
  "photo mode": {
   "Photo mode": "Modo foto",

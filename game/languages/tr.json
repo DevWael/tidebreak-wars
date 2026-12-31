@@ -4098,7 +4098,8 @@
   "{0} buildings left": {
    "one": "{0} bina kaldı",
    "other": "{0} bina kaldı"
-  }
+  },
+  "This battle ends for all and counts as lost": "Bu savaş herkes için biter ve yenilgi sayılır"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "FETİH",
@@ -4306,7 +4307,10 @@
   "No answer": "Cevap yok",
   "The host has left": "Kurucu ayrıldı",
   "Ready#person": "Hazır",
-  "READY#person": "HAZIRIM"
+  "READY#person": "HAZIRIM",
+  "More money": "Daha çok para",
+  "+{0}% money": "Para: +%{0}",
+  "{0} has a match open too": "Maç açan biri daha var: {0}"
  },
  "photo mode": {
   "Photo mode": "Fotoğraf modu",
