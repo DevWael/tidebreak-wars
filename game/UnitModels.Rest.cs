@@ -83,7 +83,7 @@ public partial class UnitModels
     private static bool PlaysOnce(string does) => does is "sit_down" or "get_up" or "knocked" or "help";
 
     /// <summary>What a man does who neither goes nor fights.</summary>
-    private string Rests(in Man man, int unit, int n, SoldierMoves all)
+    private string Rests(ref Man man, int unit, int n, SoldierMoves all)
     {
         string does = man.Does ?? (!all.Knows("easy") || Own(unit, n, 6) < 0.3f ? "idle" : Own(unit, n, 6) < 0.7f ? "easy" : "look");
         if (!all.Knows("easy")) return does is "look" or "fiddle" or "idle" ? does : "idle";
@@ -108,7 +108,11 @@ public partial class UnitModels
         }
         // Soon each man of a squad finds something of his own to do.
         double rests = _clock - man.Since, begins = 1.2 + 1.1 * ((n * 3 + unit) % 4) + own;
-        if (rests > begins && rests < begins + 0.25 && does is "idle" or "look" or "fiddle" or "easy" && Task(unit, n, all) is { } task) return task;
+        if (rests > begins && man.Began < man.Since && does is "idle" or "look" or "fiddle" or "easy")
+        {
+            man.Began = _clock;
+            if (Task(unit, n, all) is { } task) return task;
+        }
         return does is "idle" or "look" or "fiddle" or "easy" or "smoke" or "sit" or "peer" or "check" or "stamp" ? does : "idle";
     }
 

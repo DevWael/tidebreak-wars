@@ -20,7 +20,8 @@ public partial class UnitModels
         public Vector3 At;
         public float Faces, Part, Before, Changed, Speed, Turning; // Part: how far he is in his movement; Before: the row he comes from
         public string? Does;
-        public double Fired, Since;                                 // Since: when he began to aim, or to do nothing
+        public double Fired, Since, Began; // Began: when he found something of his own to do
+        //                                // Since: when he began to aim, or to do nothing
         public bool There;
         public float Row, Wet, Dirty, Slow; // Row: of the last picture. Wet and dirty from 0 to 1. Slow: how long he needs into what he does now, in s
         public float Tips; // how far he leans ahead (above 0) or back, because he starts, stops or climbs
@@ -281,7 +282,7 @@ public partial class UnitModels
         }
         else if (deed == Deed.LiesLow && all.Knows("lie")) wants = "lie";
         else if (man.Turning > 0.5f && man.Does is not ("sit" or "sit_down" or "get_up" or "knocked" or "help" or "duck")) wants = "walk";
-        else wants = Rests(man, unit, n, all);
+        else wants = Rests(ref man, unit, n, all);
 
         if (wants != man.Does || once && fired < _delta * 1.5)
         {
@@ -345,8 +346,28 @@ public partial class UnitModels
         if (!water) ManLost?.Invoke(at, flies, burnt, zaps && _clock - when < 0.6);
         if (water) how = "drown";
         else if (how == "") how = Random.Shared.NextSingle() switch { < 0.40f => "back", < 0.72f => "front", _ => "side" };
+        if (how is "back" or "front" or "side") faces = Room(unit, n, at, faces, how == "front" ? 1 : -1, Models[m].Scale);
         var body = new Basis(Vector3.Up, faces) * Basis.FromScale(Vector3.One * Models[m].Scale);
         _dead.Add(new Dead(m, colour, new Transform3D(body, at), how, _clock, n % 4 + 1, (int)(Own(unit, n, 3) * 15.9f), burnt, water, flies, turns));
+    }
+
+    /// <summary>Which way he turns so that he does not fall into a friend or onto one who lies there already.</summary>
+    /// <param name="falls">1: on his face. -1: on his back.</param>
+    private float Room(int unit, int n, Vector3 at, float faces, int falls, float scale)
+    {
+        if ((at - _eye).LengthSquared() > SeesSmall * SeesSmall) return faces;
+        (float best, float room) = (faces, -1);
+        foreach (float aside in (ReadOnlySpan<float>)[0, 0.7f, -0.7f, 1.4f, -1.4f, 2.2f, -2.2f])
+        {
+            var way = new Vector2(Mathf.Sin(faces + aside), Mathf.Cos(faces + aside)) * falls;
+            Vector2 middle = new Vector2(at.X, at.Z) + way * 0.9f * scale;
+            float free = 2;
+            for (int k = 0; k < MostFigures; k++) if (k != n && _men[unit * MostFigures + k] is { There: true } friend) free = Math.Min(free, middle.DistanceTo(new Vector2(friend.At.X, friend.At.Z)));
+            for (int k = Math.Max(0, _dead.Count - 12); k < _dead.Count; k++)
+                if (_dead[k].Way == default && _dead[k].Place is var lies) free = Math.Min(free, middle.DistanceTo(new Vector2(lies.Origin.X, lies.Origin.Z) + new Vector2(lies.Basis.Z.X, lies.Basis.Z.Z) * (_dead[k].How == "front" ? 0.9f : -0.9f)));
+            if (free > room + 0.15f) (best, room) = (faces + aside, free);
+        }
+        return best;
     }
 
     /// <summary>The fallen lie there for a while and then sink into the sand.</summary>
