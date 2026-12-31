@@ -11,12 +11,12 @@ The game puts up each scene (game/Weigh.cs), and a layer below the software rend
   drawn     how often a point is worked out: 1.0 is once. An Apple card sorts out what is hidden by itself, but not behind what throws points away
   clear     layers that are see-through, for each point
   thrown    points of shaders that throw some away (discard), all layers, seen or not: an Apple card works out each of them
-  shade     points that are written into the picture of the shadows, for each point of the picture
+  shade     points of the same shaders in the picture of the shadows, for each point of the picture. The others only have a depth there, which costs next to nothing
   corners   that are worked out, in thousands
   bytes     MB that go between the card and its memory for the pictures it draws into, at 2560 x 1440. Pictures that are looked into come on top
   after     looks of what comes after the 3D picture (glow, enlarging, fog, pages of the ground)
 """
-import json, os, re, subprocess, sys, tempfile, time
+import json, os, re, shutil, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEVELS, SCENES = ['High', 'Medium', 'Low'], ['base', 'fight', 'stormnight', 'village']
@@ -35,13 +35,33 @@ def layer(folder):
     json.dump({'file_format_version': '1.1.2', 'layer': {'name': 'VK_LAYER_TIDEBREAK_looks', 'type': 'GLOBAL', 'library_path': so, 'api_version': '1.4.0', 'implementation_version': '1', 'description': 'counts', 'functions': {call: call}}}, open(f'{folder}/looks.json', 'w'))
 
 
+def marked(folder, game):
+    """The game once more, made of links, in which each shader carries a number: so the layer knows which one it counts. Gives back the names."""
+    here = f'{folder}/game'
+    shutil.rmtree(here, ignore_errors=True)
+    subprocess.run(['cp', '-rs', f'{game}/game', here], check=True)
+    names = []
+    for file in sorted(f for f in os.listdir(here) if f.endswith(('.gdshader', '.gdshaderinc'))):
+        text = open(f'{here}/{file}').read()
+        head = 'void fragment() {'
+        if head not in text or 'shader_type canvas_item' in text or 'shader_type sky' in text: continue
+        names.append((file.split('.')[0], 'discard' in re.sub('//.*', '', text)))
+        number = 2003000000 + len(names)
+        text = text.replace(head, f'{head} if (int(FRAGCOORD.x) == {number}) ROUGHNESS = 0.0;', 1)
+        # Only where the corners are moved anyway: otherwise the engine would give the shader a program of its own for the shadows, which it has not in truth.
+        if 'void vertex() {' in text and re.search(r'\bVERTEX(\.\w+)? *[-+*/]?= ', text): text = text.replace('void vertex() {', f'void vertex() {{ if (int(VERTEX.x) == {number}) VERTEX.y = 0.0;', 1)
+        os.remove(f'{here}/{file}')
+        open(f'{here}/{file}', 'w').write(text)
+    return here, names
+
+
 def start(folder, game, scenes, levels, land):
     name = '-'.join(scenes)
     os.makedirs(f'{folder}/home-{name}', exist_ok=True)
     asks = f'{folder}/asks-{name}'
     os.makedirs(asks, exist_ok=True)
     env = dict(os.environ, VK_LAYER_PATH=folder, VK_INSTANCE_LAYERS='VK_LAYER_TIDEBREAK_looks', LOOKS_FOLDER=asks, XDG_DATA_HOME=f'{folder}/home-{name}')
-    call = ['xvfb-run', '-a', '-s', '-screen 0 640x360x24', 'timeout', '-k', '5', '600', os.environ['GODOT'], '--path', f'{game}/game', '--resolution', '640x360', '--windowed', '--audio-driver', 'Dummy', '--fixed-fps', '15', '--verbose', '--',
+    call = ['xvfb-run', '-a', '-s', '-screen 0 640x360x24', 'timeout', '-k', '5', '600', os.environ['GODOT'], '--path', game, '--resolution', '640x360', '--windowed', '--audio-driver', 'Dummy', '--fixed-fps', '15', '--verbose', '--',
             f'--weigh={",".join(scenes)}', f'--map={land}', '--unrehearsed', '--warm=2', f'--levels={",".join(levels)}', '--village=1146,801', f'--shot={asks}']
     return asks, subprocess.Popen(call, env=env, stdout=open(f'{folder}/{name}.log', 'w'), stderr=subprocess.STDOUT)
 
@@ -55,7 +75,7 @@ def kind(shader, where, colours):
     return 'after'
 
 
-def read(path, said):
+def read(path, said, names):
     size, all_, memory = said
     points = size[0] * size[1]
     shaders, one = {}, dict.fromkeys(COLUMNS, 0.0)
@@ -64,13 +84,16 @@ def read(path, said):
         if part[0] == 'S':
             (name, where), (colours, samples, ran, looks, corners) = part[1:3], map(int, part[3:8])
             what = kind(name, where, colours)
-            throws = name.endswith(' !')
+            uber, number = name.endswith(' !'), int(name.split()[0])
+            name, throws = names[number - 1] if number else (f'the engine, {re.sub(r"  *[(].*", "", where)}', False)
+            if uber and not throws: name += ' (not yet its own program)'
             one['corners'] += corners / 1000
             if what in ('solid', 'clear'): one['looks'] += looks / points; one['drawn'] += ran / points
             if what == 'clear': one['clear'] += ran / points
             if what == 'before' and throws: one['thrown'] += ran / points
-            if what == 'shade': one['shade'] += ran / points
+            if what == 'shade' and throws: one['shade'] += ran / points
             if what == 'after': one['after'] += looks / points
+            if what in ('shade', 'before') and not throws: ran = looks = 0 # nobody asks for a colour there, so the compiler leaves all of it out
             s = shaders.setdefault(f'{what}: {name}', [0, 0, 0])
             s[0] += ran / points; s[1] += looks / points; s[2] += corners
         else:
@@ -86,13 +109,14 @@ def count(folder, game, scenes, levels, land):
     layer(folder)
     rows, waits, running = {}, [scenes[i::2] for i in range(2)] if int(option.get('at-once', 2)) > 1 and len(scenes) > 1 else [scenes], []
     began = time.time()
-    running = [start(folder, os.path.abspath(game), some, levels, land) + (some,) for some in waits]
+    game, names = marked(folder, os.path.abspath(game))
+    running = [start(folder, game, some, levels, land) + (some,) for some in waits]
     for asks, program, some in running:
         program.wait()
         log = open(f'{folder}/{"-".join(some)}.log', errors='replace').read()
         for name, numbers in re.findall(r'^COSTS (\S+) ([\d ]+)', log, re.M):
             n = [int(v) for v in numbers.split()]
-            if os.path.exists(f'{asks}/{name}.txt'): rows[name] = read(f'{asks}/{name}.txt', (n[:2], n[2:7], n[7:9]))
+            if os.path.exists(f'{asks}/{name}.txt'): rows[name] = read(f'{asks}/{name}.txt', (n[:2], n[2:7], n[7:9]), names)
         if len([r for r in rows if r.split('-')[0] in some]) < len(some) * len(levels): print(f'Not all scenes were counted: see {folder}/{"-".join(some)}.log')
     print(f'Counted in {time.time() - began:.0f} s.')
     return rows
