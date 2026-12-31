@@ -33,7 +33,7 @@ public partial class UnitModels
     }
 
     /// <summary>What does not change of a model: how fast it rocks, how soft it is, how much of that dies away, and what it rolls on. Large is less than 1 for a long one, which leans less.</summary>
-    private sealed record Springs(float Beat, float Soft, float Damp, bool Glides, bool Hangs, float Large, float Half, Rolls? Rolls);
+    private sealed record Springs(float Beat, float Soft, float Damp, bool Glides, bool Hangs, float Large, float Half, float Wide, float Gives, Rolls? Rolls);
 
     private readonly Springs?[] _springs = new Springs?[Models.Length];
     private const int Many = 260;           // vehicles: with more of them each is worked out in every second picture, except from near
@@ -52,7 +52,7 @@ public partial class UnitModels
         // Whoever is high and short is soft, a flat tank is stiff.
         // And what is heavy is slow in all of it, a scout is quick.
         float beat = Beat(model) * (glides ? 0.7f : Math.Clamp(1.22f - type.Health / 5200f, 0.74f, 1.16f));
-        return _springs[m] = new Springs(beat, Math.Clamp(2.2f * model.High / model.Long, 0.75f, 1.5f), 2 * beat * (glides ? 0.45f : rolls is { Belts: true } ? 0.25f : 0.21f), glides, model.File == "magnet-crane", Math.Clamp(9.5f / model.Long, 0.42f, 1.1f), HalfOf(rolls) * model.Scale, rolls); // no text
+        return _springs[m] = new Springs(beat, Math.Clamp(2.2f * model.High / model.Long, 0.75f, 1.5f), 2 * beat * (glides ? 0.45f : rolls is { Belts: true } ? 0.25f : 0.21f), glides, model.File == "magnet-crane", Math.Clamp(9.5f / model.Long, 0.42f, 1.1f), HalfOf(rolls) * model.Scale, (rolls?.Wide ?? 1) * model.Scale, rolls is not { Belts: false, Wheels.Length: > 0 } ? 0.36f : Math.Clamp(0.55f * rolls.Wheels.Max(w => w.Radius) * model.Scale, 0.2f, 0.4f), rolls); // no text
     }
 
     /// <summary>How far the last wheel is from the middle.</summary>
@@ -60,7 +60,7 @@ public partial class UnitModels
 
     private const float Round = 32;         // m: after this way every wheel stands as at the beginning, so that a few numbers are enough to tell it
     private const float WeightEnds = 420;   // m from the eye: farther away nobody sees a body lean
-    private const float Pivot = -1.6f;      // m: the body leans around a line under the ground, so its roof goes a little ahead and back too
+    private const float Pivot = 0.5f;       // m: the body leans around a line at the axles. Under the ground, and the fenders go aside from their wheels
     private readonly Heft[] _heft = new Heft[Snapshot.Capacity];
     private readonly float[] _turretPace = new float[Snapshot.Capacity];
     private readonly double[] _hurries = new double[Snapshot.Capacity];
@@ -308,6 +308,12 @@ public partial class UnitModels
         if (seen <= 0) { it.Pitch = it.Roll = it.Heave = 0; _drawn = default; _bend = 0; it.Drawn = default; return new Transform3D(turn, place); }
         float most = Math.Min(0.2f, 0.095f * seen); // farther, and the belts would come through the fenders. From far away nobody sees that
         (_drawn.Pitch, _drawn.Roll, _drawn.Heave) = (Math.Clamp(it.Pitch * seen, -most, most), Math.Clamp(it.Roll * seen, -most, most), Math.Clamp(it.Heave * seen, -0.10f, 0.12f));
+        // No corner rises farther than its wheel can hang down. A long one leans less for that, and from far away nobody sees the gap.
+        if (away < 190 && SpringsOf(type, model) is { Glides: false } holds)
+        {
+            float rises = Math.Abs(_drawn.Pitch) * holds.Half + Math.Abs(_drawn.Roll) * holds.Wide, gives = holds.Gives * Mathf.Lerp(1, 2, Mathf.SmoothStep(60, 190, away));
+            if (rises > gives) (_drawn.Pitch, _drawn.Roll) = (_drawn.Pitch * gives / rises, _drawn.Roll * gives / rises);
+        }
         _bend = it.Bend;
         Trembles(unit);
         float push = Math.Min(seen, 1.5f);

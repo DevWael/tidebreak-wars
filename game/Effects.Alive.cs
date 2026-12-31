@@ -11,8 +11,8 @@ public partial class Effects
     public void Breath(Vector3 place, Vector3 way, float size, float pulls, bool cold)
     {
         if (!InView(place) || _random.NextSingle() > Calm) return;
-        Color smoke = cold ? new Color(0.74f, 0.78f, 0.82f, 0.12f) : new Color(0.16f, 0.155f, 0.15f, 0.075f);
+        Color smoke = cold ? new Color(0.74f, 0.78f, 0.82f, 0.20f) : new Color(0.16f, 0.155f, 0.15f, 0.15f);
         if (pulls > 0.12f) smoke = new Color(0.055f, 0.050f, 0.048f, 0.16f + 0.34f * pulls);
-        Add(Kind.Smoke, place, way * Any(1.1f, 2) * (1 + 1.6f * pulls) + Around(0.15f), 0.10f * size, (0.24f + 1.0f * pulls) * size, Any(0.7f, 1.2f) + 0.6f * pulls, smoke, brake: 1.5f, fly: 0.55f);
+        Add(Kind.Smoke, place, way * Any(1.1f, 2) * (1 + 1.6f * pulls) + Around(0.15f), 0.10f * size, (0.34f + 1.0f * pulls) * size, Any(0.7f, 1.2f) + 0.6f * pulls, smoke, brake: 1.5f, fly: 0.55f);
     }
 }

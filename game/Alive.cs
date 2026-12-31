@@ -208,11 +208,11 @@ public sealed partial class Alive : Node3D
     /// <summary>The turret looks around, drums turn, tools go down, and the engine trembles.</summary>
     private void Turns(ref Habit it, int unit, UnitType type, Kind kind, in Doing now, float away, float way)
     {
-        if (now.Aims || now.Moving || it.Stood < 2.5f || _clock < it.Alarm) { it.Look = 0; it.NextLook = Math.Max(it.NextLook, _clock + Any(2, 6)); }
+        if (now.Aims || now.Moving || it.Stood < 1.2f || _clock < it.Alarm) { it.Look = 0; it.NextLook = Math.Max(it.NextLook, _clock + Any(0.5f, 2.5f)); }
         else if (_clock > it.NextLook && kind.Gun)
         {
             // Not far, and back ahead every now and then: nobody may think that it has found somebody.
-            it.Look = _luck.Next(3) == 0 ? 0.001f : Any(0.22f, 0.62f) * (it.Look > 0.01f ? -1 : it.Look < -0.01f ? 1 : _luck.Next(2) * 2 - 1);
+            it.Look = _luck.Next(3) == 0 ? 0.001f : Any(0.30f, 0.62f) * (it.Look > 0.01f ? -1 : it.Look < -0.01f ? 1 : _luck.Next(2) * 2 - 1);
             it.NextLook = _clock + Any(5, 12);
         }
         if (away < NearLife && now.Health > 0) Breathes(ref it, unit, kind, now, way);
@@ -241,7 +241,7 @@ public sealed partial class Alive : Node3D
         it.Pace = Mathf.Lerp(it.Pace, speed, 1 - Mathf.Exp(-1.7f * _delta));
         Pipe[] pipes = kind.Pipes;
         // It breathes in strokes, each engine in its own time.
-        float stroke = 0.55f + 0.45f * Mathf.Sin((float)_clock * 2.1f + unit * 1.9f), rate = (speed > 0.5f ? 3.5f : 2.6f * stroke) + 26 * pulls;
+        float stroke = 0.55f + 0.45f * Mathf.Sin((float)_clock * 2.1f + unit * 1.9f), rate = (speed > 0.5f ? 3.5f : 3.6f * stroke) + 26 * pulls;
         if (_luck.NextSingle() > rate * _delta) return;
         Pipe pipe = pipes[_luck.Next(pipes.Length)];
         _effects.Breath(_units.PlaceOn(unit, pipe.Place), _units.TurnOf(unit) * pipe.Way.Normalized(), Math.Clamp(kind.Long / 9.5f, 0.6f, 1.5f), pulls, _winter || _snows > 0);
