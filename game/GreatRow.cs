@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// Development only: the great moments of a match as one row (docs/great-moments.md, tools/great.sh). Each one happens in a match between two computers
 /// that has gone on for some minutes, and is seen from the usual height. --great=FOLDER --moment=KIND[:ID] with KIND strike, giant, felled, main, airship, wild, sea or
 /// victory, --ages=SECONDS,... around the blow, --minute=N when it begins, --map=NAME, --seed=N, --countries=ID,ID, --zoom=M, --aside=X,Z how far the view looks beside it.
-/// Use it with --fixed-fps 15. --preset=0 is Low. --cost=1 says how long our own work for one picture took at most, --hear=1 (headless, without --fixed-fps) how loud it is.
+/// --hurt=25: a giant has only 25 % of its health before it falls. Use it with --fixed-fps 15. --preset=0 is Low. --cost=1 says how long our own work for one picture took at most, --hear=1 (headless, without --fixed-fps) how loud it is.
 /// </summary>
 public sealed partial class GreatRow(Main main, string folder) : Node
 {
@@ -103,7 +103,7 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                     int unit = kind == "airship" ? World.Add(Type("zeppelin"), 1 - 1, CellAt(middle + new Vector2(-10, 6))) : Put(id, 0, middle + new Vector2(-45, 25), 6);
                     if (kind == "felled") typeof(Giant).GetProperty("WakesAt")!.SetValue(World.GiantOf(unit), 0); // no text
                     if (kind == "airship") World.Give(new Command(0, OrderKind.AttackMove, CellAt(middle), -1, [World.IdOf(unit)]));
-                    act = () => { if (kind == "airship" && World.Tick < blow) (World.X[unit], World.Y[unit]) = ((int)(open.X * 1000), (int)(open.Y * 1000)); if (World.Tick < blow) World.Health[unit] = World.TypeOf(unit).Health * 40; else if (World.Alive[unit] && World.Tick == blow) _battle.Wreck(unit); };
+                    act = () => { if (kind == "airship" && World.Tick < blow) (World.X[unit], World.Y[unit]) = ((int)(open.X * 1000), (int)(open.Y * 1000)); if (World.Tick < blow) World.Health[unit] = Option("hurt") is { } share ? World.TypeOf(unit).Health * share.ToInt() : World.TypeOf(unit).Health * 40; else if (World.Alive[unit] && World.Tick == blow) _battle.Wreck(unit); };
                     if (kind == "felled") middle = Of(unit);
                     break;
                 case "main":
