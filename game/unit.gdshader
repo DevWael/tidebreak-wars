@@ -313,8 +313,8 @@ void fragment() {
 		painted *= 1.0 + tone * (made == 1 || sign_here ? 1.5 : made == 6 ? 0.7 : 2.0);
 		// The crew's paint is thinner than that of the works, and goes with it.
 		if (sign_here) painted = sign_.rgb * 0.80 * (1.0 + 1.5 * tone);
-		// Edges, steps and where hands go lose their paint: first down to the primer, then to the steel.
-		float from = mix(0.80, 0.24, wear), soft = 0.02 + 0.10 * (1.0 - near_);
+		// Edges, steps and where hands go lose their paint, and the middle of a plate hardly any: first down to the primer, then to the steel.
+		float from = mix(0.84, 0.20, smoothstep(0.08, 0.85, wear)), soft = 0.02 + 0.10 * (1.0 - near_);
 		chipped = paint_here ? mix(wear * wear * 0.40 * (1.0 - 0.9 * smoothstep(0.04, 0.38, far)), smoothstep(from - soft, from + soft, fine_skin.b), near_) : 0.0;
 		float primer = paint_here ? smoothstep(from - 0.10, from - 0.06, fine_skin.b) * near_ * smoothstep(0.05, 0.3, wear + trim * 0.0) : 0.0;
 		painted = mix(painted, vec3(0.082, 0.042, 0.029), 0.75 * primer);
