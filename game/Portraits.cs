@@ -89,7 +89,8 @@ public partial class Portraits(string folder) : Node3D
     /// </summary>
     /// <param name="draw">Draws the piece for one moment.</param>
     /// <param name="share">How much of the height counts, from above: a single man is shown from the knees up, so that one sees his face.</param>
-    private async Task Frame(SubViewport picture, Camera3D camera, Node3D[] around, string name, Vector3 looks, float down, float far, Action<float> draw, float share = 1, bool sea = false)
+    /// <param name="tile">How much of it, from above, a flat tile has to show.</param>
+    private async Task Frame(SubViewport picture, Camera3D camera, Node3D[] around, string name, Vector3 looks, float down, float far, Action<float> draw, float share = 1, bool sea = false, float tile = 1)
     {
         Vector3 back = new Vector3(0, down, 1).Normalized();
         far *= 1.5f;
@@ -129,7 +130,7 @@ public partial class Portraits(string folder) : Node3D
             far *= closer;
         }
         camera.LookAtFromPosition(looks + back * far, looks);
-        // Where it stands goes into game/PortraitFrames.cs, so that every tile can take the part that shows it whole. Of a single man the upper half is enough.
+        // Where it stands goes into game/PortraitFrames.cs, so that every tile can take the part that shows it whole. Of soldiers the upper part is enough: one knows them by head and weapon.
         picture.Size = Whole;
         for (int n = 0; n < 3; n++)
         {
@@ -137,7 +138,7 @@ public partial class Portraits(string folder) : Node3D
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         Rect2 stands = Outline(picture.GetTexture().GetImage(), sea).Body;
-        if (share < 1) stands.Size = stands.Size with { Y = stands.Size.Y * 0.62f };
+        stands.Size = stands.Size with { Y = stands.Size.Y * tile };
         using (var frames = new StreamWriter($"{folder}/frames.txt", true)) frames.WriteLine(FormattableString.Invariant($"{name} {stands.Position.X:0.000} {stands.Position.Y:0.000} {stands.Size.X:0.000} {stands.Size.Y:0.000}"));
         picture.TransparentBg = false;
         water.QueueFree();
@@ -238,7 +239,7 @@ public partial class Portraits(string folder) : Node3D
                 units.End();
             }
             float down = Steep.GetValueOrDefault(type.Model, type.Mover switch { Mover.Foot => 0.10f, Mover.Air => 0.44f, _ => 0.22f });
-            await Frame(picture, camera, [floor, behind], type.Model, Vector3.Up * high * 0.45f, down, far, Stand, type.Mover == Mover.Foot && type.Figures <= 1 ? 0.8f : 1, type.Mover == Mover.Ship || type.Model == "sea-tigers");
+            await Frame(picture, camera, [floor, behind], type.Model, Vector3.Up * high * 0.45f, down, far, Stand, type.Mover == Mover.Foot && type.Figures <= 1 ? 0.8f : 1, type.Mover == Mover.Ship || type.Model == "sea-tigers", type.Mover != Mover.Foot || type.Model == "wind-rider" ? 1 : type.Figures <= 1 ? 0.75f : 0.66f);
             far = camera.Position.Z;
             Clear(far, type.Mover, type.Model == "sea-tigers");
             for (int n = 0; n < 4; n++)
