@@ -220,7 +220,7 @@ public partial class Effects
         for (int n = 1; n <= 3; n++)
         {
             Vector3 next = n == 3 ? to : from + way * (n / 3f) + Around(0.20f * way.Length()) + Vector3.Up * 0.16f * way.Length();
-            Add(Kind.Bolt, last, (next - last) * 1.05f, 0.07f, 0, 0.09f, Azure);
+            Add(Kind.Bolt, last, (next - last) * 1.05f, 0.09f, 0, 0.13f, Azure);
             last = next;
         }
         Add(Kind.Light, from + way / 2, Vector3.Zero, 0.9f, 0, 0.09f, Azure * 0.35f);

@@ -42,14 +42,14 @@ public partial class Battle
             Vector3 On(float x, float y, float z) => chest * (new Vector3(x, y, z) * scale); // a place on the model, as in tools/soldiers
             switch (type.Id)
             {
-                case "volt-trooper": if (Now_(0.55f)) _effects.Coils(On(-0.135f, 2.095f, -0.29f), On(0.135f, 2.095f, -0.29f)); break;
+                case "volt-trooper": if (Now_(0.24f)) _effects.Coils(On(-0.135f, 2.095f, -0.29f), On(0.135f, 2.095f, -0.29f)); break;
                 case "frost-walker":
                     if (Now_(0.16f)) _effects.Mist(On(Random.Shared.NextSingle() * 0.7f - 0.35f, 1.26f, -0.385f));
                     break;
                 case "stoker": if (Now_(0.28f)) _effects.Chimney(On(0, 1.98f, -0.285f), 0.8f, 1); break;
                 case "mole": if (Now_(0.34f)) _effects.Chimney(On(Random.Shared.Next(2) * 0.304f - 0.152f, 1.88f, -0.322f), 0.55f, 0.9f); break;
-                case "hacker": if (Now_(0.7f)) _effects.Blink(On(-0.13f, 1.95f, -0.15f), new Color(0.3f, 0.9f, 1.8f), 0.55f, 0.16f); break;
-                case "codebreaker": if (Now_(0.5f)) _effects.Blink(On(Random.Shared.Next(3) * 0.095f - 0.095f, 1.535f, -0.29f), new Color(1.8f, 0.9f, 0.25f), 0.5f, 0.2f); break;
+                case "hacker": if (Now_(0.7f)) _effects.Blink(On(-0.13f, 1.95f, -0.15f), new Color(0.3f, 0.9f, 1.8f), 0.24f, 0.16f); break;
+                case "codebreaker": if (Now_(0.5f)) _effects.Blink(On(Random.Shared.Next(3) * 0.095f - 0.095f, 1.535f, -0.29f), new Color(1.8f, 0.9f, 0.25f), 0.3f, 0.2f); break;
             }
         }
     }
