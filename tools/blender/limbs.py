@@ -23,10 +23,10 @@ X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 UP, BACK, OUT = (0, 1, -0.15), (0, 0.25, -1), (-0.8, 0.1, -0.5)
 
 
-def hatch(x0, y0, z0, x1, y1, z1, pipes=(), more=()):
-    """A lid of the kit (its own box), with its handle and its hinge behind it, and somebody who looks out of it."""
+def hatch(x0, y0, z0, x1, y1, z1, pipes=(), more=(), aside=0.0):
+    """A lid of the kit (its own box), with its handle and its hinge behind it, and somebody who looks out of it. aside: how far he stands from its middle, where a hull is too narrow below."""
     x, z = (x0 + x1) / 2, (z0 + z1) / 2
-    return ([([((x0 - 0.02, y0 - 0.02, z0 - 0.10), (x1 + 0.02, y1 + 0.07, z1 + 0.02))], (x, y0 + 0.03, z0 - 0.02), X, -104, HATCH), *more], (x, y0 + 0.02, z), list(pipes))
+    return ([([((x0 - 0.02, y0 - 0.02, z0 - 0.10), (x1 + 0.02, y1 + 0.07, z1 + 0.02))], (x, y0 + 0.03, z0 - 0.02), X, -104, HATCH), *more], (x + aside, y0 + 0.02, z), list(pipes))
 
 
 def stacks(x, y, z, way=UP):
@@ -41,7 +41,7 @@ LIMBS = {
     "gold-crawler": ([([((-1.64, 0.02, 2.70), (1.64, 1.98, 4.66))], (0, 1.0, 3.68), X, 360, TURN)], None, [((-1.52, 3.34, 0.92), UP)]),
     "base-carrier": hatch(-0.11, 5.03, 4.66, 0.61, 5.14, 5.38, stacks(2.78, 3.92, -6.02)),
     "crawling-bastion": ([], (0, 6.31, 3.62), stacks(1.15, 6.44, -6.15)),
-    "mule": hatch(-0.95, 2.72, 0.43, -0.37, 2.84, 1.01, stacks(0.80, 3.64, -3.38)),
+    "mule": hatch(-0.95, 2.72, 0.43, -0.37, 2.84, 1.01, stacks(0.80, 3.64, -3.38), aside=0.13),
     "skiff-lancer": hatch(-0.25, 1.76, -0.67, 0.25, 1.88, -0.17),
     "lightkeeper": hatch(-0.85, 2.18, 1.11, -0.27, 2.30, 1.69),
     "thunderhead": ([], (-0.40, 2.91, 1.75), stacks(0.98, 3.38, 1.10)),

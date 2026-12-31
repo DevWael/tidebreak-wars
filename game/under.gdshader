@@ -13,8 +13,8 @@ void vertex() {
 	how.x *= fog_of(MODEL_MATRIX[3].xyz).y;
 	at = VERTEX.xz * (shape.xy + how.y);
 	vec3 seen = (MODELVIEW_MATRIX * vec4(at.x, 0.0, at.y, 1.0)).xyz;
-	// A little nearer to the eye along the way it looks: so the ground never covers it, and it stays where it is in the picture.
-	seen *= 1.0 - min(0.5, 0.30 / length(seen) + 0.0012);
+	// A little nearer to the eye along the way it looks: so the ground hardly ever covers it, and it stays where it is in the picture. With more of it the shade lies over the tracks.
+	seen *= 1.0 - min(0.5, 0.09 / length(seen) + 0.0012);
 	POSITION = PROJECTION_MATRIX * vec4(seen, 1.0);
 }
 
