@@ -193,6 +193,8 @@ def wheel(m, x, z, radius=0.58, wide=0.42, hub="pale", lugs=18, bolts=10, name="
             m.sheet(round_z(x, c, [(-h, radius * 0.72), (-h, radius * 0.90), (-h * 0.72, radius), (h * 0.72, radius), (h, radius * 0.90), (h * 1.02, radius * 0.74), (h * 0.90, radius * 0.62)], 20), "rubber", True, 34)
             m.sheet(round_z(x, c, [(h * 0.90, radius * 0.63), (h * 0.80, radius * 0.58), (h * 0.35, radius * 0.50), (h * 0.35, radius * 0.27)], 20), hub, True, 34)
             m.sheet(round_z(x, c, [(h * 0.35, radius * 0.28), (h * 0.95, radius * 0.24), (h * 1.05, radius * 0.17), (h * 1.05, 0.001)], 12), hub, True, 34)
+        with m.only(0, 1):    # its back, or one looks through it from the other side
+            m.sheet(round_z(x, c, [(-h, 0.001), (-h, radius * 0.73)], 20), "gun", True, 34)
         with m.only(2, 3):
             m.sheet(round_z(x, c, [(-h, radius), (h * 0.95, radius), (h * 0.95, 0.001)], 18), "rubber", True, 34, coarse=(range(3), range(0, 19, 2)))
         with m.baked():
