@@ -315,7 +315,7 @@ void fragment() {
 		if (sign_here) painted = sign_.rgb * 0.80 * (1.0 + 1.5 * tone);
 		// Edges, steps and where hands go lose their paint: first down to the primer, then to the steel.
 		float from = mix(0.80, 0.24, wear), soft = 0.02 + 0.10 * (1.0 - near_);
-		chipped = paint_here ? mix(wear * wear * 0.40, smoothstep(from - soft, from + soft, fine_skin.b), near_) : 0.0;
+		chipped = paint_here ? mix(wear * wear * 0.40 * (1.0 - 0.9 * smoothstep(0.04, 0.38, far)), smoothstep(from - soft, from + soft, fine_skin.b), near_) : 0.0;
 		float primer = paint_here ? smoothstep(from - 0.10, from - 0.06, fine_skin.b) * near_ * smoothstep(0.05, 0.3, wear + trim * 0.0) : 0.0;
 		painted = mix(painted, vec3(0.082, 0.042, 0.029), 0.75 * primer);
 		painted = mix(painted, vec3(0.270, 0.258, 0.240) * (1.0 + 2.0 * tone), chipped);

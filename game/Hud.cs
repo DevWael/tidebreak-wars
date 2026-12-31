@@ -189,7 +189,7 @@ public abstract partial class HudPart(Hud hud) : Control
         _areas.Clear();
         _buttons.Clear();
         hud.Sight.Refresh(Battle.Camera);
-        if (!Battle.HudHidden) Paint(Battle.Now);
+        if (!Battle.HudHidden && !(Battle.OnlyWatches && this is BuildMenu or ResourcePanel or PowerBar or BoonBar)) Paint(Battle.Now);
         Look.Straight(this);
     }
 

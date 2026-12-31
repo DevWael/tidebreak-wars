@@ -29,7 +29,6 @@ public partial class UnitModels
         ["mirror-tank"] = new(1.5f, true, [new(1.5f, 0.8f, -3.7f, 0.42f, 0), new(1.5f, 0.5f, -2.7f, 0.44f, 0), new(1.5f, 0.5f, -1.6f, 0.44f, 0), new(1.5f, 0.5f, -0.5f, 0.44f, 0), new(1.5f, 0.5f, 0.6f, 0.44f, 0), new(1.5f, 0.5f, 1.7f, 0.44f, 0), new(1.5f, 0.5f, 2.8f, 0.44f, 0), new(1.5f, 0.82f, 3.66f, 0.42f, 0)]),
         ["mule"] = new(1.63f, false, [new(1.63f, 0.7f, -2.9f, 0.7f, 0), new(1.63f, 0.7f, -1.06f, 0.7f, 0), new(1.63f, 0.7f, 0.98f, 0.7f, 0.35f), new(1.63f, 0.7f, 2.8f, 0.7f, 1)]),
         ["panther"] = new(1.5f, true, [new(1.5f, 0.66f, -3.42f, 0.33f, 0), new(1.5f, 0.41f, -2.55f, 0.36f, 0), new(1.5f, 0.41f, -1.7f, 0.36f, 0), new(1.5f, 0.41f, -0.85f, 0.36f, 0), new(1.5f, 0.41f, 0, 0.36f, 0), new(1.5f, 0.41f, 0.85f, 0.36f, 0), new(1.5f, 0.41f, 1.7f, 0.36f, 0), new(1.5f, 0.41f, 2.55f, 0.36f, 0), new(1.5f, 0.7f, 3.36f, 0.33f, 0)]),
-        ["post-truck"] = new(1.28f, false, [new(1.28f, 0.63f, -2.55f, 0.63f, 0), new(1.28f, 0.63f, -1.05f, 0.63f, 0), new(1.28f, 0.63f, 2.3f, 0.63f, 1)]),
         ["refractor"] = new(1.24f, false, [new(1.24f, 0.58f, -2.95f, 0.58f, 0), new(1.24f, 0.58f, -1.62f, 0.58f, 0), new(1.24f, 0.58f, 1.62f, 0.58f, 0.55f), new(1.24f, 0.58f, 2.95f, 0.58f, 1)]),
         ["sea-tigers"] = new(0, false, []),
         ["skiff-lancer"] = new(0, false, []),

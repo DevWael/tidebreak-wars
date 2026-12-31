@@ -35,3 +35,40 @@ Three things on each that one finds only when one looks, for example: the bird i
 - Signs are real small faces with their own picture, not paint in the picture of the model. A picture of a model is used on both sides, and writing on it is seen in a mirror on one of them.
 - A triangle that has one point twice after rounding brings Blender down without a word. `kit._object` gives it points of its own.
 - The refractor and the Lightkeeper keep the cut glass of [air-sea-guns](air-sea-guns.md), which is drawn over the model.
+- Signs have a mesh of their own in each file, `signs`, and their own paint (`UnitModels.Skin.cs`). A sign lets what is below shine through, so its shader throws points away, and an Apple card would then draw everything that is hidden. Now only 16 to 80 triangles of each machine do that, and only from near. So `signs.py` is the last step after `limbs.py`.
+- What runs down and flakes off makes paint darker. From afar the shader lifts it again and leaves out the bare metal at worn edges, which made the colour of the side pale. Measured from 205 m: the colour of the Cuirassier is 4% stronger than before, that of the Mule 3% weaker.
+- `m.weary` asks for more wear, for machines with large clean plates (Chameleon 1.7, Longhorn 1.5).
+
+## Before and after
+
+![Mule, Wagon Fort and Gold Runner, before and now](long-run/skins-first.jpg)
+
+![The Thunderhead raises its launcher, and the beams of the Skiff Lancer and the Halberd leave their own barrels](long-run/skins-shots.jpg)
+
+A fresh judge saw nine pairs without knowing which was new ([judge.md](long-run/judge.md)). The new one was preferred nine times out of nine.
+
+| | Near, before | Near, now | From 205 m, before | From 205 m, now |
+| --- | --- | --- | --- | --- |
+| Mule | 4 | 7 | 6 | 6 |
+| Chameleon | 5 | 7 | 6 | 6 |
+| Wagon Fort | 4 | 7 | 6 | 6 |
+| Thunderhead | 6 | 7 | 6 | 6 |
+| Gold Runner | 4 | 7 | 7 | 7 |
+| Gold Crawler | 5 | 7 | 7 | 7 |
+| Cuirassier | 4 | 7 | 6 | 6 |
+| Halberd | 5 | 7 | 7 | 7 |
+| Bulwark | 5 | 7 | 7 | 7 |
+
+The goals were 8 from near and 7 from above: near reaches 7, and from above four of the nine reach 7. The ground behind the old and the new pictures differs a little, because fields came to the map in between. The judge was told to ignore that, but the test is not perfectly blind. The pictures are from before the last step that makes the coat brighter from afar.
+
+## What it costs
+
+| | Before | Now |
+| --- | --- | --- |
+| Looks into pictures for one point of a machine (`--budget`, 14 allowed) | not measured | 12 |
+| Triangles of the Mule, finest to coarsest | 5,592 / 4,282 / 1,202 / 766 | 10,647 / 8,324 / 1,447 / 806 |
+| Triangles of the Halberd | 6,950 / 5,426 / 1,945 / 930 | 9,946 / 7,792 / 2,027 / 950 |
+| Triangles of the Panther | 8,261 / 6,466 / 2,159 / 793 | 11,541 / 8,987 / 2,225 / 793 |
+| Files of 23 machines and the shared pictures | 24 MB | 44 MB |
+
+With a window 1080 points high and the detail of units at its usual setting, a Mule shows its finest shape up to 27 m, the second up to 62 m and the third up to 154 m; a Halberd up to 30, 69 and 168 m. Handles, hinges and rings go after the finest shape. Cans, tools, nets and all signs go after the second. From the usual height of 205 m the coarsest shape is drawn, which has up to 90 triangles more than before.

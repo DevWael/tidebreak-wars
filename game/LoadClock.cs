@@ -12,8 +12,8 @@ namespace TidebreakWars.Game;
 /// </summary>
 public static class LoadClock
 {
-    /// <summary>One part of the work: how long it took, and at which moment after START it was done.</summary>
-    public readonly record struct Part(string Name, double Took, double Done, bool Beside);
+    /// <summary>One part of the work: how long it took, at which moment after START it was done, and how much memory it asked for on its own thread, in MB.</summary>
+    public readonly record struct Part(string Name, double Took, double Done, bool Beside, double Asked);
 
     private static readonly List<Part> _parts = [];
     private static readonly System.Threading.Lock _door = new();
@@ -27,9 +27,9 @@ public static class LoadClock
     public static T Of<T>(string name, Func<T> work)
     {
         if (!On) return work();
-        long from = Stopwatch.GetTimestamp();
+        (long from, long asked) = (Stopwatch.GetTimestamp(), GC.GetAllocatedBytesForCurrentThread());
         T done = work();
-        Note(name, from);
+        Note(name, from, GC.GetAllocatedBytesForCurrentThread() - asked);
         return done;
     }
 
@@ -39,9 +39,9 @@ public static class LoadClock
     public static long Mark => Stopwatch.GetTimestamp();
     public static void Since(string name, long mark) { if (On) Note(name, mark); }
 
-    private static void Note(string name, long from)
+    private static void Note(string name, long from, long asked = 0)
     {
-        lock (_door) _parts.Add(new Part(name, Stopwatch.GetElapsedTime(from).TotalMilliseconds, Stopwatch.GetElapsedTime(_start).TotalMilliseconds, System.Environment.CurrentManagedThreadId != _drawing));
+        lock (_door) _parts.Add(new Part(name, Stopwatch.GetElapsedTime(from).TotalMilliseconds, Stopwatch.GetElapsedTime(_start).TotalMilliseconds, System.Environment.CurrentManagedThreadId != _drawing, asked / 1048576.0));
     }
 
     public static Part[] Parts { get { lock (_door) return [.. _parts]; } }
@@ -86,7 +86,7 @@ public partial class LoadTest(Main main, string[] maps) : Node
                 else (all, longest) = await main.TimeLoading(maps[n]);
                 if (saved || maps[n] == "continue") GD.Print($"     {file:F0} ms for the file, before all the rest");
                 GD.Print($"LOAD {n + 1} {maps[n]}: {all:F0} ms, longest time without a picture {longest:F0} ms, memory {Memory()} MB: C# {GC.GetTotalMemory(false) >> 20} used of {GC.GetGCMemoryInfo().TotalCommittedBytes >> 20}, engine {OS.GetStaticMemoryUsage() >> 20}");
-                foreach (LoadClock.Part part in LoadClock.Parts) GD.Print($"     {(part.Beside ? "beside " : "drawing")} {part.Took,7:F0} ms, done at {part.Done,6:F0}: {part.Name}");
+                foreach (LoadClock.Part part in LoadClock.Parts) GD.Print($"     {(part.Beside ? "beside " : "drawing")} {part.Took,7:F0} ms, done at {part.Done,6:F0}{(part.Asked >= 1 ? $", asks for {part.Asked,4:F0} MB" : "")}: {part.Name}");
                 await Frames(5);
                 if (n + 1 < maps.Length && maps[n + 1].StartsWith("save")) continue; // it is played on, saved and loaded // no text
                 long from = Stopwatch.GetTimestamp();

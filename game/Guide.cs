@@ -27,6 +27,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     /// <summary>What it says now, for the self-test.</summary>
     public int Picture => _hint?.Picture ?? -1;
     public Vector3? Place => _hint?.Place;
+    /// <summary>Where the light around a picture or a page was seen last, for the self-test.</summary>
+    public Rect2 Lit { get; private set; }
     /// <summary>What ends the hints for good, for the self-test.</summary>
     public Rect2 Cross { get; private set; }
     /// <summary>The plate at the edge that says where the place lies, for the self-test.</summary>
@@ -39,6 +41,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     protected override void Paint(Snapshot now)
     {
         (Bottom, Rebuild, Sign) = (0, null, null);
+        if (Battle.OnlyWatches) { _hint = null; return; }
         if (now.Wave?.Shared != null) { _hint = null; if (now.Wave.Shared.Down[Battle.Player]) return; if (Battle.Base is { LacksCommand: false }) return; } // friends who play together know the game
         if (now.Isle is { Homeless.Length: > 1 } isle && isle.Homeless[Battle.Player]) { _hint = null; return; } // nothing of his can build it: only a friend can help
         if (now.FriendOf(Battle.Player) is { Down: true }) { _hint = null; return; } // the same
@@ -62,6 +65,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Icon(this, "lost", end.GetCenter(), 13, Hovers(end) ? Ink : Quiet);
         Button(end, _ => { Settings.Set(Habit.Hints, false); _byeUntil = -1; }, new Tip(T("No more hints"), T("Turn on again in Settings.")));
         if (Clock < _byeUntil && hint.Place == null || Clock < _tideUntil) return;
+        Straight(this); // the light stands where the menu, the map and the land say, and those are not turned
         if (hint.Picture >= 0) Light(hint.Picture);
         if (hint.Place is { } place) Light(place);
     }
@@ -210,6 +214,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Tab page = Battle.Match.World.Types[type].Tab;
         Rect2 box = page != Battle.OpenTab ? menu.PageBox(page) : menu.Pictures.TryGetValue(type, out Rect2 card) ? card : menu.LeafKey;
         if (box.Size == Vector2.Zero) return;
+        Lit = Seen(box);
         float beat = (float)(Clock % 1.1 / 1.1);
         DrawRect(box, new Color(Gold, 0.95f), false, 3);
         DrawRect(box.Grow(beat * 12), new Color(Gold, 0.8f * (1 - beat)), false, 3);
