@@ -25,9 +25,9 @@ public sealed partial class Builder
     /// <returns>Whether it is at work on that, so that it keeps the vehicle for nothing else.</returns>
     private bool SaveFallen()
     {
-        if (!_match.IsShared) return false;
+        if (!_match.IsShared && !_match.HasFriends) return false;
         int fallen = -1;
-        for (int p = 0; p < _match.Players.Length && fallen < 0; p++) if (_match.IsDown(p) && p != _player) fallen = p;
+        for (int p = 0; p < _match.Players.Length && fallen < 0; p++) if (_match.IsDown(p) && p != _player && _match.CanGive(_player, p)) fallen = p;
         if (fallen != _fallen) (_fallen, _fellAt) = (fallen, _world.Tick);
         if (fallen < 0 || _world.Tick < _fellAt + WaitsToSave) return false;
         if (Count(_hangar) == 0) return false;

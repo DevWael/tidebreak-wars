@@ -82,7 +82,7 @@ public partial class SelfTest
             await Soon(() => { other.Look(); return Page().Session!.Table!.Chairs[1].Colour >= 0; });
             Check("a guest cannot change the map, the rules or the place of the host", Seen("Rules")!.Disabled && KindNow == "With bases" && Seen("Coast")!.Disabled && Seen("Country0")!.Disabled && !Seen("Country1")!.Disabled);
             await Hit("Go");
-            Check("READY arrives at the host, and the key says the way back", await Soon(() => { other.Look(); return other.Table!.Chairs[1].Ready && Seen("Go")!.Text == "NOT READY"; }));
+            Check("READY arrives at the host, and the key says the way back", await Soon(() => { other.Look(); return other.Table!.Chairs[1].Ready && Seen("Go")!.Text == "WAIT FOR ME"; }));
             Shoot("together-guest");
             other.Lands = CoastWork.PrintOf;
             other.SetFrame(other.Table!.Frame with { Map = "New Coast 1.38" });
@@ -97,6 +97,44 @@ public partial class SelfTest
         Check("OPEN A MATCH leads to the table, with bases", await Soon(() => Page().Session is { Stage: Phase.Table, IsHost: true } && Seen("Go") != null) && MatchChoice.Bases && !MatchChoice.Survival);
         Session host = Page().Session!;
         Check("alone nobody can start, and it says why", Seen("Go")!.Disabled && Why("Nobody else is here"));
+
+        // Both have opened a match: one of them is asked to come to the other.
+        using (Session other = Session.Host(new UdpCarrier(), Passport.New("Lena"), TogetherScreen.FirstTable(), version: Main.Version))
+        {
+            var door = new HouseDoor(other);
+            while (door.Id > 1UL << 40) door = new HouseDoor(other); // the older number stays, whoever has it
+            using HouseDoor open = door;
+            TogetherScreen.Meets = true;
+            Check("who is alone at his table is asked to come to the other one", await Soon(() => { other.Look(); open.Look(); return Seen("Go") is { Disabled: false, Text: "JOIN" }; }) && Says("Lena has a match open too") && Fits());
+            Shoot("together-both");
+            await Hit("Go");
+            Check("one press, and he sits there", await Soon(() => { other.Look(); open.Look(); return Page().Session is { Stage: Phase.Table, IsHost: false } && Seen("Go") is { Text: "READY" }; }) && other.Table!.Chairs[1].Kind == ChairKind.Person);
+            Check("apart, the second is red", await Soon(() => { other.Look(); return other.Table!.Chairs[1].Colour == 1; }));
+            other.SetChair(1, other.Table!.Chairs[1] with { Team = 0 });
+            Check("beside a friend nobody is red", await Soon(() => { other.Look(); return other.Table!.Chairs[1] is { Team: 0, Colour: 4 }; }));
+            TogetherScreen.Meets = false;
+        }
+        await Soon(() => Seen("OpenMatch") != null);
+        await Hit("OpenMatch");
+        await Soon(() => Page().Session is { Stage: Phase.Table, IsHost: true } && Seen("Go") != null);
+        await Hit("AddComputer");
+        Check("with a computer beside him START still waits for the friend", await Soon(() => Page().Session!.Table!.Chairs.Any(c => c.Kind == ChairKind.Computer) && Seen("Go")!.Disabled) && Why("Nobody else is here"));
+        await Tap(Key.Escape);
+        await Soon(() => Seen("OpenMatch") != null);
+
+        // Friends who were side by side find their table so again.
+        TableKept.Path = "user://together-table-test.cfg"; // no text
+        Together.Table plain = TogetherScreen.FirstTable();
+        Together.Table side = plain with { Chairs = [.. plain.Chairs.Select((c, n) => n < 2 ? new Chair(ChairKind.Person, 0, Name: $"{n}") : n < 4 ? new Chair(ChairKind.Computer, 1, Level: BotLevel.Hard) : new Chair(ChairKind.Closed, n))] }; // no text
+        TableKept.Keep(side);
+        Check("the next table is as the friends had it", TogetherScreen.FirstTable().Chairs is [{ Team: 0 }, { Kind: ChairKind.Open, Team: 0 }, { Kind: ChairKind.Computer, Team: 1, Level: BotLevel.Hard }, { Kind: ChairKind.Computer, Team: 1, Level: BotLevel.Hard }, ..] next && next.Count(c => c.Plays) == 2);
+        TableKept.Keep(plain with { Chairs = [.. side.Chairs.Select((c, n) => c with { Team = n })] });
+        Check("and against each other after a match like that", TogetherScreen.FirstTable().Chairs.All(c => c.Kind != ChairKind.Computer));
+        DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(TableKept.Path));
+        TableKept.Path = "";
+        await Hit("OpenMatch");
+        await Soon(() => Page().Session is { Stage: Phase.Table, IsHost: true } && Seen("Go") != null);
+        host = Page().Session!;
         friend = Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), Passport.New("Sami", "france"), version: Main.Version);
         friend.Breathe(); // as in the game: on a busy machine a page takes longer than the ten seconds after which somebody silent loses his place
         var lives = new Friend(friend);
@@ -110,8 +148,16 @@ public partial class SelfTest
         Check("nobody takes the place of a person", host.Table!.Chairs[0].Start != 4 && host.Table.Chairs[1].Start == 4);
         await Hit("Start2");
         Check("a click on the map takes a free place", await Soon(() => host.Table!.Chairs[0].Start == 1 && friend.Table!.Chairs[0].Start == 1));
+        await Hit("Country1");
+        await Hit("Extra50");
+        Check("the host gives the weaker friend more money, and all see it", await Soon(() => friend.Table!.Chairs[1] is { Extra: 50, Ready: true }) && Fits());
+        Shoot("together-extra");
+        await Hit("Extra0");
+        await Soon(() => friend.Table!.Chairs[1].Extra == 0);
+        await Tap(Key.Escape);
+        await Frames(4);
         await Hit("AddComputer");
-        Check("a computer comes to the table", await Soon(() => friend.Table!.Chairs.Count(c => c.Kind == ChairKind.Computer) == 1));
+        Check("a computer comes to the table, to the friend on whose side it is shown", await Soon(() => friend.Table!.Chairs.Count(c => c.Kind == ChairKind.Computer) == 1) && friend.Table!.Chairs[2].Team == friend.Table.Chairs[1].Team);
         await Hit("Country2");
         await Hit("LevelAdmiral");
         Check("its level is chosen in its panel", await Soon(() => friend.Table!.Chairs[2] is { Kind: ChairKind.Computer, Level: BotLevel.Admiral }));

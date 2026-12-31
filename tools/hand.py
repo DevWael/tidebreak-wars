@@ -116,6 +116,10 @@ class Hand:
         return subprocess.run(["import", "-window", "root", "-resize", "64x36!", "-depth", "8", "gray:-"],
                               env=self.env(), check=True, capture_output=True, timeout=60).stdout
 
+    def window(self):
+        return subprocess.run(["xdotool", "search", "--name", "Tidebreak"], env=self.env(),
+                              capture_output=True, text=True, timeout=60).stdout.split()[-1]
+
     def step(self, word):
         what, _, rest = word.partition(":")
         at = rest.split(",")
@@ -173,8 +177,7 @@ class Hand:
                     self.wait(1)
                     break
         elif what == "skip":
-            window = subprocess.run(["xdotool", "search", "--name", "Tidebreak"], env=self.env(),
-                                    capture_output=True, text=True, timeout=60).stdout.split()[-1]
+            window = self.window()
             self.x("windowsize", window, 256, 144)
             self.wait(float(rest))
             self.x("windowsize", window, *SIZE.split("x"))
@@ -235,4 +238,5 @@ def main():
         sys.exit(__doc__)
 
 
-main()
+if __name__ == "__main__":
+    main()
