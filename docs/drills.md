@@ -90,6 +90,10 @@ Two equal computers on Hard, each seed from both sides, one side with the rule a
 | --- | --- | --- | --- |
 | Storm Coast | from 5000, before the last two repairs | 18 : 16 | 6 |
 | Nile Delta | from 5000, before the last two repairs | 21 : 19 | 0 |
+| Storm Coast | from 7000, as it is now | 18 : 17 | 5 |
+| Nile Delta | from 7000, as it is now | 20 : 20 | 0 |
+
+Together 77 : 72. So no side is stronger for it that one could see; 160 matches would not show a small difference.
 
 **Time of a tick:** rich matches of six Admirals, minutes 3 to 7, five seeds, each twice old and new in turn, alone on the machine: 3.47 ms before and 3.40 ms now. By pairs 1.6 % less, ± 2.4 %. So no cost was found, but the noise is as large as the 2 % that are allowed.
 
