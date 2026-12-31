@@ -31,6 +31,8 @@ Lasts 10 s; ready again after 45 s.
 
 <br clear="right">
 
+![Codebreaker from near](images/near-codebreaker.webp)
+
 ## The plan
 
 ![Codebreaker from the side, the front and above](images/plan-codebreaker.webp)
@@ -41,6 +43,8 @@ Lasts 10 s; ready again after 45 s.
 - First the power plant, then the turrets.
 - An extractor pays you while he holds it. At a lonely vent that is a quiet way to live.
 - Use the ability as soon as the line stands, so nobody finds him.
+
+![Codebreaker in battle](images/battle-codebreaker.webp)
 
 ## What beats it and what it beats
 

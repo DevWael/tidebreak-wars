@@ -27,6 +27,8 @@ It shoots down aircraft and drones up to 95 m and stops missiles and rockets nea
 
 <br clear="right">
 
+![Bristler from near](images/near-bristler.webp)
+
 ## The plan
 
 ![Bristler from the side, the front and above](images/plan-bristler.webp)

@@ -29,6 +29,8 @@ It has no crew. That helps against a [Mesmer](Mesmer) and not against a jammer.
 
 <br clear="right">
 
+![Simurgh from near](images/near-simurgh.webp)
+
 ## The plan
 
 ![Simurgh from the side, the front and above](images/plan-simurgh.webp)

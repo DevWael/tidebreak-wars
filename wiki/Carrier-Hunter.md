@@ -24,6 +24,8 @@ Then the crew loads the next one, and that takes twelve seconds. In that time th
 
 <br clear="right">
 
+![Carrier Hunter from near](images/near-carrier-hunter.webp)
+
 ## The plan
 
 ![Carrier Hunter from the side, the front and above](images/plan-carrier-hunter.webp)
@@ -33,6 +35,8 @@ Then the crew loads the next one, and that takes twelve seconds. In that time th
 - Keep it far behind and give it eyes: a drone, a radar, a ship.
 - Choose the target yourself. It is a pity to shoot such a missile at a small vehicle.
 - Three trucks together sink most ships with one salvo, but not the largest.
+
+![Carrier Hunter in battle](images/battle-carrier-hunter.webp)
 
 ## What beats it and what it beats
 

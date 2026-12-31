@@ -24,6 +24,8 @@ It has no gun. Enemies within 38 m drive and walk slowly, and whoever shoots at 
 
 <br clear="right">
 
+![Crystal Spire from near](images/near-crystal-spire.webp)
+
 ## The plan
 
 ![Crystal Spire from the side, the front and above](images/plan-crystal-spire.webp)

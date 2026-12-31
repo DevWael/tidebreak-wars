@@ -21,6 +21,8 @@ A storm comes over a wide area, and for twenty seconds lightning falls out of it
 
 <br clear="right">
 
+![Monsoon Tower from near](images/near-monsoon.webp)
+
 ## The plan
 
 ![Monsoon Tower from the side, the front and above](images/plan-monsoon.webp)

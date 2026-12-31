@@ -26,6 +26,8 @@ Its armour is thick enough for that. It has to stop to shoot, and then a whole h
 
 <br clear="right">
 
+![Furnace from near](images/near-furnace.webp)
+
 ## The plan
 
 ![Furnace from the side, the front and above](images/plan-furnace.webp)
@@ -36,6 +38,8 @@ Its armour is thick enough for that. It has to stop to shoot, and then a whole h
 - Shoot at groups, at houses with soldiers inside, at turrets.
 - It can drive over soldiers, so nothing close is a disaster.
 - Turn away after the salvo. It needs time to load.
+
+![Furnace in battle](images/battle-furnace.webp)
 
 ## What beats it and what it beats
 

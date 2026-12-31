@@ -22,6 +22,8 @@ Its lightning hits one enemy and jumps to three more. Two crews of [Sappers](Sap
 
 <br clear="right">
 
+![Storm Coil from near](images/near-storm-coil.webp)
+
 ## The plan
 
 ![Storm Coil from the side, the front and above](images/plan-storm-coil.webp)

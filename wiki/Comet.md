@@ -34,6 +34,8 @@ Lasts 5 s; ready again after 30 s.
 
 <br clear="right">
 
+![Comet from near](images/near-comet.webp)
+
 ## The plan
 
 ![Comet from the side, the front and above](images/plan-comet.webp)
@@ -44,6 +46,8 @@ Lasts 5 s; ready again after 30 s.
 - Meet the enemy head-on: with the ability it takes less damage and loads faster for five seconds.
 - Fly with the [Iron Zeppelin](Iron-Zeppelin).
 - Keep away from turrets against aircraft.
+
+![Comet in battle](images/battle-comet.webp)
 
 ## What beats it and what it beats
 

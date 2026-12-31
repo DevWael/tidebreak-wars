@@ -34,6 +34,8 @@ A round glass on a tall foot. The beam hits one enemy and splits to three more b
 - Behind the [Sentinel Turret](Sentinel-Turret).
 - Keep power to spare. All of them go dark together.
 
+![Lens Tower in battle](images/battle-lens-tower.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

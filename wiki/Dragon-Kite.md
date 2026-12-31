@@ -35,6 +35,8 @@ Lasts 5 s; ready again after 30 s.
 
 <br clear="right">
 
+![Dragon Kite from near](images/near-dragon-kite.webp)
+
 ## The plan
 
 ![Dragon Kite from the side, the front and above](images/plan-dragon-kite.webp)
@@ -44,6 +46,8 @@ Lasts 5 s; ready again after 30 s.
 - Attack soldiers, vehicles and drones. It passes over them once, and seven shoot.
 - Fly home before the tail is gone. A short dragon is a small jet.
 - The ability is for leaving.
+
+![Dragon Kite in battle](images/battle-dragon-kite.webp)
 
 ## What beats it and what it beats
 

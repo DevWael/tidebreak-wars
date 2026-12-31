@@ -29,6 +29,8 @@ Lasts 8 s; ready again after 35 s; works 60 m around.
 
 <br clear="right">
 
+![Sparrow Drone from near](images/near-sparrow.webp)
+
 ## The plan
 
 ![Sparrow Drone from the side, the front and above](images/plan-sparrow.webp)
@@ -39,6 +41,8 @@ Lasts 8 s; ready again after 35 s; works 60 m around.
 - Send it to the target of your artillery.
 - Send three in three directions at the beginning of a match.
 - Do not bring it home. It is not worth the way.
+
+![Sparrow Drone in battle](images/battle-sparrow.webp)
 
 ## What beats it and what it beats
 
