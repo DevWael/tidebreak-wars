@@ -34,6 +34,7 @@ Everything here is for the eye. No rule knows of it, no map file has changed, an
 - **Nothing stands in a base, on a vent, or in a fort** at the beginning.
 - **No sign of a faith** is on any building ([countries.md](countries.md), Respect). The hall with a tower, the hall with a dome and the hall with two roofs are the largest houses of their villages.
 - **Colours of the land stay dull,** so that red and blue belong to the sides.
+- **Battles have plain ground:** within 85 m of a vent or of what can be salvaged, and 55 m around a fort, few hedges stand, no bales and no bright crops (`LandPlan.IsCalm`). The corners of a map are rich.
 - **The land around a base is calm:** within 60 m of it there are no borders, no bright crops and nothing in rows.
 - **From high above** a field has soft edges, bright crops stay small, and small things are a little nearer to the colour of the ground.
 - **Under snow** only the lines of the work show.
@@ -69,18 +70,33 @@ A new judge, who had seen nothing of it before, was given eight pairs without be
 
 **Goal 8 is not reached,** and calm is not back at 7. Tanks are found at once before and now, infantry a little faster on the empty land. After these marks the worst fault was repaired: walls no longer follow stones and dips, furrows are quieter from above, paddies show water, and there are fewer carts. **That repair was not judged again.**
 
+Then the land became calmer where battles happen, and the same judge saw seven more pairs, among them the five coasts that had not been judged:
+
+| View | Rich, before | Rich, now | Calm, before | Calm, now | Better |
+| --- | --- | --- | --- | --- | --- |
+| Wadden Sea, 205 m | 5 | 6 | 8 | 7 | now, slightly |
+| Bay of the Mount, 150 m | 5 | 7 | 7 | 6 | now, clearly |
+| Strait of Malacca, 150 m | 6 | 7 | 5 | 5 | now, slightly |
+| White Sea, 150 m | 6 | 5 | 7 | 5 | **before,** slightly |
+| Salt Coast, 150 m | 5 | 7 | 7 | 6 | now, clearly |
+| Storm Coast with two armies, 205 m | 4 | 6 | 8 | 7 | now, slightly |
+| Great Delta with some units, 205 m | 4 | 6 | 6 | 6 | now, clearly |
+
+Calm is 6.0 on the whole and 7 where two armies stand. **The White Sea lost,** so its fields, fences and hay racks went out again; that, and thin fences that end at 225 m, was not judged any more.
+
 ## What it costs
 
 - **Triangles** (`--budget`): the fullest view has 623,754 of 650,000 on the Strait of Malacca. No look for a point was added.
-- **Loading,** a Debug build without a picture, four processors, with and without `--bare-land`: Great Delta 8.96 s against 8.82 s (mean of three each, 8.5 to 9.8 and 8.6 to 9.1). In runs of several maps Storm Coast took 0.2 and 0.4 s longer in two pairs. In two single pairs it was 4.7 s (Storm Coast, the first run of all) and 3.0 s (Great Delta), which did not come again. Measured before the second round (the Nile, signs, animals, burning corn) and not again.
+- **A village of Storm Coast** (`tools/costs.py`, with and without the land): 18.37 looks for a point against 18.20 on High and 10.05 against 10.08 on Low, 475,000 triangles against 410,000 on High, 609 drawings against 485 on High and 598 against 474 on Low, 40 MB more memory. After that count the smallest things went out on Low; it was not counted again.
+- **Loading,** a Debug build without a picture, four processors, for somebody who starts at once: Nile Delta 6.6 s against 6.0, Storm Coast 7.8 against 7.5 (means of three), Great Delta 10.1 against 9.2 (mean of two). Single runs lie up to 1.6 s apart. After five seconds in the menu, measured shortly before the last gain, it was 0.1 s, and 0.5 s once.
 - **The plan** of a map takes 50 to 600 ms beside the menu.
 
 ## Not reached, not proven
 
 - How long a frame takes on a real graphics card. All pictures come from software Vulkan.
-- **A village on a mound in the Wadden Sea.** The mounds of the map lie where units drive, and a house that is only for the eye would hide soldiers. It needs houses in the map file.
+- **The Wadden Sea has no village on a mound:** units drive there, and the rules stay as they are. It has mills, sheep and small harbours, the mills and harbours beyond the edge of the map.
 - High water takes nothing away: what lies loose stands above it. Only boats swim.
 - The figures of the red infantry are mostly white, so they are hard to find on any ground. That is a matter of the units.
 - Houses stand where the map files put them, so they do not line up along lanes.
-- Bay, Malacca, Salt Coast, Wadden Sea, White Sea and Northern Fjords have their own things now, but nobody has judged them with these.
-- Low was looked at on Storm Coast only, before the second round. Night too.
+- Calm of 6.5 on the whole. The richer the land, the less calm it is: what is left are loose carts on meadows, edges of fields that are cut out too clearly, and short ends of hedges.
+- Low, the simple renderer and night were looked at on Storm Coast only.
