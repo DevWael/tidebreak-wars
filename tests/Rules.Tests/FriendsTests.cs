@@ -32,6 +32,20 @@ public class FriendsTests
     }
 
     [Fact]
+    public void The_host_can_give_the_weaker_friend_more_income()
+    {
+        var table = new Table(new MatchSetup(0, [], Map: "Storm Coast", Mode: MatchMode.Bases), [new Chair(ChairKind.Person, 0, "france", 0), new Chair(ChairKind.Person, 1, "france", 1, Extra: 50), new Chair(ChairKind.Computer, 1, "iran", 2, Extra: 50)]);
+        MatchSetup setup = table.Deal(7, out _);
+        var letter = new Unpacking(new Parcel().Put(setup).Written);
+        Assert.Equal([0, 50, 0], Post.Setup(ref letter, true).Players.Select(p => p.Extra)); // a computer has its level for that
+        var chair = new Unpacking(new Parcel().Put(table.Chairs[1]).Written);
+        Assert.Equal(50, Post.ReadChair(ref chair).Extra);
+        Match match = new(setup);
+        int extractor = Enumerable.Range(0, match.World.Types.Count).First(t => match.World.Types[t].Income > 0);
+        Assert.Equal(match.IncomeOf(0, extractor) * 3 / 2, match.IncomeOf(1, extractor));
+    }
+
+    [Fact]
     public void As_long_as_nobody_falls_or_gives_the_match_is_the_one_of_before()
     {
         Match before = new(Two()), now = Start();

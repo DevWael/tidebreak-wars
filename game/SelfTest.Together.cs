@@ -142,8 +142,16 @@ public partial class SelfTest
         Check("nobody takes the place of a person", host.Table!.Chairs[0].Start != 4 && host.Table.Chairs[1].Start == 4);
         await Hit("Start2");
         Check("a click on the map takes a free place", await Soon(() => host.Table!.Chairs[0].Start == 1 && friend.Table!.Chairs[0].Start == 1));
+        await Hit("Country1");
+        await Hit("Extra50");
+        Check("the host gives the weaker friend more money, and all see it", await Soon(() => friend.Table!.Chairs[1] is { Extra: 50, Ready: true }) && Fits());
+        Shoot("together-extra");
+        await Hit("Extra0");
+        await Soon(() => friend.Table!.Chairs[1].Extra == 0);
+        await Tap(Key.Escape);
+        await Frames(4);
         await Hit("AddComputer");
-        Check("a computer comes to the table", await Soon(() => friend.Table!.Chairs.Count(c => c.Kind == ChairKind.Computer) == 1));
+        Check("a computer comes to the table, to the friend on whose side it is shown", await Soon(() => friend.Table!.Chairs.Count(c => c.Kind == ChairKind.Computer) == 1) && friend.Table!.Chairs[2].Team == friend.Table.Chairs[1].Team);
         await Hit("Country2");
         await Hit("LevelAdmiral");
         Check("its level is chosen in its panel", await Soon(() => friend.Table!.Chairs[2] is { Kind: ChairKind.Computer, Level: BotLevel.Admiral }));
