@@ -230,7 +230,7 @@ public partial class Battle
             Quake(foot, 1.5f);
             Shock.Send(ground, 0.34f);
             _terrain.Scenery?.Fell(foot, wide * 3.4f, true, 0.5f);
-            BurnGround(foot, wide * 4.6f);
+            BurnGround(foot, wide * 3.4f, 0.4f);
             if (wet) return;
             // A black column that everybody sees for a minute.
             for (int n = 0; n < 9; n++) _plumes.Puff(Plumes.Of.Smoke, foot + new Vector3(_plumes.Any(-4, 4), 4, _plumes.Any(-4, 4)), new Vector3(_plumes.Any(-1, 1), 7, _plumes.Any(-1, 1)), 3.4f, 2.3f, _plumes.Any(7, 9), Plumes.Soot with { A = 0.72f }, 3.4f, 0.5f + n * 0.9f, burns: 48);

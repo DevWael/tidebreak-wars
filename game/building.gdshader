@@ -3,6 +3,7 @@ shader_type spatial;
 #include "res://weather.gdshaderinc"
 #include "res://cloud_shade.gdshaderinc"
 #include "res://paint.gdshaderinc"
+#include "res://hit_marks.gdshaderinc"
 
 // Buildings. UV2.x: 0 what stands still, 1 the turret, door or gantry, 2 the barrel, 3 the dish. UV2.y: 1 on team paint.
 uniform int house; // whose paint the model comes with: 0 blue, 1 red
@@ -26,8 +27,11 @@ varying flat float hurt; // how much of its health is gone, above a quarter
 varying flat float asleep; // 1: the sea or a lack of power has stopped it, 2: a defence without power
 varying flat float unlit; // no light in its windows at night
 varying flat float power; // how strong its own light is: a great weapon charges, is ready, or strikes
-varying flat float sight;
-varying flat float mist;
+varying flat vec4 lies; // there is room for few of these, so four share one
+#define under_cloud lies.x
+#define sight lies.y
+#define mist lies.z
+#define marks_row lies.w
 varying float paint;
 
 vec2 turned(vec2 v, float angle) {
@@ -35,15 +39,14 @@ vec2 turned(vec2 v, float angle) {
 	return vec2(c * v.x + s * v.y, c * v.y - s * v.x);
 }
 
-varying flat float under_cloud;
-
 void vertex() {
-	under_cloud = mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.6);
+	lies = vec4(mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.6), fog_of(MODEL_MATRIX[3].xyz).y, mist_worn(MODEL_MATRIX[3].xyz), floor(COLOR.a / 1024.0 + 0.0001)); // the last one: see HitMarks.cs
 	float part = floor(UV2.x + 0.5);
 	paint = UV2.y;
 	team = COLOR.rgb;
-	enemy = enemy_of(COLOR.a);
-	country = country_of(COLOR.a);
+	vec4 coat = COLOR;
+	enemy = enemy_of(mod(coat.a, 32.0));
+	country = country_of(mod(coat.a, 32.0));
 	body = VERTEX;
 	facing = NORMAL;
 	float state = floor(INSTANCE_CUSTOM.a); // 1 asleep, 2 it works, but its lamps are out, 3 a great weapon that charges, 4 ready, 5 at work, 6 a defence without power
@@ -51,9 +54,7 @@ void vertex() {
 	unlit = asleep > 0.5 || state == 2.0 ? 1.0 : 0.0;
 	power = state < 2.5 || state > 5.5 ? 1.0 : state < 3.5 ? 0.50 : state < 4.5 ? 1.15 : 1.75 + 0.55 * sin(TIME * 11.0);
 	hurt = fract(INSTANCE_CUSTOM.a);
-	burnt = max(0.0, hurt - 0.3) / 0.7; // before it burns it cracks
-	sight = fog_of(MODEL_MATRIX[3].xyz).y;
-	mist = mist_worn(MODEL_MATRIX[3].xyz);
+	burnt = max(0.0, hurt - 0.3) / 1.4; // before it burns it cracks
 	if (part == 3.0) {
 		VERTEX -= axle;
 		if (mill == 1) {
@@ -114,17 +115,19 @@ void fragment() {
 		vec3 wall = mix(colour.rgb * vec3(0.66, 0.67, 0.68), coat, max(pale * 0.78, 0.42 * step(0.6, facing.y) * smoothstep(0.02, 0.06, bright)));
 		painted = mix(wall, side_mark(team, enemy, body, 2.2, 0.0) * worn + 0.02, trim);
 	}
-	float glows = 0.0;
+	float inside = 0.0;
 	if (hurt > 0.01 && hurt < 0.9) {
-		// Cracks run over the walls, soot lies around the hits, and at last there are holes in which it glows.
-		vec2 wall_at = abs(facing.y) > 0.6 ? body.xz : vec2(body.x + body.z, body.y);
-		float vein = textureLod(paper_map, wall_at * 0.031 + floor(MODEL_MATRIX[3].xz) * 0.13, 1.0).r, blot = textureLod(paper_map, wall_at.yx * 0.017 + floor(MODEL_MATRIX[3].zx) * 0.17, 1.0).r;
-		float harm = min(hurt / 0.5, 1.0), near = smoothstep(0.62 - 0.30 * harm, 0.80 - 0.30 * harm, blot);
-		float crack = smoothstep(0.022, 0.006, abs(vein - 0.5)) * smoothstep(0.50 - 0.25 * harm, 0.62 - 0.25 * harm, blot), deep = blot + 0.22 * (vein - 0.5) - 0.84 + 0.12 * harm, hole = smoothstep(0.0, 0.03, deep) * smoothstep(0.25, 0.4, hurt);
-		painted *= 1.0 - 0.62 * near * harm;
-		painted = mix(painted, vec3(0.010, 0.009, 0.008), max(crack * 0.85, hole));
-		glows = hole <= 0.0 ? 0.0 : hole * smoothstep(0.30, 0.55, hurt) * smoothstep(0.52, 0.72, textureLod(paper_map, wall_at * 0.23, 0.0).r) * mix(1.0, 0.25, smoothstep(0.02, 0.09, deep)); // embers, most at the edge
+		// Soot in broad patches with streaks that run up the walls, cracks, and at last windows behind which it burns. The paint between stays as it is.
+		vec2 wall_at = abs(facing.y) > 0.6 ? body.xz : vec2(body.x + body.z, body.y * 0.55);
+		float vein = textureLod(paper_map, wall_at * 0.031 + floor(MODEL_MATRIX[3].xz) * 0.13, 1.0).r, blot = textureLod(paper_map, wall_at.yx * 0.036 + floor(MODEL_MATRIX[3].zx) * 0.17, 0.0).r;
+		float harm = sqrt(min(hurt / 0.62, 1.0)), near = smoothstep(0.70 - 0.30 * harm, 0.77 - 0.27 * harm, blot + 0.12 * (vein - 0.5));
+		float crack = smoothstep(0.022, 0.006, abs(vein - 0.5)) * near;
+		painted *= 1.0 - 0.90 * near;
+		painted = mix(painted, vec3(0.010, 0.009, 0.008), crack * 0.85);
+		inside = smoothstep(0.20, 0.36, hurt) * step(0.35, fract(sin(dot(floor(body / 3.1), vec3(12.9, 78.2, 37.7)) + MODEL_MATRIX[3].x) * 4375.5)) * (0.75 + 0.25 * sin(TIME * 7.0 + floor(body.x / 3.1) * 2.0 + body.y));
+		glow *= 1.0 - 0.8 * smoothstep(0.05, 0.3, hurt) * (1.0 - inside);
 	}
+	vec3 fresh = marks_row > 0.5 ? marked(painted, int(marks_row + 0.5), body, facing) : vec3(0.0);
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	if (ash_fall.w > 0.0) painted = mix(painted, ASH, 0.8 * ash_at((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * smoothstep(0.35, 0.85, facing.y) * (1.0 - 0.6 * trim) * (1.0 - burnt));
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.7 * trim) * (1.0 - burnt) * 0.72);
@@ -137,8 +140,8 @@ void fragment() {
 	METALLIC = detail.a * 0.8 * (1.0 - burnt);
 	// The sky lights the walls too: without it every wall that faces the player is black.
 	float wall_light = 0.42 * (1.0 - smoothstep(0.35, 0.65, facing.y)) * smoothstep(-0.6, -0.1, facing.y);
-	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + shining(colour.rgb * glow * 2.2) * (1.0 - burnt) * (1.0 - min(0.94 * asleep, 1.0)) * sight + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
-	EMISSION += vec3(0.9, 0.17, 0.015) * glows * sight;
+	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + shining(mix(colour.rgb, vec3(1.0, 0.30, 0.03) * (0.4 + bright), inside) * glow * 2.2) * (1.0 - burnt) * (1.0 - min(0.94 * asleep, 1.0)) * sight + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
+	EMISSION += fresh * sight;
 	ROUGHNESS *= 1.0 - 0.45 * weather.x;
 	if (night.x > 0.0) {
 		vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;

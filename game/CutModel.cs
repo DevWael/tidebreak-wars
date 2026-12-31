@@ -34,6 +34,8 @@ public sealed class CutModel
     /// <param name="Along">The body breaks across its length: a ship or an aircraft. How many pieces that makes.</param>
     public readonly record struct Manner(float Edge, int Seeds, float Thick, bool Whole = false, int Along = 0);
 
+    /// <summary>Places all over the walls and roofs, and where they look: for the marks of shots.</summary>
+    public (Vector3 At, Vector3 Looks)[] Skin { get; private set; } = [];
     public Cut[] Pieces { get; private set; } = [];
     public Aabb Box { get; private set; }
     private Vector3[] _points = [], _normals = [];
@@ -208,7 +210,7 @@ public sealed class CutModel
                 float best = float.MaxValue;
                 for (int s = 0; s < count; s++)
                 {
-                    float away = Far(at, seeds[s]) * (whole ? 1 : 0.86f + 0.28f * Luck(at * 1.3f + seeds[s]));
+                    float away = Far(at, seeds[s]) * (whole ? 1 : 0.94f + 0.12f * Luck(at * 1.3f + seeds[s]));
                     if (away < best) (best, piece[loose[n]]) = (away, first + s);
                 }
             }
@@ -242,6 +244,9 @@ public sealed class CutModel
 
         Lay(points, normals, tangents, uv, uv2, triangles, piece, manner.Thick);
         if (manner.Whole || manner.Along > 0) return;
+        int[] outer = [.. Enumerable.Range(0, piece.Length).Where(n => Pieces[piece[n]].Kind is Piece.Wall or Piece.Roof or Piece.Tower or Piece.Turret && FacingOf(triangles[n]).Length() > 0.05f && MiddleOf(triangles[n]).Y > box.Position.Y + 0.8f)];
+        int each = outer.Length / 400 + 1;
+        Skin = [.. outer.Where((_, n) => n % each == 0).Select(n => (MiddleOf(triangles[n]), FacingOf(triangles[n]).Normalized()))];
         var frame = new CutFrame(box, [.. Enumerable.Range(0, piece.Length).Where(n => Pieces[piece[n]].Kind is Piece.Wall or Piece.Roof).Select(n => (points[triangles[n].A], points[triangles[n].B], points[triangles[n].C]))], Pieces.Length);
         Pieces = [.. Pieces, .. frame.Cuts];
         int from = _points.Length;

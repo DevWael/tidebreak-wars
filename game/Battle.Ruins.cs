@@ -26,14 +26,26 @@ public partial class Battle
     private Vector3 HitFrom(int i, Vector3 spot) => _hitFrom.TryGetValue(i, out (int Id, Vector3 From) last) && last.Id == Now.Id[i] ? last.From : BlowFrom(i, spot);
 
     /// <summary>A shot has hit a building.</summary>
-    private void Marks(int slot, Vector3 way)
+    private void Marks(Weapon gun, int slot, Vector3 way)
     {
-        if (slot >= 0 && Now.Kind[slot] == Mover.Fixed && way != Vector3.Zero) _hitFrom[slot] = (Now.Id[slot], Now.Place[slot] - way with { Y = 0 } * 30);
+        if (slot < 0 || Now.Kind[slot] != Mover.Fixed || !Now.Alive[slot]) return;
+        if (way == Vector3.Zero) way = Now.Place[slot] - BlowFrom(slot, Now.Place[slot]);
+        if ((way = way.Normalized()) == Vector3.Zero) return;
+        _hitFrom[slot] = (Now.Id[slot], Now.Place[slot] - way with { Y = 0 } * 30);
+        UnitType type = Match.World.Types[Now.Type[slot]];
+        // The older renderer keeps too few digits for the row.
+        if (Telling.Renderer == "gl_compatibility" || LookOf(type) is not { Cut: { } cut }) return;
+        // Large enough to be seen from the usual height, and never larger than what a small building can bear.
+        Scar kind = HitMarks.Of(gun);
+        float size = Effects.Might(gun) * (kind switch { Scar.Shell => 1.7f, Scar.Blast => 2.2f, Scar.Flame => 3.4f, Scar.Cut => 1.5f, Scar.Branch => 2.6f, Scar.Frost => 3.6f, _ => 1.7f });
+        _buildings.Marks.Hit(slot, Now.Id[slot], Now.Health[slot], cut.Skin, _buildings.LastOf(slot).Where.Basis.Inverse() * way, kind, Math.Clamp(size, 0.9f, 0.30f * cut.Box.Size.Length()), _clock);
     }
 
     /// <summary>Everything that is breaking, once in each picture. Before the units and buildings are drawn.</summary>
     private void DrawWounds()
     {
+        for (int i = 0; i < Now.Count; i++) if (Now.Kind[i] == Mover.Fixed) _buildings.Marks.Look(i, Now.Id[i], Now.Health[i], Now.Alive[i]);
+        _buildings.Marks.Draw(_clock);
         // Who was repaired, sold or lost is whole again, or gone.
         foreach (int slot in _wounds.Keys.ToArray())
             if (!Now.Alive[slot] && !Now.Remembered[slot] || Now.Id[slot] != _wounds[slot].Id || Now.Health[slot] > Worse[1] + 0.05f) Heal(slot);
@@ -54,7 +66,7 @@ public partial class Battle
         {
             (Transform3D where, Color moves) = _buildings.LastOf(i);
             foreach (Breakage.Broken one in (ReadOnlySpan<Breakage.Broken>)[seen, old.Broken])
-                (one.Where, one.Colour, one.Pose) = (where, Paint.Of(Now.Team[i], Now.Player[i]), new Color(moves.R, moves.G, moves.A % 1, Mathf.Floor(moves.A)));
+                (one.Where, one.Colour, one.Pose) = (where, Paint.Of(Now.Team[i], Now.Player[i]) is var paint ? paint with { A = paint.A + _buildings.Marks.CodeOf(i, Now.Id[i]) } : default, new Color(moves.R, moves.G, moves.A % 1, Mathf.Floor(moves.A)));
             _buildings.InPieces.Add(i);
             if (Now.Alive[i]) BurnsInside(i, type, where, seen, old.Harm, delta);
         }
