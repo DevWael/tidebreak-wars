@@ -95,6 +95,8 @@ public sealed partial class LandPlan
         foreach ((Vector2 middle, float reach, int[] homes) in _villages)
         {
             if (homes.Length < 4) continue;
+            // The well as near to the middle as there is room.
+            for (int n = 0; n < 40; n++) if (Set("well", middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * (2 + n * 0.45f), Any(0, 6), 1.8f, 1.15f)) break;
             for (int n = 0, set = 0; n < 60 && set < Math.Min(8, 2 + homes.Length / 3); n++)
             {
                 Vector2 at = middle + new Vector2(Any(-1, 1), Any(-1, 1)) * Math.Min(24, reach);

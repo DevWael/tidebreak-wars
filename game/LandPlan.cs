@@ -359,6 +359,12 @@ public sealed partial class LandPlan
                 Spot("hives", 0.5f, 3, 1);
                 Spot("cart", 0.3f, 3, 1.1f);
                 break;
+            case Crop.Salt:
+                Rows(field, number, 9, 7, 3, (at, turn) => { if (Chance(0.45f)) Add("salt", at, turn, Any(0.8f, 1.15f)); });
+                break;
+            case Crop.Rice or Crop.Paddy when _style.Homes.ContainsKey("delta-house") && field.Luck < 0.4f:
+                Spot("wheel", 0.6f, 3.5f, 1.1f);
+                break;
             case Crop.Wheat or Crop.Young or Crop.Greens:
                 Spot("scarecrow", 0.3f, 6, 1.25f);
                 break;
