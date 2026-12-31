@@ -51,6 +51,17 @@ public sealed partial class GroundPages : Node
         (_card, _broken) = (card, false);
     }
 
+    /// <summary>The program ends: nothing of it stays on the graphics card.</summary>
+    public static void Leave() => RenderingServer.CallOnRenderThread(Callable.From(() =>
+    {
+        if (_card is not { } card) return;
+        _card = null;
+        foreach (Texture2DArrayRD shown in _shown) shown.TextureRdRid = default;
+        if (_owner is { _reads.IsValid: true } owner && card.UniformSetIsValid(owner._reads)) card.FreeRid(owner._reads);
+        foreach (Rid thing in (Rid[])[.. _pictures, _sampler, _edge, _pipeline, _shader]) if (thing.IsValid) card.FreeRid(thing);
+        (_pictures, _sizes, _room) = ([], [], 0);
+    }));
+
     private static void MakeRoom(int pages)
     {
         if (_card is not { } card || pages <= _room) return;
@@ -119,7 +130,7 @@ public sealed partial class GroundPages : Node
         RenderingServer.FramePreDraw -= Look;
         if (_owner == this) _owner = null;
         Rid reads = _reads;
-        if (reads.IsValid) RenderingServer.CallOnRenderThread(Callable.From(() => { if (_card!.UniformSetIsValid(reads)) _card.FreeRid(reads); }));
+        if (reads.IsValid) RenderingServer.CallOnRenderThread(Callable.From(() => { if (_card is { } card && card.UniformSetIsValid(reads)) card.FreeRid(reads); }));
     }
 
     // The height of the ground under each page, so that one knows which are in view.

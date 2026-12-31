@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://light_around.gdshaderinc"
 #include "res://fog.gdshaderinc"
 #include "res://weather.gdshaderinc"
 #include "res://cloud_shade.gdshaderinc"
@@ -53,14 +54,18 @@ vec3 bent(vec3 v, vec3 joint, float angle) {
 	return v + joint;
 }
 
-varying flat float under_cloud;
-varying flat float belt; // 1 on the belt of a track
-varying flat float ran;  // how far it has run, in m
+varying flat vec3 three; // three numbers in one, because a shader has room for 32
+#define under_cloud three.x
+#define belt three.y // 1 on the belt of a track
+#define ran three.z // how far it has run, in m
 
 float whole(float value) { return floor(value * 0.5 + 0.00001); } // what lies over a number: UnitModels.Told
 float minus(float value, float room) { return value < room * 0.5 ? value : value - room; }
 
+varying vec4 around;
+
 void vertex() {
+	three = vec3(0.0);
 	vec4 told = INSTANCE_CUSTOM;
 	vec3 over = vec3(whole(COLOR.r), whole(COLOR.g), whole(COLOR.b));
 	float more = floor(COLOR.a / 32.0), leans = whole(told.w), rolls = whole(told.y), belongs = UV2.x;
@@ -149,6 +154,8 @@ void vertex() {
 		float out_there = clamp(at_z / half_way, -1.15, 1.15);
 		VERTEX.y += minus(floor(leans / 1024.0), 32.0) * 0.03 * out_there * out_there / size;
 	}
+	// What the place does to the light. Low parts have more of it, and what flies over the houses none.
+	around = mix(light_around(MODEL_MATRIX[3].xz), vec4(0.0, 0.0, 0.0, 1.0), max(0.55 * smoothstep(0.5, 5.0, body.y), smoothstep(16.0, 26.0, MODEL_MATRIX[3].y)));
 }
 
 float within(float value, float from, float to) { return step(from, value) * step(value, to); }
@@ -233,8 +240,10 @@ void fragment() {
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
 	SPECULAR = 0.5 - 0.4 * burnt;
 	METALLIC = detail.a * 0.8 * (1.0 - burnt);
+	AO = around.a;
 	ROUGHNESS *= 1.0 - 0.45 * weather.x;
 	EMISSION = shining(colour.rgb * colour.a * (2.2 + 2.0 * fine * night.x)) * (1.0 - burnt) + mist_colour.rgb * mist;
+	EMISSION += painted * around.rgb * under_cloud * max(sight, 0.25) * (1.0 - mist);
 	// A thin edge of light in the colour of the side, where the hull turns away: in a crowd one sees where each ends.
 	float edge = 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
 	EMISSION += rim * edge * edge * far * (1.0 - burnt) * (1.0 - mist) * max(sight, 0.25) * under_cloud;

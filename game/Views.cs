@@ -25,6 +25,8 @@ public partial class Views(Main main, string folder, string wanted) : Node
         MatchSetup match = OS.GetCmdlineUserArgs().Contains("--bases") ? MatchSetup.Bases(3, BotLevel.Medium, BotLevel.Medium) : MatchSetup.Duel(3, BotLevel.Medium, BotLevel.Medium);
         if (Main.WantedMap is { } map) match = match with { Map = map };
         if (MatchChoice.SeaOption is { } sea) match = match with { Sea = sea };
+        if (OS.GetCmdlineUserArgs().Contains("--night")) match = match with { Hour = DayChoice.Night };
+        if (OS.GetCmdlineUserArgs().Contains("--dusk")) match = match with { Hour = DayChoice.Dusk };
         return countries == null ? match : match.With(countries);
     }
 

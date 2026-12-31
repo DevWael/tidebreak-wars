@@ -16,6 +16,8 @@ public partial class Terrain : Node3D
     /// <summary>Grass and flowers around the place that the player looks at.</summary>
     public Undergrowth? Undergrowth { get; private set; }
     public GroundPages Pages { get; }
+    /// <summary>How much of the sky each place sees, and what light walls and cliffs throw back.</summary>
+    public GroundLight Around { get; }
     public Landscape Land { get; }
     public Trails Trails { get; }
     /// <summary>For the speed test: what draws the ground and the sea.</summary>
@@ -74,7 +76,13 @@ public partial class Terrain : Node3D
         AddChild(_surface = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(Land.MapWide + 2360, Land.MapHigh + 2424), Material = _water }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         if (!Telling.Began("--bare")) AddChild(Scenery = LoadClock.Of("trees, rocks and houses", () => new Scenery(Land, LifeView.Lives(map))));
         AddChild(Pages = new GroundPages(this, _ground));
-        if (Scenery != null) AddChild(Undergrowth = new Undergrowth(this));
+        AddChild(Around = LoadClock.Of("light from around", () => new GroundLight(Land, Scenery, Mathf.DegToRad(look.Sun?[1] ?? -92))));
+        if (Scenery != null)
+        {
+            Scenery.Collapsed += Around.Falls;
+            Scenery.Thinned += Around.Thins;
+            AddChild(Undergrowth = new Undergrowth(this));
+        }
     }
 
     public override void _EnterTree()
@@ -156,6 +164,8 @@ public partial class Terrain : Node3D
         _sun.LightEnergy = (simple ? 1.6f / Land.Air.SunEnergy : 1) * Hour.Sun * (1 - share) + (simple ? 1.6f : Land.Air.SunEnergy) * 1.3f * flash;
         _sun.LightColor = Hour.Colour.Lerp(Hour.IsDay ? sun : Hour.Colour.Lerp(sun, 0.3f), Math.Min(1, share * 2)).Lerp(new Color("cfe0ff"), Math.Min(1, flash));
         _sunNow = _sun.LightColor;
+        // What comes back from walls and cliffs. On flat ground the sun gives as much as it stands high.
+        Around?.Shine(_sun.LightColor.SrgbToLinear() * _sun.LightEnergy * Math.Max(0, _sun.GlobalBasis.Z.Y), _sun.Rotation.Y);
         _sun.ShadowOpacity = 1 - 0.75f * share;
         _air.AmbientLightEnergy = (simple ? 1.5f : Fill) * PhotoFill * (Hour.Sky * (1 + 0.12f * share) + 0.7f * flash);
         _air.AdjustmentSaturation = Land.Air.Saturation * Hour.Saturation * colour * _tint;
