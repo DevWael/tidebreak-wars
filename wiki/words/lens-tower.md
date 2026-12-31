@@ -1,4 +1,4 @@
-One Lens Tower on its own is a poor buy. It costs {lens-tower.cost} and hits a single target with less than a [[Sentinel Turret]] does for {sentinel-turret.cost}.
+One Lens Tower on its own is a poor buy. It costs {lens-tower.cost} and does less damage to a single target than a [[Sentinel Turret]] for {sentinel-turret.cost}.
 
 ## Building them in groups
 

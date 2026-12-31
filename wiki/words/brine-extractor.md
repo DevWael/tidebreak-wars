@@ -2,4 +2,4 @@ An extractor turns a vent into {brine-extractor.income}, and on that income it h
 
 Your side has to hold the vent first. Standing there for six seconds is enough, so send one of your first two raiders ahead while the building is still in the queue. Once the extractor is up, nobody can take the vent without destroying or capturing it.
 
-It has little more than half the health of the Soviet [[Extractor Bunker]]. A single [[Mule]] needs about 20 seconds to break it, which is too quick for help from your base to arrive. Put a [[Sentinel Turret]] beside it if the vent is close enough to your base, and a few soldiers if it isn't.
+It has little more than half the health of the Soviet [[Extractor Bunker]]. A single [[Mule]] breaks it in a little over half a minute, often before help from your base arrives. Put a [[Sentinel Turret]] beside it if the vent is close enough to your base, and a few soldiers if it isn't.

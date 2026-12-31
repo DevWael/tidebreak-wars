@@ -4,7 +4,7 @@ No tank, ship or artillery piece reaches as far as the Siege Mortar. It fires {s
 
 It sees only {siege-mortar.sight} itself. Everything beyond that has to be spotted by somebody else, and a [[Sparrow Drone]] for {sparrow.cost} does it nicely. A captured [[Lighthouse]] near the front is even better, as nobody can shoot it down.
 
-The shells are in the air for a few seconds and moving tanks have usually left by then. Aim it at buildings, at ships stuck at low water or at artillery that has just set up. Three direct hits destroy a [[Sentinel Turret]].
+The shells are in the air for a few seconds and moving tanks have usually left by then. Aim it at buildings, at ships stuck at low water or at artillery that has just set up. A [[Sentinel Turret]] falls after six direct hits.
 
 ## Protecting it
 

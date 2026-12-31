@@ -15,9 +15,9 @@
 
 Halberds, warships, jets and big weapons all need this dish, so nearly every NATO plan goes through it. It costs 1,000 and 20 power. Have a second [Fusion Plant](Fusion-Plant) on the way when you order it.
 
-While it's gone, units that need it stop in the queue until you have another. What you already own keeps fighting, upgrades included. You buy those here too.
+While it's gone you can't start anything that needs it, though a unit already half built is still finished. What you own keeps fighting and keeps its upgrades, which you also buy here.
 
-It sees 120 m, which is tempting to use near the front. Don't, since it has only 1,800 health and a few bombers can finish it. In a long match a spare at the far end of the base is money well spent.
+With a sight of 120 m it's tempting to put it near the front, but it has only 1,800 health and a few bombers can finish it. In a long match a spare at the far end of the base is money well spent.
 
 <br clear="right">
 
