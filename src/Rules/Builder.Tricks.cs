@@ -26,6 +26,7 @@ public sealed partial class Builder
     // ---- Armies that live ----
 
     private const long OfFight = 75_000L * 75_000;  // square mm: who is this near takes part
+    private const long OfSeaFight = 100_000L * 100_000; // the same at sea
     private const int LongWay = 450_000;            // mm: from further away nobody turns round
     private const int AFew = 4;                     // a strength
     private const int RestsFor = 60 * Second;       // so long whoever has broken off is left alone at most, or until he is home
@@ -63,6 +64,7 @@ public sealed partial class Builder
     /// </summary>
     private void BreakOff()
     {
+        if (Has(Thought.Hauls) && Lost > 0) HaulOff();
         if (!Has(Thought.Lives) || Lost == 0) return;
         List<int> left = [.. _mine.Where(i => _role[i] is Post.Attacker or Post.Raider && _world.Kind[i] is not (Mover.Ship or Mover.Air))];
         if (left.Count == 0) return;
@@ -114,9 +116,39 @@ public sealed partial class Builder
             }
             return best;
         }
-
-        int Left(int i) => _world.Team[i] == _side || View.CanSee(i) ? (int)(_world.TypeOf(i).Cost * (long)_world.Health[i] / (_world.TypeOf(i).Health * 100)) : _world.TypeOf(i).Cost;
     }
+
+    /// <summary>The same for ships. Their guns reach further, and home is the harbour.</summary>
+    private void HaulOff()
+    {
+        List<int> left = [.. _mine.Where(i => _role[i] == Post.Sailor && IsOfFleet(i))];
+        if (left.Count == 0) return;
+        int[] friends = [.. Enumerable.Range(0, _world.Count).Where(i => _world.Alive[i] && _world.Team[i] == _side && _world.TypeOf(i).Damage > 0 && !_world.IsAboard(i))];
+        int harbour = Map.Harbour(_start);
+        Span<int> own = stackalloc int[_world.Types.Count], foes = stackalloc int[_world.Types.Count];
+        while (left.Count > 0)
+        {
+            int first = left[0];
+            int[] group = [.. left.Where(i => _world.DistanceBetween(i, first) < OfSeaFight)];
+            left.RemoveAll(group.Contains);
+            int here = MiddleOf(group);
+            if (Far(here, harbour) < 130_000L * 130_000) continue; // at its own door it stays
+            foes.Clear();
+            bool any = false;
+            foreach ((int enemy, int at) in Enemies())
+                if (_world.TypeOf(enemy).Damage > 0 && Far(at, here) < OfSeaFight) { foes[_world.Type[enemy]] += Left(enemy); any = true; }
+            if (!any) continue;
+            own.Clear();
+            foreach (int i in friends) if (Far(_world.CellOf(i), here) < OfSeaFight) own[_world.Type[i]] += Left(i);
+            if (Force(own, foes) * 100 >= Force(foes, own) * Lost) continue;
+            foreach (int i in group) (_role[i], _sentAt[i], _way[i], _restsUntil[i]) = (Post.Army, _world.Tick, -1, _world.Tick + RestsFor);
+            Give(OrderKind.Move, harbour, group, cautious: true);
+            Turned++;
+        }
+    }
+
+    /// <summary>What a unit is worth with the health that it has, as far as it can see that.</summary>
+    private int Left(int i) => _world.Team[i] == _side || View.CanSee(i) ? (int)(_world.TypeOf(i).Cost * (long)_world.Health[i] / (_world.TypeOf(i).Health * 100)) : _world.TypeOf(i).Cost;
 
     // ---- A feint ----
 
