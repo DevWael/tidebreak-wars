@@ -183,7 +183,7 @@ public partial class Inspect(Main main, string folder) : Node
             await Wait(0.7f); await Shot("go-1");
             await Wait(0.9f); await Shot("go-2");
         }
-        await Wait(still ? 3 : 1.2f);
+        await Wait(still ? 3 : type.Dives > 0 ? 5 : 1.2f); // a submarine first goes down to where it lies
         if (ground != "grass") { await Shot(ground); await Remove(one); return; }
         await Shot("front");
         See(behind, 24); await Frame(); await Shot("behind");
