@@ -19,7 +19,7 @@ def ship(**more):
 
 
 def aircraft(**more):
-    return _with(dict(plates=0.9, tone=0.10, rust=0.0, salt=0.0, sea=None, oil=0.6, wind=True, joints=0.42, boots=0.2, soot=[]), more)
+    return _with(dict(plates=0.9, tone=0.10, rust=0.0, salt=0.0, sea=None, oil=0.6, wind=True, joints=0.24, boots=0.2, soot=[]), more)
 
 
 def gun(**more):
@@ -44,7 +44,7 @@ def put_on(model, s, name, rgb, rough, metal, lit, soft):
         line = np.zeros(P.shape[:-1])
         for k, step, off in ((0, size, 0.31), (1, size * 0.7, 0.17), (2, size * 1.35, 0.0)):
             at = np.abs((P[..., k] / step + off + 0.5) % 1 - 0.5) * step
-            line = np.maximum(line, smooth(0.045, 0.012, at) * (np.abs(s.N[k]) < 0.6))
+            line = np.maximum(line, smooth(0.034, 0.010, at) * (np.abs(s.N[k]) < 0.6))
         rgb = rgb * (1 - how["joints"] * line * open_)[..., None]
         fine = noise(P * [3.0, 1.0, 0.35], 0.05, 402, 2) - 0.5
         rgb = rgb * (1 + 0.10 * fine * open_)[..., None]

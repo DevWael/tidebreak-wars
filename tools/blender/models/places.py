@@ -363,7 +363,7 @@ def fort_gun():
         for t, w in ((0.9, 0.5), (2.6, 0.62), (4.1, 0.44), (5.4, 0.55)):
             m.box([2.74 * np.sin(t), 1.33, 2.74 * np.cos(t)], [w, 0.20, w * 0.8], "fortstone", bevel=0.05)
     m.part = 1
-    big(m, [0, 1.00, 0], [(2.40, 0), (2.40, 0.22), (2.22, 0.30)], ["team", "team"], 24, "oakfloor", (0, 1, 2), (0, 2))
+    big(m, [0, 1.00, 0], [(2.40, 0), (2.40, 0.22), (2.30, 0.30), (1.74, 0.305)], ["team", "team", "team"], 24, "oakfloor", (0, 1, 2), (0, 2))
     m.bolts([[2.30 * np.sin(t), 1.265, 2.30 * np.cos(t)] for t in np.arange(24) * PI / 12], [0, 1, 0], 0.045, "bandiron")
     # The carriage: two thick cheeks in steps on four small wheels.
     with_iron = lambda x, y, z, w, h, d: m.box([x, y, z], [w, h, d], "bandiron", bottom=True, bevel=0.012)

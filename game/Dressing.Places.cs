@@ -96,7 +96,7 @@ public sealed partial class Dressing
             Vector3 way = new Vector3(Mathf.Sin(turn) * slant, Mathf.Cos(turn) * slant, n < 6 ? 1 - slant : slant - 1).Normalized();
             sides.Add(new(way.X, way.Y, way.Z, way.Dot(new Vector3(Mathf.Sin(turn), Mathf.Cos(turn), 0)) * reach));
         }
-        return new([.. sides], new(reach, reach, flat), Vector3.Back);
+        return new([.. sides], new(reach, reach, flat), Vector3.Back, Splits: 0.3f);
     }
 
     /// <summary>The great crystal of rock salt: six sides, wider at the top, and a point. Rosy, with a warm heart.</summary>
@@ -118,6 +118,6 @@ public sealed partial class Dressing
     {
         Vector3 slope = new Vector3(0, wide, up + down).Normalized();
         float far = slope.Y * up;
-        return new([new(0, -1, 0, down), new(0, slope.Y, slope.Z, far), new(0, slope.Y, -slope.Z, far), new(1, 0, 0, half), new(-1, 0, 0, half)], new(half, up, wide), Vector3.Right);
+        return new([new(0, -1, 0, down), new(0, slope.Y, slope.Z, far), new(0, slope.Y, -slope.Z, far), new(1, 0, 0, half), new(-1, 0, 0, half)], new(half, up, wide), Vector3.Right, Splits: 1);
     }
 }
