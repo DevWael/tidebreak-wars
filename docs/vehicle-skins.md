@@ -112,8 +112,9 @@ On sand and snow the coats hold. The fire of the Gun Truck went back over its ca
 | Triangles of the Panther | 8,261 / 6,466 / 2,159 / 793 | 11,541 / 8,987 / 2,225 / 793 |
 | Triangles of the Colossus | not noted | 17,764 / 13,960 / 3,476 / 1,158 |
 | Files of all 35 machines, their menu pictures and the shared pictures | 40.9 MB | 68.4 MB (+27.4, 40 allowed) |
-| Work of the scripts for one picture, middle of five runs in turns, 177 units on Storm Coast | 4.34 ms | 4.53 ms |
+| Work of the scripts for one picture, a battle that begins with 300 vehicles of ten kinds, middle of five runs in turns | 4.59 ms (4.54 to 4.75) | 4.49 ms (4.24 to 5.06) |
+| The same battle drawn: calls / triangles / triangles of the shadows | 152 / 463,393 / 349,472 | 152 / 490,585 / 370,682 |
 
 With a window 1080 points high and the detail of units at its usual setting, a Mule shows its finest shape up to 27 m, the second up to 62 m and the third up to 154 m; a Halberd up to 30, 69 and 168 m. Handles, hinges and rings go after the finest shape. Cans, tools, nets and all signs go after the second. From the usual height of 205 m the coarsest shape is drawn, which has up to 90 triangles more than before (measured on the first 28).
 
-The two times for a picture lie within the spread of the runs (4.28 to 4.84 and 4.39 to 4.78 ms). **Not measured:** the time of a graphics card, because the machine that did this work has none, and a battle with 300 vehicles.
+The two times are the same within the spread of the runs. "Before" is the old models in the program of today, so it does not hold the cost of the new shader. `--weigh=fight --kinds=mule,cuirassier,...` puts that battle up. **Not measured:** the time of a graphics card, because the machine that did this work has none.
