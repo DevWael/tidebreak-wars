@@ -78,8 +78,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Strong against: Tanks, vehicles, ships.
   - Weak against: Missile soldiers.
   - Sea: Drowns on low ground when the sea comes.
-- **Skiff Lancer.** Very fast vehicle for quick attacks. Good for taking vents and for hunting in groups.
-  - Twin lance guns: 64 energy every 1.2 s, 50 m. Damage a second: 40 to infantry, 53 to light vehicles, 67 to tanks, 53 to ships.
+- **Skiff Lancer.** Very fast vehicle for quick attacks. Good for taking vents and for hunting in groups. Weak against buildings.
+  - Twin lance guns: 64 energy every 1.2 s, 50 m. Damage a second: 40 to infantry, 53 to light vehicles, 67 to tanks, 53 to ships; to buildings only 45%.
   - F, Surge Boost: 60% faster for 4 seconds.
   - Strong against: Vehicles, single tanks, ships.
   - Weak against: Turrets, groups of tanks, groups of soldiers.
@@ -347,8 +347,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Gold Crawler** | 750 | 15 s | 1,300 heavy | 7.2 m/s | 55 m | Foundry | Gold Smelter |
 | **Domna** | 7,000 | 220 s | 17,000 heavy | 3 m/s | 120 m | Casting Pit | — |
 
-- **Mule.** Vehicle with a machine cannon. Good for quick attacks and for taking vents. It can also shoot at drones.
-  - 30 mm autocannon: 37 he every 0.5 s, 46 m. Damage a second: 74 to infantry, 56 to light vehicles, 37 to tanks, 56 to ships, 44 to aircraft.
+- **Mule.** Vehicle with a machine cannon. Good for quick attacks and for taking vents. It can also shoot at drones. Weak against buildings.
+  - 30 mm autocannon: 37 he every 0.5 s, 46 m. Damage a second: 74 to infantry, 56 to light vehicles, 37 to tanks, 56 to ships, 44 to aircraft; to buildings only 50%.
   - F, Surge Boost: 60% faster for 4 seconds.
   - Strong against: Soldiers, vehicles.
   - Weak against: Tanks, turrets.
@@ -407,7 +407,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Sparrow Drone** | 120 | 4 s | 90 air | 22 m/s | 115 m | Drill Hall | — |
 | **Hornets** | 320 | 8 s | 130 air | 18 m/s | 85 m | Airship Mast | — |
-| **Iron Zeppelin** | 3,000 | 34 s | 2,900 air | 6 m/s | 100 m | Airship Mast | — |
+| **Iron Zeppelin** | 3,500 | 34 s | 2,900 air | 6 m/s | 100 m | Airship Mast | — |
 | **Comet** | 1,500 | 22 s | 840 air | 33 m/s | 95 m | Airship Mast | — |
 | **Boar** | 1,500 | 22 s | 1,450 air | 11 m/s | 90 m | Airship Mast | — |
 | **Storm Glider** | 1,300 | 19 s | 640 air | 7.5 m/s | 85 m | Airship Mast | — |
@@ -766,8 +766,8 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Stork** | 750 | 13 s | 420 air | 13 m/s | 90 m | Airfield | — |
 | **Hearthlight** | 1,150 | 20 s | 1,500 hull | 6.8 m/s | 110 m | Naval Yard | Radar Uplink |
 
-- **Steppe Raider.** Very fast pickup with guided missiles. It repairs itself when it is not under fire.
-  - Guided missiles: 141 ap every 3.5 s, 58 m. Damage a second: 10 to infantry, 40 to light vehicles, 40 to tanks, 40 to ships.
+- **Steppe Raider.** Very fast pickup with guided missiles. It repairs itself when it is not under fire. Weak against buildings.
+  - Guided missiles: 141 ap every 3.5 s, 58 m. Damage a second: 10 to infantry, 40 to light vehicles, 40 to tanks, 40 to ships; to buildings only 70%.
   - F, Surge Boost: 60% faster for 4 seconds.
   - Strong against: Tanks, vehicles, ships.
   - Weak against: Soldiers with rifles, turrets.
@@ -803,7 +803,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Frost Walker** | 500 | 12 s | 720 infantry | 3.8 m/s | 65 m | Barracks | Radar Uplink |
 | **Icebreaker** | 1,250 | 20 s | 1,650 heavy | 5.6 m/s | 80 m | War Hangar | Radar Uplink |
 | **Blizzard** | 1,550 | 26 s | 800 air | 31 m/s | 90 m | Airfield | — |
-| **Black Ice** | 1,250 | 23 s | 3,400 hull | 6 m/s | 90 m | Naval Yard | Radar Uplink |
+| **Black Ice** | 1,500 | 23 s | 3,400 hull | 6 m/s | 90 m | Naval Yard | Radar Uplink |
 
 - **Furnace.** Fires 8 fire rockets at short range. It must stop to shoot.
   - Furnace rockets: 98 x 8 fire every 7 s, 12 to 50 m, 8 m blast. Damage a second: 168 to infantry, 84 to light vehicles, 39 to tanks, 45 to ships.
@@ -889,7 +889,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | **Sand Conjurer** | 500 | 12 s | 240 infantry | 3.8 m/s | 75 m | Barracks | Radar Uplink |
 | **Sun Chariot** | 750 | 12 s | 660 light | 16 m/s | 100 m | War Hangar | — |
 | **Solar Ibis** | 1,100 | 20 s | 360 air | 14 m/s | 185 m | Airfield | — |
-| **Noonday** | 1,650 | 25 s | 2,050 hull | 5.2 m/s | 95 m | Naval Yard | Radar Uplink |
+| **Noonday** | 1,900 | 25 s | 2,050 hull | 5.2 m/s | 95 m | Naval Yard | Radar Uplink |
 
 - **Crossing Rig.** Repairs buildings, vehicles and ships, and captures enemy buildings that are badly damaged. Tanks beside it do not drown while it stands still. No weapon.
   - F, Field Workshop: Repairs all nearby for 8 seconds.

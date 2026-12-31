@@ -72,7 +72,7 @@ Each vent costs more to use as well: 1,450 for an [Extractor Bunker](Extractor-B
 <tr>
 <td align="center" width="20%"><a href="Sparrow-Drone"><img src="images/card-sparrow.webp" width="150" alt="Sparrow Drone"></a><br><a href="Sparrow-Drone">Sparrow Drone</a><br><sub>120</sub></td>
 <td align="center" width="20%"><a href="Hornets"><img src="images/card-hornets.webp" width="150" alt="Hornets"></a><br><a href="Hornets">Hornets</a><br><sub>320</sub></td>
-<td align="center" width="20%"><a href="Iron-Zeppelin"><img src="images/card-zeppelin.webp" width="150" alt="Iron Zeppelin"></a><br><a href="Iron-Zeppelin">Iron Zeppelin</a><br><sub>3,000</sub></td>
+<td align="center" width="20%"><a href="Iron-Zeppelin"><img src="images/card-zeppelin.webp" width="150" alt="Iron Zeppelin"></a><br><a href="Iron-Zeppelin">Iron Zeppelin</a><br><sub>3,500</sub></td>
 <td align="center" width="20%"><a href="Comet"><img src="images/card-comet.webp" width="150" alt="Comet"></a><br><a href="Comet">Comet</a><br><sub>1,500</sub></td>
 <td align="center" width="20%"><a href="Boar"><img src="images/card-boar.webp" width="150" alt="Boar"></a><br><a href="Boar">Boar</a><br><sub>1,500</sub></td>
 </tr>

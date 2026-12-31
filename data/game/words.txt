@@ -11,7 +11,7 @@ strong: Tanks, vehicles, ships
 weak: Missile soldiers
 sea: Drowns on low ground when the sea comes
 [skiff-lancer]
-job: Very fast vehicle for quick attacks. Good for taking vents and for hunting in groups.
+job: Very fast vehicle for quick attacks. Good for taking vents and for hunting in groups. Weak against buildings.
 strong: Vehicles, single tanks, ships
 weak: Turrets, groups of tanks, groups of soldiers
 sea: Drives on land and on water
@@ -121,7 +121,7 @@ strong: Tanks, vehicles, ships
 weak: Missile soldiers, large groups, bombers
 sea: Drowns on low ground when the sea comes
 [steppe-raider]
-job: Very fast pickup with guided missiles. It repairs itself when it is not under fire.
+job: Very fast pickup with guided missiles. It repairs itself when it is not under fire. Weak against buildings.
 strong: Tanks, vehicles, ships
 weak: Soldiers with rifles, turrets
 sea: Drowns on low ground when the sea comes
@@ -226,7 +226,7 @@ sea: Can swim, but slowly
 job: Very cheap scout drone. It sees far, but it flies only for 100 seconds. No weapon.
 weak: Soldiers with rifles, anti-air, fighters
 [mule]
-job: Vehicle with a machine cannon. Good for quick attacks and for taking vents. It can also shoot at drones.
+job: Vehicle with a machine cannon. Good for quick attacks and for taking vents. It can also shoot at drones. Weak against buildings.
 strong: Soldiers, vehicles
 weak: Tanks, turrets
 sea: Drives on land and on water

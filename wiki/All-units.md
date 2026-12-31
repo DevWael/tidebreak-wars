@@ -86,7 +86,7 @@ Every unit and building you can buy, with its numbers. Where a unit has two weap
 | **[Hush](Hush)** | [NATO](NATO) | 900 | 15 s | 320 | 16 m/s | 90 m | — |
 | **[Sparrow Drone](Sparrow-Drone)** | [Soviet Union](Soviet-Union) | 120 | 4 s | 90 | 22 m/s | 115 m | — |
 | **[Hornets](Hornets)** | [Soviet Union](Soviet-Union) | 320 | 8 s | 130 | 18 m/s | 85 m | 28 m |
-| **[Iron Zeppelin](Iron-Zeppelin)** | [Soviet Union](Soviet-Union) | 3,000 | 34 s | 2,900 | 6 m/s | 100 m | 18 m |
+| **[Iron Zeppelin](Iron-Zeppelin)** | [Soviet Union](Soviet-Union) | 3,500 | 34 s | 2,900 | 6 m/s | 100 m | 18 m |
 | **[Comet](Comet)** | [Soviet Union](Soviet-Union) | 1,500 | 22 s | 840 | 33 m/s | 95 m | 70 m |
 | **[Hammerhead](Hammerhead)** | [NATO](NATO) | 1,180 | 17 s | 520 | 17 m/s | 95 m | 62 m |
 | **[Cloudbreaker](Cloudbreaker)** | [NATO](NATO) | 3,000 | 30 s | 1,200 | 16 m/s | 110 m | 50 m |
@@ -123,9 +123,9 @@ Every unit and building you can buy, with its numbers. Where a unit has two weap
 | **[Seawall](Seawall)** | [Germany](Germany) | 1,500 | 24 s | 2,000 | 6.4 m/s | 85 m | 52 m |
 | **[Saltkeep](Saltkeep)** | [Pakistan](Pakistan) | 2,700 | 26 s | 3,200 | 4.4 m/s | 85 m | 78 m |
 | **[Hearthlight](Hearthlight)** | [Ukraine](Ukraine) | 1,150 | 20 s | 1,500 | 6.8 m/s | 110 m | — |
-| **[Black Ice](Black-Ice)** | [Russia](Russia) | 1,250 | 23 s | 3,400 | 6 m/s | 90 m | 62 m |
+| **[Black Ice](Black-Ice)** | [Russia](Russia) | 1,500 | 23 s | 3,400 | 6 m/s | 90 m | 62 m |
 | **[Ninelink](Ninelink)** | [China](China) | 1,900 | 27 s | 1,500 | 7.2 m/s | 90 m | 68 m |
-| **[Noonday](Noonday)** | [Egypt](Egypt) | 1,650 | 25 s | 2,050 | 5.2 m/s | 95 m | 82 m |
+| **[Noonday](Noonday)** | [Egypt](Egypt) | 1,900 | 25 s | 2,050 | 5.2 m/s | 95 m | 82 m |
 | **[Night Net](Night-Net)** | [North Korea](North-Korea) | 1,000 | 17 s | 1,000 | 8.4 m/s | 95 m | 58 m |
 | **[Lenj](Lenj)** | [Iran](Iran) | 1,700 | 23 s | 1,700 | 6.6 m/s | 95 m | 66 m |
 | **[Drawbridge](Drawbridge)** | [NATO](NATO) | 800 | 14 s | 1,900 | 15 m/s | 85 m | — |

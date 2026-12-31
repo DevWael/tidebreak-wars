@@ -4,7 +4,7 @@
 <tr><th colspan="2">Iron Zeppelin</th></tr>
 <tr><td colspan="2"><img src="images/card-zeppelin.webp" width="310" alt="Iron Zeppelin"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Cost</b></td><td>3,000</td></tr>
+<tr><td><b>Cost</b></td><td>3,500</td></tr>
 <tr><td><b>Build time</b></td><td>34 s</td></tr>
 <tr><td><b>Health</b></td><td>2,900, aircraft</td></tr>
 <tr><td><b>Speed</b></td><td>6 m/s, in the air</td></tr>
@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-An Iron Zeppelin over a base without anti-air will take the whole base apart, one building after another. It carries 2,900 health and drops three heavy bombs every six seconds on whatever is underneath. It costs 3,000 and flies no faster than a [Halberd](Halberd) drives, so the enemy has plenty of time to shoot at it on the way in.
+An Iron Zeppelin over a base without anti-air will take the whole base apart, one building after another. It carries 2,900 health and drops three heavy bombs every six seconds on whatever is underneath. It costs 3,500 and flies no faster than a [Halberd](Halberd) drives, so the enemy has plenty of time to shoot at it on the way in.
 
 ## Clearing the way
 

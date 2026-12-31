@@ -26,6 +26,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- sides [matches]                      what each side has and when, to find out why one wins more often
 //   dotnet run -c Release --project src/SpeedTest -- duels [money] [eyes] [names ...]            every armed unit against every other for the same money, on open ground.
 //                       The number is what is left of the row's money minus what is left of the column's, in percent: +60 wins clearly, 0 is even
+//   dotnet run -c Release --project src/SpeedTest -- raid [money] [unit=a,b] [units=FILE] [guns=FILE]   how many seconds a main building, a factory and an extractor stand against so much money of fast vehicles, tanks or artillery
 //   dotnet run -c Release --project src/SpeedTest -- countries [matches] [level] [plain] [why] [weapons=None] [only=egypt,iran] [bonuses=FILE] [units=FILE] [guns=FILE] [less=Wit]   is every country equally strong?
 //                       each one plays that many matches against the others of its union, or with plain against a player without a country
 //   dotnet run -c Release --project src/SpeedTest -- defences [minute=10]     what the computer of each country thinks of each defence, on the ground and against aircraft, and of each unit, from 0 to 1000
@@ -222,6 +223,7 @@ if (mode == "saves") return SaveCheck.Run(Number(1, 8), Number(2, 5), Number(3, 
 if (mode == "sides") return Sides(Number(1, 60));
 if (mode == "growth") return Growth.Show(map, Number(1, 40));
 if (mode == "duels") return Duels(Number(1, 4000), [.. args.Skip(2).Where(a => a != "eyes")], args.Contains("eyes"));
+if (mode == "raid") return Raid.Run(Number(1, 5000), args.FirstOrDefault(a => a.StartsWith("unit="))?[5..].Split(',') ?? [], new Catalogue(args.FirstOrDefault(a => a.StartsWith("units=")) is { } tried ? File.ReadAllText(tried[6..]) : Catalogue.BuiltIn("units.csv"), Catalogue.BuiltIn("damage.csv"), args.FirstOrDefault(a => a.StartsWith("guns=")) is { } tried2 ? File.ReadAllText(tried2[5..]) : null));
 if (mode == "minds") return Minds.Show(Number(1, 50), Number(2, 30), [.. map.Split(',')], args.FirstOrDefault(a => a.StartsWith("kind="))?[5..].Split(',') ?? Minds.Kinds,
     WitsOf("new", Wit.All) & ~WitsOf("without", Wit.None), WitsOf("old", Wit.None), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? "3"), args.Contains("tanks"));
 if (mode == "short") return Short.Show(args);

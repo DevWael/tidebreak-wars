@@ -40,6 +40,8 @@ Two Mules beside a column of [Bulwarks](Bulwark) cover what Bulwarks are bad at.
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 30 mm autocannon | **74** | 56 | 37 | 56 | 44 | 56 |
+| 30 mm autocannon | **74** | 56 | 37 | 56 | 44 | 28 |
+
+- 30 mm autocannon: only 50% damage to buildings
 
 ![Mule from the side, the front and above](images/plan-mule.webp)

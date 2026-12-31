@@ -4,11 +4,11 @@ NATO is the union that sees further, shoots a little further and breaks more eas
 
 | | | |
 | --- | --- | --- |
-| <img src="images/flag-usa.webp" width="60" alt=""> | **[United States](United-States)** | Aircraft cost 8% less. Units see 8% further |
+| <img src="images/flag-usa.webp" width="60" alt=""> | **[United States](United-States)** | Aircraft cost 8% less. Units see 8% further. Extractors pay 7% more |
 | <img src="images/flag-france.webp" width="60" alt=""> | **[France](France)** | What shoots far reaches 5% further |
-| <img src="images/flag-germany.webp" width="60" alt=""> | **[Germany](Germany)** | Vehicles repair themselves outside of battle. Repairs go 25% faster |
+| <img src="images/flag-germany.webp" width="60" alt=""> | **[Germany](Germany)** | Vehicles repair themselves outside of battle. Repairs go 25% faster. Extractors pay 5% more |
 | <img src="images/flag-pakistan.webp" width="60" alt=""> | **[Pakistan](Pakistan)** | Defences cost 10% less |
-| <img src="images/flag-ukraine.webp" width="60" alt=""> | **[Ukraine](Ukraine)** | Light vehicles are 8% faster. Units see 6% further. Extractors pay 7% more |
+| <img src="images/flag-ukraine.webp" width="60" alt=""> | **[Ukraine](Ukraine)** | Light vehicles are 8% faster. Units see 6% further. Extractors pay 6% more |
 
 ## How it plays
 

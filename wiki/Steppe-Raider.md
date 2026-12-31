@@ -44,8 +44,9 @@ Later in the match they're still useful for hunting [Thunderheads](Thunderhead),
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Guided missiles | 10 | **40** | **40** | **40** | 30 |
+| Guided missiles | 10 | **40** | **40** | **40** | 21 |
 
+- Guided missiles: only 70% damage to buildings
 - Repairs itself when it isn't being hit
 
 ![Steppe Raider from the side, the front and above](images/plan-steppe-raider.webp)

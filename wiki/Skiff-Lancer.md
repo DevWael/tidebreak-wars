@@ -40,6 +40,8 @@ High water is a good time to raid, since enemy tanks can't follow you across the
 
 | Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Twin lance guns | 40 | 53 | **67** | 53 | **67** |
+| Twin lance guns | 40 | 53 | **67** | 53 | 30 |
+
+- Twin lance guns: only 45% damage to buildings
 
 ![Skiff Lancer from the side, the front and above](images/plan-skiff-lancer.webp)

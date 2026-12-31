@@ -5,7 +5,7 @@
 <tr><td colspan="2"><img src="images/flag-ukraine.webp" width="310" alt="Ukraine"></td></tr>
 <tr><td><b>Union</b></td><td><a href="NATO">NATO</a></td></tr>
 <tr><td><b>Commander</b></td><td>Nazar Stepovenko</td></tr>
-<tr><td><b>Advantages</b></td><td>Light vehicles are 8% faster<br>Units see 6% further<br>Extractors pay 7% more</td></tr>
+<tr><td><b>Advantages</b></td><td>Light vehicles are 8% faster<br>Units see 6% further<br>Extractors pay 6% more</td></tr>
 <tr><td><b>Big weapon</b></td><td><a href="Sunflower-Array">Sunflower Array</a></td></tr>
 <tr><td><b>Upgrade</b></td><td>Dust Wheels<br><sub>Light vehicles raise dust: 28% of shots at them miss</sub></td></tr>
 </table>

@@ -33,7 +33,7 @@ Every gun, rocket and beam in the game, sorted by who carries it. To find out wh
 | **125 mm cannon** | [Indus](Indus) | armour-piercing | 140 | 2.5 s | 55 m | light vehicles, tanks, ships |  |
 | **130 mm cannon** | [Panther](Panther) | armour-piercing | 168 | 2.6 s | 58 m | light vehicles, tanks, ships |  |
 | **155 mm guided shells** | [Gun Truck](Gun-Truck) | explosive | 3 × 200 | 8.5 s | 26 to 100 m | soldiers |  |
-| **30 mm autocannon** | [Mule](Mule) | explosive | 37 | 0.5 s | 46 m | soldiers |  |
+| **30 mm autocannon** | [Mule](Mule) | explosive | 37 | 0.5 s | 46 m | soldiers | Only 50% damage to buildings |
 | **Attack drones** | [Drone Truck](Drone-Truck) | explosive | 4 × 118 | 7 s | 14 to 88 m | soldiers |  |
 | **Beam of the sun** | [Sun Chariot](Sun-Chariot) | energy | 35 | 0.6 s | 40 m | tanks |  |
 | **Boarding guns and charges** | [Sea Tigers](Sea-Tigers) | explosive | 81 | 1.2 s | 46 m | soldiers |  |
@@ -44,7 +44,7 @@ Every gun, rocket and beam in the game, sorted by who carries it. To find out wh
 | **Flames on all sides** | [Turtle](Turtle) | fire | 52 | 0.5 s | 24 m | soldiers | Ignores the protection of woods, houses and digging in |
 | **Frost cannon** | [Icebreaker](Icebreaker) | energy | 125 | 2.4 s | 50 m | tanks | The target: slower with every moment in the cold |
 | **Furnace rockets** | [Furnace](Furnace) | fire | 8 × 98 | 7 s | 12 to 50 m | soldiers |  |
-| **Guided missiles** | [Steppe Raider](Steppe-Raider) | armour-piercing | 141 | 3.5 s | 58 m | light vehicles, tanks, ships |  |
+| **Guided missiles** | [Steppe Raider](Steppe-Raider) | armour-piercing | 141 | 3.5 s | 58 m | light vehicles, tanks, ships | Only 70% damage to buildings |
 | **Hidden cannon** | [Chameleon](Chameleon) | armour-piercing | 125 | 2.6 s | 56 m | light vehicles, tanks, ships |  |
 | **Hypersonic missile** | [Carrier Hunter](Carrier-Hunter) | armour-piercing | 780 | 12 s | 35 to 135 m | light vehicles, tanks, ships |  |
 | **Lance cannon** | [Halberd](Halberd) | energy | 120 | 2.5 s | 55 m | tanks |  |
@@ -60,7 +60,7 @@ Every gun, rocket and beam in the game, sorted by who carries it. To find out wh
 | **Three 180 mm guns** | [Colossus](Colossus) | armour-piercing | 3 × 190 | 4.2 s | 70 m | light vehicles, tanks, ships |  |
 | **Twin 125 mm guns** | [Bulwark](Bulwark) | armour-piercing | 2 × 104 | 3.2 s | 52 m | light vehicles, tanks, ships |  |
 | **Twin autocannons** | [Strider](Strider) | explosive | 2 × 56 | 1.4 s | 50 m | soldiers |  |
-| **Twin lance guns** | [Skiff Lancer](Skiff-Lancer) | energy | 64 | 1.2 s | 50 m | tanks |  |
+| **Twin lance guns** | [Skiff Lancer](Skiff-Lancer) | energy | 64 | 1.2 s | 50 m | tanks | Only 45% damage to buildings |
 | **Wagon guns** | [Wagon Fort](Wagon-Fort) | explosive | 50 | 0.9 s | 46 m | soldiers |  |
 
 ## Aircraft

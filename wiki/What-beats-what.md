@@ -42,8 +42,8 @@ Read them as a list of candidates. The [Blade Dancer](Blade-Dancer) tops nearly 
 | **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (94), [Windmill Coil](Windmill-Coil) (48), [Lens Tower](Lens-Tower) (43) |
 | **Soviet Union** | Soldiers | [Stoker](Stoker) (210), [Mole](Mole) (140), [Conscripts](Conscripts) (133) |
 | **Soviet Union** | Vehicles | [Furnace](Furnace) (140), [Turtle](Turtle) (111), [Mule](Mule) (94) |
-| **Soviet Union** | Aircraft | [Iron Zeppelin](Iron-Zeppelin) (53), [Boar](Boar) (46), [Storm Glider](Storm-Glider) (23) |
-| **Soviet Union** | Ships | [Black Ice](Black-Ice) (65), [Ninelink](Ninelink) (51), [Noonday](Noonday) (42) |
+| **Soviet Union** | Aircraft | [Boar](Boar) (46), [Iron Zeppelin](Iron-Zeppelin) (46), [Storm Glider](Storm-Glider) (23) |
+| **Soviet Union** | Ships | [Black Ice](Black-Ice) (54), [Ninelink](Ninelink) (51), [Noonday](Noonday) (36) |
 | **Soviet Union** | Defences | [Fire Gate](Fire-Gate) (210), [Firework Battery](Firework-Battery) (51), [Falcon Loft](Falcon-Loft) (37) |
 
 ### Against light vehicles
@@ -57,8 +57,8 @@ Read them as a list of candidates. The [Blade Dancer](Blade-Dancer) tops nearly 
 | **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (125), [Windmill Coil](Windmill-Coil) (64), [Lens Tower](Lens-Tower) (57) |
 | **Soviet Union** | Soldiers | [Grenadiers](Grenadiers) (127), [Stoker](Stoker) (105), [Mole](Mole) (105) |
 | **Soviet Union** | Vehicles | [Sun Chariot](Sun-Chariot) (78), [Mule](Mule) (70), [Furnace](Furnace) (70) |
-| **Soviet Union** | Aircraft | [Iron Zeppelin](Iron-Zeppelin) (40), [Boar](Boar) (35), [Storm Glider](Storm-Glider) (31) |
-| **Soviet Union** | Ships | [Black Ice](Black-Ice) (86), [Splinter](Splinter) (76), [Noonday](Noonday) (56) |
+| **Soviet Union** | Aircraft | [Boar](Boar) (35), [Iron Zeppelin](Iron-Zeppelin) (34), [Storm Glider](Storm-Glider) (31) |
+| **Soviet Union** | Ships | [Splinter](Splinter) (76), [Black Ice](Black-Ice) (72), [Noonday](Noonday) (48) |
 | **Soviet Union** | Defences | [Fire Gate](Fire-Gate) (105), [Pillbox](Pillbox) (80), [Tunnel Gun](Tunnel-Gun) (65) |
 
 ### Against tanks
@@ -72,8 +72,8 @@ Read them as a list of candidates. The [Blade Dancer](Blade-Dancer) tops nearly 
 | **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (156), [Windmill Coil](Windmill-Coil) (80), [Lens Tower](Lens-Tower) (71) |
 | **Soviet Union** | Soldiers | [Grenadiers](Grenadiers) (127), [Frost Walker](Frost-Walker) (120), [Volt Trooper](Volt-Trooper) (90) |
 | **Soviet Union** | Vehicles | [Sun Chariot](Sun-Chariot) (97), [Icebreaker](Icebreaker) (52), [Bulwark](Bulwark) (52) |
-| **Soviet Union** | Aircraft | [Storm Glider](Storm-Glider) (39), [Iron Zeppelin](Iron-Zeppelin) (27), [Boar](Boar) (23) |
-| **Soviet Union** | Ships | [Black Ice](Black-Ice) (108), [Splinter](Splinter) (76), [Noonday](Noonday) (70) |
+| **Soviet Union** | Aircraft | [Storm Glider](Storm-Glider) (39), [Boar](Boar) (23), [Iron Zeppelin](Iron-Zeppelin) (23) |
+| **Soviet Union** | Ships | [Black Ice](Black-Ice) (90), [Splinter](Splinter) (76), [Noonday](Noonday) (61) |
 | **Soviet Union** | Defences | [Pillbox](Pillbox) (80), [Tunnel Gun](Tunnel-Gun) (65), [Storm Coil](Storm-Coil) (53) |
 
 ### Against ships
@@ -87,8 +87,8 @@ Read them as a list of candidates. The [Blade Dancer](Blade-Dancer) tops nearly 
 | **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (125), [Harpoon Pier](Harpoon-Pier) (65), [Windmill Coil](Windmill-Coil) (64) |
 | **Soviet Union** | Soldiers | [Grenadiers](Grenadiers) (127), [Mole](Mole) (105), [Frost Walker](Frost-Walker) (96) |
 | **Soviet Union** | Vehicles | [Sun Chariot](Sun-Chariot) (78), [Mule](Mule) (70), [Sea Tigers](Sea-Tigers) (64) |
-| **Soviet Union** | Aircraft | [Iron Zeppelin](Iron-Zeppelin) (40), [Boar](Boar) (35), [Storm Glider](Storm-Glider) (31) |
-| **Soviet Union** | Ships | [Pike](Pike) (103), [Black Ice](Black-Ice) (86), [Splinter](Splinter) (76) |
+| **Soviet Union** | Aircraft | [Boar](Boar) (35), [Iron Zeppelin](Iron-Zeppelin) (34), [Storm Glider](Storm-Glider) (31) |
+| **Soviet Union** | Ships | [Pike](Pike) (103), [Splinter](Splinter) (76), [Black Ice](Black-Ice) (72) |
 | **Soviet Union** | Defences | [Pillbox](Pillbox) (80), [Tunnel Gun](Tunnel-Gun) (65), [Fire Gate](Fire-Gate) (56) |
 
 ### Against aircraft
@@ -111,14 +111,14 @@ Read them as a list of candidates. The [Blade Dancer](Blade-Dancer) tops nearly 
 |  |  | Damage per second for every 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (478), [Wind Rider](Wind-Rider) (129), [Sky Trooper](Sky-Trooper) (122) |
-| **NATO** | Vehicles | [Skiff Lancer](Skiff-Lancer) (89), [Wagon Fort](Wagon-Fort) (64), [Strider](Strider) (57) |
+| **NATO** | Vehicles | [Wagon Fort](Wagon-Fort) (64), [Strider](Strider) (57), [Halberd](Halberd) (55) |
 | **NATO** | Aircraft | [Cloudbreaker](Cloudbreaker) (50), [Shrike](Shrike) (38), [Hammerhead](Hammerhead) (30) |
 | **NATO** | Ships | [Coxswain](Coxswain) (108), [Ricochet](Ricochet) (76), [Lamplighter](Lamplighter) (36) |
 | **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (156), [Windmill Coil](Windmill-Coil) (80), [Lens Tower](Lens-Tower) (71) |
 | **Soviet Union** | Soldiers | [Frost Walker](Frost-Walker) (120), [Mole](Mole) (105), [Grenadiers](Grenadiers) (96) |
-| **Soviet Union** | Vehicles | [Sun Chariot](Sun-Chariot) (97), [Mule](Mule) (70), [Sea Tigers](Sea-Tigers) (64) |
-| **Soviet Union** | Aircraft | [Iron Zeppelin](Iron-Zeppelin) (40), [Storm Glider](Storm-Glider) (39), [Boar](Boar) (35) |
-| **Soviet Union** | Ships | [Black Ice](Black-Ice) (108), [Noonday](Noonday) (70), [Splinter](Splinter) (57) |
+| **Soviet Union** | Vehicles | [Sun Chariot](Sun-Chariot) (97), [Sea Tigers](Sea-Tigers) (64), [Drone Truck](Drone-Truck) (59) |
+| **Soviet Union** | Aircraft | [Storm Glider](Storm-Glider) (39), [Boar](Boar) (35), [Iron Zeppelin](Iron-Zeppelin) (34) |
+| **Soviet Union** | Ships | [Black Ice](Black-Ice) (90), [Noonday](Noonday) (61), [Splinter](Splinter) (57) |
 | **Soviet Union** | Defences | [Fire Gate](Fire-Gate) (61), [Pillbox](Pillbox) (60), [Storm Coil](Storm-Coil) (53) |
 
 ## Where they stand matters too
