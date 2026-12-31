@@ -6,213 +6,213 @@ Written by `tools/long_run.py` from the tables of the game. Marks are 0 to 10, e
 
 | Piece | Near | From above | Idle | Movement | World | Shot | Hit and fall | Sound | Use | Card |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Harbour Command (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Fusion Plant (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Brine Extractor (NATO) |  |  |  |  |  |  |  |  |  |  |
-| War Hangar (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Naval Yard (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Radar Uplink (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Barracks (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Airfield (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Command Bastion (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Heat Plant (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Extractor Bunker (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Drill Hall (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Foundry (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Dry Dock (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Tech Works (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Airship Mast (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Gold Refinery (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Gold Smelter (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Oil Refinery (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Oil Works (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Deep Cradle (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Casting Pit (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
+| Harbour Command (NATO) | 7 | 8 | 7 | 4.5 | 5.5 | — |  |  |  | 8 |
+| Fusion Plant (NATO) | 5.5 | 7.5 | 3 | 5 | 4.5 | — |  |  |  | 8.5 |
+| Brine Extractor (NATO) | 6 | 7 | 5.5 | 3 | 6 | — |  |  |  | 6.5 |
+| War Hangar (NATO) | 6 | 7.5 | 2.5 | 5 | 3.5 | — |  |  |  | 7.5 |
+| Naval Yard (NATO) | 6 | 7 | 2 |  | 4 | — |  |  |  | 7 |
+| Radar Uplink (NATO) | 5 | 7 | 4 | 2 | 4 | — |  |  |  | 8 |
+| Barracks (NATO) | 6.5 | 6 | 4 | 4.5 | 4 | — |  |  |  | 7 |
+| Airfield (NATO) | 7 | 8 | 2 | 2 | 4 | — |  |  |  | 8 |
+| Command Bastion (Soviet Union) | 7 | 8 | 4 | 3.5 | 5 | — |  |  |  | 8 |
+| Heat Plant (Soviet Union) | 5.5 | 8 | 5 | 5 | 5 | — |  |  |  | 8 |
+| Extractor Bunker (Soviet Union) | 6 | 6.5 | 5.5 | 5 | 4.5 | — |  |  |  | 7.5 |
+| Drill Hall (Soviet Union) | 4.5 | 6.5 | 3.5 | 5 | 4 | — |  |  |  | 7 |
+| Foundry (Soviet Union) | 5.5 | 7.5 | 3 | 5 | 5 | — |  |  |  | 6.5 |
+| Dry Dock (Soviet Union) | 6 | 7 | 2 | 4 | 4 | — |  |  |  | 8 |
+| Tech Works (Soviet Union) | 6 | 7 | 4 | 3 | 5 | — |  |  |  | 8 |
+| Airship Mast (Soviet Union) | 6 | 7 | 3 | 3 | 5 | — |  |  |  | 7 |
+| Gold Refinery (NATO) | 5 | 8 | 3 | 3 | 5 | — |  |  |  | 7 |
+| Gold Smelter (Soviet Union) | 6 | 7 | 2 | 4 | 4 | — |  |  |  | 8 |
+| Oil Refinery (NATO) | 5 | 8 | 4 | 4 | 4 | — |  |  |  | 8 |
+| Oil Works (Soviet Union) | 6 | 7 | 2 | 4 | 4 | — |  |  |  | 7 |
+| Deep Cradle (NATO) | 6 | 7 | 3 | 4 | 4 | — |  |  |  | 7 |
+| Casting Pit (Soviet Union) | 6 | 6 | 2 | 4 | 4 | — |  |  |  | 4 |
 
 ## Defences (31)
 
 | Piece | Near | From above | Idle | Movement | World | Shot | Hit and fall | Sound | Use | Card |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Sentinel Turret (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Skyguard Battery (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Missile Silo (both) |  |  |  |  |  |  |  |  |  |  |
-| Orbital Uplink (United States) |  |  |  |  |  |  |  |  |  |  |
-| Submarine Pen (France) |  |  |  |  |  |  |  |  |  |  |
-| Thunder Gun (Germany) |  |  |  |  |  |  |  |  |  |  |
-| Sunflower Array (Ukraine) |  |  |  |  |  |  |  |  |  |  |
-| Monsoon Tower (Pakistan) |  |  |  |  |  |  |  |  |  |  |
-| Bomber Base (Russia) |  |  |  |  |  |  |  |  |  |  |
-| Dragon Battery (China) |  |  |  |  |  |  |  |  |  |  |
-| High Dam Sluice (Egypt) |  |  |  |  |  |  |  |  |  |  |
-| Ash Mast (North Korea) |  |  |  |  |  |  |  |  |  |  |
-| Drone Hive (Iran) |  |  |  |  |  |  |  |  |  |  |
-| Pillbox (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Flak Tower (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Lens Tower (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Shield Dome (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Harpoon Pier (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Storm Coil (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Siege Mortar (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Fire Gate (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Pulse Array (United States) |  |  |  |  |  |  |  |  |  |  |
-| Vanishing Gun (France) |  |  |  |  |  |  |  |  |  |  |
-| Iron Watch (Germany) |  |  |  |  |  |  |  |  |  |  |
-| Crystal Spire (Pakistan) |  |  |  |  |  |  |  |  |  |  |
-| Windmill Coil (Ukraine) |  |  |  |  |  |  |  |  |  |  |
-| Winter Tower (Russia) |  |  |  |  |  |  |  |  |  |  |
-| Firework Battery (China) |  |  |  |  |  |  |  |  |  |  |
-| Pharos (Egypt) |  |  |  |  |  |  |  |  |  |  |
-| Tunnel Gun (North Korea) |  |  |  |  |  |  |  |  |  |  |
-| Falcon Loft (Iran) |  |  |  |  |  |  |  |  |  |  |
+| Sentinel Turret (NATO) | 5 | 5 | 1 | 1 | 4 | 7 |  |  |  | 7 |
+| Skyguard Battery (NATO) | 5 | 7 | 1 | 1 | 5 | 7 |  |  |  | 7 |
+| Missile Silo (both) | 7 | 8 | 5 | 1 | 4 | — |  |  |  | 8 |
+| Orbital Uplink (United States) | 4 | 6 | 1 |  | 3 | — |  |  |  | 7 |
+| Submarine Pen (France) | 5 | 7 | 1 | 1 | 2 | — |  |  |  | 8 |
+| Thunder Gun (Germany) | 7 | 6 | 3 | 4 | 4 | — |  |  |  | 7 |
+| Sunflower Array (Ukraine) | 7 | 8 | 3 | 4 | 4 | — |  |  |  | 7 |
+| Monsoon Tower (Pakistan) | 6 | 7 | 2 | 4 | 3 | — |  |  |  | 7 |
+| Bomber Base (Russia) | 5 | 7 | 1 | 4 | 3 | — |  |  |  | 7 |
+| Dragon Battery (China) | 5 | 7 | 1 | 4 | 3 | — |  |  |  | 7 |
+| High Dam Sluice (Egypt) | 5 | 6 | 2 | 3 | 3 | — |  |  |  | 7 |
+| Ash Mast (North Korea) | 5 | 7 | 1 | 6 | 3 | — |  |  |  | 7 |
+| Drone Hive (Iran) | 3 | 4 | 1 | 4 | 3 | — |  |  |  | 6 |
+| Pillbox (Soviet Union) | 6 | 6 | 1 | 3 | 4 | 7 |  |  |  | 8 |
+| Flak Tower (Soviet Union) | 5 | 6 | 1 | 4 | 5 | 4 |  |  |  | 7 |
+| Lens Tower (NATO) | 4 | 6 | 3 | 3 | 2 | 6 |  |  |  | 8 |
+| Shield Dome (NATO) | 5 | 5 | 3 | 5 | 4 | — |  |  |  | 7 |
+| Harpoon Pier (NATO) | 5 | 6 | 1 | 4 | 3 | 4 |  |  |  | 6 |
+| Storm Coil (Soviet Union) | 6 | 8 | 5 | 5 | 5 | 7 |  |  |  | 7 |
+| Siege Mortar (Soviet Union) | 5 | 8 | 1 | 5 | 5 | 8 |  |  |  | 8 |
+| Fire Gate (Soviet Union) | 5 | 6 | 5 | 5 | 5 | 8 |  |  |  | 8 |
+| Pulse Array (United States) | 5 | 6 | 3 | 5 | 3 | 6 |  |  |  | 8 |
+| Vanishing Gun (France) | 7 | 4 | 1 | 5 | 4 | 3 |  |  |  | 6 |
+| Iron Watch (Germany) | 4 | 7 | 1 | 5 | 4 | 4 |  |  |  | 8 |
+| Crystal Spire (Pakistan) | 6 | 7 | 3 | 4 | 4 | — |  |  |  | 7 |
+| Windmill Coil (Ukraine) | 6 | 7 | 4 | 4 | 5 | 6 |  |  |  | 9 |
+| Winter Tower (Russia) | 4 | 6 | 1 | 3 | 4 | 6 |  |  |  | 8 |
+| Firework Battery (China) | 6 | 7 | 5 | 4 | 4 | 8 |  |  |  | 8 |
+| Pharos (Egypt) | 6 | 8 | 2 | 4 | 6 | 5 |  |  |  | 8 |
+| Tunnel Gun (North Korea) | 5 | 6 | 2 | 4 | 5 | 6 |  |  |  | 8 |
+| Falcon Loft (Iran) | 6 | 6 | 3 | 5 | 5 | 5 |  |  |  | 8 |
 
 ## Vehicles (38)
 
 | Piece | Near | From above | Idle | Movement | World | Shot | Hit and fall | Sound | Use | Card |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Halberd (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Skiff Lancer (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Panther (Germany) |  |  |  |  |  |  |  |  |  |  |
-| Steppe Raider (Ukraine) |  |  |  |  |  |  |  |  |  |  |
-| Gun Truck (France) |  |  |  |  |  |  |  |  |  |  |
-| Markhor (Pakistan) |  |  |  |  |  |  |  |  |  |  |
-| Sea Tigers (North Korea) |  |  |  |  |  |  |  |  |  |  |
-| Furnace (Russia) |  |  |  |  |  |  |  |  |  |  |
-| Carrier Hunter (China) |  |  |  |  |  |  |  |  |  |  |
-| Crossing Rig (Egypt) |  |  |  |  |  |  |  |  |  |  |
-| Drone Truck (Iran) |  |  |  |  |  |  |  |  |  |  |
-| Lightkeeper (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Mule (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Bulwark (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Thunderhead (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Static (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Chameleon (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Refractor (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Strider (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Coil Crawler (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Colossus (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Magnet Crane (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Longhorn (United States) |  |  |  |  |  |  |  |  |  |  |
-| Cuirassier (France) |  |  |  |  |  |  |  |  |  |  |
-| Workshop Walker (Germany) |  |  |  |  |  |  |  |  |  |  |
-| Indus (Pakistan) |  |  |  |  |  |  |  |  |  |  |
-| Wagon Fort (Ukraine) |  |  |  |  |  |  |  |  |  |  |
-| Icebreaker (Russia) |  |  |  |  |  |  |  |  |  |  |
-| Clay Guard (China) |  |  |  |  |  |  |  |  |  |  |
-| Sun Chariot (Egypt) |  |  |  |  |  |  |  |  |  |  |
-| Turtle (North Korea) |  |  |  |  |  |  |  |  |  |  |
-| Mirror Tank (Iran) |  |  |  |  |  |  |  |  |  |  |
-| Base Carrier (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Crawling Bastion (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Gold Runner (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Gold Crawler (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Longlight (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Domna (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
+| Halberd (NATO) | 6 | 7 | 2 | 4.5 | 5 | 8 |  |  |  | 8 |
+| Skiff Lancer (NATO) | 6 | 6 | 2.5 | 5.5 | 4.5 | 7.5 |  |  |  | 8 |
+| Panther (Germany) | 7 | 6 | 2 | 5 | 5 | 8 |  |  |  | 8 |
+| Steppe Raider (Ukraine) | 5 | 5 | 1 | 5 | 5 | 6 |  |  |  | 8 |
+| Gun Truck (France) | 5 | 5 | 1 | 4 | 5 | 6 |  |  |  | 7 |
+| Markhor (Pakistan) | 6 | 5 | 2 | 5 | 4 | 7 |  |  |  | 7 |
+| Sea Tigers (North Korea) | 4 | 5 | 3 | 3 | 3 | 7 |  |  |  | 7 |
+| Furnace (Russia) | 7 | 6 | 2 | 3 | 4 | 6 |  |  |  | 7 |
+| Carrier Hunter (China) | 6 | 8 | 1 | 4 | 5 | 6 |  |  |  | 8 |
+| Crossing Rig (Egypt) | 6 | 6 | 3 | 4 | 4 | — |  |  |  | 8 |
+| Drone Truck (Iran) | 7 | 6 | 2 | 5 | 5 | 8 |  |  |  | 7 |
+| Lightkeeper (NATO) | 7 | 6 | 2 | 4 | 5 | 4 |  |  |  | 8 |
+| Mule (Soviet Union) | 5.5 | 5 | 2 | 5 | 4 | 5.5 |  |  |  | 6.5 |
+| Bulwark (Soviet Union) | 7 | 7.5 | 3 | 4 | 5 | 8 |  |  |  | 7.5 |
+| Thunderhead (Soviet Union) | 6.5 | 5.5 | 2 | 4.5 | 4.5 | 5.5 |  |  |  | 7 |
+| Static (Soviet Union) | 7 | 6 | 5 | 5 | 6 | — |  |  |  | 8 |
+| Chameleon (NATO) | 5 | 5 | 5 | 3 | 4 | 4 |  |  |  | 7 |
+| Refractor (NATO) | 5 | 6 | 1 | 4 | 4 | 7 |  |  |  | 7 |
+| Strider (NATO) | 6 | 8 | 2 | 5 | 6 | 5 |  |  |  | 7 |
+| Coil Crawler (Soviet Union) | 6 | 7 | 2 | 3 | 4 | 7 |  |  |  | 8 |
+| Colossus (Soviet Union) | 7 | 7 | 3 | 3 | 5 | 7 |  |  |  | 7 |
+| Magnet Crane (Soviet Union) | 6 | 5 | 1 | 3 | 4 | 8 |  |  |  | 7 |
+| Longhorn (United States) | 5 | 7 | 1 | 3 | 5 | 8 |  |  |  | 6 |
+| Cuirassier (France) | 4 | 5 | 1 | 3 | 4 | 7 |  |  |  | 6 |
+| Workshop Walker (Germany) | 6 | 5 | 1 | 4 | 4 | — |  |  |  | 7 |
+| Indus (Pakistan) | 5 | 5 | 1 | 3 | 3 | 7 |  |  |  | 7 |
+| Wagon Fort (Ukraine) | 4 | 5 | 1 | 3 | 4 | 5 |  |  |  | 5 |
+| Icebreaker (Russia) | 5 | 7 | 1 | 3 | 4 | 7 |  |  |  | 8 |
+| Clay Guard (China) | 6 | 5 | 5 | 3 | 4 | 4 |  |  |  | 7 |
+| Sun Chariot (Egypt) | 5 | 7 | 1 | 5 | 4 | 7 |  |  |  | 8 |
+| Turtle (North Korea) | 7 | 8 | 4 | 3 | 4 | 7 |  |  |  | 7 |
+| Mirror Tank (Iran) | 7 | 5 | 3 | 3 | 4 | 7 |  |  |  | 8 |
+| Base Carrier (NATO) | 6 | 6 | 3 | 3 | 4 | — |  |  |  | 7 |
+| Crawling Bastion (Soviet Union) | 7 | 7 | 2 | 2 | 4 | — |  |  |  | 7 |
+| Gold Runner (NATO) | 5 | 8 | 1 | 4 | 5 | — |  |  |  | 8 |
+| Gold Crawler (Soviet Union) | 6 | 6 | 2 | 3 | 4 | 6 |  |  |  | 8 |
+| Longlight (NATO) | 8 | 7 | 6 | 5 | 6 | 7 |  |  |  | 7 |
+| Domna (Soviet Union) | 8 | 8 | 8 | 6 | 6 | 4 |  |  |  | 7 |
 
 ## Soldiers (26)
 
 | Piece | Near | From above | Idle | Movement | World | Shot | Hit and fall | Sound | Use | Card |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Riflemen (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Missile Team (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Engineers (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Conscripts (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Grenadiers (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Sappers (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Hacker (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Codebreaker (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Longshot (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Sky Trooper (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Illusionist (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Volt Trooper (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Stoker (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Mesmer (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Exo Ranger (United States) |  |  |  |  |  |  |  |  |  |  |
-| Blade Dancer (France) |  |  |  |  |  |  |  |  |  |  |
-| Shield Bearer (Germany) |  |  |  |  |  |  |  |  |  |  |
-| Summit Guard (Pakistan) |  |  |  |  |  |  |  |  |  |  |
-| Wind Rider (Ukraine) |  |  |  |  |  |  |  |  |  |  |
-| Frost Walker (Russia) |  |  |  |  |  |  |  |  |  |  |
-| Thunder Drummer (China) |  |  |  |  |  |  |  |  |  |  |
-| Sand Conjurer (Egypt) |  |  |  |  |  |  |  |  |  |  |
-| Mole (North Korea) |  |  |  |  |  |  |  |  |  |  |
-| Falconer (Iran) |  |  |  |  |  |  |  |  |  |  |
-| Understudy (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Rusalka (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
+| Riflemen (NATO) | 6 | 4 | 5.5 | 4 | 5 | 3.5 |  |  |  | 7.5 |
+| Missile Team (NATO) | 7 | 4 | 6 | 4 | 5 | 5 |  |  |  | 7 |
+| Engineers (NATO) | 6 | 3 | 4 | 4 | 4 | — |  |  |  | 8 |
+| Conscripts (Soviet Union) | 5.5 | 4 | 5.5 | 4 | 5 | 4 |  |  |  | 7 |
+| Grenadiers (Soviet Union) | 5 | 3 | 3 | 4 | 4 | 7 |  |  |  | 7 |
+| Sappers (Soviet Union) | 7 | 3 | 3 | 4 | 4 | — |  |  |  | 8 |
+| Hacker (NATO) | 6 | 3 | 3 | 4 | 4 | — |  |  |  | 7 |
+| Codebreaker (Soviet Union) | 7 | 3 | 2 | 4 | 4 | — |  |  |  | 7 |
+| Longshot (NATO) | 6 | 3 | 6 | 3 | 4 | 7 |  |  |  | 7 |
+| Sky Trooper (NATO) | 6 | 4 | 4 | 7 | 5 | 7 |  |  |  | 7 |
+| Illusionist (NATO) | 6 | 4 | 3 | 4 | 4 | — |  |  |  | 7 |
+| Volt Trooper (Soviet Union) | 6 | 4 | 2 | 3 | 4 | 6 |  |  |  | 8 |
+| Stoker (Soviet Union) | 7 | 3 | 4 | 4 | 5 | 8 |  |  |  | 8 |
+| Mesmer (Soviet Union) | 6 | 3 | 4 | 3 | 4 | — |  |  |  | 7 |
+| Exo Ranger (United States) | 6 | 4 | 5 | 7 | 4 | 7 |  |  |  | 8 |
+| Blade Dancer (France) | 6 | 3 | 2 | 4 | 4 | 5 |  |  |  | 7 |
+| Shield Bearer (Germany) | 7 | 4 | 4 | 3 | 4 | 4 |  |  |  | 8 |
+| Summit Guard (Pakistan) | 7 | 3 | 5 | 4 | 4 | 4 |  |  |  | 7 |
+| Wind Rider (Ukraine) | 6 | 4 | 4 | 3 | 4 | 2 |  |  |  | 7 |
+| Frost Walker (Russia) | 6 | 4 | 2 | 3 | 4 | 7 |  |  |  | 7 |
+| Thunder Drummer (China) | 6 | 6 | 5 | 4 | 5 | — |  |  |  | 8 |
+| Sand Conjurer (Egypt) | 5 | 4 | 2 | 3 | 5 | — |  |  |  | 6 |
+| Mole (North Korea) | 7 | 3 | 5 | 4 | 5 | 5 |  |  |  | 8 |
+| Falconer (Iran) | 5 | 3 | 3 | 3 | 4 | 6 |  |  |  | 7 |
+| Understudy (NATO) | 7 | 2 | 3 | 4 | 4 | — |  |  |  | 8 |
+| Rusalka (Soviet Union) | 6 | 3 | 2 | 4 | 4 | — |  |  |  | 7 |
 
 ## Aircraft (27)
 
 | Piece | Near | From above | Idle | Movement | World | Shot | Hit and fall | Sound | Use | Card |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Gull Drone (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Kestrel (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Nightjar (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Ghost Bomber (United States) |  |  |  |  |  |  |  |  |  |  |
-| Shrike (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Hush (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Sparrow Drone (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Hornets (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Iron Zeppelin (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Comet (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Hammerhead (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Cloudbreaker (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Boar (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Storm Glider (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Sky Carrier (United States) |  |  |  |  |  |  |  |  |  |  |
-| Arrow (United States) |  |  |  |  |  |  |  |  |  |  |
-| Swallow (France) |  |  |  |  |  |  |  |  |  |  |
-| Night Owl (Germany) |  |  |  |  |  |  |  |  |  |  |
-| Lammergeier (Pakistan) |  |  |  |  |  |  |  |  |  |  |
-| Stork (Ukraine) |  |  |  |  |  |  |  |  |  |  |
-| Blizzard (Russia) |  |  |  |  |  |  |  |  |  |  |
-| Dragon Kite (China) |  |  |  |  |  |  |  |  |  |  |
-| Solar Ibis (Egypt) |  |  |  |  |  |  |  |  |  |  |
-| Night Crane (North Korea) |  |  |  |  |  |  |  |  |  |  |
-| Simurgh (Iran) |  |  |  |  |  |  |  |  |  |  |
-| Haversack (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Humpback (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
+| Gull Drone (NATO) | 6.5 | 6.5 | 4 | 6.5 | 5 | — |  |  |  | 8 |
+| Kestrel (NATO) | 7 | 7 | 6 | 8 | 5 | 5 |  |  |  | 9 |
+| Nightjar (NATO) | 5 | 6 | 5 | 6 | 5 | 3 |  |  |  | 7 |
+| Ghost Bomber (United States) | 5 |  | 5 | 6 | 5 | 4 |  |  |  | 4 |
+| Shrike (NATO) | 5 | 6 | 3 | 6 | 4 | 5 |  |  |  | 7 |
+| Hush (NATO) | 5 | 7 | 3 | 6 | 4 | — |  |  |  | 7 |
+| Sparrow Drone (Soviet Union) | 6 | 6 | 3 | 7 | 4.5 | — |  |  |  | 8 |
+| Hornets (Soviet Union) | 5 | 6 | 3 | 7 | 4 | 7 |  |  |  | 6 |
+| Iron Zeppelin (Soviet Union) | 6 | 6 | 4 | 5 | 4 | 5 |  |  |  | 7 |
+| Comet (Soviet Union) | 7 | 7 | 6 | 7 | 6 | 4 |  |  |  | 8 |
+| Hammerhead (NATO) | 6 | 7 | 5 | 6 | 6 | 5 |  |  |  | 7 |
+| Cloudbreaker (NATO) | 6 | 7 | 5 | 5 | 5 | 5 |  |  |  | 7 |
+| Boar (Soviet Union) | 6 | 6 | 3 | 3 | 5 | 7 |  |  |  | 8 |
+| Storm Glider (Soviet Union) | 6 | 8 | 3 | 6 | 5 | 7 |  |  |  | 7 |
+| Sky Carrier (United States) | 6 |  | 5 | 5 | 5 | 3 |  |  |  | 7 |
+| Arrow (United States) | 5 |  | 5 | 6 | 4 | 4 |  |  |  | 6 |
+| Swallow (France) | 6 | 6 | 6 | 7 | 5 | 5 |  |  |  | 6 |
+| Night Owl (Germany) | 6 | 5 | 5 | 7 | 5 | 3 |  |  |  | 7 |
+| Lammergeier (Pakistan) | 6 | 8 | 3 | 6 | 5 | 7 |  |  |  | 7 |
+| Stork (Ukraine) | 6 | 6 | 2 | 6 | 5 | — |  |  |  | 7 |
+| Blizzard (Russia) | 7 | 6 | 6 | 7 | 4 | 3 |  |  |  | 8 |
+| Dragon Kite (China) | 6 | 8 | 6 | 7 | 5 | 4 |  |  |  | 5 |
+| Solar Ibis (Egypt) | 7 |  | 5 | 6 | 4 | — |  |  |  | 7 |
+| Night Crane (North Korea) | 4 | 4 | 6 | 6 | 5 | 1 |  |  |  | 7 |
+| Simurgh (Iran) | 7 | 8 | 7 | 6 | 5 | 5 |  |  |  | 7 |
+| Haversack (NATO) | 7 | 7 | 4 | 5 | 4 | — |  |  |  | 7 |
+| Humpback (Soviet Union) | 7 | 8 | 4 | 5 | 4 | — |  |  |  | 8 |
 
 ## Ships (20)
 
 | Piece | Near | From above | Idle | Movement | World | Shot | Hit and fall | Sound | Use | Card |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Lamplighter (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Pike (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Moray (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Splinter (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Bristler (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Groundswell (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
-| Coxswain (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Dovecote (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Beeline (United States) |  |  |  |  |  |  |  |  |  |  |
-| Ricochet (France) |  |  |  |  |  |  |  |  |  |  |
-| Seawall (Germany) |  |  |  |  |  |  |  |  |  |  |
-| Saltkeep (Pakistan) |  |  |  |  |  |  |  |  |  |  |
-| Hearthlight (Ukraine) |  |  |  |  |  |  |  |  |  |  |
-| Black Ice (Russia) |  |  |  |  |  |  |  |  |  |  |
-| Ninelink (China) |  |  |  |  |  |  |  |  |  |  |
-| Noonday (Egypt) |  |  |  |  |  |  |  |  |  |  |
-| Night Net (North Korea) |  |  |  |  |  |  |  |  |  |  |
-| Lenj (Iran) |  |  |  |  |  |  |  |  |  |  |
-| Drawbridge (NATO) |  |  |  |  |  |  |  |  |  |  |
-| Oxcart (Soviet Union) |  |  |  |  |  |  |  |  |  |  |
+| Lamplighter (NATO) | 7 | 7 | 4 | 6 | 5 | 5 |  |  |  | 8 |
+| Pike (Soviet Union) | 3 | 3 | 2 | 2 | 2 | 5 |  |  |  | 5.5 |
+| Moray (NATO) | 3 | 3 | 2 | 2 | 2 | 5 |  |  |  | 5 |
+| Splinter (Soviet Union) | 7 | 7 | 3 | 6 | 4 | 8 |  |  |  | 8 |
+| Bristler (Soviet Union) | 7 | 8 | 3 | 6 | 4 | 4 |  |  |  | 8 |
+| Groundswell (Soviet Union) | 8 | 8 | 5 | 6 | 5 | 8 |  |  |  | 8 |
+| Coxswain (NATO) | 7 | 6 | 3 | 6 | 5 | 3 |  |  |  | 8 |
+| Dovecote (NATO) | 7 | 6 | 3 | 6 | 5 | 6 |  |  |  | 8 |
+| Beeline (United States) | 6 | 7 | 2 | 6 | 4 | 8 |  |  |  | 7 |
+| Ricochet (France) | 6 | 7 | 2 | 6 | 5 | 4 |  |  |  | 8 |
+| Seawall (Germany) | 7 | 8 | 4 | 6 | 5 | 3 |  |  |  | 7 |
+| Saltkeep (Pakistan) | 7 | 7 | 2 | 6 | 4 | 6 |  |  |  | 7 |
+| Hearthlight (Ukraine) | 7 | 7 | 4 | 6 | 5 | — |  |  |  | 8 |
+| Black Ice (Russia) | 7 | 7 | 4 | 6 | 5 | 6 |  |  |  | 8 |
+| Ninelink (China) | 7 | 8 | 4 | 6 | 5 | 6 |  |  |  | 7 |
+| Noonday (Egypt) | 7 | 8 | 4 | 6 | 5 | 4 |  |  |  | 8 |
+| Night Net (North Korea) | 5 | 7 | 2 | 6 | 3 | 3 |  |  |  | 7 |
+| Lenj (Iran) | 7 | 7 | 3 | 5 | 5 | 6 |  |  |  | 7 |
+| Drawbridge (NATO) | 7 | 7 | 3 | 3 | 5 | — |  |  |  | 8 |
+| Oxcart (Soviet Union) | 6 | 8 | 3 | 5 | 6 | — |  |  |  | 8 |
 
 ## Places, parts and what is not built (19)
 
 | Piece | Near | From above | Idle | Movement | World | Shot | Hit and fall | Sound | Use | Card |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Oil Rig (nobody) |  |  |  |  |  |  |  |  |  |  |
-| Lighthouse (nobody) |  |  |  |  |  |  |  |  |  |  |
-| Field Hospital (nobody) |  |  |  |  |  |  |  |  |  |  |
-| Radio Mast (nobody) |  |  |  |  |  |  |  |  |  |  |
-| Fort Gun (nobody) |  |  |  |  |  |  |  |  |  |  |
-| Field Turret (Germany) |  |  |  |  |  |  |  |  |  |  |
-| Wren (nobody) |  |  |  |  |  |  |  |  |  |  |
-| Fledgling (nobody) |  |  |  |  |  |  |  |  |  |  |
-| Boar (nobody) |  |  |  |  |  |  |  |  |  |  |
-| Stork (nobody) |  |  |  |  |  |  |  |  |  |  |
-| Link (China) |  |  |  |  |  |  |  |  |  |  |
-| Snare (North Korea) |  |  |  |  |  |  |  |  |  |  |
-| Lenj boat (Iran) |  |  |  |  |  |  |  |  |  |  |
+| Oil Rig (nobody) | 5 | 8 | 2 | 5 | 4 | — |  |  |  | 7 |
+| Lighthouse (nobody) | 6 | 8 | 4 | 4 | 4 | — |  |  |  | 8 |
+| Field Hospital (nobody) | 4 | 6 | 1 | 5 | 3 | — |  |  |  | 6 |
+| Radio Mast (nobody) | 5 | 8 | 4 | 4 | 5 | — |  |  |  | 8 |
+| Fort Gun (nobody) | 3 | 5 | 0 | 3 | 3 | 6 |  |  |  | 7 |
+| Field Turret (Germany) | 5 | 5 | 5 | 5 | 5 | 4 |  |  |  | 7 |
+| Wren (nobody) | 5 |  | 5 | 6 | 3 |  |  |  |  | 8 |
+| Fledgling (nobody) | 6 | 3 | 6 | 7 | 4 | 3 |  |  |  | 8 |
+| Boar (nobody) | 5 | 6 | 2 | 2 | 3 | — |  |  |  | 5 |
+| Stork (nobody) | 5 | 6 | 3 | 3 | 3 | — |  |  |  | 6 |
+| Link (China) | 6 | 5 | 3 | 4 | 5 | 7 |  |  |  | 8 |
+| Snare (North Korea) | 4 | 3 | 4 | 2 | 3 | 2 |  |  |  | 5 |
+| Lenj boat (Iran) | 5 | 5 | 2 | 6 | 4 | 4 |  |  |  | 7 |
 | Terrace Gun (nobody) |  |  |  |  |  |  |  |  |  |  |
 | Island Hangar (nobody) |  |  |  |  |  |  |  |  |  |  |
 | Island Yard (nobody) |  |  |  |  |  |  |  |  |  |  |
